@@ -18,7 +18,6 @@ import { d100, makeRNG } from '../engine/dice';
 import { alcoholFailures, DRUNK_CARACS, isDrunk } from '../engine/drunkenness';
 import { nomDe } from '../engine/nom';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { bestForcedRoll, evaluateTest, cibleDuTest, jetPose } from '../engine/tests';
@@ -38,16 +37,16 @@ import { snapshotSave } from './persistance/save';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { type EtatDeFamille, type MancheClose } from './sequenceContract';
 import { TAVERN_SEQUENCE, TAVERN_ROUND_KIND, type TavernPayload, type TavernCombinedState, HABITUE } from './tavernFlow';
+import { mancheDeTaverneClose } from './mancheDeTaverne.testkit';
 import type { Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings';
 import { issueEntiere } from './cascade';
 import { garanti } from '../lib/garanti';
 import { pnjAuProfil } from './monde/sceneNpc';
-import { TESTE_DE_TEST } from './cascade.testkit';
 import { entreeDeJalon, type EntreeDuJournal } from '../engine/journal';
 import { catalogueDeTest, livreDe, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { drFixe } from '../engine/tests.testkit';
 import { redigerLEntree } from '../hote/journal';
 
 let banc: Banc;
@@ -82,24 +81,16 @@ function partie(challengerId: string, etat?: Partial<TavernCombinedState>, marks
   };
 }
 
-/** Tour CLOS : le jet du challenger (cible POSÉE, dé POSÉ) et le jet adverse FIGÉ. Le dé du
- *  challenger est le SEUL de son camp — la seconde lecture se fait dessus. */
+/** Tour CLOS : une rangée par camp (cible POSÉE, dé POSÉ). Le dé d'un camp est le SEUL de son camp, la seconde lecture,
+ *  à l'Initiative Accessible du camp, se fait dessus. NADJ 16 l.90 */
 function tour(actorId: string, mien: { roll: number; target: number; sl: number }, sien: { roll: number; sl: number }): MancheClose {
   const joueur = garanti(get().party.find((h) => h.id === actorId), actorId, 'joueur');
-  const alInitiative = (roll: number, valeur: number) => ({ secondeLecture: jetPose(evaluateTest(roll, cibleDuTest(valeur, 'accessible'))) });
-  const step: CascadeStep = {
-    id: `${TAVERN_ROUND_KIND}-2`, kind: TAVERN_ROUND_KIND, actorId, teste: TESTE_DE_TEST,
-    label: fixtureText('Le Cerevis'), rollLabel: 'Pari', difficulty: 'accessible', base: mien.target, target: mien.target,
-    result: { roll: mien.roll, target: mien.target, sl: drFixe(mien.sl), success: evaluateTest(mien.roll, cibleDuTest(mien.target)).success, ...alInitiative(mien.roll, testValue(joueur, { characteristic: 'initiative' })) },
-    meta: {
-      gameId: 'cerevis', opponentValue: OPPONENT, opponentName: NOM_HABITUE, stakeBrass: 0, round: 2,
-      opposed: {
-        aT: { roll: sien.roll, target: OPPONENT + 20, sl: drFixe(sien.sl), success: verdictFixe(true), isDouble: false, base: OPPONENT, ...alInitiative(sien.roll, OPPONENT) },
-        attackerName: NOM_HABITUE,
-      },
-    },
-  };
-  return { participants: [step] };
+  const camp = (id: string, { roll, target, sl }: { roll: number; target: number; sl: number }, initiative: number) => ({
+    id, base: target,
+    jet: { roll, target, sl: drFixe(sl), success: evaluateTest(roll, cibleDuTest(target)).success, secondeLecture: jetPose(evaluateTest(roll, cibleDuTest(initiative, 'accessible'))) },
+  });
+  return mancheDeTaverneClose({ gameId: 'cerevis', opponentName: NOM_HABITUE, stakeBrass: 0 }, 2, 'accessible',
+    [camp(actorId, mien, testValue(joueur, { characteristic: 'initiative' })), camp(HABITUE, { ...sien, target: OPPONENT + 20 }, OPPONENT)]);
 }
 
 /** Le compte tenu par la partie en cours. */
@@ -186,8 +177,8 @@ describe('Le Cerevis — la donnée porte la règle, et dit ce qui est maison', 
     get().jouerALaTaverne(a.id, { gameId: 'cerevis', opponent: { kind: 'profil', id: 'elfe-haut-et-sylvain' } });
     const step = get().pendingCascade!.participants[0];
     expect(step.kind).toBe(TAVERN_ROUND_KIND);
-    expect(step.difficulty, '« Pari Accessible (+20) », pas le repli Intermédiaire du jeu rapide').toBe('accessible');
-    expect(step.rollLabel ?? '').toContain('Pari');
+    expect(step.participants!.map((r) => r.difficulty), '« Pari Accessible (+20) », pas le repli Intermédiaire du jeu rapide').toEqual(['accessible', 'accessible']);
+    expect(step.participants!.map((r) => r.teste)).toEqual([{ skill: { id: 'pari' } }, { skill: { id: 'pari' } }]);
   });
 
   /**
@@ -198,17 +189,17 @@ describe('Le Cerevis — la donnée porte la règle, et dit ce qui est maison', 
   it('la fenêtre porte la SECONDE LECTURE (Initiative) dès l’ouverture, sur la MÊME cible que la clôture', () => {
     const a = seul();
     get().jouerALaTaverne(a.id, { gameId: 'cerevis', opponent: { kind: 'profil', id: 'elfe-haut-et-sylvain' } });
-    const step = get().pendingCascade!.participants[0];
+    const rangee = garanti(etapeCourante().participants?.find((r) => r.id === a.id), a.id, 'rangée du challenger');
     const attendue = effectiveTarget(get().party[0], { characteristic: 'initiative' }, 'accessible').target;
-    expect(step.second, 'aucun second Test caché : la rangée le DIT').toEqual({
+    expect(rangee.second, 'aucun second Test caché : la rangée le DIT').toEqual({
       label: 'Initiative',
       teste: { characteristic: 'initiative' },
       base: testValue(get().party[0], { characteristic: 'initiative' }),
       target: attendue,
       difficulty: 'accessible',
     });
-    // Avant le dé, la seconde lecture n'annonce que sa cible : aucune issue n'est posée sur l'étape.
-    expect(step.result).toBeNull();
+    // Avant le dé, la seconde lecture n'annonce que sa cible : aucune issue n'est posée sur la rangée.
+    expect(rangee.result).toBeNull();
   });
 
   it('héros CONTRE héros : CHAQUE rangée de la bande porte SA seconde lecture', () => {
@@ -389,8 +380,8 @@ describe('Le Cerevis — les deux lectures du MÊME dé', () => {
       echecs: { joueur: 0, adversaire: 2 }, effacements: { joueur: 0, adversaire: 0 }, tour: 1,
     } } } });
     const manche = etapeCourante();
-    expect(manche.meta?.opposed?.aT.roll).toBe(69);
-    poserLeDe('cascade', manche.id, 1);
+    expect(manche.participants?.find((r) => r.id === HABITUE)?.result?.roll).toBe(69);
+    poserLeDe('cascadeEnBande', a.id, 1);
     const rng = makeRNG(graine);
     expect(d100(rng)).toBe(de);
     const prochainDe = d100(rng);
@@ -402,8 +393,8 @@ describe('Le Cerevis — les deux lectures du MÊME dé', () => {
     const pnj = (get().sequence!.chargeUtile as TavernPayload).ficheAdverseDeLaPartie!;
     expect(alcoholFailures(pnj)).toBe(crans);
     expect(etapeCourante()).toMatchObject({
-      kind: TAVERN_ROUND_KIND, actorId: a.id,
-      meta: { opposed: { aT: { roll: prochainDe, target: 50 - 10 * crans } } },
+      kind: TAVERN_ROUND_KIND,
+      participants: [{ id: a.id }, { id: HABITUE, result: { roll: prochainDe, target: 50 - 10 * crans } }],
     });
   });
 });

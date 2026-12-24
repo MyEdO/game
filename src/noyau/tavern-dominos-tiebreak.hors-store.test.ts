@@ -7,7 +7,6 @@
  */
 import { nomDe } from '../engine/nom';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
@@ -16,17 +15,16 @@ import { findTavernGameById, TAVERN_FAST_RULE } from '../engine/tavernGame';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { resolveSequenceTie, closeSequenceRound, sequenceVolleyRounds } from './sequenceCore';
 import { type EtatDeFamille, type MancheClose } from './sequenceContract';
-import { TAVERN_SEQUENCE, TAVERN_ROUND_KIND, HABITUE, taverneEnVue } from './tavernFlow';
+import { TAVERN_SEQUENCE, HABITUE, taverneEnVue } from './tavernFlow';
+import { mancheDeTaverneClose } from './mancheDeTaverne.testkit';
 import { creditBourse } from './bourseFlow';
 import { bourseOf } from '../engine/bourse';
 import { toBrass } from '../engine/money';
 import { entreeDeFait, faitDArgent } from '../engine/faits';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { Combatant } from '../engine/types';
-import type { CascadeStep } from './pendings';
 import { pnjAuProfil } from './monde/sceneNpc';
 import type { DepartageDeSequence } from '../engine/sequenceVocab';
-import { TESTE_DE_TEST } from './cascade.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { redigerLEntree } from '../hote/journal';
 import { entreeDeJalon } from '../engine/journal';
@@ -55,19 +53,10 @@ function partie(tieBreak: DepartageDeSequence | undefined, challengerId: string)
 /** Un camp de la manche close : son d100, sa valeur NUE (grandeur de LDB 12 l.160) et son DR. */
 interface Camp { roll: number; nue: number; sl: number }
 
-/** Manche CLOSE : le jet du challenger et le jet adverse FIGÉ, à la Difficulté des Dominos. */
-function doneRound(actorId: string, mien: Camp, sien: Camp): MancheClose {
-  const step: CascadeStep = {
-    id: `${TAVERN_ROUND_KIND}-1`, kind: TAVERN_ROUND_KIND, actorId, teste: TESTE_DE_TEST,
-    label: fixtureText('Les dominos'), rollLabel: 'Pari', difficulty: 'accessible',
-    base: mien.nue, target: mien.nue + 20,
-    result: { roll: mien.roll, target: mien.nue + 20, sl: drFixe(mien.sl), success: verdictFixe(true) },
-    meta: {
-      gameId: 'dominos', opponentValue: sien.nue, opponentName: NOM_HABITUE, stakeBrass: 0, round: 1,
-      opposed: { aT: { roll: sien.roll, target: sien.nue + 20, sl: drFixe(sien.sl), success: verdictFixe(true), isDouble: false, base: sien.nue }, attackerName: NOM_HABITUE },
-    },
-  };
-  return { participants: [step] };
+/** Manche CLOSE aux Dominos, chaque camp à sa valeur nue et à l'Accessible (+20). */
+function doneRound(actorId: string, mien: Camp, sien: Camp, stakeBrass = 0): MancheClose {
+  const camp = (id: string, { roll, nue, sl }: Camp) => ({ id, base: nue, jet: { roll, target: nue + 20, sl: drFixe(sl), success: verdictFixe(true) } });
+  return mancheDeTaverneClose({ gameId: 'dominos', opponentName: NOM_HABITUE, stakeBrass }, 1, 'accessible', [camp(actorId, mien), camp(HABITUE, sien)]);
 }
 
 /** L'issue de la manche close, sous la clause `tieBreak` (absente : aucune clause déclarée). */
@@ -89,11 +78,9 @@ describe('Les dominos — NADJ 16 l.105', () => {
     const a = heros();
     banc.setState({ party: [a] });
     get().jouerALaTaverne(a.id, { gameId: 'dominos', opponent: { kind: 'profil', id: 'humain' } });
-    const etape = get().pendingCascade!.participants[0];
-    expect(etape.difficulty, 'le challenger').toBe('accessible');
-    const aT = etape.meta!.opposed!.aT!;
-    expect(aT.target - aT.base!, 'l’habitué : +20 sur sa valeur nue').toBe(20);
-    expect(etape.meta!.opposed!.difficulty, 'la Difficulté de l’habitué, figée avec son jet').toBe('accessible');
+    const camps = get().pendingCascade!.participants[0].participants!;
+    expect(camps.map((c) => [c.id, c.difficulty])).toEqual([[a.id, 'accessible'], [HABITUE, 'accessible']]);
+    expect(camps[1].target - camps[1].base, 'l’habitué : +20 sur sa valeur nue').toBe(20);
   });
 
   it('LA DONNÉE déclare la clause : `tieBreak` voyage de l’entrée au socle', () => {
@@ -123,9 +110,7 @@ describe('Les dominos — NADJ 16 l.105', () => {
     creditBourse(get, banc.setState, a.id, { gold: 0, silver: 0, brass: 100 });
     const avant = toBrass(bourseOf(get().party[0]));
     const n = get().journal.length;
-    const manche = doneRound(a.id, { roll: 22, nue: 30, sl: 2 }, { roll: 27, nue: 60, sl: 2 });
-    manche.participants[0].meta = { ...manche.participants[0].meta!, stakeBrass: 10 };
-    closeSequenceRound(get, banc.setState, manche);
+    closeSequenceRound(get, banc.setState, doneRound(a.id, { roll: 22, nue: 30, sl: 2 }, { roll: 27, nue: 60, sl: 2 }, 10));
     const gain = toBrass(bourseOf(get().party[0])) - avant;
     expect(gain, 'la mise gagnée entre à la bourse').toBeGreaterThan(0);
     const res = get().tavernGames!.result!;

@@ -1,10 +1,8 @@
 /** LDB 08. */
 import { ECHELONS_DE_STATUT, libelleDEchelon, libelleDuStatut, type Status, type StatutCompare } from './money';
-import { rollDice, type RNG } from './dice';
 import { findTableEntry } from './tables';
 import type { RangeeDe } from '../data/schemas/rangees';
 import type * as reactionAuStatut from '../data/schemas/defs/reaction-au-statut';
-import { deDeReactionAuStatut, deDuCapricieux } from '../data/schemas/catalogue/social';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { ligneDuHeros, premierNiveau, type NiveauDeCarriere, type PorteurDeNiveaux } from '../data/schemas/catalogue/porteurs';
@@ -205,22 +203,18 @@ export type StatutDesGains = Status & { impose?: true };
  *  deux (`statutAuMoins`). PUR. LSS 41 l.9 */
 export const statutDesGains = (sien: Status, statut: StatutDesGains | undefined): Status => (statut?.impose ? statut : statutAuMoins(sien, statut));
 
-/** Un tirage sur la table Capricieux (MSRC 15 l.151-159) : le jet et le modificateur de DR de sa rangée. PUR. */
-export function tirerLeCapricieux(rng: RNG, cat: Catalogue = catalogueDuProcessus()): { roll: number; dr: number } {
-  const roll = rollDice(deDuCapricieux(cat), rng);
-  return { roll, dr: findTableEntry(collectionDuCatalogue('tableauCapricieux', cat), roll).dr };
-}
+/** Le modificateur de DR de la rangée que donne `de` sur la table Capricieux. PUR. MSRC 15 l.151-159 */
+export const drDuCapricieux = (de: number, cat: Catalogue = catalogueDuProcessus()): number =>
+  findTableEntry(collectionDuCatalogue('tableauCapricieux', cat), de).dr;
 
 type LigneDeReactionAuStatut = RangeeDe<typeof reactionAuStatut>;
 
 /** L'issue d'un tirage de Réaction au Statut. */
 export type IssueDeReaction = LigneDeReactionAuStatut['issue'];
 
-/** Un tirage sur la table de Réaction au Statut (LDB 08 l.40-46) : l'issue de sa rangée. PUR. */
-export function tirerLaReactionAuStatut(rng: RNG, cat: Catalogue = catalogueDuProcessus()): IssueDeReaction {
-  const roll = rollDice(deDeReactionAuStatut(cat), rng);
-  return findTableEntry(collectionDuCatalogue('reactionAuStatut', cat), roll).issue;
-}
+/** L'issue de la rangée que donne `de` sur la table de Réaction au Statut. PUR. LDB 08 l.40-46 */
+export const reactionAuStatutDe = (de: number, cat: Catalogue = catalogueDuProcessus()): IssueDeReaction =>
+  findTableEntry(collectionDuCatalogue('reactionAuStatut', cat), de).issue;
 
 /** Les deux Statuts face à face, par leurs Échelons, ou leurs Standings au sein d'un même Échelon. LDB 08 l.9-11 */
 export function coteDesStatuts(de: StatutCompare, avec: Status): string {

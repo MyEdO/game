@@ -2030,7 +2030,7 @@ Si un Défaut ainsi reçu est déjà présent, c'est **–10** supplémentaire �
 | Hallebarde | 8 CO | 3 | BF+4 | Longue. Défensive, Taillade, Empaleuse |
 | Lance | 3 CO | 2 | BF+4 | Très longue. Empaleuse |
 | Grande hache | 16 CO | 3 | BF+6 | Longue. Taillade, Percutante, Épuisante |
-| Grande épée de Hoeth | 2 000 CO | 2 | BF+6 | Longue. Dévastatrice, Taillade |
+| Grande épée de Hoeth | = | = | = | Longue. Dévastatrice, Taillade |
 
 (HEPG 09 l.30-40)
 

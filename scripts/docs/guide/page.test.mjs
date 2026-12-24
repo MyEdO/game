@@ -81,6 +81,19 @@ test('une cellule de jet donne sa fourchette, une cellule de texte aucune', () =
   assert.deepEqual(['11–20', '1d100 11-20', '96 et plus', '05 ou moins', '00', '≤0', 'tête'].map((c) => { const j = jetDe(c); return j && [j.min, j.max] }), [[11, 20], [11, 20], [96, 9999], [-9999, 5], [100, 100], [-9999, 0], null])
 })
 
+test("une règle que le jeu range en Talent, en Trait et en attaque n'a qu'une fiche, et rien n'y renvoie", () => {
+  const source = { book: 'LDB', page: 340 }
+  const entree = (id, desc, sections) => ({ id, label: id, desc, source, sections })
+  const attaque = [{ title: 'Manœuvres conférées', rows: [{ t: 'ref', category: 'maneuvers', id: 'morsure', show: 'Morsure' }] }]
+  const donnees = { talents: [entree('danse', 'Elle danse.')], traits: [entree('danse', 'Elle danse.'), entree('morsure', 'Elle mord.', attaque)], maneuvers: [entree('danse', 'Elle danse.'), entree('morsure', 'Elle mord.'), entree('ruade', 'Elle rue.')] }
+  const compendium = { '4e': donnees, '5e': donnees }
+  const declaration = [{ titre: 'Talents', de: ['talents'], nom: 'Talent' }, { titre: 'Traits', de: ['traits', 'maneuvers'], nom: 'Trait' }]
+  const listes = listesDuCatalogue(compendium, declaration)
+  assert.deepEqual(listes.flatMap(([, , fiches]) => fiches.map(([cle]) => cle)), ['talents/danse', 'traits/morsure', 'maneuvers/ruade'])
+  assert.doesNotMatch(listes[1][2][0][5], /Attaque/)
+  assert.throws(() => listesDuCatalogue(compendium, declaration, { maneuvers: { morsure: 'X' } }), /maneuvers\/morsure/)
+})
+
 test("la 5e lit la règle réécrite et son livre, la 4e garde les siens", () => {
   const morsure = { id: 'morsure', label: 'Morsure', desc: 'Dépense un Avantage.', source: { book: 'LDB', page: 341 } }
   const compendium = { '4e': { traits: [morsure] }, '5e': { traits: [morsure] } }
@@ -290,7 +303,7 @@ test('la règle écrite en français pour la 5e ne se lit qu’en 5e ; une page 
   assert.match(fiches[0][5], /Règle de a/)
   assert.match(fiches[0][6], /Règle neuve/)
   assert.deepEqual(fiches.map((f) => [f[6] !== 0, ...f.slice(8)]), [[true, 'CRB', 99], [true, 'CRB', 98], [false]])
-  assert.throws(() => listesDuCatalogue(compendium, listes, { talents: { z: 'Rien.' } }), /absente du Compendium, talents\/z/)
+  assert.throws(() => listesDuCatalogue(compendium, listes, { talents: { z: 'Rien.' } }), /absente du Compendium.*talents\/z/)
 })
 
 test('le bestiaire de la 5e donne ses profils par nom, page et partie', () => {

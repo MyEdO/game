@@ -180,9 +180,18 @@ function blessuresDe(e, corps) {
 }
 export const plat = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
-/** Les entrées d'une catégorie qui valent sous une édition : le livre de base de l'autre édition cède à son jumeau, ou se tait en 4e. */
+/** Le jeu range parfois une même règle à la fois en Talent, en Trait et en attaque : la fiche de gauche redit celles de droite. */
+const REDIT = { traits: ['talents'], maneuvers: ['talents', 'traits'] }
+/** Une entrée dont le texte est celui d'une fiche déjà rangée ailleurs. */
+const estRedite = (compendium, categorie, edition) => {
+  const dits = new Set((REDIT[categorie] ?? []).flatMap((c) => (compendium[edition][c] ?? []).map((e) => e.desc)))
+  return (e) => Boolean(e.desc) && dits.has(e.desc)
+}
+
+/** Les entrées d'une catégorie qui valent sous une édition, sans redite : le livre de base de l'autre édition cède à son jumeau, ou se tait en 4e. */
 export function entreesDe(compendium, categorie, edition) {
-  const toutes = (compendium[edition][categorie] ?? []).filter((e) => !(edition === '4e' && e.source?.book === AUTRE_COEUR['4e']) && !DE_L_ATELIER.has(e.source?.book))
+  const redite = estRedite(compendium, categorie, edition)
+  const toutes = (compendium[edition][categorie] ?? []).filter((e) => !redite(e) && !(edition === '4e' && e.source?.book === AUTRE_COEUR['4e']) && !DE_L_ATELIER.has(e.source?.book))
   const duCoeur = new Set(toutes.filter((e) => e.source?.book === COEURS[edition]).map((e) => plat(e.label)))
   return toutes.filter((e) => e.source?.book !== AUTRE_COEUR[edition] || !duCoeur.has(plat(e.label)))
 }
@@ -205,8 +214,11 @@ export function listesDuCatalogue(compendium, listes, traduites = {}, enFrancais
   }))
   /** Le sous-titre d'une fiche : un niveau y dit de quel groupe, sauf si le nom le dit. */
   const sousDe = (liste, e) => (liste.nom === 'Table' ? '' : [familles.has(liste) && /^Niveau /.test(e.sub ?? '') && !plat(e.label).includes(plat(e.group)) ? echappe(e.group) : '', nu(e.sub ?? '')].filter(Boolean).join(', '))
-  const perdues = Object.entries(traduites).flatMap(([c, textes]) => Object.keys(textes).filter((id) => !(compendium['5e'][c] ?? []).some((e) => e.id === id)).map((id) => cleDe(c, id)))
-  if (perdues.length) throw new Error(`vf.json : entrée absente du Compendium, ${perdues.join(', ')}`)
+  const perdues = Object.entries(traduites).flatMap(([c, textes]) => {
+    const connus = new Set(EDITIONS.flatMap((ed) => (compendium[ed][c] ?? []).filter((e) => !estRedite(compendium, c, ed)(e)).map((e) => e.id)))
+    return Object.keys(textes).filter((id) => !connus.has(id)).map((id) => cleDe(c, id))
+  })
+  if (perdues.length) throw new Error(`vf.json : entrée absente du Compendium, ou qui en redit une autre, ${perdues.join(', ')}`)
   /** `{ nom, texte, page, faits }` de la règle écrite en français pour une entrée ; `page` quand c'est le livre de base de la 5e qui la réécrit,
    *  `faits` ce qu'il change à son en-tête, `{ Portée: … }`. */
   const vf = (cle, e, edition) => {
@@ -223,9 +235,11 @@ export function listesDuCatalogue(compendium, listes, traduites = {}, enFrancais
     ...(l.de ?? []).flatMap((c) => retenues(l, c, ed).map((e) => cleDe(c, e.id))), ...(l.en5e ? entreesDe(compendium, l.en5e, ed).map((e) => cleDe(l.en5e, e.id)) : []),
   ])))
   const lienEn = (edition) => (r) => (connues[edition].has(cleDe(r.category, r.id)) ? `<a href="#${cleDe(r.category, r.id)}">${echappe(r.show)}</a>` : echappe(r.show))
-  /** Un nom du livre de base de la 4e que celui de la 5e n'a plus. */
-  const perduEn = (edition) => (r) => (compendium[edition][r.category] ?? []).some((e) => e.id === r.id && !vaut(r.category, edition)(e))
-  const fiche = (cle, e, edition, titreDe) => ficheHtml(cle, estDuCoeur(e.source) ? sansSesNoms(e, perduEn(edition)) : e, edition, { lien: lienEn(edition), vf, enFrancais, titreDe })
+  const redites = tableTotale(EDITIONS, (ed) => new Set(Object.keys(REDIT).flatMap((c) => (compendium[ed][c] ?? []).filter(estRedite(compendium, c, ed)).map((e) => cleDe(c, e.id)))))
+  /** Un nom qui ne mène à rien : une redite, ou, pour une entrée du livre de base, ce que celui de la 5e n'a plus. */
+  const perduEn = (edition, duCoeur) => (r) => redites[edition].has(cleDe(r.category, r.id))
+    || (duCoeur && (compendium[edition][r.category] ?? []).some((e) => e.id === r.id && !vaut(r.category, edition)(e)))
+  const fiche = (cle, e, edition, titreDe) => ficheHtml(cle, sansSesNoms(e, perduEn(edition, estDuCoeur(e.source))), edition, { lien: lienEn(edition), vf, enFrancais, titreDe })
   const nomDe = (cle, e, edition) => nu(vf(cle, e, edition).nom || e.label)
 
   const rangee = (categorie, edition) => (e) => {

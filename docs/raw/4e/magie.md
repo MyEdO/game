@@ -75,6 +75,8 @@
   - [Domaines magiques multiples (nouveau — VDM)](#domaines-magiques-multiples-nouveau--vdm) — `VDM 02 l.190-192`
   - [Plusieurs Domaines (HEPG)](#plusieurs-domaines-hepg) — `HEPG 35 l.23-31`, `HEPG 41 l.11-15`
   - [Sorts à deux Vents (HEPG)](#sorts-à-deux-vents-hepg) — `HEPG 37 l.5-11`, `HEPG 35 l.33-35`
+  - [Haute Magie : apprentissage et incantation (HEPG)](#haute-magie--apprentissage-et-incantation-hepg) — `HEPG 35 l.17-57`, `HEPG 38 l.5-45`, `HEPG 39 l.5-7`, `HEPG 42 l.21-37`, `HEPG 43 l.11-57`
+  - [Surmenage magique (HEPG)](#surmenage-magique-hepg) — `HEPG 39 l.9-17`, `HEPG 41 l.19-21`
   - [Robes de sorcier et bâtons enchantés](#robes-de-sorcier-et-bâtons-enchantés) — `VDM 12 l.7-52`, `HEPG 41 l.27-35`
   - [Surincantation révisée + Tableau de Surincantation (VDM)](#surincantation-révisée--tableau-de-surincantation-vdm) — `VDM 02 l.194-215`
   - [Tableau des Incantations Imparfaites Mineures — révision VDM (d100 verbatim)](#tableau-des-incantations-imparfaites-mineures--révision-vdm-d100-verbatim) — `VDM 02 l.220-240`
@@ -1658,6 +1660,61 @@ Un Sort d'Arcane elfique réunit plusieurs Vents. Il s'achète quand on pratique
 **Voir aussi :** [Plusieurs Domaines (HEPG)](#plusieurs-domaines-hepg), [Test de Focalisation révisé](#test-de-focalisation-révisé-réserve-dénergie)
 
 **Implémente :** [État calculé](../implemente.generated.md#4emagiesorts-a-deux-vents-hepg)
+
+---
+
+## Haute Magie : apprentissage et incantation (HEPG)
+
+**Sources RAW :** `HEPG 35 l.17-57`, `HEPG 38 l.5-45`, `HEPG 39 l.5-7`, `HEPG 42 l.21-37`, `HEPG 43 l.11-57`
+
+La Haute Magie s'apprend par la Carrière de **Mage** (haut elfe), prise au Niveau 1, jamais par celle de Sorcier. Ses étapes :
+
+- **Niveau 2** (Étudiant mage) : quatre des sorts de Magie mineure elfiques (`HEPG 36`) au moins, même pour qui maîtrise déjà des Domaines ;
+- ***Béni d'Isha*** : *Magie mineure* et ces quatre sorts, le Niveau 2 achevé, une Force Mentale d'au moins 80 et, pour **chacun** des huit Vents, 10 Augmentations de Focalisation, *Magie des Arcanes* et quatre sorts du Domaine ;
+- ***Haute Magie*** : *Focalisation (Qhaysh)* et *Béni d'Isha*.
+
+**Focalisation (Qhaysh)** : jamais plus d'Augmentations que la plus faible des huit Focalisations. Un PNJ dont le profil ne donne qu'elle canalise tout Vent à son Niveau. Quand plusieurs Vents sont affaiblis, −1 ou −2 DR à la Focalisation, à la main du MJ ; bonus équivalents quand plusieurs soufflent fort.
+
+**Talent *Haute Magie*** : l'inaccessibilité d'un Vent ne gêne plus l'incantation des Sorts des huit Domaines ; ses Niveaux s'ajoutent aux DR de Surincantation d'un Sort de Haute Magie lancé ; ses Sorts coûtent 200 PX par bande du Bonus d'Intelligence (200, 400, 600…).
+
+***Bénédiction de Lileath*** : +1 DR par Niveau à la Focalisation (*Qhaysh*), et un sort d'aura de plus en jeu par Niveau.
+
+**Options de Surincantation** : certaines demandent en plus un Test du lanceur (`HEPG 42 l.35`) ; raté, l'option ne joue pas et ses DR sont dépensés.
+
+**Incantation** : l'exigence verbale habituelle ; aucun composant ne protège d'une Imparfaite.
+
+**Cinquième Niveau** d'une Carrière : achevé à 25 Augmentations dans ses sept Caractéristiques et dans huit de ses Compétences, avec un Talent du Niveau.
+
+> **Verbatim** (HEPG 35 l.19) : « At least four of these spells must be learned. »
+> **Verbatim** (HEPG 38 l.9) : « You may never have more Advances in Channelling (Qhaysh) than you do in Channelling (Aqshy), Channelling (Azyr), »
+> **Verbatim** (HEPG 38 l.21) : « lack of access to a particular Wind does not impact spellcasting. »
+> **Verbatim** (HEPG 39 l.7) : « material ingredients provide no safety benefits for High Magic spells. »
+> **Verbatim** (HEPG 42 l.35) : « If you pass an **Average (+20) Dexterity** Test, all magic items carried by the target are revealed to you »
+
+**Voir aussi :** [Magie Elfique (Qhaysh)](#magie-elfique-qhaysh), [Plusieurs Domaines (HEPG)](#plusieurs-domaines-hepg), [Surmenage magique (HEPG)](#surmenage-magique-hepg)
+
+**Implémente :** [État calculé](../implemente.generated.md#4emagiehaute-magie-apprentissage-et-incantation-hepg)
+
+---
+
+## Surmenage magique (HEPG)
+
+**Sources RAW :** `HEPG 39 l.9-17`, `HEPG 41 l.19-21`
+
+Un **elfe** qui surincante un Sort de Haute Magie risque le surmenage dès que les DR dépensés, toutes options comprises, dépassent son Bonus de Force Mentale : **1 % par DR au-delà**. Le d100 se jette juste après le Sort, qui prend effet dans tous les cas.
+
+- **Surmené** : plus aucune incantation pendant autant de **jours** que le nombre tiré ; les Talents des sens restent.
+- **Double** : définitif.
+- **Rachat** : un point de Chance efface un surmenage temporaire, un point de Destin un surmenage définitif.
+- **Marque arcanique** : l'elfe qui en tirerait une sur un Sort de Haute Magie subit à la place 1d10 jours de surmenage.
+
+> **Verbatim** (HEPG 39 l.13) : « The likelihood of burnout is a % chance equal to the excess number of SL used in Overcasting. »
+> **Verbatim** (HEPG 39 l.15) : « If the number rolled is a double, Burnout is permanent. »
+> **Verbatim** (HEPG 41 l.21) : « they suffer 1d10 days of Magical Burnout instead. »
+
+**Voir aussi :** [Haute Magie : apprentissage et incantation (HEPG)](#haute-magie--apprentissage-et-incantation-hepg)
+
+**Implémente :** [État calculé](../implemente.generated.md#4emagiesurmenage-magique-hepg)
 
 ---
 

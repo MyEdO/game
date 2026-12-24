@@ -114,10 +114,10 @@ describe('Récupérer rend le Bonus d’Endurance d’une journée de repos (EDO
     expect(hero().wounds.current - 1).toBe(poste === 'recuperer' ? be(hero()) : 0);
   });
 
-  it.each([{ poste: 'recuperer', journees: 2 }, { poste: 'rester-aux-aguets', journees: 1 }])('$poste, deux nuits dormies d’office à l’arrivée, Tests ratés : $journees journée(s) de repos', ({ poste, journees }) => {
+  it.each([{ poste: 'recuperer', journees: 2 }, { poste: 'rester-aux-aguets', journees: 1 }])('$poste, deux nuits dormies à l’arrivée, Tests ratés : $journees journée(s) de repos', ({ poste, journees }) => {
     const { get, hero } = enRoute([blesse()], poste);
     expect(get().travelPlan, 'arrivé').toBeNull();
-    lesDesA(10, 100, () => { get().reposerLeGroupe(2); });
+    lesDesA(10, 100, () => { get().reposerLeGroupe(2); draineEtapes(get); });
     expect(hero().wounds.current - 1).toBe(journees * be(hero()));
   });
 
@@ -126,7 +126,7 @@ describe('Récupérer rend le Bonus d’Endurance d’une journée de repos (EDO
     const nuits = [marche, 1].map((de) => {
       const avant = hero().wounds.current;
       get().fenetreValider('repos');
-      const jets = derouler(100, { 'marche-forcee': de });
+      const jets = derouler(100, { 'marche-forcee': de, campement: 1 });
       expect(jets.map((e) => e.kind)).toEqual(expect.arrayContaining(['marche-forcee', 'recuperation']));
       return hero().wounds.current - avant;
     });
@@ -136,7 +136,7 @@ describe('Récupérer rend le Bonus d’Endurance d’une journée de repos (EDO
   it('un Exténué souffert après l’arrivée n’annule pas l’Étape finie', () => {
     const { hero, get } = enRoute([blesse()], 'recuperer');
     poserLEtat(hero(), 'extenue', 1, cat);
-    lesDesA(10, 100, () => { get().reposerLeGroupe(1); });
+    lesDesA(10, 100, () => { get().reposerLeGroupe(1); draineEtapes(get); });
     expect(hero().wounds.current - 1).toBe(be(hero()));
   });
 

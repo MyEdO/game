@@ -16,7 +16,8 @@
     "besmirched": [
       "Souillé",
       "Couvert d'immondices, de sang pourri ou de bave de troll : **Désavantage** à tous tes Tests de Sociabilité jusqu'à ce que tu te laves. Ne se cumule pas."
-    ]
+    ],
+    "carreau-de-harponneur": "Un carreau tiré avec le Talent *Harponneur* est resté dans la chair : **−1 en Mouvement** par carreau, 1 au moins."
   },
   "psychologies": {
     "frenesie": "**Entrer en Frénésie :** à ton Tour, **Test de Force Mentale** réussi.\n\n**Tant qu'elle dure :** immunisé à toute autre Psychologie, une attaque de corps à corps gratuite par Round, **+1 Dégât** au corps à corps. Tu dois aller vers l'ennemi le plus proche et l'attaquer : ton Mouvement et ton Action ne servent qu'à ça.\n\n**Fin :** quand les ennemis proches sont vaincus, ou si tu deviens *Sonné* ou *Inconscient*. Tu gagnes 1 État *Exténué*.",
@@ -65,7 +66,18 @@
     "brassee-ruineuse": "La gueule de bois : l'État *Exténué* dure **5 − DR jours**, au lieu d'heures.",
     "huile-contre-les-corps-morts": "Enduite de cette huile, l'arme compte comme magique pour blesser les esprits, fantômes et autres morts-vivants que seule la magie atteint. Contre un mort-vivant qu'une arme ordinaire blesse, ou si l'arme est déjà magique, elle gagne l'Atout *Dévastatrice* à la place.",
     "huile-contre-les-spectres": "Enduite de cette huile, l'arme compte comme magique pour blesser les esprits, fantômes et autres morts-vivants que seule la magie atteint. Contre un mort-vivant qu'une arme ordinaire blesse, ou si l'arme est déjà magique, elle gagne l'Atout *Dévastatrice* à la place.",
-    "huile-sur-arme-magique": "Enduite de cette huile, l'arme compte comme magique pour blesser les esprits, fantômes et autres morts-vivants que seule la magie atteint. Contre un mort-vivant qu'une arme ordinaire blesse, ou si l'arme est déjà magique, elle gagne l'Atout *Dévastatrice* à la place."
+    "huile-sur-arme-magique": "Enduite de cette huile, l'arme compte comme magique pour blesser les esprits, fantômes et autres morts-vivants que seule la magie atteint. Contre un mort-vivant qu'une arme ordinaire blesse, ou si l'arme est déjà magique, elle gagne l'Atout *Dévastatrice* à la place.",
+    "incident-en-surcharge": "L'arme n'atteint la Longue et l'Extrême Portée qu'en surchargeant le tir. Une Maladresse sur un tir surchargé est toujours un **Incident de Tir**.",
+    "visee-mecanique": "Des rouages et de la vapeur règlent la visée. Avant de tirer, **Test de Métier (Ingénierie) Intermédiaire (+0)** : raté, chaque DR d'échec donne **−10** au Test de Projectiles (Ingénierie).",
+    "tir-observe": "L'arme tire en cloche, par-dessus les murs et les forêts, sans voir sa cible. Tous ses tirs sont **Difficiles (−20)**, sauf si un observateur renseigne les servants.",
+    "incident-sur-double-zero": "Arme à poudre noire très fiable : un Incident de Tir n'arrive que sur un jet de **00**.",
+    "explosion-de-salve": "Sur un Incident de Tir, donc un jet de **00**, les servants subissent autant de touches que l'Indice de *Salve* qui reste à l'arme, une au moins.",
+    "arachneenne": "Une arme tissée de sortilèges par les Eonir. Ses attaques sont *Magiques* et ont le Trait *Toile*, du même Indice.",
+    "gardee": "Une armure tissée de charmes par les Eonir. Qui la porte a le Trait *Protection*, du même Indice.",
+    "anti-magie": "Le projectile ignore toute armure magique. Logé dans la chair, il impose **−8 DR** aux Tests d'incantation, jusqu'à ce qu'on le retire : Test étendu de Guérison Intermédiaire (+0), 8 DR, avec *Chirurgie*, une demi-heure par Test.",
+    "jet-de-vapeur": "Le jet touche tous ceux entre toi et la cible, et ignore l'armure.",
+    "marque-du-mutin": "Blessée, la cible fait un **Test de Calme Intermédiaire (+0)**, ou gagne la Corruption mentale *Pensées envieuses*. L'Absolution, *Bannissement* ou *Lumière de guérison* l'en délivrent.",
+    "venin-d-araignee": "Blessée, la cible fait un **Test de Résistance Intermédiaire (+0)**, ou reçoit 1 État *Empoisonné*. Ce venin endort sans tuer : à 0 Blessure, elle est *Inconsciente*, et ses États *Empoisonné* ne risquent plus de la tuer."
   },
   "skills": {
     "dressage": [
@@ -590,7 +602,41 @@
       127
     ],
     "sang-d-aenarion": "Tu descends du premier roi Phénix, promis à un destin exceptionnel : **1 Point de Destin de plus** à la création.\n\n**À la fin de chaque semaine**, Test de Calme Accessible (+20), ou tu gagnes le Trait *Yenlui (sombre)*.\n\n**Khaine pèse sur toi** : une folie tirée à la création agit comme une mutation mentale, sans compter comme une mutation.",
-    "elfe-ancien": "Tu as vécu une ou plusieurs époques d'Ulthuan. Chacune te donne une Carrière passée et un fardeau, **et tous s'ajoutent**. Seul le Test de *Yenlui* de la semaine ne se cumule pas : garde celui de ton époque de naissance."
+    "elfe-ancien": "Tu as vécu une ou plusieurs époques d'Ulthuan. Chacune te donne une Carrière passée et un fardeau, **et tous s'ajoutent**. Seul le Test de *Yenlui* de la semaine ne se cumule pas : garde celui de ton époque de naissance.",
+    "danse-de-l-epee": "Tu apprends le *Rituel de purification*, puis d'autres techniques : 100 PX par technique que tu connais déjà.\n\n**Pour en faire une :** Test de Corps à corps (À deux mains), à +0, ou −30 si ton Yenlui est sombre. Réussis si ton DR atteint celui de la technique. Raté, tu perds tout ton Avantage ; sur un Échec Stupéfiant, lance aussi sur la table des Maladresses.",
+    "envol-du-phenix": "**1 DR.** Lance ton épée à Bonus de Force + Bonus de Force Mentale en mètres, avec ses Dégâts et *Perforante*. Chaque DR de plus ajoute 1 mètre et 1 Dégât. Impossible en plein corps à corps.",
+    "voie-du-soleil": "**1 DR.** Un niveau de plus de *Seigneur de guerre*, pendant ton Bonus de Force Mentale en Rounds. Chaque DR de plus ajoute un niveau ou un Round.",
+    "voie-du-givre": "**1 DR.** Pendant ton Bonus de Capacité de Combat en Rounds, tes coups ignorent 1 PA. Chaque DR de plus ajoute 10 à tes jets de Blessure critique.",
+    "voie-de-la-tempete": "**1 DR.** Oppose Corps à corps (À deux mains) à tous les projectiles, pendant ton Bonus d'Initiative en Rounds. Chaque DR de plus ajoute un Round.",
+    "voie-de-la-pluie": "**2 DR.** +1 DR en Esquive, pendant ton Bonus d'Agilité en Rounds. Chaque DR de plus ajoute +1 DR et un Round.",
+    "ombres-de-loec": "**2 DR.** Tu réapparais jusqu'à DR × ton Mouvement en mètres, au moins 5 ; obstacles et terrain te gênent comme d'habitude. Les ennemis que tu quittes : **Test d'Initiative Intermédiaire (+0)** ou *Surpris*.",
+    "voie-du-faucon": "**3 DR.** Une cible à ton Bonus de Force Mentale en mètres : **Test de Résistance Complexe (−10)**, ou 10 + DR Dégâts sans compter l'armure, et 2 États *Assourdi*. Chaque DR de plus peut ajouter 1 mètre et une cible.",
+    "voie-des-eaux-vives": "**3 DR.** Une attaque contre chaque ennemi au contact et à portée de ton arme, trois contre une *Nuée*.",
+    "coup-final-du-maitre": "**4 DR.** La cible réussit un **Test d'Esquive Très difficile (−30)**, ou subit ton coup avec +4 Dégâts. Chaque DR de plus ajoute +1 Dégât.",
+    "dons-de-khaine": "Quand tu fais couler le sang au corps à corps : **Test de Capacité de Combat Intermédiaire (+0)**, sans dépenser d'Action, avec +2 DR si le coup a tué. Atteins les DR d'un Don que tu connais pour t'en servir, ou dépense 1 point de Chance, sans Test. Un Haut Elfe passe aussitôt en Yenlui sombre.\n\nLe premier Don vient avec ce Talent. Les autres coûtent 100 PX par Don que tu connais déjà.",
+    "cri-de-guerre-de-khaine": "**4 DR.** Tu causes la *Terreur* à tout ennemi à portée de ton arme.",
+    "danse-funeste-de-khaine": "**1 DR.** +2 DR en Esquive jusqu'à ton prochain Tour.",
+    "dague-de-khaine": "**1 DR.** Ton arme devient *Dévastatrice*, *Magique* et *Précise* jusqu'à la fin de ton prochain Tour.",
+    "tourment-eternel-de-khaine": "**3 DR**, après un coup qui tue. Le mort ne peut plus être relevé, ni son âme contactée. Tu gagnes 1 point de Chance.",
+    "main-de-khaine": "**1 DR.** Test opposé, ta Représentation (Danse) contre le Calme d'un adversaire qui te voit : gagne, et il est *Surpris*.",
+    "lame-cachee-de-khaine": "**2 DR.** Une attaque gratuite de plus à la dague, avec ton Corps à corps (Base).",
+    "dard-de-khaine": "**2 DR.** Pendant 6 Rounds, ton arme donne 1 État *Empoisonné* chaque fois qu'elle inflige des Dégâts.",
+    "toucher-de-khaine": "**2 DR.** +3 DR au corps à corps jusqu'à la fin de ton prochain Tour. Pour un PNJ fidèle de Khaine : +2 DR, jusqu'à la fin du Tour.",
+    "benediction-de-lileath": "**+1 DR** par niveau en Focalisation (Qhaysh). Chaque niveau te laisse aussi lancer un Sort d'aura de plus quand un autre te protège déjà, en Haute Magie comme dans une Couleur.",
+    "cogneur": "Quand tu gagnes le Test opposé d'*Assommante*, la cible reçoit **1 État *Sonné* de plus** par niveau.",
+    "demolisseur": "Quand tu te sers de *Taille*, **1 Dégât de plus** par niveau à l'armure ou au bouclier touché.\n\nAvec une arme à *Taille*, un abri protège moins : lourd, il compte comme moyen ; moyen, comme léger ; léger, il ne sert à rien.",
+    "crache-dragon": "Avec une arme *À Poudre noire*, une cible qui rate son Test de Calme reçoit **1 État *Brisé* de plus** par niveau.",
+    "retranchement": "À l'abri, on te vise plus mal : **−20** au lieu de −10 derrière un abri léger, **−30** au lieu de −20 derrière un abri moyen.",
+    "fin-glorieuse": "- **Tu tombes *Inconscient*** : avant de sortir du combat, porte aussitôt une attaque gratuite au corps à corps, même hors de ton Tour.\n- **Tu es *Sonné*** : dépense 1 point de Chance pour en porter une aussitôt. Ton Tour suivant se joue comme d'habitude, sans Action si tu es toujours *Sonné*.",
+    "harponneur": "Sur un Coup critique à l'arbalète, ajoute jusqu'à **10 par niveau** au jet de Blessure critique, 00 au plus.\n\nChaque carreau resté dans la cible grâce à *Empaleuse* lui retire **1 en Mouvement**, 1 au moins.",
+    "garde-du-roi": "**−10 par niveau** aux attaques contre un allié à moins de 2 mètres de toi. Ni pour toi, ni tant que tu subis un État.",
+    "courage-liquide": "Un verre d'alcool te donne **+10 en Force et en Endurance**, dès le Test de Résistance à l'alcool qu'il demande et même si tu le rates. Cela dure 1 heure après ton dernier verre ; boire encore prolonge, sans dépasser +10.",
+    "longue-memoire": "Tu te rappelles parfaitement tout événement marquant vécu pendant la campagne : la date, le lieu, les visages, et ce que chacun a promis.\n\n**Avant la campagne**, Test d'Intelligence selon l'ancienneté : Facile (+40) pour quelques mois, Difficile (−20) pour un siècle.",
+    "meche-courte": "Avec un Explosif *À Explosion*, l'Indice augmente de **1 par niveau**.",
+    "inepuisable": "Ignore les malus d'**1 État *Exténué***, et d'un autre par niveau. Avec 4 États et 2 niveaux, tu en ignores 3 : il te reste −10.",
+    "sapeur": "- **À Terre**, ou plus bas que ta cible, tu attaques sans malus, et on n'a pas de bonus contre toi parce que tu es *À Terre*.\n- **+20** pour toucher un ennemi *Surpris* quand tu surgis d'un tunnel, d'une fosse ou d'une cachette sous lui.",
+    "tourbillon-de-mort": "Pour ton Action et **1 point de Chance**, une attaque contre toutes les créatures au contact. Le MJ choisit celle qui s'oppose. Réussie, elle inflige à toutes les mêmes Dégâts, au même endroit.\n\nPas de Coup critique, sauf pour qui tombe à 0 Blessure, et pas d'autre attaque spéciale en même temps. Avec *Maniement de deux armes* et deux armes en main, tu peux inverser les dés du Test.",
+    "casse-cou": "En *Vol*, tu tires sans le malus de **−20** aux Projectiles."
   },
   "traits": {
     "a-distance": "L'arme à distance de la créature et sa munition, puis entre parenthèses sa Compétence et ses Dégâts en tout, sa portée en mètres, ses Atouts et Défauts. *Arc et flèches (30/+7) 50 mètres, Empaleuse* : 30 pour toucher, +7 Dégâts.",
@@ -801,40 +847,14 @@
     "glas-des-morts": "Tout sort du Domaine de la Nécromancie lancé à moins de 8 mètres de la charrette l'est à **+20**. Cesse si elle est détruite.",
     "brasero-de-malefeu": "Certaines charrettes portent un brasero de malepierre au lieu d'une cloche : **−20** à tous les Tests de Savoir (Magie) à moins de 8 mètres. Il remplace l'aide aux nécromanciens.",
     "arboricole": "Dans les bois, elle ajoute son Bonus d'Agilité en DR à ses Tests d'Escalade et de Discrétion.",
-    "longue-barbe": "Au moins 120 ans de vie, et un grand prestige chez les nains.\n\n**Devant d'autres nains**, son Statut compte comme Or 1, ou 1 de Standing de plus s'il est déjà Or. Ce Statut joue sur les Tests sociaux, pas sur ses revenus.\n\n**Têtu** : +10 à tout Test pour éviter un État ou s'en défaire."
+    "longue-barbe": "Au moins 120 ans de vie, et un grand prestige chez les nains.\n\n**Devant d'autres nains**, son Statut compte comme Or 1, ou 1 de Standing de plus s'il est déjà Or. Ce Statut joue sur les Tests sociaux, pas sur ses revenus.\n\n**Têtu** : +10 à tout Test pour éviter un État ou s'en défaire.",
+    "pavois-porte": "Debout sur une *Plate-forme de pavois* que portent deux combattants, tu te bats comme un cavalier sur une monture de Grande *Taille*.",
+    "coeur-cloue": "Un cœur cloué anime la créature. Une **Blessure critique au Corps** le déloge et la détruit. Tu peux viser la poitrine : Test de Capacité de Combat Difficile (−20).\n\nLe nécromant voit par les yeux d'une de ces créatures à la fois, et peut parler par une demi-douzaine d'entre elles, à des kilomètres, si elles sont proches les unes des autres.",
+    "neant": "Les Vents de Magie se vident autour d'elle. Elle ne lance aucun Sort et aucun Sort ne peut la viser. À moins de 10 mètres d'elle, le Niveau d'Incantation des Sorts **double**, et vaut au moins 4.",
+    "obsession": "Le joueur et le MJ décident ensemble de ce qui obsède le Personnage.\n\n- **L'avantage** : une fois par séance, quand un Test de Psychologie irait contre l'obsession, le joueur décide du résultat sans lancer les dés, si le MJ est d'accord.\n- **Le revers** : le MJ peut imposer **−2 DR** à un Test que l'obsession gêne.\n\n**Selon ton Yenlui** : clair, tu profites de l'avantage sans le revers ; équilibré, t'en servir t'expose au revers ; sombre, le revers peut tomber même sans t'en servir."
   },
   "maneuvers": {
-    "langue-prehensile": "En perdant l'Élan, attaque gratuite à distance, Dégâts BF +0. Portée fixée par le MJ, d'ordinaire 3 mètres, ou 12 pour une créature plus que Grande. Touchée, la cible gagne 1 État *Empêtré* et, si elle est plus petite, elle est tirée au contact et Engagée.",
-    "etreinte-glaciale": "En perdant l'Élan, en Action : **Test opposé de Capacité de Combat contre Esquive ou Corps à corps**. Gagné : **1d10 + DR Blessures**, sans Bonus d'Endurance ni PA. Attaque *Magique*.",
-    "regard-petrifiant": "En Action, en perdant l'Élan : **Test de Capacité de Tir contre Initiative**, ou Langue (Magick) pour un lanceur de sorts. Gagné, 1 État *Sonné*, plus 1 par DR après le premier. À **+6 DR ou plus**, la cible est changée en pierre.",
-    "vomissement": "Mouvement et Action, si elle commence son Tour Engagée : **Test opposé de Capacité de Tir contre Esquive** sur chaque cible à 2 mètres. Perdu : **BE + 4 Dégâts**, 1 État *Sonné*, 1 Dégât aux armes et armures touchées. Une fois toutes les 12 heures.",
-    "hurlement-fantomatique": "En perdant l'Élan, une fois par Tour : tout vivant qui l'entend à moins de sa Force en mètres gagne 3 États *Assourdi* et subit **1d10 Blessures**, sans Bonus d'Endurance ni PA. Puis **Test de Calme Accessible (+2 DR)** ou 1 État *Brisé*.",
-    "souffle": [
-      "",
-      "Une **Attaque Gratuite à distance**. Choisis une cible à moins de 20 + BE mètres : elle et tous ceux à moins de BF mètres d'elle sont visés.\n\n**Un seul jet de Projectiles**, que chacun oppose avec Esquive (sans Projectiles, compte 30). Ceux qui perdent subissent les Dégâts. Elle est immunisée contre son propre souffle, qui est Magique.\n\n| Type | Dégâts | En plus |\n|---|---|---|\n| Acide | BE +4 | 1 Dégât à chaque arme et armure portée |\n| Froid | BF +2 | *Exténué* ; tant qu'il dure, la cible agit en dernier et on se défend contre elle avec +1 DR |\n| Électricité | BF +2 | Ignore l'armure en métal ; *Sonné* |\n| Feu | BF +3 | *En flammes* |\n| Poison | BE +2 | *Empoisonné* |\n| Fumée | aucun | Bouche la vue et fait suffoquer pendant BE Rounds |",
-      357
-    ],
-    "morsure": [
-      "",
-      "La créature perd son Élan pour faire une **attaque gratuite**. Les Dégâts valent l'Indice, Bonus de Force compris.",
-      356
-    ],
-    "caudale": [
-      "",
-      "La créature perd son Élan pour faire une **attaque gratuite** de la queue, à **Dégâts BF +2**. Une cible plus petite qu'elle, si elle perd des Blessures, tombe aussi *À Terre*.",
-      362
-    ],
-    "cornes": [
-      "",
-      "Quand la créature charge, elle fait une **attaque gratuite** de ses cornes, à **Dégâts BF +4**.",
-      358
-    ],
-    "tentacules": [
-      "",
-      "La créature a autant de tentacules que l'Indice, et chacun donne **1 attaque gratuite** à **Dégâts BF +0**. S'il blesse, il peut aussi donner 1 *Empêtré* : l'adversaire et ce tentacule sont en Empoignade. Le tentacule la mène alors avec son attaque gratuite, pas avec l'Action de la créature.",
-      362
-    ],
-    "vomi-bileux": "Se joue comme le sort *Flot de corruption*."
+    "s-essuyer-les-yeux": "Un linge sur les yeux retire les États *Aveuglé* de l'*Écoulement oculaire* pendant 3 Rounds. Ils reviennent ensuite, un par Round."
   },
   "maladies": {
     "blessure-purulente": "Coupure ou écorchure infectée.",
@@ -857,7 +877,9 @@
     "fievre-du-crane-jaune": "Créée par le clan Pestilens contre les hommes-lézards : les membres sursautent, parfois tout le corps.\n\n**Comment on l'attrape :** **Test de Résistance Facile (+40)** raté après avoir touché un malade. Seules les créatures à sang froid l'attrapent.",
     "brouillard-des-pensees": "D'anciennes protections de Lustrie étourdissent et changent l'humeur des visiteurs à sang chaud.\n\n**En voyant le continent pour la première fois**, lance 1d10 et fais le Test. Raté, tu en souffres aussitôt.\n\n| 1d10 | Test |\n|---|---|\n| 1 | Résistance Intermédiaire (+0) |\n| 2 | Résistance Complexe (−10) |\n| 3 | Résistance Difficile (−20) |\n| 4–6 | Calme Intermédiaire (+0) |\n| 7–8 | Calme Complexe (−10) |\n| 9–10 | Calme Difficile (−20) |\n\n**Chaque semaine sur place**, refais le Test. Réussi, tu n'en souffres plus, tant que tu ne quittes pas la Lustrie pour y revenir.",
     "fievre-du-ventre-noir": "Une arme du clan Morbidus. Le ventre gonfle et noircit, la fièvre monte, le souffle manque.\n\n- **Une fiole** reste active 13 mois. Versée dans un puits ou une mare, elle rend l'eau dangereuse à boire pendant 6 mois.\n- **Les guérisseurs ne la connaissent pas** : −3 DR pour la reconnaître ou la soigner. Les sorts et Miracles qui guérissent les maladies n'ont pas ce malus.",
-    "poumon-ecumant": "Une création du clan Morbidus, affaiblie depuis. Poumons, gorge et palais s'enflamment, et le malade crache de l'écume. Elle touche aussi les Skavens et les rats, moins fort : eux n'ont pas le Symptôme *Blessé*."
+    "poumon-ecumant": "Une création du clan Morbidus, affaiblie depuis. Poumons, gorge et palais s'enflamment, et le malade crache de l'écume. Elle touche aussi les Skavens et les rats, moins fort : eux n'ont pas le Symptôme *Blessé*.",
+    "fievre-des-yeux-suintants": "**On l'attrape** à moins de 2 mètres d'un malade : Test de Résistance Accessible (+20), Intermédiaire (+0) pour un nain, Facile (+40) pour un elfe. Toucher ce qui coule de ses yeux ajoute −20 ; un bandeau sur ses yeux l'évite.\n\n**Si la fièvre se prolonge**, la victime perd ses cheveux par touffes et pâlit. Après deux prolongations, elle perd **5 en Endurance**, pour toujours.",
+    "peste-bilieuse": "La *Fièvre des yeux suintants*, changée par le champignon *Nez de moine* : elle se transmet et se prolonge de la même façon. La victime gagne en plus un *Préjugé*, qui devient *Animosité* à la première prolongation, puis *Haine* à la suivante."
   },
   "symptoms": {
     "fievre": "**−2 DR** aux Tests d'Agilité, de Dextérité et de Psychologie.",
@@ -872,7 +894,9 @@
     "touxEternuements": "Jusqu'à 1d10 fois par partie (jet secret du MJ) : **Test de Résistance Accessible (+2 DR)**, ou ta prochaine Action passe à tousser, et toute créature à 3 mètres fait le Test de Contraction.",
     "intoxication": "Tu dois aller aux latrines dès que tu peux. Une fois par partie, le MJ annonce que c'est maintenant : tu as Bonus d'Endurance Rounds, ou tu es *Souillé*.",
     "parasitisme": "Un être vit dans le corps du malade et cause ses autres symptômes. On peut les soigner un par un, mais ils reviennent tant que le parasite est là.\n\n**Remède :** rendre le corps invivable. Le malade reste *Empoisonné* pendant autant de Rounds que le Bonus d'Endurance de la créature qui a donné la maladie. Puis le parasite fait un **Test de Résistance Intermédiaire (+0)** : raté, il meurt, et le malade guérit le lendemain.",
-    "desorientation-lustria": "Ton équilibre et ton attention flanchent : **−1 DR** à tous les Tests d'Agilité, de Dextérité et d'Intelligence.\n\n**Traitement :** aucun. Cela passe avec la maladie."
+    "desorientation-lustria": "Ton équilibre et ton attention flanchent : **−1 DR** à tous les Tests d'Agilité, de Dextérité et d'Intelligence.\n\n**Traitement :** aucun. Cela passe avec la maladie.",
+    "ecoulement-oculaire": "Tes yeux coulent sans cesse : **1 État *Aveuglé*** par degré, donc 1, 2 si c'est modéré, 3 si c'est grave.\n\n**Une Action pour les essuyer** les retire tous pendant 3 Rounds, puis ils reviennent, un par Round. Le linge devient très contagieux.",
+    "rancoeur-bilieuse": "Tu gagnes un *Préjugé*. À la première prolongation de la maladie, il devient *Animosité* ; à la suivante, *Haine*."
   },
   "crbCriticalsTete": {
     "crb-tete-01": [
@@ -1390,7 +1414,28 @@
     "lame-du-dragon": "Une épée magique qui donne à son porteur le Trait *Champion*.",
     "epee-de-distorsion": "Une épée *Magique* qui ignore les armures, écailles comprises.",
     "cape-de-plumes": "Les Skinks la tissent avec les plumes tombées des coatls. Elle donne les Traits *Vol 45* et *Résistance à la Magie 2*.",
-    "periapte-d-ambre": "Une amulette magique qui donne le Trait *Protection 1*."
+    "periapte-d-ambre": "Une amulette magique qui donne le Trait *Protection 1*.",
+    "grande-epee-de-hoeth": "Forgée sous la Tour de Hoeth, presque aussi longue qu'un Elfe est grand. Elle n'est pas enchantée, mais il en faut une pour la *Danse de l'épée*.",
+    "jacinthe-sauvage": "Son extrait, bu en tisane bleue, baisse l'*Écoulement oculaire* d'un degré.",
+    "ortie-de-feu": "Ses feuilles fraîches, en soupe, empêchent la perte de cheveux et l'anémie de la *Fièvre des yeux suintants*.",
+    "nez-de-moine": "Ce champignon change la *Fièvre des yeux suintants* en *Peste bilieuse*. L'effet peut varier d'une récolte à l'autre, au choix du MJ.",
+    "trottine": "Une drogue neuve, répandue à Nuln. **Test de Résistance Très difficile (−30)** : raté, *Inconscient* pendant 2 heures par DR d'échec, au moins 4.\n\n- **Corruption** : mineure, ou modérée si tu dors plus de 8 heures.\n- **Au réveil** : **Test de Résistance Difficile (−20)**, ou 1 État *Exténué* pendant 3 jours, ou jusqu'à la dose suivante.",
+    "fleau-encensoir": "Un fléau creux, plein de braises et d'encens. La cible touchée reçoit autant d'États *En flammes* que ton DR. Beaucoup de Sigmarites le désapprouvent : il blesse son porteur et met le feu.",
+    "balle-anti-magie": "Sans le +1 Dégât d'une balle ordinaire, elle ignore toute armure magique. Logée dans la chair, elle impose **−8 DR** aux Tests d'incantation.\n\n**Pour la retirer** : Test étendu de Guérison Intermédiaire (+0), 8 DR, par quelqu'un qui a *Chirurgie*. Chaque Test prend une demi-heure.",
+    "fleche-au-venin-d-araignee": "Blessée, la cible fait un **Test de Résistance Intermédiaire (+0)**, ou reçoit 1 État *Empoisonné*. Ce venin endort sans tuer : à 0 Blessure, elle est *Inconsciente*, et ses États *Empoisonné* ne risquent plus de la tuer.",
+    "tir-du-traitre": "Le pistolet qui a tué Von Zeich. Il tire ses munitions de l'essence de Vangheist.",
+    "potion-de-beaute": "Elle donne à qui la boit une belle apparence, et cache des traits hideux. La *Potion de réalité* en défait l'effet.",
+    "potion-de-realite": "Elle défait l'effet d'une *Potion de beauté* et rend à qui la boit son vrai visage.",
+    "epee-malum": "Une vieille épée de l'époque des Trois Empereurs, le mot « Malum » gravé sur la lame.",
+    "amulette-de-sainte-demetra": "Une amulette d'or qui renferme une dent de sainte Demetra, prêtresse de Shallya. **+20** en Guérison, et **+20** en Initiative au combat contre les démons. Elle chauffe quand un démon est là.",
+    "anneau-d-obsidienne": "Frotté, il lance sur toi le Sort *Portail d'Ombre*, sans Test. Lance chaque fois sur la table des Incantations imparfaites mineures. Une fois par jour, jamais en plein soleil.",
+    "baton-de-lileath": "Un Mage de la Tour Blanche le reçoit en atteignant ce niveau. Le Niveau d'Incantation de ses Sorts de Couleur et de Haute Magie baisse de **1**. Perdu, il se remplace difficilement.",
+    "feuilles-de-metal": "De fines plaques souples où les Scribes des runes gravent leurs notes : moins durables que la pierre, bien plus que le papier.",
+    "journal-de-rancunes": "Les rancunes dont un Compteur de rancunes se charge pour ses clients, gravées sur des tablettes de pierre qu'on brise une fois l'affaire réglée.",
+    "journal-de-rancunes-en-parchemin": "Le même registre, sur un livre de parchemin, bien plus léger que des tablettes.",
+    "tablette-de-pierre": "Lourde et peu commode, mais ce qu'on y grave traverse le temps.",
+    "plate-forme-de-pavois": "Un plateau rond en forme de bouclier, porté par **deux porteurs** de même taille, avec un combattant debout dessus.\n\n- **Encombrement** : les porteurs se partagent celui du plateau, du combattant (10 d'ordinaire) et de ses affaires, en plus du leur.\n- **Au combat** : les règles du combat monté valent, les deux porteurs comptant comme une monture de Grande *Taille*. Chevaucher ne les fait ni courir ni sauter, mais sert à garder l'équilibre.\n- **Runes** : le plateau accepte des Runes d'armure, de talisman et de protection. Porteurs et combattant en profitent ensemble.\n- **Prestige** : le MJ peut accorder un bonus, par exemple en Commandement.",
+    "pierre-de-serment": "Un morceau de la montagne natale, gravé des hauts faits de son porteur. **Donne ton Mouvement** pour la poser et monter dessus. Tant que tu y restes debout :\n\n- **+20** aux Tests pour ne pas être déplacé de force, et pour ne pas devenir *Brisé*.\n- **Pas de bonus** contre toi pour le surnombre, ni pour une attaque de côté ou de dos.\n- **−20** en Esquive.\n\nElle accepte des Runes de talisman et de protection. L'abandonner à l'ennemi est une honte, souvent rachetée par le serment de Tueur."
   },
   "creatures": {
     "humain-guet": "Patrouilles, portes et bâtiments importants. Le profil sert aussi pour des gardes et des soldats, mieux armurés.",
@@ -1456,7 +1501,31 @@
     "hibou-familier": "Pour les sorciers de village, les elfes et quelques sorciers Célestes : il donne des prémonitions. Silencieux, il observe de haut. Son cri passe pour un mauvais présage, ou un signe de Verena.",
     "hibou-doue": "Pour les sorciers de village, les elfes et quelques sorciers Célestes : il donne des prémonitions. Silencieux, il observe de haut. Son cri passe pour un mauvais présage, ou un signe de Verena.",
     "hermine-familiere": "Pour ceux qui vivent de chasse et de cueillette : elle aide à traquer, à espionner et à tuer. Elle mord quand elle a faim et niche dans les vêtements.",
-    "hermine-douee": "Pour ceux qui vivent de chasse et de cueillette : elle aide à traquer, à espionner et à tuer. Elle mord quand elle a faim et niche dans les vêtements."
+    "hermine-douee": "Pour ceux qui vivent de chasse et de cueillette : elle aide à traquer, à espionner et à tuer. Elle mord quand elle a faim et niche dans les vêtements.",
+    "adalbert-knopp-inzel": "Un vieux chevalier de la Reiksguard, à la main de cuivre et à la jambe de bois, ancien espion de l'Empire. Retiré près d'Oberwald, il perd la mémoire et provoque en duel qui il croit devoir punir.",
+    "frere-samhel": "Prêtre de Morr, grand et digne, ami de lord Adalbert depuis près de vingt ans. Gai, l'humour sec, paresseux.",
+    "ella-terenz": "Elle suit lord Adalbert pour l'argent : elle prend des paris sur ses duels et fait croire aux badauds que les dieux l'ont béni.",
+    "ridrek-blackhelm": "Le bouffon nain de lord Adalbert, sombre et mauvais conteur. C'est en fait un espion de l'ambassadeur de Karak Azgaraz à Ubersreik.",
+    "leonard-ecuyer": "L'écuyer de lord Adalbert depuis toujours, plus de quarante ans et sans une plainte. Il voudrait que son maître meure avec honneur, et vite.",
+    "august-sternwachter": "Un noble ruiné devenu receleur, cultivé et rancunier. Il négocie pour les Poissons, la bande des quais d'Altdorf, et garde quelques contacts pour lui.",
+    "pere-pedragar": "Prêtre de Taal, bavard et cordial, coiffé d'une peau d'ours et de bois de cerf. Il veille sur trois lieux saints de l'est du Drakwald et passe de l'un à l'autre au rythme de la lune.",
+    "brunner": "Le chasseur de primes le plus connu du Vieux Monde. Il parle peu, prépare tout, tire d'abord et recule s'il le faut, pour revenir. Il n'abandonne jamais un contrat, et peut se servir de ses compagnons comme appât.",
+    "soren-hoarder": "Le vitki le plus respecté de Skeggi, énorme, chargé d'un sac d'offrandes. Il lit l'avenir avec une justesse effrayante, à toute vitesse, et maîtrise la magie du Chaos et la Magie noire.",
+    "lord-skrolk": "Le premier des Seigneurs de la peste du clan Pestilens, aveugle, rongé de maladies et pourtant vif et fort. Il est en Lustrie pour y rétablir les Skavens et retrouver ce que son clan y a laissé.",
+    "epouse-de-saumure": "Keterlyn, une sorcière d'Ostland que Luthor Harkon a noyée et changée en sirène. Elle lui a fait la guerre, puis a obtenu son île : elle lui amène des navires, sans lui obéir.",
+    "tzku-ta": "Un Skink petit et vif, premier serviteur du Slann Adohi-Tehga et sa voix dans la cité de Tlaxtlan. Son maître se tait, et il cherche un signe dans son moindre geste.",
+    "crotaz-l": "Un vétéran saurus de plus de 350 ans, marqué par Sotek d'écailles rouges. Il parcourt les environs de Xlanhuapec, sans troupe à lui, pour combattre les morts-vivants de la Côte des Vampires.",
+    "uthl-kritchnaak": "Un démon de Nurgle de près de 2,40 mètres, qui dort sous les ruines de Quetza et y vole le pouvoir des Anciens. Il ne se réveille que pour se défendre, puis se rendort.",
+    "grafina-griselda": "Une noble d'Altdorf qui place la fortune de sa famille dans toutes sortes d'affaires, sans succès jusqu'ici. Qui l'aiderait à en réussir une gagnerait son estime.",
+    "adella-aux-mille-bouches": "Le « roi » de Skeggi, 2,40 mètres, rusée et cruelle. Elle règne en racontant à chaque camp des mensonges sur les autres. Fidèle de Tzeentch, elle a la peau percée de milliers de petites bouches qui murmurent.",
+    "black-jens": "L'ancien capitaine du navire de Luthor Harkon, devenu goule et son « chancelier ». Ses souvenirs reviennent, et avec eux la haine de son maître.",
+    "luthor-harkon": "Le vampire qui se dit roi pirate de la Côte des Vampires. Une magie ancienne a brisé son esprit : il change de personnalité sans prévenir, et ne sait plus se servir des Vents de Magie. Il cache cette faiblesse à tous.",
+    "lord-finrian": "Un général haut elfe installé en Lustrie, capitaine d'un navire-dragon. Audacieux, bon juge des gens, il traite bien les autres peuples. Un bon commanditaire pour des aventuriers.",
+    "lokhir-fellheart": "Un corsaire elfe noir au casque doré à tentacules, qui pille la Lustrie et les mers du Sud. Il combat en tête, imprévisible, et parle de lui à la troisième personne. Seule la gloire de son nom l'intéresse.",
+    "anomoq": "Un prêtre skink de Sotek, élevé par des serpents qui le suivent partout. Il cherche à lever une armée pour traverser l'océan et détruire les Skavens chez eux.",
+    "tlat-l": "Un coatl qui garde le Bassin-Miroir de Tepok, où l'on parle aux dieux et où l'on entrevoit l'avenir. S'en approcher sans son accord, c'est la mort.",
+    "albrecht-le-poisson": "Un ancien des Poissons d'Altdorf, sec et violent, qui vend à Marienburg des drogues et des produits interdits. Il méprise ses clients et vise la place de ses chefs.",
+    "gunna-von-sperren": "La reine des contrebandiers du Nordland, à Hargendorf. Ses enfants mènent sept bandes pour elle. Elle dit « nous » en parlant d'elle, et presque tout s'achète chez elle."
   },
   "effectTableRows": {
     "grand-procession": [
@@ -2908,7 +2977,18 @@
         "Durée": "(Bonus d'Intelligence) jours",
         "NI": "9"
       }
-    ]
+    ],
+    "bannissement-mineur": "Tu renvoies un fantôme, un spectre, un démon mineur ou une bête démoniaque d'où il vient. **Test opposé de Force Mentale** contre son Calme : gagne, et il disparaît, sans être détruit ni blessé. On peut l'invoquer de nouveau. Sans effet sur les puissants, comme un revenant ou un démon majeur.",
+    "alarme-magique": "Dès qu'une créature ou un esprit de *Taille* Minuscule ou plus entre dans la zone, tu le sais, à n'importe quelle distance, et tu te réveilles si tu dors. Tu connais leur nombre exact, pas leur nature.",
+    "voix-de-fer": "Ta voix porte **trois fois plus loin**, sans qu'un obstacle ou un bruit l'étouffe. **+10** en Intimidation et en Commandement, sauf face à un auditeur mal disposé qui réussit un **Test de Perception Complexe (−10)**. Les murmures n'en profitent pas.",
+    "zone-de-confort": "Une *Nuée* de créatures Minuscules ou Petites ne peut pas t'attaquer. Tu ne crains ni le froid ni la chaleur du temps qu'il fait, et les attaques de froid ou de feu te font **1 Dégât de moins**.",
+    "benir-une-fleche": "Une flèche ordinaire devient *Magique* et inflige **+1 Dégât**.",
+    "oter-la-salete": "La saleté tombe d'une personne, d'un animal ou d'un objet que tu touches. Sur une surface, tu nettoies un cercle de ton Bonus de Force Mentale en mètres de diamètre.",
+    "reveler-la-magie": "Les objets et les créatures magiques proches brillent assez pour qu'on les voie, même cachés. Un sorcier ne brille que s'il est sous l'effet d'un Sort.",
+    "masquer-l-esprit": "On ne lit plus tes pensées ni tes émotions : **−30** aux Tests d'Intuition contre toi, et aux Tests d'incantation d'un Sort qui lit l'esprit ou t'observe de loin. On peut te forcer à parler, jamais à dire la vérité.",
+    "parler-aux-animaux": "L'animal et toi vous comprenez, selon son Intelligence. Il n'est pas charmé, mais tu peux lui parler avec Charme au lieu d'Emprise sur les animaux. Les autres n'y comprennent rien, sauf qui parle l'anoqeyån et réussit un **Test de Langue (Magick) Accessible (+20)**.",
+    "apaiser": "Réussis un **Test de Sociabilité Intermédiaire (+0)**, et la cible n'est plus sous l'effet d'un *Préjugé*, d'une *Animosité*, de la *Peur* ni de la *Frénésie*.",
+    "purifier-le-corps": "**Test de Résistance Intermédiaire (+0)** : réussi, tu guéris la cible d'une maladie ou d'un poison. Sur une **Maladresse**, c'est toi qui l'attrapes."
   },
   "careers": {
     "conseiller-5e": 45,
@@ -2991,7 +3071,14 @@
     "pretre-de-solkan": "Austère et sans humour, tu vis pour accomplir la volonté de Solkan et rendre son ordre à un monde corrompu. Tu portes une robe blanche et or, ou rouge, et souvent un masque d'or au visage furieux.",
     "survivaliste": "L'expérience t'a appris à survivre au pire de la nature : ce qui se mange, les signes des maladies, les territoires des prédateurs. Tu vends ce savoir à tes compagnons de voyage.",
     "defricheur": "Tu ouvres la voie dans les terres sauvages, à la recherche d'un lieu où s'établir ou d'une ressource. Aucun obstacle ne t'arrête : tu trouves un passage, ou tu en fais un.",
-    "familier-de-pouvoir": "Tu es l'animal lié à l'esprit d'un sorcier ou d'une sorcière, et tu lui prêtes tes dons mystiques et sauvages. Le rituel a ouvert un passage aethyrique entre vos deux âmes."
+    "familier-de-pouvoir": "Tu es l'animal lié à l'esprit d'un sorcier ou d'une sorcière, et tu lui prêtes tes dons mystiques et sauvages. Le rituel a ouvert un passage aethyrique entre vos deux âmes.",
+    "patrouilleur-des-karak": "Pisteur, éclaireur et chasseur d'embuscades, il vit dehors, loin de sa forteresse, et surveille les ennemis de son peuple. Les siens le tiennent souvent pour un vagabond, alors qu'il les sert. Il a une arme pour chaque distance et peu d'attaches : l'aventure lui va bien.",
+    "brise-fer": "Il combat dans les tunnels, en armure de gromril, à l'avant de toute expédition sous terre. Souvent un ancien combattant contre les Gobelins de la nuit et les Skavens. Trop peu nombreux pour garder toutes les routes souterraines, les Brise-fer escortent aussi les voyageurs, un par un.",
+    "mage": "Élève des maîtres du savoir de la Tour Blanche de Hoeth, il étudie un Vent ou leur réunion en Haute Magie, le Qhaysh. Respecté pour son savoir, il puise aussi dans le divin : beaucoup finissent prêtres.",
+    "brasseur": "Il brasse des bières si fortes qu'elles peuvent tuer qui n'est pas nain. Apprenti, puis Brasseur, puis Maître brasseur dans la brasserie fortifiée de son clan ; un roi peut en faire son intendant de bouche. Il voyage pour un ingrédient rare, pour vendre, ou pour se venger.",
+    "martelier": "Garde du corps et combattant d'élite d'un seigneur nain, il porte le grand marteau à deux mains reçu en échange de sa loyauté. Il garde les trésors et les portes, porte son seigneur au combat sur un pavois, et règle pour lui les affaires difficiles, au loin.",
+    "scribe-des-runes": "Il connaît tout l'alphabet khazalid et note dans la pierre ce que les nains ne veulent pas oublier. Assistant des Thanes et des rois, il écrit souvent de mémoire. Les meilleurs apprennent auprès d'un Maître du savoir.\n\n**Pour un nain, elle remplace la Carrière d'Érudit** quand tu tires au hasard, ou une autre qui la remplaçait déjà.",
+    "thane": "Il mène un clan nain, ou va en hériter. Son honneur est celui du clan : il le représente et le conduit lui-même au combat. Il part à l'aventure pour régler une rancune, avec ses plus fidèles.\n\n**Pour un nain, elle remplace la Carrière de Noble** quand tu tires au hasard, ou une autre qui la remplaçait déjà."
   },
   "gods": {
     "handrich": 202,
@@ -3054,7 +3141,11 @@
     "ranald-le-protecteur": "Il hait la tyrannie et répare l'injustice. Ses fidèles défendent les pauvres contre les puissants, en meneurs ou en agitateurs. On raconte qu'il nourrit mille orphelins avec le pain volé aux cuisines d'un bourgmestre.",
     "ranald-le-rodeur-nocturne": "Le patron des voleurs, des contrebandiers et des coupe-bourses. On raconte qu'il vola le cheval de l'Empereur assis dessus, puis le lui revendit.",
     "ranald-le-trompeur": "Un menteur sans pareil, maître de la ruse et de l'illusion. Charlatans, espions, sorciers Gris et artistes le prient. On raconte qu'il poussa les Norses à se battre pour un clou et coula toute leur flotte.\n\nAucun visage de Ranald ne passe avant les autres, et leurs fidèles ne sont pas rivaux.",
-    "solkan": "Le dieu de la juste vengeance, le plus connu des Dieux de la Loi, presque oubliés dans le Vieux Monde. Il hait le Chaos, le changement et l'ambiguïté. On le montre en toge et masque d'or, la tête ceinte de flammes.\n\n- **Siège** : aucun ; son plus grand temple est à Remas.\n- **À la tête du culte** : Dominus Ultor.\n- **Ordres** : l'ordre de l'Amulette brisée, l'ordre de la Lumière et de la Loi.\n- **Fêtes** : le solstice d'été, Geheimisnacht (la Nuit de la vigilance).\n- **Livre saint** : *Liber Flamma Purgatio*.\n- **Symboles** : une épée en flammes, un masque d'or, un poing fermé."
+    "solkan": "Le dieu de la juste vengeance, le plus connu des Dieux de la Loi, presque oubliés dans le Vieux Monde. Il hait le Chaos, le changement et l'ambiguïté. On le montre en toge et masque d'or, la tête ceinte de flammes.\n\n- **Siège** : aucun ; son plus grand temple est à Remas.\n- **À la tête du culte** : Dominus Ultor.\n- **Ordres** : l'ordre de l'Amulette brisée, l'ordre de la Lumière et de la Loi.\n- **Fêtes** : le solstice d'été, Geheimisnacht (la Nuit de la vigilance).\n- **Livre saint** : *Liber Flamma Purgatio*.\n- **Symboles** : une épée en flammes, un masque d'or, un poing fermé.",
+    "gazul": "Le gardien des morts, dernier venu des Dieux Ancêtres. Il a créé la Salle des ancêtres, où vont les âmes des nains, et le rituel qui les y conduit. On le montre sombre et triste, en armure et cape noires, avec l'épée runique *Zharrvengryn*, la Mort de flammes.\n\n- **Lieux saints** : un temple dans chaque forteresse, près des caveaux, gardé par des statues grandes comme des ogres. Ailleurs, un petit autel près de l'entrée des tombes ; un prêtre dans les grandes villes, un prêtre itinérant pour les autres.\n- **Commandements** : affronte les pilleurs de tombes, les goules et les nécromants. Honore les morts, protège leur esprit et leur réputation. Ne trouble pas leur repos.",
+    "smednir": "Fils aîné de Grungni et de Valaya, il a fait du travail du métal un art et enseigné celui du gromril. On le montre bras nus, en tablier de cuir, avec ses pinces et son marteau runique *Azulokrid*.\n\n- **Lieux saints** : un temple dans chaque forteresse, un autel dans chaque forge et chaque fonderie naine. On s'y réunit au Nouvel An.\n- **Runes de ses prêtres** : fendoir, tranchant, destin, feu, forge, fournaise, fer, silence, châtiment.\n- **Commandements** : fais toujours de ton mieux. Ne travaille pas pour qui n'en est pas digne. Prends soin de tes outils et de ta forge comme de ton plus grand trésor.",
+    "thungni": "Fils cadet de Grungni et de Valaya, père des clans de forgerons des runes. On le montre joyeux, la barbe couleur de bronze, en armure, un bâton runique dans une main et le marteau *Karaz-Kazakrhun* dans l'autre.\n\n- **Symbole** : sa rune sur un marteau.\n- **Lieux saints** : seulement dans les forteresses naines, le plus grand à Karaz-a-Karak. Aucun autel ailleurs.\n- **Runes de ses prêtres**, rarement, car ils les laissent aux forgerons : alarme, communication, révélation, détection de l'ennemi, chance, sanctuaire.\n- **Commandements** : garde les secrets des runes comme de l'or. Détruis ton œuvre plutôt que de la laisser à l'ennemi, et reprends ce que des indignes possèdent. Tu seras jugé sur ton travail.",
+    "morgrim": "Fils de Grimnir et de Valaya, premier ingénieur nain, inventeur des machines de guerre qui ont tenu face au Chaos. On le montre en cotte de mailles, les mains pleines de graisse, avec *Onkegruni*, une hache de son père.\n\n- **Lieux saints** : un temple dans chaque forteresse, le plus grand à Zhufbar ; un autel dans les guildes d'ingénieurs, même dans l'Empire.\n- **Runes de ses prêtres** : précision, alarme, brûlure, vision claire, déguisement, détection de l'ennemi, longue vue, forge, chance, fournaise, immolation, perforation, rechargement, recherche, signal. Un grand prêtre peut aussi graver la Rune maîtresse de défense.\n- **Commandements** : fais payer qui vole nos secrets. Que ton œuvre soit précise et utile. Innove, mais avec prudence. Garde tout savoir d'ingénieur, et récite la litanie de la guilde à chaque étape."
   },
   "domains": {
     "bete": [
@@ -3149,12 +3240,36 @@
         "Endurance": null,
         "Blessures": null
       }
-    ]
+    ],
+    "vaisseau-fantome": "Dix Grands canons sur le pont, cinq de chaque bord. Le navire est *À demi réel*.",
+    "barge-a-vapeur": "Un pont plat de 9 mètres sur 3, une roue à l'arrière, deux petites cabines. **Quatre nains** : un capitaine, un ingénieur, deux manœuvres. Le moteur sert aussi à une grue pliante.\n\nBien chargée, elle porte **800 Enc**. Lente, sans armure ni arme, elle voyage en convoi de cinq au plus, escortée par des *Canonnières* le jour, à l'abri d'une auberge fortifiée la nuit.",
+    "canonniere": "Un bateau blindé d'environ 8 mètres, avec une roue de chaque côté. **Huit nains**, et jusqu'à six de plus si le danger le demande.\n\n- **Armure** : 5 PA pour l'éperon, à l'avant ; 2 PA partout ailleurs.\n- **Deux tourelles**, pierrier ou canon orgue. Celle de l'avant tire sur 180 degrés, à l'abri lourd (−30 pour viser ses servants). Celle de l'arrière tire tout autour, à l'abri moyen (−20).",
+    "monitor": "Une coque d'acier basse sur l'eau, sous un château fermé. **20 à 25 nains.** Il garde les côtes : bas, il craint le gros temps.\n\n- **Armure** : 2 PA.\n- **Éperon.**\n- **Une tourelle** qui tire sur 270 degrés, avec deux Canons Briseurs. L'un peut céder la place à un canon à flammes, contre les navires de bois.\n- **Jusqu'à cinq Canons Briseurs** de chaque bord.",
+    "cuirasse": "Plus grand et plus stable que le *Monitor*, il va loin en mer. Deux roues, chacune son moteur, le font tourner court. **75 à 100 nains.**\n\n- **Armure** : 2 PA partout.\n- **Deux tourelles fermées**, avant et arrière, à deux Canons Tempête, avec un Canon Briseur au-dessus de chacune.\n- **Quatre Canons Briseurs** de chaque bord.\n- **Des meurtrières** pour l'abordage : pierriers, canons orgues ou arbalètes.",
+    "dreadnought": "Le plus grand navire nain, capable de couler une flottille à lui seul. Trois roues le portent jusque dans la mer du Sud.\n\n- **Armure** : 2 PA partout.\n- **Quatre tourelles**, deux à l'avant et deux à l'arrière, à deux Canons Tonnerre chacune : huit en tout.\n- **Deux petites tourelles** près de la passerelle, à un Canon Tempête.\n- **Cinq Canons Briseurs** de chaque bord, et des meurtrières pour l'abordage.\n\nL'armement change souvent selon l'ingénieur ou l'amiral.",
+    "foreuse-naine": "Un foret à vapeur sur roues, qui avance seul. **Quatre nains** la mènent. Un modèle de guerre emporte en plus jusqu'à douze nains en armure, pour surprendre les Skavens dans leurs repaires.\n\nAvec une *Tête de forage*, elle creuse la roche, à **Mouvement 1**. Un Coup critique bloque le foret et l'arrête ; si on ne le dégage pas, la chaudière s'emballe.",
+    "tete-de-forage": "Montée sur une *Foreuse naine*, elle creuse la roche pleine, à Mouvement 1.",
+    "draisine-miniere": "Un wagon à vapeur sur rails, avec un conducteur. Il porte environ 230 kilos de minerai, ou six blessés.\n\n- **Un wagonnet de plus** : +100 Enc, −1 en Mouvement.\n- **Un Coup critique** la fait dérailler : elle s'arrête jusqu'à ce qu'on la remette sur les rails.\n- **Sous terre**, sur les rares tronçons équipés, un **Test de Conduite d'attelage Intermédiaire (+0)** laisse ignorer une Rencontre du voyage."
   },
   "siegeEngines": {
-    "canon-barbe-de-bronze": "Un canon commandé au clan Barbe-de-Bronze a tout d'un canon nain, avec *Solide 2* et *Raffiné 2* en plus, et aucun malus à Longue ni à Extrême Portée. Prix : 1 000 CO."
+    "canon-barbe-de-bronze": "Un canon commandé au clan Barbe-de-Bronze a tout d'un canon nain, avec *Solide 2* et *Raffiné 2* en plus, et aucun malus à Longue ni à Extrême Portée. Prix : 1 000 CO.",
+    "lance-vapeur": "La vapeur jaillit en arc. Choisis une cible à moins de 20 mètres : elle est visée, avec tous ceux à moins de 5 mètres d'elle, et ceux entre elle et toi. **Un seul jet de Projectiles (Ingénierie)**, que chacun oppose avec Esquive. Qui perd subit +6 Dégâts, sans compter l'armure. On n'y gagne ni n'y perd d'Avantage."
   },
   "especes": {
-    "nains-karaz-a-karak": "La capitale naine, au cœur de la gloire du Royaume Éternel. Ses aventuriers se disent représentants du Haut Roi et jurent avec lui de réparer chaque tort du Grand Livre des Rancunes."
+    "nains-karaz-a-karak": "La capitale naine, au cœur de la gloire du Royaume Éternel. Ses aventuriers se disent représentants du Haut Roi et jurent avec lui de réparer chaque tort du Grand Livre des Rancunes.",
+    "nains-barak-varr": "Le port de la flotte naine, dans les Principautés Frontalières. On y commerce avec les royaumes humains voisins, et on y est plus accueillant et plus curieux qu'ailleurs.",
+    "nains-karak-azul": "Ses forges d'armes sont en deuil : l'Orque Gorfang Rotgut a enlevé la famille du roi Kazador. Une rançon de roi attend qui la ramènera du Rocher Noir et tuera Gorfang.",
+    "nains-karak-aux-huit-pics": "Le roi Belegar et les siens se battent pour reprendre la forteresse occupée. On quitte rarement le front, sauf pour aller chercher des armes, des alliés ou des nouvelles.",
+    "nains-karak-kadrin": "La Forteresse des Tueurs, cœur du culte de Grimnir. On y tient le col des Pics, qui relie le Vieux Monde à l'est. Beaucoup y vivent et y meurent ; d'autres en partent chercher un combat glorieux.",
+    "nains-zhufbar": "Le centre de l'industrie naine et de la Guilde des ingénieurs. On y accepte mieux les idées neuves qu'ailleurs, et l'essai d'une invention emmène souvent loin de chez soi.",
+    "nains-karak-hirn": "Dans les Montagnes Noires, on voyage surtout en surface, aussi à l'aise sur les pentes que dans les tunnels gobelins. Karak Hirn, la Forteresse du Cor, se sert de l'écho de ses canyons pour prévenir le dehors.",
+    "nains-karak-izor": "Les Voûtes furent les premières montagnes peuplées par les nains hors du Bout du Monde. Quand d'autres ont abandonné leurs tunnels, Karak Izor creuse encore les siens et bâtit ses propres routes souterraines.",
+    "nains-karak-norn": "Les Montagnes Grises n'ont jamais été riches, et l'on y sait tenir dans la disette. Beaucoup sont partis tenter leur chance ailleurs. À Karak Norn, on se méfie toujours des Elfes sylvains d'Athel Loren."
+  },
+  "traumas": {
+    "balle-anti-magie-logee": "**−8 DR** aux Tests d'incantation tant que la balle est dans la chair.\n\n**Pour la retirer** : Test étendu de Guérison Intermédiaire (+0), 8 DR, par quelqu'un qui a *Chirurgie*. Chaque Test prend une demi-heure."
+  },
+  "navalTraits": {
+    "a-demi-reel": "À chaque attaque contre le navire, sauf *Magique*, lance 1d10 : de 1 à 6, elle passe à travers ; de 7 à 10, les Dégâts comptent. On peut l'aborder, mais son équipage est *Éthéré*."
   }
 }

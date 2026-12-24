@@ -30,7 +30,7 @@ export function chapitresDe(sections, sommaire, lecteur, donnees) {
   refuser([...pris].filter((id) => !parId.has(id)), 'section absente de l’Atlas')
   refuser(rangees.filter((ou) => !parId.get(ou.split('~')[0]).regle), 'section rangée sans sa « ### Règle »')
   refuser(rangees.filter((ou) => ou.includes('~') && !laRegleDe(parId, ou).regle), 'rubrique absente de sa section')
-  refuser([...parId.keys()].filter((id) => !pris.has(id)), 'section de l’Atlas que le guide ne range pas (écris sa « ### Règle » et range-la dans un sujet, ou nomme-la dans les « dites » du sujet qui la dit déjà)')
+  refuser([...parId.keys()].filter((id) => !pris.has(id)), 'section de l’Atlas que le guide ne range pas (écris sa « ### Règle » et range-la dans un sujet, ou nomme-la dans les « dites » du sujet qui la dit déjà ; `.claude/rules/raw-et-sources.md`)')
   const placees = new Set(rangees)
   refuser([...Map.groupBy(rangees, (ou) => ou)].filter(([, fois]) => fois.length > 1).map(([ou]) => ou), 'section rangée dans deux sujets (range-la dans un seul, et nomme-le dans le « voir » de l’autre)')
   refuser([...new Set(rangees.map((ou) => ou.split('~')[0]))].filter((id) => !placees.has(id)).flatMap((id) => rubriquesDe(parId.get(id).regle).map(([rubrique]) => `${id}~${rubrique}`)).filter((ou) => !placees.has(ou)), 'rubrique que le guide ne range pas')

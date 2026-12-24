@@ -920,7 +920,7 @@ Points vérifiés contre le source `.md` :
 - Règle de cumul des pénalités (même État additif, États différents = max) : conforme `LDB 16 l.11-13`.
 - Les 3 non-cumulables (À Terre, Inconscient, Surpris) : conformes.
 - Formule En Flammes (+1/État supplémentaire, min 1) : conforme `l.77` et `endOfRound l.241-244`.
-- Hémorragique : jet de mort 10%/pion + coagulation sur double : conforme `l.105` et `bleedDeathRoll`.
+- Hémorragique : jet de mort 10%/pion + coagulation sur double : conforme `l.105` et `lireLeDeDAgonie`.
 - Sonné : Test Résistance Intermédiaire (+0), puis Exténué si plus aucun : conforme `l.125-127`.
 - Poison : dégâts **puis** Test de Résistance (maintenant via hook hors `endOfRound` pour les héros) : conforme architecture cadence-aware.
 

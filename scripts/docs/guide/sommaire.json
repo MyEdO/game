@@ -223,7 +223,8 @@
           "4e/creation#danse-de-lépée--hepg-30"
         ],
         "dites": [
-          "4e/creation#options-de-création--longue-barbe-sang-daenarion-elfe-ancien"
+          "4e/creation#options-de-création--longue-barbe-sang-daenarion-elfe-ancien",
+          "4e/combat#hepg--danse-de-lépée"
         ]
       },
       {
@@ -1067,7 +1068,9 @@
         ],
         "dites": [
           "4e/magie#plusieurs-domaines-hepg",
-          "4e/magie#sorts-à-deux-vents-hepg"
+          "4e/magie#sorts-à-deux-vents-hepg",
+          "4e/magie#haute-magie--apprentissage-et-incantation-hepg",
+          "4e/magie#surmenage-magique-hepg"
         ]
       },
       {
@@ -1237,7 +1240,10 @@
       {
         "titre": "Dons de Khaine",
         "sections": [
-          "4e/religion#dons-de-khaine--tos-29"
+          "4e/religion#dons-de-khaine--tos-29-swc-04"
+        ],
+        "dites": [
+          "4e/combat#tos-et-swc--dons-de-khaine"
         ]
       }
     ]
@@ -2235,6 +2241,9 @@
           "4e/forteresses-naines#activité--prononcer-le-serment-de-tueur",
           "4e/forteresses-naines#tueurs--devoirs-du-rang-et-gardes-de-grimnir",
           "4e/forteresses-naines#les-forteresses-et-leur-relevé"
+        ],
+        "dites": [
+          "4e/souterrain#activité--creuser-un-tunnel"
         ]
       }
     ]

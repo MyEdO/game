@@ -12,7 +12,7 @@
 > texte de chaque miracle par culte (→ *catalogue séparé*), commandements culte par culte (→ ch. 26-39).  
 > **ZÉRO invention** — tout ce qui n'est pas citable est absent.
 > Les champs **Implémente** référencent le [rapport calculé](../implemente.generated.md) (`npm run raw:implemente`).
-- [Dons de Khaine — TOS 29](#dons-de-khaine--tos-29)
+- [Dons de Khaine — TOS 29, SWC 04](#dons-de-khaine--tos-29-swc-04)
 
 ---
 
@@ -974,9 +974,9 @@ SEULE RÉSERVE (non bloquante, à laisser tel quel) : dans le « Voir aussi » d
 
 ---
 
-## Dons de Khaine — TOS 29
+## Dons de Khaine — TOS 29, SWC 04
 
-**Source :** TOS 29 l.9-43
+**Source :** TOS 29 l.9-43, SWC 04 l.139-151
 
 ### Règle
 
@@ -991,16 +991,24 @@ SEULE RÉSERVE (non bloquante, à laisser tel quel) : dans le « Voir aussi » d
 
 | Don | DR | Effet |
 |---|---|---|
-| **Danse du destin** | 1 | +2 DR en Esquive jusqu'à ton prochain Tour |
-| **Dague de Khaine** | 1 | L'arme devient *Dévastatrice*, *Magique* et *Précise* jusqu'à la fin de ton prochain Tour |
-| **Main de Khaine** | 1 | Test opposé, ta Représentation (Danse) contre son Calme : gagne, et la cible est *Surprise* |
-| **Lame cachée** | 2 | Une attaque gratuite de plus à la dague, avec ton Corps à corps (Base) |
-| **Dard dans la queue** | 2 | Pendant 6 Rounds, ton arme donne 1 État *Empoisonné* chaque fois qu'elle blesse |
-| **Toucher de Khaine** | 2 | +3 DR au corps à corps jusqu'à la fin de ton prochain Tour |
-| **Tourment éternel** | 3 | Seulement après un coup mortel. Le mort ne peut plus être relevé ni contacté. Tu gagnes 1 point de Chance |
-| **Cri de guerre** | 4 | Tu causes la *Terreur* à tout ennemi à portée de ton arme |
+| *Danse funeste de Khaine* | 1 | +2 DR en Esquive jusqu'à ton prochain Tour |
+| *Dague de Khaine* | 1 | L'arme devient *Dévastatrice*, *Magique* et *Précise* jusqu'à la fin de ton prochain Tour |
+| *Main de Khaine* | 1 | Test opposé, ta Représentation (Danse) contre son Calme : gagne, et la cible est *Surprise* |
+| *Lame cachée de Khaine* | 2 | Une attaque gratuite de plus à la dague, avec ton Corps à corps (Base) |
+| *Dard de Khaine* | 2 | Pendant 6 Rounds, ton arme donne 1 État *Empoisonné* chaque fois qu'elle blesse |
+| *Toucher de Khaine* | 2 | +3 DR au corps à corps jusqu'à la fin de ton prochain Tour |
+| *Tourment éternel de Khaine* | 3 | Seulement après un coup mortel. Le mort ne peut plus être relevé ni contacté. Tu gagnes 1 point de Chance |
+| *Cri de guerre de Khaine* | 4 | Tu causes la *Terreur* à tout ennemi à portée de ton arme |
 
 (TOS 29 l.13-43)
+
+#### Dons de Khaine › Un PNJ fidèle de Khaine
+
+**Trois Dons lui suffisent d'un point de Chance**, sans dépenser d'Action ni avoir blessé. Il doit chercher à tuer pour de bon, et sacrifier à Khaine à chaque Nuit de la mort. (SWC 04 l.139)
+
+- *Danse funeste de Khaine* : +2 DR en Esquive jusqu'à la fin du Tour. (SWC 04 l.143)
+- *Main de Khaine* : elle prend son Mouvement, et l'adversaire doit le voir. Test opposé de sa Représentation (Danse) contre le Calme : s'il gagne, l'adversaire est *Surpris*. (SWC 04 l.147)
+- *Toucher de Khaine* : +2 DR au corps à corps jusqu'à la fin du Tour. (SWC 04 l.151)
 
 ### Preuves
 
@@ -1023,3 +1031,11 @@ SEULE RÉSERVE (non bloquante, à laisser tel quel) : dans le « Voir aussi » d
 > « Invoking Khaine in his aspect of the scorpion, the Khainite licks blood from their weapon. Their saliva mingles with the fresh blood, creating a vicious poison. For the next 6 Rounds, the Khainite's weapon inflicts a *Poisoned* Condition every time it causes Damage. » — TOS 29 l.39
 
 > « The Khainite's blood rushes hot as the god's will propels their hand. Until the end of their next Turn, they add +3 SL to any Melee Tests they make. » — TOS 29 l.43
+
+> « These abilities are part technique, part religious rite, and part strict regimen. For the purpose of an NPC follower of Khaine, a Gift of Khaine can be used as a Free Action provided that character is behaving in such a way Khaine would approve of (sincerely seeking to kill another individual), regularly worships Khaine and sacrifices to him each Death Night (as all Dark Elf assassins and Witch Elves do), and spends a point of Fortune. » — SWC 04 l.139
+
+> « A character using this ability performs a weaving dance during melee combat. For the rest of the Turn, they may add +2 SL to any Dodge Tests they make. » — SWC 04 l.143
+
+> « A character using this ability can choose to trace a complex pattern in the air as their Move, hoping to enthral an opponent and leave them stupefied. This opponent must be able to see the character. If so, an **Opposed Perform (Dancing)/Cool** Test is made. If the character succeeds on this Test, their opponent receives the *Surprised* Condition. » — SWC 04 l.147
+
+> « A character using this ability is inspired by Khaine as they strike in melee. For the rest of the Turn, they may add +2 SL to any Melee Tests they make. » — SWC 04 l.151

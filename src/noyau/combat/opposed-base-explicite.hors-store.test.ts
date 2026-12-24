@@ -260,7 +260,7 @@ describe('le pré-jet de l’attaquant jette la Caractéristique EXPLICITE de sa
     E.characteristics.force = 60;
     E.characteristics.agilite = 25;
     E.skills = [{ id: 'athletisme', advances: 10 }] as never;
-    const test: FlowTest = { skill: { id: 'resistance' }, label: 'Résister', stake: { from: { kind: 'etat', id: 'extenue' } }, opposed: { attacker: 'force', attackerSkill: 'athletisme' } };
+    const test: FlowTest = { skill: { id: 'resistance' }, label: 'Résister', stake: { from: { kind: 'etat', id: 'extenue' } }, opposed: { attacker: 'force', attackerSkill: { id: 'athletisme' } } };
     resolveFlowTest({ get: banc.getState, set: banc.setState, target: H, caster: E, label: 'Résister' }, { kind: 'test', test, reussite: EMPTY_FLOW, echec: EMPTY_FLOW }, EMPTY_FLOW);
     const etape = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'testDeclenche')!;
     expect(etape.meta!.opposed!.aT.base, 'Force 60 + 10 avances d’Athlétisme').toBe(70);

@@ -2523,15 +2523,15 @@ Et chaque époque vécue pèse sur toi : (HEPG 20 l.11)
 | Technique | DR | Effet |
 |---|---|---|
 | **Rituel de purification** | 1 | Quelques minutes. Au lever du soleil, ton *Yenlui* glisse vers la lumière ; au coucher, vers l'ombre |
-| **Vol du Phénix** | 1 | Lance ton épée à Bonus de Force + Bonus de Force Mentale en mètres, avec ses Dégâts et *Perforante*. Par DR de plus, 1 mètre et 1 Dégât. Pas en plein corps à corps |
-| **Voie du soleil** | 1 | *Seigneur de guerre* +1, pendant ton Bonus de Force Mentale en Rounds. Par DR de plus, un niveau ou un Round |
-| **Voie du givre** | 1 | Pendant ton Bonus de Capacité de Combat en Rounds, tes coups ignorent 1 PA. Par DR de plus, ajoute 10 à tes jets de Blessure critique |
-| **Voie de l'orage** | 1 | Pare tous les projectiles avec Corps à corps (À deux mains), pendant ton Bonus d'Initiative en Rounds. Par DR de plus, un Round |
-| **Voie de la pluie** | 2 | +1 DR en Esquive, pendant ton Bonus d'Agilité en Rounds. Par DR de plus, encore +1 DR et un Round |
-| **Ombres de Loec** | 2 | Réapparais jusqu'à DR × ton Mouvement en mètres, au moins 5. Les ennemis avec qui tu te battais : Test d'Initiative (+0) ou *Surpris* |
-| **Voie du faucon** | 3 | Une cible à ton Bonus de Force Mentale en mètres : Test de Résistance (−10), ou 10 + DR Dégâts sans compter l'armure, et 2 États *Assourdi*. Par DR de plus, 1 mètre et une cible |
-| **Voie de la cascade** | 3 | Une attaque contre chaque ennemi au contact et à ta portée, trois contre une *Nuée* |
-| **Dernier coup du maître** | 4 | La cible réussit un Test d'Esquive (−30), ou subit ton coup avec +4 Dégâts. Par DR de plus, +1 Dégât |
+| *Envol du Phénix* | 1 | Lance ton épée à Bonus de Force + Bonus de Force Mentale en mètres, avec ses Dégâts et *Perforante*. Par DR de plus, 1 mètre et 1 Dégât. Pas en plein corps à corps |
+| *Voie du Soleil* | 1 | *Seigneur de guerre* +1, pendant ton Bonus de Force Mentale en Rounds. Par DR de plus, un niveau ou un Round |
+| *Voie du Givre* | 1 | Pendant ton Bonus de Capacité de Combat en Rounds, tes coups ignorent 1 PA. Par DR de plus, ajoute 10 à tes jets de Blessure critique |
+| *Voie de la Tempête* | 1 | Pare tous les projectiles avec Corps à corps (À deux mains), pendant ton Bonus d'Initiative en Rounds. Par DR de plus, un Round |
+| *Voie de la Pluie* | 2 | +1 DR en Esquive, pendant ton Bonus d'Agilité en Rounds. Par DR de plus, encore +1 DR et un Round |
+| *Ombres de Loec* | 2 | Réapparais jusqu'à DR × ton Mouvement en mètres, au moins 5. Les ennemis avec qui tu te battais : Test d'Initiative (+0) ou *Surpris* |
+| *Voie du Faucon* | 3 | Une cible à ton Bonus de Force Mentale en mètres : Test de Résistance (−10), ou 10 + DR Dégâts sans compter l'armure, et 2 États *Assourdi*. Par DR de plus, 1 mètre et une cible |
+| *Voie des Eaux vives* | 3 | Une attaque contre chaque ennemi au contact et à ta portée, trois contre une *Nuée* |
+| *Coup final du Maître* | 4 | La cible réussit un Test d'Esquive (−30), ou subit ton coup avec +4 Dégâts. Par DR de plus, +1 Dégât |
 
 (HEPG 30 l.23-27, HEPG 30 l.31-33, HEPG 30 l.37-39, HEPG 30 l.43-45, HEPG 30 l.49-51, HEPG 30 l.55-57, HEPG 30 l.61-63, HEPG 30 l.67-69, HEPG 30 l.71-73, HEPG 30 l.75-77)
 

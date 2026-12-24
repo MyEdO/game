@@ -24,7 +24,7 @@ import { auxDes, maladieAuxDes } from '../engine/maladie.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { remplacerLesEntrees } from '../data/catalogueAvec.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { emptyScene } from './monde/scene';
@@ -42,6 +42,7 @@ import { fixtureText } from '../i18n/fixtureText';
 import { desDuTest } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { draineEtapes, avanceEtapeCascade } from './cascade.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -149,41 +150,34 @@ describe('#1685 — le Test de cycle d’une maladie porte la valeur de la PORTE
     expect(fievre?.severity, 'échec du Test quotidien → la Fièvre passe Grave (EDOC 08 l.104-108)').toBe('grave');
   });
 
-  it('sommeil MULTI-JOURS : chaque Test résolu d’office LAISSE SA LIGNE — dé, cible et issue', () => {
+  it('sommeil MULTI-JOURS : chaque Test quotidien ouvre sa fenêtre, à la cible de la porte', () => {
     // Hans reste valide si la Fièvre met Hilda à terre (`checkPartyWiped`) : survivant d'une pneumonie qui immunise.
     const livre = livreDe(catalogueDuBanc());
     const pneumonie = { ...(livre['maladies.json'] ?? []).find((m) => m.id === 'pneumonie')!, apresGuerison: 'immunite' as const };
     banc.recomposer(catalogueDeTest({ ...livre, ...remplacerLesEntrees(livre, 'maladies', [pneumonie]) }));
     banc.setState((s) => ({ party: [...s.party, hero({ id: 'h2', label: 'Hans', maladiesSurvecues: ['pneumonie'] })] }));
     rendMalade('h1', 'pneumonie', 0);
-    const journal = capterLesEntrees(banc);
 
-    banc.getState().reposerLeGroupe(3); // clôture d'interlude / triche de recette : 3 nuits d'affilée
-
-    // Le cycle a AVANCÉ (les étapes ont été résolues par leurs appliers) et rien n'attend le joueur.
-    expect(banc.getState().pendingCascade, 'ce chemin résout d’office, il n’ouvre pas de fenêtre').toBeNull();
+    banc.getState().reposerLeGroupe(3);
+    const cibles: number[] = [];
+    for (let i = 0; i < 40 && banc.getState().pendingCascade; i++) {
+      const { participants, cursor } = banc.getState().pendingCascade!;
+      const { kind, meta, participants: rangees } = participants[cursor];
+      const rangee = rangees?.find((r) => r.id === 'h1');
+      if (kind === 'maladie-test-quotidien' && rangee && (meta as { symptomId?: string }).symptomId === 'fievre') cibles.push(rangee.target!);
+      avanceEtapeCascade(banc.getState);
+    }
     expect(banc.getState().party[0].diseases?.[0]?.activeDaysElapsed, 'trois journées de cycle traitées').toBe(3);
-
-    // La PROPRIÉTÉ qui compte : un jet résolu sans fenêtre n'est pas muet — son entrée porte le dé ET la
-    // cible. Une par Test.
-    const lignesDeJet = journal.flatMap((e) => (e.sorte === 'jet' ? [e] : []));
-    expect(lignesDeJet.length, `aucune entrée de dé dans le journal : ${JSON.stringify(journal)}`).toBeGreaterThanOrEqual(3);
-    const { roll } = lignesDeJet[0]!.camp;
-    expect(roll, 'le dé rendu est un d100').toBeGreaterThanOrEqual(1);
-    expect(roll).toBeLessThanOrEqual(100);
-    // La cible est celle de la PORTE : la Résistance du héros à Intermédiaire (+0), jamais 0 ni une
-    // valeur maison. L'état du héros ÉVOLUE d'une nuit à l'autre (Malaise → Exténué, LDB 20 l.188 ; Faim,
-    // LDB 18 l.342) : seul le DERNIER Test est roulé dans l'état observé ici.
-    const target = lignesDeJet[lignesDeJet.length - 1]!.camp.cible;
-    const h = banc.getState().party[0];
-    expect(target, 'la cible rendue est celle que la porte a montée')
-      .toBe(clampTarget(cibleDuTest(testValue(h, { skill: { id: 'resistance' } }) + modificateurDeDifficulte('intermediaire', '4e'))).target);
+    // L'état du héros évolue d'une nuit à l'autre (Malaise → Exténué, LDB 20 l.188 ; Faim, LDB 18 l.342) : seul le dernier
+    // Test est monté dans l'état observé ici.
+    expect(cibles).toHaveLength(3);
+    expect(cibles[2]).toBe(clampTarget(cibleDuTest(testValue(banc.getState().party[0], { skill: { id: 'resistance' } }) + modificateurDeDifficulte('intermediaire', '4e'))).target);
   });
 
   it.each([
     { jet: 85, contamination: false },
     { jet: 90, contamination: true },
-  ])('contagion de la nuit d’office : dé $jet contre Endurance 40 + Difficulté 40 + effet 7', ({ jet, contamination }) => {
+  ])('contagion de la nuit : dé $jet contre Endurance 40 + Difficulté 40 + effet 7', ({ jet, contamination }) => {
     const rng = battleRng();
     const courante = contractDisease('courante-galopante', { incubation: 0, duration: 3 })!;
     courante.symptoms.push({ symptomId: 'touxEternuements' });
@@ -200,6 +194,7 @@ describe('#1685 — le Test de cycle d’une maladie porte la valeur de la PORTE
 
     try {
       sleepParty(banc.getState, banc.setState, 1, { fedDaily: 'offert' });
+      draineEtapes(banc.getState);
     } finally {
       de.mockRestore();
     }
@@ -208,22 +203,19 @@ describe('#1685 — le Test de cycle d’une maladie porte la valeur de la PORTE
     expect(apres.diseases?.map((d) => d.id) ?? []).toEqual(contamination ? [courante.id] : []);
   });
 
-  it('sommeil MULTI-JOURS sous un slot DÉJÀ vivant : chaque nuit se déroule — le pilote n’est interrompu que par un slot qu’IL a écrit', () => {
+  it('sommeil MULTI-JOURS sous une fenêtre de nuit DÉJÀ ouverte : ses deux nuits se jouent, puis la fenêtre se reprend', () => {
     // Un second héros valide : la défaite (`checkPartyWiped`) ne peut pas être ce qui interrompt.
     banc.setState((s) => ({ party: [...s.party, hero({ id: 'h2', label: 'Hans' })] }));
     rendMalade('h1', 'pneumonie', 0);
     banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { auberge: true } });
     banc.getState().fenetreValider('repos');
-    const vivant = banc.getState().pendingCascade;
-    expect(vivant, 'une fenêtre de nuit est ouverte AVANT le sommeil multi-jours').toBeTruthy();
-
-    const journal = capterLesEntrees(banc);
+    expect(banc.getState().pendingCascade, 'une fenêtre de nuit est ouverte AVANT le sommeil multi-jours').toBeTruthy();
 
     banc.getState().reposerLeGroupe(2);
+    const etapes = draineEtapes(banc.getState);
 
-    const lignesDeJet = journal.filter((e) => e.sorte === 'jet');
-    expect(lignesDeJet.length, `les DEUX nuits roulent leur Test : ${JSON.stringify(journal)}`).toBeGreaterThanOrEqual(2);
-    expect(banc.getState().pendingCascade, 'le slot vivant à l’entrée reste le sien').toBe(vivant);
+    expect(etapes.filter((e) => e.kind === 'maladie-test-quotidien')).toHaveLength(3);
+    expect(banc.getState().suspendedCascades).toEqual([]);
   });
 
   it('B2 — le HARNAIS de test et la NUIT réelle appliquent la MÊME guérison (Exténué collant compris)', () => {

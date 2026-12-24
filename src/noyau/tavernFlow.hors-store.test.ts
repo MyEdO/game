@@ -1,9 +1,9 @@
 /**
  * Jeux de taverne (NADJ 16) — câblage du noyau : une partie est une SÉQUENCE (socle `sequenceCore`,
  * #1279) dont chaque manche s'ouvre en fenêtre ; elle se joue de bout en bout via `drain()` (patron
- * `port-sell-cargo.hors-store.test.ts`). DEUX MONTAGES : héros contre HÉROS → BANDE (une rangée par camp, chaque
- * siège joue son jet) ; héros contre la SALLE → mono à jet adverse FIGÉ dans `meta.opposed.aT` (#579),
- * dont la ré-opposition sous influence (Chance « +1 DR ») est vérifiée contre `resolveOpposed`.
+ * `port-sell-cargo.hors-store.test.ts`). Une manche est une BANDE, une rangée par camp : chaque
+ * siège joue son jet, celui de la SALLE tombe seul à l'ouverture (#579) ; la ré-opposition sous influence
+ * (Chance « +1 DR ») est vérifiée contre `resolveOpposed`.
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanDe, plafondDElan, poserLElan } from '../engine/elan';
@@ -18,7 +18,7 @@ import { formatMoney, fromBrass, toBrass } from '../engine/money';
 import { creditBourse, partyMoneyTotal } from './bourseFlow';
 import { seedBattleRng } from './battleRng';
 import { imposerLesD100 } from './battleRng.testkit';
-import { evaluateTest, resolveOpposed, cibleDuTest } from '../engine/tests';
+import { resolveOpposed } from '../engine/tests';
 import { jete, drFixe, verdictFixe } from '../engine/tests.testkit';
 import { activeSequence, sequenceAbandonOf } from './sequenceCore';
 import { HABITUE, tavernPartieEnCours, tavernParams, type ReglageDePartie } from './tavernFlow';
@@ -40,11 +40,14 @@ import { redigerLEntree } from '../hote/journal';
 import { jetsEnVue } from './jetsEnVue';
 import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
 import { catalogueDeTaverne, TORCHON_DE_FIXTURE } from './torchonDeFixture.testkit';
+import { garanti } from '../lib/garanti';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc({ 'jeux-de-taverne': true }) }); });
 
 const get = () => banc.getState();
+/** La rangée du camp `id` dans la manche ouverte. */
+const rangeeDe = (id: string) => garanti(get().pendingCascade?.participants[0].participants?.find((r) => r.id === id), id, 'rangée de la manche');
 
 const tick = () => new Promise<void>((r) => setTimeout(r, 0));
 async function drain(): Promise<void> {
@@ -83,7 +86,7 @@ describe('la salle à un seul jeu (Effet `openTavernGames`, `jeu`)', () => {
 });
 
 describe('jouerALaTaverne', () => {
-  it('HÉROS contre HÉROS : la manche s’ouvre en BANDE (une rangée par camp), jamais mono + jet figé', () => {
+  it('HÉROS contre HÉROS : la manche s’ouvre en BANDE, aucun jet lancé d’avance', () => {
     const [a, b] = twoHeroes();
     banc.setState({ party: [a, b] });
     get().ouvrirLesJeux();
@@ -94,7 +97,6 @@ describe('jouerALaTaverne', () => {
     expect(step.kind).toBe('taverneRound');
     expect(step.participants!.map((r) => r.id)).toEqual([a.id, b.id]);
     expect(step.participants!.every((r) => r.result === null), 'aucun camp n’est roulé d’avance').toBe(true);
-    expect(step.meta?.opposed, 'plus AUCUN jet adverse figé : le second héros joue le sien').toBeUndefined();
     expect(step.groupOwner, 'deux porteurs : la fenêtre est partagée').toBe(true);
     expect(get().pendingCascade!.purpose).toBe('sequence');
     // L'état de séquence PORTE la partie (persisté avec la sauvegarde), la mise comprise.
@@ -126,25 +128,19 @@ describe('jouerALaTaverne', () => {
     expect(Math.max(res.resultat.dr.joueur, res.resultat.dr.adversaire)).toBeGreaterThanOrEqual(10); // cible atteinte
   });
 
-  it('Test opposé RÉEL (#579) : contre la SALLE, le jet adverse est roulé et FIGÉ AVANT que le joueur ne lance', () => {
+  it('Test opposé RÉEL (#579) : contre la SALLE, le jet adverse est tombé AVANT que le joueur ne lance', () => {
     const [a] = twoHeroes();
     banc.setState({ party: [a] });
     get().jouerALaTaverne(a.id, { gameId: 'dominos', opponent: { kind: 'profil', id: 'elfe-haut-et-sylvain' } });
-    const step = get().pendingCascade!.participants[0];
-    expect(step.result).toBeNull(); // le joueur n'a pas encore lancé SON jet
-    expect(step.meta?.opposed?.aT).toBeTruthy(); // la salle, elle, a DÉJÀ un jet FIGÉ
-    expect(step.meta?.opposed?.attackerName, 'le libellé de SA fiche').toBe('Elfe (haut et sylvain)');
-    expect(step.actorId, 'un seul porteur JOUABLE : l’étape est la sienne').toBe(a.id);
+    expect(rangeeDe(a.id).result, 'le joueur n’a pas encore lancé SON jet').toBeNull();
+    expect(rangeeDe(HABITUE)).toMatchObject({ interactive: false, label: 'Elfe (haut et sylvain)', result: { roll: expect.any(Number) } });
   });
 
-  it('habitué au profil standard : jet figé porté par sa fiche, sous son nom', () => {
+  it('habitué au profil standard : jet tombé porté par sa fiche, sous son nom', () => {
     const [a] = twoHeroes();
     banc.setState({ party: [a] });
     get().jouerALaTaverne(a.id, { gameId: 'cerevis', opponent: { kind: 'profil', id: 'humain' } });
-    const step = get().pendingCascade!.participants[0];
-    expect(step.meta?.opposed?.aT).toBeTruthy();
-    expect(step.meta?.opposed?.attackerId).toBe(HABITUE);
-    expect(step.meta?.opposed?.attackerName).toBe('Humain');
+    expect(rangeeDe(HABITUE)).toMatchObject({ interactive: false, label: 'Humain', result: { roll: expect.any(Number) } });
   });
 
   it('ORACLE RAW : l’habitué joue la valeur de SON profil standard — Pari non acquis = Int (LDB 77 l.23 Nain 30, l.45 Elfe 40)', () => {
@@ -170,23 +166,20 @@ describe('jouerALaTaverne', () => {
     expect([p.opponentValue, p.allyValue], 'Projectiles non acquis = CT : Humain 30 en face, Elfe 40 à vos côtés (LDB 77 l.13, l.45)').toEqual([30, 40]);
   });
 
-  it('Chance « +1 DR » RÉ-OPPOSE le jet du joueur contre l’adversaire FIGÉ — jamais un second tirage', () => {
+  it('Chance « +1 DR » RÉ-OPPOSE le jet du joueur contre le jet tombé de l’adversaire — jamais un second tirage', () => {
     const [a] = twoHeroes();
     a.fortune = 3;
     banc.setState({ party: [a] });
     get().jouerALaTaverne(a.id, { gameId: 'dominos', opponent: { kind: 'profil', id: 'elfe-haut-et-sylvain' } });
-    const stepId = get().pendingCascade!.participants[0].id;
-    get().jetLancer('cascade', stepId);
-    const before = get().pendingCascade!.participants[0];
-    const aT = before.meta!.opposed!.aT;
-    get().jetAjouterUnDR('cascade', stepId);
-    const after = jete(get().pendingCascade!.participants[0].result);
+    get().jetLancer('cascadeEnBande', a.id);
+    const before = rangeeDe(a.id);
+    const aT = jete(rangeeDe(HABITUE).result);
+    get().jetAjouterUnDR('cascadeEnBande', a.id);
+    const after = jete(rangeeDe(a.id).result);
+    expect(rangeeDe(HABITUE).result, 'le jet adverse ne bouge pas').toEqual(aT);
     // Le DR propre du défenseur monte de +1 (Chance, LDB 17 l.24) — jamais un nouveau jet de l'adversaire.
     expect(after.sl).toBe(before.result!.sl + 1);
     expect(after.roll).toBe(before.result!.roll); // même dé, la Chance n'en tire pas un autre
-    // L'issue exposée (`success`) recalcule l'opposition contre le MÊME `aT` figé (calque `disengage`).
-    const recomposed = resolveOpposed(aT, { roll: after.roll, target: after.target, sl: after.sl, success: evaluateTest(after.roll, cibleDuTest(after.target)).success, isDouble: false });
-    expect(after.success).toBe(recomposed.winner !== 'attaquant');
   });
 
   /**
@@ -234,19 +227,19 @@ describe('jouerALaTaverne', () => {
   }
 
   /** Au régime RAPIDE (NADJ 16 l.11) : aucune clause d'égalité déclarée, `resolveOpposed` juge seul. */
-  it('zéro divergence de maths avec `resolveTavernRound` : le verdict final recompose EXACTEMENT depuis le meta figé', async () => {
+  it('zéro divergence de maths avec `resolveTavernRound` : le verdict final recompose EXACTEMENT depuis le jet adverse', async () => {
     reglerLaPartie(TAVERN_FAST_RULE, true);
-    await recomposeDepuisLeMetaFige();
+    await recomposeDepuisLeJetAdverse();
   });
-  async function recomposeDepuisLeMetaFige(): Promise<void> {
+  async function recomposeDepuisLeJetAdverse(): Promise<void> {
     const [a] = twoHeroes();
     banc.setState({ party: [a] });
     get().jouerALaTaverne(a.id, { gameId: 'dominos', opponent: { kind: 'profil', id: 'elfe-haut-et-sylvain' } });
-    const step = get().pendingCascade!.participants[0];
-    const aT = step.meta!.opposed!.aT;
+    const { roll, target, sl, success } = jete(rangeeDe(HABITUE).result);
+    const aT = { roll, target, sl, success, isDouble: false };
     await drain();
     const res = get().tavernGames!.result!;
-    // Recompose le verdict SEUL depuis le jet adverse figé + le DR final connu du joueur (`res.dr.joueur`) —
+    // Recompose le verdict SEUL depuis le jet adverse + le DR final connu du joueur (`res.dr.joueur`) —
     // même comparaison que `resolveOpposed` côté moteur (`engine/tavernGame.resolveTavernRound`).
     const opp = resolveOpposed({ roll: 0, target: 0, sl: drFixe(res.resultat.dr.joueur), success: verdictFixe(res.resultat.dr.joueur > 0), isDouble: false }, aT);
     const expectedWinner = opp.winner === 'attaquant' ? 'joueur' : opp.winner === 'defenseur' ? 'adversaire' : 'egalite';
@@ -307,18 +300,18 @@ describe('Bras de fer (NADJ 16 l.34)', () => {
     expect(jetsEnVue(get())).toMatchObject([{ flux: 'cascadeEnBande', sorte: 'etendu' }]);
   });
 
-  it('la manche contre un habitué, une étape mono, se projette en Test étendu (LDB 12 l.174)', () => {
+  it('la manche contre un habitué se projette en Test étendu (LDB 12 l.174)', () => {
     const [a] = twoHeroes();
     banc.setState({ party: [a] });
     get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { kind: 'profil', id: 'humain' } });
-    expect(jetsEnVue(get())).toMatchObject([{ flux: 'cascade', sorte: 'etendu' }]);
+    expect(jetsEnVue(get())).toMatchObject([{ flux: 'cascadeEnBande', sorte: 'etendu' }]);
   });
 
   it('une manche sans valeur cible reste un Test opposé (NADJ 16)', () => {
     const [a] = twoHeroes();
     banc.setState({ party: [a] });
     get().jouerALaTaverne(a.id, { gameId: 'dominos', opponent: { kind: 'profil', id: 'humain' } });
-    expect(jetsEnVue(get())).toMatchObject([{ flux: 'cascade', sorte: 'oppose' }]);
+    expect(jetsEnVue(get())).toMatchObject([{ flux: 'cascadeEnBande', sorte: 'oppose' }]);
   });
 
   it('le cumul est planché à 0 sur le TOTAL, jamais en dessous (LDB 12 l.174)', () => {
@@ -541,23 +534,23 @@ describe('Bras de fer (NADJ 16 l.34)', () => {
     expect(get().journal.some((l) => l.sorte === 'fait' && l.fait.genre === 'avantage' && l.fait.cible === a.id && l.fait.total === 0 && l.fait.valeur < 0)).toBe(true);
   });
 
-  it('contre un HABITUÉ (sans fiche suivie) : son Avantage de camp entre dans SON jet figé, tenu par la même règle', () => {
+  it('contre un HABITUÉ (sans fiche suivie) : son Avantage de camp entre dans SON jet, tenu par la même règle', () => {
     const [a] = endurants();
     banc.setState({ party: [a] });
     get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { kind: 'profil', id: 'humain' } });
     const valeur = (get().sequence!.chargeUtile as { opponentValue: number }).opponentValue;
-    const fige = () => get().pendingCascade!.participants[0].meta!.opposed!.aT!;
-    expect(fige().target, 'aucun Avantage au premier tour').toBe(valeur);
-    poseMono(-30); // l'habitué emporte le tour
+    const adverse = () => jete(rangeeDe(HABITUE).result);
+    expect(adverse().target, 'aucun Avantage au premier tour').toBe(valeur);
+    poserContreLaSalle(-30); // l'habitué emporte le tour
     expect((get().sequence!.chargeUtile as { advantage?: { adversaire: number } }).advantage?.adversaire).toBe(1);
-    expect(fige().target, '+10 pour son pion').toBe(valeur + 10);
-    const cibleA = get().pendingCascade!.participants[0].target!;
+    expect(adverse().target, '+10 pour son pion').toBe(valeur + 10);
+    const cibleA = rangeeDe(a.id).target!;
     // Le héros emporte le tour d'un point de score : l'habitué perd tout, le héros gagne +1.
-    poseMono(fige().sl + bonus(valeur) - bonus(a.characteristics.force) + 1);
+    poserContreLaSalle(adverse().sl + bonus(valeur) - bonus(a.characteristics.force) + 1);
     expect((get().sequence!.chargeUtile as { advantage?: { adversaire: number } }).advantage?.adversaire).toBe(0);
     expect(adv(a.id)).toBe(1);
-    expect(fige().target).toBe(valeur);
-    expect(get().pendingCascade!.participants[0].target, 'le pion du héros entre dans SA cible').toBe(cibleA + 10);
+    expect(adverse().target).toBe(valeur);
+    expect(rangeeDe(a.id).target, 'le pion du héros entre dans SA cible').toBe(cibleA + 10);
   });
 
   it('contre un HABITUÉ : son gain est le montant DÉCLARÉ par les ops `winner`, comme celui du héros (NADJ 16 l.34)', () => {
@@ -568,10 +561,10 @@ describe('Bras de fer (NADJ 16 l.34)', () => {
     const declare = { ...seq.parametres.rounds, winner: [{ op: 'gainAdvantage' as const, amount: 2 }] };
     banc.setState({ sequence: { ...seq, parametres: { ...seq.parametres, rounds: declare } } });
     const valeur = (get().sequence!.chargeUtile as { opponentValue: number }).opponentValue;
-    const fige = () => get().pendingCascade!.participants[0].meta!.opposed!.aT!;
-    poseMono(-30);
+    const adverse = () => jete(rangeeDe(HABITUE).result);
+    poserContreLaSalle(-30);
     expect((get().sequence!.chargeUtile as { advantage?: { adversaire: number } }).advantage?.adversaire).toBe(2);
-    poseMono(fige().sl + bonus(valeur) - bonus(a.characteristics.force) + 1);
+    poserContreLaSalle(adverse().sl + bonus(valeur) - bonus(a.characteristics.force) + 1);
     expect(adv(a.id), 'le héros suit la même donnée').toBe(2);
   });
 
@@ -582,22 +575,23 @@ describe('Bras de fer (NADJ 16 l.34)', () => {
       banc.setState({ party: [a] });
       get().jouerALaTaverne(a.id, { gameId: 'bras-de-fer', opponent: { kind: 'profil', id: 'humain' } });
       const valeur = (get().sequence!.chargeUtile as { opponentValue: number }).opponentValue;
-      const fige = () => get().pendingCascade!.participants[0].meta!.opposed!.aT!;
+      const adverse = () => jete(rangeeDe(HABITUE).result);
       const camp = () => (get().sequence!.chargeUtile as { advantage?: { adversaire: number } }).advantage?.adversaire;
-      poseMono(-30);
+      poserContreLaSalle(-30);
       expect(camp(), 'l’habitué gagne la manche : sa réserve gagne').toBe(1);
-      poseMono(fige().sl + bonus(valeur) - bonus(a.characteristics.force) + 1);
+      poserContreLaSalle(adverse().sl + bonus(valeur) - bonus(a.characteristics.force) + 1);
       expect(adv(a.id)).toBe(1);
       expect(camp(), 'aucune perte de manche en Avantage de groupe').toBe(1);
     } finally { resetRule('combat-aa-avantage-groupe'); }
   });
 
-  /** Pose le DR du jet du challenger (manche MONO à jet adverse figé), puis la clôt. */
-  function poseMono(sl: number): void {
+  /** Pose le DR du jet du challenger contre l'habitué, dont le jet est tombé, puis clôt la manche. */
+  function poserContreLaSalle(sl: number): void {
     const pc = get().pendingCascade!;
     const step = pc.participants[0];
-    const result = { roll: sl >= 0 ? 11 : 99, target: step.target!, sl: drFixe(sl), success: verdictFixe(sl >= 0), isDouble: false };
-    banc.setState({ pendingCascade: { ...pc, participants: [{ ...step, result }] } });
+    const participants = step.participants!.map((r) => (r.id === HABITUE ? r
+      : { ...r, result: { roll: sl >= 0 ? 11 : 99, target: r.target!, sl: drFixe(sl), success: verdictFixe(sl >= 0) } }));
+    banc.setState({ pendingCascade: { ...pc, participants: [{ ...step, participants }] } });
     get().jetValider('cascade');
   }
 });
@@ -706,7 +700,7 @@ describe('la mise d’une partie', () => {
     expect(courante()?.kind).toBe('taverneRound');
     const challenger = activeSequence<{ challengerId: string }>(get)!.chargeUtile.challengerId;
     avanceEtapeCascade(get, (etape, rangee) => {
-      const autre = etape.meta?.opposed?.aT.sl ?? 2;
+      const autre = etape.participants?.find((r) => r.id === HABITUE)?.result?.sl ?? 2;
       const dr = rangee && rangee.id !== challenger ? autre : autre + ecart;
       return (Math.floor((rangee ?? etape).target! / 10) - dr) * 10 + 5;
     });
