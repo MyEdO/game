@@ -119,11 +119,12 @@ function passifsProjetesSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<Catalogue
   };
   const duPersonnel = passifsDuPersonnel(s);
   const memeAide = JSON.stringify([...duPersonnel]) === JSON.stringify([...passifsDuPersonnel(prev)]);
+  // Sans navire et à même aide du personnel, l'écriture d'un héros ou d'une compagnie ne touche que les passifs de ceux qu'elle remplace.
   const { battle: _file, ...ecriture } = combattantsReecrits({ ...s, battle: null }, (c) => {
     if (!libres.has(c.id)) return c;
     const voulus = voulusPour(c, seul(c), duPersonnel);
     return memes(c, voulus) ? c : { ...c, passifsProjetes: voulus };
-  }, !battle && memeAide && ENTREES_DES_PASSIFS.every((k) => k === 'party' || k === 'compagnies' || s[k] === prev[k]) ? prev : undefined);
+  }, !battle && !s.vessel && memeAide && ENTREES_DES_PASSIFS.every((k) => k === 'party' || k === 'compagnies' || s[k] === prev[k]) ? prev : undefined);
   return { ...ecriture, ...(change ? { battle: { ...battle! } } : {}) };
 }
 

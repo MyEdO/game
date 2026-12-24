@@ -1,6 +1,8 @@
 # Les concurrents d'une Entreprise
 
-Ticket : #5481 (lot F, le personnel). Bâti sur `docs/plans/2026-12-24-personnel-des-etablissements.md`.
+Ticket: #5481
+
+Lot F, le personnel. Bâti sur `docs/plans/2026-12-24-personnel-des-etablissements.md`.
 
 Sources : ADE3 09 l.28-31 (New Competition), ADE3 12 l.33-35 et l.47-65 (territoire, *Turf Wars*), DSLF 060 l.49-53.
 Atlas : `docs/raw/4e/entreprises.md`.
