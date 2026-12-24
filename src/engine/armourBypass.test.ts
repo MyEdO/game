@@ -193,7 +193,7 @@ describe('usure de l’Armure de Trait (LDB 63 l.19, LDB 85 l.39)', () => {
     expect(blessures(c, false)).toBe(100 - be(c) - 4);
     expect(blessures(c, true)).toBe(100 - be(c) - 1);
     recomputeLoadout(c);
-    endOfRound(c, makeRNG(1), idsDeTest);
+    endOfRound(c, idsDeTest);
     expect(effectiveArmourAt(c, 'corps')).toBe(2);
     expect(blessures(c, true)).toBe(100 - be(c) - 1);
   });

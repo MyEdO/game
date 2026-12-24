@@ -22,7 +22,6 @@ import { describe, it, expect } from 'vitest';
 
 import { applyCrewHit, lireCritiqueDeNavire, shipCritEntryCodexCategory } from '../engine/shipCritical';
 import { spellOps } from '../engine/flowCore';
-import { aucunDe, desDuTest } from '../engine/dice.testkit';
 import { faitsDe } from '../engine/faits';
 import { hydratePoste } from '../engine/items';
 import { categorieDeLEntreeDeLEnjeu, texteDeLEnjeu } from '../data/schemas/catalogue/enjeux';
@@ -142,7 +141,7 @@ describe('coup à l’équipage — le moteur DÉSIGNE et REND, il ne roule plus
       const epingle = 'poste' in cible ? {} : 'role' in cible ? { shipRole: cible.role.id } : { shipStation: cible.stations[0] };
       const equipage = ids.map((i) => Object.assign(sailor(i), epingle));
       const attendues = 'poste' in cible ? ['m2'] : ids;
-      const out = applyCrewHit(coqueAvecPostes(ids), equipage, hit, 'poste' in cible ? 2 : undefined, hit.test ? aucunDe : desDuTest, idsDeTest, null, catalogue);
+      const out = applyCrewHit(coqueAvecPostes(ids), equipage, hit, 'poste' in cible ? 2 : undefined, idsDeTest, null, catalogue);
 
       expect(out.victims, `${fichier}/${id} : victimes`).toEqual(attendues);
       if (hit.test) {

@@ -6,7 +6,6 @@ import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { desDuTest } from './dice.testkit';
 import { grantTrait } from './grantedTraits';
 import { idsDeTest } from './idsDeTest.testkit';
 import { itemFromTrappingById, porteurALEquipementEffectif, recomputeLoadout } from './items';
@@ -83,7 +82,7 @@ describe('Traits conférés par un objet porté', () => {
   it('un Trait psychologique suspendu à la dépose de l’objet ne revient pas à la fin de la suspension', () => {
     const c = porteur(['rancune']);
     expect(c.psychTraits).toHaveLength(1);
-    applyOps(c, [{ op: 'suppressPsych' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Baume', defaultDurationRounds: 1, catalogue: cat });
+    applyOps(c, [{ op: 'suppressPsych' }], { auteurId: null, idNeuf: idsDeTest, label: 'Baume', defaultDurationRounds: 1, catalogue: cat });
     retirer(c, 'rancune');
     expect(c.activeEffects?.flatMap((e) => e.suppressedPsych ?? [])).toEqual([]);
   });

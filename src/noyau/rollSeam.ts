@@ -1715,6 +1715,7 @@ function etapeDeGarde(
     options: options.map((label, i) => ({ key: String(i), label })),
     defaultChoice: String(garde),
     deuxJets,
+    ...(etape.meta?.differeLaSuite ? { meta: { differeLaSuite: true } } : {}),
   });
 }
 
@@ -1725,7 +1726,7 @@ export const GENRES_D_ETAPE = [DEUX_JETS] as const;
 export const TABLES = {
   appliers: {
     /** Trace les deux jets, le gardé et l'écarté, puis insère l'étape doublée DÉJÀ tirée au jet gardé, posée par le site
-     *  unique de pose (`tableStepResolved`, pli post-dé compris). MSRC 17 l.307 */
+     *  unique de pose (`tableStepResolved`, pli post-dé compris), avec la suite qu'elle fait attendre (`differeLaSuite`). MSRC 17 l.307 */
     [DEUX_JETS]: (get, _set, step, porteur) => {
       const charge = step.deuxJets;
       const gardeAt = Number(step.chosen);
@@ -1741,7 +1742,11 @@ export const TABLES = {
         // eslint-disable-next-line murs/marques -- #6968 : porte de garde du seam — l'étape mintée par `tableStep` reçoit le jet gardé tiré par la porte.
         suivante = pose && (tableStepResolved(pose, charge.etape.table, charge.jets[gardeAt], get) as BuiltCascadeStep);
       }
-      return { applique, ...(suivante ? { insert: [suivante] } : {}) };
+      if (!suivante) return { applique };
+      const suite = step.meta?.apresSuite;
+      if (!suivante.meta?.differeLaSuite || !suite) return { applique, insert: [suivante] };
+      // eslint-disable-next-line murs/marques -- #1508 : porte de garde du seam — l'étape doublée reçoit la suite qu'elle fait attendre.
+      return { applique, insert: [{ ...suivante, meta: { ...suivante.meta, apresSuite: suite } } as BuiltCascadeStep], suite: [] };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
 } satisfies FragmentDeTables;

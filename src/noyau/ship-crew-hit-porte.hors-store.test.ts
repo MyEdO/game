@@ -24,7 +24,6 @@ import { findVehicleById } from '../data';
 import type { Combatant, ShipPoste } from '../engine/types';
 import type { CascadeStep } from './pendings';
 import type { WorldMap } from './worldMap';
-import { desDuTest } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { donneeDe, faitDEtat } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -239,7 +238,7 @@ describe('#1657 B3-2 — la porte SÉPARE : bande pour les sièges, inline JOURN
     baseState(party);
     const pnj = marin();
 
-    const bande = bandeTriggeredTest(get, set, [...party, pnj], noeudGreement(), 'sonde-separation', { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Gréement' });
+    const bande = bandeTriggeredTest(get, set, [...party, pnj], noeudGreement(), 'sonde-separation', { auteurId: null, idNeuf: idsDeTest, label: 'Gréement' });
     expect(bande, 'aucune bande pour les porteurs tenus').toBeTruthy();
     expect(bande!.kind).toBe('testDeclencheEnBande');
     expect(bande!.groupOwner, 'deux sièges concernés → possession de GROUPE').toBe(true);

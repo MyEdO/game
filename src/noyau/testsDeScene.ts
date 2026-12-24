@@ -5,7 +5,6 @@ import { entreeDeFait, faitDObjet } from '../engine/faits';
 import { objetTenu } from '../engine/items';
 import { runFlow, cloturer, comptePorteursDeSuite, drainPendingLog, MAIN_RENDUE } from './combatEffects';
 import { jouerLIssueDuTest } from './triggeredEffects';
-import { battleRng } from './battleRng';
 import { touchActors } from './combatOrParty';
 import { evDuGeste, journaliser, prolonger } from './combatLog';
 import { nomDe } from '../engine/nom';
@@ -134,7 +133,7 @@ export const TABLES = {
     /** L'issue d'un Test — verbe de CLÔTURE (#1508) : elle APPLIQUE des ops (Crampes abdominales → Sonné/À Terre par
      *  paliers de DR, MSRC 16 l.152), donc elle attend le dé comme le reste. */
     issueDuTest: (get, set, { actorId, reussi, sl, jet }) => {
-      const fired = jouerLIssueDuTest(get, actorId, { reussi, sl, jet, rng: battleRng(), set });
+      const fired = jouerLIssueDuTest(get, actorId, { reussi, sl, jet, set });
       journaliser(get, set, fired, 'etat', { actorId, extra: drainPendingLog(get, set) });
       set(touchActors(get(), [actorId]));
     },

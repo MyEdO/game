@@ -55,7 +55,7 @@ describe('Broyeur d’os (l.886-894)', () => {
     const banc = combat(h, porteur('victime', 'ennemi', 1, undefined, { wounds: { current: 0, max: 10 } as never }), porteur('proche', 'ennemi', 3),
       porteur('ami', 'heros', 4), porteur('squelette', 'ennemi', 5, undefined, { groups: ['mort-vivant'] }), porteur('loin', 'ennemi', 30));
     poserBattleRng(deDeLaPartie(deFixe(jet)));
-    fireTriggers(banc.getState, lu(banc, 'h'), 'onKill', { victim: lu(banc, 'victime'), rng: battleRng(), set: banc.setState });
+    fireTriggers(banc.getState, lu(banc, 'h'), 'onKill', { victim: lu(banc, 'victime'), set: banc.setState });
     draineEtapes(banc.getState, 200, () => jet);
     return tableTotale(['h', 'proche', 'ami', 'squelette', 'loin'], (id) => [hasCondition(lu(banc, id), 'assourdi'), lu(banc, id).wounds.current < 20]);
   }
@@ -83,7 +83,7 @@ describe('Silence (l.895-907)', () => {
       const h = porteur('h', 'heros', 0, 'silence');
       const banc = combat(h, porteur('e', 'ennemi', 1));
       const arme = lu(banc, 'h').weapons.find((w) => w.uid === 'silence')!;
-      fireTriggers(banc.getState, lu(banc, 'h'), 'onHit', { victim: lu(banc, 'e'), weapon: arme, woundsDealt: blessures, rng: battleRng(), set: banc.setState } as never);
+      fireTriggers(banc.getState, lu(banc, 'h'), 'onHit', { victim: lu(banc, 'e'), weapon: arme, woundsDealt: blessures, set: banc.setState } as never);
       expect(muet(lu(banc, 'e'))[0]).toBe(attendu);
     }
   });
@@ -152,8 +152,8 @@ describe('Pierre Assoiffée (l.964-972)', () => {
     const h = porteur('h', 'heros', 0, 'pierre-assoiffee');
     const banc = combat(h, porteur('e', 'ennemi', 9));
     poserBattleRng(deDeLaPartie(deFixe(jet)));
-    applyOps(lu(banc, 'h'), [{ op: 'condition', id: { id: 'hemorragique' } }], { rng: battleRng(), get: banc.getState, set: banc.setState, catalogue: cat } as never);
-    fireTriggers(banc.getState, lu(banc, 'h'), 'onGainCondition', { condition: 'hemorragique', rng: battleRng(), set: banc.setState } as never);
+    applyOps(lu(banc, 'h'), [{ op: 'condition', id: { id: 'hemorragique' } }], { get: banc.getState, set: banc.setState, catalogue: cat } as never);
+    fireTriggers(banc.getState, lu(banc, 'h'), 'onGainCondition', { condition: 'hemorragique', set: banc.setState } as never);
     draineEtapes(banc.getState, 200, () => jet);
     return banc;
   }

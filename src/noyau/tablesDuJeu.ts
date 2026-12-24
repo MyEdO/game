@@ -47,6 +47,7 @@ import { TABLES as reparationFlow } from './reparationFlow';
 import { TABLES as ecritureDeParchemin } from './ecritureDeParchemin';
 import { TABLES as critiqueDeNavire } from './critiqueDeNavire';
 import { TABLES as ventVariable } from './ventVariable';
+import { TABLES as jaugesALaPorte } from './jaugesALaPorte';
 import { TABLES as maladiesALaPorte } from './maladiesALaPorte';
 import { TABLES as evasionFlow } from './evasionFlow';
 import { TABLES as seaActivities } from './seaActivities';
@@ -134,6 +135,7 @@ function assembler() {
     instructionDeDestinee.appliers,
     integrite.appliers,
     interludeFlow.appliers,
+    jaugesALaPorte.appliers,
     journeeEnSelle.appliers,
     landMarketFlow.appliers,
     lienDeLaBete.appliers,

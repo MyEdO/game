@@ -10,7 +10,6 @@ import { entree as sortSchema } from '../data/schemas/defs/spells';
 import { combatConditionCtx } from '../noyau/combat/flowEval';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { resoudreFlowTest } from './decisionDuTest';
-import { desDuTest } from './dice.testkit';
 import { evalCondition, type FlowTest } from './flowCore';
 import { slBonus } from './formule';
 import { idsDeTest } from './idsDeTest.testkit';
@@ -25,7 +24,7 @@ const ALLOUES = [[0, 0], [1, 0], [2, 1], [4, 2], [5, 2]] as const;
 
 /** Le DR du Test (9) et celui d'Incantation (7) restent là : seule l'allocation compte. */
 const ctx = (drDOption: number | undefined, plus: Partial<OpsCtx> = {}): OpsCtx =>
-  ({ catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, issue: issueDeMarge(9), drDIncantation: 7, ...(drDOption === undefined ? {} : { drDOption }), ...plus });
+  ({ catalogue: cat, auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(9), drDIncantation: 7, ...(drDOption === undefined ? {} : { drDOption }), ...plus });
 const porteur = (p: Partial<Combatant> = {}) => combattantDeTest({ id: 'c', label: 'C', kind: 'ennemi', pos: { x: 0, y: 0 }, ...p });
 const jouer = (op: GameOp, drDOption: number, p: Partial<Combatant> = {}, plus: Partial<OpsCtx> = {}): Combatant => {
   const c = porteur(p);

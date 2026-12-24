@@ -12,9 +12,7 @@ import { resolveFormula, applyOps } from '../../engine/ops';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import { evalCondition } from '../../engine/flowCore';
 import { runPureFlowLines } from './flowEval';
-import { makeRNG } from '../../engine/dice';
 import type { Combatant } from '../../engine/types';
-import { desDuTest } from '../../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { issueDeMarge } from '../../engine/issueDeTest';
 
@@ -28,17 +26,17 @@ const mk = (over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
 
 describe('Formula {indiceOf} — Dégâts « Indice » en GameOp', () => {
   it('resolveFormula lit ctx.indice', () => {
-    expect(resolveFormula({ indiceOf: true }, mk(), makeRNG(1), undefined, 12)).toBe(12);
-    expect(resolveFormula({ indiceOf: true }, mk(), makeRNG(1))).toBe(0); // hors contexte
+    expect(resolveFormula({ indiceOf: true }, mk(), undefined, 12)).toBe(12);
+    expect(resolveFormula({ indiceOf: true }, mk())).toBe(0); // hors contexte
   });
   it('wounds {indiceOf} applique l’Indice, mitigé par les drapeaux', () => {
     const t = mk();
-    applyOps(t, [{ op: 'wounds', amount: { indiceOf: true }, ignoreTB: true, ignoreAP: true }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, indice: 10 });
+    applyOps(t, [{ op: 'wounds', amount: { indiceOf: true }, ignoreTB: true, ignoreAP: true }], { auteurId: null, idNeuf: idsDeTest, indice: 10 });
     expect(t.wounds.current).toBe(10); // 10 Dégâts ignorant BE+PA
   });
   it('wounds {indiceOf} déduit BE si ignoreTB:false', () => {
     const t = mk(); // BE = 3
-    applyOps(t, [{ op: 'wounds', amount: { indiceOf: true }, ignoreTB: false, ignoreAP: false }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, indice: 10 });
+    applyOps(t, [{ op: 'wounds', amount: { indiceOf: true }, ignoreTB: false, ignoreAP: false }], { auteurId: null, idNeuf: idsDeTest, indice: 10 });
     expect(t.wounds.current).toBe(13); // 10 − BE 3 − PA 0
   });
 });
@@ -56,10 +54,10 @@ describe('Condition {slThreshold} — issue échelonnée sur la marge', () => {
       sinon: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'sonne' } }] } },
     };
     const hi = mk({ id: 'h' });
-    runPureFlowLines(hi, mk({ id: 'a' }), flow, { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, issue: issueDeMarge(6) });
+    runPureFlowLines(hi, mk({ id: 'a' }), flow, { auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(6) });
     expect(hi.conditions.find((c) => c.id === 'petrifie')).toBeTruthy();
     const lo = mk({ id: 'l' });
-    runPureFlowLines(lo, mk({ id: 'a' }), flow, { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, issue: issueDeMarge(3) });
+    runPureFlowLines(lo, mk({ id: 'a' }), flow, { auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(3) });
     expect(lo.conditions.find((c) => c.id === 'sonne')).toBeTruthy();
     expect(lo.conditions.find((c) => c.id === 'petrifie')).toBeUndefined();
   });

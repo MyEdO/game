@@ -2345,6 +2345,7 @@ export const fr = {
   'op.chute.deHauteur': 'Hauteur de chute — {table}',
   'op.chute.deHauteur.sansTable': 'Hauteur de chute',
   'op.chute.deDegats': 'Dégâts de chute',
+  'op.blessures.deJambe': 'Jambe touchée',
   'op.blessures.deLocalisation': 'Localisation touchée',
   'op.membreVise.de': 'Bras touché (1 : principal, 2 : secondaire)',
   'op.desarmement.deMain': 'Main désarmée (1 : principale, 2 : secondaire)',
@@ -2367,6 +2368,12 @@ export const fr = {
   'op.poussee.de': 'Distance de la poussée',
   'op.don.deNombre': 'Nombre d’objets reçus',
   'op.argent.de': 'Somme en jeu',
+  'op.cargaison.deTrouvee': 'Cargaison trouvée',
+  'op.cargaison.dePerdue': 'Cargaison perdue',
+  'op.provisions.deVivres': 'Vivres embarqués',
+  'op.provisions.deEau': 'Eau douce embarquée',
+  'op.equipage.de': 'Mouvement d’équipage',
+  'op.equipage.dePostes': 'Premier poste touché',
   'op.peine.de': 'Peine',
   'op.tirage.de': 'Tirage de l’effet',
   'eff.membreAuHasard.de': 'Membre du bord touché, au hasard',
@@ -4319,6 +4326,7 @@ export const fr = {
   // Voyage maritime
   'step.seaProgression': 'Progression du jour',
   'step.seaTribut': 'Un prisonnier à sacrifier à Stromfels',
+  'step.seaPiratesMarin': 'Le marin livré à Stromfels',
   'step.natation': 'Natation',
   // Interlude / marchand
   'step.evenement': 'Événement',

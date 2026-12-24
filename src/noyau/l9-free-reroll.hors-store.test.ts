@@ -14,7 +14,6 @@ import { TESTE_DE_TEST } from './cascade.testkit';
 import { applyOps } from '../engine/ops';
 import type { TestDesigne } from '../engine/skills';
 import type { Combatant } from '../engine/types';
-import { makeRNG } from '../engine/dice';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 let banc: Banc;
@@ -30,7 +29,7 @@ function reset() {
 
 /** La relance de la Bénédiction de Chance, restreinte à l'échec, posée par son op sur `hero`. LDB 41 l.64 */
 function benir(hero: Combatant) {
-  applyOps(hero, [{ op: 'freeReroll', surEchecSeulement: true }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), label: 'Bénédiction de Chance' });
+  applyOps(hero, [{ op: 'freeReroll', surEchecSeulement: true }], { auteurId: null, idNeuf: idsDeTest, label: 'Bénédiction de Chance' });
   return hero;
 }
 
@@ -99,7 +98,7 @@ describe('Combat Training : la relance d’un Test de Corps à corps ou de Proje
   function entraine() {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Entraîné', seed: 7 });
     hero.fortune = 0;
-    applyOps(hero, [{ op: 'freeReroll', competences: ['corps-a-corps', 'projectiles'], pourLaProchaineAventure: 'pendant' }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), label: 'Combat Training' });
+    applyOps(hero, [{ op: 'freeReroll', competences: ['corps-a-corps', 'projectiles'], pourLaProchaineAventure: 'pendant' }], { auteurId: null, idNeuf: idsDeTest, label: 'Combat Training' });
     return hero;
   }
 
@@ -129,7 +128,7 @@ describe('la relance gratuite exige un échec selon sa source (#6903)', () => {
   function entraine() {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Entraîné', seed: 7 });
     hero.fortune = 0;
-    applyOps(hero, [{ op: 'freeReroll', competences: ['corps-a-corps', 'projectiles'], pourLaProchaineAventure: 'pendant' }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), label: 'Combat Training' });
+    applyOps(hero, [{ op: 'freeReroll', competences: ['corps-a-corps', 'projectiles'], pourLaProchaineAventure: 'pendant' }], { auteurId: null, idNeuf: idsDeTest, label: 'Combat Training' });
     return hero;
   }
   const relances = () => (banc.getState().party[0].activeEffects ?? []).filter((e) => e.freeReroll).map((e) => e.label);

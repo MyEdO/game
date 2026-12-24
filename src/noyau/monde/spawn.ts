@@ -908,7 +908,7 @@ function poserLePersonnage(b: Combatant, mutations: Mutation[] | undefined, cat:
     b.mutations = [];
     rapprocherDesMutations(b, () => {
       b.mutations = mutations;
-      for (const m of mutations) poserLesTraitsDeLaMutation(b, m, tirerLaFourchette, cat);
+      for (const m of mutations) poserLesTraitsDeLaMutation(b, m, cat);
     }, [], cat);
   }
   b.wounds = blessuresPosees(b, undefined, undefined, cat);

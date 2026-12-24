@@ -33,9 +33,9 @@ import {
 import { talentDamageBonus } from '../../engine/combatFeatures/dispatch';
 import { effectiveWeaponDamage } from '../../engine/weaponDamage';
 import { missileDamage } from '../../engine/magic';
-import { formulaExpectation, appliquerLesOps, demandesDeDes, opSansObjet, type GameOp } from '../../engine/ops';
+import { formulaExpectation, applyOps, demandesDeDes, opSansObjet, type GameOp } from '../../engine/ops';
 import { slBonus, type DrsDuCtx } from '../../engine/formule';
-import { RNG_FERME, totalDuDe, type DiceSpec } from '../../engine/dice';
+import { totalDuDe, type DiceSpec } from '../../engine/dice';
 import { avecSource, probabiliteDeReussite, cibleDuJetDeCombat, type Cible } from '../../engine/tests';
 import { issueDeMarge } from '../../engine/issueDeTest';
 import { soldeDuTest } from '../../engine/reverseToken';
@@ -241,10 +241,10 @@ export function cloneSousLesOps(
   const clone = structuredClone(c);
   const des = new Map<string, number>();
   const ctx = { idNeuf: fabriqueLocale('simulation'), caster: c, auteurId: c.id, source, catalogue: cat, onTempsDeMaladie: () => {}, ...drs, des };
-  for (let demandes = demandesDeDes(ops, clone, { ...ctx, rng: RNG_FERME }); demandes.length; demandes = demandesDeDes(ops, clone, { ...ctx, rng: RNG_FERME }).filter((d) => !des.has(d.cle))) {
+  for (let demandes = demandesDeDes(ops, clone, { ...ctx }); demandes.length; demandes = demandesDeDes(ops, clone, { ...ctx }).filter((d) => !des.has(d.cle))) {
     for (const { cle, spec } of demandes) des.set(cle, totalDuDe(spec, naturel(spec)));
   }
-  appliquerLesOps(clone, [...ops], ctx);
+  applyOps(clone, [...ops], ctx);
   return clone;
 }
 

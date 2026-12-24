@@ -1121,6 +1121,7 @@ export { valeurDuCombattant } from './valeurDuCombattant';
 export { candidatsDesMilieux, EFFECTIF_MAX, especesDuCorps, tirerUneBande, type Bande, type Candidat } from './bandeDeRencontre';
 
 export { semainesDuConseil } from './shipCrew';
+export { scoreDuMoral } from '../engine/crewMorale';
 
 export { taverneEnVue } from './tavernFlow';
 export { enCourse, roleDansLaPoursuite } from './coureurs';
