@@ -373,10 +373,7 @@ describe('repos MULTI-JOURS (#347) — chaîne de cascades nuit-par-nuit, jamais
     expect(banc.getState().party[0].hunger!.failures).toBe(1); // 1er échec (l.422)
 
     // Le camp de la nuit 1, manqué : aucune ration (LDB 09 l.554).
-    while (banc.getState().pendingCascade?.restNights?.nightsLeft === 3) {
-      forceFailCurrent();
-      banc.getState().jetValider('cascade');
-    }
+    while (banc.getState().pendingCascade?.restNights?.nightsLeft === 3) avanceEtapeCascade(banc.getState, () => 99);
 
     // Nuit 2 (jour 2→3) : la chaîne a enchaîné SEULE (dispatchCascadeDone → continueRestNights) — la
     // cascade de la nuit SUIVANTE s'ouvre automatiquement (jamais un bilan silencieux entre les deux).
