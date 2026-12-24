@@ -1003,7 +1003,7 @@ export function nePeutPasDifferer(applique: SignalDeSuite, site: string): void {
  *  scène `ops`, `runCombatFlow`, runner de consommable) : pendant un interlude, celles « pendant la prochaine aventure »
  *  partent à la clôture (`reporterALaProchaineAventure`), les `delayed` sont PROGRAMMÉES
  *  (`scheduleDelayedOps`), celles des héros visés jouées d'abord sur `c` (`jouerLesOpsDuMonde`), les `zone` qui portent leur durée posées (`crochetDeZone`), les invocations jouées (`crochetsDInvocation`), les Imparfaites tirées (`crochetDImparfaite`), l'occupant d'un objet joué (`crochetDeLOccupant`), les poussées (`crochetDePoussee`) et les téléportations (`crochetDeTeleportation`), le reste passe par `applyOps` avec le contexte de la FEUILLE (`leafOpsCtx` —
- *  untilTime/label bakés priment, sinon le contexte appelant). Renvoie le journal, ou `MAIN_RENDUE`
+ *  untilTime/label bakés priment, sinon le contexte appelant ; sans lanceur au contexte, celui du lancer dont la feuille vient). Renvoie le journal, ou `MAIN_RENDUE`
  *  si les dés de la feuille sont partis à la porte (l'appelant confie alors SA SUITE à l'étape ouverte,
  *  cf. `confierLaSuite`).
  *
@@ -1016,8 +1016,9 @@ export function applyLeafOps(get: Get, set: SetFn, visee: Combatant, feuille: Ef
   const etat = get();
   const catalogue = base.catalogue ?? etat.catalogue;
   const now = base.now ?? etat.gameTime;
+  const lanceur = base.caster ?? (e.source?.lancer && porteurParId(etat, e.source.lancer.parId)); // LDB 43 l.20
   const ctx = leafOpsCtx({
-    ...base, now, catalogue, resolveTrapping: objetDuNarratif(etat.campaignNarratif, catalogue),
+    ...base, ...(lanceur ? { caster: lanceur } : {}), now, catalogue, resolveTrapping: objetDuNarratif(etat.campaignNarratif, catalogue),
     ...crochetsDeCorruption(get, set), ...crochetsDeBlessure(get, set), ...crochetDeZone(get, set), ...crochetsDInvocation(get, set), ...crochetDImparfaite(get, set), ...crochetDeLOccupant(get, set), ...crochetDePoussee(get, set),
     ...crochetDeTeleportation(get, set), ...crochetDuLien(get, set), ...crochetDuCavalier(get, set),
     onChoixDOp: crochetDuChoixDOp(get, set),

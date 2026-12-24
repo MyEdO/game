@@ -7,9 +7,8 @@ import { severiteDuPorteur } from '../engine/critical';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
 import { cibleDuTest, jeterLeDe, probabiliteDeReussite, relancer, seuilModule, type JetDeTest } from '../engine/tests';
-import { modulationDeLaFiche } from '../engine/apportsDeLaFiche';
+import { drDuPorteur, modulationDeLaFiche } from '../engine/apportsDeLaFiche';
 import { EMPTY_FLOW } from '../engine/flowCore';
-import { skillDRBonusLines } from '../engine/ops';
 import { TIME_COST } from '../engine/timeCost';
 import { imposerLesD100 } from './battleRng.testkit';
 import { runFlow } from './combatEffects';
@@ -391,7 +390,7 @@ describe('Les clauses sous un choix', () => {
     const sons = (['c>l', 'c>loin', 'loin>c'] as const).filter((p) => { const [de, vers] = p.split('>'); return sonParvient(qui(de), qui(vers)); });
     expect(sons).toEqual([]);
     expect(sansVoix(qui('c'), CAT)).toBeNull();
-    const magie = (id: string) => skillDRBonusLines(qui(id), LANGUE.skill, {}, CAT).map((l) => [l.dr, l.ref?.id]);
+    const magie = (id: string) => drDuPorteur(qui(id), { teste: LANGUE, contexte: 'incantation' }, false, {}, CAT).toute.map((l) => [l.dr, l.ref?.id]);
     expect([magie('l'), magie('c'), magie('loin')]).toEqual([[[-3, 'silence']], [[-3, 'silence']], []]);
   });
 

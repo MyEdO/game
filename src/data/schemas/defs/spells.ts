@@ -160,7 +160,7 @@ const champs = {
   echec: flowDuRituel.optional(),
   /** LDB 46 l.119 */
   plusieursExemplaires: z.literal(true).optional(),
-  /** VDM 07 l.340 */
+  /** VDM 07 l.366 */
   unSeulParCible: z.literal(true).optional(),
   editionExclusive: z.literal(true).optional(),
   /** LDB 48 l.588 ; CRB 071 l.507 */
