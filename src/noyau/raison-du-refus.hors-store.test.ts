@@ -57,6 +57,8 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const INCONSCIENT = { conditions: [{ id: 'inconscient', value: 1 }] } satisfies Partial<Combatant>;
 /** Une action authorée de la donnée, nommée comme `engine/activities.ts` nomme la sienne (`dataLabel(def.label)`). */
 const ACTION_AUTHOREE = { label: 'Calfatage d’urgence' };
+/** Le refus qu'un Talent porte en donnée. */
+const TALENT_AUTHORE = { refus: 'Isha refuse.' };
 const CALFATAGE = dataLabel(ACTION_AUTHOREE.label);
 const [HILDA, DAGUE, MULE, CHARRETTE] = [{ label: 'Hilda' }, { label: 'Dague' }, { label: 'Mule' }, { label: 'Charrette' }].map((e) => dataLabel(e.label));
 
@@ -301,7 +303,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   determinationSansFenetre: [{ etat: { id: 'brise' }, source: { category: 'maladies', id: 'blessure-purulente' } }],
   carriereAProlonger: [{ carriere: { id: 'chasseur' }, niveau: 2 }],
   prevDomain: [{ domain: { id: 'lumiere' }, advances: 3, known: 2, seuils: { augmentations: 20, sorts: 8 } }],
-  conditionsManquantes: [{ texte: dataLabel('Isha refuse.'), manque: [{ kind: 'talent', id: 'magie-mineure' }, { kind: 'career', id: 'mage', acheve: 2 }] }],
+  conditionsManquantes: [{ texte: dataLabel(TALENT_AUTHORE.refus), manque: [{ kind: 'talent', id: 'magie-mineure' }, { kind: 'career', id: 'mage', acheve: 2 }] }],
   plafondDeFocalisation: [{ domaine: { id: 'mort' }, augmentations: 11 }],
   herosInconnu: [{ id: 'absent' }],
   lanceurAbsent: [{ id: 'absent' }],

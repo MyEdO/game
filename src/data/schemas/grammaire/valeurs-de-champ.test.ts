@@ -427,7 +427,6 @@ const NOMMES = [
   // `perilDuLieu.acte`, `regles.integrite.risques` (#7490) : l'acte qui met un lieu en péril, l'issue de son tirage. LSS 38 l.96-118
   'attaque|sortDeZone|maladresse|course|renversement|traversee|secousse|seisme',
   'aucune|degradation|eboulement|effondrement',
-  'auteur',
   'available|immediate',
   // `releve.garnison.qualite` d'un lieu (#7493). LSS 15 l.140-144
   'a|b|c',

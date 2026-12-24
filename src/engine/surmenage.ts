@@ -8,6 +8,7 @@ import { valeurSansTirage } from './formule';
 import { groupesDe, groupMatch } from './groups';
 import type { Combatant } from './types';
 
+/** Le surmenage que déclare un Domaine. */
 export type Surmenage = NonNullable<EntreeDuDataset<'domains'>['surmenage']>;
 
 /** Le surmenage que court `c` à lancer dans `domaine`, `undefined` s'il en est exempt. */

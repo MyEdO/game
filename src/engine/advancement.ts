@@ -31,7 +31,7 @@ import { memoParIdentite } from '../lib/memoParIdentite';
 import { prixRemise } from './talentEffects';
 import type { RaisonDuRefus } from './journal';
 import { retenirLeSort } from './grimoire';
-import { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/ref';
+import { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { cleDeProgression, especeDuModele, modeleDe, type CleDeProgression } from './modeleDeProgression';
 import { casesDuNiveau, cocherUnAchat } from './casesDeCarriere';
 import { prixDuTalentOuvert } from './talentEffects';
@@ -99,7 +99,7 @@ export function coutDeLAugmentation(hero: Combatant, cible: CibleDAugmentation, 
 /** La plus faible des Focalisations que réunit le Domaine de `competence` (`domains.plafondDeFocalisation`), qui en borne les
  *  Augmentations chez `hero` ; `undefined` hors d'une telle Focalisation. HEPG 38 l.9 */
 function plafondDeFocalisation(hero: Combatant, competence: RefDesignee, cat: Catalogue): { domaine: { id: string }; augmentations: number } | undefined {
-  const vents = competence.id === 'focalisation' ? entreeDe('domains', competence.spec, cat)?.plafondDeFocalisation : undefined;
+  const vents = refCouvre({ id: 'focalisation', spec: competence.spec }, competence) ? entreeDe('domains', competence.spec, cat)?.plafondDeFocalisation : undefined;
   return vents?.map((id) => ({ domaine: { id }, augmentations: augmentationsAchetees(hero, { kind: 'competence', competence: { id: 'focalisation', spec: id } }) }))
     .reduce((faible, v) => (v.augmentations < faible.augmentations ? v : faible));
 }
