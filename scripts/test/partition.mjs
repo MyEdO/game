@@ -468,12 +468,12 @@ const parUniteDeCode = (a, b) => (a < b ? -1 : a > b ? 1 : 0)
 const empreinteDe = (chemins) => createHash('sha1').update(chemins.join('\n')).digest('hex').slice(0, 12)
 
 /** Tête de la suite : chemin → durée en ms des fichiers mesurés à 30 s ou plus, lignes de module du reporter Vitest
- *  des jobs `suite 1/3`..`suite 3/3` de la course 51593320316 (2026-12-24, PR #7790). Paramètre de
- *  BANC (#5037) : les 76 fichiers portent 6 093 s des 10 136 s de la suite ; sous la tête précédente, les parties en tenaient
- *  2 544, 4 499 et 3 093 s, sous celle-ci 3 156, 3 646 et 3 334 s. Committée, jamais rapatriée au moment de trancher : les K jobs tranchent la même partition.
+ *  des jobs `suite 1/3`..`suite 3/3` de la course 51593320316 (2026-12-24, PR #7790), `villes` et `visite` de la course
+ *  51608636314, où #7776 les alourdit. Paramètre de BANC (#5037) : les parties en tiennent 3 388, 3 849 et 3 537 s.
+ *  Committée, jamais rapatriée au moment de trancher : les K jobs tranchent la même partition.
  *  Une durée périmée ne coûte que de l'équilibre ; elle se relève au mémo `durees-ci.json` (`rapatrierDureesCi`). */
 export const TETE_DE_LA_SUITE = Object.freeze({
-  'src/scenes/villes/villes.test.ts': 420_239,
+  'src/scenes/villes/villes.test.ts': 965_746,
   'projets/malepierre/suites/page.test.ts': 323_899,
   'src/data/field-consumers.test.ts': 267_612,
   'src/scene-field-editability-guard.test.ts': 251_163,
@@ -482,7 +482,7 @@ export const TETE_DE_LA_SUITE = Object.freeze({
   'src/compendium-field-editability-guard-1.test.ts': 139_230,
   'src/compendium-field-editability-guard-14.test.ts': 137_699,
   'src/carte-field-editability-guard.test.ts': 129_878,
-  'projets/ubersreik/suites/visite.test.ts': 129_124,
+  'projets/ubersreik/suites/visite.test.ts': 222_254,
   'src/compendium-field-editability-guard-9.test.ts': 122_277,
   'projets/roguelite/src/jeu/creation5e.test.ts': 115_641,
   'src/compendium-field-editability-guard-7.test.ts': 108_680,
@@ -566,11 +566,6 @@ function partiesDeLaTete(chemins, k, tete) {
   }
   return parties
 }
-
-/** Les `fichiers` (`cheminDe` : chemin relatif POSIX), ceux de `tete` d'abord, du plus lourd au plus léger, les autres dans
- *  leur ordre : parti en dernier, un fichier de plusieurs minutes finit seul sur un worker. PURE. */
-export const lourdsDAbord = (fichiers, cheminDe, tete = TETE_DE_LA_SUITE) =>
-  [...fichiers].sort((a, b) => (tete[cheminDe(b)] ?? 0) - (tete[cheminDe(a)] ?? 0))
 
 /** Tranche de la partie `{ i, k }` : les fichiers de la tête `tete` que `partiesDeLaTete` donne à `i`, puis les
  *  autres chemins relatifs POSIX dont `partieDuFichier` vaut `i`, triés par unité de code, l'empreinte de cette
