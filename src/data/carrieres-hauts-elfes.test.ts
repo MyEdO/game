@@ -26,4 +26,10 @@ describe('Carrières de Haut elfe', () => {
     expect([1, 2, 3].map((n) => niveauAcheve(accompli, careerId, n))).toEqual([true, true, true]);
     expect(accompli.careerLevel).toBe(4);
   });
+
+  it('le maître des épées tient la grande épée de Hoeth à son Niveau 2, au profil du livre (HEPG 28 l.29 ; HEPG 09 l.40)', () => {
+    const maitre = createHero({ idNeuf: idsDeTest, speciesId: 'hauts-elfes-saphery', careerId: 'maitre-des-epees', label: 'Asur', seed: 7, careerLevel: 2 });
+    const epee = maitre.items!.find((i) => i.trappingId === 'grande-epee-de-hoeth')!;
+    expect([epee.enc, epee.damage, epee.qualities.filter((q) => q.id === 'raffine').length, epee.qualities.find((q) => q.id === 'solide')?.value]).toEqual([2, { plusBF: true, flat: 6 }, 3, 3]);
+  });
 });

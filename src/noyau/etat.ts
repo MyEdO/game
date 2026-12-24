@@ -304,6 +304,9 @@ export interface BattleState {
    *  Mur de feu (onCross), Grands feux d'U'Zhul (perRound)… TTL décrémenté à chaque frontière
    *  de Round (noyau/monde/zones.ts). */
   zones?: BattleZone[];
+  /** Les reconstitutions en Rounds à venir (`scheduleRespawn`), échues à l'horloge (`fireScheduledEffects`) : elles
+   *  tiennent la rencontre ouverte à leur camp (`checkBattleOver`) et finissent avec elle. SWC 06 l.85-89 */
+  reconstitutions?: ScheduledEffect[];
   /** « Avantages et Magie » (LDB 46 l.123-125) : cibles déjà visées par un Sort d'un Domaine CE Round —
    *  re-viser la même cible avec le même Vent donne +1 Avantage au lanceur. Purgé chaque Round. */
   domainCasts?: { targetId: string; domain: string }[];

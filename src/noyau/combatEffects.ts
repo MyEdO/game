@@ -809,17 +809,19 @@ export function harvestVictoryCreature(get: Get, set: SetFn, creatureId: string)
   ), titre));
 }
 
-/** Lot 0 — déclenche les effets PROGRAMMÉS (file `scheduledEffects`) dont l'échéance est atteinte.
+/** Lot 0 — déclenche les effets PROGRAMMÉS (file `scheduledEffects`, et `reconstitutions` de la rencontre) dont l'échéance est atteinte.
  *  Tiré par `avancerLHorloge` à chaque avance d'horloge (le temps progresse par actions discrètes →
  *  un événement programmé entre deux pas se déclenche dès le pas qui le dépasse). Un effet dont le
  *  `cancelFlag` a été posé est CONSOMMÉ sans s'appliquer (désamorçage). Les entrées dues sont
  *  retirées AVANT application (pas de re-déclenchement). */
 export function fireScheduledEffects(get: Get, set: SetFn) {
-  const now = get().gameTime;
-  const all = get().scheduledEffects;
-  const due = all.filter((s) => s.executeAt <= now);
+  const { gameTime: now, scheduledEffects: all, battle } = get();
+  const enRencontre = battle?.reconstitutions ?? [];
+  const echu = (s: ScheduledEffect): boolean => s.executeAt <= now;
+  const due = [...all, ...enRencontre].filter(echu);
   if (!due.length) return;
-  set({ scheduledEffects: all.filter((s) => s.executeAt > now) });
+  set({ scheduledEffects: all.filter((s) => !echu(s)) });
+  if (battle && enRencontre.length) battle.reconstitutions = enRencontre.filter((s) => !echu(s));
   jouerEffetsProgrammes(get, set, due);
 }
 

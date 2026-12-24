@@ -16,7 +16,7 @@ import { isRepairable, reparationParUnHeros } from '../engine/repair';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { hasTrait } from '../engine/traits/dispatch';
 import type { Combatant, ItemInstance } from '../engine/types';
-import { catalogueDuJeu5e, ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, catalogueDuJeu5e, ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade, TESTE_DE_TEST } from './cascade.testkit';
 import { fermeturesDuFlux } from './verbesOuverts';
 import { outiller, pratiquer, tirerSansEffet } from './interlude.testkit';
@@ -185,6 +185,15 @@ describe('la relance limitée à des Traits Psychologiques (HEPG 09 l.158)', () 
     }
     rate(banc, contre, true);
     expect(ouverte(banc), 'déjà relancé').toBe(false);
+  });
+
+  it.each([-1, 1])('le palliatif ramène à l’équilibre un yenlui à %i (HEPG 09 l.157)', (score) => {
+    const catalogue = catalogueDuBanc({ yenlui: true });
+    const banc = banc5e([objet('palliatif-viridescent', 'p', {}, catalogue)], { groups: ['elfe'] }, catalogue);
+    const [elfe] = banc.getState().party;
+    banc.setState({ party: [{ ...elfe, jauges: { yenlui: { score, depuis: banc.getState().gameTime } } }] as never });
+    user(banc, 'p');
+    expect(banc.getState().party[0].jauges?.yenlui?.score ?? 0).toBe(0);
   });
 });
 

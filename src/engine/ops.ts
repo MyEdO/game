@@ -3188,12 +3188,17 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       case 'scheduleRespawn': {
         if (!ctx.onReconstitution) break;
-        const { delayDays, delayRounds, blessures } = o;
+        const { delayDays, delayRounds, blessures, foyer } = o;
+        const rounds = delayRounds === undefined ? undefined : formuleDuCtx(delayRounds, sujets, ctx);
         lines.push(...ctx.onReconstitution(o, {
-          echeance: delayRounds !== undefined ? { rounds: formuleDuCtx(delayRounds, sujets, ctx) } : { jours: formuleDuCtx(garanti(delayDays, o.creature.id, 'délai de la reconstitution'), sujets, ctx) },
+          echeance: rounds !== undefined ? { rounds } : { jours: formuleDuCtx(garanti(delayDays, o.creature.id, 'délai de la reconstitution'), sujets, ctx) },
           nombre: Math.max(1, formuleDuCtx(o.count ?? 1, sujets, ctx)),
           ...(blessures ? { blessures: lecteurDe(iOp, desDeclaresDe(o, target, ctx))('blessures') } : {}),
         }, target, ctx));
+        if (foyer && rounds && ctx.onZone) {
+          const prendre: GameOp[] = [{ op: 'condition', id: foyer.etat }];
+          lines.push(...ctx.onZone({ op: 'zone', shape: 'disc', radiusMeters: foyer.radiusMeters, onCross: prendre, perRound: prendre, ...(foyer.rendu ? { rendu: foyer.rendu } : {}) }, rounds, target, ctx));
+        }
         break;
       }
       case 'push': {

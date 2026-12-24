@@ -6888,6 +6888,7 @@ export const fr = {
   'codex.op.reapparition.rounds': 'se reconstitue ({nom}) après {n} Round{s}',
   'codex.op.reapparition.blessures': ', à {n} Blessures',
   'codex.op.reapparition.desParDR': ' et {n} dé{s} de plus par DR',
+  'codex.op.reapparition.foyer': ' ; un foyer de {n} m y brûle jusque-là (État {etat})',
   'codex.op.zone': 'pose un {forme} {taille} m',
   'codex.op.polymorphie': 'se métamorphose en {nom}',
   'codex.op.transformation': 'se transforme ({nom})',

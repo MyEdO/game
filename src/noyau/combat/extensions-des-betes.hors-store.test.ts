@@ -51,7 +51,7 @@ it('une reconstitution en Rounds rend un revenant à ses Blessures tirées, sans
     constaterLesMisesHorsDeCombat(banc.getState, banc.setState);
     draineCascade(banc.getState);
   });
-  const [du] = g().scheduledEffects;
+  const [du] = g().battle!.reconstitutions!;
   expect([du.executeAt - g().gameTime, du.respawn?.summon.blessures]).toEqual([2 * TIME_COST.combatRound, 8]);
 });
 

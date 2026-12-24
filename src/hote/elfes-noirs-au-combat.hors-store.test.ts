@@ -5,8 +5,9 @@
 import { describe, expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { Combatant } from '../engine/types';
-import { JEU_DE_TEST, JEU_DE_TEST_5E } from '../noyau/banc.testkit';
+import { catalogueDuJeu5e, JEU_DE_TEST, JEU_DE_TEST_5E } from '../noyau/banc.testkit';
 import { heros } from '../noyau/herosDeRencontre.testkit';
+import { spawnEnemy } from '../noyau/monde/spawn';
 import { provenanceDesNavires } from '../noyau/planDeNavire';
 import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
 import { testScenarios } from '../scenes/test-scenarios/index';
@@ -58,5 +59,10 @@ describe('les Elfes noirs au combat (#7494)', () => {
     expect(rounds).toBeGreaterThanOrEqual(3);
     expect([...assaillants].filter((id) => ennemis.has(id)).length).toBeGreaterThanOrEqual(3);
     expect(blesses).toEqual({ parLesElfes: true, parLeGroupe: true });
+  });
+
+  it.each([['legere', 1], ['moyenne', 3], ['lourde', 5], ['bouclier', 0]])('l’Oint, armure %s : %i PA au corps (TOS 16 l.27-33)', (option, pa) => {
+    const oint = spawnEnemy({ ref: 'oint-druchii' }, 'oint', undefined, { gabarits: [{ id: 'armure-d-oint', choix: { options: [option] } }] }, catalogueDuJeu5e());
+    expect([oint.armour.corps, oint.items!.some((i) => i.trappingId === 'bouclier')]).toEqual([pa, option === 'bouclier']);
   });
 });

@@ -24,7 +24,7 @@ import { lesDesA } from '../battleRng.testkit';
 import { combatReduit, reluDans } from '../combatDeTest.testkit';
 import { availableAttacks, gratuitesRestantes } from '../combatManeuvers';
 import { draineCascade } from '../cascade.testkit';
-import { applyCriticalToTarget, buildAiInput, constaterLesMisesHorsDeCombat } from '../combatFlow';
+import { applyCriticalToTarget, buildAiInput, checkBattleOver, constaterLesMisesHorsDeCombat } from '../combatFlow';
 import { chooseEnemyAction } from '../monde/ai';
 import { runCombatHooks } from '../combatHooks';
 import { faitsDeLArmeAdverse, fireTriggers } from '../triggeredEffects';
@@ -237,32 +237,61 @@ describe('la renaissance du phénix (SWC 06 l.85)', () => {
     draineCascade(banc.getState);
   });
   const revenants = () => g().battle!.combatants.filter((c) => c.summon && c.porteurDeFiche);
-
-  it('au DR 2 de l’incantation, revient après 2d10 Rounds avec 1d10 Blessures et 1d10 par DR, et peut renaître encore', () => {
-    ouvrir(2);
+  const phenix = (adversaires: number) => {
+    ouvrir(adversaires);
     devenir(E[0], 'phenix-de-flamme');
     E[0].porteurDeFiche = { ref: 'phenix-de-flamme' };
     E[0].skills = [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 50 - E[0].characteristics.intelligence }];
+  };
+
+  it('au DR 2 de l’incantation, revient après 2d10 Rounds avec 1d10 Blessures et 1d10 par DR, et peut renaître encore', () => {
+    phenix(2);
     mourir(E[0], 3, 25);
-    const [du] = g().scheduledEffects;
+    const [du] = g().battle!.reconstitutions!;
     expect(du.executeAt - g().gameTime).toBe(6 * TIME_COST.combatRound);
     expect(du.respawn?.summon.blessures).toBe(3 * (1 + 3));
     g().avancerLeTemps(5 * TIME_COST.combatRound);
     expect(revenants()).toEqual([]);
     g().avancerLeTemps(TIME_COST.combatRound);
-    const [phenix] = revenants();
-    expect([phenix.wounds.current, phenix.kind, phenix.traits!.some((t) => t.id === 'renaissance-du-phenix')]).toEqual([12, 'ennemi', true]);
-    mourir(phenix, 3, 25);
-    expect(g().scheduledEffects).toHaveLength(1);
+    const [revenu] = revenants();
+    expect([revenu.wounds.current, revenu.kind, revenu.traits!.some((t) => t.id === 'renaissance-du-phenix')]).toEqual([12, 'ennemi', true]);
+    mourir(revenu, 3, 25);
+    expect(g().battle!.reconstitutions).toHaveLength(1);
+  });
+
+  it('dernier adversaire, il tient la rencontre ouverte jusqu’à sa renaissance', () => {
+    phenix(1);
+    mourir(E[0], 3, 25);
+    expect([checkBattleOver(banc.getState, banc.setState), g().battle!.over]).toEqual([false, null]);
+    g().avancerLeTemps(6 * TIME_COST.combatRound);
+    expect([revenants().length, checkBattleOver(banc.getState, banc.setState)]).toEqual([1, false]);
+    mourir(revenants()[0], 3, 45);
+    expect([checkBattleOver(banc.getState, banc.setState), g().battle!.over]).toEqual([true, 'victoire']);
+  });
+
+  it('un brasier brûle à sa place jusque-là et met En flammes qui s’y tient', () => {
+    phenix(1);
+    const place = { ...E[0].pos! };
+    mourir(E[0], 3, 25);
+    const [feu] = g().battle!.zones!;
+    expect(feu).toMatchObject({ rounds: 6, onCross: [{ op: 'condition', id: { id: 'en-flammes' } }], perRound: [{ op: 'condition', id: { id: 'en-flammes' } }] });
+    expect(feu.tiles.some((c) => c.x === place.x && c.y === place.y)).toBe(true);
+  });
+
+  it('sa renaissance ne sort pas de la rencontre', () => {
+    phenix(1);
+    mourir(E[0], 3, 25);
+    expect(g().scheduledEffects).toEqual([]);
+    banc.setState({ battle: null });
+    ouvrir(2);
+    g().avancerLeTemps(12 * TIME_COST.combatRound);
+    expect(revenants()).toEqual([]);
   });
 
   it('sous le DR 2, il périt', () => {
-    ouvrir(2);
-    devenir(E[0], 'phenix-de-flamme');
-    E[0].porteurDeFiche = { ref: 'phenix-de-flamme' };
-    E[0].skills = [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 50 - E[0].characteristics.intelligence }];
+    phenix(2);
     mourir(E[0], 3, 45);
-    expect(g().scheduledEffects).toEqual([]);
+    expect([g().battle!.reconstitutions ?? [], g().battle!.zones ?? []]).toEqual([[], []]);
   });
 });
 

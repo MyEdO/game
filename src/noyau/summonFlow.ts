@@ -98,6 +98,10 @@ export interface SummonOpts extends DrsDuCtx {
   spellId?: string;
 }
 
+/** Le `kind` de ce que `caster` invoque au camp `camp`, le sien sans lui. */
+export const kindDeLInvoque = (caster: Pick<Combatant, 'kind'>, camp: Invocation['camp']): Combatant['kind'] =>
+  camp === 'neutre' ? 'pnj' : camp === 'adverse' ? (caster.kind === 'heros' ? 'ennemi' : 'heros') : caster.kind;
+
 /**
  * Invoque la/les créature(s) de `summon` près du lanceur : mute la bataille (combattants et ordre) et rend l'entrée en
  * rencontre de chacune, sous le sort qui l'invoque. Hors rencontre, ou sans case libre, rien n'est posé et l'entrée le dit.
@@ -111,7 +115,7 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
   if (!battle || !scene || !caster.pos) {
     return [entreeDeSansObjet(nomDe(caster), { motif: 'invocationHorsRencontre' })];
   }
-  const kind: Combatant['kind'] = summon.camp === 'neutre' ? 'pnj' : summon.camp === 'adverse' ? (caster.kind === 'heros' ? 'ennemi' : 'heros') : caster.kind;
+  const kind = kindDeLInvoque(caster, summon.camp);
   const base = battle.combatants.length;
   const invoquer = (i: number): Combatant => {
     const id = `summon-${caster.id}-${battle.round}-${base + i}-${i}`;

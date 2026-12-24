@@ -9016,5 +9016,98 @@
       "elfe-noir-des-terres-sauvages"
     ],
     "maison": "Armure légère, moyenne ou lourde : cuir, cuir et mailles, cuir, mailles et plates (CRB 087 l.89), tête nue, le livre donnant le heaume à part (TOS 15 l.91)."
+  },
+  {
+    "id": "armure-d-oint",
+    "type": "creatureTemplates",
+    "label": "Armure d’Oint",
+    "source": {
+      "book": "temple-of-spite",
+      "page": 50,
+      "note": "TOS 16 l.25-35"
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "druchii-anointed",
+          "secOcc": 2,
+          "b0": 3,
+          "b1": 8,
+          "sum": "54a0adf0518acd73"
+        }
+      ]
+    },
+    "caracteristiques": {},
+    "options": [
+      {
+        "id": "legere",
+        "dotations": [
+          {
+            "id": "veste-de-cuir"
+          },
+          {
+            "id": "jambieres-en-cuir"
+          }
+        ]
+      },
+      {
+        "id": "moyenne",
+        "dotations": [
+          {
+            "id": "veste-de-cuir"
+          },
+          {
+            "id": "jambieres-en-cuir"
+          },
+          {
+            "id": "cotte-de-mailles"
+          },
+          {
+            "id": "chausses-de-mailles"
+          }
+        ]
+      },
+      {
+        "id": "lourde",
+        "dotations": [
+          {
+            "id": "veste-de-cuir"
+          },
+          {
+            "id": "jambieres-en-cuir"
+          },
+          {
+            "id": "cotte-de-mailles"
+          },
+          {
+            "id": "chausses-de-mailles"
+          },
+          {
+            "id": "plastron"
+          },
+          {
+            "id": "brassards"
+          },
+          {
+            "id": "jambieres-d-acier"
+          }
+        ]
+      },
+      {
+        "id": "bouclier",
+        "dotations": [
+          {
+            "id": "bouclier"
+          }
+        ]
+      }
+    ],
+    "seulement": [
+      "oint-druchii"
+    ],
+    "maison": "Armure légère, moyenne ou lourde : cuir, cuir et mailles, cuir, mailles et plates (CRB 087 l.89), tête nue."
   }
 ]

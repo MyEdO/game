@@ -669,6 +669,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'foule'
   | 'fourniture'
   | 'fourrage'
+  | 'foyer'
   | 'fracture'
   | 'froid'
   | 'frappe'
