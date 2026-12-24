@@ -18,7 +18,7 @@ import { gestesDExploration } from '../gestesDExploration';
 import { pratiquer, tirerSansEffet } from '../interlude.testkit';
 import { lancerLeScenario } from '../lancementDeScenario';
 
-const [KONRAD, GRETE] = ['konrad', 'grete'];
+const [KONRAD, SOLDAT] = ['konrad', 'soldat-de-test'];
 const [LAISSEZ_PASSER, ESCORTE] = ['laissez-passer', 'contrat-d-escorte'];
 
 /** La partie du scénario aux dés de `graine`, et ce que le joueur y fait ; `gestes` compte ses actes. */
@@ -89,22 +89,22 @@ it('graine 1 : deux tours de table découvrent les leviers et, un rival paru, so
   expect(x.s().flags['laissez-passer-obtenu']).toBe(true);
   unTourDeTable(x);
   expect(Object.keys(x.intrigue(ESCORTE)?.connus ?? {}).length).toBeGreaterThan(0);
-  expect([adhesions(x), x.s().objectives, x.s().flags['escorte-obtenue']]).toEqual([['engagement-solide', 'interet-passager'], [], true]);
+  expect([adhesions(x), x.s().objectives, x.s().flags['escorte-obtenue']]).toEqual([['priorite-durable', 'interet-passager'], [], true]);
   expect([x.bourse() - avant, x.gestes]).toEqual([240 + 1200, 14]);
 });
 
-it('graine 10 : démasqué, Konrad perd ses Revenus et non Grete, puis redore sa réputation à l’interlude où mène la porte de l’est', () => {
+it('graine 10 : démasqué, Konrad perd ses Revenus et non le soldat, puis redore sa réputation à l’interlude où mène la porte de l’est', () => {
   const x = jouer(10);
   prendreLesAffaires(x);
   unTourDeTable(x);
   expect(x.intrigue(LAISSEZ_PASSER)?.demasquee).toEqual({ heros: KONRAD });
-  expect([x.s().flags['laissez-passer-obtenu'], x.entache(KONRAD), x.entache(GRETE)]).toEqual([undefined, true, false]);
+  expect([x.s().flags['laissez-passer-obtenu'], x.entache(KONRAD), x.entache(SOLDAT)]).toEqual([undefined, true, false]);
   expect(x.s().objectives.map((o) => o.id), 'l’autre affaire continue').toEqual([ESCORTE]);
   x.s().cliquerLaCase({ x: 11, y: 4 });
   tirerSansEffet(x.s);
   if (x.s().interlude?.phase === 'achats') x.banc.actions.fenetreValider('interlude');
   const refus = (activite: string, heros: string) => refusDuChoix(x.s(), 'interlude', 'activite', activite, heros)?.motif ?? null;
-  expect([refus('revenus', KONRAD), refus('revenus', GRETE), refus('intrigue-persuader', KONRAD)]).toEqual(['accesReserve', null, null]);
+  expect([refus('revenus', KONRAD), refus('revenus', SOLDAT), refus('intrigue-persuader', KONRAD)]).toEqual(['accesReserve', null, null]);
   for (let essai = 0; essai < 3 && x.entache(KONRAD); essai++) {
     pratiquer(x.s, KONRAD, 'redorer-sa-reputation');
     x.banc.actions.jetLancer('test');

@@ -1,7 +1,5 @@
-import type { FabriqueDId } from '../../engine/fabriqueDId';
-import { createHero } from '../../engine/character';
-import { especeDApparence } from '../../engine/authoringAppearance';
-import type { Combatant } from '../../engine/types';
+import { groupeDeScenario } from './_heros';
+import { heroDeFiche, type FicheDeHeros } from '../../engine/heroDeFiche';
 import { buildScene } from '../../noyau/mapSpec';
 import { emptyNarratif } from '../../noyau/monde/campaignNarratif';
 import { flowFromEffects } from '../../noyau/monde/flow';
@@ -9,7 +7,7 @@ import type { Scene } from '../../noyau/monde/scene';
 import type { NarratifBlock } from '../../data/schemas/defs-scenes/narratif';
 import type { Effect } from '../../data/schemas/defs-scenes/effets';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { renforcerCompetence, type TestScenario } from './_shared';
+import type { TestScenario } from './_shared';
 
 /**
  * « Intrigue de salon » (MyEdO/game#7489) : le maître d'hôtel confie deux affaires, une mineure et une modérée, chacune sa
@@ -27,17 +25,25 @@ const construireNarratif = (): NarratifBlock => ({
   ],
 });
 
-function groupe(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
-  const emissaire = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'emissaire', label: 'Konrad (émissaire)', seed: 7489, id: 'konrad' });
-  for (const [id, augmentations] of [['charme', 40], ['intuition', 40], ['perception', 40], ['ragot', 40], ['subornation', 30]] as const) {
-    renforcerCompetence(emissaire, id, augmentations, undefined, cat);
-  }
-  const garde = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Grete (garde du corps)', seed: 7490, id: 'grete' });
-  renforcerCompetence(garde, 'intimidation', 30, undefined, cat);
-  emissaire.appearance = { species: especeDApparence('humains-reiklander'), sex: 'M' };
-  garde.appearance = { species: especeDApparence('humains-reiklander'), sex: 'F' };
-  return [emissaire, garde];
-}
+const EMISSAIRE = {
+  speciesId: 'humains-reiklander',
+  parcours: { carrieres: { emissaire: 1 } },
+  id: 'konrad',
+  label: 'Konrad (émissaire)',
+  initiales: { 'capacite-de-combat': 27, 'capacite-de-tir': 31, force: 27, endurance: 28, initiative: 29, agilite: 38, dexterite: 23, intelligence: 34, 'force-mentale': 30, sociabilite: 39 },
+  charAdvances: { endurance: 2, agilite: 2, sociabilite: 1 },
+  skills: [
+    { id: 'charme', advances: 40 }, { id: 'intuition', advances: 40 }, { id: 'perception', advances: 40 }, { id: 'ragot', advances: 40 }, { id: 'subornation', advances: 30 },
+    { id: 'athletisme', advances: 5 }, { id: 'commandement', advances: 5 }, { id: 'conduite-d-attelage', advances: 5 }, { id: 'esquive', advances: 5 },
+  ],
+  talents: [{ id: 'perspicace', times: 1 }, { id: 'destinee', times: 1 }, { id: 'lire-ecrire', times: 1 }],
+  trappings: [{ id: 'vetements', qte: 1 }, { id: 'dague', qte: 1 }, { id: 'bourse', qte: 1 }, { id: 'livree', qte: 1 }, { id: 'etui-a-parchemin', qte: 1 }],
+  spells: [],
+  fate: 4,
+  resilience: 2,
+  xp: 0,
+  apparence: { sex: 'M' },
+} satisfies FicheDeHeros;
 
 type Affaire = Extract<Effect, { type: 'setObjective' }>;
 
@@ -157,7 +163,7 @@ export const scenario: TestScenario = {
   title: 'Intrigue de salon',
   tests: 'Deux intrigues, une mineure et une modérée : découvrir les leviers (observer, se renseigner), persuader, sonder la réponse attendue, ' +
     'subir complications et rivaux, puis continuer à l’interlude. Démasqué, un Courtisan perd ses Revenus jusqu’à ce qu’il redore sa réputation.',
-  partyNote: 'Konrad (émissaire, Courtisan) · Grete (soldat)',
+  partyNote: 'Konrad (émissaire, Courtisan) · Soldat',
   money: { gold: 6, silver: 0, brass: 0 },
-  construire: (idNeuf, cat) => ({ party: groupe(idNeuf, cat), scene: construireScene(cat), narratif: construireNarratif() }),
+  construire: (idNeuf, cat) => ({ party: [heroDeFiche(EMISSAIRE, idNeuf), ...groupeDeScenario(idNeuf, 'soldat')], scene: construireScene(cat), narratif: construireNarratif() }),
 };
