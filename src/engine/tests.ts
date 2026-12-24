@@ -218,8 +218,8 @@ export function contexteDuJet(p: Pick<JetDeTest, 'contexte' | 'psych' | 'domaine
   return { ...(p.contexte ? { contexte: p.contexte } : {}), ...(p.psych ? { psych: p.psych } : {}), ...(p.domaine ? { domaine: p.domaine } : {}), ...(p.menace ? { menace: p.menace } : {}), ...(p.enDefense ? { enDefense: true } : {}) };
 }
 
-/** Contexte PLUS LARGE qu'un contexte inclut (ACE 12 l.60-62 ; 2026-11-03 ; MDG 09 l.240, l.252). */
-const CONTEXTE_INCLUS_DANS: Partial<Record<ContexteDeTest, ContexteDeTest>> = { amateurDeTheatre: 'amateurDArt', apaiserLEquipage: 'equipage' };
+/** Contexte PLUS LARGE qu'un contexte inclut (ACE 12 l.60-62 ; 2026-11-03 ; MDG 09 l.240, l.252 ; DPG 19 l.103). */
+const CONTEXTE_INCLUS_DANS: Partial<Record<ContexteDeTest, ContexteDeTest>> = { amateurDeTheatre: 'amateurDArt', apaiserLEquipage: 'equipage', empetre: 'etat' };
 
 /** Le contexte `vise` par une source (`testMod`, Talent, jeton) est-il celui du Test `q` ? Un Test vise aussi l'État quand
  *  il élimine un poison, ou résiste à un Trait Psychologique dont l'échec en pose un (`failCondition`). DPG 19 l.103 ;
@@ -275,7 +275,7 @@ function observer(jet: JetDeTest, r: TestResult): TestResult {
  *  DR ajoutés, la cible que ses sources ont changée (`cible`), ou la réussite d'office que le porteur prend à ce DR
  *  (`reussite`, CRB 021 l.514), `undefined` quand rien ne change. Le moteur ne connaît pas l'état (règle 3 d'AGENTS.md) : le noyau le pose
  *  (`brancherLeJeu`). Absent ⇒ aucune modulation. */
-export type ModulateurDesJets = (jet: JetDeTest, roll: number, cible: Cible) => { roll: number; dr: number; solde: number; echec?: true; reussite?: number; cible?: Cible } | undefined;
+export type ModulateurDesJets = (jet: JetDeTest, roll: number, cible: Cible, origine: OrigineDuJet) => { roll: number; dr: number; solde: number; echec?: true; reussite?: number; cible?: Cible } | undefined;
 
 let modulateur: ModulateurDesJets | undefined;
 
@@ -324,7 +324,7 @@ export function jeterLeDe(
     const s = typeof source === 'function' ? source(jet, c) : source;
     return s ? avecSource(c, s) : c;
   }, cibleDuJet);
-  const m = modulateur?.(jet, roll, cible);
+  const m = modulateur?.(jet, roll, cible, enRelance ? { relance: true } : {});
   const prise = { ...(m && m.roll !== roll ? { deNaturel: roll } : {}), ...(m?.solde ? { soldeDAvantage: m.solde } : {}) };
   if (m?.reussite !== undefined) return observer(jet, { ...reussiteForcee(jet, 1, m.cible ?? cible, { impose: m.reussite }, base, policy, cat), dOffice: true });
   const { cible: c, range } = sousLesPartsDuPorteur(jet, m?.cible ?? cible);

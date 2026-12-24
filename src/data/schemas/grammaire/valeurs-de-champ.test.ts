@@ -119,9 +119,9 @@ const NOMMES = [
   'S|N',
   'aRejoindre|enDette|membre',
   // `effetDurableSchema` : les effets durables d'une op et d'une Condition `effetDurable`.
-  'accuse-de-sorcellerie|cri-bestial|bande-du-recherche|bete-en-fuite|battue|bourbier-d-abattement|camp-menace|chasseur-aux-trousses|demangeaison-attenuee|distrait|cecite-divine|devotion-a-prouver|endolori|travail-bacle|sang-frais|gros-bras|vents-defavorables-ignores|mauvaise-humeur|menace-sur-la-route|paleur-cadaverique|poudre-de-veine|reputation-entachee|reputation-redoree|souille|membre-de-guilde|indice-geologie|indice-savoir-local|indice-ragot|indice-seconde-vue|indice-temps|parmi-les-esprits',
   // `offreDEtablissementSchema.negoce` (#5480) : le sens du Marchandage d'une offre.
   'achat|vente',
+  'acide-sur-l-armure|accuse-de-sorcellerie|cri-bestial|bande-du-recherche|bete-en-fuite|battue|bourbier-d-abattement|camp-menace|chasseur-aux-trousses|demangeaison-attenuee|distrait|cecite-divine|devotion-a-prouver|endolori|travail-bacle|sang-frais|gros-bras|vents-defavorables-ignores|mauvaise-humeur|menace-sur-la-route|paleur-cadaverique|poudre-de-veine|reputation-entachee|reputation-redoree|souille|membre-de-guilde|indice-geologie|indice-savoir-local|indice-ragot|indice-seconde-vue|indice-temps|parmi-les-esprits',
   // `incidentDeBete.cible` (#5277) : animal du héros ou monture qu'il sait monter.
   'monture|animal',
   // `incidentDeBete.deces` (#7465) : la cause dont la bête meurt sur un Échec, LDB 22 l.103.
@@ -392,7 +392,7 @@ const NOMMES = [
   'presenceDuGuet|taille',
   // `sort` de l'op `lotsIllicites` (#7473) : ce qu'il advient des lots illicites du groupe. Salzenmund 69 l.46
   'saisis|enRegle',
-  'psych|perilDesEaux|bandages|course|saut|chute|premierJourEnMer|tempeteEnMer|dechiffrage|detailsPrecis|equipage|apaiserLEquipage|endormissement|incantation|amateurDArt|amateurDeTheatre|dissipation|poison|contraction|document|intrigue|contact|etat|froid',
+  'psych|perilDesEaux|bandages|course|saut|chute|premierJourEnMer|tempeteEnMer|dechiffrage|detailsPrecis|equipage|apaiserLEquipage|endormissement|incantation|amateurDArt|amateurDeTheatre|dissipation|poison|contraction|document|intrigue|contact|etat|froid|influence|empetre',
   // `methodes-d-intrigue` (#7489) : la précision d'un levier, la réponse devinée, les contextes d'un acte. HEPG 51 l.151-160, l.212-219
   'indice|raison|degre',
   'humeur|tout',
@@ -443,7 +443,7 @@ const NOMMES = [
   // `cout.en` d'un nœud `choix` (`grammaire/mecanique.ts`, #7491) : la réserve débitée. LDB 14 l.219 ; LDB 17
   'avantage|fortune',
   // `objetPerdu.tirage` (#5277, #738) : l'objet perdu d'une rangée d'événement.
-  'plusPrecieux|auHasard|plusLourds|reclames',
+  'plusPrecieux|auHasard|plusLourds|reclames|designe',
   // `sortDeLOccupant.parmi.cible` (#738) : la cible du Sort qu'essaie l'occupant d'un objet. ADE II 04 l.179
   'adversaire|adversaireBlesse',
   // `depotsRestreints.genres` (#5277) : les dépôts bancaires qu'une rangée permet seuls.
@@ -503,6 +503,7 @@ const NOMMES = [
   // `matiereDArmureSchema` (#1463) : la matière d'une armure, Groupe d'une pièce (`weaponGroups.matiere`) et Trait Armure posé.
   'metal|leather|chaos|peau',
   // `coucheDArmureSchema` (#7468) : la couche d'une armure portée (`weaponGroups.rangDePort`, `weaponGroups.dessousAdmis`).
+  'sortie|entree|interieur',
   'souple|flexible|rigide',
   'disc|wall',
   // `idDeMotifPoseSchema`, `idDeMotifDeZoneSchema`, `idDeMotifDeTraceSchema`, `idDeMotifDeMilieuSchema` (#5628, #5630, #6808) : le motif d'un lieu de

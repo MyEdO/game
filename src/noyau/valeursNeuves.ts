@@ -236,6 +236,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'plafondDActivites': return { op: 'plafondDActivites', n: 1 };
     case 'remiseEnPx': return { op: 'remiseEnPx', pct: 50, sorts: true };
     case 'avantageCompte': return { op: 'avantageCompte', amount: 1 };
+    case 'paliersDeCharge': return { op: 'paliersDeCharge', mod: 1 };
     case 'actionSupplementaire': return { op: 'actionSupplementaire', round: 1 };
     case 'grantWeapon': return { op: 'grantWeapon', label: '', damage: { bonusOf: 'force-mentale' } };
     case 'grantNaturalWeapon': return { op: 'grantNaturalWeapon', label: '', damage: 3 };
@@ -273,6 +274,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'suppressSymptom': return { op: 'suppressSymptom', symptom: { id: '' } };
     case 'suspendreLObjet': return { op: 'suspendreLObjet', origine: { id: '' } };
     case 'piecesMaintenues': return { op: 'piecesMaintenues', enc: 1 };
+    case 'sonEtouffe': return { op: 'sonEtouffe', sens: 'interieur' };
     case 'sansVoix': return { op: 'sansVoix' };
     case 'etatRetenu': return { op: 'etatRetenu', etat: { id: '' } };
     case 'rachat': return { op: 'rachat', minutes: 10, flow: noeudTestNeuf() };

@@ -268,7 +268,14 @@ import { flowDeLActivite, periodeDuFlow, tablesDIntermedeDe } from './verdictsDI
 import { activityById, chasseAvecDesBetes, refusCandidatActivite, viseUnGibier } from '../engine/activities';
 import { AVAILABILITIES, DIFFICULTE_PAR_DEFAUT } from '../engine/types';
 import { maxBy } from '../engine/pick';
-import { issueDeLEtape, opposedAttackerFreeze, rollFrozenOpposedAttacker, sujetDeLOpposition, surLeDRDuJeteur } from './combat/triggeredTest';
+import {
+  contexteDeQuiSOppose,
+  issueDeLEtape,
+  opposedAttackerFreeze,
+  rollFrozenOpposedAttacker,
+  sujetDeLOpposition,
+  surLeDRDuJeteur,
+} from './combat/triggeredTest';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { exposesALaPsychologie, openScriptedPsych } from './encounterPsychFlow';
 import { ouvrirLesJeux, refusDOuvrirLaTaverne, tavernNpcOffers } from './tavernFlow';
@@ -2286,7 +2293,7 @@ const detailDeBranche = (f: Flow | undefined, cat: Catalogue): { detail?: string
   return detail ? { detail } : {};
 };
 
-/** Ce qui empêche `decideur` de payer la branche `f`, `null` s'il le peut : un bien de prix (`objetPerdu`, hors ce qu'un peuple réclame) qu'il n'a pas
+/** Ce qui empêche `decideur` de payer la branche `f`, `null` s'il le peut : un bien de prix (`objetPerdu`, hors ce qu'un peuple réclame et l'objet désigné) qu'il n'a pas
  *  (`objetsAPrix`), plus de points d'une réserve (`gainResource` négatif) qu'il n'en a (`valeurDeLaReserve`), ou tout son
  *  maximum de Blessures (`attrMod` négatif au total). `fois` : payée autant de fois. Un choix se paie dès que ses
  *  options, mélangées, se paient `fois` fois. Lustria 83 l.116-117 ; VDM 02 l.507, l.513, l.612 */
@@ -2298,7 +2305,7 @@ export function refusDeLaBranche(f: Flow | undefined, decideur: Combatant, cat: 
     return dus > 0 ? refusDeLaBranche(f.options[0].flow, decideur, cat, fois) : null;
   }
   if (f?.kind !== 'effet' || f.effet.type !== 'ops') return null;
-  if (f.effet.ops.some((o) => o.op === 'objetPerdu' && o.tirage !== 'reclames') && !objetsAPrix(decideur, cat).length) return { motif: 'sansBienDePrix' };
+  if (f.effet.ops.some((o) => o.op === 'objetPerdu' && o.tirage !== 'reclames' && o.tirage !== 'designe') && !objetsAPrix(decideur, cat).length) return { motif: 'sansBienDePrix' };
   for (const o of f.effet.ops) {
     const stock = o.op === 'gainResource' && !o.perSL ? valeurDeLaReserve(decideur, o.resource) : Infinity;
     if (o.op === 'gainResource' && stock < -o.amount * fois) return { motif: 'reserveInsuffisante', qui: nomDe(decideur), reserve: o.resource, n: -o.amount * fois, stock };
@@ -2475,7 +2482,7 @@ function ouvrirLeTestOppose(get: Get, set: SetFn, node: Extract<Flow, { kind: 't
     ...incomingTestLines(hero, { ...sujetDeLOpposition(opp), contexte: node.test.contexte }, get().scene?.environment, cat)];
   const bonusSL = (opp.bonus ?? []).filter(vaut).reduce((n, b) => n + b.dr, node.test.bonusSL ?? 0);
   const whenHolds = conditionsTenues(get());
-  const aT = rollFrozenOpposedAttacker(rival, sujetDeLOpposition(opp), decision.declaree, whenHolds, cat, { surLaCible });
+  const aT = rollFrozenOpposedAttacker(rival, { ...sujetDeLOpposition(opp), ...contexteDeQuiSOppose(node.test) }, decision.declaree, whenHolds, cat, { surLaCible });
   const skillLabel = testSkillLabel(node.test, cat) ?? label;
   const etape = monoStep({
     id: idDansLaSequence(get, 'testOppose', 'test'), kind: 'testOppose', icon: 'navigation/des', rollLabel: skillLabel,

@@ -1200,7 +1200,11 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     suppressSymptom: [[{ op: 'suppressSymptom' }, t('op.sansInfectionATraiter', { name: 'Cobaye' })]],
     augmentWeapon: [[{ op: 'augmentWeapon' }, t('op.sansArmeAEnchanter', { name: 'Cobaye' })]],
     grantTalent: [[{ op: 'grantTalent', talent: { id: 'affable' } }, t('op.talentAccorde.maximum', { name: 'Cobaye', talent: refLabel('talents', { id: 'affable' }) })]],
-    damageArmour: [[{ op: 'damageArmour' }, t('op.sansCuirAPourrir', { name: 'Cobaye' })]],
+    damageArmour: [
+      [{ op: 'damageArmour' }, t('op.sansCuirAPourrir', { name: 'Cobaye' })],
+      [{ op: 'damageArmour', loc: 'tete' }, 'Cobaye n’a plus de Point d’Armure à perdre (Tête).'],
+      [{ op: 'damageArmour', loc: null }, t('op.paSansLocalisation', { name: 'Cobaye' })],
+    ],
     taillerLObjet: [[{ op: 'taillerLObjet' }, 'Cobaye n’a aucune armure à rajuster.']],
     suppressPsych: [[{ op: 'suppressPsych' }, t('op.sansPsychologieASuspendre', { name: 'Cobaye' })]],
     interruptFocus: [[{ op: 'interruptFocus' }, t('op.sansFocalisationAInterrompre', { name: 'Cobaye' })]],
@@ -1209,7 +1213,6 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
       [{ op: 'disarm' }, t('op.desarmementVain', { name: 'Cobaye' })],
       [{ op: 'disarm', fixee: { id: 'gantelet', nom: fixtureText('Gantelet fixé') } }, t('op.desarmementImmunise', { name: 'Cobaye', item: fixtureText('Gantelet fixé') })],
     ],
-    ap: [[{ op: 'ap' }, t('op.paSansLocalisation', { name: 'Cobaye' })]],
     leverLEffetDurable: [
       [{ op: 'leverLEffetDurable', effet: 'accuse-de-sorcellerie' }, t('op.sansEffetDurableALever', { name: 'Cobaye', effet: libelleDeValeur(effetDurableSchema, 'accuse-de-sorcellerie') })],
       [{ op: 'leverLEffetDurable', sort: 'garde-du-wyrd' }, t('op.sansEffetDOrigine', { name: 'Cobaye', objet: refLabel('spells', { id: 'garde-du-wyrd' }) })],

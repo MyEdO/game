@@ -3,7 +3,7 @@ import { Combatant } from './types';
 import { maxEncumbrance, totalEncumbrance } from './items';
 import { conditionGating, regleDeLaPose } from './conditions';
 import { piedsIndisponibles } from './jambes';
-import { echelleDeMouvement, passiveMoveMod, prosthesisMoveRestore } from './trauma';
+import { echelleDeMouvement, passiveMods, passiveMoveMod, prosthesisMoveRestore } from './trauma';
 import { offTerrainMoveCap } from './ops';
 import { flyMeters } from './traits/dispatch';
 import { malusAuPlancher } from './characteristics';
@@ -20,9 +20,19 @@ export type EncumbrancePenalties = EntreeDe<typeof encumbranceTiersDef>;
 const palier = (tier: EncumbrancePenalties['tier'], cat: Catalogue): EncumbrancePenalties =>
   ({ ...garanti(collectionDuCatalogue('encumbranceTiers', cat).find((p) => p.tier === tier), tier, 'palier d’Encombrement') });
 
-/** Palier d'Encombrement atteint par `c` : multiples de sa capacité, sans lire la donnée des paliers. LDB 61 l.35-40 ;
- *  CRB 085 l.38-43 */
+/** Palier d'Encombrement atteint par `c` : multiples de sa capacité, sans lire la donnée des paliers, et ce que ses effets y changent
+ *  (`paliersDeCharge`). LDB 61 l.35-40 ; CRB 085 l.38-43 ; LDB 48 */
 export function palierAtteint(c: Combatant, cat: Catalogue = catalogueDuProcessus()): EncumbrancePenalties['tier'] {
+  const paliers = passiveMods(c, cat).flatMap(({ op }) => (op.op === 'paliersDeCharge' ? [op] : []));
+  if (paliers.some((o) => o.aucun)) return 0;
+  const propre = palierDeLaCharge(c, cat);
+  return PALIERS[Math.min(PALIERS.length - 1, paliers.reduce<number>((n, o) => n + (o.mod ?? 0), propre))];
+}
+
+const PALIERS = [0, 1, 2, 3] as const satisfies readonly EncumbrancePenalties['tier'][];
+
+/** Le palier que donne la seule charge de `c`. LDB 61 l.35-40 ; CRB 085 l.38-43 */
+function palierDeLaCharge(c: Combatant, cat: Catalogue): EncumbrancePenalties['tier'] {
   const cap = maxEncumbrance(c, cat);
   const enc = totalEncumbrance(c, cat);
   // Capacité non finie (combattant sans F/E — données incomplètes) : aucun palier (et surtout pas
