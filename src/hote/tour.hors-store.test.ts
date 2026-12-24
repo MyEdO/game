@@ -35,7 +35,6 @@ import { newDraft, withCareer, withSpecies } from '../noyau/creation/brouillon';
 import { brouillonAuxJets } from '../noyau/creation/remplir.testkit';
 import { emptyNarratif } from '../noyau/monde/campaignNarratif';
 import { lireSave, snapshotSave } from '../noyau/persistance/save';
-import { fenetreDuJeu } from '../noyau/combatAuto';
 import { compagnieParId, placeDuHeros } from '../noyau/compagnies';
 import { draineCascade } from '../noyau/cascade.testkit';
 import { heros } from '../noyau/herosDeRencontre.testkit';
@@ -352,7 +351,7 @@ describe('les fenêtres que personne ne tient, à la partie joueur (MyEdO/game#7
     }
   });
 
-  it('les dés déjà tombés d’un membre de l’IA en flammes se valident sans joueur (MyEdO/game#7763)', () => {
+  it('les dés d’un membre de l’IA en flammes tombent et se valident sans joueur (MyEdO/game#7763)', () => {
     const { o, g2 } = partieDuTour(ENTREES.graine, JEU, 'manuel');
     const save = snapshotSave(o.partie.etat(), '2026-12-24T00:00:00.000Z');
     o.partie.fermer();
@@ -363,10 +362,11 @@ describe('les fenêtres que personne ne tient, à la partie joueur (MyEdO/game#7
     const etat = () => joueur.o.partie.etat();
     try {
       joueur.tourSuivant(null);
-      const attend = fenetreDuJeu(etat())?.etape;
-      expect([attend?.kind, attend?.actorId, !!attend?.de?.result], 'témoin : le dé de l’effet, tombé, attend sa validation').toEqual(['operationsDe', brule.id, true]);
       joueur.sansJoueur(null);
       expect(etat().pendingCascade, 'aucune fenêtre laissée au joueur').toBeNull();
+      expect(etat().journal, 'témoin : les flammes l’ont brûlé').toContainEqual(expect.objectContaining({
+        fait: expect.objectContaining({ genre: 'blessures', cible: brule.id }), source: { entite: { kind: 'etat', id: 'en-flammes' } },
+      }));
     } finally {
       joueur.o.partie.fermer();
     }
