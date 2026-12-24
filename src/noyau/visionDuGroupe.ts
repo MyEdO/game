@@ -101,7 +101,7 @@ export function porteurEnVue(etat: Pick<Jeu, 'battle'> & EntreesDeLaConnaissance
 }
 
 /** Le lecteur des cases de zone que le groupe voit sur `etat` : une case vue (`caseEnVue`), ou d'une zone qui coupe la
- *  vue (`blocksLoS`, en `x,y` comme `rayBlocked`) montrée entière dès que le groupe en voit le bord : l'une de ses cases,
+ *  vue (`blocksLoS`, en `x,y` comme `fumeeSurLeRayon`) montrée entière dès que le groupe en voit le bord : l'une de ses cases,
  *  ou l'une des huit voisines de même couche (`discTiles`) de l'une d'elles qu'aucune arête opaque n'en sépare
  *  (`wallOnSight`). Au déplacement libre, une forme se montre dès que le groupe en voit les abords (`abordsDeLaPart`). */
 export function caseDeZoneEnVue(etat: Pick<Jeu, 'battle'> & EntreesDeLaConnaissance): (c: PartDeZone) => boolean {

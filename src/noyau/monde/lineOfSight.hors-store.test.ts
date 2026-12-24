@@ -8,7 +8,7 @@ import { ouvrirLeDuel } from '../combatDeTest.testkit';
 import { testScenarios } from '../../scenes/test-scenarios';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { frenzyTarget } from '../combatFlow';
-import { distanceDeCombat } from './footprint';
+import { distanceDeCombat } from './lineOfSight';
 import { placeCombatant } from './spawn';
 
 describe('Frénésie sur le pont d’embuscade-fluviale (#4106)', () => {
