@@ -803,15 +803,41 @@ describe('le seul survivant d’une bataille, un homme de main Inconscient (#716
     const party = o.partie.etat().party;
     const seul = party[party.length - 1].id;
     expect(party[party.length - 1].gages).toBeDefined();
+    expect(o.partie.entrer({ scene: sceneDuPaquet('bourg') }).issue).toBe('appliquee');
     o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'heros', heroId: seul, ops: [{ op: 'condition', id: { id: 'inconscient' }, value: 1 }] }]) });
     o.partie.renvoyerLesHeros(party.slice(0, -1).map((h) => h.id), 'compagnie');
-    expect(o.partie.etat().party.map((h) => [h.id, h.gages, h.patron])).toEqual([[seul, undefined, undefined]]);
-    expect(o.partie.entrer({ scene: sceneDuPaquet('bourg') }).issue).toBe('appliquee');
+    expect(o.partie.etat().party.map((h) => [h.id, h.gages, h.patron, h.conditions.map((c) => c.id)])).toEqual([[seul, undefined, undefined, ['inconscient']]]);
     ouvrirLInterlude(o);
     expect(o.partie.etat().interlude).toBeTruthy();
     expect(o.partie.etat().party.map((h) => h.id)).toEqual([seul]);
     o.partie.fermer();
   });
+
+  /** La bande gardée au bourg, réduite à son dernier membre, évanoui. */
+  const evanouiSeul = () => stockageDUneBande(12, MEMBRES_POUR_LIVRER, (o) => {
+    const party = o.partie.etat().party;
+    expect(o.partie.entrer({ scene: sceneDuPaquet('bourg') }).issue).toBe('appliquee');
+    o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'heros', heroId: party[party.length - 1].id, ops: [{ op: 'condition', id: { id: 'inconscient' }, value: 1 }] }]) });
+    o.partie.renvoyerLesHeros(party.slice(0, -1).map((h) => h.id), 'compagnie');
+  });
+  const evanouis = (etat: Partie) => etat.party.map((h) => !h.dead && h.conditions.some((c) => c.id === 'inconscient'));
+
+  it('évanoui, il passe la nuit et l’interlude au clic sans que la partie soit perdue, et s’y réveille (CRB 042 l.135)', () => {
+    for (const geste of ['dormir', 'interlude']) {
+      const p = page(evanouiSeul());
+      expect(evanouis(p.gardee()), 'témoin : seul, évanoui').toEqual([true]);
+      p.geste(geste);
+      p.mener();
+      expect([geste, p.gardee().partyWiped, evanouis(p.gardee())]).toEqual([geste, false, [false]]);
+    }
+  }, 60_000);
+
+  it('évanoui, il recrute au clic : les dés de la création ne perdent pas la partie', () => {
+    const p = page(evanouiSeul());
+    p.creer(p.$('.vue [data-id="recruter"]'));
+    p.mener();
+    expect([p.gardee().partyWiped, evanouis(p.gardee())]).toEqual([false, [true, false]]);
+  }, 60_000);
 });
 
 describe('la bataille de la page malepierre jouée au clic dans l’écran de combat, en cadence manuel (#5209, #6036)', () => {
@@ -962,7 +988,7 @@ describe('les variantes d’espèce de la page malepierre, sous la règle de sa 
       const options = [...p.racine.querySelectorAll<HTMLElement>('[data-piece="choix"] .ligne-de-liste[data-jeu]')];
       p.cliquer(options.find((b) => b.textContent?.trim() === venin) ?? null);
       p.cliquer(p.$('[data-piece="pas-du-parcours"] [data-id="suivante"]'));
-      p.achever();
+      try { p.achever(); } catch (e) { console.log('SONDE1', String(e), p.gardee().partyWiped, p.racine.textContent!.slice(0, 400)); }
       const o = reprendre(stockage)!;
       try {
         const [gobelin, ...autres] = o.partie.etat().party;

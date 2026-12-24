@@ -10,13 +10,13 @@
  * MÊME écran de défaite (drapeau `partyWiped`, la fenêtre `aneantissement`) et purge les flux SUSPENDUS.
  *
  * Prédicat de la victoire de combat : « aucun héros hors d'action » (`isOutOfAction` couvre mort, Inconscient, sorti de
- * rencontre). Au tour de campagne, qui mène le temps sans héros debout hors d'une visite, l'évanoui qui se réveillera tient encore le
- * groupe (`perduAuTour`).
+ * rencontre). Là où le temps se mène sans héros debout (`tempsSansHerosDebout`), l'évanoui qui se réveillera tient encore le
+ * groupe (`perduSansReveil`).
  */
 import { isOutOfAction } from '../engine/conditions';
 import { refusDeRecuperation } from '../engine/rest';
 import type { Combatant } from '../engine/types';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { detenusDuGroupe, employeurDuGroupe, herosDeLaReserve } from './compagnies';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
@@ -66,15 +66,19 @@ export function laisserPartirLesSortants(get: Get, set: Set): void {
   emporterLesSortants(get, set, !restants.length || !horsDAction(restants));
 }
 
-/** Prédicat de non-viabilité, SANS constat : aucun héros engagé encore en action (au tour de campagne, hors d'une visite, tous perdus, `perduAuTour`), un damné n'étant plus du groupe, aucune compagnie n'emploie un vivant
+/** Prédicat de non-viabilité, SANS constat : aucun héros engagé encore en action (là où le temps se mène sans héros debout, tous perdus, `perduSansReveil`), un damné n'étant plus du groupe, aucune compagnie n'emploie un vivant
  *  des siens (`employeurDuGroupe`), et, au tour de campagne, aucun des siens ne vit en geôle (`detenusDuGroupe`), d'où il peut s'évader.
  *  MyEdO/game#7024 ; MyEdO/game#7658 */
 function groupeNonViable(get: Get): boolean {
   const s = get();
-  const aucunEnJeu = s.tourDeCampagne && !enVisite(s) ? s.party.every((h) => perduAuTour(h, s.catalogue)) : horsDAction(s.party);
+  const aucunEnJeu = horsDAction(s.party) && (!tempsSansHerosDebout(s) || s.party.every((h) => perduSansReveil(h, s.catalogue)));
   const siens = s.party.length > 0 || s.compagnies.some((c) => herosDeLaReserve(c).some((h) => h.gages?.detacheDe === s.compagnieDuGroupe));
   return siens && aucunEnJeu && !employeurDuGroupe(s) && !(s.tourDeCampagne && detenusDuGroupe(s).some((d) => !d.heros.dead));
 }
+
+/** Le temps de `s` se mène-t-il sans héros debout : sous la règle `groupe-evanoui-se-reveille`, à l'interlude, dont la clôture passe les
+ *  semaines (`cloreLInterlude`), et au tour de campagne hors d'une visite. MyEdO/game#7743 ; MyEdO/game#7160 */
+const tempsSansHerosDebout = (s: ReturnType<Get>): boolean => !!s.interlude || (!!s.tourDeCampagne && !enVisite(s)) || regle('groupe-evanoui-se-reveille', s.catalogue);
 
 /** Le groupe de `s` est-il la compagnie dont `s` joue la visite d'un site (`partieDeLaRencontre`) : la scène l'y mène, non le tour. MyEdO/game#7015 */
 const enVisite = (s: Jeu): boolean => {
@@ -82,9 +86,9 @@ const enVisite = (s: Jeu): boolean => {
   return !!affaire && 'visite' in affaire && affaire.visite === s.compagnieDuGroupe;
 };
 
-/** Au tour de campagne, `h` est-il perdu pour le groupe : mort, damné, ou évanoui à 0 Blessure que la privation empêche de se
+/** `h` est-il perdu pour le groupe quand le temps passe : mort, damné, ou évanoui à 0 Blessure que la privation empêche de se
  *  réveiller (`refusDeRecuperation`). LDB 17 l.31 ; LDB 18 l.338 ; MyEdO/game#7743 */
-const perduAuTour = (h: Combatant, cat: Catalogue): boolean =>
+const perduSansReveil = (h: Combatant, cat: Catalogue): boolean =>
   !!h.dead || !!h.damned || (h.wounds.current <= 0 && isOutOfAction(h, cat) && refusDeRecuperation(h, cat) === 'prive');
 
 /** Aucun des `heros` n'est encore en action, un damné n'étant plus du groupe. */
