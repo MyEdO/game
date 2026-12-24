@@ -4,7 +4,8 @@
  * que devient l'objet. ADE II 04 l.90-115
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { capterLesEntrees, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { capterLesEntrees, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { clore, depecer, outiller, piecesDe, pratiquer, tirerSansEffet, type Composee } from './interlude.testkit';
 import { faitsDe } from '../engine/faits';
 import { avanceEtapeCascade, avanceJusquAuGenre, draineCascade, type ChoisitCle, type PoseDe } from './cascade.testkit';
@@ -189,6 +190,31 @@ describe('mener l’ouvrage à 20 DR (ADE II 04 l.94-104)', () => {
     seance(banc, 'A', poser([11, 11]), 'B');
     seance(banc, 'A', poser([11, 11, 71, 91]), 'B');
     expect([lame(banc, 'A')?.qualities, lame(banc, 'B')]).toEqual([[{ id: PLAIES }], undefined]);
+  });
+});
+
+describe('ce que sa donnée ajoute à une séance qui n’achève pas (DPG 33 l.49)', () => {
+  const livre = livreDe(catalogueDuBanc());
+  const catalogue = catalogueDeTest({ ...livre, 'activities.json': livre['activities.json']!.map((a) => (a.id === ARTISANAT ? { ...a, outcomes: [{ consequence: {
+    kind: 'choix', invite: 'Sans défaut ?', oui: { kind: 'sequence', etapes: [] },
+    non: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'avancerLOuvrage', dr: 5, defaut: true }] } },
+  } }] } : a)) });
+  /** La première séance de `A` après `dejaFait` DR ; rend les questions posées et l'ouvrage. */
+  const premiere = (cle: 'oui' | 'non', dejaFait = 0) => {
+    const banc = ouvrirLeBanc({ graine: 738, desFixes: false, catalogue, etat: { party: [createur('A', MOYEN)], screen: 'interlude' } });
+    banc.actions.ouvrirLInterlude(3);
+    tirerSansEffet(banc.getState);
+    engager(banc, 'A');
+    banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, ouvrages: h.ouvrages!.map((o) => ({ ...o, fait: dejaFait })) })) }));
+    let questions = 0;
+    seance(banc, 'A', poser([11, 11, 41, 41]), undefined, (e) => { if (e.kind !== 'choixDeFlux') return undefined; questions += 1; return cle; });
+    return { questions, ouvrage: heros(banc, 'A').ouvrages?.[0] };
+  };
+  it('la conséquence de la bande se joue sur l’artefact ; la séance qui l’achève n’en joue aucune', () => {
+    const [sans, avec] = [premiere('oui'), premiere('non')];
+    expect(sans.ouvrage!.fait).toBeGreaterThan(0);
+    expect([sans.questions, sans.ouvrage!.defaut, avec.ouvrage!.defaut, avec.ouvrage!.fait - sans.ouvrage!.fait]).toEqual([1, undefined, true, 5]);
+    expect(premiere('non', 19)).toMatchObject({ questions: 0, ouvrage: undefined });
   });
 });
 

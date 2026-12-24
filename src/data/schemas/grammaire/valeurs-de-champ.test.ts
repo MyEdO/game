@@ -179,9 +179,9 @@ const NOMMES = [
   // `windAspectSchema` (MDG 13 l.267-270).
   'arriere|lateral|face',
   // Ouvrage d'une Activité (`grammaire/ouvrage.ts`) : ses viviers de Qualités, son objet, sa cote.
-  'atoutDObjet|defautDObjet|capaciteMagique|matiere',
-  'catalogue',
-  'prix',
+  'atoutDObjet|defautDObjet|capaciteMagique|matiere|rune',
+  'catalogue|possede',
+  'prix|entree',
   'atout|defaut',
   // `constat` d'un facteur de Moral (`crew-morale.json`, MDG 14 l.143-179).
   'maladie|manqueDeBras|disette',
@@ -196,7 +196,7 @@ const NOMMES = [
   // `capabilities.explosion` d'une qualité (#6968) : la dimension de l'aire que chiffre son Indice (LDB 62 l.254, CRB 086 l.212).
   'radius|diameter',
   // `capabilities.piegeALame` d'une qualité (#6968) : ce que fait le choix de piéger une lame (LDB 62 l.280, CRB 086 l.272).
-  'opposeDeForce|arrachement',
+  'opposeDeForce|arrachement', 'ordinaire|majeure',
   // `target.span` d'un sort à Zone d'Effet (#5363) : la dimension que nomme sa Cible (LDB 47 l.15, LRCC 23 l.191, l.381).
   'radius|diameter|ligne-largeur|ligne-longueur',
   // `retestAt` (psychology, #1463) : le moment du re-test d'une affliction ciblée active.

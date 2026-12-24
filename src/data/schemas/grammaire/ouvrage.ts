@@ -7,7 +7,7 @@ import { z } from 'zod';
 import { structureDuDomaine } from './interne/domaine';
 import { executeesDe } from './mecanique';
 import { nommerChamps } from './meta';
-import { ref } from './ref';
+import { ref, refOuSpec } from './ref';
 import { availabilitySchema, difficultySchema, echelonDeStatutSchema, enumNomme } from './valeurs';
 
 const admission = (raison: string) => ({ raison, ticket: 7464 });
@@ -28,7 +28,7 @@ export const baremeDOuvrageSchema = structureDuDomaine(nommerChamps(z.strictObje
 
 /** Les réserves où un ouvrage prend les Qualités qu'il vise (`qualitesDesViviers`, `src/engine/activities.ts`). */
 export const vivierDOuvrageSchema = enumNomme({
-  atoutDObjet: 'Atouts d’objet', defautDObjet: 'Défauts d’objet', capaciteMagique: 'Capacités magiques', matiere: 'Matières',
+  atoutDObjet: 'Atouts d’objet', defautDObjet: 'Défauts d’objet', capaciteMagique: 'Capacités magiques', matiere: 'Matières', rune: 'Runes naines',
 });
 
 /** Ce que chaque Qualité visée d'un vivier fait aux DR de l'ouvrage. LDB 23 l.95 ; CRB 048 l.127 */
@@ -44,20 +44,28 @@ const qualitesDOuvrageSchema = structureDuDomaine(nommerChamps(z.strictObject({
 
 /** L'ouvrage que fait une Activité : l'objet, sa cote et les Qualités qu'il vise, comptées dans l'ordre de la liste. */
 export const ouvrageSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  objet: enumNomme({ catalogue: 'Du catalogue' }),
+  objet: enumNomme({ catalogue: 'Du catalogue', possede: 'Possédé' }),
   cote: structureDuDomaine(nommerChamps(z.strictObject({
-    par: enumNomme({ prix: 'Prix de l’objet' }),
-    bareme: ref('regle'),
-  }), {
+    par: enumNomme({ prix: 'Prix de l’objet', entree: 'Qualité visée' }),
+    bareme: ref('regle').optional(),
+    difficulte: z.record(enumNomme({ ordinaire: 'Ordinaire', majeure: 'Majeure' }), difficultySchema).optional(),
+  }).refine((c) => (c.par === 'prix') === (c.bareme !== undefined), { path: ['bareme'], message: 'Une cote au prix, et elle seule, a un barème.' })
+    .refine((c) => (c.par === 'entree') === (c.difficulte !== undefined), { path: ['difficulte'], message: 'Une cote à la Qualité visée, et elle seule, déclare ses Difficultés.' }), {
     par: { label: 'Cotée par' },
     bareme: { label: 'Barème', hint: 'La règle qui porte les DR, la Difficulté et la part du prix' },
+    difficulte: { label: 'Difficulté de la Qualité visée', hint: 'Ordinaire, ou majeure (rune maîtresse) ; ses DR sont ceux de sa fiche' },
   }), admission('la cote d’un ouvrage : seule une Activité la déclare')),
   qualites: z.array(qualitesDOuvrageSchema)
     .refine((qs) => new Set(qs.map((q) => q.vivier)).size === qs.length, { message: 'Un vivier ne se déclare qu’une fois.' }),
-}), {
-  objet: { label: 'Objet' },
+  /** DPG 33 l.19 */
+  outilsDe: refOuSpec('skill').optional(),
+}).refine((o) => (o.objet === 'possede') === (o.cote.par === 'entree'), { path: ['cote', 'par'], message: 'Un objet possédé, et lui seul, se cote à la Qualité visée.' })
+  .refine((o) => (o.objet === 'possede') === (o.qualites.length === 1 && o.qualites[0]?.vivier === 'rune'), { path: ['qualites'], message: 'Un objet possédé vise le seul vivier des runes, qu’aucun autre ouvrage ne vise.' })
+  .refine((o) => !o.qualites.some((q) => q.vivier === 'rune' && (q.dr !== undefined || q.moitie)), { path: ['qualites'], message: 'Une rune se cote par sa fiche.' }), {
+  objet: { label: 'Objet', hint: 'Il naît du catalogue, ou reçoit la Qualité visée' },
   cote: { label: 'Cote' },
   qualites: { label: 'Qualités visées', hint: 'Comptées dans l’ordre de la liste' },
+  outilsDe: { label: 'Métier des outils', hint: 'Le Métier dont il faut les outils et l’atelier ; absent, celui du Test' },
 }), admission('l’ouvrage d’une Activité : seule `activities.json` le déclare'));
 
 /** Le Test étendu d'une Activité : les DR requis par Étape et ce que l'achèvement applique à l'auteur du jet qui atteint la

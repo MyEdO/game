@@ -19,7 +19,7 @@ import { clore, outiller, pratiquer } from './interlude.testkit';
 import { articlesACommander, inventionsPlanifiees, ouvrageEnCours, ouvrageVise, refusDAbandonner, refusDeLaComposition } from './verdictsDInterlude';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
 
-const [A, B] = ['pistolet-a-repetition', 'dague'];
+const [A, B] = ['pistolet-a-repetition', 'pistolet'];
 const [INVENTION, ARTISANAT] = ['invention-5e', 'craft-5e'];
 const livre = livreDe(catalogueDuBanc());
 const activites = livre['activities.json']!.map((a) => (a.id === INVENTION ? { ...a, recettes: { ...a.recettes, [B]: ['corde', 'corde'] } } : a));
@@ -95,8 +95,8 @@ describe('deux inventions planifiées', () => {
 
   it('bâtir B laisse A : le Test porte l’uid de B, l’avance, puis l’achève', () => {
     const banc = deuxPlans();
-    const dagues = () => lui(banc).items!.filter((i) => i.trappingId === B).length;
-    const [[a, b], avant] = [structuredClone(ouvrages(banc)), dagues()];
+    const armes = () => lui(banc).items!.filter((i) => i.trappingId === B).length;
+    const [[a, b], avant] = [structuredClone(ouvrages(banc)), armes()];
     pratiquer(banc.getState, lui(banc).id, ARTISANAT);
     expect(banc.getState().pendingActivity).toMatchObject({ ouvrageUid: b.uid, drBefore: 0, drTarget: b.cible, dr: 2 });
     jouer(banc, 1);
@@ -106,7 +106,7 @@ describe('deux inventions planifiées', () => {
     expect([refus(banc, INVENTION, A), refus(banc, INVENTION, B)]).toEqual([{ motif: 'plansDejaTenus', qui: lui(banc).label, ouvrage: { id: A } }, null]);
     pratiquer(banc.getState, lui(banc).id, ARTISANAT);
     jouer(banc, b.cible);
-    expect([ouvrages(banc), dagues()]).toEqual([[a], avant + 1]);
+    expect([ouvrages(banc), armes()]).toEqual([[a], avant + 1]);
   });
 
   it('commander A ne retire que A', () => {
@@ -194,7 +194,7 @@ describe('le défaut volontaire (DPG 33 l.49)', () => {
     jouer(banc, sl);
     return draineEtapes(banc.getState, 5, undefined, choisir(cle)).filter((e) => e.kind === 'choixDeFlux').length;
   };
-  const dagues = (banc: Banc) => lui(banc).items!.filter((i) => i.trappingId === B).length;
+  const armes = (banc: Banc) => lui(banc).items!.filter((i) => i.trappingId === B).length;
 
   it('+5 DR et la marque, une seule fois ; refusé, il se repropose', () => {
     const banc = forgeron();
@@ -220,16 +220,16 @@ describe('le défaut volontaire (DPG 33 l.49)', () => {
 
   it('le +5 qui atteint la cible achève l’ouvrage', () => {
     const banc = forgeron();
-    const avant = dagues(banc);
+    const avant = armes(banc);
     conclure(banc, ouvrirLaSeance(banc) - 5, 'non');
-    expect([ouvrages(banc), dagues(banc)]).toEqual([[], avant + 1]);
+    expect([ouvrages(banc), armes(banc)]).toEqual([[], avant + 1]);
   });
 
   it('le Test qui achève ne pose pas la question', () => {
     const banc = forgeron();
-    const avant = dagues(banc);
+    const avant = armes(banc);
     const cible = ouvrirLaSeance(banc);
-    expect([conclure(banc, cible, 'non'), ouvrages(banc), dagues(banc)]).toEqual([0, [], avant + 1]);
+    expect([conclure(banc, cible, 'non'), ouvrages(banc), armes(banc)]).toEqual([0, [], avant + 1]);
   });
 
   it('un héros qu’aucun siège ne tient garde son ouvrage sans défaut', () => {

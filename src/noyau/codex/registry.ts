@@ -517,10 +517,13 @@ const advancementRow = (category: 'skills' | 'talents', brut: AdvancementRef, ca
 const chips = (title: string, rows: CodexRow[]): CodexSection | null =>
   rows.length ? { title, layout: 'chips', rows } : null;
 
+/** Les Métiers `specs`, chacun lié à sa fiche. LDB 23 l.76 */
+const metierRows = (specs: readonly string[], cat: Catalogue): CodexRow[] => specs.map((spec) => idRefRow('skills', 'metier', spec, undefined, cat));
+
 /** Le rôle d'outillage d'une Possession (`outillage`) et les Métiers qu'elle sert, tous sans liste. LDB 23 l.76 */
 const outillageSection = (o: TrappingData['outillage'], cat: Catalogue): CodexSection | null => o ? chips(
   tr(o.role === 'outils' ? 'codex.fiche.outils' : 'codex.fiche.atelier'),
-  o.metiers ? o.metiers.map((spec) => idRefRow('skills', 'metier', spec, undefined, cat)) : [{ t: 'text', text: tr('codex.fiche.toutMetier') }],
+  o.metiers ? metierRows(o.metiers, cat) : [{ t: 'text', text: tr('codex.fiche.toutMetier') }],
 ) : null;
 /** Ligne cross-réf d'une `TrappingRef` STRUCTURÉE (#904) : la FORME de la référence désigne SON
  *  foyer — `id`→Possessions, `{id, type}`→Créatures, Véhicules ou Engins de siège selon `type` — jamais une
@@ -1875,12 +1878,12 @@ const CODEX_SPECS = {
   },
   weaponGroups: {
     label: 'codex.fiche.groupesDObjet', genre: 'codex.genre.groupesDObjet', group: 'equipement',
-    // CRB 086 l.73-78 ; #6163
+    // CRB 086 l.73-78 ; LDB 23 l.76 ; #6163
     build: (bibliotheque, cat) => {
       const groupes = collectionDuCatalogue('weaponGroups', cat);
       return groupes.filter((g) => groupeLuSous(g.id, cat) === g.id).map((g) => depuisEnveloppe(g, {
         sub: valeurFR(fichierGroupesDArmes, 'kind', garanti(entreeDuCoeurDe('weaponGroups', g.id, cat), g.id, 'groupe d’armes').kind),
-        sections: sections(...reverseSections('weaponGroups', groupes.filter((h) => groupeLuSous(h.id, cat) === g.id).map((h) => h.id), bibliotheque, cat)),
+        sections: sections(chips(tr('codex.fiche.metiers'), metierRows(g.metiers ?? [], cat)), ...reverseSections('weaponGroups', groupes.filter((h) => groupeLuSous(h.id, cat) === g.id).map((h) => h.id), bibliotheque, cat)),
       }, cat));
     },
   },
@@ -2453,7 +2456,7 @@ const CODEX_SPECS = {
         chips(tr('codex.fiche.competenceLibre'), (a.freeSkill ?? []).map((s) => idRefRow('skills', s.id, s.spec, undefined, cat))),
         passiveSection(a.onSuccess, tr('codex.fiche.effetDeReussite'), cat),
         outcomeBandsSection(a.outcomes, cat),
-        regleChips(a.rule ?? (a.extended && 'ouvrage' in a.extended ? { type: 'regle', id: a.extended.ouvrage.cote.bareme.id } : undefined), cat),
+        regleChips(a.rule ?? (a.extended && 'ouvrage' in a.extended && a.extended.ouvrage.cote.bareme ? { type: 'regle', id: a.extended.ouvrage.cote.bareme.id } : undefined), cat),
       ),
     }, cat)),
   },

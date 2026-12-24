@@ -5,7 +5,7 @@
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import { estOpDePeriodeDeLEntreprise, gelerOpsCtx, type GameOp, type OpDIntermede, type OpsCtx } from '../engine/ops';
-import { objetDeLOuvrage, type ActivityDef } from '../engine/activities';
+import { activityById, objetDeLOuvrage, type ActivityDef } from '../engine/activities';
 import type { InterludeHeroState, LotDeCloture } from './interludeFlow';
 import { activitesNettes, coutDeLActivite, modificateursDeLActivite, offreDe, ouvrageEnCours, rangeeDuModificateur } from './verdictsDInterlude';
 import { nomDe, nomOuAbsence } from '../engine/nom';
@@ -50,7 +50,8 @@ import { conditionCtxDe, creditBourse, faitsDuMouvement } from './bourseFlow';
 import { acquitterLaFaveur, courtiserUnMecene, refusDeCourtiserUnMecene } from './favorFlow';
 import { faveursDuesDe } from '../engine/favor';
 import { pushReveal } from './combatEffects';
-import { ecrireLesPorteurs } from './monde/carrier';
+import { appliquerLesOpsDeLActivite } from './activityIssue';
+import { ecrireLesPorteurs, porteurDeLObjet } from './monde/carrier';
 import { ecrireActeur } from './monde/combatants';
 import { herosDeLInterlude, membreParId } from './compagnies';
 import { pushStep, type CascadeApplier } from './cascade';
@@ -305,10 +306,26 @@ export function cumulerLOuvrage(h: Combatant, uid: string, fait: number, echoue:
   return { sorte: 'etendu', test: 'ouvrage', porteur: nomDe(h), objet: refLabel('trappings', { id: enCours.objet.trappingId }, undefined, cat), cible: enCours.cible, cumul, ...(echoue ? { echoue: true } : {}) };
 }
 
-/** Poursuit l'ouvrage `uid` de `h` de ce que rend son Test étendu : à sa cible il naît, sinon il avance ; rend la ligne qui
- *  le dit, sous l'Activité `activite`. LDB 23 l.78, l.102 ; LDB 12 l.174 ; #897 */
-export function poursuivreLOuvrage(get: Get, h: Combatant, uid: string, { total, done, echoue }: Pick<ReturnType<typeof extendedTestStep>, 'total' | 'done' | 'echoue'>, activite: EffectSource | undefined): EntreeDuJournal[] {
+/** Pose les Qualités de l'ouvrage achevé `uid` de `h` sur l'objet possédé `objetUid`, chez son porteur (`porteurDeLObjet`), sous
+ *  son Activité (`appliquerLesOpsDeLActivite`), et l'ouvrage s'éteint ; rend ce qui le dit. `h` est muté, un autre porteur s'écrit. DPG 33 l.9 */
+function poserLOuvrage(get: Get, set: Set, h: Combatant, uid: string, objetUid: string): EntreeDuJournal[] {
+  const { catalogue } = get();
+  const { activite, qualites } = garanti(ouvrageEnCours(h, uid), uid, 'ouvrage achevé');
+  const id = garanti(porteurDeLObjet(get(), objetUid), objetUid, 'porteur de l’objet ouvré');
+  const porteur = id === h.id ? h : structuredClone(garanti(membreParId(get(), id), id, 'héros porteur'));
+  const def = garanti(activityById(activite, catalogue), activite, 'Activité de l’ouvrage');
+  const lignes = appliquerLesOpsDeLActivite(get, porteur, def, [{ op: 'poserDesQualites', qualites: qualitesDuMultiensemble(qualites, catalogue) }], undefined, objetUid);
+  ecrireLOuvrage(h, uid, undefined);
+  if (porteur !== h) set(ecrireActeur(get(), id, () => porteur));
+  return lignes;
+}
+
+/** Poursuit l'ouvrage `uid` de `h` de ce que rend son Test étendu : à sa cible il naît, ou se pose sur l'objet possédé
+ *  (`poserLOuvrage`), sinon il avance ; rend la ligne qui le dit, sous l'Activité `activite`. LDB 23 l.78, l.102 ; LDB 12 l.174 ; #897 */
+export function poursuivreLOuvrage(get: Get, set: Set, h: Combatant, uid: string, { total, done, echoue }: Pick<ReturnType<typeof extendedTestStep>, 'total' | 'done' | 'echoue'>, activite: EffectSource | undefined): EntreeDuJournal[] {
   if (!done) return [cumulerLOuvrage(h, uid, total, echoue, get().catalogue)];
+  const possede = garanti(ouvrageEnCours(h, uid), uid, 'ouvrage poursuivi').objet.uid;
+  if (possede !== undefined) return poserLOuvrage(get, set, h, uid, possede);
   const ne = naitreLOuvrage(get, h, uid, activite);
   return ne ? [ne.ligne] : [];
 }
@@ -321,7 +338,7 @@ function avancerLOuvrage(get: Get, set: Set, heroId: string, uid: string, o: Ext
   if (!enCours || (o.defaut && enCours.defaut)) return [];
   if (o.defaut) ecrireLOuvrage(h, uid, { ...enCours, defaut: true });
   const progres = extendedTestStep(enCours.fait, { success: true, sl: o.dr, isDouble: false }, enCours.cible, getTestPolicy(get().catalogue));
-  const lignes = poursuivreLOuvrage(get, h, uid, progres, activite === undefined ? undefined : { kind: 'activite', id: activite });
+  const lignes = poursuivreLOuvrage(get, set, h, uid, progres, activite === undefined ? undefined : { kind: 'activite', id: activite });
   set(ecrireActeur(get(), heroId, () => h));
   return lignes;
 }

@@ -9,6 +9,7 @@ import { coucheDArmureSchema, enumNomme, essaiDArmureSchema, genreDArmeSchema, m
 import { consequenceDeManiementSchema, manieAussiSchema, penaliteDePortSchema, qualityRefSchema } from '../grammaire/reference';
 import { affinerAvecCatalogues, ref, refs } from '../grammaire/ref';
 import { reparationDArmureSchema } from '../grammaire/reparation';
+import { metiersSchema } from '../grammaire/outillage';
 import { variantesPiecesSchema, varierSesPieces } from './garde-robe';
 import { entreeDe } from '../catalogue/catalogue';
 import { varianteDePiece } from '../catalogue/garde-robe';
@@ -91,6 +92,8 @@ const doc = document(
     improviseeAPied: z.literal(true).optional(),
     /** LDB 62 l.74 ; LDB 62 l.101 */
     reglesIgnorees: refs('regle', { min: 1 }).optional(),
+    /** LDB 23 l.76 */
+    metiers: metiersSchema.optional(),
   },
   {
     kind: {
@@ -127,6 +130,7 @@ const doc = document(
     uneMainMonte: { label: 'Tenue à une main monté', hint: 'Une arme à deux mains du Groupe se tient à une main quand son porteur est monté' },
     improviseeAPied: { label: 'Improvisée à pied', hint: 'Une arme à une main du Groupe compte comme une arme improvisée quand son porteur n’est pas monté, sauf maniement à pied' },
     reglesIgnorees: { label: 'Règles ignorées', hint: 'Règles chiffrées dont les lignes ne s’appliquent pas aux armes du Groupe, à défaut des leurs' },
+    metiers: { label: 'Métiers', hint: 'Les Métiers qui fabriquent les objets du Groupe, sauf ceux d’une préparation, que nomme sa forme ; vide : tous' },
   },
   {
     codex: { keys: ['weaponGroups'] },

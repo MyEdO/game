@@ -179,8 +179,9 @@ export interface OuvrageEnCours {
   uid: string;
   /** L'Activité qui l'avance. */
   activite: string;
-  /** L'objet à naître, et le Sort ou le Groupe qu'il portera. */
-  objet: { trappingId: Id<'trapping'>; spec?: string };
+  /** L'objet à naître, et le Sort ou le Groupe qu'il portera ; ou celui, possédé, de cet `uid`, qui reçoit ses Qualités.
+   *  LDB 23 l.76 ; DPG 33 l.7 */
+  objet: { trappingId: Id<'trapping'>; spec?: string; uid?: string };
   /** Ses Qualités visées, une entrée par prise. */
   qualites: string[];
   /** Le DR cumulé, la cible et la Difficulté, figées à l'engagement. */
