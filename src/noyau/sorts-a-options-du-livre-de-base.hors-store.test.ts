@@ -15,7 +15,7 @@ import { effectiveTalents } from '../engine/talentsPossedes';
 import type { Combatant } from '../engine/types';
 import { drFixe } from '../engine/tests.testkit';
 import { draineCascade } from './cascade.testkit';
-import { aiOvercastPlan, castCommitZone } from './combatFlow';
+import { aiOvercastPlan, castCommitZone, finalizeBattle } from './combatFlow';
 import { fenetreDIncantation, refusDesOptionsDeSurincantation } from './fenetreDIncantation';
 import { emptyScene } from './monde/scene';
 import {
@@ -202,7 +202,12 @@ describe('Chaque prise joue la clause', () => {
     prendre(banc, 'caresse-de-rhya', 'effet', 'effet');
     valider(banc);
     repondre(banc, 'blessures', 'blessures', 'maladie');
-    expect([qui('c').wounds.current, qui('c').diseases]).toEqual([18, []]);
+    expect([qui('c').wounds.current, qui('c').diseases?.length]).toEqual([10, 1]);
+    finalizeBattle(banc.getState, banc.setState);
+    banc.setState({ battle: null, mode: 'exploration' });
+    banc.getState().avancerLeTemps(10); // LDB 43 l.20
+    const c = banc.getState().party.find((h) => h.id === 'c')!;
+    expect([c.wounds.current, c.diseases]).toEqual([18, []]);
   });
 
   describe('Amère catharsis', () => {
@@ -278,10 +283,10 @@ describe('Le moteur prend l’option sans se tromper de cible', () => {
     expect(compte(plan('enchevetrement-2', 'h1', [pose('h1', 'heros', 6), pose('a1', 'ennemi', 9), pose('a2', 'ennemi', 9, { pos: { x: 9, y: 1 } })], { x: 6, y: 0 })).zone).toBeUndefined();
   });
 
-  it('Caresse de Rhya : un soin de plus au blessé', () => {
+  it('Caresse de Rhya : rien de plus pour un soin que le combat ne verra pas', () => {
     const blesse = pose('b', 'ennemi', 1, { wounds: { ...blessuresDeBase(20), current: 2 } });
     expect(priereFeraitPecher(IA(), 'caresse-de-rhya', 'b', CAT)).toBe(false);
-    expect(compte(plan('caresse-de-rhya', 'b', [blesse]))).toEqual({ effet: 2 });
+    expect(compte(plan('caresse-de-rhya', 'b', [blesse]))).toEqual({}); // LDB 43 l.20
   });
 });
 

@@ -42,7 +42,7 @@ import { betesHorsRencontre } from './monde/combatants';
 import { barrierTilesFor, decayZones, zoneCovers } from './monde/zones';
 import { placerLeCouple } from './monde/spawn';
 import { structureIsDown, type Scene } from './monde/scene';
-import { auCombat, CAT, incanter, prendre, prendreLaForme, repondre, sort, valider } from './optionsDeSurincantation.testkit';
+import { auCombat, CAT, incanter, prendre, prendreLaForme, sort, valider } from './optionsDeSurincantation.testkit';
 
 type Combat = ReturnType<typeof auCombat>;
 const finDuRound = ({ banc }: Combat) => runCombatHooks('onRoundEnd', { get: banc.getState, set: banc.setState, battle: banc.getState().battle!, sink: () => {} });
@@ -128,9 +128,8 @@ describe('Malédiction du Destin', () => {
   const maudire = (fate: number) => {
     const combat = auCombat({ id: 'c', x: 3, plus: { fate } });
     incanter(combat, 'malediction-du-destin', 'c');
-    combat.banc.getState().jetRegler('incantation', 'surincantationOption', 6);
+    prendre(combat.banc, 'malediction-du-destin', 'destin-fatal');
     valider(combat.banc);
-    repondre(combat.banc, 'oui');
     return combat;
   };
   it('sans Point de Destin, le prochain Coup Critique vaut « 00 » ; avec un, elle le perd', () => {
@@ -327,7 +326,7 @@ describe('Bête indomptée', () => {
   /** Les ops que subit l'animal. */
   const opsDeLAnimal = () => {
     const issue = (sort('bete-indomptee').effects as Extract<Flow, { kind: 'sequence' }>).etapes[0] as Extract<Flow, { kind: 'si' }>;
-    return (issue.sinon as unknown as { effet: { ops: GameOp[] } }).effet.ops;
+    return (issue.alors as unknown as { effet: { ops: GameOp[] } }).effet.ops;
   };
   /** Les ops de la rangée `de` du d10 des actions de la cible. */
   const rangee = (de: number) => {

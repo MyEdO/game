@@ -5,7 +5,16 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { applyCast, applyMiscast, buildAiInput, effectiveSpellOf, etapeDeFocalisation, jetNaturelDIncantation, refusDuLancer, toucherLesCouverts } from './combatFlow';
+import {
+  applyCast,
+  applyMiscast,
+  buildAiInput,
+  effectiveSpellOf,
+  etapeDeFocalisation,
+  jetNaturelDIncantation,
+  refusDuLancer,
+  toucherLesCouverts,
+} from './combatFlow';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { interludeCatalog } from './interludeFlow';
