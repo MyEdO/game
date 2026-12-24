@@ -661,6 +661,7 @@ export { type CheminsOfferts, type RefusDeValeur, type Segment } from './edition
 export { empriseNeuve, ecritureDEmprise, formulaireDEmprise, libellesDesAjouts, monteeDEmprise } from './edition/formulaireDEmprise';
 export { batimentsDeLEmpriseRenommee, batimentsSansLEmprise, ecritureDeBatiment, formulaireDeBatiment, idsDuBatiment } from './edition/formulaireDeBatiment';
 export { interieurDuTrace } from './edition/interieurDuTrace';
+export { contourDuMeuble, poseAdossee, poseDuMeuble, poserLeMeuble, retirerLeMeuble } from './edition/meublesDuTrace';
 export { vignetteDuTrace } from './edition/vignetteDuTrace';
 export {
   atelierIdentifiable,

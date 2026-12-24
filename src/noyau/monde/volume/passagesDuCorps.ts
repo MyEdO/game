@@ -44,10 +44,10 @@ function* primitivesDesDecors(scene: Scene, cat: Catalogue, z: number, retenu = 
 
 /** Le départ de fumée de chaque foyer à conduit (`PropData.conduit`), au sol et aux étages des maisons : le contour et la cote de sa primitive la plus haute. */
 function departsDeFumee(scene: Scene, cat: Catalogue): ContourDeDecor[] {
-  return etagesDesDecors(scene, cat).flatMap((z) => [...primitivesDesDecors(scene, cat, z)]).filter(({ prop }) => prop.conduit).map(({ sol, primitives }) => {
+  return etagesDesDecors(scene, cat).flatMap((z) => [...primitivesDesDecors(scene, cat, z)]).filter(({ prop }) => prop.conduit).map(({ pose, sol, primitives }) => {
     const sommets = primitives.map((faces) => Math.max(...faces.flatMap(({ poly }) => poly.map((p) => p.h))));
     const haut = Math.max(...sommets);
-    return Object.assign(enveloppeConvexe(primitives[sommets.indexOf(haut)].flatMap(({ poly }) => poly.map(({ x, y }) => ({ x, y })))), { solM: sol, sommetM: haut - sol });
+    return Object.assign(enveloppeConvexe(primitives[sommets.indexOf(haut)].flatMap(({ poly }) => poly.map(({ x, y }) => ({ x, y })))), { decor: pose, solM: sol, sommetM: haut - sol });
   });
 }
 
@@ -73,7 +73,7 @@ export const prismesDesDecors = (scene: Scene, cat: Catalogue): PrismeDeDecor[] 
 
 function projeterLesDecors(scene: Scene, cat: Catalogue, z: number, oeilM: number): ContourDeDecor[] {
   const contours: ContourDeDecor[] = [];
-  for (const { sol, primitives } of primitivesDesDecors(scene, cat, z)) {
+  for (const { pose, sol, primitives } of primitivesDesDecors(scene, cat, z)) {
     const haut = sol + oeilM;
     for (const faces of primitives) {
       const points: Point[] = [];
@@ -88,7 +88,7 @@ function projeterLesDecors(scene: Scene, cat: Catalogue, z: number, oeilM: numbe
           points.push({ x: a.x + t * (b.x - a.x), y: a.y + t * (b.y - a.y) });
         }
       }
-      if (points.length) contours.push(Object.assign(enveloppeConvexe(points), { solM: sol, sommetM: sommet - sol }));
+      if (points.length) contours.push(Object.assign(enveloppeConvexe(points), { decor: pose, solM: sol, sommetM: sommet - sol }));
     }
   }
   return contours;
@@ -96,10 +96,10 @@ function projeterLesDecors(scene: Scene, cat: Catalogue, z: number, oeilM: numbe
 
 /** Les corps des décors solides, au sol et aux étages des maisons (`solDEtage`), en mètres du relevé : ce qu'un pas contourne
  *  (`espaceLibre`). */
-export function obstaclesDesDecors(scene: Scene, cat: Catalogue, oeilM: number): { bas: number; haut: number; contour: Point[] }[] {
+export function obstaclesDesDecors(scene: Scene, cat: Catalogue, oeilM: number): { decor: string; bas: number; haut: number; contour: Point[] }[] {
   const { enReleve } = reperesDuReleve(scene);
   return etagesDesDecors(scene, cat).flatMap((z) => contoursDesDecors(scene, cat, z, oeilM)).map((c) => (
-    { bas: c.solM, haut: c.solM + c.sommetM, contour: c.map(enReleve) }));
+    { decor: c.decor, bas: c.solM, haut: c.solM + c.sommetM, contour: c.map(enReleve) }));
 }
 
 /** Découpe chaque parement sur les deux montants du seuil, y compris côté mitoyen. */

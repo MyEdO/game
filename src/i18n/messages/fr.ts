@@ -1530,6 +1530,8 @@ export const fr = {
   'bati.signalement.arrivee-bouchee': 'On ne quitte pas la dernière marche de l’escalier « {passage} » : un mur la serre.',
   'bati.signalement.escalier-bouche': 'L’escalier « {passage} » n’a pas la place d’être pris, ni au pied ni à l’arrivée.',
   'bati.signalement.passage-encombre': 'Un meuble, une porte ouverte, un conduit ou une maison voisine gêne le passage « {passage} ».',
+  'bati.signalement.meuble-genant': 'Le meuble « {meuble} » gêne une porte qui s’ouvre ou un conduit de cheminée : écartez-le.',
+  'bati.signalement.foyer-sans-conduit': 'Le foyer « {meuble} » n’a aucun conduit jusqu’au toit : donnez une cheminée à la maison, ou dégagez la place au-dessus de lui.',
   'bati.signalement.volee-devant-porte': 'L’escalier ou l’échelle « {volee} » gêne le passage « {passage} » : écartez l’un de l’autre.',
   'bati.signalement.recoin': 'Le passage « {passage} » n’ouvre qu’un recoin de la pièce « {piece} » ({id}) : un meuble, une porte ouverte ou un mur la coupe.',
   'bati.signalement.piece-a-personne': 'La pièce « {piece} » ({id}) n’est ni à un local, ni commune.',

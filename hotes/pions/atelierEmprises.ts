@@ -11,6 +11,7 @@ import { elementsDuTrace, gesteDuTrace } from './formulaireDuTrace';
 import { dessinsDeLaPage } from './page';
 import type {
   Batiment,
+  Decor,
   Emprise,
   fondDuPlan,
   GuideTrace,
@@ -37,6 +38,7 @@ export function emprisesDe(etat: Etat): Emprise[] {
 }
 /** Les bâtiments habités de tous les secteurs de `etat`. */
 export const batimentsDe = (etat: Etat): Batiment[] => etat.secteurs.flatMap((s) => s.batiments ?? []);
+const SANS_DECOR: readonly Decor[] = [];
 /** Le secteur `secteur` et ses seuls bâtiments `batiments`. */
 function avecBatiments(secteur: SecteurTrace, batiments: Batiment[]): SecteurTrace {
   const suite: SecteurTrace = { ...secteur, batiments };
@@ -990,6 +992,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
         ligne(vise.a, vise.b, 'ae-pose');
         poignee(vise.point, 'ae-focus', 7);
       }
+      if (mode === 'meuble' && point) formes.push(`<polygon points="${chemin(interieur.meubleVise(point).map(ecran))}" class="ae-meuble ae-ouverte"/>`);
     } else if (estDuTerrain(mode)) {
       const choisi = traceChoisi(mode)?.trace;
       for (const { trace: c, libelle } of tracesDe(etat, mode)) {
@@ -1190,7 +1193,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
       : mode === 'rectangle' && points.length === 2 ? 'Cliquez la profondeur, d’équerre sur la façade : le rectangle se ferme.'
       : mode === 'tourelle' && points.length ? 'Cliquez sur le bord du fût. Rayon minimal de 0,50 m. Retour arrière pour reprendre le centre.'
       : mode === 'tourelle' && Number(tours.value) >= 0 ? 'Modifiez la coiffe ou les hauteurs puis cliquez sur Appliquer. Pour retracer, cliquez sur le nouveau centre puis sur le bord.'
-      : mode === 'choisir' && dedans() ? 'Cliquez une pièce, une porte ou un escalier pour l’ouvrir, puis tirez ses points. Fermez le volet « Intérieur » pour revenir aux murs.'
+      : mode === 'choisir' && dedans() ? 'Cliquez une pièce, une porte, un escalier ou un meuble pour l’ouvrir, puis tirez ses points. Fermez le volet « Intérieur » pour revenir aux murs.'
       : bouton('rectangle').hidden ? consignes[mode]
       : points.length === 3 ? 'B pour compléter le parallélogramme et fermer les murs.'
       : 'B pour ajouter le dernier angle droit. Entrée pour fermer directement.');
@@ -1467,9 +1470,16 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
       if (refus) throw new Error(`Intérieur de « ${b.label || emprises.find((e) => e.id === b.emprises[0])?.label || b.id} » : ${refus}`);
     }
   }
+  /** Le secteur du bâtiment `b` ; aucun quand son emprise n'est pas encore posée. */
+  const secteurDuBatiment = (b: Batiment) => etat.secteurs.find((s) => s.emprises.some((e) => e.id === b.emprises[0]));
+  /** Pose `decors` à la place de ceux du secteur du bâtiment `b`. */
+  function ecrireLesDecors(b: Batiment, decors: Decor[]) {
+    const secteur = secteurDuBatiment(b)!;
+    poser({ ...etat, secteurs: etat.secteurs.map((s) => (s === secteur ? { ...s, decors } : s)) }, 'fait', mode);
+  }
   /** Pose `suite` à la place du bâtiment `b`, ou le retire ; ses emprises sont d'un même secteur. */
   function ecrireLeBatiment(b: Batiment, suite?: Batiment) {
-    const secteur = etat.secteurs.find((s) => s.emprises.some((e) => e.id === b.emprises[0]))!;
+    const secteur = secteurDuBatiment(b)!;
     const etrangere = suite?.emprises.find((id) => !secteur.emprises.some((e) => e.id === id));
     if (etrangere) throw new Error(`« ${etrangere} » n’est pas du secteur « ${secteur.id} » : passez-la d’abord dans ce secteur.`);
     const anciens = secteur.batiments ?? [], poses = suite ? [suite] : [];
@@ -1749,7 +1759,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
       if (!suite) throw new Error(erreur);
       return remplacer(suite);
     }
-    if (mode === 'ouverture' || mode === 'reunir') {
+    if (mode === 'ouverture' || mode === 'meuble' || mode === 'reunir') {
       interieur.cliquer(mode, p, visee);
       return menu();
     }
@@ -1967,6 +1977,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
   const interieur = monterLInterieur({
     cadre, repere, catalogue: options.catalogue, trace: options.trace, formulaire: options.formulaire, dessins: dessinsDuFormulaire,
     emprises: () => emprisesDe(etat), batiments: () => batimentsDe(etat), ecrire: ecrireLeBatiment, tenter,
+    decors: (b) => secteurDuBatiment(b)?.decors ?? SANS_DECOR, ecrireLesDecors, estUnDecor: (id) => etat.secteurs.some((s) => s.decors.some((d) => d.id === id)),
     rafraichir: () => basculer(estDInterieur(mode) && !interieur.actif() ? 'choisir' : mode),
   });
   const accord = () => !(points.length || pans.length) || confirm('Abandonner le tracé en cours ?');
