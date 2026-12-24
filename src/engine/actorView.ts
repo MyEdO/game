@@ -27,6 +27,7 @@ import { isPsychImmune, PSY, sousPeur } from './psychology';
 import type { ActorView, ConditionCtx } from './flowCore';
 import { effectiveTalents } from './talentEffects';
 import { estNavire } from './coque';
+import { competencesTenues } from './competencesTenues';
 import { possesses, skillBaseValue } from './skills';
 import { sourcesDArmureA } from './armourBypass';
 import { effectiveWeaponDamage } from './weaponDamage';
@@ -76,7 +77,7 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
   paresseux(vue, 'immunitePsychologique', () => isPsychImmune(c, undefined, cat)); // CRB 115 l.136
   // La meilleure spécialisation POSSÉDÉE de chaque Compétence, 0 sans aucune. LDB 09 l.17, l.25, l.30
   paresseux(vue, 'competences', () => tableTotale(collectionDuCatalogue('skills', cat).map((s) => s.id), (id) => {
-    const instances = c.skills.filter((s) => s.id === id);
+    const instances = competencesTenues(c).filter((s) => s.id === id);
     const designees = instances.length > 0 ? instances.map((s) => ({ id, spec: s.spec })) : [{ id }];
     return Math.max(0, ...designees.filter((r) => possesses(c, r, cat)).map((r) => skillBaseValue(c, { skill: r }, cat)));
   }));
@@ -85,6 +86,7 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
   paresseux(vue, 'armesAPoudre', () => c.weapons.filter((w) => armeAPoudre(w, cat)).length);
   paresseux(vue, 'jauges', () => Object.fromEntries(jaugesTenues(c, cat).map((j) => [j.id, etatDeLaJauge(c.jauges, j).score])));
   paresseux(vue, 'joursSansManger', () => c.hunger?.days ?? 0);
+  paresseux(vue, 'destin', () => c.fate ?? 0);
   if (c.details?.age !== undefined) vue.age = c.details.age;
   if (c.career) vue.statut = (devant) => actorStatus(c, cat, devant);
   return vue;

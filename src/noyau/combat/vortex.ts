@@ -149,7 +149,7 @@ function ouvrirLaDistance(get: Get, set: SetFn, zoneId: string, cap: Dir8): void
 }
 
 /** Les murs et portes debout de `scene` sans Structure, chacun un objet inanimé sur son arête, hors de la bataille. VDM 09 l.303 */
-const obstaclesNus = (scene: Scene, cat: Catalogue): Combatant[] => (scene.walls ?? [])
+export const obstaclesNus = (scene: Scene, cat: Catalogue): Combatant[] => (scene.walls ?? [])
   .filter((w) => !w.structure && !estUneEchelle(w) && !structureIsDown(scene, w))
   .map((w) => {
     const apparence = garanti(entreeDeLaCollection(cat['structureAppearance.json'] ?? [], apparenceDArete(scene, w), cat), idDeLaStructure(w), 'apparence de l’arête');

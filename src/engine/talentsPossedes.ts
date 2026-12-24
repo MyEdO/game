@@ -118,7 +118,7 @@ export function effectiveTalents<T extends Pick<TalentInstance, 'talentId' | 'sp
   c: PorteurDeTalents<T>,
   cat: Catalogue = catalogueDuProcessus(),
 ): (T | TalentInstance)[] {
-  const own = c.talents ?? [];
+  const own = effetsAgissants(c).some((e) => e.formeEntiere) ? [] : c.talents ?? []; // VDM 11 l.459
   const granted: Octroi[] = [];
   const desObjets = passifsDesObjetsPortes(c, cat);
   const parLesAuras = (c.passifsProjetes ?? []).flatMap(({ op }): Octroi[] => (op.op === 'grantTalent' ? [{ ...op.talent, ...(typeof op.enPlus === 'number' ? { enPlus: op.enPlus } : {}) }] : []));

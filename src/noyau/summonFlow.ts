@@ -27,6 +27,7 @@ import { grantTrait } from '../engine/grantedTraits';
 import { resolveFormula, type GameOp } from '../engine/ops';
 import { entreeEnPresence, sourceDuLot, type Applique } from '../engine/faits';
 import { indiceSurLeProfil, slBonus, type DrsDuCtx } from '../engine/formule';
+import { suspendSource } from '../engine/suspension';
 import { isOutOfAction, poserLEtat, sortirDeLaRencontre } from '../engine/conditions';
 import { RNG } from '../engine/dice';
 import { chebyshev } from '../engine/grid';
@@ -139,10 +140,11 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
     c.summon = {
       byId: caster.id,
       ...(opts.label ? { label: opts.label } : {}),
-      ...(opts.rounds != null ? { expiresAtRound: battle.round + opts.rounds } : {}),
+      ...(opts.rounds != null && !summon.traitsSuspendus ? { expiresAtRound: battle.round + opts.rounds } : {}),
       ...(summon.despawnIfCasterDown ? { despawnIfSummonerDown: true } : {}),
       ...(opts.spellId ? { spellId: opts.spellId } : {}),
     };
+    for (const id of summon.traitsSuspendus ?? []) suspendSource(c, { category: 'traits', id }, opts.rounds != null ? { scale: 'rounds', left: opts.rounds } : { scale: 'permanent' }, opts.label ?? invoque);
     inscrireEnBataille(battle, c, caster.id);
     venues.push(entreeEnPresence(c, 'porteur' in summon ? 'reconstitution' : 'invocation', source), ...(summon.etats ?? []).flatMap((etat) => poserLEtat(c, etat, 1, cat, { auteur: caster.id, source })));
   });

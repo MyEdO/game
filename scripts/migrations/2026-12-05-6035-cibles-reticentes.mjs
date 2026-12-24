@@ -42,7 +42,7 @@ const charmeDe = (mod) => opsSur('target', [{ op: 'charMod', characteristic: 'so
 const BETES_D_AMBRE = { demigriffon: 'Demigriffon', dragon: 'Dragon', hyppogriffe: 'Hippogriffe', 'grand-aigle': 'Grand aigle', griffon: 'Griffon' };
 const BETES_DU_CHAOS = { manticore: 'Manticore', hydre: 'Hydre', jabberslythe: 'Jabberslythe', vouivre: 'Vouivre' };
 const formeParmi = (betes) => ({ kind: 'choix', invite: 'En quelle bête monstrueuse ?', options: Object.entries(betes)
-  .map(([id, label]) => ({ id, label, flow: opsSur('target', [{ op: 'polymorph', creature: { id } }]) })) });
+  .map(([id, label]) => ({ id, label, flow: opsSur('target', [{ op: 'polymorph', creature: { id }, entiere: true }]) })) });
 
 /** Champs que la migration réécrit, par Sort : la forme d'APRÈS. Tout autre champ reste tel quel. */
 const APRES = {
@@ -91,8 +91,6 @@ const APRES = {
       alors: formeParmi(BETES_DU_CHAOS), sinon: formeParmi(BETES_D_AMBRE),
     }, opsSur('target', [
       { op: 'castPenalty', skill: { id: 'langue' }, blocked: true },
-      narratif('Transformation de Kadon : Vous conservez vos scores d\'Intelligence et de Force Mentale, mais toutes les autres Caractéristiques sont remplacées par celles du monstre.'),
-      narratif('Transformation de Kadon : tous vos Talents et Compétences sont remplacés par les Traits de créature et Compétences du monstre.'),
     ])] },
   },
   'ailes-grises': {

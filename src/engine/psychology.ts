@@ -41,7 +41,7 @@ import { bellicosePsychImmune, immunitesPsyAvecElan, traitCapability } from './t
 import { elanDe } from './elan';
 import { featuresOf, talentFearIndice } from './combatFeatures/dispatch';
 import { diseasePsychTraits } from './disease';
-import { traitsConferes, varierLaReserve } from './talentEffects';
+import { effectiveTalents, traitsConferes, varierLaReserve } from './talentEffects';
 import { passiveMods } from './trauma';
 import { parsePsychTraits, psychologieOfferte, PSY } from './psych/registry';
 import { applyActiveEffect, type GameOp } from './ops';
@@ -212,6 +212,9 @@ export function agressifEnvers(
     || !!source.attackedThisRound?.includes(cible.id);
 }
 
+const porteLeTalent = (c: Combatant, ref: RefDesignee, cat: Catalogue): boolean =>
+  effectiveTalents(c, cat).some((x) => x.talentId === ref.id && (ref.spec === undefined || x.spec === ref.spec));
+
 /** Source de Peur/Terreur que la source `s` représente pour `self` — TROIS portes distinctes : la Taille
  *  (LDB 85 l.381-383), l'Indice inspiré au statbloc (`causesPeur`/`causesTerreur`, Trait « Peur (Indice) »
  *  LDB 85 l.264-266 : « engendre de la Peur surnaturelle chez les autres créatures »), et le Trait psy CIBLÉ de
@@ -227,7 +230,7 @@ export function fearSourceFor(self: Combatant, s: SourcePsy, selfSizeForSize: Si
     const size = agressifEnvers(foe, self) ? peurTerreurFromSize(foe.size, selfSizeForSize ?? self.size, cat) : null;
     if (size) cands.push(size);
     if (foe.causesTerreur) cands.push({ kind: PSY.terreur, indice: foe.causesTerreur });
-    const peur = Math.max(foe.causesPeur ?? 0, talentFearIndice(foe, cat), ...passiveMods(foe, cat).map(({ op }) => (op.op === 'peurInspiree' && estUneDesCreatures(self.creatureId, op.creatures, cat) ? op.indice : 0))); // ZI 13 l.933
+    const peur = Math.max(foe.causesPeur ?? 0, talentFearIndice(foe, cat), ...passiveMods(foe, cat).map(({ op }) => (op.op === 'peurInspiree' && (!op.creatures || estUneDesCreatures(self.creatureId, op.creatures, cat)) && !(op.saufTalent && porteLeTalent(self, op.saufTalent, cat)) ? op.indice : 0))); // ZI 13 l.933 ; VDM 11 l.275
     if (peur) cands.push({ kind: PSY.peur, indice: peur });
   }
   // Trait psy ciblé `targetCauses` de l'observateur. LDB 21 l.87

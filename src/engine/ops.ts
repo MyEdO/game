@@ -235,7 +235,7 @@ import { cibleDeRef, ciblePsy, enversDeLaCible, estCibleType, identiteDeCiblage,
 import { traitOctroye } from './psych/opsPsy';
 import { norm } from '../lib/normalize';
 import { ConjureForm, conjureFormOptions, equipConjuredWeapon, specDArmeInvoquee } from './conjuredWeapons';
-import { polymorphOps } from './polymorph';
+import { competencesDeLaForme, polymorphOps } from './polymorph';
 import { jusquALaFinDuProchainTourDe, jusquALaFinDuTourDe, type Duration } from './duration';
 import { fermerLeRachat } from './rachat';
 import { effetsAgissants, memeSource, suspendSource } from './suspension';
@@ -1158,6 +1158,9 @@ export interface OpsCtx {
   /** Branché par la couche state (`noyau/lienDeLaBete.crochetDuLien`) : LIE la bête possédée `cible`, ou lui fait perdre un
    *  Trait appris, ou crée le familier de `cible`, et rend ce qui s'écrit au journal. Sans crochet (moteur pur), l'op reste inerte. #7465 */
   onBetePossedee?: (cible: Combatant, op: Extract<GameOp, { op: 'lierLaBete' | 'naitreLeFamilier' | 'desapprendreLeTrait' }>, ctx: OpsCtx) => EntreeDuJournal[];
+  /** Branché par la couche state (`noyau/combatFlow.crochetDuCavalier`) : joue le Flow d'`auCavalier` sur le cavalier de `cible`, ou
+   *  jette `cible` de sa monture. Sans crochet (moteur pur), l'op reste inerte. VDM 11 l.263 */
+  onCavalier?: (op: Extract<GameOp, { op: 'auCavalier' | 'desarconner' }>, cible: Combatant, ctx: OpsCtx) => EntreeDuJournal[];
   /** Point où se pose la zone d'une op `zone` quand ce n'est pas la case de sa cible : le point d'arrivée d'une arme
    *  lancée qui manque (LDB 14 l.142 ; #4202). */
   centreDeZone?: { x: number; y: number; z?: number };
@@ -1376,7 +1379,7 @@ export const OPS_CTX_PAR_REFERENCE = ['caster', 'hull', 'crew'] as const;
  *  le nom des individus, le résolveur d'objets et les hooks de Corruption (`noyau/corruptionFlow.crochetsDeCorruption`), de perte hors coup, d'Avantage
  *  et du sol, qui reçoivent leur cible en argument (`onOpposingAdvantage` sur le porteur `caster`), et les dés eux-mêmes (relus sur les étapes
  *  sœurs — jamais recopiés). */
-export const OPS_CTX_REBATIS = ['rng', 'idNeuf', 'catalogue', 'resolveTrapping', 'onCorruption', 'onCorruptionExposure', 'onPerteHorsCoup', 'onBlessureCritique', 'onTestImpose', 'onPieceMenacee', 'onChute', 'onTempsDeMaladie', 'onGainAdvantage', 'onSpendAdvantage', 'onOpposingAdvantage', 'onLacher', 'onZone', 'onInvocation', 'onReconstitution', 'onImparfaite', 'onPoussee', 'onTeleportation', 'onChoixDOp', 'onBetePossedee', 'onDon', 'nomDIndividu', 'des', 'onOccupant'] as const;
+export const OPS_CTX_REBATIS = ['rng', 'idNeuf', 'catalogue', 'resolveTrapping', 'onCorruption', 'onCorruptionExposure', 'onPerteHorsCoup', 'onBlessureCritique', 'onTestImpose', 'onPieceMenacee', 'onChute', 'onTempsDeMaladie', 'onGainAdvantage', 'onSpendAdvantage', 'onOpposingAdvantage', 'onLacher', 'onZone', 'onInvocation', 'onReconstitution', 'onImparfaite', 'onPoussee', 'onTeleportation', 'onChoixDOp', 'onBetePossedee', 'onCavalier', 'onDon', 'nomDIndividu', 'des', 'onOccupant'] as const;
 
 type CleClassee =
   | (typeof OPS_CTX_GELES)[number] | (typeof OPS_CTX_PAR_REFERENCE)[number]
@@ -2728,6 +2731,26 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         appliquer(o, duree);
         break;
       }
+      case 'critiqueFatal': {
+        const duree = durationFromCtx(ctx);
+        target.activeEffects = target.activeEffects ?? [];
+        target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, critiqueFatal: true, ...(ctx.sourceSpell ? { spell: ctx.sourceSpell } : {}) });
+        appliquer(o, duree);
+        break;
+      }
+      case 'soulever': {
+        const duree = durationFromCtx(ctx);
+        const memeLancer = (e: ActiveEffect): boolean => e.souleveDe !== undefined && e.lancement === ctx.lancement && e.sourceSpellId === ctx.sourceSpellId;
+        const deja = (target.activeEffects ?? []).find(memeLancer);
+        const metres = (deja?.souleveDe ?? 0) + o.metres;
+        target.activeEffects = [...(target.activeEffects ?? []).filter((e) => e !== deja), {
+          label: nomDeSource(ctx), bonus: 0, duration: deja?.duration ?? duree, souleveDe: metres,
+          ...(ctx.sourceSpell ? { spell: ctx.sourceSpell } : {}), ...(ctx.sourceSpellId ? { sourceSpellId: ctx.sourceSpellId } : {}), ...(ctx.lancement ? { lancement: ctx.lancement } : {}),
+          flowAtExpiry: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'fall', hauteur: { metres } }] } },
+        }];
+        appliquer(o, duree);
+        break;
+      }
       case 'noHunger': {
         const duree = durationFromCtx(ctx);
         target.activeEffects = target.activeEffects ?? [];
@@ -3131,6 +3154,10 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'desapprendreLeTrait':
         lines.push(...(ctx.onBetePossedee?.(target, o, ctx) ?? []));
         break;
+      case 'auCavalier':
+      case 'desarconner':
+        lines.push(...(ctx.onCavalier?.(o, target, ctx) ?? []));
+        break;
       case 'teleport': {
         const metres = distanceDuCtx(o, sujets, ctx);
         if (ctx.onTeleportation?.(o, metres, target, ctx)) appliquer({ op: 'teleport', meters: metres });
@@ -3254,8 +3281,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'polymorph':
         // Métamorphose : développée en charMod différentiel + grantTrait (auto-restitués) — pure. + id de
         // la forme le temps de l'effet (morphRef, `liveMorphRef`), restitué à l'expiration.
-        absorber(applyOps(target, polymorphOps(target, o.creature.id, cat), imbrique()));
-        applyActiveEffect(target, { label: nomDeSource(ctx, 'metamorphose'), morphRef: o.creature.id, bonus: 0, duration: durationFromCtx(ctx) }, sortie, cat);
+        absorber(applyOps(target, polymorphOps(target, o.creature.id, cat, o.entiere), imbrique()));
+        applyActiveEffect(target, { label: nomDeSource(ctx, 'metamorphose'), morphRef: o.creature.id, ...(o.entiere ? { formeEntiere: { competences: competencesDeLaForme(o.creature.id, cat) } } : {}), bonus: 0, duration: durationFromCtx(ctx) }, sortie, cat);
         appliquer(o, durationFromCtx(ctx));
         break;
       case 'transform': {

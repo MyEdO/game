@@ -61,7 +61,6 @@ export const SPELL_NARRATIF_STOCK = [
   { fichier: 'src/data/spells.json', ref: 'crise-de-confiance', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'croissance-vitale', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'de-la-boue-jusqu-au-bout', occurrence: 1 },
-  { fichier: 'src/data/spells.json', ref: 'dechirer-l-aethyr', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'degout', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'degradation', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'deplacement-d-objet', occurrence: 1 },

@@ -22,7 +22,7 @@ const RACINE_PAR_CHAMP: readonly { racine: RacineDeCatalogue; champ: RegExp; fic
   { racine: 'maladie', champ: /\.((onTick|dailyTest)\.test|aLaFin|perteLocalisee\.(aLaPerte|aLaLocalisation))[.[]/ },
   { racine: 'consommable', champ: /^(\.variants\[\d+\])?(\.preparations\[\d+\])?\.consumable[.[]/ },
   { racine: 'consommable', champ: /^\.lecture\.effets[.[]/, fichier: 'trappings.json' },
-  { racine: 'sort', champ: /^(\.variants\[\d+\])?(\.surincantation\[\d+\]\.options\[\d+\])?\.(effects|ritual\.(sacrifice|echec))[.[]/, fichier: 'spells.json' },
+  { racine: 'sort', champ: /^(\.variants\[\d+\])?(\.surincantation\[\d+\]\.options\[\d+\])?\.(effects|echec|(sort\.)?target\.structures|ritual\.(sacrifice|echec))[.[]/, fichier: 'spells.json' },
   { racine: 'critique', champ: /^\.entries\[\d+\]\.(test|amputation\.flow|escalation\.(onNextCritWhileCondition\.test|perRound\.testAuCumul))[.[]/, fichier: 'criticals.json' },
   { racine: 'declenche', champ: /^(\.variants\[\d+\])?\.(effects|declenches|onHitEffects)\[\d+\]\.flow[.[]/ },
   { racine: 'declenche', champ: /^\.(effets|testDesDegats)[.[]/, fichier: 'breath-types.json' },

@@ -155,6 +155,34 @@ describe.each([false, true])('Imprégner un bâton en Activité, sous `magie-vdm
   });
 });
 
+describe('la période module le Rituel accompli comme Activité (DSLF 060 l.35)', () => {
+  /** Les cibles des deux Tests du Rituel, puis celles que l'Incantation annonce et jette, sous « Comptes en désordre » ou non. */
+  const cibles = (interlude: boolean, periode: boolean) => {
+    const { banc, id } = ouvrir({ interlude });
+    if (periode) {
+      const table = garanti(banc.getState().catalogue['tables.json'].find((x) => x.id === 'evenements-criminels'), 'evenements-criminels', 'table') as unknown as { entries: { id: string; ops: { op: string }[] }[] };
+      const op = table.entries.find((r) => r.id === 'crime-comptes-en-desordre')!.ops.find((o) => o.op === 'modificateurDActivite');
+      banc.setState((s) => ({ interlude: { ...s.interlude!, perHero: { ...s.interlude!.perHero, [id]: { ...s.interlude!.perHero[id]!, modificateurs: [{ ...op, source: 'crime-comptes-en-desordre' }] } } } } as never));
+    }
+    banc.setState((s) => ({ party: s.party.map((c) => ({ ...c, characteristics: { ...c.characteristics, intelligence: 40, 'force-mentale': 40 } })) }));
+    if (interlude) pratiquer(banc.getState, id, ACTIVITE, { spellId: RITUEL });
+    else banc.getState().incanterLeSort(id, RITUEL);
+    payer(banc);
+    jouer(banc, 'focaliser');
+    const focalisation = etape(banc)!.target;
+    jouer(banc, undefined, REUSSI);
+    jouer(banc, 'incanter');
+    const annoncee = fenetreDIncantation(banc.getState())!.ligne?.target;
+    banc.actions.jetLancer('incantation');
+    return { focalisation, annoncee, jetee: banc.getState().pendingCast!.result!.target };
+  };
+  it('+10 à la Focalisation et à l’Incantation, dans la cible annoncée comme dans la cible jetée', () => {
+    const sans = cibles(true, false);
+    expect(sans.annoncee).toBe(sans.jetee);
+    expect(cibles(true, true)).toEqual({ focalisation: sans.focalisation! + 10, annoncee: sans.annoncee! + 10, jetee: sans.jetee + 10 });
+  });
+});
+
 describe('Le tour du Rituel lit l’état d’après ce qui le précède (VDM 02 l.129-141, l.391)', () => {
   const commencer = (o: Parameters<typeof ouvrir>[0] = {}) => {
     const ouvert = ouvrir(o);

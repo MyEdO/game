@@ -5012,34 +5012,176 @@
     "avant": "2af1f4786bc6c441",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "caster",
+          "ops": [
+            {
+              "op": "zone",
+              "shape": "disc",
+              "radiusMeters": 0.5,
+              "onCross": [
                 {
-                  "op": "narrative",
-                  "text": "Déchirer l'Aethyr : À la fin de chaque round, un démon mineur traverse le portail depuis les Royaumes du Chaos."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Déchirer l'Aethyr : Les créatures vivantes doivent réussir un Test de Résistance Accessible (+20) à la fin de chaque Round où elles voient la déchirure, ou gagner +1 Corruption."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Déchirer l'Aethyr : Toute créature vivante assez stupide ou malchanceuse pour entrer dans la faille choit dans les Royaumes du Chaos et est immédiatement tuée, à moins qu’un Point de Destin ne soit dépensé."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Déchirer l'Aethyr : Si vous ratez l’Incantation de ce Sort, les démons qui traversent les Royaumes du Chaos appartiennent à une divinité rivale et peuvent être immédiatement hostiles à leur invocateur !"
+                  "op": "kill"
                 }
-              ]
+              ],
+              "duLanceur": {
+                "kind": "si",
+                "condition": {
+                  "kind": "casterChaosDomain",
+                  "is": "slaanesh"
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "summon",
+                        "creature": {
+                          "id": "demonette-de-slaanesh"
+                        },
+                        "count": 1,
+                        "countPerSL": {
+                          "every": 5,
+                          "amount": 1,
+                          "de": "option"
+                        },
+                        "surLaCible": true,
+                        "aiControlled": true,
+                        "traitsSuspendus": [
+                          "instable"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "sinon": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "casterChaosDomain",
+                    "is": "nurgle"
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "caster",
+                      "ops": [
+                        {
+                          "op": "summon",
+                          "creature": {
+                            "id": "porte-peste-de-nurgle"
+                          },
+                          "count": 1,
+                          "countPerSL": {
+                            "every": 5,
+                            "amount": 1,
+                            "de": "option"
+                          },
+                          "surLaCible": true,
+                          "aiControlled": true,
+                          "traitsSuspendus": [
+                            "instable"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  "sinon": {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "casterChaosDomain",
+                      "is": "tzeentch"
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "summon",
+                            "creature": {
+                              "id": "horreur-rose"
+                            },
+                            "count": 1,
+                            "countPerSL": {
+                              "every": 5,
+                              "amount": 1,
+                              "de": "option"
+                            },
+                            "surLaCible": true,
+                            "aiControlled": true,
+                            "traitsSuspendus": [
+                              "instable"
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    "sinon": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "summon",
+                            "creature": {
+                              "id": "furie-du-chaos"
+                            },
+                            "count": 1,
+                            "countPerSL": {
+                              "every": 5,
+                              "amount": 1,
+                              "de": "option"
+                            },
+                            "surLaCible": true,
+                            "aiControlled": true,
+                            "traitsSuspendus": [
+                              "instable"
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              "quiLaVoit": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "resistance"
+                  },
+                  "difficulty": "accessible",
+                  "menace": "corruption"
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "corruption",
+                        "amount": 1
+                      }
+                    ]
+                  }
+                }
+              },
+              "gate": "vivant"
             }
-          }
-        ]
+          ]
+        }
       }
     }
   },
@@ -8580,6 +8722,10 @@
                   "durationRounds": {
                     "bonusOf": "force-mentale"
                   }
+                },
+                {
+                  "op": "soulever",
+                  "metres": 2
                 }
               ]
             }
@@ -8592,11 +8738,7 @@
               "ops": [
                 {
                   "op": "narrative",
-                  "text": "Collet d'Abulla : Le collet soulève la cible de 2 mètres au-dessus du sol. Au prochain round, la cible est attirée vers vous et reste suspendue à environ 5 mètres au-dessus de vous et à 2 mètres de votre tête. Jusqu'à ce que le Sort s'achève, la cible se déplace avec vous."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Collet d'Abulla : La cible subit des Dégâts de chute quand elle est relâchée (**WFJDR**, page 166)."
+                  "text": "Collet d'Abulla : Au prochain round, la cible est attirée vers vous et reste suspendue à environ 5 mètres au-dessus de vous et à 2 mètres de votre tête. Jusqu'à ce que le Sort s'achève, la cible se déplace avec vous."
                 }
               ]
             }
@@ -11103,21 +11245,41 @@
                   "id": "oui",
                   "label": "Oui",
                   "flow": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "target",
-                      "ops": [
-                        {
-                          "op": "gainResource",
-                          "resource": "fate",
-                          "amount": -1
-                        },
-                        {
-                          "op": "narrative",
-                          "text": "Malédiction du Destin : Si votre cible n'a pas de Point de Destin, le prochain Coup Critique qu'elle reçoit pendant la Durée du Sort est considéré comme un résultat de *« 00 »* sur le tableau adéquat."
-                        }
-                      ]
+                    "kind": "si",
+                    "condition": {
+                      "kind": "compare",
+                      "subject": {
+                        "who": "target",
+                        "field": "destin"
+                      },
+                      "op": ">=",
+                      "value": 1
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "gainResource",
+                            "resource": "fate",
+                            "amount": -1
+                          }
+                        ]
+                      }
+                    },
+                    "sinon": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "critiqueFatal"
+                          }
+                        ]
+                      }
                     }
                   }
                 },
@@ -14298,16 +14460,10 @@
               "on": "caster",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Tempête de flammes : La tempête fait 2 mètres de diamètre et 2 mètres de hauteur."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Tempête de flammes : De plus, elles sont projetées hors de cette zone et reçoivent l'État *À Terre*."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Tempête de flammes : Seules celles immunisées aux effets des feux magiques peuvent entrer dans la zone de la *Tempête de flammes*. Le Sort perdure jusqu'à ce qu'il soit dissipé ou bien jusqu'au prochain lever du soleil."
+                  "op": "zone",
+                  "shape": "disc",
+                  "barrier": true,
+                  "expulse": true
                 }
               ]
             }
@@ -14511,10 +14667,6 @@
                         "on": "target",
                         "ops": [
                           {
-                            "op": "narrative",
-                            "text": "Bête indomptée : Si elle échoue, sa pilosité corporelle pousse de façon drue et elle perd sa capacité à parler."
-                          },
-                          {
                             "op": "sansVoix"
                           },
                           {
@@ -14542,8 +14694,8 @@
                                             "max": 3,
                                             "ops": [
                                               {
-                                                "op": "narrative",
-                                                "text": "Bête indomptée : Distraite : La cible gratte sa fourrure, se cure le nez ou défèque."
+                                                "op": "loseTurn",
+                                                "what": "action"
                                               }
                                             ]
                                           },
@@ -14552,8 +14704,15 @@
                                             "max": 6,
                                             "ops": [
                                               {
-                                                "op": "narrative",
-                                                "text": "Bête indomptée : Paniquée : La cible se déplace dans une direction aléatoire et sur son chemin se heurte aux obstacles ou attaque les créatures qui s'y trouvent."
+                                                "op": "push",
+                                                "meters": 8,
+                                                "direction": "auHasard",
+                                                "impact": {
+                                                  "degats": "distance"
+                                                }
+                                              },
+                                              {
+                                                "op": "loseTurn"
                                               }
                                             ]
                                           },
@@ -14562,8 +14721,12 @@
                                             "max": 9,
                                             "ops": [
                                               {
-                                                "op": "narrative",
-                                                "text": "Bête indomptée : Amicale : La cible se met à rire frénétiquement et court à quatre pattes ou danse en direction du personnage le plus proche."
+                                                "op": "push",
+                                                "meters": 8,
+                                                "direction": "versLePlusProche"
+                                              },
+                                              {
+                                                "op": "loseTurn"
                                               }
                                             ]
                                           },
@@ -14572,16 +14735,23 @@
                                             "max": 10,
                                             "ops": [
                                               {
-                                                "op": "grantTrait",
-                                                "trait": {
-                                                  "id": "peur",
-                                                  "value": 1
-                                                },
-                                                "durationRounds": 1
+                                                "op": "effetDurable",
+                                                "effet": "cri-bestial",
+                                                "durationRounds": 1,
+                                                "passive": [
+                                                  {
+                                                    "op": "peurInspiree",
+                                                    "indice": 1,
+                                                    "saufTalent": {
+                                                      "id": "magie-des-arcanes",
+                                                      "spec": "bete"
+                                                    }
+                                                  }
+                                                ]
                                               },
                                               {
-                                                "op": "narrative",
-                                                "text": "Bête indomptée : Enragée : La cible libère un cri bestial et provoque la Peur (1) chez tous ceux qui l'entendent et qui n'ont pas le Talent Magie des Arcanes (Bête)."
+                                                "op": "loseTurn",
+                                                "what": "action"
                                               }
                                             ]
                                           }
@@ -14608,12 +14778,43 @@
                       "on": "target",
                       "ops": [
                         {
-                          "op": "narrative",
-                          "text": "Bête indomptée : Vous forcez un animal domestique à devenir féroce et entêté."
+                          "op": "auCavalier",
+                          "flow": {
+                            "kind": "test",
+                            "test": {
+                              "skill": {
+                                "id": "chevaucher"
+                              },
+                              "difficulty": "difficile",
+                              "menace": "magie"
+                            },
+                            "reussite": {
+                              "kind": "sequence",
+                              "etapes": []
+                            },
+                            "echec": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "desarconner"
+                                  },
+                                  {
+                                    "op": "fall",
+                                    "hauteur": {
+                                      "metres": 2
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
                         },
                         {
                           "op": "narrative",
-                          "text": "Bête indomptée : La Compétence Emprise sur les animaux ne peut pas dompter la cible, mais simplement la dissuader d'attaquer. Un cavalier doit réussir un Test de **Chevaucher Difficile (−20)** pour éviter d'être jeté de sa monture."
+                          "text": "Bête indomptée : La Compétence Emprise sur les animaux ne peut pas dompter la cible, mais simplement la dissuader d'attaquer."
                         }
                       ]
                     }
@@ -14628,12 +14829,43 @@
                 "on": "target",
                 "ops": [
                   {
-                    "op": "narrative",
-                    "text": "Bête indomptée : Vous forcez un animal domestique à devenir féroce et entêté."
+                    "op": "auCavalier",
+                    "flow": {
+                      "kind": "test",
+                      "test": {
+                        "skill": {
+                          "id": "chevaucher"
+                        },
+                        "difficulty": "difficile",
+                        "menace": "magie"
+                      },
+                      "reussite": {
+                        "kind": "sequence",
+                        "etapes": []
+                      },
+                      "echec": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "desarconner"
+                            },
+                            {
+                              "op": "fall",
+                              "hauteur": {
+                                "metres": 2
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
                   },
                   {
                     "op": "narrative",
-                    "text": "Bête indomptée : La Compétence Emprise sur les animaux ne peut pas dompter la cible, mais simplement la dissuader d'attaquer. Un cavalier doit réussir un Test de **Chevaucher Difficile (−20)** pour éviter d'être jeté de sa monture."
+                    "text": "Bête indomptée : La Compétence Emprise sur les animaux ne peut pas dompter la cible, mais simplement la dissuader d'attaquer."
                   }
                 ]
               }
@@ -15002,7 +15234,8 @@
                           "op": "polymorph",
                           "creature": {
                             "id": "manticore"
-                          }
+                          },
+                          "entiere": true
                         }
                       ]
                     }
@@ -15021,7 +15254,8 @@
                           "op": "polymorph",
                           "creature": {
                             "id": "hydre"
-                          }
+                          },
+                          "entiere": true
                         }
                       ]
                     }
@@ -15040,7 +15274,8 @@
                           "op": "polymorph",
                           "creature": {
                             "id": "jabberslythe"
-                          }
+                          },
+                          "entiere": true
                         }
                       ]
                     }
@@ -15059,7 +15294,8 @@
                           "op": "polymorph",
                           "creature": {
                             "id": "vouivre"
-                          }
+                          },
+                          "entiere": true
                         }
                       ]
                     }
@@ -15084,7 +15320,8 @@
                           "op": "polymorph",
                           "creature": {
                             "id": "demigriffon"
-                          }
+                          },
+                          "entiere": true
                         }
                       ]
                     }
@@ -15103,7 +15340,8 @@
                           "op": "polymorph",
                           "creature": {
                             "id": "dragon"
-                          }
+                          },
+                          "entiere": true
                         }
                       ]
                     }
@@ -15122,7 +15360,8 @@
                           "op": "polymorph",
                           "creature": {
                             "id": "hyppogriffe"
-                          }
+                          },
+                          "entiere": true
                         }
                       ]
                     }
@@ -15141,7 +15380,8 @@
                           "op": "polymorph",
                           "creature": {
                             "id": "grand-aigle"
-                          }
+                          },
+                          "entiere": true
                         }
                       ]
                     }
@@ -15160,7 +15400,8 @@
                           "op": "polymorph",
                           "creature": {
                             "id": "griffon"
-                          }
+                          },
+                          "entiere": true
                         }
                       ]
                     }
@@ -15181,14 +15422,6 @@
                     "id": "langue"
                   },
                   "blocked": true
-                },
-                {
-                  "op": "narrative",
-                  "text": "Transformation de Kadon : Vous conservez vos scores d'Intelligence et de Force Mentale, mais toutes les autres Caractéristiques sont remplacées par celles du monstre."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Transformation de Kadon : tous vos Talents et Compétences sont remplacés par les Traits de créature et Compétences du monstre."
                 }
               ]
             }

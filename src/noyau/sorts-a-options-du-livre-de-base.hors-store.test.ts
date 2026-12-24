@@ -59,7 +59,6 @@ describe('La fenêtre offre les options du texte, et leur prix', () => {
     ['collet-d-abulla', [['empetre', 1], ['lever', 1, 4]]],
     ['reanimation', [['corps', 2]]],
     ['relever-les-morts', [['squelettes', 2]]],
-    ['dechirer-l-aethyr', [['rythme', 5]]],
   ])('%s', (id, options) => {
     verifierLOffre(id, options);
   });
@@ -196,7 +195,7 @@ describe('Chaque prise joue la clause', () => {
     prendre(banc, 'collet-d-abulla', 'empetre', 'empetre', 'empetre', 'lever', 'lever');
     valider(banc);
     expect(stacks(qui('c'), 'empetre')).toBe(5);
-    expect(dits(banc).split('la faire léviter de 2 mètres de plus').length - 1).toBe(2);
+    expect(qui('c').activeEffects!.flatMap((e) => e.souleveDe ?? [])).toEqual([6]);
   });
 
   it('Caresse de Rhya : le même effet de nouveau, ou l’autre', () => {
@@ -270,7 +269,6 @@ describe('Chaque prise joue la clause', () => {
 
   it.each([
     ['abri-de-rhya', 'individu', 'il autorise un individu supplémentaire'],
-    ['dechirer-l-aethyr', 'rythme', 'augmenter le rythme d’arrivée des démons de +1'],
   ])('%s : la clause se dit une fois par prise, jamais sans prise', (id, option, clause) => {
     const fois = (...options: string[]) => {
       const { banc, qui } = auCombat({ id: 'c', x: 4 });

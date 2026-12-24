@@ -66,12 +66,15 @@ export interface BattleZone {
    *  sauté ; `gate` de `FlowTest` porte l'exemption (Condition `not/has talent`) ; absent → `onCross`
    *  inconditionnel (Mur de feu). */
   crossTest?: Omit<FlowTest, 'ou'> & { ou?: never };
+  /** Flow joué une fois par Round au nom du lanceur, autour de la zone ; Flow joué par Round sur chaque combattant qui la voit.
+   *  EDOC 13 l.321-325 */
+  duLanceur?: Flow;
+  quiLaVoit?: Flow;
   /** BARRIÈRE : les cases sont infranchissables pour les créatures gatées (cf. `SceneEffectZone.barrier`) —
    *  injectées dans `occupied()`, donc respectées par TOUT déplacement (joueur, IA, poussée, téléport). */
   barrier?: { blockGroups?: string[] };
-  /** GATE de la zone (barrière + `perRound`) restreint aux créatures PROFANES (Protection de Phâ,
-   *  LDB 48 l.387/393). */
-  gate?: 'profane';
+  /** Les seuls que la zone concerne : barrière, traversée, Round. LDB 48 l.387-393 ; EDOC 13 l.325 */
+  gate?: GateDeZone;
   /** Aucun gain de Corruption pour les occupants tant que la zone est active (Protection de Phâ). */
   noCorruption?: boolean;
   /** Référent des formules de l'effet (« votre BFM » = le lanceur) — résolu à l'application. */
@@ -79,6 +82,8 @@ export interface BattleZone {
   /** DR obtenu au Test d'Incantation qui a posé la zone, que `perRound` et `onCross` lisent réduit pour chaque visé (`spellSLFor`) ;
    *  absent d'une zone de scène. VDM 10 l.278 ; LDB 48 l.286 ; LDB 85 l.302 */
   drDIncantation?: DrsDuCtx['drDIncantation'];
+  /** DR que son lancer a alloués à l'option du Sort, que lit `duLanceur`. EDOC 13 l.323 */
+  drDOption?: DrsDuCtx['drDOption'];
   /** Localisation du Test d'Incantation inversé qui a posé la zone, la même pour chaque visé. LDB 46 l.101 ; LDB 48 l.286 */
   location?: HitLocation;
   /** ENTITÉ qui a POSÉ la zone (ids stables, `EffectSource`) — le sort/trait dont elle est l'œuvre.
@@ -151,9 +156,15 @@ export function auCoeur(scene: Scene | null, presents: readonly Combatant[], tra
     trajet.some((p) => (p.z ?? 0) === (s.structureEdge?.z ?? 0) && structureFaceCells(s).some((f) => chebyshev(p, f) <= rayon)))];
 }
 
-/** Le combattant `mover` est-il GATÉ par la zone `z` (ciblé par sa barrière / son `perRound`) ? `gate:
- *  'profane'` → seulement les profanes (LDB 48). Sans gate → tout le monde. */
-const zoneTargets = (z: BattleZone, mover: Combatant, cat: Catalogue): boolean => z.gate !== 'profane' || isProfane(mover, cat);
+type GateDeZone = NonNullable<Extract<GameOp, { op: 'zone' }>['gate']>;
+/** Qui passe chaque `gate`. LDB 48 l.387-393 ; EDOC 13 l.325 ; LDB 85 */
+const GATES: Record<GateDeZone, (c: Combatant, cat: Catalogue) => boolean> = {
+  profane: isProfane,
+  vivant: (c, cat) => !isStructure(c) && groupMatch('vivant', groupesDe(c, cat), cat),
+};
+
+/** La zone `z` concerne-t-elle `mover` (`gate`) ? Tout le monde sans gate. */
+const zoneTargets = (z: BattleZone, mover: Combatant, cat: Catalogue): boolean => !z.gate || GATES[z.gate](mover, cat);
 
 /** Pourquoi la zone est sans effet sur `c` : posée par un Sort d'un Domaine auquel il est immunisé
  *  (`immuneToSpellDomain`) ; `null` sinon. SEUL prédicat de la traversée, du Test de traversée et du Round.
@@ -371,6 +382,7 @@ export function barrierTilesFor(zones: BattleZone[] | undefined, mover: Combatan
   for (const z of zones ?? []) {
     if (!z.barrier) continue;
     if (z.gate && (!mover || !zoneTargets(z, mover, cat))) continue;
+    if (mover && zoneSansEffetSur(z, mover, cat)) continue; // VDM 10 l.520
     const filter = z.barrier.blockGroups;
     const blocks = !filter?.length || !mover || filter.some((g) => groupMatch(g, groupesDe(mover)));
     if (blocks) out.push(...z.tiles);
@@ -445,39 +457,60 @@ export function crossZones(
   cat: Catalogue = catalogueDuProcessus(),
   scene: Scene | null = null,
   now?: number,
+  round?: number,
 ): EntreeDuJournal[] {
   const lines: EntreeDuJournal[] = [];
   if (mover.dead || isOutOfAction(mover)) return lines;
   for (const z of zones ?? []) {
-    if (!z.onCross?.length || z.crossTest) continue;
+    if (!z.onCross?.length || z.crossTest || !zoneTargets(z, mover, cat)) continue;
     if (!zoneTraversee(z, mover, path, scene, cat)) continue;
     const sansEffet = zoneSansEffetSur(z, mover, cat);
     if (sansEffet) { lines.push(entreeDeSansObjet(nomDe(mover), sansEffet)); continue; }
-    lines.push(...applyOps(mover, z.onCross, { idNeuf, caster: resolveCaster(z.casterId), auteurId: z.casterId ?? null, rng, ...ctxDuPoseur(z, mover, [mover], cat), resolveTrapping, catalogue: cat, now }));
+    lines.push(...applyOps(mover, z.onCross, { idNeuf, caster: resolveCaster(z.casterId), auteurId: z.casterId ?? null, rng, ...ctxDuPoseur(z, mover, [mover], cat), resolveTrapping, catalogue: cat, now, round }));
   }
   return lines;
 }
 
-/** Franchissement de Round : `jouer` joue le `perRound` de chaque zone sur chaque combattant DANS la zone, dans le contexte
- *  de son poseur. Chaque entrée porte son COMBATTANT. LDB 85 l.302 ; LDB 10 l.1026 ; VDM 10 l.278 */
+/** Le milieu de la zone `z` : sa case la plus proche du centre de ses cases, ou l'ancre de sa forme ; `undefined` sans case. */
+export function milieuDeLaZone(z: Pick<BattleZone, 'tiles'>): PiedPose | undefined {
+  const n = z.tiles.length;
+  const [mx, my] = [z.tiles.reduce((s, t) => s + t.x, 0) / n, z.tiles.reduce((s, t) => s + t.y, 0) / n];
+  const ecart = (t: Pt): number => Math.hypot(t.x - mx, t.y - my);
+  const milieu = z.tiles.reduce<PartDeZone | undefined>((a, t) => (a && ecart(a) <= ecart(t) ? a : t), undefined);
+  return milieu && ancreDePart(milieu);
+}
+
+/** Franchissement de Round : `jouer` joue le `duLanceur` de chaque zone sur son lanceur, son `perRound` sur chaque combattant DANS
+ *  la zone et son `quiLaVoit` sur chacun de ceux qui en voient le milieu (`voit`), dans le contexte de son poseur. Chaque entrée
+ *  porte son COMBATTANT. LDB 85 l.302 ; LDB 10 l.1026 ; VDM 10 l.278 ; EDOC 13 l.321-325 */
 export function zonesRoundTick(
   zones: BattleZone[] | undefined,
   combatants: Combatant[],
-  jouer: (occupant: Combatant, flow: Flow, ctx: Pick<OpsCtx, 'caster' | 'auteurId' | 'label' | 'source' | 'drDIncantation' | 'location'>) => EntreeDuJournal[],
+  jouer: (occupant: Combatant, flow: Flow, ctx: Pick<OpsCtx, 'caster' | 'auteurId' | 'label' | 'source' | 'drDIncantation' | 'drDOption' | 'location' | 'centreDeZone' | 'defaultDurationRounds' | 'sourceSpellId'>) => EntreeDuJournal[],
   cat: Catalogue = catalogueDuProcessus(),
   scene: Scene | null = null,
+  voit: (c: Combatant, p: PiedPose) => boolean = () => false,
 ): { entree: EntreeDuJournal; combatant: Combatant }[] {
   const out: { entree: EntreeDuJournal; combatant: Combatant }[] = [];
   for (const z of zones ?? []) {
-    const { perRound } = z;
-    if (!perRound) continue;
+    const { perRound, duLanceur, quiLaVoit } = z;
+    if (!perRound && !duLanceur && !quiLaVoit) continue;
     const caster = z.casterId ? combatants.find((c) => c.id === z.casterId) : undefined;
-    const occupants = combatants.filter((c) =>
-      !c.dead && !isOutOfAction(c) && zoneCovers(z, c, scene, cat) && zoneTargets(z, c, cat) && !zoneSansEffetSur(z, c, cat));
-    const contextes = occupants.map((c) => ({ ...(caster ? { caster } : {}), auteurId: z.casterId ?? null, ...ctxDuPoseur(z, c, occupants, cat) }));
-    occupants.forEach((combatant, i) => {
-      for (const entree of jouer(combatant, perRound, contextes[i])) out.push({ entree, combatant });
+    const milieu = milieuDeLaZone(z);
+    const jouerSur = (flow: Flow, vises: Combatant[], plus: Partial<Parameters<typeof jouer>[2]> = {}): void => {
+      const contextes = vises.map((c) => ({ ...(caster ? { caster } : {}), auteurId: z.casterId ?? null, ...ctxDuPoseur(z, c, vises, cat), ...plus }));
+      vises.forEach((combatant, i) => {
+        for (const entree of jouer(combatant, flow, contextes[i])) out.push({ entree, combatant });
+      });
+    };
+    const concernes = (dedans: (c: Combatant) => boolean): Combatant[] => combatants.filter((c) =>
+      !c.dead && !isOutOfAction(c) && dedans(c) && zoneTargets(z, c, cat) && !zoneSansEffetSur(z, c, cat));
+    if (duLanceur && caster) jouerSur(duLanceur, [caster], {
+      ...(milieu ? { centreDeZone: milieu } : {}), defaultDurationRounds: z.rounds, ...(z.drDOption !== undefined ? { drDOption: z.drDOption } : {}),
+      ...(z.source?.kind === 'sort' ? { sourceSpellId: z.source.id } : {}),
     });
+    if (perRound) jouerSur(perRound, concernes((c) => zoneCovers(z, c, scene, cat)));
+    if (quiLaVoit && milieu) jouerSur(quiLaVoit, concernes((c) => voit(c, milieu)));
   }
   return out;
 }

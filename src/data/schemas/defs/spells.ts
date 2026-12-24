@@ -29,7 +29,7 @@ import { familierDuRituelSchema } from '../grammaire/familierDuRituel';
 export const file = 'spells.json';
 export const famille = 'entite';
 
-/** Le Flow d'un temps du Rituel, joué sur son lanceur par le walker de combat, en combat comme hors combat. */
+/** Le Flow d'un temps du Rituel ou d'une Incantation ratée, joué sur son lanceur par le walker de combat, en combat comme hors combat. */
 const flowDuRituel = mecaniqueDe(REGIMES_DES_EFFETS_DECLENCHES).flow;
 
 /** VDM 02 l.377-393 */
@@ -142,6 +142,8 @@ const champs = {
   declenches: z.array(triggeredEffectSchema).min(1).optional(),
   /** LDB 47 l.17 */
   surincantation: surincantationSchema.optional(),
+  /** Joué sur le lanceur quand l'Incantation échoue, au point visé. EDOC 13 l.327 */
+  echec: flowDuRituel.optional(),
   /** LDB 46 l.119 */
   plusieursExemplaires: z.literal(true).optional(),
 };
@@ -189,6 +191,7 @@ const doc = document(
     effects: { label: 'Effets déclenchés' },
     declenches: { label: 'À la suite du sort', hint: 'Effets joués quand le sort, ou un État qu’il a posé, réduit à 0 Blessure, tue ou fait muter' },
     surincantation: { label: 'Options de Surincantation', hint: 'Bénéfices à prix fixe en DR que la description du sort offre, par groupe de même condition et de même prix' },
+    echec: { label: 'Incantation ratée', hint: 'Effets joués quand le Test d’Incantation échoue' },
     plusieursExemplaires: { label: 'Plusieurs exemplaires', hint: 'Son texte permet de le relancer tant qu’il est actif' },
   },
   {

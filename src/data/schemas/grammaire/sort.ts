@@ -5,7 +5,7 @@
 import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { enumNomme, formulaSchema, formuleSansTirageSchema, maisonSchema } from './valeurs';
-import { conditionSchema, executeesDe, mecaniqueDe, refuserLesLecturesDuDR, type Condition } from './mecanique';
+import { conditionSchema, executeesDe, mecaniqueDe, REGIMES_DES_EFFETS_DECLENCHES, refuserLesLecturesDuDR, type Condition } from './mecanique';
 import { listeCle } from './collection-cle';
 import { listeSansCle } from './liste-sans-cle';
 import { ref, refs } from './ref';
@@ -49,6 +49,8 @@ export const spellTargetSchema = z.discriminatedUnion('kind', [
     excludesCaster: z.boolean().optional(),
     affects: conditionSchema.optional(),
     choixDeCibles: z.literal(true).optional(),
+    /** Joué sur chaque structure, mur ou porte que la Zone d'Effet franchit. LRCC 23 l.195-197 */
+    structures: mecaniqueDe(REGIMES_DES_EFFETS_DECLENCHES).flow.optional(),
     maison: maisonSchema.optional(),
   }).superRefine((t, ctx) => {
     refuserLesLecturesDuDR(ctx, 'affects', t.affects, true);
@@ -68,6 +70,7 @@ export const spellTargetSchema = z.discriminatedUnion('kind', [
     excludesCaster: { label: 'Lanceur exclu' },
     affects: { label: 'Cibles affectées' },
     choixDeCibles: { label: 'Choix du camp' },
+    structures: { label: 'Effets sur les structures franchies' },
     maison: { label: 'Arbitrage maison' },
   }, { label: 'Zone' }),
   nommerChamps(z.strictObject({ kind: z.literal('special'), text: z.string() }), { kind: { label: 'Type' }, text: { label: 'Texte' } }, { label: 'Spéciale' }),

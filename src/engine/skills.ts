@@ -58,6 +58,7 @@ import { issueDeReactionSchema } from '../data/schemas/defs/reaction-au-statut';
 import { t } from '../i18n';
 import { caracteristiqueSubstituee } from './traits/dispatch';
 import { effetsAgissants } from './suspension';
+import { competencesTenues } from './competencesTenues';
 
 /** Règles optionnelles « caractéristique alternative » (POINT UNIQUE de la famille) : la liaison
  *  règle ↔ compétence ↔ Caractéristique vit ENTIÈREMENT sur l'entrée de `skills.json`
@@ -95,7 +96,7 @@ export function effectiveSkillCharKey(
 ): CharKey {
   const { skill: ref, characteristic: explicit } = sujet;
   if (explicit) return caracteristiqueSubstituee(c.traits, explicit, cat);
-  const sk = ref ? c.skills.find((s) => refCouvre(ref, s)) : undefined;
+  const sk = ref ? competencesTenues(c).find((s) => refCouvre(ref, s)) : undefined;
   let ck: CharKey = sk?.characteristic ?? (ref ? skillCharKeyById(ref.id, cat, c.species) : undefined) ?? fallback;
   if (ref) ck = altCharKey(c, ref.id, ck, cat);
   return caracteristiqueSubstituee(c.traits, ck, cat);
@@ -278,7 +279,7 @@ export function skillToolMod(
 export function skillBaseValue(c: Combatant, sujet: SujetDuJet, cat: Catalogue = catalogueDuProcessus()): number {
   const { skill: ref, characteristic } = sujet;
   if (!ref && !characteristic) return 0;
-  const adv = ref ? c.skills.find((s) => refCouvre(ref, s))?.advances ?? 0 : 0;
+  const adv = ref ? competencesTenues(c).find((s) => refCouvre(ref, s))?.advances ?? 0 : 0;
   return effectiveChar(c, effectiveSkillCharKey(c, sujet, undefined, cat), cat) + adv;
 }
 
@@ -293,8 +294,8 @@ export function rawCombatTestBase(c: Combatant, sujet: SujetContextualise, sense
 
 /** Le personnage possède-t-il la compétence `skillId` (et, si `spec` fourni, cette spécialisation —
  *  ex. Projectiles (Poudre noire)) ? Par id STABLE. Sert aux modulateurs (ex. `easierIf`). */
-export function actorHasSkill(c: Pick<Combatant, 'skills'>, ref: RefDesignee): boolean {
-  return c.skills.some((s) => refCouvre(ref, s));
+export function actorHasSkill(c: Pick<Combatant, 'skills' | 'activeEffects'>, ref: RefDesignee): boolean {
+  return competencesTenues(c).some((s) => refCouvre(ref, s));
 }
 
 /** Le personnage peut-il user de la Compétence : il la tient en propre (`tientEnPropre`), ou en emploie une autre à sa place
@@ -311,8 +312,9 @@ export function possesses(c: Combatant, ref: RefDesignee, cat: Catalogue = catal
 function tientEnPropre(c: Combatant, ref: RefDesignee, cat: Catalogue): boolean {
   const sd = entreeDe('skills', ref.id, cat);
   if (!sd) return false;
-  const inst = c.skills?.find((s) => refCouvre(ref, s));
-  const soeurAugmentee = sd.specsSoeursDeBase === true && (c.skills ?? []).some((s) => refCouvre({ id: ref.id }, s) && (s.advances ?? 0) > 0);
+  const tenues = competencesTenues(c);
+  const inst = tenues.find((s) => refCouvre(ref, s));
+  const soeurAugmentee = sd.specsSoeursDeBase === true && tenues.some((s) => refCouvre({ id: ref.id }, s) && (s.advances ?? 0) > 0);
   return sd.acces === 'base' || (ref.spec !== undefined && sd.specsDeBase?.includes(ref.spec) === true) || deBaseParEffet(c, ref.id) || (inst?.advances ?? 0) > 0 || soeurAugmentee;
 }
 
@@ -344,7 +346,7 @@ export function refusNePeutTenter(c: Combatant, quoi: QuoiRefuse): RefusNonTenta
 /** Le personnage a-t-il AU MOINS UNE Augmentation dans `skillId` (spécialisation ciblée si `spec`) ?
  *  Prédicat d'éligibilité au SOUTIEN — LDB 12 l.195. Plus strict que `actorHasSkill` (simple présence). */
 export function hasSkillAdvance(c: Combatant, ref: RefDesignee): boolean {
-  return c.skills.some((s) => refCouvre(ref, s) && (s.advances ?? 0) >= 1);
+  return competencesTenues(c).some((s) => refCouvre(ref, s) && (s.advances ?? 0) >= 1);
 }
 
 /** `tester` possède-t-il un Trait psy à `aucunTestSocialEnvers` dont la Cible vise les groupes `targetGroups` : il ne

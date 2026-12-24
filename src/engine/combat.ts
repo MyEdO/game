@@ -43,6 +43,7 @@ import { bonus, bonusDeForce, bonusPassifDeForce, caracDeProfil, effectiveChar, 
 import { degatsDEnfoncement, woundsFromHit } from './woundsCalc';
 import { peutEtreEmpoigne } from './grapple';
 import { isInanimate, isObjet, isStructure, structureEnduranceMult, structureTaille, structureImmune, siegeMultiplier } from './structures';
+import { competencesTenues } from './competencesTenues';
 import { skillBaseValue, sujetEmploye, testValue, type TestDesigne } from './skills';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { getTestPolicy } from './testPolicy';
@@ -283,7 +284,7 @@ export function weaponSkillId(kind: 'melee' | 'distance'): 'corps-a-corps' | 'pr
 /** Spé du combattant qui couvre le Groupe de l'arme (`acceptableSpecs`), ses Augmentations et la conséquence du
  *  maniement qui l'ouvre ; `null` si aucune Spé du `skillId` de `kind` ne la couvre. */
 function matchGroupSpec(c: Combatant, weapon: Weapon, kind: 'melee' | 'distance', ctx: ContexteDuTest): { advances: number; spec: string; maniement?: ManiementRetenu } | null {
-  const matching = c.skills.filter((s) => s.id === weaponSkillId(kind));
+  const matching = competencesTenues(c).filter((s) => s.id === weaponSkillId(kind));
   for (const w of acceptableSpecs(c, weapon, ctx)) {
     const sk = matching.find((s) => s.spec === w.spec);
     if (sk) return { advances: sk.advances, spec: w.spec, maniement: w.maniement };
@@ -325,7 +326,7 @@ function combatSkillPick(c: Combatant, kind: 'melee' | 'distance', weapon: Weapo
   };
   // Arme inhabituelle non maîtrisée : carac brute (ACE 12 l.17-21).
   if (weapon && weaponUnmastered(c, weapon)) return groupeExige(weapon) ? sansAugmentation(weapon) : { charKey, advances: 0 };
-  const matching = c.skills.filter((s) => s.id === skillId);
+  const matching = competencesTenues(c).filter((s) => s.id === skillId);
   if (!weapon || !groupeExige(weapon)) {
     if (matching.length === 0) return { charKey, advances: 0 };
     const meilleure = Math.max(0, ...matching.map((s) => s.advances));

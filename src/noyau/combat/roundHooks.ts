@@ -29,6 +29,8 @@ import { suffocationTick } from '../../engine/suffocation';
 import { prendreEpreuvesDuCumul, tickTraumaEscalation } from '../../engine/trauma';
 import { clearPsychOf, refreshAllDefendedPsych } from '../../engine/psychology';
 import { zonesRoundTick } from '../monde/zones';
+import { smokeOf } from '../monde/combatGeometry';
+import { losClear } from '../monde/lineOfSight';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { purgeExpiredSummons } from '../summonFlow';
 import { applyTriggeredEffects, fireTriggers, jouerLIssueDuTest, sourcesDEtats, type IssueDuTest } from '../triggeredEffects';
@@ -437,14 +439,16 @@ export const TABLES = {
       },
     },
     {
-      id: 'zones-round-tick', // VDM 10 l.278, l.481 ; VDM 15 l.353 ; LDB 48 l.100
+      id: 'zones-round-tick', // VDM 10 l.278, l.481 ; VDM 15 l.353 ; LDB 48 l.100 ; EDOC 13 l.321-325
       phase: 'onRoundEnd',
       order: 77, // avant la Suffocation du Round, qu'une zone peut poser sur ses occupants. VDM 09 l.299
       run: ({ get, set, battle, sink }) => {
+        const { scene, catalogue } = get();
+        const fumees = smokeOf(battle);
         zonesRoundTick(battle.zones, battle.combatants, (occupant, flow, ctx) => {
           routeTriggeredTest(get, set, occupant, ctx.caster ?? occupant, flow, { ...ctx, idNeuf: get().forgerUnId, rng: battleRng(), now: get().gameTime }, true);
           return drainPendingLog(get, set).map((e) => e.entree);
-        }, get().catalogue, get().scene).forEach((t) => sink(t.entree, t.combatant));
+        }, catalogue, scene, (c, p) => !!scene && !!c.pos && losClear(scene, c.pos, p, fumees, catalogue)).forEach((t) => sink(t.entree, t.combatant));
       },
     },
     {

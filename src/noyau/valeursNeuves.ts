@@ -279,6 +279,10 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'nourrirLesSiens': return { op: 'nourrirLesSiens', autres: 1, milieux: [''], outils: [''] };
     case 'weatherWard': return { op: 'weatherWard' };
     case 'deathWard': return { op: 'deathWard' };
+    case 'auCavalier': return { op: 'auCavalier', flow: { kind: 'sequence', etapes: [] } };
+    case 'desarconner': return { op: 'desarconner' };
+    case 'critiqueFatal': return { op: 'critiqueFatal' };
+    case 'soulever': return { op: 'soulever', metres: 2 };
     case 'conditionWard': return { op: 'conditionWard', etats: [''] };
     case 'damageArmour': return { op: 'damageArmour', material: 'cuir' };
     case 'damageWornGear': return { op: 'damageWornGear' };
