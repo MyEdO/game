@@ -67,8 +67,8 @@ const longueur = (valeur: string): string | null => {
   return lue && Number(lue[1]) > 0 ? `${Number(lue[1])}${(lue[2] ?? 'px').toLowerCase()}` : null;
 };
 
-/** Le refus d'un `svg` qui n'est pas un document `<svg …>…</svg>` nu (sans `<metadata>`, sans attribut `id`, sans espace
- *  de noms préfixé) ou qui sort de son `repere`, `null` sinon. Un repère de `REPERES` ou un cadre calculé
+/** Le refus d'un `svg` qui n'est pas un document `<svg …>…</svg>` nu (sans `<metadata>`, sans attribut `id` ni
+ *  `class`, sans espace de noms préfixé) ou qui sort de son `repere`, `null` sinon. Un repère de `REPERES` ou un cadre calculé
  *  (`CadreDeRepere`, `cadreDeLaCoque`) est un `viewBox` exact ; celui d'un
  *  emblème, un `viewBox` carré à taille intrinsèque carrée : `width` et `height`, chacun remplacé à défaut par le côté du
  *  `viewBox`, la taille que l'hôte Godot rastérise (`hotes/godot/pont/CONTRAT.md`, « Atelier 3D »). */
@@ -78,6 +78,7 @@ export function refusDeSvg(svg: string, repere: Repere | CadreDeRepere): string 
   if (!ouverture || !corps.endsWith('</svg>')) return 'n’est pas un document « <svg …>…</svg> »';
   if (/<metadata\b/.test(corps)) return 'porte un bloc <metadata>, document nu attendu';
   if (/\sid\s*=/.test(corps)) return 'porte un attribut id, document nu attendu';
+  if (/\sclass\s*=/.test(corps)) return 'porte un attribut class, document nu attendu';
   const prefixe = /\sxmlns:([\w.-]+)\s*=/.exec(corps);
   if (prefixe) return `déclare l’espace de noms « ${prefixe[1]} », document nu attendu`;
   const valeur = attribut(ouverture[0], 'viewBox');

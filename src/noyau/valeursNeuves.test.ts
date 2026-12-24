@@ -90,7 +90,7 @@ const CAT = catalogueDeTest({
     types: [{ id: 'test-du-banc', label: 'Test du banc', roles: [ROLE], essential: { id: ROLE }, source }],
   },
   'crew-morale.json': {
-    id: 'moral-de-l-atelier', type: 'crew-morale', label: 'Moral de l’atelier', jauge: { id: 'moral-d-equipage' }, paies: [], circonstances: [],
+    id: 'moral-de-l-atelier', type: 'crew-morale', label: 'Moral de l’atelier', jauge: { id: 'moral-d-equipage' }, paies: [], circonstances: [], encadrement: { officier: { id: PROFIL }, paliers: [{ min: null, max: null }] },
   },
   'stakes.json': [{
     id: 'test-etendu', type: 'stakes', label: 'Test étendu du banc', cascade: 'flux', form: 'descripteur', template: 'Achever le travail.', source,

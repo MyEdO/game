@@ -9,7 +9,8 @@ import { auNomFixe, sceneEditee, type Equipe, type SceneEntity, type SessionDEdi
 /** Un PNJ à poser, et combien de fois. */
 export interface APoser { entite: SceneEntity; fois: number }
 type Case = { x: number; y: number };
-/** Où poser : la case d'ancrage, dans la session et la rencontre `combat`, des PNJ du camp `camp`. */
+/** Où poser : la case d'ancrage, sur la couche éditée de la session et dans la rencontre `combat`, des PNJ du camp
+ *  `camp`. */
 export type Ancrage = (s: SessionDEdition, combat: string | null, camp: Equipe) => Case | undefined;
 
 /** Les cases dont `s` montre les personnages de l'autre camp que `camp` dans la rencontre `combat`, ou, sans lui, le
@@ -29,11 +30,11 @@ const ECART = 8;
  *  en case, puis plus loin. */
 export const faceALAutreCamp: Ancrage = (s, combat, camp) => {
   const vue = sceneEnJeu(sceneEditee(s), s.catalogue);
-  const face = enFace(s, combat, camp).filter((p) => (p.z ?? 0) === s.z).map((p) => ({ p, tient: tientDebout(vue, p, new Set(), s.catalogue) }));
+  const face = enFace(s, combat, camp).map((p) => ({ p, tient: tientDebout(vue, p, new Set(), s.catalogue) }));
   const portee = Math.max(vue.dimensions.w, vue.dimensions.h);
   const ecarts = [...Array.from({ length: ECART }, (_, i) => ECART - i), ...Array.from({ length: Math.max(0, portee - ECART) }, (_, i) => ECART + 1 + i)];
   for (const ecart of ecarts) for (const { p, tient } of face) {
-    const trouvee = premiereCaseEnAnneaux(p, ecart, ecart, (x, y) => tient(x, y) && face.every((f) => chebyshev({ x, y }, f.p) >= ecart));
+    const trouvee = premiereCaseEnAnneaux(p, ecart, ecart, (x, y) => tient(x, y, s.z) && face.every((f) => chebyshev({ x, y }, f.p) >= ecart));
     if (trouvee) return trouvee;
   }
   return undefined;
@@ -42,23 +43,38 @@ export const faceALAutreCamp: Ancrage = (s, combat, camp) => {
 /** Au plus près du coin nord-ouest de la carte. */
 export const auCoinNordOuest: Ancrage = (s, combat, camp) => {
   const vue = sceneEnJeu(sceneEditee(s), s.catalogue);
-  const face = enFace(s, combat, camp).find((p) => (p.z ?? 0) === s.z);
-  return face && premiereCaseEnAnneaux({ x: 0, y: 0 }, 0, Math.max(vue.dimensions.w, vue.dimensions.h), tientDebout(vue, face, new Set(), s.catalogue));
+  const [face] = enFace(s, combat, camp);
+  const tient = face && tientDebout(vue, face, new Set(), s.catalogue);
+  return tient && premiereCaseEnAnneaux({ x: 0, y: 0 }, 0, Math.max(vue.dimensions.w, vue.dimensions.h), (x, y) => tient(x, y, s.z));
 };
 
+/** Les couches où poser le camp `camp` dans `s`, ponts des navires compris : d'abord les plus proches de l'étage de
+ *  l'autre camp (`enFace`). */
+function etagesDuCamp(s: SessionDEdition, combat: string | null, camp: Equipe): number[] {
+  const depuis = enFace(s, combat, camp)[0]?.z ?? 0;
+  return sceneEnJeu(sceneEditee(s), s.catalogue).layers.map((l) => l.z).sort((a, b) => Math.abs(a - depuis) - Math.abs(b - depuis));
+}
+
 /** La session `s` où chacun des PNJ `aPoser` est posé autant de fois qu'il le dit, au camp `camp` de la rencontre
- *  `combat`, née de la pose si elle est `null` ; les ids posés, la rencontre, et le refus de chaque pose manquée. Un PNJ
- *  dont aucun exemplaire ne tient laisse la session telle quelle. */
+ *  `combat`, née de la pose si elle est `null`, une couche pleine laissant la suite à la
+ *  prochaine (`etagesDuCamp`) ; les ids posés, la rencontre, et le refus de chaque pose manquée. Un PNJ dont aucun
+ *  exemplaire ne tient laisse la session telle quelle. */
 export function poser(s: SessionDEdition, aPoser: readonly APoser[], { combat, camp, ancrage }: { combat: string | null; camp: Equipe; ancrage: Ancrage }): { session: SessionDEdition; combat: string | null; ids: string[]; refus: string[] } {
   let session = s;
   let rencontre = combat;
   const ids: string[] = [];
   const refus: string[] = [];
   for (const { entite, fois } of aPoser) {
-    const posee = poserUnPnj(session, { entite, fois }, rencontre, camp, ancrage(session, rencontre, camp));
-    if (posee.ids.length) ({ session, combat: rencontre } = posee);
-    ids.push(...posee.ids);
-    if (posee.ids.length < fois) refus.push(`${auNomFixe(entite).label ?? entite.id} : posé ${posee.ids.length} fois sur ${fois}, faute de place`);
+    const poses: string[] = [];
+    for (const z of etagesDuCamp(session, rencontre, camp)) {
+      if (poses.length === fois) break;
+      const aLaCouche = editer(session, { geste: 'couche', z });
+      const posee = poserUnPnj(aLaCouche, { entite, fois: fois - poses.length }, rencontre, camp, ancrage(aLaCouche, rencontre, camp));
+      if (posee.ids.length) ({ session, combat: rencontre } = posee);
+      poses.push(...posee.ids);
+    }
+    ids.push(...poses);
+    if (poses.length < fois) refus.push(`${auNomFixe(entite).label ?? entite.id} : posé ${poses.length} fois sur ${fois}, faute de place`);
   }
   return { session, combat: rencontre, ids, refus };
 }

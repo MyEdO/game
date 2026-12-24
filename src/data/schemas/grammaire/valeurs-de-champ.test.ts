@@ -576,7 +576,7 @@ const NOMMES = [
   // `castPenalty.sort` (#5480) : le malus qui ne vise qu'un sort ouvert par un effet `sortOuvert`, Lustria 87 l.143.
   'ouvert',
   'ouvert|peuple',
-  'ouvrir|debaucher|menacer|subir',
+  'ouvrir|debaucher|menacer|frapper|subir',
   // `pourLaProchaineAventure` (`champsDuModExecute`, #5480) : pendant la prochaine aventure ou jusqu'à sa fin, LDB 23 l.124.
   'pendant|jusquALaFin',
   // `conduiteSchema` (#7020) : le but d'une étape d'Ambition que conduit une compagnie.
@@ -591,16 +591,19 @@ const NOMMES = [
   'pauvre|colombageModeste|colombageMarchand|pierreBourgeoise|pierreNoble',
   'naine|nordique',
   // `champsDesValeursDeMaison` : le genre, la couverture, la girouette, le remplissage et le motif d'ossature, les lucarnes, le modèle
-  // des fenêtres et des auvents, l'ornement du faîtage et le degré d'usure d'une maison marchande.
+  // des fenêtres et des auvents, l'ornement du faîtage, les rives, les cheminées, les appuis des étages et le degré d'usure d'une maison marchande.
   'roc|bastion|taudis|quais|artisan|dawi|villas|place|marchand',
   'planchesARecouvrement|tuiles',
   'cometeDoree|cometeBrunie',
   'mortar|fieldstone|clay|worn',
   'croixDeSaintAndre',
-  'hautesPointues',
+  'hautesPointues|rampantes',
   'abritee|breteche|pignon|balcon',
   'bardeaux',
-  'piques|crete',
+  'piques|crete|moulinet|epis',
+  'coyau',
+  'coudees',
+  'solives|consoles',
   'legere|forte',
   // `batimentSchema` (#7260) : la matière d'une cloison, et le battant d'une porte au départ.
   'mortar|worn|stone',
@@ -609,10 +612,12 @@ const NOMMES = [
   'poivriere|coupole|cheminee',
   // `batisseurSchema` : la nature d'une clôture.
   'mur|muret|pilierDeCloture',
-  // `variantesDAjout` : la matière d'une boîte et l'escalier de son accès, l'expression d'un mascaron, le montage d'une
+  // `variantesDAjout` : la matière d'une boîte et l'escalier de son accès, l'expression d'un mascaron, le modèle d'une applique et d'une traverse, le montage d'une
   // enseigne suspendue, le modèle d'une lanterne et du cadre d'une enseigne peinte, la découpe et l'orle d'une bannière murale, les parties d'un chantier.
   'stone',
   'comedie|tragedie',
+  'ancre|crane|toile|cordage|barreaux|planches|vitreBrisee|lierre|breche|fissure|levage',
+  'poutre|corde|linge',
   'potence|applique',
   'ronde|cage|fleuron',
   'moulure|fronton|volutes',

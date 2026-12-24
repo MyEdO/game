@@ -24,6 +24,7 @@ import { garanti } from '../lib/garanti';
 const NOUVELLE_CONCURRENCE = 15;
 const DEBAUCHER = 'debaucher-chez-un-concurrent';
 const INTIMIDER = 'intimider-un-concurrent';
+const FRAPPER = 'envoyer-ses-gros-bras';
 
 beforeEach(resetSceneRegistry);
 
@@ -51,11 +52,15 @@ function enInterlude(banc: Banc, reussi = true): Banc {
 const etapesDeTest = (banc: Banc) => banc.getState().pendingCascade?.participants.filter((e) => e.jet === 'test').length ?? 0;
 const ouvert = (monte?: Parameters<typeof monter>[0]) => enInterlude(monter(monte));
 const evenement = (banc: Banc) => jouerOps(banc, [{ op: 'rangeeDeTable', table: { id: 'evenements-d-entreprise' }, valeur: NOUVELLE_CONCURRENCE }]);
-/** Joue l'Activité `id` du patron, son Test réussi ou raté à `sl` DR. */
-function pratiquer(banc: Banc, id: string, sl: number, reussi = true): Banc {
+/** Lance l'Activité `id` du patron, son Test réussi ou raté à `sl` DR, jusqu'au premier dé qu'elle demande ensuite. */
+function lancer(banc: Banc, id: string, sl: number, reussi = true): void {
   const { flow } = garanti(activityById(id, CATALOGUE), id, 'Activité');
   runFlow(banc.getState, banc.setState, garanti(flow, id, 'Flow de l’Activité'), id, { heroId: PATRON });
   confirmerLeTestDuFlow(banc, reussi, sl);
+}
+/** Joue l'Activité `id` du patron jusqu'au bout. */
+function pratiquer(banc: Banc, id: string, sl: number, reussi = true): Banc {
+  lancer(banc, id, sl, reussi);
   draineCascade(banc.getState, 50, () => 1);
   return banc;
 }
@@ -137,6 +142,15 @@ describe('lui prendre ses gens (maison)', () => {
     expect([etat(forge), ouverte(forge, INTIMIDER)]).toEqual([null, false]);
     enInterlude(forge);
     expect(Object.values(forge.getState().entreprises)[0].suites).toBeUndefined();
+  });
+  it('frappés par des gros bras, un cinquième par DR ; le chef répond du délit, réussi ou non (MyEdO/game#7728)', () => {
+    const apres = (sl: number, reussi: boolean) => {
+      const clan = evenement(ouvert({ sorte: CLAN, niveau: 2, marques: [{ id: 'novices', compte: 6 }, { id: 'freres', compte: 6 }] }));
+      const sansGang = ouverte(clan, FRAPPER);
+      lancer(clan, FRAPPER, sl, reussi);
+      return [sansGang, etat(clan), clan.getState().party.find((h) => h.id === PATRON)?.casier?.gravite];
+    };
+    expect([apres(2, true), apres(-1, false)]).toEqual([[false, [2, { novices: 1, freres: 6 }], 'grave'], [false, [2, { novices: 6, freres: 6 }], 'grave']]);
   });
   it('une Entreprise fermée n’engage personne', () => {
     const banc = evenement(ouvert({ niveau: 2, marques: PLEINE }));

@@ -2,9 +2,10 @@
 import { z } from 'zod';
 import { structureDuDomaine } from './interne/domaine';
 import { facteurDeLaJaugeSchema } from './jauge';
-import { nommerChamps, nommerNoeud } from './meta';
+import { listeSansCle } from './liste-sans-cle';
+import { metaDesChamps, nommerChamps, nommerNoeud } from './meta';
 import { ref } from './ref';
-import { enumNomme } from './valeurs';
+import { enumNomme, plageOuverteSchema } from './valeurs';
 
 const facteur = { facteur: { label: 'Facteur', texte: { regime: 'technique' } } } as const;
 const admission = { raison: 'ce que le bord fait au Moral d’équipage : seul `crew-morale.json` le porte', ticket: 7488 };
@@ -41,4 +42,19 @@ export const circonstanceSchema = structureDuDomaine(nommerChamps(z.strictObject
 }), {
   fait: { label: 'Constat' },
   ...facteur,
+}), admission);
+
+/** Combien de membres d'équipage mène chaque officier, arrondi au-dessus, et le facteur que ce nombre suscite, s'il en suscite un. MDG 14 l.154, l.169, l.179 */
+const palierDEncadrementSchema = structureDuDomaine(nommerChamps(z.strictObject({ ...plageOuverteSchema.shape, facteur: facteurDeLaJaugeSchema.optional() }), {
+  ...metaDesChamps(plageOuverteSchema, { exigees: true }),
+  ...facteur,
+}), admission);
+
+/** Les officiers du bord, et ce que leur nombre fait au Moral. MDG 14 l.143, l.154, l.169, l.179 */
+export const encadrementSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  officier: ref('creature'),
+  paliers: listeSansCle(z.array(palierDEncadrementSchema)),
+}), {
+  officier: { label: 'Profil d’officier', hint: 'Un inscrit dont le rôle prend ce profil est un officier' },
+  paliers: { label: 'Membres d’équipage par officier', hint: 'D’un seul tenant ; un palier sans facteur ne suscite rien' },
 }), admission);
