@@ -4,12 +4,12 @@ import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { dansLeContour, seCoupent } from '../../geometry/contour';
-import { atelierDuMonde, decorsDuBati } from '../../noyau/monde/bati/atelierDuMonde';
+import { atelierDuMonde } from '../../noyau/monde/bati/atelierDuMonde';
 import { battantDePorte, battantsOuverts, vantauxDePorte } from '../../noyau/monde/bati/charniere';
 import { maisonsVoisines, signalementsDuBatiment } from '../../noyau/monde/batiment/verifications';
 import { EYE_H } from '../../noyau/monde/relief';
 import type { Scene } from '../../noyau/monde/scene';
-import { obstaclesDesDecors } from '../../noyau/monde/volume/partsDesCases';
+import { decorsDuBati, obstaclesDesDecors } from '../../noyau/monde/volume/passagesDuCorps';
 import { lireVille, scenarioDeVille } from './ville';
 
 const cat = catalogueDuProcessus();

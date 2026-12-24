@@ -10,9 +10,6 @@ import type { Emprise } from '../scene';
 import { jugerSousCatalogue } from '../../../data/schemas/catalogue/references';
 import {
   empriseSchema,
-  encombrementDHabillage,
-  encombrementDePorte,
-  type HabillageDeMur,
   MODELES_D_APPLIQUE,
   type ModeleDApplique,
   MODELES_DE_FENETRE,
@@ -22,11 +19,12 @@ import {
   type ModeleDePortail,
   type ModeleDePorte,
 } from '../../../data/schemas/grammaire/bati';
-import { obstaclesDesDecors } from '../volume/partsDesCases';
+import { encombrementDHabillage, encombrementDePorte, type HabillageDeMur } from '../../../data/schemas/grammaire/encombrementDesAjouts';
+import { decorsDuBati, obstaclesDesDecors } from '../volume/passagesDuCorps';
 import { posesDesDecors } from '../volume/volume';
 import { poseDesAppliques } from './appliques';
 import { atelierDeBati, type LotDeBati } from './atelier';
-import { atelierDuMonde, atelierDuMorceau, decorsDuBati, ebaucheDuMorceau, reunirLeBati, type BatiDUnMorceau } from './atelierDuMonde';
+import { atelierDuMonde, atelierDuMorceau, ebaucheDuMorceau, reunirLeBati, type BatiDUnMorceau } from './atelierDuMonde';
 import { poserArchesFluviales } from './archesFluviales';
 import { tourellesAGravir } from './escaliersDuBati';
 import { poseDesAuvents, poseDesEnseignesPeintes, poseDesLanternes } from './garnitures';
@@ -263,6 +261,19 @@ describe('la silhouette d’une maison', () => {
     expect(Math.hypot(x - 15, z - 14)).toBeGreaterThan(1);
     expect(fut(tour(true))).toBe(fut(tour(false)));
   });
+  it('bâtit la tourelle d’une maison de pierre en pierre, celle d’une maison à pans de bois en bois', () => {
+    const fut = (plus: Partial<Maison>, mat: string) => sommets(batie({ tourelles: [{ x: 15 / m, y: 14 / m, rayonM: 1.6, futM: 6, flecheM: 5 }], ...plus }), mat)
+      .filter(([, y]) => y > 6.72 + 4 && y < 6.72 + 5.9).length;
+    expect(fut({ genre: 'roc' }, 'ashlar')).toBeGreaterThan(fut({}, 'ashlar'));
+    expect(fut({}, 'mortar')).toBeGreaterThan(fut({ genre: 'roc' }, 'mortar'));
+  });
+  it('tourne la figure dorée d’une coupole vers son lacet, au-dessus d’elle', () => {
+    const coupole = (plus = {}) => batie({ tourelles: [{ x: 15 / m, y: 14 / m, rayonM: 2, futM: 3, flecheM: 4, coiffe: 'coupole', ...plus }] });
+    const cime = Math.max(...sommets(coupole()).map((p) => p[1]));
+    const bec = (lacetDeLaFigure: number) => sommets(coupole({ couronnement: 'griffon', lacetDeLaFigure }), 'flat').filter(([, y]) => y > cime + 0.2);
+    expect(Math.max(...bec(90).map(([x]) => x)) - 15).toBeCloseTo(15 - Math.min(...bec(270).map(([x]) => x)), 2);
+    expect(Math.max(...bec(90).map(([x]) => x))).toBeGreaterThan(Math.max(...bec(270).map(([x]) => x)));
+  });
   it('dresse une croix à chaque bout de son faîte', () => {
     const cime = Math.max(...sommets(batie({}), 'iron').map(([, y]) => y));
     const croix = sommets(batie({ faitage: 'epis' }), 'iron').filter(([, y]) => y > cime + 0.02);
@@ -295,7 +306,7 @@ describe('les détails d’une façade', () => {
   });
   const jugee = (...ajouts: NonNullable<Emprise['ajouts']>) => jugerSousCatalogue(cat, () => empriseSchema.safeParse(maison('logis', rectangle(10, 10, 20, 18), ajouts))).success;
   it('condamnent ou usent une fenêtre, mais une ancre ne la couvre pas', () => {
-    const fenetre = { type: 'fenetre' as const, cote: 0, x: 0, y: 2, z: 0, w: 0.8, h: 1.2, couleur: '#584333', graine: 1, volets: false };
+    const fenetre = { type: 'fenetre' as const, cote: 0, x: 0, y: 2, z: 0, w: 0.8, h: 1.2, couleur: '#584333', graine: 1 };
     for (const modele of ['planches', 'barreaux', 'vitreBrisee', 'lierre', 'breche', 'fissure', 'colonne'] as const) expect(jugee(fenetre, { type: 'applique', modele, cote: 0, ...pose }), modele).toBe(true);
     for (const modele of ['ancre', 'crane', 'toile', 'cordage', 'levage', 'feuillage', 'tronc', 'guirlande', 'contrefort', 'arcature', 'fronton', 'comete'] as const) expect(jugee(fenetre, { type: 'applique', modele, cote: 0, ...pose }), modele).toBe(false);
   });
@@ -395,16 +406,16 @@ describe('les modèles de porte', () => {
 });
 
 describe('les habillages d’un mur', () => {
-  const fenetre = { type: 'fenetre', cote: 0, x: 0, y: 1.7, z: 0.1, w: 1.1, h: 1.4, couleur: '#584333', graine: 3, volets: true } as const;
+  const fenetre = { type: 'fenetre', cote: 0, x: 0, y: 1.7, z: 0.1, w: 1.1, h: 1.4, couleur: '#584333', graine: 3, volets: 'ouverts' } as const;
   const lanterne = { type: 'lanterne', cote: 0, x: 0, y: 2.2, z: 0.1 } as const;
   const enseigne = { type: 'enseignePeinte', cote: 0, x: 0, y: 3, z: 0.1, w: 2.4, h: 0.5, texte: 'ESSAI', couleur: '#583522' } as const;
   type Atelier = ReturnType<typeof atelierDeBati>;
   const poses: [string, HabillageDeMur, Parameters<typeof encombrementDHabillage>[1], (a: Atelier) => void][] = [
-    ...[undefined, ...Object.keys(MODELES_DE_FENETRE) as ModeleDeFenetre[]].flatMap((fenetres) => ([false, true] as const).map((cintree): (typeof poses)[number] =>
-      [`fenêtre ${fenetres ?? 'nue'}${cintree ? ' cintrée' : ''}`, { ...fenetre, cintree }, { fenetres }, (a) => {
-        const { x, y, z, w, h, graine, volets } = fenetre;
+    ...[undefined, ...Object.keys(MODELES_DE_FENETRE) as ModeleDeFenetre[]].flatMap((fenetres) => ([false, true] as const).flatMap((cintree) => (['ouverts', 'clos'] as const).map((volets): (typeof poses)[number] =>
+      [`fenêtre ${fenetres ?? 'nue'}${cintree ? ' cintrée' : ''} aux volets ${volets}`, { ...fenetre, cintree, volets }, { fenetres }, (a) => {
+        const { x, y, z, w, h, graine } = fenetre;
         poseDesFenetres(a)[cintree ? 'fenetreCintree' : 'windowAt'](x, y, z, w, h, 0x584333, graine, volets, fenetres);
-      }])),
+      }]))),
     ...(['ronde', 'cage', 'fleuron'] as const).map((modele): (typeof poses)[number] =>
       [`lanterne ${modele}`, { ...lanterne, modele }, {}, (a) => poseDesLanternes(a)(0, 2.2, 0.1, modele)]),
     ...(['moulure', 'fronton', 'volutes'] as const).map((cadre): (typeof poses)[number] =>
@@ -479,7 +490,7 @@ describe('poserArchesFluviales', () => {
 });
 
 describe('modifierContour', () => {
-  const etage = { type: 'fenetre', cote: 0, y: 4.5, z: 0.1, w: 1, h: 1.26, couleur: '#584333', graine: 1, volets: false } as const;
+  const etage = { type: 'fenetre', cote: 0, y: 4.5, z: 0.1, w: 1, h: 1.26, couleur: '#584333', graine: 1 } as const;
   const enseigne = { type: 'enseignePeinte', cote: 0, x: -3.5, y: 3, z: 0.1, w: 1.32, h: 0.54, texte: 'AUX ESSAIS', couleur: '#583522' } as const;
   const retoucher = (ajouts: Emprise['ajouts'], points: number[][]) => modifierContour(maison('m', rectangle(0, 0, 10, 8), ajouts), enCases(points), rep);
 
@@ -686,6 +697,17 @@ describe('les morceaux du bâti', () => {
     etendue(ebauche).forEach((v, i) => expect(Math.abs(v - etendue(detail.lots)[i])).toBeLessThan(1));
     const seule = ebaucheDuMorceau([scene, decors, [], new Set(['m1', 'm2'])], detail.portes);
     expect(etendue(seule)[1]).toBeLessThan(etendue(ebauche)[1] - 5);
+  });
+
+  it('montrent de loin les volets clos d’une fenêtre, et jamais sa vitre', () => {
+    const matieres = (volets?: 'clos') => {
+      const logis = maison('logis', rectangle(10, 10, 20, 18), [3, 5, 7].map((x, graine) => ({ type: 'fenetre', cote: 0, x: x - 5, y: 1.5, z: 0.1, w: 0.9, h: 1.2, couleur: '#584333', graine, volets })));
+      Object.assign(logis.batisseur!, { fenetresManuelles: true });
+      const scene = sceneDe(40, [logis]);
+      return new Set(ebaucheDuMorceau([scene, decorsDuBati(scene, cat)], []).map((l) => l.mat).filter((mat) => ['flat', 'glow', 'worn'].includes(mat)));
+    };
+    expect(matieres().has('worn')).toBe(false);
+    expect([...matieres('clos')]).toEqual(['worn']);
   });
 
   it('bâtissent par parts l’îlot bâti d’un coup', () => {
