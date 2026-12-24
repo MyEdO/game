@@ -1541,7 +1541,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'poserDesQualites':
       if (o.auChoix) return t(o.auChoix === 'atout' ? 'codex.op.qualite.pose.atoutAuChoix' : 'codex.op.qualite.pose.defautAuChoix');
       return o.qualites?.length ? t('codex.op.qualite.pose', { qualites: o.qualites.map((q) => qualityRefLabel(q, cat)).join(', ') + cibleLisible(o.cible) }) + (o.jours === undefined ? '' : t('codex.op.qualite.pose.jours', { n: humanizeFormula(o.jours, cat) })) : t('codex.op.qualite.pose.aCacher');
-    case 'objetPerdu': return t(`codex.op.objetPerdu.${o.tirage}`, { enc: o.encGarde ?? 0, peuple: o.peuple ? refLabel('groups', o.peuple, undefined, cat) : '' });
+    case 'objetPerdu': return t(o.parmi ? `codex.op.objetPerdu.${o.parmi}` : `codex.op.objetPerdu.${o.tirage}`, { enc: o.encGarde ?? 0, peuple: o.peuple ? refLabel('groups', o.peuple, undefined, cat) : '' });
     case 'failliteBancaire': return t('codex.op.failliteBancaire');
     case 'coutDActivite': return t('codex.op.coutDActivite', { activites: activitesVisees(o.activites, cat), n: avecSigne(o.delta), s: plural(o.delta, '', 's') }) + porteeDIntermede(o);
     case 'modificateurDuMarche': return [
@@ -1648,8 +1648,8 @@ export const dureeDeLaFeuille = (e: EffectOp, cat: Catalogue = catalogueDuProces
   (e.pendantJours === undefined ? '' : ` (${t('codex.op.pendantJours', { n: humanizeFormula(e.pendantJours, cat), s: plural(e.pendantJours, '', 's') })})`);
 
 /** Ce qu'un nœud `test` ajoute au nom de son Test : l'auteur qui le jette (`jeteur`) et le DR exigé (`requireSL`). #7491 */
-export const precisionsDuJet = ({ jeteur, requireSL }: Pick<FlowTest, 'jeteur' | 'requireSL'>): string =>
-  `${jeteur ? t('codex.flow.jetDeLAuteur') : ''}${requireSL ? t('codex.flow.jetAuDR', { n: requireSL }) : ''}`;
+export const precisionsDuJet = ({ jeteur, requireSL, opposed }: Pick<FlowTest, 'jeteur' | 'requireSL' | 'opposed'>, cat: Catalogue): string =>
+  `${jeteur ? t('codex.flow.jetDeLAuteur') : ''}${requireSL ? t('codex.flow.jetAuDR', { n: requireSL }) : ''}${opposed?.attackerSL !== undefined ? t('codex.flow.drDeLAttaquant', { n: humanizeFormula(opposed.attackerSL, cat) }) : ''}${opposed?.drCible ? t('codex.flow.opposeEtendu', { n: opposed.drCible }) : ''}`;
 
 /** Effet MÉCANIQUE d'un Flow en prose JOUEUR — « Si {condition}, {conséquence}. » / « Jet de … : en cas
  *  de réussite … ». Switch EXHAUSTIF sur les kinds de Flow (never en default). SOURCE UNIQUE joueur. */
@@ -1669,11 +1669,11 @@ export function humanizeFlow(f: Flow, etats: readonly EtatDeclare[], cat: Catalo
       const who = testSkillLabel(f.test, cat) ?? t('codex.flow.unTest');
       // lecture déclarée : la fiche Codex dit la Condition d'accès authorée
       const { gate } = f.test;
-      const sujet = `${deElide(who)}${precisionsDuJet(f.test)}${gate ? t('codex.flow.jetGate', { cond: humanizeCondition(gate, etats, false, cat) }) : ''}`;
+      const sujet = `${deElide(who)}${precisionsDuJet(f.test, cat)}${gate ? t('codex.flow.jetGate', { cond: humanizeCondition(gate, etats, false, cat) }) : ''}`;
       return t(f.test.opposed ? 'codex.flow.jetOppose' : f.test.interlocuteur ? 'codex.flow.jetDeLInterlocuteur' : f.test.chacun ? `codex.flow.jetChacun.${f.test.chacun}` as const : 'codex.flow.jet', { sujet, ok: humanizeFlow(f.reussite, etats, cat) || t('codex.flow.rien'), ko: humanizeFlow(f.echec, etats, cat) || t('codex.flow.rien') });
     }
     case 'choix': {
-      return t('codex.flow.choix', { invite: f.invite, options: optionsDites(f.options).map((o) => {
+      return t(f.par ? 'codex.flow.choixDeLaCible' : 'codex.flow.choix', { invite: f.invite, options: optionsDites(f.options).map((o) => {
         const effet = o.flow ? humanizeFlow(o.flow, etats, cat) : '';
         return t(effet ? 'codex.flow.choix.option' : 'codex.flow.choix.option.muette', {
           label: o.label, effet,
@@ -1685,6 +1685,7 @@ export function humanizeFlow(f: Flow, etats: readonly EtatDeclare[], cat: Catalo
     }
     case 'repartition': return t('codex.flow.repartition', { ...repartitionDite(f, etats, cat), effet: f.effets ? humanizeFlow(f.effets, etats, cat) : t('codex.flow.repartition.effetsDuSort') });
     case 'pourChaque': return t(f.aPortee ? 'codex.flow.pourChaque.aPortee' : 'codex.flow.pourChaque', { faire: humanizeFlow(f.faire, etats, cat) || t('codex.flow.rien') });
+    case 'repeter': return t('codex.flow.repeter', { n: humanizeFormula(f.fois, cat), faire: humanizeFlow(f.faire, etats, cat) || t('codex.flow.rien') });
   }
   return assertNever(f);
 }

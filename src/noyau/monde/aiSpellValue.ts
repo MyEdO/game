@@ -91,6 +91,7 @@ import {
   issuesDuFlow,
   repartitionHorsDuLancer,
   seChoisitDOffice,
+  passagesDuFlow,
   walkFlow,
   type BrancheOuverte,
   type FlowTest,
@@ -104,6 +105,7 @@ import { GENERIC_DUMMY, opIsBeneficial, opIsDamage, opIsHostileControl, spellIsO
 import {
   combatConditionCtx,
   optionsAdmises,
+  reponseDeLaCible,
   projectileFrappe,
 } from '../combat/flowEval';
 import type { faitsDuLieu } from '../faitsDuLieu';
@@ -328,6 +330,12 @@ function opsSurLaCible(caster: Combatant, cible: Combatant, effets: FlowDeSort |
   return spellOps(reecrireFlow(effets, brancheOuverte(combatConditionCtx(cible, { caster, catalogue: cat }, lieu), cat)), 'target');
 }
 
+/** Le sort de `caster`, chaque corps répété de ses effets joué autant de fois que l'attendent les DR `drs`. #6231 */
+function sortDeplie(caster: Combatant, spell: SpellData, cat: Catalogue, drs: DrsDuCtx): SpellData {
+  if (!spell.effects || walkFlow(spell.effects, (n) => (n.kind === 'repeter' ? 'stop' : undefined))) return spell;
+  return { ...spell, effects: reecrireFlow(spell.effects, (n) => (n.kind === 'repeter' ? { kind: 'sequence', etapes: passagesDuFlow(n, valeurAuDR(n.fois, caster, drs, cat)) } : n)) };
+}
+
 /** La branche qu'ouvre `cc` à un `si`, tout autre nœud tel quel. */
 const brancheOuverte = (cc: ConditionCtx, cat: Catalogue) => (f: FlowDeSort): FlowDeSort =>
   f.kind === 'si' ? (evalCondition(f.condition, cc, cat) ? f.alors : f.sinon ?? EMPTY_FLOW) : f;
@@ -348,7 +356,7 @@ function malDuDieu(caster: Combatant, cible: Combatant, spell: SpellData, ctx: O
  */
 export function expectedSpellOutput(caster: Combatant, target: Combatant | null, spell: SpellData, cat: Catalogue, drs: DrsDuCtx = drsMedians(cat)): number {
   let total = missileComponent(caster, target, spell, cat, drs);
-  for (const op of spellOps(spell.effects, 'target')) total += damageOpOutput(op, caster, target, cat, drs);
+  for (const op of spellOps(sortDeplie(caster, spell, cat, drs).effects, 'target')) total += damageOpOutput(op, caster, target, cat, drs);
   return total;
 }
 
@@ -360,7 +368,7 @@ export function expectedSpellOutput(caster: Combatant, target: Combatant | null,
  * HORS `on:caster` (effets du lanceur, pas un mal à la cible) et hors escompte de réussite (l'appelant ×landProb).
  */
 export function spellTargetHarm(caster: Combatant, target: Combatant, spell: SpellData, cat: Catalogue = catalogueDuProcessus(), drDOption: number = MED_DR, lieu?: Lieu): number {
-  const { effects } = sortDecide(caster, spell, [target], { refEnemy: null, horizon: 1, catalogue: cat, drDOption });
+  const { effects } = sortDecide(caster, sortDeplie(caster, spell, cat, drsAttendus({ drDOption, catalogue: cat })), [target], { refEnemy: null, horizon: 1, catalogue: cat, drDOption });
   return missileComponent(caster, target, spell, cat, drsAttendus({ drDOption, catalogue: cat })) + harmOfOps(caster, target, opsSurLaCible(caster, target, effects, cat, lieu), cat, undefined, drDOption);
 }
 
@@ -549,8 +557,9 @@ const chanceEnMelee = (auteur: Combatant, cible: Combatant, cat: Catalogue): num
  *  à l'auteur, approchée (`chanceDeLOppose`). */
 function chanceDuTest(ft: FlowTest, jeteur: Combatant, auteur: Combatant, difficulty: Difficulty, cat: Catalogue): number {
   if (ft.opposed) {
-    const { attacker, attackerSkill } = ft.opposed;
-    return chanceDeLOppose(testValue(jeteur, ft, undefined, cat), testValue(auteur, { characteristic: attacker, skill: attackerSkill ? { id: attackerSkill } : undefined }, undefined, cat));
+    const { attacker, attackerSkill, attackerSL } = ft.opposed;
+    const accorde = attackerSL === undefined ? 0 : 10 * valeurAuDR(attackerSL, auteur, drsMedians(cat), cat);
+    return chanceDeLOppose(testValue(jeteur, ft, undefined, cat), testValue(auteur, { characteristic: attacker, skill: attackerSkill ? { id: attackerSkill } : undefined }, undefined, cat) + accorde);
   }
   const penalite = combatTestPenalty(jeteur, { characteristic: effectiveSkillCharKey(jeteur, ft, undefined, cat) }, cat);
   const policy = getTestPolicy(cat);
@@ -568,6 +577,7 @@ function branchesAttendues(n: Exclude<NoeudABranches, { kind: 'pourChaque' | 're
     };
     return [{ flow: optionsAdmises(n.options, auteur, cible, cat).find(payable)?.flow, poids: 1 }];
   }
+  if (n.kind === 'repeter') return [{ flow: { kind: 'sequence', etapes: passagesDuFlow(n, valeurAuDR(n.fois, auteur, drsMedians(cat), cat)) }, poids: 1 }];
   const cc = combatConditionCtx(cible, { caster: auteur, catalogue: cat });
   if (n.kind === 'si') return [{ flow: evalCondition(n.condition, cc, cat) ? n.alors : n.sinon, poids: 1 }];
   const jeteur = jeteurDuTest(n.test, cible, auteur);
@@ -779,11 +789,13 @@ export function meilleureOption<O>(caster: Combatant, options: readonly O[], flo
   return garanti(maxBy(options, valeur)?.item ?? options[0], 'choix', 'option ouverte');
 }
 
-/** Les effets `flow`, chaque nœud `choix` réduit à la meilleure de ses options admises. */
+/** Les effets `flow`, chaque nœud `choix` réduit à la meilleure de ses options admises, ou à celle que prend la cible qui le tranche. */
 function effetsDecides<F extends FlowDeSort>(caster: Combatant, flow: F | undefined, sujets: readonly Combatant[], ctx: OpEvalCtx): F | undefined {
-  return flow && reecrireFlow(flow as FlowDeSort, (n) => (n.kind === 'choix'
-    ? meilleureOption(caster, optionsAdmises(n.options, caster, sujets[0], catalogueDu(ctx)), (o) => o.flow, sujets, ctx).flow ?? EMPTY_FLOW
-    : n)) as F;
+  return flow && reecrireFlow(flow as FlowDeSort, (n) => {
+    if (n.kind !== 'choix') return n;
+    const admises = optionsAdmises(n.options, caster, sujets[0], catalogueDu(ctx));
+    return (n.par && sujets[0] ? reponseDeLaCible(admises, caster, sujets[0]) : meilleureOption(caster, admises, (o) => o.flow, sujets, ctx)).flow ?? EMPTY_FLOW;
+  }) as F;
 }
 
 /** Le sort `spell` sous les décisions de `caster` sur `sujets` (`effetsDecides`). */
@@ -795,8 +807,9 @@ const sortDecide = (caster: Combatant, spell: SpellData, sujets: readonly Combat
  * oppositionDiscount`. Route chaque op par son `on` (`caster` → le lanceur ; `target` → le(s) sujet(s)
  * du placement). Pour une ZdE, somme sur `covered`. PUR, déterministe.
  */
-export function spellActionValue(caster: Combatant, spell: SpellData, placement: SpellPlacement, ctx: SpellEvalCtx): number {
+export function spellActionValue(caster: Combatant, sort: SpellData, placement: SpellPlacement, ctx: SpellEvalCtx): number {
   const cat = catalogueDu(ctx);
+  const spell = sortDeplie(caster, sort, cat, drsAttendus(ctx));
   const opCtx: OpEvalCtx = { ...ctx, catalogue: cat, sourceSpellId: spell.id };
   const targetSubjects = placement.kind === 'self' ? [caster]
     : placement.kind === 'unit' ? [placement.subject]

@@ -26,7 +26,7 @@ import { degatsDeChute } from './movement';
 import { mainDuBras } from './localisations';
 import { brasPresents } from './localisationDuCoup';
 import { garanti } from '../lib/garanti';
-import { armeDeLaMain, chargeLArme, itemFromGive, objetsAPrix } from './items';
+import { armeDeLaMain, chargeLArme, itemFromGive, objetsAuTirage } from './items';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import type { TrappingResolver } from '../data/schemas/trappings.types';
 import type { GenreDeDeuxJets } from './combatFeatures/types';
@@ -592,9 +592,9 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
   },
   // VDM 11 l.273
   push: (o) => (o.direction === 'auHasard' ? [{ champ: 'direction', spec: { n: 1, sides: DIR8_ORDER.length }, libelle: t('op.poussee.deCap') }] : []),
-  // CRB 047 l.69
+  // CRB 047 l.69 ; Lustria 53 l.73
   objetPerdu: (o, target, ctx) => {
-    const { length } = o.tirage === 'auHasard' ? objetsAPrix(target, catalogueDu(ctx)) : [];
+    const { length } = o.tirage === 'auHasard' ? objetsAuTirage(target, o.parmi, catalogueDu(ctx)) : [];
     return length > 1 ? [{ champ: 'objet', spec: { n: 1, sides: length }, libelle: t('op.objetPerdu.de') }] : [];
   },
   // ADE II 04 l.250

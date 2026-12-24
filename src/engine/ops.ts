@@ -224,6 +224,7 @@ import {
   uidDArme,
   objetLePlusPrecieux,
   objetsAPrix,
+  objetsAuTirage,
   objetsADelester,
   prisesEntieres,
   retirerLesUnites,
@@ -1894,7 +1895,7 @@ function objetsPerdus(c: Combatant, o: Extract<GameOp, { op: 'objetPerdu' }>, li
   if (o.tirage === 'reclames') return (c.items ?? []).filter((it) => !it.horsDuMonde && griefsDeLObjet(it, cat).some((g) => g.peuple.id === o.peuple?.id));
   if (o.tirage === 'plusLourds') return objetsADelester(c, garanti(o.encGarde, o.tirage, 'Encombrement gardé'), cat);
   if (o.tirage === 'plusPrecieux') return [objetLePlusPrecieux(c, cat)].filter((i) => i !== undefined);
-  const objets = objetsAPrix(c, cat);
+  const objets = objetsAuTirage(c, o.parmi, cat);
   return objets.length > 1 ? [objets[lire() - 1]] : objets;
 }
 
@@ -2427,6 +2428,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         }
         const perdus = objetsPerdus(target, o, () => lecteurDe(iOp, desDeclaresDe(o, target, ctx))('objet'), cat);
         if (perdus.length) retirerLesUnites(target, prisesEntieres(target, perdus), sortie, sourceDuLot(ctx), cat);
+        else if (o.parmi) lines.push(entreeSansObjet(target, { op: 'objetPerdu' }));
         break;
       }
       case 'reparerUnObjet': {

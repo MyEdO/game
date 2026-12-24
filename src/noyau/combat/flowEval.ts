@@ -22,6 +22,8 @@ import {
   evalCondition,
   executerFlow,
   flowHasOpADe,
+  flowHasTest,
+  optionDOffice,
   leafOpsCtx,
   repartitionHorsDuLancer,
   type ActorView,
@@ -29,6 +31,7 @@ import {
   type OptionDeChoix,
 } from '../../engine/flowCore';
 import { deployerLesOptions } from '../../engine/optionsDuChoix';
+import { effectivelyHostile } from '../../engine/relations';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import type { faitsDuLieu } from '../faitsDuLieu';
@@ -59,6 +62,16 @@ export function combatConditionCtx(c: Combatant | undefined, ctx: ContexteDOps, 
 /** Les options d'un `choix` de sort sur sa cible (`deployerLesOptions`), dont la Condition `quand` tient sur elle et son lanceur. */
 export const optionsAdmises = <E>(options: readonly OptionDeChoix<E>[], lanceur: Combatant | undefined, cible: Combatant | undefined, cat: Catalogue): OptionDeChoix<E>[] =>
   deployerLesOptions(options, cible, cat).filter((o) => !o.quand || evalCondition(o.quand, combatConditionCtx(cible, { caster: lanceur, catalogue: cat }), cat));
+
+/** L'option que `cible` prend d'elle-même d'un choix que `lanceur` lui laisse (`choix.par`) : un adversaire, la première qui lui ouvre
+ *  un Test, tout autre la première qui n'en ouvre pas ; la dernière quand aucune ne l'emporte. LDB 43 l.70 ; ADE2 02 l.808 */
+export function reponseDeLaCible<E>(options: readonly OptionDeChoix<E>[], lanceur: Combatant | undefined, cible: Combatant): OptionDeChoix<E> {
+  const resiste = (o: OptionDeChoix<E>): boolean => !!o.flow && flowHasTest(o.flow);
+  const derniere = optionDOffice(options);
+  if (options.every(resiste) || !options.some(resiste)) return derniere;
+  const veutResister = !!lanceur && effectivelyHostile(lanceur, cible);
+  return options.find((o) => resiste(o) === veutResister) ?? derniere;
+}
 
 /** Le Projectile magique du Sort frappe-t-il `cible`, ou n'en reçoit-elle que les effets (`missileContre`) ? LDB 48 l.582 ;
  *  CRB 071 l.127 */

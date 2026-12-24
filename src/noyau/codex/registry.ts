@@ -915,6 +915,7 @@ function lignesDeConsequences(flow: Flow, afficherSuite: boolean, cat: Catalogue
       case 'repartition':
         return 'ignorer';
       case 'pourChaque':
+      case 'repeter':
         return;
     }
   });

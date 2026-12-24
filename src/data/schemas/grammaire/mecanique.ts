@@ -1636,10 +1636,12 @@ const DECLARATIONS_D_OPS = {
     encGarde: z.number().int().min(0).optional(),
     peuple: ref('groupe').optional(),
     objet: z.string().min(1).optional(),
+    parmi: enumNomme({ magiques: 'ses objets magiques' }).optional(),
   }).refine((o) => (o.tirage === 'designe') === (o.objet !== undefined), { path: ['objet'], message: '`objet` va avec le tirage `designe`, et lui seul.' })
+    .refine((o) => o.parmi === undefined || o.tirage === 'auHasard', { path: ['parmi'], message: '`parmi` va avec le tirage `auHasard`, et lui seul.' })
     .refine((o) => (o.tirage === 'plusLourds') === (o.encGarde !== undefined), { path: ['encGarde'], message: '`encGarde` va avec le tirage `plusLourds`, et lui seul.' })
     .refine((o) => (o.tirage === 'reclames') === (o.peuple !== undefined), { path: ['peuple'], message: '`peuple` va avec le tirage `reclames`, et lui seul.' }),
-  { op: { label: "opération" }, tirage: { label: "objet perdu" }, encGarde: { label: "Encombrement gardé" }, peuple: { label: "peuple qui réclame" }, objet: { label: 'instance désignée', texte: { regime: 'technique' } } }),
+  { op: { label: "opération" }, tirage: { label: "objet perdu" }, encGarde: { label: "Encombrement gardé" }, peuple: { label: "peuple qui réclame" }, objet: { label: 'instance désignée', texte: { regime: 'technique' } }, parmi: { label: "tiré parmi", hint: "Vide : tous ses objets de prix" } }),
   /** `poserDesQualites` — les Qualités posées sur l'objet en jeu (`OpsCtx.objet`), l'argument de la seule Qualité posé
    *  (`arg`) ou TIRÉ (`cible`, une pose par tirage, comme `grantTrait.cible`) ; ou, sous `auChoix`, celle de cette polarité
    *  que le porteur choisit parmi celles d'un ouvrage d'Artisanat (`qualitesDArtisanat`) qu'il n'a pas. `enMunitions` : sur
@@ -3571,7 +3573,11 @@ type RegimeDuTest = typeof VOIES_DU_TEST | typeof JETEUR_DU_TEST;
 
 /** Régime d'un Flow qui se rejoue contre chaque adversaire Engagé (`parAdversaireEngage`) : celui d'une manœuvre. #7491 */
 const PAR_ADVERSAIRE_ENGAGE = 'parAdversaireEngage';
-type RegimeDuFlow = typeof PAR_ADVERSAIRE_ENGAGE;
+/** Régime d'un Flow dont la cible peut trancher un choix (`choix.par`) : celui d'un Sort. ADE2 02 l.808 */
+const CHOIX_DE_LA_CIBLE = 'choixDeLaCible';
+/** Régime d'un Flow dont un corps se rejoue (`repeter`) : celui d'un Sort. #6231 */
+const REPETITIONS = 'repetitions';
+type RegimeDuFlow = typeof PAR_ADVERSAIRE_ENGAGE | typeof REPETITIONS | typeof CHOIX_DE_LA_CIBLE;
 
 /** Régime d'un Flow dont une feuille vise les témoins de l'événement (`on: 'compagnonsTemoins'`) : celui d'un effet déclenché, que
  *  `figerLEvenement` (`noyau/triggeredEffects.ts`) relève à l'événement. GMB 23 l.23 */
@@ -4345,6 +4351,16 @@ const champsDeLOpposition = {
 const metaDeLOpposition: MetaDesChamps<typeof champsDeLOpposition> = { attacker: { label: "attaquant"  }, attackerSkill: { label: "Compétence de l’attaquant" , texte: { regime: "technique"} }, attackerLabel: { label: "nom de l’attaquant" , texte: { regime: "technique"} }, defenderMustWin: { label: "le défenseur doit l’emporter" } };
 const opposeSchema = nommerChamps(z.strictObject(champsDeLOpposition), metaDeLOpposition);
 
+/** Test OPPOSÉ d'un Sort : `attackerSL`, les DR que l'attaquant ajoute au sien ; `drCible`, le total de DR nets qu'un camp
+ *  doit atteindre, l'opposition rejouée Round après Round. LDB 49 l.72 ; LDB 12 l.160-174 ; PDTC 27 l.303 */
+const opposeDeSortSchema = nommerChamps(z.strictObject({
+  ...champsDeLOpposition,
+  attackerSL: formuleAuDRSchema.optional(),
+  ...cibleEtendueSchema.partial().shape,
+}).superRefine(({ drCible }, ctx) => {
+  if (drCible !== undefined && (!Number.isInteger(drCible) || drCible < 1)) ctx.addIssue({ code: 'custom', path: ['drCible'], message: 'le DR à atteindre d’un Test opposé étendu est un entier d’au moins 1.' });
+}), { ...metaDeLOpposition, attackerSL: { label: "DR ajoutés à l’attaquant", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, ...metaDesChamps(cibleEtendueSchema, { exigees: true }) });
+
 /** Test OPPOSÉ hors combat : `adversaire`, la créature dont la fiche jette pour l'autre camp, sous ses `modificateurs` ;
  *  `bonus` : les DR que le jeteur ajoute au sien, chacun sous sa Condition. DSLF 060 */
 const opposeHorsCombatSchema = nommerChamps(z.strictObject({
@@ -4354,7 +4370,7 @@ const opposeHorsCombatSchema = nommerChamps(z.strictObject({
   bonus: z.array(nommerChamps(z.strictObject({ when: conditionSchema.optional(), dr: z.number().int(), label: z.string().min(1) }), { when: { label: 'condition' }, dr: { label: 'DR' }, label: { label: 'nom', texte: { regime: 'designation' } } })).min(1).optional(),
 }), { ...metaDeLOpposition, adversaire: { label: "adversaire, hors combat" }, modificateurs: { label: "modificateurs de l’adversaire" }, bonus: { label: "DR ajoutés au jeteur" } });
 /** L'opposition d'un Test, au combat ou hors de lui. */
-export type Opposition = z.output<typeof opposeSchema> & Partial<z.output<typeof opposeHorsCombatSchema>>;
+export type Opposition = z.output<typeof opposeSchema> & Partial<z.output<typeof opposeHorsCombatSchema>> & Partial<z.output<typeof opposeDeSortSchema>>;
 
 /** Les champs d'un Test de donnée qui précèdent sa décision. */
 const champsDuTestAvantLaDecision = {
@@ -4546,7 +4562,7 @@ const flowTestAVoiesSchema = testDeDonnee(
 const flowTestAJeteurSchema = testDeDonnee(
   stakeRefSchema,
   { ...ajoutDuTestDeFlux, jeteur: enumNomme({ auteur: 'l’auteur du sort ou de la manœuvre' }).optional() },
-  { ...metaDeLAjoutDuTestDeFlux, jeteur: { label: 'jeté par', hint: 'Vide : la cible jette le Test ; ses branches jouent toujours sur la cible' } }, opposeSchema,
+  { ...metaDeLAjoutDuTestDeFlux, jeteur: { label: 'jeté par', hint: 'Vide : la cible jette le Test ; ses branches jouent toujours sur la cible' } }, opposeDeSortSchema,
 );
 
 /** Le Test que chaque héros fait (`chacun`), et qui il tranche : tous réussissent, un seul suffit, chacun pour soi, sa
@@ -5672,9 +5688,20 @@ function optionsDeChoix<C, D, R>(condition: z.ZodType<D>, cout: z.ZodType<C>, re
   return listeSansCle(z.array(option).min(1, 'un choix offre au moins deux options.').superRefine(refuserLesOptions));
 }
 
-/** Les formes d'un nœud de Flow ; `parEngage` et `repartitions` : la famille admet le rejeu contre chaque adversaire Engagé, ou
- *  la répartition, que seul le lancer d'un sort joue (`noyau/combatFlow.ts`, `applyCast`). */
-function branchesDeFlow<E, T, C, D, R>(feuille: z.ZodType<E>, condition: z.ZodType<D>, cout: z.ZodType<C>, test: z.ZodType<T>, renvoi: z.ZodType<R>, parEngage: boolean, repartitions: boolean) {
+/** Les passages qu'un nœud `repeter` écrit en nombre, au plus. */
+const PASSAGES_AU_PLUS = 20;
+/** Les nœuds qu'un régime réserve : `pourChaque` à une manœuvre, `repeter` et `repartition` à un Sort. #7491 #6231 ; VDM 06 l.427 */
+type NoeudReserve = 'pourChaque' | 'repeter' | 'repartition';
+/** Ce qu'un régime ouvre à un Flow : des nœuds réservés, le choix que tranche la cible. */
+interface ReservesDuFlow { noeuds: readonly NoeudReserve[]; parLaCible?: boolean }
+/** Qui tranche un choix à la place de l'auteur du Flow. LDB 43 l.70 ; ADE2 02 l.808 */
+const decideurDuChoixSchema = enumNomme({ cible: 'la cible' });
+
+function branchesDeFlow<E, T, C, D, R>(feuille: z.ZodType<E>, condition: z.ZodType<D>, cout: z.ZodType<C>, test: z.ZodType<T>, renvoi: z.ZodType<R>, reserves: ReservesDuFlow) {
+  const { noeuds, parLaCible } = reserves;
+  // Le champ n'existe qu'au schéma du régime qui l'admet ; la sortie de l'arbre est la plus large.
+  const decideur = (parLaCible ? { par: decideurDuChoixSchema.optional() } : {}) as { par: z.ZodOptional<typeof decideurDuChoixSchema> };
+  const metaDuDecideur = (parLaCible ? { par: { label: 'décidé par' } } : {}) as { par: { label: string } };
   const communes = [
     variante('Séquence', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('sequence'), etapes: z.array(renvoi) }), { kind: { label: "type"  }, etapes: { label: "étape" } }), 'arbreDeFlow', 'flow.seq')),
     variante('Effet', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('effet'), effet: feuille }), { kind: { label: "type"  }, effet: { label: "effet" } }), 'arbreDeFlow', 'flow.do')),
@@ -5685,8 +5712,14 @@ function branchesDeFlow<E, T, C, D, R>(feuille: z.ZodType<E>, condition: z.ZodTy
       icon: idDIconeSchema.optional(),
       // ADE3 09 l.139
       unanime: enumNomme({ investisseurs: 'tous les investisseurs de son Entreprise' }).optional(),
+      ...decideur,
       options: optionsDeChoix(condition, cout, renvoi),
-    }), { kind: { label: "type"  }, icon: { label: "icône" , texte: { regime: "technique"} }, unanime: { label: "à l’unanimité de" }, options: { label: "options", neuve: [{ id: 'oui', label: 'Oui' }, { id: 'non', label: 'Non' }] } }), 'flow.choice.invite')),
+    }).superRefine((v, ctx) => {
+      if (v.par === undefined) return;
+      const refuse = (path: (string | number)[], champ: string): void => ctx.addIssue({ code: 'custom', path, message: `choix de la cible : \`par\` exclut \`${champ}\`, que paie ou vote l’auteur.` });
+      if (v.unanime !== undefined) refuse(['unanime'], 'unanime');
+      v.options.forEach((o, i) => { for (const champ of ['cout', 'prix'] as const) if (o[champ] !== undefined) refuse(['options', i, champ], champ); });
+    }), { kind: { label: "type"  }, icon: { label: "icône" , texte: { regime: "technique"} }, unanime: { label: "à l’unanimité de" }, ...metaDuDecideur, options: { label: "options", neuve: [{ id: 'oui', label: 'Oui' }, { id: 'non', label: 'Non' }] } }), 'flow.choice.invite')),
   ] as const;
   const repartition = () => variante('Répartition', marquerProduit(nommerChamps(z.strictObject({
     kind: z.literal('repartition'),
@@ -5710,10 +5743,18 @@ function branchesDeFlow<E, T, C, D, R>(feuille: z.ZodType<E>, condition: z.ZodTy
     aPortee: z.literal(true).optional(),
     faire: renvoi,
   }), { kind: { label: "type" }, qui: { label: "pour chacun des" }, aPortee: { label: "à portée de son arme" }, faire: { label: "faire" } }), 'arbreDeFlow', 'flow.each'), { raison: 'le Flow qu’une manœuvre rejoue contre chaque adversaire Engagé', ticket: 7491 }));
-  const toutes = () => z.discriminatedUnion('kind', [...communes, repartition(), parAdversaire()]);
-  // Le type de sortie est celui de toutes les formes, que lisent les marcheurs de Flow.
-  const admises = parEngage ? z.discriminatedUnion('kind', [...communes, parAdversaire()]) : repartitions ? z.discriminatedUnion('kind', [...communes, repartition()]) : z.discriminatedUnion('kind', communes);
-  return admises as unknown as ReturnType<typeof toutes>;
+  // LDB 43 l.15-20 ; PDTC 27 l.198
+  const repetition = () => variante('Répéter', marquerProduit(nommerChamps(z.strictObject({
+    kind: z.literal('repeter'),
+    fois: formuleAuDRSchema,
+    faire: renvoi,
+  }).superRefine(({ fois }, ctx) => {
+    if (typeof fois === 'number' && (!Number.isInteger(fois) || fois < 1 || fois > PASSAGES_AU_PLUS))
+      ctx.addIssue({ code: 'custom', path: ['fois'], message: `« repeter » : un nombre écrit est un entier de 1 à ${PASSAGES_AU_PLUS}.` });
+  }), { kind: { label: "type" }, fois: { label: "nombre de fois", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, faire: { label: "faire" } }), 'arbreDeFlow', 'flow.repeat'));
+  const toutes = () => z.discriminatedUnion('kind', [...communes, parAdversaire(), repetition(), repartition()]);
+  const formes = { pourChaque: parAdversaire, repeter: repetition, repartition } as const;
+  return z.discriminatedUnion('kind', [...communes, ...noeuds.map((r) => formes[r]())]) as unknown as ReturnType<typeof toutes>;
 }
 
 declare const FEUILLE_DE_FLOW: unique symbol;
@@ -5724,10 +5765,13 @@ export type FormesDeFlow = z.output<ReturnType<
   typeof branchesDeFlow<typeof FEUILLE_DE_FLOW, typeof TEST_DE_FLOW, typeof COUT_DU_FLOW, typeof CONDITION_DU_FLOW, LienRecursif>
 >>;
 
-/** Les nœuds que tout Flow admet ; `pourChaque` est réservé au régime `parAdversaireEngage`. #7491 */
-export type NoeudsCommuns = Exclude<FormesDeFlow, { kind: 'pourChaque' }>;
+/** Les nœuds que tout Flow admet, hors de ceux qu'un régime réserve. #7491 */
+export type NoeudsCommuns = Exclude<FormesDeFlow, { kind: NoeudReserve }>;
 /** Les nœuds qu'admettent les régimes `R`. */
-type NoeudsDe<R> = R extends { [PAR_ADVERSAIRE_ENGAGE]: 'admis' } ? FormesDeFlow : NoeudsCommuns;
+type NoeudsDe<R> = NoeudsCommuns
+  | (R extends { [PAR_ADVERSAIRE_ENGAGE]: 'admis' } ? Extract<FormesDeFlow, { kind: 'pourChaque' }> : never)
+  | (R extends { [REPETITIONS]: 'admis' } ? Extract<FormesDeFlow, { kind: 'repeter' }> : never)
+  | (R extends { [REPARTITIONS]: 'admis' } ? Extract<FormesDeFlow, { kind: 'repartition' }> : never);
 
 type ChampDuFlow<V, E, T, C, D, N extends FormesDeFlow> =
   V extends LienRecursif ? ArbreDeFlow<E, T, C, D, N>
@@ -5744,19 +5788,18 @@ type FermerFlow<S, out E, out T, out C, out D, N extends FormesDeFlow> = { [K in
  *  par défaut. */
 export type ArbreDeFlow<E, T, C, D = Condition, N extends FormesDeFlow = FormesDeFlow> = FermerFlow<N, E, T, C, D, N>;
 
-/** Construit un Flow dont les branches récursives composent les mêmes schémas ; `parEngage` admet `pourChaque`. */
+/** Construit un Flow dont les branches récursives composent les mêmes schémas ; `reserves`, ce que son régime lui ouvre. */
 export function arbreDeFlow<E, T, C, D, N extends FormesDeFlow = NoeudsCommuns>(
   feuille: z.ZodType<E>,
   condition: z.ZodType<D>,
   cout: z.ZodType<C>,
   test: z.ZodType<T>,
-  parEngage = false,
-  repartitions = false,
+  reserves: ReservesDuFlow = { noeuds: [] },
 ): z.ZodType<ArbreDeFlow<E, T, C, D, N>> {
   // Les branches se bâtissent une fois : un schéma dérivé de l'arbre (`superRefine` d'une racine) partage ses nœuds.
   let branches: z.ZodType<ArbreDeFlow<E, T, C, D, N>> | undefined;
   const flow: z.ZodType<ArbreDeFlow<E, T, C, D, N>> = z.lazy(() =>
-    (branches ??= branchesDeFlow(feuille, condition, cout, test, flow, parEngage, repartitions) as unknown as z.ZodType<ArbreDeFlow<E, T, C, D, N>>));
+    (branches ??= branchesDeFlow(feuille, condition, cout, test, flow, reserves) as unknown as z.ZodType<ArbreDeFlow<E, T, C, D, N>>));
   return flow;
 }
 
@@ -5916,7 +5959,10 @@ function construire<R extends Regimes>(regimes: R) {
       : regimes[VOIES_DU_TEST] === 'admis' ? flowTestAVoiesSchema
         : regimes[JETEUR_DU_TEST] === 'admis' ? flowTestAJeteurSchema : flowTestSchema;
   const enFile = regimes[PAR_ADVERSAIRE_ENGAGE] === 'admis';
-  const flow = arbreDeFlow<z.output<typeof effectOp>, TestDeFluxLePlusLarge, CoutDuChoix, z.output<typeof condition>, NoeudsDe<R>>(effectOp, condition, coutDuChoixSchema, testDeFlux, enFile, regimes[REPARTITIONS] === 'admis');
+  const flow = arbreDeFlow<z.output<typeof effectOp>, TestDeFluxLePlusLarge, CoutDuChoix, z.output<typeof condition>, NoeudsDe<R>>(effectOp, condition, coutDuChoixSchema, testDeFlux, {
+    noeuds: [...(enFile ? ['pourChaque'] as const : []), ...(regimes[REPETITIONS] === 'admis' ? ['repeter'] as const : []), ...(regimes[REPARTITIONS] === 'admis' ? ['repartition'] as const : [])],
+    parLaCible: regimes[CHOIX_DE_LA_CIBLE] === 'admis',
+  });
 
   const triggeredEffect = effetDeclencheSur(flow, enFile);
 
@@ -5994,7 +6040,7 @@ export function mecaniqueDe(regimes: Regimes): FamilleMecanique {
   const entrees = (Object.entries(regimes) as [string, RegimeDePorteur | 'admis' | undefined][])
     .filter(([, r]) => r !== undefined && r !== 'specSeule')
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
-  const declares: readonly string[] = [...CHAMPS_A_CHOIX, ...CHAMPS_RESERVES, ...CONDITIONS_RESERVEES.map((k) => `condition.${k}`), 'formule', ...CLASSES_RESTREINTES, SUSPENSIONS_PASSIVES, VOIES_DU_TEST, JETEUR_DU_TEST, PAR_ADVERSAIRE_ENGAGE, TEMOINS_DE_L_EVENEMENT, DUREE_DE_LA_SOURCE, REPARTITIONS];
+  const declares: readonly string[] = [...CHAMPS_A_CHOIX, ...CHAMPS_RESERVES, ...CONDITIONS_RESERVEES.map((k) => `condition.${k}`), 'formule', ...CLASSES_RESTREINTES, SUSPENSIONS_PASSIVES, VOIES_DU_TEST, JETEUR_DU_TEST, PAR_ADVERSAIRE_ENGAGE, REPETITIONS, CHOIX_DE_LA_CIBLE, TEMOINS_DE_L_EVENEMENT, DUREE_DE_LA_SOURCE, REPARTITIONS];
   for (const [champ] of entrees) {
     if (!declares.includes(champ)) {
       throw new Error(`mecaniqueDe : « ${champ} » n'est aucun régime déclaré (${declares.join(', ')}).`);

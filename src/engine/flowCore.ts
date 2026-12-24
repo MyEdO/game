@@ -68,6 +68,7 @@ import { cibleDeRef } from './psych/ciblage';
 import { estNomDAttaqueGratuite, estNomDOpACrochet, opDemandeUnDe } from './faitsDOp';
 import { drLu, valeurNonLiee, type DrsDuCtx } from './formule';
 import { trouveDans } from './milieux';
+import { t } from '../i18n';
 import type { Formula, GameOp } from './ops';
 import type { IssueDeTest } from './issueDeTest';
 import type { CibleEnVue } from './psychology';
@@ -925,7 +926,7 @@ export type JetFixe<K extends 'skill' | 'difficulty' = never> = z.output<typeof 
  * Un nœud de Flow, GÉNÉRIQUE sur le type de sa FEUILLE `E` (défaut `EffectOp` — engine pur ; la couche
  * `state` instancie `Flow<Effect>`), du Test `T` de ses nœuds `test` et du coût d'Avantage `C` de ses
  * `choix`, et de la Condition `D` des nœuds `si`. `arbreDeFlow` (`grammaire/mecanique.ts`) compose les
- * sorties de ces schémas dans chaque arbre (par exemple le Flow de scène, `FlowDeScene`). Six formes, RÉCURSIVES, jamais cycliques :
+ * sorties de ces schémas dans chaque arbre (par exemple le Flow de scène, `FlowDeScene`). Huit formes, RÉCURSIVES, jamais cycliques :
  *  - `sequence` : exécute `etapes` dans l'ordre (forme Flow d'une liste d'effets) ;
  *  - `effet`    : une feuille — applique un effet `E` (action) ;
  *  - `si`       : évalue `condition` (PUR) → `alors` / `sinon` ;
@@ -934,9 +935,11 @@ export type JetFixe<K extends 'skill' | 'difficulty' = never> = z.output<typeof 
  *    nommées par id, son coût payé. Primitive FONDAMENTALE des réactions de combat
  *    (Frappe Réactive « vous POUVEZ tenter », Déstabilisante « vous POUVEZ dépenser 2 Av ») et, à
  *    terme, des choix de dialogue/pièges. Son exécuteur (`resolveFlowChoice`) pousse une étape-choix
- *    GÉNÉRIQUE `choixDeclenche` (`pushCombatStep` + applier unique) — il n'invente pas de mécanisme.
+ *    GÉNÉRIQUE `choixDeclenche` (`pushCombatStep` + applier unique) — il n'invente pas de mécanisme ;
  *  - `repartition` : l'auteur du Flow désigne une cible, `nombre` + `parDR` fois, et `effets` se joue sur elle, ou, sans
- *    eux, les effets du sort sur sa Zone d'Effet autour d'elle ; seul un sort en porte, joué une fois par lancer. VDM 06 l.427 ; VDM 07 l.465
+ *    eux, les effets du sort sur sa Zone d'Effet autour d'elle ; seul un sort en porte, joué une fois par lancer. VDM 06 l.427 ; VDM 07 l.465 ;
+ *  - `pourChaque` : un sous-Flow contre chaque adversaire Engagé, d'une manœuvre (`parAdversaireEngage`) ;
+ *  - `repeter`  : `faire` joué `fois` fois, en passages ordinaires (`passagesDuFlow`), d'un Sort (`repetitions`).
  */
 export type Flow<E = EffectOp, T = FlowTest, C = CoutDuChoix, D = Condition> = ArbreDeFlow<E, T, C, D>;
 
@@ -1034,7 +1037,8 @@ export function flattenFlow<E = EffectOp>(flow: Flow<E>, ctx: ConditionCtx, cat:
     case 'repartition':
       throw new Error(`flattenFlow: un nœud \`${flow.kind}\` est interactif — utiliser runFlow (store).`);
     case 'pourChaque':
-      throw new Error('flattenFlow: un nœud `pourChaque` lit la grille du combat — utiliser runCombatFlow.');
+    case 'repeter':
+      throw new Error(`flattenFlow: un nœud \`${flow.kind}\` ne se joue qu’au walker de combat — utiliser runCombatFlow.`);
   }
 }
 
@@ -1138,6 +1142,7 @@ export function certainFlowOps<E = EffectOp>(flow: Flow<E> | undefined): GameOp[
       case 'choix':
       case 'repartition':
       case 'pourChaque':
+      case 'repeter':
         return 'stop';
       default:
         noeud satisfies never;
@@ -1169,6 +1174,7 @@ export function spellFlowFor<E = EffectOp>(flow: Flow<E> | undefined, on: 'targe
       case 'test':
       case 'choix':
       case 'pourChaque':
+      case 'repeter':
         return passeDuNoeud(f) === on ? f : vide;
       case 'repartition': return on === 'caster' && f.effets ? f : vide;
     }
@@ -1226,7 +1232,7 @@ export function flowLitLaCondition<E = EffectOp>(flow: Flow<E>, kind: Condition[
 }
 
 /** Un nœud à branches d'un Flow. */
-export type NoeudABranches = Extract<Flow, { kind: 'si' | 'test' | 'choix' | 'repartition' | 'pourChaque' }>;
+export type NoeudABranches = Extract<Flow, { kind: 'si' | 'test' | 'choix' | 'repartition' | 'pourChaque' | 'repeter' }>;
 /** Une branche ouverte d'un nœud, à son poids ; `defavorable` : elle dessert l'auteur. */
 export interface BrancheOuverte { flow: Flow | undefined; poids: number; defavorable?: boolean }
 /** Une issue d'un Flow : son poids et les feuilles d'ops qu'elle joue, dans l'ordre. */
@@ -1267,7 +1273,8 @@ export function flowHasTest<E = EffectOp>(flow: Flow<E>): boolean {
     case 'test': return true;
     case 'choix': return true;
     case 'repartition': return true;
-    case 'pourChaque': return flowHasTest(flow.faire);
+    case 'pourChaque':
+    case 'repeter': return flowHasTest(flow.faire);
   }
 }
 
@@ -1280,7 +1287,8 @@ export function flowPorteUneOp<E = EffectOp>(flow: Flow<E>, pred: (o: GameOp) =>
     case 'test': return flowPorteUneOp(flow.reussite, pred) || flowPorteUneOp(flow.echec, pred);
     case 'choix': return flow.options.some((o) => o.flow && flowPorteUneOp(o.flow, pred));
     case 'repartition': return !!flow.effets && flowPorteUneOp(flow.effets, pred);
-    case 'pourChaque': return flowPorteUneOp(flow.faire, pred);
+    case 'pourChaque':
+    case 'repeter': return flowPorteUneOp(flow.faire, pred);
   }
 }
 
@@ -1288,14 +1296,14 @@ export function flowPorteUneOp<E = EffectOp>(flow: Flow<E>, pred: (o: GameOp) =>
  *  jamais par `runPureFlowLines`, qui l'avalerait : seul le walker de combat (`runCombatFlow` → `applyLeafOps`) a les
  *  crochets, rangées d'une table écrite sur place comprises (`joueUneOpACrochet`). Une famille n'admet ces ops qu'au
  *  régime de leur classe (`data/schemas/grammaire/mecanique.ts`). #5676 */
-export const flowHasImpureOp = <E = EffectOp>(flow: Flow<E>): boolean => flowViseLesEngages(flow) || flowPorteUneOp(flow, joueUneOpACrochet);
+export const flowHasImpureOp = <E = EffectOp>(flow: Flow<E>): boolean => flowSeRejoue(flow) || flowPorteUneOp(flow, joueUneOpACrochet);
 const joueUneOpACrochet = (o: GameOp): boolean =>
   estNomDOpACrochet(o.op) || (o.op === 'rollTable' && !!o.entries?.some((r) => r.ops.some(joueUneOpACrochet)));
 
-/** Le Flow se rejoue-t-il, à quelque profondeur, contre chaque adversaire Engagé ? Seul le walker de combat a la grille
- *  qui les dit. #7491 */
-function flowViseLesEngages<E>(flow: Flow<E>): boolean {
-  return !walkFlow(flow, (n) => (n.kind === 'pourChaque' ? 'stop' : undefined));
+/** Le Flow se rejoue-t-il, à quelque profondeur, contre chaque adversaire Engagé ou un nombre de fois ? Seul le walker de
+ *  combat a la grille qui dit les premiers et le contexte du lancer qui chiffre le second. #7491 #6231 */
+function flowSeRejoue<E>(flow: Flow<E>): boolean {
+  return !walkFlow(flow, (n) => (n.kind === 'pourChaque' || n.kind === 'repeter' ? 'stop' : undefined));
 }
 
 /** Le Flow porte-t-il une op qui laisse un choix à sa cible (`estOpAChoix`), que seul un crochet du combat lui confie ? */
@@ -1330,7 +1338,7 @@ export function testFlow<E = EffectOp, T = FlowTest, C = CoutDuChoix, D = Condit
 /** Champ COMPAGNON obligatoire de chaque forme de nœud (`Flow`) — le second critère de reconnaissance :
  *  un `kind` seul ne suffit pas (l'algèbre des `Condition` en porte un aussi, et rien n'interdit à une
  *  donnée future de nommer un champ `kind`). Un objet qui a LES DEUX est un nœud de Flow. */
-const FLOW_SHAPE: { readonly [K in Flow['kind']]: Exclude<keyof Extract<Flow, { kind: K }>, 'kind'> } = { sequence: 'etapes', effet: 'effet', si: 'alors', test: 'reussite', choix: 'options', repartition: 'parDR', pourChaque: 'faire' };
+const FLOW_SHAPE: { readonly [K in Flow['kind']]: Exclude<keyof Extract<Flow, { kind: K }>, 'kind'> } = { sequence: 'etapes', effet: 'effet', si: 'alors', test: 'reussite', choix: 'options', repartition: 'parDR', pourChaque: 'faire', repeter: 'faire' };
 
 /** Cette valeur EST-elle un nœud de Flow ? Reconnaissance par la FORME (kind + champ compagnon), jamais
  *  par l'endroit où on l'a trouvée. PURE. */
@@ -1418,7 +1426,8 @@ export function avecLesParticipants<E, T, C, D>(flow: ArbreDeFlow<E, T, C, D>, p
     case 'si': return { ...flow, alors: avecLesParticipants(flow.alors, participants), ...(flow.sinon ? { sinon: avecLesParticipants(flow.sinon, participants) } : {}) };
     case 'choix': return parOption(flow, (f) => avecLesParticipants(f, participants));
     case 'repartition': return flow.effets ? { ...flow, effets: avecLesParticipants(flow.effets, participants) } : flow;
-    case 'pourChaque': return { ...flow, faire: avecLesParticipants(flow.faire, participants) };
+    case 'pourChaque':
+    case 'repeter': return { ...flow, faire: avecLesParticipants(flow.faire, participants) };
     case 'test': return flow;
     case 'effet': {
       const { effet } = flow;
@@ -1444,7 +1453,8 @@ export function participantsHorsDeLeurTest<E, T extends { crewTestType?: unknown
     case 'si': return [...dans(flow.alors, 'alors'), ...dans(flow.sinon, 'sinon')];
     case 'choix': return flow.options.flatMap((o, i) => dans(o.flow, ['options', i, 'flow']));
     case 'repartition': return dans(flow.effets, 'effets');
-    case 'pourChaque': return dans(flow.faire, 'faire');
+    case 'pourChaque':
+    case 'repeter': return dans(flow.faire, 'faire');
     case 'test': {
       const unique = flow.test.crewTestType === undefined && !flow.test.chacun;
       return [...dans(flow.reussite, 'reussite', unique), ...dans(flow.echec, 'echec', unique)];
@@ -1470,7 +1480,8 @@ export function reecrireFlow<E, T, C, D>(
     case 'test': return f({ ...flow, reussite: reecrireFlow(flow.reussite, f), echec: reecrireFlow(flow.echec, f) });
     case 'choix': return f(parOption(flow, (n) => reecrireFlow(n, f)));
     case 'repartition': return f(flow.effets ? { ...flow, effets: reecrireFlow(flow.effets, f) } : flow);
-    case 'pourChaque': return f({ ...flow, faire: reecrireFlow(flow.faire, f) });
+    case 'pourChaque':
+    case 'repeter': return f({ ...flow, faire: reecrireFlow(flow.faire, f) });
     case 'effet': return f(flow);
   }
 }
@@ -1614,11 +1625,15 @@ export function avecLArgument<E = EffectOp>(flow: Flow<E>, instance: ArgumentDIn
   return reecrireLesOps(reecrireFlow(flow, visit), (op) => opAvecLArgument(op, instance));
 }
 
+/** Le corps d'un nœud `repeter`, qui tire ses valeurs liées à chaque passage (`passagesDuFlow`) ; `undefined` ailleurs. */
+const corpsRepete = (o: unknown): unknown => (isFlowNode(o) && o.kind === 'repeter' ? o.faire : undefined);
+
 /** Les valeurs LIÉES d'un Flow (`TermeLie`, `engine/ops.ts`) : leurs définitions `{tire, de}` par nom, et les
- *  noms relus `{tire}` sans définition. Une définition en double lève. PUR. */
+ *  noms relus `{tire}` sans définition. Une définition en double lève ; celles du corps d'un `repeter` sont à ses passages. PUR. */
 export function tiragesDuFlow(flow: unknown): { definitions: Map<string, Formula>; nonLies: string[] } {
   const definitions = new Map<string, Formula>();
   const lus = new Set<string>();
+  const desPassages = new Set<string>();
   const visiter = (v: unknown): void => {
     if (Array.isArray(v)) { v.forEach(visiter); return; }
     if (!v || typeof v !== 'object') return;
@@ -1629,9 +1644,17 @@ export function tiragesDuFlow(flow: unknown): { definitions: Map<string, Formula
       definitions.set(o.tire, o.de as Formula);
       return;
     }
+    const corps = corpsRepete(o);
+    if (corps !== undefined) {
+      const passage = tiragesDuFlow(corps);
+      passage.nonLies.forEach((n) => lus.add(n));
+      passage.definitions.forEach((_de, n) => desPassages.add(n));
+      return;
+    }
     Object.values(o).forEach(visiter);
   };
   visiter(flow);
+  for (const n of desPassages) if (definitions.has(n)) throw new Error(`#1652 — valeur liée « ${n} » définie deux fois dans le même Flow.`);
   return { definitions, nonLies: [...lus].filter((n) => !definitions.has(n)) };
 }
 
@@ -1647,10 +1670,27 @@ export function lierLesTirages<F>(flow: F, valeurDe: (de: Formula, nom: string) 
     if (Array.isArray(v)) return v.map(lier);
     if (!v || typeof v !== 'object') return v;
     const o = v as Record<string, unknown>;
-    if (typeof o.tire === 'string') return valeurs.get(o.tire);
+    if (typeof o.tire === 'string') return valeurs.has(o.tire) ? valeurs.get(o.tire) : v;
     return Object.fromEntries(Object.entries(o).map(([k, x]) => [k, lier(x)]));
   };
   return lier(flow) as F;
+}
+
+/** Les `fois` passages du nœud `repeter`, en Flows ordinaires joués l'un après l'autre : chacun tire ses valeurs liées sous
+ *  un nom à lui, et l'invite de ses choix dit son rang. PURE. #6231 */
+export function passagesDuFlow<E, T, C, D, N extends FormesDeFlow>({ faire }: { faire: ArbreDeFlow<E, T, C, D, N> }, fois: number): ArbreDeFlow<E, T, C, D, N>[] {
+  const total = Math.max(0, Math.trunc(fois));
+  const { definitions } = tiragesDuFlow(faire);
+  return Array.from({ length: total }, (_, i) => {
+    const renommer = (v: unknown): unknown => {
+      if (Array.isArray(v)) return v.map(renommer);
+      if (!v || typeof v !== 'object') return v;
+      const o = v as Record<string, unknown>;
+      return Object.fromEntries(Object.entries(o).map(([k, x]) => [k, k === 'tire' && typeof x === 'string' && definitions.has(x) ? `${x}#${i + 1}` : renommer(x)]));
+    };
+    const passage = renommer(faire) as ArbreDeFlow<E, T, C, D, N>;
+    return total === 1 ? passage : reecrireFlow(passage, (n) => (n.kind === 'choix' ? { ...n, invite: t('flow.passage', { invite: (n as unknown as { invite: string }).invite, n: i + 1, total }) } : n));
+  });
 }
 
 /** Tout nœud de donnée (op, échelle, Condition) de l'arbre `noeud` que `retenue` retient, hors des sous-arbres que `ferme` ferme. */
@@ -1706,6 +1746,7 @@ export function walkFlow<E = EffectOp, T = FlowTest, C = CoutDuChoix, D = Condit
       return flow.options.every((o, i) => !o.flow || walkFlow(o.flow, visit, [...chemin, 'options', i, 'flow']));
     case 'repartition': return !flow.effets || walkFlow(flow.effets, visit, [...chemin, 'effets']);
     case 'pourChaque':
+    case 'repeter':
       return walkFlow(flow.faire, visit, [...chemin, 'faire']);
     case 'effet': return true;
     default:
@@ -1733,6 +1774,8 @@ export interface HoteDeFlow<E, R> {
   repartition(noeud: NoeudDeRepartition<E>, reste: ResteDuFlow<E>): PasDeFlow<E, R>;
   /** Contre chaque adversaire Engagé : le seul combat le joue ; ailleurs, le nœud lève. #7491 */
   pourChaque?(noeud: Extract<Flow<E>, { kind: 'pourChaque' }>, reste: ResteDuFlow<E>): PasDeFlow<E, R>;
+  /** Les passages d'un corps répété : le seul walker de combat les compte ; ailleurs, le nœud lève. #6231 */
+  repeter?(noeud: Extract<Flow<E>, { kind: 'repeter' }>, reste: ResteDuFlow<E>): PasDeFlow<E, R>;
   /** Avant chaque DÉCISION (`si`, `test`, `choix`, `repartition`) ; le nœud, non consommé, n'est pas dans `reste()`. */
   avantDecision?(noeud: Flow<E>, reste: ResteDuFlow<E>): ArretDeFlow<R> | undefined;
   /** Valeur rendue quand la pile est épuisée. */
@@ -1761,6 +1804,10 @@ export function executerFlow<E, R>(flow: Flow<E>, hote: HoteDeFlow<E, R>, cat: C
       case 'pourChaque':
         if (!hote.pourChaque) throw new Error('executerFlow : « pourChaque » ne se joue qu’en combat.');
         pas = hote.pourChaque(noeud, reste);
+        break;
+      case 'repeter':
+        if (!hote.repeter) throw new Error('executerFlow : « repeter » ne se joue qu’au walker de combat.');
+        pas = hote.repeter(noeud, reste);
         break;
       default: return noeud satisfies never;
     }

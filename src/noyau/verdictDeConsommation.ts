@@ -59,7 +59,8 @@ function opsAtteintes(f: Flow, cc: ConditionCtx, issues: 'reussite' | 'toutes', 
     case 'test': return !joue(f.test) ? [] : de(issues === 'reussite' ? [f.reussite] : [f.reussite, f.echec]);
     case 'choix': return de(f.options.map((o) => o.flow));
     case 'repartition': return de([f.effets]);
-    case 'pourChaque': return null;
+    case 'pourChaque':
+    case 'repeter': return null;
   }
 }
 

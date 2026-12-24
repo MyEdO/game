@@ -41,6 +41,21 @@ describe('les dés d’un tirage d’op', () => {
     expect(seul.items).toEqual([]);
   });
 
+  it('`objetPerdu` parmi les objets magiques : l’ordinaire est épargné, un seul part sans dé, aucun se dit (Lustria 53 l.73)', () => {
+    const op: GameOp = { op: 'objetPerdu', tirage: 'auHasard', parmi: 'magiques' };
+    const magique = cat['qualities.json'].find((q) => q.capabilities?.objetMagique)!;
+    const c = avecObjets('dague', 'lance', 'hallebarde');
+    const [ordinaire, ...magiques] = c.items!;
+    for (const o of magiques) o.qualities = [{ id: magique.id }];
+    expect(jouer(c, op, 2)).toEqual([{ n: 1, sides: 2 }]);
+    expect(c.items).toEqual([ordinaire, magiques[0]]);
+    jouer(c, op);
+    expect(c.items).toEqual([ordinaire]);
+    jouer(c, op);
+    expect(c.items).toEqual([ordinaire]);
+    expect(applyOps(c, [op], CONTEXTE).flatMap((l) => (l.sorte === 'sansObjet' ? [l.raison] : []))).toEqual([{ op: 'objetPerdu' }]);
+  });
+
   it('`grantTrait` à Cible tirée : le dé de la table des Cibles (EDOC 12 l.217)', () => {
     const c = combattantDeTest({ id: 'h', kind: 'heros' });
     const op = { op: 'grantTrait', trait: { id: 'haine' }, cible: { pick: 1, table: { id: 'obsessions' } } } as GameOp;

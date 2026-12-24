@@ -176,6 +176,7 @@ export function testAnnonce(flow: Flow | undefined, ctx: ContexteDuTest): TestAn
     case 'choix':
     case 'repartition':
     case 'pourChaque':
+    case 'repeter':
       return undefined;
     default:
       return flow satisfies never;

@@ -582,7 +582,8 @@ function flowHasChoiceSeulement(flow: Flow): boolean {
     case 'repartition': return !flow.effets || flowHasChoiceSeulement(flow.effets);
     case 'sequence': return flow.etapes.every(flowHasChoiceSeulement);
     case 'si': return flowHasChoiceSeulement(flow.alors) && (flow.sinon ? flowHasChoiceSeulement(flow.sinon) : true);
-    case 'pourChaque': return flowHasChoiceSeulement(flow.faire);
+    case 'pourChaque':
+    case 'repeter': return flowHasChoiceSeulement(flow.faire);
   }
 }
 
