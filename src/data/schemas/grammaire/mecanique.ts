@@ -170,6 +170,7 @@ import {
   specDe,
   specFermeeDe,
   tirageSurTable,
+  type RefDesignee,
   type RegimeDePorteur,
   type TypeEntite,
 } from './ref';
@@ -3607,18 +3608,29 @@ const whatDeHas = <W extends z.output<typeof hasWhatSchema>>(what: W) =>
 const sujetDeHas = { kind: z.literal('has'), who: actorRefSchema };
 const metaDeHas = { kind: { label: 'type' }, who: { label: 'acteur' }, what: { label: 'objet' }, ref: { label: 'référence' } };
 
+/** Les variantes de `has` que le régime du Talent ne change pas. */
+const variantesDeHas = {
+  group: marquerProduit(nommerChamps(z.strictObject({ ...sujetDeHas, what: whatDeHas('group'), ref: ref(idDe('groupe', CIBLE_D_APPARTENANCE, { nue: true })) }), metaDeHas), 'hasConditionDe', 'has.group'),
+  trait: marquerProduit(nommerChamps(z.strictObject({ ...sujetDeHas, what: whatDeHas('trait'), ref: ref('trait') }), metaDeHas), 'hasConditionDe', 'has.trait'),
+  psych: marquerProduit(nommerChamps(z.strictObject({ ...sujetDeHas, what: whatDeHas('psych'), ref: ref('psychology') }), metaDeHas), 'hasConditionDe', 'has.psych'),
+  immunity: marquerProduit(nommerChamps(z.strictObject({ ...sujetDeHas, what: whatDeHas('immunity'), ref: ref('damageType') }), metaDeHas), 'hasConditionDe', 'has.immunity'),
+  /** Une spécialisation au moins, possédée (`ActorView.competences`). ADE II 04 l.162 */
+  skill: marquerProduit(nommerChamps(z.strictObject({ ...sujetDeHas, what: whatDeHas('skill'), ref: ref('skill') }), metaDeHas), 'hasConditionDe', 'has.skill'),
+  arme: marquerProduit(nommerChamps(z.strictObject({ ...sujetDeHas, what: whatDeHas('arme'), ref: ref('trapping') }), metaDeHas), 'hasConditionDe', 'has.arme'),
+  objet: marquerProduit(nommerChamps(z.strictObject({ ...sujetDeHas, what: whatDeHas('objet'), ref: ref('trapping') }), metaDeHas), 'hasConditionDe', 'has.objet'),
+};
+
 /** Condition `has` : `what` désigne le catalogue de sa référence ; `regimeDuTalent`, si celle d'un Talent admet l'argument de l'option
  *  englobante (`choix`, rempli par `avecLArgument`). VDM 11 l.475 */
 const hasConditionDe = (regimeDuTalent: RegimeDePorteur) => z.discriminatedUnion('what', [
-  marquerProduit(nommerChamps(z.strictObject({ ...sujetDeHas, what: whatDeHas('group'), ref: ref(idDe('groupe', CIBLE_D_APPARTENANCE, { nue: true })) }), metaDeHas), 'hasConditionDe', 'has.group'),
+  variantesDeHas.group,
   marquerProduit(nommerChamps(z.strictObject({ ...sujetDeHas, what: whatDeHas('talent'), ref: refOuSpec<'talent', Record<never, never>>('talent', undefined, regimeDuTalent) }), metaDeHas), 'hasConditionDe', 'has.talent'),
-  marquerProduit(nommerChamps(z.strictObject({ ...sujetDeHas, what: whatDeHas('trait'), ref: ref('trait') }), metaDeHas), 'hasConditionDe', 'has.trait'),
-  marquerProduit(nommerChamps(z.strictObject({ ...sujetDeHas, what: whatDeHas('psych'), ref: ref('psychology') }), metaDeHas), 'hasConditionDe', 'has.psych'),
-  marquerProduit(nommerChamps(z.strictObject({ ...sujetDeHas, what: whatDeHas('immunity'), ref: ref('damageType') }), metaDeHas), 'hasConditionDe', 'has.immunity'),
-  /** Une spécialisation au moins, possédée (`ActorView.competences`). ADE II 04 l.162 */
-  marquerProduit(nommerChamps(z.strictObject({ ...sujetDeHas, what: whatDeHas('skill'), ref: ref('skill') }), metaDeHas), 'hasConditionDe', 'has.skill'),
-  marquerProduit(nommerChamps(z.strictObject({ ...sujetDeHas, what: whatDeHas('arme'), ref: ref('trapping') }), metaDeHas), 'hasConditionDe', 'has.arme'),
-  marquerProduit(nommerChamps(z.strictObject({ ...sujetDeHas, what: whatDeHas('objet'), ref: ref('trapping') }), metaDeHas), 'hasConditionDe', 'has.objet'),
+  variantesDeHas.trait,
+  variantesDeHas.psych,
+  variantesDeHas.immunity,
+  variantesDeHas.skill,
+  variantesDeHas.arme,
+  variantesDeHas.objet,
 ]);
 export const hasConditionSchema = hasConditionDe('specSeule');
 
@@ -3938,15 +3950,17 @@ declare const LIEN_RECURSIF: unique symbol;
 type LienRecursif = typeof LIEN_RECURSIF;
 
 type FormesDeCondition = z.output<ReturnType<typeof branchesDeCondition<LienRecursif>>>;
-type ChampDeCondition<V, A extends ConditionReservee> =
-  V extends LienRecursif ? ConditionDans<A> : V extends LienRecursif[] ? ConditionDans<A>[] : V;
-type FermerCondition<S, A extends ConditionReservee> = { [K in keyof S]: ChampDeCondition<S[K], A> };
-type ConditionDans<A extends ConditionReservee> = FermerCondition<
-  Exclude<FormesDeCondition, { kind: Exclude<ConditionReservee, A> }>, A
+/** `T` : le régime du Talent de `has`, dont la référence ne porte `choix` qu'à un porteur d'emplacement. */
+type ChampDeCondition<V, A extends ConditionReservee, T extends RegimeDePorteur> =
+  V extends LienRecursif ? ConditionDans<A, T> : V extends LienRecursif[] ? ConditionDans<A, T>[]
+    : 'choix' extends keyof V ? ('specOuChoixFacultatifs' extends T ? V : RefDesignee) : V;
+type FermerCondition<S, A extends ConditionReservee, T extends RegimeDePorteur> = { [K in keyof S]: ChampDeCondition<S[K], A, T> };
+type ConditionDans<A extends ConditionReservee, T extends RegimeDePorteur = 'specSeule'> = FermerCondition<
+  Exclude<FormesDeCondition, { kind: Exclude<ConditionReservee, A> }>, A, T
 >;
 
 /** La sortie de la grammaire de Condition, tous régimes admis par le moteur. */
-export type Condition = ConditionDans<ConditionReservee>;
+export type Condition = ConditionDans<ConditionReservee, RegimeDePorteur>;
 
 /** La Condition `c` n'est vraie que pendant un interlude : `interlude`, ou un `all` dont un membre l'exige. */
 export const exigeLInterlude = (c: Condition): boolean => c.kind === 'interlude' || (c.kind === 'all' && c.of.some(exigeLInterlude));
@@ -3961,7 +3975,7 @@ type ConditionsAdmises<R extends RegimesDeCondition> = {
 const ALGEBRES_DE_CONDITION = new Map<string, z.ZodType<Condition>>();
 
 /** Une Condition réservée hors du régime de la famille est refusée nommément ; le Talent de `has` s'y désigne comme celui de `grantTalent`. */
-export function conditionDe<R extends RegimesDeCondition>(regimes: R): z.ZodType<ConditionDans<ConditionsAdmises<R>>>;
+export function conditionDe<R extends RegimesDeCondition>(regimes: R): z.ZodType<ConditionDans<ConditionsAdmises<R>, 'specOuChoixFacultatifs' extends RegimeDuChamp<R, 'grantTalent.talent'> ? 'specOuChoixFacultatifs' : 'specSeule'>>;
 export function conditionDe(regimes: RegimesDeCondition): z.ZodType<Condition> {
   const admises = CONDITIONS_RESERVEES.filter((k) => regimes[`condition.${k}`] === 'admis');
   const regimeDuTalent = regimes['grantTalent.talent'] ?? 'specSeule';
