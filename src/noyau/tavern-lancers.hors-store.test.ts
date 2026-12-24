@@ -43,6 +43,7 @@ import { type SequenceThrowTurn, type SequenceVolleyRules } from '../engine/sequ
 import { resolveTavernRound } from '../engine/tavernGame';
 import { TAVERN_SEQUENCE, type TavernPayload, HABITUE } from './tavernFlow';
 import { mancheDeTaverneClose } from './mancheDeTaverne.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 import type { Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings';
 import { pnjAuProfil } from './monde/sceneNpc';
@@ -428,7 +429,7 @@ describe('L’Alvatafl — les camps asymétriques et la victoire au Critique (l
   /** Manche close, chaque camp à 40 de Savoir. */
   function manche(actorId: string, mien: { roll: number; sl: number }, sien: { roll: number; sl: number }): MancheClose {
     const camp = (id: string, { roll, sl }: { roll: number; sl: number }) => ({ id, base: 40, jet: { roll, target: 40, sl: drFixe(sl), success: verdictFixe(true) } });
-    return mancheDeTaverneClose({ gameId: 'alvatafl', opponentName: NOM_HABITUE, stakeBrass: 0 }, 2, 'intermediaire', [camp(actorId, mien), camp(HABITUE, sien)]);
+    return mancheDeTaverneClose(fixtureText('alvatafl'), { gameId: 'alvatafl', opponentName: NOM_HABITUE, stakeBrass: 0 }, 2, 'intermediaire', [camp(actorId, mien), camp(HABITUE, sien)]);
   }
 
   it('la donnée porte les deux camps : 48 pièces naines, 12 elfes, et leurs conversions', () => {
