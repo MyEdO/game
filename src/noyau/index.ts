@@ -757,6 +757,7 @@ export { effetsDeLAppel, vitrineDesEffets, zonesQuiDurentEnVue, type Effet, type
 export {
   cleDeLaVision,
   combattantEnVue,
+  formeInapercue,
   coquesEnVue,
   entiteConnue,
   nomEnVue,

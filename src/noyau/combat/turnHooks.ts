@@ -13,6 +13,7 @@ import type { CombatHookCtx } from '../combatHooks';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { designeGaranti } from '../ligneDeJet';
 import { battleRng } from '../battleRng';
+import { pushStep } from '../cascade';
 import { ev, prolonger } from '../combatLog';
 import {
   isOutOfAction, combatTestPenalty, COND, poserInconscientDeSaignement, sourceDeLEtat,
@@ -24,10 +25,18 @@ import { garanti } from '../../lib/garanti';
 import { reconcileAdvantageToPool, creditOpposingAdvantage } from './advantagePool';
 import { combatGeomOf, mouvementDonne } from '../mount';
 import { auContact } from '../monde/footprint';
-import { tientLeTour } from '../monde/combatants';
+import { inBattleId, tientLeTour } from '../monde/combatants';
+import { smokeOf } from '../monde/combatGeometry';
+import { cibleDegagee, makeLosMemo } from '../monde/lineOfSight';
+import { reperagesOuverts } from '../../engine/perception';
+import { rangeeDeRegle } from '../../engine/reglesChiffrees';
+import { applyOps } from '../../engine/ops';
+import { auDRRequis } from '../../engine/tests';
+import { conditionsTenues } from '../soldeDuJet';
+import { rollFrozenOpposedAttacker } from './triggeredTest';
 import { materialiserLaBarre } from '../dispositionConsole';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
-import { regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { regimeDesBlessures } from '../../engine/regimeDesBlessures';
 import { combatStakeRef as enjeuDeCombatSousCatalogue } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { touchActors } from '../combatOrParty';
@@ -37,7 +46,7 @@ import { fireTriggers } from '../triggeredEffects';
 import { checkFocusInterruption, eprouverLaGardeDeLaReserve } from '../combatFlow';
 import { focalisationRompueParLeTour, reserveAGarder } from '../../engine/magic';
 import { t } from '../../i18n';
-import type { Combatant } from '../../engine/types';
+import { modificateurDeDifficulte, type ActiveEffect, type Combatant, type Difficulty } from '../../engine/types';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import { campDuJet, type EntreeDuJournal } from '../../engine/journal';
@@ -256,8 +265,60 @@ export function resolveActGates(get: Get, set: SetFn, c: Combatant): ActGateOutc
   return out;
 }
 
+// ============================================================================================
+// REPÉRAGE D'UN INAPERÇU : à l'ouverture de son tour, l'observateur joue un Test par adversaire inaperçu qu'une op `inapercu`,
+// une op `percer` ou le souvenir de son coup (`memoireDeLInvisible`) lui permet de repérer. VDM 12 l.556 ; LDB 48 l.625-637
+// ============================================================================================
+
+/** La tête de l'`effectId` du souvenir qu'une victime garde du coup de l'invisible `id` ; le Round du coup la suit. */
+export const memoireDeLInvisible = (id: string): string => `adversaire-invisible:${id}:`;
+
+/** Le Test de `c` contre l'inaperçu `cible`, le plus sûr de ceux qu'il peut jouer à ce Round. */
+function etapeDeReperage(get: Get, c: Combatant, cible: Combatant): BuiltCascadeStep | undefined {
+  const etat = get();
+  const { battle, scene } = etat;
+  const cat = catalogueDu(etat);
+  const ouverts = reperagesOuverts(c, cible, cat);
+  if (!battle || !ouverts.length) return undefined;
+  const enVue = !!scene && !!c.pos && !!cible.pos && cibleDegagee(scene, c.pos, cible, makeLosMemo(scene, smokeOf(battle, c, cat), cat).clear, cat);
+  const souvenir = c.activeEffects?.find((e) => e.effectId?.startsWith(memoireDeLInvisible(cible.id)));
+  const duSouvenir = souvenir && souvenir.effectId !== `${memoireDeLInvisible(cible.id)}${battle.round}` ? rangeeDeRegle('adversaire-invisible', 'reperer', cat)?.palier : undefined;
+  const voies: { test: { skill?: TestDesigne['skill']; characteristic?: TestDesigne['characteristic'] }; difficulty: Difficulty; contre?: 'incantation' | 'lanceur'; effet: ActiveEffect; surprend?: true }[] = [
+    ...(enVue ? ouverts.flatMap(({ effet, tests }) => tests.map(({ skill, characteristic, difficulty, contre }) => ({ test: { skill, characteristic }, difficulty, contre, effet }))) : []),
+    ...(duSouvenir ? [{ test: { characteristic: 'intelligence' as const }, difficulty: duSouvenir, effet: ouverts[0].effet, surprend: true as const }] : []),
+  ];
+  const chance = (v: (typeof voies)[number]) => testValue(c, designeGaranti(v.test, c.id), undefined, cat) + modificateurDeDifficulte(v.difficulty, coeurDeLaPartie(cat));
+  const voie = voies.reduce<(typeof voies)[number] | undefined>((m, v) => (m && chance(m) >= chance(v) ? m : v), undefined);
+  if (!voie) return undefined;
+  const teste = designeGaranti(voie.test, c.id);
+  const lanceur = voie.contre === 'lanceur' ? inBattleId(battle, voie.effet.spell?.casterId ?? cible.id) ?? cible : undefined;
+  return monoStep({
+    id: `reperage-${c.id}-${cible.id}-${battle.round}`, kind: 'reperage', icon: 'etat/surpris', label: t('turn.reperage'),
+    actor: c, ligne: { test: teste }, difficulty: voie.difficulty,
+    stake: enjeuDeCombatSousCatalogue('embuscade-reperer', undefined, cat),
+    ...(voie.contre === 'incantation' && voie.effet.drDIncantation !== undefined ? { requireSL: voie.effet.drDIncantation + 1 } : {}),
+    meta: {
+      cibleId: cible.id, ...(voie.surprend ? { surprend: true } : {}),
+      ...(lanceur ? { opposed: { aT: rollFrozenOpposedAttacker(lanceur, teste, voie.difficulty, conditionsTenues(etat), cat), attackerId: lanceur.id, attackerName: nomDe(lanceur), test: teste, difficulty: voie.difficulty, defenderMustWin: true } } : {}),
+    },
+  }, cat);
+}
+
+/** Ouvre les Tests de repérage de `c`, dont le tour s'ouvre (`etapeDeReperage`). */
+export function ouvrirLesReperages(get: Get, set: SetFn, c: Combatant): void {
+  const { battle } = get();
+  if (!battle || isOutOfAction(c, catalogueDu(get()))) return;
+  for (const cible of battle.combatants) {
+    if (isOutOfAction(cible, catalogueDu(get()))) continue;
+    const step = etapeDeReperage(get, c, cible);
+    if (!step) continue;
+    if (surfaceOf(get, c.id)) pushStep(set, () => step, 'combat');
+    else openSequence(get, set, { title: t('turn.reperage'), icon: step.icon, purpose: 'combat', steps: [step] });
+  }
+}
+
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['testDAgir', 'choixDAgir', 'hemorragieInconscient'] as const;
+export const GENRES_D_ETAPE = ['testDAgir', 'choixDAgir', 'hemorragieInconscient', 'reperage'] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
@@ -268,6 +329,21 @@ export const TABLES = {
       appliquerLeTestDePerteDeSang(hero, step.result.success, a, get().catalogue);
       set(touchActors(get()));
       return { applique: a };
+    },
+    // VDM 12 l.556
+    reperage: (get, set, step, hero) => {
+      const cible = inBattleId(get().battle, String(step.meta?.cibleId));
+      if (!hero || !cible || !step.result) return;
+      if (auDRRequis(step.result, step.requireSL ?? 0)) {
+        for (const { effet } of reperagesOuverts(hero, cible, get().catalogue)) effet.repereePar = [...(effet.repereePar ?? []), hero.id];
+        hero.activeEffects = hero.activeEffects?.filter((e) => !e.effectId?.startsWith(memoireDeLInvisible(cible.id)));
+        set(touchActors(get()));
+        return {};
+      }
+      if (!step.meta?.surprend) return {};
+      const applique = applyOps(hero, [{ op: 'condition', id: { id: COND.surpris }, value: 1 }], { idNeuf: get().forgerUnId, auteurId: null, catalogue: get().catalogue, source: { kind: 'regle', id: 'adversaire-invisible' } });
+      set(touchActors(get()));
+      return { applique };
     },
     // Étape `testDAgir` (porteur surfacé) : succès → rien à restreindre ; échec → ce que dit `echec`. LDB 71 l.35 ; VDM 08 l.328, l.344
     testDAgir: (get, set, step, hero) => {

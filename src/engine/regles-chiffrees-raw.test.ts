@@ -72,7 +72,9 @@ const LIVRE: Required<TableDuCoeur> = {
     noir: { mod: -30, ref: 'LDB 14 l.85' },
     'combat-rapproche-dans-le-noir': { mod: -20, ref: 'LDB 14 l.79' },
     'regard-dans-le-noir': { mod: -30, ref: 'LSS 38 l.43' },
+    invisible: { mod: -3, echelle: 'dr', ref: 'VDM 12 l.556' },
   },
+  'adversaire-invisible': { reperer: { mod: -10, ref: 'VDM 12 l.556' } },
   'climat-extreme': { 'climat-extreme': { mod: -20, ref: 'LDB 14 l.76' } },
   'neige-eau-terrain-difficile': {
     profond: { mod: -30, ref: 'LDB 14 l.82' },
@@ -168,6 +170,7 @@ const CRB: TableDuCoeur = {
     penombre: { mod: -1, echelle: 'dr', ref: 'CRB 036 l.160' },
     noir: { mod: -3, echelle: 'dr', ref: 'CRB 036 l.160' },
     obscurite: { mod: 0, echelle: 'source', sens: 'desavantage', ref: 'CRB 024 l.31' },
+    invisible: { mod: -3, echelle: 'dr', ref: 'VDM 12 l.556' },
   },
   'tir-dans-un-combat-au-corps-a-corps': { 'tir-dans-la-melee': { mod: 0, echelle: 'source', sens: 'desavantage', ref: 'CRB 036 l.203' } },
   'tirer-dans-le-tas': { groupe: { mod: 0, echelle: 'source', sens: 'avantage', seuil: 6, ref: 'CRB 036 l.199' } },

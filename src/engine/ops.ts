@@ -3434,6 +3434,18 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         appliquer(o, duree);
         break;
       }
+      case 'inapercu':
+      case 'percer':
+      case 'revele': {
+        const duree = durationFromCtx(ctx);
+        target.activeEffects = target.activeEffects ?? [];
+        target.activeEffects.push({
+          label: nomDeSource(ctx), bonus: 0, duration: duree, passive: [structuredClone(o)], ...(source ? { source } : {}),
+          ...(ctx.drDIncantation !== undefined ? { drDIncantation: ctx.drDIncantation } : {}),
+        });
+        appliquer(o, duree);
+        break;
+      }
       case 'tantQue': {
         const duree = durationFromCtx(ctx);
         target.activeEffects = target.activeEffects ?? [];

@@ -65,6 +65,7 @@ import {
   capEnCombat,
   fermeturesDeLaFenetre,
   combattantEnVue,
+  formeInapercue,
   entiteConnue,
   nomEnVue,
   porteurEnVue,
@@ -335,6 +336,8 @@ export interface CombattantProjete {
   /** Sorti vivant de la rencontre (`outOfRencontre`, quelle qu'en soit la raison, `exitReason`) : hors du combat sans y
    *  être tombé. */
   sorti: boolean;
+  /** Ce qui le cache à ses adversaires, que le groupe sait (`formeInapercue`) ; `null` : rien. */
+  inapercu: 'invisible' | 'leurre' | null;
   /** Ce qu'il porte (`porteeDuCombattant`) ; `null` : son espèce n'a aucune race de rendu. */
   portee: PorteeDeComposition | null;
   /** La forme de son corps (`formeDuCombattant`) ; `null` : son espèce n'a aucun plan de bestiaire, ou y est omise. */
@@ -767,6 +770,7 @@ function combattant(etat: EtatPourLaProjection, c: Combatant, actif: Combatant |
     horsCombat: horsCombat(c) || horsCombat(corps),
     horsDAction: isOutOfAction(c, cat) || isOutOfAction(corps, cat),
     sorti: !!c.outOfRencontre && !corps.dead,
+    inapercu: formeInapercue(etat, c),
     ...apparenceDuCombattant(corps, cat),
     vehicule,
     vue: vehicule && vueDuVehicule(vehicule, cat),

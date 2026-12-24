@@ -622,7 +622,7 @@ export function refusDeCibleDeManoeuvre(scene: Scene | null, battle: Pick<Battle
   if (def.ciblage !== 'distance' || !attacker.pos || !c.pos) return null;
   const portee = measureMeters(def.range, attacker, cat);
   if (portee != null && distanceDeContact(scene, attacker, c, cat) * sceneMetresPerTile(scene) > portee) return 'range';
-  return scene && !cibleDegagee(scene, attacker.pos, c, makeLosMemo(scene, smokeOf(battle), cat).clear, cat) ? 'los' : null;
+  return scene && !cibleDegagee(scene, attacker.pos, c, makeLosMemo(scene, smokeOf(battle, attacker, cat), cat).clear, cat) ? 'los' : null;
 }
 
 /** Une réaction opposée au jet de l'attaquant. */

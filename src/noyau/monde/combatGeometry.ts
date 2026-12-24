@@ -28,6 +28,7 @@ import { inBattleId } from './combatants';
 import { sizeGap } from '../../engine/size';
 import { requiredTerrains } from '../../engine/ops';
 import { isOutOfAction } from '../../engine/conditions';
+import { opsDuPorteur } from '../../engine/trauma';
 import type { Designe } from '../../engine/journal';
 import { losBlockingTiles, barrierTilesFor, type PartDeZone } from './zones';
 import { terrainsFermesA } from './passages';
@@ -439,8 +440,12 @@ export function combatantsWithinRadius(
     .sort((a, b) => dist(center, a) - dist(center, b));
 }
 
-/** Ce qui bloque la Ligne de Vue (zones opaques : Fumée du Souffle…) — L11 : lu de `battle.zones`. */
-export const smokeOf = (battle: Pick<BattleState, 'zones'>): PartDeZone[] => losBlockingTiles(battle.zones);
+/** Ce qui bloque la Ligne de Vue (zones opaques : Fumée du Souffle…) — L11 : lu de `battle.zones` ; rien pour un
+ *  `observateur` qui voit à travers la fumée (op `percer`). VDM 04 l.434 */
+export function smokeOf(battle: Pick<BattleState, 'zones'>, observateur?: Combatant, cat: Catalogue = catalogueDuProcessus()): PartDeZone[] {
+  const cases = losBlockingTiles(battle.zones);
+  return cases.length && observateur && opsDuPorteur(observateur, 'percer', cat).some((o) => !o.test && o.quoi.includes('fumee')) ? [] : cases;
+}
 
 /** Cosinus du demi-angle du champ de vision avant : 67,5°, la largeur des trois directions avant d'une grille. LDB 14 l.62 */
 const COS_DU_FRONT = Math.cos((3 * Math.PI) / 8);

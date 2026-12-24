@@ -85,6 +85,7 @@ import { incomingDamageNullified } from './mitigation';
 import { effetsAgissants, memeSource } from './suspension';
 import { easeDifficulty } from './tests';
 import { POLITIQUES_DU_COEUR } from './politiqueDuCoeur';
+import { apercoit } from './perception';
 import { eviterLePremier } from './premierEvite';
 import { featuresOf } from './combatFeatures/talents';
 import type { GameOp, PairedSense, PassiveMod, PerSL, ResolveWindow } from './ops';
@@ -1988,9 +1989,10 @@ export function isOutOfAction(c: Combatant, cat: Catalogue = catalogueDuProcessu
 }
 
 /** `x` peut-il prendre `cible` pour cible d'une attaque : un adversaire en jeu (`campOf`), ou un combattant que vise sa pulsion
- *  (`pulsion` : `ciblesDePulsion`), qu'aucune capacité ne rend inattaquable. LDB 21 l.21 ; VDM 09 l.434 */
+ *  (`pulsion` : `ciblesDePulsion`), qu'aucune capacité ne rend inattaquable et qu'il aperçoit (`apercoit`). LDB 21 l.21 ; VDM 09 l.434 */
 export function peutPrendrePourCible(x: Combatant, cible: Combatant, cat: Catalogue = catalogueDuProcessus(), pulsion: readonly Pick<Combatant, 'id'>[] = []): boolean {
-  return (campOf(cible) !== campOf(x) || pulsion.some((c) => c.id === cible.id)) && !isOutOfAction(cible, cat) && !traitCapability(cible.traits, 'inattaquable', cat);
+  return (campOf(cible) !== campOf(x) || pulsion.some((c) => c.id === cible.id)) && !isOutOfAction(cible, cat) && !traitCapability(cible.traits, 'inattaquable', cat)
+    && apercoit(x, cible, cat, 'adversaire');
 }
 
 /** La primitive de bascule : `geste` joué sur `c` ; s'il le met hors de combat (`isOutOfAction`), `auteur` en est

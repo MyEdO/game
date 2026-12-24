@@ -710,6 +710,17 @@ const attenuationSubieSchema = z.discriminatedUnion('mode', [
     ...champsDeLAttenuation, mode: z.literal('diviser'), par: z.int().min(2), groupe: ref(ouReserve(idDe('groupe', CIBLE_D_APPARTENANCE, { nue: true }), ARG_TEMPLATE)),
   }), { ...metaDeLAttenuation, par: { label: 'Blessures divisées par' }, groupe: { label: 'infligées par' } })),
 ]);
+/** Le Test qui perce ce qui cache un corps (ops `inapercu`, `percer`) ; `contre` : le DR d'Incantation à battre, ou le même
+ *  Test joué par l'auteur ; `talent` : seul son possesseur le joue. CRB 071 l.565-571 ; LDB 48 l.625-637 ; VDM 04 l.434 */
+const testDeReperageSchema = nommerChamps(z.strictObject({
+  ...sujetDuJetSchema.shape,
+  difficulty: difficultySchema,
+  contre: enumNomme({ incantation: 'le Test d’Incantation', lanceur: 'le même Test du lanceur' }).optional(),
+  talent: ref('talent').optional(),
+}).superRefine((v, ctx) => {
+  nommerCeQueTesteLeJet(v, ctx);
+  designeUneVoie(v, ctx);
+}), { ...metaDesChamps(sujetDuJetSchema, { exigees: true }), difficulty: { label: 'difficulté' }, contre: { label: 'opposé à' }, talent: { label: 'réservé au Talent' } });
 /** Le premier État gagné, la première Blessure Critique subie, ou le premier Test de Psychologie, de la période : un de
  *  moins. CRB 021 l.624 ; ADE II 04 l.485, l.503 ; RM 48 l.153 */
 const champsDuPremierEvite = { op: z.literal('premierEvite'), periode: periodeDuPremierEviteSchema };
@@ -1218,6 +1229,21 @@ const DECLARATIONS_D_OPS = {
     crans: z.number().int().refine((n) => n !== 0, 'au moins un cran'),
   }), { op: { label: "opération" }, crans: { label: "catégories de Taille" } }),
   premierEvite: premierEviteSchema,
+  /** Lu par `apercoit` (`engine/perception.ts`). LDB 48 l.625-637 ; VDM 12 l.556 */
+  inapercu: nommerChamps(z.strictObject({
+    op: z.literal('inapercu'),
+    forme: enumNomme({ invisible: 'Invisible', leurre: 'Pris pour autre chose' }),
+    reperage: testDeReperageSchema.optional(),
+  }), { op: { label: "opération" }, forme: { label: "forme" }, reperage: { label: "Test qui le repère" } }),
+  /** Lu par `apercoit` (`engine/perception.ts`). VDM 04 l.434 ; VDM 08 l.259-272 */
+  percer: nommerChamps(z.strictObject({
+    op: z.literal('percer'),
+    quoi: listeSansCle(z.array(enumNomme({ invisible: 'les corps invisibles', illusion: 'les illusions', fumee: 'la fumée' })).min(1)),
+    groupes: refs('groupe', { min: 1, sousListe: CIBLE_D_APPARTENANCE }).optional(),
+    test: testDeReperageSchema.optional(),
+  }), { op: { label: "opération" }, quoi: { label: "voit à travers" }, groupes: { label: "seulement ces Groupes" }, test: { label: "au prix d’un Test" } }),
+  /** VDM 08 l.259-272 */
+  revele: nommerChamps(z.strictObject({ op: z.literal('revele') }), { op: { label: "opération" } }),
   teamCommander: nommerChamps(z.strictObject({
     op: z.literal('teamCommander'),
     commanderId: z.string(),
@@ -4834,6 +4860,9 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   immunitePsy: 'Immunité à un Trait Psychologique',
   peurInspiree: 'Peur inspirée à des créatures',
   tailleEnForceOpposee: 'Taille comptée aux Tests opposés de Force',
+  inapercu: 'Inaperçu : invisible, ou pris pour autre chose',
+  percer: 'Voit à travers l’invisible, l’illusion ou la fumée',
+  revele: 'Démasqué : rien ne le cache plus',
   premierEvite: 'Premier État, Critique ou Test de Psychologie évité (rencontre, jour ou aube)',
   ignoreStatePenalties: 'Ignore les pénalités d’État',
   freeReroll: 'Relance gratuite',

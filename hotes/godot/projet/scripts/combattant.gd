@@ -24,6 +24,8 @@ signal deplacement_fini
 
 const DUREE_DEPLACEMENT_S := 0.45
 const OPACITE_HORS_COMBAT := 0.35
+## Ce qui le cache à ses adversaires, écrit sous ses Points de Blessures (`c.inapercu`).
+const LIBELLES_INAPERCU := {invisible = "invisible", leurre = "pris pour autre chose"}
 const VIDE := MontageDeComposition.VIDE
 
 @onready var _montage: MontageDeComposition = $Modele
@@ -111,6 +113,8 @@ func montrer(c: Dictionary, lieu: Vector3, actif: bool, corps: Variant, vehicule
 		_tombe = not c.sorti
 		if _tombe:
 			_etats.jouer(EtatsDuCorps.MORT)
+	if c.get("inapercu") != null:
+		_etiquette.text += "\n%s" % LIBELLES_INAPERCU[c.inapercu]
 	_etiquette.modulate.a = OPACITE_HORS_COMBAT if c.horsDAction else 1.0
 	if not lieu.is_equal_approx(_destination):
 		_destination = lieu

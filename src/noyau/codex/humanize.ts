@@ -707,6 +707,12 @@ export function humanizePerSL(p: Omit<PerSL, 'amount'> & { amount: Formula }, ca
   return p.max === undefined ? echelle : t('codex.parDR.max', { echelle, max: p.max });
 }
 
+/** Le Test des ops `inapercu` et `percer`, à qui il s'oppose et le Talent qu'il exige. */
+function testDeReperageLisible(r: NonNullable<Extract<GameOp, { op: 'inapercu' }>['reperage']>, cat: Catalogue): string {
+  return `${garanti(testSkillLabel(r, cat), 'inapercu', 'Test de repérage')} ${libelleDeDifficulte(r.difficulty, coeurDeLaPartie(cat))}`
+    + (r.contre ? t(`codex.op.reperage.${r.contre}`) : '') + (r.talent ? t('codex.op.reperage.talent', { talent: refLabel('talents', r.talent, undefined, cat) }) : '');
+}
+
 /** Ce qu'une invocation change au profil de sa créature : les Caractéristiques et le Mouvement tirés du lanceur, les Traits ajoutés. */
 function profilDInvocation(o: Extract<GameOp, { op: 'summon' }>, cat: Catalogue): string {
   const profil = [
@@ -1302,6 +1308,11 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'immunitePsy': return t('codex.op.immunitePsy', { noms: o.psych.map((id) => refLabel('psychology', { id }, undefined, cat)).join(', ') }) + (o.groupe ? t('codex.op.immunitePsy.groupe', { groupe: refLabel('groups', o.groupe, undefined, cat) }) : '');
     case 'peurInspiree': return t('codex.op.peurInspiree', { n: o.indice, creatures: o.creatures.map((id) => refLabel('creatures', { id }, undefined, cat)).join(', ') });
     case 'tailleEnForceOpposee': return t('codex.op.tailleEnForceOpposee', { n: avecSigne(o.crans) });
+    case 'inapercu': return t(`codex.op.inapercu.${o.forme}`) + (o.reperage ? t('codex.op.inapercu.reperage', { test: testDeReperageLisible(o.reperage, cat) }) : '');
+    case 'percer': return t('codex.op.percer', { quoi: o.quoi.map((q) => t(`codex.op.percer.${q}`)).join(', ') })
+      + (o.groupes ? t('codex.op.percer.groupes', { noms: o.groupes.map((g) => refLabel('groups', { id: g }, undefined, cat)).join(', ') }) : '')
+      + (o.test ? t('codex.op.percer.test', { test: testDeReperageLisible(o.test, cat) }) : '');
+    case 'revele': return t('codex.op.revele');
     case 'premierEvite': {
       const periode = libelleDeValeur(periodeDuPremierEviteSchema, o.periode);
       if (o.quoi === 'etat') return t('codex.op.premierEvite.etat', { etat: refLabel('etats', o.etat, undefined, cat), periode });

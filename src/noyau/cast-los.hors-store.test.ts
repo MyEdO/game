@@ -10,7 +10,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { castSpell, castTargetBlock, overcastTargetCandidates, castOutOfSightTargetIds } from './combatFlow';
+import { castSpell, castTargetBlock, overcastTargetCandidates, castOutOfSightTargetIds, spellSightOf } from './combatFlow';
 import { ciblesHorsDeVue } from './targetingModes';
 import { herosDeScenario, tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { spawnEnemy } from './monde/spawn';
@@ -152,7 +152,7 @@ describe('Surincantation « +Cible » — candidats filtrés par LdV (sight four
     const spell = entreeDe('spells', 'carreau', banc.getState().catalogue)!;
     const sansSight = overcastTargetCandidates(banc.getState().scene, pool, w, 'e-vu', spell, 0, undefined, banc.getState().catalogue).map((c) => c.id);
     expect(sansSight).toContain('e-cache');
-    const avecSight = overcastTargetCandidates(banc.getState().scene, pool, w, 'e-vu', spell, 0, { scene: banc.getState().scene! as never, smoke: [] }, banc.getState().catalogue).map((c) => c.id);
+    const avecSight = overcastTargetCandidates(banc.getState().scene, pool, w, 'e-vu', spell, 0, spellSightOf(banc.getState), banc.getState().catalogue).map((c) => c.id);
     expect(avecSight).not.toContain('e-cache');
   });
 });
