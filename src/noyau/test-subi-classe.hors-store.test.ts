@@ -200,6 +200,8 @@ function noeudDeLaPrise(n: Noeud): Noeud {
   for (const o of opsDesBranches(node)) if (o.op === 'identiteDEmprunt') o.statut = { tier: 'or', standing: 1 };
   return { ...n, node };
 }
+/** Le nœud vit-il dans le `dedans` d'une zone, qui le joue pour les Rounds qu'il lui reste (`jouerLaPriseDeZone`) ? */
+const dansUneZone = (n: Noeud): boolean => [...descenteVers(n)].some(({ o, cle }) => cle === 'dedans' && (o as { op?: unknown }).op === 'zone');
 /** Le nœud vit-il dans la branche d'un `choix` ? */
 const sousUnChoix = (n: Noeud): boolean => /\.(oui|non)\b/.test(n.chemin);
 
@@ -237,7 +239,7 @@ type Jouee = { jouee: boolean; poses: readonly string[] };
 function preparerPorte(n: Noeud): { opsCtx: OpsCtx; poses: readonly string[] } {
   // Le relevé d'arène du Round que le dispatcher pose (`releveDeRound`), ici hors combat ; le nœud d'un sort reçoit le DR
   // du Test d'Incantation que son producteur pose (`ctxDuLancer`, #5363).
-  const opsCtx: OpsCtx = { idNeuf: idsDeTest, auteurId: null, label: n.entryId, issue: issueDeMarge(drFixe(-10)), ...releveDeRound(get, get().party[2]), ...(n.source ? { source: n.source } : {}), ...(n.source?.kind === 'sort' ? { drDIncantation: 2, drDOption: 2 } : {}) };
+  const opsCtx: OpsCtx = { idNeuf: idsDeTest, auteurId: null, label: n.entryId, issue: issueDeMarge(drFixe(-10)), ...releveDeRound(get, get().party[2]), ...(n.source ? { source: n.source } : {}), ...(n.source?.kind === 'sort' ? { drDIncantation: 2, drDOption: 2 } : {}), ...(dansUneZone(n) ? { defaultDurationRounds: 1 } : {}) };
   const ops = [...opsDesBranches(n.node.reussite), ...opsDesBranches(n.node.echec)];
   const groupes = [...(n.node.test.onlyGroups ?? []), ...ops.flatMap((o) => (o as { onlyGroups?: string[] }).onlyGroups ?? [])];
   if (!opsRetenues(ops, (o) => estOpDIntermede(o as unknown as GameOp)).next().done) set({ interlude: { weeks: 1, phase: 'activities', perHero: {} } });

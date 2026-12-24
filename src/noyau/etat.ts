@@ -32,6 +32,7 @@ import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { MoveSnapshot } from './monde/combatGeometry';
 import type {
   BattleZone,
+  MouvementsEprouves,
   PartDeZone,
   Teleportation,
 } from './monde/zones';
@@ -359,6 +360,8 @@ export interface BattleState {
   quittes?: string[];
   /** Verdict du Test `calme-d-approche` › `se-rapprocher` du Tour (`retenuParLaPeur`), purgé au Tour/Round. LDB 21 l.27 */
   fearGate?: 'passed' | 'failed' | null;
+  /** Les Tests du Mouvement déjà jetés ce Tour (`retenuParUnTest`), purgés au Tour. LDB 42 l.116 ; CRB 067 l.55, l.101 */
+  mouvementsEprouves?: MouvementsEprouves;
   /** COOP : les SIÈGES qui demandent la PAUSE du prochain début de Round (fenêtre Chance « agir en
    *  premier ») — sinon les rounds s'enchaînent sans gate (arbitrage). Un siège n'ajoute et ne retire
    *  que LE SIEN (`decidingSeat`) ; la pause obtenue vide la liste. */

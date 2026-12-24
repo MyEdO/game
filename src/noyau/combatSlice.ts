@@ -116,6 +116,7 @@ import {
   sortirDeLOrdre,
   resolveMovement,
   retenuParLaPeur,
+  retenuParUnTest,
   etapeDeCourse,
   markActed,
   sautVersLaCase,
@@ -802,8 +803,8 @@ function jouerLeSegment(get: Get, set: Set, c: Combatant, chemin: Pt[], traverse
   const battle = garanti(get().battle, c.id, 'combat du déplacement');
   const moveSnapshot = segmentJoue(battle) ? battle.moveSnapshot ?? null : captureMoveSnapshot(battle, get().facing);
   const fuit = fuitSonAdversaire(battle, c, chemin[chemin.length - 1], echelleDe(get().scene));
-  menerLeCouple(get, set, c, chemin, traversees);
-  set({ battle: { ...battle, ...depenserLeMouvement(battle, c, cout, get().catalogue, fuit), moveSnapshot, action: null, reachable: new Map(), preview: null } });
+  const change = menerLeCouple(get, set, c, chemin, traversees); // CRB 070 l.173
+  set({ battle: { ...battle, ...depenserLeMouvement(battle, c, cout, get().catalogue, fuit), moveSnapshot: change ? null : moveSnapshot, action: null, reachable: new Map(), preview: null } });
   bus.emit(EVT.SCENE_DIRTY);
 }
 
@@ -1415,7 +1416,8 @@ export function createCombatSlice(get: Get, set: Set) {
       if (sautArme(intentionId)) {
         const verdict = sautVersLaCase(get, active, pt);
         if ('refus' in verdict) return void refuserGeste(get, set, verdict.refus);
-        if (retenuParLaPeur(get, set, active, verdict.saut.arrivee, { kind: 'tile', pt: { ...pt }, intentionId: intentionId ?? undefined })) return;
+        if (retenuParLaPeur(get, set, active, verdict.saut.arrivee, { kind: 'tile', pt: { ...pt }, intentionId: intentionId ?? undefined })
+          || retenuParUnTest(get, set, active, [verdict.saut.arrivee], { kind: 'tile', pt: { ...pt }, intentionId: intentionId ?? undefined })) return;
         return void jouerLeSaut(get, set, active, verdict.saut);
       }
       const dest = pt;
@@ -1430,10 +1432,11 @@ export function createCombatSlice(get: Get, set: Set) {
         get().effacerLApercu();
         return;
       }
-      // Peur (LDB 21 l.27) : `retenuParLaPeur`. L'intention rejoue le clic BRUT (`pt`) après le Test →
+      // Peur (LDB 21 l.27) : `retenuParLaPeur` ; Test du Mouvement (CRB 067 l.55) : `retenuParUnTest`. L'intention rejoue le clic BRUT (`pt`) après le Test →
       // `cliquerLaCaseDuCombat` re-résout l'escalier ; le contrôle, lui, porte sur la destination réelle (`dest`).
-      const fearGateBlocks = (): boolean =>
-        retenuParLaPeur(get, set, active, dest, { kind: 'tile', pt: { ...pt }, intentionId: intentionId ?? undefined });
+      const retenu = (): boolean =>
+        retenuParLaPeur(get, set, active, dest, { kind: 'tile', pt: { ...pt }, intentionId: intentionId ?? undefined })
+        || retenuParUnTest(get, set, active, movement.path, { kind: 'tile', pt: { ...pt }, intentionId: intentionId ?? undefined });
       const prev = battle.preview;
       if (movement.kind === 'course') {
         // Zone de Course : tap 1 = aperçu « Courir » ; tap 2 = le Test de Course (`ouvrirLaCourse`).
@@ -1442,7 +1445,7 @@ export function createCombatSlice(get: Get, set: Set) {
           bus.emit(EVT.SCENE_DIRTY);
           return;
         }
-        if (fearGateBlocks()) return;
+        if (retenu()) return;
         get().ouvrirLaCourse({ ...dest }, movement.path);
         return;
       }
@@ -1453,7 +1456,7 @@ export function createCombatSlice(get: Get, set: Set) {
         return;
       }
       // Tap 2 : COMMIT.
-      if (fearGateBlocks()) return;
+      if (retenu()) return;
       jouerLeSegment(get, set, active, movement.path, movement.path, movement.cost);
     },
 
@@ -1736,7 +1739,7 @@ export function createCombatSlice(get: Get, set: Set) {
       // geste ; État verrouillé, aucun retrait (LDB 18 l.15).
       if (!active || isOutOfAction(active, get().catalogue)) return;
       const inst = active.conditions.find((c) => c.id === COND.aTerre);
-      if (!inst || isConditionLocked(inst, active, get().catalogue)) return;
+      if (!inst || isConditionLocked(inst, active, get().catalogue) || retenuParUnTest(get, set, active, [], { kind: 'relever' })) return;
       const [releve, ...suites] = retirerLEtat(active, COND.aTerre, 1, get().catalogue, { entite: { kind: 'action', id: 'relevement' } });
       set({ battle: { ...battle, ...prendreToutLeMouvement(battle, active, echelleDe(get().scene), get().catalogue), action: null, log: prolonger(get(), battle.log, [evDAction('deplacement', 'relevement', releve, active.id), ...evLines(suites, 'etat', active.id)]) } });
       bus.emit(EVT.SCENE_DIRTY);
@@ -2702,7 +2705,7 @@ export function createCombatSlice(get: Get, set: Set) {
       } else if (refuseSi(get, set, () => refusHorsDEtatDAgir(lanceur, s.catalogue))) return;
       // LDB 46 l.160 ; LDB 09 l.30
       if (!knowsCastingSkill(lanceur, incantationArcane().skill, s.catalogue)) return void refuserGesteDuSiege(get, set, { motif: 'cannotDispel' });
-      const target = dispellableSpellsOn([...acteursEnJeu(s)]).find((d) => d.spellId === spellId && d.casterId === porteurId);
+      const target = dispellableSpellsOn([...acteursEnJeu(s)], battle?.zones).find((d) => d.spellId === spellId && d.casterId === porteurId);
       if (!target) return void refuserGesteDuSiege(get, set, { motif: 'sansCandidatDuContexte' });
       const step = etapeDeDissipation(get, lanceur, target);
       if (!step) return void refuserGesteDuSiege(get, set, { motif: 'cannotDispel' });

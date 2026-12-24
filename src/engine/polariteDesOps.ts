@@ -12,7 +12,7 @@ import { memoParIdentite } from '../lib/memoParIdentite';
 import { CHAR_KEYS, type ArmourPoints, type Combatant } from './types';
 import { blessuresPosees } from './characteristics';
 import { formulaExpectation, type Formula, type GameOp } from './ops';
-import { opsContreUnAdversaire, spellOps } from './flowCore';
+import { opsContreUnAdversaire, spellOps, type Flow } from './flowCore';
 
 type SpellData = EntreeDuDataset<'spells'>;
 
@@ -79,11 +79,12 @@ export function opIsHostileControl(op: GameOp, cat: Catalogue = catalogueDuProce
     case 'condition': return true;
     case 'corruption': return montantSigne(op, cat) > 0;
     case 'kill': case 'sansDefense':
-    case 'suffocate': case 'exposeDisease': case 'contractDisease':
+    case 'suffocate': case 'exposeDisease': case 'contractDisease': case 'grantSymptom':
     case 'blessureCritique': case 'fracturer': case 'damageArmour': case 'damageWornGear': case 'deityBan': case 'prayerForAction': case 'push':
     case 'senseLoss': case 'loseTurn': case 'breakBlade': case 'desarconner': case 'quitterLaRencontre': case 'armourPierce': case 'suppressTalents': case 'frappeEnDernier':
     case 'regainDeFortune': case 'fortuneCorruptrice': case 'oublierLeSort':
     case 'incantationImparfaite': case 'empriseDeLOccupant': case 'sortDeLOccupant':
+    case 'testAuMouvement':
     case 'psychDevient': case 'gainMultiplie': case 'reserveFermee': case 'detourneDuLanceur':
       return true;
     case 'poserDesQualites': return op.auChoix === 'defaut' || !!op.qualites?.every((q) => entreeDe('qualities', q.id, cat)?.polarite === 'defaut');
@@ -108,10 +109,19 @@ export function spellIsOffensive(spell: SpellData, cat: Catalogue = catalogueDuP
   return opsContreUnAdversaire(spell.effects).some((o) => opIsDamage(o) || opIsHostileControl(o, cat));
 }
 
-/** Le sort tel que le vit qui se tient dans sa zone : les ops qu'elle joue à sa traversée ou à chaque Round comptent comme des
- *  effets à la cible. Une zone qui trie qui elle gêne (`barrier`, `gate`) n'y ajoute rien. LDB 48 l.252, l.286 ; CRB 071 l.177 */
+/** Le sort tel que le vit qui se tient dans sa zone : les ops qu'elle joue à sa traversée ou à chaque Round, et son `dedans` sur
+ *  qui elle touche, comptent comme des effets à la cible. Une zone qui trie qui elle gêne (`barrier`, `gate`) n'ajoute que son
+ *  `dedans`. LDB 48 l.252, l.286 ; CRB 071 l.177, l.422 */
 export function sortDansSaZone<S extends Pick<SpellData, 'effects'>>(spell: S): S {
-  const ops = spellOps(spell.effects, 'caster').flatMap((o) => (o.op === 'zone' && !o.barrier && !o.gate ? [...(o.onCross ?? []), ...(o.perRound ?? [])] : []));
-  if (!ops.length || !spell.effects) return spell;
-  return { ...spell, effects: { kind: 'sequence', etapes: [spell.effects, { kind: 'effet', effet: { type: 'ops', on: 'target', ops } }] } };
+  const etapes = spellOps(spell.effects, 'caster').flatMap((o): Flow[] => {
+    if (o.op !== 'zone') return [];
+    const ops = o.barrier || o.gate ? [] : [...(o.onCross ?? []), ...(o.perRound ?? [])];
+    const condition = o.affects ?? o.gate, dedans = o.dedans?.flow;
+    return [
+      ...(ops.length ? [{ kind: 'effet' as const, effet: { type: 'ops' as const, on: 'target' as const, ops } }] : []),
+      ...(dedans ? [condition ? { kind: 'si' as const, condition, alors: dedans } : dedans] : []),
+    ];
+  });
+  if (!etapes.length || !spell.effects) return spell;
+  return { ...spell, effects: { kind: 'sequence', etapes: [spell.effects, ...etapes] } };
 }

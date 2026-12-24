@@ -39,6 +39,7 @@ import { drainPendingLog } from '../combatEffects';
 import { emitCombatEvent } from '../combatEvents';
 import type { CombatHookCtx } from '../combatHooks';
 import { inBattleId } from '../monde/combatants';
+import { rejouerLesZones } from '../combatPlacement';
 import { routeTriggeredTest, ancreDuDeclencheur, collectRoundEndTestSteps, jouerLaPriseDeZone, jouerLesFinsDEffet } from './triggeredTest';
 import { touchActors } from '../combatOrParty';
 import { surnombreSubi } from './surnombre';
@@ -449,6 +450,7 @@ export const TABLES = {
       run: ({ get, set, battle, sink }) => {
         for (const zone of battle.zones ?? []) for (const prise of prisesDuRound(zone, battle.combatants, get().scene, get().catalogue))
           for (const e of jouerLaPriseDeZone(get, set, prise)) sink(e.entree, prise.cible);
+        rejouerLesZones(get, set); // CRB 074 l.27
       },
     },
     {

@@ -14,7 +14,8 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { tableTotale } from '../lib/tableTotale';
 import { type Combatant, CHAR_KEYS } from './types';
-import { effectiveChar } from './characteristics';
+import { bonus, effectiveChar } from './characteristics';
+import { mutationsComptees } from './corruption';
 import { etatDeLaJauge, jaugesTenues } from './jauges';
 import { SIZE_ORDER, cranDeTaille, effectiveSize } from './size';
 import { campOf, estUnHeros } from './relations';
@@ -80,6 +81,8 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
   paresseux(vue, 'armesAPoudre', () => c.weapons.filter((w) => armeAPoudre(w, cat)).length);
   paresseux(vue, 'jauges', () => Object.fromEntries(jaugesTenues(c, cat).map((j) => [j.id, etatDeLaJauge(c.jauges, j).score])));
   paresseux(vue, 'joursSansManger', () => c.hunger?.days ?? 0);
+  paresseux(vue, 'mutations', () => mutationsComptees(c).length);
+  paresseux(vue, 'excesDeCorruption', () => (c.corruption ?? 0) - bonus(vue.chars['force-mentale']) - bonus(vue.chars.endurance));
   vue.blessuresCritiques = c.criticalWounds ?? 0;
   if (c.initiative !== undefined) vue.initiativeDeCombat = c.initiative;
   if (c.details?.age !== undefined) vue.age = c.details.age;

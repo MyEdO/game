@@ -514,7 +514,7 @@ export function grantDiseaseSymptom(
   const dz = (c.diseases ?? []).find((d) => d.id === o.disease.id);
   if (!dz || dz.symptoms.some((s) => s.symptomId === o.symptom.id && !s.incise)) return [];
   dz.symptoms = [...dz.symptoms.filter((s) => s.symptomId !== o.symptom.id), { symptomId: o.symptom.id, ...(o.severity ? { severity: o.severity } : {}) }];
-  const { durationMinutes: _sansDureePropre, durationHours: _ni, ...pose } = o;
+  const { durationRounds: _rounds, durationMinutes: _minutes, durationHours: _heures, ...pose } = o;
   return [entreeDeSymptome(c, pose, source)];
 }
 

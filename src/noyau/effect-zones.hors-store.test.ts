@@ -110,19 +110,19 @@ describe('barrières — infranchissables pour les créatures gatées (via occup
   });
 
   it('barrierTilesFor : sans filtre bloque tout le monde ; filtré ne bloque que les Groupes visés', () => {
-    expect(barrierTilesFor([barrier()], mk({ groups: ['Humain'] }))).toEqual([{ x: 5, y: 5 }]);
-    expect(barrierTilesFor([barrier(['Démon'])], mk({ groups: ['Démon'] }))).toEqual([{ x: 5, y: 5 }]);
-    expect(barrierTilesFor([barrier(['Démon'])], mk({ groups: ['Humain'] }))).toEqual([]);
+    expect(barrierTilesFor([barrier()], mk({ pos: { x: 3, y: 5 }, groups: ['Humain'] }))).toEqual([{ x: 5, y: 5 }]);
+    expect(barrierTilesFor([barrier(['Démon'])], mk({ pos: { x: 3, y: 5 }, groups: ['Démon'] }))).toEqual([{ x: 5, y: 5 }]);
+    expect(barrierTilesFor([barrier(['Démon'])], mk({ pos: { x: 3, y: 5 }, groups: ['Humain'] }))).toEqual([]);
   });
 
   it('occupied : un Démon est bloqué par la barrière sacrée, pas un vivant', () => {
     const b = battleWith([barrier(['Démon'])]);
-    expect(occupied(null, b, mk({ id: 'd', groups: ['Démon'] }), catalogueDuProcessus()).has('5,5')).toBe(true);
-    expect(occupied(null, b, mk({ id: 'h', groups: ['Humain'] }), catalogueDuProcessus()).has('5,5')).toBe(false);
+    expect(occupied(null, b, mk({ id: 'd', pos: { x: 3, y: 5 }, groups: ['Démon'] }), catalogueDuProcessus()).has('5,5')).toBe(true);
+    expect(occupied(null, b, mk({ id: 'h', pos: { x: 3, y: 5 }, groups: ['Humain'] }), catalogueDuProcessus()).has('5,5')).toBe(false);
   });
 
   it('occupied : une barrière sans filtre bloque même un vivant', () => {
-    expect(occupied(null, battleWith([barrier()]), mk({ id: 'h', groups: ['Humain'] }), catalogueDuProcessus()).has('5,5')).toBe(true);
+    expect(occupied(null, battleWith([barrier()]), mk({ id: 'h', pos: { x: 3, y: 5 }, groups: ['Humain'] }), catalogueDuProcessus()).has('5,5')).toBe(true);
   });
 });
 

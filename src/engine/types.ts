@@ -798,6 +798,8 @@ export interface ActiveEffect {
    *  aux Sorts dissipables). Ne porte AUCUNE sémantique de dissipation : sert l'IDENTITÉ du sort (anti-spam
    *  de buff côté IA : « cet allié porte déjà CE buff »). */
   sourceSpellId?: string;
+  /** Qui a lancé `sourceSpellId`, Prières comprises (`lancementEnCours`). LDB 40 l.17 ; CRB 065 l.17 */
+  lanceurId?: string;
   /** GELÉ en attente de l'offre de prolongation : posé à l'échéance par `echoirLesEffets` (décompte en Rounds ou
    *  purge d'horloge) pour un effet dont le SORT source porte `plus:true`, levé par `resolvePlusExtension`. Absent =
    *  pas d'offre en cours. LDB 47 l.311 ; LRCC 23 l.107 */
@@ -982,6 +984,11 @@ export interface ActiveEffect {
   /** Traits psychologiques SUSPENDUS par l'effet (Baume pour un esprit blessé, LDB 43 l.70 : « Tous les
    *  Traits Psychologiques sont retirés pour la durée ») — restitués à l'expiration (rounds OU horloge). */
   suppressedPsych?: import('./psychology').PsychTrait[];
+  /** Les Traits Psychologiques sans effet tant que dure celui-ci (op `suppressPsych` à `types`), restés sur la fiche.
+   *  CRB 072 l.19 ; LDB 48 l.808 */
+  psychApaisee?: readonly string[];
+  /** Le Test à réussir pour user de son Mouvement (op `testAuMouvement`, `retenuParUnTest`). CRB 067 l.55 ; CRB 071 l.547 */
+  testAuMouvement?: import('./flowCore').Flow;
   /** Aura anti-Sort (op `castWard`, LDB 43 l.145) : tout SORT (Langue (Magick)) ciblant quelqu'un à
    *  `radiusMeters` du porteur subit `mod` au Test d'incantation. */
   castWard?: { radiusMeters: number; mod: number };

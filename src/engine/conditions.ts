@@ -1323,6 +1323,11 @@ export function cransPassifs(c: Combatant, ctx: EtatTestCtx, difficulty: Difficu
   });
 }
 
+/** La somme des crans de Difficulté que les passifs de `c` posent sur le Test `ctx` : la part d'un Test dont la Difficulté se
+ *  compose avant sa cible (`difficulteDIncantation`). ADE II 04 l.160 ; CRB 070 l.565 */
+export const sommeDesCrans = (c: Combatant, ctx: EtatTestCtx, cat: Catalogue): number =>
+  passiveMods(c, cat).reduce((n, { op }) => (op.op === 'testMod' && op.unite === 'cran' && etatScopeApplies(op, ctx, cat) ? n + op.amount : n), 0);
+
 /** Nom d'AFFICHAGE d'un candidat du POOL. RÈGLE GÉNÉRALE (#1153) : une composante se nomme par son
  *  OCTROYEUR, jamais par sa famille — tous les émetteurs d'État/symptôme posent leur `src`, ce chemin
  *  passe donc toujours par `refLabel`. Le repli `nature` ne subsiste que pour la SEULE famille sans

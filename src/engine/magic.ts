@@ -41,6 +41,7 @@ import {
   type JetDeTest,
   ECHEC_SANS_JET,
   drCompte,
+  easeDifficulty,
 } from './tests';
 import { getTestPolicy } from './testPolicy';
 import { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
@@ -63,6 +64,7 @@ import { effectivelyHostile } from './relations';
 import { advantageModLine, type IncidentDuCoup, type ModLine, type ToucheDuCoup } from './combat';
 import {
   drDesEffets,
+  sommeDesCrans,
 } from './conditions';
 import { t } from '../i18n';
 import { nomDe } from './nom';
@@ -93,7 +95,7 @@ import {
   type AuxValeursInitiales,
   valeurSurincantee,
 } from './overcast';
-import { politiqueDIncantation, reserveGardeeParTest } from './politiqueDIncantation';
+import { cransDUneVoixEntravee, politiqueDIncantation, reserveGardeeParTest } from './politiqueDIncantation';
 import { arcaneDomainIdOf, featuresOf, chaosDomainOf, estMagieDuChaos } from './combatFeatures/dispatch';
 import { isPrayerFamily } from './combatFeatures/types';
 import {
@@ -165,7 +167,7 @@ import { passifsAvecLesTraits, passiveMods } from './trauma';
 import { campDuJet, entreeDEtapeDuSort, type EntreeDuJournal, type IssueDeLaFocalisation, type IssueDeLIncantation } from './journal';
 import { garanti } from '../lib/garanti';
 import { effetsAgissants } from './suspension';
-import { sansVoix } from './voix';
+import { cransDeLaVoix, sansVoix } from './voix';
 
 /** Sous-ensemble des champs de sort nécessaires au moteur (cf. src/data/spells.json). */
 export interface SpellLike {
@@ -344,9 +346,10 @@ export function castPenaltyMod(c: Combatant, skill: CompetenceDeMagie, sort?: st
 
 /** Libellé du contrecoup/de la capacité qui INTERDIT les Tests de `skill`, ou null si rien ne bloque.
  *  (Les pénalités TEMPORISÉES expirées sont purgées par l'entretien — fin de Round / horloge ; les
- *  PASSIVES durent tant que leur porteur l'est.) Un lanceur sans voix ne prononce ni Sort ni Prière. ZI 13 l.905 */
+ *  PASSIVES durent tant que leur porteur l'est.) Un lanceur sans voix ne prononce ni Sort ni Prière, sauf le Sort que
+ *  la règle rend plus difficile (`cransDeLaVoix`). ZI 13 l.905 ; CRB 070 l.49 */
 export function castBlockedBy(c: Combatant, skill: CompetenceDeMagie, cat: Catalogue = catalogueDuProcessus()): string | null {
-  return allCastPenalties(c, cat).find((p) => penaltyMatches(p, skill) && p.blocked)?.label ?? (skill === 'focalisation' ? null : sansVoix(c, cat));
+  return allCastPenalties(c, cat).find((p) => penaltyMatches(p, skill) && p.blocked)?.label ?? (skill === 'focalisation' || (skill === 'langue' && cransDUneVoixEntravee(cat)) ? null : sansVoix(c, cat));
 }
 
 /** Une interdiction qui nomme la Compétence `skill` ferme-t-elle ses Tests à `c`, hors incantation ? Une Compétence à
@@ -1097,6 +1100,15 @@ function modulateurDuTestDeMagie(caster: Combatant, kind: CastTestKind, ctx: Cas
   };
 }
 
+/** La Difficulté du Test d'Incantation ou de Prière de `spell` par `caster` : celle du Sort, aux crans de ses passifs
+ *  (`sommeDesCrans`) et, pour un Sort, de sa voix entravée (`cransDeLaVoix`). CRB 070 l.49, l.565 */
+export function difficulteDIncantation(caster: Combatant, spell: SpellLike, cat: Catalogue): Difficulty {
+  const { difficulte = DIFFICULTE_PAR_DEFAUT } = castInfo(spell);
+  const { teste, ...cadre } = testDuLancement(caster, spell, cat);
+  const crans = sommeDesCrans(caster, { skill: teste.skill.id, ...cadre }, cat) + (castInfoIsPrayer(spell) ? 0 : cransDeLaVoix(caster, cat));
+  return crans ? easeDifficulty(difficulte, crans) : difficulte;
+}
+
 /** Test d'Incantation / de Prière. */
 export function resolveCasting(
   caster: Combatant,
@@ -1460,8 +1472,9 @@ export function resolveMagicMissile(
   env: MagieDuTest,
   cat: Catalogue = catalogueDuProcessus(),
   sources: readonly LigneDeSource[] = [],
+  difficulty: Difficulty = difficulteDIncantation(caster, spell, cat),
 ): MissileResult {
-  const cr = resolveCasting(caster, spell, rng, castInfo(spell).difficulte, extraMod, sea, wind, env, undefined, cat, sources);
+  const cr = resolveCasting(caster, spell, rng, difficulty, extraMod, sea, wind, env, undefined, cat, sources);
   return evaluateMissile(caster, target, spell, cr, undefined, undefined, cat);
 }
 

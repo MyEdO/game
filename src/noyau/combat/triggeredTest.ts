@@ -1152,6 +1152,9 @@ export function routeTriggeredTest(
       ...(opsCtx?.auteurId !== undefined ? { auteurId: opsCtx.auteurId } : {}),
       ...(opsCtx?.drDIncantation !== undefined ? { drDIncantation: opsCtx.drDIncantation } : {}),
       ...(opsCtx?.drDOption !== undefined ? { drDOption: opsCtx.drDOption } : {}),
+      ...(opsCtx?.defaultDurationRounds !== undefined ? { defaultDurationRounds: opsCtx.defaultDurationRounds } : {}),
+      ...(opsCtx?.defaultUntilTime !== undefined ? { defaultUntilTime: opsCtx.defaultUntilTime } : {}),
+      ...(opsCtx?.aire ? { aire: opsCtx.aire } : {}),
       ...(opsCtx?.critiqueId ? { critiqueId: opsCtx.critiqueId, origineDuCoup: opsCtx.origineDuCoup, location: opsCtx.location } : {}),
     };
     openSkillTest(get, set, ft, cc, flow.reussite, flow.echec, { actorId: target.id, issueTue: opsCtx?.issueTue, subi });
@@ -1224,13 +1227,19 @@ export function bandeTriggeredTest(
 }
 
 /** Joue ce qu'une zone fait à qui elle prend : ses ops, après le Test de traversée qui la garde (Forêt d'épines,
- *  LDB 48 l.749), au nom de l'entité qui l'a posée (#1262 V2 L6d). Rend les entrées écrites, que l'appelant journalise. #500 */
-export function jouerLaPriseDeZone(get: Get, set: SetFn, { zone, cible, caster, ops, test, drDIncantation, sansEffet }: PriseDeZone): CombatEvent[] {
+ *  LDB 48 l.749), ou son Flow de `dedans`, dans son aire et pour ce qu'il lui reste à durer, au nom de l'entité qui l'a
+ *  posée (#1262 V2 L6d). Rend les entrées écrites, que l'appelant journalise. #500 */
+export function jouerLaPriseDeZone(get: Get, set: SetFn, { zone, cible, caster, ops, dedans, test, drDIncantation, sansEffet }: PriseDeZone): CombatEvent[] {
   if (sansEffet) return [ev('information', entreeDeSansObjet(nomDe(cible), sansEffet), cible.id)];
-  const effet: Flow = ops.length ? { kind: 'effet', effet: { type: 'ops', ops, on: 'target' } } : EMPTY_FLOW;
+  const effet: Flow = dedans?.flow ?? (ops.length ? { kind: 'effet', effet: { type: 'ops', ops, on: 'target' } } : EMPTY_FLOW);
   routeTriggeredTest(get, set, cible, caster ?? cible, test ? { kind: 'test', test, reussite: EMPTY_FLOW, echec: effet } : effet, {
     idNeuf: get().forgerUnId, auteurId: zone.casterId ?? null, label: zone.label,
     ...(zone.source ? { source: zone.source } : {}), ...(drDIncantation === undefined ? {} : { drDIncantation }),
+    ...(dedans ? {
+      now: get().gameTime, round: get().battle?.round, ...dedans.duree,
+      ...(zone.aire ? { aire: zone.aire } : {}), ...(zone.sourceSpell ? { sourceSpell: zone.sourceSpell } : {}),
+      ...(zone.source ? { sourceSpellId: zone.source.id } : {}),
+    } : {}),
   });
   return drainPendingLog(get, set);
 }

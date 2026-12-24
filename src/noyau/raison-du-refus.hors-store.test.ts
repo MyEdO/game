@@ -292,6 +292,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   autreSorte: [{ sorte: { id: 'auberge' } }],
   sansNiveau: [{ sorte: { id: 'auberge' } }],
   talentDePriereManquant: [{ qui: HILDA, talent: 'beni' }, { qui: HILDA, talent: 'invocation' }],
+  priereEnCours: [{ qui: HILDA, sort: { id: 'benediction-de-courage' } }],
   talentSuspendu: [{ qui: HILDA, talent: { id: 'beni' } }],
   talentRetireParLePeche: [{ qui: HILDA, talent: 'beni', culte: { id: 'asuryan' }, peche: 5, seuil: 4 }],
   rienATraiter: [

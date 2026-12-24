@@ -236,6 +236,7 @@ import {
   effectivePsychTraits,
   isFrenzyCapable,
   isPsychAfflictionActive,
+  apaiserLesPsychologies,
   suppressPsychTraits,
   type CibleEnVue,
   type PsychAffliction,
@@ -1327,10 +1328,25 @@ function dureePortee(o: OpDuree & { op: string }, ctx: OpsCtx, sujets: SujetsDeF
   return garanti(duree.scale === 'permanent' ? undefined : duree, o.op, 'durée de l’op ou de sa source');
 }
 
+/** L'aire hors de laquelle prend fin ce que pose l'op `o` marquée `dansLAire`. CRB 070 l.173 */
+const aireDeLOp = (o: { dansLAire?: true }, ctx: OpsCtx): Pick<ActiveEffect, 'aire'> => (o.dansLAire && ctx.aire ? { aire: ctx.aire } : {});
+
+/** L'op `testMod` `o`, sans les champs de durée que son effet porteur consomme. */
+function modSansDuree(o: Extract<GameOp, { op: 'testMod' }>) {
+  const { durationRounds: _rounds, durationDays: _jours, jusquALaFinDuProchainTour: _tour, ...charge } = o;
+  return charge;
+}
+
+/** Les crans de Difficulté de `o` tels que son effet les porte en passif (`cransPassifs`). CRB 070 l.565 */
+function cranPorte(o: Extract<GameOp, { op: 'testMod' }>): OpPassive {
+  const { dansLAire: _aire, effet: _effet, pourLaProchaineAventure: _aventure, ...charge } = modSansDuree(o);
+  return charge;
+}
+
 /** Pose un effet actif PORTEUR : ops RÉCURRENTES (`opsPerRound`, re-jouées chaque fin de Round par `endOfRound`),
- *  Flow d'expiration (`flowAtExpiry`), effets déclenchés (`effects`), passifs (`passive`) ou Flow à jouer pour s'en remettre (`rachat`). Durée : celle que l'op PORTE (`duration`), sinon celle du sort (`ctx`), Surincantation
+ *  Flow d'expiration (`flowAtExpiry`), effets déclenchés (`effects`), passifs (`passive`), Flow à jouer pour s'en remettre (`rachat`) ou Test du Mouvement (`testAuMouvement`). Durée : celle que l'op PORTE (`duration`), sinon celle du sort (`ctx`), Surincantation
  *  de Durée incluse. L'effet garde de ce contexte ce que le re-jeu relaie : l'origine du coup et le DR d'Incantation. VDM 10 l.518 */
-function poserUnPorteur(target: Combatant, porte: Pick<ActiveEffect, 'opsPerRound' | 'flowAtExpiry' | 'effects' | 'rachat' | 'effectId' | 'passive'>, ctx: OpsCtx, duration?: Duration): void {
+function poserUnPorteur(target: Combatant, porte: Pick<ActiveEffect, 'opsPerRound' | 'flowAtExpiry' | 'effects' | 'rachat' | 'testAuMouvement' | 'effectId' | 'passive'>, ctx: OpsCtx, duration?: Duration): void {
   target.activeEffects = target.activeEffects ?? [];
   target.activeEffects.push({
     label: nomDeSource(ctx), bonus: 0,
@@ -1788,7 +1804,8 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
     case 'damageArmour': return cuirAUser(c, cat) ? null : { op: 'damageArmour' };
     case 'taillerLObjet': return !o.armures || armuresARajuster(c, o).length ? null : { op: 'taillerLObjet' };
     case 'suppressPsych':
-      return c.psychTraits?.length || effectivePsychTraits(c, cat).length || isFrenzyCapable(c, cat) ? null : { op: 'suppressPsych' };
+      // Posée dans une aire, elle vaut aussi de ce qui naîtrait pendant qu'elle dure.
+      return o.dansLAire || c.psychTraits?.length || effectivePsychTraits(c, cat).length || isFrenzyCapable(c, cat) ? null : { op: 'suppressPsych' };
     case 'deitySkillMod': return deitySkills(ctx.divinite ?? priestCult(c, cat), cat).length ? null : { op: 'deitySkillMod' };
     case 'oublierLeSort': return ctx.sortDuContrecoup && c.spells?.includes(ctx.sortDuContrecoup) ? null : { op: 'oublierLeSort' };
     case 'suppressTalents': return o.talents || talentDuContrecoup(c, ctx, cat) ? null : { op: 'suppressTalents' };
@@ -2049,6 +2066,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           target.activeEffects = [...(target.activeEffects ?? []), {
             label: ctx.label ?? libelleDeRef('etats', { id }, undefined, cat), bonus: 0, duration: dureePortee(o, ctx, sujets),
             passive: [{ op: 'condition', id: o.id, value: v, ...(o.resolveWindow ? { resolveWindow: o.resolveWindow } : {}), ...(o.sansSuite ? { sansSuite: true as const } : {}) }],
+            ...aireDeLOp(o, ctx),
           }];
           break;
         }
@@ -2767,7 +2785,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         target.activeEffects.push({
           label: nomDeSource(ctx), bonus: 0,
           duration: duree,
-          suppressedPsych: suppressPsychTraits(target),
+          ...(o.types ? { psychApaisee: apaiserLesPsychologies(target, o.types) } : { suppressedPsych: suppressPsychTraits(target) }),
+          ...aireDeLOp(o, ctx),
         });
         appliquer(o, duree);
         break;
@@ -2812,7 +2831,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         target.activeEffects.push({
           label: nomDeSource(ctx), bonus: 0,
           duration: duree,
-          ...(o.unite === 'dr' ? { testModDR: o.amount } : { testMod: o.amount }),
+          ...(o.unite === 'cran' ? { passive: [cranPorte(o)] } : o.unite === 'dr' ? { testModDR: o.amount } : { testMod: o.amount }),
+          ...aireDeLOp(o, ctx),
           ...(o.effet ? { effectId: o.effet } : {}),
           ...(o.characteristic ? { testModChar: o.characteristic } : {}),
           ...(o.weaponHand ? { testModHand: o.weaponHand } : {}),
@@ -2824,8 +2844,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           ...(o.domains ? { testModDomains: o.domains } : {}),
           ...(o.saufContexte ? { testModSaufContexte: o.saufContexte } : {}),
         });
-        const { durationRounds: _rounds, durationDays: _jours, jusquALaFinDuProchainTour: _tour, ...charge } = o;
-        appliquer(charge, duree);
+        appliquer(modSansDuree(o), duree);
         break;
       }
       case 'attrMod': {
@@ -2967,6 +2986,10 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'perRound': {
         poserUnPorteur(target, { opsPerRound: o.ops }, ctx);
+        break;
+      }
+      case 'testAuMouvement': {
+        poserUnPorteur(target, { testAuMouvement: o.flow }, ctx);
         break;
       }
       case 'atExpiry': {
@@ -3446,7 +3469,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         target.activeEffects.push({
           label: nomDeSource(ctx), bonus: 0, duration: duree,
           drBonus: [{ characteristic: o.characteristic, bonus, ...(o.testBrut ? { testBrut: true } : {}), ...(o.surReussite ? { surReussite: true } : {}) }],
-          ...(o.dansLAire && ctx.aire ? { aire: ctx.aire } : {}),
+          ...aireDeLOp(o, ctx),
         });
         appliquer({ ...sansDuree(o), bonus }, duree);
         break;
@@ -3809,7 +3832,10 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       if (ctx.critiqueId && !e.critiqueId) e.critiqueId = ctx.critiqueId;
       // CRB 071 l.87
       if (ctx.sourceSpell && !e.spell && !(e.attrMods && e.duration.scale === 'permanent')) e.spell = ctx.sourceSpell;
-      if (ctx.sourceSpellId && !e.sourceSpellId) e.sourceSpellId = ctx.sourceSpellId;
+      if (ctx.sourceSpellId && !e.sourceSpellId) {
+        e.sourceSpellId = ctx.sourceSpellId;
+        if (ctx.caster) e.lanceurId = ctx.caster.id;
+      }
       if (ctx.effectId && !e.effectId) e.effectId = ctx.effectId;
       if (source && !e.source) e.source = source;
     }

@@ -793,6 +793,7 @@
           "partDuNi": 0.5
         },
         "malepierreEpuisable": true,
+        "voixEntravee": 1,
         "drApresContreSort": "incantation",
         "niDuGrimoire": [],
         "grimoireSurincante": false,

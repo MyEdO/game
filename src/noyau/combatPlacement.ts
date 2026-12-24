@@ -27,13 +27,16 @@ import { sizeGap } from '../engine/size';
 import { catalogueDu } from '../engine/catalogueDu';
 import { finDEffet, isOutOfAction, removeActiveEffects } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
+import type { EntreeDuJournal } from '../engine/journal';
 import {
   priseDeLaTraversee,
+  zoneTouche,
+  type BattleZone,
 } from './monde/zones';
 import { journaliser } from './combatLog';
 import { bus, EVT } from './bus';
 import { pruneSeatAssignments } from './monde/seating';
-import { combatantsWithinRadius, moveEnv, occupied, premiereCaseEnAnneaux, corpsEnPlace, placesEnCercles, seChevauchent } from './monde/combatGeometry';
+import { dansLAire, dansLaZone, moveEnv, occupied, premiereCaseEnAnneaux, corpsEnPlace, placesEnCercles, seChevauchent } from './monde/combatGeometry';
 import { jouerLaPriseDeZone } from './combat/triggeredTest';
 import { normaliserLesAppuis } from './monde/poseDuDecor';
 import { placerLeCouple } from './monde/spawn';
@@ -53,7 +56,7 @@ export function reculPerturbant(etat: { scene: Scene | null; battle: BattleState
   const target = battle && corpsQuiRecule(battle.combatants, cible);
   if (!scene || !battle || !attacker.pos || !target?.pos) return null;
   const echelle = echelleDe(scene), cases = casesDansLaPorteeSansPlancher(metres, echelle);
-  const recul = pushAway(scene, sensDepuis(attacker.pos, target.pos, echelle), target.pos, cases, moveEnv(scene, battle, target, cat), cat);
+  const recul = pushAway(scene, sensDepuis(attacker.pos, target.pos, echelle), target.pos, cases, moveEnv(scene, battle, target, cat, true), cat);
   return { ...recul, bloque: recul.chute === undefined && recul.pushed < cases };
 }
 
@@ -87,7 +90,7 @@ export function displaceSmaller(get: Get, mover: Combatant): boolean {
  *  les cases qu'aucune falaise ne sépare de `centre`, `gradeBetween` ; au déplacement libre `placesEnCercles`) ; `undefined` si aucune. */
 export function caseLibreAutourDe(scene: Scene, battle: BattleState, c: Combatant, centre: Pt, cat: Catalogue): Pt | undefined {
   if (scene.deplacement === 'libre') return placesEnCercles(scene, centre, [rayonDe(scene, c, cat)], corpsEnPlace(scene, battle.combatants, (o) => o.id !== c.id && o.id !== c.riderId, cat), cat)[0];
-  const blocked = occupied(scene, battle, c.id, cat); // Taille de `c` non prise en compte ici ⇒ TOUTES les empreintes bloquent (placement)
+  const blocked = occupied(scene, battle, c.id, cat, true); // Taille de `c` non prise en compte ici ⇒ TOUTES les empreintes bloquent (placement)
   const z = centre.z ?? 0;
   const foot = footprintN(c, cat);
   const tient = (x: number, y: number) => footFits(scene, x, y, z, { blocked, foot }, cat);
@@ -101,7 +104,7 @@ export function caseLibreAutourDe(scene: Scene, battle: BattleState, c: Combatan
  *  la case `libere`, au déplacement libre `placesEnCercles` ; `undefined` si aucune : un grand corps ne sort pas du plateau en prenant la case d'une cible tuée.
  *  LDB 14 l.9 ; LDB 15 l.12 */
 export function ancreSurLaCaseLiberee(scene: Scene, battle: BattleState, corps: Combatant, libere: Pt, cat: Catalogue): Pt | undefined {
-  const env = moveEnv(scene, battle, corps, cat);
+  const env = moveEnv(scene, battle, corps, cat, true);
   const { foot = 1, corps: autres = [] } = env;
   if (scene.deplacement === 'libre') return placesEnCercles(scene, libere, [rayonDe(scene, corps, cat)], autres, cat)[0];
   const z = libere.z ?? 0;
@@ -199,22 +202,77 @@ export function removeEntity(get: Get, set: SetFn, id: string) {
 }
 
 
-/** Lève de `mover`, à sa case d'arrivée, les effets dont il a quitté l'aire (`ActiveEffect.aire`). CRB 070 l.173 */
-function quitterLesAires(get: Get, set: SetFn, mover: Combatant): void {
-  const portes: Applique = [];
-  const leves = removeActiveEffects(mover, (e) => !!e.aire && !combatantsWithinRadius(get().scene, e.aire, e.aire.rayon, [mover]).length, portes, get().catalogue);
-  if (leves.length) journaliser(get, set, [...leves.map((e) => finDEffet(mover, e)), ...portes], 'etat', { actorId: mover.id });
+/** Où vont les entrées de ce que les zones font. */
+type Dire = (entrees: EntreeDuJournal[], actorId: string) => void;
+const auJournal = (get: Get, set: SetFn): Dire => (entrees, actorId) => journaliser(get, set, entrees, 'etat', { actorId });
+
+/** Lève de chacun les effets dont il a quitté l'aire (`ActiveEffect.aire`) ; rend s'il s'en est levé. CRB 070 l.173 */
+function quitterLesAires(get: Get, dire: Dire): boolean {
+  const { battle, scene, catalogue } = get();
+  let leve = false;
+  for (const c of battle?.combatants ?? []) {
+    if (!c.pos) continue;
+    const portes: Applique = [];
+    const leves = removeActiveEffects(c, (e) => !!e.aire && !dansLAire(scene, e.aire, c), portes, catalogue);
+    if (!leves.length) continue;
+    leve = true;
+    dire([...leves.map((e) => finDEffet(c, e)), ...portes], c.id);
+  }
+  return leve;
+}
+
+/** Joue le `dedans` de la zone `z` sur `c`, au compte du Round `round`, pour les `rounds` qu'il reste à la zone. */
+function jouerLeDedans(get: Get, set: SetFn, z: BattleZone, c: Combatant, round: number, rounds: number, dire: Dire): void {
+  if (!z.dedans) return;
+  z.touches = { ...z.touches, [c.id]: round };
+  const caster = z.casterId ? actorIn(get(), z.casterId) : undefined;
+  const prise = { zone: z, cible: c, ops: [], dedans: { flow: z.dedans.flow, ...(z.permanent ? {} : { duree: { defaultDurationRounds: rounds } }) }, ...(caster ? { caster } : {}) };
+  dire(jouerLaPriseDeZone(get, set, prise).map((e) => e.entree), c.id);
+  bus.emit(EVT.SCENE_DIRTY);
+}
+
+/** Met les zones à jour des corps qui ont bougé, de gré ou de force, ou qu'une zone vient de couvrir : ce qui tenait à
+ *  l'aire quittée se lève, et le `dedans` d'une zone se joue sur qui vient d'y entrer, une fois par Round quand il s'y
+ *  rejoue (`chaqueRound`). `dire` reçoit ses entrées, à défaut le journal. Rend si quelqu'un en a été changé.
+ *  CRB 070 l.173, l.565 ; CRB 072 l.19, l.146 ; CRB 074 l.27 */
+export function suivreLesZones(get: Get, set: SetFn, dire: Dire = auJournal(get, set)): boolean {
+  let change = quitterLesAires(get, dire);
+  const { battle, scene, catalogue: cat } = get();
+  for (const z of battle?.zones ?? []) {
+    if (!battle || !z.dedans || z.dedans.chaqueRound === 'fin') continue;
+    const avant = z.presents ?? [];
+    const la = battle.combatants.filter((c) => dansLaZone(z, c, scene, cat));
+    z.presents = la.map((c) => c.id);
+    for (const c of la) {
+      if (avant.includes(c.id) || !zoneTouche(z, c, battle.combatants, cat) || (z.dedans.chaqueRound === 'entree' && z.touches?.[c.id] === battle.round)) continue;
+      jouerLeDedans(get, set, z, c, battle.round, z.rounds, dire);
+      change = true;
+    }
+  }
+  return change;
+}
+
+/** Le `dedans` des zones qui le rejouent (`chaqueRound`), sur qui s'y trouve : au Round qui
+ *  vient, ou à la fin de celui qui passe. CRB 074 l.27 ; EDOC 13 l.392 ; VDM 10 l.278 */
+export function rejouerLesZones(get: Get, set: SetFn): void {
+  const { battle, scene, catalogue: cat } = get();
+  for (const z of battle?.zones ?? []) {
+    if (!battle || !z.dedans?.chaqueRound || (z.dedans.chaqueRound === 'entree' && !z.permanent && z.rounds <= 1)) continue;
+    for (const c of battle.combatants) {
+      if (dansLaZone(z, c, scene, cat) && zoneTouche(z, c, battle.combatants, cat)) jouerLeDedans(get, set, z, c, battle.round + 1, z.rounds - 1, auJournal(get, set));
+    }
+  }
 }
 
 /** Traversée de zones persistantes au terme d'un déplacement : chacune prend `mover` une fois (`priseDeLaTraversee`), la
- *  Téléportation, qui est une apparition, n'en traverse aucune. Le lanceur se résout par `actorIn` (combat ou groupe) : mort
- *  ou inconscient, il reste le référent des formules. LDB 47 ; LDB 48 l.749 ; #211 */
-export function applyZoneCrossings(get: Get, set: SetFn, mover: Combatant, path: Pt[]): void {
-  if (get().battle) quitterLesAires(get, set, mover);
+ *  Téléportation, qui est une apparition, n'en traverse aucune ; puis `suivreLesZones`, dont elle rend le verdict. Le lanceur
+ *  se résout par `actorIn` (combat ou groupe) : mort ou inconscient, il reste le référent des formules. LDB 47 ; LDB 48 l.749 ; #211 */
+export function applyZoneCrossings(get: Get, set: SetFn, mover: Combatant, path: Pt[]): boolean {
   for (const z of get().battle?.zones ?? []) {
     const prise = priseDeLaTraversee(z, mover, path, (id) => actorIn(get(), id), get().scene, get().catalogue);
     if (!prise) continue;
     journaliser(get, set, [], 'information', { extra: jouerLaPriseDeZone(get, set, prise) });
     bus.emit(EVT.SCENE_DIRTY);
   }
+  return suivreLesZones(get, set);
 }

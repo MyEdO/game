@@ -110,7 +110,7 @@ export function pushReachable(battle: BattleState, scene: Scene, active: Combata
       return (x !== origin.x || y !== origin.y) && !!planifier(decalage(x - origin.x, y - origin.y));
     });
   }
-  const blocked = new Set(moveEnv(scene, battle, active, cat).blocked);
+  const blocked = new Set(moveEnv(scene, battle, active, cat, true).blocked);
   for (const c of battle.combatants) {
     if ((c.id !== hull.id && !crewIds.has(c.id)) || !c.pos) continue;
     for (const t of footprintTiles(c.pos, footprintN(c))) blocked.delete(tileKey(t.x, t.y, c.pos.z ?? 0));

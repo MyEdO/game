@@ -2760,30 +2760,6 @@
     }
   },
   {
-    "id": "sanctifier",
-    "avant": "6b13880bf8b671b1",
-    "apres": {
-      "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Sanctifier : Les créatures possédant le Trait de créature Mort-vivant ne peuvent ni entrer ni sortir du cercle."
-                }
-              ]
-            }
-          }
-        ]
-      }
-    }
-  },
-  {
     "id": "vortex-d-ames",
     "avant": "b59a951405b8f270",
     "apres": {
@@ -3103,66 +3079,6 @@
     }
   },
   {
-    "id": "miasme-mystifiant",
-    "avant": "4ccb5428cf5d3e68",
-    "apres": {
-      "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "si",
-            "condition": {
-              "kind": "not",
-              "of": {
-                "kind": "has",
-                "who": "target",
-                "what": "talent",
-                "ref": {
-                  "id": "magie-des-arcanes",
-                  "spec": "ombres"
-                }
-              }
-            },
-            "alors": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "condition",
-                    "id": {
-                      "id": "aveugle"
-                    },
-                    "carried": true
-                  },
-                  {
-                    "op": "condition",
-                    "id": {
-                      "id": "assourdi"
-                    },
-                    "carried": true
-                  },
-                  {
-                    "op": "condition",
-                    "id": {
-                      "id": "extenue"
-                    },
-                    "carried": true
-                  },
-                  {
-                    "op": "narrative",
-                    "text": "Miasme mystifiant : Toute personne atteinte tentant de se déplacer doit réussir un Test de Perception Intermédiaire (+0), ou gagner un État À Terre. Si le Sort est dissipé alors qu'il est encore actif, toute personne affectée par le Sort doit réussir un Test d'Initiative Facile (+40), ou gagner un État Sonné."
-                  }
-                ]
-              }
-            }
-          }
-        ]
-      }
-    }
-  },
-  {
     "id": "ombres-etrangleuses",
     "avant": "898aa812f740969a",
     "apres": {
@@ -3457,36 +3373,6 @@
     }
   },
   {
-    "id": "bonne-volonte",
-    "avant": "d33ac358dc632ff2",
-    "apres": {
-      "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "testMod",
-                  "amount": 10,
-                  "characteristic": "sociabilite"
-                },
-                {
-                  "op": "narrative",
-                  "text": "Bonne Volonté : les Psychologies *Animosité* et *Haine* n'ont aucun effet."
-                }
-              ]
-            }
-          }
-        ]
-      },
-      "desc": "Vous créez une atmosphère propice à la bienveillance et à la gentillesse. Tous les Tests de Sociabilité effectués dans la Zone d'Effet bénéficient d'un bonus de +10, et les Psychologies *Animosité* et *Haine* n'ont aucun effet."
-    }
-  },
-  {
     "id": "chevaucher-l-obscurite",
     "avant": "dbe17523c1e129e4",
     "apres": {
@@ -3609,34 +3495,6 @@
                 {
                   "op": "narrative",
                   "text": "Dégradation : Vous pouvez cibler aussi bien un puits, qu'un champ ou encore un animal domestique."
-                }
-              ]
-            }
-          }
-        ]
-      }
-    }
-  },
-  {
-    "id": "horreur-obsedante",
-    "avant": "e32027f003c3c374",
-    "apres": {
-      "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Horreur obsédante : À moins de posséder le Talent Magie des Arcanes (Sorcellerie), ils subissent 1 État Exténué."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Horreur obsédante : De plus, à moins de réussir un Test de Calme Intermédiaire (+0), ils subissent de nouveau +1 État Exténué ainsi qu'un État Brisé, qui ne disparaitront que lorsqu'ils quitteront le lieu en question."
                 }
               ]
             }
@@ -4313,30 +4171,6 @@
     }
   },
   {
-    "id": "octogramme",
-    "avant": "743d5db53c4a16c8",
-    "apres": {
-      "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Octogramme : Quiconque possède le Trait de créature Démoniaque ne peut entrer ou Sortir de l'octogramme à moins que sa Force Mentale ne soit deux fois supérieure à la vôtre."
-                }
-              ]
-            }
-          }
-        ]
-      }
-    }
-  },
-  {
     "id": "crane-hurlant",
     "avant": "81ea2272dde21d5c",
     "apres": {
@@ -4587,38 +4421,6 @@
                 {
                   "op": "narrative",
                   "text": "Odieux messager : Les démons porteront un court message (environ vingt-cinq mots) à votre Cible."
-                }
-              ]
-            }
-          }
-        ]
-      }
-    }
-  },
-  {
-    "id": "pouvoir-du-chaos",
-    "avant": "14d6faf00a713724",
-    "apres": {
-      "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Pouvoir du Chaos : Tous les Sorts lancés dans un rayon de quelques mètres du point ciblé par le Sort voient leur NI réduit de moitié."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Pouvoir du Chaos : Toute personne se trouvant dans la Zone d’Effet doit réussir un Test de Résistance Accessible (+20) à la fin de chaque Round ou gagner +1 Point de Corruption."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Pouvoir du Chaos : Quiconque lance un Sort dans la Zone d’Effet fait son Test avec une Difficulté Accessible (+20)."
                 }
               ]
             }
@@ -5226,48 +5028,6 @@
     }
   },
   {
-    "id": "mer-dechainee",
-    "avant": "42e510ca2a8e191d",
-    "apres": {
-      "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "condition",
-                  "id": {
-                    "id": "aveugle"
-                  }
-                },
-                {
-                  "op": "condition",
-                  "id": {
-                    "id": "assourdi"
-                  }
-                },
-                {
-                  "op": "condition",
-                  "id": {
-                    "id": "extenue"
-                  }
-                },
-                {
-                  "op": "narrative",
-                  "text": "Mer déchainée : doit effectuer un Test d'Agilité Accessible (+20) pour utiliser son Mouvement. Sur un échec, elle gagne aussi l'État À Terre."
-                }
-              ]
-            }
-          }
-        ]
-      }
-    }
-  },
-  {
     "id": "vents-favorables",
     "avant": "31280f425c997c35",
     "apres": {
@@ -5371,38 +5131,6 @@
             }
           }
         ]
-      }
-    }
-  },
-  {
-    "id": "seuil-du-portail",
-    "avant": "7dbc624276ac735c",
-    "apres": {
-      "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Seuil du Portail : Les créatures ayant le Trait de créature Mort-vivant doivent réussir un Test de **Force Mentale Intermédiaire (+0)** pour passer la ligne."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Seuil du Portail : Les créatures possédant à la fois les Traits Mort-vivant et Fabriqué ne peuvent tout simplement pas la franchir."
-                }
-              ]
-            }
-          }
-        ]
-      },
-      "desc": "Vous tracez une ligne de huit mètres de long au sol tout en incantant un chant funèbre à Morr. En exécutant ce Miracle, un portail sombre indistinct semble apparaître au milieu des croassements rauques de corbeaux. Les créatures ayant le Trait de créature Mort-vivant doivent réussir un Test de **Force Mentale Intermédiaire (+0)** pour passer la ligne. Les créatures possédant à la fois les Traits Mort-vivant et Fabriqué ne peuvent tout simplement pas la franchir. Le Miracle reste actif jusqu'à l'aube.",
-      "duration": {
-        "kind": "untilDawn"
       }
     }
   },
@@ -12035,93 +11763,6 @@
     }
   },
   {
-    "id": "blizzard-ardent-d-ygethmor",
-    "avant": "0ee853721a4c7f59",
-    "apres": {
-      "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "zone",
-                  "shape": "disc",
-                  "perRound": [
-                    {
-                      "op": "wounds",
-                      "amount": 8,
-                      "perSL": {
-                        "every": 1,
-                        "amount": 1,
-                        "de": "incantation"
-                      },
-                      "ignoreTB": false,
-                      "ignoreAP": false
-                    }
-                  ]
-                }
-              ]
-            }
-          },
-          {
-            "kind": "test",
-            "test": {
-              "skill": {
-                "id": "athletisme"
-              },
-              "difficulty": "intermediaire",
-              "menace": "magie"
-            },
-            "reussite": {
-              "kind": "sequence",
-              "etapes": []
-            },
-            "echec": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "condition",
-                    "id": {
-                      "id": "a-terre"
-                    }
-                  }
-                ]
-              }
-            }
-          },
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Blizzard ardent d'Ygethmor : Les cibles qui se trouvent à l'intérieur de la Zone d'Effet subissent 8 + DR Dégâts à chaque tour et doivent réussir un Test d'**Athlétisme Intermédiaire (+0)** ou recevoir l'État *À Terre*."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Blizzard ardent d'Ygethmor : Les objets inflammables et les éléments du terrain dans la zone ont 25 % de chance de prendre feu à chaque tour."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Blizzard ardent d'Ygethmor : Seule une couverture totale permet de se protéger des effets du blizzard ardent."
-                }
-              ]
-            }
-          }
-        ]
-      }
-    }
-  },
-  {
     "id": "cognat-de-l-atre",
     "avant": "4a9ddb31b6b1f6cd",
     "apres": {
@@ -13472,34 +13113,6 @@
     }
   },
   {
-    "id": "silence",
-    "avant": "240a3f644deba495",
-    "apres": {
-      "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "zone",
-                  "shape": "disc"
-                },
-                {
-                  "op": "narrative",
-                  "text": "Silence : On ne peut entendre aucun son dans celle-ci et les personnes situées en dehors n'en perçoivent rien. Ceci perturbe l'incantation qui subit une pénalité de −3 DR."
-                }
-              ]
-            }
-          }
-        ]
-      }
-    }
-  },
-  {
     "id": "bourbier-d-abattement",
     "avant": "1739f559e8ab4ff6",
     "apres": {
@@ -13737,90 +13350,6 @@
                 {
                   "op": "narrative",
                   "text": "Empreint de bruine : Les Tests effectués pour tirer avec des armes à poudre, lancer des Sorts du Domaine du Feu ou entrer en *Frénésie* subissent un malus de −2 DR tant que le crachin persiste."
-                }
-              ]
-            }
-          }
-        ]
-      }
-    }
-  },
-  {
-    "id": "piqures-de-moustiques",
-    "avant": "ab6920c71e6c8526",
-    "apres": {
-      "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "zone",
-                  "shape": "disc",
-                  "perRound": [
-                    {
-                      "op": "wounds",
-                      "amount": 2,
-                      "ignoreTB": false,
-                      "ignoreAP": false
-                    }
-                  ]
-                }
-              ]
-            }
-          },
-          {
-            "kind": "test",
-            "test": {
-              "skill": {
-                "id": "resistance"
-              },
-              "difficulty": "accessible",
-              "menace": "magie"
-            },
-            "reussite": {
-              "kind": "sequence",
-              "etapes": []
-            },
-            "echec": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "condition",
-                    "id": {
-                      "id": "aveugle"
-                    }
-                  },
-                  {
-                    "op": "condition",
-                    "id": {
-                      "id": "extenue"
-                    }
-                  }
-                ]
-              }
-            }
-          },
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Piqûres de moustiques : La nuée s'en prend à toute créature à sang chaud dans la Zone d'Effet qui inflige +2 Dégâts à la fin du Round, considéré comme un Projectile magique."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Piqûres de moustiques : Tant qu'elles demeurent dans la Zone d'Effet, toutes les créatures à sang chaud doivent réussir un Test de **Résistance Accessible (+20)** ou recevoir +1 État *Aveuglé* et un autre *Exténué*."
                 }
               ]
             }

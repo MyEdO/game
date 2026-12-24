@@ -9,24 +9,26 @@
  * (apparition — exempte d'onCross).
  */
 import type { Pt } from './path';
-import { type Echelle, estContinue } from '../../geometry/grid';
+import { type Echelle, echelleDe, estContinue, sceneMetresPerTile } from '../../geometry/grid';
 import { cordeDuDisque, cordesDuContour } from '../../geometry/contour';
 import { bande, entrePoints } from './batiment/plan';
-import { coteDuPied, memeNiveau, type PiedPose } from './espaceDeLaScene';
+import { coteDuPied, memeNiveau, type CorpsEnPlace, type PiedPose } from './espaceDeLaScene';
 import { METRES_PER_LEVEL } from './relief';
 import type { Cordes, Voile } from './regard';
 import { spellSLFor, zoneTalentSpellDRMod, type FormeDeZdE } from '../../engine/magic';
 import type { CastResult } from '../../engine/magic';
 import type { SpellData } from '../../data';
 import { chebyshev, porteeEnCases } from '../../engine/grid';
-import type { Combatant, EffectSource } from '../../engine/types';
+import type { AireDEffet, Combatant, EffectSource } from '../../engine/types';
 import type { FormuleSansTirage, GameOp, PerSL, RaisonSansObjet } from '../../engine/ops';
 import { type OpsCtx } from '../../engine/ops';
 import { slBonus, valeurSansTirage, type DrsDuCtx } from '../../engine/formule';
-import type { FlowTest } from '../../engine/flowCore';
+import { evalCondition, type Condition, type Flow, type FlowTest } from '../../engine/flowCore';
+import { resoudreFlowTest } from '../../engine/decisionDuTest';
+import { garanti } from '../../lib/garanti';
+import { combatConditionCtx } from '../combat/flowEval';
 import { isDescriptiveZone, type Scene, type ZoneArea, type SceneEffectZone } from './scene';
 import { isOutOfAction } from '../../engine/conditions';
-import { isProfane } from '../../engine/corruption';
 import { groupMatch, groupesDe } from '../../engine/groups';
 import { immuneToSpellDomain } from '../../engine/traits/dispatch';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -60,12 +62,28 @@ export interface BattleZone {
    *  sauté ; `gate` de `FlowTest` porte l'exemption (Condition `not/has talent`) ; absent → `onCross`
    *  inconditionnel (Mur de feu). */
   crossTest?: Omit<FlowTest, 'ou'> & { ou?: never };
+  /** L'échec au `crossTest` arrête devant la zone : le Test précède le Mouvement voulu (`retenuParUnTest`), et une zone
+   *  non franchie barre la route (`barre`). LDB 42 l.116 ; CRB 067 l.101 */
+  arrete?: true;
   /** BARRIÈRE : les cases sont infranchissables pour les créatures gatées (cf. `SceneEffectZone.barrier`) —
-   *  injectées dans `occupied()`, donc respectées par TOUT déplacement (joueur, IA, poussée, téléport). */
-  barrier?: { blockGroups?: string[] };
-  /** GATE de la zone (barrière + `perRound`) restreint aux créatures PROFANES (Protection de Phâ,
-   *  LDB 48 l.387/393). */
-  gate?: 'profane';
+   *  injectées dans `occupied()`, donc respectées par TOUT déplacement (joueur, IA, poussée, téléport). `enferme` : qui
+   *  s'y trouve n'en sort pas. CRB 071 l.111 ; CRB 073 l.41 */
+  barrier?: { blockGroups?: string[]; enferme?: true };
+  /** Qui la barrière arrête, à défaut tous. LDB 48 l.387-393 ; CRB 071 l.422 */
+  gate?: Condition;
+  /** Qui la zone touche de `perRound` et de `dedans`, à défaut `gate`. CRB 072 l.146 */
+  affects?: Condition;
+  /** Ce qu'elle joue sur qui s'y trouve à sa pose ou y entre, et de nouveau à chaque Round, ou à sa fin seule,
+   *  avec `chaqueRound` (`suivreLesZones`, `rejouerLesZones`). CRB 070 l.565 ; CRB 072 l.19, l.146 ; CRB 074 l.27 */
+  dedans?: Extract<GameOp, { op: 'zone' }>['dedans'];
+  /** L'aire de `dedans`, hors de laquelle finit ce qu'elle a posé (`OpsCtx.aire`). */
+  aire?: AireDEffet;
+  /** Les corps que `dedans` tient pour présents, par id. */
+  presents?: string[];
+  /** Le dernier Round où `dedans` a joué sur chaque corps, par id : une fois par Round. CRB 074 l.27 */
+  touches?: Record<string, number>;
+  /** Le Sort qui la pose, pour la Dissipation. LDB 46 l.158-162 */
+  sourceSpell?: OpsCtx['sourceSpell'];
   /** Aucun gain de Corruption pour les occupants tant que la zone est active (Protection de Phâ). */
   noCorruption?: boolean;
   /** Référent des formules de l'effet (« votre BFM » = le lanceur) — résolu à l'application. */
@@ -111,9 +129,13 @@ export interface ImpactEnAttente {
   sourceSpell?: OpsCtx['sourceSpell'];
 }
 
-/** Le combattant `mover` est-il GATÉ par la zone `z` (ciblé par sa barrière / son `perRound`) ? `gate:
- *  'profane'` → seulement les profanes (LDB 48). Sans gate → tout le monde. */
-const zoneTargets = (z: BattleZone, mover: Combatant, cat: Catalogue): boolean => z.gate !== 'profane' || isProfane(mover, cat);
+/** `cond` de la zone `z` tient-elle pour `c`, devant son lanceur ? Absente, elle tient. LDB 50 l.57 */
+const tientPour = (cond: Condition | undefined, z: BattleZone, c: Combatant, combatants: readonly Combatant[], cat: Catalogue): boolean =>
+  !cond || evalCondition(cond, combatConditionCtx(c, { caster: combatants.find((x) => x.id === z.casterId), catalogue: cat }), cat);
+
+/** La zone `z` touche-t-elle `c` de ses effets (`affects`, à défaut `gate`) ? LDB 48 l.387-393 ; CRB 072 l.146 */
+export const zoneTouche = (z: BattleZone, c: Combatant, combatants: readonly Combatant[], cat: Catalogue): boolean =>
+  !c.dead && !isOutOfAction(c, cat) && tientPour(z.affects ?? z.gate, z, c, combatants, cat) && !zoneSansEffetSur(z, c, cat);
 
 /** Pourquoi la zone est sans effet sur `c` : posée par un Sort d'un Domaine auquel il est immunisé
  *  (`immuneToSpellDomain`) ; `null` sinon. SEUL prédicat de la traversée, du Test de traversée et du Round.
@@ -301,21 +323,93 @@ export function sceneZonesToBattle(zones: SceneEffectZone[] | undefined, dims?: 
   }));
 }
 
-/** Cases d'un combattant `mover` BLOQUÉES par les barrières actives (`battle.zones[].barrier`) :
- *  une barrière sans `blockGroups` bloque tout le monde ; sinon seulement les Groupes correspondants
- *  (groupMatch), lus en direct par `groupesDe` ; un mover inconnu est bloqué par prudence quand un
- *  filtre existe. Injecté dans `occupied()` → respecté par TOUT déplacement. */
-export function barrierTilesFor(zones: BattleZone[] | undefined, mover: Combatant | undefined, cat: Catalogue = catalogueDuProcessus()): PartDeZone[] {
-  const out: PartDeZone[] = [];
-  for (const z of zones ?? []) {
-    if (!z.barrier) continue;
-    if (z.gate && (!mover || !zoneTargets(z, mover, cat))) continue;
-    const filter = z.barrier.blockGroups;
-    const blocks = !filter?.length || !mover || filter.some((g) => groupMatch(g, groupesDe(mover)));
-    if (blocks) out.push(...z.tiles);
-  }
-  return out;
+/** Ce que les barrières lisent du combat : la scène, ses corps, et les Tests de traversée réussis ou ratés à ce Tour. */
+export interface MondeDesBarrieres {
+  scene?: Scene | null;
+  combatants?: readonly Combatant[];
+  mouvementsEprouves?: MouvementsEprouves;
+  /** Le déplacement est subi, ou ne demande aucun Test : une zone qui `arrete` y barre la route. */
+  sansTest?: boolean;
 }
+
+/** Par Test du Mouvement déjà jeté à ce Tour (`cleDeTraversee`), son issue. LDB 42 l.116 ; CRB 067 l.55, l.101 ; CRB 071 l.547 */
+export type MouvementsEprouves = Readonly<Record<string, 'passe' | 'rate'>>;
+
+/** La clé du Test de traversée de `z` par `c`. */
+export function cleDeTraversee(z: BattleZone, c: Combatant): string {
+  const id = garanti(z.id, c.id, 'id de la zone qui arrête');
+  return `zone:${id}@${c.id}`;
+}
+
+/** Le Test de traversée de `z` s'impose-t-il à `c` (`resoudreFlowTest`) ? LDB 48 l.749 ; LDB 42 l.116 */
+export const traverseeATester = (z: BattleZone, c: Combatant, combatants: readonly Combatant[], cat: Catalogue): boolean =>
+  !!z.crossTest && !zoneSansEffetSur(z, c, cat)
+  && resoudreFlowTest(z.crossTest, { cc: combatConditionCtx(c, { caster: combatants.find((x) => x.id === z.casterId), catalogue: cat }), catalogue: cat, sujet: c }).joue;
+
+/** La zone `z` barre-t-elle la route à `c` : sa barrière l'arrête, ou il n'a pas réussi le Test qui l'ouvre ? */
+function barre(z: BattleZone, c: Combatant, { combatants = [], mouvementsEprouves, sansTest }: MondeDesBarrieres, cat: Catalogue): boolean {
+  if (z.barrier && tientPour(z.gate, z, c, combatants, cat)) {
+    const filtre = z.barrier.blockGroups;
+    if (!filtre?.length || filtre.some((g) => groupMatch(g, groupesDe(c)))) return true;
+  }
+  if (!z.arrete) return false;
+  const issue = mouvementsEprouves?.[cleDeTraversee(z, c)];
+  return issue !== 'passe' && (issue === 'rate' || !!sansTest) && traverseeATester(z, c, combatants, cat);
+}
+
+/** Les barrières que rencontre `mover`, et de quel côté : il est dehors, ou dedans une zone qui `enferme`. Une monture porte
+ *  son cavalier : ce qui arrête l'un arrête les deux. Qui se tient dans une zone qui n'enferme pas en sort. Sans `mover`
+ *  connu, les barrières sans `gate`, par prudence. LDB 48 l.387 ; LDB 50 l.57 ; CRB 071 l.111, l.422 */
+export function barrieresDevant(zones: BattleZone[] | undefined, mover: Combatant | undefined, monde: MondeDesBarrieres = {}, cat: Catalogue = catalogueDuProcessus()): { zone: BattleZone; cote: 'dehors' | 'dedans' }[] {
+  const couple = mover ? [mover, ...(monde.combatants ?? []).filter((c) => c.id === mover.riderId || c.id === mover.mountId)] : [];
+  return (zones ?? []).flatMap((zone): { zone: BattleZone; cote: 'dehors' | 'dedans' }[] => {
+    if (!zone.barrier && !zone.arrete) return [];
+    if (!mover) return zone.barrier && !zone.gate ? [{ zone, cote: 'dehors' }] : [];
+    if (!couple.some((c) => barre(zone, c, monde, cat))) return [];
+    if (!mover.pos || !zoneCovers(zone, mover.pos, monde.scene, cat)) return [{ zone, cote: 'dehors' }];
+    return zone.barrier?.enferme ? [{ zone, cote: 'dedans' }] : [];
+  });
+}
+
+/** Les cases que les barrières (`barrieresDevant`) ferment à `mover`. Injectées dans `occupied()` : tout déplacement les
+ *  respecte. Enfermé, toute case de la scène hors de la zone lui est fermée. */
+export function barrierTilesFor(zones: BattleZone[] | undefined, mover: Combatant | undefined, cat: Catalogue = catalogueDuProcessus(), monde: MondeDesBarrieres = {}): PartDeZone[] {
+  const { scene } = monde;
+  return barrieresDevant(zones, mover, monde, cat).flatMap(({ zone, cote }) => {
+    if (cote === 'dehors') return zone.tiles;
+    if (!scene || estContinue(echelleDe(scene))) return [];
+    return scene.layers.flatMap(({ z }) => Array.from({ length: scene.dimensions.w * scene.dimensions.h }, (_, i): PartDeZone => ({ x: i % scene.dimensions.w, y: Math.floor(i / scene.dimensions.w), ...(z ? { z } : {}) })))
+      .filter((p) => !zoneCovers(zone, p, scene, cat));
+  });
+}
+
+/** Le rayon d'arrêt (m) d'un jalon de barrière et l'écart entre deux, plus court que son diamètre : nul centre ne passe entre. */
+const JALON_M = 0.5;
+const ECART_DES_JALONS_M = 0.6;
+
+/** Au déplacement libre, les corps que les barrières (`barrieresDevant`) opposent au centre d'un corps de rayon `rayonM` : un
+ *  disque plein à qui est dehors, un cercle de jalons à qui il enferme, une rangée le long d'un mur. LDB 48 l.387 ;
+ *  CRB 067 l.101 ; CRB 071 l.111 */
+export function corpsDesBarrieres(zones: BattleZone[] | undefined, mover: Combatant, rayonM: number, monde: MondeDesBarrieres & { scene: Scene }, cat: Catalogue): CorpsEnPlace[] {
+  const mpt = sceneMetresPerTile(monde.scene);
+  const jalon = (t: PartDeZone, x: number, y: number): CorpsEnPlace => ({ p: { ...ancreDePart(t), x, y }, rayonM: JALON_M - rayonM });
+  return barrieresDevant(zones, mover, monde, cat).flatMap(({ zone, cote }) => zone.tiles.flatMap((t): CorpsEnPlace[] => {
+    if (t.forme?.kind === 'disque') {
+      if (cote === 'dehors') return [{ p: t, rayonM: t.forme.rayon * mpt - rayonM }];
+      const rayon = t.forme.rayon + JALON_M / mpt, n = Math.ceil(2 * Math.PI * rayon * mpt / ECART_DES_JALONS_M);
+      return Array.from({ length: n }, (_, i) => jalon(t, t.x + rayon * Math.cos(2 * Math.PI * i / n), t.y + rayon * Math.sin(2 * Math.PI * i / n)));
+    }
+    const { forme, vers } = t, l = vers ? Math.hypot(vers.x - t.x, vers.y - t.y) : 0;
+    if (forme?.kind !== 'ligne' || !vers || !l) return [];
+    const n = Math.ceil(forme.longueur * mpt / ECART_DES_JALONS_M), pas = forme.longueur / n / l;
+    return Array.from({ length: n + 1 }, (_, i) => jalon(t, t.x + (vers.x - t.x) * pas * i, t.y + (vers.y - t.y) * pas * i));
+  }));
+}
+
+/** `mover` posé en `p` a-t-il passé une barrière qui l'arrête (`barrieresDevant`) sans la traverser, comme on se téléporte ?
+ *  LDB 48 l.387 ; CRB 071 l.111 */
+export const passeUneBarriere = (zones: BattleZone[] | undefined, mover: Combatant, p: Pt, monde: MondeDesBarrieres, cat: Catalogue): boolean =>
+  barrieresDevant(zones, mover, monde, cat).some(({ zone, cote }) => zoneCovers(zone, p, monde.scene, cat) === (cote === 'dehors'));
 
 /** L'épaisseur (m) d'un mur de zone. LDB 48 l.286 */
 const EPAISSEUR_D_UN_MUR_M = 1;
@@ -363,6 +457,8 @@ export function decayZones(zones: BattleZone[] | undefined): { zones: BattleZone
 export type PriseDeZone = {
   zone: BattleZone; cible: Combatant; caster?: Combatant;
   ops: GameOp[]; test?: BattleZone['crossTest']; drDIncantation?: DrsDuCtx['drDIncantation'];
+  /** Le Flow de `dedans`, et combien dure ce qu'il pose, absent d'une zone permanente. */
+  dedans?: { flow: Flow; duree?: Pick<OpsCtx, 'defaultDurationRounds' | 'defaultUntilTime'> };
   sansEffet?: Extract<RaisonSansObjet, { motif: 'immuniteAuDomaine' }>;
 };
 
@@ -371,7 +467,7 @@ export type PriseDeZone = {
 export function priseDeLaTraversee(
   z: BattleZone, mover: Combatant, path: Pt[], resolveCaster: (id: string) => Combatant | undefined, scene: Scene | null = null, cat: Catalogue = catalogueDuProcessus(),
 ): PriseDeZone | null {
-  if (mover.dead || isOutOfAction(mover, cat) || (!z.onCross?.length && !z.crossTest) || !zoneTraversee(z, path, scene, cat)) return null;
+  if (mover.dead || isOutOfAction(mover, cat) || z.arrete || (!z.onCross?.length && !z.crossTest) || !zoneTraversee(z, path, scene, cat)) return null;
   const sansEffet = zoneSansEffetSur(z, mover, cat);
   return {
     zone: z, cible: mover, ops: z.onCross ?? [], ...(z.casterId ? { caster: resolveCaster(z.casterId) } : {}),
@@ -386,7 +482,7 @@ export function prisesDuRound(z: BattleZone, combatants: Combatant[], scene: Sce
   if (!ops?.length) return [];
   const caster = z.casterId ? combatants.find((c) => c.id === z.casterId) : undefined;
   const occupants = combatants.filter((c) =>
-    c.pos && !c.dead && !isOutOfAction(c, cat) && zoneCovers(z, c.pos, scene, cat) && zoneTargets(z, c, cat) && !zoneSansEffetSur(z, c, cat));
+    c.pos && zoneCovers(z, c.pos, scene, cat) && zoneTouche(z, c, combatants, cat));
   const zoneTalentMod = zoneTalentSpellDRMod(occupants, cat);
   return occupants.map((cible) => ({
     zone: z, cible, caster, ops, ...(z.drDIncantation === undefined ? {} : { drDIncantation: spellSLFor(z.drDIncantation, cible, zoneTalentMod, cat) }),

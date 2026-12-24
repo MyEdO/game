@@ -309,7 +309,8 @@ function damageOpOutput(op: GameOp, caster: Combatant, target: Combatant | null,
 /** Les ops « à la cible » du sort ; s'il tue ou suspend la mort, celles seules que ses Conditions ouvrent contre `cible`. LDB 42 l.94, l.110 ; LDB 48 l.546 ; CRB 067 l.93, l.107 ; CRB 071 l.139 */
 function opsSurLaCible(caster: Combatant, cible: Combatant, spell: SpellData, cat: Catalogue): GameOp[] {
   const ops = spellOps(spell.effects, 'target');
-  if (!spell.effects || !ops.some((o) => o.op === 'kill' || o.op === 'deathWard')) return ops;
+  const trie = spellOps(spell.effects, 'caster').some((o) => o.op === 'zone' && !!o.dedans && !!(o.affects ?? o.gate));
+  if (!spell.effects || !(trie || ops.some((o) => o.op === 'kill' || o.op === 'deathWard'))) return ops;
   return spellOps(reecrireFlow(spell.effects, brancheOuverte(combatConditionCtx(cible, { caster, catalogue: cat }), cat)), 'target');
 }
 
@@ -483,7 +484,11 @@ export function opChiffree(op: GameOp, caster: Combatant, subject: Combatant, ct
       etatExige(op.id.id, cat);
       return entreeDe('etats', op.id.id, cat)?.aiThreat ?? 1;
     case 'testMod':
-      return op.amount < 0 ? Math.abs(op.amount) / 10 : 0;
+      if (op.contexte === 'incantation' && !subject.spells?.length) return 0;
+      return op.amount < 0 ? Math.abs(op.amount) / (op.unite === undefined ? 10 : 1) : 0;
+    // BARRIÈRE — ce qu'elle tient à l'écart de l'adversaire de référence. CRB 071 l.111, l.422 ; CRB 073 l.41
+    case 'zone':
+      return op.barrier && op.shape === 'disc' && ctx.refEnemy && (!op.gate || evalCondition(op.gate, combatConditionCtx(ctx.refEnemy, { caster, catalogue: cat }), cat)) ? VALEUR_D_UNE_BARRIERE : null;
     case 'blessureCritique': case 'fracturer':
       return 4;
     case 'kill':
@@ -516,6 +521,9 @@ export function opChiffree(op: GameOp, caster: Combatant, subject: Combatant, ct
       return null;
   }
 }
+
+/** Ce que vaut au lanceur une barrière que son adversaire de référence ne passe pas, à l'échelle d'`aiThreat`. */
+const VALEUR_D_UNE_BARRIERE = 3;
 
 /** Chance estimée de gagner un Test opposé, sur les deux valeurs testées. */
 export const chanceDeLOppose = (attaque: number, defense: number): number =>

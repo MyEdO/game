@@ -116,7 +116,7 @@ export function poursuivreLaChargeDeChoc(get: Get, set: Set, c: ChargeDeChoc): v
       runCombatFlow({ get, set, target: riposteuse, caster: monture, label: libelleDeLEntite(SOURCE, cat), opsCtx: { source: SOURCE } }, renversement(cat));
     });
   }
-  const atteinte = moveReachFor(monture, scene, chargeur.pos, c.budget, moveEnv(scene, battle, monture, cat), cat);
+  const atteinte = moveReachFor(monture, scene, chargeur.pos, c.budget, moveEnv(scene, battle, monture, cat, true), cat);
   const cout = (p: Pt, i: number): number | undefined => (i ? atteinte.get(tileKey(p.x, p.y, p.z ?? 0)) : 0);
   const auPlusLoin = (fin: number): number => c.chemin.slice(0, fin).reduce((loin, p, i) => (cout(p, i) === undefined ? loin : i), 0);
   const bout = auPlusLoin(c.chemin.length);

@@ -23,6 +23,7 @@
  * légère (ne pas s'isoler de l'escouade). Aucun nouveau MODIFICATEUR de combat n'est inventé.
  */
 import { traitsPortes } from '../../engine/talentsPossedes';
+import { ancreDeLaZdE } from '../../engine/spellRange';
 import { campOf } from '../../engine/relations';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -1292,7 +1293,8 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
         const offensiveZde = spellIsOffensive(sp.data, input.catalogue);
         const allies = [enemy, ...squad].filter((a) => a.pos);
         let best: { center: Pt; net: number } | null = null;
-        for (const cand of offensiveZde ? shootableHeroes : allies) {
+        // Une ZdE ancrée au lanceur ne se pose que sur lui. LDB 47 l.28
+        for (const cand of ancreDeLaZdE(sp.data) === 'caster' ? [enemy] : offensiveZde ? shootableHeroes : allies) {
           const center = cand.pos!;
           if (sp.range != null && distanceEntre(echelleDe(scene), pos, center) > sp.range) continue;
           if (!losAt(center)) continue;

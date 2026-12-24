@@ -5223,6 +5223,7 @@
     },
     "family": "arcane",
     "missile": true,
+    "damage": 3,
     "variants": [
       {
         "when": {
@@ -5246,8 +5247,7 @@
           "book": "core-rulebook-5e",
           "page": 243,
           "note": "CRB 070 l.425"
-        },
-        "damage": 3
+        }
       }
     ]
   },
@@ -11856,19 +11856,73 @@
                 "op": "zone",
                 "shape": "disc",
                 "barrier": true,
-                "gate": "profane",
-                "noCorruption": true,
-                "perRound": [
-                  {
-                    "op": "condition",
-                    "id": {
-                      "id": "brise"
+                "gate": {
+                  "kind": "any",
+                  "of": [
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "trait",
+                      "ref": {
+                        "id": "mort-vivant"
+                      }
                     },
-                    "unlessCondition": {
-                      "id": "brise"
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "trait",
+                      "ref": {
+                        "id": "demoniaque"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "trait",
+                      "ref": {
+                        "id": "mutation"
+                      }
+                    },
+                    {
+                      "kind": "compare",
+                      "subject": {
+                        "who": "target",
+                        "field": "mutations"
+                      },
+                      "op": ">=",
+                      "value": 1
+                    },
+                    {
+                      "kind": "compare",
+                      "subject": {
+                        "who": "target",
+                        "field": "excesDeCorruption"
+                      },
+                      "op": ">",
+                      "value": 0
+                    }
+                  ]
+                },
+                "noCorruption": true,
+                "dedans": {
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "brise"
+                          },
+                          "carried": true,
+                          "dansLAire": true
+                        }
+                      ]
                     }
                   }
-                ]
+                }
               }
             ]
           }
@@ -11889,7 +11943,110 @@
     "domainId": {
       "id": "lumiere"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "071",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "pha-s-protection",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "fe6fa8b2d1efeee7"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 252,
+          "note": "CRB 071 l.416"
+        },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "zone",
+                    "shape": "disc",
+                    "barrier": true,
+                    "gate": {
+                      "kind": "any",
+                      "of": [
+                        {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "trait",
+                          "ref": {
+                            "id": "demoniaque"
+                          }
+                        },
+                        {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "trait",
+                          "ref": {
+                            "id": "mort-vivant"
+                          }
+                        },
+                        {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "trait",
+                          "ref": {
+                            "id": "mutation"
+                          }
+                        },
+                        {
+                          "kind": "compare",
+                          "subject": {
+                            "who": "target",
+                            "field": "mutations"
+                          },
+                          "op": ">=",
+                          "value": 1
+                        }
+                      ]
+                    },
+                    "noCorruption": true,
+                    "dedans": {
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "brise"
+                              },
+                              "carried": true,
+                              "dansLAire": true
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "arme-enchantee",
@@ -13549,11 +13706,21 @@
           "kind": "effet",
           "effet": {
             "type": "ops",
-            "on": "target",
+            "on": "caster",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Sanctifier : Les créatures possédant le Trait de créature Mort-vivant ne peuvent ni entrer ni sortir du cercle."
+                "op": "zone",
+                "shape": "disc",
+                "barrier": true,
+                "enferme": true,
+                "gate": {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "trait",
+                  "ref": {
+                    "id": "mort-vivant"
+                  }
+                }
               }
             ]
           }
@@ -13573,6 +13740,32 @@
         "book": "vents-de-la-magie",
         "page": 125,
         "quote": "En traçant un cercle magique, vous le protégez grâce à *Shyish*, avec une barrière impénétrable pour les morts-vivants."
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "071",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "sanctify",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "1731553df32a22c0"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 247,
+          "note": "CRB 071 l.105"
+        }
       }
     ]
   },
@@ -14425,8 +14618,40 @@
                   "carried": true
                 },
                 {
+                  "op": "testAuMouvement",
+                  "flow": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "perception"
+                      },
+                      "difficulty": "intermediaire",
+                      "menace": "magie"
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "a-terre"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
                   "op": "narrative",
-                  "text": "Miasme mystifiant : Toute personne atteinte tentant de se déplacer doit réussir un Test de Perception Intermédiaire (+0), ou gagner un État À Terre. Si le Sort est dissipé alors qu'il est encore actif, toute personne affectée par le Sort doit réussir un Test d'Initiative Facile (+40), ou gagner un État Sonné."
+                  "text": "Miasme mystifiant : Si le Sort est dissipé alors qu'il est encore actif, toute personne affectée par le Sort doit réussir un Test d'Initiative Facile (+40), ou gagner un État Sonné."
                 }
               ]
             }
@@ -14447,6 +14672,114 @@
         "book": "vents-de-la-magie",
         "page": 112,
         "quote": "Vous invoquez une masse tourbillonnante de brume traversée d'ombres troublantes qui perturbent les sens."
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "071",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "mystifying-miasma",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "75de2d617ac5fa94"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 254,
+          "note": "CRB 071 l.543"
+        },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "not",
+                "of": {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "talent",
+                  "ref": {
+                    "id": "magie-des-arcanes",
+                    "spec": "ombres"
+                  }
+                }
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "aveugle"
+                      },
+                      "carried": true
+                    },
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "assourdi"
+                      },
+                      "carried": true
+                    },
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "extenue"
+                      },
+                      "carried": true
+                    },
+                    {
+                      "op": "testAuMouvement",
+                      "flow": {
+                        "kind": "test",
+                        "test": {
+                          "skill": {
+                            "id": "perception"
+                          },
+                          "difficulty": "intermediaire",
+                          "menace": "magie"
+                        },
+                        "reussite": {
+                          "kind": "sequence",
+                          "etapes": []
+                        },
+                        "echec": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "condition",
+                                "id": {
+                                  "id": "a-terre"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
       }
     ]
   },
@@ -15807,16 +16140,36 @@
           "kind": "effet",
           "effet": {
             "type": "ops",
-            "on": "target",
+            "on": "caster",
             "ops": [
               {
-                "op": "testMod",
-                "amount": 10,
-                "characteristic": "sociabilite"
-              },
-              {
-                "op": "narrative",
-                "text": "Bonne Volonté : les Psychologies *Animosité* et *Haine* n'ont aucun effet."
+                "op": "zone",
+                "shape": "disc",
+                "dedans": {
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "testMod",
+                          "amount": 10,
+                          "characteristic": "sociabilite",
+                          "dansLAire": true
+                        },
+                        {
+                          "op": "suppressPsych",
+                          "types": [
+                            "animosite",
+                            "haine"
+                          ],
+                          "dansLAire": true
+                        }
+                      ]
+                    }
+                  }
+                }
               }
             ]
           }
@@ -15836,6 +16189,82 @@
         "book": "archives-de-l-empire-3",
         "page": 63,
         "quote": "You create an atmosphere conducive to friendliness and good spirits."
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "072",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "goodwill",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "8db2b5810953288a"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 255,
+          "note": "CRB 072 l.15"
+        },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "zone",
+                    "shape": "disc",
+                    "dedans": {
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "charDRBonus",
+                              "characteristic": "sociabilite",
+                              "bonus": 1,
+                              "dansLAire": true
+                            },
+                            {
+                              "op": "suppressPsych",
+                              "types": [
+                                "animosite",
+                                "haine"
+                              ],
+                              "dansLAire": true
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "duration": {
+          "kind": "clock",
+          "value": {
+            "bonusOf": "force-mentale"
+          },
+          "unit": "minutes"
+        }
       }
     ]
   },
@@ -16403,8 +16832,9 @@
       "kind": "touch"
     },
     "target": {
-      "kind": "special",
-      "text": "ZdE (un lieu unique)"
+      "kind": "area",
+      "span": "radius",
+      "meters": 8
     },
     "duration": {
       "kind": "clock",
@@ -16434,15 +16864,84 @@
           "kind": "effet",
           "effet": {
             "type": "ops",
-            "on": "target",
+            "on": "caster",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Horreur obsédante : À moins de posséder le Talent Magie des Arcanes (Sorcellerie), ils subissent 1 État Exténué."
-              },
-              {
-                "op": "narrative",
-                "text": "Horreur obsédante : De plus, à moins de réussir un Test de Calme Intermédiaire (+0), ils subissent de nouveau +1 État Exténué ainsi qu'un État Brisé, qui ne disparaitront que lorsqu'ils quitteront le lieu en question."
+                "op": "zone",
+                "shape": "disc",
+                "affects": {
+                  "kind": "not",
+                  "of": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "talent",
+                    "ref": {
+                      "id": "magie-des-arcanes",
+                      "spec": "sorcellerie"
+                    }
+                  }
+                },
+                "dedans": {
+                  "flow": {
+                    "kind": "sequence",
+                    "etapes": [
+                      {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "extenue"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "kind": "test",
+                        "test": {
+                          "skill": {
+                            "id": "calme"
+                          },
+                          "difficulty": "intermediaire",
+                          "menace": "magie"
+                        },
+                        "reussite": {
+                          "kind": "sequence",
+                          "etapes": []
+                        },
+                        "echec": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "condition",
+                                "id": {
+                                  "id": "extenue"
+                                },
+                                "carried": true,
+                                "dansLAire": true
+                              },
+                              {
+                                "op": "condition",
+                                "id": {
+                                  "id": "brise"
+                                },
+                                "carried": true,
+                                "dansLAire": true
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
               }
             ]
           }
@@ -16462,6 +16961,146 @@
         "book": "aventures-a-ubersreik-2",
         "page": 52,
         "quote": "Horreur obsédante"
+      }
+    ],
+    "maison": "Valeur maison : le lieu unique, maison ou clairière, couvre un rayon de 8 m autour du point touché ; ni LDB 49 l.31 ni CRB 072 l.146 n'en donnent la taille.",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "072",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "haunting-horror",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "eb22c3d183b5d85c"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 257,
+          "note": "CRB 072 l.140"
+        },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "zone",
+                    "shape": "disc",
+                    "affects": {
+                      "kind": "not",
+                      "of": {
+                        "kind": "any",
+                        "of": [
+                          {
+                            "kind": "has",
+                            "who": "target",
+                            "what": "talent",
+                            "ref": {
+                              "id": "magie-des-arcanes",
+                              "spec": "sorcellerie"
+                            }
+                          },
+                          {
+                            "kind": "has",
+                            "who": "target",
+                            "what": "trait",
+                            "ref": {
+                              "id": "familier-cree"
+                            }
+                          },
+                          {
+                            "kind": "has",
+                            "who": "target",
+                            "what": "trait",
+                            "ref": {
+                              "id": "familier-lie"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "dedans": {
+                      "flow": {
+                        "kind": "sequence",
+                        "etapes": [
+                          {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "condition",
+                                  "id": {
+                                    "id": "extenue"
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "kind": "test",
+                            "test": {
+                              "skill": {
+                                "id": "calme"
+                              },
+                              "difficulty": "intermediaire",
+                              "menace": "magie",
+                              "contexte": "psych"
+                            },
+                            "reussite": {
+                              "kind": "sequence",
+                              "etapes": []
+                            },
+                            "echec": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "condition",
+                                    "id": {
+                                      "id": "extenue"
+                                    },
+                                    "carried": true,
+                                    "dansLAire": true
+                                  },
+                                  {
+                                    "op": "condition",
+                                    "id": {
+                                      "id": "brise"
+                                    },
+                                    "carried": true,
+                                    "dansLAire": true
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
       }
     ]
   },
@@ -17467,11 +18106,42 @@
           "kind": "effet",
           "effet": {
             "type": "ops",
-            "on": "target",
+            "on": "caster",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Octogramme : Quiconque possède le Trait de créature Démoniaque ne peut entrer ou Sortir de l'octogramme à moins que sa Force Mentale ne soit deux fois supérieure à la vôtre."
+                "op": "zone",
+                "shape": "disc",
+                "barrier": true,
+                "enferme": true,
+                "gate": {
+                  "kind": "all",
+                  "of": [
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "trait",
+                      "ref": {
+                        "id": "demoniaque"
+                      }
+                    },
+                    {
+                      "kind": "not",
+                      "of": {
+                        "kind": "compare",
+                        "subject": {
+                          "who": "target",
+                          "characteristic": "force-mentale"
+                        },
+                        "op": ">=",
+                        "value": {
+                          "who": "caster",
+                          "characteristic": "force-mentale",
+                          "factor": 2
+                        }
+                      }
+                    }
+                  ]
+                }
               }
             ]
           }
@@ -17485,7 +18155,68 @@
     "family": "arcane",
     "domainId": {
       "id": "demonologie"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "073",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "octagram",
+              "secOcc": 1,
+              "b0": 3,
+              "b1": 3,
+              "sum": "4279f8926df8dc8d"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 258,
+          "note": "CRB 073 l.33"
+        },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "zone",
+                    "shape": "disc",
+                    "barrier": true,
+                    "enferme": true,
+                    "gate": {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "trait",
+                      "ref": {
+                        "id": "demoniaque"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "target": {
+          "kind": "area",
+          "span": "diameter",
+          "meters": {
+            "bonusOf": "intelligence"
+          }
+        }
+      }
+    ]
   },
   {
     "id": "crane-hurlant",
@@ -18661,12 +19392,51 @@
             "on": "caster",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Pouvoir du Chaos : Tous les Sorts lancés dans un rayon de quelques mètres du point ciblé par le Sort voient leur NI réduit de moitié."
-              },
+                "op": "zone",
+                "shape": "disc",
+                "dedans": {
+                  "flow": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "menace": "magie"
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "corruption",
+                            "amount": 1
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "chaqueRound": "fin"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
               {
                 "op": "narrative",
-                "text": "Pouvoir du Chaos : Toute personne se trouvant dans la Zone d’Effet doit réussir un Test de Résistance Accessible (+20) à la fin de chaque Round ou gagner +1 Point de Corruption."
+                "text": "Pouvoir du Chaos : Tous les Sorts lancés dans un rayon de quelques mètres du point ciblé par le Sort voient leur NI réduit de moitié."
               },
               {
                 "op": "narrative",
@@ -20498,23 +21268,52 @@
                 "op": "condition",
                 "id": {
                   "id": "aveugle"
-                }
+                },
+                "carried": true
               },
               {
                 "op": "condition",
                 "id": {
                   "id": "assourdi"
-                }
+                },
+                "carried": true
               },
               {
                 "op": "condition",
                 "id": {
                   "id": "extenue"
-                }
+                },
+                "carried": true
               },
               {
-                "op": "narrative",
-                "text": "Mer déchainée : doit effectuer un Test d'Agilité Accessible (+20) pour utiliser son Mouvement. Sur un échec, elle gagne aussi l'État À Terre."
+                "op": "testAuMouvement",
+                "flow": {
+                  "kind": "test",
+                  "test": {
+                    "characteristic": "agilite",
+                    "difficulty": "accessible",
+                    "menace": "magie"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "a-terre"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
               }
             ]
           }
@@ -20525,7 +21324,100 @@
       "book": "livre-de-base",
       "page": 222
     },
-    "family": "invocation"
+    "family": "invocation",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "067",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "sea-legs",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "d0b38b7ccf303d3f"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 223,
+          "note": "CRB 067 l.51"
+        },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "aveugle"
+                    },
+                    "carried": true
+                  },
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "assourdi"
+                    },
+                    "carried": true
+                  },
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "extenue"
+                    },
+                    "carried": true
+                  },
+                  {
+                    "op": "testAuMouvement",
+                    "flow": {
+                      "kind": "test",
+                      "test": {
+                        "skill": {
+                          "id": "athletisme"
+                        },
+                        "difficulty": "accessible",
+                        "menace": "magie"
+                      },
+                      "reussite": {
+                        "kind": "sequence",
+                        "etapes": []
+                      },
+                      "echec": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "a-terre"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "vents-favorables",
@@ -21528,15 +22420,48 @@
           "kind": "effet",
           "effet": {
             "type": "ops",
-            "on": "target",
+            "on": "caster",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Seuil du Portail : Les créatures ayant le Trait de créature Mort-vivant doivent réussir un Test de **Force Mentale Intermédiaire (+0)** pour passer la ligne."
-              },
-              {
-                "op": "narrative",
-                "text": "Seuil du Portail : Les créatures possédant à la fois les Traits Mort-vivant et Fabriqué ne peuvent tout simplement pas la franchir."
+                "op": "zone",
+                "shape": "wall",
+                "lengthMeters": 8,
+                "barrier": true,
+                "gate": {
+                  "kind": "all",
+                  "of": [
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "trait",
+                      "ref": {
+                        "id": "mort-vivant"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "trait",
+                      "ref": {
+                        "id": "fabrique"
+                      }
+                    }
+                  ]
+                },
+                "crossTest": {
+                  "characteristic": "force-mentale",
+                  "difficulty": "intermediaire",
+                  "menace": "magie",
+                  "gate": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "trait",
+                    "ref": {
+                      "id": "mort-vivant"
+                    }
+                  }
+                },
+                "arrete": true
               }
             ]
           }
@@ -21547,7 +22472,90 @@
       "book": "livre-de-base",
       "page": 223
     },
-    "family": "invocation"
+    "family": "invocation",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "067",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "portal-s-threshold",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "e2bc70d07276ec69"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 223,
+          "note": "CRB 067 l.95"
+        },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "zone",
+                    "shape": "wall",
+                    "lengthMeters": 8,
+                    "barrier": true,
+                    "gate": {
+                      "kind": "all",
+                      "of": [
+                        {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "trait",
+                          "ref": {
+                            "id": "mort-vivant"
+                          }
+                        },
+                        {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "trait",
+                          "ref": {
+                            "id": "fabrique"
+                          }
+                        }
+                      ]
+                    },
+                    "crossTest": {
+                      "skill": {
+                        "id": "calme"
+                      },
+                      "difficulty": "intermediaire",
+                      "menace": "magie",
+                      "gate": {
+                        "kind": "has",
+                        "who": "target",
+                        "what": "trait",
+                        "ref": {
+                          "id": "mort-vivant"
+                        }
+                      }
+                    },
+                    "arrete": true
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "appel-a-la-fureur",
@@ -37136,38 +38144,41 @@
                     "ignoreTB": false,
                     "ignoreAP": false
                   }
-                ]
+                ],
+                "dedans": {
+                  "flow": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "athletisme"
+                      },
+                      "difficulty": "intermediaire",
+                      "menace": "magie"
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "a-terre"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "chaqueRound": "fin"
+                }
               }
             ]
-          }
-        },
-        {
-          "kind": "test",
-          "test": {
-            "skill": {
-              "id": "athletisme"
-            },
-            "difficulty": "intermediaire",
-            "menace": "magie"
-          },
-          "reussite": {
-            "kind": "sequence",
-            "etapes": []
-          },
-          "echec": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "condition",
-                  "id": {
-                    "id": "a-terre"
-                  }
-                }
-              ]
-            }
           }
         },
         {
@@ -37176,10 +38187,6 @@
             "type": "ops",
             "on": "caster",
             "ops": [
-              {
-                "op": "narrative",
-                "text": "Blizzard ardent d'Ygethmor : Les cibles qui se trouvent à l'intérieur de la Zone d'Effet subissent 8 + DR Dégâts à chaque tour et doivent réussir un Test d'**Athlétisme Intermédiaire (+0)** ou recevoir l'État *À Terre*."
-              },
               {
                 "op": "narrative",
                 "text": "Blizzard ardent d'Ygethmor : Les objets inflammables et les éléments du terrain dans la zone ont 25 % de chance de prendre feu à chaque tour."
@@ -40467,11 +41474,29 @@
             "ops": [
               {
                 "op": "zone",
-                "shape": "disc"
+                "shape": "disc",
+                "dedans": {
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "testMod",
+                          "amount": -3,
+                          "unite": "dr",
+                          "contexte": "incantation",
+                          "dansLAire": true
+                        }
+                      ]
+                    }
+                  }
+                }
               },
               {
                 "op": "narrative",
-                "text": "Silence : On ne peut entendre aucun son dans celle-ci et les personnes situées en dehors n'en perçoivent rien. Ceci perturbe l'incantation qui subit une pénalité de −3 DR."
+                "text": "Silence : On ne peut entendre aucun son dans celle-ci et les personnes situées en dehors n'en perçoivent rien."
               }
             ]
           }
@@ -40482,7 +41507,73 @@
       "book": "vents-de-la-magie",
       "page": 27
     },
-    "family": "arcane"
+    "family": "arcane",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "070",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "silence",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "32dc7bca838c0f35"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 245,
+          "note": "CRB 070 l.561"
+        },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "zone",
+                    "shape": "disc",
+                    "dedans": {
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "testMod",
+                              "amount": -1,
+                              "unite": "cran",
+                              "contexte": "incantation",
+                              "dansLAire": true
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "op": "narrative",
+                    "text": "Within the zone, no sound can be heard, and people outside the zone cannot hear anything emanating from it."
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "varech-avarie",
@@ -41015,44 +42106,71 @@
                     "ignoreTB": false,
                     "ignoreAP": false
                   }
-                ]
+                ],
+                "affects": {
+                  "kind": "all",
+                  "of": [
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "group",
+                      "ref": {
+                        "id": "vivant"
+                      }
+                    },
+                    {
+                      "kind": "not",
+                      "of": {
+                        "kind": "has",
+                        "who": "target",
+                        "what": "trait",
+                        "ref": {
+                          "id": "a-sang-froid"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "dedans": {
+                  "flow": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "menace": "magie"
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "aveugle"
+                            }
+                          },
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "extenue"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "chaqueRound": "fin"
+                }
               }
             ]
-          }
-        },
-        {
-          "kind": "test",
-          "test": {
-            "skill": {
-              "id": "resistance"
-            },
-            "difficulty": "accessible",
-            "menace": "magie"
-          },
-          "reussite": {
-            "kind": "sequence",
-            "etapes": []
-          },
-          "echec": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "condition",
-                  "id": {
-                    "id": "aveugle"
-                  }
-                },
-                {
-                  "op": "condition",
-                  "id": {
-                    "id": "extenue"
-                  }
-                }
-              ]
-            }
           }
         },
         {
@@ -41064,10 +42182,6 @@
               {
                 "op": "narrative",
                 "text": "Piqûres de moustiques : La nuée s'en prend à toute créature à sang chaud dans la Zone d'Effet qui inflige +2 Dégâts à la fin du Round, considéré comme un Projectile magique."
-              },
-              {
-                "op": "narrative",
-                "text": "Piqûres de moustiques : Tant qu'elles demeurent dans la Zone d'Effet, toutes les créatures à sang chaud doivent réussir un Test de **Résistance Accessible (+20)** ou recevoir +1 État *Aveuglé* et un autre *Exténué*."
               }
             ]
           }
@@ -48621,20 +49735,39 @@
                     "ignoreTB": false,
                     "ignoreAP": false
                   }
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Les cibles effectue également, à chaque Tour, un Test Résistance (+0) VS 1 État « En Feu »."
+                ],
+                "dedans": {
+                  "flow": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "intermediaire",
+                      "menace": "magie"
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "en-flammes"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "chaqueRound": "fin"
+                }
               }
             ]
           }
@@ -57109,6 +58242,109 @@
       "book": "core-rulebook-5e",
       "page": 259,
       "note": "CRB 074 l.13"
+    },
+    "family": "chaos",
+    "editionExclusive": true
+  },
+  {
+    "id": "miasma-of-pestilence",
+    "type": "spells",
+    "label": "Miasme de pestilence",
+    "ecole": "Magie du Chaos",
+    "subType": "Nurgle",
+    "cn": 6,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "area",
+      "span": "diameter",
+      "meters": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "074",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "miasma-of-pestilence",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "d7d0e1d5a4a9b52e"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "zone",
+                "shape": "disc",
+                "dedans": {
+                  "flow": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "difficile",
+                      "menace": "magie",
+                      "onlyGroups": [
+                        "vivant"
+                      ],
+                      "exceptGroups": [
+                        "nurgle",
+                        "clan-pestilens"
+                      ]
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "grantSymptom",
+                            "symptom": {
+                              "id": "nausee"
+                            },
+                            "durationRounds": 1
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "chaqueRound": "entree"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 259,
+      "note": "CRB 074 l.21"
     },
     "family": "chaos",
     "editionExclusive": true

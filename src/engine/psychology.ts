@@ -460,6 +460,13 @@ export function suppressPsychTraits(c: Combatant): PsychTrait[] {
   return traits;
 }
 
+/** Apaise les afflictions de `c` des Traits Psychologiques `types`, que l'effet rend sans effet (`ActiveEffect.psychApaisee`).
+ *  CRB 072 l.19 ; LDB 48 l.808 */
+export function apaiserLesPsychologies(c: Combatant, types: readonly string[]): readonly string[] {
+  c.psychState = c.psychState?.filter((p) => !types.includes(p.type));
+  return types;
+}
+
 /** Restitue les Traits psy suspendus par les effets EXPIRÉS (fin de Round OU échéance d'horloge). */
 export function restoreSuppressedPsych(c: Combatant, expired: { suppressedPsych?: PsychTrait[] }[]): void {
   for (const e of expired) {
@@ -643,7 +650,7 @@ const horsDe = (traits: PsychTrait[], deja: readonly PsychTrait[]): PsychTrait[]
 
 /** Traits psy EFFECTIFS de `c`, seul point de lecture : ceux de sa fiche (`c.psychTraits`), plus ceux DÉRIVÉS à
  *  la lecture des maladies actives (`diseasePsychTraits`) et des Talents (`traitsPortes`), que masque un effet
- *  de suppression actif ; sans Animosité ni Préjugé sous `ignoreAnimosity`, ni Trait hors de l'édition de la partie
+ *  de suppression actif ; sans Animosité ni Préjugé sous `ignoreAnimosity`, ni Trait qu'un effet apaise (`psychApaisee`), ni Trait hors de l'édition de la partie
  *  (`psychologieOfferte`) ; un Trait qu'un effet change (`psychDevient`) y est celui qu'il devient. LDB 43 l.70 ; LDB 09 l.480 ; LDB 10 l.548 ; #1816 ; RM 48 l.19 */
 export function effectivePsychTraits(c: Combatant, cat: Catalogue = catalogueDuProcessus()): PsychTrait[] {
   const propres = psySuspendue(c) ? [] : [...diseasePsychTraits(c, cat), ...(parsePsychTraits(traitsPortes(c, cat).filter((t) => !c.traits?.includes(t)), cat).psychTraits ?? [])];
@@ -654,11 +661,8 @@ export function effectivePsychTraits(c: Combatant, cat: Catalogue = catalogueDuP
     return devenu ? { ...p, type: devenu.vers.id } : p;
   };
   const portes = derived.length ? [...(c.psychTraits ?? []), ...derived] : (c.psychTraits ?? []);
-  const all = (devenus.length ? portes.map(joue) : portes).filter((p) => psychologieOfferte(p.type, cat));
-  if (effetsAgissants(c).some((e) => e.ignoreAnimosity)) {
-    return all.filter((p) => p.type !== PSY.animosite && p.type !== PSY.prejuge);
-  }
-  return all;
+  const tus = effetsAgissants(c).flatMap((e) => [...(e.ignoreAnimosity ? [PSY.animosite, PSY.prejuge] : []), ...(e.psychApaisee ?? [])]);
+  return (devenus.length ? portes.map(joue) : portes).filter((p) => psychologieOfferte(p.type, cat) && !tus.includes(p.type));
 }
 
 /** Un combattant `v` qu'un TIERS de `visible` (ni `self`, ni une étiquette) menace ; une étiquette n'est jamais

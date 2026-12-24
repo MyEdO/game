@@ -5,7 +5,7 @@
  */
 import { campOf } from '../../engine/relations';
 import type { BattleState } from '../etat';
-import type { Combatant, EffectSource } from '../../engine/types';
+import type { AireDEffet, Combatant, EffectSource } from '../../engine/types';
 import { DIR8_DELTA, secteurDe, type Dir8 } from '../../geometry/dir8';
 import { croisement } from '../../geometry/contour';
 import { Scene, isWalkable, rectJouable } from './scene';
@@ -29,7 +29,7 @@ import { sizeGap } from '../../engine/size';
 import { requiredTerrains } from '../../engine/ops';
 import { isOutOfAction } from '../../engine/conditions';
 import type { Designe } from '../../engine/journal';
-import { losBlockingTiles, barrierTilesFor, type PartDeZone } from './zones';
+import { losBlockingTiles, barrierTilesFor, corpsDesBarrieres, zoneCovers, type BattleZone, type MondeDesBarrieres, type PartDeZone } from './zones';
 import { terrainsFermesA } from './passages';
 import { chebyshev, distanceEntre, porteeEnCases, type GridPt } from '../../engine/grid';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -46,7 +46,7 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
  * empreintes bloquent.
  * Au déplacement libre, ni corps ni barrière ne tient de case : ce qui bloque est `MoveEnv.corps` (`moveEnv`).
  */
-export function occupied(scene: Scene | null, battle: Pick<BattleState, 'combatants' | 'zones'>, mover: Combatant | string, cat: Catalogue): Set<string> {
+export function occupied(scene: Scene | null, battle: Pick<BattleState, 'combatants' | 'zones' | 'mouvementsEprouves'>, mover: Combatant | string, cat: Catalogue, sansTest = false): Set<string> {
   const s = scene?.deplacement === 'libre' ? new Set<string>() : casesTenues(battle.combatants, barreA(mover, cat));
   // BARRIÈRES (zones authorées/sorts) : leurs cases sont infranchissables pour le mover gaté — point
   // d'injection UNIQUE → tout déplacement (reachable joueur, IA, poussée, téléport) les respecte.
@@ -55,7 +55,7 @@ export function occupied(scene: Scene | null, battle: Pick<BattleState, 'combata
   // aujourd'hui aucun `t.z` depuis `SceneEffectZone.z` (#799, item `barrierTilesFor` de la checklist) :
   // leur correction propagera un z réel jusqu'ici sans changer cette ligne.
   const moverC = typeof mover === 'string' ? inBattleId(battle, mover) : mover;
-  for (const t of barrierTilesFor(battle.zones, moverC)) if (!t.forme) s.add(tileKey(t.x, t.y, t.z ?? 0));
+  for (const t of barrierTilesFor(battle.zones, moverC, cat, mondeDesBarrieres(scene, battle, sansTest))) if (!t.forme) s.add(tileKey(t.x, t.y, t.z ?? 0));
   return s;
 }
 
@@ -140,6 +140,10 @@ export function premierHeurt(scene: Scene, mover: Combatant, chemin: readonly Pt
   return undefined;
 }
 
+/** Ce que les barrières des zones lisent du combat (`barrieresDevant`). */
+const mondeDesBarrieres = (scene: Scene | null, { combatants, mouvementsEprouves }: Pick<BattleState, 'combatants' | 'mouvementsEprouves'>, sansTest: boolean): MondeDesBarrieres =>
+  ({ scene, combatants, mouvementsEprouves, sansTest });
+
 /** Le camp de `active` à son contact (`auContact`), lui compris. LDB 15 l.12. */
 export function campAuContact(scene: Scene | null, battle: BattleState, active: Combatant): Combatant[] {
   return battle.combatants.filter((c) => campOf(c) === campOf(active) && (c.id === active.id || auContact(scene, active, c)));
@@ -152,9 +156,10 @@ export function campAuContact(scene: Scene | null, battle: BattleState, active: 
  * autre créature » ne peut plus être oublié par un appelant. `jump` n'y est pas : le saut est un geste à part
  * (`sautsDuTour`, `noyau/saut.ts`).
  * Au déplacement libre s'y ajoutent les corps des autres (`corpsEnPlace`), son couple excepté, son rayon, et les
- * barrières, dont le disque arrête son centre.
+ * barrières, qui arrêtent son centre (`corpsDesBarrieres`). `sansTest` : le déplacement est subi, ou ne demande aucun Test,
+ * et une zone que seul un Test ouvre y barre la route. LDB 42 l.116 ; CRB 067 l.101
  */
-export function moveEnv(scene: Scene | null, battle: BattleState, mover: Combatant, cat: Catalogue): MoveEnv {
+export function moveEnv(scene: Scene | null, battle: BattleState, mover: Combatant, cat: Catalogue, sansTest = false): MoveEnv {
   // `swim` : terrains d'élection du mover (op `offTerrainMod` — `eau` pour Aquatique/Amphibie/Créature
   // marine) qu'il traverse bien que `walkable:false`. Omis si aucun (le sol byte-identique à l'ancien env).
   const swim = requiredTerrains(mover);
@@ -163,14 +168,12 @@ export function moveEnv(scene: Scene | null, battle: BattleState, mover: Combata
   const traverse = climbTraverseFor(mover.traits);
   const corpsDe = (libre: Scene, retenu: (c: Combatant) => boolean) =>
     corpsEnPlace(libre, battle.combatants, (c) => c.id !== mover.riderId && c.id !== mover.mountId && retenu(c), cat);
-  const barrieres = (rayonM: number) => barrierTilesFor(battle.zones, mover, cat).flatMap((t): CorpsEnPlace[] =>
-    t.forme?.kind === 'disque' ? [{ p: t, rayonM: t.forme.rayon * sceneMetresPerTile(scene) - rayonM }] : []);
   const rayonM = scene?.deplacement === 'libre' ? rayonDuCorps(mover, sceneMetresPerTile(scene), cat) : null;
   return {
-    blocked: occupied(scene, battle, mover, cat), foot: footprintN(mover), noStop: cannotStopOn(scene, battle, mover, cat),
+    blocked: occupied(scene, battle, mover, cat, sansTest), foot: footprintN(mover), noStop: cannotStopOn(scene, battle, mover, cat),
     ...(terrainsFermes ? { terrainsFermes } : {}),
     ...(scene && rayonM !== null ? {
-      corps: [...corpsDe(scene, barreA(mover, cat)), ...barrieres(rayonM)], corpsTraverses: corpsDe(scene, traverseSansArret(mover, cat)),
+      corps: [...corpsDe(scene, barreA(mover, cat)), ...corpsDesBarrieres(battle.zones, mover, rayonM, { ...mondeDesBarrieres(scene, battle, sansTest), scene }, cat)], corpsTraverses: corpsDe(scene, traverseSansArret(mover, cat)),
       corpsEcartes: corpsDe(scene, (c) => c.id !== mover.id && !barreA(mover, cat)(c) && !traverseSansArret(mover, cat)(c)), rayonM,
     } : {}),
     ...(swim.length ? { swim: new Set(swim) } : {}),
@@ -438,6 +441,13 @@ export function combatantsWithinRadius(
     .filter((c) => c.pos && dist(center, c) <= radiusTiles && (!filter || filter(c)))
     .sort((a, b) => dist(center, a) - dist(center, b));
 }
+
+/** `c` se tient-il dans l'aire `aire` ? CRB 070 l.173 */
+export const dansLAire = (scene: Scene | null, aire: AireDEffet, c: Combatant): boolean => combatantsWithinRadius(scene, aire, aire.rayon, [c]).length > 0;
+
+/** `c` se tient-il dans la zone `z` : dans l'aire de son `dedans`, à défaut sur ses parts ? CRB 070 l.173 */
+export const dansLaZone = (z: BattleZone, c: Combatant, scene: Scene | null, cat: Catalogue): boolean =>
+  !!c.pos && (z.aire ? dansLAire(scene, z.aire, c) : zoneCovers(z, c.pos, scene, cat));
 
 /** Ce qui bloque la Ligne de Vue (zones opaques : Fumée du Souffle…) — L11 : lu de `battle.zones`. */
 export const smokeOf = (battle: Pick<BattleState, 'zones'>): PartDeZone[] => losBlockingTiles(battle.zones);

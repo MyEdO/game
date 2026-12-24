@@ -88,6 +88,7 @@ import {
   outOfSightTargetIds,
   castOutOfSightTargetIds,
   retenuParLaPeur,
+  retenuParUnTest,
   frenzyTarget,
   noteApproachMove,
   placingZoneOf,
@@ -569,7 +570,7 @@ function healAffordance(get: Get, active: Combatant, target: Combatant): HoverTa
 export function dispellableOnCarrier(get: Get<Jeu>, carrierId: string): DispellableSpell[] {
   const battle = get().battle;
   if (!battle) return [];
-  return dispellableSpellsOn(battle.combatants).filter((d) => d.carriers.includes(carrierId));
+  return dispellableSpellsOn(battle.combatants, battle.zones).filter((d) => d.carriers.includes(carrierId));
 }
 
 /** Mode DISSIPATION (LDB 46 l.158-162) : la cible du clic est le PORTEUR du Sort, jamais un
@@ -696,8 +697,9 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
       return;
     }
   }
-  // Peur (LDB 21 l.27) : charger / rejoindre une source de Peur = s'en RAPPROCHER (`retenuParLaPeur`).
-  if ((plan.kind === 'charge' || plan.kind === 'deplacementEtAttaque') && retenuParLaPeur(get, set, active, plan.dest, { kind: 'entity', id, intentionId: opts?.intentionId })) return;
+  // Peur (LDB 21 l.27) : charger / rejoindre une source de Peur = s'en RAPPROCHER (`retenuParLaPeur`) ; Test du Mouvement (CRB 067 l.55).
+  if ((plan.kind === 'charge' || plan.kind === 'deplacementEtAttaque') && (retenuParLaPeur(get, set, active, plan.dest, { kind: 'entity', id, intentionId: opts?.intentionId })
+    || retenuParUnTest(get, set, active, plan.path, { kind: 'entity', id, intentionId: opts?.intentionId }))) return;
   if (battle.preview) set({ battle: { ...get().battle!, preview: null } });
   // LDB 41 l.142 : le Test de la cible bénie précède tout engagement, charge comprise ; son applier `protection` rejoue
   // ce clic, la garde franchie (`wardCleared`).

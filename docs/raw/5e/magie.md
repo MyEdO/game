@@ -7,7 +7,7 @@
 > Rédigé pour #7377 ; chaque citation est recopiée de `Source/` par script. Le champ **Implémente** est un lien manuscrit vers
 > le [rapport calculé](../implemente.generated.md) (`npm run raw:implemente`).
 
-Cette fiche couvre, en entier, six chapitres du CRB : `068 - Magic.md` et `069 - The Aethyr.md` (cadre), `070 - Magic Rules.md` (Casting Test, Channelling, Overcasting, tables de Miscast, dissipation, Petty Spells et Arcane Spells), `071 - Colour Magic.md` (huit Lores), `072 - Witch Magic.md` (Hedgecraft, Witchcraft) et `074 - Chaos Magic.md` (Nurgle, Slaanesh, Tzeentch). Chaque Sort y a sa rubrique (plage de lignes, folio, CN, en-tête) ; le texte de son effet se lit au `Source/`. Restent à extraire, portés par #1825 : `073 - Dark Magic.md`, `074 - Chaos Magic.md` et les Talents de magie (`CRB 021`, aire `talents`).
+Cette fiche couvre, en entier, sept chapitres du CRB : `068 - Magic.md` et `069 - The Aethyr.md` (cadre), `070 - Magic Rules.md` (Casting Test, Channelling, Overcasting, tables de Miscast, dissipation, Petty Spells et Arcane Spells), `071 - Colour Magic.md` (huit Lores), `072 - Witch Magic.md` (Hedgecraft, Witchcraft), `073 - Dark Magic.md` (Daemonology, Necromancy) et `074 - Chaos Magic.md` (Nurgle, Slaanesh, Tzeentch). Chaque Sort y a sa rubrique (plage de lignes, folio, CN, en-tête) ; le texte de son effet se lit au `Source/`. Restent à extraire, portés par #1825 : les Talents de magie (`CRB 021`, aire `talents`).
 
 Le jeu n'a pas de MJ (AGENTS.md, règle 7) : chaque endroit où le texte s'en remet au GM est marqué **[au MJ]** ; aucun arbitrage de ces renvois n'est consigné dans cette fiche.
 
@@ -50,6 +50,7 @@ Le jeu n'a pas de MJ (AGENTS.md, règle 7) : chaque endroit où le texte s'en re
 - [Lore of Shadows — attribut, ingrédients et Sorts](#lore-of-shadows--attribut-ingrédients-et-sorts)
 - [Lore of Hedgecraft — attribut, ingrédients et Sorts](#lore-of-hedgecraft--attribut-ingrédients-et-sorts)
 - [Lore of Witchcraft — attribut, ingrédients et Sorts](#lore-of-witchcraft--attribut-ingrédients-et-sorts)
+- [Lore of Daemonology et Lore of Necromancy — Sorts](#lore-of-daemonology-et-lore-of-necromancy--sorts)
 - [Lore of Nurgle — attribut et Sorts](#lore-of-nurgle--attribut-et-sorts)
 - [Lore of Slaanesh — attribut et Sorts](#lore-of-slaanesh--attribut-et-sorts)
 - [Lore of Tzeentch — attribut et Sorts](#lore-of-tzeentch--attribut-et-sorts)
@@ -745,6 +746,29 @@ Liste : `CRB 072 l.79-158`.
 | The Evil Eye | `CRB 072 l.154-158` | 257 | 6 | 10 yards (maximum) | 1 (maximum) | Instant |
 
 **Implémente :** [État calculé](../implemente.generated.md#5emagielore-of-witchcraft-attribut-ingredients-et-sorts)
+
+## Lore of Daemonology et Lore of Necromancy — Sorts
+
+> « The forbidden Lore of Daemonology is concerned with summoning, binding, and controlling daemons, typically to empower the spellcaster. It is horrifically dangerous, usually leading to the daemonologist's downfall as their soul is taken by the Ruinous Powers and a new Chaos sorcerer is born. » — `CRB 073 l.9`
+
+> « Necromancy is an ancient and bloody magic art concerned with mastering death and seeking immortality, often by carving up rotting corpses. Considered one of the foulest and most heretical of magics, few take to studying its fell secrets lightly, for the horrors of the dead, and the undead, cannot be underestimated. » — `CRB 073 l.45`
+
+Le chapitre ne donne à ces deux Lores ni « Lore Attribute », ni ingrédient.
+
+Liste : `CRB 073 l.5-73`.
+
+| Spell | Réf | Folio | CN | Range | Target | Duration |
+|---|---|---|---|---|---|---|
+| Destroy Lesser Daemon | `CRB 073 l.11-19` | 258 | 6 | Willpower Bonus yards | 1 Size (Average) or smaller Daemon | Willpower Bonus Rounds |
+| Detect Daemon | `CRB 073 l.21-25` | 258 | 4 | Willpower yards | Special | Instant |
+| Manifest Lesser Daemon | `CRB 073 l.27-31` | 258 | 8 | Willpower Bonus yards | Special | Willpower Bonus Rounds |
+| Octagram | `CRB 073 l.33-41` | 258 | 10 | Touch | AoE (Intelligence Bonus yards) | Willpower minutes |
+| Raise Dead | `CRB 073 l.47-53` | 258 | 7 | Willpower yards | AoE (Willpower Bonus yards) | Until sunrise |
+| Reanimate | `CRB 073 l.55-61` | 258 | 8 | Willpower yards | AoE (Willpower Bonus yards) | Until sunrise |
+| Screaming Skull | `CRB 073 l.63-67` | 259 | 8 | Willpower yards | Special | Instant |
+| Vanhel's Call | `CRB 073 l.69-73` | 259 | 6 | Willpower yards | Special | Instant |
+
+**Implémente :** [État calculé](../implemente.generated.md#5emagielore-of-daemonology-et-lore-of-necromancy-sorts)
 
 ## Lore of Nurgle — attribut et Sorts
 

@@ -24,6 +24,9 @@ const LECTURES = {
  *  laisse. LDB 46 l.140, l.144 ; CRB 070 l.63, l.65 */
 export const perteDeFocalisation = (cat: Catalogue): Regle['perteDeFocalisation'] => entreeDe('regles', 'focalisation-etendue', cat)?.perteDeFocalisation;
 
+/** Les crans de Difficulté d'une incantation à la voix entravée ; 0 : la règle n'en compte pas, un muet n'incante pas. CRB 070 l.49 */
+export const cransDUneVoixEntravee = (cat: Catalogue): number => entreeDe('regles', 'incantation', cat)?.voixEntravee ?? 0;
+
 /** Une réserve de Focalisation se garde-t-elle par un Test à la fin d'un Tour sans Focalisation ? CRB 070 l.59 */
 export const reserveGardeeParTest = (cat: Catalogue): boolean => !!entreeOfferteDe('regles', 'garde-de-la-focalisation', cat);
 

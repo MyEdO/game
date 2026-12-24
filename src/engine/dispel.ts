@@ -29,21 +29,21 @@ export interface DispellableSpell {
 }
 
 /** Énumère les Sorts permanents actifs sur un ensemble de combattants (effets durables marqués à
- *  l'incantation), REGROUPÉS par (sort, lanceur) — un même sort sur plusieurs cibles = UNE entrée. */
-export function dispellableSpellsOn(combatants: Combatant[]): DispellableSpell[] {
+ *  l'incantation), et sur les `zones`, que leur lanceur porte, REGROUPÉS par (sort, lanceur) — un même sort sur plusieurs cibles = UNE entrée. */
+export function dispellableSpellsOn(combatants: Combatant[], zones: readonly { sourceSpell?: ActiveEffect['spell'] }[] = []): DispellableSpell[] {
   const byKey = new Map<string, DispellableSpell>();
-  for (const c of combatants) {
-    for (const e of c.activeEffects ?? []) {
-      if (!e.spell) continue;
-      const key = `${e.spell.spellId}@${e.spell.casterId}`;
-      let d = byKey.get(key);
-      if (!d) {
-        d = { spellId: e.spell.spellId, casterId: e.spell.casterId, label: e.spell.label, ni: e.spell.ni, carriers: [] };
-        byKey.set(key, d);
-      }
-      if (!d.carriers.includes(c.id)) d.carriers.push(c.id);
+  const compter = (spell: ActiveEffect['spell'], porteur: string): void => {
+    if (!spell) return;
+    const key = `${spell.spellId}@${spell.casterId}`;
+    let d = byKey.get(key);
+    if (!d) {
+      d = { spellId: spell.spellId, casterId: spell.casterId, label: spell.label, ni: spell.ni, carriers: [] };
+      byKey.set(key, d);
     }
-  }
+    if (!d.carriers.includes(porteur)) d.carriers.push(porteur);
+  };
+  for (const c of combatants) for (const e of c.activeEffects ?? []) compter(e.spell, c.id);
+  for (const { sourceSpell } of zones) if (sourceSpell && combatants.some((c) => c.id === sourceSpell.casterId)) compter(sourceSpell, sourceSpell.casterId);
   return [...byKey.values()];
 }
 

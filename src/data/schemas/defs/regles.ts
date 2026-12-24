@@ -139,7 +139,7 @@ const testDeRegleSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
 export const VARIANT_RESOLVED_FIELDS = ['descRef', 'source', 'rangees', 'tests', 'chargeAvecLaTailleDeLaMonture', 'montureNonDresseeSansTour', 'cibleEngageeExigee', 'rechargeParTestEtendu', 'resultatChoisi', 'peurInfligee',
   'momentDeLaRecuperation', 'soinDesAnimauxParSoinAuxAnimaux', 'maladresseDuSoin', 'plaiesOuvertes', 'augmentationExigee',
   'penaliteDEchec', 'chuteSansCritique', 'reductionDeChute', 'degatsDeChute', 'sautAuMouvement', 'calmeDeLaMonture', 'plancherDuSoin', 'protegesDuSoin', 'soinAuRepos', 'opinionsExtremes', 'fourrage', 'obstaclesDePoursuite', 'courseComplexe', 'epreuvesDePoursuite', 'gains', 'allure', 'avantLeTir', 'perdueATout', 'cibleRetenue', 'defenseRenoncable',
-  'puissanceTotale', 'forceIneluctableExigeLeNi', 'magieMineureSimple', 'composant', 'malepierreEpuisable', 'sansMalepierre', 'drApresContreSort',
+  'puissanceTotale', 'forceIneluctableExigeLeNi', 'magieMineureSimple', 'composant', 'malepierreEpuisable', 'sansMalepierre', 'voixEntravee', 'drApresContreSort',
   'niDuGrimoire', 'grimoireSurincante', 'influenceCorruptrice', 'contactDeLAllie', 'contactPar', 'table', 'plafond', 'reserve', 'perteDeFocalisation', 'etatInterrompt', 'drDeSonPropreSort'] as const;
 
 const doc = document(
@@ -217,6 +217,8 @@ const doc = document(
     malepierreEpuisable: z.boolean().optional(),
     /** CRB 070 l.139 */
     sansMalepierre: sansMalepierreSchema.optional(),
+    /** CRB 070 l.49 */
+    voixEntravee: z.number().int().positive().optional(),
     /** LDB 46 l.156 ; VDM 02 l.178 ; CRB 070 l.149 */
     drApresContreSort: enumNomme({ net: 'Le DR net du Test opposé', incantation: 'Le DR du Test d’Incantation' }).optional(),
     /** LDB 47 l.21 ; VDM 12 l.646-647 ; CRB 070 l.121-123 */
@@ -317,6 +319,7 @@ const doc = document(
     composant: { label: 'Composant', hint: 'Ce que coûte le composant d’un Sort' },
     malepierreEpuisable: { label: 'Malepierre épuisable', hint: 'Vrai : la malepierre se consume au DR qu’elle fournit ; faux : elle est inépuisable' },
     sansMalepierre: { label: 'Sans malepierre', hint: 'Le DR que perd un membre du Groupe qui incante ou focalise sans malepierre ; absent : rien' },
+    voixEntravee: { label: 'Voix entravée', hint: 'Les crans de Difficulté qu’un Sort incanté sans voix ou sans air prend en plus ; absent : un muet n’incante pas' },
     drApresContreSort: { label: 'DR après un Contre-sort perdu', hint: 'Le DR que garde le Sort que le Contre-sort n’a pas dissipé' },
     niDuGrimoire: { label: 'NI au grimoire', hint: 'Les modificateurs du NI d’un Sort lu au grimoire' },
     grimoireSurincante: { label: 'Surincantation au grimoire', hint: 'Vrai : un Sort lu au grimoire se surincante' },

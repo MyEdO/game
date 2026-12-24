@@ -92,7 +92,6 @@ const CEILING = Object.values(KNOWN).reduce((s, n) => s + n, 0);
 const RAW_KNOWN: Record<string, number> = {
   'scripts/qc/opera-furniture-check.mts': 1,
   'src/engine/careerSlots.ts': 1, // reste `s.id === 'focalisation'` (lookup par id stable)
-  'src/engine/corruption.ts': 2,
   'src/engine/crewedWeapon.ts': 1,
   'src/engine/drunkenness.ts': 1,
   'src/engine/engagement.ts': 2,
