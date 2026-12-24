@@ -33,6 +33,7 @@ import { champsDeMarqueFacultative, META_DE_LA_MARQUE } from '../grammaire/marqu
 import { passifsDUneSpecSchema } from '../grammaire/passifsDUneSpec';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
 import { ref, refs } from '../grammaire/ref';
+import { incompatibleSchema, metaDIncompatible } from '../grammaire/reference';
 import { surincantationDuDomaineSchema } from '../grammaire/sort';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 
@@ -106,7 +107,7 @@ const talentTestSchema = nommerChamps(z.strictObject({
 
 /** Champs qu'une variante de `talents.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`entreeDe`, `collectionDuCatalogue`). #563 #1816 */
-export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'maison', 'test', 'max', 'combat', 'chefDeGuerre', 'effects', 'passive', 'passiveParSpec', 'confereTrait', 'identite'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'maison', 'test', 'max', 'combat', 'chefDeGuerre', 'effects', 'passive', 'passiveParSpec', 'confereTrait', 'identite', 'rachat', 'incompatible'] as const;
 
 const doc = document(
   'talents',
@@ -128,6 +129,8 @@ const doc = document(
     confereTrait: ref('trait').optional(),
     /** LDB 10 l.570 ; CRB 021 l.574-576 */
     identite: enumNomme({ testsSociaux: 'aux Tests sociaux', interlude: 'aux Tests sociaux, à la banque et aux Revenus' }).optional(),
+    /** CRB 021 l.171 */
+    rachat: z.number().int().min(1).optional(),
     /** `elanEnJeu` n'y est admise qu'aux déclencheurs qui la posent (`DECLENCHEURS_DE_L_ELAN_EN_JEU`, `affinerEntree`). */
     effects: z.array(mecaniqueDe({ 'condition.elanEnJeu': 'admis', ...REGIMES_DES_EFFETS_DECLENCHES }).triggeredEffect).optional(),
     /** Désignateur : `careerSkillAdditions` (`engine/talentEffects.ts`), la spec du Talent porteur. */
@@ -140,6 +143,8 @@ const doc = document(
     /** CRB 021 l.720 */
     chefDeGuerre: chefDeGuerreSchema.optional(),
     surincantation: surincantationDuDomaineSchema.optional(),
+    /** CRB 021 l.394 */
+    incompatible: incompatibleSchema.optional(),
     // Contenu de RÉFÉRENCE (PNJ/campagne, RAW cité par entrée) : hors graphe d'obtenabilité (#326).
     codexOnly: z.literal(true).optional(),
     /** Exigé, nullable, d'un talent à `effects` (`affinerEntree`). */
@@ -152,6 +157,7 @@ const doc = document(
     editionExclusive: { label: 'Propre à son édition', hint: 'Seule l’édition du livre source propose ce Talent en Apprentissage.' },
     specs: { label: 'Spécialisations', hint: 'Liste fermée de spécialisations proposées' },
     size: { label: 'Taille requise' },
+    rachat: { label: 'PX pour s’en défaire', hint: 'Absent : le Talent ne se quitte pas' },
     specsSource: { label: 'Registre de spécialisations' },
     grantGroups: { label: 'Groupes accordés' },
     grantSpecGroups: {
@@ -175,6 +181,7 @@ const doc = document(
     },
     chefDeGuerre: { label: 'Chef de guerre', hint: 'Forme `resiste` : les alliés commandés résistent à une Psychologie par le Commandement du porteur ; forme `niveauAuDR` : les alliés en vue ajoutent son Niveau au DR d’un Test de la Caractéristique nommée' },
     surincantation: { label: 'Options de Surincantation', hint: 'Options que le Talent ouvre aux sorts d’un Domaine' },
+    incompatible: metaDIncompatible,
     codexOnly: { label: 'Codex seulement', hint: 'Jamais proposé à l’achat/création (PNJ/campagne)' },
     rendu: { label: 'Rendu du geste', hint: 'Rendu dont l’impact joue sous la vignette du geste (`rendus.json`) ; vide : la vignette seule' },
     ...META_DE_LA_MARQUE,

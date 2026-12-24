@@ -7,7 +7,7 @@
 > Rédigé pour #7377 ; chaque citation est recopiée de `Source/` par script. Le champ **Implémente** est un lien manuscrit vers
 > le [rapport calculé](../implemente.generated.md) (`npm run raw:implemente`).
 
-Cette fiche couvre, en entier, cinq chapitres du CRB : `068 - Magic.md` et `069 - The Aethyr.md` (cadre), `070 - Magic Rules.md` (Casting Test, Channelling, Overcasting, tables de Miscast, dissipation, Petty Spells et Arcane Spells), `071 - Colour Magic.md` (huit Lores) et `072 - Witch Magic.md` (Hedgecraft, Witchcraft). Chaque Sort y a sa rubrique (plage de lignes, folio, CN, en-tête) ; le texte de son effet se lit au `Source/`. Restent à extraire, portés par #1825 : `073 - Dark Magic.md`, `074 - Chaos Magic.md` et les Talents de magie (`CRB 021`, aire `talents`).
+Cette fiche couvre, en entier, six chapitres du CRB : `068 - Magic.md` et `069 - The Aethyr.md` (cadre), `070 - Magic Rules.md` (Casting Test, Channelling, Overcasting, tables de Miscast, dissipation, Petty Spells et Arcane Spells), `071 - Colour Magic.md` (huit Lores), `072 - Witch Magic.md` (Hedgecraft, Witchcraft) et `074 - Chaos Magic.md` (Nurgle, Slaanesh, Tzeentch). Chaque Sort y a sa rubrique (plage de lignes, folio, CN, en-tête) ; le texte de son effet se lit au `Source/`. Restent à extraire, portés par #1825 : `073 - Dark Magic.md`, `074 - Chaos Magic.md` et les Talents de magie (`CRB 021`, aire `talents`).
 
 Le jeu n'a pas de MJ (AGENTS.md, règle 7) : chaque endroit où le texte s'en remet au GM est marqué **[au MJ]** ; aucun arbitrage de ces renvois n'est consigné dans cette fiche.
 
@@ -50,6 +50,9 @@ Le jeu n'a pas de MJ (AGENTS.md, règle 7) : chaque endroit où le texte s'en re
 - [Lore of Shadows — attribut, ingrédients et Sorts](#lore-of-shadows--attribut-ingrédients-et-sorts)
 - [Lore of Hedgecraft — attribut, ingrédients et Sorts](#lore-of-hedgecraft--attribut-ingrédients-et-sorts)
 - [Lore of Witchcraft — attribut, ingrédients et Sorts](#lore-of-witchcraft--attribut-ingrédients-et-sorts)
+- [Lore of Nurgle — attribut et Sorts](#lore-of-nurgle--attribut-et-sorts)
+- [Lore of Slaanesh — attribut et Sorts](#lore-of-slaanesh--attribut-et-sorts)
+- [Lore of Tzeentch — attribut et Sorts](#lore-of-tzeentch--attribut-et-sorts)
 
 ---
 
@@ -742,3 +745,59 @@ Liste : `CRB 072 l.79-158`.
 | The Evil Eye | `CRB 072 l.154-158` | 257 | 6 | 10 yards (maximum) | 1 (maximum) | Instant |
 
 **Implémente :** [État calculé](../implemente.generated.md#5emagielore-of-witchcraft-attribut-ingredients-et-sorts)
+
+## Lore of Nurgle — attribut et Sorts
+
+> « Three of the four Great Powers of Chaos have a unique Lore of Magic — only Khorne, the Blood God, has no Lore of his own, abhorring magic as an insult to warrior honour. Three Spells are provided here for each of the primary Chaos Lores, which can be added to provide flavour to your Chaos cultists in addition to Arcane Spells and the Lore of Daemonology. » — `CRB 074 l.5`
+
+> « The Lore of Nurgle spreads foul disease and filth, mixing bloated excesses of the Jade and Amethyst Winds with whatever corruption comes to hand, then spewing it everywhere. » — `CRB 074 l.9`
+
+> « **Lore Attribute:** Targets of Spells from the Lore of Nurgle become susceptible to infection and disease. While a Spell from the Lore of Nurgle is in effect, any target who suffers a Wound must Test to see if it becomes a *Festering Wound* (see page 180). » — `CRB 074 l.11`
+
+- **Attribut** : tant qu'un Sort de Nurgle agit, chaque Blessure de sa cible demande le Test de *Festering Wound*.
+
+Liste : `CRB 074 l.7-33`.
+
+| Spell | Réf | Folio | CN | Range | Target | Duration |
+|---|---|---|---|---|---|---|
+| Festering Inflammation | `CRB 074 l.13-19` | 259 | 5 | Willpower Bonus yards | 1 | Instant |
+| Miasma of Pestilence | `CRB 074 l.21-27` | 259 | 6 | You | AoE (Willpower Bonus yards) | Willpower Bonus Rounds |
+| Stream of Corruption | `CRB 074 l.29-33` | 259 | 9 | Special | Special | Instant |
+
+**Implémente :** [État calculé](../implemente.generated.md#5emagielore-of-nurgle-attribut-et-sorts)
+
+## Lore of Slaanesh — attribut et Sorts
+
+> « The Lore of Slaanesh revels in torture and excess, all offered to the Prince of Pain and Pleasure for its eternal delight. It is typically wrought by twisting together the Grey, Gold, and Jade Winds into something perverse and exotic. » — `CRB 074 l.37`
+
+> « **Lore Attribute:** Targets of Spells from the Lore of Slannesh find themselves alive to sensation and temptation. While a Spell from the Lore of Slannesh is in effect, targets suffer -2 SL to resist *Animosity*, *Hatred*, and Corruption, but gain +2 SL to resist *Fear* and *Terror*. » — `CRB 074 l.39`
+
+- **Attribut** : tant qu'un Sort de Slaanesh agit, ses cibles ont -2 SL contre *Animosity*, *Hatred* et Corruption, +2 SL contre *Fear* et *Terror*.
+
+Liste : `CRB 074 l.35-63`.
+
+| Spell | Réf | Folio | CN | Range | Target | Duration |
+|---|---|---|---|---|---|---|
+| Acquiescence | `CRB 074 l.41-47` | 260 | 5 | Touch | 1 | Willpower Bonus Rounds |
+| From Pain, Pleasure | `CRB 074 l.49-55` | 260 | 6 | Touch | 1 | Willpower Bonus Rounds |
+| Phantasmagoria | `CRB 074 l.57-63` | 260 | 8 | You | AoE (Willpower Bonus yards) | Willpower Bonus Rounds |
+
+**Implémente :** [État calculé](../implemente.generated.md#5emagielore-of-slaanesh-attribut-et-sorts)
+
+## Lore of Tzeentch — attribut et Sorts
+
+> « Tzeentch is the Master of Magic, Treachery, and Lies. The Lore of Tzeentch epitomises this, as it boasts a multitude of powerful spells focusing upon change, all drawing heavily from the Grey, Gold, Blue, and Bright Winds. » — `CRB 074 l.67`
+
+> « **Lore Attribute:** Those affected by Spells of the Lore of Tzeentch are riven by the transformative magic of Chaos. They must pass a **Corruption** Test or gain +1 Corruption Point. Should they pass, they instead gain +1 Fortune Point, which can be used until the end of the encounter. Such are the whims of Tzeentch. » — `CRB 074 l.69`
+
+- **Attribut** : qui est affecté par un Sort de Tzeentch passe un Corruption Test ; raté, +1 Corruption Point ; réussi, +1 Fortune Point jusqu'à la fin de la rencontre.
+
+Liste : `CRB 074 l.65-91`.
+
+| Spell | Réf | Folio | CN | Range | Target | Duration |
+|---|---|---|---|---|---|---|
+| Boon of Tzeentch | `CRB 074 l.71-77` | 260 | 9 | You | You | Intelligence Bonus days |
+| Transformation of Tzeentch | `CRB 074 l.79-83` | 260 | 12 | Willpower Bonus yards | 1 | Willpower Bonus Rounds |
+| Treason of Tzeentch | `CRB 074 l.85-91` | 260 | 6 | Willpower yards | AoE (Initiative Bonus yards) | Intelligence Bonus Rounds |
+
+**Implémente :** [État calculé](../implemente.generated.md#5emagielore-of-tzeentch-attribut-et-sorts)

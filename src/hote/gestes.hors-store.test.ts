@@ -86,6 +86,7 @@ describe('un argument qui désigne un élément de l’état se choisit parmi se
   it.each([
     // Le champ d'une référence générique se lit à l'argument de type qui le déclare (`verbesDeLaPartie.mjs`, `substitutions`).
     ['acheterLeTalent', 'talent', 'IdDeTalent'],
+    ['quitterLeTalent', 'talent', 'IdDeTalent'],
     ['designerLeCreneau', 'option', 'IdDeCompetenceOuDeTalent'],
     ['acheterLaCompetence', 'skill', 'IdDeCompetence'],
   ])('%s.%s : son `id` désigne %s, sa `spec` est un texte libre', (verbe, nom, cle) => {

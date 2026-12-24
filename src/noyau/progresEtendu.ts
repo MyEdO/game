@@ -21,7 +21,7 @@ import {
 } from '../engine/tests';
 import { garanti } from '../lib/garanti';
 import { modulationDeLaFiche } from '../engine/apportsDeLaFiche';
-import { reloadDRBonus } from '../engine/combatFeatures/dispatch';
+import { capaciteSurLaCompetence, reloadDRBonus } from '../engine/combatFeatures/dispatch';
 import {
   critiqueEtMaladresseDeFocalisation, dispelOwnSpellDR, focalisationPour, focalisationTestee, focalisationValue, focusCriticalDR, focusDROf,
   niSansFocalisation,
@@ -60,16 +60,22 @@ export function cibleDeLaRangee(p: Pick<PendingExtendedTest, 'aidants' | 'actorI
 
 /** Le progrès du Round courant d'un Test étendu, `null` tant qu'une de ses rangées n'est pas jetée : les DR du meneur et
  *  de ses aidants s'ajoutent au total partagé ; une cible nulle est un Test simple, qu'une réussite clôt. LDB 12 l.170-185 ;
- *  CRB 076 l.111-115 ; DSLF 095 l.7 */
-export function progresDuRound(p: PendingExtendedTest, cat: Catalogue = catalogueDuProcessus()): ReturnType<typeof extendedTestSteps> | null {
-  const rangees = rangeesDuRoundCourant(p).map((r) => r.result);
-  const jets = rangees.filter((r) => r != null);
+ *  CRB 076 l.111-115 ; CRB 021 l.608 ; DSLF 095 l.7 */
+export function progresDuRound(
+  p: PendingExtendedTest, porteur: (id: string) => Combatant | undefined, cat: Catalogue = catalogueDuProcessus(),
+): ReturnType<typeof extendedTestSteps> | null {
+  const rangees = rangeesDuRoundCourant(p);
+  const jets = rangees.flatMap((r) => {
+    if (r.result == null) return [];
+    const c = porteur(porteurDeLaRangee(p, r));
+    return [{ ...r.result, isDouble: isDoubleRoll(r.result.roll), drDouble: !!c && !!capaciteSurLaCompetence(c, 'doubleLeProgresEtendu', p.skill, cat) }];
+  });
   if (!jets.length || jets.length < rangees.length) return null;
   if (!p.drCible) {
     const cloture = jets.findIndex((r) => r.success);
     return { total: p.total, done: cloture >= 0, echoue: false, ...(cloture < 0 ? {} : { cloture }) };
   }
-  return extendedTestSteps(p.total, jets.map((r) => ({ ...r, isDouble: isDoubleRoll(r.roll) })), p.drCible, getTestPolicy(cat));
+  return extendedTestSteps(p.total, jets, p.drCible, getTestPolicy(cat));
 }
 
 /** Progrès d'une recharge après le jet `jet` de `tireur` : son DR et son `reloadDRBonus` sur `arme`, depuis le cumul

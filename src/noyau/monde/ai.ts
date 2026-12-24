@@ -135,8 +135,9 @@ export interface CastableSpell {
   /** `single` (mono-cible) / `self` (sur soi) / `{area}` (ZdE, sa forme en cases, `formeDeLaZdE`). */
   shape: 'single' | 'self' | { area: FormeDeZdE };
   /** Probabilité (0..1) DÉTERMINISTE que l'incantation sur cette cible aboutisse (réussite ET DR≥NI) — `castLandProbability` ;
-   *  `null` : aucune cible désignée (ZdE à poser). LDB 43 l.139-145 */
-  landProb: (cible: Combatant | null) => number;
+   *  `null` : aucune cible désignée (ZdE à poser), ses `occupants` seuls y opposent leur Résistance à la Magie.
+   *  LDB 43 l.139-145 ; CRB 115 l.174 */
+  landProb: (cible: Combatant | null, occupants?: readonly Combatant[]) => number;
   /** Focalisation (LDB 46 l.128-132) : `ready` = sort focalisé et prêt (NI 0) ; un plan = sort d'arcane que le
    *  lanceur sait focaliser, lancé au NI 0 après `rounds` Rounds espérés ; `none` = aucune Focalisation. */
   focusState: 'none' | 'ready' | PlanDeFocalisation;
@@ -1296,7 +1297,9 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
           if (sp.range != null && distanceEntre(echelleDe(scene), pos, center) > sp.range) continue;
           if (!losAt(center)) continue;
           const dansLaZone = couvertureDeLaZdE(scene, forme, pos, center);
-          const net = valeurNetteDeZone(enemy, sp.data, shootableHeroes.filter((e) => dansLaZone(e.pos!)), allies.filter((f) => dansLaZone(f.pos!)), sansCible) - prix(sansCible.landProb);
+          const adverses = shootableHeroes.filter((e) => dansLaZone(e.pos!)), siens = allies.filter((f) => dansLaZone(f.pos!));
+          const surEux = { ...sansCible, landProb: sp.landProb(null, [...adverses, ...siens]) };
+          const net = valeurNetteDeZone(enemy, sp.data, adverses, siens, surEux) - prix(surEux.landProb);
           if (!best || net > best.net) best = { center, net };
         }
         if (best && best.net > 0) candidates.push({ action: { kind: 'incantationDeZone', ...sort, center: best.center }, kind: 'incantationDeZone', utility: best.net, targetId: '', coord: best.center });
