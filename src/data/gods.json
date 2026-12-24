@@ -32,7 +32,20 @@
     "title": "Dieu de la rivière Bögen",
     "blessings": [],
     "miracles": [],
-    "desc": "**Sphères:** Rivière Bögen\n\n**Adorateurs:** Bateliers, marchands et Bögenhafeners\n\n**Offrandes:** Pièces, gerbes de roseaux, pierres façonnées\n\n**Remarques:** Un seul temple à Bögenhafen sans religieux à temps plein ; les sanctuaires bordent la rivière.\n\n### Les dieux du Reikland\n\nComme toutes les grandes provinces, le Reikland offre tout un panel de dieux provinciaux, certains bénéficiant même de petits cultes raffinés.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "24",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-dieux-du-reikland",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "bbec7b89a5bebf2e"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 203
@@ -45,7 +58,20 @@
     "title": "Dieu de la rhétorique",
     "blessings": [],
     "miracles": [],
-    "desc": "**Sphères:** Rhétorique\n\n**Adorateurs:** Agitateurs, politiciens, juristes\n\n**Offrandes:** Discours rédigés, glands, plumes d'oie\n\n**Remarques:** Plusieurs sanctuaires et deux temples de Borchbach se trouvent à Altdorf.\n\n### Les dieux du Reikland\n\nComme toutes les grandes provinces, le Reikland offre tout un panel de dieux provinciaux, certains bénéficiant même de petits cultes raffinés.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "24",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-dieux-du-reikland",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "bbec7b89a5bebf2e"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 203
@@ -58,7 +84,20 @@
     "title": "Déesse de l'Histoire",
     "blessings": [],
     "miracles": [],
-    "desc": "**Sphères:** Histoire\n\n**Adorateurs:** Érudits\n\n**Offrandes:** Artefacts antiques, pêches, gravures\n\n**Remarques:** Un temple important de la déesse traditionnelle Clio est rattaché à l'Université d'Altdorf.\n\n### Les dieux du Reikland\n\nComme toutes les grandes provinces, le Reikland offre tout un panel de dieux provinciaux, certains bénéficiant même de petits cultes raffinés.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "24",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-dieux-du-reikland",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "bbec7b89a5bebf2e"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 203
@@ -103,7 +142,20 @@
     "title": "Déesse des femmes",
     "blessings": [],
     "miracles": [],
-    "desc": "**Sphères:** Femmes\n\n**Adorateurs:** Femmes\n\n**Offrandes:** Fruits, miel, menstrues\n\n**Remarques:** Dyrath ne possède pas de temple ; mais un culte secret s'est répandu à travers les villages et les hameaux des Hägercrybs.\n\n### Les dieux du Reikland\n\nComme toutes les grandes provinces, le Reikland offre tout un panel de dieux provinciaux, certains bénéficiant même de petits cultes raffinés.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "24",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-dieux-du-reikland",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "bbec7b89a5bebf2e"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 203
@@ -116,7 +168,22 @@
     "title": "La maintes-fois Grand-Mère",
     "blessings": [],
     "miracles": [],
-    "desc": "**Sphères:** Terre, foyer, hospitalité\n\n**Adorateurs:** Tous les halflings essaient d'imiter Esméralda\n\n**Offrandes:** Nourriture, feu, confort\n\n**Remarques:** La maintes-fois Grand-Mère\n\n### Les dieux halflings\n\nCertains disent que les halflings sont superstitieux plus que religieux, et leurs divinités en général confirment cette impression. La plupart des dieux et déesses halflings ont tous un lien avec le foyer, la maison, la cuisine, la connaissance des plantes, les préoccupations générales de la terre et du quotidien. Les dieux halflings sont plus pragmatiques que philosophes car comme dit le proverbe « Pensées profondes ne paient pas ». Les halflings respectent également certaines divinités humaines – Sigmar, Taal et Rhya en particulier –, mais c'est plus par volonté d'éviter le conflit que par sincère dévotion.\n\n### Les prêtres halflings\n\nLes halflings n'ont pas réellement de clergé, et ils ne construisent évidemment pas de temples (même si les humains, en particulier les Sigmarites semblent heureux de le faire pour eux). Il y a mieux à faire que de bavasser sur les affaires d'autrui. Bien sûr, ils respectent les dieux, et gardent des sanctuaires à portée s'ils ont besoin de papoter, mais personne ne fait carrière en parlant exclusivement à un seul dieu – pourquoi être si exclusif ? Si un dieu en particulier a besoin d'être apaisé, un ancien local doit faire le nécessaire au nom de la communauté, souvent après de longues discussions avec des experts en la matière ou des pairs.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "38",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-dieux-halflings",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "principaux-dieux-halflings",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "ae93ccdbf8e74bc4"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 216
@@ -143,7 +210,30 @@
       "abri-de-rhya",
       "riche-pauvre-mendiant-voleur"
     ],
-    "desc": "**Sphères:** Voyage, Commerce, Vol\n\n**Adorateurs:** Marchands, Or, mendiants, objets volés, voleurs artefacts étrangers\n\nEvawn est la déesse des voyages, du commerce et du vol. Elle apparaît comme une gnome inoffensive d'âge moyen portant sur son dos une haute pile de marchandises, au sommet de laquelle est perchée une pie. Ceux qui suivent ses enseignements errent à travers le monde, échangeant leurs biens contre des produits locaux tout en dérobant tout ce qui peut être utile aux gnomes du monde entier.\n\n**\n\n### Commandements\n\n**\n\n-   Une pièce sur dix appartient à Evawn.\n-   Réaliser un profit chaque jour, que ce soit par le vol ou par le négoce.\n-   Ne jamais être pris en train de mentir.\n-   Ne jamais rester au même endroit plus d'un mois.\n-   Voler les objets utiles aux gnomes et les ramener à son clan.",
+    "descRef": {
+      "book": "nuits-agitees-et-dures-journees",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dieux-des-gnomes",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "f84f309486f10727"
+        },
+        {
+          "kind": "blocs",
+          "sec": "evawn",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "commandements",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "4be969b5a06c6218"
+        }
+      ]
+    },
     "source": {
       "book": "nuits-agitees-et-dures-journees",
       "page": 90
@@ -163,7 +253,20 @@
     "title": "Dieu du fleuve Reik",
     "blessings": [],
     "miracles": [],
-    "desc": "**Sphères:** Fleuve Reik\n\n**Adorateurs:** Marchands, mariniers, pêcheurs\n\n**Offrandes:** Bières, anguilles, argent\n\n**Remarques:** Des sanctuaires longent le fleuve Reik, mais il n'y a pas de culte formel\n\n### Les dieux du Reikland\n\nComme toutes les grandes provinces, le Reikland offre tout un panel de dieux provinciaux, certains bénéficiant même de petits cultes raffinés.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "24",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-dieux-du-reikland",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "bbec7b89a5bebf2e"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 203
@@ -176,7 +279,22 @@
     "title": "Dieu ancêtre des guerriers et du courage",
     "blessings": [],
     "miracles": [],
-    "desc": "**Sphères:** Guerrier, courage\n\n**Adorateurs:** Soldats, tueurs\n\n**Offrandes:** Hache, bijoux en or, rancunes apaisées\n\n**Remarques:** Le Grand temple se trouve à Karaz-a-Karak ; le plus grand Temple des Tueurs se trouve à Karak Kadrin. Mari de Valaya, frère de Grungni\n\n### Les dieux ancêtres nains\n\nLes nains vénèrent leurs ancêtres, valorisant avant tout la tradition. Même si le Temps des dieux ancêtres remonte à plusieurs milliers d'années, les nains conservent toujours des registres de cette époque au cœur de leurs plus anciennes forteresses. Beaucoup de noms proviennent de cette époque, formant un vaste panthéon, mais trois dieux ancêtres bénéficient d'une importance particulière et sont connus de tous les nains : Grimnir, Grungni et Valaya, tous trois ancêtres de la race naine. En plus des dieux ancêtres, les nains vénèrent également les fondateurs des clans locaux en tant que divinités gardiennes.\n\n### Les prêtres nains\n\nCeux qui se dévouent aux cultes des dieux ancêtres n'utilisent pas les Carrières de Prêtre, Nonne ou Prêtre Guerrier, car les nains entretiennent une relation très différente avec leurs dieux, cherchant à les imiter plutôt qu'à les vénérer ou les apaiser.\n\nDe ce fait, si vous souhaitez jouer un nain dévoué à l'un des dieux ancêtres, choisissez simplement une Carrière permettant de marcher dans les traces de cette divinité. Si vous cherchez à imiter Grimnir, en devenant effectivement un de ses prêtres, jouez peut-être un Tueur et rejoignez le Culte du Tueur, ou bien devenez un Soldat.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "36",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-dieux-ancetres-nains",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "principaux-dieux-nains",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "0cdb2ed25b72abe7"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 216
@@ -189,7 +307,22 @@
     "title": "Dieu ancêtre de la mine, du métal et de la pierre",
     "blessings": [],
     "miracles": [],
-    "desc": "**Sphères:** Exploitation minière, travail des métaux, travail de la pierre\n\n**Adorateurs:** Artisans, mineurs\n\n**Offrandes:** Pierre fine ou métal travaillé, armure de mailles\n\n**Remarques:** Le Grand temple se trouve à Karak Azul. Mari de Valaya, frère de Grimnir\n\n### Les dieux ancêtres nains\n\nLes nains vénèrent leurs ancêtres, valorisant avant tout la tradition. Même si le Temps des dieux ancêtres remonte à plusieurs milliers d'années, les nains conservent toujours des registres de cette époque au cœur de leurs plus anciennes forteresses. Beaucoup de noms proviennent de cette époque, formant un vaste panthéon, mais trois dieux ancêtres bénéficient d'une importance particulière et sont connus de tous les nains : Grimnir, Grungni et Valaya, tous trois ancêtres de la race naine. En plus des dieux ancêtres, les nains vénèrent également les fondateurs des clans locaux en tant que divinités gardiennes.\n\n### Les prêtres nains\n\nCeux qui se dévouent aux cultes des dieux ancêtres n'utilisent pas les Carrières de Prêtre, Nonne ou Prêtre Guerrier, car les nains entretiennent une relation très différente avec leurs dieux, cherchant à les imiter plutôt qu'à les vénérer ou les apaiser.\n\nDe ce fait, si vous souhaitez jouer un nain dévoué à l'un des dieux ancêtres, choisissez simplement une Carrière permettant de marcher dans les traces de cette divinité. Si vous cherchez à imiter Grimnir, en devenant effectivement un de ses prêtres, jouez peut-être un Tueur et rejoignez le Culte du Tueur, ou bien devenez un Soldat.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "36",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-dieux-ancetres-nains",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "principaux-dieux-nains",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "0cdb2ed25b72abe7"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 216
@@ -249,7 +382,22 @@
     "title": "Déesse de la naissance et de la fertilité",
     "blessings": [],
     "miracles": [],
-    "desc": "**Sphères:** Naissance, fertilité, sexe\n\n**Adorateurs:** Sages-femmes, femmes enceintes, fêtards\n\n**Offrandes:** Eau bouillante, herbes palliatives\n\n**Remarques:** A un penchant pour les jumeaux et les triplés\n\n### Les dieux halflings\n\nCertains disent que les halflings sont superstitieux plus que religieux, et leurs divinités en général confirment cette impression. La plupart des dieux et déesses halflings ont tous un lien avec le foyer, la maison, la cuisine, la connaissance des plantes, les préoccupations générales de la terre et du quotidien. Les dieux halflings sont plus pragmatiques que philosophes car comme dit le proverbe « Pensées profondes ne paient pas ». Les halflings respectent également certaines divinités humaines – Sigmar, Taal et Rhya en particulier –, mais c'est plus par volonté d'éviter le conflit que par sincère dévotion.\n\n### Les prêtres halflings\n\nLes halflings n'ont pas réellement de clergé, et ils ne construisent évidemment pas de temples (même si les humains, en particulier les Sigmarites semblent heureux de le faire pour eux). Il y a mieux à faire que de bavasser sur les affaires d'autrui. Bien sûr, ils respectent les dieux, et gardent des sanctuaires à portée s'ils ont besoin de papoter, mais personne ne fait carrière en parlant exclusivement à un seul dieu – pourquoi être si exclusif ? Si un dieu en particulier a besoin d'être apaisé, un ancien local doit faire le nécessaire au nom de la communauté, souvent après de longues discussions avec des experts en la matière ou des pairs.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "38",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-dieux-halflings",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "principaux-dieux-halflings",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "ae93ccdbf8e74bc4"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 216
@@ -275,7 +423,22 @@
     "title": "Le Croyant",
     "blessings": [],
     "miracles": [],
-    "desc": "**Sphères:** Agriculture, animaux domestiques\n\n**Adorateurs:** Fermiers, bergers, jardiniers\n\n**Offrandes:** Récoltes, nourriture, garbure\n\n**Remarques:** Le Croyant. Josias est connu pour travailler dur et se reposer dur\n\n### Les dieux halflings\n\nCertains disent que les halflings sont superstitieux plus que religieux, et leurs divinités en général confirment cette impression. La plupart des dieux et déesses halflings ont tous un lien avec le foyer, la maison, la cuisine, la connaissance des plantes, les préoccupations générales de la terre et du quotidien. Les dieux halflings sont plus pragmatiques que philosophes car comme dit le proverbe « Pensées profondes ne paient pas ». Les halflings respectent également certaines divinités humaines – Sigmar, Taal et Rhya en particulier –, mais c'est plus par volonté d'éviter le conflit que par sincère dévotion.\n\n### Les prêtres halflings\n\nLes halflings n'ont pas réellement de clergé, et ils ne construisent évidemment pas de temples (même si les humains, en particulier les Sigmarites semblent heureux de le faire pour eux). Il y a mieux à faire que de bavasser sur les affaires d'autrui. Bien sûr, ils respectent les dieux, et gardent des sanctuaires à portée s'ils ont besoin de papoter, mais personne ne fait carrière en parlant exclusivement à un seul dieu – pourquoi être si exclusif ? Si un dieu en particulier a besoin d'être apaisé, un ancien local doit faire le nécessaire au nom de la communauté, souvent après de longues discussions avec des experts en la matière ou des pairs.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "38",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-dieux-halflings",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "principaux-dieux-halflings",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "ae93ccdbf8e74bc4"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 216
@@ -288,7 +451,20 @@
     "title": "Déesse de la beauté désarmante",
     "blessings": [],
     "miracles": [],
-    "desc": "**Sphères:** Beauté désarmante\n\n**Adorateurs:** Racoleurs, amoureux, célibataires\n\n**Offrandes:** Pièces de monnaie, joyaux, vêtements\n\n**Remarques:** Les temples de Katya servent également de lupanars dans les villes du Vorbergland.\n\n### Les dieux du Reikland\n\nComme toutes les grandes provinces, le Reikland offre tout un panel de dieux provinciaux, certains bénéficiant même de petits cultes raffinés.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "24",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-dieux-du-reikland",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "bbec7b89a5bebf2e"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 203
@@ -358,7 +534,30 @@
       "vous-ne-m-avez-pas-vu-n-est-ce-pas",
       "epee-de-justice"
     ],
-    "desc": "**Sphères:** Ombres, Vengeance, Magie\n\n**Adorateurs:** Assassins, Ennemis morts des sorciers, gnomes, épées, victimes d'injustice artefacts magiques\n\nMabyn est la déesse gnome des ombres, de la vengeance et de la magie. Dépourvue d'une forme permanente, elle n'est généralement représentée que sous la forme d'un manteau et d'un chapeau pointu gris, et d'une lame argentée, que portent habituellement aussi ses dévots. Elle est connue pour son dévouement fanatique à la race gnome, et pour son absence totale de ce que la plupart des mortels considéreraient comme une morale. Le culte de Mabyn a nettement augmenté à Glimdwarrow après la destruction de ses galeries par Grom la Panse il y a un siècle. Elle est la divinité principale de la Garde du Dwarrow.\n\n**\n\n### Commandements\n\n**\n\n-   Protéger les galeries des gnomes quel qu'en soit le coût.\n-   Toujours prendre sa revanche pour tout tort causé à soi, à son clan ou à son terrier.\n-   Ne jamais révéler à l'extérieur l'emplacement de son terrier.\n-   S'exercer au maniement de l'épée pendant au moins une heure par jour.\n-   Ne jamais être repéré lorsqu'on cherche à passer inaperçu.",
+    "descRef": {
+      "book": "nuits-agitees-et-dures-journees",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dieux-des-gnomes",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "f84f309486f10727"
+        },
+        {
+          "kind": "blocs",
+          "sec": "mabyn",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "commandements",
+          "finSecOcc": 2,
+          "b1": 0,
+          "sum": "43311a56b8bc5b15"
+        }
+      ]
+    },
     "source": {
       "book": "nuits-agitees-et-dures-journees",
       "page": 90
@@ -559,7 +758,22 @@
     "title": "Divinité de la connaissance et de la tradition ancestrale",
     "blessings": [],
     "miracles": [],
-    "desc": "**Sphères:** Connaissance, tradition ancestrale\n\n**Adorateurs:** Érudits\n\n**Offrandes:** Livres, tapisseries, or\n\n**Remarques:** Possède une bibliothèque détaillant l'histoire et la généalogie complète de chaque halfling\n\n### Les dieux halflings\n\nCertains disent que les halflings sont superstitieux plus que religieux, et leurs divinités en général confirment cette impression. La plupart des dieux et déesses halflings ont tous un lien avec le foyer, la maison, la cuisine, la connaissance des plantes, les préoccupations générales de la terre et du quotidien. Les dieux halflings sont plus pragmatiques que philosophes car comme dit le proverbe « Pensées profondes ne paient pas ». Les halflings respectent également certaines divinités humaines – Sigmar, Taal et Rhya en particulier –, mais c'est plus par volonté d'éviter le conflit que par sincère dévotion.\n\n### Les prêtres halflings\n\nLes halflings n'ont pas réellement de clergé, et ils ne construisent évidemment pas de temples (même si les humains, en particulier les Sigmarites semblent heureux de le faire pour eux). Il y a mieux à faire que de bavasser sur les affaires d'autrui. Bien sûr, ils respectent les dieux, et gardent des sanctuaires à portée s'ils ont besoin de papoter, mais personne ne fait carrière en parlant exclusivement à un seul dieu – pourquoi être si exclusif ? Si un dieu en particulier a besoin d'être apaisé, un ancien local doit faire le nécessaire au nom de la communauté, souvent après de longues discussions avec des experts en la matière ou des pairs.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "38",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-dieux-halflings",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "principaux-dieux-halflings",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "ae93ccdbf8e74bc4"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 216
@@ -850,7 +1064,30 @@
       "justice-aveugle",
       "bondissant-comme-un-cerf"
     ],
-    "desc": "**Sphères:** Divertissement, Espionnage, Tromperie\n\n**Adorateurs:** Charlatans, Secrets, argent, vin amuseurs, espions\n\nRingil est le dieu du divertissement, de la gaieté et de la supercherie. Il est généralement dépeint sous les traits d'un bouffon âgé et espiègle portant des vêtements hétéroclites. Cependant, malgré son apparence peu sérieuse, Ringil est également le protecteur des espions, des subterfuges et de la détection, connu pour braver tout danger avant de s'en échapper afin de recueillir des renseignements utiles à la protection de son peuple.\n\n**\n\n### Commandements\n\n**\n\n-   Ne jamais refuser une demande raisonnable de divertir autrui.\n-   Ne jamais partager un secret en dehors de son clan, de son culte ou de ses amis.\n-   Ne jamais passer un moment sérieux sans faire une plaisanterie, chanter une chanson ou jouer un tour.\n-   Une farce est la meilleure des vengeances.\n-   Apprendre un secret utile chaque semaine.",
+    "descRef": {
+      "book": "nuits-agitees-et-dures-journees",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dieux-des-gnomes",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "f84f309486f10727"
+        },
+        {
+          "kind": "blocs",
+          "sec": "ringil",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "commandements",
+          "finSecOcc": 3,
+          "b1": 0,
+          "sum": "98ba3b776fd577e0"
+        }
+      ]
+    },
     "source": {
       "book": "nuits-agitees-et-dures-journees",
       "page": 90
@@ -1209,7 +1446,22 @@
     "title": "Déesse ancêtre du brassage, de la terre et de la guérison",
     "blessings": [],
     "miracles": [],
-    "desc": "**Sphères:** Brassage, terre, guérison\n\n**Adorateurs:** Artisans, érudits, médecins\n\n**Offrandes:** Bière, boucliers, nourriture\n\n**Remarques:** Le Grand temple se trouve à Karaz-a-Karak. Femme de Grimnir et Grungni\n\n### Les dieux ancêtres nains\n\nLes nains vénèrent leurs ancêtres, valorisant avant tout la tradition. Même si le Temps des dieux ancêtres remonte à plusieurs milliers d'années, les nains conservent toujours des registres de cette époque au cœur de leurs plus anciennes forteresses. Beaucoup de noms proviennent de cette époque, formant un vaste panthéon, mais trois dieux ancêtres bénéficient d'une importance particulière et sont connus de tous les nains : Grimnir, Grungni et Valaya, tous trois ancêtres de la race naine. En plus des dieux ancêtres, les nains vénèrent également les fondateurs des clans locaux en tant que divinités gardiennes.\n\n### Les prêtres nains\n\nCeux qui se dévouent aux cultes des dieux ancêtres n'utilisent pas les Carrières de Prêtre, Nonne ou Prêtre Guerrier, car les nains entretiennent une relation très différente avec leurs dieux, cherchant à les imiter plutôt qu'à les vénérer ou les apaiser.\n\nDe ce fait, si vous souhaitez jouer un nain dévoué à l'un des dieux ancêtres, choisissez simplement une Carrière permettant de marcher dans les traces de cette divinité. Si vous cherchez à imiter Grimnir, en devenant effectivement un de ses prêtres, jouez peut-être un Tueur et rejoignez le Culte du Tueur, ou bien devenez un Soldat.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "36",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-dieux-ancetres-nains",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "principaux-dieux-nains",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "0cdb2ed25b72abe7"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 216

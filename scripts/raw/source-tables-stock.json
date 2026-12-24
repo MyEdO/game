@@ -4181,40 +4181,8 @@
     },
     {
       "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/24 - Les dieux.md",
-      "ref": "les-dieux-du-reikland#1 :: dieu|sphère|adorateurs|offrandes|remarques",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
       "fichier": "Source/Warhammer v4 - Livre de base version corrigee/25 - Les cultes.md",
       "ref": "principaux-dieux-de-l-empire#1 :: dieu|sphère|adorateurs|offrandes",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/38 - Les dieux halflings.md",
-      "ref": "principaux-dieux-elfes#1 :: dieu|sphère adorateurs||offrandes|remarques|",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/38 - Les dieux halflings.md",
-      "ref": "principaux-dieux-halflings#1 :: dieu|sphère|adorateurs|offrandes|remarques|",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/38 - Les dieux halflings.md",
-      "ref": "principaux-dieux-nains#1 :: dieu|sphère|adorateurs|offrandes|remarques|",
       "occurrence": 1,
       "lot": "#1384 B1",
       "date": "2026-09-14"
@@ -4415,14 +4383,6 @@
       "famille": "br-litteral",
       "fichier": "Source/Warhammer v4 - Nuits agitees & dures journees/14 - appendice I - Gnomes.md",
       "ref": "2-classes-et-carrieres#1 :: classe|tableau des classes et carrières aléatoires carrière|gnome",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - Nuits agitees & dures journees/15 - Le Peuple des Landes.md",
-      "ref": "dieux-des-gnomes#1 :: dieu|sphères|adorateurs|offrandes|bénédictions|miracles",
       "occurrence": 1,
       "lot": "#1384 B1",
       "date": "2026-09-14"
@@ -12995,30 +12955,6 @@
       "fichier": "Source/Warhammer v4 - Livre de base version corrigee/19 - Corruption.md",
       "ref": "tableau-de-corruption-physique#1 :: d100|description|effet||",
       "occurrence": 2,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/38 - Les dieux halflings.md",
-      "ref": "principaux-dieux-elfes#1 :: dieu|sphère adorateurs||offrandes|remarques|",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/38 - Les dieux halflings.md",
-      "ref": "principaux-dieux-halflings#1 :: dieu|sphère|adorateurs|offrandes|remarques|",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/38 - Les dieux halflings.md",
-      "ref": "principaux-dieux-nains#1 :: dieu|sphère|adorateurs|offrandes|remarques|",
-      "occurrence": 1,
       "lot": "#1820 T1",
       "date": "2026-11-30"
     },
