@@ -33,7 +33,7 @@ export const getLocale = (): Locale => locale;
  * GEL AU CHARGEMENT (dette nommée, #1318 V8a₁) : plusieurs cartes de libellés appellent `t()` à
  * l'ÉVALUATION DU MODULE et gardent la chaîne obtenue — `CHAR_LABELS`/
  * `HIT_LOCATION_LABELS`/`BODY_SHAPE_LOC_LABELS` (`engine/types.ts`).
- * Les cartes de la tranche V8c₄ n'en sont PAS : `SHIP_LOC_KEY`/`ALLURE_KEY`/`ENCOUNTER_KEY`/`SPELL_*` portent
+ * Les cartes de la tranche V8c₄ n'en sont PAS : `ALLURE_KEY`/`ENCOUNTER_KEY`/`SPELL_*` portent
  * des CLÉS (`MsgKey`), résolues à l'appel — c'est la forme à reprendre pour éteindre les précédentes.
  * V8c₅ n'AJOUTE aucun site à cette liste : ses cartes de module portent des CLÉS résolues à l'appel
  * (`SPEC_SOURCE_KEY` de `engine/traits/dispatch.ts`, `KEY_SECTION_KEY`/`labelKey`/`NAMED_KEY_KEY` du registre des raccourcis) — la forme à reprendre.
@@ -47,12 +47,13 @@ export const getLocale = (): Locale => locale;
 export const setLocale = (l: Locale): void => { locale = l; };
 
 /** Interpole `{param}` dans un patron, la préposition qui le précède contractée avec lui (`contracter`) ; laisse `{x}`
- *  intact si `x` est absent, un nombre écrit à la virgule. Pur (testable seul). */
+ *  intact si `x` est absent, un nombre écrit à la virgule ; le point du patron tombe après une valeur qui finit sa phrase
+ *  (« ma pinte ! »). Pur (testable seul). */
 export function interpolate(pattern: string, params?: Record<string, string | number>): string {
-  return params ? pattern.replace(/(?:(^|[^\p{L}])(à|À|de|De) )?\{(\w+)\}/gu, (_, avant: string | undefined, preposition: string | undefined, k: string) => {
+  return params ? pattern.replace(/(?:(^|[^\p{L}])(à|À|de|De) )?\{(\w+)\}(\.(?!\.))?/gu, (_, avant: string | undefined, preposition: string | undefined, k: string, point = '') => {
     const recu = params[k];
     const valeur = recu == null ? `{${k}}` : typeof recu === 'number' ? String(recu).replace('.', ',') : recu;
-    return preposition ? `${avant}${contracter(preposition as Preposition, valeur)}` : valeur;
+    return (preposition ? `${avant}${contracter(preposition as Preposition, valeur)}` : valeur) + (/[.!?…]$/.test(valeur) ? '' : point);
   }) : pattern;
 }
 
@@ -139,3 +140,6 @@ export function enTete(texte: string): string {
 export function pluriel(n: number): string {
   return Math.abs(n) > 1 ? 's' : '';
 }
+
+/** `nom` et son compte, tu à l'unité. */
+export const nomEtNombre = ({ nom, nombre }: { nom: string; nombre: number }): string => (nombre > 1 ? t('site.adversaire', { nom, nombre }) : nom);

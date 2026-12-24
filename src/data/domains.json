@@ -150,7 +150,16 @@
     "seaModifier": {
       "focalisationDR": -1
     },
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : le Feu se manifeste par des flammes vives et une chaleur intense (LDB 48 l.203)."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : le Feu se manifeste par des flammes vives et une chaleur intense (LDB 48 l.203).",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "castBonus": null,
+        "windModifiers": []
+      }
+    ]
   },
   {
     "id": "lumiere",
@@ -416,7 +425,15 @@
         }
       }
     ],
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la Lumière émet des rayons éclatants d’une lumière aveuglante (LDB 48 l.300) ; l’Électrique ignore les PA et Sonne, au plus près de l’Aveuglé du Domaine."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la Lumière émet des rayons éclatants d’une lumière aveuglante (LDB 48 l.300) ; l’Électrique ignore les PA et Sonne, au plus près de l’Aveuglé du Domaine.",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "windModifiers": []
+      }
+    ]
   },
   {
     "id": "mort",
@@ -601,7 +618,15 @@
         }
       }
     ],
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : les cibles de la Mort demeurent affaiblies et léthargiques (LDB 48 l.501) ; le Froid les Sonne."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : les cibles de la Mort demeurent affaiblies et léthargiques (LDB 48 l.501) ; le Froid les Sonne.",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "windModifiers": []
+      }
+    ]
   },
   {
     "id": "vie",
@@ -881,6 +906,148 @@
     "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : Ghyran se manifeste par des vignes, des sous-bois et des phénomènes naturels (LDB 48 l.688) ; le Poison est le seul Type végétal.",
     "extraSpells": [
       "peau-d-ecorce-et-d-os"
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "environmentBonus": null,
+        "windModifiers": [],
+        "effects": [
+          {
+            "trigger": "onHit",
+            "on": "victime",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "not",
+                "of": {
+                  "kind": "any",
+                  "of": [
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "trait",
+                      "ref": {
+                        "id": "mort-vivant"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "trait",
+                      "ref": {
+                        "id": "demoniaque"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "trait",
+                      "ref": {
+                        "id": "fabrique"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "trait",
+                      "ref": {
+                        "id": "ethere"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "group",
+                      "ref": {
+                        "id": "mort-vivant"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "group",
+                      "ref": {
+                        "id": "demon"
+                      }
+                    }
+                  ]
+                }
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "removeCondition",
+                      "id": {
+                        "id": "hemorragique"
+                      },
+                      "value": 99
+                    },
+                    {
+                      "op": "removeCondition",
+                      "id": {
+                        "id": "extenue"
+                      },
+                      "value": 99
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "trigger": "onHit",
+            "on": "victime",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "trait",
+                    "ref": {
+                      "id": "mort-vivant"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "group",
+                    "ref": {
+                      "id": "mort-vivant"
+                    }
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "wounds",
+                      "amount": {
+                        "bonusOf": "force-mentale"
+                      },
+                      "ignoreTB": true,
+                      "ignoreAP": true
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
     ]
   },
   {
@@ -1030,7 +1197,16 @@
         }
       }
     ],
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : les Sorts des Cieux s’accompagnent du craquement de la foudre (LDB 48 l.104)."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : les Sorts des Cieux s’accompagnent du craquement de la foudre (LDB 48 l.104).",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "windModifiers": [],
+        "effects": []
+      }
+    ]
   },
   {
     "id": "metal",
@@ -1132,7 +1308,15 @@
         }
       }
     ],
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : Chamon s’attache aux substances métalliques et frappe ceux qui s’enveloppent de métal (LDB 48 l.397-399) ; le Corrosif endommage l’équipement porté."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : Chamon s’attache aux substances métalliques et frappe ceux qui s’enveloppent de métal (LDB 48 l.397-399) ; le Corrosif endommage l’équipement porté.",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "windModifiers": []
+      }
+    ]
   },
   {
     "id": "ombres",
@@ -1235,7 +1419,15 @@
         }
       }
     ],
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : les Sorts des Ombres enveloppent le lanceur d’ombres et de volutes de fumée (LDB 48 l.588)."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : les Sorts des Ombres enveloppent le lanceur d’ombres et de volutes de fumée (LDB 48 l.588).",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "windModifiers": []
+      }
+    ]
   },
   {
     "id": "bete",
@@ -1435,6 +1627,26 @@
     "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : Ghur reflète une férocité primitive et glaciale (LDB 48 l.9).",
     "extraSpells": [
       "peau-d-ecorce-et-d-os"
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "windModifiers": [],
+        "casterOps": [
+          {
+            "op": "grantTrait",
+            "trait": {
+              "id": "peur",
+              "value": 1
+            },
+            "durationRounds": {
+              "bonusOf": "force-mentale"
+            }
+          }
+        ]
+      }
     ]
   },
   {

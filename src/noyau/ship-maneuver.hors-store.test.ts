@@ -181,7 +181,7 @@ describe('Test de Manœuvre du barreur seul (MDG 13 l.115-119)', () => {
     const fleuve = 20 - coque().pos!.y;
     const mer: TravelPlan = {
       routeId: 'traversee', fromPlaceId: lieuDeTest('a'), toPlaceId: lieuDeTest('b'), mode: 'mer',
-      km: 25, kmDone: 0, hoursPerDay: 6, interrupted: true, vehicle: barge(),
+      km: 25, kmDone: 0, hoursPerDay: 6, interrupted: true, vehicle: { ...barge(), voie: 'maritime' },
       sea: {
         heading: 'ouest', weather: { precipitations: 'aucune', temperature: 'mediane', visibilite: 'degage', vent: 'brise-fraiche' }, windFrom: 'est',
         debutDuJour: 0, daysAtSea: 1, lines: [], milesToday: 0, hullAtDayStart: barge().wounds.current,

@@ -32,7 +32,7 @@ const CAT = (() => {
     'crew-roles.json': [...(base['crew-roles.json'] ?? []), { id: ROLE, type: 'crew-roles', label: 'Rôle de test', skills: [{ id: 'athletisme' }], desc: 'Texte.' }] as never,
     'crew-test-types.json': { ...types, types: [...types.types, { id: TYPE, label: 'Test d’équipage de test', roles: [ROLE], essential: { id: ROLE }, source: SOURCE }] } as never,
     'stakes.json': [...(base['stakes.json'] ?? []), { id: ENJEU, type: 'stakes', label: 'Enjeu de test', cascade: 'voyage', template: 'Texte.', form: 'descripteur', source: SOURCE }] as never,
-    'vehicles.json': [...(base['vehicles.json'] ?? []), { ...vehiculeDuLivreDeTest(NAVIRE), ship: { crew: 2, manoeuvre: 0, lengthM: 10, capacity: 100, oars: { m: 3, crew: 2 }, traits: [] } }] as never,
+    'vehicles.json': [...(base['vehicles.json'] ?? []), { ...vehiculeDuLivreDeTest(NAVIRE), ship: { crew: 2, manoeuvre: 0, lengthM: 10, capacity: 100, traits: [] }, propulsions: [{ propulsion: { id: 'avirons' }, m: 3, crew: 2 }] }] as never,
   });
 })();
 
@@ -42,7 +42,7 @@ const seaMap = {
     { id: lieuDeTest('A'), label: 'A', pos: { x: 0, y: 0 }, scene: { id: 'port-a' } },
     { id: lieuDeTest('B'), label: 'B', pos: { x: 10, y: 0 }, scene: { id: 'port-b' } },
   ],
-  routes: [{ id: 'r1', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 550, modes: ['mer'], sea: true, seaHeading: 'est' }],
+  routes: [{ id: 'r1', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 550, modes: ['mer'], voie: { id: 'maritime' }, seaHeading: 'est' }],
 } as WorldMap;
 
 let banc: Banc;

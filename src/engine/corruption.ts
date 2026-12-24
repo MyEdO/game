@@ -71,12 +71,17 @@ export interface EtatDeMutation {
   /** PROVENANCE, posée par `attachMutation` sur l'instance ATTACHÉE : les niveaux de Talent que son
    *  attache a effectivement acquis (`acquerirTalent` rendu `true`). `detachMutation` ne retire qu'eux. */
   talentsAcquis?: RefDesignee[];
+  /** Elle n'est une Mutation pour aucune règle, ses effets joués (`mutationsComptees`). HEPG 19 l.27 */
+  horsCompte?: true;
   /** Les Cibles tirées à l'attache, dans l'ordre de `tablesDeCiblesDe`. EDOC 12 l.217, l.234 */
   cibles?: string[];
 }
 
 /** Mutation subie (donnée persistée ; cf. Tableaux LDB 19 l.112/140) : son entrée de catalogue, écrite au régime vivant (une mutation maison du Codex la porte aussi), et son état. */
 export type Mutation = EntreeVivante<EntreeDuDataset<'mutations'>> & EtatDeMutation;
+
+/** Les mutations de `c` que comptent les règles. HEPG 19 l.27 */
+export const mutationsComptees = (c: Pick<Combatant, 'mutations'>): Mutation[] => (c.mutations ?? []).filter((m) => !m.horsCompte);
 
 // ---------------------------------------------------------------------------
 // Gains de Corruption (l.30-75)
@@ -113,7 +118,7 @@ export function corruptionThresholdExceeded(c: Combatant, cat: Catalogue = catal
 export function isProfane(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   const traits = c.traits ?? [];
   if (traits.some((t) => t.id === 'mort-vivant' || t.id === 'demoniaque')) return true;
-  if ((c.mutations?.length ?? 0) > 0) return true;
+  if (mutationsComptees(c).length > 0) return true;
   return (c.corruption ?? 0) > bonus(effectiveChar(c, 'force-mentale', cat)) + bonus(effectiveChar(c, 'endurance', cat));
 }
 
@@ -129,7 +134,7 @@ export function mutationKindFor(species: string | undefined, roll: number, cat: 
 
 /** Mutations comptées par nature et leurs Limites de Corruption. LDB 19 l.87. */
 export function limitesDeMutation(c: Combatant, cat: Catalogue = catalogueDuProcessus()): { phys: number; ment: number; limitePhys: number; limiteMent: number } {
-  const mutations = c.mutations ?? [];
+  const mutations = mutationsComptees(c);
   return {
     phys: mutations.filter((m) => m.kind === 'physique').length,
     ment: mutations.filter((m) => m.kind === 'mentale').length,

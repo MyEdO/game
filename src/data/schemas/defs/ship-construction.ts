@@ -17,9 +17,8 @@ const champs = {
         size: shipSizeSchema,
         costGold: z.number(),
         crew: z.number(),
-        /** Absent pour les catégories non propulsables à la voile/à la rame (l.133). */
-        sail: profilDePropulsionSchema.optional(),
-        oars: profilDePropulsionSchema.optional(),
+        /** MDG 12 l.133 */
+        propulsions: z.array(profilDePropulsionSchema).min(1),
         /** Colonne « Taille » du tableau standard (l.122-129), en mètres : une FOURCHETTE `{min, max}`
          *  que `shipSizeOfLength` (`src/engine/shipBuild.ts`) lit. La dernière bande est OUVERTE — le livre
          *  imprime « 81+ » (l.129) et aucun plafond (`plageOuverteSchema`). */
@@ -33,8 +32,7 @@ const champs = {
         size: { label: 'Taille' },
         costGold: { label: 'Coût en couronnes d’or' },
         crew: { label: 'Équipage' },
-        sail: { label: 'Voile' },
-        oars: { label: 'Avirons' },
+        propulsions: { label: 'Propulsions' },
         lengthM: { label: 'Longueur (m)' },
         e: { label: 'Endurance' },
         b: { label: 'Extrémité d’arrivée' },

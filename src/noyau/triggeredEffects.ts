@@ -50,6 +50,7 @@ import {
   flowHasTest,
   flowHasFreeAttack,
   flowPorteUneOp,
+  lierLesTirages,
   EMPTY_FLOW,
   flowFromEffects,
   type ActeReconnu,
@@ -60,6 +61,7 @@ import {
   walkFlow,
   flowLitLaCondition,
   evalCondition,
+  avecLeContexteDEtat,
 } from '../engine/flowCore';
 import { argumentDeLObjet } from '../engine/argumentDeLObjet';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
@@ -75,7 +77,13 @@ import {
 import { estUnCoupCritique, type OrigineCritique } from '../engine/critical';
 import { featureLevel } from '../engine/combatFeatures/dispatch';
 import type { CombatFeature } from '../engine/combatFeatures/types';
-import { isOutOfAction, combatTestPenalty, pionsQuiBlessent, pionsRetirables } from '../engine/conditions';
+import {
+  isOutOfAction,
+  combatTestPenalty,
+  difficulteDeLEtat,
+  pionsRetirables,
+  pionsQuiBlessent,
+} from '../engine/conditions';
 import { passiveMods } from '../engine/trauma';
 import { valeurAuxDes, valeurSansTirage } from '../engine/formule';
 import { echeancesFranchies, estPeriodeDHorloge } from '../engine/clock';
@@ -84,12 +92,6 @@ import { viseLeTest } from '../engine/talentsPossedes';
 import { lieuDuGroupe } from './worldMap';
 import { pushDie, surfaceOf } from './rollSeam';
 import { battleRng } from './battleRng';
-import {
-  crochetDeLOccupant,
-  drainPendingLog,
-  entreesDe,
-  porterOpsCtx,
-} from './combatEffects';
 import { jaugesDuPorteur, tientLaJauge } from '../engine/jauges';
 import { autresDuLien, porteurParId, possessionEnJeu, tientLeTour } from './monde/combatants';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
@@ -100,7 +102,6 @@ import { distanceDeCombat, tileSeenByFoe } from './monde/lineOfSight';
 import { smokeOf, combatantsWithinRadius } from './monde/combatGeometry';
 import { echelleDe } from '../geometry/grid';
 import { isHeld } from '../engine/capabilities';
-import { attaqueNaturelle } from '../engine/creatureAttacks';
 import { activeSymptoms } from '../engine/disease';
 import type { TraitInstance } from '../engine/statEntry';
 import { contexteDuJet, difficulteDeLArg, rollTest, type JetDeTest } from '../engine/tests';
@@ -113,6 +114,15 @@ import { sourcesEnVue, sourcesPsyEnVue } from './monde/porteurs';
 import { issueDeMarge, issueDeTest } from '../engine/issueDeTest';
 import { determinationDe, effectiveTalents, resolveMax } from '../engine/talentEffects';
 import { conditionCtxDe } from './bourseFlow';
+import {
+  comptePorteursDeSuite,
+  confierLaSuite,
+  crochetDeLOccupant,
+  drainPendingLog,
+  enfilerAuJournal,
+  entreesDe,
+  porterOpsCtx,
+} from './combatEffects';
 import { campAdvantageHooks } from './combat/advantagePool';
 import { alliesAuContactParmi } from './combat/surnombre';
 import { buildActorView } from '../engine/actorView';
@@ -123,10 +133,11 @@ import {
   applyTriggeredTestBranch,
   brancheDuWalkerDeCombat,
   entreeDuTestDeclenche,
-  ligneDeDesignation,
+  dansUnEvenement,
   routeTriggeredTest,
   runCombatFlow,
   surLeDRDuJeteur,
+  ligneDeDesignation,
   cransDuJetBrut,
 } from './combat/triggeredTest';
 import { effetsAgissants, traitSuspendu } from '../engine/suspension';
@@ -212,12 +223,16 @@ export function effectSourcesOf(
   // `mutations.json`) n'a donc pas d'effets déclenchés. Insérées entre symptômes et États — source
   // NON-statut (sans `stacks`), comme un Trait du corps. Ordre STABLE (ordre de `c.mutations`).
   for (const m of actor.mutations ?? []) { const d = entreeDe('mutations', m.id, cat); if (d?.effects?.length) out.push({ effects: withSource(d.effects, { kind: 'mutation', id: m.id }), cap: 1, key: `mutation:${m.id}`, label: d.label ?? m.id }); }
-  // Effets actifs qu'une op `effetsDeclenches` a posés pour la durée d'un sort, leur provenance tamponnée à la pose. LRCC 23 l.245
-  for (const [i, e] of (actor.activeEffects ?? []).entries()) if (e.effects?.length && effetsAgissants(actor).includes(e)) out.push({ effects: structuredClone(e.effects), cap: 1, key: `actif:${i}`, label: e.label, actif: e });
+  out.push(...sourcesDesEffetsActifs(actor));
   for (const j of jaugesDuPorteur('personnage', cat)) if (j.effects?.length && tientLaJauge(actor, j, cat)) out.push({ effects: withSource(j.effects, { kind: 'jauge', id: j.id }), cap: 1, key: `jauge:${j.id}`, label: j.label });
   out.push(...sourcesDesRegles(actor, cat), ...sourceDeLaMotivation(actor, cat), ...sourcesDEtats(actor, cat), ...sourcesPsychologiques(actor, cat));
   return out;
 }
+
+/** Les sources des effets actifs qu'une op `effetsDeclenches` a posés sur `actor` et qui agissent, leur provenance tamponnée à la pose.
+ *  LRCC 23 l.245 ; CRB 065 l.56 */
+export const sourcesDesEffetsActifs = (actor: Combatant): TriggerSource[] =>
+  (actor.activeEffects ?? []).flatMap((e, i) => (e.effects?.length && effetsAgissants(actor).includes(e) ? [{ effects: structuredClone(e.effects), cap: 1, key: `actif:${i}`, label: e.label, actif: e }] : []));
 
 /** Les règles optionnelles actives à effets déclenchés : chaque personnage joueur les porte. GMB 23 l.23 */
 function sourcesDesRegles(actor: Combatant, cat: Catalogue): TriggerSource[] {
@@ -248,7 +263,7 @@ const periodeEcoulee = (depuis: number, now: number, uneFoisPar: ActeReconnu['un
 
 /** L'acte `acte` de `c` paie-t-il : le Test joué est celui qu'il exige, et il n'a pas payé de la période. LDB 17 l.81-83 */
 function acteAPayer(s: Jeu, c: Combatant, acte: ActeReconnu, jet: JetDeTest | undefined, cat: Catalogue): boolean {
-  if (acte.test && !(jet && viseLeTest(acte.test, { ...jet, ...jet.teste }))) return false;
+  if (acte.test && !(jet && viseLeTest(acte.test, { ...jet, ...jet.teste }, cat))) return false;
   const paye = c.actesReconnus?.[cleDeLActe(s, acte)];
   return determinationDe(c) < resolveMax(c, cat) && (paye === undefined || periodeEcoulee(paye, s.gameTime, acte.uneFoisPar, cat));
 }
@@ -463,6 +478,9 @@ export interface TriggerCtx { victim?: Combatant; weapon?: Weapon; margin?: numb
   /** La pose de l'État `conditionName` met-elle l'élan du porteur en jeu (`FaitsDeLaPose`, `onGainCondition`) — alimente
    *  la Condition `elanEnJeu`. CRB 021 l.518 */
   elanEnJeu?: boolean;
+  /** L'attaque est une Maladresse de l'attaquant (`onAttackResolved`) — alimente la Condition `maladresse`. LDB 48 l.274 ;
+   *  CRB 071 l.195 */
+  maladresse?: true;
   /** L'arme tenue que vise l'événement (`onDesarmement`, `onSaisieEnLAir`) — alimente `OpsCtx.armeVisee`. CRB 021 l.195 */
   armeVisee?: Weapon;
   /** Qui recueille les Expositions à la Corruption, à la place des crochets de `set` (`jouerLEcheance`). */
@@ -484,6 +502,10 @@ export interface TriggerCtx { victim?: Combatant; weapon?: Weapon; margin?: numb
    *  câblé via le hook du store). Absent → pas de routage (les flows non-`test` passent par
    *  `runPureFlowLines`, qui rend les entrées tissées inline par l'appelant). */
   set?: SetFn;
+  /** Les frappes qu'accordent les effets d'une manœuvre se jouent ici, en file (`mettreLesFrappesEnFile`) : leur clé
+   *  d'imputation, et les porteurs de suite (`comptePorteursDeSuite`) d'avant la manœuvre, au-delà desquels la main est
+   *  tenue et chaque effet se confie. #7491 */
+  frappes?: { key: string; porteurs: number };
   /** Compte des effets EXERCÉS (passés par l'enveloppe `ciblesDeLEffet`), tenu par l'émetteur qui le fournit
    *  (`emitCombatEvent`). */
   exercices?: { n: number };
@@ -526,6 +548,7 @@ function flowHasChoiceSeulement(flow: Flow): boolean {
     case 'choix': return flowHasChoiceSeulement(flow.oui) && (flow.non ? flowHasChoiceSeulement(flow.non) : true);
     case 'sequence': return flow.etapes.every(flowHasChoiceSeulement);
     case 'si': return flowHasChoiceSeulement(flow.alors) && (flow.sinon ? flowHasChoiceSeulement(flow.sinon) : true);
+    case 'pourChaque': return flowHasChoiceSeulement(flow.faire);
   }
 }
 
@@ -538,7 +561,7 @@ function flowHasChoiceSeulement(flow: Flow): boolean {
  *  (`routeTriggeredTest(get, set, t, actor, …)`). */
 function resolveInlineFlowTest(c: Combatant, porteur: Combatant, flow: Flow, ctx: OpsCtx, get?: Get, set?: SetFn): EntreeDuJournal[] {
   if (flow.kind !== 'test') throw new Error('resolveInlineFlowTest: nœud non-`test` (un test enfoui exige un routeur cadence-aware).');
-  const ft = flow.test;
+  const ft = avecLeContexteDEtat(flow).test;
   // GATE (op-level groupes + Condition générique `gate`) + difficulté DYNAMIQUE (`difficultyBy`) :
   // SOURCE UNIQUE partagée avec la voie cascade (`resolveFlowTest`). Le `ConditionCtx` est construit de la
   // géométrie d'arène déjà injectée dans `ctx` par le dispatcher (Brisé : caché/Engagé/proximité). Gate
@@ -650,23 +673,24 @@ function mesurerCibleEnVue(get: Get, actor: Combatant, affliction: PsychAfflicti
 /** ENVELOPPE d'un effet déclenché : les combattants où `eff` s'exerce pour `trigger` dans `ctx` — vide
  *  quand l'effet ne réagit pas à cet événement — ou le dé que son ciblage attend. SOURCE UNIQUE lue par le bus (`applyTriggeredEffects`) et par le
  *  résolveur des attaques gratuites (`resolveFreeAttacks`, combatFlow) : un effet s'exerce aux MÊMES conditions
- *  quel que soit son émetteur. */
+ *  quel que soit son émetteur. L'effet y ressort ses valeurs liées tombées (`lierLesValeurs`). */
 export function ciblesDeLEffet(
   get: Get, actor: Combatant, eff: TriggeredEffect, trigger: EffectTrigger,
   ctx: Partial<TriggerCtx>,
-): Ciblage {
-  if (eff.trigger !== trigger) return { cibles: [] };
+): (Extract<Ciblage, { cibles: Combatant[] }> & { eff: TriggeredEffect }) | Extract<Ciblage, { demande: DemandeDe }> {
+  const aucune = { cibles: [], eff };
+  if (eff.trigger !== trigger) return aucune;
   // Filtre `onGainCondition` : ne réagit qu'à l'État effectivement gagné (Mâchoires → 'sonne').
-  if (eff.condition && eff.condition !== ctx.conditionName) return { cibles: [] };
+  if (eff.condition && eff.condition !== ctx.conditionName) return aucune;
   // Filtre par TYPE d'attaque (onHit/onWoundLoss) : un effet `attackType` ne réagit qu'à ce type.
-  if (eff.attackType && eff.attackType !== ctx.attackType) return { cibles: [] };
-  if (eff.coupCritique && !estUnCoupCritique(ctx.origine)) return { cibles: [] };
-  if (ctx.sansBlessureCritique && !eff.coupCritique) return { cibles: [] };
+  if (eff.attackType && eff.attackType !== ctx.attackType) return aucune;
+  if (eff.coupCritique && !estUnCoupCritique(ctx.origine)) return aucune;
+  if (ctx.sansBlessureCritique && !eff.coupCritique) return aucune;
   const cat = catalogueDu(get());
-  if (eff.acte && !acteAPayer(get(), actor, eff.acte, ctx.test, cat)) return { cibles: [] };
+  if (eff.acte && !acteAPayer(get(), actor, eff.acte, ctx.test, cat)) return aucune;
   const ciblage = targetsFor(get, actor, eff, ctx, cat);
   if ('demande' in ciblage) return ciblage;
-  return { cibles: ciblage.cibles.filter((t) =>
+  const cibles = ciblage.cibles.filter((t) =>
     // LDB 13 l.171 ; #4372
     (eff.on !== 'engages' || trigger !== 'onRoundStart' || resteEngageAuRoundSuivant(actor, t))
     // On n'applique pas un effet à une cible DÉJÀ hors de combat (pas d'éclaboussure sur un cadavre) —
@@ -683,7 +707,22 @@ export function ciblesDeLEffet(
     // jet caché (la sortie rationnelle de l'IA — plus d'ennemi en vue — est déjà l'effet AUTO de
     // psychology.json). MÊME prédicat que la porte du choix (`resolveFlowChoice`) et que celle du Test
     // (`resolveFlowTest`) : décider, dépenser et rouler appartiennent au MÊME siège.
-    && !(eff.optional && !surfaceOf(get, t.id))) };
+    && !(eff.optional && !surfaceOf(get, t.id)));
+  return cibles.length ? lierLesValeurs(actor, eff, cibles, ctx, cat) : aucune;
+}
+
+/** L'effet `eff` de `porteur`, ses valeurs liées (`{tire, de}`) tirées une fois pour toutes ses `cibles` : lues des dés tombés
+ *  (`ctx.des`), le premier qui manque rendu en demande. CRB 115 l.74 */
+function lierLesValeurs(porteur: Combatant, eff: TriggeredEffect, cibles: Combatant[], ctx: Partial<TriggerCtx>, cat: Catalogue): ReturnType<typeof ciblesDeLEffet> {
+  let manque: DemandeDe | undefined;
+  const flow = lierLesTirages(eff.flow, (de, nom) => valeurAuxDes(de, porteur, (spec, rang) => {
+    const cle = cleDeDe(rang, nom);
+    const tombe = ctx.des?.get(cle);
+    if (tombe === undefined) manque ??= { cle, spec, libelle: tr('eff.valeurLiee.de', { label: eff.source ? libelleDeLEntite(eff.source, cat) : nomDeSource(undefined) }) };
+    return tombe ?? 0;
+  }, cat));
+  if (manque) return { demande: manque, ...(ctx.candidats ? { candidats: [...ctx.candidats] } : {}) };
+  return { cibles, eff: { ...eff, flow } };
 }
 
 /** Les personnages joueurs du camp de `porteur`, conscients, qui l'ont en Ligne de Vue : les témoins de ce qui lui arrive.
@@ -716,7 +755,7 @@ export function figerLEvenement(s: ReturnType<Get>, porteur: Combatant, eff: Tri
     }) };
     if (!effet.ops.length) return EMPTY_FLOW;
     return effet.on === 'compagnonsTemoins'
-      ? { kind: 'sequence', etapes: temoins.map(({ id }) => ({ kind: 'effet', effet: { ...effet, on: 'heros', heroId: id, label } })) }
+      ? { kind: 'sequence', etapes: temoins.map(({ id }): TriggeredEffect['flow'] => ({ kind: 'effet', effet: { ...effet, on: 'heros', heroId: id, label } })) }
       : { ...n, effet };
   });
   return walkFlow(fige, (n) => (n.kind === 'effet' ? 'stop' : undefined)) ? undefined : { ...eff, flow: fige };
@@ -769,8 +808,8 @@ export function ouvrirLeDeDuCiblage(
  *  `fireTriggers` (effets de traits/atouts) ET par les manœuvres (effets du profil de manœuvre).
  *  Un effet dont le Flow est un nœud `test` ET pour lequel `ctx.set` est fourni (hook
  *  `onGainCondition`) est ROUTÉ vers la voie cadence-aware (jamais la branche succès silencieuse).
- *  Un Flow qui accorde une attaque gratuite (`flowHasFreeAttack`) n'est PAS joué ici : son seul émetteur
- *  est `resolveFreeAttacks` (combatFlow), qui tient le tiers visé (LDB 10 l.500). */
+ *  Un Flow qui accorde une attaque gratuite (`flowHasFreeAttack`) n'est joué ici que pour une manœuvre (`ctx.frappes`) ;
+ *  sinon son seul émetteur est `resolveFreeAttacks` (combatFlow), qui tient le tiers visé (LDB 10 l.500). */
 export function applyTriggeredEffects(
   get: Get, actor: Combatant, effects: TriggeredEffect[], trigger: EffectTrigger, ctx: TriggerCtx,
 ): EntreeDuJournal[] {
@@ -793,9 +832,12 @@ export function applyTriggeredEffects(
   let verdict: { v: CibleEnVue | undefined } | undefined;
   const cibleEnVueDeLInstance = (): CibleEnVue | undefined => (verdict ??= { v: mesurerCibleEnVue(get, actor, ctx.affliction) }).v;
   for (const declare of effects) {
-    if (declare.trigger !== trigger || flowHasFreeAttack(declare.flow)) continue;
+    const frappes = flowHasFreeAttack(declare.flow) ? ctx.frappes : undefined;
+    if (declare.trigger !== trigger || (flowHasFreeAttack(declare.flow) && !frappes)) continue;
     const eff = figerLEvenement(get(), actor, declare);
     if (!eff) continue;
+    const ciblage = ciblesDeLEffet(get, actor, eff, trigger, { ...ctx, engagedAdvantageGap: gap });
+    if ('cibles' in ciblage && !ciblage.cibles.length) continue;
     // Le contexte de la touche (`woundsDealt`/`margin→sl`/`location`/`attackKind`) voyage dans l'opsCtx pour les Conditions `si`.
     const contexte = (): OpsCtx => {
       const auteurId = auteurDeLEffet(actor, eff.source);
@@ -803,7 +845,7 @@ export function applyTriggeredEffects(
       const battle = get().battle;
       // L'échéance « fin du prochain Tour de l'auteur » se lit au Tour courant, pour les seuls effets qui la posent. CRB 021 l.63 ; CRB 021 l.199
       const tourDeLAuteur = flowPorteUneOp(eff.flow, (o) => 'jusquALaFinDuProchainTour' in o && !!o.jusquALaFinDuProchainTour) && tientLeTour(battle, auteurId);
-      return { catalogue: cat, idNeuf: get().forgerUnId, resolveTrapping, caster: actor, auteurId, round: battle?.round, now: ctx.now ?? get().gameTime, tourDeLAuteur, issue: ctx.margin === undefined ? undefined : issueDeMarge(ctx.margin), source: eff.source, woundsDealt: ctx.woundsDealt, blessuresRecues: ctx.blessuresRecues, indice: ctx.indice, stacks: ctx.stacks, pertesDeFinDeRound: ctx.pertesDeFinDeRound, engagedAdvantageGap: gap, engagedAdvantageLead: lead, foeInLoS, affliction: ctx.affliction, cibleEnVue: cibleEnVueDeLInstance(), location: ctx.location, jet: ctx.jet, attackKind: ctx.attackKind, matiereAdverse: ctx.matiereAdverse, contactDuCorps: ctx.contactDuCorps, groupeAdverse: ctx.groupeAdverse, mainAdverse: ctx.mainAdverse, weapon: ctx.weapon, startleCause: ctx.startleCause, hiddenFromFoes: geom?.hiddenFromFoes, enPleineLumiere, engaged: geom?.engaged, nearestFoeDist: geom?.nearestFoeDist, aBougeOuAgi, elanEnJeu: ctx.elanEnJeu, armeVisee: ctx.armeVisee, ...(ctx.onLacher ? { onLacher: ctx.onLacher } : {}), alliesAuContact: geom?.alliesAuContact, onOpposingAdvantage: ctx.onOpposingAdvantage, ...campAdvantageHooks(get),
+      return { catalogue: cat, idNeuf: get().forgerUnId, resolveTrapping, caster: actor, ...(ctx.victim ? { victime: ctx.victim } : {}), auteurId, round: battle?.round, now: ctx.now ?? get().gameTime, tourDeLAuteur, issue: ctx.margin === undefined ? undefined : issueDeMarge(ctx.margin), source: eff.source, woundsDealt: ctx.woundsDealt, blessuresRecues: ctx.blessuresRecues, indice: ctx.indice, stacks: ctx.stacks, pertesDeFinDeRound: ctx.pertesDeFinDeRound, engagedAdvantageGap: gap, engagedAdvantageLead: lead, foeInLoS, affliction: ctx.affliction, cibleEnVue: cibleEnVueDeLInstance(), location: ctx.location, jet: ctx.jet, attackKind: ctx.attackKind, matiereAdverse: ctx.matiereAdverse, contactDuCorps: ctx.contactDuCorps, groupeAdverse: ctx.groupeAdverse, mainAdverse: ctx.mainAdverse, weapon: ctx.weapon, startleCause: ctx.startleCause, hiddenFromFoes: geom?.hiddenFromFoes, enPleineLumiere, engaged: geom?.engaged, nearestFoeDist: geom?.nearestFoeDist, aBougeOuAgi, elanEnJeu: ctx.elanEnJeu, ...(ctx.maladresse ? { maladresse: ctx.maladresse } : {}), armeVisee: ctx.armeVisee, ...(ctx.onLacher ? { onLacher: ctx.onLacher } : {}), alliesAuContact: geom?.alliesAuContact, onOpposingAdvantage: ctx.onOpposingAdvantage, ...campAdvantageHooks(get),
         origineDuCoup: trigger === 'onCrit' ? 'critique'
           : ctx.attackType || trigger === 'onHit' || trigger === 'onHitTaken' || trigger === 'onToucheMalgreLaDefense' ? 'attaque' : undefined,
         ...(ctx.set ? { ...crochetsDeCorruption(get, ctx.set), ...crochetsDeBlessure(get, ctx.set), ...crochetDeLOccupant(get, ctx.set) } : {}),
@@ -812,7 +854,6 @@ export function applyTriggeredEffects(
         // ne se joue pas (son étape porte `meta.issueTue`, cf. resolveFlowTest/commitStep).
         ...(ctx.test ? { issueTue: true } : {}) };
     };
-    const ciblage = ciblesDeLEffet(get, actor, eff, trigger, { ...ctx, engagedAdvantageGap: gap });
     if ('demande' in ciblage) {
       if (ctx.exercices) ctx.exercices.n++;
       ouvrirLeDeDuCiblage(garanti(ctx.set, actor.id, 'store où ouvrir le dé du ciblage'), actor, eff, contexte(), ciblage, ctx.victim?.id);
@@ -821,7 +862,15 @@ export function applyTriggeredEffects(
     for (const t of ciblage.cibles) {
       if (ctx.exercices) ctx.exercices.n++;
       if (eff.acte) payerLActe(etat, actor, eff.acte, cat);
-      lines.push(...exercerSurLaCible(get, ctx.set, t, actor, eff, contexte(), ctx.deferInteractiveTest));
+      if (frappes && ctx.set) {
+        const flowCtx = contexte();
+        const [freeAttack, label] = [{ key: frappes.key }, nomDeSource(flowCtx)];
+        enfilerAuJournal(get, ctx.set, lines.splice(0), t.id);
+        if (get().pendingDefense || comptePorteursDeSuite(get()) > frappes.porteurs) confierLaSuite(ctx.set, [{ verbe: 'reprendreFlowDeCombat', flow: flowOffert(eff), cibleId: t.id, ctx: porterOpsCtx(flowCtx), label, freeAttack }]);
+        else runCombatFlow({ get, set: ctx.set, target: t, caster: actor, label, opsCtx: flowCtx, freeAttack }, flowOffert(eff));
+        continue;
+      }
+      lines.push(...exercerSurLaCible(get, ctx.set, t, actor, ciblage.eff, contexte(), ctx.deferInteractiveTest));
     }
   }
   return lines;
@@ -861,7 +910,7 @@ export function exercerSurLaCible(
     runCombatFlow({ get, set, target: t, caster: actor, label: nomDeSource(flowCtx), opsCtx: flowCtx }, eff.flow);
     return designee;
   }
-  return [...designee, ...runPureFlowLines(t, actor, eff.flow, flowCtx, () => conditionCtxDe(get()).monde)];
+  return [...designee, ...dansUnEvenement(() => runPureFlowLines(t, actor, eff.flow, flowCtx, () => conditionCtxDe(get()).monde))];
 }
 
 /**
@@ -872,7 +921,7 @@ export function exercerSurLaCible(
  * (symptômes actifs ; `mutations.json` résolu au registre) — énumérés par `effectSourcesOf` comme
  * les autres, sans chemin dédié. Ajouter une source =
  * l'AJOUTER ICI, jamais un nouveau chemin de dispatch. (Effets propres à une MANŒUVRE = scoped à son
- * profil via `maneuverEffectsOf`.)
+ * profil via `applyFreeAttackEffects`.)
  */
 export function fireTriggers(get: Get, actor: Combatant, trigger: EffectTrigger, ctx: TriggerCtx): EntreeDuJournal[] {
   const etat = get();
@@ -933,13 +982,11 @@ function fireStatusEffects(
   get: Get, c: Combatant, trigger: EffectTrigger, ctx: TriggerCtx,
   statuses: { effects?: TriggeredEffect[]; stacks: number; affliction?: PsychAffliction; condition?: true }[],
 ): EntreeDuJournal[] {
-  const lines: EntreeDuJournal[] = [];
   const finDeRound = trigger === 'onRoundEnd'; // CRB 042 l.11, l.13
-  for (const s of statuses) {
-    if (!s.effects?.length) continue;
-    lines.push(...applyTriggeredEffects(get, c, s.effects, trigger, { ...ctx, stacks: s.stacks, ...(s.affliction ? { affliction: s.affliction } : {}), ...(s.condition && finDeRound ? { pertesDeFinDeRound: true } : {}) }));
-  }
-  return lines;
+  const jouer = (): EntreeDuJournal[] => statuses.flatMap((s) => (s.effects?.length
+    ? applyTriggeredEffects(get, c, s.effects, trigger, { ...ctx, stacks: s.stacks, ...(s.affliction ? { affliction: s.affliction } : {}), ...(s.condition && finDeRound ? { pertesDeFinDeRound: true } : {}) }) : []));
+  // Les États qui partagent une perte de fin de Round n'en font qu'une. CRB 042 l.11, l.13
+  return finDeRound && statuses.some((s) => s.condition) ? dansUnEvenement(jouer) : jouer();
 }
 
 /**
@@ -966,7 +1013,7 @@ export function sourcesDEtats(actor: Combatant, cat: Catalogue = catalogueDuProc
     const effects = pionsRetirables(actor, cond.id, false, cat) > 0 ? aSonRound : aSonRound.filter(({ trigger, flow }) =>
       trigger !== 'onRoundEnd' || !flowPorteUneOp(flow, (op) => op.op === 'removeCondition' && op.id?.id === cond.id));
     if (!effects.length) continue;
-    out.push({ effects: withSource(withArg(effects, cond.difficulte), { kind: 'etat', id: cond.id }), cap: 1, key: `cond:${cond.id}`, label: d.label ?? cond.id, stacks: Math.max(0, blessent - derive - reduce), ...(d.condition ? { condition: true as const } : {}) });
+    out.push({ effects: withSource(withArg(effects, difficulteDeLEtat(cond, cat)), { kind: 'etat', id: cond.id }), cap: 1, key: `cond:${cond.id}`, label: d.label ?? cond.id, stacks: Math.max(0, blessent - derive - reduce), ...(d.condition ? { condition: true as const } : {}) });
   }
   return out;
 }
@@ -998,21 +1045,9 @@ export function firePsychEffects(get: Get, c: Combatant, trigger: EffectTrigger,
 }
 
 /** Effets AUTHORÉS d'une MANŒUVRE, tagués de leur manœuvre source (`withSource`) — SOURCE UNIQUE des
- *  deux entrées : le chemin de mêlée FREE (`maneuverEffectsOf`, par `kind`) et la résolution de manœuvre
+ *  deux entrées : le chemin de mêlée FREE (`applyFreeAttackEffects`) et la résolution de manœuvre
  *  (`applyManeuverEffects`, qui tient déjà la `def`). L'identité de l'entité voyage donc dans l'`OpsCtx`
  *  jusqu'aux `ActiveEffect` posés ET jusqu'à l'enjeu d'un Test qu'elle exige (#1262 V2 L6d). */
 export function maneuverEffects(def: { id: string; effects?: TriggeredEffect[] }): TriggeredEffect[] {
   return withSource(def.effects ?? [], { kind: 'manoeuvre', id: def.id });
-}
-
-/** Effets onHit AUTHORÉS de la manœuvre `kind` de `actor` (Caudale → À Terre, Tentacules → Empêtré…) —
- *  lus de la DÉFINITION que porte la liste unique `attaquesNaturelles` (manœuvres de ses traits, et
- *  d'écart de Taille, ouvertes sans trait). Vide si `actor` n'a pas cette manœuvre. Sert le chemin de mêlée FREE
- *  (`freeKind` → arme + onHit) : la touche est résolue comme un coup d'arme, mais les États propres à
- *  la manœuvre (À Terre/Empêtré) viennent de SA donnée éditable. TAGUÉS de leur manœuvre source
- *  (`withSource`, comme toute autre source du dispatcher) : la pastille d'effet ouvre sa fiche, et un
- *  Test qu'elle exige en dérive son enjeu (#1262 V2 L6d). */
-export function maneuverEffectsOf(actor: Combatant, kind: string, cat: Catalogue = catalogueDuProcessus()): TriggeredEffect[] {
-  const def = attaqueNaturelle(actor.traits ?? [], kind, cat)?.def;
-  return def ? maneuverEffects(def) : [];
 }

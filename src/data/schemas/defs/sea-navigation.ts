@@ -17,25 +17,11 @@ const PROSE: ContexteProse = { type: 'sea-navigation', exigeProse: true };
 const tableRange = plageOuverteSchema;
 
 const champs = {
-  workPeriodHours: nommerChamps(z.strictObject({ voile: z.number(), avirons: z.number(), source: sourceRefSchema }), { voile: { label: 'Voile' }, avirons: { label: 'Avirons' }, source: { label: 'Source' } }),
   epuisement: nommerChamps(z.strictObject({ difficulty: difficultySchema, forcedDifficulty: difficultySchema, source: sourceRefSchema }), {
     difficulty: { label: 'Difficulté' },
     forcedDifficulty: { label: 'Difficulté au rythme forcé' },
     source: { label: 'Source' },
   }),
-  forcerLeRythme: z.array(
-    nommerChamps(z.strictObject({
-      bonusM: z.number(),
-      voile: difficultySchema.optional(),
-      avirons: difficultySchema.optional(),
-      source: sourceRefSchema,
-    }), {
-      bonusM: { label: 'Bonus de Mouvement' },
-      voile: { label: 'Voile' },
-      avirons: { label: 'Avirons' },
-      source: { label: 'Source' },
-    }),
-  ),
   vitesseMax: nommerChamps(z.strictObject({
     safeBonus: z.number(),
     source: sourceRefSchema,
@@ -218,9 +204,7 @@ const doc = document(
   famille,
   champs,
   {
-    workPeriodHours: { label: 'Période de travail', hint: "Durée d'un quart de voile/d'avirons avant relève" },
     epuisement: { label: 'Épuisement', hint: "Difficulté du Test d'Épuisement de l'équipage, normal et forcé" },
-    forcerLeRythme: { label: 'Forcer le rythme', hint: 'Difficulté du Test de Voile / de Rame à payer pour gagner ce bonus de Mouvement' },
     vitesseMax: {
       label: 'Vitesse maximum',
       hint: 'Seuil de vitesse sûre et, au-delà, table par BONUS DE VITESSE (M − M de conception) : Difficulté, périodicité, Dégâts',

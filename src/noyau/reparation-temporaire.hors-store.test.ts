@@ -60,7 +60,7 @@ const etapeJouee = (kind: GenreDeCascade, extra: Partial<Pick<CascadeStep, 'acto
   ({ id: String(kind), kind, label: fixtureText(String(kind)), result: { roll: 50, target: 40, sl: drFixe(1), success: verdictFixe(true) }, ...extra });
 
 /** Le Reik de Grünburg à Altdorf, route fluviale des descentes. */
-const routeDuReik: MapRoute = { id: 'r-reik', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 45, modes: ['barge-fluviale', 'pied'], river: true, inns: true, perilDie: 0 };
+const routeDuReik: MapRoute = { id: 'r-reik', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 45, modes: ['barge-fluviale', 'pied'], voie: { id: 'fluvial' }, inns: true, perilDie: 0 };
 const carteDuReik: WorldMap = { id: 'm', label: 'Le Reik', places: [{ id: lieuDeTest('A'), label: 'Grünburg', pos: { x: 0, y: 0 }, scene: { id: 'quai-a' } }, { id: lieuDeTest('B'), label: 'Altdorf', pos: { x: 90, y: 0 }, scene: { id: 'quai-b' } }], routes: [routeDuReik] };
 
 const appliquer = (st: CascadeStep, hero?: Combatant) => applierDe(st.kind)!(get, set, st, hero, { steps: [], index: 0 });
@@ -90,7 +90,7 @@ describe('mer — réparation temporaire de l’Entretien du soir (MDG 13 l.651,
       { id: lieuDeTest('A'), label: 'Salzenmund', pos: { x: 0, y: 0 }, scene: { id: 'port-a' } },
       { id: lieuDeTest('B'), label: 'Erengrad', pos: { x: 10, y: 0 }, scene: { id: 'port-b' } },
     ],
-    routes: [{ id: 'r1', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 550, modes: ['mer'], sea: true, seaHeading: 'est' }],
+    routes: [{ id: 'r1', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 550, modes: ['mer'], voie: { id: 'maritime' }, seaHeading: 'est' }],
   };
 
   beforeEach(() => {

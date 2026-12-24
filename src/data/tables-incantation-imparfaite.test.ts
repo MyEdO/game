@@ -73,10 +73,10 @@ describe('Tableaux des Incantations Imparfaites — `VDM 02 l.218-263`', () => {
 describe('Tableaux des Incantations Imparfaites de la 5e — `CRB 070 l.161-209`', () => {
   const auCoeur = (coeur: Coeur, vdm = false) => catalogueDeTest({ ...livreDe(cataloguePour(vdm)), coeur });
 
-  it('20 rangées par table, fourchettes contiguës de 01 à 00', () => {
+  it('20 rangées par table, contiguës, ouvertes sous 05 et au-delà de 96', () => {
     for (const tableId of ['miscast-mineure-crb', 'miscast-majeure-crb']) {
       const rows = miscastTableRows(tableId, auCoeur('5e'));
-      expect(rows.map((r) => [r.min, r.max]), tableId).toEqual(Array.from({ length: 20 }, (_, i) => [i * 5 + 1, i * 5 + 5]));
+      expect(rows.map((r) => [r.min, r.max]), tableId).toEqual(Array.from({ length: 20 }, (_, i) => [i ? i * 5 + 1 : -Infinity, i < 19 ? i * 5 + 5 : Infinity]));
     }
   });
 

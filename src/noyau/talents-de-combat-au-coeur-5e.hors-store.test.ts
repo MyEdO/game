@@ -15,7 +15,8 @@ import { resolveMelee, type AttackResult, type RollBreakdown } from '../engine/c
 import { issueDuCoupDeTest } from '../engine/journal.testkit';
 import { estJete } from '../engine/tests';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
-import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { bibliothequeDe, composer } from '../data/schemas/catalogue/catalogue';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
@@ -29,6 +30,7 @@ import { MELEE, donnerUnTourNeuf, reluDans } from './combatDeTest.testkit';
 import { applyLeafOps, ouvrirChute } from './combatEffects';
 import { applyAttackResult, defenseEnv, previewAttack, weaponContextOf } from './combatFlow';
 import { apprendre, avecLesConditions, catalogueDuDuel, combatDeLElan, herosDeLElan } from './elanDuDuel.testkit';
+import { vehiculeDeBord } from './monde/shipPostes';
 import { placeCombatant } from './monde/spawn';
 import { jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
 
@@ -43,6 +45,7 @@ const ASSOMMEUR = 'assommeur-de-fixture';
 const AU_CONTACT = 'au-contact-de-fixture';
 const COGNEUR = 'cogneur-de-fixture';
 const VISEUR = 'viseur-de-fixture';
+const CHAR = 'char-de-fixture';
 const CAT = avecLesConditions(catalogueDuDuel({ regles: {}, coeur: '5e' }, { talents: [
   talent(COUP_BAS, { armeLeModeDeTouche: 'coupBas' }),
   talent(ECART, { esquiveDegage: true }),
@@ -60,8 +63,8 @@ afterEach(() => { vi.restoreAllMocks(); });
 const vif = (c: Combatant): Combatant => reluDans(banc.getState, c);
 
 /** H et E Engagés sous `CAT`, au Turn de H ; `mainsNues` : H et E n'ont que leurs Mains nues. */
-function duel(mainsNues = false): { H: Combatant; E: Combatant } {
-  banc = ouvrirLeBanc({ catalogue: CAT });
+function duel(mainsNues = false, cat = CAT): { H: Combatant; E: Combatant } {
+  banc = ouvrirLeBanc({ catalogue: cat });
   banc.getState().ensemencerLeTirage(3);
   const { H: [H], E: [E] } = combatDeLElan(banc, testScene(), [herosDeLElan()], 1);
   setEngaged(vif(H), vif(E));
@@ -175,6 +178,20 @@ describe('Step Aside : l’Esquive réussie écarte et dégage (CRB 021 l.616)',
     expect(sens(), 'à plat').toEqual(['N', 'NO', 'O', 'S', 'SO', 'rester']);
     sol(plat.map((h, i) => (i % w < vif(H).pos!.x ? 0 : h)));
     expect(sens(), 'la falaise à l’ouest').toEqual(['N', 'S', 'rester']);
+  });
+
+  it('à sa station d’un véhicule, aucun écart : le véhicule ne recule pas sous lui', () => {
+    const bibliotheque = bibliothequeDe(CAT), vehicules = bibliotheque['vehicles.json'] as readonly { id: string }[];
+    const cat = composer({ ...bibliotheque, 'vehicles.json': [...vehicules, { ...vehicules.find((v) => v.id === 'diligence')!, id: CHAR, stations: [{ station: { id: 'pont' } }] }] }, CAT.composition);
+    const { H, E } = duel(false, cat);
+    apprendre(vif(H), ECART);
+    const battle = banc.getState().battle!, pos = { ...vif(H).pos! };
+    const char = combattantDeTest({ id: 'char', label: 'char', kind: 'heros', creatureId: CHAR, bodyShape: 'vehicule', pos, weapons: [], crewIds: [H.id] } as never);
+    banc.setState({ battle: { ...battle, combatants: battle.combatants.map((c) => (c.id === H.id ? { ...c, station: 'pont' } : c)).concat(char) } });
+    expect(vehiculeDeBord(banc.getState().battle!.combatants, vif(H), cat)?.id, 'prémisse : il est à bord').toBe('char');
+    frapper(E, H, esquive);
+    expect(draineCascade(banc.getState, 30)).not.toContain('ecartDeLEsquive');
+    expect(banc.getState().battle!.combatants.find((c) => c.id === 'char')!.pos).toEqual(pos);
   });
 
   it('« rester » ne bouge ni ne dégage', () => {

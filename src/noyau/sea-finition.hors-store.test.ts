@@ -68,7 +68,7 @@ const seaMap: WorldMap = {
     { id: lieuDeTest('A'), label: 'Salzenmund', pos: { x: 0, y: 0 }, scene: { id: 'port-a' }, port: { taille: 4, richesse: 4, production: ['bois-mer'], surplus: { 'produits-de-luxe-mer': 1 } } },
     { id: lieuDeTest('B'), label: 'Marienburg', pos: { x: 10, y: 0 }, scene: { id: 'port-b' }, port: { taille: 4, richesse: 5, production: ['commerce-mer'], demande: { 'bois-mer': 1 }, cosmopolite: true } },
   ],
-  routes: [{ id: 'r1', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 550, modes: ['mer'], sea: true, seaHeading: 'est' }],
+  routes: [{ id: 'r1', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 550, modes: ['mer'], voie: { id: 'maritime' }, seaHeading: 'est' }],
 };
 
 function freshState() {
@@ -358,12 +358,18 @@ async function drainPortSellCascade(): Promise<void> {
   }
 }
 
+/** Ouvre le port et valide les dés de son étal, dont la fenêtre tient la main. */
+function entrerAuPort(): void {
+  get().ouvrirLePort();
+  if (get().pendingEtalLot) get().jetValider('etalLot');
+}
+
 describe('#30 Écran Port — commerce maritime (MDG 15 l.309-399)', () => {
   beforeEach(freshState);
 
   it('ouvrirLePort génère les offres d’achat de l’escale (Production + Surplus)', () => {
     seedBattleRng(2); // d10 non-1 → disponibilités non nulles (le 1 sur le d10 = « aucune », l.327)
-    get().ouvrirLePort();
+    entrerAuPort();
     const st = get().port!;
     expect(st.placeId).toBe('A');
     expect(st.offers.length).toBeGreaterThan(0); // bois (Production) et/ou produits de luxe (Surplus)
@@ -371,7 +377,7 @@ describe('#30 Écran Port — commerce maritime (MDG 15 l.309-399)', () => {
 
   it('l’achat de cargaison débite la bourse et embarque la cargaison  ; la vente la revend (cascade Ragot→acheteur→Marchandage)', async () => {
     seedBattleRng(2);
-    get().ouvrirLePort();
+    entrerAuPort();
     const offer = get().port!.offers[0];
     const before = partyMoneyTotal(get).gold;
     acheterAuMarche(get, 'port', get().vessel!.uid, offer.cargoId, Math.min(10, offer.enc));
@@ -381,7 +387,7 @@ describe('#30 Écran Port — commerce maritime (MDG 15 l.309-399)', () => {
     expect(partyMoneyTotal(get).gold).toBeLessThanOrEqual(before);
     // Vente dans un autre port : on pose le navire à Marienburg (« commerce ») et on solde le lot.
     set({ vessel: { ...get().vessel!, lastVoyageMilles: 550, escale: lieuDeTest('B') }, port: null, ...avecLaPosition(get(), { lieu: lieuDeTest('B') }) });
-    get().ouvrirLePort();
+    entrerAuPort();
     const cargoLen = (get().vessel!.cargo ?? []).length;
     get().fenetreChoisir('port', 'vendre', get().vessel!.cargo![0].uid);
     await drainPortSellCascade();
@@ -414,8 +420,7 @@ describe('#30 Écran Port — commerce maritime (MDG 15 l.309-399)', () => {
       expect(cartes.length).toBeGreaterThan(0);
       return cartes.map((c) => alerte(c.elements));
     };
-    get().ouvrirLePort();
-    if (get().pendingEtalLot) get().jetValider('etalLot'); // le lot de l'étal tient la main avant le port
+    entrerAuPort();
     cale(276); // 300 − (276 + 18) : la place d'une recrue de 6, et l'achat de défaut de 6 Enc
     expect(escaleEnVue(get())!.equipage.sansSurcharge).toBe(1);
     expect(alerte(navire().elements)).toBe(false);
@@ -432,8 +437,7 @@ describe('#30 Écran Port — commerce maritime (MDG 15 l.309-399)', () => {
     // 5 inscrits et les 3 héros laissent 7 places d'Équipage libres, hors cale.
     const cale = (enc: number) => set({ vessel: { ...get().vessel!, crew: [{ roleId: 'mousse', count: 5 }], cargo: [{ uid: 'lot-c', cargoId: 'bois-mer', enc, basePriceGold: 1 }] } });
     const enSurcharge = () => escale(get()).find((e) => e.id === 'escale/navire')!.elements.find((e) => e.type === 'ligne' && e.id === 'cale' && e.ton === 'alerte');
-    get().ouvrirLePort();
-    if (get().pendingEtalLot) get().jetValider('etalLot');
+    entrerAuPort();
     cale(300);
     expect(escaleEnVue(get())!.cale.palierId).toBeNull();
     expect(enSurcharge()).toBeUndefined();
@@ -449,7 +453,7 @@ describe('#30 Écran Port — commerce maritime (MDG 15 l.309-399)', () => {
     seedBattleRng(2);
     set({ vessel: { ...get().vessel!, crew: [{ roleId: 'mousse', count: 15 }], cargo: [{ uid: 'lot-3', cargoId: 'bois-mer', enc: 290, basePriceGold: 1 }] } });
     fund(get().party[0].id, { gold: 100000, silver: 0, brass: 0 }); // bourse large pour l'achat en surcharge
-    get().ouvrirLePort();
+    entrerAuPort();
     const offer = get().port!.offers[0]; // production/surplus copieux (Taille 4 + Richesse 4 × d10 × 10)
     get().fenetreChoisir('port', 'offre', offer.cargoId);
     const plafond = Math.min(offer.enc, 142); // plafond dur : 450 − (290 + 18 Enc des 3 héros en surnombre des 15 inscrits, MDG 12 l.21-33)
@@ -466,7 +470,7 @@ describe('#30 Écran Port — commerce maritime (MDG 15 l.309-399)', () => {
   it('le bradage de cargaison brade à ¼ du prix de base dans un port « commerce »', () => {
     seedBattleRng(2);
     set({ vessel: { ...get().vessel!, cargo: [{ uid: 'lot-4', cargoId: 'bois-mer', enc: 100, basePriceGold: 2 }], escale: lieuDeTest('B') }, ...avecLaPosition(get(), { lieu: lieuDeTest('B') }) });
-    get().ouvrirLePort();
+    entrerAuPort();
     const before = partyMoneyTotal(get).gold;
     get().fenetreChoisir('port', 'jeter', 'lot-4');
     expect((get().vessel!.cargo ?? []).length).toBe(0);
@@ -476,7 +480,7 @@ describe('#30 Écran Port — commerce maritime (MDG 15 l.309-399)', () => {
   it('Gangs des quais : la perte en attente frappe le premier lot déchargé dans ce port, puis se lève (MDG 15 l.250)', () => {
     seedBattleRng(2);
     set({ vessel: { ...get().vessel!, cargo: [{ uid: 'lot-4', cargoId: 'bois-mer', enc: 100, basePriceGold: 2 }, { uid: 'lot-5', cargoId: 'bois-mer', enc: 10, basePriceGold: 2 }], perteAuDechargement: 30, escale: lieuDeTest('B') }, ...avecLaPosition(get(), { lieu: lieuDeTest('B') }) });
-    get().ouvrirLePort();
+    entrerAuPort();
     const before = partyMoneyTotal(get).gold;
     get().fenetreChoisir('port', 'jeter', 'lot-4');
     expect(partyMoneyTotal(get).gold - before).toBe(35); // ¼ × (100 − 30) × 2
@@ -487,7 +491,7 @@ describe('#30 Écran Port — commerce maritime (MDG 15 l.309-399)', () => {
 
   it('devis d’achat au port : l’offre absente avant le porteur, puis le porteur qui n’est pas le navire', () => {
     seedBattleRng(2);
-    get().ouvrirLePort();
+    entrerAuPort();
     const { uid } = get().vessel!;
     const [offre] = get().port!.offers;
     expect(devisDAchatEnPort(get(), uid, 'cargaison-absente').refus).toEqual({ motif: 'offreRetiree' });
@@ -498,7 +502,7 @@ describe('#30 Écran Port — commerce maritime (MDG 15 l.309-399)', () => {
   it('l’achat de cargaison au port : seule la cale du navire se négocie, un autre porteur est refusé en le disant', () => {
     seedBattleRng(2);
     set({ possessions: [{ uid: 'pos-mule', ownerId: get().party[0].id, nature: 'vehicule', vehicleId: 'diligence', location: { kind: 'avec-son-proprietaire' }, items: [] }] });
-    get().ouvrirLePort();
+    entrerAuPort();
     const offer = get().port!.offers[0];
     const before = partyMoneyTotal(get).gold;
     acheterAuMarche(get, 'port', 'pos-mule', offer.cargoId, Math.min(10, offer.enc));
@@ -511,7 +515,7 @@ describe('#30 Écran Port — commerce maritime (MDG 15 l.309-399)', () => {
     seedBattleRng(2);
     const garde = { uid: 'lot-a', cargoId: 'bois-mer', enc: 100, basePriceGold: 2 };
     set({ vessel: { ...get().vessel!, cargo: [garde, { uid: 'lot-b', cargoId: 'bois-mer', enc: 100, basePriceGold: 6 }], escale: lieuDeTest('B') }, ...avecLaPosition(get(), { lieu: lieuDeTest('B') }) });
-    get().ouvrirLePort();
+    entrerAuPort();
     const before = partyMoneyTotal(get).gold;
     get().fenetreChoisir('port', 'jeter', 'lot-b');
     expect(get().vessel!.cargo).toEqual([garde]);

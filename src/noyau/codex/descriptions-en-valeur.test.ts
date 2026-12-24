@@ -67,7 +67,7 @@ describe('descriptions du Codex sous le catalogue reçu', () => {
     const vide = catalogueDeTest({});
     const precipitation = idDeFixtureSousCatalogue('seaPrecipitation', 'pluie-de-test', undefined, vide);
     const table = idDeFixtureSousCatalogue('fallHeightTable', 'chute-de-test', undefined, vide);
-    const station = idDeFixtureSousCatalogue('shipStation', 'poste-de-test', undefined, vide);
+    const station = idDeFixtureSousCatalogue('station', 'poste-de-test', undefined, vide);
     const meteo: GameOp = { op: 'meteoImposee', jours: 1, meteo: { precipitations: { id: precipitation } } };
     const chute: GameOp = { op: 'fall', hauteur: { table: { id: table } } };
 
@@ -81,15 +81,13 @@ describe('descriptions du Codex sous le catalogue reçu', () => {
           warmSeaMod: 0, precipitations: [{ id: precipitation, label: pluie, source: SOURCE }],
           visibilites: [], vents: [], windTickThreshold: 1, windTicksPerDay: 1,
           roseDesVents: { die, entries: [] }, effetDuVentGreementDelta: { arriere: 0, lateral: 0, face: 0 },
-          affaler: { difficulty: 'intermediaire', failCritLocation: 'coque', driftPctOfSpeed: 0 },
+          affaler: { difficulty: 'intermediaire', failCritLocation: { id: 'coque' }, driftPctOfSpeed: 0 },
           encalmine: { currentM: 0, towM: 0, towManDR: 0 },
         },
-        'ship-criticals.json': {
-          type: 'ship-criticals', id: 'critiques-de-test', label: 'Critiques de test', source: SOURCE,
-          die, shrapnelHit: [], replisSansExpose: { cible: 'coque' },
+        'tables-de-coque.json': [{
+          type: 'tables-de-coque', id: 'navire', label: 'Table de test', source: SOURCE, critiqueAZero: 'toutCoup',
           tablesDeChute: [{ id: table, label: nomTable, bandes: [{ tailles: ['moyenne'], hauteurs: { [station]: hauteur } }] }],
-          tables: { cargaison: [], greement: [], coque: [], avirons: [], equipements: [] },
-        },
+        }],
       });
       return { cat, pluie, nomTable, hauteur };
     }

@@ -48,6 +48,7 @@ const cat = catalogueDeTest({
     ],
     warMachines: [],
     structures: [{ id: 'mur-en-pierre', label: 'Mur en pierre', be: 12, wounds: 40, traits: '', source }],
+    travaux: [],
     hazards: {
       die: { n: 1, sides: 10 },
       entries: Array.from({ length: 10 }, (_, i) => ({

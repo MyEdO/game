@@ -18,6 +18,7 @@ import type { CountSpec, Sexe, SourceRef, SpecsSource } from '../grammaire/valeu
 import { VOCABULAIRES } from '../grammaire/vocabulaires';
 import { collectionDuCatalogue, entreeDuCoeurDe, entreeDe, entreeDeLaCollection, type Catalogue, type EntreeDuDataset } from './catalogue';
 import { rangeesNommees } from './effectTables';
+import { rangeesDeCritiqueDeCoque } from './shipCriticals';
 import { estDotationDArgent, estMention, type BrancheDeDotation } from './objets';
 import type { SkillRef, TalentRef } from './refFormatLivre';
 
@@ -195,6 +196,7 @@ export function entreeDuCodex(category: string, id: string, cat: Catalogue): { i
       const rangee = rangeesNommees(cat).find((r) => r.rangee.id === id)?.rangee;
       return rangee && typeof rangee.label === 'string' ? { id, label: rangee.label } : undefined;
     }
+    case 'rangeesDeCritiqueDeCoque': return rangeesDeCritiqueDeCoque(cat).find((r) => r.rangee.id === id)?.rangee;
     case 'imparfaiteRows': {
       const rangee = collectionDuCatalogue('imparfaites', cat).flatMap((table) => table.entries).find((r) => r.id === id);
       return rangee && { id, label: rangee.label };

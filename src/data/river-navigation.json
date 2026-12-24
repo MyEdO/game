@@ -175,6 +175,9 @@
     "removeSailDifficulty": "accessible",
     "rightDifficulty": "accessible",
     "rightCumulativePenalty": -5,
+    "failCritLocation": {
+      "id": "greement"
+    },
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 28,
