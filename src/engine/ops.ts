@@ -3028,7 +3028,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           (target.activeEffects ??= []).push({ label: ctx.label ?? o.label, bonus: 0, duration: duree, conjuredSet });
           return [duree, objetTenu(item)];
         };
-        if (o.profilDeLaForme) appliquer(o, ...tenir(armeAuProfilDeLaForme(o, garanti(forme, o.label, "forme d'une arme invoquée"), uid, source, resoudreTrapping, cat)));
+        if (o.profilDeLaForme) appliquer(o, ...tenir(armeAuProfilDeLaForme(o, garanti(forme, o.op, "forme d'une arme invoquée"), uid, source, resoudreTrapping, cat)));
         else {
           const flat = Math.max(0, formuleDuCtx(o.damage, sujets, ctx) + (o.damagePlus ?? 0));
           // #2967

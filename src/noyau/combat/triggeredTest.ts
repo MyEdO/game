@@ -745,7 +745,7 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
   const whenHolds = conditionsTenues(ctx.get());
   const declare = withDerivedStake(node.test, ctx.opsCtx?.source, cat);
   const cible = ctx.target!;
-  const c = node.test.testePar ? garanti(ctx.caster, ctx.label, 'lanceur du Test') : cible;
+  const c = node.test.testePar ? garanti(ctx.caster, cible.id, 'lanceur du Test') : cible;
   // Gates de l'op `test` reportées sur le nœud (sémantique IDENTIQUE) — évaluées AVANT de poser l'étape /
   // jeter : la cible est connue (combat). Gate non passée ⇒ no-op (ni étape ni branche, comme l'op
   // `break`) MAIS la continuation `after` est jouée (= ops suivantes du `effet` d'origine).
