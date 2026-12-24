@@ -111,3 +111,23 @@ it('le verdict d’un jet s’ouvre par une majuscule, sans couleur quand il ne 
   expect([...page.querySelectorAll('#jet .lanceur')].map((l) => l.textContent.includes('≤ 45'))).toEqual([true, true]);
   expect([...page.querySelectorAll('#jet .lanceur > span > i')].map((i) => i.textContent)).toEqual(['Mira', 'Le brigand']);
 });
+
+it('une bande qui mêle plusieurs Tests dit sous chaque portrait ce que joue sa case ; une bande d’un seul Test n’en dit rien (MyEdO/game#7160)', () => {
+  const page = document.createElement('div');
+  const cases = (objets: readonly (string | undefined)[]) => objets.map((objet, k) => ({ type: 'entite' as const, id: `heros/${k}`, ton: 'neutre' as const, nom: 'Mira', elements: [{ ...jet, id: `jet/${k}`, combattant: 'mira', ...(objet ? { objet } : {}) }, ...(k ? [] : [bouton('lancer', 'Lancer', { type: 'jetLancer', args: ['cascade'] })])] }));
+  const dits = (objets: readonly (string | undefined)[]) => {
+    page.innerHTML = decisionEnScene({ 'fenetre.titre': [ligne('titre', 'Nuit à bord')], 'groupe.heros': cases(objets) }, dessins, { disposition: 'cascade/epreuve' });
+    return [...page.querySelectorAll('#jet .lanceur > span > i')].map((i) => i.textContent);
+  };
+  expect(dits(['Plaie ouverte', 'Infection'])).toEqual(['Plaie ouverte', 'Infection']);
+  expect(dits([undefined, undefined])).toEqual([jet.dr, jet.dr]);
+  dits(['Changements du vent : à l’aube, à midi', 'Infection']);
+  expect([...page.querySelectorAll('#jet .lanceur > span > i .suite')].map((i) => i.textContent)).toEqual([' : à l’aube, à midi']);
+});
+
+it('une ligne d’un héros que son nom dit déjà ne se répète pas (MyEdO/game#7160)', () => {
+  const page = document.createElement('div');
+  const equipage = { type: 'entite' as const, id: 'page', ton: 'neutre' as const, nom: 'Désertion : 16 ou moins (4d100)', elements: [ligne('sous', 'Désertion : 16 ou moins')] };
+  page.innerHTML = decisionEnScene({ 'fenetre.titre': [ligne('titre', 'Désertion')], 'fenetre.corps': [{ ...jet, combattant: null, cible: null, dr: null, resultat: null, verdict: null, page: equipage }] }, dessins, { disposition: 'cascade/tirage' });
+  expect(page.textContent.match(/16 ou moins/g)).toHaveLength(1);
+});

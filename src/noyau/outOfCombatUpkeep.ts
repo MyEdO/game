@@ -2,7 +2,7 @@
 import type { Combatant } from '../engine/types';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { TriggeredEffect } from '../engine/flowCore';
-import { flowHasTest, flowLitLaCondition, spellOps } from '../engine/flowCore';
+import { flowHasTest, flowLitLaCondition, flowPorteUneOp, spellOps } from '../engine/flowCore';
 import {
   endOfRound,
   bleedDeathRoll,
@@ -34,7 +34,7 @@ import { battleRng } from './battleRng';
 import { journaliser } from './combatLog';
 import { touchActors } from './combatOrParty';
 import { comptePorteursDeSuite, confierLaSuite, drainPendingLog, MAIN_RENDUE, type SignalDeSuite } from './combatEffects';
-import { applyTriggeredEffects, sourcesDEtats } from './triggeredEffects';
+import { applyTriggeredEffects, sourcesDEtats, sourcesDesEffetsActifs } from './triggeredEffects';
 import { betesHorsRencontre, coqueParId, porteurParId } from './monde/combatants';
 import { jouerLesFinsDEffet } from './combat/triggeredTest';
 import { jouerLEscaladeDesTraumas, offrirLesProlongations } from './combat/roundHooks';
@@ -88,8 +88,9 @@ export interface RepriseEntretienDesRounds {
   entretien?: EntretienDuPorteur;
 }
 
+/** Les effets de fin de Round des États de `c` et de ses effets actifs. */
 function effetsDEtatEnFinDeRound(c: Combatant, cat: Catalogue): EffetDEtatEnFinDeRound[] {
-  return sourcesDEtats(c, cat).flatMap(({ effects, stacks, condition }) =>
+  return [...sourcesDEtats(c, cat), ...sourcesDesEffetsActifs(c)].flatMap(({ effects, stacks, condition }) =>
     effects.filter((effet) => effet.trigger === 'onRoundEnd').map((effet) => ({ effet, stacks: stacks ?? 1, ...(condition ? { condition } : {}) })));
 }
 
@@ -101,10 +102,11 @@ function subitDesDegats(c: Readonly<Combatant>, effets: readonly EffetDEtatEnFin
 /** À 0 Blessure, un porteur agonise, pas un objet inanimé. LDB 18 l.15 ; MDG 13 l.656 */
 const agonise = (c: Readonly<Combatant>): boolean => c.wounds.current <= 0 && !isInanimate(c);
 
-/** Sans péril (agonie ou dégâts), un effet ne joue hors combat que s'il porte un Test, dit sa conduite hors des Rounds
+/** Sans péril (agonie ou dégâts), un effet ne joue hors combat que s'il porte un Test, lève un effet
+ *  durable (`leverLEffetDurable`), dit sa conduite hors des Rounds
  *  de combat (Condition `roundDeCombat`), ou pose un État qui survit au combat. #1877 ; #6156 ; MDG 13 l.672-674 */
 function joueSansPeril({ effet }: EffetDEtatEnFinDeRound, cat: Catalogue): boolean {
-  return flowHasTest(effet.flow) || flowLitLaCondition(effet.flow, 'roundDeCombat')
+  return flowHasTest(effet.flow) || flowPorteUneOp(effet.flow, (op) => op.op === 'leverLEffetDurable') || flowLitLaCondition(effet.flow, 'roundDeCombat')
     || spellOps(effet.flow, 'target').some((op) => op.op === 'condition' && isPersistentCondition(op.id.id, cat));
 }
 

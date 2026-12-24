@@ -9,9 +9,8 @@
  *   op `{ …, sinPlus1Value: true }`         → op `{ …, value: { sum: [ 1, { sinPoints: true } ] } }`
  *
  * Le dé redevient le `DiceSpec` unique du projet (`src/engine/dice.ts`), et « + (Points de Péché) »
- * devient un TERME de formule. Les 10 sites, avec la ligne du livre qui les imprime :
+ * devient un TERME de formule. Les 9 sites, avec la ligne du livre qui les imprime :
  *
- *   colere-tenez-compte-de-mes-enseignements        ops[0].rounds  1d10  LDB 40 l.58
  *   colere-je-trouve-inquietant-votre-manque-de-foi ops[0].rounds  1d10  LDB 40 l.62
  *   colere-cessez-vos-babillages                    ops[0].rounds  2d10  LDB 40 l.65
  *   colere-ressentez-ma-colere                      ops[0].amount  1d10  LDB 40 l.68
@@ -22,7 +21,7 @@
  *   colere-frappe-de-cecite                         ops[1].value   1     LDB 40 l.72
  *   colere-redoutez-ma-colere                       ops[0].value   1     LDB 40 l.77
  *
- * PORTE DE FORME SUR LE RÉSULTAT : le document final porte ces 10 sommes sin-paramétrées — 6 dés (4 à
+ * PORTE DE FORME SUR LE RÉSULTAT : le document final porte ces 9 sommes sin-paramétrées — 5 dés (3 à
  * `n:1`, 2 à `n:2`) et 4 « 1 + » —, chacune à son terme. La table nominative ne gouverne que ces sites :
  * une somme sin-paramétrée NEUVE, déjà à la forme cible, traverse (#1812). L'assertion vaut donc sur un
  * arbre vierge comme au rejeu ; tout écart est un ARRÊT (exit 1).
@@ -39,15 +38,16 @@ import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const FICHIER = path.join(ROOT, 'src/data/miscast.json');
 
-/** Les 10 sites attendus : `<id de rangée> › <champ>` → `n` du dé, ou `1` pour un « 1 + (PP) ». */
+/** Les 9 sites attendus : `<id de rangée> › <champ>` → `n` du dé, ou `1` pour un « 1 + (PP) ». */
 const ATTENDUS_DES = {
-  'colere-tenez-compte-de-mes-enseignements › rounds': 1,
   'colere-je-trouve-inquietant-votre-manque-de-foi › rounds': 1,
   'colere-cessez-vos-babillages › rounds': 2,
   'colere-ressentez-ma-colere › amount': 1,
   'colere-qu-allez-vous-sacrifier › amount': 1,
   'colere-purifier-la-chair › amount': 2,
 };
+/** Un site dont la formule vit sous une autre clé de sa rangée (`duree.durationRounds`). */
+const DEPLACES = { 'colere-tenez-compte-de-mes-enseignements › rounds': 'colere-tenez-compte-de-mes-enseignements › durationRounds' };
 /** Les « 1 + (Points de Péché) » : montant de Blessures et VALEUR d'État (pions gagnés). */
 const ATTENDUS_UN = [
   'colere-partagez-ma-douleur › amount',
@@ -128,7 +128,7 @@ const sitesUn = [...migresUn].sort();
 const total = sitesDes.length + sitesUn.length;
 
 /**
- * Porte assertée sur le RÉSULTAT, jamais sur le seul delta : le document FINAL doit porter les 10
+ * Porte assertée sur le RÉSULTAT, jamais sur le seul delta : le document FINAL doit porter les 9
  * sommes nommées à leur terme — vrai sur un arbre vierge comme sur un rejeu. Un site hors table, déjà à
  * la forme cible, traverse.
  */
@@ -158,8 +158,9 @@ for (const document of doc) {
 
 const attendu = { ...ATTENDUS_DES, ...tableTotale(ATTENDUS_UN, () => 0) };
 for (const s of Object.keys(attendu).sort()) {
-  if (!(s in constat)) arrets.push(`${s} : site nommé absent du document`);
-  else if (constat[s] !== attendu[s]) arrets.push(`${s} : terme ${constat[s] ? `dé n=${constat[s]}` : '« 1 »'}, attendu ${attendu[s] ? `dé n=${attendu[s]}` : '« 1 »'}`);
+  const lu = constat[s] ?? constat[DEPLACES[s]];
+  if (lu === undefined) arrets.push(`${s} : site nommé absent du document`);
+  else if (lu !== attendu[s]) arrets.push(`${s} : terme ${lu ? `dé n=${lu}` : '« 1 »'}, attendu ${attendu[s] ? `dé n=${attendu[s]}` : '« 1 »'}`);
 }
 
 if (arrets.length) {

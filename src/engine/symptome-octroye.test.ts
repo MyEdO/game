@@ -121,7 +121,7 @@ describe('cycle quotidien d’un symptôme octroyé', () => {
     const { specs, defer } = porteEntretien();
     dailyDiseaseUpkeep(c, auxDes(aucunDe, cat), defer, false, undefined, cat);
     expect(specs.map((s) => [s.kind, s.difficulty, s.test, s.meta])).toEqual([[
-      'maladie-test-quotidien', 'accessible', { skill: { id: 'resistance' } },
+      'maladie-test-quotidien', 'accessible', { skill: { id: 'resistance' }, contexte: 'etat' },
       { source: POISON, symptomId: OCTROYE.id, opsEchec: [{ op: 'condition', id: { id: 'extenue' } }] },
     ]]);
   });

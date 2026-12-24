@@ -20,6 +20,7 @@ import {
   demandesDeDes,
   cleDeDe,
   resolveFormula,
+  surLesDesTombes,
   type DemandeDe,
   type Formula,
   type GameOp,
@@ -85,7 +86,6 @@ import type { PorteurDuFlow } from './pendings';
 import { condCtx, porteursDeLaCotisation } from './bourseFlow';
 import { autrePortAuHasard } from './portFlow';
 import type { Get, Set } from './flowTypes';
-import { battleRng } from './battleRng';
 
 /** La coque que visent les ops du navire : celle du voyage en cours (`enVoyage`), sinon celle du navire de campagne
  *  bâtie (`voyageShip`) ; `null` sans navire. PUR. */
@@ -212,12 +212,10 @@ function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpABord, c
       }
       const enc = Math.max(0, Math.round(quantite(o.enc)));
       if (!enc) return [];
-      const { catalogue, gameTime } = get();
-      const season = currentSeason(gameTime, cat);
-      const cargo = rollRandomCargo(season, battleRng(), catalogue);
-      const cale = [...(vessel.cargo ?? []), { uid: get().forgerUnId('it'), cargoId: cargo.id, enc, basePriceGold: cargoBasePrice(cargo, season, battleRng(), catalogue) }];
+      const { cargoId, basePriceGold } = tombe(cargaisonTrouvee(get(), ctx.des), o.op);
+      const cale = [...(vessel.cargo ?? []), { uid: get().forgerUnId('it'), cargoId, enc, basePriceGold }];
       set({ vessel: { ...vessel, cargo: cale } });
-      return faitsDeCargaison(get(), vessel.uid, [{ cargoId: cargo.id, enc }], cargoTotalEnc(cale), source);
+      return faitsDeCargaison(get(), vessel.uid, [{ cargoId, enc }], cargoTotalEnc(cale), source);
     }
     case 'provisions':
       if (o.gateesPct !== undefined) return gaterLesProvisions(get, set, coque, o.gateesPct, source, cat);
@@ -235,7 +233,7 @@ function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpABord, c
     case 'commission': {
       const vessel = garanti(get().vessel, o.op, 'navire de campagne de la coque visée');
       const label = nomDeSource(ctx);
-      const port = autrePortAuHasard(get, battleRng());
+      const port = tombe(portDeLaCommission(get(), ctx.des), o.op);
       if (!port) return [entreeDeSansObjet(dataLabel(label), { op: 'commission' })];
       const brass = Math.max(0, Math.round(quantite(o.montant.brass)));
       set({ vessel: { ...vessel, commissions: [...(vessel.commissions ?? []), { label, placeId: port.id, brass }] } });
@@ -259,6 +257,25 @@ function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpABord, c
       return poser(o);
     }
   }
+}
+
+type DesTombes = ReadonlyMap<string, number> | undefined;
+
+/** Le lot trouvé en mer : sa marchandise de saison et son prix de base. MDG 15 l.211, l.404-436 */
+const cargaisonTrouvee = (s: Jeu & CatalogueDeLaPartie, des: DesTombes) => surLesDesTombes(des, (tirer) => {
+  const { gameTime, catalogue } = s;
+  const saison = currentSeason(gameTime, catalogue);
+  const cargo = rollRandomCargo(saison, tirer('marchandise', t('op.marche.deMarchandise')), catalogue);
+  return { cargoId: cargo.id, basePriceGold: cargoBasePrice(cargo, saison, tirer('prix', t('lm.de.prix', { cargaison: cargo.label })), catalogue) };
+});
+
+/** Le port où se touche une commission. MDG 15 l.261 */
+const portDeLaCommission = (s: Jeu & CatalogueDeLaPartie, des: DesTombes) => surLesDesTombes(des, (tirer) => autrePortAuHasard(s, tirer('port', t('op.marche.dePort'))));
+
+/** Ce que rendent des dés que la porte a tous fait tomber (`deQuiManque`). */
+function tombe<T>(tire: { manque: DemandeDe } | { manque?: undefined; rendu: T }, op: string): T {
+  if (tire.manque) throw new Error(`Op de navire « ${op} » jouée sans son dé « ${tire.manque.cle} ».`);
+  return tire.rendu;
 }
 
 /** La variation d'effectif que porte l'op `o`, ses dés posés. MDG 15 l.202-218, l.245 ; MDG 14 l.293-302 */
@@ -440,12 +457,15 @@ export interface PorteDuNavire {
 /** La clé du dé qui désigne les postes que perd l'équipage. MDG 15 l.202, l.245 */
 const CLE_DES_POSTES = 'postes';
 
-/** Le premier dé que l'op `o` attend encore de la porte, `posee` la même op aux dés tombés `des` : ceux de ses champs, puis celui
- *  des postes que perd l'équipage (`deDesPostesPerdus`). */
+/** Le premier dé que l'op `o` attend encore de la porte, `posee` la même op aux dés tombés `des` : ceux de ses champs, puis ceux
+ *  que dit l'état du monde. */
 function deQuiManque(get: Get, coque: Combatant, o: GameOp, posee: GameOp, ctx: OpsCtx, des: ReadonlyMap<string, number>): DemandeDe | undefined {
   const { vessel } = get();
   const manque = demandesDeDes([o], { ...coque, ...(vessel ? { jauges: vessel.jauges } : {}) }, ctx).find((d) => !des.has(d.cle));
-  if (manque || posee.op !== 'equipage' || des.has(CLE_DES_POSTES)) return manque;
+  if (manque) return manque;
+  if (posee.op === 'cargaison') return posee.enc === 0 || posee.enc === undefined ? undefined : cargaisonTrouvee(get(), des).manque;
+  if (posee.op === 'commission') return portDeLaCommission(get(), des).manque;
+  if (posee.op !== 'equipage' || des.has(CLE_DES_POSTES)) return undefined;
   const spec = deDesPostesPerdus(get(), -variationDEquipage(get(), coque, posee, catalogueDu(ctx)));
   return spec && { cle: CLE_DES_POSTES, spec, libelle: t('op.equipage.dePostes') };
 }

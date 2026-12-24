@@ -79,7 +79,7 @@ import { EMPTY_FLOW } from '../engine/flowCore';
 import { applyVesselCrewLoss, navigationDuNavire, nombreDInscrits, postesPerdus, resolveVesselWeek, shipboardSouls } from './shipCrew';
 import { navireVise } from './navireOps';
 import { estCompetenceDePropulsion } from '../engine/crewMorale';
-import { applierDe, rollBatchParticipant, runCascadeImmediate, startCascade, stepInteraction, tableSpec, toutResoudre } from './cascade';
+import { applierDe, jetDeLaRangee, rollBatchParticipant, runCascadeImmediate, startCascade, stepInteraction, tableSpec, toutResoudre } from './cascade';
 import { feedFromMeal, noterLeRepas, rationCount } from '../engine/provisions';
 import {
   dayIndex,
@@ -144,7 +144,7 @@ import type { RegleOptionnelleId } from '../engine/policy';
 import { COND, hasCondition, isOutOfAction, sourceDeLEtat, stacks } from '../engine/conditions';
 import { poserSurLaCoqueDuTrajet } from './coqueDuTrajet.testkit';
 import { WORLD_STEP_OWNER } from './pendings';
-import { drDeReussiteDuTest } from './soldeDuJet';
+import { lireLePorteur } from './soldeDuJet';
 import { poserLeSiegeMJ, seatOwns } from './sieges';
 import type { CampaignVessel, NetState } from './etat';
 import { modalOwnerOf } from './modalArbiter';
@@ -1545,6 +1545,32 @@ describe('table appliers — les 10 Tests d’équipage de VOYAGE (#275 Ronde 2 
     expect(get().travelPlan!.km).toBe(before + (before - 100) * 0.1);
   });
 
+  const deriver = (face: number) => enChaine('equipage-orientation', -4, face);
+  const reste = () => get().travelPlan!.km - get().travelPlan!.kmDone;
+
+  it('retards du cap : seul le plus lourd de la traversée compte, le journal dit celui qui l’est déjà (MDG 13 l.328-329)', () => {
+    planWithSea();
+    const depart = reste();
+    deriver(4);
+    expect(reste()).toBeCloseTo(depart * 1.1);
+    deriver(4);
+    expect(reste()).toBeCloseTo(depart * 1.1);
+    expect(get().travelPlan!.sea!.lines.slice(-1)[0]).toMatchObject({ detail: { nature: 'changementDeCap', dejaCompte: true } });
+    deriver(7);
+    expect(reste()).toBeCloseTo(depart * 1.25);
+    deriver(4);
+    expect(reste()).toBeCloseTo(depart * 1.25);
+  });
+
+  it('retards du cap, règle `mer-retards-de-cap-cumules` active : chacun s’ajoute au reste de la route (MDG 13 l.328-329)', () => {
+    poserLaRegle('mer-retards-de-cap-cumules', true);
+    planWithSea();
+    const depart = reste();
+    deriver(4);
+    deriver(7);
+    expect(reste()).toBeCloseTo(depart * 1.1 * 1.25);
+  });
+
   it('affaler : échec → Critique au Gréement PERSISTÉ (`vessel.criticals`)', () => {
     planWithSea();
     apply('equipage-affaler', -3, false);
@@ -1867,7 +1893,7 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
         ...REGLES_DES_FLUX,
         ...origine['reglesOptionnelles.json'].filter(({ id }) => [
           'mer-voguer-de-nuit', 'mer-survitesse-tests-par-jour', 'mer-salissures-difficulte',
-          'mer-carte-orientation-dr', 'mer-reparation-temporaire-difficulte', 'mer-reparation-temporaire-reparation-difficulte',
+          'mer-carte-orientation-dr', 'mer-retards-de-cap-cumules', 'mer-reparation-temporaire-difficulte', 'mer-reparation-temporaire-reparation-difficulte',
         ].some((requise) => requise === id)),
       ],
     });
@@ -6255,8 +6281,9 @@ describe('Critiques maritimes de Bateau endommagé (MDG 15 l.152-153)', () => {
         expect(rangéesDeVoile?.length).toBeGreaterThan(0);
         for (const rangée of progression.participants ?? []) {
           if (!estJete(rangée.result)) continue;
-          const naturel = evaluateTest(rangée.result.roll, cibleDuTest(rangée.target));
-          const talent = naturel.success ? drDeReussiteDuTest(get(), get().party.find((h) => h.id === rangée.id)!, rangée.teste, rangée.cadreDuTest) : 0;
+          const cible = cibleDuTest(rangée.target);
+          const naturel = evaluateTest(rangée.result.roll, cible);
+          const talent = naturel.success ? lireLePorteur(get(), jetDeLaRangee(rangée), cible).reussite : 0;
           expect(rangée.result.sl).toBe(naturel.sl + talent - (rangée.teste.skill?.id === 'voile' ? 1 : 0));
           expect(rangée.result.success).toBe(naturel.success);
         }

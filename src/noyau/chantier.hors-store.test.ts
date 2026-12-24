@@ -49,6 +49,7 @@ import { t } from '../i18n';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { validerLeLotDeDes } from './cargaison.testkit';
 
 const catalogueDuChantier = catalogueDuBanc();
 const COGUE = entreeDe('vehicles', 'cogue', catalogueDuChantier)!;
@@ -432,7 +433,7 @@ describe('#4214 — un geste à quai porte sur le navire à quai au lieu du grou
       const avant = partie.etat().vessel;
       partie.envoyer({ type, args: [...args] } as never);
       expect(partie.etat().refus).toBeNull();
-      if (type === 'ouvrirLePort') expect(partie.etat().port?.placeId).toBe('D');
+      if (type === 'ouvrirLePort') { validerLeLotDeDes(partie.etat); expect(partie.etat().port?.placeId).toBe('D'); }
       else if (type === 'reparerLeNavire') expect(partie.etat().pendingCascade?.participants[0].kind).toBe('mer-reparation-au-port');
       else expect(partie.etat().vessel).not.toEqual(avant);
     } finally {

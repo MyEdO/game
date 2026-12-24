@@ -1048,7 +1048,7 @@ const APPLIERS = {
     if (!obstacle || !step.de?.result) return;
     return { insert: [garanti(dieStep({
       id: `${step.id}-blessures`, kind: BLESSURES_DU_BARRAGE, worldOwner: true, icon: 'nautique/bois-flottant', label: t('fleuve.blessuresDuBarrage'),
-      spec: { ...obstacle.wounds.dice }, unite: 'Blessures', meta: { perilId, endurance: step.de.result.total * obstacle.enduranceMult },
+      spec: { ...obstacle.wounds.dice }, unite: 'Blessure(s)', meta: { perilId, endurance: step.de.result.total * obstacle.enduranceMult },
     }), step.id, 'dé des Blessures du barrage')] };
   },
   [BLESSURES_DU_BARRAGE]: (get, _set, step, _hero, ctx) => {
@@ -1118,7 +1118,7 @@ const APPLIERS = {
     if (wounds.current >= wounds.max) return { applique };
     return { applique, insert: [garanti(dieStep({
       id: `${step.id}-blessures`, kind: BLESSURES_DU_CALFATAGE, worldOwner: true, icon: 'voyage/reparer', label: t('step.fleuveReparationDeBreche'),
-      spec: { ...navigationFluviale(get().catalogue).temporaryRepair.woundsPerRepair.dice }, unite: 'Blessures',
+      spec: { ...navigationFluviale(get().catalogue).temporaryRepair.woundsPerRepair.dice }, unite: 'Blessure(s)',
     }), step.id, 'dé du calfatage')] };
   },
   [BLESSURES_DU_CALFATAGE]: (get, set, step) => {

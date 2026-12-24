@@ -6,7 +6,7 @@ import { richesseEcrite } from '../engine/croissances';
 import { availabilityPct, rollCargoQuantity, sellOfferPct } from '../engine/landCargo';
 import { offerPricePct, rollCargoAvailability, type PortProfile } from '../engine/seaVoyage';
 import { mapPlaceSchema } from '../data/schemas/defs-scenes/worldmap';
-import { desEnSuite } from '../engine/dice.testkit';
+import { auxDes, desEnSuite } from '../engine/dice.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -31,7 +31,7 @@ const refus = (place: unknown) => (parserSousCatalogue(mapPlaceSchema, place, ca
 describe('Richesse du lieu (MSRC 13 l.52-60)', () => {
   it('Dorchen, Taille 2 et Richesse 2 sans port : son marché reçoit l’une et l’autre (MSRC 13 l.26, l.38)', () => {
     const market = marcheAuLieu(lieu({ taille: 2, richesse: 2, market: MARCHE }))!;
-    expect([market.richesse, availabilityPct(market), rollCargoQuantity(market, desEnSuite([36])).enc]).toEqual([2, 40, 160]);
+    expect([market.richesse, availabilityPct(market), rollCargoQuantity(market, auxDes(desEnSuite([36]))).enc]).toEqual([2, 40, 160]);
   });
 
   it('la Mise à prix suit la Richesse du lieu, une ligne par indice (MSRC 13 l.150-156)', () => {
@@ -43,7 +43,7 @@ describe('Richesse du lieu (MSRC 13 l.52-60)', () => {
     const place = lieu({ port: PORT, market: MARCHE });
     const market = marcheAuLieu(place)!;
     expect([richesseEcrite(place), market.richesse, availabilityPct(market)]).toEqual([5, 5, 70]);
-    expect(rollCargoAvailability(place.port!, 'bois-mer', desEnSuite([4])).enc, '(Taille 2 + Richesse 5 + Surplus 1) × 4 × 10').toBe(320);
+    expect(rollCargoAvailability(place.port!, 'bois-mer', auxDes(desEnSuite([4]))).enc, '(Taille 2 + Richesse 5 + Surplus 1) × 4 × 10').toBe(320);
     const prixDOffre = (richesse: number) => offerPricePct(lieu({ port: { ...PORT, taille: 1, richesse, demande: {} } }).port!, 'bois-mer');
     expect([1, 2, 3].map(prixDOffre), 'Richesse + Taille 1 + Demande 0 : les bandes 2, 3 et 4').toEqual([...new Set([1, 2, 3].map(prixDOffre))]);
   });

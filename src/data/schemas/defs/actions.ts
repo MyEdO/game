@@ -40,12 +40,12 @@ export const GATES_D_ACTION = [
   'course-possible', 'depense-offerte', 'determination-en-reserve', 'attaque-libre-frenesie', 'pietinement-gratuit', 'set-commutable', 'etat-porte', 'sans-l-etat',
   'remede-atteignable', 'etat-recuperable-par-test', 'rachat-ouvert', 'secours-ouvert', 'sous-l-ivresse', 'avantage-sous-plafond', 'tir-immobile-armable', 'tir-dans-le-tas-armable',
   'battement-cible-eligible', 'distraire-cible-eligible', 'sort-focalisable', 'mains-pour-le-grimoire', 'consommable-prenable', 'coop', 'equipage-suffisant', 'navire-action',
-  'arme-a-recharger', 'arme-qui-entrave', 'chanteur-disponible', 'pieces-au-navire', 'fantassin', 'pas-deja-en-joue', 'set-de-melee', 'tireur',
-  'arme-de-repousse', 'engage', 'battement-connu', 'distraire-connu', 'frenesie-possible', 'equipe-a-aider', 'monte', 'poste-servi',
+  'arme-a-recharger', 'arme-qui-entrave', 'chanteur-disponible', 'pieces-au-navire', 'fantassin', 'pas-deja-en-joue', 'cible-a-viser', 'set-de-melee', 'tireur',
+  'arme-de-repousse', 'engage', 'battement-connu', 'distraire-connu', 'frenesie-possible', 'equipe-a-aider', 'monte', 'monture-dans-l-etat', 'monture-a-diriger', 'poste-servi',
   'a-la-barre', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', 'mouvement-non-entame',
   'momentum-transmissible', 'battement-de-lame-connu', 'adversaire-a-battre', 'porte-bouclier-du-crb', 'reaction-de-bouclier-disponible',
   'desarmement-connu', 'coup-bas-connu', 'a-mains-nues', 'desarmer-connu', 'adversaire-a-desarmer', 'adversaire-a-intimider', 'dressage-en-combat', 'animal-a-dresser', 'rang-a-transmettre', 'manoeuvre-ouverte', 'casque-a-visiere',
-  'plateau-a-quitter', 'sortie-possible', 'passage-a-ramper',
+  'plateau-a-quitter', 'sortie-possible', 'passage-a-ramper', 'gouffre-a-sauter', 'saut-possible',
 ] as const;
 export type GateDAction = (typeof GATES_D_ACTION)[number];
 
@@ -54,7 +54,7 @@ export const SELECTEURS_D_ACTION = [
   'montures-adjacentes', 'stations-a-prendre', 'pieces-servables', 'piece-poussable', 'cibles-soin', 'cibles-aspersion', 'sorts-dissipables',
   'sorts-a-dissiper', 'competences-avantage', 'attaques-de-trait', 'attaques-de-zone', 'sorts-du-heros', 'parchemins', 'etats-retirables', 'rachats-portes', 'etats-de-la-coque',
   'consommables', 'objets-portes', 'armes-a-distance', 'armes-a-recharge', 'armes-qui-entravent', 'munitions-compatibles', 'manoeuvres-sur-soi',
-  'manoeuvres-sur-soi-gratuites', 'sets-d-armes', 'objets-au-sol', 'allies-a-portee-de-voix', 'allies-sans-bouclier-adjacents',
+  'manoeuvres-sur-soi-gratuites', 'sets-d-armes', 'objets-au-sol', 'allies-a-portee-de-voix', 'allies-sans-bouclier-adjacents', 'cibles-de-la-monture',
 ] as const;
 export type SelecteurDAction = (typeof SELECTEURS_D_ACTION)[number];
 
@@ -64,7 +64,7 @@ export const RUNS_D_ACTION = [
   'armerLIntention', 'armerLeMode', 'armerLAttaque', 'lancerLAttaqueDeZone', 'prendreLaVisee', 'rechargerLArme', 'mettreFinALEntrave',
   'approvisionnerLArme', 'basculerLeModeDeTouche', 'basculerLaPosture', 'aspergerDEau', 'prendreLaDefensive', 'prendreLActionDePlus', 'rompreLEngagement',
   'quitterLeCombat', 'gagnerLAvantage', 'seRemettre', 'seRelever', 'seMettreATerre', 'faireUnBattement', 'tenterDeDistraire', 'tenterDeDesarmer', 'entrerEnFrenesie',
-  'manoeuvrerSurSoi', 'monterEnSelle', 'mettrePiedATerre', 'prendreLaStation', 'servirLePoste', 'quitterLePoste', 'pousserLEngin', 'aiderLEquipe',
+  'manoeuvrerSurSoi', 'monterEnSelle', 'mettrePiedATerre', 'calmerLaMonture', 'dirigerLaMonture', 'prendreLaStation', 'servirLePoste', 'quitterLePoste', 'pousserLEngin', 'aiderLEquipe',
   'transmettreLeMomentum', 'encourager', 'tenterDIntimider', 'transmettreLeMomentumAuRang', 'transmettreLaProtection', 'manoeuvrerLeNavire', 'chanterLaChanson', 'annulerLeDeplacement', 'terminerLeTour',
   'utiliserLObjet', 'poserLObjet', 'ramasserLObjet', 'incanterLeSort', 'focaliserLeSort', 'dissiperLeSort', 'prendreLaPanoplie', 'basculerLaVisiere',
   'immuniserALaPsychologie', 'ignorerLesCritiques', 'ignorerLIvresse', 'retirerUnEtat', 'lancerLeRound', 'leverLaMain', 'fermerLeBalayage',
@@ -73,7 +73,7 @@ export const RUNS_D_ACTION = [
 export type RunDAction = (typeof RUNS_D_ACTION)[number];
 
 /** Les PORTÉES d'intention qu'une action nomme (`intent`), implémentées par `INTENT_REACH` (`src/noyau/localIntent.ts`). */
-export const PORTEES_D_INTENTION = ['portee-mouvement', 'portee-course', 'portee-charge', 'portee-arme'] as const;
+export const PORTEES_D_INTENTION = ['portee-mouvement', 'portee-course', 'portee-charge', 'portee-arme', 'portee-saut'] as const;
 export type PorteeDIntention = (typeof PORTEES_D_INTENTION)[number];
 
 /** Les modes ARMABLES de `battle.action` (`BattleState.action`) : le `mode` d'une action `armed`, et `teleportation`,
@@ -120,6 +120,8 @@ const champs = {
   /** Le mode de touche basculé par cette action (`Combatant.modeDeTouche`), exigé par le verbe `basculerLeModeDeTouche`. */
   modeDeTouche: modeDeToucheSchema.optional(),
   coutAction: coutActionSchema,
+  /** Ce que l'acte consomme quand l'acteur est monté ; absent = `coutAction`. CRB 036 l.239 */
+  coutDuCavalier: coutActionSchema.optional(),
   /** FOYER de la règle : l'entrée Codex qui la porte (jamais une phrase recomposée). */
   rule: foyerDeRegleSchema.optional(),
 
@@ -150,7 +152,7 @@ type EntreeAction = { id: string } & z.output<z.ZodObject<typeof champs>>;
 
 /** Champs qu'une variante de `actions.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`entreeDe`). LDB 13 l.106 ; #1816 */
-export const VARIANT_RESOLVED_FIELDS = ['label', 'source', 'maison', 'gate', 'coutAction'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['label', 'source', 'maison', 'gate', 'coutAction', 'coutDuCavalier'] as const;
 
 const doc = document(
   'actions',
@@ -176,6 +178,7 @@ const doc = document(
     },
     modeDeTouche: { label: 'Mode de touche', hint: 'Mode que l’action arme : la prochaine Melee Attack le consomme' },
     coutAction: { label: 'Coût en Action', hint: 'Ce que l’acte consomme dans l’économie du Tour (Action/Mouvement/gratuit/aucun)' },
+    coutDuCavalier: { label: 'Coût du cavalier', hint: 'Ce que l’acte consomme quand l’acteur est monté ; vide : le même coût' },
     rule: { label: 'Règle associée', hint: 'Entrée Codex qui porte la règle' },
     blocked: { label: 'Dette bloquante', hint: 'Action déclarée sans verbe qui la joue' },
     exitSafe: { label: 'Sortie sans perte', hint: 'La touche d’annulation peut déclencher cette sortie sans rien commettre' },
