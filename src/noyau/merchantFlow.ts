@@ -1477,8 +1477,8 @@ function troquerLesObjets(get: Get, set: Set): void {
   const { getCount } = v;
   const hero = garanti(membreParId(s, opts.giveHeroId), opts.giveHeroId, 'troc — héros cédant');
   const cedes = exemplairesCedables(hero, opts.giveArticle).slice(0, quote.giveCount);
-  const contexte = contexteDeNaissanceDObjet(hero, cat, battleRng());
-  const acquis = Array.from({ length: getCount }, () => objetDeLArticle(opts.getStockId, s.forgerUnId, contexte, cat)).filter((i) => i !== null);
+  const contexte = contexteDeNaissanceDObjet(hero, cat);
+  const acquis = Array.from({ length: getCount }, () => objetDeLArticle(opts.getStockId, s.forgerUnId, contexte, cat)).filter((i) => i !== null).map((i) => ecrireLeGrimoire(i, battleRng(), cat));
   const newStock = m.stock.map((l) => (l.id === opts.getStockId ? { ...l, qty: l.qty - getCount } : l));
   const source = { libelle: t('mf.troc') };
   const faits: Applique = [];

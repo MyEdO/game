@@ -1042,6 +1042,10 @@ export interface LancerDuSort extends Pick<SortSurLaCible, 'casterId' | 'spell' 
 /** L'étape d'un vortex : la zone qui se déplace, et le cap déjà choisi ou tiré. VDM 02 l.80-97 */
 export interface EtapeDeVortex { zoneId: string; cap?: Dir8 }
 
+/** L'étape d'une chute : la zone qui tombe, les pas (`pasDuPoint`) dont le lanceur déplace encore son point, les mètres dont une direction
+ *  tirée l'emporte, et le cap choisi. LDB 48 l.137 */
+export interface EtapeDeChute { zoneId: string; pas?: number; metres?: number; cap?: Dir8 }
+
 /** LA TOUCHE d'une manœuvre sur UNE cible qui a perdu l'opposition (ou n'en avait pas), en DONNÉE : son Indice déjà lu
  *  contre la cible, sa marge, et le Destin de la cible déjà décidé à sa fenêtre. LDB 85 ; CRB 025 l.25 ; #6166 */
 export interface ToucheDeManoeuvre {
@@ -1910,6 +1914,7 @@ export interface CascadeStepMeta {
     | DesarmementEnSuspens
     | DispersionDifferee
     | EffectSource
+    | EtapeDeChute
     | EtapeDeVortex
     | import('./recolte').EtatDeRecolte
     | Pick<import('./sites').EtatDuSite, 'closes' | 'vague' | 'voieLibre' | 'jour'>
@@ -1989,6 +1994,8 @@ export interface CascadeStepMeta {
   dispersion?: DispersionDifferee;
   /** VDM 02 l.80-97 */
   vortex?: EtapeDeVortex;
+  /** LDB 48 l.137 */
+  chuteDeZone?: EtapeDeChute;
   /** CRB 021 l.195 */
   desarmement?: DesarmementEnSuspens;
   /** La queue du coup dont l'étape tire le nombre de projectiles de la volée, ou choisit la cible du suivant. ADE II 04 l.287 */

@@ -10,6 +10,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { featuresOf } from '../engine/combatFeatures/talents';
 import { entreeDeFait, faitDArgent, faitDePossession, objetPossede } from '../engine/faits';
 import { battleRng } from './battleRng';
+import { ecrireLeGrimoire } from '../engine/grimoire';
 import { avecObjet, contexteDeNaissanceDObjet, itemFromTrappingById, unitesDeLObjet } from '../engine/items';
 import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
 import { toBrass, type Money } from '../engine/money';
@@ -106,7 +107,7 @@ function prendreDansSesPoches(get: Get, set: Set, membreId: string, trappingId: 
   if (refus) return void refuserGeste(get, set, refus);
   const { de, chance } = garanti(prevoyanceDe(hero, cat), membreId, 'Talent d’objet prévu');
   const prix = garanti(prixDeLObjetPrevu(hero, garanti(findTrappingEnVente(trappingId, cat), trappingId, 'objet prévu'), cat), trappingId, 'prix de l’objet prévu');
-  const objet = garanti(itemFromTrappingById(trappingId, etat.forgerUnId, undefined, contexteDeNaissanceDObjet(hero, cat, battleRng()), cat), trappingId, 'objet prévu');
+  const objet = ecrireLeGrimoire(garanti(itemFromTrappingById(trappingId, etat.forgerUnId, undefined, contexteDeNaissanceDObjet(hero, cat), cat), trappingId, 'objet prévu'), battleRng(), cat);
   payWithAllocation(get, set, { debits: soloPayer(membreId, prix), motif: 'achat' });
   const dits: EntreeDuJournal[] = [];
   set((s) => ecrireActeur(s, membreId, (h) => {

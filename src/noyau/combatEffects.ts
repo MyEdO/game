@@ -93,7 +93,7 @@ import {
 import { catalogueDu } from '../engine/catalogueDu';
 import { estOpAChoix, resoudreLeChoixDOp, type OpAChoix } from '../engine/opAChoix';
 import { corruptionTarget, crochetsDeCorruption } from './corruptionFlow';
-import { verdictApprentissage } from '../engine/grimoire';
+import { ecrireLeGrimoire, verdictApprentissage } from '../engine/grimoire';
 import { isMagicMissile } from '../engine/magic';
 import { degatsDeChute, fallFromTest } from '../engine/movement';
 import { chuteToujoursDeliberee } from '../engine/combatFeatures/dispatch';
@@ -2816,9 +2816,10 @@ function donnerLObjet(e: Extract<Effect, { type: 'giveTrapping' }>, env: EffectE
   const price = e.price && { gold: e.price.gold ?? 0, silver: e.price.silver ?? 0, brass: e.price.brass ?? 0 };
   const ne = itemFromGive(
     { ...e, trappingId: e.objet?.id, spec: e.objet?.spec, price }, etat.forgerUnId, undefined, objetDuNarratif(etat.campaignNarratif, cat),
-    destinataire ? contexteDeNaissanceDObjet(destinataire, cat, battleRng()) : undefined, cat,
+    destinataire ? contexteDeNaissanceDObjet(destinataire, cat) : undefined, cat,
   );
-  const it = e.heroId ? ne : quitterSonPorteur(ne, undefined, cat);
+  const ecrit = destinataire ? ecrireLeGrimoire(ne, battleRng(), cat) : ne;
+  const it = e.heroId ? ecrit : quitterSonPorteur(ecrit, undefined, cat);
   // Butin magique : qualités ajoutées, objet non identifié, aura connue. ADE II 04 l.43-52 ; LDB 10 l.336
   if (e.identified === false) it.identified = false;
   if (e.magicKnown) it.magicKnown = true; // aura détectée en fenêtre de loot → suit l'objet

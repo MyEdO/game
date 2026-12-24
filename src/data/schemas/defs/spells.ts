@@ -23,7 +23,8 @@ import { affinerAvecCatalogues, ref, refs } from '../grammaire/ref';
 import { clausesDOption } from '../../../engine/overcast';
 import { opsRetenues } from '../../../engine/flowCore';
 import { ancreDeLaZdE } from '../../../engine/spellRange';
-import { effetsDeSortSchema, refuserLesPosesEnTrop, spellDurationSchema, spellRangeSchema, spellTargetSchema, surincantationSchema } from '../grammaire/sort';
+import { effetsDeSortSchema, refuserLesPosesEnTrop, spellRangeSchema, spellTargetSchema, surincantationSchema } from '../grammaire/sort';
+import { spellDurationSchema } from '../grammaire/valeurs';
 import { familierDuRituelSchema } from '../grammaire/familierDuRituel';
 
 export const file = 'spells.json';

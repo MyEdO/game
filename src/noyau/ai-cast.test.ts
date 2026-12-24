@@ -132,6 +132,12 @@ describe('chooseEnemyAction — sorts (énumération op-driven)', () => {
       if (a.kind === 'incantationDeZone') expect([a.center.x, Math.sign(a.center.y - 5)]).toEqual([5, 1]);
     });
 
+    it('un lanceur Grand presque mort ne se croit pas sur sa propre ligne (LDB 47 l.28)', () => {
+      const e = mk('e', 'ennemi', { x: 5, y: 5 }, { weapons: [], size: 'grande', wounds: { ...blessuresDeBase(60), current: 1 } });
+      const a = chooseEnemyAction(input(e, [mk('h1', 'heros', { x: 5, y: 7 }), mk('h2', 'heros', { x: 5, y: 8 })], { spells: [ligne] }));
+      expect(a).toMatchObject({ kind: 'incantationDeZone', spell: 'ligne' });
+    });
+
     it('héros hors de la longueur : aucune visée candidate', () => {
       const e = mk('e', 'ennemi', { x: 5, y: 5 }, { weapons: [] });
       const a = chooseEnemyAction(input(e, [mk('h1', 'heros', { x: 5, y: 10 }), mk('h2', 'heros', { x: 5, y: 11 })], { spells: [ligne] }));

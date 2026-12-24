@@ -98,7 +98,6 @@ import {
 import { armureUtilisableA, paDeLaPiece, paNette, piecesPorteesA, qualitesEnVigueur } from './pieceDArmure';
 import { rollDice, type DiceSpec, type RNG } from './dice';
 import { reverseRoll } from './tests';
-import { ecrireLeGrimoire } from './grimoire';
 import { compteDeLaDotation, sommeTiree } from './possessionGrants';
 import { resolveTrappingChoices, type ChoixDeDotation } from './trappingChoices';
 import { estIntacte, valeurDInstance } from './harvest';
@@ -177,8 +176,6 @@ export interface ContexteDeNaissanceDObjet {
   taille?: SizeCategory;
   domaine?: string;
   trajet?: { route: string; jour: number };
-  /** Le dé qui écrit le contenu d'un grimoire (`ecrireLeGrimoire`) ; absent, il naît vierge. VDM 12 l.645-653 */
-  tirage?: RNG;
 }
 
 /** Contexte du destinataire au moment de la naissance, sans lecture d’état global : sa Taille de naissance (`size`), jamais
@@ -186,11 +183,10 @@ export interface ContexteDeNaissanceDObjet {
 export function contexteDeNaissanceDObjet(
   porteur: Pick<Combatant, 'species' | 'career' | 'size' | 'talents'>,
   cat: Catalogue = catalogueDuProcessus(),
-  tirage: RNG | undefined = undefined,
 ): ContexteDeNaissanceDObjet {
   const [classe] = classesDeCarriere(porteur, undefined, cat);
   const domaine = arcaneDomainOf(porteur, cat);
-  return { espece: porteur.species, classe, ...(porteur.size ? { taille: porteur.size } : {}), ...(domaine ? { domaine } : {}), ...(tirage ? { tirage } : {}) };
+  return { espece: porteur.species, classe, ...(porteur.size ? { taille: porteur.size } : {}), ...(domaine ? { domaine } : {}) };
 }
 
 /** L'objet de sorcier `it`, robe ou bâton enchanté, se lie-t-il à un Domaine de Magie ? VDM 12 l.9-11, l.23, l.48 ; CRB 099 l.9 */
@@ -201,8 +197,8 @@ export const seLieAUnDomaine = (it: Pick<ItemInstance, 'trappingId'>, cat: Catal
 export const domaineDeLObjet = (it: Pick<ItemInstance, 'trappingId' | 'spec'>, cat: Catalogue): string | undefined =>
   (seLieAUnDomaine(it, cat) ? it.spec : undefined);
 
-/** Ce que le contexte `contexte` fixe à la naissance de `objet` : son sujet (`sujetALaNaissance`), le contenu d'un grimoire que
- *  son auteur n'écrit pas (`ecrireLeGrimoire`), puis son apparence. */
+/** Ce que le contexte `contexte` fixe à la naissance de `objet` : son destinataire (`objetDuDestinataire`), puis son apparence. Un grimoire
+ *  y naît vierge : qui a un dé l'écrit (`ecrireLeGrimoire`). VDM 12 l.645-653 */
 function deciderALaNaissance<T extends GabaritDObjet>(
   objet: T,
   contexte: ContexteDeNaissanceDObjet | undefined,
@@ -212,7 +208,7 @@ function deciderALaNaissance<T extends GabaritDObjet>(
 ): T {
   const resoudre = resolveTrapping ?? trappingDuCoeurDuCatalogue(cat);
   const ne = contexte ? objetDuDestinataire(objet, contexte, resoudre, cat) : objet;
-  return deciderApparenceALaNaissance(contexte?.tirage ? ecrireLeGrimoire(ne, contexte.tirage, cat) : ne, contexte, resoudre, auteur, cat);
+  return deciderApparenceALaNaissance(ne, contexte, resoudre, auteur, cat);
 }
 
 /** Ce que son destinataire fixe de l'objet `objet`, à sa naissance chez lui ou à la remise d'un achat né sans propriétaire :

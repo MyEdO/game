@@ -35,7 +35,7 @@ import { testerLaTraverseeDeZone } from './combat/triggeredTest';
 import { toucherQuiEntre } from './combat/vortex';
 import { normaliserLesAppuis } from './monde/poseDuDecor';
 import { placerLeCouple } from './monde/spawn';
-import { mountOf } from './mount';
+import { combatGeomOf, mountOf } from './mount';
 import { nomDe } from '../engine/nom';
 import { registreAvecLesFiches } from './monde/sceneNpc';
 import { garanti } from '../lib/garanti';
@@ -209,7 +209,7 @@ export function removeEntity(get: Get, set: SetFn, id: string) {
  *  applique l'`onCross` des zones SANS `crossTest` et journalise (comportement inchangé) ; pour les
  *  zones GATÉES (Forêt d'épines, LDB 48 l.749 : « doit réussir un Test… sans posséder le Talent… »),
  *  route un `test` cadence-aware par le hook — succès → `onCross` sauté, échec → identique à `onCross` ; un vortex touche
- *  qui y entre (`toucherQuiEntre`).
+ *  qui y entre (`toucherQuiEntre`). Chaque corps du couple monté traverse, à l'empreinte de la monture (`combatGeomOf`).
  *  (La Téléportation ne « traverse » pas — apparition — et n'appelle pas ce helper.)
  *  `resolveCaster` résout via la primitive PARTAGÉE `actorIn` (docs/primitives.md, table des primitives — combat
  *  OU groupe) plutôt qu'une fermeture `inBattleId` ad hoc : un lanceur mort/inconscient (`dead`/États)
@@ -224,26 +224,36 @@ export function applyZoneCrossings(get: Get, set: SetFn, mover: Combatant, path:
   if (!battle?.zones?.length || !path.length) return;
   const resolveCaster = (id?: string) => (id ? actorIn(get(), id) : undefined);
   const { forgerUnId, campaignNarratif, catalogue, scene } = get();
-  const lines = crossZones(battle.zones, mover, path, resolveCaster, battleRng(), forgerUnId, objetDuNarratif(campaignNarratif), catalogue, scene, get().gameTime, battle.round);
-  battle.log = prolonger(get(), battle.log, lines.map((l) => ev('etat', l, mover.id)));
-  if (lines.length) bus.emit(EVT.SCENE_DIRTY);
+  const couple = corpsDuCouple(battle, mover);
+  for (const c of couple) {
+    const lines = crossZones(battle.zones, c, path, resolveCaster, battleRng(), forgerUnId, objetDuNarratif(campaignNarratif), catalogue, scene, get().gameTime, battle.round, combatGeomOf(battle, c));
+    battle.log = prolonger(get(), battle.log, lines.map((l) => ev('etat', l, c.id)));
+    if (lines.length) bus.emit(EVT.SCENE_DIRTY);
+  }
   toucherQuiEntre(get, set, mover, path);
-  if (mover.dead || isOutOfAction(mover, catalogue)) return;
-  for (const z of battle.zones) {
-    if (!z.crossTest || !zoneTraversee(z, mover, path, scene, catalogue)) continue;
-    const sansEffet = zoneSansEffetSur(z, mover, catalogue);
+  for (const c of couple) testerLesTraversees(get, set, battle, c, path);
+}
+
+/** Le Test que `c` doit à chaque zone GATÉE (`crossTest`) où sa géométrie de combat passe le long de `path`. LDB 48 l.749 */
+function testerLesTraversees(get: Get, set: SetFn, battle: BattleState, c: Combatant, path: Pt[]): void {
+  const { catalogue, scene } = get();
+  if (c.dead || isOutOfAction(c, catalogue)) return;
+  const corps = combatGeomOf(battle, c);
+  for (const z of battle.zones ?? []) {
+    if (!z.crossTest || !zoneTraversee(z, corps, path, scene, catalogue)) continue;
+    const sansEffet = zoneSansEffetSur(z, c, catalogue);
     if (sansEffet) {
       const b = get().battle;
-      if (b) b.log = prolonger(get(), b.log, [ev('information', entreeDeSansObjet(nomDe(mover), sansEffet), mover.id)]);
+      if (b) b.log = prolonger(get(), b.log, [ev('information', entreeDeSansObjet(nomDe(c), sansEffet), c.id)]);
       continue;
     }
     bus.emit(EVT.SCENE_DIRTY);
-    const caster = resolveCaster(z.casterId) ?? mover;
+    const caster = (z.casterId ? actorIn(get(), z.casterId) : undefined) ?? c;
     const flow: CoreFlow<EffectOp> = {
       kind: 'test', test: z.crossTest, reussite: EMPTY_FLOW,
       echec: z.onCross?.length ? { kind: 'effet', effet: { type: 'ops', ops: z.onCross, on: 'target' } } : EMPTY_FLOW,
     };
     // L'ENTITÉ qui a posé la zone voyage avec le Test : la fenêtre dit ce qui barre le passage (#1262 V2 L6d).
-    testerLaTraverseeDeZone(get, set, mover, caster, z.casterId ?? null, flow, ctxDuPoseur(z, mover, [mover], catalogue));
+    testerLaTraverseeDeZone(get, set, c, caster, z.casterId ?? null, flow, ctxDuPoseur(z, c, [c], catalogue));
   }
 }

@@ -89,9 +89,9 @@ import { reglesIgnorees } from '../../engine/combatFeatures/dispatch';
 import { areGrappling, membreDeLaPrise, voieDEmpoignade } from '../../engine/grapple';
 import { ciblesAPulsion, isFrenzied, sourceCombattant, vise } from '../../engine/psychology';
 import { castInfoIsPrayer, prayerForActionBy, priereFeraitPecher, type FormeDeZdE } from '../../engine/magic';
-import { casesCouvrent, casesDeLaZdE } from './zones';
+import { auDepartDeLaLigne, casesCouvrent, casesDeLaZdE } from './zones';
 import { meilleurePose } from './vortex';
-import { toucheApresSaPose } from '../../engine/spellRange';
+import { ancreDeLaZdE, toucheApresSaPose } from '../../engine/spellRange';
 import { determinationDe } from '../../engine/talentEffects';
 
 // === TRACE DE DÉCISION IA (DEV uniquement, GATÉE) ============================================
@@ -429,7 +429,7 @@ function targetThreat(resolveTrapping: TrappingResolver, enemy: Combatant, hero:
  *  l'étage sur une grille, au même niveau au déplacement libre (`casesDeLaZdE`, comme `castCommitZone`). */
 const couvertureDeLaZdE = (scene: Scene, forme: FormeDeZdE, origine: Pt, visee: Pt, cat: Catalogue): ((c: Combatant) => boolean) => {
   const cases = casesDeLaZdE(forme, origine, visee, undefined, echelleDe(scene));
-  return (c) => casesCouvrent(cases, scene.deplacement === 'libre' ? c : { ...c, pos: c.pos && { x: c.pos.x, y: c.pos.y } }, scene, cat);
+  return (c) => !auDepartDeLaLigne(forme, origine, c) && casesCouvrent(cases, scene.deplacement === 'libre' ? c : { ...c, pos: c.pos && { x: c.pos.x, y: c.pos.y } }, scene, cat);
 };
 
 /**
@@ -1224,7 +1224,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
         const sansCible = ctx(null);
         if (sansCible.landProb <= 0) continue;
         const forme = sp.shape.area;
-        if (forme.kind === 'disque' && toucheApresSaPose(sp.data.effects)) {
+        if (forme.kind === 'disque' && ancreDeLaZdE(sp.data) === 'caster' && toucheApresSaPose(sp.data.effects)) {
           // Ses vortex partent du lanceur, ses groupes se désignent à portée. VDM 02 l.80-81 ; VDM 07 l.465
           const presents = [enemy, ...squad, ...shootableHeroes].filter((c) => c.pos);
           const { valeur } = meilleurePose({ ...enemy, pos }, sp.data, forme.rayon, presents, (c) => (sp.range == null || distanceEntre(echelleDe(scene), pos, c.pos!) <= sp.range) && losAt(c.pos!), scene, sansCible, cat);

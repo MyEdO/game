@@ -5,6 +5,7 @@ import { rollDice, type RNG } from '../engine/dice';
 import { sommeTiree } from '../engine/possessionGrants';
 import { buildInventory, contexteDeNaissanceDObjet } from '../engine/items';
 import type { ItemInstance } from '../engine/types';
+import { ecrireLesGrimoires } from '../engine/grimoire';
 import { heroDeFiche } from '../engine/heroDeFiche';
 import type { FabriqueDId } from '../engine/fabriqueDId';
 import { idDuPretire } from '../lib/idDeHerosDuRoster';
@@ -14,7 +15,9 @@ import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset }
 
 /** Le héros de la fiche de héros `d` sous l'identité `identite` (`heroDeFiche`). */
 export function heroDeLaFiche(d: FicheDeHerosEcrite, identite: IdentiteDeLaFiche, idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus()): Combatant {
-  return heroDeFiche({ ...partDeLaFiche(d), ...identite }, idNeuf, cat);
+  const hero = heroDeFiche({ ...partDeLaFiche(d), ...identite }, idNeuf, cat);
+  ecrireLesGrimoires(hero, cat);
+  return hero;
 }
 
 /** L'identité imprimée du prétiré `d`. */

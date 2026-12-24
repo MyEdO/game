@@ -220,6 +220,7 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
     case 'narration': return e.nombre === undefined ? e.texte : t('op.nombreNarratif', { text: e.texte, n: e.nombre });
     case 'zone':
       if (e.issue === 'dissipee') return t('journal.zone.dissipee', { zone: libelleDeLaSource(e.zone) });
+      if (e.issue === 'tombee') return t('journal.zone.tombee', { zone: libelleDeLaSource(e.zone) });
       if (e.issue === 'deplacee') return e.deplacement
         ? t('journal.zone.deplacee', { zone: libelleDeLaSource(e.zone), cap: libelleDeValeur(dir8Schema, e.deplacement.cap), metres: e.deplacement.metres })
         : t('journal.zone.surPlace', { zone: libelleDeLaSource(e.zone) });

@@ -23,6 +23,15 @@ export function vortexDuSort(effects: unknown): VortexDeclare | undefined {
   return undefined;
 }
 
+/** La chute déclarée d'une zone (op `zone`). LDB 48 l.137 */
+export type ChuteDeclaree = NonNullable<Extract<GameOp, { op: 'zone' }>['chute']>;
+
+/** La chute que posent les effets `effects` d'un Sort, s'il en pose une. LDB 48 l.137 ; VDM 07 l.285 */
+export function chuteDuSort(effects: unknown): ChuteDeclaree | undefined {
+  for (const o of opsRetenues(effects, (n) => n.op === 'zone' && n.chute !== undefined)) return o.chute as ChuteDeclaree;
+  return undefined;
+}
+
 /** La répartition des effets `effects` d'un Sort qui désigne les cibles de ses Zones d'Effet : celle sans effets propres.
  *  VDM 07 l.465 */
 export function groupesDuSort(effects: unknown): NoeudDeRepartition | undefined {
@@ -30,9 +39,9 @@ export function groupesDuSort(effects: unknown): NoeudDeRepartition | undefined 
   return undefined;
 }
 
-/** Les effets `effects` d'un Sort touchent-ils ce que couvrent des zones posées une fois le Sort lancé : ses vortex ou ses
- *  groupes ? VDM 02 l.80 ; VDM 07 l.465 */
-export const toucheApresSaPose = (effects: unknown): boolean => !!(vortexDuSort(effects) ?? groupesDuSort(effects));
+/** Les effets `effects` d'un Sort touchent-ils ce que couvrent des zones posées une fois le Sort lancé : ses vortex, ses
+ *  groupes ou sa chute ? VDM 02 l.80 ; VDM 07 l.465 ; LDB 48 l.137 */
+export const toucheApresSaPose = (effects: unknown): boolean => !!(vortexDuSort(effects) ?? groupesDuSort(effects) ?? chuteDuSort(effects));
 
 /** Le `choix` que le lanceur tranche une fois, au lancement : la racine de ses effets, ou l'étape de cette racine dont une
  *  option pose les zones du Sort ; `sous` : les effets du Sort sous l'option de Flow `flow`. VDM 09 l.311 ; VDM 07 l.465 */
@@ -49,7 +58,7 @@ export function choixDuLancement<E>(effects: Flow<E> | null | undefined): { noeu
  *  lanceur, et des groupes se désignent une fois le Sort lancé. VDM 02 l.80 ; VDM 07 l.465 */
 export function ancreDeLaZdE({ range, target, effects }: { range?: SpellRange | null | undefined; target?: SpellTarget | null | undefined; effects?: unknown }): 'point' | 'caster' | 'target' | undefined {
   if (target?.kind !== 'area') return undefined;
-  if (toucheApresSaPose(effects)) return 'caster';
+  if (vortexDuSort(effects) ?? groupesDuSort(effects)) return 'caster';
   // Une ligne part du lanceur, Portée « Vous » comprise : sa visée en donne la direction. LRCC 23 l.191, l.381
   if (target.span === 'ligne-largeur' || target.span === 'ligne-longueur') return 'point';
   return target.anchor ?? (range?.kind === 'self' ? 'caster' : 'point');

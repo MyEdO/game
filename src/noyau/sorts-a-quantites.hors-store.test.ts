@@ -75,10 +75,6 @@ describe('Le journal dit la quantité obtenue', () => {
     expect(nombres('edifice-illumine', 'un nombre de Dégâts')).toEqual([6]);
   });
 
-  it('Comète de Cassandora : (Bonus d’Initiative) mètres par DR du Test de Perception, dit une fois par lancer sur deux occupants', () => {
-    expect(nombres('comete-de-cassandora', 'nombre de mètres')).toEqual([4, 4]);
-  });
-
   it('Feu spirituel : 1 point de Corruption, un de plus tous les 2 DR', () => {
     const { effects } = sort('feu-spirituel') as unknown as { effects: { etapes: [{ echec: { effet: { ops: GameOp[] } } }] } };
     const gagnee = (drDOption: number) => {

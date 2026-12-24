@@ -274,7 +274,7 @@ import { dettesPayees } from '../engine/dettes';
 import { campOf } from '../engine/relations';
 import { appliquerLesOps, applyOps, entreeSansObjet, gelerOpsCtx, reussiteSansObjet, type GameOp, type OpsCtx, type OpsCtxGele } from '../engine/ops';
 import { issueDeMarge, issueDeTest, type IssueDeTest } from '../engine/issueDeTest';
-import { ecrireLesGrimoires } from '../engine/grimoire';
+import { ecrireLeGrimoire, ecrireLesGrimoires } from '../engine/grimoire';
 import { crochetsDeCorruption } from './corruptionFlow';
 import { jouerLIssueDuTest } from './triggeredEffects';
 import { applyMiscast } from './combatFlow';
@@ -821,8 +821,9 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
     const source = { entite: { kind: 'activite', id: activiteDeLEdition(hero, 'commande', cat).id } } as const;
     const unit = catalogEntryOf(o.articleId, cat)?.unit;
     if (unit) { unitesLivrees.push({ hero, unit, source }); continue; }
-    const it = itemFromTrappingById(o.articleId, get().forgerUnId, undefined, contexteDeNaissanceDObjet(hero, cat, battleRng()), cat);
-    if (it) {
+    const ne = itemFromTrappingById(o.articleId, get().forgerUnId, undefined, contexteDeNaissanceDObjet(hero, cat), cat);
+    if (ne) {
+      const it = ecrireLeGrimoire(ne, battleRng(), cat);
       recevoirLObjet(hero, it, cat);
       lines.push(entreeDeFait(hero, faitDePossession(hero, objetPossede(it, cat), unitesDeLObjet(it)), source));
     }
@@ -1230,9 +1231,10 @@ function naitreLOuvrage(get: Get, h: Combatant, activite: EffectSource | undefin
   const t = entreeDe('trappings', trappingId, cat);
   const deForce = composant?.prisDeForce ? t?.fabrication?.composant?.prisDeForce ?? [] : [];
   const qualities = [...atouts, ...defauts, ...deForce].flatMap((id) => { const q = entreeDe('qualities', id, cat); return q ? [{ id: q.id }] : []; });
-  const objet = objetDeLOuvrage({ id: trappingId, spec, qualities }, h, get().forgerUnId, cat, battleRng());
+  const ne = objetDeLOuvrage({ id: trappingId, spec, qualities }, h, get().forgerUnId, cat);
   h.craft = undefined;
-  if (!objet) return undefined;
+  if (!ne) return undefined;
+  const objet = ecrireLeGrimoire(ne, battleRng(), cat);
   if (t?.preparation && composant) objet.preparee = { le: get().gameTime, etat: composant.etat };
   return { objet, ligne: recevoirLOuvrage(h, objet, activite, cat) };
 }

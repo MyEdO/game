@@ -8,7 +8,7 @@
  * (apparition — exempte d'onCross).
  */
 import type { FabriqueDId } from '../../engine/fabriqueDId';
-import type { VortexDeclare } from '../../engine/spellRange';
+import type { ChuteDeclaree, VortexDeclare } from '../../engine/spellRange';
 import { DIR8_DELTA, type Dir8 } from '../../geometry/dir8';
 import type { LancerDuSort } from '../pendings';
 import { debordDuCorps, footprintChebyshev, footprintN, occupiesTile, rayonDuCorps, type Corps } from './footprint';
@@ -47,7 +47,7 @@ export type PartDeZone = PiedPose & { forme?: FormeDeZdE; vers?: Pt };
 export interface BattleZone {
   /** id STABLE de la zone authoree (`SceneEffectZone.id`), propage par `sceneZonesToBattle` — identite
    *  de la zone la ou `label` est de l'AFFICHAGE (#598). Absent = zone creee au RUNTIME (op `zone`
-   *  d'un sort), sauf un vortex, que ses etapes designent : les consommateurs retombent sur la position dans `battle.zones`, jamais sur le libelle. */
+   *  d'un sort), sauf un vortex et une chute, que leurs etapes designent : les consommateurs retombent sur la position dans `battle.zones`, jamais sur le libelle. */
   id?: string;
   label: string;
   tiles: PartDeZone[];
@@ -98,6 +98,18 @@ export interface BattleZone {
   rendu?: { id: string };
   /** Ce qui déplace la zone et ce qu'elle fait à ce qu'elle balaie. VDM 02 l.70-97 */
   vortex?: VortexDeZone;
+  /** Ce qui la fait tomber et ce qu'elle fait alors à ce qu'elle couvre. LDB 48 l.137 ; VDM 07 l.285 */
+  chute?: ChuteDeZone;
+}
+
+/** Une zone qui attend : son centre et son rayon dans l'unité du plan, le Round à la fin duquel elle tombe, la chute que son op déclare et le
+ *  lancer qui touche ceux qu'elle couvre. LDB 48 l.137 ; VDM 07 l.285 */
+export interface ChuteDeZone {
+  centre: Pt;
+  rayon: number;
+  auRound: number;
+  declaree: ChuteDeclaree;
+  lancer: LancerDuSort;
 }
 
 /** Un vortex posé : son centre et son rayon dans l'unité du plan, le Round de son dernier déplacement, le mouvement que son op déclare et le
@@ -115,7 +127,7 @@ export interface VortexDeZone {
 }
 
 /** Le point à `n` unités de `depart` vers `cap`, à son étage : des pas sur une grille, la distance réelle à une échelle continue. */
-const aPasVers = (depart: Pt, cap: Dir8, n: number, echelle: Echelle): Pt => {
+export const aPasVers = (depart: Pt, cap: Dir8, n: number, echelle: Echelle): Pt => {
   const { gx, gy } = DIR8_DELTA[cap];
   const pas = estContinue(echelle) ? n / Math.hypot(gx, gy) : n;
   return { ...ancreDePart(depart), x: depart.x + pas * gx, y: depart.y + pas * gy };
@@ -314,6 +326,10 @@ export function casesDeLaZdE(forme: FormeDeZdE, origine: PiedPose, visee: PiedPo
   return out;
 }
 
+/** Le corps `c` se tient-il au départ `origine` de la ligne `forme`, qui commence devant lui ? LDB 47 l.28 */
+export const auDepartDeLaLigne = (forme: FormeDeZdE, origine: Pt, c: CorpsDeZone): boolean =>
+  forme.kind === 'ligne' && c.pos?.x === origine.x && c.pos.y === origine.y;
+
 /** Dimensions de la carte (`Scene.dimensions`) — porteuses de la BORNE des zones. */
 export type MapDims = { w: number; h: number };
 
@@ -417,13 +433,13 @@ export function wallTiles(from: PiedPose, center: PiedPose, lengthTiles: number,
   return out;
 }
 
-/** L'entrée du journal du déplacement de la zone `z`, de `metres` vers `cap`, `null` sur place. VDM 02 l.81-97 */
+/** L'entrée du journal du déplacement de la zone `z`, de `metres` vers `cap`, `null` sur place. VDM 02 l.81-97 ; LDB 48 l.137 */
 export const entreeDeDeplacement = (z: BattleZone, cap: Dir8 | null, metres: number): EntreeDuJournal =>
   ({ sorte: 'zone', zone: sourceDuLot(z), issue: 'deplacee', deplacement: cap && { cap, metres } });
 
-/** L'entrée du journal de la zone `z` posée ou dissipée. */
-export const entreeDeZone = (z: BattleZone, issue: 'posee' | 'dissipee'): EntreeDuJournal =>
-  issue === 'dissipee'
+/** L'entrée du journal de la zone `z` posée, dissipée ou tombée. */
+export const entreeDeZone = (z: BattleZone, issue: 'posee' | 'dissipee' | 'tombee'): EntreeDuJournal =>
+  issue !== 'posee'
     ? { sorte: 'zone', zone: sourceDuLot(z), issue }
     : { sorte: 'zone', zone: sourceDuLot(z), issue, rounds: z.rounds, ...(z.blocksLoS ? { bloqueLaVue: true } : {}) };
 
@@ -442,7 +458,7 @@ export const ctxDuPoseur = (z: BattleZone, vise: Combatant, presents: Combatant[
   ...(z.drDIncantation === undefined ? {} : { drDIncantation: spellSLFor(z.drDIncantation, vise, zoneTalentSpellDRMod(presents, cat), cat) }),
 });
 
-/** Traversée : applique l'`onCross` de chaque zone où le corps passe le long du CHEMIN (`zoneTraversee`) —
+/** Traversée : applique l'`onCross` de chaque zone où `corps`, `mover` à défaut, passe le long du CHEMIN (`zoneTraversee`) —
  *  UNE application par zone et par déplacement (« quiconque traverse le mur »). Zones GATÉES par
  *  un `crossTest` (Forêt d'épines) sont SAUTÉES ici (fonction PURE, sans accès get/set) — résolues
  *  cadence-aware par `applyZoneCrossings` (combatPlacement.ts), seule couture qui les traite. */
@@ -458,12 +474,13 @@ export function crossZones(
   scene: Scene | null = null,
   now?: number,
   round?: number,
+  corps: CorpsDeZone = mover,
 ): EntreeDuJournal[] {
   const lines: EntreeDuJournal[] = [];
   if (mover.dead || isOutOfAction(mover)) return lines;
   for (const z of zones ?? []) {
     if (!z.onCross?.length || z.crossTest || !zoneTargets(z, mover, cat)) continue;
-    if (!zoneTraversee(z, mover, path, scene, cat)) continue;
+    if (!zoneTraversee(z, corps, path, scene, cat)) continue;
     const sansEffet = zoneSansEffetSur(z, mover, cat);
     if (sansEffet) { lines.push(entreeDeSansObjet(nomDe(mover), sansEffet)); continue; }
     lines.push(...applyOps(mover, z.onCross, { idNeuf, caster: resolveCaster(z.casterId), auteurId: z.casterId ?? null, rng, ...ctxDuPoseur(z, mover, [mover], cat), resolveTrapping, catalogue: cat, now, round }));

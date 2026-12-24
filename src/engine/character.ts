@@ -606,7 +606,7 @@ export function createHero(opts: CreateHeroOptions, cat: Catalogue = catalogueDu
   const refs = resolveTrappingChoices([...dotationsDuHeros(opts.careerId, niveau, cat), ...enSus], trappingChoices ?? {}, cat).map(({ ref }) => ref);
   const fluxDesPossessions = fluxDeCreation(opts.seed, 'possessions');
 
-  return batirLeHeros({
+  const hero = batirLeHeros({
     ...choix,
     espece,
     characteristics,
@@ -620,6 +620,8 @@ export function createHero(opts: CreateHeroOptions, cat: Catalogue = catalogueDu
     // LDB 07 l.124, l.137
     franchir: (hero) => { for (const l of levels.filter((x) => x.level < niveau)) acheverLeNiveau(hero, espece, opts.careerId, levels, l, opts.seed, cat); },
   }, cat);
+  ecrireLesGrimoires(hero, cat);
+  return hero;
 }
 
 /** Le héros de Niveau 1 des seuls choix posés `choix`, sans aucun dé : un choix absent reste vide. #7158 ; #6127 */
@@ -875,7 +877,6 @@ export function assemblerLeHeros(r: HerosResolu, cat: Catalogue = catalogueDuPro
   const appris = r.spells.filter((id) => !(hero.spells ?? []).includes(id));
   if (appris.length) hero.spells = [...(hero.spells ?? []), ...appris];
 
-  ecrireLesGrimoires(hero, cat);
   recomputeLoadout(hero, cat); // dérive weapons/armure/encombrement ; auto-génère le loadout par défaut (Mêlée/Distance)
   // LDB 85 l.245 ; #6003
   const idDeMutation = mutationsAtSpawn(variante, cat)[0]?.mutationId;

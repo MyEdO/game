@@ -5444,21 +5444,20 @@
             "on": "caster",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Comète de Cassandora : À la fin du prochain Round, effectuez un Test de Perception Accessible (+20)."
-              },
-              {
-                "op": "narrative",
-                "text": "Comète de Cassandora : Pour chaque +DR que vous obtenez, vous pouvez déplacer le point cible d'un nombre de mètres égal à votre Bonus d'Initiative",
-                "nombre": {
-                  "bonusOf": "initiative"
-                }
-              },
-              {
-                "op": "narrative",
-                "text": "Comète de Cassandora : Pour chaque -DR, le MJ déplacera le point cible dans une direction aléatoire d'un nombre de mètres égal au Bonus d'Initiative",
-                "nombre": {
-                  "bonusOf": "initiative"
+                "op": "zone",
+                "shape": "disc",
+                "chute": {
+                  "apres": 1,
+                  "test": {
+                    "skill": {
+                      "id": "perception"
+                    },
+                    "difficulty": "accessible"
+                  },
+                  "metresParDR": {
+                    "bonusOf": "initiative"
+                  },
+                  "maison": "Un lanceur hors de combat ne fait pas le Test : la comète tombe au point choisi."
                 }
               }
             ]
@@ -25344,15 +25343,7 @@
                   },
                   {
                     "op": "narrative",
-                    "text": "Contact doré : Après avoir lancé ce Sort, la prochaine créature vivante que vous touchez se transforme en statue dorée."
-                  },
-                  {
-                    "op": "narrative",
-                    "text": "Contact doré : Sous forme de statue, la cible ne peut pas voir, entendre ou sentir quoi que ce soit"
-                  },
-                  {
-                    "op": "narrative",
-                    "text": "Contact doré : La cible est considérée comme ayant un Bonus d'Endurance de 10, mais elle subit des Blessures normalement. Si elle en reçoit, le Sort prend immédiatement fin."
+                    "text": "Globe doré de Gehenna : Les cibles à l'intérieur de la Zone d'Effet sont impactées comme si elles l'étaient avec le Sort Contact doré (voir plus haut)."
                   }
                 ]
               }
@@ -25371,6 +25362,23 @@
                 "vortex": {
                   "mouvements": {
                     "id": "vdm-mouvements-du-vortex"
+                  },
+                  "duree": {
+                    "kind": "clock",
+                    "value": {
+                      "times": {
+                        "of": {
+                          "charOf": "force-mentale"
+                        },
+                        "factor": {
+                          "dice": {
+                            "n": 1,
+                            "sides": 10
+                          }
+                        }
+                      }
+                    },
+                    "unit": "minutes"
                   }
                 }
               }

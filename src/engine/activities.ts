@@ -938,8 +938,8 @@ export const viseUnGroupe = (t: Pick<TrappingData, 'specsSource' | 'artefact'> |
 
 /** L'objet que rend la création de l'ouvrage `ref` par ou pour `h` : l'objet du catalogue, et d'un artefact les unités qu'elle
  *  produit, celles de sa fiche ou de son genre. ADE II 04 l.28, l.497 */
-export function objetDeLOuvrage(ref: Extract<TrappingRef, { id: string; type?: never }>, h: Combatant, idNeuf: FabriqueDId, cat: Catalogue, tirage: RNG | undefined = undefined): ItemInstance | null {
-  const objet = itemFromTrappingRef(ref, idNeuf, undefined, contexteDeNaissanceDObjet(h, cat, tirage), cat);
+export function objetDeLOuvrage(ref: Extract<TrappingRef, { id: string; type?: never }>, h: Combatant, idNeuf: FabriqueDId, cat: Catalogue): ItemInstance | null {
+  const objet = itemFromTrappingRef(ref, idNeuf, undefined, contexteDeNaissanceDObjet(h, cat), cat);
   const t = entreeDe('trappings', ref.id, cat);
   const unites = t && estUnArtefact(t, (ref.qualities ?? []).map((q) => q.id), cat) ? t.fabrication?.unites ?? genreDArtefactDe(t, cat)?.unites : undefined;
   return objet && unites !== undefined ? { ...objet, qty: unites } : objet;

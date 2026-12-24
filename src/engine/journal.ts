@@ -846,7 +846,9 @@ export type EntreeDuJournal = HabitCommun & (
    *  `bloqueLaVue`, une zone qui coupe les Lignes de vue. LDB 47 l.15, l.28 ; LDB 85 l.329 */
   | { sorte: 'zone'; zone: SourceDuFait; issue: 'posee'; rounds: number; bloqueLaVue?: true }
   | { sorte: 'zone'; zone: SourceDuFait; issue: 'dissipee' }
-  /** Le déplacement d'un vortex, `null` : sur place. VDM 02 l.81-97 */
+  /** La chute d'une zone qui attendait. LDB 48 l.137 */
+  | { sorte: 'zone'; zone: SourceDuFait; issue: 'tombee' }
+  /** Le déplacement d'une zone, `null` : sur place. VDM 02 l.81-97 ; LDB 48 l.137 */
   | { sorte: 'zone'; zone: SourceDuFait; issue: 'deplacee'; deplacement: { cap: Dir8; metres: number } | null }
   /** Le geste `geste` que joue `acteur`, `null` : le groupe. */
   | { sorte: 'geste'; acteur: Designe | null; geste: GesteJoue }
