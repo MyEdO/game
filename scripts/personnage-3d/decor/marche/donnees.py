@@ -97,8 +97,8 @@ ETALS = {
         "paniers": ((-1.9, 1.62, 0.0, 0.26, 0.34, "pomme", 0.05), (1.9, 1.6, 0.0, 0.28, 0.36, "pain", 0.08), (-1.3, -0.6, 0.0, 0.32, 0.5, "pain", 0.09))},
 }
 # Nappe : ce qu'elle laisse voir du pied (m), son épaisseur, le creux d'un pli au bas (m), ses plis par face longue et courte.
-NAPPE = {"table": 0, "plateau": 1, "pied": 0.32, "epais": 0.012, "creux": 0.055, "plis": (7, 3), "pas": 6, "cageot": (0.56, 0.02, 0.4, 0.5, "pomme", 0.05),
-         "panier": (-0.55, 0.02, 0.21, 0.2, "pain", 0.05), "meules": ((0.2, 0.12, 0.15, 0.09, 2),),
+NAPPE = {"table": 0, "plateau": 1, "pied": 0.32, "epais": 0.012, "creux": 0.055, "plis": (7, 3), "pas": 6, "cageot": (0.56, 0.02, 0.4, 0.42, "pomme", 0.042),
+         "panier": (-0.55, 0.02, 0.21, 0.13, "pain", 0.042), "meules": ((0.2, 0.12, 0.15, 0.09, 2),),
          "pots": ((-0.18, -0.1, True, "cruche", 0.1, 0.3, "gres"), (0.02, -0.14, True, "cruche", 0.075, 0.22, "gres"), (-0.12, 0.2, True, "bol", 0.09, 0.07, "gres")), "pains": ()}
 CHAPELET = {"rayon": 0.02, "maillon": 0.13, "creux": 0.16, "sous": 0.16}
 TENTURE = {"large": 0.62, "haut": 0.95, "plis": 4}
