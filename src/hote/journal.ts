@@ -210,7 +210,7 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
     case 'etendu': return texteDeLEtendu(e);
     case 'sansObjet': return humanizeSansObjet(e.raison, e.nom);
     case 'differe': {
-      const fait = texteDuFait(e.fait, e.nom);
+      const fait = texteDuFait(e.fait, e.nom, e.source);
       if (fait === null) return null;
       return typeof e.echeance === 'object'
         ? t('journal.differe.jours', { n: e.echeance.jours, s: pluriel(e.echeance.jours), fait })

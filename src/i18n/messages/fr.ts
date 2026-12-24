@@ -5485,6 +5485,7 @@ export const fr = {
   // LDB 23 l.182, l.191 ; CRB 048 l.188
   'journal.differe.cloture': 'À la clôture de l’interlude : {fait}',
   'journal.differe.prochainInterlude': 'Au prochain interlude : {fait}',
+  'journal.differe.prochaineScene': 'À la prochaine scène : {fait}',
   'journal.differe.jours': 'Dans {n} jour{s} : {fait}',
   // #4574 — geste annoncé (`GesteJoue`, `texteDuGeste`)
   'journal.geste.leGroupe': 'Le groupe',

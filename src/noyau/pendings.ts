@@ -1680,8 +1680,8 @@ export type Cloture =
   | { verbe: 'poursuivreLOperation' }
   /** Le dénouement de la poursuite d'une scène : la rencontre `encounter` s'ouvre aux poursuivis rejoints. LDB 15 l.94 */
   | { verbe: 'ouvrirLaRencontre'; encounter: string; verdict: VerdictDePoursuite }
-  /** L'op `summon` hostile que `casterId` a subie hors combat, une fois son geste résolu (`summonFlow.ts`). LDB 40 l.76, l.87 */
-  | { verbe: 'ouvrirLInvocation'; casterId: string; op: import('./summonFlow').Summon; opts: Omit<import('./summonFlow').SummonOpts, 'rng'> }
+  /** L'op `summon` hostile que `casterId` a subie hors de la rencontre, une fois son geste résolu (`summonFlow.ts`). LDB 40 l.76, l.87 */
+  | { verbe: 'ouvrirLInvocation'; casterId: string; op: import('./summonFlow').Summon; opts: import('../engine/types').PorteeDInvocation }
   /** Le dénouement de la poursuite des héros sans rencontre : chacun de ceux qui sont rejoints subit `ops`. Salzenmund 65 l.66 */
   | { verbe: 'subirLeRattrapage'; ops: GameOp[]; verdict: VerdictDePoursuite }
   /** Le dénouement de la poursuite d'un camp qui a fui le combat (`poursuiteDuCombat.ts`). LDB 15 l.94 ; AA 10 l.422-434 */

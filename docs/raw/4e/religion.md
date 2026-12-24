@@ -263,7 +263,7 @@ Le MJ peut aussi utiliser la table ou y piocher des résultats chaque fois qu'un
 | 146–150 | **Je te chasse** : votre dieu vous abandonne. Vous perdez les Talents *Béni* et *Invocation* de façon permanente, et toutes les Améliorations de Prière. De plus, tous les fidèles de votre dieu sont automatiquement informés de votre situation : tous les Tests pour interagir avec eux sont automatiquement *Très difficile (−30)*, et ne peuvent être modifiés positivement. |
 | 151+ | **Appelé à rendre des comptes** : vous êtes convoqué devant votre dieu pour affronter le jugement dernier. À moins que vous n'ayez des Points de Destin, vous ne reviendrez jamais. Si vous dépensez un Point de Destin, vous êtes renvoyé à un moment choisi par le MJ, et vous subissez également les effets de *Je te chasse* (ci-dessus). |
 
-**Note d'implémentation** : l'entrée 81–87 possède un palier d'échec aggravé (−4 DR ou moins → État *Inconscient*), codé dans `miscast.ts` comme `MiscastEntry.fumbleThreshold`. `LDB 40 l.93-95`.
+**Note d'implémentation** : l'entrée 81–87 possède un palier d'échec aggravé (−4 DR ou moins → État *Inconscient*), porté par le palier `test.onFailHard` de la rangée `colere-purifier-la-chair` (`src/data/miscast.json`). `LDB 40 l.93-95`.
 
 ---
 
@@ -467,4 +467,4 @@ SEULE RÉSERVE (non bloquante, à laisser tel quel) : dans le « Voir aussi » d
 - Commandements de chaque culte — ch. 26-39 (un fichier par culte ou catalogue unique).
 
 **Écarts code identifiés** :
-- Toutes les rangées de la Colère se jouent. Hors combat, 88 et 141-145 n'ont aucune rencontre où placer leurs créatures, et le journal le dit.
+- Toutes les rangées de la Colère se jouent. Hors combat, les créatures de 88 et de 141-145 ouvrent leur combat dans la scène où se tient le groupe ; en route, en intermède ou à l'écran d'un lieu, elles attendent la première scène où il se tient avec le prêtre (valeur maison des deux rangées, `src/data/miscast.json` ; `ouvrirLInvocation`, `src/noyau/summonFlow.ts`).

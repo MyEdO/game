@@ -2,13 +2,20 @@
  *  qui répondent, le Trait psychologique au choix, le jugement dernier. LDB 40 l.59, l.71, l.76, l.83, l.87, l.89 ;
  *  MyEdO/game#7680 */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ENTREES_DU_BANC, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { avecLaPosition, membreParId } from './compagnies';
+import { creerPartie } from './partie';
+import { pratiquer, tirerSansEffet } from './interlude.testkit';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { avanceEtapeCascade, draineEtapes, poseSurDeNonTombe } from './cascade.testkit';
 import { gestesDeRachat } from './combatSlice';
 import { buildAiInput, checkBattleOver, TABLES } from './combatFlow';
 import { jouerLIssueDuTest } from './triggeredEffects';
 import { emptyScene } from './monde/scene';
 import { applySummon } from './summonFlow';
+import { sceneAuxAdversaires } from './bandeDeRencontre';
+import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
 import { chooseEnemyAction } from './monde/ai';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
@@ -164,6 +171,21 @@ describe('ce qui répond à la Prière en combat (LDB 40 l.76, l.87)', () => {
 
 describe('ce qui répond à la Prière hors combat ouvre un combat dans la scène (LDB 40 l.76, l.87)', () => {
   const PNJ = { id: 'badaud', kind: 'personnage' as const, pos: { x: 2, y: 2 }, creature: { id: 'mutant' } };
+  const DEMONETTE = { creature: { id: 'demonette-de-slaanesh' }, count: 1, allyOfCaster: false } as const;
+  const appeler = () => TABLES.clotures.ouvrirLInvocation(g, banc.setState, { verbe: 'ouvrirLInvocation', casterId: 'h', op: DEMONETTE, opts: {} });
+  const reprendreLaSave = () => {
+    const lue = lireSave(exporterLaSauvegarde(snapshotSave(g(), '2026-12-24T00:00:00.000Z')), null, CAT);
+    if (typeof lue === 'string') throw new Error(lue);
+    banc = ouvrirLeBanc({ catalogue: CAT });
+    banc.setState(chargerLaSave(lue, CAT).etat);
+  };
+  const vaincre = () => {
+    for (const c of renforts()) c.dead = true;
+    banc.setState({ battle: { ...g().battle! } });
+    checkBattleOver(g, banc.setState);
+    draineEtapes(g);
+    g().fenetreFermer('victoire');
+  };
   const enExploration = (dieu: string) => {
     horsCombat(pretre(dieu));
     banc.setState({ scene: { ...g().scene!, entities: [PNJ] } });
@@ -193,12 +215,7 @@ describe('ce qui répond à la Prière hors combat ouvre un combat dans la scèn
     expect([s.creatureId, s.kind, s.traits!.some((t) => t.id === 'magique'), s.summon?.byId]).toEqual([serviteurDe('ulric', CAT), 'ennemi', true, 'h']);
     expect(s.psychState).toMatchObject([{ type: 'haine', active: true, cible: ciblePsy.individu('h') }]);
     expect(loinDuPretre(s)).toBeGreaterThan(5);
-    s.dead = true;
-    banc.setState({ battle: { ...g().battle! } });
-    checkBattleOver(g, banc.setState);
-    draineEtapes(g);
-    expect(g().battle!.over).toBe('victoire');
-    g().fenetreFermer('victoire');
+    vaincre();
     expect(g().battle).toBeNull();
     g().avancerLeTemps(60);
     expect([g().battle, g().mode]).toEqual([null, 'exploration']);
@@ -214,10 +231,7 @@ describe('ce qui répond à la Prière hors combat ouvre un combat dans la scèn
     }
     expect(g().battle).toBeNull();
     expect(JSON.stringify(g().pendingCascade)).toContain('ouvrirLInvocation');
-    const lue = lireSave(exporterLaSauvegarde(snapshotSave(g(), '2026-12-24T00:00:00.000Z')), null, CAT);
-    if (typeof lue === 'string') throw new Error(lue);
-    banc = ouvrirLeBanc({ catalogue: CAT });
-    banc.setState(chargerLaSave(lue, CAT).etat);
+    reprendreLaSave();
     expect(g().battle).toBeNull();
     draineEtapes(g);
     expect(renforts().length).toBeGreaterThan(0);
@@ -227,8 +241,7 @@ describe('ce qui répond à la Prière hors combat ouvre un combat dans la scèn
 
   it('tout appel hostile du groupe ouvre ce combat, sous la durée de son sort ; un second du même geste le rejoint', () => {
     enExploration('sigmar');
-    const demonette = { creature: { id: 'demonette-de-slaanesh' }, count: 1, allyOfCaster: false } as const;
-    for (let i = 0; i < 2; i++) TABLES.clotures.ouvrirLInvocation(g, banc.setState, { verbe: 'ouvrirLInvocation', casterId: 'h', op: demonette, opts: { rounds: 3 } });
+    for (let i = 0; i < 2; i++) TABLES.clotures.ouvrirLInvocation(g, banc.setState, { verbe: 'ouvrirLInvocation', casterId: 'h', op: DEMONETTE, opts: { rounds: 3 } });
     expect(renforts().map((c) => [c.creatureId, c.kind, c.summon!.expiresAtRound])).toEqual(Array(2).fill(['demonette-de-slaanesh', 'ennemi', 4]));
     expect(new Set(g().battle!.combatants.map((c) => c.id)).size).toBe(3);
     sceneIntacte();
@@ -247,7 +260,7 @@ describe('ce qui répond à la Prière hors combat ouvre un combat dans la scèn
 
   it('celui qu’elle vise parti, l’invocation est perdue et le journal le dit', () => {
     enExploration('sigmar');
-    TABLES.clotures.ouvrirLInvocation(g, banc.setState, { verbe: 'ouvrirLInvocation', casterId: 'parti', op: { creature: { id: 'demonette-de-slaanesh' }, count: 1, allyOfCaster: false }, opts: {} });
+    TABLES.clotures.ouvrirLInvocation(g, banc.setState, { verbe: 'ouvrirLInvocation', casterId: 'parti', op: DEMONETTE, opts: {} });
     expect([g().battle, g().journal.slice(-1)]).toMatchObject([null, [{ sorte: 'consequencePerdue', absent: 'cible' }]]);
   });
 
@@ -257,14 +270,139 @@ describe('ce qui répond à la Prière hors combat ouvre un combat dans la scèn
     expect(g().battle).toBeNull();
   });
 
-  it('en route ou en intermède, le groupe n’est dans aucune scène : le journal dit qu’il n’y a pas de rencontre', () => {
+  it('le groupe entier Inconscient : le combat s’ouvre, et se perd', () => {
     enExploration('sigmar');
-    banc.setState({ enSceneDepuis: null });
-    subir(88);
-    expect(g().battle).toBeNull();
-    expect(JSON.stringify(g().journal)).toContain('invocationHorsRencontre');
+    banc.setState({ party: [pretre('sigmar', { conditions: [{ id: 'inconscient', value: 1 }] })] });
+    appeler();
+    expect(g().battle!.over).toBeFalsy();
+    g().fenetreValider('debutDuRound');
+    banc.reprendreTout();
+    expect(g().battle?.over).toBe('defaite');
+  });
+
+  it('sauvé en plein combat, il se gagne après la reprise, et la Colère suivante en ouvre un autre', () => {
+    enExploration('sigmar');
+    appeler();
+    reprendreLaSave();
+    vaincre();
+    expect([g().battle, g().mode]).toEqual([null, 'exploration']);
+    sceneIntacte();
+    appeler();
+    expect(renforts()).toHaveLength(1);
+    expect(g().battle!.over).toBeFalsy();
     sceneIntacte();
   });
+
+  /** Joue `geste` par une partie ouverte sur l'état du banc, dont le banc reprend l'état. */
+  const parLaPartie = (geste: (p: ReturnType<typeof creerPartie>) => void) => {
+    const partie = creerPartie(g(), { ...ENTREES_DU_BANC, catalogue: CAT, desFixes: true });
+    let etat;
+    try { geste(partie); etat = partie.etat(); } finally { partie.fermer(); }
+    banc = ouvrirLeBanc({ catalogue: CAT, etat: structuredClone(Object.fromEntries(Object.entries(etat).filter(([, v]) => typeof v !== 'function'))) });
+  };
+  const entrer = () => parLaPartie((p) => { p.envoyer({ type: 'fenetreFermer', args: ['ecranDuLieu'] }); p.entrer({ scene: emptyScene('arrivee', 40, 40) }); });
+  const attendus = (id = 'h') => (membreParId(g(), id)?.appelsEnAttente ?? []).length;
+
+  it.each([
+    ['en route', { enSceneDepuis: null }],
+    ['à l’écran du lieu, avant d’entrer en scène', { enSceneDepuis: null, lieuOuvert: true }],
+  ] as const)('%s, l’appel attend, le journal le dit, une save le garde ; il se joue une fois, à la première scène', (_ou, etat) => {
+    enExploration('sigmar');
+    banc.setState(etat);
+    subir(88);
+    expect([g().battle, attendus()]).toEqual([null, 1]);
+    expect(g().journal).toContainEqual(expect.objectContaining({ sorte: 'differe', echeance: 'prochaineScene', fait: expect.objectContaining({ cible: 'h', raison: 'invocation' }) }));
+    expect(JSON.stringify(g().journal)).not.toContain('invocationHorsRencontre');
+    reprendreLaSave();
+    parLaPartie((p) => p.relever());
+    expect([g().battle, attendus()]).toEqual([null, 1]);
+    expect(g().journal.filter((e) => e.sorte === 'differe')).toHaveLength(1);
+    entrer();
+    expect(renforts().length).toBeGreaterThan(0);
+    expect([g().scene!.id, attendus()]).toEqual(['arrivee', 0]);
+    vaincre();
+    parLaPartie((p) => p.relever());
+    expect(g().battle).toBeNull();
+  });
+
+  it('au temple d’Altdorf, la Colère de l’Activité « Pénitence » attend la fin de l’intermède', () => {
+    enExploration('sigmar');
+    vif().sinPoints = 3;
+    banc.setState(avecLaPosition(g(), { lieu: lieuDeTest('altdorf') }));
+    g().ouvrirLInterlude(1);
+    tirerSansEffet(g);
+    pratiquer(g, 'h', 'penitence');
+    g().jetLancer('activite');
+    banc.setState({ pendingActivity: { ...g().pendingActivity!, roll: 88, success: verdictFixe(false), sl: drFixe(-1) } });
+    g().jetValider('activite');
+    const pose = poseSurDeNonTombe(58);
+    draineEtapes(g, 40, (e) => (e.kind === 'tableDIncantationImparfaite' ? pose(e) : 40), () => undefined);
+    expect([g().battle, attendus()]).toEqual([null, 1]);
+    parLaPartie((p) => p.relever());
+    expect([g().battle, attendus()]).toEqual([null, 1]);
+    parLaPartie((p) => p.envoyer({ type: 'fenetreValider', args: ['interlude'] }));
+    expect(g().interlude).toBeNull();
+    expect([renforts().length > 0, attendus()]).toEqual([true, 0]);
+  });
+
+  it('entré en scène par une embuscade, le groupe la livre d’abord ; l’appel se joue après la victoire', () => {
+    enExploration('sigmar');
+    banc.setState({ enSceneDepuis: null });
+    appeler();
+    const scene = sceneAuxAdversaires(emptyScene('embuscade', 40, 40), { x: 30, y: 30 }, [{ id: 'brigand', nombre: 1 }], { id: 'guet-apens' }, CAT);
+    parLaPartie((p) => p.entrer({ scene, combat: { rencontre: 'guet-apens' } }));
+    expect(renforts().map((c) => c.creatureId)).toEqual(['brigand']);
+    g().fenetreValider('debutDuRound');
+    vaincre();
+    expect([g().battle, attendus()]).toEqual([null, 1]);
+    parLaPartie((p) => p.relever());
+    expect([renforts().map((c) => c.creatureId), attendus()]).toEqual([['demonette-de-slaanesh'], 0]);
+  });
+
+  it('le prêtre d’une autre compagnie garde l’appel : le groupe ne le reçoit pas, il se joue quand il le rejoint', () => {
+    enExploration('sigmar');
+    const ailleurs = vif();
+    const [b] = [combattant({ id: 'b' })];
+    banc.setState((s) => ({ party: [b], compagnies: [...s.compagnies, { id: 'autre', label: 'Autre', reserve: [{ heros: ailleurs, lieu: null }], position: null }] }));
+    applySummon(g, banc.setState, ailleurs, { ...DEMONETTE }, { rng: makeRNG(1) });
+    parLaPartie((p) => p.relever());
+    expect([g().battle, attendus()]).toEqual([null, 1]);
+    banc.setState((s) => ({ party: [...s.party, membreParId(s, 'h')!], compagnies: s.compagnies.filter((c) => c.id !== 'autre') }));
+    parLaPartie((p) => p.relever());
+    expect([renforts().filter((c) => c.kind === 'ennemi').length, attendus()]).toEqual([1, 0]);
+  });
+
+  it('le combat du groupe n’est pas celui du prêtre absent : son appel attend', () => {
+    const absent = pretre('sigmar');
+    bataille(combattant({ id: 'b', pos: { x: 3, y: 3 } }), combattant({ id: 'x', kind: 'ennemi', pos: { x: 9, y: 9 } }));
+    banc.setState((s) => ({ compagnies: [...s.compagnies, { id: 'autre', label: 'Autre', reserve: [{ heros: absent, lieu: null }], position: null }] }));
+    applySummon(g, banc.setState, absent, { ...DEMONETTE }, { rng: makeRNG(1) });
+    expect([g().battle!.combatants.map((c) => c.id), attendus()]).toEqual([['b', 'x'], 1]);
+  });
+
+  it('mort avant la scène, l’appel est perdu et le journal le dit', () => {
+    enExploration('sigmar');
+    banc.setState({ enSceneDepuis: null });
+    appeler();
+    vif().dead = true;
+    entrer();
+    expect([g().battle, attendus()]).toEqual([null, 0]);
+    expect(g().journal.some((e) => e.sorte === 'consequencePerdue')).toBe(true);
+  });
+});
+
+it('la mort par op d’un héros se tranche à sa fenêtre si un humain le tient ; d’une compagnie de l’IA, le moteur dépense son Destin, puis il meurt (LDB 17 l.29)', () => {
+  const tuer = (id: string) => applyOps(vifPartout(id), [{ op: 'kill' }], contexteDeMort());
+  const vifPartout = (id: string) => membreParId(g(), id)!;
+  const contexteDeMort = () => ({ rng: makeRNG(1), idNeuf: g().forgerUnId, catalogue: CAT, auteurId: null, ...crochetsDeBlessure(g, banc.setState) });
+  horsCombat(pretre('sigmar', { fate: 1 }));
+  banc.setState((s) => ({ compagnies: [...s.compagnies, { id: 'ia', label: 'Autre', reserve: [{ heros: combattant({ id: 'x', fate: 1 }), lieu: null }], position: null, pilotage: { profil: 'profil-de-test' as never, dernierTour: 0 } }] }));
+  tuer('x');
+  expect([g().pendingFateSave, vifPartout('x').fate, !!vifPartout('x').dead]).toEqual([null, 0, false]);
+  tuer('x');
+  expect([g().pendingFateSave, vifPartout('x').dead]).toEqual([null, true]);
+  tuer('h');
+  expect([g().pendingFateSave?.heroId, vifPartout('h').fate, !!vifPartout('h').dead]).toEqual(['h', 1, false]);
 });
 
 it('chaque dieu à pénitences a un Serviteur ; un aspect a celui de son dieu (LDB 40 l.96 ; DSLF 005 l.3)', () => {

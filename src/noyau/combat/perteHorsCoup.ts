@@ -12,6 +12,7 @@ import type { Get, Set } from '../flowTypes';
 import { instantaneAvantLeCoup, perdreDesBlessures, subirUneBlessureCritique } from '../combatFlow';
 import { ouvrirLUsure } from '../usureDArmure';
 import { rattraperLaChute } from '../combatEffects';
+import { tenuParUnHumain } from '../sieges';
 import { crochetDeMaladie } from '../maladiesALaPorte';
 import { destinEnAttente, ouvrirLaFenetreDuDestin } from './hitModifiers';
 import { routeTriggeredTest } from './triggeredTest';
@@ -29,7 +30,7 @@ export function crochetsDeBlessure(get: Get, set: Set): Required<Pick<OpsCtx, 'o
     onBlessureCritique: (cible, blessure, sortie) => subirUneBlessureCritique(get, set, cible, blessure, sortie),
     onTestImpose: (cible, epreuve, source) => routeTriggeredTest(get, set, cible, cible, epreuve, { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, source }),
     onMort: (cible, cause) => {
-      if (cible.kind !== 'heros') return false;
+      if (cible.kind !== 'heros' || !tenuParUnHumain(get(), cible.id)) return false;
       if (!destinEnAttente(get(), cible.id)) ouvrirLaFenetreDuDestin(get, set, { heroId: cible.id, source: 'immediate', cause });
       return true;
     },

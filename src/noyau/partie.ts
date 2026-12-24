@@ -43,6 +43,7 @@ import { testJeteEnVue, testsJetesMasques } from './jetsEnVue';
 import { cloturer, jouerFlowEntier, refusDOuvrirLeFlow, relireLesConditionsDEtat, runFlow } from './combatEffects';
 import { constaterLesMisesHorsDeCombat } from './combatFlow';
 import { franchirLesCoutures } from './cascade';
+import { jouerLesAppelsEnAttente } from './summonFlow';
 import { surfaceTientLaMain } from './modalArbiter';
 import { refusComposition, refusDEntretienDu, renvoyerLesHeros, transfererLeReserviste, type PorteeDeSuccession } from './partyFlow';
 import { gabaritDObjet, type DotationResolue } from '../engine/items';
@@ -302,6 +303,7 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
       if (!englobant) {
         if (detientLAutoriteDuJeu(get())) franchirLesCoutures(get, set);
         constaterLesMisesHorsDeCombat(get, set);
+        jouerLesAppelsEnAttente(get, set);
         relireLesConditionsDEtat(get, set);
         rattraperLesInstructionsDeDestinee(get(), set);
       }

@@ -6,7 +6,7 @@
 >
 > Rédigé pour #7680 ; chaque citation est recopiée de `Source/`.
 
-Cette fiche couvre l'infraction aux *Strictures* et celles d'Ulric. Le reste des cultes et des Prières est à extraire, porté par #1825.
+Cette fiche couvre l'infraction aux *Strictures* et celles d'Ulric. Le reste des cultes et des Prières est à extraire ; la Colère des dieux de la 5e est portée par #7377.
 
 Le jeu n'a pas de MJ (AGENTS.md, règle 7) : chaque endroit où le texte s'en remet au GM est marqué **[au MJ]** et reçoit un arbitrage.
 
