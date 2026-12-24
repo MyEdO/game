@@ -40,7 +40,7 @@ import {
 } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 import { EXPOSURE_BAND_KINDS } from './bandesDExposition';
-import { CONTEXTE_D_EXPOSITION, drDExposition, exposureCoatMods, isWeatherWarded, type ExposureKind } from '../engine/exposure';
+import { drDExposition, exposureCoatMods, isWeatherWarded, type ExposureKind } from '../engine/exposure';
 import { hasCapability } from '../engine/capabilities';
 import { encumbrancePenalties } from '../engine/encumbrance';
 import { ligneDeRegle } from '../engine/reglesChiffrees';
@@ -295,9 +295,9 @@ export function exposureWaveBand(
       id: `${id}-${h.id}`, kind: route, actor: h, icon: 'repos/froid',
       label: stepPrecision(t('step.exposition'), t(volet === 'froid' ? 'step.froid' : 'step.chaleur')),
       difficulty: equipement ? easeDifficulty(difficulte, -manquantes * equipement.cransParPieceManquante) : difficulte,
-      stake,
+      stake, contexte: volet,
       ligne: {
-        test: { skill: { id: 'resistance' }, contexte: CONTEXTE_D_EXPOSITION[volet] }, surLaCible: equipement?.cransParPieceManquante ? [] : exposureCoatMods(h, volet, cat),
+        test: { skill: { id: 'resistance' } }, surLaCible: equipement?.cransParPieceManquante ? [] : exposureCoatMods(h, volet, cat),
         surLeDR: drDExposition(h, volet, cat, auRepos), pont, sources: surcharge ? [surcharge] : [],
       },
       meta: { kind: volet },

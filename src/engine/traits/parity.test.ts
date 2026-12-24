@@ -260,6 +260,7 @@ const DISPATCH = new Set<string>([
   // des cibles d'une manœuvre de zone (`ciblesDeManoeuvre`, `noyau/combatManeuvers.ts`), ciblage du Hurlement fantomatique, et
   // exemption des contractions de maladie. Canal dispatch (marqueur INTERROGÉ, pas narratif).
   'mort-vivant',
+  'pacte-rompu',
   // Entêté (EDOC 07 folio 22) : `passive` = `charMod{force-mentale, +20}` — MÊME canal que Coriace/Élite/
   // Meneur, lu par le collecteur `passiveMods` (`traitPassiveMods`, `traits/dispatch.ts`). Le volet ACTIF (Test
   // opposé de maîtrise du cavalier/conducteur) est porté par #617, arbitrage #630 §1.

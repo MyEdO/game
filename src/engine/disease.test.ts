@@ -108,7 +108,7 @@ const catalogue = catalogueDeTest({
       onTick: {
         afterDays: { semaines: 1 },
         test: cycle({ characteristic: 'endurance', difficulty: 'accessible' }, [{
-          op: 'rollTable', die: unDix, addNegativeSL: true,
+          op: 'rollTable', die: unDix, drAjoute: 'negatif',
           entries: [
             { min: 1, max: 2, ops: [{ op: 'charDamage', characteristic: 'initiative', amount: { dice: unDix } }] },
             { min: 13, max: 99, ops: [{ op: 'kill' }] },

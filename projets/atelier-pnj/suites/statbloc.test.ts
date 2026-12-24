@@ -25,7 +25,7 @@ const bonus = (ent: SceneEntity, k: CharKey): number => bonusDe(ficheEditee(ent,
 /** Le Maxi du Talent `id` pour `ent`, tel que l'aide le lit au catalogue. */
 function maxi(ent: SceneEntity, id: string): number | undefined {
   const max = entreeDe('talents', id, cat)?.max;
-  return typeof max === 'number' ? max : max && typeof max === 'object' && max.bonusOf ? bonus(ent, max.bonusOf) : undefined;
+  return typeof max === 'number' ? max : max && typeof max === 'object' && 'bonusOf' in max ? bonus(ent, max.bonusOf) : undefined;
 }
 /** Les avances de chaque Compétence de `sb` sur sa Caractéristique, par id et spécialisation. */
 const avances = (sb: Statbloc): Record<string, number> => {

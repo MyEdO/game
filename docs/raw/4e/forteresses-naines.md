@@ -13,7 +13,10 @@
 - [Hospitalité naine : un non-Nain en forteresse](#hospitalité-naine--un-non-nain-en-forteresse)
 - [Événements de karak (table 1d100)](#événements-de-karak-table-1d100)
 - [Activité : concocter du feu-dragon](#activité--concocter-du-feu-dragon)
+- [Activité : jurer un serment](#activité--jurer-un-serment)
+- [Bière de brassin : force et particularités](#bière-de-brassin--force-et-particularités)
 - [Activité : prononcer le Serment de Tueur](#activité--prononcer-le-serment-de-tueur)
+- [Humeur des Nains (table 1d10)](#humeur-des-nains-table-1d10)
 - [Tueurs : devoirs du rang et Gardes de Grimnir](#tueurs--devoirs-du-rang-et-gardes-de-grimnir)
 - [Savoir (Runes)](#savoir-runes)
 - [Canon des Barbe-de-Bronze](#canon-des-barbe-de-bronze)
@@ -200,6 +203,8 @@ La table remplace celle du livre de base quand le groupe passe son intermède da
 
 > « Your kin report a grudge borne by your lord or clan has finally been satisfied. If you are using the rules for Grudges in the **Dwarf Player's Guide**, pages 82–84, you earn XP and cross their name out of your book. If other Characters had the Grudge recorded in their book too, they also cross out the Grudge and earn XP. » — LSS 41 l.133
 
+**Lecture retenue**, pour les Rancunes : *A Grudge to Bear* donne une place de plus au carnet du héros, que le joueur remplit d'une Rancune ordinaire de la campagne. *Personal Satisfaction* règle la plus ancienne Rancune en cours du héros, jamais une de sang ; *Ancestral Satisfaction* règle la plus ancienne, de sang ou non, chez tous ceux qui la portent (`LSS 41 l.73`, `LSS 41 l.105`, `LSS 41 l.133`, maison).
+
 **Implémente :** [État calculé](../implemente.generated.md#4eforteresses-nainesevenements-de-karak-table-1d100)
 
 ---
@@ -220,6 +225,45 @@ Le Guide du joueur nain le vend aussi tout prêt, douze tirs à la fois (DPG 25 
 
 ---
 
+## Activité : jurer un serment
+
+**Source :** LSS 42 l.112-120
+
+| Point | Règle | Réf |
+|---|---|---|
+| Condition | le groupe suit les Rancunes de groupe, pas les Ambitions de groupe | LSS 42 l.116 |
+| Prise | tous les Personnages du groupe la choisissent pendant le même intermède | LSS 42 l.116 |
+| Effet | une Rancune de groupe de plus, de sang ou non, aux avantages ordinaires | LSS 42 l.118 |
+| Contenu | les griefs d'un PNJ présent, qui accepte le service du groupe, ou l'affaire laissée par un mort | LSS 42 l.120 |
+
+**Lecture retenue** : le serment lie tous les Nains du groupe, seuls à qui l'Activité s'offre (maison). Juré par une partie d'entre eux avant la fin de l'intermède, il est à refaire.
+
+**Implémente :** [État calculé](../implemente.generated.md#4eforteresses-nainesactivite-jurer-un-serment)
+
+## Bière de brassin : force et particularités
+
+**Source :** LSS 42 l.46-73
+
+Un brassin se fait pour soi ; un brasseur nain qui vend le sien passe par l’Activité *Revenus* (LSS 42 l.48). Sa force se choisit au brassage : c’est la Difficulté du Test de Résistance à l’alcool de qui le boit. Aucun Nain qui se respecte ne brasse en dessous d’Intermédiaire (+0), et Difficile (−20) n’a rien de rare (LSS 42 l.50).
+
+Un brassin a trois particularités au plus (LSS 42 l.56). Un enrichissement joue au Test réussi (LSS 42 l.54), un baume allège l’échec (LSS 42 l.55), un effet secondaire complique la vie du buveur (LSS 42 l.56).
+
+| Particularité | Effet | Réf |
+|---|---|---|
+| Exaltante | Test réussi : les Tests de Calme s’inversent pendant 1 + DR heures | LSS 42 l.63 |
+| Réparatrice | Test réussi : deux fois le Bonus d’Endurance en Blessures | LSS 42 l.64 |
+| Fortifiante | Test réussi : Bonus d’Endurance doublé contre la première attaque qui touche, dans les 1 + DR heures ; une chope de plus vaut une attaque de plus | LSS 42 l.65 |
+| Vivifiante | Aucun malus de CC ni d’Agilité ; « la pièce tourne » ignoré au Tableau d’Ivresse | LSS 42 l.67 |
+| Stabilisante | Aucun malus de CT ni de Dextérité ; « tous vous prendre un par un » ignoré | LSS 42 l.68 |
+| Clémente | +20 aux Tests qui fixent la durée de l’ivresse et de la gueule de bois | LSS 42 l.69 |
+| Punitive | Malus de Caractéristique doublés, plafond −30 ; moitié du Bonus d’Endurance pour devenir Ivre | LSS 42 l.71 |
+| Indigeste | Test raté : 4 Blessures, sans Endurance ni armure | LSS 42 l.72 |
+| Ruineuse | L’Exténué de la gueule de bois dure 5 − DR jours, non des heures | LSS 42 l.73 |
+
+**Implémente :** [État calculé](../implemente.generated.md#4eforteresses-nainesbiere-de-brassin-force-et-particularites)
+
+---
+
 ## Activité : prononcer le Serment de Tueur
 
 **Source :** LSS 42 l.122-128
@@ -229,6 +273,25 @@ Le Guide du joueur nain le vend aussi tout prêt, douze tirs à la fois (DPG 25 
 > « At the end of the week, you change to level 1 of the Slayer Career (**WFRP**, page 114), becoming a Troll Slayer. This costs 0 XP, even if you are from a different Class, or have failed to complete your Career. If your GM permits you to enter the Slayer Career at a higher Career level — either using the normal Career Path for a Slayer, or the alternate Slayer Career levels in the **Dwarf Player's Guide**, page 58 — this transition costs 100 XP instead. » — LSS 42 l.128
 
 **Implémente :** [État calculé](../implemente.generated.md#4eforteresses-nainesactivite-prononcer-le-serment-de-tueur)
+
+---
+
+## Humeur des Nains (table 1d10)
+
+**Source :** LSS 48 l.39-48
+
+Entre deux aventures, après les Événements, 1d10 dit l'humeur des Nains du lieu, plus ou moins 2 au plus selon que le groupe a satisfait ou non leur honneur. Elle dure jusqu'à la fin de la prochaine aventure (LSS 48 l.39).
+
+| 1d10 | Humeur | Effet | Réf |
+|---|---|---|---|
+| −1 | *A Grudge Too Far* | −10 aux Tests sociaux envers les Nains du lieu ; un PNJ connu du groupe se fait Tueur | LSS 48 l.45 |
+| 0-2 | *Angry* | −5 aux Tests sociaux envers les Nains du lieu | LSS 48 l.46 |
+| 3-9 | *Grumbling* | aucun | LSS 48 l.47 |
+| 10-12 | *Satisfied* | +5 en Sociabilité aux Nains du lieu ; +1 Point de Chance au maximum de chaque Personnage | LSS 48 l.48 |
+
+**Lecture retenue** : la règle est optionnelle, active par défaut, et se tire dans un lieu que tiennent les Royaumes nains. Chaque Rancune réglée depuis le dernier intermède ajoute un point au dé, chaque Rancune perdue en retire un, dans la limite de deux ; le malus vaut, pendant la prochaine aventure, sur tout Test de Sociabilité dont l'interlocuteur est dit Nain (`vsGroups`) (maison). Le PNJ qui se fait Tueur et les +5 en Sociabilité des Nains du lieu restent au récit, sans effet chiffré (maison).
+
+**Implémente :** [État calculé](../implemente.generated.md#4eforteresses-naineshumeur-des-nains-table-1d10)
 
 ---
 

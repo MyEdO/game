@@ -36,7 +36,7 @@ import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas
 import { modeleDe, type ChampsDesReserves } from './modeleDeProgression';
 import { wildcardSpecs, inCareerStatus, type CareerSlot, type InCareerStatus } from './careerSlots';
 import type { RefASpecialisation, RefDesignee } from '../data/schemas/grammaire/ref';
-import { passiveMods, sommeAttrMods } from './trauma';
+import { opsDuPorteur, passiveMods, sommeAttrMods } from './trauma';
 import { memeSpecialisation } from '../data/schemas/grammaire/ref';
 import { effetsAgissants } from './suspension';
 
@@ -161,19 +161,25 @@ function entamerLesPointsAccordes(hero: Combatant, champ: ChampDeReserve, n: num
   });
 }
 
+/** Le champ `champ` de `hero` est-il une réserve qui ne se regagne pas (`reserveFermee`) ? RM 48 l.313 */
+export const reserveEstFermee = (hero: Combatant, champ: ChampDeReserve, cat: Catalogue): boolean =>
+  opsDuPorteur(hero, 'reserveFermee', cat).some((o) => champVarie(hero, o.reserve) === champ);
+
 /** Variation `delta` de la réserve `reserve` de `hero` (`ecrireLaReserve`), la Détermination regagnée au plus à son maximum
- *  (`resolveMax`) ; une perte entame d'abord les points que ses effets accordent. LDB 17 l.81 ; CRB 116 l.35 ; HEPG 49 l.45 */
+ *  (`resolveMax`) ; une perte entame d'abord les points que ses
+ *  effets accordent. LDB 17 l.81 ; CRB 116 l.35 ; HEPG 49 l.45 ; RM 48 l.313 */
 export function varierLaReserve(hero: Combatant, reserve: ReserveVariee, delta: number, cat: Catalogue = catalogueDuProcessus()): FaitDeReserve | null {
   const regagnee = reserve === 'determination' && delta > 0;
-  const fait = ecrireLaReserve(hero, reserve, regagnee ? Math.min(delta, Math.max(0, resolveMax(hero, cat) - valeurDeLaReserve(hero, reserve))) : delta);
+  const fait = ecrireLaReserve(hero, reserve, regagnee ? Math.min(delta, Math.max(0, resolveMax(hero, cat) - valeurDeLaReserve(hero, reserve))) : delta, cat);
   if (fait && fait.valeur < 0) entamerLesPointsAccordes(hero, champVarie(hero, reserve), -fait.valeur);
   return fait;
 }
 
-/** Variation `delta` de la réserve `reserve` de `hero`, plancher 0 ; le fait de la variation RÉELLE, `null` sans
- *  variation. LDB 17 ; CRB 116 l.35 */
-export function ecrireLaReserve(hero: Combatant, reserve: ReserveVariee, delta: number): FaitDeReserve | null {
+/** Variation `delta` de la réserve `reserve` de `hero`, plancher 0, aucune hausse d'une réserve fermée (`reserveFermee`) ; le
+ *  fait de la variation RÉELLE, `null` sans variation. LDB 17 ; CRB 116 l.35 ; RM 48 l.313 */
+export function ecrireLaReserve(hero: Combatant, reserve: ReserveVariee, delta: number, cat: Catalogue): FaitDeReserve | null {
   const champ = champVarie(hero, reserve);
+  if (delta > 0 && reserveEstFermee(hero, champ, cat)) return null;
   const avant = hero[champ] ?? 0;
   const total = Math.max(0, avant + delta);
   if (total === avant) return null;
@@ -203,6 +209,7 @@ export function maximaDesReserves(hero: Combatant, cat: Catalogue = catalogueDuP
  *  l'achat) : Chanceux, Obstiné, LDB 10 l.160. */
 export function reporterLaHausseDesMaxima(hero: Combatant, avant: Partial<Record<Reserve, number>>, cat: Catalogue = catalogueDuProcessus()): void {
   for (const [champ, max] of Object.entries(maximaDesReserves(hero, cat)) as [Reserve, number][]) {
+    if (reserveEstFermee(hero, champ, cat)) continue;
     hero[champ] = (hero[champ] ?? 0) + max - (avant[champ] ?? 0);
   }
 }

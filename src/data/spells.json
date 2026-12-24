@@ -9276,7 +9276,7 @@
                     "value": 1
                   }
                 ],
-                "allyOfCaster": true
+                "camp": "lanceur"
               }
             ]
           }
@@ -11547,7 +11547,7 @@
                       "id": "nuee"
                     }
                   ],
-                  "allyOfCaster": true
+                  "camp": "lanceur"
                 }
               ]
             }
@@ -11573,7 +11573,7 @@
                         "id": "nuee"
                       }
                     ],
-                    "allyOfCaster": true
+                    "camp": "lanceur"
                   }
                 ]
               }
@@ -11595,7 +11595,7 @@
                         "id": "nuee"
                       }
                     ],
-                    "allyOfCaster": true
+                    "camp": "lanceur"
                   }
                 ]
               }
@@ -12062,7 +12062,7 @@
                   "id": "sanguinaire-de-khorne"
                 },
                 "count": 1,
-                "allyOfCaster": true,
+                "camp": "lanceur",
                 "despawnIfCasterDown": true
               }
             ]
@@ -12397,7 +12397,7 @@
                   "every": 1,
                   "amount": 1
                 },
-                "allyOfCaster": true,
+                "camp": "lanceur",
                 "despawnIfCasterDown": true
               }
             ]
@@ -12489,7 +12489,7 @@
                   "every": 1,
                   "amount": 1
                 },
-                "allyOfCaster": true,
+                "camp": "lanceur",
                 "despawnIfCasterDown": true
               }
             ]
@@ -18439,7 +18439,7 @@
                   "id": "loup"
                 },
                 "count": 1,
-                "allyOfCaster": true
+                "camp": "lanceur"
               }
             ]
           }
@@ -18715,7 +18715,7 @@
                   }
                 ],
                 "size": "grande",
-                "allyOfCaster": true
+                "camp": "lanceur"
               }
             ]
           }
@@ -28357,7 +28357,7 @@
                     "every": 1,
                     "amount": 1
                   },
-                  "allyOfCaster": false
+                  "camp": "adverse"
                 },
                 {
                   "op": "narrative",
@@ -28624,7 +28624,7 @@
           "factor": 2
         }
       },
-      "choixDeCibles": true
+      "choixDeCibles": "camp"
     },
     "duration": {
       "kind": "rounds",
@@ -31185,7 +31185,7 @@
                   "id": "sanglier"
                 },
                 "count": 1,
-                "allyOfCaster": true
+                "camp": "lanceur"
               },
               {
                 "op": "narrative",
@@ -33976,7 +33976,7 @@
                   "id": "fabrique-par-magie"
                 },
                 "count": 1,
-                "allyOfCaster": true
+                "camp": "lanceur"
               }
             ]
           }
@@ -34661,7 +34661,7 @@
                   "id": "elementaire-incarne-de-la-mort"
                 },
                 "count": 1,
-                "allyOfCaster": false
+                "camp": "adverse"
               }
             ]
           }
@@ -34728,7 +34728,7 @@
                   "id": "elementaire-incarne-du-feu"
                 },
                 "count": 1,
-                "allyOfCaster": false
+                "camp": "adverse"
               }
             ]
           }
@@ -34795,7 +34795,7 @@
                   "id": "predateur-sanglant"
                 },
                 "count": 1,
-                "allyOfCaster": false
+                "camp": "adverse"
               }
             ]
           }
@@ -35009,7 +35009,7 @@
                   "id": "bete-des-marais"
                 },
                 "count": 1,
-                "allyOfCaster": true
+                "camp": "lanceur"
               }
             ]
           }
@@ -38269,7 +38269,7 @@
                   "id": "demonette-de-slaanesh"
                 },
                 "count": 1,
-                "allyOfCaster": false
+                "camp": "adverse"
               },
               {
                 "op": "narrative",
@@ -38342,7 +38342,7 @@
                 "count": {
                   "bonusOf": "force-mentale"
                 },
-                "allyOfCaster": false
+                "camp": "adverse"
               },
               {
                 "op": "narrative",
@@ -41547,7 +41547,7 @@
                   "id": "colosse-necrofex"
                 },
                 "count": 1,
-                "allyOfCaster": true
+                "camp": "lanceur"
               }
             ]
           }
@@ -49318,5 +49318,2371 @@
       }
     },
     "maison": "L’Idole combat dans le camp du chaman (LSS 55 l.45) : son humeur est celle de son Trait Stupide. Le Test de Commandement par lequel le chaman la guide chaque Round (l.47) ne se joue pas, elle s’en prend toujours à ses ennemis."
+  },
+  {
+    "id": "malveillance",
+    "type": "spells",
+    "label": "Malveillance",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Magie naturelle",
+    "domainId": {
+      "id": "magie-naturelle"
+    },
+    "cn": 0,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "area",
+      "span": "diameter",
+      "meters": {
+        "bonusOf": "sociabilite"
+      },
+      "choixDeCibles": "lanceur"
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "descRef": {
+      "book": "reikland-miscellanea",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "badwill",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "bcf86c5c6da47833"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "testMod",
+                "amount": -10,
+                "characteristic": "sociabilite"
+              },
+              {
+                "op": "psychDevient",
+                "de": {
+                  "id": "prejuge"
+                },
+                "vers": {
+                  "id": "haine"
+                }
+              },
+              {
+                "op": "narrative",
+                "text": "this spell often also draws malicious spirits from the surrounding area"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 119,
+      "note": "RM 48 l.9"
+    }
+  },
+  {
+    "id": "rebouteux",
+    "type": "spells",
+    "label": "Rebouteux",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Magie naturelle",
+    "domainId": {
+      "id": "magie-naturelle"
+    },
+    "cn": 0,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "descRef": {
+      "book": "reikland-miscellanea",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bonesetter",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "57feef70a7144863"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "abregerLaFracture",
+                "dice": {
+                  "n": 1,
+                  "sides": 10
+                },
+                "dicePerSL": {
+                  "every": 1,
+                  "amount": 1
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 119,
+      "note": "RM 48 l.23"
+    },
+    "maison": "Une cible à plusieurs fractures voit abrégée la première que rien n’a encore abrégée."
+  },
+  {
+    "id": "table-rase",
+    "type": "spells",
+    "label": "Table rase",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Magie naturelle",
+    "domainId": {
+      "id": "magie-naturelle"
+    },
+    "cn": 0,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "descRef": {
+      "book": "reikland-miscellanea",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "cleanslate",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 7,
+          "sum": "bedfcccab76b7f53"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "dissiperLesMalefices"
+              },
+              {
+                "op": "narrative",
+                "text": "If so, casting this spell will reveal these requirements to the Hedgewitch."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 119,
+      "note": "RM 48 l.37"
+    },
+    "maison": "Un maléfice est un Sort dont l’un des effets nuit à qui le subit."
+  },
+  {
+    "id": "fertilite",
+    "type": "spells",
+    "label": "Fertilité",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Magie naturelle",
+    "domainId": {
+      "id": "magie-naturelle"
+    },
+    "cn": 0,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "descRef": {
+      "book": "reikland-miscellanea",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fertilise",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 6,
+          "sum": "8ec141a2d31a1dd3"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "Regardless of inclement weather, pests, barren earth or other mitigating circumstances, the harvest is guaranteed to be at least average for the field in question."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 120,
+      "note": "RM 48 l.55"
+    }
+  },
+  {
+    "id": "quete-de-l-entrave",
+    "type": "spells",
+    "label": "Quête de l’entrave",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Magie naturelle",
+    "domainId": {
+      "id": "magie-naturelle"
+    },
+    "cn": 0,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "hours"
+    },
+    "descRef": {
+      "book": "reikland-miscellanea",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fetterfetch",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 8,
+          "sum": "308c2374482692a7"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "The user must make an extended **Difficult (–10) Navigate** Test to follow the dowsing instrument's subtle instructions, with each Test requiring an hour, and a total of between 5 and 15 SL being required to succeed."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 120,
+      "note": "RM 48 l.71"
+    }
+  },
+  {
+    "id": "fleau-des-esprits",
+    "type": "spells",
+    "label": "Fléau des esprits",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Magie naturelle",
+    "domainId": {
+      "id": "magie-naturelle"
+    },
+    "cn": 0,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "hours"
+    },
+    "descRef": {
+      "book": "reikland-miscellanea",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "geistbane",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 7,
+          "sum": "a3065a6e606f21b3"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "augmentWeapon",
+                "addQualities": [
+                  "huile-contre-les-corps-morts"
+                ],
+                "onHitEffects": [
+                  {
+                    "trigger": "onHit",
+                    "on": "victime",
+                    "flow": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "all",
+                        "of": [
+                          {
+                            "kind": "woundsDealt",
+                            "op": ">",
+                            "value": 0
+                          },
+                          {
+                            "kind": "has",
+                            "who": "target",
+                            "what": "group",
+                            "ref": {
+                              "id": "vivant"
+                            }
+                          }
+                        ]
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "caster",
+                          "ops": [
+                            {
+                              "op": "leverLEffetDurable",
+                              "sort": {
+                                "id": "fleau-des-esprits"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "op": "augmentWeapon",
+                "magie": "absente",
+                "addQualities": [
+                  "huile-contre-les-spectres"
+                ]
+              },
+              {
+                "op": "augmentWeapon",
+                "magie": "requise",
+                "addQualities": [
+                  "huile-sur-arme-magique"
+                ]
+              },
+              {
+                "op": "narrative",
+                "text": "Smearing it on the entrances to a home can bar a spirit from entering it, and any such beings must make a **Hard (–20) Willpower** Test to enter a dwelling protected in this way."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 121,
+      "note": "RM 48 l.91"
+    }
+  },
+  {
+    "id": "flambee",
+    "type": "spells",
+    "label": "Flambée",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Magie naturelle",
+    "domainId": {
+      "id": "magie-naturelle"
+    },
+    "cn": 0,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "area",
+      "span": "diameter",
+      "meters": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "hours"
+    },
+    "descRef": {
+      "book": "reikland-miscellanea",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "kindle",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "79f231abd534c1ca"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "testMod",
+                "amount": 20,
+                "characteristic": "endurance",
+                "contexte": "froid"
+              },
+              {
+                "op": "narrative",
+                "text": "you strike a fire that cannot be extinguished by normal means while the spell endures, so long as sufficient fuel is available."
+              },
+              {
+                "op": "narrative",
+                "text": "even rancid or poisoned ingredients cooked over such a blaze will be rendered safe, if not entirely appetising."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 121,
+      "note": "RM 48 l.109"
+    },
+    "maison": "Le feu réchauffe ceux qui l’entourent, dans un diamètre du Bonus de Force Mentale en mètres, que le livre ne chiffre pas."
+  },
+  {
+    "id": "onirion",
+    "type": "spells",
+    "label": "Onirion",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Magie naturelle",
+    "domainId": {
+      "id": "magie-naturelle"
+    },
+    "cn": 0,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "minutes"
+    },
+    "descRef": {
+      "book": "reikland-miscellanea",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "onerion",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 6,
+          "sum": "e777e23f4abb4504"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "When casting this spell, you may specify the type of dream you would like the subject to have the next time they sleep."
+              }
+            ]
+          }
+        },
+        {
+          "kind": "choix",
+          "invite": "Rêve envoyé : un cauchemar, qui laisse un État Exténué au réveil ?",
+          "oui": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "effetsDeclenches",
+                  "sansEcheance": true,
+                  "effects": [
+                    {
+                      "trigger": "onWake",
+                      "on": "soi",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "extenue"
+                              }
+                            },
+                            {
+                              "op": "leverLEffetDurable",
+                              "sort": {
+                                "id": "onirion"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "non": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      ]
+    },
+    "surincantation": [
+      {
+        "options": [
+          {
+            "id": "2-boissons",
+            "label": "2 boissons",
+            "dr": 1,
+            "sort": {
+              "target": {
+                "kind": "count",
+                "n": 2
+              }
+            }
+          },
+          {
+            "id": "3-boissons",
+            "label": "3 boissons",
+            "dr": 2,
+            "sort": {
+              "target": {
+                "kind": "count",
+                "n": 3
+              }
+            }
+          },
+          {
+            "id": "4-boissons",
+            "label": "4 boissons",
+            "dr": 3,
+            "sort": {
+              "target": {
+                "kind": "count",
+                "n": 4
+              }
+            }
+          },
+          {
+            "id": "5-boissons",
+            "label": "5 boissons",
+            "dr": 4,
+            "sort": {
+              "target": {
+                "kind": "count",
+                "n": 5
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 122,
+      "note": "RM 48 l.123"
+    },
+    "maison": "Un cauchemar laisse toujours un État Exténué au réveil, que le livre dit seulement probable. Les boissons des DR en plus se prennent en options ; au-delà de quatre, l’échelle ordinaire des Cibles."
+  },
+  {
+    "id": "courage-en-bouteille",
+    "type": "spells",
+    "label": "Courage en bouteille",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Magie naturelle",
+    "domainId": {
+      "id": "magie-naturelle"
+    },
+    "cn": 0,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "count",
+      "n": 10
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "hours"
+    },
+    "descRef": {
+      "book": "reikland-miscellanea",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "stout-spirit",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "cbbb529fff2bd32a"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "premierEvite",
+                "periode": "aube",
+                "quoi": "testDePsy",
+                "psych": {
+                  "id": "peur"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 122,
+      "note": "RM 48 l.141"
+    },
+    "maison": "Les dix gorgées de la bouteille se boivent au lancement : jusqu’à dix buveurs, un effet chacun."
+  },
+  {
+    "id": "trankraft",
+    "type": "spells",
+    "label": "Trankraft",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Magie naturelle",
+    "domainId": {
+      "id": "magie-naturelle"
+    },
+    "cn": 0,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "hours"
+    },
+    "descRef": {
+      "book": "reikland-miscellanea",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "trankraft",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "bfff7006f95e8047"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "ignoreStatePenalties",
+                "etats": [
+                  "extenue"
+                ]
+              },
+              {
+                "op": "narrative",
+                "text": "though not those inflicted by magic"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 122,
+      "note": "RM 48 l.155"
+    },
+    "maison": "Le jeu ne distingue pas la source d’un État Exténué : ceux qu’inflige la magie s’ignorent aussi."
+  },
+  {
+    "id": "charme-de-malheur",
+    "type": "spells",
+    "label": "Charme de malheur",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Magie naturelle",
+    "domainId": {
+      "id": "magie-naturelle"
+    },
+    "cn": 0,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "special",
+      "text": "1 bijou",
+      "surUnObjet": true
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "days"
+    },
+    "descRef": {
+      "book": "reikland-miscellanea",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "woecharm",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 7,
+          "sum": "8c43dbdd30e65b12"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "skillMod",
+                "skill": {
+                  "id": "pari"
+                },
+                "mod": -10
+              },
+              {
+                "op": "testMod",
+                "amount": -10,
+                "menace": "magie"
+              },
+              {
+                "op": "severiteSubie",
+                "amount": 20
+              },
+              {
+                "op": "narrative",
+                "text": "Their food spoils quickly, their coin purse develops holes, they lose more frequently at games of chance, and other minor inconveniences assail them daily."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 123,
+      "note": "RM 48 l.169"
+    }
+  },
+  {
+    "id": "pacte-des-dieux",
+    "type": "spells",
+    "label": "Pacte des dieux",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Magie naturelle",
+    "domainId": {
+      "id": "magie-naturelle"
+    },
+    "cn": 0,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "self"
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "descRef": {
+      "book": "reikland-miscellanea",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "godspakt",
+          "secOcc": 1,
+          "b0": 4,
+          "finSec": "boons",
+          "finSecOcc": 3,
+          "b1": 0,
+          "sum": "95254cd36605e4ba"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "If the spell is successful, the spirit will perform the requested task, though most will demand something in return — as is their right under the pacts of old."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 123,
+      "note": "RM 48 l.187"
+    }
+  },
+  {
+    "id": "bannissement-de-bol",
+    "type": "spells",
+    "label": "Bannissement de Böl",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Sorcellerie",
+    "domainId": {
+      "id": "sorcellerie"
+    },
+    "cn": 8,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "minutes"
+    },
+    "descRef": {
+      "book": "reikland-miscellanea",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "banishment-of-bol",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 7,
+          "sum": "014da4343388a0af"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "any",
+            "of": [
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "trait",
+                "ref": {
+                  "id": "demoniaque"
+                }
+              },
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "trait",
+                "ref": {
+                  "id": "mort-vivant"
+                }
+              }
+            ]
+          },
+          "alors": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "compare",
+                  "subject": {
+                    "who": "target",
+                    "characteristic": "force-mentale"
+                  },
+                  "op": "<",
+                  "value": {
+                    "who": "caster",
+                    "characteristic": "force-mentale"
+                  }
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "detourneDuLanceur"
+                      }
+                    ]
+                  }
+                },
+                "sinon": {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "calme"
+                    },
+                    "opposed": {
+                      "attacker": "force-mentale",
+                      "attackerSkill": "calme"
+                    },
+                    "menace": "magie"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "detourneDuLanceur"
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "narrative",
+                      "text": "If you wish, instead of the nearest viable target, you may direct the creature's interest to a specific suitable person by presenting the creature with a memento of that person."
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 125,
+      "note": "RM 48 l.245"
+    }
+  },
+  {
+    "id": "brise-os",
+    "type": "spells",
+    "label": "Brise-os",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Sorcellerie",
+    "domainId": {
+      "id": "sorcellerie"
+    },
+    "cn": 6,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "descRef": {
+      "book": "reikland-miscellanea",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bonesnapper",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "64609e06a3b7d1d9"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "grantWeapon",
+                "label": "Pierre assoiffée de sang (en main)",
+                "damage": 1,
+                "plusBF": true,
+                "subType": {
+                  "id": "base"
+                },
+                "qualities": [
+                  "inoffensive"
+                ],
+                "form": {
+                  "id": "arme-improvisee"
+                },
+                "onHitEffects": [
+                  {
+                    "trigger": "onHit",
+                    "on": "victime",
+                    "flow": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "woundsDealt",
+                        "op": ">",
+                        "value": 0
+                      },
+                      "alors": {
+                        "kind": "test",
+                        "test": {
+                          "skill": {
+                            "id": "resistance"
+                          },
+                          "difficulty": "complexe",
+                          "menace": "magie"
+                        },
+                        "reussite": {
+                          "kind": "sequence",
+                          "etapes": []
+                        },
+                        "echec": {
+                          "kind": "sequence",
+                          "etapes": [
+                            {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "fracturer",
+                                    "gravite": "mineur"
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "caster",
+                                "ops": [
+                                  {
+                                    "op": "leverLEffetDurable",
+                                    "sort": {
+                                      "id": "brise-os"
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "op": "grantWeapon",
+                "label": "Pierre assoiffée de sang",
+                "damage": 0,
+                "plusBF": true,
+                "subType": {
+                  "id": "lancer"
+                },
+                "range": {
+                  "times": {
+                    "of": {
+                      "bonusOf": "force"
+                    },
+                    "factor": 3
+                  }
+                },
+                "form": {
+                  "id": "rocher"
+                },
+                "onHitEffects": [
+                  {
+                    "trigger": "onHit",
+                    "on": "victime",
+                    "flow": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "woundsDealt",
+                        "op": ">",
+                        "value": 0
+                      },
+                      "alors": {
+                        "kind": "test",
+                        "test": {
+                          "skill": {
+                            "id": "resistance"
+                          },
+                          "difficulty": "complexe",
+                          "menace": "magie"
+                        },
+                        "reussite": {
+                          "kind": "sequence",
+                          "etapes": []
+                        },
+                        "echec": {
+                          "kind": "sequence",
+                          "etapes": [
+                            {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "fracturer",
+                                    "gravite": "mineur"
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "caster",
+                                "ops": [
+                                  {
+                                    "op": "leverLEffetDurable",
+                                    "sort": {
+                                      "id": "brise-os"
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 125,
+      "note": "RM 48 l.263"
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "reikland-miscellanea",
+          "page": 125,
+          "note": "RM 48 l.273 ; CRB 086 l.63, l.192"
+        },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "grantWeapon",
+                    "label": "Pierre assoiffée de sang (en main)",
+                    "damage": 1,
+                    "plusBF": true,
+                    "subType": {
+                      "id": "base"
+                    },
+                    "qualities": [
+                      "desequilibree",
+                      "inoffensive"
+                    ],
+                    "form": {
+                      "id": "arme-improvisee"
+                    },
+                    "onHitEffects": [
+                      {
+                        "trigger": "onHit",
+                        "on": "victime",
+                        "flow": {
+                          "kind": "si",
+                          "condition": {
+                            "kind": "woundsDealt",
+                            "op": ">",
+                            "value": 0
+                          },
+                          "alors": {
+                            "kind": "test",
+                            "test": {
+                              "skill": {
+                                "id": "resistance"
+                              },
+                              "difficulty": "complexe",
+                              "menace": "magie"
+                            },
+                            "reussite": {
+                              "kind": "sequence",
+                              "etapes": []
+                            },
+                            "echec": {
+                              "kind": "sequence",
+                              "etapes": [
+                                {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "fracturer",
+                                        "gravite": "mineur"
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "caster",
+                                    "ops": [
+                                      {
+                                        "op": "leverLEffetDurable",
+                                        "sort": {
+                                          "id": "brise-os"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "op": "grantWeapon",
+                    "label": "Pierre assoiffée de sang",
+                    "damage": 1,
+                    "plusBF": true,
+                    "subType": {
+                      "id": "lancer"
+                    },
+                    "range": {
+                      "times": {
+                        "of": {
+                          "bonusOf": "force"
+                        },
+                        "factor": 3
+                      }
+                    },
+                    "qualities": [
+                      "inoffensive"
+                    ],
+                    "form": {
+                      "id": "rocher"
+                    },
+                    "onHitEffects": [
+                      {
+                        "trigger": "onHit",
+                        "on": "victime",
+                        "flow": {
+                          "kind": "si",
+                          "condition": {
+                            "kind": "woundsDealt",
+                            "op": ">",
+                            "value": 0
+                          },
+                          "alors": {
+                            "kind": "test",
+                            "test": {
+                              "skill": {
+                                "id": "resistance"
+                              },
+                              "difficulty": "complexe",
+                              "menace": "magie"
+                            },
+                            "reussite": {
+                              "kind": "sequence",
+                              "etapes": []
+                            },
+                            "echec": {
+                              "kind": "sequence",
+                              "etapes": [
+                                {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "fracturer",
+                                        "gravite": "mineur"
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "caster",
+                                    "ops": [
+                                      {
+                                        "op": "leverLEffetDurable",
+                                        "sort": {
+                                          "id": "brise-os"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "coagulation",
+    "type": "spells",
+    "label": "Coagulation",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Sorcellerie",
+    "domainId": {
+      "id": "sorcellerie"
+    },
+    "cn": 4,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "minutes"
+    },
+    "descRef": {
+      "book": "reikland-miscellanea",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "congeal",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "63c626bad84f80dd"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "condition": "hemorragique"
+            },
+            "op": ">",
+            "value": 0
+          },
+          "alors": {
+            "kind": "choix",
+            "invite": "Ralentir le sang : chaque État Hémorragique retiré devient un État Exténué (sinon : le retirer seulement)",
+            "oui": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "removeCondition",
+                        "id": {
+                          "id": "hemorragique"
+                        },
+                        "value": 1,
+                        "valuePerSL": {
+                          "every": 1,
+                          "amount": 1
+                        },
+                        "devient": {
+                          "id": "extenue"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "resistance"
+                    },
+                    "difficulty": "intermediaire",
+                    "menace": "magie"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "inconscient"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "non": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "removeCondition",
+                    "id": {
+                      "id": "hemorragique"
+                    },
+                    "value": 1,
+                    "valuePerSL": {
+                      "every": 1,
+                      "amount": 1
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 126,
+      "note": "RM 48 l.275"
+    }
+  },
+  {
+    "id": "malediction-de-la-langue-traitresse",
+    "type": "spells",
+    "label": "Malédiction de la langue traîtresse",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Sorcellerie",
+    "domainId": {
+      "id": "sorcellerie"
+    },
+    "cn": 6,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "descRef": {
+      "book": "reikland-miscellanea",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "curse-of-the-treacherous-tongue",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "e678b259dfbfc2ba"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "calme"
+            },
+            "difficulty": "difficile",
+            "menace": "magie"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "narrative",
+                  "text": "You cannot compel them to speak, but once they do, they will say whatever you want them to. This effect lasts for a single sentence"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 126,
+      "note": "RM 48 l.289"
+    }
+  },
+  {
+    "id": "vol-de-chance",
+    "type": "spells",
+    "label": "Vol de chance",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Sorcellerie",
+    "domainId": {
+      "id": "sorcellerie"
+    },
+    "cn": 9,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "days"
+    },
+    "descRef": {
+      "book": "reikland-miscellanea",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fatethief",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "913bd11ad5e38103"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "gainResource",
+                "resource": "fortune",
+                "amount": -1
+              }
+            ]
+          }
+        },
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "difficile",
+            "menace": "magie"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "reserveFermee",
+                  "reserve": "fortune"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 126,
+      "note": "RM 48 l.303"
+    }
+  },
+  {
+    "id": "aimant-de-sang",
+    "type": "spells",
+    "label": "Aimant de sang",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Sorcellerie",
+    "domainId": {
+      "id": "sorcellerie"
+    },
+    "cn": 6,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "special",
+      "text": "Spécial"
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "days"
+    },
+    "descRef": {
+      "book": "reikland-miscellanea",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "lodestone",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 6,
+          "sum": "d080033a4168cb1b"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "For the duration, this spell's target will always point towards the original owner of the blood, so long as they are still alive. It gives no indication of distance, only direction."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 126,
+      "note": "RM 48 l.315"
+    }
+  },
+  {
+    "id": "abime-du-miroir",
+    "type": "spells",
+    "label": "Abîme du miroir",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Sorcellerie",
+    "domainId": {
+      "id": "sorcellerie"
+    },
+    "cn": 16,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "descRef": {
+      "book": "reikland-miscellanea",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mirrored-abyss",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "c48ad2f5431ff0a4"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "Anyone who passes through this portal immediately becomes trapped there, and for each day they remain in that place they must make a **Challenging (+0) Endurance** Test or vanish forever"
+              },
+              {
+                "op": "narrative",
+                "text": "While in this realm and still alive, victims may attempt a **Challenging (+0) Cool** Test to appear in reflective surfaces nearby."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 127,
+      "note": "RM 48 l.333"
+    }
+  },
+  {
+    "id": "malediction-du-paria",
+    "type": "spells",
+    "label": "Malédiction du paria",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Sorcellerie",
+    "domainId": {
+      "id": "sorcellerie"
+    },
+    "cn": 6,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "days"
+    },
+    "descRef": {
+      "book": "reikland-miscellanea",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "outcast-s-curse",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "503abb299192fe2a"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "test",
+          "test": {
+            "characteristic": "force-mentale",
+            "difficulty": "intermediaire",
+            "menace": "magie"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "testMod",
+                  "amount": -20,
+                  "characteristic": "sociabilite"
+                },
+                {
+                  "op": "narrative",
+                  "text": "those with talents such as *Second Sight* will notice it and draw what conclusions they may"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 127,
+      "note": "RM 48 l.347"
+    }
+  },
+  {
+    "id": "lien-du-pacte",
+    "type": "spells",
+    "label": "Lien du pacte",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Sorcellerie",
+    "domainId": {
+      "id": "sorcellerie"
+    },
+    "cn": 5,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "self"
+    },
+    "duration": {
+      "kind": "special",
+      "text": "Jusqu’à la mort ou l’accomplissement"
+    },
+    "descRef": {
+      "book": "reikland-miscellanea",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pactbind",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 9,
+          "sum": "fef0ea503b1df839"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "Another living creature must then willingly take up the implement, cut their own hand, and grasp yours."
+              },
+              {
+                "op": "narrative",
+                "text": "If the subject breaks the terms of the agreement anyway, they are afflicted with a curse of frailty"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 128,
+      "note": "RM 48 l.361"
+    },
+    "maison": "Rompre le pacte donne le Trait Pacte rompu, que la scène pose (`grantTrait`) et retire à l’amende honorable."
+  },
+  {
+    "id": "jarre-a-douleur",
+    "type": "spells",
+    "label": "Jarre à douleur",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Sorcellerie",
+    "domainId": {
+      "id": "sorcellerie"
+    },
+    "cn": 7,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "descRef": {
+      "book": "reikland-miscellanea",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "painjar",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "4e53c8c1df13001e"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "calme"
+            },
+            "difficulty": "difficile",
+            "menace": "magie"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "blessureCritique",
+                  "lieu": "aleatoire",
+                  "illusoire": {
+                    "sauf": [
+                      {
+                        "id": "hemorragique"
+                      }
+                    ],
+                    "mortelle": {
+                      "id": "inconscient"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 129,
+      "note": "RM 48 l.393"
+    },
+    "maison": "L’État Sonné de plus que le livre laisse au jugement du meneur n’est pas posé : la fin du Sort lève tout."
+  },
+  {
+    "id": "chemin-egare",
+    "type": "spells",
+    "label": "Chemin égaré",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Sorcellerie",
+    "domainId": {
+      "id": "sorcellerie"
+    },
+    "cn": 13,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "hours"
+    },
+    "descRef": {
+      "book": "reikland-miscellanea",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "wayward-path",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "eb89646aca871c2b"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "For the duration of the spell, the path becomes incomprehensible to any who would attempt to walk it, whether or not they are following you."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 129,
+      "note": "RM 48 l.407"
+    }
+  },
+  {
+    "id": "invocation-sans-nom",
+    "type": "spells",
+    "label": "Invocation sans nom",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Sorcellerie",
+    "domainId": {
+      "id": "sorcellerie"
+    },
+    "cn": 10,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "self"
+    },
+    "duration": {
+      "kind": "special",
+      "text": "Spécial"
+    },
+    "descRef": {
+      "book": "reikland-miscellanea",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nameless-summons",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 6,
+          "sum": "4f3d03fae32f9d39"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "calme"
+            },
+            "difficulty": "intermediaire"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "rollTable",
+                  "table": {
+                    "id": "invocations-sans-nom"
+                  },
+                  "drAjoute": "signe"
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "rollTable",
+                  "table": {
+                    "id": "invocations-sans-nom"
+                  },
+                  "drAjoute": "signe"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 130,
+      "note": "RM 48 l.421"
+    },
+    "maison": "Le Test de Calme est celui du lanceur : la cible du Sort est lui, l’espace préparé à portée tient en récit."
   }
 ]

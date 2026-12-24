@@ -359,7 +359,7 @@ export function talentMaxLabel(max: EntreeDuDataset<'talents'>['max']): string {
   if (typeof max === 'number') return String(max);
   if (max === 'sortsDuDomaine') return t('slot.maxSortsDuDomaine');
   return [
-    ...(max.bonusOf ? [t('slot.maxBonusOf', { char: CHAR_LABELS[max.bonusOf] })] : []),
+    ...('bonusOf' in max ? [t('slot.maxBonusOf', { char: CHAR_LABELS[max.bonusOf] })] : []),
     ...('parSpecialisation' in max ? [t('slot.maxParSpecialisation', { n: max.parSpecialisation })] : []),
   ].join(', ');
 }

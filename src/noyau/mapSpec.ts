@@ -229,6 +229,7 @@ export interface MapSpec {
   ambiance?: Scene['ambiance'];
   weather?: Scene['weather'];
   visibilite?: Scene['visibilite'];
+  integrite?: Scene['integrite'];
   ambientLight?: string;
   metresPerTile?: number;
   /** Déplacement sans cases (`Scene.deplacement`). */
@@ -667,6 +668,7 @@ export function buildScene(spec: MapSpec, cat: Catalogue = catalogueDuProcessus(
   if (spec.ambiance !== undefined) s.ambiance = spec.ambiance;
   if (spec.weather !== undefined) s.weather = spec.weather;
   if (spec.visibilite !== undefined) s.visibilite = spec.visibilite;
+  if (spec.integrite !== undefined) s.integrite = spec.integrite;
   if (spec.music !== undefined) s.music = spec.music;
   if (spec.origineDuReleve !== undefined) s.origineDuReleve = spec.origineDuReleve;
   if (spec.batiments?.length) s.batiments = spec.batiments;

@@ -312,5 +312,31 @@
     },
     "motif": "vegetation/jungle",
     "couvert": "dense"
+  },
+  {
+    "id": "ungdrin-ankor",
+    "type": "milieux",
+    "label": "Ungdrin Ankor",
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 53,
+      "note": "LSS 35 l.11"
+    },
+    "parent": {
+      "id": "souterrain"
+    }
+  },
+  {
+    "id": "frontiere-naine",
+    "type": "milieux",
+    "label": "Frontière naine",
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 53,
+      "note": "LSS 35 l.11"
+    },
+    "parent": {
+      "id": "souterrain"
+    }
   }
 ]

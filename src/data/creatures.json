@@ -4926,7 +4926,8 @@
       "tenue": "nu"
     },
     "grantGroups": [
-      "mort-vivant"
+      "mort-vivant",
+      "goules"
     ],
     "milieux": [
       "cimetiere"
@@ -7250,7 +7251,8 @@
       "species": "rat-ogre"
     },
     "grantGroups": [
-      "skaven"
+      "skaven",
+      "rats-ogres"
     ],
     "milieux": [
       "souterrain"
@@ -68131,7 +68133,8 @@
       "species": "rat-ogre"
     },
     "grantGroups": [
-      "skaven"
+      "skaven",
+      "rats-ogres"
     ],
     "milieux": [
       "souterrain",
@@ -68328,7 +68331,8 @@
       "species": "rat-ogre"
     },
     "grantGroups": [
-      "skaven"
+      "skaven",
+      "rats-ogres"
     ],
     "milieux": [
       "souterrain",

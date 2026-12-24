@@ -6,7 +6,7 @@ import { applyMiscast } from './combatFlow';
 import { seedBattleRng, battleRng } from './battleRng';
 import { rollDice } from '../engine/dice';
 import { createHero } from '../engine/character';
-import { stepInteraction, tableStepDef } from './cascade';
+import { liveTableDecl, stepInteraction, tableStepDef } from './cascade';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { canFixDie } from './netOwnership';
 import {
@@ -349,7 +349,7 @@ describe('Imparfaite/Colère — le tirage en étape à table (#942 L6)', () => 
     applyMiscast(banc.getState, banc.setState, hero, 'colere');
     const st = stepAt(0);
     // Le modificateur est DÉCLARÉ vivant (compteur de l'acteur), pas figé à l'ouverture.
-    expect(st.table).toMatchObject({ tableId: 'miscast-colere', modPerActor: { counter: 'sinPoints', factor: 10 } });
+    expect(st.table).toMatchObject({ tableId: 'miscast-colere' });
     expect(hero.sinPoints, 'le Péché expire AVANT le lancer').toBe(1);
     // 95 naturel + 10 = 105 → « Châtiment » (101-105), une ligne INATTEIGNABLE sans Point de Péché.
     poser(st.id, 95);
@@ -524,8 +524,7 @@ describe('Imparfaite/Colère — le tirage en étape à table (#942 L6)', () => 
       hero.sinPoints = 4; // des Péchés QUI NE COMPTENT PAS pour une Imparfaite
       setDesFixes(true);
       applyMiscast(banc.getState, banc.setState, hero, sev);
-      const decl = stepAt(0).table!;
-      expect(decl.modPerActor, `${sev} : un modificateur de Péché déclaré hors Colère`).toBeUndefined();
+      expect(liveTableDecl(banc.getState(), stepAt(0)).mod, `${sev} : un modificateur de Péché compté hors Colère`).toBeUndefined();
       poser(stepAt(0).id, 40);
       // Ligne AFFICHÉE == ligne APPLIQUÉE : le dé effectif est le naturel, sans glissement.
       expect(stepAt(0).table!.result).toMatchObject({ roll: 40, die: 40 });
