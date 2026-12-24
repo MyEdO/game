@@ -6108,5 +6108,347 @@
       "capacity": 50,
       "traits": []
     }
+  },
+  {
+    "id": "navire-corbeau",
+    "type": "vehicles",
+    "label": "Navire corbeau",
+    "icon": "voyage/navire-a-voile",
+    "source": {
+      "book": "temple-of-spite",
+      "page": 59,
+      "note": "TOS 23 l.7-9 ; TOS 24 l.36"
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ravenship",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "13b8f97ff480c212"
+        }
+      ]
+    },
+    "maison": "Allure, équipage, taille, coque et contenance du tableau (TOS 24 l.34-39) ; prix et Disponibilité que le livre n’imprime pas. Le Blindage, de matière non dite, est de bronze (1 PA). Il porte deux batteries de six balistes faucheuses à chaque bord, soit douze (TOS 23 l.9).",
+    "voies": [
+      {
+        "voie": {
+          "id": "maritime"
+        }
+      }
+    ],
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "voile"
+        },
+        "m": 10,
+        "crew": 18,
+        "spec": "navire-corbeau"
+      },
+      {
+        "propulsion": {
+          "id": "avirons"
+        },
+        "m": 4,
+        "crew": 30
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "greement"
+        }
+      },
+      {
+        "station": {
+          "id": "avirons"
+        }
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 75,
+        "B": 180
+      },
+      "bodyShape": "vehicule",
+      "footprint": 4
+    },
+    "ship": {
+      "crew": 65,
+      "manoeuvre": 1,
+      "lengthM": 50,
+      "capacity": 350,
+      "traits": [
+        {
+          "id": "blindage-bronze"
+        },
+        {
+          "id": "clinfoc"
+        }
+      ]
+    },
+    "alsoIn": [
+      {
+        "book": "corsairs-of-captain-flariel",
+        "page": 10,
+        "quote": "ravenship"
+      }
+    ]
+  },
+  {
+    "id": "barque-tempete",
+    "type": "vehicles",
+    "label": "Barque-tempête",
+    "icon": "voyage/navire-a-voile",
+    "source": {
+      "book": "temple-of-spite",
+      "page": 59,
+      "note": "TOS 23 l.11-13 ; TOS 24 l.37"
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "storm-barque",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "fe59b24d417d9948"
+        }
+      ]
+    },
+    "maison": "Allure, équipage, taille, coque et contenance du tableau (TOS 24 l.34-39) ; prix et Disponibilité que le livre n’imprime pas. Le Blindage, de matière non dite, est de bronze (1 PA). Elle porte trois batteries de balistes faucheuses à chaque bord, neuf par bord, soit dix-huit (TOS 23 l.13).",
+    "voies": [
+      {
+        "voie": {
+          "id": "maritime"
+        }
+      }
+    ],
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "voile"
+        },
+        "m": 11,
+        "crew": 35,
+        "spec": "barque-tempete"
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "greement"
+        }
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 75,
+        "B": 210
+      },
+      "bodyShape": "vehicule",
+      "footprint": 4
+    },
+    "ship": {
+      "crew": 80,
+      "manoeuvre": 0,
+      "lengthM": 60,
+      "capacity": 450,
+      "traits": [
+        {
+          "id": "blindage-bronze"
+        },
+        {
+          "id": "clinfoc"
+        }
+      ]
+    }
+  },
+  {
+    "id": "soute-epave",
+    "type": "vehicles",
+    "label": "Soute-épave",
+    "icon": "voyage/navire-a-voile",
+    "source": {
+      "book": "temple-of-spite",
+      "page": 60,
+      "note": "TOS 23 l.15-17 ; TOS 24 l.38"
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "wrackhold",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "53804a8c235dff07"
+        }
+      ]
+    },
+    "maison": "Allure, équipage, taille, coque et contenance du tableau (TOS 24 l.34-39) ; prix et Disponibilité que le livre n’imprime pas. Elle porte une baliste faucheuse en proue et une en poupe (TOS 23 l.17).",
+    "voies": [
+      {
+        "voie": {
+          "id": "maritime"
+        }
+      }
+    ],
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "voile"
+        },
+        "m": 8,
+        "crew": 20,
+        "spec": "soute-epave"
+      },
+      {
+        "propulsion": {
+          "id": "avirons"
+        },
+        "m": 4,
+        "crew": 20
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "greement"
+        }
+      },
+      {
+        "station": {
+          "id": "avirons"
+        }
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 65,
+        "B": 150
+      },
+      "bodyShape": "vehicule",
+      "footprint": 4
+    },
+    "ship": {
+      "crew": 35,
+      "manoeuvre": 0,
+      "lengthM": 40,
+      "capacity": 450,
+      "traits": []
+    }
+  },
+  {
+    "id": "fleau-des-marees",
+    "type": "vehicles",
+    "label": "Fléau des marées",
+    "icon": "voyage/navire-a-voile",
+    "source": {
+      "book": "temple-of-spite",
+      "page": 60,
+      "note": "TOS 23 l.19-21 ; TOS 24 l.39"
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tidescourge",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "d57027199ef72d56"
+        }
+      ]
+    },
+    "maison": "Allure, équipage, taille, coque et contenance du tableau (TOS 24 l.34-39) ; prix et Disponibilité que le livre n’imprime pas. Son faible tirant d’eau lui ouvre les rivières (TOS 23 l.21).",
+    "voies": [
+      {
+        "voie": {
+          "id": "maritime"
+        }
+      },
+      {
+        "voie": {
+          "id": "fluvial"
+        }
+      }
+    ],
+    "propulsions": [
+      {
+        "propulsion": {
+          "id": "voile"
+        },
+        "m": 4,
+        "crew": 2,
+        "spec": "fleau-des-marees"
+      },
+      {
+        "propulsion": {
+          "id": "avirons"
+        },
+        "m": 3,
+        "crew": 2
+      }
+    ],
+    "stations": [
+      {
+        "station": {
+          "id": "pont"
+        }
+      },
+      {
+        "station": {
+          "id": "greement"
+        }
+      },
+      {
+        "station": {
+          "id": "avirons"
+        }
+      }
+    ],
+    "hull": {
+      "char": {
+        "endurance": 35,
+        "B": 25
+      },
+      "bodyShape": "vehicule",
+      "footprint": 2
+    },
+    "ship": {
+      "crew": 3,
+      "manoeuvre": 1,
+      "lengthM": 15,
+      "capacity": 120,
+      "traits": []
+    }
   }
 ]

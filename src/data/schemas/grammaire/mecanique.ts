@@ -338,7 +338,7 @@ export const quantiteDuTestSchema = structureDuDomaine(nommerChamps(z.strictObje
 }), { raison: 'la réduction d’une chute volontaire, les protégés du soin et le rendement du fourrage : seul le def des règles le compose', ticket: 6943 });
 
 /** Le retrait de l'État par un Test de soin, de soi ou d'autrui. LDB 09 l.261 ; LDB 16 l.76, l.107 ; LDB 62 l.250 ; LDB 74 l.41 ;
- *  AA 07 l.9 ; CRB 042 l.57, l.105 */
+ *  AA 07 l.9 ; CRB 042 l.57, l.105 ; TOS 19 l.60 */
 export const retireParSoinsSchema = structureDuDomaine(nommerChamps(z.strictObject({
   libelle: z.string(),
   difficulty: difficultySchema,
@@ -346,6 +346,7 @@ export const retireParSoinsSchema = structureDuDomaine(nommerChamps(z.strictObje
   intBonus: z.literal(true).optional(),
   bandage: z.literal(true).optional(),
   soinAuxAnimaux: z.literal(true).optional(),
+  blessures: z.number().int().positive().optional(),
 }), {
   libelle: { label: 'nom de l’acte', texte: { regime: 'designation' } },
   difficulty: { label: 'difficulté', hint: 'Celle que la source de l’État lui a posée prime' },
@@ -353,6 +354,7 @@ export const retireParSoinsSchema = structureDuDomaine(nommerChamps(z.strictObje
   intBonus: { label: 'Bonus d’Intelligence + DR', hint: 'Le Test retire le Bonus d’Intelligence du soigneur + DR pions, sans le premier' },
   bandage: { label: 'Bandages', hint: 'Les Bandages engagés retirent un pion de plus ; la Dextérité sous Bandages en retire un' },
   soinAuxAnimaux: { label: 'Soin aux animaux', hint: 'Au cœur 4e, Soin aux animaux retire un pion' },
+  blessures: { label: 'Blessures par pion retiré', hint: 'Que le retrait inflige au patient' },
 }), { raison: 'le retrait d’un État par un Test de soin : seul le def des États le compose', ticket: 6165 });
 /** Les modificateurs des Tests fondés sur la Sociabilité d'un porteur de Psychologie envers un membre perçu de sa Cible.
  *  CRB 041 l.17 ; CRB 115 l.15 */
@@ -943,10 +945,11 @@ const DECLARATIONS_D_OPS = {
     op: z.literal('crewTestMod'),
     mod: z.number(),
   }), { op: { label: "opération" }, mod: { label: "modificateur" } }),
-  damageArmour: nommerChamps(z.strictObject({
-    op: z.literal('damageArmour'),
-    material: z.literal('cuir'),
-  }), { op: { label: "opération" }, material: { label: "matière" } }),
+  /** Une pièce portée perd 1 PA : du cuir, ou l'objet nommé. LDB 47 l.238 ; TOS 20 l.9 */
+  damageArmour: z.union([
+    nommerChamps(z.strictObject({ op: z.literal('damageArmour'), material: z.literal('cuir') }), { op: { label: "opération" }, material: { label: "matière" } }),
+    nommerChamps(z.strictObject({ op: z.literal('damageArmour'), objet: ref('trapping') }), { op: { label: "opération" }, objet: { label: "objet porté" } }),
+  ]),
   endTransform: nommerChamps(z.strictObject({
     op: z.literal('endTransform'),
     tag: z.string(),
@@ -1308,12 +1311,12 @@ const DECLARATIONS_D_OPS = {
    *  `extensionM` mètres le rayon de toute source de lumière, répété par Niveau. `LDB 11 l.176` ; `CRB 021 l.432` */
   visionNocturne: nommerChamps(z.strictObject({ op: z.literal('visionNocturne'), porteeM: z.number().min(0), extensionM: z.number().min(0) }), { op: { label: "opération" }, porteeM: { label: "portée claire (m)" }, extensionM: { label: "extension des lumières (m)" } }),
   lifeSteal: nommerChamps(z.strictObject({ op: z.literal('lifeSteal'), num: z.number().min(1), den: z.number().min(1), round: arrondiSchema.optional() }), { op: { label: "opération"  }, num: { label: "numérateur" }, den: { label: "dénominateur" }, round: { label: "arrondi" } }),
-  /** LDB 47 l.479 ; VDM 06 l.427 ; VDM 07 l.465, l.491 */
+  /** LDB 47 l.479 ; VDM 06 l.427 ; VDM 07 l.465, l.491 ; TOS 19 l.60 */
   push: nommerChamps(z.strictObject({
     op: z.literal('push'),
     meters: formulaSchema,
     perSL: distanceParDRSchema.optional(),
-    direction: z.union([z.literal('auChoix'), dir8Schema]).optional(),
+    direction: z.union([z.literal('auChoix'), z.literal('lanceur'), dir8Schema]).optional(),
     impact: nommerChamps(z.strictObject({
       degats: z.union([z.literal('distance'), formulaSchema]),
       personnages: z.literal(true).optional(),
@@ -4508,7 +4511,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   assiseFerme: 'Insensible au Surnombre et au flanc',
   deathWard: 'Suspendre la mort',
   conditionWard: 'Immunité à des États',
-  damageArmour: 'Pourrir le cuir (−1 PA)',
+  damageArmour: 'User une armure portée (−1 PA)',
   echecDExposition: 'Échec d’un Test d’Exposition',
   damageWornGear: 'Endommager Armures et Armes portées (1 Dégât)',
   reduceToZero: 'Réduire les Blessures à 0',

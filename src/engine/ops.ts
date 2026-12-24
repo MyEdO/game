@@ -181,8 +181,8 @@ import {
 import { acquerirTalent, refKey } from './careerSlots';
 import {
   contexteDeNaissanceDObjet,
-  damageLeatherArmour,
-  cuirAUser,
+  userLArmure,
+  armureAUser,
   endommagerLEquipementPorte,
   sertAuPorteur,
   itemFromGive,
@@ -1678,7 +1678,7 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
       const arme = armeAEnchanter(c, o, ctx.source, cat);
       return arme && (!o.auChoix || choixDeLaQualite(arme, o, cat).length) ? null : { op: 'augmentWeapon' };
     }
-    case 'damageArmour': return cuirAUser(c, cat) ? null : { op: 'damageArmour' };
+    case 'damageArmour': return armureAUser(c, o, cat) ? null : { op: 'damageArmour' };
     case 'taillerLObjet': return !o.armures || armuresARajuster(c, o).length ? null : { op: 'taillerLObjet' };
     case 'suppressPsych':
       return c.psychTraits?.length || effectivePsychTraits(c, cat).length || isFrenzyCapable(c, cat) ? null : { op: 'suppressPsych' };
@@ -2607,7 +2607,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'damageArmour':
-        endommager(target, damageLeatherArmour(target, cat)!); // `opSansObjet` : un cuir à user
+        endommager(target, userLArmure(target, o, cat)!); // `opSansObjet` : une armure à user
         break;
       case 'damageWornGear': {
         for (const fait of endommagerLEquipementPorte(target, cat)) endommager(target, fait);

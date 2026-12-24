@@ -7974,5 +7974,97 @@
         "magie-flamboyante"
       ]
     }
+  },
+  {
+    "id": "trait-barbele",
+    "type": "qualities",
+    "label": "Trait barbelé",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "new-weapon-quality-barbed-bolt",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "dba5f074428b36ff"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 58,
+      "note": "TOS 19 l.58-60"
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "woundsDealt",
+            "op": ">",
+            "value": 0
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "esquive"
+              },
+              "difficulty": "intermediaire"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "a-terre"
+                    }
+                  },
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "harpon-barbele"
+                    }
+                  },
+                  {
+                    "op": "push",
+                    "meters": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10
+                      }
+                    },
+                    "direction": "lanceur"
+                  },
+                  {
+                    "op": "wounds",
+                    "amount": 1,
+                    "ignoreTB": false,
+                    "ignoreAP": false,
+                    "min": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    ],
+    "maison": "La victime est traînée d’un trait vers le tireur, 1d10 yards lus en mètres, à l’allure du pas : 1 Dégât (EIS Companion 07 l.165-172), au moins 1 Blessure."
   }
 ]

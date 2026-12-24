@@ -51,6 +51,7 @@ const sous = (regles: NonNullable<LivreDeTest['regles']> = {}, coeur: '4e' | '5e
     etat('a-terre', { nonCumulable: true }),
     etat('extenue'),
     etat('munition-logee', { blessureRetenueParPion: true, retireParSoins: { libelle: 'Retirer une munition', difficulty: 'intermediaire', perSL: { every: 1, amount: 0 } } }),
+    etat('harpon-barbele', { retireParSoins: { libelle: 'Arracher un harpon barbelé', difficulty: 'difficile', perSL: { every: 1, amount: 0 }, blessures: 1 } }),
   ],
   'reglesOptionnelles.json': [...REGLES_DES_FLUX, {
     type: 'reglesOptionnelles', id: 'structure-soin-magique', label: 'Soin magique d’une Structure', ref: 'AA 10 l.134',
@@ -276,6 +277,15 @@ describe('engine/healing — mutateurs', () => {
     const t = hero({ id: 't', wounds: blessuresDeBase(12, 5) });
     const lignes = applyOps(t, [{ op: 'heal', amount: 4 }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, source: { kind: 'trait', id: 'regeneration' } });
     expect(lignes.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'blessures' ? [e.source?.entite] : []))).toEqual([{ kind: 'trait', id: 'regeneration' }]);
+  });
+
+  it('resolveSoinDEtat : un pion retiré coûte les Blessures que l’État déclare, un échec aucune (TOS 19 l.60)', () => {
+    const t = hero({ id: 't', wounds: blessuresDeBase(12), conditions: [{ id: 'harpon-barbele', value: 1 }] });
+    const pv = t.wounds.current;
+    resolveSoinDEtat(t, 'harpon-barbele', -1, false, { test: 'guerison', bandages: false }, cat, 3);
+    expect([stacks(t, 'harpon-barbele', cat), t.wounds.current]).toEqual([1, pv]);
+    resolveSoinDEtat(t, 'harpon-barbele', 2, true, { test: 'guerison', bandages: false }, cat, 3);
+    expect([stacks(t, 'harpon-barbele', cat), t.wounds.current]).toEqual([0, pv - 1]);
   });
 
   it('resolveSoinDEtat : retire les pions ; Exténué quand le dernier part (LDB 16 l.109)', () => {

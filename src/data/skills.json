@@ -3337,6 +3337,46 @@
           "note": "HEPG 13 l.9"
         },
         "pool": false
+      },
+      {
+        "id": "navire-corbeau",
+        "label": "Navire corbeau",
+        "source": {
+          "book": "temple-of-spite",
+          "page": 59,
+          "note": "TOS 23 l.7-9 ; TOS 24 l.36"
+        },
+        "pool": false
+      },
+      {
+        "id": "barque-tempete",
+        "label": "Barque-tempête",
+        "source": {
+          "book": "temple-of-spite",
+          "page": 59,
+          "note": "TOS 23 l.11-13 ; TOS 24 l.37"
+        },
+        "pool": false
+      },
+      {
+        "id": "soute-epave",
+        "label": "Soute-épave",
+        "source": {
+          "book": "temple-of-spite",
+          "page": 60,
+          "note": "TOS 23 l.15-17 ; TOS 24 l.38"
+        },
+        "pool": false
+      },
+      {
+        "id": "fleau-des-marees",
+        "label": "Fléau des marées",
+        "source": {
+          "book": "temple-of-spite",
+          "page": 60,
+          "note": "TOS 23 l.19-21 ; TOS 24 l.39"
+        },
+        "pool": false
       }
     ],
     "specsSoeursDeBase": true,

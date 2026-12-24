@@ -4,6 +4,7 @@
  * (`Combatant.weapons` / `armour`) sont DÉRIVÉES de l'équipement via
  * recomputeLoadout : équiper une hache ou une armure change donc le combat.
  */
+import type { GameOp } from './ops';
 import { avecSigne } from '../lib/avecSigne';
 import {
   Combatant,
@@ -2405,23 +2406,25 @@ export function endommagerLArmeTenue(c: Combatant, weapon: Weapon, cat: Catalogu
   return 'usee';
 }
 
-/** Le cuir que la pourriture userait chez `c` : la première pièce de cuir portée qui protège encore une Localisation,
- *  sinon la Localisation de son armure de Trait en cuir ; `undefined` sans cuir à user. LDB 47 l.238 */
-export function cuirAUser(c: Combatant, cat: Catalogue = catalogueDuProcessus()): { loc: HitLocation; piece?: ItemInstance } | undefined {
+/** L'armure que l'op `visee` userait chez `c` : la première pièce portée qui protège encore une Localisation, sinon, pour le cuir, la
+ *  Localisation de son armure de Trait ; `undefined` sans rien à user. LDB 47 l.238 ; TOS 20 l.9 */
+export function armureAUser(c: Combatant, visee: Extract<GameOp, { op: 'damageArmour' }>, cat: Catalogue = catalogueDuProcessus()): { loc: HitLocation; piece?: ItemInstance } | undefined {
   for (const piece of c.items ?? []) {
-    if (!piece.equipped || piece.kind !== 'armor' || matiereDuGroupe(piece.subType, cat) !== 'leather') continue;
+    if (!piece.equipped || piece.kind !== 'armor') continue;
+    if (visee.objet ? piece.trappingId !== visee.objet.id : matiereDuGroupe(piece.subType, cat) !== 'leather') continue;
     const loc = (piece.locs ?? []).find((l) => armureUtilisableA(piece, l, cat) && paNette(piece, l, cat) > 0);
     if (loc) return { loc, piece };
   }
+  if (visee.objet) return undefined;
   const loc = LOCALISATIONS_DE_COUP.find((l) => { const s = sourceDuTraitA(c, l, cat); return s?.matiere === 'leather' && s.pa > 0; });
   return loc ? { loc } : undefined;
 }
 
-/** LDB 47 l.238 */
-export function damageLeatherArmour(c: Combatant, cat: Catalogue = catalogueDuProcessus()): FaitDObjet | null {
-  const cuir = cuirAUser(c, cat);
-  if (!cuir) return null;
-  const { piece, loc } = cuir;
+/** LDB 47 l.238 ; TOS 20 l.9 */
+export function userLArmure(c: Combatant, visee: Extract<GameOp, { op: 'damageArmour' }>, cat: Catalogue = catalogueDuProcessus()): FaitDObjet | null {
+  const armure = armureAUser(c, visee, cat);
+  if (!armure) return null;
+  const { piece, loc } = armure;
   if (!piece) {
     userLePADuTrait(c, loc, cat);
     return faitDObjet(c, { armure: loc }, 'usee');

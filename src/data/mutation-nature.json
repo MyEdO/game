@@ -125,6 +125,28 @@
     ]
   },
   {
+    "id": "mutation-nature-elfe-noir",
+    "type": "mutation-nature",
+    "label": "Corps ou esprit — Elfe noir",
+    "race": "elfe-noir",
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 183,
+      "note": "Tableau corps ou esprit, LDB 19 l.76-81"
+    },
+    "entries": [
+      {
+        "id": "mentale",
+        "min": 1,
+        "max": 100
+      }
+    ]
+  },
+  {
     "id": "mutation-nature-ogre",
     "type": "mutation-nature",
     "label": "Corps ou esprit — Ogre",

@@ -9,6 +9,9 @@ import { categorieDArmeSchema, lireLesGroupesDeSiege, profilDArmeDeCatalogueSche
 export const file = 'siege-engines.json';
 export const famille = 'entite';
 
+/** Champs qu'une variante d'engin redéclare. TOS 19 l.34 ; CCF 16 l.7 */
+export const VARIANT_RESOLVED_FIELDS = ['source', 'alsoIn', 'descRef', 'range', 'damage', 'qualities', 'availability', 'price', 'munitions', 'maison'] as const;
+
 const doc = document(
   'siege-engines',
   famille,
@@ -46,6 +49,7 @@ const doc = document(
     edit: { dataset: 'siegeEngines' },
   },
   {
+    variantes: VARIANT_RESOLVED_FIELDS,
     exiges: ['source'],
     affinerEntree: (entree) =>
       affinerAvecCatalogues(entree, (lire) => {
@@ -69,3 +73,4 @@ const doc = document(
 export const schema = doc.schema;
 export const meta = doc.meta;
 export const exposition = doc.exposition;
+export const cles = doc.cles;

@@ -443,13 +443,15 @@ export function applyHealWounds(
   return healed;
 }
 
-/** CRB 038 l.23+27 et CRB 042 l.57. Le Bandage engagé agit même sur échec. LDB 09 l.261+528 et AA 07 l.9. */
+/** CRB 038 l.23+27 et CRB 042 l.57. Le Bandage engagé agit même sur échec. LDB 09 l.261+528 et AA 07 l.9. TOS 19 l.60. */
 export function resolveSoinDEtat(target: Combatant, etat: HealMode, sl: number, success: boolean, p: ParametresDeSoin, cat: Catalogue, intBonus: number, deMaladresse?: number): EntreeDuJournal[] {
   const retrait = garanti(retraitParSoins(etat, cat), etat, 'retrait par un Test de soin');
   const pions = stacks(target, etat, cat);
-  const log = pions > 0
-    ? retirerLEtat(target, etat, pionsRetiresParSoins(retrait, sl, pions, success, p, cat, intBonus), cat)
+  const retires = pions > 0 ? pionsRetiresParSoins(retrait, sl, pions, success, p, cat, intBonus) : 0;
+  const log: Applique = pions > 0
+    ? [...retirerLEtat(target, etat, retires, cat)]
     : [entreeDeSansObjet(nomDe(target), { op: 'removeCondition', etat })];
+  if (retires > 0 && retrait.blessures) loseWounds(target, retires * retrait.blessures, null, log, 'sans', cat);
   if (p.bandages || success) log.push(...panserLaPlaie(target));
   if (!success && deMaladresse !== undefined) maladresseDeSoin(target, deMaladresse, log, cat);
   return log;
