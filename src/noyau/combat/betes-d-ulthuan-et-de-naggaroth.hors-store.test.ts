@@ -234,7 +234,7 @@ describe('la valeur de Test qu’une fiche imprime pour une attaque (TOS 15 l.57
 it('la Foulée de l’hydre aide Athlétisme et Discrétion sur ses terrains (TOS 15 l.241)', () => {
   ouvrir(1, '5e');
   devenir(H[0], 'hydre');
-  const dr = (id: string, milieux: string[]) => skillDRBonus(H[0], { id }, { milieux }, g().catalogue);
+  const dr = (id: string, milieux: string[]) => skillDRBonus(H[0], { id }, { milieux: () => milieux }, g().catalogue);
   expect([dr('athletisme', ['montagne']), dr('discretion', ['marais']), dr('athletisme', ['foret'])]).toEqual([1, 1, 0]);
 });
 

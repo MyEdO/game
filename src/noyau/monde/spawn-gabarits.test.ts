@@ -377,7 +377,7 @@ describe('gabarits de Troll (TT 10 l.95-227)', () => {
 
 
 describe('gabarit de créature — option à Talents et variante de cœur (TOS 17 l.93-119 ; CCF 06)', () => {
-  const chevalier = (options: string[], sous: typeof cat) => spawnEnemy({ ref: GOR.id }, 'gor-1', undefined, { gabarits: fixtures([{ id: 'chevalier-de-test', choix: { options } }]) }, sous);
+  const chevalier = (options: string[], sous: typeof cat) => spawnEnemy({ ref: GOR.id, gabarits: fixtures([{ id: 'chevalier-de-test', choix: { options } }]) }, 'gor-1', undefined, undefined, sous);
   const relever = (c: Combatant) => [c.characteristics.force, c.characteristics.endurance, c.talents.map((t) => t.talentId)];
 
   it('le Talent de l’option naît avec elle, et seulement prise', () => {
