@@ -171,7 +171,7 @@ export function viseLeTest(m: TestVise, q: SujetDeLaLigneTests, voulue: string |
 }
 
 /** Le `match` de la ligne « Tests » d'un Talent porté à la spécialisation `spec` vise-t-il le Test `q` ? Seul juge :
- *  `talentTestSLBonus`, `sourcesDAvantage` et `talentQuiDispense` le lisent. `whenHolds` évalue la Condition `when`, que le moteur ne résout
+ *  `niveauxAuDR`, `sourcesDAvantage` et `talentQuiDispense` le lisent. `whenHolds` évalue la Condition `when`, que le moteur ne résout
  *  pas (règle 3 d'AGENTS.md). `c` porte le Talent `t`, dont il compte l'usage de séance (`apresLUsage`).
  *  LDB 10 l.19 ; CRB 021 l.105, l.366, l.514, l.612 */
 export function matchApplies(

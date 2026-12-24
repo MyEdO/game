@@ -102,12 +102,12 @@ const COUVERT_AILLEURS = new Map<string, string>([
   ['dresse-chasse-au-vol', 'Groupe `animaux-domestiques` (groupesDe) ; apprise par l’Activité Dressage (`disciplineDeChasse`) ; ordre narratif (chasse (Effort de chasse))'],
   ['dresse-tournoyer', 'Groupe `animaux-domestiques` (groupesDe) ; apprise par l’Activité Dressage (`disciplineDeChasse`) ; ordre narratif (tournoyer)'],
   ['dresse-retour-au-poing', 'Groupe `animaux-domestiques` (groupesDe) ; apprise par l’Activité Dressage (`disciplineDeChasse`) ; ordre narratif (retour au poing)'],
-  ['compagnon-duperie', 'ADE3 71 l.15 — `aura` au maître lié à 4 mètres (deux `grantTalent`), projetée par `aurasDuCombat`, lue par `effectiveTalents` et `talentTestSLBonus`'],
-  ['compagnon-divination', 'ADE3 71 l.15 — `aura` au maître lié à 4 mètres (deux `grantTalent`), projetée par `aurasDuCombat`, lue par `effectiveTalents` et `talentTestSLBonus`'],
-  ['compagnon-perception', 'ADE3 71 l.15 — `aura` au maître lié à 4 mètres (deux `grantTalent`), projetée par `aurasDuCombat`, lue par `effectiveTalents` et `talentTestSLBonus`'],
-  ['compagnon-resilience', 'ADE3 71 l.15 — `aura` au maître lié à 4 mètres (deux `grantTalent`), projetée par `aurasDuCombat`, lue par `effectiveTalents` et `talentTestSLBonus`'],
-  ['compagnon-discretion', 'ADE3 71 l.15 — `aura` au maître lié à 4 mètres (deux `grantTalent`), projetée par `aurasDuCombat`, lue par `effectiveTalents` et `talentTestSLBonus`'],
-  ['compagnon-transformation', 'ADE3 71 l.15 — `aura` au maître lié à 4 mètres (deux `grantTalent`), projetée par `aurasDuCombat`, lue par `effectiveTalents` et `talentTestSLBonus`'],
+  ['compagnon-duperie', 'ADE3 71 l.15 — `aura` au maître lié à 4 mètres (deux `grantTalent`), projetée par `aurasDuCombat`, lue par `effectiveTalents` et `niveauxAuDR`'],
+  ['compagnon-divination', 'ADE3 71 l.15 — `aura` au maître lié à 4 mètres (deux `grantTalent`), projetée par `aurasDuCombat`, lue par `effectiveTalents` et `niveauxAuDR`'],
+  ['compagnon-perception', 'ADE3 71 l.15 — `aura` au maître lié à 4 mètres (deux `grantTalent`), projetée par `aurasDuCombat`, lue par `effectiveTalents` et `niveauxAuDR`'],
+  ['compagnon-resilience', 'ADE3 71 l.15 — `aura` au maître lié à 4 mètres (deux `grantTalent`), projetée par `aurasDuCombat`, lue par `effectiveTalents` et `niveauxAuDR`'],
+  ['compagnon-discretion', 'ADE3 71 l.15 — `aura` au maître lié à 4 mètres (deux `grantTalent`), projetée par `aurasDuCombat`, lue par `effectiveTalents` et `niveauxAuDR`'],
+  ['compagnon-transformation', 'ADE3 71 l.15 — `aura` au maître lié à 4 mètres (deux `grantTalent`), projetée par `aurasDuCombat`, lue par `effectiveTalents` et `niveauxAuDR`'],
 ]);
 
 // Journal/MJ EN CONSCIENCE : pas d'effet moteur câblable sans système support — la desc (verbatim)

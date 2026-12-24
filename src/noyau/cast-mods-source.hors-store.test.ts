@@ -414,10 +414,11 @@ describe('cœur 5e — les voies rendent le même DR à dé égal (CRB 024 l.58-
   it('Focalisation : naturel === saisi === Résilience', () => {
     const hero = { ...(focalisateur(1) as unknown as Record<string, unknown>), talents: [{ talentId: 'harmonisation-aethyrique', times: 2 }] } as unknown as Combatant;
     expect(auDeNaturel({ ...hero, items: [] }, DE_FOC), 'prémisse : le dé réussit sans armure').toMatchObject({ roll: DE_FOC, success: true, dr: 2 });
-    expect(auDeNaturel(hero, DE_FOC), 'jet naturel : le Talent a sauvé un jet que l’armure fait échouer (CRB 024 l.63)').toMatchObject({ roll: DE_FOC, success: false, dr: 0 });
+    expect(auDeNaturel({ ...hero, talents: [] }, DE_FOC), 'prémisse : l’armure fait échouer le dé').toMatchObject({ success: false });
+    expect(auDeNaturel(hero, DE_FOC), 'jet naturel : le Talent n’a pas jugé le dé').toMatchObject({ roll: DE_FOC, success: true, dr: 1 });
 
     banc.getState().jetImposerLeResultat('cascade', DE_FOC, openFocus(hero));
-    expect(focusOf(hero), 'dé saisi : issue autre que le jet naturel').toMatchObject({ roll: DE_FOC, success: false, dr: 0 });
+    expect(focusOf(hero), 'dé saisi : issue autre que le jet naturel').toMatchObject({ roll: DE_FOC, success: true, dr: 1 });
 
     banc.getState().jetForcerLaReussite('cascade', openFocus(hero));
     const resil = focusOf(hero);

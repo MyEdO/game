@@ -1071,7 +1071,7 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
       ...referencesDIncantation(sort, pc.spellId),
       mods: annonce?.mods,
       sources: annonce?.sources,
-      modsDR: annonce && surLeDR(s, pc.casterId, annonce, r, cat),
+      modsDR: annonce && [...drDeLaDifficulte(annonce.difficulty, cat), ...(annonce.modsDR ?? [])],
       composition: annonce ? compositionDuJet(annonce) : undefined,
     }, cat)]);
   },

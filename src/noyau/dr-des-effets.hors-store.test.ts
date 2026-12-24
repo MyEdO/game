@@ -1,5 +1,5 @@
 /**
- * Le DR des effets du porteur à tout Test : sur une réussite seule au cœur 4e, avant le verdict au cœur 5e, une fois par dé
+ * Le DR des effets du porteur à tout Test : à toute issue sans changer le verdict au cœur 4e, avant le verdict au cœur 5e, une fois par dé
  * lancé, choisi ou relu, et le plafond de DR d'un Test réussi.
  * LDB 10 l.19 ; LDB 40 l.57 ; CRB 024 l.58-63 ; CRB 065 l.44 ; CRB 076 l.91
  */
@@ -140,12 +140,14 @@ describe.each(Object.keys(SITES))('%s : le DR d’un effet du porteur (LDB 10 l.
     expect([moins.sl - nu.sl, sauve.sl - rate.sl]).toEqual([-1, 1]);
   });
 
-  it('4e : aucun verdict ne bouge, la réussite reçoit le DR une fois', () => {
+  it('4e : aucun verdict ne bouge, chaque issue reçoit le DR une fois', () => {
     const seuil = seuilDe('4e');
     const lus = [-1, 0, 1].map((b) => joue(b, seuil, '4e'));
     expect(lus.map((r) => r.success)).toEqual([true, true, true]);
-    if (site !== 'Test déclenché en cascade') expect(lus.map((r) => r.sl - lus[1].sl)).toEqual([-1, 0, 1]); // #6808
-    expect([-1, 0, 1].map((b) => joue(b, auDessus(seuil), '4e'))).toEqual([0, 0, 0].map((b) => joue(b, auDessus(seuil), '4e')));
+    expect(lus.map((r) => r.sl - lus[1].sl)).toEqual([-1, 0, 1]);
+    const rates = [-1, 0, 1].map((b) => joue(b, auDessus(seuil), '4e'));
+    expect(rates.map((r) => r.success)).toEqual([false, false, false]);
+    expect(rates.map((r) => r.sl - rates[1].sl)).toEqual([-1, 0, 1]);
   });
 });
 
@@ -207,7 +209,7 @@ describe('le DR de l’effet, une fois sur un dé choisi, relu ou annoncé (CRB 
     expect([lance(0, 'cieux', 43, '5e'), lance(-1, 'cieux', 43, '5e'), lance(-1, 'feu', 43, '5e'), lance(1, 'cieux', 47, '5e')])
       .toEqual([{ success: true, sl: 0 }, { success: false, sl: -1 }, { success: true, sl: 0 }, { success: true, sl: 1 }]);
     expect([lance(1, 'cieux', 43, '4e'), lance(1, 'feu', 43, '4e'), lance(1, 'cieux', 47, '4e')])
-      .toEqual([{ success: true, sl: 1 }, { success: true, sl: 0 }, { success: false, sl: 0 }]);
+      .toEqual([{ success: true, sl: 1 }, { success: true, sl: 0 }, { success: false, sl: 1 }]);
   });
 
   it('le DR d’un Talent sans contexte juge le dé en 5e, s’ajoute à la réussite en 4e', () => {
@@ -287,11 +289,13 @@ describe('Test combiné : la seconde lecture reçoit de son porteur ce que reço
   const nus = (coeur: Coeur, de: number) => issues(lances({}, de, coeur));
   const AU_DR: Partial<Combatant> = { talents: [{ talentId: 'au-dr', times: 1 }] };
 
-  it.each([['le Talent', AU_DR], ['l’effet', effet('escalade', 1)]])('au cœur 4e, %s de la seconde Compétence ajoute son DR à la seule seconde lecture réussie (LDB 10 l.19 ; LDB 12 l.202-208)', (_quoi, over) => {
+  it.each([['le Talent', AU_DR, 0], ['l’effet', effet('escalade', 1), 1]])('au cœur 4e, %s de la seconde Compétence ajoute son DR à la seule seconde lecture, ratée %i (LDB 10 l.19 ; LDB 12 l.202-208)', (_quoi, over, surUnEchec) => {
     const [a, b] = nus('4e', 32);
     expect([a.success, b.success]).toEqual([true, true]);
     expect(issues(lances(over, 32, '4e'))).toEqual([a, { ...b, sl: b.sl + 1 }]);
-    expect(issues(lances(over, 72, '4e')), 'une lecture ratée n’en reçoit aucun').toEqual(nus('4e', 72));
+    const [c, d] = nus('4e', 72);
+    expect([c.success, d.success]).toEqual([false, false]);
+    expect(issues(lances(over, 72, '4e'))).toEqual([c, { ...d, sl: d.sl + surUnEchec }]);
   });
 
   it('au cœur 4e, le DR de la première Compétence ne va qu’à la première lecture', () => {

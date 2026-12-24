@@ -271,7 +271,7 @@ export interface PendingTest extends CibleMesuree {
    *  jet (RollLine), comme « Calme » pour la Psychologie. À défaut, on retombe sur `label`. */
   skill?: string;
   /** Réf STRUCTURÉE du Test (≠ `skill` libellé d'affichage) : sa Compétence (Spécialisation comprise) ou
-   *  sa Caractéristique — lue par `talentTestSLBonus` (LDB 10 : +DR de Talent par id, jamais un match par
+   *  sa Caractéristique — lue par `niveauxAuDR` (LDB 10 : +DR de Talent par id, jamais un match par
    *  libellé). Celle du `FlowTest`, posée au build du pending. */
   sujet: SujetDuJet;
   /** RÔLE tenu (id stable de `crew-roles`) — PROVENANCE de la rangée, jamais son libellé de ligne :
