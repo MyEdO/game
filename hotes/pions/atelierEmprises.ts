@@ -1603,8 +1603,6 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
       ...(coiffeChoisie() === 'poivriere' && entree('recourbee').checked && { recourbee: true }),
     }));
   }
-  /** L'id de l'emprise neuve tirée de `base` : celui du champ « Id du prochain tracé », ou l'id libre
-   *  `<secteur>-batiment-<n>` (`<secteur>-cloture-<n>` d'une clôture) du secteur ouvert. */
   /** L'id que demande « Id du prochain tracé », ou le premier libre des `genre` du secteur ouvert, dont `voisins` sont ceux de la ville. */
   function idNeufDe(genre: 'cloture' | 'batiment' | GenreDeTerrain, voisins: readonly { id: string }[], rangDeDepart: number) {
     const secteur = etat.secteurOuvert;
