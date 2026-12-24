@@ -10,7 +10,7 @@ import { Combatant, ItemInstance, type EffectSource } from './types';
 import { avecLArgument, reecrireFlow, reecrireLesOps, type Flow, type EffectOp, walkFlow } from './flowCore';
 import type { Formula, GameOp } from './ops';
 import { type OpPassive } from './ops';
-import { ficheDObjetPorte, isWearable, type TrappingResolver } from './items';
+import { ficheDObjetPorte, isWearable, refusHorsDuMonde, type TrappingResolver } from './items';
 import { nomDe } from './nom';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -264,10 +264,12 @@ export function pouvoirDeLObjet(item: Pick<ItemInstance, 'trappingId'>, resolveT
   return fiche?.recharge ? { src: { kind: 'objet', id: fiche.id }, recharge: fiche.recharge } : null;
 }
 
-/** Refus d'user de `item` par `c` à l'heure `maintenant` : l'objet qui se porte ne l'est pas (ADE II 04 l.467), celui qui exige la
+/** Refus d'user de `item` par `c` à l'heure `maintenant` : il est hors du monde (`refusHorsDuMonde`), l'objet qui se porte ne l'est pas (ADE II 04 l.467), celui qui exige la
  *  main principale n'y est pas (ADE II 04 l.442), son pouvoir se recharge (`rechargeA`, ADE II 04 l.465-468), ou sa magie
  *  dort (`magieDeFicheEndormie`, ADE II 04 l.159-172). */
 export function refusDUsage(c: Combatant, item: ItemInstance, maintenant: number, resoudre: TrappingResolver, cat: Catalogue): RaisonDuRefus | null {
+  const hors = refusHorsDuMonde(item, cat);
+  if (hors) return hors;
   const objet = dataLabel(item.label);
   if (isWearable(item, cat) && !item.equipped) return { motif: 'objetNonPorte', qui: nomDe(c), objet };
   if (item.enMainPrincipale && !objetAgissant(c, item)) return { motif: 'objetHorsDeLaMainPrincipale', qui: nomDe(c), objet };

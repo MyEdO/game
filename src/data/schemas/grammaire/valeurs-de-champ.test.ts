@@ -454,7 +454,7 @@ const NOMMES = [
   // `cout.en` d'un nœud `choix` (`grammaire/mecanique.ts`, #7491) : la réserve débitée. LDB 14 l.219 ; LDB 17
   'avantage|fortune',
   // `objetPerdu.tirage` (#5277, #738) : l'objet perdu d'une rangée d'événement.
-  'plusPrecieux|auHasard|plusLourds|reclames',
+  'plusPrecieux|auHasard|plusLourds|reclames|vise',
   // `sortDeLOccupant.parmi.cible` (#738) : la cible du Sort qu'essaie l'occupant d'un objet. ADE II 04 l.179
   'adversaire|adversaireBlesse',
   // `depotsRestreints.genres` (#5277) : les dépôts bancaires qu'une rangée permet seuls.
@@ -506,8 +506,10 @@ const NOMMES = [
   'soi|victime|engages|empoigne|maitre|temoins|invocation',
   // `surchargeDeGabaritSchema` (#2972) : les facteurs de carrure qu'une race surcharge (`raceAppearance › gabaritOverride`).
   'sl|st|legs|arms|head',
-  // `cibleObjet` d'un Sort (`defs/spells.ts`) : l'objet qu'il vise. CRB 071 l.444
-  'metalNonMagique|metalNonMagiqueDUnePartie',
+  // `cibleObjet` d'un Sort (`defs/spells.ts`) : où sont les objets qu'il vise. CRB 071 l.444
+  'tenus|possessions',
+  // `matiereViseeSchema` (`grammaire/valeurs.ts`) : la matière de l'objet que vise un Sort. VDM 05 l.408
+  'metal|leather|chaos|peau|nonMetal',
   // Payloads d'`OP_DEFS` : `loseTurnWhatSchema`, `zoneShapeSchema`
   // (`grammaire/mecanique.ts`) ;
   // `porteeDAssautSchema` (`grammaire/valeurs.ts`), source du type moteur `PorteeDAssaut`.

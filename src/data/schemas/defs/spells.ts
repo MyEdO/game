@@ -28,7 +28,15 @@ import { affinerAvecCatalogues, ref, refs } from '../grammaire/ref';
 import { clausesDOption } from '../../../engine/overcast';
 import { cibleLue, opsRetenues, type Condition } from '../../../engine/flowCore';
 import { ancreDeLaZdE } from '../../../engine/spellRange';
-import { effetsDeSortSchema, refuserLesPosesEnTrop, spellDurationSchema, spellRangeSchema, spellTargetSchema, surincantationSchema } from '../grammaire/sort';
+import {
+  cibleObjetSchema,
+  effetsDeSortSchema,
+  refuserLesPosesEnTrop,
+  spellDurationSchema,
+  spellRangeSchema,
+  spellTargetSchema,
+  surincantationSchema,
+} from '../grammaire/sort';
 import { familierDuRituelSchema } from '../grammaire/familierDuRituel';
 
 export const file = 'spells.json';
@@ -138,7 +146,7 @@ const champs = {
   /** CRB 071 l.65 */
   localisationAuChoix: z.literal(true).optional(),
   /** LDB 48 l.423 ; VDM 05 l.314 ; CRB 071 l.444 */
-  cibleObjet: enumNomme({ metalNonMagique: 'Un objet de métal non magique', metalNonMagiqueDUnePartie: 'Un objet de métal non magique, qui couvre une seule partie du corps s’il est une armure' }).optional(),
+  cibleObjet: cibleObjetSchema.optional(),
   impactDiffere: impactDiffereSchema.optional(),
   breathAttack: souffleDuSortSchema.optional(),
   /** LDB 51 l.17 */
@@ -170,6 +178,9 @@ const champs = {
 /** Champs qu'une variante de `spells.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`findSpellById`, `entreeDe`) ; un champ n'entre dans la liste qu'une fois exercé par une donnée réelle. #729 */
 export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'cn', 'range', 'target', 'duration', 'missile', 'damage', 'damagePerSL', 'bypass', 'ignoreBE', 'voisins', 'localisationAuChoix', 'cibleObjet', 'impactDiffere', 'breathAttack', 'effects', 'contactALaMain'] as const;
+
+/** L'op joue-t-elle l'objet que vise le sort ? */
+const surLObjetVise = (n: { op?: unknown; tirage?: unknown }): boolean => n.op === 'reparerUnObjet' || (n.op === 'objetPerdu' && n.tirage === 'vise');
 
 /** La Durée porte-t-elle le « + » de fin ? LDB 47 l.311 */
 const ajoutDeDuree = (d: object | null | undefined): boolean => !!d && 'plus' in d && d.plus === true;
@@ -204,7 +215,7 @@ const doc = document(
     missileContre: { label: 'Projectile contre', hint: 'Les cibles que le projectile magique frappe ; les autres ne subissent que les effets du sort' },
     voisins: { label: 'Autres cibles de la Zone', hint: 'Ce que subissent les autres cibles de la Zone d’Effet, à la place de la cible' },
     localisationAuChoix: { label: 'Localisation au choix', hint: 'Le lanceur choisit la Localisation touchée' },
-    cibleObjet: { label: 'Objet visé', hint: 'Le sort détruit un objet que porte la cible ; tenu, il ne la frappe pas' },
+    cibleObjet: { label: 'Objet visé', hint: 'Les objets de la cible parmi lesquels le lanceur choisit ; un Projectile magique ne la frappe que si elle porte l’objet sur elle' },
     impactDiffere: { label: 'Impact différé', hint: 'Le projectile magique tombe à la fin d’un Round suivant, là où un Test le guide' },
     breathAttack: { label: 'Sort Souffle', hint: 'Délégué à l’attaque de zone du Trait Souffle, au Type du Domaine du lanceur sans Type fixé' },
     breathType: { label: 'Type de Souffle fixé', hint: 'Type de Souffle du sort Souffle, à la place de celui du Domaine du lanceur' },
@@ -239,6 +250,10 @@ const doc = document(
         refuserLesPosesEnTrop(ctx, ['surincantation'], e.effects, options);
         if ((v as { breathType?: unknown }).breathType !== undefined && !(v as { breathAttack?: true }).breathAttack) {
           ctx.addIssue({ code: 'custom', path: ['breathType'], message: 'un Type de Souffle fixé exige un Sort Souffle (« breathAttack »).' });
+        }
+        const { cibleObjet } = v as { cibleObjet?: unknown };
+        for (const forme of [e, ...(e.variants ?? [])]) {
+          if (cibleObjet === undefined && !opsRetenues(forme.effects, surLObjetVise).next().done) ctx.addIssue({ code: 'custom', path: ['cibleObjet'], message: 'une op qui joue l’objet visé exige le filtre des objets visés (« cibleObjet »).' });
         }
         const { ritual, descRef } = v as { ritual?: z.output<typeof ritualSchema>; descRef?: unknown };
         for (const rubrique of ['components', 'conditions', 'sacrifices', 'consequences'] as const) {

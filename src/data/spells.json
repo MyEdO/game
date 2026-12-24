@@ -12014,6 +12014,10 @@
             "on": "target",
             "ops": [
               {
+                "op": "objetPerdu",
+                "tirage": "vise"
+              },
+              {
                 "op": "narrative",
                 "text": "Creuset de Chamon : Bien que l'objet soit détruit, le métal conserve sa valeur de base, et peut être utilisé ensuite par un forgeron comme matière première."
               }
@@ -12054,7 +12058,12 @@
           "book": "vents-de-la-magie",
           "page": 75
         },
-        "cibleObjet": "metalNonMagiqueDUnePartie"
+        "cibleObjet": {
+          "dans": "tenus",
+          "matiere": "metal",
+          "magique": false,
+          "unePartie": true
+        }
       },
       {
         "when": {
@@ -12090,6 +12099,10 @@
                 "on": "target",
                 "ops": [
                   {
+                    "op": "objetPerdu",
+                    "tirage": "vise"
+                  },
+                  {
                     "op": "narrative",
                     "text": "While the object is destroyed, the metal retains its base value, and may be used by a smith as raw material."
                   }
@@ -12099,12 +12112,21 @@
           ]
         },
         "bypass": "all",
-        "cibleObjet": "metalNonMagiqueDUnePartie",
+        "cibleObjet": {
+          "dans": "tenus",
+          "matiere": "metal",
+          "magique": false,
+          "unePartie": true
+        },
         "ignoreBE": false
       }
     ],
     "ignoreBE": true,
-    "cibleObjet": "metalNonMagique"
+    "cibleObjet": {
+      "dans": "tenus",
+      "matiere": "metal",
+      "magique": false
+    }
   },
   {
     "id": "ecaille-d-acier",

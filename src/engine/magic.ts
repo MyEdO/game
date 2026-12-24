@@ -1763,7 +1763,7 @@ export function malepierreCharge(chargesRemaining: number, dr: number, ratePerDR
  *  aucun objet de ce type porté, ou tous épuisés. */
 export function malepierreItemOf(c: Combatant): ItemInstance | undefined {
   return (c.items ?? []).find((it) => {
-    if (it.destroyed) return false;
+    if (it.destroyed || it.horsDuMonde) return false;
     const reserve = it.niReserve ?? it.niPerGram;
     return reserve != null && reserve > 0;
   });

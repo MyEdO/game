@@ -4,13 +4,28 @@
  */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
-import { diceSpecSchema, enumNomme, formuleAuDRSchema, formuleSansTirageSchema, maisonSchema } from './valeurs';
+import { diceSpecSchema, enumNomme, formuleAuDRSchema, formuleSansTirageSchema, maisonSchema, matiereViseeSchema } from './valeurs';
 import { conditionSchema, executeesDe, mecaniqueDe, refuserLesLecturesDuDR, type Condition } from './mecanique';
 import { listeCle } from './collection-cle';
 import { listeSansCle } from './liste-sans-cle';
 import { ref, refs } from './ref';
 import { structureDuDomaine } from './interne/domaine';
 import { isEffectOp, isFlowNode, opsRetenues, walkConditionLeaves, walkFlow, type Flow } from '../../../engine/flowCore';
+
+/** Les objets d'une cible qu'un sort peut viser. LDB 48 l.423 ; VDM 05 l.314, l.408 ; VDM 08 l.482 ; CRB 071 l.444 */
+export const cibleObjetSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  dans: enumNomme({ tenus: 'tenu ou porté', possessions: 'parmi ses possessions' }),
+  matiere: matiereViseeSchema.optional(),
+  magique: z.literal(false).optional(),
+  encMax: formuleAuDRSchema.optional(),
+  unePartie: z.literal(true).optional(),
+}), {
+  dans: { label: 'Où' },
+  matiere: { label: 'Matière' },
+  magique: { label: 'Magique', hint: 'Non : jamais un objet magique' },
+  encMax: { label: 'Encombrement maximal' },
+  unePartie: { label: 'Une seule partie du corps', hint: 'Une armure visée ne couvre qu’une partie du corps' },
+}), { raison: 'le filtre des objets qu’un Sort vise chez sa cible : seul le def des Sorts le compose', ticket: 6255 });
 
 /** Portée d'un Sort (`SpellRange` en dérive, `engine/spellRange.ts`). */
 export const spellRangeSchema = z.discriminatedUnion('kind', [
@@ -120,7 +135,7 @@ function refuserLesOpsDuLancerHorsDuLanceur(flow: Flow<unknown>, ctx: z.Refineme
 
 /** Le Flow des effets d'un Sort. Famille des sorts : le Trait psy d'un sort vise une personne choisie, à durée d'horloge
  *  (VDM 10 l.327-330) ; l'op différée se programme à sa feuille (`runCastFlow` → `applyLeafOps`), comme se jouent les ops
- *  des autres crochets du walker ; l'op de navire vit dans une feuille `on: navire`, que joue la passe du lanceur ; la zone et le rebond sont ceux du sort (`refuserLesOpsDuLancerHorsDuLanceur`). */
+ *  des autres crochets du walker ; l'op de navire vit dans une feuille `on: navire`, que joue la passe du lanceur ; la réparation, sur l'objet que vise le sort (`cibleObjet`) ; la zone et le rebond sont ceux du sort (`refuserLesOpsDuLancerHorsDuLanceur`). */
 export const effetsDeSortSchema = mecaniqueDe({
   'grantPsychTrait.envers': 'admis',
   'grantPsychTrait.resistanceSiAmis': 'admis',
@@ -138,6 +153,7 @@ export const effetsDeSortSchema = mecaniqueDe({
   'charMod.min': 'admis',
   'charMod.max': 'admis',
   opsDuNavire: 'admis',
+  reparations: 'admis',
 }).flow
   .superRefine((v, ctx) => { if (isFlowNode(v)) refuserLesOpsDuLancerHorsDuLanceur(v, ctx); });
 

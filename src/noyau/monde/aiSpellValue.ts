@@ -99,12 +99,12 @@ import { combatConditionCtx, projectileFrappe } from '../combat/flowEval';
 import type { faitsDuLieu } from '../faitsDuLieu';
 import {
   detruireLObjetVise,
-  objetsDeMetal,
   objetViseDOffice,
   type ObjetVise,
   gabaritDObjet,
   profilDArmeDuGabarit,
 } from '../../engine/items';
+import { detruitSonObjet, objetsDuSort } from '../../engine/objetsDuSort';
 import { memoParIdentite } from '../../lib/memoParIdentite';
 import { jeteurDuTest, resoudreFlowTest } from '../../engine/decisionDuTest';
 import { effectiveSkillCharKey, rawCombatTestBase, testValue } from '../../engine/skills';
@@ -263,7 +263,7 @@ export const degatsMoyensDuSort = (caster: Combatant, spell: SpellData, degats: 
  *  (`degatsDuProjectile`), et ceux de son option, mitigés BE/PA selon `ignoreBE`/`bypass` (LDB 46 l.99-101), 1 Blessure au moins dès qu'il frappe,
  *  comme `evaluateMissile` (CRB 036 l.48). 0 si non-missile, ou si l'objet que le sort détruit n'est pas porté. */
 function missileComponent(caster: Combatant, target: Combatant | null, spell: SpellData, cat: Catalogue, drs: DrsDuCtx): number {
-  if (target && spell.cibleObjet && !objetViseSur(caster, target, spell, cat)?.porte) return 0;
+  if (target && spell.cibleObjet && objetViseSur(caster, target, spell, cat)?.lieu !== 'porte') return 0;
   return frappeDuProjectile(caster, target, spell, cat, drs);
 }
 
@@ -276,17 +276,17 @@ function frappeDuProjectile(caster: Combatant, target: Combatant | null, spell: 
   return Math.max(1, dmg);
 }
 
-/** L'objet de `target` que `spell` détruirait d'office (`objetViseDOffice`). CRB 071 l.444 */
+/** L'objet de `target` que `spell` viserait d'office (`objetViseDOffice`). CRB 071 l.444 */
 const objetViseSur = (caster: Combatant, target: Combatant, spell: SpellData, cat: Catalogue): ObjetVise | undefined =>
-  (spell.cibleObjet ? objetViseDOffice(objetsDeMetal(target, spell.cibleObjet, cat), frappeDuProjectile(caster, target, spell, cat) >= target.wounds.current) : undefined);
+  (spell.cibleObjet ? objetViseDOffice(objetsDuSort(caster, target, spell, drsMedians(cat), cat), frappeDuProjectile(caster, target, spell, cat) >= target.wounds.current) : undefined);
 
 /** Ce que perd `target` à voir détruit l'objet qu'elle tient : l'attaque qu'elle n'a plus, sur l'horizon. LDB 48 l.423 ;
  *  CRB 071 l.444 */
 function perteDeLObjetTenu(caster: Combatant, target: Combatant, spell: SpellData, horizon: number, cat: Catalogue): number {
-  const vise = objetViseSur(caster, target, spell, cat);
-  if (!vise || vise.porte) return 0;
+  const vise = detruitSonObjet(spell) ? objetViseSur(caster, target, spell, cat) : undefined;
+  if (vise?.lieu !== 'tenu') return 0;
   const sansLui = structuredClone(target);
-  detruireLObjetVise(sansLui, vise, cat);
+  detruireLObjetVise(sansLui, vise.uid, cat);
   return horizon * Math.max(0, bestAttackEV(target, caster, cat) - bestAttackEV(sansLui, caster, cat));
 }
 
