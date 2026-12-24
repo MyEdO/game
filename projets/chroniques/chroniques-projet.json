@@ -88968,6 +88968,85 @@
      "milice": {
       "id": "chef-veteran-de-la-garde-du-village"
      }
+    },
+    "gouvernement": {
+     "label": "Conseil municipal de Bögenhafen",
+     "habitants": 10500,
+     "sieges": [
+      {
+       "id": "magirius",
+       "label": "Friederich Magirius",
+       "corps": "Guilde des Marchands",
+       "penchants": {
+        "commerce": 2,
+        "impot": 1
+       },
+       "pourvu": "fonction"
+      },
+      {
+       "id": "teugen",
+       "label": "Johannes Teugen",
+       "corps": "Les quatre grandes familles",
+       "poids": 4,
+       "penchants": {
+        "commerce": 2,
+        "impot": 1
+       },
+       "pourvu": "fonction"
+      },
+      {
+       "id": "petits-marchands",
+       "label": "Les petites maisons de commerce",
+       "corps": "Guilde des Marchands",
+       "poids": 3,
+       "penchants": {
+        "commerce": 2,
+        "impot": -1
+       },
+       "pourvu": "rotation"
+      },
+      {
+       "id": "autres-guildes",
+       "label": "Les chefs de cinq guildes",
+       "corps": "Médecins, tisserands, conducteurs, débardeurs, pleureurs",
+       "poids": 5,
+       "penchants": {
+        "humbles": 1,
+        "commerce": 1
+       },
+       "pourvu": "fonction"
+      },
+      {
+       "id": "corporations",
+       "label": "Un chef de corporation",
+       "corps": "Guildes d’artisans",
+       "penchants": {
+        "humbles": 2,
+        "impot": -1
+       },
+       "pourvu": "rotation"
+      },
+      {
+       "id": "edel",
+       "label": "Ludo Édel",
+       "corps": "Culte de Sigmar",
+       "penchants": {
+        "foi": 2,
+        "ordre": 1
+       },
+       "pourvu": "fonction"
+      },
+      {
+       "id": "richter",
+       "label": "Heinz Richter",
+       "corps": "Premier magistrat",
+       "sansVote": true,
+       "penchants": {
+        "ordre": 2
+       },
+       "pourvu": "fonction"
+      }
+     ]
     }
    },
    {
@@ -89403,6 +89482,66 @@
      "milice": {
       "id": "chef-veteran-de-la-garde-du-village"
      }
+    },
+    "gouvernement": {
+     "label": "Conseil municipal d’Ubersreik",
+     "habitants": 7500,
+     "sieges": [
+      {
+       "id": "maler",
+       "label": "Ernst Maler",
+       "corps": "Bourgmestre",
+       "penchants": {
+        "commerce": 1,
+        "humbles": 1
+       },
+       "pourvu": "nomination"
+      },
+      {
+       "id": "fuhrmann",
+       "label": "Hans Fuhrmann",
+       "corps": "Guilde des charretiers",
+       "penchants": {
+        "commerce": 1,
+        "humbles": 1
+       },
+       "pourvu": "fonction"
+      },
+      {
+       "id": "maitres-de-guilde",
+       "label": "Cinq autres maîtres de guilde",
+       "corps": "Marchands, bateliers, constructeurs, métallurgistes, charpentiers",
+       "poids": 5,
+       "penchants": {
+        "commerce": 2,
+        "impot": -1
+       },
+       "pourvu": "fonction"
+      },
+      {
+       "id": "nacht",
+       "label": "Dame Emmanuelle Nacht",
+       "corps": "Héraut impérial",
+       "sansVote": true,
+       "veto": true,
+       "penchants": {
+        "ordre": 2,
+        "defense": 1
+       },
+       "pourvu": "nomination"
+      },
+      {
+       "id": "dabernick",
+       "label": "Général Jendrick von Dabernick",
+       "corps": "Les armées de l’Empereur",
+       "sansVote": true,
+       "penchants": {
+        "defense": 2,
+        "foi": 1
+       },
+       "pourvu": "nomination"
+      }
+     ]
     }
    },
    {
@@ -89677,6 +89816,47 @@
      "milice": {
       "id": "chef-veteran-de-la-garde-du-village"
      }
+    },
+    "gouvernement": {
+     "label": "Conseil des treize",
+     "habitants": 9600,
+     "sieges": [
+      {
+       "id": "marchands",
+       "label": "Les conseillers des marchands",
+       "corps": "Guildes marchandes",
+       "poids": 4,
+       "penchants": {
+        "commerce": 2,
+        "impot": 1
+       },
+       "pourvu": "election"
+      },
+      {
+       "id": "artisans",
+       "label": "Les conseillers des artisans",
+       "corps": "Guildes d’artisans",
+       "poids": 4,
+       "penchants": {
+        "humbles": 1,
+        "commerce": 1,
+        "impot": -1
+       },
+       "pourvu": "election"
+      },
+      {
+       "id": "familles",
+       "label": "Les conseillers des grandes familles",
+       "corps": "Les familles puissantes",
+       "poids": 5,
+       "penchants": {
+        "ordre": 2,
+        "impot": 1,
+        "commerce": 1
+       },
+       "pourvu": "election"
+      }
+     ]
     }
    },
    {
@@ -90837,6 +91017,54 @@
      "milice": {
       "id": "officier",
       "nom": "Theocritus von Hayek"
+     }
+    },
+    "gouvernement": {
+     "label": "Conseil municipal de Diesdorf",
+     "seigneur": {
+      "label": "Le Baronnet",
+      "penchants": {
+       "defense": 2,
+       "impot": 1,
+       "ordre": 1
+      }
+     },
+     "habitants": 210,
+     "sieges": [
+      {
+       "id": "kurtz",
+       "label": "Sœur Cordula Kurtz",
+       "corps": "Culte de Shallya",
+       "penchants": {
+        "humbles": 2,
+        "foi": 1
+       },
+       "pourvu": "nomination"
+      },
+      {
+       "id": "pielstock",
+       "label": "Johann Pielstock",
+       "corps": "Les guildes",
+       "penchants": {
+        "commerce": 2,
+        "impot": -1
+       },
+       "pourvu": "nomination"
+      },
+      {
+       "id": "hayek",
+       "label": "Capitaine Theocritus von Hayek",
+       "corps": "Collège militaire",
+       "sansVote": true,
+       "penchants": {
+        "defense": 2,
+        "ordre": 1
+       },
+       "pourvu": "fonction"
+      }
+     ],
+     "departage": {
+      "id": "hayek"
      }
     }
    },

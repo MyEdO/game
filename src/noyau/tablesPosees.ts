@@ -71,6 +71,7 @@ import type * as seaActivities from './seaActivities';
 import type * as seaVoyageFlow from './seaVoyageFlow';
 import type * as shipManeuver from './shipManeuver';
 import type * as shipwreck from './shipwreck';
+import type * as siegerEnVille from './siegerEnVille';
 import type * as tourDeCampagne from './tourDeCampagne';
 import type * as tavernFlow from './tavernFlow';
 import type * as trainDeVie from './trainDeVie';
@@ -156,6 +157,7 @@ export type GenreDEtape =
   | (typeof seaVoyageFlow.GENRES_D_ETAPE)[number]
   | (typeof shipManeuver.GENRES_D_ETAPE)[number]
   | (typeof shipwreck.GENRES_D_ETAPE)[number]
+  | (typeof siegerEnVille.GENRES_D_ETAPE)[number]
   | (typeof tourDeCampagne.GENRES_D_ETAPE)[number]
   | (typeof tavernFlow.GENRES_D_ETAPE)[number]
   | (typeof trainDeVie.GENRES_D_ETAPE)[number]

@@ -78,6 +78,7 @@ import { creerActionsDAvanceeDHorloge, creerActionsDHorloge } from './horloge';
 import { creerActionsDuTourDeCampagne } from './tourDeCampagne';
 import { creerActionsDeLaGarde } from './garde';
 import { creerActionsDesChefsDePoste } from './chefsDePoste';
+import { creerActionsDuConseil } from './siegerEnVille';
 import { creerActionsDeLaSolde } from './soldeDesTroupes';
 import { creerActionsDeLHumeur } from './humeurDesLieux';
 import { creerActionsDesSites } from './sites';
@@ -153,16 +154,16 @@ import type { sequenceCumulsDeLaManche } from './sequenceCore';
 /** Les actions du lexique des verbes (#3371 §3.1) : un verbe manuscrit se nomme `<action>` ou `<action><Complément>`, ou
  *  à la forme pronominale (`seRelever`). */
 type ActionDuLexique = 'acheter' | 'actionner' | 'affecter' | 'affronter' | 'aider' | 'annuler' | 'approvisionner'
-  | 'armer' | 'asperger' | 'avancer' | 'avitailler' | 'basculer' | 'carener' | 'ceder' | 'changer' | 'chanter' | 'chercher'
+  | 'armer' | 'asperger' | 'avancer' | 'avitailler' | 'basculer' | 'briguer' | 'carener' | 'ceder' | 'changer' | 'chanter' | 'chercher'
   | 'cliquer' | 'commander' | 'creer' | 'debarquer' | 'depenser' | 'deplacer' | 'deposer' | 'desarmer' | 'designer'
   | 'dissiper' | 'donner' | 'ecrire' | 'effacer' | 'embarquer' | 'encourager' | 'engager' | 'entrainer' | 'entrer' | 'epingler' | 'equiper'
   | 'evaluer' | 'faire' | 'fixer' | 'focaliser' | 'forcer' | 'fouiller' | 'franchir' | 'gagner' | 'garnir'
   | 'incanter' | 'indemniser' | 'installer' | 'intimider' | 'jouer' | 'laisser' | 'lancer' | 'lever' | 'leves' | 'liberer' | 'manoeuvrer' | 'marchander' | 'marquer'
-  | 'mener' | 'mettre' | 'monter' | 'nourrir' | 'ordonner' | 'ouvrir' | 'partir' | 'pivoter' | 'poser' | 'pousser'
-  | 'prendre' | 'quitter' | 'ramasser' | 'ranger' | 'recharger' | 'recruter' | 'recueillir' | 'recuperer'
+  | 'mener' | 'mettre' | 'monter' | 'nourrir' | 'ordonner' | 'ouvrir' | 'partir' | 'peser' | 'pivoter' | 'poser' | 'pousser'
+  | 'prendre' | 'proposer' | 'quitter' | 'ramasser' | 'ranger' | 'recharger' | 'recruter' | 'recueillir' | 'recuperer'
   | 'rejoindre' | 'relever' | 'remettre' | 'remiser' | 'remplacer' | 'renforcer' | 'renommer' | 'renvoyer' | 'reparer' | 'reprendre'
   | 'resoudre' | 'restaurer' | 'retirer' | 'rompre' | 'servir' | 'solder' | 'suivre' | 'supprimer' | 'tenter' | 'terminer'
-  | 'transmettre' | 'utiliser' | 'verser';
+  | 'transmettre' | 'utiliser' | 'verser' | 'voter';
 /** Les actions des verbes de fenêtre, `fenetre<Action>` (`VerbeDeChoix`, `fenetreValider`, `fenetreFermer`). */
 type ActionDeFenetre = 'choisir' | 'valider' | 'fermer';
 
@@ -1572,6 +1573,7 @@ export function creerActionsDuNoyau(get: Get<JeuDuNoyau>, set: SetDesClesReserve
     ...creerActionsDuTourDeCampagne(get, set),
     ...creerActionsDeLaGarde(get, set),
     ...creerActionsDesChefsDePoste(get, set),
+    ...creerActionsDuConseil(get, set),
     ...creerActionsDeLaSolde(get, set),
     ...creerActionsDeLHumeur(get, set),
     ...creerActionsDesSites(get, set),

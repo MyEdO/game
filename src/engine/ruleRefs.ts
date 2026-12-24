@@ -194,6 +194,7 @@ export const TESTS_DE_REGLE = {
   'temps-de-voyage': ['marche-forcee'],
   'bras-de-fer-en-ville': ['initier', 'tenir-tete'],
   'cout-de-la-guerre': ['retenir'],
+  'peser-sur-un-conseil': ['charme', 'intimidation'],
   'chasse-a-l-homme': ['sommer', 'sommer-sous-termes-favorables', 'refuser-de-se-rendre', 'poursuivre', 'fuir'],
   'embuscade-de-hors-la-loi': ['reperer', 'guetter', 'barrer', 'eviter-en-selle', 'eviter-en-voiture'],
   detroussement: ['menacer', 'tenir-bon'],

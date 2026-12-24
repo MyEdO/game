@@ -187,6 +187,7 @@ import {
 } from './garde';
 import { pourvoirLesPostes, remplacerLesMorts } from './chefsDePoste';
 import { compterLHumeur, suivreLHumeur } from './humeurDesLieux';
+import { tenirLesConseils } from './affairesDeVille';
 import { lignesDeLaSolde, retenirLaTroupe, solderLesTroupes } from './soldeDesTroupes';
 import { avancerLesTravaux, ordonnerLesTravaux, puissanceDesTravaux } from './travauxDuLieu';
 import { ajouterLaPossession } from './possessionsFlow';
@@ -2618,10 +2619,15 @@ export const TABLES = {
     solderLesTroupes: (get, set, fin) => (sequenceEnAttente(get()) ? confierLaSuite(set, [fin]) : solderLesTroupes(get, set, get().tourDeCampagne!.debut)),
     /** L'humeur des habitants des lieux au terme d'un tour (`noyau/humeurDesLieux.ts`) — verbe de CLÔTURE (#1508). MyEdO/game#7672 */
     compterLHumeur: (get, set) => compterLHumeur(get, set),
-    /** Ce que l'humeur comptée fait au tour, puis les travaux que les factions ordonnent — verbe de CLÔTURE (#1508). MyEdO/game#7672 */
+    /** Ce que l'humeur comptée fait au tour, les affaires des villes (`noyau/affairesDeVille.ts`), puis les travaux que les factions ordonnent — verbe de CLÔTURE (#1508). MyEdO/game#7672 */
     suivreLHumeur: (get, set) => {
       suivreLHumeur(get, set);
-      ordonnerLesTravaux(get, set, (garde, lieu) => forcesHostiles(get(), garde).compagnies.has(lieu));
+      const menacee = (garde: Compagnie, lieu: IdDeLieu) => forcesHostiles(get(), garde).compagnies.has(lieu);
+      tenirLesConseils(get, set, get().tourDeCampagne!.debut, (lieu) => {
+        const garde = gardeDuLieu(get(), lieu);
+        return garde !== undefined && menacee(garde, lieu);
+      });
+      ordonnerLesTravaux(get, set, menacee);
     },
     /** Des compagnies à lever, l'une après l'autre — verbe de CLÔTURE (#1508). MyEdO/game#7467 */
     leverDesCompagnies: (get, set, levee) => leverDesCompagnies(get, set, levee),

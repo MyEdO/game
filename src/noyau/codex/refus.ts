@@ -5,7 +5,7 @@ import { formatImperial, formatJourImperial, MINUTES_PER_DAY } from '../../engin
 import { estActeDuCorps } from '../../engine/healing';
 import { focusWindLabel } from '../../engine/magic';
 import { uniteDElan } from '../../engine/elan';
-import { formatMoney } from '../../engine/money';
+import { formatMoney, libelleDuStatut } from '../../engine/money';
 import { CHAR_LABELS } from '../../engine/types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { dataLabel } from '../../data/schemas/dataLabel';
@@ -193,6 +193,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'regleEteinte': return { regle: refLabel('reglesOptionnelles', r.regle, undefined, cat) };
     case 'leveeAuPlafond':
     case 'poseurAbsent': return { faction: refLabel('factions', r.faction, undefined, cat) };
+    case 'statutTropBas': return { statut: libelleDuStatut(r.statut) };
     case 'travailFini': return { travail: refLabel('massBattleTravaux', r.travail, undefined, cat) };
     case 'equipeComplete': return { travail: refLabel('massBattleTravaux', r.travail, undefined, cat), places: r.places };
     case 'posteRefuseDeServir': return { poste: t(`tour.poste.${r.poste}`) };

@@ -1,0 +1,130 @@
+/**
+ * LES VILLES GOUVERNÉES (MyEdO/game#7769), lues et écrites : quel gouvernement administre un lieu, les héros qui y siègent, sa caisse, et
+ * ses délibérations ouvertes, une affaire du catalogue ou l'élection à un siège, avec la position de chaque voix. SEUL écrivain de
+ * `EtatDeJeu.villes`. EERC 100 l.63 ; EDO 10 l.27-34 ; EDOC 05 l.238-240
+ */
+import type { EtatDeVille, Jeu } from './etat';
+import type { Get, Set } from './flowTypes';
+import type { IdDeCompagnie } from './designations';
+import type { IdDeLieu } from '../lib/idDeLieu';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import type { MapPlace } from './worldMap';
+import type { Gouvernement } from '../data/schemas/grammaire/gouvernement';
+import { entreeDe, regle, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { catalogueDu } from '../engine/catalogueDu';
+import { daysPerYear, joursParSemaine } from '../engine/clock';
+import { tenantDe } from '../engine/factions';
+import { positionsDesSieges, recettesDuJour, type IssueProposee, type NiveauDImpot, type Positions } from '../engine/gouvernement';
+import { nomDe } from '../engine/nom';
+import { t } from '../i18n';
+import { compagnieParId, placeDuHeros } from './compagnies';
+import { ecrireAuLieu } from './etatsDesLieux';
+import { tenantEnPersonne } from './garde';
+
+export type Affaire = EntreeDuDataset<'affairesDeVille'>;
+export type VilleEnJeu = Jeu & Partial<CatalogueDeLaPartie>;
+
+/** La voix du seigneur d'un lieu, parmi celles de ses sièges. */
+export const SEIGNEUR = 'seigneur';
+
+/** Les semaines de recettes que tient en caisse une ville sans état en partie. Valeur maison. */
+const SEMAINES_D_AVANCE = 8;
+
+/** Une compagnie ou un héros de la partie tient-il le lieu `lieu` en propre, la compagnie `id` si elle est donnée. PUR. */
+export function tenueParLaPartie(s: VilleEnJeu, lieu: IdDeLieu, id?: IdDeCompagnie): boolean {
+  const tenant = tenantDe(s, { lieu });
+  if (tenant === null || 'faction' in tenant) return false;
+  const c = id === undefined ? undefined : compagnieParId(s, id);
+  return id === undefined || (c !== undefined && tenantEnPersonne(s, lieu, c));
+}
+
+/** Le gouvernement qui administre le lieu `place` : le sien, tant que le tient son tenant d'auteur ; tenu en propre par la partie, le même
+ *  conseil sous elle, qui en est le seigneur ; pris par une autre faction, il est suspendu. PUR. */
+export function gouvernementEnPlace(s: VilleEnJeu, { id: lieu, tenant, gouvernement }: MapPlace): Gouvernement | undefined {
+  const joue = tenantDe(s, { lieu });
+  if (!gouvernement || joue === null) return undefined;
+  if ('faction' in joue) return tenant && 'faction' in tenant && tenant.faction.id === joue.faction.id ? gouvernement : undefined;
+  return { ...gouvernement, seigneur: { label: t('ville.seigneurDeLaPartie') } };
+}
+
+/** Ce que lève en `jours` jours, une semaine par défaut, le gouvernement `g` à l'impôt `impot`, en sous de cuivre : l'unité des caisses et des coûts. PUR. */
+export const recettes = (s: VilleEnJeu, g: Gouvernement, impot: NiveauDImpot = 'ordinaire', jours?: number): number => {
+  const cat = catalogueDu(s);
+  return recettesDuJour(g.habitants, { pistoles: regle('impot-par-tete-pistoles', cat), imposes: regle('habitants-imposes-pct', cat), joursParAn: daysPerYear(cat), impot }) * (jours ?? joursParSemaine(cat));
+};
+
+/** L'état de la ville `lieu`, gouvernée par `g` : celui de la partie, sinon sa caisse de départ. PUR. */
+export const villeDe = (s: VilleEnJeu, lieu: IdDeLieu, g: Gouvernement): EtatDeVille => s.villes[lieu] ?? { caisse: recettes(s, g) * SEMAINES_D_AVANCE };
+
+/** Écrit la ville `lieu`, gouvernée par `g`, par `f`. */
+export function ecrireLaVille(get: Get, set: Set, lieu: IdDeLieu, g: Gouvernement, f: (v: EtatDeVille) => EtatDeVille): void {
+  const ville = villeDe(get(), lieu, g);
+  ecrireAuLieu(get, set, 'villes', lieu, () => f(ville));
+}
+
+/** Le coût de l'issue `issue` pour la ville que gouverne `g`, en sous de cuivre. PUR. */
+export const coutDeLIssue = (s: VilleEnJeu, g: Gouvernement, issue: Affaire['issues'][number]): number => Math.round((issue.coute ?? 0) * recettes(s, g));
+
+/** Les issues de l'affaire `affaire` que la ville peut payer. PUR. */
+export const issuesOuvertes = (s: VilleEnJeu, lieu: IdDeLieu, g: Gouvernement, affaire: Affaire): Affaire['issues'] =>
+  affaire.issues.filter((i) => coutDeLIssue(s, g, i) <= villeDe(s, lieu, g).caisse);
+
+/** Les héros qui tiennent une voix du siège `siege` au lieu `lieu`. PUR. */
+export const siegesTenus = (s: Pick<Jeu, 'villes'>, lieu: IdDeLieu, siege: string): readonly { readonly id: string }[] => s.villes[lieu]?.tenus?.[siege] ?? [];
+
+/** Le siège que tient le héros `heros` au conseil du lieu `lieu` ; `undefined` : aucun. PUR. */
+export const siegeDuHeros = (s: Pick<Jeu, 'villes'>, lieu: IdDeLieu, heros: string): string | undefined =>
+  Object.entries(s.villes[lieu]?.tenus ?? {}).find(([, assis]) => assis.some((h) => h.id === heros))?.[0];
+
+/** Le gouvernement `g` tel qu'il siège en partie : chaque héros élu y tient une voix, prise à celles de son siège. PUR. */
+export function gouvernementJoue(s: VilleEnJeu, lieu: IdDeLieu, g: Gouvernement): Gouvernement {
+  const sieges = g.sieges.flatMap((siege) => {
+    const assis = siegesTenus(s, lieu, siege.id);
+    if (!assis.length) return [siege];
+    const reste = (siege.poids ?? 1) - assis.length;
+    return [...(reste > 0 ? [{ ...siege, poids: reste }] : []), ...assis.map(({ id }) => ({ id, label: placeDuHeros(s, id) ? nomDe(placeDuHeros(s, id)!.heros) : siege.label, ...(siege.corps ? { corps: siege.corps } : {}) }))];
+  });
+  return { ...g, sieges };
+}
+
+/** Une délibération ouverte : ce qui se tranche, d'ici quand, et vers quoi penche chaque voix. */
+export interface Deliberation {
+  readonly label: string;
+  readonly echeance: number;
+  readonly issues: readonly (IssueProposee & { readonly label: string })[];
+  readonly sinon: string;
+  readonly positions: Positions;
+  readonly duSeigneur?: string | undefined;
+  /** Le héros qui se présente à un siège, dont la délibération est l'élection. */
+  readonly candidat?: string;
+}
+
+const ELECTION = 'election:';
+/** Les issues d'une élection. */
+export const [ELIRE, ECARTER] = ['elire', 'ecarter'] as const;
+/** La clé de la délibération qui élit au siège `siege`. */
+export const cleDElection = (siege: string): string => `${ELECTION}${siege}`;
+/** Le siège que pourvoit la délibération de clé `cle` ; `undefined` : une affaire. */
+export const siegeDeLElection = (cle: string): string | undefined => (cle.startsWith(ELECTION) ? cle.slice(ELECTION.length) : undefined);
+
+/** Les clés des délibérations ouvertes à la ville `lieu`, ses affaires puis ses élections. PUR. */
+export const deliberationsOuvertes = ({ affaires = {}, scrutins = {} }: EtatDeVille): string[] => [...Object.keys(affaires), ...Object.keys(scrutins).map(cleDElection)];
+
+/** La délibération ouverte de clé `cle` à la ville `lieu` ; `undefined` : aucune. PUR. */
+export function deliberationDe(s: VilleEnJeu, lieu: IdDeLieu, g: Gouvernement, cle: string): Deliberation | undefined {
+  const { affaires, scrutins } = villeDe(s, lieu, g);
+  const siege = siegeDeLElection(cle);
+  const ouverte = siege === undefined ? affaires?.[cle] : scrutins?.[siege];
+  if (!ouverte) return undefined;
+  const joue = gouvernementJoue(s, lieu, g);
+  const { [SEIGNEUR]: duSeigneur, ...dites } = ouverte.dites ?? {};
+  const lue = (issues: Deliberation['issues']) => ({ echeance: ouverte.echeance, issues, positions: positionsDesSieges(joue, issues, dites), duSeigneur });
+  if (siege === undefined) {
+    const affaire = entreeDe('affairesDeVille', cle, catalogueDu(s));
+    return affaire && { ...lue(issuesOuvertes(s, lieu, g, affaire)), label: affaire.label, sinon: affaire.sinon.id };
+  }
+  const { candidat } = scrutins![siege];
+  const nom = placeDuHeros(s, candidat.id);
+  const issues = [{ id: ELIRE, label: t('ville.election.elire', { heros: nom ? nomDe(nom.heros) : '' }) }, { id: ECARTER, label: t('ville.election.ecarter') }];
+  return { ...lue(issues), label: t('ville.election.titre', { siege: g.sieges.find((x) => x.id === siege)?.label ?? siege }), sinon: ECARTER, candidat: candidat.id };
+}

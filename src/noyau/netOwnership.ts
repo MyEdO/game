@@ -777,6 +777,10 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     ['indemniserLesHabitants', PAR_LA_COMPAGNIE_ARG0],
     ['prendreLePoste', PAR_LA_COMPAGNIE_ARG0],
     ['quitterLeCommandement', PAR_LA_COMPAGNIE_ARG0],
+    ['peserSurUneVoix', PAR_LA_COMPAGNIE_ARG0],
+    ['voterAuConseil', PAR_LA_COMPAGNIE_ARG0],
+    ['briguerUnSiege', PAR_LA_COMPAGNIE_ARG0],
+    ['proposerUneAffaire', PAR_LA_COMPAGNIE_ARG0],
     // Le geste d'un héros du groupe hors combat : son Activité de marche (EDOC 05), sa mise à la table de jeu, sa fouille
     // d'un site (Lustria 84 l.44).
     ['affecterAuRang', PAR_ARG0],

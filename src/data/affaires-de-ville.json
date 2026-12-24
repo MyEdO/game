@@ -1,0 +1,500 @@
+[
+  {
+    "id": "habitants-mecontents",
+    "type": "affaires-de-ville",
+    "label": "Des habitants manifestent",
+    "quand": {
+      "humeur": {
+        "jauge": {
+          "id": "popularite"
+        },
+        "auPlus": 50
+      }
+    },
+    "delai": 8,
+    "repos": 16,
+    "issues": [
+      {
+        "id": "indemniser",
+        "label": "Indemniser les habitants",
+        "themes": {
+          "humbles": 2,
+          "foi": 1
+        },
+        "coute": 2,
+        "effets": {
+          "humeur": {
+            "jauge": {
+              "id": "popularite"
+            },
+            "facteur": {
+              "id": "indemnisation"
+            }
+          }
+        }
+      },
+      {
+        "id": "couvre-feu",
+        "label": "Imposer un couvre-feu de nuit",
+        "themes": {
+          "ordre": 2,
+          "defense": 1,
+          "commerce": -1
+        },
+        "effets": {
+          "humeur": {
+            "jauge": {
+              "id": "popularite"
+            },
+            "facteur": {
+              "id": "couvre-feu"
+            }
+          }
+        }
+      },
+      {
+        "id": "laisser-crier",
+        "label": "Les laisser crier",
+        "themes": {
+          "impot": 1
+        }
+      }
+    ],
+    "sinon": {
+      "id": "laisser-crier"
+    },
+    "maison": "Le livre fait des manifestations, des indemnités et du couvre-feu autant de décisions du conseil, sans les chiffrer : le score qui fâche la rue, le délai, le coût et les thèmes sont des valeurs maison révisables.",
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 99,
+      "note": "EERC 108 l.9-39"
+    }
+  },
+  {
+    "id": "impot-conteste",
+    "type": "affaires-de-ville",
+    "label": "L’impôt est contesté",
+    "quand": {
+      "humeur": {
+        "jauge": {
+          "id": "popularite"
+        },
+        "auPlus": 60
+      },
+      "impot": [
+        "haut"
+      ]
+    },
+    "delai": 8,
+    "repos": 16,
+    "issues": [
+      {
+        "id": "retirer-la-hausse",
+        "label": "Revenir à l’impôt ordinaire",
+        "themes": {
+          "humbles": 2,
+          "commerce": 1,
+          "impot": -1
+        },
+        "effets": {
+          "impot": "ordinaire"
+        }
+      },
+      {
+        "id": "maintenir",
+        "label": "Maintenir l’impôt",
+        "themes": {
+          "impot": 2,
+          "defense": 1
+        }
+      }
+    ],
+    "sinon": {
+      "id": "maintenir"
+    },
+    "maison": "Une décision impopulaire se retire ou se maintient ; le score qui la fait contester, le délai et les thèmes sont des valeurs maison révisables.",
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 98,
+      "note": "EERC 108 l.5"
+    }
+  },
+  {
+    "id": "caisse-vide",
+    "type": "affaires-de-ville",
+    "label": "La caisse est vide",
+    "quand": {
+      "caisseAuPlus": 0.5,
+      "impot": [
+        "bas",
+        "ordinaire"
+      ]
+    },
+    "delai": 8,
+    "repos": 16,
+    "issues": [
+      {
+        "id": "hausser-l-impot",
+        "label": "Hausser l’impôt",
+        "themes": {
+          "impot": 2,
+          "defense": 1,
+          "ordre": 1,
+          "humbles": -2,
+          "commerce": -1
+        },
+        "effets": {
+          "impot": "haut"
+        }
+      },
+      {
+        "id": "licencier-des-hommes",
+        "label": "Licencier des hommes du Guet",
+        "themes": {
+          "commerce": 1,
+          "humbles": 1,
+          "ordre": -2,
+          "defense": -1
+        },
+        "effets": {
+          "guet": -20
+        }
+      }
+    ],
+    "sinon": {
+      "id": "licencier-des-hommes"
+    },
+    "maison": "L’impôt paie le Guet et les services de la ville (EDOC 05 l.238) ; ce qu’elle fait quand il n’y suffit plus est une valeur maison révisable.",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 17,
+      "note": "EDOC 05 l.238-240"
+    }
+  },
+  {
+    "id": "caisse-pleine",
+    "type": "affaires-de-ville",
+    "label": "La caisse déborde",
+    "quand": {
+      "caisseAuMoins": 16
+    },
+    "delai": 16,
+    "repos": 64,
+    "issues": [
+      {
+        "id": "baisser-l-impot",
+        "label": "Baisser l’impôt",
+        "themes": {
+          "humbles": 2,
+          "commerce": 2,
+          "impot": -2
+        },
+        "effets": {
+          "impot": "bas"
+        }
+      },
+      {
+        "id": "renforcer-le-guet",
+        "label": "Renforcer le Guet",
+        "themes": {
+          "ordre": 2,
+          "defense": 2
+        },
+        "coute": 4,
+        "effets": {
+          "guet": 20
+        }
+      },
+      {
+        "id": "donner-une-fete",
+        "label": "Donner une fête à la ville",
+        "themes": {
+          "foi": 2,
+          "humbles": 1,
+          "commerce": 1
+        },
+        "coute": 6,
+        "effets": {
+          "humeur": {
+            "jauge": {
+              "id": "popularite"
+            },
+            "facteur": {
+              "id": "bienfait-de-la-ville"
+            }
+          }
+        }
+      },
+      {
+        "id": "garder",
+        "label": "Garder l’argent",
+        "themes": {
+          "impot": 2
+        }
+      }
+    ],
+    "sinon": {
+      "id": "garder"
+    },
+    "maison": "À quoi une ville emploie ses recettes, le livre le dit (troupes, murs, services), sans le chiffrer : le seuil, les coûts et les thèmes sont des valeurs maison révisables.",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 17,
+      "note": "EDOC 05 l.238-240"
+    }
+  },
+  {
+    "id": "ennemi-en-vue",
+    "type": "affaires-de-ville",
+    "label": "L’ennemi approche",
+    "quand": {
+      "menace": true
+    },
+    "delai": 0,
+    "repos": 8,
+    "issues": [
+      {
+        "id": "mettre-au-travail",
+        "label": "Mettre la milice aux travaux",
+        "themes": {
+          "defense": 2,
+          "humbles": -1
+        },
+        "effets": {
+          "corvee": true
+        }
+      },
+      {
+        "id": "epargner-la-milice",
+        "label": "Épargner la milice",
+        "themes": {
+          "humbles": 1,
+          "commerce": 1
+        }
+      }
+    ],
+    "sinon": {
+      "id": "epargner-la-milice"
+    },
+    "maison": "Le conseil décide de mettre ou non les miliciens au travail ; les thèmes sont des valeurs maison révisables.",
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 92,
+      "note": "EERC 102 l.9-15"
+    }
+  },
+  {
+    "id": "prime-aux-rats",
+    "type": "affaires-de-ville",
+    "label": "Les rats pullulent",
+    "quand": {
+      "caisseAuMoins": 4
+    },
+    "delai": 8,
+    "repos": 96,
+    "issues": [
+      {
+        "id": "augmenter-la-prime",
+        "label": "Augmenter la prime aux rats",
+        "themes": {
+          "humbles": 1,
+          "foi": 1,
+          "ordre": 1,
+          "commerce": -1
+        },
+        "coute": 1,
+        "effets": {
+          "humeur": {
+            "jauge": {
+              "id": "popularite"
+            },
+            "facteur": {
+              "id": "bienfait-de-la-ville"
+            }
+          }
+        }
+      },
+      {
+        "id": "refuser",
+        "label": "Refuser",
+        "themes": {
+          "commerce": 1,
+          "impot": 1
+        }
+      }
+    ],
+    "sinon": {
+      "id": "refuser"
+    },
+    "maison": "La Kommission des travaux publics demande au conseil de quoi augmenter la prime ; le coût et l’humeur que la rue en tire sont des valeurs maison révisables.",
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 94,
+      "note": "EERC 102 l.55-59"
+    }
+  },
+  {
+    "id": "regler-l-impot",
+    "type": "affaires-de-ville",
+    "label": "L’impôt de la ville",
+    "delai": 8,
+    "repos": 0,
+    "issues": [
+      {
+        "id": "impot-bas",
+        "label": "Un impôt bas",
+        "themes": {
+          "humbles": 2,
+          "commerce": 2,
+          "impot": -2
+        },
+        "effets": {
+          "impot": "bas"
+        }
+      },
+      {
+        "id": "impot-ordinaire",
+        "label": "Un impôt ordinaire",
+        "themes": {
+          "commerce": 1,
+          "impot": 1
+        },
+        "effets": {
+          "impot": "ordinaire"
+        }
+      },
+      {
+        "id": "impot-haut",
+        "label": "Un impôt haut",
+        "themes": {
+          "impot": 2,
+          "defense": 1,
+          "humbles": -2,
+          "commerce": -1
+        },
+        "effets": {
+          "impot": "haut"
+        }
+      },
+      {
+        "id": "ne-rien-changer",
+        "label": "Ne rien changer",
+        "themes": {
+          "ordre": 1
+        }
+      }
+    ],
+    "sinon": {
+      "id": "ne-rien-changer"
+    },
+    "maison": "Un élu la propose ; les thèmes, les parts et le délai sont des valeurs maison révisables.",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 17,
+      "note": "EDOC 05 l.238-240"
+    }
+  },
+  {
+    "id": "regler-le-guet",
+    "type": "affaires-de-ville",
+    "label": "Les hommes du Guet",
+    "delai": 8,
+    "repos": 0,
+    "issues": [
+      {
+        "id": "plus-d-hommes",
+        "label": "Plus d’hommes au Guet",
+        "themes": {
+          "ordre": 2,
+          "defense": 2,
+          "impot": -1
+        },
+        "coute": 4,
+        "effets": {
+          "guet": 20
+        }
+      },
+      {
+        "id": "moins-d-hommes",
+        "label": "Moins d’hommes au Guet",
+        "themes": {
+          "commerce": 1,
+          "humbles": 1,
+          "ordre": -2,
+          "defense": -2
+        },
+        "effets": {
+          "guet": -20
+        }
+      },
+      {
+        "id": "ne-rien-changer",
+        "label": "Ne rien changer",
+        "themes": {
+          "ordre": 1
+        }
+      }
+    ],
+    "sinon": {
+      "id": "ne-rien-changer"
+    },
+    "maison": "Un élu la propose ; les thèmes, les parts et le délai sont des valeurs maison révisables.",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 17,
+      "note": "EDOC 05 l.238-240"
+    }
+  },
+  {
+    "id": "regler-les-portes",
+    "type": "affaires-de-ville",
+    "label": "Les cargaisons aux portes",
+    "delai": 8,
+    "repos": 0,
+    "issues": [
+      {
+        "id": "fouiller",
+        "label": "Fouiller les cargaisons",
+        "themes": {
+          "ordre": 2,
+          "impot": 1,
+          "commerce": -2
+        },
+        "effets": {
+          "portes": {
+            "controle": {
+              "id": "controle-des-cargaisons"
+            }
+          }
+        }
+      },
+      {
+        "id": "laisser-passer",
+        "label": "Laisser passer les cargaisons",
+        "themes": {
+          "commerce": 2,
+          "ordre": -1
+        },
+        "effets": {
+          "portes": {}
+        }
+      },
+      {
+        "id": "ne-rien-changer",
+        "label": "Ne rien changer",
+        "themes": {
+          "ordre": 1
+        }
+      }
+    ],
+    "sinon": {
+      "id": "ne-rien-changer"
+    },
+    "maison": "Un élu la propose ; les thèmes, les parts et le délai sont des valeurs maison révisables.",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 17,
+      "note": "EDOC 05 l.238-240"
+    }
+  }
+]

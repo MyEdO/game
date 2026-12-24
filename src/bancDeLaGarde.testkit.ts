@@ -64,12 +64,13 @@ interface PartieGardee {
   tenants?: Partial<Record<string, string>>;
   guets?: Partial<Record<string, Guet>>;
   chefs?: Partial<Record<string, MapPlace['chefs']>>;
+  gouvernements?: Partial<Record<string, MapPlace['gouvernement']>>;
   regles?: Parameters<typeof ouvrirLeLancement>[0]['regles'];
   graine?: number;
 }
 
 /** La partie du tour où chaque lieu de `effectifs` compte ses hommes. */
-export function partie(effectifs: Partial<Record<string, EffectifDuLieu>>, { sous = RESUMEES, party = [], enceintes = [], tenants = {}, guets = {}, chefs = {}, regles = {}, graine = ENTREES.graine }: PartieGardee = {}): PartieAuGroupe {
+export function partie(effectifs: Partial<Record<string, EffectifDuLieu>>, { sous = RESUMEES, party = [], enceintes = [], tenants = {}, guets = {}, chefs = {}, gouvernements = {}, regles = {}, graine = ENTREES.graine }: PartieGardee = {}): PartieAuGroupe {
   const scenes = [...[...LIEUX, 'route'].map((l) => sceneDu(l)), buildScene({
     id: ENCEINTE, label: 'Enceinte', size: [8, 8], terrain: 'herbe', heroStart: [1, 1], ambientLight: 'jour', entryPoints: { adverse: [6, 6] },
     encounters: (['groupe', 'ennemis'] as const).map((siege) => ({ id: `assaut-${siege}`, siege, adversaire: { id: 'adverse' } })),
@@ -79,6 +80,7 @@ export function partie(effectifs: Partial<Record<string, EffectifDuLieu>>, { sou
     ...p,
     ...(effectifs[p.id] ? { effectif: effectifs[p.id] } : {}),
     ...(chefs[p.id] ? { chefs: chefs[p.id] } : {}),
+    ...(gouvernements[p.id] ? { gouvernement: gouvernements[p.id] } : {}),
     ...(guets[p.id] ? { ...guets[p.id], region: { id: VILLE } } : {}),
     ...(tenants[p.id] ? { tenant: { faction: { id: tenants[p.id] as never } } } : {}),
     ...(enceintes.includes(p.id) ? { assaut: { id: ENCEINTE as never } } : {}),
