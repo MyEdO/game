@@ -593,9 +593,19 @@ export type SejourDeLaReserve = Logement & { jusqua: number };
  *  `vacantDepuis`, la minute depuis laquelle nul ne tient le poste. MyEdO/game#7672 */
 export type ChefDePoste = Readonly<NonNullable<ChefsDuLieu['garnison']>> & { readonly heros?: { readonly id: string }; readonly vacantDepuis?: number };
 
-/** Les postes d'un lieu tels que la partie les a changés : leurs chefs (absent à un poste : celui de la carte), et les hommes morts
- *  au service du lieu, encore à remplacer (`remplacerLesMorts`). MyEdO/game#7672 */
-export interface EtatDesPostes { readonly chefs?: Readonly<Partial<Record<PosteDuLieu, ChefDePoste>>>; readonly manquants?: EffectifDuLieu }
+/** Un travail de défense entrepris à un lieu : ses journées faites, et les hommes que ses postes y ont mis (`noyau/travauxDuLieu.ts`), hors de
+ *  son effectif tant qu'ils y sont. EERC 103 l.11-41 */
+export interface ChantierDuLieu { readonly journees: number; readonly equipe?: EffectifDuLieu }
+
+/** Les postes d'un lieu tels que la partie les a changés : leurs chefs (absent à un poste : celui de la carte), les hommes morts
+ *  au service du lieu, encore à remplacer (`remplacerLesMorts`), ses travaux de défense par id (`mass-battle.json`), et les jauges
+ *  que tiennent ses habitants mécontents (`noyau/humeurDesLieux.ts`). MyEdO/game#7672 */
+export interface EtatDesPostes {
+  readonly chefs?: Readonly<Partial<Record<PosteDuLieu, ChefDePoste>>>;
+  readonly manquants?: EffectifDuLieu;
+  readonly travaux?: Readonly<Record<string, ChantierDuLieu>>;
+  readonly jauges?: import('../engine/jauges').JaugesPortees;
+}
 
 /** Un membre de la réserve : le héros, et son logement (`null` : sans logement, il est à la position de sa compagnie, et
  *  le temps lui joue l'entretien de son sac, et sa nuit si sa compagnie se tient au monde, `compagnieAuMonde`).

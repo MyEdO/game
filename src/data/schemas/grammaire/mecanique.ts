@@ -167,7 +167,7 @@ import {
   type RegimeDePorteur,
   type TypeEntite,
 } from './ref';
-import { nombreDHommesSchema, troupeDeCreaturesSchema } from './effectif';
+import { nombreDHommesSchema, posteDuLieuSchema, troupeDeCreaturesSchema } from './effectif';
 import { CIBLE_D_APPARTENANCE, DECLARABLE_PAR_UN_PORTEUR, RACINE_D_APPARENCE, SANS_CONVALESCENCE } from './sousListes';
 import { customStatblockSchema, PERSONNAGES_DE_LA_SCENE } from '../defs-scenes/communs';
 
@@ -2188,6 +2188,11 @@ const DECLARATIONS_D_OPS = {
   marcheSousEtat: nommerChamps(z.strictObject({ op: z.literal('marcheSousEtat'), etat: ref('etat') }), { op: { label: 'opération' }, etat: { label: 'État' } }),
   /** `esquiveInterdite` — passif : le porteur ne peut pas esquiver (`sansEsquive`). LSS 38 l.17, l.27 */
   esquiveInterdite: nommerChamps(z.strictObject({ op: z.literal('esquiveInterdite') }), { op: { label: 'opération' } }),
+  /** `refusDeServir` — passif d'un palier de jauge de lieu : les hommes de ces `postes` du lieu ne prennent ni les armes ni les
+   *  outils. EERC 109 l.28 */
+  refusDeServir: nommerChamps(z.strictObject({
+    op: z.literal('refusDeServir'), postes: z.array(posteDuLieuSchema).min(1),
+  }), { op: { label: 'opération' }, postes: { label: 'postes' } }),
   /** `jetDeTraitDivise` — passif : le dé que lance le Trait `trait` (op `rollThreshold`) vaut ⌊dé / `parTranche`⌋ pour les
    *  ops de ses seuils, que le dé lui-même départage. TT 10 l.167 */
   jetDeTraitDivise: nommerChamps(z.strictObject({
@@ -4423,6 +4428,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   reserveFermee: 'Réserve qui ne se regagne pas',
   detourneDuLanceur: 'Détourné du lanceur',
   desertionALaRelache: 'Désertion de l’équipage à la relâche',
+  refusDeServir: 'Des hommes d’un lieu refusent de servir',
   crewTestMod: 'Modif. aux Tests individuels d’un Test d’équipage',
   incomingAttackMod: 'Modif. au toucher de l’attaquant',
   incomingTestMod: 'Modif. aux Tests contre le porteur',

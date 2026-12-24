@@ -474,7 +474,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  MyEdO/game#5221 */
   ordonner: (compagnie: IdDeCompagnie, ordre: import('./tourDeCampagne').OrdreDeCampagne) => void;
   /** Affecte des hommes d'un lieu que la compagnie `compagnie` tient en propre, d'un poste à un autre, à un autre lieu de la
-   *  même ville, dans ses rangs ou de ses rangs, et de même entre ces postes et les rôles de l'équipage salarié de son navire (`Affectation`, noyau/garde). Refus DIT (`refusDAffecter`). MyEdO/game#7672 */
+   *  même ville, dans ses rangs ou de ses rangs, et de même entre ces postes et les travaux de défense du lieu, ou les rôles de l'équipage salarié de son navire (`Affectation`, noyau/garde). Refus DIT (`refusDAffecter`). MyEdO/game#7672 */
   affecterDesHommes: (compagnie: IdDeCompagnie, affectation: import('./garde').Affectation) => void;
   /** Le héros `herosPlaceId` de la compagnie `compagnie` prend la place du chef mort du poste `poste`, au lieu où elle se tient ; il quitte
    *  celui qu'il commandait, et sa compagnie sans faction entre au service du poste (noyau/chefsDePoste). Refus DIT
@@ -485,6 +485,9 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Fixe la solde des hommes en nombre de la compagnie `compagnie`, à demi quand `demie` (noyau/soldeDesTroupes). Refus DIT
    *  (`refusDeFixerLaSolde`). ADE II 08 l.55-56 */
   fixerLaSolde: (compagnie: IdDeCompagnie, demie: boolean) => void;
+  /** La compagnie `compagnie` indemnise les habitants mécontents du lieu où elle se tient et qu'elle commande, à ses frais (`indemniteDuLieu`,
+   *  noyau/humeurDesLieux). Refus DIT (`refusDIndemniser`). EERC 108 l.13 */
+  indemniserLesHabitants: (compagnie: IdDeCompagnie) => void;
   /** Révèle et résout le tour de campagne (noyau/tourDeCampagne) : ordres de l'IA, départs, temps du tour, arrivées,
    *  rencontres, clôture. Refus DIT (`refusDeResoudreLeTour`) ; l'offre : `gesteDeResoudreLeTour`. MyEdO/game#5753 */
   resoudreLeTour: () => void;

@@ -861,6 +861,7 @@ const massBattle = datasetDe<typeof massBattleDef>(massBattleJson);
 export const massBattlePowerEstimate = massBattle.powerEstimate;
 export const massBattleMightModifiers = massBattle.mightModifiers;
 export const massBattleStructures = massBattle.structures;
+export const massBattleTravaux = massBattle.travaux;
 export const massBattleHazards = massBattle.hazards.entries;
 /** Le dé des Facteurs environnementaux (ADE II 08 l.311), lu sur leur nœud à l'appel. */
 export const massBattleHazardsDie = (): DeDeTable => deDeLaTableTiree(massBattle.hazards);

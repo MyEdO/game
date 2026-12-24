@@ -89,6 +89,7 @@ import {
   weatherTemperatures,
   symptoms,
   massBattleStructures,
+  massBattleTravaux,
   massBattleHazards,
   massBattleMightModifiers,
   massBattlePowerEstimate,
@@ -264,7 +265,7 @@ const ARRAYS = {
   // Presets de personnage entier (#3086) : édités au fichier.
   presetsDePersonnage,
   calendarMonths, calendarIntercalary, calendarWeekdays, calendarPhases, weather, weatherConditions, weatherTemperatures, symptoms,
-  massBattleStructures, massBattleHazards, massBattleMightModifiers, massBattlePowerEstimate,
+  massBattleStructures, massBattleTravaux, massBattleHazards, massBattleMightModifiers, massBattlePowerEstimate,
   // #168 : catalogue UNIQUE des Activités (interlude/voyage/mer/bataille de masse) exposé au Codex —
   // MÊME référence d'array que le moteur (`ACTIVITIES`, singleton JSON) → l'édition
   // Codex (splice en place) reste visible en jeu. Fichier `activities.json` (défaut), racine = le tableau.
