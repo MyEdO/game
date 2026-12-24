@@ -198,12 +198,12 @@ describe('un pont de pierre', () => {
     expect(espace({ ...scene, pontons: [] }).pour(HOMME_M).cheminsDepuis(en(60, 6)).cout(en(60, 179))).toBeGreaterThan(500);
   });
 
-  it('laisse passer sous sa première arche, sans monter ; ses parapets et sa culée arrêtent', () => {
-    const [ouest, est] = [en(50, 31), en(70, 31)];
+  it('laisse passer sous sa petite arche, sans monter ; ses parapets et sa culée arrêtent', () => {
+    const [ouest, est] = [en(50, 37.4), en(70, 37.4)];
     expect([marche.trajet(ouest, est)?.z, marche.cheminsDepuis(ouest).cout(est)]).toEqual([0, 20]);
-    const dessus = en(60, 31, 1), cote = coteDe(dessus)!;
+    const dessus = en(60, 37.4, 1), cote = coteDe(dessus)!;
     expect(cote).toBeGreaterThan(4);
-    expect([coteDe(en(60, 31)), pointA(en(60, 31), cote)]).toEqual([0, dessus]);
+    expect([coteDe(en(60, 37.4)), pointA(en(60, 37.4), cote)]).toEqual([0, dessus]);
     const bord = marche.glisser(dessus, est).p;
     expect(M * bord.x).toBeLessThan(60 + 7.7 - HOMME_M);
     expect(coteDe(bord)).toBeCloseTo(cote, 6);
