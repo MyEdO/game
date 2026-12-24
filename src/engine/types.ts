@@ -839,6 +839,9 @@ export interface ActiveEffect {
   passive?: import('./ops').OpPassive[];
   /** Ids des observateurs qui ont repéré le porteur sous CET effet (op `inapercu`), lus par `apercoit`. VDM 12 l.556 */
   repereePar?: string[];
+  /** La minute jusqu'où cet effet, qui suspend le temps du porteur (op `tempsSuspendu`), a repoussé ses autres échéances
+   *  (`suivreLaSuspension`). ADE3 47 l.57 */
+  suspenduJusqua?: number;
   /** PA temporisés à TOUTES les localisations (Armure Aethyrique : « +1 PA à toutes les
    *  Localisations ») — lus par effectiveArmourAt à la mitigation des Dégâts. */
   apAll?: number;

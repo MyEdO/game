@@ -12,6 +12,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { approachFearTrigger, advanceTurn, finishPlayerAction } from './combatFlow';
 import { createHero } from '../engine/character';
+import { applyOps } from '../engine/ops';
 import { testScene } from '../scenes/test-fixture';
 import { seedBattleRng } from './battleRng';
 import { stacks, COND } from '../engine/conditions';
@@ -56,6 +57,12 @@ beforeEach(() => {
 });
 
 describe('approachFearTrigger — source de Peur qui s’approche (LDB 21 l.27)', () => {
+  it('la Peur qu’un Sort cause de son lanceur ouvre le Test quand il s’approche : VDM 10 l.556', () => {
+    const [h, m] = [hero({ psychState: [] }), mover({})];
+    applyOps(h, [{ op: 'beginPsych', type: { id: 'peur' }, indice: 2, source: 'caster' }], { idNeuf: idsDeTest, auteurId: m.id, caster: m, catalogue: banc.getState().catalogue });
+    run([h], m, { x: 9, y: 5 });
+    expect(bande().participants!.map((p) => p.id)).toEqual([h.id]);
+  });
   it('héros MANUEL craint + s’est rapproché → BANDE de cascade INFLUENÇABLE (non lancée), le jet sur la rangée', () => {
     seedBattleRng(1);
     const h = hero({});

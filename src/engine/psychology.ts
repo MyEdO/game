@@ -42,7 +42,8 @@ import { elanDe } from './elan';
 import { featuresOf, talentFearIndice } from './combatFeatures/dispatch';
 import { diseasePsychTraits } from './disease';
 import { traitsPortes, varierLaReserve } from './talentEffects';
-import { opsDuPorteur, passiveMods } from './trauma';
+import { opsDuPorteur, passifsSubis } from './trauma';
+import type { OpPassive, PassiveMod } from './ops';
 import { parsePsychTraits, psychologieOfferte, PSY } from './psych/registry';
 import { applyActiveEffect, type GameOp } from './ops';
 import type { Flow } from './flowCore';
@@ -215,6 +216,10 @@ export function agressifEnvers(
     || !!source.attackedThisRound?.includes(cible.id);
 }
 
+/** L'op `peurInspiree` vise-t-elle `self`, par sa créature ou par ses Groupes ? ZI 13 l.933 ; LDB 43 l.129 */
+const effraie = (o: Extract<OpPassive, { op: 'peurInspiree' }>, self: Combatant, cat: Catalogue): boolean =>
+  estUneDesCreatures(self.creatureId, o.creatures ?? [], cat) || !!o.groupes?.some((g) => groupMatch(g, groupesDe(self, cat), cat));
+
 /** Source de Peur/Terreur que la source `s` représente pour `self` — TROIS portes distinctes : la Taille
  *  (LDB 85 l.381-383), l'Indice inspiré au statbloc (`causesPeur`/`causesTerreur`, Trait « Peur (Indice) »
  *  LDB 85 l.264-266 : « engendre de la Peur surnaturelle chez les autres créatures »), et le Trait psy CIBLÉ de
@@ -222,6 +227,23 @@ export function agressifEnvers(
  *  camp ni condition, la Taille passe par `agressifEnvers`, la Phobie vit sur l'OBSERVATEUR et matche le
  *  Groupe de `s`. Terreur prime ; sinon le plus haut Indice. Pur. Sans Peur se lit au Test (`sansPeurVs`). LDB 10 l.1051 */
 export function fearSourceFor(self: Combatant, s: SourcePsy, selfSizeForSize: SizeCategory | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): { kind: string; indice: number } | null {
+  let best = psyInspiree(self, s, selfSizeForSize, cat);
+  // Un canal immunisé cède à ce qu'il devient, au même Indice (Terreur → Peur), sinon à rien. LDB 21 l.41, l.75 ;
+  // CRB 041 l.43, l.45 ; A56 de #6165
+  while (best) {
+    const { kind, indice }: { kind: string; indice: number } = best;
+    const immunise = psychImmuneToFrom(self, s, kind as Id<'psychology'>, cat);
+    // VDM 09 l.352
+    const devient = immunise ? psychResolution(kind, cat).becomes : opsDuPorteur(self, 'psychDevient', cat).find((o) => o.de.id === kind)?.vers.id;
+    if (!immunise && devient === undefined) return best;
+    best = devient === undefined ? null : { kind: devient, indice };
+    if (!immunise) return best;
+  }
+  return null;
+}
+
+/** Ce que la source `s` inspire à `self` avant toute immunité (`fearSourceFor`). */
+function psyInspiree(self: Combatant, s: SourcePsy, selfSizeForSize: SizeCategory | undefined, cat: Catalogue): { kind: string; indice: number } | null {
   const cands: { kind: string; indice: number }[] = [];
   // Taille et statbloc n'existent que pour une personne. #3045
   if (s.genre === 'combattant') {
@@ -230,21 +252,14 @@ export function fearSourceFor(self: Combatant, s: SourcePsy, selfSizeForSize: Si
     const size = agressifEnvers(foe, self) ? peurTerreurFromSize(foe.size, selfSizeForSize ?? self.size, cat) : null;
     if (size) cands.push(size);
     if (foe.causesTerreur) cands.push({ kind: PSY.terreur, indice: foe.causesTerreur });
-    const peur = Math.max(foe.causesPeur ?? 0, talentFearIndice(foe, cat), ...passiveMods(foe, cat).map(({ op }) => (op.op === 'peurInspiree' && estUneDesCreatures(self.creatureId, op.creatures, cat) ? op.indice : 0))); // ZI 13 l.933
+    const peur = Math.max(foe.causesPeur ?? 0, talentFearIndice(foe, cat), ...passifsSubis(foe, cat).map(({ op }) => (op.op === 'peurInspiree' && effraie(op, self, cat) ? op.indice : 0)));
     if (peur) cands.push({ kind: PSY.peur, indice: peur });
   }
   // Trait psy ciblé `targetCauses` de l'observateur. LDB 21 l.87
   cands.push(...targetCausedSourcesFor(self, s, cat));
   if (!cands.length) return null;
   const terr = cands.filter((c) => c.kind === PSY.terreur);
-  let best: { kind: string; indice: number } | null = (terr.length ? terr : cands).reduce((a, b) => (b.indice > a.indice ? b : a));
-  // Un canal immunisé cède à ce qu'il devient, au même Indice (Terreur → Peur), sinon à rien. LDB 21 l.41, l.75 ;
-  // CRB 041 l.43, l.45 ; A56 de #6165
-  while (best && psychImmuneToFrom(self, s, best.kind as Id<'psychology'>, cat)) {
-    const devient: string | undefined = psychResolution(best.kind, cat).becomes;
-    best = devient ? { kind: devient, indice: best.indice } : null;
-  }
-  return best;
+  return (terr.length ? terr : cands).reduce((a, b) => (b.indice > a.indice ? b : a));
 }
 
 /** Mode de RÉSOLUTION d'un état psy + ses conséquences d'échec, lus en DONNÉES (`psychology.json`) — SOURCE
@@ -292,8 +307,29 @@ export function psychImmuneToFrom(self: Combatant, s: SourcePsy, channel: Id<'ps
   // CRB 115 l.19 ; CRB 021 l.258
   if (elanDe(self) > 0 && immunitesPsyAvecElan(self.traits, cat).includes(channel)) return true;
   // ADE II 04 l.484 ; CRB 021 l.258 ; ZI 13 l.915
-  if (passiveMods(self, cat).some((m) => m.op.op === 'immunitePsy' && m.op.psych.includes(channel) && specVise(m.spec, s, self, cat) && specVise(m.op.groupe?.id, s, self, cat))) return true;
+  if (passifsSubis(self, cat).some((m) => m.op.op === 'immunitePsy' && m.op.psych.includes(channel) && specVise(m.spec, s, self, cat) && specVise(m.op.groupe?.id, s, self, cat))) return !changeeEn(self, s, channel, cat);
   return traitsToujoursEnvers(self, s, cat).some((d) => d.immuneToFromTarget?.includes(channel));
+}
+
+/** Ce que `s` inspire à `self` lui vient-il sous la forme `channel` d'un autre canal (op `psychDevient`), dont rien ne
+ *  l'immunise ? VDM 09 l.352 */
+function changeeEn(self: Combatant, s: SourcePsy, channel: string, cat: Catalogue): boolean {
+  const inspiree = psyInspiree(self, s, undefined, cat)?.kind;
+  return inspiree !== undefined && opsDuPorteur(self, 'psychDevient', cat).some((o) => o.vers.id === channel && o.de.id === inspiree)
+    && !psychImmuneToFrom(self, s, inspiree as Id<'psychology'>, cat);
+}
+
+/** Les Traits psy ciblés sans effet sous les passifs `mods` : ceux d'un `immunitePsy` que ne restreint ni Groupe ni
+ *  spécialisation. LDB 48 l.808 */
+export const psychologiesMuettes = (mods: readonly PassiveMod[], cat: Catalogue): ReadonlySet<string> =>
+  new Set(mods.flatMap((m) => (m.op.op === 'immunitePsy' && m.spec == null && !m.op.groupe ? m.op.psych.filter((p) => estCibleType(p, cat)) : [])));
+
+/** Les afflictions de `c` qui jouent : toutes, hors celles que taisent ses passifs (`psychologiesMuettes`). LDB 48 l.808 */
+export function afflictionsDe(c: Combatant, cat: Catalogue = catalogueDuProcessus()): readonly PsychAffliction[] {
+  const portees = c.psychState ?? [];
+  if (!portees.some((p) => p.cible !== undefined)) return portees;
+  const muettes = psychologiesMuettes(passifsSubis(c, cat), cat);
+  return muettes.size ? portees.filter((p) => !muettes.has(p.type)) : portees;
 }
 
 /** La spécialisation `spec` d'un Talent vise-t-elle la source `s` : toute source sans spécialisation, sinon la source
@@ -335,8 +371,8 @@ export function refreshDefendedPsych(c: Combatant, present: Combatant[], cat: Ca
 
 /** Les Cibles des afflictions ACTIVES de `porteur` à pulsion d'attaque (`attaqueSaCible`), que son vivier d'attaque vise
  *  en priorité. LDB 21 l.21, l.41 ; CRB 041 l.17, l.37 ; #3045 */
-export function ciblesAPulsion(porteur: Pick<Combatant, 'psychState'>, cat: Catalogue = catalogueDuProcessus()): CiblePsy[] {
-  return (porteur.psychState ?? []).flatMap((p) => (p.active && p.cible !== undefined && entreeDe('psychologies', p.type, cat)?.attaqueSaCible ? [p.cible] : []));
+export function ciblesAPulsion(porteur: Combatant, cat: Catalogue = catalogueDuProcessus()): CiblePsy[] {
+  return afflictionsDe(porteur, cat).flatMap((p) => (p.active && p.cible !== undefined && entreeDe('psychologies', p.type, cat)?.attaqueSaCible ? [p.cible] : []));
 }
 
 /** Les combattants en action, de TOUT `kind`, que vise en appartenance une Cible à pulsion de `porteur`
@@ -646,7 +682,7 @@ const horsDe = (traits: PsychTrait[], deja: readonly PsychTrait[]): PsychTrait[]
 /** Traits psy EFFECTIFS de `c`, seul point de lecture : ceux de sa fiche (`c.psychTraits`), plus ceux DÉRIVÉS à
  *  la lecture des maladies actives (`diseasePsychTraits`) et des Talents (`traitsPortes`), que masque un effet
  *  de suppression actif ; sans Animosité ni Préjugé sous `ignoreAnimosity`, ni Trait hors de l'édition de la partie
- *  (`psychologieOfferte`) ; un Trait qu'un effet change (`psychDevient`) y est celui qu'il devient. LDB 43 l.70 ; LDB 09 l.480 ; LDB 10 l.548 ; #1816 ; RM 48 l.19 */
+ *  (`psychologieOfferte`) ; ni celui que tait `immunitePsy` (`psychologiesMuettes`) ; un Trait qu'un effet change (`psychDevient`) y est celui qu'il devient. LDB 43 l.70 ; LDB 48 l.808 ; LDB 09 l.480 ; LDB 10 l.548 ; #1816 ; RM 48 l.19 */
 export function effectivePsychTraits(c: Combatant, cat: Catalogue = catalogueDuProcessus()): PsychTrait[] {
   const propres = psySuspendue(c) ? [] : [...diseasePsychTraits(c, cat), ...(parsePsychTraits(traitsPortes(c, cat).filter((t) => !c.traits?.includes(t)), cat).psychTraits ?? [])];
   const derived = psySuspendue(c) ? [] : [...propres, ...horsDe(psychReciproques(c, cat), [...(c.psychTraits ?? []), ...propres])];
@@ -656,7 +692,8 @@ export function effectivePsychTraits(c: Combatant, cat: Catalogue = catalogueDuP
     return devenu ? { ...p, type: devenu.vers.id } : p;
   };
   const portes = derived.length ? [...(c.psychTraits ?? []), ...derived] : (c.psychTraits ?? []);
-  const all = (devenus.length ? portes.map(joue) : portes).filter((p) => psychologieOfferte(p.type, cat));
+  const muettes = portes.length ? psychologiesMuettes(passifsSubis(c, cat), cat) : undefined;
+  const all = (devenus.length ? portes.map(joue) : portes).filter((p) => psychologieOfferte(p.type, cat) && !muettes?.has(p.type));
   if (effetsAgissants(c).some((e) => e.ignoreAnimosity)) {
     return all.filter((p) => p.type !== PSY.animosite && p.type !== PSY.prejuge);
   }

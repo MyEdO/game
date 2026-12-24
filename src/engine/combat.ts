@@ -155,7 +155,7 @@ import {
 } from './items';
 import { incomingAttackLines } from './ops';
 import { incomingDamageNullified } from './mitigation';
-import { isPsychImmune, PSY, psychImmuneToFrom, sourceCombattant, sousPeur, traitsToujoursEnvers, vise } from './psychology';
+import { afflictionsDe, isPsychImmune, PSY, psychImmuneToFrom, sourceCombattant, sousPeur, traitsToujoursEnvers, vise } from './psychology';
 import {
   qualitySum,
   attackModQualityIds,
@@ -947,7 +947,7 @@ export function weaponReachPenalty(attackerWeapon: Weapon, targetMelee: Weapon |
  */
 export function psychDRAdjust(attacker: Combatant, target: Combatant | null, cat: Catalogue = catalogueDuProcessus()): number {
   if (!target || isPsychImmune(attacker, undefined, cat)) return 0;
-  const psy = attacker.psychState ?? [];
+  const psy = afflictionsDe(attacker, cat);
   // Siège unique de l'immunité de canal, partagé avec `fearSourceFor`. LDB 21 l.41, l.75
   const fearCancelled = psychImmuneToFrom(attacker, sourceCombattant(target), PSY.peur, cat);
   let dr = 0;

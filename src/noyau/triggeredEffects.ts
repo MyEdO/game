@@ -108,7 +108,7 @@ import { contexteDuJet, difficulteDeLArg, rollTest, type JetDeTest } from '../en
 import { contexteDesEtats, rawCombatTestBase } from '../engine/skills';
 import { designeGaranti } from './ligneDeJet';
 import { combatConditionCtx, runPureFlowLines } from './combat/flowEval';
-import { cibleEnVue, isAfflictionActive, type CibleEnVue, type PsychAffliction } from '../engine/psychology';
+import { afflictionsDe, cibleEnVue, isAfflictionActive, type CibleEnVue, type PsychAffliction } from '../engine/psychology';
 import { estCibleType } from '../engine/psych/ciblage';
 import { sourcesEnVue, sourcesPsyEnVue } from './monde/porteurs';
 import { issueDeMarge, issueDeTest } from '../engine/issueDeTest';
@@ -139,7 +139,7 @@ import {
   ligneDeDesignation,
   cransDuJetBrut,
 } from './combat/triggeredTest';
-import { effetsAgissants, traitSuspendu } from '../engine/suspension';
+import { effetsAgissants, quiSEcoule, tempsSuspendu, traitSuspendu } from '../engine/suspension';
 
 /** TAGUE des effets authorés de l'ENTITÉ dont ils sont tirés — « les GameOps sont rattachés à quelque
  *  chose » (arbitrage user 2026-07-18). Cette identité voyage jusqu'à l'`OpsCtx` du dispatch, où
@@ -187,6 +187,7 @@ export function effectSourcesOf(
   actor: Combatant, resolveTrapping: TrappingResolver, weapon: Weapon | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): TriggerSource[] {
+  if (tempsSuspendu(actor)) return sourcesDesEffetsActifs(actor);
   const out: TriggerSource[] = [];
   if (weapon?.onHitEffects?.length) { const wid = weaponIdentity(weapon); out.push({ effects: withSource(weapon.onHitEffects, { kind: 'objet', id: wid }), cap: 1, key: `weapon:${wid}`, label: weapon.label }); }
   const qualitesDeLArme = resolveQualities(weapon, cat).filter((q) => q.data?.effects?.length);
@@ -231,7 +232,7 @@ export function effectSourcesOf(
 /** Les sources des effets actifs qu'une op `effetsDeclenches` a posés sur `actor` et qui agissent, leur provenance tamponnée à la pose.
  *  LRCC 23 l.245 ; CRB 065 l.56 */
 export const sourcesDesEffetsActifs = (actor: Combatant): TriggerSource[] =>
-  (actor.activeEffects ?? []).flatMap((e, i) => (e.effects?.length && effetsAgissants(actor).includes(e) ? [{ effects: structuredClone(e.effects), cap: 1, key: `actif:${i}`, label: e.label, actif: e }] : []));
+  (actor.activeEffects ?? []).flatMap((e, i) => (e.effects?.length && effetsAgissants(actor).includes(e) && quiSEcoule(actor).effet(e) ? [{ effects: structuredClone(e.effects), cap: 1, key: `actif:${i}`, label: e.label, actif: e }] : []));
 
 /** Les règles optionnelles actives à effets déclenchés : chaque personnage joueur les porte. GMB 23 l.23 */
 function sourcesDesRegles(actor: Combatant, cat: Catalogue): TriggerSource[] {
@@ -978,6 +979,7 @@ function fireStatusEffects(
  */
 export function sourcesDEtats(actor: Combatant, cat: Catalogue = catalogueDuProcessus()): TriggerSource[] {
   const out: TriggerSource[] = [];
+  if (tempsSuspendu(actor)) return out; // ADE3 47 l.57
   for (const cond of actor.conditions ?? []) {
     const d = entreeDe('etats', cond.id, cat);
     if (!d?.effects?.length) continue;
@@ -1006,9 +1008,10 @@ export function sourcesDEtats(actor: Combatant, cat: Catalogue = catalogueDuProc
 /** Les sources des états psychologiques de `actor`, dans l'ordre de `effectSourcesOf`. */
 function sourcesPsychologiques(actor: Combatant, cat: Catalogue): TriggerSource[] {
   const out: TriggerSource[] = [];
+  if (tempsSuspendu(actor)) return out; // ADE3 47 l.57
   // Une affliction CIBLÉE émet par INSTANCE, et seulement ACTIVE : sa fin la désactive (LDB 21 l.9). L'instance
   // voyage avec la source (`affliction`).
-  for (const p of actor.psychState ?? []) {
+  for (const p of afflictionsDe(actor, cat)) {
     const d = entreeDe('psychologies', p.type, cat);
     if (!d?.effects?.length || (estCibleType(p.type, cat) && !isAfflictionActive(p, cat))) continue;
     out.push({ effects: withSource(d.effects, { kind: 'psychologie', id: p.type }), cap: 1, key: `psy:${p.type}`, label: d.label, stacks: 1, affliction: p });

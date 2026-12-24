@@ -2,6 +2,7 @@ import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc } from '../banc.testkit';
 import { hitModifiers } from './hitModifiers';
+import { reveiller, type CauseDeReveil } from './reveil';
 import { COND, isMagicallyAsleep, retirerLEtat } from '../../engine/conditions';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Combatant } from '../../engine/types';
@@ -73,5 +74,32 @@ describe('wake-sleeper (modifier de touche)', () => {
     const target = mk();
     retirerLEtat(target, COND.inconscient, 1, catalogueDuProcessus());
     expect(target.conditions.map((c) => c.id).sort()).toEqual(['a-terre', 'extenue']);
+  });
+});
+
+describe('`reveiller` : un bruit, un contact, un coup (LDB 47 l.277)', () => {
+  /** Le sommeil d'un Sort dont le dormeur sursaute, ou celui d'une drogue dont le livre ne le dit pas (LDB 72 l.18). */
+  const sommeil = (sursaute: boolean): Partial<Combatant> => ({
+    activeEffects: [{ label: 'Sommeil', bonus: 0, duration: { scale: 'rounds', left: 3 }, effects: sursaute
+      ? [{ trigger: 'onStartled', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'removeCondition', id: { id: 'inconscient' }, value: 1 }] } } }] : [] }] as never,
+  });
+  const dort = (c: Combatant): boolean => c.conditions.some((x) => x.id === 'inconscient');
+  const apres = (over: Partial<Combatant>, cause: CauseDeReveil): boolean => {
+    const c = mk(over);
+    banc.setState({ battle: { combatants: [c], order: [c.id], turn: 0, round: 1, log: [], over: null } as never });
+    reveiller(banc.getState, banc.setState, c, cause);
+    return dort(c);
+  };
+  const attaque: CauseDeReveil = { par: 'attaque', auteur: mk({ id: 'a', kind: 'ennemi', conditions: [] }) };
+
+  it('le dormeur qui sursaute s’éveille au bruit, au contact et au coup', () => {
+    expect([{ par: 'bruit' } as const, { par: 'contact' } as const, attaque].map((c) => apres(sommeil(true), c))).toEqual([false, false, false]);
+  });
+  it('une drogue sans réveil au livre tient au bruit et au contact', () => {
+    expect([{ par: 'bruit' } as const, { par: 'contact' } as const].map((c) => apres(sommeil(false), c))).toEqual([true, true]);
+  });
+  it('l’Inconscient à 0 Blessure ne se réveille pas : LDB 16 l.113', () => {
+    const mourant = { ...sommeil(true), wounds: blessuresDeBase(12, 0) };
+    expect([{ par: 'bruit' } as const, { par: 'contact' } as const, attaque].map((c) => apres(mourant, c))).toEqual([true, true, true]);
   });
 });

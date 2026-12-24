@@ -95,3 +95,28 @@ export function suspendSource(c: Combatant, src: NonNullable<ActiveEffect['suppr
   const effet: ActiveEffect = { label, bonus: 0, duration, suppressedSource: src, ...(effectId ? { effectId } : {}), ...(conditionId ? { suppressedCondition: conditionId } : {}) };
   c.activeEffects = [...garde, effet];
 }
+
+/** L'effet `e` suspend-il le temps de son porteur (op `tempsSuspendu`) ? */
+export const suspendLeTemps = (e: Pick<ActiveEffect, 'passive'>): boolean => !!e.passive?.some((o) => o.op === 'tempsSuspendu');
+
+/** Le temps de `c` est-il suspendu : garde UNIQUE de tous les sites d'échéance (Rounds, déclencheurs, horloge, entretien) et des
+ *  coups qui le visent. LDB 42 l.94 ; ADE3 47 l.57 */
+export const tempsSuspendu = (c: Pick<Combatant, 'activeEffects'>): boolean => effetsAgissants(c).some(suspendLeTemps);
+
+/** Ce qui, chez `c`, s'écoule encore : tout, ou, son temps suspendu, ce que tient la source de la suspension (`source`, `spell`)
+ *  et elle seule. ADE3 47 l.57 */
+export function quiSEcoule(c: Pick<Combatant, 'activeEffects'>): { effet: (e: ActiveEffect) => boolean; etat: (x: ConditionInstance) => boolean } {
+  const tenants = effetsAgissants(c).filter(suspendLeTemps);
+  if (!tenants.length) return { effet: () => true, etat: () => true };
+  const provenances = tenants.map(effectRef);
+  const tenu = (src: CodexTarget | undefined): boolean => provenances.some((p) => memeSource(p, src));
+  return {
+    effet: (e) => tenants.includes(e) || tenu(effectRef(e)),
+    etat: (x) => !!x.pionsLies?.some((p) => tenu(effectRef({ source: p.source, sourceSpellId: p.spell?.spellId }))),
+  };
+}
+
+/** La minute jusqu'où l'horloge a déjà repoussé les échéances de `c` suspendu (`suivreLaSuspension`), absente hors suspension
+ *  ou sans horloge à la pose. */
+export const suiviDeLaSuspension = (c: Pick<Combatant, 'activeEffects'>): number | undefined =>
+  effetsAgissants(c).flatMap((e) => (suspendLeTemps(e) && e.suspenduJusqua !== undefined ? [e.suspenduJusqua] : [])).reduce<number | undefined>((a, b) => Math.max(a ?? b, b), undefined);

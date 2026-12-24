@@ -79,12 +79,13 @@ import {
   opsDuPorteur,
   passifsAvecLesTraits,
   passiveMods,
+  passifsSubis,
   passiveGlobalTestParts,
   montantDuTestMod,
   settleHealedCriticals,
 } from './trauma';
 import { incomingDamageNullified } from './mitigation';
-import { effetsAgissants, memeSource } from './suspension';
+import { effetsAgissants, memeSource, quiSEcoule, suiviDeLaSuspension, suspendLeTemps, tempsSuspendu } from './suspension';
 import { easeDifficulty } from './tests';
 import { POLITIQUES_DU_COEUR } from './politiqueDuCoeur';
 import { apercoit } from './perception';
@@ -112,7 +113,7 @@ import { dropExpiredGrantedResources } from './grantedResources';
 import { dropExpiredGrantedWeapons } from './conjuredWeapons';
 import { dropExpiredGrantedMutations } from './corruption';
 import { rapprocherDesMutations, recomputeLoadout, type TrappingResolver } from './items';
-import { changerLesAfflictions, isFrenzied, isFrenzyCapable, restoreSuppressedPsych } from './psychology';
+import { afflictionsDe, changerLesAfflictions, isFrenzied, isFrenzyCapable, restoreSuppressedPsych } from './psychology';
 import { hasActiveFlag } from './activeFlags';
 import { applyActiveEffect } from './effetsActifs';
 import { isFromSpell } from './dispel';
@@ -1612,15 +1613,15 @@ export function conditionGating(c: Combatant, cat: Catalogue, sauf?: (etat: Cond
     if (g.vol) volInterdit = true;
   };
   for (const cond of c.conditions ?? []) if (!sauf?.(cond)) apply(entreeDe('etats', cond.id, cat)?.gating, libelleDeRef('etats', { id: cond.id }, undefined, cat));
-  for (const p of c.psychState ?? []) apply(entreeDe('psychologies', p.type, cat)?.gating, libelleDeRef('psychologies', { id: p.type }, undefined, cat));
-  for (const m of [...passiveMods(c, cat), ...(c.passifsProjetes ?? [])]) if (m.op.op === 'restriction') apply(m.op.gating, passivePartLine(m, 0, cat).label);
+  for (const p of afflictionsDe(c, cat)) apply(entreeDe('psychologies', p.type, cat)?.gating, libelleDeRef('psychologies', { id: p.type }, undefined, cat));
+  for (const m of passifsSubis(c, cat)) if (m.op.op === 'restriction') apply(m.op.gating, passivePartLine(m, 0, cat).label);
   return { noAction, cannotDefend, sansCouvertDeStructure, movement, rampe, interdit, competences, augmentationsIgnorees, determination, volInterdit };
 }
 
 /** Ce que les effets portés ou projetés imposent au tour de `c` (op `tourImpose`), chacun nommé, avec le lanceur du Sort qui
  *  l'impose. AA 06 l.531 ; VDM 08 l.345-346 */
 export function toursImposes(c: Combatant, cat: Catalogue): { op: Extract<GameOp, { op: 'tourImpose' }>; source: NomDeDonnee; lanceurId: string | undefined }[] {
-  return [...passiveMods(c, cat), ...(c.passifsProjetes ?? [])].flatMap((m) => (m.op.op === 'tourImpose'
+  return passifsSubis(c, cat).flatMap((m) => (m.op.op === 'tourImpose'
     ? [{ op: m.op, source: dataLabel(passivePartLine(m, 0, cat).label), lanceurId: m.de ?? effetsAgissants(c).find((e) => e.passive?.some((o) => o === m.op))?.spell?.casterId }] : []));
 }
 
@@ -1683,6 +1684,39 @@ export function isActionLocked(c: Combatant, cat: Catalogue): boolean {
   return restrictingConditions(c, cat).length > 0;
 }
 
+/** L'horloge atteint la minute `a` : les échéances de `c` suspendu reculent du temps passé, au plus jusqu'à la fin de sa
+ *  suspension. Rend si elles ont bougé. ADE3 47 l.57 */
+export function suivreLaSuspension(c: Combatant, a: number): boolean {
+  const depuis = suiviDeLaSuspension(c);
+  if (depuis === undefined) return false;
+  const tenants = effetsAgissants(c).filter(suspendLeTemps);
+  const fin = Math.max(...tenants.map(({ duration: d }) => (d.scale === 'clock' ? d.until : Infinity)));
+  const borne = Math.min(a, fin);
+  if (borne <= depuis) return false;
+  repousserLesEcheances(c, borne - depuis);
+  for (const e of tenants) e.suspenduJusqua = borne;
+  return true;
+}
+
+/** Repousse de `minutes` les échéances d'horloge de `c` : effets, États et leurs pions, contrecoups, cadences, jauges ; hors
+ *  celles de la source qui le suspend (`quiSEcoule`). ADE3 47 l.57 */
+export function repousserLesEcheances(c: Combatant, minutes: number): void {
+  const suspendu = tempsSuspendu(c), ecoule = quiSEcoule(c);
+  for (const e of c.activeEffects ?? []) {
+    if (suspendu && ecoule.effet(e)) continue;
+    if (e.duration.scale === 'clock') e.duration = { ...e.duration, until: e.duration.until + minutes };
+    if (e.cadenceDepuis !== undefined) e.cadenceDepuis += minutes;
+  }
+  for (const x of inscriptible(c).conditions) {
+    if (suspendu && ecoule.etat(x)) continue;
+    if (x.untilTime !== undefined) x.untilTime += minutes;
+    for (const p of x.pionsLies ?? []) if (p.jusquA !== undefined) p.jusquA += minutes;
+  }
+  for (const p of c.castPenalties ?? []) if (p.untilTime !== undefined) p.untilTime += minutes;
+  if (c.cadences) c.cadences = Object.fromEntries(Object.entries(c.cadences).map(([cle, depuis]) => [cle, depuis + minutes]));
+  for (const j of Object.values(c.jauges ?? {})) if (j.depuis !== undefined) j.depuis += minutes;
+}
+
 /**
  * Fin de Round : ops récurrentes des effets actifs, puis décrément des durées (`tickDurations`). Rend son journal
  * et les effets échus (`RetraitDEffets`).
@@ -1691,6 +1725,13 @@ export function endOfRound(
   c: Combatant, idNeuf: FabriqueDId, resolveTrapping: TrappingResolver | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(), now?: number,
 ): RetraitDEffets {
+  if (tempsSuspendu(c)) {
+    const suivi = suiviDeLaSuspension(c);
+    const tic = tickDurations(c, cat);
+    // Le Round s'achève à `now`, que l'horloge a pu déjà dépasser.
+    if (!tempsSuspendu(c) && suivi !== undefined && now !== undefined) repousserLesEcheances(c, now - suivi);
+    return tic;
+  }
   const log: EntreeDuJournal[] = [];
   // CRB 038 l.92. Les effets de cette fin de Round peuvent ouvrir un nouveau délai.
   if (regimeDesBlessures(cat).regime === 'crb') tickDeath(c, log, cat);
@@ -1909,8 +1950,9 @@ export function resolvePlusExtension(
  *  CRB 021 l.63 ; CRB 071 l.219 */
 export function ecoulerLeTourDe(c: Combatant, parId: string, moment: 'debut' | 'fin' | 'sortie', cat: Catalogue = catalogueDuProcessus()): RetraitDEffets {
   if (!c.activeEffects?.some((e) => e.duration.scale === 'tours' && e.duration.par === parId)) return { journal: [], echus: [] };
+  const ecoule = quiSEcoule(c); // ADE3 47 l.57
   for (const e of c.activeEffects) {
-    e.duration = moment !== 'sortie' ? tickTurn(e.duration, parId, moment) : e.duration.scale === 'tours' && e.duration.par === parId ? { ...e.duration, left: 0 } : e.duration;
+    if (ecoule.effet(e)) e.duration = moment !== 'sortie' ? tickTurn(e.duration, parId, moment) : e.duration.scale === 'tours' && e.duration.par === parId ? { ...e.duration, left: 0 } : e.duration;
   }
   const porte: Applique = [];
   const { echus } = echoirLesEffets(c, (e) => e.duration.scale === 'tours' && e.duration.left <= 0, porte, cat);
@@ -1927,11 +1969,12 @@ export function ecoulerLeTourDe(c: Combatant, parId: string, moment: 'debut' | '
 export function tickDurations(c: Combatant, cat: Catalogue = catalogueDuProcessus()): RetraitDEffets {
   const log: EntreeDuJournal[] = [];
   let echus: ActiveEffect[] = [];
+  const suspendu = tempsSuspendu(c), ecoule = quiSEcoule(c); // ADE3 47 l.57
   // Effets magiques temporisés (Bénédictions, Sorts de bonus) : décrément des durées en Rounds.
   // `tickRound` n'agit que sur l'échelle `rounds` ; les durées d'horloge/permanentes sont inertes ici
   // (les premières sont purgées par l'horloge `purgeClockEffects`).
   if (c.activeEffects?.length) {
-    for (const e of c.activeEffects) if (!e.awaitingExtension) e.duration = tickRound(e.duration);
+    for (const e of c.activeEffects) if (!e.awaitingExtension && ecoule.effet(e)) e.duration = tickRound(e.duration);
     // AA 08 l.236
     for (const e of c.activeEffects) if (e.tantQue && e.duration.scale === 'rounds' && e.duration.left <= 0 && causeDure(c, e.tantQue)) e.duration = { scale: 'rounds', left: 1 };
     // LDB 47 l.311 ; LRCC 23 l.107
@@ -1942,26 +1985,27 @@ export function tickDurations(c: Combatant, cat: Catalogue = catalogueDuProcessu
   }
   // CRB 038 l.155
   for (const x of inscriptible(c).conditions) {
+    if (!ecoule.etat(x)) continue;
     for (const p of x.pionsLies ?? []) if (p.roundsLeft != null) p.roundsLeft--;
     if (x.roundsDepuisLaPose != null) x.roundsDepuisLaPose++; // CRB 042 l.73
   }
   retirerLesPions(c, (p) => p.roundsLeft != null && p.roundsLeft <= 0, log, cat);
   // États à DURÉE posés par un sort (« qui dure N Rounds ») : décrément, dissipation à 0.
   if (c.conditions.some((x) => x.roundsLeft != null)) {
-    for (const x of inscriptible(c).conditions) if (x.roundsLeft != null) x.roundsLeft -= 1;
+    for (const x of inscriptible(c).conditions) if (x.roundsLeft != null && ecoule.etat(x)) x.roundsLeft -= 1;
     const echu = (x: ConditionInstance) => x.roundsLeft != null && x.roundsLeft <= 0;
     differerReveilDuDormeur(c, echu, cat);
     log.push(...purgerLesEtats(c, echu, cat));
   }
   // Contrecoups d'incantation à durée en Rounds (tables d'Imparfaites/Colère, LDB 46/40).
-  if (c.castPenalties?.some((p) => p.roundsLeft != null)) {
+  if (!suspendu && c.castPenalties?.some((p) => p.roundsLeft != null)) {
     for (const p of c.castPenalties) if (p.roundsLeft != null) p.roundsLeft -= 1;
     const done = c.castPenalties.filter((p) => p.roundsLeft != null && p.roundsLeft <= 0);
     for (const p of done) log.push(finDEffet(c, p));
     c.castPenalties = c.castPenalties.filter((p) => !(p.roundsLeft != null && p.roundsLeft <= 0));
   }
   // Réserve de Focalisation aboutie (`roundsDeReserveAboutie`). LDB 46 l.130, l.136
-  if (c.focus?.roundsLeft != null) {
+  if (!suspendu && c.focus?.roundsLeft != null) {
     if (c.focus.roundsLeft > 1) c.focus.roundsLeft -= 1;
     else {
       log.push({ sorte: 'focalisation', lanceur: nomDe(c), sort: { id: c.focus.spell }, issue: { id: 'perdue', dr: c.focus.dr } });
@@ -2017,7 +2061,7 @@ function resoudreHemorragieImmediate(c: Combatant, sortie: Applique, cat: Catalo
 
 /** Un jet de perte de sang (`bleedDeathRoll`) attend `c` à la fin du Round. AA 07 l.7 ; LDB 16 l.105 ; #2915 */
 export function saigneAuRound(c: Readonly<Combatant>): boolean {
-  return !c.dead && !c.outOfRencontre && pionsPortes(c, COND.hemorragique) > 0 && porteEtat(c, COND.inconscient);
+  return !c.dead && !c.outOfRencontre && !tempsSuspendu(c) && pionsPortes(c, COND.hemorragique) > 0 && porteEtat(c, COND.inconscient);
 }
 
 /** LDB 16 l.105 ; AA 07 l.7 ; ISS 14 l.31 ; CRB 042 l.55. */
@@ -2075,10 +2119,13 @@ export function isOutOfAction(c: Combatant, cat: Catalogue = catalogueDuProcessu
   return c.outOfRencontre === true || estTerrasse(c, cat);
 }
 
+/** Nulle attaque ne peut prendre `c` pour cible : un Trait le dit, ou son temps est suspendu. VDM 09 l.434 ; ADE3 47 l.57 */
+export const inattaquable = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean => traitCapability(c.traits, 'inattaquable', cat) || tempsSuspendu(c);
+
 /** `x` peut-il prendre `cible` pour cible d'une attaque : un adversaire en jeu (`campOf`), ou un combattant que vise sa pulsion
  *  (`pulsion` : `ciblesDePulsion`), qu'aucune capacité ne rend inattaquable et qu'il aperçoit (`apercoit`). LDB 21 l.21 ; VDM 09 l.434 */
 export function peutPrendrePourCible(x: Combatant, cible: Combatant, cat: Catalogue = catalogueDuProcessus(), pulsion: readonly Pick<Combatant, 'id'>[] = []): boolean {
-  return (campOf(cible) !== campOf(x) || pulsion.some((c) => c.id === cible.id)) && !isOutOfAction(cible, cat) && !traitCapability(cible.traits, 'inattaquable', cat)
+  return (campOf(cible) !== campOf(x) || pulsion.some((c) => c.id === cible.id)) && !isOutOfAction(cible, cat) && !inattaquable(cible, cat)
     && apercoit(x, cible, cat, 'adversaire');
 }
 
@@ -2233,7 +2280,7 @@ export function inconscientAuSeuil(c: Readonly<Combatant>, avant: number, apres:
 
 /** Upkeep de mort à la fin de `rounds` Rounds, émis dans `a` : LDB 18 l.15 ; LDB 16 l.115 ; MDG 13 l.656, l.674. */
 export function tickDeath(c: Combatant, a: Applique, cat: Catalogue = catalogueDuProcessus(), rounds = 1): void {
-  if (c.dead || c.outOfRencontre || isInanimate(c)) return; // #1595 c.6219992594 (S1) ; MDG 13 l.656, l.674
+  if (c.dead || c.outOfRencontre || isInanimate(c) || tempsSuspendu(c)) return; // #1595 c.6219992594 (S1) ; MDG 13 l.656, l.674
   const { tablesDuCoeur, regime } = regimeDesBlessures(cat);
   if (REGIMES_DE_CRITIQUE[tablesDuCoeur].aZero === 'critiquesSeules') {
     // CRB 038 l.9 et l.92

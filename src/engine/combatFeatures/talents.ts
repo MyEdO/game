@@ -5,7 +5,7 @@ import { effectiveTalents } from '../talentsPossedes';
 import type { SujetDeLaLigneTests } from '../talentsPossedes';
 import { refLabel } from '../../data/schemas/catalogue/libelles';
 import type { Combatant, LigneDeDR } from '../types';
-import { isPsychAfflictionActive } from '../psychology';
+import { afflictionsDe, isPsychAfflictionActive } from '../psychology';
 import type { CombatFeature, CombatFeatureCtx } from './types';
 
 /** Capacités de combat présentes sur le combattant, lues de la DONNÉE (`combat`) de ses afflictions psychologiques
@@ -22,7 +22,7 @@ export function featuresOf(c: Combatant, cat: Catalogue = catalogueDuProcessus()
     if (def.parPrise) out.push({ def: def.parPrise[Math.min(t.times, def.parPrise.length) - 1], ctx: { combatant: c, source, level: 1, spec: t.spec } });
   }
   // CRB 041 l.31
-  for (const p of c.psychState ?? []) {
+  for (const p of afflictionsDe(c, cat)) {
     const def = entreeDe('psychologies', p.type, cat)?.combat;
     if (def && isPsychAfflictionActive(p, cat)) out.push({ def, ctx: { combatant: c, source: { kind: 'psychologie', id: p.type }, level: 1 } });
   }

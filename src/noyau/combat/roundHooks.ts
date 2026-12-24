@@ -61,6 +61,7 @@ import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import { nomDe } from '../../engine/nom';
 import { campDuJet, type EntreeDuJournal } from '../../engine/journal';
 import { type Applique, entreeDeFait } from '../../engine/faits';
+import { tempsSuspendu } from '../../engine/suspension';
 
 /** Test de prolongation d'un effet à Durée « + » (LDB 47 l.311) : SOURCE UNIQUE du jet PNJ inline, de
  *  l'étape héros (`sortProlongeTest`) et du libellé de son choix (`opt.tenterProlonger`). */
@@ -176,7 +177,7 @@ export function collectHeroRoundEndUpkeep(get: Get, c: Combatant): BuiltCascadeS
   //  par le hook `end-of-round` (effet A), et son Test de Calme arrive ci-dessus via collectConditionRecoverySteps.)
   // 3) Se-fatiguer (règle optionnelle) — l'incrément du compteur a déjà eu lieu dans le hook ; ici on
   //    n'émet l'étape que si le seuil est atteint (Test de Résistance différé).
-  if (regle('combat-se-fatiguer', catalogue) && (c.effortRounds ?? 0) >= fatigueThreshold(c, catalogue)) {
+  if (regle('combat-se-fatiguer', catalogue) && !tempsSuspendu(c) && (c.effortRounds ?? 0) >= fatigueThreshold(c, catalogue)) {
     const step = monoStep({
       id: `fatigue-${c.id}`, kind: 'fatigue', icon: 'etat/extenue', label: t('step.effortSoutenu'),
       actor: c, ligne: { test: { skill: { id: 'resistance' }, contexte: 'etat' } }, difficulty: 'intermediaire',
@@ -265,6 +266,7 @@ function findAwaitingExtension(hero: Combatant, step: CascadeStep): Prolongation
 /** CRB 038 l.92+144+252. L'épreuve d'amputation reste une conséquence de la plaie. */
 export function jouerLEscaladeDesTraumas(get: Get, set: SetFn, c: Combatant, phase: 'combat' | 'horsCombat' = 'combat'): EntreeDuJournal[] {
   const { catalogue, forgerUnId } = get();
+  if (tempsSuspendu(c)) return []; // ADE3 47 l.57
   const lignes = tickTraumaEscalation(c, catalogue, phase);
   for (const { flow, critiqueId, location } of prendreEpreuvesDuCumul(c)) {
     routeTriggeredTest(get, set, c, c, flow, {

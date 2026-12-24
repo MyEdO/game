@@ -52,7 +52,14 @@ const BENEDICTION = projectile('benediction', { range: { kind: 'touch' }, family
 const zone = { kind: 'area', span: 'diameter', meters: 4 } as never;
 const COMETE_AUX_DES = projectile('comete-aux-des', { target: zone, impactDiffere: { rounds: 1, tests: [{ characteristic: 'capacite-de-tir', difficulty: 'intermediaire' }], metresParDR: FM, metresParDRNegatif: { n: 1, sides: 10 }, maison: 'fixture' } });
 const COMETE_FIXE = projectile('comete-fixe', { target: zone, impactDiffere: { rounds: 1, tests: [{ characteristic: 'capacite-de-tir', difficulty: 'intermediaire' }], metresParDR: FM, metresParDRNegatif: FM, maison: 'fixture' } });
-poserLesSorts(CHAINE, CHAINE_PAR_DR, CHAINE_A_ZERO, VORTEX, BRASIER, BRASIER_ESQUIVE, MIRACLE, BENEDICTION, LANCE, CREUSET, CARESSE, TOUCHER, COMETE_AUX_DES, COMETE_FIXE);
+const DISTINCT = { kind: 'area', span: 'diameter', meters: 6, anchor: 'target' } as never;
+const TEST_DES_VOISINS = { kind: 'test', test: { skill: { id: 'esquive' }, difficulty: 'intermediaire', menace: 'magie' }, reussite: rien, echec: ops('target', { op: 'condition', id: { id: 'en-flammes' } }) } as never;
+const JUGEMENT = projectile('jugement', {
+  missile: undefined, damage: undefined, target: DISTINCT, effects: suite(ops('target', { op: 'condition', id: { id: 'aveugle' } })),
+  voisins: { parmi: { kind: 'not', of: { kind: 'has', who: 'target', what: 'trait', ref: { id: 'mort-vivant' } } } as never, effects: TEST_DES_VOISINS },
+});
+const ECLAT = projectile('eclat', { damage: 10, target: DISTINCT, voisins: { effects: TEST_DES_VOISINS } });
+poserLesSorts(JUGEMENT, ECLAT, CHAINE, CHAINE_PAR_DR, CHAINE_A_ZERO, VORTEX, BRASIER, BRASIER_ESQUIVE, MIRACLE, BENEDICTION, LANCE, CREUSET, CARESSE, TOUCHER, COMETE_AUX_DES, COMETE_FIXE);
 
 const COEURS: readonly Coeur[] = ['4e', '5e'];
 const jet = (over: Partial<CastResult> = {}): CastResult => ({ cast: true, roll: 42, target: 80, sl: drFixe(0), isCritical: false, isFumble: false, niRequired: 0, ...over });
@@ -93,7 +100,7 @@ function appliquer(banc: Banc, cibles: string[], spell: { id: string }, drDOptio
   const s = sort(banc, spell);
   const mage = relu(banc, 'mage');
   const mres = evaluateMissile(mage, relu(banc, cibles[0]), s, jet(jets), undefined, 0, banc.getState().catalogue);
-  applyCast(banc.getState, banc.setState, mage, cibles.map((id) => relu(banc, id)), s, mres, true, undefined, { drDOption, ...extras });
+  applyCast(banc.getState, banc.setState, mage, cibles.map((id) => relu(banc, id)), s, mres, !!s.missile, undefined, { drDOption, ...extras });
   draineCascade(banc.getState);
 }
 
@@ -187,6 +194,20 @@ describe('`voisins` : LDB 48 l.252 ; CRB 071 l.207', () => {
     const [sans, avec] = [pertes(0), pertes(4)];
     expect(avec[0] - sans[0]).toBeGreaterThan(0);
     expect(avec[1] - sans[1]).toBe(avec[0] - sans[0]);
+  });
+  it.each(COEURS)('hors Projectile, le voisin joue ses seuls effets et son propre Test, si `parmi` l’admet, cœur %s', (coeur) => {
+    const agile = (agilite: number, over: object = {}) => ({ characteristics: { agilite }, skills: [], ...over }) as unknown as Partial<Combatant>;
+    const banc = combat(coeur, [pion('mage', 'heros', 0), pion('a', 'ennemi', 10, agile(1)), pion('lent', 'ennemi', 12, agile(1)), pion('vif', 'ennemi', 9, agile(99)),
+      pion('spectre', 'ennemi', 11, agile(1, { traits: [{ id: 'mort-vivant' }] })), pion('loin', 'ennemi', 16, agile(1))]);
+    appliquer(banc, ['a'], JUGEMENT);
+    expect(['a', 'lent', 'vif', 'spectre', 'loin'].map((id) => etats(banc, id))).toEqual([['aveugle'], ['en-flammes'], [], [], []]);
+    expect(['a', 'lent', 'vif'].map((id) => perdues(banc, id))).toEqual([0, 0, 0]);
+  });
+  it('sans Dégâts, le voisin d’un Projectile n’en reçoit que les effets', () => {
+    const agile = { characteristics: { agilite: 1 }, skills: [] } as unknown as Partial<Combatant>;
+    const banc = combat('5e', [pion('mage', 'heros', 0), pion('a', 'ennemi', 10, agile), pion('b', 'ennemi', 12, agile)]);
+    appliquer(banc, ['a'], ECLAT);
+    expect([perdues(banc, 'a') > 0, etats(banc, 'a'), perdues(banc, 'b'), etats(banc, 'b')]).toEqual([true, [], 0, ['en-flammes']]);
   });
   it('l’IA compte les voisins adverses, moins les siens', () => {
     const banc = combat('5e', [pion('mage', 'ennemi', 0), pion('a', 'heros', 10), pion('b', 'heros', 12), pion('ami', 'ennemi', 9)]);

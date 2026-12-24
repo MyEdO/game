@@ -81,6 +81,7 @@ export function opIsBeneficial(op: GameOp, cat: Catalogue): boolean {
 export function opIsHostileControl(op: GameOp, cat: Catalogue = catalogueDuProcessus()): boolean {
   switch (op.op) {
     case 'condition': return true;
+    case 'beginPsych': return op.source === 'caster';
     case 'corruption': return montantSigne(op, cat) > 0;
     case 'kill': case 'sansDefense':
     case 'suffocate': case 'exposeDisease': case 'contractDisease':

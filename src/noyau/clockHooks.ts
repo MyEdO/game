@@ -19,6 +19,7 @@ import { crochetsDeCorruption } from './corruptionFlow';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { ActiveEffect, Combatant, Difficulty } from '../engine/types';
+import { tempsSuspendu } from '../engine/suspension';
 
 type ExpositionALaCorruption = NonNullable<OpsCtx['onCorruptionExposure']>;
 
@@ -70,6 +71,7 @@ function porteursDeLHorloge(get: Get): { h: Combatant; sources: Map<string, Trig
 export function releverLesCadences(get: Get): void {
   const { gameTime } = get();
   for (const { h, sources } of porteursDeLHorloge(get)) {
+    if (tempsSuspendu(h)) continue; // ADE3 47 l.57
     const cadences: Record<string, number> = {};
     for (const [cle, { actif, effects }] of sources) {
       if (!effects.some(({ tousLes }) => estPeriodeDHorloge(tousLes) && 'minutes' in tousLes)) continue;

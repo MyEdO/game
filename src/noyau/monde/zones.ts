@@ -33,6 +33,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { EntreeDuJournal } from '../../engine/journal';
 import { sourceDuLot } from '../../engine/faits';
+import { tempsSuspendu } from '../../engine/suspension';
 
 /** Une part de zone : une case, ou la forme exacte qu'une échelle continue donne à la zone, ancrée au centre de son disque
  *  ou au départ de sa ligne, qui va `vers` un point. */
@@ -388,7 +389,7 @@ export function prisesDuRound(z: BattleZone, combatants: Combatant[], scene: Sce
   if (!ops?.length) return [];
   const caster = z.casterId ? combatants.find((c) => c.id === z.casterId) : undefined;
   const occupants = combatants.filter((c) =>
-    c.pos && !c.dead && !isOutOfAction(c, cat) && zoneCovers(z, c.pos, scene, cat) && zoneTargets(z, c, cat) && !zoneSansEffetSur(z, c, cat));
+    c.pos && !c.dead && !isOutOfAction(c, cat) && !tempsSuspendu(c) && zoneCovers(z, c.pos, scene, cat) && zoneTargets(z, c, cat) && !zoneSansEffetSur(z, c, cat));
   const zoneTalentMod = zoneTalentSpellDRMod(occupants, cat);
   return occupants.map((cible) => ({
     zone: z, cible, caster, ops, ...(z.drDIncantation === undefined ? {} : { drDIncantation: spellSLFor(z.drDIncantation, cible, zoneTalentMod, cat) }),

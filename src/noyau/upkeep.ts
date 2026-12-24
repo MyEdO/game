@@ -86,6 +86,7 @@ import {
   removeActiveEffects,
   syncDerivedConditions,
   finDEffet,
+  suivreLaSuspension,
 } from '../engine/conditions';
 import { type CastPenalty, type Combatant, type ConditionInstance, type Difficulty, type UpkeepDeferTest, type TestIds } from '../engine/types';
 import type { FicheDePnjGardee } from './etat';
@@ -151,6 +152,7 @@ import type { EntreeDuJournal } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import { aDessouler, modificateursDuDessoulage } from '../engine/drunkenness';
 import { matinDe, nourrirLesObjets } from '../engine/magieDesObjets';
+import { tempsSuspendu } from '../engine/suspension';
 
 /** Un membre de la réserve soumis à l'entretien et ce que lui sert chacun de ses logements ; `membre` se relit après une
  *  note impayée (`sejourClos`). */
@@ -255,6 +257,7 @@ export function purgeDHorlogeDue(h: Readonly<Combatant>, a: number): boolean {
 function purgerLHorlogeDuPorteur(get: Get, set: Set, h: Combatant, a: number): { lignes: EntreeDuJournal[]; mute: boolean } {
   const { catalogue: cat } = get();
   const lignes: EntreeDuJournal[] = [];
+  const repoussees = suivreLaSuspension(h, a);
   const exp = (h.castPenalties ?? []).filter(contrecoupEchu(a));
   const abri: Applique = [];
   if (exp.length) {
@@ -286,7 +289,7 @@ function purgerLHorlogeDuPorteur(get: Get, set: Set, h: Combatant, a: number): {
   lignes.push(...sortie, ...purgerLesEtats(h, echu, cat));
   // LDB 20 l.170
   lignes.push(...syncDerivedConditions(h, cat));
-  return { lignes, mute: reveilDiffere || geles.length > 0 };
+  return { lignes, mute: repoussees || reveilDiffere || geles.length > 0 };
 }
 
 /** La purge d'horloge de `h` à l'instant `a` d'un Round écoulé hors combat (`reprendreEntretienDesRounds`) ou d'une
@@ -618,6 +621,7 @@ function journeeDuHeros(
 function journeeDuCorps(
   c: Combatant, d: number, defer: UpkeepDeferTest, soin: boolean, peutDeclarer: CycleDeFiche['peutDeclarer'], cat: Catalogue,
 ): EntreeDuJournal[] {
+  if (tempsSuspendu(c)) return []; // ADE3 47 l.57
   delete c.dosesDuJour;
   if (c.protectionsDeMaladie) c.protectionsDeMaladie = c.protectionsDeMaladie.filter((p) => p.jour >= d - 1);
   const lignes = [
@@ -866,14 +870,14 @@ export function runDailyUpkeep(
         tables.set(compagnie, { membres: [...membres, h], bouches: aNourrir ? [...bouches, h] : bouches });
       };
       for (const h of party.map(vivant)) {
-        if (h.dead) continue;
+        if (h.dead || tempsSuspendu(h)) continue; // ADE3 47 l.57
         // LDB 23 l.17 ; LDB 57 l.36 ; règle `argent-a-gaspiller` ; MyEdO/game#7129
         if (opts.fedDaily === 'offert' || nourriParSonTravail(h.id, minuit) || (opts.fedDaily === 'paye' && payeParSaCompagnie(h, d))) {
           lines.push(...lignesDEntretien(feedFromMeal(h), h.id));
         }
         attabler(h, !assures || vivresGatesPour(get, h.id));
       }
-      for (const { heros, lieu } of reserveDuJour) if (!lieu && !heros.dead && idsAuMonde.has(heros.id)) attabler(vivant(heros), true);
+      for (const { heros, lieu } of reserveDuJour) if (!lieu && !heros.dead && !tempsSuspendu(heros) && idsAuMonde.has(heros.id)) attabler(vivant(heros), true);
       // LDB 10 l.864, l.915 ; CRB 021 l.270, l.324
       const nourris = new Map([...tables].flatMap(([compagnie, { membres, bouches }]) => [...nourrisDuJour(etat, compagnie, membres, d - 1, bouches)]));
       for (const porteur of new Set(nourris.values())) {
@@ -881,7 +885,7 @@ export function runDailyUpkeep(
         lines.push({ entree: { sorte: 'repasDuTalent', porteur: nomDe(porteur), nourri: nourris.has(porteur.id), siens }, actorId: porteur.id, repas: true });
       }
       for (const h of party.map(vivant)) {
-        if (h.dead) continue;
+        if (h.dead || tempsSuspendu(h)) continue; // ADE3 47 l.57
         const defer = differe(get, set, h, d, opts.onDeferTest, cat);
         const lignesDuJour = journeeDuHeros(h, {
           gardeManger: nourris.has(h.id) || (assures && !vivresGatesPour(get, h.id)) ? vivresDuGroupe : cale ? rationsDeLaCale(cale, minuit, cat) : rationsDuSac(h, cat),
@@ -930,7 +934,7 @@ export function runDailyUpkeep(
       lines.push(...harmoniserLesBetes(get, set));
       for (const { entree, heros, lieu: borne, services } of reserveDuJour) {
         const h = quotidien ? inBattleId(bataille, heros.id) ?? heros : heros;
-        if (h.dead) continue;
+        if (h.dead || tempsSuspendu(h)) continue; // ADE3 47 l.57
         const defer = differe(get, set, h, d, opts.onDeferTest, cat);
         const service = borne ? services.get(borne) : undefined;
         const prise = service?.pitance ? { lodging: 'dehors', food: service.pitance } as const : null;
@@ -956,7 +960,7 @@ export function runDailyUpkeep(
     for (const entree of servicesDeLaReserve) {
       const { heros } = entree.membre;
       const borne = lieuALaBorne(entree.membre, aube);
-      if (heros.dead) continue;
+      if (heros.dead || tempsSuspendu(heros)) continue; // ADE3 47 l.57
       // LDB 18 l.296 ; plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.15
       const service = borne ? entree.services.get(borne) : undefined;
       if (borne && (!service?.couchage || aubeApresNuits(borne.depuis, 1, cat) > aube)) continue;
@@ -971,7 +975,7 @@ export function runDailyUpkeep(
       if (party.some((membre) => inBattleId(bataille, membre.id))) nuitsManquees++;
       else {
         for (const h of party) {
-          if (h.dead) continue;
+          if (h.dead || tempsSuspendu(h)) continue; // ADE3 47 l.57
           lines.push(...lignesDEntretien(nuitDuDormeur(h, differe(get, set, h, d, opts.onDeferTest, cat), { jour: d - 1 }, cat), h.id));
           dormeurs.push(h);
         }
@@ -993,7 +997,7 @@ export function runDailyUpkeep(
     if (missed > 0) {
       for (const membre of party) {
         const h = quotidien ? inBattleId(bataille, membre.id) ?? membre : membre;
-        if (h.dead) continue;
+        if (h.dead || tempsSuspendu(h)) continue; // ADE3 47 l.57
         const applique = applyOps(h, [{ op: 'condition', id: { id: 'extenue' }, value: missed }], {
           idNeuf: get().forgerUnId, auteurId: null, catalogue: cat, source: { kind: 'regleOptionnelle', id: privation },
         });
