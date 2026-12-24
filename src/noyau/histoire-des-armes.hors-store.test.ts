@@ -50,7 +50,7 @@ function reactions(cat: Catalogue, temoin: Partial<Combatant>, { d100 = 5, range
   banc.setState({ battle: battle as never, mode: 'battle', scene: scene as never, party: [h] });
   poserBattleRng(deDeLaPartie(deSelonLaPlage((min, max) => (max === 100 ? d100 : min))));
   for (let i = 0; i < combats; i++) emitCombatEvent('onCombatStart', { get: banc.getState, set: banc.setState, battle: banc.getState().battle!, sink: () => {},
-    audience: banc.getState().battle!.combatants, triggerCtx: { rng: battleRng() } } as never);
+    audience: banc.getState().battle!.combatants } as never);
   return (banc.getState().battle!.combatants.find((c) => c.id === 't')!.psychTraits ?? []).map((p) => [p.type, p.cible]);
 }
 const HAINE = ['haine', ciblePsy.individu('h')];

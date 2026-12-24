@@ -47,10 +47,10 @@ describe('les dangers d’une route', () => {
 describe('la scène aux adversaires', () => {
   it('chacun tient sa case près de la place, dans une copie : la scène reçue reste vierge', () => {
     const place = placeDeLAdversaire(plateau, plateau.encounters[0])!;
-    const scene = sceneAuxAdversaires(plateau, place, [{ id: 'brigand', nombre: 3 }, { id: 'jeune-brigand', nombre: 2 }], { id: 'rencontre' }, cat);
+    const scene = sceneAuxAdversaires(plateau, place, [{ id: 'rencontre', adversaires: [{ id: 'brigand', nombre: 3 }] }, { id: 'seconde', adversaires: [{ id: 'jeune-brigand', nombre: 2 }] }], cat);
     const poses = scene.entities.filter((e) => e.kind === 'personnage').map((e) => `${e.pos.x},${e.pos.y}`);
     expect(new Set(poses).size).toBe(5);
-    expect(scene.encounters.find((e) => e.id === 'rencontre')?.members).toHaveLength(5);
+    expect(scene.encounters.map((e) => [e.id, e.members?.length])).toEqual([['rencontre', 3], ['seconde', 2]]);
     expect(plateau.entities.filter((e) => e.kind === 'personnage')).toEqual([]);
   });
 });

@@ -12,7 +12,6 @@ import { entreeDeRefus } from '../engine/journal';
 import { issueDeTest, type IssueDeTest } from '../engine/issueDeTest';
 import type { EchecSansJet, JetPose } from '../engine/tests';
 import type { Combatant } from '../engine/types';
-import { battleRng } from './battleRng';
 import { jouerDesOps } from './combatEffects';
 import type { Get, Set } from './flowTypes';
 import { trajetDEtape, voyageursDuHeros } from './voyageursDuTrajet';
@@ -52,7 +51,7 @@ export function appliquerLesOpsDeLActivite(get: Get, set: Set, hero: Combatant, 
   const { catalogue, forgerUnId, gameTime } = get();
   const route = trajetDEtape(get(), voyageursDuHeros(get(), hero.id))?.routeId;
   return jouerDesOps(get, set, hero, ops, {
-    catalogue, idNeuf: forgerUnId, auteurId: null, label: def.label, rng: battleRng(), issue,
+    catalogue, idNeuf: forgerUnId, auteurId: null, label: def.label, issue,
     source: { kind: 'activite', id: def.id }, ...(route === undefined ? {} : { trajet: { route, jour: dayIndex(gameTime) } }),
   });
 }

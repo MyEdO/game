@@ -72,6 +72,7 @@ import {
   MINUTES_PER_DAY,
   avecLeMontant,
   formatMoney,
+  scoreDuMoral,
   semainesDuConseil,
   catalogueDu,
   RYTHME_DES_ACTIVITES,
@@ -1475,7 +1476,7 @@ function carteDuVoyage(v: Voyage): Plan {
 
 /** Les décisions du bord se présentent aussi à quai, après clôture du trajet. Seule
  *  la fenêtre qui tient la main reçoit ses éléments, sans anticiper la suivante. */
-function incidentDeNavigation(etat: Jeu, cle: string): Element[] {
+function incidentDeNavigation(etat: Jeu & { readonly catalogue?: Catalogue }, cle: string): Element[] {
   if (cle === 'relacheATerre' && etat.pendingShoreLeave) {
     return [ligne('relache/port', etat.pendingShoreLeave.to.label)];
   }
@@ -1486,10 +1487,10 @@ function incidentDeNavigation(etat: Jeu, cle: string): Element[] {
       const n = semainesDuConseil(etat);
       return [puce('conseil/solde', t('crew.soldeDue', { n, s: n > 1 ? 's' : '' }), formatMoney(fromBrass(n * conseil.wageBrass)))];
     }
-    const { delta, before, after } = conseil;
+    const { before } = conseil;
+    const after = scoreDuMoral(etat.vessel?.jauges, catalogueDu(etat));
     return [
-      ...(delta !== undefined && before !== undefined && after !== undefined
-        ? [ligne('conseil/moral', t('crew.moraleDelta', { delta: avecSigne(delta), before: enScore(before), after: enScore(after) }))] : []),
+      ...(before === undefined ? [] : [ligne('conseil/moral', t('crew.moraleDelta', { delta: avecSigne(after - before), before: enScore(before), after: enScore(after) }))]),
       ...(conseil.results ?? []).map((r, i) => ligne(`conseil/facteur/${i}`,
         (r.issue ?? []).map((l) => (l.sorte === 'fait' && l.fait.genre === 'jauge' ? t('crew.moraleFacteur', { facteur: r.label, delta: avecSigne(l.fait.valeur), total: enScore(l.fait.total) }) : redigerSansRattache(l))).join(t('ecran.separateur')) || r.label, r.tone)),
     ];

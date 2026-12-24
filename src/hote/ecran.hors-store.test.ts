@@ -19,6 +19,7 @@ import {
   type LigneDuJournal,
 } from '../noyau/index';
 import { catalogueDu } from '../engine/catalogueDu';
+import { jaugeDuMoral } from '../engine/crewMorale';
 import { ev } from '../noyau/combatLog';
 import { MINUTES_PER_DAY, toDate } from '../engine/clock';
 import { turnEconomyStamp } from '../noyau/endTurnGuard';
@@ -41,7 +42,6 @@ import { avanceEtapeCascade } from '../noyau/cascade.testkit';
 import { auContact, combatReduit, heroDuDuel, reluDans } from '../noyau/combatDeTest.testkit';
 import { setEngaged } from '../engine/engagement';
 import { applyOps } from '../engine/ops';
-import { desDuTest } from '../engine/dice.testkit';
 
 import type { CampaignVessel } from '../noyau/etat';
 import { resetSceneRegistry } from '../noyau/monde/registreDesScenes';
@@ -805,7 +805,7 @@ describe('les sources d’Avantage dans l’écran de jet (CRB 024 l.50-54)', ()
     setEngaged(reluDans(jouer, H), reluDans(jouer, E));
     const b = jouer().battle!;
     banc.setState({ battle: { ...b, order: [H.id, E.id], baseOrder: [H.id, E.id], turn: 0 } });
-    applyOps(reluDans(jouer, E), [{ op: 'effetDurable', effet: 'battue', jusquALaFinDuProchainTour: true }], { auteurId: H.id, idNeuf: idsDeTest, rng: desDuTest, label: 'Battement' });
+    applyOps(reluDans(jouer, E), [{ op: 'effetDurable', effet: 'battue', jusquALaFinDuProchainTour: true }], { auteurId: H.id, idNeuf: idsDeTest, label: 'Battement' });
     jouer().cliquerLaCase(reluDans(jouer, E).pos!, E.id, { confirm: true });
     const battue = { type: 'puce', libelle: t('ecran.jet.battue'), valeur: t('ecran.jet.avantage') };
     const zones = () => zonesDeLEcran(jouer(), projeter(jouer(), 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(jouer()), null, null, []);
@@ -1000,8 +1000,8 @@ describe('les décisions de route disent leur cause une fois (#7160)', () => {
 
   it('le bilan du Conseil de bord nomme chaque facteur du Moral une fois, son total au moins typographique', () => {
     const fait = { genre: 'jauge', cible: 'navire-1', valeur: -16, total: -10, facteur: { nom: 'Maladie à bord' } };
-    const pendingCouncil = { phase: 'bilan', delta: -16, before: 6, after: -10, results: [{ label: 'Maladie à bord', issue: [{ sorte: 'fait', fait }], tone: 'echec' }] };
-    expect(lignes({ pendingCouncil: pendingCouncil as never })).toEqual([
+    const pendingCouncil = { phase: 'bilan', before: 6, results: [{ label: 'Maladie à bord', issue: [{ sorte: 'fait', fait }], tone: 'echec' }] };
+    expect(lignes({ pendingCouncil: pendingCouncil as never, vessel: { jauges: { [jaugeDuMoral(catalogueDuProcessus()).id]: { score: -10 } } } as never })).toEqual([
       t('crew.moraleDelta', { delta: '−16', before: '6', after: '−10' }), 'Maladie à bord : −16 (Moral à −10)',
     ]);
   });

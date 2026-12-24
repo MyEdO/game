@@ -1349,9 +1349,10 @@ function consequenceEnVue(s: Jeu, f: FaitApplique): ConsequenceEnVue {
 const auteursNommes = <M extends Pick<ModLine, 'by'>>(s: Jeu, m: M): M =>
   (m.by ? { ...m, by: m.by.map((a) => ({ ...a, label: a.label ?? (a.id === undefined ? undefined : nomEnVue(s, a.id) ?? undefined) })) } : m);
 
-/** Le libellé de la ligne `m` d'un jet en vue, suivi de ceux qui l'octroient (`ModLine.by`) : « Soutien (Rex) ». */
+/** Le libellé de la ligne `m` d'un jet en vue, suivi de ceux qui l'octroient (`ModLine.by`), un nom que plusieurs portent dit
+ *  une fois : « Soutien (Rex) ». */
 export function libelleDeLaLigne(m: Pick<ModLine, 'label' | 'by'>): string {
-  const noms = (m.by ?? []).flatMap((a) => a.label ?? []);
+  const noms = [...new Set((m.by ?? []).flatMap((a) => a.label ?? []))];
   return noms.length ? t('ecran.jet.octroyePar', { libelle: m.label, noms: noms.join(', ') }) : m.label;
 }
 

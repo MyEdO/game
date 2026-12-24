@@ -42,9 +42,9 @@ main[data-theme="gestion"] :is(.vue, .navigation-colonie):has(> .coin-de-partie)
   .vue .effectif .rang > .qui { flex-basis: calc(100% - 80px); }
 }
 /* la page grandit avec l'écran, comme la scène fixe (`echelleDeLaScene`) */
-@media (min-width: 1500px) { :root { --grandeur: 1.2; } }
-@media (min-width: 1800px) { :root { --grandeur: 1.4; } }
-@media (min-width: 2400px) { :root { --grandeur: 1.9; } }
+@media (min-width: 1500px) { main[data-theme="gestion"] { --grandeur: 1.2; } }
+@media (min-width: 1800px) { main[data-theme="gestion"] { --grandeur: 1.4; } }
+@media (min-width: 2400px) { main[data-theme="gestion"] { --grandeur: 1.9; } }
 @media (max-width: 899px) {
   .vue > .compagnie { grid-template-columns: minmax(0, 1fr); }
   .navigation-colonie .de-titre .n { font-size: clamp(20px, 6.5vw, 29px); line-height: 36px; }

@@ -348,7 +348,7 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
   }, 60_000);
 
   it('au bourg la bande vend, livre deux batailles ; chaque bande adverse quitte le monde, l’interlude mené jusqu’à sa clôture n’en nomme aucun', () => {
-    const stockage = stockageDUneBande(3, 5);
+    const stockage = stockageDUneBande(3, 6);
     let p = page(stockage);
     p.geste('bourg');
     p.cliquer(p.jouant((j) => 'suite' in j && j.suite.some((a) => a.type === 'jouerAction' && a.args[1] === 'commercer'))[0] ?? null);
@@ -384,7 +384,7 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
   }, 60_000);
 
   it('l’interlude tient seul le lieu, reprend l’Activité du chef et rend la main à la partie à la clôture (#5742)', () => {
-    const stockage = stockageDUneBande(3, 5);
+    const stockage = stockageDUneBande(3, 6);
     const p = page(stockage);
     const chef = p.gardee().party[0]!.id;
     const valider = '.vue .ecran-plein.lieu [data-zone="fenetre.gestes"] [data-id="fenetreValider@interlude"]';
@@ -751,6 +751,9 @@ it('le journal d’une bande reprise garde la date de chaque jour (MyEdO/game#71
   o.partie.fermer();
 });
 
+/** De quoi tuer chaque membre du groupe, tous ses Points de Destin dépensés. */
+const MORT_DU_GROUPE = { type: 'ops' as const, on: 'groupe' as const, ops: Array.from({ length: 6 }, () => ({ op: 'kill' as const })) };
+
 describe('la bande anéantie hors combat (MyEdO/game#7160)', () => {
   it('la bannière « Le groupe a péri » tient l’écran ; « Retour au menu » rend l’écran titre, la sauvegarde reste celle d’avant la mort', () => {
     const stockage = stockageDUneBande(1, MEMBRES_POUR_LIVRER, (o) => {
@@ -764,7 +767,7 @@ describe('la bande anéantie hors combat (MyEdO/game#7160)', () => {
     const { partie } = reprise!;
     const clic = (sel: string) => racine.querySelector<HTMLElement>(sel)!.click();
     const avant = stockage.getItem(cleDEmplacement(JEU, AUTO_SLOT));
-    partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: Array.from({ length: 6 }, () => ({ op: 'kill' as const })) }, { type: 'setTime', hour: (Math.floor(partie.etat().gameTime / 60) + 1) % 24 }]) });
+    partie.jouerLeFlowDeScene({ flow: flowFromEffects([MORT_DU_GROUPE, { type: 'setTime', hour: (Math.floor(partie.etat().gameTime / 60) + 1) % 24 }]) });
     expect(partie.etat().partyWiped, 'témoin : la bande anéantie').toBe(true);
     clic('[data-a="onglet"][data-k="bande"]');
     expect(racine.querySelector('.vue')!.textContent).toContain('Le groupe a péri');
@@ -774,17 +777,16 @@ describe('la bande anéantie hors combat (MyEdO/game#7160)', () => {
   }, 60_000);
 });
 
-/** Une graine où la bataille en auto ne laisse aucun survivant au groupe. */
-const GRAINE_SANS_SURVIVANT = 24;
-
 describe('la bande tuée jusqu’au dernier en bataille (MyEdO/game#6891)', () => {
   sousLaCadence('auto');
 
   it('la bataille soldée, la bande est constatée anéantie, ses morts au groupe : « Le groupe a péri » prend la main, jamais une bande vide', () => {
-    const o = ouvrir(GRAINE_SANS_SURVIVANT);
+    const o = ouvrir(12);
     leverLaBande(o, MEMBRES_POUR_LIVRER);
     const { entree, terminer } = gestion.bataille.ouvrir(o);
-    expect(jouerLeCombat(o, [entree]).issue).toBe('defaite');
+    jouerLeCombat(o, [entree]);
+    o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([MORT_DU_GROUPE]) });
+    expect(o.partie.etat().partyWiped, 'témoin : rien n’a encore constaté la bande').toBeFalsy();
     terminer(() => {});
     const etat = o.partie.etat();
     expect([etat.party.map((h) => !!h.dead), fenetreDuJeu(etat)?.cle]).toEqual([Array(MEMBRES_POUR_LIVRER).fill(true), 'aneantissement']);

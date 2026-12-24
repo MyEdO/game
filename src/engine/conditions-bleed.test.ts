@@ -5,7 +5,7 @@ import { applyOps } from './ops';
 import { applyHealWounds } from './healing';
 import type { Combatant } from './types';
 import { composer, bibliothequeDe } from '../data/schemas/catalogue/catalogue';
-import { aucunDe, deFixe, deMax, desDuTest } from './dice.testkit';
+import { aucunDe, deFixe, deMax } from './dice.testkit';
 import { combattantDeTest, blessuresDeBase } from './combattantDeTest.testkit';
 import { campDuJet } from './journal';
 import { entreeDeFait, faitsDe, type Applique } from './faits';
@@ -94,7 +94,7 @@ describe('Hémorragique à 0 Blessure (LDB 16 l.105)', () => {
 
   it('atteindre 0 par le saignement (op `wounds` des pions) → Inconscient', () => {
     const c = ilyanweSaignee(2);
-    applyOps(c, [{ op: 'wounds', amount: 2 }], { auteurId: null, catalogue: cat, idNeuf: idsDeTest, rng: desDuTest });
+    applyOps(c, [{ op: 'wounds', amount: 2 }], { auteurId: null, catalogue: cat, idNeuf: idsDeTest });
     expect(c.wounds.current).toBe(0);
     expect(hasCondition(c, 'inconscient', cat)).toBe(true);
   });
@@ -121,12 +121,12 @@ describe('Hémorragique à 0 Blessure (LDB 16 l.105)', () => {
   it('journal de l\'op `wounds` : les Blessures réellement perdues, puis les États posés ; rien de plus à 0 PB', () => {
     const c = ilyanweSaignee(1);
     const sur = { cible: c.id, camp: 'groupe' } as const;
-    expect(faitsDe(applyOps(c, [{ op: 'wounds', amount: 2 }], { auteurId: null, catalogue: cat, idNeuf: idsDeTest, rng: desDuTest }))).toEqual([
+    expect(faitsDe(applyOps(c, [{ op: 'wounds', amount: 2 }], { auteurId: null, catalogue: cat, idNeuf: idsDeTest }))).toEqual([
       { genre: 'blessures', ...sur, valeur: -1, mitigation: 'sans' },
       { genre: 'etat', ...sur, id: 'a-terre', valeur: 1 },
       { genre: 'etat', ...sur, id: 'inconscient', valeur: 1 },
     ]);
-    expect(applyOps(c, [{ op: 'wounds', amount: 2 }], { auteurId: null, catalogue: cat, idNeuf: idsDeTest, rng: desDuTest })).toEqual([]);
+    expect(applyOps(c, [{ op: 'wounds', amount: 2 }], { auteurId: null, catalogue: cat, idNeuf: idsDeTest })).toEqual([]);
   });
 });
 
@@ -203,7 +203,7 @@ describe('Hémorragie à la fin du Round (CRB 042 l.53-57)', () => {
     const sortie: Applique = [];
     if (dernier === 'zéro Blessure') loseWounds(c, 1, 'source', sortie, null, crb);
     else sortie.push(...applyOps(c, [{ op: 'condition', id: { id: dernier === 'inconscience' ? 'inconscient' : 'hemorragique' } }],
-      { catalogue: crb, auteurId: 'source', idNeuf: idsDeTest, rng: aucunDe }));
+      { catalogue: crb, auteurId: 'source', idNeuf: idsDeTest }));
     expect(c.dead).toBe(true);
     expect(c.deces).toEqual({ genre: 'hemorragie' });
     expect(faitsDe(sortie).map((f) => f.genre)).toEqual([dernier === 'zéro Blessure' ? 'blessures' : 'etat', 'mort']);
@@ -213,7 +213,7 @@ describe('Hémorragie à la fin du Round (CRB 042 l.53-57)', () => {
   it.each([10, 11])('à %i pions aucun dé, même lorsque la mort est suspendue', (n) => {
     const c = mk(n);
     expect(bleedDeathRoll(c, aucunDe, crb).died).toBe(true);
-    applyOps(c, [{ op: 'deathWard' }], { catalogue: crb, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Sort de fixture', defaultDurationRounds: 3 });
+    applyOps(c, [{ op: 'deathWard' }], { catalogue: crb, auteurId: null, idNeuf: idsDeTest, label: 'Sort de fixture', defaultDurationRounds: 3 });
     expect(bleedDeathRoll(c, aucunDe, crb).died).toBe(false);
   });
 });

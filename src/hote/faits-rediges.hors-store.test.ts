@@ -23,7 +23,6 @@ import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../data/sche
 import { applyOps, type OpsCtx } from '../engine/ops';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { desDuTest } from '../engine/dice.testkit';
 import { tableTotale } from '../lib/tableTotale';
 
 /** Le même malus d'ivresse `n` à chaque Caractéristique que l'ivresse touche. LDB 09 l.475 */
@@ -117,7 +116,7 @@ describe('l’hôte rédige un fait (`redigerLEntree`)', () => {
     ['au cœur 4e, l’Avantage', catalogueDuBanc(), ['Cobaye gagne 1 Avantage.', 'Cobaye perd tous ses Avantages.']],
   ])('le fait d’élan se rédige dans l’unité que le noyau lui pose, %s (CRB 037 l.11)', (_nom, cat, phrases) => {
     const c = combattantDeTest({ id: 'h', label: 'Cobaye' });
-    const ctx = { auteurId: c.id, idNeuf: idsDeTest, rng: desDuTest, caster: c, catalogue: cat };
+    const ctx = { auteurId: c.id, idNeuf: idsDeTest, caster: c, catalogue: cat };
     const lignes = [...applyOps(c, [{ op: 'gainAdvantage', amount: 1 }], ctx), ...applyOps(c, [{ op: 'spendAdvantage' }], ctx)];
     expect(lignes.flatMap((e) => redigerLEntree(e) ?? [])).toEqual(phrases);
   });
@@ -144,7 +143,7 @@ describe('l’hôte rédige un fait (`redigerLEntree`)', () => {
       }],
     }));
     const catalogue = banc.getState().catalogue;
-    const ctx: OpsCtx = { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, defaultDurationRounds: 3, label: fixtureText('Métamorphose du banc'), catalogue };
+    const ctx: OpsCtx = { auteurId: null, idNeuf: idsDeTest, defaultDurationRounds: 3, label: fixtureText('Métamorphose du banc'), catalogue };
     const a = applyOps(combattantDeTest({ id: 'h', label: 'Cobaye', kind: 'heros' }), [{ op: 'polymorph', creature: { id: idDeFixtureSousCatalogue('creature', 'bete-du-banc', undefined, catalogue) } }], ctx);
     expect(a.every((e) => e.sorte === 'fait')).toBe(true);
     expect(redigerLEntree(a[a.length - 1])).toBe('Cobaye se métamorphose en Bête du banc pendant 3 Rounds (Métamorphose du banc).');
