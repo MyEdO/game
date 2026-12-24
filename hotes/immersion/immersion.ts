@@ -12,6 +12,7 @@ import {
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { noeudsCachesSelon, paletteSelon } from '../../src/lib/variantesDeModele';
 import {
+  altitudeDeLaScene,
   aretesDeLaScene,
   carreDeLaDistanceAuSegment,
   cleDInstance,
@@ -56,6 +57,7 @@ import type { EauDuReleve } from './eau';
 import { piloterLePanorama, type Panorama } from './panorama';
 import { prechauffer } from './prechauffe';
 import { precipitations } from './precipitations';
+import { reliefDuSol } from './relief';
 import { solDeLaVille } from './sol';
 import { respiration } from './respiration';
 import { installerLesHabitants, type ServiceDeVisite } from './habitants';
@@ -212,13 +214,30 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
   await respirer();
   const { lots, cheminees, portes, escaliers, conduits, plans } = batiment;
   deposerLeBati(scene3d, cat, batiment);
+  const altitude = altitudeDeLaScene(scene3d, portes);
   let jouee = scene3d, espace = espaceDeLaScene(jouee, cat);
   const eau = eauDuReleve && scene3d.fleuve && { ...eauDuReleve, fleuve: scene3d.fleuve };
   const { origine } = milieu;
+  const relief = altitude && reliefDuSol(altitude, origine);
+  if (relief) {
+    milieu.atmosphere.carteDuSol.value = relief.carte;
+    milieu.atmosphere.cadreDuSol.value = relief.cadre;
+  }
+  /** L'altitude (m) où se dessine ce qui se tient au point `x`, `z` de la scène, en mètres, `h` au-dessus de la rue. */
+  const altitudeA = (x: number, z: number, h?: number) => altitude?.a(x + origine.x, z + origine.z, h) ?? 0;
+  /** Un sol à plat, percé au-dessus des caves et levé sur les courbes de niveau. */
+  const poserLeSol = (geometrie: BufferGeometry) => {
+    const perce = ouvrirLeSol(geometrie, surLesCaves);
+    return relief ? relief.epouser(perce) : perce;
+  };
   const surLesCaves = plans.filter((p) => p.planchers.some((c) => c.niveau < 0)).flatMap((p) => p.planchers.filter((c) => c.niveau === 0)
     .flatMap((c) => c.trous.map((trou) => trou.map(({ x, y }) => ({ x: x - origine.x, y: y - origine.z })))));
   const ensemble = new Group();
   scene.add(ensemble);
+  // L'œil se mène à plat ; ce qui le porte s'élève avec le sol.
+  const porteur = new Group();
+  scene.add(porteur);
+  porteur.add(camera);
   const tranche = new Mesh(new BufferGeometry(), new MeshBasicMaterial({ color: TRANCHE, side: DoubleSide, depthFunc: AlwaysDepth }));
   // Les murs vus par leur chant affleurent la coupe au-dessus de leur tranche.
   tranche.renderOrder = 1;
@@ -242,7 +261,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
     const terrains = [cat['semences-de-scene.json'].terrain.id, sceneDuVolume.layers[0].tiles[0]], noms = terrains.map((id) => `terrain--${id}`);
     const teintes = terrains.map((id, i) => new Color(imagesDuVolume(noms[i], servis.fichiers).teinte ? cat['terrains.json'].find((t) => t.id === id)!.swatch : 0xffffff));
     const plat = solDeLaVille({ x0: min.x, z0: min.z, x1: max.x, z1: max.z }, milieu.contours, lit, teintes).translate(0, -0.02, 0);
-    const sol = new Mesh(ouvrirLeSol(plat, surLesCaves), await Promise.all(noms.map(matiere)));
+    const sol = new Mesh(poserLeSol(plat), await Promise.all(noms.map(matiere)));
     sol.receiveShadow = true;
     ensemble.add(sol);
   }
@@ -251,9 +270,11 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
   await respirer();
   await Promise.all([...volume.morceaux, ...toitsDuMonde(sceneDuVolume, decorsServis, cat), ...couronnesDuMonde(sceneDuVolume, cat)].map(async (g) => {
     const { geometrie, matieres: noms } = geometrieDuMaillage(g);
-    monde.add(new Mesh(ouvrirLeSol(geometrie, surLesCaves), await Promise.all(noms.map(matiere))));
+    monde.add(new Mesh(poserLeSol(geometrie), await Promise.all(noms.map(matiere))));
   }));
-  const refletantes = await instancier(monde, [...aretes, ...decors], servis.fichiers, lire);
+  const poses = [...aretes, ...decors];
+  for (const { elements } of new Set(poses.flatMap((g) => g.poses))) elements[13] += altitudeA(elements[12], elements[14], elements[13]);
+  const refletantes = await instancier(monde, poses, servis.fichiers, lire);
   monde.traverse((o) => {
     if (o instanceof Mesh) o.castShadow = o.receiveShadow = true;
   });
@@ -262,7 +283,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
     await respirer();
   }
   ensemble.add(monde);
-  const fumer = fumees(scene, cheminees, milieu.origine);
+  const fumer = fumees(scene, altitude ? cheminees.map(([x, y, z]) => [x, y + altitude.a(x, z), z]) : cheminees, origine);
 
   ville?.signal.throwIfAborted();
   const toile = racine.ownerDocument.createElement('canvas');
@@ -320,11 +341,15 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
     aDessiner = true;
   }
   const instantDuCiel = () => ville ? ville.climat() : instantFixe!;
+  function elever() {
+    porteur.position.y = survol ? 0 : altitudeA(camera.position.x, camera.position.z, camera.position.y - oeilDuVisiteurM);
+    porteur.updateMatrixWorld();
+  }
   function dessiner() {
     if (!visible() || !peindre || !(oeil || survol)) return;
     aDessiner = false;
+    elever();
     if (ciel) {
-      camera.updateMatrixWorld();
       const instant = instantDuCiel();
       ciel.actualiser(camera, instant);
       averses?.actualiser(camera, instant);
@@ -336,7 +361,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
     const passant: Passant = (zone) => habitants?.occupe(zone) ?? false;
     /** Où l'œil se tient, au repère de la scène. */
     const pied = () => espace.pointA({ x: camera.position.x / mpc, y: camera.position.z / mpc }, camera.position.y - oeilDuVisiteurM);
-    battants = await poserLesPortes(racine, monde, camera, portes, milieu, matiere, scene3d, {
+    battants = await poserLesPortes(racine, monde, camera, portes, { ...milieu, altitude }, matiere, scene3d, {
       auContact: () => new Set(portesBatiesAuContact(jouee, pied(), cat).map(({ id }) => id)),
       actionner: reglages.actionnerLaPorte && ((porte) => reglages.actionnerLaPorte!(porte, pied())),
       passant,
@@ -443,9 +468,11 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
     }
     /** La tranche des murs, des cloisons et des cheminées à la hauteur `y`, portes et passages ouverts. */
     function trancher(y: number) {
-      const points: number[] = [], indices: number[] = [], coupes = <T extends { bas: number; haut: number }>(pleins: readonly T[]) => pleins.filter((c) => c.bas < y && c.haut > y);
-      const parois = coupes(plans.flatMap((p) => p.planchers.flatMap((c) => c.parois))).flatMap((paroi) => [...pleinDe(paroi, paroi.bas, () => true)]);
-      for (const plein of [...parois, ...coupes(conduits).map((c) => c.contour)]) {
+      const points: number[] = [], indices: number[] = [], coupes = <T extends { bas: number; haut: number }>(pleins: readonly T[], niveau = 0) => pleins.filter((c) => c.bas + niveau < y && c.haut + niveau > y);
+      const niveauDe = ({ planchers }: (typeof plans)[number]) => planchers.flatMap((c) => (c.emprise && altitude?.deLEmprise(c.emprise)) || [])[0];
+      const parois = plans.flatMap((p) => coupes(p.planchers.flatMap((c) => c.parois), niveauDe(p))).flatMap((paroi) => [...pleinDe(paroi, paroi.bas, () => true)]);
+      const souches = conduits.flatMap((c) => coupes([c], altitude?.a(c.contour[0].x, c.contour[0].y)));
+      for (const plein of [...parois, ...souches.map((c) => c.contour)]) {
         const i = points.length / 3;
         for (const p of plein) points.push(p.x - origine.x, 0, p.y - origine.z);
         for (let k = 2; k < plein.length; k++) indices.push(i, i + k - 1, i + k);
@@ -456,12 +483,12 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
       if (!tranche.parent) ensemble.add(tranche);
     }
     function plonger(centre: { x: number; y: number }, hauteurM: number, coupe: Pt) {
-      const { x, y: z } = enReleve(centre), altitude = (espace.coteDe(coupe) ?? 0) + COUPE_M;
-      if (!tranche.parent || tranche.position.y !== altitude - SOUS_LA_COUPE_M) trancher(altitude - SOUS_LA_COUPE_M);
+      const { x, y: z } = enReleve(centre), hauteur = (espace.coteDe(coupe) ?? 0) + altitudeA(coupe.x * mpc, coupe.y * mpc) + COUPE_M;
+      if (!tranche.parent || tranche.position.y !== hauteur - SOUS_LA_COUPE_M) trancher(hauteur - SOUS_LA_COUPE_M);
       survoler({
         id: '', nom: '', centre: [x, 0, z], a: 0, b: 0, r: hauteurM, champ: CHAMP_DE_L_OEIL, adapter: 'plan', rapport: 0, pres: 0,
         rayonMin: hauteurM, rayonMax: hauteurM, inclinaisonMin: 0,
-        plan: { altitude, limitesX: [x, x], limitesZ: [z, z] },
+        plan: { altitude: hauteur, limitesX: [x, x], limitesZ: [z, z] },
       });
     }
     function poser(vue: VueDeLOeil) {
@@ -568,7 +595,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
           return horsDuVisiteur(x, z) && acces.every(({ de, vers }) => carreDeLaDistanceAuSegment(point, de, vers) >= 0.95 ** 2)
             && libreDansLaRue(x, z) && (battants?.horsDebattement(x, z) ?? true);
         },
-        sol: (x, z) => hauteur(x, z) ?? 0,
+        sol: (x, z) => hauteur(x, z) ?? 0, altitude: (x, z) => altitude?.a(x, z) ?? 0,
         passe: (de, vers) => marche().trajet(enVille(de), enVille(vers))?.z === 0 && battantsLibres(enVille(vers)),
         *chemin(de, vers) {
           const budget = DETOUR.facteur * Math.hypot(vers.x - de.x, vers.z - de.z) + DETOUR.jeuM;

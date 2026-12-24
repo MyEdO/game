@@ -30,6 +30,7 @@ import type {
 } from '../engine/journal';
 import type { IssueDOppose } from '../engine/elan';
 import type { VerdictDePoursuite } from '../engine/pursuit';
+import type { BatailleRendue, SuiteDeBataille } from './massBattleFlow';
 import type { PorteurDeFiche } from '../engine/statblock';
 import type { ConjureForm } from '../engine/conjuredWeapons';
 import type { Pt } from './monde/path';
@@ -1710,6 +1711,9 @@ export type Cloture =
   /** Suite du tour de campagne après l'entretien de son temps (`tourDeCampagne.ts`), `morts` : les membres des compagnies
    *  morts avant son pas. MyEdO/game#5753 ; MyEdO/game#5959 */
   | { verbe: 'reprendreLeTour'; morts: readonly string[] }
+  /** L'issue de la bataille où le groupe a joué la première rencontre du tour (`tourDeCampagne.ts`), `retour` la scène où il
+   *  se tenait. ADE II 08 l.124 ; MyEdO/game#7672 */
+  | ({ verbe: 'suivreLaBataille' } & SuiteDeBataille & BatailleRendue)
   /** La fin du trajet de la compagnie `compagnie` du tour, après la fin de sa dernière Étape (`tourDeCampagne.ts`).
    *  EDOC 08 l.90 ; EDOC 09 l.19 ; MyEdO/game#7127 */
   | { verbe: 'finirLeTrajet'; compagnie: string }

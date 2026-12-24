@@ -88413,6 +88413,9 @@
      }
     ],
     "presenceDuGuet": 1,
+    "guet": {
+     "complet": 1000
+    },
     "controle": {
      "id": "controle-des-cargaisons"
     },
@@ -88426,6 +88429,12 @@
       {
        "id": "soldat-mercenaire-aguerri",
        "nombre": 1800
+      }
+     ],
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 1000
       }
      ],
      "milice": [
@@ -88673,6 +88682,9 @@
      }
     ],
     "presenceDuGuet": 0,
+    "guet": {
+     "complet": 20
+    },
     "tenant": {
      "faction": {
       "id": "maison-hardenburg"
@@ -88683,6 +88695,12 @@
       {
        "id": "soldat",
        "nombre": 25
+      }
+     ],
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 20
       }
      ],
      "milice": [
@@ -88883,12 +88901,21 @@
      }
     ],
     "presenceDuGuet": 0,
+    "guet": {
+     "complet": 70
+    },
     "tenant": {
      "faction": {
       "id": "maison-saponatheim"
      }
     },
     "effectif": {
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 70
+      }
+     ],
      "milice": [
       {
        "id": "jeune-recrue-de-la-garde-du-village",
@@ -89052,6 +89079,9 @@
      }
     ],
     "presenceDuGuet": 0,
+    "guet": {
+     "complet": 20
+    },
     "tenant": {
      "faction": {
       "id": "armee-reguliere-du-reikland"
@@ -89062,6 +89092,12 @@
       {
        "id": "soldat",
        "nombre": 25
+      }
+     ],
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 20
       }
      ],
      "milice": [
@@ -89130,6 +89166,9 @@
      }
     ],
     "presenceDuGuet": 0,
+    "guet": {
+     "complet": 35
+    },
     "tenant": {
      "faction": {
       "id": "maison-wallenstein"
@@ -89140,6 +89179,12 @@
       {
        "id": "soldat",
        "nombre": 50
+      }
+     ],
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 35
       }
      ],
      "milice": [
@@ -89249,6 +89294,9 @@
      }
     ],
     "presenceDuGuet": 0,
+    "guet": {
+     "complet": 50
+    },
     "tenant": {
      "faction": {
       "id": "armee-reguliere-du-reikland"
@@ -89259,6 +89307,12 @@
       {
        "id": "soldat",
        "nombre": 40
+      }
+     ],
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 50
       }
      ],
      "milice": [
@@ -89389,6 +89443,9 @@
      }
     ],
     "presenceDuGuet": 0,
+    "guet": {
+     "complet": 60
+    },
     "tenant": {
      "faction": {
       "id": "armee-reguliere-du-reikland"
@@ -89399,6 +89456,12 @@
       {
        "id": "soldat",
        "nombre": 20
+      }
+     ],
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 60
       }
      ],
      "milice": [
@@ -89483,6 +89546,9 @@
      }
     ],
     "presenceDuGuet": 0,
+    "guet": {
+     "complet": 65
+    },
     "tenant": {
      "faction": {
       "id": "conseil-de-kemperbad"
@@ -89493,6 +89559,12 @@
       {
        "id": "soldat",
        "nombre": 20
+      }
+     ],
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 65
       }
      ],
      "milice": [
@@ -90632,12 +90704,21 @@
      }
     ],
     "presenceDuGuet": -1,
+    "guet": {
+     "complet": 3
+    },
     "tenant": {
      "faction": {
       "id": "armee-reguliere-du-reikland"
      }
     },
     "effectif": {
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 3
+      }
+     ],
      "milice": [
       {
        "id": "jeune-recrue-de-la-garde-du-village",

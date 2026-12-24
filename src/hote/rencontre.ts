@@ -12,6 +12,7 @@ import {
 import { appelDuGeste } from './elements';
 import { envoyerLIntention } from './geste';
 import { fenetreADessiner } from './gestes';
+import { jusquAuBout } from '../lib/jusquAuBout';
 import { valider, type PartieAuGroupe } from './partie';
 
 /** Le plafond des gestes joués dans une rencontre : au-delà, elle s'arrête en impasse plutôt que de boucler. */
@@ -75,16 +76,21 @@ export interface EcouteDeLaRencontre {
 export const intentionDuGeste = (g: GesteDuJeu): Intention => ({ type: g.verbe, args: g.flux ? [g.flux] : g.fenetre ? [g.fenetre] : [] }) as unknown as Intention;
 
 /** La réponse aux choix sans défaut d'un combat que personne ne pilote (`EcouteDeLaRencontre.choisir`) : « Je te
- *  renie ! » refusé, la validation de la cascade que rien ne ferme, à défaut le choix par défaut de son étape. */
+ *  renie ! » refusé, la validation de la cascade que rien ne ferme, à défaut le choix par défaut de son étape, à son
+ *  bilan la sortie ; à une bataille de masse, le Round suivant, sinon le Test spectaculaire du Round, sinon la sortie.
+ *  ADE II 08 l.120-124 */
 export function choisirSansJoueur(f: FenetreDuJeu, s: Jeu): Intention | null {
   // LDB 17 l.67
   if (f.cle === 'renier') return { type: VERBE_DE_CHOIX, args: ['renier', 'renier', false] } as unknown as Intention;
-  if (f.cle !== 'cascade') return null;
+  if (f.cle !== 'cascade' && f.cle !== 'batailleDeMasse') return null;
   const fermetures = fermeturesDeLaFenetre(s, f);
+  const issue = f.gestes.find((g) => !g.flux && !g.axe && g.fenetre === f.cle && !fermetures.get(cleDuGeste(g)));
+  if (f.cle === 'batailleDeMasse') return issue ? intentionDuGeste(issue) : { type: VERBE_DE_CHOIX, args: [f.cle, 'engager', true] } as unknown as Intention;
   const validation = f.gestes.find((g) =>
     g.flux === 'cascade' && verbeDeJetDe(g.verbe) === 'valider' && !fermetures.get(cleDuGeste(g)),
   );
   if (validation) return intentionDuGeste(validation);
+  if (issue) return intentionDuGeste(issue);
 
   const etape = f.etape;
   if (!etape || stepInteraction(etape) !== 'choix' || etape.chosen != null || etape.defaultChoice == null) return null;
@@ -175,7 +181,12 @@ export type ArretDesGestes<R> = { fin: R } | { fenetre: RencontreEnImpasse['fene
  * abandonne les jetons armés et rend la main au juge. La boucle commune d'une rencontre
  * (`jouerLaRencontre`) et des fenêtres du monde (`hote/tour.ts`).
  */
-export function jouerLesGestesAttendus<R>(o: PartieAuGroupe, recus: readonly ResultatDeLAppel[], ecoute: EcouteDeLaRencontre, juger: (e: Jeu) => R | null, cesser: (e: Jeu) => boolean = () => false): ArretDesGestes<R> {
+export function jouerLesGestesAttendus<R>(...args: Parameters<typeof gestesAttendus<R>>): ArretDesGestes<R> {
+  return jusquAuBout(gestesAttendus(...args));
+}
+
+/** `jouerLesGestesAttendus`, qui cède après chaque reprise de l'horloge virtuelle. MyEdO/game#7689 */
+function* gestesAttendus<R>(o: PartieAuGroupe, recus: readonly ResultatDeLAppel[], ecoute: EcouteDeLaRencontre, juger: (e: Jeu) => R | null, cesser: (e: Jeu) => boolean = () => false): Generator<void, ArretDesGestes<R>> {
   const { partie, jetons } = o;
   const { ecouter, choisir, surVidage } = ecoute;
   const recevoir = (r: ResultatDeLAppel) => {
@@ -189,7 +200,7 @@ export function jouerLesGestesAttendus<R>(o: PartieAuGroupe, recus: readonly Res
     return [];
   }, recus.flatMap(recevoir));
   for (let n = 0; ; n++) {
-    const reprises = horloge.vider();
+    const reprises = yield* horloge.viderParReprise();
     surVidage?.(reprises);
     const e = partie.etat();
     const fin = juger(e);
@@ -212,11 +223,17 @@ export function jouerLesGestesAttendus<R>(o: PartieAuGroupe, recus: readonly Res
  * Lève une erreur de validation sans rencontre ouverte.
  */
 export function jouerLaRencontre(o: PartieAuGroupe, recus: readonly ResultatDeLAppel[] = [], ecoute: EcouteDeLaRencontre = {}): IssueDeRencontre {
+  return jusquAuBout(rencontreParReprise(o, recus, ecoute));
+}
+
+/** `jouerLaRencontre`, qui cède après chaque reprise de l'horloge virtuelle : la page d'un hôte reste vivante pendant une
+ *  longue rencontre que personne ne joue. MyEdO/game#7689 */
+export function* rencontreParReprise(o: PartieAuGroupe, recus: readonly ResultatDeLAppel[], ecoute: EcouteDeLaRencontre): Generator<void, IssueDeRencontre> {
   const avant = o.partie.etat();
   valider(avant.battle, 'aucune rencontre ouverte');
   const clore = temoinDeLaRencontre(avant);
   const enlisee = temoinDeLEnlisement();
   const juger = (e: Jeu): IssueDeRencontre | null => clore(e) ?? (e.battle && !enlisee(e) ? null : { issue: 'impasse', fenetre: null });
-  const arret = jouerLesGestesAttendus(o, recus, ecoute, juger, enlisee);
+  const arret = yield* gestesAttendus(o, recus, ecoute, juger, enlisee);
   return 'fin' in arret ? arret.fin : { issue: 'impasse', fenetre: arret.fenetre };
 }

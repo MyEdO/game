@@ -76,6 +76,7 @@ import { creerActionsDuReseau } from './reseau';
 import { creerActionsDuContenuDuProjet } from './contenuDuProjet';
 import { creerActionsDAvanceeDHorloge, creerActionsDHorloge } from './horloge';
 import { creerActionsDuTourDeCampagne } from './tourDeCampagne';
+import { creerActionsDeLaGarde } from './garde';
 import { creerActionsDesSites } from './sites';
 import { creerFabriqueDIds } from './idsDuMonde';
 import { creerActionsDuVoyage, sortiesDuVoyage, validationsDuVoyage } from './travelFlow';
@@ -667,6 +668,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'gagne'
   | 'gain'
   | 'galop'
+  | 'garnison'
   | 'gatees'
   | 'gates'
   | 'gauche'
@@ -823,6 +825,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'metal'
   | 'meteo'
   | 'metier'
+  | 'milice'
   | 'milieu'
   | 'mineure'
   | 'mise'
@@ -1545,6 +1548,7 @@ export function creerActionsDuNoyau(get: Get<JeuDuNoyau>, set: SetDesClesReserve
     ...creerFabriqueDIds(get, set),
     ...creerActionsDHorloge(get, set),
     ...creerActionsDuTourDeCampagne(get, set),
+    ...creerActionsDeLaGarde(get, set),
     ...creerActionsDesSites(get, set),
     ...creerActionsDuVoyage(get, set),
     ...creerActionsDuLieu(get, set),

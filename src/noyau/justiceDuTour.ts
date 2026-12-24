@@ -15,6 +15,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { garanti } from '../lib/garanti';
 import { compagnieParId, effectifDeLaCompagnie, membresDebout } from './compagnies';
 import { factionDuTenant } from './garde';
+import { presenceDuGuet } from '../engine/effectifs';
 import { patrouilleAuLieu, solderLesPeines } from './justiceFlow';
 import { jouerLesOpsDuTour } from './opsDuTour';
 import { placeById } from './worldMap';
@@ -37,14 +38,14 @@ const PRESENCE_MOYENNE = 5;
 export const delitsDe = (s: Jeu & CatalogueDeLaPartie, c: Compagnie) => entreeDe('factions', c.faction, catalogueDu(s))?.delits;
 
 /** Le nombre de délits récents du lieu `lieu` (`TOURS_EN_EVEIL`). */
-const delitsRecents = (s: Jeu, lieu: IdDeLieu): number =>
+export const delitsRecents = (s: Jeu, lieu: IdDeLieu): number =>
   s.faitsDuTour.filter(({ fait }) => fait.genre === 'delit' && fait.lieu.id === lieu && fait.numero > s.tourDeCampagne!.numero - TOURS_EN_EVEIL).length;
 
 /** L'éveil du Guet au lieu `lieu`, dans [0, 1] : ce que laisse la part du D10 où sa présence moyenne ne le voit pas, au
- *  trait du lieu (`MapPlace.presenceDuGuet`), divisée par un de plus que les délits récents du lieu. PUR.
+ *  trait du lieu et au nombre de ses hommes (`presenceDuGuet`), divisée par un de plus que les délits récents du lieu. PUR.
  *  DSLF 084 l.13-22 */
 const eveilDuGuet = (s: Jeu, lieu: IdDeLieu): number =>
-  1 - (10 - PRESENCE_MOYENNE - (placeById(s.worldMap!, lieu)?.presenceDuGuet ?? 0)) / 10 / (1 + delitsRecents(s, lieu));
+  1 - (10 - PRESENCE_MOYENNE - (presenceDuGuet(placeById(s.worldMap!, lieu)) ?? 0)) / 10 / (1 + delitsRecents(s, lieu));
 
 /** L'impunité que promet le lieu `lieu` à un délit : aucune sous les yeux d'une patrouille (`patrouilleAuLieu`), sinon ce
  *  que laisse l'éveil du Guet. PUR. */

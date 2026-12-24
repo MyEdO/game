@@ -65,6 +65,7 @@ import { placeById } from './worldMap';
 import { alterLeMarche } from './portFlow';
 import { demarquer, marquer, refusDeMarquer } from './marques';
 import { acquitterLeQuota, adherer } from './adhesions';
+import { presenceDuGuet } from '../engine/effectifs';
 import { etablissementDe, memeVille } from '../engine/factions';
 import { jouerLOpDIntermede, refusDeLOpDIntermede } from './opsDIntermede';
 import { jouerLOpDeLaBete } from './incidentsDeBetes';
@@ -630,6 +631,9 @@ function jouerLOpDesLieux(get: Get, set: Set, o: Extract<GameOp, { op: OpDesLieu
   }
 }
 
+/** La lecture de chaque trait de lieu qu'une table ajoute à son dé (`modDuLieu`). */
+const TRAITS_DU_LIEU = { presenceDuGuet } satisfies Record<NonNullable<ReturnType<typeof findEffectTableById>['modDuLieu']>, unknown>;
+
 /** Le dé `jet` d'une table qui ajoute le trait `modDuLieu` du lieu où se tient le héros `heroId` (`lieuDuHeros`), et un de plus
  *  là où le Guet de sa ville est renforcé (`EtatDeJeu.guetRenforce`), borné à ses rangées, la dernière quand une patrouille s'y
  *  tient (`patrouilleAuLieu`), la première à un lieu sans ce trait. DSLF 084 l.13-33 */
@@ -638,7 +642,7 @@ function auTraitDuLieu(s: Jeu & CatalogueDeLaPartie, table: ReturnType<typeof fi
   const { max } = table.entries[table.entries.length - 1];
   if (lieu === undefined || !table.modDuLieu || !s.worldMap) return jet;
   if (patrouilleAuLieu(s, lieu)) return max;
-  const trait = placeById(s.worldMap, lieu)?.[table.modDuLieu];
+  const trait = TRAITS_DU_LIEU[table.modDuLieu](placeById(s.worldMap, lieu));
   if (trait === undefined) return table.entries[0].min;
   const { monde } = conditionCtxDe(s);
   const renforce = !!monde && s.worldMap.places.some(({ id }) => s.guetRenforce[id] && memeVille(monde, id, lieu));
