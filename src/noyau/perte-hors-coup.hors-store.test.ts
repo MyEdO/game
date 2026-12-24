@@ -71,7 +71,7 @@ const FAMILLES: Famille[] = [
     },
   },
   {
-    nom: 'soin raté (LDB 09 l.262)', porteur: { skills: [{ id: 'guerison', advances: 10, characteristic: 'intelligence' }] },
+    nom: 'soin raté (LDB 09 l.263)', porteur: { skills: [{ id: 'guerison', advances: 10, characteristic: 'intelligence' }] },
     jouer: (b) => {
       b.setState({ mode: 'exploration', medic: { patientId: 'h' } as never });
       b.getState().jetRegler('soins', 'mode', 'blessures');
