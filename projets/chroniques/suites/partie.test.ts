@@ -9,7 +9,7 @@ import { MINUTES_PER_DAY } from '../../../src/engine/clock';
 import { contenu } from '../contenu';
 
 const DATE = '2026-01-01T00:00:00.000Z';
-const o = ouvrir(1);
+const o = ouvrir(7);
 afterAll(() => o.partie.fermer());
 
 describe('la partie du projet chroniques sur sa carte', () => {

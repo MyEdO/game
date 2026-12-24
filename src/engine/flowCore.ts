@@ -1086,8 +1086,9 @@ export function flowLitLaCondition<E = EffectOp>(flow: Flow<E>, kind: Condition[
   return lu;
 }
 
-/** Un nœud à branches d'un Flow, et une branche qu'on en ouvre, à son poids. `defavorable` : celle qui dessert l'auteur. */
+/** Un nœud à branches d'un Flow. */
 export type NoeudABranches = Extract<Flow, { kind: 'si' | 'test' | 'choix' | 'pourChaque' }>;
+/** Une branche ouverte d'un nœud, à son poids ; `defavorable` : elle dessert l'auteur. */
 export interface BrancheOuverte { flow: Flow | undefined; poids: number; defavorable?: boolean }
 /** Une issue d'un Flow : son poids et les feuilles d'ops qu'elle joue, dans l'ordre. */
 export interface IssueDeFlow { poids: number; feuilles: readonly { effet: EffectOp; defavorable: boolean }[] }
@@ -1322,6 +1323,7 @@ export function reecrireFlow<E, T, C, D, N extends FormesDeFlow>(
   flow: ArbreDeFlow<E, T, C, D, N>,
   f: (node: ArbreDeFlow<E, T, C, D, N>) => ArbreDeFlow<E, T, C, D, N>,
 ): ArbreDeFlow<E, T, C, D, N>;
+/** RÉÉCRITURE d'un Flow aux formes de nœud communes. */
 export function reecrireFlow<E, T, C, D>(
   flow: ArbreDeFlow<E, T, C, D>,
   f: (node: ArbreDeFlow<E, T, C, D>) => ArbreDeFlow<E, T, C, D>,
