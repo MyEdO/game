@@ -4932,7 +4932,8 @@
     "icon": "voyage/roue",
     "source": {
       "book": "guide-des-nains",
-      "page": 108
+      "page": 108,
+      "note": "DPG 29 l.31"
     },
     "alsoIn": [
       {
@@ -5001,7 +5002,8 @@
     "icon": "voyage/roue",
     "source": {
       "book": "guide-des-nains",
-      "page": 108
+      "page": 108,
+      "note": "DPG 29 l.32"
     },
     "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Son autonomie est celle du gyrocoptère, DPG 29 l.52. #7421",
     "purchase": {
@@ -5063,7 +5065,8 @@
     "icon": "voyage/navire-a-voile",
     "source": {
       "book": "guide-des-nains",
-      "page": 108
+      "page": 108,
+      "note": "DPG 29 l.33"
     },
     "alsoIn": [
       {
@@ -5138,7 +5141,8 @@
     "icon": "voyage/navire-a-voile",
     "source": {
       "book": "guide-des-nains",
-      "page": 108
+      "page": 108,
+      "note": "DPG 29 l.34"
     },
     "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Mouvement aux ailettes : celui du dirigeable moyen, EER 014 l.41. Charbon : 7 Enc par 6 heures, réduits de sa taille. Le −3 DR sans Savoir (Ingénierie) est celui du dirigeable moyen, EER 014 l.7. #7421",
     "purchase": {
@@ -5219,7 +5223,8 @@
     "icon": "voyage/navire-a-voile",
     "source": {
       "book": "guide-des-nains",
-      "page": 108
+      "page": 108,
+      "note": "DPG 29 l.35"
     },
     "alsoIn": [
       {
@@ -5307,7 +5312,8 @@
     "icon": "voyage/navire-a-voile",
     "source": {
       "book": "guide-des-nains",
-      "page": 108
+      "page": 108,
+      "note": "DPG 29 l.36"
     },
     "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Mouvement aux ailettes : celui du dirigeable moyen, EER 014 l.41. Charbon : 14 Enc par 6 heures, accrus de sa taille. Le −3 DR sans Savoir (Ingénierie) est celui du dirigeable moyen, EER 014 l.7. #7421",
     "purchase": {

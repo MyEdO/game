@@ -70,7 +70,8 @@
     "difficulty": "accessible",
     "source": {
       "book": "guide-des-nains",
-      "page": 108
+      "page": 108,
+      "note": "DPG 29 l.21"
     }
   },
   "tenirLAir": {
@@ -163,7 +164,8 @@
     },
     "source": {
       "book": "guide-des-nains",
-      "page": 108
+      "page": 108,
+      "note": "DPG 29 l.21"
     },
     "maison": "DPG 29 l.21 : un décollage ou un atterrissage raté retarde l’appareil ou l’abîme, sans chiffre. Une heure perdue par DR d’échec, une au moins, et 1d10 Dégâts de coque à l’Échec stupéfiant. #7421"
   },
