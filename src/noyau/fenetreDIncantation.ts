@@ -36,7 +36,7 @@ import {
   formeDuLancer,
   libelleDuLancement,
   overcastTargetCandidates,
-  poseEnDouble,
+  optionsEnTrop,
   previewCast,
   surincantationRejugee,
 } from './combatFlow';
@@ -256,7 +256,7 @@ export function refusDesOptionsDeSurincantation(s: EtatDIncantation, cles: reado
   const condition = e.groupes.find((g) => !g.ouvert && g.options.some((o) => nouvelles.includes(o)))?.condition;
   if (condition) return { motif: 'conditionDOptionNonTenue', condition };
   const apres = etatDeLaSurincantation(s, cat, surincantationRejugee(s, { ...e.pc, optionsDeSurincantation: prises.map((o) => o.cle) }));
-  const pose = poseEnDouble(apres?.sort.effects);
+  const pose = optionsEnTrop(prises, apres?.sort.effects);
   if (pose) return { motif: 'poseEnDouble', pose };
   return apres && apres.drRestants < 0 ? { motif: 'surincantationEpuisee' } : null;
 }
@@ -347,7 +347,7 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
   const montre = (reglage: ReglageDu<'incantation'>): boolean => seMontre(s, reglage);
   const choix = <V extends string | number | boolean>(reglage: ReglageDu<'incantation'>, choisie: V | null, options: ChoixNomme<V>['options']): ChoixNomme<V> =>
     ({ geste: gesteDuReglage('incantation', reglage), libelle: libelleDuReglage('incantation', reglage, cat), choisie, options });
-  const ni = res?.niRequired ?? castingNumberOf(sort, magieDuLieu(s), pc.rituel?.niMods, lanceur, cat);
+  const ni = res?.niRequired ?? castingNumberOf(sort, magieDuLieu(s, lanceur), pc.rituel?.niMods, lanceur, cat);
   const forme = pc.zone ? formeDuLancer(s, pc, sort, lanceur, cat) : null;
   const zoneAPoser = zoneNonPosee(pc) && ancreDeLaZdE(sort) === 'point';
   const jet = res ? { roll: res.roll, target: res.target, sl: res.sl, success: evaluateTest(res.roll, cibleBrute(res)).success } : null;

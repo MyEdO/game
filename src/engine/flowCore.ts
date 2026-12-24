@@ -1485,7 +1485,7 @@ export function tiragesDuFlow(flow: unknown): { definitions: Map<string, Formula
 /** LIE les valeurs tirées d'un Flow : chaque définition `{tire, de}` vaut `valeurDe(de, nom)`, demandée UNE fois et
  *  dans l'ordre du document, puis chaque `{tire}` (définition ou relecture) devient sa valeur.
  *  Un Flow sans valeur liée ressort tel quel ; une relecture sans définition lève. Immuable. MDG 15 l.245 */
-export function lierLesTirages<F>(flow: F, valeurDe: (de: Formula, nom: string) => number): F {
+export function lierLesTirages<F>(flow: F, valeurDe: (de: Formula, nom: string) => Formula): F {
   const { definitions, nonLies } = tiragesDuFlow(flow);
   if (nonLies.length) throw new Error(`#1652 — valeur(s) liée(s) relue(s) sans définition dans le Flow : ${nonLies.join(', ')}.`);
   if (!definitions.size) return flow;

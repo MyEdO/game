@@ -851,9 +851,13 @@ export interface RebondDeChaine {
   res: CastResult & Partial<MissileResult>;
 }
 
+/** Les dés d'un Sort tombés une fois pour toutes ses cibles, par clé : `duree`, puis `cleDeDe` d'une valeur liée de ses effets.
+ *  VDM 05 l.302 ; HEPG 42 l.163 */
+type DesDuSort = Readonly<Record<string, number>>;
+
 /** Un Sort tel qu'un lancer le joue : son entrée, ce qu'elle imprime quand une option la change, la lecture du parchemin
- *  qui le porte, l'écrit (`inscription`, son uid) où il s'inscrit au lieu d'être lancé, et le dé tombé de sa durée. LDB 47 l.17 ; VDM 12 l.79 */
-export type SortJoue = SpellData & Pick<SpellLike, 'lecture'> & AuxValeursInitiales & { inscription?: string; deDeDuree?: number };
+ *  qui le porte, l'écrit (`inscription`, son uid) où il s'inscrit au lieu d'être lancé, et ses dés tombés. LDB 47 l.17 ; VDM 12 l.79 */
+export type SortJoue = SpellData & Pick<SpellLike, 'lecture'> & AuxValeursInitiales & { inscription?: string; desDuSort?: DesDuSort };
 
 /** L'objet porté d'un lancer : où le Sort est lu, grimoire d'un Sort non mémorisé (LDB 47 l.21) ou parchemin
  *  (ADE II 04 l.420), ou l'écrit à achever où il s'inscrit (`inscription`), de mémoire ou au grimoire (VDM 12 l.75-79). */
@@ -1460,8 +1464,7 @@ export interface PendingCast {
   counterspellRouted?: boolean;
   /** L'issue du Test de chaque option prise qui en demande un (`epreuveDOption`), sous sa clé (`CleDOption`). HEPG 42 l.247 */
   epreuvesDesOptions?: Record<string, boolean>;
-  /** Le dé tombé de la durée du Sort (`dureeDuSort`), un pour toutes les cibles du lancer. VDM 05 l.302 */
-  deDeDuree?: number;
+  desDuSort?: DesDuSort;
 }
 
 /** Un Rituel commencé (`rituelFlow.ts`) : son lanceur, son Sort, sa cible, s'il se lit au grimoire, les modificateurs de son
@@ -2022,8 +2025,8 @@ type DesignationEnCours = { faire: Flow; choisis: string[]; reste: number };
 /** L'option de création dont l'étape tire l'accès ou la mutation, et la rangée vécue dont elle tire la Carrière.
  *  HEPG 19 l.13, l.27 ; HEPG 20 l.9 */
 type OptionAuJet = { id: string; rangee?: string };
-/** Le lancer garanti d'un Sort que le dé de sa durée fait attendre (`dureeDuSort`). */
-export type SortGaranti = { casterId: string; targetId: string; spellId: string };
+/** Le lancer garanti d'un Sort qu'un de ses dés fait attendre (`deDuSort`), ceux déjà tombés compris. */
+export type SortGaranti = { casterId: string; targetId: string; spellId: string; des?: DesDuSort };
 
 /** Une zone à déplacer (`BattleZone.id`), et son cap quand il est connu. */
 export interface MouvementDeZone { zoneId: string; direction?: Dir8 }
@@ -2107,6 +2110,10 @@ export interface CascadeStepMeta {
     | undefined;
   /** Le lancer garanti qui attend le dé de la durée de son Sort. */
   sortGaranti?: SortGaranti;
+  /** Le Test ne coûte aucune Action à qui le tente. HEPG 42 l.151 */
+  sansAction?: true;
+  /** La clé du dé que tire l'étape `deDuSort` (`DesDuSort`). */
+  cleDuDe?: string;
   /** La jauge (id) et son facteur (id) que tire l'étape `echeance-de-jauge`. MDG 14 l.143 */
   jaugeRecalculee?: string;
   facteurDeJauge?: string;

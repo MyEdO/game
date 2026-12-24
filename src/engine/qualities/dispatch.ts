@@ -516,6 +516,11 @@ export function bouclierQuiCompte(
   return pa > (tenu?.pa ?? 0) ? { arme, pa, localisations: ['tete', 'corps', brasDeLaMain('secondaire')] } : tenu;
 }
 
+/** `c` sans aucun de ses boucliers : ni objet Protecteur tenu, ni targe sanglée. HEPG 42 l.69 */
+export const sansBouclier = (c: PorteurDeBouclier, cat: Catalogue): PorteurDeBouclier => ({
+  weapons: c.weapons.filter((w) => !qualiteACapacite(w, 'parryAP', cat) && !qualiteACapacite(w, 'paDeBouclier', cat)),
+});
+
 /** `w` est une arme Défensive : une de ses qualités porte la capacité `bonusDOpposition`. LDB 62 l.240 ; CRB 086 l.218 */
 export function estDefensive(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
   return resolveQualities(w, cat).some((r) => r.caps?.bonusDOpposition);

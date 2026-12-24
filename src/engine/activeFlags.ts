@@ -34,12 +34,16 @@ export function consumeActiveFlag(c: Combatant, flag: ActiveFlag): string | null
  *  d'abord, restreint au Domaine, à l'échec puis à des Compétences, qu'une relance étroite ne brûle
  *  pas une plus large. HEPG 40 ; LDB 41 l.64 ; CRB 048 l.76, l.96 ; CRB 066 l.101 */
 export function relanceGratuite(c: Combatant, competence: string | undefined, echec: boolean, domaine?: string): ActiveEffect | undefined {
-  const valent = effetsAgissants(c).filter((e) => e.freeReroll && (echec || !e.relanceSurEchecSeulement)
+  const valent = effetsAgissants(c).filter((e) => e.freeReroll && !e.relanceContreLui && (echec || !e.relanceSurEchecSeulement)
     && (!e.domainesDeRelance || (domaine !== undefined && e.domainesDeRelance.includes(domaine)))
     && (!e.competencesDeRelance || (competence !== undefined && e.competencesDeRelance.includes(competence))));
   return valent.find((e) => e.domainesDeRelance) ?? valent.find((e) => e.relanceSurEchecSeulement && e.competencesDeRelance) ?? valent.find((e) => e.relanceSurEchecSeulement)
     ?? valent.find((e) => e.competencesDeRelance) ?? valent[0];
 }
+
+/** La relance de l'attaque de portée `portee` qui manque `cible`, offerte par un effet qu'elle porte. HEPG 42 l.65 */
+export const relanceContre = (cible: Combatant, portee: 'melee' | 'distance'): boolean =>
+  effetsAgissants(cible).some((e) => e.relanceContreLui === portee);
 
 /** Relance gratuite disponible pour un Test de la Compétence `competence`, raté si `echec` (`relanceGratuite`) ? —
  *  null-safe, pour les modales. */

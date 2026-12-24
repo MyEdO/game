@@ -205,7 +205,9 @@ export interface JetDeTest { readonly porteur: string | null; readonly teste: Ce
   /** L'Avantage que le geste de ce Test dépense, déjà perdu à son dé (`ReverseQuery.elanEngage`). CRB 115 l.58 */
   readonly elanEngage?: number;
   /** Le porteur s'oppose par ce Test à ce qui le vise : une attaque, une manœuvre, un Sort. CRB 036 l.175 */
-  readonly enDefense?: true }
+  readonly enDefense?: true;
+  /** Ce qu'il vise laisse relancer son échec, sans dépense (`relanceContre`). HEPG 42 l.65 */
+  readonly relanceOfferte?: true }
 
 /** Les modificateurs négatifs d'un jet, chacun négatif ou nul : ceux de sa valeur et de son DR que sa cible porte, et les
  *  DR comptés après son dé (`drCompte`) ; `valeur` absente quand la ligne ne nomme pas ses modificateurs de valeur,
@@ -214,8 +216,8 @@ export interface MalusDuJet { readonly valeur?: number; readonly difficulte?: nu
 
 /** Le contexte, le Trait Psychologique résisté, le Domaine du lancement, la menace et la défense que porte `p` (étape,
  *  rangée, Test de donnée, pending), pour son jet. */
-export function contexteDuJet(p: Pick<JetDeTest, 'contexte' | 'psych' | 'domaine' | 'menace' | 'enDefense'>): Pick<JetDeTest, 'contexte' | 'psych' | 'domaine' | 'menace' | 'enDefense'> {
-  return { ...(p.contexte ? { contexte: p.contexte } : {}), ...(p.psych ? { psych: p.psych } : {}), ...(p.domaine ? { domaine: p.domaine } : {}), ...(p.menace ? { menace: p.menace } : {}), ...(p.enDefense ? { enDefense: true } : {}) };
+export function contexteDuJet(p: Pick<JetDeTest, 'contexte' | 'psych' | 'domaine' | 'menace' | 'enDefense' | 'relanceOfferte'>): Pick<JetDeTest, 'contexte' | 'psych' | 'domaine' | 'menace' | 'enDefense' | 'relanceOfferte'> {
+  return { ...(p.contexte ? { contexte: p.contexte } : {}), ...(p.psych ? { psych: p.psych } : {}), ...(p.domaine ? { domaine: p.domaine } : {}), ...(p.menace ? { menace: p.menace } : {}), ...(p.relanceOfferte ? { relanceOfferte: true as const } : {}), ...(p.enDefense ? { enDefense: true } : {}) };
 }
 
 /** Le contexte `vise` par une source (`testMod`, Talent, jeton) est-il celui du Test `q` ? Un Test vise aussi l'État quand

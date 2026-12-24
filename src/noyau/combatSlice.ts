@@ -105,10 +105,10 @@ import {
   contreSortAttendu,
   hoteDIncantation,
   pousserLeContreSort,
-  deDeLaDureeDu,
+  deDuSortDu,
   epreuveDue,
   pousserLEpreuve,
-  pousserLeDeDeLaDuree,
+  pousserLeDeDuSort,
   openCastOppositionStep,
   capaciteDeCibles,
   surincantationRejugee,
@@ -3517,12 +3517,12 @@ export function cloturesDuCombat(get: Get, set: Set) {
         });
         return;
       }
-      // Dé dû à la durée d'un Sort qui aboutit : l'hôte cède la main comme au Contre-sort, le jet figé. VDM 05 l.302
+      // Dé dû par un Sort qui aboutit : l'hôte cède la main comme au Contre-sort, le jet figé. VDM 05 l.302 ; HEPG 42 l.163
       const lanceur = garanti(actorIn(get(), pc.casterId), pc.casterId, 'lanceur');
       const joue = garanti(effectiveSpellOf(pc, lanceur, get().catalogue), pc.spellId, 'sort');
-      if (castAfterCrit(lance, pc.critChoice) && deDeLaDureeDu(joue)) {
+      if (castAfterCrit(lance, pc.critChoice) && deDuSortDu(joue, lanceur, cat)) {
         sortirDeLHote(get, set, { pendingCast: { ...pc, counterspellRouted: true } }, () => {
-          pousserLeDeDeLaDuree(set, lanceur, joue);
+          pousserLeDeDuSort(set, lanceur, joue, cat);
           pushHost(get, set, (index) => hoteDIncantation(get, lanceur, `incantation-${lanceur.id}-${index}`));
         });
         return;

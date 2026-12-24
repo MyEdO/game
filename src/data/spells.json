@@ -38752,58 +38752,122 @@
                       "text": "Bête indomptée : Si elle échoue, sa pilosité corporelle pousse de façon drue et elle perd sa capacité à parler."
                     },
                     {
-                      "op": "rollTable",
-                      "die": {
-                        "n": 1,
-                        "sides": 10
-                      },
-                      "entries": [
+                      "op": "effetsDeclenches",
+                      "sansEcheance": true,
+                      "effects": [
                         {
-                          "min": 1,
-                          "max": 3,
-                          "ops": [
-                            {
-                              "op": "narrative",
-                              "text": "Bête indomptée : Distraite : La cible gratte sa fourrure, se cure le nez ou défèque."
-                            }
-                          ]
-                        },
-                        {
-                          "min": 4,
-                          "max": 6,
-                          "ops": [
-                            {
-                              "op": "narrative",
-                              "text": "Bête indomptée : Paniquée : La cible se déplace dans une direction aléatoire et sur son chemin se heurte aux obstacles ou attaque les créatures qui s'y trouvent."
-                            }
-                          ]
-                        },
-                        {
-                          "min": 7,
-                          "max": 9,
-                          "ops": [
-                            {
-                              "op": "narrative",
-                              "text": "Bête indomptée : Amicale : La cible se met à rire frénétiquement et court à quatre pattes ou danse en direction du personnage le plus proche."
-                            }
-                          ]
-                        },
-                        {
-                          "min": 10,
-                          "max": 10,
-                          "ops": [
-                            {
-                              "op": "grantTrait",
-                              "trait": {
-                                "id": "peur",
-                                "value": 1
+                          "trigger": "onTurnStart",
+                          "on": "soi",
+                          "flow": {
+                            "kind": "sequence",
+                            "etapes": [
+                              {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "target",
+                                  "ops": [
+                                    {
+                                      "op": "rollTable",
+                                      "die": {
+                                        "n": 1,
+                                        "sides": 10
+                                      },
+                                      "entries": [
+                                        {
+                                          "min": 1,
+                                          "max": 3,
+                                          "ops": [
+                                            {
+                                              "op": "loseTurn"
+                                            },
+                                            {
+                                              "op": "narrative",
+                                              "text": "Bête indomptée : Distraite : La cible gratte sa fourrure, se cure le nez ou défèque."
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "min": 4,
+                                          "max": 6,
+                                          "ops": [
+                                            {
+                                              "op": "effetDurable",
+                                              "effet": "pris-de-panique",
+                                              "durationRounds": 1
+                                            },
+                                            {
+                                              "op": "narrative",
+                                              "text": "Bête indomptée : Paniquée : sur son chemin se heurte aux obstacles ou attaque les créatures qui s'y trouvent."
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "min": 7,
+                                          "max": 9,
+                                          "ops": [
+                                            {
+                                              "op": "loseTurn"
+                                            },
+                                            {
+                                              "op": "narrative",
+                                              "text": "Bête indomptée : Amicale : La cible se met à rire frénétiquement et court à quatre pattes ou danse en direction du personnage le plus proche."
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "min": 10,
+                                          "max": 10,
+                                          "ops": [
+                                            {
+                                              "op": "grantTrait",
+                                              "trait": {
+                                                "id": "peur",
+                                                "value": 1
+                                              },
+                                              "durationRounds": 1
+                                            },
+                                            {
+                                              "op": "loseTurn"
+                                            },
+                                            {
+                                              "op": "narrative",
+                                              "text": "Bête indomptée : Enragée : La cible libère un cri bestial et provoque la Peur (1) chez tous ceux qui l'entendent et qui n'ont pas le Talent Magie des Arcanes (Bête)."
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "kind": "si",
+                                "condition": {
+                                  "kind": "effetDurable",
+                                  "id": "pris-de-panique"
+                                },
+                                "alors": {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "rollTable",
+                                        "table": {
+                                          "id": "errance"
+                                        }
+                                      },
+                                      {
+                                        "op": "loseTurn"
+                                      }
+                                    ]
+                                  }
+                                }
                               }
-                            },
-                            {
-                              "op": "narrative",
-                              "text": "Bête indomptée : Enragée : La cible libère un cri bestial et provoque la Peur (1) chez tous ceux qui l'entendent et qui n'ont pas le Talent Magie des Arcanes (Bête)."
-                            }
-                          ]
+                            ]
+                          }
                         }
                       ]
                     }
@@ -53707,20 +53771,72 @@
             "label": "Relever la cible d’entre les morts",
             "dr": 10,
             "effects": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "narrative",
-                    "text": "You raise the target from the dead at full Wounds."
-                  },
-                  {
-                    "op": "narrative",
-                    "text": "After Willpower Bonus minutes, the target dies and cannot be revived again. The target also dies if *Apotheosis* is Dispelled."
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "guerisonComplete",
+                        "releve": "releve-des-morts"
+                      }
+                    ]
                   }
-                ]
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "effetDurable",
+                    "id": "releve-des-morts"
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "atExpiry",
+                          "flow": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "kill"
+                                },
+                                {
+                                  "op": "consacrerLeCorps",
+                                  "domaine": {
+                                    "id": "haute-magie"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "sort": {
+              "target": {
+                "kind": "count",
+                "n": 1,
+                "morts": true
+              },
+              "duration": {
+                "kind": "clock",
+                "value": {
+                  "bonusOf": "force-mentale"
+                },
+                "unit": "minutes"
               }
             }
           }
@@ -53895,17 +54011,18 @@
             "id": "dr-4",
             "label": "À distance",
             "dr": 4,
-            "effects": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "caster",
-                "ops": [
-                  {
-                    "op": "narrative",
-                    "text": "Change the spell's Range to half Willpower yards."
+            "sort": {
+              "range": {
+                "kind": "distance",
+                "value": {
+                  "times": {
+                    "of": {
+                      "charOf": "force-mentale"
+                    },
+                    "factor": 0.5
                   }
-                ]
+                },
+                "unit": "m"
               }
             }
           }
@@ -53983,6 +54100,24 @@
           }
         },
         {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "damageArmour",
+                "auHasard": {
+                  "parTranche": 1,
+                  "of": {
+                    "sl": "option"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
           "kind": "test",
           "test": {
             "skill": {
@@ -53993,35 +54128,43 @@
             "jeteur": "auteur"
           },
           "reussite": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "objetPerdu",
-                  "tirage": "auHasard",
-                  "magiques": true
-                }
-              ]
+            "kind": "si",
+            "condition": {
+              "kind": "effetDurable",
+              "id": "objets-magiques-reveles"
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "objetPerdu",
+                    "tirage": "auChoix",
+                    "magiques": true
+                  }
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "objetPerdu",
+                    "tirage": "auHasard",
+                    "magiques": true
+                  }
+                ]
+              }
             }
           },
           "echec": {
             "kind": "sequence",
             "etapes": []
-          }
-        },
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "For every +1 SL, you can destroy 1 worn Armour Point (randomly determined) after dealing Damage."
-              }
-            ]
           }
         }
       ]
@@ -54031,16 +54174,14 @@
         "options": [
           {
             "id": "dr-3",
-            "label": "Voir ses objets magiques",
+            "label": "Voir ses objets magiques et choisir, sur un Test",
             "dr": 3,
-            "effects": {
-              "kind": "test",
+            "epreuve": {
               "test": {
                 "characteristic": "dexterite",
-                "difficulty": "accessible",
-                "jeteur": "auteur"
+                "difficulty": "accessible"
               },
-              "reussite": {
+              "effects": {
                 "kind": "effet",
                 "effet": {
                   "type": "ops",
@@ -54051,15 +54192,12 @@
                       "quoi": "objetsMagiques"
                     },
                     {
-                      "op": "narrative",
-                      "text": "you can choose one magic item to destroy instead of rolling."
+                      "op": "effetDurable",
+                      "effet": "objets-magiques-reveles",
+                      "durationRounds": 1
                     }
                   ]
                 }
-              },
-              "echec": {
-                "kind": "sequence",
-                "etapes": []
               }
             }
           },
@@ -54091,6 +54229,24 @@
                   }
                 },
                 {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "damageArmour",
+                        "auHasard": {
+                          "parTranche": 1,
+                          "of": {
+                            "sl": "option"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
                   "kind": "test",
                   "test": {
                     "skill": {
@@ -54101,17 +54257,38 @@
                     "jeteur": "auteur"
                   },
                   "reussite": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "target",
-                      "ops": [
-                        {
-                          "op": "objetPerdu",
-                          "tirage": "auHasard",
-                          "magiques": true
-                        }
-                      ]
+                    "kind": "si",
+                    "condition": {
+                      "kind": "effetDurable",
+                      "id": "objets-magiques-reveles"
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "objetPerdu",
+                            "tirage": "auChoix",
+                            "magiques": true
+                          }
+                        ]
+                      }
+                    },
+                    "sinon": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "objetPerdu",
+                            "tirage": "auHasard",
+                            "magiques": true
+                          }
+                        ]
+                      }
                     }
                   },
                   "echec": {
@@ -61242,6 +61419,2738 @@
       "book": "guide-des-hauts-elfes",
       "page": 82,
       "note": "HEPG 37 l.75"
+    }
+  },
+  {
+    "id": "coruscation-de-finreir",
+    "type": "spells",
+    "label": "Coruscation de Finreir",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Haute Magie",
+    "domainId": {
+      "id": "haute-magie"
+    },
+    "cn": 11,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "self"
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "grantTrait",
+            "trait": {
+              "id": "vol",
+              "value": {
+                "charOf": "agilite"
+              }
+            }
+          },
+          {
+            "op": "ap",
+            "amount": 5,
+            "nonCumules": true
+          }
+        ]
+      }
+    },
+    "surincantation": [
+      {
+        "prix": [
+          {
+            "op": "jauge",
+            "jauge": {
+              "id": "yenlui"
+            },
+            "delta": {
+              "sign": -1,
+              "dice": {
+                "n": 0,
+                "sides": 10,
+                "plus": 3
+              }
+            }
+          }
+        ],
+        "options": [
+          {
+            "id": "dr-5",
+            "label": "Ouvrir une Faille du Warp",
+            "dr": 5,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "zone",
+                    "shape": "disc",
+                    "radiusMeters": {
+                      "bonusOf": "force-mentale"
+                    },
+                    "perRound": [
+                      {
+                        "op": "phenomene",
+                        "pose": {
+                          "id": "faille-du-warp",
+                          "dr": {
+                            "parTranche": 2,
+                            "of": {
+                              "sum": [
+                                {
+                                  "dice": {
+                                    "n": 1,
+                                    "sides": 10
+                                  }
+                                },
+                                1
+                              ]
+                            }
+                          }
+                        },
+                        "durationRounds": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "options": [
+          {
+            "id": "dr-8-bete",
+            "label": "Ouvrir un Portail magique (Bête)",
+            "dr": 8,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "zone",
+                    "shape": "disc",
+                    "radiusMeters": {
+                      "bonusOf": "force-mentale"
+                    },
+                    "perRound": [
+                      {
+                        "op": "phenomene",
+                        "pose": {
+                          "id": "portail-magique",
+                          "winds": [
+                            "bete",
+                            "haute-magie"
+                          ],
+                          "dr": {
+                            "parTranche": 2,
+                            "of": {
+                              "sum": [
+                                {
+                                  "dice": {
+                                    "n": 1,
+                                    "sides": 10
+                                  }
+                                },
+                                1
+                              ]
+                            }
+                          }
+                        },
+                        "durationRounds": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "dr-8-cieux",
+            "label": "Ouvrir un Portail magique (Cieux)",
+            "dr": 8,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "zone",
+                    "shape": "disc",
+                    "radiusMeters": {
+                      "bonusOf": "force-mentale"
+                    },
+                    "perRound": [
+                      {
+                        "op": "phenomene",
+                        "pose": {
+                          "id": "portail-magique",
+                          "winds": [
+                            "cieux",
+                            "haute-magie"
+                          ],
+                          "dr": {
+                            "parTranche": 2,
+                            "of": {
+                              "sum": [
+                                {
+                                  "dice": {
+                                    "n": 1,
+                                    "sides": 10
+                                  }
+                                },
+                                1
+                              ]
+                            }
+                          }
+                        },
+                        "durationRounds": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "dr-8-feu",
+            "label": "Ouvrir un Portail magique (Feu)",
+            "dr": 8,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "zone",
+                    "shape": "disc",
+                    "radiusMeters": {
+                      "bonusOf": "force-mentale"
+                    },
+                    "perRound": [
+                      {
+                        "op": "phenomene",
+                        "pose": {
+                          "id": "portail-magique",
+                          "winds": [
+                            "feu",
+                            "haute-magie"
+                          ],
+                          "dr": {
+                            "parTranche": 2,
+                            "of": {
+                              "sum": [
+                                {
+                                  "dice": {
+                                    "n": 1,
+                                    "sides": 10
+                                  }
+                                },
+                                1
+                              ]
+                            }
+                          }
+                        },
+                        "durationRounds": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "dr-8-lumiere",
+            "label": "Ouvrir un Portail magique (Lumière)",
+            "dr": 8,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "zone",
+                    "shape": "disc",
+                    "radiusMeters": {
+                      "bonusOf": "force-mentale"
+                    },
+                    "perRound": [
+                      {
+                        "op": "phenomene",
+                        "pose": {
+                          "id": "portail-magique",
+                          "winds": [
+                            "lumiere",
+                            "haute-magie"
+                          ],
+                          "dr": {
+                            "parTranche": 2,
+                            "of": {
+                              "sum": [
+                                {
+                                  "dice": {
+                                    "n": 1,
+                                    "sides": 10
+                                  }
+                                },
+                                1
+                              ]
+                            }
+                          }
+                        },
+                        "durationRounds": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "dr-8-metal",
+            "label": "Ouvrir un Portail magique (Métal)",
+            "dr": 8,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "zone",
+                    "shape": "disc",
+                    "radiusMeters": {
+                      "bonusOf": "force-mentale"
+                    },
+                    "perRound": [
+                      {
+                        "op": "phenomene",
+                        "pose": {
+                          "id": "portail-magique",
+                          "winds": [
+                            "metal",
+                            "haute-magie"
+                          ],
+                          "dr": {
+                            "parTranche": 2,
+                            "of": {
+                              "sum": [
+                                {
+                                  "dice": {
+                                    "n": 1,
+                                    "sides": 10
+                                  }
+                                },
+                                1
+                              ]
+                            }
+                          }
+                        },
+                        "durationRounds": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "dr-8-mort",
+            "label": "Ouvrir un Portail magique (Mort)",
+            "dr": 8,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "zone",
+                    "shape": "disc",
+                    "radiusMeters": {
+                      "bonusOf": "force-mentale"
+                    },
+                    "perRound": [
+                      {
+                        "op": "phenomene",
+                        "pose": {
+                          "id": "portail-magique",
+                          "winds": [
+                            "mort",
+                            "haute-magie"
+                          ],
+                          "dr": {
+                            "parTranche": 2,
+                            "of": {
+                              "sum": [
+                                {
+                                  "dice": {
+                                    "n": 1,
+                                    "sides": 10
+                                  }
+                                },
+                                1
+                              ]
+                            }
+                          }
+                        },
+                        "durationRounds": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "dr-8-ombres",
+            "label": "Ouvrir un Portail magique (Ombres)",
+            "dr": 8,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "zone",
+                    "shape": "disc",
+                    "radiusMeters": {
+                      "bonusOf": "force-mentale"
+                    },
+                    "perRound": [
+                      {
+                        "op": "phenomene",
+                        "pose": {
+                          "id": "portail-magique",
+                          "winds": [
+                            "ombres",
+                            "haute-magie"
+                          ],
+                          "dr": {
+                            "parTranche": 2,
+                            "of": {
+                              "sum": [
+                                {
+                                  "dice": {
+                                    "n": 1,
+                                    "sides": 10
+                                  }
+                                },
+                                1
+                              ]
+                            }
+                          }
+                        },
+                        "durationRounds": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "dr-8-vie",
+            "label": "Ouvrir un Portail magique (Vie)",
+            "dr": 8,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "zone",
+                    "shape": "disc",
+                    "radiusMeters": {
+                      "bonusOf": "force-mentale"
+                    },
+                    "perRound": [
+                      {
+                        "op": "phenomene",
+                        "pose": {
+                          "id": "portail-magique",
+                          "winds": [
+                            "vie",
+                            "haute-magie"
+                          ],
+                          "dr": {
+                            "parTranche": 2,
+                            "of": {
+                              "sum": [
+                                {
+                                  "dice": {
+                                    "n": 1,
+                                    "sides": 10
+                                  }
+                                },
+                                1
+                              ]
+                            }
+                          }
+                        },
+                        "durationRounds": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "maison": "La Faille du Warp et le Portail magique s’ouvrent sur le lanceur, et un lancer n’ouvre que l’un des deux. Chaque lanceur à portée tire son propre bonus. Lectures révisables.",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "42",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "duration-willpower-bonus-rounds",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "overcasting",
+          "finSecOcc": 2,
+          "b1": 1,
+          "sum": "9fcd91aeec340b7d"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 86,
+      "note": "HEPG 42 l.37"
+    }
+  },
+  {
+    "id": "malediction-d-attraction",
+    "type": "spells",
+    "label": "Malédiction d’attraction",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Haute Magie",
+    "domainId": {
+      "id": "haute-magie"
+    },
+    "cn": 5,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "area",
+      "span": "diameter",
+      "meters": {
+        "bonusOf": "capacite-de-tir"
+      }
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "freeReroll",
+            "contreLui": "distance"
+          }
+        ]
+      }
+    },
+    "surincantation": [
+      {
+        "options": [
+          {
+            "id": "dr-4",
+            "label": "Boucliers sans effet contre les tirs",
+            "dr": 4,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "incomingAttackMod",
+                    "mode": "distance",
+                    "amount": 0,
+                    "bouclierSansEffet": true
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "dr-6",
+            "label": "Localisation des tirs au choix, sur un Test",
+            "dr": 6,
+            "epreuve": {
+              "test": {
+                "characteristic": "capacite-de-tir",
+                "difficulty": "intermediaire"
+              },
+              "effects": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "incomingAttackMod",
+                      "mode": "distance",
+                      "amount": 0,
+                      "localisationAuChoix": true
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "42",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "duration-willpower-bonus-rounds",
+          "secOcc": 2,
+          "b0": 0,
+          "finSec": "overcasting",
+          "finSecOcc": 3,
+          "b1": 0,
+          "sum": "2d20a7d678b8dfad"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 86,
+      "note": "HEPG 42 l.55"
+    }
+  },
+  {
+    "id": "blocage",
+    "type": "spells",
+    "label": "Blocage",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Haute Magie",
+    "domainId": {
+      "id": "haute-magie"
+    },
+    "cn": 5,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "times": {
+          "of": {
+            "charOf": "endurance"
+          },
+          "factor": 0.5
+        }
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "minutes"
+    },
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "suspendreLObjet",
+            "auChoix": true
+          }
+        ]
+      }
+    },
+    "surincantation": [
+      {
+        "prix": [
+          {
+            "op": "jauge",
+            "jauge": {
+              "id": "yenlui"
+            },
+            "delta": {
+              "sign": 1,
+              "dice": {
+                "n": 0,
+                "sides": 10,
+                "plus": 1
+              }
+            }
+          }
+        ],
+        "options": [
+          {
+            "id": "dr-6",
+            "label": "Sites de magie neutralisés",
+            "dr": 6,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "phenomene",
+                    "auLieu": true,
+                    "neutralise": [
+                      "pierre-gardienne-attraction",
+                      "pierre-gardienne-refraction",
+                      "pierre-gardienne-attenuation",
+                      "pierre-gardienne-isolation",
+                      "pierre-gardienne-amplification",
+                      "cercle-d-oghams",
+                      "jonction-tellurique"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "dr-9",
+            "label": "Flux magique sans maître",
+            "dr": 9,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "The property of an Arcane Fulcrum that enables control of Magical Flux is negated"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "42",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "duration-willpower-bonus-minutes",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "f56888ac93dce4fd"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 87,
+      "note": "HEPG 42 l.71"
+    }
+  },
+  {
+    "id": "conflagration",
+    "type": "spells",
+    "label": "Conflagration",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Haute Magie",
+    "domainId": {
+      "id": "haute-magie"
+    },
+    "cn": 10,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "area",
+      "span": "diameter",
+      "meters": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "missile": true,
+    "damage": 5,
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "en-flammes"
+                }
+              },
+              {
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onRoundStart",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "wounds",
+                            "amount": {
+                              "sum": [
+                                5,
+                                {
+                                  "bonusOf": "force-mentale"
+                                }
+                              ]
+                            },
+                            "perSL": {
+                              "every": 1,
+                              "amount": 1,
+                              "de": "incantation"
+                            },
+                            "ignoreTB": false,
+                            "ignoreAP": false,
+                            "localisationAuHasard": true
+                          },
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "en-flammes"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "op": "narrative",
+                "text": "Effects can be voided by full immersion in water or sand."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "surincantation": [
+      {
+        "prix": [
+          {
+            "op": "jauge",
+            "jauge": {
+              "id": "yenlui"
+            },
+            "delta": {
+              "sign": -1,
+              "dice": {
+                "n": 0,
+                "sides": 10,
+                "plus": 1
+              }
+            }
+          }
+        ],
+        "options": [
+          {
+            "id": "dr-5",
+            "label": "Dégâts croissants",
+            "dr": 5,
+            "remplace": true,
+            "effects": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "en-flammes"
+                        }
+                      },
+                      {
+                        "op": "effetsDeclenches",
+                        "degatsParRound": 1,
+                        "effects": [
+                          {
+                            "trigger": "onRoundStart",
+                            "on": "soi",
+                            "flow": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "wounds",
+                                    "amount": {
+                                      "sum": [
+                                        5,
+                                        {
+                                          "bonusOf": "force-mentale"
+                                        }
+                                      ]
+                                    },
+                                    "perSL": {
+                                      "every": 1,
+                                      "amount": 1,
+                                      "de": "incantation"
+                                    },
+                                    "ignoreTB": false,
+                                    "ignoreAP": false,
+                                    "localisationAuHasard": true
+                                  },
+                                  {
+                                    "op": "condition",
+                                    "id": {
+                                      "id": "en-flammes"
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "op": "narrative",
+                        "text": "Effects can be voided by full immersion in water or sand."
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "options": [
+          {
+            "id": "dr-8",
+            "label": "Alliés épargnés sur un Test",
+            "dr": 8,
+            "epreuve": {
+              "test": {
+                "characteristic": "capacite-de-combat",
+                "difficulty": "intermediaire"
+              },
+              "sort": {
+                "target": {
+                  "kind": "area",
+                  "span": "diameter",
+                  "meters": {
+                    "bonusOf": "force-mentale"
+                  },
+                  "affects": {
+                    "kind": "not",
+                    "of": {
+                      "kind": "any",
+                      "of": [
+                        {
+                          "kind": "relation",
+                          "who": "target",
+                          "is": "soi"
+                        },
+                        {
+                          "kind": "relation",
+                          "who": "target",
+                          "is": "allie"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "42",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "duration-willpower-bonus-rounds",
+          "secOcc": 3,
+          "b0": 0,
+          "finSec": "overcasting",
+          "finSecOcc": 4,
+          "b1": 0,
+          "sum": "0e15645994f294cc"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 87,
+      "note": "HEPG 42 l.97"
+    }
+  },
+  {
+    "id": "fortune-capricieuse",
+    "type": "spells",
+    "label": "Fortune capricieuse",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Haute Magie",
+    "domainId": {
+      "id": "haute-magie"
+    },
+    "cn": 6,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "sociabilite"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "sociabilite"
+      }
+    },
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "castPenalty",
+            "doublesImparfaits": "mineure",
+            "rounds": {
+              "bonusOf": "sociabilite"
+            }
+          },
+          {
+            "op": "castPenalty",
+            "doublesRates": "dissipation",
+            "rounds": {
+              "bonusOf": "sociabilite"
+            }
+          }
+        ]
+      }
+    },
+    "surincantation": [
+      {
+        "options": [
+          {
+            "id": "dr-4",
+            "label": "Doubles : ses autres Actions échouent",
+            "dr": 4,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "castPenalty",
+                    "doublesRates": "horsMagie",
+                    "rounds": {
+                      "bonusOf": "sociabilite"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "prix": [
+          {
+            "op": "jauge",
+            "jauge": {
+              "id": "yenlui"
+            },
+            "delta": {
+              "sign": -1,
+              "dice": {
+                "n": 0,
+                "sides": 10,
+                "plus": 1
+              }
+            }
+          }
+        ],
+        "options": [
+          {
+            "id": "dr-6",
+            "label": "Doubles : Incantation Imparfaite Majeure",
+            "dr": 6,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "castPenalty",
+                    "doublesImparfaits": "majeure",
+                    "rounds": {
+                      "bonusOf": "sociabilite"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "42",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "duration-fellowship-bonus-rounds",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "461ba9871df5ac10"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 87,
+      "note": "HEPG 42 l.113"
+    }
+  },
+  {
+    "id": "mirage-de-teclis",
+    "type": "spells",
+    "label": "Mirage de Teclis",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Haute Magie",
+    "domainId": {
+      "id": "haute-magie"
+    },
+    "cn": 7,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "area",
+      "span": "diameter",
+      "meters": {
+        "bonusOf": "intelligence"
+      }
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "intelligence"
+      }
+    },
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "effetsDeclenches",
+            "effects": [
+              {
+                "trigger": "onTurnStart",
+                "on": "soi",
+                "flow": {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "orientation"
+                    },
+                    "difficulty": "tresDifficile",
+                    "menace": "magie"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "rollTable",
+                          "table": {
+                            "id": "errance"
+                          }
+                        },
+                        {
+                          "op": "loseTurn"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "op": "narrative",
+            "text": "If a target fails 3 Tests, you may control their direction for the remainder of the spell's duration by passing an **Average (+20) Leadership** Test. Every time you want to change a target's movement direction, you must pass a new Leadership Test."
+          }
+        ]
+      }
+    },
+    "surincantation": [
+      {
+        "prix": [
+          {
+            "op": "jauge",
+            "jauge": {
+              "id": "yenlui"
+            },
+            "delta": {
+              "sign": -1,
+              "dice": {
+                "n": 0,
+                "sides": 10,
+                "plus": 1
+              }
+            }
+          }
+        ],
+        "options": [
+          {
+            "id": "dr-3",
+            "label": "Des heures pour qui échoue trois fois",
+            "dr": 3,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "The spell's effects last for Intelligence Bonus hours for targets who fail three Navigation Tests."
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "options": [
+          {
+            "id": "dr-6",
+            "label": "Alliés épargnés sur un Test",
+            "dr": 6,
+            "epreuve": {
+              "test": {
+                "characteristic": "agilite",
+                "difficulty": "intermediaire"
+              },
+              "sort": {
+                "target": {
+                  "kind": "area",
+                  "span": "diameter",
+                  "meters": {
+                    "bonusOf": "intelligence"
+                  },
+                  "affects": {
+                    "kind": "not",
+                    "of": {
+                      "kind": "any",
+                      "of": [
+                        {
+                          "kind": "relation",
+                          "who": "target",
+                          "is": "soi"
+                        },
+                        {
+                          "kind": "relation",
+                          "who": "target",
+                          "is": "allie"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "42",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "duration-intelligence-bonus-rounds",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "2950dff6c516ee85"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 88,
+      "note": "HEPG 42 l.127"
+    }
+  },
+  {
+    "id": "grand-bannissement",
+    "type": "spells",
+    "label": "Grand bannissement",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Haute Magie",
+    "domainId": {
+      "id": "haute-magie"
+    },
+    "cn": 14,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "area",
+      "span": "diameter",
+      "meters": {
+        "times": {
+          "of": {
+            "charOf": "force-mentale"
+          },
+          "factor": 0.5
+        }
+      }
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": 1
+    },
+    "missile": true,
+    "damage": 8,
+    "missileContre": {
+      "kind": "any",
+      "of": [
+        {
+          "kind": "has",
+          "who": "target",
+          "what": "trait",
+          "ref": {
+            "id": "demoniaque"
+          }
+        },
+        {
+          "kind": "has",
+          "who": "target",
+          "what": "trait",
+          "ref": {
+            "id": "mort-vivant"
+          }
+        }
+      ]
+    },
+    "degatsContre": [
+      {
+        "contre": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "has",
+              "who": "target",
+              "what": "trait",
+              "ref": {
+                "id": "instable"
+              }
+            },
+            {
+              "kind": "compare",
+              "subject": {
+                "who": "target",
+                "field": "size"
+              },
+              "op": ">=",
+              "value": 4
+            }
+          ]
+        },
+        "damage": 30
+      },
+      {
+        "contre": {
+          "kind": "has",
+          "who": "target",
+          "what": "trait",
+          "ref": {
+            "id": "instable"
+          }
+        },
+        "damage": 16
+      },
+      {
+        "contre": {
+          "kind": "compare",
+          "subject": {
+            "who": "target",
+            "field": "size"
+          },
+          "op": ">=",
+          "value": 4
+        },
+        "damage": 15
+      }
+    ],
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "testMod",
+                "amount": 0,
+                "contexte": "dissipation",
+                "perSL": {
+                  "every": 1,
+                  "amount": 10,
+                  "de": "option"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "dissiper",
+                "sorts": "tous",
+                "domaines": [
+                  "sorcellerie",
+                  "demonologie",
+                  "necromancie",
+                  "dhar"
+                ],
+                "chaos": true,
+                "essai": true
+              }
+            ]
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "Daemons destroyed by this spell cannot be resummoned for 1,001 days. Destroyed Undead can never be resummoned."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "surincantation": [
+      {
+        "options": [
+          {
+            "id": "dr-4",
+            "label": "Objets maudits sans pouvoir, sur un Test",
+            "dr": 4,
+            "epreuve": {
+              "test": {
+                "characteristic": "sociabilite",
+                "difficulty": "accessible"
+              },
+              "effects": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "suspendreLObjet",
+                      "magiques": true,
+                      "qualites": [
+                        "maudit"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "prix": [
+          {
+            "op": "jauge",
+            "jauge": {
+              "id": "yenlui"
+            },
+            "delta": {
+              "sign": 1,
+              "dice": {
+                "n": 0,
+                "sides": 10,
+                "plus": 1
+              }
+            }
+          }
+        ],
+        "options": [
+          {
+            "id": "dr-7",
+            "label": "Dégâts de 15, de 30 contre les Grandes créatures",
+            "dr": 7,
+            "sort": {
+              "damage": 15,
+              "degatsContre": [
+                {
+                  "contre": {
+                    "kind": "all",
+                    "of": [
+                      {
+                        "kind": "has",
+                        "who": "target",
+                        "what": "trait",
+                        "ref": {
+                          "id": "instable"
+                        }
+                      },
+                      {
+                        "kind": "compare",
+                        "subject": {
+                          "who": "target",
+                          "field": "size"
+                        },
+                        "op": ">=",
+                        "value": 4
+                      }
+                    ]
+                  },
+                  "damage": 60
+                },
+                {
+                  "contre": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "trait",
+                    "ref": {
+                      "id": "instable"
+                    }
+                  },
+                  "damage": 30
+                },
+                {
+                  "contre": {
+                    "kind": "compare",
+                    "subject": {
+                      "who": "target",
+                      "field": "size"
+                    },
+                    "op": ">=",
+                    "value": 4
+                  },
+                  "damage": 30
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "maison": "Le livre double les Dégâts contre une créature Instable : le nombre que donne le sort, avant le DR et le Bonus de Force Mentale. Lecture révisable.",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "42",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "duration-1-round",
+          "secOcc": 2,
+          "b0": 0,
+          "b1": 1,
+          "sum": "d9a6b0344c4acd89"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 88,
+      "note": "HEPG 42 l.141"
+    }
+  },
+  {
+    "id": "main-de-gloire",
+    "type": "spells",
+    "label": "Main de gloire",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Haute Magie",
+    "domainId": {
+      "id": "haute-magie"
+    },
+    "cn": 4,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "area",
+      "span": "diameter",
+      "meters": {
+        "bonusOf": "sociabilite"
+      },
+      "affects": {
+        "kind": "any",
+        "of": [
+          {
+            "kind": "relation",
+            "who": "target",
+            "is": "soi"
+          },
+          {
+            "kind": "relation",
+            "who": "target",
+            "is": "allie"
+          }
+        ]
+      }
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": 1
+    },
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "charMod",
+            "characteristic": "capacite-de-combat",
+            "mod": 0,
+            "tirage": {
+              "tire": "gloire",
+              "de": {
+                "dice": {
+                  "n": 3,
+                  "sides": 10
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "surincantation": [
+      {
+        "options": [
+          {
+            "id": "forme-capacite-de-tir",
+            "label": "Capacité de Tir",
+            "dr": 0,
+            "remplace": true,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "charMod",
+                    "characteristic": "capacite-de-tir",
+                    "mod": 0,
+                    "tirage": {
+                      "tire": "gloire",
+                      "de": {
+                        "dice": {
+                          "n": 3,
+                          "sides": 10
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "forme-force",
+            "label": "Force",
+            "dr": 0,
+            "remplace": true,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "charMod",
+                    "characteristic": "force",
+                    "mod": 0,
+                    "tirage": {
+                      "tire": "gloire",
+                      "de": {
+                        "dice": {
+                          "n": 3,
+                          "sides": 10
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "op": "attrMod",
+                    "attr": "wounds",
+                    "mod": 0,
+                    "auTotal": true
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "forme-endurance",
+            "label": "Endurance",
+            "dr": 0,
+            "remplace": true,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "charMod",
+                    "characteristic": "endurance",
+                    "mod": 0,
+                    "tirage": {
+                      "tire": "gloire",
+                      "de": {
+                        "dice": {
+                          "n": 3,
+                          "sides": 10
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "op": "attrMod",
+                    "attr": "wounds",
+                    "mod": 0,
+                    "auTotal": true
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "forme-initiative",
+            "label": "Initiative",
+            "dr": 0,
+            "remplace": true,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "charMod",
+                    "characteristic": "initiative",
+                    "mod": 0,
+                    "tirage": {
+                      "tire": "gloire",
+                      "de": {
+                        "dice": {
+                          "n": 3,
+                          "sides": 10
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "forme-agilite",
+            "label": "Agilité",
+            "dr": 0,
+            "remplace": true,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "charMod",
+                    "characteristic": "agilite",
+                    "mod": 0,
+                    "tirage": {
+                      "tire": "gloire",
+                      "de": {
+                        "dice": {
+                          "n": 3,
+                          "sides": 10
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "forme-mouvement",
+            "label": "Mouvement",
+            "dr": 0,
+            "remplace": true,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "moveMod",
+                    "mod": 2
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "dr-3",
+            "label": "Brisé retiré",
+            "dr": 3,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "removeCondition",
+                    "id": {
+                      "id": "brise"
+                    },
+                    "all": true
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "dr-6",
+            "label": "Les six Caractéristiques et le Mouvement",
+            "dr": 6,
+            "remplace": true,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "charMod",
+                    "characteristic": "capacite-de-combat",
+                    "mod": 0,
+                    "tirage": {
+                      "tire": "gloire",
+                      "de": {
+                        "dice": {
+                          "n": 3,
+                          "sides": 10
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "op": "charMod",
+                    "characteristic": "capacite-de-tir",
+                    "mod": 0,
+                    "tirage": {
+                      "tire": "gloire"
+                    }
+                  },
+                  {
+                    "op": "charMod",
+                    "characteristic": "force",
+                    "mod": 0,
+                    "tirage": {
+                      "tire": "gloire"
+                    }
+                  },
+                  {
+                    "op": "charMod",
+                    "characteristic": "endurance",
+                    "mod": 0,
+                    "tirage": {
+                      "tire": "gloire"
+                    }
+                  },
+                  {
+                    "op": "charMod",
+                    "characteristic": "initiative",
+                    "mod": 0,
+                    "tirage": {
+                      "tire": "gloire"
+                    }
+                  },
+                  {
+                    "op": "charMod",
+                    "characteristic": "agilite",
+                    "mod": 0,
+                    "tirage": {
+                      "tire": "gloire"
+                    }
+                  },
+                  {
+                    "op": "attrMod",
+                    "attr": "wounds",
+                    "mod": 0,
+                    "auTotal": true
+                  },
+                  {
+                    "op": "moveMod",
+                    "mod": 2
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "prix": [
+          {
+            "op": "jauge",
+            "jauge": {
+              "id": "yenlui"
+            },
+            "delta": {
+              "sign": 1,
+              "dice": {
+                "n": 0,
+                "sides": 10,
+                "plus": 1
+              }
+            }
+          }
+        ],
+        "options": [
+          {
+            "id": "dr-8",
+            "label": "Brisé et Exténué retirés, soin et Immunité Psychologique",
+            "dr": 8,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "removeCondition",
+                    "id": {
+                      "id": "brise"
+                    },
+                    "all": true
+                  },
+                  {
+                    "op": "removeCondition",
+                    "id": {
+                      "id": "extenue"
+                    },
+                    "all": true
+                  },
+                  {
+                    "op": "heal",
+                    "amount": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10
+                      }
+                    }
+                  },
+                  {
+                    "op": "grantTrait",
+                    "trait": {
+                      "id": "immunite-psychologique"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "maison": "L’option à +6 DR écrit « les quatre Caractéristiques » là où le sort en nomme six : les six. Lecture révisable.",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "42",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "duration-1-round",
+          "secOcc": 3,
+          "b0": 0,
+          "finSec": "overcasting",
+          "finSecOcc": 5,
+          "b1": 0,
+          "sum": "7245dc7ac3c5abcd"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 88,
+      "note": "HEPG 42 l.155"
+    }
+  },
+  {
+    "id": "oeil-invisible",
+    "type": "spells",
+    "label": "Œil invisible",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Haute Magie",
+    "domainId": {
+      "id": "haute-magie"
+    },
+    "cn": 4,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "bonusOf": "intelligence"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "special",
+      "text": "Spéciale"
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "intelligence"
+      },
+      "unit": "hours"
+    },
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "narrative",
+            "text": "You create an invisible floating eyeball that moves at your command."
+          },
+          {
+            "op": "narrative",
+            "text": "You see through the eye using its abilities instead of your own, but while the spell is active, your body is in a trance-like state."
+          },
+          {
+            "op": "narrative",
+            "text": "If the invisible eye is detected, it can be destroyed upon suffering 3 Damage."
+          }
+        ]
+      }
+    },
+    "surincantation": [
+      {
+        "options": [
+          {
+            "id": "dr-4",
+            "label": "Sens magiques de l’œil",
+            "dr": 4,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "The eye gains *Magical Sense*, *Second Sight*, and *Dark Vision*."
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "dr-8",
+            "label": "Portée d’Intelligence miles",
+            "dr": 8,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "The spell's Range is increased to Intelligence miles."
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "42",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "duration-intelligence-bonus-hours",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "overcasting",
+          "finSecOcc": 6,
+          "b1": 0,
+          "sum": "67875f3e136ff24d"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 88,
+      "note": "HEPG 42 l.171"
+    }
+  },
+  {
+    "id": "extinction-d-ame",
+    "type": "spells",
+    "label": "Extinction d’âme",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Haute Magie",
+    "domainId": {
+      "id": "haute-magie"
+    },
+    "cn": 7,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "times": {
+          "of": {
+            "charOf": "force-mentale"
+          },
+          "factor": 0.5
+        }
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "area",
+      "span": "diameter",
+      "meters": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "missile": true,
+    "damage": 6,
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "narrative",
+            "text": "Targets slain by this spell cannot manifest as Ghosts, nor can their souls be bound into leylines, Power Stones, Tree Kin, or similar vessels."
+          }
+        ]
+      }
+    },
+    "surincantation": [
+      {
+        "options": [
+          {
+            "id": "dr-3",
+            "label": "Corps en poussière",
+            "dr": 3,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "The bodies of targets who are killed crumble to dust."
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "prix": [
+          {
+            "op": "jauge",
+            "jauge": {
+              "id": "yenlui"
+            },
+            "delta": {
+              "sign": -1,
+              "dice": {
+                "n": 0,
+                "sides": 10,
+                "plus": 1
+              }
+            }
+          }
+        ],
+        "options": [
+          {
+            "id": "dr-7",
+            "label": "La fureur de Khaine",
+            "dr": 7,
+            "sort": {
+              "range": {
+                "kind": "distance",
+                "value": {
+                  "charOf": "force-mentale"
+                },
+                "unit": "m"
+              },
+              "target": {
+                "kind": "area",
+                "span": "diameter",
+                "meters": {
+                  "times": {
+                    "of": {
+                      "bonusOf": "force-mentale"
+                    },
+                    "factor": 2
+                  }
+                }
+              },
+              "damage": 11
+            }
+          }
+        ]
+      }
+    ],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "42",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "duration-instant",
+          "secOcc": 2,
+          "b0": 0,
+          "b1": 1,
+          "sum": "773a2272f8b56c87"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 89,
+      "note": "HEPG 42 l.201"
+    }
+  },
+  {
+    "id": "tempete",
+    "type": "spells",
+    "label": "Tempête",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Haute Magie",
+    "domainId": {
+      "id": "haute-magie"
+    },
+    "cn": 8,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "area",
+      "span": "diameter",
+      "meters": {
+        "times": {
+          "of": {
+            "bonusOf": "force-mentale"
+          },
+          "factor": 2
+        }
+      }
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": 1
+    },
+    "missile": true,
+    "damage": 4,
+    "degatsContre": [
+      {
+        "contre": {
+          "kind": "has",
+          "who": "target",
+          "what": "trait",
+          "ref": {
+            "id": "vol"
+          }
+        },
+        "damage": 5
+      }
+    ],
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "athletisme"
+            },
+            "difficulty": "accessible",
+            "menace": "magie",
+            "bonusSL": [
+              {
+                "when": {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "trait",
+                  "ref": {
+                    "id": "vol"
+                  }
+                },
+                "dr": -1
+              }
+            ]
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "charMod",
+                  "characteristic": "capacite-de-combat",
+                  "mod": -20
+                },
+                {
+                  "op": "charMod",
+                  "characteristic": "capacite-de-tir",
+                  "mod": -20
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "zone",
+                "shape": "disc",
+                "mouvement": {
+                  "table": {
+                    "id": "vdm-mouvements-du-vortex"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "surincantation": [
+      {
+        "options": [
+          {
+            "id": "dr-4",
+            "label": "Se mouvoir sur un Test, tirs à −30",
+            "dr": 4,
+            "effects": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "calme"
+                    },
+                    "difficulty": "intermediaire",
+                    "menace": "magie"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "sequence",
+                    "etapes": [
+                      {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "loseTurn",
+                              "what": "movement"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "trait",
+                          "ref": {
+                            "id": "vol"
+                          }
+                        },
+                        "alors": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "narrative",
+                                "text": "Flying targets that fail this Test immediately fall at a speed of 50 yards per Round."
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "testMod",
+                        "amount": -30,
+                        "characteristic": "capacite-de-tir"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "dr-5",
+            "label": "Bâtiments et machines de guerre frappés",
+            "dr": 5,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "every Round the tempest inflicts a *magic missile* hit with Damage +15 against buildings and war machines within the Area of Effect."
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "dr-8",
+            "label": "Alliés épargnés sur un Test",
+            "dr": 8,
+            "epreuve": {
+              "test": {
+                "characteristic": "initiative",
+                "difficulty": "intermediaire"
+              },
+              "sort": {
+                "target": {
+                  "kind": "area",
+                  "span": "diameter",
+                  "meters": {
+                    "times": {
+                      "of": {
+                        "bonusOf": "force-mentale"
+                      },
+                      "factor": 2
+                    }
+                  },
+                  "affects": {
+                    "kind": "not",
+                    "of": {
+                      "kind": "any",
+                      "of": [
+                        {
+                          "kind": "relation",
+                          "who": "target",
+                          "is": "soi"
+                        },
+                        {
+                          "kind": "relation",
+                          "who": "target",
+                          "is": "allie"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "42",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "duration-1-round",
+          "secOcc": 5,
+          "b0": 0,
+          "b1": 2,
+          "sum": "4c7076da41118e41"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 89,
+      "note": "HEPG 42 l.215"
+    }
+  },
+  {
+    "id": "main-verte",
+    "type": "spells",
+    "label": "Main verte",
+    "family": "mineure",
+    "ecole": "Magie mineure",
+    "subType": null,
+    "cn": 0,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "area",
+      "span": "diameter",
+      "meters": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "narrative",
+            "text": "Living plants will eventually grow to their maximum sizes and productivities at their natural speeds, even if the growing conditions are poor. Dead plants return to life within a day, at their previous living states."
+          }
+        ]
+      }
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "36",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "duration-instant",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "c97331e31b704b70"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 80,
+      "note": "HEPG 36 l.31"
+    }
+  },
+  {
+    "id": "enchanter-une-plante",
+    "type": "spells",
+    "label": "Enchanter une plante",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": null,
+    "vents": [
+      "vie",
+      "metal"
+    ],
+    "cn": 4,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "special",
+      "text": "1 plante"
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "narrative",
+            "text": "You imbue a non-magical plant with a permanent magical property. Each plant can have only one enchantment, and enchantments can be Dispelled."
+          }
+        ]
+      }
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "37",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "winds-ghyran-chamon",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "59567002ff1664bf"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 81,
+      "note": "HEPG 37 l.13"
     }
   }
 ]

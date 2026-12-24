@@ -201,7 +201,7 @@ import { costPerEnc } from '../../engine/harvest';
 import { harvestProfileFor } from '../recolteDeLaCreature';
 import { formatMoney, fromBrass, libelleDuStatut, memeStatut, priceToMoney, type Money } from '../../engine/money';
 import { libelleDePeriode } from './triggerLabels';
-import { passiveSection, effectsSection, careerGrantSection, spellFlowSection, surincantationSection } from './describe';
+import { passiveSection, effectsSection, careerGrantSection, degatsContreDits, spellFlowSection, surincantationSection } from './describe';
 import { facesDeLaTable, opRows, tableRows } from './opRows';
 import {
   humanizeCastBonus,
@@ -1403,6 +1403,7 @@ function faitsDeLaTouche(s: SortDuCodex, cat: Catalogue): (CodexFact | null)[] {
   const { missileContre, voisins, impactDiffere: impact, breathAttack: souffle } = s;
   return [
     fact(tr('codex.fiche.projectileContre'), missileContre ? humanizeCondition(missileContre, ETATS_DU_CODEX, false, cat) : null),
+    fact(tr('codex.fiche.degatsContre'), s.degatsContre ? degatsContreDits(s.degatsContre, ETATS_DU_CODEX, cat) : null),
     fact(tr('codex.fiche.autresCiblesDeLaZone'), voisins ? tr('codex.fiche.degatsDrBfm', { v: `${voisins.damage} + `, v2: mentionDesPAIgnores(voisins.bypass), v3: '' }) : null),
     fact(tr('codex.fiche.localisationFrappee'), s.localisationAuChoix ? tr('codex.fiche.auChoixDuLanceur') : null),
     fact(tr('codex.fiche.objetVise'), s.cibleObjet ? valeurFR('spells.json', 'cibleObjet', s.cibleObjet) : null),

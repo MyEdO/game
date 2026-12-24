@@ -58,22 +58,23 @@ const vaut = (quand: RangeeDeChiffres['quand'], roll: number, reussi: boolean): 
   return String(roll % 100).padStart(2, '0').includes(String(quand.contient));
 };
 
-/** Une Imparfaite due par le dé, `zone` absente pour le seul lanceur. */
-export interface TirageDu { severite: Severite; zone?: ZoneDuContrecoup }
+/** Une Imparfaite due par le dé, `zone` absente pour le seul lanceur ; `sansRemede` : ni ingrédient, ni Talent, ni objet ne la
+ *  prévient. HEPG 42 l.123 */
+export interface TirageDu { severite: Severite; zone?: ZoneDuContrecoup; sansRemede?: true }
 
 /**
  * Ce que le dé d'un Test d'Incantation ou de Focalisation entraîne : les Imparfaites à tirer et les opérations à jouer.
  * `propre` : la sévérité due aux raisons du Test (Critique, Maladresse, échec d'une incantation focalisée) ; `composant` :
  * l'ingrédient est utilisé ; `porteurs` : les chiffres en jeu, dont chacun joue sa première rangée qui vaut (aucun sans
- * dé). Une rangée qui aggrave relève la première Mineure due, et ne tire la sienne qu'à défaut.
+ * dé) ; `impose` : celle qu'un effet du lanceur lie à ce double, à la place de la moindre. Une rangée qui aggrave relève la première Mineure due, et ne tire la sienne qu'à défaut.
  * LDB 46 l.89 ; LDB 49 l.5 ; VDM 02 l.157 ; EDOC 13 l.230-232, l.258 ; TOS 27 l.13
  */
 export function suitesDuDe(
-  test: { propre: Severite | null; roll: number; reussi: boolean; composant: boolean },
+  test: { propre: Severite | null; roll: number; reussi: boolean; composant: boolean; impose?: Severite },
   contrecoups: readonly ContrecoupDuDomaine[], porteurs: readonly PorteurDeChiffres[],
 ): { tirages: TirageDu[]; ops: { ops: GameOp[]; zone?: ZoneDuContrecoup; source: EffectSource }[] } {
   const due = test.propre ?? (test.composant ? undefined : contrecoups.find((x) => x.contrecoup.sansComposant)?.contrecoup.sansComposant);
-  const tirages: TirageDu[] = due ? [{ severite: due }] : [];
+  const tirages: TirageDu[] = test.impose ? [{ severite: due === 'majeure' ? due : test.impose, sansRemede: true }] : due ? [{ severite: due }] : [];
   const rangees = porteurs.flatMap(({ chiffres, source }) => {
     const rangee = chiffres.find((r) => vaut(r.quand, test.roll, test.reussi));
     return rangee ? [{ ...rangee, source }] : [];

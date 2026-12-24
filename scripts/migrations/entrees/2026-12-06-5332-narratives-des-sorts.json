@@ -12816,58 +12816,122 @@
                         "text": "Bête indomptée : Si elle échoue, sa pilosité corporelle pousse de façon drue et elle perd sa capacité à parler."
                       },
                       {
-                        "op": "rollTable",
-                        "die": {
-                          "n": 1,
-                          "sides": 10
-                        },
-                        "entries": [
+                        "op": "effetsDeclenches",
+                        "sansEcheance": true,
+                        "effects": [
                           {
-                            "min": 1,
-                            "max": 3,
-                            "ops": [
-                              {
-                                "op": "narrative",
-                                "text": "Bête indomptée : Distraite : La cible gratte sa fourrure, se cure le nez ou défèque."
-                              }
-                            ]
-                          },
-                          {
-                            "min": 4,
-                            "max": 6,
-                            "ops": [
-                              {
-                                "op": "narrative",
-                                "text": "Bête indomptée : Paniquée : La cible se déplace dans une direction aléatoire et sur son chemin se heurte aux obstacles ou attaque les créatures qui s'y trouvent."
-                              }
-                            ]
-                          },
-                          {
-                            "min": 7,
-                            "max": 9,
-                            "ops": [
-                              {
-                                "op": "narrative",
-                                "text": "Bête indomptée : Amicale : La cible se met à rire frénétiquement et court à quatre pattes ou danse en direction du personnage le plus proche."
-                              }
-                            ]
-                          },
-                          {
-                            "min": 10,
-                            "max": 10,
-                            "ops": [
-                              {
-                                "op": "grantTrait",
-                                "trait": {
-                                  "id": "peur",
-                                  "value": 1
+                            "trigger": "onTurnStart",
+                            "on": "soi",
+                            "flow": {
+                              "kind": "sequence",
+                              "etapes": [
+                                {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "rollTable",
+                                        "die": {
+                                          "n": 1,
+                                          "sides": 10
+                                        },
+                                        "entries": [
+                                          {
+                                            "min": 1,
+                                            "max": 3,
+                                            "ops": [
+                                              {
+                                                "op": "loseTurn"
+                                              },
+                                              {
+                                                "op": "narrative",
+                                                "text": "Bête indomptée : Distraite : La cible gratte sa fourrure, se cure le nez ou défèque."
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "min": 4,
+                                            "max": 6,
+                                            "ops": [
+                                              {
+                                                "op": "effetDurable",
+                                                "effet": "pris-de-panique",
+                                                "durationRounds": 1
+                                              },
+                                              {
+                                                "op": "narrative",
+                                                "text": "Bête indomptée : Paniquée : sur son chemin se heurte aux obstacles ou attaque les créatures qui s'y trouvent."
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "min": 7,
+                                            "max": 9,
+                                            "ops": [
+                                              {
+                                                "op": "loseTurn"
+                                              },
+                                              {
+                                                "op": "narrative",
+                                                "text": "Bête indomptée : Amicale : La cible se met à rire frénétiquement et court à quatre pattes ou danse en direction du personnage le plus proche."
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "min": 10,
+                                            "max": 10,
+                                            "ops": [
+                                              {
+                                                "op": "grantTrait",
+                                                "trait": {
+                                                  "id": "peur",
+                                                  "value": 1
+                                                },
+                                                "durationRounds": 1
+                                              },
+                                              {
+                                                "op": "loseTurn"
+                                              },
+                                              {
+                                                "op": "narrative",
+                                                "text": "Bête indomptée : Enragée : La cible libère un cri bestial et provoque la Peur (1) chez tous ceux qui l'entendent et qui n'ont pas le Talent Magie des Arcanes (Bête)."
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "kind": "si",
+                                  "condition": {
+                                    "kind": "effetDurable",
+                                    "id": "pris-de-panique"
+                                  },
+                                  "alors": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "rollTable",
+                                          "table": {
+                                            "id": "errance"
+                                          }
+                                        },
+                                        {
+                                          "op": "loseTurn"
+                                        }
+                                      ]
+                                    }
+                                  }
                                 }
-                              },
-                              {
-                                "op": "narrative",
-                                "text": "Bête indomptée : Enragée : La cible libère un cri bestial et provoque la Peur (1) chez tous ceux qui l'entendent et qui n'ont pas le Talent Magie des Arcanes (Bête)."
-                              }
-                            ]
+                              ]
+                            }
                           }
                         ]
                       }
@@ -15278,6 +15342,24 @@
             }
           },
           {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "damageArmour",
+                  "auHasard": {
+                    "parTranche": 1,
+                    "of": {
+                      "sl": "option"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
             "kind": "test",
             "test": {
               "skill": {
@@ -15288,35 +15370,43 @@
               "jeteur": "auteur"
             },
             "reussite": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "objetPerdu",
-                    "tirage": "auHasard",
-                    "magiques": true
-                  }
-                ]
+              "kind": "si",
+              "condition": {
+                "kind": "effetDurable",
+                "id": "objets-magiques-reveles"
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "objetPerdu",
+                      "tirage": "auChoix",
+                      "magiques": true
+                    }
+                  ]
+                }
+              },
+              "sinon": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "objetPerdu",
+                      "tirage": "auHasard",
+                      "magiques": true
+                    }
+                  ]
+                }
               }
             },
             "echec": {
               "kind": "sequence",
               "etapes": []
-            }
-          },
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "For every +1 SL, you can destroy 1 worn Armour Point (randomly determined) after dealing Damage."
-                }
-              ]
             }
           }
         ]

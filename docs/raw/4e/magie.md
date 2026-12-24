@@ -1197,7 +1197,7 @@ La Haute Magie s'apprend par la Carrière de **Mage** (haut elfe), prise au Nive
 
 **Talent *Haute Magie*** : l'inaccessibilité d'un Vent ne gêne plus l'incantation des Sorts des huit Domaines ; ses Niveaux s'ajoutent aux DR de Surincantation d'un Sort de Haute Magie lancé ; ses Sorts coûtent 200 PX par bande du Bonus d'Intelligence (200, 400, 600…).
 
-***Bénédiction de Lileath*** : +1 DR par Niveau à la Focalisation (*Qhaysh*), et un sort d'aura de plus en jeu par Niveau.
+***Bénédiction de Lileath*** : +1 DR par Niveau à la Focalisation (*Qhaysh*), et un sort d'aura de plus en jeu par Niveau (`HEPG 38 l.39`). Aucun livre ne limite le nombre d'auras en jeu : la seconde moitié n'ouvre donc rien de plus ; un même Sort, lui, ne s'ajoute jamais à lui-même (`LDB 46 l.119`).
 
 **Options de Surincantation** : certaines demandent en plus un Test du lanceur (`HEPG 42 l.35`) ; raté, l'option ne joue pas et ses DR sont dépensés.
 
@@ -1269,6 +1269,11 @@ Seize sorts, réservés au Talent *Haute Magie*. Quatre portent aussi un texte d
 - **Aura qui se renforce** : l'Indice de Protection du *Bouclier de Saphery* gagne 1 à chaque autre Sort de Haute Magie lancé (`l.197`).
 - **Vortex** : la *Tempête* saute les deux premières étapes du vortex aléatoire et se déplace dès la troisième (`l.225`).
 - **Errance** : la victime du *Mirage de Teclis* marche dans une direction au hasard (`l.137`).
+- **Phénomènes** : la *Coruscation de Finreir* ouvre un appui arcanique, Faille du Warp ou Portail magique, dont le bonus (1d10 / 2) se retire à chaque Round (`l.51-53`) ; le *Blocage* prive de leur bonus les sites de magie (`l.81`).
+- **Relance offerte à qui tire** : la *Malédiction d'attraction* fait relancer chaque tir manqué contre ses cibles (`l.65`).
+- **Doubles** : la *Fortune capricieuse* fait de tout double d'un Test de magie une Incantation Imparfaite, sans Critique, et rate les Dissipations sur un double ; ses options étendent l'échec aux autres Actions, puis la rendent Majeure (`l.123-125`).
+- **Dégâts à chaque Round** : la *Conflagration* frappe de nouveau au début de chaque Round, au DR de son incantation ; une option les fait croître (`l.107-111`).
+- **Mort relevé** : l'*Apothéose* à +10 DR relève un mort, qui meurt au terme sans retour (`l.19`).
 
 > **Verbatim** (HEPG 42 l.93) : « Persistent spells within the Area of Effect are immediately Dispelled without an Extended Test, and magic accumulated by Channelling spellcasters is lost. »
 > **Verbatim** (HEPG 42 l.197) : « Every time you cast another High Magic spell, improve the *Ward* Trait by 1. »

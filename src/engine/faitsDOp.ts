@@ -4,7 +4,8 @@ import { MINUTES_PER_DAY } from './clock';
 import type { Formula, GameOp, OpsCtx } from './ops';
 import { hullShipSize, postesDeLaFamille } from './coque';
 import { findFallTable } from '../data/schemas/catalogue/shipCriticals';
-import { slBonus } from './formule';
+import { referentDuLancer, resolveFormula, slBonus } from './formule';
+import { paUnParUn } from './armourBypass';
 import { dechirureFractureFicheId, traumaAvecConvalescence, type SequelleNeuve } from './trauma';
 import { bonus, effectiveChar } from './characteristics';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -334,6 +335,7 @@ interface ChampsDOp {
   removeShipPoste: 'poste';
   disarm: 'main';
   objetPerdu: 'objet';
+  damageArmour: `pa${number}`;
   poserDesQualites: `cible${number}` | 'enMunitions.nombre';
   grantTrait: `cible${number}`;
   giveTrapping: 'cible' | 'famille' | 'niveau' | 'sort';
@@ -586,6 +588,14 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
   disarm: (_o, target, ctx): DeDeclare<ChampsDOp['disarm']>[] => {
     if (ctx.armeVisee || mainDuBras(ctx.location) || armeDeLaMain(target, 'main') === armeDeLaMain(target, 'secondaire')) return [];
     return [{ champ: 'main', spec: { n: 1, sides: MAINS.length }, libelle: t('op.desarmement.deMain') }];
+  },
+  // HEPG 42 l.35
+  damageArmour: (o, target, ctx) => {
+    if (o.auHasard === undefined) return [];
+    const cat = catalogueDu(ctx);
+    const portes = paUnParUn(target, cat).length;
+    const n = Math.min(portes, resolveFormula(o.auHasard, referentDuLancer(ctx.caster ?? target, target, cat), undefined, undefined, undefined, undefined, undefined, ctx, cat));
+    return Array.from({ length: n }, (_, i) => ({ champ: `pa${i}` as const, spec: { n: 1, sides: portes - i }, libelle: t('op.paDetruit.de') })).filter(({ spec }) => spec.sides > 1);
   },
   // CRB 047 l.69
   objetPerdu: (o, target, ctx) => {
@@ -843,6 +853,7 @@ export function opDemandeUnDe(op: GameOp): boolean {
     case 'wounds': return op.localisationAuHasard !== undefined || op.apFrom === 'jambe' || desDesFormules(op).length > 0;
     case 'reduceDiseaseDays': return op.dice !== undefined;
     case 'objetPerdu': return op.tirage === 'auHasard';
+    case 'damageArmour': return op.auHasard !== undefined;
     case 'deitySkillMod': return op.pick !== 'all';
     case 'effetDurable': return op.mutation !== undefined || desDesFormules(op).length > 0;
     case 'poserDesQualites': case 'grantTrait': return ('cible' in op && op.cible !== undefined) || ('enMunitions' in op && enDes(op.enMunitions?.nombre)) || desDesFormules(op).length > 0;

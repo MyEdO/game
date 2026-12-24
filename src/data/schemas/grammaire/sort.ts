@@ -133,12 +133,19 @@ export const effetsDeSortSchema = mecaniqueDe({
 
 // ── Options de Surincantation. LDB 47 l.17 ──────────────────────────────────────────────────────────────────────────
 
+/** Les Dégâts du projectile magique contre certaines cibles, à la place de ceux du Sort : la première rangée que la cible
+ *  remplit. HEPG 42 l.151, l.225 */
+export const degatsContreSchema = listeSansCle(z.array(nommerChamps(z.strictObject({ contre: conditionSchema, damage: z.number() }), {
+  contre: { label: 'Contre', hint: 'Condition sur la cible frappée' }, damage: { label: 'Dégâts' },
+})).min(1));
+
 /** Les valeurs du Sort qu'une option change. */
 const valeursDOptionSchema = nommerChamps(z.strictObject({
   range: spellRangeSchema.optional(),
   target: spellTargetSchema.optional(),
   duration: spellDurationSchema.optional(),
   damage: z.number().optional(),
+  degatsContre: degatsContreSchema.optional(),
 }).superRefine((v, ctx) => {
   if (!Object.keys(v).length) ctx.addIssue({ code: 'custom', message: 'écrire la Portée, la Cible, la Durée ou les Dégâts que l’option change, ou retirer « sort ».' });
   if (v.target?.kind === 'area' && v.target.choixDeCibles)
@@ -148,21 +155,26 @@ const valeursDOptionSchema = nommerChamps(z.strictObject({
   target: { label: 'Cible' },
   duration: { label: 'Durée' },
   damage: { label: 'Dégâts (projectile magique)' },
+  degatsContre: { label: 'Dégâts contre certaines cibles' },
 });
 
-/** Une option à prix fixe, prise une fois. `epreuve` : les valeurs du Sort que le lanceur ne change qu'en réussissant ce Test,
- *  jeté une fois pour tout le lancer. HEPG 42 l.95, l.247 */
+/** Une option à prix fixe, prise une fois ; à 0 DR, une forme du Sort qui en remplace l'effet. `epreuve` : les valeurs du Sort et les effets que le lanceur n'a qu'en réussissant
+ *  ce Test, jeté une fois pour tout le lancer. HEPG 42 l.69, l.95, l.153, l.163, l.247 */
 const optionDeSurincantationSchema = nommerChamps(z.strictObject({
   id: z.string().min(1),
   label: z.string().min(1),
-  dr: z.number().int().min(1),
+  dr: z.number().int().min(0),
   remplace: z.literal(true).optional(),
   sort: valeursDOptionSchema.optional(),
-  epreuve: nommerChamps(z.strictObject({ test: flowTestSchema, sort: valeursDOptionSchema }), { test: { label: 'Test du lanceur' }, sort: { label: 'Valeurs du sort changées, à la réussite' } }).optional(),
+  epreuve: nommerChamps(z.strictObject({ test: flowTestSchema, sort: valeursDOptionSchema.optional(), effects: effetsDeSortSchema.optional() })
+    .refine((v) => v.sort || v.effects, 'le Test d’une option ouvre des valeurs (« sort »), des effets (« effects »), ou les deux.'), {
+    test: { label: 'Test du lanceur' }, sort: { label: 'Valeurs du sort changées, à la réussite' }, effects: { label: 'Effets, à la réussite' },
+  }).optional(),
   effects: effetsDeSortSchema.optional(),
 }).superRefine((v, ctx) => {
+  if (!v.dr && !v.remplace) ctx.addIssue({ code: 'custom', path: ['dr'], message: 'une option à 0 DR est une autre forme du sort : elle en remplace l’effet (« remplace »).' });
   if (!v.sort && !v.epreuve && !v.effects) ctx.addIssue({ code: 'custom', message: 'une option change le sort (« sort »), lui ajoute des effets (« effects »), ou les deux.' });
-  if (!opsRetenues(v.effects, (n) => n.op === 'push' && n.direction === 'auChoix').next().done)
+  if (!opsRetenues([v.effects, v.epreuve?.effects], (n) => n.op === 'push' && n.direction === 'auChoix').next().done)
     ctx.addIssue({ code: 'custom', path: ['effects'], message: 'une option ne demande aucun cap au lanceur : écrire la direction de la poussée à la place de « auChoix ».' });
 }), {
   id: { label: 'Identifiant' },
@@ -193,8 +205,9 @@ const groupeDeSurincantationSchema = nommerChamps(z.strictObject({
   if (v.condition) walkConditionLeaves(v.condition, (f) => {
     if (!seLitSurLeLanceur(f)) ctx.addIssue({ code: 'custom', path: ['condition'], message: `la condition d’une option se juge sur le lanceur : « ${f.kind} » doit le nommer (« who: caster »), jamais la cible ni la scène.` });
   });
-  if (!opsRetenues([v.prix, v.options], (n) => n.de === 'option' || n.sl === 'option').next().done)
-    ctx.addIssue({ code: 'custom', message: 'une option a un prix fixe : « de: option » appartient à l’échelle, dans les effets du sort.' });
+  // HEPG 42 l.35 : une option qui remplace l'effet du sort en reprend l'échelle
+  if (!opsRetenues([v.prix, v.options?.map((o) => (o.remplace ? { ...o, effects: undefined } : o))], (n) => n.de === 'option' || n.sl === 'option').next().done)
+    ctx.addIssue({ code: 'custom', message: 'une option a un prix fixe : « de: option » appartient à l’échelle, dans les effets du sort ou de l’option qui les remplace.' });
 }), {
   condition: { label: 'Condition', hint: 'Lue sur le lanceur' },
   prix: { label: 'Prix', hint: 'Opérations subies une fois par le lanceur dès qu’une option du groupe est prise' },
@@ -212,13 +225,13 @@ export const surincantationSchema = listeSansCle(z.array(groupeDeSurincantationS
   }
 }));
 
-/** Refuse, sous `chemin`, plus d'une zone ou plus d'un rebond joués par les effets `deBase` et les `options` prises
- *  ensemble. */
-export function refuserLesPosesEnTrop(ctx: z.RefinementCtx, chemin: (string | number)[], deBase: unknown, options: readonly { remplace?: true; effects?: unknown }[]): void {
+/** Refuse, sous `chemin`, un rebond en trop entre les effets `deBase` et les `options`, et la zone d'une option qui s'ajoute à
+ *  celle du sort. Deux options à zone s'excluent au lancement (`poseEnDouble`). HEPG 42 l.53 */
+export function refuserLesPosesEnTrop(ctx: z.RefinementCtx, chemin: (string | number)[], deBase: unknown, options: readonly { remplace?: true; effects?: unknown; epreuve?: { effects?: unknown } }[]): void {
   for (const [op, nom] of [['zone', 'une zone'], ['chain', 'un rebond']] as const) {
     const porte = (effets: unknown): boolean => !opsRetenues(effets, (n) => n.op === op).next().done;
-    const porteuses = options.filter((o) => porte(o.effects));
-    if (porteuses.length > 1 || (porte(deBase) && porteuses.some((o) => !o.remplace)))
+    const porteuses = options.filter((o) => porte([o.effects, o.epreuve?.effects]));
+    if ((porteuses.length > 1 && (op === 'chain' || porte(deBase))) || (porte(deBase) && porteuses.some((o) => !o.remplace)))
       ctx.addIssue({ code: 'custom', path: chemin, message: `le sort et ses options jouent au plus ${nom} : une seule option en pose, avec « remplace » si le sort en pose déjà.` });
   }
 }

@@ -296,6 +296,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'fracturer': return { op: 'fracturer', gravite: 'mineur' };
     case 'abregerLaFracture': return { op: 'abregerLaFracture', dice: { n: 1, sides: 10 } };
     case 'dissiper': return { op: 'dissiper', sorts: 'tous' };
+    case 'phenomene': return { op: 'phenomene', pose: { id: 'faille-du-warp' } };
     case 'reveler': return { op: 'reveler', quoi: 'maladies' };
     case 'cureCriticalWound': return { op: 'cureCriticalWound', count: 1 };
     case 'poserLaSequelle': return { op: 'poserLaSequelle', trauma: { id: '' } };

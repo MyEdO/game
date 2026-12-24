@@ -180,7 +180,8 @@ import {
   talentOuvre,
   domaineAssocie,
 } from './grimoire';
-import { spellOps, type Flow } from './flowCore';
+import { evalCondition, spellOps, type Condition, type Flow } from './flowCore';
+import { buildActorView } from './actorView';
 import { passifsAvecLesTraits, passiveMods } from './trauma';
 import { campDuJet, entreeDEtapeDuSort, type EntreeDuJournal, type IssueDeLaFocalisation, type IssueDeLIncantation } from './journal';
 import { garanti } from '../lib/garanti';
@@ -218,6 +219,7 @@ export interface SpellLike {
   /** Projectile magique + Dégâts — DONNÉE (multilangue), cf. SpellData. Remplace les regex sur la desc. */
   missile?: boolean;
   damage?: number;
+  degatsContre?: readonly { contre: Condition; damage: number }[];
   bypass?: ArmourBypass;
   ignoreBE?: boolean;
   severiteDesCritiques?: number;
@@ -386,6 +388,20 @@ export function testInterdit(c: Combatant, skill: RefDesignee | undefined, cat: 
  *  LDB 40 l.57 ; CRB 065 l.44 */
 export function plafondDeDR(c: Combatant, skill: RefDesignee | undefined, cat: Catalogue = catalogueDuProcessus()): number | undefined {
   return skill && allCastPenalties(c, cat).some((p) => p.maxZeroDR && p.skill === skill.id) ? 0 : undefined;
+}
+
+/** L'Imparfaite que tire tout double d'un Test de magie de `c`, la plus grave de ses effets, sinon `undefined`. HEPG 42 l.123-125 */
+export function doublesImparfaits(c: Combatant, cat: Catalogue = catalogueDuProcessus()): 'mineure' | 'majeure' | undefined {
+  const dues = allCastPenalties(c, cat).flatMap((p) => p.doublesImparfaits ?? []);
+  return dues.includes('majeure') ? 'majeure' : dues[0];
+}
+
+/** Un effet de `c` fait-il échouer sur un double le Test `jet` : une Dissipation, ou une Action sans magie, ni défense ni
+ *  résistance ? HEPG 42 l.123-125 */
+export function rateSurDouble(c: Combatant, jet: Pick<JetDeTest, 'contexte' | 'domaine' | 'enDefense' | 'menace'>, cat: Catalogue = catalogueDuProcessus()): boolean {
+  const sorte = jet.contexte === 'dissipation' ? 'dissipation'
+    : jet.contexte === 'incantation' || jet.domaine !== undefined || jet.enDefense || jet.menace ? undefined : 'horsMagie';
+  return allCastPenalties(c, cat).some((p) => p.doublesRates !== undefined && p.doublesRates === sorte);
 }
 
 /** Libellé de l'effet qui impose au porteur des Tests de Prière pour son Action (op `prayerForAction`),
@@ -753,13 +769,17 @@ export function knowsCastingSkill(c: Combatant, skill: RefDesignee, cat: Catalog
 /**
  * Dégâts d'un Projectile magique, LUS DANS LA DONNÉE (`SpellData.missile`/`damage`/`bypass`/
  * `ignoreBE`), jamais par regex sur la desc FR (data-driven + multilangue). `null` si non-missile.
- * Les Dégâts sont ADDITIFS (+ DR + BFM) — cf. `evaluateMissile`.
+ * Les Dégâts sont ADDITIFS (+ DR + BFM) — cf. `evaluateMissile` ; contre une cible, ceux de la première rangée
+ * `degatsContre` qu'elle remplit. HEPG 42 l.151
  */
 export function missileDamage(
-  spell: SpellLike,
+  spell: SpellLike, contre?: { caster: Combatant; target: Combatant; cat: Catalogue },
 ): { damage: number; bypass: ArmourBypass | undefined; ignoreBE: boolean } | null {
   if (!spell.missile) return null;
-  return { damage: spell.damage ?? 0, bypass: spell.bypass, ignoreBE: !!spell.ignoreBE };
+  const vue = ({ caster, target, cat }: NonNullable<typeof contre>) =>
+    ({ flags: {}, gameTime: 0, party: [target], target: buildActorView(target, cat), caster: buildActorView(caster, cat) });
+  const propre = contre && spell.degatsContre?.find((d) => evalCondition(d.contre, vue(contre), contre.cat));
+  return { damage: propre?.damage ?? spell.damage ?? 0, bypass: spell.bypass, ignoreBE: !!spell.ignoreBE };
 }
 
 
@@ -1353,10 +1373,11 @@ function jugeDeLIncantation(
   // `base` : le Niveau de Compétence du lanceur, RELU à sa source canonique — jamais `t.base`, que le
   // seam de jet a chargé de la valeur TESTÉE (Avantage, contrecoup, ward, Soutien fondus). LDB 12 l.160.
   const base = castingBaseValue(caster, info, cat);
+  const sansCritique = !castInfoIsPrayer(spell) && doublesImparfaits(caster, cat) !== undefined;
   const surplusDuTalent = castInfoIsPrayer(spell) ? 0 : surplusDesTalents(caster, domaineDuLancement(caster, spell, cat), cat);
   return (jet) => {
     const finitParZero = jet.roll % 10 === 0;
-    const isCritical = (jet.isDouble || (finitParZero && (elargiEnMer || elargiAuLieu))) && jet.success;
+    const isCritical = (jet.isDouble || (finitParZero && (elargiEnMer || elargiAuLieu))) && jet.success && !sansCritique;
     const isFumble = (jet.isDouble || (finitParZero && elargiEnMer)) && !jet.success;
     const focalises = isFumble ? 0 : reserve;
     const lance = avecLaReserve(jet, isFumble, focalises, cat);
@@ -1705,7 +1726,7 @@ export function evaluateMissile(
   // Localisation : le jet d'Incantation inversé (LDB 46), SAUF Coup Critique → 1d100 frais (`locOverride`,
   // LDB 18 l.53) ; les Dégâts ci-dessous sont alors RÉ-ÉVALUÉS à cette loc (PA + mods de Domaine, l.55).
   const loc = locOverride ?? hitLocationByShape(reverseRoll(cr.roll), target.bodyShape, cat);
-  const spellDmg = missileDamage(spell);
+  const spellDmg = missileDamage(spell, { caster, target, cat });
   // Attribut de Domaine (LDB 48 — L14) : Métal ignore les PA métalliques ET les ajoute en Dégâts ;
   // Cieux ignore les PA métalliques ; Ombres ignore tous les PA non magiques.
   const totalAP = effectiveArmourAt(target, loc, cat); // PA portés + temporisés (Armure Aethyrique)

@@ -273,7 +273,7 @@ function missileComponent(caster: Combatant, target: Combatant | null, spell: Sp
 
 /** Ce que le Projectile de `spell` fait à `target` qu'il frappe. */
 function frappeDuProjectile(caster: Combatant, target: Combatant | null, spell: SpellData, cat: Catalogue, drs: DrsDuCtx = drsMedians(cat)): number {
-  const md = toucheParLIncantation(spell) ? missileDamage(spell) : null;
+  const md = toucheParLIncantation(spell) ? missileDamage(spell, target ? { caster, target, cat } : undefined) : null;
   if (!md || (target && !projectileFrappe(caster, spell, target, undefined, cat))) return 0;
   let dmg = degatsMoyensDuSort(caster, spell, md.damage, cat) + slBonus(drs, spell.damagePerSL);
   if (target) dmg -= (md.ignoreBE ? 0 : finite(bonus(effectiveChar(target, 'endurance', cat)), 0)) + mitigationDuCorps(target, md.bypass, cat);

@@ -126,7 +126,7 @@ export const PENDING_JET_FABRICATION_STOCK = new Map([
 export const ENGINE_DELEGATED_ROLL_STOCK = new Map([
   ['src/noyau/combat/roundHooks.ts', { n: 1, kind: 'dette', porteurs: { '#1474': ['bleedDeathRoll'] } }],
   ['src/noyau/combatEffects.ts', { n: 1, kind: 'dette', porteurs: { '#1474': ['calmeDAcquisition'] } }],
-  ['src/noyau/combatFlow.ts', { n: 13, kind: 'mixte', porteurs: { '#1474': ['lancerDeLaSecondeMain', 'rollMeleeDefender'] }, why: 'canonique pour les confrontations déjà affichées : `resolveRanged` et `resolveMelee` de `resolveAttack`, `rollDisengageAttack`, `rollGrappleForce` de `startGrapple`, `resolveMagicMissile` et `resolveCasting` de `lancerLIncantation`, `rollMeleeAttacker` de `maybeOpenDefense`, `rollRangedAttacker`.' }],
+  ['src/noyau/combatFlow.ts', { n: 12, kind: 'mixte', porteurs: { '#1474': ['lancerDeLaSecondeMain', 'rollMeleeDefender'] }, why: 'canonique pour les confrontations déjà affichées : `resolveRanged` et `resolveMelee` de `resolveAttack`, `rollDisengageAttack`, `rollGrappleForce` de `startGrapple`, `resolveMagicMissile` et `resolveCasting` de `lancerLIncantation`, `rollMeleeAttacker` de `maybeOpenDefense`, `rollRangedAttacker`.' }],
   ['src/noyau/combatSetup.ts', { n: 1, kind: 'dette', porteurs: { '#1474': ['initiativeOrder'] } }],
   ['src/noyau/combatSlice.ts', { n: 3, kind: 'mixte', porteurs: { '#1474': ['calmeDAcquisition'] }, why: 'canonique : la Volée en table (`resolveVolley` d\'`applyBatteryVolley`) et le Test d\'équipage d\'un navire piloté par l\'IA (`resolveCrewTestByRoles` de `tirerLaBordee`).' }],
   ['src/noyau/outOfCombatUpkeep.ts', { n: 1, kind: 'dette', porteurs: { '#1474': ['bleedDeathRoll'] } }],
@@ -162,7 +162,7 @@ export const DES_HORS_PORTE_STOCK = new Map([
   ['src/data/pregens.ts', { n: 2, kind: 'dette', porteurs: { '#7589': ['buildInventory', 'rollDice'] } }],
   ['src/noyau/combat/roundHooks.ts', { n: 3, kind: 'dette', porteurs: { '#1474': ['bleedDeathRoll', 'rollTest', 'rollWindsOfMagic'] } }],
   ['src/noyau/combatEffects.ts', { n: 4, kind: 'dette', porteurs: { '#1474': ['calmeDAcquisition', 'd100', 'tirerLaReactionAuStatut', 'tirerLeCapricieux'] } }],
-  ['src/noyau/combatFlow.ts', { n: 18, kind: 'dette', porteurs: { '#1474': ['lancerDeLaSecondeMain', 'resolveCasting', 'resolveCritique', 'resolveMagicMissile', 'resolveMelee', 'resolveRanged', 'rng.int', 'rollDisengageAttack', 'rollGrappleForce', 'rollMeleeAttacker', 'rollMeleeDefender', 'rollRangedAttacker'] } }],
+  ['src/noyau/combatFlow.ts', { n: 17, kind: 'dette', porteurs: { '#1474': ['lancerDeLaSecondeMain', 'resolveCasting', 'resolveCritique', 'resolveMagicMissile', 'resolveMelee', 'resolveRanged', 'rng.int', 'rollDisengageAttack', 'rollGrappleForce', 'rollMeleeAttacker', 'rollMeleeDefender', 'rollRangedAttacker'] } }],
   ['src/noyau/combatSetup.ts', { n: 3, kind: 'dette', porteurs: { '#1474': ['initiativeOrder', 'rng.int'] } }],
   ['src/noyau/combatSlice.ts', { n: 3, kind: 'dette', porteurs: { '#1474': ['calmeDAcquisition', 'resolveCrewTestByRoles', 'resolveVolley'] } }],
   ['src/noyau/outOfCombatUpkeep.ts', { n: 1, kind: 'dette', porteurs: { '#1474': ['bleedDeathRoll'] } }],

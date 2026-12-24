@@ -51,7 +51,7 @@ export function opIsBeneficial(op: GameOp, cat: Catalogue): boolean {
     case 'reduceDiseaseDays': case 'suppressSymptom': case 'rachat': case 'fermerLeRachat': case 'preventInfection': case 'convalescenceAbregee': case 'guerisonDuJour': case 'aideMedicale': case 'nourrir': case 'removeCondition': case 'endPsych':
     case 'grantTalent': case 'grantTrait': case 'augmentWeapon': case 'grantWeapon':
     case 'grantNaturalWeapon': case 'gainAdvantage': case 'topUpAdvantage': case 'gainFocus':
-    case 'freeReroll': case 'critTwice': case 'ignoreStatePenalties': case 'suppressPsych':
+    case 'critTwice': case 'ignoreStatePenalties': case 'suppressPsych':
     case 'noBreath': case 'noHunger': case 'subsisterAvecPeu': case 'competenceALaPlace': case 'nourriParLeFourrage': case 'nourrirLesSiens': case 'weatherWard': case 'assiseFerme': case 'deathWard': case 'retirerLIvresse': case 'consacrerLeCorps': case 'conditionWard': case 'castWard': case 'arrowWard':
     case 'domeWard': case 'attackWardFM': case 'avantageCompte': case 'multiplieLesBlessures': case 'parerLesTirs': case 'actionSupplementaire': case 'martyr': case 'giveTrapping':
     case 'lifeSteal': case 'grantFreeAttack': case 'mitigateIncoming': case 'removePsychTrait':
@@ -63,7 +63,8 @@ export function opIsBeneficial(op: GameOp, cat: Catalogue): boolean {
     case 'skillDRBonus': return montantSigne({ amount: op.bonus }, cat) > 0;
     case 'indiceMod': return montantSigne(op, cat) * (entreeDe('traits', op.trait.id, cat)?.valeur?.parPoint ?? 0) > 0;
     case 'charMod': return montantSigne({ amount: op.tirage ?? 0 }, cat) + op.mod > 0;
-    case 'suspendreLObjet': return !op.magiques;
+    case 'suspendreLObjet': return !!op.origine;
+    case 'freeReroll': return !op.contreLui;
     case 'initiativeContre': return op.amount > 0;
     case 'tailleEnForceOpposee': return op.crans > 0;
     case 'skillMod': case 'deitySkillMod': return op.mod > 0;
@@ -97,12 +98,13 @@ export function opIsHostileControl(op: GameOp, cat: Catalogue = catalogueDuProce
     case 'skillDRBonus': return montantSigne({ amount: op.bonus }, cat) < 0;
     case 'indiceMod': return montantSigne(op, cat) * (entreeDe('traits', op.trait.id, cat)?.valeur?.parPoint ?? 0) < 0;
     case 'charMod': return montantSigne({ amount: op.tirage ?? 0 }, cat) + op.mod < 0;
-    case 'suspendreLObjet': return op.magiques === true;
+    case 'suspendreLObjet': return !op.origine;
+    case 'freeReroll': return op.contreLui !== undefined;
     case 'skillMod': case 'deitySkillMod': return op.mod < 0;
     case 'testMod': case 'diseaseTestMod': return op.amount < 0;
     case 'gainResource': return montantSigne(op, cat) < 0;
     case 'ap': return montantSigne({ amount: op.amount }, cat) < 0;
-    case 'castPenalty': return (op.mod ?? 0) < 0 || op.blocked === true || op.maxZeroDR === true;
+    case 'castPenalty': return (op.mod ?? 0) < 0 || op.blocked === true || op.maxZeroDR === true || op.doublesImparfaits !== undefined || op.doublesRates !== undefined;
     default: return false;
   }
 }

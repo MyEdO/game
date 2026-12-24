@@ -38,6 +38,7 @@ import {
 import {
   evalCondition,
   flowLitLaCondition,
+  reecrireLesOps,
   walkFlow,
   flowPorteUneOp,
 } from './flowCore';
@@ -105,7 +106,15 @@ import {
   contexteTenu,
 } from './tests';
 import { effectiveSkillCharKey, type TestDesigne } from './skills';
-import { dropExpiredGrantedPsych, dropExpiredGrantedTraits, grantPsychTrait, grantTrait, sansLeTraitPsy, surLesIndicesPropres } from './grantedTraits';
+import {
+  dropExpiredGrantedPsych,
+  dropExpiredGrantedTraits,
+  grantPsychTrait,
+  grantTrait,
+  rendreLesOctrois,
+  sansLeTraitPsy,
+  surLesIndicesPropres,
+} from './grantedTraits';
 import { dropExpiredGrantedResources } from './grantedResources';
 import { dropExpiredGrantedWeapons } from './conjuredWeapons';
 import { dropExpiredGrantedMutations } from './corruption';
@@ -1661,6 +1670,7 @@ export function removeActiveEffects(c: Combatant, pred: (e: ActiveEffect) => boo
     c.activeEffects = restants;
     dropExpiredGrantedTraits(c, removed, cat); // traits accordés (op grantTrait) retirés avec leur effet
   });
+  for (const { suppressedSource: s } of removed) if (s?.category === 'spells') rendreLesOctrois(c, s, cat); // HEPG 42 l.79
   const sequellesLevees = leverLesSequellesPassageres(c, removed);
   if (c.items?.length && (sequellesLevees || removed.some((e) => e.indiceMod))) recomputeLoadout(c, cat);
   const rendus = dropExpiredGrantedResources(c, removed); // Chance/Destin accordés (gainResource) non dépensés
@@ -1843,6 +1853,8 @@ export function tickDurations(c: Combatant, cat: Catalogue = catalogueDuProcessu
   // (les premières sont purgées par l'horloge `purgeClockEffects`).
   if (c.activeEffects?.length) {
     for (const e of c.activeEffects) if (!e.awaitingExtension) e.duration = tickRound(e.duration);
+    // HEPG 42 l.111
+    for (const e of c.activeEffects) if (e.degatsParRound) e.effects = e.effects?.map((x) => ({ ...x, flow: reecrireLesOps(x.flow, (o) => (o.op === 'wounds' ? { ...o, amount: { sum: [o.amount, e.degatsParRound!] } } : o)) }));
     // AA 08 l.236
     for (const e of c.activeEffects) if (e.tantQue && e.duration.scale === 'rounds' && e.duration.left <= 0 && causeDure(c, e.tantQue)) e.duration = { scale: 'rounds', left: 1 };
     // LDB 47 l.311 ; LRCC 23 l.107
