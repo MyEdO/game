@@ -29,7 +29,7 @@ const ENTREES = {
 export function avecLesMaladiesASoigner(fond: Catalogue): Catalogue {
   const livre = livreDe(fond);
   const plus = catalogueDeTest({
-    ...livre, coeur: fond.composition.coeur,
+    ...livre,
     'maladies.json': [...(livre['maladies.json'] ?? []), ...ENTREES['maladies.json']],
     'symptoms.json': [...(livre['symptoms.json'] ?? []), ...ENTREES['symptoms.json']],
   });

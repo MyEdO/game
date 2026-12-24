@@ -7,7 +7,22 @@ import { nomDe } from '../engine/nom';
 import type { Jeu } from './etat';
 import { Combatant, ItemInstance, type TestIds } from '../engine/types';
 import {
-  essaiPour, recomputeLoadout, contexteDeNaissanceDObjet, itemFromTrappingRef, objetALaTaille, prixDeFicheDeLObjet, trappingDuCatalogue, objetTenu, revelerLObjet, avecObjet, ficheDObjetPorte, objetDuTrapping, prixListeDeLObjet, retirerLesUnites, unitesDeLObjet, type TrappingResolver,
+  recomputeLoadout,
+  contexteDeNaissanceDObjet,
+  itemFromTrappingRef,
+  objetDuDestinataire,
+  prixDeFicheDeLObjet,
+  trappingDuCatalogue,
+  objetTenu,
+  revelerLObjet,
+  avecObjet,
+  ficheDObjetPorte,
+  objetDuTrapping,
+  prixListeDeLObjet,
+  retirerLesUnites,
+  unitesDeLObjet,
+  type TrappingResolver,
+  essaiPour,
   refusDOter,
 } from '../engine/items';
 import { effetActif, finDEffet, removeActiveEffects } from '../engine/conditions';
@@ -117,6 +132,7 @@ import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
 import type { CascadeRoll, CascadeStep, CascadeStepMeta, ContrepartieDeMarchandage, LootGear, OpposantDeMarchandage } from './pendings';
 import { etapeDeMarchandage, jetDeLOpposant, marchandeurDuGroupe, oppositionDuMarchand, oppositionEnvers, VAINQUEUR_DU_GROUPE } from './negoceDeCargaison';
+import { ecrireLeGrimoire, jetsDeLIdentite } from '../engine/grimoire';
 import { desDuMJMontres, ouvrirLeLot, tirerALaGraine, type ContextesDeLot, type EtatDeLEtal, type RenduDuLot, type TirerAuLot } from './etalLotFlow';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import {
@@ -250,7 +266,7 @@ export interface BrouillonDeTroc {
 export interface PrixPaye { facteur: number; taille?: SizeCategory }
 
 /** Une ligne de la répartition des achats payés, désignée par son `uid` : un objet né sans propriétaire, fait à la Taille
- *  de qui le reçoit à la remise (`objetALaTaille`), ou une unité. */
+ *  et au Domaine de qui le reçoit à la remise (`objetDuDestinataire`), ou une unité. */
 export type LigneDeRepartition = { uid: IdDeLigneDeRepartition; heroId: IdDeHeros } & ({ item: ItemInstance; prix: PrixPaye } | { unit: UniteVendue });
 
 /** Le nom d'une ligne de la répartition : son objet, ou l'unité de son catalogue. */
@@ -1050,7 +1066,7 @@ function payerLesAchats(get: Get, set: Set): void {
       for (let i = 0; i < c.qty; i++) {
         const it = objetDeLArticle(c.id, s.forgerUnId, undefined, cat);
         const enRabais = i === 0 && devis.rabaisApplique?.articleId === c.id;
-        if (it) staged.push({ uid: get().forgerUnId('it'), item: it, prix: { facteur: enRabais ? facteur * 0.5 : facteur, ...(taille(c.id) ? { taille: taille(c.id) } : {}) }, heroId: dest });
+        if (it) staged.push({ uid: get().forgerUnId('it'), item: ecrireLeGrimoire(it, jetsDeLIdentite(it.uid), cat), prix: { facteur: enRabais ? facteur * 0.5 : facteur, ...(taille(c.id) ? { taille: taille(c.id) } : {}) }, heroId: dest });
       }
     }
     newStock = newStock.map((l) => (l.id === c.id ? { ...l, qty: Math.max(0, l.qty - c.qty) } : l));
@@ -1156,7 +1172,7 @@ function repartirLesAchats(get: Get, set: Set): boolean {
   set((s) => {
     const mm = s.merchant; if (!mm) return {};
     const byHero: Record<string, ItemInstance[]> = {};
-    for (const d of dist) { if ('item' in d) (byHero[d.heroId] ??= []).push(objetALaTaille(d.item, membreParId(s, d.heroId)?.size, resoudre, cat)); }
+    for (const d of dist) { if ('item' in d) (byHero[d.heroId] ??= []).push(objetDuDestinataire(d.item, contexteDeNaissanceDObjet(garanti(membreParId(s, d.heroId), d.heroId, 'destinataire de l’achat'), cat), resoudre, cat)); }
     const ecrit = ecrireActeur(s, Object.keys(byHero), (h) =>
       byHero[h.id]!.reduce((porteur, it) => avecObjet(porteur, { ...it, equipped: false }, cat), h)); // #204 : rangement par défaut
     return { ...ecrit, merchant: { ...mm, pendingDistribution: null } };
@@ -1424,7 +1440,7 @@ function troquerLesObjets(get: Get, set: Set): void {
   const hero = garanti(membreParId(s, opts.giveHeroId), opts.giveHeroId, 'troc — héros cédant');
   const cedes = exemplairesCedables(hero, opts.giveArticle).slice(0, quote.giveCount);
   const contexte = contexteDeNaissanceDObjet(hero, cat);
-  const acquis = Array.from({ length: getCount }, () => objetDeLArticle(opts.getStockId, s.forgerUnId, contexte, cat)).filter((i) => i !== null);
+  const acquis = Array.from({ length: getCount }, () => objetDeLArticle(opts.getStockId, s.forgerUnId, contexte, cat)).filter((i) => i !== null).map((i) => ecrireLeGrimoire(i, jetsDeLIdentite(i.uid), cat));
   const newStock = m.stock.map((l) => (l.id === opts.getStockId ? { ...l, qty: l.qty - getCount } : l));
   const source = { libelle: t('mf.troc') };
   const faits: Applique = [];

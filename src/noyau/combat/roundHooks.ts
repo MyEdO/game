@@ -30,9 +30,12 @@ import { suffocationTick } from '../../engine/suffocation';
 import { prendreEpreuvesDuCumul, tickTraumaEscalation } from '../../engine/trauma';
 import { clearPsychOf, refreshAllDefendedPsych } from '../../engine/psychology';
 import { prisesDuRound } from '../monde/zones';
+import { smokeOf } from '../monde/combatGeometry';
+import { losClear } from '../monde/lineOfSight';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { purgeExpiredSummons } from '../summonFlow';
 import { rollSansPilote } from '../testSansFenetre';
+import type { Pt } from '../monde/path';
 import { applyTriggeredEffects, fireTriggers, jouerLIssueDuTest, sourcesDEtats, type IssueDuTest } from '../triggeredEffects';
 import { flowHasTest, flowPorteUneOp, reecrireLesOps } from '../../engine/flowCore';
 import { regimeDesBlessures } from '../../engine/regimeDesBlessures';
@@ -58,6 +61,7 @@ import { dataLabel } from '../../data/schemas/dataLabel';
 import { testSkillLabel } from '../../data/schemas/catalogue/libelles';
 import { stepProlonger } from '../rollSeam';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
+import { attirerLesSuspendus } from '../combatPlacement';
 import { nomDe } from '../../engine/nom';
 import { campDuJet, type EntreeDuJournal } from '../../engine/journal';
 import { type Applique, entreeDeFait } from '../../engine/faits';
@@ -97,6 +101,8 @@ function effetsDuPorteurEnFinDeRound(get: Get, set: SetFn, c: Combatant): Entree
  *  mises en file différée (`enfilerAuJournal`) — le journal suit l'ordre des porteurs. Un hors-combat n'y réagit pas : le
  *  dispatcher autorise `on:'soi'` sur un hors-combat. */
 export function fireRoundStartTriggers(get: Get, set: SetFn, sink: CombatHookCtx['sink']): void {
+  const { battle: ouvert, scene, catalogue: cat } = get();
+  if (ouvert) attirerLesSuspendus(ouvert, scene, cat);
   for (const { id } of get().battle?.combatants ?? []) {
     const { battle, catalogue } = get();
     const c = inBattleId(battle, id);
@@ -249,7 +255,7 @@ export function offrirLesProlongations(get: Get, set: SetFn, c: Combatant, offre
   return [];
 }
 
-/** Clé d'id d'étape d'UN Sort (sort, lanceur), au séparateur de `dispellableSpellsOn` (`engine/dispel`). */
+/** Clé d'id d'étape d'UN Sort (sort, lanceur), au séparateur de `sortsActifs` (`engine/dispel`). */
 function cleDuSort(o: ProlongationEnAttente): string {
   return o.casterId !== undefined ? `${o.sourceSpellId}@${o.casterId}` : o.sourceSpellId;
 }
@@ -448,11 +454,14 @@ export const TABLES = {
       },
     },
     {
-      id: 'zones-round-tick', // zones perRound (Grands feux d'U'Zhul, LDB 47 : « au début d'un Round »)
+      id: 'zones-round-tick', // VDM 10 l.278, l.481 ; VDM 15 l.353 ; LDB 48 l.100 ; EDOC 13 l.321-325
       phase: 'onRoundEnd',
-      order: 79,
+      order: 77,
       run: ({ get, set, battle, sink }) => {
-        for (const zone of battle.zones ?? []) for (const prise of prisesDuRound(zone, battle.combatants, get().scene, get().catalogue))
+        const { scene, catalogue } = get();
+        const fumees = smokeOf(battle);
+        const voit = (c: Combatant, p: Pt): boolean => !!scene && !!c.pos && losClear(scene, c.pos, p, fumees, catalogue);
+        for (const zone of battle.zones ?? []) for (const prise of prisesDuRound(zone, battle.combatants, scene, catalogue, voit))
           for (const e of jouerLaPriseDeZone(get, set, prise)) sink(e.entree, prise.cible);
       },
     },

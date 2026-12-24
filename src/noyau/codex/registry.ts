@@ -912,6 +912,7 @@ function lignesDeConsequences(flow: Flow, afficherSuite: boolean, cat: Catalogue
         if (afficherSuite) rows.push({ t: 'text', text: tr('codex.fiche.suiteDuJet', { v: libelleDeJet(noeud, cat) }) });
         return 'ignorer';
       case 'choix':
+      case 'repartition':
         return 'ignorer';
       case 'pourChaque':
         return;
@@ -1222,7 +1223,7 @@ function miscastOpRow(o: Record<string, unknown>, cat: Catalogue): CodexRow {
         : o.hours != null ? tr('codex.fiche.heureS', { v: miscastAmountLabel(o.hours) })
         : o.minutes != null ? tr('codex.fiche.minuteS', { v: miscastAmountLabel(o.minutes) })
         : o.days != null ? tr('codex.fiche.jourS', { v: miscastAmountLabel(o.days) }) : undefined;
-      const eff = effetDeContrecoup({ blocked: !!o.blocked, maxZeroDR: !!o.maxZeroDR, mod: o.mod as number | undefined, skill }, cat);
+      const eff = effetDeContrecoup({ blocked: !!o.blocked, dissipation: !!o.dissipation, maxZeroDR: !!o.maxZeroDR, mod: o.mod as number | undefined, skill }, cat);
       return skillId
         ? { t: 'ref', category: 'skills', id: skillId, label: refLabelAuCatalogue('skills', skill!, undefined, cat), show: `${eff}${dur ? ` (${dur})` : ''}` }
         : { t: 'kv', k: tr('codex.fiche.magie'), v: `${eff}${dur ? ` (${dur})` : ''}` };
@@ -1323,6 +1324,10 @@ function testModRow(m: PhenomenonTestMod, cat: Catalogue): CodexRow {
 /** Une rangée de modificateur de Niveau d'Incantation (`CastingNumberMod`) → ligne Codex. */
 const niModRow = (m: CastingNumberMod, cat: Catalogue): CodexRow =>
   ({ t: 'kv', k: tr('codex.fiche.niveauDIncantation'), v: humanizeNiMod(m, cat) });
+
+/** La section des modificateurs de Niveau d'Incantation `mods`, `null` sans aucun. */
+const niModsSection = (mods: readonly CastingNumberMod[] | undefined, cat: Catalogue): CodexSection | null =>
+  (mods?.length ? { title: tr('codex.fiche.modificateursDeNiveauDIncantation'), layout: 'list', rows: mods.map((m) => niModRow(m, cat)) } : null);
 
 /** Fait « Saturation environnementale » portée par un phénomène (`ArcanePhenomenon.saturation`). */
 function phenomenonSaturationFact(s: ArcanePhenomenon['saturation']): CodexFact | null {
@@ -1451,7 +1456,7 @@ const CODEX_SPECS = {
           ),
           sections: sections(
             p.testMods?.length ? { title: tr('codex.fiche.modificateursDeTest'), layout: 'list', rows: p.testMods.map((m) => testModRow(m, cat)) } : null,
-            p.niMods?.length ? { title: tr('codex.fiche.modificateursDeNiveauDIncantation'), layout: 'list', rows: p.niMods.map((m) => niModRow(m, cat)) } : null,
+            niModsSection(p.niMods, cat),
             p.tableId || p.fluxTableId
               ? {
                 title: tr('codex.fiche.tableAssociee'), layout: 'list',
@@ -2249,7 +2254,7 @@ const CODEX_SPECS = {
         fact(tr('codex.fiche.portee'), s.range ? formatSpellRange(s.range) : null),
         fact(tr('codex.fiche.cible'), s.target ? formatSpellTarget(s.target) : null),
         fact(tr('codex.fiche.duree'), s.duration ? formatSpellDuration(s.duration, cat) : null),
-        fact(tr('codex.fiche.conditionDeLancement'), s.lancement ? humanizeCondition(s.lancement, [], false, cat) : null),
+        fact(tr('codex.fiche.conditionDeLancement'), s.conditionDeLancement ? humanizeCondition(s.conditionDeLancement, [], false, cat) : null),
         fact(tr('codex.fiche.usageUnique'), s.uneFois ? tr(`codex.fiche.usageUnique.${s.uneFois}`) : null),
         fact(tr('codex.fiche.origineVO'), s.titreVO ? join(s.titreVO, s.livreVO ? refLabelAuCatalogue('books', s.livreVO, undefined, cat) : null) : null),
         fact(tr('codex.fiche.projectile'), s.missile ? tr('codex.fiche.degatsDrBfm', { v: s.damage ? `${s.damage} + ` : '', v2: mentionDesPAIgnores(s.bypass), v3: `${s.ignoreBE ? tr('codex.fiche.ignoreBe') : ''}${s.damagePerSL ? ` · ${humanizePerSL(s.damagePerSL)}` : ''}` }) : null),
@@ -2259,6 +2264,7 @@ const CODEX_SPECS = {
         // VDM 02 l.377-393
         ritualSection(s.ritual),
         spellFlowSection(s.effects, ETATS_DU_CODEX, undefined, cat),
+        effectsSection(s.declenches, ETATS_DU_CODEX, tr('codex.fiche.aLaSuiteDuSort'), cat),
         spellFlowSection(s.voisins?.effects, ETATS_DU_CODEX, tr('codex.fiche.autresCiblesDeLaZone'), cat),
         spellFlowSection(s.echec, ETATS_DU_CODEX, tr('codex.fiche.effetsDeLEchec'), cat),
         surincantationSection(s.surincantation, ETATS_DU_CODEX, cat),

@@ -3397,6 +3397,20 @@
     }
   },
   {
+    "id": "vdm-mouvement-du-vortex",
+    "type": "stakes",
+    "label": "Mouvement du vortex",
+    "cascade": "combat",
+    "template": "Test réussi : le vortex part dans la direction choisie. Sinon, un d10 au Tableau de mouvements donne sa direction ; il touche tout sur son chemin.",
+    "form": "descripteur",
+    "entryFromSource": true,
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 20,
+      "note": "VDM 02 l.78-97"
+    }
+  },
+  {
     "id": "vdm-projection-du-vortex",
     "type": "stakes",
     "label": "Projection du vortex",

@@ -25,6 +25,7 @@ import {
   testSkillLabel,
   DESSINS_DES_PARTS,
   findSpellById,
+  niDuSortPour,
   formatSpellDuration,
   formatSpellRange,
   formatSpellTarget,
@@ -571,7 +572,7 @@ function corpsDeLIncantation(etat: Jeu & { readonly catalogue?: Catalogue }, f: 
       libelle: !f.priere && l.reference?.genre === 'competence' ? refLabel('skills', l.reference) : l.test,
       modificateurs: puces('jet', catalogueDu(etat), l.mods, l.modsDR, l.sources),
     } : null,
-    s ? puce('surincantation', t('ecran.incantation.surincantation'), s.option ? t('ecran.incantation.dr', s.option) : t('ecran.incantation.pas', { restant: s.restant, budget: s.budget })) : null,
+    s && (s.option || s.budget > 0) ? puce('surincantation', t('ecran.incantation.surincantation'), s.option ? t('ecran.incantation.dr', s.option) : t('ecran.incantation.pas', { restant: s.restant, budget: s.budget })) : null,
     s?.cibles?.surLaCarte ? ligne('cibles', t('ecran.incantation.cibles', { designees: s.cibles.designees, capacite: s.cibles.capacite })) : null,
     revele && f.issue ? ligne('issue', texteDuLancer(f.issue)) : null,
   ];
@@ -1783,6 +1784,7 @@ function puceDeDesignation(d: Extract<FaitVisible, { genre: 'designation' }>['de
   switch (d.quoi) {
     case 'creneau': return puce(cle, 'competence' in d ? refLabel('skills', d.competence) : refLabel('talents', d.talent), t('ecran.designation.creneau'), null, ton);
     case 'composant': return puce(cle, d.objet.nom, t('ecran.designation.composant', { spell: refLabel('spells', d.sort) }), null, ton);
+    case 'domaine': return puce(cle, d.objet.nom, t('ecran.designation.domaine', { domaine: refLabel('domains', d.domaine) }), null, ton);
     case 'personne': return puce(cle, t('ecran.designation.personne'), d.personne.nom, null, ton);
     case 'nom': return puce(cle, t('ecran.designation.nom'), d.nom, null, ton);
   }
@@ -2025,12 +2027,14 @@ function nomDePastille(id: string): string {
 
 /** La page du sort `id` sous le catalogue `cat`, ouverte par ce qui le lance (`voletDuTerme`) : la part de l'économie
  *  du tour `cout` qu'il prend d'abord, puis chaque fait que sa donnée porte ; son détail, montré au survol, en dit le
- *  nom puis une ligne « libellé : valeur » par fait de la page. */
-function ficheDuSort(id: string, cout: (typeof ACTIONS)[number]['coutAction'], cat: Catalogue): Required<Pick<Bouton, 'page'>> & Pick<Bouton, 'detail'> {
+ *  nom puis une ligne « libellé : valeur » par fait de la page. Son NI est celui que `lanceur` y oppose
+ *  (`niDuSortPour`). */
+function ficheDuSort(etat: Jeu, lanceur: Combatant, id: string, cout: (typeof ACTIONS)[number]['coutAction'], cat: Catalogue): Required<Pick<Bouton, 'page'>> & Pick<Bouton, 'detail'> {
   const s = garanti(findSpellById(id), id, 'sort de la fiche');
+  const ni = niDuSortPour(etat, lanceur, s, cat);
   const faits = ([
     [t('codex.fiche.cout2'), t(`ecran.economie.${cout}`)],
-    [t('codex.fiche.niveauDIncantation'), s.cn == null ? null : String(s.cn)],
+    [t('codex.fiche.niveauDIncantation'), ni === null ? null : String(ni)],
     [t('codex.fiche.portee'), s.range ? formatSpellRange(s.range) : null],
     [t('codex.fiche.cible'), s.target ? formatSpellTarget(s.target) : null],
     [t('codex.fiche.duree'), s.duration ? formatSpellDuration(s.duration, cat) : null],
@@ -2103,7 +2107,7 @@ function offresDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, c: Comba
     apercu: apercuDeLAction(action(o)), ...place(o),
   });
   const pageDuCandidat = (o: (typeof offres)[number], k: (typeof offres)[number]['candidats'][number]): Pick<Bouton, 'page' | 'detail'> => {
-    if (k.ctx.spellId) return ficheDuSort(k.ctx.spellId, action(o).coutAction, cat);
+    if (k.ctx.spellId && barre.forme === 'ouverte') return ficheDuSort(etat, barre.active, k.ctx.spellId, action(o).coutAction, cat);
     const munition = k.ctx.ammoUid && items.find((i) => i.uid === k.ctx.ammoUid);
     if (!munition) return { detail: null };
     const r = renvoyable('trappings', munition.trappingId, munition.label, cat);
@@ -2146,7 +2150,7 @@ function rapidesDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }): (Bouto
   return emplacementsRapides(etat, barre.active).map((r, i): Bouton | Ligne => (r
     ? {
       type: 'bouton', id: `rapide/${i}`, libelle: r.label, jeu: r.geste ? { type: r.geste.verbe, args: r.geste.args } : { suite: [] }, presse: r.armee, focus: false, touche: toucheDuRang(i), refus: humanizeRefus(r.refus, cat), icone: r.icon,
-      ...(r.sort ? ficheDuSort(r.sort, actionDeLOffre(r.entree.actionId).coutAction, cat) : { detail: r.label }),
+      ...(r.sort ? ficheDuSort(etat, barre.active, r.sort, actionDeLOffre(r.entree.actionId).coutAction, cat) : { detail: r.label }),
     }
     : { ...ligne(`rapide/${i}`, t('ecran.rapide.libre')), touche: toucheDuRang(i) }));
 }

@@ -28,8 +28,8 @@ import { casesTenues, corpsEnPlace, findFreeTile } from './combatGeometry';
 import { placeCombatant, placerLeCouple } from './spawn';
 import type { CarteDeCases } from '../translationDeLaScene';
 import { bus, EVT } from '../bus';
-import type { Combatant, ShipPoste, FireArc, Weapon } from '../../engine/types';
-import { corpsDuCouple } from './combatants';
+import type { Combatant, ContexteDeTest, ShipPoste, FireArc, Weapon } from '../../engine/types';
+import { corpsEntraines } from './combatants';
 
 
 type Pt = { x: number; y: number };
@@ -69,10 +69,10 @@ type TranslationDeFormation = { mobile: Combatant; depart: NonNullable<Combatant
  *  arrive au coin nord-ouest de ses cases portées, un cavalier sur sa monture (`mountId`) ; un corps que la scène
  *  porte (`porteParLaScene`) ne se porte pas. ADE II 08 l.258 ; MDG 13. */
 export function planifierTranslationFormation(combatants: Combatant[], scene: Scene | null | undefined, ids: Iterable<string>): (carte: CarteDeCases) => TranslationDeFormation[] | null {
-  // Le couple d'un mobile part avec lui (`corpsDuCouple`). LDB 14 l.179
+  // Les corps qu'un mobile emmène partent avec lui (`corpsEntraines`). LDB 14 l.179 ; VDM 04 l.316
   const corps = [...new Set(ids)].flatMap((id) => {
     const c = combatants.find((x) => x.id === id);
-    return c ? corpsDuCouple({ combatants }, c) : [];
+    return c ? corpsEntraines({ combatants }, c) : [];
   });
   const mobiles = [...new Set(corps)]
     .filter((c): c is Combatant & { pos: NonNullable<Combatant['pos']> } => !!c?.pos);
@@ -123,6 +123,13 @@ export function emettreLaFormation(deplaces: readonly { mobile: Combatant; depar
  *  servant. KIND-AGNOSTIQUE (ne regarde pas le `kind` : héros/allié/ennemi indifférent). PUR. */
 export function shipOfCrew<C extends Pick<Combatant, 'crewIds'>>(combatants: readonly C[], crewId: string): C | undefined {
   return combatants.find((c) => c.crewIds?.includes(crewId));
+}
+
+/** Le contexte d'un Test de `de` envers `vers` : `contexte` quand la même coque de `combatants` les porte, sinon aucun.
+ *  MDG 09 l.240, l.252 */
+export function contexteDeBord(combatants: Combatant[], de: string, vers: string, contexte: 'equipage' | 'apaiserLEquipage'): { contexte?: ContexteDeTest } {
+  const coque = shipOfCrew(combatants, de);
+  return coque?.crewIds?.includes(vers) ? { contexte } : {};
 }
 
 /** Ce qu'un corps, combattant ou personnage de scène, dit de son bord. */

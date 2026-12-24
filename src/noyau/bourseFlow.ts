@@ -33,7 +33,7 @@ import {
 import type { IdDeCompagnie } from './designations';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { etablissementsDesHeros } from '../engine/factions';
-import type { PorteeDeCotisation, Prix, PrixDuChoix } from '../data/schemas/grammaire/mecanique';
+import type { MontantDuChoix, PorteeDeCotisation, Prix, PrixDuChoix } from '../data/schemas/grammaire/mecanique';
 import { valeurLiee } from '../engine/formule';
 import { entreeDeFait, faitDArgent, faitDeGages } from '../engine/faits';
 import { referentDeScene, referentDuHeros } from './navireOps';
@@ -172,11 +172,11 @@ export function resoudreLePrix(s: Jeu, prix: PrixDuChoix, payeurId: string | und
   const referent = typeof cotisation === 'object'
     ? porteursDeLaCotisation(s, cotisation).slice(0, 1).map((h) => referentDuHeros(s, h))[0]
     : garanti(referentDeScene(s, prix.payeur === 'compagnie' ? prix.payeur : undefined), 'prix', 'porteur de la cotisation');
-  const montantLu = (lu: Extract<PrixDuChoix['montant'], { deLEntreprise: unknown }>['deLEntreprise']): number => {
+  const montantLu = (lu: Extract<MontantDuChoix, { deLEntreprise: unknown }>['deLEntreprise']): number => {
     const ref = payeurId === undefined ? undefined : lu.sorte ? bienDuHeros(s, payeurId, lu.sorte.id) : entrepriseDuHeros(s, payeurId);
     return ref ? montantDeLEtablissement(s, ref, lu) : 0;
   };
-  const brass = !referent ? 0
+  const brass = !referent || !prix.montant ? 0
     : 'deLEntreprise' in prix.montant ? montantLu(prix.montant.deLEntreprise)
       : valeurLiee(prix.montant.brass, referent);
   const montant = referent ? fromBrass(Math.max(0, Math.round(brass))) : ZERO_MONEY;

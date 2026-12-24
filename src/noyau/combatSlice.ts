@@ -63,6 +63,7 @@ import {
   startAuContact,
   perdreToutLElan,
   startGrapple,
+  refusDuDetourne,
   applyAttackResult,
   jouerLesTirsDeBordee,
   modificateursDeVisibiliteDuTir,
@@ -135,6 +136,7 @@ import {
   tenirLaPanoplie,
   refusDIncanter,
   refusDuSupport,
+  sortsDissipables,
   caseDeLaMontureEmportee,
 } from './combatFlow';
 import {
@@ -168,12 +170,13 @@ import {
 import { passageARamper, prendreLesPostures, seMettreATerreAuPassage } from './monde/passages';
 import type { SautDuTour } from './saut';
 import {
+  combatantsWithinRadius,
+  seChevauchent,
   smokeOf,
   captureMoveSnapshot,
   capDeLaFormation,
   formationDeCombat,
   campAuContact,
-  seChevauchent,
 } from './monde/combatGeometry';
 import { emitCombatEvent } from './combatEvents';
 import { runCombatFlow } from './combat/triggeredTest';
@@ -263,12 +266,13 @@ import {
   reserveAEvacuer,
   attaqueSaCible,
   castAfterCrit,
+  castInfoIsPrayer,
   incantationArcane,
+  castBlockedBy,
   knowsCastingSkill,
 } from '../engine/magic';
 import { SANS_SURINCANTATION, type OvercastAxis } from '../engine/overcast';
 import { ligneSansJet, ISSUE_AVANT_LE_JET } from '../engine/tests';
-import { dispellableSpellsOn } from '../engine/dispel';
 import { type Applique, type FaitApplique, entreeDeFait } from '../engine/faits';
 import { refusDeQuitterLeCombat } from './combat/sortieDuCombat';
 import { effectiveChar, bonus, bonusDe } from '../engine/characteristics';
@@ -352,6 +356,7 @@ import {
   leaveChef,
   rechargeDuTour,
   dechargerApresUsage,
+  contexteDeBord,
 } from './monde/shipPostes';
 import { preparerPoussee } from './pousseeDeCombat';
 import { applyShipManeuver, maneuverCrewTotal, deriveManeuverFromCrew, viragesAdmis } from './shipManeuver';
@@ -438,6 +443,7 @@ import {
   refusDuChoixCritique,
   refusDuChoixDeCibles,
   refusDesOptionsDeSurincantation, refusDuPasDeSurincantation,
+  refusDeLOptionDuSort,
 } from './fenetreDIncantation';
 import { estCapDePoussee, formesEnAttente, optionsDeSurincantationEnAttente } from './reglagesDIncantation';
 import { optionsPrises } from '../engine/optionsDuLancement';
@@ -593,11 +599,11 @@ export function gesteDIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur
   return { geste: { verbe: 'incanterLeSort', args: [lanceurId, spellId, ...(supportUid !== undefined ? [cibleId ?? lanceurId, supportUid] : cibleId === undefined ? [] : [cibleId])] }, refus: refusDIncantation(s, lanceur, spell, cibleId, supportUid) };
 }
 
-/** Refus d'un Sort d'Arcane ou de Domaine que `lanceur` n'a pas (`sortsDisponibles`) et ne lit pas à son grimoire
- *  (`canCastFromGrimoire`) : un Sort d'Arcane sans NI imprimé ne s'y lit jamais, et le dit. LDB 46 l.20 ; LDB 47 l.21 */
+/** Refus d'un Sort sans NI chiffré, connu ou lu, puis d'un Sort d'Arcane ou de Domaine que `lanceur` n'a pas
+ *  (`sortsDisponibles`) et ne lit pas à son grimoire (`canCastFromGrimoire`). LDB 46 l.20 ; LDB 47 l.21 ; VDM 02 l.567 */
 function refusDuSortIndisponible(lanceur: Combatant, sort: SpellData, cat: Catalogue): RaisonDuRefus | null {
+  if (!castInfoIsPrayer(sort) && sort.cn === null) return { motif: 'rituelNoFormula', sort: { id: sort.id } };
   if (sortsDisponibles(lanceur, cat).includes(sort.id) || canCastFromGrimoire(lanceur, sort, cat)) return null;
-  if (sort.family === 'arcane' && sort.cn == null) return { motif: 'rituelNoFormula', sort: { id: sort.id } };
   return sort.family === 'arcane' || sortDeDomaineAccessibleParTrait(sort, cat) ? { motif: 'grimoireRefuse', qui: nomDe(lanceur), sort: { id: sort.id } } : null;
 }
 
@@ -1846,7 +1852,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const b = markActed(get, set);
       set({ battle: { ...b, action: null, log: prolonger(get(), b.log, [evDuGeste('information', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'direction-equipe' } })]) } }); // le Test EST l'Action (réussite ou non)
       openSkillTest(get, set,
-        { skill: { id: 'commandement' }, difficulty: 'intermediaire', label: t('cs.teamCommandTest'), stake: combatStakeRef('equipe-direction', undefined, get().catalogue) },
+        { skill: { id: 'commandement' }, ...contexteDeBord(battle.combatants, active.id, chiefs[0].id, 'equipage'), difficulty: 'intermediaire', label: t('cs.teamCommandTest'), stake: combatStakeRef('equipe-direction', undefined, get().catalogue) },
         combatConditionCtx(active, {}, faitsDuLieu(get)), onSuccess, EMPTY_FLOW, { actorId: active.id });
       bus.emit(EVT.SCENE_DIRTY);
     },
@@ -1866,7 +1872,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const onSuccess: Flow = duLDB ? cederLeMomentum(get, active, [allie], true) : { kind: 'sequence', etapes: [cederLeMomentum(get, active, [allie]), lierAuChef(allie, active)] };
       if (duLDB) set({ battle: { ...markActed(get, set), action: null } }); // le Test EST l'Action
       journaliser(get, set, [], 'information', { extra: [evDuGeste('information', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'transmettre-le-momentum' } })] });
-      openSkillTest(get, set, { skill: { id: 'commandement' }, difficulty: DIFFICULTE_PAR_DEFAUT, label: garanti(entreeDe('actions', 'transmettre-le-momentum', cat), 'transmettre-le-momentum', 'action').label, stake: combatStakeRef('momentum-transmis', undefined, cat) },
+      openSkillTest(get, set, { skill: { id: 'commandement' }, ...contexteDeBord(battle.combatants, active.id, allie.id, 'equipage'), difficulty: DIFFICULTE_PAR_DEFAUT, label: garanti(entreeDe('actions', 'transmettre-le-momentum', cat), 'transmettre-le-momentum', 'action').label, stake: combatStakeRef('momentum-transmis', undefined, cat) },
         combatConditionCtx(active, {}, faitsDuLieu(get)), onSuccess, EMPTY_FLOW, { actorId: active.id });
       bus.emit(EVT.SCENE_DIRTY);
     },
@@ -1914,7 +1920,7 @@ export function createCombatSlice(get: Get, set: Set) {
         };
       }
       journaliser(get, set, [], 'information', { extra: [evDuGeste('information', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'encourager' } })] });
-      openSkillTest(get, set, { skill: { id: 'commandement' }, difficulty: DIFFICULTE_PAR_DEFAUT, label: t('cs.encouragerTest'), stake: combatStakeRef('encouragement', undefined, cat) },
+      openSkillTest(get, set, { skill: { id: 'commandement' }, ...contexteDeBord(battle.combatants, active.id, allieId, 'apaiserLEquipage'), difficulty: DIFFICULTE_PAR_DEFAUT, label: t('cs.encouragerTest'), stake: combatStakeRef('encouragement', undefined, cat) },
         combatConditionCtx(active, {}, faitsDuLieu(get)), onSuccess, EMPTY_FLOW, { actorId: active.id });
       bus.emit(EVT.SCENE_DIRTY);
     },
@@ -1988,6 +1994,8 @@ export function createCombatSlice(get: Get, set: Set) {
       const hero = garanti(inBattleId(battle, heroId), heroId, 'tireur');
       const target = inBattleId(battle, targetId);
       if (!target || !peutPrendrePourCible(hero, target, get().catalogue)) return;
+      const detourne = refusDuDetourne(get, hero, target); // LDB 09 l.219
+      if (detourne) return void refuserGeste(get, set, detourne);
       // Cible VALIDE seulement (arme à distance + bande de portée + Ligne de Vue) — sinon on N'OUVRE PAS la
       // modale (le tir résolu hors-tour heurterait la cascade). Le refus se DIT au point du geste
       // (`refusVisible`) : le survol, lui, ne montre plus rien sur une cible invalide (arbitrage 2026-08-24).
@@ -2250,9 +2258,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const gunner = inBattleId(battle, sa.gunnerId);
       get().fenetreFermer('viseeDeSiege'); // referme le placeur — MÊME porte que la sortie d'interlude
       if (!gunner || isOutOfAction(gunner, get().catalogue) || !canTakeAction(gunner, get().catalogue) || battle.acted) return;
-      const aim = battle.combatants
-        .filter((c) => peutPrendrePourCible(gunner, c, get().catalogue) && c.pos && distanceEntre(echelleDe(get().scene), pt, c.pos) <= sa.radius)
-        .sort((a, b) => distanceEntre(echelleDe(get().scene), pt, a.pos!) - distanceEntre(echelleDe(get().scene), pt, b.pos!))[0];
+      const aim = combatantsWithinRadius(get().scene, pt, sa.radius, battle.combatants, (c) => peutPrendrePourCible(gunner, c, get().catalogue) && !refusDuDetourne(get, gunner, c))[0];
       if (!aim) {
         if (controlsCombatant(get(), gunner)) refuserGeste(get, set, { motif: 'siegeSansCible', qui: nomDe(gunner) });
         return;
@@ -2745,7 +2751,9 @@ export function createCombatSlice(get: Get, set: Set) {
       } else if (refuseSi(get, set, () => refusHorsDEtatDAgir(lanceur, s.catalogue))) return;
       // LDB 46 l.160 ; LDB 09 l.30
       if (!knowsCastingSkill(lanceur, incantationArcane().skill, s.catalogue)) return void refuserGesteDuSiege(get, set, { motif: 'cannotDispel' });
-      const target = dispellableSpellsOn(acteursEnJeu(s), battle?.zones ?? [], s.catalogue).find((d) => d.spellId === spellId && d.casterId === porteurId);
+      const interdit = castBlockedBy(lanceur, 'dissipation', s.catalogue); // ADE3 56 l.137
+      if (interdit) return void refuserGesteDuSiege(get, set, { motif: 'incantationBloquee', qui: nomDe(lanceur), par: dataLabel(interdit) });
+      const target = sortsDissipables(s).find((d) => d.spellId === spellId && d.casterId === porteurId);
       if (!target) return void refuserGesteDuSiege(get, set, { motif: 'sansCandidatDuContexte' });
       const step = etapeDeDissipation(get, lanceur, target);
       if (!step) return void refuserGesteDuSiege(get, set, { motif: 'cannotDispel' });
@@ -3063,9 +3071,10 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         const pc = garanti(get().pendingCast, 'pendingCast', 'choix des cibles du sort');
         set({ pendingCast: { ...pc, choixDeCibles: id } });
       },
-      effetAuChoix: (oui) => {
-        const pc = get().pendingCast;
-        if (pc) set({ pendingCast: { ...pc, effetAuChoix: oui } });
+      effetAuChoix: (id) => {
+        if (refuseSi(get, set, (s) => refusDeLOptionDuSort(s, id))) return;
+        const pc = garanti(get().pendingCast, 'pendingCast', 'option du sort');
+        set({ pendingCast: { ...pc, effetAuChoix: id } });
       },
       directionDePoussee: (cap) => {
         if (refuseSi(get, set, (s) => refusDuCapDePoussee(s, cap)) || !estCapDePoussee(cap)) return;

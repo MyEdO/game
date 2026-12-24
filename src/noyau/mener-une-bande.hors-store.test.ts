@@ -39,7 +39,7 @@ const activite = (id: string, reste: object) => ({ type: 'activities', id, label
 const CATALOGUE = catalogueAvec({
   'careers.json': [
     { id: BRIGAND, type: 'careers', label: 'Brigand', desc: 'Carrière de fixture.', class: { id: 'guerriers' }, source, races: ['humain'],
-      suiteDesRevenus: { kind: 'choix', invite: 'Tenter le sort ?', oui: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'activitesDIntermede', delta: -3 }] } } } },
+      suiteDesRevenus: { kind: 'choix', invite: 'Tenter le sort ?', options: [{ id: 'oui', label: 'Oui', flow: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'activitesDIntermede', delta: -3 }] } } }, { id: 'non', label: 'Non' }] } },
     { id: HONNETE, type: 'careers', label: 'Honnête', desc: 'Carrière de fixture.', class: { id: 'guerriers' }, source, races: ['humain'] },
   ],
   'careerLevels.json': [BRIGAND, HONNETE].flatMap((career) => [1, 2].map((level) => ({

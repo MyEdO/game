@@ -15,7 +15,7 @@
  * jamais par des closures anonymes publiées positionnellement.
  */
 import { traitsPortes } from '../engine/talentsPossedes';
-import { elanDe } from '../engine/elan';
+import { elanDe, regleDElanJoue } from '../engine/elan';
 import { campOf } from '../engine/relations';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { IconId } from '../data/schemas/icons';
@@ -73,7 +73,7 @@ import { gestesDesEffets, refusDuGesteOffert, type GesteOffertPorte } from '../e
 import { subitLIvresse } from '../engine/passifsDIvresse';
 import { libelleDeLUsage, refusDeConsommer } from './verdictDeConsommation';
 import {
-  adversairesADesarmer, adversairesAIntimider, animauxADresser, battementFoes, distraireFoes, meilleurTestDuDistraire, alliesDuRang, availableAttacks, attaqueImmediate, manoeuvreSurSoiJouable, refusDeLaManoeuvre, type AttackOption,
+  adversairesADesarmer, adversairesAIntimider, animauxADresser, animauxAdversesEnVue, animauxAInfluencer, battementFoes, distraireFoes, meilleurTestDuDistraire, alliesDuRang, availableAttacks, attaqueImmediate, manoeuvreSurSoiJouable, refusDeLaManoeuvre, type AttackOption,
 } from './combatManeuvers';
 import { selfManeuversOf } from '../engine/creatureAttacks';
 import { possesses } from '../engine/skills';
@@ -86,12 +86,12 @@ import { alliesSansBouclier, pousseeAuBouclierPayable, prixDeLaReaction, reactio
 import { controlsCombatant, decidingSeat, unSiegeAgit } from './netOwnership';
 import { surfaceTientLaMain } from './modalArbiter';
 import { ciblesDeLaVisee, ciblesDuGesteOffert, gacherLaVisee } from './visee';
-import { dispellableSpellsOn, type DispellableSpell } from '../engine/dispel';
+import type { DispellableSpell } from '../engine/dispel';
 import { sortsDisponibles } from '../engine/sortsDuPnj';
 import { parcheminsDe, type ParcheminPorte } from '../engine/lecture';
 import { refusDeLireAuGrimoire, sortsDuGrimoire } from '../engine/grimoire';
 import { combatAdvantageSkills } from '../engine/skillCombatApps';
-import { activeCombatant, placingZoneOf, STANCE_BLOCK } from './combatFlow';
+import { activeCombatant, placingZoneOf, sortsDissipables, STANCE_BLOCK } from './combatFlow';
 import { stationsAPrendre, type StationAPrendre } from './stationABord';
 import {
   corpsQuiPorte,
@@ -275,9 +275,10 @@ const et =
   };
 
 /** Raison pour laquelle `lanceur` ne peut pas focaliser `spell`, sinon `null`. Lue par la gate `sort-focalisable`,
- *  `focaliserLeSort` hors combat et l'offre de l'IA (`buildAiInput`). LDB 46 l.128-132 ; LDB 09 l.30 ; VDM 02 l.131 */
+ *  `focaliserLeSort` hors combat et l'offre de l'IA (`buildAiInput`). LDB 46 l.128-132 ; LDB 09 l.30 ; VDM 02 l.131, l.567, l.620, l.718 ; VDM 15 l.402 */
 export function refusDeFocalisation(lanceur: Combatant, spell: SpellLike & { id: string }, cat: Catalogue): RaisonDuRefus | null {
   if (!isArcaneSpell(spell)) return { motif: 'spellNotFocusable' };
+  if (spell.cn === null) return { motif: 'rituelNoFormula', sort: { id: spell.id } };
   if (!focusSkillFor(lanceur, spell, cat)) return { motif: 'noFocusSkill', qui: nomDe(lanceur), sort: { id: spell.id } };
   const bloque = castBlockedBy(lanceur, 'focalisation', cat);
   if (bloque) return { motif: 'focusBlocked', par: dataLabel(bloque) };
@@ -496,6 +497,11 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   /** Un animal en vue à dresser (`animauxADresser`). LDB 09 l.204 */
   'animal-a-dresser': (ctx) => animauxADresser(ctx.battle, ctx.scene, ctx.active, catalogueDu(ctx))
     .some((f) => !ctx.args?.targetId || f.id === ctx.args.targetId) ? ok : no({ motif: 'noDresserTarget' }),
+  /** LDB 09 l.219 */
+  'emprise-en-combat': (ctx) => (regleDElanJoue('empriseDuLDB', catalogueDu(ctx)) && animauxAdversesEnVue(ctx.battle, ctx.scene, ctx.active, catalogueDu(ctx)).length ? ok : no({ motif: 'noEmpriseTarget' })),
+  /** Un animal adverse en vue à influencer (`animauxAInfluencer`). LDB 09 l.217-219 */
+  'animal-a-influencer': (ctx) => animauxAInfluencer(ctx.battle, ctx.scene, ctx.active, catalogueDu(ctx))
+    .some((f) => !ctx.args?.targetId || f.id === ctx.args.targetId) ? ok : no({ motif: 'noEmpriseTarget' }),
   engage: (ctx) => (adversairesEngages(ctx, catalogueDu(ctx)).length ? ok : no({ motif: 'notEngaged' })),
   'battement-connu': (ctx) => (hasBattement(ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'noBattement' })),
   'distraire-connu': (ctx) => (meilleurTestDuDistraire(ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'noDistraire' })),
@@ -546,7 +552,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
  *  `offresDeLActif` ne l'offre pas ; tout autre refus FERME l'offre en gardant sa raison. */
 export const GATES_DE_PERTINENCE: ReadonlySet<GateDAction> = new Set<GateDAction>([
   'fantassin', 'set-de-melee', 'tireur', 'casque-a-visiere', 'arme-de-repousse', 'engage', 'battement-connu', 'distraire-connu', 'battement-de-lame-connu', 'desarmement-connu', 'coup-bas-connu', 'desarmer-connu', 'porte-bouclier-du-crb', 'rang-a-transmettre',
-  'dressage-en-combat', 'frenesie-possible', 'equipe-a-aider', 'monte', 'monture-dans-l-etat', 'monture-a-diriger', 'pas-deja-en-joue', 'poste-servi', 'a-la-barre', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', GATE_ETAT_PORTE, 'depense-offerte', 'sous-l-ivresse', 'plateau-a-quitter', 'passage-a-ramper', 'gouffre-a-sauter',
+  'dressage-en-combat', 'emprise-en-combat', 'frenesie-possible', 'equipe-a-aider', 'monte', 'monture-dans-l-etat', 'monture-a-diriger', 'pas-deja-en-joue', 'poste-servi', 'a-la-barre', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', GATE_ETAT_PORTE, 'depense-offerte', 'sous-l-ivresse', 'plateau-a-quitter', 'passage-a-ramper', 'gouffre-a-sauter',
 ]);
 
 /** L'arme à distance que prend `approvisionnerLArme` sans arme désignée : la première du porteur. */
@@ -600,10 +606,11 @@ function catalogueDuSelecteur(ctx: Pick<ActionSelectorCtx, 'state' | 'catalogue'
   return ctx.catalogue ?? catalogueDu(ctx.state ?? ctx);
 }
 
-/** Les Sorts que le porteur peut dissiper (`dispellableSpellsOn`), s'il peut tenter Langue (Magick) (`knowsCastingSkill`).
- *  LDB 46 l.158-162 */
-function sortsDissipables(ctx: ActionSelectorCtx): DispellableSpell[] {
-  return knowsCastingSkill(ctx.active, incantationArcane().skill, catalogueDuSelecteur(ctx)) ? dispellableSpellsOn(ctx.battle.combatants, ctx.battle.zones ?? [], catalogueDuSelecteur(ctx)) : [];
+/** Les Sorts que le porteur peut dissiper (`sortsDissipables`), s'il peut tenter Langue (Magick) (`knowsCastingSkill`) et que nul effet ne
+ *  l'interdit (`castBlockedBy`). LDB 46 l.158-162 ; ADE3 56 l.137 */
+function sortsADissiper(ctx: ActionSelectorCtx): DispellableSpell[] {
+  const cat = catalogueDuSelecteur(ctx);
+  return knowsCastingSkill(ctx.active, incantationArcane().skill, cat) && !castBlockedBy(ctx.active, 'dissipation', cat) ? sortsDissipables(ctx.state) : [];
 }
 
 /** Les manœuvres sur soi d'`activation` que `active` peut jouer dans `battle` (`manoeuvreSurSoiJouable`). */
@@ -646,9 +653,9 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
   'cibles-de-la-monture': (ctx) => ciblesDirigees(ctx.scene, ctx.battle, ctx.active, catalogueDuSelecteur(ctx)),
   /** Dissiper est un Test de Langue (Magick) (`LDB 46 l.158-162`) : qui ne peut la tenter (`knowsCastingSkill`) n'a rien
    *  à dissiper. Le mode Dissiper (`dissipation`) s'offre une fois s'il en existe un. */
-  'sorts-dissipables': sortsDissipables,
+  'sorts-dissipables': sortsADissiper,
   /** Les MÊMES Sorts, chacun le candidat de son geste (`dissipation-sort` → `dissiperLeSort`, `ACTION_PORTEURS`). */
-  'sorts-a-dissiper': sortsDissipables,
+  'sorts-a-dissiper': sortsADissiper,
   /** Méthodes d'Avantage POSSÉDÉES (dédupliquées par Compétence : un Savoir groupé = une case). Le
    *  PLAFOND ne filtre plus ici : il est le verdict d'offre `avantage-sous-plafond`, qui laisse la case
    *  dessinée fermée avec sa raison — une seule source, jamais un filtre muet doublé d'un gate. */
@@ -1210,6 +1217,7 @@ const CLES_DES_PREALABLES: Readonly<Record<string, readonly (keyof ContexteDOffr
   'adversaire-a-desarmer': ['targetId'],
   'adversaire-a-intimider': ['targetId'],
   'animal-a-dresser': ['targetId'],
+  'animal-a-influencer': ['targetId'],
 };
 
 /** Les clés de case que l'entrée `def` désigne par un candidat (celles que son porteur DÉCLARE) ou par un préalable qui

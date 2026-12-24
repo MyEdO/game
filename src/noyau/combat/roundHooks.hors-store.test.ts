@@ -199,6 +199,14 @@ describe('Vents Tourbillonnants : le jet de Seconde vue de chaque combattant, un
   const des = () => poserBattleRng(deDeLaPartie(desEnSuite([3, 10, 90], { ensuite: 50 })));
   afterEach(() => seedBattleRng(1));
 
+  /** MUTATIONS : `c.kind !== 'heros' ||` remis au filtre de `tirerLesVents` ; `connusDe.add` ôté — rouge à chacune. */
+  it('un ennemi porteur du Talent fait son Test, et perçoit les Vents pour son seul camp (LDB 46 l.181)', () => {
+    poserBattleRng(deDeLaPartie(desEnSuite([3, 99, 10], { ensuite: 50 })));
+    const cadre = ctx([voyant('a', 10), { ...voyant('e', 50), kind: 'ennemi' }], catalogueDeRound({ 'vents-tourbillonnants': 'scene' }));
+    windsOfMagicAtCombatStart(cadre.get, cadre.set);
+    expect(cadre.battle.windsOfMagic?.connusDe).toEqual(['hostile']);
+  });
+
   it('à l’ouverture : EXACTEMENT un jet par héros, réussi ou raté, et la force révélée ; le crochet de Round rend la même suite', () => {
     des();
     const [a, b] = [voyant('a', 50), voyant('b', 10)];

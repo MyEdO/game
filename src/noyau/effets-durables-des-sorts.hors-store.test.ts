@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { findSpellById, type SpellData } from '../data';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { spellDurationSchema } from '../data/schemas/grammaire/sort';
+import { spellDurationSchema } from '../data/schemas/grammaire/valeurs';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { dawnMinute, fromDate, MINUTES_PER_DAY, toDate } from '../engine/clock';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';

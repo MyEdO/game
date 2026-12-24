@@ -376,7 +376,7 @@ describe.each(['4e', '5e'] as const)('au cœur %s, le `skillMod` que porte chaqu
   });
 
   it('le bonus d’une arme maudite vaut aux coups portés avec elle, pas avec une autre (VDM 12 l.829)', () => {
-    const dague = { ...MELEE, uid: 'dague', trappingId: 'dague-voleuse-de-chance' };
+    const dague = { ...MELEE, uid: 'dague', subType: 'base', trappingId: 'dague-voleuse-de-chance' };
     const arme = (passive: unknown): Combatant => porteur(0, {
       weapons: [MELEE, dague],
       items: [{ uid: 'dague', label: 'Dague', trappingId: 'dague-voleuse-de-chance', kind: 'melee', enc: 0, equipped: true, qualities: [], passive }] as never,

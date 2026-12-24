@@ -35,6 +35,11 @@ describe('le contexte `etat` (DPG 19 l.103)', () => {
     expect(contexte(rien, { kind: 'test', test: {}, reussite: rien, echec: ops(pose) })).toBeUndefined();
   });
 
+  it('un échec qui pose Empêtré est un Test pour éviter Empêtré (VDM 11 l.475)', () => {
+    const empetre = { op: 'condition', id: { id: 'empetre' } };
+    expect([contexte(rien, ops(empetre)), contexte(ops(empetre), rien), contexte(rien, ops(empetre, 'caster')), contexte(ops({ ...empetre, op: 'removeCondition' }), rien)]).toEqual(['entrave', undefined, undefined, 'etat']);
+  });
+
   it('un contexte déclaré reste', () => {
     expect(contexte(rien, ops(pose), 'poison')).toBe('poison');
   });

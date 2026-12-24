@@ -778,7 +778,7 @@
     "type": "primitives.manifest",
     "label": "executerFlow/HoteDeFlow",
     "fichier": "src/engine/flowCore.ts",
-    "concept": "exécution d'un Flow à pile, seul marcheur : la marche décide `seq` et `if` (Conditions lues au nœud, `conditions()` de l'hôte) ; l'hôte décide la feuille, le Test et le choix, vide son lot avant chaque décision (`avantDecision`) et rend, par nœud, la poursuite, un Flow joué en tête ou l'arrêt ; `reste()` retire la continuation qu'il confie en suspendant",
+    "concept": "exécution d'un Flow à pile, seul marcheur : la marche décide `sequence` et `si` (Conditions lues au nœud, `conditions()` de l'hôte) ; l'hôte décide la feuille, le Test, le choix et la répartition (jouée au seul lancer d'un sort, `runCombatFlow`), vide son lot avant chaque décision (`avantDecision`) et rend, par nœud, la poursuite, un Flow joué en tête ou l'arrêt ; `reste()` retire la continuation qu'il confie en suspendant",
     "perimetre": "`runFlow` (scène), `runCombatFlow` (combat), `runPureFlowLines` (effet déclenché pur), le consommable bu hors combat (`consumableFlow.ts`)",
     "verrou": "src/marcheurs-de-flow-guard.test.ts"
   },

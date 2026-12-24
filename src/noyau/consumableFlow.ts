@@ -36,7 +36,7 @@ import { testDeSoinDe } from '../engine/healing';
 import type { GesteOffertPorte } from '../engine/gesteOffert';
 import { retirerLesUnites, unitesDeLObjet } from '../engine/items';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
-import { executerFlow, type ArretDeFlow, type Flow as FlowDuMoteur } from '../engine/flowCore';
+import { EMPTY_FLOW, executerFlow, optionDOffice, repartitionHorsDuLancer, type ArretDeFlow, type Flow as FlowDuMoteur } from '../engine/flowCore';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
 import type { IssueDeTest } from '../engine/issueDeTest';
 import { doseDe, drinkerCtx, sourceDeLUsage, type EtatDeConsommation } from './verdictDeConsommation';
@@ -118,11 +118,12 @@ function runSceneConsumableFlow(get: Get, set: SetFn, buveur: Combatant, flow: F
     choix: (node, reste) => {
       const after = reste();
       let ouverte = false;
-      if (!ouvrirEtConfier(get, set, () => { ouverte = ouvrirLeChoixDuFlow(get, set, node, label, porteur, issue); }, after, label, porteur, issue)) {
-        jouerFlowEntier(runFlow(get, set, ouverte || !node.non ? after : { kind: 'sequence', etapes: [node.non, after] }, label, porteur, issue));
+      if (!ouvrirEtConfier(get, set, () => { ouverte = ouvrirLeChoixDuFlow(get, set, node, label, { ...drinkerCtx(get(), hero), ...duTest }, porteur, issue); }, after, label, porteur, issue)) {
+        jouerFlowEntier(runFlow(get, set, ouverte ? after : { kind: 'sequence', etapes: [optionDOffice(node.options).flow ?? EMPTY_FLOW, after] }, label, porteur, issue));
       }
       return fini;
     },
+    repartition: repartitionHorsDuLancer,
     fin: () => undefined,
   });
 }

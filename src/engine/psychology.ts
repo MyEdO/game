@@ -6,7 +6,7 @@
  */
 import type { IconId } from '../data/schemas/icons';
 import { Combatant, DIFFICULTE_PAR_DEFAUT, type Difficulty, type EffectSource, type TerreurSubie } from './types';
-import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
+import { refCouvre, type Id, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { idsDeLaSousListe } from '../data/schemas/catalogue/ids';
 import { CIBLE_D_APPARTENANCE } from '../data/schemas/grammaire/sousListes';
 import { RNG } from './dice';
@@ -41,7 +41,11 @@ import { bellicosePsychImmune, immunitesPsyAvecElan, traitCapability } from './t
 import { elanDe } from './elan';
 import { featuresOf, talentFearIndice } from './combatFeatures/dispatch';
 import { diseasePsychTraits } from './disease';
-import { traitsPortes, varierLaReserve } from './talentEffects';
+import {
+  effectiveTalents,
+  varierLaReserve,
+  traitsPortes,
+} from './talentEffects';
 import { opsDuPorteur, passifsSubis } from './trauma';
 import type { OpPassive, PassiveMod } from './ops';
 import { parsePsychTraits, psychologieOfferte, PSY } from './psych/registry';
@@ -216,9 +220,14 @@ export function agressifEnvers(
     || !!source.attackedThisRound?.includes(cible.id);
 }
 
-/** L'op `peurInspiree` vise-t-elle `self`, par sa créature ou par ses Groupes ? ZI 13 l.933 ; LDB 43 l.129 */
+const porteLeTalent = (c: Combatant, ref: RefDesignee, cat: Catalogue): boolean =>
+  effectiveTalents(c, cat).some((x) => refCouvre(ref, { id: x.talentId, spec: x.spec }));
+
+/** L'op `peurInspiree` vise-t-elle `self` : par sa créature ou par ses Groupes, quiconque quand elle n'en nomme pas, et hors du
+ *  porteur du Talent qu'elle excepte ? ZI 13 l.933 ; LDB 43 l.129 ; VDM 11 l.275 */
 const effraie = (o: Extract<OpPassive, { op: 'peurInspiree' }>, self: Combatant, cat: Catalogue): boolean =>
-  estUneDesCreatures(self.creatureId, o.creatures ?? [], cat) || !!o.groupes?.some((g) => groupMatch(g, groupesDe(self, cat), cat));
+  ((!o.creatures && !o.groupes) || estUneDesCreatures(self.creatureId, o.creatures ?? [], cat) || !!o.groupes?.some((g) => groupMatch(g, groupesDe(self, cat), cat)))
+  && !(o.saufTalent && porteLeTalent(self, o.saufTalent, cat));
 
 /** Source de Peur/Terreur que la source `s` représente pour `self` — TROIS portes distinctes : la Taille
  *  (LDB 85 l.381-383), l'Indice inspiré au statbloc (`causesPeur`/`causesTerreur`, Trait « Peur (Indice) »

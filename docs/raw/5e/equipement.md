@@ -288,6 +288,8 @@ Le bâton enchanté compte comme un Quarterstaff non *Magical* (`CRB 099 l.20`) 
 
 > « They are counted as Lore Spells in all ways, meaning they get the Lore Attributes of Lore Spells » — `CRB 070 l.397`
 
+Ces objets se lient au Domaine d’un Collège et ne servent que lui, sans malus pour un autre (`CRB 099 l.9-11`).
+
 > « Robes provide a bonus that can be added to any Channelling Tests. Practical Robes confer a bonus of +1 SL, Standard Robes a bonus of +2 SL, and Elaborate Robes a bonus of +3 SL. » — `CRB 099 l.22`
 
 **Implémente :** [État calculé](../implemente.generated.md#5eequipementreading-lens-protheses-et-objets-magiques-regles-d-objet)

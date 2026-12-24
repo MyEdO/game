@@ -37,7 +37,7 @@ const SORTS = [
   sort('table-rase-du-banc', { op: 'dissiperLesMalefices' }),
   sort('table-nette-du-banc', { op: 'dissiperLesMalefices', portee: 'tous' }),
   sort('levee-du-banc', { op: 'leverLEffetDurable', sort: { id: 'faveur-du-banc' as never } }),
-  sort('detour-du-banc', { op: 'detourneDuLanceur' }),
+  sort('detour-du-banc', { op: 'detourneDeLAuteur', jusquALaChute: true }),
   sort('illusion-du-banc', { op: 'blessureCritique', lieu: 'corps', illusoire: { sauf: [{ id: 'hemorragique' }], mortelle: { id: 'inconscient' } } }),
 ];
 const CERCLE = { diametre: 4, sursis: { bonusOf: 'force-mentale' } } as const;
@@ -89,14 +89,14 @@ it('leverLEffetDurable par Sort : ce Sort seul est levé (RM 48 l.103)', () => {
   expect(sortsPortes()).toEqual(['malefice-du-banc']);
 });
 
-it('detourneDuLanceur : la créature ne vise plus le lanceur, elle vise les autres (RM 48 l.257)', () => {
+it('detourneDeLAuteur : la créature ne vise plus le lanceur, elle vise les autres (RM 48 l.257)', () => {
   const vises = () => adversairesDe({ enemy: lu('cible'), heroes: [lu('lanceur'), lu('autre')] }).map((c) => c.id);
   expect(vises()).toEqual(['lanceur', 'autre']);
   lancer('detour-du-banc');
   expect(vises()).toEqual(['autre']);
 });
 
-it('detourneDuLanceur : la nouvelle cible tombée, le lanceur redevient visable, quel qu’en soit le vainqueur (RM 48 l.259)', () => {
+it('detourneDeLAuteur : la nouvelle cible tombée, le lanceur redevient visable, quel qu’en soit le vainqueur (RM 48 l.259)', () => {
   lancer('detour-du-banc');
   const vises = (...ids: string[]) => adversairesDe({ enemy: lu('cible'), heroes: ids.map(lu) }).map((c) => c.id);
   expect(vises('lanceur')).toEqual([]);

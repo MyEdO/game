@@ -49,7 +49,7 @@ beforeEach(() => {
 
 const ctxDuSort = (casterId: string, rounds: number): OpsCtx => ({
   idNeuf: banc.getState().forgerUnId, caster: H, auteurId: H.id, now: banc.getState().gameTime, label: 'Sort de la levée', catalogue: CAT,
-  defaultDurationRounds: rounds, sourceSpellId: S, sourceSpell: { spellId: S, ni: 1, casterId, label: 'Sort de la levée' }, source: { kind: 'sort', id: S },
+  defaultDurationRounds: rounds, sourceSpellId: S, sourceSpell: { spellId: S, ni: 1, casterId, label: 'Sort de la levée' }, source: { kind: 'sort', id: S, lancer: { parId: casterId, dr: 0 } },
 });
 const poser = (c: Combatant, ops: GameOp[], rounds = 5, casterId = H.id) => applyOps(c, ops, ctxDuSort(casterId, rounds));
 
@@ -174,9 +174,8 @@ describe('un Sort dissipé emporte sa zone et ses créatures (LDB 46 l.93, l.160
     applyCast(banc.getState, banc.setState, H, [H], SORT, res, false, undefined, {});
     const invoques = () => b().combatants.filter((c) => c.summon).map((c) => c.id);
     expect([b().zones?.length, invoques().length]).toEqual([1, 1]);
-    expect(dispellableSpellsOn(b().combatants, b().zones ?? [], CAT)).toMatchObject([{ spellId: S, casterId: H.id, carriers: invoques() }]);
+    expect(dispellableSpellsOn(b().combatants, b().zones ?? [], () => 1, CAT)).toMatchObject([{ spellId: S, casterId: H.id, carriers: [...invoques(), H.id] }]);
     donnerUnTourNeuf(banc, H.id);
-    b().zones![0].spell!.ni = b().combatants.find((c) => c.summon)!.summon!.spell!.ni = 1;
     dissiper();
     expect([b().zones, invoques(), b().order]).toEqual([[], [], avant]);
   });

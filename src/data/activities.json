@@ -6701,108 +6701,118 @@
     "flow": {
       "kind": "choix",
       "invite": "Brasser par ton Métier plutôt que par la Focalisation ?",
-      "oui": {
-        "kind": "test",
-        "test": {
-          "skill": {
-            "id": "metier"
-          },
-          "difficulty": "intermediaire"
-        },
-        "reussite": {
-          "kind": "sequence",
-          "etapes": []
-        },
-        "echec": {
-          "kind": "si",
-          "condition": {
-            "kind": "maladresse"
-          },
-          "alors": {
-            "kind": "sequence",
-            "etapes": [
-              {
-                "kind": "effet",
-                "effet": {
-                  "type": "journal",
-                  "desc": "Le brassage tourne à la catastrophe : tu tires sur le Tableau des Catastrophes de brassage, aggravé de tes degrés d’échec.",
-                  "adapteDe": {
-                    "book": "vents-de-la-magie",
-                    "page": 34
-                  }
-                }
+      "options": [
+        {
+          "id": "oui",
+          "label": "Oui",
+          "flow": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "metier"
               },
-              {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "heros",
-                  "ops": [
-                    {
-                      "op": "rollTable",
-                      "table": {
-                        "id": "vdm-catastrophes-de-brassage"
-                      },
-                      "drAjoute": "negatif"
+              "difficulty": "intermediaire"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "si",
+              "condition": {
+                "kind": "maladresse"
+              },
+              "alors": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "journal",
+                      "desc": "Le brassage tourne à la catastrophe : tu tires sur le Tableau des Catastrophes de brassage, aggravé de tes degrés d’échec.",
+                      "adapteDe": {
+                        "book": "vents-de-la-magie",
+                        "page": 34
+                      }
                     }
-                  ]
-                }
+                  },
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "rollTable",
+                          "table": {
+                            "id": "vdm-catastrophes-de-brassage"
+                          },
+                          "drAjoute": "negatif"
+                        }
+                      ]
+                    }
+                  }
+                ]
               }
-            ]
+            }
+          }
+        },
+        {
+          "id": "non",
+          "label": "Non",
+          "flow": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "focalisation"
+              },
+              "difficulty": "intermediaire"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "si",
+              "condition": {
+                "kind": "maladresse"
+              },
+              "alors": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "journal",
+                      "desc": "Le brassage tourne à la catastrophe : tu tires sur le Tableau des Catastrophes de brassage, aggravé de tes degrés d’échec.",
+                      "adapteDe": {
+                        "book": "vents-de-la-magie",
+                        "page": 34
+                      }
+                    }
+                  },
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "rollTable",
+                          "table": {
+                            "id": "vdm-catastrophes-de-brassage"
+                          },
+                          "drAjoute": "negatif"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
           }
         }
-      },
-      "non": {
-        "kind": "test",
-        "test": {
-          "skill": {
-            "id": "focalisation"
-          },
-          "difficulty": "intermediaire"
-        },
-        "reussite": {
-          "kind": "sequence",
-          "etapes": []
-        },
-        "echec": {
-          "kind": "si",
-          "condition": {
-            "kind": "maladresse"
-          },
-          "alors": {
-            "kind": "sequence",
-            "etapes": [
-              {
-                "kind": "effet",
-                "effet": {
-                  "type": "journal",
-                  "desc": "Le brassage tourne à la catastrophe : tu tires sur le Tableau des Catastrophes de brassage, aggravé de tes degrés d’échec.",
-                  "adapteDe": {
-                    "book": "vents-de-la-magie",
-                    "page": 34
-                  }
-                }
-              },
-              {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "heros",
-                  "ops": [
-                    {
-                      "op": "rollTable",
-                      "table": {
-                        "id": "vdm-catastrophes-de-brassage"
-                      },
-                      "drAjoute": "negatif"
-                    }
-                  ]
-                }
-              }
-            ]
-          }
-        }
-      }
+      ]
     },
     "temps": {
       "activites": 1
@@ -10791,132 +10801,152 @@
         {
           "kind": "choix",
           "invite": "Travailler en double quart pour couper davantage de bois ?",
-          "oui": {
-            "kind": "test",
-            "test": {
-              "skill": {
-                "id": "resistance"
-              },
-              "difficulty": "accessible"
-            },
-            "reussite": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "heros",
-                "ops": [
-                  {
-                    "op": "apporterDuFret",
-                    "cargo": {
-                      "id": "bois-mer"
-                    },
-                    "enc": 10
-                  }
-                ]
-              }
-            },
-            "echec": {
-              "kind": "sequence",
-              "etapes": [
-                {
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "resistance"
+                  },
+                  "difficulty": "accessible"
+                },
+                "reussite": {
                   "kind": "effet",
                   "effet": {
                     "type": "ops",
                     "on": "heros",
                     "ops": [
                       {
-                        "op": "condition",
-                        "id": {
-                          "id": "extenue"
+                        "op": "apporterDuFret",
+                        "cargo": {
+                          "id": "bois-mer"
                         },
-                        "pourLaProchaineAventure": "pendant"
+                        "enc": 10
                       }
                     ]
                   }
                 },
-                {
-                  "kind": "si",
-                  "condition": {
-                    "kind": "all",
-                    "of": [
-                      {
-                        "kind": "slThreshold",
-                        "op": "<=",
-                        "value": -4
-                      },
-                      {
-                        "kind": "regle",
-                        "regle": {
-                          "id": "maladie-du-double-quart"
-                        },
-                        "valeur": true
-                      }
-                    ]
-                  },
-                  "alors": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "heros",
-                      "ops": [
-                        {
-                          "op": "exposeDisease",
-                          "disease": {
-                            "id": "pourriture-necrotique-du-pied"
+                "echec": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "heros",
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "extenue"
+                            },
+                            "pourLaProchaineAventure": "pendant"
                           }
+                        ]
+                      }
+                    },
+                    {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "all",
+                        "of": [
+                          {
+                            "kind": "slThreshold",
+                            "op": "<=",
+                            "value": -4
+                          },
+                          {
+                            "kind": "regle",
+                            "regle": {
+                              "id": "maladie-du-double-quart"
+                            },
+                            "valeur": true
+                          }
+                        ]
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "heros",
+                          "ops": [
+                            {
+                              "op": "exposeDisease",
+                              "disease": {
+                                "id": "pourriture-necrotique-du-pied"
+                              }
+                            }
+                          ]
                         }
-                      ]
+                      }
                     }
-                  }
+                  ]
                 }
-              ]
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non"
             }
-          }
+          ]
         },
         {
           "kind": "choix",
           "invite": "Mener une équipe de bûcherons ?",
-          "oui": {
-            "kind": "test",
-            "test": {
-              "skill": {
-                "id": "commandement"
-              },
-              "difficulty": "accessible"
-            },
-            "reussite": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "heros",
-                "ops": [
-                  {
-                    "op": "apporterDuFret",
-                    "cargo": {
-                      "id": "bois-mer"
-                    },
-                    "enc": 20
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "commandement"
+                  },
+                  "difficulty": "accessible"
+                },
+                "reussite": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "apporterDuFret",
+                        "cargo": {
+                          "id": "bois-mer"
+                        },
+                        "enc": 20
+                      }
+                    ]
                   }
-                ]
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "apporterDuFret",
+                        "cargo": {
+                          "id": "bois-mer"
+                        },
+                        "enc": 10
+                      }
+                    ]
+                  }
+                }
               }
             },
-            "echec": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "heros",
-                "ops": [
-                  {
-                    "op": "apporterDuFret",
-                    "cargo": {
-                      "id": "bois-mer"
-                    },
-                    "enc": 10
-                  }
-                ]
-              }
+            {
+              "id": "non",
+              "label": "Non"
             }
-          }
+          ]
         }
       ]
     },
@@ -12452,81 +12482,91 @@
     "flow": {
       "kind": "choix",
       "invite": "En imposer au chef voisin par votre Commandement ? Sinon, vous l’intimiderez.",
-      "oui": {
-        "kind": "test",
-        "test": {
-          "skill": {
-            "id": "commandement"
-          },
-          "difficulty": "intermediaire",
-          "opposed": {
-            "attacker": "force-mentale",
-            "attackerSkill": "calme",
-            "adversaire": {
-              "id": "chef-de-hors-la-loi-dslf"
-            },
-            "bonus": [
-              {
-                "when": {
-                  "kind": "etablissements",
-                  "sortes": [
-                    "bande-de-hors-la-loi"
-                  ],
-                  "min": 1,
-                  "duHeros": true,
-                  "marque": {
-                    "id": "bon-camp"
-                  }
+      "options": [
+        {
+          "id": "oui",
+          "label": "Oui",
+          "flow": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "commandement"
+              },
+              "difficulty": "intermediaire",
+              "opposed": {
+                "attacker": "force-mentale",
+                "attackerSkill": "calme",
+                "adversaire": {
+                  "id": "chef-de-hors-la-loi-dslf"
                 },
-                "dr": 2,
-                "label": "Camp bien tenu"
+                "bonus": [
+                  {
+                    "when": {
+                      "kind": "etablissements",
+                      "sortes": [
+                        "bande-de-hors-la-loi"
+                      ],
+                      "min": 1,
+                      "duHeros": true,
+                      "marque": {
+                        "id": "bon-camp"
+                      }
+                    },
+                    "dr": 2,
+                    "label": "Camp bien tenu"
+                  }
+                ]
               }
-            ]
-          }
-        },
-        "reussite": {
-          "kind": "effet",
-          "effet": {
-            "type": "developper",
-            "sorte": {
-              "id": "bande-de-hors-la-loi"
+            },
+            "reussite": {
+              "kind": "effet",
+              "effet": {
+                "type": "developper",
+                "sorte": {
+                  "id": "bande-de-hors-la-loi"
+                }
+              }
+            },
+            "echec": {
+              "kind": "sequence",
+              "etapes": []
             }
           }
         },
-        "echec": {
-          "kind": "sequence",
-          "etapes": []
+        {
+          "id": "non",
+          "label": "Non",
+          "flow": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "intimidation"
+              },
+              "difficulty": "intermediaire",
+              "opposed": {
+                "attacker": "force-mentale",
+                "attackerSkill": "calme",
+                "adversaire": {
+                  "id": "chef-de-hors-la-loi-dslf"
+                }
+              }
+            },
+            "reussite": {
+              "kind": "effet",
+              "effet": {
+                "type": "developper",
+                "sorte": {
+                  "id": "bande-de-hors-la-loi"
+                }
+              }
+            },
+            "echec": {
+              "kind": "sequence",
+              "etapes": []
+            }
+          }
         }
-      },
-      "non": {
-        "kind": "test",
-        "test": {
-          "skill": {
-            "id": "intimidation"
-          },
-          "difficulty": "intermediaire",
-          "opposed": {
-            "attacker": "force-mentale",
-            "attackerSkill": "calme",
-            "adversaire": {
-              "id": "chef-de-hors-la-loi-dslf"
-            }
-          }
-        },
-        "reussite": {
-          "kind": "effet",
-          "effet": {
-            "type": "developper",
-            "sorte": {
-              "id": "bande-de-hors-la-loi"
-            }
-          }
-        },
-        "echec": {
-          "kind": "sequence",
-          "etapes": []
-        }
-      }
+      ]
     },
     "temps": {
       "activites": 1
@@ -12787,238 +12827,226 @@
       "reussite": {
         "kind": "choix",
         "invite": "Tenir vos gros bras prêts pour la prochaine aventure ? Sinon, vous en toucherez les ressources.",
-        "oui": {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "heros",
-            "ops": [
-              {
-                "op": "effetsDeclenches",
-                "effet": "gros-bras",
-                "pourLaProchaineAventure": "pendant",
-                "effects": [
+        "options": [
+          {
+            "id": "oui",
+            "label": "Oui",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
                   {
-                    "trigger": "onCombatStart",
-                    "on": "soi",
-                    "flow": {
-                      "kind": "si",
-                      "condition": {
-                        "kind": "etablissements",
-                        "sortes": [
-                          "gang"
-                        ],
-                        "min": 1,
-                        "duHeros": true
-                      },
-                      "alors": {
-                        "kind": "choix",
-                        "invite": "Appeler les gros bras de votre gang ?",
-                        "oui": {
-                          "kind": "sequence",
-                          "etapes": [
-                            {
-                              "kind": "si",
-                              "condition": {
-                                "kind": "etablissements",
-                                "sortes": [
-                                  "gang"
-                                ],
-                                "min": 1,
-                                "duHeros": true,
-                                "niveau": 4,
-                                "pour": {
-                                  "id": "organiser-le-crime"
-                                }
-                              },
-                              "alors": {
-                                "kind": "effet",
-                                "effet": {
-                                  "type": "ops",
-                                  "on": "target",
-                                  "ops": [
+                    "op": "effetsDeclenches",
+                    "effet": "gros-bras",
+                    "pourLaProchaineAventure": "pendant",
+                    "effects": [
+                      {
+                        "trigger": "onCombatStart",
+                        "on": "soi",
+                        "flow": {
+                          "kind": "si",
+                          "condition": {
+                            "kind": "etablissements",
+                            "sortes": [
+                              "gang"
+                            ],
+                            "min": 1,
+                            "duHeros": true
+                          },
+                          "alors": {
+                            "kind": "choix",
+                            "invite": "Appeler les gros bras de votre gang ?",
+                            "options": [
+                              {
+                                "id": "oui",
+                                "label": "Oui",
+                                "flow": {
+                                  "kind": "sequence",
+                                  "etapes": [
                                     {
-                                      "op": "summon",
-                                      "creature": {
-                                        "id": "racketteur-dslf"
-                                      },
-                                      "count": {
-                                        "dice": {
-                                          "n": 4,
-                                          "sides": 10
+                                      "kind": "si",
+                                      "condition": {
+                                        "kind": "etablissements",
+                                        "sortes": [
+                                          "gang"
+                                        ],
+                                        "min": 1,
+                                        "duHeros": true,
+                                        "niveau": 4,
+                                        "pour": {
+                                          "id": "organiser-le-crime"
                                         }
                                       },
-                                      "poste": {
-                                        "sorte": {
-                                          "id": "gang"
+                                      "alors": {
+                                        "kind": "effet",
+                                        "effet": {
+                                          "type": "ops",
+                                          "on": "target",
+                                          "ops": [
+                                            {
+                                              "op": "summon",
+                                              "creature": {
+                                                "id": "racketteur-dslf"
+                                              },
+                                              "count": {
+                                                "dice": {
+                                                  "n": 4,
+                                                  "sides": 10
+                                                }
+                                              },
+                                              "poste": {
+                                                "sorte": {
+                                                  "id": "gang"
+                                                },
+                                                "id": "gros-bras"
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "sinon": {
+                                        "kind": "si",
+                                        "condition": {
+                                          "kind": "etablissements",
+                                          "sortes": [
+                                            "gang"
+                                          ],
+                                          "min": 1,
+                                          "duHeros": true,
+                                          "niveau": 3,
+                                          "pour": {
+                                            "id": "organiser-le-crime"
+                                          }
                                         },
-                                        "id": "gros-bras"
+                                        "alors": {
+                                          "kind": "effet",
+                                          "effet": {
+                                            "type": "ops",
+                                            "on": "target",
+                                            "ops": [
+                                              {
+                                                "op": "summon",
+                                                "creature": {
+                                                  "id": "racketteur-dslf"
+                                                },
+                                                "count": {
+                                                  "dice": {
+                                                    "n": 2,
+                                                    "sides": 10
+                                                  }
+                                                },
+                                                "poste": {
+                                                  "sorte": {
+                                                    "id": "gang"
+                                                  },
+                                                  "id": "gros-bras"
+                                                }
+                                              }
+                                            ]
+                                          }
+                                        },
+                                        "sinon": {
+                                          "kind": "si",
+                                          "condition": {
+                                            "kind": "etablissements",
+                                            "sortes": [
+                                              "gang"
+                                            ],
+                                            "min": 1,
+                                            "duHeros": true,
+                                            "niveau": 2,
+                                            "pour": {
+                                              "id": "organiser-le-crime"
+                                            }
+                                          },
+                                          "alors": {
+                                            "kind": "effet",
+                                            "effet": {
+                                              "type": "ops",
+                                              "on": "target",
+                                              "ops": [
+                                                {
+                                                  "op": "summon",
+                                                  "creature": {
+                                                    "id": "racketteur-dslf"
+                                                  },
+                                                  "count": {
+                                                    "dice": {
+                                                      "n": 1,
+                                                      "sides": 10
+                                                    }
+                                                  },
+                                                  "poste": {
+                                                    "sorte": {
+                                                      "id": "gang"
+                                                    },
+                                                    "id": "gros-bras"
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          },
+                                          "sinon": {
+                                            "kind": "effet",
+                                            "effet": {
+                                              "type": "ops",
+                                              "on": "target",
+                                              "ops": [
+                                                {
+                                                  "op": "summon",
+                                                  "creature": {
+                                                    "id": "racketteur-dslf"
+                                                  },
+                                                  "count": 2,
+                                                  "poste": {
+                                                    "sorte": {
+                                                      "id": "gang"
+                                                    },
+                                                    "id": "gros-bras"
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "kind": "effet",
+                                      "effet": {
+                                        "type": "ops",
+                                        "on": "target",
+                                        "ops": [
+                                          {
+                                            "op": "leverLEffetDurable",
+                                            "effet": "gros-bras"
+                                          }
+                                        ]
                                       }
                                     }
                                   ]
                                 }
                               },
-                              "sinon": {
-                                "kind": "si",
-                                "condition": {
-                                  "kind": "etablissements",
-                                  "sortes": [
-                                    "gang"
-                                  ],
-                                  "min": 1,
-                                  "duHeros": true,
-                                  "niveau": 3,
-                                  "pour": {
-                                    "id": "organiser-le-crime"
-                                  }
-                                },
-                                "alors": {
-                                  "kind": "effet",
-                                  "effet": {
-                                    "type": "ops",
-                                    "on": "target",
-                                    "ops": [
-                                      {
-                                        "op": "summon",
-                                        "creature": {
-                                          "id": "racketteur-dslf"
-                                        },
-                                        "count": {
-                                          "dice": {
-                                            "n": 2,
-                                            "sides": 10
-                                          }
-                                        },
-                                        "poste": {
-                                          "sorte": {
-                                            "id": "gang"
-                                          },
-                                          "id": "gros-bras"
-                                        }
-                                      }
-                                    ]
-                                  }
-                                },
-                                "sinon": {
-                                  "kind": "si",
-                                  "condition": {
-                                    "kind": "etablissements",
-                                    "sortes": [
-                                      "gang"
-                                    ],
-                                    "min": 1,
-                                    "duHeros": true,
-                                    "niveau": 2,
-                                    "pour": {
-                                      "id": "organiser-le-crime"
-                                    }
-                                  },
-                                  "alors": {
-                                    "kind": "effet",
-                                    "effet": {
-                                      "type": "ops",
-                                      "on": "target",
-                                      "ops": [
-                                        {
-                                          "op": "summon",
-                                          "creature": {
-                                            "id": "racketteur-dslf"
-                                          },
-                                          "count": {
-                                            "dice": {
-                                              "n": 1,
-                                              "sides": 10
-                                            }
-                                          },
-                                          "poste": {
-                                            "sorte": {
-                                              "id": "gang"
-                                            },
-                                            "id": "gros-bras"
-                                          }
-                                        }
-                                      ]
-                                    }
-                                  },
-                                  "sinon": {
-                                    "kind": "effet",
-                                    "effet": {
-                                      "type": "ops",
-                                      "on": "target",
-                                      "ops": [
-                                        {
-                                          "op": "summon",
-                                          "creature": {
-                                            "id": "racketteur-dslf"
-                                          },
-                                          "count": 2,
-                                          "poste": {
-                                            "sorte": {
-                                              "id": "gang"
-                                            },
-                                            "id": "gros-bras"
-                                          }
-                                        }
-                                      ]
-                                    }
-                                  }
-                                }
+                              {
+                                "id": "non",
+                                "label": "Non"
                               }
-                            },
-                            {
-                              "kind": "effet",
-                              "effet": {
-                                "type": "ops",
-                                "on": "target",
-                                "ops": [
-                                  {
-                                    "op": "leverLEffetDurable",
-                                    "effet": "gros-bras"
-                                  }
-                                ]
-                              }
-                            }
-                          ]
-                        },
-                        "non": {
-                          "kind": "sequence",
-                          "etapes": []
+                            ]
+                          }
                         }
                       }
-                    }
+                    ]
                   }
                 ]
               }
-            ]
-          }
-        },
-        "non": {
-          "kind": "si",
-          "condition": {
-            "kind": "etablissements",
-            "sortes": [
-              "gang"
-            ],
-            "min": 1,
-            "duHeros": true,
-            "marque": {
-              "id": "pretre"
             }
           },
-          "alors": {
-            "kind": "si",
-            "condition": {
-              "kind": "etablissements",
-              "sortes": [
-                "gang"
-              ],
-              "min": 1,
-              "duHeros": true,
-              "marque": {
-                "id": "treve"
-              }
-            },
-            "alors": {
+          {
+            "id": "non",
+            "label": "Non",
+            "flow": {
               "kind": "si",
               "condition": {
                 "kind": "etablissements",
@@ -13027,268 +13055,11 @@
                 ],
                 "min": 1,
                 "duHeros": true,
-                "niveau": 4,
-                "pour": {
-                  "id": "organiser-le-crime"
+                "marque": {
+                  "id": "pretre"
                 }
               },
               "alors": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "heros",
-                  "ops": [
-                    {
-                      "op": "money",
-                      "montant": {
-                        "brass": {
-                          "dice": {
-                            "n": 4,
-                            "sides": 10,
-                            "fois": 18
-                          }
-                        }
-                      },
-                      "pourLaProchaineAventure": "pendant"
-                    }
-                  ]
-                }
-              },
-              "sinon": {
-                "kind": "si",
-                "condition": {
-                  "kind": "etablissements",
-                  "sortes": [
-                    "gang"
-                  ],
-                  "min": 1,
-                  "duHeros": true,
-                  "niveau": 3,
-                  "pour": {
-                    "id": "organiser-le-crime"
-                  }
-                },
-                "alors": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "heros",
-                    "ops": [
-                      {
-                        "op": "money",
-                        "montant": {
-                          "brass": {
-                            "dice": {
-                              "n": 3,
-                              "sides": 10,
-                              "fois": 18
-                            }
-                          }
-                        },
-                        "pourLaProchaineAventure": "pendant"
-                      }
-                    ]
-                  }
-                },
-                "sinon": {
-                  "kind": "si",
-                  "condition": {
-                    "kind": "etablissements",
-                    "sortes": [
-                      "gang"
-                    ],
-                    "min": 1,
-                    "duHeros": true,
-                    "niveau": 2,
-                    "pour": {
-                      "id": "organiser-le-crime"
-                    }
-                  },
-                  "alors": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "heros",
-                      "ops": [
-                        {
-                          "op": "money",
-                          "montant": {
-                            "brass": {
-                              "dice": {
-                                "n": 2,
-                                "sides": 10,
-                                "fois": 18
-                              }
-                            }
-                          },
-                          "pourLaProchaineAventure": "pendant"
-                        }
-                      ]
-                    }
-                  },
-                  "sinon": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "heros",
-                      "ops": [
-                        {
-                          "op": "money",
-                          "montant": {
-                            "brass": {
-                              "dice": {
-                                "n": 1,
-                                "sides": 10,
-                                "fois": 18
-                              }
-                            }
-                          },
-                          "pourLaProchaineAventure": "pendant"
-                        }
-                      ]
-                    }
-                  }
-                }
-              }
-            },
-            "sinon": {
-              "kind": "si",
-              "condition": {
-                "kind": "etablissements",
-                "sortes": [
-                  "gang"
-                ],
-                "min": 1,
-                "duHeros": true,
-                "niveau": 4,
-                "pour": {
-                  "id": "organiser-le-crime"
-                }
-              },
-              "alors": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "heros",
-                  "ops": [
-                    {
-                      "op": "money",
-                      "montant": {
-                        "brass": {
-                          "dice": {
-                            "n": 4,
-                            "sides": 10,
-                            "fois": 12
-                          }
-                        }
-                      },
-                      "pourLaProchaineAventure": "pendant"
-                    }
-                  ]
-                }
-              },
-              "sinon": {
-                "kind": "si",
-                "condition": {
-                  "kind": "etablissements",
-                  "sortes": [
-                    "gang"
-                  ],
-                  "min": 1,
-                  "duHeros": true,
-                  "niveau": 3,
-                  "pour": {
-                    "id": "organiser-le-crime"
-                  }
-                },
-                "alors": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "heros",
-                    "ops": [
-                      {
-                        "op": "money",
-                        "montant": {
-                          "brass": {
-                            "dice": {
-                              "n": 3,
-                              "sides": 10,
-                              "fois": 12
-                            }
-                          }
-                        },
-                        "pourLaProchaineAventure": "pendant"
-                      }
-                    ]
-                  }
-                },
-                "sinon": {
-                  "kind": "si",
-                  "condition": {
-                    "kind": "etablissements",
-                    "sortes": [
-                      "gang"
-                    ],
-                    "min": 1,
-                    "duHeros": true,
-                    "niveau": 2,
-                    "pour": {
-                      "id": "organiser-le-crime"
-                    }
-                  },
-                  "alors": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "heros",
-                      "ops": [
-                        {
-                          "op": "money",
-                          "montant": {
-                            "brass": {
-                              "dice": {
-                                "n": 2,
-                                "sides": 10,
-                                "fois": 12
-                              }
-                            }
-                          },
-                          "pourLaProchaineAventure": "pendant"
-                        }
-                      ]
-                    }
-                  },
-                  "sinon": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "heros",
-                      "ops": [
-                        {
-                          "op": "money",
-                          "montant": {
-                            "brass": {
-                              "dice": {
-                                "n": 1,
-                                "sides": 10,
-                                "fois": 12
-                              }
-                            }
-                          },
-                          "pourLaProchaineAventure": "pendant"
-                        }
-                      ]
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "sinon": {
-            "kind": "sequence",
-            "etapes": [
-              {
                 "kind": "si",
                 "condition": {
                   "kind": "etablissements",
@@ -13298,26 +13069,10 @@
                   "min": 1,
                   "duHeros": true,
                   "marque": {
-                    "id": "marche-tari"
+                    "id": "treve"
                   }
                 },
                 "alors": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "heros",
-                    "ops": [
-                      {
-                        "op": "money",
-                        "montant": {
-                          "brass": 24
-                        },
-                        "pourLaProchaineAventure": "pendant"
-                      }
-                    ]
-                  }
-                },
-                "sinon": {
                   "kind": "si",
                   "condition": {
                     "kind": "etablissements",
@@ -13340,7 +13095,13 @@
                         {
                           "op": "money",
                           "montant": {
-                            "brass": 960
+                            "brass": {
+                              "dice": {
+                                "n": 4,
+                                "sides": 10,
+                                "fois": 18
+                              }
+                            }
                           },
                           "pourLaProchaineAventure": "pendant"
                         }
@@ -13370,7 +13131,13 @@
                           {
                             "op": "money",
                             "montant": {
-                              "brass": 240
+                              "brass": {
+                                "dice": {
+                                  "n": 3,
+                                  "sides": 10,
+                                  "fois": 18
+                                }
+                              }
                             },
                             "pourLaProchaineAventure": "pendant"
                           }
@@ -13400,7 +13167,13 @@
                             {
                               "op": "money",
                               "montant": {
-                                "brass": 48
+                                "brass": {
+                                  "dice": {
+                                    "n": 2,
+                                    "sides": 10,
+                                    "fois": 18
+                                  }
+                                }
                               },
                               "pourLaProchaineAventure": "pendant"
                             }
@@ -13408,6 +13181,333 @@
                         }
                       },
                       "sinon": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "heros",
+                          "ops": [
+                            {
+                              "op": "money",
+                              "montant": {
+                                "brass": {
+                                  "dice": {
+                                    "n": 1,
+                                    "sides": 10,
+                                    "fois": 18
+                                  }
+                                }
+                              },
+                              "pourLaProchaineAventure": "pendant"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                },
+                "sinon": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "gang"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "niveau": 4,
+                    "pour": {
+                      "id": "organiser-le-crime"
+                    }
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "money",
+                          "montant": {
+                            "brass": {
+                              "dice": {
+                                "n": 4,
+                                "sides": 10,
+                                "fois": 12
+                              }
+                            }
+                          },
+                          "pourLaProchaineAventure": "pendant"
+                        }
+                      ]
+                    }
+                  },
+                  "sinon": {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "etablissements",
+                      "sortes": [
+                        "gang"
+                      ],
+                      "min": 1,
+                      "duHeros": true,
+                      "niveau": 3,
+                      "pour": {
+                        "id": "organiser-le-crime"
+                      }
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "heros",
+                        "ops": [
+                          {
+                            "op": "money",
+                            "montant": {
+                              "brass": {
+                                "dice": {
+                                  "n": 3,
+                                  "sides": 10,
+                                  "fois": 12
+                                }
+                              }
+                            },
+                            "pourLaProchaineAventure": "pendant"
+                          }
+                        ]
+                      }
+                    },
+                    "sinon": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "etablissements",
+                        "sortes": [
+                          "gang"
+                        ],
+                        "min": 1,
+                        "duHeros": true,
+                        "niveau": 2,
+                        "pour": {
+                          "id": "organiser-le-crime"
+                        }
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "heros",
+                          "ops": [
+                            {
+                              "op": "money",
+                              "montant": {
+                                "brass": {
+                                  "dice": {
+                                    "n": 2,
+                                    "sides": 10,
+                                    "fois": 12
+                                  }
+                                }
+                              },
+                              "pourLaProchaineAventure": "pendant"
+                            }
+                          ]
+                        }
+                      },
+                      "sinon": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "heros",
+                          "ops": [
+                            {
+                              "op": "money",
+                              "montant": {
+                                "brass": {
+                                  "dice": {
+                                    "n": 1,
+                                    "sides": 10,
+                                    "fois": 12
+                                  }
+                                }
+                              },
+                              "pourLaProchaineAventure": "pendant"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "sinon": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "etablissements",
+                      "sortes": [
+                        "gang"
+                      ],
+                      "min": 1,
+                      "duHeros": true,
+                      "marque": {
+                        "id": "marche-tari"
+                      }
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "heros",
+                        "ops": [
+                          {
+                            "op": "money",
+                            "montant": {
+                              "brass": 24
+                            },
+                            "pourLaProchaineAventure": "pendant"
+                          }
+                        ]
+                      }
+                    },
+                    "sinon": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "etablissements",
+                        "sortes": [
+                          "gang"
+                        ],
+                        "min": 1,
+                        "duHeros": true,
+                        "niveau": 4,
+                        "pour": {
+                          "id": "organiser-le-crime"
+                        }
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "heros",
+                          "ops": [
+                            {
+                              "op": "money",
+                              "montant": {
+                                "brass": 960
+                              },
+                              "pourLaProchaineAventure": "pendant"
+                            }
+                          ]
+                        }
+                      },
+                      "sinon": {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "etablissements",
+                          "sortes": [
+                            "gang"
+                          ],
+                          "min": 1,
+                          "duHeros": true,
+                          "niveau": 3,
+                          "pour": {
+                            "id": "organiser-le-crime"
+                          }
+                        },
+                        "alors": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "heros",
+                            "ops": [
+                              {
+                                "op": "money",
+                                "montant": {
+                                  "brass": 240
+                                },
+                                "pourLaProchaineAventure": "pendant"
+                              }
+                            ]
+                          }
+                        },
+                        "sinon": {
+                          "kind": "si",
+                          "condition": {
+                            "kind": "etablissements",
+                            "sortes": [
+                              "gang"
+                            ],
+                            "min": 1,
+                            "duHeros": true,
+                            "niveau": 2,
+                            "pour": {
+                              "id": "organiser-le-crime"
+                            }
+                          },
+                          "alors": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "heros",
+                              "ops": [
+                                {
+                                  "op": "money",
+                                  "montant": {
+                                    "brass": 48
+                                  },
+                                  "pourLaProchaineAventure": "pendant"
+                                }
+                              ]
+                            }
+                          },
+                          "sinon": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "heros",
+                              "ops": [
+                                {
+                                  "op": "money",
+                                  "montant": {
+                                    "brass": 24
+                                  },
+                                  "pourLaProchaineAventure": "pendant"
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "etablissements",
+                      "sortes": [
+                        "gang"
+                      ],
+                      "min": 1,
+                      "duHeros": true,
+                      "marque": {
+                        "id": "nouveau-marche"
+                      }
+                    },
+                    "alors": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "etablissements",
+                        "sortes": [
+                          "gang"
+                        ],
+                        "min": 1,
+                        "duHeros": true,
+                        "marque": {
+                          "id": "marche-tari"
+                        }
+                      },
+                      "alors": {
                         "kind": "effet",
                         "effet": {
                           "type": "ops",
@@ -13422,54 +13522,119 @@
                             }
                           ]
                         }
+                      },
+                      "sinon": {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "etablissements",
+                          "sortes": [
+                            "gang"
+                          ],
+                          "min": 1,
+                          "duHeros": true,
+                          "niveau": 4,
+                          "pour": {
+                            "id": "organiser-le-crime"
+                          }
+                        },
+                        "alors": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "heros",
+                            "ops": [
+                              {
+                                "op": "money",
+                                "montant": {
+                                  "brass": 960
+                                },
+                                "pourLaProchaineAventure": "pendant"
+                              }
+                            ]
+                          }
+                        },
+                        "sinon": {
+                          "kind": "si",
+                          "condition": {
+                            "kind": "etablissements",
+                            "sortes": [
+                              "gang"
+                            ],
+                            "min": 1,
+                            "duHeros": true,
+                            "niveau": 3,
+                            "pour": {
+                              "id": "organiser-le-crime"
+                            }
+                          },
+                          "alors": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "heros",
+                              "ops": [
+                                {
+                                  "op": "money",
+                                  "montant": {
+                                    "brass": 240
+                                  },
+                                  "pourLaProchaineAventure": "pendant"
+                                }
+                              ]
+                            }
+                          },
+                          "sinon": {
+                            "kind": "si",
+                            "condition": {
+                              "kind": "etablissements",
+                              "sortes": [
+                                "gang"
+                              ],
+                              "min": 1,
+                              "duHeros": true,
+                              "niveau": 2,
+                              "pour": {
+                                "id": "organiser-le-crime"
+                              }
+                            },
+                            "alors": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "heros",
+                                "ops": [
+                                  {
+                                    "op": "money",
+                                    "montant": {
+                                      "brass": 48
+                                    },
+                                    "pourLaProchaineAventure": "pendant"
+                                  }
+                                ]
+                              }
+                            },
+                            "sinon": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "heros",
+                                "ops": [
+                                  {
+                                    "op": "money",
+                                    "montant": {
+                                      "brass": 24
+                                    },
+                                    "pourLaProchaineAventure": "pendant"
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        }
                       }
                     }
-                  }
-                }
-              },
-              {
-                "kind": "si",
-                "condition": {
-                  "kind": "etablissements",
-                  "sortes": [
-                    "gang"
-                  ],
-                  "min": 1,
-                  "duHeros": true,
-                  "marque": {
-                    "id": "nouveau-marche"
-                  }
-                },
-                "alors": {
-                  "kind": "si",
-                  "condition": {
-                    "kind": "etablissements",
-                    "sortes": [
-                      "gang"
-                    ],
-                    "min": 1,
-                    "duHeros": true,
-                    "marque": {
-                      "id": "marche-tari"
-                    }
                   },
-                  "alors": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "heros",
-                      "ops": [
-                        {
-                          "op": "money",
-                          "montant": {
-                            "brass": 24
-                          },
-                          "pourLaProchaineAventure": "pendant"
-                        }
-                      ]
-                    }
-                  },
-                  "sinon": {
+                  {
                     "kind": "si",
                     "condition": {
                       "kind": "etablissements",
@@ -13478,28 +13643,11 @@
                       ],
                       "min": 1,
                       "duHeros": true,
-                      "niveau": 4,
-                      "pour": {
-                        "id": "organiser-le-crime"
+                      "marque": {
+                        "id": "coup-d-eclat"
                       }
                     },
                     "alors": {
-                      "kind": "effet",
-                      "effet": {
-                        "type": "ops",
-                        "on": "heros",
-                        "ops": [
-                          {
-                            "op": "money",
-                            "montant": {
-                              "brass": 960
-                            },
-                            "pourLaProchaineAventure": "pendant"
-                          }
-                        ]
-                      }
-                    },
-                    "sinon": {
                       "kind": "si",
                       "condition": {
                         "kind": "etablissements",
@@ -13508,9 +13656,8 @@
                         ],
                         "min": 1,
                         "duHeros": true,
-                        "niveau": 3,
-                        "pour": {
-                          "id": "organiser-le-crime"
+                        "marque": {
+                          "id": "marche-tari"
                         }
                       },
                       "alors": {
@@ -13522,7 +13669,7 @@
                             {
                               "op": "money",
                               "montant": {
-                                "brass": 240
+                                "brass": 12
                               },
                               "pourLaProchaineAventure": "pendant"
                             }
@@ -13538,7 +13685,7 @@
                           ],
                           "min": 1,
                           "duHeros": true,
-                          "niveau": 2,
+                          "niveau": 4,
                           "pour": {
                             "id": "organiser-le-crime"
                           }
@@ -13552,7 +13699,7 @@
                               {
                                 "op": "money",
                                 "montant": {
-                                  "brass": 48
+                                  "brass": 480
                                 },
                                 "pourLaProchaineAventure": "pendant"
                               }
@@ -13560,69 +13707,87 @@
                           }
                         },
                         "sinon": {
-                          "kind": "effet",
-                          "effet": {
-                            "type": "ops",
-                            "on": "heros",
-                            "ops": [
-                              {
-                                "op": "money",
-                                "montant": {
-                                  "brass": 24
-                                },
-                                "pourLaProchaineAventure": "pendant"
+                          "kind": "si",
+                          "condition": {
+                            "kind": "etablissements",
+                            "sortes": [
+                              "gang"
+                            ],
+                            "min": 1,
+                            "duHeros": true,
+                            "niveau": 3,
+                            "pour": {
+                              "id": "organiser-le-crime"
+                            }
+                          },
+                          "alors": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "heros",
+                              "ops": [
+                                {
+                                  "op": "money",
+                                  "montant": {
+                                    "brass": 120
+                                  },
+                                  "pourLaProchaineAventure": "pendant"
+                                }
+                              ]
+                            }
+                          },
+                          "sinon": {
+                            "kind": "si",
+                            "condition": {
+                              "kind": "etablissements",
+                              "sortes": [
+                                "gang"
+                              ],
+                              "min": 1,
+                              "duHeros": true,
+                              "niveau": 2,
+                              "pour": {
+                                "id": "organiser-le-crime"
                               }
-                            ]
+                            },
+                            "alors": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "heros",
+                                "ops": [
+                                  {
+                                    "op": "money",
+                                    "montant": {
+                                      "brass": 24
+                                    },
+                                    "pourLaProchaineAventure": "pendant"
+                                  }
+                                ]
+                              }
+                            },
+                            "sinon": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "heros",
+                                "ops": [
+                                  {
+                                    "op": "money",
+                                    "montant": {
+                                      "brass": 12
+                                    },
+                                    "pourLaProchaineAventure": "pendant"
+                                  }
+                                ]
+                              }
+                            }
                           }
                         }
                       }
                     }
-                  }
-                }
-              },
-              {
-                "kind": "si",
-                "condition": {
-                  "kind": "etablissements",
-                  "sortes": [
-                    "gang"
-                  ],
-                  "min": 1,
-                  "duHeros": true,
-                  "marque": {
-                    "id": "coup-d-eclat"
-                  }
-                },
-                "alors": {
-                  "kind": "si",
-                  "condition": {
-                    "kind": "etablissements",
-                    "sortes": [
-                      "gang"
-                    ],
-                    "min": 1,
-                    "duHeros": true,
-                    "marque": {
-                      "id": "marche-tari"
-                    }
                   },
-                  "alors": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "heros",
-                      "ops": [
-                        {
-                          "op": "money",
-                          "montant": {
-                            "brass": 12
-                          },
-                          "pourLaProchaineAventure": "pendant"
-                        }
-                      ]
-                    }
-                  },
-                  "sinon": {
+                  {
                     "kind": "si",
                     "condition": {
                       "kind": "etablissements",
@@ -13631,28 +13796,11 @@
                       ],
                       "min": 1,
                       "duHeros": true,
-                      "niveau": 4,
-                      "pour": {
-                        "id": "organiser-le-crime"
+                      "marque": {
+                        "id": "treve"
                       }
                     },
                     "alors": {
-                      "kind": "effet",
-                      "effet": {
-                        "type": "ops",
-                        "on": "heros",
-                        "ops": [
-                          {
-                            "op": "money",
-                            "montant": {
-                              "brass": 480
-                            },
-                            "pourLaProchaineAventure": "pendant"
-                          }
-                        ]
-                      }
-                    },
-                    "sinon": {
                       "kind": "si",
                       "condition": {
                         "kind": "etablissements",
@@ -13661,9 +13809,8 @@
                         ],
                         "min": 1,
                         "duHeros": true,
-                        "niveau": 3,
-                        "pour": {
-                          "id": "organiser-le-crime"
+                        "marque": {
+                          "id": "marche-tari"
                         }
                       },
                       "alors": {
@@ -13675,7 +13822,7 @@
                             {
                               "op": "money",
                               "montant": {
-                                "brass": 120
+                                "brass": 12
                               },
                               "pourLaProchaineAventure": "pendant"
                             }
@@ -13691,7 +13838,7 @@
                           ],
                           "min": 1,
                           "duHeros": true,
-                          "niveau": 2,
+                          "niveau": 4,
                           "pour": {
                             "id": "organiser-le-crime"
                           }
@@ -13705,7 +13852,7 @@
                               {
                                 "op": "money",
                                 "montant": {
-                                  "brass": 24
+                                  "brass": 480
                                 },
                                 "pourLaProchaineAventure": "pendant"
                               }
@@ -13713,182 +13860,91 @@
                           }
                         },
                         "sinon": {
-                          "kind": "effet",
-                          "effet": {
-                            "type": "ops",
-                            "on": "heros",
-                            "ops": [
-                              {
-                                "op": "money",
-                                "montant": {
-                                  "brass": 12
-                                },
-                                "pourLaProchaineAventure": "pendant"
-                              }
-                            ]
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              },
-              {
-                "kind": "si",
-                "condition": {
-                  "kind": "etablissements",
-                  "sortes": [
-                    "gang"
-                  ],
-                  "min": 1,
-                  "duHeros": true,
-                  "marque": {
-                    "id": "treve"
-                  }
-                },
-                "alors": {
-                  "kind": "si",
-                  "condition": {
-                    "kind": "etablissements",
-                    "sortes": [
-                      "gang"
-                    ],
-                    "min": 1,
-                    "duHeros": true,
-                    "marque": {
-                      "id": "marche-tari"
-                    }
-                  },
-                  "alors": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "heros",
-                      "ops": [
-                        {
-                          "op": "money",
-                          "montant": {
-                            "brass": 12
-                          },
-                          "pourLaProchaineAventure": "pendant"
-                        }
-                      ]
-                    }
-                  },
-                  "sinon": {
-                    "kind": "si",
-                    "condition": {
-                      "kind": "etablissements",
-                      "sortes": [
-                        "gang"
-                      ],
-                      "min": 1,
-                      "duHeros": true,
-                      "niveau": 4,
-                      "pour": {
-                        "id": "organiser-le-crime"
-                      }
-                    },
-                    "alors": {
-                      "kind": "effet",
-                      "effet": {
-                        "type": "ops",
-                        "on": "heros",
-                        "ops": [
-                          {
-                            "op": "money",
-                            "montant": {
-                              "brass": 480
-                            },
-                            "pourLaProchaineAventure": "pendant"
-                          }
-                        ]
-                      }
-                    },
-                    "sinon": {
-                      "kind": "si",
-                      "condition": {
-                        "kind": "etablissements",
-                        "sortes": [
-                          "gang"
-                        ],
-                        "min": 1,
-                        "duHeros": true,
-                        "niveau": 3,
-                        "pour": {
-                          "id": "organiser-le-crime"
-                        }
-                      },
-                      "alors": {
-                        "kind": "effet",
-                        "effet": {
-                          "type": "ops",
-                          "on": "heros",
-                          "ops": [
-                            {
-                              "op": "money",
-                              "montant": {
-                                "brass": 120
-                              },
-                              "pourLaProchaineAventure": "pendant"
+                          "kind": "si",
+                          "condition": {
+                            "kind": "etablissements",
+                            "sortes": [
+                              "gang"
+                            ],
+                            "min": 1,
+                            "duHeros": true,
+                            "niveau": 3,
+                            "pour": {
+                              "id": "organiser-le-crime"
                             }
-                          ]
-                        }
-                      },
-                      "sinon": {
-                        "kind": "si",
-                        "condition": {
-                          "kind": "etablissements",
-                          "sortes": [
-                            "gang"
-                          ],
-                          "min": 1,
-                          "duHeros": true,
-                          "niveau": 2,
-                          "pour": {
-                            "id": "organiser-le-crime"
-                          }
-                        },
-                        "alors": {
-                          "kind": "effet",
-                          "effet": {
-                            "type": "ops",
-                            "on": "heros",
-                            "ops": [
-                              {
-                                "op": "money",
-                                "montant": {
-                                  "brass": 24
-                                },
-                                "pourLaProchaineAventure": "pendant"
+                          },
+                          "alors": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "heros",
+                              "ops": [
+                                {
+                                  "op": "money",
+                                  "montant": {
+                                    "brass": 120
+                                  },
+                                  "pourLaProchaineAventure": "pendant"
+                                }
+                              ]
+                            }
+                          },
+                          "sinon": {
+                            "kind": "si",
+                            "condition": {
+                              "kind": "etablissements",
+                              "sortes": [
+                                "gang"
+                              ],
+                              "min": 1,
+                              "duHeros": true,
+                              "niveau": 2,
+                              "pour": {
+                                "id": "organiser-le-crime"
                               }
-                            ]
-                          }
-                        },
-                        "sinon": {
-                          "kind": "effet",
-                          "effet": {
-                            "type": "ops",
-                            "on": "heros",
-                            "ops": [
-                              {
-                                "op": "money",
-                                "montant": {
-                                  "brass": 12
-                                },
-                                "pourLaProchaineAventure": "pendant"
+                            },
+                            "alors": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "heros",
+                                "ops": [
+                                  {
+                                    "op": "money",
+                                    "montant": {
+                                      "brass": 24
+                                    },
+                                    "pourLaProchaineAventure": "pendant"
+                                  }
+                                ]
                               }
-                            ]
+                            },
+                            "sinon": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "heros",
+                                "ops": [
+                                  {
+                                    "op": "money",
+                                    "montant": {
+                                      "brass": 12
+                                    },
+                                    "pourLaProchaineAventure": "pendant"
+                                  }
+                                ]
+                              }
+                            }
                           }
                         }
                       }
                     }
                   }
-                }
+                ]
               }
-            ]
+            }
           }
-        }
+        ]
       },
       "echec": {
         "kind": "effet",
@@ -13982,85 +14038,31 @@
       "reussite": {
         "kind": "choix",
         "invite": "Garder votre homme pour vos ennuis avec le Guet ? Sinon, il pèse sur un Test de la prochaine aventure.",
-        "oui": {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "heros",
-            "ops": [
-              {
-                "op": "marquer",
-                "sorte": {
-                  "id": "gang"
-                },
-                "marque": "protection"
-              }
-            ]
-          }
-        },
-        "non": {
-          "kind": "si",
-          "condition": {
-            "kind": "etablissements",
-            "sortes": [
-              "gang"
-            ],
-            "min": 1,
-            "duHeros": true,
-            "niveau": 4
-          },
-          "alors": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "heros",
-              "ops": [
-                {
-                  "op": "freeReroll",
-                  "competences": [
-                    "ragot",
-                    "subornation",
-                    "marchandage",
-                    "charme",
-                    "commandement",
-                    "intimidation"
-                  ],
-                  "pourLaProchaineAventure": "pendant"
-                }
-              ]
-            }
-          },
-          "sinon": {
-            "kind": "si",
-            "condition": {
-              "kind": "etablissements",
-              "sortes": [
-                "gang"
-              ],
-              "min": 1,
-              "duHeros": true,
-              "niveau": 3
-            },
-            "alors": {
+        "options": [
+          {
+            "id": "oui",
+            "label": "Oui",
+            "flow": {
               "kind": "effet",
               "effet": {
                 "type": "ops",
                 "on": "heros",
                 "ops": [
                   {
-                    "op": "freeReroll",
-                    "competences": [
-                      "ragot",
-                      "subornation",
-                      "marchandage",
-                      "charme"
-                    ],
-                    "pourLaProchaineAventure": "pendant"
+                    "op": "marquer",
+                    "sorte": {
+                      "id": "gang"
+                    },
+                    "marque": "protection"
                   }
                 ]
               }
-            },
-            "sinon": {
+            }
+          },
+          {
+            "id": "non",
+            "label": "Non",
+            "flow": {
               "kind": "si",
               "condition": {
                 "kind": "etablissements",
@@ -14069,7 +14071,7 @@
                 ],
                 "min": 1,
                 "duHeros": true,
-                "niveau": 2
+                "niveau": 4
               },
               "alors": {
                 "kind": "effet",
@@ -14082,7 +14084,10 @@
                       "competences": [
                         "ragot",
                         "subornation",
-                        "marchandage"
+                        "marchandage",
+                        "charme",
+                        "commandement",
+                        "intimidation"
                       ],
                       "pourLaProchaineAventure": "pendant"
                     }
@@ -14090,25 +14095,86 @@
                 }
               },
               "sinon": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "heros",
-                  "ops": [
-                    {
-                      "op": "freeReroll",
-                      "competences": [
-                        "ragot",
-                        "subornation"
-                      ],
-                      "pourLaProchaineAventure": "pendant"
+                "kind": "si",
+                "condition": {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "gang"
+                  ],
+                  "min": 1,
+                  "duHeros": true,
+                  "niveau": 3
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "freeReroll",
+                        "competences": [
+                          "ragot",
+                          "subornation",
+                          "marchandage",
+                          "charme"
+                        ],
+                        "pourLaProchaineAventure": "pendant"
+                      }
+                    ]
+                  }
+                },
+                "sinon": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "gang"
+                    ],
+                    "min": 1,
+                    "duHeros": true,
+                    "niveau": 2
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "freeReroll",
+                          "competences": [
+                            "ragot",
+                            "subornation",
+                            "marchandage"
+                          ],
+                          "pourLaProchaineAventure": "pendant"
+                        }
+                      ]
                     }
-                  ]
+                  },
+                  "sinon": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "freeReroll",
+                          "competences": [
+                            "ragot",
+                            "subornation"
+                          ],
+                          "pourLaProchaineAventure": "pendant"
+                        }
+                      ]
+                    }
+                  }
                 }
               }
             }
           }
-        }
+        ]
       },
       "echec": {
         "kind": "sequence",
@@ -16610,23 +16676,33 @@
           "alors": {
             "kind": "choix",
             "invite": "Le groupe consacre-t-il une Activité de plus à deux semaines de recherches ?",
-            "oui": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "heros",
-                "ops": [
-                  {
-                    "op": "activitesDuGroupe",
-                    "n": 1
-                  },
-                  {
-                    "op": "effetDurable",
-                    "effet": "indice-temps"
+            "options": [
+              {
+                "id": "oui",
+                "label": "Oui",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "activitesDuGroupe",
+                        "n": 1
+                      },
+                      {
+                        "op": "effetDurable",
+                        "effet": "indice-temps"
+                      }
+                    ]
                   }
-                ]
+                }
+              },
+              {
+                "id": "non",
+                "label": "Non"
               }
-            }
+            ]
           }
         },
         {

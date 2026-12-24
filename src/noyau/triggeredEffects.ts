@@ -23,6 +23,7 @@ import { refKey } from '../engine/careerSlots';
 import { getTestPolicy } from '../engine/testPolicy';
 import {
   CATEGORY_BY_SOURCE_KIND,
+  memeLancer,
   sommeDesModificateursDR,
   type Combatant,
   type Weapon,
@@ -50,8 +51,6 @@ import {
   flowHasTest,
   flowHasFreeAttack,
   flowPorteUneOp,
-  lierLesTirages,
-  EMPTY_FLOW,
   flowFromEffects,
   type ActeReconnu,
   type TriggeredEffect,
@@ -61,6 +60,8 @@ import {
   walkFlow,
   flowLitLaCondition,
   evalCondition,
+  EMPTY_FLOW,
+  lierLesTirages,
   avecLeContexteDEtat,
 } from '../engine/flowCore';
 import { argumentDeLObjet } from '../engine/argumentDeLObjet';
@@ -91,6 +92,7 @@ import { modeleDe } from '../engine/modeleDeProgression';
 import { viseLeTest } from '../engine/talentsPossedes';
 import { lieuDuGroupe } from './worldMap';
 import { pushDie, surfaceOf } from './rollSeam';
+import { ouiOuNon } from './noeudDeChoix';
 import { battleRng } from './battleRng';
 import { jaugesDuPorteur, tientLaJauge } from '../engine/jauges';
 import { autresDuLien, porteurParId, possessionEnJeu, tientLeTour } from './monde/combatants';
@@ -124,7 +126,7 @@ import {
 } from './combatEffects';
 import { campAdvantageHooks } from './combat/advantagePool';
 import { alliesAuContactParmi } from './combat/surnombre';
-import { buildActorView } from '../engine/actorView';
+import { buildActorView, sortsDesEtatsDe } from '../engine/actorView';
 import { crochetsDeCorruption } from './corruptionFlow';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import {
@@ -139,7 +141,13 @@ import {
   ligneDeDesignation,
   cransDuJetBrut,
 } from './combat/triggeredTest';
-import { effetsAgissants, quiSEcoule, tempsSuspendu, traitSuspendu } from '../engine/suspension';
+import {
+  effetsAgissants,
+  quiSEcoule,
+  sourceSuspended,
+  tempsSuspendu,
+  traitSuspendu,
+} from '../engine/suspension';
 
 /** TAGUE des effets authorés de l'ENTITÉ dont ils sont tirés — « les GameOps sont rattachés à quelque
  *  chose » (arbitrage user 2026-07-18). Cette identité voyage jusqu'à l'`OpsCtx` du dispatch, où
@@ -177,7 +185,7 @@ function sourceDeFiche(c: Combatant, it: ItemInstance, resolveTrapping: Trapping
  * effets actifs (`ActiveEffect.effects`), JAUGES tenues, règles optionnelles actives, Motivation, ÉTATS,
  * états PSY. Chaque source
  * est taguée `key`/`cap`/`label` (+ `stacks` pour les statuts, pions réduits d'une capacité de la cible).
- * TOUT le reste en DÉRIVE (zéro énumérateur parallèle) : `fireTriggers` (via `effectsOf` non-statut +
+ * TOUT le reste en DÉRIVE (zéro énumérateur parallèle) : `fireTriggers` (via `sourcesHorsStatut` +
  * `fireConditionEffects`/`firePsychEffects`), `resolveFreeAttacks` (via `freeAttackSourcesOf`), et le
  * COLLECTEUR jumeau de fin de Round (`collectRoundEndTestSteps`, combat/triggeredTest — les Tests d'un
  * héros MANUEL deviennent des étapes de cascade au lieu d'être joués inline). AJOUTER UN
@@ -206,9 +214,9 @@ export function effectSourcesOf(
       out.push(sourceDeQualite(q, effects, cat));
     }
   }
-  // Traits du porteur, puis ceux que confère l'attaque de la touche (`Weapon.traitsConferes`, ZI 03 l.75, l.77) :
+  // Traits du porteur que rien ne suspend (EDOC 13 l.321), puis ceux que confère l'attaque de la touche (`Weapon.traitsConferes`, ZI 03 l.75, l.77) :
   // un Trait conféré ne tire qu'aux touches de l'attaque qui le confère.
-  out.push(...effetsDesTraits([...(actor.traits ?? []).filter((t) => !traitSuspendu(actor, t.id)), ...(weapon?.traitsConferes ?? [])], cat));
+  out.push(...effetsDesTraits([...(actor.traits ?? []).filter((t) => !traitSuspendu(actor, t.id) && !sourceSuspended(actor, { category: 'traits', id: t.id })), ...(weapon?.traitsConferes ?? [])], cat));
   // L'argument et l'Indice de l'instance (`Taillade (1A)` → 1) PARAMÈTRENT les effets de la qualité comme l'arg/l'Indice
   // d'un Trait paramètrent les siens — MÊME `withArg`, mêmes gabarits, aucune voie parallèle.
   for (const q of qualitesDeLArme) out.push(sourceDeQualite(q, q.data?.effects ?? [], cat));
@@ -470,6 +478,14 @@ export interface TriggerCtx {
   engagedAdvantageLead?: number;
   /** Localisation de la touche courante (dé inversé) — alimente la Condition Flow `location` (Assommante). */
   location?: HitLocation;
+  /** DR du Test d'Incantation dont naît l'effet joué : celui de l'effet actif qui le porte, ou du Sort qui touche.
+   *  VDM 10 l.518 ; LDB 48 l.106 */
+  drDIncantation?: OpsCtx['drDIncantation'];
+  /** Le sort lancé qui cause l'événement (`onZeroWounds`, `onDeath`, `onMutation`) — alimente la Condition `parCeSort`.
+   *  EDOC 13 l.443, l.469 */
+  cause?: EffectSource;
+  /** Le lanceur du sort dont l'effet joue (`SpellData.declenches`) : le référent et l'auteur de ses ops, à la place du porteur. */
+  lanceur?: Combatant;
   /** KIND de l'attaque courante (`creatureAttackKind` : 'morsure'/'cornes'/…) — alimente la Condition Flow
    *  `attackKind` (Vampirique : Vol de vie sur Morsure seulement). */
   attackKind?: string;
@@ -562,7 +578,8 @@ function flowHasChoiceSeulement(flow: Flow): boolean {
     // Un `choix` n'est PAS une feuille : ses branches portent souvent LE Test (« Vous pouvez… » →
     // jet, Déstabilisante). Sans descendre, un `test` enfoui sous un `choix` serait rendu MUET par
     // `runPureFlowLines`, qui n'a aucun `case 'choix'`.
-    case 'choix': return flowHasChoiceSeulement(flow.oui) && (flow.non ? flowHasChoiceSeulement(flow.non) : true);
+    case 'choix': return flow.options.every((o) => !o.flow || flowHasChoiceSeulement(o.flow));
+    case 'repartition': return !flow.effets || flowHasChoiceSeulement(flow.effets);
     case 'sequence': return flow.etapes.every(flowHasChoiceSeulement);
     case 'si': return flowHasChoiceSeulement(flow.alors) && (flow.sinon ? flowHasChoiceSeulement(flow.sinon) : true);
     case 'pourChaque': return flowHasChoiceSeulement(flow.faire);
@@ -749,7 +766,7 @@ export function figerLEvenement(s: ReturnType<Get>, porteur: Combatant, eff: Tri
  *  (Oui/Renoncer) — le « Vous pouvez » RAW devient une étape de choix. */
 export function flowOffert(eff: TriggeredEffect): Flow {
   return eff.optional
-    ? { kind: 'choix', invite: eff.flow.kind === 'test' ? (eff.flow.test.label ?? 'Réaction') : 'Réaction', oui: eff.flow, non: EMPTY_FLOW }
+    ? { kind: 'choix', invite: eff.flow.kind === 'test' ? (eff.flow.test.label ?? 'Réaction') : 'Réaction', options: ouiOuNon(eff.flow) }
     : eff.flow;
 }
 
@@ -821,11 +838,11 @@ export function applyTriggeredEffects(
     if ('cibles' in ciblage && !ciblage.cibles.length) continue;
     // Le contexte de la touche (`woundsDealt`/`margin→sl`/`location`/`attackKind`) voyage dans l'opsCtx pour les Conditions `si`.
     const contexte = (): OpsCtx => {
-      const auteurId = auteurDeLEffet(actor, eff.source);
+      const auteurId = ctx.lanceur?.id ?? auteurDeLEffet(actor, eff.source);
       const battle = get().battle;
       // L'échéance « fin du prochain Tour de l'auteur » se lit au Tour courant, pour les seuls effets qui la posent. CRB 021 l.63 ; CRB 021 l.199
       const tourDeLAuteur = flowPorteUneOp(eff.flow, (o) => 'jusquALaFinDuProchainTour' in o && !!o.jusquALaFinDuProchainTour) && tientLeTour(battle, auteurId);
-      return { catalogue: cat, idNeuf: get().forgerUnId, resolveTrapping, caster: actor, ...(ctx.victim ? { victime: ctx.victim } : {}), auteurId, round: battle?.round, now: ctx.now ?? get().gameTime, tourDeLAuteur, issue: ctx.margin === undefined ? undefined : issueDeMarge(ctx.margin), source: eff.source, woundsDealt: ctx.woundsDealt, blessuresRecues: ctx.blessuresRecues, indice: ctx.indice, stacks: ctx.stacks, pertesDeFinDeRound: ctx.pertesDeFinDeRound, engagedAdvantageGap: gap, engagedAdvantageLead: lead, affliction: ctx.affliction, cibleEnVue: cibleEnVueDeLInstance(), location: ctx.location, jet: ctx.jet, attackKind: ctx.attackKind, matiereAdverse: ctx.matiereAdverse, contactDuCorps: ctx.contactDuCorps, groupeAdverse: ctx.groupeAdverse, mainAdverse: ctx.mainAdverse, weapon: ctx.weapon, startleCause: ctx.startleCause, aBougeOuAgi, elanEnJeu: ctx.elanEnJeu, ...(ctx.maladresse ? { maladresse: ctx.maladresse } : {}), armeVisee: ctx.armeVisee, ...(ctx.onLacher ? { onLacher: ctx.onLacher } : {}), alliesAuContact, onOpposingAdvantage: ctx.onOpposingAdvantage, ...campAdvantageHooks(get),
+      return { catalogue: cat, idNeuf: get().forgerUnId, resolveTrapping, caster: ctx.lanceur ?? actor, ...(ctx.victim ? { victime: ctx.victim } : {}), auteurId, round: battle?.round, now: ctx.now ?? get().gameTime, tourDeLAuteur, issue: ctx.margin === undefined ? undefined : issueDeMarge(ctx.margin), source: eff.source, causeDeLEvenement: ctx.cause, woundsDealt: ctx.woundsDealt, blessuresRecues: ctx.blessuresRecues, indice: ctx.indice, stacks: ctx.stacks, pertesDeFinDeRound: ctx.pertesDeFinDeRound, engagedAdvantageGap: gap, engagedAdvantageLead: lead, affliction: ctx.affliction, cibleEnVue: cibleEnVueDeLInstance(), location: ctx.location, ...(ctx.drDIncantation !== undefined ? { drDIncantation: ctx.drDIncantation } : {}), jet: ctx.jet, attackKind: ctx.attackKind, matiereAdverse: ctx.matiereAdverse, contactDuCorps: ctx.contactDuCorps, groupeAdverse: ctx.groupeAdverse, mainAdverse: ctx.mainAdverse, weapon: ctx.weapon, startleCause: ctx.startleCause, aBougeOuAgi, elanEnJeu: ctx.elanEnJeu, ...(ctx.maladresse ? { maladresse: ctx.maladresse } : {}), armeVisee: ctx.armeVisee, ...(ctx.onLacher ? { onLacher: ctx.onLacher } : {}), alliesAuContact, onOpposingAdvantage: ctx.onOpposingAdvantage, ...campAdvantageHooks(get),
         ...(ctx.actif ? sortDeLEffet(ctx.actif) : {}),
         ...(ctx.sort && flowLitLaCondition(eff.flow, 'sortEnJeu') ? ctx.sort() : {}),
         origineDuCoup: trigger === 'onCrit' ? 'critique'
@@ -852,7 +869,7 @@ export function applyTriggeredEffects(
         else runCombatFlow({ get, set: ctx.set, target: t, caster: actor, label, opsCtx: flowCtx, freeAttack }, flowOffert(eff));
         continue;
       }
-      lines.push(...exercerSurLaCible(get, ctx.set, t, actor, ciblage.eff, contexte(), ctx.deferInteractiveTest));
+      lines.push(...exercerSurLaCible(get, ctx.set, t, ctx.lanceur ?? actor, ciblage.eff, contexte(), ctx.deferInteractiveTest));
     }
   }
   return lines;
@@ -895,10 +912,23 @@ export function exercerSurLaCible(
   return [...designee, ...dansUnEvenement(() => runPureFlowLines(t, actor, eff.flow, flowCtx, faitsDuLieu(get)))];
 }
 
+/** Les `declenches` des sorts lancés dont dépend l'événement que vit `actor` : celui qui le cause (`ctx.cause`) et ceux qui
+ *  tiennent un pion de ses États (`sortsDesEtatsDe`), une fois par lanceur, au DR de leur lancer. EDOC 13 l.443, l.469, l.562 ;
+ *  VDM 10 l.518 */
+function declenchesDesSorts(get: Get, actor: Combatant, trigger: EffectTrigger, ctx: TriggerCtx, cat: Catalogue): EntreeDuJournal[] {
+  const candidats = [...(ctx.cause?.lancer ? [ctx.cause] : []), ...sortsDesEtatsDe(actor).flatMap(([, sorts]) => sorts)];
+  const lancers = candidats.filter((s, i) => candidats.findIndex((autre) => memeLancer(autre, s)) === i);
+  return lancers.flatMap((sort) => {
+    const effets = entreeDe('spells', sort.id, cat)?.declenches?.filter((e) => e.trigger === trigger);
+    if (!effets?.length || !sort.lancer) return [];
+    return applyTriggeredEffects(get, actor, withSource(effets, sort), trigger, { ...ctx, lanceur: porteurParId(get(), sort.lancer.parId), drDIncantation: sort.lancer.dr });
+  });
+}
+
 /**
  * DISPATCHER UNIQUE des effets déclenchés de `actor` pour un `trigger` — SOURCE UNIQUE, sans code
  * spécifique par KIND d'entité ni par trigger. Réunit TOUTES les sources d'effets portées par le
- * combattant : Traits, Talents, Atouts d'arme (`effectsOf`) ET États (`fireConditionEffects`, qui
+ * combattant : Traits, Talents, Atouts d'arme (`sourcesHorsStatut`) ET États (`fireConditionEffects`, qui
  * apporte le `stacks` de chaque État). Maladies et Mutations portent AUSSI leurs propres `effects`
  * (symptômes actifs ; `mutations.json` résolu au registre) — énumérés par `effectSourcesOf` comme
  * les autres, sans chemin dédié. Ajouter une source =
@@ -909,7 +939,9 @@ export function fireTriggers(get: Get, actor: Combatant, trigger: EffectTrigger,
   const etat = get();
   const cat = catalogueDu(etat);
   const lines = effectsOf(actor, objetDuNarratif(etat.campaignNarratif, cat), ctx.weapon, cat)
-    .flatMap(({ effects, actif }) => (effects.some((e) => e.trigger === trigger) ? applyTriggeredEffects(get, actor, effects, trigger, { ...ctx, actif }) : []));
+    .flatMap(({ effects, actif }) => (effects.some((e) => e.trigger === trigger)
+      ? applyTriggeredEffects(get, actor, effects, trigger, { ...ctx, actif, ...(actif?.drDIncantation === undefined ? {} : { drDIncantation: actif.drDIncantation }) }) : [])); // VDM 10 l.518
+  lines.push(...declenchesDesSorts(get, actor, trigger, ctx, cat));
   lines.push(...fireConditionEffects(get, actor, trigger, ctx)); // États dispatchés EXACTEMENT comme Traits
   lines.push(...firePsychEffects(get, actor, trigger, ctx)); // états PSY (Frénésie…) — MÊME folding générique
   return lines;

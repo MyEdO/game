@@ -123,8 +123,9 @@ export interface PossessionDeLaFiche extends Renvoyable {
   icone: string;
   /** Tenue par le set actif (`enMain`, `isWeaponActive`), portée (`portee`, `equipped` de ce qui n'est pas une arme
    *  à tenir), dans un autre de ses sets (`autrePanoplie`) ; sinon un composant d'incantation (`isSpellComponent`) et
-   *  le Sort qu'il favorise (`lie`, `null` : à lier) ; `null` : en vrac ou rangée. LDB 46 l.113 */
-  etat: { sorte: 'enMain' | 'portee' | 'autrePanoplie' } | { sorte: 'composant'; lie: string | null } | null;
+   *  le Sort qu'il favorise (`lie`, `null` : à lier), ou un grimoire (`isGrimoire`) et les Sorts qu'il contient
+   *  (`sorts`) ; `null` : en vrac ou rangée. LDB 46 l.113 ; VDM 12 l.645-653 */
+  etat: { sorte: 'enMain' | 'portee' | 'autrePanoplie' } | { sorte: 'composant'; lie: string | null } | { sorte: 'grimoire'; sorts: Renvoyable[] } | null;
   nombre: number;
   argent: Money | null;
   contenant: { uid: string; nom: string } | null;
@@ -305,7 +306,8 @@ function etatsDesPossessions(c: Combatant, cat: Catalogue): (it: ItemInstance) =
       : !aTenir && isHeld(c, it) ? { sorte: 'portee' }
         : enPanoplie.has(it.uid) ? { sorte: 'autrePanoplie' }
           : itemCapability(it, 'isSpellComponent') ? { sorte: 'composant', lie: it.sortLie === undefined ? null : entreeDe('spells', it.sortLie, cat)?.label ?? it.sortLie }
-            : null;
+            : itemCapability(it, 'isGrimoire') ? { sorte: 'grimoire', sorts: (it.sortsEcrits ?? []).map((id) => renvoyable('spells', id, entreeDe('spells', id, cat)?.label ?? id, cat)) }
+              : null;
   };
 }
 

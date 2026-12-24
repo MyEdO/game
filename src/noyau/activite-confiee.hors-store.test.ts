@@ -93,7 +93,7 @@ describe('le Test de l’exécutant', () => {
   });
 
   it('une sauvegarde relue entre le jet et la fin de sa conséquence la finit une seule fois, puis la suite du Flow', () => {
-    const revers: FlowDeScene = { kind: 'choix', invite: 'Payer son silence', oui: MALADRESSE, non: EMPTY_FLOW };
+    const revers: FlowDeScene = { kind: 'choix', invite: 'Payer son silence', options: [{ id: 'oui', label: 'Oui', flow: MALADRESSE }, { id: 'non', label: 'Non', flow: EMPTY_FLOW }] };
     const banc = engager(confiee('observer-une-cible', VOLEUR, revers), '4e', drapeau('apres'));
     jeter(banc, 99);
     expect(banc.getState().flags).not.toHaveProperty('apres');

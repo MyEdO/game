@@ -21,7 +21,12 @@ import type {
   LigneDeModificateur,
 } from '../engine/types';
 import type { DiceSpec } from '../engine/dice';
-import type { ActiviteDuTest, Condition, EffectOp } from '../engine/flowCore';
+import type {
+  ActiviteDuTest,
+  NoeudDeRepartition,
+  Condition,
+  EffectOp,
+} from '../engine/flowCore';
 import type { SaisonDeMeteo, Weather } from '../engine/travelStages';
 import type {
   EntreeDuJournal,
@@ -70,6 +75,7 @@ import type { CastingNumberMod } from '../engine/castingNumber';
 import type { LectureDeSort } from '../engine/lecture';
 import type { HealMode, TestDeSoin } from '../engine/healing';
 import type { TypeAcquis } from '../engine/psychology';
+import type { SuiteDeCorruption } from '../engine/corruption';
 import type { CiblePsy } from '../engine/psych/ciblage';
 import type { RecapLine } from './recapLine';
 import type { FaitApplique } from '../engine/faits';
@@ -93,10 +99,19 @@ import type {
   IdDeTalentAApprendre,
   IdDeHeros,
   IdDeChoixDeCibles,
+  IdDOptionDuSort,
   IdDeLigneDeButin,
   IdDePlaieDeLOperation,
   IdDeVoie,
 } from './designations';
+
+/** Une répartition en cours de désignation : `rang` sur `total`, parmi les combattants `ids`. `groupes`, d'une répartition sans
+ *  effets propres : le lancer qui touche, et qui la Zone d'Effet couvre encore autour de chaque désignable. VDM 06 l.427 ; VDM 07 l.465 */
+export interface RepartitionEnCours {
+  noeud: NoeudDeRepartition<Effect>; rang: number; total: number; ids: readonly string[];
+  groupes?: { lancer: LancerDuSort; couverts: Readonly<Record<string, readonly string[]>> };
+}
+
 /** Résultat du jet d'UN contributeur à un Test d'équipage par rôle (MDG 14). Défini ICI (neutre,
  *  avec les autres types de pending) pour que ce module ne dépende de RIEN du domaine naval —
  *  `shipManeuver.ts` le RÉ-IMPORTE (quarantaine d'import #328). */
@@ -624,8 +639,9 @@ export interface ExpositionDUnLie {
   tests: number;
 }
 /** Exposition à une Influence corruptrice (LDB 19 l.23-75) ou seuil « Corrompu » (LDB 19 l.70). Lancer →
- *  Chance → Appliquer (gainCorruption). */
-export interface PendingCorruption extends Pick<CibleMesuree, 'sources'> {
+ *  Chance → Appliquer (gainCorruption). La suite que la source impose (`SuiteDeCorruption`) voyage exposition → seuil →
+ *  mutation. */
+export interface PendingCorruption extends Pick<CibleMesuree, 'sources'>, SuiteDeCorruption {
   heroId: string;
   /** 'exposition' (défaut — LDB 19 l.23-75 : Test pour ne pas GAGNER de Points) ou
    *  'seuil' (LDB 19 l.70 : Test au franchissement — échec → « Je te renie ! »/mutation). */
@@ -644,9 +660,6 @@ export interface PendingCorruption extends Pick<CibleMesuree, 'sources'> {
   /** EXPOSITION : Difficulté imprimée par la source (op `corruptionExposure.difficulty`, ZI 13 l.197), qui
    *  survit au choix de la nature ; absente, celle du Test de `influences-corruptrices`. */
   difficulteFixee?: Difficulty;
-  /** Alignement de la SOURCE (Puissance du Chaos) posé par l'éditeur de niveau → table EDOC à tirer
-   *  si une mutation survient (sinon la règle globale décide). Voyage exposition → seuil → mutation. */
-  align?: import('../engine/corruption').ChaosAlign;
   roll?: number;
   target?: number;
   /** Écrêtage de `target`, mesuré avec elle (`engine/tests.cibleMesuree`). */
@@ -689,6 +702,8 @@ export interface DeviationCtx {
   entree?: string;
   /** Le coup qui porte le Critique, pour le marin d'un Critique de coque à l'Équipage (MDG 13 l.584). */
   coup?: CoupDeTouche;
+  /** Le sort lancé qui frappe, cause de la mort que la Blessure donne. VDM 10 l.518 */
+  source?: EffectSource;
   /** Les Blessures du coup, que lit l'après d'un Critique. #316 */
   woundsDealt?: number;
 }
@@ -759,6 +774,8 @@ export interface CritiqueSansTouche {
   attackerId?: string;
   weapon?: string;
   weaponObj?: Weapon;
+  /** Le sort lancé qui frappe. VDM 10 l.518 */
+  source?: EffectSource;
   /** Le jet qui cause le Critique. LDB 63 l.78 */
   roll: number;
   cause: CauseCoupCritique;
@@ -889,6 +906,9 @@ export interface ToucheDeProjectile {
   destin?: AttackResult['destin'];
   /** Les Blessures que l'objet porté a retranchées de la touche, jumelles d'`AttackResult.absorption`. ADE II 04 l.481 */
   absorption?: AttackResult['absorption'];
+  /** Les effets du cœur du vortex qui touche la cible, joués après ceux du Sort, une fois la touche non ignorée. VDM 09 l.303 ;
+   *  CRB 025 l.25 */
+  coeur?: Flow;
   /** IDENTITÉ du Sort source pour la dissipation (LDB 46 l.158-160), composée à l'ouverture du
    *  lancement (`applyCast`) : donnée pure, elle voyage telle quelle plutôt que d'être recomposée à la
    *  reprise — une 2ᵉ composition serait une 2ᵉ vérité. */
@@ -1045,7 +1065,19 @@ export interface SortSurLaCible {
   sauvegarde?: AttackResult['sauvegarde'];
   /** Le Destin de la cible déjà décidé à sa fenêtre, jumeau d'`AttackResult.destin`. CRB 025 l.25 */
   destin?: AttackResult['destin'];
+  /** Les effets du cœur du vortex qui touche la cible, jumeaux de `ToucheDeProjectile.coeur`. VDM 09 l.303 ; CRB 025 l.25 */
+  coeur?: Flow;
 }
+
+/** UN LANCER DE SORT ABOUTI, en DONNÉE : ce qu'il fixe pour chaque cible qu'il touche, Projectile (`ToucheDeProjectile`) ou non
+ *  (`SortSurLaCible`), au lancement et à chaque déplacement du vortex qu'il pose. LDB 47 l.28 ; VDM 02 l.79-82 */
+export interface LancerDuSort extends Pick<SortSurLaCible, 'casterId' | 'spell' | 'duree' | 'overcastDurationSteps' | 'drDOption' | 'chosenTableRolls' | 'formeChoisie' | 'sourceSpell' | 'critWound' | 'critique' | 'coeur'>,
+  Pick<ToucheDeProjectile, 'overcastDamageSteps'> {
+  res: CastResult & Partial<MissileResult>;
+}
+
+/** L'étape d'un vortex : la zone qui se déplace, et le cap déjà choisi ou tiré. VDM 02 l.78-97 */
+export interface EtapeDeVortex { zoneId: string; cap?: Dir8 }
 
 /** LA TOUCHE d'une manœuvre sur UNE cible qui a perdu l'opposition (ou n'en avait pas), en DONNÉE : son Indice déjà lu
  *  contre la cible, sa marge, et le Destin de la cible déjà décidé à sa fenêtre. LDB 85 ; CRB 025 l.25 ; #6166 */
@@ -1132,9 +1164,8 @@ export type ColonnesDeMutation = NonNullable<NonNullable<import('../data').Caree
 /** Contexte SÉRIALISABLE des tirages CHAÎNÉS d'une mutation de Corruption (#942 L5, LDB 19 l.73-83) :
  *  nature (corps ou esprit) → Tableau de Corruption → sous-table éventuelle (« Tête bestiale », EDOC 12).
  *  `tableId` = la table de CETTE étape (absent sur l'étape de nature). */
-export interface PendingMutationStep {
+export interface PendingMutationStep extends SuiteDeCorruption {
   heroId: string;
-  align?: import('../engine/corruption').ChaosAlign;
   /** La colonne de la table de chaque nature qu'elle désigne (`applyMutation`). EDOC 13 l.143 */
   colonnes?: ColonnesDeMutation;
   tableId?: string;
@@ -1178,13 +1209,11 @@ export interface PendingMiscastStep {
 /** « Je te renie ! » (LDB 17 l.67) : le héros a échoué au Test `corrompu` du seuil de Corruption —
  *  il choisit entre SUBIR la mutation et la REFUSER (1 Point de Résilience ; il ne perd alors aucun
  *  Point de Corruption). */
-export interface PendingRenounce {
+export interface PendingRenounce extends SuiteDeCorruption {
   heroId: string;
   /** Jet du Test `corrompu` raté (affichage). */
   testRoll: number;
   testTarget: number;
-  /** Alignement de la source (cf. PendingCorruption.align) — table EDOC si la mutation est subie. */
-  align?: import('../engine/corruption').ChaosAlign;
 }
 /** Le choix d'un défenseur qui a obtenu un Critique en parant avec une arme Piège-lame face à une arme à lame : le Coup
  *  Critique, ou piéger la lame. LDB 62 l.278-280 ; LDB 14 l.3 ; CRB 086 l.270-272 */
@@ -1381,7 +1410,7 @@ export interface PendingCast {
   /** Option de ciblage retenue pour toute la Zone d'Effet. */
   choixDeCibles?: IdDeChoixDeCibles;
   /** La branche de l'effet racine `choix` du Sort retenue pour tout le lancer (`effectiveSpellOf`) ; absente : `oui`. */
-  effetAuChoix?: boolean;
+  effetAuChoix?: IdDOptionDuSort;
   /** Le cap des poussées au choix du Sort (`effectiveSpellOf`) ; absent ou `loin` : à l'opposé du lanceur. VDM 06 l.427 */
   directionDePoussee?: CapDePoussee;
   /** Surincantation : nombre de PAS alloués à chaque axe (chaque pas = +2 DR du surplus). L'effet
@@ -1393,15 +1422,15 @@ export interface PendingCast {
    *  compte des DR, non des pas : ceux du surplus alloués à l'option du Sort (`cransDOption`). LDB 47 l.17 ; CRB 070 l.77.
    *  Axes offerts : `castOvercastAxes`. */
   overcast?: AllocationDeSurincantation;
-  /** Les options de Surincantation prises (`optionsDuLancement`), chacune une fois. LDB 47 l.17 */
+  /** Les options de Surincantation prises (`optionsDuLancement`), une clé par prise. LDB 47 l.17 */
   optionsDeSurincantation?: readonly CleDOption[];
   /** Jets sur le Tableau CHOISIS par le lanceur, borné aux pas alloués à `overcast.duration`
    *  (EDOC 13 l.276 : « vous POUVEZ » — le jet sur le Tableau est déclinable, jamais forcé). Absent = tous les pas
-   *  (le paquet complet reste le geste zéro-clic) — clampé par réglage `cast.surincantation*` si la Durée redescend. */
+   *  (le paquet complet reste le geste zéro-clic) — clampé par le réglage `incantation.surincantationDuree` si la Durée redescend. */
   chosenTableRolls?: number;
   extraTargetIds?: string[];
   /** Choix des cibles supplémentaires EN COURS sur le champ de bataille : la modale s'efface
-   *  (bandeau TargetPrompt + clic carte → réglage cast.ciblesSupplementaires), « Valider » la restaure. */
+   *  (bandeau TargetPrompt + clic carte → réglage `incantation.ciblesSupplementaires`), « Valider » la restaure. */
   pickingTargets?: boolean;
   /** Sort à Zone d'Effet (LDB 47 l.28) — flux « jet PUIS pose » : la modale s'ouvre SANS cible
    *  (`center: null`, `targetId` = ancre lanceur), le jet et la Surincantation (+Zone, +Portée d'une ligne) précèdent
@@ -2008,6 +2037,7 @@ export interface CascadeStepMeta {
     | DispersionDifferee
     | [EffectOp]
     | EffectSource
+    | EtapeDeVortex
     | import('./recolte').EtatDeRecolte
     | Pick<import('./sites').EtatDuSite, 'closes' | 'vague' | 'voieLibre' | 'jour'>
     | Extract<Effect, { type: 'confierUneActivite' | 'seFaireAider' }>
@@ -2029,9 +2059,9 @@ export interface CascadeStepMeta {
     | MunitionPerdue
     | NaissanceEnCours
     | number
-    | readonly import('./bourseFlow').ObjetsDuPrix[]
     | OpposedFreeze
     | OpsCtxPorte
+    | readonly import('./noeudDeChoix').OptionPortee[]
     | PendingCast
     | PendingHeal
     | IllusionDeCritique
@@ -2043,6 +2073,7 @@ export interface CascadeStepMeta {
     | Readonly<Record<string, number>>
     | import('../engine/contacts').RefDeContact
     | import('../data/schemas/grammaire/lieu').RefDeLieu
+    | RepartitionEnCours
     | import('./restFlow').RepriseDuRepos
     | RituelEnCours
     | import('./rumeursDeCommerce').RumeurATirer
@@ -2074,7 +2105,7 @@ export interface CascadeStepMeta {
   /** DÉCLARE que cette étape fait ATTENDRE sa conséquence à un jet ou à un choix (#1508, #4011) : le lot, la pile,
    *  le coup ou l'étape dont l'application l'a poussée lui confie SA SUITE (`apresSuite`) au lieu de continuer
    *  par-dessus. Posé par les mints (`operationsDe`, les dés de monde de `pousserUnDeDuMonde`, `chuteDe`, `nombreDAttaquesSubies`, `ciblesDeLEffet`, `testDeclenche`,
-   *  `choixDeclenche`, `personneChoisie`, `piegeALame`) ; lu par les walkers de Flow, `combatFlow.applyAttackResult`
+   *  `choixDeclenche`, `personneChoisie`, `cibleRepartie`, `piegeALame`) ; lu par les walkers de Flow, `combatFlow.applyAttackResult`
    *  et `cascade.commitStep` (`combatEffects.comptePorteursDeSuite`), qui n'ont ainsi aucune liste de `kind` à tenir —
    *  un kind de plus déclare le même champ et il est servi. */
   differeLaSuite?: boolean;
@@ -2105,6 +2136,8 @@ export interface CascadeStepMeta {
   ambitionIds?: string[];
   /** LDB 14 l.142-151 ; CRB 021 l.195 */
   dispersion?: DispersionDifferee;
+  /** VDM 02 l.78-97 */
+  vortex?: EtapeDeVortex;
   /** CRB 021 l.195 */
   desarmement?: DesarmementEnSuspens;
   /** La zone dont l'étape guide l'impact (`BattleZone.id`). CRB 071 l.237-239 */
@@ -2283,33 +2316,21 @@ export interface CascadeStepMeta {
   /** Ops d'échec d'un Test de cycle de maladie (`maladie-test-quotidien`, `engine/disease.ts`) ou d'une Fuite de vapeur
    *  (`mer-fuite-de-vapeur`), appliquées à plat par `applyOps` dans l'applier de leur genre. */
   opsEchec?: GameOp[];
-  /** Branche OUI d'une étape `choixDeclenche` (décision opt-in acceptée — Frappe réactive « tenter »). */
-  choiceYes?: Flow;
-  /** Branche NON d'une étape `choixDeclenche` (décision refusée — défaut = renoncer). */
-  choiceNo?: Flow;
-  /** Le choix d'une étape `choixDeFlux` ou `choixDeclenche` est dû (`alternative` de son nœud). VDM 02 l.612 */
-  alternative?: true;
+  /** Les options d'une étape `choixDeclenche`, `choixDeFlux` ou `volontaireDeFlux`, par la clé de `options` : leurs effets,
+   *  leur coût d'Avantage et leur prix, débités avant eux (`offreDesOptions`, `noyau/noeudDeChoix.ts`). */
+  optionsDuChoix?: readonly import('./noeudDeChoix').OptionPortee[];
   /** Libellé et issue du Test du Flow de SCÈNE qu'une étape `choixDeFlux` reprend (`combatEffects.ouvrirLeChoixDuFlow`). */
   flowLabel?: string;
   issue?: IssueDeTest;
   /** Le porteur du Flow que l'étape reprend. */
   flowPorteur?: PorteurDuFlow;
-  /** Le vote d'une série `volontaireDeFlux` est unanime : sa dernière étape joue `choiceYes` si tous ont dit oui,
-   *  `choiceNo` sinon ; absent, la feuille `choiceYes` se joue sur chacun de ceux qui ont dit oui. ADE3 09 l.139 */
+  /** Le vote d'une série `volontaireDeFlux` est unanime : sa dernière étape joue l'option que tous ont prise, sinon la
+   *  dernière ; absent, la feuille de la première option se joue sur chacun de ceux qui l'ont prise. ADE3 09 l.139 */
   flowUnanime?: true;
   /** L'Effet dont l'étape `etapeDuTirage` tire une étape, celle que nomme `opsDeCle` (`engendrer.ts`). MyEdO/game#7489 */
   engendrer?: Extract<Effect, { type: 'engendrer' }>;
   /** L'acte d'intrigue que l'étape joue (`intrigueFlow.ts`). MyEdO/game#7489 */
   intrigue?: import('./intrigueFlow').ActeEnJeu;
-  /** Coût d'une étape `choixDeclenche` (dépensé sur OUI si payable) — absent = gratuit. */
-  cout?: CoutChiffre;
-  /** Prix du OUI d'une étape `choixDeFlux` ou `choixDeclenche`, résolu à l'offre en sous de cuivre, ses objets, son fret
-   *  et son payeur, le décideur de l'étape pour un payeur `heros` : débité avant sa branche (`prixDeLEtape`).
-   *  MyEdO/game#5468 ; MyEdO/game#5480 */
-  prixDuChoix?: number;
-  objetsDuChoix?: readonly import('./bourseFlow').ObjetsDuPrix[];
-  fretDuChoix?: readonly import('./etatsDesLieux').FretDuPrix[];
-  payeurDuChoix?: Prix['payeur'];
   /** Trait psy qu'acquiert le porteur d'une étape `cibleAcquise` (ADE II 09 l.9, l.15), envers la Cible choisie
    *  (`noyau/cibleAcquise.ts`). */
   psychAcquis?: TypeAcquis;
@@ -2319,6 +2340,9 @@ export interface CascadeStepMeta {
   /** Feuille d'ops SUSPENDUE d'une étape `personneChoisie` (VDM 10 l.327) : jouée, Traits psy `envers` la
    *  personne désignée (`noyau/personneChoisie.fluxDEnvers`), quand le décideur a choisi. */
   feuilleEnvers?: Flow;
+  /** La répartition que désigne l'étape `cibleRepartie` : son nœud, la désignation en cours et ce qui reste désignable
+   *  (`combat/triggeredTest.jouerLaRepartition`). VDM 06 l.427 */
+  repartition?: RepartitionEnCours;
   /** Ids des personnes indexés par rang d'option et scène d'origine du choix (VDM 10 l.327, #4017). */
   personnesEnOption?: IdentitesDuChoix;
   /** CIBLE de la branche d'un `choixDeclenche`, ou des ops d'un `operationsDe`, quand elle DIFFÈRE du porteur de

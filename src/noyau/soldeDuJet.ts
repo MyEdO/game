@@ -73,8 +73,9 @@ const cadreDuJet = (s: EtatDeJeu, jet: Pick<JetDeTest, 'cadre'>, c: Combatant): 
 });
 
 /** Ce que la partie `s` dit du porteur `c` du jet neuf `jet` ; entre deux aventures tant qu'un intermède est ouvert ;
- *  l'aide du Chef de guerre en vue ne vaut qu'à sa réussite. LDB 10 l.1085 */
-export function partieDuPorteur(s: PartieLue, c: Combatant, jet: Pick<JetDUneFiche, 'teste' | 'cadre'>): PartieDuPorteur {
+ *  l'aide du Chef de guerre en vue ne vaut qu'à sa réussite. `entame` : le dé de ce Test a déjà pris les effets d'un seul Test.
+ *  LDB 10 l.1085 */
+export function partieDuPorteur(s: PartieLue, c: Combatant, jet: Pick<JetDUneFiche, 'teste' | 'cadre'>, entame = false): PartieDuPorteur {
   const cat = catalogueDu(s);
   const activite = activiteJetee(s, c.id);
   const cadre = cadreDuJet(s, jet, c);
@@ -82,22 +83,22 @@ export function partieDuPorteur(s: PartieLue, c: Combatant, jet: Pick<JetDUneFic
   return {
     monture: sourcesDeMonture(s.battle?.combatants, c, cat), whenHolds: conditionsTenues(s, cadre),
     milieux: () => milieuxDuTest(s, c.id, jet.teste, cadre.activite), ...(chef ? { aLaReussite: [chef] } : {}),
-    interlude: { ...(s.interlude ? { horsAventure: true as const } : {}), ...(activite ? { activite } : {}) },
+    interlude: { ...(s.interlude ? { horsAventure: true as const } : {}), ...(activite ? { activite } : {}) }, entame,
   };
 }
 
 /** Ce que le porteur `c` ajoute à la cible `cible` de son jet neuf `jet` dans la partie `s` (`apportsDeLaFiche`), rien sans
  *  fiche. Lu par le dé (`modulerLeJet`, `lireLePorteur`) et par ses chances (`jetModule`). */
-export function apportsDuPorteur(s: PartieLue, jet: JetDUneFiche, c: Combatant | null, cible: Cible): ApportsDuPorteur {
-  return c ? apportsDeLaFiche(c, jet, cible, catalogueDu(s), partieDuPorteur(s, c, jet)) : { cible, q: { ...jet.teste }, dr: 0, malus: 0, reussite: 0, echec: false };
+export function apportsDuPorteur(s: PartieLue, jet: JetDUneFiche, c: Combatant | null, cible: Cible, entame = false): ApportsDuPorteur {
+  return c ? apportsDeLaFiche(c, jet, cible, catalogueDu(s), partieDuPorteur(s, c, jet, entame)) : { cible, q: { ...jet.teste }, dr: 0, malus: 0, reussite: 0, echec: false, prochains: [], de: 0 };
 }
 
-/** Les DR et le plafond de DR que le porteur de `jet` ajoute à `cible` (`LectureDuPorteur`, `apportsDuPorteur`). LDB 10 l.19 ;
- *  MDG 16 l.17 ; LDB 40 l.57 */
+/** Les DR et le plafond de DR que le porteur de `jet` ajoute à `cible` (`LectureDuPorteur`, `apportsDuPorteur`), son dé jeté : ses
+ *  effets d'un seul Test sont ceux que ce Test a pris (`modulerLeJet`). LDB 10 l.19 ; MDG 16 l.17 ; LDB 40 l.57 */
 export function lireLePorteur(s: PartieLue, jet: JetDeTest, cible: Cible): ReturnType<LectureDuPorteur> {
   const { teste } = jet;
   if ('puissance' in teste) return { toute: 0, reussite: 0 };
-  const a = apportsDuPorteur(s, { ...jet, teste }, porteurDuJet(s, jet), cible);
+  const a = apportsDuPorteur(s, { ...jet, teste }, porteurDuJet(s, jet), cible, true);
   return { toute: a.dr, reussite: a.reussite, ...(a.cible.plafondDR === undefined ? {} : { plafondDR: a.cible.plafondDR }) };
 }
 
@@ -108,7 +109,7 @@ type JetDuPorteur = JetDUneFiche & Pick<JetDeTest, 'porteur'>;
 function jetModule(s: PartieLue, jet: JetDuPorteur, cible: Cible): { cible: Cible; modulation: ModulationDuJet; echec: boolean } {
   const c = porteurDuJet(s, jet);
   const a = apportsDuPorteur(s, jet, c, cible);
-  return { cible: a.cible, modulation: { solde: soldeDuTest(c, a.q, a.cible, catalogueDu(s)).net, dr: a.dr, reussite: a.reussite }, echec: a.echec };
+  return { cible: a.cible, modulation: { solde: soldeDuTest(c, a.q, a.cible, catalogueDu(s)).net, dr: a.dr, reussite: a.reussite, ...(a.de ? { de: a.de } : {}) }, echec: a.echec };
 }
 
 /** La modulation du jet neuf `jet` contre `cible` (`jetModule`), `null` quand son porteur échoue d'office. CRB 024 l.50-63 */

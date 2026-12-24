@@ -22,6 +22,7 @@ import { ELAN_NUL } from './elan';
 import { RNG, rollDice, fluxDerive, tirerUn, type DiceSpec } from './dice';
 import { findTableEntry } from './tables';
 import { garanti } from '../lib/garanti';
+import { ecrireLesGrimoires } from './grimoire';
 import {
   armuresSousLesRegles,
   contexteDeNaissanceDObjet,
@@ -612,7 +613,7 @@ export function createHero(opts: CreateHeroOptions, cat: Catalogue = catalogueDu
   const refs = resolveTrappingChoices([...dotationsDuHeros(opts.careerId, niveau, cat), ...enSus], trappingChoices ?? {}, cat).map(({ ref }) => ref);
   const fluxDesPossessions = fluxDeCreation(opts.seed, 'possessions');
 
-  return batirLeHeros({
+  const hero = batirLeHeros({
     ...choix,
     espece,
     characteristics,
@@ -626,6 +627,8 @@ export function createHero(opts: CreateHeroOptions, cat: Catalogue = catalogueDu
     // LDB 07 l.124, l.137
     franchir: (hero) => { for (const l of levels.filter((x) => x.level < niveau)) acheverLeNiveau(hero, espece, opts.careerId, levels, l, opts.seed, cat); },
   }, cat);
+  ecrireLesGrimoires(hero, cat);
+  return hero;
 }
 
 /** Les octrois de naissance d'un héros : son signe astral `starId`, puis la rangée choisie de chaque option prise, chacun ses

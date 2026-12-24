@@ -177,9 +177,9 @@ export function fixeeALaMain(c: Combatant, w: Weapon, resolveTrapping: TrappingR
   return !!objet && itemCapability(objet, 'disarmImmune');
 }
 
-/** Contexte explicite de la naissance d’un objet (#2948) : l'espèce, la classe et la Taille du destinataire, et le trajet où
- *  il naît, sa route et le jour de campagne (`dayIndex`), ensemble : sujet et date d'un objet dont le trapping déclare une
- *  source de lieux (`SourceDeLieux`). EDOC 08 l.161 ; MDG 15 l.290 ; ADE II 02 l.751 ; MyEdO/game#7023 ; #4091 */
+/** Contexte explicite de la naissance d’un objet (#2948) : l'espèce, la classe et la Taille du destinataire, le Domaine de
+ *  l'objet de sorcier qui naît pour lui (`domaineDeLObjet`), et le trajet où il naît, sa route et le jour de campagne (`dayIndex`), ensemble : sujet et date d'un objet dont le trapping déclare une
+ *  source de lieux (`SourceDeLieux`). VDM 12 l.23 ; EDOC 08 l.161 ; MDG 15 l.290 ; ADE II 02 l.751 ; MyEdO/game#7023 ; #4091 */
 export interface ContexteDeNaissanceDObjet {
   espece?: string;
   classe?: string;
@@ -189,7 +189,7 @@ export interface ContexteDeNaissanceDObjet {
 }
 
 /** Contexte du destinataire au moment de la naissance, sans lecture d’état global : sa Taille de naissance (`size`), jamais
- *  celle qu'une forme du moment lui prête. */
+ *  celle qu'une forme du moment lui prête ; son Domaine d'Arcane (`arcaneDomainOf`). */
 export function contexteDeNaissanceDObjet(
   porteur: Pick<Combatant, 'species' | 'career' | 'size' | 'talents'>,
   cat: Catalogue = catalogueDuProcessus(),
@@ -199,7 +199,16 @@ export function contexteDeNaissanceDObjet(
   return { espece: porteur.species, classe, ...(porteur.size ? { taille: porteur.size } : {}), ...(domaine ? { domaine } : {}) };
 }
 
-/** Ce que le contexte `contexte` fixe à la naissance de `objet` : son sujet (`sujetALaNaissance`), puis son apparence. */
+/** L'objet de sorcier `it`, robe ou bâton enchanté, se lie-t-il à un Domaine de Magie ? VDM 12 l.9-11, l.23, l.48 ; CRB 099 l.9 */
+export const seLieAUnDomaine = (it: Pick<ItemInstance, 'trappingId'>, cat: Catalogue): boolean =>
+  it.trappingId !== undefined && entreeDe('trappings', it.trappingId, cat)?.specsSource === 'arcaneDomains';
+
+/** Le Domaine de Magie auquel l'objet de sorcier `it` est lié (`ItemInstance.spec`), `undefined` sans lien. VDM 12 l.23, l.48 ; CRB 099 l.9 */
+export const domaineDeLObjet = (it: Pick<ItemInstance, 'trappingId' | 'spec'>, cat: Catalogue): string | undefined =>
+  (seLieAUnDomaine(it, cat) ? it.spec : undefined);
+
+/** Ce que le contexte `contexte` fixe à la naissance de `objet` : son destinataire (`objetDuDestinataire`), puis son apparence. Un grimoire
+ *  y naît vierge : son dé l'écrit (`ecrireLeGrimoire`). VDM 12 l.645-653 */
 function deciderALaNaissance<T extends GabaritDObjet>(
   objet: T,
   contexte: ContexteDeNaissanceDObjet | undefined,
@@ -208,25 +217,28 @@ function deciderALaNaissance<T extends GabaritDObjet>(
   cat: Catalogue,
 ): T {
   const resoudre = resolveTrapping ?? trappingDuCoeurDuCatalogue(cat);
-  const sujet = sujetALaNaissance(objet, contexte, resoudre);
-  return deciderApparenceALaNaissance(contexte ? objetALaTaille(sujet, contexte.taille, resoudre, cat) : sujet, contexte, resoudre, auteur, cat);
+  const ne = contexte ? objetDuDestinataire(objet, contexte, resoudre, cat) : objet;
+  return deciderApparenceALaNaissance(ne, contexte, resoudre, auteur, cat);
 }
 
+/** Ce que son destinataire fixe de l'objet `objet`, à sa naissance chez lui ou à la remise d'un achat né sans propriétaire :
+ *  son sujet (`sujetALaNaissance`) et sa Taille (`objetALaTaille`). ADE II 02 l.751 ; VDM 12 l.23 ; #4091 */
+export const objetDuDestinataire = <T extends GabaritDObjet>(objet: T, contexte: ContexteDeNaissanceDObjet, resoudre: TrappingResolver, cat: Catalogue): T =>
+  objetALaTaille(sujetALaNaissance(objet, contexte, resoudre), contexte.taille, resoudre, cat);
+
 /** L'objet `objet` sans Taille propre, fait pour un porteur de Taille `taille`, prend la Taille de sa version pour lui
- *  (`tailleALaNaissance`). SEULE décision de la Taille d'un objet : à sa naissance chez un destinataire connu, et à la
- *  remise d'un achat né sans propriétaire. ADE II 02 l.649, l.751 ; CRB 087 l.56 ; #4091 */
-export function objetALaTaille<T extends GabaritDObjet>(objet: T, taille: SizeCategory | undefined, resoudre: TrappingResolver, cat: Catalogue): T {
+ *  (`tailleALaNaissance`). SEULE décision de la Taille d'un objet. ADE II 02 l.649, l.751 ; CRB 087 l.56 ; #4091 */
+function objetALaTaille<T extends GabaritDObjet>(objet: T, taille: SizeCategory | undefined, resoudre: TrappingResolver, cat: Catalogue): T {
   const fiche = objet.sizeFor === undefined && objet.trappingId ? resoudre(objet.trappingId) : undefined;
   const sizeFor = fiche && tailleALaNaissance(versionnable(fiche), taille, cat);
   return sizeFor ? { ...objet, sizeFor } : objet;
 }
 
 /** L'objet `objet` sans sujet qui naît en route prend pour sujet la route du trajet (`ContexteDeNaissanceDObjet.trajet`)
- *  et pour date son jour (`ItemInstance.jourDuSujet`) quand son trapping déclare une source de lieux ; un objet lié à un
- *  Domaine prend le premier que pratique son destinataire. EDOC 08 l.161 ; MDG 15 l.290 ; VDM 12 l.48 ; MyEdO/game#7023 */
-function sujetALaNaissance<T extends GabaritDObjet>(objet: T, contexte: ContexteDeNaissanceDObjet | undefined, resoudre: TrappingResolver): T {
-  if (objet.spec !== undefined || !contexte || !objet.trappingId) return objet;
-  const { trajet, domaine } = contexte;
+ *  et pour date son jour (`ItemInstance.jourDuSujet`) quand son trapping déclare une source de lieux ; l'objet de sorcier
+ *  prend le Domaine de son destinataire. EDOC 08 l.161 ; MDG 15 l.290 ; VDM 12 l.23, l.48 ; CRB 099 l.9 ; MyEdO/game#7023 */
+function sujetALaNaissance<T extends GabaritDObjet>(objet: T, { trajet, domaine }: ContexteDeNaissanceDObjet, resoudre: TrappingResolver): T {
+  if (objet.spec !== undefined || !objet.trappingId) return objet;
   const source = resoudre(objet.trappingId)?.specsSource;
   if (domaine && source === 'arcaneDomains') return { ...objet, spec: domaine };
   return trajet && sourceDeLieux(source) ? { ...objet, spec: trajet.route, jourDuSujet: trajet.jour } : objet;
@@ -908,7 +920,7 @@ export function itemFromGive(
 }
 
 /** Paramètres de construction d'une instance d'objet. */
-type DonDObjet = { trappingId?: string; spec?: string; custom?: string; langue?: string; qty?: number; teinte?: { id: string }; apparence?: { id: string }; qualities?: string[]; price?: Money };
+type DonDObjet = { trappingId?: string; spec?: string; sortsEcrits?: string[]; custom?: string; langue?: string; qty?: number; teinte?: { id: string }; apparence?: { id: string }; qualities?: string[]; price?: Money };
 
 /** Le gabarit de l'objet d'un Effet `giveTrapping` : la couture de `itemFromGive`, sans uid. */
 function gabaritDuDon(
@@ -922,6 +934,7 @@ function gabaritDuDon(
   if (source) it.source = source;
   if (give.langue) it.langue = give.langue;
   if (give.teinte) it.teinte = give.teinte.id;
+  if (give.sortsEcrits) it.sortsEcrits = [...give.sortsEcrits];
   if (give.price) it.valeurDeMarche = give.price;
   if (give.qty !== undefined) it.qty = give.qty;
   it.qualities = withGiveQualities(it.qualities, give);
@@ -2154,9 +2167,13 @@ export function paParMatiereA(
   });
 }
 
+/** L'objet est-il fragilisé par un enchantement ? VDM 05 l.411 */
+const estFragile = (it: ItemInstance): boolean => !!it.enchants?.some((e) => e.fragile);
+
 /** 1 Dégât à la pièce d'armure `it` de `c`, à l'Emplacement `loc`, et son fait ; brisée, son mécanisme ne la retient plus.
  *  L'appelant re-dérive. LDB 63 l.19, l.21 ; ADE3 27 l.28 */
 export function userLaPieceA(c: Combatant, it: ItemInstance, loc: HitLocation, cat: Catalogue): FaitDObjet {
+  if (estFragile(it)) it.destroyed = true;
   it.usure = { ...it.usure, [loc]: (it.usure?.[loc] ?? 0) + 1 };
   const tient = armureUtilisableA(it, loc, cat);
   if (!tient) delete it.mecanismeBloque;
@@ -2383,7 +2400,7 @@ function endommagerLObjetArme(it: ItemInstance, cat: Catalogue): 'intacte' | 'ep
   if (isUnbreakable(it, cat)) return 'intacte';
   if (ignorerLePremierDegat(it, cat)) return 'epargnee';
   const deja = !!it.destroyed;
-  if (it.improvised || isImprovised({ ...weaponFromItem(it, undefined, undefined, undefined, cat), damageTaken: it.damageTaken ?? 0 }, cat)) it.destroyed = true;
+  if (estFragile(it) || it.improvised || isImprovised({ ...weaponFromItem(it, undefined, undefined, undefined, cat), damageTaken: it.damageTaken ?? 0 }, cat)) it.destroyed = true;
   it.damageTaken = (it.damageTaken ?? 0) + 1;
   return !deja && it.destroyed ? 'brisee' : 'usee';
 }

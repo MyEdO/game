@@ -1220,13 +1220,6 @@ export interface ChoiceSpec {
   survitAuCombat?: true;
 }
 
-/** Les réponses « Oui » et « Non » d'une étape de choix dont le libellé porte la question : le « Oui » dit ses `couts`. */
-export function ouiOuNon(...couts: (string | undefined)[]): [{ key: 'oui'; label: PlayerText }, { key: 'non'; label: PlayerText }] {
-  const cout = couts.filter(Boolean).join(t('opt.auCout.separateur'));
-  const oui = t('valeur.oui');
-  return [{ key: 'oui', label: cout ? t('opt.auCout', { reponse: oui, cout }) : oui }, { key: 'non', label: t('valeur.non') }];
-}
-
 /**
  * CONSTRUCTEUR d'étape de CHOIX (#1262) — pose la possession du PORTEUR, et rien d'autre : pas de
  * `groupOwner`, pas de `test: {}` de convenance (un choix ne lance aucun dé).

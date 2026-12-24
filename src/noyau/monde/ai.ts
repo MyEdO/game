@@ -105,7 +105,7 @@ import {
   COND,
 } from '../../engine/conditions';
 import { effectiveMovement } from '../../engine/encumbrance';
-import { cibleDeMeleeOuverte, isEngaged, isEngagedWith, meleeReachTiles, reachTiles } from '../../engine/engagement';
+import { cibleDeMeleeOuverte, detourneDe, isEngaged, isEngagedWith, meleeReachTiles, reachTiles } from '../../engine/engagement';
 import { isFlankOrRear } from './combatGeometry';
 import type { SautDeLaScene } from './jumpMove';
 import { directionVers, type Dir8 } from '../../geometry/dir8';
@@ -121,9 +121,10 @@ import { reglesIgnorees } from '../../engine/combatFeatures/dispatch';
 import { areGrappling, membreDeLaPrise, voieDEmpoignade } from '../../engine/grapple';
 import { ciblesAPulsion, isFrenzied, sourceCombattant, vise } from '../../engine/psychology';
 import { castInfoIsPrayer, prayerForActionBy, priereFeraitPecher, type FormeDeZdE } from '../../engine/magic';
-import { casesCouvrent, casesDeLaZdE } from './zones';
+import { auDepartDeLaLigne, casesCouvrent, casesDeLaZdE } from './zones';
+import { meilleurePose } from './vortex';
+import { ancreDeLaZdE, toucheApresSaPose } from '../../engine/spellRange';
 import { determinationDe } from '../../engine/talentEffects';
-import { effetsAgissants } from '../../engine/suspension';
 
 // === TRACE DE DÉCISION IA (DEV uniquement, GATÉE) ============================================
 // Diagnostic dev : capture le CLASSEMENT des candidats (l'« intention ») du DERNIER appel à
@@ -147,8 +148,6 @@ export interface CastableSpell {
   /** Ce que l'usage réussi de cet objet coûte à son lecteur, en Blessures-équivalent (`effetsDeLaLecture`). ADE II 04 l.418 */
   prixDeLaLecture?: number;
   data: SpellData;
-  /** Niveau d'Incantation (0 pour une Prière). */
-  cn: number;
   /** Portée en CASES de la cible ou de la visée (`porteeDeLaVisee` : la longueur d'une ligne) ; null = non chiffrable →
    *  pas de gate de portée. */
   range: number | null;
@@ -489,9 +488,9 @@ function targetThreat(resolveTrapping: TrappingResolver, enemy: Combatant, hero:
 
 /** Les cases de la ZdE `forme` visée sur `visee` par un lanceur en `origine`, et ce qu'elles couvrent : quel que soit
  *  l'étage sur une grille, au même niveau au déplacement libre (`casesDeLaZdE`, comme `castCommitZone`). */
-const couvertureDeLaZdE = (scene: Scene, forme: FormeDeZdE, origine: Pt, visee: Pt): ((p: Pt) => boolean) => {
+const couvertureDeLaZdE = (scene: Scene, forme: FormeDeZdE, origine: Pt, visee: Pt, cat: Catalogue): ((c: Combatant) => boolean) => {
   const cases = casesDeLaZdE(forme, origine, visee, undefined, echelleDe(scene));
-  return (p) => casesCouvrent(cases, scene.deplacement === 'libre' ? p : { x: p.x, y: p.y }, scene);
+  return (c) => !auDepartDeLaLigne(forme, origine, c) && casesCouvrent(cases, scene.deplacement === 'libre' ? c : { ...c, pos: c.pos && { x: c.pos.x, y: c.pos.y } }, scene, cat);
 };
 
 /**
@@ -509,14 +508,15 @@ function bestAreaCenter(
   forme: FormeDeZdE,
   range: number | null,
   losAt: (pt: Pt) => boolean,
+  cat: Catalogue,
 ): { center: Pt; covered: number } | null {
   let best: { center: Pt; covered: number } | null = null;
   for (const h of heroes) {
     const center = h.pos!;
     if (range != null && distanceEntre(echelleDe(scene), enemyPos, center) > range) continue;
     if (!losAt(center)) continue;
-    const couvre = couvertureDeLaZdE(scene, forme, enemyPos, center);
-    const covered = heroes.filter((o) => couvre(o.pos!)).length;
+    const couvre = couvertureDeLaZdE(scene, forme, enemyPos, center, cat);
+    const covered = heroes.filter(couvre).length;
     if (
       !best || covered > best.covered ||
       (covered === best.covered && (center.x < best.center.x || (center.x === best.center.x && center.y < best.center.y)))
@@ -614,12 +614,12 @@ function argmax(cands: Candidate[]): Candidate | null {
   return best;
 }
 
-/** Le vivier de cibles de l'ennemi, sans ceux qu'aucune attaque ne peut viser (VDM 09 l.434) ni ceux qu'il n'aperçoit pas (`apercoit`) : les héros, puis les combattants que vise sa pulsion (`ciblesDePulsion`), sans
- *  doublon ni lanceur dont un Sort le détourne (`detourneDuLanceur`), tant que tient la cible sur qui il s'est reporté. SEULE lecture du vivier : tout choix ou jugement
- *  d'une cible de l'IA part de là. #3045 ; RM 48 l.257-259 */
-export function adversairesDe(input: Pick<EnemyTurnInput, 'enemy' | 'heroes' | 'ciblesDePulsion' | 'catalogue'>): Combatant[] {
-  const ignores = effetsAgissants(input.enemy).flatMap((e) => (e.spell && e.passive?.some((o) => o.op === 'detourneDuLanceur') && (!e.detourneVers || input.heroes.some((h) => h.id === e.detourneVers)) ? [e.spell.casterId] : []));
-  return [...input.heroes, ...(input.ciblesDePulsion ?? []).filter((c) => c.pos && !input.heroes.some((h) => h.id === c.id))].filter((c) => !ignores.includes(c.id) && !inattaquable(c, input.catalogue) && apercoit(input.enemy, c, input.catalogue, 'adversaire'));
+/** Le vivier de cibles de l'ennemi, sans ceux qu'aucune attaque ne peut viser (`inattaquable`) ni ceux qu'il n'aperçoit pas (`apercoit`) : les héros, puis les combattants que vise sa pulsion (`ciblesDePulsion`), sans
+ *  doublon ni combattant dont il est détourné (`detourneDe`). SEULE lecture du vivier : tout choix ou jugement
+ *  d'une cible de l'IA part de là. #3045 ; LDB 09 l.219 ; RM 48 l.257-259 ; VDM 09 l.434 */
+export function adversairesDe(input: Pick<EnemyTurnInput, 'enemy' | 'heroes' | 'ciblesDePulsion' | 'combatants' | 'catalogue'>): Combatant[] {
+  return [...input.heroes, ...(input.ciblesDePulsion ?? []).filter((c) => c.pos && !input.heroes.some((h) => h.id === c.id))]
+    .filter((c) => !detourneDe(input.enemy, c, input.combatants ?? input.heroes, input.catalogue) && !inattaquable(c, input.catalogue) && apercoit(input.enemy, c, input.catalogue, 'adversaire'));
 }
 
 /** Les combattants que lit le Surnombre d'une décision (LDB 14 l.110) : ceux de la bataille, à défaut l'escouade et
@@ -823,7 +823,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   const canCast = !frenzied && spells.some((sp) => spellIsOffensive(sp.data, input.catalogue) && (
     sp.shape === 'single' ? shootableHeroes.some((h) => (sp.range == null || fpDist(h) <= sp.range) && sp.landProb(h) > 0)
       : sp.shape === 'self' ? false
-        : sp.landProb(null) > 0 && !!bestAreaCenter(scene, pos, shootableHeroes, sp.shape.area, sp.range, losAt)));
+        : sp.landProb(null) > 0 && !!bestAreaCenter(scene, pos, shootableHeroes, sp.shape.area, sp.range, losAt, cat)));
   // Portée OFFENSIVE de référence (max des portées des sorts offensifs non-soi) → portée préférée du kiting.
   let castRange: number | null = 0;
   for (const sp of spells) {
@@ -1282,9 +1282,11 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   }
 
   // === GESTES OFFERTS par ses effets (op `gesteOffert`) : ce que l'adversaire choisi en subit, compté comme un coup, et ce
-  // que l'ennemi y gagne ; sur soi, chaque issue à sa chance (`valeurDeLaManoeuvre`).
+  // que l'ennemi y gagne ; sur soi, chaque issue à sa chance (`valeurDeLaManoeuvre`). Celui qui lui prend l'Action sans gain
+  // mesuré ne se joue que faute de mieux. MSRC 04 l.211 ; VDM 05 l.397
+  let fauteDeMieux: EnemyAction | undefined;
   for (const { gesteId, cibleId } of input.gestesOfferts ?? []) {
-    const { flow } = garanti(gestesDesEffets(enemy).find((g) => g.id === gesteId), gesteId, 'geste offert à l’ennemi').effet.gesteOffert;
+    const { flow, cout } = garanti(gestesDesEffets(enemy).find((g) => g.id === gesteId), gesteId, 'geste offert à l’ennemi').effet.gesteOffert;
     const cible = cibleId === undefined ? undefined : adversaires.find((c) => c.id === cibleId);
     if (cibleId !== undefined && !cible) continue;
     const mal = cible ? harmOfOps(enemy, cible, spellOpsVisees(flow, 'target'), cat) : 0;
@@ -1292,6 +1294,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
       : valeurDeLaManoeuvre({ coutEnAvantage: 0, effects: [{ on: 'soi', flow }] }, enemy, [enemy], { elan: elanDe(enemy), refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue, combatants: input.combatants, lieu: input.lieu });
     const v = gain + (cible && mal > 0 ? attackUtility(cible, { kind: 'spell', value: mal }) : 0);
     if (v > 0) candidates.push({ action: { kind: 'gesteOffert', gesteId, ...(cible ? { cibleId: cible.id } : {}) }, kind: 'gesteOffert', utility: v, targetId: (cible ?? enemy).id, coord: pos });
+    else if (v === 0 && !cible && !cout) fauteDeMieux ??= { kind: 'gesteOffert', gesteId };
   }
 
   // === SORTS (énumération UNIFIÉE, op-driven) — un évaluateur unique, aucun planner par-catégorie ====
@@ -1335,6 +1338,14 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
         const sansCible = ctx(null);
         if (sansCible.landProb <= 0) continue;
         const forme = sp.shape.area;
+        if (forme.kind === 'disque' && ancreDeLaZdE(sp.data) === 'caster' && toucheApresSaPose(sp.data.effects)) {
+          // Ses vortex partent du lanceur, ses groupes se désignent à portée. VDM 02 l.78-79 ; VDM 07 l.465
+          const presents = [enemy, ...squad, ...shootableHeroes].filter((c) => c.pos);
+          const { valeur } = meilleurePose({ ...enemy, pos }, sp.data, forme.rayon, presents, (c) => (sp.range == null || distanceEntre(echelleDe(scene), pos, c.pos!) <= sp.range) && losAt(c.pos!), scene, sansCible, cat);
+          const net = valeur - prix(sansCible.landProb);
+          if (net > 0) candidates.push({ action: { kind: 'incantationDeZone', ...sort, center: pos }, kind: 'incantationDeZone', utility: net, targetId: '', coord: pos });
+          continue;
+        }
         const offensiveZde = spellIsOffensive(sp.data, input.catalogue);
         const allies = [enemy, ...squad].filter((a) => a.pos);
         let best: { center: Pt; net: number } | null = null;
@@ -1343,8 +1354,8 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
           if (sp.vise?.(cand) === false) continue;
           if (sp.range != null && distanceEntre(echelleDe(scene), pos, center) > sp.range) continue;
           if (!losAt(center)) continue;
-          const dansLaZone = couvertureDeLaZdE(scene, forme, pos, center);
-          const adverses = shootableHeroes.filter((e) => dansLaZone(e.pos!)), siens = allies.filter((f) => dansLaZone(f.pos!));
+          const dansLaZone = couvertureDeLaZdE(scene, forme, pos, center, cat);
+          const adverses = shootableHeroes.filter(dansLaZone), siens = allies.filter(dansLaZone);
           const surEux = { ...sansCible, landProb: sp.landProb(null, [...adverses, ...siens]) };
           const net = valeurNetteDeZone(enemy, sp.data, adverses, siens, surEux) - prix(surEux.landProb);
           if (!best || net > best.net) best = { center, net };
@@ -1531,5 +1542,5 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   // Aucun candidat jouable : un Empêtré (Mouvement nul, LDB 16 l.64) se libère par son Action, s'il l'a encore,
   // plutôt que perdre son tour (Test opposé de Force contre la source, l.66). Sinon, passe la main.
   if (hasCondition(enemy, 'empetre', cat) && !priereImposee && !input.sansAction) return { action: { kind: 'liberation', state: 'empetre' }, utilite: 0 };
-  return { action: { kind: 'fin' }, utilite: 0 };
+  return { action: !priereImposee && !input.sansAction && fauteDeMieux ? fauteDeMieux : { kind: 'fin' }, utilite: 0 };
 }

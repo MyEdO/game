@@ -12,6 +12,7 @@ import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/
 import type { BattleState } from './etat';
 import { type Scene } from './monde/scene';
 import { echelleDe } from '../geometry/grid';
+import { detourneDe } from '../engine/engagement';
 import { attaqueImposee, conditionGating, isActionLocked, isOutOfAction, refusVerrouDAction, toursImposes } from '../engine/conditions';
 import { isInanimate } from '../engine/structures';
 import { isFrenzied } from '../engine/psychology';
@@ -80,12 +81,12 @@ export function refusDAttaquer(c: Combatant, portee: PorteeDAssaut, cat: Catalog
 
 /** La cible que son tour impose à `c` (`attaqueImposee`) : la plus proche en Ligne de Vue, à distance égale la plus blessée,
  *  parmi ses adversaires, ou toutes les créatures hors de son couple ; `null` sans contrainte, ou sans personne en vue. Un
- *  État qui impose la fuite (`doitFuir`) passe avant l'effet. LDB 21 l.33 ; LDB 16 l.52 ; AA 06 l.531 ; VDM 08 l.346 */
+ *  État qui impose la fuite (`doitFuir`) passe avant l'effet ; celle dont il est détourné (`detourneDe`) ne l'est jamais. LDB 09 l.219 ; LDB 21 l.33 ; LDB 16 l.52 ; AA 06 l.531 ; VDM 08 l.346 */
 export function cibleImposee({ scene, battle }: { scene: Scene | null; battle: BattleState | null }, c: Combatant, cat: Catalogue): Combatant | null {
   const imposee = attaqueImposee(c, cat);
   if (!battle || !scene || !imposee || !c.pos || (!isFrenzied(c) && doitFuir(battle, c, cat))) return null;
   const couple = corpsDuCouple(battle, c);
-  const enVue = [...sourcesEnVue(battle, scene, c, (e) => !isOutOfAction(e, cat)
+  const enVue = [...sourcesEnVue(battle, scene, c, (e) => !isOutOfAction(e, cat) && !detourneDe(c, e, battle.combatants, cat)
     && (imposee.parmi === 'tous' ? !isInanimate(e) && !couple.includes(e) : campOf(e) !== campOf(c)), cat)];
   return enVue.sort((a, b) => distanceDeCombat(scene, c, a, cat) - distanceDeCombat(scene, c, b, cat) || a.wounds.current - b.wounds.current)[0] ?? null;
 }

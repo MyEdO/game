@@ -27,7 +27,7 @@ const SOURCE = { book: 'livre-de-base', page: 0 };
 const MARQUE = 'don-invoque-de-test';
 const ops = (...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: liste } });
 const etat = (id: string) => ops({ op: 'condition', id: { id } });
-const choix = (cout: CoutDuChoix, oui: object, non: object) => ({ kind: 'choix', invite: 'Sans Test', cout, oui, non });
+const choix = (cout: CoutDuChoix, oui: object, non: object) => ({ kind: 'choix', invite: 'Sans Test', options: [{ id: 'oui', label: 'Oui', cout, flow: oui }, { id: 'non', label: 'Non', flow: non }] });
 const TEST = { kind: 'test', test: { characteristic: 'force-mentale' }, reussite: etat('empoisonne'), echec: etat('assourdi') };
 const UNE_CHANCE = { en: 'fortune', points: 1 } as const;
 const don = (id: string, flow: object, plus: object = {}) => ({

@@ -13,6 +13,9 @@ export const EFFET_DU_RABAIS_D_INTERMEDE = 'rabais-d-intermede';
 /** L'adversaire battu par un Battement. CRB 021 l.63 */
 export const EFFET_BATTU = 'battue';
 
+/** L'animal que Bête indomptée fait fuir. VDM 11 l.267 */
+export const EFFET_BETE_EN_FUITE = 'bete-en-fuite';
+
 /** L'adversaire distrait par un Distraire. LDB 10 l.364 ; CRB 021 l.199 */
 export const EFFET_DISTRAIT = 'distrait';
 
@@ -30,12 +33,12 @@ export function ignoreLesVentsDefavorables(c: Pick<Combatant, 'activeEffects' | 
   return !!effet && (src?.kind !== 'objet' || (c.items ?? []).some((it) => it.trappingId === src.id && objetAgissant(c, it) && !magieDeFicheEndormie(it)));
 }
 
-/** LDB 46 l.119 */
+/** Pose `effect`, à la place de ceux qu'un autre lancer du même sort par le même lanceur a posés sur la même
+ *  Caractéristique. LDB 46 l.119 ; LDB 47 l.17 */
 export function applyActiveEffect(target: Combatant, effect: ActiveEffect, a: Applique, cat: Catalogue = catalogueDuProcessus()) {
-  target.activeEffects = target.activeEffects ?? [];
-  const sp = effect.spell;
-  const idx = sp ? target.activeEffects.findIndex((e) => e.characteristic === effect.characteristic && e.spell?.spellId === sp.spellId && e.spell.casterId === sp.casterId) : -1;
-  if (idx >= 0) target.activeEffects[idx] = effect;
-  else target.activeEffects.push(effect);
+  const { spell: sp, lancement } = effect;
+  const remplace = (e: ActiveEffect): boolean => !!sp && e.characteristic === effect.characteristic && e.spell?.spellId === sp.spellId && e.spell.casterId === sp.casterId
+    && (lancement === undefined || e.lancement !== lancement);
+  target.activeEffects = [...(target.activeEffects ?? []).filter((e) => !remplace(e)), effect];
   reconcilierLesBlessures(target, a, cat);
 }

@@ -59,9 +59,9 @@ import { bonus, effectiveChar } from '../../engine/characteristics';
 import { porteurDeCritique } from '../../engine/critical';
 import { isUnarmed, paIgnoresParLaTouche } from '../../engine/items';
 import { woundsFromHit } from '../../engine/woundsCalc';
-import { distanceDeCombat } from '../monde/lineOfSight';
 import { porteeEnCases } from '../../engine/grid';
 import { reculPerturbant } from '../combatPlacement';
+import { distanceDeCombat } from '../monde/lineOfSight';
 import { type Scene } from '../monde/scene';
 import { echelleDe } from '../../geometry/grid';
 import { actorIn } from '../monde/combatants';
@@ -253,7 +253,7 @@ function absorptionDeLaCible(etat: LectureDeTouche['etat'], cible: Combatant, ca
 
 /** Ce que fait la touche réussie d'un mode : son issue, et ce qu'elle écrit ; `null` quand le mode ne joue pas sur elle
  *  et que la touche garde ses Dégâts. */
-type EffetDuMode = () => { issue: AttackResult['issue']; ecrire: () => Applique; suite?: SuiteDuMode } | null;
+type EffetDuMode = () => { issue: AttackResult['issue']; ecrire: (ctx: Pick<HitModifierCtx, 'get' | 'set'>) => Applique; suite?: SuiteDuMode } | null;
 
 /** L'effet du mode de touche armé de l'attaquant `l.attacker` quand cette attaque le porte (elle le consomme alors),
  *  `null` sinon, comme pour une frappe passive. LDB 62 l.272-274 ; CRB 021 l.63 ; CRB 021 l.191 ; CRB 021 l.592 ; CRB 037 l.11 ; LDB 10 l.1037 */
@@ -598,7 +598,7 @@ export const TABLES = {
         if (!joue) return { res: l.res, ecrire: () => { consommer(); return []; } };
         return {
           res: { ...l.res, woundsLost: 0, damage: 0, issue: joue.issue, ...(joue.suite ? { suiteDuMode: joue.suite } : {}) },
-          ecrire: () => { consommer(); return joue.ecrire(); },
+          ecrire: (ctx) => { consommer(); return joue.ecrire(ctx); },
         };
       },
     },

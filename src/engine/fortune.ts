@@ -69,6 +69,10 @@ export function constaterDeces(c: Combatant, cause: CauseDuDeces, auteur: string
 /** L'auteur que la cause d'une mort nomme : l'assaillant d'un coup. #5347 */
 export const auteurDeLaCause = (cause: CauseDuDeces): string | null => (cause.genre === 'coup' ? cause.assaillantId ?? null : null);
 
+/** Le sort lancé qui tue, d'après la cause de la mort ; `undefined` si aucun. VDM 10 l.518 */
+export const sortDeLaCause = (cause: CauseDuDeces | undefined): EffectSource | undefined =>
+  ((cause?.genre === 'coup' || cause?.genre === 'effet') && cause.source?.lancer ? cause.source : undefined);
+
 /** `survivre` : LDB 17 l.31 ; LDB 16 l.105, l.109 ; LDB 18 l.34-36 ; arbitrage #5693. `enRencontre` : résolu par
  *  l'appelant ; `auteur` : celui de l'Inconscient et de la sortie ; émis dans `a`, dans l'ordre : le Point de Destin
  *  sacrifié, la sortie des États, les Blessures rendues, l'Inconscient posé, le retrait de la rencontre. */

@@ -432,7 +432,7 @@ La concentration est vitale pour focaliser. Si perturbé par quelque chose (brui
 Porter les couleurs appropriées au Vent manipulé aide à l'attirer. C'est pourquoi la majorité des Magisters portent la tenue de leur Ordre.
 
 **Pénalités :**
-- **Tenue inappropriée** : −1 DR à tous les Tests d'Incantation et de Focalisation.
+- **Tenue inappropriée** (« selon le MJ ») : −1 DR à tous les Tests d'Incantation et de Focalisation ; règle optionnelle `magie-tenue-du-vent`, éteinte par défaut, valeur maison : la tenue appropriée est une robe de sorcier liée au Domaine du Vent (`VDM 12 l.25`).
 - **Armure en métal** (chargée de *Chamon*, le vent doré) : −1 DR par PA de la localisation **la mieux protégée** du corps, pour chaque PA d'armure portée.
 - **Armure en cuir** (conserve des traces de *Ghur*, l'ambré) : même pénalité.
 

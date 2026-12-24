@@ -275,16 +275,12 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
   it('CHOICE sans routeur : un `test` ENFOUI sous le choix LÈVE (jamais une branche de jet muette)', () => {
     const porteur = mk({ id: 'po' });
     const victime = mk({ id: 'vi' });
-    const flow: Flow = {
-      kind: 'choix', invite: 'Renverser', cout: { en: 'avantage', points: 2 },
-      oui: {
+    const flow: Flow = { kind: 'choix', invite: 'Renverser', options: [{ id: 'oui', label: 'Oui', cout: { en: 'avantage', points: 2 }, flow: {
         kind: 'test',
         test: { characteristic: 'force', skill: { id: 'athletisme' } },
         reussite: { kind: 'sequence', etapes: [] },
         echec: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'a-terre' } }] } },
-      },
-      non: { kind: 'sequence', etapes: [] },
-    } as Flow;
+      } }, { id: 'non', label: 'Non' }] } as Flow;
     expect(
       () => applyTriggeredEffects(noBattle(), porteur, [{ trigger: 'onHit', on: 'victime', flow }], 'onHit', { victim: victime }),
       'un Test enfoui sous un `choice` a été traversé en SILENCE — aucune branche jouée, aucune levée.',
@@ -299,10 +295,7 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
       kind: 'sequence',
       etapes: [
         { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'hemorragique' } }] } },
-        {
-          kind: 'choix', invite: 'Ouvrir la plaie', cout: { en: 'avantage', points: 1 },
-          oui: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'hemorragique' } }] } },
-        },
+        { kind: 'choix', invite: 'Ouvrir la plaie', options: [{ id: 'oui', label: 'Oui', cout: { en: 'avantage', points: 1 }, flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'hemorragique' } }] } } }, { id: 'non', label: 'Non' }] },
       ],
     } as Flow;
     poserLElan(porteur, 5);

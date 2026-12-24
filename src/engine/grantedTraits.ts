@@ -93,7 +93,8 @@ export function surLesIndicesPropres<T>(c: Combatant, cat: Catalogue, geste: () 
     const ecarts = new Map((c.traits ?? []).flatMap(({ id, value: v }, i): [number, number][] => {
       if (id !== m.trait || v === undefined) return [];
       const vise = v + m.amount;
-      return [[i, (m.amount > 0 && m.max !== undefined ? Math.max(v, Math.min(vise, m.max)) : Math.max(0, vise)) - v]];
+      const borne = m.amount > 0 ? Math.max(v, Math.min(vise, m.max ?? vise)) : Math.min(v, Math.max(vise, m.min ?? 0));
+      return [[i, borne - v]];
     }));
     ecrire(ecarts);
     m.ecarts = Array.from(ecarts, ([i, ecart]) => ({ instance: structuredClone(c.traits![i]), ecart }));

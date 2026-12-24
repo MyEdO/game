@@ -18,7 +18,17 @@ import {
   applyOps,
 } from '../../engine/ops';
 import type { EntreeDuJournal } from '../../engine/journal';
-import { evalCondition, executerFlow, flowHasOpADe, leafOpsCtx, type ActorView, type ConditionCtx } from '../../engine/flowCore';
+import {
+  evalCondition,
+  executerFlow,
+  flowHasOpADe,
+  leafOpsCtx,
+  repartitionHorsDuLancer,
+  type ActorView,
+  type ConditionCtx,
+  type OptionDeChoix,
+} from '../../engine/flowCore';
+import { deployerLesOptions } from '../../engine/optionsDuChoix';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import type { faitsDuLieu } from '../faitsDuLieu';
@@ -36,6 +46,7 @@ export function combatConditionCtx(c: Combatant | undefined, ctx: ContexteDOps, 
     location: ctx.location, woundsDealt: ctx.woundsDealt, engagedAdvantageGap: ctx.engagedAdvantageGap, engagedAdvantageLead: ctx.engagedAdvantageLead,
     attackKind: ctx.attackKind, matiereAdverse: ctx.matiereAdverse, contactDuCorps: ctx.contactDuCorps, groupeAdverse: ctx.groupeAdverse, startleCause: ctx.startleCause,
     aBougeOuAgi: ctx.aBougeOuAgi, elanEnJeu: ctx.elanEnJeu,
+    source: ctx.source, causeDeLEvenement: ctx.causeDeLEvenement,
     alliesAuContact: ctx.alliesAuContact,
     ...(ctx.sourceSpellId ? { sortEnJeu: { durable: durationFromCtx(ctx).scale !== 'permanent', protecteur: entreeDe('spells', ctx.sourceSpellId, cat)?.protection === true } } : {}),
     cibleEnVue: ctx.cibleEnVue, roundDeCombat: ctx.round !== undefined,
@@ -44,6 +55,10 @@ export function combatConditionCtx(c: Combatant | undefined, ctx: ContexteDOps, 
     ...(lieu ? { faitsDuLieu: (qui) => { const corps = qui === 'caster' ? ctx.caster : c; return corps && lieu.duCorps(corps); } } : {}),
   };
 }
+
+/** Les options d'un `choix` de sort sur sa cible (`deployerLesOptions`), dont la Condition `quand` tient sur elle et son lanceur. */
+export const optionsAdmises = <E>(options: readonly OptionDeChoix<E>[], lanceur: Combatant | undefined, cible: Combatant | undefined, cat: Catalogue): OptionDeChoix<E>[] =>
+  deployerLesOptions(options, cible, cat).filter((o) => !o.quand || evalCondition(o.quand, combatConditionCtx(cible, { caster: lanceur, catalogue: cat }), cat));
 
 /** Le Projectile magique du Sort frappe-t-il `cible`, ou n'en reçoit-elle que les effets (`missileContre`) ? LDB 48 l.582 ;
  *  CRB 071 l.127 */
@@ -98,6 +113,7 @@ export function runPureFlowLines(target: Combatant, caster: Combatant | undefine
       throw new Error('runPureFlowLines: un nœud `test` est cadence-aware — utiliser runCombatFlow/resolveFlowTest.');
     },
     choix: () => undefined,
+    repartition: repartitionHorsDuLancer,
     fin: () => lines,
   }, catalogue);
 }

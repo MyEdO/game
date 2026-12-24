@@ -16,7 +16,6 @@
  * séquelles émettent SANS `src` (`engine/trauma.ts`) — rien ne les suspend par ce canal.
  */
 import { effectRef, type Combatant, type ActiveEffect, type ConditionInstance } from './types';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Duration } from './duration';
 import type { CodexTarget } from './ruleRefs';
 import type { PassiveMod } from './ops';
@@ -66,26 +65,20 @@ export function effetsAgissants<E extends EffetSuspendable>(c: { readonly active
   return effets.filter((e) => e.suppressedSource || !sourceSuspended(c, effectRef(e)));
 }
 
+/** Les `poses` groupées par lancer (`ActiveEffect.lancement`), une pose hors d'un lancer seule dans le sien : celles d'un
+ *  même lancer se somment, les lancers entre eux se comparent. LDB 47 l.17 ; LDB 46 l.119 */
+export function parLancement<T extends { lancement?: string }>(poses: readonly T[]): T[][] {
+  const groupes = new Map<string | T, T[]>();
+  for (const p of poses) groupes.set(p.lancement ?? p, [...(groupes.get(p.lancement ?? p) ?? []), p]);
+  return [...groupes.values()];
+}
+
 /** L'effet d'id `effectId` qui agit chez `c` (`effetsAgissants`). */
 export const effetAgissant = <E extends EffetSuspendable & Pick<ActiveEffect, 'effectId'>>(c: { readonly activeEffects?: readonly E[] }, effectId: string): E | undefined =>
   effetsAgissants(c).find((e) => e.effectId === effectId);
 
 /** Un effet d'id `effectId` agit-il chez `c` (`effetAgissant`) ? */
 export const effetAgit = (c: Parameters<typeof effetAgissant>[0], effectId: string): boolean => effetAgissant(c, effectId) !== undefined;
-
-/** Ce qui tient un lancement en cours sur `porteur` : ses effets actifs, les pions d'État qu'il date, sauf d'un Sort « Spéciale »,
- *  dont le pion dure tant que lui, et la créature qu'il a invoquée. LDB 46 l.119, l.160 */
-export function* tenusSur(porteur: Combatant, cat: Catalogue): Generator<NonNullable<ActiveEffect['spell']>> {
-  for (const e of porteur.activeEffects ?? []) if (e.spell) yield e.spell;
-  for (const p of (porteur.conditions ?? []).flatMap((inst) => inst.pionsLies ?? [])) if (p.spell && pionTient(p, p.spell.spellId, cat)) yield p.spell;
-  if (porteur.summon?.spell && !porteur.dead) yield porteur.summon.spell;
-}
-
-/** Le pion `p` du sort `spellId` date-t-il de lui (`tenusSur`) ? */
-function pionTient(p: NonNullable<ConditionInstance['pionsLies']>[number], spellId: string, cat: Catalogue): boolean {
-  const sort = entreeDe('spells', spellId, cat);
-  return p.jusquA !== undefined || p.roundsLeft !== undefined || (sort?.duration?.kind === 'special' && !sort.missile);
-}
 
 /** POSEUR UNIQUE de la suspension — miroir de `sourceSuspended`. `effectId` (facultatif) REMPLACE
  *  l'effet de même id : un porteur qui ne doit jamais empiler deux fenêtres concurrentes le nomme.
@@ -112,7 +105,7 @@ export function quiSEcoule(c: Pick<Combatant, 'activeEffects'>): { effet: (e: Ac
   const tenu = (src: CodexTarget | undefined): boolean => provenances.some((p) => memeSource(p, src));
   return {
     effet: (e) => tenants.includes(e) || tenu(effectRef(e)),
-    etat: (x) => !!x.pionsLies?.some((p) => tenu(effectRef({ source: p.source, sourceSpellId: p.spell?.spellId }))),
+    etat: (x) => !!x.pionsLies?.some((p) => tenu(effectRef(p))),
   };
 }
 

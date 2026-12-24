@@ -28,10 +28,10 @@ export const testANommer = () => ({ skill: { id: '' }, difficulty: 'intermediair
 export const noeudTestNeuf = (): Extract<FlowDeScene, { kind: 'test' }> => ({ kind: 'test', test: testANommer(), reussite: EMPTY_FLOW, echec: EMPTY_FLOW });
 
 /** Bloc NEUF du menu « + Bloc » d'un Flow : condition, test de compétence ou choix du joueur. */
-export function blocNeuf(kind: Exclude<FlowDeScene['kind'], 'sequence' | 'effet'>): FlowDeScene {
+export function blocNeuf(kind: Exclude<FlowDeScene['kind'], 'sequence' | 'effet' | 'repartition'>): FlowDeScene {
   switch (kind) {
     case 'si': return { kind: 'si', condition: { kind: 'flag', expr: '' }, alors: EMPTY_FLOW };
     case 'test': return noeudTestNeuf();
-    case 'choix': return { kind: 'choix', invite: '', oui: EMPTY_FLOW };
+    case 'choix': return { kind: 'choix', invite: '', options: [{ id: 'oui', label: 'Oui', flow: EMPTY_FLOW }, { id: 'non', label: 'Non' }] };
   }
 }

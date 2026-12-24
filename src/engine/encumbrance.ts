@@ -3,7 +3,7 @@ import { Combatant } from './types';
 import { maxEncumbrance, totalEncumbrance } from './items';
 import { conditionGating, regleDeLaPose } from './conditions';
 import { piedsIndisponibles } from './jambes';
-import { traumaMovementHalved, passiveMoveMod, prosthesisMoveRestore } from './trauma';
+import { echelleDeMouvement, passiveMods, passiveMoveMod, prosthesisMoveRestore } from './trauma';
 import { offTerrainMoveCap } from './ops';
 import { flyMeters } from './traits/dispatch';
 import { malusAuPlancher } from './characteristics';
@@ -20,9 +20,19 @@ export type EncumbrancePenalties = EntreeDe<typeof encumbranceTiersDef>;
 const palier = (tier: EncumbrancePenalties['tier'], cat: Catalogue): EncumbrancePenalties =>
   ({ ...garanti(collectionDuCatalogue('encumbranceTiers', cat).find((p) => p.tier === tier), tier, 'palier d’Encombrement') });
 
-/** Palier d'Encombrement atteint par `c` : multiples de sa capacité, sans lire la donnée des paliers. LDB 61 l.35-40 ;
- *  CRB 085 l.38-43 */
+/** Palier d'Encombrement atteint par `c` : multiples de sa capacité, sans lire la donnée des paliers, et ce que ses effets y changent
+ *  (`paliersDeCharge`). LDB 61 l.35-40 ; CRB 085 l.38-43 ; LDB 48 */
 export function palierAtteint(c: Combatant, cat: Catalogue = catalogueDuProcessus()): EncumbrancePenalties['tier'] {
+  const paliers = passiveMods(c, cat).flatMap(({ op }) => (op.op === 'paliersDeCharge' ? [op] : []));
+  if (paliers.some((o) => o.aucun)) return 0;
+  const propre = palierDeLaCharge(c, cat);
+  return PALIERS[Math.min(PALIERS.length - 1, paliers.reduce<number>((n, o) => n + (o.mod ?? 0), propre))];
+}
+
+const PALIERS = [0, 1, 2, 3] as const satisfies readonly EncumbrancePenalties['tier'][];
+
+/** Le palier que donne la seule charge de `c`. LDB 61 l.35-40 ; CRB 085 l.38-43 */
+function palierDeLaCharge(c: Combatant, cat: Catalogue): EncumbrancePenalties['tier'] {
   const cap = maxEncumbrance(c, cat);
   const enc = totalEncumbrance(c, cat);
   // Capacité non finie (combattant sans F/E — données incomplètes) : aucun palier (et surtout pas
@@ -56,7 +66,7 @@ function partSousLesEtats(c: Combatant, allure: 'marche' | 'vol', cat: Catalogue
 export function mouvementDeVol(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number | null {
   const metres = flyMeters(c.traits, cat);
   const part = partSousLesEtats(c, 'vol', cat);
-  if (metres == null || part === 0 || encumbrancePenalties(c, cat).immobile) return null;
+  if (metres == null || part === 0 || echelleDeMouvement(c, cat).reduit === 0 || encumbrancePenalties(c, cat).immobile) return null;
   return metres * part;
 }
 
@@ -78,15 +88,16 @@ export function chargeSurLeMouvement(c: Combatant, cat: Catalogue = catalogueDuP
 export function effectiveMovement(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   const p = encumbrancePenalties(c, cat);
   const part = partSousLesEtats(c, 'marche', cat);
-  if (p.immobile || part === 0) return 0;
-  const base = mouvementSansCharge(c, cat) + chargeSurLeMouvement(c, cat);
-  // Demi-Mouvement : part des États (`partSousLesEtats`) OU traumatisme de jambe/torse (LDB 18 :
-  // Déchirure/Fracture). Un seul halving (pas de cumul inventé). Fausse jambe PORTÉE mais pas encore
+  const { reduit, augmente } = echelleDeMouvement(c, cat);
+  if (p.immobile || part === 0 || reduit === 0) return 0;
+  const base = (mouvementSansCharge(c, cat) + chargeSurLeMouvement(c, cat)) * augmente;
+  // Mouvement réduit : la pire de la part des États (`partSousLesEtats`) et de la fraction écrite (`echelleDeMouvement`), une
+  // seule fois (pas de cumul inventé). Fausse jambe PORTÉE mais pas encore
   // entraînée au Mouvement (100 PX, LDB 73 l.23) : +1 PM ignoré POST-halving (`prosthesisMoveRestore`) —
   // 0 hors ce cas précis (pas de trauma de jambe concerné, ou ÷2 déjà levé par l'entraînement).
   const pieds = piedsIndisponibles(c, 'movement');
   const mouvement = pieds ? (pieds >= 2 ? Math.min(base, 1) : Math.ceil(base / 2))
-    : (part === 0.5 || traumaMovementHalved(c, cat)) ? Math.floor(base / 2) + prosthesisMoveRestore(c) : base;
+    : Math.min(part, reduit) < 1 ? Math.floor(base * Math.min(part, reduit)) + prosthesisMoveRestore(c) : base;
   // CRB 037 l.65 : boire lève le plafond, une immobilisation prime toujours.
   return c.thirst?.joursAvantMort != null ? Math.min(mouvement, 1) : mouvement;
 }

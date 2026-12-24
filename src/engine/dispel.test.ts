@@ -34,7 +34,7 @@ describe('dispel — énumération des sorts permanents actifs', () => {
     const a = mk('a'), b = mk('b');
     const ecorce = { spellId: 'ecorce', ni: 4, casterId: 'mage', label: 'Écorce' };
     cast(a, ecorce); cast(b, ecorce);
-    const list = dispellableSpellsOn([a, b], [], CAT);
+    const list = dispellableSpellsOn([a, b], [], () => undefined);
     expect(list).toHaveLength(1);
     expect(list[0]).toMatchObject({ spellId: 'ecorce', ni: 4, casterId: 'mage', label: 'Écorce' });
     expect(list[0].carriers.sort()).toEqual(['a', 'b']);
@@ -44,14 +44,14 @@ describe('dispel — énumération des sorts permanents actifs', () => {
     const a = mk('a');
     cast(a, { spellId: 'ecorce', ni: 4, casterId: 'mage1', label: 'Écorce' });
     cast(a, { spellId: 'haine', ni: 7, casterId: 'mage2', label: 'Vol' }, 'force-mentale', -10);
-    const list = dispellableSpellsOn([a], [], CAT);
+    const list = dispellableSpellsOn([a], [], () => undefined);
     expect(list).toHaveLength(2);
     expect(list.map((d) => d.ni).sort()).toEqual([4, 7]);
   });
 
   it('ignore les effets non magiques (sans marque de sort)', () => {
     const a = mk('a', { activeEffects: [{ label: 'Drogue', characteristic: 'force', bonus: 10, duration: { scale: 'rounds', left: 3 } }] });
-    expect(dispellableSpellsOn([a], [], CAT)).toHaveLength(0);
+    expect(dispellableSpellsOn([a], [], () => undefined)).toHaveLength(0);
   });
 });
 

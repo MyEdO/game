@@ -35,7 +35,7 @@ import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 /** Un Sort d'Arcane commun qui pose une zone à demeure sur sa cible. */
 const BRASIER_COMMUN = sortDeTest('brasier-commun', {
   commun: true, duration: { kind: 'rounds', value: 3 },
-  effects: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'disc', perRound: [{ op: 'wounds', amount: 1 }] }] } },
+  effects: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'zone', shape: 'disc', perRound: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 1 }] } } }] } },
 } as Partial<SpellData>);
 poserLesSorts(BRASIER_COMMUN);
 

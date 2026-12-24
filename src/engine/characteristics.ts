@@ -17,7 +17,7 @@ import { armourPhysiqueAt, effetsDArmureContre } from './armourBypass';
 import { encumbrancePenalties, palierAtteint } from './encumbrance';
 import { refDeRegle } from './reglesChiffrees';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import { effetsAgissants } from './suspension';
+import { effetsAgissants, parLancement } from './suspension';
 
 /** Le malus `mod` (≤ 0) borné pour que `base + mod` ne descende pas sous `plancher`, sans relever une `base` déjà en
  *  dessous : `max(mod, min(0, plancher − base))`. EDO 11 l.190 ; LDB 61 l.38-39 ; CRB 085 l.41-42 */
@@ -64,7 +64,7 @@ export function effectPool(e: ActiveEffect, cat: Catalogue = catalogueDuProcessu
   return poolDeNonCumul(effectRef(e) ?? (e.spell ? { category: 'spells', id: e.spell.spellId } : undefined), cat);
 }
 
-interface VolatileEntry { label: string; value: number; ref?: CodexTarget; pool?: string }
+interface VolatileEntry { label: string; value: number; ref?: CodexTarget; pool?: string; lancement?: string }
 
 /** Contributions VOLATILES étiquetées RETENUES pour une Caractéristique — source UNIQUE de
  *  `effectiveChar` (leur Σ) et de `volatileCharLines` (leur affichage, issue #202). Un pool ne garde que
@@ -85,7 +85,7 @@ function volatileCharEntries(c: Combatant, key: CharKey, retenu: (e: ActiveEffec
 function volatilesHorsCharge(c: Combatant, key: CharKey, retenu: (e: ActiveEffect) => boolean, cat: Catalogue, mods: readonly PassiveMod[]): VolatileEntry[] {
   // Effet actif : son `label` propre + son renvoi (`effectRef`) — MÊME règle que les passifs (#1153).
   const entries: VolatileEntry[] = effetsAgissants(c).filter((e) => e.characteristic === key && retenu(e))
-    .map((e) => ({ label: e.label, value: e.bonus, ref: effectRef(e), pool: effectPool(e, cat) }));
+    .map((e) => ({ label: e.label, value: e.bonus, ref: effectRef(e), pool: effectPool(e, cat), lancement: e.lancement }));
   entries.push(...volatilsDeCarac(mods, key, cat).map((p) => ({ label: p.label, value: p.mod, ref: p.ref, pool: poolDeNonCumul(p.src, cat) })));
   return retenirParPool(entries);
 }
@@ -107,8 +107,8 @@ export function malusDAgiliteDEncombrement(c: Combatant, cat: Catalogue = catalo
 }
 
 /** Contributions RETENUES d'une liste à pools de non-cumul : chaque pool garde son meilleur bonus et sa
- *  pire pénalité (`poolDeNonCumul`) ; hors pool, tout est retenu (LDB 14 l.95). Les nulles tombent. */
-export function retenirParPool<T extends { value: number; pool?: string }>(entries: readonly T[]): T[] {
+ *  pire pénalité (`poolDeNonCumul`), sommés sur leur lancer (`parLancement`) ; hors pool, tout est retenu (LDB 14 l.95). Les nulles tombent. */
+export function retenirParPool<T extends { value: number; pool?: string; lancement?: string }>(entries: readonly T[]): T[] {
   const retained: T[] = [];
   const pools = new Map<string, T[]>();
   for (const e of entries) {
@@ -117,10 +117,10 @@ export function retenirParPool<T extends { value: number; pool?: string }>(entri
     else pools.set(e.pool, [...(pools.get(e.pool) ?? []), e]);
   }
   for (const members of pools.values()) {
-    const bonuses = members.filter((e) => e.value > 0);
-    const penalties = members.filter((e) => e.value < 0);
-    if (bonuses.length) retained.push(bonuses.reduce((a, b) => (b.value > a.value ? b : a)));
-    if (penalties.length) retained.push(penalties.reduce((a, b) => (b.value < a.value ? b : a)));
+    for (const signe of [1, -1]) {
+      const total = (lancer: readonly T[]): number => lancer.reduce((s, e) => s + e.value * signe, 0);
+      retained.push(...parLancement(members.filter((e) => e.value * signe > 0)).reduce((a, b) => (total(b) > total(a) ? b : a), []));
+    }
   }
   return retained;
 }

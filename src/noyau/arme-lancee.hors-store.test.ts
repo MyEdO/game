@@ -223,7 +223,7 @@ describe('l’arme conjurée lancée met fin à son Sort sur chaque porteur, cha
     const l0 = banc.getState().battle!.log.length;
     lancer(a, e, arme, true);
     const fins = banc.getState().battle!.log.slice(l0).filter((x) => estUneFinDEffet(x.entree));
-    expect(fins.map((x) => [x.actorId, x.entree])).toEqual([['h1', FIN(a, ARME_CONJUREE.label, SRC)], ['b1', FIN(b, ARME_CONJUREE.label, SRC)]]);
+    expect(fins.map((x) => [x.actorId, x.entree])).toEqual([['h1', FIN(a, ARME_CONJUREE.label, { ...SRC, lancer: { parId: a.id, dr: 5 } })], ['b1', FIN(b, ARME_CONJUREE.label, SRC)]]);
   });
 });
 

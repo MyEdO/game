@@ -23,6 +23,7 @@ import { seedBattleRng } from './battleRng';
 import { donnerUnTourNeuf, heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { fireWakeTriggers } from './clockHooks';
 import { combatConditionCtx } from './combat/flowEval';
+import { prisesDuRound } from './monde/zones';
 import { jouerLaPriseDeZone } from './combat/triggeredTest';
 import { applyCast, buildAiInput, castTargetBlock, castZoneSpell, crochetDImparfaite, jouerLeSortLance, placedZoneValidAt, refusDuLancer } from './combatFlow';
 import { gesteDIncantation } from './combatSlice';
@@ -44,12 +45,12 @@ const SORTS = {
   buff: sort('essai-buff', {}),
   pions: sort('essai-pions', { duration: { kind: 'special', text: '' }, effects: effet('target', etat(COND.empetre)) }),
   sansTrace: sort('essai-sans-trace', { duration: { kind: 'special', text: '' }, effects: effet('target', { op: 'narrative', text: '' } as GameOp) }),
-  zone: sort('essai-zone', { range: { kind: 'self' }, target: { kind: 'self' }, effects: effet('caster', { op: 'zone', shape: 'disc', radiusMeters: 2, perRound: [etat(COND.empetre)] } as GameOp) }),
+  zone: sort('essai-zone', { range: { kind: 'self' }, target: { kind: 'self' }, effects: effet('caster', { op: 'zone', shape: 'disc', radiusMeters: 2, perRound: effet('target', etat(COND.empetre)) } as GameOp) }),
   invocation: sort('essai-invocation', { effects: effet('caster', { op: 'summon', creature: { id: 'loup' }, count: 1, camp: 'lanceur' } as GameOp) }),
   priere: sort('essai-priere', { family: 'beni', cn: null }),
-  pleinAir: sort('essai-plein-air', { lancement: PLEIN_AIR }),
-  blesse: sort('essai-blesse', { lancement: { kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '<=', value: 1 } }),
-  auPoint: sort('essai-au-point', { target: { kind: 'area', span: 'diameter', meters: 4 }, lancement: { kind: 'eclairage', who: 'target', est: ['noir'] } }),
+  pleinAir: sort('essai-plein-air', { conditionDeLancement: PLEIN_AIR }),
+  blesse: sort('essai-blesse', { conditionDeLancement: { kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '<=', value: 1 } }),
+  auPoint: sort('essai-au-point', { target: { kind: 'area', span: 'diameter', meters: 4 }, conditionDeLancement: { kind: 'eclairage', who: 'target', est: ['noir'] } }),
   echec: sort('essai-echec', { effects: undefined, echec: { kind: 'si', condition: { kind: 'maladresse' }, alors: { kind: 'sequence', etapes: [effet('caster', etat(COND.assourdi)), effet('target', etat(COND.aveugle))] } } }),
   critique: sort('essai-critique', { duration: { kind: 'instant' }, effects: { kind: 'si', condition: { kind: 'incantationCritique' }, alors: { kind: 'sequence', etapes: [effet('caster', etat(COND.assourdi)), effet('target', etat(COND.aveugle))] } } }),
   uneFois: sort('essai-une-fois', { duration: { kind: 'instant' }, uneFois: 'parCible' }),
@@ -107,7 +108,7 @@ describe('un lanceur n’a qu’un exemplaire actif d’un sort (LDB 46 l.119)',
   it('dissipé, il se relance ; un sort tenu par ses seuls pions s’offre à la Dissipation, pas une Prière', () => {
     lancer(SORTS.pions, H, E);
     lancer(SORTS.priere, H, H);
-    expect(dispellableSpellsOn(s().battle!.combatants, [], CAT)).toMatchObject([{ spellId: SORTS.pions.id, casterId: H.id, carriers: [E.id] }]);
+    expect(dispellableSpellsOn(s().battle!.combatants, [], ({ spellId }) => (spellId === SORTS.priere.id ? undefined : 1), CAT)).toMatchObject([{ spellId: SORTS.pions.id, casterId: H.id, carriers: [E.id] }]);
     dissipateSpell([E], SORTS.pions.id, H.id, [], CAT);
     expect([motifs(SORTS.pions), motifs(SORTS.priere, H, H)]).toEqual([null, 'sortDejaActif']);
   });
@@ -127,9 +128,11 @@ describe('un lanceur n’a qu’un exemplaire actif d’un sort (LDB 46 l.119)',
   it('ce que pose la zone d’un sort porte son identité', () => {
     lancer(SORTS.zone, H, H);
     const zone = garanti(s().battle!.zones?.[0], 'essai-zone', 'zone du sort');
-    expect(zone.spell).toMatchObject({ spellId: SORTS.zone.id, casterId: H.id });
-    jouerLaPriseDeZone(banc.getState, banc.setState, { zone, cible: E, caster: H, ops: [{ op: 'testMod', amount: 10, rounds: 3 } as GameOp] } as never);
-    expect(E.activeEffects).toMatchObject([{ spell: { spellId: SORTS.zone.id, casterId: H.id } }]);
+    expect(zone.source).toMatchObject({ id: SORTS.zone.id, lancer: { parId: H.id } });
+    E.pos = { ...H.pos! };
+    const prise = garanti(prisesDuRound(zone, [E], s().scene, CAT, () => true)[0], 'essai-zone', 'prise au Round');
+    jouerLaPriseDeZone(banc.getState, banc.setState, prise);
+    expect(E.conditions).toMatchObject([{ id: COND.empetre, pionsLies: [{ source: { id: SORTS.zone.id, lancer: { parId: H.id } } }] }]);
   });
 });
 
@@ -167,15 +170,15 @@ describe('la Condition de lancement ferme le sort avant son jet (LDB 43 l.115)',
   });
 
   it('un sort qui vise un point lit la case visée', () => {
-    const lire = (est: 'noir' | 'plein') => placedZoneValidAt(banc.getState, { casterId: H.id, rangeTiles: 20, sort: { ...SORTS.auPoint, lancement: { kind: 'eclairage', who: 'target', est: [est] } } }, { x: 12, y: 10 });
+    const lire = (est: 'noir' | 'plein') => placedZoneValidAt(banc.getState, { casterId: H.id, rangeTiles: 20, sort: { ...SORTS.auPoint, conditionDeLancement: { kind: 'eclairage', who: 'target', est: [est] } } }, { x: 12, y: 10 });
     enInterieur(false);
     expect([lire('noir'), lire('plein')]).toEqual([false, true]);
     expect(castZoneSpell(banc.getState, banc.setState, H, SORTS.auPoint.id) && s().pendingCast?.spellId).toBe(SORTS.auPoint.id);
   });
 
   it('la grammaire refuse une Condition sur la cible à un sort qui vise un point', () => {
-    const juger = (spell: SpellData) => parserSousCatalogue(schema, [spell], CAT).error?.issues.map((i) => i.path[1]).filter((champ) => champ === 'lancement') ?? [];
-    expect([juger(SORTS.auPoint), juger({ ...SORTS.auPoint, lancement: SORTS.blesse.lancement } as SpellData), juger(SORTS.blesse)]).toEqual([[], ['lancement'], []]);
+    const juger = (spell: SpellData) => parserSousCatalogue(schema, [spell], CAT).error?.issues.map((i) => i.path[1]).filter((champ) => champ === 'conditionDeLancement') ?? [];
+    expect([juger(SORTS.auPoint), juger({ ...SORTS.auPoint, conditionDeLancement: SORTS.blesse.conditionDeLancement } as SpellData), juger(SORTS.blesse)]).toEqual([[], ['conditionDeLancement'], []]);
     expect(cibleLue({ kind: 'all', of: [PLEIN_AIR, { kind: 'not', of: { kind: 'effetDurable', sort: { id: 'alerte' as never } } }] })).toBe('corps');
   });
 });

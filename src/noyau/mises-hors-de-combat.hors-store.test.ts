@@ -31,11 +31,11 @@ import { resolveRecoverTest } from './combat/recover';
 import type { Combatant } from '../engine/types';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { drFixe } from '../engine/tests.testkit';
+import { passerUnRoundDansLesZones, surLOccupant } from './monde/zones.testkit';
 import { findManeuverById } from '../data';
 import { garanti } from '../lib/garanti';
 import { bus, EVT } from './bus';
 import { t } from '../i18n';
-import { passerUnRoundDansLesZones } from './monde/zones.testkit';
 
 /** Un Trait témoin : chaque déclencheur pose son État marqueur sur son porteur. */
 type TraitDeTest = NonNullable<LivreDeTest['traits.json']>[number];
@@ -172,7 +172,7 @@ describe('#5347 — les autres chemins à auteur connu', () => {
 
   it('la zone d’un sort (`prisesDuRound`) : l’auteur est son lanceur (`casterId`)', () => {
     const { H, E } = duel('ennemi');
-    const zone = { label: 'Zone', tiles: [E.pos!], rounds: 3, casterId: H.id, perRound: [{ op: 'condition', id: { id: 'inconscient' } }] } as never;
+    const zone = { label: 'Zone', tiles: [E.pos!], rounds: 3, casterId: H.id, perRound: surLOccupant({ op: 'condition', id: { id: 'inconscient' } }) } as never;
     passerUnRoundDansLesZones([zone], g().battle!.combatants, battleRng(), cat());
     expectHorsDeCombatPar(E, H);
   });
@@ -180,9 +180,9 @@ describe('#5347 — les autres chemins à auteur connu', () => {
   it('le dé de la zone d’un sort tombe à sa porte à la fin du Round, l’auteur reste son lanceur. LDB 48 l.252', () => {
     const { H, E } = duel('ennemi');
     E.wounds = blessuresDeBase(8, 8, E);
-    g().battle!.zones = [{ label: 'Zone', tiles: [E.pos!], rounds: 3, casterId: H.id, perRound: [
+    g().battle!.zones = [{ label: 'Zone', tiles: [E.pos!], rounds: 3, casterId: H.id, perRound: surLOccupant(
       { op: 'wounds', amount: { dice: { n: 1, sides: 10, plus: 6 } }, ignoreTB: true, ignoreAP: true }, { op: 'condition', id: { id: 'en-flammes' } },
-    ] }] as never;
+    ) }] as never;
     runCombatHooks('onRoundEnd', { get: g, set: banc.setState, battle: g().battle!, sink: () => {} } as never);
     expect([vivant(E).wounds.current, hasCondition(vivant(E), COND.enFlammes, cat())]).toEqual([8, false]);
     draineCascade(g, 20, (e) => (e.kind === 'operationsDe' ? 9 : undefined));

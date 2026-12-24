@@ -1208,21 +1208,68 @@
             }
           },
           "alors": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "wounds",
-                  "amount": {
-                    "bonusOf": "force-mentale"
-                  },
-                  "ignoreTB": false,
-                  "ignoreAP": false,
-                  "bypassArmour": "metal"
-                }
-              ]
+            "kind": "si",
+            "condition": {
+              "kind": "regle",
+              "regle": {
+                "id": "magie-vdm-incantation"
+              },
+              "valeur": true
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "wounds",
+                    "amount": {
+                      "sum": [
+                        {
+                          "bonusOf": "force-mentale"
+                        },
+                        {
+                          "bonusOf": "force-mentale"
+                        }
+                      ]
+                    },
+                    "ignoreTB": false,
+                    "ignoreAP": false,
+                    "bypassArmour": "metal"
+                  }
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "wounds",
+                    "amount": {
+                      "sum": [
+                        {
+                          "bonusOf": "force-mentale"
+                        },
+                        {
+                          "bonusOf": "force-mentale"
+                        }
+                      ]
+                    },
+                    "perSL": {
+                      "every": 1,
+                      "amount": 1,
+                      "de": "incantation"
+                    },
+                    "ignoreTB": false,
+                    "ignoreAP": false,
+                    "bypassArmour": "metal"
+                  }
+                ]
+              }
             }
           }
         }

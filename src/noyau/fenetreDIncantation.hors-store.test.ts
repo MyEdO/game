@@ -89,7 +89,7 @@ describe('le catalogue du banc sert la fenêtre d’incantation', () => {
       }],
     });
     const banc = ouvrirLeBanc();
-    const pretre = combattantDeTest({ id: 'pretre-du-banc' });
+    const pretre = combattantDeTest({ id: 'pretre-du-banc', kind: 'heros' });
     banc.setState({
       catalogue: catalogueDeLaPriere(),
       party: [pretre],
@@ -105,6 +105,7 @@ describe('le catalogue du banc sert la fenêtre d’incantation', () => {
     const banc = ouvrirLeBanc();
     const mage = combattantDeTest({ id: 'mage-de-la-vie-du-banc' });
     banc.setState({
+      enSceneDepuis: 0,
       catalogue: catalogueDeTest({ ...LIVRE_D_INCANTATION, 'spells.json': [sort] }),
       party: [mage],
       scene: { ...testScene(), environment: 'rural' },

@@ -5,6 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { SpellData } from '../data';
+import type { Combatant } from '../engine/types';
 import type { EntreeVivante } from '../data/schemas/datasets';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -12,7 +13,7 @@ import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { composerLeJeu } from '../hote/catalogue';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
-import { emptyScene } from './monde/scene';
+import { emptyScene, type Scene } from './monde/scene';
 import { spawnEnemy } from './monde/spawn';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 
@@ -29,12 +30,13 @@ const PORTEE = sortDeLigne('ligne-portee', { kind: 'distance', value: 8, unit: '
 poserLesSorts(VOUS, PORTEE);
 
 /** Lanceur en (3,5) ; à 2 m par case, la ligne vers l'est couvre (4,5) à (7,5). */
-function ouvrir(sort: EntreeVivante<SpellData>) {
+function ouvrir(sort: EntreeVivante<SpellData>, size?: Combatant['size'], deplacement?: Scene['deplacement']) {
   const lanceur = herosDeScenario(idsDeTest, 'sorcier');
   lanceur.characteristics.intelligence = 50;
   lanceur.skills = [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 30 }];
   lanceur.spells = [sort.id];
   lanceur.pos = { x: 3, y: 5 };
+  if (size) lanceur.size = size;
   const ennemi = (id: string, x: number, y: number) => {
     const e = spawnEnemy({ ref: 'humain' }, id, { x, y });
     e.wounds = blessuresDeBase(20, 20, e);
@@ -48,7 +50,7 @@ function ouvrir(sort: EntreeVivante<SpellData>) {
     reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null, zones: [],
   };
   const banc = ouvrirLeBanc({ desFixes: true, catalogue: composerLeJeu({ regles: { 'magie-vdm-incantation': false } }) });
-  banc.setState({ mode: 'battle', scene: emptyScene('banc-ligne', 20, 20), battle, party: [lanceur] });
+  banc.setState({ mode: 'battle', scene: { ...emptyScene('banc-ligne', 20, 20), ...(deplacement && { deplacement }) }, battle, party: [lanceur] });
   banc.getState().incanterLeSort(lanceur.id, sort.id);
   banc.getState().jetLancer('incantation');
   banc.getState().jetImposerLeResultat('incantation', 7);
@@ -66,6 +68,13 @@ describe('ZdE en ligne : la visée donne la direction, la pose touche la ligne',
     banc.getState().cliquerLaCaseDuCombat({ x: 4, y: 5 });
     expect(banc.getState().pendingCast).toBeNull();
     expect(blesses(banc)).toEqual(['proche', 'bout']);
+  });
+
+  it.each([undefined, 'libre' as const])('un lanceur Grand n’est jamais au départ de sa propre ligne (déplacement : %s)', (deplacement) => {
+    const banc = ouvrir(VOUS, 'grande', deplacement);
+    banc.getState().cliquerLaCaseDuCombat({ x: 4, y: 5 });
+    const { wounds } = banc.getState().battle!.combatants[0];
+    expect([wounds.max - wounds.current, blesses(banc)]).toEqual([0, ['proche', 'bout']]);
   });
 
   it('une visée au-delà de la longueur est refusée, la pose reste ouverte', () => {

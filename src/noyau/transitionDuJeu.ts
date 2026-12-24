@@ -120,7 +120,7 @@ function passifsProjetesSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<Catalogue
   const sansPret = (c: Combatant): boolean => !c.traits?.some((t) => t.donneur !== undefined);
   let change = false;
   if (battle) {
-    const auras = aurasDuCombat(s.scene, battle.combatants, possessions);
+    const auras = aurasDuCombat(s.scene, battle.combatants, possessions, battle.zones);
     const desPassages = passifsDesPassages(s.scene, battle.combatants);
     for (const c of battle.combatants) {
       const voulus = voulusPour(c, auras, desPassages);

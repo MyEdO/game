@@ -41,6 +41,7 @@ import { brasDeLaMain, mainDuBras } from './localisations';
 import type { CritEscalation } from '../data/schemas/catalogue/criticals';
 import type { CibleEtendue } from '../data/schemas/grammaire/valeurs';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
+import { porteeDuTestMod, type PorteeDuTest } from './conditions';
 import { opAvecLArgument, type FlowTestNode } from './flowCore';
 import { argumentDeLObjet } from './argumentDeLObjet';
 import { poserEnjeu } from './enjeuDuTest';
@@ -135,26 +136,32 @@ export function poserLesSequelles(c: Combatant, neuves: readonly SequelleNeuve[]
 }
 
 /** Pose sur `c` les séquelles `neuves` que porte un effet de `duree` nommé `label` : elles agissent comme les vraies, sans
- *  soin, convalescence ni perte définitive, et partent avec lui (`leverLesSequellesPassageres`). RM 48 l.403-405 */
+ *  soin, convalescence ni perte définitive, et partent avec lui (`leverLesSequellesPassageres`). Une séquelle
+ *  sans décompte déjà passagère à la même Localisation se partage ; portée pour de bon, elle n'est pas doublée.
+ *  RM 48 l.403-405 ; VDM 09 l.414 ; LDB 18 l.263 */
 export function poserDesSequellesPassageres(c: Combatant, neuves: readonly SequelleNeuve[], duree: Duration, label: string, source: EffectSource | undefined): Applique {
-  const passageres = neuves.flatMap((t): SequelleNeuve[] => (t.ops?.length || t.kind || t.atteinte ? [{
+  const portee = (n: SequelleNeuve) => (n.traumaId && n.count === undefined ? c.traumas?.find((t) => t.traumaId === n.traumaId && t.location === n.location) : undefined);
+  const partagees = neuves.flatMap((n) => { const t = portee(n); return t?.passagere ? [t.uid] : []; });
+  const passageres = neuves.filter((n) => !portee(n)).flatMap((t): SequelleNeuve[] => (t.ops?.length || t.kind || t.atteinte ? [{
     label: t.label, location: t.location, passagere: true,
     ...(t.traumaId ? { traumaId: t.traumaId } : {}), ...(t.crb ? { crb: t.crb } : {}), ...(t.atteinte ? { atteinte: t.atteinte } : {}),
     ...(t.kind ? { kind: t.kind, severity: t.severity } : {}), ...(t.recoveryTotal !== undefined ? { recoveryDays: t.recoveryDays, recoveryTotal: t.recoveryTotal } : {}),
     ...(t.count !== undefined ? { count: t.count } : {}), ...(t.ops ? { ops: t.ops } : {}), ...(t.passiveKind ? { passiveKind: t.passiveKind } : {}),
     ...(t.partieDuBras ? { partieDuBras: t.partieDuBras } : {}), ...(t.partieDeJambe ? { partieDeJambe: t.partieDeJambe } : {}), ...(t.membreInutilisable ? { membreInutilisable: t.membreInutilisable } : {}),
   }] : []));
-  if (!passageres.length) return [];
+  if (!passageres.length && !partagees.length) return [];
   const avant = new Set((c.traumas ?? []).map((t) => t.uid));
   const lignes = poserLesSequelles(c, passageres);
-  const uids = garanti(c.traumas, c.id, 'séquelles posées').filter((t) => !avant.has(t.uid)).map((t) => t.uid);
+  const uids = [...partagees, ...garanti(c.traumas, c.id, 'séquelles posées').filter((t) => !avant.has(t.uid)).map((t) => t.uid)];
   c.activeEffects = [...(c.activeEffects ?? []), { label, bonus: 0, duration: duree, sequelles: uids, ...(source ? { source } : {}) }];
   return lignes;
 }
 
-/** Retire de `c` les séquelles que portaient les effets `partis` (`poserDesSequellesPassageres`). RM 48 l.405 ; CRB 070 l.198 */
+/** Retire de `c` les séquelles que portaient les effets `partis` (`poserDesSequellesPassageres`), sauf celles qu'un effet
+ *  restant porte encore. RM 48 l.405 ; CRB 070 l.198 */
 export function leverLesSequellesPassageres(c: Combatant, partis: readonly Pick<ActiveEffect, 'sequelles'>[]): boolean {
-  const uids = new Set(partis.flatMap((e) => e.sequelles ?? []));
+  const tenues = new Set((c.activeEffects ?? []).flatMap((e) => e.sequelles ?? []));
+  const uids = new Set(partis.flatMap((e) => e.sequelles ?? []).filter((uid) => !tenues.has(uid)));
   if (!uids.size) return false;
   c.traumas = c.traumas?.filter((t) => !uids.has(t.uid));
   return true;
@@ -1312,9 +1319,11 @@ function pmods<K extends OpPassive['op']>(c: Combatant, op: K, additive: boolean
   return pmodsFull(c, op, additive, cat).map((m) => m.op as Extract<OpPassive, { op: K }>);
 }
 
-/** Le Mouvement est-il réduit de moitié (séquelle de jambe ou autre source `moveScale`) ? Lu par `effectiveMovement`. */
-export function traumaMovementHalved(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return pmods(c, 'moveScale', undefined, cat).length > 0;
+/** Les fractions du Mouvement de `c` que ses `moveScale` écrivent, sans cumul : la pire qui réduit, la meilleure qui augmente,
+ *  1 sans elle. LDB 46 l.119 ; LDB 18 l.220, l.285 ; Lustria 53 l.116 */
+export function echelleDeMouvement(c: Combatant, cat: Catalogue = catalogueDuProcessus()): { reduit: number; augmente: number } {
+  const fractions = pmods(c, 'moveScale', undefined, cat).map((o) => o.num / o.den);
+  return { reduit: Math.min(1, ...fractions), augmente: Math.max(1, ...fractions) };
 }
 
 
@@ -1369,13 +1378,13 @@ export const testModRestreint = (op: Extract<GameOp, { op: 'testMod' }>): boolea
  *  N'altèrent PAS la Caractéristique (≠ charMod, donc hors stats dérivées) : sommés au seul Test
  *  (LDB 14 l.95), les Sorts sous leur pool (LDB 46 l.119). Hors le pool des États (LDB 16 l.13). Lus par `testValue` et
  *  `combatValueModParts`. */
-export function passiveTestModParts(c: Combatant, charKey: CharKey, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
-  return sousLesPools(passiveMods(c, cat).filter((m) => m.op.op === 'testMod' && !m.op.unite && m.op.characteristic === charKey && !testModRestreint(m.op) && m.kind !== 'etat'), montantDuTestMod, cat);
+export function passiveTestModParts(c: Combatant, charKey: CharKey, ctx: PorteeDuTest = {}, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
+  return sousLesPools(passiveMods(c, cat).filter((m) => m.op.op === 'testMod' && !m.op.unite && m.op.characteristic === charKey && !testModRestreint(m.op) && m.kind !== 'etat' && porteeDuTestMod(m.op, ctx, cat)), montantDuTestMod, cat);
 }
 
 /** Σ de `passiveTestModParts` — SOURCE UNIQUE (l'affichage et le jet lisent les mêmes composantes). */
-export function passiveTestMod(c: Combatant, charKey: CharKey, cat: Catalogue = catalogueDuProcessus()): number {
-  return passiveTestModParts(c, charKey, cat).reduce((s, m) => s + montantDuTestMod(m), 0);
+export function passiveTestMod(c: Combatant, charKey: CharKey, ctx: PorteeDuTest = {}, cat: Catalogue = catalogueDuProcessus()): number {
+  return passiveTestModParts(c, charKey, ctx, cat).reduce((s, m) => s + montantDuTestMod(m), 0);
 }
 
 /** Les `testMod` GLOBAUX (sans `characteristic`, ou restreints au-delà d'elle, `testModRestreint`) portés par les MALADIES actives (kind `maladie`), UN PAR

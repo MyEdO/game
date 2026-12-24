@@ -289,7 +289,7 @@ export function crewRoleValue(
   sense: PairedSense | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
 ): CrewRoleValue {
   const skills = competencesDuRole(role, navigation, cat);
-  const b = meilleurTestDe(crew, skills.map((skill) => ({ skill })), sense, cat);
+  const b = meilleurTestDe(crew, skills.map((skill) => ({ skill, contexte: 'equipage' as const })), sense, cat);
   if (!b) {
     const sk = skills[0];
     return {

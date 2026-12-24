@@ -62,6 +62,7 @@ import {
   cibleBrute,
   sansCibleMesuree,
   cibleDe,
+  forcerSansDe,
   relancer,
   jeterLeDe,
   avecLaSourceDuPorteur,
@@ -999,6 +1000,8 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
   };
   /** Le flux offre « +1 DR » sur ce slot (lentille, ou `bonus` sans garde ou dont la garde l'admet). */
   const bonusOffert = (slot: Slot): boolean => !!L || (!!spec.bonus && (!spec.bonus.guard || spec.bonus.guard(slot)));
+  /** Le forçage `fn` du slot, son Test neuf si aucun dé ne l'a jugé (`forcerSansDe`). LDB 17 l.68 */
+  const forcerLeJet = <T>(s: Jeu & Partial<CatalogueDeLaPartie>, slot: Slot, fn: () => T): T => (spec.rolled(slot, s) ? fn() : forcerSansDe(fn));
   /** Force le slot `pid` par la Résilience, sans juger sa fenêtre : son appelant l'a jugée (`fermetureDuForcage`). Vrai
    *  quand un point est dépensé. */
   const forcer = (get: Get, set: Set, pid?: string): boolean => {
@@ -1021,7 +1024,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
         }
       : () => spec.resolve(s, loc.slot, actor, get, {}, p);
     const reserve = garanti(actorInfluenceView(actor, undefined, undefined, catalogueDu(s)).forcerLaReussite?.reserve, actor.id, 'réserve du forçage');
-    return opForceSuccess(actor, reserve, () => auChefDeGuerre(get, loc.slot, actor, resolveForced), get, set, loc.commit);
+    return opForceSuccess(actor, reserve, () => auChefDeGuerre(get, loc.slot, actor, () => forcerLeJet(s, loc.slot, resolveForced)), get, set, loc.commit);
   };
   const handlers: RollFlowHandlers = {
     fermetures(get, pid) {
@@ -1239,7 +1242,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       const resolveResist = L
         ? (sl: number) => { const cur = L.actorTR(loc.slot); const tgt = lensDieTarget(loc.slot, actor, s) ?? cibleDuTest(0); return L.applyRoll(s, loc.slot, actor!, get, forcedTR(jetDuSlot(s, actor, L.teste(s, loc.slot, actor!, p), loc.slot, p), 1, tgt, { impose: sl }, cur?.base), p); }
         : (sl: number) => spec.resolve(s, loc.slot, actor, get, { sl }, p);
-      opResist(slot, actor, spec.rolled(loc.slot, s), spec.outcome(loc.slot, s), () => partsDuPorteur(s, loc.slot, actor!, p), (sl) => auChefDeGuerre(get, loc.slot, actor, () => resolveResist(sl)), loc.commit, get().catalogue);
+      opResist(slot, actor, spec.rolled(loc.slot, s), spec.outcome(loc.slot, s), () => partsDuPorteur(s, loc.slot, actor!, p), (sl) => auChefDeGuerre(get, loc.slot, actor, () => forcerLeJet(s, loc.slot, () => resolveResist(sl))), loc.commit, get().catalogue);
     },
     annuler(get, set) {
       const p = pendingInfluencable(get, set, true);

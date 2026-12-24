@@ -19,7 +19,11 @@ import {
   domainWindDR,
   effetsDesAttributs,
 } from './domainAttributes';
-import { castTestDRModsInconditionnels, resolveCasting, castLandProbability } from './magic';
+import {
+  resolveCasting,
+  castLandProbability,
+  castTestDRModsInconditionnels,
+} from './magic';
 import { resolveFocus } from './focalisation.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';

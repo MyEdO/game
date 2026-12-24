@@ -11,7 +11,7 @@
  * franchissement de Round une fois sa durée écoulée, ou si le lanceur tombe (`despawnIfCasterDown`,
  * minions morts-vivants liés au sorcier).
  */
-import type { ActiveEffect, Combatant } from '../engine/types';
+import type { Combatant } from '../engine/types';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { PorteurDeFiche } from '../engine/statblock';
 import type { BattleState } from './etat';
@@ -32,6 +32,7 @@ import { grantTrait } from '../engine/grantedTraits';
 import { applyOps, resolveFormula, type GameOp } from '../engine/ops';
 import { entreeEnPresence, sourceDuLot, type Applique } from '../engine/faits';
 import { indiceSurLeProfil, slBonus, valeurAuDR, valeurSansTirage, type DrsDuCtx } from '../engine/formule';
+import { suspendSource } from '../engine/suspension';
 import { isOutOfAction, poserLEtat, sortirDeLaRencontre } from '../engine/conditions';
 import { chebyshev, distanceEntre, enUnites } from '../engine/grid';
 import { echelleDe, echelleDuFait, sceneMetresPerTile } from '../geometry/grid';
@@ -104,9 +105,7 @@ export interface SummonOpts extends DrsDuCtx {
   label?: string;
   /** Id du sort source (absent pour un death-spawn de trait). */
   spellId?: string;
-  /** Le Sort source, dissipable ; absent d'une Prière. LDB 46 l.160 */
-  spell?: ActiveEffect['spell'];
-  /** Centre de la zone visée du Sort ; absent, la place du lanceur. LDB 50 l.94, l.106 */
+  /** Centre de la zone visée du Sort, ou case de sa cible ; absent, la place du lanceur. LDB 50 l.94, l.106 ; EDOC 13 l.443 */
   centre?: Pt;
   /** Celui que vise l'op : la créature qui `empoigne` arrive à son contact et le tient. VDM 11 l.504 */
   cible?: Combatant;
@@ -128,7 +127,8 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
   const count = Math.max(0, resolveFormula(summon.count, caster, undefined, undefined, undefined, undefined, undefined, opts, cat) + slBonus(opts, parDR) - manque);
   if (poste && bien && battle) aguerrirLesRecrues(get, set, bien, poste.id);
   if (count === 0) return [entreeDeSansObjet(nomDe(caster), { motif: 'invocationSansRenfort', invoque })];
-  if (!battle || !scene || !caster.pos) {
+  const centre = opts.centre ?? caster.pos;
+  if (!battle || !scene || !centre) {
     return [entreeDeSansObjet(nomDe(caster), { motif: 'invocationHorsRencontre' })];
   }
   const camp = campOf(caster);
@@ -150,9 +150,9 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
   };
   const premier = invoquer(0);
   const tiles = proie?.pos ? freeTilesNear(scene, battle, proie.pos, count, premier, cat)
-    : opts.centre ? freeTilesNear(scene, battle, opts.centre, count, premier, cat, undefined, 0)
-    : freeTilesNear(scene, battle, caster.pos, count, premier, cat);
-  const placed: Combatant[] = [];
+    : freeTilesNear(scene, battle, centre, count, premier, cat, undefined, opts.centre ? 0 : undefined);
+  const venues: EntreeDuJournal[] = [];
+  const source = sourceDuLot({ ...(opts.spellId ? { source: { kind: 'sort', id: opts.spellId } } : {}), ...(opts.label ? { label: opts.label } : {}) });
   tiles.forEach((pos, i) => {
     const c = i === 0 ? premier : invoquer(i);
     c.pos = pos;
@@ -162,25 +162,20 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
     c.summon = {
       byId: caster.id,
       ...(opts.label ? { label: opts.label } : {}),
-      ...(cercle ? { cercle } : opts.rounds != null ? { expiresAtRound: battle.round + opts.rounds } : {}),
+      ...(cercle ? { cercle } : opts.rounds != null && !summon.traitsSuspendus ? { expiresAtRound: battle.round + opts.rounds } : {}),
       ...(summon.despawnIfCasterDown ? { despawnIfSummonerDown: true } : {}),
       ...(opts.spellId ? { spellId: opts.spellId } : {}),
-      ...(opts.spell ? { spell: opts.spell } : {}),
       ...(poste && bien ? { poste: { bien, id: poste.id } } : {}),
       ...(proie ? { empoigne: proie.id } : {}),
     };
+    for (const id of summon.traitsSuspendus ?? []) suspendSource(c, { category: 'traits', id }, opts.rounds != null ? { scale: 'rounds', left: opts.rounds } : { scale: 'permanent' }, opts.label ?? invoque);
     inscrireEnBataille(battle, c, caster.id);
     if (proie) engage(c, proie);
-    placed.push(c);
+    venues.push(entreeEnPresence(c, 'porteur' in summon ? 'reconstitution' : 'invocation', source), ...(summon.etats ?? []).flatMap((etat) => poserLEtat(c, etat, 1, cat, { auteur: caster.id, source })));
+    if (proie) venues.push(...applyOps(proie, reglesDEmpoignade(cat).init, { idNeuf: forgerUnId, caster: c, auteurId: c.id, source: GRAPPLE_SOURCE, catalogue: cat })); // LDB 14 l.159
   });
   set({ battle: { ...battle } });
-  if (!placed.length) return [entreeDeSansObjet(nomDe(caster), { motif: 'invocationSansCase', ...echelleDuFait(scene) })];
-  const source = sourceDuLot({ ...(opts.spellId ? { source: { kind: 'sort', id: opts.spellId } } : {}), ...(opts.label ? { label: opts.label } : {}) });
-  return placed.flatMap((c) => [
-    entreeEnPresence(c, 'porteur' in summon ? 'reconstitution' : 'invocation', source),
-    ...(summon.etats ?? []).flatMap((id) => poserLEtat(c, id, 1, cat, { auteur: caster.id })),
-    ...(proie ? applyOps(proie, reglesDEmpoignade(cat).init, { idNeuf: forgerUnId, caster: c, auteurId: c.id, source: GRAPPLE_SOURCE, catalogue: cat }) : []), // LDB 14 l.159
-  ]);
+  return venues.length ? venues : [entreeDeSansObjet(nomDe(caster), { motif: 'invocationSansCase', ...echelleDuFait(scene) })];
 }
 
 /**
@@ -197,7 +192,7 @@ export function purgeExpiredSummons(get: Get, set: SetFn, battle: BattleState, r
     if (!cercle || expiresAtRound !== undefined || !c.pos || distanceEntre(echelle, c.pos, cercle.centre) <= enUnites(cercle.rayonM, echelle, Math.floor)) continue;
     c.summon!.expiresAtRound = round + cercle.sursis;
   }
-  const gone = battle.combatants.filter((c) => {
+  return retirerLesInvocations(get, set, battle, (c) => {
     if (!c.summon) return false;
     if (c.summon.expiresAtRound != null && round >= c.summon.expiresAtRound) return true;
     if (c.summon.empoigne) {
@@ -210,6 +205,12 @@ export function purgeExpiredSummons(get: Get, set: SetFn, battle: BattleState, r
     }
     return false;
   });
+}
+
+/** Retire de `battle` les invocations que `partie` désigne et rend leurs sorties. LDB 46 l.93, l.160 */
+export function retirerLesInvocations(get: Get, set: SetFn, battle: BattleState, partie: (c: Combatant) => boolean): EntreeDuJournal[] {
+  const cat = get().catalogue;
+  const gone = battle.combatants.filter(partie);
   if (!gone.length) return [];
   const a: Applique = [];
   for (const c of gone) sortirDeLaRencontre(c, 'finDInvocation', null, a, cat);
