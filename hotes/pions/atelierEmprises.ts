@@ -1470,7 +1470,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
       if (refus) throw new Error(`Intérieur de « ${b.label || emprises.find((e) => e.id === b.emprises[0])?.label || b.id} » : ${refus}`);
     }
   }
-  /** Le secteur du bâtiment `b` ; aucun quand son emprise n'est pas encore posée. */
+  /** Le secteur du bâtiment `b` ; aucun si son emprise manque au tracé. */
   const secteurDuBatiment = (b: Batiment) => etat.secteurs.find((s) => s.emprises.some((e) => e.id === b.emprises[0]));
   /** Pose `decors` à la place de ceux du secteur du bâtiment `b`. */
   function ecrireLesDecors(b: Batiment, decors: Decor[]) {
