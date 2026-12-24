@@ -406,7 +406,6 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   apportMinimal: [{ minimum: { gold: 1, silver: 2, brass: 3 } }],
   mecenatMin: [{ min: { gold: 1, silver: 2, brass: 3 } }],
   possessionRequiseManquante: [{ qui: HILDA, objets: [{ id: 'hache-naine' }, { id: 'grande-hache-naine' }] }],
-  craftBusy: [{ qui: HILDA, ouvrage: { id: 'corde' } }],
   equipementInconnu: [{ objet: { id: 'corde' } }],
   artefactSansTarif: [{ objet: { id: 'corde' } }],
   inventionSansRecette: [{ objet: { id: 'corde' } }],

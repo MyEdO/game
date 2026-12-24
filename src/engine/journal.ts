@@ -598,7 +598,6 @@ export type RaisonDuRefus =
   | { motif: 'mecenatMin'; min: Money }
   | { motif: 'etablissementSansCredit'; sorte: { id: string } }
   | { motif: 'bankIndiceHorsBornes'; indice: number }
-  | { motif: 'craftBusy'; qui: NomDeDonnee; ouvrage: { id: string } }
   | { motif: 'outilManquant'; qui: NomDeDonnee; objet: { id: string } }
   | { motif: 'equipementInconnu' | 'artefactSansTarif' | 'inventionSansRecette' | 'ouvrageHorsDuRegistre' | 'artefactSansCeGroupe'; objet: { id: string } }
   | { motif: 'ingredientsSansEmplacement' | 'ingredientsLoin'; objet: NomDeDonnee }

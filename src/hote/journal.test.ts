@@ -970,8 +970,8 @@ describe('le journal rédige l’ouvrage par son étape, le dépôt par son issu
   const depot = { genre: 'depot', ...sur, montant: 1100 } as const;
   const M = formatMoney(fromBrass(1100));
   it.each<[string, EntreeDuJournal, string]>([
-    ['plan achevé', entreeDeFait(heros(), { ...ouvrage, etape: 'plan', valeur: 1, bonus: 2 }), `Cobaye achève les plans : ${label} (+2 DR à sa Construction).`],
-    ['plan manqué', entreeDeFait(heros(), { ...ouvrage, etape: 'plan', valeur: -1 }), `Cobaye ne parvient pas à achever les plans : ${label}.`],
+    ['plan achevé', entreeDeFait(heros(), { ...ouvrage, etape: 'planifie', valeur: 1, bonus: 2 }), `Cobaye achève les plans : ${label} (+2 DR à sa Construction).`],
+    ['plan manqué', entreeDeFait(heros(), { ...ouvrage, etape: 'planifie', valeur: -1 }), `Cobaye ne parvient pas à achever les plans : ${label}.`],
     ['ouvrage installé', entreeDeFait(heros(), { ...ouvrage, etape: 'engage', valeur: 1, dr: 10, metier: { id: 'metier-du-banc', spec: 'forge' } }),
       `Cobaye installe son ouvrage : ${label} (10 DR à atteindre, ${refLabel('skills', { id: 'metier-du-banc', spec: 'forge' })}).`],
     ['placement posé', entreeDeFait(heros(), { ...depot, depot: 'investir', indice: 4, valeur: 1 }), `Cobaye investit ${M} (Indice d'intérêts 4 — 4 % de gains, faillite sur ≤ 4).`],
