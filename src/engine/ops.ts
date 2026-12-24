@@ -2095,6 +2095,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           ...(o.blocked ? { blocked: true } : {}),
           ...(o.maxZeroDR ? { maxZeroDR: true } : {}),
           ...(o.sort === 'dissipe' ? { sort: { id: garanti(ctx.sortDissipe, o.op, 'sort dissipé') } } : o.sort ? { sort: o.sort } : {}),
+          ...(o.sorts ? { sorts: o.sorts } : {}),
           ...(o.pourLaProchaineAventure ? { aventure: true as const } : {}),
         };
         if (o.rounds != null) cp.roundsLeft = formuleDuCtx(o.rounds, sujets, ctx);
@@ -3024,6 +3025,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         if (healed > 0) soigner(who, healed, ctx.sourceSpellId != null, true);
         break;
       }
+      case 'percerLesVapeurs': // VDM 04 l.434
       case 'incomingAttackMod': {
         const duree = durationFromCtx(ctx);
         target.activeEffects = target.activeEffects ?? [];
@@ -3343,7 +3345,13 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'offTerrainMod':
       case 'jetDeTraitDivise':
       case 'visionNocturne':
-      case 'percerLesVapeurs':
+      case 'visionLointaine':
+      case 'traverserLesObstacles':
+      case 'ralentitLAssaut':
+      case 'invisibleJusquAuTir':
+      case 'testInterdit':
+      case 'demasquerLeFaux':
+      case 'chatieLesProfanateurs':
       case 'echecDuSortHostile':
       case 'briseALaPlaceDeLArmure':
       case 'immunitePsy':
@@ -3355,7 +3363,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // INERTES dans le moteur d'ops (comme skillDRBonus/attackKeyword/mitigateIncoming).
         // `offTerrainMod` : passif POSITIONNEL (Créature marine/Aquatique), lu par offTerrainMoveCap/TestDR.
         // `jetDeTraitDivise` : lu par `rollThreshold` (`diviseurDuJetDeTrait`).
-        // `visionNocturne` : passif de Talent, lu par `spectateurDe` (`noyau/visionState.ts`) ; `percerLesVapeurs` : par `vapeursPercees` (`engine/vapeurs.ts`).
+        // `visionNocturne`, `visionLointaine` : lus par `spectateurDe` (`noyau/visionState.ts`) ; `traverserLesObstacles` : par `moveEnv` ;
+        // `ralentitLAssaut` : par `budgetDeCharge` ; `invisibleJusquAuTir` : par `pieceInvisible` ; `testInterdit` : par `peutTenter` ;
+        // `demasquerLeFaux` : par `demasqueLeFaux` (`engine/fauxEtMorts.ts`) ; `chatieLesProfanateurs` : par `chatierLeProfanateur`.
         // `echecDuSortHostile` : lu par `seuilsContreLeSort` (`noyau/combat/hitModifiers.ts`).
         // `briseALaPlaceDeLArmure` : lu par `subirLeDommage` (`engine/items.ts`).
         // `peurInspiree` : lu par `fearSourceFor` ; `tailleEnForceOpposee` : par `issuesSelonLaTaille`.

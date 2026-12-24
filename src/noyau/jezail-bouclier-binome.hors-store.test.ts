@@ -162,7 +162,7 @@ describe.each([
       const action = chooseEnemyAction(input);
       // Les budgets que la porte du joueur laisse (`budgetsDAllure`), comme le tour de l'IA les passe.
       const battle = { combatants: [P, ...(avecTireur ? [T] : []), cible], acted: false, movementUsed: 0 } as unknown as BattleState;
-      return { action, ...aiApproachPlan(input, action, budgetsDAllure(scene, battle, P, { charge: 8, course: 12 })) };
+      return { action, ...aiApproachPlan(input, action, budgetsDAllure(scene, battle, P, { charge: 8, course: 12 }), () => 8) };
     };
     const charge = plan(8, true);
     expect(charge.allure).toBe('charge');

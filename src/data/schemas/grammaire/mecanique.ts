@@ -1277,6 +1277,23 @@ const DECLARATIONS_D_OPS = {
   /** `percerLesVapeurs` — passif : le regard du porteur traverse le brouillard, la brume et la fumée ; `magiques`, celles d'un
    *  Sort aussi. MDG 06 l.259 ; DPG 34 l.183 */
   percerLesVapeurs: nommerChamps(z.strictObject({ op: z.literal('percerLesVapeurs'), magiques: z.literal(true).optional() }), { op: { label: "opération" }, magiques: { label: "vapeurs magiques comprises" } }),
+  /** `visionLointaine` : passif, le porteur voit jusqu'à `porteeM` mètres sous une lumière ambiante pleine (`spectateurDe`).
+   *  MDG 06 l.263 ; DPG 34 l.195 */
+  visionLointaine: nommerChamps(z.strictObject({ op: z.literal('visionLointaine'), porteeM: z.number().min(1) }), { op: { label: "opération" }, porteeM: { label: "portée (m)" } }),
+  /** `traverserLesObstacles` : passif, à la Marche, le porteur passe les obstacles solides (`moveEnv`). DPG 34 l.255 */
+  traverserLesObstacles: nommerChamps(z.strictObject({ op: z.literal('traverserLesObstacles') }), { op: { label: "opération" } }),
+  /** `ralentitLAssaut` : passif, qui Charge le porteur perd `metres` mètres de Course (`budgetDeCharge`). DPG 34 l.325 */
+  ralentitLAssaut: nommerChamps(z.strictObject({ op: z.literal('ralentitLAssaut'), metres: z.number().min(1) }), { op: { label: "opération" }, metres: { label: "distance ôtée (m)" } }),
+  /** `invisibleJusquAuTir` : passif d'une pièce, invisible à ses ennemis jusqu'à son tir (`pieceInvisible`). DPG 34 l.425 */
+  invisibleJusquAuTir: nommerChamps(z.strictObject({ op: z.literal('invisibleJusquAuTir') }), { op: { label: "opération" } }),
+  /** `testInterdit` : passif, le porteur ne peut tenter aucun Test de `skill` (`peutTenter`). DPG 34 l.301 */
+  testInterdit: nommerChamps(z.strictObject({ op: z.literal('testInterdit'), skill: refOuSpec('skill') }), { op: { label: "opération" }, skill: { label: "Compétence" } }),
+  /** `demasquerLeFaux` : passif, le porteur reconnaît la marchandise altérée et la fausse monnaie (`demasqueLeFaux`).
+   *  DPG 34 l.189 */
+  demasquerLeFaux: nommerChamps(z.strictObject({ op: z.literal('demasquerLeFaux') }), { op: { label: "opération" } }),
+  /** `chatieLesProfanateurs` : passif, le porteur qui dépouille un mort ou lance un Sort du Domaine `domaine` prend l'État
+   *  `etat` (`chatierLeProfanateur`). DPG 34 l.313 */
+  chatieLesProfanateurs: nommerChamps(z.strictObject({ op: z.literal('chatieLesProfanateurs'), etat: refDEtatSchema, domaine: ref('domain') }), { op: { label: "opération" }, etat: { label: "État" }, domaine: { label: "Domaine" } }),
   lifeSteal: nommerChamps(z.strictObject({ op: z.literal('lifeSteal'), num: z.number().min(1), den: z.number().min(1), round: arrondiSchema.optional() }), { op: { label: "opération"  }, num: { label: "numérateur" }, den: { label: "dénominateur" }, round: { label: "arrondi" } }),
   /** LDB 47 l.479 ; VDM 06 l.427 ; VDM 07 l.465, l.491 */
   push: nommerChamps(z.strictObject({
@@ -1495,9 +1512,9 @@ const DECLARATIONS_D_OPS = {
     message: 'modificateurDuMarche : nommer les prix des aliments ou la Disponibilité.',
   }), { op: { label: 'opération' }, prixDesAlimentsPct: { label: 'hausse du prix des aliments (%)' }, disponibiliteNonExotique: { label: 'améliorer la Disponibilité non exotique d’un cran' }, aLaRegionDuTirage: { label: 'dans la région de l’événement' } }),
   perteDeBourse: nommerChamps(z.strictObject({ op: z.literal('perteDeBourse'), pct: z.number().int().min(1).max(100), groupe: z.literal(true).optional() }), { op: { label: "opération" }, pct: { label: "part de la bourse perdue (%)" }, groupe: { label: "tout le groupe" } }),
-  revenusDIntermede: nommerChamps(z.strictObject({ op: z.literal('revenusDIntermede'), pct: z.number().int().optional(), standing: z.number().int().optional(), activitesComptees: refs('activity', { min: 1 }).optional(), classes: refs('classe', { min: 1 }).optional(), carrieres: refs('career', { min: 1 }).optional(), groupe: z.literal(true).optional(), ...champsDeLaPorteeDeLEntreprise })
+  revenusDIntermede: nommerChamps(z.strictObject({ op: z.literal('revenusDIntermede'), pct: z.number().int().optional(), standing: z.number().int().optional(), activitesComptees: refs('activity', { min: 1 }).optional(), classes: refs('classe', { min: 1 }).optional(), carrieres: refs('career', { min: 1 }).optional(), groupe: z.literal(true).optional(), fausseMonnaie: z.literal(true).optional(), ...champsDeLaPorteeDeLEntreprise })
     .refine((v) => v.pct !== undefined || v.standing !== undefined || v.activitesComptees !== undefined, { message: 'revenusDIntermede VIDE : nommer « pct » (variation du gain), « standing » (Standing compté au gain) ou « activitesComptees » (Activités que les Revenus valent aussi).' })
-    .superRefine(porteeDeLEntrepriseJugee), { op: { label: "opération" }, pct: { label: "variation des Revenus (%)" }, standing: { label: "Standing ajouté au calcul du gain" }, activitesComptees: { label: "Activités que les Revenus valent aussi", texte: { regime: "technique" } }, classes: { label: "Classes visées", texte: { regime: "technique" } }, carrieres: { label: "Carrières visées", texte: { regime: "technique" } }, groupe: { label: "tout le groupe" }, ...metaDeLaPorteeDeLEntreprise }),
+    .superRefine(porteeDeLEntrepriseJugee), { op: { label: "opération" }, pct: { label: "variation des Revenus (%)" }, standing: { label: "Standing ajouté au calcul du gain" }, activitesComptees: { label: "Activités que les Revenus valent aussi", texte: { regime: "technique" } }, classes: { label: "Classes visées", texte: { regime: "technique" } }, carrieres: { label: "Carrières visées", texte: { regime: "technique" } }, groupe: { label: "tout le groupe" }, fausseMonnaie: { label: "due à la fausse monnaie" }, ...metaDeLaPorteeDeLEntreprise }),
   /** `uneFois` : les Revenus par une Source de l'Entreprise refusés après le premier pris cet interlude
    *  (`refusDeRevenus`). ADE3 12 l.39 */
   revenusInterdits: nommerChamps(z.strictObject({ op: z.literal('revenusInterdits'), classes: refs('classe', { min: 1 }).optional(), groupe: z.literal(true).optional(), uneFois: z.literal(true).optional(), ...champsDeLaPorteeDeLEntreprise })
@@ -1515,7 +1532,7 @@ const DECLARATIONS_D_OPS = {
   niveauProvisoire: nommerChamps(z.strictObject({ op: z.literal('niveauProvisoire'), ...champsDuModExecuteDeRevenus }), { op: { label: "opération" }, pourLaProchaineAventure: { label: "pour la prochaine aventure" } }),
   /** Aucun intérêt dû par l'Entreprise à la clôture de la période (`interetDu`). ADE3 09 l.135 */
   interetOffert: nommerChamps(z.strictObject({ op: z.literal('interetOffert') }), { op: { label: "opération" } }),
-  depotsDIntermede: nommerChamps(z.strictObject({ op: z.literal('depotsDIntermede'), pct: z.number().int(), groupe: z.literal(true).optional() }), { op: { label: "opération" }, pct: { label: "variation des sommes déposées (%)" }, groupe: { label: "tout le groupe" } }),
+  depotsDIntermede: nommerChamps(z.strictObject({ op: z.literal('depotsDIntermede'), pct: z.number().int(), groupe: z.literal(true).optional(), fausseMonnaie: z.literal(true).optional() }), { op: { label: "opération" }, pct: { label: "variation des sommes déposées (%)" }, groupe: { label: "tout le groupe" }, fausseMonnaie: { label: "due à la fausse monnaie" } }),
   /** Op de la BÊTE (`OPS_DE_LA_BETE`, `engine/faitsDOp.ts`) : `issue`, ce que devient la bête sur un Échec ; `skill` sans
    *  Spécialisation prend celle de la bête (`specialisationDeLaBete`). LDB 22 l.24, l.103 ; LDB 09 l.200 */
   incidentDeBete: nommerChamps(z.strictObject({
@@ -2154,13 +2171,14 @@ const DECLARATIONS_D_OPS = {
     blocked: z.boolean().optional(),
     maxZeroDR: z.boolean().optional(),
     sort: enumNomme({ ouvert: 'sort ouvert par un effet', dissipe: 'sort que le porteur vient de dissiper' }).optional(),
+    sorts: refs('spell', { min: 1 }).optional(),
     ...champsDuModExecute,
     rounds: formulaSchema.optional(),
     minutes: formulaSchema.optional(),
     hours: formulaSchema.optional(),
     days: formulaSchema.optional(),
     weeks: formulaSchema.optional(),
-  }).refine((o) => o.days === undefined || o.weeks === undefined, { path: ['weeks'], message: 'Une durée de contrecoup s’exprime en jours ou en semaines.' }), { op: { label: "opération"  }, skill: { label: "Compétence" }, mod: { label: "modificateur" }, blocked: { label: "bloqué" }, maxZeroDR: { label: "plafond de zéro DR" }, sort: { label: "sorts visés" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' }, rounds: { label: "Rounds" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, minutes: { label: "minutes" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, hours: { label: "heures" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, days: { label: "jours" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, weeks: { label: "semaines", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
+  }).refine((o) => o.days === undefined || o.weeks === undefined, { path: ['weeks'], message: 'Une durée de contrecoup s’exprime en jours ou en semaines.' }), { op: { label: "opération"  }, skill: { label: "Compétence" }, mod: { label: "modificateur" }, blocked: { label: "bloqué" }, maxZeroDR: { label: "plafond de zéro DR" }, sort: { label: "sorts visés" }, sorts: { label: "sorts nommés", texte: { regime: "technique" } }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' }, rounds: { label: "Rounds" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, minutes: { label: "minutes" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, hours: { label: "heures" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, days: { label: "jours" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, weeks: { label: "semaines", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
   grantCareerSkill: declarerPayload({ op: z.literal('grantCareerSkill'), skill: aChoix('skill') }, { op: { label: "opération" }, skill: { label: "Compétence" } }),
   grantCareerTalent: declarerPayload({ op: z.literal('grantCareerTalent'), talent: aChoix('talent') }, { op: { label: "opération" }, talent: { label: 'Talent' } }),
   grantTalent: declarerPayload({ op: z.literal('grantTalent'), talent: aChoix('talent'), sAjoute: reserve(z.literal(true).optional()), jusquALaFinDuTourDuPorteur: z.literal(true).optional() }, { op: { label: "opération" }, talent: { label: 'Talent' }, sAjoute: { label: 's’ajoute', hint: 'Un Niveau de plus que ceux que le porteur a déjà, au-delà du Maxi' }, jusquALaFinDuTourDuPorteur: { label: 'jusqu’à la fin du Tour du porteur' } }),
@@ -4055,6 +4073,13 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   offTerrainMod: 'Hors de son terrain (M imposé, ±DR)',
   visionNocturne: 'Vision nocturne : voir clairement, étendre les lumières',
   percerLesVapeurs: 'Voir au travers du brouillard et de la fumée',
+  visionLointaine: 'Voir au loin',
+  traverserLesObstacles: 'Traverser les obstacles solides',
+  ralentitLAssaut: 'Ralentir qui vient l’Engager',
+  invisibleJusquAuTir: 'Invisible jusqu’à son tir',
+  testInterdit: 'Test interdit',
+  demasquerLeFaux: 'Reconnaître le faux',
+  chatieLesProfanateurs: 'Châtier qui profane les morts',
   jetDeTraitDivise: 'Dé d’un Trait divisé',
   crewTestMod: 'Modif. aux Tests individuels d’un Test d’équipage',
   incomingAttackMod: 'Modif. au toucher de l’attaquant',

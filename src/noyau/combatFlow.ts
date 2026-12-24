@@ -528,6 +528,7 @@ import { garanti } from '../lib/garanti';
 import type { QualityCapabilities } from '../data/schemas/defs/qualities';
 import { progresDeDissipation, progresDeFocalisation, progresDeRecharge, roundsDeFocalisationAttendus } from './progresEtendu';
 import { exposeAuxVents, touchActors, ventsDuLancement, windsMagicModOf, seaMagicContext, ventsAnnonces } from './combatOrParty';
+import { chatierLeProfanateur } from '../engine/fauxEtMorts';
 import { campOf, relationBetween, estUnHeros, followsCharacterRules, effectivelyHostile, tireSesMunitions, type Camp } from '../engine/relations';
 import { loadRegister, weaponLoaded, reloadProgressOf, objetSourceDeLArme, isWeaponActive } from '../engine/weaponLoad';
 import {
@@ -797,7 +798,9 @@ import {
   serveAtPoste,
   crewPosteOf,
   rechargeDuTour,
+  pieceInvisible,
   posteDeLaBataille,
+  revelerLaPiece,
   armeDeLaRecharge,
   dechargerApresUsage,
   seuilDeRecharge,
@@ -857,7 +860,20 @@ import {
 } from '../engine/travelStages';
 import { exposureShelterFromTent, exposureTestCount, type ExposureKind, type ExposureSeverity } from '../engine/exposure';
 import { groupeAPoudre, isThrownWeapon, maniementRetenu, sansAugmentationDuGroupe } from '../engine/weaponGroup';
-import { moveReachFor, flyReachable, fleeReachable, pushAway, pullToward, pathTo, sensDepuis, tileKey, tileFromKey, estUnEspaceClos, Pt } from './monde/path';
+import {
+  moveReachFor,
+  enCourant,
+  flyReachable,
+  fleeReachable,
+  pushAway,
+  pullToward,
+  pathTo,
+  sensDepuis,
+  tileKey,
+  tileFromKey,
+  estUnEspaceClos,
+  Pt,
+} from './monde/path';
 import { terrainEntree } from './monde/terrain';
 import { casesDansLaPortee, chebyshev, porteeEnCases } from '../engine/grid';
 import {
@@ -1282,7 +1298,7 @@ function effectifDeLArmeSuffisant(active: Combatant, arme: Weapon, combatants: C
  *  (la Recharge ne concerne que l'arme effectivement tirée, `firedWeapon`). */
 export function firedAttackBlock(get: Get, active: Combatant, target: Combatant, weaponUid?: string): Extract<RaisonDuRefus, { motif: 'equipeTropReduite'
   | 'attaqueInterdite' | 'armeQuiEntrave' | 'armeHorsDeSaTaille' | 'sansSpecialisationDeTir' | 'engageSansPistolet' | 'armeARecharger'
-  | 'armesADistanceBannies' | 'sansMunition' | 'tirTropProche' | 'tirHorsArc' }> | null {
+  | 'armesADistanceBannies' | 'sansMunition' | 'tirTropProche' | 'tirHorsArc' }> | { motif: 'ligneDeVueMasquee' } | null {
   const b = get().battle;
   // Arme effectivement testée + distance PAR CETTE ARME (#BUG-A, poule-et-œuf) : choix EXPLICITE (poste
   // servi → `weaponUid`) sinon chaque candidate de mêlée évaluée avec SA PROPRE géométrie (`pickAttackWeapon`,
@@ -1291,7 +1307,9 @@ export function firedAttackBlock(get: Get, active: Combatant, target: Combatant,
     ? pickAttackWeaponList(get().scene, b.combatants, active, target, weaponUid)
     : (weaponUid ? active.weapons.find((x) => x.uid === weaponUid) : undefined) ?? assertAttackWeapon(active.weapons, distanceDeContact(get().scene, active, target, get().catalogue) <= meleeReachTiles(active.weapons, sceneMetresPerTile(get().scene)), get().catalogue);
   const refus = refusDeLArmeSansCible(get, active, w);
-  if (refus || w.type !== 'distance') return refus;
+  if (refus) return refus;
+  if (campOf(target) !== campOf(active) && pieceInvisible(target, get().catalogue)) return { motif: 'ligneDeVueMasquee' };
+  if (w.type !== 'distance') return null;
   const resolveTrapping = objetDuNarratif(get().campaignNarratif, get().catalogue);
   // PORTÉE MINIMALE d'une machine de siège (ADE II 8 l.251/253) : REFUS (pas un malus) si la cible est
   // plus PROCHE que la bande minimale de l'arme — machines à distance : pas de Bout Portant (l.253) ;
@@ -2171,6 +2189,7 @@ export function castSightBlocked(get: Get<JeuAvecCatalogue>, lanceur: Combatant,
 export function castTargetSightBlocked(get: Get<JeuAvecCatalogue>, lanceur: Combatant, cible: Combatant): boolean {
   const { scene, battle } = get();
   if (!scene || !lanceur.pos) return false;
+  if (campOf(cible) !== campOf(lanceur) && pieceInvisible(cible, catalogueDu(get()))) return true;
   return !cibleDegagee(scene, lanceur.pos, cible, makeLosMemo(scene, battle ? smokeOf(battle, lanceur, catalogueDu(get())) : [], catalogueDu(get())).clear, catalogueDu(get()));
 }
 
@@ -2261,7 +2280,8 @@ function resoudreLaCase(get: Get, pt: Pt): MovementResolution {
   }
   const geom = mountOf(battle, active) ?? active;
   // LDB 85 l.433
-  const path = mouvementDeVol(geom) != null ? [{ ...depart }, ...tilesBetween(depart, pt), { ...pt }] : pathTo(scene, depart, pt, moveEnv(battle, geom, get().catalogue), get().catalogue);
+  const env = moveEnv(battle, geom, get().catalogue);
+  const path = mouvementDeVol(geom) != null ? [{ ...depart }, ...tilesBetween(depart, pt), { ...pt }] : pathTo(scene, depart, pt, inWalk ? env : enCourant(env), get().catalogue);
   if (!path || path.length < 2) return { status: 'bloque', reason: 'sansChemin' };
   return { status: 'possible', kind: inWalk ? 'deplacement' : 'course', path, cost: (inWalk ? reach.get(k) : runReach!.get(k)) ?? 0 };
 }
@@ -2365,7 +2385,7 @@ export function completeFlee(get: Get, set: SetFn, moverId: string, foeId: strin
   // Fuite à la Course du Mouvement + `fleeMovementBonus`, en mètres. LDB 15 l.68 ; LDB 15 l.18-31 ; LDB 14 l.179
   const geom = mountOf(battle, mover) ?? mover;
   const reach = geom.pos && foe.pos
-    ? fleeReachable(scene, geom.pos, foe.pos, casesDansLaPortee(4 * (mouvementDeMarche(battle, mover) + fleeMovementBonus(mover, get().catalogue)), sceneMetresPerTile(scene)), moveEnv(battle, geom, get().catalogue), get().catalogue)
+    ? fleeReachable(scene, geom.pos, foe.pos, casesDansLaPortee(4 * (mouvementDeMarche(battle, mover) + fleeMovementBonus(mover, get().catalogue)), sceneMetresPerTile(scene)), enCourant(moveEnv(battle, geom, get().catalogue)), get().catalogue)
     : new Map<string, number>();
   set({ battle: { ...battle, action: null, reachable: reach, log } });
   bus.emit(EVT.SCENE_DIRTY);
@@ -2627,7 +2647,7 @@ export function computeRunReach(get: Get<JeuAvecCatalogue>): Map<string, number>
   if (!active || !controlsCombatant(get(), active) || !active.pos) return new Map();
   if (refusDeCourse(scene, battle, active, catalogueDu(get()))) return new Map();
   const geom = mountOf(battle, active) ?? active;
-  const reach = moveReachFor(geom, scene, active.pos, budgetDeCourse(battle, active, sceneMetresPerTile(scene)), moveEnv(battle, geom, catalogueDu(get())), catalogueDu(get()));
+  const reach = moveReachFor(geom, scene, active.pos, budgetDeCourse(battle, active, sceneMetresPerTile(scene)), enCourant(moveEnv(battle, geom, catalogueDu(get()))), catalogueDu(get()));
   return briseFleeFilter(scene, battle, active, reach, catalogueDu(get()));
 }
 
@@ -2638,10 +2658,14 @@ export function budgetDeCourse(battle: BattleState, active: Combatant, metresPer
   return Math.max(0, budgetDuTourDeCourse(battle, active, 0, metresPerTile) - (battle.movementUsed ?? 0));
 }
 
-/** Budget d'une CHARGE (LDB 15 l.35-37) : la portée de Course du Mouvement du Tour (`chargeReach`). SOURCE UNIQUE de la
- *  zone du joueur (`computeChargeReach`) et de la décision de l'IA (`aiApproachPlan`). */
-export function budgetDeCharge(battle: BattleState, active: Combatant, metresPerTile: number, cat: Catalogue = catalogueDuProcessus()): number {
-  return chargeReach(mouvementDeMarche(battle, active), runMultiplier((mountOf(battle, active) ?? active).traits, cat), metresPerTile);
+/** Budget d'une CHARGE (LDB 15 l.35-37) : la portée de Course du Mouvement du Tour (`chargeReach`), réduite de ce que la
+ *  `cible` Engagée ôte à qui l'assaille (op `ralentitLAssaut`), la Marche au moins (DPG 34 l.325) ; `null`, sans cible
+ *  élue. SOURCE UNIQUE de la zone du joueur (`computeChargeReach`) et de la décision de l'IA (`aiApproachPlan`). */
+export function budgetDeCharge(battle: BattleState, active: Combatant, cible: Combatant | null, metresPerTile: number, cat: Catalogue = catalogueDuProcessus()): number {
+  const marche = mouvementDeMarche(battle, active);
+  const runMult = runMultiplier((mountOf(battle, active) ?? active).traits, cat);
+  const perdus = cible ? passiveMods(cible, cat).reduce((m, { op }) => m + (op.op === 'ralentitLAssaut' ? op.metres : 0), 0) : 0;
+  return chargeReach(marche, runMult, metresPerTile, perdus);
 }
 
 /** Zone d'arrivée d'une CHARGE (LDB 15 l.35-37) : les cases atteignables avec le budget `chargeReach`
@@ -2654,7 +2678,7 @@ export function computeChargeReach(get: Get<JeuAvecCatalogue>): Map<string, numb
   if (!active || !controlsCombatant(get(), active) || !active.pos) return new Map();
   if (refusDeCharge(scene, battle, active, catalogueDu(get()))) return new Map();
   const geom = mountOf(battle, active) ?? active;
-  return moveReachFor(geom, scene, active.pos, budgetDeCharge(battle, active, sceneMetresPerTile(scene), catalogueDu(get())), moveEnv(battle, geom, catalogueDu(get())), catalogueDu(get()));
+  return moveReachFor(geom, scene, active.pos, budgetDeCharge(battle, active, null, sceneMetresPerTile(scene), catalogueDu(get())), enCourant(moveEnv(battle, geom, catalogueDu(get()))), catalogueDu(get()));
 }
 
 /** Cases cliquables affichées/validées : budget SPÉCIAL stocké (Course, post-Désengagement)
@@ -2669,16 +2693,16 @@ export function displayedReach(get: Get<JeuAvecCatalogue>): Map<string, number> 
  * L'ALLURE de l'approche de l'IA (LDB 15 l.35-41), sa DÉCISION seule : la Marche si elle amène au contact ; sinon une
  * CHARGE dans la zone du joueur (`budgets.charge`) qui y amène ; sinon une COURSE dans sa zone nominale
  * (`budgets.course`), dont l'étape se joue au geste (`ouvrirLaCourse`), plus loin que la Marche. Un budget `null` :
- * l'allure que la porte du joueur refuse (`budgetsDAllure`). `auContact` : le plan finit au contact de sa cible. Pure.
+ * l'allure que la porte du joueur refuse (`budgetsDAllure`) ; `chargeVers`, celui de la Charge vers une cible élue. `auContact` : le plan finit au contact de sa cible. Pure.
  */
 export function aiApproachPlan(
   input: EnemyTurnInput,
   action: EnemyAction,
-  budgets: { charge: number | null; course: number | null }, cat: Catalogue = catalogueDuProcessus(),
+  budgets: { charge: number | null; course: number | null }, chargeVers: (cible: Combatant) => number, cat: Catalogue = catalogueDuProcessus(),
 ): { plan: EnemyAction; allure: AllureDeLIA; auContact: boolean } {
   const enemy = input.enemy;
   const adversaires = adversairesDe(input);
-  const atContact = (a: EnemyAction): boolean =>
+  const atContact = (a: EnemyAction): a is Extract<EnemyAction, { kind: 'deplacement' }> =>
     a.kind === 'deplacement' && distanceDeContact(input.scene, { ...enemy, pos: positionPosee(input.scene, a.to) }, adversaires.find((h) => h.id === a.thenTargetId) ?? adversaires[0], cat) <= meleeReachTiles(enemy.weapons, sceneMetresPerTile(input.scene));
   const none = { plan: action, allure: 'marche' as const, auContact: atContact(action) };
   if (action.kind !== 'deplacement' || input.movement <= 0) return none;
@@ -2688,9 +2712,14 @@ export function aiApproachPlan(
   // MÊME géométrie : elles partagent les mémos de la décision, Ligne de Vue, distances à fermer et Blessures espérées (posés par
   // `buildAiInput` ; un appel PUR sans mémo en reçoit ici) — une case ou une cible n'est évaluée qu'une fois.
   const inp: EnemyTurnInput = { ...input, losMemo: input.losMemo ?? makeLosMemo(input.scene, input.smoke ?? [], cat), memoDeLaDecision: input.memoDeLaDecision ?? nouveauMemoDeLaDecision() };
-  const charge = budgets.charge != null && budgets.charge > input.movement ? chooseEnemyAction({ ...inp, movement: budgets.charge }) : null;
+  const cibleDuPas = (a: Extract<EnemyAction, { kind: 'deplacement' }>) => adversaires.find((h) => h.id === a.thenTargetId);
+  const vite = { ...inp, env: enCourant(inp.env) };
+  const chargeA = (movement: number) => (movement > input.movement ? chooseEnemyAction({ ...vite, movement }) : null);
+  let charge = budgets.charge != null ? chargeA(budgets.charge) : null;
+  const elue = charge && atContact(charge) ? cibleDuPas(charge) : undefined;
+  if (elue && chargeVers(elue) < budgets.charge!) charge = chargeA(chargeVers(elue)); // DPG 34 l.325
   if (charge?.kind === 'deplacement' && atContact(charge)) return { plan: charge, allure: 'charge', auContact: true };
-  const run = budgets.course != null && budgets.course > input.movement ? chooseEnemyAction({ ...inp, movement: budgets.course }) : action;
+  const run = budgets.course != null && budgets.course > input.movement ? chooseEnemyAction({ ...vite, movement: budgets.course }) : action;
   if (run.kind === 'deplacement' && tileKey(run.to.x, run.to.y, run.to.z ?? 0) !== tileKey(action.to.x, action.to.y, action.to.z ?? 0))
     return { plan: run, allure: 'course', auContact: atContact(run) };
   // La Course ne porte pas plus loin que le plan de Marche : marcher normalement (pas d'Action gâchée).
@@ -2806,11 +2835,12 @@ export function attackPlan(get: Get, active: Combatant, target: Combatant, opts?
   // On refuse → le joueur s'approche par un clic-sol normal (undoable), puis frappe une fois au contact.
   if (isInanimate(target)) return { kind: 'bloque', reason: { motif: 'approcheToiPourFrapper' } };
   if (adversairesEngages({ active, battle }, get().catalogue).length) return { kind: 'bloque', reason: { motif: 'desengageAvantDeRejoindre' } };
-  const env = moveEnv(battle, geom, get().catalogue);
+  const enMarche = moveEnv(battle, geom, get().catalogue);
   if (!refusMouvementEntame(battle) && !refusRampe(active, get().catalogue)) {
     // Charge (LDB 15 l.35-37) : manœuvre PLEINE, portée `budgetDeCharge`, arrivée adjacente la moins chère.
     const mpt = sceneMetresPerTile(scene);
-    const budget = budgetDeCharge(battle, active, mpt, get().catalogue);
+    const env = enCourant(enMarche);
+    const budget = budgetDeCharge(battle, active, target, mpt, get().catalogue);
     const reach = moveReachFor(geom, scene, active.pos!, budget, env, get().catalogue);
     const dest = bestAdjacentReachable(reach, scene, geom, tgtGeom, get().catalogue);
     if (!dest) return { kind: 'bloque', reason: { motif: 'chargeHorsPortee' } };
@@ -2820,7 +2850,7 @@ export function attackPlan(get: Get, active: Combatant, target: Combatant, opts?
   const reach = displayedReach(get);
   const dest = bestAdjacentReachable(reach, scene, geom, tgtGeom, get().catalogue);
   if (!dest) return { kind: 'bloque', reason: { motif: 'meleeOutOfRange' } };
-  return { kind: 'deplacementEtAttaque', dest, path: pathTo(scene, active.pos!, dest, env, get().catalogue) ?? [], cost: reach.get(tileKey(dest.x, dest.y, dest.z))! };
+  return { kind: 'deplacementEtAttaque', dest, path: pathTo(scene, active.pos!, dest, enMarche, get().catalogue) ?? [], cost: reach.get(tileKey(dest.x, dest.y, dest.z))! };
 }
 
 /** Mort d'un combattant sous un coup : pour un héros à Destin, suspend (pendingFateSave) au lieu de mourir
@@ -4350,6 +4380,8 @@ function appliquerLaTouche(
     const propre = attacker.weapons.find((w) => weapon.uid != null && w.uid === weapon.uid) ?? weapon;
     dechargerApresUsage(objetDuNarratif(get().campaignNarratif, cat), attacker, propre, attacker.mannedPoste?.item.uid === weapon.uid ? attacker.mannedPoste : undefined, get().battle?.combatants, cat);
   }
+  const servie = attacker.mannedPoste?.item.uid;
+  if (tire && servie && servie === weapon.uid) revelerLaPiece(servie, get().battle!.combatants);
   // Munition + Salve du tireur qui tire ses munitions (`tireSesMunitions`) ; `consumeAmmo` = source unique du décrément
   // (stock du poste servi OU inventaire).
   if (tire && tireSesMunitions(attacker)) {
@@ -8638,6 +8670,7 @@ export function applyCast(
   };
   // LDB 46 l.123-125
   const domaine = spell.domainId?.id;
+  if (res.cast && domaine) logLines.push(...chatierLeProfanateur(caster, get().catalogue, domaine));
   if (battle && isSort && domaine && res.cast) {
     const marks = battle.domainCasts ?? [];
     if (ancre && marks.some((m) => m.targetId === ancre.id && m.domain === domaine)) {
@@ -11327,7 +11360,7 @@ function appliquerLaCourse(get: Get, set: SetFn, step: CascadeStep & { result: C
   const geom = mountOf(battle, c) ?? c;
   const runBudget = budgetDuTourDeCourse(battle, c, step.result.sl, sceneMetresPerTile(scene));
   const range = Math.max(0, runBudget - (battle.movementUsed ?? 0));
-  const reach = moveReachFor(geom, scene, from, range, moveEnv(battle, geom, get().catalogue), get().catalogue);
+  const reach = moveReachFor(geom, scene, from, range, enCourant(moveEnv(battle, geom, get().catalogue)), get().catalogue);
   let stopIdx = -1;
   for (let i = chemin.length - 1; i >= 0; i--) {
     if (reach.has(`${chemin[i].x},${chemin[i].y}`)) { stopIdx = i; break; }
@@ -11992,7 +12025,7 @@ function frappeDeLAction(scene: Scene | null, battle: BattleState, input: EnemyT
   if (b.kind !== 'deplacement') return frappeEsperee(input, b);
   if (b.fuite) return 0;
   const enemy = input.enemy;
-  const approche = aiApproachPlan(input, b, budgetsDAllure(scene, battle, enemy, { charge: budgetDeCharge(battle, enemy, sceneMetresPerTile(scene), cat), course: budgetDeCourse(battle, enemy, sceneMetresPerTile(scene)) }, cat), cat);
+  const approche = aiApproachPlan(input, b, budgetsDAllure(scene, battle, enemy, { charge: budgetDeCharge(battle, enemy, null, sceneMetresPerTile(scene), cat), course: budgetDeCourse(battle, enemy, sceneMetresPerTile(scene)) }, cat), (cible) => budgetDeCharge(battle, enemy, cible, sceneMetresPerTile(scene), cat), cat);
   if (!approche.auContact || approche.allure === 'course' || approche.plan.kind !== 'deplacement') return 0;
   return frappeEsperee(input, { kind: 'melee', targetId: approche.plan.thenTargetId }, approche.plan.to);
 }
@@ -12264,7 +12297,7 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
     case 'deplacement': {
       if (action.fuite) lacherLeBouclierDuBinome(get, set, enemy); // ZI 13 l.193
       // Les verdicts du joueur bornent l'allure (`budgetsDAllure`). LDB 15 l.35-41
-      const approche = aiApproachPlan(input, action, budgetsDAllure(scene, battle, enemy, { charge: budgetDeCharge(battle, enemy, sceneMetresPerTile(scene), get().catalogue), course: budgetDeCourse(battle, enemy, sceneMetresPerTile(scene)) }, get().catalogue), get().catalogue);
+      const approche = aiApproachPlan(input, action, budgetsDAllure(scene, battle, enemy, { charge: budgetDeCharge(battle, enemy, null, sceneMetresPerTile(scene), get().catalogue), course: budgetDeCourse(battle, enemy, sceneMetresPerTile(scene)) }, get().catalogue), (cible) => budgetDeCharge(battle, enemy, cible, sceneMetresPerTile(scene), get().catalogue), get().catalogue);
       const mv = approche.plan.kind === 'deplacement' ? approche.plan : action;
       // Au contact au bout de l'approche, la Charge ouverte et la frappe jouable (`frappeDArmeJouable`) : le geste
       // d'attaque du joueur, Charge armée, sur la cible (LDB 15 l.35-37) — son chemin, sa Peur (`retenuParLaPeur`) et son
@@ -12275,7 +12308,8 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
         armerLaSuite(get, set, enemy, { kind: 'frappe', cibleId: cible.id, charge: true }, TEMPO.aimTelegraph);
         return;
       }
-      const path = pathTo(scene, enemy.pos!, mv.to, moveEnv(battle, geom, get().catalogue), get().catalogue);
+      const env = moveEnv(battle, geom, get().catalogue);
+      const path = pathTo(scene, enemy.pos!, mv.to, approche.allure === 'course' ? enCourant(env) : env, get().catalogue);
       // Télégraphe de DÉPLACEMENT (parité héros) : montrer le chemin + la destination AVANT que l'ennemi
       // bouge (« où il va »), puis il glisse dessus. Le mouvement réel + la suite (attaque/fin de tour)
       // sont DIFFÉRÉS après la tenue (beatHold moveTelegraph) — mêmes effets, juste annoncés d'abord.

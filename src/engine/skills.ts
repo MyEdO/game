@@ -37,7 +37,7 @@ import {
 } from './conditions';
 import { sansEsquive } from './jambes';
 import { peutLancerLeTest } from './structures';
-import { traumaSkillPenalty, traumaSkillPenaltyParts, passiveSkillSum, passiveSkillParts, passiveTestMod, passiveTestModParts } from './trauma';
+import { traumaSkillPenalty, traumaSkillPenaltyParts, passiveMods, passiveSkillSum, passiveSkillParts, passiveTestMod, passiveTestModParts } from './trauma';
 import type { FormuleSansTirage, GameOp, PairedSense } from './ops';
 import type { ModLine } from './combat';
 import { buildActorView } from './actorView';
@@ -265,13 +265,18 @@ export function deBaseParEffet(c: Pick<Combatant, 'activeEffects'>, skill: strin
   return effetsAgissants(c).some((e) => e.competenceDeBase === skill);
 }
 
+/** Une op `testInterdit` portée par `c` lui ferme-t-elle les Tests de `skill` ? DPG 34 l.301 */
+const testInterdit = (c: Combatant, skill: NonNullable<SujetDuJet['skill']>, cat: Catalogue): boolean =>
+  passiveMods(c, cat).some(({ op }) => op.op === 'testInterdit' && refCouvre(op.skill, skill));
+
 /** Qui peut TENTER un Test ACTIF — le mener, le soutenir, s'y porter candidat. LDB 09 l.30, LDB 16 l.113.
  *  Contrat : Test ACTIF seulement ; un Test SUBI (LDB 16 l.74) ne le lit pas. Le porteur doit pouvoir lancer
  *  le Test (`peutLancerLeTest` : un objet inanimé ne lance que celui de sa Caractéristique d'objet) ; sans
- *  `skill` (Test de Caractéristique), seule la mise hors d'action compte en plus. */
+ *  `skill` (Test de Caractéristique), seule la mise hors d'action compte en plus. Une op `testInterdit` ferme sa
+ *  Compétence. DPG 34 l.301 */
 export function peutTenter(c: Combatant, sujet: SujetDuJet = {}, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (entreeDe('skills', sujet.skill?.id, cat)?.sollicitation === 'appuisIndispensables' && sansEsquive(c)) return false;
-  return !isOutOfAction(c, cat) && peutLancerLeTest(c, sujet) && (!sujet.skill || possesses(c, sujet.skill, cat));
+  return !isOutOfAction(c, cat) && peutLancerLeTest(c, sujet) && (!sujet.skill || (possesses(c, sujet.skill, cat) && !testInterdit(c, sujet.skill, cat)));
 }
 
 /** Refus NOMMÉ du Test (par Compétence) ou de l'action que personne dans le groupe ne peut tenter

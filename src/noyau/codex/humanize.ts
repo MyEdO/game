@@ -719,7 +719,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'gainResource': return `${t(o.amount >= 0 ? 'codex.op.gainDeRessource.gagne' : 'codex.op.gainDeRessource.perd', { n: Math.abs(o.amount), res: libelleDeValeur(ressourceDeDestinSchema, o.resource) })}${o.temporary ? t('codex.op.gainDeRessource.temporaire') : ''}`;
     case 'gainAdvantage': return libelleDElan('gain', { n: humanizeFormula(o.amount, cat) }, cat) + (o.tantQuAuPoste ? t('codex.op.gainAuPoste') : '');
     case 'topUpAdvantage': return libelleDElan('aLaHauteur', { n: o.amount === INDICE_TEMPLATE ? t('codex.f.indice') : humanizeFormula(o.amount, cat) }, cat);
-    case 'castPenalty': return effetDeContrecoup(o, cat) + (o.sort ? t(o.sort === 'ouvert' ? 'codex.op.malusDIncantation.ouvert' : 'codex.op.malusDIncantation.dissipe') : '') + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
+    case 'castPenalty': return effetDeContrecoup(o, cat) + (o.sort ? t(o.sort === 'ouvert' ? 'codex.op.malusDIncantation.ouvert' : 'codex.op.malusDIncantation.dissipe') : '') + (o.sorts ? t('codex.op.malusDIncantation.sorts', { noms: o.sorts.map((s) => refLabel('spells', { id: s }, undefined, cat)).join(', ') }) : '') + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
     case 'money': {
       const debit = estDebit(o.montant.brass);
       const montant = debit ? sansSigne(o.montant.brass) : o.montant.brass;
@@ -1102,6 +1102,13 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'spendAdvantage': return o.amount == null ? libelleDElan('depenseTotale', undefined, cat) : libelleDElan('depense', { n: o.amount }, cat);
     case 'light': return t('codex.op.lumiere', { n: o.radiusM });
     case 'percerLesVapeurs': return t(o.magiques ? 'codex.op.percerLesVapeurs.magiques' : 'codex.op.percerLesVapeurs');
+    case 'visionLointaine': return t('codex.op.visionLointaine', { n: o.porteeM });
+    case 'traverserLesObstacles': return t('codex.op.traverserLesObstacles');
+    case 'ralentitLAssaut': return t('codex.op.ralentitLAssaut', { n: o.metres });
+    case 'invisibleJusquAuTir': return t('codex.op.invisibleJusquAuTir');
+    case 'testInterdit': return t('codex.op.testInterdit', { nom: refLabel('skills', o.skill, undefined, cat) });
+    case 'demasquerLeFaux': return t('codex.op.demasquerLeFaux');
+    case 'chatieLesProfanateurs': return t('codex.op.chatieLesProfanateurs', { etat: stateItal(o.etat.id, cat), domaine: refLabel('domains', o.domaine, undefined, cat) });
     case 'visionNocturne': return t('codex.op.visionNocturne', { portee: o.porteeM, extension: o.extensionM });
     case 'intoxicate': {
       const cause = t(o.ivre ? 'codex.op.ivresse.ivre' : o.reussi ? 'codex.op.ivresse.reussi' : 'codex.op.ivresse');

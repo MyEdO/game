@@ -597,6 +597,8 @@ export interface CastPenalty {
   /** `ouvert` : ne vaut qu'au Test de lancement d'un sort qu'un effet `sortOuvert` ouvre au porteur. Lustria 87 l.143 ;
    *  `id` : ne vaut qu'à ce sort, que l'auteur vient de dissiper. DPG 34 l.225 */
   sort?: 'ouvert' | { id: string };
+  /** Ne vaut qu'au Test de lancement de ces sorts. DPG 34 l.301 */
+  sorts?: string[];
   /** Vaut pour la prochaine aventure, purgée à l'ouverture de l'intermède suivant (`purgeAdventureEffects`). */
   aventure?: true;
   roundsLeft?: number;
@@ -1662,6 +1664,8 @@ export interface Combatant {
    *  combat (Parade/Esquive/Localisation/Engagement, via `isInanimate`) NI tour propre (hors `order`). Son seul
    *  rôle actif est d'être SERVIE (`postes`) par un équipage. */
   inert?: boolean;
+  /** La pièce inerte a tiré de la rencontre (`pieceInvisible`). DPG 34 l.425 */
+  aTire?: true;
   /** PNJ allié piloté par l'IA (≠ héros du groupe, manuel). Un combattant du camp des héros (`kind:'heros'`)
    *  qui AGIT SEUL via la machinerie d'IA (`aiDriven`), sans affordance joueur — pour les défenseurs PNJ
    *  (archers, équipage d'une pièce de rempart) que le joueur ne doit pas micro-gérer. */

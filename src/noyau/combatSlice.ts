@@ -288,6 +288,7 @@ import {
   leaveChef,
   rechargeDuTour,
   dechargerApresUsage,
+  revelerLaPiece,
 } from './monde/shipPostes';
 import { preparerPoussee } from './pousseeDeCombat';
 import { applyShipManeuver, maneuverCrewTotal, deriveManeuverFromCrew, viragesAdmis } from './shipManeuver';
@@ -1018,6 +1019,7 @@ function resoudreLeCoup(get: Get, set: Set, pa: PendingAttack, lance: AttackResu
     // touche directe « primaire » ni Critique par victime (l'aire ne re-teste pas) ; `target` (l'ennemi le
     // plus proche de l'impact) n'a servi qu'à la BANDE DE PORTÉE/au DR. Réutilise le résolveur d'aire UNIQUE.
     if (pa.siege && pa.center) {
+      if (weapon.uid) revelerLaPiece(weapon.uid, battle.combatants);
       const lines = lance.hit && lance.damage != null
         ? resolveWeaponArea(get, set,
           { attacker, weapon, damage: lance.damage, location: lance.location ?? 'corps', distanceTiles: distanceDeCombat(get().scene, attacker, target, get().catalogue), center: pa.center },

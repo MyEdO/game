@@ -430,21 +430,21 @@
     "type": "raw.manifest",
     "label": "Talismans runiques (Runic Talismans)",
     "ticket": "#7464",
-    "bloque": "Sans effet dans `qualities.json` : `rune-de-verite` (A16), `rune-de-vision-lointaine` et `rune-maitresse-de-passage` (A17). En partie : `rune-de-garde` ne gêne pas l’incantation (A14)."
+    "bloque": "En partie : `rune-de-garde` ne gêne pas l’incantation (A14) ; `rune-de-verite` ne révèle que la marchandise altérée et la fausse monnaie, aucune mécanique ne portant l’illusion, le double magique ni le procédé d’un faux."
   },
   {
     "id": "4e/runes-naines#runes-de-protection-protection-runes",
     "type": "raw.manifest",
     "label": "Runes de protection (Protection Runes)",
     "ticket": "#7464",
-    "bloque": "Sans effet dans `qualities.json` : `rune-de-decouverte` (aucun objet ne déclare le métal ni la gemme qu’elle cherche, et le graveur les choisit : lot gravure), `rune-de-verrouillage` (A16), `rune-de-chatiment` et `rune-de-lenteur` (A17). En partie : `rune-d-alarme` sonne toujours, sans la phrase enregistrée de deux runes ni le message télépathique de trois, que le graveur choisit (lot gravure)."
+    "bloque": "Sans effet dans `qualities.json` : `rune-de-decouverte` (aucun objet ne déclare le métal ni la gemme qu’elle cherche, et le graveur les choisit : lot gravure). En partie : `rune-de-verrouillage` s’arrête à deux runes, aucune serrure n’ayant de clé à refuser ; `rune-d-alarme` sonne toujours, sans la phrase enregistrée de deux runes ni le message télépathique de trois, que le graveur choisit (lot gravure)."
   },
   {
     "id": "4e/runes-naines#runes-d-ingenierie-engineering-runes",
     "type": "raw.manifest",
     "label": "Runes d'ingénierie (Engineering Runes)",
     "ticket": "#7464",
-    "bloque": "Sans effet dans `qualities.json` : `rune-de-rechargement` et `rune-maitresse-d-immolation` (A14), `rune-maitresse-de-dissimulation` (A17). En partie : la charge par aventure d’une pièce servie (`rune-de-forge`, `rune-maitresse-d-embrochement`) attend l’engin possédé, un poste d’auteur ne nommant que l’engin du catalogue (C2)."
+    "bloque": "Sans effet dans `qualities.json` : `rune-de-rechargement` et `rune-maitresse-d-immolation` (A14). En partie : la charge par aventure d’une pièce servie (`rune-de-forge`, `rune-maitresse-d-embrochement`) attend l’engin possédé, un poste d’auteur ne nommant que l’engin du catalogue (C2)."
   },
   {
     "id": "4e/runes-naines#enclume-du-destin-et-ses-trois-runes-anvil-of-doom",
@@ -464,7 +464,7 @@
     "type": "raw.manifest",
     "label": "Runes nommées par les livres VF",
     "ticket": "#7464",
-    "bloque": "Sans effet dans `qualities.json` : `rune-de-brise-sort` (DR d’un Sort nuisible, A14), `rune-de-distance` (parole à 100 milles, A17). La Rune de Lumière n’est pas au catalogue : ses seuls porteurs sont les cristaux qui éclairent un lieu (ADE I 05 l.347, ACE 08 l.30)."
+    "bloque": "Sans effet dans `qualities.json` : `rune-de-brise-sort` (DR d’un Sort nuisible, A14), `rune-de-distance` (aucune parole ne passe entre des compagnies séparées). La Rune de Lumière n’est pas au catalogue : ses seuls porteurs sont les cristaux qui éclairent un lieu (ADE I 05 l.347, ACE 08 l.30)."
   },
   {
     "id": "4e/runes-naines#lectures-maison",

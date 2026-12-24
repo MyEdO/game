@@ -14,6 +14,7 @@ import { inBattleId } from './combatants';
 import { sizeGap } from '../../engine/size';
 import { vapeursPercees } from '../../engine/vapeurs';
 import { requiredTerrains } from '../../engine/ops';
+import { passiveMods } from '../../engine/trauma';
 import { isOutOfAction } from '../../engine/conditions';
 import type { Designe } from '../../engine/journal';
 import { losBlockingTiles, barrierTilesFor } from './zones';
@@ -97,8 +98,10 @@ export function moveEnv(battle: BattleState, mover: Combatant, cat: Catalogue): 
   // `swim` : terrains d'élection du mover (op `offTerrainMod` — `eau` pour Aquatique/Amphibie/Créature
   // marine) qu'il traverse bien que `walkable:false`. Omis si aucun (le sol byte-identique à l'ancien env).
   const swim = requiredTerrains(mover);
-  // `traverse` : Grimpant (LDB 85 l.160-162) — omis si aucune capacité (byte-identique à l'ancien env).
-  const traverse = climbTraverseFor(mover.traits);
+  // `traverse` : Grimpant (LDB 85 l.160-162), obstacles solides à la Marche (DPG 34 l.255, `enCourant`) — omis si aucune capacité.
+  const solides = footprintN(mover) === 1 && passiveMods(mover, cat).some(({ op }) => op.op === 'traverserLesObstacles');
+  const climb = climbTraverseFor(mover.traits);
+  const traverse = solides ? { ...climb, solides } : climb;
   return {
     blocked: occupied(battle, mover, cat), foot: footprintN(mover), noStop: cannotStopOn(battle, mover, cat),
     ...(swim.length ? { swim: new Set(swim) } : {}),

@@ -50,7 +50,7 @@ import type { Dir8 } from '../../geometry/dir8';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import type { Calage } from '../../data/schemas/props.types';
 import { pointDeCase, type Pt } from './path';
-import { estAbsent, terrainHorsGrille, terrainWalkable } from './terrain';
+import { estAbsent, terrainHorsGrille, terrainSolide, terrainWalkable } from './terrain';
 import { entityBlockedAt } from './sceneRules';
 import { gradeBetween, STEP_MAX_M } from './relief';
 import type { Grade } from '../../data/schemas/materials.types';
@@ -632,6 +632,14 @@ export function solPraticable(scene: SceneDuVolume, x: number, y: number, z = 0,
   // vitesse dans l'eau ») ; absent (exploration/décor) → walkabilité de terrain nue, byte-identique.
   const t = tileAt(scene, x, y, z, cat);
   return terrainWalkable(t, cat) || (swim !== undefined && swim.has(t));
+}
+
+/** La case (x,y,z), dans la zone jouable, est-elle pleine de matière immobile : un terrain `solide` ou le corps d'une entité
+ *  (`entityBlockedAt`) sur un sol marchable. DPG 34 l.255 */
+export function obstacleSolide(scene: SceneDuVolume & Pick<Scene, 'zoneJouable'>, x: number, y: number, z: number, cat: Catalogue): boolean {
+  if (!dansLaZoneJouable(scene, x, y)) return false;
+  const t = tileAt(scene, x, y, z, cat);
+  return terrainSolide(t, cat) || (terrainWalkable(t, cat) && entityBlockedAt(scene, x, y, z, cat));
 }
 
 /** Extrémités A,B (coins de GRILLE, ±0.5) de l'arête d'un segment — l'aiguillage UNIQUE N/E/`\`/`/`

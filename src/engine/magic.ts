@@ -228,12 +228,13 @@ function passiveCastPenalties(c: Combatant, cat: Catalogue): CastPenalty[] {
     }),
     ...(c.mutations ?? []).map((m) => ({ label: m.label, ops: m.passive ?? [] })),
     ...(c.traumas ?? []).map((s) => ({ label: s.label, ops: s.ops ?? [] })), // LDB 18 l.259 ; LDB 46 l.117
+    ...(c.auraMods ?? []).map((m) => ({ label: m.label ?? entreeDe('qualities', m.src?.id, cat)?.label ?? '', ops: [m.op] })), // DPG 34 l.301
   ];
   const out: CastPenalty[] = [];
   for (const { label, ops } of sources) {
     for (const op of ops) {
       if (op.op !== 'castPenalty') continue;
-      out.push({ label, skill: op.skill?.id ?? ALL_MAGIC, ...(op.mod != null ? { mod: op.mod } : {}), ...(op.blocked ? { blocked: true } : {}), ...(op.maxZeroDR ? { maxZeroDR: true } : {}) });
+      out.push({ label, skill: op.skill?.id ?? ALL_MAGIC, ...(op.mod != null ? { mod: op.mod } : {}), ...(op.blocked ? { blocked: true } : {}), ...(op.maxZeroDR ? { maxZeroDR: true } : {}), ...(op.sorts ? { sorts: op.sorts } : {}) });
     }
   }
   return out;
@@ -246,10 +247,10 @@ function allCastPenalties(c: Combatant, cat: Catalogue): CastPenalty[] {
   return [...(c.castPenalties ?? []), ...passiveCastPenalties(c, cat)];
 }
 
-/** Le contrecoup `p` de `c` vaut-il pour le sort `sort` : tout sort, le seul sort dissipé qu'il nomme (DPG 34 l.225), ou un sort
+/** Le contrecoup `p` de `c` vaut-il pour le sort `sort` : tout sort, l'un des `sorts` nommés (DPG 34 l.301), le seul sort dissipé qu'il nomme (DPG 34 l.225), ou un sort
  *  qu'un effet lui ouvre (Lustria 87 l.143) ? */
 const viseLeSort = (c: Combatant, p: CastPenalty, sort: string | undefined): boolean =>
-  p.sort === undefined || (p.sort === 'ouvert' ? sortsOuverts(c).some((o) => o.spell === sort) : p.sort.id === sort);
+  (!p.sorts || (sort !== undefined && p.sorts.includes(sort))) && (p.sort === undefined || (p.sort === 'ouvert' ? sortsOuverts(c).some((o) => o.spell === sort) : p.sort.id === sort));
 
 /** Somme des modificateurs d'incantation actifs au Test de `skill` qui lance le sort `sort` : contrecoups (« Langue
  *  maladroite −10 »…), ceux qui ne visent qu'un sort ouvert (`sort: 'ouvert'`, Lustria 87 l.143) quand un effet

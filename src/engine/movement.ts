@@ -42,10 +42,12 @@ export function distanceDeCourse(marche: number, course: number, dr: number, met
 /**
  * Portée d'une CHARGE, en cases : la Course `4·M` mètres (× `runMult`), plancher d'une case, à l'échelle
  * `metresPerTile`. LDB 15 l.35-37 ; LDB 15 l.18-31. `runMult` = multiplicateur de Course dû aux Traits
- * (`runMultiplier`, Bond/Foulée/Rampant), passé par l'appelant pour garder ce module libre de la donnée.
+ * (`runMultiplier`, Bond/Foulée/Rampant), passé par l'appelant pour garder ce module libre de la donnée. `perdusM`
+ * mètres ôtés, sans descendre sous la Marche. DPG 34 l.325
  */
-export function chargeReach(movement: number, runMult: number, metresPerTile: number): number {
-  return casesDansLaPortee(4 * movement * runMult, metresPerTile);
+export function chargeReach(movement: number, runMult: number, metresPerTile: number, perdusM = 0): number {
+  const course = 4 * movement * runMult;
+  return casesDansLaPortee(Math.max(Math.min(course, 2 * movement), course - perdusM), metresPerTile);
 }
 
 /** Saut libre en cases : `M/3` mètres en portée stricte à l'échelle `metresPerTile`. LDB 15 l.76 */

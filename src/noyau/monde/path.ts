@@ -1,5 +1,5 @@
 /** Déplacement sur grille : BFS pour cases atteignables et chemins. */
-import { Scene, isWalkable, edgeOf, surfaceLink, climbEdgeBetween, wallIsOpen, heightAt, solSepare } from './scene';
+import { Scene, isWalkable, obstacleSolide, edgeOf, surfaceLink, climbEdgeBetween, wallIsOpen, heightAt, solSepare } from './scene';
 import { hasAutoClimb, hasClimbFullSpeed } from '../../engine/traits/dispatch';
 import { mouvementDeVol } from '../../engine/encumbrance';
 import type { Combatant } from '../../engine/types';
@@ -96,6 +96,8 @@ export interface TraverseCapability {
    *  (LDB 15 l.55). Sans ce flag, la traversée n'est PAS activée ici (coût variable non représentable dans ce
    *  BFS à pas uniforme — aucune capacité actuelle ne combine `climb` sans `climbFullSpeed`). */
   climbFullSpeed?: boolean;
+  /** Murs, portes et cases d'obstacle solide (`obstacleSolide`) se traversent, sans s'y arrêter. DPG 34 l.255 */
+  solides?: boolean;
 }
 
 /** Voisins MARCHABLES d'une case : pour chacune des 8 cases adjacentes, la/les couche(s) où elle forme
@@ -104,15 +106,17 @@ export interface TraverseCapability {
  *  pas peut changer de couche là où une rampe rejoint un tablier (hauteurs coïncidentes), sans
  *  escalier explicite. Une falaise (Δhauteur > STEP_MAX) n'est PAS un voisin à pied (chute/Escalade),
  *  SAUF une arête `WallSeg.climb` que `traverse` (Grimpant) autorise à franchir au pas normal. Un plancher
- *  entre les deux cases (`solEntre`) coupe le pas, hors arête d'escalade. */
+ *  entre les deux cases (`solEntre`) coupe le pas, hors arête d'escalade. `traverse.solides` compte les obstacles solides
+ *  pour marchables et n'est arrêté par aucune arête murée. */
 function neighborsOfUncached(scene: Scene, p: Pt, edges: Set<string>, cat: Catalogue, swim?: ReadonlySet<string>, traverse?: TraverseCapability): Pt[] {
   const z = pz(p);
   const out: Pt[] = [];
+  const passe = (x: number, y: number, couche: number) => isWalkable(scene, x, y, couche, swim, cat) || (!!traverse?.solides && obstacleSolide(scene, x, y, couche, cat));
   for (const [dx, dy] of NEIGHBORS) {
     const nx = p.x + dx, ny = p.y + dy;
     for (const layer of scene.layers) {
       const nz = layer.z;
-      if (!isWalkable(scene, nx, ny, nz, swim, cat)) continue; // pas de surface réelle sur cette couche ici
+      if (!passe(nx, ny, nz)) continue; // pas de surface réelle sur cette couche ici
       // Les DEUX COUCHES qu'engage ce pas — départ `z` et arrivée `nz` — et elles seules : cet ensemble,
       // où `flankOn` cherche le flanc d'une diagonale, est le même quel que soit le SENS de parcours
       // (l'aller {z,nz} et le retour {nz,z} sont le même ensemble) ⇒ flanc symétrique par construction.
@@ -122,14 +126,14 @@ function neighborsOfUncached(scene: Scene, p: Pt, edges: Set<string>, cat: Catal
        *  de l'étage enjambe la cloison du rez qu'elle survole, comme une passerelle enjambe un mur de
        *  cour. Le `max` est symétrique : monter et descendre voient la même arête. */
       const barred = (ax: number, ay: number, bx: number, by: number) =>
-        walled(edges, ax, ay, bx, by, Math.max(z, nz));
+        !traverse?.solides && walled(edges, ax, ay, bx, by, Math.max(z, nz));
       // Pas DIAGONAL : garde anti coupe-de-coin — les DEUX chemins en L (p→A→D et p→B→D) doivent être
       // ouverts : case flanquante marchable, et les deux arêtes du L (départ→flanc, flanc→cible) non
       // barrées. Un flanc de diagonale INTER-COUCHES n'a pas d'étage propre (le sommet d'une rampe jouxte
       // des cases qui n'existent QUE sur la couche basse) : il est donc cherché sur l'UNION des deux
       // couches du pas — le flanc compte s'il forme une surface réelle sur l'une OU l'autre.
       if (dx !== 0 && dy !== 0) {
-        const flankOn = (x: number, y: number) => layersOfStep.some((lz) => isWalkable(scene, x, y, lz, swim, cat));
+        const flankOn = (x: number, y: number) => layersOfStep.some((lz) => passe(x, y, lz));
         const okA = flankOn(p.x + dx, p.y) && !barred(p.x, p.y, p.x + dx, p.y) && !barred(p.x + dx, p.y, nx, ny);
         const okB = flankOn(p.x, p.y + dy) && !barred(p.x, p.y, p.x, p.y + dy) && !barred(p.x, p.y + dy, nx, ny);
         if (!okA || !okB) continue; // saute cette couche seulement (pas toutes)
@@ -151,7 +155,7 @@ function neighborsOfUncached(scene: Scene, p: Pt, edges: Set<string>, cat: Catal
  *  et du catalogue, par CONTENU de la capacité de traversée (`swim` trié, drapeaux de `traverse`), puis par case. */
 const voisinsRetenus = memoByRef((_scene: Scene) => memoParIdentite((_cat: Catalogue) => new Map<string, Map<string, readonly Pt[]>>()));
 function neighborsOf(scene: Scene, p: Pt, cat: Catalogue, swim?: ReadonlySet<string>, traverse?: TraverseCapability): readonly Pt[] {
-  const capacite = `${swim ? [...swim].sort().join(',') : '-'}|${traverse?.climb ? 1 : 0}${traverse?.climbFullSpeed ? 1 : 0}`;
+  const capacite = `${swim ? [...swim].sort().join(',') : '-'}|${traverse?.climb ? 1 : 0}${traverse?.climbFullSpeed ? 1 : 0}${traverse?.solides ? 1 : 0}`;
   const parCapacite = voisinsRetenus(scene)(cat);
   let parCase = parCapacite.get(capacite);
   if (!parCase) parCapacite.set(capacite, (parCase = new Map()));
@@ -305,7 +309,7 @@ function footFits(scene: Scene, x: number, y: number, z: number, foot: number, b
  *               toutes les fonctions de mouvement PROPRE (reachable/fly/pathTo) ; absent = terrain nu.
  *               Assemblé par `moveEnv(battle, mover)` via `requiredTerrains(mover)`.
  * - `traverse`: capacités de TRAVERSÉE (`TraverseCapability` — Grimpant) — `reachable`/`pathTo` seulement.
- *               Assemblée par `moveEnv(battle, mover)` via `climbTraverseFor(mover.traits)`.
+ *               Assemblée par `moveEnv(battle, mover)` via `climbTraverseFor(mover.traits)` et l'op `traverserLesObstacles`.
  */
 export interface MoveEnv {
   blocked: Set<string>;
@@ -321,6 +325,9 @@ export interface MoveEnv {
 export function climbTraverseFor(traits: Combatant['traits'], cat: Catalogue = catalogueDuProcessus()): TraverseCapability | undefined {
   return hasAutoClimb(traits, cat) ? { climb: true, climbFullSpeed: hasClimbFullSpeed(traits, cat) } : undefined;
 }
+
+/** Les contraintes `env` d'un mover qui va plus vite que la Marche : les obstacles solides l'arrêtent. DPG 34 l.255 */
+export const enCourant = (env: MoveEnv): MoveEnv => (env.traverse?.solides ? { ...env, traverse: { ...env.traverse, solides: false } } : env);
 
 /**
  * Cases atteignables depuis `start` en au plus `range` pas, en évitant les
@@ -340,6 +347,10 @@ export function reachable(scene: Scene, start: Pt, range: number, env: MoveEnv, 
     frontier = next;
   }
   if (env.noStop?.size) for (const k of env.noStop) dist.delete(k); // traversées, jamais des destinations
+  if (env.traverse?.solides) for (const k of [...dist.keys()]) {
+    const p = tileFromKey(k);
+    if (dist.get(k) && !isWalkable(scene, p.x, p.y, pz(p), env.swim, cat)) dist.delete(k); // DPG 34 l.255
+  }
   return dist;
 }
 
@@ -350,7 +361,7 @@ function pasDeMarche(scene: Scene, p: Pt, env: MoveEnv, vus: ReadonlyMap<string,
   const out: [string, Pt][] = [];
   for (const n of neighborsOf(scene, p, cat, swim, traverse)) {
     const k = key(n.x, n.y, pz(n));
-    if (!vus.has(k) && footFits(scene, n.x, n.y, pz(n), foot, blocked, cat, swim)) out.push([k, n]);
+    if (!vus.has(k) && (traverse?.solides ? !blocked.has(k) : footFits(scene, n.x, n.y, pz(n), foot, blocked, cat, swim))) out.push([k, n]);
   }
   return out;
 }

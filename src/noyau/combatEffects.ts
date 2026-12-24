@@ -206,6 +206,7 @@ import { refusDOuvrirLaCarte } from './travelFlow';
 import { refusDAmorcerLaBataille } from './massBattleFlow';
 import { porteUneAura, refusDeLaBoutique, refusDuMarchand } from './merchantFlow';
 import { refusDeLaDesignation } from './campagne';
+import { chatierLeProfanateur } from '../engine/fauxEtMorts';
 import { deDeConvalescence, traumaAvecConvalescence, poserLesSequelles } from '../engine/trauma';
 import { MINUTES_PER_DAY, ancreDePhase, dayIndex, minutesUntilNext, scheduleAt, semainesCompletes } from '../engine/clock';
 import { TIME_COST } from '../engine/timeCost';
@@ -606,7 +607,7 @@ export function pertesDuCombat(avant: AvantLesPertes, heros: readonly Combatant[
 /** Livre chaque ligne de `lignes` à son destinataire (`destinataires`, par `uid` de ligne ; défaut : le premier du groupe,
  *  `choisirHeros`), dans l'ordre des lignes. Une ligne `transfert` change son lot de porteur par le cœur de
  *  `transmettreLObjet` (`patchDuTransfert`), son porteur écrit s'il est encore en jeu ; une
- *  ligne `effect` joue son `giveTrapping`. */
+ *  ligne `effect` joue son `giveTrapping`. Dépouiller un mort est une profanation (`chatierLeProfanateur`). */
 export function livrerLeButin(get: Get, set: SetFn, lignes: readonly LootGear[], destinataires: Readonly<Record<string, string>> = {}): SignalDeSuite {
   const parReceveur = new Map<string, { receveur: Combatant; transferts: NonNullable<LootGear['transfert']>[] }>();
   for (const g of lignes) {
@@ -617,6 +618,10 @@ export function livrerLeButin(get: Get, set: SetFn, lignes: readonly LootGear[],
     const { patch, faits } = patchDuTransfert(get(), transferts.map((u) => ({ de: u.porteur, vers: receveur.id, lot: u.lot })), get().catalogue);
     set(patch);
     get().ecrireAuJournal(faits);
+    // DPG 34 l.313
+    const profanateur = choisirHeros(get(), undefined, receveur.id);
+    const chatiment = profanateur ? chatierLeProfanateur(profanateur, get().catalogue) : [];
+    if (chatiment.length) get().ecrireAuJournal(chatiment);
   }
   const effets = lignes.flatMap((g) => (g.effect ? [destinataires[g.uid] ? { ...g.effect, heroId: destinataires[g.uid] } : g.effect] : []));
   return effets.length ? applyEffects(get, set, effets) : undefined;

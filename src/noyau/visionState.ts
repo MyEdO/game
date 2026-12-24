@@ -25,6 +25,7 @@ import {
 } from './monde/vision';
 import { traitSeesInDark } from '../engine/traits/dispatch';
 import { talentPassiveMods } from '../engine/talentsPossedes';
+import { passiveMods } from '../engine/trauma';
 import { memoByRef, memoByRefDeps } from './monde/sceneMemo';
 import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import { versionDesDatasets } from '../data/versionDataset';
@@ -38,7 +39,7 @@ import { footprintN, footprintTiles } from './monde/footprint';
 import type { Combatant } from '../engine/types';
 import type { BattleState, EtatDeJeu } from './etat';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { effetsAgissants } from '../engine/suspension';
 
 /** Tranche d'état nécessaire au calcul de visibilité : ses champs sont les dépendances du mémo `vueDeLaScene`. */
@@ -129,7 +130,7 @@ function casesDuCampDuGroupe(s: VisionInput, cat: Catalogue): string[] {
  * Le spectateur que forment `porteurs`, posés à `pos` : le rayon de vue du niveau de lumière de la scène, celui du
  * niveau `jour` pour qui voit dans l'obscurité (`traitSeesInDark`), la portée claire et l'extension des sources de la
  * Vision nocturne (op `visionNocturne` des Talents possédés, répétée par Niveau, `talentPassiveMods`) converties à
- * l'échelle de la scène. Plusieurs porteurs (le groupe en exploration) gardent le meilleur de chacun. SOURCE UNIQUE du
+ * l'échelle de la scène, et en pleine lumière ambiante sa plus longue op `visionLointaine`. Plusieurs porteurs (le groupe en exploration) gardent le meilleur de chacun. SOURCE UNIQUE du
  * regard : vue du groupe, perception de l'IA, éclairage du combat. PUR. `LDB 11 l.176` ; `LDB 85 l.191` ; `LDB 85 l.429`
  */
 export function spectateurDe(scene: Scene, gameTime: number, porteurs: readonly Combatant[], pos: Pt, cat: Catalogue): Viewer {
@@ -143,7 +144,10 @@ export function spectateurDe(scene: Scene, gameTime: number, porteurs: readonly 
     porteeM = Math.max(porteeM, p);
     extensionM = Math.max(extensionM, e);
   }
-  const base = baseSightTiles(scene, gameTime, cat);
+  // MDG 06 l.263 ; DPG 34 l.195
+  const auLoinM = ambientScalar(scene, gameTime, null, cat) < regle('eclairage-seuil-pleine-lumiere', cat) ? 0
+    : Math.max(0, ...porteurs.flatMap((c) => passiveMods(c, cat).map(({ op }) => (op.op === 'visionLointaine' ? op.porteeM : 0))));
+  const base = Math.max(baseSightTiles(scene, gameTime, cat), rayonEnCases(auLoinM, mpt));
   return {
     pos, z: pos.z,
     radiusTiles: seesInDark ? Math.max(base, entreeDe('lightLevels', 'jour', cat)?.baseSightTiles ?? 0) : base,

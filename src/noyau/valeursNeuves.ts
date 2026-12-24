@@ -292,6 +292,13 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'light': return { op: 'light', radiusM: 10 };
     case 'visionNocturne': return { op: 'visionNocturne', porteeM: 20, extensionM: 20 };
     case 'percerLesVapeurs': return { op: 'percerLesVapeurs' };
+    case 'visionLointaine': return { op: 'visionLointaine', porteeM: 2400 };
+    case 'traverserLesObstacles': return { op: 'traverserLesObstacles' };
+    case 'ralentitLAssaut': return { op: 'ralentitLAssaut', metres: 4 };
+    case 'invisibleJusquAuTir': return { op: 'invisibleJusquAuTir' };
+    case 'testInterdit': return { op: 'testInterdit', skill: { id: '' } };
+    case 'demasquerLeFaux': return { op: 'demasquerLeFaux' };
+    case 'chatieLesProfanateurs': return { op: 'chatieLesProfanateurs', etat: { id: '' }, domaine: { id: '' } };
     case 'skillMod': return { op: 'skillMod', skill: { id: '' }, mod: -10 };
     case 'skillDRBonus': return { op: 'skillDRBonus', skill: { id: '' }, bonus: 1 };
     case 'charDRBonus': return { op: 'charDRBonus', characteristic: 'sociabilite', bonus: 1 };
