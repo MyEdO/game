@@ -48,6 +48,7 @@ import { t } from '../i18n';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { validerLeLotDeDes } from './cargaison.testkit';
 
 const catalogueDuChantier = catalogueDuBanc();
 const COGUE = entreeDe('vehicles', 'cogue', catalogueDuChantier)!;
@@ -431,7 +432,7 @@ describe('#4214 — un geste à quai porte sur le navire à quai au lieu du grou
       const avant = partie.etat().vessel;
       partie.envoyer({ type, args: [...args] } as never);
       expect(partie.etat().refus).toBeNull();
-      if (type === 'ouvrirLePort') expect(partie.etat().port?.placeId).toBe('D');
+      if (type === 'ouvrirLePort') { validerLeLotDeDes(partie.etat); expect(partie.etat().port?.placeId).toBe('D'); }
       else if (type === 'reparerLeNavire') expect(partie.etat().pendingCascade?.participants[0].kind).toBe('mer-reparation-au-port');
       else expect(partie.etat().vessel).not.toEqual(avant);
     } finally {
@@ -460,8 +461,8 @@ describe('#4239 — le groupe répare lui-même la coque au chantier (MDG 13 l.6
   }
   /** Un lot de cale de `enc` Enc de la marchandise `cargoId`. */
   const lot = (cargoId: string, enc: number): CargoLot => ({ uid: idNeuf(), cargoId, enc, basePriceGold: 7 });
-  const ANCIENNE_NOTE = 'Avarie du gréement';
-  const ENDOMMAGE = navire({ wounds: { current: B - 8, max: B }, criticals: [ANCIENNE_NOTE], reparationTemporaire: true });
+  const CRITIQUE_SUBI = 'cordages-rompus';
+  const ENDOMMAGE = navire({ wounds: { current: B - 8, max: B }, criticals: [CRITIQUE_SUBI], reparationTemporaire: true });
   /** Banc du noyau à quai : le groupe `party`, le navire `vessel` à quai au lieu `A`. */
   const bancDe = (party: Combatant[], vessel: CampaignVessel = ENDOMMAGE, etat: Partial<EtatDeJeu> = {}) =>
     ouvrirLeBanc({ graine: 2, cadence: 'manuel', etat: etatAQuai(vessel, bourse, 'local', { party, ...etat }) });
@@ -556,7 +557,7 @@ describe('#4239 — le groupe répare lui-même la coque au chantier (MDG 13 l.6
   });
 
   it('coque pleine portant un Critique : le constructeur passe, le refus du groupe ne dit pas la coque intacte', () => {
-    const d = devisDeChantier(navire({ wounds: { current: B, max: B }, criticals: [ANCIENNE_NOTE] }), null, [reparateur({ [CONSTRUCTEUR]: 10 }, 10)], catalogueDuBanc());
+    const d = devisDeChantier(navire({ wounds: { current: B, max: B }, criticals: [CRITIQUE_SUBI] }), null, [reparateur({ [CONSTRUCTEUR]: 10 }, 10)], catalogueDuBanc());
     expect(d.refusReparation).toBeNull();
     expect(d.refusReparationParLeGroupe).toEqual({ motif: 'aucuneBlessureARestaurer' });
   });
@@ -586,7 +587,7 @@ describe('#4239 — le groupe répare lui-même la coque au chantier (MDG 13 l.6
     const avant = get().gameTime;
     jouer(get, 1, 6, 3);
     expect(get().vessel!.wounds).toEqual({ current: B - 2, max: B });
-    expect(get().vessel!.criticals).toEqual([ANCIENNE_NOTE]);
+    expect(get().vessel!.criticals).toEqual([CRITIQUE_SUBI]);
     expect(get().vessel!.reparationTemporaire).toBeUndefined();
     expect(get().gameTime - avant).toBe(3 * 60);
     expect(piecesDe(get), '6 Blessures = 2 tranches = 4 Enc').toBe(10 - 4);
@@ -678,7 +679,7 @@ describe('#4239 — le groupe répare lui-même la coque au chantier (MDG 13 l.6
     const mer = {
       id: 'm', label: 'Mer',
       places: [{ id: 'A', label: 'Port', pos: { x: 0, y: 0 }, scene: { id: 'port' } }, { id: 'B', label: 'Erengrad', pos: { x: 10, y: 0 }, scene: { id: 'port-b' } }],
-      routes: [{ id: 'r1', a: { id: 'A' }, b: { id: 'B' }, km: 550, modes: ['mer'], sea: true, seaHeading: 'est' }],
+      routes: [{ id: 'r1', a: { id: 'A' }, b: { id: 'B' }, km: 550, modes: ['mer'], voie: { id: 'maritime' }, seaHeading: 'est' }],
     } as EtatDeJeu['worldMap'];
     const { getState: get } = bancDe([reparateur({ [CONSTRUCTEUR]: 10 }, 10)], ENDOMMAGE, { worldMap: mer });
     get().reparerParLeGroupe();

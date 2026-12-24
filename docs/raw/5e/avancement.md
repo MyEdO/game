@@ -140,6 +140,17 @@ Les Caractéristiques et les Compétences **de base** hors carrière s'achètent
 
 > « You can purchase Advances for Characteristics and Basic Skills that are not in your Career for double the cost listed in the **Characteristic and Skill Advance XP Costs** table (page 191). Normally, you can only acquire non-Career Advanced Skills and Talents through the *Training* and *Unusual Learning* Endeavours in **Chapter 6: Between Adventures**. » — `CRB 018 l.69`
 
+**Talents qui ouvrent ou chiffrent une Augmentation**
+
+| Talent | Phrase du livre | Réf |
+|---|---|---|
+| *Artistic (Art)* | « You may always advance the Art Skill, even if it is not part of your current Career. » | `CRB 021 l.51` |
+| *Craftsman (Trade)* | « You gain Advantage on Tests of this skill, and may Advance it even if it is not part of your current Career. » | `CRB 021 l.165` |
+| *Linguistics* | « Additionally, Advances in any Language Specialisations always cost 50 XP, no matter how many Advances you have already taken. This Talent applies only to languages used for true communication — its effects do not apply to Language (Magick)*.* » | `CRB 021 l.382` |
+| *Seasoned Traveller* | « You can always advance the relevant regional Lore (Local) Skill whilst you remain in that region, even if it is not part of your current Career. » | `CRB 021 l.566` |
+
+**Arbitrage maison** (révisable, #7376) : *Linguistics* fixe le prix en carrière comme hors carrière (« always cost 50 XP »).
+
 ## Cases de carrière (Career Advancement Tracker)
 
 ### Règle
@@ -223,6 +234,16 @@ Avec l'accord de la GM, changer pour une carrière **de la même Classe** coûte
 > « Assuming your GM agrees, you may pay 100 XP to change to a Career within your current Class, or 200 XP to change to a Career in another Class. » — `CRB 048 l.72`
 
 La carrière de cet exemple, *Soldier*, imprime son *Advance Scheme* (`CRB 018 l.3171-3175`) puis ses quatre niveaux, de *Recruit* à *Officer*, chacun avec son statut, ses Compétences, ses Talents et ses dotations (`CRB 018 l.3179-3209`).
+
+**Talents qui ouvrent ou ferment une Carrière**
+
+| Talent | Phrase du livre | Réf |
+|---|---|---|
+| *Criminal* | « You cannot enter a Career whose Career Path lacks the *Criminal* Talent. With GM consent, you may spend 100 XP to remove the *Criminal* Talent. » | `CRB 021 l.171` |
+| *Kingpin* | « The *Criminal* Talent no longer makes law enforcers suspect you or prevents you from accessing certain Careers. » | `CRB 021 l.374` |
+| *Noble Blood* | « Furthermore, you may enter the Noble Career as if it were within the same Class as your current Career. » | `CRB 021 l.440` |
+
+**Arbitrage maison** (révisable, #7376) : *Criminal* se quitte contre 100 XP quand le joueur le demande, l'accord du MJ tenu pour acquis.
 
 ## Training et Unusual Learning — l'hors-carrière payé à un tuteur
 
@@ -383,6 +404,8 @@ Le texte reprend celui du cœur 4e ([`../4e/economie.md`](../4e/economie.md#merc
 > « A weekly cost: equal to their status tier times 24. » — `CRB 101 l.13`
 
 La table (`CRB 101 l.21-26`) suit le barème, sauf le *Doktor* : 5/– × 24 = 6 GC, quand la table dit 5 GC. Le barème suit le texte.
+
+**Voir aussi** : où en trouver un → [Taverne engendrée](../4e/economie.md#taverne-engendrée-tav).
 
 **Sources RAW** : `CRB 101 l.5-13`, `l.21-26`.
 

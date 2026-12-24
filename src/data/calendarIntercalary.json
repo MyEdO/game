@@ -3,66 +3,150 @@
     "id": "hexenstag",
     "type": "calendarIntercalary",
     "label": "Hexenstag",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-calendrier-imperial-ci",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "7f860aad9d92d0b4"
+        }
+      ]
+    },
     "afterMonth": -1,
     "source": {
       "book": "ennemi-dans-l-ombre",
-      "page": 150,
-      "note": "Calendrier Impérial — Jours intercalaires, EDO 12 l.62"
+      "page": 149,
+      "note": "Calendrier Impérial — Jours intercalaires, EDO 12 l.17 ; sa date au calendrier, p.150 l.62"
     }
   },
   {
     "id": "mitterfruhl",
     "type": "calendarIntercalary",
     "label": "Mitterfruhl",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-calendrier-imperial-ci",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "7f860aad9d92d0b4"
+        }
+      ]
+    },
     "afterMonth": 1,
     "source": {
       "book": "ennemi-dans-l-ombre",
-      "page": 150,
-      "note": "Calendrier Impérial — Jours intercalaires, EDO 12 l.92"
+      "page": 149,
+      "note": "Calendrier Impérial — Jours intercalaires, EDO 12 l.17 ; sa date au calendrier, p.150 l.92"
     }
   },
   {
     "id": "sonnstill",
     "type": "calendarIntercalary",
     "label": "Sonnstill",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-calendrier-imperial-ci",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "7f860aad9d92d0b4"
+        }
+      ]
+    },
     "afterMonth": 4,
     "source": {
       "book": "ennemi-dans-l-ombre",
-      "page": 150,
-      "note": "Calendrier Impérial — Jours intercalaires, EDO 12 l.90"
+      "page": 149,
+      "note": "Calendrier Impérial — Jours intercalaires, EDO 12 l.17 ; sa date au calendrier, p.150 l.90"
     }
   },
   {
     "id": "geheimnistag",
     "type": "calendarIntercalary",
     "label": "Geheimnistag",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-calendrier-imperial-ci",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "7f860aad9d92d0b4"
+        }
+      ]
+    },
     "afterMonth": 5,
     "source": {
       "book": "ennemi-dans-l-ombre",
-      "page": 150,
-      "note": "Calendrier Impérial — Jours intercalaires, EDO 12 l.129"
+      "page": 149,
+      "note": "Calendrier Impérial — Jours intercalaires, EDO 12 l.17 ; sa date au calendrier, p.150 l.129"
     }
   },
   {
     "id": "mittherbst",
     "type": "calendarIntercalary",
     "label": "Mittherbst",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-calendrier-imperial-ci",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "7f860aad9d92d0b4"
+        }
+      ]
+    },
     "afterMonth": 7,
     "source": {
       "book": "ennemi-dans-l-ombre",
-      "page": 150,
-      "note": "Calendrier Impérial — Jours intercalaires, EDO 12 l.155"
+      "page": 149,
+      "note": "Calendrier Impérial — Jours intercalaires, EDO 12 l.17 ; sa date au calendrier, p.150 l.155"
     }
   },
   {
     "id": "mondstille",
     "type": "calendarIntercalary",
     "label": "Mondstille",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-calendrier-imperial-ci",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "7f860aad9d92d0b4"
+        }
+      ]
+    },
     "afterMonth": 10,
     "source": {
       "book": "ennemi-dans-l-ombre",
-      "page": 150,
-      "note": "Calendrier Impérial — Jours intercalaires, EDO 12 l.168"
+      "page": 149,
+      "note": "Calendrier Impérial — Jours intercalaires, EDO 12 l.17 ; sa date au calendrier, p.150 l.168"
     }
   }
 ]

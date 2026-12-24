@@ -17,6 +17,10 @@
  */
 import {
   avecLeJetDeCarriere,
+  avecLeJetDeCarriereVecue,
+  avecLeJetDAcces,
+  avecLaMutationDOption,
+  mutationDOptionATirer,
   avecLeJetDEspece,
   avecLeSecondLancer,
   avecLaFaceDeCaracteristique,
@@ -194,19 +198,22 @@ export function sortiesDeLaCreation(get: Get, set: Set) {
 
 /** Les genres d'étape de la création (table `appliers`) : l'espèce sur le Tableau des Races aléatoires, ou parmi les
  *  espèces qui offrent la carrière déjà choisie (1d(total)) ; la variante d'espèce, aucune ou tirée (1d2), la variante
- *  tirée parmi les offertes (1dN), la mutation de sa variante sur son Tableau ; la carrière sur le Tableau des Classes
+ *  tirée parmi les offertes (1dN), la mutation de sa variante ou d'une option de création sur son Tableau ; l'accès à une
+ *  option de création (d100), et la Carrière de chacune de ses rangées vécues ; la carrière sur le Tableau des Classes
  *  et Carrières aléatoires, le second lancer sur la table de sa variante ; chaque d10 des Caractéristiques ; le signe
  *  astral sur le Tableau des Signes astrologiques et le sous-tirage de sa rangée à variantes, l'ascendant et chaque
  *  demeure céleste sur le même Tableau ; chaque Talent d'espèce tiré sur sa table, et la spécialisation d'un Talent que
  *  personne ne choisit (1dN parmi les libres) ; chaque d10 de la bourse de départ, et les dés de chaque dotation ; chaque
  *  réservoir du nom (1dN), et chaque jet du physique. LDB 04 l.91 ; CRB 006 l.5-17 ; LDB 76 l.45 ; LDB 85 l.245 ;
- *  LDB 05 l.208-212, l.337, l.484, l.552, l.574-580, l.621-633, l.701-768 ; LDB 10 l.17 ; CRB 006 l.29 ; AA 02 l.109-113 ; ADE II 03 l.36-63, l.496, l.514 ; #6048 */
+ *  LDB 05 l.208-212, l.337, l.484, l.552, l.574-580, l.621-633, l.701-768 ; LDB 10 l.17 ; CRB 006 l.29 ; AA 02 l.109-113 ; ADE II 03 l.36-63, l.496, l.514 ; HEPG 19 l.13, l.27 ; HEPG 20 l.9 ; #6048 */
 export const GENRES_D_ETAPE = [
   'tirageDEspece',
   'tirageDEspeceParCarriere',
   'facultatifsALaCreation',
   'tirageDeFacultatifs',
   'mutationDeCreation',
+  'accesDOption',
+  'carriereVecue',
   'tirageDeCarriere',
   'secondLancerDeCarriere',
   'jetDeCaracteristique',
@@ -302,13 +309,13 @@ const tablesDesCarrieres = memoParIdentite((cat: Catalogue) => new Map(collectio
 /** L'étape du jet de carrière de `d` sur la table de sa colonne, avec les Côtiers s'il les a pris (`coastalSwap`) ;
  *  aucune sans espèce. LDB 05 l.210-212 ; MDG 09 l.9 */
 function etapeDeLaCarriere(d: CreatorDraft, porteur: string, cat: Catalogue): BuiltCascadeStep | undefined {
+  return jetSurLaColonne(d, porteur, cat, { id: `tirageDeCarriere-${porteur}-${d.careerRolls.length}`, kind: 'tirageDeCarriere' });
+}
+function jetSurLaColonne(d: CreatorDraft, porteur: string, cat: Catalogue, propre: { id: string; kind: 'tirageDeCarriere' | 'carriereVecue'; meta?: BuiltCascadeStep['meta'] }): BuiltCascadeStep | undefined {
   const sp = draftSpecies(d, cat);
   if (!sp?.refCareer) return undefined;
   const table = (d.coastalSwap && portionDeLaColonne(sp.refCareer, cat)?.id) || sp.refCareer;
-  return tableStep({
-    id: `tirageDeCarriere-${porteur}-${d.careerRolls.length}`, kind: 'tirageDeCarriere', label: t('crea.etape.carriere'), actorId: porteur,
-    table: { tableId: table }, stake: stakeRef('flux', 'carriere-aleatoire', undefined, cat),
-  });
+  return tableStep({ ...propre, label: t('crea.etape.carriere'), actorId: porteur, table: { tableId: table }, stake: stakeRef('flux', 'carriere-aleatoire', undefined, cat) });
 }
 
 /** L'étape du second lancer du jet de carrière `i` de `d`, sur la table de sa variante (`varianteDuJet`) ; aucune
@@ -426,6 +433,12 @@ function etapeDeLaMutation(d: CreatorDraft, porteur: string, cat: Catalogue): Bu
   return table ? mutationTableStep('mutationDeCreation', porteur, table, undefined, cat) : undefined;
 }
 
+/** L'étape de la mutation que l'option `id` prise attend encore (`mutationDOptionATirer`). HEPG 19 l.27 */
+function etapeDeLaMutationDOption(d: CreatorDraft, porteur: string, cat: Catalogue, id: string): BuiltCascadeStep | undefined {
+  const table = mutationDOptionATirer(d, id, cat);
+  return table ? mutationTableStep('mutationDeCreation', porteur, table, undefined, cat, { optionDeCreation: { id } }) : undefined;
+}
+
 /** L'étape qu'un geste du brouillon ouvre au porteur, sur le brouillon qu'il laisse et avec ses arguments, et la page
  *  qui titre sa séquence : le tirage de l'espèce, celui de la variante, la mutation d'une variante choisie, le jet de
  *  carrière et son second lancer, les d10 des Caractéristiques, le signe astral, l'ascendant et les demeures célestes, les
@@ -433,13 +446,22 @@ function etapeDeLaMutation(d: CreatorDraft, porteur: string, cat: Catalogue): Bu
  *  dotations, celui d'une dotation choisie une fois la bourse tombée, le nom, le physique. */
 function etapeDuGeste(
   d: CreatorDraft, porteur: string, cat: Catalogue, g: GesteDuBrouillon,
-): { page: 'species' | 'variante' | 'career' | 'chars' | 'star' | 'skills.talents' | 'trappings' | 'details'; etapes: readonly (BuiltCascadeStep | undefined)[] } | undefined {
+): { page: 'species' | 'variante' | 'career' | 'options' | 'chars' | 'star' | 'skills.talents' | 'trappings' | 'details'; etapes: readonly (BuiltCascadeStep | undefined)[] } | undefined {
   switch (g.geste) {
     case 'tirerLEspece': return { page: 'species', etapes: [etapeDeLEspece(d, porteur, cat)] };
     case 'tirerUneVariante': return { page: 'variante', etapes: [deDeLaCreation('facultatifsALaCreation', porteur, 2, t('crea.etape.varianteOuAucune'))] };
     case 'variante': return { page: 'variante', etapes: [etapeDeLaMutation(d, porteur, cat)] };
     case 'tirerLaCarriere': return { page: 'career', etapes: [etapeDeLaCarriere(d, porteur, cat)] };
     case 'tirerLaVariante': return { page: 'career', etapes: [etapeDuSecondLancer(d, porteur, cat, g.args[0])] };
+    case 'tirerLOption': {
+      const [id] = g.args;
+      return { page: 'options', etapes: [deDeLaCreation('accesDOption', porteur, 100, dataLabel(garanti(entreeDe('optionsDeCreation', id, cat), id, 'option de création').label), { optionDeCreation: { id } })] };
+    }
+    case 'option': return { page: 'options', etapes: [etapeDeLaMutationDOption(d, porteur, cat, g.args[0])] };
+    case 'tirerLaCarriereVecue': {
+      const [id, rangee] = g.args;
+      return { page: 'options', etapes: [jetSurLaColonne(d, porteur, cat, { id: `carriereVecue-${porteur}-${id}-${rangee}`, kind: 'carriereVecue', meta: { optionDeCreation: { id, rangee } } })] };
+    }
     case 'tirerLesCaracteristiques':
     case 'relancerLesCaracteristiques': return { page: 'chars', etapes: etapesDesCaracteristiques(d, porteur) };
     case 'tirerLeSigne': return { page: 'star', etapes: [etapeDuSigne(porteur, cat)] };
@@ -564,22 +586,37 @@ export const TABLES = {
       return suivante ? { insert: [suivante] } : undefined;
     },
     /** La ligne tirée (`mutationOfRow`) : sa sous-table s'insère (`mutationSubTableFor`), sinon elle est la mutation de la
-     *  variante. */
+     *  variante, ou de l'option de l'étape. */
     mutationDeCreation: (get, set, step) => {
       const ou = ouMene(get, step.actorId);
       const c = menee(get, ou);
-      const v = garanti(c.brouillon.variante, step.id, 'variante à mutation');
+      const option = step.meta?.optionDeCreation?.id;
       const cat = get().catalogue;
       const { tableId, result } = garanti(step.table, step.id, 'table de la mutation');
       const rolled = garanti(result, step.id, 'ligne tirée');
       const m = mutationOfRow(rolled.id, rolled.roll, cat);
       const sub = mutationSubTableFor(tableId, m, cat);
       if (!sub) {
-        ecrire(get, set, ou, { ...c.brouillon, variante: { ...v, mutation: m.id } });
+        ecrire(get, set, ou, option !== undefined ? avecLaMutationDOption(c.brouillon, option, m.id)
+          : { ...c.brouillon, variante: { ...garanti(c.brouillon.variante, step.id, 'variante à mutation'), mutation: m.id } });
         return;
       }
-      const suivante = mutationTableStep('mutationDeCreation', c.porteur, sub, undefined, cat);
+      const suivante = mutationTableStep('mutationDeCreation', c.porteur, sub, undefined, cat, step.meta);
       return suivante ? { insert: [suivante] } : undefined;
+    },
+    /** Le d100 de l'accès à l'option de l'étape (`avecLeJetDAcces`). HEPG 19 l.13 */
+    accesDOption: (get, set, step) => {
+      const ou = ouMene(get, step.actorId);
+      const { id } = garanti(step.meta?.optionDeCreation, step.id, 'option de création');
+      ecrire(get, set, ou, avecLeJetDAcces(menee(get, ou).brouillon, id, garanti(step.de?.result, step.id, 'dé tombé').total));
+    },
+    /** La Carrière tirée de la rangée vécue de l'étape (`avecLeJetDeCarriereVecue`). HEPG 20 l.9 */
+    carriereVecue: (get, set, step) => {
+      const ou = ouMene(get, step.actorId);
+      const option = garanti(step.meta?.optionDeCreation, step.id, 'option de création');
+      const { roll, id } = garanti(step.table?.result, step.id, 'ligne tirée');
+      ecrire(get, set, ou, avecLeJetDeCarriereVecue(menee(get, ou).brouillon, option.id, garanti(option.rangee, step.id, 'rangée vécue'), roll, get().catalogue));
+      return { applique: [entreeDeDonnee({ category: 'careers', id }, { nature: 'carriereTiree', jet: roll })] };
     },
     /** La carrière de la rangée que le dé tombé atteint (`avecLeJetDeCarriere`) ; le premier des deux de plus appelle le
      *  second. LDB 05 l.211 */

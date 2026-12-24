@@ -14,6 +14,7 @@ import { rollAvailability } from '../engine/disponibilite';
 import { makeRNG } from '../engine/dice';
 import type { Settlement } from '../data/schemas/grammaire/valeurs';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { auxDes } from '../engine/dice.testkit';
 
 let banc: Banc;
 const g = () => banc.getState();
@@ -38,7 +39,7 @@ function monter(worldMap: WorldMap | undefined, scenes: Scene[] = [scene('place'
 }
 
 /** Le pourcentage du Test de Disponibilité d'un objet Limité chez le marchand ouvert. */
-const pctLimitee = () => rollAvailability('limitee', g().merchant!.settlement, makeRNG(1)).test!.target;
+const pctLimitee = () => rollAvailability('limitee', g().merchant!.settlement, auxDes(makeRNG(1))).test!.target;
 
 describe('la colonne de Disponibilité se dérive de la Taille du lieu', () => {
   it.each([[1, 30], [2, 30], [3, 60], [4, 90]])('Taille %i : un objet Limité se teste à %i %%', (taille, pct) => {

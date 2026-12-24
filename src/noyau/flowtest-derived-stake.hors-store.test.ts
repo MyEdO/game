@@ -41,11 +41,12 @@ import { findTrappingById, resolveStake, findById, combatStakeRef, regles, type 
 import { souffleDuType } from '../engine/creatureAttacks';
 import { ACTIVITIES, lieuxServices, profilsDeVoyage, rangeesNommees } from '../data';
 import { avecLEtablissement } from './lieuFlow';
+import { idDeLieuSchema } from '../data/schemas/grammaire/lieu';
 import { consequenceDeLaRangee, flowDeLActivite } from './verdictsDInterlude';
 import { CRITIQUE_DOCS } from '../data/criticals';
 import { scanFlowTestEngineRoll, siteLabel } from '../../scripts/guards/lib/flowTestEngineRoll.mjs';
 import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
-import { jeuDesCritiquesFluviales, jeuDesCritiquesMaritimes, type ShipCritSet, type ShipCritKey } from '../data/schemas/catalogue/shipCriticals';
+import { documentsDeCritiques } from '../data/schemas/catalogue/shipCriticals';
 import { resolveCritique } from '../engine/critical';
 import { miscastRowSource } from '../engine/miscast';
 import { lireCritiqueDeNavire } from '../engine/shipCritical';
@@ -77,10 +78,9 @@ const evenementsMaritimes = catalogueNaval['sea-events.json'];
 const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeRef | undefined }[]> = {
   'criticals.json': enjeuxDesRangeesDeCritique,
   // Coup à l'ÉQUIPAGE d'un Critique de coque (MSRC 07 l.78/l.94, MDG 13 l.763) : même raison exactement
-  // — le foyer est la RANGÉE (`greement-fluvial`, `canon-detache`), qui vit dans l'une des 10
-  // catégories Codex de coque choisies à la LOCALISATION touchée, jamais le document-table.
-  'river-criticals.json': () => enjeuxDesCoupsAEquipage(jeuDesCritiquesFluviales(catalogueNaval)),
-  'ship-criticals.json': () => enjeuxDesCoupsAEquipage(jeuDesCritiquesMaritimes(catalogueNaval)),
+  // — le foyer est la RANGÉE (`greement-fluvial`, `canon-detache`), qui vit dans la catégorie Codex des
+  // rangées de coque, jamais le document-table.
+  'critiques-de-coque.json': () => enjeuxDesCoupsAEquipage(),
   // `consequence` d'un événement de bord ou d'escale : le document est la TABLE (`sea-events`), le foyer est la
   // RANGÉE, que l'enjeu authoré nomme (`entryId`) ; `runFlow` le passe tel quel à la porte du Test.
   'sea-events.json': () => [...evenementsMaritimes.boardEvents.entries, ...evenementsMaritimes.portEvents.entries].flatMap((e) => noeudsTestDe(e.consequence).map((n) => ({ entryId: e.id, stake: n.test.stake }))),
@@ -93,12 +93,13 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
   // `epreuve` d'un temps d'Étape (EDOC 08 l.86 ; LSS 35 l.65) : le foyer est le TEMPS, que l'enjeu authoré nomme ;
   // `etapeEpreuve` (`travelPostes.ts`) le passe tel quel à `runFlow`.
   'weather.json': () => catalogueNaval['weather.json'].conditions.flatMap((c) => noeudsTestDe(c.epreuve).map((n) => ({ entryId: c.id, stake: n.test.stake }))),
-  // `flow` d'une entrée d'offre d'Activité (#5477) : le producteur `flowDeLActivite` enjeue chacun de ses Tests à
+  // `flow` d'une entrée d'offre d'Activité (#5477), à l'ancre et à chaque variante : le producteur `flowDeLActivite` enjeue chacun de ses Tests à
   // l'Activité, dont la fiche est le foyer, sauf foyer qu'elle nomme (`rule`, la table de l'Augure) ; `pratiquer` le
   // passe tel quel à `conclureLaPrise`.
-  'activities.json': () => ACTIVITIES.flatMap((a) => (a.flow ? noeudsTestDe(flowDeLActivite({ ...a, flow: a.flow }, undefined)).map((n) => ({ entryId: a.rule?.id ?? a.id, stake: n.test.stake })) : [])),
+  'activities.json': () => ACTIVITIES.flatMap((a) => [a, ...(a.variants ?? []).map((v) => ({ ...a, flow: undefined, ...v }))]
+    .flatMap((lue) => (lue.flow ? noeudsTestDe(flowDeLActivite({ ...lue, flow: lue.flow }, undefined)).map((n) => ({ entryId: a.rule?.id ?? a.id, stake: n.test.stake })) : []))),
   // `flow` d'une offre d'établissement (#7472) : la prise enjeue chacun de ses Tests à la sorte (`avecLEtablissement`).
-  'lieux-services.json': () => lieuxServices.flatMap((s) => (s.offres ?? []).flatMap((o) => noeudsTestDe(avecLEtablissement(o.flow, { id: s.id, kind: s.id }, catalogueDuBanc())).map((n) => ({ entryId: s.id, stake: n.test.stake })))),
+  'lieux-services.json': () => lieuxServices.flatMap((s) => (s.offres ?? []).flatMap((o) => noeudsTestDe(avecLEtablissement(o.flow, idDeLieuSchema.parse('lieu'), { id: s.id, kind: s.id }, catalogueDuBanc())).map((n) => ({ entryId: s.id, stake: n.test.stake })))),
   // Tests du Tableau d'Ivresse, au cœur 4e comme à sa variante 5e : le réveil d'une rangée renvoie à la Compétence dont la
   // fiche porte le tableau, la gueule de bois au dessoûlage ; l'effet d'ivresse les joue à son échéance
   // (`jouerLesFinsDEffet`), l'enjeu authoré tel quel. LDB 09 l.483-485 ; CRB 028 l.224
@@ -147,6 +148,7 @@ function noeudsTestDe(f: Flow | undefined): Extract<Flow, { kind: 'test' }>[] {
     case 'si': return [...noeudsTestDe(f.alors), ...noeudsTestDe(f.sinon)];
     case 'test': return [f, ...noeudsTestDe(f.reussite), ...noeudsTestDe(f.echec)];
     case 'choix': return [...noeudsTestDe(f.oui), ...noeudsTestDe(f.non)];
+    case 'pourChaque': return noeudsTestDe(f.faire);
     case 'effet': return [];
   }
 }
@@ -155,12 +157,12 @@ function noeudsTestDe(f: Flow | undefined): Extract<Flow, { kind: 'test' }>[] {
  *  coque : un par rangée portant un coup à l'équipage À ÉPREUVE (un coup CERTAIN — `ops`,
  *  MSRC 07 l.82 — n'a pas de nœud, donc rien à nommer). Dé FORCÉ sur le `min` de la rangée → c'est bien SA
  *  ligne qui sort. */
-function enjeuxDesCoupsAEquipage(jeu: ShipCritSet): { entryId: string; stake: StakeRef | undefined }[] {
+function enjeuxDesCoupsAEquipage(): { entryId: string; stake: StakeRef | undefined }[] {
   const out: { entryId: string; stake: StakeRef | undefined }[] = [];
-  for (const [loc, rows] of Object.entries(jeu.tables)) {
-    for (const e of rows ?? []) {
+  for (const critiques of documentsDeCritiques(catalogueNaval)) {
+    for (const e of critiques.document.entries) {
       if (!e.crewHit?.test) continue;
-      const resolu = lireCritiqueDeNavire(loc as ShipCritKey, e.min, jeu, catalogueNaval);
+      const resolu = lireCritiqueDeNavire(critiques, e.min ?? null, catalogueNaval);
       out.push({ entryId: e.id, stake: resolu.crewHit?.test?.test.stake });
     }
   }
@@ -205,7 +207,7 @@ const hero = (): Combatant => (blessuresSurLeProfil({
   id: 'H1', label: 'Sonde', kind: 'heros',
   characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 40, agilite: 40, dexterite: 40, intelligence: 40, 'force-mentale': 40, sociabilite: 40 },
   wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], movement: 4,
-  skills: [], talents: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [],
+  skills: [], talents: [], weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [],
 }) as unknown as Combatant);
 
 const BRANCHES = { onSuccess: EMPTY_FLOW, onFail: EMPTY_FLOW };

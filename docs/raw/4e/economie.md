@@ -858,7 +858,7 @@ On peut engager un Mercenaire de n'importe quelle Carrière, avec l'accord du MJ
 
 **Sources RAW** : `LDB 75 l.5`, `l.7`, `l.15-22`. En 5e : [`../5e/avancement.md`](../5e/avancement.md#hirelings--paie).
 
-**Voir aussi** : Hommes de main → [`avancement.md`](avancement.md#hommes-de-main--la-moitié-des-px-de-leur-joueur).
+**Voir aussi** : Hommes de main → [`avancement.md`](avancement.md#hommes-de-main--la-moitié-des-px-de-leur-joueur) ; où en trouver un → [Taverne engendrée](#taverne-engendrée-tav) ; engager l'expert que l'on connaît → [`activites.md`](activites.md#consulter-un-expert).
 
 **Implémente :** [État calculé](../implemente.generated.md#4eeconomiemercenaires-paie-au-statut-et-paie-double-du-danger)
 
@@ -1327,6 +1327,22 @@ Une taverne se tire table par table : son rang, son nom, son ambiance, une parti
 - Personnel, boissons, nourriture et couchage se jettent chacun à part, puisque le relais n'ajoute +3 qu'au couchage.
 - `TAV 10 l.23` « CR (12), R (2) (Poor) » : la mauvaise qualité porte sur les chambres seules.
 - `TAV 08 l.28-29` imprime « 20–21 » puis « 21 » : 20 vaut pour les plats de mauvaise qualité, 21 pour les rats.
+
+**Clients qui se louent.** Un ogre de passage voyage dans l'espoir de se louer comme mercenaire (`TAV 09 l.7`). On l'engage depuis l'écran du lieu, à [gages](#mercenaires--paie-au-statut-et-paie-double-du-danger) : une semaine d'avance, montrée sur l'offre. Il entre au groupe et quitte la taverne. Par valeur maison se louent aussi les clients seuls que rien n'attache :
+
+| Client | Carrière, Niveau | Source |
+|---|---|---|
+| Ogre | Mangeur d'hommes, 2 | `TAV 09 l.7` |
+| Braconnier | Braconnier, 1 | `TAV 22 l.11` |
+| Coupe-bourse, sous le métier qu'il se donne | Voleur, 1 | `TAV 22 l.15` |
+| Guérisseur | Médecin, 2 | `TAV 23 l.17` |
+| Baladin | Saltimbanque, 1 | `TAV 21 l.32` |
+
+Le Niveau, maison, vaut 1 pour un métier de Bronze, 2 sinon. En 5e, la carrière est sa jumelle quand le livre de base 5e la republie. Attendre quatre heures, valeur maison, fait venir d'autres clients ; la particularité, donc l'ogre, ne se retire pas.
+
+> « He may be a guest, journeying the land in the hope of finding employment as a mercenary. » — TAV 09 l.7
+
+**Omissions documentées.** L'ogre « cost a fortune in fresh meat by way of payment » et déserte sans prévenir (`TAV 09 l.7`) : il touche les gages de son Statut et ne déserte pas. Le sorcier patenté (`TAV 23 l.19`) ne se loue pas : ses sorts ne se tirent pas.
 
 **Valeurs maison** : la situation (ville, campagne, relais) se tire à chances égales quand l'auteur ne l'impose pas ; tous les relais sont de rang Argent ; les prix gonflés le sont de 25 %.
 

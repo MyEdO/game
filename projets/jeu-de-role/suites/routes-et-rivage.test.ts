@@ -1,5 +1,5 @@
 /** MyEdO/game#7024, MyEdO/game#7300 sur les paquets livrés : dans chaque cadre décoré d'une carte, chaque bout d'une
- *  route de mer (`MapRoute.sea`) touche la mer, une route de mer se trace dans la mer et une route à pied reste à terre,
+ *  route de mer (`MapRoute.voie`) touche la mer, une route de mer se trace dans la mer et une route à pied reste à terre,
  *  hors du symbole de ses bouts. */
 import { describe, expect, it } from 'vitest';
 import { listerProjetsLivres } from '../../../scripts/guards/lib/projetsLivres.mjs';
@@ -37,7 +37,7 @@ function routesTracees(carte: WorldMap) {
     const auCadre = ({ x, y }: Point) => ({ x: x * CADRE.w, y: y * CADRE.h });
     const lieu = (id: string) => plan.lieux.find((l) => l.id === id)!;
     return plan.routes.map((r) => ({
-      route: r.route, cadre, mer, sea: !!carte.routes.find((x) => x.id === r.route)!.sea,
+      route: r.route, cadre, mer, sea: carte.routes.find((x) => x.id === r.route)!.voie?.id === 'maritime',
       sortie: !!(lieu(r.de).sortie || lieu(r.vers).sortie), bouts: [lieu(r.de), lieu(r.vers)].map(auCadre), trace: r.trace.map(auCadre),
     }));
   });

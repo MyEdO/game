@@ -1,4 +1,5 @@
 import { metaDesChamps, nommerChamps } from '../grammaire/meta';
+import { META_PROSE, proseAdressable } from '../grammaire/prose';
 /** MDG 13 l.423-564 */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
@@ -10,7 +11,7 @@ export const file = 'sea-perils.json';
 export const famille = 'config';
 
 /** `SeaHazardDef` (`src/engine/seaPerils.ts`). */
-const seaHazardDef = nommerChamps(z.strictObject({
+const seaHazardDef = nommerChamps(proseAdressable(z.strictObject({
   id: z.string(),
   label: z.string(),
   m: z.number().optional(),
@@ -36,9 +37,8 @@ const seaHazardDef = nommerChamps(z.strictObject({
     test: { label: 'Test' },
     ...metaDesChamps(cibleEtendueSchema, { exigees: true }),
   }).optional(),
-  desc: z.string(),
   source: sourceRefSchema,
-}), {
+}), { type: 'sea-perils', exigeProse: true }), {
   id: { label: 'Identifiant' },
   label: { label: 'Libellé' },
   m: { label: 'Mouvement' },
@@ -47,7 +47,7 @@ const seaHazardDef = nommerChamps(z.strictObject({
   entangleChancePct: { label: 'Risque d’enchevêtrement (%)' },
   entanglePenalties: { label: 'Pénalités d’enchevêtrement' },
   freeTest: { label: 'Test de libération' },
-  desc: { label: 'Description' },
+  ...META_PROSE,
   source: { label: 'Source' },
 });
 

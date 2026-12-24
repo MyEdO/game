@@ -57,6 +57,16 @@ Voyager dans le Vieux Monde est réputé périlleux, surtout hors des routes fr�
 
 Description du réseau (`CRB 076 l.150-156`), sans mécanique chiffrée : routes de commerce plus sûres et mieux patrouillées (`l.150`), compagnies de coches, dont The Four Seasons (`l.152`), auberges tous les quinze à vingt miles sur les meilleures routes, camp au bord de la route ailleurs (`l.154`), barges à passagers entre quais fixés, affrètement ou passage sur un cargo pour le reste (`l.156`).
 
+**Talents de l'équipage**
+
+| Talent | Phrase du livre | Réf |
+|---|---|---|
+| *Old Salt* | « You count as two boatmen towards the minimum number of crew to pilot an ocean-going vessel. » | `CRB 021 l.452` |
+| *Waterman* | « You count as two crewmen towards the minimum number of crew to pilot a river vessel. » | `CRB 021 l.732` |
+| *River Guide* | « If you also have the appropriate Lore (Local) Skill, you never need to Test — you are assumed to know a safe route. » | `CRB 021 l.530` |
+
+**Arbitrage maison** (révisable, #7376) : le *Lore (Local)* « approprié » est celui d'une région du lieu ou de la route où l'on navigue (`Region.savoir`) ; un lac compte avec les eaux fluviales.
+
 ## Travel Times
 
 ### Règle

@@ -193,6 +193,18 @@ Cinq dotations des listes du CRB n'ont pas de jumelle dans la donnée v4 :
 
 Implémenté en donnée : la variante 5e de la règle `statut` de `regles.json`, une rangée par effet, lue sur l'interlocuteur que le Test déclare (`vsStatus`).
 
+**Talents qui changent le Statut compté**
+
+| Talent | Phrase du livre | Réf |
+|---|---|---|
+| *Noble Blood* | « Assuming you are dressed appropriately, you are always considered to be at least one Status Tier higher than others unless they also have the *Noble Blood* Talent, where Status is compared as normal. » | `CRB 021 l.440` |
+| *Supportive* | « You not only ignore the penalty to using Charm on those of a higher Status Tier, but also gain Advantage on Charm Tests made to ingratiate yourself with those of higher Status. » | `CRB 021 l.672` |
+
+**Arbitrages maison** (révisables, #7376) :
+
+- *Noble Blood* : le Statut compté est l'Échelon au-dessus de l'interlocuteur, *Gold* au plus, et l'écart reste d'un Échelon au moins face à un *Gold*. Qui est du Groupe `noble` porte le Talent. La tenue ne se vérifie pas : le jeu tient le porteur pour vêtu à son rang.
+- *Supportive* : tout Test de *Charm* face à un Échelon supérieur compte pour « made to ingratiate yourself ».
+
 Lectures maison, révisables à la revue du module :
 
 - « most other *Fellowship Tests* » : Charme, Ragot, Marchandage et Subornation. Le Divertissement en est retiré, car un noble goûte volontiers le spectacle d'un artiste *Brass* (`CRB 028 l.74`) ; la Prière s'adresse aux dieux.

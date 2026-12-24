@@ -16,7 +16,20 @@
       "label": "Iceberg",
       "m": 1,
       "ic": 25,
-      "desc": "Un Iceberg se déplace à une vitesse de M1. La masse d'un Iceberg est très variable, mais en moyenne, il a un Indice de Collision de 25.",
+      "descRef": {
+        "book": "mer-des-griffes",
+        "ch": "13",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "icebergs",
+            "secOcc": 1,
+            "b0": 1,
+            "b1": 1,
+            "sum": "e76a33c04ced7d39"
+          }
+        ]
+      },
       "source": {
         "book": "mer-des-griffes",
         "page": 112,
@@ -61,7 +74,20 @@
       "label": "Rocher",
       "ic": 47,
       "strandChancePct": 20,
-      "desc": "La taille et la masse d'un Rocher sont très variables, mais le Rocher moyen possède un Indice de Collision de 47. En cas de collision avec un Rocher, un vaisseau a 20 % de chances de s'Échouer dessus.",
+      "descRef": {
+        "book": "mer-des-griffes",
+        "ch": "13",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "rochers-et-bas-fonds",
+            "secOcc": 1,
+            "b0": 1,
+            "b1": 1,
+            "sum": "c32c159b932ccd78"
+          }
+        ]
+      },
       "source": {
         "book": "mer-des-griffes",
         "page": 112,
@@ -73,7 +99,20 @@
       "label": "Bas-fonds",
       "ic": 10,
       "strandChancePct": 40,
-      "desc": "Les Bas-fonds sont des bancs de petits rochers, de sable ou de boue. Leur taille et leur masse peuvent beaucoup varier d'un cas à l'autre, mais une zone de Bas-fonds typique possède un Indice de Collision de 10. S'il entre en collision avec des Bas-fonds, un bateau a 40 % de chances de s'y Échouer.",
+      "descRef": {
+        "book": "mer-des-griffes",
+        "ch": "13",
+        "parts": [
+          {
+            "kind": "blocs",
+            "sec": "rochers-et-bas-fonds",
+            "secOcc": 1,
+            "b0": 2,
+            "b1": 2,
+            "sum": "5b1d5ba9cea76e2c"
+          }
+        ]
+      },
       "source": {
         "book": "mer-des-griffes",
         "page": 112,

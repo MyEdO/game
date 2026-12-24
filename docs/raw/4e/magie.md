@@ -2851,10 +2851,10 @@ Table de synthèse des modificateurs (Incantation / Focalisation / Saturation) e
 | Restrictions (parole, unicité, non-cumul, LoS) | LDB 46 l.116-121 | OK |
 | Sort de Contact en combat (Corps à corps Bagarre, Localisation du Projectile, bâton enchanté) | LDB 46 l.103-105 ; VDM 02 l.99-103 | OK — `engine/sortDeContact.ts`, `noyau/contactDuSort.ts` |
 | Attributs de Domaine — Bête (Peur 1 post-incantation) | LDB 48 l.7 | OK — `domainAfterCast` |
-| Attributs de Domaine — Cieux (bypass PA métal + AoE 2 m) | LDB 48 l.104-106 | OK — `domainMissileMods` / `domainOnHitEffects` |
-| Attributs de Domaine — Lumière (Aveuglé + frappe BInt vs Démons/Mort-vivants) | LDB 48 l.302 | OK — `domainOnHitEffects` |
+| Attributs de Domaine — Cieux (bypass PA métal + AoE 2 m) | LDB 48 l.104-106 | OK — `domainMissileMods` / `effetsDesAttributs` |
+| Attributs de Domaine — Lumière (Aveuglé + frappe BInt vs Démons/Mort-vivants) | LDB 48 l.302 | OK — `effetsDesAttributs` |
 | Attributs de Domaine — Métal (bypass PA métal + bonus = PA ignorés) | LDB 48 l.399 | OK — `domainMissileMods` (bonusFromBypass) |
-| Attributs de Domaine — Mort (Exténué sur vivants, cap 1) | LDB 48 l.497 | OK — `domainOnHitEffects` |
+| Attributs de Domaine — Mort (Exténué sur vivants, cap 1) | LDB 48 l.497 | OK — `effetsDesAttributs` |
 | Attributs de Domaine — Ombres (bypass tous PA non magiques) | LDB 48 l.584-588 | OK — `domainMissileMods` |
 | ZdE = diamètre | LDB 47 l.28 | OK |
 | Surincantation — Sort (×initial Portée/ZdE/Durée/Cible, +2 DR/pas) | LDB 47 l.13-17 | OK — `engine/overcast.ts` |

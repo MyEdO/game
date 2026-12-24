@@ -8,6 +8,8 @@
  * Ids, libellés et sources des spécialisations sont repris tels quels ; `pool: false` devient l'absence de `auChoix`. Les
  * `milieux` de chaque terrain sont posés ici ; `souterrains` s'y ajoute (CRB 112 l.49).
  *
+ * Entrées : src/data/talents.json (lu et écrit), src/data/terrains-d-election.json (écrit).
+ *
  * Une spécialisation sans milieux ici, ou un `terrains-d-election.json` déjà là : ARRÊT nominatif (exit 1), AUCUNE
  * écriture. Rejouée sur l'arbre migré : no-op.
  */

@@ -232,7 +232,7 @@ function duel(): { h: Combatant; e: Combatant } {
 describe('Maladresse de l’ATTAQUANT : une écriture, au temps `oupsAttaquant` (LDB 14 l.19)', () => {
   it('héros qui rate sur un double : UNE Maladresse, AVANT la suite (Action de la manœuvre rendue ensuite)', () => {
     const { h, e } = duel();
-    openAttackCascade(g, banc.setState, { attackerId: h.id, targetId: e.id, location: null, result: null, weaponUid: 'sw', freeKind: 'morsure' }, 'Attaque', 'action/attaquer');
+    openAttackCascade(g, banc.setState, { attackerId: h.id, targetId: e.id, location: null, result: null, weaponUid: 'sw', freeManeuverId: 'morsure' }, 'Attaque', 'action/attaquer');
     g().jetLancer('attaque');
     banc.setState({ pendingAttack: { ...g().pendingAttack!, defenseEnv: { parade: [], esquive: [] }, result: {
       hit: true, attackerRoll: 33, netSL: 1, location: 'corps', damage: 5, woundsLost: 3, critical: false, advantageTo: null,
@@ -256,7 +256,7 @@ describe('mise hors de combat automatique (`autoKill`, LDB 16 l.113) : l’aprè
     (h as { fate?: number }).fate = 0;
     const res = { hit: true, autoKill: true, attackerRoll: 20, netSL: 2, location: 'corps', damage: 5, woundsLost: 3, critical: false,
       advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST } as unknown as AttackResult;
-    applyAttackResult(g, banc.setState, e, h, e.weapons[0], res, { suite: { restitution: { prevActed: false }, manoeuvre: { kind: 'morsure' }, enchainement: { mode: 'aucun' } } });
+    applyAttackResult(g, banc.setState, e, h, e.weapons[0], res, { suite: { restitution: { prevActed: false }, manoeuvre: { id: 'morsure' }, enchainement: { mode: 'aucun' } } });
     expect(g().battle!.combatants.find((c) => c.id === 'h')!.wounds.current, 'la cible est mise hors de combat').toBe(0);
     expect(g().battle!.acted, 'frappe GRATUITE : la suite rend l’Action consommée par la mort-auto').toBe(false);
   });
@@ -301,7 +301,7 @@ describe('Piétinement d’un plus grand : le balayage suit, l’Action rendue �
       banc.setState({ battle, mode: 'battle', scene: testScene(), party: [h], pendingCascade: null, suspendedCascades: [], pendingLogQueue: [], journal: [],
         pendingCleave: null,
         net: { ...g().net, mode: 'local', mySeat: 0, gmSeat: undefined, ownership: {} },
-        pendingAttack: { attackerId: 'h', targetId: 'e1', location: null, result: pietinement, freeKind: 'pietinement', weapon: freeAttackWeapon(attaqueNaturelle([], 'pietinement')!) } } as never);
+        pendingAttack: { attackerId: 'h', targetId: 'e1', location: null, result: pietinement, freeManeuverId: 'pietinement', weapon: freeAttackWeapon(attaqueNaturelle([], 'pietinement')!) } } as never);
       let restitutions = 0;
       const unsub = banc.subscribe((s, p) => { if (p.battle?.acted === true && s.battle?.acted === false) restitutions++; });
       try {
@@ -346,7 +346,7 @@ describe('Piétinement suspendu par une sauvegarde : la suite joue à la reprise
       banc.setState({ battle, mode: 'battle', scene: testScene(), party: [h], pendingCascade: null, suspendedCascades: [], pendingLogQueue: [], journal: [],
         pendingDefense: null, pendingCleave: null,
         net: { ...g().net, mode: 'local', mySeat: 0, gmSeat, ownership: {} },
-        pendingAttack: { attackerId: 'h', targetId: 'e1', location: null, result: pietinement, freeKind: 'pietinement', weapon: freeAttackWeapon(attaqueNaturelle([], 'pietinement')!) } } as never);
+        pendingAttack: { attackerId: 'h', targetId: 'e1', location: null, result: pietinement, freeManeuverId: 'pietinement', weapon: freeAttackWeapon(attaqueNaturelle([], 'pietinement')!) } } as never);
       let restitutions = 0;
       const unsub = banc.subscribe((s, p) => { if (p.battle?.acted === true && s.battle?.acted === false) restitutions++; });
       try {

@@ -14,6 +14,8 @@ import { FLOW_VERBS, type FlowKey } from './flowVerbs';
 import type { HostJet } from './slotsDeJet';
 import type { CascadeStep, PendingAttack, PendingCascade } from './pendings';
 import { fenetreDuJeu } from './combatAuto';
+import { rollCrewRole } from './shipManeuver';
+import { makeRNG } from '../engine/dice';
 import { CRIT_TABLE_IDS } from './combatFlow';
 import { tableStepDef } from './cascade';
 import { evaluateTest, type TestResult, cibleDuTest } from '../engine/tests';
@@ -87,7 +89,7 @@ const FENETRES_A_JET: Partial<Record<ModalKey, Fixture>> = {
     },
     flux: ['activite'],
   },
-  etalLot: { patch: { pendingEtalLot: { label: 'Étal', cible: 'land', participants: [{ id: 'q', label: 'Quantité', min: 1, max: 6, value: 4, interactive: true, result: null }] } } as Partial<Jeu>, flux: ['etalLot'] },
+  etalLot: { patch: { pendingEtalLot: { label: 'Étal', lot: { cible: 'land' }, participants: [{ id: 'q', label: 'Quantité', spec: { n: 1, sides: 6 }, value: 4, interactive: true, result: null }] } } as Partial<Jeu>, flux: ['etalLot'] },
   corruption: { patch: { pendingCorruption: { heroId: H.id, test: { ...TEST, skill: { id: 'calme' } }, roll: 30, target: 40, sl: drFixe(1), success: verdictFixe(true) } }, flux: ['corruption'] },
 };
 
@@ -223,6 +225,15 @@ describe('jetsEnVue — la classe des fenêtres à jet', () => {
     expect(manquants).toEqual([]);
   });
 
+  it('un rôle du Test d’équipage annonce avant son dé la cible sur laquelle il se jette (MDG 14 l.13)', () => {
+    const rang = { id: H.id, roleId: 'capitaine', essential: true, navigation: { id: 'navigation' }, contexte: 'equipage', cumul: true } as const;
+    const lue = (result: unknown) => jetsEnVue({ ...BASE, pendingShipManeuver: { shipId: 'nef', turnSteps: 0, participants: [{ ...rang, result }] } } as unknown as Jeu)[0].lignes[0];
+    const jete = rollCrewRole(H, rang.roleId, rang.navigation, makeRNG(1), true)!.result;
+    const [avant, apres] = [lue(null), lue(jete)].map((l) => (l.genre === 'test' ? l : null)!);
+    expect(avant.cible).toBeGreaterThan(0);
+    expect([avant.jet, avant.cible]).toEqual([null, apres.cible]);
+  });
+
   it('lot d’étal : chaque dé du lot se lit avec sa valeur', () => {
     const s = { ...BASE, ...(FENETRES_A_JET.etalLot!.patch as Partial<Jeu>) } as Jeu;
     expect(jetsEnVue(s)).toMatchObject([{ flux: 'etalLot', sorte: 'de', oppose: null, lignes: [{ genre: 'de', etat: 'revele', qui: null, de: 'Quantité', jet: { naturel: 4, total: 4, lecture: '4' } }] }]);
@@ -283,6 +294,12 @@ describe('jetsEnVue — la classe des fenêtres à jet', () => {
       { genre: 'test', qui: E.id, test: 'Corps à corps', cible: null, jet: null, etat: 'masque' },
       { genre: 'test', qui: H.id, test: 'Esquive', cible: null, jet: null, etat: 'aJouer' },
     ] }]);
+  });
+
+  it('au bilan, une ligne dit ce que son étape résolvait quand son Test ne le dit pas (MyEdO/game#7160)', () => {
+    const etape = (id: string, label: string): CascadeStep => ({ id, kind: 'testDeclenche', actorId: H.id, label: fixtureText(label), rollLabel: 'Résistance', difficulty: 'intermediaire', teste: RESISTANCE, target: 45, base: 45, result: jet(30, 45), committed: true });
+    const lignes = (cursor: number) => jetsEnVue({ ...BASE, pendingCascade: { ...cascade(etape('a', 'Plaie ouverte'), cursor), participants: [etape('a', 'Plaie ouverte'), etape('b', 'Infection')] } }).flatMap((v) => v.lignes).map((l) => l.objet);
+    expect([lignes(2), lignes(0)]).toEqual([['Plaie ouverte', 'Infection'], [undefined]]);
   });
 });
 

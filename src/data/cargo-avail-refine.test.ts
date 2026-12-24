@@ -1,7 +1,7 @@
 /** MDG 15 l.404-418 ; MSRC 13 l.69-78 */
 import { describe, it, expect } from 'vitest';
 import { rollSeasonalCargo, tableDesCargaisons } from '../engine/cargo';
-import { deFixe, deSelonLaPlage } from '../engine/dice.testkit';
+import { auxDes, deFixe, deSelonLaPlage } from '../engine/dice.testkit';
 import { deDeLaTableTiree, facesDuDe } from '../engine/tables';
 import { collectionDuCatalogue } from './schemas/catalogue/catalogue';
 import { schema } from './schemas/defs/cargaisons-aleatoires';
@@ -66,8 +66,8 @@ describe('cargaisons-aleatoires.json — tirage des colonnes du corpus', () => {
       const { voie, saison } = table;
       expect(tableDesCargaisons(voie, saison, cat).id).toBe(table.id);
       for (const rangée of table.entries) {
-        expect(rollSeasonalCargo(voie, saison, deFixe(rangée.min), cat).id, `${table.id} › ${rangée.min}`).toBe(rangée.id);
-        expect(rollSeasonalCargo(voie, saison, deFixe(rangée.max), cat).id, `${table.id} › ${rangée.max}`).toBe(rangée.id);
+        expect(rollSeasonalCargo(voie, saison, auxDes(deFixe(rangée.min)), cat).id, `${table.id} › ${rangée.min}`).toBe(rangée.id);
+        expect(rollSeasonalCargo(voie, saison, auxDes(deFixe(rangée.max)), cat).id, `${table.id} › ${rangée.max}`).toBe(rangée.id);
       }
     }
   });
@@ -77,7 +77,7 @@ describe('cargaisons-aleatoires.json — tirage des colonnes du corpus', () => {
     for (const table of collectionDuCatalogue('cargaisonsAleatoires', cat)) {
       const hautes: number[] = [];
       const rng = deSelonLaPlage((_min, max) => (hautes.push(max), max));
-      rollSeasonalCargo(table.voie, table.saison, rng, cat);
+      rollSeasonalCargo(table.voie, table.saison, auxDes(rng), cat);
       expect(hautes, table.id).toEqual([facesDuDe(deDeLaTableTiree(table))]);
     }
   });

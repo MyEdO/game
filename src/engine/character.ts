@@ -33,6 +33,8 @@ import {
 import { attachMutation, tablesDeCiblesDe } from './corruption';
 import { doterLePorteur } from './bourse';
 import { groupsFor } from './groups';
+import type { GameOp } from './ops';
+import type { PriseDOption } from './optionsDeCreation';
 import { magieMineureOuverte } from './grimoire';
 import { CharKey, CHAR_KEYS, Characteristics, Combatant, SkillInstance, TalentInstance, HeroDetails, type ItemInstance } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -68,7 +70,7 @@ import {
 import { dotationsDuHeros, resolveTrappingChoices, type ChoixDeDotation } from './trappingChoices';
 import { adresseDeCreation, type AdresseDeCreation } from './adresseDeCreation';
 import { appliquerAcquisitions, fortuneMax, resolveMax, careerSkillAdditions } from './talentEffects';
-import { applyStarOps, pettySpellQuotaFor } from './creation';
+import { appliquerLesOpsDeNaissance, pettySpellQuotaFor } from './creation';
 import { sizeFromTalents, type SizeCategory } from './size';
 import { skillCharKeyById } from './skills';
 import { cleDuTrait, facultatifsOfferts, traitsDuPorteur } from './statEntry';
@@ -412,7 +414,7 @@ export interface CreateHeroOptions extends ChoixDeCreation {
   /** Caractéristiques saisies manuellement (sinon `rollCharacteristics`). */
   manualChars?: Partial<Characteristics>;
   /** Signe astral choisi (ADE II) — `id` STABLE (≠ libellé) ; son `effect` (charMod / grantTalent) est
-   *  appliqué aux attributs de départ via applyStarOps. Absent = pas de signe. */
+   *  appliqué aux attributs de départ via appliquerLesOpsDeNaissance. Absent = pas de signe. */
   starId?: string;
   /** Les 5 Augmentations gratuites réparties sur les 3 Caractéristiques de carrière
    * (LDB 05 l.459). Défaut : 2/2/1 sur les 3 Caractéristiques du Niveau 1. */
@@ -428,6 +430,11 @@ export interface CreateHeroOptions extends ChoixDeCreation {
   progression?: Combatant['progression'];
   /** Langues d'espèce : chacune reçoit `points`. CRB 008 l.55 */
   langues?: { refs: readonly RefDesignee[]; points: number };
+  /** Les options de création prises, dont les Talents et les Caractéristiques s'octroient avant les Compétences ; le reste
+   *  se pose au héros assemblé (`appliquerLesOptions`). */
+  options?: readonly PriseDOption[];
+  /** Les points de Compétence des Carrières vécues avant celle du héros. HEPG 20 l.9 */
+  augmentationsVecues?: readonly { ref: RefDesignee; n: number }[];
   /** Dotations du Niveau suivant acquises à la création, par rang dans la liste du Niveau, chacune cochée. CRB 013 l.11-15 */
   dotationsDuNiveauSuivant?: readonly number[];
   /** PX bonus gagnés pendant la création (choix aléatoires acceptés, LDB 04/05). */
@@ -621,6 +628,13 @@ export function createHero(opts: CreateHeroOptions, cat: Catalogue = catalogueDu
   }, cat);
 }
 
+/** Les octrois de naissance d'un héros : son signe astral `starId`, puis la rangée choisie de chaque option prise, chacun ses
+ *  ops et l'adresse de leurs emplacements. ADE II 03 l.38 ; HEPG 19 l.23 */
+export const octroisDeNaissance = (starId: string | undefined, options: readonly PriseDOption[], cat: Catalogue): { ops: readonly GameOp[]; adresse: (k: number) => AdresseDeCreation }[] => [
+  { ops: entreeDe('stars', starId, cat)?.ops ?? [], adresse: adresseDeCreation.signe },
+  ...options.map(({ option, rangee }) => ({ ops: rangee.ops ?? [], adresse: (k: number) => adresseDeCreation.option(option.id, k) })),
+];
+
 /** Le héros de Niveau 1 des seuls choix posés `choix`, sans aucun dé : un choix absent reste vide. #7158 ; #6127 */
 export function heroDesChoix(choix: ChoixDuHeros, cat: Catalogue = catalogueDuProcessus()): Combatant {
   return batirLeHeros(choix, undefined, cat);
@@ -660,14 +674,14 @@ function batirLeHeros(opts: ChoixDuHeros, source: SourceDeChoix | undefined, cat
   const chosenTalent = opts.careerTalent ?? source?.talentDeCarriere(acquis);
   if (chosenTalent) addTalentRef(chosenTalent);
 
-  // Signe astral (ADE II 3) : effet appliqué AUX ATTRIBUTS DE DÉPART (±carac) + Talents octroyés,
+  // Signe astral (ADE II 3), options de création (HEPG 19, HEPG 20) : effet appliqué AUX ATTRIBUTS DE DÉPART (±carac) + Talents octroyés,
   // AVANT heroSoFar (careerSkillAdditions voit un « Maître artisan » du signe) et avant les effets
   // d'acquisition des Talents.
-  if (opts.starId) applyStarOps(opts.starId, chars, caracs, (ref, k) => {
-    const adresse = adresseDeCreation.signe(k);
+  for (const { ops, adresse: adresseDe } of octroisDeNaissance(opts.starId, opts.options ?? [], cat)) appliquerLesOpsDeNaissance(ops, chars, caracs, (ref, k) => {
+    const adresse = adresseDe(k);
     if (!source && ref.choix != null && !specChoices[adresse]) return; // ADE II 03 l.53 ; LDB 09 l.40 ; LDB 10 l.17
     addTalentRef(designer('talent', ref, specChoices[adresse], undefined, source?.prendre('specialisations', adresse), cat));
-  }, cat);
+  });
 
   const talents: TalentInstance[] = acquis.talents ?? [];
 
@@ -704,6 +718,7 @@ function batirLeHeros(opts: ChoixDuHeros, source: SourceDeChoix | undefined, cat
     addSkill(designee, i < espece.plus5.length ? 5 : 3);
   });
   for (const ref of opts.langues?.refs ?? []) addSkill(ref, opts.langues!.points);
+  for (const { ref, n } of opts.augmentationsVecues ?? []) addSkill(ref, n);
 
   const id = opts.id ?? opts.idNeuf('hero');
 

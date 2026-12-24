@@ -29,7 +29,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const mk = (id: string, { ag = 30, dex = 30, skills = [] }: { ag?: number; dex?: number; skills?: Combatant['skills'] } = {}) => (blessuresSurLeProfil({
   id, name: id, label: id, kind: 'heros',
   characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: ag, dexterite: dex, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-  wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], movement: 4, skills, talents: [],
+  wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], movement: 4, skills, talents: [], weapons: [],
   armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [],
 }) as unknown as Combatant);
 /** Un grimpeur d'Agilité `ag`, 5 Augmentations d'Athlétisme (LDB 12 l.195). */
@@ -235,6 +235,13 @@ describe('composerLeJet — au cœur 5e', () => {
     const surLeDR = [{ label: 'x' as never, dr: -1, famille: 'circonstance' as const }];
     const g = candidatsDuTest({ membres: groupe, etendu: true }, { characteristic: 'force' }, { difficulty: 'intermediaire', surLeDR: () => surLeDR }, CAT_5E)!;
     expect([g.propose, ...g.propose.aidants ?? []].map((l) => l.drComptes)).toEqual([-1, -1, -1]);
+  });
+
+  it('les lignes de DR d’une voie se prennent selon qui jette, meneur ou aidant (MyEdO/game#7489)', () => {
+    const DR = { a: 1, b: 2, c: 3 };
+    const surLeDR = (c: { id: string }) => [{ label: 'x' as never, dr: DR[c.id as keyof typeof DR], famille: 'circonstance' as const }];
+    const g = candidatsDuTest({ membres: groupe, etendu: true }, [{ test: { characteristic: 'force' }, surLeDR }], { difficulty: 'intermediaire' }, CAT_5E)!;
+    expect([g.propose, ...g.propose.aidants ?? []].map((l) => l.drComptes)).toEqual([1, 2, 3]);
   });
 });
 

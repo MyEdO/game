@@ -132,9 +132,9 @@ test('gatesSautees — sur un push documentaire, les gates sautées sont les sau
   assert.deepEqual(gatesSautees(['.claude/memory/x.md'], { gates, ecritLu: ECRIT_LU }), sautables)
 })
 
-test('gatesDeLaTete — les gates nommées du job de branche et la suite, toutes de la file sauf `raw:reconcile`, que `docs:build` y joue', () => {
-  assert.deepEqual([...deLaTete].sort(), ['deps:unused', 'livraison:plage', 'raw:check-code-refs', 'raw:reconcile', 'test', 'test:corpus', 'test:raw', 'typecheck'])
-  assert.deepEqual([...deLaTete].filter((nom) => !gates.some((g) => g.nom === nom)), ['raw:reconcile'])
+test('gatesDeLaTete — les gates nommées du job de branche et la suite, toutes des gates de la file sauf `raw:reconcile`, que `docs:build` y joue, et `migrations:replay`, hors du rejeu local', () => {
+  assert.deepEqual([...deLaTete].sort(), ['deps:unused', 'livraison:plage', 'migrations:replay', 'raw:check-code-refs', 'raw:reconcile', 'test', 'test:corpus', 'test:raw', 'typecheck'])
+  assert.deepEqual([...deLaTete].filter((nom) => !gates.some((g) => g.nom === nom)).sort(), ['migrations:replay', 'raw:reconcile'])
 })
 
 test('arbreDeLaTete — un commit de file à l’arbre de la tête de la PR, et lui seul (#5041)', () => {

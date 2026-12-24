@@ -707,7 +707,8 @@ export function candidatsDuTest(
     const declaree = voie.difficulty ?? ligne.difficulty;
     const difficulty = typeof declaree === 'function' ? declaree(actor) : declaree;
     const sources = [...(ligne.sources?.(actor) ?? []), ...(voie.sources ?? [])];
-    const surLeDR = ligne.surLeDR?.(actor) ?? [];
+    const surLeDRDe = (c: Combatant) => [...(ligne.surLeDR?.(c) ?? []), ...(voie.surLeDR?.(c) ?? [])];
+    const surLeDR = surLeDRDe(actor);
     const fondues = lignes(actor);
     const { test } = voie;
     const sujet = { skill: test.skill, characteristic: test.characteristic, sense: ligne.sense, modificateurs: ligne.modificateurs, contexte: ligne.contexte, menace: ligne.menace, vsGroups: ligne.vsGroups, vsStatus: ligne.vsStatus, monde: ligne.monde };
@@ -728,7 +729,7 @@ export function candidatsDuTest(
         }),
         ...(surLaCible.length ? { surLaCible } : {}),
         ...(sources.length ? { sources } : {}),
-        ...(surLeDR.length ? { surLeDR: [...surLeDR] } : {}),
+        ...(surLeDR.length ? { surLeDR } : {}),
         ...(ligne.pont !== undefined ? { pont: ligne.pont } : {}),
         whenHolds: ligne.whenHolds,
       }, cat);
@@ -749,9 +750,10 @@ export function candidatsDuTest(
     const aidants = support && etendu && !soutienDuMeneurEtendu(support) ? retenables.filter((id) => !employes.includes(id)).map((id) => {
       const aidant = garanti([...(groupe.soutiens?.(actor, test) ?? membres)].find((c) => c.id === id), id, 'aidant du Test étendu');
       const siennes = ligne.sources?.(aidant) ?? [];
+      const sesDR = surLeDRDe(aidant);
       return { id, ...cibleMesuree(rollStep({
         actor: aidant, test: sujet, difficulty, whenHolds: ligne.whenHolds, ...(siennes.length ? { sources: siennes } : {}),
-        ...(surLaCible.length ? { surLaCible } : {}), ...(surLeDR.length ? { surLeDR: [...surLeDR] } : {}),
+        ...(surLaCible.length ? { surLaCible } : {}), ...(sesDR.length ? { surLeDR: sesDR } : {}),
       }, cat)) };
     }) : [];
     return {
@@ -1054,7 +1056,7 @@ export type BandPorteur = BandPorteurBase & (
   /** Ligne du jet — le porteur NOMME ce qu'il teste (`test`) ou pose sa valeur (`valeur`). Omise sur
    *  une rangée à jet, la porte REFUSE : elle jouerait sur une valeur de 0 (#1657 B3-3). */
   | { actor: Combatant; monde?: never; ligne?: BandLigne }
-  | { monde: true; actor?: never; ligne: LigneMonde }
+  | { monde: PorteurDuMonde; actor?: never; ligne: LigneMonde }
 );
 interface BandPorteurBase {
   /** Difficulté de CETTE rangée, quand elle diverge de celle de la bande (allègement porté par un
@@ -1078,7 +1080,7 @@ function bandRow(p: BandPorteur, difficulty: Difficulty, cat: Catalogue): BatchP
   const diff = p.difficulty ?? difficulty;
   const test = p.ligne?.test;
   const teste = designeDuSujet(test);
-  const id = p.monde ? WORLD_STEP_OWNER : p.actor.id;
+  const id = p.monde === undefined ? p.actor.id : WORLD_STEP_OWNER;
   if (!teste) return refusSansSujet(`rangée « ${id} »`);
   const label = p.label ?? testSkillLabel(test ?? {}, cat);
   const menace = p.menace ?? (test && 'menace' in test ? test.menace : undefined);
@@ -1088,6 +1090,7 @@ function bandRow(p: BandPorteur, difficulty: Difficulty, cat: Catalogue): BatchP
     interactive: true,
     difficulty: diff,
     ...rollStep({ ...(p.ligne ?? {}), test: { ...test, menace }, actor: p.actor, difficulty: diff } as RollLineSpec, cat),
+    ...(p.monde === undefined ? {} : { porteurDuMonde: p.monde }),
     ...(label ? { label } : {}),
     ...(menace ? { menace } : {}),
     teste,
@@ -1420,7 +1423,7 @@ export type MonoSpec = (MonoBase & (
     /** `teste` : ce que teste la ligne montée, qui ne le porte pas (#4848). */
     | { montee: LigneMontee; ligne?: never; teste: TestDesigne }
   ))
-  | ({ monde: true; actor?: never; montee?: never } & (
+  | ({ monde: PorteurDuMonde; actor?: never; montee?: never } & (
     | { ligne: LigneMonde; teste?: never }
     /** `teste` : la Puissance d'une armée, qu'aucun sujet de donnée ne nomme, à sa valeur POSÉE (ADE II 08 l.120). */
     | { ligne: Omit<LigneMonde, 'test'>; teste: { puissance: true } }
@@ -1435,6 +1438,9 @@ export type MonoSpec = (MonoBase & (
     test: SujetDuJet | readonly VoieDuTest[] | ((actor: Combatant) => SujetDuJet | readonly VoieDuTest[]);
     groupe: GroupeDuTest; ligne?: Omit<LigneDuGroupe, 'difficulty'>; rollLabel?: never; actor?: never; monde?: never; montee?: never; teste?: never;
   });
+
+/** Le nom d'un porteur MONDE, que rien d'autre ne porte faute de fiche : un navire, une armée, l'équipage (`CascadeStep.porteurDuMonde`). */
+type PorteurDuMonde = string;
 
 /** LIGNE d'un porteur MONDE (`MonoSpec.monde`) : la valeur est POSÉE, il n'existe aucun acteur dont la
  *  dériver ; elle nomme son `test` (#4848). Sans acteur, la décomposition est exacte par construction (`engine/skills.ts`
@@ -1456,13 +1462,14 @@ type LigneMonde = Omit<Extract<BandLigne, { valeur: number }>, 'valeurEtrangere'
  */
 export function monoStep(spec: MonoSpec, cat: Catalogue = catalogueDuProcessus()): BuiltCascadeStep | undefined {
   if ('groupe' in spec) return etapeDuGroupe(spec, cat);
-  const actor = spec.monde ? undefined : spec.actor;
+  const actor = spec.monde === undefined ? spec.actor : undefined;
   const sujet = spec.ligne && 'test' in spec.ligne ? spec.ligne.test : undefined;
   const teste = spec.teste ?? designeDuSujet(sujet);
   if (!teste) return refusSansSujet(`mono « ${spec.id} » (${spec.kind})`);
   const menace = spec.menace ?? (sujet && 'menace' in sujet ? sujet.menace : undefined);
+  const contexte = spec.contexte ?? (sujet && 'contexte' in sujet ? sujet.contexte : undefined) ?? (spec.meta?.opposed ? 'oppose' : undefined);
   const parts = spec.montee
-    ?? rollStep({ ...(spec.ligne ?? {}), test: { ...sujet, ...contexteDuJet({ ...spec, menace }) }, actor, difficulty: spec.difficulty } as RollLineSpec, cat);
+    ?? rollStep({ ...(spec.ligne ?? {}), test: { ...sujet, ...contexteDuJet({ ...spec, contexte, menace }) }, actor, difficulty: spec.difficulty } as RollLineSpec, cat);
   if (!Number.isFinite(parts.target)) {
     refusePorte(`mono « ${spec.id} » (${spec.kind}) : cible non calculable pour « ${actor?.label ?? WORLD_STEP_OWNER} » `
       + '— l\'étape serait un pur affichage, validé sans qu\'aucun dé ne tombe. Aucun jet ouvert.');
@@ -1477,14 +1484,14 @@ export function monoStep(spec: MonoSpec, cat: Catalogue = catalogueDuProcessus()
     kind: spec.kind,
     label: spec.label,
     ...(spec.icon ? { icon: spec.icon } : {}),
-    ...(actor ? { actorId: actor.id } : { worldOwner: true }),
+    ...(actor ? { actorId: actor.id } : { worldOwner: true, porteurDuMonde: spec.monde }),
     difficulty: spec.difficulty,
     rollLabel: spec.rollLabel ?? testSkillLabel(sujet ?? {}, cat) ?? spec.label,
     teste,
     ...parts,
     result: parts.result ?? null,
     ...(menace ? { menace } : {}),
-    ...(spec.contexte ? { contexte: spec.contexte } : {}),
+    ...(contexte ? { contexte } : {}),
     ...(spec.domaine ? { domaine: spec.domaine } : {}),
     ...(spec.requireSL ? { requireSL: spec.requireSL } : {}),
     ...(spec.cadreDuTest ? { cadreDuTest: spec.cadreDuTest } : {}),
@@ -1680,6 +1687,9 @@ export type DeuxDes = readonly [CascadeDeResult, CascadeDeResult];
  *  doublée (table `politiquesDeGarde`) ; sans entrée, `plusHaut`. */
 export type PolitiqueDeGarde = (get: Get, etape: TableSpec, jets: DeuxJets) => 0 | 1;
 
+/** La garde que la règle impose, lue sur les seuls dés naturels des deux jets. */
+export type GardeImposee = (get: Get, etape: unknown, jets: readonly [{ roll: number }, { roll: number }]) => 0 | 1;
+
 /** La politique par défaut : le dé naturel le plus haut, le premier à égalité. */
 export const plusHaut = (_get: Get, _etape: unknown, [a, b]: readonly [{ roll: number }, { roll: number }]): 0 | 1 => (b.roll > a.roll ? 1 : 0);
 
@@ -1694,14 +1704,14 @@ export const plusBas = (_get: Get, _etape: unknown, [a, b]: readonly [{ roll: nu
  * (`TABLES.appliers`) insère l'étape doublée déjà tirée au jet gardé. Un `forcedRoll` déjà présent au montage : pas de
  * garde, l'étape doublée telle quelle. MSRC 17 l.307 ; CRB 021 l.141 ; CRB 086 l.304 ; ADE II 04 l.248
  */
-export function gardeDeDeuxJets(get: Get, etape: TableSpec | DieStepSpec, choisit: string, { impose, inverse = false }: { impose?: PolitiqueDeGarde; inverse?: boolean } = {}): BuiltCascadeStep | undefined {
+export function gardeDeDeuxJets(get: Get, etape: TableSpec | DieStepSpec, choisit: string, { impose, inverse = false }: { impose?: GardeImposee; inverse?: boolean } = {}): BuiltCascadeStep | undefined {
   if ('spec' in etape) {
     const pose = dieStep(etape);
     if (!pose?.de || etape.forcedRoll != null) return pose;
     const de = pose.de;
     const rng = battleRng();
     const jets: DeuxDes = [roulerDe(de, de.spec, rng), roulerDe(de, de.spec, rng)];
-    return etapeDeGarde(etape, choisit, jets.map((j) => t('step.jetDeGarde', { roll: j.roll, ligne: String(j.total) })), plusHaut(get, etape, jets), { etape, jets });
+    return etapeDeGarde(etape, choisit, jets.map((j) => t('step.jetDeGarde', { roll: j.roll, ligne: String(j.total) })), (impose ?? plusHaut)(get, etape, jets), { etape, jets }, !!impose);
   }
   if (etape.table.forcedRoll != null) return tableStep(etape);
   const rng = battleRng();
@@ -1709,16 +1719,15 @@ export function gardeDeDeuxJets(get: Get, etape: TableSpec | DieStepSpec, choisi
   const jets: DeuxJets = [premier, rollTableStep(inverse ? { ...etape.table, forcedRoll: reverseRoll(premier.roll) } : etape.table, rng, { get })];
   const garde = (impose ?? tablesPosees().politiquesDeGarde[etape.kind] ?? plusHaut)(get, etape, jets);
   const options = jets.map((j) => t('step.jetDeGarde', { roll: j.roll, ligne: j.lines[0] ?? j.id }));
-  const choix = etapeDeGarde(etape, choisit, options, garde, { etape, jets });
-  // eslint-disable-next-line murs/marques -- #6968 : porte de garde du seam — la garde imposée naît tranchée (patron `monoStep` `issues`).
-  return impose && choix ? ({ ...choix, chosen: String(garde) } as BuiltCascadeStep) : choix;
+  return etapeDeGarde(etape, choisit, options, garde, { etape, jets }, !!impose);
 }
 
-/** L'étape de CHOIX d'une garde : les deux jets en options, `garde` par défaut, la charge pour l'applicateur. */
+/** L'étape de CHOIX d'une garde : les deux jets en options, `garde` par défaut, ou née tranchée quand la règle
+ *  l'impose (`imposee`), la charge pour l'applicateur. */
 function etapeDeGarde(
-  etape: TableSpec | DieStepSpec, choisit: string, options: readonly PlayerText[], garde: 0 | 1, deuxJets: PendingDeuxJets,
+  etape: TableSpec | DieStepSpec, choisit: string, options: readonly PlayerText[], garde: 0 | 1, deuxJets: PendingDeuxJets, imposee: boolean,
 ): BuiltCascadeStep | undefined {
-  return choiceStep({
+  const choix = choiceStep({
     id: `${etape.id}-${DEUX_JETS}`,
     kind: DEUX_JETS,
     label: stepDetail(etape.label, t('step.deuxJets')),
@@ -1729,6 +1738,8 @@ function etapeDeGarde(
     deuxJets,
     ...(etape.meta?.differeLaSuite ? { meta: { differeLaSuite: true } } : {}),
   });
+  // eslint-disable-next-line murs/marques -- #6968 : porte de garde du seam — la garde imposée naît tranchée (patron `monoStep` `issues`).
+  return imposee && choix ? ({ ...choix, chosen: String(garde) } as BuiltCascadeStep) : choix;
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */

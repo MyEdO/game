@@ -235,7 +235,7 @@ describe('l’éditeur montre un cadre de la carte à la fois, le monde ou une v
   });
 
   it('en ville, la sortie de mer d’un lieu que la piste rejoint aussi désigne ce lieu au pointeur : sélectionnée, et bout de l’outil Chemin (MyEdO/game#7300)', () => {
-    const parMer: WorldMap = { ...A_VILLE, routes: [...A_VILLE.routes, { id: 'mer', a: { id: lieuDeTest('docks') }, b: { id: lieuDeTest('bourg') }, km: 30, modes: ['navire'], sea: true }] };
+    const parMer: WorldMap = { ...A_VILLE, routes: [...A_VILLE.routes, { id: 'mer', a: { id: lieuDeTest('docks') }, b: { id: lieuDeTest('bourg') }, km: 30, modes: ['navire'], voie: { id: 'maritime' } }] };
     const enVille = jouer(ouvrirLEdition({ scenes: [emptyScene('bourg', 6, 6)], narratif: emptyNarratif(), worldMap: parMer } as ProjetDEdition, { duDepot: false }), { geste: 'document', document: 'carte' }, { geste: 'cadreMontre', cadre: ALTDORF });
     const sortie = planDuCadre(parMer, ALTDORF, parMer, () => undefined, enVille.catalogue).noeuds.find((n) => n.id === 'bourg/mer')!;
     const tiree = jouer(enVille, { geste: 'outil', outil: { mode: 'chemin' } }, { geste: 'appui', point: pt(sortie.pos.x, sortie.pos.y) }, { geste: 'relache', point: pt(50, 50) });

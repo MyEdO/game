@@ -221,6 +221,9 @@
           "4e/creation#origines-des-hauts-elfes--hepg-21-à-25",
           "4e/creation#être-un-haut-elfe--hepg-16-à-20",
           "4e/creation#danse-de-lépée--hepg-30"
+        ],
+        "dites": [
+          "4e/creation#options-de-création--longue-barbe-sang-daenarion-elfe-ancien"
         ]
       },
       {
@@ -1046,7 +1049,12 @@
           "4e/magie#sorcellerie-domaine-hors-collège",
           "5e/magie#lore-of-hedgecraft--attribut-ingrédients-et-sorts",
           "5e/magie#lore-of-witchcraft--attribut-ingrédients-et-sorts",
+          "5e/magie#lore-of-nurgle--attribut-et-sorts",
           "4e/magie#sorcellerie-des-campagnes--rm-48-ade3-56"
+        ],
+        "dites": [
+          "5e/magie#lore-of-slaanesh--attribut-et-sorts",
+          "5e/magie#lore-of-tzeentch--attribut-et-sorts"
         ]
       },
       {
@@ -1753,12 +1761,33 @@
           "5e/social#entertain-perform-play--donner-un-spectacle",
           "5e/social#gossip-and-rumours--répandre-une-rumeur",
           "4e/contacts#un-lieu-et-son-statut--gmb-33"
+        ],
+        "dites": [
+          "4e/psychologie#laccueil-dun-lieu-selon-le-statut-we-dont-serve-your-kind"
         ]
       },
       {
         "titre": "Mener une intrigue",
         "sections": [
-          "4e/contacts#mener-une-intrigue--hepg-51-52"
+          "4e/contacts#mener-une-intrigue--hepg-51-52",
+          "4e/intrigue#suivre-la-réputation-tracking-reputation",
+          "4e/intrigue#activités-dintrigue-cast-aspersions-repair-reputation",
+          "4e/intrigue#intrigue-et-commerce-intrigue-and-trade"
+        ],
+        "dites": [
+          "4e/intrigue#amorcer-une-intrigue-instigating-intrigue",
+          "4e/intrigue#idée-à-défendre-et-adhésion-de-la-cible-agenda",
+          "4e/intrigue#complexité-the-complexity-of-intrigue",
+          "4e/intrigue#tactiques-de-persuasion-the-tactics-of-persuasion",
+          "4e/intrigue#leviers-exercising-leverage",
+          "4e/intrigue#découvrir-un-levier-discovering-leverage",
+          "4e/intrigue#cadres-sociaux-social-arenas",
+          "4e/intrigue#test-de-persuasion-et-activité-intrigue-the-persuasion-test",
+          "4e/intrigue#développement-de-lintrigue-intrigue-development-table",
+          "4e/intrigue#sonder-la-cible-target-suspects-table",
+          "4e/intrigue#conclusion-et-démasquage-is-the-intrigue-concluded",
+          "4e/intrigue#complications-complication-table",
+          "4e/intrigue#pnj-dune-intrigue-intriguing-npcs"
         ]
       },
       {
@@ -1951,6 +1980,9 @@
         "titre": "Les sièges",
         "sections": [
           "4e/combat#aa--structures-et-armes-de-siège"
+        ],
+        "dites": [
+          "4e/combat#eerc--préparer-une-ville-à-un-siège"
         ]
       },
       {

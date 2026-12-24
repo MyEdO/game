@@ -21,11 +21,11 @@ const NAVIRE: Omit<VehicleData, 'id'> & { id: string } = {
   label: 'Voilier d’essai',
   icon: 'voyage/navire-a-voile',
   source: { book: 'mer-des-griffes', page: 93 },
-  hull: { char: { endurance: 45, B: 50 }, bodyShape: 'vehicule', propulsion: 'maritime', footprint: 3 },
+  hull: { char: { endurance: 45, B: 50 }, bodyShape: 'vehicule', footprint: 3 }, voies: [{ voie: { id: 'maritime' } }],
   ship: {
     crew: 15, manoeuvre: 0, lengthM: 25, capacity: 300,
-    sail: { m: 5, crew: 8, spec: 'cogue' }, traits: [],
-  },
+    traits: [],
+  }, propulsions: [{ propulsion: { id: 'voile' }, m: 5, crew: 8, spec: 'cogue' }],
 };
 
 const USURE: SeaEventDef = {
@@ -70,7 +70,7 @@ function jouerUnJourDUsure(current: number) {
   return { get, set };
 }
 
-describe('Usure du voyage (MDG 15 l.200)', () => {
+describe('Usure du voyage (MDG 15 l.159)', () => {
   it('ne compte que les Blessures effectivement perdues, même si le dé dépasse la coque restante', () => {
     const { get } = jouerUnJourDUsure(1);
     expect(get().vessel).toMatchObject({ usure: 1, wounds: { current: 0, max: 50 } });

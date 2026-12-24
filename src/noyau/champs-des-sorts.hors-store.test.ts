@@ -48,7 +48,7 @@ const DEPART_ET_ARRIVEE = fixture('depart-et-arrivee', bond({ surLesEngages: { d
 const APPEL = fixture('appel', suite(ops('caster', { op: 'summon', creature: { id: 'squelette' }, count: { sum: [1, { sl: true }] }, countPerSL: { every: 2, amount: 1, de: 'option' }, etats: ['a-terre'], camp: 'lanceur' })), SOI);
 const APPEL_DEBOUT = fixture('appel-debout', suite(ops('caster', { op: 'summon', creature: { id: 'squelette' }, count: 1, camp: 'lanceur' })), SOI);
 const COCON = fixture('cocon', suite(ops('target', { op: 'sansDefense' })), TROIS_ROUNDS);
-const CLARTE = fixture('clarte', suite({ kind: 'test', test: { skill: { id: 'focalisation', spec: 'lumiere' }, difficulty: 'tresDifficile', testePar: 'caster' },
+const CLARTE = fixture('clarte', suite({ kind: 'test', test: { skill: { id: 'focalisation', spec: 'lumiere' }, difficulty: 'tresDifficile', jeteur: 'auteur' },
   reussite: ops('target', { op: 'condition', id: { id: 'aveugle' } }), echec: ops('target', { op: 'condition', id: { id: 'sonne' } }) }, ops('target', { op: 'condition', id: { id: 'extenue' } })));
 const SOBRE = fixture('sobre', suite(ops('target', { op: 'retirerLIvresse' })));
 const TREPAS = fixture('trepas', suite({ kind: 'si', condition: A_ZERO, alors: ops('target', { op: 'kill' }, CONSACRE) }));
@@ -177,7 +177,7 @@ describe.each(COEURS)('cible sans défense (`sansDefense`), cœur %s : CRB 036 l
   });
 });
 
-describe.each(COEURS)('Test du lanceur (`testePar`), cœur %s : CRB 071 l.408', (coeur) => {
+describe.each(COEURS)('Test du lanceur (`jeteur`), cœur %s : CRB 071 l.408', (coeur) => {
   const duo = (fm: number) => combat(coeur, [pion('mage', 'heros', 0, { characteristics: { 'force-mentale': fm } as never }), pion('ami', 'heros', 3)]);
   it.each([[1, 'aveugle'], [100, 'sonne']] as const)('dé %i : la fenêtre est au lanceur, la branche et la suite à la cible', (de, etat) => {
     const banc = duo(80);

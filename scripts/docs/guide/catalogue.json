@@ -64,14 +64,10 @@
     "tables": {
       "Événements à bord": ["seaBoardEvents"],
       "Événements au port": ["seaPortEvents"],
-      "Voyage rapide en mer": ["seaFastVoyage"],
-      "Critique de navire, cargaison": ["shipCriticalsCargaison"],
-      "Critique de navire, gréement": ["shipCriticalsGreement"],
-      "Critique de navire, coque": ["shipCriticalsCoque"],
-      "Critique de navire, avirons": ["shipCriticalsAvirons"],
-      "Critique de navire, équipements": ["shipCriticalsEquipements"]
+      "Voyage rapide en mer": ["seaFastVoyage"]
     },
     "lue": true
   },
+  {"titre": "Critiques de navire", "nom": "Table", "de": ["critiquesDeCoque"], "rangees": "rangeesDeCritiqueDeCoque", "lue": true},
   {"titre": "Événements et découvertes", "nom": "Table", "de": ["effectTables"], "rangees": "effectTableRows", "lue": true}
 ]

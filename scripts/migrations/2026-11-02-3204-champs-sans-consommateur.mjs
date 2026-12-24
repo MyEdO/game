@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { serializeDataset } from '../../src/data/schemas/serialize.ts';
 
 const retraits = {
-  'localisation.json': (doc) => [doc.navire, doc['navire-fluvial']].map((v) => [v, 'rigs']),
+  'localisation.json': (doc) => [doc.navire, doc['navire-fluvial']].filter(Boolean).map((v) => [v, 'rigs']),
   'weaponGroups.json': (doc) => doc.map((v) => [v, 'forme']),
   'weather.json': (doc) => [[doc, 'physicalTestCharsSource']],
   'donnees.manifest.json': (doc) => doc.rubriques.map((v) => [v, 'id']),

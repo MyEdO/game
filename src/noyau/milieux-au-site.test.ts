@@ -9,13 +9,13 @@ import { describe, expect, it } from 'vitest';
 import { milieuxAuSite } from './milieuxDeLaCarte';
 import { carteEcrite, enVille, type WorldMap } from './worldMap';
 import { decorSchema, type ZoneDeCarte } from '../data/schemas/grammaire/decor';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, NAVIGATION_DE_TEST } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { CONIFERES, FORET, LIVRE_DES_MILIEUX, PRAIRIE, QUARTIER, VILLE } from '../engine/milieuxDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 const MOTIFS: Record<string, string> = { [CONIFERES]: 'vegetation/sapin', [FORET]: 'vegetation/feuillu', [QUARTIER]: 'eau/mer' };
-const CAT = catalogueDeTest({ 'milieux.json': LIVRE_DES_MILIEUX['milieux.json'].map((m) => ({ ...m, ...(MOTIFS[m.id] && { motif: MOTIFS[m.id] }), ...(m.id === VILLE && { voie: 'fluvial' }), ...(m.id === QUARTIER && { voie: 'maritime' }) })) } as never); // motifs posés sur les milieux de la fixture
+const CAT = catalogueDeTest({ ...NAVIGATION_DE_TEST, 'milieux.json': LIVRE_DES_MILIEUX['milieux.json'].map((m) => ({ ...m, ...(MOTIFS[m.id] && { motif: MOTIFS[m.id] }), ...(m.id === VILLE && { voie: { id: 'fluvial' } }), ...(m.id === QUARTIER && { voie: { id: 'maritime' } }) })) } as never); // motifs posés sur les milieux de la fixture
 
 const maison = { maison: 'fixture' };
 const zone = (id: string, motif: ZoneDeCarte['motif'], [x0, x1]: [number, number], [y0, y1]: [number, number] = [0, 40], milieu?: typeof FORET) => ({
@@ -92,19 +92,19 @@ describe('les milieux d’une route (`milieuxAuSite`)', () => {
   it('une route de mer se lit par la mer, pas à travers la côte', () => {
     const cotiere = carteEcrite({
       id: 'carte', label: 'Carte', places: [lieu('port', 10, undefined, 50), lieu('anse', 90, undefined, 50)],
-      routes: [route('cabotage', 'port', 'anse', { sea: true, modes: ['navire'] }), route('corniche', 'port', 'anse')],
+      routes: [route('cabotage', 'port', 'anse', { voie: { id: 'maritime' }, modes: ['navire'] }), route('corniche', 'port', 'anse')],
       decor: { poses: [], traces: [], zones: [zone('mer', 'eau/mer', [0, 100], [20, 100]), zone('cap', 'vegetation/feuillu', [40, 60], [0, 60])] },
     });
     expect([surLaRoute('cabotage', cotiere), surLaRoute('corniche', cotiere)]).toEqual([[QUARTIER], [QUARTIER, FORET]]);
   });
 });
 
-describe('l’eau d’une route (`MapRoute.river`, `MapRoute.sea`)', () => {
+describe('l’eau d’une route (`MapRoute.voie`)', () => {
   it('la route et ses deux bouts portent le milieu de sa voie, en plus de leur terre déclarée ou dessinée ; une route de terre, aucun', () => {
     const [bois, rive] = [{ id: 'bois', label: 'Bois', milieux: [FORET], provenanceDesMilieux: maison }, { region: { id: 'bois' } }];
     const c = carteEcrite({
       id: 'carte', label: 'Carte', regions: [bois], places: [lieu('amont', 5, 'bois'), lieu('aval', 15), lieu('port', 90)],
-      routes: [route('descente', 'amont', 'aval', { river: true, ...rive }), route('chemin', 'amont', 'aval', rive), route('cabotage', 'aval', 'port', { sea: true })],
+      routes: [route('descente', 'amont', 'aval', { voie: { id: 'fluvial' }, ...rive }), route('chemin', 'amont', 'aval', rive), route('cabotage', 'aval', 'port', { voie: { id: 'maritime' } })],
       decor: { poses: [], traces: [], zones: [zone('pins', 'vegetation/sapin', [10, 30])] },
     });
     expect([surLaRoute('descente', c), surLaRoute('chemin', c), auLieu('amont', c)]).toEqual([[FORET, VILLE], [FORET], [FORET, VILLE]]);

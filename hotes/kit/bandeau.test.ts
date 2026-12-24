@@ -39,6 +39,8 @@ it('au-delà de quatre héros, serre toutes les cases sur deux rangées, leurs p
   expect(page.querySelectorAll('[data-place^="socle/case-"]')).toHaveLength(0);
   expect([...page.querySelectorAll('.cases-du-bandeau[data-defile] > .place > .case-du-heros > .buste')].map((b) => b.getAttribute('data-taille'))).toEqual(Array(5).fill('petit'));
   expect([...page.querySelectorAll<HTMLElement>('.case-du-heros .qui')].map((q) => q.dataset.bulle), 'un nom coupé se lit au survol').toEqual(['a', 'b', 'c', 'd', 'e']);
+  const mesures = [...poser(['Blasius Lindtmann-Hohenstein', 'b', 'c', 'd', 'e'].map((n) => heros(n, n, false))).querySelectorAll<HTMLElement>('.case-du-heros')].map((c) => [c.style.getPropertyValue('--signes'), c.style.getPropertyValue('--lettres')]);
+  expect(mesures.slice(0, 2), 'les signes du nom, et ceux de son plus long morceau insécable').toEqual([['28', '10'], ['1', '1']]);
 });
 
 it('dit les États d’un héros sur une ligne : le premier, puis le compte des autres, nommés au survol ; aux cases serrées, à la place de sa carrière', () => {

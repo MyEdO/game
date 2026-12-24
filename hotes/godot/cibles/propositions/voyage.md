@@ -202,7 +202,7 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
   le navire offre, « Pont » armée, la phrase du livre de la station tenue dessous.
 - Verbe : `affecterALaStation(crewId, station | null)` (`src/noyau/actionsDuNoyau.ts:405`, `src/noyau/shipCrew.ts:896`).
 - Règle montrée : les stations et leur effet lors d'un Critique de navire (MDG 13 l.714, l.730, l.751,
-  `src/data/ship-stations.json`, phrase verbatim) ; une station ne s'offre que si le navire la porte
+  `src/data/stations.json`, phrase verbatim) ; une station ne s'offre que si le navire la porte
   (`src/engine/shipCritical.ts:208`) : la Cogue offre le gréement, le pont et les avirons.
 - À valider : la station en panneau du héros choisi plutôt qu'en zone du navire ; le « Repos » comme un poste ;
   l'ancienne prose « Vigie, au nid-de-pie » nomme un lieu que la Cogue n'offre pas comme station.
@@ -328,7 +328,7 @@ Les phrases de récit sur les cartes des héros et sur l'image sont des exemples
   (état `meuble-chef-de-piece` de l'écran `tour-de-combat`) : Blessures, « Chargé 1 / 1 », Action, Avantage et médaillon de Détermination
   (`depenserLaDetermination`), « Quitter la pièce » ; plaques
   « Manœuvrer », « Bordée », « Attaque » ; conditionnelles « Recharger » (fermée, la pièce est chargée), « Diriger
-  l'équipe », « Chanson de marin » ; la pastille « Munition » ouverte sur « Approvisionner la pièce », deux cartes
+  l'équipe », « Chanson de marin » ; la pastille « Munition » ouverte sur « Choisir la munition », deux cartes
   et leur stock en soute.
 - Verbes : `servirLePoste(posteUid?)` (`:98`), `quitterLePoste()` (`:100`), `approvisionnerLaPiece(posteUid,
   ammoUid | null)` (`:317`), `manoeuvrerLeNavire` (`:110`) ; `src/noyau/combatSlice.ts:1222-1250`,
