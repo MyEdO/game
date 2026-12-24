@@ -15,6 +15,7 @@ import { evalCondition, type MagieEnLecture } from './flowCore';
 import { castBlockedBy, priestCult } from './magic';
 import { itemLabel, recomputeLoadout } from './items';
 import { loseWounds } from './conditions';
+import { capricesDe, type RuneReveillee } from './defautDeRune';
 import type { Applique } from './faits';
 
 /** Où et quand se juge la magie des objets d'un porteur. */
@@ -81,9 +82,10 @@ export function synchroniserLaMagieDesObjets(c: Combatant, ou: CirconstancesDeLa
   return change;
 }
 
-/** Un objet présent devant les Règles de l'Orgueil et de la Jalousie : où il est, et le nom de qui le porte. Deux exemplaires d'un
- *  même `uid` (un combattant et sa copie) sont le même objet, là où est le premier. */
-export interface ObjetPresent<L> { objet: ItemInstance; ou: L; porteur?: string }
+/** Un objet présent devant les Règles de l'Orgueil et de la Jalousie : où il est, le nom de qui le porte, et la Chance de qui
+ *  s'en sert. Deux exemplaires d'un même `uid` (un combattant et sa copie) sont le même objet, là où est le premier, à la
+ *  première Chance dite. */
+export interface ObjetPresent<L> { objet: ItemInstance; ou: L; porteur?: string; chance?: number }
 
 /** Le rang d'une rune ou d'un objet : sa minute de gravure, avant tout autre sans elle, puis l'ordre des identifiants. */
 type Rang = { le: number; uid: string };
@@ -92,54 +94,60 @@ const parAnciennete = (a: Rang, b: Rang): number => (a.le === b.le ? (a.uid < b.
 /** Juge les runes des objets `presents`, à `ecartMeters` l'un de l'autre, et écrit en place celles qui dorment. Orgueil : de deux
  *  objets voisins à la même combinaison de runes, seul le plus ancien agit, hors l'objet aux seules runes exemptes ; Jalousie,
  *  ensuite : d'une même rune maîtresse sur deux objets voisins, seule la plus ancienne agit. Un objet qu'une règle éteint n'en
- *  éteint aucun par elle. SEUL écrivain de `QualityInstance.rune.dort`. Rend les exemplaires changés et ce que le journal en dit.
- *  DPG 33 l.35-43 ; DPG 34 l.155 */
-export function jugerLesRunesVoisines<L>(presents: readonly ObjetPresent<L>[], ecartMeters: (a: L, b: L) => number, cat: Catalogue): { touches: Set<ItemInstance>; dits: EntreeDuJournal[] } {
-  const objets = new Map<string, ObjetPresent<L> & Rang & { exemplaires: ItemInstance[]; runes: { q: QualityInstance; data: NonNullable<Qualite['data']['rune']> }[] }>();
+ *  éteint aucun par elle, ni celui dont aucune rune n'agit, ni une rune qui n'agit pas, par son défaut capricieux (`capricesDe`,
+ *  `reveillees`) ; ce défaut ne se dit que d'une rune qu'aucune des deux règles n'endort. SEUL écrivain de `QualityInstance.rune.dort`. Rend les exemplaires changés et ce que le journal en dit.
+ *  DPG 33 l.35-43, l.60 ; DPG 34 l.155 */
+export function jugerLesRunesVoisines<L>(presents: readonly ObjetPresent<L>[], reveillees: readonly RuneReveillee[], ecartMeters: (a: L, b: L) => number, cat: Catalogue): { touches: Set<ItemInstance>; dits: EntreeDuJournal[] } {
+  const objets = new Map<string, ObjetPresent<L> & Rang & { exemplaires: ItemInstance[]; runes: { q: QualityInstance; i: number; data: NonNullable<Qualite['data']['rune']> }[] }>();
   for (const p of presents) {
     const vu = objets.get(p.objet.uid);
-    if (vu) { vu.exemplaires.push(p.objet); continue; }
+    if (vu) { vu.exemplaires.push(p.objet); vu.chance ??= p.chance; continue; }
     if (p.objet.destroyed) continue;
-    const runes = p.objet.qualities.flatMap((q) => { const data = entreeDe('qualities', q.id, cat)?.rune; return data ? [{ q, data }] : []; });
+    const runes = p.objet.qualities.flatMap((q, i) => { const data = entreeDe('qualities', q.id, cat)?.rune; return data ? [{ q, i, data }] : []; });
     if (runes.length) objets.set(p.objet.uid, { ...p, uid: p.objet.uid, exemplaires: [p.objet], runes, le: Math.max(...runes.map(({ q }) => q.rune?.le ?? -Infinity)) });
   }
   const touches = new Set<ItemInstance>();
   const dits: EntreeDuJournal[] = [];
-  if (objets.size < 2 && ![...objets.values()].some((o) => o.runes.some(({ q }) => q.rune?.dort))) return { touches, dits };
+  if (objets.size < 2 && ![...objets.values()].some((o) => o.runes.some(({ q }) => q.rune?.dort || q.rune?.defaut === 'capricieuse'))) return { touches, dits };
   const { voisinageMeters } = garanti(entreeDe('regles', 'runes-naines-regles', cat)?.runesNaines, 'runes-naines-regles', 'voisinage de deux objets runiques');
   const parUid = [...objets.values()];
-  /** Chaque candidat qu'un plus ancien de même `cle`, éveillé et voisin, endort. */
-  const endormis = <C extends Rang & { cle: string; objet: (typeof parUid)[number] }>(motif: SommeilDeRune['motif'], candidats: C[]): Map<C, SommeilDeRune> => {
+  const caprices = new Map(parUid.map((o) => [o, capricesDe(o.objet, o.chance ?? 0, reveillees, cat)]));
+  /** Chaque candidat qu'un plus ancien de même `cle`, qui agit et voisin, endort. */
+  const endormis = <C extends Rang & { cle: string; agit: boolean; objet: (typeof parUid)[number] }>(motif: SommeilDeRune['motif'], candidats: C[]): Map<C, SommeilDeRune> => {
     const dorment = new Map<C, SommeilDeRune>();
     const veillent = new Map<string, C[]>();
     for (const c of candidats.sort(parAnciennete)) {
       const aines = veillent.get(c.cle) ?? [];
       const aine = aines.find((a) => ecartMeters(a.objet.ou, c.objet.ou) <= voisinageMeters);
       if (aine) dorment.set(c, { motif, objet: itemLabel(aine.objet.objet, cat), ...(aine.objet.porteur === undefined ? {} : { porteur: aine.objet.porteur }) });
-      else veillent.set(c.cle, [...aines, c]);
+      else if (c.agit) veillent.set(c.cle, [...aines, c]);
     }
     return dorment;
   };
   const inertes = new Map([...endormis('orgueil', parUid.filter((o) => !o.runes.every(({ data }) => data.exempteDOrgueil))
-    .map((o) => ({ le: o.le, uid: o.uid, objet: o, cle: o.runes.map(({ q }) => refKey(q.id, q.arg)).sort().join('|') })))].map(([c, s]) => [c.objet, s]));
+    .map((o) => ({ le: o.le, uid: o.uid, objet: o, agit: o.runes.some(({ i }) => !caprices.get(o)![i]), cle: o.runes.map(({ q }) => refKey(q.id, q.arg)).sort().join('|') })))].map(([c, s]) => [c.objet, s]));
   const jalouses = new Map([...endormis('jalousie', parUid.filter((o) => !inertes.has(o)).flatMap((o) => o.runes.filter(({ data }) => data.majeure)
-    .map(({ q }) => ({ le: q.rune?.le ?? -Infinity, uid: o.uid, objet: o, cle: q.id }))))].map(([c, s]) => [`${c.uid}|${c.cle}`, s]));
+    .map(({ q, i }) => ({ le: q.rune?.le ?? -Infinity, uid: o.uid, objet: o, agit: !caprices.get(o)![i], cle: q.id }))))].map(([c, s]) => [`${c.uid}|${c.cle}`, s]));
   for (const o of parUid) {
-    const voulu = (id: string): SommeilDeRune | undefined => (entreeDe('qualities', id, cat)?.rune ? inertes.get(o) ?? jalouses.get(`${o.uid}|${id}`) : undefined);
+    const voulus = (it: ItemInstance): (SommeilDeRune | undefined)[] => {
+      const siens = it === o.objet ? caprices.get(o)! : capricesDe(it, o.chance ?? 0, reveillees, cat);
+      return it.qualities.map(({ id }, i) => (entreeDe('qualities', id, cat)?.rune ? inertes.get(o) ?? jalouses.get(`${o.uid}|${id}`) ?? siens[i] : undefined));
+    };
     const avant = o.runes.find(({ q }) => q.rune?.dort)?.q.rune?.dort;
-    const apres = o.runes.map(({ q }) => voulu(q.id)).find((s) => s);
+    const apres = voulus(o.objet).find((s) => s);
     for (const it of o.exemplaires) {
-      if (it.qualities.every((q) => memeSommeil(q.rune?.dort, voulu(q.id)))) continue;
-      it.qualities = it.qualities.map((q) => endormie(q, voulu(q.id)));
+      const siens = voulus(it);
+      if (it.qualities.every((q, i) => memeSommeil(q.rune?.dort, siens[i]))) continue;
+      it.qualities = it.qualities.map((q, i) => endormie(q, siens[i]));
       touches.add(it);
     }
-    if (avant?.motif !== apres?.motif && o.objet.identified !== false) dits.push({ sorte: 'sommeilDeRune', objet: dataLabel(itemLabel(o.objet, cat)), sommeil: apres ?? null });
+    if (avant?.motif !== apres?.motif && (apres || avant?.motif !== 'capricieuse') && o.objet.identified !== false) dits.push({ sorte: 'sommeilDeRune', objet: dataLabel(itemLabel(o.objet, cat)), sommeil: apres ?? null });
   }
   return { touches, dits };
 }
 
 const memeSommeil = (a: SommeilDeRune | undefined, b: SommeilDeRune | undefined): boolean =>
-  a?.motif === b?.motif && a?.objet === b?.objet && a?.porteur === b?.porteur;
+  a === b || JSON.stringify(a) === JSON.stringify(b);
 
 /** L'instance `q` au sommeil `sommeil`, éveillée sans lui. */
 function endormie(q: QualityInstance, sommeil: SommeilDeRune | undefined): QualityInstance {

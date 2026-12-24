@@ -15,6 +15,8 @@
  * IMPURES `delayed` (Bonnet de fou/Délice de Ranald/Belladone) sont PROGRAMMÉES (`scheduleDelayedOps`).
  */
 import type { EntreeDuJournal } from '../engine/journal';
+import { usageCapricieux } from '../engine/defautDeRune';
+import { depenserLaChance } from './corruptionFlow';
 import { revelerLesDefauts } from './defautsDeRune';
 import type { Combatant, ItemInstance, EffectSource } from '../engine/types';
 import {
@@ -138,6 +140,10 @@ export function consignerLaDose(s: EtatDeConsommation, hero: Combatant, item: It
   else if (item.trappingId && usageDeLObjet(item, objetDuNarratif(s.campaignNarratif, catalogueDu(s)), catalogueDu(s), vise)?.usage.dose === 'comptee') compterLaDose(hero, item.trappingId);
 }
 
+/** Prend à `porteur` le point de Chance d'un usage capricieux (`usageCapricieux`), une fois l'usage joué. DPG 33 l.60 */
+const payerLeCaprice = (get: Get, set: SetFn, porteur: Combatant): void =>
+  depenserLaChance(porteur, get, set, (depense) => { depense(); set(touchActors(get())); });
+
 /** PAIE l'usage de `item` `vise` par `hero`, PORTE UNIQUE de l'usage d'un objet : l'objet à `consumable`
  *  quitte son porteur sauf s'il lui reste (`usageConsommeLObjet`), une pièce récoltée pour les unités de son usage (`usageBrutDe`), son pouvoir entre en recharge et la dose de cet usage se
  *  consigne, puis ce que son usage déclenche joue (`utiliserLObjetPorte`). Rend ce que le porteur perd et les suites de
@@ -150,9 +156,12 @@ export function payerLUsage(get: Get, set: SetFn, hero: Combatant, item: ItemIns
     retirerLesUnites(hero, { [item.uid]: usageBrutDe(item, catalogueDu(s), vise)?.unites ?? unitesDeLObjet(item) }, perdu, { entite: entiteDAction('usage-objet')! }, catalogueDu(s));
   }
   const pouvoir = pouvoirDeLObjet(item, resoudre, catalogueDu(s));
+  const capricieux = !!pouvoir && usageCapricieux(item, pouvoir, s.gameTime);
   if (pouvoir) decharger(item, pouvoir, s.gameTime);
   consignerLaDose(s, hero, item, vise);
-  return { perdu, suites: [...utiliserLObjetPorte(get, set, hero, item, pouvoir), ...(pouvoir ? revelerLesDefauts(get, hero, item, 'usage', pouvoir.src.id) : [])] };
+  const suites = [...utiliserLObjetPorte(get, set, hero, item, pouvoir), ...(pouvoir ? revelerLesDefauts(get, set, hero, item, 'usage', pouvoir.src.id) : [])];
+  if (capricieux) payerLeCaprice(get, set, hero);
+  return { perdu, suites };
 }
 
 /** PAIE l'op `charge` (`objetChargeDe`) dont `porteur` use : le pouvoir d'une fiche par l'usage de l'objet (`payerLUsage`), celui
@@ -160,8 +169,11 @@ export function payerLUsage(get: Get, set: SetFn, hero: Combatant, item: ItemIns
 export function payerLaCharge(get: Get, set: SetFn, porteur: Combatant, { objet, pouvoir }: Pick<OpChargee<OpPassive['op']>, 'objet' | 'pouvoir'>): EntreeDuJournal[] {
   if (!pouvoir) return [];
   if (pouvoir.src.kind === 'objet') return payerLUsage(get, set, porteur, objet).suites;
+  const capricieux = usageCapricieux(objet, pouvoir, get().gameTime);
   decharger(objet, pouvoir, get().gameTime);
-  return revelerLesDefauts(get, porteur, objet, 'usage', pouvoir.src.id);
+  const suites = revelerLesDefauts(get, set, porteur, objet, 'usage', pouvoir.src.id);
+  if (capricieux) payerLeCaprice(get, set, porteur);
+  return suites;
 }
 
 /** Exécute le Flow d'un consommable, dans son usage `vise`, sur son buveur (durée résolue + bake, puis la voie du

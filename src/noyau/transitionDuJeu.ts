@@ -3,6 +3,7 @@
 import { blessuresReconciliees } from '../engine/characteristics';
 import { synchroniserLesPiecesRecoltees } from '../engine/harvest';
 import { synchroniserLaChanceDesObjets } from '../engine/fortune';
+import { runesReveilleesDe } from '../engine/defautDeRune';
 import { jugerLesRunesVoisines, synchroniserLaMagieDesObjets, type CirconstancesDeLaMagie, type ObjetPresent } from '../engine/magieDesObjets';
 import { combattantsMutes, combattantsReecrits } from './combattantsDeLEtat';
 import { isIndoor } from './monde/scene';
@@ -93,20 +94,21 @@ function objetsSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaParti
 const PLACES_DES_OBJETS = ['battle', 'scene', 'party', 'partyPos', 'objetsAuSol', 'possessions', 'compagnies', 'detenus'] as const satisfies readonly (keyof EtatDeJeu)[];
 
 /** Chaque objet de `s` et le corps auprès duquel il est, `null` loin de tous : ceux des combattants et leurs engins en poste, des
- *  héros placés, des possessions, puis du sol. Hors combat, le groupe et ce qui le suit sont à sa case. DPG 33 l.37, l.43 */
+ *  héros placés, des possessions, puis du sol ; la Chance est celle du porteur, d'un engin en poste celle de qui le sert. Hors
+ *  combat, le groupe et ce qui le suit sont à sa case. DPG 33 l.37, l.43, l.60 */
 function objetsPresents(s: EtatDeJeu & Partial<CatalogueDeLaPartie>): ObjetPresent<CibleVisee | null>[] {
   const { battle, party, scene, objetsAuSol } = s;
   const cat = catalogueDu(s);
   const groupe: CibleVisee = { pos: s.partyPos, footprint: 1 };
   const enJeu = (id: string): CibleVisee | undefined => inBattleId(battle, id);
-  const de = (objets: readonly ItemInstance[] | undefined, ou: CibleVisee | null, porteur?: string) =>
-    (objets ?? []).map((objet) => ({ objet, ou, ...(porteur === undefined ? {} : { porteur }) }));
+  const de = (objets: readonly ItemInstance[] | undefined, ou: CibleVisee | null, porteur?: string, chance?: number) =>
+    (objets ?? []).map((objet) => ({ objet, ou, ...(porteur === undefined ? {} : { porteur }), ...(chance === undefined ? {} : { chance }) }));
   const combattants = battle?.combatants ?? [];
   const auSol = Object.values(objetsAuSol).flat();
   return [
-    ...combattants.flatMap((c) => [...de(c.items, c, nomDe(c)), ...de(c.postes?.map((p) => p.item), c, nomDe(c))]),
-    ...combattants.flatMap((c) => de(c.mannedPoste && [c.mannedPoste.item], c, nomDe(c))),
-    ...herosPlaces(s).flatMap((h) => de(h.items, battle ? enJeu(h.id) ?? null : party.includes(h) ? groupe : null, nomDe(h))),
+    ...combattants.flatMap((c) => [...de(c.items, c, nomDe(c), c.fortune), ...de(c.postes?.map((p) => p.item), c, nomDe(c))]),
+    ...combattants.flatMap((c) => de(c.mannedPoste && [c.mannedPoste.item], c, nomDe(c), c.fortune)),
+    ...herosPlaces(s).flatMap((h) => de(h.items, battle ? enJeu(h.id) ?? null : party.includes(h) ? groupe : null, nomDe(h), h.fortune)),
     ...s.possessions.flatMap((p) => {
       const proprietaire = enJeu(p.ownerId);
       const suit = possessionLaOuEstLeGroupe(s, p) || (!p.destroyed && !!proprietaire && p.location.kind === 'avec-son-proprietaire');
@@ -127,7 +129,7 @@ function runesSuivies(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaParti
   const cat = catalogueDu(s);
   const { battle, scene, party, objetsAuSol, possessions, compagnies, detenus } = s;
   const ecart = (a: CibleVisee | null, b: CibleVisee | null): number => (!a || !b ? Infinity : a === b ? 0 : distanceDeCombat(scene, a, b, cat) * sceneMetresPerTile(scene));
-  const juges = jugerLesRunesVoisines(objetsPresents(s), ecart, cat);
+  const juges = jugerLesRunesVoisines(objetsPresents(s), runesReveilleesDe(battle), ecart, cat);
   if (!juges.touches.size) return {};
   dits.push(...juges.dits);
   for (const c of [...(battle?.combatants ?? []), ...herosPlaces(s)]) {

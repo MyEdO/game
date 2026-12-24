@@ -533,7 +533,7 @@ Les runes de Ghal-Maraz et leur régénération sont aussi dans [`equipement.md`
 
 **Source :** DPG 21 l.145, DPG 26 l.43, DPG 34 l.39, DPG 34 l.45-47, DPG 34 l.53, DPG 34 l.85, DPG 34 l.91, DPG 34 l.109, DPG 34 l.167, DPG 34 l.183, DPG 34 l.189, DPG 34 l.195, DPG 34 l.207, DPG 34 l.219, DPG 34 l.231, DPG 34 l.243, DPG 34 l.255, DPG 34 l.265, DPG 34 l.271, DPG 34 l.295, DPG 34 l.301, DPG 34 l.307, DPG 34 l.313, DPG 34 l.325, DPG 34 l.361, DPG 34 l.407, DPG 34 l.419, DPG 34 l.425, DPG 34 l.431, DPG 33 l.17, DPG 33 l.33, DPG 33 l.51, DPG 33 l.60, EER 084 l.450, EER 084 l.453, LDB 10 l.765, LDB 10 l.1026, LDB 60 l.30, LDB 46 l.156, LSS 25 l.37, MDG 06 l.263, MSRC 13 l.95
 
-Quarante et un points que les livres ne règlent pas, décidés pour le jeu les 2026-12-23 et 2026-12-24 (#7464), chacun révisable.
+Quarante-deux points que les livres ne règlent pas, décidés pour le jeu les 2026-12-23 et 2026-12-24 (#7464), chacun révisable.
 
 **1. Dissiper par Résistance à la Magie** (*maison*). Le Talent ouvre la voie « Force Mentale » du Contre-sort commun : même portée, même usage, avec un Test de Force Mentale à la place de Langue (Magick). La baisse de DR du Talent reste.
 
@@ -614,7 +614,7 @@ Le livre de base du cœur 5e a le même silence : son Talent ne donne qu'une bai
 
 **34. Le plus ancien** (*maison*). Pour l'Orgueil, un objet a l'âge de sa dernière rune gravée ; pour la Jalousie, une rune maîtresse a le sien. Une rune sans date de gravure, celle d'un objet trouvé, est plus ancienne que toute rune datée. À égalité, l'ordre des identifiants d'objet départage, toujours le même (DPG 33 l.37, l.43).
 
-**35. La même combinaison** (*maison*). Deux objets portent la même combinaison quand ils ont les mêmes runes, chacune le même nombre de fois et avec la même cible choisie, dans n'importe quel ordre ; une rune commune parmi d'autres ne suffit pas. Une rune maîtresse est la même quelle que soit sa cible : le livre parle de « more than one version of the same master rune » (DPG 33 l.37, l.43).
+**35. La même combinaison** (*maison*). Deux objets portent « the same combination of runes » (DPG 33 l.37) quand ils ont les mêmes runes, chacune le même nombre de fois et avec la même cible choisie, dans n'importe quel ordre ; une rune commune parmi d'autres ne suffit pas. Une rune maîtresse est la même quelle que soit sa cible : le livre parle de « more than one version of the same master rune » (DPG 33 l.43).
 
 **36. Un objet inerte n'éteint personne** (*maison*). L'Orgueil se juge avant la Jalousie. Un objet que l'Orgueil rend inerte ne porte plus de rune qui agisse : il n'éteint aucun imitateur et aucune rune maîtresse. À la chaîne, un troisième objet à portée du deuxième seulement reste donc éveillé. La Jalousie, elle, n'endort que la rune maîtresse en cause (DPG 33 l.37, l.43).
 
@@ -627,5 +627,12 @@ Le livre de base du cœur 5e a le même silence : son Talent ne donne qu'une bai
 **40. L'heure de l'usure** (*maison*). Le Dégât du début de chaque aventure (DPG 33 l.60) tombe à la fin de la précédente, quand s'ouvre l'intermède : l'objet peut y être réparé avant de repartir.
 
 **41. L'Alarme à plusieurs exemplaires** (*maison*). La phrase se dicte à la gravure, et peut manquer. À deux exemplaires, l'alerte la dit ; à trois, elle atteint aussi le graveur vivant, où qu'il soit. Son plus proche descendant ne se joue pas : aucune parenté n'est suivie (DPG 34 l.271).
+
+**42. La rune capricieuse** (*maison*). Le livre fait payer 1 point de Chance « whenever the bearer wishes to use its effects », sans dire ce qu'est user d'une rune passive (DPG 33 l.60).
+
+- Une rune passive dort. Au début d'un combat, avant le premier Tour, puis à tout moment de son propre Tour, qui la porte ou sert l'engin la réveille contre 1 point de Chance, jusqu'à la fin du combat, hors Action et Mouvement. Chaque exemplaire se paie. Un ennemi qui a de la Chance réveille les siennes au début du combat. Un héros laissé au combat automatique garde sa Chance, que son joueur seul dépense. Une rune posée au sol, que personne ne porte, ne se réveille pas ; hors combat, aucune.
+- Une rune à usage compté prend 1 point de Chance à chaque usage. Sans Chance, elle dort. Les usages des exemplaires sans défaut se prennent d'abord.
+- La rune dont le défaut se révèle agit jusqu'à la fin de l'Action en cours, au plus tard celle du Tour ; révélée à l'ouverture du combat, jusqu'au premier Tour. L'usage qui révèle le défaut ne coûte rien.
+- L'Orgueil et la Jalousie priment : une rune qu'ils endorment ne se réveille pas à la Chance. « Only the oldest runic item continues to function » (DPG 33 l.37) : une rune capricieuse qui dort n'agit pas, et n'endort donc pas ses voisines (point 36). Réveillée, elle compte de nouveau.
 
 **Implémente :** [État calculé](../implemente.generated.md#4erunes-naineslectures-maison)

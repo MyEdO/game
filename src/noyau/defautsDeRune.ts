@@ -2,20 +2,38 @@
  * LES DÉFAUTS DE RUNE EN JEU (`engine/defautDeRune.ts`) : la première activation d'une rune tire son défaut, l'horloge et la
  * fin de l'aventure le mènent à terme, où que soit l'objet : porté, en poste, posé au sol, ou d'une Possession. DPG 33 l.45-60
  */
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { defautsALaFinDeLAventure, finirLesDefauts, runesALEveil, type EveilDeRune } from '../engine/defautDeRune';
-import { rollDice } from '../engine/dice';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { effectTableDie } from '../data/schemas/catalogue/effectTables';
+import { dataLabel } from '../data/schemas/dataLabel';
+import {
+  actionEnCours,
+  defautsALaFinDeLAventure,
+  direLeReveil,
+  estCapricieusePassive,
+  finirLesDefauts,
+  runesALEveil,
+  runesAReveiller,
+  type EveilDeRune,
+} from '../engine/defautDeRune';
 import { demandesDeDes } from '../engine/faitsDOp';
-import { recomputeLoadout, rederiverLArmeTenue } from '../engine/items';
-import type { EntreeDuJournal } from '../engine/journal';
+import { itemLabel, recomputeLoadout, rederiverLArmeTenue } from '../engine/items';
+import type { EntreeDuJournal, FermetureDuJet } from '../engine/journal';
 import { exemplairesDeLaPossession } from '../engine/possession';
 import { applyOps, type GameOp, type OpsCtx } from '../engine/ops';
+import { objetAgissant } from '../engine/passifsDObjet';
+import { chanceInterdite } from '../engine/skills';
 import type { Combatant, ItemInstance } from '../engine/types';
+import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
-import { battleRng } from './battleRng';
 import { combattantsMutes } from './combattantsDeLEtat';
+import { journaliser } from './combatLog';
+import { touchActors } from './combatOrParty';
+import { depenserLaChance } from './corruptionFlow';
 import type { Get, Set as SetFn } from './flowTypes';
+import { porteurParId } from './monde/combatants';
+import { deEnSilence, dieStep, idDansLaSequence, ouvrirLEtape } from './rollSeam';
+import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 
 /** Re-dérive de `c` ce qu'il tient de `it`, sa pièce servie comprise. */
 function rederiver(c: Combatant, it: ItemInstance, get: Get): void {
@@ -25,25 +43,92 @@ function rederiver(c: Combatant, it: ItemInstance, get: Get): void {
   else if (c.items?.includes(it)) recomputeLoadout(c, catalogue);
 }
 
-/** L'objet `it` agit par ses runes que révèle `eveil`, d'un seul exemplaire de `rune` s'il en est une : le défaut caché de chacune se tire à
- *  sa table (fiche `runes-naines-regles`), par l'op de la rangée. `porteur` le porte, le sert, ou assiste à ce qu'un objet
- *  posé fait. Rend ce qui le dit. DPG 33 l.51-60 */
-export function revelerLesDefauts(get: Get, porteur: Combatant, it: ItemInstance, eveil: EveilDeRune, rune?: string): EntreeDuJournal[] {
-  const { catalogue, forgerUnId, gameTime, battle } = get();
+const tableDesDefauts = (cat: Catalogue) =>
+  garanti(entreeDe('regles', 'runes-naines-regles', cat)?.runesNaines, 'runes-naines-regles', 'table des défauts').defauts.id;
+
+/** L'objet `it` agit par ses runes que révèle `eveil`, d'un seul exemplaire de `rune` s'il en est une : le défaut caché de chacune se
+ *  tire à sa table (fiche `runes-naines-regles`), en silence, ou par le dé du monde que le MJ jette (`deEnSilence`). `porteur` le
+ *  porte, le sert, ou assiste à ce qu'un objet posé fait. Rend ce qui le dit. DPG 33 l.51-60 */
+export function revelerLesDefauts(get: Get, set: SetFn, porteur: Combatant, it: ItemInstance, eveil: EveilDeRune, rune?: string): EntreeDuJournal[] {
+  const { catalogue, battle } = get();
   const runes = it.magieEndormie !== undefined || it.destroyed ? [] : runesALEveil(it, eveil, catalogue);
   const eveillees = rune === undefined ? runes : runes.filter((id) => id === rune).slice(0, 1);
   if (!eveillees.length) return [];
-  const { defauts } = garanti(entreeDe('regles', 'runes-naines-regles', catalogue)?.runesNaines, 'runes-naines-regles', 'table des défauts');
-  const sujet = porteur.items?.includes(it) ? porteur : { ...porteur, items: [it] };
-  const ops: GameOp[] = [{ op: 'rollTable', table: { id: defauts.id } }];
+  const spec = effectTableDie(tableDesDefauts(catalogue), catalogue);
   const lignes = eveillees.flatMap((id) => {
-    const ctx: OpsCtx = { catalogue, idNeuf: forgerUnId, auteurId: null, now: gameTime, objet: it.uid, source: { kind: 'qualite', id } };
-    const des = new Map(demandesDeDes(ops, sujet, ctx).map(({ cle, spec }) => [cle, rollDice(spec, battleRng())]));
-    return applyOps(sujet, ops, { ...ctx, des });
+    const enSilence = deEnSilence(get, spec);
+    if (enSilence !== undefined) return ecrireLeDefaut(get, porteur, it, porteur.items?.includes(it) ? porteur.items : [it], id, enSilence);
+    const label = t('rune.defaut.de', { objet: dataLabel(itemLabel(it, catalogue)) });
+    const etape = dieStep({
+      id: idDansLaSequence(get, `defaut-${it.uid}`, 'test'), kind: DEFAUT_DE_RUNE, icon: 'navigation/des', worldOwner: true, auMJ: true, label, spec,
+      meta: { porteur: porteur.id, objet: it.uid, rune: id },
+    });
+    if (etape) ouvrirLEtape(get, set, etape, label);
+    return [];
   });
+  if (!lignes.length) return [];
   for (const poste of battle?.combatants.flatMap((c) => c.postes ?? []) ?? []) if (poste.item.uid === it.uid) poste.item = it;
   rederiver(porteur, it, get);
   return lignes;
+}
+
+/** Joue l'op de la rangée que désigne le dé `jet` sur la rune `rune` de `it`, porté parmi `items`, devant `porteur` ; en combat, la
+ *  rune révélée capricieuse agit jusqu'au bout de l'Action. Rend ce qui le dit. DPG 33 l.51-60 */
+function ecrireLeDefaut(get: Get, porteur: Combatant, it: ItemInstance, items: readonly ItemInstance[], rune: string, jet: number): EntreeDuJournal[] {
+  const { catalogue, forgerUnId, gameTime, battle } = get();
+  const sujet = porteur.items === items ? porteur : { ...porteur, items: [...items] };
+  const ops: GameOp[] = [{ op: 'rollTable', table: { id: tableDesDefauts(catalogue) } }];
+  const ctx: OpsCtx = { catalogue, idNeuf: forgerUnId, auteurId: null, now: gameTime, objet: it.uid, source: { kind: 'qualite', id: rune } };
+  const caprices = () => it.qualities.filter((q) => q.id === rune && estCapricieusePassive(q, catalogue)).length;
+  const avant = caprices();
+  const dites = applyOps(sujet, ops, { ...ctx, des: new Map(demandesDeDes(ops, sujet, ctx).map(({ cle }) => [cle, jet])) });
+  if (battle && caprices() > avant) (battle.runesReveillees ??= []).push({ objet: it.uid, rune, action: actionEnCours(battle) });
+  return dites;
+}
+
+const DEFAUT_DE_RUNE = 'defautDeRune';
+/** Les genres d'étape que ce module déclare (table `appliers`). */
+export const GENRES_D_ETAPE = [DEFAUT_DE_RUNE] as const;
+/** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
+export const TABLES = {
+  appliers: {
+    [DEFAUT_DE_RUNE]: (get, set, { id, de, meta }) => {
+      const porteur = porteurParId(get(), String(meta?.porteur));
+      const jet = garanti(de?.result, id, 'dé tombé').total;
+      return porteur ? { applique: surLesObjets(get, set, (it, items) => (it.uid === meta?.objet ? ecrireLeDefaut(get, porteur, it, items, String(meta.rune), jet) : [])) } : {};
+    },
+  } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
+} satisfies FragmentDeTables;
+
+/** Ce que porte ou sert `c` : ses objets, et la pièce de son poste. */
+export const objetsEnMain = (c: Combatant): ItemInstance[] => [...(c.items ?? []), ...(c.mannedPoste ? [c.mannedPoste.item] : [])];
+
+/** Les runes capricieuses qui dorment sur ce que porte ou sert `c` (`runesAReveiller`) et que le groupe connaît, une par rune et par
+ *  objet. DPG 33 l.60 */
+export const runesDormantesDe = (c: Combatant): { item: ItemInstance; rune: string }[] =>
+  objetsEnMain(c).flatMap((item) => (item.identified === false ? [] : [...new Set(runesAReveiller(item))].map((rune) => ({ item, rune }))));
+
+/** Ce qui ferme à `c` la dépense d'un point de Chance hors d'un Test. LDB 17 l.23 ; Lustria 83 l.126 */
+export const fermetureDuReveil = (c: Combatant, cat: Catalogue): Extract<FermetureDuJet, 'sansChance' | 'chanceInterdite'> | null =>
+  (chanceInterdite(c, undefined, cat) ? 'chanceInterdite' : (c.fortune ?? 0) > 0 ? null : 'sansChance');
+
+/** `porteur` paie 1 point de Chance : un exemplaire de la rune capricieuse `rune` de `it` agit jusqu'à la fin du combat. DPG 33 l.60 */
+export function reveiller(get: Get, set: SetFn, porteur: Combatant, it: ItemInstance, rune: string): void {
+  depenserLaChance(porteur, get, set, (depense) => {
+    depense();
+    const battle = garanti(touchActors(get()).battle, porteur.id, 'combat du réveil');
+    set({ battle: { ...battle, runesReveillees: [...(battle.runesReveillees ?? []), { objet: it.uid, rune }] } });
+  });
+  journaliser(get, set, [direLeReveil(it, rune, get().catalogue)], 'information', { actorId: porteur.id });
+}
+
+/** `c`, que mène l'IA, réveille tant qu'il a de la Chance les runes capricieuses des objets dont il se sert. DPG 33 l.60 */
+export function reveillerDOffice(get: Get, set: SetFn, c: Combatant): void {
+  const { catalogue } = get();
+  for (const it of objetsEnMain(c)) {
+    if (!objetAgissant(c, it) && it !== c.mannedPoste?.item) continue;
+    for (const rune of runesAReveiller(it)) if (!fermetureDuReveil(c, catalogue)) reveiller(get, set, c, it, rune);
+  }
 }
 
 /** Joue `f` une fois sur chaque objet de l'état, celui-ci et ceux portés avec lui : ce que porte ou sert un combattant, ce
