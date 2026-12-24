@@ -10644,5 +10644,205 @@
       }
     ],
     "rendu": null
+  },
+  {
+    "id": "bete-d-attelage",
+    "type": "traits",
+    "label": "Bête d’attelage",
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 80,
+      "note": "SWC 05 l.159-174"
+    },
+    "descRef": {
+      "book": "sea-wardens-of-cothique",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "death-of-a-draft-animal",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "465e246982e18c3e"
+        }
+      ]
+    },
+    "maison": "Une bête mise hors d’état sans mourir vaut une bête morte, que le livre assimile pour l’arrêt du véhicule. Si nul n’est en état de le conduire, le véhicule se renverse comme au pire palier du Test.",
+    "effects": [
+      {
+        "trigger": "onSlain",
+        "on": {
+          "station": {
+            "id": "conduite"
+          },
+          "enMarche": true
+        },
+        "flow": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "conduire",
+                    "arret": true
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "conduite-d-attelage"
+                },
+                "difficulty": "intermediaire"
+              },
+              "reussite": {
+                "kind": "si",
+                "condition": {
+                  "kind": "slThreshold",
+                  "op": ">=",
+                  "value": 3
+                },
+                "alors": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "sinon": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "slThreshold",
+                    "op": ">=",
+                    "value": 0
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "subirUnProbleme",
+                          "id": {
+                            "id": "arret-brusque"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "sinon": {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "slThreshold",
+                      "op": "<=",
+                      "value": -3
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "subirUnProbleme",
+                            "id": {
+                              "id": "renverse"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "sinon": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "subirUnProbleme",
+                            "id": {
+                              "id": "arret-en-cahots"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              "echec": {
+                "kind": "si",
+                "condition": {
+                  "kind": "slThreshold",
+                  "op": "<=",
+                  "value": -3
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "subirUnProbleme",
+                        "id": {
+                          "id": "renverse"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "sinon": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "subirUnProbleme",
+                        "id": {
+                          "id": "arret-en-cahots"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "trigger": "onSlain",
+        "on": {
+          "station": {
+            "id": "conduite"
+          },
+          "enMarche": true,
+          "vacante": true
+        },
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "subirUnProbleme",
+                "id": {
+                  "id": "renverse"
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "rendu": null
   }
 ]

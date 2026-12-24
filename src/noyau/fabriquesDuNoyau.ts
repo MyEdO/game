@@ -1052,6 +1052,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'prison'
   | 'privation'
   | 'prix'
+  | 'probleme'
   | 'prochain'
   | 'prochaine'
   | 'production'

@@ -48,6 +48,7 @@ const CAT = catalogueDeTest({
     id: 'chasse-de-l-atelier', type: 'activities', label: 'Chasse de l’atelier', icon: 'navigation/activite', contexts: ['voyage'],
     tests: [{ skill: { id: 'athletisme' }, difficulty: 'intermediaire' }], resolver: 'forage', fourrage: 'chasse', source,
   }],
+  'stations.json': [{ id: 'station-de-l-atelier', type: 'stations', label: 'Station de l’atelier', desc: 'Station de test.', source }],
   'classes.json': [CLASSE_DE_L_ATELIER],
   'generateurs.json': [AFFAIRE],
   'methodes-d-intrigue.json': [RUMEUR],

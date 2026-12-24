@@ -2637,6 +2637,14 @@ const DECLARATIONS_D_OPS = {
     ecart: z.literal(true).optional(),
   }).refine((o) => o.virage !== undefined || o.allure !== undefined || !!o.arret || !!o.ecart, 'conduire : au moins un changement (« virage », « allure », « arret » ou « ecart »)'),
   { op: { label: "opération" }, virage: { label: "virage (degrés au plus)" }, allure: { label: "allure" }, arret: { label: "arrêt" }, ecart: { label: "écart" } }),
+  /** Le véhicule de l'auteur, ou la coque elle-même, subit avec ceux qu'il porte une rangée de `problemes-vehicule.json`,
+   *  nommée ou tirée (`subirUnProbleme`, `noyau/problemeDeVehicule.ts`). SWC 05 l.95, l.171-174 ; EDOC 07 l.253-264 */
+  subirUnProbleme: nommerChamps(z.strictObject({
+    op: z.literal('subirUnProbleme'),
+    id: ref('problemeDeVehicule').optional(),
+    tirage: z.literal(true).optional(),
+  }).refine((o) => (o.id === undefined) === !!o.tirage, 'subirUnProbleme : un problème nommé (« id ») ou tiré (« tirage »), l’un ou l’autre.'),
+  { op: { label: "opération" }, id: { label: "problème" }, tirage: { label: "tiré à la table" } }),
   scheduleRespawn: nommerChamps(z.strictObject({
     op: z.literal('scheduleRespawn'),
     creature: ref(ouReserve(idDe('creature'), SELF_REF)),
@@ -3269,7 +3277,7 @@ const OPS_A_CHEMIN_RESTREINT = {
   marqueursDeCombat: { estNom: estNomDeMarqueurDeCombat, genre: 'une op interne au combat' },
   /** Des ops du walker de combat, celles que `runCombatFlow` ne lit qu'au premier niveau d'une feuille : une rangée de table ne
    *  les porte pas. */
-  opsDeConduite: { estNom: (op: string) => op === 'avancerLaCoque' || op === 'conduire', genre: 'une op de conduite d’un véhicule' },
+  opsDeConduite: { estNom: (op: string) => op === 'avancerLaCoque' || op === 'conduire' || op === 'subirUnProbleme', genre: 'une op de conduite d’un véhicule' },
   /** Jouées par le walker de combat : un crochet d'`applyLeafOps` (`noyau/combatEffects.ts`), ou `runCombatFlow` pour la
    *  conduite d'un véhicule. */
   opsDuWalkerDeCombat: { estNom: estNomDOpDuWalkerDeCombat, genre: 'une op du walker de combat' },
@@ -3297,7 +3305,7 @@ type NomsDesClasses = {
   attaquesGratuites: 'grantFreeAttack';
   marqueursDeCombat: NomDeMarqueurDeCombat;
   opsDuWalkerDeCombat: NomDOpDuWalkerDeCombat;
-  opsDeConduite: 'avancerLaCoque' | 'conduire';
+  opsDeConduite: 'avancerLaCoque' | 'conduire' | 'subirUnProbleme';
   poussees: 'push';
   teleportations: 'teleport';
   rebonds: 'chain';
@@ -4524,11 +4532,14 @@ export const effectOnSchema = enumNomme({
  *  `{ pick: 'engages', ... }` : SÉLECTIONNE jusqu'à `max` adversaires Engagés non encore empoignés, les
  *  plus PROCHES d'abord, de Taille ≤ la sienne si `sizeAtMost:'soi'` — la capacité restante tient compte
  *  des `grapplingWith` déjà tenus (« elle absorbe un adversaire », Absorption EDO 11 l.222). Réutilisable
- *  par tout effet « happe le plus proche petit ennemi engagé ». */
+ *  par tout effet « happe le plus proche petit ennemi engagé ».
+ *  `{ station }` : ceux qui tiennent cette station, en état, à bord du véhicule du porteur ; `vacante` vise à leur place ce
+ *  véhicule quand nul n'est en état de la tenir ; `enMarche` : tant qu'il roule. SWC 05 l.163 ; #7491 */
 export const effectTargetingSchema = z.union([
   variante('Cible désignée', effectOnSchema),
   nommerChamps(z.strictObject({ near: z.enum(['victime', 'soi']), radiusMeters: formulaSchema, radiusInnerMeters: z.number().optional(), centreCompris: z.literal(true).optional(), parmi: conditionSurLaVue('Filtre des cibles').optional(), auHasard: z.literal(true).optional() }), { near: { label: "près de"  }, radiusMeters: { label: "rayon en mètres", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, radiusInnerMeters: { label: "au-delà de (mètres)" }, centreCompris: { label: "centre compris" }, parmi: { label: "parmi celles où" }, auHasard: { label: "une seule, au hasard" } }),
   nommerChamps(z.strictObject({ pick: z.literal('engages'), sizeAtMost: z.literal('soi').optional(), max: z.number() }), { pick: { label: "sélection"  }, sizeAtMost: { label: "Taille maximale"  }, max: { label: "maximum" } }),
+  nommerChamps(z.strictObject({ station: ref('station'), enMarche: z.literal(true).optional(), vacante: z.literal(true).optional() }), { station: { label: "station" }, enMarche: { label: "véhicule en marche" }, vacante: { label: "le véhicule, si nul n’est en état de la tenir" } }),
 ]);
 
 /** DÉCLENCHEUR d'un effet « sur événement » — le pendant du « au lancement » des sorts. Partagé par
@@ -4645,17 +4656,18 @@ const DU_CRITIQUE_DE_COQUE = { raison: 'ce qu’un Critique de coque fait à la 
  *    l.730/l.751`, `MSRC 07 l.78/l.82/l.94`. Une rangée qui frappe deux présences d'une même
  *    épreuve les liste (`MDG 13 l.680`), elle ne se dédouble pas en deux coups ;
  *  - `{ role }` : le seul cas où le livre nomme un RÔLE d'équipage (`MSRC 07 l.86`) ;
- *  - `{ occupants }` : tous ceux que porte la coque, ou un seul au hasard (`EDOC 07 l.343, l.347`).
+ *  - `{ occupants }` : tous ceux que porte la coque, ou un seul au hasard (`EDOC 07 l.343, l.347`), ou tous et ceux qui la
+ *    tirent (`SWC 05 l.165`).
  * Résolution : `applyCrewHit` (`src/engine/shipCritical.ts`) compare l'ÉPINGLAGE du joueur
  * (`Combatant.station` / `Combatant.shipRole`) — jamais une inférence par Compétence.
  */
 export const crewTargetSchema = z.union([
-  structureDuDomaine(nommerChamps(z.strictObject({
-    poste: structureDuDomaine(nommerChamps(z.strictObject({ familles: famillesDEnginSchema }), { familles: FAMILLES_DENGIN }), DU_CRITIQUE_DE_COQUE),
-  }), { poste: { label: "poste" } }), DU_CRITIQUE_DE_COQUE),
-  structureDuDomaine(nommerChamps(z.strictObject({ stations: refs('station', { min: 1 }) }), { stations: { label: "présences" , texte: { regime: "technique"} } }), DU_CRITIQUE_DE_COQUE),
+  nommerChamps(z.strictObject({
+    poste: nommerChamps(z.strictObject({ familles: famillesDEnginSchema }), { familles: FAMILLES_DENGIN }),
+  }), { poste: { label: "poste" } }),
+  nommerChamps(z.strictObject({ stations: refs('station', { min: 1 }) }), { stations: { label: "présences" , texte: { regime: "technique"} } }),
   cibleDeRoleSchema,
-  structureDuDomaine(nommerChamps(z.strictObject({ occupants: enumNomme({ tous: 'Tous', un: 'Un, au hasard' }) }), { occupants: { label: "occupants" } }), DU_CRITIQUE_DE_COQUE),
+  nommerChamps(z.strictObject({ occupants: enumNomme({ tous: 'Tous', un: 'Un, au hasard', attelageCompris: 'Tous, bêtes de l’attelage comprises' }) }), { occupants: { label: "occupants" } }),
 ]);
 
 // ============================================================================
@@ -4960,6 +4972,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   summon: 'Invoquer une créature',
   avancerLaCoque: 'Faire avancer son véhicule',
   conduire: 'Conduire son véhicule (virage, allure, écart, arrêt)',
+  subirUnProbleme: 'Le véhicule subit un problème',
   scheduleRespawn: 'Reconstitution différée (à la mort)', // marqueur de DONNÉE (op onSlain, non author-pickable)
   zone: 'Zone persistante (mur / disque)',
   polymorph: 'Métamorphose en créature',
@@ -5492,26 +5505,25 @@ function construire<R extends Regimes>(regimes: R) {
   const triggeredEffect = effetDeclencheSur(flow, enFile);
 
   /**
-   * `ShipCrewHit` (`src/data/schemas/catalogue/shipCriticals.ts`) — ce qu'un Critique de coque fait à l'ÉQUIPAGE. Le
-   * porteur dit QUI encaisse (`crewTarget`, REQUIS) ; l'ISSUE est SOIT une épreuve (le nœud `test` du
-   * Flow, dont la branche d'échec porte la conséquence — MDG 13 l.763, MSRC 07 l.78/l.94), SOIT des
-   * ops CERTAINES (`ops` — MSRC 07 l.82, où le livre n'appelle aucun jet). Les deux clefs sont
-   * EXCLUSIVES.
+   * `ShipCrewHit` (`src/data/schemas/catalogue/shipCriticals.ts`) — ce qu'un Critique de coque ou un Problème de véhicule
+   * fait à ceux que la coque porte. Le porteur dit QUI encaisse (`crewTarget`, REQUIS) ; l'ISSUE est faite d'ops CERTAINES
+   * (`ops` — MSRC 07 l.82), d'une épreuve (le nœud `test` du Flow, dont la branche d'échec porte la conséquence —
+   * MDG 13 l.763, MSRC 07 l.78/l.94), ou des deux, les ops d'abord (SWC 05 l.95, l.173-174).
    */
-  const shipCrewHit = structureDuDomaine(marquerProduit(nommerChamps(z
+  const shipCrewHit = marquerProduit(nommerChamps(z
     .strictObject({
       crewTarget: crewTargetSchema,
       test: noeudTest(flow, { difficulteRequise: true, echecSeulServi: 'plat' }).optional(),
       ops: executeesDe(gameOp).optional(),
     })
     .superRefine((v, ctx) => {
-      if (!v.test === !v.ops) {
+      if (!v.test && !v.ops?.length) {
         ctx.addIssue({
           code: 'custom',
-          message: 'un coup à l’équipage porte SOIT une épreuve (`test`) SOIT une conséquence certaine (`ops`) — jamais les deux, jamais aucune.',
+          message: 'un coup à l’équipage porte une conséquence certaine (`ops`), une épreuve (`test`), ou les deux.',
         });
       }
-    }), { crewTarget: { label: "cible d’équipage" }, test: { label: "Test" }, ops: { label: "opérations" } }), 'construire', 'shipCrewHit'), DU_CRITIQUE_DE_COQUE);
+    }), { crewTarget: { label: "cible d’équipage" }, test: { label: "Test" }, ops: { label: "opérations" } }), 'construire', 'shipCrewHit');
 
   /** MDG 13 l.718 */
   const reparationDeVoile = structureDuDomaine(marquerProduit(nommerChamps(z.strictObject({
@@ -5543,10 +5555,12 @@ function construire<R extends Regimes>(regimes: R) {
     /** MDG 12 l.347 ; MSRC 12 l.265 */
     detruitLeMoteur: z.literal(true).optional(),
     crewHit: shipCrewHit.optional(),
+    /** Le problème que la coque en marche subit à la place des ops et du coup de la rangée. SWC 05 l.67 */
+    problemeEnMarche: ref('problemeDeVehicule').optional(),
     /** MSRC 07 l.94 */
     sansAvarie: z.literal(true).optional(),
     note: z.string(),
-  }), { ...metaDesChamps(plageSchema, { exigees: true }), id: { label: "identifiant"  , texte: { regime: "technique"} }, label: { label: "libellé"  , texte: { regime: "designation"} }, ops: { label: "opérations" }, passive: { label: "modificateurs passifs" }, reparationDeVoile: { label: "réparation de la voile" }, shrapnel: { label: "éclats" }, hullCrits: { label: "Critiques de coque"  , texte: { regime: "technique"} }, critiquesA: { label: "Critiques à d’autres localisations" }, detruitLeMoteur: { label: "détruit le moteur" }, crewHit: { label: "coup à l’équipage" }, sansAvarie: { label: "sans avarie de la coque" }, note: { label: "note"  , texte: { regime: "narration",horsContrat: { motif: "catalogue",preuve: "src/data/schemas/defs/critiques-de-coque.ts:schema"}} } }), 'construire', 'shipCritEntry'), DU_CRITIQUE_DE_COQUE);
+  }), { ...metaDesChamps(plageSchema, { exigees: true }), id: { label: "identifiant"  , texte: { regime: "technique"} }, label: { label: "libellé"  , texte: { regime: "designation"} }, ops: { label: "opérations" }, passive: { label: "modificateurs passifs" }, reparationDeVoile: { label: "réparation de la voile" }, shrapnel: { label: "éclats" }, hullCrits: { label: "Critiques de coque"  , texte: { regime: "technique"} }, critiquesA: { label: "Critiques à d’autres localisations" }, detruitLeMoteur: { label: "détruit le moteur" }, crewHit: { label: "coup à l’équipage" }, problemeEnMarche: { label: "problème subi à la place, en marche" }, sansAvarie: { label: "sans avarie de la coque" }, note: { label: "note"  , texte: { regime: "narration",horsContrat: { motif: "catalogue",preuve: "src/data/schemas/defs/critiques-de-coque.ts:schema"}} } }), 'construire', 'shipCritEntry'), DU_CRITIQUE_DE_COQUE);
 
   for (const noeud of [gameOp, gameOpPassif, effectOp, flow]) REGIMES_DES_NOEUDS.set(noeud, regimes);
   const catalogue: Readonly<Record<string, z.ZodType>> = opDefs;

@@ -33,6 +33,7 @@ import { inBattleId } from './monde/combatants';
 import { vehiculeDeBord } from './monde/shipPostes';
 import { corpsQuiPorte } from './mount';
 import { capEnCombat } from './planDeNavire';
+import { vehiculeHorsDUsage } from './problemeDeVehicule';
 import { pushChoice, surfaceOf } from './rollSeam';
 import { refuserGeste } from './refusVisible';
 import { laCoqueTient, porterLaCoque, viragesAdmis } from './shipManeuver';
@@ -55,9 +56,9 @@ export const attelageComplet = (battle: Pick<BattleState, 'combatants'>, coque: 
   attelageEnLigne(battle, coque, cat).length > 0;
 
 /** L'allure la plus haute de `coque`, en points de Mouvement : deux fois celui de sa bête la plus lente (`maison`,
- *  `conduite-de-coque`), nulle sans attelage en ligne. */
+ *  `conduite-de-coque`), nulle sans attelage en ligne ou hors d'usage. SWC 05 l.95, l.161 */
 const allureMaximale = (battle: Pick<BattleState, 'combatants'>, coque: Combatant, cat: Catalogue): number => {
-  const betes = attelageEnLigne(battle, coque, cat);
+  const betes = vehiculeHorsDUsage(coque, cat) ? [] : attelageEnLigne(battle, coque, cat);
   return betes.length ? 2 * Math.min(...betes.map((c) => effectiveMovement(c, cat))) : 0;
 };
 
@@ -177,19 +178,19 @@ function arriveeDeLEcart(scene: Scene, coque: Combatant, cap: Dir8, bord: number
 /** Les choix que l'op `conduire` ouvre au conducteur de `coque`, chacun par ses options, la première gardant ce qui est quand
  *  l'allure se règle en plus du cap (`changer`) : les bandes jusqu'au maximum de l'attelage, au-dessus de son allure pour
  *  `accelerer`, les virages admis par sa pose (`viragesAdmis`), les écarts où elle tient (`laCoqueTient`), l'arrêt d'un
- *  véhicule lancé. SWC 05 l.105-111 */
+ *  véhicule lancé, seul choix sans allure possible. SWC 05 l.105-111, l.171-174 */
 function choixOuverts(get: Get, coque: Combatant, op: Extract<GameOp, { op: 'conduire' }>): Option[][] {
   const etat = get(), cat = etat.catalogue, battle = garanti(etat.battle, coque.id, 'combat du véhicule conduit');
   const allure = coque.conduite?.allure ?? 0, maximum = allureMaximale(battle, coque, cat), cap = capEnCombat(etat, coque.id), { scene } = etat;
-  if (!maximum || !cap || !scene) return [];
+  if (!cap || !scene) return [];
   const aLAllure = op.allure === 'changer' ? (haut: number) => haut !== allure : (haut: number) => haut > allure;
   const bandes = op.allure ? rangeesDeRegle('conduite-de-coque', cat).map((r, i, toutes) => ({
     label: r.label, des: garanti(r.seuil, r.id, 'seuil de la bande d’allure'), haut: Math.min(maximum, (toutes[i + 1]?.seuil ?? Infinity) - 1),
   })).filter((b) => b.des <= maximum && aLAllure(b.haut)) : [];
   const degres = (n: number): number => Math.abs(n) * 360 / DIR8_ORDER.length;
-  const virages = op.virage ? viragesAdmis(scene, coque.id, cat, op.virage * DIR8_ORDER.length / 360).filter((n) => n !== 0 && n > -DIR8_ORDER.length / 2) : [];
+  const virages = maximum && op.virage ? viragesAdmis(scene, coque.id, cat, op.virage * DIR8_ORDER.length / 360).filter((n) => n !== 0 && n > -DIR8_ORDER.length / 2) : [];
   const de = garanti(coque.pos, coque.id, 'case de la coque');
-  const ecarts = op.ecart ? [-1, 1].filter((bord) => laCoqueTient(scene, battle, coque, de, arriveeDeLEcart(scene, coque, cap, bord, cat), cat)) : [];
+  const ecarts = maximum && op.ecart ? [-1, 1].filter((bord) => laCoqueTient(scene, battle, coque, de, arriveeDeLEcart(scene, coque, cap, bord, cat), cat)) : [];
   const versLe = (n: number): PlayerText => t(`incantation.direction.${rotateDir8(cap, n)}`);
   const duCap: Option[] = [
     ...virages.map((n) => ({ key: `virage:${n}` as const, label: t('opt.conduite.virage', { n: degres(n), cap: versLe(n) }) })),

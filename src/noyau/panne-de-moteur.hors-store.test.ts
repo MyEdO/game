@@ -29,6 +29,7 @@ import { TIME_COST } from '../engine/timeCost';
 import { planDeDescente, planEnMer } from './aubeDeVoyage.testkit';
 import { runSeaDay } from './seaVoyageFlow';
 import { runRiverDays } from './riverVoyageFlow';
+import { chebyshev } from '../engine/grid';
 import { vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
 import type { CascadeStep } from './pendings';
 import type { Scene } from './monde/scene';
@@ -351,10 +352,9 @@ describe('en combat, la panne se tire au Test qui mène le navire et l’équipa
   const combattre = () => { get().lancerLeCombat('enc'); lancerLeRoundDu(banc); banc.abandonner(); tour(); };
   /** La Manœuvre jouée au dé `de` : les cases franchies, et le refus dit. */
   const manoeuvrer = (de: number, crans = 0) => {
-    const { x, y } = coque().pos!;
+    const avant = coque().pos!;
     const { refus } = ditParLeGeste(banc, () => { manoeuvrerParLeBarreur(get, set, COQUE, crans); avanceEtapeCascade(get, () => de); });
-    const { x: x2, y: y2 } = coque().pos!;
-    return { cases: Math.max(Math.abs(x2 - x), Math.abs(y2 - y)), refus };
+    return { cases: chebyshev(avant, coque().pos!), refus };
   };
   const perdreLaPression = () => { manoeuvrer(99); jouerLaFile(get, { critique: 65 }); tour(); };
 

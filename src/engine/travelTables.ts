@@ -6,11 +6,9 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { garanti } from '../lib/garanti';
 import type * as incidentsDeMonte from '../data/schemas/defs/incidents-monture';
 import type * as problemesDeVehicule from '../data/schemas/defs/problemes-vehicule';
-import type { champsDeRangeeDeVoyage, sequelleDeMonteSchema } from '../data/schemas/grammaire/tablesDeVoyage';
+import type { sequelleDeMonteSchema } from '../data/schemas/grammaire/tablesDeVoyage';
 import type { z } from 'zod';
 
-/** Les champs communs d'une rangée de table de voyage (`champsDeRangeeDeVoyage`). */
-export type RangeeDeVoyage = z.output<z.ZodObject<typeof champsDeRangeeDeVoyage>>;
 /** Rangée des Incidents de monte. EDOC 07 l.150-174 */
 export type IncidentDeMonte = RangeeDe<typeof incidentsDeMonte>;
 /** Rangée des Problèmes de véhicule. EDOC 07 l.259-264 */

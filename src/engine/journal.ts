@@ -469,7 +469,7 @@ export type RaisonDuRefus =
   | { motif: 'manoeuvreFermee'; manoeuvre: NomDeDonnee; condition: Condition }
   /** `minute` : celle de `gameTime` où elle rouvre. */
   | { motif: 'manoeuvreEnDelai'; manoeuvre: NomDeDonnee; minute: number }
-  | { motif: 'attelageIncomplet' | 'vehiculeALArret' | 'vehiculeDejaAvance' }
+  | { motif: 'attelageIncomplet' | 'vehiculeHorsDUsage' | 'vehiculeALArret' | 'vehiculeDejaAvance' }
   | { motif: 'horsDeLaRoute'; qui: NomDeDonnee }
   | { motif: 'bourseInsuffisante'; cout: Money }
   | { motif: 'rachatFerme'; rouvre: number }

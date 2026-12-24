@@ -147,7 +147,6 @@ import {
   infligerLeProbleme,
   PROBLEMES_DE_VEHICULE,
   suiteDuProbleme,
-  tableDesProblemes,
   vehiculeAuPas,
   finirAPied,
 } from './problemeDeVehicule';
@@ -1208,10 +1207,13 @@ function forcedPaceBeastLines(animaux: ForcedPaceAnimalOutcome[]): EntreeDuJourn
   }));
 }
 
+/** Le véhicule du trajet, que l'étape ou la rangée `id` exige. */
+const vehiculeDuTrajet = (get: Get, id: string): Combatant => garanti(get().travelPlan?.vehicle, id, 'véhicule du trajet');
+
 /** Le véhicule du trajet et ses occupants subissent la rangée `id`, `avant` ses entrées déjà dites ; ses dés tombés, la
  *  chaîne de Conduite se clôt sur le reste de `journee` (`cloreLePasDeCourse`), puis `suite`. EDOC 07 l.266-286 */
 function subirLeProbleme(get: Get, set: Set, id: string, journee: NonNullable<LandDayContext['forcedPaceResult']>, avant: readonly EntreeDuJournal[], suite: Suite) {
-  const applique = infligerLeProbleme(get, set, id, get().party.filter((h) => !h.dead && !h.outOfRencontre), avant);
+  const applique = infligerLeProbleme(get, set, vehiculeDuTrajet(get, id), get().party.filter((h) => !h.dead && !h.outOfRencontre), id, avant);
   return { applique, suite: [{ verbe: 'cloreLePasDeCourse', journee }, ...suite] satisfies Suite };
 }
 
@@ -1527,7 +1529,7 @@ export const TABLES = {
       const tiree = step.table?.result;
       if (!tiree) return;
       const journee = journeeDuPasDeCourse(step);
-      const { subie, aMaitriser, dites } = suiteDuProbleme(get, tiree.id);
+      const { subie, aMaitriser, dites } = suiteDuProbleme(get, vehiculeDuTrajet(get, step.id), tiree.id);
       if (!aMaitriser) return subirLeProbleme(get, set, subie, journee, dites, step.meta?.apresSuite ?? []);
       const driver = forcedPaceDriver(get, hero);
       const reprise = driver && monoStep({
@@ -1549,7 +1551,7 @@ export const TABLES = {
         : subirLeProbleme(get, set, String(garanti(step.meta?.nonMaitrise, step.id, 'rangée subie')), journee, [], step.meta?.apresSuite ?? []);
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
-  famillesTirables: [tablesDeMeteo, tableDesProblemes],
+  famillesTirables: [tablesDeMeteo],
   clotures: {
     cloreLePasDeCourse,
     rejoindreLEmbuscade: (get, set, { route, bande, verdict }) => {

@@ -661,7 +661,7 @@ const inserer = (...etapes: (BuiltCascadeStep | undefined)[]): BuiltCascadeStep[
  *  (`suivreLAttelage`), puis `suite`. EDOC 07 l.266-286 */
 function briserLeVehicule(get: Get, set: Set, id: string, rangee: string, avant: readonly EntreeDuJournal[], suite: Suite) {
   const bord = [id, ...(laCourse(get).attelage?.passagers ?? [])];
-  const applique = infligerLeProbleme(get, set, rangee, porteurs(get(), laCourse(get), bord.map((x) => ({ id: x }))), avant);
+  const applique = infligerLeProbleme(get, set, garanti(get().travelPlan?.vehicle, id, 'véhicule du trajet'), porteurs(get(), laCourse(get), bord.map((x) => ({ id: x }))), rangee, avant);
   return { applique, suite: [{ verbe: 'suivreLAttelage', cocher: id }, ...suite] satisfies Suite };
 }
 
@@ -671,7 +671,7 @@ function suivreLAttelage(get: Get, set: Set, { cocher: id }: Extract<Cloture, { 
   const plan = garanti(get().travelPlan, id, 'trajet du véhicule');
   const cat = catalogueDu(get());
   finirAPied(get, set);
-  if (vehiculeHorsDUsage(plan, cat)) {
+  if (vehiculeHorsDUsage(plan.vehicle, cat)) {
     changer(get, set, (p) => {
       const cle = p.fuyards.some((c) => c.id === id) ? 'fuyards' : 'poursuivants';
       return {
@@ -861,7 +861,7 @@ export const TABLES = {
       const cat = catalogueDu(get());
       const id = idDuCoureur(step);
       const { h } = coureur(get, id);
-      const { subie, aMaitriser, dites } = suiteDuProbleme(get, tiree.id, laCourse(get).auPas.includes(id));
+      const { subie, aMaitriser, dites } = suiteDuProbleme(get, garanti(get().travelPlan?.vehicle, step.id, 'véhicule du trajet'), tiree.id, laCourse(get).auPas.includes(id));
       const reprise = aMaitriser ? monoStep({
         ...carte(get, 'courseControle', id, { subie }), id: `${step.id}-reprise`, label: t('step.reprendreControle'), ...testDe(h), test: CONDUITE_D_ATTELAGE, difficulty: DIFFICULTE_DE_REPRISE, stake: enjeu(cat),
       }, cat) : undefined;

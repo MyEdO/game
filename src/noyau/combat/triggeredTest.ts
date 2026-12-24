@@ -109,6 +109,7 @@ import {
 import { issuesSelonLaTaille } from '../../engine/combat';
 import { jeteurDuTest, resoudreFlowTest } from '../../engine/decisionDuTest';
 import { avancerLaCoque, conduire } from '../conduiteDeCoque';
+import { subirUnProbleme } from '../problemeDeVehicule';
 import { combatConditionCtx, runPureFlowLines } from './flowEval';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { FreeAttackFreeze, BladeTrapFreeze, BatchParticipant, CascadeStep, OpposedFreeze, PendingTest, Cloture } from '../pendings';
@@ -806,12 +807,13 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
         confierLaSuite(ctx.set, [suiteDeCombat(ctx, unit, oc, { kind: 'sequence', etapes: [prive, ...reste().etapes] })]);
         return FIN_DU_FLOW;
       }
-      // Les ops de conduite d'un véhicule attelé (`conduiteDeCoque`), avant les autres de la feuille : le choix du conducteur, surfacé, retient
-      // celles-ci, les ops de conduite qui le suivent et la suite. SWC 05 l.103-105
+      // Les ops de conduite d'un véhicule attelé (`conduiteDeCoque`, `problemeDeVehicule`), avant les autres de la feuille : le
+      // choix du conducteur, surfacé, ou les dés et l'épreuve d'un problème retiennent celles-ci, les ops de conduite qui
+      // suivent et la suite. SWC 05 l.95, l.103-105
       for (const [rang, op] of node.effet.ops.entries()) {
         if (op.op === 'avancerLaCoque') avancerLaCoque(ctx.get, ctx.set, unit, op, vivant.target);
-        else if (op.op === 'conduire' && conduire(ctx.get, ctx.set, unit, op)) {
-          const suivantes = node.effet.ops.filter((o, i) => i > rang || (o.op !== 'avancerLaCoque' && o.op !== 'conduire'));
+        else if ((op.op === 'conduire' && conduire(ctx.get, ctx.set, unit, op)) || (op.op === 'subirUnProbleme' && subirUnProbleme(ctx.get, ctx.set, unit, op))) {
+          const suivantes = node.effet.ops.filter((o, i) => i > rang || (o.op !== 'avancerLaCoque' && o.op !== 'conduire' && o.op !== 'subirUnProbleme'));
           const etapes: Flow[] = [...(suivantes.length ? [{ ...node, effet: { ...node.effet, ops: suivantes } }] : []), ...reste().etapes];
           if (etapes.length) confierLaSuite(ctx.set, [suiteDeCombat(ctx, unit, oc, { kind: 'sequence', etapes })]);
           return FIN_DU_FLOW;

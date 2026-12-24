@@ -497,7 +497,7 @@ export function readZodUnionMembers(index, alias, discriminant, tool, opts = {})
 }
 
 /** Le type que rend un schéma nommé de la grammaire, ou la fonction qui le bâtit, quand un champ le compose. */
-const TYPES_DES_SCHEMAS = { formulaSchema: 'Formula', conditionSurLaVue: 'Condition' }
+const TYPES_DES_SCHEMAS = { formulaSchema: 'Formula', conditionSurLaVue: 'Condition', ref: '{ id: string }' }
 
 /**
  * Membres de la SORTIE d'un schéma zod déclaré `const nom = …` au premier niveau de `sf` — le vocabulaire lu à sa

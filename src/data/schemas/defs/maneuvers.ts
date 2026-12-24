@@ -53,7 +53,7 @@ const SUJETS_DE_L_OUVERTURE: ReadonlySet<string> = new Set(['engaged']);
 /** Les ops de conduite que porte `flow`. */
 function conduitesDe(flow: Flow): GameOp[] {
   const ops: GameOp[] = [];
-  flowPorteUneOp(flow, (o) => { if (o.op === 'avancerLaCoque' || o.op === 'conduire') ops.push(o); return false; });
+  flowPorteUneOp(flow, (o) => { if (o.op === 'avancerLaCoque' || o.op === 'conduire' || o.op === 'subirUnProbleme') ops.push(o); return false; });
   return ops;
 }
 

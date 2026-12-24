@@ -1744,6 +1744,9 @@
             "value": 1
           }
         ],
+        "problemeEnMarche": {
+          "id": "renverse"
+        },
         "note": "Une roue se casse ou tombe, nécessitant des réparations avant que le véhicule ne puisse poursuivre sa route."
       }
     ]
@@ -1788,6 +1791,9 @@
               }
             }
           ]
+        },
+        "problemeEnMarche": {
+          "id": "renverse"
         },
         "note": "Une roue se casse ou tombe, nécessitant des réparations avant que le véhicule ne puisse poursuivre sa route. Un véhicule à deux roues se renverse, se débarrasse de son chargement et projette ses passagers au sol dans une chute d'1 mètre."
       }

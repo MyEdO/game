@@ -40,7 +40,7 @@ import type { CollisionShip } from '../engine/collision';
 import { inBattleId } from './monde/combatants';
 import { dansLaZoneJouable, type Scene } from './monde/scene';
 import { echelleDuFait, sceneMetresPerTile } from '../geometry/grid';
-import { casesDansLaPortee } from '../engine/grid';
+import { casesDansLaPortee, chebyshev } from '../engine/grid';
 import { garanti } from '../lib/garanti';
 import { reparationTemporaireApresLaManoeuvre } from './seaVoyageFlow';
 import { refuserGeste } from './refusVisible';
@@ -382,7 +382,7 @@ export function laCoqueTient(scene: Scene, battle: Pick<BattleState, 'combatants
     const marche = espaceDeLaScene(libre, cat).pour(rayonDuCorps(hull, sceneMetresPerTile(scene), cat));
     return marche.glisser({ ...de, z }, vers, corpsEnPlace(libre, battle.combatants, autre, cat)).heurte === null;
   }
-  const prises = casesTenues(battle.combatants, autre), pas = Math.max(Math.abs(vers.x - de.x), Math.abs(vers.y - de.y));
+  const prises = casesTenues(battle.combatants, autre), pas = chebyshev(de, vers);
   const [dx, dy] = [(vers.x - de.x) / pas, (vers.y - de.y) / pas];
   return Array.from({ length: pas }, (_, i) => footprintTiles({ x: de.x + i * dx, y: de.y + i * dy }, footprintN(hull, cat))).flat().every(({ x, y }) =>
     !prises.has(tileKey(x + dx, y + dy, z)) && walkNeighbors(libre, z ? { x, y, z } : { x, y }, cat).some((v) => v.x === x + dx && v.y === y + dy && (v.z ?? 0) === z));

@@ -4,7 +4,7 @@
  * État posé (les ids sont RENDUS, l'appelant les applique).
  *
  * Deux passages du chapitre, distincts du VOYAGE (`mountTravel.ts`, journée d'allure et incidents de
- * monte) et des mésaventures d'attelage (`drivingMishap.ts`) :
+ * monte) :
  *  - « ON NE S'ARRÊTE PAS ! » (EDOC 07 l.326-330) : embarquer sur un véhicule ou une monture en
  *    mouvement — `boardMovingVehicle` / `boardMovingMount`.
  *  - « TRAÎNÉ AU SOL » (EDOC 07 l.176-182) : le pied resté dans l'étrier — `resolveDraggedByStirrup`,

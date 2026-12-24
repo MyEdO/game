@@ -1796,13 +1796,51 @@
                   }
                 },
                 "sinon": {
-                  "kind": "sequence",
-                  "etapes": []
+                  "kind": "si",
+                  "condition": {
+                    "kind": "slThreshold",
+                    "op": "<=",
+                    "value": -6
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "caster",
+                      "ops": [
+                        {
+                          "op": "subirUnProbleme",
+                          "id": {
+                            "id": "renverse"
+                          }
+                        }
+                      ]
+                    }
+                  }
                 }
               },
               "echec": {
-                "kind": "sequence",
-                "etapes": []
+                "kind": "si",
+                "condition": {
+                  "kind": "slThreshold",
+                  "op": "<=",
+                  "value": -6
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "subirUnProbleme",
+                        "id": {
+                          "id": "renverse"
+                        }
+                      }
+                    ]
+                  }
+                }
               }
             },
             {
@@ -1826,7 +1864,7 @@
       "page": 78,
       "note": "SWC 05 l.101-111, l.137-141"
     },
-    "stake": "Test de Conduite d’attelage Accessible (+20), au DR de l’allure et du véhicule. Réussi, le conducteur vire de 90° au plus et règle l’allure, puis le véhicule avance ; manqué, il avance au même cap, à la même allure.",
+    "stake": "Test de Conduite d’attelage Accessible (+20), au DR de l’allure et du véhicule. Réussi, le conducteur vire de 90° au plus et règle l’allure, puis le véhicule avance ; manqué, il avance au même cap, à la même allure ; à −6 DR ou moins, il se renverse.",
     "stakeForm": "descripteur",
     "rendu": null
   },
@@ -1852,7 +1890,7 @@
                 "skill": {
                   "id": "conduite-d-attelage"
                 },
-                "difficulty": "difficile",
+                "difficulty": "complexe",
                 "contexte": "conduite"
               },
               "reussite": {
@@ -1878,13 +1916,51 @@
                   }
                 },
                 "sinon": {
-                  "kind": "sequence",
-                  "etapes": []
+                  "kind": "si",
+                  "condition": {
+                    "kind": "slThreshold",
+                    "op": "<=",
+                    "value": -6
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "caster",
+                      "ops": [
+                        {
+                          "op": "subirUnProbleme",
+                          "id": {
+                            "id": "renverse"
+                          }
+                        }
+                      ]
+                    }
+                  }
                 }
               },
               "echec": {
-                "kind": "sequence",
-                "etapes": []
+                "kind": "si",
+                "condition": {
+                  "kind": "slThreshold",
+                  "op": "<=",
+                  "value": -6
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "subirUnProbleme",
+                        "id": {
+                          "id": "renverse"
+                        }
+                      }
+                    ]
+                  }
+                }
               }
             },
             {
@@ -1909,7 +1985,7 @@
       "note": "SWC 05 l.101-111, l.137-141"
     },
     "maison": "L’écart est un pas de côté d’une largeur du véhicule, au même cap, avant qu’il avance, si la place est libre : le livre ne dit pas de combien il contourne un obstacle.",
-    "stake": "Test de Conduite d’attelage Difficile (-10), au DR de l’allure et du véhicule. Réussi, le conducteur fait demi-tour ou s’écarte d’une largeur, et règle l’allure, puis le véhicule avance ; manqué, il avance au même cap, à la même allure.",
+    "stake": "Test de Conduite d’attelage Complexe (-10), au DR de l’allure et du véhicule. Réussi, le conducteur fait demi-tour ou s’écarte d’une largeur, et règle l’allure, puis le véhicule avance ; manqué, il avance au même cap, à la même allure ; à −6 DR ou moins, il se renverse.",
     "stakeForm": "descripteur",
     "rendu": null
   },
@@ -2022,6 +2098,64 @@
               ]
             },
             "sinon": {
+              "kind": "si",
+              "condition": {
+                "kind": "slThreshold",
+                "op": "<=",
+                "value": -6
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "subirUnProbleme",
+                      "id": {
+                        "id": "renverse"
+                      }
+                    }
+                  ]
+                }
+              },
+              "sinon": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "avancerLaCoque"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "echec": {
+            "kind": "si",
+            "condition": {
+              "kind": "slThreshold",
+              "op": "<=",
+              "value": -6
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "subirUnProbleme",
+                    "id": {
+                      "id": "renverse"
+                    }
+                  }
+                ]
+              }
+            },
+            "sinon": {
               "kind": "effet",
               "effet": {
                 "type": "ops",
@@ -2033,18 +2167,6 @@
                 ]
               }
             }
-          },
-          "echec": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "avancerLaCoque"
-                }
-              ]
-            }
           }
         }
       }
@@ -2054,7 +2176,7 @@
       "page": 78,
       "note": "SWC 05 l.101-111, l.137-141"
     },
-    "stake": "Test de Conduite d’attelage Intermédiaire (+0), au DR de l’allure et du véhicule. Réussi, le véhicule passe au flanc de la cible : chacun de ceux à bord qui n’a pas agi ce Round peut la frapper comme en Charge, au prix de son Action, elle riposte si son Initiative vaut au moins celle du conducteur, et le véhicule finit sa course ; manqué, il avance au même cap, à la même allure, sans que personne frappe.",
+    "stake": "Test de Conduite d’attelage Intermédiaire (+0), au DR de l’allure et du véhicule. Réussi, le véhicule passe au flanc de la cible : chacun de ceux à bord qui n’a pas agi ce Round peut la frapper comme en Charge, au prix de son Action, elle riposte si son Initiative vaut au moins celle du conducteur, et le véhicule finit sa course ; manqué, il avance au même cap, à la même allure, sans que personne frappe ; à −6 DR ou moins, il se renverse.",
     "stakeForm": "descripteur",
     "rendu": null,
     "maison": "La frappe au passage prend l’Action de qui la porte : qui a déjà agi ce Round ne frappe pas. Le véhicule prend le plus petit virage, 90° au plus, qui le mène au flanc de la cible, et ne la recouvre pas : le livre ne dit ni l’un ni l’autre."

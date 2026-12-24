@@ -319,6 +319,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'zone': return { op: 'zone', shape: 'disc', radiusMeters: { bonusOf: 'force-mentale' } };
     case 'avancerLaCoque': return { op: 'avancerLaCoque' };
     case 'conduire': return { op: 'conduire', virage: 90 };
+    case 'subirUnProbleme': return { op: 'subirUnProbleme', tirage: true };
     case 'push': return { op: 'push', meters: { bonusOf: 'force-mentale' } };
     case 'teleport': return { op: 'teleport', meters: { bonusOf: 'force-mentale' } };
     case 'gainFocus': return { op: 'gainFocus', amount: 1 };

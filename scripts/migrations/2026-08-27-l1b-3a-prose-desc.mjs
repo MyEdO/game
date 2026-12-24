@@ -25,7 +25,8 @@
  * `scripts/migrations/2026-08-24-give-trapping-label-vers-id.mjs`). La forme est vérifiée AVANT
  * toute écriture : non canonique = sortie 1, jamais un reflow silencieux.
  *
- * IDEMPOTENT / NO-OP TOLÉRANT À LA FORME : un porteur portant seulement `desc` est reconnu migré ;
+ * IDEMPOTENT / NO-OP TOLÉRANT À LA FORME : un porteur portant seulement `desc`, ou sa prose adressée (`descRef`), est
+ * reconnu migré ;
  * rejouée sur l'état final, la migration n'écrit rien et sort 0.
  * FAIL-FAST : porteur ayant les DEUX clés, porteur sans ni l'une ni l'autre, `text` non-chaîne, ou
  * chemin déclaré absent du document → rien n'est écrit, sortie 1.
@@ -48,7 +49,7 @@ function porteur(o, ou) {
   const aText = o?.text !== undefined;
   const aDesc = o?.desc !== undefined;
   if (aText && aDesc) { echecs.push(`${ou} : porte À LA FOIS \`text\` et \`desc\``); return { o, migre: false }; }
-  if (aDesc) return { o, migre: false };
+  if (aDesc || o?.descRef !== undefined) return { o, migre: false };
   if (!aText) { echecs.push(`${ou} : ni \`text\` ni \`desc\` — prose PERDUE`); return { o, migre: false }; }
   if (typeof o.text !== 'string') { echecs.push(`${ou} : \`text\` de forme inattendue ${JSON.stringify(o.text)}`); return { o, migre: false }; }
   return { o: renomme(o), migre: true };

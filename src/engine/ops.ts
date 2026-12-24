@@ -3206,6 +3206,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'breakBlade':
       case 'avancerLaCoque':
       case 'conduire':
+      case 'subirUnProbleme':
       case 'desarconner':
       case 'tenirEnSelle':
       case 'ralentirLaCharge':

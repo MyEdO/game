@@ -1061,6 +1061,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'conduire': return t(o.allure === 'changer' ? 'codex.op.conduire.changer' : 'codex.op.conduire', { choix: [
       o.virage ? t('codex.op.conduire.virage', { n: o.virage }) : '', o.allure === 'accelerer' ? t('codex.op.conduire.accelerer') : '', o.ecart ? t('codex.op.conduire.ecart') : '', o.arret ? t('codex.op.conduire.arret') : '',
     ].filter(Boolean).join(t('codex.op.conduire.ou')) });
+    case 'subirUnProbleme': return o.id ? t('codex.op.subirUnProbleme', { probleme: refLabel('problemesVehicule', o.id, undefined, cat) }) : t('codex.op.subirUnProbleme.tirage');
     case 'desarconner': return t('codex.op.desarconner');
     case 'tenirEnSelle': return t('codex.op.tenirEnSelle');
     case 'ralentirLaCharge': return t('codex.op.ralentirLaCharge');

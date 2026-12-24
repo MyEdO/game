@@ -180,6 +180,14 @@
         }
       ]
     },
+    "passive": [
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "bete-d-attelage"
+        }
+      }
+    ],
     "posee": true
   },
   {

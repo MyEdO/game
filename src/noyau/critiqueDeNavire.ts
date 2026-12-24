@@ -27,8 +27,7 @@ import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { accueilDuMonde, pushStep, type TableStepDef } from './cascade';
-import { bandeTriggeredTest } from './combat/triggeredTest';
-import { applyLeafOps, cloturer, drainPendingLog, MAIN_RENDUE } from './combatEffects';
+import { cloturer, drainPendingLog } from './combatEffects';
 import { journaliser } from './combatLog';
 import { apresLeCritiqueDe, cloreLaReprise, frapperLeMarin } from './combatFlow';
 import { touchActors } from './combatOrParty';
@@ -38,6 +37,7 @@ import { actorIn, coqueParId, equipageApte } from './monde/combatants';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { navireVise } from './navireOps';
 import type { CascadeStep, CascadeStepMeta, DeviationCtx } from './pendings';
+import { jouerLesVictimes, subirUnProbleme } from './problemeDeVehicule';
 import { dieStep, stepPrecision, tableStep, testeurDOffice } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import { holeBoat } from './riverVoyageFlow';
@@ -146,7 +146,9 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
     }));
     return [];
   }
-  const crit = lireCritiqueDeNavire(critiques, f.de ?? null, cat);
+  const lu = lireCritiqueDeNavire(critiques, f.de ?? null, cat);
+  const probleme = coque.conduite?.allure ? lu.problemeEnMarche : undefined;
+  const crit = probleme ? { ...lu, ops: [], crewHit: undefined } : lu;
   const auteurId = f.auteurId ?? null;
   const ctx: OpsCtx = { idNeuf: get().forgerUnId, crew: equipage, auteurId, catalogue: cat };
   const des = new Map(Object.entries(f.des ?? {}));
@@ -181,23 +183,14 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
   if (!enScene(get(), f.coqueId)) persistHullWounds(get, set, coque);
   const { crewHit } = issue;
   if (crewHit && !crewHit.victims.length && crit.crewHit && 'stations' in crit.crewHit.crewTarget && auMoteur) crewHit.victims.push(auMoteur.id);
-  if (crewHit?.testFlow) {
-    const { testFlow } = crewHit;
-    const victimes = crewHit.victims.flatMap((id) => equipage.find((c) => c.id === id) ?? []);
-    pushStep(set, (index) => {
-      const bande = bandeTriggeredTest(
-        get, set, victimes, testFlow, `equipage-touche-${crit.critique.rangee.id}-${index}`, { idNeuf: ctx.idNeuf, auteurId, label: crit.label, hull: coque },
-      );
-      return moteurAtteint && bande ? { ...bande, meta: { ...bande.meta, horsOrdres: true } } : bande; // MDG 12 l.326-328
-    }, accueilDuMonde);
-  }
+  if (probleme) subirUnProbleme(get, set, coque, { op: 'subirUnProbleme', id: probleme });
   const { coup } = f.coup?.ctx ?? {};
-  for (const victime of crewHit?.ops.length ? crewHit.victims : []) {
-    const corps = garanti(equipage.find((c) => c.id === victime), victime, 'membre d’équipage touché');
-    const lignes = applyLeafOps(get, set, corps, { type: 'ops', on: 'target', ops: [...garanti(crewHit, victime, 'coup à l’équipage').ops] }, {
-      idNeuf: ctx.idNeuf, auteurId, ...(f.coqueId === undefined ? {} : { hull: coque }), ...(coup?.mode === 'melee' ? { degatsDuCoup: coup.res.damage } : {}),
-    });
-    if (lignes !== MAIN_RENDUE) applique.push(...lignes);
+  if (crewHit) {
+    applique.push(...jouerLesVictimes(get, set, {
+      id: `equipage-touche-${crit.critique.rangee.id}`, victimes: crewHit.victims.flatMap((id) => equipage.find((c) => c.id === id) ?? []),
+      ops: crewHit.ops, ctx: { idNeuf: ctx.idNeuf, auteurId, ...(f.coqueId === undefined ? {} : { hull: coque }), ...(coup?.mode === 'melee' ? { degatsDuCoup: coup.res.damage } : {}) },
+      testFlow: crewHit.testFlow, ctxDeLEpreuve: { idNeuf: ctx.idNeuf, auteurId, label: crit.label, hull: coque }, ...(moteurAtteint ? { horsOrdres: true as const } : {}),
+    }));
   }
   if (f.coup) {
     const auteur = f.auteurId === undefined ? undefined : actorIn(get(), f.auteurId);

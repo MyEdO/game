@@ -343,7 +343,7 @@
     "type": "raw.manifest",
     "label": "Attaques contre un char et lieux touchés",
     "ticket": "#7491",
-    "bloque": "Restent la touche d’office à l’arrêt et l’attaque ciblée à −20 (SWC 05 l.49), la défense du conducteur à la Conduite d’attelage (l.49), le Test de contrôle au Critique (l.55), le −4 DR du harnais (l.63) et la roue qui renverse le véhicule lancé (l.67) ; les Critiques d’un véhicule terrestre suivent les tables d’EDOC."
+    "bloque": "Restent la touche d’office à l’arrêt et l’attaque ciblée à −20 (SWC 05 l.49), la défense du conducteur à la Conduite d’attelage (l.49), le Test de contrôle au Critique (l.55) et le −4 DR du harnais (l.63) ; les Critiques d’un véhicule terrestre suivent les tables d’EDOC."
   },
   {
     "id": "4e/chars#choc-d-un-char",
@@ -364,7 +364,7 @@
     "type": "raw.manifest",
     "label": "Test de manœuvre",
     "ticket": "#7491",
-    "bloque": "Reste le renversement à −6 DR ou moins (SWC 05 l.95) : un tel échec se lit comme les autres."
+    "bloque": "Reste la plate-forme de combat que perd un char renversé (SWC 05 l.95) : aucun véhicule n’en porte l’état."
   },
   {
     "id": "4e/chars#pietiner-et-ecraser",
@@ -392,7 +392,7 @@
     "type": "raw.manifest",
     "label": "Mort d’une bête de trait",
     "ticket": "#7491",
-    "bloque": "Restent le Test du conducteur à la mort d’une bête et sa table (SWC 05 l.163-174) : le véhicule s’arrête, sans Test ni Dégâts."
+    "bloque": "Restent la bête à remplacer pour repartir (SWC 05 l.172-173) et la plate-forme perdue au renversement (l.165, l.174)."
   },
   {
     "id": "4e/intrigue#suivre-la-reputation-tracking-reputation",

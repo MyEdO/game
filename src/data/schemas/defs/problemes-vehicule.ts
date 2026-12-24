@@ -1,15 +1,20 @@
-/** Problèmes de véhicule : EDOC 07 l.259-286 */
+/** Problèmes de véhicule : EDOC 07 l.259-286 ; SWC 05 l.91-95, l.169-174 */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { nommerChamps } from '../grammaire/meta';
-import { executeesDe } from '../grammaire/mecanique';
+import { executeesDe, shipCrewHitSchema } from '../grammaire/mecanique';
+import { META_PROSE, proseAdressable } from '../grammaire/prose';
+import { sourceRefSchema } from '../grammaire/valeurs';
 import { champsDeRangeeDeVoyage, metaDeRangeeDeVoyage } from '../grammaire/tablesDeVoyage';
 
 export const file = 'problemes-vehicule.json';
 export const famille = 'config';
 
-export const rangee = nommerChamps(z.strictObject({
+/** Une rangée : tirée au dé de la table quand elle porte sa fourchette, sinon seulement nommée. */
+export const rangee = nommerChamps(proseAdressable(z.strictObject({
   ...champsDeRangeeDeVoyage,
+  /** Le livre de la rangée quand ce n'est pas celui de la table. */
+  source: sourceRefSchema.optional(),
   /** La rangée subie si l'attelage n'est pas maîtrisé, plus vite que la marche. EDOC 07 l.284 */
   nonMaitrise: z.string().optional(),
   /** La même, au pas. EDOC 07 l.284 */
@@ -17,15 +22,20 @@ export const rangee = nommerChamps(z.strictObject({
   /** La rangée subie à la place de celle-ci, plus vite que la marche. EDOC 07 l.276 */
   plusViteQueLaMarche: z.string().optional(),
   vehicleOps: executeesDe().optional(),
-  occupantOps: executeesDe().optional(),
-}), {
+  /** SWC 05 l.171-174 */
+  arrete: z.literal(true).optional(),
+  /** EDOC 07 l.255, l.274 ; SWC 05 l.95, l.165, l.171-174 */
+  victimes: z.array(shipCrewHitSchema).min(1).optional(),
+}).partial({ min: true, max: true }), { type: 'problemes-vehicule', exigeProse: true }), {
   ...metaDeRangeeDeVoyage,
-  desc: { label: 'texte', texte: { regime: 'narration', horsContrat: { motif: 'catalogue', preuve: 'src/data/schemas/defs/problemes-vehicule.ts:schema' } } },
+  ...META_PROSE,
+  source: { label: 'source' },
   nonMaitrise: { label: 'rangée subie sans reprise de contrôle', texte: { regime: 'technique' } },
   nonMaitriseAuPas: { label: 'rangée subie sans reprise de contrôle, au pas', texte: { regime: 'technique' } },
   plusViteQueLaMarche: { label: 'rangée subie plus vite que la marche', texte: { regime: 'technique' } },
   vehicleOps: { label: 'opérations du véhicule' },
-  occupantOps: { label: 'opérations des occupants' },
+  arrete: { label: 'le véhicule finit à l’arrêt' },
+  victimes: { label: 'ceux qu’il porte ou qui le tirent' },
 });
 
 /** Le renvoi d'une rangée nomme une autre rangée de la table, qui n'en porte pas. */
@@ -40,6 +50,16 @@ function chaqueRenvoiNommeUneRangee(v: unknown, ctx: z.RefinementCtx): void {
   });
 }
 
+/** Une rangée porte ses deux bornes ou aucune, et ses victimes ne demandent aucun dé : la table n'ouvre que le sien. */
+function chaqueRangeeSeJoue(v: unknown, ctx: z.RefinementCtx): void {
+  (v as { entries: z.output<typeof rangee>[] }).entries.forEach((r, i) => {
+    if ((r.min === undefined) !== (r.max === undefined)) ctx.addIssue({ code: 'custom', path: ['entries', i, r.min === undefined ? 'min' : 'max'], message: `la rangée « ${r.id} » porte ses deux bornes, ou aucune.` });
+    r.victimes?.forEach(({ crewTarget }, j) => {
+      if ('poste' in crewTarget || ('occupants' in crewTarget && crewTarget.occupants === 'un')) ctx.addIssue({ code: 'custom', path: ['entries', i, 'victimes', j, 'crewTarget'], message: `la rangée « ${r.id} » ne tire pas sa victime au dé.` });
+    });
+  });
+}
+
 const doc = document(
   'problemes-vehicule',
   famille,
@@ -48,7 +68,7 @@ const doc = document(
   {
     edit: { niche: { categories: { problemesVehicule: 'entries' } } },
   },
-  { rangee, deDeTirage: true, affinerEntree: (entree) => entree.superRefine(chaqueRenvoiNommeUneRangee) },
+  { rangee, deDeTirage: true, espace: {}, affinerEntree: (entree) => entree.superRefine(chaqueRenvoiNommeUneRangee).superRefine(chaqueRangeeSeJoue) },
 );
 
 export const schema = doc.schema;

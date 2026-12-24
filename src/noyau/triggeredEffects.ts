@@ -375,6 +375,12 @@ function targetsFor(get: Get, actor: Combatant, { on, source }: TriggeredEffect,
       && !sourcesEnVue(battle, scene, f, (c) => c.id === actor.id, cat).next().done) : [] };
   }
   if (typeof on === 'object') {
+    if ('station' in on) { // SWC 05 l.163
+      const bord = bordDe(battle.combatants, actor, cat);
+      if (!bord || (on.enMarche && !bord.vehicule.conduite?.allure)) return { cibles: [] };
+      const tenants = bord.corps.filter((c) => c.station === on.station.id && !isOutOfAction(c, cat));
+      return { cibles: on.vacante ? (tenants.length ? [] : [bord.vehicule]) : tenants };
+    }
     if ('pick' in on) {
       // SÉLECTION d'un nombre LIMITÉ d'adversaires Engagés à engloutir (Absorption : « UN adversaire de taille
       // égale ou inférieure », un à la fois). Capacité restante = `max` − empoignés déjà tenus (un seul à la
