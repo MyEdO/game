@@ -27,11 +27,13 @@
  */
 import type { z } from 'zod';
 import type { Combatant, CharKey, TalentInstance } from './types';
+import type { OpPassive } from './ops';
 import type { reserveVarieeSchema } from '../data/schemas/grammaire/mecanique';
 import type { ChampDeReserve, FaitDeReserve } from './faits';
+import type { GameOp } from './ops';
 import { campOf } from './relations';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { modeleDe, type ChampsDesReserves } from './modeleDeProgression';
 import { wildcardSpecs, inCareerStatus, type CareerSlot, type InCareerStatus } from './careerSlots';
 import type { RefASpecialisation, RefDesignee } from '../data/schemas/grammaire/ref';
@@ -43,8 +45,8 @@ import { retenirLeSort } from './grimoire';
 export {
   effectiveTalents,
   talentPassiveMods,
+  traitsPortes,
   talentsOctroyes,
-  traitsConferes,
 } from './talentsPossedes';
 
 /**
@@ -153,8 +155,10 @@ export function varierLaReserve(hero: Combatant, reserve: ReserveVariee, delta: 
   const champ = champVarie(hero, reserve);
   if (delta > 0 && reserveEstFermee(hero, champ, cat)) return null;
   const avant = hero[champ] ?? 0;
+  // CRB 070 l.206
+  const borne = champ === 'fortune' ? Math.min(...effetsAgissants(hero).flatMap((e) => (e.regainDeFortune?.jusqua === 'intermedeOuTrahison' ? [e.regainDeFortune.plafond] : []))) : Infinity;
   const plafond = reserve === 'determination' && delta > 0 ? Math.max(avant, resolveMax(hero, cat)) : Infinity;
-  const total = Math.min(plafond, Math.max(0, avant + delta));
+  const total = Math.min(plafond, Math.max(0, avant + Math.min(delta, borne)));
   if (total === avant) return null;
   hero[champ] = total;
   return { genre: 'reserve', cible: hero.id, camp: campOf(hero), champ, valeur: total - avant, total };
@@ -232,13 +236,35 @@ export function talentsAjoutesPar(talentId: string, cat: Catalogue = catalogueDu
  * MDG 07 l.252 — Marque de Khorne) OU par un effet porté (Salzenmund 65 l.90) : l'op `grantCareerTalent` (data-driven, par id).
  */
 export function careerTalentAdditions(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): RefASpecialisation[] {
-  const out = hero.talents.flatMap((t) => talentsAjoutesPar(t.talentId, cat));
-  for (const tr of hero.traits ?? []) {
-    for (const op of entreeDe('traits', tr.id, cat)?.passive ?? []) if (op.op === 'grantCareerTalent') out.push(op.talent);
-  }
-  for (const op of passifsDesEffets(hero)) if (op.op === 'grantCareerTalent') out.push(op.talent);
-  return out;
+  return [...passifsAppris(hero, cat), ...passifsDesEffets(hero)].flatMap((op) => (op.op === 'grantCareerTalent' ? [op.talent] : []));
 }
+
+/** Les ops passives des Talents que `hero` a acquis et des Traits qu'il porte. */
+const passifsAppris = (hero: Combatant, cat: Catalogue): OpPassive[] => [
+  ...hero.talents.flatMap((t) => entreeDe('talents', t.talentId, cat)?.passive ?? []),
+  ...(hero.traits ?? []).flatMap((t) => entreeDe('traits', t.id, cat)?.passive ?? []),
+];
+
+/** Les listes de Talents vendues à leur propre prix que portent `passifs` : lecteur UNIQUE de l'op `ouvrirDesTalents`. */
+const listesDeTalents = (passifs: readonly OpPassive[]) => passifs.flatMap((op) => (op.op === 'ouvrirDesTalents' ? [op] : []));
+
+/** Les Talents que les listes de `hero` (`listesDeTalents`) lui ouvrent, hors de sa Carrière. #7491 */
+export const talentsOuverts = (hero: Combatant, cat: Catalogue = catalogueDuProcessus()): RefDesignee[] =>
+  listesDeTalents(passifsAppris(hero, cat)).flatMap((l) => l.talents);
+
+/** Le prix en PX du Talent (`id`, `spec`) dans les listes de `hero`, le plus bas de celles qui le vendent : `pxParConnu`
+ *  pour chacun déjà compté (`inclus`) ou déjà possédé de sa liste ; `undefined` si aucune ne le vend. #7491 */
+export function prixDuTalentOuvert(hero: Combatant, { id, spec }: RefDesignee, cat: Catalogue = catalogueDuProcessus()): number | undefined {
+  const possede = (t: RefDesignee) => hero.talents.some((p) => p.talentId === t.id && memeSpecialisation(p.spec, t.spec));
+  const prix = listesDeTalents(passifsAppris(hero, cat)).filter((l) => ajoutCouvre(l.talents, id, spec))
+    .map((l) => l.pxParConnu * (l.inclus + l.talents.filter(possede).length));
+  return prix.length ? Math.min(...prix) : undefined;
+}
+
+/** Les ids des Talents que vend une liste d'un Talent ou d'un Trait de `cat`, porté ou non. */
+export const talentsVendusParListe = (cat: Catalogue): Set<string> =>
+  new Set([...collectionDuCatalogue('talents', cat), ...collectionDuCatalogue('traits', cat)]
+    .flatMap((e) => listesDeTalents(e.passive ?? []).flatMap((l) => l.talents.map((t) => t.id))));
 
 /** Ajouts de carrière DÉPLIÉS en références désignées : un ajout à `choix` couvre son pool (LDB 10 l.467/745 ;
  *  EDOC 13 l.524). Lecture UNIQUE des ajouts, Compétences (`competenceEnCarriere`) comme Talents
@@ -252,7 +278,7 @@ export function deplierAjouts(ajouts: readonly RefASpecialisation[], kind: 'skil
 }
 
 /** L'ajout désigne-t-il exactement (id, spec) ? */
-function ajoutCouvre(ajouts: RefDesignee[], id: string, spec: string | undefined): boolean {
+function ajoutCouvre(ajouts: readonly RefDesignee[], id: string, spec: string | undefined): boolean {
   return ajouts.some((a) => a.id === id && memeSpecialisation(a.spec, spec));
 }
 
@@ -296,4 +322,10 @@ export function talentEnCarriere(
   const statut = inCareerStatus(slots, designations, talentId, spec, allSlotsForUniqueness, cat);
   if (statut) return statut;
   return ajoutCouvre(talentsAjoutesALaCarriere(hero, cat), talentId, spec) ? 'ajout' : null;
+}
+
+/** Le prix `px` moins la meilleure remise passive de `hero` qui vise cet achat (`vise`), arrondi au supérieur. HEPG 19 l.23-25 ; arrondi maison (lacune) */
+export function prixRemise(hero: Combatant, px: number, vise: (o: Extract<GameOp, { op: 'remiseEnPx' }>) => boolean, cat: Catalogue): number {
+  const pct = passiveMods(hero, cat).reduce((n, { op }) => (op.op === 'remiseEnPx' && vise(op) ? Math.max(n, op.pct) : n), 0);
+  return Math.ceil((px * (100 - pct)) / 100);
 }

@@ -361,7 +361,7 @@ describe('Un jet qui change remet les options à zéro', () => {
     const { banc, acteur } = ouvrirSur(PROJECTILE);
     const avant = banc.getState().pendingCast!.result!.damage!;
     prendre(banc, ...cle(PROJECTILE, 'degats'));
-    applyCounterspellOutcome(banc.getState, banc.setState, acteur('proche'), { dispelled: false, casterNetSL: drFixe(5), log: 'contre' } as never);
+    applyCounterspellOutcome(banc.getState, banc.setState, acteur('proche'), { dispelled: false, drDuSort: drFixe(5), log: 'contre' } as never);
     expect([prises(banc), banc.getState().pendingCast!.result!.damage]).toEqual([[], avant - 2]);
   });
 });

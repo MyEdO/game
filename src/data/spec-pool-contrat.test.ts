@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { listerArbre } from '../../scripts/guards/lib/lister.mjs';
 import { fileURLToPath } from 'node:url';
-import { skills, talents, careerLevels, species, stars, specPoolOf, specEntryId } from './index';
+import { skills, talents, careerLevels, species, stars, optionsDeCreation, specPoolOf, specEntryId } from './index';
 import tablesJson from './tables.json';
 import activitiesJson from './activities.json';
 import talentsJson from './talents.json';
@@ -42,11 +42,11 @@ import { jugerSousCatalogue, parserSousCatalogue } from './schemas/catalogue/ref
  */
 const DEFS = [...skills, ...talents];
 
-/** Datasets qui PROPOSENT une spec à un joueur : liste de Carrière, liste d'espèce, signe astral,
+/** Datasets qui PROPOSENT une spec à un joueur : liste de Carrière, liste d'espèce, signe astral, option de création,
  *  op passive `grantCareerSkill` d'un Talent (`engine/talentEffects.ts#careerSkillAdditions`), table
  *  d'effets, Activité hors combat, jeu de taverne, rôle d'équipage. */
 const PORTES_JOUEUR: [string, unknown][] = [
-  ['careerLevels', careerLevels], ['species', species], ['stars', stars],
+  ['careerLevels', careerLevels], ['species', species], ['stars', stars], ['optionsDeCreation', optionsDeCreation],
   ['talents(passive/grantCareerSkill)', talents], ['tables', tablesJson],
   ['activities', activitiesJson], ['tavernGames', tavernGamesJson], ['crewRoles', crewRolesJson],
 ];

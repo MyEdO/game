@@ -12,7 +12,7 @@ import { sceneSchema } from './scene';
 
 const cat = catalogueDuProcessus();
 const NUE = emptyScene('plan-libre', 6, 6, cat);
-const navire = (cle: 'ship' | 'terrestre') => collectionDuCatalogue('vehicles', cat).find((v) => (cle === 'ship' ? !!v.ship : v.hull?.propulsion === 'terrestre'))!.id;
+const navire = (cle: 'ship' | 'terrestre') => collectionDuCatalogue('vehicles', cat).find((v) => (cle === 'ship' ? !!v.ship : !v.ship && !!v.hull))!.id;
 const coque = (id: string) => ({ entities: [{ id: 'coque', kind: 'personnage', pos: { x: 1, y: 1 }, facing: 'N', vehicule: { id } }], metresPerTile: 10 });
 const bas = collectionDuCatalogue('terrains', cat).find((x) => x.passage)!.id;
 const passage = { layers: [{ ...NUE.layers[0], tiles: NUE.layers[0].tiles.map((x, i) => (i === 0 ? bas : x)) }] };

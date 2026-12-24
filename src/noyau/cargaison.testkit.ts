@@ -22,8 +22,11 @@ import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
 import type { PortProfile } from '../engine/seaVoyage';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 
+/** Valide les dés tombés du lot du marché, si sa fenêtre s'est ouverte. */
+export const validerLeLotDeDes = (get: () => Jeu): void => { if (get().pendingEtalLot) get().jetValider('etalLot'); };
+
 /** Achète `enc` de l'offre `offre` sur le porteur `porteur` au marché `fenetre`, chaque choix joué par `jouer` (défaut :
- *  le verbe du noyau) ; rend le refus qui l'a arrêté, `null` s'il s'est conclu. */
+ *  le verbe du noyau), les dés du marchand validés (`validerLeLotDeDes`) ; rend le refus qui l'a arrêté, `null` s'il s'est conclu. */
 export function acheterAuMarche(
   get: () => Jeu, fenetre: FenetreDuMarche, porteur: string, offre: string, enc: number,
   jouer: (args: ArgumentsDuChoix) => void = (args) => get().fenetreChoisir(...args),
@@ -34,6 +37,7 @@ export function acheterAuMarche(
     jouer(args);
     if (refus) return refus;
   }
+  validerLeLotDeDes(get);
   return null;
 }
 
@@ -66,6 +70,7 @@ export function trouverLAcheteur(get: () => Jeu, reprendre: () => void, de: numb
   get().jetLancer('cascade', id);
   get().jetImposerLeResultat('cascade', de, id);
   lesDesA(d10, d100, () => { get().jetValider('cascade'); reprendre(); });
+  validerLeLotDeDes(get);
   const p = get().pendingCascade;
   return p?.participants[p.cursor];
 }

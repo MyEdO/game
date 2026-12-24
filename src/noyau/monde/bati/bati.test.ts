@@ -25,7 +25,7 @@ import {
 import { obstaclesDesDecors } from '../volume/partsDesCases';
 import { posesDesDecors } from '../volume/volume';
 import { poseDesAppliques } from './appliques';
-import { atelierDeBati } from './atelier';
+import { atelierDeBati, type LotDeBati } from './atelier';
 import { atelierDuMonde, atelierDuMorceau, decorsDuBati } from './atelierDuMonde';
 import { poserArchesFluviales } from './archesFluviales';
 import { tourellesAGravir } from './escaliersDuBati';
@@ -301,6 +301,16 @@ describe('les détails d’une façade', () => {
     expect(chenes('solives')).toBeGreaterThan(chenes());
     expect(chenes('consoles')).toBeGreaterThan(chenes('solives'));
     expect(chenes('consoles', [porte]) - chenes(undefined, [porte])).toBeLessThan(chenes('consoles') - chenes());
+  });
+  it('franchissent la rue par un logis sur passage voûté, l’arche libre', () => {
+    const passage = { type: 'passageCouvert' as const, cote: 0, x: 1, portee: 4, profondeur: 3, hauteur: 3.6, logis: 2.6, graine: 5 };
+    const [avec, sans] = [[passage], []].map((ajouts) => batir(30, [maison('logis', rectangle(10, 10, 20, 18), ajouts)]).lots.flatMap((l) => Array.from({ length: l.positions.length / 3 }, (_, i) => [0, 1, 2].map((k) => l.positions[3 * i + k])).map(([x, y, z]) => [x, y, z])));
+    // La rue est au nord du mur y = 10 ; le passage la franchit de z = 10 à z = 6.
+    const dansLaRue = (points: number[][], garde: (axe: number, y: number, fond: number) => boolean) => points.filter(([x, y, z]) => garde(Math.min(Math.abs(x - 14), Math.abs(x - 16)), y, 10 - z)).length;
+    const arche = (axe: number, y: number, fond: number) => axe < 1.6 && y > 0 && y < 1.7 && fond > 0.5 && fond < 3.5;
+    const logis = (axe: number, y: number, fond: number) => axe < 2 && y > 4 && y < 7 && fond > 3.5 && fond < 4.2;
+    expect([dansLaRue(avec, arche), dansLaRue(sans, logis)]).toEqual([0, 0]);
+    expect(dansLaRue(avec, logis)).toBeGreaterThan(20);
   });
 });
 
@@ -594,9 +604,48 @@ describe('les morceaux du bâti', () => {
     const decors = decorsDuBati(scene, cat), dUnCoup = atelierDuMorceau([scene, decors]), parMorceaux = atelierDuMonde(scene, decors);
     const { lots: attendus, ...reste } = dUnCoup, { lots, ...bati } = parMorceaux;
     expect(bati).toEqual(reste);
-    const triangles = (l: typeof lots) => l.flatMap(({ tranche, mat, positions, normales, couleurs, uv, indices }) => Array.from({ length: indices.length / 3 }, (_, i) =>
-      [tranche, mat, ...Array.from(indices.subarray(3 * i, 3 * i + 3), (k) => [positions, normales, couleurs].flatMap((c) => [...c.subarray(3 * k, 3 * k + 3)]).concat(...uv.subarray(2 * k, 2 * k + 2)))].join())).sort();
+    const triangles = (l: typeof lots) => l.flatMap(({ tranche, portee, mat, positions, normales, couleurs, uv, indices }) => Array.from({ length: indices.length / 3 }, (_, i) =>
+      [tranche, portee, mat, ...[...indices.subarray(3 * i, 3 * i + 3)].flatMap((k) =>
+        ([[positions, 3], [normales, 4], [couleurs, 3], [uv, 2]] as const).flatMap(([c, n]) => [...c.subarray(n * k, n * (k + 1))]))].join())).sort();
     expect(triangles(lots)).toEqual(triangles(attendus));
+  });
+
+  it('rangent leurs lots par portée : la masse se voit de loin, les baguettes de près, le dedans à part', () => {
+    const { lots } = batir(40, [maison('logis', rectangle(10, 10, 20, 18))]);
+    const sommets = (portee: (typeof lots)[number]['portee']) => lots.filter((l) => l.portee === portee).reduce((n, l) => n + l.positions.length / 3, 0);
+    expect(lots.filter((l) => l.portee === 'loin').map((l) => l.mat)).toEqual(expect.arrayContaining(['roof', 'mortar']));
+    expect(sommets('pres')).toBeGreaterThan(sommets('loin'));
+    expect(sommets('dedans')).toBeGreaterThan(0);
+  });
+});
+
+describe('les piliers nobles d’une clôture', () => {
+  const pilier = (id: string, x: number, extra: object = {}): Emprise => {
+    const e = creerEmprise(id, enCases(rectangle(x, 10, x + 0.8, 10.8)), rep, { style: { id: 'maison' }, batisseur: { type: 'cloture', nature: 'pilierDeCloture', h: 3, pierre: '#d8ccb2' } });
+    return { ...e, batisseur: { ...e.batisseur!, ...extra } as Emprise['batisseur'] };
+  };
+  const sommetDes = (lots: LotDeBati[]) => Math.max(...lots.flatMap(({ positions: p }) => Array.from({ length: p.length / 3 }, (_, i) => p[3 * i + 1])));
+  const hauteDe = (...emprises: Emprise[]) => sommetDes(batir(40, emprises).lots);
+
+  it('portent une boule, un griffon plus haut qu’elle, ou un écu qui ne dépasse pas leur tête', () => {
+    const nu = hauteDe(pilier('p', 10)), boule = hauteDe(pilier('p', 10, { couronnement: 'boule' })), griffon = hauteDe(pilier('p', 10, { couronnement: 'griffon' }));
+    expect(boule).toBeGreaterThan(nu + 0.5);
+    expect(griffon).toBeGreaterThan(boule + 0.3);
+    expect(hauteDe(pilier('p', 10, { blason: '#33476b' }))).toBeCloseTo(nu, 5);
+  });
+
+  it('tiennent une grille droite, ou en arc qui monte plus haut', () => {
+    const [droite, arquee] = (['droite', 'arquee'] as const).map((grille) => {
+      const { portes } = batir(40, [pilier('p', 10, { portailVers: { pilier: 'q', hauteur: 4, teinte: '#a98240', grille } }), pilier('q', 14)]);
+      return sommetDes(portes[0].vantail!);
+    });
+    expect(arquee - droite).toBeCloseTo(0.32 * 4, 1);
+  });
+
+  it('refusent un écu ou un couronnement ailleurs que sur un pilier de pierre', () => {
+    const { batisseur, ...reste } = pilier('p', 10);
+    for (const nature of ['mur', 'pilierDeCloture'] as const)
+      expect(jugerSousCatalogue(cat, () => empriseSchema.safeParse({ ...reste, batisseur: { ...batisseur, nature, blason: '#33476b' } })).success).toBe(nature === 'pilierDeCloture');
   });
 });
 

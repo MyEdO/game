@@ -184,7 +184,7 @@ const tourDeTreuilSchema = nommerChamps(z.strictObject({
 /** Le degré d'une usure de façade ou de toit ; absent, aucune. */
 const degreDUsureSchema = enumNomme({ legere: 'Légère', forte: 'Forte' });
 
-export const MODELES_DE_FENETRE = { abritee: 'Sous un petit toit de bardeaux', breteche: 'En bretèche, sur consoles', pignon: 'Sous un petit pignon', balcon: 'Sur un balcon de bois' } as const;
+export const MODELES_DE_FENETRE = { abritee: 'Sous un petit toit de bardeaux', breteche: 'En bretèche, sur consoles', pignon: 'Sous un petit pignon', balcon: 'Sur un balcon de bois', fronton: 'Dans un cadre de pierre, sous un fronton' } as const;
 const modeleDeFenetreSchema = enumNomme(MODELES_DE_FENETRE);
 export type ModeleDeFenetre = z.infer<typeof modeleDeFenetreSchema>;
 const modeleDeLanterneSchema = enumNomme({ ronde: 'Ronde, à barreaux', cage: 'En cage, sur volute', fleuron: 'À six pans, sous un fleuron' });
@@ -274,10 +274,13 @@ export const champsDesValeursDeCloture = {
   h: z.number().positive(),
   pierre: couleurHexSchema,
   bois: couleurHexSchema.optional(),
+  couronnement: enumNomme({ boule: 'Boule dorée', griffon: 'Griffon doré' }).optional(),
+  blason: couleurHexSchema.optional(),
 };
 const libellesDesValeursDeCloture: MetaDesChamps<typeof champsDesValeursDeCloture> = {
   h: { label: 'hauteur (m)', neuve: 2.15 }, pierre: { label: 'pierre', texte: { regime: 'technique' } },
   bois: { label: 'teinte de la palissade en bois', texte: { regime: 'technique' } },
+  couronnement: { label: 'couronnement du pilier' }, blason: { label: 'champ de l’écu du pilier', texte: { regime: 'technique' } },
 };
 
 /** Bâtisseur d'une emprise et ses paramètres résolus au relevé : `merchantHouse` du POC et son annexe, `house` et
@@ -310,7 +313,7 @@ const batisseurSchema = z.discriminatedUnion('type', [
     portailVers: nommerChamps(z.strictObject({
       pilier: z.string().trim().min(1), hauteur: z.number().positive(), teinte: couleurHexSchema,
       enseigne: z.string().trim().min(1).optional(),
-      grille: z.boolean().optional(), ouverteAuDepart: z.boolean().optional(),
+      grille: enumNomme({ droite: 'Droite', arquee: 'Montant en arc vers le milieu' }).optional(), ouverteAuDepart: z.boolean().optional(),
       parvis: nommerChamps(z.strictObject({
         rueM: z.number().nonnegative(), courM: z.number().nonnegative(),
       }).refine((p) => p.rueM > 0 || p.courM > 0, { message: 'Le parvis doit se prolonger vers la rue ou la cour.' }), {
@@ -385,6 +388,10 @@ const variantesDAjout = {
     type: z.literal('cabane'), cote: rangDeCoteSchema, x: z.number(), y: z.number(), z: z.number(), w: z.number().min(1), h: z.number().min(1.6), d: z.number().min(0.6),
     graine: z.number().int().nonnegative(),
   }), { type: { label: "type" }, cote: { label: "côté" }, x: { label: "abscisse du centre" }, y: { label: "hauteur du plancher", neuve: 3.4 }, z: { label: "profondeur de pose" }, w: { label: "largeur", neuve: 2.2 }, h: { label: "hauteur du mur", neuve: 2 }, d: { label: "avancée", neuve: 1.3 }, graine: { label: "graine" } })),
+  passageCouvert: variante('Logis sur passage voûté', nommerChamps(z.strictObject({
+    type: z.literal('passageCouvert'), cote: rangDeCoteSchema, x: z.number(), portee: z.number().min(1.8).max(9), profondeur: z.number().min(2).max(12),
+    hauteur: z.number().min(2.6), logis: z.number().min(2.2), graine: z.number().int().nonnegative(),
+  }), { type: { label: "type" }, cote: { label: "côté" }, x: { label: "abscisse du centre" }, portee: { label: "distance au mur d’en face", neuve: 3 }, profondeur: { label: "longueur du passage", neuve: 4 }, hauteur: { label: "hauteur sous la voûte", neuve: 3.1 }, logis: { label: "hauteur du logis", neuve: 2.8 }, graine: { label: "graine" } })),
   lanterne: variante('Lanterne', nommerChamps(z.strictObject({
     type: z.literal('lanterne'), modele: modeleDeLanterneSchema.optional(), cote: rangDeCoteSchema, x: z.number(), y: z.number(), z: z.number(),
   }), { type: { label: "type" }, modele: { label: "modèle" }, cote: { label: "côté" }, x: { label: "abscisse" }, y: { label: "hauteur de pose" }, z: { label: "profondeur de pose" } })),
@@ -422,12 +429,12 @@ export const ajoutDEmpriseSchema = z.discriminatedUnion('type', Object.values(va
 
 type AjoutDEmprise = z.infer<typeof ajoutDEmpriseSchema>;
 /** Les ajouts plaqués à un mur, qui ne peuvent s'y recouvrir. */
-export type HabillageDeMur = Extract<AjoutDEmprise, { type: 'porteDeFacade' | 'portail' | 'fenetre' | 'volet' | 'lanterne' | 'auvent' | 'enseignePeinte' | 'enseigneSuspendue' | 'banniereMurale' | 'mascaron' | 'etai' | 'cabane' | 'traverse' }> | (Extract<AjoutDEmprise, { type: 'applique' }> & { modele: 'ancre' | 'crane' | 'toile' | 'cordage' });
+export type HabillageDeMur = Extract<AjoutDEmprise, { type: 'porteDeFacade' | 'portail' | 'fenetre' | 'volet' | 'lanterne' | 'auvent' | 'enseignePeinte' | 'enseigneSuspendue' | 'banniereMurale' | 'mascaron' | 'etai' | 'cabane' | 'traverse' | 'passageCouvert' }> | (Extract<AjoutDEmprise, { type: 'applique' }> & { modele: 'ancre' | 'crane' | 'toile' | 'cordage' });
 export const estHabillageDeMur = (a: AjoutDEmprise): a is HabillageDeMur => a.type !== 'boite' && a.type !== 'partiesDuChantier' && !(a.type === 'applique' && APPLIQUES_COUVRANTES.has(a.modele));
 /** Ce que l'entourage d'une fenêtre couvre du mur au-delà d'elle (m). */
 const ENTOURAGES: Readonly<Record<ModeleDeFenetre, { cote: number; dessous: number; dessus: number }>> = {
   abritee: { cote: 0.34, dessous: 0.2275, dessus: 0.55 }, breteche: { cote: 0.38, dessous: 1.15, dessus: 0.55 },
-  pignon: { cote: 0.36, dessous: 0.2275, dessus: 0.95 }, balcon: { cote: 0.42, dessous: 0.92, dessus: 0.105 },
+  pignon: { cote: 0.36, dessous: 0.2275, dessus: 0.95 }, balcon: { cote: 0.42, dessous: 0.92, dessus: 0.105 }, fronton: { cote: 0.31, dessous: 0.2275, dessus: 0.65 },
 };
 /** La toile d'un auvent, au droit du dormant qui sort le plus du mur, sous son point de pose (m). */
 const TOMBEE_AU_DORMANT_M = 0.27;
@@ -454,6 +461,7 @@ export function encombrementDHabillage(a: HabillageDeMur, { fenetres, auvents }:
     case 'volet': case 'mascaron': case 'applique': return { bas: a.y - a.h / 2, haut: a.y + a.h / 2, demi: a.w / 2 };
     case 'etai': return { bas: 0, haut: a.hauteur + 0.45, demi: 0.21 };
     case 'traverse': return { bas: a.y - 0.2, haut: a.y + 0.2, demi: 0.15 };
+    case 'passageCouvert': return { bas: 0, haut: a.hauteur + a.logis + 0.5, demi: a.profondeur / 2 + 0.3 };
     case 'cabane': return { bas: a.y - 0.95 * a.d - 0.1, haut: a.y + a.h + 0.55 * a.d + 0.15, demi: a.w / 2 + 0.2 };
     case 'lanterne': return a.modele === 'cage' ? { bas: a.y - 0.37, haut: a.y + 0.81, demi: 0.26 }
       : a.modele === 'fleuron' ? { bas: a.y - 0.34, haut: a.y + 0.72, demi: 0.22 } : { bas: a.y - 0.27, haut: a.y + 0.6, demi: 0.15 };
@@ -469,7 +477,7 @@ export function encombrementDHabillage(a: HabillageDeMur, { fenetres, auvents }:
 const NOMS_DES_HABILLAGES: Readonly<Record<HabillageDeMur['type'], string>> = {
   porteDeFacade: 'une porte', portail: 'un portail', fenetre: 'une fenêtre', volet: 'un volet', lanterne: 'une lanterne', auvent: 'un auvent',
   enseignePeinte: 'une enseigne', enseigneSuspendue: 'une enseigne', banniereMurale: 'une bannière', mascaron: 'un mascaron', applique: 'une applique',
-  etai: 'un étai', cabane: 'une cabane', traverse: 'une traverse',
+  etai: 'un étai', cabane: 'une cabane', traverse: 'une traverse', passageCouvert: 'un logis sur passage',
 };
 /** Le recouvrement (m) toléré, dans chaque sens, entre deux habillages. */
 const RECOUVREMENT_M = 0.05;
@@ -666,6 +674,8 @@ export const empriseSchema = formeDEmprise.superRefine((emprise, ctx) => {
     }
     if (bati.portailVers && (bati.nature !== 'pilierDeCloture' || bati.portailVers.pilier === emprise.id))
       ctx.addIssue({ code: 'custom', path: ['batisseur', 'portailVers'], message: 'Le portail doit relier deux piliers distincts.' });
+    if ((bati.couronnement || bati.blason) && (bati.nature !== 'pilierDeCloture' || bati.bois))
+      ctx.addIssue({ code: 'custom', path: ['batisseur', bati.couronnement ? 'couronnement' : 'blason'], message: 'Seul un pilier de pierre porte un couronnement ou un écu.' });
     if (emprise.ajouts?.length) ctx.addIssue({ code: 'custom', path: ['ajouts'], message: 'Une clôture ne reçoit pas d’ajouts de façade.' });
   } else if (bati && !emprise.repere) ctx.addIssue({ code: 'custom', path: ['repere'], message: `repère absent : le bâtisseur « ${bati.type} » le lit` });
 });
@@ -698,6 +708,7 @@ const admisDansUnePiece = {
   etai: true,
   cabane: true,
   traverse: true,
+  passageCouvert: false,
   lanterne: true,
   volet: true,
   auvent: true,

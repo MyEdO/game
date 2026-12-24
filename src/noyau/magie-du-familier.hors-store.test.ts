@@ -93,7 +93,7 @@ const drDe = (lanceur: string, de: number, sort = SORT): number => {
 describe('Assistant magique (VDM 13 l.487-493)', () => {
   it.each([['Focalisation', FOCALISATION], ['Savoir (Magie)', MAGIE], ['Langue (Magick)', MAGICK]] as const)('%s : +20 au créateur, sans Augmentation du familier', (_nom, sujet) => {
     const { maitre, autre, betes } = poser([POUVOIR]);
-    if (sujet !== MAGIE) expect(hasSkillAdvance(lu(betes[0]), sujet.skill!)).toBe(false);
+    if (sujet !== MAGIE) expect(hasSkillAdvance(lu(betes[0]), sujet.skill!, cat())).toBe(false);
     expect(assistantsDe(lu(maitre.id), sujet)).toEqual(betes);
     expect(soutienDe(lu(maitre.id), sujet, betes, cat())).toMatchObject({ count: 1, bonus: 20, ids: betes });
     expect(assistantsDe(lu(autre.id), sujet)).toEqual([]);

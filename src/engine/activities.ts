@@ -5,7 +5,7 @@
  *  - Opérations bancaires : LDB 23 l.164-176
  *  - Revenus : LDB 08 l.105-120 (`gainDeStatut`, `engine/money`)
  */
-import { RNG, rollDice } from './dice';
+import { totalDuDe, type LancerUnDe } from './dice';
 import { Money, fromBrass, toBrass, priceToMoney, gainDeStatut, enPieces, PA_PER_SC, type StatusTier } from './money';
 import type { CharKey, Combatant, Difficulty, ItemInstance, SkillInstance, Availability } from './types';
 import type { Formula, GameOp } from './ops';
@@ -33,6 +33,7 @@ import {
   DIFFICULTY_LADDER,
 } from './tests';
 import { issueDeTest, type IssueDeTest } from './issueDeTest';
+import { estDansLaBande } from './tables';
 import { getTestPolicy } from './testPolicy';
 import type { TrappingData } from '../data/schemas/trappings.types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -61,7 +62,7 @@ import {
 } from './careerSlots';
 import { contexteDeCarriere, coutDuTalent, coutDeLAugmentation, inCareerChar, type CibleDAugmentation } from './advancement';
 import { cleDeProgression, modeleDe } from './modeleDeProgression';
-import { competenceEnCarriere, talentEnCarriere } from './talentEffects';
+import { competenceEnCarriere, talentEnCarriere, talentsVendusParListe } from './talentEffects';
 import { CHAR_KEYS, DIFFICULTE_PAR_DEFAUT } from './types';
 import { isTradable } from './disponibilite';
 import { sortDeLaFiche } from './lecture';
@@ -206,10 +207,8 @@ export function matchOutcomes(
     const fb = bands.filter((b) => b.on === 'maladresse');
     if (fb.length) return fb;
   }
-  const on = issue.reussi ? 'reussite' : 'echec';
   const palier = palierDuJet(issue.sl, roll, cat);
-  return bands.filter((b) => b.on !== 'maladresse' && (b.on == null || b.on === on)
-    && (b.minSL == null || issue.sl >= b.minSL) && (b.maxSL == null || issue.sl <= b.maxSL)
+  return bands.filter((b) => estDansLaBande(b, issue)
     && (b.palier == null || b.palier === palier) && (b.jet == null || b.jet === roll));
 }
 
@@ -1045,7 +1044,7 @@ export interface LearnOption {
 }
 
 /** Talents apprenables par Apprentissage hors carrière : ni offerts par la Carrière jusqu'au Niveau atteint (eux
- *  s'achètent par l'Avancement), ni interdits à l'espèce (`interditALEspece`), ni au Maxi (`talentMaxReached`), ni déjà pris quand le modèle n'enseigne que le premier
+ *  s'achètent par l'Avancement), ni interdits à l'espèce (`interditALEspece`), ni vendus par une liste (`talentsVendusParListe`), ni au Maxi (`talentMaxReached`), ni déjà pris quand le modèle n'enseigne que le premier
  *  niveau, ni source de magie à spécialisation (`combat.castingKind`) ; un Talent à spécialisation en compte une option par spécialisation du pool.
  *  LDB 23 l.68 ; CRB 048 l.224 */
 export function learnableTalents(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): LearnOption[] {
@@ -1086,7 +1085,9 @@ function learnOptionWith(hero: Combatant, cat: Catalogue): (t: EntreeDuDataset<'
   const slots = talentSlotsUpTo(ligneDuHeros(hero, hero.career ?? '', cat), hero.careerLevel ?? 1, cat);
   const desig = designationsFor(hero, hero.career ?? '', cat);
   const edition = cleDeProgression(hero);
+  const vendus = talentsVendusParListe(cat);
   return (t, spec) => {
+    if (vendus.has(t.id)) return undefined;
     if (!entreeDeLEdition(t, collectionDuCatalogue('talents', cat), edition, cat)) return undefined;
     if (talentEnCarriere(hero, slots, desig, t.id, spec, undefined, cat) != null) return undefined; // de carrière → Avancement
     if (interditALEspece(hero, 'talent', t, cat) || talentMaxReached(hero, t.id, spec, cat)) return undefined;
@@ -1141,7 +1142,7 @@ export const objetsIntrouvables = (cat: Catalogue): { id: string; label: string;
 
 /** Revenus d'une semaine de travail par Statut, `pct` pour cent du tirage, arrondis à l'inférieur. LDB 08 l.105-120 ;
  *  CRB 048 l.145-153 */
-export function statusIncome(tier: StatusTier, standing: number, rng: RNG, pct = 100): Money {
+export function statusIncome(tier: StatusTier, standing: number, lancer: LancerUnDe, pct = 100): Money {
   const { de, unite } = gainDeStatut(tier, standing);
-  return fromBrass(Math.floor((toBrass(enPieces(unite, rollDice(de, rng))) * pct) / 100));
+  return fromBrass(Math.floor((toBrass(enPieces(unite, de.n ? lancer(de) : totalDuDe(de, 0))) * pct) / 100));
 }

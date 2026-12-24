@@ -271,19 +271,22 @@ describe('les marques posées sur un porteur', () => {
     expect(noms()).toHaveLength(2);
   });
 
-  it('les noms de porteurs voisins ne se recouvrent pas : chaque pile passe au-dessus de celles qu’elle couperait, la plus basse et les isolées à leur place (MyEdO/game#7160)', () => {
+  it('les noms de porteurs voisins ne se recouvrent pas : chaque pile passe au-dessus de celles qu’elle couperait, la plus basse et les isolées à leur place ; ceux qui couvriraient la jauge ou le visage d’un voisin se replient (MyEdO/game#7160)', () => {
     ecran(true);
     vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(80);
     vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(14);
     const montees = (...origines: [number, number][]) => {
-      const porteurs = origines.map((origine) => ({ hote: document.createElement('div'), origine, echelle: 0.5 }));
+      const porteurs = origines.map((origine) => ({ hote: document.createElement('div'), origine, echelle: 0.5, tete: porteur.tete }));
       for (const p of porteurs) poserLesMarques(p.hote, [sonne], porteur);
       ecarterLesNoms(porteurs);
-      return porteurs.map((p) => -parseFloat(p.hote.querySelector<HTMLElement>('.marques-d-etat')!.style.marginTop) + 0);
+      return porteurs.map((p) => {
+        const noms = p.hote.querySelector<HTMLElement>('.marques-d-etat')!;
+        return noms.classList.contains('serree') ? 'repliés' : -parseFloat(noms.style.marginTop) + 0;
+      });
     };
     expect(montees([0, 0], [20, 2])).toEqual([10, 0]);
     expect(montees([0, 0], [40, 2])).toEqual([0, 0]);
-    expect(montees([0, 100], [10, 95], [20, 90], [200, 95])).toEqual([0, 4, 8, 0]);
+    expect(montees([0, 100], [10, 95], [20, 90], [200, 95])).toEqual(['repliés', 'repliés', 0, 0]);
   });
 });
 

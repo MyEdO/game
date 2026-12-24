@@ -70,7 +70,7 @@ export function roundSL(t: TestResult, cap?: number): number {
 
 /**
  * Roule UN côté (Intermédiaire (+0)) — PRIMITIVE `roll*` (convention du dépôt : `roll*` = un seul jet,
- * jamais une décision de confrontation ; cf. `rollMerchantOpposition`/`rollTest`). Utilisée par
+ * jamais une décision de confrontation ; cf. `rollTest`). Utilisée par
  * l'APPLIER (`noyau/tavernFlow.ts`, POST-COMMIT du jet du joueur déjà surfacé par `openRoll`) pour
  * rouler le côté ADVERSAIRE (« l'adversaire roule côté monde » — jamais le côté joueur, qui passe par
  * le seam). N'accepte QU'un rng — ne décide rien (#370).
@@ -84,7 +84,7 @@ export function rollTavernTest(
   jet: JetDeTest, value: number, rng: RNG, cible: Cible = cibleDuTest(value, TAVERN_TEST_DIFFICULTY), second?: { jet: JetDeTest; cible: Cible },
 ): TestResult {
   const roll = d100(rng);
-  return { ...(second ? jeterLeCombine(jet, second.jet, roll, cible, second.cible).a : jeterLeDe(jet, roll, cible)), base: value };
+  return { ...(second ? jeterLeCombine(jet, second.jet, roll, cible, second.cible) : jeterLeDe(jet, roll, cible)), base: value };
 }
 
 /** Issue d'UNE manche entre deux `TestResult` DÉJÀ roulés — PUR (aucun rng, aucune décision de

@@ -9,7 +9,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { FermetureDuJet } from '../engine/journal';
 import type { ReglageDu } from './reglagesDuJet';
 import type { PendingCast, SortJoue } from './pendings';
-import { effectiveSpellOf } from './combatFlow';
+import { effectiveSpellOf, surincantationFermee } from './combatFlow';
 import { actorIn } from './monde/combatants';
 import { aiDriven, influencesLocally } from './netOwnership';
 import { entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -25,7 +25,7 @@ import { garanti } from '../lib/garanti';
 import { objetChargeDe } from '../engine/consumables';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { spellEffectOps, type Condition } from '../engine/flowCore';
-import { conjureFormOptions } from '../engine/conjuredWeapons';
+import { formesAuChoix, type FormeAuChoix } from '../engine/formesAuChoix';
 import { optionsDuLancement, type GroupeDuLancement } from '../engine/optionsDuLancement';
 import { spellHasOvercastTableRoll } from '../engine/overcast';
 import { getTestPolicy } from '../engine/testPolicy';
@@ -143,7 +143,15 @@ export function optionsDeSurincantationEnAttente(s: Jeu & Partial<CatalogueDeLaP
   const cat = catalogueDu(s);
   const sort = sortARegler(s.pendingCast, cat);
   const lanceur = s.pendingCast && actorIn(s, s.pendingCast.casterId);
-  return sort && sort.inscription === undefined && lanceur ? optionsDuLancement(lanceur, sort, cat) : [];
+  return s.pendingCast && sort && sort.inscription === undefined && lanceur && !surincantationFermee(s.pendingCast, cat) ? optionsDuLancement(lanceur, sort, cat, s.pendingCast.formeChoisie) : [];
+}
+
+/** Les formes que le sort en attente laisse au choix de son lanceur (`formesAuChoix`). LDB 47 l.321 ; LDB 48 l.23 */
+export function formesEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>): FormeAuChoix[] {
+  const cat = catalogueDu(s);
+  const sort = s.pendingCast && entreeDe('spells', s.pendingCast.spellId, cat);
+  const lanceur = s.pendingCast && actorIn(s, s.pendingCast.casterId);
+  return sort && lanceur ? formesAuChoix(sort, lanceur, cat) : [];
 }
 
 /** Les réglages de l'incantation qu'une offre ferme. */
@@ -167,11 +175,11 @@ export function offreDeLIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, regla
   const ops = spellEffectOps(effectiveSpellOf(pc, lanceur, cat)?.effects);
   const offert = {
     // LDB 46 l.26-32
-    effetCritique: () => !!jet && incantationCritique(jet, sort),
+    effetCritique: () => !!jet && incantationCritique(jet, sort, cat),
     // HEPG 35 l.29 ; HEPG 37 l.11
     domaine: () => domainesEnAttente(s).length > 1,
     // LDB 47
-    formeConjuree: () => ops.some((o) => o.op === 'grantWeapon' && o.chooseForm) && conjureFormOptions(lanceur, cat).length > 0,
+    formeConjuree: () => formesEnAttente(s).length > 0,
     choixDeCibles: () => choixDeCiblesEnAttente(s).length > 0,
     // VDM 09 l.311
     effetAuChoix: () => sort.effects?.kind === 'choix',

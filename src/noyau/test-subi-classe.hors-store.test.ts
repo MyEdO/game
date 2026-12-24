@@ -134,6 +134,7 @@ function opsDesBranches(f: Flow | undefined, out: GameOp[] = []): GameOp[] {
   if (f.kind === 'sequence') { f.etapes.forEach((s) => opsDesBranches(s, out)); return out; }
   if (f.kind === 'si') { opsDesBranches(f.alors, out); opsDesBranches(f.sinon, out); return out; }
   if (f.kind === 'test') { opsDesBranches(f.reussite, out); opsDesBranches(f.echec, out); return out; }
+  if (f.kind === 'pourChaque') return opsDesBranches(f.faire, out);
   opsDesBranches(f.oui, out); opsDesBranches(f.non, out);
   return out;
 }
@@ -225,7 +226,7 @@ type Jouee = { jouee: boolean; poses: readonly string[] };
  *  L'ENTITÉ PORTEUSE voyage avec le nœud, comme chez tout producteur réel (`effectSourcesOf`,
  *  `runCastFlow`) : c'est d'elle que le nœud — et un second Test enfoui dans sa branche — dérive
  *  son enjeu. Porte `bande` : un coup à l'ÉQUIPAGE frappe qui TIENT un poste — la station se lit au
- *  CHEMIN du nœud (`.tables.<station>[…]`), jamais à une liste écrite ici ; sans elle, la table de
+ *  `crewTarget` de la rangée qui porte le nœud, jamais à une liste écrite ici ; sans elle, la table de
  *  hauteur n'a pas de colonne pour le porteur et l'op `fall` lève. La coque entre au décor. Porte
  *  `maladie` : le sujet contracte la maladie qui porte le nœud (`rendreMalade`).
  *
@@ -259,19 +260,20 @@ function preparerPorte(n: Noeud): { opsCtx: OpsCtx; poses: readonly string[] } {
     return { opsCtx, poses: [] };
   }
   if (porteDe(n) !== 'bande') return { opsCtx, poses: [] };
-  const station = /^\.tables\.([A-Za-z-]+)\[/.exec(n.chemin)?.[1];
+  const station = [...descenteVers(n)].map(({ o }) => (o as { crewTarget?: { stations?: string[] } }).crewTarget?.stations?.[0]).find((s) => s);
   set({
-    party: [...get().party.map((c) => (c.id === 'h3' ? { ...c, shipStation: station } : c)), coque()] as never,
+    party: [...get().party.map((c) => (c.id === 'h3' ? { ...c, station } : c)), coque()] as never,
   });
   return { opsCtx: { ...opsCtx, hull: coque() }, poses: ['coque'] };
 }
 
 /** Joue le nœud par SA porte, l'issue IMPOSÉE quand la porte la rend (étape de bande) ; `branchesVides`
  *  neutralise les branches du nœud joué (témoin). */
-function jouerParSaPorte(n: Noeud, sujet: Combatant, issue: boolean, branchesVides: boolean): Jouee {
+function jouerParSaPorte(n: Noeud, issue: boolean, branchesVides: boolean): Jouee {
   const { opsCtx, poses } = preparerPorte(n);
   // Un Test d'équipage se jette par les marins, jamais par le sujet : hors de la classe (`ouvrirLeTestDEquipage`, `reparation-temporaire.hors-store.test.ts`).
   if (n.node.test.crewTestType) return { jouee: false, poses };
+  const sujet = get().party[2];
   switch (porteDe(n)) {
     case 'maladie': {
       // L'ENTRETIEN réel de la nuit : l'étape `maladie-test-quotidien` reçoit l'issue imposée par un dé POSÉ. Le témoin
@@ -298,10 +300,9 @@ function jouerParSaPorte(n: Noeud, sujet: Combatant, issue: boolean, branchesVid
     case 'expiration': {
       // La fin d'un effet échu porteur du nœud, versée au journal comme la purge d'horloge (`purgeClockEffects`).
       const node = branchesVides ? { ...n.node, reussite: EMPTY_FLOW, echec: EMPTY_FLOW } : n.node;
-      const porteur = get().party[2];
-      if (!resoudreFlowTest(node.test, { cc: combatConditionCtx(porteur, opsCtx), sujet: porteur }).joue) return { jouee: false, poses };
+      if (!resoudreFlowTest(node.test, { cc: combatConditionCtx(sujet, opsCtx), sujet }).joue) return { jouee: false, poses };
       const echu: ActiveEffect = { label: n.entryId, bonus: 0, duration: { scale: 'permanent' }, flowAtExpiry: node as ActiveEffect['flowAtExpiry'], ...(n.source ? { source: n.source } : {}) };
-      journaliser(get, set, jouerLesFinsDEffet(get, set, porteur, [echu]), 'etat', { actorId: 'h3' });
+      journaliser(get, set, jouerLesFinsDEffet(get, set, sujet, [echu]), 'etat', { actorId: 'h3' });
       // La porte REND son étape de cascade (`testDeclenche`) : résultat injecté, comme pour une bande.
       const p = get().pendingCascade;
       const etape = p?.participants.find((s) => s.kind === 'testDeclenche' && s.actorId === 'h3' && !s.result);
@@ -376,13 +377,13 @@ const composerLAdhesion = (n: Noeud): Noeud => ({ ...n, node: reecrireFlow(n.nod
  *  avec des branches neutralisées : c'est le TÉMOIN auquel la course réelle se compare. */
 function jouerUnSite(n: Noeud, issue: boolean, opts?: { branchesVides?: boolean }):
 { jouee: boolean; autresAvant: string; autres: string; etat: string; lignes: number; file: boolean } {
-  const sujet = decor();
+  decor();
   // INSTANTANÉ PRIS AVANT LA PORTE : la porte des bandes ne passe par AUCUNE modale (elle rend son
   // étape, jouée ici même) — un instantané pris après elle ne mesurerait plus rien pour ces nœuds-là.
   const autresAvant = lesAutres();
   const etatAvant = consequenceSurLeSujet();
   const jAvant = lignesDeJournal();
-  const { jouee, poses } = jouerParSaPorte(n, sujet, issue, !!opts?.branchesVides);
+  const { jouee, poses } = jouerParSaPorte(n, issue, !!opts?.branchesVides);
   if (!jouee) return { jouee: false, autresAvant, autres: autresAvant, etat: etatAvant, lignes: 0, file: false };
   tomberLesDes(get, poseLeMaximum);
   const pt = get().pendingTest;

@@ -4,9 +4,9 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ouvrirLaScene } from '../../../hotes/pions/immersion';
+import { ouvrirLaScene, type Visite } from '../../../hotes/pions/immersion';
 import { poserLaPageDeLImmersion } from '../../../hotes/pions/immersion.testkit';
-import { carreDeLaDistanceAuSegment, dansLeContour } from '../../../src/noyau';
+import { carreDeLaDistanceAuSegment, dansLeContour, type EmploiEnArmes } from '../../../src/noyau';
 import adresses from '../adresses.json';
 import { visites } from '../visites';
 
@@ -25,12 +25,12 @@ beforeEach(() => { vie = new AbortController(); });
 afterEach(() => vie.abort());
 
 /** Ouvre la visite de la ville dont `fichiers` sont servis, tout autre fichier absent. */
-async function visiter(fichiers: Record<string, string>, scenario: string, vue: string, adresse?: string) {
+async function visiter(fichiers: Record<string, string>, scenario: string, vue: string, adresse?: string, auPoste?: Visite['auPoste']) {
   page.servir(fichiers);
   const racine = document.createElement('main');
   document.body.append(racine);
   for (const cote of ['clientWidth', 'clientHeight']) vi.spyOn(Element.prototype, cote as 'clientWidth', 'get').mockReturnValue(600);
-  const { immersion } = await ouvrirLaScene(racine, { scenario, ville: 'ville', vue, adresse }, 'aucune', false, vie.signal, false);
+  const { immersion } = await ouvrirLaScene(racine, { scenario, ville: 'ville', vue, adresse, auPoste }, 'aucune', false, vie.signal, false);
   const choix = racine.querySelector('select')!;
   const passer = (images: number) => { for (let i = 0; i < images; i++) page.image(instant += 100); };
   const { position } = immersion.camera;
@@ -72,9 +72,9 @@ describe('Val des Aulnes, une ville à relevé et sans rivière', () => {
       { nom: 'salle', regard: 'immersion', case: { x: 14, y: 8 }, lacet: 0, tangage: 0, champDeg: 50 },
     ]),
   };
-  const val = (autres: Record<string, string> = {}, adresse?: string) => visiter({ ...fichiers, ...autres }, 'val-des-aulnes', 'place', adresse);
-  const habitant = (etape: unknown) => ({
-    'ville/releve/habitants.json': JSON.stringify([{ id: 'odo', nom: 'Odo', metier: 'Charron', modele: 'homme', repliques: ['…'], horaires: [{ debut: 0, fin: 1440, tournee: [etape] }] }]),
+  const val = (autres: Record<string, string> = {}, adresse?: string, auPoste?: Visite['auPoste']) => visiter({ ...fichiers, ...autres }, 'val-des-aulnes', 'place', adresse, auPoste);
+  const habitant = (etape: unknown, emploi?: EmploiEnArmes) => ({
+    'ville/releve/habitants.json': JSON.stringify([{ id: 'odo', nom: 'Odo', metier: 'Charron', modele: 'homme', repliques: ['…'], emploi, horaires: [{ debut: 0, fin: 1440, tournee: [etape] }] }]),
     'ville/releve/habitants/index.json': '{"modeles":[{"id":"homme","fichier":"homme.glb","hauteur":1.8,"distanceParCycle":1}]}',
     'ville/releve/habitants/homme.glb': HABITANT,
   });
@@ -140,6 +140,20 @@ describe('Val des Aulnes, une ville à relevé et sans rivière', () => {
     expect([v.position.x - 40, v.position.z + 120]).toEqual([PLACE.x, PLACE.z]);
     await installer(v);
     expect(ecart(v)).toBeGreaterThanOrEqual(0.72);
+  });
+
+  it('l’homme en armes quitte la rue avec son poste, et y revient avec lui (MyEdO/game#7672)', async () => {
+    const emploi: EmploiEnArmes = { lieu: 'val', poste: 'guet' }, demandes: unknown[] = [];
+    let tenu = true;
+    const v = await val(habitant({ x: PLACE.x, z: PLACE.z, lacet: 0, poste: true }, emploi), 'auberge', (e, rang) => { demandes.push([e, rang]); return tenu; });
+    await installer(v);
+    const present = () => { v.passer(2); return v.immersion.scene.getObjectByName('habitant')!.visible; };
+    expect(present()).toBe(true);
+    expect(demandes[0]).toEqual([emploi, 0]);
+    tenu = false;
+    expect(present()).toBe(false);
+    tenu = true;
+    expect(present()).toBe(true);
   });
 });
 

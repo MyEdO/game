@@ -24,6 +24,7 @@ import {
   type EntreeDuDataset,
 } from '../../data/schemas/catalogue/catalogue';
 import { rangeesNommees } from '../../data/schemas/catalogue/effectTables';
+import { rangeesDeCritiqueDeCoque, type CrewTarget, type ShipCritEntry } from '../../data/schemas/catalogue/shipCriticals';
 import { competencesLuesSous, poolDeSpecs, refLueSous, specCatalogOf } from '../../data/schemas/catalogue/ids';
 import { groupeDeRemedeDe, libelleDuGroupeDeRemedes, sujetDeLObjet } from '../../engine/remedesDuCommerce';
 import {
@@ -70,6 +71,8 @@ import { file as fichierConstructionNavale } from '../../data/schemas/defs/ship-
 import { file as fichierBatiments, buildingAnchorSchema } from '../../data/schemas/defs/buildings';
 import { file as fichierModelesDeBatiment, architectureSchema, palierSchema } from '../../data/schemas/defs/modeles-de-batiment';
 import { file as fichierSemencesDeScene } from '../../data/schemas/defs/semences-de-scene';
+import { rigSchema } from '../../data/schemas/defs/vehicles';
+import { file as fichierTablesDeCoque } from '../../data/schemas/defs/tables-de-coque';
 import { reliefDefaultsSchema } from '../../data/schemas/defs-scenes/scene';
 import type { EnveloppeDocument } from '../../data/schemas/grammaire/document';
 import type { z, ZodRecord } from 'zod';
@@ -88,17 +91,23 @@ import {
 } from '../../data/schemas/defs/activities';
 import { equipeSchema } from '../../data/schemas/grammaire/valeurs';
 import { file as fichierPhenomenes, phenomenonKindSchema, phenomenonTestSchema, saturationTierSchema } from '../../data/schemas/defs/arcane-phenomena';
+import { procedureDeVoieSchema } from '../../data/schemas/defs/voies-de-deplacement';
 import { progressionModeSchema } from '../../data/schemas/defs/naval-progression';
 import { file as fichierNavigationMaritime } from '../../data/schemas/defs/sea-navigation';
 import { file as fichierPerilsMaritimes } from '../../data/schemas/defs/sea-perils';
 import { file as fichierMeteoMaritime } from '../../data/schemas/defs/sea-weather';
+import { constatDuLieuSchema } from '../../data/schemas/grammaire/jauge';
 import { file as fichierExposition, waterTableSchema } from '../../data/schemas/defs/water-exposure';
 import { file as fichierCommerceTerrestre } from '../../data/schemas/defs/land-cargo';
 import { file as fichierContrebande } from '../../data/schemas/defs/contrebande';
 import { file as fichierMoral } from '../../data/schemas/defs/crew-morale';
 import { constatDuBordSchema } from '../../data/schemas/grammaire/moralDuBord';
-import { file as fichierCommerceMaritime, issueDuTestSchema } from '../../data/schemas/defs/sea-cargo';
-import { attackKindSchema, matiereDArmureSchema } from '../../data/schemas/grammaire/valeurs';
+import { file as fichierCommerceMaritime } from '../../data/schemas/defs/sea-cargo';
+import {
+  attackKindSchema,
+  matiereDArmureSchema,
+  issueDuTestSchema,
+} from '../../data/schemas/grammaire/valeurs';
 import { graviteSchema } from '../../data/schemas/grammaire/campagne';
 import { trappingCategorieSchema } from '../../data/schemas/defs/trappings';
 import type { TrappingData } from '../../data/schemas/trappings.types';
@@ -131,6 +140,7 @@ import { file as fichierEvenementsMaritimes } from '../../data/schemas/defs/sea-
 import { isEchangeable } from '../../engine/cargo';
 import type { RiverWindEffect } from '../../engine/riverNavigation';
 import type { Formula } from '../../engine/ops';
+import { libelleDesPAIgnores } from '../../engine/armourBypass';
 import { HEAL_SKILL } from '../../engine/healing';
 import { oupsDie, tableDIncidentDeTir } from '../../data/schemas/catalogue/oups';
 import { file as fichierBataille } from '../../data/schemas/defs/mass-battle';
@@ -139,7 +149,6 @@ import { deDuTableauDeCouleur, documentDeRace, documentDuTableau, type TableauDe
 import { file as fichierDefautsDeCompilation } from '../../data/schemas/defs/defauts-de-compilation';
 import { spellOps, walkFlow, type Flow, type FlowTest, type FlowTestNode } from '../../engine/flowCore';
 import { critiqueDie, type CritTableKey, type JeuDeCritique } from '../../data/schemas/catalogue/criticals';
-import { file as fichierCritiquesDeNavire } from '../../data/schemas/defs/ship-criticals';
 import type { RuleValue } from '../../engine/policy';
 import type { ArcanePhenomenon, ArcaneTable, PhenomenonTestMod } from '../../data/arcanePhenomena';
 import type { CastingNumberMod } from '../../engine/castingNumber';
@@ -150,7 +159,14 @@ import { damageString } from '../../engine/items';
 import { rangeSpecLabel, ammoRangeModLabel, conditionalDamageNote } from '../../engine/weaponStats';
 import { formatSpellRange, formatSpellTarget, formatSpellDuration } from '../../engine/spellRangeFormat';
 import { talentMaxLabel } from '../../engine/careerSlots';
-import { AVAILABILITIES, DIFFICULTY_NAMES, montantAffiche, type Difficulty } from '../../engine/types';
+import { couvertDepuisDifficulte } from '../../engine/cover';
+import {
+  AVAILABILITIES,
+  COUVERT_DIFFICULTES,
+  montantAffiche,
+  type Difficulty,
+  DIFFICULTY_NAMES,
+} from '../../engine/types';
 import type { SujetDuJet } from '../../data/schemas/grammaire/mecanique';
 import { weatherAttackLine, type Weather } from '../../engine/travelStages';
 import { rangeesEnVigueur } from '../../engine/reglesChiffrees';
@@ -190,6 +206,7 @@ import {
   humanizeCondition,
   humanizeFlowSentence,
   humanizeFormula,
+  humanizeOp,
   effetDeContrecoup,
   humanizeDonneDuTest,
   humanizeNiMod,
@@ -900,6 +917,8 @@ function lignesDeConsequences(flow: Flow, afficherSuite: boolean, cat: Catalogue
         return 'ignorer';
       case 'choix':
         return 'ignorer';
+      case 'pourChaque':
+        return;
     }
   });
   return rows;
@@ -980,23 +999,27 @@ function problemeDeVehiculeItem(e: ProblemeDeVehicule, de: DeDeTable, cat: Catal
   };
 }
 
-type CritiqueDeNavire = EntreeDuDataset<'shipCriticalsCoque'>;
-type CibleDeLEquipage = NonNullable<CritiqueDeNavire['crewHit']>['crewTarget'];
 
-function crewTargetLabel(cible: CibleDeLEquipage, cat: Catalogue): string {
+function crewTargetLabel(cible: CrewTarget, cat: Catalogue): string {
   if ('poste' in cible) return tr('codex.crewTarget.poste', { familles: cible.poste.familles.map((f) => libelleDeValeur(familleDEnginSchema, f)).join(', ') });
   if ('role' in cible) return refLabelAuCatalogue('crewRoles', cible.role, undefined, cat);
-  return cible.stations.map((id) => refLabelAuCatalogue('shipStations', { id }, undefined, cat)).join(' · ');
+  if ('occupants' in cible) return tr(`codex.crewTarget.occupants.${cible.occupants}`);
+  return cible.stations.map((id) => refLabelAuCatalogue('stations', { id }, undefined, cat)).join(' · ');
 }
 
-function shipCritEntryItem(e: CritiqueDeNavire, de: DeDeTable | null, cat: Catalogue): CodexItem {
+/** La bande d'une rangée au dé de son tableau de Critiques ; aucune sans dé. */
+const bandeDuCritique = ({ die }: EntreeDuDataset<'critiquesDeCoque'>, { min, max }: ShipCritEntry): string | undefined =>
+  die && min !== undefined && max !== undefined ? bandeAuDe(deDeLaTableTiree({ die }), min, max) : undefined;
+
+function shipCritEntryItem(document: EntreeDuDataset<'critiquesDeCoque'>, e: ShipCritEntry, cat: Catalogue): CodexItem {
   const ch = e.crewHit;
   const jet: FlowTest | undefined = ch?.test?.test;
   // lecture déclarée : la fiche décrit le Test tel que la donnée l'authore
   const difficulte = jet?.difficulty;
   const sujet = jet && (testSkillLabelAuCatalogue(jet, cat) ?? '');
-  return depuisEnveloppe(e, {
-    sub: de ? bandeAuDe(de, e.min, e.max) : undefined,
+  return depuisEnveloppe({ id: e.id, label: e.label, source: document.source, maison: document.maison }, {
+    group: document.label,
+    sub: bandeDuCritique(document, e),
     desc: e.note,
     meta: facts(
       typeof e.shrapnel === 'number' ? fact(tr('codex.fiche.eclatsIndice'), e.shrapnel) : null,
@@ -1020,13 +1043,6 @@ function shipCritEntryItem(e: CritiqueDeNavire, de: DeDeTable | null, cat: Catal
   }, cat);
 }
 
-function fichesDeCritiquesDeNavire(cle: Extract<CleCodex, `shipCriticals${string}`>, cat: Catalogue): CodexItem[] {
-  const tableau = cat[fichierCritiquesDeNavire];
-  if (!tableau) return [];
-  const de = deDeLaTableTiree(tableau);
-  return collectionDuCatalogue(cle, cat).map((e) => shipCritEntryItem(e, de, cat));
-}
-
 function seaEventItem(e: EntreeDuDataset<'seaBoardEvents'>, faces: number | undefined, cat: Catalogue): CodexItem {
   return depuisEnveloppe(e, {
     sub: fourchette(e.min, e.max, faces),
@@ -1045,7 +1061,10 @@ function jaugeItem(j: EntreeDuDataset<'jauges'>, bibliotheque: BibliothequeDuCod
     sections: sections({
       title: tr('codex.fiche.jaugeFacteurs'), layout: 'list',
       rows: j.facteurs.map((f): CodexRow => ({ t: 'kv', k: f.label, v: `${formatEffetSigne(f.effect)}${f.groupe ? tr('codex.fiche.jaugeNonCumulatif') : ''}` })),
-    }, ...(j.paliers ?? []).map((p): CodexSection => ({
+    }, j.circonstances ? {
+      title: tr('codex.fiche.jaugeCirconstances'), layout: 'list',
+      rows: j.circonstances.map((c): CodexRow => ({ t: 'kv', k: libelleDeValeur(constatDuLieuSchema, c.fait), v: j.facteurs.find((f) => f.id === c.facteur.id)?.label ?? c.facteur.id })),
+    } : null, ...(j.paliers ?? []).map((p): CodexSection => ({
       title: tr('codex.fiche.jaugePalier', { bande: fourchette(p.min, p.max), palier: p.label }), layout: 'list',
       rows: [
         ...(p.desc ? [{ t: 'text' as const, text: p.desc }] : []), ...opRows(p.passive ?? [], undefined, cat),
@@ -1176,6 +1195,9 @@ function miscastAmountLabel(a: unknown): string {
   return String(a);
 }
 
+/** Le texte général d'une op de rangée que `miscastOpRow` ne met pas en forme elle-même. */
+const texteDeLOp = humanizeOp as (o: Record<string, unknown>, cat: Catalogue) => string;
+
 function miscastOpRow(o: Record<string, unknown>, cat: Catalogue): CodexRow {
   switch (o.op) {
     case 'condition': {
@@ -1210,18 +1232,19 @@ function miscastOpRow(o: Record<string, unknown>, cat: Catalogue): CodexRow {
         : { t: 'kv', k: tr('codex.fiche.magie'), v: `${eff}${dur ? ` (${dur})` : ''}` };
     }
     case 'suppressTalents':
+      if (!o.talents || o.durationDays == null) return { t: 'text', text: texteDeLOp(o, cat) };
       return { t: 'kv', k: tr('codex.fiche.talentsSuspendus'), v: tr('codex.fiche.jourS2', { v: (o.talents as { id: string }[]).map((x) => refLabelAuCatalogue('talents', x, undefined, cat)).join(', '), v2: miscastAmountLabel(o.durationDays) }) };
     case 'deitySkillMod': {
       const dur = o.durationHours != null ? tr('codex.fiche.heureS', { v: miscastAmountLabel(o.durationHours) }) : tr('codex.fiche.jourS', { v: miscastAmountLabel(o.durationDays) });
       const qui = o.pick === 'all' ? tr('codex.fiche.toutes') : tr('codex.fiche.uneTireeAuHasard');
-      return { t: 'kv', k: tr('codex.fiche.competencesAssocieesAuDieu'), v: `${o.mod as number} (${qui} ; ${dur})` };
+      return { t: 'kv', k: tr('codex.fiche.competencesAssocieesAuDieu'), v: `${o.unite === 'dr' ? montantAffiche({ dr: o.mod as number }) : (o.mod as number)} (${qui} ; ${dur})` };
     }
     case 'deityBan':
       return { t: 'kv', k: tr('codex.fiche.benedictionsEtMiraclesDuDieu'), v: tr('codex.fiche.echouentJourS', { v: miscastAmountLabel(o.durationDays) }) };
     case 'prayerForAction':
       return { t: 'kv', k: tr('codex.fiche.action'), v: tr('codex.fiche.testDePriereImposeRoundS', { v: miscastAmountLabel(o.durationRounds) }) };
     default:
-      return { t: 'text', text: String(o.op) };
+      return { t: 'text', text: texteDeLOp(o, cat) };
   }
 }
 
@@ -1238,6 +1261,13 @@ function miscastTestSection(t: NonNullable<MiscastRowEntry['test']>, cat: Catalo
   return { title: tr('codex.fiche.testImbrique'), layout: 'list', rows };
 }
 
+/** La durée commune des effets d'une rangée, dans son unité. CRB 070 l.177 */
+function dureeDeRangee(d: NonNullable<MiscastRowEntry['duree']>): string {
+  if (d.durationRounds != null) return tr('codex.fiche.roundS', { v: miscastAmountLabel(d.durationRounds) });
+  if (d.durationMinutes != null) return tr('codex.fiche.minuteS', { v: miscastAmountLabel(d.durationMinutes) });
+  return tr('codex.fiche.heureS', { v: miscastAmountLabel(d.durationHours) });
+}
+
 /** Item Codex d'une entrée de table miscast (Incantation Imparfaite / Colère des dieux) — plage d100 →
  *  nom, effet immédiat (`ops`, dialecte) + Test imbriqué éventuel + relance : ses jets sur la table de sa gravité, celle
  *  de la table à défaut (`gravite`) ; celle d'une rangée à table du Domaine ne se joue qu'à défaut de cette table. */
@@ -1249,11 +1279,33 @@ function miscastRowItem(e: MiscastRowEntry, table: EntreeDuDataset<'imparfaites'
     sub: bandeAuDe(deDeLaTableTiree(table), e.min, e.max),
     meta: facts(relance ? fact(tr('codex.fiche.relance'), `${relance.fois ?? 1} × ${tr(visee ? LIBELLE_DE_GRAVITE[visee] : 'step.incantationImparfaite')}`) : null),
     sections: sections(
+      e.autour ? { title: tr('codex.fiche.autourDuLanceur'), layout: 'list', rows: [
+        { t: 'text', text: tr(e.autour.centreCompris ? 'codex.fiche.rayonAutourCompris' : 'codex.fiche.rayonAutour', { m: humanizeFormula(e.autour.radiusMeters as Formula, cat) }) },
+        ...(e.autour.siPersonne?.length ? [{ t: 'sub', label: tr('codex.fiche.siPersonneAPortee') } as CodexRow, ...e.autour.siPersonne.map((op) => miscastOpRow(op, cat))] : []),
+      ] } : null,
+      e.duree ? { title: tr('codex.fiche.dureeDesEffets'), layout: 'list', rows: [{ t: 'text', text: dureeDeRangee(e.duree) }] } : null,
       e.ops?.length ? { title: tr('codex.fiche.effetImmediat'), layout: 'list', rows: e.ops.map((op) => miscastOpRow(op, cat)) } : null,
       e.targetOps?.length ? { title: tr('codex.fiche.effetSurLesCibles'), layout: 'list', rows: e.targetOps.map((op) => miscastOpRow(op, cat)) } : null,
       e.test ? miscastTestSection(e.test, cat) : null,
     ),
   }, cat);
+}
+
+/** Les paliers de la table de Surincantation `tableId`. VDM 02 l.205-215 ; CRB 070 l.81-91 */
+function fichesDeSurincantation(tableId: string, cat: Catalogue): CodexItem[] {
+  const table = cat[surincantation.file]?.find((t) => t.id === tableId);
+  if (!table) return [];
+  return table.entries.map((r) => ({
+    id: r.id, label: r.label, sub: tr('codex.fiche.drDepensesSurUneColonne'),
+    meta: facts(
+      fact(tr('codex.fiche.cibleAdditionnelle'), `+${r.targets}`),
+      fact(tr('codex.fiche.degatEnPlus'), `+${r.damage}`),
+      fact(tr('codex.fiche.porteeEtendue'), tr('codex.fiche.portee2', { range: r.range })),
+      fact(tr('codex.fiche.zdeEtendue'), r.zone === 1 ? tr('codex.fiche.zdeListee') : `${r.zone} × ZdE`),
+      fact(tr('codex.fiche.dureeProlongee'), r.duration === 1 ? tr('codex.fiche.dureeListee') : tr('codex.fiche.duree2', { duration: r.duration })),
+    ),
+    source: src(table.source, cat),
+  }));
 }
 
 /** Une rangée de Test (`PhenomenonTestMod`) → ligne Codex (Incantation/Focalisation +N DR, portée). */
@@ -1333,6 +1385,35 @@ function ficheDeTableDeRefs(
       }),
     }),
   }, cat);
+}
+
+type SortDuCodex = EntreeDuDataset<'spells'>;
+/** Les PA qu'une touche de Projectile magique ignore, à la suite de ses Dégâts. */
+const mentionDesPAIgnores = (bypass: SortDuCodex['bypass']): string =>
+  bypass === 'all' ? tr('codex.fiche.ignorePa') : bypass === undefined ? '' : tr('codex.fiche.ignorePaDe', { pa: libelleDesPAIgnores(bypass) });
+
+/** Ce qui règle la touche d'un Sort : qui son Projectile frappe, où, quand, et son Souffle. LDB 47 l.509 ; LDB 48 l.147-149,
+ *  l.582 ; CRB 070 l.441-453 ; CRB 071 l.65, l.87, l.127, l.207, l.237-239, l.444 */
+function faitsDeLaTouche(s: SortDuCodex, cat: Catalogue): (CodexFact | null)[] {
+  const { missileContre, voisins, impactDiffere: impact, breathAttack: souffle } = s;
+  return [
+    fact(tr('codex.fiche.projectileContre'), missileContre ? humanizeCondition(missileContre, ETATS_DU_CODEX, false, cat) : null),
+    fact(tr('codex.fiche.autresCiblesDeLaZone'), voisins ? tr('codex.fiche.degatsDrBfm', { v: `${voisins.damage} + `, v2: mentionDesPAIgnores(voisins.bypass), v3: '' }) : null),
+    fact(tr('codex.fiche.localisationFrappee'), s.localisationAuChoix ? tr('codex.fiche.auChoixDuLanceur') : null),
+    fact(tr('codex.fiche.objetVise'), s.cibleObjet ? valeurFR('spells.json', 'cibleObjet', s.cibleObjet) : null),
+    fact(tr('codex.fiche.contactDuSort'), s.contactALaMain ? tr('codex.fiche.aLaMain') : null),
+    fact(tr('codex.fiche.impactDiffere'), impact ? tr('codex.fiche.impactDiffere.detail', {
+      rounds: impact.rounds,
+      tests: impact.tests.map((test) => tr('codex.fiche.impactDiffere.test', { sujet: testSkillLabelAuCatalogue(test, cat) ?? tr('codex.fiche.jet'), difficulte: libelleDeDifficulte(test.difficulty ?? DIFFICULTE_PAR_DEFAUT, coeurDeLaPartie(cat)) })).join(' / '),
+      choix: humanizeFormula(impact.metresParDR, cat),
+      hasard: typeof impact.metresParDRNegatif === 'object' && 'sides' in impact.metresParDRNegatif ? formatDice(impact.metresParDRNegatif) : humanizeFormula(impact.metresParDRNegatif, cat),
+    }) : null),
+    fact(tr('codex.fiche.degatsDuSouffle'), souffle ? humanizeFormula(souffle.indice, cat) : null),
+    ...(souffle?.types ?? []).map((l) => fact(refLabelAuCatalogue('breathTypes', l.type, undefined, cat), join(
+      l.degats === undefined ? tr('codex.fiche.sansDegats') : avecSigne(l.degats),
+      [...l.domaines.map((id) => refLabelAuCatalogue('domains', { id }, undefined, cat)), ...(l.dieux ?? []).map((id) => refLabelAuCatalogue('gods', { id }, undefined, cat))].join(', '),
+    ))),
+  ];
 }
 
 const CODEX_SPECS = {
@@ -1746,6 +1827,41 @@ const CODEX_SPECS = {
       }, cat);
     }),
   },
+  optionsDeCreation: {
+    label: 'codex.fiche.optionsDeCreation', genre: 'codex.genre.optionsDeCreation', group: 'personnage',
+    build: (_bibliotheque, cat) => collectionDuCatalogue('optionsDeCreation', cat).map((o) => {
+      const condition = (when: Parameters<typeof humanizeCondition>[0] | undefined) => (when ? humanizeCondition(when, ETATS_DU_CODEX, false, cat) : tr('codex.fiche.sinon'));
+      const { augmentations, acces } = o;
+      return depuisEnveloppe(o, {
+        sub: condition(o.when),
+        meta: facts(
+          fact(tr('codex.fiche.regleRequise'), o.gatedByRule ? refLabelAuCatalogue('reglesOptionnelles', o.gatedByRule, undefined, cat) : null),
+          fact(tr('codex.fiche.augmentationsParRangee'), augmentations ? tr('codex.fiche.augmentationsParRangee.v', augmentations) : null),
+          fact(tr('codex.fiche.priseEnJeu'), o.enJeu ? tr('codex.fiche.priseEnJeu.v') : null),
+        ),
+        sections: sections(
+          acces && {
+            title: tr('codex.fiche.jetDAcces'), layout: 'list',
+            rows: [
+              ...acces.chances.map((c): CodexRow => ({ t: 'kv', k: condition(c.when), v: tr('codex.fiche.pourcentage', { pct: c.pct }) })),
+              ...(acces.libreSous ? [{ t: 'kv', k: tr('codex.fiche.libreSous'), v: refLabelAuCatalogue('reglesOptionnelles', acces.libreSous, undefined, cat) } as CodexRow] : []),
+            ],
+          },
+          ...o.rangees.map((r): CodexSection => ({
+            title: r.label, layout: 'list',
+            rows: [
+              ...(r.age ? [{ t: 'kv', k: tr('codex.fiche.age'), v: join(fourchette(r.age.min, r.age.max), r.age.de ? formatDice(r.age.de) : null) } as CodexRow] : []),
+              ...opRows([...(r.ops ?? [])], undefined, cat),
+              ...(r.aLaCreation ?? []).flatMap((b, i): CodexRow[] => [{ t: 'sub', label: b.when || i ? condition(b.when) : tr('codex.fiche.aLaCreation') }, ...opRows([...b.ops], undefined, cat)]),
+              ...(r.reserves?.supplementairesAuPlus === undefined ? [] : [{ t: 'kv', k: tr('codex.fiche.pointsSupplementairesAuPlus'), v: String(r.reserves.supplementairesAuPlus) } as CodexRow]),
+              ...(r.reserves?.sansSupplementaire ? [{ t: 'sub', label: tr('codex.fiche.sansPointsSupplementaires') } as CodexRow, ...opRows([...r.reserves.sansSupplementaire], undefined, cat)] : []),
+              ...(r.reserves?.plafond === undefined ? [] : [{ t: 'kv', k: tr('codex.fiche.plafondDesReserves'), v: String(r.reserves.plafond) } as CodexRow]),
+            ],
+          })),
+        ),
+      }, cat);
+    }),
+  },
   motivations: {
     label: 'codex.fiche.motivations', genre: 'codex.genre.motivations', group: 'personnage',
     // Les actes où le jeu la reconnaît et ce que chacun rend (la règle `motivation`), puis ce qui la nomme. LDB 17 l.79-83
@@ -1774,6 +1890,7 @@ const CODEX_SPECS = {
           fact(tr('codex.fiche.ambition.auDepart'), c?.places?.auDepart),
           fact(tr('codex.fiche.ambition.parSeance'), c?.places?.parSeance),
           fact(tr('codex.fiche.ambition.auDela'), c?.places?.auDela === undefined ? undefined : tr('carnet.cout.chance', { n: c.places.auDela, s: pluriel(c.places.auDela) })),
+          fact(tr('codex.fiche.ambition.tenace'), c?.tenace && tr('codex.fiche.ambition.tenace.valeur')),
           fact(tr('codex.fiche.ambition.retraite'), c?.retraite && tr('codex.fiche.ambition.retraite.valeur')),
           fact(tr('codex.fiche.ambition.retenueAuDeces'), c?.retenueAuDeces === undefined ? undefined : tr('codex.fiche.ambition.retenueAuDeces.valeur', { px: c.retenueAuDeces })),
           fact(tr('codex.fiche.ambition.commune'), c?.commune && tr('codex.fiche.ambition.commune.valeur')),
@@ -1788,12 +1905,16 @@ const CODEX_SPECS = {
         }, {
           title: tr('codex.fiche.ambition.tantQuElleCourt'),
           rows: c ? [
-            ...(c.tantQuElleCourt ? [idRefRow('psychologies', c.tantQuElleCourt.trait.id, undefined, undefined, cat)] : []),
+            ...(c.tantQuElleCourt ? [idRefRow(entreeDe('psychologies', c.tantQuElleCourt.trait.id, cat) ? 'psychologies' : 'traits', c.tantQuElleCourt.trait.id, undefined, undefined, cat)] : []),
             ...(c.aLaPlaceDe ? [{ t: 'sub' as const, label: tr('codex.fiche.aLaPlaceDe') }, idRefRow('sortesDAmbition', c.aLaPlaceDe.id, undefined, undefined, cat)] : []),
+            ...(c.deLaSorte ? [{ t: 'sub' as const, label: tr('codex.fiche.ambition.deLaSorte') }, idRefRow('sortesDAmbition', c.deLaSorte.id, undefined, undefined, cat)] : []),
             ...(c.talents ? [{ t: 'sub' as const, label: tr('codex.fiche.ambition.talents') }, ...c.talents.map(({ talent, victoire: { px, pxSurUneTribu } }) => idRefRow('talents', talent.id, undefined,
               pxSurUneTribu === undefined ? tr('codex.fiche.ambition.talents.victoire', { px }) : tr('codex.fiche.ambition.talents.victoireSurUneTribu', { px, tribu: pxSurUneTribu }), cat))] : []),
             ...(c.exclusiveDe ? [{ t: 'sub' as const, label: tr('codex.fiche.ambition.jamaisAvec') }, ...c.exclusiveDe.map((id) => idRefRow('sortesDAmbition', id, undefined, undefined, cat))] : []),
           ] : [],
+        }, {
+          title: tr('codex.fiche.ambition.exemples'),
+          rows: (s.exemples ?? []).map((e) => ({ t: 'kv' as const, k: e.titre, v: e.etapes.map((x) => x.desc).join(' ') })),
         }, ...reverseSections('sortesDAmbition', s.id, bibliotheque, cat)),
       }, cat);
     }),
@@ -1814,6 +1935,7 @@ const CODEX_SPECS = {
         careerGrantSection(e.passive, undefined, cat),
         // `talentPassiveMods` répète les ops par niveau ; celle qui n'a aucun paramètre n'a rien à cumuler.
         passiveSection(e.passive, e.max !== 1 && e.passive?.some((o) => Object.keys(o).length > 1) ? tr('codex.describe.modificateursPassifsParNiveau') : undefined, cat),
+        ...(e.passiveParSpec ?? []).map((p) => passiveSection(p.passive, p.specs.map((s) => specLabel('talents', e.id, s, cat)).join(', '), cat)),
         passiveSection(e.aura && [{ op: 'aura', ...e.aura }], tr('codex.fiche.aura'), cat),
         effectsSection(e.effects, ETATS_DU_CODEX, tr('codex.fiche.effetsDeclenches'), cat),
         surincantationSection(e.surincantation?.groupes, ETATS_DU_CODEX, cat),
@@ -2071,16 +2193,27 @@ const CODEX_SPECS = {
     label: 'codex.fiche.manoeuvres', genre: 'codex.genre.manoeuvres', group: 'effets',
     // Une manœuvre est la PROJECTION mécanique d'un Trait de créature (#1226) : la prose affichée est le
     // VERBATIM du trait projetant (`traitProjectingManeuver`), jamais un résumé recopié dans la manœuvre.
-    build: (bibliotheque, cat) => collectionDuCatalogue('maneuvers', cat).map((m) => depuisEnveloppe(m, {
-      sub: libelleDeValeur(attackKindSchema, m.kind), desc: traitProjectingManeuver(m.id, cat)?.desc,
-      meta: facts(
-        fact(tr('codex.fiche.activation'), valeurFR(fichierManoeuvres, 'activation', m.activation)),
-        fact(libelleDElan('enTeteDeCout', undefined, cat), m.coutEnAvantage),
-        fact(tr('codex.fiche.portee'), m.range ? formatManeuverMeasure(m.range) : null),
-        fact(tr('codex.fiche.cible'), valeurFR(fichierManoeuvres, 'ciblage', m.ciblage)),
-      ),
-      sections: sections(...reverseSections('maneuvers', m.id, bibliotheque, cat)),
-    }, cat)),
+    build: (bibliotheque, cat) => {
+      const meta = metaPourFichier(fichierManoeuvres);
+      const nom = (cle: string) => libelleDuChamp(cle, { meta }, cat);
+      return collectionDuCatalogue('maneuvers', cat).map((m) => depuisEnveloppe(m, {
+        sub: libelleDeValeur(attackKindSchema, m.kind), desc: traitProjectingManeuver(m.id, cat)?.desc,
+        meta: facts(
+          fact(tr('codex.fiche.activation'), valeurFR(fichierManoeuvres, 'activation', m.activation)),
+          fact(libelleDElan('enTeteDeCout', undefined, cat), m.coutEnAvantage),
+          fact(tr('codex.fiche.portee'), m.range ? formatManeuverMeasure(m.range) : null),
+          fact(tr('codex.fiche.cible'), valeurFR(fichierManoeuvres, 'ciblage', m.ciblage)),
+          fact(nom('damage'), m.damage ? damageString(m.damage) : null),
+          fact(nom('subType'), m.subType ? refLabelAuCatalogue('weaponGroups', m.subType, undefined, cat) : null),
+          fact(nom('blast'), m.blast && m.ciblage === 'zone' ? formatManeuverMeasure(m.blast) : null),
+          fact(nom('ouverte'), m.ouverte ? humanizeCondition(m.ouverte, ETATS_DU_CODEX, false, cat, tr('codex.qui.porteur')) : null),
+          fact(nom('difficulty'), m.difficulty && m.difficulty !== DIFFICULTE_PAR_DEFAUT ? libelleDeDifficulte(m.difficulty, coeurDeLaPartie(cat)) : null),
+          ...(['mouvement', 'modeDAvantage', 'stat', 'defense', 'entraine'] as const).map((cle) => fact(nom(cle), m[cle] ? valeurFR(fichierManoeuvres, cle, m[cle]) : null)),
+          ...(['delaiHeures', 'ecartDeTailleMin', 'cibleVivante', 'magic', 'fumee'] as const).map((cle) => fact(nom(cle), valeurDeCharge(m[cle]))),
+        ),
+        sections: sections(effectsSection(m.effects, ETATS_DU_CODEX, undefined, cat), ...reverseSections('maneuvers', m.id, bibliotheque, cat)),
+      }, cat));
+    },
   },
   doctrines: {
     label: 'codex.fiche.doctrines', genre: 'codex.genre.doctrines', group: 'effets',
@@ -2132,12 +2265,14 @@ const CODEX_SPECS = {
         fact(tr('codex.fiche.cible'), s.target ? formatSpellTarget(s.target) : null),
         fact(tr('codex.fiche.duree'), s.duration ? formatSpellDuration(s.duration) : null),
         fact(tr('codex.fiche.origineVO'), s.titreVO ? join(s.titreVO, s.livreVO ? refLabelAuCatalogue('books', s.livreVO, undefined, cat) : null) : null),
-        fact(tr('codex.fiche.projectile'), s.missile ? tr('codex.fiche.degatsDrBfm', { v: s.damage ? `${s.damage} + ` : '', v2: s.ignorePA ? tr('codex.fiche.ignorePa') : '', v3: `${s.ignoreBE ? tr('codex.fiche.ignoreBe') : ''}${s.damagePerSL ? ` · ${humanizePerSL(s.damagePerSL)}` : ''}` }) : null),
+        fact(tr('codex.fiche.projectile'), s.missile ? tr('codex.fiche.degatsDrBfm', { v: s.damage ? `${s.damage} + ` : '', v2: mentionDesPAIgnores(s.bypass), v3: `${s.ignoreBE ? tr('codex.fiche.ignoreBe') : ''}${s.damagePerSL ? ` · ${humanizePerSL(s.damagePerSL)}` : ''}` }) : null),
+        ...faitsDeLaTouche(s, cat),
       ),
       sections: sections(
         // VDM 02 l.377-393
         ritualSection(s.ritual),
         spellFlowSection(s.effects, ETATS_DU_CODEX, undefined, cat),
+        spellFlowSection(s.voisins?.effects, ETATS_DU_CODEX, tr('codex.fiche.autresCiblesDeLaZone'), cat),
         surincantationSection(s.surincantation, ETATS_DU_CODEX, cat),
         ...reverseSections('spells', s.id, bibliotheque, cat),
       ),
@@ -2264,6 +2399,13 @@ const CODEX_SPECS = {
     // Les milieux fils, les herbes, les potions et les créatures qui nomment le milieu, en références inverses. MyEdO/game#5491 ; MyEdO/game#6550
     build: (bibliotheque, cat) => collectionDuCatalogue('milieux', cat).map((m) => depuisEnveloppe(m, { sections: sections(...reverseSections('milieux', m.id, bibliotheque, cat)) }, cat)),
   },
+  terrainsDElection: {
+    label: 'codex.fiche.terrainsDElection', genre: 'codex.genre.terrainsDElection', group: 'monde',
+    // Ses milieux, puis ce qui nomme le terrain, en références inverses. MyEdO/game#5977
+    build: (bibliotheque, cat) => collectionDuCatalogue('terrainsDElection', cat).map((e) => depuisEnveloppe(e, {
+      sections: sections({ title: tr('codex.fiche.milieux'), layout: 'chips', rows: e.milieux.map((m) => idRefRow('milieux', m, undefined, undefined, cat)) }, ...reverseSections('terrainsDElection', e.id, bibliotheque, cat)),
+    }, cat)),
+  },
   profilsDeVoyage: {
     label: 'codex.fiche.profilsDeVoyage', genre: 'codex.genre.profilsDeVoyage', group: 'monde',
     // Ce qui nomme le profil, en références inverses. MyEdO/game#6498
@@ -2274,10 +2416,84 @@ const CODEX_SPECS = {
     // Ce qui nomme le générateur, en références inverses. MyEdO/game#7489
     build: (bibliotheque, cat) => collectionDuCatalogue('generateurs', cat).map((g) => depuisEnveloppe(g, { sections: sections(...reverseSections('generateurs', g.id, bibliotheque, cat)) }, cat)),
   },
+  methodesDIntrigue: {
+    label: 'codex.fiche.methodesDIntrigue', genre: 'codex.genre.methodesDIntrigue', group: 'tables',
+    // Ce qui nomme la méthode, en références inverses. HEPG 51
+    build: (bibliotheque, cat) => collectionDuCatalogue('methodesDIntrigue', cat).map((m) => depuisEnveloppe(m, { sections: sections(...reverseSections('methodesDIntrigue', m.id, bibliotheque, cat)) }, cat)),
+  },
   lisieres: {
     label: 'codex.fiche.lisieres', genre: 'codex.genre.lisieres', group: 'monde',
     // Ce qui nomme la lisière, en références inverses. MyEdO/game#6459
     build: (bibliotheque, cat) => collectionDuCatalogue('lisieres', cat).map((l) => depuisEnveloppe(l, { sections: sections(...reverseSections('lisieres', l.id, bibliotheque, cat)) }, cat)),
+  },
+  propulsions: {
+    label: 'codex.fiche.propulsions', genre: 'codex.genre.propulsions', group: 'monde',
+    // MDG 13 l.17-19, l.62, l.99-106
+    build: (bibliotheque, cat) => collectionDuCatalogue('propulsions', cat).map((p) => depuisEnveloppe(p, {
+      meta: facts(
+        fact(tr('codex.fiche.competence'), refLabelAuCatalogue('skills', p.competence, undefined, cat)),
+        fact(tr('codex.fiche.periodeDeTravail'), p.periodeDeTravail === undefined ? undefined : `${p.periodeDeTravail} h`),
+      ),
+      sections: sections(p.forcerLeRythme && { title: tr('codex.fiche.forcerLeRythme'), layout: 'list', rows: p.forcerLeRythme.map((r) => ({ t: 'kv', k: `+${r.bonusM} M`, v: libelleDeDifficulte(r.difficulty, coeurDeLaPartie(cat)) } as CodexRow)) },
+        ...reverseSections('propulsions', p.id, bibliotheque, cat)),
+    }, cat)),
+  },
+  voiesDeDeplacement: {
+    label: 'codex.fiche.voiesDeDeplacement', genre: 'codex.genre.voiesDeDeplacement', group: 'monde',
+    // MSRC 07 l.48-94 ; MDG 13 l.568-582, l.656-756
+    build: (bibliotheque, cat) => collectionDuCatalogue('voiesDeDeplacement', cat).map((v) => depuisEnveloppe(v, {
+      meta: facts(
+        fact(tr('codex.fiche.procedure'), libelleDeValeur(procedureDeVoieSchema, v.procedure)),
+        fact(tr('codex.genre.tablesDeCoque'), v.tableDeCoque && refLabelAuCatalogue('tablesDeCoque', v.tableDeCoque, undefined, cat)),
+      ),
+      sections: sections(...reverseSections('voiesDeDeplacement', v.id, bibliotheque, cat)),
+    }, cat)),
+  },
+  localisationsDeCoque: {
+    label: 'codex.fiche.localisationsDeCoque', genre: 'codex.genre.localisationsDeCoque', group: 'effets',
+    build: (bibliotheque, cat) => collectionDuCatalogue('localisationsDeCoque', cat).map((l) => depuisEnveloppe(l, {
+      sections: sections(...reverseSections('localisationsDeCoque', l.id, bibliotheque, cat)),
+    }, cat)),
+  },
+  tablesDeCoque: {
+    label: 'codex.fiche.tablesDeCoque', genre: 'codex.genre.tablesDeCoque', group: 'effets',
+    build: (bibliotheque, cat) => {
+      const lieu = (ref: { id: string }) => refLabelAuCatalogue('localisationsDeCoque', ref, undefined, cat);
+      return collectionDuCatalogue('tablesDeCoque', cat).map((table) => depuisEnveloppe(table, {
+        meta: facts(
+          fact(tr('codex.fiche.regleACritiqueZero'), valeurFR(fichierTablesDeCoque, 'critiqueAZero', table.critiqueAZero)),
+          fact(tr('codex.fiche.localisationParDefaut'), table.parDefaut && lieu(table.parDefaut)),
+        ),
+        sections: sections(
+          table.tirage && {
+            title: tr('codex.fiche.tirageDeLaLocalisation'), layout: 'list',
+            rows: table.tirage.selon === 'aucun'
+              ? table.tirage.entries.map((r) => ({ t: 'kv', k: fourchette(r.min, r.max, 100), v: lieu(r.localisation) } as CodexRow))
+              : table.tirage.entries.map((r) => ({ t: 'kv', k: fourchette(r.min, r.max, 100), v: rigSchema.options.map((rig) => `${libelleDeValeur(rigSchema, rig)} : ${lieu(r[rig])}`).join(' · ') } as CodexRow)),
+          },
+          passiveSection(table.shrapnelHit, tr('codex.fiche.eclatsIndice'), cat),
+          ...reverseSections('tablesDeCoque', table.id, bibliotheque, cat),
+        ),
+      }, cat));
+    },
+  },
+  critiquesDeCoque: {
+    label: 'codex.fiche.critiquesDeCoque', genre: 'codex.genre.critiquesDeCoque', group: 'effets',
+    build: (_bibliotheque, cat) => collectionDuCatalogue('critiquesDeCoque', cat).map((d) => depuisEnveloppe(d, {
+      meta: facts(
+        fact(tr('codex.genre.localisationsDeCoque'), refLabelAuCatalogue('localisationsDeCoque', d.localisation, undefined, cat)),
+        fact(tr('codex.fiche.tablesDeCoque'), d.tables.map((id) => refLabelAuCatalogue('tablesDeCoque', { id }, undefined, cat)).join(' · ')),
+      ),
+      sections: sections({
+        title: tr('codex.fiche.rangeesDeCritiqueDeCoque'), layout: 'list',
+        rows: d.entries.map((r) => ({ t: 'ref', category: 'rangeesDeCritiqueDeCoque', id: r.id, label: r.label, show: r.label, badge: bandeDuCritique(d, r) } as CodexRow)),
+      }),
+    }, cat)),
+  },
+  rangeesDeCritiqueDeCoque: {
+    ordre: 'livre', label: 'codex.fiche.rangeesDeCritiqueDeCoque', genre: 'codex.genre.rangeesDeCritiqueDeCoque', group: 'effets',
+    // Vue en LECTURE des rangées ; édition = catégorie « Tableaux de Critiques de coque » (source unique).
+    build: (_bibliotheque, cat) => rangeesDeCritiqueDeCoque(cat).map(({ document, rangee }) => shipCritEntryItem(document, rangee, cat)),
   },
   factions: {
     label: 'codex.fiche.factions', genre: 'codex.genre.factions', group: 'monde',
@@ -2502,6 +2718,15 @@ const CODEX_SPECS = {
     label: 'codex.fiche.batailleDeMasseStructures', group: 'tables', cluster: 'codex.fiche.batailleDeMasse',
     build: (_bibliotheque, cat) => collectionDuCatalogue('massBattleStructures', cat).map((s) => depuisEnveloppe(s, {
       meta: facts(fact('BE', s.be), fact(tr('codex.fiche.blessures'), s.wounds), fact(tr('codex.fiche.atouts'), s.traits)),
+    }, cat)),
+  },
+  massBattleTravaux: {
+    label: 'codex.fiche.batailleDeMasseTravaux', group: 'tables', cluster: 'codex.fiche.batailleDeMasse',
+    build: (_bibliotheque, cat) => collectionDuCatalogue('massBattleTravaux', cat).map((w) => depuisEnveloppe(w, {
+      meta: facts(
+        fact(tr('codex.fiche.journeesDeTravail'), w.journees), fact(tr('codex.fiche.brasParJour'), w.parJour ?? null), fact(tr('codex.fiche.puissanceAuSiege'), avecSigne(w.puissance)),
+        fact(tr('codex.fiche.mecontentement'), w.mecontente ? entreeDe('jauges', w.mecontente.jauge.id, cat)?.facteurs.find((f) => f.id === w.mecontente!.facteur.id)?.label ?? null : null),
+      ),
     }, cat)),
   },
   massBattleHazards: {
@@ -2736,10 +2961,14 @@ const CODEX_SPECS = {
       sections: sections(passiveSection(s.crewOps, tr('codex.fiche.effetEquipage'), cat), passiveSection(s.captainOps, tr('codex.fiche.effetCapitaine'), cat)),
     }, cat)),
   },
-  shipStations: {
+  stations: {
     label: 'codex.fiche.stationsABord', genre: 'codex.genre.stationsABord', group: 'monde',
-    build: (_bibliotheque, cat) => collectionDuCatalogue('shipStations', cat).map((st) => depuisEnveloppe(st, {
-      meta: facts(fact(tr('codex.fiche.traitNavalRequis'), st.requiresTrait ? refLabelAuCatalogue('navalTraits', st.requiresTrait, undefined, cat) : null)),
+    build: (bibliotheque, cat) => collectionDuCatalogue('stations', cat).map((st) => depuisEnveloppe(st, {
+      meta: facts(
+        fact(tr('codex.fiche.traitNavalRequis'), st.requiresTrait ? refLabelAuCatalogue('navalTraits', st.requiresTrait, undefined, cat) : null),
+        fact(tr('codex.fiche.penaliteDeCouvert'), COUVERT_DIFFICULTES.filter((d) => couvertDepuisDifficulte(d) === st.cover).map((d) => libelleDeDifficulte(d, coeurDeLaPartie(cat)))[0]),
+      ),
+      sections: sections(passiveSection(st.passive, undefined, cat), ...reverseSections('stations', st.id, bibliotheque, cat)),
     }, cat)),
   },
   crewRoles: {
@@ -2838,46 +3067,6 @@ const CODEX_SPECS = {
       return collectionDuCatalogue('problemesVehicule', cat).map((e) => problemeDeVehiculeItem(e, de, cat));
     },
   },
-  shipCriticalsCargaison: {
-    ordre: 'livre', label: 'codex.fiche.critiquesDeNavireCargaison', group: 'effets', cluster: 'codex.fiche.critiquesDeNavire', sourceRef: 'MDG 13',
-    build: (_bibliotheque, cat) => fichesDeCritiquesDeNavire('shipCriticalsCargaison', cat),
-  },
-  shipCriticalsGreement: {
-    ordre: 'livre', label: 'codex.fiche.critiquesDeNavireGreement', group: 'effets', cluster: 'codex.fiche.critiquesDeNavire', sourceRef: 'MDG 13',
-    build: (_bibliotheque, cat) => fichesDeCritiquesDeNavire('shipCriticalsGreement', cat),
-  },
-  shipCriticalsCoque: {
-    ordre: 'livre', label: 'codex.fiche.critiquesDeNavireCoque', group: 'effets', cluster: 'codex.fiche.critiquesDeNavire', sourceRef: 'MDG 13',
-    build: (_bibliotheque, cat) => fichesDeCritiquesDeNavire('shipCriticalsCoque', cat),
-  },
-  shipCriticalsAvirons: {
-    ordre: 'livre', label: 'codex.fiche.critiquesDeNavireAvirons', group: 'effets', cluster: 'codex.fiche.critiquesDeNavire', sourceRef: 'MDG 13',
-    build: (_bibliotheque, cat) => fichesDeCritiquesDeNavire('shipCriticalsAvirons', cat),
-  },
-  shipCriticalsEquipements: {
-    ordre: 'livre', label: 'codex.fiche.critiquesDeNavireEquipements', group: 'effets', cluster: 'codex.fiche.critiquesDeNavire', sourceRef: 'MDG 13',
-    build: (_bibliotheque, cat) => fichesDeCritiquesDeNavire('shipCriticalsEquipements', cat),
-  },
-  riverCriticalsGreement: {
-    label: 'codex.fiche.critiquesFluviauxGreement', group: 'effets', cluster: 'codex.fiche.critiquesFluviaux', sourceRef: 'MSRC 7',
-    build: (_bibliotheque, cat) => collectionDuCatalogue('riverCriticalsGreement', cat).map((e) => shipCritEntryItem(e, null, cat)),
-  },
-  riverCriticalsAvirons: {
-    label: 'codex.fiche.critiquesFluviauxRames', group: 'effets', cluster: 'codex.fiche.critiquesFluviaux', sourceRef: 'MSRC 7',
-    build: (_bibliotheque, cat) => collectionDuCatalogue('riverCriticalsAvirons', cat).map((e) => shipCritEntryItem(e, null, cat)),
-  },
-  riverCriticalsGouvernail: {
-    label: 'codex.fiche.critiquesFluviauxGouvernail', group: 'effets', cluster: 'codex.fiche.critiquesFluviaux', sourceRef: 'MSRC 7',
-    build: (_bibliotheque, cat) => collectionDuCatalogue('riverCriticalsGouvernail', cat).map((e) => shipCritEntryItem(e, null, cat)),
-  },
-  riverCriticalsCoque: {
-    label: 'codex.fiche.critiquesFluviauxCoque', group: 'effets', cluster: 'codex.fiche.critiquesFluviaux', sourceRef: 'MSRC 7',
-    build: (_bibliotheque, cat) => collectionDuCatalogue('riverCriticalsCoque', cat).map((e) => shipCritEntryItem(e, null, cat)),
-  },
-  riverCriticalsSuperstructure: {
-    label: 'codex.fiche.critiquesFluviauxSuperstructure', group: 'effets', cluster: 'codex.fiche.critiquesFluviaux', sourceRef: 'MSRC 7',
-    build: (_bibliotheque, cat) => collectionDuCatalogue('riverCriticalsSuperstructure', cat).map((e) => shipCritEntryItem(e, null, cat)),
-  },
   jauges: {
     label: 'codex.fiche.jauges', genre: 'codex.genre.jauges', group: 'effets',
     build: (bibliotheque, cat) => collectionDuCatalogue('jauges', cat).map((j) => jaugeItem(j, bibliotheque, cat)),
@@ -2970,8 +3159,7 @@ const CODEX_SPECS = {
       meta: facts(
         fact(tr('codex.fiche.cout2'), formatMoney(priceToMoney({ gold: s.costGold, silver: 0, brass: 0 }))),
         fact(tr('codex.fiche.equipage'), s.crew),
-        s.sail ? fact(tr('codex.fiche.voile'), tr('codex.fiche.mEquipage', { m: s.sail.m, crew: s.sail.crew })) : null,
-        s.oars ? fact(tr('codex.fiche.rames'), tr('codex.fiche.mEquipage', { m: s.oars.m, crew: s.oars.crew })) : null,
+        ...s.propulsions.map((p) => fact(refLabelAuCatalogue('propulsions', p.propulsion, undefined, cat), tr('codex.fiche.mEquipage', { m: p.m, crew: p.crew }))),
         fact(tr('codex.fiche.longueur'), `${fourchette(s.lengthM.min, s.lengthM.max)} m`), // MDG 12 l.129
         fact(tr('codex.fiche.endurance'), s.e), fact(tr('codex.fiche.blessures'), s.b), fact(tr('codex.fiche.capacite'), s.capacity),
       ),
@@ -3005,23 +3193,14 @@ const CODEX_SPECS = {
       if (!n) return [];
       const derive = n.orientation.reperes.find((r) => r.outcome === 'derive-majeure'); // MDG 13 l.320
       return [{
-        id: 'seaNavigation', label: tr('codex.fiche.navigationMaritime'), source: src(n.workPeriodHours.source, cat),
+        id: 'seaNavigation', label: tr('codex.fiche.navigationMaritime'), source: src(n.epuisement.source, cat),
         sections: sections(
           {
-            title: tr('codex.fiche.periodesDeTravailEpuisement'), layout: 'list',
+            title: tr('codex.fiche.epuisementDeLEquipage'), layout: 'list',
             rows: [
-              { t: 'kv', k: tr('codex.fiche.voileBarre'), v: `${n.workPeriodHours.voile} h` },
-              { t: 'kv', k: tr('codex.fiche.rames'), v: `${n.workPeriodHours.avirons} h` },
               { t: 'kv', k: tr('codex.fiche.testDEpuisement'), v: libelleDeDifficulte(n.epuisement.difficulty, coeurDeLaPartie(cat)) },
               { t: 'kv', k: tr('codex.fiche.testDEpuisementRythmeForce'), v: libelleDeDifficulte(n.epuisement.forcedDifficulty, coeurDeLaPartie(cat)) },
             ],
-          },
-          {
-            title: tr('codex.fiche.forcerLeRythme'), layout: 'list',
-            rows: n.forcerLeRythme.map((r) => ({
-              t: 'kv', k: `+${r.bonusM} M`,
-              v: [r.voile ? tr('codex.fiche.voile2', { v: libelleDeDifficulte(r.voile, coeurDeLaPartie(cat)) }) : null, r.avirons ? tr('codex.fiche.rames2', { v: libelleDeDifficulte(r.avirons, coeurDeLaPartie(cat)) }) : null].filter(Boolean).join(' · '),
-            } as CodexRow)),
           },
           {
             title: tr('codex.fiche.vitessesMaximumCaVaLacherCapitaine'), layout: 'list',
@@ -3334,7 +3513,7 @@ const CODEX_SPECS = {
   actions: {
     label: 'codex.fiche.actions', genre: 'codex.genre.actions', group: 'effets',
     build: (bibliotheque, cat) => collectionDuCatalogue('actions', cat).map((a) => depuisEnveloppe(a, {
-      meta: facts(fact(tr('codex.fiche.coutAction'), valeurFR(fichierActions, 'coutAction', a.coutAction))),
+      meta: facts(fact(tr('codex.fiche.coutAction'), valeurFR(fichierActions, 'coutAction', a.coutAction)), fact(tr('codex.fiche.coutDuCavalier'), a.coutDuCavalier && valeurFR(fichierActions, 'coutDuCavalier', a.coutDuCavalier))),
       sections: sections(regleChips(a.rule, cat), ...reverseSections('actions', a.id, bibliotheque, cat)),
     }, cat)),
   },
@@ -3405,21 +3584,11 @@ const CODEX_SPECS = {
   },
   surincantation: {
     label: 'codex.fiche.tableauDeSurincantationVdm', group: 'tables', sourceRef: 'VDM 02',
-    build: (_bibliotheque, cat) => {
-      const tableau = cat[surincantation.file];
-      if (!tableau) return [];
-      return rangeesDe<typeof surincantation>(tableau).map((r) => ({
-        id: r.id, label: r.label, sub: tr('codex.fiche.drDepensesSurUneColonne'),
-        meta: facts(
-          fact(tr('codex.fiche.cibleAdditionnelle'), `+${r.targets}`),
-          fact(tr('codex.fiche.degatEnPlus'), `+${r.damage}`),
-          fact(tr('codex.fiche.porteeEtendue'), tr('codex.fiche.portee2', { range: r.range })),
-          fact(tr('codex.fiche.zdeEtendue'), r.zone === 1 ? tr('codex.fiche.zdeListee') : `${r.zone} × ZdE`),
-          fact(tr('codex.fiche.dureeProlongee'), r.duration === 1 ? tr('codex.fiche.dureeListee') : tr('codex.fiche.duree2', { duration: r.duration })),
-        ),
-        source: src(tableau.source, cat),
-      }));
-    },
+    build: (_bibliotheque, cat) => fichesDeSurincantation('surincantation', cat),
+  },
+  surincantationCrb: {
+    label: 'codex.fiche.tableauDeSurincantationCrb', group: 'tables', sourceRef: 'CRB 070',
+    build: (_bibliotheque, cat) => fichesDeSurincantation('surincantation-crb', cat),
   },
   structureCriticals: {
     ordre: 'livre', label: 'codex.fiche.critiquesDeStructure', genre: 'codex.genre.critiquesDeStructure', group: 'effets',

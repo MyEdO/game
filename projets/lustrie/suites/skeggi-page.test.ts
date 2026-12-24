@@ -55,7 +55,7 @@ describe('la page de Skeggi, à la tour d’Eriksson', () => {
     expect($('#rail [data-id="offre/chasse"]')?.textContent).toBe(chasse.label);
     const annonce = $('#affaire')!;
     for (const texte of [entreeDe('factions', 'bande-du-sterk', cat)!.label, t('op.frag.jours', { n: 64, s: 's' }), formatMoney(fromBrass(5 * PA_PER_CO))]) {
-      expect(annonce.textContent).toContain(texte);
+      expect(texteDe(annonce)).toContain(texte);
     }
     expect(annonce.querySelector('[data-jeu*="prendreLOffre"]')!.textContent).toBe(t('lieu.prendre'));
     clic('[data-a="fermer-panneau"]');

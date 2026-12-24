@@ -17,7 +17,7 @@ const pont = (w: number) => ['+' + ' +'.repeat(w), ' ' + 'c '.repeat(w), '+' + '
 /** L'entrée du véhicule `id` sans ponts, à coque maritime d'empreinte 3. */
 export const vehiculeDuLivreDeTest = (id: string): Vehicule => ({
   id, type: 'vehicles', label: id, source: { book: 'livre-du-navire-de-test', page: 1 },
-  hull: { char: { endurance: 1, B: 1 }, bodyShape: 'vehicule', propulsion: 'maritime', footprint: 3 },
+  hull: { char: { endurance: 1, B: 1 }, bodyShape: 'vehicule', footprint: 3 }, voies: [{ voie: { id: 'maritime' } }],
 });
 
 /** L'entrée du navire `NAVIRE` : un pont de 17 cases sur une coque d'empreinte 3, posé du bord de la carte quand
@@ -34,7 +34,7 @@ export const NAVIRE_A_PORTE = 'navire-a-porte-du-livre-de-test';
  *  sur une coque maritime d'empreinte 3 qui avance aux avirons. */
 export const navireAPorteDuLivreDeTest = (): Vehicule => ({
   ...vehiculeDuLivreDeTest(NAVIRE_A_PORTE),
-  ship: { crew: 2, manoeuvre: 0, lengthM: 10, capacity: 100, oars: { m: 3, crew: 2 }, traits: [] },
+  ship: { crew: 2, manoeuvre: 0, lengthM: 10, capacity: 100, traits: [] }, propulsions: [{ propulsion: { id: 'avirons' }, m: 3, crew: 2 }],
   ponts: [[['+ + + + + +', ' c c:c c c ', '+ + + + + +', ' c c c c c ', '+ + + + + +', ' c c c c c ', '+ + + + + +'].join('\n')], { c: 0 }],
 });
 
@@ -49,7 +49,7 @@ const pontDeBarge = (rangs: readonly [string, string, string]): string =>
  *  cabine de deux cases 1,4 m au-dessus, sur une coque maritime d'empreinte 3 qui avance aux avirons. */
 export const bargeDuLivreDeTest = (id = BARGE, pont = 0.8): Vehicule => ({
   ...vehiculeDuLivreDeTest(id),
-  ship: { crew: 2, manoeuvre: 0, lengthM: 10, capacity: 100, oars: { m: 3, crew: 2 }, traits: [] },
+  ship: { crew: 2, manoeuvre: 0, lengthM: 10, capacity: 100, traits: [] }, propulsions: [{ propulsion: { id: 'avirons' }, m: 3, crew: 2 }],
   ponts: [[
     pontDeBarge(['           ', '   c c c   ', '           ']),
     pontDeBarge([' p p p p p ', ' p p p p p ', ' p p p p p ']),

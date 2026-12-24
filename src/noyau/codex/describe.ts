@@ -25,8 +25,16 @@ import { refLabel, testSkillLabel } from '../../data/schemas/catalogue/libelles'
 import { statName } from '../../engine/statEntry';
 import { enteteDEffetDeclenche } from './triggerLabels';
 import { t } from '../../i18n';
-import { libelleDElan } from '../../engine/elan';
-import { humanizeFlow, humanizeFlowSentence, humanizeOp, humanizeCondition, dureeDeLaFeuille, coutAvantageTexte, flowMuet } from './humanize';
+import {
+  humanizeFlowSentence,
+  humanizeOp,
+  humanizeCondition,
+  dureeDeLaFeuille,
+  libelleDuCout,
+  flowMuet,
+  precisionsDuJet,
+  humanizeFlow,
+} from './humanize';
 
 /** Octrois de carrière (`grantCareerSkill`/`grantCareerTalent`) — affichés à part (cross-réf cliquable),
  *  jamais comme « modificateur continu ». Filtrés ici pour ne pas doublonner avec `careerGrantSection`. */
@@ -60,19 +68,19 @@ function flowSummary(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue): st
       return f.sinon ? `${base}${t('codex.tech.sinon', { sinon: flowSummary(f.sinon, etats, cat) })}` : base;
     }
     case 'test': {
-      const sujet = testSkillLabel(f.test, cat) ?? '';
+      const sujet = `${testSkillLabel(f.test, cat) ?? ''}${precisionsDuJet(f.test)}`;
       const oppose = f.test.opposed ? t('codex.tech.oppose', { attaquant: f.test.opposed.attackerLabel ?? f.test.opposed.attacker }) : '';
-      return t(f.test.interlocuteur ? 'codex.tech.jetDeLInterlocuteur' : f.test.jeteur ? 'codex.tech.jetDeLAuteur' : f.test.chacun ? `codex.tech.jetChacun.${f.test.chacun}` as const : 'codex.tech.jet', { oppose, sujet, ok: flowSummary(f.reussite, etats, cat), ko: flowSummary(f.echec, etats, cat) });
+      return t(f.test.interlocuteur ? 'codex.tech.jetDeLInterlocuteur' : f.test.chacun ? `codex.tech.jetChacun.${f.test.chacun}` as const : 'codex.tech.jet', { oppose, sujet, ok: flowSummary(f.reussite, etats, cat), ko: flowSummary(f.echec, etats, cat) });
     }
     case 'choix': {
-      const cout = coutAvantageTexte(f.coutEnAvantage);
       return t('codex.tech.choix', {
-        cout: cout ? t('codex.tech.choix.cout', { cout: libelleDElan('cout', { cout }, cat) }) : '',
+        cout: f.cout ? t('codex.tech.choix.cout', { cout: libelleDuCout(f.cout, 'cout', cat) }) : '',
         invite: f.invite,
         oui: flowSummary(f.oui, etats, cat),
         non: flowMuet(f.non) ? '' : t('codex.tech.choix.non', { non: flowSummary(f.non!, etats, cat) }),
       });
     }
+    case 'pourChaque': return t(f.aPortee ? 'codex.tech.pourChaque.aPortee' : 'codex.tech.pourChaque', { faire: flowSummary(f.faire, etats, cat) });
   }
 }
 
@@ -144,6 +152,7 @@ function flowOpRows(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue): Cod
       }
       return rows;
     }
+    case 'pourChaque': return flowOpRows(f.faire, etats, cat);
   }
 }
 

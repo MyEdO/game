@@ -124,7 +124,16 @@
     "seaModifier": {
       "focalisationDR": -1
     },
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : le Feu se manifeste par des flammes vives et une chaleur intense (LDB 48 l.203)."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : le Feu se manifeste par des flammes vives et une chaleur intense (LDB 48 l.203).",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "castBonus": null,
+        "windModifiers": []
+      }
+    ]
   },
   {
     "id": "lumiere",
@@ -338,7 +347,15 @@
         "desc": "Les Tests effectués pour percevoir *Hysh* avec le Talent *Seconde vue*, comme Perception, Intuition et Pistage, subissent un malus de −2 DR."
       }
     ],
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la Lumière émet des rayons éclatants d’une lumière aveuglante (LDB 48 l.300) ; l’Électrique ignore les PA et Sonne, au plus près de l’Aveuglé du Domaine."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la Lumière émet des rayons éclatants d’une lumière aveuglante (LDB 48 l.300) ; l’Électrique ignore les PA et Sonne, au plus près de l’Aveuglé du Domaine.",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "windModifiers": []
+      }
+    ]
   },
   {
     "id": "mort",
@@ -497,7 +514,15 @@
         "desc": "Les Tests de Focalisation (*Shyish*) bénéficient de +1 DR aux endroits où de nombreux corps sont enterrés et là où des massacres ont eu lieu. Dans les zones épargnées par la violence et la mort, les Tests de Focalisation (*Shyish*) ont une pénalité de −1 DR."
       }
     ],
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : les cibles de la Mort demeurent affaiblies et léthargiques (LDB 48 l.501) ; le Froid les Sonne."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : les cibles de la Mort demeurent affaiblies et léthargiques (LDB 48 l.501) ; le Froid les Sonne.",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "windModifiers": []
+      }
+    ]
   },
   {
     "id": "vie",
@@ -725,6 +750,148 @@
     "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : Ghyran se manifeste par des vignes, des sous-bois et des phénomènes naturels (LDB 48 l.688) ; le Poison est le seul Type végétal.",
     "extraSpells": [
       "peau-d-ecorce-et-d-os"
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "environmentBonus": null,
+        "windModifiers": [],
+        "effects": [
+          {
+            "trigger": "onHit",
+            "on": "victime",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "not",
+                "of": {
+                  "kind": "any",
+                  "of": [
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "trait",
+                      "ref": {
+                        "id": "mort-vivant"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "trait",
+                      "ref": {
+                        "id": "demoniaque"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "trait",
+                      "ref": {
+                        "id": "fabrique"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "trait",
+                      "ref": {
+                        "id": "ethere"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "group",
+                      "ref": {
+                        "id": "mort-vivant"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "group",
+                      "ref": {
+                        "id": "demon"
+                      }
+                    }
+                  ]
+                }
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "removeCondition",
+                      "id": {
+                        "id": "hemorragique"
+                      },
+                      "value": 99
+                    },
+                    {
+                      "op": "removeCondition",
+                      "id": {
+                        "id": "extenue"
+                      },
+                      "value": 99
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "trigger": "onHit",
+            "on": "victime",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "trait",
+                    "ref": {
+                      "id": "mort-vivant"
+                    }
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "group",
+                    "ref": {
+                      "id": "mort-vivant"
+                    }
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "wounds",
+                      "amount": {
+                        "bonusOf": "force-mentale"
+                      },
+                      "ignoreTB": true,
+                      "ignoreAP": true
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
     ]
   },
   {
@@ -848,7 +1015,16 @@
         "desc": "Les lanceurs de sorts qui se servent du Domaine des Cieux obtiennent un bonus de +1 DR aux Tests de Focalisation lorsqu'ils se trouvent dans des tours ou sur des collines élevées. S'ils sont au sommet de hautes montagnes ou à bord d'un appareil en plein vol, ce bonus passe à +2 DR."
       }
     ],
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : les Sorts des Cieux s’accompagnent du craquement de la foudre (LDB 48 l.104)."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : les Sorts des Cieux s’accompagnent du craquement de la foudre (LDB 48 l.104).",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "windModifiers": [],
+        "effects": []
+      }
+    ]
   },
   {
     "id": "metal",
@@ -927,6 +1103,14 @@
     "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : Chamon s’attache aux substances métalliques et frappe ceux qui s’enveloppent de métal (LDB 48 l.397-399) ; le Corrosif endommage l’équipement porté.",
     "armureIgnoree": [
       "metal"
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "windModifiers": []
+      }
     ]
   },
   {
@@ -1004,7 +1188,15 @@
         "desc": "Les Tests de Focalisation (*Ulgu*) bénéficient de +1 DR lorsque le temps est suffisamment orageux ou brumeux. Ils subissent un malus de −1 DR les jours ensoleillés ou lorsqu'une brise légère balaye les nuages."
       }
     ],
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : les Sorts des Ombres enveloppent le lanceur d’ombres et de volutes de fumée (LDB 48 l.588)."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : les Sorts des Ombres enveloppent le lanceur d’ombres et de volutes de fumée (LDB 48 l.588).",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "windModifiers": []
+      }
+    ]
   },
   {
     "id": "bete",
@@ -1142,6 +1334,26 @@
     ],
     "armureIgnoree": [
       "leather"
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "windModifiers": [],
+        "casterOps": [
+          {
+            "op": "grantTrait",
+            "trait": {
+              "id": "peur",
+              "value": 1
+            },
+            "durationRounds": {
+              "bonusOf": "force-mentale"
+            }
+          }
+        ]
+      }
     ]
   },
   {

@@ -8,8 +8,11 @@ import { nommerChamps } from './meta';
 import { proseNommee } from './prose';
 import { conditionCondCtxSchema, conditionDuPorteurSchema } from './campagne';
 
-/** `refus` d'un accès réservé : la raison du refus dite au joueur. */
-export const refusDAccesSchema = proseNommee(nommerChamps(z.strictObject({}), {}), 'acces.refus.texte');
+/** `refus` d'un accès réservé : la raison du refus dite au joueur ; `cas`, celle de chaque cause que sa Condition
+ *  reconnaît, la première vraie avant la raison commune (`refusDAcces`, `engine/flowCore.ts`). HEPG 52 l.13 ; DSLF 104 l.89-90 */
+export const refusDAccesSchema = proseNommee(nommerChamps(z.strictObject({
+  cas: z.array(proseNommee(nommerChamps(z.strictObject({ when: conditionCondCtxSchema }), { when: { label: 'condition' } }), 'acces.refus.texte')).min(1).optional(),
+}), { cas: { label: 'raison par cause', hint: 'La première dont la condition est vraie remplace la raison du refus' } }), 'acces.refus.texte');
 
 /** Les champs d'un accès réservé, que la route et l'établissement composent : absent, `when` laisse le porteur ouvert. */
 export const champsDAcces = {

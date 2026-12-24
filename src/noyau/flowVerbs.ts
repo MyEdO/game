@@ -12,12 +12,12 @@
  * en premier argument (`NOM_DU_VERBE_DE_JET`, `VerbesDeJet`) : la table dit quels flux il accepte (`FluxDuVerbe`).
  */
 
-/** Les verbes du cycle de jet différé (cf. `RollFlowHandlers`). `resister` = Résistance (Menace),
- *  LDB 10 — exposé par les seuls flux à `caps.resister` (Tests qui « résistent à une menace »).
+/** Les verbes du cycle de jet différé (cf. `RollFlowHandlers`). `deciderLIssue` = l'usage de séance qui pose
+ *  la réussite ou l'échec d'un Test (`issuesOffertes`) — exposé par les seuls flux à `caps.deciderLIssue`.
  *  `annuler` = « Annuler » unifié (cascade-aware + `onCancel` métier) — exposé par les flux annulables ;
  *  sans `pid` (annuler ferme la modale/cascade entière, pas un slot). `gagnerUnAvantage` = la Chance dépensée avant le jet,
  *  offerte au cœur qui la déclare (CRB 025 l.9) ; `jouerSansMalus` = l'usage de séance d'un Talent, avant le jet (CRB 021 l.652). */
-export const VERBES_DE_JET = ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'resister', 'annuler', 'inverser', 'valider'] as const;
+export const VERBES_DE_JET = ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'deciderLIssue', 'annuler', 'inverser', 'valider'] as const;
 export type RollVerb = (typeof VERBES_DE_JET)[number];
 
 interface FlowVerbsBase {
@@ -64,20 +64,20 @@ export const FLOW_VERBS = {
   // aucun jet.
   soins:        { kind: 'mono', verbs: ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'inverser', 'annuler', 'valider'], jetOwner: { pending: 'pendingHeal', field: 'healerId' } },
   chirurgie:    { kind: 'mono', verbs: ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'valider'], jetOwner: { pending: 'pendingSurgery', field: 'healerId' } },
-  corruption:   { kind: 'mono',  verbs: ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'resister', 'valider'], jetOwner: { pending: 'pendingCorruption', field: 'heroId' } },
+  corruption:   { kind: 'mono',  verbs: ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'deciderLIssue', 'valider'], jetOwner: { pending: 'pendingCorruption', field: 'heroId' } },
   // Test générique : `actorId` est MUTABLE (réglage `test.participants` — le Test change de jeteur en place) ; la
   // possession se résout À LA LECTURE de l'état, donc sur le jeteur COURANT.
-  test:         { kind: 'mono', verbs: ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'inverser', 'valider'], jetOwner: { pending: 'pendingTest', field: 'actorId' } },
+  test:         { kind: 'mono', verbs: ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'deciderLIssue', 'annuler', 'inverser', 'valider'], jetOwner: { pending: 'pendingTest', field: 'actorId' } },
   activite:     { kind: 'mono', verbs: ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'annuler', 'inverser', 'valider'], jetOwner: { pending: 'pendingActivity', field: 'heroId' } },
   chansonDeMarin: { kind: 'mono', verbs: ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'relancer', 'ajouterUnDR', 'forcerLaReussite', 'imposerLeResultat', 'pactiser', 'annuler', 'valider'], jetOwner: { pending: 'pendingShanty', field: 'singerId' } },
   // `pid` = id d'ÉTAPE (`CascadeStep.id`), pas un combattant : la possession d'un geste de cascade
   // vient du owner de la modale (`modalArbiter` : acteur de l'étape courante / '*' / siège MONDE).
-  // `resister`, `inverser` et `jouerSansMalus` font exception : ils DÉPENSENT la ressource de l'acteur de l'étape (talent,
+  // `deciderLIssue`, `inverser` et `jouerSansMalus` font exception : ils DÉPENSENT la ressource de l'acteur de l'étape (talent,
   // jeton d'inversion), donc ils sont routés sur LUI (`netOwnership`, `acteurDEtape`),
   // jamais sur la fenêtre — une étape de GROUPE ('*') laissait sinon n'importe quel siège brûler la
   // ressource d'autrui. `valider` valide l'étape courante, quelle que soit son interaction.
-  cascade:      { kind: 'multi', pidIsActor: false, verbs: ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'resister', 'inverser', 'annuler', 'valider'] },
-  opposition:   { kind: 'multi', pidIsActor: true, verbs: ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'resister', 'valider'] },
+  cascade:      { kind: 'multi', pidIsActor: false, verbs: ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'deciderLIssue', 'inverser', 'annuler', 'valider'] },
+  opposition:   { kind: 'multi', pidIsActor: true, verbs: ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'deciderLIssue', 'valider'] },
   // `pid` = id de ROUND (`ExtendedTestRound.id`), pas un combattant : même politique que `cascade`.
   testEtendu:   { kind: 'multi', pidIsActor: false, verbs: ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat', 'inverser', 'annuler', 'valider'] },
   // LOT DE DÉS d'un étal (#1426) : des dés du MONDE, déjà tombés — le seul verbe est la POSE
@@ -89,9 +89,9 @@ export const FLOW_VERBS = {
   tirDeBatterie: { kind: 'multi', pidIsActor: true, verbs: ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'relancer', 'ajouterUnDR', 'forcerLaReussite', 'imposerLeResultat', 'pactiser', 'annuler', 'valider'] },
   // Étape « batch » DANS une cascade : aucune action de clôture propre — la cascade valide l'étape (`jetValider('cascade')`).
   // PARITÉ de verbes avec l'étape MONO `cascade` : une bande met en jeu les MÊMES règles qu'une étape
-  // seule — `resister` (LDB 10 l.1016-1020) s'y joue PAR RANGÉE, routé par le porteur du participant
+  // seule — `deciderLIssue` s'y joue PAR RANGÉE, routé par le porteur du participant
   // (`pidIsActor:true`), jamais sur la fenêtre partagée.
-  cascadeEnBande: { kind: 'multi', pidIsActor: true, verbs: ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'relancer', 'ajouterUnDR', 'forcerLaReussite', 'imposerLeResultat', 'pactiser', 'resister', 'inverser'] },
+  cascadeEnBande: { kind: 'multi', pidIsActor: true, verbs: ['lancer', 'gagnerUnAvantage', 'jouerSansMalus', 'relancer', 'ajouterUnDR', 'forcerLaReussite', 'imposerLeResultat', 'pactiser', 'deciderLIssue', 'inverser'] },
   // Dé d'une étape de cascade, sur une table ou nu (#942, #1508) : un tirage, pas un Test — ni influence ni clôture
   // propre, la cascade valide l'étape. `pid` = id d'ÉTAPE.
   cascadeTirage: { kind: 'multi', pidIsActor: false, verbs: ['lancer', 'imposerLeResultat'] },
@@ -100,13 +100,13 @@ export const FLOW_VERBS = {
 export type FlowKey = keyof typeof FLOW_VERBS;
 
 /** Les actions des verbes de jet, `jet<Action>…` (#3371 §3.1) : celles de `NOM_DU_VERBE_DE_JET`, et `regler` (`VerbeDeReglage`). */
-export type ActionDeJet = 'lancer' | 'gagner' | 'jouer' | 'relancer' | 'ajouter' | 'pactiser' | 'forcer' | 'imposer' | 'resister'
+export type ActionDeJet = 'lancer' | 'gagner' | 'jouer' | 'relancer' | 'ajouter' | 'pactiser' | 'forcer' | 'imposer' | 'decider'
   | 'annuler' | 'inverser' | 'valider' | 'regler';
 
 /** Le verbe du noyau de chaque verbe de jet, le flux en premier argument (`VerbesDeJet`) : la seule source de son nom. */
 export const NOM_DU_VERBE_DE_JET = {
   lancer: 'jetLancer', gagnerUnAvantage: 'jetGagnerUnAvantage', jouerSansMalus: 'jetJouerSansMalus', relancer: 'jetRelancer', ajouterUnDR: 'jetAjouterUnDR', pactiser: 'jetPactiser', forcerLaReussite: 'jetForcerLaReussite',
-  imposerLeResultat: 'jetImposerLeResultat', resister: 'jetResister', annuler: 'jetAnnuler',
+  imposerLeResultat: 'jetImposerLeResultat', deciderLIssue: 'jetDeciderLIssue', annuler: 'jetAnnuler',
   inverser: 'jetInverser', valider: 'jetValider',
 } as const satisfies { [V in RollVerb]: `jet${Capitalize<ActionDeJet>}${string}` };
 export type NomDeVerbeDeJet = (typeof NOM_DU_VERBE_DE_JET)[RollVerb];

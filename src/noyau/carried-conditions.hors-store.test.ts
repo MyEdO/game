@@ -343,7 +343,7 @@ describe('op `condition { carried }` — refus NOMINATIFS (#1695)', () => {
   });
 
   it('un Sort à Durée INSTANTANÉE portant un `carried` est refusé au parse du document', () => {
-    const base = findSpellById(CHAMON)!;
+    const { variants: _deCoeur, ...base } = findSpellById(CHAMON)!;
     const ok = parserSousCatalogue(spellEntreeSchema, JSON.parse(JSON.stringify(base)), catalogueDuProcessus());
     expect(ok.success, 'le Sort RÉEL, à Durée en Rounds, doit passer').toBe(true);
     const instantane = { ...JSON.parse(JSON.stringify(base)), duration: { kind: 'instant' } };

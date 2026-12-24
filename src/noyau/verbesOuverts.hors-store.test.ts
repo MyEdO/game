@@ -5,7 +5,7 @@
  * (`FermetureDuJet`). Le duel est celui de `combatDeTest.testkit.ts`, ses pendings posés comme `jetsEnVue`.
  */
 import { describe, it, expect } from 'vitest';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import {
   VERBE_DE_REGLAGE,
   creerPartie,
@@ -233,7 +233,7 @@ describe('fermeturesDeLaFenetre — un geste de jet se juge sur SON flux (#3311)
         range: { kind: 'touch' }, target: { kind: 'count', n: 1 }, duration: { kind: 'instant' },
         desc: '', source: { book: 'livre-de-base', page: 221 },
       }],
-      'reglesOptionnelles.json': [{
+      'reglesOptionnelles.json': [...REGLES_DES_FLUX, {
         id: 'priere-conviction', type: 'reglesOptionnelles', label: 'Voix du témoin', group: 'Prières',
         ref: 'LDB 40 l.42', kind: 'flag', default: false,
       }],

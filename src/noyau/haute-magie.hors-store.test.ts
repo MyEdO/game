@@ -183,7 +183,8 @@ describe('incantation et Focalisation', () => {
 
   it('le niveau du Talent s’ajoute au surplus d’un Sort lancé (HEPG 38 l.21)', () => {
     const res = { cast: true, sl: 12, niRequired: 9, isCritical: false, isFumble: false } as unknown as CastResult;
-    expect([castOvercastSurplus(res, undefined, cat()), castOvercastSurplus({ ...res, surplusDuTalent: 2 }, undefined, cat())]).toEqual([3, 5]);
+    const surplus = (r: CastResult) => castOvercastSurplus(sort('cauteriser'), r, undefined, hallor(), cat());
+    expect([surplus(res), surplus({ ...res, surplusDuTalent: 2 })]).toEqual([3, 5]);
   });
 
   it('aucun composant ne protège la Haute Magie (HEPG 39 l.7)', () => {

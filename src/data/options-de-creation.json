@@ -1,0 +1,382 @@
+[
+  {
+    "id": "longue-barbe",
+    "type": "options-de-creation",
+    "label": "Longue Barbe",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 50,
+      "note": "DPG 19 l.95-105"
+    },
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "longbeards",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "1b077bcc2b0aa9d3"
+        }
+      ]
+    },
+    "gatedByRule": {
+      "id": "creation-longue-barbe"
+    },
+    "maison": "Le livre ne donne aucun dé d’âge : il se saisit à partir de 120 ans.",
+    "when": {
+      "kind": "has",
+      "who": "target",
+      "what": "group",
+      "ref": {
+        "id": "nain"
+      }
+    },
+    "enJeu": true,
+    "rangees": [
+      {
+        "id": "longue-barbe",
+        "label": "Longue Barbe",
+        "age": {
+          "min": 120,
+          "max": null
+        },
+        "ops": [
+          {
+            "op": "grantTrait",
+            "trait": {
+              "id": "longue-barbe"
+            }
+          }
+        ],
+        "aLaCreation": [
+          {
+            "when": {
+              "kind": "compare",
+              "subject": {
+                "who": "target",
+                "field": "destin"
+              },
+              "op": ">=",
+              "value": 1
+            },
+            "ops": [
+              {
+                "op": "gainResource",
+                "resource": "fate",
+                "amount": -1
+              },
+              {
+                "op": "gainResource",
+                "resource": "fortune",
+                "amount": -1
+              }
+            ]
+          },
+          {
+            "ops": [
+              {
+                "op": "gainResource",
+                "resource": "perteDeResilience",
+                "amount": -1
+              },
+              {
+                "op": "gainResource",
+                "resource": "determination",
+                "amount": -1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sang-d-aenarion",
+    "type": "options-de-creation",
+    "label": "Sang d’Aenarion",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 51,
+      "note": "HEPG 19 l.13-38"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "blood-of-aenarion",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "7d0ebfe776978f04"
+        }
+      ]
+    },
+    "gatedByRule": {
+      "id": "creation-sang-d-aenarion"
+    },
+    "when": {
+      "kind": "has",
+      "who": "target",
+      "what": "group",
+      "ref": {
+        "id": "haut-elfe"
+      }
+    },
+    "acces": {
+      "chances": [
+        {
+          "when": {
+            "kind": "has",
+            "who": "target",
+            "what": "group",
+            "ref": {
+              "id": "noble"
+            }
+          },
+          "pct": 5
+        },
+        {
+          "pct": 1
+        }
+      ],
+      "libreSous": {
+        "id": "creation-sang-d-aenarion-au-choix"
+      }
+    },
+    "rangees": [
+      {
+        "id": "descendant",
+        "label": "Descendant d’Aenarion",
+        "ops": [
+          {
+            "op": "grantTalent",
+            "talent": {
+              "id": "sang-d-aenarion",
+              "choix": true
+            }
+          }
+        ],
+        "aLaCreation": [
+          {
+            "ops": [
+              {
+                "op": "gainResource",
+                "resource": "fate",
+                "amount": 1
+              },
+              {
+                "op": "gainResource",
+                "resource": "fortune",
+                "amount": 1
+              },
+              {
+                "op": "rollMutation",
+                "table": {
+                  "id": "folie-de-khaine"
+                },
+                "horsCompte": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "elfe-ancien",
+    "type": "options-de-creation",
+    "label": "Elfe ancien",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 52,
+      "note": "HEPG 20 l.5-30"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "centuries-of-experience",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "75ce5401bd3d2da6"
+        }
+      ]
+    },
+    "gatedByRule": {
+      "id": "creation-elfe-ancien"
+    },
+    "maison": "Les bornes d’âge communes à deux époques vont à la plus récente. Une espèce sans Point supplémentaire commence avec un Point de Destin de moins à la place.",
+    "when": {
+      "kind": "has",
+      "who": "target",
+      "what": "group",
+      "ref": {
+        "id": "haut-elfe"
+      }
+    },
+    "augmentations": {
+      "choisie": 10,
+      "tiree": 15,
+      "parCompetence": 5
+    },
+    "cumul": true,
+    "rangees": [
+      {
+        "id": "temps-de-l-acier",
+        "label": "Temps de l’Acier",
+        "age": {
+          "min": 131,
+          "max": 210,
+          "de": {
+            "n": 9,
+            "sides": 10,
+            "plus": 120
+          }
+        },
+        "ops": [
+          {
+            "op": "grantTalent",
+            "talent": {
+              "id": "elfe-ancien",
+              "spec": "temps-de-l-acier"
+            }
+          }
+        ],
+        "reserves": {
+          "supplementairesAuPlus": 1,
+          "sansSupplementaire": [
+            {
+              "op": "gainResource",
+              "resource": "fate",
+              "amount": -1
+            }
+          ]
+        }
+      },
+      {
+        "id": "temps-de-l-incursion",
+        "label": "Temps de l’Incursion",
+        "age": {
+          "min": 211,
+          "max": 350,
+          "de": {
+            "n": 15,
+            "sides": 10,
+            "plus": 200
+          }
+        },
+        "ops": [
+          {
+            "op": "grantTalent",
+            "talent": {
+              "id": "elfe-ancien",
+              "spec": "temps-de-l-incursion"
+            }
+          }
+        ],
+        "aLaCreation": [
+          {
+            "ops": [
+              {
+                "op": "corruption",
+                "amount": 5
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "temps-des-voyages",
+        "label": "Temps des Voyages",
+        "age": {
+          "min": 351,
+          "max": 610,
+          "de": {
+            "n": 30,
+            "sides": 10,
+            "plus": 320
+          }
+        },
+        "ops": [
+          {
+            "op": "grantTalent",
+            "talent": {
+              "id": "elfe-ancien",
+              "spec": "temps-des-voyages"
+            }
+          }
+        ]
+      },
+      {
+        "id": "temps-du-sage",
+        "label": "Temps du Sage",
+        "age": {
+          "min": 611,
+          "max": 870,
+          "de": {
+            "n": 30,
+            "sides": 10,
+            "plus": 580
+          }
+        },
+        "ops": [
+          {
+            "op": "grantTalent",
+            "talent": {
+              "id": "elfe-ancien",
+              "spec": "temps-du-sage"
+            }
+          }
+        ],
+        "aLaCreation": [
+          {
+            "ops": [
+              {
+                "op": "grantPsychTrait",
+                "psychType": {
+                  "id": "prejuge"
+                },
+                "cible": {
+                  "id": "humain"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "temps-des-ombres",
+        "label": "Temps des Ombres",
+        "age": {
+          "min": 871,
+          "max": null,
+          "de": {
+            "n": 30,
+            "sides": 10,
+            "plus": 840
+          }
+        },
+        "ops": [
+          {
+            "op": "grantTalent",
+            "talent": {
+              "id": "elfe-ancien",
+              "spec": "temps-des-ombres"
+            }
+          }
+        ],
+        "reserves": {
+          "plafond": 0
+        }
+      }
+    ]
+  }
+]
