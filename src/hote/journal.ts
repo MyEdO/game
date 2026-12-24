@@ -661,6 +661,7 @@ function texteDuTour(f: FaitDuTour): string {
     case 'embuscade': return t(`tour.journal.embuscade.${f.issue}`, { de: deElide(f.route[0].nom), a: f.route[1].nom, bande: f.bande.nom, proie: f.proie.nom });
     case 'reponse-rentree': return t('tour.journal.reponseRentree', { compagnie: f.compagnie.nom, lieu: f.lieu.nom });
     case 'pertes': return t('tour.journal.pertes', { compagnie: f.compagnie.nom, n: f.hommes });
+    case 'equipe-rentree': return t('tour.journal.equipeRentree', { lieu: f.lieu.nom, compagnie: f.compagnie.nom, n: f.hommes });
     case 'garnison-rejointe': return t('tour.journal.garnisonRejointe', { lieu: f.lieu.nom, compagnie: f.compagnie.nom, n: f.hommes });
     case 'garnison-repliee':
       return f.refuge ? t('tour.journal.garnisonRepliee', { lieu: f.lieu.nom, n: f.hommes, refuge: f.refuge.nom })

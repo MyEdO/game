@@ -35,6 +35,8 @@ import { mirrorPools } from '../engine/advantagePool';
 import { nomDe } from '../engine/nom';
 import { entreeDeSansObjet, type EntreeDuJournal } from '../engine/journal';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { bienDuHeros } from './bourseFlow';
+import { manquants } from './personnel';
 
 /** Descripteur d'invocation = la charge utile de l'op `summon` du Flow (donnée éditable du sort) ;
  *  le discriminant `op` est superflu pour cette fonction dédiée → l'op complète s'assigne quand même. */
@@ -100,13 +102,17 @@ export interface SummonOpts extends DrsDuCtx {
 
 /**
  * Invoque la/les créature(s) de `summon` près du lanceur : mute la bataille (combattants et ordre) et rend l'entrée en
- * rencontre de chacune, sous le sort qui l'invoque. Hors rencontre, ou sans case libre, rien n'est posé et l'entrée le dit.
+ * rencontre de chacune, sous le sort qui l'invoque ; les gens d'un poste de l'établissement du héros viennent moins nombreux
+ * de tous ceux qui y manquent (`manquants`). Hors rencontre, ou sans case libre, rien n'est posé et l'entrée le dit. DSLF 060 l.49
  */
 export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Invocation, opts: SummonOpts): EntreeDuJournal[] {
   const porteur: PorteurDeFiche = 'porteur' in summon ? summon.porteur : { ref: summon.creature.id };
   const { battle, scene, catalogue: cat } = get();
   const invoque = 'porteur' in summon ? nomDe(caster) : refLabel('creatures', summon.creature, undefined, cat);
-  const count = Math.max(0, resolveFormula(summon.count, caster, RNG_FERME, undefined, undefined, undefined, undefined, undefined, undefined, cat) + slBonus(opts, summon.countPerSL));
+  const poste = 'poste' in summon ? summon.poste : undefined;
+  const bien = poste && bienDuHeros(get(), caster.id, poste.sorte.id);
+  const manque = poste ? (bien ? manquants(get(), bien, poste.id) : Infinity) : 0;
+  const count = Math.max(0, resolveFormula(summon.count, caster, RNG_FERME, undefined, undefined, undefined, undefined, undefined, undefined, cat) + slBonus(opts, summon.countPerSL) - manque);
   if (count === 0) return [entreeDeSansObjet(nomDe(caster), { motif: 'invocationSansRenfort', invoque })];
   const hostile = summon.allyOfCaster === false;
   if (!battle || !scene || !caster.pos) {
@@ -135,6 +141,7 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
       ...(opts.rounds != null ? { expiresAtRound: battle.round + opts.rounds } : {}),
       ...(summon.despawnIfCasterDown ? { despawnIfSummonerDown: true } : {}),
       ...(opts.spellId ? { spellId: opts.spellId } : {}),
+      ...(poste && bien ? { poste: { bien, id: poste.id } } : {}),
     };
     inscrireEnBataille(battle, c, caster.id);
     placed.push(c);

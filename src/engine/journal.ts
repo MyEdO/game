@@ -134,7 +134,7 @@ type DetailDeDonnee =
   /** Le concurrent d'une Entreprise au lieu `lieu`, à son niveau `niveau` : installé, agrandi, réduit ou fermé ; `n` gens d'un
    *  poste passés à l'Entreprise, partis de chez lui, ou passés chez lui. ADE3 09 l.31 */
   | { nature: 'rival'; etat: 'installe' | 'agrandi' | 'reduit' | 'ferme'; lieu: PlayerText; niveau: number }
-  | { nature: 'gensDuRival'; geste: 'debaucher' | 'menacer' | 'subir'; marque: PlayerText; n: number }
+  | { nature: 'gensDuRival'; geste: 'debaucher' | 'menacer' | 'frapper' | 'subir'; marque: PlayerText; n: number }
   /** Les comptes d'un établissement réglés au tenant : ses gains, ses charges payées, impayées, la part de profit versée, en
    *  sous de cuivre. Salzenmund 65 l.74-90 */
   | { nature: 'exploitationReglee'; gains: number; charges: number; impaye: number; part: number }
@@ -366,6 +366,8 @@ export type FaitDuTour = { numero: number } & (
   | { genre: 'garnison-repliee'; lieu: Designe; hommes: number; refuge?: Designe }
   /** La compagnie `compagnie` rejoint les hommes du lieu `lieu`, `hommes` de plus, et s'y dissout. MyEdO/game#7672 */
   | { genre: 'garnison-rejointe'; compagnie: Designe; lieu: Designe; hommes: number }
+  /** L'équipe `compagnie` du repaire du lieu `lieu` se défait, `hommes` à leur poste. MyEdO/game#7728 */
+  | { genre: 'equipe-rentree'; compagnie: Designe; lieu: Designe; hommes: number }
 );
 
 /** La raison nommée d'un refus de pose d'un navire (`RefusDePose`, `noyau/planDeNavire.ts`). */
@@ -403,6 +405,7 @@ type RefusPourLAuteur =
   | { motif: 'choixInconnu'; cle: string; etape: PlayerText; voies: readonly string[] }
   | { motif: 'leveeFactionInconnue'; faction: string }
   | { motif: 'leveeProfilInconnu'; faction: string; profil: string }
+  | { motif: 'equipeSansPoste'; sorte: string; poste: string }
   | { motif: 'leveeRythmeNonEntier'; faction: string; rythme: number }
   | { motif: 'leveePlafondNonEntier'; faction: string; plafond: number }
   | { motif: 'reponseActiviteInconnue'; activite: string }
