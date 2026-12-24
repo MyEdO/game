@@ -27,7 +27,7 @@ import { grantTrait } from '../engine/grantedTraits';
 import { resolveFormula, type GameOp } from '../engine/ops';
 import { entreeEnPresence, sourceDuLot, type Applique } from '../engine/faits';
 import { indiceSurLeProfil, slBonus, valeurSansTirage, type DrsDuCtx } from '../engine/formule';
-import { isOutOfAction, sortirDeLaRencontre } from '../engine/conditions';
+import { isOutOfAction, poserLEtat, sortirDeLaRencontre } from '../engine/conditions';
 import { chebyshev, distanceEntre, enUnites } from '../engine/grid';
 import { echelleDe, echelleDuFait, sceneMetresPerTile } from '../geometry/grid';
 import { mirrorPools } from '../engine/advantagePool';
@@ -112,7 +112,7 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
   const poste = 'poste' in summon ? summon.poste : undefined;
   const bien = poste && bienDuHeros(get(), caster.id, poste.sorte.id);
   const manque = poste ? (bien ? sourdsALAppel(get(), bien, poste.id) : Infinity) : 0;
-  const count = Math.max(0, resolveFormula(summon.count, caster, undefined, undefined, undefined, undefined, undefined, undefined, cat) + slBonus(opts, summon.countPerSL) - manque);
+  const count = Math.max(0, resolveFormula(summon.count, caster, undefined, undefined, undefined, undefined, undefined, opts, cat) + slBonus(opts, summon.countPerSL) - manque);
   if (poste && bien && battle) aguerrirLesRecrues(get, set, bien, poste.id);
   if (count === 0) return [entreeDeSansObjet(nomDe(caster), { motif: 'invocationSansRenfort', invoque })];
   if (!battle || !scene || !caster.pos) {
@@ -151,7 +151,10 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
   set({ battle: { ...battle } });
   if (!placed.length) return [entreeDeSansObjet(nomDe(caster), { motif: 'invocationSansCase', ...echelleDuFait(scene) })];
   const source = sourceDuLot({ ...(opts.spellId ? { source: { kind: 'sort', id: opts.spellId } } : {}), ...(opts.label ? { label: opts.label } : {}) });
-  return placed.map((c) => entreeEnPresence(c, 'porteur' in summon ? 'reconstitution' : 'invocation', source));
+  return placed.flatMap((c) => [
+    entreeEnPresence(c, 'porteur' in summon ? 'reconstitution' : 'invocation', source),
+    ...(summon.etats ?? []).flatMap((id) => poserLEtat(c, id, 1, cat, { auteur: caster.id })),
+  ]);
 }
 
 /**

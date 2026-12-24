@@ -133,7 +133,7 @@ function defense(etat: Partie, p: Projection, corps: readonly Element[]): Elemen
   const issue = places(corps).get('defense/issue');
   return [
     ligne('arme', d.arme), ligne('cible', t('ecran.attaque.cible', { cible: nomEnVue(etat, d.defenseurId) ?? '' })),
-    ...(d.jete ? [] : [ligne('sorte', t('ecran.sorte.oppose'))]),
+    ...(d.jete || d.renonce ? [] : [ligne('sorte', t('ecran.sorte.oppose'))]),
     ...(d.reaction?.choisie === 'social' ? [puce('sociale', t('ecran.defense.sociale'), t('ecran.defense.peur', { attaquant: nomEnVue(etat, d.attaquantId) ?? '', defenseur: nomEnVue(etat, d.defenseurId) ?? '' }))] : []),
     ...(tenu ? [jetSous(tenu, 'defense/jet', false)] : []), ...(coup ? [jetSous(coup, 'attaque', rangees.get('attaquant')?.etat === 'masque')] : []),
     ...consequences(etat, p),

@@ -1,7 +1,8 @@
 /** Manœuvre de créature jouée par un héros, étape `manoeuvre` de la cascade. LDB 85 l.290, l.318, l.445 */
 import { describe, it, expect, beforeEach } from 'vitest';
-import { elanDe } from '../engine/elan';
+import { elanDe, poserLElan } from '../engine/elan';
 import { elanFixe } from '../engine/elan.testkit';
+import { poserLEtat } from '../engine/conditions';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { fenetreDuJeu } from './combatAuto';
 import { libelleDuGeste } from './libelles';
@@ -16,6 +17,7 @@ import { runEnemyAI } from './combatFlow';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { offresDeLActif } from './actionRegistry';
 import { avanceEtapeCascade } from './cascade.testkit';
+import { garanti } from '../lib/garanti';
 import { LIVRE_DU_SOUFFLE, TRAIT_DU_SOUFFLE, TYPES_DE_SOUFFLE } from './betesDeFixture.testkit';
 
 type Manoeuvre = NonNullable<LivreDeTest['maneuvers.json']>[number];
@@ -73,6 +75,8 @@ function ennemi(id: string, pos: Pt): void {
   banc.setState({ battle: { ...b, combatants: [...b.combatants, combattant({ id, kind: 'ennemi', pos })], order: [...b.order, id], baseOrder: [...b.order, id] } });
 }
 const activer = (m: Manoeuvre, cible = 'e') => { banc.getState().armerLAttaque(m.id); cliquerSurLeCombattant(banc.getState, cible); };
+/** `h` Exténué, son Avantage reposé à `avantage` : la pose d'un État le fait perdre (LDB 16 l.7). */
+const extenuer = (avantage: number) => { poserLEtat(vif('h'), 'extenue', 1, CAT); poserLElan(vif('h'), avantage); };
 const etape = (kind: string) => banc.getState().pendingCascade?.participants.find((s) => s.kind === kind);
 const vif = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
 /** L'étape courante de la cascade jouée par le kit, son d100 posé à `de`. */
@@ -83,19 +87,19 @@ describe('manœuvre de créature d’un héros, étape de la cascade (LDB 85)', 
     bataille(AU_SOUFFLE, 3);
     activer(SOUFFLE);
     expect(etape('manoeuvre')).toMatchObject({
-      actorId: 'h', result: null, target: 40, difficulty: 'intermediaire',
+      actorId: 'h', result: null, target: 50, difficulty: 'intermediaire',
       meta: { source: { kind: 'manoeuvre', id: SOUFFLE.id }, attaque: SOUFFLE.id, cible: 'e', avantage: 2 }, annulable: {},
     });
     expect(etape('manoeuvre')!.meta?.opposed, 'le Test de l’attaquant n’est pas opposé').toBeUndefined();
     expect([elanDe(vif('h')), banc.getState().battle!.acted]).toEqual([3, false]);
   });
 
-  it('une manœuvre au Corps à corps : le Test est de CC, CC 60 → cible 60', () => {
+  it('une manœuvre au Corps à corps : le Test est de CC, CC 60 et l’Avantage que l’activation laisse → cible 70 (LDB 14 l.215)', () => {
     bataille(porte(ETREINTE), 3);
     vif('h').characteristics = { ...CARS, 'capacite-de-combat': 60, 'capacite-de-tir': 20 };
     vif('e').pos = { x: 3, y: 2 };
     activer(ETREINTE);
-    expect(etape('manoeuvre')).toMatchObject({ target: 60, meta: { attaque: ETREINTE.id } });
+    expect(etape('manoeuvre')).toMatchObject({ target: 70, meta: { attaque: ETREINTE.id } });
   });
 
   it('une manœuvre de mêlée hors de contact, à deux ou cinq cases : refusée, rien n’est ouvert ni payé (LDB 85 l.138)', () => {
@@ -108,10 +112,10 @@ describe('manœuvre de créature d’un héros, étape de la cascade (LDB 85)', 
     }
   });
 
-  it('Vomi : le Test de l’attaquant est Facile (+40), CT 40 → cible 80 (LDB 85 l.445)', () => {
+  it('Vomi : le Test de l’attaquant est Facile (+40), CT 40 et l’Avantage que l’activation laisse → cible 90 (LDB 85 l.445 ; LDB 14 l.215)', () => {
     bataille(porte(VOMI), 3);
     activer(VOMI);
-    expect(etape('manoeuvre')).toMatchObject({ difficulty: 'facile', target: 80 });
+    expect(etape('manoeuvre')).toMatchObject({ difficulty: 'facile', target: 90 });
   });
 
   it('depuis la barre : la case du Souffle puis le clic ouvrent l’étape (#3642)', () => {
@@ -181,6 +185,31 @@ describe('manœuvre de créature d’un héros, étape de la cascade (LDB 85)', 
     deDeCombat(95);
     jeter(5);
     expect([elanDe(vif('h')), banc.getState().battle!.acted, vif('e').wounds.current]).toEqual([3, true, 9]);
+  });
+
+  it('le Test de l’attaquant compte l’Avantage que la manœuvre laisse et les États, à l’écran et au dé (LDB 14 l.215 ; LDB 16 l.90)', () => {
+    bataille(porte(ETREINTE), 5);
+    extenuer(5);
+    vif('e').pos = { x: 3, y: 2 };
+    activer(ETREINTE);
+    const etats = garanti(etape('manoeuvre'), 'manoeuvre', 'étape');
+    // CC 40, 3 Avantages restants +30, Exténué −10.
+    expect(etats.target).toBe(60);
+    banc.getState().jetLancer('cascade', etats.id);
+    expect(etape('manoeuvre')?.result?.target).toBe(60);
+  });
+
+  it('Regard : la ligne se relit à chaque réglage de l’Avantage dépensé, et le dé la suit (LDB 85 l.290)', () => {
+    bataille(porte(REGARD), 3);
+    extenuer(3);
+    activer(REGARD);
+    const id = etape('manoeuvre')!.id;
+    const cible = () => etape('manoeuvre')!.target;
+    const aux = [1, 2, 3].map((n) => { banc.getState().jetRegler('cascade', 'avantage', n, id); return cible(); });
+    expect(aux).toEqual([50, 40, 30]);
+    banc.getState().jetRegler('cascade', 'avantage', 1, id);
+    banc.getState().jetLancer('cascade', id);
+    expect([etape('manoeuvre')!.id, etape('manoeuvre')!.result?.target]).toEqual([id, 50]);
   });
 
   it('Regard : l’Avantage ne se règle plus après le dé', () => {

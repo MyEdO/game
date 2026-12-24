@@ -41,9 +41,9 @@ describe('le serveur MCP de l’hôte texte', () => {
       expect(premier.getInstructions()).toMatch(/\.hote-texte\/<nom>\.jsonl/);
 
       const lignes = readFileSync(join(dossier, 'combat.jsonl'), 'utf8').trimEnd().split('\n').length;
-      const charge = await appeler(premier, 'jouer', { partie: 'combat', gestes: [{ verbe: 'armerLIntention', args: ['charge'] }] });
-      expect(charge.isError, charge.content[0].text).toBeFalsy();
-      expect(readFileSync(join(dossier, 'combat.jsonl'), 'utf8').trimEnd().split('\n'), 'la Charge appliquée n’est pas écrite').toHaveLength(lignes + 1);
+      const visee = await appeler(premier, 'jouer', { partie: 'combat', gestes: [{ verbe: 'armerLIntention', args: ['mouvement'] }] });
+      expect(visee.isError, visee.content[0].text).toBeFalsy();
+      expect(readFileSync(join(dossier, 'combat.jsonl'), 'utf8').trimEnd().split('\n'), 'l’intention appliquée n’est pas écrite').toHaveLength(lignes + 1);
 
       const horsSchema = await appeler(premier, 'jouer', { partie: 'combat', gestes: [{ verbe: 'jetLancer', cible: 'x' }] });
       expect(horsSchema.isError).toBe(true);
@@ -60,7 +60,7 @@ describe('le serveur MCP de l’hôte texte', () => {
         expect(vue.isError, vue.content[0].text).toBeFalsy();
         expect(vue.content[0].text, 'deux rejeux, deux vues').toBe(vuePremier.content[0].text);
         expect(vue.structuredContent, 'le texte seul porte la réponse').toBeUndefined();
-        expect(vue.content[0].text, 'le second serveur ne voit pas la Charge armée').toMatch(/intention armée : charge/);
+        expect(vue.content[0].text, 'le second serveur ne voit pas l’intention armée').toMatch(/intention armée : mouvement/);
         // Les tours de l'IA du Round 1 ne se jouent que par la reprise des jetons : sans elle, aucun Round 2.
         expect(vue.content[0].text, 'les jetons ne sont pas repris : le combat n’a pas avancé').toMatch(/^R2 /);
       } finally {

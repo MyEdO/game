@@ -23,7 +23,13 @@ import { maxBy } from '../engine/pick';
 import { dansLaRegion, ecrireLaCarte, lieuDuHeros, lignee, niveauQuiSuit, ouSeTient, placeById, regionDe, villeDuLieu, type PlaceService } from './worldMap';
 import { compagnieDeLaPlace, placeDuHeros } from './compagnies';
 import { priestCult } from '../engine/magic';
-import { etendueDeRegionSchema, type ApportDuNiveau, type Avantage, type EtendueDeRegion, type NiveauDEtablissement } from '../data/schemas/grammaire/etablissement';
+import {
+  etendueDeRegionSchema,
+  type ApportDuNiveau,
+  type Avantage,
+  type EtendueDeRegion,
+  type NiveauDEtablissement,
+} from '../data/schemas/grammaire/etablissement';
 import type { Combatant, EntrepriseDeDepart } from '../engine/types';
 import { idDuCatalogue, possessionLabel, type Possession } from '../engine/possession';
 import { fromBrass } from '../engine/money';

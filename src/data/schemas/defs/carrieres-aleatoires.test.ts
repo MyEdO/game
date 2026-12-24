@@ -8,7 +8,7 @@ import speciesJson from '../../species.json';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
 type Rangee = { id: string; min: number; max: number };
-type Colonne = { id: string; die?: { n: number; sides: number }; kind: string; colonne?: string; carriere?: string; tableauDuLdb?: boolean; entries: Rangee[] };
+type Colonne = { id: string; die?: { n: number; sides: number }; kind: string; colonne?: string; carriere?: string; tableauDuLdb?: boolean; entries: Rangee[]; variants?: { when: { coeur: string }; source: { book: string; page: number }; entries: Rangee[] }[] };
 const clone = () => structuredClone(carrieresAleatoiresJson) as unknown as Colonne[];
 const doc = (docs: Colonne[], id: string) => docs.find((d) => d.id === id)!;
 const FICHIER = 'carrieres-aleatoires.json';
@@ -47,6 +47,19 @@ describe('carrieres-aleatoires.json — colonnes, portions et couverture du dé'
     const base = doc(docs, 'ogre');
     base.entries.splice(3, 1);
     expect(validateDataset(FICHIER, docs, catalogueDuProcessus())).toMatch(/ogre : les rangées ne couvrent pas le 1d100 d'un seul tenant/);
+  });
+
+  it('la variante d’une colonne sous un cœur couvre le d100, et sa portion s’y pose', () => {
+    const sousLe5e = (entries: Rangee[]) => {
+      const docs = clone();
+      doc(docs, 'humain').variants = [{ when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 36 }, entries }];
+      return validateDataset(FICHIER, docs, catalogueDuProcessus());
+    };
+    const base = doc(clone(), 'humain').entries;
+    expect(sousLe5e(base)).toBeNull();
+    expect(sousLe5e(base.filter((r) => r.min !== 1))).toMatch(/humain : les rangées ne couvrent pas le 1d100 d'un seul tenant/);
+    const decalees = base.map((r) => (r.max === 59 ? { ...r, max: 60 } : r.min === 60 ? { ...r, min: 61 } : r));
+    expect(sousLe5e(decalees)).toMatch(/cotiers-humain : la rangée 59-60 \(sorcier\) de la colonne « humain » chevauche une borne de l'étendue 60-73 de la portion/);
   });
 
   it('REFUSE une portion dont `colonne` désigne une autre portion', () => {
