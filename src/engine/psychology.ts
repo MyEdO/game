@@ -556,7 +556,7 @@ export function cibleEnVue(porteur: Combatant, affliction: PsychAffliction, sour
 }
 
 /** Les psychologies que taisent les effets `ignoreAnimosity` de `c`. LDB 09 l.480 ; HEPG 09 l.154-160 */
-function psychologiesIgnorees(c: Combatant): readonly string[] {
+export function psychologiesIgnorees(c: Combatant): readonly string[] {
   return effetsAgissants(c).flatMap((e) => (e.ignoreAnimosity === true ? [PSY.animosite, PSY.prejuge] : (e.ignoreAnimosity ?? [])));
 }
 

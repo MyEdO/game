@@ -44272,8 +44272,8 @@
     }
   },
   {
-    "type": "trappings",
     "id": "lame-epineuse",
+    "type": "trappings",
     "label": "Lame épineuse",
     "accord": "feminin",
     "categorie": "melee",
@@ -44338,8 +44338,8 @@
     "maison": "Le livre n’imprime ni Encombrement ni Disponibilité : Encombrement d’une arme à une main, Exotique hors des étals elfes noirs."
   },
   {
-    "type": "trappings",
     "id": "faucheuse-d-ames",
+    "type": "trappings",
     "label": "Faucheuse d’âmes",
     "accord": "feminin",
     "hands": 2,
@@ -44405,8 +44405,8 @@
     "maison": "Le livre n’imprime ni Encombrement ni Disponibilité : Encombrement d’un Zweihänder (CRB 086 l.94), Exotique hors des étals elfes noirs."
   },
   {
-    "type": "trappings",
     "id": "lames-de-brassard",
+    "type": "trappings",
     "label": "Lames de brassard",
     "accord": "femininPluriel",
     "categorie": "melee",
@@ -44469,8 +44469,8 @@
     "maison": "Le livre n’imprime ni Encombrement ni Disponibilité : Encombrement nul, l’arme se portant au bras, Exotique hors des étals elfes noirs. L’Indice de Taillade, laissé vide, vaut 1."
   },
   {
-    "type": "trappings",
     "id": "filet-a-une-main",
+    "type": "trappings",
     "label": "Filet à une main",
     "accord": "masculin",
     "categorie": "melee",
@@ -44539,8 +44539,8 @@
     "maison": "Le livre n’imprime ni Encombrement ni Disponibilité : Encombrement d’un Filet (CRB 086 l.183), Exotique hors des étals elfes noirs."
   },
   {
-    "type": "trappings",
     "id": "arbalete-a-repetition",
+    "type": "trappings",
     "label": "Arbalète à répétition",
     "accord": "feminin",
     "hands": 2,
@@ -44605,8 +44605,8 @@
     "maison": "Le livre n’imprime ni Encombrement ni Disponibilité : Encombrement d’une Arbalète (CRB 086 l.173), Exotique hors des étals elfes noirs."
   },
   {
-    "type": "trappings",
     "id": "arbalete-de-poing-a-repetition",
+    "type": "trappings",
     "label": "Arbalète de poing à répétition",
     "accord": "feminin",
     "categorie": "distance",
@@ -44673,8 +44673,8 @@
     "maison": "Le livre n’imprime ni Encombrement ni Disponibilité : Encombrement d’une Arbalète de poing (CRB 086 l.174), Exotique hors des étals elfes noirs."
   },
   {
-    "type": "trappings",
     "id": "etoiles-dechirantes",
+    "type": "trappings",
     "label": "Étoiles déchirantes",
     "accord": "femininPluriel",
     "categorie": "distance",
@@ -44730,8 +44730,8 @@
     }
   },
   {
-    "type": "trappings",
     "id": "cape-de-dragon-des-mers",
+    "type": "trappings",
     "label": "Cape de dragon des mers",
     "accord": "feminin",
     "categorie": "armor",
@@ -44857,8 +44857,8 @@
     ]
   },
   {
-    "type": "trappings",
     "id": "heaume-elfe-noir",
+    "type": "trappings",
     "label": "Heaume elfe noir à visière",
     "accord": "masculin",
     "categorie": "armor",
@@ -44898,7 +44898,9 @@
     "maison": "Un heaume ouvert (CRB 087 l.80) que sa visière, sa bavière ou son camail délivre de Partielle ; Exotique, le livre n’imprimant pas sa Disponibilité."
   },
   {
+    "id": "barvalk",
     "type": "trappings",
+    "label": "Barvalk",
     "accord": "masculin",
     "categorie": "trapping",
     "subType": {
@@ -44912,8 +44914,6 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "id": "barvalk",
-    "label": "Barvalk",
     "descRef": {
       "book": "temple-of-spite",
       "ch": "21",
@@ -44955,7 +44955,9 @@
     }
   },
   {
+    "id": "hushalta",
     "type": "trappings",
+    "label": "Hushalta",
     "accord": "masculin",
     "categorie": "trapping",
     "subType": {
@@ -44969,8 +44971,6 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "id": "hushalta",
-    "label": "Hushalta",
     "descRef": {
       "book": "temple-of-spite",
       "ch": "21",
@@ -45080,7 +45080,9 @@
     }
   },
   {
+    "id": "manbane",
     "type": "trappings",
+    "label": "Manbane",
     "accord": "masculin",
     "categorie": "trapping",
     "subType": {
@@ -45094,8 +45096,6 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "id": "manbane",
-    "label": "Manbane",
     "descRef": {
       "book": "temple-of-spite",
       "ch": "21",
@@ -45191,7 +45191,9 @@
     }
   },
   {
+    "id": "sildru",
     "type": "trappings",
+    "label": "Sildru",
     "accord": "masculin",
     "categorie": "trapping",
     "subType": {
@@ -45205,8 +45207,6 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "id": "sildru",
-    "label": "Sildru",
     "descRef": {
       "book": "sea-wardens-of-cothique",
       "ch": "04",
@@ -45393,7 +45393,9 @@
     ]
   },
   {
+    "id": "valikh",
     "type": "trappings",
+    "label": "Valikh",
     "accord": "masculin",
     "categorie": "trapping",
     "subType": {
@@ -45407,8 +45409,6 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "id": "valikh",
-    "label": "Valikh",
     "descRef": {
       "book": "temple-of-spite",
       "ch": "21",
@@ -45580,7 +45580,9 @@
     }
   },
   {
+    "id": "vrasha",
     "type": "trappings",
+    "label": "Vrasha",
     "accord": "feminin",
     "categorie": "trapping",
     "subType": {
@@ -45594,8 +45596,6 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "id": "vrasha",
-    "label": "Vrasha",
     "descRef": {
       "book": "temple-of-spite",
       "ch": "21",
@@ -45714,7 +45714,9 @@
     "permanentAuNiemeUsage": 10
   },
   {
+    "id": "breuvage-de-sorciere",
     "type": "trappings",
+    "label": "Breuvage de sorcière",
     "accord": "masculin",
     "categorie": "trapping",
     "subType": {
@@ -45728,8 +45730,6 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "id": "breuvage-de-sorciere",
-    "label": "Breuvage de sorcière",
     "descRef": {
       "book": "temple-of-spite",
       "ch": "21",
@@ -45774,7 +45774,7 @@
               "id": "haine"
             },
             "cible": {
-              "id": "vivant"
+              "id": "tout"
             }
           },
           {
@@ -45835,10 +45835,13 @@
           }
         ]
       }
-    }
+    },
+    "maison": "L’attaque de fin de combat ne vise pas la monture que chevauche le buveur."
   },
   {
+    "id": "zha-kheril",
     "type": "trappings",
+    "label": "Zha’Kheril",
     "accord": "masculin",
     "categorie": "trapping",
     "subType": {
@@ -45852,8 +45855,6 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "id": "zha-kheril",
-    "label": "Zha’Kheril",
     "descRef": {
       "book": "temple-of-spite",
       "ch": "21",
@@ -45911,94 +45912,6 @@
         ]
       }
     }
-  },
-  {
-    "id": "trait-lourd-de-faucheuse",
-    "type": "trappings",
-    "label": "Trait lourd de faucheuse",
-    "accord": "masculin",
-    "categorie": "ammunition",
-    "subType": {
-      "id": "munition-de-siege"
-    },
-    "enc": 0,
-    "availability": null,
-    "reach": null,
-    "loc": null,
-    "pa": null,
-    "damage": {
-      "plusBF": false,
-      "flat": 3
-    },
-    "qualities": [],
-    "removedQualities": [
-      "salve"
-    ],
-    "price": null,
-    "descRef": {
-      "book": "temple-of-spite",
-      "ch": "19",
-      "parts": [
-        {
-          "kind": "blocs",
-          "sec": "melee-weapons",
-          "secOcc": 1,
-          "b0": 9,
-          "b1": 9,
-          "sum": "0926200a0fee52f1"
-        }
-      ]
-    },
-    "source": {
-      "book": "temple-of-spite",
-      "page": 58,
-      "note": "TOS 19 l.34, l.46"
-    },
-    "maison": "Le tir d’un seul trait puissant : les Dégâts +9 ou +12 de la table, le second au trait unique, qui ôte Salve."
-  },
-  {
-    "id": "trait-lourd-de-faucheuse-celeste",
-    "type": "trappings",
-    "label": "Trait lourd de faucheuse céleste",
-    "accord": "masculin",
-    "categorie": "ammunition",
-    "subType": {
-      "id": "munition-de-siege"
-    },
-    "enc": 0,
-    "availability": null,
-    "reach": null,
-    "loc": null,
-    "pa": null,
-    "damage": {
-      "plusBF": false,
-      "flat": 2
-    },
-    "qualities": [],
-    "removedQualities": [
-      "salve"
-    ],
-    "price": null,
-    "descRef": {
-      "book": "temple-of-spite",
-      "ch": "19",
-      "parts": [
-        {
-          "kind": "blocs",
-          "sec": "melee-weapons",
-          "secOcc": 1,
-          "b0": 9,
-          "b1": 9,
-          "sum": "0926200a0fee52f1"
-        }
-      ]
-    },
-    "source": {
-      "book": "temple-of-spite",
-      "page": 58,
-      "note": "TOS 19 l.34, l.47"
-    },
-    "maison": "Le tir d’un seul trait puissant : les Dégâts +8 ou +10 de la table, le second au trait unique, qui ôte Salve."
   },
   {
     "id": "anneau-de-pierre-voile",
@@ -46095,7 +46008,7 @@
       "id": "deux-mains"
     },
     "enc": 2,
-    "availability": null,
+    "availability": "exotique",
     "reach": "Longue",
     "loc": null,
     "pa": null,

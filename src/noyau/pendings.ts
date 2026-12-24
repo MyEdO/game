@@ -135,6 +135,8 @@ export interface PendingLoot {
 export interface ScheduledRespawn {
   caster: { id: string; label: string; kind: Combatant['kind']; pos: Pt };
   summon: { porteur: PorteurDeFiche; count: number; camp?: Extract<GameOp, { op: 'summon' }>['camp']; blessures?: number };
+  /** L'effet qui la programme, dont le foyer s'éteint à l'échéance. SWC 06 l.89 */
+  source?: EffectSource;
 }
 /** L'événement de port `id` de l'escale à `placeId`, sous la permission `relache` de faire relâche à terre.
  *  MDG 15 l.129, l.245 */
@@ -2009,7 +2011,7 @@ export interface CascadeStepMeta {
     | undefined;
   /** Le lancer garanti qui attend le dé de la durée de son Sort. */
   sortGaranti?: SortGaranti;
-  /** La jauge (id) et son facteur (id) que tire l'étape `echeance-de-jauge`. MDG 14 l.143 */
+  /** La jauge (id) et son facteur (id) que tire l'étape `echeance-de-jauge`, ou celle d'un facteur du bord. MDG 14 l.143 ; SWC 03 l.418 */
   jaugeRecalculee?: string;
   facteurDeJauge?: string;
   /** L'échéance de ce recalcul, et la somme de ses facteurs sans dé. MDG 14 l.143 */

@@ -9911,6 +9911,7 @@
     "id": "sillage-de-feu",
     "type": "traits",
     "label": "Sillage de feu",
+    "maison": "Le cavalier, que le livre dit souffrir de la chaleur, prend un état En flammes à chaque fin de Round.",
     "descRef": {
       "book": "sea-wardens-of-cothique",
       "ch": "06",

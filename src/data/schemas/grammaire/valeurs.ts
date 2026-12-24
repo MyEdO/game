@@ -1476,13 +1476,16 @@ export const shipSizeSchema = enumNomme({
 /** Le bord d'un poste d'artillerie. MDG 12-13 */
 export const posteSideSchema = enumNomme({ proue: 'Proue', tribord: 'Tribord', poupe: 'Poupe', babord: 'Bâbord' });
 
+/** Le coffre d'une pièce : chaque munition du catalogue par son id, sa quantité. MDG 12 l.410-424 */
+export const coffreDePieceSchema = recordDIds('trapping', nommerNoeud(z.number().int().min(1), { nom: 'quantité' }), 'ammunition');
+
 /** Les pièces de conception d'un navire à un bord : l'engin, leur nombre, le coffre de chacune. HEPG 11 l.52-76 ; HEPG 13 l.13-17 ;
  *  TOS 23 l.9-17 */
 export const posteDeSerieSchema = structureDuDomaine(nommerChamps(z.strictObject({
   engin: ref('engin'),
   side: posteSideSchema,
   nombre: z.number().int().min(1),
-  ammo: recordDIds('trapping', nommerNoeud(z.number().int().min(1), { nom: 'quantité' }), 'ammunition').optional(),
+  ammo: coffreDePieceSchema.optional(),
 }), { engin: { label: 'pièce' }, side: { label: 'côté' }, nombre: { label: 'nombre' }, ammo: { label: 'munitions par pièce', texte: { regime: 'technique' } } }),
 { raison: 'les pièces de conception, qu’un seul document porte : le navire est seul à avoir des bords à armer', ticket: 7494 });
 

@@ -105,9 +105,10 @@ describe('Trait Gardien éternel — reconstitution différée (op scheduleRespa
     const { h, executeAt } = slayAndSchedule();
     h.set({ gameTime: executeAt }); // l'horloge atteint l'échéance
     fireScheduledEffects(h.get as never, h.set as never);
-    const respawned = h.state().battle.combatants.filter((x: Combatant) => x.summon && x.creatureId === GUARD_CREATURE);
+    const respawned = h.state().battle.combatants.filter((x: Combatant) => !x.dead && x.creatureId === GUARD_CREATURE);
     expect(respawned).toHaveLength(1);
-    expect(respawned[0].id).not.toBe('gardien'); // une nouvelle incarnation, pas le cadavre
+    expect(respawned[0].id).toBe('gardien'); // à la place de son cadavre
+    expect(h.state().battle.combatants).toHaveLength(1);
     expect(respawned[0].kind).toBe('ennemi'); // même camp que le défunt → hostile au groupe
     expect(faitsDe(h.state().journal), 'l’incarnation nouvelle entre, nommée par elle-même (#6867)')
       .toEqual([{ genre: 'presence', cible: respawned[0].id, camp: 'hostile', raison: 'reconstitution', valeur: 1 }]);
@@ -118,7 +119,7 @@ describe('Trait Gardien éternel — reconstitution différée (op scheduleRespa
     const { h, executeAt } = slayAndSchedule();
     h.set({ gameTime: executeAt - 1 });
     fireScheduledEffects(h.get as never, h.set as never);
-    expect(h.state().battle.combatants.filter((x: Combatant) => x.summon).length).toBe(0);
+    expect(h.state().battle.combatants.filter((x: Combatant) => !x.dead).length).toBe(0);
     expect(h.state().scheduledEffects).toHaveLength(1);
   });
 
@@ -126,7 +127,7 @@ describe('Trait Gardien éternel — reconstitution différée (op scheduleRespa
     const { h, executeAt } = slayAndSchedule();
     h.set({ flags: { [CANCEL_FLAG]: true }, gameTime: executeAt });
     fireScheduledEffects(h.get as never, h.set as never);
-    expect(h.state().battle.combatants.filter((x: Combatant) => x.summon).length).toBe(0);
+    expect(h.state().battle.combatants.filter((x: Combatant) => !x.dead).length).toBe(0);
     expect(h.state().scheduledEffects).toHaveLength(0);
   });
 });
@@ -142,7 +143,7 @@ describe("Gardien éternel — `ref:'self'` reconstitue la FICHE du défunt, que
     expect(se).toHaveLength(1);
     h.set({ gameTime: se[0].executeAt });
     fireScheduledEffects(h.get as never, h.set as never);
-    const revenus = h.state().battle.combatants.filter((x: Combatant) => x.summon);
+    const revenus = h.state().battle.combatants.filter((x: Combatant) => !x.dead);
     expect(revenus).toHaveLength(1);
     return revenus[0];
   };

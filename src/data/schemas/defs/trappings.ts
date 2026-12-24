@@ -181,7 +181,7 @@ export const profilDArmeDeCatalogueSchema = nommerChamps(z.strictObject({
   damage: weaponDamageSpecSchema.nullable().optional(),
   qualities: listeSansCle(z.array(qualiteDObjetRefSchema)),
   /** AA 08 l.67-77 ; Lustria 38 l.13 */
-  qualitesAuChoix: z.array(idDe('quality')).min(2).optional(),
+  qualitesAuChoix: z.array(idDe('quality')).min(1).optional(),
   /** DPG 25 l.56, l.63 */
   removedQualities: refs('quality', { min: 1 }).optional(),
 }), {
@@ -210,6 +210,7 @@ export const profilDArmeDeCatalogueSchema = nommerChamps(z.strictObject({
 type QualitesDuProfil = {
   qualities: readonly QualiteDObjetRef[];
   qualitesAuChoix?: readonly string[];
+  degatsSansAtout?: number;
 };
 
 type EntreeDePossessionAAffiner = QualitesDuProfil & {
@@ -235,9 +236,11 @@ type EntreeDePossessionAAffiner = QualitesDuProfil & {
 };
 
 /** Les Atouts au choix du profil `id` figurent parmi ses Qualités, chacun une fois. AA 08 l.67-77 */
-export function affinerLesAtoutsAuChoix(id: string, { qualities, qualitesAuChoix }: QualitesDuProfil, ctx: z.RefinementCtx, chemin: (string | number)[] = []): void {
+export function affinerLesAtoutsAuChoix(id: string, { qualities, qualitesAuChoix, degatsSansAtout }: QualitesDuProfil, ctx: z.RefinementCtx, chemin: (string | number)[] = []): void {
   const imprimees = new Set<string>(qualities.map((q) => q.id));
   const vues = new Set<string>();
+  if (degatsSansAtout === undefined ? qualitesAuChoix?.length === 1 : !qualitesAuChoix)
+    ctx.addIssue({ code: 'custom', path: [...chemin, 'qualitesAuChoix'], message: `${id} : un choix veut deux Atouts, ou un Atout et les Dégâts du coup sans lui` });
   for (const [i, choix] of (qualitesAuChoix ?? []).entries()) {
     if (!imprimees.has(choix)) {
       ctx.addIssue({ code: 'custom', path: [...chemin, 'qualitesAuChoix', i], message: `${id} : l’Atout au choix « ${choix} » doit figurer parmi les Qualités de ce profil` });

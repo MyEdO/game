@@ -5856,7 +5856,7 @@
         }
       ]
     },
-    "maison": "Prix que le livre n’imprime pas.",
+    "maison": "Prix que le livre n’imprime pas. Ses pièces, dont le livre tait le nombre : deux Serres d’Aigle en proue, comme le navire-épervier ; douze carreaux par pièce.",
     "voies": [
       {
         "voie": {
@@ -5904,7 +5904,19 @@
           "id": "clinfoc"
         }
       ]
-    }
+    },
+    "postes": [
+      {
+        "engin": {
+          "id": "serre-d-aigle"
+        },
+        "side": "proue",
+        "nombre": 2,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      }
+    ]
   },
   {
     "id": "navire-faucon",

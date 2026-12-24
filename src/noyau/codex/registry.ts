@@ -485,8 +485,12 @@ const remedeDuSymptomeSection = (symptomId: string, cat: Catalogue): CodexSectio
  *  (Bélier `ram` / Siège `siege`, #135) — jamais un total qui suggère un dégât inconditionnel quand la
  *  donnée dit le contraire. `conditionalDamageNote` (`weaponStats.ts`) compose les `degatsConditionnels`, ceux
  *  que publie le profil d'une arme de la fiche (`profilDArme`). */
-const damageFact = (t: { damage?: import('../../engine/types').WeaponDamageSpec | null; qualities: { id: string; value?: number }[]; onHitEffects?: import('../../engine/flowCore').TriggeredEffect[] }, cat: Catalogue): string | undefined =>
-  join(t.damage ? damageString(t.damage) : null, conditionalDamageNote(t, cat));
+const damageFact = (t: { damage?: import('../../engine/types').WeaponDamageSpec | null; degatsSansAtout?: number; qualities: { id: string; value?: number }[]; onHitEffects?: import('../../engine/flowCore').TriggeredEffect[] }, cat: Catalogue): string | undefined =>
+  join(
+    t.damage ? damageString(t.damage) : null,
+    t.damage && 'flat' in t.damage && t.degatsSansAtout !== undefined ? tr('codex.fiche.degatsSansAtout', { v: damageString({ ...t.damage, flat: t.damage.flat + t.degatsSansAtout }) }) : null,
+    conditionalDamageNote(t, cat),
+  );
 
 const propLabel = (id: string, cat: Catalogue): string => entreeDe('props', id, cat)?.label ?? id;
 

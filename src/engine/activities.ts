@@ -918,7 +918,7 @@ const listedBrass = (p: TrappingData['price']): number => toBrass(priceToMoney(p
 
 /** Dérivation Artisanat d'un équipement : gamme de prix, Disponibilité jouable et matériaux
  *  (« un quart du prix de l'équipement », LDB 23 l.76), au prix de la version de Taille où il naît (facteur `facteurDePrix`,
- *  ADE II 02 l.751), et les Atouts de Fabrication que porte la fiche (`atouts`, LDB 23 l.94). `null` = objet NON FABRICABLE : sans
+ *  ADE II 02 l.751), et les Atouts de Fabrication que porte la fiche (`atouts`, LDB 23 l.95). `null` = objet NON FABRICABLE : sans
  *  Disponibilité, `craftTarget` n'a pas de Difficulté à dériver et le RAW ne fournit aucune classe de
  *  repli (LDB 59 l.15, `isTradable`) — l'appelant refuse en le disant, il ne devine pas. */
 export function craftSpecOf(t: Pick<TrappingData, 'price' | 'availability'> & Partial<Pick<TrappingData, 'qualities'>>, facteurDePrix = 1, cat: Catalogue = catalogueDuProcessus()): {

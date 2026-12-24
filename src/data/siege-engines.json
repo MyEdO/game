@@ -3089,6 +3089,35 @@
         "note": "HEPG 11 l.52",
         "quote": "range of 150 yards, Damage +13"
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "qualities": [
+          {
+            "id": "pointue"
+          },
+          {
+            "id": "volee",
+            "value": 6
+          },
+          {
+            "id": "arme-d-equipe",
+            "value": 2
+          },
+          {
+            "id": "recharge",
+            "value": 3
+          }
+        ],
+        "qualitesAuChoix": [
+          "pointue",
+          "volee"
+        ],
+        "maison": "« Accurate » se lit Pointue au cœur 5e."
+      }
     ]
   },
   {
@@ -3164,7 +3193,9 @@
     }
   },
   {
+    "id": "baliste-faucheuse",
     "type": "siege-engines",
+    "label": "Baliste faucheuse",
     "categorie": "distance",
     "subType": {
       "id": "armes-de-siege"
@@ -3179,8 +3210,6 @@
       "carreau-de-baliste",
       "carreau-nain-norse"
     ],
-    "id": "baliste-faucheuse",
-    "label": "Baliste faucheuse",
     "availability": "limitee",
     "reach": null,
     "range": 100,
@@ -3281,23 +3310,24 @@
             "value": 12
           }
         ],
+        "qualitesAuChoix": [
+          "salve"
+        ],
+        "degatsSansAtout": 3,
         "availability": "exotique",
         "price": {
           "gold": 120,
           "silver": 0,
           "brass": 0
         },
-        "munitions": [
-          "carreau-de-baliste",
-          "carreau-nain-norse",
-          "trait-lourd-de-faucheuse"
-        ],
         "maison": "Disponibilité Exotique, que le livre n’imprime pas."
       }
     ]
   },
   {
+    "id": "faucheuse-celeste",
     "type": "siege-engines",
+    "label": "Faucheuse céleste",
     "categorie": "distance",
     "subType": {
       "id": "armes-de-siege"
@@ -3310,11 +3340,8 @@
     },
     "munitions": [
       "carreau-de-baliste",
-      "carreau-nain-norse",
-      "trait-lourd-de-faucheuse-celeste"
+      "carreau-nain-norse"
     ],
-    "id": "faucheuse-celeste",
-    "label": "Faucheuse céleste",
     "availability": "exotique",
     "reach": null,
     "range": 90,
@@ -3339,6 +3366,10 @@
         "value": 12
       }
     ],
+    "qualitesAuChoix": [
+      "salve"
+    ],
+    "degatsSansAtout": 2,
     "price": {
       "gold": 160,
       "silver": 0,
@@ -3371,7 +3402,9 @@
     "sommetDesVues": -71
   },
   {
+    "id": "harpon-ravageur",
     "type": "siege-engines",
+    "label": "Harpon ravageur",
     "categorie": "distance",
     "subType": {
       "id": "armes-de-siege"
@@ -3386,8 +3419,6 @@
       "carreau-de-baliste",
       "carreau-nain-norse"
     ],
-    "id": "harpon-ravageur",
-    "label": "Harpon ravageur",
     "availability": "exotique",
     "reach": null,
     "range": 36,

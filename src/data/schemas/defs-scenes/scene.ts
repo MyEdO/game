@@ -24,6 +24,7 @@ import {
   ambianceSchema,
   OBJETS_DU_PROJET,
   ouReserve,
+  coffreDePieceSchema,
   posteSideSchema,
   qualiteDeReposSchema,
   rectDeCasesSchema,
@@ -149,8 +150,7 @@ export const authoredShipPosteSchema = nommerChamps(z.strictObject({
   loaded: z.boolean().optional(),
   /** LDB 62 l.335 */
   reloadProgress: z.number().optional(),
-  /** Le coffre de la pièce : chaque munition du catalogue par son id, sa quantité. MDG 12 l.410-424 */
-  ammo: recordDIds('trapping', nommerNoeud(z.number().int().min(1), { nom: 'quantité' }), 'ammunition').optional(),
+  ammo: coffreDePieceSchema.optional(),
   /** L'une des munitions du coffre. MDG 12 l.410-424 */
   selectedAmmo: ref('trapping', undefined, 'ammunition').optional(),
   anchor: ptSchema.optional(),

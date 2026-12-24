@@ -39,7 +39,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
  *  le discriminant `op` est superflu pour cette fonction dédiée → l'op complète s'assigne quand même. */
 type Summon = Omit<Extract<GameOp, { op: 'summon' }>, 'op'>;
 /** Ce qu'`applySummon` invoque : l'op `summon` (réf. du bestiaire), ou la fiche d'un défunt qui se
- *  reconstitue (`ScheduledRespawn`, #1882). */
+ *  reconstitue (`ScheduledRespawn`, #1882), le premier à la place et sous l'id de ce défunt s'il est encore en bataille. */
 export type Invocation = Summon | (Omit<Summon, 'creature'> & { porteur: PorteurDeFiche; blessures?: number });
 
 /** Cases d'ancrage LIBRES autour de `center`, en anneaux croissants (≤8), sur l'ÉTAGE de `center` (z-aware, #802) : chaque
@@ -116,9 +116,13 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
   }
   const kind = kindDeLInvoque(caster, summon.camp);
   const base = battle.combatants.length;
+  // SWC 06 l.89
+  const defunt = 'porteur' in summon ? inBattleId(battle, caster.id) : undefined;
   const invoquer = (i: number): Combatant => {
-    const id = `summon-${caster.id}-${battle.round}-${base + i}-${i}`;
+    const revient = i === 0 ? defunt : undefined;
+    const id = revient?.id ?? `summon-${caster.id}-${battle.round}-${base + i}-${i}`;
     const c = spawnEnemy(porteur, id, undefined, undefined, cat);
+    if (revient) c.label = revient.label;
     c.kind = kind;
     if (summon.size) c.size = summon.size;
     for (const t of traitsDeLIndividu(summon.addTraits ?? [], { id, indice: indiceSurLeProfil(c, cat) }, { dejaPortes: c.traits })) grantTrait(c, t, undefined, cat);
@@ -131,6 +135,11 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
   tiles.forEach((pos, i) => {
     const c = i === 0 ? premier : invoquer(i);
     c.pos = pos;
+    if (defunt && i === 0) {
+      battle.combatants[battle.combatants.indexOf(defunt)] = c;
+      placed.push(c);
+      return;
+    }
     const cercle = summon.cercle && {
       centre: pos, rayonM: valeurSansTirage(summon.cercle.diametre, caster, cat) / 2, sursis: Math.max(1, valeurSansTirage(summon.cercle.sursis, c, cat)),
     };

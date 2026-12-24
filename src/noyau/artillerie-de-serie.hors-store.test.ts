@@ -23,7 +23,7 @@ it.each([
   ['navire-dragon', { proue: 2, babord: 2, tribord: 2 }], ['navire-aigle', { babord: 3, tribord: 3 }], ['navire-epervier', { proue: 2 }], ['navire-faucon', { proue: 1 }],
   ['albatros', { proue: 1, babord: 2, tribord: 2 }], ['aigle-royal', { babord: 1, tribord: 1 }],
   ['navire-corbeau', { babord: 6, tribord: 6 }], ['barque-tempete', { babord: 9, tribord: 9 }], ['soute-epave', { proue: 1, poupe: 1 }],
-  ['cogue-de-fixture', { poupe: 2 }], ['cogue', {}],
+  ['faucon-sanglant', { proue: 2 }], ['cogue-de-fixture', { poupe: 2 }], ['cogue', {}],
 ])('%s se pose avec ses pièces de série', (vehicule, attendu) => expect(bords(vehicule)).toEqual(attendu));
 
 it('l’entité qui écrit ses postes garde les siens, même aucun', () => {

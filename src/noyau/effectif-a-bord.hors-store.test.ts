@@ -6,6 +6,7 @@ import type { Possession } from '../engine/possession';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
+import { avanceEtapeCascade } from './cascade.testkit';
 import { carteDeMer } from './carteDeMer.testkit';
 import { avecLaPosition } from './compagnies';
 import { encEmbarquable } from './carriers';
@@ -33,6 +34,7 @@ describe('une unité de dix Héritiers de Mathlann à bord (SWC 03 l.418)', () =
     auPort('heritier-de-mathlann', 9);
     banc.setState({ possessions: [...get().possessions, { ...get().possessions[0], uid: 'sentinelle', ref: { id: 'sentinelle-heritiere-de-mathlann' } } as Possession] });
     get().partirEnVoyage('r1', 'mer', { cadence: 'jourParJour', fast });
+    if (fast) avanceEtapeCascade(banc.getState);
     expect(obtenu()).toBeGreaterThanOrEqual(2);
     expect(obtenu()).toBeLessThanOrEqual(20);
     expect(get().vessel!.jauges['humeur-de-manann'].score).toBe(obtenu());

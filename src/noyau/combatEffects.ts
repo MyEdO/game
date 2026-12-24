@@ -41,6 +41,7 @@ import type {
   PendingCascade,
   PendingTest,
   ScheduledEffect,
+  ScheduledRespawn,
   Suite,
   RevealEntry,
   Perte,
@@ -826,6 +827,21 @@ export function fireScheduledEffects(get: Get, set: SetFn) {
   jouerEffetsProgrammes(get, set, due);
 }
 
+/** Fait échoir les reconstitutions encore à venir quand la rencontre se clôt. SWC 06 l.89 */
+export function echoirLesReconstitutions(get: Get, set: SetFn): void {
+  const { battle } = get();
+  if (!battle?.reconstitutions?.length) return;
+  const dues = battle.reconstitutions;
+  battle.reconstitutions = [];
+  jouerEffetsProgrammes(get, set, dues);
+}
+
+/** Retire les zones que le défunt de `respawn` a posées par l'effet qui le reconstitue. SWC 06 l.89 */
+function eteindreLeFoyer(battle: Jeu['battle'], { caster, source }: ScheduledRespawn): void {
+  if (!battle?.zones || !source) return;
+  battle.zones = battle.zones.filter((z) => z.casterId !== caster.id || z.source?.kind !== source.kind || z.source.id !== source.id);
+}
+
 /**
  * JOUE des entrées programmées DUES, dans leur ordre. REPRENABLE par construction : si l'une d'elles
  * ouvre un dé (#1508), celles qui restent partent en CLÔTURE avec ce dé (`effetsProgrammes`) au lieu de
@@ -840,7 +856,11 @@ function jouerEffetsProgrammes(get: Get, set: SetFn, entrees: ScheduledEffect[])
     // Reconstitution DIFFÉRÉE (Gardien éternel) : ré-invoque la créature programmée à la mort, près de sa
     // position de chute et dans son camp (`applySummon`, MÊME résolveur que les invocations de sort). Le
     // `caster` est un instantané minimal du défunt — applySummon n'en lit que id/name/kind/pos.
-    if (s.respawn) { for (const line of applySummon(get, set, s.respawn.caster as unknown as Combatant, s.respawn.summon, {})) get().ecrireAuJournal(line); continue; }
+    if (s.respawn) {
+      eteindreLeFoyer(get().battle, s.respawn);
+      for (const line of applySummon(get, set, s.respawn.caster as unknown as Combatant, s.respawn.summon, {})) get().ecrireAuJournal(line);
+      continue;
+    }
     if (s.evenementDePort) {
       const restants = entrees.slice(i + 1);
       jouerLesClotures(get, set, [{ verbe: 'evenementDePort', ...s.evenementDePort }, ...(restants.length ? [{ verbe: 'effetsProgrammes' as const, restants }] : [])]);

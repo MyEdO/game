@@ -9050,6 +9050,9 @@
           },
           {
             "id": "jambieres-en-cuir"
+          },
+          {
+            "id": "calotte-de-cuir"
           }
         ]
       },
@@ -9063,10 +9066,16 @@
             "id": "jambieres-en-cuir"
           },
           {
+            "id": "calotte-de-cuir"
+          },
+          {
             "id": "cotte-de-mailles"
           },
           {
             "id": "chausses-de-mailles"
+          },
+          {
+            "id": "coiffe-de-mailles"
           }
         ]
       },
@@ -9080,10 +9089,16 @@
             "id": "jambieres-en-cuir"
           },
           {
+            "id": "calotte-de-cuir"
+          },
+          {
             "id": "cotte-de-mailles"
           },
           {
             "id": "chausses-de-mailles"
+          },
+          {
+            "id": "coiffe-de-mailles"
           },
           {
             "id": "plastron"
@@ -9093,6 +9108,9 @@
           },
           {
             "id": "jambieres-d-acier"
+          },
+          {
+            "id": "heaume"
           }
         ]
       },
@@ -9108,6 +9126,6 @@
     "seulement": [
       "oint-druchii"
     ],
-    "maison": "Armure légère, moyenne ou lourde : cuir, cuir et mailles, cuir, mailles et plates (CRB 087 l.89), tête nue."
+    "maison": "Armure légère, moyenne ou lourde : cuir, cuir et mailles, cuir, mailles et plates, sur toutes les Localisations (CRB 087 l.89-95)."
   }
 ]

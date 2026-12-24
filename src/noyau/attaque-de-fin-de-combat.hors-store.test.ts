@@ -3,8 +3,10 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { groupMatch } from '../engine/groups';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
+import { applyOps } from '../engine/ops';
 import type { Combatant } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
@@ -64,6 +66,24 @@ it('Calme raté : il rejoint le vivant le plus proche, un ami, et le frappe une 
   expect([pv(proche) < avant[0], pv(loin), refermee()]).toEqual([true, avant[1], false]);
   lesDesA(5, 5, () => draineCascade(banc.getState));
   expect(refermee()).toBe(true);
+});
+
+it('un ami inconscient reste le vivant le plus proche ; mort, il ne l’est plus', () => {
+  const vises = [false, true].map((mort) => {
+    const [, proche, loin] = boire('breuvage-de-sorciere');
+    const lui = reluDans(g, proche);
+    if (mort) lui.dead = true; else applyOps(lui, [{ op: 'condition', id: { id: 'inconscient' } }], { idNeuf: idsDeTest, auteurId: null, catalogue: cat });
+    const avant = [proche, loin].map(pv);
+    fermer(95);
+    return [pv(proche) < avant[0], pv(loin) < avant[1]];
+  });
+  expect(vises).toEqual([[true, false], [false, true]]);
+});
+
+it('le breuvage fait haïr toute créature, morts-vivants compris', () => {
+  const [buveur] = boire('breuvage-de-sorciere');
+  const haine = reluDans(g, buveur).psychTraits!.find((p) => p.type === 'haine')!;
+  expect(groupMatch(haine.cible as string, ['mort-vivant'], cat)).toBe(true);
 });
 
 it('Calme réussi : il ne frappe pas, et la rencontre se referme', () => {

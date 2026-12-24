@@ -240,6 +240,7 @@ import {
   changerLesAfflictions,
   effectivePsychTraits,
   isFrenzyCapable,
+  psychologiesIgnorees,
   isPsychAfflictionActive,
   suppressPsychTraits,
   type CibleEnVue,
@@ -1750,7 +1751,8 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
     case 'beginPsych': {
       const immunisant = o.active === false ? undefined : etatImmunisant(c, o.type.id, cat);
       if (immunisant) return { op: 'beginPsych', psych: o.type.id, immunisePar: immunisant.type };
-      return poseSansEffet(c, o, cat) ? { op: 'beginPsych', psych: o.type.id } : null;
+      const ignoree = o.active !== false && psychologiesIgnorees(c).includes(o.type.id);
+      return ignoree || poseSansEffet(c, o, cat) ? { op: 'beginPsych', psych: o.type.id } : null;
     }
     case 'transform': return dansLaForme(c, o.tag) ? { op: 'transform' } : null;
     case 'endTransform': return dansLaForme(c, o.tag) ? null : { op: 'endTransform' };

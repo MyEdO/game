@@ -11,11 +11,11 @@
  */
 import { z } from 'zod';
 import { nommerChamps } from '../grammaire/meta';
-import { structureDuDomaine } from '../grammaire/interne/domaine';
 import { document } from '../grammaire/document';
 import { opinionsExtremesSchema } from '../grammaire/opinionsExtremes';
 import { degatsDeChuteSchema } from '../grammaire/chute';
 import { integriteSchema } from '../grammaire/integrite';
+import { faveurDuPacteSchema } from '../grammaire/pacte';
 import { passageSchema } from '../grammaire/passage';
 import { tenebresSchema } from '../grammaire/tenebres';
 import { gainDActeReconnuSchema } from '../grammaire/motivation';
@@ -30,12 +30,9 @@ import {
   reachSchema,
   sourceRefSchema,
   gainsDeCorruptionSchema,
-  chaosAlignSchema,
-  effetDurableSchema,
 } from '../grammaire/valeurs';
 import { REGLE_DU_STATUT } from '../../../engine/ruleRefs';
 import { ref, refs } from '../grammaire/ref';
-import { CIBLE_D_APPARTENANCE } from '../grammaire/sousListes';
 import { listeCle } from '../grammaire/collection-cle';
 import { creationDArtefactSchema } from '../grammaire/creationDArtefact';
 import { preparationsSchema } from '../grammaire/fabrication';
@@ -48,7 +45,6 @@ import {
   peurInfligeeSchema,
   quantiteDuTestSchema,
   groupeDeSymptomesSchema,
-  triggeredEffectSchema,
 } from '../grammaire/mecanique';
 
 export const file = 'regles.json';
@@ -207,21 +203,7 @@ const doc = document(
     /** LDB 19 l.35, l.48, l.58 ; CRB 043 l.26, l.33, l.40 */
     gains: gainsDeCorruptionSchema.optional(),
     /** HEPG 48 l.29 */
-    faveurDuPacte: structureDuDomaine(nommerChamps(z.strictObject({
-      onlyGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE, min: 1 }),
-      skills: refs('skill', { min: 1 }),
-      dr: z.number().int().positive(),
-      align: chaosAlignSchema,
-      effet: effetDurableSchema,
-      effects: z.array(triggeredEffectSchema).min(1),
-    }), {
-      onlyGroups: { label: 'Groupes', texte: { regime: 'technique' } },
-      skills: { label: 'Compétences', hint: 'Les Compétences dont la relance reçoit la faveur' },
-      dr: { label: 'DR de la relance' },
-      align: { label: 'Puissance du Chaos', hint: 'Celle dont vient le Point de Corruption du Pacte' },
-      effet: { label: 'effet durable', hint: 'Ce que le Pacte laisse au personnage' },
-      effects: { label: 'Effets déclenchés' },
-    }), { raison: 'ce que la règle du Sombre Pacte ajoute à certains Groupes : seule une règle le déclare', ticket: 7494 }).optional(),
+    faveurDuPacte: faveurDuPacteSchema.optional(),
     /** LDB 46 l.105 */
     contactDeLAllie: z.boolean().optional(),
     /** CRB 070 l.35 */

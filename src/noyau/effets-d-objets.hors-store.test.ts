@@ -11,6 +11,7 @@ import { applyExposureFailure, exposureFailureRank, retirerUnEchecDExposition } 
 import { setDesFixes } from '../engine/fixedDie';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, itemLabel, prixListeDeLObjet, recomputeLoadout } from '../engine/items';
+import { isFrenzied } from '../engine/psychology';
 import { qualityIndice } from '../engine/qualities/dispatch';
 import { isRepairable, reparationParUnHeros } from '../engine/repair';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -232,6 +233,13 @@ describe('la relance limitée à des Traits Psychologiques (HEPG 09 l.158)', () 
     user(banc, 'p');
     expect(banc.getState().party[0].jauges?.yenlui?.score ?? 0).toBe(0);
   });
+});
+
+it.each([[true, false], [false, true]])('sous palliatif %s, le breuvage de sorcière met en Frénésie : %s (HEPG 09 l.156)', (palliatif, frenesie) => {
+  const banc = banc5e([objet('palliatif-viridescent', 'p'), objet('breuvage-de-sorciere', 'b')], { groups: ['elfe'] });
+  if (palliatif) user(banc, 'p');
+  user(banc, 'b');
+  expect(isFrenzied(banc.getState().party[0])).toBe(frenesie);
 });
 
 describe('la matière tirée d’un objet (HEPG 09 l.186)', () => {

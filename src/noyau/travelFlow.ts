@@ -129,7 +129,6 @@ import {
   runSeaDay,
   startFastVoyage,
   zoneDuTrajet,
-  reglerLesFacteursDuBord,
   syncHullWoundsFromVessel,
   synchroniserAvariesDuNavire,
   coqueDuNavireDeCampagne,
@@ -630,7 +629,6 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
       flux: 'voyage', moment: 'depart', vers: designeLeLieu(get().worldMap, to.id), distance: distanceDeRoute(route.km, procedureDeLaVoie(route.voie?.id, get().catalogue) === 'mer'),
       moyen: { navire: { id: seaPlan.vehicle!.id, nom: nomDe(seaPlan.vehicle!) }, eaux: 'mer' },
     })]);
-    reglerLesFacteursDuBord(get, set);
     runSeaDay(get, set);
     return;
   }

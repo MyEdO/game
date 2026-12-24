@@ -7890,6 +7890,7 @@ export const fr = {
   'codex.fiche.disponibilite': 'Disponibilité',
   'codex.fiche.emplacement': 'Emplacement',
   'codex.fiche.degats': 'Dégâts',
+  'codex.fiche.degatsSansAtout': '{v} sans Atout au choix',
   'codex.fiche.qualites': 'Qualités',
   'codex.fiche.atoutsAuChoix': 'Atouts au choix',
   'codex.fiche.proprietes': 'Propriétés',

@@ -24,7 +24,7 @@ import { lesDesA } from '../battleRng.testkit';
 import { combatReduit, reluDans } from '../combatDeTest.testkit';
 import { availableAttacks, gratuitesRestantes } from '../combatManeuvers';
 import { draineCascade } from '../cascade.testkit';
-import { applyCriticalToTarget, buildAiInput, checkBattleOver, constaterLesMisesHorsDeCombat } from '../combatFlow';
+import { applyCriticalToTarget, buildAiInput, checkBattleOver, constaterLesMisesHorsDeCombat, franchirLeTour } from '../combatFlow';
 import { chooseEnemyAction } from '../monde/ai';
 import { runCombatHooks } from '../combatHooks';
 import { faitsDeLArmeAdverse, fireTriggers } from '../triggeredEffects';
@@ -245,7 +245,7 @@ describe('la renaissance du phénix (SWC 06 l.85)', () => {
     constaterLesMisesHorsDeCombat(banc.getState, banc.setState);
     draineCascade(banc.getState);
   });
-  const revenants = () => g().battle!.combatants.filter((c) => c.summon && c.porteurDeFiche);
+  const revenants = () => g().battle!.combatants.filter((c) => c.id === E[0].id && !c.dead);
   const phenix = (adversaires: number) => {
     ouvrir(adversaires);
     devenir(E[0], 'phenix-de-flamme');
@@ -287,14 +287,34 @@ describe('la renaissance du phénix (SWC 06 l.85)', () => {
     expect(feu.tiles.some((c) => c.x === place.x && c.y === place.y)).toBe(true);
   });
 
+  it('le brasier s’éteint quand il renaît, sans l’enflammer', () => {
+    phenix(1);
+    mourir(E[0], 1, 25);
+    for (let round = 0; round < 2; round++) {
+      g().battle!.turn = g().battle!.order.length - 1;
+      lesDesA(5, 50, () => { franchirLeTour(banc.getState, banc.setState); draineCascade(banc.getState); });
+    }
+    const [revenu] = revenants();
+    expect([g().battle!.zones, revenu.conditions, revenu.wounds.current]).toEqual([[], [], 4]);
+  });
+
+  it('la rencontre gagnée avant l’échéance, il renaît à sa clôture, à sa place d’origine', () => {
+    phenix(2);
+    E[0].kind = 'heros';
+    const [maitre] = H;
+    banc.setState({ possessions: [{ uid: E[0].id, ownerId: maitre.id, nature: 'bete', ref: { id: 'phenix-de-flamme' }, location: { kind: 'avec-son-proprietaire' }, items: [] }] });
+    mourir(E[0], 3, 25);
+    expect(revenants()).toEqual([]);
+    mourir(E[1], 3, 95);
+    lesDesA(5, 5, () => { checkBattleOver(banc.getState, banc.setState); draineCascade(banc.getState); });
+    const [bete] = g().possessions;
+    expect([g().battle!.over, bete.uid, bete.nature === 'bete' && bete.blessures, 'destroyed' in bete]).toEqual(['victoire', E[0].id, 12, false]);
+  });
+
   it('sa renaissance ne sort pas de la rencontre', () => {
     phenix(1);
     mourir(E[0], 3, 25);
     expect(g().scheduledEffects).toEqual([]);
-    banc.setState({ battle: null });
-    ouvrir(2);
-    g().avancerLeTemps(12 * TIME_COST.combatRound);
-    expect(revenants()).toEqual([]);
   });
 
   it('sous le DR 2, il périt', () => {

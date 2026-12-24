@@ -61,8 +61,10 @@ describe('les Elfes noirs au combat (#7494)', () => {
     expect(blesses).toEqual({ parLesElfes: true, parLeGroupe: true });
   });
 
-  it.each([['legere', 1], ['moyenne', 3], ['lourde', 5], ['bouclier', 0]])('l’Oint, armure %s : %i PA au corps (TOS 16 l.27-33)', (option, pa) => {
+  it.each([['legere', 1], ['moyenne', 3], ['lourde', 5], ['bouclier', 0]])('l’Oint, armure %s : %i PA partout (TOS 16 l.27-33 ; CRB 087 l.93-95)', (option, pa) => {
     const oint = spawnEnemy({ ref: 'oint-druchii' }, 'oint', undefined, { gabarits: [{ id: 'armure-d-oint', choix: { options: [option] } }] }, catalogueDuJeu5e());
-    expect([oint.armour.corps, oint.items!.some((i) => i.trappingId === 'bouclier')]).toEqual([pa, option === 'bouclier']);
+    const { tete, corps, brasG, jambeD } = oint.armour;
+    expect([tete ?? 0, brasG ?? 0, jambeD ?? 0]).toEqual([pa, pa, pa]);
+    expect([corps ?? 0, oint.items!.some((i) => i.trappingId === 'bouclier')]).toEqual([pa, option === 'bouclier']);
   });
 });

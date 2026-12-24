@@ -181,7 +181,18 @@ import {
   contenanceDuNavire,
 } from '../engine/navalTraits';
 import { faitDuDeplacement } from '../engine/faitsDeJauge';
-import { decompterLeFacteur, dejaCompte, etatDeLaJauge, facteurDeLaJauge, jaugesDuPorteur, noterLeFacteur, oublierLesFacteurs } from '../engine/jauges';
+import {
+  decompterLeFacteur,
+  dejaCompte,
+  etatDeLaJauge,
+  facteurDeLaJauge,
+  type FacteurDeJauge,
+  type Jauge,
+  jaugeDuCatalogue,
+  jaugesDuPorteur,
+  noterLeFacteur,
+  oublierLesFacteurs,
+} from '../engine/jauges';
 import { navigationFluviale } from '../engine/riverNavigation';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import type { SignalDuPort } from '../data/schemas/defs/naval-ports';
@@ -223,7 +234,8 @@ import {
   confierLaSuite,
   fireScheduledEffects,
 } from './combatEffects';
-import { EMPTY_FLOW, evalCondition } from '../engine/flowCore';
+import { EMPTY_FLOW, evalCondition, type EffectOp } from '../engine/flowCore';
+import type { DemandeDe } from '../engine/faitsDOp';
 import {
   applyContraction,
   expositionDue,
@@ -1519,9 +1531,13 @@ function meteoTiree(get: Get, steps: readonly CascadeStep[]): { weather: SeaWeat
   };
 }
 
+/** La feuille qui compte le facteur `facteur` de la jauge `jauge` au navire, et sa base. */
+const feuilleDuFacteur = (jauge: Jauge['id'], facteur: string): EffectOp => ({ type: 'ops', on: 'navire', ops: [{ op: 'jauge', jauge: { id: jauge }, facteur: { id: facteur } }] });
+const baseDuFacteur = (get: Get, f: FacteurDeJauge): Parameters<typeof appliquerAuNavire>[3] => ({ idNeuf: get().forgerUnId, auteurId: null, label: dataLabel(f.label) });
+
 /** Règle les facteurs des jauges du navire sur l'effectif d'un Groupe à bord : compte celui qu'il remplit, retire celui qu'il
- *  ne remplit plus. SWC 03 l.418 */
-export function reglerLesFacteursDuBord(get: Get, set: Set): void {
+ *  ne remplit plus ; rend le premier dé qu'un compte attend, à la porte. SWC 03 l.418 */
+function reglerLesFacteursDuBord(get: Get, set: Set): BuiltCascadeStep | undefined {
   const { catalogue: cat } = get();
   for (const jauge of jaugesDuPorteur('navire', cat)) for (const f of jauge.facteurs) {
     const { vessel } = get();
@@ -1536,10 +1552,16 @@ export function reglerLesFacteursDuBord(get: Get, set: Set): void {
       if (visee) noteSeaLine(get, set, faitDuDeplacement(visee.coque, jauge, delta, avant.score, etat.score, { facteur: { id: f.id, nom: f.label } }));
       continue;
     }
-    appliquerAuNavire(get, set, { type: 'ops', on: 'navire', ops: [{ op: 'jauge', jauge: { id: jauge.id }, facteur: { id: f.id } }] }, {
-      idNeuf: get().forgerUnId, auteurId: null, label: dataLabel(f.label),
+    const attendus: DemandeDe[] = [];
+    appliquerAuNavire(get, set, feuilleDuFacteur(jauge.id, f.id), baseDuFacteur(get, f), { des: new Map(), ouvrir: (demande) => { attendus.push(demande); } });
+    if (!attendus.length) continue;
+    const [{ cle, spec }] = attendus;
+    return dieStep({
+      id: `${FACTEUR_DU_BORD}-${f.id}`, kind: FACTEUR_DU_BORD, worldOwner: true, icon: 'voyage/ancre', label: dataLabel(f.label), spec,
+      meta: { jaugeRecalculee: jauge.id, facteurDeJauge: f.id, opsDeCle: cle },
     });
   }
+  return undefined;
 }
 
 /** La zone de mer que passe une traversée de `milles` entre deux lieux, au port de chacun. SWC 02 l.37-43 */
@@ -1630,10 +1652,10 @@ export function startFastVoyage(
     flux: 'voyage', moment: 'depart', vers: designeLeLieu(get().worldMap, toPlaceId), distance: distanceDeRoute(plan.km, plan.mode === 'mer'),
     moyen: { navire: { id: plan.vehicle!.id, nom: nomDe(plan.vehicle!) }, eaux: 'mer', jours: days },
   })]);
-  reglerLesFacteursDuBord(get, set);
+  const faveur = reglerLesFacteursDuBord(get, set);
   const st = buildVoyageCrewStep(get, TEST_DU_VOYAGE_RAPIDE, 'equipage-voyage-rapide');
   // Sans équipage apte au Test, le palier se tire sans DR.
-  startCascade(get, set, { title: t('sv.fastTitle'), icon: 'voyage/vague', purpose: 'test', steps: [st ?? etapeDuPalierRapide(get, 0)] });
+  startCascade(get, set, { title: t('sv.fastTitle'), icon: 'voyage/vague', purpose: 'test', steps: [...(faveur ? [faveur] : []), st ?? etapeDuPalierRapide(get, 0)] });
   return true;
 }
 
@@ -1896,6 +1918,7 @@ const METEO_EN_MER = 'mer-meteo';
 const METEO_QUI_EMPIRE = 'mer-meteo-imposee';
 const DIRECTION_DU_VENT = 'mer-vent-direction';
 const PROCHAIN_EVENEMENT = 'mer-evenement-prochain';
+const FACTEUR_DU_BORD = 'mer-facteur-du-bord';
 const PALIER_RAPIDE = 'mer-voyage-rapide';
 const EVENEMENT_DE_PORT = 'mer-evenement-de-port';
 const DUREE_AVANT_L_EVENEMENT_DE_PORT = 'mer-evenement-de-port-duree';
@@ -1998,8 +2021,13 @@ function ouvrirLaJournee(get: Get, set: Set): BuiltCascadeStep[] {
   log(get, set, [entreeDeDonnee({ category: 'seaWeather', id: 'seaWeather' }, { nature: 'meteoEnMer', meteo: weather, ventDe: windFrom, cap: sea.heading })]);
   patchSea(get, set, { debutDuJour: get().gameTime });
   decompterLEvenementDeBord(get, set);
-  reglerLesFacteursDuBord(get, set);
-  return buildSeaDayCascade(get, set);
+  return etapesDuBord(get, set);
+}
+
+/** Les étapes du bord : le dé d'un facteur que l'effectif remplit, sinon la journée. SWC 03 l.418 */
+function etapesDuBord(get: Get, set: Set): BuiltCascadeStep[] {
+  const faveur = reglerLesFacteursDuBord(get, set);
+  return faveur ? [faveur] : buildSeaDayCascade(get, set);
 }
 
 /** Joue les étapes du jour, à partir de sa météo quand elle reste à tirer. Un jour sans étape se clôt sur place ; sinon le
@@ -3525,7 +3553,7 @@ function livrerLeTribut(get: Get, set: Set, face: number | undefined): Applique 
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
-  METEO_EN_MER, METEO_QUI_EMPIRE, DIRECTION_DU_VENT, SEA_BOARD_EVENT_KIND, PROCHAIN_EVENEMENT, PALIER_RAPIDE, EVENEMENT_DE_PORT, DUREE_AVANT_L_EVENEMENT_DE_PORT, CHANGEMENT_DE_CAP,
+  METEO_EN_MER, METEO_QUI_EMPIRE, DIRECTION_DU_VENT, FACTEUR_DU_BORD, SEA_BOARD_EVENT_KIND, PROCHAIN_EVENEMENT, PALIER_RAPIDE, EVENEMENT_DE_PORT, DUREE_AVANT_L_EVENEMENT_DE_PORT, CHANGEMENT_DE_CAP,
   DIRECTION_DE_LA_DERIVE, CHANCE_D_EMPETREMENT, CHANCE_D_ECHOUAGE, BLESSURES_DE_L_ENTRETIEN, 'equipage-extermination-duree', 'mer-forcer-le-rythme', 'mer-scorbut', 'mer-mal-de-mer',
   TEST_DE_REPARATION_FLUVIALE, DEGATS_DE_REPARATION_FLUVIALE, DUREE_DE_REPARATION_FLUVIALE,
   'mer-tonneau-expose', 'mer-tonneau-contamine', 'mer-epuisement', 'equipage-progression', PANNE_DE_VAPEUR, DUREE_DE_LA_PANNE, REDEMARRAGE, 'mer-fuite-de-vapeur', 'mer-fuite-de-vapeur-degats', 'mer-survitesse',
@@ -3583,6 +3611,18 @@ export const TABLES = {
     [DIRECTION_DU_VENT]: (get, set, _step, _hero, ctx) => {
       patchSea(get, set, { ...meteoTiree(get, ctx.steps), meteoDue: undefined });
       return { insert: ouvrirLaJournee(get, set) };
+    },
+    /** Le dé d'un facteur que remplit l'effectif du bord ; la journée s'ouvre après lui, ou la traversée rapide poursuit. SWC 03 l.418 */
+    [FACTEUR_DU_BORD]: (get, set, step) => {
+      const { jaugeRecalculee, facteurDeJauge, opsDeCle } = step.meta ?? {};
+      if (!step.de?.result || jaugeRecalculee === undefined || facteurDeJauge === undefined || typeof opsDeCle !== 'string') return;
+      const jauge = jaugeDuCatalogue(jaugeRecalculee, get().catalogue);
+      const f = facteurDeLaJauge(jauge, facteurDeJauge);
+      const applique = appliquerAuNavire(get, set, feuilleDuFacteur(jauge.id, facteurDeJauge), baseDuFacteur(get, f), {
+        des: new Map<string, number>([[opsDeCle, step.de.result.total]]),
+        ouvrir: ({ cle }) => { throw new Error(`[${FACTEUR_DU_BORD}] « ${facteurDeJauge} » attend encore le dé « ${cle} »`); },
+      });
+      return get().travelPlan?.sea?.fast ? { applique } : { applique, insert: etapesDuBord(get, set) };
     },
     /** Le délai du prochain événement de bord, ce jour compté. MDG 15 l.89 */
     [PROCHAIN_EVENEMENT]: (get, set, step) => {

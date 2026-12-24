@@ -3,11 +3,12 @@ import { describe, expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { dayIndex, minutesParSemaine } from '../engine/clock';
 import { blessuresDeBase, combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
+import { appliquerAtoutOptionnel, atoutsAChoisir, SANS_ATOUT } from '../engine/atoutsOptionnels';
 import { stacks } from '../engine/conditions';
 import { effectiveChar } from '../engine/characteristics';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { hydratePoste, itemFromTrappingById, recomputeLoadout, weaponFromItem, weaponWithAmmo } from '../engine/items';
-import { qualityIndice } from '../engine/qualities/dispatch';
+import { hydratePoste, itemFromTrappingById, recomputeLoadout, spendChamberedRound, weaponFromItem, weaponWithAmmo } from '../engine/items';
+import { hasQuality, qualityIndice } from '../engine/qualities/dispatch';
 import type { TriggeredEffect } from '../engine/flowCore';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { catalogueDuBanc, catalogueDuJeu5e, ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -127,13 +128,28 @@ describe('Les breuvages (TOS 21 l.9-13, l.23, l.27)', () => {
 });
 
 describe('La baliste faucheuse (TOS 19 l.34, l.46 ; CCF 16 l.7)', () => {
-  it('au cœur 4e, la Baliste de Mer des Griffes et sa Salve ; au cœur 5e, un trait lourd frappe à +12 sans Salve', () => {
+  it('au cœur 4e, la Baliste de Mer des Griffes et sa Salve ; au cœur 5e, un trait seul frappe à +12, une Salve à +9', () => {
     const profil = (cat: typeof CINQ) => { const e = entreeDe('siegeEngines', 'baliste-faucheuse', cat)!; return [e.range, e.damage]; };
     expect(profil(catalogueDuBanc())).toEqual([100, { plusBF: false, flat: 12 }]);
     expect(profil(CINQ)).toEqual([120, { plusBF: false, flat: 9 }]);
     const engin = weaponFromItem(hydratePoste({ engin: { id: 'baliste-faucheuse' } }, idsDeTest('it'), CINQ).item);
-    const tir = weaponWithAmmo(engin, itemFromTrappingById('trait-lourd-de-faucheuse', idsDeTest, undefined, undefined, CINQ)!, CINQ);
-    expect(tir.damage).toMatchObject({ flat: 12 });
-    expect([engin, tir].map((w) => qualityIndice(w, 'salve', CINQ))).toEqual([6, undefined]);
+    const tirs = [undefined, SANS_ATOUT].map((choix) => appliquerAtoutOptionnel(engin, choix, CINQ));
+    expect(tirs.map((w) => [w.damage, qualityIndice(w, 'salve', CINQ), qualityIndice(w, 'recharge', CINQ)]))
+      .toEqual([[{ plusBF: false, flat: 9 }, 6, 12], [{ plusBF: false, flat: 12 }, undefined, 12]]);
+  });
+
+  it('servie, elle offre la Salve ou le trait seul, que porte un même carreau ; une Salve entamée la garde', () => {
+    const banc = banc5e([]);
+    const servant = h(banc);
+    const engin = weaponFromItem(hydratePoste({ engin: { id: 'baliste-faucheuse' } }, idsDeTest('it'), CINQ).item);
+    const tiree = appliquerAtoutOptionnel(engin, SANS_ATOUT, CINQ);
+    const salve = appliquerAtoutOptionnel(engin, 'salve', CINQ);
+    const ids = () => atoutsAChoisir(servant, salve, CINQ).map((o) => o.id);
+    expect(ids()).toEqual(['salve', SANS_ATOUT]);
+    const carreau = weaponWithAmmo(tiree, itemFromTrappingById('carreau-de-baliste', idsDeTest, undefined, undefined, CINQ)!, CINQ);
+    expect([carreau.damage, qualityIndice(carreau, 'salve', CINQ), hasQuality(carreau, 'empaleuse', CINQ)]).toEqual([{ plusBF: false, flat: 12 }, undefined, true]);
+    expect(spendChamberedRound(servant, tiree, CINQ)).toBe(false);
+    expect(spendChamberedRound(servant, salve, CINQ)).toBe(true);
+    expect(ids()).toEqual(['salve']);
   });
 });
