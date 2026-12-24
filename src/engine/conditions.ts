@@ -65,7 +65,7 @@ import { t } from '../i18n';
 import { type Applique, type DureeDuFait, type FaitDAvantage, type FaitDEtat, type MitigationDesBlessures, entreeDeFait, sourceDuLot } from './faits';
 import { campOf, estUnHeros } from './relations';
 import { groupAdvantage } from './advantagePool';
-import { bonus, effectiveChar, effectPool, retenirParPool, blessuresReconciliees } from './characteristics';
+import { bonus, effectiveChar, effectPool, poolDeNonCumul, retenirParPool, blessuresReconciliees } from './characteristics';
 import { d10, d100, RNG } from './dice';
 import { solderLesCritiques } from './suiviDesCritiques';
 import { trouveDans } from './milieux';
@@ -1175,25 +1175,29 @@ const effetDuTest = (e: ActiveEffect, ctx: PorteeDuTest, cat: Catalogue): boolea
   porteeDuTestMod({ contexte: e.testModContexte, saufContexte: e.testModSaufContexte, menace: e.testModMenace as MenaceId | undefined, psych: e.testModPsych, groupes: e.testModGroupes, domains: e.testModDomains }, ctx, cat);
 
 /** Les modificateurs de DR GLOBAUX d'effets actifs (`testModDR` sans Caractéristique ni main) au Test `ctx`, bornés comme
- *  les `testMod` globaux (`effetDuTest`). CRB 024 l.58-63 ; CRB 028 l.220 ; CRB 031 l.98 */
+ *  les `testMod` globaux (`effetDuTest`), les Sorts sous leur pool (`retenirParPool`). LDB 46 l.119 ; CRB 070 l.51 ; CRB 024 l.58-63 ; CRB 028 l.220 ; CRB 031 l.98 */
 export function drDesEffets(c: Combatant, ctx: PorteeDuTest, cat: Catalogue): LigneDeDR[] {
-  return effetsAgissants(c).flatMap((e) => (e.testModDR && e.testModChar == null && e.testModHand == null && effetDuTest(e, ctx, cat)
-    ? [{ label: e.label, dr: e.testModDR, famille: 'jet' as const, ref: effectRef(e) }] : []));
+  return retenirParPool(effetsAgissants(c).flatMap((e) => (e.testModDR && e.testModChar == null && e.testModHand == null && effetDuTest(e, ctx, cat)
+    ? [{ label: e.label, value: e.testModDR, famille: 'jet' as const, ref: effectRef(e), pool: effectPool(e, cat) }] : [])))
+    .map(({ pool: _pool, value: dr, ...ligne }) => ({ ...ligne, dr }));
 }
 
 /** Le `testMod` GLOBAL porté par UN effet actif — CRITÈRE UNIQUE. EXCLUT les mods char-QUALIFIÉS
  *  (`testModChar` — Mystracine ±10 par Caractéristique), lus par `testValue` pour la seule carac visée. */
 function effectGlobalTestMod(e: ActiveEffect): number {
-  return e.testModChar == null ? (e.testMod ?? 0) : 0;
+  return e.testModChar == null && e.testModHand == null ? (e.testMod ?? 0) : 0;
 }
 
-/** Lignes des `testMod` GLOBAUX d'effets actifs, partagées par les deux détails nommés, chacun borné à son contexte
- *  (`testModContexte`) qui doit être celui du Test (`ctx.contexte`) : les Sorts entre eux (LDB 46 l.119) et une même
+/** Lignes des `testMod` GLOBAUX d'effets actifs, et de ceux du corps, de l'équipement, des maladies et des passifs d'effet
+ *  (`passiveGlobalTestParts`), chacun borné à ses Tests (`effetDuTest`, `etatScopeApplies`) et au nom de son émetteur : les Sorts entre eux (LDB 46 l.119) et une même
  *  Prière (LDB 40 l.19) gardent meilleur bonus et pire pénalité (`retenirParPool`) ; le reste se somme (LDB 14 l.95).
- *  Hors du pool des États (LDB 16 l.13) et du gate `ignoreStatePenalties`. LDB 09 l.126 */
-function effectGlobalTestLines(c: Combatant, ctx: PorteeDuTest, cat: Catalogue): ModLine[] {
+ *  Hors du pool des États (LDB 16 l.13) et du gate `ignoreStatePenalties`. LDB 09 l.126 ; MSRC 16 l.152 ; ADE II 02 l.753 ; ADE II 04 l.483 */
+function lignesGlobalesDeTest(c: Combatant, ctx: EtatTestCtx, cat: Catalogue): ModLine[] {
   const lignes: (ModLine & { pool?: string })[] = effetsAgissants(c).filter((e) => effetDuTest(e, ctx, cat))
     .map((e) => ({ label: e.label, value: effectGlobalTestMod(e), famille: 'jet', ref: effectRef(e), pool: effectPool(e, cat) }));
+  for (const m of passiveGlobalTestParts(c, cat)) {
+    if (m.op.op === 'testMod' && etatScopeApplies(m.op, ctx, cat)) lignes.push({ ...passivePartLine(m, m.op.amount, cat), pool: poolDeNonCumul(m.src, cat) });
+  }
   return retenirParPool(lignes).map(({ pool: _pool, ...ligne }) => ligne);
 }
 
@@ -1244,7 +1248,6 @@ function gagnantsDesEtats(c: Combatant, ctx: EtatTestCtx, cat: Catalogue): Parti
   if (hasActiveFlag(c, 'ignoreStatePenalties')) return {};
   const cand: Record<UniteDuPool, PoolCandidate[]> = { pourcent: [], dr: [], desavantage: [] };
   for (const m of etatTestMods(c, cat)) {
-    if (m.op.movementOnly && !impliqueDeplacement(ctx, cat)) continue; // LDB 16 l.35, l.64
     if (m.op.unite === 'avantage' || m.op.unite === 'cran' || !etatScopeApplies(m.op, ctx, cat)) continue;
     cand[m.op.unite ?? 'pourcent'].push({ amount: m.op.amount, nature: t('cond.natureEtat'), src: m.src });
   }
@@ -1268,7 +1271,7 @@ export function desavantageDesEtats(c: Combatant, ctx: EtatTestCtx, cat: Catalog
 /** Le Test que jugent les sources d'Avantage du porteur : ce qu'il teste, et son contexte. */
 export type SujetDAvantage = SujetDeLaLigneTests & Omit<EtatTestCtx, 'skill' | 'characteristic'>;
 
-/** Les sources d'Avantage que `c` porte au Test `sujet` : une par modificateur passif (`testMod { unite: 'avantage' }`),
+/** Les sources d'Avantage que `c` porte au Test `sujet` : une par modificateur passif (`testMod { unite: 'avantage' }`, ou `'desavantage'` hors des États, `desavantageDesEtats`),
  *  ceux de tous ses Traits compris, un Avantage ne se cuisant pas au profil, et une par Talent dont une ligne « Tests »
  *  donne l'Avantage ou le dé des unités (`matchApplies`, `whenHolds` pour ses Conditions). Seul lieu qui les rend.
  *  CRB 024 l.50-54 ; CRB 115 l.62 ; CRB 021 l.5, l.680 */
@@ -1276,7 +1279,7 @@ export function sourcesDAvantage(c: Combatant, sujet: SujetDAvantage, whenHolds:
   const ctx: EtatTestCtx = { ...sujet, skill: sujet.skill?.id, characteristic: effectiveSkillCharKey(c, sujet, undefined, cat) };
   const mods = passifsAvecLesTraits(c, cat);
   const sources: { ref: CodexTarget; sens: LigneDeSource['sens'] }[] = [
-    ...mods.flatMap((m) => (m.op.op === 'testMod' && m.op.unite === 'avantage' && m.src && etatScopeApplies(m.op, ctx, cat) ? [{ ref: m.src, sens: 'avantage' as const }] : [])),
+    ...mods.flatMap((m) => (m.op.op === 'testMod' && (m.op.unite === 'avantage' || (m.op.unite === 'desavantage' && m.kind !== 'etat')) && m.src && etatScopeApplies(m.op, ctx, cat) ? [{ ref: m.src, sens: m.op.unite }] : [])),
     ...effectiveTalents(c, cat)
       .flatMap((t) => {
         const donne = entreeDe('talents', t.talentId, cat)?.test?.matches
@@ -1318,7 +1321,7 @@ const estAuraDeTrait = (m: PassiveMod): boolean => m.src?.category === 'traits';
  *  LDB 85 l.262 ; CRB 115 l.96 */
 function lignesDAura(c: Combatant, unite: 'dr' | undefined, ctx: EtatTestCtx, cat: Catalogue): Extract<ModLine, { value: number }>[] {
   return retenirParPool((c.passifsProjetes ?? []).flatMap((m) =>
-    (m.op.op === 'testMod' && m.op.unite === unite && m.op.characteristic == null && (!unite || estAuraDeTrait(m)) && (!m.op.movementOnly || impliqueDeplacement(ctx, cat)) && etatScopeApplies(m.op, ctx, cat)
+    (m.op.op === 'testMod' && m.op.unite === unite && m.op.characteristic == null && (!unite || estAuraDeTrait(m)) && etatScopeApplies(m.op, ctx, cat)
       ? [{ label: srcLabel(m.src, t('cond.natureAura'), cat), value: m.op.amount, famille: 'jet' as const, ref: m.src, pool: 'aura' }] : [])))
     .map(({ pool: _pool, ...ligne }) => ligne);
 }
@@ -1365,13 +1368,6 @@ export { passivePartLine };
 // Ré-exportée ici pour ses consommateurs historiques — UNE définition, deux chemins d'import.
 export { effectRef } from './types';
 
-/** Les `testMod` globaux du corps, de l'équipement, des maladies et des passifs d'effet (`passiveGlobalTestParts`) qui portent sur le Test `ctx`,
- *  un par émetteur, à son nom. MSRC 16 l.152 ; ADE II 02 l.753 ; ADE II 04 l.483 */
-function passiveGlobalTestLines(c: Combatant, ctx: EtatTestCtx, cat: Catalogue): ModLine[] {
-  const portent = passiveGlobalTestParts(c, cat).filter((m) => m.op.op === 'testMod' && etatScopeApplies(m.op, ctx, cat));
-  return sousLesPools(portent, montantDuTestMod, cat).map((m) => passivePartLine(m, montantDuTestMod(m), cat));
-}
-
 /**
  * Pénalité des États et des effets aux Tests, en combat et hors combat (LDB 16), DÉCOMPOSÉE en lignes nommées — SOURCE
  * UNIQUE du calcul ET de son affichage. Trois familles, jamais fondues sous un même intitulé :
@@ -1379,8 +1375,7 @@ function passiveGlobalTestLines(c: Combatant, ctx: EtatTestCtx, cat: Catalogue):
  *     au nom de SON entité (« −30 Brisé ») avec son renvoi Codex ;
  *  2. le POOL des passifs projetés (`lignesDAura`) : aura de trait (LDB 85 l.262, « une seule fois »), passage
  *     étroit (LSS 38 l.23) : la pire pénalité et le meilleur bonus ;
- *  3. les effets ACTIFS à `testMod` global (`effectGlobalTestLines`) ;
- *  4. les `testMod` globaux de symptôme (Crampes abdominales, MSRC 16 l.152) : une ligne PAR symptôme.
+ *  3. les `testMod` globaux d'effet actif et de passif (`lignesGlobalesDeTest`) : une ligne PAR émetteur.
  * Les familles se SOMMENT entre elles (LDB 14 l.95).
  */
 export function combatTestPenaltyParts(c: Combatant, ctx: EtatTestCtx = {}, cat: Catalogue = catalogueDuProcessus()): ModLine[] {
@@ -1389,8 +1384,7 @@ export function combatTestPenaltyParts(c: Combatant, ctx: EtatTestCtx = {}, cat:
   const best = gagnantsDesEtats(c, ctx, cat).pourcent;
   const out: ModLine[] = best?.amount ? [{ label: srcLabel(best.src, best.nature, cat), value: best.amount, famille: 'jet', ref: best.src }] : [];
   out.push(...lignesDAura(c, undefined, ctx, cat));
-  out.push(...effectGlobalTestLines(c, ctx, cat));
-  out.push(...passiveGlobalTestLines(c, ctx, cat));
+  out.push(...lignesGlobalesDeTest(c, ctx, cat));
   return out;
 }
 
@@ -1429,12 +1423,13 @@ function impliqueDeplacement(ctx: EtatTestCtx, cat: Catalogue): boolean {
 }
 
 /** Une pénalité d'État RESTREINTE pèse-t-elle sur ce Test ? Sens (LDB 16 l.29, l.45) : la Compétence
- *  l'implique (`SkillData.senses`) et le Test, s'il nomme son sens, nomme celui-là. Contexte et Trait Psychologique
+ *  l'implique (`SkillData.senses`) et le Test, s'il nomme son sens, nomme celui-là. Déplacement (LDB 16 l.35, l.64). Contexte et Trait Psychologique
  *  (`porteeDuTestMod`). Maladie
  *  (LDB 16 l.105) : le Test résiste à l'une des maladies visées. Compétences visées ou exclues (LDB 16 l.52 ;
  *  CRB 042 l.61), Caractéristique (CRB 042 l.47), Test d'attaque (CRB 036 l.169). */
 function etatScopeApplies(op: Extract<GameOp, { op: 'testMod' }>, ctx: EtatTestCtx, cat: Catalogue): boolean {
   if (!porteeDuTestMod(op, ctx, cat)) return false;
+  if (op.movementOnly && !impliqueDeplacement(ctx, cat)) return false;
   if (op.sense && !(entreeDe('skills', ctx.skill, cat)?.senses?.includes(op.sense) && (ctx.sense == null || ctx.sense === op.sense))) return false;
   if (op.skills && !op.skills.some((r) => r.id === ctx.skill)) return false;
   if (op.exceptSkills?.some((r) => r.id === ctx.skill)) return false;

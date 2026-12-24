@@ -87,15 +87,6 @@ function pionTient(p: NonNullable<ConditionInstance['pionsLies']>[number], spell
   return p.jusquA !== undefined || p.roundsLeft !== undefined || (sort?.duration?.kind === 'special' && !sort.missile);
 }
 
-/** Le Sort ou la Prière `spellId`, qui dure, est-il encore actif sur `porteurs` ou dans `zones` : celui du lanceur `casterId`, ou
- *  de quiconque ? LDB 46 l.119 ; LDB 40 l.16-19 ; VDM 02 l.118 */
-export function isSpellActive(spellId: string, casterId: string | undefined, porteurs: readonly Combatant[], zones: readonly Pick<ActiveEffect, 'spell'>[], cat: Catalogue): boolean {
-  const duree = entreeDe('spells', spellId, cat)?.duration;
-  if (!duree || duree.kind === 'instant') return false;
-  const lui = (spell: ActiveEffect['spell']) => spell?.spellId === spellId && (casterId === undefined || spell.casterId === casterId);
-  return zones.some((z) => lui(z.spell)) || porteurs.some((c) => [...tenusSur(c, cat)].some(lui));
-}
-
 /** POSEUR UNIQUE de la suspension — miroir de `sourceSuspended`. `effectId` (facultatif) REMPLACE
  *  l'effet de même id : un porteur qui ne doit jamais empiler deux fenêtres concurrentes le nomme.
  *  `conditionId` (facultatif) RESTREINT la suspension à cet État (LDB 17 l.61, un pion à la fois). */

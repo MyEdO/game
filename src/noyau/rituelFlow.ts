@@ -18,6 +18,7 @@ import { isOutOfAction } from '../engine/conditions';
 import { effectiveCastingNumber, type CastingNumberMod } from '../engine/castingNumber';
 import { spellOps, type Flow } from '../engine/flowCore';
 import { entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
+import type { IssueDeTest } from '../engine/issueDeTest';
 import { nomDe } from '../engine/nom';
 import { idDuCatalogue, possessionLabel, profilDeLaBete, type Possession } from '../engine/possession';
 import { sansEffetEnJeu, traitLisible } from '../engine/traits/dispatch';
@@ -299,9 +300,9 @@ function commencerLeRituel(get: Get, set: Set, lanceur: Combatant, sort: SpellDa
 }
 
 /** Joue le Flow `flow` d'un temps du Rituel `sort` de `lanceur` sur `cible`, puis `suite`, du bon côté de ce qu'il a ouvert (`cloturer`). */
-function jouerPuis(get: Get, set: Set, lanceur: Combatant, sort: SpellData, flow: Flow | undefined, suite: Suite, cible: Combatant = lanceur): void {
+function jouerPuis(get: Get, set: Set, lanceur: Combatant, sort: SpellData, flow: Flow | undefined, suite: Suite, cible: Combatant = lanceur, issue?: IssueDeTest): void {
   const avant = comptePorteursDeSuite(get());
-  if (flow) runCombatFlow({ get, set, target: cible, caster: lanceur, label: sort.label }, flow);
+  if (flow) runCombatFlow({ get, set, target: cible, caster: lanceur, label: sort.label, ...(issue ? { opsCtx: { issue } } : {}) }, flow);
   journaliser(get, set, drainPendingLog(get, set).map((e) => e.entree), 'sort', { actorId: lanceur.id });
   cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, suite);
 }
@@ -347,7 +348,7 @@ function poursuivreLeRituel(get: Get, set: Set, c: Extract<Cloture, { verbe: 'po
   if (c.etape === 'echec' || !cible || isOutOfAction(lanceur, cat)) {
     viderLaFocalisation(set, lanceur);
     journaliser(get, set, [entreeDIncantation(lanceur, sort, { id: 'rituelEchoue' })], 'sort', { actorId: lanceur.id });
-    return jouerPuis(get, set, garanti(actorIn(get(), lanceur.id), lanceur.id, 'lanceur du Rituel'), sort, sort.echec, [], cible);
+    return jouerPuis(get, set, garanti(actorIn(get(), lanceur.id), lanceur.id, 'lanceur du Rituel'), sort, sort.echec, [], cible, c.issue);
   }
   const lu = garanti(effectiveSpellOf({ spellId: sort.id, ...(rituel.grimoire ? { support: { uid: carriedGrimoire(lanceur)?.uid ?? '', grimoire: true as const } } : {}) }, lanceur, cat), sort.id, 'Rituel');
   if (c.etape === 'tour' || refusDeFocalisation(lanceur, lu, cat)) return ouvrirLeTour(get, set, lanceur, cible, sort, lu, rituel);

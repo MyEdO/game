@@ -1355,13 +1355,18 @@ export const sousLesPools = (mods: readonly PassiveMod[], montant: (m: PassiveMo
 /** La grandeur d'un `testMod` de passif. */
 export const montantDuTestMod = (m: PassiveMod): number => (m.op as Extract<GameOp, { op: 'testMod' }>).amount;
 
-/** Modificateurs de TEST char-qualifiés PASSIFS en pourcentage (`testMod{characteristic}` sans `unite`) pour la Caractéristique `charKey` — mutation
+/** Le `testMod` `op` se borne-t-il à certains Tests que seul leur contexte désigne (`etatScopeApplies`, conditions.ts) : un sens,
+ *  des Compétences, une attaque, une maladie, un déplacement ? LDB 16 l.29, l.35, l.52, l.105 ; CRB 036 l.169 */
+export const testModRestreint = (op: Extract<GameOp, { op: 'testMod' }>): boolean =>
+  !!(op.sense ?? op.skills ?? op.exceptSkills ?? op.attaque ?? op.diseases) || !!op.movementOnly;
+
+/** Modificateurs de TEST char-qualifiés PASSIFS en pourcentage (`testMod{characteristic}` sans `unite` ni autre borne, `testModRestreint`) pour la Caractéristique `charKey` — mutation
  *  (Visage inversé −20 Soc), objet (Laid), symptôme (Fièvre, LDB 20 l.170), séquelle (Cécité, LDB 18 l.273).
  *  N'altèrent PAS la Caractéristique (≠ charMod, donc hors stats dérivées) : sommés au seul Test
  *  (LDB 14 l.95), les Sorts sous leur pool (LDB 46 l.119). Hors le pool des États (LDB 16 l.13). Lus par `testValue` et
  *  `combatValueModParts`. */
 export function passiveTestModParts(c: Combatant, charKey: CharKey, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
-  return sousLesPools(passiveMods(c, cat).filter((m) => m.op.op === 'testMod' && !m.op.unite && m.op.characteristic === charKey && m.kind !== 'etat'), montantDuTestMod, cat);
+  return sousLesPools(passiveMods(c, cat).filter((m) => m.op.op === 'testMod' && !m.op.unite && m.op.characteristic === charKey && !testModRestreint(m.op) && m.kind !== 'etat'), montantDuTestMod, cat);
 }
 
 /** Σ de `passiveTestModParts` — SOURCE UNIQUE (l'affichage et le jet lisent les mêmes composantes). */
@@ -1369,7 +1374,7 @@ export function passiveTestMod(c: Combatant, charKey: CharKey, cat: Catalogue = 
   return passiveTestModParts(c, charKey, cat).reduce((s, m) => s + (m.op as Extract<GameOp, { op: 'testMod' }>).amount, 0);
 }
 
-/** Les `testMod` GLOBAUX (sans `characteristic`) portés par les MALADIES actives (kind `maladie`), UN PAR
+/** Les `testMod` GLOBAUX (sans `characteristic`, ou restreints au-delà d'elle, `testModRestreint`) portés par les MALADIES actives (kind `maladie`), UN PAR
  *  symptôme émetteur — pénalité « −N à TOUS les Tests » (Crampes abdominales −20, MSRC 16 l.152) —, et par le corps ou
  *  l'équipement (kind `intrinseque` : pièce portée hors de sa Taille, ADE II 02 l.753), et par les passifs d'un effet, leur portée au Test restant à
  *  juger (`etatScopeApplies`, conditions.ts). NON
@@ -1379,7 +1384,7 @@ export function passiveTestMod(c: Combatant, charKey: CharKey, cat: Catalogue = 
  *  porte le symptôme. */
 export function passiveGlobalTestParts(c: Combatant, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
   return passiveMods(c, cat)
-    .filter((m) => (m.kind === 'maladie' || m.kind === 'intrinseque' || m.kind === 'magique') && m.op.op === 'testMod' && !m.op.unite && m.op.characteristic == null);
+    .filter((m) => (m.kind === 'maladie' || m.kind === 'intrinseque' || m.kind === 'magique') && m.op.op === 'testMod' && !m.op.unite && (m.op.characteristic == null || testModRestreint(m.op)));
 }
 
 /**

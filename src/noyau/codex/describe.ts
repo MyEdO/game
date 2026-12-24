@@ -174,7 +174,7 @@ export const effetDeLOption = ({ remplace, sort, effects }: Pick<OptionDuLanceme
   remplace && t('codex.surincantation.remplace'),
   sort?.range && t('codex.surincantation.portee', { v: formatSpellRange(sort.range) }),
   sort?.target && t('codex.surincantation.cible', { v: formatSpellTarget(sort.target) }),
-  sort?.duration && t('codex.surincantation.duree', { v: formatSpellDuration(sort.duration) }),
+  sort?.duration && t('codex.surincantation.duree', { v: formatSpellDuration(sort.duration, cat) }),
   sort?.damage !== undefined && t('codex.surincantation.degats', { v: sort.damage }),
   effects && humanizeFlow(effects, etats, cat),
 ].filter(Boolean).join(' ; ');

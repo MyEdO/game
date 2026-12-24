@@ -40,6 +40,8 @@ import { pushChoice } from '../rollSeam';
 import { tenuParUnHumain } from '../sieges';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import { frapperAuBout, menerAuBout } from './approche';
+import { emettreLeDeplacement } from '../combatPlacement';
+import { memeCase } from '../monde/seating';
 import { routeTriggeredTest, runCombatFlow } from './triggeredTest';
 
 const FICHE = 'cavalerie-de-choc';
@@ -125,7 +127,10 @@ export function poursuivreLaChargeDeChoc(get: Get, set: Set, c: ChargeDeChoc): v
   if (arret > 0) {
     const troncon = c.chemin.slice(0, arret + 1);
     const reste: ChargeDeChoc = { ...libre, chemin: c.chemin.slice(arret), budget: c.budget - cout(c.chemin[arret], arret)! };
-    return suivre(get, set, chargeur, reste, menerAuBout(get, set, chargeur, troncon[arret], troncon, 'charge'));
+    const part = memeCase(chargeur.pos, c.depart);
+    const glisses = menerAuBout(get, set, chargeur, troncon[arret], troncon, 'charge');
+    if (part) emettreLeDeplacement(get, set, chargeur);
+    return suivre(get, set, chargeur, reste, glisses);
   }
   if (heurt) renverser(get, set, libre, chargeur, monture, heurt.corps);
   else conclure(get, set, libre, chargeur);

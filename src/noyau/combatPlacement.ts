@@ -22,7 +22,9 @@ import {
   footprintN,
   rayonDuCorps,
 } from './monde/footprint';
-import { actorIn } from './monde/combatants';
+import { actorIn, corpsDuCouple } from './monde/combatants';
+import { emitCombatEvent } from './combatEvents';
+import type { EntreeDuJournal } from '../engine/journal';
 import { sizeGap } from '../engine/size';
 import { catalogueDu } from '../engine/catalogueDu';
 import { finDEffet, isOutOfAction, removeActiveEffects } from '../engine/conditions';
@@ -204,6 +206,17 @@ function quitterLesAires(get: Get, set: SetFn, mover: Combatant): void {
   const portes: Applique = [];
   const leves = removeActiveEffects(mover, (e) => !!e.aire && !combatantsWithinRadius(get().scene, e.aire, e.aire.rayon, [mover]).length, portes, get().catalogue);
   if (leves.length) journaliser(get, set, [...leves.map((e) => finDEffet(mover, e)), ...portes], 'etat', { actorId: mover.id });
+}
+
+/** ÉMETTEUR UNIQUE d'`onDeplacement` : `mobile` et son couple viennent de se déplacer d'eux-mêmes. Rend si l'un de leurs effets a
+ *  joué : le déplacement ne s'annule plus. LDB 48 l.647 */
+export function emettreLeDeplacement(get: Get, set: SetFn, mobile: Combatant): boolean {
+  const { battle } = get();
+  if (!battle) return false;
+  const lignes: EntreeDuJournal[] = [];
+  const joues = emitCombatEvent('onDeplacement', { get, set, battle, self: mobile, audience: corpsDuCouple(battle, mobile), sink: (entree) => lignes.push(entree) });
+  journaliser(get, set, lignes, 'etat', { actorId: mobile.id });
+  return joues > 0;
 }
 
 /** Traversée de zones persistantes au terme d'un déplacement : chacune prend `mover` une fois (`priseDeLaTraversee`), la

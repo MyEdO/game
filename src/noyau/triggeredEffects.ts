@@ -330,8 +330,8 @@ function effectsOf(actor: Combatant, resolveTrapping: TrappingResolver, weapon: 
 
 /** Ce que l'effet actif `e` transmet à ce que ses effets déclenchés posent : sa durée restante et le Sort qui l'a posé.
  *  LDB 46 l.119, l.160 */
-export const sortDeLEffet = ({ duration, spell, sourceSpellId }: ActiveEffect): Pick<OpsCtx, 'defaultDurationRounds' | 'defaultUntilTime' | 'sourceSpell' | 'sourceSpellId'> => ({
-  ...(duration.scale === 'rounds' ? { defaultDurationRounds: duration.left } : duration.scale === 'clock' ? { defaultUntilTime: duration.until } : {}),
+export const sortDeLEffet = ({ duration, spell, sourceSpellId }: ActiveEffect): Pick<OpsCtx, 'defaultDurationRounds' | 'defaultUntilTime' | 'defaultDuree' | 'sourceSpell' | 'sourceSpellId'> => ({
+  ...(duration.scale === 'rounds' ? { defaultDurationRounds: duration.left } : duration.scale === 'clock' ? { defaultUntilTime: duration.until } : duration.scale === 'permanent' ? {} : { defaultDuree: { ...duration } }),
   ...(spell ? { sourceSpell: spell } : {}), ...(sourceSpellId ? { sourceSpellId } : {}),
 });
 

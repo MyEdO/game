@@ -115,7 +115,8 @@ import { cleDuNoeud, refDeLieuDe, type RefDeLieuEcrite } from '../data/schemas/g
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { porteLeMarqueur } from '../data/schemas/catalogue/marqueurs';
 import { collectionDuCatalogue, entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { effetAgit, isSpellActive } from './suspension';
+import { isSpellActive } from './dispel';
+import { effetAgit } from './suspension';
 
 export { poserEnjeu } from './enjeuDuTest';
 

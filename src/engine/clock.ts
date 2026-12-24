@@ -214,10 +214,36 @@ export function dawnMinute(cat: Catalogue = catalogueDuProcessus()): number {
   return ancreDePhase(collectionDuCatalogue('calendarPhases', cat), 'aube');
 }
 
+/** Minutes jusqu'à la prochaine aube ; à l'aube pile, un jour plein. LDB 47 l.311 */
+export const minutesJusquALAube = (now: number, cat: Catalogue = catalogueDuProcessus()): number => minutesUntilNext(now, dawnMinute(cat)) || MINUTES_PER_DAY;
+
+/** Minutes de `n` semaines, mois ou années du calendrier depuis `now` : au même jour, à la même heure, d'un mois ou d'une année
+ *  plus loin, au dernier jour d'un mois plus court ; un jour intercalaire est du mois qui le précède (`rangDuMois`). EDO 12 l.60-203 */
+export function minutesDeCalendrier(now: number, unite: 'weeks' | 'months' | 'years', n: number, cat: Catalogue = catalogueDuProcessus()): number {
+  if (unite === 'weeks') return n * minutesParSemaine(cat);
+  const date = toDate(now, cat);
+  const { hour, minute } = date;
+  if (unite === 'years') {
+    const an = { year: date.year + n, hour, minute };
+    return fromDate(date.intercalaire ? { ...an, intercalaire: date.intercalaire.id } : { ...an, mois: date.mois.index, day: date.day }, cat) - now;
+  }
+  const mois = collectionDuCatalogue('calendarMonths', cat);
+  const rang = rangDuMois(now, cat) + n;
+  const index = ((rang % mois.length) + mois.length) % mois.length;
+  return fromDate({ year: Math.floor(rang / mois.length), mois: index, day: Math.min(date.day ?? mois[index].days, mois[index].days), hour, minute }, cat) - now;
+}
+
+/** Minutes jusqu'au début du prochain des jours intercalaires `fetes` ; le jour même, celui qui suit. EDO 12 l.60-203 */
+export function minutesJusquALaFete(now: number, fetes: readonly string[], cat: Catalogue = catalogueDuProcessus()): number {
+  const { year } = toDate(now, cat);
+  const debuts = fetes.flatMap((intercalaire) => [year, year + 1].map((an) => fromDate({ year: an, intercalaire, hour: 0, minute: 0 }, cat)));
+  return Math.min(...debuts.filter((debut) => debut > now)) - now;
+}
+
 /** L'heure du réveil après `nuits` nuits de sommeil commencées à `from` : la première court jusqu'à
  *  l'aube suivante (un jour plein si l'on y est), chacune des autres dure un jour. */
 export function aubeApresNuits(from: number, nuits: number, cat: Catalogue = catalogueDuProcessus()): number {
-  const premiere = minutesUntilNext(from, dawnMinute(cat)) || MINUTES_PER_DAY;
+  const premiere = minutesJusquALAube(from, cat);
   return from + premiere + (Math.max(1, Math.floor(nuits)) - 1) * MINUTES_PER_DAY;
 }
 
