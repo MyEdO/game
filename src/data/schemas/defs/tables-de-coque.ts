@@ -1,12 +1,12 @@
 /** Schéma de `tables-de-coque.json` — où un coup porte sur une coque, et ce qui vaut pour tous ses Critiques :
- *  MDG 13 l.571-601, l.656-668, l.678-688 ; MSRC 07 l.48-74 ; EER 014 l.49-105. */
+ *  MDG 13 l.571-601, l.656-668, l.678-688 ; MSRC 07 l.48-74 ; EER 014 l.49-115 ; DPG 28 l.25. */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { executeesDe, refuserLesDes } from '../grammaire/mecanique';
 import { ecartsDeCouverture, enumNomme } from '../grammaire/valeurs';
 import { affinerAvecCatalogues, ref } from '../grammaire/ref';
 import { entreeDe } from '../catalogue/catalogue';
-import { feuDeCoqueSchema, tablesDeChuteSchema, tirageDeCoqueSchema } from '../grammaire/localisation';
+import { feuDeCoqueSchema, souffleDeCoqueSchema, reparationsDeCoqueSchema, tablesDeChuteSchema, tirageDeCoqueSchema } from '../grammaire/localisation';
 
 export const file = 'tables-de-coque.json';
 export const famille = 'entite';
@@ -26,6 +26,10 @@ const doc = document(
     drDuDefenseurImmobile: z.number().int().negative().optional(),
     /** MDG 13 l.590-601 ; EER 014 l.68-105 */
     feu: feuDeCoqueSchema.optional(),
+    /** EER 014 l.115 ; DPG 28 l.25 */
+    reparations: reparationsDeCoqueSchema.optional(),
+    /** EER 014 l.85-93 */
+    souffle: souffleDeCoqueSchema.optional(),
     /** MDG 13 l.664-668 */
     shrapnelHit: executeesDe().optional(),
     /** MDG 13 l.678-688 */
@@ -38,6 +42,8 @@ const doc = document(
     comparaisonDesTailles: { label: 'Comparaison des Tailles', hint: 'Au corps à corps, le Bonus d’Endurance de la coque suit le tableau de comparaison des Tailles ; elle ignore aussi les tirs de petites armes. Vide : la coque encaisse comme un personnage' },
     drDuDefenseurImmobile: { label: 'DR du défenseur immobile', hint: 'Attaqué au corps à corps à l’arrêt, ou depuis son bord, l’appareil ne jette pas et compte ce DR. Vide : l’attaque ne rencontre aucune opposition' },
     feu: { label: 'Feu à bord', hint: 'Ce qui ne brûle pas, où le feu se répand et ce qu’il gâte. Vide : la coque ne prend pas feu' },
+    souffle: { label: 'Souffle d’une Explosion', hint: 'Qui une Explosion prend à bord, et la Difficulté de l’éviter. Vide : tout l’équipage exposé, sans Test' },
+    reparations: { label: 'Réparations', hint: 'Ce que le groupe répare en route avec les outils du Métier, et ce que rend le chantier d’une ville. Vide : rien' },
     shrapnelHit: { label: 'Éclats', hint: 'Effets posés sur les occupants touchés par les éclats' },
     tablesDeChute: { label: 'Tables de hauteur de chute', hint: 'Hauteur dont tombe un membre d’équipage, par Taille de bateau et par présence à bord' },
   },
@@ -48,8 +54,12 @@ const doc = document(
   {
     exiges: ['source'],
     affinerEntree: (entree) => affinerAvecCatalogues(entree.superRefine((v, ctx) => {
-      const { id, tirage, parDefaut, shrapnelHit } = v as { id: string; tirage?: z.output<typeof tirageDeCoqueSchema>; parDefaut?: { id: string }; shrapnelHit?: unknown[] };
+      const { id, tirage, parDefaut, shrapnelHit, souffle } = v as {
+        id: string; tirage?: z.output<typeof tirageDeCoqueSchema>; parDefaut?: { id: string }; shrapnelHit?: unknown[]; souffle?: z.output<typeof souffleDeCoqueSchema>;
+      };
       refuserLesDes(shrapnelHit, ctx, 'shrapnelHit');
+      const trous = souffle ? ecartsDeCouverture<{ min: number | null; max: number | null }>(souffle.bandes, 1, 'ouverte', (b) => `la bande ${b.min}-${b.max}`) : [];
+      if (trous.length) ctx.addIssue({ code: 'custom', path: ['souffle', 'bandes'], message: `${file} › ${id} : les bandes ne couvrent pas tout Indice — ${trous.join(' ; ')}.` });
       if (!tirage) return;
       if (!parDefaut) ctx.addIssue({ code: 'custom', path: ['parDefaut'], message: `${id} : un tirage sans localisation par défaut` });
       const ecarts = ecartsDeCouverture<{ min: number; max: number }>(tirage.entries, 1, 100, (r) => `la rangée ${r.min}-${r.max}`);

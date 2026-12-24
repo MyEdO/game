@@ -2158,6 +2158,8 @@ export interface Combatant {
   /** Hauteur de vol du corps au-dessus du sol, en PIEDS ; absente ou 0 = au sol. Portée par un véhicule et par chacun de
    *  ses occupants, écrite par `poserLAltitude`, jamais versée dans `pos.h`. LDB 85 l.437 */
   altitude?: number;
+  /** D'un véhicule : les usages pris de son matériel de bord, par objet (`materielDeBord`). EER 014 l.79 */
+  materielUse?: Readonly<Record<string, number>>;
   initiative?: number;
   /** A gagné de l'Avantage durant le Round courant, lu par la règle `finDeRound` de l'élan (`engine/elan`). LDB 14 l.219 */
   gainedAdvThisRound?: boolean;

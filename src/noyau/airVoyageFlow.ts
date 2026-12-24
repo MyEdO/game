@@ -16,7 +16,7 @@ import { cargoTotalEnc, removeCargo } from '../engine/cargo';
 import { dawnMinute, duskMinute, isTravelDaylight, minutesUntilNext, MINUTES_PER_DAY } from '../engine/clock';
 import { premiereVoie, procedureDeLaVoie, profilNavalDe, voieEnVigueur } from '../engine/coque';
 import { entreeDeFait, faitDeJauge, type Applique } from '../engine/faits';
-import { entreeDeDonnee, entreeDeJalon, entreeDeRefus, type RaisonDuRefus } from '../engine/journal';
+import { entreeDeDonnee, entreeDeRefus, type RaisonDuRefus } from '../engine/journal';
 import { navigationFluviale } from '../engine/riverNavigation';
 import { cargoOverload, type CargoOverload } from '../engine/seaVoyage';
 import { campOf } from '../engine/relations';
@@ -34,28 +34,28 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { bus, EVT } from './bus';
 import { faitsDeCargaison, persistCarriersCargo, surchargeDuNavireDeCampagne } from './carriers';
-import { jouerLaJournee, type TableStepDef } from './cascade';
-import { TABLES as CRITIQUES } from './critiqueDeNavire';
+import { accueilDuMonde, jouerLaJournee, pushStep, type TableStepDef } from './cascade';
+import { ouvrirLesCritiques, TABLES as CRITIQUES, type FileDeCritiques } from './critiqueDeNavire';
 import { ecraser } from './ecrasement';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { BattleState, Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
-import { arriverAuLieu } from './lieuFlow';
 import { equipageApte, inBattleId } from './monde/combatants';
 import { poserLAltitude, shipOfCrew } from './monde/shipPostes';
 import { checkPartyWiped } from './partyWipe';
-import type { CascadeStep, CascadeStepMeta, PendingCascade } from './pendings';
+import type { CascadeStep, CascadeStepMeta, PendingCascade, Suite } from './pendings';
 import { ouvrirLeRepos, placesOfKind, routeLieu } from './restFlow';
 import { accosterLeTrajet, lignesDuJour, trajetDuPlan } from './riverVoyageFlow';
+import { etapeDuChoixDeReparation } from './reparationEnRoute';
 import { choiceStep, dieStep, idDansLaSequence, monoStep, ouvrirLEtape, tableStep, testeurDOffice } from './rollSeam';
 import { damageVesselHull, openSeaHalt, voyageShip } from './seaVoyageFlow';
 import { nombreDInscrits } from './shipCrew';
-import { shorePlace } from './shipwreck';
+import { cloreLeTrajetPerdu } from './shipwreck';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, GenreDEtape, PartDeTable } from './tablesPosees';
 import { avancerLeTrajet, type TravelPlan, type TravelRecapDay } from './travelFlow';
 import { DEFAULT_VOYAGE_ORDERS, traverseeCommandee, type VoyageCadence } from './voyageCadence';
-import { designeLeLieu, type MapRoute } from './worldMap';
+import type { MapRoute } from './worldMap';
 
 /** Ce que le pilote fait d'un vent Très fort de côté ou contraire. EER 014 l.29 */
 export type TempeteEnVol = 'tenir' | 'fuir';
@@ -129,11 +129,11 @@ interface JourDeVol {
 /** Pourquoi l'appareil se pose. */
 type MotifDAtterrissage = 'arrivee' | 'enRoute' | 'dansLaTempete';
 
-/** Ce qu'une suite de vol dit, et l'étape qui la suspend. */
-interface SuiteDeVol { applique: Applique; insert: BuiltCascadeStep[] }
+/** Ce qu'une suite de vol dit, l'étape qui la suspend, et ce qui reprend le vol quand les Critiques qu'elle a ouverts sont joués. */
+interface SuiteDeVol { applique: Applique; insert: BuiltCascadeStep[]; suite?: Suite }
 
 const suspendre = (step: BuiltCascadeStep): SuiteDeVol => ({ applique: [], insert: [step] });
-const direPuis = (applique: Applique, suite: SuiteDeVol): SuiteDeVol => ({ applique: [...applique, ...suite.applique], insert: suite.insert });
+const direPuis = (applique: Applique, suite: SuiteDeVol): SuiteDeVol => ({ ...suite, applique: [...applique, ...suite.applique] });
 
 // ── L'appareil et ses pilotes ────────────────────────────────────────────────────────────────────
 
@@ -248,7 +248,7 @@ const finDeLaTranche = (get: Get): number => Math.min(prochaineRevueDuVent(leJou
 
 interface EtapeDeVol { kind: GenreDEtape; label: PlayerText; icon: IconId; difficulty: Difficulty; stake: StakeRef; meta?: CascadeStepMeta }
 
-const idDEtape = (get: Get, kind: string): string => `${kind}-${leVol(get).jour?.heure ?? get().gameTime}`;
+const idDEtape = (get: Get, kind: string): string => idDansLaSequence(get, `${kind}-${leVol(get).jour?.heure ?? get().gameTime}`);
 
 /** Un Test du pilote du navire de campagne ; `undefined` si personne ne peut tenter. EER 014 l.7 */
 function etapeDePilotage(get: Get, spec: EtapeDeVol): BuiltCascadeStep | undefined {
@@ -628,6 +628,9 @@ const choixDeTempete = (get: Get): BuiltCascadeStep => garanti(choiceStep({
   defaultChoice: 'sePoser',
 }), 'volTempete', 'choix de tempête');
 
+/** Le côté de l'appareil que frappe le vent. EER 014 l.29, l.49-58 */
+const COTE_DU_VENT = { contraire: 'avant', cote: 'cote', arriere: 'arriere' } as const satisfies Record<RiverWindDirId, FileDeCritiques['cote']>;
+
 function tenirLAir(get: Get, set: Set): SuiteDeVol {
   const { catalogue } = get();
   const step = etapeDePilotage(get, {
@@ -640,8 +643,17 @@ function tenirLAir(get: Get, set: Set): SuiteDeVol {
 function apresAvoirTenu(get: Get, set: Set, step?: CascadeStep): SuiteDeVol {
   patchVol(get, set, { tempete: 'tenir' });
   patchJour(get, set, { allure: { tenir: true } });
-  const perte = issueDuPilote(get, step).reussi ? undefined : altitudePerdue(get, coqueDuVol(get()), { id: idDEtape(get, 'altitudePerdue'), worldOwner: true });
-  return perte ? suspendre(perte) : voler(get, set);
+  if (issueDuPilote(get, step).reussi) return voler(get, set);
+  const applique = ouvrirLesCritiques(get, set, { file: ['aTirer'], cote: COTE_DU_VENT[leVol(get).windDir] });
+  return { applique, insert: [], suite: [{ verbe: 'poursuivreLeVol' }] };
+}
+
+/** Reprend le vol à la tranche que les Critiques ont suspendue ; rien quand l'appareil s'est écrasé. EER 014 l.29, l.109 */
+function poursuivreLeVol(get: Get, set: Set): void {
+  if (!get().travelPlan?.air?.jour || estEcrase(get())) return;
+  const { applique, insert } = tenirLaTranche(get, set);
+  if (applique.length) get().ecrireAuJournal([...applique]);
+  for (const etape of insert) pushStep(set, etape, accueilDuMonde);
 }
 
 /** Le vent emporte l'appareil, à la part d'un vent arrière de sa force. EER 014 l.29 */
@@ -715,14 +727,8 @@ export function changerDAltitude(get: Get, set: Set, coque: Combatant, membres: 
 
 const estEcrase = ({ travelPlan, catalogue }: ReturnType<Get>): boolean => !!travelPlan?.vehicle && isOutOfAction(travelPlan.vehicle, catalogue);
 
-/** Le trajet d'un appareil écrasé s'arrête : le groupe gagne à pied le lieu le plus proche. EER 014 l.109 */
-function arreterLeVol(get: Get, set: Set): void {
-  const lieu = shorePlace(get);
-  set({ travelPlan: null });
-  if (checkPartyWiped(get, set)) return;
-  get().ecrireAuJournal([entreeDeJalon({ flux: 'voyage', moment: 'ecrasement', lieu: lieu ? designeLeLieu(get().worldMap, lieu.id) : null })]);
-  if (lieu) arriverAuLieu(get, set, lieu);
-}
+/** EER 014 l.109 */
+const arreterLeVol = (get: Get, set: Set): void => cloreLeTrajetPerdu(get, set, (lieu) => ({ flux: 'voyage', moment: 'ecrasement', lieu }));
 
 // ── Clôture du jour ──────────────────────────────────────────────────────────────────────────────
 
@@ -754,7 +760,8 @@ export function continueAirDayAfterCascade(get: Get, set: Set, done?: PendingCas
   continueAirDayAfterHealth(get, set);
 }
 
-/** Reprise après les Tests de santé du trajet (`airHealth`), dont la cascade close `done` verse ses lignes au jour. */
+/** Reprise après les Tests de santé du trajet (`airHealth`), dont la cascade close `done` verse ses lignes au jour ; avant la
+ *  halte, le groupe répare l'appareil. EER 014 l.115 ; DPG 28 l.25 */
 export function continueAirDayAfterHealth(get: Get, set: Set, done?: PendingCascade): void {
   const plan = get().travelPlan;
   const fige = plan?.air?.pendingFinish;
@@ -765,6 +772,11 @@ export function continueAirDayAfterHealth(get: Get, set: Set, done?: PendingCasc
   patchVol(get, set, { pendingFinish: undefined });
   if (estEcrase(get())) return arreterLeVol(get, set);
   if (estArrive(plan)) return accosterLeTrajet(get, set, trajet.to, [jour], 'air');
+  const choix = done?.participants.some((e) => e.kind === 'choixDeReparation') ? undefined : etapeDuChoixDeReparation(get);
+  if (choix) {
+    patchVol(get, set, { pendingFinish: jour });
+    return void jouerLaJournee(get, set, [choix], { title: t('step.reparation'), purpose: 'airHealth' }, traverseeCommandee(get()));
+  }
   if (plan.air.altitude > 0) return openSeaHalt(get, set, jour);
   ouvrirLeRepos(get, set, { places: { ...placesOfKind('camp'), bord: true }, lieu: routeLieu(plan), travelHalt: true, travelDay: jour });
 }
@@ -830,13 +842,7 @@ export const TABLES = {
     volTempete: (get, set, step) => (step.chosen === 'fuir' ? fuir(get, set) : step.chosen === 'tenir' ? tenirLAir(get, set) : sePoser(get, set, 'dansLaTempete')),
     volTenirLAir: (get, set, step) => (step.result ? apresAvoirTenu(get, set, step) : undefined),
     /** EER 014 l.29 ; DPG 29 l.21 */
-    altitudePerdue: (get, set, step) => {
-      if (step.meta?.critiquesDeNavire) return CRITIQUES.appliers.deDuCritiqueDeNavire(get, set, step);
-      const pieds = step.de?.result?.total;
-      if (pieds === undefined) return;
-      const perte = perdreDeLAltitude(get, set, coqueDuVol(get()), pieds);
-      return estEcrase(get()) ? { applique: perte } : direPuis(perte, voler(get, set));
-    },
+    altitudePerdue: (get, set, step) => CRITIQUES.appliers.deDuCritiqueDeNavire(get, set, step),
     /** DPG 29 l.21, l.58 */
     volEnBataille: (get, set, step) => {
       const { battle } = get();
@@ -852,4 +858,5 @@ export const TABLES = {
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   famillesTirables: [tablesDuVent],
+  clotures: { poursuivreLeVol },
 } satisfies FragmentDeTables;

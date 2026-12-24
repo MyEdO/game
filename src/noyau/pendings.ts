@@ -1828,6 +1828,8 @@ export type Cloture =
   | { verbe: 'terminerLInterlude'; suite: import('./interludeFlow').SuiteDuReposDInterlude }
   /** La fin de la Panne de Vapeur `panneId` que seul un Critique de coque faisait attendre (`seaVoyageFlow.ts`). MDG 12 l.349-352 */
   | { verbe: 'cloreLaPanne'; panneId: string }
+  /** La tranche de vol que les Critiques d'un « Tenir l'air » raté ont suspendue (`airVoyageFlow.ts`). EER 014 l.29 */
+  | { verbe: 'poursuivreLeVol' }
   /** L'eau, l'horloge et l'accostage de la traversée rapide, après son palier (`seaVoyageFlow.ts`). MDG 15 l.21-37 */
   | { verbe: 'acheverLeVoyageRapide' }
   /** La nuit en mer après les dés de l'infestation (`seaVoyageFlow.ts`). MDG 15 l.160-161 */
@@ -2008,6 +2010,7 @@ export interface CascadeStepMeta {
     | Extract<Effect, { type: 'engendrer' }>
     | import('./critiqueDeNavire').FileDeCritiques
     | import('./incendieDeCoque').Incendie
+    | import('./combatArea').SouffleDeCoque
     | Flow
     | FileDeFrappes['frappes'][number]
     | FreeAttackFreeze
@@ -2015,6 +2018,7 @@ export interface CascadeStepMeta {
     | import('./gainDesRevenus').GainATirer
     | readonly import('./etatsDesLieux').FretDuPrix[]
     | GameOp[]
+    | import('./reparationEnRoute').GesteDeReparation
     | IdentitesDuChoix
     | IssueDeTest
     | import('../engine/rest').JourneeVecue
@@ -2118,6 +2122,10 @@ export interface CascadeStepMeta {
   critiquesDeNavire?: import('./critiqueDeNavire').FileDeCritiques;
   /** Le feu dont l'étape tire un dé. MDG 13 l.590-601 */
   incendie?: import('./incendieDeCoque').Incendie;
+  /** Ce que répare le Test de l'étape. EER 014 l.115 ; DPG 28 l.25 */
+  reparation?: import('./reparationEnRoute').GesteDeReparation;
+  /** L'Explosion que les Tests de l'étape évitent. EER 014 l.85 */
+  souffleDeCoque?: import('./combatArea').SouffleDeCoque;
   /** L'exposition que le d100 de l'étape décide. LDB 66 l.5 ; ACE 04 l.247 */
   expositionDue?: import('./contagion').ContagionSpec;
   /** LDB 47 l.509 ; LDB 51 l.17 */

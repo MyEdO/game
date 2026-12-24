@@ -149,7 +149,8 @@
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "grantGroups": null,
-        "typeDeDegats": null
+        "typeDeDegats": null,
+        "surUneCoque": null
       }
     ]
   },
@@ -250,6 +251,7 @@
         "retireAvec": null,
         "grantGroups": null,
         "typeDeDegats": null,
+        "surUneCoque": null,
         "blessureRetenueParPion": null
       },
       {
@@ -326,7 +328,8 @@
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "grantGroups": null,
-        "typeDeDegats": null
+        "typeDeDegats": null,
+        "surUneCoque": null
       }
     ]
   },
@@ -499,7 +502,8 @@
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "grantGroups": null,
-        "typeDeDegats": null
+        "typeDeDegats": null,
+        "surUneCoque": null
       }
     ]
   },
@@ -813,7 +817,8 @@
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "grantGroups": null,
-        "typeDeDegats": null
+        "typeDeDegats": null,
+        "surUneCoque": null
       }
     ]
   },
@@ -933,7 +938,8 @@
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "grantGroups": null,
-        "typeDeDegats": null
+        "typeDeDegats": null,
+        "surUneCoque": null
       }
     ]
   },
@@ -1225,7 +1231,8 @@
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "grantGroups": null,
-        "typeDeDegats": null
+        "typeDeDegats": null,
+        "surUneCoque": null
       }
     ]
   },
@@ -1257,6 +1264,9 @@
     ],
     "typeDeDegats": {
       "id": "feu"
+    },
+    "surUneCoque": {
+      "id": "en-flammes-navire"
     },
     "effects": [
       {
@@ -1408,6 +1418,9 @@
         ],
         "typeDeDegats": {
           "id": "feu"
+        },
+        "surUneCoque": {
+          "id": "en-flammes-navire"
         }
       }
     ]
@@ -1499,7 +1512,8 @@
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "grantGroups": null,
-        "typeDeDegats": null
+        "typeDeDegats": null,
+        "surUneCoque": null
       }
     ]
   },
@@ -1657,6 +1671,7 @@
         "heuresParDefaut": null,
         "grantGroups": null,
         "typeDeDegats": null,
+        "surUneCoque": null,
         "blessureRetenueParPion": null
       },
       {
@@ -1735,6 +1750,7 @@
         "heuresParDefaut": null,
         "grantGroups": null,
         "typeDeDegats": null,
+        "surUneCoque": null,
         "blessureRetenueParPion": null
       }
     ]
@@ -1849,7 +1865,8 @@
         "revientSiSaCauseTient": true,
         "retireAvec": null,
         "grantGroups": null,
-        "typeDeDegats": null
+        "typeDeDegats": null,
+        "surUneCoque": null
       }
     ]
   },
@@ -2150,7 +2167,8 @@
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "grantGroups": null,
-        "typeDeDegats": null
+        "typeDeDegats": null,
+        "surUneCoque": null
       }
     ]
   },
@@ -2323,7 +2341,8 @@
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "grantGroups": null,
-        "typeDeDegats": null
+        "typeDeDegats": null,
+        "surUneCoque": null
       }
     ]
   },
@@ -2911,7 +2930,8 @@
         "revientSiSaCauseTient": null,
         "retireAvec": null,
         "grantGroups": null,
-        "typeDeDegats": null
+        "typeDeDegats": null,
+        "surUneCoque": null
       }
     ]
   },

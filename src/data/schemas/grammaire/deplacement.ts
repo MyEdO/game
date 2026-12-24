@@ -21,6 +21,12 @@ export const stationDuVehiculeSchema = structureDuDomaine(nommerChamps(z.strictO
   nombre: z.number().int().positive().optional(),
 }), { station: { label: 'station' }, nombre: { label: 'nombre de places' } }), { raison: 'les stations à bord d’un véhicule du catalogue', ticket: 7491 });
 
+/** Ce qu'un véhicule garde à bord, à l'état neuf. EER 014 l.79, l.115 */
+export const materielDuVehiculeSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  objet: ref('trapping'),
+  nombre: z.number().int().positive(),
+}), { objet: { label: 'objet' }, nombre: { label: 'nombre' } }), { raison: 'le matériel de bord d’un véhicule du catalogue', ticket: 7421 });
+
 /** La propulsion qu'une Amélioration ajoute au bateau. MDG 12 l.311 ; MSRC 12 l.255 */
 export const propulsionApporteeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   propulsion: ref('propulsion'),
@@ -134,6 +140,11 @@ export const ecrasementSchema = structureDuDomaine(nommerChamps(z.strictObject({
   source: { label: 'Source' },
   maison: { label: 'Arbitrage maison' },
 }), { raison: 'l’écrasement d’un aéronef', ticket: 7421 });
+
+/** Les Rounds de fuite que coûte une brèche ouverte hors bataille. EER 014 l.66 */
+export const brecheHorsBatailleSchema = structureDuDomaine(nommerChamps(z.strictObject({ rounds: z.number().int().positive(), source: sourceRefSchema, maison: maisonSchema }), {
+  rounds: { label: 'Rounds de fuite' }, source: { label: 'Source' }, maison: { label: 'Arbitrage maison' },
+}), { raison: 'la cale percée hors bataille', ticket: 7421 });
 
 /** Ce que coûte un décollage ou un atterrissage raté. DPG 29 l.21 */
 export const volRateSchema = structureDuDomaine(nommerChamps(z.strictObject({

@@ -76,6 +76,7 @@ import {
   type LecturesDuRaffinement,
 } from '../grammaire/ref';
 import { fabricationSchema } from '../grammaire/fabrication';
+import { extinctionSchema } from '../grammaire/localisation';
 import { outillageSchema } from '../grammaire/outillage';
 import { DECLARABLE_PAR_UN_PORTEUR, INSTANCIABLE_PAR_ID, RACINE_D_APPARENCE } from '../grammaire/sousListes';
 
@@ -372,6 +373,8 @@ const doc = document(
     /** LDB 23 l.76 ; LDB 69 l.5-30 ; CRB 093 l.5-34 */
     outillage: outillageSchema.optional(),
     fabrication: fabricationSchema.optional(),
+    /** EER 014 l.79 */
+    extinction: extinctionSchema.optional(),
   },
   {
     ...metaDesChamps(profilDArmeDeCatalogueSchema, { exigees: true }),
@@ -488,6 +491,7 @@ const doc = document(
     lecture: { label: 'Lecture du Sort', hint: 'Le Test qui lance le Sort que l’objet porte, ou aucun ; le Sort lancé détruit l’objet, ou dépense sa recharge' },
     ecriture: { label: 'Écriture en cours de partie', hint: 'Le Test étendu qui prépare l’objet ; lancer ensuite son Sort l’y inscrit' },
     outillage: { label: 'Outillage', hint: 'Les outils ou l’atelier qu’exige la fabrication d’un ouvrage, et les Métiers qu’ils servent' },
+    extinction: { label: 'Éteint un feu de coque', hint: 'Le Test qui l’emploie à bord, ce qu’il ôte à l’intensité et ses usages, comptés sur réussite' },
     fabrication: { label: 'Fabrication', hint: 'Ce que l’objet demande à qui le fait : composant essentiel, Métiers, DR, objet ordinaire' },
     remplace: {
       label: 'Types d’armure remplacés',

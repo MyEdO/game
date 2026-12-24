@@ -77,6 +77,7 @@ import type { RiverWindDirId } from '../data/schemas/defs/river-navigation';
 import { type Combatant, type ContexteDeTest, type Difficulty, type NavalTraitRef, type VehicleData } from '../engine/types';
 import { accueilDuMonde, jouerLaJournee, pushStep, type CascadeApplier, type TableStepDef } from './cascade';
 import { checkPartyWiped } from './partyWipe';
+import { cloreLeTrajetPerdu } from './shipwreck';
 import {
   composeRollLabel,
   idDansLaSequence,
@@ -124,6 +125,7 @@ import {
   entreeDeSansObjet,
   type EntreeDuJournal,
   type SourceDuFait,
+  type JalonDeFlux,
 } from '../engine/journal';
 import { type Applique } from '../engine/faits';
 
@@ -577,7 +579,7 @@ export function continueRiverDayAfterExposure(get: Get, set: Set, done?: Pending
   }
 
   set({ travelPlan: { ...plan, river: { ...river, pendingFinish: undefined } } });
-  if (aCoule(get)) return cloreLeNaufrage(get, set);
+  if (aCoule(get)) return cloreLeTrajetPerdu(get, set, naufrage);
   if (plan.km - plan.kmDone < 1e-9) { accosterLeTrajet(get, set, to, [jour], 'fleuve'); return; }
 
   // MDG 03 l.71
@@ -799,10 +801,7 @@ function applyEchouageSteps(get: Get, set: Set, idPrefix: string, j: EntreeDuJou
   return st ? [st] : [];
 }
 
-function cloreLeNaufrage(get: Get, set: Set): void {
-  set({ travelPlan: null });
-  log(get, set, [entreeDeJalon({ flux: 'voyage', moment: 'naufrage' })]);
-}
+const naufrage = (): JalonDeFlux => ({ flux: 'voyage', moment: 'naufrage' });
 
 /** LDB 20 l.206 ; MDG 14 l.208 */
 function finishRiverDay(get: Get, set: Set, jour: TravelRecapDay): void {
@@ -812,7 +811,7 @@ function finishRiverDay(get: Get, set: Set, jour: TravelRecapDay): void {
   // Naufrage : voyage perdu.
   if (aCoule(get)) {
     const steps = avancerLeTrajet(get, set, MINUTES_PER_DAY, 'naufrage');
-    if (!steps.length) return cloreLeNaufrage(get, set);
+    if (!steps.length) return cloreLeTrajetPerdu(get, set, naufrage);
     set({ travelPlan: { ...get().travelPlan!, river: { ...river, pendingFinish: { etape: 'contagion', jour } } } });
     jouerLaJournee(get, set, steps, { title: t('fleuve.titreDeLaJournee'), purpose: 'riverExposure' }, traverseeCommandee(get()));
     return;

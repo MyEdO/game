@@ -71,7 +71,9 @@ import { TABLES as objetsEnCombat } from './combat/objetsEnCombat';
 import { jouerLOccupant } from './combat/occupant';
 import { TABLES as deroute } from './deroute';
 import { TABLES as ecrasement } from './ecrasement';
+import { TABLES as combatArea } from './combatArea';
 import { TABLES as incendieDeCoque } from './incendieDeCoque';
+import { TABLES as reparationEnRoute } from './reparationEnRoute';
 import { TABLES as integrite } from './integrite';
 import { TABLES as grappins } from './grappins';
 import { TABLES as navireOps } from './navireOps';
@@ -147,7 +149,9 @@ function assembler() {
     instructionDeDestinee.appliers,
     integrite.appliers,
     ecrasement.appliers,
+    combatArea.appliers,
     incendieDeCoque.appliers,
+    reparationEnRoute.appliers,
     interludeFlow.appliers,
     intrigueFlow.appliers,
     jaugesALaPorte.appliers,
@@ -193,6 +197,7 @@ function assembler() {
     ventVariable.appliers,
   );
   const clotures = disjointes('clotures',
+    airVoyageFlow.clotures,
     combatEffects.clotures,
     combatFlow.clotures,
     combatManeuvers.clotures,

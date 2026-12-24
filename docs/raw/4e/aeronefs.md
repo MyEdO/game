@@ -134,6 +134,11 @@ Raté, le ballon subit un Coup Critique à une Localisation tirée, et perd **2d
 fonce dans la direction du vent jusqu'à ce que celui-ci faiblisse (EER 014 l.29). Continuer dans ce vent brûle 1 Enc de charbon
 par Round (EER 014 l.43).
 
+> « En cas d'échec, faites un jet dans le tableau de Localisation des Dégâts du ballon et appliquez un Coup Critique à la Localisation en question. Le dirigeable perd aussi 2d10 x 30 centimètres d'altitude. » — EER 014 l.29
+
+**Lecture du jeu** (maison, révisable, #7421). La Localisation se tire dans la colonne du côté d'où souffle le vent : Avant de face,
+Côté de côté, Arrière de l'arrière. Le Critique et le Test raté ne coûtent qu'une perte d'altitude à eux deux.
+
 **Implémente :** [État calculé](../implemente.generated.md#4eaeronefsvent-tres-fort-de-cote-ou-de-face)
 
 ---
@@ -222,7 +227,10 @@ DPG ajoute à tout Critique contre un appareil en vol une perte soudaine d'altit
 > « A Critical hit against a flying vehicle results in a sudden loss of altitude — startling and nauseating the crew at best, triggering a crash with nearby terrain at worst. » — DPG 29 l.21
 
 **Lecture du jeu** (maison, révisable, #7421). La perte est celle de la tempête, 2d10 pieds (EER 014 l.29). L'altitude maximum
-baissée par un Critique du ballon ramène aussitôt l'appareil qui la dépasse ; le quatrième le pose, sans autre perte.
+baissée par un Critique du ballon ramène aussitôt l'appareil qui la dépasse ; le quatrième le pose, sans autre perte. Hors
+bataille, une brèche coûte dix Rounds de fuite, 10 Enc par Critique, une seule fois : l'équipage déplace la charge.
+L'*Explosion* ne prend que le Pont : qui tient cette station Teste l'Esquive ou subit la touche ; un coup porté ailleurs ne prend
+personne dans son souffle (EER 014 l.85), là où la règle générale prend tous ceux du rayon (LDB 62 l.254).
 
 **Implémente :** [État calculé](../implemente.generated.md#4eaeronefscritiques-d-un-dirigeable)
 
@@ -250,7 +258,12 @@ bidons d'eau, Test de **Métier (Ingénieur) Accessible (+20)**, −2d10, un usa
 **Lecture du jeu** (maison, révisable, #7421). Un feu du ballon se répand au pont, à 1d10 États. Un feu qui devrait gagner une
 partie déjà en flammes s'attise de 1d10 (MDG 13 l.601), sauf du pont à la coque, où l'État s'ajoute (EER 014 l.95). La bataille
 finie, le feu se joue encore au même rythme tant qu'un membre du groupe est debout à bord et qu'il reste des Blessures à
-l'appareil ; puis il est éteint.
+l'appareil ; puis il est éteint. Un feu né d'un Critique du voyage se joue de même, avant que le trajet reprenne.
+
+Un coup qui pose *En flammes* sur l'appareil allume un foyer à l'emplacement touché, d'autant d'États que de Blessures infligées : à la
+coque s'il y a du charbon en cale (supposé chez l'ennemi), au ballon s'il a déjà un Critique, au pont toujours, au moteur jamais.
+Éteindre coûte une Action, l'ascension du ballon comprise ; un échec n'use ni bidon ni bâche ; le matériel suit l'appareil et se
+remplace là où l'on commerce. Hors du Round de bataille, chaque héros à bord a ce geste avant que la coque brûle.
 
 **Implémente :** [État calculé](../implemente.generated.md#4eaeronefsincendie-a-bord-d-un-dirigeable)
 
@@ -276,13 +289,31 @@ abattu se bat au sol. En voyage, le groupe perd son appareil et sa cale, et gagn
 
 ## Réparer un aéronef
 
-**Source :** EER 014 l.115 · DPG 28 l.25
+**Source :** EER 014 l.115 · DPG 28 l.25 · EDOC 07 l.351-355
 
 > « Les effets d'un Coup Critique peuvent être atténués si quelqu'un qui dispose des bons outils passe 15 minutes à réparer et réussit un Test de **Métier (Ingénieur) Difficile (–20)**. Le vaisseau contient assez de matériaux pour trois réparations maximum. » — EER 014 l.115
 
 DPG, pour tout véhicule de son chapitre : une réparation de fortune, jusqu'à la fin de l'aventure :
 
 > « This is a **Difficult (−10) Trade (Engineering)** Test (or other relevant Trade Specialisation) to restore 1d10+SL Wounds to the vehicle, or undo the effects of a Critical. » — DPG 28 l.25
+
+> « These problems return at the end of the adventure. » — DPG 28 l.25
+
+Une réparation durable veut un atelier et des gens du métier :
+
+> « Lasting repairs to a vehicle require specialist facilities and a team of professionals » — DPG 28 l.25
+
+> « Les Dégâts causés à un véhicule peuvent être réparés de façon permanente en réussissant un Test de Compétence **Métier**, à condition que les matériaux, les outils et les installations de travail soient disponibles. » — EDOC 07 l.351
+
+> « Chaque réparation prend une heure et restaure (1d10 + DR) points de Dégâts. » — EDOC 07 l.353
+
+**Lecture du jeu** (maison, révisable, #7421). Le groupe répare hors bataille, avant la halte d'un jour de vol, en l'air ou au sol,
+et là où l'appareil est posé. Il faut les outils professionnels de l'Ingénieur sur celui qui jette. Un essai prend 15 minutes, réussi ou
+non, de fortune aussi. Chaque dirigeable porte trois lots de matériaux ; seule une réussite en use un, et les lots se rachètent où
+l'on commerce. Un gyrocoptère n'en porte pas : il ne se répare que de fortune. Ce qui est rafistolé reste au registre sans effet, et revient
+à l'ouverture de l'intermède suivant. Pour de bon, l'appareil se répare là où il est posé, dans une ville au moins qui commerce : un
+artisan à 65 prend 1 CO par Blessure, ou le groupe s'y met à l'atelier, sans payer. Le Test est de Métier (Ingénieur), l'heure passe qu'il
+réussisse ou non, et une réussite répare aussi les Critiques. Ce qui était rafistolé s'y répare et ne revient plus.
 
 **Implémente :** [État calculé](../implemente.generated.md#4eaeronefsreparer-un-aeronef)
 

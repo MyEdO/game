@@ -106,6 +106,15 @@
     "facteurDeCarburant": 2,
     "maison": "EER 014 l.43 fait brûler 1 Enc par Round à qui continue dans un vent Très fort de côté ou contraire : à l’échelle d’une tranche de voyage, la consommation double. DPG 29 l.21 ôte de l’altitude à chaque Critique reçu en vol, sans chiffre : la même perte de 2d10 pieds, en bataille comme en voyage. #7421"
   },
+  "brecheHorsBataille": {
+    "rounds": 10,
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 38,
+      "note": "EER 014 l.66"
+    },
+    "maison": "EER 014 l.66 vide la cale d’1 Enc par Round et par Coup Critique, sans dire quand la fuite cesse : hors bataille, dix Rounds, donc 10 Enc par Critique, une seule fois, le temps que l’équipage déplace la charge. #7421"
+  },
   "ecrasement": {
     "altitudeAuPlus": 65,
     "difficulty": "intermediaire",

@@ -41255,5 +41255,116 @@
         }
       ]
     }
+  },
+  {
+    "id": "bidon-d-eau-pressurise",
+    "type": "trappings",
+    "label": "Bidon d’eau pressurisé",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "outils-et-necessaires"
+    },
+    "enc": 2,
+    "availability": "exotique",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 1,
+      "silver": 0,
+      "brass": 0
+    },
+    "extinction": {
+      "skill": {
+        "id": "metier",
+        "spec": "ingenieur"
+      },
+      "difficulty": "accessible",
+      "retire": {
+        "dice": {
+          "n": 2,
+          "sides": 10
+        }
+      },
+      "usages": 1
+    },
+    "maison": "EER 014 l.79 n’imprime ni prix, ni Encombrement, ni Disponibilité : 1 CO, 2 Enc, exotique. #7421",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 38,
+      "note": "EER 014 l.79"
+    }
+  },
+  {
+    "id": "bache-humide",
+    "type": "trappings",
+    "label": "Bâche humide",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "outils-et-necessaires"
+    },
+    "enc": 2,
+    "availability": "exotique",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 16,
+      "brass": 0
+    },
+    "extinction": {
+      "skill": {
+        "id": "athletisme"
+      },
+      "difficulty": "complexe",
+      "retire": {
+        "dice": {
+          "n": 1,
+          "sides": 10
+        }
+      },
+      "usages": 3
+    },
+    "maison": "EER 014 l.79 n’imprime ni prix, ni Encombrement, ni Disponibilité : le double d’une bâche de toile (LDB 64) pour son revêtement imperméable, 2 Enc, exotique. #7421",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 38,
+      "note": "EER 014 l.79"
+    }
+  },
+  {
+    "id": "lot-de-materiaux-d-aeronef",
+    "type": "trappings",
+    "label": "Lot de matériaux d’aéronef",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "outils-et-necessaires"
+    },
+    "enc": 10,
+    "availability": "exotique",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 5,
+      "silver": 0,
+      "brass": 0
+    },
+    "maison": "EER 014 l.115 dit que le vaisseau porte de quoi faire trois réparations, sans prix, Encombrement ni Disponibilité : un lot par réparation, 5 CO, 10 Enc, exotique. #7421",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 39,
+      "note": "EER 014 l.115"
+    }
   }
 ]

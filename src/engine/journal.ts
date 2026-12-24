@@ -722,11 +722,12 @@ export type RaisonDuRefus =
   | { motif: 'milieuDejaCherche' }
   | { motif: 'roleSansSolde' | 'aucunABord' | 'roleHorsDuProfil'; role: { id: string } }
   | { motif: 'vivreHorsVente'; vivre: { id: string } }
+  | { motif: 'sansMaterielDeBord'; objet: { id: string } }
   | { motif: 'aucunMarinAEntrainer' | 'navireSansEncLibre' | 'entretienSansUsure' | 'entretienMatATerre' | 'entretienTravauxCaducs'
       | 'entretienVoileSansEquipage' | 'testDeReparationManque' }
   | { motif: 'entretienSansPieces' | 'entretienSansMateriaux' | 'sansPiecesDetachees'; enc: number }
   | { motif: 'activitesDuGroupeManquantes'; total: number; n: number }
-  | { motif: 'aucunNavireEnEtat' | 'immobile' | 'plafondNul' | 'navireSansCoque' | 'hullIntact' | 'hullClean' | 'sansReparateurEnMer' | 'sansCaleSeche'
+  | { motif: 'aucunNavireEnEtat' | 'immobile' | 'plafondNul' | 'navireSansCoque' | 'hullIntact' | 'hullClean' | 'sansReparateurEnMer' | 'sansCaleSeche' | 'sansAtelierDAppareil'
       | 'reparationEnCours' | 'upgradeNotFound' | 'paieHorsBourse' }
   | { motif: 'caleSurchargee'; pct: number }
   | { motif: 'equipageSousLeMinimum'; n: number; minimum: number }
@@ -1144,6 +1145,8 @@ export type GesteJoue =
   | { verbe: 'deblayer'; obstacle: CodexTarget }
   /** `critique` : la note du Critique de navire réparé ; `pieces` et `bois`, l'Enc consommé. MDG 15 l.306 */
   | { verbe: 'reparerLeCritique'; critique: PlayerText; pieces: number; bois: number }
+  /** `materiel` : la pièce du matériel de bord usée et ce qu'il en reste ; absent, la réparation est de fortune. EER 014 l.115 ; DPG 28 l.25 */
+  | { verbe: 'remettreEnEtat'; critique: PlayerText; materiel?: { objet: { id: string }; restants: number } }
   | { verbe: 'poursuite'; choix: 'faireFace' | 'abandonner' | 'ignorer' | 'affronter'; camp: 'groupe' | 'adversaires'; retardataire: Designe }
   /** LDB 15 l.117 */
   | { verbe: 'gener'; cible: Designe; dr: number }

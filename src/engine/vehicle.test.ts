@@ -1,9 +1,7 @@
-import { JET_DE_TEST } from './tests.testkit';
 import { describe, it, expect } from 'vitest';
 import type { RNG } from './dice';
 import {
   vehicleCombatant,
-  repairVehicleAttempt,
   forcedPaceBeastCheck,
   ligneAllureForcee,
 } from './vehicle';
@@ -46,43 +44,6 @@ describe('véhicule-à-coque (Combatant à PV)', () => {
   it('sans facette hull → pas de coque (transport sans entité à PV)', () => {
     const transport = { ...voiture, hull: undefined }; // entrée éditable sans `hull` (LDB 306)
     expect(vehicleCombatant(transport, undefined, undefined, cat)).toBeUndefined();
-  });
-});
-
-describe('réparation terrestre d’un véhicule (EDOC 07 l.349-353)', () => {
-  it('matériaux/outils/installations réunis + Test réussi → (1d10 + DR) points rendus en 1 heure', () => {
-    // Métier 50, jet 31 → réussite à +2 DR ; puis 1d10 = 6 → 8 points.
-    const r = repairVehicleAttempt({ jet: JET_DE_TEST, valeurMetier: 50, degatsSubis: 20, materiaux: true, outils: true, installations: true, rng: script(31, 6) });
-    expect(r.possible).toBe(true);
-    expect(r.test?.sl).toBe(2);
-    expect(r.restaure).toBe(8);
-    expect(r.heures).toBe(1);
-    expect(r.degatsRestants).toBe(12);
-  });
-
-  it('la restauration est bornée par les Dégâts réellement subis', () => {
-    const r = repairVehicleAttempt({ jet: JET_DE_TEST, valeurMetier: 50, degatsSubis: 3, materiaux: true, outils: true, installations: true, rng: script(31, 6) });
-    expect(r.restaure).toBe(3);
-    expect(r.degatsRestants).toBe(0);
-  });
-
-  it('Test raté : l’heure est consommée (MAISON — l.353 attache l’heure à « chaque réparation »), aucun point rendu', () => {
-    const r = repairVehicleAttempt({ jet: JET_DE_TEST, valeurMetier: 50, degatsSubis: 20, materiaux: true, outils: true, installations: true, rng: script(71) });
-    expect(r.test?.success).toBe(false);
-    expect(r.restaure).toBe(0);
-    expect(r.heures).toBe(1);
-    expect(r.degatsRestants).toBe(20);
-  });
-
-  it('une seule des trois conditions matérielles manquante → aucun jet, aucune heure', () => {
-    for (const manque of ['materiaux', 'outils', 'installations'] as const) {
-      const p = { jet: JET_DE_TEST, valeurMetier: 50, degatsSubis: 20, materiaux: true, outils: true, installations: true, rng: script() };
-      const r = repairVehicleAttempt({ ...p, [manque]: false });
-      expect(r.possible, manque).toBe(false);
-      expect(r.test, manque).toBeUndefined();
-      expect(r.heures, manque).toBe(0);
-      expect(r.degatsRestants, manque).toBe(20);
-    }
   });
 });
 

@@ -94,10 +94,26 @@ export interface ShipCriticalResolved {
 /** La marque d'un Critique de voilure sous voile improvisée, après l'id de sa rangée. MDG 13 l.718 */
 const VOILE_IMPROVISEE = '/voile-improvisee';
 
+/** La marque d'un Critique rafistolé, après sa clé : il reste au registre, sans effet. DPG 28 l.25 */
+const RAFISTOLE = '/rafistole';
+
+/** Le Critique `cle` est-il rafistolé ? DPG 28 l.25 */
+export const estRafistole = (cle: string): boolean => cle.endsWith(RAFISTOLE);
+
+/** Le Critique `cle` rafistolé. DPG 28 l.25 */
+export const rafistoler = (cle: string): string => `${cle}${RAFISTOLE}`;
+
+/** Le Critique `cle` revenu, la marque ôtée. DPG 28 l.25 */
+export const defaireLeRafistolage = (cle: string): string => (estRafistole(cle) ? cle.slice(0, -RAFISTOLE.length) : cle);
+
+/** Ceux des Critiques `cles` qui font effet. DPG 28 l.25 */
+export const critiquesEnVigueur = (cles: readonly string[] | undefined): string[] => (cles ?? []).filter((cle) => !estRafistole(cle));
+
 /** La rangée d'un Critique mémorisé (`Combatant.critEntriesSuffered`), sa localisation, et la voile improvisée. */
 export function entreeDuCritiqueDeNavire(cle: string, cat: Catalogue): { entree: ShipCritEntry; localisation: string; improvisee: boolean } {
-  const improvisee = cle.endsWith(VOILE_IMPROVISEE);
-  const id = improvisee ? cle.slice(0, -VOILE_IMPROVISEE.length) : cle;
+  const tenue = defaireLeRafistolage(cle);
+  const improvisee = tenue.endsWith(VOILE_IMPROVISEE);
+  const id = improvisee ? tenue.slice(0, -VOILE_IMPROVISEE.length) : tenue;
   const { document, rangee } = garanti(rangeesDeCritiqueDeCoque(cat).find((r) => r.rangee.id === id), id, 'rangée de Critique de coque');
   return { entree: rangee, localisation: document.localisation.id, improvisee };
 }
@@ -107,7 +123,7 @@ export function noteDuCritiqueDeNavire(cle: string, cat: Catalogue = catalogueDu
 }
 
 export function opsDuCritiqueDeNavire(cle: string, cat: Catalogue = catalogueDuProcessus()): readonly GameOp[] {
-  return entreeDuCritiqueDeNavire(cle, cat).entree.ops ?? [];
+  return estRafistole(cle) ? [] : entreeDuCritiqueDeNavire(cle, cat).entree.ops ?? [];
 }
 
 /** MDG 13 l.655-699 */
@@ -146,7 +162,7 @@ interface AvarieDePropulsion { bloque: boolean; arret: string | null; mMod: numb
 
 /** Ceux des Critiques `cles` qui frappent une Localisation de `propulsion`. */
 const critiquesDeLaPropulsion = (propulsion: PropulsionDuNavire['propulsion'], cles: readonly string[] | undefined, cat: Catalogue): string[] =>
-  (cles ?? []).filter((cle) => propulsion.localisations.some((l) => l === entreeDuCritiqueDeNavire(cle, cat).localisation));
+  critiquesEnVigueur(cles).filter((cle) => propulsion.localisations.some((l) => l === entreeDuCritiqueDeNavire(cle, cat).localisation));
 
 /** L'avarie de `propulsion` sous les Critiques `cles` (`critiquesDeLaPropulsion`).
  *  MDG 13 l.710-718, l.751-756 */
@@ -217,7 +233,7 @@ export const encPerduParRound = (cles: readonly string[] | undefined, cat: Catal
 
 /** Les ops passives des Critiques `cles`. */
 const passifsDesCritiques = (cles: readonly string[] | undefined, cat: Catalogue): OpPassive[] =>
-  (cles ?? []).flatMap((cle) => entreeDuCritiqueDeNavire(cle, cat).entree.passive ?? []);
+  critiquesEnVigueur(cles).flatMap((cle) => entreeDuCritiqueDeNavire(cle, cat).entree.passive ?? []);
 
 /** La rangée que le dé `de` lit dans la table `table` ; `null` : l'effet certain d'une table sans dé.
  *  MDG 13 l.664, l.696 ; MSRC 07 l.72-94 */

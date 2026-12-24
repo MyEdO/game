@@ -2,7 +2,7 @@
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import {
-  baremeDeSurchargeSchema, ecrasementSchema, effetDuVentEnVolSchema, heuresParPiloteSchema, remorquageSchema, reussiteDuPiloteSchema, tempeteEnVolSchema, testDuPiloteSchema, volRateSchema,
+  baremeDeSurchargeSchema, brecheHorsBatailleSchema, ecrasementSchema, effetDuVentEnVolSchema, heuresParPiloteSchema, remorquageSchema, reussiteDuPiloteSchema, tempeteEnVolSchema, testDuPiloteSchema, volRateSchema,
 } from '../grammaire/deplacement';
 import { affinerAvecCatalogues } from '../grammaire/ref';
 import { riverWindDirId } from './river-navigation';
@@ -34,6 +34,7 @@ const doc = document(
     guet: testDuPiloteSchema,
     altitudeDeCroisiere: z.number().positive(),
     tempete: tempeteEnVolSchema,
+    brecheHorsBataille: brecheHorsBatailleSchema,
     ecrasement: ecrasementSchema,
     surcharge: baremeDeSurchargeSchema,
     rate: volRateSchema,
@@ -49,6 +50,7 @@ const doc = document(
     guet: { label: 'Guet du vent', hint: 'Le Test de Perception qui annonce la bascule du vent' },
     altitudeDeCroisiere: { label: 'Altitude de croisière (pieds)' },
     tempete: { label: 'Tempête', hint: 'Ce que coûte un Test raté pour tenir l’air' },
+    brecheHorsBataille: { label: 'Brèche hors bataille', hint: 'Ce que la cale perd, une seule fois, par une brèche ouverte hors bataille' },
     ecrasement: { label: 'Écrasement', hint: 'Une perte d’altitude qui écrase l’appareil, et ce que subissent ceux qu’il porte ou couvre' },
     surcharge: { label: 'Surcharge', hint: 'Paliers de surcharge des aéronefs' },
     rate: { label: 'Décollage ou atterrissage raté', hint: 'Heures perdues et Dégâts de coque' },

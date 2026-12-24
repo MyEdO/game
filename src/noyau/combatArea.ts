@@ -14,8 +14,12 @@
  *  - cible = navire (`estNavire`) : son ÉQUIPAGE EXPOSÉ (`exposedCrew`, même précédent que les Éclats d'un Critique de
  *    coque), car à l'échelle Mer (10 m/case) le disque n'attraperait personne. MDG 13 l.584 ; MDG 12 l.466-472.
  *
+ * La coque dont la table dit le souffle (`tables-de-coque.json › souffle`) y expose une station, qui Teste pour l'éviter :
+ * une bande à la porte transporte la touche. EER 014 l.85-93
+ *
  * APPLIQUE les effets (mute via `loseWounds` + `fireTriggers`) et renvoie les lignes de journal. RNG injecté.
  */
+import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { Get, Set as SetFn } from './flowTypes';
@@ -30,12 +34,27 @@ import { rayonDuDisque } from '../engine/grid';
 import type { Scene } from './monde/scene';
 import { cibleDegagee, makeLosMemo } from './monde/lineOfSight';
 import { loseWounds, isOutOfAction } from '../engine/conditions';
-import type { EntreeDuJournal } from '../engine/journal';
+import { tableDeLaCoque } from '../engine/shipBuild';
+import { findTableEntry, tableOuverte } from '../engine/tables';
+import { t } from '../i18n';
+import { garanti } from '../lib/garanti';
+import { entreeDeConsequencePerdue, type EntreeDuJournal } from '../engine/journal';
 import { exposedCrew } from '../engine/shipCritical';
+import { touchActors } from './combatOrParty';
+import { actorIn } from './monde/combatants';
 import { combatantsWithinRadius, smokeOf } from './monde/combatGeometry';
+import { stationTenue } from './monde/shipPostes';
+import { pushBand } from './rollSeam';
+import { conditionsTenues } from './soldeDuJet';
+import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { emitCombatEvent } from './combatEvents';
 import { faitsDeLArmeAdverse } from './triggeredEffects';
 import type { Pt } from './monde/path';
+
+const SOUFFLE = 'souffleDeCoque';
+
+/** Les genres d'étape que ce module déclare (table `appliers`). */
+export const GENRES_D_ETAPE = [SOUFFLE] as const;
 
 /** Contexte d'une touche à résoudre en aire — commun au tir individuel, à la bordée ET au pilonnage
  *  INDIRECT (« viser une case », AA 10 l.169/171 : mortier/catapulte à arc élevé visent un POINT au sol). */
@@ -53,6 +72,8 @@ export interface AreaHit {
   jet: JetPourToucher;
   /** Localisation de la touche primaire (re-jouée sur les cibles secondaires faute de jet par cible). */
   location: HitLocation;
+  /** L'emplacement de coque touché (`AttackResult.emplacement`). EER 014 l.49 */
+  emplacement?: string;
   /** Distance attaquant→cible en CASES (pour la bande de portée). */
   distanceTiles: number;
   /** Point d'impact CHOISI (pilonnage indirect) : l'aire se centre ICI. Absent → centre = `primaryTarget.pos`
@@ -96,10 +117,17 @@ export function areaTargets(scene: Scene | null, combatants: Combatant[], echell
   };
 }
 
+/** Ce qu'une cible secondaire prend de la touche. */
+type ToucheTransmise = Pick<AreaHit, 'attacker' | 'weapon' | 'jet' | 'location' | 'margin'>;
+
+/** La touche que transporte l'étape `souffleDeCoque`, l'attaquant par son id, et la qualité au nom de laquelle elle blesse.
+ *  EER 014 l.85 */
+export type SouffleDeCoque = Omit<ToucheTransmise, 'attacker'> & Pick<AreaHit, 'damage'> & { attaquantId: string; qualite: string };
+
 /** Applique les Dégâts `damage` à une cible SECONDAIRE, au nom de la qualité `qualite` qui la prend, et propage les États
  *  « infligés par l'arme » (chemin générique `onHit`). Renvoie les faits de la touche + ceux des effets déclenchés. */
 function hitSecondary(
-  get: Get, set: SetFn, hit: AreaHit, victim: Combatant, damage: number, qualite: string,
+  get: Get, set: SetFn, hit: ToucheTransmise, victim: Combatant, damage: number, qualite: string,
 ): EntreeDuJournal[] {
   const cat = get().catalogue;
   const wl = woundsFromHit(hit.weapon, victim, hit.location, damage, -paIgnoresParLaTouche(victim, hit.location, hit.weapon, hit.jet, cat), 0, hit.attacker, cat); // plancher 0 (navire/ricochet)
@@ -114,6 +142,28 @@ function hitSecondary(
     emitCombatEvent('onHitTaken', { get, set, battle: get().battle, self: victim, audience: [victim], location: hit.location, sink: (entree) => lines.push(entree), triggerCtx: { victim: hit.attacker, woundsDealt: wl, margin: hit.margin, location: hit.location, ...faitsDeLArmeAdverse(hit.weapon, get().catalogue)} });
   }
   return lines;
+}
+
+/** L'Explosion `expl` de `hit` sur la `coque` dont la table dit le `souffle` : à l'emplacement exposé, une bande de Tests pour
+ *  qui tient la station, la touche aussitôt pour qui n'est pas en état de Tester ; ailleurs, personne. EER 014 l.85-93 */
+function souffler(
+  get: Get, set: SetFn, hit: AreaHit, coque: Combatant, expl: ResolvedQuality,
+  { localisation, station, test, bandes }: NonNullable<NonNullable<ReturnType<typeof tableDeLaCoque>>['souffle']>,
+): EntreeDuJournal[] {
+  if (hit.emplacement !== localisation.id) return [];
+  const { battle, catalogue } = get();
+  const combatants = battle?.combatants ?? [];
+  const exposes = exposedCrew(combatants).filter((c) => coque.crewIds?.includes(c.id) && stationTenue(combatants, c, catalogue)?.id === station.id);
+  const inertes = exposes.filter((c) => isOutOfAction(c, catalogue));
+  const { attacker, weapon, damage, jet, location, margin } = hit;
+  const { difficulty } = findTableEntry(tableOuverte(bandes), expl.indice ?? 1);
+  pushBand(get, set, (index) => ({
+    id: `${SOUFFLE}-${index}`, kind: SOUFFLE, icon: 'journal/critique', label: t('step.souffleDeCoque'), difficulty,
+    porteurs: exposes.filter((c) => !inertes.includes(c)).map((actor) => ({ actor, ligne: { test, whenHolds: conditionsTenues(get()), combat: { kind: 'test' } } })),
+    stake: combatStakeRef('souffle-a-bord', undefined, catalogue),
+    meta: { differeLaSuite: true, souffleDeCoque: { attaquantId: attacker.id, weapon, damage, jet, location, qualite: expl.id, ...(margin === undefined ? {} : { margin }) } },
+  }));
+  return inertes.flatMap((c) => hitSecondary(get, set, hit, c, damage, expl.id));
 }
 
 /**
@@ -157,10 +207,30 @@ export function resolveWeaponArea(
 
   // ── Explosion : toutes les cibles candidates, sans plafond d'Indice. LDB 62 l.254 ; CRB 086 l.212 ──
   const expl = quals.find((r) => r.caps?.explosion);
-  if (expl) {
+  const souffle = target && tableDeLaCoque(target, cat)?.souffle;
+  if (expl && souffle) lines.push(...souffler(get, set, hit, target, expl, souffle));
+  else if (expl) {
     for (const victim of targetsFor(expl)(hit, cat))
       lines.push(...hitSecondary(get, set, hit, victim, hit.damage, expl.id));
   }
 
   return { lines };
 }
+
+/** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
+export const TABLES = {
+  appliers: {
+    /** EER 014 l.85 */
+    [SOUFFLE]: (get, set, step) => {
+      const { attaquantId, damage, qualite, ...touche } = garanti(step.meta?.souffleDeCoque, step.id, 'touche du souffle');
+      const attacker = actorIn(get(), attaquantId);
+      if (!attacker) return { applique: [entreeDeConsequencePerdue({ libelle: t('step.souffleDeCoque') }, 'cible')] };
+      const applique = (step.participants ?? []).flatMap(({ id, result }) => {
+        const victim = result?.success ? undefined : actorIn(get(), id);
+        return victim && !victim.dead ? hitSecondary(get, set, { ...touche, attacker }, victim, damage, qualite) : [];
+      });
+      set(touchActors(get()));
+      return { applique };
+    },
+  } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
+} satisfies FragmentDeTables;

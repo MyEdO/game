@@ -553,7 +553,7 @@ import type { IdsParEspace } from '../data/schemas/_ids.generated';
 import type { file as fichierDesActions } from '../data/schemas/defs/actions';
 import { exposedCrew, synchroniserLesEtatsNavals } from '../engine/shipCritical';
 import { ouvrirLesCritiques } from './critiqueDeNavire';
-import { brulerApresLaBataille, eteindreLeFeu } from './incendieDeCoque';
+import { brulerHorsDuRound, eteindreLeFeu } from './incendieDeCoque';
 import { endShanty, membreDuBord, monterLesVagues, resolveShipUnits, withCrewActed } from './shipCrew';
 import { beginShipwreck } from './shipwreck';
 import { isInanimate, isStructure, peutLancerLeTest, ramVsNonDoor } from '../engine/structures';
@@ -5012,7 +5012,7 @@ function appliquerLaTouche(
   // dispatcher générique (noyau/triggeredEffects). `location` (Assommante Tête) et `woundsDealt` (Venin
   // sur PB) alimentent les Conditions Flow de gating. LDB 85 l.98, l.278 ; LDB 14 l.159
   const auJournal = (id: string) => (entree: EntreeDuJournal): void => { log.push(ev('etat', entree, id)); };
-  if (toucheNonIgnoree(res)) emitCombatEvent('onHit', { get, set, battle, self: attacker, sink: auJournal(target.id), triggerCtx: { victim: target, weapon, jet: jetPourToucherDe(res), woundsDealt: res.woundsLost, blessuresRecues: res.woundsLost, margin: res.netSL, location: res.location, attackKind: creatureAttackKind(weapon), attackType: weapon.type } });
+  if (toucheNonIgnoree(res)) emitCombatEvent('onHit', { get, set, battle, self: attacker, sink: auJournal(target.id), triggerCtx: { victim: target, weapon, jet: jetPourToucherDe(res), woundsDealt: res.woundsLost, blessuresRecues: res.woundsLost, margin: res.netSL, location: res.location, ...(res.emplacement ? { emplacement: res.emplacement } : {}), attackKind: creatureAttackKind(weapon), attackType: weapon.type } });
   // Le touché réagit à la touche, l'attaquant en `victim`, les faits de son arme à plat. LRCC 23 l.245
   if (toucheNonIgnoree(res)) emitCombatEvent('onHitTaken', { get, set, battle, self: target, audience: [target], location: res.location, sink: auJournal(attacker.id), triggerCtx: { victim: attacker, woundsDealt: res.woundsLost, margin: res.netSL, location: res.location, ...faitsDeLArmeAdverse(weapon, get().catalogue) } });
   // Combat de masse (ADE II 08 l.139/145) : une Scène de COMBAT compte les touches des PJ sur l'ennemi
@@ -5023,7 +5023,7 @@ function appliquerLaTouche(
   // les États « infligés par l'arme » sont propagés par le chemin GÉNÉRIQUE onHit (cf. `hitSecondary`).
   if (battle && res.hit && weapon.type === 'distance' && res.damage != null && attacker.pos && target.pos && !isOutOfAction(target, cat)) {
     const area = resolveWeaponArea(get, set, {
-      attacker, primaryTarget: target, weapon, damage: res.damage, jet: jetPourToucherDe(res), location: res.location ?? 'corps', distanceTiles: distanceDeCombat(get().scene, attacker, target, cat), margin: res.netSL,
+      attacker, primaryTarget: target, weapon, damage: res.damage, jet: jetPourToucherDe(res), location: res.location ?? 'corps', ...(res.emplacement ? { emplacement: res.emplacement } : {}), distanceTiles: distanceDeCombat(get().scene, attacker, target, cat), margin: res.netSL,
     }, battleAreaTargets(get));
     log.push(...evLines(area.lines, 'tir', attacker.id, target.id));
   }
@@ -9192,6 +9192,8 @@ interface PasseDuLancer {
   formeChoisie?: string;
   /** Localisation de la touche d'un Projectile. ISS 15 l.39 */
   location?: HitLocation;
+  /** L'emplacement de coque touché par un Projectile. EER 014 l.49 */
+  emplacement?: string;
   /** Blessures que la touche d'un Projectile inflige à la cible. CRB 071 l.87 */
   woundsDealt?: number;
 }
@@ -9208,6 +9210,7 @@ function ctxDuLancer(get: Get, set: SetFn, caster: Combatant, spell: SortJoue, p
     source: { kind: castInfoIsPrayer(spell) ? 'priere' : 'sort', id: spell.id },
     ...(p.formeChoisie ? { formeChoisie: p.formeChoisie } : {}),
     ...(p.location ? { location: p.location, origineDuCoup: 'attaque' } : {}),
+    ...(p.emplacement ? { emplacement: p.emplacement } : {}),
     ...(p.woundsDealt !== undefined ? { woundsDealt: p.woundsDealt } : {}),
     ...campAdvantageHooks(get), ...crochetDuSol(get, set),
   };
@@ -9418,7 +9421,7 @@ function appliquerToucheDeProjectile(get: Get, set: SetFn, ch: ToucheDeProjectil
     lignes.push(...runCastFlow(get, set, cible, caster, spellFlowFor(spell.effects, 'target'), ctxDuLancer(get, set, caster, spell, {
       sl: spellSLFor(mres.sl, cible, ch.zoneTalentMod, get().catalogue), duree: dureeDuLancer(get, caster, spell, mres.sl, ocMult, ocBonus),
       overcastDurationSteps: ch.overcastDurationSteps, drDOption: ch.drDOption, chosenTableRolls: ch.chosenTableRolls,
-      sourceSpell: ch.sourceSpell, formeChoisie: ch.formeChoisie, location: loc, woundsDealt: infligeesALaCible,
+      sourceSpell: ch.sourceSpell, formeChoisie: ch.formeChoisie, location: loc, emplacement: mres.emplacement, woundsDealt: infligeesALaCible,
     })));
   }
   // Les ops du lanceur que mesurent les Blessures infligées se jouent touche par touche. LDB 48 l.512, l.570 ; CRB 071 l.87
@@ -10876,7 +10879,7 @@ export function openCombatEndCascade(get: Get, set: SetFn): void {
   const battle = get().battle;
   if (!battle) return;
   ouvrirLaFinDeLaBataille(get, set, battle, 'combatEndBoundary');
-  journaliser(get, set, brulerApresLaBataille(get, set), 'information');
+  journaliser(get, set, brulerHorsDuRound(get, set), 'information');
   // Un Test d'amputation surfacé peut l'avoir ouverte à lui seul (`startCascade` renonce sur `steps` vide).
   // Sans la borne, sa fermeture rappellerait `openCombatEndCascade` et rejouerait l'Exposition à la
   // Corruption, dont le Degré n'est pas un marqueur.
@@ -11176,7 +11179,10 @@ export function finalizeBattle(get: Get, set: SetFn): void {
     setVesselHull(get, set, hull.wounds.current, hull.wounds.max);
     const coqueDeTrajet = coqueDuNavireDeCampagne(get().travelPlan, vessel);
     eteindreLeFeu(get, hull);
-    if (coqueDeTrajet) synchroniserLesEtatsNavals(coqueDeTrajet, hull, cat);
+    if (coqueDeTrajet) {
+      synchroniserLesEtatsNavals(coqueDeTrajet, hull, cat);
+      coqueDeTrajet.materielUse = hull.materielUse;
+    }
     const { travelPlan } = get();
     if (travelPlan?.air) set({ travelPlan: { ...travelPlan, air: { ...travelPlan.air, altitude: hull.altitude ?? 0 } } });
   }
@@ -12611,7 +12617,7 @@ function aUneActionADonner(battle: BattleState, c: Combatant): boolean {
  *  `source` coûte le Mouvement (`coutDeLAction`) ; un combattant sans tour propre, par son engagement du Round sur sa coque
  *  (`crewActed`) ; un autre, par l'Action de son tour à venir (op `loseTurn`). Rend les faits du journal.
  *  LDB 13 l.23, l.106 ; LDB 12 l.189 ; MDG 14 l.37, l.53 ; VDM 02 l.139 ; LDB 10 l.364 */
-function payerLesActions(get: Get, set: SetFn, aPayer: readonly string[], source: EffectSource | undefined): Applique {
+export function payerLesActions(get: Get, set: SetFn, aPayer: readonly string[], source: EffectSource | undefined): Applique {
   const battle = get().battle;
   if (!battle) {
     set(touchActors(get()));
@@ -13403,6 +13409,7 @@ function describeAiAction(a: EnemyAction): string {
     case 'ouvrirLaPorte': return `ouvrirLaPorte ${a.porte}→${a.thenTargetId}`;
     case 'rechargement': return 'rechargement';
     case 'liberation': return `liberation ${a.state}`;
+    case 'eteindreLaCoque': return 'eteindreLaCoque';
     case 'depenseDeRessource': return `depenseDeRessource ${a.resource}→${a.id}`;
     case 'empoignade': return `empoignade ${a.resolution}→${a.targetId}`;
     case 'servirLePoste': return `servirLePoste ${a.hullId}/${a.posteUid}`;
@@ -13991,12 +13998,13 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
       attackThenAdvance(cible, action.weaponUid, action.deuxArmes);
       return;
     }
+    case 'eteindreLaCoque':
     case 'liberation': {
-      // Se remettre de l'État (LDB 16 l.66, l.84), par le geste du joueur : son Test prend l'Action ; une fenêtre ouverte
+      // Se remettre de l'État (LDB 16 l.66, l.84), ou éteindre sa coque (EER 014 l.79), par le geste du joueur : son Test prend l'Action ; une fenêtre ouverte
       // reprend le tour à sa clôture.
       if (!canAct) return advanceTurn(get, set);
       const avant = etatDuGeste(get, enemy);
-      jouerSousLePiloteIA(get, enemy, (a) => a.seRemettre(enemy.id, action.state));
+      jouerSousLePiloteIA(get, enemy, (a) => (action.kind === 'eteindreLaCoque' ? a.eteindreLaCoque() : a.seRemettre(enemy.id, action.state)));
       if (combatAdvanceBlocked(get())) return;
       if (rienNaBouge(get, enemy, avant)) return advanceTurn(get, set);
       armerLaSuite(get, set, enemy, { kind: 'poursuivre' }, beatHold(get, 'afterMove'));

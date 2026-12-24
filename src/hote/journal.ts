@@ -305,6 +305,9 @@ function texteDuGeste(acteur: Designe | null, g: GesteJoue): string {
     case 'entonner': return t('journal.geste.entonner', { name, chanson: refLabel(g.chanson.category, { id: g.chanson.id }) });
     case 'deblayer': return t('journal.geste.deblayer', { name, obstacle: refLabel(g.obstacle.category, { id: g.obstacle.id }) });
     case 'reparerLeCritique': return t('journal.geste.reparerLeCritique', { critique: g.critique, pieces: g.pieces, bois: g.bois });
+    case 'remettreEnEtat': return g.materiel
+      ? t('journal.geste.remettreEnEtat', { name, critique: g.critique, objet: refLabel('trappings', g.materiel.objet), n: g.materiel.restants })
+      : t('journal.geste.rafistoler', { name, critique: g.critique });
     case 'poursuite': return t(`journal.geste.poursuite.${g.choix}.${g.camp}`, { name, retardataire: g.retardataire.nom });
     case 'gener': return t('journal.geste.gener', { name, cible: g.cible.nom, dr: avecSigne(g.dr) });
     case 'laisserLesSiens': return t('journal.geste.laisserLesSiens', { name });

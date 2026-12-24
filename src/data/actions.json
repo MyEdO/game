@@ -1481,6 +1481,30 @@
     "rendu": null
   },
   {
+    "id": "eteindre-la-coque",
+    "type": "actions",
+    "label": "Éteindre le feu",
+    "icon": "action/asperger",
+    "surface": "situation",
+    "gate": [
+      "bord-en-flammes",
+      "action-libre"
+    ],
+    "run": "eteindreLaCoque",
+    "coutAction": "action",
+    "rule": {
+      "id": "en-flammes-navire",
+      "type": "etat"
+    },
+    "maison": "EER 014 l.79 ne dit pas ce que coûte l’emploi d’un bidon ou d’une bâche : une Action, comme se rouler au sol (LDB 16 l.84), l’escalade du gréement (l.105) comprise. #7421",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 38,
+      "note": "EER 014 l.79, l.105"
+    },
+    "rendu": null
+  },
+  {
     "id": "manoeuvre-du-navire",
     "type": "actions",
     "label": "Manœuvrer",

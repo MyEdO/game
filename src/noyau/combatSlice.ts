@@ -38,6 +38,7 @@ import * as travelFlow from './travelFlow';
 import { groupeAuxAguets } from './travelPostes';
 import { continueRestNights } from './restFlow';
 import { continueRiverDayAfterCascade, continueRiverDayAfterExposure } from './riverVoyageFlow';
+import { etapeDExtinction } from './incendieDeCoque';
 import { altitudeDuDecollage, appareilAuxCommandes, changerDAltitude, continueAirDayAfterCascade, continueAirDayAfterHealth } from './airVoyageFlow';
 import { Combatant, CHAR_LABELS, DIFFICULTE_PAR_DEFAUT, sommeDesModificateursDR, type FireArc } from '../engine/types';
 import { hostStep, idDansLaSequence, ouvrirLEtape, pushDisplay, pushHost, temoinSiSansJet } from './rollSeam';
@@ -1337,6 +1338,18 @@ export function createCombatSlice(get: Get, set: Set) {
 
     decoller: () => piloterLAppareil(get, set, true),
     sePoser: () => piloterLAppareil(get, set, false),
+
+    // EER 014 l.79, l.105
+    eteindreLaCoque: () => {
+      const barre = barreDuGeste(get());
+      if (barre.forme !== 'ouverte') return void refuserGesteDuSiege(get, set, barre.raison);
+      const { active, battle } = barre;
+      const { catalogue } = get();
+      const action = garanti(actionDuVerbe(catalogue, 'eteindreLaCoque'), 'eteindreLaCoque', 'action d’extinction');
+      if (refuseParSonEntree(get, set, action, active, battle)) return;
+      const step = etapeDExtinction(get, active, garanti(shipOfCrew(battle.combatants, active.id), active.id, 'coque à éteindre'), entiteDAction(action));
+      if (step) ouvrirLEtape(get, set, step, t('step.feuABord'));
+    },
 
     // AA 09 l.63
     calmerLaMonture: (etat: string) => {

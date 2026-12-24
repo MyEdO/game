@@ -21,6 +21,8 @@ import type { Combatant } from '../engine/types';
 import type { LancerUnDe } from '../engine/dice';
 import { ouvrirEtal, ouvrirLeLot, rangerLEtal, type ContextesDeLot, type EtatDeLEtal, type RenduDuLot, type TirerAuLot } from './etalLotFlow';
 import { accosteEnToutLieu, commerceDuLieu, lieuDuGroupe, placeById, portDuLieu, visiblePlaces, type MapPlace } from './worldMap';
+import { materielDeBord } from '../engine/feuDeCoque';
+import { fixerLUsureDuMateriel } from './incendieDeCoque';
 import { peutTenter, refusPersonneNePeutTenter } from '../engine/skills';
 import { bumpSL, estJete } from '../engine/tests';
 import { entreeDeFait, faitDEquipage, type Applique } from '../engine/faits';
@@ -756,13 +758,20 @@ function carburantsAchetables(s: Jeu, vessel: CampaignVessel, cat: Catalogue): {
   });
 }
 
+/** Le matériel de bord entamé qui se remplace (`materielDeBord`), au prix du catalogue, `max` pièces au plus. EER 014 l.79 */
+const materielARemplacer = (vessel: CampaignVessel, cat: Catalogue): DevisDAvitaillement['materiel'] =>
+  materielDeBord({ creatureId: vessel.vehicleId, materielUse: vessel.materielUse }, cat).flatMap(({ objet: id, usages, total, restants }) => {
+    const max = Math.ceil((total - restants) / usages);
+    return max ? [{ id, max, prix: priceToMoney(entreeDe('trappings', id, cat)?.price ?? null) }] : [];
+  });
+
 /** Devis d'AVITAILLEMENT de la cale à quai : `quantites` rations-jour par vivre (`vivresAchetables`), `tonneaux`
- *  tonneaux d'eau douce au prix du catalogue et `carburants` (`carburantsAchetables`), dans un lieu qui commerce
- *  (`commerceDuLieu`) ; `refus` est `null` quand l'achat passe, `refusDuCarburant` avant toute quantité.
+ *  tonneaux d'eau douce au prix du catalogue, et, dans un lieu qui commerce (`commerceDuLieu`), les pièces du matériel de
+ *  bord (`materielARemplacer`), prises dans `quantites`, et `carburants` (`carburantsAchetables`) ; `refus` est `null` quand l'achat passe, `refusDuCarburant` avant toute quantité.
  *  SOURCE UNIQUE d'`avitaillerLeNavire` et de l'écran d'escale. PUR.
- *  LDB 22 l.64 ; CRB 046 l.89 ; MDG 14 l.238, l.248-252 ; MDG 15 l.262 ; EER 014 l.43 */
+ *  LDB 22 l.64 ; CRB 046 l.89 ; MDG 14 l.238, l.248-252 ; MDG 15 l.262 ; EER 014 l.43, l.79 */
 export interface DevisDAvitaillement {
-  vivres: { id: Id<'trapping'>; prix: Money }[]; tonneau: Money; carburants: { id: Id<'cargo'>; prixGold: number }[]; total: Money;
+  vivres: { id: Id<'trapping'>; prix: Money }[]; tonneau: Money; materiel: { id: Id<'trapping'>; prix: Money; max: number }[]; carburants: { id: Id<'cargo'>; prixGold: number }[]; total: Money;
   refus: RaisonDuRefus | null; refusDuCarburant: RaisonDuRefus | null;
 }
 
@@ -772,40 +781,52 @@ export function devisDAvitaillement(s: Jeu & Partial<CatalogueDeLaPartie>, quant
   const { id } = navigationMaritime(cat).longsVoyages.tonneauDeCale;
   const tonneau = priceToMoney(garanti(entreeDe('trappings', id, cat), id, 'objet de cale').price ?? null);
   const vivres = vessel ? vivresAchetables(vessel, facteurDuPrixDesAliments(s), cat) : [];
+  const materiel = vessel ? materielARemplacer(vessel, cat) : [];
   const demandes = (Object.entries(quantites) as [Id<'trapping'>, number][]).map(([id, n]) => {
-    const prix = vivres.find((v) => v.id === id)?.prix;
-    return { id, n, brass: prix && toBrass(prix) };
+    const piece = materiel.find((m) => m.id === id);
+    const prix = piece && n > piece.max ? undefined : (piece ?? vivres.find((v) => v.id === id))?.prix;
+    return { id, n, deBord: !!piece, brass: prix && toBrass(prix) };
   });
   const enVente = vessel ? carburantsAchetables(s, vessel, cat) : [];
   const pleins = (Object.entries(carburants) as [Id<'cargo'>, number][]).map(([id, n]) => ({ id, n, prixGold: enVente.find((c) => c.id === id)?.prixGold }));
-  const rations = demandes.reduce((sum, { n }) => sum + n, 0);
+  const rations = demandes.reduce((sum, { n, deBord }) => sum + (deBord ? 0 : n), 0);
+  const pieces = demandes.reduce((sum, { n, deBord }) => sum + (deBord ? n : 0), 0);
   const enc = pleins.reduce((sum, { n }) => sum + n, 0);
   const horsVente = demandes.find(({ n, brass }) => n > 0 && brass === undefined)?.id;
   const total = fromBrass(demandes.reduce((sum, { n, brass }) => sum + n * (brass ?? 0), 0) + tonneaux * toBrass(tonneau) + pleins.reduce((sum, { n, prixGold }) => sum + Math.round(n * (prixGold ?? 0) * PA_PER_CO), 0));
-  const refusAliments = demandes.some(({ n, brass }) => n > 0 && (brass ?? 0) > 0) ? refusDuPrixDesAliments(s) : null;
+  const refusAliments = demandes.some(({ n, deBord, brass }) => !deBord && n > 0 && (brass ?? 0) > 0) ? refusDuPrixDesAliments(s) : null;
   const horsSoute = pleins.find(({ n, prixGold }) => n > 0 && prixGold === undefined)?.id;
   const lieu = lieuDuGroupe(s);
   const refusDuCarburant = refusAQuai(s)
     ?? (lieu && !commerceDuLieu(lieu, conditionCtxDe(s)) ? { motif: 'sansCommerce', qui: dataLabel(lieu.label) } : null);
-  const refus = (enc > 0 ? refusDuCarburant : null) ?? (rations + tonneaux > 0 || enc === 0 ? refusDeGesteAQuai(s) : null) ?? (!vessel ? { motif: 'sansNavire' }
-    : [tonneaux, ...demandes.map(({ n }) => n), ...pleins.map(({ n }) => n)].some((n) => !Number.isInteger(n) || n < 0) || rations + tonneaux + enc === 0 ? { motif: 'avitaillementVide' }
+  const refus = (enc + pieces > 0 ? refusDuCarburant : null) ?? (rations + tonneaux > 0 || enc + pieces === 0 ? refusDeGesteAQuai(s) : null) ?? (!vessel ? { motif: 'sansNavire' }
+    : [tonneaux, ...demandes.map(({ n }) => n), ...pleins.map(({ n }) => n)].some((n) => !Number.isInteger(n) || n < 0) || rations + tonneaux + enc + pieces === 0 ? { motif: 'avitaillementVide' }
     : horsSoute !== undefined ? { motif: 'carburantHorsVente', cargaison: { id: horsSoute } }
     : enc > encEmbarquable(s, cat) ? { motif: 'calePleine' }
     : horsVente !== undefined ? { motif: 'vivreHorsVente', vivre: { id: horsVente } }
     : rations > 0 && vessel.provisions == null ? { motif: 'vivresSansSuivi' }
     : tonneaux > 0 && vessel.waterLitres == null ? { motif: 'eauSansSuivi' }
     : refusAliments ?? refusDuMontant(s, total));
-  return { vivres, tonneau, carburants: enVente, total, refus, refusDuCarburant };
+  return { vivres, tonneau, materiel, carburants: enVente, total, refus, refusDuCarburant };
+}
+
+/** Chaque pièce achetée rend ses usages au matériel de bord. EER 014 l.79 */
+function remplacerLeMateriel(get: Get, set: Set, quantites: QuantitesDeVivres): void {
+  const { vessel, catalogue } = get();
+  if (!vessel?.materielUse) return;
+  fixerLUsureDuMateriel(get, set, Object.fromEntries(materielDeBord({ creatureId: vessel.vehicleId, materielUse: vessel.materielUse }, catalogue)
+    .map(({ objet, usages, total, restants }) => [objet, Math.max(0, total - restants - (quantites[objet] ?? 0) * usages)])));
 }
 
 /** AVITAILLEMENT de la cale à quai : le groupe paie le devis (`devisDAvitaillement`), chaque vivre va à sa part des
- *  vivres de la cale, les tonneaux à son eau douce, chaque carburant à sa cargaison. Renvoie le journal.
- *  MDG 14 l.238-252 ; MDG 15 l.262 ; EER 014 l.43 */
+ *  vivres de la cale, les tonneaux à son eau douce, chaque carburant à sa cargaison, chaque pièce à son matériel de bord. Renvoie le journal.
+ *  MDG 14 l.238-252 ; MDG 15 l.262 ; EER 014 l.43, l.79 */
 export function avitaillerLeNavire(get: Get, set: Set, quantites: QuantitesDeVivres, tonneaux: number, carburants: QuantitesDeCarburant = {}): EntreeDuJournal[] {
   const devis = devisDAvitaillement(get(), quantites, tonneaux, carburants);
   if (devis.refus) { refuserGeste(get, set, devis.refus); return []; }
   const debits = garanti(payFromGroup(get, set, devis.total, { motif: 'avitaillement' }), 'avitaillement', 'débit de l’avitaillement que le devis couvre');
-  const achats = (Object.entries(quantites) as [Id<'trapping'>, number][]).filter(([, n]) => n > 0);
+  const achats = (Object.entries(quantites) as [Id<'trapping'>, number][]).filter(([id, n]) => n > 0 && !devis.materiel.some((m) => m.id === id));
+  remplacerLeMateriel(get, set, quantites);
   const source = { libelle: t('ecran.escale.avitailler') };
   const lines = [
     ...achats.flatMap(([id, n]) => ajouterDesRations(get, set, n, id, source)),

@@ -418,6 +418,8 @@ reçoit celle de l’événement. Les deux appellent la résolution de rangée q
 les Éclats et les coups à l’équipage. Le cumul d’inondation et l’écopage hors combat relèvent de #1595.
 ✅ **Intensité du feu.** À chaque fin de Round, un d10 par Localisation en feu (`MDG 13 l.594-601`, `src/noyau/incendieDeCoque.ts`),
 et 1d10 Enc de cargaison perdus par État de la Cargaison (`MDG 13 l.592`), sauf ce qui résiste au feu : le métal et le sel (maison).
+Un coup qui pose *En flammes* sur la coque allume un foyer à l'emplacement touché, des États que pose l'arme ; un marin l'éteint comme
+son propre feu, par un Test d'**Athlétisme Intermédiaire (+0)** : un État, et un de plus par DR (`LDB 16 l.84`) (maison, #7421).
 ✅ (R1) **« tout coup à B=0 = Critique »**. `resolveVolley` critique sur `wounds.current ≤ 0`.
 ✅ bordée : Critique (double 1d100 OU B=0) **gaté par le succès** du Test d'équipage (`crewTestSuccess`).
 

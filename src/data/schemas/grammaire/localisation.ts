@@ -3,9 +3,10 @@
 import { z } from 'zod';
 import { listeCle } from './collection-cle';
 import { structureDuDomaine } from './interne/domaine';
+import { jetSchema, sujetDuJetSchema } from './mecanique';
 import { metaDesChamps, nommerChamps, nommerNoeud } from './meta';
 import { recordDIds, ref } from './ref';
-import { enumNomme, formulaSchema, hitLocationSchema, plageSchema, shipSizeSchema, tirageSchema } from './valeurs';
+import { difficultySchema, enumNomme, formulaSchema, hitLocationSchema, plageOuverteSchema, plageSchema, shipSizeSchema, tirageSchema } from './valeurs';
 
 /** Une rangée de la table de Localisation d'une forme de corps. LDB 13 l.137-145 ; LDB 76 l.15-29 */
 export const rangeeDeCorpsSchema = structureDuDomaine(nommerChamps(z.strictObject({ ...plageSchema.shape, loc: hitLocationSchema }), {
@@ -68,12 +69,29 @@ export const tirageDeCoqueSchema = z.discriminatedUnion('selon', [
 
 const ADMISSION_DU_FEU = { raison: 'le feu d’une table de coque', ticket: 7421 };
 
+/** Ce qu'il faut à une partie de la coque pour prendre feu sous un coup. EER 014 l.68, l.105 */
+export const departDuFeuSchema = enumNomme({ cargaison: 'La cale porte ce qui y brûle', critique: 'La partie a déjà un Critique' });
+
+/** Ce qu'un objet de bord éteint : le Test qui l'emploie, ce qu'il ôte à l'intensité et ses usages. EER 014 l.79 */
+export const extinctionSchema = nommerChamps(z.strictObject({ ...jetSchema.shape, retire: tirageSchema, usages: z.number().int().positive() }), {
+  ...metaDesChamps(jetSchema, { exigees: true }),
+  retire: { label: 'intensité retirée' },
+  usages: { label: 'usages' },
+});
+
+/** Un Test contre un foyer. EER 014 l.105 ; LDB 16 l.84 */
+const testContreLeFeuSchema = structureDuDomaine(nommerChamps(z.strictObject(jetSchema.shape), metaDesChamps(jetSchema, { exigees: true })), ADMISSION_DU_FEU);
+
 /** Le feu à bord : les emplacements qui ne brûlent pas, et les particularités de ceux qui brûlent. MDG 13 l.590-601 ;
- *  EER 014 l.68-77, l.95, l.99, l.105 */
+ *  EER 014 l.68-79, l.95, l.99, l.103, l.105 */
 export const feuDeCoqueSchema = structureDuDomaine(nommerChamps(z.strictObject({
   ignifuges: z.array(ref('localisationDeCoque')).min(1),
+  intensiteDuCoup: z.literal(true).optional(),
+  aMainsNues: testContreLeFeuSchema.optional(),
   foyers: z.array(structureDuDomaine(nommerChamps(z.strictObject({
     localisation: ref('localisationDeCoque'),
+    prendSi: departDuFeuSchema.optional(),
+    acces: testContreLeFeuSchema.optional(),
     auDe: z.number().int().optional(),
     gagne: structureDuDomaine(nommerChamps(z.strictObject({ localisation: ref('localisationDeCoque'), pions: z.number().int().positive().optional() }), {
       localisation: { label: 'partie gagnée' },
@@ -85,11 +103,62 @@ export const feuDeCoqueSchema = structureDuDomaine(nommerChamps(z.strictObject({
     }), ADMISSION_DU_FEU).optional(),
   }), {
     localisation: { label: 'localisation' },
+    prendSi: { label: 'prend feu si', hint: 'Sous un coup qui enflamme. Vide : toujours' },
+    acces: { label: 'pour l’atteindre', hint: 'Le Test à réussir avant d’éteindre ce foyer. Vide : aucun' },
     auDe: { label: 'modificateur au dé', hint: 'S’ajoute au dé de l’intensité du feu' },
     gagne: { label: 'où le feu se répand', hint: 'Vide : un tirage de localisation' },
     gate: { label: 'cargaison perdue' },
   }), ADMISSION_DU_FEU)).optional(),
-}), { ignifuges: { label: 'ne brûlent pas' }, foyers: { label: 'foyers' } }), ADMISSION_DU_FEU);
+}), {
+  ignifuges: { label: 'ne brûlent pas' },
+  intensiteDuCoup: { label: 'intensité du coup', hint: 'Le feu prend avec autant d’États que le coup inflige de Blessures. Vide : ceux que pose l’arme' },
+  aMainsNues: { label: 'éteindre sans matériel', hint: 'Réussi : un État retiré, et un de plus par DR. Vide : il faut du matériel de bord' },
+  foyers: { label: 'foyers' },
+}), ADMISSION_DU_FEU);
+
+const ADMISSION_DU_SOUFFLE = { raison: 'le souffle d’une Explosion sur une table de coque', ticket: 7421 };
+
+/** L'Explosion qui touche la coque : où elle prend l'équipage, la station exposée, et le Test qui l'évite selon son Indice.
+ *  EER 014 l.85-93 */
+export const souffleDeCoqueSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  localisation: ref('localisationDeCoque'),
+  station: ref('station'),
+  test: sujetDuJetSchema,
+  bandes: z.array(structureDuDomaine(nommerChamps(z.strictObject({ ...plageOuverteSchema.shape, difficulty: difficultySchema }), {
+    ...metaDesChamps(plageOuverteSchema, { exigees: true }),
+    difficulty: { label: 'Difficulté' },
+  }), ADMISSION_DU_SOUFFLE)).min(1),
+}), {
+  localisation: { label: 'localisation', hint: 'Un coup porté ailleurs ne prend personne dans son souffle' },
+  station: { label: 'station exposée' },
+  test: { label: 'pour l’éviter' },
+  bandes: { label: 'Difficulté selon l’Indice' },
+}), ADMISSION_DU_SOUFFLE);
+
+const ADMISSION_DES_REPARATIONS = { raison: 'les réparations d’une table de coque', ticket: 7421 };
+const MINUTES_DE_REPARATION = { label: 'minutes', hint: 'Le temps d’un essai, réussi ou non' };
+const BLESSURES_RENDUES = { label: 'Blessures rendues', hint: 'Plus les DR' };
+
+/** Ce qu'on répare sur une coque : en route, un Critique avec le matériel de bord, et de fortune un Critique ou des Blessures
+ *  jusqu'à la fin de l'aventure ; au chantier d'une ville, le tout pour de bon. EER 014 l.115 ; DPG 28 l.25 ; EDOC 07 l.351-355 */
+export const reparationsDeCoqueSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  critique: structureDuDomaine(nommerChamps(z.strictObject({ ...jetSchema.shape, minutes: z.number().int().positive(), materiel: ref('trapping') }), {
+    ...metaDesChamps(jetSchema, { exigees: true }), minutes: MINUTES_DE_REPARATION, materiel: { label: 'matériel usé', hint: 'Une pièce du matériel de bord par réussite' },
+  }), ADMISSION_DES_REPARATIONS).optional(),
+  fortune: structureDuDomaine(nommerChamps(z.strictObject({ ...jetSchema.shape, minutes: z.number().int().positive(), blessures: tirageSchema }), {
+    ...metaDesChamps(jetSchema, { exigees: true }), minutes: MINUTES_DE_REPARATION, blessures: BLESSURES_RENDUES,
+  }), ADMISSION_DES_REPARATIONS),
+  chantier: structureDuDomaine(nommerChamps(z.strictObject({
+    ...sujetDuJetSchema.shape, minutes: z.number().int().positive(), blessures: tirageSchema, artisan: z.number().int().min(1).max(99), tarif: z.number().int().positive(),
+  }), {
+    ...metaDesChamps(sujetDuJetSchema, { exigees: true }), minutes: MINUTES_DE_REPARATION, blessures: BLESSURES_RENDUES,
+    artisan: { label: 'compétence de l’artisan' }, tarif: { label: 'Couronnes d’or par Blessure', hint: 'Ce que prend l’artisan' },
+  }), ADMISSION_DES_REPARATIONS),
+}), {
+  critique: { label: 'un Critique', hint: 'Vide : seule la réparation de fortune en vient à bout' },
+  fortune: { label: 'de fortune' },
+  chantier: { label: 'au chantier d’une ville' },
+}), ADMISSION_DES_REPARATIONS);
 
 /** Une table de hauteur de chute, référencée par son id depuis l'op `fall` (`{ hauteur: { table } }`). MDG 13 l.678-688 */
 const tableDeChuteSchema = structureDuDomaine(nommerChamps(z.strictObject({

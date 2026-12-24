@@ -133,6 +133,37 @@ describe('le carburant s’embarque à l’escale', () => {
   });
 });
 
+describe('le matériel de bord se remplace là où l’on commerce (EER 014 l.79)', () => {
+  const BIDON = 'bidon-d-eau-pressurise' as Id<'trapping'>;
+  const BACHE = 'bache-humide' as Id<'trapping'>;
+  /** Le ballon posé, deux bidons vides et une bâche entamée. */
+  const use = (options?: Parameters<typeof pose>[1]) => {
+    const banc = pose('ballon-de-guerre', options);
+    banc.setState({ vessel: { ...banc.getState().vessel!, materielUse: { [BIDON]: 2, [BACHE]: 2 } } });
+    return banc;
+  };
+
+  it('chaque pièce rend ses usages, au prix du catalogue, sans toucher aux vivres', () => {
+    const { getState, setState } = use();
+    const avant = toBrass(partyMoneyTotal(getState));
+    expect(devisDAvitaillement(getState(), {}, 0).materiel).toEqual([{ id: BIDON, max: 2, prix: fromBrass(240) }, { id: BACHE, max: 1, prix: fromBrass(192) }]);
+    expect(avitaillerLeNavire(getState, setState, { [BIDON]: 1, [BACHE]: 1 }, 0)).not.toEqual([]);
+    expect([getState().vessel!.materielUse, getState().vessel!.provisions, avant - toBrass(partyMoneyTotal(getState))]).toEqual([expect.objectContaining({ [BIDON]: 1, [BACHE]: 0 }), undefined, 432]);
+  });
+
+  it('refusé au-delà de ce qui manque, et là où nul ne commerce', () => {
+    const refus = (banc: Banc, n: number) => devisDAvitaillement(banc.getState(), { [BIDON]: n }, 0).refus;
+    expect([refus(use(), 2), refus(use(), 3), refus(use({ croissance: true }), 1)])
+      .toEqual([null, { motif: 'vivreHorsVente', vivre: { id: BIDON } }, { motif: 'sansCommerce', qui: fixtureText('Clairière') }]);
+  });
+
+  it('à l’écran, chaque pièce usée a sa saisie, bornée à ce qui manque', () => {
+    const [groupe] = avitaillement(use().getState());
+    const f = groupe.elements.find((e): e is Formulaire => e.type === 'formulaire')!;
+    expect(f.champs[0]).toMatchObject({ nom: 'quantites', champs: [{ nom: BIDON, max: 2 }, { nom: BACHE, max: 1 }] });
+  });
+});
+
 describe('l’avitaillement à l’écran', () => {
   const formulaire = (elements: readonly Element[]) => (elements.find((e): e is Entite => e.type === 'entite' && e.id === 'escale/avitaillement'))?.elements.find((e): e is Formulaire => e.type === 'formulaire');
 

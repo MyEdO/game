@@ -149,6 +149,7 @@ export const REPORT_DE_COMBATTANT = {
   envPrecipitation: rencontre(REGLE), // MDG 13 l.185
   engagedWith: rencontre(RELATION, []), meleeThisRound: rencontre(RELATION, []), attackedThisRound: rencontre(RELATION),
   contactWith: rencontre(RELATION), grapplingWith: rencontre(RELATION), prisesParMembre: rencontre(RELATION),
+  materielUse: rencontre('usure du matériel d’un véhicule, que garde `CampaignVessel.materielUse`'),
   appearance: PERSISTE, appearanceOverride: PERSISTE,
 } satisfies { [K in keyof Combatant]-?: Report<Combatant[K]> };
 

@@ -23,6 +23,7 @@ export function lierLaCoqueDeCampagne(coque: CombattantDeRencontreOuTrajet, vess
   const uid = uidDeCampagnePourLaCoque(coque.creatureId, vessel);
   if (uid === undefined) return false;
   coque.navireDeCampagneUid = uid;
+  coque.materielUse = vessel.materielUse;
   return true;
 }
 

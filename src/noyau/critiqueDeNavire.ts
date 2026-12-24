@@ -33,7 +33,8 @@ import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import { actorIn, coqueParId } from './monde/combatants';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
-import { navireVise } from './navireOps';
+import { brulerHorsDuRound } from './incendieDeCoque';
+import { navireVise, viderLaCaleHorsBataille } from './navireOps';
 import type { CascadeStep, CascadeStepMeta, DeviationCtx } from './pendings';
 import { dieStep, stepPrecision, tableStep } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
@@ -116,7 +117,7 @@ function pousser(get: Get, set: Set, f: FileDeCritiques, etape: EtapeDeCoque): v
  *  la suite. Rend les entrées de ce qui s'est appliqué sans dé. */
 export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Applique {
   const [tete, ...reste] = f.file;
-  if (!tete) return [];
+  if (!tete) return get().battle ? [] : brulerHorsDuRound(get, set);
   const visee = coqueDeLaFile(get, f);
   if (!visee) return [entreeDeConsequencePerdue({ libelle: t('step.critiqueNavire') }, 'navire')];
   const { coque, equipage } = visee;
@@ -183,7 +184,10 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
   const issue = appliquerCritiqueDeNavire(coque, equipage, crit, ctx.idNeuf, auteurId, { shrapnelHit: table.shrapnelHit, des, equipageEpargne: f.equipageEpargne, repliSansExpose: f.repliSansExpose }, cat);
   const applique: Applique = [...issue.lines];
   const neufs = coque.critEntriesSuffered?.slice(dejaSubis) ?? [];
-  if (vessel && deCampagne && neufs.length) set({ vessel: { ...vessel, criticals: [...(vessel.criticals ?? []), ...neufs] } });
+  if (vessel && deCampagne && neufs.length) {
+    set({ vessel: { ...vessel, criticals: [...(vessel.criticals ?? []), ...neufs] } });
+    applique.push(...viderLaCaleHorsBataille(get, set, coque, neufs));
+  }
   applique.push(...perdreDeLAltitude(get, set, coque, des.get('altitudePerdue') ?? 0));
   set(touchActors(get()));
   if (!enScene(get(), f.coqueId)) set((s) => (s.travelPlan ? { travelPlan: { ...s.travelPlan } } : {}));
@@ -191,9 +195,10 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
   if (crewHit?.testFlow) {
     const { testFlow } = crewHit;
     const victimes = crewHit.victims.flatMap((id) => equipage.find((c) => c.id === id) ?? []);
-    pushStep(set, (index) => bandeTriggeredTest(
-      get, set, victimes, testFlow, `equipage-touche-${crit.critique.rangee.id}-${index}`, { idNeuf: ctx.idNeuf, auteurId, label: crit.label, hull: coque },
-    ), accueilDuMonde);
+    pushStep(set, (index) => {
+      const bande = bandeTriggeredTest(get, set, victimes, testFlow, `equipage-touche-${crit.critique.rangee.id}-${index}`, { idNeuf: ctx.idNeuf, auteurId, label: crit.label, hull: coque });
+      return bande && { ...bande, meta: { ...bande.meta, differeLaSuite: true } };
+    }, accueilDuMonde);
   }
   const { coup } = f.coup?.ctx ?? {};
   for (const victime of crewHit?.ops.length ? crewHit.victims : []) {

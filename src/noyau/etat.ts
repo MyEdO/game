@@ -500,6 +500,11 @@ export interface CampaignVessel {
   /** SABOTAGE authoré sur cette coque (MDG 14 l.45-47) — clampé [-5,0] par `shipSaboteurDR`,
    *  recopié sur la coque de trajet (`voyageShip`) comme `upgrades`/`wounds`. */
   saboteurDR?: number;
+  /** Les usages pris de son matériel de bord (`Combatant.materielUse`), rendus par l'avitaillement. EER 014 l.79 */
+  materielUse?: Combatant['materielUse'];
+  /** Celles de ses Blessures que rend une réparation de fortune, perdues de nouveau à la fin de l'aventure
+   *  (`purgeAdventureEffects`). DPG 28 l.25 */
+  blessuresRafistolees?: number;
   /** Cargaison en cale (commerce maritime, MDG 15) — perdue avec le navire (abandon/capture). */
   cargo?: import('../engine/cargo').CargoLot[];
   /** MDG 13 l.692, l.710-718 */

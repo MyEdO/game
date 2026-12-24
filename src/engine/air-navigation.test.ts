@@ -33,7 +33,7 @@ const AIR = {
   effets: EFFETS,
   louvoyage: { difficulty: 'accessible' as const, source }, decollageEtAtterrissage: { difficulty: 'accessible' as const, source },
   tenirLAir: { difficulty: 'complexe' as const, source }, guet: { difficulty: 'intermediaire' as const, source },
-  altitudeDeCroisiere: 100, tempete: { altitudePerdue: { dice: { n: 2, sides: 10 } }, facteurDeCarburant: 2, source, maison: 'test' },
+  altitudeDeCroisiere: 100, tempete: { altitudePerdue: { dice: { n: 2, sides: 10 } }, facteurDeCarburant: 2, source, maison: 'test' }, brecheHorsBataille: { rounds: 10, source, maison: 'test' },
   ecrasement: { altitudeAuPlus: 30, difficulty: 'accessible' as const, chute: 9, branches: { dice: { n: 1, sides: 6 } }, sousLEpave: { dice: { n: 1, sides: 4 } }, source, maison: 'Écrasement du témoin' },
   surcharge: { pctPlafond: 150, seuilInclus: true, paliers: [1, 2, 3, 4, 5].map(palier), source },
   rate: { heuresParDR: 1, heuresAuMoins: 1, degatsDeCoque: { dice: de }, source, maison: 'Raté du témoin' },

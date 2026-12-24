@@ -203,6 +203,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   venteAuLieuDAchat: [{ cargaison: { id: 'bois-mer' }, jour: 8 }],
   venteSansAcheteur: [{ cargaison: { id: 'bois-mer' }, jour: 8 }],
   vivreHorsVente: [{ vivre: { id: 'biere-chope' } }],
+  sansMaterielDeBord: [{ objet: { id: 'lot-de-materiaux-d-aeronef' } }],
   roleSansSolde: [{ role: { id: 'timonier' } }],
   aucunABord: [{ role: { id: 'timonier' } }],
   upgradeIsTrait: [{ amelioration: { id: 'ancre' } }],

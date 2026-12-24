@@ -565,6 +565,8 @@ const NOMMES = [
   'penurie|saturation',
   // `navireMod.jusqua` (#3606 M2e) : l'échéance de bord d'un modificateur de navire.
   'carenage|evenementDeBord',
+  // `departDuFeuSchema` (#7421) : ce qu'il faut à une partie de la coque pour prendre feu. EER 014 l.68, l.105
+  'cargaison|critique',
   // `tirEnSelleSchema` : les côtés où tire un cavalier. AA 09 l.40
   'avant|main',
   'cavalier-surpris|cavalier-sonne|monture-surprise|monture-empetree',

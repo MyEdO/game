@@ -19,7 +19,7 @@ import {
   regionDe,
   type PlaceService,
   lieuDuHeros,
-  tailleDuLieu,
+  atteintLaColonne,
   villeDuLieu,
 } from './worldMap';
 import { trouveDans } from '../engine/milieux';
@@ -192,7 +192,7 @@ import {
 import { dettesDe } from '../engine/dettes';
 import { carriereOfferte } from '../data/schemas/catalogue/carrieresAleatoires';
 import type { IdDeRegion } from '../lib/idDeLieu';
-import { colonneDeLaTaille, isTradable } from '../engine/disponibilite';
+import { isTradable } from '../engine/disponibilite';
 import {
   fromBrass,
   toBrass,
@@ -911,13 +911,10 @@ function atelierAccessible(s: EtatDInterlude, h: Combatant, metier: RefDesignee)
   const ctx = conditionCtxDe(s);
   const { monde } = ctx;
   if (!ici || !monde || (h.items ?? []).some((i) => sertLeMetier({ id: i.trappingId, spec: i.spec }, 'atelier', metier, cat))) return true;
-  const rang = (taille: unknown) => settlementSchema.options.findIndex((x) => x === taille);
-  const seuil = rang(regle('atelier-a-la-taille', cat));
+  const seuil = settlementSchema.parse(regle('atelier-a-la-taille', cat));
   const sortes = collectionDuCatalogue('lieuxServices', cat).filter((x) => x.ateliers?.some((id) => sertLeMetier({ id }, 'atelier', metier, cat))).map((x) => x.id);
-  return (s.worldMap?.places ?? []).filter((p) => memeVille(monde, p.id, ici.id)).some((p) => {
-    const taille = tailleDuLieu(p, ctx);
-    return (taille !== undefined && rang(colonneDeLaTaille(taille, cat)) >= seuil) || etablissementsBatis(p, sortes, cat).some((x) => enFonction(p, x, monde));
-  });
+  return (s.worldMap?.places ?? []).filter((p) => memeVille(monde, p.id, ici.id)).some((p) =>
+    atteintLaColonne(p, ctx, seuil, cat) || etablissementsBatis(p, sortes, cat).some((x) => enFonction(p, x, monde)));
 }
 
 /** Le Métier d'un ouvrage : la Compétence de son Test, ce que la forme préparée et l'atelier de l'Entreprise de l'artisan y ajoutent (`mods`), et

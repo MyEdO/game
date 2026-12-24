@@ -5145,7 +5145,7 @@
         "quote": "carries coal for a week's travel"
       }
     ],
-    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Aux ailettes seules, il avance à 1. Taille : Énorme ; DPG 28 l.23 dit « Enormous or Monstrous » sans les répartir. Altitude maximum : 6000 pieds, DPG 29 l.66 dit seulement qu’il vole bien plus haut que les gyrocoptères. #7421",
+    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Aux ailettes seules, il avance à 1. Taille : Énorme ; DPG 28 l.23 dit « Enormous or Monstrous » sans les répartir. Altitude maximum : 6000 pieds, DPG 29 l.66 dit seulement qu’il vole bien plus haut que les gyrocoptères. Matériel contre le feu et matériaux de réparation : ceux du Loup du Ciel, EER 014 l.79, l.115. #7421",
     "purchase": {
       "price": {
         "gold": 800,
@@ -5189,6 +5189,26 @@
         }
       }
     ],
+    "materiel": [
+      {
+        "objet": {
+          "id": "bidon-d-eau-pressurise"
+        },
+        "nombre": 2
+      },
+      {
+        "objet": {
+          "id": "bache-humide"
+        },
+        "nombre": 2
+      },
+      {
+        "objet": {
+          "id": "lot-de-materiaux-d-aeronef"
+        },
+        "nombre": 3
+      }
+    ],
     "hull": {
       "char": {
         "endurance": 45,
@@ -5216,7 +5236,7 @@
       "page": 108,
       "note": "DPG 29 l.34"
     },
-    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Mouvement aux ailettes : celui du dirigeable moyen, EER 014 l.41. Charbon : 7 Enc par 6 heures, réduits de sa taille. Le −3 DR sans Savoir (Ingénierie) est celui du dirigeable moyen, EER 014 l.7. Taille : Monstrueuse ; DPG 28 l.23 dit « Enormous or Monstrous » sans les répartir. #7421",
+    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Mouvement aux ailettes : celui du dirigeable moyen, EER 014 l.41. Charbon : 7 Enc par 6 heures, réduits de sa taille. Le −3 DR sans Savoir (Ingénierie) est celui du dirigeable moyen, EER 014 l.7. Taille : Monstrueuse ; DPG 28 l.23 dit « Enormous or Monstrous » sans les répartir. Matériel contre le feu et matériaux de réparation : ceux du Loup du Ciel, EER 014 l.79, l.115. #7421",
     "purchase": {
       "price": {
         "gold": 1000,
@@ -5266,6 +5286,26 @@
         }
       }
     ],
+    "materiel": [
+      {
+        "objet": {
+          "id": "bidon-d-eau-pressurise"
+        },
+        "nombre": 2
+      },
+      {
+        "objet": {
+          "id": "bache-humide"
+        },
+        "nombre": 2
+      },
+      {
+        "objet": {
+          "id": "lot-de-materiaux-d-aeronef"
+        },
+        "nombre": 3
+      }
+    ],
     "hull": {
       "char": {
         "endurance": 35,
@@ -5307,7 +5347,7 @@
         "quote": "Dirigeable nain moyen"
       }
     ],
-    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Taille : Monstrueuse ; DPG 28 l.23 dit « Enormous or Monstrous » sans les répartir. #7421",
+    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Taille : Monstrueuse ; DPG 28 l.23 dit « Enormous or Monstrous » sans les répartir. Matériel contre le feu et matériaux de réparation : ceux du Loup du Ciel, EER 014 l.79, l.115. #7421",
     "purchase": {
       "price": {
         "gold": 2000,
@@ -5357,6 +5397,26 @@
         }
       }
     ],
+    "materiel": [
+      {
+        "objet": {
+          "id": "bidon-d-eau-pressurise"
+        },
+        "nombre": 2
+      },
+      {
+        "objet": {
+          "id": "bache-humide"
+        },
+        "nombre": 2
+      },
+      {
+        "objet": {
+          "id": "lot-de-materiaux-d-aeronef"
+        },
+        "nombre": 3
+      }
+    ],
     "hull": {
       "char": {
         "endurance": 40,
@@ -5391,7 +5451,7 @@
       "page": 108,
       "note": "DPG 29 l.36"
     },
-    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Mouvement aux ailettes : celui du dirigeable moyen, EER 014 l.41. Charbon : 14 Enc par 6 heures, accrus de sa taille. Le −3 DR sans Savoir (Ingénierie) est celui du dirigeable moyen, EER 014 l.7. Taille : Monstrueuse ; DPG 28 l.23 dit « Enormous or Monstrous » sans les répartir. #7421",
+    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Mouvement aux ailettes : celui du dirigeable moyen, EER 014 l.41. Charbon : 14 Enc par 6 heures, accrus de sa taille. Le −3 DR sans Savoir (Ingénierie) est celui du dirigeable moyen, EER 014 l.7. Taille : Monstrueuse ; DPG 28 l.23 dit « Enormous or Monstrous » sans les répartir. Matériel contre le feu et matériaux de réparation : ceux du Loup du Ciel, EER 014 l.79, l.115. #7421",
     "purchase": {
       "price": {
         "gold": 5000,
@@ -5439,6 +5499,26 @@
         "station": {
           "id": "pont"
         }
+      }
+    ],
+    "materiel": [
+      {
+        "objet": {
+          "id": "bidon-d-eau-pressurise"
+        },
+        "nombre": 2
+      },
+      {
+        "objet": {
+          "id": "bache-humide"
+        },
+        "nombre": 2
+      },
+      {
+        "objet": {
+          "id": "lot-de-materiaux-d-aeronef"
+        },
+        "nombre": 3
       }
     ],
     "hull": {

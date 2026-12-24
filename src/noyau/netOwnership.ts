@@ -713,6 +713,7 @@ const SUJETS_DU_MONDE: Record<ActionDeClasse<'monde'>, Route['sujets']> = {
   ouvrirEntretienDuNavire: null,
   reparerLeNavire: null,
   reparerParLeGroupe: null,
+  reparerEnRoute: null,
   carenerLeNavire: null,
   installerLAmelioration: null,
   recruterLEquipage: null,

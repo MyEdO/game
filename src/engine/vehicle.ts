@@ -11,7 +11,6 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import {
   Combatant,
-  DIFFICULTE_PAR_DEFAUT,
   VehicleData,
   type Difficulty,
   type LigneDeModificateur,
@@ -47,54 +46,6 @@ export function vehicleCombatant(
     size: v.hull.size, // DPG 28 l.23
   }, cat);
   return voie ? { ...coque, voie } : coque;
-}
-
-// ── RÉPARATION DES VÉHICULES (EDOC 07 l.349-355) ──────────────────────────────────────
-
-export interface VehicleRepairParams {
-  /** Valeur TESTÉE de la Compétence Métier employée (résolue par l'appelant, `skills.testValue`). */
-  valeurMetier: number;
-  /** Le jet de ce Métier. */
-  jet: JetDeTest;
-  /** Points de Dégâts actuellement subis par la coque — plafond de ce qu'une passe peut restaurer. */
-  degatsSubis: number;
-  /** Trois conditions matérielles de EDOC 07 l.351, FAITS fournis par l'appelant (le moteur ne les déduit pas). */
-  materiaux: boolean;
-  outils: boolean;
-  installations: boolean;
-  difficulty?: Difficulty;
-  rng: RNG;
-}
-
-export interface VehicleRepairResult {
-  /** Les trois conditions de EDOC 07 l.351 sont-elles réunies ? Sinon aucun jet n'est lancé. */
-  possible: boolean;
-  test?: TestResult;
-  /** Points de Dégâts rendus à la coque (EDOC 07 l.353), bornés par `degatsSubis`. */
-  restaure: number;
-  /** Heures consommées par la TENTATIVE, réussie ou non — arbitrage MAISON (cf. `repairVehicleAttempt`). */
-  heures: number;
-  degatsRestants: number;
-}
-
-/**
- * Une passe de réparation terrestre — EDOC 07 l.349-353 : « Chaque réparation prend une heure et
- * restaure (1d10 + DR) points de Dégâts. » Le résolveur est PUR : il ne mute pas la coque, il rend les
- * points à rendre ; c'est l'appelant qui les pose (`applyOps`, op `heal`).
- *
- * L'heure est facturée à la TENTATIVE, échec compris — arbitrage MAISON (AGENTS.md règle 7) : le
- * passage emploie « tenter des réparations » et « chaque réparation » pour le même geste, il ne
- * tranche pas le coût d'un jet raté ; l'attacher au seul succès rendrait la réessai gratuite et
- * illimitée, ce qui invente autant. L'absence des trois conditions matérielles (l.351), elle, ne
- * coûte rien : aucun jet n'est lancé.
- */
-export function repairVehicleAttempt(p: VehicleRepairParams): VehicleRepairResult {
-  if (!p.materiaux || !p.outils || !p.installations) {
-    return { possible: false, restaure: 0, heures: 0, degatsRestants: p.degatsSubis };
-  }
-  const test = rollTest(p.jet, p.valeurMetier, p.difficulty ?? DIFFICULTE_PAR_DEFAUT, p.rng);
-  const restaure = test.success ? Math.min(p.degatsSubis, d10(p.rng) + test.sl) : 0;
-  return { possible: true, test, restaure, heures: 1, degatsRestants: p.degatsSubis - restaure };
 }
 
 // ── COURSE FORCÉE D'UN ATTELAGE (EDOC 07 l.229, l.253) ────────────────────────────────

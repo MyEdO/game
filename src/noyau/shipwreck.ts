@@ -27,7 +27,7 @@ import { refLabel } from '../data/schemas/catalogue/libelles';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { campDuJet, entreeDeJalon, type EntreeDuJournal } from '../engine/journal';
+import { campDuJet, entreeDeJalon, type Designe, type EntreeDuJournal, type JalonDeFlux } from '../engine/journal';
 import type { Applique } from '../engine/faits';
 
 /** Libellé du Test de survie : la Compétence vient de `skills.json` (jamais bakée), sa difficulté de
@@ -93,6 +93,16 @@ export function shorePlace(get: Get): MapPlace | undefined {
     }
   }
   return lieuDuGroupe(get());
+}
+
+/** LE TRAJET PERDU, au fleuve comme dans les airs : il s'efface, se dit par `jalon`, et les vivants gagnent à pied le lieu le
+ *  plus proche (`shorePlace`). EER 014 l.109 */
+export function cloreLeTrajetPerdu(get: Get, set: Set, jalon: (lieu: Designe | null) => JalonDeFlux): void {
+  const lieu = shorePlace(get);
+  set({ travelPlan: null });
+  if (checkPartyWiped(get, set)) return;
+  get().ecrireAuJournal([entreeDeJalon(jalon(lieu ? designeLeLieu(get().worldMap, lieu.id) : null))]);
+  if (lieu) arriverAuLieu(get, set, lieu);
 }
 
 const NAUFRAGE = 'naufrage';

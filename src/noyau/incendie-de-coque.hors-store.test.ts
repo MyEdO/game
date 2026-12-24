@@ -1,31 +1,45 @@
 /**
- * Le feu d'une coque, foyer par foyer : son dé de fin de Round, où il se répand, ce qu'il gâte, et sa fin après la bataille.
- * MDG 13 l.586-601 ; EER 014 l.68-77, l.95, l.99, l.105 ; #7421
+ * Le feu d'une coque, foyer par foyer : le coup qui l'allume, son dé de fin de Round, où il se répand, ce qu'il gâte, les
+ * gestes qui l'éteignent, et sa fin après la bataille.
+ * MDG 13 l.586-601 ; EER 014 l.68-79, l.95, l.99, l.105 ; #7421
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { poserLEtat, stacks } from '../engine/conditions';
+import { poserLEtat, retirerLEtat, stacks } from '../engine/conditions';
+import { evaluateMissile, type CastResult } from '../engine/magic';
+import { drFixe } from '../engine/tests.testkit';
+import { materielDeBord } from '../engine/feuDeCoque';
 import { synchroniserLesEtatsNavals } from '../engine/shipCritical';
 import type { Combatant } from '../engine/types';
 import { vehicleCombatant } from '../engine/vehicle';
 import { catalogueDuBanc, mettreLeMJ, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
-import { heroDuDuel } from './combatDeTest.testkit';
-import { checkBattleOver, cloreLeCombatQuitte } from './combatFlow';
+import { lesDesA } from './battleRng.testkit';
+import { donnerUnTourNeuf, heroDuDuel, MELEE } from './combatDeTest.testkit';
+import { aiTurnLog, applyCast, checkBattleOver, clearAiTurnLog, cloreLeCombatQuitte, runEnemyAI } from './combatFlow';
 import { subirLesCritiques } from './critiqueDeNavire.testkit';
 import type { CampaignVessel } from './etat';
 import { buildScene } from './mapSpec';
 import { lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
 import type { SceneEntity } from './monde/scene';
 import { franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
+import { actionGate } from './actionRegistry';
+import { cliquerSurLeCombattant } from './combatOrParty';
 import { voyageShip } from './seaVoyageFlow';
+import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { emporterHorsDuBord, prendreStation } from './stationABord';
 
 const FEU = 'en-flammes-navire';
+const BRANDON = sortDeTest('brandon', {
+  missile: true, damage: 20, range: { kind: 'distance', value: 30, unit: 'm' }, target: { kind: 'count', n: 1 },
+  effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'en-flammes' } }] } } as never,
+});
+poserLesSorts(BRANDON);
 let banc: Banc;
 const g = () => banc.getState();
 const cat = () => g().catalogue;
-const coque = (): Combatant => g().battle!.combatants.find((c) => c.id === 'coque')!;
+const lu = (id: string): Combatant => g().battle!.combatants.find((c) => c.id === id)!;
+const coque = (): Combatant => lu('coque');
 const cale = () => Object.fromEntries((g().vessel?.cargo ?? []).map((l) => [l.cargoId, l.enc]));
 /** Les foyers de `c` : l'intensité de chaque partie. */
 const foyers = (c: Combatant = coque()): Record<string, number> => {
@@ -43,7 +57,7 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE
 const LOTS = (...lots: [string, number][]) => lots.map(([cargoId, enc]) => ({ uid: `lot-${cargoId}`, cargoId, enc, basePriceGold: 1 })) as CampaignVessel['cargo'];
 
 /** Le combat à bord du véhicule `vehicleId` du groupe, tenu par le marin `m`, sa cale chargée de `cargo`. */
-function lancer(vehicleId: string, cargo: CampaignVessel['cargo'] = []): void {
+function lancer(vehicleId: string, cargo: CampaignVessel['cargo'] = [], { heros = [heroDuDuel()], duGroupe = true }: { heros?: Combatant[]; duGroupe?: boolean } = {}): void {
   const vessel: CampaignVessel = { uid: 'navire', vehicleId, jauges: {}, cargo };
   const vehicle = vehicleCombatant(entreeDe('vehicles', vehicleId, cat())!, vessel.uid)!;
   lierLaCoqueDeCampagne(vehicle, vessel);
@@ -51,10 +65,10 @@ function lancer(vehicleId: string, cargo: CampaignVessel['cargo'] = []): void {
     { id: 'coque', kind: 'personnage', vehicule: { id: vehicleId }, label: 'Coque', pos: { x: 10, y: 8 }, facing: 'E', crewIds: ['m'] } as SceneEntity,
     corps('m', 10, 8),
   ];
-  banc.setState({ party: [heroDuDuel()] });
+  banc.setState({ party: heros });
   g().lancerLaScene(buildScene({
     id: 's', label: 'S', size: [60, 20], terrain: 'herbe', heroStart: { x: 30, y: 8 }, entities: [...entites, corps('adversaire', 50, 12)],
-    encounters: [{ id: 'e', members: [...entites.map((e) => ({ entityId: { id: e.id }, side: 'allie', ...(e.id === 'coque' ? { navireDeCampagne: true } : {}) })), { entityId: { id: 'adversaire' } }] }],
+    encounters: [{ id: 'e', members: [...entites.map((e) => ({ entityId: { id: e.id }, ...(duGroupe ? { side: 'allie' } : {}), ...(duGroupe && e.id === 'coque' ? { navireDeCampagne: true } : {}) })), { entityId: { id: 'adversaire' } }] }],
   } as never, cat()));
   banc.setState({ vessel, travelPlan: { vehicle } as never });
   g().lancerLeCombat('e');
@@ -195,18 +209,13 @@ describe('la bataille finie', () => {
     expect([g().battle?.over, g().vessel?.wounds?.current, foyers()]).toEqual(['victoire', 0, {}]);
   });
 
-  it.each([
-    ['le seul marin mort', 'cogue', (m: Combatant) => { m.dead = true; }],
-    ['le marin descendu à terre', 'gyrocoptere', (m: Combatant) => {
-      const ctx = { idNeuf: g().forgerUnId, catalogue: cat() };
-      prendreStation(g().battle!, g().scene, m, { vehicule: coque(), station: entreeDe('stations', 'pont', cat())! }, ctx);
-      emporterHorsDuBord(g().battle!.combatants, m, ctx);
-    }],
-  ] as const)('%s : il s’éteint aussitôt', (_, vehicule, quitter) => {
-    lancer(vehicule);
+  it('le marin descendu à terre : il s’éteint aussitôt', () => {
+    lancer('gyrocoptere');
     bruler('coque', 5);
     const avant = coque().wounds.current;
-    quitter(g().battle!.combatants.find((c) => c.id === 'm')!);
+    const ctx = { idNeuf: g().forgerUnId, catalogue: cat() };
+    prendreStation(g().battle!, g().scene, lu('m'), { vehicule: coque(), station: entreeDe('stations', 'pont', cat())! }, ctx);
+    emporterHorsDuBord(g().battle!.combatants, lu('m'), ctx);
     finir();
     draineCascade(banc.getState);
     expect([g().battle?.over, g().vessel?.wounds?.current, foyers()]).toEqual(['victoire', avant, {}]);
@@ -239,4 +248,222 @@ it('la coque de trajet reçoit les foyers de la bataille sans les partager', () 
   synchroniserLesEtatsNavals(trajet, coque(), cat());
   bruler('coque', 1);
   expect(foyers(trajet)).toEqual({ greement: 2 });
+});
+
+/** Le groupe à bord : le héros du duel, sûr de ses Tests d'Athlétisme et de Métier (Ingénieur). */
+function sapeur(): Combatant {
+  const h = heroDuDuel();
+  h.skills = h.skills.filter((s) => s.id !== 'athletisme');
+  h.skills.push({ id: 'athletisme', characteristic: 'agilite', advances: 60 }, { id: 'metier', spec: 'ingenieur', characteristic: 'dexterite', advances: 60 });
+  return h;
+}
+const aLui = (id: string): void => donnerUnTourNeuf(banc, id, { movedPreAction: false });
+/** `id` monte à bord. */
+const embarquer = (id: string): void => { coque().crewIds = [...(coque().crewIds ?? []), id]; };
+const etape = () => { const p = g().pendingCascade; return p?.participants[p.cursor]; };
+/** Joue les étapes du feu : `voies` à ses choix, `des` à ses jets ; rend leurs genres. */
+function jouer(voies: string[], ...des: number[]): string[] {
+  const genres: string[] = [];
+  for (let e = etape(); e?.meta?.incendie; e = etape()) {
+    genres.push(String(e.kind));
+    const reste = e.options ? voies : des;
+    if (!reste.length) throw new Error(`rien à jouer : ${genres.join(', ')}`);
+    avanceEtapeCascade(banc.getState, () => des.shift(), () => voies.shift());
+  }
+  expect([voies, des]).toEqual([[], []]);
+  return genres;
+}
+
+describe('le coup qui enflamme (MDG 13 l.588 ; EER 014 l.68, l.95, l.99, l.105)', () => {
+  /** Le coup de `qui` à l'arme enflammée sur la coque, son d100 à `jet` ; rend ses Blessures. */
+  function frapper(jet: number, avant: () => void = () => {}): number {
+    const h = lu(g().party[0].id);
+    h.pos = { ...coque().pos!, x: coque().pos!.x - 1 };
+    h.weapons = [{ ...MELEE, uid: 'brandon', qualities: [{ id: 'embrasee' }], damage: { plusBF: false, flat: 12 } } as never];
+    avant();
+    coque().wounds.current = 100;
+    aLui(h.id);
+    const b = coque().wounds.current;
+    cliquerSurLeCombattant(banc.getState, 'coque', { confirm: true });
+    if (g().pendingMountTarget) g().fenetreChoisir('cibleDeMonture', 'cible', 'coque');
+    g().jetLancer('attaque');
+    g().jetImposerLeResultat('attaque', jet);
+    g().jetValider('attaque');
+    draineCascade(banc.getState);
+    return b - coque().wounds.current;
+  }
+  const deCorps = () => coque().conditions.filter((c) => c.id === 'en-flammes');
+  /** Le navire d'en face est celui du groupe : sa cale est connue. */
+  const auGroupe = () => { lierLaCoqueDeCampagne(coque(), g().vessel!); };
+  const critiqueAuBallon = () => { coque().critEntriesSuffered = ['ballon-aerien']; };
+
+  // Le héros frappe de l'arrière : le dé inversé s'y lit 01-50 moteur, 51-60 pont, 61-70 coque, 71-00 ballon.
+  it.each<[string, number, string | null, () => void, CampaignVessel['cargo']]>([
+    ['la coque ennemie, son charbon supposé à bord', 16, 'coque', () => {}, []],
+    ['la coque du groupe, sa cale sans charbon', 16, null, auGroupe, LOTS(['laine-terre', 10])],
+    ['la coque du groupe, du charbon en cale', 16, 'coque', auGroupe, LOTS(['charbon', 10])],
+    ['le pont, quoi qu’il y ait en cale', 25, 'pont', auGroupe, []],
+    ['le ballon intact', 17, null, () => {}, []],
+    ['le ballon qui a déjà un Critique', 17, 'ballon', critiqueAuBallon, []],
+    ['le moteur', 4, null, () => {}, []],
+  ])('le dirigeable : %s, autant d’États que de Blessures, aucun d’un corps', (_, jet, lieu, avant, cargo) => {
+    lancer('ballon-de-guerre', cargo, { duGroupe: false });
+    const blessures = frapper(jet, avant);
+    expect(blessures).toBeGreaterThan(1);
+    expect([foyers(), deCorps()]).toEqual([lieu ? { [lieu]: blessures } : {}, []]);
+  });
+
+  /** Le Projectile magique enflammé du héros sur la coque, son d100 à `roll` ; rend ses Blessures. */
+  function incanter(roll: number): number {
+    coque().wounds.current = 100;
+    const h = lu(g().party[0].id);
+    h.pos = { ...coque().pos!, x: coque().pos!.x - 4 };
+    const sort = entreeDe('spells', BRANDON.id, cat())!;
+    const jet: CastResult = { cast: true, roll, target: 90, sl: drFixe(4), isCritical: false, isFumble: false, niRequired: 0 };
+    applyCast(banc.getState, banc.setState, h, [coque()], sort, evaluateMissile(h, coque(), sort, jet, undefined, 0, cat()), true);
+    draineCascade(banc.getState);
+    return 100 - coque().wounds.current;
+  }
+
+  it('un Projectile magique : à l’emplacement que lit son dé', () => {
+    lancer('ballon-de-guerre', [], { duGroupe: false });
+    const blessures = incanter(25);
+    expect(blessures).toBeGreaterThan(1);
+    expect([foyers(), deCorps()]).toEqual([{ pont: blessures }, []]);
+  });
+
+  it('le bateau : les États que pose l’arme', () => {
+    lancer('cogue', [], { duGroupe: false });
+    expect(incanter(7)).toBeGreaterThan(1);
+    expect([Object.values(foyers()), deCorps()]).toEqual([[1], []]);
+  });
+});
+
+const BIDON = 'bidon-d-eau-pressurise';
+const BACHE = 'bache-humide';
+const restes = (c: Combatant = coque()) => Object.fromEntries(materielDeBord(c, cat()).flatMap((m) => (m.extinction ? [[m.objet, m.restants]] : [])));
+
+describe('éteindre au combat (EER 014 l.79, l.105 ; LDB 16 l.84)', () => {
+  /** Le tour du sapeur à bord de `vehicule`, dont `lieu` brûle à `n`. */
+  function aBord(vehicule: string, lieu: string, n: number, h = sapeur()): Combatant {
+    lancer(vehicule, [], { heros: [h] });
+    embarquer(h.id);
+    bruler(lieu, n);
+    aLui(h.id);
+    return lu(h.id);
+  }
+  const verdict = (id: string) => actionGate('eteindre-la-coque', { active: lu(id), battle: g().battle!, scene: g().scene, netMode: g().net.mode, gameTime: g().gameTime, catalogue: cat(), campaignNarratif: g().campaignNarratif });
+
+  it('le bidon : Métier (Ingénieur) Accessible, −2d10, un usage sur réussite seule, l’Action payée', () => {
+    const { id } = aBord('ballon-de-guerre', 'pont', 20);
+    g().eteindreLaCoque();
+    expect(etape()!.options!.map((o) => o.key)).toEqual([`pont/${BIDON}`, `pont/${BACHE}`]);
+    avanceEtapeCascade(banc.getState, undefined, () => `pont/${BIDON}`);
+    expect(etape()).toMatchObject({ kind: 'extinctionDuFeu', actorId: id, difficulty: 'accessible' });
+    expect(jouer([], 99)).toEqual(['extinctionDuFeu']);
+    expect([foyers(), restes(), g().battle!.acted]).toEqual([{ pont: 20 }, { [BIDON]: 2, [BACHE]: 6 }, true]);
+    for (const [de, reste] of [[7, 13], [9, 4]]) {
+      aLui(id);
+      g().eteindreLaCoque();
+      expect(jouer([`pont/${BIDON}`], 5, de)).toEqual(['choixDExtinction', 'extinctionDuFeu', 'deDExtinction']);
+      expect(foyers()).toEqual({ pont: reste });
+    }
+    expect([restes(), g().vessel!.materielUse]).toEqual([{ [BIDON]: 0, [BACHE]: 6 }, { [BIDON]: 2 }]);
+    aLui(id);
+    g().eteindreLaCoque();
+    expect(etape()!.options!.map((o) => o.key), 'plus de bidon').toEqual([`pont/${BACHE}`]);
+  });
+
+  it('la bâche : Athlétisme Complexe, −1d10 ; sans Métier (Ingénieur), elle seule', () => {
+    const h = sapeur();
+    h.skills = h.skills.filter((s) => s.id !== 'metier');
+    aBord('ballon-de-guerre', 'coque', 9, h);
+    g().eteindreLaCoque();
+    expect(etape()!.options!.map((o) => o.key)).toEqual([`coque/${BACHE}`]);
+    avanceEtapeCascade(banc.getState, undefined, () => `coque/${BACHE}`);
+    expect(etape()!.difficulty).toBe('complexe');
+    jouer([], 5, 4);
+    expect([foyers(), restes()]).toEqual([{ coque: 5 }, { [BIDON]: 2, [BACHE]: 5 }]);
+  });
+
+  it('le ballon : l’Athlétisme Intermédiaire d’abord ; manqué, l’Action est perdue et rien ne s’use', () => {
+    const { id } = aBord('ballon-de-guerre', 'ballon', 12);
+    g().eteindreLaCoque();
+    expect(jouer([`ballon/${BIDON}`], 99)).toEqual(['choixDExtinction', 'accesAuFeu']);
+    expect([foyers(), restes(), g().battle!.acted]).toEqual([{ ballon: 12 }, { [BIDON]: 2, [BACHE]: 6 }, true]);
+    aLui(id);
+    g().eteindreLaCoque();
+    expect(jouer([`ballon/${BIDON}`], 5, 5, 10)).toEqual(['choixDExtinction', 'accesAuFeu', 'extinctionDuFeu', 'deDExtinction']);
+    expect([foyers(), restes()]).toEqual([{ ballon: 2 }, { [BIDON]: 1, [BACHE]: 6 }]);
+  });
+
+  it('le bateau : à mains nues, un État et un par DR', () => {
+    aBord('cogue', 'greement', 20);
+    g().eteindreLaCoque();
+    avanceEtapeCascade(banc.getState, undefined, () => 'greement/mains');
+    const cible = etape()!.target!;
+    expect(cible).toBeGreaterThan(40);
+    expect(jouer([], 21)).toEqual(['extinctionDuFeu']);
+    expect(foyers()).toEqual({ greement: 20 - (1 + Math.floor(cible / 10) - 2) });
+  });
+
+  it('offert à bord d’une coque qui brûle, et là seulement', () => {
+    const { id } = aBord('ballon-de-guerre', 'pont', 3);
+    expect(verdict(id).ok).toBe(true);
+    coque().crewIds = ['m'];
+    expect(verdict(id).ok, 'à terre').toBe(false);
+    embarquer(id);
+    retirerLEtat(coque(), FEU, 'tous', cat());
+    expect(verdict(id).ok, 'rien ne brûle').toBe(false);
+  });
+
+  it.each([['trois Rounds de feu l’emportent', 5, true], ['la coque tient', 4, false]] as const)('l’équipage ennemi éteint : %s', (_, n, eteint) => {
+    lancer('ballon-de-guerre', [], { duGroupe: false });
+    coque().wounds.current = 15;
+    bruler('coque', n);
+    aLui('m');
+    mettreLeMJ(banc, false);
+    clearAiTurnLog();
+    lesDesA(5, 5, () => { runEnemyAI(banc.getState, banc.setState, 'm'); draineCascade(banc.getState); });
+    expect(aiTurnLog().map((l) => l.action).join()).toMatch(eteint ? /eteindreLaCoque/ : /^((?!eteindreLaCoque).)*$/);
+    expect(foyers()).toEqual(eteint ? {} : { coque: n });
+    expect(restes()[BACHE]).toBe(eteint ? 5 : 6);
+  });
+});
+
+describe('éteindre hors du Round de bataille : le même geste, avant que la coque brûle', () => {
+  it('la bataille finie : le héros à bord éteint, ou laisse brûler ; le navire garde l’usure', () => {
+    const h = sapeur();
+    lancer('ballon-de-guerre', [], { heros: [h] });
+    embarquer(h.id);
+    bruler('pont', 12);
+    const avant = coque().wounds.current;
+    lu('adversaire').dead = true;
+    checkBattleOver(banc.getState, banc.setState);
+    expect(jouer(['renoncer', `pont/${BIDON}`], 3, 5, 12)).toEqual(['choixDExtinction', 'evolutionDuFeu', 'choixDExtinction', 'extinctionDuFeu', 'deDExtinction']);
+    expect(g().battle?.over).toBe('victoire');
+    expect([g().vessel?.wounds?.current, g().vessel?.materielUse, g().travelPlan!.vehicle!.materielUse]).toEqual([avant - 12, { [BIDON]: 1 }, { [BIDON]: 1 }]);
+    expect(foyers(g().travelPlan!.vehicle!)).toEqual({});
+  });
+
+  /** Le groupe `heros` en route à bord de sa cogue, hors de toute bataille. */
+  function enRoute(heros: Combatant[]): Combatant {
+    const vessel: CampaignVessel = { uid: 'navire', vehicleId: 'cogue', jauges: {}, cargo: LOTS(['laine-mer', 40]) };
+    const vehicle = vehicleCombatant(entreeDe('vehicles', 'cogue', cat())!, vessel.uid)!;
+    lierLaCoqueDeCampagne(vehicle, vessel);
+    banc.setState({ party: heros, vessel, travelPlan: { vehicle, log: [] } as never });
+    mettreLeMJ(banc);
+    subirLesCritiques(banc, { coqueId: vehicle.id, file: [{ id: 'cargaison' }] }, { critique: 9, rangee: 3 });
+    return vehicle;
+  }
+
+  it('un Critique du voyage met le feu : il se joue Round par Round, geste compris, jusqu’à ce que rien ne brûle', () => {
+    const coqueDuTrajet = () => g().travelPlan!.vehicle!;
+    enRoute([sapeur()]);
+    expect(foyers(coqueDuTrajet())).toEqual({ cargaison: 3 });
+    const avant = coqueDuTrajet().wounds.current;
+    expect(jouer(['renoncer', 'cargaison/mains'], 10, 2, 5)).toEqual(['choixDExtinction', 'cargaisonDuFeu', 'evolutionDuFeu', 'choixDExtinction', 'extinctionDuFeu']);
+    expect([foyers(coqueDuTrajet()), coqueDuTrajet().wounds.current, g().vessel!.wounds!.current, cale()['laine-mer']]).toEqual([{}, avant - 3, avant - 3, 30]);
+    expect(g().pendingCascade).toBeNull();
+  });
 });

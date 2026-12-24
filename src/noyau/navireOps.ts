@@ -54,6 +54,7 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 
+import { navigationAerienne } from '../engine/airNavigation';
 import { encPerduParRound } from '../engine/shipCritical';
 import { ouvrirLesCritiques } from './critiqueDeNavire';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
@@ -264,6 +265,20 @@ export function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpA
   }
 }
 
+/** La cale du navire de campagne, de coque `coque`, perd `perdueEnc` par ses brèches. EER 014 l.66 */
+function fuiteDeLaCale(get: Get, set: Set, coque: Combatant, perdueEnc: number): EntreeDuJournal[] {
+  if (!perdueEnc) return [];
+  const { forgerUnId: idNeuf, catalogue } = get();
+  return appliquerOpDuNavire(get, set, coque, { op: 'cargaison', perdueEnc }, { idNeuf, auteurId: null, label: t('codex.fiche.rangeesDeCritiqueDeCoque'), catalogue }, undefined);
+}
+
+/** Ce que les Critiques `cles`, reçus hors bataille par le navire de campagne, vident d'un coup de sa cale. EER 014 l.66 */
+export function viderLaCaleHorsBataille(get: Get, set: Set, coque: Combatant, cles: readonly string[]): EntreeDuJournal[] {
+  const { battle, catalogue } = get();
+  const parRound = battle ? 0 : encPerduParRound(cles, catalogue);
+  return parRound ? fuiteDeLaCale(get, set, coque, parRound * navigationAerienne(catalogue).brecheHorsBataille.rounds) : [];
+}
+
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   crochetsDeCombat: [{
@@ -273,10 +288,7 @@ export const TABLES = {
     order: 22,
     run: ({ get, set, battle, sink }) => {
       const coque = battle.combatants.find((c) => estLeNavireDeCampagne(c, get().vessel));
-      const perdueEnc = encPerduParRound(coque?.critEntriesSuffered, get().catalogue);
-      if (!coque || !perdueEnc) return;
-      const ctx: OpsCtx = { idNeuf: get().forgerUnId, auteurId: null, label: t('codex.fiche.rangeesDeCritiqueDeCoque'), catalogue: get().catalogue };
-      for (const e of appliquerOpDuNavire(get, set, coque, { op: 'cargaison', perdueEnc }, ctx, undefined)) sink(e, coque);
+      if (coque) for (const e of fuiteDeLaCale(get, set, coque, encPerduParRound(coque.critEntriesSuffered, get().catalogue))) sink(e, coque);
     },
   }],
 } satisfies FragmentDeTables;

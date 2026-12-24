@@ -29,6 +29,7 @@ import {
   enTeteDuPorteur,
   entreeDuCritiqueDeNavire,
   estEquipee,
+  estRafistole,
   favorRequiredActivities,
   ficheDuPorteur,
   formatMoney,
@@ -325,13 +326,16 @@ export function etatsEnPuces(c: Pick<Combatant, 'conditions' | 'bodyShape' | 'al
     return terme({ ...puce(`etat/${e.id}`, libelle, String(e.value), null, 'alerte'), ...(icone ? { icone } : {}) }, renvoyable('etats', e.id, libelle, cat), cat);
   });
   if (!isVehicle(c)) return etats;
-  const critiques = (c.critEntriesSuffered ?? []).map((cle) => entreeDuCritiqueDeNavire(cle, cat));
+  const critiques = (c.critEntriesSuffered ?? []).map((cle) => ({ ...entreeDuCritiqueDeNavire(cle, cat), rafistole: estRafistole(cle) }));
+  const memeCritique = (a: (typeof critiques)[number], b: (typeof critiques)[number]) => a.entree.id === b.entree.id && a.rafistole === b.rafistole;
   return [
     ...etats,
     ...(c.altitude ? [{ ...puce('etat/altitude', t('ecran.enVol', { altitude: c.altitude }), null), icone: 'nautique/vent' }] : []),
-    ...critiques.filter(({ entree }, i) => critiques.findIndex((x) => x.entree.id === entree.id) === i).map(({ entree, localisation }) => {
-      const libelle = t('shipCrit.line', { loc: refLabel('localisationsDeCoque', { id: localisation }, undefined, cat), label: entree.label });
-      return terme({ ...puce(`etat/critique/${entree.id}`, libelle, String(critiques.filter((x) => x.entree.id === entree.id).length), null, 'alerte'), icone: 'journal/critique' }, renvoyable('rangeesDeCritiqueDeCoque', entree.id, libelle, cat), cat);
+    ...critiques.filter((c, i) => critiques.findIndex((x) => memeCritique(x, c)) === i).map((c) => {
+      const { entree, localisation, rafistole } = c;
+      const critique = t('shipCrit.line', { loc: refLabel('localisationsDeCoque', { id: localisation }, undefined, cat), label: entree.label });
+      const libelle = rafistole ? t('shipCrit.rafistole', { critique }) : critique;
+      return terme({ ...puce(`etat/critique/${entree.id}${rafistole ? '/rafistole' : ''}`, libelle, String(critiques.filter((x) => memeCritique(x, c)).length), null, rafistole ? 'neutre' : 'alerte'), icone: 'journal/critique' }, renvoyable('rangeesDeCritiqueDeCoque', entree.id, libelle, cat), cat);
     }),
   ];
 }

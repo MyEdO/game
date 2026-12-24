@@ -7,7 +7,13 @@ import { nommerChamps } from '../grammaire/meta';
 import { z } from 'zod';
 import { availabilitySchema, couvertDifficultySchema, enumNomme, moneySchema, sizeCategorySchema } from '../grammaire/valeurs';
 import { document } from '../grammaire/document';
-import { profilDePropulsionSchema, savoirDuPiloteSchema, stationDuVehiculeSchema, voieDuVehiculeSchema } from '../grammaire/deplacement';
+import {
+  materielDuVehiculeSchema,
+  profilDePropulsionSchema,
+  savoirDuPiloteSchema,
+  stationDuVehiculeSchema,
+  voieDuVehiculeSchema,
+} from '../grammaire/deplacement';
 import { affinerAvecCatalogues, ref } from '../grammaire/ref';
 import { entreeDe } from '../catalogue/catalogue';
 import { tractionSchema } from '../grammaire/route';
@@ -111,6 +117,8 @@ const doc = document(
     /** EER 014 l.45 ; DPG 29 l.27 */
     plafond: z.number().int().min(1).optional(),
     stations: z.array(stationDuVehiculeSchema).min(1).optional(),
+    /** EER 014 l.79, l.115 */
+    materiel: z.array(materielDuVehiculeSchema).min(1).optional(),
     /** Facette COQUE (entité à PV, `bodyShape` toujours `'vehicule'` dans les 22 entrées observées). */
     hull: nommerChamps(z.strictObject({
       char: nommerChamps(z.strictObject({ endurance: z.number(), B: z.number() }), { endurance: { label: "Endurance" }, B: { label: "Blessures" } }),
@@ -169,6 +177,7 @@ const doc = document(
     propulsions: { label: 'Propulsions', hint: 'Ce qui le meut, de la préférée à la dernière : Mouvement, équipage minimum, Spécialisation', inverseCodex: true },
     tableDeCoque: { label: 'Table de coque', hint: 'Où porte un coup sur sa coque, et ses Blessures critiques ; vide : celle de sa voie' },
     plafond: { label: 'Altitude maximum', hint: 'En pieds, sans aucun Critique ; vide : le véhicule ne vole pas' },
+    materiel: { label: 'Matériel de bord', hint: 'Ce que le véhicule garde à bord contre le feu et pour ses réparations, à l’état neuf', inverseCodex: true },
     stations: { label: 'Stations', hint: 'Où l’on se tient à son bord, et combien y tiennent ; vide : sans limite', inverseCodex: true },
     hull: {
       label: 'Facette Coque',

@@ -96,6 +96,7 @@
     },
     "critiqueAZero": "toutCoup",
     "comparaisonDesTailles": true,
+    "maison": "MDG 13 l.588 fait brûler un navire à peu près comme un personnage, sans dire comment on l’éteint : le Test d’Athlétisme de l’État En flammes (LDB 16 l.84). Un coup qui enflamme y pose les États que son arme inflige (l.588), sur la coque quand rien ne le localise (l.584). #7421",
     "shrapnelHit": [
       {
         "op": "wounds",
@@ -164,6 +165,12 @@
           "id": "equipage"
         }
       ],
+      "aMainsNues": {
+        "skill": {
+          "id": "athletisme"
+        },
+        "difficulty": "intermediaire"
+      },
       "foyers": [
         {
           "localisation": {
@@ -190,7 +197,7 @@
       "page": 29,
       "note": "MSRC 07 l.48-74"
     },
-    "maison": "MSRC 07 l.70 laisse au MJ le choix entre la coque et la superstructure quand aucun membre d'équipage n'est exposé ; il n'y a pas de MJ (CLAUDE.md règle 7) → arbitrage FIXE et éditable : la coque, comme le fait le RAW maritime (MDG 13 l.584). #1657 MSRC 07 ne dit rien du feu : il se joue comme en mer (MDG 13 l.586-601), sans rien gâter, la cale n’étant pas une localisation de cette table. #7421",
+    "maison": "MSRC 07 l.70 laisse au MJ le choix entre la coque et la superstructure quand aucun membre d'équipage n'est exposé ; il n'y a pas de MJ (CLAUDE.md règle 7) → arbitrage FIXE et éditable : la coque, comme le fait le RAW maritime (MDG 13 l.584). #1657 MSRC 07 ne dit rien du feu : il se joue comme en mer (MDG 13 l.586-601), sans rien gâter, la cale n’étant pas une localisation de cette table. #7421 MDG 13 l.588 fait brûler un navire à peu près comme un personnage, sans dire comment on l’éteint : le Test d’Athlétisme de l’État En flammes (LDB 16 l.84). Un coup qui enflamme y pose les États que son arme inflige (l.588), sur la coque quand rien ne le localise (l.584). #7421",
     "tirage": {
       "selon": "propulsion",
       "entries": [
@@ -271,7 +278,13 @@
         {
           "id": "equipage"
         }
-      ]
+      ],
+      "aMainsNues": {
+        "skill": {
+          "id": "athletisme"
+        },
+        "difficulty": "intermediaire"
+      }
     }
   },
   {
@@ -315,9 +328,9 @@
     "source": {
       "book": "empire-en-ruine",
       "page": 38,
-      "note": "EER 014 l.49-62, l.68-77, l.95, l.99, l.105 ; DPG 28 l.23"
+      "note": "EER 014 l.49-62, l.68-79, l.85-95, l.99, l.105, l.115 ; DPG 28 l.23-25 ; EDOC 07 l.351-355"
     },
-    "maison": "EER 014 l.49 tire la Localisation selon le côté de l'attaque, sans dire laquelle lire quand rien ne vient d'un côté connu : la colonne Côté. Un Critique que rien ne localise porte sur la coque, comme en mer (MDG 13 l.584). EER 014 l.105 ne dit pas où se répand un feu du ballon : au pont, à 1d10 États, comme un feu de la coque. Une partie qui brûle déjà ne prend pas un second feu : le premier s’attise (MDG 13 l.601). #7421",
+    "maison": "EER 014 l.49 tire la Localisation selon le côté de l'attaque, sans dire laquelle lire quand rien ne vient d'un côté connu : la colonne Côté. Un Critique que rien ne localise porte sur la coque, comme en mer (MDG 13 l.584). EER 014 l.105 ne dit pas où se répand un feu du ballon : au pont, à 1d10 États, comme un feu de la coque. Une partie qui brûle déjà ne prend pas un second feu : le premier s’attise (MDG 13 l.601). Un coup qui enflamme prend au pont toujours, à la coque si la cale porte du charbon (un appareil qui n’est pas celui du groupe en porte), au ballon ignifugé (EER 014 l.103) une fois qu’il a un Critique ; son intensité, les Dégâts de l’attaque (l.68), se compte en Blessures infligées. DPG 28 l.25 ne dit pas le temps d’une réparation de fortune : les 15 minutes d’EER 014 l.115 ; le Métier est celui de l’Ingénieur, le seul nommé. EER 014 l.115 use les matériaux par réparation : un Test raté n’en use pas. EER 014 l.85 fait esquiver l’Explosion qui touche le pont : elle y prend qui s’y tient, et personne quand elle porte ailleurs ; LDB 62 l.254 y prendrait tous ceux de son rayon. Hors d’état de Tester, on la subit. EDOC 07 l.353 laisse au MJ le Métier d’une réparation permanente : celui de l’Ingénieur ; l’heure passe, Test réussi ou non. EDOC 07 l.355 envoie chercher l’artisan dans une ville : toute ville qui commerce en a un, avec un atelier ouvert au groupe. Aucun livre ne dit ce qu’il vaut ni ce qu’il prend : 65, et 1 CO par Blessure comme sur le fleuve (MSRC 7 l.111). EDOC 07 ne dit rien des Critiques : une réussite les répare aussi, comme au port de mer. Une Blessure rafistolée se répare comme une Blessure perdue, après elles. #7421",
     "tirage": {
       "selon": "cote",
       "entries": [
@@ -386,11 +399,13 @@
           "id": "moteur"
         }
       ],
+      "intensiteDuCoup": true,
       "foyers": [
         {
           "localisation": {
             "id": "coque"
           },
+          "prendSi": "cargaison",
           "gagne": {
             "localisation": {
               "id": "pont"
@@ -419,12 +434,91 @@
           "localisation": {
             "id": "ballon"
           },
+          "prendSi": "critique",
+          "acces": {
+            "skill": {
+              "id": "athletisme"
+            },
+            "difficulty": "intermediaire"
+          },
           "auDe": -1,
           "gagne": {
             "localisation": {
               "id": "pont"
             }
           }
+        }
+      ]
+    },
+    "reparations": {
+      "critique": {
+        "skill": {
+          "id": "metier",
+          "spec": "ingenieur"
+        },
+        "difficulty": "difficile",
+        "minutes": 15,
+        "materiel": {
+          "id": "lot-de-materiaux-d-aeronef"
+        }
+      },
+      "fortune": {
+        "skill": {
+          "id": "metier",
+          "spec": "ingenieur"
+        },
+        "difficulty": "complexe",
+        "minutes": 15,
+        "blessures": {
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        }
+      },
+      "chantier": {
+        "skill": {
+          "id": "metier",
+          "spec": "ingenieur"
+        },
+        "minutes": 60,
+        "blessures": {
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "artisan": 65,
+        "tarif": 1
+      }
+    },
+    "souffle": {
+      "localisation": {
+        "id": "pont"
+      },
+      "station": {
+        "id": "pont"
+      },
+      "test": {
+        "skill": {
+          "id": "esquive"
+        }
+      },
+      "bandes": [
+        {
+          "min": 1,
+          "max": 2,
+          "difficulty": "accessible"
+        },
+        {
+          "min": 3,
+          "max": 4,
+          "difficulty": "intermediaire"
+        },
+        {
+          "min": 5,
+          "max": null,
+          "difficulty": "complexe"
         }
       ]
     }
@@ -436,9 +530,9 @@
     "source": {
       "book": "empire-en-ruine",
       "page": 38,
-      "note": "EER 014 l.49-62, l.68-77, l.95, l.99 ; DPG 28 l.23"
+      "note": "EER 014 l.49-62, l.68-79, l.85-95, l.99 ; DPG 28 l.23-25 ; EDOC 07 l.351-355"
     },
-    "maison": "DPG 28 l.27 renvoie à EER 014 pour les véhicules aériens, qui n'imprime que la table du dirigeable : un appareil sans enveloppe la lit, le Ballon y devenant la Coque. Sans côté connu, la colonne Côté ; un Critique que rien ne localise porte sur la coque (MDG 13 l.584). #7421",
+    "maison": "DPG 28 l.27 renvoie à EER 014 pour les véhicules aériens, qui n'imprime que la table du dirigeable : un appareil sans enveloppe la lit, le Ballon y devenant la Coque. Sans côté connu, la colonne Côté ; un Critique que rien ne localise porte sur la coque (MDG 13 l.584). Un coup qui enflamme prend au pont toujours, à la coque si la cale porte du charbon (un appareil qui n’est pas celui du groupe en porte) ; son intensité, les Dégâts de l’attaque (l.68), se compte en Blessures infligées. DPG 28 l.25 ne dit pas le temps d’une réparation de fortune : les 15 minutes d’EER 014 l.115 ; le Métier est celui de l’Ingénieur, le seul nommé. Elle seule s’y joue : aucun livre ne donne à un gyrocoptère les matériaux du Loup du Ciel. EER 014 l.85 fait esquiver l’Explosion qui touche le pont : elle y prend qui s’y tient, et personne quand elle porte ailleurs ; LDB 62 l.254 y prendrait tous ceux de son rayon. Hors d’état de Tester, on la subit. EDOC 07 l.353 laisse au MJ le Métier d’une réparation permanente : celui de l’Ingénieur ; l’heure passe, Test réussi ou non. EDOC 07 l.355 envoie chercher l’artisan dans une ville : toute ville qui commerce en a un, avec un atelier ouvert au groupe. Aucun livre ne dit ce qu’il vaut ni ce qu’il prend : 65, et 1 CO par Blessure comme sur le fleuve (MSRC 7 l.111). EDOC 07 ne dit rien des Critiques : une réussite les répare aussi, comme au port de mer. Une Blessure rafistolée se répare comme une Blessure perdue, après elles. #7421",
     "tirage": {
       "selon": "cote",
       "entries": [
@@ -507,11 +601,13 @@
           "id": "moteur"
         }
       ],
+      "intensiteDuCoup": true,
       "foyers": [
         {
           "localisation": {
             "id": "coque"
           },
+          "prendSi": "cargaison",
           "gagne": {
             "localisation": {
               "id": "pont"
@@ -535,6 +631,67 @@
             },
             "pions": 1
           }
+        }
+      ]
+    },
+    "reparations": {
+      "fortune": {
+        "skill": {
+          "id": "metier",
+          "spec": "ingenieur"
+        },
+        "difficulty": "complexe",
+        "minutes": 15,
+        "blessures": {
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        }
+      },
+      "chantier": {
+        "skill": {
+          "id": "metier",
+          "spec": "ingenieur"
+        },
+        "minutes": 60,
+        "blessures": {
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "artisan": 65,
+        "tarif": 1
+      }
+    },
+    "souffle": {
+      "localisation": {
+        "id": "pont"
+      },
+      "station": {
+        "id": "pont"
+      },
+      "test": {
+        "skill": {
+          "id": "esquive"
+        }
+      },
+      "bandes": [
+        {
+          "min": 1,
+          "max": 2,
+          "difficulty": "accessible"
+        },
+        {
+          "min": 3,
+          "max": 4,
+          "difficulty": "intermediaire"
+        },
+        {
+          "min": 5,
+          "max": null,
+          "difficulty": "complexe"
         }
       ]
     }
