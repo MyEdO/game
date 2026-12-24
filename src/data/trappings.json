@@ -1643,6 +1643,849 @@
     ]
   },
   {
+    "id": "lame-de-guerre-eonir",
+    "type": "trappings",
+    "label": "Lame de guerre éonir",
+    "accord": "feminin",
+    "categorie": "melee",
+    "subType": {
+      "id": "base"
+    },
+    "enc": 0,
+    "availability": "limitee",
+    "reach": "Moyenne",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 3
+    },
+    "qualities": [
+      {
+        "id": "precise"
+      }
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-1",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "lame-de-guerre-eonir",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "a5ed710c8fb5a775"
+        }
+      ]
+    },
+    "price": {
+      "gold": 3,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "archives-de-l-empire-1",
+      "page": 94,
+      "note": "ADE I 08 l.133"
+    },
+    "shape": {
+      "id": "epee"
+    },
+    "rangement": {
+      "id": "ceinture_g"
+    },
+    "bladed": true,
+    "matiere": "metal"
+  },
+  {
+    "id": "lance-eonir",
+    "type": "trappings",
+    "label": "Lance éonir",
+    "accord": "feminin",
+    "hands": 2,
+    "categorie": "melee",
+    "subType": {
+      "id": "armes-d-hast"
+    },
+    "enc": 1,
+    "availability": "commune",
+    "reach": "Longue",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 4
+    },
+    "qualities": [
+      {
+        "id": "perforante"
+      }
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-1",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "lance-eonir",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "00a5e8c50fec79da"
+        }
+      ]
+    },
+    "price": {
+      "gold": 2,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "archives-de-l-empire-1",
+      "page": 94,
+      "note": "ADE I 08 l.137"
+    },
+    "shape": {
+      "id": "lance"
+    },
+    "rangement": {
+      "id": "dos"
+    },
+    "matiere": "metal"
+  },
+  {
+    "id": "epee-du-bois-sauvage",
+    "type": "trappings",
+    "label": "Épée du Bois sauvage",
+    "accord": "feminin",
+    "hands": 2,
+    "categorie": "melee",
+    "subType": {
+      "id": "deux-mains"
+    },
+    "enc": 2,
+    "availability": "limitee",
+    "reach": "Longue",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 4
+    },
+    "qualities": [
+      {
+        "id": "devastatrice"
+      },
+      {
+        "id": "rapide"
+      }
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-1",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "epee-du-bois-sauvage",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "46dbf819f902065c"
+        }
+      ]
+    },
+    "price": {
+      "gold": 10,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "archives-de-l-empire-1",
+      "page": 94,
+      "note": "ADE I 08 l.105"
+    },
+    "shape": {
+      "id": "zweihander"
+    },
+    "rangement": {
+      "id": "dos"
+    },
+    "bladed": true,
+    "matiere": "metal"
+  },
+  {
+    "id": "hache-a-barbe",
+    "type": "trappings",
+    "label": "Hache à barbe",
+    "accord": "feminin",
+    "categorie": "melee",
+    "subType": {
+      "id": "base"
+    },
+    "enc": 2,
+    "availability": "commune",
+    "reach": "Moyenne",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 4
+    },
+    "qualities": [
+      {
+        "id": "piege-lame"
+      }
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-1",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hache-a-barbe",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "1891cb59a75a89ae"
+        }
+      ]
+    },
+    "price": {
+      "gold": 1,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "archives-de-l-empire-1",
+      "page": 94,
+      "note": "ADE I 08 l.117"
+    },
+    "shape": {
+      "id": "hache"
+    },
+    "rangement": {
+      "id": "ceinture_g"
+    },
+    "bladed": true,
+    "matiere": "metal"
+  },
+  {
+    "id": "marteau-nain",
+    "type": "trappings",
+    "label": "Marteau nain",
+    "accord": "masculin",
+    "categorie": "melee",
+    "subType": {
+      "id": "base"
+    },
+    "enc": 2,
+    "availability": "limitee",
+    "reach": "Moyenne",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 4
+    },
+    "qualities": [
+      {
+        "id": "assommante"
+      }
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-1",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "marteau-nain",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "2e3a97cb80c4f54e"
+        }
+      ]
+    },
+    "price": {
+      "gold": 3,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "archives-de-l-empire-1",
+      "page": 94,
+      "note": "ADE I 08 l.141"
+    },
+    "shape": {
+      "id": "marteau_guerre"
+    },
+    "rangement": {
+      "id": "ceinture_g"
+    },
+    "matiere": "metal",
+    "variants": [
+      {
+        "when": {
+          "rule": "armement-nain-dpg"
+        },
+        "source": {
+          "book": "guide-des-nains",
+          "page": 93,
+          "note": "DPG 25 l.21"
+        },
+        "price": {
+          "gold": 1,
+          "silver": 0,
+          "brass": 0
+        },
+        "enc": 1,
+        "availability": "commune"
+      }
+    ]
+  },
+  {
+    "id": "hache-de-tueur",
+    "type": "trappings",
+    "label": "Hache de Tueur",
+    "accord": "feminin",
+    "hands": 2,
+    "categorie": "melee",
+    "subType": {
+      "id": "deux-mains"
+    },
+    "enc": 4,
+    "availability": "limitee",
+    "reach": "Longue",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 6
+    },
+    "qualities": [
+      {
+        "id": "perforante"
+      },
+      {
+        "id": "percutante"
+      }
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-1",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hache-de-tueur",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "606f4555400ff276"
+        }
+      ]
+    },
+    "price": {
+      "gold": 12,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "archives-de-l-empire-1",
+      "page": 94,
+      "note": "ADE I 08 l.121"
+    },
+    "shape": {
+      "id": "grande_hache"
+    },
+    "rangement": {
+      "id": "dos"
+    },
+    "bladed": true,
+    "matiere": "metal"
+  },
+  {
+    "id": "hachoir-de-mamie",
+    "type": "trappings",
+    "label": "Hachoir de Mamie",
+    "accord": "masculin",
+    "categorie": "melee",
+    "subType": {
+      "id": "base"
+    },
+    "enc": 1,
+    "availability": "commune",
+    "reach": "Moyenne",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 3
+    },
+    "qualities": [
+      {
+        "id": "taille"
+      }
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-1",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hachoir-de-mamie",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "85e56a19855e1240"
+        }
+      ]
+    },
+    "price": {
+      "gold": 1,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "archives-de-l-empire-1",
+      "page": 94,
+      "note": "ADE I 08 l.125"
+    },
+    "shape": {
+      "id": "couteau"
+    },
+    "rangement": {
+      "id": "ceinture_d"
+    },
+    "bladed": true,
+    "matiere": "metal"
+  },
+  {
+    "id": "poele-en-fer",
+    "type": "trappings",
+    "label": "Poêle en fer",
+    "accord": "feminin",
+    "categorie": "melee",
+    "subType": {
+      "id": "base"
+    },
+    "enc": 1,
+    "availability": "commune",
+    "reach": "Moyenne",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 3
+    },
+    "qualities": [
+      {
+        "id": "defensive"
+      }
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-1",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "poele-de-fer",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "e2b203d2e9513e55"
+        }
+      ]
+    },
+    "price": {
+      "gold": 1,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "archives-de-l-empire-1",
+      "page": 94,
+      "note": "ADE I 08 l.149"
+    },
+    "shape": {
+      "id": "improvisee"
+    },
+    "rangement": {
+      "id": "ceinture_d"
+    },
+    "matiere": "metal"
+  },
+  {
+    "id": "hache-naine",
+    "type": "trappings",
+    "label": "Hache naine",
+    "accord": "feminin",
+    "categorie": "melee",
+    "subType": {
+      "id": "base"
+    },
+    "enc": 1,
+    "availability": "commune",
+    "reach": "Moyenne",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 4
+    },
+    "qualities": [
+      {
+        "id": "taille"
+      }
+    ],
+    "price": {
+      "gold": 1,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 93,
+      "note": "DPG 25 l.20"
+    },
+    "shape": {
+      "id": "hache"
+    },
+    "rangement": {
+      "id": "ceinture_g"
+    },
+    "bladed": true,
+    "matiere": "metal"
+  },
+  {
+    "id": "lames-tournoyantes-de-la-mort",
+    "type": "trappings",
+    "label": "Lames tournoyantes de la mort",
+    "accord": "femininPluriel",
+    "categorie": "melee",
+    "subType": {
+      "id": "fleau"
+    },
+    "enc": 2,
+    "availability": "rare",
+    "reach": "Longue",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 5
+    },
+    "qualities": [
+      {
+        "id": "perturbante"
+      },
+      {
+        "id": "taille"
+      },
+      {
+        "id": "percutante"
+      },
+      {
+        "id": "epuisante"
+      },
+      {
+        "id": "a-enroulement"
+      }
+    ],
+    "price": {
+      "gold": 5,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 93,
+      "note": "DPG 25 l.23"
+    },
+    "shape": {
+      "id": "fleau_armes"
+    },
+    "rangement": {
+      "id": "dos"
+    },
+    "bladed": true,
+    "matiere": "metal"
+  },
+  {
+    "id": "grande-hache-naine",
+    "type": "trappings",
+    "label": "Grande hache naine",
+    "accord": "feminin",
+    "hands": 2,
+    "categorie": "melee",
+    "subType": {
+      "id": "deux-mains"
+    },
+    "enc": 3,
+    "availability": "commune",
+    "reach": "Longue",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 6
+    },
+    "qualities": [
+      {
+        "id": "taille"
+      },
+      {
+        "id": "percutante"
+      },
+      {
+        "id": "epuisante"
+      }
+    ],
+    "price": {
+      "gold": 4,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 93,
+      "note": "DPG 25 l.25"
+    },
+    "shape": {
+      "id": "grande_hache"
+    },
+    "rangement": {
+      "id": "dos"
+    },
+    "bladed": true,
+    "matiere": "metal"
+  },
+  {
+    "id": "grand-marteau-nain",
+    "type": "trappings",
+    "label": "Grand marteau nain",
+    "accord": "masculin",
+    "hands": 2,
+    "categorie": "melee",
+    "subType": {
+      "id": "deux-mains"
+    },
+    "enc": 3,
+    "availability": "commune",
+    "reach": "Moyenne",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 7
+    },
+    "qualities": [
+      {
+        "id": "devastatrice"
+      },
+      {
+        "id": "assommante"
+      }
+    ],
+    "price": {
+      "gold": 4,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 93,
+      "note": "DPG 25 l.26"
+    },
+    "shape": {
+      "id": "marteau_guerre"
+    },
+    "rangement": {
+      "id": "dos"
+    },
+    "matiere": "metal"
+  },
+  {
+    "id": "pioche-naine",
+    "type": "trappings",
+    "label": "Pioche naine",
+    "accord": "feminin",
+    "hands": 2,
+    "categorie": "melee",
+    "subType": {
+      "id": "deux-mains"
+    },
+    "enc": 3,
+    "availability": "commune",
+    "reach": "Moyenne",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 6
+    },
+    "qualities": [
+      {
+        "id": "devastatrice"
+      },
+      {
+        "id": "empaleuse"
+      }
+    ],
+    "price": {
+      "gold": 1,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 93,
+      "note": "DPG 25 l.27"
+    },
+    "shape": {
+      "id": "pioche_2m"
+    },
+    "rangement": {
+      "id": "dos"
+    },
+    "matiere": "metal"
+  },
+  {
+    "id": "foreuse-a-vapeur",
+    "type": "trappings",
+    "label": "Foreuse à vapeur",
+    "accord": "feminin",
+    "hands": 2,
+    "categorie": "melee",
+    "subType": {
+      "id": "ingenierie-de-melee"
+    },
+    "enc": 3,
+    "availability": "rare",
+    "reach": "Moyenne",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 6
+    },
+    "qualities": [
+      {
+        "id": "percutante"
+      },
+      {
+        "id": "empaleuse"
+      }
+    ],
+    "price": {
+      "gold": 12,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 93,
+      "note": "DPG 25 l.29"
+    },
+    "shape": {
+      "id": "pioche_2m"
+    },
+    "rangement": {
+      "id": "dos"
+    },
+    "matiere": "metal"
+  },
+  {
+    "id": "hache-a-engrenages",
+    "type": "trappings",
+    "label": "Hache à engrenages",
+    "accord": "feminin",
+    "categorie": "melee",
+    "subType": {
+      "id": "ingenierie-de-melee"
+    },
+    "enc": 1,
+    "availability": "exotique",
+    "reach": "Moyenne",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 4
+    },
+    "qualities": [
+      {
+        "id": "taille"
+      },
+      {
+        "id": "perforante"
+      },
+      {
+        "id": "piege-lame"
+      }
+    ],
+    "price": {
+      "gold": 15,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 93,
+      "note": "DPG 25 l.30"
+    },
+    "shape": {
+      "id": "hache"
+    },
+    "rangement": {
+      "id": "ceinture_g"
+    },
+    "bladed": true,
+    "matiere": "metal"
+  },
+  {
+    "id": "gantelet-a-vapeur",
+    "type": "trappings",
+    "label": "Gantelet à vapeur",
+    "accord": "masculin",
+    "categorie": "melee",
+    "subType": {
+      "id": "ingenierie-de-melee"
+    },
+    "enc": 1,
+    "availability": "exotique",
+    "reach": "Personnelle",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 7
+    },
+    "qualities": [
+      {
+        "id": "assommante"
+      },
+      {
+        "id": "protectrice",
+        "value": 1
+      }
+    ],
+    "price": {
+      "gold": 40,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 93,
+      "note": "DPG 25 l.31"
+    },
+    "shape": {
+      "id": "gantelet_pointes"
+    },
+    "matiere": "metal"
+  },
+  {
     "id": "zweihander",
     "type": "trappings",
     "label": "Zweihänder",
@@ -2445,6 +3288,100 @@
     ]
   },
   {
+    "id": "arbalete-naine",
+    "type": "trappings",
+    "label": "Arbalète naine",
+    "accord": "feminin",
+    "hands": 2,
+    "categorie": "distance",
+    "subType": {
+      "id": "arbalete"
+    },
+    "enc": 3,
+    "availability": "rare",
+    "reach": null,
+    "range": 80,
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": false,
+      "flat": 9
+    },
+    "qualities": [
+      {
+        "id": "devastatrice"
+      },
+      {
+        "id": "precise"
+      },
+      {
+        "id": "recharge",
+        "value": 2
+      }
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-1",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "arbalete-naine",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "577e703a645f4529"
+        }
+      ]
+    },
+    "price": {
+      "gold": 9,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "archives-de-l-empire-1",
+      "page": 94,
+      "note": "ADE I 08 l.85"
+    },
+    "shape": {
+      "id": "arbalete"
+    },
+    "rangement": {
+      "id": "dos"
+    },
+    "organicProjectile": true,
+    "variants": [
+      {
+        "when": {
+          "rule": "armement-nain-dpg"
+        },
+        "source": {
+          "book": "guide-des-nains",
+          "page": 94,
+          "note": "DPG 25 l.51"
+        },
+        "price": {
+          "gold": 5,
+          "silver": 0,
+          "brass": 0
+        },
+        "enc": 2,
+        "availability": "commune",
+        "range": 60,
+        "damage": {
+          "plusBF": false,
+          "flat": 10
+        },
+        "qualities": [
+          {
+            "id": "recharge",
+            "value": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "arc",
     "type": "trappings",
     "label": "Arc",
@@ -3032,6 +3969,99 @@
     },
     "capabilities": {
       "detruitAuLancer": true
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "armement-nain-dpg"
+        },
+        "source": {
+          "book": "guide-des-nains",
+          "page": 94,
+          "note": "DPG 25 l.60"
+        },
+        "range": {
+          "bf": 2
+        },
+        "damage": {
+          "plusBF": false,
+          "flat": 10
+        },
+        "qualities": [
+          {
+            "id": "a-explosion",
+            "value": 5
+          },
+          {
+            "id": "dangereuse"
+          },
+          {
+            "id": "percutante"
+          },
+          {
+            "id": "perforante"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "charge-explosive",
+    "type": "trappings",
+    "label": "Charge explosive",
+    "accord": "feminin",
+    "categorie": "distance",
+    "subType": {
+      "id": "explosifs"
+    },
+    "enc": 0,
+    "availability": "limitee",
+    "reach": null,
+    "range": {
+      "bf": 1
+    },
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": false,
+      "flat": 12
+    },
+    "qualities": [
+      {
+        "id": "a-explosion",
+        "value": 2
+      },
+      {
+        "id": "dangereuse"
+      },
+      {
+        "id": "inflige-en-flammes"
+      },
+      {
+        "id": "percutante"
+      },
+      {
+        "id": "perforante"
+      }
+    ],
+    "price": {
+      "gold": 2,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 94,
+      "note": "DPG 25 l.59"
+    },
+    "shape": {
+      "id": "bombe"
+    },
+    "rangement": {
+      "id": "ceinture_d"
+    },
+    "capabilities": {
+      "detruitAuLancer": true
     }
   },
   {
@@ -3469,6 +4499,49 @@
     ]
   },
   {
+    "id": "hache-de-lancer-naine",
+    "type": "trappings",
+    "label": "Hache de lancer naine",
+    "accord": "feminin",
+    "categorie": "distance",
+    "subType": {
+      "id": "lancer"
+    },
+    "enc": 1,
+    "availability": "commune",
+    "reach": null,
+    "range": {
+      "bf": 2
+    },
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 4
+    },
+    "qualities": [
+      {
+        "id": "taille"
+      }
+    ],
+    "price": {
+      "gold": 1,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 94,
+      "note": "DPG 25 l.62"
+    },
+    "shape": {
+      "id": "hache_lancer"
+    },
+    "rangement": {
+      "id": "ceinture_d"
+    }
+  },
+  {
     "id": "javelot",
     "type": "trappings",
     "label": "Javelot",
@@ -3522,6 +4595,108 @@
         }
       }
     ]
+  },
+  {
+    "id": "javelot-noireronce",
+    "type": "trappings",
+    "label": "Javelot Noireronce",
+    "accord": "masculin",
+    "categorie": "distance",
+    "subType": {
+      "id": "lancer"
+    },
+    "enc": 1,
+    "availability": "exotique",
+    "reach": null,
+    "range": {
+      "bf": 3
+    },
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 3
+    },
+    "qualities": [
+      {
+        "id": "empaleuse"
+      }
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-1",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "javelot-noireronce",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "623e6af664343237"
+        }
+      ]
+    },
+    "price": {
+      "gold": 2,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "archives-de-l-empire-1",
+      "page": 94,
+      "note": "ADE I 08 l.129"
+    },
+    "shape": {
+      "id": "javelot"
+    },
+    "rangement": {
+      "id": "dos"
+    },
+    "organicProjectile": true,
+    "onHitEffects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "woundsDealt",
+            "op": ">",
+            "value": 0
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "resistance"
+              },
+              "difficulty": "intermediaire"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "empoisonne"
+                    },
+                    "value": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    ],
+    "maison": "Le porteur est réputé planter son javelot chaque soir dans une terre fertile (ADE I 08 l.64) : le poison est toujours là."
   },
   {
     "id": "rocher",
@@ -3680,6 +4855,288 @@
         "range": 40
       }
     ]
+  },
+  {
+    "id": "pistolet-drac-de-feu",
+    "type": "trappings",
+    "label": "Pistolet Drac de feu",
+    "accord": "masculin",
+    "categorie": "distance",
+    "subType": {
+      "id": "ingenierie"
+    },
+    "enc": 1,
+    "availability": "exotique",
+    "reach": null,
+    "range": 20,
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": false,
+      "flat": 8
+    },
+    "qualities": [
+      {
+        "id": "dangereuse"
+      },
+      {
+        "id": "pistolet"
+      }
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-1",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pistolet-drac-de-feu",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "15bb74170a1a027e"
+        }
+      ]
+    },
+    "price": {
+      "gold": 25,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "archives-de-l-empire-1",
+      "page": 94,
+      "note": "ADE I 08 l.145"
+    },
+    "shape": {
+      "id": "pistolet"
+    },
+    "rangement": {
+      "id": "ceinture_d"
+    },
+    "munitions": [
+      "feu-dragon"
+    ],
+    "onHitEffects": [
+      {
+        "trigger": "onCrit",
+        "on": "victime",
+        "coupCritique": true,
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "en-flammes"
+                },
+                "value": 1
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "rule": "armement-nain-dpg"
+        },
+        "source": {
+          "book": "guide-des-nains",
+          "page": 94,
+          "note": "DPG 25 l.55"
+        },
+        "damage": {
+          "plusBF": false,
+          "flat": 11
+        },
+        "qualities": [
+          {
+            "id": "dangereuse"
+          },
+          {
+            "id": "inflige-en-flammes"
+          },
+          {
+            "id": "perforante"
+          },
+          {
+            "id": "pistolet"
+          },
+          {
+            "id": "recharge",
+            "value": 4
+          }
+        ],
+        "onHitEffects": []
+      }
+    ]
+  },
+  {
+    "id": "arquebuse-drac-de-feu",
+    "type": "trappings",
+    "label": "Arquebuse Drac de feu",
+    "accord": "feminin",
+    "hands": 2,
+    "categorie": "distance",
+    "subType": {
+      "id": "ingenierie"
+    },
+    "enc": 3,
+    "availability": "rare",
+    "reach": null,
+    "range": 30,
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": false,
+      "flat": 12
+    },
+    "qualities": [
+      {
+        "id": "dangereuse"
+      },
+      {
+        "id": "inflige-en-flammes"
+      },
+      {
+        "id": "perforante"
+      },
+      {
+        "id": "recharge",
+        "value": 4
+      }
+    ],
+    "price": {
+      "gold": 20,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 94,
+      "note": "DPG 25 l.53"
+    },
+    "shape": {
+      "id": "tromblon"
+    },
+    "rangement": {
+      "id": "dos"
+    },
+    "munitions": [
+      "feu-dragon",
+      "torpille-marteau-de-troll"
+    ]
+  },
+  {
+    "id": "arquebuse-naine-a-repetition",
+    "type": "trappings",
+    "label": "Arquebuse naine à répétition",
+    "accord": "feminin",
+    "hands": 2,
+    "categorie": "distance",
+    "subType": {
+      "id": "ingenierie"
+    },
+    "enc": 3,
+    "availability": "exotique",
+    "reach": null,
+    "range": 50,
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": false,
+      "flat": 9
+    },
+    "qualities": [
+      {
+        "id": "dangereuse"
+      },
+      {
+        "id": "recharge",
+        "value": 4
+      },
+      {
+        "id": "a-repetition",
+        "value": 3
+      }
+    ],
+    "price": {
+      "gold": 10,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 94,
+      "note": "DPG 25 l.56"
+    },
+    "shape": {
+      "id": "arquebus_rep"
+    },
+    "rangement": {
+      "id": "dos"
+    }
+  },
+  {
+    "id": "racleuse-de-rancunes",
+    "type": "trappings",
+    "label": "Racleuse de rancunes",
+    "accord": "feminin",
+    "hands": 2,
+    "categorie": "distance",
+    "subType": {
+      "id": "ingenierie"
+    },
+    "enc": 2,
+    "availability": "exotique",
+    "reach": null,
+    "range": 30,
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": false,
+      "flat": 9
+    },
+    "qualities": [
+      {
+        "id": "a-explosion",
+        "value": 1
+      },
+      {
+        "id": "dangereuse"
+      },
+      {
+        "id": "recharge",
+        "value": 3
+      },
+      {
+        "id": "salve",
+        "value": 2
+      },
+      {
+        "id": "explosion-de-salve"
+      }
+    ],
+    "price": {
+      "gold": 15,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 94,
+      "note": "DPG 25 l.57"
+    },
+    "shape": {
+      "id": "tromblon"
+    },
+    "rangement": {
+      "id": "dos"
+    }
   },
   {
     "id": "pistolet-a-repetition",
@@ -4408,6 +5865,137 @@
           "add": 10
         }
       }
+    ]
+  },
+  {
+    "id": "fleche-lumiere-des-astres",
+    "type": "trappings",
+    "label": "Flèche Lumière des astres",
+    "accord": "feminin",
+    "categorie": "ammunition",
+    "subType": {
+      "id": "arc"
+    },
+    "enc": 0,
+    "availability": "exotique",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "empaleuse"
+      },
+      {
+        "id": "pointue"
+      }
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-1",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fleches-lumiere-des-astres",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "ef465a38301f622b"
+        }
+      ]
+    },
+    "price": {
+      "gold": 0,
+      "silver": 8,
+      "brass": 0
+    },
+    "source": {
+      "book": "archives-de-l-empire-1",
+      "page": 94,
+      "note": "ADE I 08 l.109"
+    },
+    "packSize": 12,
+    "ammoRangeMod": {
+      "add": 50
+    },
+    "onHitEffects": [
+      {
+        "trigger": "onCrit",
+        "on": "victime",
+        "coupCritique": true,
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "en-flammes"
+                },
+                "value": 1
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "fleche-vif-frisson",
+    "type": "trappings",
+    "label": "Flèche Vif Frisson",
+    "accord": "feminin",
+    "categorie": "ammunition",
+    "subType": {
+      "id": "arc"
+    },
+    "enc": 0,
+    "availability": "commune",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": false,
+      "flat": 1
+    },
+    "qualities": [
+      {
+        "id": "a-explosion",
+        "value": 1
+      },
+      {
+        "id": "perforante"
+      }
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-1",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fleches-vif-frisson",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "7a9872d857499ca5"
+        }
+      ]
+    },
+    "price": {
+      "gold": 0,
+      "silver": 6,
+      "brass": 0
+    },
+    "source": {
+      "book": "archives-de-l-empire-1",
+      "page": 94,
+      "note": "ADE I 08 l.113"
+    },
+    "packSize": 12,
+    "atoutsPayants": [
+      "a-explosion"
     ]
   },
   {
@@ -13626,7 +15214,42 @@
         }
       }
     },
-    "editionExclusive": true
+    "editionExclusive": true,
+    "preparation": "cru",
+    "preparations": [
+      {
+        "id": "infusion",
+        "consumable": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "remedeDeMaladie",
+                "disease": {
+                  "id": "fievre-des-yeux-suintants"
+                },
+                "evite": "prolongation"
+              },
+              {
+                "op": "remedeDeMaladie",
+                "disease": {
+                  "id": "peste-bilieuse"
+                },
+                "evite": "prolongation"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "alsoIn": [
+      {
+        "book": "forest-of-hate",
+        "page": 33,
+        "quote": "Moonflower"
+      }
+    ]
   },
   {
     "id": "lotus-noir",
@@ -14287,6 +15910,47 @@
     ],
     "saisons": [
       "automne"
+    ],
+    "preparation": "cru",
+    "preparations": [
+      {
+        "id": "infusion",
+        "consumable": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "aggravateSymptom",
+                "disease": {
+                  "id": "fievre-des-yeux-suintants"
+                },
+                "symptom": {
+                  "id": "toxine"
+                },
+                "severity": "grave"
+              },
+              {
+                "op": "aggravateSymptom",
+                "disease": {
+                  "id": "peste-bilieuse"
+                },
+                "symptom": {
+                  "id": "toxine"
+                },
+                "severity": "grave"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "alsoIn": [
+      {
+        "book": "forest-of-hate",
+        "page": 33,
+        "quote": "Belladonna"
+      }
     ]
   },
   {
@@ -20819,6 +22483,195 @@
     }
   },
   {
+    "id": "arquebuse-naine",
+    "type": "trappings",
+    "label": "Arquebuse naine",
+    "accord": "feminin",
+    "hands": 2,
+    "categorie": "distance",
+    "subType": {
+      "id": "poudre-noire"
+    },
+    "enc": 2,
+    "availability": "rare",
+    "reach": null,
+    "range": 30,
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": false,
+      "flat": 8
+    },
+    "qualities": [
+      {
+        "id": "perforante"
+      },
+      {
+        "id": "recharge",
+        "value": 3
+      }
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-1",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "arquebuse-et-pistolet-nains",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "7546bb2655e2dbed"
+        }
+      ]
+    },
+    "price": {
+      "gold": 9,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "archives-de-l-empire-1",
+      "page": 94,
+      "note": "ADE I 08 l.89"
+    },
+    "shape": {
+      "id": "arquebuse"
+    },
+    "rangement": {
+      "id": "dos"
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "armement-nain-dpg"
+        },
+        "source": {
+          "book": "guide-des-nains",
+          "page": 94,
+          "note": "DPG 25 l.48"
+        },
+        "price": {
+          "gold": 6,
+          "silver": 0,
+          "brass": 0
+        },
+        "availability": "limitee",
+        "range": 50,
+        "damage": {
+          "plusBF": false,
+          "flat": 9
+        },
+        "qualities": [
+          {
+            "id": "incident-sur-double-zero"
+          },
+          {
+            "id": "recharge",
+            "value": 3
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pistolet-nain",
+    "type": "trappings",
+    "label": "Pistolet nain",
+    "accord": "masculin",
+    "categorie": "distance",
+    "subType": {
+      "id": "poudre-noire"
+    },
+    "enc": 1,
+    "availability": "rare",
+    "reach": null,
+    "range": 30,
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": false,
+      "flat": 8
+    },
+    "qualities": [
+      {
+        "id": "perforante"
+      },
+      {
+        "id": "pistolet"
+      },
+      {
+        "id": "recharge",
+        "value": 1
+      }
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-1",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "arquebuse-et-pistolet-nains",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "7546bb2655e2dbed"
+        }
+      ]
+    },
+    "price": {
+      "gold": 18,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "archives-de-l-empire-1",
+      "page": 94,
+      "note": "ADE I 08 l.89"
+    },
+    "shape": {
+      "id": "pistolet"
+    },
+    "rangement": {
+      "id": "ceinture_d"
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "armement-nain-dpg"
+        },
+        "source": {
+          "book": "guide-des-nains",
+          "page": 94,
+          "note": "DPG 25 l.49"
+        },
+        "price": {
+          "gold": 12,
+          "silver": 0,
+          "brass": 0
+        },
+        "enc": 0,
+        "range": 20,
+        "damage": {
+          "plusBF": false,
+          "flat": 9
+        },
+        "qualities": [
+          {
+            "id": "incident-sur-double-zero"
+          },
+          {
+            "id": "pistolet"
+          },
+          {
+            "id": "recharge",
+            "value": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "hache-arquebuse",
     "type": "trappings",
     "label": "Hache-arquebuse",
@@ -21672,6 +23525,11 @@
         "book": "aux-armes",
         "page": 102,
         "quote": "Cartouche et poudre de précision"
+      },
+      {
+        "book": "archives-de-l-empire-1",
+        "page": 93,
+        "quote": "Cartouche et poudre de"
       }
     ]
   },
@@ -27700,7 +29558,8 @@
         },
         "availability": "exotique"
       }
-    ]
+    ],
+    "specsSource": "arcaneDomains"
   },
   {
     "id": "robe-de-sorcier-ordinaire",
@@ -27762,7 +29621,8 @@
           "brass": 0
         }
       }
-    ]
+    ],
+    "specsSource": "arcaneDomains"
   },
   {
     "id": "robe-de-sorcier-elaboree",
@@ -27825,7 +29685,8 @@
         },
         "enc": 3
       }
-    ]
+    ],
+    "specsSource": "arcaneDomains"
   },
   {
     "id": "baton-enchante",
@@ -27885,9 +29746,6 @@
     },
     "rangement": {
       "id": "dos"
-    },
-    "capabilities": {
-      "prolongeLeContact": true
     },
     "variants": [
       {
@@ -27994,6 +29852,9 @@
     "maison": "VDM 12 l.46 : le bâton attire « les Vents de Magie que le lanceur de sorts utilise » ; lecture maison révisable : un bâton sans Domaine nommé suit celui de son porteur. VDM 12 l.50 : le bâton qui attire Dhar est source d’Exposition Mineure ; lecture maison révisable (ADE II 04 l.430-432) : celui de la Nécromancie, de la Démonologie ou de la Magie du Chaos, pas celui de la Sorcellerie, qui puise dans tous les Vents.",
     "artefact": {
       "id": "baton"
+    },
+    "capabilities": {
+      "prolongeLeContact": true
     }
   },
   {
@@ -37683,49 +39544,80 @@
   {
     "id": "feu-dragon",
     "type": "trappings",
-    "label": "Feu-dragon",
-    "accord": "masculin",
-    "packSize": 12,
+    "label": "Cartouche Drac de feu",
+    "accord": "feminin",
     "categorie": "ammunition",
     "subType": {
-      "id": "feu-dragon"
+      "id": "poudre-noire-et-ingenierie"
     },
     "enc": 0,
     "availability": "rare",
     "reach": null,
     "loc": null,
     "pa": null,
-    "damage": null,
-    "qualities": [],
+    "damage": {
+      "plusBF": false,
+      "flat": 2
+    },
+    "qualities": [
+      {
+        "id": "devastatrice"
+      }
+    ],
     "descRef": {
-      "book": "lords-of-stone-and-steel",
-      "ch": "42",
+      "book": "archives-de-l-empire-1",
+      "ch": "08",
       "parts": [
         {
           "kind": "blocs",
-          "sec": "concoct-drakefire",
+          "sec": "cartouche-drac-de-feu",
           "secOcc": 1,
           "b0": 0,
           "b1": 0,
-          "sum": "ec6e351fc675e3ce"
+          "sum": "7d9a5a3b57e6785c"
         }
       ]
     },
     "price": {
-      "gold": 1,
-      "silver": 0,
+      "gold": 0,
+      "silver": 4,
       "brass": 0
     },
     "source": {
-      "book": "lords-of-stone-and-steel",
-      "page": 66,
-      "note": "LSS 42 l.77"
+      "book": "archives-de-l-empire-1",
+      "page": 94,
+      "note": "ADE I 08 l.97"
     },
+    "packSize": 12,
+    "qualitesHorsArme": [
+      {
+        "id": "explose-a-chaque-tir"
+      }
+    ],
     "alsoIn": [
       {
-        "book": "guide-des-nains",
-        "page": 93,
-        "quote": "12 shots of Drakefire can either be purchased for 1GC"
+        "book": "lords-of-stone-and-steel",
+        "page": 66,
+        "quote": "enough drakefire for 12 + SL shots"
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "rule": "armement-nain-dpg"
+        },
+        "source": {
+          "book": "guide-des-nains",
+          "page": 93,
+          "note": "DPG 25 l.41"
+        },
+        "price": {
+          "gold": 1,
+          "silver": 0,
+          "brass": 0
+        },
+        "damage": null,
+        "qualities": []
       }
     ]
   },
@@ -41255,5 +43147,1882 @@
         }
       ]
     }
+  },
+  {
+    "id": "grande-epee-de-hoeth",
+    "type": "trappings",
+    "label": "Grande épée de Hoeth",
+    "accord": "feminin",
+    "hands": 2,
+    "categorie": "melee",
+    "subType": {
+      "id": "deux-mains"
+    },
+    "enc": 2,
+    "availability": null,
+    "reach": "Longue",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 6
+    },
+    "qualities": [
+      {
+        "id": "devastatrice"
+      },
+      {
+        "id": "solide",
+        "value": 3
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "taille"
+      }
+    ],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "weapons",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "f6ab74c057d2169b"
+        }
+      ]
+    },
+    "price": {
+      "gold": 2000,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 33,
+      "note": "HEPG 09 l.40-46"
+    },
+    "shape": {
+      "id": "zweihander"
+    },
+    "rangement": {
+      "id": "dos"
+    },
+    "bladed": true,
+    "matiere": "metal"
+  },
+  {
+    "id": "jacinthe-sauvage",
+    "type": "trappings",
+    "label": "Jacinthe sauvage",
+    "accord": "feminin",
+    "shape": {
+      "id": "herbes"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": "limitee",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "descRef": {
+      "book": "forest-of-hate",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "treatment",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "d5431e20cd7eb423"
+        }
+      ]
+    },
+    "price": {
+      "gold": 0,
+      "silver": 10,
+      "brass": 0
+    },
+    "source": {
+      "book": "forest-of-hate",
+      "page": 33,
+      "note": "FOH 48 l.29 ; prix : FOH 35 l.17 ; récolte : FOH 35 l.17"
+    },
+    "maison": "Le livre ne dit pas combien dure une dose : un jour, comme les remèdes du Livre de base (LDB 20 l.159). Il ne dit pas non plus la Disponibilité.",
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "attenuateSymptom",
+            "disease": {
+              "id": "fievre-des-yeux-suintants"
+            },
+            "symptom": {
+              "id": "ecoulement-oculaire"
+            },
+            "otherwise": [
+              {
+                "op": "suppressSymptom",
+                "symptom": {
+                  "id": "ecoulement-oculaire"
+                }
+              }
+            ]
+          },
+          {
+            "op": "attenuateSymptom",
+            "disease": {
+              "id": "peste-bilieuse"
+            },
+            "symptom": {
+              "id": "ecoulement-oculaire"
+            },
+            "otherwise": [
+              {
+                "op": "suppressSymptom",
+                "symptom": {
+                  "id": "ecoulement-oculaire"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "consumableDuration": {
+      "days": 1
+    },
+    "dose": "jour",
+    "milieux": [
+      "prairie"
+    ],
+    "saisons": [
+      "printemps"
+    ]
+  },
+  {
+    "id": "ortie-de-feu",
+    "type": "trappings",
+    "label": "Ortie de feu",
+    "accord": "feminin",
+    "shape": {
+      "id": "herbes"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": "limitee",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "descRef": {
+      "book": "forest-of-hate",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "treatment",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "d5431e20cd7eb423"
+        }
+      ]
+    },
+    "price": {
+      "gold": 2,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "forest-of-hate",
+      "page": 33,
+      "note": "FOH 48 l.29 ; prix : FOH 19 l.22 ; Encombrement : FOH 37 l.21"
+    },
+    "maison": "Prix du bourg le moins cher ; le livre ne dit pas la Disponibilité. Trois doses font 1 d’Encombrement : une dose seule n’encombre pas.",
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "remedeDeMaladie",
+            "disease": {
+              "id": "fievre-des-yeux-suintants"
+            },
+            "evite": "suites"
+          },
+          {
+            "op": "remedeDeMaladie",
+            "disease": {
+              "id": "peste-bilieuse"
+            },
+            "evite": "suites"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "nez-de-moine",
+    "type": "trappings",
+    "label": "Nez de moine",
+    "accord": "masculin",
+    "shape": {
+      "id": "herbes"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": "limitee",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "descRef": {
+      "book": "forest-of-hate",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "treatment",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "a112a3d706f80f16"
+        }
+      ]
+    },
+    "price": {
+      "gold": 0,
+      "silver": 10,
+      "brass": 0
+    },
+    "source": {
+      "book": "forest-of-hate",
+      "page": 33,
+      "note": "FOH 48 l.33 ; prix : FOH 19 l.25"
+    },
+    "maison": "Prix du bourg le moins cher ; le livre ne dit pas la Disponibilité.",
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "muerLaMaladie",
+            "disease": {
+              "id": "fievre-des-yeux-suintants"
+            },
+            "into": {
+              "id": "peste-bilieuse"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "trottine",
+    "type": "trappings",
+    "label": "Trottine",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "drogues-et-poisons"
+    },
+    "enc": 0,
+    "availability": "limitee",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 2,
+      "brass": 0
+    },
+    "descRef": {
+      "book": "reikland-miscellanea",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "black-lotus-skitter",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "09752381c5c5e728"
+        }
+      ]
+    },
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 6,
+      "note": "RM 04 l.73"
+    },
+    "shape": {
+      "id": "herbes"
+    },
+    "consumable": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "leverLEffetDurable",
+                "origine": {
+                  "id": "trottine"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "has",
+              "who": "target",
+              "what": "immunity",
+              "ref": {
+                "id": "poison"
+              }
+            }
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "characteristic": "endurance",
+              "difficulty": "tresDifficile",
+              "menace": "poison",
+              "label": "Trottine"
+            },
+            "reussite": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "corruptionExposure",
+                    "level": "mineure"
+                  }
+                ]
+              }
+            },
+            "echec": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "inconscient"
+                        },
+                        "durationHours": {
+                          "minimum": 4,
+                          "of": {
+                            "times": {
+                              "of": {
+                                "sl": true
+                              },
+                              "factor": -2
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "op": "delayed",
+                        "afterMinutes": 0,
+                        "forHours": {
+                          "minimum": 4,
+                          "of": {
+                            "times": {
+                              "of": {
+                                "sl": true
+                              },
+                              "factor": -2
+                            }
+                          }
+                        },
+                        "ops": [
+                          {
+                            "op": "atExpiry",
+                            "flow": {
+                              "kind": "test",
+                              "test": {
+                                "characteristic": "endurance",
+                                "difficulty": "difficile",
+                                "menace": "poison",
+                                "label": "Trottine"
+                              },
+                              "reussite": {
+                                "kind": "sequence",
+                                "etapes": []
+                              },
+                              "echec": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "ops": [
+                                    {
+                                      "op": "condition",
+                                      "id": {
+                                        "id": "extenue"
+                                      },
+                                      "value": 1,
+                                      "carried": true,
+                                      "durationHours": 72
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "slThreshold",
+                    "op": "<=",
+                    "value": -5
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "ops": [
+                        {
+                          "op": "corruptionExposure",
+                          "level": "moderee"
+                        }
+                      ]
+                    }
+                  },
+                  "sinon": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "ops": [
+                        {
+                          "op": "corruptionExposure",
+                          "level": "mineure"
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "corruptionExposure",
+                  "level": "mineure"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "fleau-encensoir",
+    "type": "trappings",
+    "label": "Fléau-encensoir",
+    "accord": "masculin",
+    "categorie": "melee",
+    "subType": {
+      "id": "fleau"
+    },
+    "enc": 2,
+    "availability": "exotique",
+    "reach": "Longue",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 5
+    },
+    "qualities": [
+      {
+        "id": "dangereuse"
+      },
+      {
+        "id": "perturbante"
+      },
+      {
+        "id": "percutante"
+      },
+      {
+        "id": "epuisante"
+      },
+      {
+        "id": "a-enroulement"
+      }
+    ],
+    "price": {
+      "gold": 5,
+      "silver": 0,
+      "brass": 0
+    },
+    "hands": 2,
+    "onHitEffects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "en-flammes"
+                },
+                "value": 0,
+                "valuePerSL": {
+                  "every": 1,
+                  "amount": 1
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "descRef": {
+      "book": "reikland-miscellanea",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "censer-flail",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "a34e27406462154d"
+        }
+      ]
+    },
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 33,
+      "note": "RM 07 l.237-239"
+    },
+    "shape": {
+      "id": "fleau"
+    },
+    "rangement": {
+      "id": "dos"
+    },
+    "matiere": "metal"
+  },
+  {
+    "id": "balle-anti-magie",
+    "type": "trappings",
+    "label": "Balle anti-magie",
+    "accord": "feminin",
+    "categorie": "ammunition",
+    "subType": {
+      "id": "poudre-noire-et-ingenierie"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "empaleuse"
+      },
+      {
+        "id": "perforante"
+      },
+      {
+        "id": "anti-magie"
+      }
+    ],
+    "price": null,
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 96,
+      "note": "RM 31 l.33 ; Atouts : LDB 62 l.121"
+    },
+    "descRef": {
+      "book": "reikland-miscellanea",
+      "ch": "31",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "for-want-of-a-nail",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "27c20ea8d5ba84df"
+        }
+      ]
+    }
+  },
+  {
+    "id": "fleche-au-venin-d-araignee",
+    "type": "trappings",
+    "label": "Flèche au venin d’araignée",
+    "accord": "feminin",
+    "categorie": "ammunition",
+    "subType": {
+      "id": "arc"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "empaleuse"
+      },
+      {
+        "id": "venin-d-araignee"
+      }
+    ],
+    "price": null,
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 29,
+      "note": "TT 04 l.219-221"
+    },
+    "descRef": {
+      "book": "tribes-and-tribulations",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "spider-venom-arrows",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "7cc7c0eba97cbfce"
+        }
+      ]
+    }
+  },
+  {
+    "id": "tir-du-traitre",
+    "type": "trappings",
+    "label": "Le Tir du traître",
+    "accord": "masculin",
+    "categorie": "distance",
+    "subType": {
+      "id": "poudre-noire"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": false,
+      "flat": 7
+    },
+    "qualities": [
+      {
+        "id": "magique"
+      },
+      {
+        "id": "marque-du-mutin"
+      },
+      {
+        "id": "pistolet"
+      },
+      {
+        "id": "recharge",
+        "value": 3
+      }
+    ],
+    "price": null,
+    "range": 15,
+    "descRef": {
+      "book": "skeleton-crew",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "the-arch-traitor",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "1a29bffd87db4140"
+        }
+      ]
+    },
+    "source": {
+      "book": "skeleton-crew",
+      "page": 22,
+      "note": "SKC 23 l.51, l.61-65"
+    },
+    "shape": {
+      "id": "pistolet"
+    },
+    "rangement": {
+      "id": "ceinture_d"
+    },
+    "munitions": []
+  },
+  {
+    "id": "potion-de-beaute",
+    "type": "trappings",
+    "label": "Potion de beauté",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "source": {
+      "book": "feast-of-blood",
+      "page": 16,
+      "note": "FOB 27 l.13 ; FOB 23 l.15"
+    },
+    "descRef": {
+      "book": "feast-of-blood",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "the-day-of-the-party",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "6b380f2fe6b30e1c"
+        }
+      ]
+    },
+    "shape": {
+      "id": "fiole"
+    },
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "effetDurable",
+            "effet": "apparence-embellie",
+            "passive": [
+              {
+                "op": "traitSuspendu",
+                "trait": {
+                  "id": "peur"
+                }
+              },
+              {
+                "op": "traitSuspendu",
+                "trait": {
+                  "id": "perturbant"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "potion-de-realite",
+    "type": "trappings",
+    "label": "Potion de réalité",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "source": {
+      "book": "feast-of-blood",
+      "page": 16,
+      "note": "FOB 27 l.13"
+    },
+    "descRef": {
+      "book": "feast-of-blood",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "the-day-of-the-party",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "6b380f2fe6b30e1c"
+        }
+      ]
+    },
+    "shape": {
+      "id": "fiole"
+    },
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "leverLEffetDurable",
+            "effet": "apparence-embellie"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "epee-malum",
+    "type": "trappings",
+    "label": "Épée « Malum »",
+    "accord": "feminin",
+    "categorie": "melee",
+    "subType": {
+      "id": "base"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": "Moyenne",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 4
+    },
+    "qualities": [
+      {
+        "id": "precise"
+      },
+      {
+        "id": "perforante"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "solide",
+        "value": 1
+      }
+    ],
+    "price": null,
+    "descRef": {
+      "book": "skarok-and-a-hard-place",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mayor-maximillian-schmaling-human-village-elder-silver-5",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "43b5771253163ef7"
+        }
+      ]
+    },
+    "source": {
+      "book": "skarok-and-a-hard-place",
+      "page": 7,
+      "note": "SHP 06 l.23 ; profil d’une Arme simple : LDB 62 l.32"
+    },
+    "shape": {
+      "id": "epee"
+    },
+    "rangement": {
+      "id": "ceinture_g"
+    },
+    "bladed": true,
+    "matiere": "metal"
+  },
+  {
+    "id": "amulette-de-sainte-demetra",
+    "type": "trappings",
+    "label": "Amulette de sainte Demetra",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "raffine"
+      }
+    ],
+    "price": null,
+    "shape": {
+      "id": "amulette"
+    },
+    "rangement": {
+      "id": "ceinture_avant"
+    },
+    "passive": [
+      {
+        "op": "skillMod",
+        "skill": {
+          "id": "guerison"
+        },
+        "mod": 20
+      },
+      {
+        "op": "initiativeContre",
+        "groupe": {
+          "id": "demon"
+        },
+        "amount": 20
+      }
+    ],
+    "descRef": {
+      "book": "skarok-and-a-hard-place",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mayor-maximillian-schmaling-human-village-elder-silver-5",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "43b5771253163ef7"
+        }
+      ]
+    },
+    "source": {
+      "book": "skarok-and-a-hard-place",
+      "page": 7,
+      "note": "SHP 06 l.23"
+    }
+  },
+  {
+    "id": "anneau-d-obsidienne",
+    "type": "trappings",
+    "label": "Anneau d’obsidienne",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "lecture": {
+      "sansTest": true,
+      "sort": {
+        "id": "portail-d-ombre"
+      },
+      "condition": {
+        "kind": "not",
+        "of": {
+          "kind": "astreVisible",
+          "astre": {
+            "id": "soleil"
+          }
+        }
+      },
+      "imparfaite": "mineure"
+    },
+    "recharge": {
+      "heures": 24
+    },
+    "descRef": {
+      "book": "skarok-and-a-hard-place",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mayor-maximillian-schmaling-human-village-elder-silver-5",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "43b5771253163ef7"
+        }
+      ]
+    },
+    "source": {
+      "book": "skarok-and-a-hard-place",
+      "page": 7,
+      "note": "SHP 06 l.23"
+    }
+  },
+  {
+    "id": "missile-tonnerre-de-feu",
+    "type": "trappings",
+    "label": "Missile de batterie tonnerre de feu",
+    "accord": "masculin",
+    "categorie": "ammunition",
+    "subType": {
+      "id": "munition-de-siege"
+    },
+    "enc": 1,
+    "availability": "exotique",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 5,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 124,
+      "note": "AA 10 l.204"
+    }
+  },
+  {
+    "id": "balle-de-canon-a-repetition",
+    "type": "trappings",
+    "label": "Balle et poudre de canon à répétition",
+    "accord": "feminin",
+    "packSize": 12,
+    "categorie": "ammunition",
+    "subType": {
+      "id": "munition-de-siege"
+    },
+    "enc": 0,
+    "availability": "commune",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": false,
+      "flat": 1
+    },
+    "qualities": [
+      {
+        "id": "empaleuse"
+      },
+      {
+        "id": "perforante"
+      }
+    ],
+    "price": {
+      "gold": 0,
+      "silver": 3,
+      "brass": 3
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 124,
+      "note": "AA 10 l.209"
+    }
+  },
+  {
+    "id": "balle-de-feu-d-enfer",
+    "type": "trappings",
+    "label": "Balle et poudre de canon à répétition feu d’enfer",
+    "accord": "feminin",
+    "categorie": "ammunition",
+    "subType": {
+      "id": "munition-de-siege"
+    },
+    "enc": 1,
+    "availability": "limitee",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "a-explosion",
+        "value": 2
+      },
+      {
+        "id": "percutante"
+      }
+    ],
+    "price": {
+      "gold": 0,
+      "silver": 8,
+      "brass": 0
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 124,
+      "note": "AA 10 l.211"
+    }
+  },
+  {
+    "id": "rocher-de-catapulte",
+    "type": "trappings",
+    "label": "Rocher",
+    "accord": "masculin",
+    "categorie": "ammunition",
+    "subType": {
+      "id": "munition-de-siege"
+    },
+    "enc": 1,
+    "availability": "commune",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "devastatrice"
+      },
+      {
+        "id": "percutante"
+      }
+    ],
+    "price": {
+      "gold": 0,
+      "silver": 8,
+      "brass": 0
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 124,
+      "note": "AA 10 l.215"
+    }
+  },
+  {
+    "id": "baton-de-lileath",
+    "type": "trappings",
+    "label": "Bâton de Lileath",
+    "accord": "masculin",
+    "hands": 2,
+    "categorie": "melee",
+    "subType": {
+      "id": "armes-d-hast"
+    },
+    "enc": 2,
+    "availability": null,
+    "reach": "Longue",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 4
+    },
+    "qualities": [
+      {
+        "id": "assommante"
+      },
+      {
+        "id": "defensive"
+      },
+      {
+        "id": "magique"
+      }
+    ],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "41",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "are-qhaysh-power-stones-possible",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "2517323d403ecea0"
+        }
+      ]
+    },
+    "price": null,
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 85,
+      "note": "HEPG 41 l.35"
+    },
+    "shape": {
+      "id": "baton"
+    },
+    "rangement": {
+      "id": "dos"
+    },
+    "passive": [
+      {
+        "op": "castingNumberMod",
+        "modificateur": {
+          "delta": -1,
+          "scope": {
+            "domains": [
+              "feu",
+              "lumiere",
+              "mort",
+              "vie",
+              "cieux",
+              "metal",
+              "ombres",
+              "bete",
+              "haute-magie"
+            ]
+          },
+          "source": {
+            "book": "guide-des-hauts-elfes",
+            "page": 85
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "torpille-marteau-de-troll",
+    "type": "trappings",
+    "label": "Torpille Marteau de troll",
+    "accord": "feminin",
+    "categorie": "ammunition",
+    "subType": {
+      "id": "poudre-noire-et-ingenierie"
+    },
+    "enc": 1,
+    "availability": "exotique",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": false,
+      "flat": 2
+    },
+    "qualities": [
+      {
+        "id": "percutante"
+      },
+      {
+        "id": "recharge",
+        "value": 6
+      }
+    ],
+    "price": {
+      "gold": 5,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 94,
+      "note": "DPG 25 l.54"
+    },
+    "ammoRangeMod": {
+      "add": 10
+    },
+    "removedQualities": [
+      "devastatrice",
+      "perforante"
+    ]
+  },
+  {
+    "id": "candelabre",
+    "type": "trappings",
+    "label": "Candélabre",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": "commune",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 4,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 95,
+      "note": "DPG 25 l.94"
+    },
+    "passive": [
+      {
+        "op": "light",
+        "radiusM": 15,
+        "tone": {
+          "id": "chandelle"
+        }
+      }
+    ]
+  },
+  {
+    "id": "brasero",
+    "type": "trappings",
+    "label": "Brasero",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 2,
+    "availability": "commune",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 2,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 95,
+      "note": "DPG 25 l.97"
+    },
+    "passive": [
+      {
+        "op": "light",
+        "radiusM": 40,
+        "tone": {
+          "id": "flamme"
+        }
+      }
+    ]
+  },
+  {
+    "id": "feuilles-de-metal",
+    "type": "trappings",
+    "label": "Feuilles de métal",
+    "accord": "femininPluriel",
+    "categorie": "trapping",
+    "subType": {
+      "id": "livres-et-documents"
+    },
+    "enc": 0,
+    "availability": "commune",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 1,
+      "brass": 6
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 96,
+      "note": "DPG 25 l.108"
+    },
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "25",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tools-and-materials",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "4be9630448bd8f7d"
+        }
+      ]
+    }
+  },
+  {
+    "id": "journal-de-rancunes",
+    "type": "trappings",
+    "label": "Journal de rancunes",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "livres-et-documents"
+    },
+    "enc": 3,
+    "availability": "rare",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 10,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 96,
+      "note": "DPG 25 l.109"
+    },
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "25",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tools-and-materials",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "bc14c87b760542d6"
+        }
+      ]
+    }
+  },
+  {
+    "id": "journal-de-rancunes-en-parchemin",
+    "type": "trappings",
+    "label": "Journal de rancunes en parchemin",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "livres-et-documents"
+    },
+    "enc": 1,
+    "availability": "rare",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 10,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 96,
+      "note": "DPG 25 l.118"
+    },
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "25",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tools-and-materials",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "bc14c87b760542d6"
+        }
+      ]
+    }
+  },
+  {
+    "id": "tablette-de-pierre",
+    "type": "trappings",
+    "label": "Tablette de pierre",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "livres-et-documents"
+    },
+    "enc": 1,
+    "availability": "commune",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 2,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 96,
+      "note": "DPG 25 l.110"
+    },
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "25",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tools-and-materials",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "e462a57a8fb10653"
+        }
+      ]
+    }
+  },
+  {
+    "id": "necessaire-de-graveur-de-runes",
+    "type": "trappings",
+    "label": "Nécessaire de graveur de runes",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "outils-professionnels-et-ateliers"
+    },
+    "enc": 1,
+    "availability": "rare",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 3,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 57,
+      "note": "DPG 20 l.119"
+    },
+    "maison": "Le livre le donne au Compteur de rancunes sans prix (DPG 20 l.119) : prix, Encombrement et Disponibilité des Outils professionnels, dont il sert la gravure (DPG 25 l.111)."
+  },
+  {
+    "id": "cuillere-de-degustation",
+    "type": "trappings",
+    "label": "Cuillère de dégustation",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "source": {
+      "book": "guide-des-nains",
+      "page": 62,
+      "note": "DPG 20 l.355"
+    },
+    "maison": "Aucune table d'équipement ne liste cet objet (DPG 20 l.355) : Encombrement posé sur le repère Couverts, Enc 0."
+  },
+  {
+    "id": "thermometre",
+    "type": "trappings",
+    "label": "Thermomètre",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "source": {
+      "book": "guide-des-nains",
+      "page": 62,
+      "note": "DPG 20 l.347"
+    },
+    "maison": "Aucune table d'équipement ne liste cet objet (DPG 20 l.347) : Encombrement posé sur le repère Bougie, Enc 0 (LDB 74 l.18)."
+  },
+  {
+    "id": "licence-de-pilote",
+    "type": "trappings",
+    "label": "Licence de pilote",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "livres-et-documents"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "source": {
+      "book": "guide-des-nains",
+      "page": 56,
+      "note": "DPG 20 l.103"
+    },
+    "maison": "Aucune table d'équipement ne liste cet objet (DPG 20 l.103) : Encombrement posé sur le repère Licence de guilde."
+  },
+  {
+    "id": "jupe-de-mailles",
+    "type": "trappings",
+    "label": "Jupe de mailles",
+    "accord": "feminin",
+    "categorie": "armor",
+    "subType": {
+      "id": "mailles"
+    },
+    "enc": 2,
+    "availability": "limitee",
+    "reach": null,
+    "loc": "Jambes",
+    "pa": 2,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "flexible"
+      },
+      {
+        "id": "partielle"
+      }
+    ],
+    "price": {
+      "gold": 1,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 95,
+      "note": "DPG 25 l.79"
+    },
+    "shape": {
+      "id": "jambieres"
+    }
+  },
+  {
+    "id": "heaume-de-mineur",
+    "type": "trappings",
+    "label": "Heaume de mineur",
+    "accord": "masculin",
+    "categorie": "armor",
+    "subType": {
+      "id": "plate"
+    },
+    "enc": 1,
+    "availability": "commune",
+    "reach": null,
+    "loc": "Tête",
+    "pa": 2,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "partielle"
+      }
+    ],
+    "price": {
+      "gold": 2,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 95,
+      "note": "DPG 25 l.81"
+    },
+    "shape": {
+      "id": "heaume-ouvert"
+    },
+    "penalitesDePort": [
+      {
+        "competence": {
+          "id": "perception"
+        },
+        "valeur": -10
+      }
+    ],
+    "passive": [
+      {
+        "op": "light",
+        "radiusM": 10,
+        "tone": {
+          "id": "chandelle"
+        }
+      }
+    ],
+    "maison": "Ses douilles portent des bougies (DPG 25 l.83) : porté, il éclaire comme une Bougie (LDB 74 l.18), sans en compter la consommation."
+  },
+  {
+    "id": "plate-forme-de-pavois",
+    "type": "trappings",
+    "label": "Plate-forme de pavois",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 4,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 15,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 96,
+      "note": "DPG 26 l.15"
+    },
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "26",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "shield-platform",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "476e4de511d967a2"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pierre-de-serment",
+    "type": "trappings",
+    "label": "Pierre de serment",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "outils-et-necessaires"
+    },
+    "enc": 3,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 25,
+      "silver": 0,
+      "brass": 0
+    },
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "26",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "oathstone",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "60e2589f090d41d2"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 97,
+      "note": "DPG 26 l.25-37, l.12"
+    },
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "effetDurable",
+            "effet": "debout-sur-sa-pierre-de-serment",
+            "finDeRencontre": true,
+            "surPlace": true,
+            "passive": [
+              {
+                "op": "testMod",
+                "amount": 20,
+                "contexte": "tenirSaPlace"
+              },
+              {
+                "op": "testMod",
+                "amount": 20,
+                "contexte": "psych",
+                "psych": [
+                  "terreur"
+                ]
+              },
+              {
+                "op": "assiseFerme"
+              },
+              {
+                "op": "skillMod",
+                "skill": {
+                  "id": "esquive"
+                },
+                "mod": -20
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "reutilisable": true,
+    "payeDuMouvement": true,
+    "maison": "La pierre reste là où elle est posée jusqu’à la fin de la rencontre : le porteur qui la quitte perd ses effets, et les retrouve en y revenant. La reposer ailleurs coûte de nouveau le Mouvement du Tour (DPG 26 l.31)."
   }
 ]

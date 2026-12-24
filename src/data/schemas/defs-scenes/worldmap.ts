@@ -16,6 +16,7 @@ import { conditionCondCtxSchema } from '../grammaire/campagne';
 import { echelonDeStatutSchema, emblemeSchema, enumNomme, idDeMotifPoseSchema, idDIconeSchema, pointDuPlanSchema } from '../grammaire/valeurs';
 import { decorSchema } from '../grammaire/decor';
 import { chefsDuLieuSchema, effectifDuLieuSchema, guetDuLieuSchema, posteDuLieuSchema } from '../grammaire/effectif';
+import { gouvernementSchema } from '../grammaire/gouvernement';
 import { siteDuLieuSchema } from '../grammaire/sites';
 import { ligneeDeRegion, regionSchema, villeDe, villesParentesDe } from '../grammaire/region';
 import { reposDAubergeSchema } from '../grammaire/hebergement';
@@ -38,7 +39,7 @@ import { traficSchema } from '../grammaire/contrebande';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
 import { couvreSchema, PORTEES_DE_LA_SCENE, SCENES_DU_PROJET } from './communs';
 import { entreeDe, type Catalogue } from '../catalogue/catalogue';
-import { apportDuNiveau, litLaBenediction } from '../../../engine/croissances';
+import { apportDuNiveau, litLaBenediction, seConsacre } from '../../../engine/croissances';
 import { signalDuPortSchema } from '../defs/naval-ports';
 import { idDeLieuSchema, idDEtablissementSchema } from '../grammaire/lieu';
 import type { IdDEtablissement } from '../../../lib/idDeLieu';
@@ -184,7 +185,7 @@ export function fauteDuRavitaillementEnPlus(service: { kind: { id: string }; niv
 }
 
 /** La faute de la Bénédiction d'un établissement ou de sa divinité, au champ qui la porte : l'une absente sur une sorte
- *  qui la lit (`litLaBenediction`), posée sur une autre, une Bénédiction d'une autre famille que les Bénédictions (`beni`)
+ *  qui la lit (`litLaBenediction`), posée sur une autre qui ne se consacre pas (`seConsacre`), une Bénédiction d'une autre famille que les Bénédictions (`beni`)
  *  ou hors de celles de sa divinité (`gods.json › blessings`) ; `null` sans faute. Lustria 86 l.82 ; #6733 */
 export function fauteDeLaBenediction(
   service: { kind: { id: string }; benediction?: { id: string }; dieu?: { id: string } },
@@ -194,7 +195,7 @@ export function fauteDeLaBenediction(
   for (const champ of ['benediction', 'dieu'] as const) {
     const nom = champ === 'benediction' ? 'Bénédiction' : 'divinité';
     if (lue && !service[champ]) return { champ, message: `${nom} : la sorte « ${service.kind.id} » en lit une, l’établissement la choisit.` };
-    if (!lue && service[champ]) return { champ, message: `${nom} : la sorte « ${service.kind.id} » n’en lit aucune.` };
+    if (!lue && service[champ] && !seConsacre(service.kind.id, cat)) return { champ, message: `${nom} : la sorte « ${service.kind.id} » n’en lit aucune.` };
   }
   if (!service.benediction || !service.dieu) return null;
   if (entreeDe('spells', service.benediction.id, cat)?.family !== 'beni') return { champ: 'benediction', message: `Bénédiction : « ${service.benediction.id} » n’est pas une Bénédiction.` };
@@ -277,6 +278,9 @@ export const mapPlaceSchema = ouvrirPortees(proseNommee(nommerChamps(z.strictObj
   effectif: effectifDuLieuSchema.optional(),
   /** Qui commande chaque poste du lieu : son chef, que la partie peut perdre et remplacer (`noyau/chefsDePoste.ts`). MyEdO/game#7672 */
   chefs: chefsDuLieuSchema.optional(),
+  /** Qui y siège et comment s'y tranche une affaire (`noyau/affairesDeVille.ts`), au nom de son tenant d'auteur ; absent : le lieu
+   *  n'a pas d'affaires. MyEdO/game#7769 */
+  gouvernement: gouvernementSchema.optional(),
   /** La région la plus interne où se tient le lieu (`regionDe`). MyEdO/game#5490 */
   region: ref(REGIONS_DE_LA_CARTE).optional(),
   /** La croissance du lieu (`croissanceDuLieu`), dont les paliers atteints relèvent sa Taille et sa Richesse. Lustria 86 l.64 */
@@ -296,10 +300,12 @@ export const mapPlaceSchema = ouvrirPortees(proseNommee(nommerChamps(z.strictObj
     const cat = lire.catalogueLu('trait', 'groupe');
     return (flow, ctx) => refuserLesIndividus(flow, ctx, 'ce que rapporte un lieu', cat());
   }), PORTEES_DE_LA_SCENE, 'vide').optional(),
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, pos: { label: "position" }, scene: { label: "scène" , texte: { regime: "technique"} }, entry: { label: "entrée" , texte: { regime: "technique"} }, assaut: { label: "scène de l’assaut" , texte: { regime: "technique"} }, motif: { label: "symbole" , texte: { regime: "technique"} }, embleme: { label: "emblème" }, taille: { label: "taille" }, richesse: { label: "richesse" }, port: { label: "port" }, amarrage: { label: "amarrage" }, constructeurDeBateaux: { label: "compétence du constructeur de bateaux" }, materiauxCaleSeche: { label: "matériaux pour le groupe" }, market: { label: "marché" }, services: { label: "services" }, poi: { label: "points d’intérêt" }, backdrop: { label: "fond" }, when: { label: "condition" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, presences: { label: "factions présentes" , texte: { regime: "technique"} }, compagnies: { label: "compagnies de départ" }, effectif: { label: "hommes en armes" }, region: { label: "région" , texte: { regime: "technique"} }, croissance: { label: "croissance" , texte: { regime: "technique"} }, site: { label: "Site à fouiller" }, presenceDuGuet: { label: "présence du Guet" }, chefs: { label: "chefs de poste" }, guet: { label: "Guet compté" }, controle: { label: "contrôle des cargaisons" , texte: { regime: "technique"} }, rapporte: { label: "ce que le lieu rapporte" } }), 'worldMap.places[].prose').superRefine((lieu, ctx) => {
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, pos: { label: "position" }, scene: { label: "scène" , texte: { regime: "technique"} }, entry: { label: "entrée" , texte: { regime: "technique"} }, assaut: { label: "scène de l’assaut" , texte: { regime: "technique"} }, motif: { label: "symbole" , texte: { regime: "technique"} }, embleme: { label: "emblème" }, taille: { label: "taille" }, richesse: { label: "richesse" }, port: { label: "port" }, amarrage: { label: "amarrage" }, constructeurDeBateaux: { label: "compétence du constructeur de bateaux" }, materiauxCaleSeche: { label: "matériaux pour le groupe" }, market: { label: "marché" }, services: { label: "services" }, poi: { label: "points d’intérêt" }, backdrop: { label: "fond" }, when: { label: "condition" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, presences: { label: "factions présentes" , texte: { regime: "technique"} }, compagnies: { label: "compagnies de départ" }, effectif: { label: "hommes en armes" }, region: { label: "région" , texte: { regime: "technique"} }, croissance: { label: "croissance" , texte: { regime: "technique"} }, site: { label: "Site à fouiller" }, presenceDuGuet: { label: "présence du Guet" }, chefs: { label: "chefs de poste" }, gouvernement: { label: "gouvernement" }, guet: { label: "Guet compté" }, controle: { label: "contrôle des cargaisons" , texte: { regime: "technique"} }, rapporte: { label: "ce que le lieu rapporte" } }), 'worldMap.places[].prose').superRefine((lieu, ctx) => {
   const { guet: hommesDuGuet, ...duTenant } = lieu.effectif ?? {};
   if (lieu.tenant === undefined && (Object.keys(duTenant).length > 0 || (lieu.guet && lieu.guet.faction === undefined)))
     ctx.addIssue({ code: 'custom', path: ['effectif'], message: 'des hommes en armes servent le tenant du lieu : posez « tenant », ou la faction du Guet.' });
+  if (lieu.gouvernement !== undefined && lieu.tenant === undefined)
+    ctx.addIssue({ code: 'custom', path: ['gouvernement'], message: 'un gouvernement administre le lieu au nom de son tenant : posez « tenant ».' });
   if ((lieu.guet === undefined) !== (hommesDuGuet === undefined))
     ctx.addIssue({ code: 'custom', path: ['guet'], message: 'un Guet compté se pose avec ses hommes : « guet » et « effectif.guet » vont ensemble.' });
   for (const poste of posteDuLieuSchema.options) {

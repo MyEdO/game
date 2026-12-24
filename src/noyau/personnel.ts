@@ -9,7 +9,7 @@ import { effectTableDie } from '../data/schemas/catalogue/effectTables';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { catalogueDu } from '../engine/catalogueDu';
-import { compteDeLaMarque, gensDuNiveau, marqueDeLaSorte, marquesActives, type MarquePosee } from '../engine/croissances';
+import { amenagementsActifs, compteDeLaMarque, gensDuNiveau, marqueDeLaSorte, marquesActives, type MarquePosee } from '../engine/croissances';
 import { etablissementDe, tenantDe } from '../engine/factions';
 import { CONSCIENCE_PROFESSIONNELLE } from '../engine/gages';
 import { entreeDeDonnee, type EntreeDuJournal } from '../engine/journal';
@@ -77,12 +77,13 @@ export function tirerLesConsciences(get: Get, set: Set, ref: RefDeLieu): EntreeD
   return lignes;
 }
 
-/** Les gens que l'établissement `ref` doit à son niveau `niveau` (`gensDuNiveau`). PUR. */
+/** Les gens que l'établissement `ref` doit à son niveau `niveau` et à ses aménagements (`gensDuNiveau`). PUR. */
 export function gensDus(s: Parameters<typeof etablissementsDEntreprise>[0], ref: RefDeLieu): { niveau: number; gens: ReadonlyMap<string, number> } {
   const service = etablissementDe(s.worldMap, ref);
   const niveau = service?.niveau ?? 0;
-  const niveaux = service && entreeDe('lieuxServices', service.kind.id, catalogueDu(s))?.niveaux;
-  return { niveau, gens: gensDuNiveau(niveaux ?? [], niveau, nombreDInvestisseurs(entrepriseDe(s, ref))) };
+  const cat = catalogueDu(s);
+  const niveaux = service && entreeDe('lieuxServices', service.kind.id, cat)?.niveaux;
+  return { niveau, gens: gensDuNiveau(niveaux ?? [], niveau, nombreDInvestisseurs(entrepriseDe(s, ref)), service ? amenagementsActifs(service, niveau, cat) : []) };
 }
 
 /** Les héros qui emploient les gens de l'établissement `ref` : les investisseurs de son Entreprise, ou celui qui le tient. PUR. */

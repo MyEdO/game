@@ -126,6 +126,17 @@ describe('propulsionsDuNavire — le Mouvement que la voie fixe, sinon celui de 
     const [apportee, conception] = propulsionsDuNavire('cogue', vapeur, 'maritime', catalogueDuProcessus());
     expect([apportee.competence, apportee.crew]).toEqual([{ id: 'metier', spec: 'ingenieur' }, conception.crew]);
   });
+
+  // DPG 30 l.27, l.37, l.44-48
+  it.each([
+    ['barge-a-vapeur', 'fluvial', 3, 4], ['canonniere', 'fluvial', 4, 8],
+    ['monitor', 'maritime', 6, 20], ['cuirasse', 'maritime', 6, 75], ['dreadnought', 'maritime', 6, 120],
+  ])('%s : ses roues à aubes le meuvent sans vent, à sa Spécialisation de Voile', (id, voie, m, crew) => {
+    const [aubes, ...autres] = propulsionsDuNavire(id, undefined, voie, catalogueDuProcessus());
+    expect(autres).toEqual([]);
+    expect(aubes).toMatchObject({ m, crew, competence: { id: 'voile', spec: id } });
+    expect(aubes.propulsion.vent).toBeUndefined();
+  });
 });
 
 describe('Table de correspondance des longueurs et Tailles (MDG 12 l.108-129)', () => {

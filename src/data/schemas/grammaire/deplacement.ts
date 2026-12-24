@@ -4,8 +4,9 @@ import { z } from 'zod';
 import { COUCHES_DE_PAYSAGE } from '../paysages';
 import { structureDuDomaine } from './interne/domaine';
 import { nommerChamps } from './meta';
-import { recordDIds, ref } from './ref';
-import { difficultySchema, enumNomme } from './valeurs';
+import { entreeDe } from '../catalogue/catalogue';
+import { affinerAvecCatalogues, recordDIds, ref, refOuSpec } from './ref';
+import { difficultySchema, enumNomme, maisonSchema, sourceRefSchema, tirageSchema } from './valeurs';
 
 /** Une voie d'un véhicule, et le Mouvement et la longueur qu'elle lui fixe. MSRC 07 l.172-182 ; MDG 13 l.9 */
 export const voieDuVehiculeSchema = structureDuDomaine(nommerChamps(z.strictObject({
@@ -25,6 +26,123 @@ export const propulsionApporteeSchema = structureDuDomaine(nommerChamps(z.strict
   propulsion: ref('propulsion'),
   m: recordDIds('voieDeDeplacement', z.number().positive()).optional(),
 }), { propulsion: { label: 'Propulsion' }, m: { label: 'Mouvement par voie' } }), { raison: 'la propulsion qu’une Amélioration de navire ajoute', ticket: 7491 });
+
+/** Ce que brûle une propulsion : `cargaison.enc` de cette marchandise de la cale par `heures`, ou, sans cargaison, un
+ *  réservoir qui tient `heures`. EER 014 l.43 ; DPG 29 l.52, l.66 */
+const carburantSchema = nommerChamps(z.strictObject({
+  heures: z.number().positive(),
+  cargaison: nommerChamps(z.strictObject({ cargaison: ref('cargo'), enc: z.number().positive() }), {
+    cargaison: { label: 'marchandise' },
+    enc: { label: 'Encombrement brûlé' },
+  }).optional(),
+}), { heures: { label: 'heures de marche' }, cargaison: { label: 'prise dans la cale' } });
+
+/** Profil d'une propulsion : son entrée, Mouvement, équipage minimum et la Spécialisation que le bateau fixe à sa
+ *  Compétence (MDG 12 l.41, l.114-133 ; MDG 13 l.18 ; LDB 09 l.571), le carburant qu'elle brûle — déclaré ICI une fois : `ship-construction` (tableau
+ *  standard) et `vehicles` le lisent. */
+export const profilDePropulsionSchema = nommerChamps(affinerAvecCatalogues(
+  z.strictObject({ propulsion: ref('propulsion'), m: z.number(), crew: z.number(), spec: z.string().min(1).optional(), carburant: carburantSchema.optional() }),
+  (lire) => {
+    const cat = lire.catalogueLu('propulsion');
+    const competences = lire.specialisations('skill');
+    return ({ propulsion, spec }, ctx) => {
+      const competence = entreeDe('propulsions', propulsion.id, cat())?.competence;
+      if (spec === undefined || !competence) return;
+      const refus = competences.refus(competence.id, spec);
+      if (competence.spec !== undefined) ctx.addIssue({ code: 'custom', path: ['spec'], message: `la propulsion « ${propulsion.id} » fixe déjà la Spécialisation de sa Compétence` });
+      else if (refus) ctx.addIssue({ code: 'custom', path: ['spec'], message: competences.message(competence.id, spec, refus, false) });
+    };
+  },
+), {
+  propulsion: { label: 'propulsion' },
+  m: { label: 'Mouvement' },
+  crew: { label: 'équipage' },
+  spec: { label: 'Spécialisation de sa Compétence', texte: { regime: 'technique' } },
+  carburant: { label: 'carburant' },
+});
+
+/** Le barème de surcharge des navires d'une procédure de voie, lu par `cargoOverload` : ses paliers en % de la Contenance,
+ *  franchis au-delà de leur seuil, ou dès lui sous `seuilInclus`. MDG 12 l.68-77 ; EER 014 l.37 */
+export const baremeDeSurchargeSchema = nommerChamps(z.strictObject({
+  pctPlafond: z.number(),
+  seuilInclus: z.boolean(),
+  paliers: z.array(
+    nommerChamps(z.strictObject({ id: z.string(), pctDepuis: z.number(), label: z.string(), mMod: z.number(), drDeManoeuvre: z.number() }), {
+      id: { label: 'Identifiant' },
+      pctDepuis: { label: 'À partir de (%)' },
+      label: { label: 'Libellé' },
+      mMod: { label: 'Modificateur de Mouvement' },
+      drDeManoeuvre: { label: 'DR de manœuvre' },
+    }),
+  ),
+  source: sourceRefSchema,
+  maison: maisonSchema.optional(),
+}), {
+  pctPlafond: { label: 'Limite absolue (%)' },
+  seuilInclus: { label: 'Seuil inclus' },
+  paliers: { label: 'Paliers' },
+  source: { label: 'Source' },
+  maison: { label: 'Arbitrage maison' },
+});
+
+/** La Compétence sans laquelle le pilote d'un véhicule subit `dr`. EER 014 l.7 */
+export const savoirDuPiloteSchema = structureDuDomaine(nommerChamps(z.strictObject({ competence: refOuSpec('skill'), dr: z.number().int().negative() }), {
+  competence: { label: 'Compétence' }, dr: { label: 'DR sans elle' },
+}), { raison: 'le savoir qu’un véhicule demande à son pilote', ticket: 7421 });
+
+/** Une cellule du tableau des vents en vol. EER 014 l.17-23 */
+export const effetDuVentEnVolSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  pourcentage: z.number().optional(),
+  louvoyage: z.literal(true).optional(),
+  tempete: enumNomme({ ecart: 'La fuite l’écarte de sa route', retour: 'La fuite le ramène vers son départ' }).optional(),
+}), {
+  pourcentage: { label: 'Pourcentage' },
+  louvoyage: { label: 'Louvoyage' },
+  tempete: { label: 'Tempête' },
+}), { raison: 'une cellule du tableau des vents en vol', ticket: 7421 });
+
+/** Un Test du vol et sa Difficulté. EER 014 l.13, l.28-29 ; DPG 29 l.21 */
+export const testDuPiloteSchema = structureDuDomaine(nommerChamps(z.strictObject({ difficulty: difficultySchema, source: sourceRefSchema, maison: maisonSchema.optional() }), {
+  difficulty: { label: 'Difficulté' }, source: { label: 'Source' }, maison: { label: 'Arbitrage maison' },
+}), { raison: 'un Test de la navigation aérienne', ticket: 7421 });
+
+/** Les DR qu'un Test du pilote réussi doit tenir. */
+export const reussiteDuPiloteSchema = structureDuDomaine(nommerChamps(z.strictObject({ drAuMoins: z.number().int(), maison: maisonSchema }), {
+  drAuMoins: { label: 'DR au moins' }, maison: { label: 'Arbitrage maison' },
+}), { raison: 'la réussite d’un Test de pilotage pénalisé', ticket: 7421 });
+
+/** Ce que coûte de tenir l'air : l'altitude perdue au Test raté, le carburant brûlé dans tous les cas. EER 014 l.29, l.43 */
+export const tempeteEnVolSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  altitudePerdue: tirageSchema, facteurDeCarburant: z.number().min(1), source: sourceRefSchema, maison: maisonSchema,
+}), {
+  altitudePerdue: { label: 'Altitude perdue (pieds)' },
+  facteurDeCarburant: { label: 'Consommation multipliée par' },
+  source: { label: 'Source' },
+  maison: { label: 'Arbitrage maison' },
+}), { raison: 'la tempête en vol', ticket: 7421 });
+
+/** Ce que coûte un décollage ou un atterrissage raté. DPG 29 l.21 */
+export const volRateSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  heuresParDR: z.number().positive(), heuresAuMoins: z.number().positive(), degatsDeCoque: tirageSchema, source: sourceRefSchema, maison: maisonSchema,
+}), {
+  heuresParDR: { label: 'Heures perdues par DR d’échec' },
+  heuresAuMoins: { label: 'Heures perdues au moins' },
+  degatsDeCoque: { label: 'Dégâts de coque à l’Échec stupéfiant' },
+  source: { label: 'Source' },
+  maison: { label: 'Arbitrage maison' },
+}), { raison: 'le décollage ou l’atterrissage raté', ticket: 7421 });
+
+/** Les heures de vol par jour qu'un pilote tient. */
+export const heuresParPiloteSchema = structureDuDomaine(nommerChamps(z.strictObject({ heures: z.number().positive(), maison: maisonSchema }), {
+  heures: { label: 'Heures' }, maison: { label: 'Arbitrage maison' },
+}), { raison: 'le quart d’un pilote', ticket: 7421 });
+
+/** La marche d'un aéronef que son groupe tire au sol. */
+export const remorquageSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  kmh: z.number().positive(), heuresParJour: z.number().positive(), maison: maisonSchema,
+}), {
+  kmh: { label: 'Vitesse (km/h)' }, heuresParJour: { label: 'Heures par jour' }, maison: { label: 'Arbitrage maison' },
+}), { raison: 'le halage d’un aéronef', ticket: 7421 });
 
 /** Un palier du rythme forcé. MDG 13 l.95-107 */
 export const rythmeForceSchema = structureDuDomaine(nommerChamps(z.strictObject({ bonusM: z.number().int().positive(), difficulty: difficultySchema }), {

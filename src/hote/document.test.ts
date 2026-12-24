@@ -13,7 +13,7 @@ describe('redigerLeDocument (#4574) : la phrase du document remis', () => {
       heros: [
         { id: 'a', nom: 'Anna', issue: 'nage', test },
         { id: 'b', nom: 'Bruno', issue: 'inconscient' },
-        { id: 'c', nom: 'Carl', issue: 'noye', test },
+        { id: 'c', nom: 'Carl', issue: 'emporte', test },
       ],
       rivage: { id: 'A', nom: 'Salzenmund' },
     });
@@ -21,8 +21,8 @@ describe('redigerLeDocument (#4574) : la phrase du document remis', () => {
     expect(texte.split('\n\n')).toEqual([
       'La Mouette sombre corps et biens.',
       'Anna — Natation (Intermédiaire (+0)) : rejoint la surface et nage vers la côte.',
-      'Bruno — inconscient dans les flots : emporté sans pouvoir nager (noyé).',
-      'Carl — Natation (Intermédiaire (+0)) : emporté par les flots (noyé).',
+      'Bruno — inconscient dans les flots : emporté sans pouvoir nager.',
+      'Carl — Natation (Intermédiaire (+0)) : emporté par les flots.',
       "Les rescapés (Anna) s'échouent à Salzenmund.",
     ]);
   });

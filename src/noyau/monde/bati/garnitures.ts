@@ -4,8 +4,7 @@
  */
 import type { ModeleDeCadre, ModeleDeLanterne } from '../../../data/schemas/grammaire/bati';
 import { patine, type AtelierDeBati, type PointDeBati } from './atelier';
-import type { Comble } from './comble';
-import type { MaisonMarchande } from './maison';
+import type { Comble, MaisonMarchande } from './comble';
 
 const BOIS = 0x875b3e, SOMBRE = 0x523726, FER = 0x55493e, BARDEAU = 0x6d5e50;
 const COTES = [-1, 1];

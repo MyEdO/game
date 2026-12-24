@@ -13,7 +13,7 @@ import { issue } from './tests.testkit';
 import { applyOps } from './ops';
 import { applique, porteEntretien } from './upkeepPorte.testkit';
 import type { gameOpSchema } from '../data/schemas/grammaire/mecanique';
-import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { REGLES_DES_FLUX, catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 type OpDAuteur = z.output<typeof gameOpSchema>;
 const vide = catalogueDeTest({});
@@ -44,6 +44,7 @@ const maladie = (mid: string, symptoms: NonNullable<LivreDeTest['maladies.json']
 });
 const trauma = (tid: string, details: object = {}) => ({ id: tid, type: 'traumas' as const, label: tid, desc: 'Fixture.', amputation: true as const, source, ...details });
 const cat = catalogueDeTest({
+  'reglesOptionnelles.json': REGLES_DES_FLUX,
   'skills.json': [{ type: 'skills', id: resistance, label: 'Résistance', characteristic: 'endurance', acces: 'base', source }],
   'traumas.json': [trauma('amputation-plaie', { needsSurgery: true }), trauma(nez), trauma(main), trauma(pied)],
   'symptoms.json': [

@@ -29,7 +29,7 @@ describe('frontière : un geste de jet que son flux refuse se dit, et ne change 
 
   it.each([
     ['un flux inconnu', () => (g().jetLancer as (flux: string) => void)('zz-inconnu'), { motif: 'gesteAbsent' }],
-    ['un flux qui n’a pas ce verbe (Résistance sur l’incantation)', () => (g().jetResister as (flux: string) => void)('incantation'), { motif: 'gesteAbsent' }],
+    ['un flux qui n’a pas ce verbe (Résistance sur l’incantation)', () => (g().jetDeciderLIssue as (flux: string) => void)('incantation'), { motif: 'gesteAbsent' }],
     ['une rangée absente sur un flux à plusieurs jets', () => (g().jetRelancer as (flux: string) => void)('cascadeEnBande'), { motif: 'gesteHorsDeSaRangee' }],
     ['une rangée posée sur un flux à un jet', () => g().jetLancer('attaque', 'x'), { motif: 'gesteHorsDeSaRangee' }],
   ] as const)('%s', (_cas, geste, raison) => {

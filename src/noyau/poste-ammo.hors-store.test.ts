@@ -7,7 +7,7 @@ import { resolveVolley } from '../engine/volley';
 import { serveChef } from './monde/shipPostes';
 import { applyOups } from './combatFlow';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { avanceEtapeCascade } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { seedBattleRng } from './battleRng';
 import { makeRNG } from '../engine/dice';
 import type { Combatant, ItemInstance, ShipPoste, Weapon } from '../engine/types';
@@ -270,8 +270,10 @@ describe('Incident de tir d’une Arme d’équipe (MDG 12 l.464) — tous les s
     const set = ((patch: never) => banc.setState(patch)) as never;
     const gun = chef.weapons.find((w) => w.uid === 'canon')! as Weapon;
     applyOups(get, set, chef, gun, { id: 'incident-de-tir-l-arme-explose-dans-votre-main-degats-au-bras-principal-arme-detruite', roll: 42, kind: 'misfire', label: 'Incident de Tir !', explosion: { dr: 2 } });
-    expect(chef.wounds.current).toBeLessThan(12); // le tireur encaisse (Bras principal)
-    expect(aide.wounds.current).toBeLessThan(12); // « tous les membres de son équipage sont affectés » (l.464)
+    draineCascade(get);
+    const blessures = (id: string) => get().battle!.combatants.find((c) => c.id === id)!.wounds.current;
+    expect(blessures('chef')).toBeLessThan(12); // le tireur encaisse (Bras principal)
+    expect(blessures('aide')).toBeLessThan(12); // « tous les membres de son équipage sont affectés » (l.464)
   });
 
   it('arme SANS Arme d’équipe → l’Incident ne frappe que le tireur (règle LDB inchangée)', () => {
@@ -289,7 +291,8 @@ describe('Incident de tir d’une Arme d’équipe (MDG 12 l.464) — tous les s
     const set = ((patch: never) => banc.setState(patch)) as never;
     const gun = chef.weapons.find((w) => w.uid === 'canon')! as Weapon;
     applyOups(get, set, chef, gun, { id: 'incident-de-tir-l-arme-explose-dans-votre-main-degats-au-bras-principal-arme-detruite', roll: 42, kind: 'misfire', label: 'Incident de Tir !', explosion: { dr: 2 } });
-    expect(chef.wounds.current).toBeLessThan(12);
-    expect(aide.wounds.current).toBe(12);
+    draineCascade(get);
+    const blessures = (id: string) => get().battle!.combatants.find((c) => c.id === id)!.wounds.current;
+    expect([blessures('chef') < 12, blessures('aide')]).toEqual([true, 12]);
   });
 });

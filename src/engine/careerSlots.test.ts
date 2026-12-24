@@ -294,7 +294,7 @@ describe('Domaines magiques multiples (Talent Magie des Arcanes — VDM 02 l.190
       talents: [domainTalent('feu')],
       skills: [{ id: 'focalisation', spec: 'feu', characteristic: 'force-mentale', advances: 5 }],
     });
-    expect(arcaneDomainGate(h, 'metal', cat)).toEqual({ ok: false, reason: { motif: 'prevDomain', domain: { id: 'feu' }, advances: 5, known: 0 } });
+    expect(arcaneDomainGate(h, 'metal', cat)).toEqual({ ok: false, reason: { motif: 'prevDomain', domain: { id: 'feu' }, advances: 5, known: 0, seuils: { augmentations: 20, sorts: 8 } } });
   });
 
   it('AUTORISÉ : le même lanceur elfe, Domaine précédent MAÎTRISÉ (20 Améliorations Focalisation + 8 Sorts)', () => {

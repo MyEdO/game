@@ -32,23 +32,23 @@ Sigmar a fondé l'Empire il y a deux mille ans et la légende raconte comment il
 
 # **Les autres panthéons**
 
-Les différents pays et races du Vieux Monde ont tous leurs propres divinités. Certaines, selon les théologiens, sont des aspects d'autres divinités vénérées sous différents noms. D'autres sont particulièrement révérées par une race en particulier : par
+Les différents pays et races du Vieux Monde ont tous leurs propres divinités. Certaines, selon les théologiens, sont des aspects d'autres divinités vénérées sous différents noms. D'autres sont particulièrement révérées par une race en particulier : par exemple Grungni, le dieu nain de l'Exploitation minière et de la Fierté naine ; Isha, une déesse de la Fertilité et de la Nature considérée comme la mère de tous les elfes ; et Esméralda, la déesse halfling de la Terre, du foyer et de la Famille.
 
 
 # LES DIEUX DU REIKLAND
 
 <span id="page-204-0" data-folio="203"></span>Comme toutes les grandes provinces, le Reikland offre tout un panel de dieux provinciaux, certains bénéficiant même de petits cultes raffinés. Le tableau suivant donne un exemple pour certains d'entre eux.
 
-| Dieu                        | Sphère            | Adorateurs                               | Offrandes                                       | Remarques                                                                                                                        |
-|-----------------------------|-------------------|------------------------------------------|-------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------|
-| Bögenauer                   | Rivière Bögen     | Bateliers, marchands et<br>Bögenhafeners | Pièces, gerbes de roseaux,<br>pierres façonnées | Un seul temple à Bögenhafen sans<br>religieux à temps plein ; les sanctuaires<br>bordent la rivière.                             |
-| Borchbach                   | Rhétorique        | Agitateurs, politiciens,<br>juristes     | Discours rédigés, glands,<br>plumes d'oie       | Plusieurs sanctuaires et deux temples de<br>Borchbach se trouvent à Altdorf.                                                     |
-| Clio                        | Histoire          | Érudits                                  | Artefacts antiques, pêches,<br>gravures         | Un temple important de la déesse<br>traditionnelle Clio est rattaché à<br>l'Université d'Altdorf.                                |
-| Dyrath                      | Femmes            | Femmes                                   | Fruits, miel, menstrues                         | Dyrath ne possède pas de temple ; mais<br>un culte secret s'est répandu à travers les<br>villages et les hameaux des Hägercrybs. |
-| Grand-père Reik Fleuve Reik |                   | Marchands, mariniers,<br>pêcheurs        | Bières, anguilles, argent                       | Des sanctuaires longent le fleuve Reik,<br>mais il n'y a pas de culte formel                                                     |
-| Katya                       | Beauté désarmante | Racoleurs, amoureux,<br>célibataires     | Pièces de monnaie, joyaux,<br>vêtements         | Les temples de Katya servent également<br>de lupanars dans les villes du Vorbergland.                                            |
+| Dieu | Sphère | Adorateurs | Offrandes | Remarques |
+|---|---|---|---|---|
+| Bögenauer | Rivière Bögen | Bateliers, marchands et Bögenhafeners | Pièces, gerbes de roseaux, pierres façonnées | Un seul temple à Bögenhafen sans religieux à temps plein ; les sanctuaires bordent la rivière. |
+| Borchbach | Rhétorique | Agitateurs, politiciens, juristes | Discours rédigés, glands, plumes d'oie | Plusieurs sanctuaires et deux temples de Borchbach se trouvent à Altdorf. |
+| Clio | Histoire | Érudits | Artefacts antiques, pêches, gravures | Un temple important de la déesse traditionnelle Clio est rattaché à l'Université d'Altdorf. |
+| Dyrath | Femmes | Femmes | Fruits, miel, menstrues | Dyrath ne possède pas de temple ; mais un culte secret s'est répandu à travers les villages et les hameaux des Hägercrybs. |
+| Grand-père Reik | Fleuve Reik | Marchands, mariniers, pêcheurs | Bières, anguilles, argent | Des sanctuaires longent le fleuve Reik, mais il n'y a pas de culte formel |
+| Katya | Beauté désarmante | Racoleurs, amoureux, célibataires | Pièces de monnaie, joyaux, vêtements | Les temples de Katya servent également de lupanars dans les villes du Vorbergland. |
 
-exemple Grungni, le dieu nain de l'Exploitation minière et de la Fierté naine ; Isha, une déesse de la Fertilité et de la Nature considérée comme la mère de tous les elfes ; et Esméralda, la déesse halfling de la Terre, du foyer et de la Famille.
+
 
 # **Les dieux du Chaos**
 

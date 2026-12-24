@@ -263,10 +263,10 @@
     bord: { ...VOYAGE, feuilles: [...VOYAGE.feuilles, '../../../../kit/bord.css'], tracer: peindreLeBord },
     mer: CHASSE,
     foret: CHASSE,
-    champ: { feuilles: [...LIEU.feuilles, '../../../../kit/bataille.css'], scripts: CHASSE.scripts, poser: poserAuKit },
+    champ: { feuilles: [...LIEU.feuilles, `../../../../kit/${etat.kit}.css`], scripts: CHASSE.scripts, poser: poserAuKit },
     ville: { feuilles: [...LIEU.feuilles, '../../../../kit/lieu.css'], scripts: [...LIEU.scripts, 'lieux-et-nuit/carte-de-la-ville.js'], poser: poserAuKit, tracer: () => nommerLaVille(document.querySelector('#carte svg')) },
     /* les soins entre héros, dans la salle qui recule derrière eux */
-    salle: { ...EXPLORER, feuilles: [...EXPLORER.feuilles, '../../../../kit/soins.css'], poser: poserAuKit, tracer: () => sceneAuberge({ groupe: 'entree', sombre: RECULE }) },
+    salle: { ...EXPLORER, feuilles: [...EXPLORER.feuilles, `../../../../kit/${etat.kit}.css`], poser: poserAuKit, tracer: () => sceneAuberge({ groupe: 'entree', sombre: RECULE }) },
     reikland: { feuilles: [...LIEU.feuilles, '../../../../kit/carteDuMonde.css'], scripts: [...LIEU.scripts, 'exploration-et-recit/carte.js'], poser: carteDuMonde, tracer: () => dessinerLeReikland(document.querySelector('.feuille-de-la-carte>svg'), 'diligence') },
   };
   GABARITS['lieu-et-voyage'] = etat.kit === 'exploration' ? EXPLORER : DECORS[etat.decor];

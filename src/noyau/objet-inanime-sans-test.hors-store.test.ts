@@ -37,7 +37,7 @@ const RIEN: Flow = { kind: 'sequence', etapes: [] };
 /** Déstabilisante (AA 08 l.83) : 2 Avantages, puis un Test opposé Force/Athlétisme lancé par la victime. */
 const RENVERSER: Flow = {
   kind: 'choix', invite: 'Renverser', cout: { en: 'avantage', points: 2 },
-  oui: { kind: 'test', test: { characteristic: 'force', skill: { id: 'athletisme' }, opposed: { attacker: 'force', attackerSkill: 'athletisme', attackerLabel: 'Force/Athlétisme' } }, reussite: RIEN, echec: poser('a-terre') },
+  oui: { kind: 'test', test: { characteristic: 'force', skill: { id: 'athletisme' }, opposed: { attacker: 'force', attackerSkill: { id: 'athletisme' }, attackerLabel: 'Force/Athlétisme' } }, reussite: RIEN, echec: poser('a-terre') },
 };
 /** Un Test de Résistance subi par la victime (lotus noir, LDB 71 l.31). */
 const RESISTER: Flow = { kind: 'test', test: { characteristic: 'endurance', skill: { id: 'resistance' }, difficulty: 'complexe' }, reussite: RIEN, echec: poser('empoisonne') };

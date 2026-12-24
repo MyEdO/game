@@ -5,7 +5,7 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyAttackResult } from './combatFlow';
 import { fenetreDAttaque } from './fenetreDAttaque';
 import { inBattleId } from './monde/combatants';
-import { draineCascade } from './cascade.testkit';
+import { draineCascade, draineEtapes } from './cascade.testkit';
 import { toucheSauvee, hitModifiers } from './combat/hitModifiers';
 import { createHero } from '../engine/character';
 import {
@@ -53,6 +53,7 @@ function auJet({ seed, roll, paTouche = 0, pieces, tenue, current = 20 }: Jet, l
   banc.setState({ party: [hero], battle: null, pendingCascade: null, suspendedCascades: [], net: { ...banc.getState().net, mode: 'local', mySeat: 0, gmSeat: tenue ? 0 : undefined } });
   banc.getState().lancerLaScene(structuredClone(testScene()));
   banc.getState().lancerLeCombat('enc-mutants');
+  draineEtapes(banc.getState);
   banc.getState().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = banc.getState().battle!;
@@ -171,6 +172,7 @@ describe('le verdict de relance naît sur la cible au compte', () => {
       banc.setState({ party: [hero], battle: null, pendingCascade: null, suspendedCascades: [], net: { ...banc.getState().net, mode: 'local', mySeat: 0, gmSeat: undefined } });
       banc.getState().lancerLaScene(structuredClone(testScene()));
       banc.getState().lancerLeCombat('enc-mutants');
+      draineEtapes(banc.getState);
       banc.getState().fenetreValider('debutDuRound');
       banc.abandonner();
       const b = banc.getState().battle!;
@@ -219,6 +221,7 @@ function devieePuisApplication(cas: 'tas' | 'melee') {
   banc.setState({ party: [tireur, allie], battle: null, pendingCascade: null, suspendedCascades: [], net: { ...banc.getState().net, mode: 'local', mySeat: 0, gmSeat: undefined } });
   banc.getState().lancerLaScene(structuredClone(testScene()));
   banc.getState().lancerLeCombat('enc-mutants');
+  draineEtapes(banc.getState);
   banc.getState().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = banc.getState().battle!;

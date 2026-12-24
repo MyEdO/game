@@ -13,6 +13,10 @@ import { tenantDe } from './engine/factions';
 import { nombreDHommes, type PosteDuLieu } from './engine/effectifs';
 import { currentSeason, type Season } from './engine/travelStages';
 import { MINUTES_PER_DAY } from './engine/clock';
+import { fromBrass } from './engine/money';
+import { withBourseMoney } from './engine/bourse';
+import { idsDeTest } from './engine/idsDeTest.testkit';
+import { heros } from './noyau/herosDeRencontre.testkit';
 import { lireSave, snapshotSave } from './noyau/persistance/save';
 import type { EffectifDuLieu } from './data/schemas/grammaire/effectif';
 import { lancementDuProjet } from './noyau/lancementDeScenario';
@@ -22,7 +26,7 @@ import { buildScene } from './noyau/mapSpec';
 import type { Jeu } from './noyau/etat';
 import type { MapPlace, WorldMap } from './noyau/worldMap';
 import type { FaitDuTour } from './engine/journal';
-import { ENTREES, LIEUX, REGLAGE, carte, jeu, ordonnerAuSiege, sceneDu } from './noyau/tourDeCampagne.testkit';
+import { A, B, ENTREES, LIEUX, REGLAGE, carte, jeu, jouerLesOps, ordonnerAuSiege, sceneDu } from './noyau/tourDeCampagne.testkit';
 
 export const SOLDAT = 'soldat' as NonNullable<EffectifDuLieu['garnison']>[number]['id'];
 export const RESUMEES = jeu({ ...REGLAGE, rencontres: 'resumees' });
@@ -40,6 +44,10 @@ export function sousLesFactionsDeTest(): void {
   afterAll(() => remplacerLaBibliotheque(bibliotheque));
 }
 
+/** Un jeu dont le tour dure `n` jours. */
+export const deJours = (n: number) => jeu({ ...REGLAGE, duree: n * MINUTES_PER_DAY, rencontres: 'resumees' });
+export const groupeDe = (o: PartieAuGroupe) => o.partie.etat().compagnieDuGroupe;
+export const milice = (nombre: number, reste: EffectifDuLieu = {}): EffectifDuLieu => ({ ...reste, milice: [{ id: SOLDAT, nombre }] });
 export const garnison = (nombre: number): EffectifDuLieu => ({ garnison: [{ id: SOLDAT, nombre }] });
 
 type Guet = Pick<MapPlace, 'guet' | 'presenceDuGuet'>;
@@ -56,12 +64,13 @@ interface PartieGardee {
   tenants?: Partial<Record<string, string>>;
   guets?: Partial<Record<string, Guet>>;
   chefs?: Partial<Record<string, MapPlace['chefs']>>;
+  gouvernements?: Partial<Record<string, MapPlace['gouvernement']>>;
   regles?: Parameters<typeof ouvrirLeLancement>[0]['regles'];
   graine?: number;
 }
 
 /** La partie du tour où chaque lieu de `effectifs` compte ses hommes. */
-export function partie(effectifs: Partial<Record<string, EffectifDuLieu>>, { sous = RESUMEES, party = [], enceintes = [], tenants = {}, guets = {}, chefs = {}, regles = {}, graine = ENTREES.graine }: PartieGardee = {}): PartieAuGroupe {
+export function partie(effectifs: Partial<Record<string, EffectifDuLieu>>, { sous = RESUMEES, party = [], enceintes = [], tenants = {}, guets = {}, chefs = {}, gouvernements = {}, regles = {}, graine = ENTREES.graine }: PartieGardee = {}): PartieAuGroupe {
   const scenes = [...[...LIEUX, 'route'].map((l) => sceneDu(l)), buildScene({
     id: ENCEINTE, label: 'Enceinte', size: [8, 8], terrain: 'herbe', heroStart: [1, 1], ambientLight: 'jour', entryPoints: { adverse: [6, 6] },
     encounters: (['groupe', 'ennemis'] as const).map((siege) => ({ id: `assaut-${siege}`, siege, adversaire: { id: 'adverse' } })),
@@ -71,6 +80,7 @@ export function partie(effectifs: Partial<Record<string, EffectifDuLieu>>, { sou
     ...p,
     ...(effectifs[p.id] ? { effectif: effectifs[p.id] } : {}),
     ...(chefs[p.id] ? { chefs: chefs[p.id] } : {}),
+    ...(gouvernements[p.id] ? { gouvernement: gouvernements[p.id] } : {}),
     ...(guets[p.id] ? { ...guets[p.id], region: { id: VILLE } } : {}),
     ...(tenants[p.id] ? { tenant: { faction: { id: tenants[p.id] as never } } } : {}),
     ...(enceintes.includes(p.id) ? { assaut: { id: ENCEINTE as never } } : {}),
@@ -90,6 +100,23 @@ export function enSaison(o: PartieAuGroupe, saison: Season, sous: JeuDuBanc = RE
   if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
   return rouvrirLaSauvegarde(lue, sous, () => {});
 }
+
+/** L'été, la partie où le groupe tient A, clos, ses postes sous les `chefs`, et B, ouvert ; un meneur à la bourse de `bourse` sous, s'il y en a. */
+export function tenue(effectif: EffectifDuLieu, sous = deJours(1), bourse = 0, chefs?: MapPlace['chefs']): PartieAuGroupe {
+  const o = enSaison(partie({ [A]: effectif, [B]: milice(5, guet(1)) }, { sous, enceintes: [A], chefs: { [A]: chefs }, guets: { [A]: veille(4), [B]: veille(1) }, party: bourse > 0 ? [withBourseMoney(heros('meneur', 40, []), fromBrass(bourse), idsDeTest)] : [] }), 'ete', sous);
+  jouerLesOps(o, { op: 'deplacerCompagnie', compagnie: { id: groupeDe(o) }, vers: { lieu: { id: A } } } as never,
+    ...[A, B].map((l) => ({ op: 'changerDeTenant', lieu: { lieu: { id: l } }, tenant: { compagnie: { id: groupeDe(o) } } }) as never));
+  o.partie.etat().ouvrirLeLieu();
+  return o;
+}
+/** Joue `f`, puis ferme la partie `o`. */
+export const fermer = <T>(o: PartieAuGroupe, f: () => T): T => {
+  try {
+    return f();
+  } finally {
+    o.partie.fermer();
+  }
+};
 
 /** Résout un tour où les compagnies `tiennent` tiennent leur place, dés compris. */
 export function tour(o: PartieAuGroupe, ...tiennent: string[]): void {

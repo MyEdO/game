@@ -131,7 +131,8 @@ describe('le butin de l’expédition va aux bourses de son groupe (#5219)', () 
     const { e, groupe, restes, autres, depart, auHameau, r } = derouteOu(({ e, idsDuGroupe, groupe, restes }) => {
       gagnerEnRoute(e, 40);
       const [perdu, ...autres] = idsDuGroupe;
-      for (const { c } of groupe()) c.fate = c.id === perdu ? 0 : 99;
+      // Un Destin borné : sans fond, il écarterait chaque coup et la salle s'arrêterait en impasse. LDB 17 l.32
+      for (const { c } of groupe()) c.fate = c.id === perdu ? 0 : 5;
       jusquAuDernier([e.heros(perdu)!]);
       return { autres, depart: sous(groupe()) - 40 * PA_PER_CO, auHameau: bourses(restes()) };
     }, ({ groupe }, { fin }, { autres }) => fin === 'defaite' && groupe().length === autres.length, 7);
@@ -145,7 +146,8 @@ describe('le butin de l’expédition va aux bourses de son groupe (#5219)', () 
 
   it('la déroute met chaque héros encore en vie face à la mort : un point de Destin l’en sauve, sans Destin il ne revient pas ; seul celui que le Destin a mis hors de la rencontre ne paie pas de nouveau (LDB 17 l.31-33)', () => {
     const cas = new Set<string>();
-    // Qu'un héros sorte par le Destin pendant le combat tient aux dés : les graines se jouent jusqu'aux deux cas.
+    // Qu'un héros sorte par le Destin pendant le combat tient aux dés : les graines se jouent jusqu'aux deux cas, un
+    // combat gagné passé.
     for (let graine = 1; graine <= GRAINES_DE_LA_DEROUTE && cas.size < 2; graine++) {
       for (const sansDestin of [true, false]) {
         const { e, idsDuGroupe, groupe } = enRoute(SUBMERGE, graine, '4e');
@@ -154,6 +156,7 @@ describe('le butin de l’expédition va aux bourses de son groupe (#5219)', () 
         if (sansDestin) e.heros(premier)!.c.fate = 0;
         const avant = new Map(groupe().map((h) => [h.c.id, h.c.fate ?? 0]));
         const r = avancerEnAuto(e)!;
+        if (r.combat!.issue === 'victoire') continue;
         expect(r.fin).toBe('defaite');
         const { destinDepense, sorties } = r.combat!;
         const survivants = groupe();

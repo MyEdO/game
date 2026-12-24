@@ -63,6 +63,7 @@ import { refKey } from '../engine/careerSlots';
 import { traitLisible } from '../engine/traits/dispatch';
 import type { Money } from '../engine/money';
 import { bourseOf } from '../engine/bourse';
+import { sortDesigne } from '../engine/grimoire';
 import {
   careerLabelFor,
   charAbr,
@@ -199,11 +200,12 @@ function sourceDuProfil(c: Combatant, cat: Catalogue): SourceRef | undefined {
   return p?.ref === undefined ? undefined : entreeDe('creatures', p.ref, cat)?.source;
 }
 
-/** Les sorts connus de `c` qui sont des prières (`priere`) ou n'en sont pas (`isPrayerFamily`). */
+/** Les sorts connus de `c`, sous les Domaines où il les retient (`sortDesigne`), qui sont des prières (`priere`) ou n'en sont pas (`isPrayerFamily`). */
 const sortsConnus = (c: Combatant, priere: boolean, cat: Catalogue): EntreeDeLaFiche[] =>
   (c.spells ?? []).flatMap((id) => {
     const sp = entreeDe('spells', id, cat);
-    return sp && isPrayerFamily(sp.family) === priere ? [{ libelle: sp.label, renvoi: cibleDuCodex('spells', id, undefined, bibliothequeDe(cat), cat), desc: sp.desc ?? null }] : [];
+    return sp && isPrayerFamily(sp.family) === priere
+      ? sortDesigne(c, id, cat).map((ref) => ({ libelle: refLabel('spells', ref, undefined, cat), renvoi: cibleDuCodex('spells', id, undefined, bibliothequeDe(cat), cat), desc: sp.desc ?? null })) : [];
   });
 
 /** L'entrée `id` de la catégorie `categorie`, nommée `libelle`. */

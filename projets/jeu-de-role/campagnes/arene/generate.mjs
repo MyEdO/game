@@ -53,7 +53,7 @@ const worldMap = {
   label: 'Les Terres de l’Arène',
   // LDB 22 l.64, CRB 046 l.5, l.89 ; le groupe se tient au Bourg dès la première zone (`depart`), MyEdO/game#5490.
   regions: [
-    { id: TERRES.id, label: 'Les Terres de l’Arène', milieux: ['prairie-temperee'], provenanceDesMilieux: { maison: 'les champs du Bourg et de Felsbach, valeur d’adaptation' } },
+    { id: TERRES.id, label: 'Les Terres de l’Arène', milieux: ['prairie-temperee'], provenanceDesMilieux: { maison: 'les champs du Bourg et de Felsbach, valeur d’adaptation' }, etendue: 'localite', provenanceDeLEtendue: { maison: 'un bourg et quelques villages, valeur d’adaptation' } },
     { id: FUTAIE.id, parent: TERRES, label: 'La Vieille Futaie', milieux: ['foret-temperee'], provenanceDesMilieux: { maison: 'une vieille futaie de feuillus, valeur d’adaptation' } },
     { id: TOURBIERE.id, parent: TERRES, label: 'La Tourbière Noire', milieux: ['marais-tempere'], provenanceDesMilieux: { maison: 'une tourbière, valeur d’adaptation' } },
   ],

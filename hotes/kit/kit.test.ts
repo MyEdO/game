@@ -128,6 +128,7 @@ describe('les primitives du kit', () => {
 
   it('la carte de choix est un bouton : choisie, elle se distingue de l’armée ; fermée, elle ne se presse pas et dit son refus', () => {
     const choisie = poser(carte({ nom: 'Bjorn', sous: 'Chasseur', attrs: 'data-id="b"', choisie: true, corps: '<p>13 / 13</p>' })).querySelector('button')!;
+    expect(choisie.querySelector<HTMLElement>('.n')!.style.getPropertyValue('--signes'), 'le corps du nom se mesure à ses signes').toBe('5');
     expect([choisie.getAttribute('aria-pressed'), choisie.classList.contains('choisie'), choisie.classList.contains('armee')]).toEqual(['true', true, false]);
     expect(choisie.querySelector('.qui > .c + .corps-de-carte > p')?.textContent).toBe('13 / 13');
     const fermee = poser(carte({ nom: 'Bjorn', sous: 'Chasseur', attrs: '', fermee: true, titre: 'Il attend au hameau.' })).querySelector('button')!;
