@@ -108,6 +108,10 @@ export function gestesDesRencontres(e: Document, { tirerUneGraine, enregistrer, 
     ouverte = nom;
     dialogue = undefined;
   }
+  /** Ferme la rencontre ouverte si le document ne la tient plus. */
+  function verifier(): void {
+    if (ouverte !== undefined && !e.rencontres.some((r) => r.nom === ouverte)) ouvrir(undefined);
+  }
   /** Garde les rencontres `rencontres`, et dit `refus` après ce que l'enregistrement dit. */
   function garder(rencontres: RencontreGardee[], refus: readonly string[] = []): void {
     e.rencontres = rencontres;
@@ -250,7 +254,7 @@ export function gestesDesRencontres(e: Document, { tirerUneGraine, enregistrer, 
   }
 
   return {
-    saisir, effacer, ouvrir, poserSurLeTerrain,
+    saisir, effacer, ouvrir, verifier, poserSurLeTerrain,
 
     /** Joue un combat de plus de la mesure en cours, la bande qu'elle corrige posée à mesure ; vrai s'il en reste à
      *  jouer. */

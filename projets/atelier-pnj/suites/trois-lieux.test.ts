@@ -119,7 +119,7 @@ describe('neuf, puis gardé', () => {
     expect([gardes(), nomDeLaFiche(racine), annuler().disabled]).toEqual([avant, 'Tenu 0', true]);
   });
 
-  it('un import qui remplace le personnage ouvert le rouvre : un réglage suivant ne rend pas l’ancien', async () => {
+  it('un import laisse ouvert le personnage de même id : un réglage suivant le change seul', async () => {
     const racine = pageSansPersonnage(ecrireLeDocument(tenus(1), []));
     ouvrir(racine);
     const [tenu] = tenus(1);
@@ -128,7 +128,7 @@ describe('neuf, puis gardé', () => {
     input.dispatchEvent(new Event('change', { bubbles: true }));
     await expect.poll(() => $(racine, '#toast')!.textContent).toContain('importé');
     choisir(racine, 'nom', 'Réglé');
-    expect(gardes().map((p) => [p.entite.label, p.notes])).toEqual([['Réglé', 'Importée']]);
+    expect(gardes().map((p) => [p.entite.label, p.notes])).toEqual([['Réglé', undefined], ['Tenu 0', 'Importée']]);
   });
 
   it('les réglages rouvrent l’onglet quitté du même personnage, et Identité pour un autre', () => {

@@ -44,7 +44,7 @@ export function membresDe({ scene, combat }: RencontreGardee): Enrole[] {
 }
 
 /** Le nom `nom` sans le numéro que `numerote` lui donne. */
-const sansNumero = (nom: string): string => nom.replace(/ \d+$/, '');
+export const sansNumero = (nom: string): string => nom.replace(/ \d+$/, '');
 
 /** Ce que deux exemplaires d'un PNJ ont d'égal : l'entité hors son id, sa case, son étage, son numéro et la disposition de
  *  ses raccourcis. */

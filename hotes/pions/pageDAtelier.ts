@@ -63,6 +63,8 @@ export interface ProjetDAtelier extends Pick<Gestes, 'saisir' | 'fiche'> {
   donnees: () => DonneesDAtelier;
   saisie: (onglet: Onglet, reserves: ReadonlySet<string>) => OngletDAtelier;
   memoriser: () => void;
+  /** Reprend ce qu'un autre onglet a gardé ; vrai s'il y en avait. */
+  reprendre: () => boolean;
   message: (texte: string) => void;
   consulter: (categorie: string, id: string) => ReturnType<Gestes['fiche']>;
   personnages: () => Omit<PersonnagesDAtelier, 'laissees'>;
@@ -423,6 +425,16 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
     });
   }
 
+  const unDialogueEstOuvert = () => !!dialogueOuvert || !!projet.pageDesRencontres.dialogue();
+  /** Montre ce qu'un autre onglet a gardé, quand la page se regarde et que rien ne la couvre. MyEdO/game#7794 */
+  const suivreLesAutresOnglets = () => {
+    if (!racine.isConnected || document.hidden || vue.hidden || unDialogueEstOuvert() || !projet.reprendre()) return;
+    projet.message('');
+    afficher();
+  };
+  document.addEventListener('visibilitychange', suivreLesAutresOnglets);
+  addEventListener('storage', suivreLesAutresOnglets);
+
   brancherLesGestesDAtelier(racine, {
     fiche: projet.fiche, erreur: dire,
     importer: (texte) => montrerLaLecture(projet.importer(texte)),
@@ -431,7 +443,7 @@ function monterLAtelier(racine: HTMLElement, projet: ProjetDAtelier) {
       dialogueOuvert = () => ({ sorte: 'fiche', fiche: projet.consulter(categorie, id) });
       montrerLeDialogue();
     },
-    dialogueOuvert: () => !!dialogueOuvert || !!projet.pageDesRencontres.dialogue(),
+    dialogueOuvert: unDialogueEstOuvert,
     options(ouvert) { optionsOuvertes = ouvert; },
     reserve(liste, ouvert) { if (ouvert) reserves.add(liste); else reserves.delete(liste); },
     saisir(action, saisie) {

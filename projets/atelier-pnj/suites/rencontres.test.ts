@@ -316,5 +316,5 @@ describe('renommer', () => {
 
 it('une rencontre exportée seule n’emporte qu’elle, et revient telle quelle', () => {
   const r = ajouter(vide(), 'ennemi', GOBELIN, 2).rencontre;
-  expect(lireLeDocument(ecrireLeDocument([], [r]))).toEqual({ pnj: [], rencontres: [r], refus: [] });
+  expect(lireLeDocument(ecrireLeDocument([], [r]))).toEqual({ pnj: [], rencontres: [r], refus: [], ecartes: { pnj: [], rencontres: [] } });
 });
