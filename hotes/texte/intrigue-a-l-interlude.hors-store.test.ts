@@ -63,10 +63,14 @@ describe('l’intrigue à l’interlude, à l’hôte texte', () => {
     derouler();
     expect(etat().interlude?.phase).toBe('activities');
     expect(t.lire('vue').texte).toContain('axe: "activite"');
+    const calomnier = () => t.lire('offres', { id: 'calomnier' }).lignes;
+    expect(t.lire('offres').lignes[0]).toMatch(new RegExp(`^${HEROS} · 3/3 Activités · \\d+ fermée`));
+    expect(calomnier()).toEqual([`${HEROS} · 3/3 Activités`, expect.stringMatching(/^ {2}calomnier · [^·]+$/)]);
     const r = t.jouer(choisir('activite', 'calomnier'), choisir('pratiquer', true));
     expect(r.erreur, r.texte).toBeFalsy();
     derouler();
     expect(etat().objectives[0].intrigue?.modificateurs, 'réussi ou manqué, la rumeur laisse sa trace').toHaveLength(1);
+    expect(calomnier().join(' ')).toContain(`fermée : ${traduire('refus.intrigueDejaALInterlude')}`);
     const refus = t.jouer(choisir('activite', 'calomnier'));
     expect(refus.erreur).toBeTruthy();
     expect(refus.texte).toContain(traduire('refus.intrigueDejaALInterlude'));

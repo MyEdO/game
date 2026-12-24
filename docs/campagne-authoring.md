@@ -483,6 +483,58 @@ sa Difficulté jugée sur lui ; les conséquences vont au héros qui a payé, sa
 elles au même jet, ses Conditions `maladresse` et `slThreshold` le lisent, il ne porte aucun Test et ne suit pas un Test secret. L'Activité doit porter un
 `flow` d'un seul Test, sans choix à la composition, et être de l'édition du héros : l'offre se refuse sinon avant le paiement.
 
+### Mener une intrigue (`setObjective.intrigue`, `intriguer`)
+
+Une intrigue amène un PNJ à adopter une idée (HEPG 51). Elle s’écrit entière en donnée : un objectif la porte, des Effets la
+jouent, une Condition la lit. Exemple joué : `src/scenes/test-scenarios/intrigue-de-salon.ts`.
+
+```json
+{
+  "type": "setObjective", "id": "laissez-passer", "titre": "Le laissez-passer", "desc": "Convaincre l’intendant de signer.",
+  "quand": { "kind": "intrigue", "objectif": "laissez-passer", "adhesion": { "id": "interet-passager" } },
+  "auSolde": { "kind": "effet", "effet": { "type": "setFlag", "flag": "laissez-passer-obtenu" } },
+  "intrigue": {
+    "methode": { "id": "intrigue" }, "cible": { "presetId": "intendant" }, "complexite": { "id": "mineure" },
+    "leviers": [{ "id": "cherche-un-ami" }, { "id": "dettes", "inverse": true }],
+    "cadres": [{ "when": { "kind": "flag", "expr": "fete" }, "dr": 1, "tactiques": ["charme"], "label": "Le vin coule" }],
+    "demasque": { "kind": "effet", "effet": { "type": "setFlag", "flag": "intendant-averti" } }
+  }
+}
+```
+
+- `methode` : une entrée de `methodes-d-intrigue.json` ; les ids de `complexite`, de `leviers` et de `tactiques` sont les siens.
+- `cible` : un preset de `narratif.presetsPnj` ; sa fiche oppose les Tests que la cible jette.
+- `complexite` : `mineure`, `moderee` ou `majeure`. Elle fixe le DR de l’adhésion, et change en cours d’intrigue.
+- `leviers` : ce qui touche la cible, inconnu du joueur jusqu’à un acte qui le révèle ; son DR joue de toute façon.
+  `inverse` : le levier agace, son DR se retranche.
+- `cadres` : un DR sous une Condition, pour toutes les tactiques ou les siennes.
+- `quand` : l’adhésion qui solde. Sans lui, l’intrigue se conclut sans que l’objectif se solde.
+- `demasque` : joué sur l’intrigant quand la cible le démasque ; l’objectif échoue, puis la méthode joue ses propres
+  `demasque` (celle du livre entache la réputation).
+
+**Les actes** se posent où le joueur les trouve, dialogue, action de scène ou offre de lieu, par l’Effet
+`{ "type": "intriguer", "acte": { "id": "persuader" }, "objectif": "laissez-passer" }`. Sans `objectif`, l’acte joue l’intrigue
+ouverte, au choix du joueur s’il y en a plusieurs. L’acte porte son refus (aucune intrigue ouverte, délai, réponse
+attendue) : l’offre n’a pas à le redire par un `when`. En jeu : `observer`, `se-renseigner`, `persuader`, dont la réponse tombe
+au bout de deux jours, et `sonder`, tant qu’elle se fait attendre.
+
+**La Condition** `{ "kind": "intrigue", "objectif"?, "acte"?, "adhesion"?, "complexite"? }` est vraie d’une intrigue ouverte où
+l’acte se joue maintenant, où l’adhésion et la complexité atteignent au moins celles qu’elle nomme.
+
+**L’interlude** : rien à écrire. Tant qu’une intrigue est ouverte, chaque héros y prend un acte en Activité, réponse comprise ;
+« Calomnier » et « Redorer sa réputation » ne se jouent que là. Un jeu sans interlude ne lève pas une réputation entachée.
+
+**Au lieu, sous un tour de campagne** : une offre qui pose un objectif et porte un `when` est un contrat que les compagnies de
+l’IA prennent (`estUnContrat`, `src/noyau/lieuFlow.ts`). L’offre d’une intrigue s’écrit donc sans `when` ; c’est le service qui se ferme,
+par le drapeau que posent `auSolde` et `demasque`.
+
+**Une seconde méthode** est une seconde entrée de `methodes-d-intrigue.json` (schéma :
+`src/data/schemas/defs/methodes-d-intrigue.ts`) : ses complexités et ses adhésions dans l’ordre, ses tactiques et leurs Tests, ses
+leviers et ses complications en rangées qui couvrent le d100, son rival, ses actes et leurs issues par DR, ses ops de
+démasquage. Deux tactiques ne partagent pas un Test, et chaque DR d’un acte ouvre une seule issue. Aucun code ne nomme un
+acte, une tactique ni un levier. Exemple complet : `src/engine/methodeDIntrigueDeTest.testkit.ts`. Un acte se joue à l’interlude quand une
+Activité de `activities.json` porte son Effet `intriguer`, sur le modèle d’`intrigue-observer`.
+
 ## 10ter. Bloc narratif (`narratif`, paquet auto-suffisant #765)
 
 Un paquet de campagne porte un bloc `narratif` (frère de `scenes`/`worldMap`, au NIVEAU

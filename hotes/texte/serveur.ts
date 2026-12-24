@@ -37,6 +37,7 @@ import {
   rendreLesCases,
   rendreLesGestes,
   rendreLesOffres,
+  rendreLesOffresDeLEcran,
   rendreLesVerbes,
   replier,
 } from './vue';
@@ -181,6 +182,8 @@ export function creerHote(disque: Disque, contenu: Pick<ContenuDUnJeu, 'scenario
       case 'carnet':
         return rendu(rendreLeCarnet(etat, depuis));
       case 'offres': {
+        const aLEcran = rendreLesOffresDeLEcran(etat, projection(r), { id, toutes: e.toutes, depuis });
+        if (aLEcran) return rendu(aLEcran);
         if (etat.mode === 'exploration') return rendu(rendreLesGestes(gestesDExploration(etat), depuis));
         const barre = etatDeLaBarre(etat);
         if (barre.forme !== 'ouverte') return rendu([t('hote.refus.aucuneOffre', { raison: humanizeRefus(barre.raison, etat.catalogue), pistes: '' })]);

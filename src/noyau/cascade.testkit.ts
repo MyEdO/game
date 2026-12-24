@@ -127,9 +127,13 @@ export function jetSansEffet(tableId: string): number {
 export const poseSansEffet: PoseDe = (e) =>
   (e.table && !e.table.result && entreeDe('effectTables', e.table.tableId, catalogueDuProcessus()) ? rangeeSansEffet(e.table.tableId) : undefined);
 
-/** Clé que le banc TRANCHE sur une étape de choix — le geste d'un joueur. `undefined` = le défaut
- *  authoré (`defaultChoice`, sinon la première option). */
+/** Clé que le banc TRANCHE sur une étape de choix, ou voie qu'il RETIENT sur une étape qui en offre (`voies`), avant son dé —
+ *  le geste d'un joueur. `undefined` = le défaut authoré (`defaultChoice`, sinon la première option), la voie présélectionnée. */
 export type ChoisitCle = (etape: CascadeStep) => string | undefined;
+
+/** Retient, à chaque étape à voies, celle dont la clé contient `voie`. */
+export const parLaVoie = (voie: string | undefined): ChoisitCle => (etape) =>
+  (voie === undefined ? undefined : Object.keys(etape.voies ?? {}).find((cle) => cle.includes(voie)));
 
 /** Le dé d'une TABLE ou d'un DÉ NU, jumeaux (#1508) : POSÉ si le banc le fixe (« Dés fixés » — le dé posé
  *  remplace aussi un dé résolu d'office), LAISSÉ si le banc le refuse, LANCÉ sinon s'il n'est pas tombé. */
@@ -144,7 +148,7 @@ function jetteLeDe(get: () => Jeu, cur: CascadeStep, poser?: PoseDe): void {
 }
 
 /**
- * JOUE UNE ÉTAPE de la cascade active, comme un joueur : elle est LANCÉE (bande → chaque rangée non
+ * JOUE UNE ÉTAPE de la cascade active, comme un joueur : sa voie RETENUE par `choisir` s'il la nomme, elle est LANCÉE (bande → chaque rangée non
  * roulée ; table ou dé nu → son dé ; jet → son dé — chacun POSÉ par `poser` s'il le fixe), TRANCHÉE
  * (choix → `choisir`, sinon son défaut authoré), puis VALIDÉE ; une Maladresse ou un Test de scène se tire et
  * s'applique par les verbes de son flux (`jetLancer(jet)`, `jetValider(jet)`). `auDeTombe` lit la fenêtre entre les dés et
@@ -160,9 +164,12 @@ function jetteLeDe(get: () => Jeu, cur: CascadeStep, poser?: PoseDe): void {
  * politique du socle, il joue ce que la fenêtre offre.
  */
 export function avanceEtapeCascade(get: () => Jeu, poser?: PoseDe, choisir?: ChoisitCle, auDeTombe?: () => void): string | undefined {
-  const p = get().pendingCascade;
-  if (!p) return undefined;
-  const cur = p.participants[p.cursor];
+  const enCours = (): CascadeStep | undefined => { const p = get().pendingCascade; return p?.participants[p.cursor]; };
+  if (!get().pendingCascade) return undefined;
+  const offerte = enCours();
+  const voie = offerte?.voies && !offerte.result ? choisir?.(offerte) : undefined;
+  if (voie !== undefined) get().jetRegler('cascade', 'voie', voie, offerte!.id);
+  const cur = enCours();
   if (cur?.jet === 'test') {
     get().jetLancer(cur.jet);
     get().jetValider(cur.jet);
@@ -187,7 +194,7 @@ export function avanceEtapeCascade(get: () => Jeu, poser?: PoseDe, choisir?: Cho
       }
     }
     jetteLeDe(get, cur, poser);
-    const apres = get().pendingCascade?.participants[get().pendingCascade!.cursor];
+    const apres = enCours();
     if (apres?.options && apres.chosen == null) get().jetRegler('cascade', 'choix', choisir?.(apres) ?? apres.defaultChoice ?? apres.options[0].key, apres.id);
   }
   auDeTombe?.();

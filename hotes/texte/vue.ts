@@ -9,7 +9,7 @@ import {
   LOCALISATIONS_DE_COUP, ACTIONS, cleDuGeste, lieuDuGroupe, trajetsDepuis, libelleDeDistance,
   CADENCES_AU_CHOIX, DEFAULT_VOYAGE_ORDERS, cadenceAUnEffet, fenetreDesParticipants, fenetreDIncantation, fenetreDuJeu, tenueDuLieu, placeServices, visiteursEnVue,
   type ConsequenceEnVue, type TenantEnVue, type GesteDExploration, type GesteDuJeu, type Jeu, type JetEnVue, type LigneDeJet, type Offre, type SiteEnVue, type TrajetEnVue, type WorldMap,
-  catalogueDu, elanDe, libelleDeLaLigne, libelleDeLUnite, montantAffiche, uniteDElan, carnetEnVue, type IntrigueEnVue, formatMoney, fromBrass, humanizeRefus, type RaisonDuRefus,
+  catalogueDu, elanDe, libelleDeLaLigne, libelleDeLUnite, montantAffiche, uniteDElan, carnetEnVue, lieuEnVue, type EngagementDeLOffre, type IntrigueEnVue, formatMoney, fromBrass, humanizeRefus, type RaisonDuRefus,
 } from '../../src/noyau/index';
 import type { LigneNumerotee } from './partieTexte';
 import { t } from '../../src/i18n';
@@ -279,6 +279,7 @@ export function rendreLaVue(p: ProjectionTexte): string[] {
     } else if (!c.fin) lignes.push(`barre ${c.barre.forme} : ${humanizeRefus(c.barre.raison)}`);
   } else {
     lignes.push(`${p.scene ? `scène ${p.scene.id} « ${p.scene.nom} »` : 'aucune scène'} · écran ${p.ecran} · pas ${p.pas}`);
+    if (p.interlude || p.fenetre?.cle === 'ecranDuLieu') lignes.push(`offres : ${appelEcrit('lire', { quoi: 'offres' })}`);
     if (p.fenetre) lignes.push(...lignesDeFenetre(p.fenetre));
     lignes.push(...p.jets.flatMap(ligneDeJets));
     if (p.exploration) {
@@ -437,6 +438,30 @@ export function rendreLesOffres(etat: Jeu, offres: readonly Offre[], options: { 
     return `${tete}${geste} · ${o.gate.ok ? 'ouverte' : `fermée : ${humanizeRefus(o.gate.reason ?? null) ?? 'sans raison'}`}`;
   });
   return borner([...lignes, ...suite], 'offres');
+}
+
+/** Ce qu'offre l'écran qui tient la main, par pages (`depuis`) : à l'interlude, les Activités de chaque héros ; au lieu, les
+ *  offres de chaque service et ce qu'elles engagent (`EngagementDeLOffre`). Les fermées se comptent, ou se disent avec leur
+ *  raison (`toutes`, ou l'`id` de l'une). `null` : ni interlude ni lieu. MyEdO/game#7489 */
+export function rendreLesOffresDeLEcran(etat: EtatPourLaProjection, { interlude }: Pick<Projection, 'interlude'>, { id: voulue, toutes, depuis }: { id?: string; toutes?: boolean; depuis?: number }): string[] | null {
+  const lieu = interlude ? null : lieuEnVue(etat);
+  if (!interlude && !lieu) return null;
+  const montant = (sous: number) => formatMoney(fromBrass(sous));
+  const groupe = (tete: string, offres: readonly { id: string; libelle: string; refus: RaisonDuRefus | null; engage?: EngagementDeLOffre }[]): string[] => {
+    const vues = offres.filter((o) => (voulue ? o.id === voulue : toutes || o.refus === null));
+    const tues = voulue ? 0 : offres.length - vues.length;
+    return [`${tete}${tues ? ` · ${tues} fermée(s) (${appelEcrit('lire', { quoi: 'offres', toutes: true })})` : ''}`, ...vues.map(({ id, libelle, refus, engage: e }) => `  ${[
+      id, libelle, ...(e?.montantAuSolde === undefined ? [] : [`au solde ${montant(e.montantAuSolde)}`]), ...(e?.gages === undefined ? [] : [`gages ${montant(e.gages)} par semaine`]),
+      ...(e?.recit ? [e.recit] : []), ...(refus ? [`fermée : ${humanizeRefus(refus, catalogueDu(etat))}`] : []),
+    ].join(' · ')}`)];
+  };
+  const lignes = (interlude
+    ? interlude.heros.flatMap((h) => groupe(`${h.id} · ${h.restantes}/${h.recues} Activités`, [
+      ...h.composition.filter((c) => c.axe === 'activite').flatMap((c) => c.valeurs.map((v) => ({ id: String(v.geste.args[2]), libelle: v.libelle, refus: v.refus }))), ...h.activites]))
+    : lieu!.services.flatMap((svc) => groupe(`${svc.id} · ${svc.nom}`, svc.gestes))
+  ).flatMap((ligne) => (ligne.length > BORNES.largeur ? replier(ligne) : [ligne]));
+  const { elements, suite } = page(lignes, depuis, 'debut', (k) => appelEcrit('lire', { quoi: 'offres', id: voulue, toutes: toutes || undefined, depuis: k }));
+  return borner([...elements, ...suite], 'offres');
 }
 
 /** Les gestes d'exploration du groupe, par pages, chacun prêt à jouer. */

@@ -9294,6 +9294,11 @@
             {
               "op": "leverLEffetDurable",
               "effet": "reputation-entachee"
+            },
+            {
+              "op": "effetDurable",
+              "effet": "reputation-redoree",
+              "durationHours": 24
             }
           ]
         }
@@ -9307,17 +9312,42 @@
       "activites": 1
     },
     "when": {
-      "kind": "effetDurable",
-      "id": "reputation-entachee"
+      "kind": "all",
+      "of": [
+        {
+          "kind": "effetDurable",
+          "id": "reputation-entachee"
+        },
+        {
+          "kind": "not",
+          "of": {
+            "kind": "effetDurable",
+            "id": "reputation-redoree"
+          }
+        }
+      ]
     },
     "refus": {
+      "cas": [
+        {
+          "when": {
+            "kind": "effetDurable",
+            "id": "reputation-redoree"
+          },
+          "texte": "Vous avez déjà redoré votre réputation : attendez le prochain interlude.",
+          "adapteDe": {
+            "book": "sea-wardens-of-cothique",
+            "page": 91
+          }
+        }
+      ],
       "texte": "Votre réputation n’est pas entachée : rien n’est à redorer.",
       "adapteDe": {
         "book": "sea-wardens-of-cothique",
         "page": 91
       }
     },
-    "maison": "Le héros choisit entre les quatre Compétences que le livre nomme ; la Compétence de revenu de sa carrière, laissée au jugement du MJ (SWC 07 l.185), n’est pas offerte. La réussite lève la réputation entachée, sans donner de bonne réputation à faire valoir. Redorer la réputation d’autrui (SWC 07 l.187) n’est pas joué.",
+    "maison": "Le héros choisit entre les quatre Compétences que le livre nomme ; la Compétence de revenu de sa carrière, laissée au jugement du MJ (SWC 07 l.185), n’est pas offerte. La réussite lève la réputation entachée, sans donner de bonne réputation à faire valoir. Une seule réussite par interlude (SWC 07 l.189) : la marque qu’elle laisse dure vingt-quatre heures, plus que ses Activités, moins que son repos de clôture. Redorer la réputation d’autrui (SWC 07 l.187) n’est pas joué.",
     "stake": [
       {
         "genre": "reussite",

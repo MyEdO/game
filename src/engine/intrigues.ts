@@ -46,21 +46,22 @@ export function nomDuLevier({ label }: { readonly label: string }, inverse: bool
 /** Les lignes de DR du Test de persuasion de `heros` par `tactique`, sous les cadres vrais `cadresVrais`. HEPG 51 l.97-168 */
 export function lignesDeLaTactique(etat: EtatDIntrigue, methode: MethodeDIntrigue, tactique: string, heros: string, cadresVrais: readonly CadreDIntrigue[]): LigneDIntrigue[] {
   const lignes: LigneDIntrigue[] = [];
+  const ref = { category: 'methodesDIntrigue', id: methode.id };
   for (const { id, inverse } of etat.leviers) {
     const connu = etat.connus[id];
     const rangee = methode.leviers.find((l) => l.id === id);
     if (!connu || rangee?.tactique.id !== tactique || (!inverse && etat.sourdes.includes(tactique))) continue;
     lignes.push({
-      label: nomDuLevier(rangee, !!inverse, connu), dr: inverse ? -rangee.dr : rangee.dr, famille: 'jet',
+      label: nomDuLevier(rangee, !!inverse, connu), dr: inverse ? -rangee.dr : rangee.dr, famille: 'jet', ref,
       ...(!inverse && connu.contrecoup ? { contrecoup: connu.contrecoup } : {}),
     });
   }
-  for (const cadre of cadresVrais) if (ouverteALaTactique(cadre, tactique)) lignes.push({ label: cadre.label, dr: cadre.dr, famille: 'jet' });
+  for (const cadre of cadresVrais) if (ouverteALaTactique(cadre, tactique)) lignes.push({ label: cadre.label, dr: cadre.dr, famille: 'jet', ref });
   for (const m of etat.modificateurs) {
-    if ((!m.tactique || m.tactique.id === tactique) && (m.heros === undefined || m.heros === heros)) lignes.push({ label: m.label, dr: m.dr, famille: 'jet' });
+    if ((!m.tactique || m.tactique.id === tactique) && (m.heros === undefined || m.heros === heros)) lignes.push({ label: m.label, dr: m.dr, famille: 'jet', ref });
   }
   const sansLevier = methode.tactiques.find((x) => x.id === tactique)?.sansLevier;
-  if (sansLevier !== undefined && Object.keys(etat.connus).length === 0) lignes.push({ label: t('intrigue.sansLevier'), dr: sansLevier, famille: 'jet' });
+  if (sansLevier !== undefined && Object.keys(etat.connus).length === 0) lignes.push({ label: t('intrigue.sansLevier'), dr: sansLevier, famille: 'jet', ref });
   return lignes;
 }
 
