@@ -55,6 +55,7 @@ export type RuleId =
   | 'soutien'
   | 'sombre-pacte'
   | 'chance'
+  | 'initiative'
   | 'benediction-de-chance'
   | 'determination'
   | 'avantage'
@@ -237,6 +238,7 @@ export const RULE_REF: Record<Exclude<RuleId, RegleChiffree>, CodexTarget> = gel
   charger: { category: 'regles', id: 'charger' },
   'sombre-pacte': { category: 'regles', id: 'sombre-pacte' },
   chance: { category: 'characteristics', id: 'chance' },
+  initiative: { category: 'characteristics', id: 'initiative' },
   'benediction-de-chance': { category: 'spells', id: 'benediction-de-chance' },
   determination: { category: 'characteristics', id: 'determination' },
   amputation: { category: 'regles', id: 'amputation' },
