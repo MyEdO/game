@@ -2247,7 +2247,7 @@ const CODEX_SPECS = {
         fact(tr('codex.fiche.pxDApprentissage'), withReduced(s.ritual?.xp, s.ritual?.reduced?.xp)),
         fact(tr('codex.fiche.portee'), s.range ? formatSpellRange(s.range) : null),
         fact(tr('codex.fiche.cible'), s.target ? formatSpellTarget(s.target) : null),
-        fact(tr('codex.fiche.duree'), s.duration ? formatSpellDuration(s.duration) : null),
+        fact(tr('codex.fiche.duree'), s.duration ? formatSpellDuration(s.duration, cat) : null),
         fact(tr('codex.fiche.conditionDeLancement'), s.lancement ? humanizeCondition(s.lancement, [], false, cat) : null),
         fact(tr('codex.fiche.usageUnique'), s.uneFois ? tr(`codex.fiche.usageUnique.${s.uneFois}`) : null),
         fact(tr('codex.fiche.origineVO'), s.titreVO ? join(s.titreVO, s.livreVO ? refLabelAuCatalogue('books', s.livreVO, undefined, cat) : null) : null),

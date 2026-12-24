@@ -1,12 +1,11 @@
 /**
- * DISSIPATION DE SORTS PERMANENTS (LDB 46 l.158-162) — partie PURE.
+ * LES SORTS ACTIFS (LDB 46 l.119) et leur DISSIPATION (LDB 46 l.158-162) — partie PURE.
  *
  * Réfs : LDB 46 l.160 (le Test et sa condition d'aboutissement), LDB 46 l.162 (pluralité de
  * dissipateurs).
  *
  * Le CUMUL du DR → NI est porté par `extendedTestStep` (engine/tests, mutualisé), le bonus de coopération
- * par `assistedTest`. Ici : ÉNUMÉRER les sorts permanents actifs (effets marqués `ActiveEffect.spell` à
- * l'incantation, cf. Stage 1) et les RETIRER proprement à la dissipation (réversion des octrois via
+ * par `assistedTest`. Ici : ÉNUMÉRER les sorts actifs (`sortsActifs`) et les RETIRER proprement à la dissipation (réversion des octrois via
  * `removeActiveEffects`) en rendant ce qui part, dont le noyau joue la fin (`flowAtExpiry`). Un Sort levé emporte ses
  * effets actifs (buffs/débuffs, traits octroyés, armes invoquées, ops `perRound`, contrecoups d'incantation, États PORTÉS
  * `passive`/`carried` — #1695, LDB 48 l.495) et les pions d'État qu'il a posés (`pionsLies.spell`).
@@ -15,35 +14,52 @@ import { Combatant, ActiveEffect } from './types';
 import type { Applique } from './faits';
 import { finDEffet, isConditionLocked, removeActiveEffects, retirerLesPions } from './conditions';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { tenusSur } from './suspension';
 
-/** Un Sort PERMANENT actif et dissipable : identité + NI (le DR à atteindre) + porteurs de ses effets. */
-export interface DispellableSpell {
+/** Un Sort ou une Prière en vigueur : son identité, son NI s'il en a un, et ses supports. */
+export interface SortActif {
   spellId: string;
   casterId: string;
   label: string;
-  ni: number;
+  ni?: number;
   /** ids des combattants portant ≥ 1 effet actif ou pion d'État de ce sort (un sort de zone touche plusieurs cibles), ou
    *  invoqués par lui ; aucun pour un sort qui ne tient que par sa zone. */
   carriers: string[];
 }
 
-/** Énumère les Sorts permanents actifs sur un ensemble de combattants (`tenusSur`) et par leurs `zones`, REGROUPÉS par
- *  (sort, lanceur) — un même sort sur plusieurs cibles = UNE entrée. Une Prière, sans NI, ne se dissipe pas. LDB 46 l.160 */
-export function dispellableSpellsOn(combatants: readonly Combatant[], zones: readonly Pick<ActiveEffect, 'spell'>[], cat: Catalogue): DispellableSpell[] {
-  const byKey = new Map<string, DispellableSpell>();
+/** Un Sort actif et dissipable : son NI est le DR à atteindre. LDB 46 l.160 */
+export type DispellableSpell = SortActif & { ni: number };
+
+/** Les Sorts et Prières actifs, un par (sort, lanceur) : SEULE lecture de « ce Sort de ce lanceur est actif », par ce qui les
+ *  tient sur `combatants` (`tenusSur`) et par leurs `zones`. LDB 46 l.119 ; LDB 40 l.16-19 */
+export function sortsActifs(combatants: readonly Combatant[], zones: readonly Pick<ActiveEffect, 'spell'>[], cat: Catalogue): SortActif[] {
+  const actifs = new Map<string, SortActif>();
   const compter = (spell: ActiveEffect['spell'], porteur?: string) => {
-    if (spell?.ni === undefined) return;
+    if (!spell) return;
     const { spellId, casterId, label, ni } = spell;
-    const key = `${spellId}@${casterId}`;
-    const d = byKey.get(key) ?? { spellId, casterId, label, ni, carriers: [] };
-    byKey.set(key, d);
-    if (porteur !== undefined && !d.carriers.includes(porteur)) d.carriers.push(porteur);
+    const cle = `${spellId}@${casterId}`;
+    const actif = actifs.get(cle) ?? { spellId, casterId, label, carriers: [] };
+    actifs.set(cle, actif);
+    if (ni !== undefined) actif.ni ??= ni;
+    if (porteur !== undefined && !actif.carriers.includes(porteur)) actif.carriers.push(porteur);
   };
   for (const c of combatants) for (const spell of tenusSur(c, cat)) compter(spell, c.id);
   for (const z of zones) compter(z.spell);
-  return [...byKey.values()];
+  return [...actifs.values()];
+}
+
+/** Les Sorts actifs qui se dissipent (`sortsActifs`) ; une Prière, sans NI, ne se dissipe pas. LDB 46 l.160 */
+export function dispellableSpellsOn(combatants: readonly Combatant[], zones: readonly Pick<ActiveEffect, 'spell'>[], cat: Catalogue): DispellableSpell[] {
+  return sortsActifs(combatants, zones, cat).flatMap(({ ni, ...sort }) => (ni === undefined ? [] : [{ ...sort, ni }]));
+}
+
+/** Le Sort ou la Prière `spellId`, qui dure, est-il encore actif (`sortsActifs`) sur `porteurs` ou dans `zones` : celui du
+ *  lanceur `casterId`, ou de quiconque ? LDB 46 l.119 ; LDB 40 l.16-19 ; VDM 02 l.118 */
+export function isSpellActive(spellId: string, casterId: string | undefined, porteurs: readonly Combatant[], zones: readonly Pick<ActiveEffect, 'spell'>[], cat: Catalogue): boolean {
+  const duree = entreeDe('spells', spellId, cat)?.duration;
+  if (!duree || duree.kind === 'instant') return false;
+  return sortsActifs(porteurs, zones, cat).some((a) => a.spellId === spellId && (casterId === undefined || a.casterId === casterId));
 }
 
 /** L'effet ou le pion d'État `e` appartient-il au sort `spellId` de `casterId`, ou, sans lanceur désigné, à ce Sort ou à cette

@@ -1,7 +1,7 @@
 /**
  * Les crochets de Blessure d'un `OpsCtx`, que tout site qui en bâtit un à effets étale — l'orchestrateur de séquence
  * compris, qui ne connaît aucun module de domaine (patron `campAdvantageHooks`, `./advantagePool`) : la perte hors coup,
- * la Blessure critique qu'une règle impose, les Sorts hostiles qu'une op dissipe, le Test qu'une op impose, le dé d'une pièce d'armure menacée, et la chute que
+ * la Blessure critique qu'une règle impose, les Sorts qu'une op dissipe, le Test qu'une op impose, le dé d'une pièce d'armure menacée, et la chute que
  * son porteur rattrape. CRB 038 l.9 ; CRB 037 l.45 ; ADE3 27 l.21 ; CRB 021 l.109
  */
 import type { OpsCtx } from '../../engine/ops';
@@ -29,13 +29,14 @@ export function crochetsDeBlessure(get: Get, set: Set): Required<Pick<OpsCtx, 'o
         : loseWounds(cible, perte.blessures, perte.auteur, sortie, perte.mitigation, cat, undefined, perte.source);
     },
     onBlessureCritique: (cible, blessure, sortie, sort) => subirUneBlessureCritique(get, set, cible, blessure, sortie, sort),
-    onDissiperLesMalefices: (cible, sortie) => {
+    onDissiperLesMalefices: (cible, portee, sortie) => {
       const cat = get().catalogue;
-      const hostiles = dispellableSpellsOn([cible], [], cat).filter(({ spellId }) => {
+      const vises = dispellableSpellsOn([cible], [], cat).filter(({ spellId }) => {
+        if (portee === 'tous') return true;
         const sort = garanti(entreeDe('spells', spellId, cat), spellId, 'Sort dissipé');
         return !(sort.target?.kind === 'special' && sort.target.surUnObjet) && spellIsOffensive(sort, cat); // RM 48 l.45
       });
-      for (const { spellId, casterId } of hostiles) {
+      for (const { spellId, casterId } of vises) {
         for (const { porteur, echus } of dissipateSpell([cible], spellId, casterId, sortie, cat)) sortie.push(...jouerLesFinsDEffet(get, set, porteur, echus, true));
       }
     },

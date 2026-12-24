@@ -809,8 +809,7 @@ import {
   type WeaponContext,
 } from '../engine/weaponDamage';
 import { deDeDispersion, demiDistance, rangeeADistance, rangeeDeDispersion, scatter } from '../engine/scatter';
-import { isSpellActive } from '../engine/suspension';
-import { dissipateSpell, isFromSpell, type DispellableSpell, type EffetsRetires } from '../engine/dispel';
+import { dissipateSpell, isFromSpell, type DispellableSpell, type EffetsRetires, isSpellActive } from '../engine/dispel';
 import { TIME_COST } from '../engine/timeCost';
 import { MINUTES_PER_DAY, dayIndex } from '../engine/clock';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -1092,6 +1091,7 @@ import {
   garderLesFichesDesPnj,
   removeEntities,
   applyZoneCrossings,
+  emettreLeDeplacement,
   ancreSurLaCaseLiberee,
   reculPerturbant,
 } from './combatPlacement';
@@ -2906,7 +2906,7 @@ export function startGrapple(get: Get, set: SetFn, actor: Combatant, foe: Combat
   const { battle, catalogue: cat } = get();
   const sorts = sortsDisponibles(actor, cat).flatMap((id) => {
     const data = resolveSpell(id, cat);
-    return data ? [{ data, active: isSpellActive(id, actor.id, battle?.combatants ?? [], battle?.zones ?? [], cat) }] : [];
+    return data && !refusDIncanter(get(), actor, data, undefined) ? [{ data }] : [];
   });
   const voie = voieDEmpoignade(actor, foe, !!refusActionDepensee(battle!), !membre && gardeSaDistance(actor, sorts, banRangedActive(battle), cat), cat);
   const step = voie ? ouvertureDEmpoignade(get, actor, foe, membre, voie) : etapeDEmpoignade(get, actor, foe, membre);
@@ -8692,7 +8692,6 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
       ...(data.voisins ? { voisins: (t: Combatant) => voisinsDeLaZone(get, enemy, data, centreDirectDeLaZone(data, enemy, t), [t], 0) } : {}),
       ...(data.breathAttack ? { souffle: valeurDuSouffleDuSort(get, enemy, data, data.breathAttack) } : {}),
       ...(chaine ? { rebond: (de: Combatant, touchees: readonly string[]) => prochainRebond(get, enemy, de, touchees, mesuresDuRebond(get, enemy, data, chaine)) } : {}),
-      active: isSpellActive(data.id, enemy.id, battle.combatants, battle.zones ?? [], get().catalogue),
       vise: (c) => viseSaBete(get(), enemy, data, c) && !refusSelonLaCible(get(), enemy, data, c)
         && (typeof shape === 'object' || spellIsOffensive(data, get().catalogue) || !isSpellActive(data.id, undefined, [c], [], get().catalogue)),
     });
@@ -10023,7 +10022,7 @@ export function applyCast(
   finishPlayerAction(get, set, { auteur: caster.id }, logLines, 'sort'); // sortie commune combat (log+conso Action) / hors combat (journal)
   // VDM 02 l.391
   if (rituel && (!res.cast || res.dispelled)) {
-    cloturer(get, set, comptePorteursDeSuite(get()) > suitesAvant ? MAIN_RENDUE : undefined, [{ verbe: 'poursuivreLeRituel', rituel, etape: 'echec' }]);
+    cloturer(get, set, comptePorteursDeSuite(get()) > suitesAvant ? MAIN_RENDUE : undefined, [{ verbe: 'poursuivreLeRituel', rituel, etape: 'echec', issue: issueDeMarge(res.sl, res.isFumble) }]);
   }
 }
 
@@ -12592,8 +12591,9 @@ export function noteApproachMove(c: Combatant, from: Pt): void {
   c.approachMoves = [...(c.approachMoves ?? []), { from: { x: from.x, y: from.y }, to: { x: c.pos.x, y: c.pos.y } }];
 }
 
-/** `c` et son couple vont au bout de `chemin`, les zones de `traversees` jouées ; rien n'en est dépensé. */
-export function menerLeCouple(get: Get, set: SetFn, c: Combatant, chemin: Pt[], traversees: Pt[]): void {
+/** `c` et son couple vont au bout de `chemin`, les zones de `traversees` et leurs effets de déplacement joués ; rien n'en est
+ *  dépensé. Rend si l'un de ces effets a joué (`emettreLeDeplacement`). */
+export function menerLeCouple(get: Get, set: SetFn, c: Combatant, chemin: Pt[], traversees: Pt[], allure?: 'course'): boolean {
   const battle = garanti(get().battle, c.id, 'combat du déplacement');
   const from = { ...garanti(c.pos, c.id, 'case du mobile') };
   if (isActionLocked(c, get().catalogue)) lacherLeBouclierDuBinome(get, set, c); // fuite forcée : ZI 13 l.193
@@ -12601,10 +12601,11 @@ export function menerLeCouple(get: Get, set: SetFn, c: Combatant, chemin: Pt[], 
   placerLeCouple(battle, get().scene, c, chemin[chemin.length - 1], get().catalogue);
   displaceSmaller(get, mountOf(battle, c) ?? c); // un grand « dégage » les plus petits sous son empreinte (85 l.373-374)
   for (const k of corps) get().orienterSelonLeChemin(k.id, chemin);
-  for (const k of corps) bus.emit(EVT.ANIM_MOVE, { id: k.id, path: chemin });
+  for (const k of corps) bus.emit(EVT.ANIM_MOVE, { id: k.id, path: chemin, ...(allure ? { allure } : {}) });
   applyZoneCrossings(get, set, c, traversees); // Mur de feu & co (L11) : traverser coûte
   journaliserLEscalade(get, c, chemin);
   noteApproachMove(c, from); // LDB 21 l.27 — événement EN ATTENTE : scellé à l'Action ou à la fin du tour
+  return emettreLeDeplacement(get, set, c);
 }
 
 /** Purge les événements d'approche en attente de `c` — le déplacement a été DÉFAIT (la position d'avant
@@ -13067,12 +13068,7 @@ function appliquerLaCourse(get: Get, set: SetFn, step: CascadeStep & { result: C
   if (arret && stop && (stop.x !== from.x || stop.y !== from.y)) {
     const sub = arret.chemin;
     cost = arret.cout;
-    const corps = corpsDuCouple(battle, c);
-    placerLeCouple(battle, scene, c, stop, get().catalogue);
-    noteApproachMove(c, from); // LDB 21 l.27
-    displaceSmaller(get, geom);
-    for (const k of corps) get().orienterSelonLeChemin(k.id, sub);
-    for (const k of corps) bus.emit(EVT.ANIM_MOVE, { id: k.id, path: sub, allure: 'course' });
+    menerLeCouple(get, set, c, sub, sub, 'course');
     const dest = chemin[chemin.length - 1];
     court = stop.x !== dest.x || stop.y !== dest.y;
   }

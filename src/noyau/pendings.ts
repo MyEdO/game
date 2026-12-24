@@ -1804,8 +1804,8 @@ export type Cloture =
    *  (`combatFlow.completeFlee`). CRB 035 l.57 */
   | { verbe: 'completerLaFuite'; moverId: string; foeId: string; brises: number }
   /** Le Rituel `rituel` à l'étape qui suit : un tour de sa boucle, son Test de Focalisation, ou ses
-   *  conséquences (`rituelFlow.poursuivreLeRituel`). VDM 02 l.129-141, l.391 */
-  | { verbe: 'poursuivreLeRituel'; rituel: RituelEnCours; etape: 'tour' | 'focalisation' | 'echec' }
+   *  conséquences (`rituelFlow.poursuivreLeRituel`), qui lisent l'`issue` du Test d'Incantation. VDM 02 l.129-141, l.391 */
+  | { verbe: 'poursuivreLeRituel'; rituel: RituelEnCours; etape: 'tour' | 'focalisation' | 'echec'; issue?: IssueDeTest }
   /** Le dénouement de la poursuite d'une scène : la rencontre `encounter` s'ouvre aux poursuivis rejoints. LDB 15 l.94 */
   | { verbe: 'ouvrirLaRencontre'; encounter: string; verdict: VerdictDePoursuite }
   /** Le dénouement de la poursuite d'un trajet : `flow` se joue à chaque poursuivi rejoint, son porteur. LSS 35 l.77 */

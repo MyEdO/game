@@ -132,6 +132,8 @@ import {
 } from './combatManeuvers';
 import { captureMoveSnapshot, campAuContact } from './monde/combatGeometry';
 import { frapperAuBout, menerAuBout } from './combat/approche';
+import { emettreLeDeplacement } from './combatPlacement';
+import { garanti } from '../lib/garanti';
 import { ouvrirLaChargeDeChoc } from './combat/chargeDeChoc';
 import type { IdDIntention } from './designations';
 import { nomDe } from '../engine/nom';
@@ -741,12 +743,13 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
     };
     const chargeFrom = { ...active.pos! };
     apresDeplacement = menerAuBout(get, set, active, plan.dest, plan.path, 'charge');
+    const definitif = emettreLeDeplacement(get, set, active);
     noteApproachMove(active, chargeFrom); // LDB 21 l.27 — événement EN ATTENTE : purgé si la charge est annulée avant le jet
     set({ battle: { ...get().battle!, ...prendreToutLeMouvement(battle, active, echelleDe(get().scene), cat), action: null, preview: null } });
     const elanAvantCharge = spendableAdvantage(get().battle, active);
     const repondu = declarerLaCharge(get, set, active, target, plan.adv); // LDB 10 l.500
     const advGained = spendableAdvantage(get().battle, active) - elanAvantCharge;
-    pa = { attackerId: active.id, targetId: target.id, location: null, result: null, fromCharge: true, ...(repondu ? {} : { chargeUndo: { ...chargeUndo, advGained } }), ...(option.freeManeuverId ? { freeManeuverId: option.freeManeuverId } : {}), ...(option.weaponUid ? { weaponUid: option.weaponUid } : {}) };
+    pa = { attackerId: active.id, targetId: target.id, location: null, result: null, fromCharge: true, ...(repondu || definitif ? {} : { chargeUndo: { ...chargeUndo, advGained } }), ...(option.freeManeuverId ? { freeManeuverId: option.freeManeuverId } : {}), ...(option.weaponUid ? { weaponUid: option.weaponUid } : {}) };
   } else {
     if (plan.kind === 'deplacementEtAttaque') {
       // Rejoindre la cible dans la Marche restante (pas une Charge → pas de bonus), puis attaquer.
@@ -755,8 +758,10 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
       const snapshot = segmentJoue(b) ? b.moveSnapshot ?? null : captureMoveSnapshot(b, get().facing);
       const moveFrom = { ...active.pos! };
       apresDeplacement = menerAuBout(get, set, active, plan.dest, plan.path);
+      const definitif = emettreLeDeplacement(get, set, active);
+      const apres = garanti(get().battle, active.id, 'combat du déplacement');
       noteApproachMove(active, moveFrom); // LDB 21 l.27 — événement EN ATTENTE, scellé par l'attaque qui suit
-      set({ battle: { ...b, ...depenserLeMouvement(b, active, plan.cost, cat), moveSnapshot: snapshot, action: null, reachable: new Map(), preview: null } });
+      set({ battle: { ...apres, ...depenserLeMouvement(apres, active, plan.cost, cat), moveSnapshot: definitif ? null : snapshot, action: null, reachable: new Map(), preview: null } });
       bus.emit(EVT.SCENE_DIRTY);
     }
     if (option.freeManeuverId) {

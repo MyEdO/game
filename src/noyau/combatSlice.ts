@@ -814,13 +814,14 @@ function tracerLaFuite(get: Get, set: Set, mover: Combatant, foe: Combatant, jet
 
 /** Un segment du Mouvement de l'actif `c`, de `cout` cases (`menerLeCouple`). Mouvement décomposable : le joueur peut
  *  re-cliquer une case OU enchaîner une Action. Le PREMIER segment du Tour capture l'état positionnel d'avant, que
- *  `annulerLeDeplacement` restaure tant qu'aucune Action n'a été prise. */
+ *  `annulerLeDeplacement` restaure tant qu'aucune Action n'a été prise, sauf quand un effet de ce déplacement a joué. */
 function jouerLeSegment(get: Get, set: Set, c: Combatant, chemin: Pt[], traversees: Pt[], cout: number): void {
   const battle = garanti(get().battle, c.id, 'combat du déplacement');
   const moveSnapshot = segmentJoue(battle) ? battle.moveSnapshot ?? null : captureMoveSnapshot(battle, get().facing);
   const fuit = fuitSonAdversaire(battle, c, chemin[chemin.length - 1], echelleDe(get().scene));
-  menerLeCouple(get, set, c, chemin, traversees);
-  set({ battle: { ...battle, ...depenserLeMouvement(battle, c, cout, get().catalogue, fuit), moveSnapshot, action: null, reachable: new Map(), preview: null } });
+  const definitif = menerLeCouple(get, set, c, chemin, traversees);
+  const apres = garanti(get().battle, c.id, 'combat du déplacement');
+  set({ battle: { ...apres, ...depenserLeMouvement(apres, c, cout, get().catalogue, fuit), moveSnapshot: definitif ? null : moveSnapshot, action: null, reachable: new Map(), preview: null } });
   bus.emit(EVT.SCENE_DIRTY);
 }
 

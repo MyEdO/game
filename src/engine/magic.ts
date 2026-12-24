@@ -16,6 +16,7 @@
  * et les Dégâts (`degatsDuProjectile`) sont réduits
  * normalement par le Bonus d'Endurance et les PA (p.238).
  */
+import type { ContexteDeTest } from './types';
 import { groupesDe, groupMatch, GROUPE_DES_MUTANTS } from './groups';
 import { blessuresInfligeesPar, incomingDamageNullified, reductionDesDegats } from './mitigation';
 import { d100, type RNG } from './dice';
@@ -124,7 +125,7 @@ import {
 import type { Echelle } from '../geometry/grid';
 import type { LectureDeSort } from './lecture';
 import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
-import { MINUTES_PER_DAY, minutesUntilNext, dawnMinute } from './clock';
+import { MINUTES_PER_DAY, minutesDeCalendrier, minutesJusquALaFete, minutesJusquALAube } from './clock';
 import {
   ALL_MAGIC,
   Combatant,
@@ -675,10 +676,10 @@ export function toucheParLIncantation(spell: SpellLike): boolean {
  *  liés à la Compétence d'incantation (`niveauxAuDR`) et ses bonus `surReussite`. Le casting n'a pas de vue de combat : les
  *  `when` ne s'appliquent pas. Aucune au cœur où la porte des jets les compte dans la cible (`drDesEffetsDansLaCible`,
  *  `drDuPorteur`). LDB 10 l.19 ; MDG 16 l.17 ; MDG 09 l.236 ; CRB 024 l.61 */
-export function castTestTalentDR(c: Combatant, skill: RefDesignee, part: 'porteur' | 'reussite', cat: Catalogue = catalogueDuProcessus(), domaine?: string): LigneDeDR[] {
+export function castTestTalentDR(c: Combatant, skill: RefDesignee, part: 'porteur' | 'reussite', cat: Catalogue = catalogueDuProcessus(), domaine?: string, contexte?: ContexteDeTest): LigneDeDR[] {
   if (drDesEffetsDansLaCible(cat)) return [];
   const surReussite = part === 'reussite';
-  const bonus = [...skillDRBonusLines(c, skill, { domaine, surReussite }, cat), ...charDRBonusOf(c, effectiveSkillCharKey(c, { skill }, undefined, cat), cat, surReussite)];
+  const bonus = [...skillDRBonusLines(c, skill, { domaine, contexte, surReussite }, cat), ...charDRBonusOf(c, effectiveSkillCharKey(c, { skill }, undefined, cat), cat, surReussite)];
   return surReussite ? [...niveauxAuDR(c, { skill }, () => false, cat), ...bonus] : [...bonus, ...offTerrainTestDRLines(c, cat)];
 }
 
@@ -815,18 +816,23 @@ export function consignerLaPriere(c: PorteurDePrieres, spellId: string, cibleIds
 /**
  * Durée d'un sort à l'échelle de l'HORLOGE (LDB 47), en minutes à partir de `now`, depuis la durée
  * STRUCTURÉE : `{clock}` (« 1 heure », « (Bonus de FM) jours »…) résolu contre le lanceur au DR `sl` du lancer, `{untilDawn}`
- * (« Jusqu'au lever du soleil » = prochaine aube ; à l'aube pile, un cycle entier). `de` : le dé tombé de la durée. Null pour les autres
+ * (« Jusqu'au lever du soleil » = prochaine aube ; à l'aube pile, un cycle entier), `{prochaineFete}` (VDM 11 l.446). `de` : le dé tombé de la durée. Null pour les autres
  * échelles (Rounds / Instantané / Spécial) — l'appelant n'invente RIEN. Zéro parsing de chaîne.
  */
 export function durationClockMinutes(duration: SpellDuration | null | undefined, caster: Combatant, now: number, sl: number, cat: Catalogue = catalogueDuProcessus(), de?: number): number | null {
   if (!duration) return null;
   if (duration.kind === 'untilDawn') {
-    const toDawn = minutesUntilNext(now, dawnMinute(cat));
-    return toDawn === 0 ? MINUTES_PER_DAY : toDawn;
+    return minutesJusquALAube(now, cat);
   }
+  if (duration.kind === 'prochaineFete') return minutesJusquALaFete(now, duration.fetes, cat);
   if (duration.kind !== 'clock') return null;
-  const UNIT = { minutes: 1, hours: 60, days: MINUTES_PER_DAY };
-  return valeurAuDR(duration.value, caster, { issue: issueDeMarge(sl), drDIncantation: sl }, cat) * (duration.de ? garanti(de, duration.kind, 'dé de la durée') : 1) * UNIT[duration.unit];
+  const n = valeurAuDR(duration.value, caster, { issue: issueDeMarge(sl), drDIncantation: sl }, cat) * (duration.de ? garanti(de, duration.kind, 'dé de la durée') : 1);
+  switch (duration.unit) {
+    case 'minutes': return n;
+    case 'hours': return n * 60;
+    case 'days': return n * MINUTES_PER_DAY;
+    default: return minutesDeCalendrier(now, duration.unit, n, cat);
+  }
 }
 
 /** Les tirages d'Incantation Imparfaite qu'un Test d'Incantation ou de Focalisation entraîne. `propre` : la sévérité due aux
@@ -1045,7 +1051,7 @@ export function lignesDuTestDeMagie(
     const skill: RefDesignee = kind === 'focalisation' ? { id: 'focalisation' }
       : kind === 'dissipation' ? incantationArcane().skill
         : spell ? castInfo(spell).skill : { id: 'langue' };
-    return [...castTestTalentDR(caster, skill, part, cat, spell?.domainId?.id), ...(part === 'reussite' ? lignesDuLieu(spell ?? {}, kind, part, ctx.env, caster, cat) : [])];
+    return [...castTestTalentDR(caster, skill, part, cat, spell?.domainId?.id, kind === 'focalisation' ? undefined : kind), ...(part === 'reussite' ? lignesDuLieu(spell ?? {}, kind, part, ctx.env, caster, cat) : [])];
   }
   const armure = kind === 'dissipation' ? 0 : armourCastDRPenalty(caster, undefined, cat);
   const mer = !spell ? 0 : kind === 'focalisation'

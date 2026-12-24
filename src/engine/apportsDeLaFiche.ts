@@ -55,7 +55,7 @@ export function drDuPorteur(
   const dansLaCible = drDesEffetsDansLaCible(cat);
   if (jet.composeSonDR && !dansLaCible) return { toute: nus, reussite: [] };
   const bonus = (surReussite: boolean): LigneDeDR[] => [
-    ...(teste.skill ? skillDRBonusLines(c, teste.skill, { domaine, milieux: milieux(), surReussite }, cat) : []), ...charDRBonusOf(c, carac, cat, surReussite),
+    ...(teste.skill ? skillDRBonusLines(c, teste.skill, { domaine, contexte, psych, milieux: milieux(), surReussite }, cat) : []), ...charDRBonusOf(c, carac, cat, surReussite),
   ];
   const toute = [...nus, ...bonus(false), ...offTerrainTestDRLines(c, cat)];
   const reussite = [...niveauxAuDR(c, { ...teste, contexte, menace }, whenHolds, cat), ...bonus(true), ...aLaReussite];

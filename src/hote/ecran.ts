@@ -2033,7 +2033,7 @@ function ficheDuSort(id: string, cout: (typeof ACTIONS)[number]['coutAction'], c
     [t('codex.fiche.niveauDIncantation'), s.cn == null ? null : String(s.cn)],
     [t('codex.fiche.portee'), s.range ? formatSpellRange(s.range) : null],
     [t('codex.fiche.cible'), s.target ? formatSpellTarget(s.target) : null],
-    [t('codex.fiche.duree'), s.duration ? formatSpellDuration(s.duration) : null],
+    [t('codex.fiche.duree'), s.duration ? formatSpellDuration(s.duration, cat) : null],
   ] as const).flatMap(([libelle, valeur]): [string, string][] => (valeur === null ? [] : [[libelle, valeur]]));
   const page = garanti(voletDuTerme(`sort/${id}`, renvoyable('spells', id, s.label, cat), ICONE_DE_SORT, cat, { faits }).page, id, 'page du sort');
   return { page, detail: [page.nom, ...page.elements.flatMap((e) => (e.type === 'puce' && e.valeur !== null ? [`${e.libelle} : ${e.valeur}`] : []))].join('\n') };
