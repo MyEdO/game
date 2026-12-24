@@ -319,7 +319,7 @@ export function refusDeLaManoeuvre(scene: Scene | null, battle: BattleState, c: 
 
 /** Toutes les branches d'un nœud, d'où naissent tous les chemins d'un Flow (`issuesDuFlow`). */
 const toutesLesBranches = (n: NoeudABranches): BrancheOuverte[] =>
-  (n.kind === 'pourChaque' ? [undefined] : n.kind === 'si' ? [n.alors, n.sinon] : n.kind === 'test' ? [n.reussite, n.echec] : [n.oui, n.non]).map((flow) => ({ flow, poids: 1 }));
+  (n.kind === 'pourChaque' || n.kind === 'repeter' ? [undefined] : n.kind === 'si' ? [n.alors, n.sinon] : n.kind === 'test' ? [n.reussite, n.echec] : [n.oui, n.non]).map((flow) => ({ flow, poids: 1 }));
 
 /** `c` peut-il jouer la manœuvre sur soi `def` dans `battle` ? Son Avantage en paie le prix (`avantageDebite`), une
  *  gratuite sans prix lui reste ce tour (`gratuitesRestantes`), et une de ses issues au moins (`issuesDuFlow`) n'a que des ops

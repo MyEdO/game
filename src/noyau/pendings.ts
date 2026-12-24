@@ -1664,7 +1664,13 @@ export interface OpposedFreeze {
   /** Le masque de la ligne de l'attaquant une fois révélée (`'value'` : sa cible reste cachée, son dé et son DR se
    *  montrent) ; absent : la ligne entière se montre. */
   masque?: RollMask;
+  /** Test opposé ÉTENDU (`FlowTest.opposed.drCible`) : le nœud que rejoue le Round suivant, et les cumuls des deux camps avant ce
+   *  Round. LDB 12 l.160-174 */
+  etendu?: { noeud: Extract<Flow, { kind: 'test' }>; cumuls: CumulsOpposes };
 }
+
+/** Les DR nets que chaque camp d'un Test opposé étendu a cumulés. LDB 12 l.160-174 */
+export interface CumulsOpposes { attaquant: number; defenseur: number }
 
 /** Ce qu'une RANGÉE lit du freeze pour trancher son issue (`stepOpposedFreeze` → `opposedCascadeRoll`) :
  *  le jet figé et les paramètres de verdict. L'identité/affichage de l'attaquant n'y entre pas. */

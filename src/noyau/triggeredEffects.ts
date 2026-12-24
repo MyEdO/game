@@ -565,7 +565,8 @@ function flowHasChoiceSeulement(flow: Flow): boolean {
     case 'choix': return flowHasChoiceSeulement(flow.oui) && (flow.non ? flowHasChoiceSeulement(flow.non) : true);
     case 'sequence': return flow.etapes.every(flowHasChoiceSeulement);
     case 'si': return flowHasChoiceSeulement(flow.alors) && (flow.sinon ? flowHasChoiceSeulement(flow.sinon) : true);
-    case 'pourChaque': return flowHasChoiceSeulement(flow.faire);
+    case 'pourChaque':
+    case 'repeter': return flowHasChoiceSeulement(flow.faire);
   }
 }
 

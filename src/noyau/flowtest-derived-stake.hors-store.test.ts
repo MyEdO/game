@@ -148,7 +148,8 @@ function noeudsTestDe(f: Flow | undefined): Extract<Flow, { kind: 'test' }>[] {
     case 'si': return [...noeudsTestDe(f.alors), ...noeudsTestDe(f.sinon)];
     case 'test': return [f, ...noeudsTestDe(f.reussite), ...noeudsTestDe(f.echec)];
     case 'choix': return [...noeudsTestDe(f.oui), ...noeudsTestDe(f.non)];
-    case 'pourChaque': return noeudsTestDe(f.faire);
+    case 'pourChaque':
+    case 'repeter': return noeudsTestDe(f.faire);
     case 'effet': return [];
   }
 }

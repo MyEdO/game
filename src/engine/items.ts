@@ -104,6 +104,7 @@ import {
   magazineSize,
   qualiteACapacite,
   type QualityCarrier,
+  estUnObjetMagique,
 } from './qualities/dispatch';
 import { armureUtilisableA, paDeLaPiece, paNette, piecesPorteesA, qualitesEnVigueur } from './pieceDArmure';
 import { rollDice, type DiceSpec, type RNG } from './dice';
@@ -805,6 +806,11 @@ export const valeurDeLObjet = (i: ItemInstance, cat: Catalogue): number => {
 
 /** Les objets de `c` qui ont un prix, hors l'objet qui porte sa monnaie (`money`). CRB 047 l.69 */
 export const objetsAPrix = (c: Combatant, cat: Catalogue): ItemInstance[] => (c.items ?? []).filter((i) => !i.destroyed && i.money === undefined && !refusDOter(i, cat) && valeurDeLObjet(i, cat) > 0);
+
+/** Les objets de `c` où tombe le tirage `auHasard` d'un `objetPerdu` : ses objets magiques, sinon ceux qui ont un prix. Lustria 53 l.73 ;
+ *  CRB 047 l.69 */
+export const objetsAuTirage = (c: Combatant, parmi: 'magiques' | undefined, cat: Catalogue): ItemInstance[] =>
+  (parmi ? (c.items ?? []).filter((i) => !i.destroyed && !refusDOter(i, cat) && estUnObjetMagique(i, cat)) : objetsAPrix(c, cat));
 
 /** L'objet le plus précieux de `c` parmi ceux qui ont un prix (le premier à valeur égale), ou `undefined`. LDB 22 l.107 */
 export function objetLePlusPrecieux(c: Combatant, cat: Catalogue = catalogueDuProcessus()): ItemInstance | undefined {

@@ -133,6 +133,8 @@ export const effetsDeSortSchema = mecaniqueDe({
   teleportations: 'admis',
   rebonds: 'admis',
   jeteurDuTest: 'admis',
+  repetitions: 'admis',
+  choixDeLaCible: 'admis',
   dureeDeLaSource: 'admis',
   'condition.incantationCritique': 'admis',
   'charMod.min': 'admis',
