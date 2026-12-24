@@ -32,6 +32,8 @@ import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './p
 import { poserLEntrepriseDeDepart } from './tenueFlow';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import type { MapPlace } from './worldMap';
+import { t } from '../i18n';
+import { codexLookupById } from './codex/registry';
 
 const source = sourceDuCoeur('4e');
 const ARTISANAT = 'craft';
@@ -43,6 +45,8 @@ const ATELIER = 'atelier-du-forgeron-de-fixture';
 const OUVRAGE = 'ouvrage-de-fixture-738';
 const PRETEUR = 'Prêteur de fixture';
 const SOURCE = 'source-de-l-atelier-de-fixture';
+const [GROUPE_FORGE, GROUPE_LIBRE] = ['groupe-forge-de-fixture', 'groupe-libre-de-fixture'];
+const [LAME, BIBELOT, DECOCTION] = ['lame-de-fixture', 'bibelot-de-fixture', 'decoction-de-fixture'];
 const COUT = 1200;
 const EPEE = 'arme-simple';
 const PLAIES = 'de-plaies-atroces';
@@ -55,6 +59,13 @@ const CAT = catalogueAvec({
     possession(OUTILS, { outillage: { role: 'outils', metiers: ['forgeron'] } }),
     possession(ATELIER, { outillage: { role: 'atelier', metiers: ['forgeron'] } }),
     possession(OUVRAGE, {}),
+    possession(LAME, { subType: { id: GROUPE_FORGE } }),
+    possession(BIBELOT, { subType: { id: GROUPE_LIBRE } }),
+    possession(DECOCTION, { subType: { id: GROUPE_FORGE }, preparation: 'potion' }),
+  ],
+  'weaponGroups.json': [
+    { id: GROUPE_FORGE, type: 'weaponGroups', label: 'Forge', icon: 'objet/arme', kind: 'inventory', source, metiers: ['forgeron', 'armurier'] },
+    { id: GROUPE_LIBRE, type: 'weaponGroups', label: 'Libre', icon: 'objet/arme', kind: 'inventory', source },
   ],
   'lieux-services.json': [
     { id: FORGE, type: 'lieux-services', label: 'Forge de fixture', ateliers: [ATELIER] },
@@ -161,6 +172,37 @@ describe('les outils du Métier (LDB 23 l.76 ; LDB 69 l.5-30)', () => {
     expect(refusDe(banc)).toBeNull();
     banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, items: (h.items ?? []).filter((i) => i.trappingId !== OUTILS) })) }));
     expect(refusDe(banc)).toEqual(sansOutils());
+  });
+});
+
+describe('les Métiers de l’objet (LDB 23 l.76)', () => {
+  const [FORGERON_SEUL, CUISINIER] = [[FORGERON], [su('metier', 'cuisinier', 50)]];
+  const refusDEngager = (skills: SkillInstance[], ouvrage: string) => {
+    const banc = monter([outiller(heros(A, skills))], { taille: BOURG });
+    banc.actions.fenetreChoisir('interlude', 'activite', ARTISANAT, A);
+    return refusDuChoix(banc.getState(), 'interlude', 'ouvrage', ouvrage, A);
+  };
+  const hors = (objetVise: string, ...metiers: string[]) => ({ motif: 'metierHorsDeLOuvrage', qui: A, objet: { id: objetVise }, metiers: metiers.map((spec) => ({ id: 'metier', spec })) });
+
+  it('le Groupe de l’objet les nomme ; un Groupe qui n’en nomme pas les admet tous', () => {
+    expect([refusDEngager(FORGERON_SEUL, LAME), refusDEngager(CUISINIER, LAME), refusDEngager(CUISINIER, BIBELOT)]).toEqual([null, hors(LAME, 'forgeron', 'armurier'), null]);
+  });
+
+  it('la fiche d’un Groupe montre ses Métiers', () => {
+    const metiers = (id: string) => codexLookupById('weaponGroups', id, livreDe(CAT), CAT)!.sections!.find((x) => x.title === t('codex.fiche.metiers'))?.rows;
+    expect(metiers(GROUPE_FORGE)).toMatchObject(['Forgeron', 'Armurier'].map((spec) => ({ t: 'ref', category: 'skills', id: 'metier', show: `Métier (${spec})` })));
+    expect(metiers(GROUPE_LIBRE)).toBeUndefined();
+  });
+
+  it('la forme préparée prime sur le Groupe', () => {
+    const voies = entreeDe('regles', 'preparation-alchimique', CAT)!.preparations!.potion!.voies!.filter((v) => !v.subType).map((v) => v.metier);
+    expect(refusDEngager(FORGERON_SEUL, DECOCTION)).toEqual(hors(DECOCTION, ...new Set(voies)));
+  });
+
+  it('le meilleur Métier hors de l’objet ne prend pas la séance', () => {
+    const banc = monter([outiller(heros(A, [...CUISINIER, FORGERON]))], { taille: BOURG });
+    engager(banc, A, { ouvrage: LAME });
+    expect(seance(banc)).toEqual(['forgeron', []]);
   });
 });
 

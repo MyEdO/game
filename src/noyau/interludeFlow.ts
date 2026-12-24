@@ -73,9 +73,12 @@ import { ouvrirLEvasion } from './evasionFlow';
 import { payerLAmende } from './justiceFlow';
 import {
   appliquerLeChoixDUnObjet,
+  chantierDe,
   coutDesMateriaux,
+  cumulerLOuvrage,
   depenserDesActivites,
   differerALaCloture,
+  ecrireLOuvrage,
   type ModificateurDIntermede,
   regionOuSeTientLeGroupe,
   jouerLOpDIntermede,
@@ -1283,19 +1286,6 @@ const heroState = (s: Jeu, heroId: string) => s.interlude?.perHero[heroId];
 const activitySource = (pa: PendingActivity): EffectSource | undefined =>
   (pa.activityId ? { kind: 'activite', id: pa.activityId } : undefined);
 
-/** L'ouvrage que désigne `vise`, et le héros qui l'a engagé. */
-function chantierDe(get: Get, { heroId, uid }: { heroId: string; uid: string }): Chantier {
-  const proprietaire = garanti(herosDeLInterlude(get()).find((x) => x.id === heroId), heroId, 'héros de l’ouvrage');
-  return { proprietaire, ouvrage: garanti(proprietaire.ouvrages?.find((o) => o.uid === uid), uid, 'ouvrage en cours') };
-}
-
-/** Écrit chez `h` l'ouvrage `uid` dans son état `apres`, à sa place s'il y est, sinon au bout ; sans état, il le quitte. */
-function ecrireLOuvrage(h: Combatant, uid: string, apres: OuvrageEnCours | undefined): void {
-  const siens = h.ouvrages ?? [];
-  const ouvrages = siens.some((o) => o.uid === uid) ? siens.flatMap((o) => (o.uid === uid ? apres ?? [] : [o])) : [...siens, ...(apres ? [apres] : [])];
-  h.ouvrages = ouvrages.length ? ouvrages : undefined;
-}
-
 /** Engage un Artisanat : la Compétence Métier du héros (`metierDeLOuvrage`), ou des créateurs d'un artefact
  *  (`rolesDeLArtefact`), matériaux payés avant l'Activité, sauf offerts (`materiauxOfferts`), composants versés (`verserLesComposants`) ; l'engagement n'en consomme aucune (verdict `refusDArtisanat`, que juge le choix `pratiquer`).
  *  Par le Talent `parTalent`, une Activité lui est offerte (`offrirLaConcoction`).
@@ -1502,14 +1492,6 @@ function acheverLOuvrageFixe(get: Get, { proprietaire: h, ouvrage }: Chantier, d
   return { lines: [recevoirLOuvrage(h, unites === undefined ? objet : { ...objet, qty: unites }, activite, cat)], flows };
 }
 
-/** L'ouvrage de `chantier` au cumul `total` de son Test étendu, repris de zéro s'il `echoue` ; rend la ligne qui le dit.
- *  LDB 23 l.78 ; CRB 076 l.113 */
-function avancerLOuvrage({ proprietaire: h, ouvrage }: Chantier, total: number, echoue: boolean, cat: Catalogue): EntreeDuJournal {
-  const fait = echoue ? 0 : total;
-  ecrireLOuvrage(h, ouvrage.uid, { ...ouvrage, fait });
-  return { sorte: 'etendu', test: 'ouvrage', porteur: nomDe(h), objet: dataLabel(nomDeLOuvrage(ouvrage, cat)), cible: ouvrage.cible, cumul: fait, ...(echoue ? { echoue: true } : {}) };
-}
-
 /** Le Test de `h` avance ou achève l'ouvrage que vise `pa`, engagé par `def` : rend ce qui se dit, puis ce que joue son
  *  achèvement. D'une équipe, `h` compte parmi ceux qui le poursuivent, et tient seul le Test qu'un seul tente
  *  (`equipe.voie`) s'il l'a passé. LDB 23 l.78, l.102 ; LDB 12 l.174 ; LSS 42 l.17 ; #897 */
@@ -1523,7 +1505,7 @@ function seanceDeLOuvrage(get: Get, pa: PendingActivity, h: Combatant, def: Acti
     ...ouvrage, oeuvre: true, equipiers: [...new Set([...(ouvrage.equipiers ?? []), h.id])],
     ...(voie && cleDuTeste({ skill: voie.skill }) === cleDuTeste(pa.teste) ? { specialiste: h.id } : {}),
   } : ouvrage;
-  if (!done) return { lines: [avancerLOuvrage({ proprietaire, ouvrage: suivi }, total, echoue, cat)], flows: [] };
+  if (!done) return { lines: [cumulerLOuvrage({ proprietaire, ouvrage: suivi }, total, echoue, cat)], flows: [] };
   if (fixe) return acheverLOuvrageFixe(get, { proprietaire, ouvrage: suivi }, def, fixe);
   const ne = naitreLOuvrage(get, { proprietaire, ouvrage }, activitySource(pa), 'skill' in pa.teste ? pa.teste.skill : undefined);
   return { lines: ne ? [ne.ligne] : [], flows: [] };
@@ -1627,7 +1609,7 @@ const appliquerLaSeance: CascadeApplier = (get, set, step, _hero, sctx) => {
   const jet = aggregateBatchRolls(paire.map(bandRowOfStep), 'tous');
   const isDouble = paire.some(({ result }) => result?.sl === jet.sl && result.roll !== undefined && isDoubleRoll(result.roll));
   const { total, done, echoue } = extendedTestStep(fait, { ...jet, isDouble }, cible, getTestPolicy(cat));
-  const applique = [avancerLOuvrage(chantier, total, echoue, cat)];
+  const applique = [cumulerLOuvrage(chantier, total, echoue, cat)];
   set(touchActors(get()));
   if (!done) return { applique };
   const insert = etapesDuProduitFini(vise, step.icon, (role, { label }) => {
@@ -2264,7 +2246,7 @@ function jouerLesOpsDIssue(get: Get, set: Set, h: Combatant, ops: GameOp[], def:
 }
 
 /** Applique le jet d'une Activité à résolveur confirmé (consomme l'Activité) ; une entrée d'offre se joue par son Flow
- *  (`pratiquer`), et un ouvrage avance ou s'achève (`seanceDeLOuvrage`). L'issue vient de la DONNÉE de l'`ActivityDef` — bandes `outcomes` (GameOp + `resolver` de bande) OU
+ *  (`pratiquer`), et un ouvrage avance ou s'achève (`seanceDeLOuvrage`). L'issue vient de la DONNÉE de l'`ActivityDef` — bandes `outcomes` (GameOp, `resolver` et `consequence` de bande) OU
  *  `resolver` DIRECT (Revenus/Artisanat/Apprentissage/Identification, sans table). Les `patch` des résolveurs sont
  *  ACCUMULÉS puis fusionnés dans l'unique écriture finale. */
 function appliquerLActivite(get: Get, set: Set): void {
@@ -2281,6 +2263,7 @@ function appliquerLActivite(get: Get, set: Set): void {
   const closeOps: GameOp[] = [];
   const opsDuMonde: GameOp[] = [];
   let patch: Partial<InterludeHeroState> = {};
+  const suites: Flow[] = [];
   const source: EffectSource = { kind: 'activite', id: def.id };
   // La Maladresse choisit les bandes `on:'maladresse'` (`matchOutcomes`). LDB 12 l.127 ; ACE 12 l.15
   const roll = garanti(pa.roll, pa.heroId, 'jet de l’Activité');
@@ -2303,6 +2286,7 @@ function appliquerLActivite(get: Get, set: Set): void {
       if (band.note) lines.push(entreeDeNarration(dataLabel(band.note)));
       opsDuMonde.push(...(band.ops ?? []).filter(estOpDuMonde));
       lines.push(...jouerLesOpsDIssue(get, set, h, (band.ops ?? []).filter((o) => !estOpDuMonde(o)), def, issue));
+      if (band.consequence) suites.push(band.consequence);
       if (band.payoutPct != null && pa.depotId) lines.push(...mecenatPayout(get, set, h, pa.depotId, band.payoutPct, { entite: source }));
       if (band.resolver) {
         const r = runActivityResolver(get, set, band.resolver, pa, h, st, band);
@@ -2329,8 +2313,9 @@ function appliquerLActivite(get: Get, set: Set): void {
   for (const l of lignes) get().ecrireAuJournal(l);
   for (const flow of seance?.flows ?? []) jouerFlowEntier(runFlow(get, set, flow, def.label, { heroId: garanti(pa.chantier, h.id, 'ouvrage du Test').heroId, activite: def.id }));
   // DSLF 099 l.23-41
-  const suite = patch.didRevenus && pa.sourceId === undefined && h.career ? entreeDe('careers', h.career, get().catalogue)?.suiteDesRevenus : undefined;
-  if (suite) jouerFlowEntier(runFlow(get, set, suite, def.label, { heroId: h.id, activite: def.id }));
+  const revenus = patch.didRevenus && pa.sourceId === undefined && h.career ? entreeDe('careers', h.career, get().catalogue)?.suiteDesRevenus : undefined;
+  if (revenus) suites.push(revenus);
+  if (suites.length) jouerFlowEntier(runFlow(get, set, { kind: 'sequence', etapes: suites }, def.label, { heroId: h.id, activite: def.id }, issue));
 }
 
 /** Refus de l'Indice d'intérêts `indice` d'un dépôt `kind` : seul un placement en porte un, entier de 1 à 10. LDB 23 l.168 */
@@ -2593,7 +2578,7 @@ function aiderLesOuvrages(get: Get, set: Set): void {
     ecrireLOuvrage(proprietaire, ouvrage.uid, ouvrage);
     if (!gens) continue;
     const total = ouvrage.fait + gens;
-    const { lines, flows } = total >= ouvrage.cible ? acheverLOuvrageFixe(get, { proprietaire, ouvrage }, def, fixe) : { lines: [avancerLOuvrage({ proprietaire, ouvrage }, total, false, cat)], flows: [] };
+    const { lines, flows } = total >= ouvrage.cible ? acheverLOuvrageFixe(get, { proprietaire, ouvrage }, def, fixe) : { lines: [cumulerLOuvrage({ proprietaire, ouvrage }, total, false, cat)], flows: [] };
     set(touchActors(get()));
     get().ecrireAuJournal(lines);
     for (const flow of flows) jouerFlowEntier(runFlow(get, set, flow, def.label, { heroId: proprietaire.id, activite: def.id }));

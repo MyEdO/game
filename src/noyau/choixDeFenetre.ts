@@ -97,7 +97,7 @@ import {
   viseUnEtablissement,
   refusDeLaComposition,
   refusDeLaValeur,
-  refusDuDeEnVol,
+  refusDAbandonner,
   sortesABatir,
   bornesDuMontant,
   developpeLEntreprise,
@@ -802,7 +802,7 @@ export const OUVERTS_DU_CHOIX = {
     // LDB 23 l.102
     abandonner: reglage('interlude', 'abandonner', (s, pid, cat) => {
       const lu = composee(s, pid, (d) => d.ouvrage !== undefined, cat);
-      return lu ? ouvragesPoursuivis(lu.h, lu.def).map((o) => ouverte(o.uid, nomDuChantier(o, cat), refusDuDeEnVol(s, lu.h.id))) : [];
+      return lu ? ouvragesPoursuivis(lu.h, lu.def).map((o) => ouverte(o.uid, nomDuChantier(o, cat), refusDAbandonner(s, lu.h.id, o.uid))) : [];
     }),
     // LSS 42 l.17-41, l.50-73
     ajouterLOption: optionsDeLOuvrage('ajouterLOption', (offertes) => offertes.aPrendre),

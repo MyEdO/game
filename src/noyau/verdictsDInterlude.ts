@@ -259,7 +259,7 @@ import {
   estUnArtefact,
   porteUnSort,
   viseUnGroupe,
-  metiersDeLaPreparation,
+  metiersDeLOuvrage,
   prisesDesComposants,
 } from '../engine/activities';
 import {
@@ -1086,8 +1086,8 @@ export interface MetierDeLOuvrage { metier: RefDesignee; mods: ModLine[]; materi
 const concoctionEnCours = (s: Pick<Jeu, 'interlude'>, h: Combatant, activiteId: string, objet: OuvrageEnCours['objet']): string | undefined =>
   (offreDe(s, h.id, activiteId, { concoction: objet?.concoction }) >= 0 ? objet?.concoction : undefined);
 
-/** Le Métier où `h` fait par `def` l'ouvrage `ouvrage` : des Compétences apprises que couvre l'Activité (`metiersAppris`) et,
- *  d'une préparation, que nomment ses formes, à leur modificateur (`metiersDeLaPreparation`), la meilleure
+/** Le Métier où `h` fait par `def` l'ouvrage `ouvrage` : des Compétences apprises que couvre l'Activité (`metiersAppris`) et
+ *  que nomment les formes ou le Groupe de l'ouvrage, à leur modificateur (`metiersDeLOuvrage`), la meilleure
  *  (`meilleureVoie`) dont il a les outils, siens ou de l'atelier de son Entreprise (`atelierDuHeros`), et un atelier
  *  (celui-là, ou `atelierAccessible`), aucun par le Talent `parTalent`, au seul Métier et au seul ouvrage qu'il vise ; sinon le refus, qui nomme le meilleur Métier que l'atelier, puis les outils, lui
  *  ferment. SEULE lecture de l'outillage et du Métier d'un ouvrage. LDB 23 l.76 ; LDB 69 l.5-30 ; CRB 048 l.98-104 ;
@@ -1102,7 +1102,7 @@ export function metierDeLOuvrage(
   const t = entreeDe('trappings', ouvrage, cat);
   const sus = metiersAppris(h, def).map(({ id, spec }) => ({ skill: spec === undefined ? { id } : { id, spec } }));
   const connus = concoction ? sus.filter(({ skill }) => talentViseLOuvrage(concoction, skill, t, cat)) : sus;
-  const admis = metiersDeLaPreparation(t, cat);
+  const admis = metiersDeLOuvrage(t, cat);
   const appris = admis ? connus.flatMap(({ skill }) => {
     const voie = maxBy(admis.filter((v) => v.metier === skill.spec), (v) => v.mod ?? 0)?.item;
     return voie ? [{ skill, mods: voie.mod ? [modDeLaPreparation(voie.mod, cat)] : [] }] : [];
@@ -2434,8 +2434,12 @@ export function refusDeLaComposition(s: EtatDInterlude, heroId: string, c: Compo
 }
 
 /** Refus, au héros `heroId`, de ce qu'un Test ou un tirage ouvert viserait encore : un dé est en vol. LDB 23 l.5 */
-export const refusDuDeEnVol = (s: EtatDInterlude, heroId: string): RaisonDuRefus | null =>
+const refusDuDeEnVol = (s: EtatDInterlude, heroId: string): RaisonDuRefus | null =>
   (s.pendingCascade || s.pendingActivity ? { motif: 'deEnAttente', qui: nomDuHeros(s, heroId) } : null);
+
+/** Refus, au héros `heroId`, d'abandonner l'ouvrage `uid` : son Test, ou sa séance d'artefact, est ouvert. LDB 23 l.102 */
+export const refusDAbandonner = (s: EtatDInterlude, heroId: string, uid: IdDeChantier): RaisonDuRefus | null =>
+  (s.pendingActivity?.chantier?.uid === uid || s.pendingCascade?.participants.some(({ meta }) => meta?.chantier === uid) ? { motif: 'deEnAttente', qui: nomDuHeros(s, heroId) } : null);
 
 /** Refus de l'Activité composée `c` hors du dé en vol (`refusDeLaComposition`). */
 function refusDeComposer(s: EtatDInterlude, heroId: string, c: CompositionDActivite, conclue: boolean): RaisonDuRefus | null {

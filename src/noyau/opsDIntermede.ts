@@ -1,13 +1,21 @@
 /**
  * L'état de l'intermède en cours que ses ops écrivent : les MODIFICATEURS de la période (ops d'intermède,
- * `estOpDIntermede`), et le budget d'Activités, dépensé par un point unique. LDB 22 ; LDB 23 l.5 ; ADE II 8 l.65
+ * `estOpDIntermede`), le budget d'Activités, dépensé par un point unique, et les ouvrages en cours. LDB 22 ; LDB 23 l.5 ; ADE II 8 l.65
  */
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import { estOpDePeriodeDeLEntreprise, gelerOpsCtx, type GameOp, type OpDIntermede, type OpsCtx } from '../engine/ops';
 import { objetDeLOuvrage, type ActivityDef } from '../engine/activities';
 import type { InterludeHeroState, LotDeCloture } from './interludeFlow';
-import { activitesNettes, coutDeLActivite, modificateursDeLActivite, offreDe, rangeeDuModificateur, type VoieDeLOffre } from './verdictsDInterlude';
+import {
+  activitesNettes,
+  coutDeLActivite,
+  modificateursDeLActivite,
+  offreDe,
+  rangeeDuModificateur,
+  type Chantier,
+  type VoieDeLOffre,
+} from './verdictsDInterlude';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import {
   entreeDeFait,
@@ -28,7 +36,8 @@ import {
 } from '../engine/items';
 import type { CommandeDOuvrage, ObjetEnJeu } from './pendings';
 import { degatsSubis, isRepairable, remettreEnEtat } from '../engine/repair';
-import type { Combatant, ItemInstance } from '../engine/types';
+import { nomDeLOuvrage } from '../engine/ouvrages';
+import type { Combatant, ItemInstance, OuvrageEnCours } from '../engine/types';
 import { dataLabel } from '../data';
 import { possessionLabel } from '../engine/possession';
 import { animauxDuHeros } from './dressageDInterlude';
@@ -259,6 +268,27 @@ function reprendreLOuvrage(get: Get, set: Set, heroId: string, { uid, commande }
   const semaines = Math.ceil((semainesDeCreation(objet.trappingId, catalogue) * o.pct) / 100);
   mettreAuTravail(get, set, heroId, objet, semaines);
   return [entreeDeDonnee(ouvrage, { nature: 'ouvrageAuTravail', etat: 'enRetard', nom: nomDe(h), semaines })];
+}
+
+/** L'ouvrage que désigne `vise`, et le héros qui l'a engagé. */
+export function chantierDe(get: Get, { heroId, uid }: { heroId: string; uid: string }): Chantier {
+  const proprietaire = garanti(herosDeLInterlude(get()).find((x) => x.id === heroId), heroId, 'héros de l’ouvrage');
+  return { proprietaire, ouvrage: garanti(proprietaire.ouvrages?.find((o) => o.uid === uid), uid, 'ouvrage en cours') };
+}
+
+/** Écrit chez `h` l'ouvrage `uid` dans son état `apres`, à sa place s'il y est, sinon au bout ; sans état, il le quitte. */
+export function ecrireLOuvrage(h: Combatant, uid: string, apres: OuvrageEnCours | undefined): void {
+  const siens = h.ouvrages ?? [];
+  const ouvrages = siens.some((o) => o.uid === uid) ? siens.flatMap((o) => (o.uid === uid ? apres ?? [] : [o])) : [...siens, ...(apres ? [apres] : [])];
+  h.ouvrages = ouvrages.length ? ouvrages : undefined;
+}
+
+/** L'ouvrage de `chantier` au cumul `total` de son Test étendu, repris de zéro s'il `echoue` ; rend la ligne qui le dit.
+ *  LDB 23 l.78 ; CRB 076 l.113 */
+export function cumulerLOuvrage({ proprietaire: h, ouvrage }: Chantier, total: number, echoue: boolean, cat: Catalogue): EntreeDuJournal {
+  const fait = echoue ? 0 : total;
+  ecrireLOuvrage(h, ouvrage.uid, { ...ouvrage, fait });
+  return { sorte: 'etendu', test: 'ouvrage', porteur: nomDe(h), objet: dataLabel(nomDeLOuvrage(ouvrage, cat)), cible: ouvrage.cible, cumul: fait, ...(echoue ? { echoue: true } : {}) };
 }
 
 /** Le héros `heroId` rembourse la dette de son Entreprise (`entrepriseDuHeros`) du montant que la composition de

@@ -43,6 +43,7 @@ import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { levelsForCareer, ligneDuHeros } from '../data/schemas/catalogue/porteurs';
 import {
   capacitesMagiques,
+  groupeDeLArme,
   matieresDeLObjet,
   matieresDOuvrage,
   qualityInstance,
@@ -838,11 +839,12 @@ export const formeDePreparation = (forme: PreparationId, cat: Catalogue): FormeD
 const formesDeLObjet = (t: FormesDeLObjet, cat: Catalogue): FormeDePreparation[] =>
   [...(t.preparation ? [t.preparation] : []), ...(t.preparations ?? []).map((p) => p.id)].flatMap((id) => formeDePreparation(id, cat) ?? []);
 
-/** Les Métiers qui font l'ouvrage `t` et le modificateur de leur Test, ceux de ses formes de préparation ; `undefined` d'un
- *  ouvrage dont aucune forme n'en nomme : tout Métier. ZI 13 l.447, l.457, l.468 */
-export function metiersDeLaPreparation(t: FormesDeLObjet | undefined, cat: Catalogue): VoieDePreparation[] | undefined {
-  const voies = t ? formesDeLObjet(t, cat).flatMap((f) => f.voies ?? []).filter((v) => !v.subType || v.subType.id === t.subType?.id) : [];
-  return voies.length ? voies : undefined;
+/** Les Métiers qui font l'ouvrage `t` et le modificateur de leur Test : ceux de ses formes de préparation, sinon ceux de son
+ *  Groupe ; `undefined` : tout Métier. LDB 23 l.76 ; ZI 13 l.447, l.457, l.468 */
+export function metiersDeLOuvrage(t: FormesDeLObjet | undefined, cat: Catalogue): VoieDePreparation[] | undefined {
+  if (!t) return undefined;
+  const voies = formesDeLObjet(t, cat).flatMap((f) => f.voies ?? []).filter((v) => !v.subType || v.subType.id === t.subType?.id);
+  return voies.length ? voies : entreeDe('weaponGroups', groupeDeLArme(t, cat), cat)?.metiers?.map((metier) => ({ metier }));
 }
 
 /** Le composant essentiel d'un ouvrage, en pièces de créature, aux seuls états `etats` quand il en exige. ZI 13 l.447-466, l.761 */
@@ -1006,10 +1008,8 @@ export interface CraftOption {
 }
 
 /** Catalogue d'Artisanat : « créer de l'équipement du Chapitre 11 » (LDB 23 l.76) = tout
- *  équipement de la base à prix chiffré ET dans le commerce ordinaire (`craftSpecOf` → null sinon).
- *  La source exige seulement « les Compétences Métier appropriées » (LDB 23 l.76), sans table
- *  d'adéquation Métier→objet — jeu sans MJ : catalogue non restreint (le Métier reste requis), point
- *  ouvert tranché en donnée. Trié par famille puis prix croissant. Lit `trappingsEnVente`. Chaque ouvrage est coté à la
+ *  équipement de la base à prix chiffré ET dans le commerce ordinaire (`craftSpecOf` → null sinon) ;
+ *  les Métiers de chacun : `metiersDeLOuvrage`. Trié par famille puis prix croissant. Lit `trappingsEnVente`. Chaque ouvrage est coté à la
  *  version de Taille où il naît chez l'artisan de Taille `artisan`, aux Atouts et Défauts visés, ses matériaux `offerts`
  *  ou non (`ouvrageDArtisanat`). ADE II 02 l.751 ; ADE II 04 l.94 ; ADE3 11 l.19 */
 export function craftCatalog(cat: Catalogue = catalogueDuProcessus(), artisan?: SizeCategory, vise: Omit<OuvrageVise, 'offerts'> = { atouts: [], defauts: [] }, offerts: (id: string) => boolean = () => false): CraftOption[] {

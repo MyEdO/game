@@ -17,6 +17,7 @@ import { toBrass } from '../engine/money';
 import { setDesFixes } from '../engine/fixedDie';
 import type { Combatant } from '../engine/types';
 import { totalEncumbrance } from '../engine/items';
+import { NOUVEAU_CHANTIER } from './verdictsDInterlude';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 
 const EPEE = 'arme-simple';
@@ -180,6 +181,16 @@ describe('mener l’ouvrage à 20 DR (ADE II 04 l.94-104)', () => {
     expect(lame(banc, 'A')!.qualities).toEqual([{ id: PLAIES }]);
   });
 
+  it('pendant sa séance, lui seul ne s’abandonne pas', () => {
+    const banc = interludeDe(createur('A', MAITRE));
+    engager(banc, 'A');
+    engager(banc, 'A', { chantier: NOUVEAU_CHANTIER });
+    const [premier, second] = heros(banc, 'A').ouvrages!;
+    pratiquer(banc.getState, 'A', ARTISANAT, { chantier: premier.uid });
+    expect(banc.getState().pendingCascade).not.toBeNull();
+    expect(reglageDuChoixDeFenetre(banc.getState(), 'interlude', 'abandonner', 'A').valeurs!.map((v) => [v.valeur, v.refus?.motif])).toEqual([[premier.uid, 'deEnAttente'], [second.uid, undefined]]);
+  });
+
   it('à deux, l’épée naît chez le héros du projet', () => {
     const banc = interludeDe(createur('A', { savoir: 129 }), createur('B', { metier: 129 }));
     engager(banc, 'A', { associe: 'B' });
@@ -191,6 +202,16 @@ describe('mener l’ouvrage à 20 DR (ADE II 04 l.94-104)', () => {
 });
 
 describe('au cœur 5e', () => {
+  it.each([['au Savoir, le plus faible', [11, 12], 5], ['au Métier, le plus fort', [12, 11], 2]])('un double %s : le critique ne compte qu’au DR retenu', (_ou, des, fait) => {
+    const banc = ouvrirLeBanc({ graine: 738, desFixes: false, catalogue: catalogueDuJeu5e(), etat: { party: [{ ...createur('A', MOYEN), progression: '5e' }], screen: 'interlude' } });
+    banc.actions.ouvrirLInterlude(3);
+    tirerSansEffet(banc.getState);
+    pratiquer(banc.getState, 'A', 'craft-5e', { ouvrage: 'epee', qualites: [PLAIES] });
+    pratiquer(banc.getState, 'A', 'craft-5e');
+    draineCascade(banc.getState, 50, poser(des));
+    expect(ouvrageDe(heros(banc, 'A'))!.fait).toBe(fait);
+  });
+
   it('un cumul sous zéro fait repartir l’épée de zéro, et l’ouvrage reste en cours (CRB 076 l.113)', () => {
     const banc = ouvrirLeBanc({ graine: 738, desFixes: false, catalogue: catalogueDuJeu5e(), etat: { party: [{ ...createur('A', MOYEN), progression: '5e' }], screen: 'interlude' } });
     banc.actions.ouvrirLInterlude(3);
