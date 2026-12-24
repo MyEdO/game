@@ -956,6 +956,7 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
   // (inchangé). `freeAttack`/`piegeALame` ne sont joints que s'ils existent.
   const exec = { get: ctx.get, set: ctx.set, opsCtx: oc, ...(ctx.freeAttack ? { freeAttack: ctx.freeAttack } : {}), ...(ctx.piegeALame ? { piegeALame: ctx.piegeALame } : {}) };
   // Ennemi OU héros rapide/auto : jet INLINE + branche + continuation ; ligne de parité.
+  const touches = [c, cible, ...(ctx.caster ? [ctx.caster] : [])].map((x) => x.id); // MyEdO/game#7689
   // `skillLabel` = la Compétence/Caractéristique RÉELLE (cadre de jet), distincte du `label` de situation.
   const teste = designeGaranti(ft, label);
   const crans = cransDuJetBrut(c, ft, difficulty, cat);
@@ -983,7 +984,7 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
     const rendue = main();
     // L'issue du Test OPPOSÉ du porteur (combat, jet inline ennemi/auto) ; l'égalité parfaite, statu quo, n'en a pas.
     if (o.winner !== 'egalite' && !oc.issueTue) lines.push(...jouerLIssueDuTest(ctx.get, c, { reussi: o.winner === 'defenseur', sl: t.sl, jet }));
-    ctx.set(touchActors(ctx.get()));
+    ctx.set(touchActors(ctx.get(), touches));
     enfilerAuJournal(ctx.get, ctx.set, lines, c.id);
     playAfter(ctx.get, ctx.set, cible, after, ctx.label, oc, ctx.freeAttack, rendue);
     return;
@@ -996,7 +997,7 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
   const rendue = main();
   // L'issue du Test SIMPLE du porteur (combat, jet inline ennemi/auto).
   if (!oc.issueTue) lines.push(...jouerLIssueDuTest(ctx.get, c, { reussi: t.success, sl: t.sl, jet }));
-  ctx.set(touchActors(ctx.get())); // les combattants ont muté (États retirés)
+  ctx.set(touchActors(ctx.get(), touches)); // les combattants ont muté (États retirés)
   enfilerAuJournal(ctx.get, ctx.set, lines, c.id);
   playAfter(ctx.get, ctx.set, cible, after, ctx.label, oc, ctx.freeAttack, rendue); // continuation APRÈS la branche (ordre du journal)
 }
