@@ -1519,7 +1519,7 @@ export function freeAttackWeapon(gratuite: CreatureAttack, cat: Catalogue = cata
   const { def } = gratuite;
   const w = buildWeapon({
     label: def.label, attackKind: def.kind, natural: true, ...(def.subType ? { subType: def.subType.id } : {}),
-    damage: def.damage ? { ...def.damage } : { plusBF: false, flat: gratuite.bonus, ...(gratuite.bfInclus ? { bfInclus: true as const } : {}) },
+    damage: def.damage ? { ...def.damage } : { plusBF: false, flat: gratuite.bonus, ...(gratuite.bfInclus ? { bfInclus: true as const } : {}), ...(gratuite.talentsInclus ? { talentsInclus: gratuite.talentsInclus } : {}) },
     uid: `gratuite-${gratuite.cle}`, // #2907
     ...(gratuite.qualites ? { qualities: gratuite.qualites.map(qualityInstance) } : {}),
   });

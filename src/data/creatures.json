@@ -8415,6 +8415,12 @@
       },
       {
         "id": "vision-nocturne"
+      },
+      {
+        "id": "arme",
+        "value": 7,
+        "arg": "Crocs",
+        "natural": true
       }
     ],
     "optionals": [
@@ -9027,21 +9033,8 @@
         "id": "territorial"
       }
     ],
-    "skills": [
-      {
-        "id": "corps-a-corps",
-        "value": 70
-      }
-    ],
-    "talents": [
-      {
-        "id": "charge-berserk",
-        "times": 3
-      },
-      {
-        "id": "coup-puissant"
-      }
-    ],
+    "skills": [],
+    "talents": [],
     "trappings": [],
     "spells": [],
     "descRef": {
@@ -9155,8 +9148,22 @@
       }
     ],
     "optionals": [],
-    "skills": [],
-    "talents": [],
+    "skills": [
+      {
+        "id": "corps-a-corps",
+        "value": 70
+      }
+    ],
+    "talents": [
+      {
+        "id": "charge-berserk",
+        "times": 3
+      },
+      {
+        "id": "coup-puissant",
+        "times": 2
+      }
+    ],
     "trappings": [],
     "spells": [],
     "descRef": {
@@ -11761,7 +11768,8 @@
     ],
     "talents": [
       {
-        "id": "charge-berserk"
+        "id": "charge-berserk",
+        "times": 3
       }
     ],
     "trappings": [],
@@ -13280,7 +13288,8 @@
         "id": "dur-a-cuire"
       },
       {
-        "id": "tir-precis"
+        "id": "tir-precis",
+        "times": 2
       }
     ],
     "trappings": [

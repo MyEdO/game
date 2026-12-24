@@ -115,12 +115,14 @@ export function attackModesFor(c: Combatant, cat: Catalogue = catalogueDuProcess
 export type CirconstancesDuCoup = Partial<Record<'charge' | 'visee' | 'avantage', boolean>>;
 
 /** Les Dégâts que les capacités de `c` ajoutent à cette attaque de `weapon`, chacun par niveau, à son canal, à son Groupe
- *  et dans sa circonstance (`degatsEnPlus`). LDB 10 l.168, l.208, l.285, l.342 ; CRB 021 l.9, l.71, l.632, l.676 */
-export function talentDamageBonus(c: Combatant, weapon: Weapon, du: CirconstancesDuCoup, cat: Catalogue = catalogueDuProcessus()): number {
+ *  et dans sa circonstance (`degatsEnPlus`), moins ceux que son Indice compte déjà (`talentsInclus`). LDB 10 l.168, l.208,
+ *  l.285, l.342 ; CRB 021 l.9, l.71, l.632, l.676 ; MyEdO/game#7793 */
+export function talentDamageBonus(c: Parameters<typeof featuresOf>[0], weapon: Weapon, du: CirconstancesDuCoup, cat: Catalogue = catalogueDuProcessus()): number {
   const groupe = groupeDeLArme(weapon, cat);
+  const inclus = ('talentsInclus' in weapon.damage && weapon.damage.talentsInclus) || 0;
   return featuresOf(c, cat).reduce((total, { def, ctx }) => (def.degatsEnPlus ?? []).reduce((n, d) => (
     d.canal === weapon.type && (!d.groupe || d.groupe.id === groupe) && (!d.quand || du[d.quand]) ? n + d.degats * ctx.level : n
-  ), total), 0);
+  ), total), 0) - inclus;
 }
 
 /** Tueur (LDB 10) : Bonus de Force = Bonus d'Endurance de la cible s'il est plus élevé. */

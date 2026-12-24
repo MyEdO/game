@@ -3492,6 +3492,11 @@ Une Attaque gratuite **ne consomme pas l'Action** du tour ; elle est en plus de 
 
 Le **Trait Arme (Indice)** est l'attaque de mêlée par défaut (dents, griffes, gourdin) : **Action normale**, jet de CC, Indice ≈ 4 + BF. C'est la référence pour tous les autres : chaque Indice de Trait inclut déjà BF.
 
+**Indice et Talents de Dégâts** (lecture retenue, révisable, #7793) : « Vous infligez votre niveau de Coup puissant en Dégâts supplémentaires avec des armes de Corps à corps. » — `LDB 10 l.285` ; de même Tir précis, à distance — `LDB 11 l.95`. `LDB 85 l.35` ne dit compris que le Bonus de Force, et `LDB 85 l.9` ne dit rien d'une arme à distance (« L'arme cause *Indice* Dégâts »), mais des Indices imprimés comptent aussi le Talent (Triton, `MDG 16 l.305`, `l.325` : 7 + 6 + 3 = 16) et d'autres l'oublient (Marie Schultz, `EDO 01 l.478`). Le bonus sans condition d'un Talent du profil compte donc **une fois**, jugé attaque par attaque :
+- l'Indice dépasse Bonus de Force imprimé + Dégâts de l'arme : l'excédent, jusqu'au bonus, est déjà compris ; le reste du bonus s'ajoute ;
+- arme sans Dégâts au catalogue (naturelle, unique) : bonus présumé compris, valeur maison ;
+- niveau de Talent acquis après le profil (`LDB 76 l.9`) ou bonus conditionnel (Charge, visée, Avantage) : il s'ajoute.
+
 ### Tableau de synthèse des Traits d'attaque (LDB 85, verbatim consolidé)
 
 | Trait | Déclenchement | Coût | Jet / défense | Dégâts (Indice) | Effet additionnel |

@@ -3079,7 +3079,7 @@ export function weaponWithAmmo(weapon: Weapon, munition: ItemInstance, cat: Cata
     else qualities[i] = fusionnee;
   }
   const damage: WeaponDamageSpec = 'flat' in w
-    ? { plusBF: w.plusBF || (a != null && 'plusBF' in a && a.plusBF), flat: w.flat + (a != null && 'flat' in a ? a.flat : 0) }
+    ? { plusBF: w.plusBF || (a != null && 'plusBF' in a && a.plusBF), flat: w.flat + (a != null && 'flat' in a ? a.flat : 0), ...(w.talentsInclus ? { talentsInclus: w.talentsInclus } : {}) }
     : 'aucun' in w ? (a ?? w) : w; // arme « Spécial » (literal) → inchangée
   const fusionnee: Weapon = {
     ...weapon, damage, qualities,

@@ -61,6 +61,8 @@ export interface CreatureAttack {
   bonus: number;
   /** L'Indice `bonus` inclut déjà le BF du porteur (`TraitData.bfInclus`), lu par `freeAttackWeapon`. */
   bfInclus?: true;
+  /** `TraitInstance.talentsInclus`, lu par `freeAttackWeapon`. */
+  talentsInclus?: number;
   /** Alias explicite de `bonus` pour la résolution de Dégâts (`{indiceOf}`) — l'Indice de la manœuvre. */
   indice: number;
   /** Comment l'attaque se déclenche (dérivé de `def.activation`). */
@@ -230,6 +232,7 @@ export function creatureAttacks(traits: TraitList, cat: Catalogue = catalogueDuP
         ...(inst.profilDArme?.qualites ? { qualites: inst.profilDArme.qualites } : {}),
         ...(inst.profilDArme?.valeur !== undefined ? { valeur: inst.profilDArme.valeur } : {}),
         ...(inst.value != null && trait.bfInclus ? { bfInclus: true as const } : {}),
+        ...(inst.talentsInclus ? { talentsInclus: inst.talentsInclus } : {}),
         ...(inst.profilDArme ? { profilDArme: inst.profilDArme } : {}),
       });
     }

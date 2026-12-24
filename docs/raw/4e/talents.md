@@ -258,6 +258,8 @@ Vous avez été formé à combattre côte à côte avec d'autres soldats. Si un 
 
 Vous savez comment frapper fort ! Vous infligez votre niveau de Coup puissant en Dégâts supplémentaires avec des armes de Corps à corps.
 
+Sur une attaque imprimée d'un profil, ce bonus compte une fois (lecture retenue, révisable, #7793) : [combat.md](combat.md), « Indice de Dégâts d'une arme naturelle (Trait Arme) ».
+
 ### Criminel
 **Source :** LDB 10 p.135  
 **Maxi :** Aucun  
