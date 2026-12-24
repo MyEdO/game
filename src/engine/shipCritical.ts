@@ -278,7 +278,7 @@ export const tireLaCoque = (c: Pick<Combatant, 'station'>, cat: Catalogue): bool
 const occupantsExposes = (crew: Combatant[], cat: Catalogue): Combatant[] => exposedCrew(crew).filter((c) => !tireLaCoque(c, cat));
 
 /** Les marins ÉPINGLÉS au rôle `roleId` (`Combatant.shipRole`, jamais une inférence par Compétence) : la cible
- *  `{ role }` d'un coup d'équipage et d'une feuille de scène. MSRC 07 l.86 ; MDG 15 l.233 */
+ *  `{ role }` d'un coup d'équipage et d'une feuille de scène. MSRC 07 l.86 ; MDG 15 l.174 */
 export function marinsDuRole(crew: readonly Combatant[], roleId: string): Combatant[] {
   return crew.filter((c) => c.shipRole === roleId);
 }

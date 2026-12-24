@@ -71,7 +71,7 @@ export function opsJoueesEnPlace(ops: readonly OpParcourue[], chemin: readonly (
 
 /** Une table à rangées en ligne qui joue en place une op résolue À BORD (`estNomDOpABord`, `opsJoueesEnPlace`) : `appliquerAuNavire`
  *  (`noyau/navireOps.ts`) la tire à la portée du navire, où ses ops se résolvent et où le `delayed` de ses rangées se
- *  programme ; `applyOps` laisserait les unes et l'autre inertes. MDG 15 l.213-218, l.258 ; #5663 #5676 */
+ *  programme ; `applyOps` laisserait les unes et l'autre inertes. MDG 15 l.165, l.257 ; #5663 #5676 */
 export const estTableDuNavire = <O extends OpParcourue>(o: O): o is O & { op: 'rollTable' } =>
   o.op === 'rollTable' && o.entries !== undefined && opsJoueesEnPlace([o]).some(({ o: jouee }) => estNomDOpABord(jouee.op));
 
@@ -497,7 +497,7 @@ function habillageDuTirage(o: OpDeTirage, mod: number, cat: Catalogue): Pick<DeD
 const deDeLaCible = <C extends string>(champ: C, table: TableDeCibles, cat: Catalogue): DeDeclare<C> =>
   ({ champ, spec: deDeCible(table, cat), libelle: dataLabel(libelleDeValeur(tablesDeCiblesSchema, table)) });
 
-/** Les dés des Cibles que tire l'op `o`, une par table de `tablesDuTirage`. EDOC 12 l.217, l.241 ; ADE II 04 l.118-133 */
+/** Les dés des Cibles que tire l'op `o`, une par table de `tablesDuTirage`. EDOC 12 l.217, l.234 ; ADE II 04 l.118-133 */
 const desDesCibles = (tables: readonly TableDeCibles[], cat: Catalogue): DeDeclare<`cible${number}`>[] =>
   tables.map((table, i) => deDeLaCible(`cible${i}`, table, cat));
 
@@ -614,7 +614,7 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
     }, cat);
     return des;
   },
-  // EDOC 13 l.276 ; EDOC 12 l.217, l.241
+  // EDOC 13 l.276 ; EDOC 12 l.217, l.234
   rollMutation: (o, _target, ctx, _avant, rang) => {
     const cat = catalogueDu(ctx);
     const des: DeDeclare[] = [];
@@ -690,7 +690,7 @@ function habillageDuChamp(op: GameOp['op'], champ: string): HabillageDeDe {
     case 'money.montant': return { libelle: t('op.argent.de') };
     case 'emprisonner.terme': return { libelle: t('op.peine.de') };
     case 'navireMod.jusqua': return { libelle: t('op.differe.deDuree'), unite: 'jours' };
-    case 'cargaison.enc': return { libelle: t('op.cargaison.deTrouvee'), unite: 'Enc' }; // MDG 15 l.211
+    case 'cargaison.enc': return { libelle: t('op.cargaison.deTrouvee'), unite: 'Enc' }; // MDG 15 l.163, l.169
     case 'cargaison.perdueEnc': case 'cargaison.perteAuDechargement': return { libelle: t('op.cargaison.dePerdue'), unite: 'Enc' }; // MDG 15 l.250
     case 'provisions.rations': return { libelle: t('op.provisions.deVivres'), unite: 'rations' };
     case 'provisions.jours': return { libelle: t('op.provisions.deVivres'), unite: 'jours' };
@@ -714,7 +714,7 @@ function habillageDuChamp(op: GameOp['op'], champ: string): HabillageDeDe {
 type ChampsDe<O> = O extends unknown ? Extract<keyof O, string> : never;
 
 /** Les champs dont `appliquerAuNavire` (`noyau/navireOps.ts`) résout la formule en jouant une op À BORD ; ceux qu'elle garde
- *  pour plus tard, et ceux des Flows qu'elle porte, demandent leurs dés quand ils se jouent. MDG 15 l.83-125, l.132-263 */
+ *  pour plus tard, et ceux des Flows qu'elle porte, demandent leurs dés quand ils se jouent. MDG 15 l.83-125, l.132-262 */
 const FORMULES_A_BORD: { readonly [K in OpABord['op']]: readonly ChampsDe<Extract<OpABord, { op: K }>>[] } = {
   jauge: ['delta'], shipCritical: ['count'], navireMod: ['jusqua'], meteoImposee: ['jours'],
   cargaison: ['perteAuDechargement', 'perdueEnc', 'enc'], provisions: ['rations', 'eauTonneaux', 'jours'], equipage: ['delta'],

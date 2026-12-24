@@ -392,7 +392,7 @@ function etapeDeBarre(
   const { test, groupe } = barreDuJour(get);
   const { catalogue } = get();
   const modificateurDR = drDuCritiqueDeNavire(get().travelPlan?.vehicle, test.skill, catalogue);
-  return monoStep({ ...etape, meta: { ...etape.meta, hullId: garanti(get().travelPlan?.vehicle, spec.id, 'bateau de la descente').id, ...(modificateurDR ? { modificateurDR } : {}) }, groupe, test, ligne: { surLaCible, surLeDR: (barreur) => drDuSavoirFluvial(barreur, catalogue) } }, catalogue);
+  return monoStep({ ...etape, meta: { ...etape.meta, hullId: garanti(get().travelPlan?.vehicle, spec.id, 'bateau de la descente').id, ...(modificateurDR ? { modificateurDR } : {}) }, groupe, test, ligne: { surLaCible, surLeDR: (barreur) => drDuSavoirFluvial(barreur, catalogue), whenHolds: conditionsTenues(get()) } }, catalogue);
 }
 
 /** Compétence de Navigation de la coque `hull`, celle de sa propulsion en vigueur (MSRC 7 l.11-13 ; MDG 12 l.131). PUR. */

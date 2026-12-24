@@ -54,7 +54,7 @@ describe('Cible d’une mutation tirée sur les Obsessions', () => {
     expect(c.psychTraits).toContainEqual(expect.objectContaining({ type: 'haine', cible: ciblePsy.groupe('nain') }));
   });
 
-  it('la Phobie reçoit la cible du catalogue (EDOC 12 l.241)', () => {
+  it('la Phobie reçoit la cible du catalogue (EDOC 12 l.234)', () => {
     const c = combattantDeTest();
     attacherLaMutation(c, mutationById('phobie-du-test', cat)!, ciblesAuxDes(mutationById('phobie-du-test', cat)!, desEnSuite([6, 6]), cat), [], cat);
     expect(c.traits).toContainEqual(expect.objectContaining({ id: 'effraye', arg: 'humain' }));
@@ -62,7 +62,7 @@ describe('Cible d’une mutation tirée sur les Obsessions', () => {
   });
 });
 
-describe('Cible tirée d’un `grantTrait` (EDOC 12 l.217, l.241)', () => {
+describe('Cible tirée d’un `grantTrait` (EDOC 12 l.217, l.234)', () => {
   const chemins = (o: unknown) => {
     const r = parserSousCatalogue(gameOpSchema, o, cat);
     return r.success ? [] : r.error.issues.map((i) => i.path.join('.'));

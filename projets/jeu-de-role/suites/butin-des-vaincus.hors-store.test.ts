@@ -46,7 +46,7 @@ describe('le butin des vaincus des rencontres livrées (#7468)', () => {
     for (let coups = 0; coups < 30 && combattant(porteur).wounds.current > 0; coups++) {
       subirLesCritiques(banc, { coqueId: coque.id, file: [{ id: 'greement' }] }, { critique: 10 });
     }
-    // À 0 Blessure, l'équipage tombe Inconscient au fil des Rounds ; le navire est alors pris. LDB 18 l.15 ; MDG 15 l.150
+    // À 0 Blessure, l'équipage tombe Inconscient au fil des Rounds ; le navire est alors pris. LDB 18 l.15 ; MDG 15 l.142
     for (let rounds = 0; rounds < 12 && !s().battle!.over; rounds++) {
       franchirLeRound(banc, []);
       lancerLeRoundDu(banc);
