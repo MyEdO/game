@@ -482,10 +482,6 @@ export interface DevisDeTrajet {
   plan: TravelPlanCalc | null;
   /** Héros qui voyagent (vivants, dans la rencontre). */
   voyageurs: number;
-  /** Les jours que tient le voyageur le moins pourvu en vivres (`joursDeVivres`) ; `null` : la route a ses auberges, les
-   *  vivres sont assurés (`vivresAssuresParmi`), un Talent nourrit les siens sur toute la route (`nourrisAuSite`), ou
-   *  personne n'a faim. LDB 18 l.338 ; LDB 51 l.195 ; Lustria 88 l.68 ; LDB 10 l.864, l.915 */
-  vivres: number | null;
   /** Le nombre d'Étapes du trajet (`etapesDuTrajet`) sous la règle `voyage-etapes`. EDOC 08 l.23, l.25 */
   etapes?: number;
   /** Passage payant (EDO 01 l.142 ; LDB 51 l.178) : l'offre (`null` : aucun tarif pour ce mode) et, hors
@@ -502,6 +498,24 @@ function partsDuPassage(passagers: readonly Combatant[], mode: TravelMode, cat: 
   const pilotes = fiche?.ship && procedureDeLaVoie(premiereVoie(mode, cat), cat) === 'fleuve' && regle('passage-contre-travail', cat) ? competencesDuPilote(mode, undefined, cat) : [];
   const part = regle('passage-contre-travail-part', cat);
   return passagers.map((h) => (pilotes.some((c) => aAugmente(h, c, cat)) ? part : 100));
+}
+
+/** Les vivants de l'effectif des `voyageurs`, dans la rencontre. */
+const passagersDuTrajet = (s: Jeu, voyageurs: VoyageursDuTrajet): Combatant[] =>
+  (voyageurs === 'groupe' ? s.party : effectifDeLaCompagnie(s, voyageurs.compagnie)).filter((h) => !h.dead && !h.outOfRencontre);
+
+/** Les jours que tient, sur `route` en `mode` à `heures` par jour, le voyageur le moins pourvu en vivres (`joursDeVivres`) ;
+ *  `null` : la route a ses auberges, les vivres sont assurés (`vivresAssuresParmi`), un Talent nourrit les siens sur toute la
+ *  route (`nourrisAuSite`), ou personne n'a faim. LDB 18 l.338 ; LDB 51 l.195 ; Lustria 88 l.68 ; LDB 10 l.864, l.915 */
+export function vivresDuTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet, route: MapRoute, mode: TravelMode, heures: number): number | null {
+  const s = enPartance(etat, voyageurs);
+  const map = garanti(s.worldMap, route.id, 'carte du monde du trajet');
+  const cat = catalogueDu(s);
+  const passagers = passagersDuTrajet(s, voyageurs);
+  if (route.inns || vivresAssuresParmi(passagers)) return null;
+  const nourris = nourrisAuSite(map, [{ route: route.id }], passagers, { marcheForcee: mode === 'pied' && heures > baseHoursPerDay(map), partout: true }, cat);
+  const jours = Math.min(...passagers.filter((h) => !nourris.has(h.id)).map((h) => joursDeVivres(h, cat)));
+  return Number.isFinite(jours) ? jours : null;
 }
 
 /** Devis d'un départ des `voyageurs`, sans leurs sédentaires (`enPartance`), sur `route` depuis `fromId` en `mode`. Le groupe : son effectif `party`, la marche
@@ -536,19 +550,16 @@ export function devisDeTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageur
     : vitesseSurLaRoute(map, route, marcheurs, s.possessions, mode, allure, cat, etapes === undefined ? undefined : { nombre: etapes, heures: hours }, aPied);
   const premierJour = travelDayBudget(mode, hours, prior);
   const plan = travelPlanCalc(route.km, kmh, hours, premierJour);
-  const passagers = (groupe ? s.party : effectifDeLaCompagnie(s, voyageurs.compagnie)).filter((h) => !h.dead && !h.outOfRencontre);
+  const passagers = passagersDuTrajet(s, voyageurs);
   const passagePayant = mode !== 'pied' && mode !== 'monture' && mode !== 'mer' && !coqueFluviale && !vol;
   const offre = !passagePayant ? undefined
     : groupe ? offreDePassage(map, route, mode, fromId, s.billetEnMain, s.marchandagesDeBillet) : offreDePassage(map, route, mode, fromId, null, {});
   const achat = offre && !offre.couvert ? offre : null;
   const classeId = achat ? classeRetenue(achat.tarif, opts.classeId ?? '') : '';
   const cost = achat ? transportCost(achat.tarif, classeId, partsDuPassage(passagers, mode, cat), achat.issue) : null;
-  const sansVivres = route.inns || vivresAssuresParmi(passagers) ? [] : passagers;
-  const nourris = nourrisAuSite(map, [{ route: route.id }], sansVivres, { marcheForcee: mode === 'pied' && hours > base, partout: true }, cat);
-  const vivres = Math.min(...sansVivres.filter((h) => !nourris.has(h.id)).map((h) => joursDeVivres(h, cat)));
   const cotisation = groupe ? undefined : { compagnie: voyageurs.compagnie };
   return {
-    hours, allure, kmh, coqueFluviale, coqueAerienne: vol?.coque ?? null, premierJour, aLAube: routeDuJourFaite(mode, hours, prior), plan, voyageurs: passagers.length, vivres: Number.isFinite(vivres) ? vivres : null, ...(etapes === undefined ? {} : { etapes }),
+    hours, allure, kmh, coqueFluviale, coqueAerienne: vol?.coque ?? null, premierJour, aLAube: routeDuJourFaite(mode, hours, prior), plan, voyageurs: passagers.length, ...(etapes === undefined ? {} : { etapes }),
     passage: offre === undefined ? null : { offre, classeId, cost, abordable: !cost || refusDuMontant(s, cost, cotisation) === null },
   };
 }
