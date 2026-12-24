@@ -128,5 +128,23 @@
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 24
     }
+  },
+  {
+    "id": "porteurs-de-pavois",
+    "type": "montures",
+    "label": "Porteurs de pavois",
+    "creatureIds": [
+      "porteurs-de-pavois"
+    ],
+    "m": 3,
+    "e": 40,
+    "trot": false,
+    "encPortee": 10,
+    "source": {
+      "book": "guide-des-nains",
+      "page": 96,
+      "note": "DPG 26 l.19-21"
+    },
+    "maison": "Chaque porteur porte 7 points d’Encombrement (LDB 61), la plate-forme en prend 4 sur les 14 (DPG 26 l.19)."
   }
 ]

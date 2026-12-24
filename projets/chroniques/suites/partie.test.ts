@@ -51,4 +51,18 @@ describe('la partie du projet chroniques sur sa carte', () => {
       rechargee.partie.fermer();
     }
   }, 60_000);
+
+  it('le tour observé se joue quand un membre d’une compagnie brûle encore (MyEdO/game#7763)', () => {
+    const save = sauver(o, DATE);
+    const { heros } = save.data.compagnies.find((c) => c.pilotage && c.reserve.length)!.reserve[0];
+    Object.assign(heros, { wounds: { ...heros.wounds, current: 0 }, conditions: [{ id: 'en-flammes', value: 1 }, { id: 'inconscient', value: 1 }], fate: 0 });
+    const observee = recharger(save);
+    try {
+      const { numero } = observee.partie.etat().tourDeCampagne!;
+      jouerLeTour(observee);
+      expect(observee.partie.etat().tourDeCampagne!.numero).toBe(numero + 1);
+    } finally {
+      observee.partie.fermer();
+    }
+  }, 120_000);
 });

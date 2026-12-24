@@ -444,6 +444,7 @@ export {
   attackTestOf,
   combatBaseValue,
   hasWeaponGroupSkill,
+  penaliteDeMainSecondaire,
   weaponSkillId,
 } from '../engine/combat';
 export { armeDefensiveAUneMain } from '../engine/weaponGroup';
@@ -474,12 +475,13 @@ export { deposerLeBati, espaceDeLaScene } from './monde/espaceDeLaScene';
 export { reperesDuReleve } from './monde/reperesDuReleve';
 export { horaireDeVilleActif, lireLesHorairesDeVille, type HoraireDeVille } from './monde/horairesDeVille';
 export {
-  aAgiCeRound,
   capDuGroupe,
   casesDuGroupe,
   meneurDuMonde,
+  porteurOuQuIlSoit,
   porteurParId,
   actorIn,
+  aAgiCeRound,
 } from './monde/combatants';
 export { labelEmplacement, seatSlotsOf, type SeatOccupant } from './monde/seating';
 export { assoirALaPlace, ECRITURES_DES_PORTEURS, retraitOffert, type PatchDeZone } from './sceneEdit';
@@ -890,7 +892,11 @@ export { marchandEnVue, renvoiDeLArticle, type MarchandEnVue } from './marchandE
 export { prixDAchat } from './merchantFlow';
 export { bourseDeLaCompagnie, orDeLaPartie, refusDuMontant, totalDesBourses } from './bourseFlow';
 export { marcheEnVue, marcheSousLaSequence, partsDuGroupe, type MarcheEnVue, type PartDuGroupe } from './marcheEnVue';
-export { escaleEnVue, type CompositionAQuai } from './escaleEnVue';
+export {
+  avitaillementEnVue,
+  escaleEnVue,
+  type CompositionAQuai,
+} from './escaleEnVue';
 export { bordEnVue } from './bordEnVue';
 export { libreAuTerme } from './justiceFlow';
 export { echoppesDuLieu, objectifsDeLOffre } from './lieuFlow';

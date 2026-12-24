@@ -909,7 +909,7 @@ describe('Tourbillon — l’Évasion se joue à la Difficulté du gabarit (MDG 
   });
 });
 
-describe('Infestation de rats géants — Extermination des nuisibles Complexe (MDG 15 l.159-164)', () => {
+describe('Infestation de rats géants — Extermination des nuisibles Complexe (MDG 15 l.145)', () => {
   beforeEach(freshState);
 
   function driveDayCaptureExtermination(): CascadeStep | undefined {
@@ -978,7 +978,7 @@ describe('Infestation de rats géants — Extermination des nuisibles Complexe (
   });
 });
 
-describe('Infestation — les rats attaquent sur une étape d’Extermination à DR négatif (MDG 15 l.161-164, l.176-178)', () => {
+describe('Infestation — les rats attaquent sur une étape d’Extermination à DR négatif (MDG 15 l.145, l.149)', () => {
   beforeEach(freshState);
 
   /** La journée de mer RÉELLE sous l'Infestation `ligne` de la donnée (son op appliquée par son Flow) : le d100 de
@@ -1080,7 +1080,7 @@ describe('Infestation — les rats attaquent sur une étape d’Extermination à
     expect(etapesDAttaques(s)).toEqual([]);
   });
 
-  it('rats géants : une touche qui blesse expose à la fièvre du rongeur (MDG 15 l.164)', () => {
+  it('rats géants : une touche qui blesse expose à la fièvre du rongeur (MDG 15 l.145)', () => {
     journeeInfestee('infestation-de-rats-geants', (cible) => cible + 10);
     const coup = uneAttaquePerdue([20, 23]);
     expect(coup.hit && (coup.woundsLost ?? 0) > 0).toBe(true);
@@ -1090,7 +1090,7 @@ describe('Infestation — les rats attaquent sur une étape d’Extermination à
       .toEqual([['fievre-du-rongeur', ['soldat-de-test']]]);
   });
 
-  it('rats : une touche qui blesse n’expose à aucune maladie (MDG 15 l.178)', () => {
+  it('rats : une touche qui blesse n’expose à aucune maladie (MDG 15 l.149)', () => {
     journeeInfestee('infestation-de-rats', (cible) => cible + 10);
     const coup = uneAttaquePerdue([20, 23]);
     expect(coup.hit && (coup.woundsLost ?? 0) > 0).toBe(true);
@@ -1109,7 +1109,7 @@ describe('Infestation — les rats attaquent sur une étape d’Extermination à
     expect(ligneDe(pd.atkCompo!.difficultyParts, refDeRegle('taille-modificateurs-en-combat'))?.value).toBe(10);
   });
 
-  it('un membre de l’équipage tiré au sort sous l’attaque des rats : le dé `nombre` est porté par le monde, la série vise un Mousse (MDG 15 l.161 ; MDG 14 l.15)', () => {
+  it('un membre de l’équipage tiré au sort sous l’attaque des rats : le dé `nombre` est porté par le monde, la série vise un Mousse (MDG 15 l.145 ; MDG 14 l.15)', () => {
     const s = journeeInfestee('infestation-de-rats-geants', (cible) => cible + 10, 9);
     const [etape, ...autres] = etapesDAttaques(s);
     expect(autres).toEqual([]);
@@ -1122,7 +1122,7 @@ describe('Infestation — les rats attaquent sur une étape d’Extermination à
     expect(get().journal.filter((e) => e.sorte === 'sansObjet')).toEqual([]);
   });
 
-  it('le marqueur `assaillie` et `surDRNegatif` traversent une sauvegarde puis un chargement (MDG 15 l.161, l.176)', () => {
+  it('le marqueur `assaillie` et `surDRNegatif` traversent une sauvegarde puis un chargement (MDG 15 l.145, l.149)', () => {
     const ev = seaBoardEventById('infestation-de-rats-geants', get().catalogue)!;
     jouerFlowEntier(runFlow(get, set, ev.consequence!, ev.label));
     const { vessel } = get();
@@ -1146,7 +1146,7 @@ describe('Signal du port d’arrivée — phare (MDG 13 l.337) et clocher (MDG 1
     routes: [{ id: 'r1', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km, modes: ['mer'], voie: { id: 'maritime' }, seaHeading: 'est' }],
   });
 
-  /** Météo du jour posée par la météo imposée du navire (MDG 15 l.189), `visibilite` comprise. */
+  /** Météo du jour posée par la météo imposée du navire (MDG 15 l.153), `visibilite` comprise. */
   function freshLighthouseState(km = 1, signal: SignalDuPort = 'phare', visibilite = 'degage') {
     seedBattleRng(1);
     const [a, b] = tousLesHerosDeScenario(idsDeTest);
@@ -2402,7 +2402,8 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
     expect(get().lastUpkeepDay).toBe(0);
     expect(get().pendingShoreLeave).toBeNull();
     expect(porteur().wounds.current).toBe(blessures - 1);
-    expect(get().travelPlan?.sea?.tempsEnMer?.repriseApresEffet).toBe(get().gameTime);
+    expect(get().travelPlan?.sea?.tempsEnMer?.repriseApresEffet).toBe(debut + 7 * MINUTES_PER_DAY);
+    expect(get().gameTime).toBe(debut);
 
     imposerLesD100(5);
     stepCascade();
@@ -2718,7 +2719,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
       set({ party: get().party.map((h) => ({ ...h, items: rations(10) })), vessel: { ...get().vessel!, ...benign, provisions: cale({}) } });
       get().partirEnVoyage('r1', 'mer', { fast: true });
       driveFast();
-      draineEtapes(get, 200);
+      draineEtapes(get, 200, (etape) => (etape.kind === 'faim' ? 1 : undefined));
       expect(get().travelPlan).toBeNull();
       expect(sacs()).toEqual([10, 10, 10]);
       expect(get().party.map((h) => h.hunger?.days)).toEqual([7, 7, 7]);
@@ -3036,7 +3037,7 @@ describe('Cogue pirate (#327 A5.3) — l’op `navireHostile` PRÉSENTE les 3 ch
     runSeaDay(get, set);
   }
 
-  it('Langskip skaeling : aucune extorsion (MDG 15 l.150-151) — fuir ou combattre, jamais se soumettre', () => {
+  it('Langskip skaeling : aucune extorsion (MDG 15 l.142) — fuir ou combattre, jamais se soumettre', () => {
     forceHail('langskip-skaeling');
     const cur = get().pendingCascade!.participants[get().pendingCascade!.cursor];
     expect(cur.kind).toBe('merPiratesSommation');
@@ -3256,7 +3257,7 @@ describe('Événement de bord RACONTÉ → carte-parchemin (#371 LOT 4, non couv
   });
 
   /** La FOURCHETTE 48-80 de la table (`sea-events.json`) rend « Navigation ordinaire », rangée narrative
-   *  (MDG 15 l.201) — mesurée par la table du jour. */
+   *  (MDG 15 l.160) — mesurée par la table du jour. */
   it('dé posé à 60 (Humeur neutre) → l’entrée « Navigation ordinaire », et la journée ne raconte aucun incident', () => {
     const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0], { cadence: 'jourParJour' })!;
     set({ vessel: { ...get().vessel!, daysToEvent: 1 }, travelPlan: plan });
@@ -3353,7 +3354,7 @@ describe('services portuaires (#30)', () => {
   });
 });
 
-describe('#1652 — chaque événement lit SES paramètres en donnée (MDG 15 l.132-263)', () => {
+describe('#1652 — chaque événement lit SES paramètres en donnée (MDG 15 l.132-262)', () => {
   beforeEach(freshState);
 
   function jourForce(id: string): void {
@@ -3362,7 +3363,7 @@ describe('#1652 — chaque événement lit SES paramètres en donnée (MDG 15 l.
     runSeaDay(get, set);
   }
 
-  it('Bonne humeur : sa `consequence` fait bouger le Moral (MDG 15 l.220 « Gagnez 2d10 Moral »)', () => {
+  it('Bonne humeur : sa `consequence` fait bouger le Moral (MDG 15 l.167 « Gagnez 2d10 Moral »)', () => {
     const moral = (delta: object) => ({ kind: 'effet', effet: { type: 'ops', on: 'navire', ops: [{ op: 'jauge', jauge: { id: 'moral-d-equipage' }, delta }] } });
     expect(seaBoardEventById('bonne-humeur', get().catalogue)?.consequence).toEqual(moral({ sign: 1, dice: { n: 2, sides: 10 } }));
     poserLesEvenementsDeBord(get().catalogue['sea-events.json'].boardEvents.entries.map((e) => (e.id === 'bonne-humeur' ? { ...e, consequence: moral({ sign: 1, dice: { n: 0, sides: 10, plus: 4 } }) } : e)));
@@ -3422,7 +3423,7 @@ describe('Relâche à terre — #185 (choix joueur AVANT événement de port, MD
     expect(nombreDInscrits(get().vessel!)).toBe(15 - 7);
   });
 
-  it('relâche REFUSÉE : Fête de Manann perd son bonus d\'Humeur (MDG 15 l.260)', () => {
+  it('relâche REFUSÉE : Fête de Manann perd son bonus d\'Humeur (MDG 15 l.259)', () => {
     const drapeaux = get().flags;
     vivreAQuai('fete-de-manann', 4, false);
     expect(get().journal.filter((e) => e.sorte === 'sansObjet')).toEqual([{ sorte: 'sansObjet', nom: 'Fête de Manann', raison: { motif: 'evenementDePortEcarte', cause: 'relacheRefusee' } }]);
@@ -4078,7 +4079,7 @@ describe('Périls en mer — collision routée par la DONNÉE (#444, MDG 13 l.47
     poserLesEvenementsDeBord(get().catalogue['sea-events.json'].boardEvents.entries.map((e) => (e.id === 'collision-soudaine' ? { ...e, consequence } : e)));
   }
 
-  it('la Collision soudaine heurte un Rocher (MDG 15 l.181 « se heurte à un rocher »)', () => {
+  it('la Collision soudaine heurte un Rocher (MDG 15 l.151 « se heurte à un rocher »)', () => {
     expect(seaBoardEventById('collision-soudaine', get().catalogue)?.consequence).toEqual({ kind: 'effet', effet: { type: 'ops', on: 'navire', ops: [{ op: 'perilDeMer', collision: { id: 'rocher' } }] } });
   });
 
@@ -4652,7 +4653,7 @@ describe('Exposition en mer — une étape influençable par Test, une cascade p
     expect(get().pendingRest).toBeTruthy(); // la journée reprend jusqu'à la halte
   });
 
-  /** La traversée de `r1` jour par jour sous un froid glacial imposé (MDG 15 l.189), jouée comme le joueur, haltes et
+  /** La traversée de `r1` jour par jour sous un froid glacial imposé (MDG 15 l.153), jouée comme le joueur, haltes et
    *  nuits à bord comprises, jusqu'au bout du `jours`-ième jour d'Exposition : chaque héros échoue la première vague du
    *  jour et tient les suivantes. Rend le nombre de jours d'Exposition joués. */
   function joursGlaciaux(jours: number): number {
@@ -4719,6 +4720,7 @@ describe('Exposition en mer — une étape influençable par Test, une cascade p
   });
 
   it('sous ORDRES COMMANDÉS : aucune fenêtre d’Exposition — la journée va d’un trait jusqu’à la halte', () => {
+    set({ party: get().party.map((h) => ({ ...h, wounds: blessuresDeBase(200) })) });
     glacialDay();
     set({ travelPlan: { ...get().travelPlan!, orders: { cadence: 'commande' } } });
     continueSeaDayAfterCascade(get, set);
@@ -5385,7 +5387,8 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
   it('Ouragan nommé d’avance : la bande du coup à l’équipage (MDG 13 l.763) se joue dans le Test de l’événement, ouvert sous le jour en vol, que la pile rend ensuite à sa Progression', () => {
     seedBattleRng(1);
     setDesFixes(true);
-    set({ party: get().party.map((h) => ({ ...h, station: 'greement', skills: (h.skills ?? []).filter((s) => s.id !== 'voile') })) } as never);
+    // Un héros reste debout après l'Ouragan : le groupe demeure viable jusqu'à la halte. LDB 18 l.15
+    set({ party: get().party.map((h, i) => ({ ...h, ...(i === 0 ? { wounds: blessuresDeBase(200) } : {}), station: 'greement', skills: (h.skills ?? []).filter((s) => s.id !== 'voile') })) } as never);
     const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0], { cadence: 'jourParJour' })!;
     set({ travelPlan: { ...plan, sea: { ...plan.sea!, forcedEventId: 'ouragan' } } } as never);
     runSeaDay(get, set);
@@ -5521,7 +5524,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
 
   /** Ce que l'équipage de PJ devient au Test de l'événement du jour, avant sa Progression. */
   const CHUTES = {
-    'tous à 0 Blessure, À terre': (h: Combatant) => ({ ...h, wounds: { ...h.wounds, current: 0 } }),
+    'tous sauf un à 0 Blessure, À terre': (h: Combatant, i: number) => (i > 0 ? { ...h, wounds: { ...h.wounds, current: 0 } } : h),
     'un seul à 0 Blessure, les autres debout': (h: Combatant, i: number) => (i === 0 ? { ...h, wounds: { ...h.wounds, current: 0 } } : h),
   } as const;
   it('Ouragan NATUREL où l’équipage de PJ tombe à 0 Blessure, À terre, sans être hors de combat : il tient ses rôles, joue la Progression du jour, et l’Orientation suit (MDG 14 l.39, MDG 13 l.66, LDB 18 l.15)', () => {
@@ -5620,7 +5623,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
 
   it('Présage NOMMÉ d’avance (albatros, feu bleu ; réussi, raté) : le Test de Prière s’ouvre sous le jour en vol, puis le jour reprend, une seule Météo du jour, compteur retiré', () => {
     const prierManann = (x: CascadeStep) => !!x.stake && 'key' in x.stake && x.stake.key?.kind === 'mer-priere-manann';
-    // Signe de l'écart d'Humeur de Manann selon l'issue (`sea-events.json`, MDG 15 l.197-198, l.230-232).
+    // Signe de l'écart d'Humeur de Manann selon l'issue (`sea-events.json`, MDG 15 l.157, l.173).
     const signes = { 'presage-divin-albatros': { reussi: 0, rate: -1 }, 'presage-divin-feu-bleu': { reussi: 1, rate: 0 } } as const;
     for (const cadence of CADENCES) for (const [presage, signe] of Object.entries(signes)) for (const issue of ['reussi', 'rate'] as const) {
       const cas = `${cadence}, ${presage}, ${issue}`;
@@ -6307,7 +6310,7 @@ describe('l’événement de bord tombe le jour où son compteur arrive à zéro
   });
 });
 
-describe('Critiques maritimes de Bateau endommagé (MDG 15 l.152-153)', () => {
+describe('Critiques maritimes de Bateau endommagé (MDG 15 l.143)', () => {
   beforeEach(freshState);
   /** L'entrée de la voile improvisée installée : son Test étendu atteint. MDG 13 l.718 */
   const voileInstallee = (e: EntreeDuJournal): boolean => e.sorte === 'etendu' && e.test === 'voile' && !e.echoue && e.cumul >= e.cible;
@@ -6529,7 +6532,7 @@ describe('#5168 — la chronique du trajet en mer porte chaque journée, celle d
 
   it('jour par jour : une journée par jour de mer, la dernière au récit de l’arrivée, jusqu’au port', () => {
     // Départ la veille de l'hiver du calendrier de fixture, l'entretien et le Moral à jour à cette date. Le climat
-    // imposé au navire (MDG 15 l.189) tient la mer et la cale pleine nourrit le bord : ni Exposition, ni tempête, ni
+    // imposé au navire (MDG 15 l.153) tient la mer et la cale pleine nourrit le bord : ni Exposition, ni tempête, ni
     // faim qui retienne la traversée. Navigateur aguerri : #5168, MDG 13 l.331.
     const { debut } = CALENDRIER_DE_FIXTURE.hiver;
     const t = fromDate({ year: EPOCH_YEAR, mois: debut.month, day: debut.day, hour: 8, minute: 0 }, get().catalogue) - MINUTES_PER_DAY;

@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { emptyScene, type Scene, type WallClimb } from './scene';
 import { chuteSurEchecDEscalade, planClimb } from './climbMove';
 import { catalogueDeTest, livreDe, REGLES_DES_FLUX } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { brancherLeCatalogue, catalogueBranche } from '../../engine/policy';
 import { LIVRE_DE_SCENE, terrainDeTest } from './sceneCatalogue.testkit';
 import { terrainAbsent } from './terrain';
@@ -104,6 +105,9 @@ describe('planClimb', () => {
     if (plan?.kind !== 'test') throw new Error('attendu Test');
     expect(chuteSurEchecDEscalade(plan.escalade, -1, 44, undefined, cat)).toBeUndefined();
     expect(chuteSurEchecDEscalade(plan.escalade, -1, 44, undefined, avecDoubles)).toBe(plan.escalade.chute);
+    const doigts = catalogueDeTest({ ...livreDe(cat), 'traumas.json': [{ id: 'doigts-de-fixture', type: 'traumas', label: 'Doigts', amputation: true, effetCrb: { atteinte: 'doigts' }, desc: '', source: { book: 'livre-de-base', page: 180 } }] });
+    const grimpeur = combattantDeTest({ traumas: [{ uid: 'd', label: 'Doigts', traumaId: 'doigts-de-fixture', location: 'brasG', count: 2 }] });
+    expect([42, 43].map((de) => chuteSurEchecDEscalade(plan.escalade, -1, de, grimpeur, doigts))).toEqual([plan.escalade.chute, undefined]);
   });
 
   it('un enjeu absent du catalogue passé est refusé', () => {

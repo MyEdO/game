@@ -1,9 +1,9 @@
 /**
  * Se libérer d'Empêtré s'oppose aux seules sources qui tiennent encore. LDB 16 l.66 ; CRB 042 l.77 ; ZI 02 l.176-178 ; #7629
  */
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import {
   difficulteDeLEtat,
   echoirPionsLies,
@@ -14,10 +14,8 @@ import {
   tickDurations,
   type ModalitesDePose,
 } from '../../engine/conditions';
-import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import type { Combatant } from '../../engine/types';
-import { catalogueDuBanc, catalogueDuJeu5e } from '../banc.testkit';
-import type { Get } from '../flowTypes';
+import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { appliquerLaRecuperation, resolveRecoverTest } from './recover';
 
 const COEURS: [string, () => Catalogue, number][] = [['4e', () => catalogueDuBanc(), 2], ['5e', () => catalogueDuJeu5e(), 3]];
@@ -28,7 +26,8 @@ const EMPETRE: string = 'empetre';
 /** `drPourTrois` : les DR nets qui retirent trois pions. LDB 16 l.66 ; CRB 042 l.77 */
 describe.each(COEURS)('cœur %s', (_coeur, catalogue, drPourTrois) => {
   const cat = catalogue();
-  const get: Get = () => ({ catalogue: cat, forgerUnId: idsDeTest }) as ReturnType<Get>;
+  let banc: Banc;
+  beforeEach(() => { banc = ouvrirLeBanc({ catalogue: cat }); });
   const fort = (id: string, force: number, hors = false): Combatant => {
     const c = combattantDeTest({ id, label: id, kind: 'ennemi', dead: hors });
     c.characteristics = { ...c.characteristics, force };
@@ -43,7 +42,7 @@ describe.each(COEURS)('cœur %s', (_coeur, catalogue, drPourTrois) => {
   };
   const tenter = (c: Combatant, sources: Combatant[], netSL: number, success = true) => {
     const { entrave, struggleDamage } = affronter(c, ...sources);
-    appliquerLaRecuperation(get, c, 'empetre', { entrave, struggleDamage, success, netSL }, undefined);
+    appliquerLaRecuperation(banc.getState, banc.setState, c, 'empetre', { entrave, struggleDamage, success, netSL }, undefined);
   };
   const tenants = (c: Combatant) => c.conditions.flatMap((x) => (x.pionsLies ?? []).map((p) => p.entrave?.sourceId)).sort();
 
@@ -102,6 +101,7 @@ describe.each(COEURS)('cœur %s', (_coeur, catalogue, drPourTrois) => {
   it('un filet barbelé à côté d’une poigne : son seuil d’abord, l’échec ajoute un pion du filet, et l’un parti l’autre tient', () => {
     const ours = fort('ours', 70);
     const c = combattantDeTest({ id: 'p' });
+    c.wounds = blessuresDeBase(30);
     empetrer(c, 'gobelin', 1, { escapeThreshold: 3, entangleOnFail: true, struggleDamage: 9 });
     empetrer(c, 'ours', 1);
     const avant = c.wounds.current;

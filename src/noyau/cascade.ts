@@ -1802,12 +1802,13 @@ export function conduireLaSequenceSansSiege(get: Get, set: Set): void {
   reprendreLePilote(get, set, { ...p, piloteImmediat: { arret: 'tenues' } });
 }
 
-/** Pousse des étapes par `pousser` ; la séquence qu'elles OUVRENT, hors combat et hors de toute application, et qu'aucun
+/** Pousse des étapes par `pousser`, dont le rendu est le sien ; la séquence qu'elles OUVRENT, hors combat et hors de toute application, et qu'aucun
  *  siège ne tient se joue d'office (`conduireLaSequenceSansSiege`). MyEdO/game#6612 */
-export function ouvrirAuSlotLibre(get: Get, set: Set, pousser: () => void): void {
+export function ouvrirAuSlotLibre<T>(get: Get, set: Set, pousser: () => T): T {
   const ouvre = !get().battle && !get().pendingCascade && idDeLEtapeEnValidation() === null;
-  pousser();
+  const rendu = pousser();
   if (ouvre) conduireLaSequenceSansSiege(get, set);
+  return rendu;
 }
 
 /** LA REPRISE PARTAGÉE de la pile (#942 L1, #4006) : hors combat et slot libre, la tête de `suspendedCascades`
@@ -2525,8 +2526,9 @@ export function finalizeCascade(get: Get, set: Set): PendingCascade | null {
  * par-dessus la séquence ouverte ou étendue ; hors combat, la reprise partagée (`reprendreLaPile`) rend ensuite le
  * slot à la tête de pile s'il est libre. À la clôture de cette séquence, CE pilote reprend depuis le curseur
  * (`resumeSuspendedCascade`) et le dénouement de la séquence (`dispatchCascadeDone`) joue la clôture de
- * l'appelant. Sans `ctx`, rien n'est parqué : un combat ouvert arrête la boucle, une ouverture ou un append ne
- * l'arrête pas. Lancé en combat, ni l'un ni l'autre ne l'arrête. Un geste hors cascade qu'une étape ouvre l'arrête,
+ * l'appelant. `finSurArret` seul, sans `ctx`, la fait parquer de même devant une séquence ouverte ou étendue. Sans
+ * l'un ni l'autre, rien n'est parqué : une ouverture ou un append n'arrête pas la boucle. Sans `ctx`, un combat ouvert
+ * l'arrête. Lancé en combat, ni l'un ni l'autre ne l'arrête. Un geste hors cascade qu'une étape ouvre l'arrête,
  * avec ou sans `ctx`, en combat comme hors combat : la séquence se confie à sa fermeture, qui la rend à CE pilote
  * (`reprendreLePilote`).
  *
@@ -2709,8 +2711,8 @@ function piloteImmediat(
     }
     // La séquence ouverte ou étendue par l'applier passe avant la suite du pilote. La reprise partagée
     // lui rend le slot s'il est libre ; à sa clôture, le pilote reprend au curseur qu'il a parqué.
-    if (ctx && !combatALEntree && r.aOuvertOuEtendu) {
-      parquerAuRang(r.rangDeParcage, parquee(i + 1, ctx.title));
+    if ((ctx || finSurArret) && !combatALEntree && r.aOuvertOuEtendu) {
+      parquerAuRang(r.rangDeParcage, parquee(i + 1, ctx?.title ?? ''));
       conduireLaSequenceSansSiege(get, set);
       reprendreLaPile(get, set);
       return undefined;

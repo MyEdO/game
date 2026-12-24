@@ -1110,7 +1110,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
         const jet = acteur && jetDuDe(s, slot, acteur, p);
         if (!acteur || !jet) return [];
         const { won, sl } = spec.outcome(slot, s);
-        return [{ verbe: 'issueDuTest' as const, actorId: acteur.id, reussi: won, sl, jet }, ...issueDecideeDe(acteur.id, slot)];
+        return [{ verbe: 'issueDuTest' as const, actorId: acteur.id, reussi: won, sl, jet: structuredClone(jet) }, ...issueDecideeDe(acteur.id, slot)]; // #2097
       });
     },
     // OÙ vit le dé de ce slot (LDB 17 l.68 : « vous choisissez le résultat ») : l'ACCESSEUR, point.

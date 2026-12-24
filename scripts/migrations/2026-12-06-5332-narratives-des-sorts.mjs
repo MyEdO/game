@@ -15,7 +15,8 @@
  *
  * GARDE D'ENTRÉE : un fichier hors de son formatage (`serializeDataset`), ou un Sort qui n'est ni à sa forme d'avant
  * (empreinte) ni à celle d'après : ARRÊT nominatif (exit 1), AUCUNE écriture. Un Sort retiré du corpus depuis : rien à
- * migrer (#3080). Un Sort qui adresse sa prose (`descRef`, #7554) n'a pas de `desc` à comparer.
+ * migrer (#3080). Un Sort qui adresse sa prose (`descRef`, #7554) n'a pas de `desc` à comparer, sa variante
+ * non plus.
  * IDEMPOTENT : un Sort déjà à sa forme d'après est laissé intact ; rejouée sur l'arbre migré, 0 geste, rien ne s'écrit.
  *
  * MÊME CLASSE hors des Sorts : les Chansons de marin (`src/data/sea-shanties.json`) perdent leur champ `note`, une glose
@@ -39,6 +40,11 @@ const ENTREE = fileURLToPath(new URL('./entrees/2026-12-06-5332-narratives-des-s
 const empreinte = (s, cles) =>
   createHash('sha256').update(JSON.stringify(cles.map((k) => s[k] ?? null))).digest('hex').slice(0, 16);
 
+/** La valeur `v` d'un champ, sans la prose des variantes que `porte`, la valeur au corpus, adresse au livre. */
+const sansProseAdressee = (v, porte) => (Array.isArray(v) && Array.isArray(porte)
+  ? v.map((x, i) => (porte[i]?.descRef === undefined ? x : { ...x, desc: undefined, descRef: undefined }))
+  : v ?? null);
+
 const brut = readFileSync(CIBLE, 'utf8');
 const doc = JSON.parse(brut);
 const decisions = JSON.parse(readFileSync(ENTREE, 'utf8'));
@@ -49,7 +55,7 @@ for (const { id, avant, apres } of decisions) {
   const s = doc.find((e) => e.id === id);
   if (!s) continue;
   const cles = Object.keys(apres).filter((k) => k !== 'desc' || s.descRef === undefined);
-  if (cles.every((k) => isDeepStrictEqual(s[k] ?? null, apres[k]))) continue;
+  if (cles.every((k) => isDeepStrictEqual(sansProseAdressee(s[k], s[k]), sansProseAdressee(apres[k], s[k])))) continue;
   if (empreinte(s, cles) !== avant) { arrets.push(`${id} : ni la forme d'avant ni celle d'après`); continue; }
   for (const k of cles) if (apres[k] === null) delete s[k]; else s[k] = apres[k];
   gestes += 1;

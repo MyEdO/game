@@ -9,8 +9,8 @@ const PROFIL = {
   id: idDeFixture('creature', 'profil-de-la-fixture-5962'), type: 'creatures', label: 'Profil de la fixture', source: { book: 'livre-de-base', page: 1 },
   title: null, folder: null, char: { B: 10 }, skills: [], talents: [], trappings: [], spells: [], appearance: { species: 'humain' }, sansRecolte: 'Créature de banc.',
 };
-const fautes = (traits: unknown[], optionals: unknown[]): string[] => {
-  const r = parserSousCatalogue(schema, [{ ...PROFIL, traits, optionals }], catalogueDuProcessus());
+const fautes = (traits: unknown[], optionals: unknown[], over: object = {}): string[] => {
+  const r = parserSousCatalogue(schema, [{ ...PROFIL, traits, optionals, ...over }], catalogueDuProcessus());
   return r.success ? [] : r.error.issues.map((i) => `${i.path.join('.')} ${i.message}`);
 };
 
@@ -23,5 +23,19 @@ describe('creatures.json — un Trait au profil ou en Facultatif', () => {
   it('accepte le même id à un autre argument, à une autre valeur ou à une autre fourchette', () => {
     expect(fautes([{ id: 'armure', value: 1 }, { id: 'taille', arg: 'petite' }, { id: 'peur', plage: { min: 1, max: 2 } }],
       [{ id: 'armure', value: 2 }, { id: 'taille', arg: 'moyenne' }, { id: 'peur', plage: { min: 2, max: 3 } }])).toEqual([]);
+  });
+});
+
+describe('creatures.json — la Résistance à la Magie exclut les lanceurs sous le cœur 5e (CRB 115 l.174 ; CRB 021 l.394)', () => {
+  const CRB = { source: { book: 'core-rulebook-5e', page: 1 } };
+  const lanceur = { skills: [{ id: 'focalisation', value: 40 }] };
+  const refus = [expect.stringMatching(/^0\.(traits|talents) .*« resistance-a-la-magie » exclut « focalisation »/)];
+  it('refuse la créature du CRB qui la porte et focalise, par le Trait comme par le Talent', () => {
+    expect(fautes([{ id: 'resistance-a-la-magie' }], [], { ...CRB, ...lanceur })).toEqual(refus);
+    expect(fautes([], [], { ...CRB, ...lanceur, talents: [{ id: 'resistance-a-la-magie' }] })).toEqual(refus);
+  });
+  it('laisse la même au livre 4e, et le porteur du CRB qui ne lance rien', () => {
+    expect(fautes([{ id: 'resistance-a-la-magie', value: 1 }], [], lanceur)).toEqual([]);
+    expect(fautes([{ id: 'resistance-a-la-magie' }], [], CRB)).toEqual([]);
   });
 });

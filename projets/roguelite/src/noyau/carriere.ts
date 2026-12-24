@@ -28,6 +28,7 @@ import {
   findCreatureById,
   findSpellById,
   entreeDe,
+  type EntreeDuDataset,
   ligneDuHeros,
   refLabel,
   spells,
@@ -191,12 +192,21 @@ export function effetEnCombat(
 
 /** Les Compétences qu'un combat automatique teste. */
 export const COMPETENCES_DU_COMBAT = new Set(['corps-a-corps', 'projectiles', 'esquive', 'calme', 'resistance', 'focalisation', 'priere', 'athletisme', 'intimidation']);
+type CapacitesDUnTalent = NonNullable<EntreeDuDataset<'talents'>['combat']>;
+/** Les capacités d'un Talent qui ne jouent que hors du combat : métier, Statut, revenus, études, commerce et équipage. */
+const CAPACITES_HORS_DU_COMBAT: ReadonlySet<string> = new Set([
+  'augmentationsA', 'aupresDUnEchelonSuperieur', 'bargainBonus', 'compteDoubleDansLEquipage', 'concoction', 'dosesEnPlus',
+  'doubleLeProgresEtendu', 'echelonAuDessusSauf', 'entreeEnCarriere', 'relanceAdverseSurDouble', 'revenus',
+] satisfies (keyof CapacitesDUnTalent)[]);
+/** L'une des capacités `capacites`, par prise comprises, joue-t-elle en combat ? */
+const agitEnCombat = ({ parPrise = [], ...capacites }: CapacitesDUnTalent): boolean =>
+  [capacites, ...parPrise].some((c) => Object.keys(c).some((cle) => !CAPACITES_HORS_DU_COMBAT.has(cle)));
 /** Le Talent agit-il dans un combat automatique, sous le catalogue de la partie `cat` : effet de combat, passif, effets,
  *  trait conféré, domaine ou voie de lanceur, ou bonus non manuel à un Test qu'un combat lance (`talents.json`) ? */
 export function talentDeCombat(id: string, cat: Catalogue): boolean {
   const t = entreeDe('talents', id, cat);
   if (!t) return false;
-  if (t.combat || t.passive || t.effects || t.confereTrait || t.grantsArcaneDomain) return true;
+  if ((t.combat && agitEnCombat(t.combat)) || t.passive || t.effects || t.confereTrait || t.grantsArcaneDomain) return true;
   return (t.test?.matches ?? []).some((m) => !('manual' in m && m.manual) && 'skill' in m && !!m.skill && COMPETENCES_DU_COMBAT.has(m.skill.id));
 }
 

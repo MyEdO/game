@@ -9,7 +9,7 @@ export const file = 'voies-de-deplacement.json';
 export const famille = 'entite';
 
 /** Le flux de voyage qui joue une voie. */
-export const procedureDeVoieSchema = enumNomme({ route: 'Voyage par la route', fleuve: 'Navigation fluviale', mer: 'Navigation maritime' });
+export const procedureDeVoieSchema = enumNomme({ route: 'Voyage par la route', fleuve: 'Navigation fluviale', mer: 'Navigation maritime', air: 'Navigation aérienne' });
 
 const doc = document(
   'voies-de-deplacement',

@@ -125,6 +125,18 @@ it('une bande qui mêle plusieurs Tests dit sous chaque portrait ce que joue sa 
   expect([...page.querySelectorAll('#jet .lanceur > span > i .suite')].map((i) => i.textContent)).toEqual([' : à l’aube, à midi']);
 });
 
+it('le Test que passe un navire porte son nom, sans visage : à sa case parmi d’autres, et au camp du jet seul (MyEdO/game#7160)', () => {
+  const page = document.createElement('div');
+  const navire = { ...jet, id: 'rangee/1', qui: null, combattant: null, libelle: 'Endurance', porteur: 'Cogue' };
+  const mira = { ...jet, id: 'rangee/0', combattant: 'mira', libelle: 'Orientation' };
+  page.innerHTML = decisionEnScene({ 'fenetre.titre': [ligne('titre', 'Journée en mer')], 'fenetre.corps': [mira, navire], 'fenetre.gestes': [bouton('lancer', 'Lancer', { type: 'jetLancer', args: ['cascade'] })] }, dessins, { disposition: 'cascade/epreuve' });
+  const cases = [...page.querySelectorAll('#jet .lanceur')];
+  expect(cases.map((l) => l.querySelector(':scope > span > i')?.textContent)).toEqual(['Orientation', 'Cogue · Endurance']);
+  expect(cases[1]!.querySelector('.portrait')).toBeNull();
+  page.innerHTML = decisionEnScene({ 'fenetre.titre': [ligne('titre', 'Journée en mer')], 'fenetre.corps': [{ ...navire, id: 'jet/navire' }] }, dessins, { disposition: 'cascade/epreuve' });
+  expect([page.querySelector('#jet')!.textContent.includes('Cogue'), page.querySelector('#jet .portrait')]).toEqual([true, null]);
+});
+
 it('une ligne d’un héros que son nom dit déjà ne se répète pas (MyEdO/game#7160)', () => {
   const page = document.createElement('div');
   const equipage = { type: 'entite' as const, id: 'page', ton: 'neutre' as const, nom: 'Désertion : 16 ou moins (4d100)', elements: [ligne('sous', 'Désertion : 16 ou moins')] };

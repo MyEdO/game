@@ -54,7 +54,7 @@ import type { RegleOptionnelleId } from './policy';
 import type { HealMode } from './healing';
 import type { ReserveVariee } from './talentEffects';
 import type { CibleDAugmentation } from './advancement';
-import type { RefDesignee } from '../data/schemas/grammaire/ref';
+import type { RefDesignee, RefTypee } from '../data/schemas/grammaire/ref';
 import type { PreparationId } from '../data/schemas/grammaire/valeurs';
 import type { Coeur } from './modeleDeProgression';
 import type { Geole, Gravite } from '../data/schemas/grammaire/justice';
@@ -485,10 +485,13 @@ export type RaisonDuRefus =
   | { motif: 'jetFerme'; fermeture: FermetureDuJet }
   | { motif: 'caracteristiqueInexistante' | 'tableEpuisee' | 'pxInsuffisants' | 'talentMax' | 'unknownSkill' | 'unknownLevel'
       | 'sameLevel' | 'descenteFermee' | 'levelNotCompleted' | 'jumpNeedsGm' | 'especeFermee' | 'niveauFerme' | 'newCareerFirstLevel' }
+  | { motif: 'incompatible'; avec: RefTypee<'talent' | 'trait' | 'skill'> }
   | { motif: 'carriereAProlonger'; carriere: { id: string }; niveau: number }
+  | { motif: 'parcoursSansTalent'; talent: { id: string } }
   | { motif: 'interditALEspece' | 'notCovered' | 'alreadyDesignated' | 'takenByOther' | 'darkOnlyOne' | 'darkNeedsNormal' }
   | { motif: 'domainCap'; cap: number }
   | { motif: 'prevDomain'; domain: { id: string }; advances: number; known: number; seuils: { augmentations: number; sorts: number } }
+  | { motif: 'protectionInterdite'; qui: NomDeDonnee; carriere: { id: string } }
   | { motif: 'campSansCompagnie' | 'groupeEngage' }
   | { motif: 'sansBienDePrix' }
   | { motif: 'reserveInsuffisante'; qui: NomDeDonnee; reserve: ReserveVariee; n: number; stock: number }
@@ -563,7 +566,9 @@ export type RaisonDuRefus =
       | 'noArmourToRepair' | 'armourNotTarget'
       | 'noSpellToMemorize' | 'spellNotTarget' | 'aucunAnimalADresser' | 'aucunFamilierAAmeliorer' | 'aucunObjetAEcouler' | 'depotRestreint' | 'depositPurseKo' | 'bankTierKo'
       | 'mecenatDepotKo' | 'faveurNonDue' | 'fermeAuxDetenus' | 'repondDUnDelit' | 'tuteurAbsentDeLaGeole' | 'carriereHorsDeLaGeole' | 'sansAmende'; qui: NomDeDonnee }
+  | { motif: 'possessionRequiseManquante'; qui: NomDeDonnee; objets: readonly { id: string }[] }
   | { motif: 'sansOutils' | 'sansAtelier'; qui: NomDeDonnee; metier: RefDesignee }
+  | { motif: 'ouvrageHorsDuTalent'; qui: NomDeDonnee; talent: { id: string } }
   | { motif: 'metierHorsDeLOuvrage'; qui: NomDeDonnee; objet: { id: string }; metiers: RefDesignee[] }
   | { motif: 'composantManquant'; qui: NomDeDonnee; objet: { id: string }; creatures: string[]; unites: number }
   | { motif: 'choixAFaire'; choix: 'ouvrage' | 'capacite' | 'batiment' | 'contact' | 'dieu' | 'benediction' | 'etablissement' | 'possession' | 'creancier'
@@ -596,6 +601,7 @@ export type RaisonDuRefus =
   | { motif: 'rituelBeteSansHarmonie'; animal: NomDeDonnee; qui: NomDeDonnee }
   | { motif: 'rituelNonAppris' | 'rituelNoFormula' | 'rituelNonJouable' | 'rituelEnCombat' | 'sortHorsCommande'; sort: { id: string } }
   | { motif: 'composantTropCher'; sort: { id: string }; cout: Money }
+  | { motif: 'composantRequis'; qui: NomDeDonnee; sort: { id: string } }
   | { motif: 'objetHorsDesHeros' | 'rienATransferer' | 'aucunPorteurColocalise' | 'quantiteNulle' | 'transfertNonRetenu' }
   | { motif: 'ciblePleine'; porteur: NomDeDonnee }
   | { motif: 'paiementEnObjetsRefuse'; objet: NomDeDonnee; n: number; stock: number }
@@ -717,7 +723,7 @@ export type RaisonDuRefus =
   | { motif: 'pasDuVin' | 'vinEvalue'; offre: NomDeDonnee }
   | { motif: 'lotMinimal'; min: number }
   | { motif: 'bourseSousPlancher'; plancher: Money }
-  | { motif: 'bradageRefuse' | 'dumpRefused' | 'cargaisonIllicite'; cargaison: { id: string } }
+  | { motif: 'bradageRefuse' | 'dumpRefused' | 'carburantHorsVente' | 'cargaisonIllicite'; cargaison: { id: string } }
   | { motif: 'venteAuLieuDAchat' | 'venteSansAcheteur'; cargaison: { id: string }; jour: number }
   | { motif: 'milieuDejaCherche' }
   | { motif: 'roleSansSolde' | 'aucunABord' | 'roleHorsDuProfil'; role: { id: string } }
@@ -729,6 +735,8 @@ export type RaisonDuRefus =
   | { motif: 'aucunNavireEnEtat' | 'immobile' | 'navireSansCoque' | 'hullIntact' | 'hullClean' | 'sansReparateurEnMer' | 'sansCaleSeche'
       | 'reparationEnCours' | 'upgradeNotFound' | 'paieHorsBourse' }
   | { motif: 'caleSurchargee'; pct: number }
+  | { motif: 'equipageSousLeMinimum'; n: number; minimum: number }
+  | { motif: 'autonomieTropCourte'; distance: number; autonomie: number }
   | { motif: 'upgradeIsTrait' | 'upgradeNoPrice' | 'upgradeEmbedded' | 'upgradeNeedsShipyard'; amelioration: { id: string } }
   | { motif: 'partieDejaEnCours' | 'equipeContreLaSalle' | 'aucunCompagnon' | 'personneDansLaSalle' | 'abandonEntreDeuxManches' }
   | { motif: 'challengerAbsent' | 'adversaireAbsent' | 'equipeSansCoequipier' | 'coequipierHorsEquipe'; jeu: { id: string } }
@@ -748,7 +756,7 @@ export type RaisonDuRefus =
       | 'surincantationEpuisee' | 'horsCranDOption' | 'sortNonLance' | 'aucunJetADecliner' | 'tousLesJetsFaits' }
   | { motif: 'conditionDOptionNonTenue'; condition: Condition }
   | { motif: 'poseEnDouble'; pose: 'zone' | 'chain' }
-  | { motif: 'bandagesConditionDeLaDexterite' | 'fournitureSansEffet' | 'fournitureHorsContact' | 'soigneurEnCombat' | 'depecageEnCombat' }
+  | { motif: 'bandagesConditionDeLaDexterite' | 'fournitureSansEffet' | 'fournitureHorsContact' | 'soigneurEnCombat' | 'depecageEnCombat' | 'usageHorsCombat' }
   | { motif: 'consommableSansEffet'; qui: NomDeDonnee; objet: NomDeDonnee }
   | { motif: 'doseDejaPrise'; qui: NomDeDonnee; objet: NomDeDonnee; periode: PeriodeDeDose }
   | { motif: 'objetNonPorte'; qui: NomDeDonnee; objet: NomDeDonnee }
@@ -961,11 +969,11 @@ export type Piste =
 /** L'entrée de la piste `piste`. */
 export const entreeDePiste = (piste: Piste): EntreeDuJournal => ({ sorte: 'piste', piste });
 
-/** Le moyen d'un départ en voyage : un mode de voyage, à son allure en selle ; ou un navire, sur le fleuve, ou en mer, `jours`
+/** Le moyen d'un départ en voyage : un mode de voyage, à son allure en selle ; ou un navire, sur le fleuve, en vol, ou en mer, `jours`
  *  la durée d'une traversée rapide. MDG 15 l.21-37 */
 export type MoyenDuDepart =
   | { mode: TravelMode; allure?: Allure }
-  | { navire: Designe; eaux: Extract<ProcedureDeVoie, 'fleuve'> }
+  | { navire: Designe; eaux: Extract<ProcedureDeVoie, 'fleuve' | 'air'> }
   | { navire: Designe; eaux: Extract<ProcedureDeVoie, 'mer'>; jours?: number };
 
 /** Un jalon de flux, par flux et moment fermés ; lieux, navires, armées, joueurs et rescapés désignés, une Scène de bataille
@@ -984,7 +992,7 @@ export type JalonDeFlux =
   /** LDB 51 l.215 */
   | { flux: 'voyage'; moment: 'retard' }
   | { flux: 'voyage'; moment: 'interruption'; vers: Designe; rapide?: true }
-  | { flux: 'voyage'; moment: 'arrivee'; lieu: Designe; eaux?: Extract<ProcedureDeVoie, 'fleuve'> }
+  | { flux: 'voyage'; moment: 'arrivee'; lieu: Designe; eaux?: Extract<ProcedureDeVoie, 'fleuve' | 'air'> }
   | { flux: 'voyage'; moment: 'arrivee'; lieu: Designe; eaux: Extract<ProcedureDeVoie, 'mer'>; jours?: number }
   | { flux: 'voyage'; moment: 'naufrage' }
   | { flux: 'naufrage'; moment: 'ouverture' }
@@ -1036,13 +1044,13 @@ type EffetsDeLaResolution =
 export type CompteDeFlux =
   /** Les points de Mouvement `m` que l'équipage gagne pour la journée. MDG 13 l.95-107 */
   | { flux: 'voyage'; quoi: 'rythmeForce'; m: number }
-  /** Les `minutes` de travaux qui passent. MDG 13 l.643 ; MDG 15 l.255 ; MSRC 7 l.128 */
+  /** Les `minutes` de travaux qui passent. MDG 13 l.643 ; MDG 15 l.254 ; MSRC 7 l.128 */
   | { flux: 'voyage'; quoi: 'travaux'; minutes: number }
   /** Le bonus au prochain Test que valent à `par` ses échecs à apprendre `talent`. LDB 23 l.72 */
   | { flux: 'interlude'; quoi: 'apprentissageRate'; par: Designe; talent: RefDesignee; bonus: number }
   /** Les points de pourcentage que la recherche de `par` ajoute aux Tests de Disponibilité. LDB 59 l.50 */
   | { flux: 'marche'; quoi: 'disponibilite'; par: Designe; pct: number }
-  /** L'altération du marché d'un port (`alterLeMarche`). MDG 15 l.253, l.256, l.259, l.263 */
+  /** L'altération du marché d'un port (`alterLeMarche`). MDG 15 l.252, l.255, l.258, l.262 */
   | { flux: 'marche'; quoi: 'penurie' | 'saturation'; port: Designe }
   | { flux: 'marche'; quoi: 'offre'; cargaison: CodexTarget; enc: number; remisePct: number }
   | { flux: 'marche'; quoi: 'demande'; cargaison: CodexTarget; port: Designe; delta: number; jours: number }
@@ -1051,7 +1059,7 @@ export type CompteDeFlux =
   /** L'Avantage de fin de Round du `camp` le plus nombreux, `pris` à l'autre réserve ou gagné ; `reserves`, après lui.
    *  AA 11 l.44 */
   | { flux: 'combat'; quoi: 'domination'; camp: AdvantageCamp; pris: boolean; reserves: Readonly<AdvantagePools> }
-  /** Les marins de `navire` encore en réserve après une vague d'abordage. MDG 15 l.150, l.171 */
+  /** Les marins de `navire` encore en réserve après une vague d'abordage. MDG 15 l.142, l.148 */
   | { flux: 'combat'; quoi: 'reserveDAbordage'; navire: Designe; restant: number }
   /** Le Round où le groupe inflige `degats` à `porte`, à qui il en reste `reste` ; 0, elle cède. EDO 11 l.89-95 */
   | { flux: 'enfoncement'; porte: PlayerText; degats: number; reste: number }

@@ -58,7 +58,7 @@ function construireScene(cat: Catalogue): Scene {
     upgrades: [{ id: 'nid-de-pie' }],
   };
 
-  /** La coque ADVERSE et son équipage. MDG 15 l.171 ; MDG 14 l.128. Valeur d'adaptation : deux pirates à bord. */
+  /** La coque ADVERSE et son équipage. MDG 15 l.148 ; MDG 14 l.128. Valeur d'adaptation : deux pirates à bord. */
   const coguePirate: SceneEntity = {
     id: 'cogue-pirate', kind: 'personnage', vehicule: { id: 'cogue' }, pos: { x: 16, y: 6 }, facing: 'O',
     label: 'La cogue pirate', crewIds: ['pirate-1', 'pirate-2'],

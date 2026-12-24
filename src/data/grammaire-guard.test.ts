@@ -357,6 +357,7 @@ describe('formes re-tapées et portes étendues — stock nominatif daté, DÉCR
       'src/data/schemas/grammaire/poursuite.ts:obstacleSchema|skill',
       'src/data/schemas/grammaire/poursuite.ts:voieSchema|skill',
       'src/data/schemas/grammaire/reference.ts:jokerDeDotationSchema|wildcard',
+      'src/data/schemas/grammaire/valeurs.ts:augmentationsAPrixFixeSchema|skill',
       'src/data/schemas/grammaire/valeurs.ts:voieDObstacleSchema|skill',
     ]);
     const auStock = dansLaGrammaire.filter((cle) => cle in GRAMMAIRE_STOCK);

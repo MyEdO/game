@@ -20,6 +20,7 @@ import { estUneAgglomeration } from '../engine/croissances';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { couvreSaNote, logementDuLieu, logerLaCompagnieASonLieu, noteDuJour } from './lieuDeLaReserve';
 import { revenusAPrendre, testDeGain } from './verdictsDInterlude';
+import { contexteDuJet } from '../engine/tests';
 import { composeRollLabel, idDansLaSequence, monoStep, openSequence } from './rollSeam';
 import { cloturer, MAIN_RENDUE } from './combatEffects';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -103,7 +104,7 @@ function payerLaSemaineDue(get: Get, set: Set, id: IdDeCompagnie): void {
     const step = gain && monoStep({
       id: `${idDansLaSequence(get, REVENUS_DU_TRAVAIL, 'test')}-${h.id}`, kind: REVENUS_DU_TRAVAIL, actor: h, label: composeRollLabel(h, gain.revenus.label, gain.test, cat), difficulty: gain.difficulty,
       stake: stakeRef('activite', gain.revenus.id, undefined, cat),
-      ligne: { test: gain.test, surLaCible: gain.mods },
+      ligne: { test: gain.test, surLaCible: gain.mods }, ...contexteDuJet(gain),
       meta: source ? { activite: gain.revenus.id, sourceDeRevenu: source.id } : { activite: gain.revenus.id },
     }, cat);
     return step ? [{ step, titre: gain.revenus.label }] : [];
@@ -141,7 +142,8 @@ export const TABLES = {
       const def = garanti(activityById(String(step.meta?.activite), cat), String(step.meta?.activite), 'Activité de Revenus');
       const bande = garanti(matchOutcomes(def, { issue: issueDeTest(step.result, { requis: 0 }, cat), roll: step.result.roll ?? null }, cat).find((b) => b.payoutPct != null), def.id, 'bande d’issue des Revenus');
       const source = sourceDuHeros(get(), hero.id, step.meta?.sourceDeRevenu === undefined ? undefined : String(step.meta.sourceDeRevenu));
-      const revenus = revenusAPrendre(get(), hero, garanti(bande.payoutPct, def.id, 'part des Revenus'), source?.statut, source?.id);
+      const revenus = revenusAPrendre(get(), hero, garanti(bande.payoutPct, def.id, 'part des Revenus'),
+        source ? { statut: source.statut, sourceId: source.id } : { gain: { carriere: hero.career, reussi: step.result.success } });
       const insert: BuiltCascadeStep[] = [];
       return { applique: prendreLeGain(get, set, hero, revenus, 'bourse', (etape) => insert.push(etape)), insert };
     },

@@ -47,7 +47,7 @@ describe('la fin d’un effet à la frontière de Round précède les États qu�
   it('C2 : un effet qui dure jusqu’à la fin du Turn de son porteur dit sa fin à ce Turn (CRB 021 l.63)', () => {
     const c = combattantDeTest({ id: 'c', label: 'C' });
     c.activeEffects = [{ label: 'Battu (fixture)', bonus: 0, duration: { scale: 'tours', par: 'c', left: 1 } }];
-    expect(ecoulerLeTourDe(c, 'c', 'tour', cat).journal).toEqual([FIN(c, 'Battu (fixture)')]);
+    expect(ecoulerLeTourDe(c, 'c', 'fin', cat).journal).toEqual([FIN(c, 'Battu (fixture)')]);
   });
 });
 

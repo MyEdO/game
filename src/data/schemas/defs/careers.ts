@@ -56,6 +56,8 @@ const doc = document(
     mutationALEntreeDeNiveau: mutationALEntreeDeNiveauSchema.optional(),
     /** LSS 50 l.29 */
     sansDevoirsDuPouvoir: ref('regleOptionnelle').optional(),
+    /** DPG 20 l.231-237 */
+    sansProtection: ref('regleOptionnelle').optional(),
     /** MSRC 17 l.303 */
     ascension: z.literal(true).optional(),
     /** Ce qui précède les Revenus que le héros tire de sa carrière, joué l'Activité acceptée (`prendreApresLeTirage`).
@@ -66,6 +68,8 @@ const doc = document(
     suiteDesRevenus: sceneFlowSchema.optional(),
     /** HEPG 35 l.23 */
     seuilsDesDomaines: seuilsDesDomainesSchema.optional(),
+    /** CRB 021 l.460 */
+    mendicite: z.literal(true).optional(),
     /** DSLF 094 l.7 */
     enGeole: z.literal(true).optional(),
   },
@@ -90,6 +94,7 @@ const doc = document(
       hint: 'Présente : chaque niveau de la carrière atteint pour la première fois ouvre un dé de cette chance ; s’il réussit, le porteur subit une mutation, sa table physique prise à la colonne nommée',
     },
     sansDevoirsDuPouvoir: { label: 'Dispense des devoirs du rang', hint: 'Présente : sous cette règle optionnelle, qui suit la carrière ne perd pas de niveau pour avoir négligé ses Revenus pendant un interlude' },
+    sansProtection: { label: 'Ni armure ni bouclier', hint: 'Présent : sous cette règle optionnelle, qui a pris un jour cette carrière ne porte plus ni armure ni bouclier, même passé à une autre' },
     ascension: {
       label: 'Ascension vers le pouvoir',
       hint: 'Présente : monter à un niveau supérieur de la carrière exige une offrande au niveau courant, un recrutement dans sa compagnie ou un lieu qu’elle prend, sous la règle optionnelle « Ascension vers le pouvoir »',
@@ -97,6 +102,7 @@ const doc = document(
     avantLesRevenus: { label: 'Avant les Revenus', hint: 'Présent : ce que joue le héros avant de prendre ses Revenus de cette carrière, et qui pèse sur eux' },
     suiteDesRevenus: { label: 'Suite des Revenus', hint: 'Présent : ce que joue le héros après avoir pris ses Revenus de cette carrière' },
     seuilsDesDomaines: { label: 'Seuils d’un Domaine de plus', hint: 'Présents : ce que le dernier Domaine tenu exige avant un autre, à la place des seuils de l’espèce' },
+    mendicite: { label: 'Vit de mendicité', hint: 'Présente : le Test de gain de cette carrière se passe en mendiant' },
     enGeole: { label: 'Pratiquée en prison', hint: 'Présente : un détenu peut prendre cette carrière, et trouver parmi ses codétenus un tuteur pour ses Compétences et ses Talents' },
   },
   {
@@ -105,6 +111,7 @@ const doc = document(
   },
   {
     exiges: ['desc', 'source'],
+    variantes: ['descRef', 'source'],
     affinerEntree: (entree) =>
       affinerAvecCatalogues(entree, (lire) => {
         const cat = lire.catalogueLu('careerLevel');
@@ -133,4 +140,7 @@ const doc = document(
 export const schema = doc.schema;
 export const meta = doc.meta;
 
+export const VARIANT_RESOLVED_FIELDS = doc.variantes;
+
 export const exposition = doc.exposition;
+export const cles = doc.cles;

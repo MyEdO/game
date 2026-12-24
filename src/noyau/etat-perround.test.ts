@@ -81,7 +81,7 @@ describe('Hémorragique — dégâts par-round en DONNÉES (effects onRoundEnd �
     expect(before - c.wounds.current).toBe(2);
   });
 
-  it('Endurci ×1 (stacksReducedBy bleedIgnore) : 2 pions − 1 ignoré → 1 PB perdu', () => {
+  it('Endurci ×1 (pionsIgnores) : 2 pions − 1 ignoré → 1 PB perdu', () => {
     const c = mk(); c.talents = [{ talentId: slugId('Endurci'), times: 1 }] as never;
     poserLEtat(c, COND.hemorragique, 1, catalogueDuProcessus(), { auteur: null }); poserLEtat(c, COND.hemorragique, 1, catalogueDuProcessus(), { auteur: null });
     const before = c.wounds.current;

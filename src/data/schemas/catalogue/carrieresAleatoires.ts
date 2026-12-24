@@ -86,11 +86,11 @@ export function varianteDe(tiree: string, sp: SpeciesData, cat: Catalogue): Docu
     .find((d): d is DocumentDeCarrieres<'variante'> => d.kind === 'variante' && d.carriere === tiree);
 }
 
-/** La carrière tirée par `jet`, puis ses substitutions, chacune sous l'édition de la partie (`sousLEdition`).
- *  AA 02 l.109-113 ; VDM 03 l.17-19 ; ADE I 07 l.9-23 ; CRB 013 l.9-13 */
+/** La carrière tirée par `jet`, puis ses substitutions et celles de la carrière du premier lancer, chacune sous l'édition
+ *  de la partie (`sousLEdition`). AA 02 l.109-113 ; VDM 03 l.17-19 ; ADE I 07 l.9-23 ; CRB 013 l.9-13 ; DPG 20 l.739, l.834 */
 export function offreDuJet(sp: SpeciesData, jet: { id: string; second?: { id: string } }, cat: Catalogue): string[] {
   const finale = jet.second && admiseAuTirage(entreeDe('careers', jet.second.id, cat), sp, cat) ? jet.second.id : jet.id;
-  return [...new Set([finale, ...substitutionsDe(finale, sp, cat)].flatMap((id) => sousLEdition(id, cat)))];
+  return [...new Set([finale, ...[finale, jet.id].flatMap((id) => substitutionsDe(id, sp, cat))].flatMap((id) => sousLEdition(id, cat)))];
 }
 
 /** Les carrières que tire `sp` ; aucune sans colonne (`horsDeLaCreation`). LDB 05 l.208-214 ; MDG 09 l.9 ; AA 02 l.109-128 ;

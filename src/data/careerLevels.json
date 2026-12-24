@@ -9593,7 +9593,107 @@
       "book": "archives-de-l-empire-1",
       "page": 90,
       "note": "ADE I 07 l.146"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "carrieres-naines-dpg"
+        },
+        "label": "Montagnard",
+        "labelF": "Montagnarde",
+        "skills": [
+          {
+            "id": "athletisme"
+          },
+          {
+            "id": "escalade"
+          },
+          {
+            "id": "calme"
+          },
+          {
+            "id": "esquive"
+          },
+          {
+            "id": "resistance"
+          },
+          {
+            "id": "corps-a-corps",
+            "spec": "base"
+          },
+          {
+            "id": "survie-en-exterieur"
+          },
+          {
+            "id": "perception"
+          },
+          {
+            "id": "projectiles",
+            "spec": "lancer"
+          },
+          {
+            "id": "metier",
+            "spec": "cartographe"
+          }
+        ],
+        "gain": {
+          "id": "metier",
+          "spec": "cartographe"
+        },
+        "talents": [
+          {
+            "id": "sens-de-l-orientation"
+          },
+          {
+            "id": "brouet"
+          },
+          {
+            "id": "bon-marcheur",
+            "choix": true
+          },
+          {
+            "id": "infatigable"
+          }
+        ],
+        "trappings": [
+          {
+            "id": "hache-naine"
+          },
+          {
+            "id": "hache-de-lancer-naine"
+          },
+          {
+            "id": "cotte-de-mailles"
+          },
+          {
+            "id": "bottes",
+            "spec": "solides"
+          },
+          {
+            "id": "corde"
+          }
+        ],
+        "possessionsRequises": [
+          [
+            "hache-naine"
+          ]
+        ],
+        "characteristics": [
+          "endurance",
+          "initiative",
+          "agilite"
+        ],
+        "status": {
+          "tier": "bronze",
+          "standing": 3
+        },
+        "source": {
+          "book": "guide-des-nains",
+          "page": 72,
+          "note": "DPG 20 l.644"
+        }
+      }
+    ]
   },
   {
     "id": "patrouilleur-des-karak-2",
@@ -9682,7 +9782,96 @@
     "source": {
       "book": "archives-de-l-empire-1",
       "page": 90
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "carrieres-naines-dpg"
+        },
+        "skills": [
+          {
+            "id": "resistance-a-l-alcool"
+          },
+          {
+            "id": "corps-a-corps",
+            "spec": "deux-mains"
+          },
+          {
+            "id": "musicien",
+            "choix": [
+              "tambour",
+              "cor"
+            ]
+          },
+          {
+            "id": "projectiles",
+            "spec": "arbalete"
+          },
+          {
+            "id": "signes-secrets",
+            "spec": "rodeur"
+          },
+          {
+            "id": "discretion",
+            "choix": true
+          }
+        ],
+        "talents": [
+          {
+            "id": "vigilance"
+          },
+          {
+            "id": "demolisseur"
+          },
+          {
+            "id": "nomade"
+          },
+          {
+            "id": "inepuisable"
+          }
+        ],
+        "trappings": [
+          {
+            "id": "grande-hache-naine"
+          },
+          {
+            "id": "arbalete-naine"
+          },
+          {
+            "id": "carreau",
+            "count": {
+              "fixed": 12
+            }
+          },
+          {
+            "id": "plastron"
+          },
+          {
+            "id": "jupe-de-mailles"
+          },
+          {
+            "id": "heaume-ouvert"
+          }
+        ],
+        "possessionsRequises": [
+          [
+            "grande-hache-naine"
+          ]
+        ],
+        "characteristics": [
+          "capacite-de-tir"
+        ],
+        "status": {
+          "tier": "argent",
+          "standing": 1
+        },
+        "source": {
+          "book": "guide-des-nains",
+          "page": 72,
+          "note": "DPG 20 l.652"
+        }
+      }
+    ]
   },
   {
     "id": "patrouilleur-des-karak-3",
@@ -9747,7 +9936,68 @@
     "source": {
       "book": "archives-de-l-empire-1",
       "page": 90
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "carrieres-naines-dpg"
+        },
+        "label": "Œil infaillible",
+        "labelF": "Œil infaillible",
+        "skills": [
+          {
+            "id": "intuition"
+          },
+          {
+            "id": "savoir",
+            "choix": [
+              "ingenierie",
+              "geologie"
+            ]
+          },
+          {
+            "id": "orientation"
+          },
+          {
+            "id": "pistage"
+          }
+        ],
+        "talents": [
+          {
+            "id": "harponneur"
+          },
+          {
+            "id": "vision-nocturne"
+          },
+          {
+            "id": "flairer-les-ennuis"
+          },
+          {
+            "id": "voyageur-aguerri"
+          }
+        ],
+        "trappings": [
+          {
+            "id": "bouclier"
+          },
+          {
+            "id": "carte"
+          }
+        ],
+        "characteristics": [
+          "capacite-de-combat"
+        ],
+        "status": {
+          "tier": "argent",
+          "standing": 2
+        },
+        "source": {
+          "book": "guide-des-nains",
+          "page": 72,
+          "note": "DPG 20 l.660"
+        }
+      }
+    ]
   },
   {
     "id": "patrouilleur-des-karak-4",
@@ -9811,7 +10061,60 @@
     "source": {
       "book": "archives-de-l-empire-1",
       "page": 90
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "carrieres-naines-dpg"
+        },
+        "label": "Capitaine des patrouilleurs",
+        "labelF": "Capitaine des patrouilleuses",
+        "skills": [
+          {
+            "id": "commandement"
+          },
+          {
+            "id": "piegeage"
+          }
+        ],
+        "talents": [
+          {
+            "id": "grimpeur"
+          },
+          {
+            "id": "perseverant"
+          },
+          {
+            "id": "trappeur"
+          },
+          {
+            "id": "prevoyant"
+          }
+        ],
+        "trappings": [
+          {
+            "id": "outils-professionnels",
+            "spec": "Cartographe"
+          },
+          {
+            "label": "Unité de Patrouilleurs",
+            "nature": "personne"
+          }
+        ],
+        "characteristics": [
+          "intelligence"
+        ],
+        "status": {
+          "tier": "argent",
+          "standing": 4
+        },
+        "source": {
+          "book": "guide-des-nains",
+          "page": 72,
+          "note": "DPG 20 l.668"
+        }
+      }
+    ]
   },
   {
     "id": "patrouilleur-routier-1",
@@ -49909,7 +50212,113 @@
       "book": "rat-cornu-compagnon",
       "page": 81,
       "note": "LRCC 70 l.19"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "carrieres-naines-dpg"
+        },
+        "label": "Brise-bouclier",
+        "labelF": "Brise-bouclier",
+        "skills": [
+          {
+            "id": "athletisme"
+          },
+          {
+            "id": "escalade"
+          },
+          {
+            "id": "calme"
+          },
+          {
+            "id": "esquive"
+          },
+          {
+            "id": "resistance"
+          },
+          {
+            "id": "intimidation"
+          },
+          {
+            "id": "langue",
+            "spec": "bataille"
+          },
+          {
+            "id": "corps-a-corps",
+            "spec": "base"
+          },
+          {
+            "id": "musicien",
+            "choix": [
+              "tambour",
+              "cor"
+            ]
+          },
+          {
+            "id": "discretion",
+            "spec": "souterrains"
+          }
+        ],
+        "gain": {
+          "id": "corps-a-corps",
+          "spec": "base"
+        },
+        "talents": [
+          {
+            "id": "sens-de-l-orientation"
+          },
+          {
+            "id": "bon-marcheur",
+            "spec": "rocailleux"
+          },
+          {
+            "id": "infatigable"
+          },
+          {
+            "id": "guerrier-ne"
+          }
+        ],
+        "trappings": [
+          {
+            "pick": 1,
+            "of": [
+              {
+                "id": "hache-naine"
+              },
+              {
+                "id": "marteau-nain"
+              }
+            ]
+          },
+          {
+            "id": "bouclier"
+          },
+          {
+            "id": "cotte-de-mailles"
+          },
+          {
+            "id": "jambieres-en-cuir"
+          },
+          {
+            "id": "corde"
+          }
+        ],
+        "characteristics": [
+          "capacite-de-combat",
+          "endurance",
+          "force-mentale"
+        ],
+        "status": {
+          "tier": "argent",
+          "standing": 1
+        },
+        "source": {
+          "book": "guide-des-nains",
+          "page": 70,
+          "note": "DPG 20 l.586"
+        }
+      }
+    ]
   },
   {
     "id": "brise-fer-2",
@@ -49974,7 +50383,82 @@
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 81
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "carrieres-naines-dpg"
+        },
+        "skills": [
+          {
+            "id": "resistance-a-l-alcool"
+          },
+          {
+            "id": "divertissement",
+            "spec": "chant"
+          },
+          {
+            "id": "intimidation"
+          },
+          {
+            "id": "savoir",
+            "spec": "geologie"
+          },
+          {
+            "id": "corps-a-corps",
+            "choix": true
+          },
+          {
+            "id": "signes-secrets",
+            "spec": "mineur"
+          }
+        ],
+        "talents": [
+          {
+            "id": "coude-a-coude"
+          },
+          {
+            "id": "combattant-en-espace-clos"
+          },
+          {
+            "id": "porte-bouclier"
+          },
+          {
+            "id": "inepuisable"
+          }
+        ],
+        "trappings": [
+          {
+            "id": "plastron",
+            "spec": "de gromril"
+          },
+          {
+            "id": "brassards",
+            "spec": "de gromril"
+          },
+          {
+            "id": "jambieres-d-acier",
+            "spec": "de gromril"
+          },
+          {
+            "id": "heaume",
+            "spec": "de gromril"
+          }
+        ],
+        "characteristics": [
+          "force"
+        ],
+        "status": {
+          "tier": "argent",
+          "standing": 3
+        },
+        "source": {
+          "book": "guide-des-nains",
+          "page": 70,
+          "note": "DPG 20 l.594"
+        }
+      }
+    ]
   },
   {
     "id": "brise-fer-3",
@@ -50028,7 +50512,73 @@
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 81
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "carrieres-naines-dpg"
+        },
+        "label": "Drac de fer",
+        "skills": [
+          {
+            "id": "orientation"
+          },
+          {
+            "id": "perception"
+          },
+          {
+            "id": "projectiles",
+            "spec": "ingenierie"
+          },
+          {
+            "id": "piegeage"
+          }
+        ],
+        "talents": [
+          {
+            "id": "crache-dragon"
+          },
+          {
+            "id": "vision-nocturne"
+          },
+          {
+            "id": "sapeur"
+          },
+          {
+            "id": "inebranlable"
+          }
+        ],
+        "trappings": [
+          {
+            "id": "arquebuse-drac-de-feu"
+          },
+          {
+            "id": "plastron",
+            "spec": "runique"
+          },
+          {
+            "id": "brassards",
+            "spec": "runique"
+          },
+          {
+            "id": "jambieres-d-acier",
+            "spec": "runique"
+          }
+        ],
+        "characteristics": [
+          "capacite-de-tir"
+        ],
+        "status": {
+          "tier": "argent",
+          "standing": 5
+        },
+        "source": {
+          "book": "guide-des-nains",
+          "page": 70,
+          "note": "DPG 20 l.602"
+        }
+      }
+    ]
   },
   {
     "id": "brise-fer-4",
@@ -50078,7 +50628,74 @@
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 81
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "carrieres-naines-dpg"
+        },
+        "label": "Barbe de fer",
+        "labelF": "Barbe de fer",
+        "skills": [
+          {
+            "id": "commandement"
+          },
+          {
+            "id": "savoir",
+            "spec": "guerre"
+          }
+        ],
+        "talents": [
+          {
+            "id": "vigilance"
+          },
+          {
+            "id": "endurci"
+          },
+          {
+            "id": "meche-courte"
+          },
+          {
+            "id": "seigneur-de-guerre"
+          }
+        ],
+        "trappings": [
+          {
+            "pick": 1,
+            "of": [
+              {
+                "id": "pistolet-drac-de-feu",
+                "count": {
+                  "fixed": 2
+                }
+              },
+              {
+                "id": "torpille-marteau-de-troll"
+              }
+            ]
+          },
+          {
+            "id": "bombe-calcinante"
+          },
+          {
+            "label": "Unité de Brise-fers",
+            "nature": "personne"
+          }
+        ],
+        "characteristics": [
+          "initiative"
+        ],
+        "status": {
+          "tier": "or",
+          "standing": 2
+        },
+        "source": {
+          "book": "guide-des-nains",
+          "page": 70,
+          "note": "DPG 20 l.610"
+        }
+      }
+    ]
   },
   {
     "id": "pretre-voleur-1",
@@ -56270,6 +56887,2730 @@
       "book": "guide-des-hauts-elfes",
       "page": 90,
       "note": "HEPG 43 l.51"
+    }
+  },
+  {
+    "id": "brasseur-1",
+    "type": "careerLevels",
+    "label": "Apprenti Brasseur",
+    "labelF": "Apprentie Brasseuse",
+    "career": {
+      "id": "brasseur"
+    },
+    "level": 1,
+    "skills": [
+      {
+        "id": "athletisme"
+      },
+      {
+        "id": "resistance-a-l-alcool"
+      },
+      {
+        "id": "calme"
+      },
+      {
+        "id": "conduite-d-attelage"
+      },
+      {
+        "id": "resistance"
+      },
+      {
+        "id": "divertissement",
+        "choix": [
+          "chant",
+          "narration"
+        ]
+      },
+      {
+        "id": "evaluation"
+      },
+      {
+        "id": "corps-a-corps",
+        "choix": [
+          "base",
+          "deux-mains"
+        ]
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "metier",
+        "spec": "brasseur"
+      }
+    ],
+    "gain": {
+      "id": "metier",
+      "spec": "brasseur"
+    },
+    "talents": [
+      {
+        "id": "noctambule"
+      },
+      {
+        "id": "maitre-artisan",
+        "spec": "brasseur"
+      },
+      {
+        "id": "infatigable"
+      },
+      {
+        "id": "tres-fort"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "outils-professionnels",
+        "spec": "Brasseur"
+      },
+      {
+        "id": "serpillere"
+      },
+      {
+        "id": "seau"
+      }
+    ],
+    "characteristics": [
+      "endurance",
+      "initiative",
+      "dexterite"
+    ],
+    "status": {
+      "tier": "bronze",
+      "standing": 3
+    },
+    "possessionsRequises": [
+      [
+        "outils-professionnels"
+      ]
+    ],
+    "source": {
+      "book": "guide-des-nains",
+      "page": 62,
+      "note": "DPG 20 l.325"
+    }
+  },
+  {
+    "id": "brasseur-2",
+    "type": "careerLevels",
+    "label": "Brasseur",
+    "labelF": "Brasseuse",
+    "career": {
+      "id": "brasseur"
+    },
+    "level": 2,
+    "skills": [
+      {
+        "id": "charme"
+      },
+      {
+        "id": "esquive"
+      },
+      {
+        "id": "guerison"
+      },
+      {
+        "id": "ragot"
+      },
+      {
+        "id": "langue",
+        "spec": "guilde"
+      },
+      {
+        "id": "projectiles",
+        "choix": [
+          "arbalete",
+          "lancer"
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "negociateur"
+      },
+      {
+        "id": "sociable"
+      },
+      {
+        "id": "courage-liquide"
+      },
+      {
+        "id": "costaud"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "chope-en-etain"
+      },
+      {
+        "id": "biere-tonnelet"
+      },
+      {
+        "id": "livre",
+        "spec": "recettes"
+      },
+      {
+        "id": "hache-naine"
+      },
+      {
+        "id": "plastron"
+      },
+      {
+        "id": "jupe-de-mailles"
+      },
+      {
+        "id": "heaume-ouvert"
+      }
+    ],
+    "characteristics": [
+      "sociabilite"
+    ],
+    "status": {
+      "tier": "argent",
+      "standing": 2
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 62,
+      "note": "DPG 20 l.333"
+    }
+  },
+  {
+    "id": "brasseur-3",
+    "type": "careerLevels",
+    "label": "Maître Brasseur",
+    "labelF": "Maîtresse Brasseuse",
+    "career": {
+      "id": "brasseur"
+    },
+    "level": 3,
+    "skills": [
+      {
+        "id": "marchandage"
+      },
+      {
+        "id": "commandement"
+      },
+      {
+        "id": "signes-secrets",
+        "spec": "guilde"
+      },
+      {
+        "id": "metier",
+        "spec": "apothicaire"
+      }
+    ],
+    "talents": [
+      {
+        "id": "sens-aiguise",
+        "spec": "gout"
+      },
+      {
+        "id": "concocter"
+      },
+      {
+        "id": "coeur-vaillant"
+      },
+      {
+        "id": "travailleur-qualifie",
+        "spec": "brasseur"
+      }
+    ],
+    "trappings": [
+      {
+        "label": "Brasserie",
+        "nature": "immeuble"
+      },
+      {
+        "id": "ingredients-de-potion"
+      },
+      {
+        "id": "thermometre"
+      },
+      {
+        "label": "Jeune apprenti",
+        "nature": "personne"
+      }
+    ],
+    "characteristics": [
+      "intelligence"
+    ],
+    "status": {
+      "tier": "argent",
+      "standing": 4
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 62,
+      "note": "DPG 20 l.341"
+    }
+  },
+  {
+    "id": "brasseur-4",
+    "type": "careerLevels",
+    "label": "Maître de bouche",
+    "labelF": "Maîtresse de bouche",
+    "career": {
+      "id": "brasseur"
+    },
+    "level": 4,
+    "skills": [
+      {
+        "id": "intuition"
+      },
+      {
+        "id": "metier",
+        "spec": "cuisinier"
+      }
+    ],
+    "talents": [
+      {
+        "id": "sens-aiguise",
+        "spec": "odorat"
+      },
+      {
+        "id": "travailleur-qualifie",
+        "spec": "cuisinier"
+      },
+      {
+        "id": "magnum-opus"
+      },
+      {
+        "id": "resistance",
+        "spec": "poison"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "outils-professionnels",
+        "spec": "Cuisinier"
+      },
+      {
+        "id": "cuillere-de-degustation"
+      },
+      {
+        "label": "Cuisine et son personnel",
+        "nature": "immeuble"
+      }
+    ],
+    "characteristics": [
+      "force-mentale"
+    ],
+    "status": {
+      "tier": "or",
+      "standing": 3
+    },
+    "possessionsRequises": [
+      [
+        "outils-professionnels"
+      ]
+    ],
+    "source": {
+      "book": "guide-des-nains",
+      "page": 62,
+      "note": "DPG 20 l.349"
+    }
+  },
+  {
+    "id": "martelier-1",
+    "type": "careerLevels",
+    "label": "Assermenté",
+    "labelF": "Assermentée",
+    "career": {
+      "id": "martelier"
+    },
+    "level": 1,
+    "skills": [
+      {
+        "id": "escalade"
+      },
+      {
+        "id": "resistance-a-l-alcool"
+      },
+      {
+        "id": "calme"
+      },
+      {
+        "id": "esquive"
+      },
+      {
+        "id": "resistance"
+      },
+      {
+        "id": "langue",
+        "spec": "bataille"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "deux-mains"
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "musicien",
+        "choix": [
+          "tambour",
+          "cor"
+        ]
+      }
+    ],
+    "gain": {
+      "id": "corps-a-corps",
+      "spec": "deux-mains"
+    },
+    "talents": [
+      {
+        "id": "cogneur"
+      },
+      {
+        "id": "vigilance"
+      },
+      {
+        "id": "infatigable"
+      },
+      {
+        "id": "guerrier-ne"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "marteau-nain"
+      },
+      {
+        "id": "plastron-de-cuir"
+      }
+    ],
+    "characteristics": [
+      "capacite-de-combat",
+      "force",
+      "force-mentale"
+    ],
+    "status": {
+      "tier": "argent",
+      "standing": 1
+    },
+    "possessionsRequises": [
+      [
+        "marteau-nain"
+      ]
+    ],
+    "source": {
+      "book": "guide-des-nains",
+      "page": 68,
+      "note": "DPG 20 l.528"
+    }
+  },
+  {
+    "id": "martelier-2",
+    "type": "careerLevels",
+    "label": "Martelier",
+    "labelF": "Martelière",
+    "career": {
+      "id": "martelier"
+    },
+    "level": 2,
+    "skills": [
+      {
+        "id": "athletisme"
+      },
+      {
+        "id": "pari"
+      },
+      {
+        "id": "guerison"
+      },
+      {
+        "id": "intimidation"
+      },
+      {
+        "id": "intuition"
+      },
+      {
+        "id": "savoir",
+        "spec": "heraldique"
+      }
+    ],
+    "talents": [
+      {
+        "id": "coude-a-coude"
+      },
+      {
+        "id": "garde-du-roi"
+      },
+      {
+        "id": "frappe-assommante"
+      },
+      {
+        "id": "inepuisable"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "grand-marteau-nain"
+      },
+      {
+        "id": "plastron"
+      },
+      {
+        "id": "jupe-de-mailles"
+      },
+      {
+        "id": "heaume-ouvert"
+      }
+    ],
+    "characteristics": [
+      "initiative"
+    ],
+    "status": {
+      "tier": "argent",
+      "standing": 3
+    },
+    "possessionsRequises": [
+      [
+        "grand-marteau-nain"
+      ]
+    ],
+    "source": {
+      "book": "guide-des-nains",
+      "page": 68,
+      "note": "DPG 20 l.536"
+    }
+  },
+  {
+    "id": "martelier-3",
+    "type": "careerLevels",
+    "label": "Gardien de la porte",
+    "labelF": "Gardienne de la porte",
+    "career": {
+      "id": "martelier"
+    },
+    "level": 3,
+    "skills": [
+      {
+        "id": "ragot"
+      },
+      {
+        "id": "commandement"
+      },
+      {
+        "id": "savoir",
+        "spec": "geologie"
+      },
+      {
+        "id": "orientation"
+      }
+    ],
+    "talents": [
+      {
+        "id": "combattant-en-espace-clos"
+      },
+      {
+        "id": "inebranlable"
+      },
+      {
+        "id": "tres-fort"
+      },
+      {
+        "id": "seigneur-de-guerre"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "clef",
+        "spec": "de la porte"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "marteau-nain",
+            "spec": "runique"
+          },
+          {
+            "id": "etendard",
+            "spec": "de bataille runique"
+          }
+        ]
+      },
+      {
+        "id": "bouclier"
+      },
+      {
+        "label": "Unité de Marteliers",
+        "nature": "personne"
+      }
+    ],
+    "characteristics": [
+      "endurance"
+    ],
+    "status": {
+      "tier": "argent",
+      "standing": 5
+    },
+    "possessionsRequises": [
+      [
+        "clef"
+      ]
+    ],
+    "source": {
+      "book": "guide-des-nains",
+      "page": 68,
+      "note": "DPG 20 l.544"
+    }
+  },
+  {
+    "id": "martelier-4",
+    "type": "careerLevels",
+    "label": "Porteur de pavois",
+    "labelF": "Porteuse de pavois",
+    "career": {
+      "id": "martelier"
+    },
+    "level": 4,
+    "skills": [
+      {
+        "id": "savoir",
+        "spec": "guerre"
+      },
+      {
+        "id": "survie-en-exterieur"
+      }
+    ],
+    "talents": [
+      {
+        "id": "volonte-de-fer"
+      },
+      {
+        "id": "ame-pure"
+      },
+      {
+        "id": "obstine"
+      },
+      {
+        "id": "perseverant"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "plate-forme-de-pavois"
+      }
+    ],
+    "characteristics": [
+      "agilite"
+    ],
+    "status": {
+      "tier": "or",
+      "standing": 2
+    },
+    "possessionsRequises": [
+      [
+        "plate-forme-de-pavois"
+      ]
+    ],
+    "source": {
+      "book": "guide-des-nains",
+      "page": 68,
+      "note": "DPG 20 l.552"
+    }
+  },
+  {
+    "id": "scribe-des-runes-1",
+    "type": "careerLevels",
+    "label": "Apprenti Scribe des runes",
+    "labelF": "Apprentie Scribe des runes",
+    "career": {
+      "id": "scribe-des-runes"
+    },
+    "level": 1,
+    "skills": [
+      {
+        "id": "art",
+        "spec": "ecriture"
+      },
+      {
+        "id": "resistance-a-l-alcool"
+      },
+      {
+        "id": "divertissement",
+        "choix": [
+          "chant",
+          "narration"
+        ]
+      },
+      {
+        "id": "evaluation"
+      },
+      {
+        "id": "pari"
+      },
+      {
+        "id": "marchandage"
+      },
+      {
+        "id": "langue",
+        "choix": true
+      },
+      {
+        "id": "savoir",
+        "choix": true
+      },
+      {
+        "id": "recherche"
+      },
+      {
+        "id": "discretion",
+        "choix": true
+      }
+    ],
+    "gain": {
+      "id": "art",
+      "spec": "ecriture"
+    },
+    "talents": [
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "lecture-rapide"
+      },
+      {
+        "id": "doue-en-calcul"
+      },
+      {
+        "id": "cooperatif"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "outils-professionnels-graveur"
+      },
+      {
+        "id": "tablette-de-pierre",
+        "count": {
+          "fixed": 2
+        }
+      },
+      {
+        "id": "feuilles-de-metal"
+      },
+      {
+        "id": "necessaire-d-ecriture"
+      },
+      {
+        "id": "livre",
+        "count": {
+          "fixed": 2
+        }
+      }
+    ],
+    "characteristics": [
+      "endurance",
+      "dexterite",
+      "intelligence"
+    ],
+    "status": {
+      "tier": "bronze",
+      "standing": 3
+    },
+    "possessionsRequises": [
+      [
+        "outils-professionnels-graveur"
+      ],
+      [
+        "tablette-de-pierre"
+      ]
+    ],
+    "source": {
+      "book": "guide-des-nains",
+      "page": 74,
+      "note": "DPG 20 l.702"
+    }
+  },
+  {
+    "id": "scribe-des-runes-2",
+    "type": "careerLevels",
+    "label": "Scribe des runes",
+    "career": {
+      "id": "scribe-des-runes"
+    },
+    "level": 2,
+    "skills": [
+      {
+        "id": "ragot"
+      },
+      {
+        "id": "intuition"
+      },
+      {
+        "id": "savoir",
+        "choix": true
+      },
+      {
+        "id": "orientation"
+      },
+      {
+        "id": "perception"
+      },
+      {
+        "id": "metier",
+        "choix": true
+      }
+    ],
+    "talents": [
+      {
+        "id": "sens-aiguise",
+        "spec": "toucher"
+      },
+      {
+        "id": "studieux"
+      },
+      {
+        "id": "lire-sur-les-levres"
+      },
+      {
+        "id": "longue-memoire"
+      }
+    ],
+    "trappings": [
+      {
+        "label": "Archives de recherche",
+        "nature": "immeuble"
+      },
+      {
+        "id": "cotte-de-mailles"
+      },
+      {
+        "label": "Jeune apprenti",
+        "nature": "personne"
+      }
+    ],
+    "characteristics": [
+      "force-mentale"
+    ],
+    "status": {
+      "tier": "argent",
+      "standing": 2
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 74,
+      "note": "DPG 20 l.706"
+    }
+  },
+  {
+    "id": "scribe-des-runes-3",
+    "type": "careerLevels",
+    "label": "Gardien du savoir",
+    "labelF": "Gardienne du savoir",
+    "career": {
+      "id": "scribe-des-runes"
+    },
+    "level": 3,
+    "skills": [
+      {
+        "id": "guerison"
+      },
+      {
+        "id": "savoir",
+        "choix": true
+      },
+      {
+        "id": "survie-en-exterieur"
+      },
+      {
+        "id": "pistage"
+      }
+    ],
+    "talents": [
+      {
+        "id": "rancune-ancestrale",
+        "choix": true
+      },
+      {
+        "id": "sociable"
+      },
+      {
+        "id": "linguistique"
+      },
+      {
+        "id": "savant",
+        "choix": true
+      }
+    ],
+    "trappings": [
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "hache-naine"
+          },
+          {
+            "id": "marteau-nain"
+          }
+        ]
+      },
+      {
+        "id": "plastron"
+      },
+      {
+        "id": "jupe-de-mailles"
+      },
+      {
+        "id": "heaume-ouvert"
+      },
+      {
+        "id": "clef",
+        "spec": "de la bibliothèque royale"
+      }
+    ],
+    "characteristics": [
+      "initiative"
+    ],
+    "status": {
+      "tier": "argent",
+      "standing": 5
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 74,
+      "note": "DPG 20 l.714"
+    }
+  },
+  {
+    "id": "scribe-des-runes-4",
+    "type": "careerLevels",
+    "label": "Maître du savoir",
+    "labelF": "Maîtresse du savoir",
+    "career": {
+      "id": "scribe-des-runes"
+    },
+    "level": 4,
+    "skills": [
+      {
+        "id": "calme"
+      },
+      {
+        "id": "savoir",
+        "choix": true
+      }
+    ],
+    "talents": [
+      {
+        "id": "baratiner"
+      },
+      {
+        "id": "detection-d-artefact"
+      },
+      {
+        "id": "orateur"
+      },
+      {
+        "id": "inepuisable"
+      }
+    ],
+    "trappings": [
+      {
+        "label": "Étude",
+        "nature": "immeuble"
+      },
+      {
+        "label": "Apprenti Gardien du savoir",
+        "nature": "personne"
+      }
+    ],
+    "characteristics": [
+      "sociabilite"
+    ],
+    "status": {
+      "tier": "or",
+      "standing": 2
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 74,
+      "note": "DPG 20 l.718"
+    }
+  },
+  {
+    "id": "thane-1",
+    "type": "careerLevels",
+    "label": "Héritier",
+    "labelF": "Héritière",
+    "career": {
+      "id": "thane"
+    },
+    "level": 1,
+    "skills": [
+      {
+        "id": "athletisme"
+      },
+      {
+        "id": "resistance-a-l-alcool"
+      },
+      {
+        "id": "esquive"
+      },
+      {
+        "id": "pari"
+      },
+      {
+        "id": "commandement"
+      },
+      {
+        "id": "savoir",
+        "choix": [
+          "heraldique",
+          "histoire"
+        ]
+      },
+      {
+        "id": "corps-a-corps",
+        "choix": [
+          "base",
+          "deux-mains"
+        ]
+      },
+      {
+        "id": "projectiles",
+        "choix": [
+          "arbalete",
+          "poudre-noire"
+        ]
+      },
+      {
+        "id": "signes-secrets",
+        "spec": "guilde"
+      },
+      {
+        "id": "metier",
+        "choix": true
+      }
+    ],
+    "gain": {
+      "id": "commandement"
+    },
+    "talents": [
+      {
+        "id": "rancune-ancestrale",
+        "choix": true
+      },
+      {
+        "id": "noblesse"
+      },
+      {
+        "id": "lire-ecrire"
+      },
+      {
+        "id": "infatigable"
+      }
+    ],
+    "trappings": [
+      {
+        "pick": 1,
+        "of": [
+          {
+            "wildcard": "arme",
+            "groupe": {
+              "id": "base"
+            }
+          },
+          {
+            "wildcard": "arme",
+            "groupe": {
+              "id": "deux-mains"
+            }
+          }
+        ]
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "lot": [
+              {
+                "id": "arbalete-naine"
+              },
+              {
+                "id": "carreau",
+                "count": {
+                  "fixed": 12
+                }
+              }
+            ]
+          },
+          {
+            "lot": [
+              {
+                "id": "arquebuse-naine"
+              },
+              {
+                "id": "balle-et-poudre",
+                "count": {
+                  "fixed": 12
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "plastron"
+      },
+      {
+        "id": "jupe-de-mailles"
+      },
+      {
+        "id": "heaume-ouvert"
+      },
+      {
+        "id": "bijoux",
+        "valeur": {
+          "monnaie": "gold",
+          "count": {
+            "roll": {
+              "n": 3,
+              "sides": 10
+            }
+          }
+        }
+      }
+    ],
+    "characteristics": [
+      "capacite-de-combat",
+      "force-mentale",
+      "sociabilite"
+    ],
+    "status": {
+      "tier": "or",
+      "standing": 1
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 78,
+      "note": "DPG 20 l.795"
+    }
+  },
+  {
+    "id": "thane-2",
+    "type": "careerLevels",
+    "label": "Thane",
+    "career": {
+      "id": "thane"
+    },
+    "level": 2,
+    "skills": [
+      {
+        "id": "art",
+        "spec": "ecriture"
+      },
+      {
+        "id": "charme"
+      },
+      {
+        "id": "calme"
+      },
+      {
+        "id": "evaluation"
+      },
+      {
+        "id": "savoir",
+        "choix": [
+          "local",
+          "politique"
+        ]
+      },
+      {
+        "id": "langue",
+        "choix": true
+      }
+    ],
+    "talents": [
+      {
+        "id": "ergoteur"
+      },
+      {
+        "id": "noctambule"
+      },
+      {
+        "id": "negociateur"
+      },
+      {
+        "id": "orateur"
+      }
+    ],
+    "trappings": [
+      {
+        "label": "Clan loyal",
+        "nature": "personne"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "wildcard": "arme",
+            "groupe": {
+              "id": "base"
+            }
+          },
+          {
+            "id": "bouclier"
+          }
+        ]
+      },
+      {
+        "id": "pistolet-nain"
+      },
+      {
+        "id": "balle-et-poudre",
+        "count": {
+          "fixed": 12
+        }
+      },
+      {
+        "id": "plastron",
+        "spec": "de gromril"
+      },
+      {
+        "id": "brassards",
+        "spec": "de gromril"
+      },
+      {
+        "id": "jambieres-d-acier",
+        "spec": "de gromril"
+      },
+      {
+        "id": "bijoux",
+        "valeur": {
+          "monnaie": "gold",
+          "count": {
+            "fixed": 50
+          }
+        }
+      }
+    ],
+    "characteristics": [
+      "endurance"
+    ],
+    "status": {
+      "tier": "or",
+      "standing": 3
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 78,
+      "note": "DPG 20 l.799"
+    }
+  },
+  {
+    "id": "thane-3",
+    "type": "careerLevels",
+    "label": "Meneur d'ost",
+    "labelF": "Meneuse d'ost",
+    "career": {
+      "id": "thane"
+    },
+    "level": 3,
+    "skills": [
+      {
+        "id": "resistance"
+      },
+      {
+        "id": "marchandage"
+      },
+      {
+        "id": "intimidation"
+      },
+      {
+        "id": "intuition"
+      }
+    ],
+    "talents": [
+      {
+        "id": "exaltant"
+      },
+      {
+        "id": "inepuisable"
+      },
+      {
+        "id": "inebranlable"
+      },
+      {
+        "id": "seigneur-de-guerre"
+      }
+    ],
+    "trappings": [
+      {
+        "label": "Unité de guerriers nains",
+        "nature": "personne"
+      },
+      {
+        "wildcard": "arme",
+        "qualityChoice": "qualite"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "heaume-ouvert",
+            "spec": "de gromril"
+          },
+          {
+            "id": "heaume",
+            "spec": "de gromril"
+          }
+        ]
+      },
+      {
+        "monnaie": "gold",
+        "count": {
+          "fixed": 250
+        }
+      },
+      {
+        "id": "bijoux",
+        "valeur": {
+          "monnaie": "gold",
+          "count": {
+            "fixed": 200
+          }
+        }
+      }
+    ],
+    "characteristics": [
+      "force"
+    ],
+    "status": {
+      "tier": "or",
+      "standing": 5
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 78,
+      "note": "DPG 20 l.805"
+    }
+  },
+  {
+    "id": "thane-4",
+    "type": "careerLevels",
+    "label": "Seigneur de karak",
+    "labelF": "Dame de karak",
+    "career": {
+      "id": "thane"
+    },
+    "level": 4,
+    "skills": [
+      {
+        "id": "savoir",
+        "choix": true
+      },
+      {
+        "id": "perception"
+      }
+    ],
+    "talents": [
+      {
+        "id": "volonte-de-fer"
+      },
+      {
+        "id": "longue-memoire"
+      },
+      {
+        "id": "orateur"
+      },
+      {
+        "id": "nanti"
+      }
+    ],
+    "trappings": [
+      {
+        "label": "Armée de guerriers nains",
+        "nature": "personne"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "hache-naine",
+            "spec": "runique"
+          },
+          {
+            "id": "marteau-nain",
+            "spec": "runique"
+          },
+          {
+            "id": "plastron",
+            "spec": "runique"
+          },
+          {
+            "id": "bouclier",
+            "spec": "runique"
+          }
+        ]
+      },
+      {
+        "id": "pierre-de-serment"
+      },
+      {
+        "monnaie": "gold",
+        "count": {
+          "fixed": 1000
+        }
+      },
+      {
+        "id": "bijoux",
+        "valeur": {
+          "monnaie": "gold",
+          "count": {
+            "fixed": 500
+          }
+        }
+      }
+    ],
+    "characteristics": [
+      "intelligence"
+    ],
+    "status": {
+      "tier": "or",
+      "standing": 8
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 78,
+      "note": "DPG 20 l.811"
+    }
+  },
+  {
+    "id": "ingenieur-de-guilde-nain",
+    "type": "careerLevels",
+    "label": "Ingénieur de guilde",
+    "labelF": "Ingénieure de guilde",
+    "alternatifA": [
+      "ingenieur-2",
+      "artilleur-2"
+    ],
+    "races": [
+      "nain"
+    ],
+    "skills": [
+      {
+        "id": "esquive"
+      },
+      {
+        "id": "conduite-d-attelage"
+      },
+      {
+        "id": "corps-a-corps",
+        "choix": true
+      },
+      {
+        "id": "projectiles",
+        "choix": true
+      },
+      {
+        "id": "recherche"
+      },
+      {
+        "id": "metier",
+        "choix": true
+      }
+    ],
+    "talents": [
+      {
+        "id": "maitre-artisan",
+        "spec": "ingenieur"
+      },
+      {
+        "id": "commandant-d-equipe"
+      },
+      {
+        "id": "retranchement"
+      },
+      {
+        "id": "sens-de-l-orientation"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "outils-professionnels-ingenieur"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "marteau-nain"
+          },
+          {
+            "id": "grand-marteau-nain"
+          }
+        ]
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "lot": [
+              {
+                "id": "arquebuse-naine"
+              },
+              {
+                "id": "balle-et-poudre",
+                "count": {
+                  "fixed": 12
+                }
+              }
+            ]
+          },
+          {
+            "lot": [
+              {
+                "id": "pistolet-nain"
+              },
+              {
+                "id": "balle-et-poudre",
+                "count": {
+                  "fixed": 12
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "plastron",
+        "spec": "de gromril"
+      },
+      {
+        "id": "brassards",
+        "spec": "de gromril"
+      },
+      {
+        "id": "jambieres-d-acier",
+        "spec": "de gromril"
+      },
+      {
+        "id": "telescope"
+      }
+    ],
+    "status": {
+      "tier": "argent",
+      "standing": 3
+    },
+    "possessionsRequises": [
+      [
+        "outils-professionnels-ingenieur"
+      ]
+    ],
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "guild-engineer",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "a5815acfcb5437de"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 56,
+      "note": "DPG 20 l.73"
+    }
+  },
+  {
+    "id": "ingenieur-banni",
+    "type": "careerLevels",
+    "label": "Ingénieur banni",
+    "labelF": "Ingénieure bannie",
+    "alternatifA": [
+      "ingenieur-3",
+      "artilleur-3"
+    ],
+    "races": [
+      "nain"
+    ],
+    "skills": [
+      {
+        "id": "subornation"
+      },
+      {
+        "id": "divertissement",
+        "choix": true
+      },
+      {
+        "id": "pari"
+      },
+      {
+        "id": "metier",
+        "choix": true
+      }
+    ],
+    "talents": [
+      {
+        "id": "ergoteur"
+      },
+      {
+        "id": "crache-dragon"
+      },
+      {
+        "id": "travailleur-qualifie",
+        "spec": "ingenieur"
+      },
+      {
+        "id": "tireur-embusque"
+      }
+    ],
+    "trappings": [
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "hache-naine"
+          },
+          {
+            "id": "grande-hache-naine"
+          }
+        ]
+      },
+      {
+        "id": "arquebuse-naine-a-repetition"
+      },
+      {
+        "label": "Marque d'infamie",
+        "nature": "intangible"
+      }
+    ],
+    "characteristics": [
+      "sociabilite"
+    ],
+    "status": {
+      "tier": "argent",
+      "standing": 3
+    },
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "outcast-engineer",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "4d3979905b1550b5"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 56,
+      "note": "DPG 20 l.91"
+    }
+  },
+  {
+    "id": "pilote-du-ciel",
+    "type": "careerLevels",
+    "label": "Pilote du ciel",
+    "alternatifA": [
+      "ingenieur-3"
+    ],
+    "races": [
+      "nain"
+    ],
+    "skills": [
+      {
+        "id": "charme"
+      },
+      {
+        "id": "orientation"
+      },
+      {
+        "id": "survie-en-exterieur"
+      },
+      {
+        "id": "voile",
+        "spec": "aeronef"
+      }
+    ],
+    "talents": [
+      {
+        "id": "sens-aiguise",
+        "spec": "vue"
+      },
+      {
+        "id": "casse-cou"
+      },
+      {
+        "id": "voyageur-aguerri"
+      },
+      {
+        "id": "meche-courte"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "licence-de-pilote"
+      },
+      {
+        "id": "pistolet-nain"
+      },
+      {
+        "id": "balle-et-poudre",
+        "count": {
+          "fixed": 12
+        }
+      },
+      {
+        "id": "telescope"
+      }
+    ],
+    "characteristics": [
+      "agilite"
+    ],
+    "status": {
+      "tier": "argent",
+      "standing": 3
+    },
+    "possessionsRequises": [
+      [
+        "licence-de-pilote"
+      ]
+    ],
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sky-pilot",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "1aec8087823d6242"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 56,
+      "note": "DPG 20 l.101"
+    }
+  },
+  {
+    "id": "compteur-de-rancunes",
+    "type": "careerLevels",
+    "label": "Compteur de rancunes",
+    "labelF": "Compteuse de rancunes",
+    "alternatifA": [
+      "juriste-2"
+    ],
+    "races": [
+      "nain"
+    ],
+    "skills": [
+      {
+        "id": "athletisme"
+      },
+      {
+        "id": "evaluation"
+      },
+      {
+        "id": "intimidation"
+      },
+      {
+        "id": "savoir",
+        "choix": [
+          "heraldique",
+          "histoire"
+        ]
+      },
+      {
+        "id": "orientation"
+      },
+      {
+        "id": "discretion",
+        "spec": "souterrains"
+      }
+    ],
+    "talents": [
+      {
+        "id": "negociateur"
+      },
+      {
+        "id": "menacant"
+      },
+      {
+        "id": "costaud"
+      },
+      {
+        "id": "inepuisable"
+      }
+    ],
+    "trappings": [
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "journal-de-rancunes"
+          },
+          {
+            "id": "journal-de-rancunes-en-parchemin"
+          }
+        ]
+      },
+      {
+        "id": "tablette-de-pierre",
+        "spec": "brisée",
+        "count": {
+          "roll": {
+            "n": 1,
+            "sides": 10
+          }
+        }
+      },
+      {
+        "id": "necessaire-de-graveur-de-runes"
+      },
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "hache-naine"
+          },
+          {
+            "id": "marteau-nain"
+          }
+        ]
+      },
+      {
+        "id": "plastron"
+      },
+      {
+        "id": "jupe-de-mailles"
+      },
+      {
+        "id": "heaume-ouvert"
+      }
+    ],
+    "status": {
+      "tier": "argent",
+      "standing": 4
+    },
+    "possessionsRequises": [
+      [
+        "journal-de-rancunes",
+        "journal-de-rancunes-en-parchemin"
+      ]
+    ],
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "reckoner",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "a726765002e5812d"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 57,
+      "note": "DPG 20 l.117"
+    }
+  },
+  {
+    "id": "maitre-des-rancunes",
+    "type": "careerLevels",
+    "label": "Maître des rancunes",
+    "labelF": "Maîtresse des rancunes",
+    "alternatifA": [
+      "juriste-3"
+    ],
+    "races": [
+      "nain"
+    ],
+    "skills": [
+      {
+        "id": "intuition"
+      },
+      {
+        "id": "langue",
+        "choix": true
+      },
+      {
+        "id": "savoir",
+        "choix": true
+      },
+      {
+        "id": "signes-secrets",
+        "spec": "guilde"
+      }
+    ],
+    "talents": [
+      {
+        "id": "rancune-ancestrale",
+        "choix": true
+      },
+      {
+        "id": "studieux"
+      },
+      {
+        "id": "longue-memoire"
+      },
+      {
+        "id": "cooperatif"
+      }
+    ],
+    "trappings": [
+      {
+        "label": "Archives de recherche",
+        "nature": "immeuble"
+      },
+      {
+        "label": "Jeune apprenti",
+        "nature": "personne"
+      },
+      {
+        "id": "clef",
+        "spec": "de la salle du Souvenir"
+      }
+    ],
+    "status": {
+      "tier": "or",
+      "standing": 1
+    },
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "grudgemaster",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "842d3af8281ec963"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 57,
+      "note": "DPG 20 l.127"
+    }
+  },
+  {
+    "id": "faconneur-de-pierre",
+    "type": "careerLevels",
+    "label": "Façonneur de pierre",
+    "labelF": "Façonneuse de pierre",
+    "alternatifA": [
+      "artisan-2"
+    ],
+    "races": [
+      "nain"
+    ],
+    "skills": [
+      {
+        "id": "escalade"
+      },
+      {
+        "id": "langue",
+        "spec": "guilde"
+      },
+      {
+        "id": "savoir",
+        "spec": "geologie"
+      },
+      {
+        "id": "orientation"
+      },
+      {
+        "id": "piegeage"
+      },
+      {
+        "id": "discretion",
+        "spec": "souterrains"
+      }
+    ],
+    "talents": [
+      {
+        "id": "combattant-en-espace-clos"
+      },
+      {
+        "id": "retranchement"
+      },
+      {
+        "id": "sixieme-sens"
+      },
+      {
+        "id": "inepuisable"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "outils-professionnels",
+        "spec": "Maçonnerie"
+      },
+      {
+        "id": "marteau-nain"
+      }
+    ],
+    "characteristics": [
+      "initiative"
+    ],
+    "status": {
+      "tier": "argent",
+      "standing": 1
+    },
+    "possessionsRequises": [
+      [
+        "outils-professionnels"
+      ]
+    ],
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "stoneshaper",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "435de99298b9f121"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 57,
+      "note": "DPG 20 l.147"
+    }
+  },
+  {
+    "id": "mineur-des-karak",
+    "type": "careerLevels",
+    "label": "Mineur des karak",
+    "labelF": "Mineuse des karak",
+    "alternatifA": [
+      "mineur-2"
+    ],
+    "races": [
+      "nain"
+    ],
+    "skills": [
+      {
+        "id": "escalade"
+      },
+      {
+        "id": "divertissement",
+        "spec": "chant"
+      },
+      {
+        "id": "evaluation"
+      },
+      {
+        "id": "projectiles",
+        "spec": "explosifs"
+      },
+      {
+        "id": "signes-secrets",
+        "spec": "mineur"
+      },
+      {
+        "id": "discretion",
+        "spec": "souterrains"
+      }
+    ],
+    "talents": [
+      {
+        "id": "combattant-en-espace-clos"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "bon-marcheur",
+        "spec": "rocailleux"
+      },
+      {
+        "id": "sapeur"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "pioche-naine"
+      },
+      {
+        "id": "heaume-de-mineur"
+      },
+      {
+        "id": "lampe-davrich"
+      },
+      {
+        "id": "bougie"
+      },
+      {
+        "id": "huile-de-lampe"
+      },
+      {
+        "id": "plastron"
+      },
+      {
+        "id": "jupe-de-mailles"
+      }
+    ],
+    "status": {
+      "tier": "argent",
+      "standing": 1
+    },
+    "possessionsRequises": [
+      [
+        "pioche-naine"
+      ],
+      [
+        "heaume-de-mineur"
+      ]
+    ],
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "karak-miner",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "c06eca726c69c00d"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 58,
+      "note": "DPG 20 l.171"
+    }
+  },
+  {
+    "id": "trouveur-de-filons",
+    "type": "careerLevels",
+    "label": "Trouveur de filons",
+    "labelF": "Trouveuse de filons",
+    "alternatifA": [
+      "mineur-3"
+    ],
+    "races": [
+      "nain"
+    ],
+    "skills": [
+      {
+        "id": "conduite-d-attelage"
+      },
+      {
+        "id": "savoir",
+        "spec": "geologie"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "ingenierie-de-melee"
+      },
+      {
+        "id": "orientation"
+      }
+    ],
+    "talents": [
+      {
+        "id": "detection-d-artefact"
+      },
+      {
+        "id": "sens-de-l-orientation"
+      },
+      {
+        "id": "meche-courte"
+      },
+      {
+        "id": "rat-d-egout"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "foreuse-a-vapeur"
+      },
+      {
+        "id": "charge-explosive"
+      },
+      {
+        "label": "Jeune apprenti",
+        "nature": "personne"
+      }
+    ],
+    "status": {
+      "tier": "argent",
+      "standing": 2
+    },
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "lodefinder",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "cf4c83b6eac662f3"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 58,
+      "note": "DPG 20 l.189"
+    }
+  },
+  {
+    "id": "porteur-de-runes",
+    "type": "careerLevels",
+    "label": "Porteur de runes",
+    "labelF": "Porteuse de runes",
+    "alternatifA": [
+      "messager-2"
+    ],
+    "races": [
+      "nain"
+    ],
+    "skills": [
+      {
+        "id": "calme"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "base"
+      },
+      {
+        "id": "projectiles",
+        "spec": "arbalete"
+      },
+      {
+        "id": "signes-secrets",
+        "spec": "rodeur"
+      },
+      {
+        "id": "discretion",
+        "choix": true
+      },
+      {
+        "id": "natation"
+      }
+    ],
+    "talents": [
+      {
+        "id": "sens-de-l-orientation"
+      },
+      {
+        "id": "voyageur-aguerri"
+      },
+      {
+        "id": "bon-marcheur",
+        "spec": "rocailleux"
+      },
+      {
+        "id": "inepuisable"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "hache-naine"
+      },
+      {
+        "id": "arbalete-naine"
+      },
+      {
+        "id": "carreau",
+        "count": {
+          "fixed": 12
+        }
+      },
+      {
+        "id": "veste-de-cuir"
+      }
+    ],
+    "status": {
+      "tier": "argent",
+      "standing": 1
+    },
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "runebearer",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "f007e4156a0f2470"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 58,
+      "note": "DPG 20 l.213"
+    }
+  },
+  {
+    "id": "chercheur-de-trepas",
+    "type": "careerLevels",
+    "label": "Chercheur de trépas",
+    "labelF": "Chercheuse de trépas",
+    "alternatifA": [
+      "tueur-3"
+    ],
+    "races": [
+      "nain"
+    ],
+    "skills": [
+      {
+        "id": "athletisme"
+      },
+      {
+        "id": "escalade"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "fleau"
+      },
+      {
+        "id": "perception"
+      }
+    ],
+    "talents": [
+      {
+        "id": "ambidextre"
+      },
+      {
+        "id": "maitrise-du-combat"
+      },
+      {
+        "id": "fin-glorieuse"
+      },
+      {
+        "id": "tourbillon-de-mort"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "lames-tournoyantes-de-la-mort",
+        "count": {
+          "fixed": 2
+        }
+      }
+    ],
+    "status": {
+      "tier": "bronze",
+      "standing": 2
+    },
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "doomseeker",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "b13058e48dfe7e9d"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 60,
+      "note": "DPG 20 l.261"
+    }
+  },
+  {
+    "id": "pleureur-de-guerre",
+    "type": "careerLevels",
+    "label": "Pleureur de guerre",
+    "labelF": "Pleureuse de guerre",
+    "alternatifA": [
+      "tueur-4"
+    ],
+    "races": [
+      "nain"
+    ],
+    "skills": [
+      {
+        "id": "intuition"
+      },
+      {
+        "id": "commandement"
+      }
+    ],
+    "talents": [
+      {
+        "id": "rancune-ancestrale",
+        "choix": true
+      },
+      {
+        "id": "charge-berserk"
+      },
+      {
+        "id": "maitrise-du-combat"
+      },
+      {
+        "id": "seigneur-de-guerre"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "hache-a-engrenages",
+        "spec": "runique",
+        "count": {
+          "fixed": 2
+        }
+      }
+    ],
+    "characteristics": [
+      "sociabilite"
+    ],
+    "status": {
+      "tier": "bronze",
+      "standing": 2
+    },
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "war-mourner",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "65560ff302387fda"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 60,
+      "note": "DPG 20 l.271"
+    }
+  },
+  {
+    "id": "guerrier-a-la-hache",
+    "type": "careerLevels",
+    "label": "Guerrier à la hache",
+    "labelF": "Guerrière à la hache",
+    "alternatifA": [
+      "soldat-2"
+    ],
+    "races": [
+      "nain"
+    ],
+    "skills": [
+      {
+        "id": "resistance-a-l-alcool"
+      },
+      {
+        "id": "pari"
+      },
+      {
+        "id": "intimidation"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "deux-mains"
+      },
+      {
+        "id": "survie-en-exterieur"
+      },
+      {
+        "id": "projectiles",
+        "spec": "lancer"
+      }
+    ],
+    "talents": [
+      {
+        "id": "demolisseur"
+      },
+      {
+        "id": "coude-a-coude"
+      },
+      {
+        "id": "porte-bouclier"
+      },
+      {
+        "id": "inepuisable"
+      }
+    ],
+    "trappings": [
+      {
+        "pick": 1,
+        "of": [
+          {
+            "id": "hache-naine"
+          },
+          {
+            "id": "grande-hache-naine"
+          }
+        ]
+      },
+      {
+        "id": "bouclier"
+      },
+      {
+        "id": "plastron"
+      },
+      {
+        "id": "jupe-de-mailles"
+      },
+      {
+        "id": "heaume-ouvert"
+      }
+    ],
+    "characteristics": [
+      "force"
+    ],
+    "status": {
+      "tier": "argent",
+      "standing": 3
+    },
+    "possessionsRequises": [
+      [
+        "hache-naine",
+        "grande-hache-naine"
+      ]
+    ],
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "axefighter",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "339d18f68ca38991"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 61,
+      "note": "DPG 20 l.287"
+    }
+  },
+  {
+    "id": "arbaletrier-nain",
+    "type": "careerLevels",
+    "label": "Arbalétrier nain",
+    "labelF": "Arbalétrière naine",
+    "alternatifA": [
+      "soldat-2"
+    ],
+    "races": [
+      "nain"
+    ],
+    "skills": [
+      {
+        "id": "resistance-a-l-alcool"
+      },
+      {
+        "id": "pari"
+      },
+      {
+        "id": "intimidation"
+      },
+      {
+        "id": "corps-a-corps",
+        "spec": "deux-mains"
+      },
+      {
+        "id": "survie-en-exterieur"
+      },
+      {
+        "id": "projectiles",
+        "spec": "arbalete"
+      }
+    ],
+    "talents": [
+      {
+        "id": "coude-a-coude"
+      },
+      {
+        "id": "harponneur"
+      },
+      {
+        "id": "rechargement-rapide"
+      },
+      {
+        "id": "inepuisable"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "arbalete-naine"
+      },
+      {
+        "id": "carreau",
+        "count": {
+          "fixed": 12
+        }
+      },
+      {
+        "id": "plastron"
+      },
+      {
+        "id": "jupe-de-mailles"
+      },
+      {
+        "id": "heaume-ouvert"
+      }
+    ],
+    "status": {
+      "tier": "argent",
+      "standing": 3
+    },
+    "possessionsRequises": [
+      [
+        "arbalete-naine"
+      ]
+    ],
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "quarreller",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "fb0f5b343fa9ae33"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 61,
+      "note": "DPG 20 l.299"
+    }
+  },
+  {
+    "id": "arquebusier-nain",
+    "type": "careerLevels",
+    "label": "Arquebusier nain",
+    "labelF": "Arquebusière naine",
+    "alternatifA": [
+      "soldat-2",
+      "arquebusier-2"
+    ],
+    "races": [
+      "nain"
+    ],
+    "skills": [
+      {
+        "id": "evaluation"
+      },
+      {
+        "id": "pari"
+      },
+      {
+        "id": "intimidation"
+      },
+      {
+        "id": "survie-en-exterieur"
+      },
+      {
+        "id": "projectiles",
+        "spec": "ingenierie"
+      },
+      {
+        "id": "metier",
+        "spec": "armurier"
+      }
+    ],
+    "talents": [
+      {
+        "id": "crache-dragon"
+      },
+      {
+        "id": "coude-a-coude"
+      },
+      {
+        "id": "inepuisable"
+      },
+      {
+        "id": "inebranlable"
+      }
+    ],
+    "trappings": [
+      {
+        "id": "arquebuse-naine"
+      },
+      {
+        "id": "balle-et-poudre",
+        "count": {
+          "fixed": 12
+        }
+      },
+      {
+        "id": "plastron"
+      },
+      {
+        "id": "jupe-de-mailles"
+      },
+      {
+        "id": "heaume-ouvert"
+      }
+    ],
+    "status": {
+      "tier": "argent",
+      "standing": 3
+    },
+    "possessionsRequises": [
+      [
+        "arquebuse-naine"
+      ]
+    ],
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "thunderer",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "92f0fa72329812cd"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 61,
+      "note": "DPG 20 l.309"
     }
   }
 ]

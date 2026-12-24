@@ -167,7 +167,7 @@ export const TYPES = {
   // GARDE-ROBE des éléments 3D (#3114) : un type, trois sous-listes discriminées par `kind`
   // (`idDe('gardeRobe', 'piece')`, patron `material`).
   gardeRobe: { espace: 'garde-robe.json', catalogue: 'garde-robe' },
-  // EDOC 12 l.217, l.241 ; LDB 85 l.120, l.164
+  // EDOC 12 l.217, l.234 ; LDB 85 l.120, l.164
   groupe: { espace: 'groups.json', catalogue: 'groupes' },
   // EDOC 13 l.237 ; LDB 85 l.322
   breathType: { espace: 'breath-types.json', catalogue: 'types de Souffle' },
