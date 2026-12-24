@@ -832,6 +832,15 @@ describe('le porteur singulier `scene` du geste `valeur` (#3606)', () => {
     expect(sceneEditee(identifier(s, 'courbe-2', 'pied')).courbesDeNiveau?.map((c) => c.id)).toEqual(['butte', 'pied']);
     expect(identifier(s, 'courbe-2', 'butte')).toEqual(s);
   });
+
+  it('un sol s’ajoute au formulaire de la scène, à demi usé, et se renomme sauf vers l’identifiant d’un autre', () => {
+    const identifier = (s: SessionDEdition, de: string, vers: string) => editer(s, gesteDuFormulaire(zones(s), { type: 'identifier', args: ['sols', de, vers] })!);
+    const contour = [{ x: 2, y: 2 }, { x: 3, y: 2 }, { x: 3, y: 3 }, { x: 2, y: 3 }];
+    const s = ajouter(ouverteSur({ ...emptyScene('session', 4, 4), sols: [{ id: 'parvis', terrain: { id: 'dalle' }, usure: 0, contour }] }), 'valeur/sols/ajouter');
+    expect(sceneEditee(s).sols).toMatchObject([{ id: 'parvis', usure: 0 }, { id: 'trace-de-sol-2', usure: 0.5 }]);
+    expect(sceneEditee(identifier(s, 'trace-de-sol-2', 'cour')).sols?.map((x) => x.id)).toEqual(['parvis', 'cour']);
+    expect(identifier(s, 'trace-de-sol-2', 'parvis')).toEqual(s);
+  });
 });
 
 describe('le retrait d’un champ que son objet exige (#3606)', () => {

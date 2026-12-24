@@ -29,7 +29,7 @@ import {
 import { sceneMetresPerTile } from '../geometry/grid';
 import { estUneCoqueNavale } from './monde/coqueDeCampagne';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
-import { empriseSchema, pontonLibreSchema } from '../data/schemas/grammaire/bati';
+import { empriseSchema, pontonLibreSchema, solTraceSchema } from '../data/schemas/grammaire/bati';
 import {
   dialogueSchema,
   encounterDefSchema,
@@ -1310,10 +1310,10 @@ const EMPRISES = ['emprises'] as const;
  *  l'emprise neuve, de valeur neuve tirée de son schéma (`valeurNeuveDe`), d'identifiant frais (`idFrais`), son contour le
  *  carré d'une case au coin du plan, que le formulaire déplace ; au rang qui suit son dernier quai ou son dernier ponton, le
  *  sien, d'identifiant frais parmi les deux, sa géométrie à l'origine du plan relevé ; au rang qui suit sa dernière courbe de
- *  niveau, la sienne, à zéro, du même carré ; au rang qui suit son dernier bâtiment,
+ *  niveau, la sienne, à zéro, du même carré ; au rang qui suit son dernier sol, le sien, à demi usé, du même carré ; au rang qui suit son dernier bâtiment,
  *  un bâtiment neuf fait de la première emprise libre, et sous l'un d'eux ses éléments neufs (`choixDuBatiment`). */
 function choixDeLaScene(scene: Scene, chemin: readonly Segment[], { catalogue }: CadreDuPorteur): readonly ChoixDuContexte[] | undefined {
-  const { emprises = [], batiments = [], quais = [], pontons = [], courbesDeNiveau = [] } = scene;
+  const { emprises = [], batiments = [], quais = [], pontons = [], courbesDeNiveau = [], sols = [] } = scene;
   if (auRangNeuf(chemin, ['batiments'], batiments.length)) {
     const libre = emprises.find((e) => !batiments.some((b) => b.emprises.includes(e.id)));
     return libre ? poseNeuf<NonNullable<Scene['batiments']>[number]>({ id: idFrais('batiment', batiments), emprises: [libre.id] }) : [];
@@ -1323,6 +1323,7 @@ function choixDeLaScene(scene: Scene, chemin: readonly Segment[], { catalogue }:
   if (auRangNeuf(chemin, ['pontons'], pontons.length)) return poseNeuf<NonNullable<Scene['pontons']>[number]>({ ...(valeurNeuveDe(pontonLibreSchema, catalogue) as NonNullable<Scene['pontons']>[number]), id: idFrais('ponton', pontons, quais), passerelle: [{ x: 0, z: 0 }, { x: 4, z: 0 }] });
   const contour = [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }];
   if (auRangNeuf(chemin, ['courbesDeNiveau'], courbesDeNiveau.length)) return poseNeuf<NonNullable<Scene['courbesDeNiveau']>[number]>({ id: idFrais('courbe', courbesDeNiveau), altitudeM: 0, contour });
+  if (auRangNeuf(chemin, ['sols'], sols.length)) return poseNeuf<NonNullable<Scene['sols']>[number]>({ ...(valeurNeuveDe(solTraceSchema, catalogue) as NonNullable<Scene['sols']>[number]), id: idFrais('trace-de-sol', sols), usure: 0.5, contour });
   if (!auRangNeuf(chemin, EMPRISES, emprises.length)) return undefined;
   return poseNeuf<Emprise>({ ...(valeurNeuveDe(empriseSchema, catalogue) as Emprise), id: idFrais('emprise', emprises), contour });
 }
@@ -1464,7 +1465,7 @@ export const FORMULAIRES: { readonly [S in SorteDePorteur]: FormulaireDuPorteur<
   },
   dialogue: { acces: { document: 'scene', collection: 'dialogues' }, sel: 'dialogue', schema: dialogueSchema, portee: 'dialogue', logique: true, champs: () => [['start'], ['nodes'], ['couvre']], choix: choixDuDialogue },
   rencontre: { acces: { document: 'scene', collection: 'encounters' }, sel: 'encounter', schema: encounterDefSchema, portee: 'encounter', logique: true, champs: champsDeLaRencontre },
-  scene: { acces: { document: 'scene' }, schema: sceneSchema, champs: (scene) => [['startMessage'], ['magie'], ['origineDuReleve'], ['fleuve'], ['quais'], ['pontons'], ['courbesDeNiveau'], ['batiments'], ...champsDesElements(EMPRISES, empriseSchema, scene.emprises ?? []), ...champsDesCouchages(['rest'], scene.rest?.couchages)], choix: choixDeLaScene },
+  scene: { acces: { document: 'scene' }, schema: sceneSchema, champs: (scene) => [['startMessage'], ['magie'], ['origineDuReleve'], ['fleuve'], ['quais'], ['pontons'], ['courbesDeNiveau'], ['sols'], ['batiments'], ...champsDesElements(EMPRISES, empriseSchema, scene.emprises ?? []), ...champsDesCouchages(['rest'], scene.rest?.couchages)], choix: choixDeLaScene },
   lieu: {
     acces: { document: 'carte', collection: 'places' }, sel: 'place', schema: mapPlaceSchema, portee: 'worldMap', logique: true, champs: champsDuLieu, choix: choixDuLieu,
     exclus: (chemin, valeur) => (chemin.length === 1 && chemin[0] === 'amarrage' && (valeur === undefined || valeur === 'simple') ? CHAMPS_DE_LA_CALE_SECHE.map((champ) => [champ]) : []),

@@ -132,6 +132,18 @@ export const courbeDeNiveauSchema = nommerChamps(z.strictObject({
   altitudeM: { label: 'altitude en mètres' },
   contour: { label: 'contour' },
 });
+/** Un sol tracé, en cases : son terrain, et son usure de 0, neuf, à 1. Il couvre ceux qui le précèdent. */
+export const solTraceSchema = nommerChamps(z.strictObject({
+  id: z.string().min(1),
+  terrain: ref('terrain'),
+  usure: z.number().min(0).max(1),
+  contour: contourSimpleSchema,
+}), {
+  id: { label: 'identifiant du sol', texte: { regime: 'technique' } },
+  terrain: { label: 'terrain' },
+  usure: { label: 'usure' },
+  contour: { label: 'contour' },
+});
 /** Le refus de `courbes` dont deux se croisent ; aucun, sinon. */
 export function refusDesCourbes(courbes: readonly z.infer<typeof courbeDeNiveauSchema>[]): string | undefined {
   const cotes = courbes.map(({ contour }) => contour.map((a, i) => [a, contour[(i + 1) % contour.length]] as const));

@@ -2,7 +2,8 @@
 import earcut from 'earcut';
 import type { Catalogue } from '../../../data/schemas/catalogue/catalogue';
 import { parserSousCatalogue } from '../../../data/schemas/catalogue/references';
-import { champsDesValeursDeMaison, courbeDeNiveauSchema, empriseSchema, refusDesCourbes } from '../../../data/schemas/grammaire/bati';
+import { champsDesValeursDeMaison, courbeDeNiveauSchema, empriseSchema, refusDesCourbes, solTraceSchema } from '../../../data/schemas/grammaire/bati';
+import { listeCle } from '../../../data/schemas/grammaire/collection-cle';
 import {
   aireCommune,
   aireOrientee,
@@ -31,11 +32,12 @@ type Sommet = PointTrace & { t: number };
 type Repere = NonNullable<Emprise['repere']>;
 const EPS = 1e-8;
 
-/** Valide les courbes de niveau `valeur` d'une ville, toutes ensemble. */
-export function verifierCourbesDeNiveau(valeur: unknown) {
-  const courbes = courbeDeNiveauSchema.array().parse(valeur), refus = refusDesCourbes(courbes);
-  const double = courbes.find((c, i) => courbes.findIndex((d) => d.id === c.id) < i);
-  if (double) throw new Error('Identifiant de courbe en double : ' + double.id);
+/** Valide les courbes de niveau et les sols tracés d'une ville, chacun toute la ville ensemble. */
+export function verifierLesTraces(courbes: unknown, sols: unknown, cat: Catalogue) {
+  const tracees = parserSousCatalogue(listeCle(courbeDeNiveauSchema, 'id'), courbes, cat), couverts = parserSousCatalogue(listeCle(solTraceSchema, 'id'), sols, cat);
+  if (!tracees.success) throw tracees.error;
+  if (!couverts.success) throw couverts.error;
+  const refus = refusDesCourbes(tracees.data);
   if (refus) throw new Error(refus);
 }
 

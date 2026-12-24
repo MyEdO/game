@@ -49,6 +49,7 @@ export function scenarioDeVille(ville: ReturnType<typeof lireVille>, secteur?: s
       const quais = secteurs.flatMap((s) => s.quais ?? []);
       const pontons = secteurs.flatMap((s) => s.pontons ?? []);
       const courbesDeNiveau = secteurs.flatMap((s) => s.courbesDeNiveau ?? []);
+      const sols = secteurs.flatMap((s) => s.sols ?? []);
       const decors = parserSousCatalogue(sceneEntitySchema.array(), secteurs.flatMap((s) => s.decors), cat);
       if (!decors.success) throw decors.error;
       // buildScene pose le départ après les entités et lui donnerait un autre id en cas de collision.
@@ -61,7 +62,7 @@ export function scenarioDeVille(ville: ReturnType<typeof lireVille>, secteur?: s
       const { dimensions: { w, h }, heroStart: { x, y }, ...scene } = ville.scene;
       return {
         party,
-        scene: buildScene({ ...scene, size: [w, h], heroStart: [x, y], emprises, batiments, quais, pontons, courbesDeNiveau, entities: decors.data }, cat),
+        scene: buildScene({ ...scene, size: [w, h], heroStart: [x, y], emprises, batiments, quais, pontons, courbesDeNiveau, sols, entities: decors.data }, cat),
       };
     },
   };
