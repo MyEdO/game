@@ -55,6 +55,7 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
     advantage: elanDe(c), camp: campOf(c),
     groups: groupesDe(c, cat), talents: effectiveTalents(c, cat).map((t) => ({ id: t.talentId, spec: t.spec })), traits: (c.traits ?? []).map((t) => t.id), immunities: immunityTypes(c.traits, cat),
     armes: c.weapons.map(weaponIdentity),
+    possessions: (c.items ?? []).flatMap((i) => (i.trappingId && !i.destroyed ? [i.trappingId] : [])),
     conditions: Object.fromEntries((c.conditions ?? []).map((x) => [x.id, x.value ?? 1])), capabilities: aggregateCapabilities(c, cat),
     ...(chaosDomain ? { chaosDomain } : {}),
     // États psy ACTIFS : ni un trait ciblé RÉSISTÉ (`active:false`), ni une Peur surmontée. LDB 21 l.25

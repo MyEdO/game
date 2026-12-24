@@ -107,6 +107,8 @@ import {
   hoteDIncantation,
   pousserLeContreSort,
   deDeLaDureeDu,
+  epreuveDue,
+  pousserLEpreuve,
   pousserLeDeDeLaDuree,
   openCastOppositionStep,
   capaciteDeCibles,
@@ -3470,6 +3472,17 @@ export function cloturesDuCombat(get: Get, set: Set) {
         sortirDeLHote(get, set, { pendingCast: { ...pc, counterspellRouted: true } }, () => {
           pousserLeContreSort(get, set, candidats);
           pushHost(get, set, (index) => hoteDIncantation(get, caster, `incantation-${caster.id}-${index}`));
+        });
+        return;
+      }
+      // Test dû par une option prise : même cession de main. HEPG 42 l.95, l.247
+      const { catalogue: cat } = get();
+      const eprouve = garanti(actorIn(get(), pc.casterId), pc.casterId, 'lanceur');
+      const option = castAfterCrit(lance, pc.critChoice) ? epreuveDue(pc, eprouve, cat) : undefined;
+      if (option) {
+        sortirDeLHote(get, set, { pendingCast: { ...pc, counterspellRouted: true } }, () => {
+          pousserLEpreuve(set, eprouve, option, { id: pc.spellId }, cat);
+          pushHost(get, set, (index) => hoteDIncantation(get, eprouve, `incantation-${eprouve.id}-${index}`));
         });
         return;
       }

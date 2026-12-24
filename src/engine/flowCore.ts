@@ -219,6 +219,8 @@ export interface ActorView {
   /** Types de Dégâts dont l'acteur est immunisé (`immunityTypes` — Immunité (Type), LDB 85 l.174), lus par
    *  `has what:'immunity'`. Absent → aucune Immunité. */
   immunities?: string[];
+  /** Objets possédés, portés ou rangés, lus par `has what:'possession'`. HEPG 40 l.5 */
+  possessions?: string[];
   /** Armes tenues, par leur identité (`weaponIdentity`), lues par `has what:'arme'`. */
   armes?: string[];
   /** Objets dont un effet agit sur l'acteur (`effetsAgissants`), lus par `has what:'objet'`. Absent : aucun. ZI 13 l.675 */
@@ -722,6 +724,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       if (cond.what === 'talent') return a.talents.some((t) => refCouvre(cond.ref, t));
       if (cond.what === 'psych') return (a.psych ?? []).includes(cond.ref.id);
       if (cond.what === 'immunity') return (a.immunities ?? []).includes(cond.ref.id);
+      if (cond.what === 'possession') return (a.possessions ?? []).includes(cond.ref.id);
       if (cond.what === 'arme') return (a.armes ?? []).includes(cond.ref.id);
       if (cond.what === 'skill') return (a.competences?.[cond.ref.id] ?? 0) > 0;
       if (cond.what === 'objet') return (a.objetsAgissants ?? []).includes(cond.ref.id);

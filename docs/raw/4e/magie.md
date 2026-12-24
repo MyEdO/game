@@ -77,6 +77,8 @@
   - [Sorts à deux Vents (HEPG)](#sorts-à-deux-vents-hepg) — `HEPG 37 l.5-11`, `HEPG 35 l.33-35`
   - [Haute Magie : apprentissage et incantation (HEPG)](#haute-magie--apprentissage-et-incantation-hepg) — `HEPG 35 l.17-57`, `HEPG 38 l.5-45`, `HEPG 39 l.5-7`, `HEPG 42 l.21-37`, `HEPG 43 l.11-57`
   - [Surmenage magique (HEPG)](#surmenage-magique-hepg) — `HEPG 39 l.9-17`, `HEPG 41 l.19-21`
+  - [Runes des Cadai (HEPG)](#runes-des-cadai-hepg) — `HEPG 40 l.5-15`
+  - [Domaine de la Haute Magie (HEPG)](#domaine-de-la-haute-magie-hepg) — `HEPG 42 l.5-247`
   - [Robes de sorcier et bâtons enchantés](#robes-de-sorcier-et-bâtons-enchantés) — `VDM 12 l.7-52`, `HEPG 41 l.27-35`
   - [Surincantation révisée + Tableau de Surincantation (VDM)](#surincantation-révisée--tableau-de-surincantation-vdm) — `VDM 02 l.194-215`
   - [Tableau des Incantations Imparfaites Mineures — révision VDM (d100 verbatim)](#tableau-des-incantations-imparfaites-mineures--révision-vdm-d100-verbatim) — `VDM 02 l.220-240`
@@ -1214,6 +1216,49 @@ Un **elfe** qui surincante un Sort de Haute Magie risque le surmenage dès que l
 **Voir aussi :** [Haute Magie : apprentissage et incantation (HEPG)](#haute-magie--apprentissage-et-incantation-hepg)
 
 **Implémente :** [État calculé](../implemente.generated.md#4emagiesurmenage-magique-hepg)
+
+---
+
+## Runes des Cadai (HEPG)
+
+**Sources RAW :** `HEPG 40 l.5-15`
+
+Un lanceur elfe qui possède *Lire/Écrire* trace des runes divines avant d'incanter un Sort de Haute Magie. Il lui faut un jeu de pierres gravées de ces runes, ou un nécessaire d'écriture.
+
+- **Tracer** : 1 Round par rune, sur un Test de **Savoir (Magie) Intermédiaire (+0)** ; au plus Bonus de Force Mentale runes.
+- **User d'une rune** : elle relance un seul de ces jets, au lancer d'un Sort de Haute Magie : Focalisation, Incantation, résultat d'Imparfaite, Test de Corruption, surmenage.
+- **La garder** : le lanceur la voit et reste à portée de bras. Éloigné, il doit la tracer de nouveau.
+
+> **Verbatim** (HEPG 40 l.5) : « a Character may deploy a number of Cadai runes equal to their Willpower Bonus. »
+> **Verbatim** (HEPG 40 l.7) : « provided the caster can clearly see the runes and remains within arm's length of them, they may use each rune to provide one of the following benefits when casting a High Magic spell, »
+> **Verbatim** (HEPG 40 l.15) : « they must refocus on them to receive the benefits, which means they must be deployed again. »
+
+**Voir aussi :** [Haute Magie : apprentissage et incantation (HEPG)](#haute-magie--apprentissage-et-incantation-hepg), [Surmenage magique (HEPG)](#surmenage-magique-hepg)
+
+**Implémente :** [État calculé](../implemente.generated.md#4emagierunes-des-cadai-hepg)
+
+---
+
+## Domaine de la Haute Magie (HEPG)
+
+**Sources RAW :** `HEPG 42 l.5-247`
+
+Seize sorts, réservés au Talent *Haute Magie*. Quatre portent aussi un texte de Lustria (*Apothéose*, *Déforgeage arcanique*, *Drain de magie*, *Marcher entre les mondes*) ; celui du HEPG fait foi. Ce que ce Domaine demande aux règles communes :
+
+- **Options à Test** : certaines ne jouent qu'après un Test du lanceur ; raté, le Sort garde ses valeurs et les DR sont dépensés (`l.95`, `l.247`).
+- **Dissipation d'ensemble** : *Drain de magie* ôte sans Test étendu les Sorts permanents de sa Zone et l'énergie focalisée ; à +7 DR, les Bénédictions et Miracles aussi (`l.93-95`).
+- **Aura qui se renforce** : l'Indice de Protection du *Bouclier de Saphery* gagne 1 à chaque autre Sort de Haute Magie lancé (`l.197`).
+- **Vortex** : la *Tempête* saute les deux premières étapes du vortex aléatoire et se déplace dès la troisième (`l.225`).
+- **Errance** : la victime du *Mirage de Teclis* marche dans une direction au hasard (`l.137`).
+
+> **Verbatim** (HEPG 42 l.93) : « Persistent spells within the Area of Effect are immediately Dispelled without an Extended Test, and magic accumulated by Channelling spellcasters is lost. »
+> **Verbatim** (HEPG 42 l.197) : « Every time you cast another High Magic spell, improve the *Ward* Trait by 1. »
+> **Verbatim** (HEPG 42 l.225) : « it skips steps #1–2 and instead proceeds to move 2d10 yards as per step #3 »
+> **Verbatim** (HEPG 42 l.247) : « The spell's duration is increased to Intelligence Bonus minutes if you pass a **Hard (–20) Willpower** Test. »
+
+**Voir aussi :** [Haute Magie : apprentissage et incantation (HEPG)](#haute-magie--apprentissage-et-incantation-hepg), [Vortex aléatoires (nouveau — VDM)](#vortex-aléatoires-nouveau--vdm)
+
+**Implémente :** [État calculé](../implemente.generated.md#4emagiedomaine-de-la-haute-magie-hepg)
 
 ---
 

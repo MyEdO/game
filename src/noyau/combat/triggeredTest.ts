@@ -569,7 +569,7 @@ export function frozenOpposedBatchStep(
     const { difficulty } = decision;
     participants.push({
       id: c.id, interactive: true, result: null, difficulty,
-      ...rollStep({ actor: c, test: decision.sujet, difficulty, whenHolds, surLaCible: incomingTestLines(attacker, decision.sujet, milieu, cat) }, cat),
+      ...rollStep({ actor: c, test: { ...decision.sujet, adversaire: attacker }, difficulty, whenHolds, surLaCible: incomingTestLines(attacker, decision.sujet, milieu, cat) }, cat),
       ...(ft.menace ? { menace: ft.menace } : {}),
       teste: designeGaranti(decision.sujet, ft.label ?? skillLabel),
     });
@@ -967,7 +967,7 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
   // comptée UNE seule fois (RAW : −10 d'Empoisonné/Sonné/… au Test, LDB 16, pas deux) :
   //  · Test SIMPLE → `base` BRUT (`rawCombatTestBase`, sans pénalité d'État) + `combatTestPenalty` (ci-dessous).
   //  · Test OPPOSÉ → `base` = `testValue` (porte déjà la pénalité d'État) + aucune pénalité ajoutée (penalty 0).
-  const base = opp ? testValue(c, ft, undefined, cat) : rawCombatTestBase(c, ft, undefined, cat);
+  const base = opp ? testValue(c, { ...ft, adversaire: ctx.caster }, undefined, cat) : rawCombatTestBase(c, ft, undefined, cat);
   const { difficulty } = decision;
   const skillLabel = testSkillLabel(ft, cat) ?? 'Test';
   const label = dataLabel(ft.label, skillLabel);
@@ -982,7 +982,7 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
   // Un freeze FOURNI par le producteur (`ctx.opposedFreeze`) n'est jamais re-jeté : c'est l'opposition
   // UNIQUE de la situation (N défenseurs, un seul jet d'attaquant — LDB 13 l.67).
   const aT: TestResult | undefined = opp && attacker
-    ? (ctx.opposedFreeze ?? jetDeLAuteurOppose(oc, opp) ?? rollFrozenOpposedAttacker(attacker, sujetDeLOpposition(opp), decision.declaree, whenHolds, cat, { surLaCible: incomingTestLines(c, { ...sujetDeLOpposition(opp), contexte: ft.contexte }, milieu, cat) }))
+    ? (ctx.opposedFreeze ?? jetDeLAuteurOppose(oc, opp) ?? rollFrozenOpposedAttacker(attacker, { ...sujetDeLOpposition(opp), adversaire: c }, decision.declaree, whenHolds, cat, { surLaCible: incomingTestLines(c, { ...sujetDeLOpposition(opp), contexte: ft.contexte }, milieu, cat) }))
     : undefined;
   const selonLaTaille = opp?.attacker === 'force' && ft.characteristic === 'force' && attacker ? issuesSelonLaTaille(attacker, c, cat) : undefined;
   if (surface) {
@@ -1000,7 +1000,7 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
     const step = aT && attacker
       ? monoStep({
         id: triggeredTestStepId(c, ft.label, skillLabel), kind: 'testDeclenche', icon: 'navigation/des', rollLabel: skillLabel,
-        actor: c, ligne: { test: decision.sujet, whenHolds, surLaCible: contreLePorteur }, label, difficulty,
+        actor: c, ligne: { test: { ...decision.sujet, adversaire: attacker }, whenHolds, surLaCible: contreLePorteur }, label, difficulty,
         stake: ft.stake,
         meta: { onSuccess: node.reussite, onFail: node.echec, after, opposed: { aT, attackerId: attacker.id, attackerName: nomDe(attacker), ...opposedAttackerFreeze(opp!), difficulty: decision.declaree, ...drAccordesALOpposition(ft, cc, cat), ...(opp!.defenderMustWin ? { defenderMustWin: true } : {}), ...(selonLaTaille ? { selonLaTaille } : {}) }, ...extraMeta, differeLaSuite: true },
         ...(ft.menace ? { menace: ft.menace } : {}),

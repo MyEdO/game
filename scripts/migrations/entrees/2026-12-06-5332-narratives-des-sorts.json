@@ -5702,8 +5702,10 @@
                   "text": "Fureur Vengeresse : Tant que le Miracle est actif, vous devez Charger et attaquer l'ennemi impénitent le plus proche."
                 },
                 {
-                  "op": "narrative",
-                  "text": "Fureur Vengeresse : Vous pouvez relancer tous les jets de Compétence Corps à Corps que vous effectuez tant que le Miracle est actif."
+                  "op": "freeReroll",
+                  "competences": [
+                    "corps-a-corps"
+                  ]
                 }
               ]
             }
@@ -8656,8 +8658,17 @@
               "on": "caster",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Globe doré de Gehenna : Ce Sort utilise les règles des *Vortex aléatoires* (page 20)."
+                  "op": "zone",
+                  "shape": "disc",
+                  "mouvement": {
+                    "table": {
+                      "id": "vdm-mouvements-du-vortex"
+                    },
+                    "trajectoire": {
+                      "characteristic": "force-mentale",
+                      "difficulty": "accessible"
+                    }
+                  }
                 }
               ]
             }
@@ -10085,8 +10096,30 @@
               "on": "caster",
               "ops": [
                 {
+                  "op": "zone",
+                  "shape": "disc",
+                  "radiusMeters": {
+                    "times": {
+                      "of": {
+                        "bonusOf": "force-mentale"
+                      },
+                      "factor": 0.5
+                    }
+                  },
+                  "mouvement": {
+                    "table": {
+                      "id": "vdm-mouvements-du-vortex"
+                    },
+                    "trajectoire": {
+                      "characteristic": "force-mentale",
+                      "difficulty": "accessible"
+                    },
+                    "nombre": 4
+                  }
+                },
+                {
                   "op": "narrative",
-                  "text": "Que soufflent les Quatre Vents ! : Faites apparaître 4 *Vortex aléatoires* (page 20) ou choisissez 4 groupes d'ennemis à portée."
+                  "text": "Que soufflent les Quatre Vents ! : ou choisissez 4 groupes d'ennemis à portée."
                 }
               ]
             }
@@ -10168,8 +10201,17 @@
               "on": "caster",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Tornade de Thorsen : Ce Sort se sert des règles de *Vortex aléatoires* (page 20)."
+                  "op": "zone",
+                  "shape": "disc",
+                  "mouvement": {
+                    "table": {
+                      "id": "vdm-mouvements-du-vortex"
+                    },
+                    "trajectoire": {
+                      "characteristic": "force-mentale",
+                      "difficulty": "accessible"
+                    }
+                  }
                 }
               ]
             }
@@ -10491,8 +10533,32 @@
                         "max": 4,
                         "ops": [
                           {
-                            "op": "narrative",
-                            "text": "Désorientation : Erre : La cible peut agir normalement, mais elle se déplace dans une direction aléatoire."
+                            "op": "effetsDeclenches",
+                            "effects": [
+                              {
+                                "trigger": "onTurnStart",
+                                "on": "soi",
+                                "flow": {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "rollTable",
+                                        "table": {
+                                          "id": "errance"
+                                        }
+                                      },
+                                      {
+                                        "op": "loseTurn",
+                                        "what": "movement"
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            ]
                           }
                         ]
                       },
@@ -11070,12 +11136,17 @@
               "on": "caster",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Cendre et poussière : Jusqu'à ce qu'elles quittent la Zone d'Effet, les cibles à l'intérieur subissent 8 Dégâts qui ignorent les Points d'Armure et sont soumises à la Suffocation (**WFJDR**, page 181)."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Cendre et poussière : Ce Sort utilise les règles de *Vortex aléatoire* (page 20)."
+                  "op": "zone",
+                  "shape": "disc",
+                  "mouvement": {
+                    "table": {
+                      "id": "vdm-mouvements-du-vortex"
+                    },
+                    "trajectoire": {
+                      "characteristic": "force-mentale",
+                      "difficulty": "accessible"
+                    }
+                  }
                 }
               ]
             }
@@ -12588,8 +12659,21 @@
               "on": "caster",
               "ops": [
                 {
+                  "op": "zone",
+                  "shape": "disc",
+                  "mouvement": {
+                    "table": {
+                      "id": "vdm-mouvements-du-vortex"
+                    },
+                    "trajectoire": {
+                      "characteristic": "force-mentale",
+                      "difficulty": "accessible"
+                    }
+                  }
+                },
+                {
                   "op": "narrative",
-                  "text": "Tempête de magma : Ce Sort emploie les règles de *Vortex aléatoires* (page 20). Pour chaque +2 DR, le vortex, après s'être déplacé de 8 mètres ou moins, produit à chaque Round +1 vortex plus petit (3 au maximum). Leur taille est une Zone d'Effet égale à votre Bonus de Force Mentale en mètres. Ils se déplacent aléatoirement et infligent +1 État *En flammes* ainsi qu'un *Projectile magique* de Dégâts +4 à toutes les cibles qui se trouvent sur leur chemin. Ces vortex plus petits disparaissent après s'être déplacés une fois."
+                  "text": "Tempête de magma : Pour chaque +2 DR, le vortex, après s'être déplacé de 8 mètres ou moins, produit à chaque Round +1 vortex plus petit (3 au maximum). Leur taille est une Zone d'Effet égale à votre Bonus de Force Mentale en mètres. Ils se déplacent aléatoirement et infligent +1 État *En flammes* ainsi qu'un *Projectile magique* de Dégâts +4 à toutes les cibles qui se trouvent sur leur chemin. Ces vortex plus petits disparaissent après s'être déplacés une fois."
                 }
               ]
             }
@@ -13414,19 +13498,6 @@
         "kind": "sequence",
         "etapes": [
           {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Perturber la Magie : Si vous lancez avec succès *Perturber la Magie* avant que l'autre lanceur n'ait terminé, vous pouvez décider de faire un Test opposé de **Force Mentale** contre lui."
-                }
-              ]
-            }
-          },
-          {
             "kind": "test",
             "test": {
               "characteristic": "force-mentale",
@@ -13446,11 +13517,28 @@
                 "on": "target",
                 "ops": [
                   {
-                    "op": "narrative",
-                    "text": "Perturber la Magie : Si vous l'emportez, son sort échoue et il subit une Incantation Imparfaite Mineure."
+                    "op": "dissiper",
+                    "focalisation": true
+                  },
+                  {
+                    "op": "incantationImparfaite",
+                    "gravite": "mineure"
                   }
                 ]
               }
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "narrative",
+                  "text": "Si vous lancez avec succès *Perturber la Magie* avant que l'autre lanceur n'ait terminé, vous pouvez décider de faire un Test opposé de **Force Mentale** contre lui."
+                }
+              ]
             }
           }
         ]
@@ -15172,10 +15260,48 @@
                   },
                   "ignoreTB": false,
                   "ignoreAP": true
-                },
+                }
+              ]
+            }
+          },
+          {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "focalisation",
+                "spec": "haute-magie"
+              },
+              "difficulty": "intermediaire",
+              "jeteur": "auteur"
+            },
+            "reussite": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "objetPerdu",
+                    "tirage": "auHasard",
+                    "magiques": true
+                  }
+                ]
+              }
+            },
+            "echec": {
+              "kind": "sequence",
+              "etapes": []
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
                 {
                   "op": "narrative",
-                  "text": "In addition, one of the target's magic items (randomly determined) is destroyed if you pass a **Challenging (+0) Willpower** Test."
+                  "text": "For every +1 SL, you can destroy 1 worn Armour Point (randomly determined) after dealing Damage."
                 }
               ]
             }

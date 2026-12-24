@@ -339,7 +339,21 @@ export function expectedSpellOutput(caster: Combatant, target: Combatant | null,
  * HORS `on:caster` (effets du lanceur, pas un mal à la cible) et hors escompte de réussite (l'appelant ×landProb).
  */
 export function spellTargetHarm(caster: Combatant, target: Combatant, spell: SpellData, cat: Catalogue = catalogueDuProcessus(), drDOption: number = MED_DR): number {
-  return missileComponent(caster, target, spell, cat, drsAttendus({ drDOption, catalogue: cat })) + harmOfOps(caster, target, opsSurLaCible(caster, target, spell, cat), cat, undefined, drDOption);
+  return attenduDuLanceur(spell, caster, target, cat, (sort) => missileComponent(caster, target, sort, cat, drsAttendus({ drDOption, catalogue: cat })) + harmOfOps(caster, target, opsSurLaCible(caster, target, sort, cat), cat, undefined, drDOption));
+}
+
+/** Ce que `mesure` rend du Sort `spell` à chaque issue des Tests que son lanceur y jette, à sa chance (`chanceDuTest`). HEPG 36 l.29 */
+function attenduDuLanceur(spell: SpellData, caster: Combatant, cible: Combatant, cat: Catalogue, mesure: (spell: SpellData) => number): number {
+  const { effects } = spell;
+  let test: FlowTest | undefined;
+  if (effects) walkFlow(effects, (n) => { if (n.kind !== 'test' || n.test.jeteur !== 'auteur') return undefined; test = n.test; return 'stop'; });
+  if (!effects || !test) return mesure(spell);
+  const jete = test;
+  const { joue, difficulty } = resoudreFlowTest(jete, { cc: combatConditionCtx(cible, { caster, catalogue: cat }), sujet: caster, catalogue: cat });
+  const issue = (reussi: boolean | undefined): number => attenduDuLanceur({ ...spell, effects: reecrireFlow(effects, (n) => (n.kind !== 'test' || n.test !== jete ? n : reussi === undefined ? EMPTY_FLOW : reussi ? n.reussite : n.echec)) }, caster, cible, cat, mesure);
+  if (!joue) return issue(undefined);
+  const chance = chanceDuTest(jete, caster, cible, difficulty, cat);
+  return chance * issue(true) + (1 - chance) * issue(false);
 }
 
 /** Ce que l'IA compte, en Blessures-équivalent, d'une Corruption à qui la reçoit (`recoitLaCorruption`). */
@@ -473,8 +487,10 @@ export function opChiffree(op: GameOp, caster: Combatant, subject: Combatant, ct
     case 'cureCriticalWound':
       return 4 * (op.count ?? 1);
     // BUFF de combat GÉNÉRIQUE — bénéfice marginal réel (delta d'EV d'attaque).
-    case 'charMod':
-      return op.mod > 0 ? marginalBuff(subject, op, ctx, cat) : Math.abs(op.mod) / 10;
+    case 'charMod': {
+      const mod = op.mod + (op.tirage === undefined ? 0 : finite(formulaExpectation(op.tirage, caster, cat, subject), 0));
+      return mod > 0 ? marginalBuff(subject, { ...op, mod, tirage: undefined }, ctx, cat) : Math.abs(mod) / 10;
+    }
     case 'skillMod':
       return op.mod > 0 ? marginalBuff(subject, op, ctx, cat) : Math.abs(op.mod) / 10;
     case 'augmentWeapon': case 'grantWeapon': case 'grantNaturalWeapon':
@@ -742,9 +758,14 @@ function valeurDesSuites(caster: Combatant, spell: SpellData, subject: Combatant
 /**
  * Valeur d'un SORT lancé à `placement` : `(Σ_op opValue + composante missile) × landProb ×
  * oppositionDiscount`. Route chaque op par son `on` (`caster` → le lanceur ; `target` → le(s) sujet(s)
- * du placement). Pour une ZdE, somme sur `covered`. PUR, déterministe.
+ * du placement). Pour une ZdE, somme sur `covered` ; un Test du lanceur y pèse sa chance (`attenduDuLanceur`). PUR, déterministe.
  */
 export function spellActionValue(caster: Combatant, spell: SpellData, placement: SpellPlacement, ctx: SpellEvalCtx): number {
+  const cible = placement.kind === 'unit' ? placement.subject : placement.kind === 'area' ? placement.covered[0] : undefined;
+  return attenduDuLanceur(spell, caster, cible ?? caster, catalogueDu(ctx), (sort) => valeurDUneIssue(caster, sort, placement, ctx));
+}
+
+function valeurDUneIssue(caster: Combatant, spell: SpellData, placement: SpellPlacement, ctx: SpellEvalCtx): number {
   const cat = catalogueDu(ctx);
   const opCtx: OpEvalCtx = { ...ctx, catalogue: cat, sourceSpellId: spell.id };
   const targetSubjects = placement.kind === 'self' ? [caster]

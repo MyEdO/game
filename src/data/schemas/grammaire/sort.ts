@@ -5,7 +5,7 @@
 import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { diceSpecSchema, enumNomme, formuleAuDRSchema, formuleSansTirageSchema, maisonSchema } from './valeurs';
-import { conditionSchema, executeesDe, flowSchema, mecaniqueDe, refuserLesLecturesDuDR, type Condition } from './mecanique';
+import { conditionSchema, executeesDe, flowSchema, flowTestSchema, mecaniqueDe, refuserLesLecturesDuDR, type Condition } from './mecanique';
 import { listeCle } from './collection-cle';
 import { listeSansCle } from './liste-sans-cle';
 import { ref, refs } from './ref';
@@ -150,16 +150,18 @@ const valeursDOptionSchema = nommerChamps(z.strictObject({
   damage: { label: 'Dégâts (projectile magique)' },
 });
 
-/** Une option à prix fixe, prise une fois. */
+/** Une option à prix fixe, prise une fois. `epreuve` : les valeurs du Sort que le lanceur ne change qu'en réussissant ce Test,
+ *  jeté une fois pour tout le lancer. HEPG 42 l.95, l.247 */
 const optionDeSurincantationSchema = nommerChamps(z.strictObject({
   id: z.string().min(1),
   label: z.string().min(1),
   dr: z.number().int().min(1),
   remplace: z.literal(true).optional(),
   sort: valeursDOptionSchema.optional(),
+  epreuve: nommerChamps(z.strictObject({ test: flowTestSchema, sort: valeursDOptionSchema }), { test: { label: 'Test du lanceur' }, sort: { label: 'Valeurs du sort changées, à la réussite' } }).optional(),
   effects: effetsDeSortSchema.optional(),
 }).superRefine((v, ctx) => {
-  if (!v.sort && !v.effects) ctx.addIssue({ code: 'custom', message: 'une option change le sort (« sort »), lui ajoute des effets (« effects »), ou les deux.' });
+  if (!v.sort && !v.epreuve && !v.effects) ctx.addIssue({ code: 'custom', message: 'une option change le sort (« sort »), lui ajoute des effets (« effects »), ou les deux.' });
   if (!opsRetenues(v.effects, (n) => n.op === 'push' && n.direction === 'auChoix').next().done)
     ctx.addIssue({ code: 'custom', path: ['effects'], message: 'une option ne demande aucun cap au lanceur : écrire la direction de la poussée à la place de « auChoix ».' });
 }), {
@@ -168,6 +170,7 @@ const optionDeSurincantationSchema = nommerChamps(z.strictObject({
   dr: { label: 'Coût en DR' },
   remplace: { label: 'Remplace les effets du sort' },
   sort: { label: 'Valeurs du sort changées' },
+  epreuve: { label: 'Sous un Test du lanceur' },
   effects: { label: 'Effets' },
 });
 
@@ -190,7 +193,7 @@ const groupeDeSurincantationSchema = nommerChamps(z.strictObject({
   if (v.condition) walkConditionLeaves(v.condition, (f) => {
     if (!seLitSurLeLanceur(f)) ctx.addIssue({ code: 'custom', path: ['condition'], message: `la condition d’une option se juge sur le lanceur : « ${f.kind} » doit le nommer (« who: caster »), jamais la cible ni la scène.` });
   });
-  if (!opsRetenues([v.prix, v.options], (n) => n.de === 'option').next().done)
+  if (!opsRetenues([v.prix, v.options], (n) => n.de === 'option' || n.sl === 'option').next().done)
     ctx.addIssue({ code: 'custom', message: 'une option a un prix fixe : « de: option » appartient à l’échelle, dans les effets du sort.' });
 }), {
   condition: { label: 'Condition', hint: 'Lue sur le lanceur' },

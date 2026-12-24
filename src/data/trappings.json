@@ -9814,6 +9814,48 @@
     ]
   },
   {
+    "id": "pierres-gravees-des-runes-des-cadai",
+    "type": "trappings",
+    "label": "Pierres gravées des runes des Cadai",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "outils-et-necessaires"
+    },
+    "enc": 0,
+    "availability": "limitee",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "40",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "runes-of-the-cadai",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "0f76f818cd3276df"
+        }
+      ]
+    },
+    "price": {
+      "gold": 2,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 84,
+      "note": "HEPG 40 l.5-15"
+    },
+    "maison": "Le livre ne chiffre pas ces pierres semi-précieuses : prix, Disponibilité et Encombrement du nécessaire d’écriture qu’elles remplacent. Valeurs révisables."
+  },
+  {
     "id": "necessaire-de-deguisement",
     "type": "trappings",
     "label": "Nécessaire de déguisement",

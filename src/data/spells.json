@@ -22424,8 +22424,10 @@
                 "text": "Fureur Vengeresse : Tant que le Miracle est actif, vous devez Charger et attaquer l'ennemi impénitent le plus proche."
               },
               {
-                "op": "narrative",
-                "text": "Fureur Vengeresse : Vous pouvez relancer tous les jets de Compétence Corps à Corps que vous effectuez tant que le Miracle est actif."
+                "op": "freeReroll",
+                "competences": [
+                  "corps-a-corps"
+                ]
               }
             ]
           }
@@ -30338,8 +30340,17 @@
             "on": "caster",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Globe doré de Gehenna : Ce Sort utilise les règles des *Vortex aléatoires* (page 20)."
+                "op": "zone",
+                "shape": "disc",
+                "mouvement": {
+                  "table": {
+                    "id": "vdm-mouvements-du-vortex"
+                  },
+                  "trajectoire": {
+                    "characteristic": "force-mentale",
+                    "difficulty": "accessible"
+                  }
+                }
               }
             ]
           }
@@ -33245,8 +33256,30 @@
             "on": "caster",
             "ops": [
               {
+                "op": "zone",
+                "shape": "disc",
+                "radiusMeters": {
+                  "times": {
+                    "of": {
+                      "bonusOf": "force-mentale"
+                    },
+                    "factor": 0.5
+                  }
+                },
+                "mouvement": {
+                  "table": {
+                    "id": "vdm-mouvements-du-vortex"
+                  },
+                  "trajectoire": {
+                    "characteristic": "force-mentale",
+                    "difficulty": "accessible"
+                  },
+                  "nombre": 4
+                }
+              },
+              {
                 "op": "narrative",
-                "text": "Que soufflent les Quatre Vents ! : Faites apparaître 4 *Vortex aléatoires* (page 20) ou choisissez 4 groupes d'ennemis à portée."
+                "text": "Que soufflent les Quatre Vents ! : ou choisissez 4 groupes d'ennemis à portée."
               }
             ]
           }
@@ -33421,8 +33454,17 @@
             "on": "caster",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Tornade de Thorsen : Ce Sort se sert des règles de *Vortex aléatoires* (page 20)."
+                "op": "zone",
+                "shape": "disc",
+                "mouvement": {
+                  "table": {
+                    "id": "vdm-mouvements-du-vortex"
+                  },
+                  "trajectoire": {
+                    "characteristic": "force-mentale",
+                    "difficulty": "accessible"
+                  }
+                }
               }
             ]
           }
@@ -34171,8 +34213,32 @@
                       "max": 4,
                       "ops": [
                         {
-                          "op": "narrative",
-                          "text": "Désorientation : Erre : La cible peut agir normalement, mais elle se déplace dans une direction aléatoire."
+                          "op": "effetsDeclenches",
+                          "effects": [
+                            {
+                              "trigger": "onTurnStart",
+                              "on": "soi",
+                              "flow": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "target",
+                                  "ops": [
+                                    {
+                                      "op": "rollTable",
+                                      "table": {
+                                        "id": "errance"
+                                      }
+                                    },
+                                    {
+                                      "op": "loseTurn",
+                                      "what": "movement"
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          ]
                         }
                       ]
                     },
@@ -35331,12 +35397,17 @@
             "on": "caster",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Cendre et poussière : Jusqu'à ce qu'elles quittent la Zone d'Effet, les cibles à l'intérieur subissent 8 Dégâts qui ignorent les Points d'Armure et sont soumises à la Suffocation (**WFJDR**, page 181)."
-              },
-              {
-                "op": "narrative",
-                "text": "Cendre et poussière : Ce Sort utilise les règles de *Vortex aléatoire* (page 20)."
+                "op": "zone",
+                "shape": "disc",
+                "mouvement": {
+                  "table": {
+                    "id": "vdm-mouvements-du-vortex"
+                  },
+                  "trajectoire": {
+                    "characteristic": "force-mentale",
+                    "difficulty": "accessible"
+                  }
+                }
               }
             ]
           }
@@ -38148,8 +38219,21 @@
             "on": "caster",
             "ops": [
               {
+                "op": "zone",
+                "shape": "disc",
+                "mouvement": {
+                  "table": {
+                    "id": "vdm-mouvements-du-vortex"
+                  },
+                  "trajectoire": {
+                    "characteristic": "force-mentale",
+                    "difficulty": "accessible"
+                  }
+                }
+              },
+              {
                 "op": "narrative",
-                "text": "Tempête de magma : Ce Sort emploie les règles de *Vortex aléatoires* (page 20). Pour chaque +2 DR, le vortex, après s'être déplacé de 8 mètres ou moins, produit à chaque Round +1 vortex plus petit (3 au maximum). Leur taille est une Zone d'Effet égale à votre Bonus de Force Mentale en mètres. Ils se déplacent aléatoirement et infligent +1 État *En flammes* ainsi qu'un *Projectile magique* de Dégâts +4 à toutes les cibles qui se trouvent sur leur chemin. Ces vortex plus petits disparaissent après s'être déplacés une fois."
+                "text": "Tempête de magma : Pour chaque +2 DR, le vortex, après s'être déplacé de 8 mètres ou moins, produit à chaque Round +1 vortex plus petit (3 au maximum). Leur taille est une Zone d'Effet égale à votre Bonus de Force Mentale en mètres. Ils se déplacent aléatoirement et infligent +1 État *En flammes* ainsi qu'un *Projectile magique* de Dégâts +4 à toutes les cibles qui se trouvent sur leur chemin. Ces vortex plus petits disparaissent après s'être déplacés une fois."
               }
             ]
           }
@@ -40023,19 +40107,6 @@
       "kind": "sequence",
       "etapes": [
         {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "caster",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Perturber la Magie : Si vous lancez avec succès *Perturber la Magie* avant que l'autre lanceur n'ait terminé, vous pouvez décider de faire un Test opposé de **Force Mentale** contre lui."
-              }
-            ]
-          }
-        },
-        {
           "kind": "test",
           "test": {
             "characteristic": "force-mentale",
@@ -40055,11 +40126,28 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Perturber la Magie : Si vous l'emportez, son sort échoue et il subit une Incantation Imparfaite Mineure."
+                  "op": "dissiper",
+                  "focalisation": true
+                },
+                {
+                  "op": "incantationImparfaite",
+                  "gravite": "mineure"
                 }
               ]
             }
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "narrative",
+                "text": "Si vous lancez avec succès *Perturber la Magie* avant que l'autre lanceur n'ait terminé, vous pouvez décider de faire un Test opposé de **Force Mentale** contre lui."
+              }
+            ]
           }
         }
       ]
@@ -53191,22 +53279,6 @@
       "kind": "rounds",
       "value": 1
     },
-    "descRef": {
-      "book": "lustria",
-      "ch": "53",
-      "parts": [
-        {
-          "kind": "blocs",
-          "sec": "apotheosis",
-          "secOcc": 1,
-          "b0": 4,
-          "finSec": "overcasting",
-          "finSecOcc": 1,
-          "b1": 0,
-          "sum": "aaf270f27858a6bb"
-        }
-      ]
-    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -53219,7 +53291,24 @@
               {
                 "op": "heal",
                 "amount": {
-                  "bonusOf": "force-mentale"
+                  "sum": [
+                    {
+                      "bonusOf": "force-mentale"
+                    },
+                    {
+                      "times": {
+                        "of": {
+                          "bonusOf": "force-mentale"
+                        },
+                        "factor": {
+                          "parTranche": 3,
+                          "of": {
+                            "sl": "option"
+                          }
+                        }
+                      }
+                    }
+                  ]
                 }
               },
               {
@@ -53227,18 +53316,293 @@
                 "trait": {
                   "id": "peur",
                   "value": 1
-                },
-                "durationRounds": 1
+                }
               }
             ]
           }
         }
       ]
     },
+    "surincantation": [
+      {
+        "options": [
+          {
+            "id": "dr-6",
+            "label": "Guérir une Blessure critique",
+            "dr": 6,
+            "effects": {
+              "kind": "test",
+              "test": {
+                "characteristic": "sociabilite",
+                "difficulty": "intermediaire",
+                "jeteur": "auteur"
+              },
+              "reussite": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "cureCriticalWound",
+                      "count": 1
+                    }
+                  ]
+                }
+              },
+              "echec": {
+                "kind": "sequence",
+                "etapes": []
+              }
+            }
+          }
+        ]
+      },
+      {
+        "prix": [
+          {
+            "op": "jauge",
+            "jauge": {
+              "id": "yenlui"
+            },
+            "delta": {
+              "sign": -1,
+              "dice": {
+                "n": 0,
+                "sides": 10,
+                "plus": 1
+              }
+            }
+          }
+        ],
+        "options": [
+          {
+            "id": "dr-10",
+            "label": "Relever la cible d’entre les morts",
+            "dr": 10,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "You raise the target from the dead at full Wounds."
+                  },
+                  {
+                    "op": "narrative",
+                    "text": "After Willpower Bonus minutes, the target dies and cannot be revived again. The target also dies if *Apotheosis* is Dispelled."
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "42",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "duration-1-round",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "2df8aaa97d531fd0"
+        }
+      ]
+    },
     "source": {
-      "book": "lustria",
-      "page": 128,
-      "note": "Lustria 53 l.45"
+      "book": "guide-des-hauts-elfes",
+      "page": 86,
+      "note": "HEPG 42 l.7"
+    },
+    "alsoIn": [
+      {
+        "book": "lustria",
+        "page": 128,
+        "note": "Lustria 53 l.45"
+      }
+    ]
+  },
+  {
+    "id": "bouclier-de-saphery",
+    "type": "spells",
+    "label": "Bouclier de Saphery",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Haute Magie",
+    "domainId": {
+      "id": "haute-magie"
+    },
+    "cn": 4,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "area",
+      "span": "diameter",
+      "meters": {
+        "bonusOf": "force-mentale"
+      },
+      "affects": {
+        "kind": "any",
+        "of": [
+          {
+            "kind": "relation",
+            "who": "target",
+            "is": "soi"
+          },
+          {
+            "kind": "relation",
+            "who": "target",
+            "is": "allie"
+          }
+        ]
+      }
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": 1
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "grantTrait",
+                "trait": {
+                  "id": "protection",
+                  "value": 9
+                }
+              }
+            ]
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "slThreshold",
+            "op": ">=",
+            "value": 3,
+            "de": "option"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "indiceMod",
+                  "trait": {
+                    "id": "protection"
+                  },
+                  "amount": {
+                    "times": {
+                      "of": {
+                        "parTranche": 3,
+                        "of": {
+                          "sl": "option"
+                        }
+                      },
+                      "factor": -1
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onCastResolved",
+                    "on": "porteurs",
+                    "domaines": [
+                      "haute-magie"
+                    ],
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "indiceMod",
+                            "trait": {
+                              "id": "protection"
+                            },
+                            "amount": -1
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "surincantation": [
+      {
+        "options": [
+          {
+            "id": "dr-4",
+            "label": "À distance",
+            "dr": 4,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "Change the spell's Range to half Willpower yards."
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "42",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "duration-1-round",
+          "secOcc": 4,
+          "b0": 0,
+          "b1": 1,
+          "sum": "2127021eba08e3e9"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 89,
+      "note": "HEPG 42 l.187"
     }
   },
   {
@@ -53266,22 +53630,6 @@
     "duration": {
       "kind": "instant"
     },
-    "descRef": {
-      "book": "lustria",
-      "ch": "53",
-      "parts": [
-        {
-          "kind": "blocs",
-          "sec": "arcane-unforging",
-          "secOcc": 1,
-          "b0": 4,
-          "finSec": "overcasting",
-          "finSecOcc": 2,
-          "b1": 0,
-          "sum": "cb4183a6043ed11f"
-        }
-      ]
-    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -53303,21 +53651,181 @@
                 },
                 "ignoreTB": false,
                 "ignoreAP": true
-              },
+              }
+            ]
+          }
+        },
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "focalisation",
+              "spec": "haute-magie"
+            },
+            "difficulty": "intermediaire",
+            "jeteur": "auteur"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "objetPerdu",
+                  "tirage": "auHasard",
+                  "magiques": true
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
               {
                 "op": "narrative",
-                "text": "In addition, one of the target's magic items (randomly determined) is destroyed if you pass a **Challenging (+0) Willpower** Test."
+                "text": "For every +1 SL, you can destroy 1 worn Armour Point (randomly determined) after dealing Damage."
               }
             ]
           }
         }
       ]
     },
+    "surincantation": [
+      {
+        "options": [
+          {
+            "id": "dr-3",
+            "label": "Voir ses objets magiques",
+            "dr": 3,
+            "effects": {
+              "kind": "test",
+              "test": {
+                "characteristic": "dexterite",
+                "difficulty": "accessible",
+                "jeteur": "auteur"
+              },
+              "reussite": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "reveler",
+                      "quoi": "objetsMagiques"
+                    },
+                    {
+                      "op": "narrative",
+                      "text": "you can choose one magic item to destroy instead of rolling."
+                    }
+                  ]
+                }
+              },
+              "echec": {
+                "kind": "sequence",
+                "etapes": []
+              }
+            }
+          },
+          {
+            "id": "dr-8",
+            "label": "1 Dégât par Point d’Armure",
+            "dr": 8,
+            "remplace": true,
+            "effects": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "wounds",
+                        "amount": {
+                          "surLaCible": {
+                            "paPortes": true
+                          }
+                        },
+                        "ignoreTB": false,
+                        "ignoreAP": true
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "focalisation",
+                      "spec": "haute-magie"
+                    },
+                    "difficulty": "intermediaire",
+                    "jeteur": "auteur"
+                  },
+                  "reussite": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "objetPerdu",
+                          "tirage": "auHasard",
+                          "magiques": true
+                        }
+                      ]
+                    }
+                  },
+                  "echec": {
+                    "kind": "sequence",
+                    "etapes": []
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "42",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "duration-instant",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "finSec": "overcasting",
+          "finSecOcc": 1,
+          "sum": "994da3194f4c9c02"
+        }
+      ]
+    },
     "source": {
-      "book": "lustria",
-      "page": 128,
-      "note": "Lustria 53 l.63"
-    }
+      "book": "guide-des-hauts-elfes",
+      "page": 86,
+      "note": "HEPG 42 l.21"
+    },
+    "alsoIn": [
+      {
+        "book": "lustria",
+        "page": 128,
+        "note": "Lustria 53 l.63"
+      }
+    ]
   },
   {
     "id": "drain-de-magie",
@@ -53352,22 +53860,6 @@
     "duration": {
       "kind": "instant"
     },
-    "descRef": {
-      "book": "lustria",
-      "ch": "53",
-      "parts": [
-        {
-          "kind": "blocs",
-          "sec": "drain-magic",
-          "secOcc": 1,
-          "b0": 4,
-          "finSec": "overcasting",
-          "finSecOcc": 3,
-          "b1": 0,
-          "sum": "c02b8fd907cd4dee"
-        }
-      ]
-    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -53378,19 +53870,209 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "All persistent spells within the AoE are immediately dispelled without an Extended Test. Magic items and innate magical auras are unaffected."
+                "op": "dissiper",
+                "sorts": "tous",
+                "focalisation": true
               }
             ]
           }
         }
       ]
     },
+    "surincantation": [
+      {
+        "options": [
+          {
+            "id": "dr-5",
+            "label": "Zone de Force Mentale mètres, alliés épargnés sur un Test",
+            "dr": 5,
+            "sort": {
+              "target": {
+                "kind": "area",
+                "span": "diameter",
+                "meters": {
+                  "charOf": "force-mentale"
+                }
+              }
+            },
+            "epreuve": {
+              "test": {
+                "characteristic": "intelligence",
+                "difficulty": "complexe"
+              },
+              "sort": {
+                "target": {
+                  "kind": "area",
+                  "span": "diameter",
+                  "meters": {
+                    "charOf": "force-mentale"
+                  },
+                  "affects": {
+                    "kind": "not",
+                    "of": {
+                      "kind": "any",
+                      "of": [
+                        {
+                          "kind": "relation",
+                          "who": "target",
+                          "is": "soi"
+                        },
+                        {
+                          "kind": "relation",
+                          "who": "target",
+                          "is": "allie"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "prix": [
+          {
+            "op": "jauge",
+            "jauge": {
+              "id": "yenlui"
+            },
+            "delta": {
+              "sign": 1,
+              "dice": {
+                "n": 0,
+                "sides": 10,
+                "plus": 1
+              }
+            }
+          }
+        ],
+        "options": [
+          {
+            "id": "dr-7",
+            "label": "Bénédictions et Miracles dissipés",
+            "dr": 7,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "dissiper",
+                    "prieres": true
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "dr-10",
+            "label": "Objets magiques et Protection sans pouvoir",
+            "dr": 10,
+            "sort": {
+              "duration": {
+                "kind": "clock",
+                "value": 24,
+                "unit": "hours"
+              }
+            },
+            "effects": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "suspendreLObjet",
+                        "magiques": true
+                      },
+                      {
+                        "op": "indiceMod",
+                        "trait": {
+                          "id": "protection"
+                        },
+                        "amount": 10
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "group",
+                    "ref": {
+                      "id": "lanceurs-de-sorts"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "focalisation"
+                      },
+                      "difficulty": "intermediaire",
+                      "menace": "magie"
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "castPenalty",
+                            "blocked": true,
+                            "hours": 24
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "maison": "Le livre ne dit pas combien de temps objets magiques et Protection restent sans pouvoir : 24 heures, la durée que la même phrase donne aux lanceurs. Un Indice de Protection relevé de 10 ne se tire plus au d10. Valeurs révisables.",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "42",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "target-aoe-willpower-bonus-yards-duration-instant",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "38e97309aea96962"
+        }
+      ]
+    },
     "source": {
-      "book": "lustria",
-      "page": 128,
-      "note": "Lustria 53 l.81"
-    }
+      "book": "guide-des-hauts-elfes",
+      "page": 87,
+      "note": "HEPG 42 l.85"
+    },
+    "alsoIn": [
+      {
+        "book": "lustria",
+        "page": 128,
+        "note": "Lustria 53 l.81"
+      }
+    ]
   },
   {
     "id": "deraciner-les-montagnes",
@@ -53518,22 +54200,6 @@
       "kind": "rounds",
       "value": 1
     },
-    "descRef": {
-      "book": "lustria",
-      "ch": "53",
-      "parts": [
-        {
-          "kind": "blocs",
-          "sec": "walk-between-worlds",
-          "secOcc": 1,
-          "b0": 4,
-          "finSec": "overcasting",
-          "finSecOcc": 5,
-          "b1": 0,
-          "sum": "5e38601b79e7ec78"
-        }
-      ]
-    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -53547,25 +54213,88 @@
                 "op": "grantTrait",
                 "trait": {
                   "id": "ethere"
-                },
-                "durationRounds": 1
+                }
               },
               {
                 "op": "moveScale",
                 "num": 2,
-                "den": 1,
-                "durationRounds": 1
+                "den": 1
               }
             ]
           }
         }
       ]
     },
+    "surincantation": [
+      {
+        "options": [
+          {
+            "id": "dr-5",
+            "label": "Durée de Bonus d’Intelligence minutes, sur un Test",
+            "dr": 5,
+            "epreuve": {
+              "test": {
+                "characteristic": "force-mentale",
+                "difficulty": "difficile"
+              },
+              "sort": {
+                "duration": {
+                  "kind": "clock",
+                  "value": {
+                    "bonusOf": "intelligence"
+                  },
+                  "unit": "minutes"
+                }
+              }
+            }
+          },
+          {
+            "id": "dr-8",
+            "label": "Emprunter les Chemins des Anciens",
+            "dr": 8,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "narrative",
+                    "text": "Targets at an appropriate geomantic nexus may traverse the Paths of the Old Ones to arrive at another nexus. You decide which nexus they travel to."
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "42",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "duration-1-round",
+          "secOcc": 6,
+          "b0": 0,
+          "b1": 3,
+          "sum": "178623684eeb5db3"
+        }
+      ]
+    },
     "source": {
-      "book": "lustria",
-      "page": 128,
-      "note": "Lustria 53 l.116"
-    }
+      "book": "guide-des-hauts-elfes",
+      "page": 89,
+      "note": "HEPG 42 l.231"
+    },
+    "alsoIn": [
+      {
+        "book": "lustria",
+        "page": 128,
+        "note": "Lustria 53 l.116"
+      }
+    ]
   },
   {
     "id": "ligne-tellurique",
@@ -56656,7 +57385,8 @@
             "on": "target",
             "ops": [
               {
-                "op": "dissiperLesMalefices"
+                "op": "dissiper",
+                "sorts": "hostiles"
               },
               {
                 "op": "narrative",
@@ -59417,8 +60147,14 @@
                 "amount": -30
               },
               {
-                "op": "narrative",
-                "text": "Casting Tests for mind-reading or scrying spells targeted on you are also Very Hard (–30)."
+                "op": "castWard",
+                "radius": 0,
+                "mod": -30,
+                "sorts": [
+                  "destin-eclairci",
+                  "telepathie",
+                  "murmures-imprudents"
+                ]
               },
               {
                 "op": "narrative",
@@ -59486,7 +60222,7 @@
           "kind": "effet",
           "effet": {
             "type": "ops",
-            "on": "caster",
+            "on": "target",
             "ops": [
               {
                 "op": "competenceALaPlace",
@@ -59499,7 +60235,8 @@
                       "id": "emprise-sur-les-animaux"
                     }
                   }
-                ]
+                ],
+                "contreLePorteur": true
               },
               {
                 "op": "narrative",
@@ -59619,6 +60356,62 @@
     }
   },
   {
+    "id": "identifier-une-maladie",
+    "type": "spells",
+    "label": "Identifier une maladie",
+    "family": "mineure",
+    "ecole": "Magie mineure",
+    "subType": null,
+    "cn": 0,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "reveler",
+                "quoi": "maladies"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "36",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "duration-instant",
+          "secOcc": 2,
+          "b0": 0,
+          "b1": 0,
+          "sum": "c259a10eb53667c9"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 81,
+      "note": "HEPG 36 l.43"
+    }
+  },
+  {
     "id": "purifier-le-corps",
     "type": "spells",
     "label": "Purifier le corps",
@@ -59658,18 +60451,18 @@
       "kind": "sequence",
       "etapes": [
         {
-          "kind": "test",
-          "test": {
-            "skill": {
-              "id": "resistance"
+          "kind": "choix",
+          "invite": "Purger un poison (sinon : une maladie)",
+          "oui": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "resistance"
+              },
+              "difficulty": "intermediaire",
+              "jeteur": "auteur"
             },
-            "difficulty": "intermediaire",
-            "jeteur": "auteur"
-          },
-          "reussite": {
-            "kind": "choix",
-            "invite": "Purger un poison (sinon : une maladie)",
-            "oui": {
+            "reussite": {
               "kind": "effet",
               "effet": {
                 "type": "ops",
@@ -59685,7 +60478,38 @@
                 ]
               }
             },
-            "non": {
+            "echec": {
+              "kind": "si",
+              "condition": {
+                "kind": "maladresse"
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "empoisonne"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "non": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "resistance"
+              },
+              "difficulty": "intermediaire",
+              "jeteur": "auteur"
+            },
+            "reussite": {
               "kind": "effet",
               "effet": {
                 "type": "ops",
@@ -59697,24 +60521,24 @@
                   }
                 ]
               }
-            }
-          },
-          "echec": {
-            "kind": "si",
-            "condition": {
-              "kind": "maladresse"
             },
-            "alors": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "caster",
-                "ops": [
-                  {
-                    "op": "narrative",
-                    "text": "If you Fumble the Test, you contract the disease or poison yourself."
-                  }
-                ]
+            "echec": {
+              "kind": "si",
+              "condition": {
+                "kind": "maladresse"
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "contractDisease",
+                      "parLAuteur": true
+                    }
+                  ]
+                }
               }
             }
           }

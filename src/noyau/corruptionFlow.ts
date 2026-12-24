@@ -46,7 +46,8 @@ import {
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue, depenseOfferteDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { domaineDuLancement } from '../engine/grimoire';
+import { collectionDuCatalogue, depenseOfferteDe, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { natureDeMutationDe } from '../data/schemas/catalogue/mutations';
 import { TABLES_DE_CIBLES } from '../data/schemas/catalogue/obsessions';
 import { mutationKindSchema, tablesDeCiblesSchema, type TableDeCibles } from '../data/schemas/grammaire/valeurs';
@@ -97,8 +98,8 @@ export function testDExposition(nature: NatureDInfluence, difficulty: Difficulty
 
 /** Le pending du Test d'EXPOSITION que pose le crochet (`crochetsDeCorruption`) : nature imposée par la
  *  source (`natureFixee`), ou indéterminée — le joueur tranche, la modale part de `NATURES_D_INFLUENCE[0]`. */
-function expositionPending(heroId: string, level: PendingCorruption['level'], nature: NatureDInfluence | undefined, difficulty: Difficulty | undefined, cat: Catalogue): PendingCorruption {
-  return { heroId, level, ...testDExposition(nature ?? NATURES_D_INFLUENCE[0], difficulty, cat), natureFixee: nature != null, difficulteFixee: difficulty, menace: 'corruption' };
+function expositionPending(heroId: string, level: PendingCorruption['level'], nature: NatureDInfluence | undefined, difficulty: Difficulty | undefined, domaine: string | undefined, cat: Catalogue): PendingCorruption {
+  return { heroId, level, ...(domaine === undefined ? {} : { domaine }), ...testDExposition(nature ?? NATURES_D_INFLUENCE[0], difficulty, cat), natureFixee: nature != null, difficulteFixee: difficulty, menace: 'corruption' };
 }
 
 /**
@@ -170,26 +171,28 @@ export function crochetsDeCorruption(get: Get, set: Set): Required<Pick<OpsCtx, 
       const { catalogue: cat } = get();
       if (!recoitLaCorruption(cible, cat)) return [];
       const lies = liesParLaCorruption(get(), cible);
+      const sort = entreeDe('spells', source.sort, cat);
+      const domaine = sort && domaineDuLancement(cible, sort, cat);
       const dus = lies.length ? new Set(testsDusParLesLies(get, set, cible, lies, source)) : new Set([cible.id]);
-      return [cible, ...lies].filter((c) => dus.has(c.id)).flatMap((c) => exposerSousAbri(get, set, c, source.niveau, nature, difficulty));
+      return [cible, ...lies].filter((c) => dus.has(c.id)).flatMap((c) => exposerSousAbri(get, set, c, source.niveau, nature, difficulty, c.id === cible.id ? domaine : undefined));
     },
   };
 }
 
 /** L'Exposition de `c` au niveau `niveau` de la source, que son abri atténue (`corruptionEaseSteps`) : son Test, ou le fait
  *  de sa protection quand l'abri l'annule. VDM 05 l.269 */
-function exposerSousAbri(get: Get, set: Set, c: Combatant, niveau: ExposureLevel, nature: NatureDInfluence | undefined, difficulty: Difficulty | undefined): EntreeDuJournal[] {
+function exposerSousAbri(get: Get, set: Set, c: Combatant, niveau: ExposureLevel, nature: NatureDInfluence | undefined, difficulty: Difficulty | undefined, domaine: string | undefined): EntreeDuJournal[] {
   const level = easeExposure(niveau, corruptionEaseSteps(c));
-  if (level) return ouvrirLExposition(get, set, c, level, nature, difficulty);
+  if (level) return ouvrirLExposition(get, set, c, level, nature, difficulty, domaine);
   return [entreeDeFait(c, { genre: 'corruption', cible: c.id, camp: campOf(c), valeur: 0, contre: 'protection' })];
 }
 
 /** Le Test d'Exposition de `cible` au niveau `level` : sa modale s'il est tenu par un siège humain, sinon joué par la porte
  *  sans pilote. LDB 19 l.29 */
-function ouvrirLExposition(get: Get, set: Set, cible: Combatant, level: ExposureLevel, nature: NatureDInfluence | undefined, difficulty: Difficulty | undefined): EntreeDuJournal[] {
+function ouvrirLExposition(get: Get, set: Set, cible: Combatant, level: ExposureLevel, nature: NatureDInfluence | undefined, difficulty: Difficulty | undefined, domaine: string | undefined): EntreeDuJournal[] {
   const { catalogue: cat } = get();
   if (tenuParUnHumain(get(), cible.id)) {
-    poseCorruptionPending(get, set, expositionPending(cible.id, level, nature, difficulty, cat));
+    poseCorruptionPending(get, set, expositionPending(cible.id, level, nature, difficulty, domaine, cat));
     return [entreeDeJalon({ flux: 'corruption', moment: 'ouverture', porteur: { id: cible.id, nom: nomDe(cible) }, test: 'exposition', niveau: level })];
   }
   const { test } = testDExposition(nature ?? NATURES_D_INFLUENCE[0], difficulty, cat);

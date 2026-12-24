@@ -26,7 +26,7 @@ import { degatsDeChute } from './movement';
 import { mainDuBras } from './localisations';
 import { brasPresents } from './localisationDuCoup';
 import { garanti } from '../lib/garanti';
-import { armeDeLaMain, chargeLArme, itemFromGive, objetsAPrix } from './items';
+import { armeDeLaMain, chargeLArme, itemFromGive, objetsAPerdre } from './items';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import type { TrappingResolver } from '../data/schemas/trappings.types';
 import type { GenreDeDeuxJets } from './combatFeatures/types';
@@ -588,7 +588,7 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
   },
   // CRB 047 l.69
   objetPerdu: (o, target, ctx) => {
-    const { length } = o.tirage === 'auHasard' ? objetsAPrix(target, catalogueDu(ctx)) : [];
+    const { length } = o.tirage === 'auHasard' ? objetsAPerdre(target, o, catalogueDu(ctx)) : [];
     return length > 1 ? [{ champ: 'objet', spec: { n: 1, sides: length }, libelle: t('op.objetPerdu.de') }] : [];
   },
   // ADE II 04 l.250

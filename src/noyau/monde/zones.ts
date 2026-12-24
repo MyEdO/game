@@ -85,6 +85,8 @@ export interface BattleZone {
   rendu?: { id: string };
   /** Le Projectile magique qui tombe quand la zone s'épuise : elle demeure jusqu'à lui. LDB 48 l.147-149 ; CRB 071 l.237-239 */
   impact?: ImpactEnAttente;
+  /** Le Sort qui frappe tout ce que la zone balaie quand elle se déplace. VDM 02 l.76-97 */
+  errance?: SortErrant;
   /** Qui surgit à la case de la zone quand elle s'épuise. LDB 48 l.725 ; CRB 071 l.319 */
   arrivee?: Teleportation;
 }
@@ -99,9 +101,13 @@ export interface Teleportation {
 
 /** Un Projectile magique à impact différé, en donnée : le point visé, le sort et son lancer figé, la forme de sa Zone et
  *  ce que la Surincantation lui a versé. CRB 071 l.237-239 */
-export interface ImpactEnAttente {
-  centre: Pt;
+export interface ImpactEnAttente extends SortEnAttente {
   forme: FormeDeZdE;
+}
+
+/** Un Sort lancé qui frappera depuis `centre`, son lancer figé en donnée. CRB 071 l.237-239 ; VDM 02 l.76-97 */
+export interface SortEnAttente {
+  centre: Pt;
   spell: SpellData;
   res: CastResult;
   critWound: boolean;
@@ -109,6 +115,14 @@ export interface ImpactEnAttente {
   overcastDurationSteps: number;
   drDOption: number;
   sourceSpell?: OpsCtx['sourceSpell'];
+}
+
+/** Le Sort d'une zone qui se déplace : le rayon de son disque en cases, l'id de la table de ses mouvements, et le Round du
+ *  lancer, où sa trajectoire l'a déjà déplacée. VDM 02 l.78, l.82 */
+export interface SortErrant extends SortEnAttente {
+  rayon: number;
+  table: string;
+  roundDeTrajectoire?: number;
 }
 
 /** Le combattant `mover` est-il GATÉ par la zone `z` (ciblé par sa barrière / son `perRound`) ? `gate:
@@ -391,6 +405,17 @@ export function prisesDuRound(z: BattleZone, combatants: Combatant[], scene: Sce
   return occupants.map((cible) => ({
     zone: z, cible, caster, ops, ...(z.drDIncantation === undefined ? {} : { drDIncantation: spellSLFor(z.drDIncantation, cible, zoneTalentMod, cat) }),
   }));
+}
+
+/** Ce que balaie le disque de `rayon` cases qui va de `de` à `vers` (`delta`, un cap, `pas` fois). VDM 02 l.79 */
+export function casesBalayees(de: Pt, delta: Pt, pas: number, rayon: number, echelle: Echelle): PartDeZone[] {
+  const vers = { ...de, x: de.x + delta.x * pas, y: de.y + delta.y * pas };
+  if (estContinue(echelle)) {
+    const longueur = Math.hypot(vers.x - de.x, vers.y - de.y);
+    return [...discTiles(de, rayon, de.z, echelle), ...(longueur ? [{ ...ancreDePart(de), forme: { kind: 'ligne' as const, longueur, largeur: 2 * rayon }, vers }] : []), ...discTiles(vers, rayon, de.z, echelle)];
+  }
+  const cases = Array.from({ length: pas + 1 }, (_, i) => discTiles({ ...de, x: de.x + delta.x * i, y: de.y + delta.y * i }, rayon, de.z, echelle)).flat();
+  return [...new Map(cases.map((c) => [`${c.x},${c.y}`, c])).values()];
 }
 
 /** Longueur d'un mur en mètres : base + extension « +X m par +N DR » (Mur de feu, LDB 47). */

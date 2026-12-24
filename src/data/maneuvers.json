@@ -2771,6 +2771,97 @@
     "maison": "« Each +1 SL » : le DR total du Test (HEPG 30). Lecture révisable. Le joueur partage ses DR entre niveaux et Rounds, cinq niveaux de plus au maximum ; un choix joué d’office les met tous en Rounds."
   },
   {
+    "id": "runes-des-cadai",
+    "type": "maneuvers",
+    "label": "Tracer une rune des Cadai",
+    "kind": "technique",
+    "activation": "action",
+    "coutEnAvantage": 0,
+    "ciblage": "soi",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 84,
+      "note": "HEPG 40 l.5-15"
+    },
+    "stakeForm": "descripteur",
+    "rendu": null,
+    "ouverte": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "has",
+          "who": "caster",
+          "what": "talent",
+          "ref": {
+            "id": "lire-ecrire"
+          }
+        },
+        {
+          "kind": "any",
+          "of": [
+            {
+              "kind": "has",
+              "who": "caster",
+              "what": "possession",
+              "ref": {
+                "id": "necessaire-d-ecriture"
+              }
+            },
+            {
+              "kind": "has",
+              "who": "caster",
+              "what": "possession",
+              "ref": {
+                "id": "pierres-gravees-des-runes-des-cadai"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "soi",
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "savoir",
+              "spec": "magie"
+            },
+            "difficulty": "intermediaire",
+            "jeteur": "auteur"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "freeReroll",
+                  "domaines": [
+                    "haute-magie"
+                  ],
+                  "max": {
+                    "bonusOf": "force-mentale"
+                  },
+                  "surPlace": true
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      }
+    ],
+    "stake": "Réussi : une rune, une relance d’un jet de Haute Magie, tant que vous restez à portée de bras ; raté : aucune."
+  },
+  {
     "id": "voie-du-givre",
     "type": "maneuvers",
     "label": "Voie du Givre",

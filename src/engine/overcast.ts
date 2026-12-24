@@ -73,7 +73,11 @@ export interface AuxValeursInitiales {
 export function clausesDOption(spell: Pick<OvercastSpell, 'effects' | 'damagePerSL'>, cat: Catalogue): Record<string, unknown>[] {
   const tables = [...opsRetenues(spell.effects, (n) => n.op === 'rollTable' && n.table !== undefined)]
     .map((o) => entreeDe('effectTables', (o.table as { id: string }).id, cat)?.entries);
-  return [...opsRetenues([spell.damagePerSL, spell.effects, tables], (n) => n.de === 'option')];
+  const lues = [spell.damagePerSL, spell.effects, tables];
+  return [
+    ...opsRetenues(lues, (n) => n.de === 'option'),
+    ...[...opsRetenues(lues, (n) => (n.of as { sl?: unknown } | undefined)?.sl === 'option')].map((n) => ({ every: n.parTranche ?? 1 })),
+  ];
 }
 
 /** Les DR qui achètent un cran de l'option du Sort dans `surplus` DR, croissants : les multiples de l'intervalle de son

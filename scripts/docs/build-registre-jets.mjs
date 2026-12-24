@@ -167,6 +167,7 @@ function rendu() {
     collectRoundEndTestSteps: 'Tests de FIN DE ROUND d\'un porteur surfacé : une étape influençable par source d\'effet.',
     routeTriggeredTest: 'Porte canonique des Tests déclenchés en et hors combat. Un Test subi simple et autonome hors rencontre conserve sa modale. Les Tests de gain d’État et d’entretien à l’horloge rejoignent la cascade par `runCombatFlow`.',
     jouerLActiviteConfiee: 'Test de l’Activité confiée à un exécutant payé : une étape de l’interlude jetée par lui, ou, secret, tiré sans fenêtre (`tirerEnSecret`).',
+    attenduDuLanceur: 'estimation de l’IA avant de lancer : aucun jet, la branche réussie pesée par la chance du Test du lanceur.',
     CORPS_DU_FRANCHISSEMENT: 'escalade d\'une arête : modale restreinte au grimpeur en combat, testeur proposé au groupe en exploration.',
   }
   const routeurs = new Map()

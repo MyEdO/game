@@ -2446,6 +2446,40 @@
     }
   },
   {
+    "id": "trajectoire-de-zone-test",
+    "type": "stakes",
+    "label": "Diriger un vortex",
+    "cascade": "flux",
+    "template": "Réussi : la zone part dans la direction choisie ; raté : sa direction se tire au hasard.",
+    "form": "descripteur",
+    "rule": {
+      "id": "tornade-de-thorsen",
+      "type": "spell"
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 20,
+      "note": "VDM 02 l.78-79"
+    }
+  },
+  {
+    "id": "epreuve-d-option-test",
+    "type": "stakes",
+    "label": "Test d’une option de Surincantation",
+    "cascade": "flux",
+    "template": "Réussi : le Sort prend les valeurs de l’option ; raté : il garde les siennes, les DR dépensés.",
+    "form": "descripteur",
+    "rule": {
+      "id": "marcher-entre-les-mondes",
+      "type": "spell"
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 89,
+      "note": "HEPG 42 l.247"
+    }
+  },
+  {
     "id": "distraire-test",
     "type": "stakes",
     "label": "Distraire",
@@ -3402,6 +3436,20 @@
     "label": "Projection du vortex",
     "cascade": "combat",
     "template": "Un d10 sur le Tableau de mouvements du Vortex : la direction où la cible est projetée.",
+    "form": "descripteur",
+    "entryFromSource": true,
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 21,
+      "note": "VDM 02 l.84"
+    }
+  },
+  {
+    "id": "vdm-mouvements-du-vortex",
+    "type": "stakes",
+    "label": "Mouvement du vortex",
+    "cascade": "combat",
+    "template": "Un d10 sur le Tableau de mouvements du Vortex : la direction où la zone se déplace, ou sa disparition.",
     "form": "descripteur",
     "entryFromSource": true,
     "source": {

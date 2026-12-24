@@ -11,6 +11,8 @@
  */
 import { campOf, effectivelyHostile, estPersonnageJoueur } from '../engine/relations';
 import { groupesPercus } from '../engine/groups';
+import { isFromSpell } from '../engine/dispel';
+import type { SpellData } from '../data';
 import { nomDe } from '../engine/nom';
 import { t as tr } from '../i18n';
 import { elanDe } from '../engine/elan';
@@ -366,6 +368,9 @@ function targetsFor(get: Get, actor: Combatant, { on, source }: TriggeredEffect,
   if (on === 'invocation') { // LSS 55 l.49
     return { cibles: battle.combatants.filter((c) => c.summon?.byId === actor.id && source?.kind === 'sort' && c.summon.spellId === source.id) };
   }
+  if (on === 'porteurs') { // HEPG 42 l.197
+    return { cibles: battle.combatants.filter((c) => source?.kind === 'sort' && c.activeEffects?.some((e) => isFromSpell(e, source.id, actor.id))) };
+  }
   if (on === 'temoins') {
     const { scene } = get();
     return { cibles: scene ? battle.combatants.filter((f) => campOf(f) !== campOf(actor) && !isOutOfAction(f, cat)
@@ -491,6 +496,8 @@ export interface TriggerCtx { victim?: Combatant; weapon?: Weapon; margin?: numb
   /** TYPE de l'attaque courante (`weapon.type` : 'melee'/'distance') — filtre les effets `onHit`/`onWoundLoss`
    *  dont `attackType` ne le matche pas. Posé par les émetteurs onHit/onHitTaken/onAttacked/onWoundLoss/onKill. */
   attackType?: 'melee' | 'distance';
+  /** Le Sort abouti d'`onCastResolved` — filtre les effets `domaines`. */
+  sort?: Pick<SpellData, 'id' | 'domainId'>;
   /** D'où naît la Blessure critique (`onCrit`) — filtre les effets `coupCritique` par `estUnCoupCritique`. */
   origine?: OrigineCritique;
   /** Le Critique ne pose aucune Blessure critique (`onCrit`) — seuls les effets `coupCritique` s'exercent.
@@ -686,6 +693,7 @@ export function ciblesDeLEffet(
   if (eff.condition && eff.condition !== ctx.conditionName) return aucune;
   // Filtre par TYPE d'attaque (onHit/onWoundLoss) : un effet `attackType` ne réagit qu'à ce type.
   if (eff.attackType && eff.attackType !== ctx.attackType) return aucune;
+  if (eff.domaines && (!ctx.sort || (eff.source?.kind === 'sort' && eff.source.id === ctx.sort.id) || !eff.domaines.some((id) => id === ctx.sort!.domainId?.id))) return aucune;
   if (eff.coupCritique && !estUnCoupCritique(ctx.origine)) return aucune;
   if (ctx.sansBlessureCritique && !eff.coupCritique) return aucune;
   const cat = catalogueDu(get());

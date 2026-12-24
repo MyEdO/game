@@ -16,7 +16,8 @@ import { Combatant, ActiveEffect } from './types';
 import type { Applique } from './faits';
 import { finDEffet, removeActiveEffects } from './conditions';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { isPrayerFamily } from './combatFeatures/types';
 
 /** Un Sort PERMANENT actif et dissipable : identité + NI (le DR à atteindre) + porteurs de ses effets. */
 export interface DispellableSpell {
@@ -63,10 +64,16 @@ export interface EffetsRetires {
  *  dissipé s'achève, sa fin (`flowAtExpiry`) se joue (LDB 46 l.160 ; VDM 08 l.518). `recueil` reçoit, par porteur, la
  *  fin de chaque effet puis ses États PORTÉS qui partent avec le Sort (#1695), que l'appelant verse à son journal. */
 export function dissipateSpell(combatants: Combatant[], spellId: string, casterId: string, recueil: Applique, cat: Catalogue = catalogueDuProcessus()): EffetsRetires[] {
-  return combatants.flatMap((porteur) => {
-    const local: Applique = [];
-    const echus = removeActiveEffects(porteur, (e) => isFromSpell(e, spellId, casterId), local, cat);
-    recueil.push(...echus.map((e) => finDEffet(porteur, e)), ...local);
-    return echus.length ? [{ porteur, echus }] : [];
-  });
+  return combatants.flatMap((porteur) => retirer(porteur, (e) => isFromSpell(e, spellId, casterId), recueil, cat));
+}
+
+/** Retire de `porteur` les effets des Bénédictions et Miracles qu'il porte, comme `dissipateSpell` ceux d'un Sort. HEPG 42 l.95 */
+export const dissiperLesPrieres = (porteur: Combatant, recueil: Applique, cat: Catalogue): EffetsRetires[] =>
+  retirer(porteur, (e) => !!e.sourceSpellId && isPrayerFamily(entreeDe('spells', e.sourceSpellId, cat)?.family), recueil, cat);
+
+function retirer(porteur: Combatant, vise: (e: ActiveEffect) => boolean, recueil: Applique, cat: Catalogue): EffetsRetires[] {
+  const local: Applique = [];
+  const echus = removeActiveEffects(porteur, vise, local, cat);
+  recueil.push(...echus.map((e) => finDEffet(porteur, e)), ...local);
+  return echus.length ? [{ porteur, echus }] : [];
 }

@@ -10653,6 +10653,36 @@
     "horsDeLaCreation": true
   },
   {
+    "id": "runes-des-cadai",
+    "type": "traits",
+    "label": "Runes des Cadai",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "40",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "runes-of-the-cadai",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "634217e730cb4226"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 84,
+      "note": "HEPG 40 l.5-15"
+    },
+    "grantsManeuvers": [
+      {
+        "id": "runes-des-cadai"
+      }
+    ],
+    "horsDeLaCreation": true
+  },
+  {
     "id": "voie-du-givre",
     "type": "traits",
     "label": "Voie du Givre",

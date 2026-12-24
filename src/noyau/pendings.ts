@@ -644,6 +644,8 @@ export interface PendingCorruption extends Partial<CibleMesuree>, Pick<PendingBa
   /** EXPOSITION : Difficulté imprimée par la source (op `corruptionExposure.difficulty`, ZI 13 l.197), qui
    *  survit au choix de la nature ; absente, celle du Test de `influences-corruptrices`. */
   difficulteFixee?: Difficulty;
+  /** Le Domaine du Sort dont le lancer expose (`JetDeTest.domaine`). HEPG 40 */
+  domaine?: string;
   /** Alignement de la SOURCE (Puissance du Chaos) posé par l'éditeur de niveau → table EDOC à tirer
    *  si une mutation survient (sinon la règle globale décide). Voyage exposition → seuil → mutation. */
   align?: import('../engine/corruption').ChaosAlign;
@@ -1153,6 +1155,8 @@ export interface PendingMiscastStep {
   mod?: number;
   /** Le naturel imposé : l'excès au-delà de 100 d'une mineure reporté sur la majeure. CRB 070 l.184 */
   jetImpose?: number;
+  /** Le lanceur garde ce tirage, qu'une relance gratuite lui offrait de refaire (`imparfaiteARelancer`). HEPG 40 l.11 */
+  tirageGarde?: true;
   sorceryCorruption?: boolean;
   suppressReveal?: boolean;
   /** Le dé effectif à partir duquel l'étape, née d'une relance bornée, se relance sur la même table (`relance.relancerDes`). LDB 46 l.54 */
@@ -1430,6 +1434,8 @@ export interface PendingCast {
    *  (`jetValider('incantation')`, `contreSortAttendu`), que les candidats contrent ou passent, et le jet du lanceur est
    *  figé (`RollFlowSpec.jetFige`). LDB 46 l.156 */
   counterspellRouted?: boolean;
+  /** L'issue du Test de chaque option prise qui en demande un (`epreuveDOption`), sous sa clé (`CleDOption`). HEPG 42 l.247 */
+  epreuvesDesOptions?: Record<string, boolean>;
   /** Le dé tombé de la durée du Sort (`dureeDuSort`), un pour toutes les cibles du lancer. VDM 05 l.302 */
   deDeDuree?: number;
 }
@@ -1982,6 +1988,9 @@ type OptionAuJet = { id: string; rangee?: string };
 /** Le lancer garanti d'un Sort que le dé de sa durée fait attendre (`dureeDuSort`). */
 export type SortGaranti = { casterId: string; targetId: string; spellId: string };
 
+/** Une zone à déplacer (`BattleZone.id`), et son cap quand il est connu. */
+export interface MouvementDeZone { zoneId: string; direction?: Dir8 }
+
 /** Paramètres SÉRIALISABLES de la conséquence d'une étape (jamais de closure — coop : le pending est
  *  snapshoté/transmis). Index primitif (`days`/`count`/`severity`/… lus par `String()`/`Number()`) +
  *  deux Flows OPTIONNELS pour l'étape GÉNÉRIQUE `testDeclenche` (la conséquence `onSuccess`/`onFail`
@@ -2030,6 +2039,7 @@ export interface CascadeStepMeta {
     | LigneDeDR[]
     | ManeuverDefenseFreeze
     | ModLine[]
+    | MouvementDeZone
     | MunitionPerdue
     | NaissanceEnCours
     | number
@@ -2113,6 +2123,8 @@ export interface CascadeStepMeta {
   desarmement?: DesarmementEnSuspens;
   /** La zone dont l'étape guide l'impact (`BattleZone.id`). CRB 071 l.237-239 */
   zoneDImpact?: string;
+  /** La zone que l'étape déplace. VDM 02 l.78-97 */
+  mouvementDeZone?: MouvementDeZone;
   /** La queue du coup dont l'étape tire le nombre de projectiles de la volée, ou choisit la cible du suivant. ADE II 04 l.287 */
   volee?: QueueDuCoup;
   /** La Charge que l'étape fait attendre : renverser ou écarter, la réponse d'une créature, la cible au bout. AA 09 l.86-90 */
@@ -2131,6 +2143,8 @@ export interface CascadeStepMeta {
   souffleDeSort?: SouffleDeSort;
   /** Le coup que le Test de l'étape retient, et la main gatée qu'il teste. LDB 41 l.142 ; AA 07 l.117 */
   coupRetenu?: CoupRetenu;
+  /** L'option de Surincantation que tranche le Test de l'étape `epreuveDOption` (`CleDOption`). HEPG 42 l.247 */
+  optionDuSort?: string;
   /** L'incantation que retient l'étape (`noyau/contactDuSort.ts`), et la cible qu'elle tranche. LDB 46 l.105 ; CRB 071 l.65, l.444 */
   lancerRetenu?: PendingCast;
   cibleDuSort?: string;
@@ -2352,6 +2366,8 @@ export interface CascadeStepMeta {
   /** Le Domaine et le risque, en %, du dé de `surmenage` (`risquerLeSurmenage`). HEPG 39 l.13 */
   domaineDuSurmenage?: string;
   chanceDeSurmenage?: number;
+  /** Le jet de surmenage que le lanceur peut relancer (`surmenageARelancer`). HEPG 40 l.13 */
+  jetDuSurmenage?: number;
   /** L'intimidation que le Test de l'opposant attend (applier `defenseDIntimidation`). LDB 09 l.273 ; CRB 037 l.33 */
   intimidation?: import('./combatManeuvers').IntimidationEngagee;
   /** Contexte d'une DÉFENSE de manœuvre de zone (applier `defenseDeManoeuvre`) : l'attaquant + la manœuvre +

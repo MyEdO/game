@@ -41,6 +41,8 @@ import {
   surincantationRejugee,
 } from './combatFlow';
 import { ancreDeLaZdE } from '../engine/spellRange';
+import { domaineDuLancement } from '../engine/grimoire';
+import { chanceDeSurmenage, surmenageEncouru } from '../engine/surmenage';
 import { libelleDuReglage } from './libelles';
 import { gesteDuReglage, type ChoixNomme, type SelectionNommee } from './reglages';
 import { effetDeLOption, prixDeLOption } from './codex/describe';
@@ -102,6 +104,8 @@ interface SurincantationEnVue {
   cibles: { capacite: number; designees: number; surLaCarte: boolean; candidats: string[] } | null;
   bonusDeDegats: number;
   jetsSurLeTableau: { choisis: number; max: number; refusDeDecliner: RaisonDuRefus | null; refusDeRefaire: RaisonDuRefus | null } | null;
+  /** Le risque de surmenage, en %, des DR dépensés (`chanceDeSurmenage`) ; `null` pour qui ne le court pas. HEPG 39 l.13 */
+  surmenage: number | null;
 }
 
 /** La ligne du jet du lanceur : le Test, sa valeur et ses modificateurs, la cible, et le d100 tombé (`null` avant). */
@@ -285,6 +289,7 @@ function surincantationEnVue(s: EtatDIncantation, cat: Catalogue): Surincantatio
   const aPrixFixe = castAfterCrit(e.resultat, e.pc.critChoice) && e.groupes.some((g) => g.options.length);
   if (!aPrixFixe && ((e.budget <= 0 && !aOption) || !e.axes.length)) return null;
   const { pc, sort, lanceur, oc } = e;
+  const domaine = domaineDuLancement(lanceur, sort, cat);
   const source = overcastSourceOf(sort);
   const capacite = capaciteDeCibles(sort, oc.targets, lanceur, cat);
   const pool = acteursEnJeu(s);
@@ -309,6 +314,7 @@ function surincantationEnVue(s: EtatDIncantation, cat: Catalogue): Surincantatio
           candidats: overcastTargetCandidates(s.scene, pool, lanceur, pc.targetId, sort, oc.range, undefined, cat).map((c) => c.id),
         }
       : null,
+    surmenage: surmenageEncouru(lanceur, domaine, cat) ? chanceDeSurmenage(lanceur, domaine, e.surplus - e.drRestants, cat) : null,
     bonusDeDegats: missileOvercastDamageBonus(source, oc.damage, cat) ?? 0,
     jetsSurLeTableau: !seMontre(s, 'jetsDeTable')
       ? null

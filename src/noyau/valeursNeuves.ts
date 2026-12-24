@@ -267,6 +267,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'grantCareerTalent': return { op: 'grantCareerTalent', talent: { id: '' } };
     case 'ouvrirDesTalents': return { op: 'ouvrirDesTalents', talents: [{ id: '' }], pxParConnu: 100, inclus: 1 };
     case 'augmentWeapon': return { op: 'augmentWeapon' };
+    case 'contractDisease': return { op: 'contractDisease', disease: { id: '' } };
     case 'cureDisease': return { op: 'cureDisease', count: 1 };
     case 'reduceDiseaseDays': return { op: 'reduceDiseaseDays', days: 1 };
     case 'diseaseTestMod': return { op: 'diseaseTestMod', amount: 10 };
@@ -290,7 +291,8 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'blessureCritique': return { op: 'blessureCritique', lieu: 'jambe' };
     case 'fracturer': return { op: 'fracturer', gravite: 'mineur' };
     case 'abregerLaFracture': return { op: 'abregerLaFracture', dice: { n: 1, sides: 10 } };
-    case 'dissiperLesMalefices': return { op: 'dissiperLesMalefices' };
+    case 'dissiper': return { op: 'dissiper', sorts: 'tous' };
+    case 'reveler': return { op: 'reveler', quoi: 'maladies' };
     case 'cureCriticalWound': return { op: 'cureCriticalWound', count: 1 };
     case 'amputer': return { op: 'amputer', sequels: [] };
     case 'suppressPsych': return { op: 'suppressPsych' };

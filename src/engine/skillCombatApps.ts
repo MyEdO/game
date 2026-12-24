@@ -17,9 +17,8 @@ import type { Combatant } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { bonusDe } from './characteristics';
-import { skillBaseValue, possesses, sujetEmploye } from './skills';
+import { skillBaseValue, possesses, remplacementsOuverts, sujetEmploye } from './skills';
 import { sousPeur } from './psychology';
-import { passiveMods } from './trauma';
 
 
 // ── A) Cumuler l'Avantage ────────────────────────────────────────────────────
@@ -53,13 +52,13 @@ export function fearsBy(foe: Combatant, self: Combatant, cause?: string): boolea
  *  LDB 09 l.204-207, l.287 */
 export function combatSubstitute(self: Combatant, foe: Combatant, role: 'defense' | 'attaque', cat: Catalogue = catalogueDuProcessus()): { skillId: string; value: number } | null {
   let best: { skillId: string; value: number } | null = null;
-  const remplacees = passiveMods(self, cat).flatMap(({ op }) => (op.op === 'competenceALaPlace' ? op.tests.flatMap((x) => x.skill ?? []) : [])); // VDM 13 l.481
+  const remplacees = remplacementsOuverts(self, foe, cat).flatMap(({ op }) => op.tests.flatMap((x) => x.skill ?? [])); // VDM 13 l.481
   for (const inst of [...(self.skills ?? []), ...remplacees]) {
     const sub = entreeDe('skills', inst.id, cat)?.combatSubstitute;
     if (!sub || (sub.role !== 'lesDeux' && sub.role !== role)) continue;
-    if (!possesses(self, { id: inst.id }, cat)) continue;
+    if (!possesses(self, { id: inst.id }, cat, foe)) continue;
     if (!fearsBy(foe, self, sub.peurDeLAction?.id)) continue;
-    const value = skillBaseValue(self, sujetEmploye(self, { skill: inst }, cat), cat); // même valeur que la défense sociale résolue
+    const value = skillBaseValue(self, sujetEmploye(self, { skill: inst, adversaire: foe }, cat), cat); // même valeur que la défense sociale résolue
     if (!best || value > best.value) best = { skillId: inst.id, value };
   }
   return best;

@@ -71,6 +71,8 @@ type HabitCommun = { deFixe?: true; rattache?: true; ailleurs?: true; auMJ?: tru
 
 type DetailDeDonnee =
   | { nature: 'prose' }
+  /** Ce que `nom` porte, qu'un Sort fait connaître. HEPG 36 l.43 ; HEPG 42 l.35 */
+  | { nature: 'revele'; nom: PlayerText }
   | { nature: 'evenementRegional' | 'rangeeCommune'; jet: number; libelle: PlayerText }
   | { nature: 'especeTiree' | 'carriereTiree'; jet: number }
   /** La Conscience professionnelle (`cible`) tirée de l'employé `nom`. AA 09 l.450-471 */

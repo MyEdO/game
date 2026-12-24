@@ -8,7 +8,7 @@ type OpDe<K extends GameOp['op']> = Extract<GameOp, { op: K }>;
 export type OpDuCycleCertain =
   | (OpDe<'aggravateSymptom'> & { otherwise?: OpDuCycleCertain[] })
   | (OpDe<'grantSymptom'> & { disease: NonNullable<OpDe<'grantSymptom'>['disease']> })
-  | Pick<OpDe<'contractDisease'>, 'op' | 'disease'>
+  | (Pick<OpDe<'contractDisease'>, 'op'> & { disease: NonNullable<OpDe<'contractDisease'>['disease']> })
   | OpDe<'kill'>
   | (Pick<OpDe<'wounds'>, 'op'> & { amount: number; ignoreTB: true; ignoreAP: true })
   | (Pick<OpDe<'condition'>, 'op' | 'id'> & { value?: number });
@@ -29,8 +29,8 @@ export function estOpDuCycleCertain(op: GameOp): op is OpDuCycleCertain {
   if (!lus || !Object.keys(op).every((k) => lus.includes(k))) return false;
   switch (op.op) {
     case 'aggravateSymptom': return (op.otherwise ?? []).every(estOpDuCycleCertain);
-    case 'grantSymptom': return op.disease !== undefined;
-    case 'contractDisease':
+    case 'grantSymptom':
+    case 'contractDisease': return op.disease !== undefined;
     case 'kill': return true;
     case 'wounds': return typeof op.amount === 'number' && op.ignoreTB === true && op.ignoreAP === true;
     case 'condition': return op.value === undefined || typeof op.value === 'number';
