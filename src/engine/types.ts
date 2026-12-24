@@ -677,9 +677,10 @@ export interface LigneDeDR extends Omit<ModLine, 'value'> {
 /** UNE source d'Avantage ou de Désavantage d'un Test, sans montant : le pendant de `ModLine` que la porte des jets
  *  compte (`avantageDuTest`). `cause` dit qui la pose, la règle et sa rangée (`regles/<règle>/<rangée>`) ou l'entrée
  *  (`<catégorie>/<id>`) : une cause ne compte qu'une source. CRB 024 l.50-54, l.144 ; `unites` CRB 021 l.680 ; `sansMalus`,
- *  et ce qu'elle lève de la cible qui la reçoit (`leve`, négatif ou nul), CRB 021 l.652 */
+ *  et `modificateur`, un bonus joué au choix de son porteur (`modificateurAuChoix`), avec ce qui se retire de la cible qui la reçoit
+ *  (`leve`, négatif ou nul : un malus levé, un bonus ajouté), CRB 021 l.652 ; PDTC 27 l.363 */
 export interface LigneDeSource extends Omit<ModLine, 'value'> {
-  sens: SensDuJeton | 'unites' | 'sansMalus';
+  sens: SensDuJeton | 'unites' | 'sansMalus' | 'modificateur';
   cause: string;
   leve?: { valeur: number; dr: number };
 }
@@ -2308,9 +2309,11 @@ export type Amateur = 'amateurDArt' | 'amateurDeTheatre';
  *  `incantation` LDB 46 l.22-24, HEPG 16 l.42 ; amateurs ACE 12 l.60-62 ;
  *  `dissipation` ADE II 04 l.479 ; `poison` ADE II 04 l.483 ; `contraction` ADE II 04 l.494 ; `document` ADE II 04 l.498 ;
  *  `contact` LDB 10 l.741, CRB 021 l.250 ; `etat` DPG 19 l.103 ; `froid` RM 48 l.121 ; `intrigue` HEPG 52 l.11-13 ;
- *  `oppose` CRB 021 l.644 ; `mendicite` LDB 08 l.63, CRB 021 l.460. */
+ *  `oppose` CRB 021 l.644 ; `mendicite` LDB 08 l.63, CRB 021 l.460 ; `influence` VDM 04 l.426 ;
+ *  `localiser` VDM 11 l.489 ; `entrave` VDM 11 l.475 ; `frenesie` VDM 15 l.343 ; `secondeVue` VDM 04 l.531, VDM 11 l.434. */
 export type ContexteDeTest = 'psych' | 'perilDesEaux' | 'bandages' | 'course' | 'saut' | 'chute' | 'premierJourEnMer' | 'tempeteEnMer'
-  | 'dechiffrage' | 'detailsPrecis' | 'equipage' | 'incantation' | 'dissipation' | 'poison' | 'contraction' | 'document' | 'contact' | 'etat' | 'froid' | 'intrigue' | 'oppose' | 'mendicite' | Amateur;
+  | 'dechiffrage' | 'detailsPrecis' | 'equipage' | 'incantation' | 'dissipation' | 'poison' | 'contraction' | 'document' | 'contact' | 'etat' | 'froid' | 'intrigue' | 'oppose' | 'mendicite'
+  | 'influence' | 'localiser' | 'entrave' | 'frenesie' | 'secondeVue' | Amateur;
 
 /** Le Test que lisent l'inversion et l'Avantage d'un jet : Compétence (`skill` absent = Test de Caractéristique
  *  `characteristic`, ou jeton « tout Test »), Caractéristique et contexte. `horsAventure` : Test joué entre deux

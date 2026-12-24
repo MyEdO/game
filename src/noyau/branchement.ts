@@ -9,8 +9,9 @@
  * qui garantit la pose, ici.
  */
 import type { Get, Set } from './flowTypes';
-import { setConditionGainedHook, setWoundsLostHook, finDEffet, removeActiveEffects } from '../engine/conditions';
+import { setConditionGainedHook, setWoundsLostHook, finDEffet, modificateurAuChoix, prochainesAttaquesConsommees, prochainsConsommes, removeActiveEffects } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
+import type { ActiveEffect, Combatant, LigneDeSource } from '../engine/types';
 import { poserLeNommeur } from '../engine/nom';
 import { poserLeNommeurDeLieu } from '../engine/nomDeLieu';
 import { nomDuSujetDeCarte } from './worldMap';
@@ -27,7 +28,7 @@ import {
   type ModulateurDesJets,
 } from '../engine/tests';
 import { avantageDuTest } from '../engine/reverseToken';
-import { ecrireActeur } from './monde/combatants';
+import { ecrireActeur, porteurParId } from './monde/combatants';
 import { bus, EVT } from './bus';
 import { chargeDuJet } from './jetsEnVue';
 import { nomEnVue } from './visionDuGroupe';
@@ -38,6 +39,7 @@ import { handleConditionGained, handleWoundsLost } from './combat/triggeredTest'
 import { interrompreParUnePerte } from './combatFlow';
 import { apportsDuPorteur, lireLePorteur, porteurDuJet } from './soldeDuJet';
 import { engagerLUsage, usageDeLIA } from './usagesDeSeanceDuJet';
+import { tenuParUnHumain } from './sieges';
 import { estUneDefense, gacherLaVisee } from './visee';
 import { poserLesTables, retirerLesTables, type TablesDuJeu } from './tablesPosees';
 
@@ -79,7 +81,7 @@ export function brancherLeJeu(b: Branchement, tables: TablesDuJeu): void {
  *  lus sur l'état sous son catalogue ; les jetons à usage unique qui ont servi lui sont retirés (`removeActiveEffects`),
  *  leur fin dite au journal. Les sources du porteur restent sur le jet, même à solde nul. Un porteur qu'aucun siège humain
  *  ne tient y engage ses usages de séance (`usageDeLIA`). CRB 024 l.50-54 ; CRB 021 l.514, l.652 */
-function modulerLeJet(get: Get, set: Set, jet: JetDeTest, roll: number, cible: Cible): ReturnType<ModulateurDesJets> {
+function avantageDuPorteur(get: Get, set: Set, jet: JetDeTest, roll: number, cible: Cible): ReturnType<ModulateurDesJets> {
   const { teste } = jet;
   if ('puissance' in teste) return undefined;
   const s = get();
@@ -94,19 +96,51 @@ function modulerLeJet(get: Get, set: Set, jet: JetDeTest, roll: number, cible: C
   const m = avantageDuTest(c, q, roll, cibleM, s.catalogue);
   if (!m) return cibleM === cible ? undefined : { roll, dr: 0, solde: 0, ...changee };
   const consommes = new Set(m.consommes.map((e) => (c?.activeEffects ?? []).indexOf(e)));
-  if (c && consommes.size) {
-    let dit: Applique = [];
-    set(ecrireActeur(get(), c.id, (x) => {
-      const porteur = structuredClone(x);
-      const effets = porteur.activeEffects ?? [];
-      const portes: Applique = [];
-      const echus = removeActiveEffects(porteur, (e) => consommes.has(effets.indexOf(e)), portes, s.catalogue);
-      dit = [...echus.map((e) => finDEffet(porteur, e)), ...portes];
-      return porteur;
-    }));
-    get().ecrireAuJournal(dit);
-  }
+  if (c && consommes.size) eteindreLesEffets(get, set, c.id, (porteur) => (porteur.activeEffects ?? []).filter((_, i) => consommes.has(i)));
   return { roll: m.roll, dr: m.dr, solde: m.solde, ...changee };
+}
+
+/** Retire à `id` les effets que `choisir` désigne parmi les siens, leur fin dite au journal. */
+function eteindreLesEffets(get: Get, set: Set, id: string, choisir: (porteur: Combatant) => readonly ActiveEffect[]): void {
+  const { catalogue } = get();
+  let dit: Applique = [];
+  set(ecrireActeur(get(), id, (x) => {
+    const porteur = structuredClone(x);
+    const retires = new Set(choisir(porteur));
+    const portes: Applique = [];
+    const echus = removeActiveEffects(porteur, (e) => retires.has(e), portes, catalogue);
+    dit = [...echus.map((e) => finDEffet(porteur, e)), ...portes];
+    return porteur;
+  }));
+  get().ecrireAuJournal(dit);
+}
+
+/** Le bonus laissé au choix de son porteur (`modificateurAuChoix`) qu'un porteur qu'aucun siège humain ne tient joue au
+ *  premier jet de sa portée, son effet éteint. Politique maison. PDTC 27 l.363 */
+function bonusDeLIA(get: Get, set: Set, jet: JetDeTest): LigneDeSource | null {
+  const s = get();
+  const c = porteurDuJet(s, jet);
+  const joue = c && !tenuParUnHumain(s, c.id) ? modificateurAuChoix(c, jet, s.catalogue) : null;
+  if (c && joue) eteindreLesEffets(get, set, c.id, (porteur) => { const a = modificateurAuChoix(porteur, jet, s.catalogue); return a ? [a.effet] : []; });
+  return joue && joue.source;
+}
+
+/** Ce que le jet neuf `jet` reçoit de son porteur, bonus de l'IA (`bonusDeLIA`) et sources (`avantageDuPorteur`), puis la fin des
+ *  modificateurs d'un seul usage qu'il éteint : ceux de son porteur (`prochainsConsommes`), et ceux de la cible d'une attaque (`prochainesAttaquesConsommees`).
+ *  VDM 05 l.435 ; VDM 07 l.439 */
+function modulerLeJet(get: Get, set: Set, jet: JetDeTest, roll: number, cible: Cible): ReturnType<ModulateurDesJets> {
+  const joue = bonusDeLIA(get, set, jet);
+  const contre = joue ? avecSource(cible, joue) : cible;
+  const duPorteur = avantageDuPorteur(get, set, jet, roll, contre);
+  const module = joue ? { roll, dr: 0, solde: 0, cible: contre, ...duPorteur } : duPorteur;
+  const s = get();
+  const c = porteurDuJet(s, jet);
+  if (c && prochainsConsommes(c, jet, s.catalogue).length) eteindreLesEffets(get, set, c.id, (porteur) => prochainsConsommes(porteur, jet, s.catalogue));
+  const { attaque } = jet;
+  const visee = attaque && porteurParId(s, attaque.contre);
+  const eteintes = (porteur: Combatant) => prochainesAttaquesConsommees(porteur, c, attaque!.mode, s.scene?.environment, s.catalogue);
+  if (visee && eteintes(visee).length) eteindreLesEffets(get, set, visee.id, eteintes);
+  return module;
 }
 
 /** Retire ce que `brancherLeJeu` a posé. */

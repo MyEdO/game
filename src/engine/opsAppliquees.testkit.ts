@@ -160,6 +160,7 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
   { nom: 'tourImpose', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'tourImpose', geste: 'errer' }], attendus: () => unique({ op: 'tourImpose', geste: 'errer' }, { rounds: 3 }) },
   { nom: 'detourneDuLanceur', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'detourneDuLanceur' }], attendus: () => unique({ op: 'detourneDuLanceur' }, { rounds: 3 }) },
   { nom: 'allegeance', ctx: { ...PENDANT_3_ROUNDS, caster: LANCEUR_DE_LA_MATRICE }, ops: [{ op: 'allegeance', conduite: 'lanceur' }], attendus: () => unique({ op: 'allegeance', conduite: 'lanceur' }, { rounds: 3 }) },
+  { nom: 'incomingTestMod', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'incomingTestMod', skills: [{ id: 'pistage' }], amount: -30, environments: ['rural'] }], attendus: () => unique({ op: 'incomingTestMod', skills: [{ id: 'pistage' }], amount: -30, environments: ['rural'] }, { rounds: 3 }) },
   { nom: 'incomingAttackMod', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'incomingAttackMod', mode: 'melee', amount: -10 }], attendus: () => unique({ op: 'incomingAttackMod', mode: 'melee', amount: -10 }, { rounds: 3 }) },
   {
     nom: 'aura', ops: [{ op: 'aura', rangeChar: 'force-mentale', affects: 'ennemis', passive: [{ op: 'testMod', amount: -10 }] }],

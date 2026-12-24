@@ -56,7 +56,7 @@ const effetPortant = (op: unknown) => [{ trigger: 'onHorloge', tousLes: { jours:
 
 describe('champ RÉSERVÉ au porteur — `charMod.min`, plancher de mutation (EDO 11 l.190 ; #1853)', () => {
   it('les champs réservés sont DÉRIVÉS des déclarations d’op ; `charMod` est typé', () => {
-    expect([...CHAMPS_RESERVES].sort()).toEqual(['charMod.min', 'ecouler.objet', 'endPsych.cause', 'endPsych.instance', 'endPsych.sourceId', 'grantFreeAttack.bonusDegats', 'grantFreeAttack.contre', 'grantFreeAttack.enCharge', 'grantFreeAttack.frappeurs', 'grantFreeAttack.sansAction', 'grantFreeAttack.surLeJetDeLAuteur', 'grantPsychTrait.durationHours', 'grantPsychTrait.durationWeeks', 'grantPsychTrait.envers', 'grantPsychTrait.resistanceSiAmis', 'grantTrait.choix', 'identiteDEmprunt.region', 'identiteDEmprunt.statut', 'money.groupe', 'testMod.groupesAdverses', 'testMod.terrain']);
+    expect([...CHAMPS_RESERVES].sort()).toEqual(['charMod.max', 'charMod.min', 'ecouler.objet', 'endPsych.cause', 'endPsych.instance', 'endPsych.sourceId', 'grantFreeAttack.bonusDegats', 'grantFreeAttack.contre', 'grantFreeAttack.enCharge', 'grantFreeAttack.frappeurs', 'grantFreeAttack.sansAction', 'grantFreeAttack.surLeJetDeLAuteur', 'grantPsychTrait.durationHours', 'grantPsychTrait.durationWeeks', 'grantPsychTrait.envers', 'grantPsychTrait.resistanceSiAmis', 'grantTrait.choix', 'identiteDEmprunt.region', 'identiteDEmprunt.statut', 'money.groupe', 'testMod.groupesAdverses', 'testMod.terrain']);
     expect(OPS_NON_TYPEES).not.toContain('charMod');
     expect(gameOpSchema.safeParse({ ...sansPlancher, champInvente: 1 }).success).toBe(false);
   });
@@ -76,7 +76,7 @@ describe('champ RÉSERVÉ au porteur — `charMod.min`, plancher de mutation (ED
   });
 
   it('un régime inconnu est nommé', () => {
-    expect(() => mecaniqueDe({ 'charMod.max': 'admis' } as never)).toThrow(/charMod\.max/);
+    expect(() => mecaniqueDe({ 'charMod.inconnu': 'admis' } as never)).toThrow(/charMod\.inconnu/);
   });
 });
 

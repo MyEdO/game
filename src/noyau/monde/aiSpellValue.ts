@@ -471,8 +471,10 @@ export function opChiffree(op: GameOp, caster: Combatant, subject: Combatant, ct
     case 'cureCriticalWound':
       return 4 * (op.count ?? 1);
     // BUFF de combat GÉNÉRIQUE — bénéfice marginal réel (delta d'EV d'attaque).
-    case 'charMod':
-      return op.mod > 0 ? marginalBuff(subject, op, ctx, cat) : Math.abs(op.mod) / 10;
+    case 'charMod': {
+      const mod = finite(formulaExpectation(op.mod, caster, cat, subject), 0);
+      return mod > 0 ? marginalBuff(subject, { ...op, mod }, ctx, cat) : Math.abs(mod) / 10;
+    }
     case 'skillMod':
       return op.mod > 0 ? marginalBuff(subject, op, ctx, cat) : Math.abs(op.mod) / 10;
     case 'augmentWeapon': case 'grantWeapon': case 'grantNaturalWeapon':
@@ -489,7 +491,7 @@ export function opChiffree(op: GameOp, caster: Combatant, subject: Combatant, ct
       etatExige(op.id.id, cat);
       return entreeDe('etats', op.id.id, cat)?.aiThreat ?? 1;
     case 'testMod':
-      return op.amount < 0 ? Math.abs(op.amount) / 10 : 0;
+      return Math.max(0, -finite(formulaExpectation(op.amount, caster, cat, subject), 0)) / 10;
     case 'blessureCritique': case 'fracturer':
       return 4;
     case 'kill':

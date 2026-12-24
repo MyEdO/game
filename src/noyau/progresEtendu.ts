@@ -136,7 +136,7 @@ export function roundsDeFocalisationAttendus(
   const skill = focalisationTestee(lanceur, sort, cat);
   if (!skill) return null;
   const policy = getTestPolicy(cat);
-  const cible = cibleSoutenue(cibleDuTest(focalisationValue(lanceur, skill, cat), ctx.difficulty, (ctx.extraMod ?? 0) + (ctx.soutien?.bonus ?? 0), policy, sommeDesModificateursDR(drDesEffets(lanceur, {}, cat))), ctx.soutien);
+  const cible = cibleSoutenue(cibleDuTest(focalisationValue(lanceur, skill, cat), ctx.difficulty, (ctx.extraMod ?? 0) + (ctx.soutien?.bonus ?? 0), policy, sommeDesModificateursDR(drDesEffets(lanceur, { skill: skill.id }, cat))), ctx.soutien);
   const recue = modulation === undefined ? modulationDeLaFiche(lanceur, { teste: { skill }, composeSonDR: true }, cible, cat) : modulation;
   if (!recue) return null;
   const ni = niSansFocalisation(sort, lanceur, ctx.env, cat, ctx.niMods);

@@ -653,6 +653,7 @@ export interface LigneDuGroupe {
   monde?: SujetContextualise['monde'];
   vsGroups?: SujetContextualise['vsGroups'];
   vsStatus?: SujetContextualise['vsStatus'];
+  autrePartie?: SujetContextualise['autrePartie'];
   surLaCible?: ModLine[];
   pont?: string;
   whenHolds?: RollLineSpec['whenHolds'];
@@ -711,7 +712,7 @@ export function candidatsDuTest(
     const surLeDR = surLeDRDe(actor);
     const fondues = lignes(actor);
     const { test } = voie;
-    const sujet = { skill: test.skill, characteristic: test.characteristic, sense: ligne.sense, modificateurs: ligne.modificateurs, contexte: ligne.contexte, menace: ligne.menace, vsGroups: ligne.vsGroups, vsStatus: ligne.vsStatus, monde: ligne.monde };
+    const sujet = { skill: test.skill, characteristic: test.characteristic, sense: ligne.sense, modificateurs: ligne.modificateurs, contexte: ligne.contexte, menace: ligne.menace, vsGroups: ligne.vsGroups, vsStatus: ligne.vsStatus, monde: ligne.monde, autrePartie: ligne.autrePartie };
     const surLaCible = [...(ligne.surLaCible ?? []), ...(voie.surLaCible ?? [])];
     const teste = designeDuSujet(test);
     const auCran = (s: SupportDetail | undefined): LigneDuCran => {

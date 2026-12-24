@@ -1322,7 +1322,7 @@ export function sommeAttrMods(mods: readonly PassiveMod[], attr: 'wounds' | 'for
 /** Les `charMod` ADDITIFS (mutation/qualité, kind `intrinseque`) pour la Caractéristique `key`, chacun nommé par
  *  son émetteur (`passivePartLine`). MyEdO/game#5815 */
 export function passiveCharLines(c: Combatant, key: CharKey, cat: Catalogue = catalogueDuProcessus()): ReturnType<typeof passivePartLine>[] {
-  return charModsAdditifs(passiveMods(c, cat), key).map((m) => passivePartLine(m, (m.op as Extract<GameOp, { op: 'charMod' }>).mod, cat));
+  return charModsAdditifs(passiveMods(c, cat), key).map((m) => passivePartLine(m, (m.op as Extract<OpPassive, { op: 'charMod' }>).mod, cat));
 }
 
 /** Les `charMod` ADDITIFS de `mods` pour la Caractéristique `key` (`passiveCharLines`). */
@@ -1338,7 +1338,7 @@ export function passiveCharSum(c: Combatant, key: CharKey, cat: Catalogue = cata
 
 /** `passiveCharSum` repliée sur la liste `mods` déjà collectée pour le porteur (`passiveMods`). */
 export function sommeCharModsAdditifs(mods: readonly PassiveMod[], key: CharKey): number {
-  return charModsAdditifs(mods, key).reduce((s, m) => s + (m.op as Extract<GameOp, { op: 'charMod' }>).mod, 0);
+  return charModsAdditifs(mods, key).reduce((s, m) => s + (m.op as Extract<OpPassive, { op: 'charMod' }>).mod, 0);
 }
 
 /** Σ de TOUS les `moveMod` (modif ADDITIVE de Mouvement — mutation `intrinseque` + sort `magique`), additifs
@@ -1353,12 +1353,12 @@ export const sousLesPools = (mods: readonly PassiveMod[], montant: (m: PassiveMo
   retenirParPool(mods.map((mod) => ({ mod, value: montant(mod), pool: poolDeNonCumul(mod.src, cat) }))).map(({ mod }) => mod);
 
 /** La grandeur d'un `testMod` de passif. */
-export const montantDuTestMod = (m: PassiveMod): number => (m.op as Extract<GameOp, { op: 'testMod' }>).amount;
+export const montantDuTestMod = (m: PassiveMod): number => (m.op as Extract<OpPassive, { op: 'testMod' }>).amount;
 
 /** Le `testMod` `op` se borne-t-il à certains Tests que seul leur contexte désigne (`etatScopeApplies`, conditions.ts) : un sens,
- *  des Compétences, une attaque, une maladie, un déplacement ? LDB 16 l.29, l.35, l.52, l.105 ; CRB 036 l.169 */
+ *  des Compétences, une attaque, une maladie, un déplacement, une Condition, un seul usage ? LDB 16 l.29, l.35, l.52, l.105 ; CRB 036 l.169 */
 export const testModRestreint = (op: Extract<GameOp, { op: 'testMod' }>): boolean =>
-  !!(op.sense ?? op.skills ?? op.exceptSkills ?? op.attaque ?? op.diseases) || !!op.movementOnly;
+  !!(op.sense ?? op.skills ?? op.exceptSkills ?? op.attaque ?? op.diseases ?? op.quand ?? op.usage) || !!op.movementOnly;
 
 /** Modificateurs de TEST char-qualifiés PASSIFS en pourcentage (`testMod{characteristic}` sans `unite` ni autre borne, `testModRestreint`) pour la Caractéristique `charKey` — mutation
  *  (Visage inversé −20 Soc), objet (Laid), symptôme (Fièvre, LDB 20 l.170), séquelle (Cécité, LDB 18 l.273).
@@ -1371,7 +1371,7 @@ export function passiveTestModParts(c: Combatant, charKey: CharKey, cat: Catalog
 
 /** Σ de `passiveTestModParts` — SOURCE UNIQUE (l'affichage et le jet lisent les mêmes composantes). */
 export function passiveTestMod(c: Combatant, charKey: CharKey, cat: Catalogue = catalogueDuProcessus()): number {
-  return passiveTestModParts(c, charKey, cat).reduce((s, m) => s + (m.op as Extract<GameOp, { op: 'testMod' }>).amount, 0);
+  return passiveTestModParts(c, charKey, cat).reduce((s, m) => s + montantDuTestMod(m), 0);
 }
 
 /** Les `testMod` GLOBAUX (sans `characteristic`, ou restreints au-delà d'elle, `testModRestreint`) portés par les MALADIES actives (kind `maladie`), UN PAR
@@ -1425,7 +1425,7 @@ export function volatilsDeCarac(mods: readonly PassiveMod[], key: CharKey, cat: 
     .filter((m) => m.op.op === 'charMod' && !isAdditiveKind(m.kind) && m.op.characteristic === key)
     .map((m) => {
       const kind = m.kind ?? 'intrinseque';
-      const mod = (m.op as Extract<GameOp, { op: 'charMod' }>).mod;
+      const mod = (m.op as Extract<OpPassive, { op: 'charMod' }>).mod;
       const part = passivePartLine(m, mod, cat);
       return { kind, label: part.label || kind, mod, ref: part.ref, src: m.src };
     });

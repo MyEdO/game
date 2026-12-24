@@ -130,6 +130,8 @@ export const effetsDeSortSchema = mecaniqueDe({
   jeteurDuTest: 'admis',
   dureeDeLaSource: 'admis',
   'condition.incantationCritique': 'admis',
+  'charMod.min': 'admis',
+  'charMod.max': 'admis',
 }).flow
   .superRefine((v, ctx) => { if (isFlowNode(v)) refuserLesOpsDuLancerHorsDuLanceur(v, ctx); });
 

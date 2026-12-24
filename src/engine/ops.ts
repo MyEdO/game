@@ -21,7 +21,8 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
 import { type DiceSpec, totalDuDe } from './dice';
 import { getTestPolicy } from './testPolicy';
-import { bonus, caracDeProfil, effectiveChar, effectiveArmourAt } from './characteristics';
+import { bonus, caracDeProfil, caracHorsDuPool, effectiveChar, effectiveArmourAt, effectPool, modEntreBornes } from './characteristics';
+import { effectiveMovement } from './encumbrance';
 import { hitLocationByShape } from './localisationDuCoup';
 import { LOCALISATIONS_DE_COUP, mainDuBras, membreDeLAttaque } from './localisations';
 import { contexteTenu, DIFFICULTY_LADDER, type JetDeTest } from './tests';
@@ -83,7 +84,7 @@ import {
 } from './types';
 import type { TestResult } from './tests';
 import type { TermeDeBareme } from './modeleDeProgression';
-import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
+import type { ConditionDuTest, SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { refCouvre, type Id, type RefDesignee } from '../data/schemas/grammaire/ref';
 import {
   perSLSchema,
@@ -180,6 +181,7 @@ import {
   poserLesSequelles,
   poserDesSequellesPassageres,
   type SequelleNeuve,
+  sousLesPools,
   lesionAAbreger,
   abregerLaConvalescence,
 } from './trauma';
@@ -785,19 +787,32 @@ export function incomingAttackLines(
   return [...[meilleur, flanc].filter((l): l is ModLine => !!l?.value), ...etats, ...traits, ...effets];
 }
 
-/** Les lignes de l'op passive `incomingTestMod` de `cible` que reçoit un Test au `sujet` opposé à elle, sous
- *  l'environnement `milieu` de la Scène. ADE II 04 l.498, l.501, l.504 */
+/** La Condition `cond` d'un modificateur de Test, l'autre partie `cibleDuSort` figée en l'id de `cible`. VDM 08 l.548 */
+function figerLaCible(cond: ConditionDuTest, cible: Combatant | undefined): ConditionDuTest {
+  switch (cond.kind) {
+    case 'all': case 'any': return { ...cond, of: cond.of.map((x) => figerLaCible(x, cible)) };
+    case 'not': return { ...cond, of: figerLaCible(cond.of, cible) };
+    case 'interlocuteur':
+      if (cond.cibleDuSort !== true) return cond;
+      if (!cible) throw new Error('op `testMod` : `cibleDuSort` sans cible au contexte (`OpsCtx.victime`), que pose la passe du lanceur.');
+      return { ...cond, cibleDuSort: cible.id };
+    default: return cond;
+  }
+}
+
+/** Ce que l'op passive `incomingTestMod` de `cible` impose à un Test au `sujet` opposé à elle, sous l'environnement `milieu`
+ *  de la Scène : sur la cible du jet et sur son DR, chaque unité sous ses pools (`sousLesPools`). ADE II 04 l.498, l.501, l.504 ;
+ *  LDB 46 l.119 ; LDB 47 l.212 */
 export function incomingTestLines(
   cible: Combatant, sujet: SujetDuJet & Pick<EtatTestCtx, 'contexte' | 'psych'>, milieu: EnvironnementDeScene | undefined, cat: Catalogue = catalogueDuProcessus(),
-): ModLine[] {
-  return passiveMods(cible, cat).flatMap((m) => {
-    const { op } = m;
-    if (op.op !== 'incomingTestMod' || !op.skills.some((s) => sujet.skill && refCouvre(s, sujet.skill))) return [];
-    if (op.contexte && !contexteTenu(op.contexte, sujet, cat)) return [];
-    if (op.environments && !(milieu && op.environments.includes(milieu))) return [];
-    return [{ ...passivePartLine(m, op.amount, cat), famille: 'circonstance' as const }];
-  });
+): { surLaCible: ModLine[]; surLeDR: LigneDeDR[] } {
+  const auTest = (unite: 'dr' | undefined) => sousLesPools(passiveMods(cible, cat).filter(({ op }) =>
+    op.op === 'incomingTestMod' && op.unite === unite && (!op.skills || op.skills.some((s) => sujet.skill && refCouvre(s, sujet.skill)))
+    && (!op.contexte || contexteTenu(op.contexte, sujet, cat)) && (!op.environments || (!!milieu && op.environments.includes(milieu)))), montantSubi, cat)
+    .map((m) => ({ ...passivePartLine(m, montantSubi(m), cat), famille: 'circonstance' as const }));
+  return { surLaCible: auTest(undefined), surLeDR: auTest('dr').map(({ value: dr, ...ligne }) => ({ ...ligne, dr })) };
 }
+const montantSubi = (m: PassiveMod): number => (m.op as Extract<GameOp, { op: 'incomingTestMod' }>).amount;
 
 /** La source des ops du contexte `ctx` est-elle un Sort (ni Bénédiction ni Miracle), le contrecoup d'un Sort, ou un objet
  *  magique ? La créature magique se lit sur le lanceur (`attackHasKeyword`). VDM 13 l.514, l.518, l.548-550 */
@@ -930,7 +945,8 @@ export interface OpsCtx {
   trajet?: ContexteDeNaissanceDObjet['trajet'];
   /** Référent des formules « (Bonus de X) » (le lanceur d'un sort) ; défaut : la cible. */
   caster?: Combatant;
-  /** L'autre combattant de l'événement qui a déclenché le Flow, lu par une Condition `victime`. CRB 115 l.134 */
+  /** L'autre combattant de l'événement qui a déclenché le Flow, lu par une Condition `victime` ; la cible du Sort, à la passe
+   *  de son lanceur. CRB 115 l.134 ; VDM 08 l.548 */
   victime?: Combatant;
   /** L'auteur des bascules hors de combat que ces ops causent et des États qu'elles posent : le lanceur, l'assaillant
    *  d'une Blessure critique, la source de l'État qui joue ces ops ou fait lutter ; `null` : sans auteur. #5347 */
@@ -2191,14 +2207,17 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'charMod': {
         const dur: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromOp(o, ctx, sujets);
         const pertes: Applique = [];
-        applyActiveEffect(target, {
-          label: nomDeSource(ctx), characteristic: o.characteristic, bonus: o.mod, duration: dur,
+        const { min, max, ...charge } = sansDuree(o);
+        const effet: ActiveEffect = {
+          label: nomDeSource(ctx), characteristic: o.characteristic, bonus: 0, duration: dur,
           ...(blessuresAuTotal ? { blessuresAuTotal } : {}),
           ...(ctx.sourceSpell ? { spell: ctx.sourceSpell } : {}),
           ...(ctx.sourceSpellId ? { sourceSpellId: ctx.sourceSpellId } : {}),
           ...(source ? { source } : {}),
-        }, pertes, cat);
-        appliquer(sansDuree(o), dur);
+        };
+        const mod = modEntreBornes(formuleDuCtx(o.mod, sujets, ctx), { min, max }, caracHorsDuPool(target, o.characteristic, effectPool(effet, cat), cat));
+        applyActiveEffect(target, { ...effet, bonus: mod }, pertes, cat);
+        appliquer({ ...charge, mod }, dur);
         absorber(pertes);
         break;
       }
@@ -2632,13 +2651,20 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'grantTalent': {
         const dur: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : o.jusquALaFinDuTourDuPorteur ? jusquALaFinDuTourDe(target.id) : durationFromCtx(ctx);
         // Octroi SANS échéance (VDM 02 l.238) : acquisition structurelle, `acquerirTalent` (engine/careerSlots.ts).
-        if (dur.scale === 'permanent' && !o.enPlus) {
+        const { enPlus: _enPlus, ...octroi } = o;
+        const enPlus = o.enPlus === undefined ? undefined : formuleDuCtx(o.enPlus, sujets, ctx);
+        if (enPlus !== undefined && enPlus <= 0) {
+          lines.push(entreeSansObjet(target, { op: 'grantTalent', talent: o.talent }));
+          break;
+        }
+        const accordee = enPlus === undefined ? octroi : { ...octroi, enPlus };
+        if (dur.scale === 'permanent' && !enPlus) {
           const acquis = acquerirTalent(target, o.talent, cat);
-          if (acquis) appliquer(o);
+          if (acquis) appliquer(accordee);
           else lines.push(entreeSansObjet(target, { op: 'grantTalent', talent: o.talent }));
           break;
         }
-        const accorde = { talentId: o.talent.id, ...(o.talent.spec ? { spec: o.talent.spec } : {}), ...(o.enPlus ? { enPlus: o.enPlus } : {}) };
+        const accorde = { talentId: o.talent.id, ...(o.talent.spec ? { spec: o.talent.spec } : {}), ...(enPlus ? { enPlus } : {}) };
         target.activeEffects = target.activeEffects ?? [];
         if (dur.scale === 'permanent' && target.activeEffects.some((e) => e.duration.scale === 'permanent' && e.grantedTalent && refKey(e.grantedTalent.talentId, e.grantedTalent.spec) === refKey(accorde.talentId, accorde.spec) && (e.grantedTalent.enPlus ?? 0) >= (accorde.enPlus ?? 0))) {
           lines.push(entreeSansObjet(target, { op: 'grantTalent', talent: o.talent }));
@@ -2649,7 +2675,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           duration: dur,
           grantedTalent: accorde,
         });
-        appliquer(o, dur.scale === 'permanent' ? undefined : dur);
+        appliquer(accordee, dur.scale === 'permanent' ? undefined : dur);
         break;
       }
       case 'suppressTalents': {
@@ -2825,7 +2851,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         if (o.groupesAdverses) throw new Error('op `testMod` : `groupesAdverses` non figé, seul un effet déclenché le lit à l’événement (`figerLEvenement`).');
         const duree: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx));
         if (o.effet) removeActiveEffects(target, (e) => e.effectId === o.effet, lines, cat);
-        const { durationRounds: _rounds, durationMinutes: _minutes, durationDays: _jours, jusquALaFinDuProchainTour: _tour, ...charge } = o;
+        const { durationRounds: _rounds, durationMinutes: _minutes, durationDays: _jours, jusquALaFinDuProchainTour: _tour, ...portee } = o;
+        const amount = formuleDuCtx(o.amount, sujets, ctx);
+        const charge = { ...portee, amount, ...(o.quand ? { quand: figerLaCible(o.quand, ctx.victime) } : {}) };
         // Le bras de `duBras` : celui du coup, à défaut de sa main nommée. CRB 038 l.142
         const main = o.weaponHand ?? (o.duBras ? mainDuBras(ctx.location) : undefined);
         if (o.duBras && !main) break;
@@ -2842,7 +2870,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         target.activeEffects.push({
           label: nomDeSource(ctx), bonus: 0,
           duration: duree,
-          ...(o.unite === 'dr' ? { testModDR: o.amount } : { testMod: o.amount }),
+          ...(o.unite === 'dr' ? { testModDR: amount } : { testMod: amount }),
           ...(o.effet ? { effectId: o.effet } : {}),
           ...(o.characteristic ? { testModChar: o.characteristic } : {}),
           ...(main ? { testModHand: main } : {}),
@@ -3406,7 +3434,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'restriction':
       case 'tourImpose':
       case 'detourneDuLanceur':
-      case 'incomingAttackMod': {
+      case 'incomingAttackMod':
+      case 'incomingTestMod': {
         const duree = durationFromCtx(ctx);
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, passive: [o] });
@@ -3706,14 +3735,15 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'moveMod': {
         const duree = durationFromCtx(ctx);
-        const mod = formuleDuCtx(o.mod, sujets, ctx) + slBonus(ctx, o.perSL);
+        const brut = formuleDuCtx(o.mod, sujets, ctx) + slBonus(ctx, o.perSL);
+        const mod = o.max === undefined ? brut : modEntreBornes(brut, { max: o.max }, effectiveMovement(target, cat));
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({
           label: nomDeSource(ctx), bonus: 0,
           duration: duree,
           passive: [{ op: 'moveMod', mod }],
         });
-        const { perSL: _parDR, ...charge } = o;
+        const { perSL: _parDR, max: _plafond, ...charge } = o;
         appliquer({ ...charge, mod }, duree);
         break;
       }
@@ -3802,7 +3832,6 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'immunitePsy':
       case 'peurInspiree':
       case 'tailleEnForceOpposee':
-      case 'incomingTestMod':
       case 'sentinelle':
         // PASSIFS d'arme (Atouts/Défauts) lus PAR ID par `engine/qualities/dispatch` aux moments de combat —
         // INERTES dans le moteur d'ops (comme skillDRBonus/attackKeyword/mitigateIncoming).
@@ -3819,8 +3848,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // `echecDuSortHostile` : lu par `seuilsContreLeSort` (`noyau/combat/hitModifiers.ts`).
         // `briseALaPlaceDeLArmure` : lu par `subirLeDommage` (`engine/items.ts`).
         // `peurInspiree` : lu par `fearSourceFor` ; `tailleEnForceOpposee` : par `issuesSelonLaTaille`.
-        // `immunitePsy` : lu par `psychImmuneToFrom` ; `incomingTestMod` : par
-        // `incomingTestLines` ; `sentinelle` : par `sentinelleQuiAlerte` (`noyau/combat/sentinelle.ts`).
+        // `immunitePsy` : lu par `psychImmuneToFrom` ; `sentinelle` : par `sentinelleQuiAlerte` (`noyau/combat/sentinelle.ts`).
         break;
       case 'spendAdvantage': {
         const avant = elanDe(target);

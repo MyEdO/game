@@ -205,7 +205,9 @@ export interface JetDeTest { readonly porteur: string | null; readonly teste: Ce
   /** L'Avantage que le geste de ce Test dépense, déjà perdu à son dé (`ReverseQuery.elanEngage`). CRB 115 l.58 */
   readonly elanEngage?: number;
   /** Le porteur s'oppose par ce Test à ce qui le vise : une attaque, une manœuvre, un Sort. CRB 036 l.175 */
-  readonly enDefense?: true }
+  readonly enDefense?: true;
+  /** L'attaque que ce Test porte : sa portée et celui qu'elle vise. VDM 07 l.439 */
+  readonly attaque?: { readonly mode: 'melee' | 'distance'; readonly contre: string } }
 
 /** Les modificateurs négatifs d'un jet, chacun négatif ou nul : ceux de sa valeur et de son DR que sa cible porte, et les
  *  DR comptés après son dé (`drCompte`) ; `valeur` absente quand la ligne ne nomme pas ses modificateurs de valeur,
@@ -219,11 +221,13 @@ export function contexteDuJet(p: Pick<JetDeTest, 'contexte' | 'psych' | 'domaine
 }
 
 /** Le contexte `vise` par une source (`testMod`, Talent, jeton) est-il celui du Test `q` ? Un Test vise aussi l'État quand
- *  il élimine un poison, ou résiste à un Trait Psychologique dont l'échec en pose un (`failCondition`). DPG 19 l.103 ;
+ *  il élimine un poison, évite une entrave, ou résiste à un Trait Psychologique dont l'échec en pose un (`failCondition`), et est opposé quand il résiste à
+ *  une influence. DPG 19 l.103 ; VDM 11 l.475 ; VDM 04 l.426 ;
  *  LDB 16 l.86 ; LDB 21 l.54 */
 export function contexteTenu(vise: ContexteDeTest, q: Pick<JetDeTest, 'contexte' | 'psych'>, cat: Catalogue): boolean {
   if (vise === q.contexte) return true;
-  return vise === 'etat' && (q.contexte === 'poison' || (q.psych !== undefined && entreeDe('psychologies', q.psych, cat)?.failCondition !== undefined));
+  if (vise === 'oppose') return q.contexte === 'influence';
+  return vise === 'etat' && (q.contexte === 'poison' || q.contexte === 'entrave' || (q.psych !== undefined && entreeDe('psychologies', q.psych, cat)?.failCondition !== undefined));
 }
 
 /** Comment l'issue d'un jet est née : relancée (Chance, Pacte), ou forcée (Résilience, Résistance). */
