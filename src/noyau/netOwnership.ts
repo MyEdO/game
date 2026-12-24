@@ -165,6 +165,9 @@ export function piloteIAAgit(acteurId?: string): boolean {
   return pilote !== undefined && (acteurId === undefined || pilote === acteurId);
 }
 
+/** Le porteur `porteurId` est-il le monde, dont le pilote IA joue MAINTENANT le geste (`piloteIAAgit`) ? MyEdO/game#7625 */
+export const piloteTientLeMonde = (porteurId: string | undefined): boolean => porteurId === WORLD_STEP_OWNER && piloteIAAgit(WORLD_STEP_OWNER);
+
 /** Un tirage du monde se montre-t-il à la table, ou tombe-t-il en silence ? Un siège MJ est présent et le pilote IA ne joue
  *  pas le geste (`piloteIAAgit`). #273 ; MyEdO/game#5214 ; MyEdO/game#7472 */
 export const tirageVisible = (s: Pick<Jeu, 'net'>): boolean => s.net.gmSeat != null && !piloteIAAgit();

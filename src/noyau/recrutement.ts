@@ -141,7 +141,7 @@ export function afficheEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, a: Pick<Affi
   const lieu = compagnieParId(s, a.compagnie)?.position?.lieu;
   return {
     metier: metierDeLAffiche(a.poste, a.gages, cat), vers: designeLeLieu(s.worldMap, a.vers).nom, parJour: fromBrass(Math.round(a.gages / joursParSemaine(cat))),
-    contact: effectifDeLaCompagnie(s, a.compagnie).find((h) => !h.dead)?.label ?? '', lieu: lieu === undefined ? '' : designeLeLieu(s.worldMap, lieu).nom,
+    contact: nomOuAbsence(effectifDeLaCompagnie(s, a.compagnie).find((h) => !h.dead), 'heros', a.compagnie), lieu: lieu === undefined ? '' : designeLeLieu(s.worldMap, lieu).nom,
   };
 }
 

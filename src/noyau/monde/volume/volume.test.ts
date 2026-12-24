@@ -37,7 +37,7 @@ import { depuisBase64 } from '../../../lib/base64';
 import { triangles, trianglesDuVolume, trianglesMontres } from './volume.testkit';
 import { buildScene } from '../../mapSpec';
 import { poserLesNavires, poserUnNavire, provenanceDesNavires } from '../../planDeNavire';
-import { buildOpaque } from '../vision';
+import { buildOpaque } from '../lineOfSight';
 import { capsSolid } from './floors';
 import { facesDuDecor } from './propVolumes';
 import { dessusDe, hauteurDuDessus } from './pente';

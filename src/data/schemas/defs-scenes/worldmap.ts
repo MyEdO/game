@@ -386,7 +386,7 @@ export const mapRouteSchema = nommerChamps(affinerAvecCatalogues(z.strictObject(
   river: z.boolean().optional(),
   /** La sorte de ses postes de péage (`reseau-routier.json`), que lit `peagesDuTrajet` ; absente : elle est libre. EDOC 10 l.30 ; MSRC 06 l.48 */
   peage: ref('reseauRoutier').optional(),
-  /** Le nombre d'écluses de la route fluviale, chacune un poste de péage. MSRC 06 l.42-46 */
+  /** Le nombre d'écluses de la route fluviale, chacune un poste de péage. MSRC 06 l.42-44 */
   ecluses: z.number().int().min(1).optional(),
   /** Route HORS-PISTE : à travers champs, plus lente (`WorldMapParams.offRoadSpeedFactor`), jamais tracée sur la carte mais
    *  offerte parmi les trajets. Décision de l'utilisateur, 2026-12-03, MyEdO/game#5702 (commentaire 7374605946) : « Chaque lieu

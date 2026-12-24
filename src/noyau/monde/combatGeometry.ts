@@ -248,14 +248,13 @@ function formationLibre(scene: Scene, groupe: Pt, membres: readonly MembreDuRang
   return poses;
 }
 
-/** Une figure tient-elle DEBOUT en (x, y), à l'étage de `depart` : la case sur la carte, hors des cases `tenues`
- *  (clés `tileKey`, lues à chaque appel), marchable à cet étage (`isWalkable`) et joignable à pied depuis `depart`
+/** Une figure tient-elle DEBOUT en (x, y), à l'étage `etage`, celui de `depart` d'office : la case sur la carte, hors
+ *  des cases `tenues` (clés `tileKey`, lues à chaque appel), marchable à cet étage (`isWalkable`) et joignable à pied depuis `depart`
  *  (`walkComponentsFrom`). Socle de `formationDeCombat` et de la troupe de l'éditeur (`poserUneTroupe`). PUR. */
-export function tientDebout(scene: Scene, depart: Pt, tenues: ReadonlySet<string>, cat: Catalogue = catalogueDuProcessus()): (x: number, y: number) => boolean {
-  const z = depart.z ?? 0;
+export function tientDebout(scene: Scene, depart: Pt, tenues: ReadonlySet<string>, cat: Catalogue = catalogueDuProcessus()): (x: number, y: number, etage?: number) => boolean {
   const { w, h } = scene.dimensions;
   const composantes = walkComponentsFrom(scene, depart, cat);
-  return (x, y) => x >= 0 && y >= 0 && x < w && y < h
+  return (x, y, z = depart.z ?? 0) => x >= 0 && y >= 0 && x < w && y < h
     && !tenues.has(tileKey(x, y, z)) && isWalkable(scene, x, y, z, undefined, cat)
     && composantes.has(walkComponentAt(scene, x, y, z, cat) ?? -1);
 }

@@ -170,13 +170,13 @@
           }
         }
       },
-      "ref": "MSRC 06 l.69-91",
+      "ref": "MSRC 06 l.69-85",
       "source": {
         "book": "mort-sur-le-reik-compagnon",
         "page": 25,
         "note": "ch.4 « Les fleuves de l’Empire » — Négocier les écluses (l.69-91)"
-      }
+      },
+      "maison": "MyEdO/game#7624 : le livre ne chiffre pas le charpentier de l’écluse (MSRC 06 l.73) : 50, la valeur du constructeur d’un port (MDG 13 l.643) ; le groupe paie les travaux et l’amende à hauteur de ses bourses ; la Sociabilité auprès de l’éclusier et des voyageurs retardés (l.75) n’a pas d’objet, le trajet n’ouvrant aucun dialogue avec eux."
     }
-  ],
-  "maison": "MyEdO/game#7624 : le livre ne chiffre pas le charpentier de l’écluse (MSRC 06 l.73) : 50, la valeur du constructeur d’un port (MDG 13 l.643) ; le groupe paie les travaux et l’amende à hauteur de ses bourses ; la Sociabilité auprès de l’éclusier et des voyageurs retardés (l.75) n’a pas d’objet, le trajet n’ouvrant aucun dialogue avec eux."
+  ]
 }

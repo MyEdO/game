@@ -332,7 +332,7 @@ export function moduleParLeSolde(roll: number, cible: Cible, solde: number, poli
 /** L'issue du d100 `roll` contre `cible` sous le solde net `solde` (`moduleParLeSolde`). CRB 024 l.50-54 */
 export function issueSousLeSolde(roll: number, cible: Cible, solde: number, policy: TestPolicy): TestResult {
   const m = moduleParLeSolde(roll, cible, solde, policy);
-  return evaluateTest(m.roll, fabriquerCible(cible.valeur, cible.dr + m.dr, cible.combat, cible.sources), undefined, policy);
+  return evaluateTest(m.roll, fabriquerCible(cible.valeur, cible.dr + m.dr, cible.combat, cible.sources, cible.reussite), undefined, policy);
 }
 
 /** L'issue qu'aurait eue le jet posé `t` sans la ligne `ligne` de sa cible : sa valeur ou son DR retirés, ou la source de
@@ -594,7 +594,7 @@ export function avecModificateur(cible: Cible, modifier: number): Cible {
 
 /** La `cible` et `dr` modificateurs de DR de plus. CRB 024 l.58-63 */
 export function avecDR(cible: Cible, dr: number): Cible {
-  return fabriquerCible(cible.valeur, cible.dr + dr, cible.combat, cible.sources);
+  return fabriquerCible(cible.valeur, cible.dr + dr, cible.combat, cible.sources, cible.reussite);
 }
 
 /** Le verdict NATUREL d'un jet rangé (son dé contre sa cible ; un jet forcé est réussi), quand sa rangée en porte un

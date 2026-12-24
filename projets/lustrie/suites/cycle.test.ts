@@ -250,7 +250,7 @@ it('sous la 4e, vend un joyau à Swamp Town au prix annoncé (Lustria 85 l.7, #6
 }, 60_000);
 
 it('établit la colonie quand les constructions franchissent les deux paliers', () => {
-  const o = ouvrir(7);
+  const o = ouvrir(22);
   const { passer, agir } = pilote(o);
   try {
     passer();

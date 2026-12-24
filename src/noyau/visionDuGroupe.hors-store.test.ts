@@ -90,11 +90,11 @@ describe('siege-enceinte — la vue du groupe depuis la cour', () => {
 });
 
 describe('siege-enceinte — le rempart vu de la cour (#6527)', () => {
-  it('le rempart dont le pied est vu de la cour est vu sur toute sa longueur, sa face et son chemin de ronde', () => {
+  it('le rempart dont le pied est vu de la cour est vu au-dessus de tout ce pied, sa face et son chemin de ronde', () => {
     const { w } = etat().scene!.dimensions;
     const connue = connaissanceDuGroupe(etat());
     const piedVu = [...Array(w).keys()].filter((x) => connue(`${x},39,0`) === 'visible');
-    expect(piedVu, 'témoin : la cour est vue sur toute sa largeur').toHaveLength(w);
+    expect(piedVu, 'témoin : le pied du rempart est vu, hors du recoin que cache la volée pleine de (3,39)').toEqual([...Array(w).keys()].slice(3));
     expect(piedVu.filter((x) => ['38,0', '38,1', '37,1'].some((yz) => connue(`${x},${yz}`) !== 'visible'))).toEqual([]);
   });
 

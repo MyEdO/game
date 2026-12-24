@@ -17,6 +17,7 @@ import type { Jeu } from './etat';
 import type { IdDeCompagnie } from './designations';
 import { avecLaCompagnie, placeDuHeros } from './compagnies';
 import { soignerDOffice, soignerLesCompagnies } from './medicFlow';
+import { tenuParUnHumain } from './sieges';
 
 const cat = catalogueDuJeu5e();
 const MEDECIN: Partial<Combatant> = { skills: [{ id: 'guerison', advances: 60, characteristic: 'intelligence' }] };
@@ -69,6 +70,23 @@ describe('Les soins du soir d’une compagnie que personne ne tient (MyEdO/game#
     banc.setState({ party: [heros('g', { blesse: true, bandages: 1 })] });
     soigner();
     expect([lu('a').plaieOuverte, lu('g').plaieOuverte]).toEqual([true, true]);
+  });
+
+  it('le héros d’un joueur, détaché aux gages de la compagnie, est soigné par elle, de ses Bandages à lui ou à elle ; elle n’use jamais les siens pour un autre', () => {
+    const detache = (over: Parameters<typeof heros>[1]) => {
+      const { compagnieDuGroupe } = banc.getState();
+      return heros('d', { ...over, gages: { payeeJusqua: 0, detacheDe: compagnieDuGroupe } });
+    };
+    const unSoir = (siens: number, aLaTroupe: number) => {
+      deRoute(detache({ blesse: true, bandages: siens }), heros('b', { bandages: aLaTroupe }));
+      expect(tenuParUnHumain(banc.getState(), 'd')).toBe(true);
+      soigner();
+      return [lu('d').plaieOuverte, unitesDuTrapping([lu('d')], BANDAGES), unitesDuTrapping([lu('b')], BANDAGES)];
+    };
+    expect([unSoir(1, 0), unSoir(0, 1), unSoir(0, 0)]).toEqual([[undefined, 0, 0], [undefined, 0, 0], [true, 0, 0]]);
+    deRoute(detache({ bandages: 1 }), heros('b', { blesse: true }));
+    soigner();
+    expect([lu('b').plaieOuverte, unitesDuTrapping([lu('d')], BANDAGES)]).toEqual([true, 1]);
   });
 
   it('le jour qui passe soigne avant sa clôture : aucun Test d’infection sous un Bandage', () => {

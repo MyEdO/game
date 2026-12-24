@@ -91,7 +91,7 @@ import { refDeRegle } from '../engine/reglesChiffrees';
 import { memeSource } from '../engine/suspension';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
-import { piloteIAAgit } from './netOwnership';
+import { piloteTientLeMonde } from './netOwnership';
 import { tenuParUnHumain, seatOwns, conduitParLeSiegeDuMonde } from './sieges';
 import { tirageVisible } from './netOwnership';
 import { porteurParId } from './monde/combatants';
@@ -372,7 +372,7 @@ export function surfaceDesEtapes(get: Get, steps: readonly CascadeStep[]): Surfa
  * siège qui le tient appartiennent au module de tenue (`sieges.tenuParUnHumain`, qui y
  * route la sentinelle du monde). Cette fonction n'ajoute donc QUE la cadence et le pilote : la fenêtre s'ouvre si
  * un siège humain tient le porteur, que la cadence n'est pas déférée à un automate, et que le PILOTE IA ne joue pas
- * le geste du monde pour lui (`piloteIAAgit`, MyEdO/game#7625). L'option de
+ * le geste du monde pour lui (`piloteTientLeMonde`, MyEdO/game#7625). L'option de
  * confort « Dés fixés » n'entre PAS dans la surface : elle ne gate que la POSE du dé
  * (`netOwnership.canFixDie`), jamais le fait de VOIR le jet.
  *
@@ -380,7 +380,7 @@ export function surfaceDesEtapes(get: Get, steps: readonly CascadeStep[]): Surfa
  * au site ; les sites divergent (#1265).
  */
 export function surfaceOf(get: Get<Jeu>, porteurId: string | undefined): boolean {
-  if (cadenceAuto() || (porteurId === WORLD_STEP_OWNER && piloteIAAgit(WORLD_STEP_OWNER))) return false;
+  if (cadenceAuto() || piloteTientLeMonde(porteurId)) return false;
   return tenuParUnHumain(get(), porteurId);
 }
 

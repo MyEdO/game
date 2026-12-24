@@ -1,6 +1,6 @@
 /**
  * L'ÉCLUSE d'un fleuve (`river-perils.json › perils[].ecluse`) : le Test qui y fait entrer un bateau, ce que coûte son
- * échec au bateau et à la porte, ce que les coupables en doivent. MSRC 06 l.69-91 ; MyEdO/game#7624
+ * échec au bateau et à la porte, ce que les coupables en doivent. MSRC 06 l.69-85 ; MyEdO/game#7624
  *
  * Structures du domaine (`structureDuDomaine`) : le péril fluvial seul les compose.
  */

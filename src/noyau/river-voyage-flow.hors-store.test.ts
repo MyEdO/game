@@ -592,7 +592,7 @@ describe('cascade du JOUR fluvial — tous les jets sont influençables (purpose
       party: [pilote],
       vessel: { uid: 'navire-1', vehicleId, jauges: moralDeTest() },
     });
-    expect(shipboardSouls(get())).toEqual({ heroes: 1, crew: 0, total: 1 });
+    expect(shipboardSouls(get())).toEqual({ heroes: 1, crew: 0, troupe: 0, total: 1 });
     expect(effectifNominal).toBeGreaterThan(1);
 
     get().partirEnVoyage('r-reik', 'barge-fluviale', { cadence: 'jourParJour' });
@@ -1875,7 +1875,7 @@ describe('États du bateau fluvial : la coque du trajet en porte la seule vérit
 });
 
 
-describe('les écluses de la route (MSRC 06 l.56-91 ; MyEdO/game#7624)', () => {
+describe('les écluses de la route (MSRC 06 l.53-85 ; MyEdO/game#7624)', () => {
   const embarquer = (ecluses: number, km = 45) => {
     launch(false, km, { ecluses });
     get().partirEnVoyage('r-reik', 'barge-fluviale');
@@ -1899,7 +1899,7 @@ describe('les écluses de la route (MSRC 06 l.56-91 ; MyEdO/game#7624)', () => {
     return { genres, franchies: eclusesFranchies, porteAbimee };
   };
   const tomber = (kind: 'fleuve-ecluse-choc' | 'fleuve-ecluse-porte' | 'fleuve-ecluse-heures' | 'fleuve-ecluse-blessures' | 'fleuve-ecluse-amende', total: number, meta?: CascadeStep['meta']) => {
-    const step = { id: 't', kind, icon: 'nautique/coque' as const, label: fixtureText('Dé'), meta, de: { spec: { n: 1, sides: 10 }, result: { roll: total, total } } } as CascadeStep;
+    const step: CascadeStep = { id: 't', kind, icon: 'nautique/coque', label: fixtureText('Dé'), meta, de: { spec: { n: 1, sides: 10 }, result: { roll: total, total } } };
     return applierDe(kind)!(get, set, step, undefined, { steps: [step], index: 0 })?.insert ?? [];
   };
   const charpentier = (success: boolean, meta?: CascadeStep['meta']) => {

@@ -4197,6 +4197,7 @@
       "page": 58,
       "note": "DSLF 058 l.5-7 ; DSLF 059 l.5, l.15-21, l.47-50 ; DSLF 060 l.5-55 ; DSLF 061 l.11 ; DSLF 066 l.19-21, l.32-35"
     },
+    "maison": "Le livre ne compte pas les hommes d’un gang, il tire ceux qui répondent (DSLF 059 l.33). Chaque niveau en a autant que ce dé peut en donner, 2, 10, 20 ou 40, et de quoi envoyer en ville une équipe de deux hommes par niveau en gardant autant d’hommes au repaire. Un homme qui manque ne répond pas à l’appel ; la clôture d’un interlude où le chef a organisé le crime le remplace pour l’interlude suivant, et le nouveau ne répond qu’après le prochain appel (DSLF 060 l.49).",
     "niveaux": [
       {
         "cout": {
@@ -4211,6 +4212,12 @@
           "racketteur"
         ],
         "avocat": "modere",
+        "personnel": [
+          {
+            "id": "gros-bras",
+            "nombre": 4
+          }
+        ],
         "source": {
           "book": "deft-steps-light-fingers",
           "page": 59,
@@ -4232,6 +4239,12 @@
           "racketteur"
         ],
         "avocat": "modere",
+        "personnel": [
+          {
+            "id": "gros-bras",
+            "nombre": 14
+          }
+        ],
         "source": {
           "book": "deft-steps-light-fingers",
           "page": 59,
@@ -4254,6 +4267,12 @@
           "racketteur"
         ],
         "avocat": "grave",
+        "personnel": [
+          {
+            "id": "gros-bras",
+            "nombre": 26
+          }
+        ],
         "source": {
           "book": "deft-steps-light-fingers",
           "page": 59,
@@ -4277,6 +4296,12 @@
           "planque"
         ],
         "avocat": "odieux",
+        "personnel": [
+          {
+            "id": "gros-bras",
+            "nombre": 48
+          }
+        ],
         "source": {
           "book": "deft-steps-light-fingers",
           "page": 59,
@@ -4294,6 +4319,11 @@
       }
     },
     "marques": [
+      {
+        "id": "gros-bras",
+        "label": "Gros bras",
+        "poste": {}
+      },
       {
         "id": "guet-corrompu",
         "label": "Guet corrompu",
@@ -4438,10 +4468,6 @@
         ]
       },
       {
-        "id": "gros-bras-perdus",
-        "label": "Gros bras perdus"
-      },
-      {
         "id": "guerre",
         "label": "Guerre des gangs",
         "interdit": [
@@ -4506,7 +4532,7 @@
       "page": 101,
       "note": "DSLF 099 l.43-51 ; DSLF 100 l.5-9"
     },
-    "maison": "Une bande ne coûte rien à former ni à étendre : le livre n’en chiffre pas le prix. Son niveau 1 est la bande, son niveau 2 le fief de deux bandes. Un membre reçoit ou verse ce que vaut un gang, une pièce de son Échelon par niveau et par mois. Un interlude sans chef lui coûte un niveau, et la dissout au premier (« if a band is left without leadership they may find a new chief », DSLF 099 l.45 ; MyEdO/game#7467). La bande loge et nourrit les siens (MyEdO/game#7616).",
+    "maison": "Une bande ne coûte rien à former ni à étendre : le livre n’en chiffre pas le prix. Son niveau 1 est la bande, son niveau 2 le fief de deux bandes. Un membre reçoit ou verse ce que vaut un gang, une pièce de son Échelon par niveau et par mois. Un interlude sans chef lui coûte un niveau, et la dissout au premier (« if a band is left without leadership they may find a new chief », DSLF 099 l.45 ; MyEdO/game#7467). La bande loge et nourrit les siens (MyEdO/game#7616). Une bande compte quatre hommes, pour en envoyer deux sur les routes et en garder deux, le moins qui fasse une bande ; un fief en compte huit (DSLF 099 l.43 ; DSLF 100 l.5 ; MyEdO/game#7728).",
     "niveaux": [
       {
         "cout": {
@@ -4515,6 +4541,12 @@
           },
           "payeur": "heros"
         },
+        "personnel": [
+          {
+            "id": "hors-la-loi",
+            "nombre": 4
+          }
+        ],
         "source": {
           "book": "deft-steps-light-fingers",
           "page": 101,
@@ -4528,6 +4560,12 @@
           },
           "payeur": "heros"
         },
+        "personnel": [
+          {
+            "id": "hors-la-loi",
+            "nombre": 8
+          }
+        ],
         "source": {
           "book": "deft-steps-light-fingers",
           "page": 102,
@@ -4545,6 +4583,11 @@
       "lever-le-camp"
     ],
     "marques": [
+      {
+        "id": "hors-la-loi",
+        "label": "Hors-la-loi",
+        "poste": {}
+      },
       {
         "id": "homme-perdu",
         "label": "Lieutenant perdu",

@@ -5,7 +5,7 @@
  * un homme à la garnison (`MembreDeLaReserve.homme`), qui y rentre quand sa compagnie se dissout.
  */
 import type { Combatant } from '../engine/types';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ChefDePoste, Compagnie, Jeu, MembreDeLaReserve } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { IdDeCompagnie } from './designations';
@@ -26,6 +26,7 @@ import {
   type HommeDuLieu,
   type PosteDuLieu,
 } from '../engine/effectifs';
+import { soldeDuRole } from '../engine/crewMorale';
 import { memeVille, tenantDe } from '../engine/factions';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { conditionCtxDe } from './bourseFlow';
@@ -42,6 +43,7 @@ import {
   compagnieParId,
   effectifDeLaCompagnie,
   hommesDebout,
+  navireAmarreAilleurs,
   placeDuHeros,
   tenantDeLaCompagnie,
   type EtatDesCompagniesEtPlaces,
@@ -51,6 +53,8 @@ import { WORLD_STEP_OWNER } from './pendings';
 import { spawnEnemy } from './monde/spawn';
 import { designeLeLieu, ecrireLaCarte, lieuxParDistance, placeById } from './worldMap';
 import { ecrireAuLieu } from './etatsDesLieux';
+import { applyVesselCrewLoss } from './shipCrew';
+import { postesRecrutables } from './carriers';
 
 /** Ce que lit la garde d'un lieu. */
 type EtatDesGardes = EtatDesCompagniesEtPlaces & Pick<Jeu, 'worldMap' | 'tenants' | 'gameTime' | 'postesDesLieux'> & Partial<CatalogueDeLaPartie>;
@@ -289,29 +293,56 @@ export function mobiliserLaTroupe(get: Get, set: Set, id: IdDeCompagnie, troupe:
 }
 
 /** Où des hommes se comptent : au poste `homme.poste` du lieu `lieu`, ou, sans lui, dans les rangs d'une compagnie, où leur
- *  poste est celui qu'ils retrouveront. */
-interface Rang { readonly lieu?: IdDeLieu; readonly homme: HommeDuLieu }
+ *  poste est celui qu'ils retrouveront ; ou parmi les inscrits du navire de campagne, au rôle `role`. */
+type Rang = { readonly lieu?: IdDeLieu; readonly homme: HommeDuLieu } | { readonly role: Id<'crewRole'> };
 
 /** Écrit que `nombre` hommes passent de `de` à `vers`, un rang sans lieu étant celui de la compagnie `id`. */
 function deplacerDesHommes(get: Get, set: Set, id: IdDeCompagnie, de: Rang, vers: Rang, nombre: number): void {
-  for (const [{ lieu, homme }, n] of [[de, -nombre], [vers, nombre]] as const) {
+  for (const [rang, n] of [[de, -nombre], [vers, nombre]] as const) {
+    if ('role' in rang) {
+      get().ecrireAuJournal(applyVesselCrewLoss(get, set, -n, { roleId: rang.role, registre: 'crew' }, n > 0 ? 'recrue' : 'congedie').applique);
+      continue;
+    }
+    const { lieu, homme } = rang;
     if (lieu !== undefined) ecrireLEffectif(get, set, lieu, (e) => avecLesHommes(e, homme, n));
     else set((s: Jeu) => ({ compagnies: avecLaCompagnie(s.compagnies, id, (c) => ({ ...c, effectif: avecLesHommes(c.effectif ?? {}, homme, n) })) }));
   }
 }
 
-/** L'affectation que donne une compagnie : `nombre` hommes du profil `profil`, du poste `de` au poste `vers`, chacun au lieu
- *  qu'il nomme, ou, sans lieu, dans ses propres rangs. */
+/** Le bout d'une affectation : un poste, au lieu qu'il nomme, ou, sans lieu, dans les rangs de la compagnie ; ou un rôle de
+ *  l'équipage salarié du navire de campagne. */
+type BoutDAffectation = { readonly lieu?: IdDeLieu; readonly poste: PosteDuLieu; readonly role?: undefined } | { readonly role: Id<'crewRole'>; readonly lieu?: undefined; readonly poste?: undefined };
+
+/** L'affectation que donne une compagnie : `nombre` hommes du profil `profil`, de `de` à `vers`. */
 export interface Affectation {
   readonly profil: HommeDuLieu['id'];
   readonly nombre: number;
-  readonly de: { readonly lieu?: IdDeLieu; readonly poste: PosteDuLieu };
-  readonly vers: { readonly lieu?: IdDeLieu; readonly poste: PosteDuLieu };
+  readonly de: BoutDAffectation;
+  readonly vers: BoutDAffectation;
+}
+
+/** Ce qui refuse à la compagnie `c` l'affectation `a` où un bout est un rôle de l'équipage : le navire n'est pas avec elle ; un rôle
+ *  dont ce n'est pas le métier (`CrewRoleData.profil`), ou, à l'embauche, sans solde ; un départ de lieu que le bord ne peut loger
+ *  (`postesRecrutables`) ; `null` : le bord les prend et les rend. PUR. MDG 12 l.21 ; MDG 14 l.293-302 */
+function refusDuBord(s: Jeu & CatalogueDeLaPartie, c: Compagnie, a: Affectation): RaisonDuRefus | null {
+  const roles = [a.de, a.vers].flatMap(({ role }) => (role === undefined ? [] : [garanti(entreeDe('crewRoles', role, s.catalogue), role, 'rôle d’équipage')]));
+  if (!roles.length) return null;
+  if (c.id !== s.compagnieDuGroupe || !s.vessel || navireAmarreAilleurs(s)) return { motif: 'navireLoinDeLaCompagnie', compagnie: dataLabel(c.label) };
+  const etranger = roles.find((r) => r.profil.id !== a.profil);
+  if (etranger) return { motif: 'roleHorsDuProfil', role: { id: etranger.id } };
+  if (a.vers.role !== undefined && !soldeDuRole(roles[roles.length - 1], s.catalogue)) return { motif: 'roleSansSolde', role: { id: a.vers.role } };
+  return a.vers.role !== undefined && a.de.lieu !== undefined && postesRecrutables(s, s.catalogue) < a.nombre ? { motif: 'equipageComplet' } : null;
+}
+
+/** Combien d'hommes du profil `profil` sont en armes au poste `poste` du lieu `lieu`, ou, sans lui, des rangs de la compagnie `c`. PUR. */
+function auPoste(s: Jeu & CatalogueDeLaPartie, c: Compagnie, profil: HommeDuLieu['id'], { lieu, poste }: { lieu?: IdDeLieu; poste: PosteDuLieu }): number {
+  const source = lieu === undefined ? c.effectif : placeById(s.worldMap!, lieu)?.effectif;
+  return troupesDe(effectifEnArmes(source ?? {}, currentSeason(s.gameTime, catalogueDu(s)))).find((t) => t.poste === poste && t.id === profil)?.nombre ?? 0;
 }
 
 /** Ce qui refuse l'affectation `a` à la compagnie `id` : en combat, sous une rencontre révélée, inconnue, en route ou hors carte ; un lieu hors de la
  *  ville où elle se tient, ou dont elle n'est ni le tenant, elle ou l'un des siens, ni le chef du poste (`commandeLePoste`) ; la milice menée hors de son lieu, ou
- *  hors de ses saisons (`effectifEnArmes`) ; un Guet que le lieu n'a pas, ou d'une autre faction ; plus d'hommes que le poste
+ *  hors de ses saisons (`effectifEnArmes`) ; un Guet que le lieu n'a pas, ou d'une autre faction ; un rôle que le bord refuse (`refusDuBord`) ; plus d'hommes que le poste
  *  n'en a ; `null` : elle les affecte. PUR. MSRC 13 l.276-278 ; Middenheim 01 l.752 */
 export function refusDAffecter(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, a: Affectation): RaisonDuRefus | null {
   if (s.battle) return { motif: 'tourApresLeCombat' };
@@ -321,21 +352,19 @@ export function refusDAffecter(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, 
   const compagnie = dataLabel(c.label);
   if (!c.position || !s.worldMap) return { motif: 'compagnieHorsCarte', compagnie };
   const { monde } = conditionCtxDe(s);
-  const rangs = [a.de, a.vers].flatMap(({ lieu, poste }) => (lieu === undefined ? [] : [{ lieu, poste }]));
+  const rangs = [a.de, a.vers].flatMap((bout) => (bout.lieu === undefined ? [] : [{ lieu: bout.lieu, poste: bout.poste }]));
   for (const { lieu, poste } of rangs) {
     if (!memeVille(monde!, lieu, c.position.lieu) || !(tenantEnPersonne(s, lieu, c) || commandeLePoste(s, lieu, poste, c))) return { motif: 'lieuNonCommande', compagnie };
   }
-  if (!rangs.length || !Number.isInteger(a.nombre) || a.nombre < 1) return { motif: 'affectationVide' };
+  if ((!rangs.length && a.de.role === undefined && a.vers.role === undefined) || !Number.isInteger(a.nombre) || a.nombre < 1) return { motif: 'affectationVide' };
   if (a.vers.poste === 'milice' ? a.de.poste === 'garnison' : a.de.poste === 'milice' && a.vers.poste === 'garnison') return { motif: 'miliceAuLieu' };
   if ([a.de, a.vers].some((x) => x.poste === 'milice') && a.de.lieu !== a.vers.lieu) return { motif: 'miliceAuLieu' };
   for (const { lieu, poste } of [a.de, a.vers]) {
     const guet = lieu !== undefined && poste === 'guet' ? placeById(s.worldMap, lieu)?.guet : undefined;
     if (lieu !== undefined && poste === 'guet' && (!guet || (guet.faction && guet.faction.id !== c.faction))) return { motif: 'guetNonCommande' };
   }
-  const source = a.de.lieu === undefined ? c.effectif : placeById(s.worldMap, a.de.lieu)?.effectif;
-  const enArmes = effectifEnArmes(source ?? {}, currentSeason(s.gameTime, catalogueDu(s)));
-  const hommes = troupesDe(enArmes).find((t) => t.poste === a.de.poste && t.id === a.profil)?.nombre ?? 0;
-  return hommes < a.nombre ? { motif: 'hommesManquants', hommes } : null;
+  const hommes = a.de.role === undefined ? auPoste(s, c, a.profil, a.de) : (s.vessel?.crew ?? []).reduce((n, h) => n + (h.roleId === a.de.role ? h.count : 0), 0);
+  return refusDuBord(s, c, a) ?? (hommes < a.nombre ? { motif: 'hommesManquants', hommes } : null);
 }
 
 /** Le tenant du lieu `lieu` est-il la compagnie `c` elle-même, ou un de ses héros : elle commande ses hommes. PUR. */
@@ -414,7 +443,8 @@ export function creerActionsDeLaGarde(get: Get, set: Set) {
     affecterDesHommes: (compagnie: IdDeCompagnie, a: Affectation) => {
       const refus = refusDAffecter(get(), compagnie, a);
       if (refus) return void refuserGeste(get, set, refus);
-      const [de, vers] = [a.de, a.vers].map(({ lieu, poste }): Rang => ({ ...(lieu === undefined ? {} : { lieu }), homme: { poste, id: a.profil } }));
+      const [de, vers] = [a.de, a.vers].map((bout): Rang =>
+        (bout.role === undefined ? { ...(bout.lieu === undefined ? {} : { lieu: bout.lieu }), homme: { poste: bout.poste, id: a.profil } } : { role: bout.role }));
       deplacerDesHommes(get, set, compagnie, de, vers, a.nombre);
     },
   } satisfies FabriqueDuNoyau;
@@ -429,9 +459,19 @@ export function perdreDesHommes(get: Get, set: Set, ids: readonly IdDeCompagnie[
     const hommes = Math.min(reste, nombreDHommes(c.effectif));
     if (hommes === 0) return [];
     reste -= hommes;
-    const effectif = apresLesPertes(c.effectif!, hommes);
-    set((s: Jeu) => ({ compagnies: avecLaCompagnie(s.compagnies, compagnie, (x) => ({ ...x, effectif })) }));
-    compterLesMorts(get, set, c, manquantsEntre(c.effectif!, effectif));
+    ecrireLesPertes(get, set, c, apresLesPertes(c.effectif!, hommes));
     return [{ compagnie, hommes }];
   });
+}
+
+/** Un homme `homme` des rangs de la compagnie `id` meurt, à remplacer (`compterLesMorts`). */
+export function perdreUnHomme(get: Get, set: Set, id: IdDeCompagnie, homme: HommeDuLieu): void {
+  const c = garanti(compagnieParId(get(), id), id, 'compagnie du mort');
+  ecrireLesPertes(get, set, c, avecLesHommes(c.effectif ?? {}, homme, -1));
+}
+
+/** Écrit les hommes `effectif` qui restent à la compagnie `c`, les autres morts et à remplacer (`compterLesMorts`). */
+function ecrireLesPertes(get: Get, set: Set, c: Compagnie, effectif: EffectifDuLieu): void {
+  set((s: Jeu) => ({ compagnies: avecLaCompagnie(s.compagnies, c.id, (x) => ({ ...x, effectif })) }));
+  compterLesMorts(get, set, c, manquantsEntre(c.effectif!, effectif));
 }

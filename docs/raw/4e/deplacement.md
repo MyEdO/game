@@ -30,6 +30,7 @@
 - [Poursuites](#poursuites)
 - [Calendrier Impérial (EDO) : mois, semaine, jours intercalés](#calendrier-impérial-edo)
 - [Navigation fluviale — Tests de Navigation (MSRC)](#navigation-fluviale--tests-de-navigation-msrc)
+- [Péages et écluses des fleuves (MSRC)](#péages-et-écluses-des-fleuves-msrc)
 - [Voir aussi](#voir-aussi)
 - [Implémente](#implémente)
 
@@ -1244,6 +1245,39 @@ Un constructeur de bateaux PNJ (Artisan, Métier (Construction de bateaux)) inst
 **Voir aussi :** [Réparer un navire (MDG)](#réparer-un-navire-mdg).
 
 **Implémente :** [État calculé](../implemente.generated.md#4edeplacementreparer-des-bateaux-msrc)
+
+---
+
+## Péages et écluses des fleuves (MSRC)
+
+**Source :** MSRC 06 l.40-85
+
+**Où** : le long des cours d'eau étroits et des canaux, aux ponts tournants et aux écluses, ou sous un château qui tient le fleuve. `MSRC 06 l.40`
+
+> « La fréquence des péages varie d'un fleuve à l'autre, mais on en compte généralement un tous les 30 à 50 km. » — `MSRC 06 l.44`
+
+> « Le prix d'un passage peut varier d'une poignée de pistoles à une couronne pour une petite barge, et aller jusqu'à 6-7 CO pour les plus grands bateaux. » — `MSRC 06 l.48`
+
+Chaque écluse est un poste de péage, tenu par un éclusier. `MSRC 06 l.42`
+
+**Entrer dans l'écluse** : une Compétence augmentée de Navigation (Ramer ou Voile, selon le bateau) y suffit ; sinon, Test d'**Agilité Accessible (+20)**. `MSRC 06 l.71`
+
+| DR négatif | Ce qui arrive | Source |
+|---|---|---|
+| **Échec Minime** (–1 ou 0) | Bateau et une porte : +5 Dégâts chacun ; le bateau entre | MSRC 06 l.82 |
+| **Échec** (–2 ou –3) | Bateau et une porte : +10 Dégâts chacun ; le bateau recule avant de réessayer | MSRC 06 l.83 |
+| **Échec Impressionnant** (–4 ou –5) | Coque : +10 Dégâts ; 20 % de chance de s'échouer | MSRC 06 l.84 |
+| **Échec Stupéfiant** (–6 ou moins) | Barrage : +15 Dégâts et 30 % de chance de s'échouer ; ou rapides : +20 Dégâts et 40 % | MSRC 06 l.85 |
+
+> « Les portes des écluses ont un Bonus d'Endurance de 8 plus 4d10 Points de Blessure (22 en moyenne). » — `MSRC 06 l.73`
+
+Des dégâts critiques détruisent une porte : l'écluse est inutilisable jusqu'à sa réparation. **Réparer la porte** : Test de **Métier (Charpentier) Difficile (–20)**, 1d10 heures par Test ; réussi, il rend 1d10 Points de Blessure, à 6/– le point. Les coupables paient les réparations et une amende d'au moins 1d10 CO, et sont retenus jusqu'à la fin des travaux. `MSRC 06 l.73`
+
+**Malus de Sociabilité** auprès de l'éclusier et des voyageurs retardés : de –10 à –30, selon les dégâts faits aux portes. `MSRC 06 l.75`
+
+**Voir aussi :** [Réparer des bateaux (MSRC)](#réparer-des-bateaux-msrc) ; [Transports payants](#transports-payants).
+
+**Implémente :** [État calculé](../implemente.generated.md#4edeplacementpeages-et-ecluses-des-fleuves-msrc)
 
 ---
 

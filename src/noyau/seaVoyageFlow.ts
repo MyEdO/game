@@ -136,7 +136,7 @@ import { peutTenter, refusPersonneNePeutTenter, type TestDesigne, type VoieDuTes
 import { buildWeapon, consommerLaCapacite, encDeLaCapacite } from '../engine/items';
 import { valeurLiee } from '../engine/formule';
 import { applyOps, entreeSansObjet, type Formula, type GameOp, type OpsCtx, type PairedSense } from '../engine/ops';
-import { damageHull, healHull } from './monde/shipDamage';
+import { damageHull, healHull, type LotDeCoque } from './monde/shipDamage';
 import { MINUTES_PER_DAY, minutesUntilNext, duskMinute, dayIndex, semainesCompletes, termineUneSemaine } from '../engine/clock';
 import { currentSeason, temperatureDef } from '../engine/travelStages';
 import { distanceDeRoute } from '../engine/travel';
@@ -487,10 +487,11 @@ export function touchParty(get: Get, set: Set): void {
 function consumeCrewProvisions(get: Get, set: Set, days: number): EntreeDuJournal[] {
   const { vessel, gameTime: now, catalogue } = get();
   if (!vessel) return [];
-  const crew = shipboardSouls(get()).crew;
-  const need = crew * Math.max(0, days);
+  const { crew, troupe } = shipboardSouls(get());
+  const bouches = crew + troupe;
+  const need = bouches * Math.max(0, days);
   if (vessel.provisions == null || need <= 0) return [];
-  const { lots: provisions, manque, repas } = mangerLaCale(vessel.provisions, crew, days, now, catalogue);
+  const { lots: provisions, manque, repas } = mangerLaCale(vessel.provisions, bouches, days, now, catalogue);
   const vivre = repas[repas.length - 1];
   const constat = facteursDuConstat((fait) => (manque > 0 ? fait === 'disette' : typeof fait === 'object' && fait.vivreSeul.id === vivre), catalogue);
   const deNourriture = facteursDuConstat((fait) => fait === 'disette' || typeof fait === 'object', catalogue);
@@ -618,7 +619,7 @@ export function setVesselHull(get: Get, set: Set, current: number, max: number):
  *  `vessel.wounds` (#296) — UNE écriture, jamais un `damageHull` orphelin de sa persistance (c'était le
  *  double chemin : certains sites persistaient au coup par coup, d'autres seulement en fin de jour, la
  *  fenêtre entre les deux pouvait écraser une valeur plus fraîche écrite ailleurs, ex. fin de combat naval). */
-export function damageVesselHull(get: Get, set: Set, hull: Combatant, amount: number, lot: Pick<OpsCtx, 'label' | 'source'>): EntreeDuJournal[] {
+export function damageVesselHull(get: Get, set: Set, hull: Combatant, amount: number, lot: LotDeCoque): EntreeDuJournal[] {
   const j = damageHull(hull, amount, { ...lot, idNeuf: get().forgerUnId });
   const plan = get().travelPlan;
   if (plan) set({ travelPlan: { ...plan } }); // bump de référence : la mutation en place de `hull` doit se voir
@@ -2099,7 +2100,7 @@ function passerLaNuitEnMer(get: Get, set: Set): void {
     const coque = navireVise(get())?.coque;
     if (coque && left !== vessel0.waterLitres) tell(get, set, [entreeDeFait(coque, faitDeChargement(coque, 'eauDouce', left - vessel0.waterLitres, left), { libelle: t('sv.sourceEauBue') })]);
   }
-  // Vivres de l'équipage PNJ (MDG 14 l.238/250) : les inscrits mangent sur les vivres de la cale.
+  // Vivres de l'équipage PNJ (MDG 14 l.238/250) : les inscrits et la troupe du groupe mangent sur les vivres de la cale.
   tell(get, set, consumeCrewProvisions(get, set, 1));
 
   // Maladies embarquées (MDG 14 l.209-230) : Tonneau d'eau contaminé (l.209, `buildBarrelSteps`) + Mal de
@@ -3772,7 +3773,7 @@ export const TABLES = {
       const hull = coqueParId(get(), String(step.meta?.hullId));
       if (!hull) return { applique: [entreeDeConsequencePerdue({ libelle: t('sv.reparationTemporaireDegats') }, 'cible')] };
       const n = Math.max(0, step.de.result.total);
-      const faits = damageVesselHull(get, set, hull, n, { label: String(step.label) });
+      const faits = damageVesselHull(get, set, hull, n, { label: String(step.label), sansDeduction: true });
       set(touchActors(get()));
       noteSeaLine(get, set, faits);
       return { applique: faits };

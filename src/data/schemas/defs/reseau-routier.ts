@@ -35,7 +35,7 @@ const doc = document(
     /** Droit de passage en sous de cuivre par jambe qui traverse (`peage`). */
     tarifBrassMin: z.number().optional(),
     tarifBrassMax: z.number().optional(),
-    /** Droit de passage en sous de cuivre par mètre de coque (`peage`). MSRC 06 l.52 */
+    /** Droit de passage en sous de cuivre par mètre de coque (`peage`). MSRC 06 l.48 */
     tarifBrassParMetre: z.number().optional(),
     /** Surcote de la compagnie sur le prix du trajet, en pourcent (`compagnie`). */
     prixSurcotePct: z.number().optional(),

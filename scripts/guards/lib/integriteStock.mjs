@@ -105,10 +105,7 @@ export const MAISON_MASQUEES = [
   { famille: 'maison-masquee', fichier: 'src/data/props.json', ref: '["tas-foin","maison","",""]', occurrence: 1 },
   { famille: 'maison-masquee', fichier: 'src/data/props.json', ref: '["terrier","maison","",""]', occurrence: 1 },
   { famille: 'maison-masquee', fichier: 'src/data/props.json', ref: '["tonneau","maison","",""]', occurrence: 1 },
-  { famille: 'maison-masquee', fichier: 'src/data/river-perils.json', ref: '["river-perils","maison","",""]', occurrence: 1 },
   { famille: 'maison-masquee', fichier: 'src/data/semences-de-scene.json', ref: '["semences-de-scene","maison","",""]', occurrence: 1 },
-  { famille: 'maison-masquee', fichier: 'src/data/terrains.json', ref: '["grandes-dalles","maison","",""]', occurrence: 1 },
-  { famille: 'maison-masquee', fichier: 'src/data/terrains.json', ref: '["granit-appareille","maison","",""]', occurrence: 1 },
 ];
 
 export const COMPETENCES_NUES = [

@@ -144,7 +144,7 @@ export interface RiverVoyageState {
   /** Les heures de route que le bateau doit encore à un barrage ou à une écluse (`perdreDesHeures`) : la journée close en
    *  solde les siennes, le reste passe aux suivantes. MSRC 7 l.128 ; MSRC 06 l.73 */
   heuresDues?: number;
-  /** Les écluses de la route déjà franchies (`MapRoute.ecluses`). MSRC 06 l.56-60 */
+  /** Les écluses de la route déjà franchies (`MapRoute.ecluses`). MSRC 06 l.53-55 */
   eclusesFranchies?: number;
   /** Les Blessures que le bateau a coûtées à la porte de l'écluse en cours, et celles qu'elle a. MSRC 06 l.73 */
   porteAbimee?: number;
@@ -496,7 +496,7 @@ export function buildRiverDayCascade(get: Get, set: Set, route: MapRoute): { ste
     steps.push(displayStep({ ...commun, worldOwner: true }));
   }
 
-  // MSRC 06 l.56-91
+  // MSRC 06 l.53-85
   for (const rang of eclusesAtteintes(route, plan, kmDuJour(get, get().travelPlan!.river!.day))) {
     steps.push(approcheDeLEcluse(get, `fleuve-ecluse-${rang}`, { rang }));
   }
@@ -767,7 +767,7 @@ const patchLeFleuve = (get: Get, set: Set, patch: Partial<RiverVoyageState>): vo
   set({ travelPlan: { ...plan, river: { ...plan.river!, ...patch } } });
 };
 
-/** Le bateau se présente à l'écluse. MSRC 06 l.56 */
+/** Le bateau se présente à l'écluse. MSRC 06 l.71 */
 const approcheDeLEcluse = (get: Get, id: string, meta?: { rang: number }): BuiltCascadeStep =>
   displayStep({ id, kind: 'fleuveEcluse', icon: 'nautique/coque', label: dataLabel(ecluseDuFleuve(get().catalogue).label), worldOwner: true, ...(meta ? { meta } : {}) });
 
@@ -801,7 +801,7 @@ function entreeDansLEcluse(get: Get, set: Set, id: string): { applique: Applique
 }
 
 /** L'échec au DR `dr` heurte l'écluse du choc `rang` de son palier, et abîme parfois la porte, dont les Blessures se tirent
- *  au premier dégât ; l'échec minime y entre, tout autre s'y représente. MSRC 06 l.71-91 */
+ *  au premier dégât ; l'échec minime y entre, tout autre s'y représente. MSRC 06 l.71-85 */
 function heurterLEcluse(get: Get, set: Set, id: string, dr: number, rang: number): { applique: Applique; insert: BuiltCascadeStep[] } {
   const peril = ecluseDuFleuve(get().catalogue);
   const { chocs, porte, entre } = palierDeLEcluse(peril.ecluse, dr);
@@ -1174,7 +1174,7 @@ const APPLIERS = {
   },
   /** L'écluse atteinte, manœuvrée par qui tient la barre du jour, sinon par le plus habile du bord ; un bateau coulé ou
    *  échoué ne s'y présente pas, ni celui que la dérive ou les travaux du jour laissent en amont (`kmDuJour`), et une porte
-   *  détruite attend d'abord ses travaux. MSRC 06 l.56-73 */
+   *  détruite attend d'abord ses travaux. MSRC 06 l.55-73 */
   fleuveEcluse: (get, set, step, _hero, ctx) => {
     const { party, travelPlan, worldMap, catalogue } = get();
     if (aCoule(get) || hasCondition(travelPlan!.vehicle!, ECHOUE, catalogue)) return;
@@ -1186,7 +1186,7 @@ const APPLIERS = {
     return entrerDansLEcluse(get, set, step.id, barreur ?? testeurDOffice({ membres: equipageApte(party) }, AGILITE, 'role', catalogue)?.actor);
   },
   /** La réussite fait entrer le bateau ; l'échec le heurte (`heurterLEcluse`), d'un choc au sort quand son palier en a
-   *  plusieurs. MSRC 06 l.71-91 */
+   *  plusieurs. MSRC 06 l.71-85 */
   fleuveManoeuvreDEcluse: (get, set, step) => {
     if (!step.result) return;
     if (step.result.success) return entreeDansLEcluse(get, set, step.id);
@@ -1197,7 +1197,7 @@ const APPLIERS = {
       id: `${step.id}-choc`, kind: CHOC_A_L_ECLUSE, worldOwner: true, icon: 'nautique/coque', label: t('fleuve.chocALEcluse'), spec: { n: 1, sides: chocs.length }, meta: { dr: sl },
     }), step.id, 'dé du choc à l’écluse')] };
   },
-  /** MSRC 06 l.91 */
+  /** MSRC 06 l.85 */
   [CHOC_A_L_ECLUSE]: (get, set, step) => (step.de?.result ? heurterLEcluse(get, set, step.id, Number(step.meta?.dr), step.de.result.total - 1) : undefined),
   /** MSRC 06 l.73 */
   [PORTE_DE_L_ECLUSE]: (get, set, step) => {

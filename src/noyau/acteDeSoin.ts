@@ -233,7 +233,7 @@ const plaiesDeLActe = (patient: Combatant, act: ActeOperatoire): Trauma[] =>
   (act === 'reeducation' ? recoverableTraumas(patient) : surgeryTraumas(patient));
 
 /** L'état où l'infirmerie trouve ses patients : la compagnie du groupe et les bêtes qui le suivent. */
-export type EtatDesPatients = EtatDeConsommation & Pick<Jeu, 'possessions' | 'detenus'>;
+export type EtatDesPatients = EtatDeConsommation & Pick<Jeu, 'possessions' | 'detenus' | 'battle' | 'scene' | 'partyPos'>;
 
 /** Le patient `id` de l'infirmerie : un membre, à sa place (`placeDuHeros`, MyEdO/game#5251), ou une bête qui suit le
  *  groupe (#6145). */
@@ -286,7 +286,7 @@ export function roundSansTest(s: Jeu & { readonly catalogue?: Catalogue }, ph: P
 
 /** L'uid `fourniture` s'il est celui de Bandages que l'acte `mode` engage, sinon `null`. */
 export function bandagesRepris(s: Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'detenus' | 'possessions'>, mode: HealMode, fourniture: string | null, cat: Catalogue): string | null {
-  const porteur = fourniture && actePanse(mode, cat) ? actorIn(s as Jeu, porteurDeLObjet(s, fourniture) ?? '') : undefined;
+  const porteur = fourniture && actePanse(mode, cat) ? porteurParId(s as Jeu, porteurDeLObjet(s, fourniture) ?? '') : undefined;
   return porteur?.items?.some((i) => i.uid === fourniture && i.trappingId === BANDAGES) ? fourniture : null;
 }
 

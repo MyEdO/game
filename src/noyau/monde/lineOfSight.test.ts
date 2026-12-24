@@ -170,9 +170,10 @@ describe('lineOfSightCover — murs d\'arête (Scene.walls) bloquent la vue', ()
     const s = withWalls(scene(5, 2), [{ x: 2, y: 1, side: 'E' }]); // sur la ligne y=1, pas y=0
     expect(lineOfSightCover(s, { x: 0, y: 0 }, { x: 4, y: 0 }, [], undefined, CAT)).toEqual({ blocked: false, cover: 'none' });
   });
-  it('mur d\'arête sur un AUTRE étage (z) → aucun effet sur z=0', () => {
-    const s = withWalls(scene(5, 1), [{ x: 2, y: 0, side: 'E', z: 1 }]);
-    expect(lineOfSightCover(s, { x: 0, y: 0 }, { x: 4, y: 0 }, [], undefined, CAT).blocked).toBe(false);
+  it.each([[4, false], [0, true]])('mur d\'arête sur un AUTRE étage (z), au sol de %i m → coupe la vue de z=0 : %s', (sol, coupe) => {
+    const pont = paintHeight(paintTiles(addLayer(scene(5, 1), 1, CAT), { x: 2, y: 0 }, 'herbe', 1, 1), { x: 2, y: 0 }, sol, 1, 1);
+    const s = withWalls(pont, [{ x: 2, y: 0, side: 'E', z: 1 }]);
+    expect(lineOfSightCover(s, { x: 0, y: 0 }, { x: 4, y: 0 }, [], undefined, CAT).blocked).toBe(coupe);
   });
   it('un mur droit bloque AUSSI une ligne de vue DIAGONALE (pas de coin qui fuit)', () => {
     // mur horizontal sur l'arête N de (1,1) et (2,1) → sépare la rangée 0 de la rangée 1
@@ -301,8 +302,6 @@ describe('couvert des STRUCTURES d’arête au tir (AA 10 l.23)', () => {
     const s = scene(4, 4);
     const perchee = { ...s, layers: [...s.layers, { z: 1, tiles: s.layers[0].tiles }], walls: [{ x: 2, y: 2, side: 'N', z: 1, structure: 'mur-de-chateau' } as WallSeg] } as Scene;
     const haut = { x: 2, y: 2, z: 1 };
-    // La LdV inter-étages ignore DÉJÀ les arêtes : couvrir la cible ici la protégerait derrière des
-    // murs que le tir traverse. Le couvert du défenseur perché attend la donnée qui le porte.
     expect(couvertDArete(perchee, { pos: from }, { pos: haut }, cranDeCouvertEnMoins, CAT)).toBe('none');
     expect(tir(perchee, from, haut)).toEqual({ blocked: false, cover: 'none' });
   });

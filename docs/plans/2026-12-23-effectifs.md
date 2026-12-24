@@ -30,7 +30,7 @@ DSLF 100 (gangs). Atlas : `docs/raw/4e/combat.md` § combat de masse.
 | Entretien (`upkeep.ts`, `reserveSoumiseALEntretien`), gages (`gages.ts`) | par fiche | ADE II 08 l.55-56, par ligne (#5349, #6075 point 1) |
 | Guet et justice (`presenceDuGuet`, `auTraitDuLieu`, `eveilDuGuet`, `patrouilleAuLieu`, `sevir`, contacts) | score écrit, fixe, et compagnie de justice | le score suit les hommes au poste `guet` ; la patrouille s'y mobilise ; une garnison ne patrouille pas |
 | Mine, Entreprises (`MarquePosee.compte`, `effectifsEnPlace`, `exploitations.ts`) | marque à compte | la même ligne, au poste que la sorte déclare |
-| Navire (`CrewHire`, `ajouterAuRoster`, `shipboardSouls`, `changerLEquipage`, `weeklyCrewWageBrass`) | rôle et compte | la même ligne, au poste `crewRoles` |
+| Navire (`CrewHire`, `shipboardSouls`, `applyVesselCrewLoss`, `weeklyCrewWageBrass`) | rôle et compte, la troupe du groupe invisible à bord | l'inscrit garde sa ligne, payée par rôle ; la troupe compte à bord ; un marin passe de l'un à l'autre |
 | Occupants d'un site (`ActivityDef.adversaires`, `defenses`, `sites.ts`) | nombre fixe dans l'Activité, entier à chaque visite | une défense vaincue au combat manque aux visites suivantes (`EtatDuSite.vaincues`) |
 | Poursuites et représailles d'un site (`poursuite`, `leverLesReponses`) | nées de rien | inchangé : le livre les envoie même quand les défenseurs du site sont défaits (Lustria 84, exemple des Norses) |
 | Équipage hostile (ops `combatEnMer`, `navireHostile`) | `ref('creature', { nombre })` | forme déjà canonique, reprise telle quelle |
@@ -108,7 +108,11 @@ DSLF 100 (gangs). Atlas : `docs/raw/4e/combat.md` § combat de masse.
    Une unité d'élite, de Vétérans ou bien équipée compte pour l'armée à partir du dixième de ses hommes (`mightModifiers.part`).
 5. **Établissements et Entreprises** : marques à compte migrées, Consciences par rangée, `indisponible jusqu'à`, manque au
    niveau, rivaux (#5481) ; après la fusion de #7659.
-6. **Navire** : `CrewHire` et `recueillisSansSolde`, par `applyVesselCrewLoss`, facteurs d'officiers (#7282).
+6. **Navire** : la troupe de la compagnie du groupe embarque avec lui (`shipboardSouls`) : ses places, ses vivres, son eau, ses bras
+   (MDG 14 l.11, l.55) et le tirage d'un membre du bord ; l'équipage inscrit garde seul sa solde, son Moral et sa désertion.
+   `affecterDesHommes` admet un rôle du bord pour bout : des marins vont aux rangs ou à une place, et retour, au même profil
+   (`CrewRoleData.profil`). Le nombre des officiers fait au Moral ce qu'en dit le livre (`facteursDeLEncadrement`, #7282), les
+   héros comptés sous la règle `mer-moral-heros-officiers`.
 7. **Affecter** : postes de Diesdorf, travaux en travailleurs-jours, mécontentement ; avec #7486 et #7488.
 8. **Hôtes** : la garde d'un lieu, mobiliser, intégrer et prendre un poste montrés au joueur, maquette validée d'abord ;
    l'immersion d'Ubersreik lit les présents (#7259, #7264).

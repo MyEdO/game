@@ -1569,7 +1569,11 @@
       }
     ],
     "stakeForm": "descripteur",
-    "maison": "MyEdO/game#7625 : un porteur pour dix points d’Encombrement (LDB 75 l.21) ; engagé, il porte ce que lui laissent ses Bonus de Force et d’Endurance (LDB 61 l.5), et la fenêtre en demande un autre tant qu’il en reste. Une charrette à bras lui pèse le dixième de son poids chargé, une chaise ou une litière, tout (EDOC 07 l.248-249)."
+    "maison": "MyEdO/game#7625 : un porteur pour dix points d’Encombrement (LDB 75 l.21) ; engagé, il porte ce que lui laissent ses Bonus de Force et d’Endurance (LDB 61 l.5), et la fenêtre en demande un autre tant qu’il en reste. Une charrette à bras lui pèse le dixième de son poids chargé, une chaise ou une litière, tout (EDOC 07 l.248-249).",
+    "rule": {
+      "id": "mercenaires",
+      "type": "regle"
+    }
   },
   {
     "id": "mener-l-attelage",
@@ -1604,7 +1608,11 @@
       }
     ],
     "stakeForm": "descripteur",
-    "maison": "MyEdO/game#7625 : le livre engage toute Carrière à la journée (LDB 75 l.5), sans compter les conducteurs d’un convoi. Un par véhicule qui porte des marchandises."
+    "maison": "MyEdO/game#7625 : le livre engage toute Carrière à la journée (LDB 75 l.5), sans compter les conducteurs d’un convoi. Un par véhicule qui porte des marchandises.",
+    "rule": {
+      "id": "mercenaires",
+      "type": "regle"
+    }
   },
   {
     "id": "servir-a-l-equipage",
@@ -1645,7 +1653,11 @@
       }
     ],
     "stakeForm": "descripteur",
-    "maison": "MyEdO/game#7625 : le livre donne l’Équipage de chaque bateau (MDG 12 l.21) et engage toute Carrière à la journée (LDB 75 l.5), sans dire qui le sert. Un rameur ou un gabier par place (MSRC 06 l.71)."
+    "maison": "MyEdO/game#7625 : le livre donne l’Équipage de chaque bateau (MDG 12 l.21) et engage toute Carrière à la journée (LDB 75 l.5), sans dire qui le sert. Un rameur ou un gabier par place (MSRC 06 l.71).",
+    "rule": {
+      "id": "mercenaires",
+      "type": "regle"
+    }
   },
   {
     "id": "escorter-la-cargaison",
@@ -1681,7 +1693,11 @@
       }
     ],
     "stakeForm": "descripteur",
-    "maison": "MyEdO/game#7625 : le livre donne le prix d’un garde (LDB 75 l.20), jamais le nombre qu’une cargaison demande. Un garde pour 2 CO de marchandises, moins que ce qu’il coûte à la semaine, puis selon la racine de la valeur : deux pour 8 CO, trois pour 18, quatre pour 32, qu’une compagnie de quatre garde sans recruter."
+    "maison": "MyEdO/game#7625 : le livre donne le prix d’un garde (LDB 75 l.20), jamais le nombre qu’une cargaison demande. Un garde pour 2 CO de marchandises, moins que ce qu’il coûte à la semaine, puis selon la racine de la valeur : deux pour 8 CO, trois pour 18, quatre pour 32, qu’une compagnie de quatre garde sans recruter.",
+    "rule": {
+      "id": "mercenaires",
+      "type": "regle"
+    }
   },
   {
     "id": "etablir-cartes",
@@ -11969,6 +11985,188 @@
     "maison": "Le livre laisse ouverte la lutte contre l’affaire rivale (ADE3 09 l.31) : le Test et sa mesure sont une valeur maison, le concurrent perd les niveaux dont il n’a plus les gens et ferme au dernier."
   },
   {
+    "id": "envoyer-ses-gros-bras",
+    "type": "activities",
+    "label": "Envoyer ses gros bras chez un concurrent",
+    "icon": "melee/empoignade",
+    "contexts": [
+      "interlude"
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-3",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "14-16-new-competition",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "45f5ca9b19031f8c"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 9,
+      "note": "ADE3 09 l.31 ; DSLF 060 l.49 ; DSLF 091 l.39-45"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "commandement"
+        },
+        "difficulty": "intermediaire"
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "rivalite",
+                  "geste": "frapper"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "delit",
+                  "gravite": "grave"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "tirageCommun",
+                  "table": {
+                    "id": "presence-du-guet"
+                  },
+                  "cible": "heros"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": [
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "demarquer",
+                  "sorte": {
+                    "id": "gang"
+                  },
+                  "marques": [
+                    "gros-bras"
+                  ],
+                  "n": 1
+                }
+              ]
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "delit",
+                  "gravite": "grave",
+                  "flagrant": true
+                }
+              ]
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "tirageCommun",
+                  "table": {
+                    "id": "presence-du-guet"
+                  },
+                  "cible": "heros"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "chaque DR chasse un cinquième de ses employés, au moins un ; s’il n’en a plus, il perd un niveau, et ferme au dernier. Vous répondez d’un délit Grave que le Guet peut avoir vu."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "un gros bras n’en revient pas, et le délit est commis au grand jour : une patrouille proche vous prend sans Test."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "when": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "gereUneEntreprise",
+          "rival": "ouvert"
+        },
+        {
+          "kind": "etablissements",
+          "sortes": [
+            "gang"
+          ],
+          "min": 1,
+          "duHeros": true,
+          "marque": {
+            "id": "gros-bras"
+          }
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Il vous faut un gang, des gros bras et un concurrent de votre Entreprise dans cette ville.",
+      "adapteDe": {
+        "book": "archives-de-l-empire-3",
+        "page": 9
+      }
+    },
+    "maison": "Le livre laisse ouverte la lutte contre l’affaire rivale (ADE3 09 l.31) : le Test, sa mesure et l’homme perdu sont des valeurs maison. Un passage à tabac en bande vaut un délit Grave, celui du même coup au tour de campagne ; le chef qui l’ordonne en répond."
+  },
+  {
     "id": "fonder-un-gang",
     "type": "activities",
     "label": "Fonder un gang",
@@ -12872,256 +13070,77 @@
         "kind": "choix",
         "invite": "Tenir vos gros bras prêts pour la prochaine aventure ? Sinon, vous en toucherez les ressources.",
         "oui": {
-          "kind": "si",
-          "condition": {
-            "kind": "etablissements",
-            "sortes": [
-              "gang"
-            ],
-            "min": 1,
-            "duHeros": true,
-            "marque": {
-              "id": "gros-bras-perdus"
-            }
-          },
-          "alors": {
-            "kind": "sequence",
-            "etapes": [
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
               {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "heros",
-                  "ops": [
-                    {
-                      "op": "effetsDeclenches",
-                      "effet": "gros-bras",
-                      "pourLaProchaineAventure": "pendant",
-                      "effects": [
-                        {
-                          "trigger": "onCombatStart",
-                          "on": "soi",
-                          "flow": {
-                            "kind": "si",
-                            "condition": {
-                              "kind": "etablissements",
-                              "sortes": [
-                                "gang"
-                              ],
-                              "min": 1,
-                              "duHeros": true
-                            },
-                            "alors": {
-                              "kind": "choix",
-                              "invite": "Appeler les gros bras de votre gang ?",
-                              "oui": {
-                                "kind": "sequence",
-                                "etapes": [
-                                  {
-                                    "kind": "si",
-                                    "condition": {
-                                      "kind": "etablissements",
-                                      "sortes": [
-                                        "gang"
-                                      ],
-                                      "min": 1,
-                                      "duHeros": true,
-                                      "niveau": 4,
-                                      "pour": {
-                                        "id": "organiser-le-crime"
-                                      }
-                                    },
-                                    "alors": {
-                                      "kind": "effet",
-                                      "effet": {
-                                        "type": "ops",
-                                        "on": "target",
-                                        "ops": [
-                                          {
-                                            "op": "summon",
-                                            "creature": {
-                                              "id": "racketteur-dslf"
-                                            },
-                                            "count": {
-                                              "dice": {
-                                                "n": 4,
-                                                "sides": 10,
-                                                "plus": -2
-                                              }
-                                            }
-                                          }
-                                        ]
-                                      }
-                                    },
-                                    "sinon": {
-                                      "kind": "si",
-                                      "condition": {
-                                        "kind": "etablissements",
-                                        "sortes": [
-                                          "gang"
-                                        ],
-                                        "min": 1,
-                                        "duHeros": true,
-                                        "niveau": 3,
-                                        "pour": {
-                                          "id": "organiser-le-crime"
-                                        }
-                                      },
-                                      "alors": {
-                                        "kind": "effet",
-                                        "effet": {
-                                          "type": "ops",
-                                          "on": "target",
-                                          "ops": [
-                                            {
-                                              "op": "summon",
-                                              "creature": {
-                                                "id": "racketteur-dslf"
-                                              },
-                                              "count": {
-                                                "dice": {
-                                                  "n": 2,
-                                                  "sides": 10,
-                                                  "plus": -2
-                                                }
-                                              }
-                                            }
-                                          ]
-                                        }
-                                      },
-                                      "sinon": {
-                                        "kind": "si",
-                                        "condition": {
-                                          "kind": "etablissements",
-                                          "sortes": [
-                                            "gang"
-                                          ],
-                                          "min": 1,
-                                          "duHeros": true,
-                                          "niveau": 2,
-                                          "pour": {
-                                            "id": "organiser-le-crime"
-                                          }
-                                        },
-                                        "alors": {
-                                          "kind": "effet",
-                                          "effet": {
-                                            "type": "ops",
-                                            "on": "target",
-                                            "ops": [
-                                              {
-                                                "op": "summon",
-                                                "creature": {
-                                                  "id": "racketteur-dslf"
-                                                },
-                                                "count": {
-                                                  "dice": {
-                                                    "n": 1,
-                                                    "sides": 10,
-                                                    "plus": -2
-                                                  }
-                                                }
-                                              }
-                                            ]
-                                          }
-                                        },
-                                        "sinon": {
-                                          "kind": "effet",
-                                          "effet": {
-                                            "type": "ops",
-                                            "on": "target",
-                                            "ops": [
-                                              {
-                                                "op": "summon",
-                                                "creature": {
-                                                  "id": "racketteur-dslf"
-                                                },
-                                                "count": 0
-                                              }
-                                            ]
-                                          }
-                                        }
-                                      }
-                                    }
-                                  },
-                                  {
-                                    "kind": "effet",
-                                    "effet": {
-                                      "type": "ops",
-                                      "on": "target",
-                                      "ops": [
-                                        {
-                                          "op": "leverLEffetDurable",
-                                          "effet": "gros-bras"
-                                        }
-                                      ]
-                                    }
-                                  }
-                                ]
-                              },
-                              "non": {
-                                "kind": "sequence",
-                                "etapes": []
-                              }
-                            }
-                          }
-                        }
-                      ]
-                    }
-                  ]
-                }
-              },
-              {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "heros",
-                  "ops": [
-                    {
-                      "op": "demarquer",
-                      "sorte": {
-                        "id": "gang"
+                "op": "effetsDeclenches",
+                "effet": "gros-bras",
+                "pourLaProchaineAventure": "pendant",
+                "effects": [
+                  {
+                    "trigger": "onCombatStart",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "etablissements",
+                        "sortes": [
+                          "gang"
+                        ],
+                        "min": 1,
+                        "duHeros": true
                       },
-                      "marques": [
-                        "gros-bras-perdus"
-                      ]
-                    }
-                  ]
-                }
-              }
-            ]
-          },
-          "sinon": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "heros",
-              "ops": [
-                {
-                  "op": "effetsDeclenches",
-                  "effet": "gros-bras",
-                  "pourLaProchaineAventure": "pendant",
-                  "effects": [
-                    {
-                      "trigger": "onCombatStart",
-                      "on": "soi",
-                      "flow": {
-                        "kind": "si",
-                        "condition": {
-                          "kind": "etablissements",
-                          "sortes": [
-                            "gang"
-                          ],
-                          "min": 1,
-                          "duHeros": true
-                        },
-                        "alors": {
-                          "kind": "choix",
-                          "invite": "Appeler les gros bras de votre gang ?",
-                          "oui": {
-                            "kind": "sequence",
-                            "etapes": [
-                              {
+                      "alors": {
+                        "kind": "choix",
+                        "invite": "Appeler les gros bras de votre gang ?",
+                        "oui": {
+                          "kind": "sequence",
+                          "etapes": [
+                            {
+                              "kind": "si",
+                              "condition": {
+                                "kind": "etablissements",
+                                "sortes": [
+                                  "gang"
+                                ],
+                                "min": 1,
+                                "duHeros": true,
+                                "niveau": 4,
+                                "pour": {
+                                  "id": "organiser-le-crime"
+                                }
+                              },
+                              "alors": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "target",
+                                  "ops": [
+                                    {
+                                      "op": "summon",
+                                      "creature": {
+                                        "id": "racketteur-dslf"
+                                      },
+                                      "count": {
+                                        "dice": {
+                                          "n": 4,
+                                          "sides": 10
+                                        }
+                                      },
+                                      "poste": {
+                                        "sorte": {
+                                          "id": "gang"
+                                        },
+                                        "id": "gros-bras"
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              "sinon": {
                                 "kind": "si",
                                 "condition": {
                                   "kind": "etablissements",
@@ -13130,7 +13149,7 @@
                                   ],
                                   "min": 1,
                                   "duHeros": true,
-                                  "niveau": 4,
+                                  "niveau": 3,
                                   "pour": {
                                     "id": "organiser-le-crime"
                                   }
@@ -13148,9 +13167,15 @@
                                         },
                                         "count": {
                                           "dice": {
-                                            "n": 4,
+                                            "n": 2,
                                             "sides": 10
                                           }
+                                        },
+                                        "poste": {
+                                          "sorte": {
+                                            "id": "gang"
+                                          },
+                                          "id": "gros-bras"
                                         }
                                       }
                                     ]
@@ -13165,7 +13190,7 @@
                                     ],
                                     "min": 1,
                                     "duHeros": true,
-                                    "niveau": 3,
+                                    "niveau": 2,
                                     "pour": {
                                       "id": "organiser-le-crime"
                                     }
@@ -13183,94 +13208,70 @@
                                           },
                                           "count": {
                                             "dice": {
-                                              "n": 2,
+                                              "n": 1,
                                               "sides": 10
                                             }
+                                          },
+                                          "poste": {
+                                            "sorte": {
+                                              "id": "gang"
+                                            },
+                                            "id": "gros-bras"
                                           }
                                         }
                                       ]
                                     }
                                   },
                                   "sinon": {
-                                    "kind": "si",
-                                    "condition": {
-                                      "kind": "etablissements",
-                                      "sortes": [
-                                        "gang"
-                                      ],
-                                      "min": 1,
-                                      "duHeros": true,
-                                      "niveau": 2,
-                                      "pour": {
-                                        "id": "organiser-le-crime"
-                                      }
-                                    },
-                                    "alors": {
-                                      "kind": "effet",
-                                      "effet": {
-                                        "type": "ops",
-                                        "on": "target",
-                                        "ops": [
-                                          {
-                                            "op": "summon",
-                                            "creature": {
-                                              "id": "racketteur-dslf"
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "summon",
+                                          "creature": {
+                                            "id": "racketteur-dslf"
+                                          },
+                                          "count": 2,
+                                          "poste": {
+                                            "sorte": {
+                                              "id": "gang"
                                             },
-                                            "count": {
-                                              "dice": {
-                                                "n": 1,
-                                                "sides": 10
-                                              }
-                                            }
+                                            "id": "gros-bras"
                                           }
-                                        ]
-                                      }
-                                    },
-                                    "sinon": {
-                                      "kind": "effet",
-                                      "effet": {
-                                        "type": "ops",
-                                        "on": "target",
-                                        "ops": [
-                                          {
-                                            "op": "summon",
-                                            "creature": {
-                                              "id": "racketteur-dslf"
-                                            },
-                                            "count": 2
-                                          }
-                                        ]
-                                      }
+                                        }
+                                      ]
                                     }
                                   }
                                 }
-                              },
-                              {
-                                "kind": "effet",
-                                "effet": {
-                                  "type": "ops",
-                                  "on": "target",
-                                  "ops": [
-                                    {
-                                      "op": "leverLEffetDurable",
-                                      "effet": "gros-bras"
-                                    }
-                                  ]
-                                }
                               }
-                            ]
-                          },
-                          "non": {
-                            "kind": "sequence",
-                            "etapes": []
-                          }
+                            },
+                            {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "leverLEffetDurable",
+                                    "effet": "gros-bras"
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        },
+                        "non": {
+                          "kind": "sequence",
+                          "etapes": []
                         }
                       }
                     }
-                  ]
-                }
-              ]
-            }
+                  }
+                ]
+              }
+            ]
           }
         },
         "non": {
@@ -14194,7 +14195,7 @@
       {
         "genre": "reussite",
         "titre": "Réussite",
-        "effet": "le gang est tenu ; au choix, ses gros bras prêts à être appelés une fois en ville (2, 1d10, 2d10 ou 4d10 selon son niveau), ou ses ressources au début de la prochaine aventure (2 ou 4 pistoles, 1 ou 4 couronnes)."
+        "effet": "le gang est tenu ; au choix, ses gros bras prêts à être appelés une fois en ville (2, 1d10, 2d10 ou 4d10 selon son niveau, moins un par homme perdu depuis le dernier appel), ou ses ressources au début de la prochaine aventure (2 ou 4 pistoles, 1 ou 4 couronnes)."
       },
       {
         "genre": "echec",
