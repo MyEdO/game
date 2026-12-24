@@ -703,7 +703,8 @@ export const avantLesPertes = (heros: readonly Combatant[]): AvantLesPertes =>
 
 /** Les pertes du combat des héros réécrits `heros` (`PertesDuMembre`), depuis leur instantané `avant` et leurs
  *  combattants de la bataille `combattants` : la tranche neuve de `critEntriesSuffered`, répétitions comprises, et les
- *  séquelles dont l'`uid` est neuf. Un héros sans perte n'a pas d'entrée, ni celui d'une bande adverse, qui compte aux
+ *  séquelles de fiche (`traumaId`) dont l'`uid` est neuf : une séquelle sans fiche suit son critique, déjà compté
+ *  (`stampCriticalEscalation`). Un héros sans perte n'a pas d'entrée, ni celui d'une bande adverse, qui compte aux
  *  vaincus. #5742, #7160 */
 export function pertesDuCombat(avant: AvantLesPertes, heros: readonly Combatant[], combattants: readonly Combatant[], cat: Catalogue): PertesDuMembre[] {
   return heros.flatMap((h) => {
@@ -715,7 +716,7 @@ export function pertesDuCombat(avant: AvantLesPertes, heros: readonly Combatant[
       ...(c?.exitReason ? [{ genre: 'sortie', raison: c.exitReason } as const] : []),
       ...(c && !h.dead && !c.exitReason && hasCondition(c, COND.inconscient, cat) ? [{ genre: 'horsDeCombat' } as const] : []),
       ...(h.critEntriesSuffered ?? []).slice(deja?.critiques ?? 0).map((critId) => ({ genre: 'critique', critId }) as const),
-      ...(h.traumas ?? []).filter((t) => !deja?.sequelles.has(t.uid)).map((t) => ({ genre: 'sequelle', traumaUid: t.uid }) as const),
+      ...(h.traumas ?? []).flatMap((t) => (t.traumaId && !deja?.sequelles.has(t.uid) ? [{ genre: 'sequelle', traumaId: t.traumaId } as const] : [])),
     ];
     return pertes.length ? [{ heroId: h.id, pertes }] : [];
   });
