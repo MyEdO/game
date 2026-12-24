@@ -23,9 +23,18 @@ import { garanti } from '../lib/garanti';
 import { modulationDeLaFiche } from '../engine/apportsDeLaFiche';
 import { capaciteSurLaCompetence, reloadDRBonus } from '../engine/combatFeatures/dispatch';
 import {
-  critiqueEtMaladresseDeFocalisation, dispelOwnSpellDR, focalisationPour, focalisationTestee, focalisationValue, focusCriticalDR, focusDROf,
+  auDomaineDeFocalisation,
+  critiqueEtMaladresseDeFocalisation,
+  dispelOwnSpellDR,
+  focalisationPour,
+  focalisationTestee,
+  focalisationValue,
+  focusCriticalDR,
+  focusDROf,
   niSansFocalisation,
-  type CastTestModsContext, type FocusResult, type SpellLike,
+  type CastTestModsContext,
+  type FocusResult,
+  type SpellLike,
 } from '../engine/magic';
 import { cibleSoutenue } from '../engine/skills';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -125,14 +134,15 @@ export function progresDeFocalisation(sort: SpellLike, res: Pick<FocusResult, 's
   return extendedTestStep(prev, { success: res.success, sl: res.success ? res.dr : res.sl ?? 0, isDouble: isDoubleRoll(res.roll) }, ni, getTestPolicy(cat));
 }
 
-/** Le nombre MOYEN de Rounds de Focalisation qui portent la réserve de `lanceur` au NI de `sort`, sous le contexte `ctx` du
+/** Le nombre MOYEN de Rounds de Focalisation qui portent la réserve de `lanceur` au NI de `spell`, sous le contexte `ctx` du
  *  jet, son Soutien (`soutien`) compris : les cent dés de chaque Round (`issueModulee`, `focusDROf`), depuis chaque réserve atteinte, au pas que le jeu joue
  *  (`progresDeFocalisation`, puis `focusCriticalDR` sur un Critique). `null` sans Compétence Focalisation, ou quand une
  *  réserve atteinte ne mène jamais au NI. `modulation` : comme `castLandProbability`. LDB 46 l.128-136 ; LDB 12 l.174 ; VDM 02 l.131, l.145 */
 export function roundsDeFocalisationAttendus(
-  lanceur: Combatant, sort: SpellLike & { id: string }, ctx: Omit<CastTestModsContext, 'spell'>, cat: Catalogue = catalogueDuProcessus(),
+  lanceur: Combatant, spell: SpellLike & { id: string }, ctx: Omit<CastTestModsContext, 'spell'>, cat: Catalogue = catalogueDuProcessus(),
   modulation?: ModulationDuJet | null,
 ): number | null {
+  const sort = auDomaineDeFocalisation(lanceur, spell, cat);
   const skill = focalisationTestee(lanceur, sort, cat);
   if (!skill) return null;
   const policy = getTestPolicy(cat);
@@ -161,7 +171,7 @@ export function roundsDeFocalisationAttendus(
       const { total } = progresDeFocalisation(sort, res, porteurs[i], ni, cat);
       const dr = critique ? focusCriticalDR(lanceur, total, ni, cat) : total;
       if (dr >= ni) continue;
-      const rang = rangs.get(dr) ?? porteurs.push({ ...lanceur, focus: { spell: sort.id, dr } }) - 1;
+      const rang = rangs.get(dr) ?? porteurs.push({ ...lanceur, focus: { spell: sort.id, ...(sort.domainId ? { domaine: sort.domainId.id } : {}), dr } }) - 1;
       rangs.set(dr, rang);
       chances[rang] = (chances[rang] ?? 0) + poids;
     }

@@ -195,6 +195,7 @@ import {
   damageLeatherArmour,
   cuirAUser,
   endommagerLEquipementPorte,
+  estLieAUnDomaine, sertLeDomaine,
   isWearable,
   itemFromGive,
   giveTrappingLabel,
@@ -250,7 +251,7 @@ import { formeDeLaMetamorphose, polymorphOps } from './polymorph';
 import { jusquALaFinDuProchainTourDe, jusquALaFinDuTourDe, jusquAuDebutDuProchainTourDe, type Duration } from './duration';
 import { fermerLeRachat } from './rachat';
 import { effetsAgissants, memeSource, suspendSource } from './suspension';
-import { eligibleTalent } from './grimoire';
+import { eligibleTalent, oublierLeSort } from './grimoire';
 import { tirerLeSort } from './lecture'; // cycle runtime (lecture→items→ops) : appelé à l'application, jamais à l'init du module
 import { crediterLaReserve, deitySkills, priestCult } from './magic'; // cycle runtime (magic→ops) : appelé à l'application, jamais à l'init du module
 import { completerLElan, elanApresGain, elanApresPerte, elanDe, faitDElan, gagnerLElan, perdreLElan, type Elan } from './elan';
@@ -628,15 +629,18 @@ const drDesPassifs = (passifs: readonly PassiveMod[], drDe: (op: GameOp) => numb
 const drDesEffetsActifs = (c: Combatant, vise: (b: NonNullable<ActiveEffect['drBonus']>[number]) => boolean): LigneDeDR[] =>
   effetsAgissants(c).flatMap((e) => (e.drBonus ?? []).filter((b) => b.bonus && vise(b)).map((b) => ({ label: e.label, dr: b.bonus, famille: 'jet' as const, ref: effectRef(e) })));
 
-/** Les passifs des objets que possède `c`, une fois par fiche : un objet qui se porte (`isWearable`) ne vaut que porté
- *  (`isHeld`). MDG 14 l.275 ; DSLF 125 l.16 */
-function passifsDesObjets(c: Combatant, cat: Catalogue): PassiveMod[] {
+/** Les passifs des objets que possède `c`, une fois par fiche et par Spécialisation : un objet qui se porte (`isWearable`) ne
+ *  vaut que porté (`isHeld`), et le bonus de Compétence d'un objet lié à un Domaine (`estLieAUnDomaine`) que pour ceux qu'il
+ *  sert (`sertLeDomaine`), `domaine` compris. MDG 14 l.275 ; DSLF 125 l.16 ; HEPG 41 l.31 */
+function passifsDesObjets(c: Combatant, domaine: string | undefined, cat: Catalogue): PassiveMod[] {
   const comptes = new Set<string>();
   return (c.items ?? []).flatMap((it) => {
-    const passifs = passifsDeLaFiche(it);
+    const horsDomaine = estLieAUnDomaine(it, cat) && (it.spec === undefined || !sertLeDomaine(it.spec, domaine, cat));
+    const passifs = passifsDeLaFiche(it).filter((op) => op.op !== 'skillDRBonus' || !horsDomaine);
     if (!passifs.length || (isWearable(it, cat) && !isHeld(c, it))) return [];
-    if (it.trappingId !== undefined && comptes.has(it.trappingId)) return [];
-    if (it.trappingId !== undefined) comptes.add(it.trappingId);
+    const cle = it.trappingId === undefined ? undefined : refKey(it.trappingId, it.spec);
+    if (cle !== undefined && comptes.has(cle)) return [];
+    if (cle !== undefined) comptes.add(cle);
     return passifs.map((op): PassiveMod => ({ op, label: it.label, ...(it.trappingId ? { src: { category: 'trappings', id: it.trappingId } } : {}) }));
   });
 }
@@ -657,7 +661,7 @@ export function skillDRBonusLines(c: Combatant, skill: RefDesignee, contexte: Co
   const drDe = (op: GameOp): number => (op.op === 'skillDRBonus' && 'skill' in op && matches(op.skill, op.domaine?.id, op.milieux, op.surReussite) ? valeurSansTirage(op.bonus, c, cat) : 0);
   return [
     ...drDesOps(c, drDe, cat),
-    ...drDesPassifs(passifsDesObjets(c, cat), drDe, cat),
+    ...drDesPassifs(passifsDesObjets(c, domaine, cat), drDe, cat),
     ...drDesEffetsActifs(c, (b) => 'skill' in b && matches(b.skill, b.domaine, b.milieux, b.surReussite)),
   ];
 }
@@ -919,7 +923,7 @@ export interface PassiveMod {
   /** La source de l'affliction psychologique émettrice (`PsychAffliction.sourceId`), posée à l'ÉMISSION : lue par
    *  `incomingAttackMod.vs`. CRB 041 l.25 */
   sourceId?: string;
-  /** La spécialisation du Talent émetteur, posée à l'ÉMISSION : lue par `immunitePsy`. CRB 021 l.258 */
+  /** La spécialisation du Talent émetteur, posée à l'ÉMISSION : lue par `immunitePsy` (CRB 021 l.258) et `issueDeSeance.menaceDeLInstance`. */
   spec?: string;
 }
 
@@ -3275,6 +3279,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'expertTrouve':
       case 'accorderUneAmbition':
       case 'accomplirUneAmbition':
+      case 'abandonnerLAmbition':
       case 'attaquesSubies':
       case 'reparerUnObjet':
       case 'perteDeBourse':
@@ -3548,7 +3553,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       // CRB 070 l.208
       case 'oublierLeSort': {
         if (!ctx.sortDuContrecoup || !target.spells?.includes(ctx.sortDuContrecoup)) break;
-        target.spells = target.spells.filter((id) => id !== ctx.sortDuContrecoup);
+        oublierLeSort(target, ctx.sortDuContrecoup);
         appliquer(o);
         break;
       }
@@ -3748,6 +3753,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'marcheSousEtat':
       case 'esquiveInterdite':
       case 'jetDeTraitDivise':
+      case 'issueDeSeance':
       case 'traitSuspendu':
       case 'statutAuxTests':
       case 'desertionALaRelache':
@@ -3767,6 +3773,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // `etatTenace` : lu par le retrait au repos (`pionsRetirables`) et le verrou d'État (`raisonVerrouEtat`).
         // `marcheSousEtat` : lu par `partSousLesEtats` ; `esquiveInterdite` : lu par `sansEsquive`.
         // `statutAuxTests` : lu par `statutAuTest` (`engine/social.ts`).
+        // `issueDeSeance` : lu par `issuesOffertes` (`engine/issueDeSeance.ts`).
         // `jetDeTraitDivise` : lu par `rollThreshold` (`diviseurDuJetDeTrait`).
         // `traitSuspendu` : lu par `traitSuspendu` (`engine/suspension.ts`).
         // `desertionALaRelache` : passif de palier de jauge, lu à la relâche accordée (`seuilDeDesertion`, `noyau/shipCrew.ts`).

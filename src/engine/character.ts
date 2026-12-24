@@ -22,6 +22,7 @@ import { ELAN_NUL } from './elan';
 import { RNG, rollDice, fluxDerive, tirerUn, type DiceSpec } from './dice';
 import { findTableEntry } from './tables';
 import { garanti } from '../lib/garanti';
+import { domainesRetenus, retenirLeSort } from './grimoire';
 import {
   armuresSousLesRegles,
   contexteDeNaissanceDObjet,
@@ -810,6 +811,8 @@ export interface HerosResolu {
   reserves: ReservesDeDepart;
   /** Sorts appris en plus des Bénédictions qu'octroient les Talents (`appliquerAcquisitions`). */
   spells: readonly string[];
+  /** Les Domaines sous lesquels il retient ses sorts (`Combatant.sortsParDomaine`). HEPG 35 l.27 */
+  sortsParDomaine?: Combatant['sortsParDomaine'];
   xp: number;
   details?: HeroDetails;
   motivation?: Combatant['motivation'];
@@ -893,8 +896,11 @@ export function assemblerLeHeros(r: HerosResolu, cat: Catalogue = catalogueDuPro
   hero[modeleDe(hero).reserves.determination] = resolveMax(hero, cat);
 
   // Sorts appris, après les Bénédictions déjà octroyées par `applyTalentAcquisition`.
-  const appris = r.spells.filter((id) => !(hero.spells ?? []).includes(id));
-  if (appris.length) hero.spells = [...(hero.spells ?? []), ...appris];
+  for (const id of r.spells) {
+    const sort = garanti(entreeDe('spells', id, cat), id, 'sort du héros');
+    const sous = domainesRetenus(r, id);
+    for (const domaine of sous.length ? sous : [undefined]) retenirLeSort(hero, sort, domaine, cat);
+  }
 
   recomputeLoadout(hero, cat); // dérive weapons/armure/encombrement ; auto-génère le loadout par défaut (Mêlée/Distance)
   // LDB 85 l.245 ; #6003

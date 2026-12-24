@@ -223,6 +223,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/testDeGroupe.ts', 'Test de groupe : candidats, voies et Soutien'],
   ['src/engine/apportsDeLaFiche.ts', "Ce que la fiche d'un porteur ajoute à son jet : sources d'Avantage, DR, séquelles"],
   ['src/engine/issueDeTest.ts', "Issue d'un Test transmise à ses branches : verdict, DR, Maladresse"],
+  ['src/engine/issueDeSeance.ts', "Issue d'un Test au choix du porteur, une fois par séance"],
   ['src/engine/testOutcome.ts', 'Issue de test (Degrés de Réussite)'],
   ['src/engine/testPolicy.ts', 'Politique de test'],
   ['src/engine/politiqueDuCoeur.ts', 'Politique de test'],

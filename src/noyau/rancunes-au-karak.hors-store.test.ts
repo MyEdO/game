@@ -225,8 +225,8 @@ describe('l’humeur des Nains (LSS 48 l.39-48)', () => {
     regler(banc, 'r1');
     const save = snapshotSave(banc.getState(), '2026-12-23T00:00:00Z');
     const lue = lireSave(JSON.stringify(save), null);
-    expect(typeof lue === 'string' ? lue : lue.data.ambitionsSoldees).toEqual([{ ambition: 'r1' }]);
-    expect(typeof lireSave(JSON.stringify({ ...save, data: { ...save.data, ambitionsSoldees: [{ ambition: 'r1', perdue: false }] } }), null)).toBe('string');
+    expect(typeof lue === 'string' ? lue : lue.data.ambitionsSoldees).toEqual([{ ambition: 'r1', sorte: 'rancune' }]);
+    expect(typeof lireSave(JSON.stringify({ ...save, data: { ...save.data, ambitionsSoldees: [{ ambition: 'r1', sorte: 'rancune', perdue: false }] } }), null)).toBe('string');
   });
 
   it('la save refuse des tables du groupe d’une autre forme', () => {

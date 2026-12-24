@@ -344,6 +344,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'marcheSousEtat': return { op: 'marcheSousEtat', etat: { id: '' } };
     case 'esquiveInterdite': return { op: 'esquiveInterdite' };
     case 'statutAuxTests': return { op: 'statutAuxTests', competences: [''], echelons: 1 };
+    case 'issueDeSeance': return { op: 'issueDeSeance', issues: ['reussite'], moment: 'avantLeJet', contexte: 'psych' };
     case 'traitSuspendu': return { op: 'traitSuspendu', trait: { id: '' } };
     case 'severiteSubie': return { op: 'severiteSubie', amount: 10 };
     case 'psychDevient': return { op: 'psychDevient', de: { id: '' }, vers: { id: '' } };
@@ -394,6 +395,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'mettreAuTravail': return { op: 'mettreAuTravail', etablissement: { lieu: { id: '' } } };
     case 'rivalite': return { op: 'rivalite', geste: 'ouvrir' };
     case 'adherer': return { op: 'adherer', sorte: { id: sorteAQuotaSemee(cat) ?? '' } };
+    case 'abandonnerLAmbition': return { op: 'abandonnerLAmbition', sorte: { id: '' } };
     case 'quotaAcquitte': return { op: 'quotaAcquitte', sorte: { id: sorteAQuotaSemee(cat) ?? '' } };
     // L'op exige l'un de ses effets : la neuve naît par le premier, `mod`.
     case 'modificateurDActivite': return { op: 'modificateurDActivite', activites: [''], mod: 10 };

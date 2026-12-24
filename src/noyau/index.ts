@@ -159,7 +159,7 @@ export {
 } from '../engine/conditions';
 export { modeleDe, type Coeur } from '../engine/modeleDeProgression';
 export { casesDuNiveau } from '../engine/casesDeCarriere';
-export { spellCost, talentOuvre } from '../engine/grimoire';
+export { domainesPratiques, spellCost, talentOuvre } from '../engine/grimoire';
 export { spellSupportOf } from '../engine/spellspec';
 export { castingKindOf } from '../engine/combatFeatures/dispatch';
 export { reloadProgressOf } from '../engine/weaponLoad';
@@ -696,7 +696,7 @@ export { allMusicDefs } from '../data/schemas/sons/musique';
 export { BORNES_D_OUVERTURE, DEFAUTS_D_OUVERTURE, toitureEffective } from './sceneEdit';
 export { ficheDEntite, ficheNommee, nomDEntite } from './monde/sceneNpc';
 export { libelleDuBord } from './monde/fireArc';
-export { objetDuNarratif, objetsInstanciablesDuProjet, presetDuNarratif } from './monde/resolveursDuNarratif';
+export { ambitionsDeLaPartie, objetDuNarratif, objetsInstanciablesDuProjet, presetDuNarratif } from './monde/resolveursDuNarratif';
 export {
   calquesAStocker,
   coinsDuCalque,

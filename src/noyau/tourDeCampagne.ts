@@ -368,8 +368,8 @@ export function refusDuReglageDuTour(r: ReglageDuTour, s: Pick<Jeu, 'worldMap' |
 }
 
 /** Ce qui refuse les compagnies de départ de la carte `carte` (`MapPlace.compagnies`) sous les profils `profils` que le jeu
- *  déclare et les Ambitions `ambitions` du narratif : une compagnie d'un profil qu'il ne déclare pas ; une Ambition
- *  (`CompagnieDeDepart.ambitionId`) que le narratif ne déclare pas, personnelle, ou donnée sous un profil sans ordres ;
+ *  déclare et les Ambitions `ambitions` de la partie : une compagnie d'un profil qu'il ne déclare pas ; une Ambition
+ *  (`CompagnieDeDepart.ambitionId`) qu'elle n'a pas, personnelle, ou donnée sous un profil sans ordres ;
  *  `null` si elles sont admises. MyEdO/game#7020 */
 export function refusDesCompagniesDeDepart(carte: Pick<WorldMap, 'places'>, profils: ProfilsDeCompagnie<Livre>, ambitions: readonly Pick<Ambition, 'id' | 'sorte'>[], cat: Catalogue): RaisonDuRefus | null {
   for (const lieu of carte.places) {
@@ -378,7 +378,7 @@ export function refusDesCompagniesDeDepart(carte: Pick<WorldMap, 'places'>, prof
       if (ambition === undefined) continue;
       const entree = ambitions.find((a) => a.id === ambition);
       if (!entree) return { motif: 'ambitionInconnue', lieu: dataLabel(lieu.label), compagnie: dataLabel(compagnie), ambition };
-      if (sorteDe(entree, cat).portee === 'heros') return { motif: 'ambitionPersonnelle', lieu: dataLabel(lieu.label), compagnie: dataLabel(compagnie), ambition };
+      if (sorteDe(entree, { ambitionsPrises: [], catalogue: cat }).portee === 'heros') return { motif: 'ambitionPersonnelle', lieu: dataLabel(lieu.label), compagnie: dataLabel(compagnie), ambition };
       if (!profils[profil]!.ordres) return { motif: 'ambitionSansOrdres', lieu: dataLabel(lieu.label), compagnie: dataLabel(compagnie), ambition, profil };
     }
   }

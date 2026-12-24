@@ -97,6 +97,7 @@ import type {
   IdDEntrainement,
   IdDeTalentAApprendre,
   IdDeSort,
+  IdDeSortAApprendre,
   IdDeTraitPsyPorte,
   IdDeTravail,
   IdDObjet,
@@ -286,7 +287,7 @@ import {
   type MetaDuPrix,
 } from './bourseFlow';
 import { contactsEnVille } from './contacts';
-import { refusDePx, refusDeChangerDeCarriere } from './depenseDePx';
+import { cleDuSortAApprendre, refusDePx, refusDeChangerDeCarriere } from './depenseDePx';
 import { bourseOf } from '../engine/bourse';
 import { contactPresent } from '../engine/contacts';
 import { rangDeGravite } from '../engine/justice';
@@ -598,12 +599,11 @@ export function inversionOfferte(s: Pick<Jeu, 'interlude'>, heroId: string, tabl
  *  perdues depuis le dernier interlude (`Jeu.ambitionsSoldees`), chacune comptée une fois, dans sa borne. LSS 48 l.39 */
 export function tablesDuGroupe(s: Jeu & Partial<CatalogueDeLaPartie>): { tableId: string; mod: number }[] {
   const cat = catalogueDu(s);
-  const sorteDe = new Map((s.campaignNarratif?.ambitions ?? []).map((a) => [a.id, a.sorte.id]));
   return collectionDuCatalogue('effectTables', cat).flatMap(({ id, tirageDuGroupe }) => {
     if (!tirageDuGroupe || s.interlude?.tablesTirees?.includes(id) || !evalCondition(tirageDuGroupe.quand, conditionCtxDe(s), cat)) return [];
     const { modDesAmbitions } = tirageDuGroupe;
     if (!modDesAmbitions) return [{ tableId: id, mod: 0 }];
-    const siennes = s.ambitionsSoldees.filter((x) => modDesAmbitions.sortes.some((sorte) => sorte === sorteDe.get(x.ambition)));
+    const siennes = s.ambitionsSoldees.filter((x) => modDesAmbitions.sortes.some((sorte) => sorte === x.sorte));
     const accomplies = new Set(siennes.filter((x) => !x.perdue).map((x) => x.ambition));
     const perdues = new Set(siennes.filter((x) => x.perdue && !accomplies.has(x.ambition)).map((x) => x.ambition));
     return [{ tableId: id, mod: Math.max(-modDesAmbitions.borne, Math.min(modDesAmbitions.borne, accomplies.size - perdues.size)) }];
@@ -1164,7 +1164,7 @@ export function inventionPlanifiee(h: Combatant, cat: Catalogue = catalogueDuPro
 export function prixDeLaCommande(h: Combatant, cle: IdDArticle, cat: Catalogue = catalogueDuProcessus()): number {
   const inv = inventionPlanifiee(h, cat);
   if (inv?.resultat === cle) return inv.commande;
-  const objet = entreeDe('trappings', cle, cat);
+  const objet = entreeDe('trappings', parseRefKey(cle).id, cat);
   return toBrass(priceToMoney(articleACommander(cle, cat)?.price ?? null)) * (objet ? facteurDePrixALaNaissance(objet, h.size, cat) : 1);
 }
 
@@ -1310,7 +1310,7 @@ function refusDeDepot(s: EtatDInterlude, heroId: string, kind: GenreDeDepot, mon
 
 /** Les cibles reçues par l'ouverture d'une Activité du catalogue : objet, sort, dépôt, Talent, instance de
  *  Trait psychologique, Source de revenu de l'Entreprise du héros (ADE3 06 l.40, l.46). */
-export interface CiblesChoisies { itemUid?: IdDObjet | IdDeTravail; spellId?: IdDeSort; groupId?: IdDeGroupe; depotId?: IdDeDepot; talentId?: IdDeTalentAApprendre; traitPsy?: IdDeTraitPsyPorte; animalUid?: IdDePossession; disciplineId?: IdDeDisciplineDeDressage; sourceId?: IdDeSource; identite?: IdDeNiveauDeCarriere; parTalent?: IdDeTalent }
+export interface CiblesChoisies { itemUid?: IdDObjet | IdDeTravail; spellId?: IdDeSortAApprendre; groupId?: IdDeGroupe; depotId?: IdDeDepot; talentId?: IdDeTalentAApprendre; traitPsy?: IdDeTraitPsyPorte; animalUid?: IdDePossession; disciplineId?: IdDeDisciplineDeDressage; sourceId?: IdDeSource; identite?: IdDeNiveauDeCarriere; parTalent?: IdDeTalent }
 
 /** Une instance de Trait psychologique visée : son type, et sa Cible si elle en porte une. */
 export interface TraitPsyVise { type: string; cible?: RefDeCible }
@@ -1329,7 +1329,7 @@ export interface CiblesDActivite {
   armes: ItemInstance[];
   artefacts: ItemInstance[];
   armures: { cle: string; item: ItemInstance; pour?: Combatant }[];
-  sorts: { spell: SpellData; cost?: number }[];
+  sorts: { spell: SpellData; domaine?: string; cost?: number }[];
   traitsPsy: TraitPsyChoisissable[];
   /** Les objets à écouler. DSLF 040 l.11 */
   aEcouler: ItemInstance[];
@@ -2067,7 +2067,7 @@ function refusDeCibleDuResolveur(s: EtatDInterlude, h: Combatant, def: ActivityD
     case 'reparationDArmure':
       return refusDeCible(cibles.armures.map((x) => x.cle), opts.itemUid, { motif: 'noArmourToRepair', qui: nomDe(h) }, { motif: 'armourNotTarget', qui: nomDe(h) }, choisie)
         ?? refusDuTravail(s, h, cibles.armures.find((x) => x.cle === opts.itemUid));
-    case 'memorizeDiscount': return refusDeCible(cibles.sorts.map((x) => x.spell.id), opts.spellId, { motif: 'noSpellToMemorize', qui: nomDe(h) }, { motif: 'spellNotTarget', qui: nomDe(h) }, choisie);
+    case 'memorizeDiscount': return refusDeCible(cibles.sorts.map(cleDuSortAApprendre), opts.spellId, { motif: 'noSpellToMemorize', qui: nomDe(h) }, { motif: 'spellNotTarget', qui: nomDe(h) }, choisie);
     case 'ritualFocus': {
       const rituel = cibles.sorts.find((x) => x.spell.id === opts.spellId)?.spell;
       return refusDeCible(cibles.sorts.map((x) => x.spell.id), opts.spellId, { motif: 'rituelNoSelection', qui: nomDe(h) }, opts.spellId === undefined ? { motif: 'rituelNoSelection', qui: nomDe(h) } : { motif: 'rituelNonAppris', sort: { id: opts.spellId } }, choisie)

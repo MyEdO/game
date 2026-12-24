@@ -286,7 +286,7 @@ export type Acquis =
   | { quoi: 'competence'; competence: RefDesignee }
   | { quoi: 'talent'; talent: RefDesignee; sortsMineurs?: number }
   | { quoi: 'talentQuitte'; talent: RefDesignee }
-  | { quoi: 'sort'; sort: { id: string }; remise?: number; inclus?: true }
+  | { quoi: 'sort'; sort: RefDesignee; remise?: number; inclus?: true }
   | { quoi: 'main' }
   | { quoi: 'maitrise'; objet: ObjetTenu }
   | { quoi: 'carriere'; carriere: Designe; niveau: number }

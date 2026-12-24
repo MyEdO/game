@@ -18,6 +18,7 @@ import type { GesteDuNoyau } from './actionsDuNoyau';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { TrappingResolver } from '../engine/items';
+import { nomDuSort } from '../engine/grimoire';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 
 /** Une case pleine : son entrée, le nom de ce qu'elle porte (le sort, l'objet, l'action), le sort qu'elle lance
@@ -37,7 +38,7 @@ export interface EmplacementRapide {
  *  de sa clé, le nom du modèle, le sort qu'il lance, et le modèle que désigne une offre de cette action. */
 interface Modele {
   prefixe: string;
-  libelle: (id: string, resolveTrapping: TrappingResolver, cat: Catalogue) => string | undefined;
+  libelle: (id: string, resolveTrapping: TrappingResolver, cat: Catalogue, heros: Combatant) => string | undefined;
   sort?: (id: string) => string;
   deLOffre: (o: Offre, heros: Combatant) => string | undefined;
 }
@@ -46,7 +47,7 @@ interface Modele {
 const trappingDeLOffre = (o: Offre, heros: Combatant): string | undefined => heros.items?.find((i) => i.uid === o.args.itemUid)?.trappingId;
 
 const MODELES: Partial<Record<SelecteurDAction, Modele>> = {
-  'sorts-du-heros': { prefixe: CLE_DE_SORT, libelle: (id, _resolveTrapping, cat) => entreeDe('spells', id, cat)?.label, sort: (id) => id, deLOffre: (o) => o.args.spellId },
+  'sorts-du-heros': { prefixe: CLE_DE_SORT, libelle: (id, _resolveTrapping, cat, heros) => entreeDe('spells', id, cat) && nomDuSort(heros, id, cat), sort: (id) => id, deLOffre: (o) => o.args.spellId },
   consommables: { prefixe: CLE_D_OBJET, libelle: (id, resolveTrapping) => resolveTrapping(id)?.label, deLOffre: trappingDeLOffre },
   parchemins: {
     prefixe: CLE_DE_PARCHEMIN,
@@ -86,7 +87,7 @@ export function emplacementsRapides(etat: Jeu & Partial<CatalogueDeLaPartie>, he
     const o = offreDe(heros, offres, e, modele);
     return {
       entree: e,
-      label: modele?.libelle(modeleDeLaCase, resolveTrapping, catalogue) ?? action.label,
+      label: modele?.libelle(modeleDeLaCase, resolveTrapping, catalogue, heros) ?? action.label,
       sort: modele?.sort?.(modeleDeLaCase) ?? null,
       icon: action.icon,
       geste: o?.geste ?? null,

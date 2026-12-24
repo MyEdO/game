@@ -29482,7 +29482,8 @@
         },
         "availability": "exotique"
       }
-    ]
+    ],
+    "specsSource": "arcaneDomains"
   },
   {
     "id": "robe-de-sorcier-ordinaire",
@@ -29544,7 +29545,8 @@
           "brass": 0
         }
       }
-    ]
+    ],
+    "specsSource": "arcaneDomains"
   },
   {
     "id": "robe-de-sorcier-elaboree",
@@ -29607,7 +29609,8 @@
         },
         "enc": 3
       }
-    ]
+    ],
+    "specsSource": "arcaneDomains"
   },
   {
     "id": "baton-enchante",
@@ -43068,6 +43071,88 @@
         }
       ]
     }
+  },
+  {
+    "id": "baton-de-lileath",
+    "type": "trappings",
+    "label": "Bâton de Lileath",
+    "accord": "masculin",
+    "hands": 2,
+    "categorie": "melee",
+    "subType": {
+      "id": "armes-d-hast"
+    },
+    "enc": 2,
+    "availability": null,
+    "reach": "Longue",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 4
+    },
+    "qualities": [
+      {
+        "id": "assommante"
+      },
+      {
+        "id": "defensive"
+      },
+      {
+        "id": "magique"
+      }
+    ],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "41",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "are-qhaysh-power-stones-possible",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "2517323d403ecea0"
+        }
+      ]
+    },
+    "price": null,
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 85,
+      "note": "HEPG 41 l.35"
+    },
+    "shape": {
+      "id": "baton"
+    },
+    "rangement": {
+      "id": "dos"
+    },
+    "passive": [
+      {
+        "op": "castingNumberMod",
+        "modificateur": {
+          "delta": -1,
+          "scope": {
+            "domains": [
+              "feu",
+              "lumiere",
+              "mort",
+              "vie",
+              "cieux",
+              "metal",
+              "ombres",
+              "bete",
+              "haute-magie"
+            ]
+          },
+          "source": {
+            "book": "guide-des-hauts-elfes",
+            "page": 85
+          }
+        }
+      }
+    ]
   },
   {
     "id": "torpille-marteau-de-troll",

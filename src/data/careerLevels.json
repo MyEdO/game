@@ -28742,7 +28742,8 @@
         "id": "licence-magique"
       },
       {
-        "id": "robe-de-sorcier-fonctionnelle"
+        "id": "robe-de-sorcier-fonctionnelle",
+        "spec": "lumiere"
       }
     ],
     "characteristics": [
@@ -28808,7 +28809,8 @@
         "text": "Objet magique"
       },
       {
-        "id": "robe-de-sorcier-ordinaire"
+        "id": "robe-de-sorcier-ordinaire",
+        "spec": "lumiere"
       }
     ],
     "characteristics": [
@@ -28858,7 +28860,8 @@
     ],
     "trappings": [
       {
-        "id": "robe-de-sorcier-elaboree"
+        "id": "robe-de-sorcier-elaboree",
+        "spec": "lumiere"
       },
       {
         "label": "Bibliothèque (magique)",
@@ -29030,7 +29033,8 @@
         "id": "laboratoire-alchimique-portatif"
       },
       {
-        "id": "robe-de-sorcier-fonctionnelle"
+        "id": "robe-de-sorcier-fonctionnelle",
+        "spec": "metal"
       }
     ],
     "characteristics": [
@@ -29112,7 +29116,8 @@
         "text": "Objet magique"
       },
       {
-        "id": "robe-de-sorcier-ordinaire"
+        "id": "robe-de-sorcier-ordinaire",
+        "spec": "metal"
       }
     ],
     "characteristics": [
@@ -29161,7 +29166,8 @@
     ],
     "trappings": [
       {
-        "id": "robe-de-sorcier-elaboree"
+        "id": "robe-de-sorcier-elaboree",
+        "spec": "metal"
       },
       {
         "label": "Bibliothèque (Forgeron, Orfèvre ou Ingénieur)",
@@ -29334,7 +29340,8 @@
         "id": "licence-magique"
       },
       {
-        "id": "robe-de-sorcier-fonctionnelle"
+        "id": "robe-de-sorcier-fonctionnelle",
+        "spec": "vie"
       },
       {
         "id": "faucille",
@@ -29404,7 +29411,8 @@
         "text": "Objet magique"
       },
       {
-        "id": "robe-de-sorcier-ordinaire"
+        "id": "robe-de-sorcier-ordinaire",
+        "spec": "vie"
       }
     ],
     "characteristics": [
@@ -29453,7 +29461,8 @@
     ],
     "trappings": [
       {
-        "id": "robe-de-sorcier-elaboree"
+        "id": "robe-de-sorcier-elaboree",
+        "spec": "vie"
       },
       {
         "label": "Jardin pour retraite",
@@ -29620,7 +29629,8 @@
         "id": "licence-magique"
       },
       {
-        "id": "robe-de-sorcier-fonctionnelle"
+        "id": "robe-de-sorcier-fonctionnelle",
+        "spec": "cieux"
       },
       {
         "id": "sextant"
@@ -29702,7 +29712,8 @@
         "text": "Objet magique"
       },
       {
-        "id": "robe-de-sorcier-ordinaire"
+        "id": "robe-de-sorcier-ordinaire",
+        "spec": "cieux"
       }
     ],
     "characteristics": [
@@ -29751,7 +29762,8 @@
     ],
     "trappings": [
       {
-        "id": "robe-de-sorcier-elaboree"
+        "id": "robe-de-sorcier-elaboree",
+        "spec": "cieux"
       },
       {
         "label": "Bibliothèque (Magie)",
@@ -29912,7 +29924,8 @@
         "id": "licence-magique"
       },
       {
-        "id": "robe-de-sorcier-fonctionnelle"
+        "id": "robe-de-sorcier-fonctionnelle",
+        "spec": "mort"
       },
       {
         "id": "hallebarde",
@@ -29992,7 +30005,8 @@
         "text": "Objet magique"
       },
       {
-        "id": "robe-de-sorcier-ordinaire"
+        "id": "robe-de-sorcier-ordinaire",
+        "spec": "mort"
       }
     ],
     "characteristics": [
@@ -30041,7 +30055,8 @@
     ],
     "trappings": [
       {
-        "id": "robe-de-sorcier-elaboree"
+        "id": "robe-de-sorcier-elaboree",
+        "spec": "mort"
       },
       {
         "label": "Bibliothèque (Magie)",
@@ -30205,7 +30220,8 @@
         "id": "licence-magique"
       },
       {
-        "id": "robe-de-sorcier-fonctionnelle"
+        "id": "robe-de-sorcier-fonctionnelle",
+        "spec": "feu"
       },
       {
         "id": "clef-des-secrets",
@@ -30289,7 +30305,8 @@
         "text": "Objet magique"
       },
       {
-        "id": "robe-de-sorcier-ordinaire"
+        "id": "robe-de-sorcier-ordinaire",
+        "spec": "feu"
       }
     ],
     "characteristics": [
@@ -30338,7 +30355,8 @@
     ],
     "trappings": [
       {
-        "id": "robe-de-sorcier-elaboree"
+        "id": "robe-de-sorcier-elaboree",
+        "spec": "feu"
       },
       {
         "label": "Bibliothèque (Magie)",
@@ -30507,7 +30525,8 @@
         "id": "licence-magique"
       },
       {
-        "id": "robe-de-sorcier-fonctionnelle"
+        "id": "robe-de-sorcier-fonctionnelle",
+        "spec": "bete"
       }
     ],
     "characteristics": [
@@ -30569,7 +30588,8 @@
         "text": "Objet magique"
       },
       {
-        "id": "robe-de-sorcier-ordinaire"
+        "id": "robe-de-sorcier-ordinaire",
+        "spec": "bete"
       }
     ],
     "characteristics": [
@@ -30621,7 +30641,8 @@
         "nature": "personne"
       },
       {
-        "id": "robe-de-sorcier-elaboree"
+        "id": "robe-de-sorcier-elaboree",
+        "spec": "bete"
       },
       {
         "label": "Antre chamanique",
@@ -31036,7 +31057,8 @@
         "id": "licence-magique"
       },
       {
-        "id": "robe-de-sorcier-fonctionnelle"
+        "id": "robe-de-sorcier-fonctionnelle",
+        "spec": "ombres"
       }
     ],
     "characteristics": [
@@ -31102,7 +31124,8 @@
         "text": "Objet magique"
       },
       {
-        "id": "robe-de-sorcier-ordinaire"
+        "id": "robe-de-sorcier-ordinaire",
+        "spec": "ombres"
       }
     ],
     "characteristics": [
@@ -31152,7 +31175,8 @@
     ],
     "trappings": [
       {
-        "id": "robe-de-sorcier-elaboree"
+        "id": "robe-de-sorcier-elaboree",
+        "spec": "ombres"
       },
       {
         "label": "Bibliothèque (Magie)",
@@ -49079,7 +49103,8 @@
         "nature": "personne"
       },
       {
-        "id": "baton-enchante"
+        "id": "baton-enchante",
+        "spec": "dhar"
       },
       {
         "id": "livre",
@@ -56273,7 +56298,7 @@
           "metal",
           "ombres",
           "bete",
-          "demonologie"
+          "dhar"
         ]
       },
       {

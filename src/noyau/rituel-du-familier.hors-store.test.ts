@@ -13,7 +13,7 @@ import { bonus, effectiveChar } from '../engine/characteristics';
 import { createHero } from '../engine/character';
 import { dispellableSpellsOn } from '../engine/dispel';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { itemFromTrappingById } from '../engine/items';
+import { canauxDuDomaine, itemFromTrappingById } from '../engine/items';
 import { focusSkillFor } from '../engine/magic';
 import { estNeeEnPersonnage, type Possession } from '../engine/possession';
 import { garanti } from '../lib/garanti';
@@ -49,7 +49,7 @@ function ouvrir(o: { domaines?: string[]; chaos?: string; interlude?: boolean; s
   h.characteristics = { ...h.characteristics, intelligence: 60, 'force-mentale': 60 };
   h.skills = [
     ...h.skills.filter((s) => s.id !== 'focalisation' && s.id !== 'langue'),
-    ...[...domaines, ...(o.chaos ? ['dhar'] : [])].map((spec) => ({ id: 'focalisation', spec, characteristic: 'force-mentale' as const, advances: 35 })),
+    ...[...new Set([...domaines.flatMap((d) => canauxDuDomaine(d)), ...(o.chaos ? ['dhar'] : [])])].map((spec) => ({ id: 'focalisation', spec, characteristic: 'force-mentale' as const, advances: 35 })),
     { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 35 },
   ];
   h.talents = [
@@ -184,7 +184,7 @@ describe('les choix d’avant paiement', () => {
     lancer(b);
     choisir(b, SORTS);
     commencer(b, DESTIN);
-    expect(Object.values(aboutir(b).corps!.careerSlotChoices![SORTS])).toEqual(expect.arrayContaining([refKey('focalisation', 'demonologie'), refKey('magie-des-arcanes', 'demonologie')]));
+    expect(Object.values(aboutir(b).corps!.careerSlotChoices![SORTS])).toEqual(expect.arrayContaining([refKey('focalisation', 'dhar'), refKey('magie-des-arcanes', 'demonologie')]));
   });
 
   it('plusieurs Domaines : celui qui admet la catégorie se choisit, un seul ne se demande pas (VDM 13 l.384)', () => {
@@ -433,7 +433,7 @@ describe('la Focalisation du familier est celle que lisent les sorts de son Doma
     for (const x of c.skills.filter((s) => s.id === 'focalisation')) expect(focusSkillFor({ ...c, skills: [x] }, sort)).toBe(x);
     const slots = skillSlots(levelsForCareer(c.career!, cat), 1, cat).filter((s) => s.options.some((o) => o.optionId === 'focalisation'));
     expect(slots).toHaveLength(categorie === COMBAT ? 0 : 1);
-    const cle = refKey('focalisation', domaine);
+    const cle = refKey('focalisation', canauxDuDomaine(domaine, cat)[0]);
     const { [slots[0]?.key]: designee } = designationsFor(c, c.career!, cat);
     if (categorie === SORTS) expect([candidatsDuSlot(slots[0], cat).includes(cle), designee]).toEqual([true, cle]);
     else expect(designee).toBeUndefined();

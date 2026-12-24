@@ -3,7 +3,7 @@
 import type { FermetureDuJet, QuoiRefuse, RaisonDuRefus } from '../../engine/journal';
 import { formatImperial, formatJourImperial, MINUTES_PER_DAY } from '../../engine/clock';
 import { estActeDuCorps } from '../../engine/healing';
-import { focusWindLabel } from '../../engine/magic';
+import { ventDuDomaine } from '../../engine/magic';
 import { uniteDElan } from '../../engine/elan';
 import { formatMoney } from '../../engine/money';
 import { libelleDePsy } from '../../engine/psych/ciblage';
@@ -70,10 +70,9 @@ function cibleDeProgression(quoi: RefusDuMotif<'progressionRefusee'>['quoi'], ca
   return quoi.kind === 'caracteristique' ? CHAR_LABELS[quoi.char] : refLabel('skills', quoi.competence, undefined, cat);
 }
 
-/** Le Vent du sort que `r` empêche de focaliser, nommé ; absent d'un sort sans Vent. */
+/** Les Vents qui canaliseraient le sort que `r` empêche de focaliser, nommés ; aucun d'un sort sans Domaine. */
 function ventRefuse(r: RefusDuMotif<'noFocusSkill'>, cat: Catalogue) {
-  const sort = entreeDe('spells', r.sort.id, cat);
-  return sort && focusWindLabel(sort, cat);
+  return r.canaux?.map((d) => ventDuDomaine(d, cat)).join(', ');
 }
 
 /** La clé du texte d'un refus, seul endroit qui la compose : `refus.<motif>`, ou `refus.<motif>.<valeur>` quand une valeur

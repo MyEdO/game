@@ -770,6 +770,23 @@ export function objetDuTrapping(c: Pick<Combatant, 'items'>, trappingId: string)
   return c.items?.find((i) => i.trappingId === trappingId);
 }
 
+/** L'objet `it` se lie-t-il à un Domaine, que porte sa Spécialisation (`trappings.specsSource`) ; sans Spécialisation, il n'est
+ *  encore lié à aucun. VDM 12 l.23, l.48 */
+export function estLieAUnDomaine(it: Pick<ItemInstance, 'trappingId'>, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return entreeDe('trappings', it.trappingId, cat)?.specsSource === 'arcaneDomains';
+}
+
+/** Les Vents, en Spécialisations de Focalisation, qui canalisent le Domaine `domaine` (`domains.focalisation`), le sien à
+ *  défaut ; aucun sans Domaine. LDB 09 l.44 ; LDB 50 l.43 */
+export function canauxDuDomaine(domaine: string | undefined, cat: Catalogue = catalogueDuProcessus()): string[] {
+  return domaine === undefined ? [] : entreeDe('domains', domaine, cat)?.focalisation ?? [domaine];
+}
+
+/** L'objet lié au Domaine `lie` sert-il le Domaine `domaine` : le sien, ou un que son Vent canalise. VDM 12 l.23, l.48 ;
+ *  LDB 50 l.43 */
+export const sertLeDomaine = (lie: string, domaine: string | undefined, cat: Catalogue): boolean =>
+  lie === domaine || canauxDuDomaine(domaine, cat).includes(lie);
+
 /** Unités que compte l'objet `it` : la quantité d'un paquet, sinon une. */
 export const unitesDeLObjet = (it: Pick<ItemInstance, 'qty'>): number => it.qty ?? 1;
 

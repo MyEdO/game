@@ -451,7 +451,7 @@ export function simpleTriggeredTestStep(
     ...(ft.requireSL ? { requireSL: ft.requireSL } : {}),
     meta: { onSuccess: branches.onSuccess, onFail: branches.onFail, after, ...extraMeta, differeLaSuite: true },
     // Tag de DONNÉE (`FlowTest.menace` — Venin/lames empoisonnées : 'Poison') → l'étape offre
-    // l'auto-succès du talent Résistance (Menace) (LDB 10, verbe `jetResister('cascade')`).
+    // l'issue décidée d'office (LDB 10, verbe `jetDeciderLIssue('cascade', …)`).
     ...(ft.menace ? { menace: ft.menace } : {}),
   }, cat);
 }
@@ -534,7 +534,7 @@ export function frozenOpposedBatchStep(
   const opp = ft.opposed;
   if (!opp) throw new Error('frozenOpposedBatchStep : le FlowTest doit déclarer son opposition (`opposed`).');
   // Test tagué `menace` : la rangée batch porte le tag ELLE-MÊME (comme l'étape mono), donc le verbe
-  // `resister` (Résistance (Menace), LDB 10 l.1016-1020) s'y joue PAR RANGÉE — `FLOWS.cascadeEnBande.caps`.
+  // `deciderLIssue` (LDB 10 l.1016-1020) s'y joue PAR RANGÉE — `FLOWS.cascadeEnBande.caps`.
   const skillLabel = testSkillLabel(ft, cat) ?? 'Test';
   const participants: BatchParticipant[] = [];
   let declaree: Difficulty | undefined;

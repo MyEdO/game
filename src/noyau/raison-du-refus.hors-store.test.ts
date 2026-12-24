@@ -47,7 +47,7 @@ import { nomDuSiege, refusDAttribuerLeHeros, refusDuSiegeMJ } from './sieges';
 import { ACTION_GATES, actionGate, etatDeLaBarre, refusDeFocalisation, refusDuGeste } from './actionRegistry';
 import { nomEnVue } from './visionDuGroupe';
 import type { GesteDuNoyau } from './actionsDuNoyau';
-import { focusWindLabel, isArcaneSpell } from '../engine/magic';
+import { isArcaneSpell, ventDuDomaine } from '../engine/magic';
 import { toMoney } from '../engine/money';
 import { garanti } from '../lib/garanti';
 
@@ -648,7 +648,7 @@ describe('les verdicts d’offre du registre rendent leur raison typée', () => 
     const cat = banc.getState().catalogue;
     const sorts = collectionDuCatalogue('spells', cat);
     const mineur = garanti(sorts.find((s) => !isArcaneSpell(s)), 'mineur', 'sort hors Arcane');
-    const commun = garanti(sorts.find((s) => isArcaneSpell(s) && !focusWindLabel(s, cat)), 'commun', 'sort d’Arcane commun');
+    const commun = garanti(sorts.find((s) => isArcaneSpell(s) && s.commun), 'commun', 'sort d’Arcane commun');
     const profane = combattantDeTest(LANCEUR);
     const mage = combattantDeTest({ ...LANCEUR, skills: [FOCALISATION] });
     const vue = { label: 'Vue assombrie', skill: 'focalisation', blocked: true, roundsLeft: 3 };
@@ -677,11 +677,11 @@ describe('les verdicts d’offre du registre rendent leur raison typée', () => 
   it('la table rédige les raisons du registre, la clé de Focalisation choisie par le Vent du sort', () => {
     const cat = banc.getState().catalogue;
     const sorts = collectionDuCatalogue('spells', cat).filter((s) => isArcaneSpell(s));
-    const venteux = garanti(sorts.find((s) => focusWindLabel(s, cat)), 'venteux', 'sort d’Arcane à Vent');
-    const commun = garanti(sorts.find((s) => !focusWindLabel(s, cat)), 'commun', 'sort d’Arcane commun');
+    const venteux = garanti(sorts.find((s) => ventDuDomaine(s.domainId?.id, cat)), 'venteux', 'sort d’Arcane à Vent');
+    const commun = garanti(sorts.find((s) => s.commun), 'commun', 'sort d’Arcane commun');
     const action = garanti(collectionDuCatalogue('actions', cat)[0], 'action', 'action');
     expect([
-      humanizeRefus({ motif: 'noFocusSkill', qui: HILDA, sort: { id: venteux.id } }, cat),
+      humanizeRefus({ motif: 'noFocusSkill', qui: HILDA, sort: { id: venteux.id }, canaux: [venteux.domainId!.id] }, cat),
       humanizeRefus({ motif: 'noFocusSkill', qui: HILDA, sort: { id: commun.id } }, cat),
       humanizeRefus({ motif: 'focusBlocked', par: DAGUE }),
       humanizeRefus({ motif: 'reserveDUnAutreVent', vent: MULE }),
@@ -691,7 +691,7 @@ describe('les verdicts d’offre du registre rendent leur raison typée', () => 
       humanizeRefus({ motif: 'mouvementEntrelace', qui: HILDA }),
       humanizeRefus({ motif: 'noTrample' }),
     ]).toEqual([
-      t('refus.noFocusSkill.vent', { qui: HILDA, vent: focusWindLabel(venteux, cat)! }),
+      t('refus.noFocusSkill.vent', { qui: HILDA, vent: ventDuDomaine(venteux.domainId!.id, cat)! }),
       t('refus.noFocusSkill', { qui: HILDA }),
       t('refus.focusBlocked', { par: DAGUE }),
       t('refus.reserveDUnAutreVent', { vent: MULE }),

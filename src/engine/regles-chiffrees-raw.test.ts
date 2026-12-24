@@ -20,6 +20,7 @@ const CAT_4E: Catalogue = composer(BIBLIOTHEQUE, { regles: {} });
 const CAT_5E: Catalogue = composer(BIBLIOTHEQUE, { regles: {}, coeur: '5e' });
 
 const LIVRE: Required<TableDuCoeur> = {
+  'objet-d-un-autre-domaine': { 'domaine-non-pratique': { mod: -1, echelle: 'dr', ref: 'VDM 12 l.23' } },
   'lieu-de-l-entretien-du-navire': {
     'en-mer': { mod: -20, ref: 'MDG 15 l.302-306' },
     'chantier-specialise': { mod: 20, ref: 'MDG 15 l.302-306' },
@@ -132,6 +133,8 @@ const LIVRE: Required<TableDuCoeur> = {
 };
 
 const CRB: TableDuCoeur = {
+  /** CRB 099 l.9 */
+  'objet-d-un-autre-domaine': {},
   statut: {
     'commandement-au-dessus': { mod: 0, echelle: 'source', sens: 'avantage', ref: 'CRB 028 l.82' },
     'intimidation-or': { mod: 0, echelle: 'source', sens: 'avantage', ref: 'CRB 028 l.80' },

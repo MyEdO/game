@@ -7617,6 +7617,65 @@
     ]
   },
   {
+    "id": "objet-d-un-autre-domaine",
+    "type": "regles",
+    "label": "Objet lié à un autre Domaine",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "robes-de-sorcier",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "a255226479436f81"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 151,
+      "note": "VDM 12 l.23"
+    },
+    "rangees": [
+      {
+        "id": "domaine-non-pratique",
+        "label": "Objet lié à un Domaine non pratiqué",
+        "dr": -1,
+        "famille": "jet"
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "099",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "magical-items",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "8044634cc9d3aa6f"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 315,
+          "note": "CRB 099 l.9"
+        },
+        "rangees": []
+      }
+    ]
+  },
+  {
     "id": "repousser-les-vents",
     "type": "regles",
     "label": "Repousser les Vents",

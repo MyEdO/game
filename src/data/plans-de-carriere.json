@@ -136,7 +136,8 @@
       ],
       "4": [
         {
-          "id": "robe-de-sorcier-elaboree"
+          "id": "robe-de-sorcier-elaboree",
+          "spec": "metal"
         },
         {
           "id": "coiffe-de-mailles"
@@ -284,7 +285,8 @@
       ],
       "4": [
         {
-          "id": "robe-de-sorcier-elaboree"
+          "id": "robe-de-sorcier-elaboree",
+          "spec": "bete"
         },
         {
           "id": "jambieres-en-cuir"
@@ -707,7 +709,8 @@
       ],
       "2": [
         {
-          "id": "robe-de-sorcier-fonctionnelle"
+          "id": "robe-de-sorcier-fonctionnelle",
+          "spec": "vie"
         },
         {
           "id": "outils-professionnels-herboriste"
@@ -715,7 +718,8 @@
       ],
       "3": [
         {
-          "id": "robe-de-sorcier-ordinaire"
+          "id": "robe-de-sorcier-ordinaire",
+          "spec": "vie"
         },
         {
           "id": "cataplasme-de-guerison"
@@ -723,7 +727,8 @@
       ],
       "4": [
         {
-          "id": "robe-de-sorcier-elaboree"
+          "id": "robe-de-sorcier-elaboree",
+          "spec": "vie"
         },
         {
           "id": "livre-magie"
@@ -991,7 +996,8 @@
       ],
       "2": [
         {
-          "id": "robe-de-sorcier-fonctionnelle"
+          "id": "robe-de-sorcier-fonctionnelle",
+          "spec": "lumiere"
         },
         {
           "id": "lanterne"
@@ -999,7 +1005,8 @@
       ],
       "3": [
         {
-          "id": "robe-de-sorcier-ordinaire"
+          "id": "robe-de-sorcier-ordinaire",
+          "spec": "lumiere"
         },
         {
           "id": "arme-simple"
@@ -1007,7 +1014,8 @@
       ],
       "4": [
         {
-          "id": "robe-de-sorcier-elaboree"
+          "id": "robe-de-sorcier-elaboree",
+          "spec": "lumiere"
         },
         {
           "id": "livre-magie"
@@ -1821,12 +1829,14 @@
       ],
       "3": [
         {
-          "id": "robe-de-sorcier-ordinaire"
+          "id": "robe-de-sorcier-ordinaire",
+          "spec": "feu"
         }
       ],
       "4": [
         {
-          "id": "robe-de-sorcier-elaboree"
+          "id": "robe-de-sorcier-elaboree",
+          "spec": "feu"
         },
         {
           "id": "livre-magie"
@@ -2369,12 +2379,14 @@
       ],
       "3": [
         {
-          "id": "robe-de-sorcier-ordinaire"
+          "id": "robe-de-sorcier-ordinaire",
+          "spec": "mort"
         }
       ],
       "4": [
         {
-          "id": "robe-de-sorcier-elaboree"
+          "id": "robe-de-sorcier-elaboree",
+          "spec": "mort"
         },
         {
           "id": "livre-magie"

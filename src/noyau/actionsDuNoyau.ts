@@ -35,6 +35,8 @@ import type {
   IdDePorte,
   IdDIndice,
   IdDAmbition,
+  IdDEtapeDAmbition,
+  IdDeSorteDAmbition,
   IdDIntention,
   IdDIntimidation,
   IdDeLigneDeButin,
@@ -44,6 +46,7 @@ import type {
   IdDOffreDeCargaison,
   IdDeDepot,
   IdDeSort,
+  IdDeSortAApprendre,
   IdDePanoplie,
   IdDeCondition,
   IdDeFaveur,
@@ -251,9 +254,12 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  caché (`indiceInconnu`). */
   epinglerLIndice: (indiceId: IdDIndice, epingle: boolean) => void;
   /** Donne à `membreId`, ou au groupe sans membre, l'Ambition `ambitionId` parmi celles de son emplacement
-   *  (`emplacementsDAmbition`), à la place de celle qu'il porte, ou de `quittee` s'il en porte plusieurs ; refusé, et dit, en combat, d'une Ambition que
-   *  l'emplacement n'offre pas, ou d'une qui a avancé depuis la dernière séance. CRB 017 l.13, l.68 ; MyEdO/game#7315 */
-  fixerLAmbition: (ambitionId: IdDAmbition, membreId?: IdDeMembre, quittee?: IdDAmbition) => void;
+   *  (`emplacementsDAmbition`), sous sa sorte ou `sorteId`, à la place de celle qu'il porte, ou de `quittee` s'il en porte plusieurs ; refusé, et dit, en combat, d'une Ambition que
+   *  l'emplacement n'offre pas, ou à la place d'une qui a avancé depuis la dernière séance ou qui est tenace. CRB 017 l.13, l.68 ; HEPG 17 l.11, l.46 ; MyEdO/game#7315 */
+  fixerLAmbition: (ambitionId: IdDAmbition, membreId?: IdDeMembre, sorteId?: IdDeSorteDAmbition, quittee?: IdDAmbition) => void;
+  /** Déclare accomplie l'étape `etapeId` d'une Ambition que porte `membreId`, ou le groupe sans membre ; admis aussi en
+   *  combat, refusé, et dit, d'une étape qui n'est pas en cours ou qui ne se déclare pas (`declaree`). HEPG 18 l.11 */
+  declarerLEtape: (etapeId: IdDEtapeDAmbition, membreId?: IdDeMembre) => void;
   /** Marque VUS par son siège les indices affichés au Carnet, tels qu'affichés (`marquerVus`, #2415). */
   marquerLesIndices: (affiches: readonly IndiceAffiché[]) => void;
   /** Coop : pose (`levee`) ou retire la demande de pause du prochain début de Round (fenêtre Chance), du siège qui
@@ -363,7 +369,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Désigne GRATUITEMENT un emplacement « (Au choix) » de la carrière courante (LDB 09 l.38). */
   designerLeCreneau: (acheteurId: IdDePorteurDAvancement, slotKey: IdDeCreneau, option: RefDesignee<IdDeCompetenceOuDeTalent>) => void;
   /** Apprentissage/mémorisation d'un sort (LDB 46/10) — coût PX via engine/grimoire. */
-  acheterLeSort: (acheteurId: IdDePorteurDAvancement, spellId: IdDeSort) => void;
+  acheterLeSort: (acheteurId: IdDePorteurDAvancement, sort: IdDeSortAApprendre) => void;
   /** Après perte de la main principale, rachète 1 DR en mêlée pour 100 PX. CRB 038 l.280 */
   entrainerLaMainSecondaire: (acheteurId: IdDePorteurDAvancement) => void;
   /** Achète un composant d'incantation lié à un Sort d'Arcane/Domaine connu. LDB 46 l.113 */

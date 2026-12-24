@@ -110,6 +110,7 @@ import {
   openCastOppositionStep,
   capaciteDeCibles,
   surincantationRejugee,
+  poserLeDomaineDeFocalisation,
   applySurprise,
   rentrerDansLOrdre,
   sortirDeLOrdre,
@@ -431,12 +432,19 @@ import {
   refusDeLaForme,
   refusDeLaPose,
   refusDuCapDePoussee,
-  refusDesBlessuresContreDR,
+  refusDuDomaine,
   refusDuChoixCritique,
   refusDuChoixDeCibles,
-  refusDesOptionsDeSurincantation, refusDuPasDeSurincantation,
+  refusDesOptionsDeSurincantation,
+  refusDuPasDeSurincantation,
+  refusDesBlessuresContreDR,
 } from './fenetreDIncantation';
-import { estCapDePoussee, formesEnAttente, optionsDeSurincantationEnAttente } from './reglagesDIncantation';
+import {
+  domainesEnAttente,
+  estCapDePoussee,
+  optionsDeSurincantationEnAttente,
+  formesEnAttente,
+} from './reglagesDIncantation';
 import { optionsPrises } from '../engine/optionsDuLancement';
 import { sortDeDomaineAccessibleParTrait, sortsDisponibles } from '../engine/sortsDuPnj';
 import { canCastFromGrimoire, refusDeLireAuGrimoire } from '../engine/grimoire';
@@ -464,6 +472,7 @@ import {
   confierLaBorne,
   reprendreLePilote,
   bornerLaSequenceOuverte,
+  poserLaCourante,
 } from './cascade';
 import { ouvrirLeRituel, refusDuRituel } from './rituelFlow';
 import { abandonSequence, closeSequenceRound, pasVersLAbandon } from './sequenceCore';
@@ -3028,6 +3037,11 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         // Les options d'une forme (ses Traits facultatifs) tombent avec elle.
         set({ pendingCast: { ...pc, formeChoisie: forme, ...((pc.formeChoisie ?? formesEnAttente(get())[0]?.id) === forme ? {} : { optionsDeSurincantation: undefined }) } });
       },
+      domaine: (id) => {
+        if (refuseSi(get, set, (s) => refusDuDomaine(s, id))) return;
+        const pc = garanti(get().pendingCast, 'pendingCast', 'Domaine du lancement');
+        set({ pendingCast: { ...pc, domaine: id } });
+      },
       choixDeCibles: (id) => {
         if (refuseSi(get, set, (s) => refusDuChoixDeCibles(s, id))) return;
         const pc = garanti(get().pendingCast, 'pendingCast', 'choix des cibles du sort');
@@ -3126,6 +3140,12 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         if (e?.id === id && e.chosen === cle) validerLEtape(get, set);
       },
       participants: (ids, pid) => poserLesParticipants(get, set, ids, garanti(pid, 'cascade', 'étape du Test de groupe')),
+      domaine: (id, pid) => {
+        const pc = get().pendingCascade;
+        if (pc?.participants[pc.cursor]?.id !== pid) return;
+        if (domainesEnAttente(get()).some((d) => d.id === id)) poserLeDomaineDeFocalisation(get, set, id);
+        else refuserGeste(get, set, { motif: 'domaineNonOffert' });
+      },
       voie: (voie, pid) => poserLaVoie(get, set, voie, garanti(pid, 'cascade', 'étape du Test de groupe')),
       // L'étape courante de la manœuvre reconstruite à l'Avantage dépensé, de 1 au dépensable : sa ligne lit le reste. LDB 85 l.290
       avantage: (n, pid) => {
@@ -3136,7 +3156,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         const avantage = Math.max(1, Math.min(n, spendableAdvantage(get().battle, attaquant)));
         const { attaque, cible } = e.meta ?? {};
         const etape = etapeDeManoeuvre(get, attaquant, { attaque: String(attaque), ...(cible ? { cible: String(cible) } : {}), avantage }, e.id);
-        if (etape) set({ pendingCascade: { ...pc, participants: pc.participants.map((x, k) => (k === pc.cursor ? etape : x)) } });
+        if (etape) poserLaCourante(get, set, etape);
       },
     },
     desengagement: {

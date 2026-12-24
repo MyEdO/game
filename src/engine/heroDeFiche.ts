@@ -48,6 +48,8 @@ export interface FicheDeHeros {
   trappings: readonly ((Pick<ObjetDeCatalogue, 'id' | 'spec' | 'qualities'> | { text: string }) & { qte: number })[];
   /** Tous les sorts de la fiche, Bénédictions comprises. */
   spells: readonly string[];
+  /** Les Domaines sous lesquels il les retient (`Combatant.sortsParDomaine`). HEPG 35 l.27 */
+  sortsParDomaine?: Combatant['sortsParDomaine'];
   fate: number;
   resilience: number;
   /** Absente : un PNJ créé façon PJ, qui n'en gagne ni n'en dépense. */
@@ -178,6 +180,7 @@ export function heroDeFiche(fiche: FicheDeHeros, idNeuf: FabriqueDId, cat: Catal
     careerSlotChoices: designationsDeLaFiche(fiche, cat),
     reserves: { fate: fiche.fate, resilience: fiche.resilience },
     spells: fiche.spells,
+    ...(fiche.sortsParDomaine ? { sortsParDomaine: fiche.sortsParDomaine } : {}),
     xp: fiche.xp ?? 0,
     details: fiche.details,
     motivation: fiche.motivation,

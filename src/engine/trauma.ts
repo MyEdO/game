@@ -1195,9 +1195,10 @@ function qualitesPorteesMods(c: Combatant, cat: Catalogue): PassiveMod[] {
  * (via les helpers ci-dessous), filtré par type d'op. Gating UNIFORME par `kind` (table `PASSIVE_CANCELLERS`) :
  *  - séquelle : `kind` dérivé du type d'op (`traumaOpKind`) ;
  *  - sort (ActiveEffect) : kind `magique` (expire, non annulable).
+ * `domaine` : celui du lancement jugé, que prend un objet lié sans Domaine nommé (`argumentDeLObjet`).
  * Le charMod de SORT reste lu par effectiveChar (e.characteristic/e.bonus) → non émis ici (pas de double comptage).
  */
-export function passiveMods(c: Combatant, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
+export function passiveMods(c: Combatant, cat: Catalogue = catalogueDuProcessus(), domaine?: string): PassiveMod[] {
   const out: PassiveMod[] = [];
   out.push(...traumaPassiveMods(c, cat));
   // LDB 20 l.157-159 ; LDB 18 l.340, l.342
@@ -1249,7 +1250,7 @@ export function passiveMods(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   // (skillMod des Bésicles…) émis kind 'intrinseque' — comme les mutations. Les objets RANGÉS (inside) ne
   // comptent pas (ni equipped ni tenus). Lu par `skillModSum` → `testValue`.
   for (const { objet, src, ops } of passifsDeFicheDesObjets(c)) {
-    const instance = argumentDeLObjet(objet, entreeDe('trappings', src.id, cat), cat, c);
+    const instance = argumentDeLObjet(objet, entreeDe('trappings', src.id, cat), cat, c, domaine);
     for (const gabarit of ops) {
       const op = opAvecLArgument(gabarit, instance);
       if (op) out.push({ op, kind: 'intrinseque', src: { category: 'trappings', id: src.id }, label: objet.label });
