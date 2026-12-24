@@ -339,7 +339,7 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 97
+      "page": 98
     },
     "descRef": {
       "book": "mer-des-griffes",
@@ -411,9 +411,30 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 97
+      "page": 98
     },
-    "desc": "Le Blindage ne peut être installé que sur des chantiers navals spécialisés et nécessite les compétences de forgerons et de constructeurs de navires experts en la matière. Ajouter le blindage prend deux semaines pour les navires Petits à Moyens et un mois pour les navires plus grands que Moyens.\n\nLe blindage d'un vaisseau fonctionne à peu près comme l'armure d'un personnage. Les Dégâts des coups qui touchent la Coque sont réduits d'un nombre de points égal aux PA, puis d'un nombre de points égal au BE. Contrairement à une armure personnelle, le Blindage d'un navire ne peut pas être sacrifié pour éviter les Blessures Critiques.\n\n**Fer :** la Coque bénéficie de 2 PA ; si le vaisseau devient Sali (voir page 105), les plaques de fer rouillent au point de devenir inutiles et les PA sont retirés."
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "blindage",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "68fffab65d300eb1"
+        },
+        {
+          "kind": "blocs",
+          "sec": "blindage",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "22865430866f2c25"
+        }
+      ]
+    }
   },
   {
     "id": "cabine-de-luxe",
@@ -1809,5 +1830,37 @@
       ]
     },
     "maison": "Le livre donne un prix et un poids aux Tailles Minuscule à Très petite, puis Moyenne à Grande, puis Énorme à Monstrueuse : la Taille Petite n’y figure pas. Elle suit la première tranche, le balancier stabilisant les petites embarcations (SWC 03 l.1152-1154)."
+  },
+  {
+    "id": "a-demi-reel",
+    "type": "naval-traits",
+    "label": "À demi réel",
+    "icon": "objet/bouclier",
+    "kind": "trait",
+    "sauvegarde": {
+      "faces": 10,
+      "sens": "auPlus",
+      "indice": 6,
+      "contre": "nonMagique"
+    },
+    "source": {
+      "book": "skeleton-crew",
+      "page": 21,
+      "note": "SKC 23 l.33"
+    },
+    "descRef": {
+      "book": "skeleton-crew",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "the-shadewraith",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "08847bf2447dc4a7"
+        }
+      ]
+    }
   }
 ]

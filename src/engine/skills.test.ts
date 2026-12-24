@@ -8,10 +8,11 @@ import {
   type OptionsDuGroupe,
   skillBaseValue,
   possesses,
+  actorHasSkill,
+  hasSkillAdvance,
 } from './skills';
 import { candidatsDuGroupe } from './testDeGroupe';
 import { Combatant, SkillInstance } from './types';
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -87,7 +88,7 @@ describe('skills — testValue / candidatsDuGroupe / skillCharKeyById', () => {
   });
   // (escamotage : compétence avancée Dex SANS gate d'outil — le −10 « sans outils de crochetage »
   //  de Crochetage (SkillData.tool, LDB 09 l.168) est testé à part dans item-skill-bonus.test.)
-  it('testValue transmet `sense` à traumaSkillPenalty — Surdité restreinte aux Tests auditifs (LDB 18)', () => {
+  it('testValue transmet `sense` à skillModSum — Surdité restreinte aux Tests auditifs (LDB 18)', () => {
     const deaf = (): Combatant => ({
       ...mk({ initiative: 40 }),
       traumas: [{ label: 'Surdité', traumaId: 'surdite', location: 'tete', ops: [{ op: 'skillMod', skill: { id: 'perception' }, mod: -20, sense: 'ouie' }] }],
@@ -206,11 +207,24 @@ describe('Spécialisation de Voile du navire (LDB 09 l.30, l.571 ; MDG 13 l.18)'
     expect(possesses(sansAugmentation, { id: 'voile', spec: 'chaland' }, cat)).toBe(false);
   });
 
-  it('la Spécialisation à part ne s’essaie qu’augmentée, et n’ouvre pas ses sœurs (DPG 21 l.33)', () => {
-    const livre = catalogueDuProcessus();
-    const pilote = marin([{ id: 'voile', spec: 'aeronef', advances: 10 }]);
-    const tente = (c: Combatant, spec: string) => possesses(c, { id: 'voile', spec }, livre);
-    expect([tente(pilote, 'aeronef'), tente(pilote, 'caravelle'), tente(caravelle, 'aeronef'), tente(caravelle, 'chaland')]).toEqual([true, false, false, true]);
+  it('une Spécialisation isolée n’ouvre pas ses sœurs, qui ne l’ouvrent pas (DPG 21 l.31-33)', () => {
+    const AERONEF = { id: 'voile', spec: 'aeronef' };
+    const CHALAND = { id: 'voile', spec: 'chaland' };
+    const aeronaute = marin([{ ...AERONEF, advances: 20 }]);
+    const tenues = (c: Combatant) => [AERONEF, CHALAND, { id: 'voile' }].map((ref) => possesses(c, ref, cat));
+    expect(tenues(aeronaute)).toEqual([true, false, false]);
+    expect(tenues(caravelle)).toEqual([false, true, true]);
+    expect(tenues(marin([{ ...AERONEF, advances: 20 }, { id: 'voile', spec: 'caravelle', advances: 5 }]))).toEqual([true, true, true]);
+    const deBase = { ...marin([]), activeEffects: [{ label: 'effet', bonus: 0, duration: { scale: 'permanent' }, passive: [{ op: 'competenceDeBase', skill: { id: 'voile' } }] }] } as unknown as Combatant;
+    expect(tenues(deBase)).toEqual([false, true, true]);
+  });
+
+  it('une référence sans Spécialisation ne lit ni les Augmentations ni la présence d’une isolée (DPG 21 l.31-33)', () => {
+    const aeronaute = marin([{ id: 'voile', spec: 'aeronef', advances: 20 }]);
+    const VOILE = { id: 'voile' };
+    expect([skillBaseValue(aeronaute, { skill: VOILE }, cat), testValue(aeronaute, { skill: VOILE }, undefined, cat)]).toEqual([40, 40]);
+    expect([actorHasSkill(aeronaute, VOILE, cat), hasSkillAdvance(aeronaute, VOILE, cat)]).toEqual([false, false]);
+    expect([actorHasSkill(caravelle, VOILE, cat), hasSkillAdvance(caravelle, VOILE, cat)]).toEqual([true, true]);
   });
 
   it('le barreur se choisit sur la Spécialisation du navire, sans Soutien de la sœur (LDB 12 l.195)', () => {

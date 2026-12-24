@@ -25,7 +25,7 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { EtatDeJeu, Jeu } from './etat';
 import { auContact, heroDuDuel } from './combatDeTest.testkit';
 import { computeMoveReach, computeRunReach } from './combatFlow';
-import { mountMovement, mountUp, mouvementDeMarche, mouvementDeCourse } from './mount';
+import { mountMovement, mountUp, metresDuMouvement, mouvementDeMarche, mouvementDeCourse } from './mount';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { testScene } from '../scenes/test-fixture';
 import { refusVerrouDAction, poserLEtat, projeterLesEtats } from '../engine/conditions';
@@ -122,7 +122,7 @@ describe('Course (LDB 15 l.41) : « la distance couverte vient en plus de celle 
       expect(actionGate('course', contexte(partie))).toEqual({ ok: true });
       const zone = computeRunReach(lire(partie));
       const mpt = sceneMetresPerTile(partie.etat().scene);
-      const plafond = distanceDeCourse(mouvementDeMarche(b0, H), mouvementDeCourse(b0, H), 0, mpt) - (b0.movementUsed ?? 0);
+      const plafond = distanceDeCourse(metresDuMouvement(b0, H), mouvementDeCourse(b0, H), 1, 0, mpt) - (b0.movementUsed ?? 0);
       expect(zone.size, 'aucune zone de Course après la Marche').toBeGreaterThan(0);
       expect(Math.max(...zone.values())).toBeLessThanOrEqual(plafond);
       courir(partie, laPlusLointaine(zone, computeMoveReach(lire(partie))));
@@ -133,7 +133,7 @@ describe('Course (LDB 15 l.41) : « la distance couverte vient en plus de celle 
       envoyer(partie, 'jetValider', 'cascade');
       const b = partie.etat().battle!;
       expect(b.acted).toBe(true);
-      expect(b.runBudget).toBe(Math.max(mountMovement(b, H, mpt), distanceDeCourse(mouvementDeMarche(b, H), mouvementDeCourse(b, H), dr, mpt)));
+      expect(b.runBudget).toBe(Math.max(mountMovement(b, H, mpt), distanceDeCourse(metresDuMouvement(b, H), mouvementDeCourse(b, H), 1, dr, mpt)));
       expect(b.movementUsed).toBeLessThanOrEqual(b.runBudget!);
     } finally {
       partie.fermer();
@@ -205,8 +205,8 @@ describe('Course : un seul verdict pour l’offre, le geste et la zone (`refusDe
       envoyer(partie, 'jetForcerLaReussite', 'cascade', etapeDeCourse(partie)!.id);
       const dr = etapeDeCourse(partie)!.result!.sl;
       envoyer(partie, 'jetValider', 'cascade');
-      // LDB 15 l.41 : Marche 2·7 m + Course 4·(7 + 1) m + DR.
-      expect(partie.etat().battle!.runBudget).toBe(Math.floor((2 * 7 + 4 * 8 + dr) / sceneMetresPerTile(partie.etat().scene)));
+      // LDB 15 l.41 : Marche 2·7 m + Course 4·(7 + 1) m, × 1,5 à la Foulée du cheval (LDB 85 l.146), + DR.
+      expect(partie.etat().battle!.runBudget).toBe(Math.floor((2 * 7 + 4 * 8 * 1.5 + dr) / sceneMetresPerTile(partie.etat().scene)));
     } finally {
       partie.fermer();
     }

@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { poserLaCarriere } from '../engine/advancement';
 import { createHero } from '../engine/character';
-import { makeRNG } from '../engine/dice';
+import { makeRNG, rollDice } from '../engine/dice';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, recevoirLObjet } from '../engine/items';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -11,8 +11,10 @@ import { actorStatus } from '../engine/social';
 import type { Combatant } from '../engine/types';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { avecLaPosition } from './compagnies';
+import { prendreLeGain } from './gainDesRevenus';
 import { gestesDeLObjet } from './gestesDeLObjet';
-import { gainDesRevenus } from './verdictsDInterlude';
+import { DEUX_JETS } from './rollSeam';
+import { deDuGain, gainAuTotal, revenusAPrendre } from './verdictsDInterlude';
 
 const cat = catalogueDuBanc();
 const heros = (careerId: string, speciesId = 'nains'): Combatant => createHero({ idNeuf: idsDeTest, speciesId, careerId, label: 'H', seed: 5, id: 'h' }, cat);
@@ -74,7 +76,9 @@ describe('Le Talent Criminel (LDB 10 l.287-300 ; DPG 20 l.53)', () => {
       worldMap: { id: 'w', label: 'W', routes: [], places: [{ id: KARAK, label: 'Karak', pos: { x: 0, y: 0 }, scene: { id: KARAK }, services: [], tenant: { faction: { id: 'royaumes-nains' } } }] },
       ...avecLaPosition(s, { lieu: KARAK }),
     }));
-    return gainDesRevenus(banc.getState(), h, part, makeRNG(3)).brass;
+    const { gain: duStatut, illegaux } = revenusAPrendre(banc.getState(), h, part);
+    const rng = makeRNG(3);
+    return [duStatut, ...illegaux].reduce((n, g) => { const de = deDuGain(g); return n + gainAuTotal(h, g, cat, de && rollDice(de, rng)); }, 0);
   };
 
   it('au quatrième Niveau, une couronne de plus par fois où il est pris, à la part du Test', () => {
@@ -87,6 +91,16 @@ describe('Le Talent Criminel (LDB 10 l.287-300 ; DPG 20 l.53)', () => {
     const enPlus = gain(criminel(1, 'nains', 1)) - gain(criminel(0, 'nains', 1));
     expect(enPlus).toBeGreaterThanOrEqual(2);
     expect(enPlus).toBeLessThanOrEqual(20);
+  });
+
+  it('ses dés tombent en une étape à part, que « tirer deux fois » ne double pas (Salzenmund 71 l.95)', () => {
+    const h = criminel(2, 'nains', 1);
+    const banc = ouvrirLeBanc({ catalogue: cat, etat: { party: [h] } });
+    const { gain: duStatut, illegaux } = revenusAPrendre(banc.getState(), h, 100);
+    expect(illegaux.map((g) => [g.de.n, g.de.sides, g.unite])).toEqual([[4, 10, 'brass']]);
+    const etapes: { kind: string }[] = [];
+    prendreLeGain(banc.getState, banc.setState, h, { gain: { ...duStatut, de: { n: 1, sides: 10 } }, deuxFois: true, illegaux }, 'bourse', (e) => etapes.push(e));
+    expect(etapes.map((e) => e.kind)).toEqual([DEUX_JETS, 'gainDesRevenus']);
   });
 
   it('sous la règle, un Nain n’en tire rien au karak ; ailleurs, sans elle, ou pour un Humain, si', () => {

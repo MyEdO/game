@@ -12,7 +12,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
- * #619 Lot A — le maquignon vend des MONTURES/VÉHICULES (`unitIds`, `computeFreshStockLines`) : acheter
+ * #619 Lot A — le maquignon vend des MONTURES/VÉHICULES (`unitIds`, `tirerLeReassort`) : acheter
  * une unité crée une POSSESSION (`ajouterLaPossession`) au lieu d'un objet de sac, la bourse paie le prix
  * `purchase` de `creatures.json` (pas le barème trapping).
  * #760 — l'achat d'une unité entre dans l'écran de RÉPARTITION (comme un objet de sac) : le

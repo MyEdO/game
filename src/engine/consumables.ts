@@ -44,7 +44,7 @@ export interface UsageDeConsommable {
   preparation?: PreparationId;
   consumable: Flow;
   consumableDuration?: ConsumableDuration;
-  dose?: PeriodeDeDose;
+  dose?: RegimeDeDose;
 }
 
 type FicheDeConsommable = Pick<TrappingData, 'gibier' | 'consumable' | 'consumableDuration' | 'dose' | 'preparation' | 'preparations'>;
@@ -143,7 +143,11 @@ const preparationsDe = (t: FicheDeConsommable | undefined): PreparationId[] =>
 /** Période d'une Dose (`TrappingData.dose`). LDB 72 l.22-30 ; #4839 */
 export type PeriodeDeDose = 'rencontre' | 'jour' | 'blessureCritique';
 
-type PorteurDeDoses = Pick<Combatant, 'dosesDeRencontre' | 'marquesDeDose' | 'critEntriesSuffered'>;
+/** Le régime de Dose d'un usage : sa période, ou `comptee`, sans limite, au compte tenu du jour (`Combatant.dosesDuJour`).
+ *  MSRC 04 l.148, l.171, l.241 */
+export type RegimeDeDose = PeriodeDeDose | 'comptee';
+
+type PorteurDeDoses = Pick<Combatant, 'dosesDeRencontre' | 'marquesDeDose' | 'dosesDuJour' | 'critEntriesSuffered'>;
 
 /** Marque de la période en cours d'une Dose datée : le jour de jeu, ou le compte des Blessures Critiques subies. */
 function marqueDeDose(periode: Exclude<PeriodeDeDose, 'rencontre'>, c: PorteurDeDoses, jour: number): number {
@@ -204,6 +208,11 @@ export function epuiserUneDose(item: Pick<ItemInstance, 'trappingId' | 'dosesPri
   return prises >= doses;
 }
 
+/** Compte sur `c` une dose de plus de l'objet `id` ce jour. MSRC 04 l.148, l.171, l.241 */
+export function compterLaDose(c: PorteurDeDoses, id: string): void {
+  c.dosesDuJour = { ...c.dosesDuJour, [id]: (c.dosesDuJour?.[id] ?? 0) + 1 };
+}
+
 /** Flow jouable de l'usage `vise` (`usageDeLObjet`), issu de la fiche courante de l'objet et paramétré par sa spécialisation
  *  (`argumentDeLObjet`) : son sujet en argument, la Difficulté que ce sujet lui fixe (`sujetDeLObjet`). #2967 ; CRB 097 l.37 ;
  *  CRB 039 l.207-215 */
@@ -228,7 +237,7 @@ export function consommableDe(
 
 /** Les ops qui soignent aussitôt qui les reçoit. */
 const OPS_CURATIVES: ReadonlySet<GameOp['op']> = new Set<GameOp['op']>([
-  'heal', 'removeCondition', 'aideMedicale', 'preventInfection', 'cureDisease', 'reduceDiseaseDays', 'suppressSymptom', 'leverLEffetDurable',
+  'heal', 'removeCondition', 'aideMedicale', 'preventInfection', 'cureDisease', 'reduceDiseaseDays', 'suppressSymptom', 'attenuateSymptom', 'remedeDeMaladie', 'leverLEffetDurable',
 ]);
 
 /** Les usages de la fiche `t` qu'un soigneur administre à un patient, dans l'ordre de la fiche : ceux qui portent une op

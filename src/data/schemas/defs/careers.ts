@@ -19,7 +19,7 @@ import {
 import { levelsForCareer, premierNiveau } from '../catalogue/porteurs';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 import { mutationALEntreeDeNiveauSchema } from '../grammaire/avancement';
-import { coeurSchema } from '../grammaire/valeurs';
+import { coeurSchema, seuilsDesDomainesSchema } from '../grammaire/valeurs';
 import { sceneFlowSchema } from '../defs-scenes/effets';
 
 export const file = 'careers.json';
@@ -66,6 +66,10 @@ const doc = document(
     /** Ce qui suit les Revenus que le héros tire de sa carrière, joué l'Activité dépensée (`appliquerLActivite`).
      *  DSLF 099 l.23-41 */
     suiteDesRevenus: sceneFlowSchema.optional(),
+    /** HEPG 35 l.23 */
+    seuilsDesDomaines: seuilsDesDomainesSchema.optional(),
+    /** CRB 021 l.460 */
+    mendicite: z.literal(true).optional(),
     /** DSLF 094 l.7 */
     enGeole: z.literal(true).optional(),
   },
@@ -97,6 +101,8 @@ const doc = document(
     },
     avantLesRevenus: { label: 'Avant les Revenus', hint: 'Présent : ce que joue le héros avant de prendre ses Revenus de cette carrière, et qui pèse sur eux' },
     suiteDesRevenus: { label: 'Suite des Revenus', hint: 'Présent : ce que joue le héros après avoir pris ses Revenus de cette carrière' },
+    seuilsDesDomaines: { label: 'Seuils d’un Domaine de plus', hint: 'Présents : ce que le dernier Domaine tenu exige avant un autre, à la place des seuils de l’espèce' },
+    mendicite: { label: 'Vit de mendicité', hint: 'Présente : le Test de gain de cette carrière se passe en mendiant' },
     enGeole: { label: 'Pratiquée en prison', hint: 'Présente : un détenu peut prendre cette carrière, et trouver parmi ses codétenus un tuteur pour ses Compétences et ses Talents' },
   },
   {

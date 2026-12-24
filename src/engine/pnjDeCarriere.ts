@@ -271,5 +271,5 @@ export function argentDuPnj(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   if (toBrass(bourseOf(c)) > 0) return;
   const bourse = ensureBourseInstance(c, () => `${c.id}-bourse`, cat);
   const { tier, standing } = actorStatus(c, cat);
-  if (bourse) bourse.money = statusIncome(tier, standing, makeRNG(hashSeed(`argent:${c.id}`)));
+  if (bourse) bourse.money = statusIncome(tier, standing, (de) => rollDice(de, makeRNG(hashSeed(`argent:${c.id}`))));
 }

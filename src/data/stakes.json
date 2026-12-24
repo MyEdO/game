@@ -1201,7 +1201,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 131,
-      "note": "MDG 15 l.144-145"
+      "note": "MDG 15 l.139"
     }
   },
   {
@@ -1796,7 +1796,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 132,
-      "note": "MDG 15 l.197-198 (albatros, −2d10/−1d10) et l.230-232 (feu bleu, +2d10/+1d10)"
+      "note": "MDG 15 l.157 (albatros, −2d10/−1d10) et l.173 (feu bleu, +2d10/+1d10)"
     }
   },
   {
@@ -1813,7 +1813,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 133,
-      "note": "MDG 15 l.258"
+      "note": "MDG 15 l.257"
     }
   },
   {
@@ -1830,7 +1830,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 133,
-      "note": "MDG 15 l.259"
+      "note": "MDG 15 l.258"
     }
   },
   {
@@ -1932,7 +1932,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 130,
-      "note": "MDG 15 l.89 (règle) ; tableau l.132-189"
+      "note": "MDG 15 l.89 (règle) ; tableau l.132-154"
     }
   },
   {
@@ -1949,7 +1949,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 130,
-      "note": "MDG 15 l.129 (règle) ; tableau l.239-263"
+      "note": "MDG 15 l.129 (règle) ; tableau l.239-262"
     }
   },
   {
@@ -2086,6 +2086,23 @@
       "book": "livre-de-base",
       "page": 165,
       "note": "LDB 15 l.45-49"
+    }
+  },
+  {
+    "id": "desengagement-poursuivre",
+    "type": "stakes",
+    "label": "Désengagement — poursuivre",
+    "cascade": "flux",
+    "template": "Réussite : vous quittez tous vos autres adversaires et faites un Mouvement vers celui qui s’est désengagé. Échec : vous restez sur place.",
+    "form": "descripteur",
+    "rule": {
+      "id": "desengagement",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 124,
+      "note": "CRB 021 l.510"
     }
   },
   {
@@ -2374,7 +2391,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 116,
-      "note": "MDG 13 l.641-643 ; MDG 15 l.255"
+      "note": "MDG 13 l.641-643 ; MDG 15 l.254"
     }
   },
   {
@@ -2392,6 +2409,159 @@
       "book": "mer-des-griffes",
       "page": 99,
       "note": "Panne de Vapeur, MDG 12 l.324-349"
+    }
+  },
+  {
+    "id": "vol-vent-force",
+    "type": "stakes",
+    "label": "Force du vent",
+    "cascade": "voyage",
+    "template": "Fixe la vitesse de l’appareil et décide s’il peut décoller.",
+    "form": "descripteur",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 37,
+      "note": "EER 014 l.13"
+    },
+    "rule": {
+      "id": "vent-fluvial",
+      "type": "regle"
+    }
+  },
+  {
+    "id": "vol-vent-direction",
+    "type": "stakes",
+    "label": "Direction du vent",
+    "cascade": "voyage",
+    "template": "Arrière, le vent pousse ; contraire, il freine ; de côté, il demande un louvoyage.",
+    "form": "descripteur",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 37,
+      "note": "EER 014 l.13"
+    },
+    "rule": {
+      "id": "vent-fluvial",
+      "type": "regle"
+    }
+  },
+  {
+    "id": "vol-revue-du-vent",
+    "type": "stakes",
+    "label": "Revue du vent",
+    "cascade": "voyage",
+    "template": "Le vent tient, ou change d’un cran.",
+    "form": "descripteur",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 28,
+      "note": "MSRC 07 l.21"
+    },
+    "rule": {
+      "id": "vent-fluvial",
+      "type": "regle"
+    }
+  },
+  {
+    "id": "vol-guet",
+    "type": "stakes",
+    "label": "Guet du ciel",
+    "cascade": "voyage",
+    "template": "Réussi : si la tempête se lève, l’appareil peut se poser avant qu’elle ne le touche.",
+    "form": "descripteur",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 37,
+      "note": "EER 014 l.13"
+    },
+    "rule": {
+      "id": "perception",
+      "type": "skill"
+    }
+  },
+  {
+    "id": "vol-decollage",
+    "type": "stakes",
+    "label": "Décollage",
+    "cascade": "voyage",
+    "template": "Échec ou DR négatif : une heure perdue par DR d’échec ; Échec stupéfiant : la coque est abîmée.",
+    "form": "descripteur",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 80,
+      "note": "DPG 21 l.31"
+    },
+    "rule": {
+      "id": "voile",
+      "type": "skill"
+    }
+  },
+  {
+    "id": "vol-atterrissage",
+    "type": "stakes",
+    "label": "Atterrissage",
+    "cascade": "voyage",
+    "template": "Échec ou DR négatif : une heure perdue par DR d’échec ; Échec stupéfiant : la coque est abîmée.",
+    "form": "descripteur",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 80,
+      "note": "DPG 21 l.31"
+    },
+    "rule": {
+      "id": "voile",
+      "type": "skill"
+    }
+  },
+  {
+    "id": "vol-atterrissage-dans-la-tempete",
+    "type": "stakes",
+    "label": "Atterrissage dans la tempête",
+    "cascade": "voyage",
+    "template": "Échec ou DR négatif : l’appareil reste en vol et doit tenir l’air.",
+    "form": "descripteur",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 37,
+      "note": "EER 014 l.29"
+    },
+    "rule": {
+      "id": "voile",
+      "type": "skill"
+    }
+  },
+  {
+    "id": "vol-louvoyage",
+    "type": "stakes",
+    "label": "Louvoyage en vol",
+    "cascade": "voyage",
+    "template": "Réussi : +{pourcentageDuVent} % de vitesse ; échec ou DR négatif : +0 %.",
+    "form": "descripteur",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 37,
+      "note": "EER 014 l.28"
+    },
+    "rule": {
+      "id": "navigation-louvoyage",
+      "type": "regle"
+    }
+  },
+  {
+    "id": "vol-tenir-l-air",
+    "type": "stakes",
+    "label": "Tenir l’air",
+    "cascade": "voyage",
+    "template": "Échec ou DR négatif : l’appareil perd de l’altitude.",
+    "form": "descripteur",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 37,
+      "note": "EER 014 l.29"
+    },
+    "rule": {
+      "id": "voile",
+      "type": "skill"
     }
   },
   {
@@ -2477,6 +2647,23 @@
       "book": "livre-de-base",
       "page": 133,
       "note": "LDB 10 l.103"
+    }
+  },
+  {
+    "id": "impact-differe-test",
+    "type": "stakes",
+    "label": "Guider l’impact d’un sort",
+    "cascade": "flux",
+    "template": "Réussi : le lanceur déplace l’impact, d’autant plus loin que son DR est haut ; raté : l’impact dévie au hasard, d’autant plus loin que son DR est bas.",
+    "form": "descripteur",
+    "rule": {
+      "id": "comete-de-cassandora",
+      "type": "spell"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 247,
+      "note": "LDB 48 l.147-149"
     }
   },
   {
@@ -2575,6 +2762,23 @@
       "book": "livre-de-base",
       "page": 134,
       "note": "LDB 10 l.184"
+    }
+  },
+  {
+    "id": "chirurgie-extraction",
+    "type": "stakes",
+    "label": "Extraction d’un corps étranger — une passe",
+    "cascade": "flux",
+    "template": "Test étendu de Guérison : le DR cumule vers {drCible}, une demi-heure par passe, sans aucun dégât pour le patient. Cible atteinte : le corps étranger est retiré. Arrêter : le cumul est perdu.",
+    "form": "descripteur",
+    "rule": {
+      "id": "chirurgie",
+      "type": "talent"
+    },
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 96,
+      "note": "RM 31 l.33"
     }
   },
   {
@@ -3023,6 +3227,23 @@
       "book": "livre-de-base",
       "page": 85,
       "note": "LDB 85"
+    }
+  },
+  {
+    "id": "esquive-du-jet",
+    "type": "stakes",
+    "label": "Esquive d’un jet",
+    "cascade": "combat",
+    "template": "Test opposé d’Esquive contre le tir — vous l’emportez : le jet vous manque. Le tireur l’emporte : le jet vous touche, d’autant plus fort que sa marge de DR est grande.",
+    "form": "descripteur",
+    "rule": {
+      "id": "esquive",
+      "type": "skill"
+    },
+    "source": {
+      "book": "emperors-wrath",
+      "page": 25,
+      "note": "EW 19 l.66"
     }
   },
   {
@@ -3657,7 +3878,22 @@
       "book": "livre-de-base",
       "page": 166,
       "note": "LDB 15 l.76 (Saut), l.80-84 (Chute)"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "label": "Saut",
+        "template": "Réussite, au DR que demande la distance : le gouffre est franchi. Sinon, vous manquez le bord et tombez — {metres} m de chute, 3 Dégâts par mètre, réduits par le seul Bonus d’Endurance (PA ignorés) ; si les Blessures perdues le dépassent, un Test de Résistance raté vous met À Terre, avec un Coup critique à la jambe.",
+        "form": "descripteur",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 156,
+          "note": "CRB 032 l.21, l.39 (Saut) ; CRB 037 l.45 (Chute)"
+        }
+      }
+    ]
   },
   {
     "id": "embuscade-reperer",
@@ -3719,6 +3955,37 @@
       "book": "livre-de-base",
       "page": 237,
       "note": "LDB 46 l.144"
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "template": "Réussite : votre concentration tient, la réserve de DR reste acquise. Échec : vous perdez 1d10 DR de votre réserve et vous subissez une Incantation Imparfaite Mineure, +10 au jet par DR perdu.",
+        "form": "descripteur",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 236,
+          "note": "CRB 070 l.65"
+        }
+      }
+    ]
+  },
+  {
+    "id": "focalisation-gardee",
+    "type": "stakes",
+    "label": "Focalisation suspendue",
+    "cascade": "combat",
+    "template": "Réussite : vous gardez la réserve de DR de votre Focalisation. Échec : elle est perdue.",
+    "form": "descripteur",
+    "rule": {
+      "id": "garde-de-la-focalisation",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 236,
+      "note": "CRB 070 l.59"
     }
   },
   {
@@ -4336,6 +4603,20 @@
       "book": "ennemi-dans-l-ombre",
       "page": 144,
       "note": "EDO 11 l.17-21"
+    }
+  },
+  {
+    "id": "intrigue",
+    "type": "stakes",
+    "label": "Intrigue",
+    "cascade": "flux",
+    "template": "Le DR final dit comment la cible reçoit l’acte : ce qu’elle en pense, ce que l’intrigant apprend, ou s’il est démasqué.",
+    "form": "descripteur",
+    "entryCategory": "methodesDIntrigue",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 122,
+      "note": "HEPG 51 l.151-219"
     }
   },
   {

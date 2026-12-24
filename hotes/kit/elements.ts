@@ -5,10 +5,10 @@
  * l'instant où il se joue (`jeuDuClic`). Un plan cite les dessins de ses symboles, que le projet donne
  * (`MotifsDuProjet`), posés une fois. MyEdO/game#5628, MyEdO/game#5652
  */
-import type { Appel, Bouton, Choix, Curseur, Element, Entite, Formulaire, Jet, Jeu, Plan, Puce, Saisie, Ton } from '../../src/hote/elements';
+import type { Appel, Bouton, Choix, Curseur, Element, Entite, Formulaire, Jet, Jeu, Ligne, Plan, Puce, Saisie, Ton } from '../../src/hote/elements';
 import { carte, rang } from './figures';
 import { apercuDe, esc, jauge, picto, plaque, type DessinDIcone, type portrait as portraitDuKit } from './kit';
-import { mention, separateur, type GenreDeChose } from './listes';
+import { auxSeparateurs, mention, separateur, type GenreDeChose } from './listes';
 import { d10, sceau, suivreLaPrise, type Reserve } from './marques';
 import { defile, tournerLaPage, type LecteurDeTable } from './pages';
 import { champ, ecrireLeCode, segments } from './saisies';
@@ -85,6 +85,8 @@ export const joue = (jeu: Jeu) => `data-jeu="${esc(JSON.stringify(jeu))}"`;
 /** Les attributs du bouton `b` sur la pièce du kit qui le porte : son id, son jeu (`jeuDuClic`), aucun s'il est refusé, et
  *  son aperçu. MyEdO/game#7525 */
 export const gesteDuBouton = (b: Bouton) => `${designe('bouton', b.id)} ${b.refus === null ? joue(b.jeu) : 'aria-disabled="true"'}${apercuDe(b.apercu)}`;
+/** Le texte de la ligne `l`, ce qu'elle nomme au survol ; ses points médians en séparateurs. */
+export const texteSurvole = (l: Ligne): string => (l.apercu ? `<span${apercuDe(l.apercu)}>${auxSeparateurs(l.texte)}</span>` : auxSeparateurs(l.texte));
 /** Les attributs du bouton `b` (`gesteDuBouton`) et son refus en bulle. */
 export const gesteOuRefus = (b: Bouton) => `${gesteDuBouton(b)}${b.refus ? ` data-bulle="${esc(b.refus)}"` : ''}`;
 /** Les attributs de l'élément `e` qui se presse sans jouer : désigné (`designe`), l'hôte le tient pressé (`pressee`) et
@@ -148,7 +150,7 @@ export function saisie(s: Saisie): string {
     case 'saisieTexte':
     case 'saisieJson': return place(champ(esc(s.libelle), '', { valeur: s.valeur }));
     case 'saisieMultiligne': return place(champ(esc(s.libelle), '', { valeur: s.valeur, nature: 'lignes' }));
-    case 'saisieObjet': return place(`${rubrique({ texte: esc(s.libelle) })}${s.champs.map(saisie).join('')}`);
+    case 'saisieObjet': return place(`${s.champs.length === 1 && 'libelle' in s.champs[0] && s.champs[0].libelle === s.libelle ? '' : rubrique({ texte: esc(s.libelle) })}${s.champs.map(saisie).join('')}`);
   }
 }
 
@@ -187,6 +189,9 @@ export const facesDuD100 = (resultat: string | null): string[] => {
 /** Ce que le jet `j` éprouve, en clair : le poste que tient le héros, puis son Test, dits une fois s'ils portent le même nom. */
 export const eprouve = (j: Pick<Jet, 'poste' | 'libelle'>): string[] => [...new Set([j.poste?.nom, j.libelle])].filter((t): t is string => !!t);
 
+/** Le nom de qui jette le jet `j`, un personnage ou ce qui n'en est pas un (`Jet.porteur`) ; vide quand rien ne le dit. */
+export const quiJette = (j: Pick<Jet, 'qui' | 'porteur'>): string => j.qui ?? j.porteur ?? '';
+
 /** Le seuil du jet `j` : survolé, il montre ce qui pèse sur le jet, une influence par ligne. */
 export const seuilDuJet = (j: Pick<Jet, 'cible' | 'modificateurs'>): string => (j.modificateurs.length
   ? `<span tabindex="0" data-bulle="${esc(j.modificateurs.map((m) => [m.libelle, m.valeur].filter(Boolean).join(' ')).join('\n'))}">${esc(j.cible ?? '')}</span>`
@@ -203,12 +208,12 @@ export function campDuJet(j: Jet, d: DessinsDeLHote): string {
     : deNumerique && j.cible !== null
     ? facesDuD100(de).map((f) => d10(f)).join('') + sceau(esc(de), 'moyen', { etat: sens === 'echec' ? '' : sens })
     : deNumerique ? d10(de) : esc(de ?? '');
-  const qui = j.qui ? nom({ texte: esc(j.qui), taille: 'petit' }) : '';
+  const qui = quiJette(j) ? nom({ texte: esc(quiJette(j)), taille: 'petit' }) : '';
   return `<div class="camp-du-jet" data-element="jet" data-id="${esc(j.id)}" data-ton="${esc(j.ton)}"${j.detail ? ` data-bulle="${esc(j.detail)}"` : ''}>
     ${j.combattant ? d.portrait(j.combattant) : ''}
     <div class="lecture-du-jet"${apercuDe(j.apercu)}>${qui}${rubrique({ texte: esc(j.libelle) })}
       <div class="des-du-jet chiffres">${j.cible ? `<span class="seuil-du-jet">${seuilDuJet(j)}</span>` : ''}${resultat}</div></div>
-    <div class="issue-du-jet">${esc([j.verdict, j.dr].filter(Boolean).join(' · '))}</div>
+    <div class="issue-du-jet">${esc([j.verdict === j.resultat ? null : j.verdict, j.dr].filter(Boolean).join(' · '))}</div>
   </div>`;
 }
 
@@ -231,7 +236,7 @@ function plan(p: Plan, d: DessinsDeLHote): string {
   const cote = p.symbole * L;
   const ref = refDesMotifs([...p.points.flatMap((x) => (x.symbole ? [x.symbole] : [])), ...p.decor.poses.map((x) => x.symbole)], `${p.id}/`);
   const point = new Map(p.points.map((x) => [x.id, [x.x * L, x.y * H] as const]));
-  const traits = p.traits.map((t) => `<polyline data-id="${esc(t.id)}" data-ton="${t.ton}" fill="none" points="${pointsAuCadre(t.trace, L, H)}"/>`);
+  const traits = p.traits.map((t) => `<polyline data-id="${esc(t.id)}" data-ton="${t.ton}"${t.voie ? ` data-voie="${t.voie}"` : ''} fill="none" points="${pointsAuCadre(t.trace, L, H)}"/>`);
   const points = p.points.map((x) => {
     const [px, py] = point.get(x.id)!;
     return `<g data-id="${esc(x.id)}" data-ton="${x.ton}"><title>${esc(x.nom)}</title>${x.symbole ? poseDuSymbole(ref.get(x.symbole)!, motifs, px, py, cote) : x.sortie ? flecheDeSortie(px, py, x.sortie, cote) : `<circle cx="${px}" cy="${py}" r="${cote / 4}"/>`}<text x="${px}" y="${py + cote}">${esc(x.nom)}</text></g>`;
@@ -326,7 +331,7 @@ function element(e: Element, d: DessinsDeLHote): string {
     case 'ligne':
       if (e.enjeu) return `<span ${designe('ligne', e.id, e.ton, e.detail)} data-enjeu>${etiquette({ texte: esc(e.texte), teinte: TEINTE[e.ton] })}</span>`;
       if (e.prix) return `<div ${designe('ligne', e.id, e.ton, e.detail)}>${glose({ texte: `${esc(e.libellePrix ?? '')} <del>${esc(e.prix.de)}</del> → <strong>${esc(e.prix.vers)}</strong>` })}</div>`;
-      return `<div ${designe('ligne', e.id, e.ton, e.detail)}>${glose({ texte: esc(e.texte), variante: e.ton === 'echec' || e.ton === 'alerte' ? 'avertissement' : 'courante' })}</div>`;
+      return `<div ${designe('ligne', e.id, e.ton, e.detail)}${apercuDe(e.apercu)}>${glose({ texte: esc(e.texte), variante: e.ton === 'echec' || e.ton === 'alerte' ? 'avertissement' : 'courante' })}</div>`;
     case 'puce': return genreDe(e.id) ? mentionDe(e, genreDe(e.id)!) : e.jeu
       ? plaque(esc(e.libelle), gesteDeLaPuce(e), { taille: 'petite', prix: e.valeur === null ? '' : esc(e.valeur), titre: esc(e.detail ?? '') })
       : `<span ${designe('puce', e.id, e.ton, e.detail)}${apercuDe(e.apercu)}>${etiquette({ texte: esc(e.libelle), teinte: TEINTE[e.ton], ...(e.valeur === null ? {} : { valeur: esc(e.valeur) }) })}</span>`;
@@ -513,11 +518,17 @@ function reglerLeNombre(rond: HTMLButtonElement): void {
 
 /** Le jeu que joue un clic sur `cible` : celui de l'élément pressé, une case du plateau en SVG comprise, ou l'appel du
  *  formulaire dont la plaque est pressée ; `null` sur un élément fermé ou qui ne se joue pas. La valeur pressée d'une
- *  saisie à choix devient la valeur tenue, le rond d'une saisie de nombre la règle (`reglerLeNombre`), et joue le formulaire qui se joue dès qu'il est écrit. */
+ *  saisie à choix devient la valeur tenue, le rond d'une saisie de nombre la règle (`reglerLeNombre`), et joue le formulaire qui se joue dès qu'il est écrit.
+ *  Un bouton qui fait perdre quelque chose (`data-confirme`, ce qu'il perd) le dit d'abord à sa bulle, un second clic le joue. */
 export function jeuDuClic(cible: EventTarget | null): Jeu | null {
   if (!(cible instanceof Element)) return null;
   const presse = cible.closest<HTMLButtonElement>('button');
   if (presse?.disabled) return null;
+  if (presse?.dataset.confirme && presse.dataset.bulle !== presse.dataset.confirme) {
+    presse.dataset.bulle = presse.dataset.confirme;
+    presse.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+    return null;
+  }
   if (presse?.dataset.a === 'valeur') {
     presse.parentElement!.querySelectorAll('button').forEach((b) => {
       b.setAttribute('aria-pressed', String(b === presse));
@@ -555,6 +566,9 @@ export function cliquerAuClavier(racine: HTMLElement): void {
   });
 }
 
+/** Le temps sans frappe, en ms, au bout duquel un formulaire écrit au fil se joue. */
+const PAUSE_DE_LA_FRAPPE = 300;
+
 /** Branche sur `racine` les clics, au clavier compris (`cliquerAuClavier`), et les réglages de ses éléments, chaque jeu
  *  remis à `jouer`. */
 export function brancherLesElements(racine: HTMLElement, jouer: (jeu: Jeu) => void): void {
@@ -574,10 +588,24 @@ export function brancherLesElements(racine: HTMLElement, jouer: (jeu: Jeu) => vo
     ev.preventDefault();
     if (form.querySelector('[data-a="formulaire"]:enabled')) jouer(appelDuFormulaire(form));
   });
-  racine.addEventListener('input', (ev) => { suivreLaPrise(ev.target); ecrireLeCode(ev.target); });
+  const formulaireEcrit = (cible: EventTarget | null) => (cible instanceof HTMLInputElement || cible instanceof HTMLTextAreaElement ? cible.closest<HTMLElement>('form[data-a="ecrit"]') : null);
+  // Un formulaire écrit au fil de la frappe (`data-au-fil`) se joue à chaque pause : ce qui l'attend s'ouvre sans le quitter.
+  let pause: ReturnType<typeof setTimeout> | undefined;
+  racine.addEventListener('input', (ev) => {
+    suivreLaPrise(ev.target);
+    ecrireLeCode(ev.target);
+    const ecrit = formulaireEcrit(ev.target);
+    if (ecrit?.dataset.auFil === undefined) return;
+    clearTimeout(pause);
+    pause = setTimeout(() => {
+      const jeu = ecrit.isConnected && appelDuFormulaire(ecrit);
+      if (jeu) jouer(jeu);
+    }, PAUSE_DE_LA_FRAPPE);
+  });
   // Un formulaire écrit (`data-a="ecrit"`) se joue dès que sa saisie est écrite : Entrée, ou le champ quitté.
   racine.addEventListener('change', (ev) => {
-    const ecrit = ev.target instanceof HTMLInputElement || ev.target instanceof HTMLTextAreaElement ? ev.target.closest<HTMLElement>('form[data-a="ecrit"]') : null;
+    clearTimeout(pause);
+    const ecrit = formulaireEcrit(ev.target);
     const jeu = ecrit ? appelDuFormulaire(ecrit) : jeuDuCurseur(ev.target);
     if (jeu) jouer(jeu);
   });

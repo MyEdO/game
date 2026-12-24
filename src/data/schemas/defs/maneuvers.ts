@@ -4,11 +4,12 @@ import { z } from 'zod';
 import {
   attackKindSchema,
   charKeySchema,
-  difficultySchema,
   enumNomme,
+  hitLocationSchema,
   sizeCategorySchema,
   stakeFormSchema,
   weaponDamageSpecSchema,
+  difficultySchema,
 } from '../grammaire/valeurs';
 import { ref } from '../grammaire/ref';
 import { document } from '../grammaire/document';
@@ -38,7 +39,7 @@ const maneuverMeasure = nommerChamps(z.strictObject({
 
 /** Champs qu'une variante de `maneuvers.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue
  *  composé (`entreeDe`, `collectionDuCatalogue`). CRB 115 ; #1816 */
-export const VARIANT_RESOLVED_FIELDS = ['source', 'activation', 'coutEnAvantage', 'stat', 'defense', 'damage', 'range', 'blast', 'modeDAvantage', 'effects', 'stake', 'entraine', 'cibleVivante', 'ouverte', 'difficulty', 'ciblage', 'mouvement', 'delaiHeures'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['source', 'activation', 'coutEnAvantage', 'stat', 'defense', 'damage', 'range', 'blast', 'modeDAvantage', 'effects', 'stake', 'entraine', 'cibleVivante', 'subType', 'ciblage', 'localisationDuCritique', 'trajet', 'rayonDeLaCible', 'ouverte', 'difficulty', 'mouvement', 'delaiHeures'] as const;
 
 /** Les ciblages qui rendent plusieurs cibles, sous lesquels l'auteur ne jette pas le Test (`jeteur`) et n'accorde de
  *  frappe que contre chaque adversaire Engagé (`flowHasFreeAttack`). #7491 */
@@ -65,13 +66,19 @@ const doc = document(
     /** LDB 85 l.445 ; CRB 115 l.374 */
     difficulty: difficultySchema.optional(),
     defense: enumNomme({ esquive: 'Esquive', parade: 'Parade', init: 'Initiative', resist: 'Résistance (cible)', auto: 'Meilleure (auto)' }).optional(),
-    ciblage: enumNomme({ melee: 'Mêlée', distance: 'Distance', zone: 'Zone', adversairesAutour: 'Tous les ennemis', toutAutour: 'Tout le monde alentour', surLeTrajet: 'Tout le monde sous son Mouvement du tour', soi: 'Sur soi' }),
+    ciblage: enumNomme({ melee: 'Mêlée', distance: 'Distance', zone: 'Zone, tout camp', adversairesAutour: 'Tous les ennemis', toutAutour: 'Tout le monde alentour', surLeTrajet: 'Tout le monde sous son Mouvement du tour', soi: 'Sur soi' }),
     range: maneuverMeasure.optional(),
-    blast: maneuverMeasure.optional(),
+    blast: maneuverMeasure.nullable().optional(),
     /** LDB 85 l.213 ; CRB 115 l.328 */
     entraine: enumNomme({ proie: 'La proie plus petite', proieEngagee: 'La proie plus petite, Engagée' }).optional(),
     /** LDB 85 l.170 ; Middenheim 04 l.22 ; CRB 115 l.198 */
     cibleVivante: z.literal(true).optional(),
+    /** CRB 115 l.118 */
+    localisationDuCritique: hitLocationSchema.optional(),
+    /** LDB 85 l.318 */
+    rayonDeLaCible: z.literal(true).optional(),
+    /** LDB 85 l.318 */
+    trajet: z.literal(true).optional(),
     magic: z.boolean().optional(),
     /** LDB 85 l.329 */
     fumee: z.boolean().optional(),
@@ -102,6 +109,9 @@ const doc = document(
     blast: { label: 'Zone d’effet' },
     entraine: { label: 'Entraîne', hint: 'La touche qui pose l’État Empêtré entraîne vers l’attaquant une proie de Taille inférieure, Engagée avec lui ou non' },
     cibleVivante: { label: 'Cibles vivantes', hint: 'Ne vise que des créatures vivantes : ni Mort-vivant, ni objet inanimé' },
+    localisationDuCritique: { label: 'Localisation du critique', hint: 'Localisation de toute Blessure critique que causent ses Dégâts' },
+    rayonDeLaCible: { label: 'Rayon de la cible', hint: 'Le bonus qui mesure la zone est celui de la cible visée, pas celui de l’attaquant' },
+    trajet: { label: 'Entre l’attaquant et la cible', hint: 'La zone touche aussi les créatures entre l’attaquant et la cible visée' },
     magic: { label: 'Magique' },
     fumee: { label: 'Fumée', hint: 'La zone se remplit de fumée qui bloque les Lignes de vue pendant Bonus d’Endurance Rounds' },
     ecartDeTailleMin: { label: 'Écart de Taille minimal', hint: 'Ouverte à tout combattant plus grand que sa cible d’au moins ce nombre de catégories de Taille' },
@@ -119,6 +129,7 @@ const doc = document(
   {
     exiges: ['source'],
     variantes: VARIANT_RESOLVED_FIELDS,
+    nullables: ['trajet', 'rayonDeLaCible'],
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
         const e = v as { id: string; desc?: string; activation?: unknown; stat?: unknown; ciblage?: unknown; effects?: readonly { flow: Flow }[]; variants?: readonly { activation?: unknown; stat?: unknown; ciblage?: unknown; effects?: readonly { flow: Flow }[] }[] };

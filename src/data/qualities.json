@@ -7977,7 +7977,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 35,
-      "note": "HEPG 09 l.68, l.78-89"
+      "note": "HEPG 09 l.78-89, l.68"
     },
     "capabilities": {
       "facteurDePrix": 32,
@@ -8553,5 +8553,363 @@
       "dr": -4
     },
     "maison": "Un bâton par ouvrage, quel que soit l’Encombrement de l’arme : le livre n’en dit pas la quantité (HEPG 09 l.186)."
+  },
+  {
+    "id": "arachneenne",
+    "type": "qualities",
+    "label": "Arachnéenne",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "reikland-miscellanea",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "spiderborn-40-to-80",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "9269fcdc3b81c389"
+        }
+      ]
+    },
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 15,
+      "note": "RM 05 l.231-233"
+    },
+    "indice": {
+      "label": "Force"
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "empetre"
+                },
+                "value": 1,
+                "escapeStrength": "$indice"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "capabilities": {
+      "magic": true,
+      "objetMagique": true
+    }
+  },
+  {
+    "id": "gardee",
+    "type": "qualities",
+    "label": "Gardée",
+    "polarite": "atout",
+    "subType": "armure",
+    "descRef": {
+      "book": "reikland-miscellanea",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "warded-7-to-9",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "39b3e6c6b9992443"
+        }
+      ]
+    },
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 15,
+      "note": "RM 05 l.235-237"
+    },
+    "indice": {
+      "label": "Indice"
+    },
+    "passive": [
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "protection"
+        },
+        "indice": "$indice"
+      }
+    ],
+    "capabilities": {
+      "objetMagique": true
+    }
+  },
+  {
+    "id": "anti-magie",
+    "type": "qualities",
+    "label": "Anti-magie",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "reikland-miscellanea",
+      "ch": "31",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "for-want-of-a-nail",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "27c20ea8d5ba84df"
+        }
+      ]
+    },
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 96,
+      "note": "RM 31 l.33"
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "woundsDealt",
+            "op": ">",
+            "value": 0
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "poserLaSequelle",
+                  "trauma": {
+                    "id": "balle-anti-magie-logee"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "passive": [
+      {
+        "op": "armourPierce",
+        "amount": 0,
+        "bypass": "magic"
+      }
+    ]
+  },
+  {
+    "id": "jet-de-vapeur",
+    "type": "qualities",
+    "label": "Jet de vapeur",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "emperors-wrath",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "steam-gun",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "58c997bd93984832"
+        }
+      ]
+    },
+    "source": {
+      "book": "emperors-wrath",
+      "page": 25,
+      "note": "EW 19 l.66"
+    },
+    "passive": [
+      {
+        "op": "armourPierce",
+        "amount": 0,
+        "bypass": "all"
+      }
+    ],
+    "capabilities": {
+      "jet": true,
+      "sansAvantage": true,
+      "beats": [
+        "a-poudre-noire",
+        "devastatrice"
+      ]
+    }
+  },
+  {
+    "id": "marque-du-mutin",
+    "type": "qualities",
+    "label": "Marque du mutin",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "skeleton-crew",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "weapon-enc-range-damage-qualities-and",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 6,
+          "sum": "c8082d2a827426c3"
+        }
+      ]
+    },
+    "source": {
+      "book": "skeleton-crew",
+      "page": 22,
+      "note": "SKC 23 l.67"
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "woundsDealt",
+            "op": ">",
+            "value": 0
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "calme"
+              },
+              "difficulty": "intermediaire"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "effetDurable",
+                    "effet": "marque-du-mutin",
+                    "mutation": {
+                      "id": "pensees-envieuses"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "venin-d-araignee",
+    "type": "qualities",
+    "label": "Venin d’araignée",
+    "polarite": "atout",
+    "subType": "arme",
+    "descRef": {
+      "book": "tribes-and-tribulations",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "spider-venom-arrows",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "7cc7c0eba97cbfce"
+        }
+      ]
+    },
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 29,
+      "note": "TT 04 l.221"
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "woundsDealt",
+            "op": ">",
+            "value": 0
+          },
+          "alors": {
+            "kind": "si",
+            "condition": {
+              "kind": "not",
+              "of": {
+                "kind": "has",
+                "who": "target",
+                "what": "immunity",
+                "ref": {
+                  "id": "poison"
+                }
+              }
+            },
+            "alors": {
+              "kind": "test",
+              "test": {
+                "characteristic": "endurance",
+                "skill": {
+                  "id": "resistance"
+                },
+                "difficulty": "intermediaire",
+                "menace": "poison"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "empoisonne"
+                      },
+                      "value": 1
+                    },
+                    {
+                      "op": "effetDurable",
+                      "effet": "venin-qui-endort"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
   }
 ]

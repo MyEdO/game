@@ -146,7 +146,7 @@ export function resolveQualities(w: QualityCarrier | undefined, cat: Catalogue =
   const lues = new Set<string>();
   const retenir = (q: QualityInstance): void => {
     const fiche = entreeDe('qualities', q.id, cat);
-    const data: QualityData | undefined = fiche?.passive && q.arg !== undefined ? { ...fiche, passive: passifsDeLInstance(fiche.passive, { arg: q.arg, valeur: q.value }) } : fiche;
+    const data: QualityData | undefined = fiche?.passive && (q.arg !== undefined || q.value !== undefined) ? { ...fiche, passive: passifsDeLInstance(fiche.passive, { arg: q.arg, valeur: q.value }) } : fiche;
     if (removedIds?.has(q.id) || (data?.polarite != null && removedTypes?.has(data.polarite))) return;
     const cle = refKey(q.id, q.arg);
     if (lues.has(cle) && !data?.capabilities?.repetable) return; // LDB 60 l.26 ; ADE II 04 l.216
@@ -357,9 +357,16 @@ export function rapideParryMod(
   return resolveQualities(parryWeapon, cat).some((r) => r.caps?.fastStrike) ? 0 : -10;
 }
 
-/** Lente (LDB 62 l.331) : le porteur d'une arme Lente (active) frappe en dernier dans le Round. */
-export function strikesLast(weapons: QualityCarrier[] | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return (weapons ?? []).some((w) => resolveQualities(w, cat).some((r) => r.caps?.slowStrike));
+/** Les effets portés par `c` qui le font frapper en dernier. CRB 070 l.448 ; CRB 115 l.46 */
+const lenteursPortees = (c: Pick<Combatant, 'activeEffects'>) => (c.activeEffects ?? []).flatMap((e) => e.frappeEnDernier ?? []);
+
+/** Les DR que gagnent ceux qui se défendent contre `attaquant` ralenti. CRB 070 l.448 */
+export const drContreLeRalenti = (attaquant: Pick<Combatant, 'activeEffects'>): number =>
+  lenteursPortees(attaquant).reduce((n, l) => n + l.drAdverse, 0);
+
+/** `c` frappe-t-il en dernier dans le Round : une arme Lente active, ou un effet qui le ralentit. LDB 62 l.331 ; CRB 070 l.448 */
+export function strikesLast(c: { weapons?: QualityCarrier[]; activeEffects?: Combatant['activeEffects'] }, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return lenteursPortees(c).length > 0 || (c.weapons ?? []).some((w) => resolveQualities(w, cat).some((r) => r.caps?.slowStrike));
 }
 
 /** Rapide (LDB 62 l.298-300) : le porteur peut attaquer hors de l'ordre d'Initiative (pré-emption gratuite). */

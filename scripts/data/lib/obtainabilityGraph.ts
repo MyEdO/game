@@ -21,9 +21,24 @@ import { catalogueDuProcessus } from '../../../src/data/catalogueDuProcessus';
 import { collectionDuCatalogue } from '../../../src/data/schemas/catalogue/catalogue';
 import { projectionsDuNiveau } from '../../../src/data/schemas/catalogue/porteurs';
 import {
-  talents, tableDeTalents, spells, careerLevels, species, creatures, creatureTemplates, mutations, stars, trappingsInstanciables, gods, effectTables,
-  findTalentById, specPoolOf,
-  type AdvancementRef, type SpellData, type TalentData,
+  talents,
+  tableDeTalents,
+  spells,
+  careerLevels,
+  species,
+  creatures,
+  creatureTemplates,
+  mutations,
+  stars,
+  trappingsInstanciables,
+  gods,
+  effectTables,
+  findTalentById,
+  specPoolOf,
+  type AdvancementRef,
+  type SpellData,
+  type TalentData,
+  optionsDeCreation,
 } from '../../../src/data/index';
 
 export interface CasterInfo { obtainable: boolean; specs: Set<string>; anyUnspecialized: boolean }
@@ -68,6 +83,7 @@ export function computeObtainability(root: string, paquets: readonly string[] = 
 
   for (const m of mutations) walkNode(m, (n) => { if (n.op === 'grantTalent') addTalentSource((n.talent as { id: string }).id, `mutation:${m.id}`); });
   for (const s of stars) walkNode(s, (n) => { if (n.op === 'grantTalent') addTalentSource((n.talent as { id: string }).id, `etoile:${s.id}`); });
+  for (const o of optionsDeCreation) walkNode(o, (n) => { if (n.op === 'grantTalent') addTalentSource((n.talent as { id: string }).id, `option:${o.id}`); });
   for (const tr of trappingsInstanciables()) walkNode(tr, (n) => { if (n.op === 'grantTalent') addTalentSource((n.talent as { id: string }).id, `possession:${tr.id}`); });
   for (const sp of spells) walkNode(sp, (n) => { if (n.op === 'grantTalent') addTalentSource((n.talent as { id: string }).id, `sort:${sp.id}`); });
   for (const t of effectTables) walkNode(t, (n) => { if (n.op === 'grantTalent') addTalentSource((n.talent as { id: string }).id, `table:${t.id}`); });

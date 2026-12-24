@@ -47,7 +47,10 @@ import { parsePsychTraits, psychologieOfferte, PSY } from './psych/registry';
 import { applyActiveEffect, type GameOp } from './ops';
 import type { Flow } from './flowCore';
 import { entreeDeFait, type Applique, type FaitDeReserve } from './faits';
-import { effetsAgissants } from './suspension';
+import {
+  effetsAgissants,
+  traitSuspendu,
+} from './suspension';
 
 export { PSY } from './psych/registry';
 
@@ -110,6 +113,9 @@ export type SourceEnVue = Extract<SourcePsy, { genre: 'combattant' | 'etiquette'
 
 /** Le combattant `c` en source. */
 export const sourceCombattant = (c: Combatant): SourceEnVue => ({ genre: 'combattant', c });
+
+/** L'interlocuteur d'un Test social décrit par ses Groupes `groups` (`FlowTest.vsGroups`), en source. */
+export const sourceInterlocuteur = (groups: readonly string[]): SourcePsy => ({ genre: 'interlocuteur', groups });
 
 /** L'id de la source, que portent `PsychAffliction.sourceId` et les déclenchements. */
 export const idDeSource = (s: SourceEnVue): string => (s.genre === 'combattant' ? s.c.id : s.id);
@@ -226,8 +232,9 @@ export function fearSourceFor(self: Combatant, s: SourcePsy, selfSizeForSize: Si
     // AA 13 l.25
     const size = agressifEnvers(foe, self) ? peurTerreurFromSize(foe.size, selfSizeForSize ?? self.size, cat) : null;
     if (size) cands.push(size);
-    if (foe.causesTerreur) cands.push({ kind: PSY.terreur, indice: foe.causesTerreur });
-    const peur = Math.max(foe.causesPeur ?? 0, talentFearIndice(foe, cat), ...passiveMods(foe, cat).map(({ op }) => (op.op === 'peurInspiree' && estUneDesCreatures(self.creatureId, op.creatures, cat) ? op.indice : 0))); // ZI 13 l.933
+    const inspire = foe.traits?.some((t) => traitSuspendu(foe, t.id)) ? parsePsychTraits(foe.traits.filter((t) => !traitSuspendu(foe, t.id)), cat) : foe;
+    if (inspire.causesTerreur) cands.push({ kind: PSY.terreur, indice: inspire.causesTerreur });
+    const peur = Math.max(inspire.causesPeur ?? 0, talentFearIndice(foe, cat), ...passiveMods(foe, cat).map(({ op }) => (op.op === 'peurInspiree' && estUneDesCreatures(self.creatureId, op.creatures, cat) ? op.indice : 0))); // ZI 13 l.933
     if (peur) cands.push({ kind: PSY.peur, indice: peur });
   }
   // Trait psy ciblé `targetCauses` de l'observateur. LDB 21 l.87
@@ -617,7 +624,7 @@ function peurHeriteeSurmontee(r: { success: boolean; sansPeur?: boolean }): bool
 }
 
 /** Un effet de suppression des Traits psy (`suppressedPsych`, même vide) est-il actif sur `c` ? LDB 43 l.70 */
-const psySuspendue = (c: Combatant): boolean => (c.activeEffects ?? []).some((e) => e.suppressedPsych !== undefined);
+export const psySuspendue = (c: Combatant): boolean => (c.activeEffects ?? []).some((e) => e.suppressedPsych !== undefined);
 
 /** Les Traits psy que les Traits `psychReciproque` du catalogue, offerts à l'édition de la partie, font porter à `c`
  *  membre de leur `psychCible` : leur `psychType` envers chacun de leurs `grantGroups`. CRB 115 l.160-166 ;

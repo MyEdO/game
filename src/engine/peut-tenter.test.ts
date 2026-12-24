@@ -62,7 +62,7 @@ describe('option `tenter` du Test de groupe : qui mène ou jette seul, sans touc
     const langueMagick = incantationArcane().skill;
     const meneur = { ...hero('meneur', 50), skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 }] } as Combatant;
     const trait = { ...hero('trait', 40), traits: [{ id: LANCEUR_DE_SORTS }] } as Combatant;
-    const effet = { ...hero('effet', 40), activeEffects: [{ label: 'effet', bonus: 0, duration: { scale: 'permanent' }, competenceDeBase: 'langue' }] } as Combatant;
+    const effet = { ...hero('effet', 40), activeEffects: [{ label: 'effet', bonus: 0, duration: { scale: 'permanent' }, passive: [{ op: 'competenceDeBase', skill: { id: 'langue' } }] }] } as Combatant;
     const ko = { ...hero('ko', 70, { inconscient: true }), traits: [{ id: LANCEUR_DE_SORTS }] } as Combatant;
     const g = candidatsDuGroupe([meneur, trait, effet, ko], { skill: langueMagick, characteristic: 'intelligence' }, { tenter: (c) => knowsCastingSkill(c, langueMagick, cat) });
     expect(g?.candidats.map((c) => [c.actor.id, c.eligibles.map((a) => a.id)])).toEqual([['meneur', []], ['trait', ['meneur']], ['effet', ['meneur']]]);

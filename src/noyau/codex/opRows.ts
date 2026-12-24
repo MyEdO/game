@@ -57,10 +57,10 @@ export type OpRowCtx = DrsDuCtx;
  *  value + slBonus(ctx, valuePerSL))`) — MÊME arithmétique, jamais une seconde. `undefined` quand
  *  le DR est inconnu ou que la base n'est pas un littéral (dé, Bonus de Caractéristique). */
 function resolvedCount(value: Formula | undefined, perSL: PerSL | undefined, ctx: OpRowCtx | undefined): number | undefined {
-  if (perSL == null || (perSL.de === 'auteur' ? ctx?.jetDeLAuteur?.sl : perSL.de ? ctx?.[CHAMP_DU_DR[perSL.de]] : ctx?.issue) == null) return undefined;
+  if (perSL == null || !ctx || (perSL.de === 'auteur' ? ctx?.jetDeLAuteur?.sl : perSL.de ? ctx[CHAMP_DU_DR[perSL.de]] : ctx.issue) == null) return undefined;
   const base = value ?? 1;
   if (typeof base !== 'number') return undefined;
-  return Math.max(1, base + slBonus(ctx!, perSL));
+  return Math.max(1, base + slBonus(ctx, perSL));
 }
 
 /** Une op → SA ligne Codex. Ancre nominative quand un id résout dans une catégorie EXISTANTE, sinon
@@ -198,8 +198,10 @@ export function opRow(o: GameOp | OpAppliquee, ctx: OpRowCtx | undefined = undef
       return { t: 'ref', category: 'creatures', id: o.creature.id, label, show: label, badge: o.delayRounds === undefined ? `${humanizeFormula(o.delayDays ?? 0, cat)} j` : `${humanizeFormula(o.delayRounds, cat)} Rounds` };
     }
     case 'polymorph': {
-      const label = refLabel('creatures', { id: o.creature.id }, undefined, cat);
-      return { t: 'ref', category: 'creatures', id: o.creature.id, label, show: label };
+      if (o.creatures.length > 1) return textRow(o, cat);
+      const [id] = o.creatures;
+      const label = refLabel('creatures', { id }, undefined, cat);
+      return { t: 'ref', category: 'creatures', id, label, show: label };
     }
     case 'transform': {
       if (!o.creature) return textRow(o, cat); // deltas purs sans forme visuelle référencée

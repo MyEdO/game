@@ -25,7 +25,7 @@ import { lignesDuJeteur } from './triggeredTest';
 
 const source = { book: 'LDB', page: 0 };
 const REVENANT = { id: 'revenant-de-test', type: 'traits', label: 'Revenant de test', source, effects: [{ trigger: 'onDeath', on: 'soi', flow: { kind: 'effet', effet: {
-  type: 'ops', on: 'caster', ops: [{ op: 'scheduleRespawn', creature: { id: 'self' }, delayRounds: 2, blessures: { n: 2, sides: 4 } }],
+  type: 'ops', on: 'caster', ops: [{ op: 'scheduleRespawn', creature: { id: 'self' }, delayRounds: 2, blessures: { de: { n: 2, sides: 4 } } }],
 } } }] } as never;
 const FRACAS = {
   id: 'fracas-de-test', type: 'maneuvers', label: 'Fracas de test', kind: 'technique', activation: 'action', coutEnAvantage: 0, ciblage: 'adversairesAutour', range: 10,

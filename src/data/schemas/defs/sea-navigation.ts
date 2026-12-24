@@ -1,4 +1,5 @@
 import { nommerChamps, metaDesChamps } from '../grammaire/meta';
+import { META_PROSE, proseAdressable, type ContexteProse } from '../grammaire/prose';
 /** MDG 13 l.39-351 */
 import { z } from 'zod';
 import { document, tableTiree, type EnveloppeDocument } from '../grammaire/document';
@@ -11,6 +12,9 @@ import { totalDuDe } from '../../../engine/dice';
 
 export const file = 'sea-navigation.json';
 export const famille = 'config';
+
+/** Le texte d'une rangée : adressé au livre, ou écrit ici. */
+const PROSE: ContexteProse = { type: 'sea-navigation', exigeProse: true };
 
 const tableRange = plageOuverteSchema;
 
@@ -42,21 +46,20 @@ const champs = {
     weeklyTest: z.boolean(),
     source: sourceRefSchema,
     levels: z.array(
-      nommerChamps(z.strictObject({
+      nommerChamps(proseAdressable(z.strictObject({
         level: z.number(),
         manDR: z.number(),
         mMod: z.number(),
         navDR: z.number(),
         repairPctOfBase: z.number(),
-        desc: z.string(),
         source: sourceRefSchema,
-      }), {
+      }), PROSE), {
         level: { label: 'Niveau' },
         manDR: { label: 'DR de manœuvre' },
         mMod: { label: 'Modificateur de Mouvement' },
         navDR: { label: 'DR de Navigation' },
         repairPctOfBase: { label: 'Coût de réparation (% du prix de base)' },
-        desc: { label: 'Description' },
+        ...META_PROSE,
         source: { label: 'Source' },
       }),
     ),
@@ -69,14 +72,13 @@ const champs = {
     testsPerDay: z.number(),
     source: sourceRefSchema,
     reperes: z.array(
-      nommerChamps(tableRange.extend({
+      nommerChamps(proseAdressable(tableRange.extend({
         outcome: z.enum(['exact', 'correct', 'derive-mineure', 'derive', 'derive-majeure']),
-        desc: z.string(),
         source: sourceRefSchema,
-      }), {
+      }), PROSE), {
         ...metaDesChamps(tableRange, { exigees: true }),
         outcome: { label: 'Issue' },
-        desc: { label: 'Description' },
+        ...META_PROSE,
         source: { label: 'Source' },
       }),
     ),
@@ -84,18 +86,17 @@ const champs = {
     coteDeLaDerive: nommerChamps(z.strictObject({ tribordMax: z.number() }), { tribordMax: { label: 'Maximum vers tribord' } }),
     /** MDG 13 l.326 */
     changementDeCap: tableTiree(
-      nommerChamps(tableRange.extend({
+      nommerChamps(proseAdressable(tableRange.extend({
         /** ISSUE tirée du Changement de cap — même graphie que `reperes.outcome` ci-dessus, qui est
          *  déjà la forme du dépôt pour une issue de table. */
         outcome: z.enum(['aucun', 'retard', 'quart-de-tour', 'demi-tour']),
         delayPct: z.number().optional(),
-        desc: z.string(),
         source: sourceRefSchema,
-      }), {
+      }), PROSE), {
         ...metaDesChamps(tableRange, { exigees: true }),
         outcome: { label: 'Issue' },
         delayPct: { label: 'Retard (%)' },
-        desc: { label: 'Description' },
+        ...META_PROSE,
         source: { label: 'Source' },
       }),
     ),

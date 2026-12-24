@@ -30,12 +30,14 @@
     { "cle": "mine", "titre": "Mine (Salzenmund: City of Salt & Silver)" },
     { "cle": "chasse", "titre": "Chasse, chiens et faucons (Deft Steps, Light Fingers)" },
     { "cle": "contacts", "titre": "Contacts criminels (Deft Steps, Light Fingers)" },
+    { "cle": "intrigue", "titre": "Intrigue (High Elf Player's Guide)" },
     { "cle": "contrebande", "titre": "Contrebande (Salzenmund, City of Salt and Silver)" },
     { "cle": "justice", "titre": "Justice (Guet, procès, peines, prison, pot-de-vin)" },
     { "cle": "hors-la-loi", "titre": "Hors-la-loi et chasseurs de primes (Deft Steps, Light Fingers)" },
     { "cle": "batiments", "titre": "Bâtiments : murs, étages et usages" },
     { "cle": "forteresses-naines", "titre": "Forteresses naines (Lords of Stone and Steel)" },
-    { "cle": "elfes", "titre": "Elfes : Ulthuan, Cothique et corsaires" }
+    { "cle": "elfes", "titre": "Elfes : Ulthuan, Cothique et corsaires" },
+    { "cle": "aeronefs", "titre": "Aéronefs (L'Empire en Ruine, Dwarf Player's Guide)" }
   ],
   "5e": [
     { "cle": "creation", "titre": "Création de Personnage" },
@@ -56,8 +58,8 @@
     { "cle": "corruption", "titre": "Corruption & Mutations", "ticket": "#1825" },
     { "cle": "avancement", "titre": "Avancement (Points d'Expérience)" },
     { "cle": "activites", "titre": "Activités & Événements (Entre deux aventures)" },
-    { "cle": "religion", "titre": "Religion (Prières, Bénédictions, Miracles)", "ticket": "#1825" },
-    { "cle": "magie", "titre": "Magie (règles)", "ticket": "#1825" },
+    { "cle": "religion", "titre": "Religion (Prières, Bénédictions, Miracles)" },
+    { "cle": "magie", "titre": "Magie (règles)" },
     { "cle": "economie", "titre": "Économie : monnaie, marché, marchandage & main-d'œuvre", "ticket": "#1825" },
     { "cle": "equipement", "titre": "Équipement, objets & encombrement" },
     { "cle": "bestiaire", "titre": "Bestiaire & Profils de créature" },

@@ -153,7 +153,7 @@ describe('#1007 — sonde du juge : les 6 divergences mesurées (BFM 4 / BE 3 / 
     expect(evaluateMissile(caster, trait2(), projectile as never, cast(3, 1), undefined, undefined, CATALOGUE).hit).toBe(true);
     // « Puissance totale » (LDB 46 l.31) : « le Sort est lancé, quels que soient son NI et votre DR
     // obtenu » — le NI ne se re-confronte plus, même contre une cible résistante.
-    const pleine = applyFullPower({ ...fort, cast: false, isCritical: true }, VDM_ACTIF);
+    const pleine = applyFullPower({ ...fort, cast: false, isCritical: true });
     expect(pleine.niRequired).toBeUndefined();
     expect(spellLandsOn(pleine, trait2(), undefined, VDM_ACTIF)).toBe(true);
   });

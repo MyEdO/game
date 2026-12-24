@@ -28,8 +28,6 @@ Cette fiche couvre trois suppléments VO du cœur 4e : *High Elf Player's Guide*
 - [Carrière : Marchand aventurier (Merchant Adventurer)](#carrière--marchand-aventurier-merchant-adventurer)
 - [Carrière : Esthète (Aestheticist)](#carrière--esthète-aestheticist)
 - [Talent Arts martiaux (Martial Arts)](#talent-arts-martiaux-martial-arts)
-- [Obsessions](#obsessions)
-- [Rêves prophétiques](#rêves-prophétiques)
 - [Panthéon elfique et mandala](#panthéon-elfique-et-mandala)
 - [Sanctuaires et prêtres elfes](#sanctuaires-et-prêtres-elfes)
 - [Cultes des plaisirs : pacte avec Slaanesh et prière à Atharti](#cultes-des-plaisirs--pacte-avec-slaanesh-et-prière-à-atharti)
@@ -43,7 +41,6 @@ Cette fiche couvre trois suppléments VO du cœur 4e : *High Elf Player's Guide*
 - [Vin de mirk et poisson des rêves](#vin-de-mirk-et-poisson-des-rêves)
 - [Peste débilitante (Crippling Plague)](#peste-débilitante-crippling-plague)
 - [Shadowblade : armes, venin et potions](#shadowblade--armes-venin-et-potions)
-- [Dons de Khaine d'un PNJ (4e)](#dons-de-khaine-dun-pnj-4e)
 - [Chars : profils et allure](#chars--profils-et-allure)
 - [Chars : attaques reçues et choc](#chars--attaques-reçues-et-choc)
 - [Chars : manœuvres du conducteur](#chars--manœuvres-du-conducteur)
@@ -632,67 +629,6 @@ Le premier niveau n'ôte que l'Inoffensif ; chaque niveau suivant ouvre un Atout
 
 ---
 
-## Obsessions
-
-**Source :** HEPG 17 l.3-48
-
-Une Obsession peut prendre la place de l'Ambition à long terme (HEPG 17 l.9) :
-
-> « When selecting a Long-term Ambition, you may, with the GM's approval, make it an Obsession instead. While a Long-term Ambition might be a hope a Character has for the future, an Obsession is a primary motivating force, for both good and ill. » — HEPG 17 l.9
-
-**Selon le yenlui** (HEPG 17 l.15-17) :
-
-> « A Character in a Yenlui State of *Yenlui (Light)* controls the pull of Obsessions. In this State, the Character may take the benefits of Obsession and ignore negative effects. » — HEPG 17 l.15
-
-> « If a Character has a Yenlui State of *Yenlui (Balanced)*, they may take benefits of Obsession, but if they do so, they may then be subject to a negative effect of Obsession. » — HEPG 17 l.16
-
-> « If a Character has a Yenlui State of *Yenlui (Dark)*, they may benefit from Obsession if they wish, but may then be subject to the negative effects of Obsession even if they do not seek to benefit from it. » — HEPG 17 l.17
-
-**Bénéfice** et **contrepartie** :
-
-> « Once per session, a player may point out that passing or failing a Psychology Test would go against the spirit of their Obsession. Provided the GM agrees, the player may decide on the result of that Psychology Test without needing to roll. » — HEPG 17 l.21
-
-> « The GM may impose a penalty of –2 SL on any Test a Character takes that they feel ought to be compromised by the Obsession. » — HEPG 17 l.42
-
-**Exemples** (1d10, HEPG 17 l.25-36) :
-
-| 1d10 | Obsession |
-|---|---|
-| 1 | To leave an artistic or scholarly legacy. This involves the planning and creation of a great magnum opus that will find admirers for centuries to come. |
-| 2 | To see the Dark Elves defeated once and for all. To convince other High Elves that Ulthuan's military needs to be reinforced to meet this goal. |
-| 3 | To ensure that a particular kingdom becomes the paramount realm in Ulthuan. This may involve rebuilding a shattered kingdom (such as Yvresse) or maintaining the power of an important kingdom (such as Eataine). |
-| 4 | To reestablish High Elf dominions around the world. To convince other High Elves that Ulthuan's navies must be reinforced to meet this goal. |
-| 5 | To see that Ulthuan does not risk its people or its treasure in attempts to build alliances with Humans or Dwarfs. |
-| 6 | To view sights no other Elf has seen by travelling to distant lands and exploring their remote regions. |
-| 7 | To find someone in the world with whom you can fully relate through the forging of a solid friendship or true and lasting love. |
-| 8 | To educate others in a system of thought that will lead them to live better lives in time to come. This may be a moral mission, one that seeks to wipe out a source of suffering, or the promotion of a form of pleasure-seeking. |
-| 9 | To garner greater wealth and power with which to secure the safety and comfort of your family, friends, or neighbours. |
-| 10 | To master your emotions, control your nature, and find inner peace. |
-
-Une Obsession ne s'abandonne pas librement (HEPG 17 l.48). Ambitions : [`creation.md`](creation.md#ambitions).
-
-**Implémente :** [État calculé](../implemente.generated.md#4eelfesobsessions)
-
----
-
-## Rêves prophétiques
-
-**Source :** HEPG 18 l.3-28
-
-> « If a player and their GM agree, a High Elf can be inclined to Dreams. When this Character sleeps, the GM may decide that they experienced a significant Dream. This Dream should consist of simple, striking images that relate to but do not literally depict an upcoming challenge. If the Character chooses, they can replace their current Short-term Ambition with the Dream. Otherwise, it is forgotten. » — HEPG 18 l.7
-
-> « When a Character encounters the situation foretold in their Dream, the GM should inform them that the Dream has come to pass. During the foretold events, any successful Tests made by the Character benefit from an additional +1 SL. The length of time this period lasts should be no shorter than an encounter and no longer than a day. » — HEPG 18 l.9
-
-> « After a Character's Dream comes true, they may choose a new Short-term Ambition at the end of the session. » — HEPG 18 l.11
-
-> « Foreshadowed events should occur within the subsequent few sessions of gameplay. Since fate is a fickle thing, GMs are advised to describe Dreams that could be fulfilled in multiple ways. The table below provides a selection of Dreams and ideas about what they might mean. » — HEPG 18 l.13
-
-Une table de dix rêves d'exemple suit (HEPG 18 l.17-28), sans règle chiffrée.
-
-**Implémente :** [État calculé](../implemente.generated.md#4eelfesreves-prophetiques)
-
----
-
 ## Panthéon elfique et mandala
 
 **Source :** HEPG 44 l.3-177
@@ -961,24 +897,6 @@ Incubation 1d10 heures (SWC 04 l.89), Durée 5d10 jours (SWC 04 l.91).
 > « If Shadowblade is killed, the Round after his demise, the Heart of Woe explodes with the same effect as a Bomb (see **WFRP**, page 295). » — SWC 04 l.127
 
 **Implémente :** [État calculé](../implemente.generated.md#4eelfesshadowblade-armes-venin-et-potions)
-
----
-
-## Dons de Khaine d'un PNJ (4e)
-
-**Source :** SWC 04 l.137-151
-
-> « These abilities are part technique, part religious rite, and part strict regimen. For the purpose of an NPC follower of Khaine, a Gift of Khaine can be used as a Free Action provided that character is behaving in such a way Khaine would approve of (sincerely seeking to kill another individual), regularly worships Khaine and sacrifices to him each Death Night (as all Dark Elf assassins and Witch Elves do), and spends a point of Fortune. » — SWC 04 l.139
-
-> « A character using this ability performs a weaving dance during melee combat. For the rest of the Turn, they may add +2 SL to any Dodge Tests they make. » — SWC 04 l.143
-
-> « A character using this ability can choose to trace a complex pattern in the air as their Move, hoping to enthral an opponent and leave them stupefied. This opponent must be able to see the character. If so, an **Opposed Perform (Dancing)/Cool** Test is made. If the character succeeds on this Test, their opponent receives the *Surprised* Condition. » — SWC 04 l.147
-
-> « A character using this ability is inspired by Khaine as they strike in melee. For the rest of the Turn, they may add +2 SL to any Melee Tests they make. » — SWC 04 l.151
-
-Le cœur 5e en fait un Talent à huit Dons, aux DR et aux valeurs propres : [`../5e/elfes-noirs.md`](../5e/elfes-noirs.md#dons-de-khaine-gifts-of-khaine).
-
-**Implémente :** [État calculé](../implemente.generated.md#4eelfesdons-de-khaine-d-un-pnj-4e)
 
 ---
 

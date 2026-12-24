@@ -203,7 +203,7 @@ export const touchesDeLExplosion = (r: OupsResolved, salveRestante: number): num
 
 /** L'explosion `r` de `arme` touche-t-elle chaque servant à une Localisation tirée. DPG 24 l.9 */
 export const exploseAuHasard = (arme: Weapon, r: OupsResolved, cat: Catalogue): boolean =>
-  !!r.explosion && !!incidentDeTirDuCoeur(cat).equipeAuHasard && hasQuality(arme, 'arme-d-equipe', cat);
+  !!r.explosion && !!incidentDeTirDuCoeur(cat).equipeAuHasard && !!qualiteACapacite(arme, 'crewedTeam', cat);
 
 /** La clé du dé de la table des Incidents par Salve. AA 10 l.270 */
 export const CLE_DE_LA_TABLE_DE_SALVE = 'salve-table';

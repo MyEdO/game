@@ -68,10 +68,11 @@ l'événement aux TRIGGERS DE DONNÉES de `ctx.audience` via `fireTriggers`. Les
 même `sink`. `ctx.battle` est nullable : hors bataille (coup encaissé hors bataille, #3984), (a) ne joue
 pas, (b) joue.
 
-**Mise hors de combat — un seul balayage (#5347).** `onSlain`, `onKill` et `onDeath` ne s'émettent qu'au
+**Mise hors de combat — un seul balayage (#5347).** `onZeroWounds`, `onSlain`, `onKill` et `onDeath` ne s'émettent qu'au
 balayage `constaterLesMisesHorsDeCombat` (`src/noyau/combatFlow.ts`), qui lit l'état et non le chemin : il est
 appelé par `checkBattleOver`, avant le calcul de victoire, et à la fin de chaque verbe de premier niveau chez l'hôte
-(`appeler`, `src/noyau/partie.ts`), hors bataille compris. `onSlain` part une fois par bascule de `isOutOfAction`
+(`appeler`, `src/noyau/partie.ts`), hors bataille compris. `onZeroWounds` part le premier, une fois par chute à 0 Blessure,
+hors de combat ou non (garde `zeroNotifie`, réarmée quand les Blessures remontent, #5578). `onSlain` part une fois par bascule de `isOutOfAction`
 (garde `slainNotified`, fuite, reddition et Destin compris) ; `onKill` part en même temps sur son auteur
 (`Combatant.misHorsDeCombatPar`) s'il est debout et adversaire (`effectivelyHostile`), qui note la victime
 (`Combatant.misHorsDeCombat`, lu par le terme de `Formula` `{ misHorsDeCombat }`), et porte le type d'attaque du coup
@@ -81,7 +82,9 @@ d'arme de cet auteur (`Combatant.dernierCoup`, `marquerLeCoup`), qu'un effet fil
 `constaterDeces`, `poserLEtat`, `sortirDeLaRencontre` et les ops `kill`/`banish`/`reduceToZero`
 (`OpsCtx.caster`, ou la source de l'État qui joue les ops) : chaque appelant passe son auteur, ou `null`.
 Le balayage lit les combattants de la rencontre, le groupe et sa réserve, les acteurs de la scène et les bêtes du
-registre, où qu'elles soient.
+registre, où qu'elles soient. Il offre aussi le Destin d'une mort en suspens (`Combatant.mortEnSuspens`, inscrit par
+`fateSaveOrDie`) : une fenêtre pour un héros qu'un humain tient, la dépense d'office sinon ; jusqu'à ce choix, le porteur ne vit
+ni Round, ni nuit, ni jour (`attendSonDestin`), et la fin de partie attend (`checkPartyWiped`). LDB 17 l.29-32
 
 **Lien de vie (ADE3 70 l.49).** Après l'`onDeath` d'un propriétaire, `eprouverLeLien` (`src/noyau/combatFlow.ts`) émet
 `onMortDuMaitre` sur ses bêtes ; l'`onDeath` d'une bête atteint son propriétaire par la cible `maitre`. Les deux lisent
@@ -113,7 +116,7 @@ Un **Trait/État** de créature qui riposte `onCharged`/`onHit` fonctionne comme
 spécifique.
 
 **FAIT (#316) — le bus est l'UNIQUE porte.** Tous les sites de dispatch DIRECT de production ont migré
-vers `emitCombatEvent` (`onHit`/`onCrit`/`onWoundLoss`/`onSlain`/`onKill`/`onDeath`/`onStartled`/`onGainCondition`/`onEtatPsychologique` ;
+vers `emitCombatEvent` (`onHit`/`onCrit`/`onWoundLoss`/`onZeroWounds`/`onSlain`/`onKill`/`onDeath`/`onStartled`/`onGainCondition`/`onEtatPsychologique` ;
 `onRoundEnd`/`onTurnStart` au site MÉTIER ; `onRoundStart` par combattant, au Round 1 comme au franchissement, par `fireRoundStartTriggers`). Les boucles internes `fireTriggers` par combattant des
 événements de CYCLE (`combat/roundHooks.ts`, `combat/turnHooks.ts`) sont la MACHINERIE DU BUS : elles
 restent des hooks ordonnés (interleave par `order`, y compris le cross-phase `onRoundStart`-depuis-un-hook-
@@ -138,6 +141,7 @@ bus, avec l'arme RÉELLE de l'attaquant (`DeviationCtx.weaponObj`) → les Atout
 Hémorragique) s'appliquent aussi sur ces Critiques. `onCrit` part à chaque Blessure critique non létale, avec
 `triggerCtx.origine` ; un effet `coupCritique: true` (Empaleuse, Poings d'ignominie) ne réagit qu'au Coup Critique
 (`estUnCoupCritique`), les autres (Taillade) à toute Blessure critique. Une Blessure déviée ou ignorée n'émet rien.
+Qui subit la Blessure la reçoit d'abord en `onCritSubi`, audience lui seul, l'attaquant en `victime` et sa Localisation au contexte.
 Le Critique refusé par une coque routière (issue `aucune`, EDOC 07 l.334 ; #4202) émet `onCrit` avec
 `triggerCtx.sansBlessureCritique` : seuls les effets `coupCritique` s'exercent, sans Frappe blessante. `applyCoupCritiqueSec` reste MACHINERIE (ne nomme
 aucune entité, §3) — elle ÉMET l'événement, elle n'est pas convertie en hook (un hook de phase ne porte pas

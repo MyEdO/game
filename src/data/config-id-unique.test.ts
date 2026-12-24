@@ -62,13 +62,13 @@ function idsDePremierNiveau(): Porteur[] {
 const FLIPPES_V_FLIP_CONFIG = [
   'ambiance', 'arcane-phenomena', 'crew-morale', 'crew-test-types', 'details',
   'disponibilite', 'donnees.manifest', 'grapple', 'land-cargo', 'localisation', 'mass-battle',
-  'river-navigation', 'river-perils', 'sea-cargo', 'sea-events',
+  'air-navigation', 'river-navigation', 'river-perils', 'sea-cargo', 'sea-events',
   'sea-navigation', 'sea-perils', 'sea-weather', 'ship-construction', 'sizes', 'water-exposure',
   'weather',
-  // #1467 L1b V-FLIP-TABLE (2026-08-28) — 10 racines-objet UNIQUES : l'instrument de mesure les classe
+  // #1467 L1b V-FLIP-TABLE (2026-08-28) — 9 racines-objet UNIQUES : l'instrument de mesure les classe
   // `config`, la famille déclarée les suit.
   'artillery-misfire', 'driving-mishap', 'drunkenness', 'incidents-monture',
-  'naval-progression', 'obsessions', 'problemes-vehicule', 'structure-criticals', 'surincantation', 'vents-tourbillonnants',
+  'naval-progression', 'obsessions', 'problemes-vehicule', 'structure-criticals', 'vents-tourbillonnants',
   // #1667 lot C-e
   'dispersion',
   // #1667 lot C-g

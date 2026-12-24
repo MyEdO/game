@@ -430,7 +430,9 @@ describe('#3058 — fenêtre neutre à l’échéance d’un geste : il est parq
   it('F-zone (graine 5) : le Vortex d’âmes parqué s’incante une fois', () => {
     banc = ouvrirLeBanc();
     clearAiTurnLog();
-    lanceur(banc, 5, 'vortex-d-ames', [pretire('h0', { x: 5, y: 5 }), pretire('h1', { x: 6, y: 5 })]);
+    // LDB 48 : le Vortex n'est un Projectile que contre un Mort-vivant (`missileContre`).
+    const mortVivant = (h: Combatant): Combatant => ({ ...h, traits: [{ id: 'mort-vivant' }] });
+    lanceur(banc, 5, 'vortex-d-ames', [pretire('h0', { x: 5, y: 5 }), pretire('h1', { x: 6, y: 5 })].map(mortVivant));
     const n = incantations('e');
     expect(decider(), 'chemin : l’IA décide une zone').toBe('zone');
     expect(g().actorAoe?.casterId, 'le télégraphe de zone est posé').toBe('e');

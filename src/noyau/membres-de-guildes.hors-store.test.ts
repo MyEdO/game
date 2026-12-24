@@ -67,8 +67,8 @@ function monterMarche({ licence = LICENCE, actif = true, coop = false, gmSeat, s
 
   g().ouvrirLeMarchand(MEDECIN);
   if (gmSeat !== undefined) {
-    expect(etape(g)?.kind).toBe('stockDuMarchand');
-    expect(appliquerLIntentionDUnSiege(g, gmSeat, 'jetValider', ['cascade']), 'le réassort se valide au siège du monde (#5287)').toBe('appliquee');
+    expect(g().pendingEtalLot?.lot.cible).toBe('reassort');
+    expect(appliquerLIntentionDUnSiege(g, gmSeat, 'jetValider', ['etalLot']), 'le réassort se valide au siège du monde (#5287)').toBe('appliquee');
     fermerBilan(g);
   }
   expect(fenetreDuJeu(g())?.cle).toBe('marchand');
@@ -204,12 +204,13 @@ describe('Membres de Guildes — achat et Disponibilité (LDB 68 l.46-48)', () =
     expect(g().pendingCascade).toBeNull();
   });
 
-  /** C9 (#7079) — MUTATION : agréger le tirage local en une entrée (`merchantFlow.ts`, `rollFreshStock`). */
-  it('l’ouverture locale dit chaque article tiré par son entrée, comme le réassort au siège du monde le dit du même tirage (LDB 59 l.50)', () => {
-    const tirage = (g: Lire) => g().journal.filter((e) => e.sorte === 'jet' && e.contexte?.id === 'disponibilite');
-    const local = tirage(monterMarche({ coop: true }));
-    expect(local.length, 'plusieurs articles tirés').toBeGreaterThan(1);
-    expect(local).toEqual(tirage(monterMarche({ coop: true, gmSeat: 2 })));
+  it('sans siège MJ, le journal dit chaque article disponible par son entrée ; le MJ y lit tous les dés du même tirage (LDB 59 l.50)', () => {
+    const disponibles = (g: Lire) => g().journal.flatMap((e) => (e.sorte === 'jet' && e.contexte?.id === 'disponibilite' ? [e.camp.roll] : []));
+    const desDuMJ = (g: Lire) => g().journal.flatMap((e) => (e.sorte === 'lotDeDes' && e.auMJ ? e.des.map((d) => d.total) : []));
+    const [local, auMJ] = [monterMarche({ coop: true }), monterMarche({ coop: true, gmSeat: 2 })];
+    expect(disponibles(local).length, 'plusieurs articles tirés').toBeGreaterThan(1);
+    expect(disponibles(auMJ)).toEqual([]);
+    expect(desDuMJ(auMJ)).toEqual(expect.arrayContaining(disponibles(local)));
   });
 
   /** C16 (#7079) — MUTATION : rétablir une ligne de quantité au journal (`merchantFlow.ts`, `stockApresRecours`). */

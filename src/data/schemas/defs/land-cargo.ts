@@ -1,4 +1,5 @@
 import { nommerChamps, metaDesChamps } from '../grammaire/meta';
+import { META_PROSE, proseAdressable } from '../grammaire/prose';
 
 import { z } from 'zod';
 import { document, tableTiree } from '../grammaire/document';
@@ -82,21 +83,20 @@ const champs = {
   }),
   /** MSRC 13 l.283 */
   rumeurs: tableTiree(
-    nommerChamps(z.strictObject({
+    nommerChamps(proseAdressable(z.strictObject({
       ...plageSchema.shape,
       id: z.string(),
       biens: refs('cargo', { min: 1, sousListe: 'terre' }),
-      /** Prose de la rumeur — `desc`, la cible du rôle prose de l'enveloppe. Ces rangées n'ont pas de
+      /** Prose de la rumeur — `desc` ou `descRef`, la cible du rôle prose de l'enveloppe. Ces rangées n'ont pas de
        *  `label` : elles sortent du DÉNOMINATEUR du détecteur de structures, qui ne mesure que les
        *  entrées de racine. Une graphie divergente ne survit pas parce qu'elle est hors mesure — c'est
        *  le MÊME concept que les autres proses, donc la même clé. */
-      desc: z.string(),
       source: sourceRefSchema,
-    }), {
+    }), { type: 'land-cargo', exigeProse: true }), {
       ...metaDesChamps(plageSchema, { exigees: true }),
       id: { label: 'Identifiant' },
       biens: { label: 'Biens' },
-      desc: { label: 'Texte' },
+      ...META_PROSE,
       source: { label: 'Source' },
     }),
   ),

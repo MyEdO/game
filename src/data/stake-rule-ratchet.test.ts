@@ -37,10 +37,13 @@ import {
   species,
   careers,
   lieuxServices,
+  methodesDIntrigue,
   stars,
-  jauges,
   motivations,
   sortesDAmbition,
+  jauges,
+  optionsDeCreation,
+  gods,
 } from './index';
 import { CATEGORY_BY_SOURCE_KIND } from '../engine/types';
 import { STRUCTURE_CRITICALS } from './structureCriticals';
@@ -78,7 +81,7 @@ const PROBE_ID: Record<string, string> = {
   qualities: qualities[0].id, maladies: maladies[0].id, symptoms: symptoms[0].id,
   mutations: mutations[0].id, etats: etats[0].id, psychologies: psychologies[0].id,
   maneuvers: maneuvers[0].id, creatures: creatures[0].id, activities: ACTIVITIES[0].id,
-  regles: regles[0].id, actions: ACTIONS[0].id, tavernGames: 'cerevis', domains: domains[0].id, motivations: motivations[0].id, sortesDAmbition: sortesDAmbition[0].id, jauges: jauges[0].id,
+  regles: regles[0].id, actions: ACTIONS[0].id, tavernGames: 'cerevis', domains: domains[0].id, gods: gods[0].id, motivations: motivations[0].id, sortesDAmbition: sortesDAmbition[0].id, jauges: jauges[0].id, optionsDeCreation: optionsDeCreation[0].id,
   imparfaiteRows: 'colere-purifier-la-chair', reglesOptionnelles: OPTIONAL_RULES[0].id, stations: stations[0].id,
 };
 
@@ -207,6 +210,7 @@ describe('cliquet — un enjeu porte sa RÈGLE (#1117)', () => {
       imparfaiteRows: datasetArray('imparfaites').flatMap((t) => t.entries),
       effectTableRows: rangeesNommees().map((r) => r.rangee),
       lieuxServices,
+      methodesDIntrigue,
     };
     const muettes: string[] = [];
     for (const e of STAKES) {

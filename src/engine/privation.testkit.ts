@@ -4,6 +4,7 @@
  */
 import type { Combatant, UpkeepDeferTest } from './types';
 import { rollDice, type RNG } from './dice';
+import { perteSansCritique } from './conditions';
 import { rollTest } from './tests';
 import {
   appliquerLeTestDePrivation, dailyFoodUpkeep, dailyWaterUpkeep, DE_DE_L_ENDURANCE_PERDUE, deDuProchainEchec, perdreLEndurance,
@@ -13,6 +14,15 @@ import { garanti } from '../lib/garanti';
 import { faitsDe, type Applique } from './faits';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { applyOps } from './ops';
+import { idsDeTest } from './idsDeTest.testkit';
+
+/** `c`, ses vivres et son eau assurés sans fin, comme ceux de son groupe : un banc qui laisse passer des semaines n'y joue
+ *  aucune privation. Lustria 88 l.62-68 */
+export function nourri(c: Combatant): Combatant {
+  applyOps(c, [{ op: 'vivresAssures' }], { auteurId: null, idNeuf: idsDeTest });
+  return c;
+}
 
 /** L'issue du Test de `besoin` de `c`, ou `echecs` échecs imposés : ses entrées, et les Dégâts encaissés (`damage`). */
 export function testDePrivation(c: Combatant, besoin: Besoin, issue: boolean | { echecs: number }, rng: RNG, cat: Catalogue = catalogueDuProcessus()): { log: Applique; damage: number } {
@@ -20,7 +30,7 @@ export function testDePrivation(c: Combatant, besoin: Besoin, issue: boolean | {
   const fois = typeof issue === 'boolean' ? 1 : issue.echecs;
   for (let i = 0; i < fois && !c.dead; i++) {
     const de = issue === true ? null : deDuProchainEchec(c, besoin);
-    const r = appliquerLeTestDePrivation(c, besoin, typeof issue === 'boolean' ? issue : 'impose', de && rollDice(de, rng), cat);
+    const r = appliquerLeTestDePrivation(c, besoin, typeof issue === 'boolean' ? issue : 'impose', de && rollDice(de, rng), cat, perteSansCritique(cat));
     log.push(...r.log);
     if (r.perdLEndurance) log.push(...perdreLEndurance(c, rollDice(DE_DE_L_ENDURANCE_PERDUE, rng), cat));
   }

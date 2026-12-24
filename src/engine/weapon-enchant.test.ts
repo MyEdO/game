@@ -122,6 +122,16 @@ describe('augmentWeapon — enchantement porté par l’arme, replié dans c.wea
     expect(heldEnchants(c)).toBeUndefined(); // enchant retiré de l'objet
   });
 
+  it.each([['épée', 4], ['lourde', 9]] as const)('les Dégâts de l’enchantement remplacent ceux de l’arme (%s), le bonus s’y ajoute : CRB 071 l.195', (_nom, flat) => {
+    const c = wielder({ ...weaponItem('w', 'Épée'), damage: { plusBF: true, flat } } as never);
+    applyOps(c, [{ op: 'augmentWeapon', damage: 6 }], { auteurId: null, idNeuf: idsDeTest, label: 'Lame', defaultDurationRounds: 1 });
+    expect(effectiveWeaponDamage(c.weapons[0], { bf: 3, passif: 0 })).toBe(3 + 6);
+    applyOps(c, [{ op: 'augmentWeapon', damageBonus: 2 }], { auteurId: null, idNeuf: idsDeTest, label: 'Autre', defaultDurationRounds: 1 });
+    expect(effectiveWeaponDamage(c.weapons[0], { bf: 3, passif: 0 })).toBe(3 + 6 + 2);
+    endOfRound(c, idsDeTest);
+    expect(effectiveWeaponDamage(c.weapons[0], { bf: 3, passif: 0 })).toBe(3 + flat);
+  });
+
   it('Épée de justice : bypass « all » lie l’ÉPÉE tenue (requiresWeapon) ; un marteau tenu → fizzle', async () => {
     const { woundsFromHit } = await import('./combat');
     const c = wielder({ ...itemFromGive({ trappingId: 'arme-simple' }, idsDeTest), uid: 'w' });

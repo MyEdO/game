@@ -35,6 +35,8 @@ import type {
   IdDePorte,
   IdDIndice,
   IdDAmbition,
+  IdDEtapeDAmbition,
+  IdDeSorteDAmbition,
   IdDIntention,
   IdDIntimidation,
   IdDeLigneDeButin,
@@ -44,6 +46,7 @@ import type {
   IdDOffreDeCargaison,
   IdDeDepot,
   IdDeSort,
+  IdDeSortAApprendre,
   IdDePanoplie,
   IdDeCondition,
   IdDeFaveur,
@@ -162,6 +165,10 @@ export interface VerbesDeLaBarre {
   /** Descend de sa monture, ou du véhicule sans ponts où l'on tient une station : on quitte alors l'équipage, la pièce
    *  servie et l'effet de la station. */
   mettrePiedATerre: () => void;
+  /** Tente de retirer l'État `etat` (`rule` de l'entrée) à sa monture. AA 09 l.63 */
+  calmerLaMonture: (etat: IdDeCondition) => void;
+  /** Le cavalier actif fait attaquer sa monture. AA 09 l.27-30 */
+  dirigerLaMonture: (cibleId: IdDeCombattant) => void;
   /** L'actif, à bord ou au contact du véhicule `vehiculeId` de son camp, y prend la station `station` (`stationsAPrendre`) ;
    *  en changer est le même geste. Refusée quand elle est pleine (`vehicles.json › stations[].nombre`). Même coût que
    *  `monterEnSelle` : le Mouvement, sans jet ni Action. */
@@ -247,9 +254,12 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  caché (`indiceInconnu`). */
   epinglerLIndice: (indiceId: IdDIndice, epingle: boolean) => void;
   /** Donne à `membreId`, ou au groupe sans membre, l'Ambition `ambitionId` parmi celles de son emplacement
-   *  (`emplacementsDAmbition`), à la place de celle qu'il porte, ou de `quittee` s'il en porte plusieurs ; refusé, et dit, en combat, d'une Ambition que
-   *  l'emplacement n'offre pas, ou d'une qui a avancé depuis la dernière séance. CRB 017 l.13, l.68 ; MyEdO/game#7315 */
-  fixerLAmbition: (ambitionId: IdDAmbition, membreId?: IdDeMembre, quittee?: IdDAmbition) => void;
+   *  (`emplacementsDAmbition`), sous sa sorte ou `sorteId`, à la place de celle qu'il porte, ou de `quittee` s'il en porte plusieurs ; refusé, et dit, en combat, d'une Ambition que
+   *  l'emplacement n'offre pas, ou à la place d'une qui a avancé depuis la dernière séance ou qui est tenace. CRB 017 l.13, l.68 ; HEPG 17 l.11, l.46 ; MyEdO/game#7315 */
+  fixerLAmbition: (ambitionId: IdDAmbition, membreId?: IdDeMembre, sorteId?: IdDeSorteDAmbition, quittee?: IdDAmbition) => void;
+  /** Déclare accomplie l'étape `etapeId` d'une Ambition que porte `membreId`, ou le groupe sans membre ; admis aussi en
+   *  combat, refusé, et dit, d'une étape qui n'est pas en cours ou qui ne se déclare pas (`declaree`). HEPG 18 l.11 */
+  declarerLEtape: (etapeId: IdDEtapeDAmbition, membreId?: IdDeMembre) => void;
   /** Marque VUS par son siège les indices affichés au Carnet, tels qu'affichés (`marquerVus`, #2415). */
   marquerLesIndices: (affiches: readonly IndiceAffiché[]) => void;
   /** Coop : pose (`levee`) ou retire la demande de pause du prochain début de Round (fenêtre Chance), du siège qui
@@ -354,10 +364,12 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   acheterLeTrait: (acheteurId: IdDePorteurDAvancement, trait: IdDeTrait) => void;
   /** Le propriétaire de la bête née en Personnage `possessionUid` lui donne `montant` de ses PX. ADE3 68 l.12 ; VDM 13 l.288 */
   donnerDesPx: (possessionUid: IdDePossession, montant: number) => void;
+  /** Se défait d'une prise du Talent au prix qu'il déclare (`rachat`). CRB 021 l.171 */
+  quitterLeTalent: (acheteurId: IdDePorteurDAvancement, talent: RefDesignee<IdDeTalent>) => void;
   /** Désigne GRATUITEMENT un emplacement « (Au choix) » de la carrière courante (LDB 09 l.38). */
   designerLeCreneau: (acheteurId: IdDePorteurDAvancement, slotKey: IdDeCreneau, option: RefDesignee<IdDeCompetenceOuDeTalent>) => void;
   /** Apprentissage/mémorisation d'un sort (LDB 46/10) — coût PX via engine/grimoire. */
-  acheterLeSort: (acheteurId: IdDePorteurDAvancement, spellId: IdDeSort) => void;
+  acheterLeSort: (acheteurId: IdDePorteurDAvancement, sort: IdDeSortAApprendre) => void;
   /** Après perte de la main principale, rachète 1 DR en mêlée pour 100 PX. CRB 038 l.280 */
   entrainerLaMainSecondaire: (acheteurId: IdDePorteurDAvancement) => void;
   /** Achète un composant d'incantation lié à un Sort d'Arcane/Domaine connu. LDB 46 l.113 */
@@ -478,7 +490,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  MyEdO/game#5221 */
   ordonner: (compagnie: IdDeCompagnie, ordre: import('./tourDeCampagne').OrdreDeCampagne) => void;
   /** Affecte des hommes d'un lieu que la compagnie `compagnie` tient en propre, d'un poste à un autre, à un autre lieu de la
-   *  même ville, dans ses rangs ou de ses rangs, et de même entre ces postes et les rôles de l'équipage salarié de son navire (`Affectation`, noyau/garde). Refus DIT (`refusDAffecter`). MyEdO/game#7672 */
+   *  même ville, dans ses rangs ou de ses rangs, et de même entre ces postes et les travaux de défense du lieu, ou les rôles de l'équipage salarié de son navire (`Affectation`, noyau/garde). Refus DIT (`refusDAffecter`). MyEdO/game#7672 */
   affecterDesHommes: (compagnie: IdDeCompagnie, affectation: import('./garde').Affectation) => void;
   /** Le héros `herosPlaceId` de la compagnie `compagnie` prend la place du chef mort du poste `poste`, au lieu où elle se tient ; il quitte
    *  celui qu'il commandait, et sa compagnie sans faction entre au service du poste (noyau/chefsDePoste). Refus DIT
@@ -489,6 +501,9 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Fixe la solde des hommes en nombre de la compagnie `compagnie`, à demi quand `demie` (noyau/soldeDesTroupes). Refus DIT
    *  (`refusDeFixerLaSolde`). ADE II 08 l.55-56 */
   fixerLaSolde: (compagnie: IdDeCompagnie, demie: boolean) => void;
+  /** La compagnie `compagnie` indemnise les habitants mécontents du lieu où elle se tient et qu'elle commande, à ses frais (`indemniteDuLieu`,
+   *  noyau/humeurDesLieux). Refus DIT (`refusDIndemniser`). EERC 108 l.13 */
+  indemniserLesHabitants: (compagnie: IdDeCompagnie) => void;
   /** Révèle et résout le tour de campagne (noyau/tourDeCampagne) : ordres de l'IA, départs, temps du tour, arrivées,
    *  rencontres, clôture. Refus DIT (`refusDeResoudreLeTour`) ; l'offre : `gesteDeResoudreLeTour`. MyEdO/game#5753 */
   resoudreLeTour: () => void;
@@ -561,9 +576,10 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   recruterLEquipage: (roleId: IdDeRoleABord, count?: number) => void;
   /** Débarque `count` PNJ salariés du rôle `roleId` (#228). */
   renvoyerLEquipage: (roleId: IdDeRoleABord, count?: number) => void;
-  /** Achète à quai `quantites` rations-jour par vivre de la cale et `tonneaux` tonneaux d'eau douce
-   *  (`devisDAvitaillement`, MDG 14 l.238, l.248-252 ; MDG 15 l.262). */
-  avitaillerLeNavire: (quantites: import('../engine/provisions').QuantitesDeVivres, tonneaux: number) => void;
+  /** Achète à quai `quantites` rations-jour par vivre de la cale, `tonneaux` tonneaux d'eau douce et
+   *  `carburants` Enc de chaque marchandise que brûle le navire
+   *  (`devisDAvitaillement`, MDG 14 l.238, l.248-252 ; MDG 15 l.261 ; EER 014 l.43). */
+  avitaillerLeNavire: (quantites: import('../engine/provisions').QuantitesDeVivres, tonneaux: number, carburants?: import('../engine/provisions').QuantitesDeCarburant) => void;
   /** Ouvre l'écran Marché si le groupe est à un Lieu de commerce terrestre de la carte (`MapPlace.market`) ; ses
    *  achats, ventes et bradages sont ses choix (`fenetreChoisir('marcheDeTerre', …)`, comme au port, `cargaison.ts`). */
   ouvrirLeMarche: () => void;

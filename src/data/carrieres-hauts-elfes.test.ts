@@ -1,4 +1,4 @@
-/** Les cinq Carrières de Haut elfe : offertes à chaque royaume d'Ulthuan, menées au Niveau 4. HEPG 27-28, HEPG 31-33 */
+/** Les six Carrières de Haut elfe : offertes à chaque royaume d'Ulthuan, menées au Niveau 4. HEPG 27-28, HEPG 31-33, HEPG 43 */
 import { describe, expect, it } from 'vitest';
 import { careers, species } from '.';
 import { careersForSpecies } from './schemas/catalogue/carrieresAleatoires';
@@ -11,8 +11,8 @@ const CARRIERES = careers.filter((c) => c.source.book === 'guide-des-hauts-elfes
 const ROYAUMES = species.filter((e) => e.source?.book === 'guide-des-hauts-elfes');
 
 describe('Carrières de Haut elfe', () => {
-  it('le livre en donne cinq, offertes à ses onze origines et refusées à un Humain', () => {
-    expect([...CARRIERES].sort()).toEqual(['esthete', 'garde-maritime', 'guerrier-fantome', 'maitre-des-epees', 'marchand-aventurier']);
+  it('le livre en donne six, offertes à ses onze origines et refusées à un Humain', () => {
+    expect([...CARRIERES].sort()).toEqual(['esthete', 'garde-maritime', 'guerrier-fantome', 'mage', 'maitre-des-epees', 'marchand-aventurier']);
     expect(ROYAUMES).toHaveLength(11);
     for (const e of ROYAUMES) expect(careersForSpecies(e, false, catalogueDuProcessus()).map((c) => c.id), e.id).toEqual(expect.arrayContaining(CARRIERES));
     const humain = careersForSpecies(species.find((e) => e.id === 'humains-reiklander')!, false, catalogueDuProcessus()).map((c) => c.id);

@@ -43,6 +43,7 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { withBourseMoney, bourseOf } from '../engine/bourse';
 import { fromBrass, toBrass } from '../engine/money';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { nourri } from '../engine/privation.testkit';
 import { coutDUnJour } from '../engine/trainDeVie';
 import { avecLaCompagnie, avecLaPosition } from './compagnies';
 import { clore, pratiquer, tirerSansEffet } from './interlude.testkit';
@@ -51,7 +52,7 @@ import { validateDataset } from '../data/schemas/validate';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
 import { customTrapping } from '../engine/items';
-import { draineEtapes, type ChoisitCle, type PoseDe, jetSansEffet } from './cascade.testkit';
+import { draineEtapes, type ChoisitCle, type PoseDe, jetSansEffet, tomberLesDes } from './cascade.testkit';
 import type { CascadeStep } from './pendings';
 import { refusDuChoix, reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { activiteDuVerbe, devisDeCloture, offreDe } from './verdictsDInterlude';
@@ -242,9 +243,9 @@ const ICI = lieuDeTest('ville-des-entreprises');
 const MENEUR = 'meneur';
 const ASSOCIE = 'associe';
 
-/** Le héros `id`, `brass` sous de cuivre en bourse, porteur de `items`, sa fiche complétée de `fiche`. */
+/** Le héros `id`, nourri, `brass` sous de cuivre en bourse, porteur de `items`, sa fiche complétée de `fiche`. */
 const heros = (id: string, brass: number, items: Combatant['items'] = [], fiche: Partial<Combatant> = {}): Combatant =>
-  withBourseMoney(combattantDeTest({ id, label: id === MENEUR ? 'Meneur' : 'Associé', kind: 'heros', items, ...fiche }), { gold: 0, silver: 0, brass }, idsDeTest, CAT);
+  nourri(withBourseMoney(combattantDeTest({ id, label: id === MENEUR ? 'Meneur' : 'Associé', kind: 'heros', items, ...fiche }), { gold: 0, silver: 0, brass }, idsDeTest, CAT));
 
 /** Les entrées que chaque banc écrit à son journal, dès son ouverture (`capterLesEntrees`). */
 const JOURNAUX = new WeakMap<Banc, EntreeDuJournal[]>();
@@ -308,6 +309,7 @@ function gagner(banc: Banc, sourceId?: string, id = MENEUR) {
   banc.getState().jetLancer('activite');
   banc.getState().jetImposerLeResultat('activite', 5);
   banc.getState().jetValider('activite');
+  tomberLesDes(banc.getState);
   return { test, st: banc.getState().interlude!.perHero[id] };
 }
 const competence = (banc: Banc, id: string) => refLabel('skills', { id }, undefined, banc.getState().catalogue);

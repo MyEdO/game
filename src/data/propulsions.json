@@ -74,6 +74,58 @@
     "localisations": []
   },
   {
+    "id": "turbine-aeronautique",
+    "type": "propulsions",
+    "label": "Turbines à vapeur",
+    "icon": "feu/flamme",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 38,
+      "note": "EER 014 l.43"
+    },
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 108,
+        "quote": "Steam Engine"
+      }
+    ],
+    "maison": "Colonne Avirons, celle d’un bateau sans gréement, pour tout aéronef : DPG 29 l.29-36 n’en imprime aucune, et celle du dirigeable, EER 014 l.53-58, attend la visée d’une partie du véhicule (#7491). #7421",
+    "competence": {
+      "id": "voile",
+      "spec": "aeronef"
+    },
+    "vent": "voiles",
+    "colonne": "avirons",
+    "localisations": []
+  },
+  {
+    "id": "ailettes",
+    "type": "propulsions",
+    "label": "Ailettes et ailerons",
+    "icon": "voyage/navire-a-voile",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 38,
+      "note": "EER 014 l.41"
+    },
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 108,
+        "quote": "Wind"
+      }
+    ],
+    "maison": "Colonne Avirons, celle d’un bateau sans gréement, pour tout aéronef : DPG 29 l.29-36 n’en imprime aucune, et celle du dirigeable, EER 014 l.53-58, attend la visée d’une partie du véhicule (#7491). #7421",
+    "competence": {
+      "id": "voile",
+      "spec": "aeronef"
+    },
+    "vent": "voiles",
+    "colonne": "avirons",
+    "localisations": []
+  },
+  {
     "id": "roues-a-aubes",
     "type": "propulsions",
     "label": "Roues à aubes",

@@ -15,7 +15,7 @@ import { varianteDePiece } from '../catalogue/garde-robe';
 
 export const file = 'weaponGroups.json';
 export const famille = 'entite';
-export const VARIANT_RESOLVED_FIELDS = ['source', 'qualities', 'manieAussi', 'sansAugmentation', 'luComme', 'improviseeAPied', 'reglesIgnorees', 'penalitesDePort', 'rangDePort', 'dessousAdmis'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['source', 'qualities', 'manieAussi', 'sansAugmentation', 'luComme', 'improviseeAPied', 'reglesIgnorees', 'penalitesDePort', 'couvertSansSpecialisation', 'rangDePort', 'dessousAdmis'] as const;
 
 const KINDS = { weapon: 'Groupe d’arme', ammo: 'Munitions', armour: 'Armure', inventory: 'Inventaire' } as const;
 
@@ -23,7 +23,7 @@ type Kind = keyof typeof KINDS;
 
 /** CHARGE par `kind` (`espace.chargeParDiscriminant`) : seul le `kind` qui la déclare porte une clé. #3076 */
 const chargeParDiscriminant = {
-  weapon: ['combat', 'rendu', 'poudre', 'siege', 'lancee', 'manieAussi', 'sansAugmentation', 'luComme', 'manieLesDefensives', 'opposeSansMainSecondaire', 'uneMainMonte', 'improviseeAPied', 'reglesIgnorees'],
+  weapon: ['combat', 'rendu', 'poudre', 'siege', 'lancee', 'manieAussi', 'sansAugmentation', 'luComme', 'manieLesDefensives', 'opposeSansMainSecondaire', 'uneMainMonte', 'improviseeAPied', 'reglesIgnorees', 'couvertSansSpecialisation'],
   ammo: ['poudre'],
   armour: ['matiere', 'couche', 'rangDePort', 'dessousAdmis', 'seuil', 'teinte', 'variantesPieces', 'penalitesDePort', 'reparation', 'essayage'],
   inventory: [],
@@ -89,6 +89,8 @@ const doc = document(
     uneMainMonte: z.literal(true).optional(),
     /** CRB 086 l.23 */
     improviseeAPied: z.literal(true).optional(),
+    /** CRB 115 l.260 */
+    couvertSansSpecialisation: z.literal(true).optional(),
     /** LDB 62 l.74 ; LDB 62 l.101 */
     reglesIgnorees: refs('regle', { min: 1 }).optional(),
   },
@@ -126,6 +128,7 @@ const doc = document(
     opposeSansMainSecondaire: { label: 'Oppose sans malus de main secondaire', hint: 'Sa Spécialisation oppose une attaque sans la pénalité de main secondaire' },
     uneMainMonte: { label: 'Tenue à une main monté', hint: 'Une arme à deux mains du Groupe se tient à une main quand son porteur est monté' },
     improviseeAPied: { label: 'Improvisée à pied', hint: 'Une arme à une main du Groupe compte comme une arme improvisée quand son porteur n’est pas monté, sauf maniement à pied' },
+    couvertSansSpecialisation: { label: 'Couvert sans Spécialisation', hint: 'Une Compétence de combat imprimée sans Spécialisation vaut pour les armes du Groupe' },
     reglesIgnorees: { label: 'Règles ignorées', hint: 'Règles chiffrées dont les lignes ne s’appliquent pas aux armes du Groupe, à défaut des leurs' },
   },
   {

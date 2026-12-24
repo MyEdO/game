@@ -4,7 +4,7 @@ import { composer } from '../data/schemas/catalogue/catalogue';
 import { livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { effectiveChar } from '../engine/characteristics';
 import { blesseDeTest } from '../engine/combattantDeTest.testkit';
-import { hasCondition, stacks } from '../engine/conditions';
+import { hasCondition, stacks, perteSansCritique } from '../engine/conditions';
 import { d10 } from '../engine/dice';
 import { deMax, deMin, deSelonLaPlage } from '../engine/dice.testkit';
 import { LIVRE_D_EXPOSITION } from '../engine/expositionDeTest.testkit';
@@ -51,7 +51,7 @@ describe('Exposition et privations au cœur 5e', () => {
   it('le délai court dès la chute à zéro, y compris si le Test est résolu à l’aube', () => {
     const h = heros();
     const { get, porteur } = installer(h);
-    applyExposureFailure(h, 3, d10(deMax), 'froid', get().gameTime, catalogue, 120);
+    applyExposureFailure(h, 3, d10(deMax), 'froid', get().gameTime, catalogue, perteSansCritique(catalogue), 120);
     get().avancerLHorloge(59);
     expect(porteur().dead).toBeFalsy();
     get().avancerLHorloge(1);
@@ -61,7 +61,7 @@ describe('Exposition et privations au cœur 5e', () => {
   it.each([[30, 180], [9, 0]])('le délai peut être épuisé à la résolution (Endurance %i, %i minutes)', (endurance, minutes) => {
     const h = heros();
     h.characteristics.endurance = endurance;
-    applyExposureFailure(h, 3, d10(deMax), 'chaleur', 480, catalogue, minutes);
+    applyExposureFailure(h, 3, d10(deMax), 'chaleur', 480, catalogue, perteSansCritique(catalogue), minutes);
     expect(h.dead).toBe(true);
   });
 
@@ -73,7 +73,7 @@ describe('Exposition et privations au cœur 5e', () => {
     scene.weather = { id: 'neige' };
     const { getState: get, setState: set } = ouvrirLeBanc({ catalogue: cat, cadence: 'manuel', desFixes: true });
     set({ scene, party: [compagnon, h], battle: null, gameTime: 22 * 60 });
-    for (const rang of [1, 2, 3]) applyExposureFailure(h, rang, d10(deMax), 'froid', get().gameTime, cat);
+    for (const rang of [1, 2, 3]) applyExposureFailure(h, rang, d10(deMax), 'froid', get().gameTime, cat, perteSansCritique(cat));
     get().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { camp: true } });
     for (const c of get().party) get().fenetreChoisir('repos', 'pitance', 'rien', c.id);
     get().fenetreValider('repos');
@@ -88,7 +88,7 @@ describe('Exposition et privations au cœur 5e', () => {
     it(`${volet} — le second échec élargit la portée du premier, le troisième ignore les PA`, () => {
       const h = heros();
       h.items = [armure(true)];
-      const echec = () => applyExposureFailure(h, exposureFailureRank(h, volet), d10(deMin), volet, 0, catalogue);
+      const echec = () => applyExposureFailure(h, exposureFailureRank(h, volet), d10(deMin), volet, 0, catalogue, perteSansCritique(catalogue));
       echec();
       expect(solde(h, 'dexterite')).toBe(volet === 'froid' ? -1 : 0);
       expect(solde(h, 'intelligence')).toBe(volet === 'chaleur' ? -1 : 0);
@@ -108,7 +108,7 @@ describe('Exposition et privations au cœur 5e', () => {
       const { get, porteur } = installer(h);
       h.items = [armure(true)];
       const t = get().gameTime;
-      const r = applyExposureFailure(h, 3, d10(deMax), volet, t, catalogue);
+      const r = applyExposureFailure(h, 3, d10(deMax), volet, t, catalogue, perteSansCritique(catalogue));
       expect(r.wounds).toBe(7);
       expect(hasCondition(h, 'inconscient', catalogue)).toBe(true);
       expect(faitsDe(r.log).filter((f) => f.genre === 'etat' && f.id === 'inconscient'), 'l’Inconscient dit par son fait').toMatchObject([{ genre: 'etat', cible: h.id, id: 'inconscient', valeur: 1 }]);
@@ -130,8 +130,8 @@ describe('Exposition et privations au cœur 5e', () => {
     const h = heros();
     const { get, porteur } = installer(h);
     const t = get().gameTime;
-    applyExposureFailure(h, 1, d10(deMax), 'froid', t, catalogue);
-    applyExposureFailure(h, 3, d10(deMax), 'froid', t, catalogue);
+    applyExposureFailure(h, 1, d10(deMax), 'froid', t, catalogue, perteSansCritique(catalogue));
+    applyExposureFailure(h, 3, d10(deMax), 'froid', t, catalogue, perteSansCritique(catalogue));
     h.activeEffects!.push({ label: 'Abri magique', bonus: 0, weatherImmune: true, duration: { scale: 'clock', until: t + 10 } });
     get().avancerLHorloge(180);
     expect(porteur().dead).toBeFalsy();

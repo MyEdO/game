@@ -5,11 +5,12 @@ import { nommerChamps } from '../grammaire/meta';
  * clé d'ENVELOPPE, posée par la fabrique.
  */
 import { z } from 'zod';
-import { availabilitySchema, couvertDifficultySchema, enumNomme, moneySchema, posteDeSerieSchema, profilDePropulsionSchema } from '../grammaire/valeurs';
+import { availabilitySchema, couvertDifficultySchema, enumNomme, moneySchema, posteDeSerieSchema } from '../grammaire/valeurs';
 import { document } from '../grammaire/document';
-import { stationDuVehiculeSchema, voieDuVehiculeSchema } from '../grammaire/deplacement';
+import { profilDePropulsionSchema, savoirDuPiloteSchema, stationDuVehiculeSchema, voieDuVehiculeSchema } from '../grammaire/deplacement';
 import { affinerAvecCatalogues, ref } from '../grammaire/ref';
 import { entreeDe } from '../catalogue/catalogue';
+import { tractionSchema } from '../grammaire/route';
 import { navalTraitRefSchema } from '../grammaire/reference';
 import { coqueDesPonts, defautsDesPonts, grilleDesPonts } from '../grammaire/carte-ascii';
 import { cadreDeLaCoque, refusDeSvg } from '../grammaire/svg';
@@ -87,6 +88,8 @@ const doc = document(
      *  uniquement. Champ parallèle à `ship.capacity` (même concept, facette `ship` inadaptée : ses autres
      *  champs — crew/manoeuvre/lengthM naval — n'ont pas d'équivalent EDOC pour un attelage terrestre). */
     chargement: z.number().optional(),
+    /** Mode (EDOC 07 l.231-243, note 2) : ce qui tire ou porte le véhicule, et combien. */
+    traction: tractionSchema.optional(),
     /** Disponibilité : LDB 70 l.7-14 ; MSRC 07 l.172-178. */
     purchase: nommerChamps(z.strictObject({
       price: moneySchema,
@@ -131,7 +134,9 @@ const doc = document(
       lengthM: z.number().int().min(1),
       capacity: z.number(),
       traits: z.array(navalTraitRefSchema),
-    }), { crew: { label: "équipage" }, manoeuvre: { label: "manœuvre" }, lengthM: { label: "longueur en mètres" }, capacity: { label: "capacité" }, traits: { label: "Traits" } }).optional(),
+      /** EER 014 l.7 */
+      savoirDuPilote: savoirDuPiloteSchema.optional(),
+    }), { crew: { label: "équipage" }, manoeuvre: { label: "manœuvre" }, lengthM: { label: "longueur en mètres" }, capacity: { label: "capacité" }, traits: { label: "Traits" }, savoirDuPilote: { label: 'Savoir du pilote' } }).optional(),
     /** PONTS d'un navire qu'on visite (#3686), une paire : une carte box-drawing par pont, du plus bas au plus haut, en cases du
      *  plan des scènes (`sceneMetresPerTile`), la proue à gauche, tribord en haut (`MOTS_DES_PONTS`,
      *  `grammaire/carte-ascii.ts`). La seule source de la forme des ponts : le plan de jeu
@@ -157,6 +162,7 @@ const doc = document(
       label: 'Chargement',
       hint: 'Points d’Encombrement que la section bagages contient (véhicules terrestres)',
     },
+    traction: { label: 'Mode', hint: 'Animaux qui tirent le véhicule ou porteurs qui le mènent, de combien à combien' },
     purchase: { label: 'Facette Achat', hint: 'Prix, et Disponibilité quand le livre en imprime une' },
     travel: { label: 'Facette Voyage', hint: 'Passage payant : vitesse du trajet, classes de passage' },
     voies: { label: 'Voies', hint: 'Ce que le véhicule parcourt, la première hors d’un trajet et pour son quai ; Mouvement et longueur là où le livre les fixe', inverseCodex: true },

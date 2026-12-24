@@ -15,12 +15,16 @@ export interface ChampDuSol {
   usures: Float32Array;
   /** Par texel : le rang de son terrain dans `terrains`. */
   rangs: Uint8Array;
+  /** Et la distance (m) à la limite du sol tracé la plus proche, au plus `BORD_AU_PLUS_M` ; une demie de texel hors d'eux. */
+  bords: Float32Array;
   terrains: readonly string[];
 }
 
 /** Le côté (m) d'un texel, plus grand d'un relevé qui en compterait plus de `TEXELS_AU_PLUS` par côté ; la marge (m) autour
  *  des murs. */
 const TEXEL_M = 0.3, TEXELS_AU_PLUS = 2048, MARGE_M = 30;
+/** La plus grande distance (m) relevée à la limite d'un sol. */
+export const BORD_AU_PLUS_M = 1;
 /** La distance (m) mesurée au segment, puis celle où s'arrête le relevé. */
 const EXACTE_M = 5, PORTEE_M = 24;
 /** Hors des sols tracés, le terrain de la ville s'étend à cette distance (m) de ses murs ; la campagne au-delà. */
@@ -59,17 +63,20 @@ export function champDuSol(contours: readonly (readonly Plan[])[], traces: reado
     }
   };
 
+  /** Ramène chaque texel de `champ`, à moins de `portee` mètres d'un côté de `contour`, à sa distance à ce côté. */
+  const approcher = (champ: Float32Array, contour: readonly Plan[], portee: number) => contour.forEach((a, n) => {
+    const b = contour[(n + 1) % contour.length];
+    const [i0, i1] = [Math.min(a.x, b.x) - portee, Math.max(a.x, b.x) + portee].map((v) => borne(Math.floor((v - x) / pas)));
+    const [j0, j1] = [Math.min(a.z, b.z) - portee, Math.max(a.z, b.z) + portee].map((v) => borne(Math.floor((v - z) / pas)));
+    const de = { x: a.x, y: a.z }, vers = { x: b.x, y: b.z };
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+      const k = j * cote + i;
+      if (champ[k]) champ[k] = Math.min(champ[k], Math.sqrt(carreDeLaDistanceAuSegment({ x: milieuX(i), y: milieuZ(j) }, de, vers)));
+    }
+  });
+
   for (const contour of contours) {
-    contour.forEach((a, n) => {
-      const b = contour[(n + 1) % contour.length];
-      const [i0, i1] = [Math.min(a.x, b.x) - EXACTE_M, Math.max(a.x, b.x) + EXACTE_M].map((v) => borne(Math.floor((v - x) / pas)));
-      const [j0, j1] = [Math.min(a.z, b.z) - EXACTE_M, Math.max(a.z, b.z) + EXACTE_M].map((v) => borne(Math.floor((v - z) / pas)));
-      const de = { x: a.x, y: a.z }, vers = { x: b.x, y: b.z };
-      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
-        const k = j * cote + i;
-        if (distances[k]) distances[k] = Math.min(distances[k], Math.sqrt(carreDeLaDistanceAuSegment({ x: milieuX(i), y: milieuZ(j) }, de, vers)));
-      }
-    });
+    approcher(distances, contour, EXACTE_M);
     remplir(contour, (k) => { distances[k] = 0; });
   }
   // Au-delà de la mesure, de proche en proche, un aller puis un retour.
@@ -86,12 +93,15 @@ export function champDuSol(contours: readonly (readonly Plan[])[], traces: reado
   const terrains = [...new Set([ville, cour, campagne, ...traces.map((t) => t.terrain)])];
   const [enVille, enCour, auLoin] = [ville, cour, campagne].map((t) => terrains.indexOf(t));
   const abords = abordsDesRues(distances, cote, pas);
+  const bords = new Float32Array(cote * cote).fill(Infinity);
   for (let k = 0; k < rangs.length; k++) rangs[k] = distances[k] > ABORDS_M ? auLoin : abords[k] ? enVille : enCour;
   for (const { terrain, usure, contour } of traces) {
     const rang = terrains.indexOf(terrain);
-    remplir(contour, (k) => { rangs[k] = rang; usures[k] = usure; });
+    remplir(contour, (k) => { rangs[k] = rang; usures[k] = usure; bords[k] = BORD_AU_PLUS_M; });
+    approcher(bords, contour, BORD_AU_PLUS_M);
   }
-  return { cote, x, z, largeurM, distances, usures, rangs, terrains };
+  for (let k = 0; k < bords.length; k++) bords[k] = bords[k] === Infinity ? pas / 2 : Math.min(bords[k], BORD_AU_PLUS_M);
+  return { cote, x, z, largeurM, distances, usures, rangs, bords, terrains };
 }
 
 /** Par texel : s'il est dans une rue, un passage large de deux `RUE_M` jusqu'au dehors, ou à son bord. */

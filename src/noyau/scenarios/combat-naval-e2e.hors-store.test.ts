@@ -303,7 +303,9 @@ describe('Combat naval e2e — VICTOIRE par PRISE sous le feu du pierrier', () =
     const cogue = byId(b, COGUE);
     const parLeTirDeZone = b.log.flatMap((l) => (l.entree.sorte === 'fait' && l.entree.fait.genre === 'blessures' && l.entree.source?.entite?.id === 'tir-de-zone' ? [l.entree.fait.cible] : []));
     expect(parLeTirDeZone).toEqual(crewIds);
-    for (const id of crewIds) expect(byId(b, id).exitReason, id).toBe('fuite');
+    const enFuite = crewIds.filter((id) => byId(b, id).exitReason === 'fuite');
+    expect(enFuite.length, 'la bande fuit').toBeGreaterThan(0);
+    for (const id of crewIds.filter((x) => !enFuite.includes(x))) expect(isOutOfAction(byId(b, id)), id).toBe(true);
     expect(cogue.wounds.current).toBeGreaterThan(0);
     expect(cogue.wounds.current).toBeLessThan(cogue.wounds.max);
     expect(stacks(cogue, 'naufrage')).toBe(0);

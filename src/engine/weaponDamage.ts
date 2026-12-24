@@ -78,6 +78,7 @@ export function applyEnchants(w: Weapon, enchants: Omit<WeaponEnchant, 'id'>[]):
   const live = enchants.some((e) => e.suppressEnchants) ? enchants.filter((e) => e.suppressEnchants) : enchants;
   const out: Weapon = { ...w, qualities: [...(w.qualities ?? [])] };
   let dmgPlus = 0;
+  let fixes: number | undefined;
   const onHit: TriggeredEffect[] = [...(w.onHitEffects ?? [])];
   const passive: OpPassive[] = [...(w.passive ?? [])];
   const removed = new Set(w.removedQualities ?? []);
@@ -85,6 +86,7 @@ export function applyEnchants(w: Weapon, enchants: Omit<WeaponEnchant, 'id'>[]):
     for (const id of e.addQualities ?? []) if (!out.qualities.some((x) => x.id === id)) out.qualities.push({ id }); // addQualities = ids (valueless)
     for (const id of e.removeQualities ?? []) removed.add(id);
     dmgPlus += e.damageBonus ?? 0;
+    fixes = e.damage ?? fixes;
     if (e.onHitEffects?.length) onHit.push(...e.onHitEffects);
     if (e.passive?.length) passive.push(...e.passive);
   }
@@ -95,6 +97,7 @@ export function applyEnchants(w: Weapon, enchants: Omit<WeaponEnchant, 'id'>[]):
   if (types.length) out.removedTypes = [...new Set([...(w.removedTypes ?? []), ...types])];
   const severite = live.reduce((n, e) => n + (e.severiteDesCritiques ?? 0), 0);
   if (severite) out.severiteDesCritiques = severite;
+  if (fixes !== undefined) out.damage = { plusBF: true, flat: fixes }; // CRB 071 l.195
   if (dmgPlus > 0 && 'flat' in out.damage) out.damage = { ...out.damage, flat: out.damage.flat + dmgPlus };
   const bypasses = live.map((e) => e.bypass).filter((b): b is ArmourBypass => b != null);
   if (bypasses.length) out.bypass = bypasses.includes('all') ? 'all' : bypasses[bypasses.length - 1]; // 'all' prime
@@ -200,7 +203,7 @@ export function armeSousLaConsequence(w: Weapon, c: ConsequenceDeManiement | und
 }
 
 /** Ce que l'attaque gratuite `op` d'`auteur` ajoute à son arme (`armeSousLaConsequence`) : ses Dégâts et ses Qualités. TOS 29 ;
- *  HEP 30 ; HEPG 30 l.33 */
+ *  HEPG 30 l.33 */
 export const supplementDeLaFrappe = ({ bonusDegats, qualites }: Pick<Extract<GameOp, { op: 'grantFreeAttack' }>, 'bonusDegats' | 'qualites'>, auteur: Combatant, cat: Catalogue): ConsequenceDeManiement => ({
   ...(bonusDegats === undefined ? {} : { damageBonus: valeurSansTirage(bonusDegats, auteur, cat) }),
   ...(qualites ? { qualites: qualites.map((id) => ({ id })) } : {}),

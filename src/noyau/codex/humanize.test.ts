@@ -279,6 +279,16 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
     expect(dit({ op: 'testMod', amount: 10, weaponHand: 'main' })).toBe('gagne +10 aux Tests avec l’arme de sa main principale');
   });
 
+  it('le modificateur de Test nomme les Tests qu’il vise, et ceux qu’il excepte', () => {
+    const dr = { op: 'testMod', amount: 2, unite: 'dr' } as const;
+    expect(dit({ ...dr, skills: [{ id: 'commandement' }, { id: 'athletisme' }] })).toBe('gagne +2 DR aux Tests de commandement ou d’Athlétisme');
+    expect(dit({ op: 'testMod', amount: -10, exceptSkills: [{ id: 'athletisme' }] })).toBe('subit −10 aux Tests, sauf d’Athlétisme');
+    expect(dit({ op: 'testMod', amount: -10, sense: 'ouie' })).toBe("subit −10 aux Tests qui font appel à l'ouïe");
+    expect(dit({ op: 'testMod', amount: -20, movementOnly: true })).toBe('subit −20 aux Tests de déplacement');
+    expect(dit({ op: 'testMod', amount: -10, attaque: 'melee' })).toBe('subit −10 aux Tests d’attaque au corps à corps');
+    expect(dit({ op: 'testMod', amount: 20, skills: [{ id: 'langue' }], contexte: 'dechiffrage' })).toBe('gagne +20 aux Tests de langue pour déchiffrer une écriture');
+  });
+
   it('la Caractéristique s’élide devant une voyelle, jamais « Tests de Agilité »', () => {
     expect(dit({ op: 'testMod', amount: -10, characteristic: 'agilite' })).toBe('subit −10 aux Tests d’Agilité');
     expect(dit({ op: 'chanceInterdite', characteristic: 'intelligence' })).toBe('ne peut dépenser aucun Point de Chance aux Tests d’Intelligence');

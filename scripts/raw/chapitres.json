@@ -2010,8 +2010,43 @@
     },
     {
       "book": "reikland-miscellanea",
+      "ch": 4,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "reikland-miscellanea",
+      "ch": 5,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "reikland-miscellanea",
+      "ch": 6,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "reikland-miscellanea",
+      "ch": 7,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "reikland-miscellanea",
+      "ch": 31,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "reikland-miscellanea",
+      "ch": 32,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "reikland-miscellanea",
       "ch": 48,
       "catalogue": "sorts"
+    },
+    {
+      "book": "tribes-and-tribulations",
+      "ch": 4,
+      "catalogue": "equipement"
     },
     {
       "book": "deft-steps-light-fingers",
@@ -2964,6 +2999,86 @@
       "from": "NOUVEAU SORT : EXCRÉTIONS INCONTRÔLABLES",
       "to": "Ingwer",
       "title": "Excrétions incontrôlables, Torpeur soporifique"
+    },
+    {
+      "book": "emperors-wrath",
+      "ch": 10,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "emperors-wrath",
+      "ch": 11,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "emperors-wrath",
+      "ch": 14,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "emperors-wrath",
+      "ch": 19,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "forest-of-hate",
+      "ch": 19,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "forest-of-hate",
+      "ch": 35,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "forest-of-hate",
+      "ch": 36,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "forest-of-hate",
+      "ch": 37,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "forest-of-hate",
+      "ch": 48,
+      "catalogue": "divers"
+    },
+    {
+      "book": "forest-of-hate",
+      "ch": 50,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "feast-of-blood",
+      "ch": 15,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "feast-of-blood",
+      "ch": 19,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "feast-of-blood",
+      "ch": 23,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "feast-of-blood",
+      "ch": 27,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "skarok-and-a-hard-place",
+      "ch": 6,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "skeleton-crew",
+      "ch": 23,
+      "catalogue": "equipement"
     },
     {
       "book": "ennemi-dans-l-ombre",

@@ -1,5 +1,5 @@
 /**
- * LE VOYAGE EN VUE (#3534) — ce qu'un hôte montre d'un trajet en cours, terre, fleuve ou mer : d'où il part, où il va,
+ * LE VOYAGE EN VUE (#3534) — ce qu'un hôte montre d'un trajet en cours, terre, fleuve, mer ou air : d'où il part, où il va,
  * par quel moyen, sur quelle voie, la distance faite sur la distance du trajet dans son unité (`distanceDeRoute`),
  * la météo du jour (`activeDayWeather`), les événements racontés du jour en cours (`TravelPlan.evenements`), chaque
  * journée déjà close en route (`TravelPlan.log`), le plan de la carte vu du départ, mis en page sur les deux bouts du trajet (`planDepuis`), et la cadence
@@ -26,6 +26,7 @@ import type { RecapEvent, RecapLine } from './recapLine';
 import type { NightEntry } from './restFlow';
 import type { SeaRecapChrome } from './seaVoyageFlow';
 import type { RiverRecapChrome } from './riverVoyageFlow';
+import type { AirRecapChrome } from './airVoyageFlow';
 import type { TravelRecapDay } from './travelFlow';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import { CADENCES_AU_CHOIX, cadenceAUnEffet, traverseeCommandee, type VoyageCadence } from './voyageCadence';
@@ -40,13 +41,14 @@ function evenementEnVue(e: RecapEvent, cat: Catalogue): EvenementEnVue {
 
 /** Une journée close en route : `depuis` et `jusqua`, ses bornes exactes dans l'unité du trajet ; `heures`, sa durée de
  *  route ; `meteo`, sa météo d'Étape par son id et son nom, `null` sans elle ; ses lignes, ses événements racontés, ses
- *  jets (`entrees`) ; `mer` et `fleuve`, l'instantané d'un jour de mer ou de fleuve, `null` hors d'eux. */
+ *  jets (`entrees`) ; `mer`, `fleuve` et `air`, l'instantané d'un jour de mer, de fleuve ou de vol, `null` hors d'eux. */
 export interface JourneeEnVue {
   depuis: number; jusqua: number; heures: number;
   meteo: { id: Weather; nom: string } | null;
   lignes: RecapLine[]; evenements: EvenementEnVue[]; entrees: NightEntry[];
   mer: SeaRecapChrome | null;
   fleuve: RiverRecapChrome | null;
+  air: AirRecapChrome | null;
 }
 
 /** La journée close `d` en vue. PUR. */
@@ -57,6 +59,7 @@ export function journeeEnVue(d: TravelRecapDay, cat: Catalogue): JourneeEnVue {
     lignes: d.lines, evenements: (d.events ?? []).map((e) => evenementEnVue(e, cat)), entrees: d.entries ?? [],
     mer: d.sea ?? null,
     fleuve: d.river ?? null,
+    air: d.air ?? null,
   };
 }
 

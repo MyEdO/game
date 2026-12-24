@@ -57,7 +57,8 @@
     },
     "combat": {
       "reglesIgnorees": [
-        "esquive-montee"
+        "esquive-montee",
+        "tir-en-selle"
       ]
     },
     "variants": [
@@ -529,10 +530,60 @@
     "passive": [
       {
         "op": "grantCareerSkill",
+        "remise": 5,
         "skill": {
           "id": "art",
           "choix": true
         }
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "artistic-art",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "76b2c75546508244"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 115,
+          "note": "CRB 021 l.51"
+        },
+        "max": {
+          "parSpecialisation": 1
+        },
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "art"
+              },
+              "specFromInstance": true,
+              "donne": "avantage"
+            }
+          ]
+        },
+        "passive": [
+          {
+            "op": "grantCareerSkill",
+            "skill": {
+              "id": "art",
+              "choix": true
+            }
+          }
+        ]
       }
     ]
   },
@@ -760,7 +811,7 @@
         "source": {
           "book": "ennemi-dans-l-ombre-compagnon",
           "page": 66,
-          "note": "EDOC 12 l.83 ; table p. 66 : EDOC 13 l.125"
+          "note": "EDOC 12 l.82 ; table p. 66 : EDOC 13 l.125"
         },
         "pool": false
       }
@@ -1110,85 +1161,7 @@
         }
       ]
     },
-    "specs": [
-      {
-        "id": "littoral",
-        "label": "Littoral",
-        "milieux": [
-          "regions-cotieres"
-        ]
-      },
-      {
-        "id": "deserts",
-        "label": "Déserts",
-        "milieux": [
-          "desert"
-        ]
-      },
-      {
-        "id": "marecages",
-        "label": "Marécages",
-        "milieux": [
-          "marais"
-        ]
-      },
-      {
-        "id": "rocailleux",
-        "label": "Rocailleux",
-        "milieux": [
-          "montagne"
-        ]
-      },
-      {
-        "id": "toundra",
-        "label": "Toundra",
-        "milieux": [
-          "toundra"
-        ]
-      },
-      {
-        "id": "regions-boisees",
-        "label": "Régions boisées",
-        "milieux": [
-          "foret",
-          "jungle"
-        ]
-      },
-      {
-        "id": "montagnes",
-        "label": "Montagnes",
-        "source": {
-          "book": "archives-de-l-empire-2",
-          "page": 36,
-          "note": "ADE II 02 l.962"
-        },
-        "milieux": [
-          "montagne"
-        ]
-      },
-      {
-        "id": "plaine",
-        "label": "Plaine",
-        "source": {
-          "book": "guide-frenchy",
-          "page": 184
-        },
-        "pool": false,
-        "milieux": [
-          "prairie"
-        ]
-      },
-      {
-        "id": "rural",
-        "label": "Rural",
-        "source": {
-          "book": "ennemi-dans-l-ombre-compagnon",
-          "page": 114,
-          "note": "EDOC 16 l.493"
-        },
-        "pool": false
-      }
-    ],
+    "specsSource": "terrainsDElection",
     "source": {
       "book": "livre-de-base",
       "page": 133
@@ -1452,7 +1425,40 @@
     "source": {
       "book": "livre-de-base",
       "page": 134
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "kingpin",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "e9f6f436705b1a67"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 121,
+          "note": "CRB 021 l.374"
+        },
+        "combat": {
+          "entreeEnCarriere": {
+            "leve": [
+              "criminel"
+            ]
+          }
+        }
+      }
+    ]
   },
   {
     "id": "cavalier-emerite",
@@ -1494,6 +1500,9 @@
       "book": "livre-de-base",
       "page": 134
     },
+    "combat": {
+      "dirigeSansAction": true
+    },
     "variants": [
       {
         "when": {
@@ -1531,7 +1540,8 @@
           "page": 140
         },
         "combat": {
-          "fearSizeAsMount": true
+          "fearSizeAsMount": true,
+          "dirigeSansAction": true
         }
       },
       {
@@ -1574,7 +1584,8 @@
               "id": "chevaucher"
             },
             "mouvement": 1
-          }
+          },
+          "dirigeSansAction": true
         }
       }
     ]
@@ -2427,6 +2438,54 @@
             }
           ]
         }
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "concoct",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "1ffa24fafbabada5"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 117,
+          "note": "CRB 021 l.149"
+        },
+        "max": 1,
+        "test": null,
+        "combat": {
+          "concoction": {
+            "metiers": [
+              {
+                "id": "metier",
+                "spec": "apothicaire"
+              },
+              {
+                "id": "metier",
+                "spec": "herboriste"
+              },
+              {
+                "id": "metier",
+                "spec": "empoisonneur"
+              }
+            ],
+            "groupes": [
+              "herbes-et-potions",
+              "drogues-et-poisons"
+            ]
+          }
+        }
       }
     ]
   },
@@ -2660,7 +2719,40 @@
     "source": {
       "book": "livre-de-base",
       "page": 135
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "supportive",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "a9e5be730078d22e"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 127,
+          "note": "CRB 021 l.672"
+        },
+        "max": 1,
+        "test": null,
+        "combat": {
+          "aupresDUnEchelonSuperieur": [
+            "charme"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "commandant-d-equipe",
@@ -2739,8 +2831,41 @@
       "page": 135
     },
     "combat": {
-      "encumbranceBonus": true
-    }
+      "encumbranceBonus": 2
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "sturdy",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "5aae5e3a8c17ff71"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 127,
+          "note": "CRB 021 l.660"
+        },
+        "max": 1,
+        "test": null,
+        "combat": {
+          "encumbranceBonus": {
+            "bonusOf": "force"
+          }
+        }
+      }
+    ]
   },
   {
     "id": "coude-a-coude",
@@ -3008,6 +3133,50 @@
         "page": 55,
         "note": "DPG 20 l.53",
         "quote": "they can choose whether its effects apply whilst visiting Dwarf settlements"
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "criminal",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "907e4f0a6c0abb2b"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 117,
+          "note": "CRB 021 l.169-171"
+        },
+        "max": 1,
+        "metierIllegal": null,
+        "rachat": 100,
+        "combat": {
+          "revenus": {
+            "parcoursAvec": {
+              "id": "criminel"
+            },
+            "reussite": {
+              "facteur": 2
+            }
+          },
+          "entreeEnCarriere": {
+            "parcoursAvec": {
+              "id": "criminel"
+            }
+          }
+        }
       }
     ]
   },
@@ -4952,7 +5121,49 @@
     "source": {
       "book": "livre-de-base",
       "page": 137
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "embezzle",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "97745c7a4581d50f"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 119,
+          "note": "CRB 021 l.236-238"
+        },
+        "max": 1,
+        "test": null,
+        "combat": {
+          "revenus": {
+            "par": [
+              "subornation",
+              "evaluation"
+            ],
+            "reussite": {
+              "facteur": 2
+            },
+            "echec": {
+              "facteur": 0
+            }
+          }
+        }
+      }
+    ]
   },
   {
     "id": "exaltant",
@@ -5068,7 +5279,45 @@
     "source": {
       "book": "livre-de-base",
       "page": 137
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "panhandle",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "82be0d3e14027291"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 123,
+          "note": "CRB 021 l.460"
+        },
+        "max": 1,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "charme"
+              },
+              "contexte": "mendicite",
+              "donne": "avantage"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "feinte",
@@ -5971,6 +6220,7 @@
         "test": null,
         "combat": {
           "fuiteSansBrise": true,
+          "moveDeFuite": true,
           "poursuite": {
             "role": "fleeing",
             "dr": 1
@@ -6267,6 +6517,28 @@
               },
               "contexte": "perilDesEaux",
               "jusqua": "intermediaire",
+              "donne": "dispense"
+            },
+            {
+              "skill": {
+                "id": "ramer"
+              },
+              "contexte": "perilDesEaux",
+              "when": {
+                "kind": "surLesEaux",
+                "connues": true
+              },
+              "donne": "dispense"
+            },
+            {
+              "skill": {
+                "id": "voile"
+              },
+              "contexte": "perilDesEaux",
+              "when": {
+                "kind": "surLesEaux",
+                "connues": true
+              },
               "donne": "dispense"
             }
           ]
@@ -6716,6 +6988,7 @@
           "note": "CRB 021 l.510"
         },
         "combat": {
+          "poursuitQuiSeDesengage": true,
           "poursuite": {
             "role": "pursuing",
             "dr": 1
@@ -6831,7 +7104,47 @@
     "source": {
       "book": "livre-de-base",
       "page": 139
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "strong-back",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "793963c6a68611d5"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 127,
+          "note": "CRB 021 l.644"
+        },
+        "max": 2,
+        "test": null,
+        "combat": {
+          "parPrise": [
+            {
+              "encumbranceBonus": 1,
+              "forceOpposee": 1
+            },
+            {
+              "encumbranceBonus": 3,
+              "forceOpposee": 3
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "insignifiant",
@@ -7049,7 +7362,42 @@
           }
         ]
       }
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "speedreader",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "48f8291febe86a8a"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 126,
+          "note": "CRB 021 l.608"
+        },
+        "max": 1,
+        "test": null,
+        "combat": {
+          "doubleLeProgresEtendu": [
+            {
+              "id": "recherche"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "linguistique",
@@ -7088,7 +7436,56 @@
     "source": {
       "book": "livre-de-base",
       "page": 140
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "linguistics",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "2d4635ed2e75c482"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 121,
+          "note": "CRB 021 l.382"
+        },
+        "max": 1,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "langue",
+                "spec": "magick"
+              },
+              "sauf": true,
+              "donne": "avantage"
+            }
+          ]
+        },
+        "combat": {
+          "augmentationsA": {
+            "skill": {
+              "id": "langue",
+              "spec": "magick"
+            },
+            "sauf": true,
+            "px": 50
+          }
+        }
+      }
+    ]
   },
   {
     "id": "lire-ecrire",
@@ -7244,7 +7641,67 @@
     "source": {
       "book": "livre-de-base",
       "page": 140
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "old-salt",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "51b56da614db5f6b"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 123,
+          "note": "CRB 021 l.452"
+        },
+        "max": 1,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "ramer"
+              },
+              "when": {
+                "kind": "surLesEaux",
+                "voie": {
+                  "id": "maritime"
+                }
+              },
+              "donne": "unites"
+            },
+            {
+              "skill": {
+                "id": "voile"
+              },
+              "when": {
+                "kind": "surLesEaux",
+                "voie": {
+                  "id": "maritime"
+                }
+              },
+              "donne": "unites"
+            }
+          ]
+        },
+        "combat": {
+          "compteDoubleDansLEquipage": {
+            "id": "maritime"
+          }
+        }
+      }
+    ]
   },
   {
     "id": "machoires-d-acier",
@@ -7440,7 +7897,11 @@
       "page": 140
     },
     "combat": {
-      "castingKind": "arcane"
+      "castingKind": "arcane",
+      "prixDesSorts": {
+        "base": 100,
+        "bandeDe": "intelligence"
+      }
     }
   },
   {
@@ -7494,7 +7955,12 @@
       "page": 140
     },
     "combat": {
-      "castingKind": "mineure"
+      "castingKind": "mineure",
+      "prixDesSorts": {
+        "base": 50,
+        "bandeDe": "force-mentale",
+        "premiereBandeIncluse": true
+      }
     }
   },
   {
@@ -7881,13 +8347,63 @@
     "passive": [
       {
         "op": "grantCareerSkill",
+        "remise": 5,
         "skill": {
           "id": "metier",
           "choix": true
         }
       }
     ],
-    "specsOpen": true
+    "specsOpen": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "craftsman-trade",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "7378ac0f5a416b44"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 117,
+          "note": "CRB 021 l.165"
+        },
+        "max": {
+          "parSpecialisation": 1
+        },
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "metier"
+              },
+              "specFromInstance": true,
+              "donne": "avantage"
+            }
+          ]
+        },
+        "passive": [
+          {
+            "op": "grantCareerSkill",
+            "skill": {
+              "id": "metier",
+              "choix": true
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "maitre-en-deguisement",
@@ -8253,7 +8769,67 @@
     "source": {
       "book": "livre-de-base",
       "page": 141
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "waterman",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "f3bbec40a5c545df"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 128,
+          "note": "CRB 021 l.732"
+        },
+        "max": 1,
+        "test": {
+          "matches": [
+            {
+              "skill": {
+                "id": "ramer"
+              },
+              "when": {
+                "kind": "surLesEaux",
+                "voie": {
+                  "id": "fluvial"
+                }
+              },
+              "donne": "unites"
+            },
+            {
+              "skill": {
+                "id": "voile"
+              },
+              "when": {
+                "kind": "surLesEaux",
+                "voie": {
+                  "id": "fluvial"
+                }
+              },
+              "donne": "unites"
+            }
+          ]
+        },
+        "combat": {
+          "compteDoubleDansLEquipage": {
+            "id": "fluvial"
+          }
+        }
+      }
+    ]
   },
   {
     "id": "menacant",
@@ -8511,7 +9087,58 @@
     "source": {
       "book": "livre-de-base",
       "page": 142
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "wealthy",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "5229d2f9d88e2d2c"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 128,
+          "note": "CRB 021 l.736"
+        },
+        "max": 2,
+        "combat": {
+          "parPrise": [
+            {
+              "revenus": {
+                "reussite": {
+                  "couronnes": 1
+                },
+                "echec": {
+                  "couronnes": 1
+                }
+              }
+            },
+            {
+              "revenus": {
+                "reussite": {
+                  "couronnes": 3
+                },
+                "echec": {
+                  "couronnes": 3
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "negociateur",
@@ -8618,7 +9245,45 @@
     "source": {
       "book": "livre-de-base",
       "page": 142
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "noble-blood",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "61f4aae46dcdb855"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 123,
+          "note": "CRB 021 l.440"
+        },
+        "max": 1,
+        "test": null,
+        "combat": {
+          "echelonAuDessusSauf": [
+            "noble"
+          ],
+          "entreeEnCarriere": {
+            "memeClasse": [
+              "noble-5e"
+            ]
+          }
+        }
+      }
+    ]
   },
   {
     "id": "noctambule",
@@ -9198,6 +9863,7 @@
     "passive": [
       {
         "op": "grantCareerSkill",
+        "remise": 5,
         "skill": {
           "id": "divertissement",
           "spec": "chant"
@@ -9831,7 +10497,49 @@
           }
         ]
       }
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "pharmacist",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "5a2fed2422c46065"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 124,
+          "note": "CRB 021 l.482"
+        },
+        "max": 1,
+        "test": null,
+        "combat": {
+          "dosesEnPlus": {
+            "metiers": [
+              {
+                "id": "metier",
+                "spec": "apothicaire"
+              }
+            ],
+            "groupes": [
+              "herbes-et-potions"
+            ],
+            "doses": 1
+          }
+        }
+      }
+    ]
   },
   {
     "id": "pied-marin",
@@ -10703,14 +11411,19 @@
       "book": "livre-de-base",
       "page": 144
     },
-    "combat": {
-      "reussiteDeMenace": {
+    "passive": [
+      {
+        "op": "issueDeSeance",
+        "issues": [
+          "reussite"
+        ],
         "moment": "toutMoment",
         "dr": {
           "bonusOf": "endurance"
-        }
+        },
+        "menaceDeLInstance": true
       }
-    },
+    ],
     "variants": [
       {
         "when": {
@@ -10747,11 +11460,16 @@
             }
           ]
         },
-        "combat": {
-          "reussiteDeMenace": {
-            "moment": "avantLeJet"
+        "passive": [
+          {
+            "op": "issueDeSeance",
+            "issues": [
+              "reussite"
+            ],
+            "moment": "avantLeJet",
+            "menaceDeLInstance": true
           }
-        }
+        ]
       }
     ]
   },
@@ -10786,6 +11504,92 @@
       {
         "op": "incomingSpellDRMod",
         "amount": -2
+      }
+    ],
+    "incompatible": [
+      {
+        "id": "beni",
+        "type": "talent"
+      },
+      {
+        "id": "invocation",
+        "type": "talent"
+      },
+      {
+        "id": "magie-des-arcanes",
+        "type": "talent"
+      },
+      {
+        "id": "magie-mineure",
+        "type": "talent"
+      },
+      {
+        "id": "sorcier",
+        "type": "talent"
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "magic-resistance",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "ccce9e6ee7ed0ceb"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 122,
+          "note": "CRB 021 l.394"
+        },
+        "max": 1,
+        "passive": [
+          {
+            "op": "incomingSpellDRMod",
+            "amount": -3,
+            "auTest": true
+          }
+        ],
+        "incompatible": [
+          {
+            "id": "focalisation",
+            "type": "skill"
+          },
+          {
+            "id": "magie-des-arcanes",
+            "type": "talent"
+          },
+          {
+            "id": "beni",
+            "type": "talent"
+          },
+          {
+            "id": "magie-du-chaos",
+            "type": "talent"
+          },
+          {
+            "id": "invocation",
+            "type": "talent"
+          },
+          {
+            "id": "magie-mineure",
+            "type": "talent"
+          },
+          {
+            "id": "sorcier",
+            "type": "talent"
+          }
+        ]
       }
     ]
   },
@@ -12274,6 +13078,7 @@
     "passive": [
       {
         "op": "grantCareerSkill",
+        "remise": 5,
         "skill": {
           "id": "langue",
           "spec": "magick"
@@ -13605,7 +14410,42 @@
     "source": {
       "book": "livre-de-base",
       "page": 147
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "cardsharp",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "196a3d1db1582a88"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 116,
+          "note": "CRB 021 l.97"
+        },
+        "max": 1,
+        "test": null,
+        "combat": {
+          "relanceAdverseSurDouble": [
+            {
+              "id": "pari"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "tueur",
@@ -14137,10 +14977,49 @@
     "passive": [
       {
         "op": "grantCareerSkill",
+        "remise": 5,
         "skill": {
           "id": "savoir",
           "spec": "region"
         }
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "021",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "seasoned-traveller",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "5317e02f656bc59a"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 125,
+          "note": "CRB 021 l.566"
+        },
+        "max": 1,
+        "test": null,
+        "passive": [
+          {
+            "op": "grantCareerSkill",
+            "skill": {
+              "id": "savoir",
+              "choix": true
+            },
+            "duLieu": true
+          }
+        ]
       }
     ]
   },
@@ -14307,9 +15186,7 @@
           "skill": {
             "id": "commandement"
           },
-          "when": {
-            "kind": "crewTest"
-          }
+          "contexte": "equipage"
         }
       ]
     },
@@ -14444,26 +15321,225 @@
     "max": 1,
     "test": null,
     "descRef": {
-      "book": "lustria",
-      "ch": "53",
+      "book": "guide-des-hauts-elfes",
+      "ch": "38",
       "parts": [
         {
           "kind": "blocs",
-          "sec": "new-talent-blessed-by-isha",
+          "sec": "max-1",
           "secOcc": 1,
-          "b0": 1,
-          "b1": 1,
-          "sum": "c787424bf017db70"
+          "b0": 0,
+          "b1": 0,
+          "sum": "adcb99b72fdd5f60"
         }
       ]
     },
     "specs": [],
     "source": {
-      "book": "lustria",
-      "page": 127,
-      "note": "Lustria 53 l.15"
+      "book": "guide-des-hauts-elfes",
+      "page": 83,
+      "note": "HEPG 38 l.13"
     },
-    "codexOnly": true
+    "alsoIn": [
+      {
+        "book": "lustria",
+        "page": 127,
+        "quote": "Only Elves can take this Talent. You served as a novice of Isha and received the Everqueen's blessing in Ulthuan (if you are of the Asur), or Ariel's blessing in Athel Loren (if you are of the Asrai). You may now take the *High Magic* Talent."
+      }
+    ],
+    "when": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "has",
+          "who": "caster",
+          "what": "group",
+          "ref": {
+            "id": "elfe"
+          }
+        },
+        {
+          "kind": "talent",
+          "id": "magie-mineure"
+        },
+        {
+          "kind": "sorts",
+          "sorts": [
+            "benir-une-fleche",
+            "apaiser",
+            "oter-la-salete",
+            "reveler-la-magie"
+          ],
+          "min": 4
+        },
+        {
+          "kind": "career",
+          "id": "mage",
+          "acheve": 2
+        },
+        {
+          "kind": "compare",
+          "subject": {
+            "who": "caster",
+            "characteristic": "force-mentale"
+          },
+          "op": ">=",
+          "value": 80
+        },
+        {
+          "kind": "skill",
+          "id": "focalisation",
+          "spec": "feu",
+          "advances": 10
+        },
+        {
+          "kind": "talent",
+          "id": "magie-des-arcanes",
+          "spec": "feu"
+        },
+        {
+          "kind": "sorts",
+          "domaine": {
+            "id": "feu"
+          },
+          "min": 4
+        },
+        {
+          "kind": "skill",
+          "id": "focalisation",
+          "spec": "cieux",
+          "advances": 10
+        },
+        {
+          "kind": "talent",
+          "id": "magie-des-arcanes",
+          "spec": "cieux"
+        },
+        {
+          "kind": "sorts",
+          "domaine": {
+            "id": "cieux"
+          },
+          "min": 4
+        },
+        {
+          "kind": "skill",
+          "id": "focalisation",
+          "spec": "metal",
+          "advances": 10
+        },
+        {
+          "kind": "talent",
+          "id": "magie-des-arcanes",
+          "spec": "metal"
+        },
+        {
+          "kind": "sorts",
+          "domaine": {
+            "id": "metal"
+          },
+          "min": 4
+        },
+        {
+          "kind": "skill",
+          "id": "focalisation",
+          "spec": "bete",
+          "advances": 10
+        },
+        {
+          "kind": "talent",
+          "id": "magie-des-arcanes",
+          "spec": "bete"
+        },
+        {
+          "kind": "sorts",
+          "domaine": {
+            "id": "bete"
+          },
+          "min": 4
+        },
+        {
+          "kind": "skill",
+          "id": "focalisation",
+          "spec": "vie",
+          "advances": 10
+        },
+        {
+          "kind": "talent",
+          "id": "magie-des-arcanes",
+          "spec": "vie"
+        },
+        {
+          "kind": "sorts",
+          "domaine": {
+            "id": "vie"
+          },
+          "min": 4
+        },
+        {
+          "kind": "skill",
+          "id": "focalisation",
+          "spec": "lumiere",
+          "advances": 10
+        },
+        {
+          "kind": "talent",
+          "id": "magie-des-arcanes",
+          "spec": "lumiere"
+        },
+        {
+          "kind": "sorts",
+          "domaine": {
+            "id": "lumiere"
+          },
+          "min": 4
+        },
+        {
+          "kind": "skill",
+          "id": "focalisation",
+          "spec": "mort",
+          "advances": 10
+        },
+        {
+          "kind": "talent",
+          "id": "magie-des-arcanes",
+          "spec": "mort"
+        },
+        {
+          "kind": "sorts",
+          "domaine": {
+            "id": "mort"
+          },
+          "min": 4
+        },
+        {
+          "kind": "skill",
+          "id": "focalisation",
+          "spec": "ombres",
+          "advances": 10
+        },
+        {
+          "kind": "talent",
+          "id": "magie-des-arcanes",
+          "spec": "ombres"
+        },
+        {
+          "kind": "sorts",
+          "domaine": {
+            "id": "ombres"
+          },
+          "min": 4
+        }
+      ]
+    },
+    "refus": {
+      "texte": "Isha ne bénit qu’un Elfe qui a appris les huit Vents.",
+      "adapteDe": {
+        "book": "guide-des-hauts-elfes",
+        "page": 80,
+        "note": "HEPG 35 l.37"
+      }
+    }
   },
   {
     "id": "haute-magie",
@@ -14484,26 +15560,70 @@
       ]
     },
     "descRef": {
-      "book": "lustria",
-      "ch": "53",
+      "book": "guide-des-hauts-elfes",
+      "ch": "38",
       "parts": [
         {
           "kind": "blocs",
-          "sec": "new-talent-high-magic",
+          "sec": "talent-high-magic",
           "secOcc": 1,
-          "b0": 2,
+          "b0": 0,
           "b1": 2,
-          "sum": "30f956ec119f1685"
+          "sum": "f34a9416945aa3c7"
         }
       ]
     },
     "specs": [],
     "source": {
-      "book": "lustria",
-      "page": 127,
-      "note": "Lustria 53 l.33"
+      "book": "guide-des-hauts-elfes",
+      "page": 83,
+      "note": "HEPG 38 l.19"
     },
-    "codexOnly": true
+    "alsoIn": [
+      {
+        "book": "lustria",
+        "page": 127,
+        "quote": "If a spell is cast successfully, your level in High Magic is added to the Overcasting SL for purposes of invoking bonus effects of High Magic spells."
+      }
+    ],
+    "grantGroups": [
+      "magie",
+      "lanceurs-de-sorts"
+    ],
+    "combat": {
+      "castingKind": "arcane",
+      "domaine": {
+        "id": "haute-magie"
+      },
+      "prixDesSorts": {
+        "base": 200,
+        "bandeDe": "intelligence"
+      },
+      "surincantationParNiveau": 1
+    },
+    "when": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "skill",
+          "id": "focalisation",
+          "spec": "haute-magie",
+          "advances": 1
+        },
+        {
+          "kind": "talent",
+          "id": "beni-d-isha"
+        }
+      ]
+    },
+    "refus": {
+      "texte": "La Haute Magie demande de canaliser Qhaysh et la bénédiction d’Isha.",
+      "adapteDe": {
+        "book": "guide-des-hauts-elfes",
+        "page": 83,
+        "note": "HEPG 38 l.21"
+      }
+    }
   },
   {
     "id": "assistant-animal",
@@ -15369,6 +16489,390 @@
         }
       }
     ]
+  },
+  {
+    "id": "benediction-de-lileath",
+    "type": "talents",
+    "label": "Bénédiction de Lileath",
+    "max": {
+      "bonusOf": "initiative"
+    },
+    "test": {
+      "raw": "Channelling (Qhaysh)",
+      "matches": []
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "38",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tests-channelling-qhaysh",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "6f22d75746b1d18e"
+        }
+      ]
+    },
+    "specs": [],
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 83,
+      "note": "HEPG 38 l.33"
+    },
+    "passive": [
+      {
+        "op": "skillDRBonus",
+        "skill": {
+          "id": "focalisation",
+          "spec": "haute-magie"
+        },
+        "bonus": 1
+      }
+    ],
+    "maison": "La ligne « Tests » et la description donnent le même +1 DR par niveau (HEPG 38 l.37-39) : compté une fois, le Test réussi ou non."
+  },
+  {
+    "id": "sang-d-aenarion",
+    "type": "talents",
+    "label": "Sang d’Aenarion",
+    "max": 1,
+    "test": null,
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 51,
+      "note": "HEPG 19 l.15-27"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "new-talent-blood-of-aenarion",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "58eec0b0d0b44be1"
+        }
+      ]
+    },
+    "specs": [
+      {
+        "id": "prodige-magique",
+        "label": "Prodige magique"
+      },
+      {
+        "id": "prodige-martial",
+        "label": "Prodige martial"
+      }
+    ],
+    "passiveParSpec": [
+      {
+        "specs": [
+          "prodige-magique"
+        ],
+        "passive": [
+          {
+            "op": "remiseEnPx",
+            "pct": 50,
+            "sorts": true
+          }
+        ]
+      },
+      {
+        "specs": [
+          "prodige-martial"
+        ],
+        "passive": [
+          {
+            "op": "remiseEnPx",
+            "pct": 50,
+            "talents": [
+              "combat-instinctif",
+              "veloce",
+              "reflexes-foudroyants",
+              "tireur-de-precision",
+              "perspicace",
+              "tres-fort",
+              "guerrier-ne"
+            ]
+          }
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "trigger": "onHorloge",
+        "tousLes": {
+          "semaines": 1
+        },
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "jauge": {
+                "id": "yenlui"
+              }
+            },
+            "op": ">",
+            "value": -1
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "calme"
+              },
+              "difficulty": "accessible",
+              "label": "Sang d’Aenarion"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "jauge",
+                    "jauge": {
+                      "id": "yenlui"
+                    },
+                    "delta": {
+                      "sign": -1,
+                      "dice": {
+                        "n": 0,
+                        "sides": 10,
+                        "plus": 2
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    ],
+    "rendu": null
+  },
+  {
+    "id": "elfe-ancien",
+    "type": "talents",
+    "label": "Elfe ancien",
+    "max": 1,
+    "test": null,
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 52,
+      "note": "HEPG 20 l.9-26"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "centuries-of-experience",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "c87527b1d94942b0"
+        }
+      ]
+    },
+    "maison": "Le livre ne nomme pas de porteur : l’époque de naissance se garde comme la spécialisation d’un Talent, que nul ne peut acheter.",
+    "specs": [
+      {
+        "id": "temps-de-l-acier",
+        "label": "Temps de l’Acier"
+      },
+      {
+        "id": "temps-de-l-incursion",
+        "label": "Temps de l’Incursion"
+      },
+      {
+        "id": "temps-des-voyages",
+        "label": "Temps des Voyages"
+      },
+      {
+        "id": "temps-du-sage",
+        "label": "Temps du Sage"
+      },
+      {
+        "id": "temps-des-ombres",
+        "label": "Temps des Ombres"
+      }
+    ],
+    "passiveParSpec": [
+      {
+        "specs": [
+          "temps-des-voyages",
+          "temps-du-sage",
+          "temps-des-ombres"
+        ],
+        "passive": [
+          {
+            "op": "plafondDActivites",
+            "n": 1
+          }
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "trigger": "onHorloge",
+        "tousLes": {
+          "semaines": 1
+        },
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "jauge": {
+                "id": "yenlui"
+              }
+            },
+            "op": "<",
+            "value": 1
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "calme"
+              },
+              "difficulty": "intermediaire",
+              "difficultyBy": [
+                {
+                  "cond": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "talent",
+                    "ref": {
+                      "id": "elfe-ancien",
+                      "spec": "temps-de-l-acier"
+                    }
+                  },
+                  "difficulty": "facile"
+                },
+                {
+                  "cond": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "talent",
+                    "ref": {
+                      "id": "elfe-ancien",
+                      "spec": "temps-de-l-incursion"
+                    }
+                  },
+                  "difficulty": "accessible"
+                },
+                {
+                  "cond": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "talent",
+                    "ref": {
+                      "id": "elfe-ancien",
+                      "spec": "temps-du-sage"
+                    }
+                  },
+                  "difficulty": "complexe"
+                },
+                {
+                  "cond": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "talent",
+                    "ref": {
+                      "id": "elfe-ancien",
+                      "spec": "temps-des-ombres"
+                    }
+                  },
+                  "difficulty": "difficile"
+                }
+              ],
+              "label": "Poids des ans"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "si",
+              "condition": {
+                "kind": "has",
+                "who": "target",
+                "what": "talent",
+                "ref": {
+                  "id": "elfe-ancien",
+                  "spec": "temps-des-voyages"
+                }
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "jauge",
+                      "jauge": {
+                        "id": "yenlui"
+                      },
+                      "delta": {
+                        "sign": 1,
+                        "dice": {
+                          "n": 0,
+                          "sides": 10,
+                          "plus": 2
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "sinon": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "jauge",
+                      "jauge": {
+                        "id": "yenlui"
+                      },
+                      "delta": {
+                        "sign": 1,
+                        "dice": {
+                          "n": 0,
+                          "sides": 10,
+                          "plus": 1
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "rendu": null
   },
   {
     "id": "cogneur",

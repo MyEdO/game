@@ -7,7 +7,7 @@
 > ⚠️ Agent-généré + vérifié (passe adversariale). Le champ **Implémente** est un lien manuscrit vers
 > le [rapport calculé](../implemente.generated.md) (`npm run raw:implemente`).
 
-Périmètre : le chapitre **INJURY, HEALING, AND DEATH** (`038 - Injury, Healing, and Death.md`, folios 170-179), en entier. Les États qu'il inflige (*Bleeding*, *Stunned*, *Unconscious*, *Prone*, *Blinded*, *Deafened*, *Fatigued*, *Besmirched*…) sont **définis** à l'aire [`etats`](etats.md) (`CRB 042`) : cette fiche cite la règle de 038 qui les pose et y renvoie. Maladies et *Infection* : aire `maladies` (`CRB 039`, à extraire, #1825) ; poisons : [`maladies`](maladies.md) (`CRB 040`). Les dépenses de Fate qui évitent la mort : [tests.md — Cheating Death](tests.md#cheating-death--how-did-that-miss-et-not-today).
+Périmètre : le chapitre **INJURY, HEALING, AND DEATH** (`038 - Injury, Healing, and Death.md`, folios 170-179), en entier. Les États qu'il inflige (*Bleeding*, *Stunned*, *Unconscious*, *Prone*, *Blinded*, *Deafened*, *Fatigued*, *Besmirched*…) sont **définis** à l'aire [`etats`](etats.md) (`CRB 042`) : cette fiche cite la règle de 038 qui les pose et y renvoie. Maladies et *Infection* : fiche [`maladies`](maladies.md) (`CRB 039`) ; poisons : [`maladies`](maladies.md) (`CRB 040`). Les dépenses de Fate qui évitent la mort : [tests.md — Cheating Death](tests.md#cheating-death--how-did-that-miss-et-not-today).
 
 ## Sommaire
 
@@ -103,7 +103,7 @@ La Skill elle-même (Advanced, Int) renvoie à ce chapitre pour ses règles de s
 
 ### THE HEAL SKILL AND BLEEDING CONDITIONS
 
-On retire **une** Condition *Bleeding* **par Wound récupéré**. La limite d'un usage de Heal par incident ne vaut que pour la **récupération de Wounds** : on peut **encore** employer Heal pour retirer des *Bleeding* — on en retire alors une **par Wound qui aurait été récupéré** (`CRB 038 l.23`). La Condition *Bleeding* est définie à l'aire `etats` (`CRB 042 l.51-57`, fiche à extraire).
+On retire **une** Condition *Bleeding* **par Wound récupéré**. La limite d'un usage de Heal par incident ne vaut que pour la **récupération de Wounds** : on peut **encore** employer Heal pour retirer des *Bleeding* — on en retire alors une **par Wound qui aurait été récupéré** (`CRB 038 l.23`). La Condition *Bleeding* est définie à la fiche [`etats`](etats.md) (`CRB 042 l.51-57`).
 
 > « Characters remove one *Bleeding* Condition for each Wound they recover. While the Heal Skill can only be used to recover Wounds once per incident, you can still use it to remove *Bleeding* Conditions — simply remove one for each Wound that would have been recovered. » — `CRB 038 l.23`
 
@@ -154,7 +154,7 @@ Le personnage qui a **perdu des Wounds** sans appliquer de **Bandage** (renvoi `
 
 > « If you lose Wounds and do not apply a Bandage (page 316) or have your injury seen to in some other way, such as by a successful use of the Heal Skill, you risk infection. At the end of the day, make an **Average (+2 SL) Endurance** Test. If you fail, you incur the *Infection* Symptom (page 182) until you are treated with a successful **Difficult (-1 SL) Heal** Test, or obtain a herbal Remedy (page 314) or other suitable cure. » — `CRB 038 l.31`
 
-Le Symptom *Infection* (un Wound non récupérable par Symptom, Endurance quotidien contre *Festering Wound* puis *Blood Rot*) vit à l'aire `maladies` (`CRB 039 l.171-173`, fiche à extraire). Le Bandage (`CRB 100 l.12`, `l.44`), le *Healing Poultice* et le *Remedy (Symptom)* (`CRB 097 l.35`, `l.37`) vivent à l'aire `equipement` (fiche à extraire).
+Le Symptom *Infection* (un Wound non récupérable par Symptom, Endurance quotidien contre *Festering Wound* puis *Blood Rot*) vit à la fiche [`maladies`](maladies.md) (`CRB 039 l.171-173`). Le Bandage (`CRB 100 l.12`, `l.44`), le *Healing Poultice* et le *Remedy (Symptom)* (`CRB 097 l.35`, `l.37`) vivent à l'fiche [`equipement`](equipement.md).
 
 Pour le traitement d’une plaie, le CRB distingue **la cause du Symptom** et **l’efficacité du remède**. L’*Infection* due à la perte de Wounds disparaît lorsqu’elle produit une *Festering Wound* ou qu’elle est traitée. Celle qu’impose une maladie demeure jusqu’à la guérison de cette maladie (`CRB 039 l.175`).
 
@@ -184,8 +184,8 @@ Les **Spells** et les **Blessings** peuvent aussi soigner des Wounds, mais tous 
 
 - [Healing Wounds — récupération quotidienne, Heal Skill et Bleeding](#healing-wounds--récupération-quotidienne-heal-skill-et-bleeding)
 - [Healing Critical Wounds — guérison, Medical Attention et Surgery](#healing-critical-wounds--guérison-medical-attention-et-surgery)
-- aire `maladies` (fiche à extraire) — *Infection*, *Festering Wound*, *Blood Rot* (`CRB 039`)
-- aires `equipement`, `magie`, `religion` (fiches à extraire) — Bandage, Herbs and Remedies, sorts et miracles de soin
+- fiche [`maladies`](maladies.md) — *Infection*, *Festering Wound*, *Blood Rot* (`CRB 039`)
+- fiches [`equipement`](equipement.md), [`magie`](magie.md), [`religion`](religion.md) — Bandage, Herbs and Remedies, sorts et miracles de soin
 
 **Implémente :** [État calculé](../implemente.generated.md#5etraumatismemagic-alchemy-and-healing)
 
@@ -197,7 +197,7 @@ Les **Critical Wounds** sont graves : os brisés, muscles déchirés, lésions i
 
 **Les deux voies du chapitre** : subir un **Critical Hit**, ou encaisser des **Damage qui réduiraient les Wounds sous 0** (`CRB 038 l.41`).
 
-**Autres sources directes, hors du chapitre.** D'autres passages infligent une Critical Wound sans passer par ces deux voies : la **chute** — Endurance Test raté quand on perd plus de Wounds que son Toughness Bonus, Critical Wound à la jambe, et une seconde à une Location aléatoire sur Astounding Failure (`CRB 037 l.45`) ; le Talent *Dirty Fighting* — *Low Blow!* au lieu des Damage (`CRB 021 l.191`) ; les Spells à *Critical Damage* (`CRB 070 l.15`). Ils vivent aux aires `combat`, `talents`, `magie` (fiches à extraire).
+**Autres sources directes, hors du chapitre.** D'autres passages infligent une Critical Wound sans passer par ces deux voies : la **chute** — Endurance Test raté quand on perd plus de Wounds que son Toughness Bonus, Critical Wound à la jambe, et une seconde à une Location aléatoire sur Astounding Failure (`CRB 037 l.45`) ; le Talent *Dirty Fighting* — *Low Blow!* au lieu des Damage (`CRB 021 l.191`) ; les Spells à *Critical Damage* (`CRB 070 l.15`). Ils vivent aux fiches [`combat`](combat.md), [`magie`](magie.md) ; aire `talents` (fiche à extraire).
 
 > « If you fail, you fall *Prone* and suffer an immediate Critical Wound to your Leg. If the result is an Astounding Failure, take an additional Critical Wound to a random location as well. » — `CRB 037 l.45`
 
@@ -311,7 +311,7 @@ Ou bien on emploie les règles de **Silent Takedown** (renvoi `page 135`) — `C
 
 - [Critical Wounds — les deux voies et la perte de Wounds additionnelle](#critical-wounds--les-deux-voies-et-la-perte-de-wounds-additionnelle)
 - aire [`etats`](etats.md) — *Stunned*, *Unconscious*, *Ablaze*
-- aires `equipement`, `intrigue`, `talents` (fiches à extraire) — Weapon Qualities, Silent Takedowns, *Strike to Stun*
+- fiche [`equipement`](equipement.md) ; aires `intrigue`, `talents` (fiches à extraire) — Weapon Qualities, Silent Takedowns, *Strike to Stun*
 
 **Implémente :** [État calculé](../implemente.generated.md#5etraumatismepulling-your-blows-retenir-ses-coups-et-assommer)
 
@@ -339,7 +339,7 @@ Certaines blessures dépassent la simple suture. Une Critical Wound **marquée �
 
 > « Some wounds are beyond simple stitching and foul-smelling poultices. If you suffer a Critical Wound where surgery is required to attend to it (marked 'Surgery'), you suffer the marked penalties until you visit an appropriately trained doktor or barber-surgeon, or somehow source a magical or divine surgery equivalent. A character with the Surgery Talent can treat such a Critical Wound by making a **Challenging (+0 SL) Heal** Test. » — `CRB 038 l.88`
 
-Soin direct d'une Critical Wound par miracle : un Miracle de Shallya soigne 1 Critical Wound (+1 par +2 SL) au terme de 10 – Fellowship Bonus Rounds de prière (`CRB 067 l.296`, aire `religion`, fiche à extraire).
+Soin direct d'une Critical Wound par miracle : un Miracle de Shallya soigne 1 Critical Wound (+1 par +2 SL) au terme de 10 – Fellowship Bonus Rounds de prière (`CRB 067 l.296`, fiche [`religion`](religion.md)).
 
 ### Silence RAW — Medical Attention « at the GM's discretion »
 
@@ -360,7 +360,7 @@ La liste de Medical Attention est ouverte : d'autres moyens et effets peuvent co
 - [Injuries — Broken Bones (Minor, Major)](#injuries--broken-bones-minor-major), [Torn Muscles — déchirures (Minor, Major)](#torn-muscles--déchirures-minor-major)
 - [Amputated Parts — le marquage Amputation (Difficulty) et IMPRESSIVE SCARS](#amputated-parts--le-marquage-amputation-difficulty-et-impressive-scars)
 - [Death — mourir de ses blessures et Sudden Death](#death--mourir-de-ses-blessures-et-sudden-death) — « healed of one or more Critical Wounds » arrête le compte à rebours
-- aires `talents`, `religion`, `magie`, `equipement` (fiches à extraire)
+- fiches [`religion`](religion.md), [`magie`](magie.md), [`equipement`](equipement.md) ; aire `talents` (fiche à extraire)
 
 **Implémente :** [État calculé](../implemente.generated.md#5etraumatismesilence-raw-medical-attention-at-the-gm-s-discretion)
 
@@ -529,7 +529,7 @@ L'**Appendix III** reprend cette table à l'identique quant aux effets (`CRB 118
 
 ## BODY CRITICAL WOUNDS — table d100 du corps
 
-Table d100 de la Location **Body**, de `10 or less` (`Winded`) à `116 or more` (`Torn Apart`, **Death**). Deux lignes font contracter une maladie (`Gut Wound` : *Festering Wound* ; `Internal Bleeding` : *Blood Rot*), renvoyées à l'aire `maladies` (`CRB 039 l.37`, `CRB 039 l.59-65`, fiche à extraire) ; `Winded` renvoie à la suffocation (`CRB 037 l.47-51`, aire `combat`).
+Table d100 de la Location **Body**, de `10 or less` (`Winded`) à `116 or more` (`Torn Apart`, **Death**). Deux lignes font contracter une maladie (`Gut Wound` : *Festering Wound* ; `Internal Bleeding` : *Blood Rot*), renvoyées à la fiche [`maladies`](maladies.md) (`CRB 039 l.37`, `CRB 039 l.59-65`) ; `Winded` renvoie à la suffocation (`CRB 037 l.47-51`, aire `combat`).
 
 **BODY CRITICAL WOUNDS**
 
@@ -584,7 +584,7 @@ L'**Appendix III** reprend cette table (`CRB 118 l.57-80`), avec le renvoi **Amp
 - [Amputated Parts — effets par partie perdue](#amputated-parts--effets-par-partie-perdue) — Leg, Foot
 - [Injuries — Broken Bones (Minor, Major)](#injuries--broken-bones-minor-major), [Torn Muscles — déchirures (Minor, Major)](#torn-muscles--déchirures-minor-major)
 - [tests.md — OUTCOMES TABLE](tests.md#outcomes-table--lecture-du-sl-final)
-- aire `maladies` (fiche à extraire)
+- fiche [`maladies`](maladies.md)
 
 **Implémente :** [État calculé](../implemente.generated.md#5etraumatismespinal-cord-damage-les-deux-jambes-lecture-par-composition-et-ce-qui-reste-non-dit)
 
@@ -781,7 +781,7 @@ L'encadré retire les Advances quand la base atteint 0 (`CRB 038 l.210`), sans d
 
 ### Amputated Parts
 
-Nombre de Critical Wounds graves font perdre une partie du corps — doigts, mains, pieds, voire une jambe. Au-delà d'une partie tranchée, il est temps de chercher un **remplacement** pour atténuer les pénalités (renvoi **Chapter 11: Consumer Guide** ; *Prosthetics*, `CRB 098`, aire `equipement`, fiche à extraire) — `CRB 038 l.250`.
+Nombre de Critical Wounds graves font perdre une partie du corps — doigts, mains, pieds, voire une jambe. Au-delà d'une partie tranchée, il est temps de chercher un **remplacement** pour atténuer les pénalités (renvoi **Chapter 11: Consumer Guide** ; *Prosthetics*, `CRB 098`, fiche [`equipement`](equipement.md)) — `CRB 038 l.250`.
 
 **Le marquage « Amputation (Difficulty) »** (`CRB 038 l.252`) :
 
@@ -819,7 +819,7 @@ Le nombre de cicatrices qui ouvre **IMPRESSIVE SCARS** n'est pas fixé ; la règ
 - [Amputated Parts — effets par partie perdue](#amputated-parts--effets-par-partie-perdue)
 - [Healing Critical Wounds — guérison, Medical Attention et Surgery](#healing-critical-wounds--guérison-medical-attention-et-surgery)
 - [tests.md — OUTCOMES TABLE](tests.md#outcomes-table--lecture-du-sl-final)
-- aire `equipement` (fiche à extraire) — Prosthetics (`CRB 098`)
+- fiche [`equipement`](equipement.md) — Prosthetics (`CRB 098`)
 - aire [`etats`](etats.md) — *Prone*, *Stunned*, *Unconscious*
 
 **Implémente :** [État calculé](../implemente.generated.md#5etraumatismesilence-raw-a-sufficient-number-de-cicatrices)
@@ -897,6 +897,6 @@ La main principale perdue fait jouer « a -2 SL penalty to Melee Tests made with
 - [HEAD CRITICAL WOUNDS — table d100 de la tête](#head-critical-wounds--table-d100-de-la-tête), [ARM CRITICAL WOUNDS — table d100 du bras](#arm-critical-wounds--table-d100-du-bras), [BODY CRITICAL WOUNDS — table d100 du corps](#body-critical-wounds--table-d100-du-corps), [LEG CRITICAL WOUNDS — table d100 de la jambe](#leg-critical-wounds--table-d100-de-la-jambe)
 - [CHARACTERISTIC LOSS et HEALING TIMES AND DOWNTIME — encadrés](#characteristic-loss-et-healing-times-and-downtime--encadrés)
 - [avancement.md](avancement.md) — dépense d'XP
-- aires `combat`, `talents`, `equipement` (fiches à extraire) — main secondaire, Prosthetics
+- fiches [`combat`](combat.md), [`equipement`](equipement.md) ; aire `talents` (fiche à extraire) — main secondaire, Prosthetics
 
 **Implémente :** [État calculé](../implemente.generated.md#5etraumatismesilence-raw-la-main-perdue-et-le-talent-qui-annule-la-penalite-de-main-secondaire)

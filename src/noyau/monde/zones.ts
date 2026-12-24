@@ -16,16 +16,19 @@ import { coteDuPied, memeNiveau, type PiedPose } from './espaceDeLaScene';
 import { METRES_PER_LEVEL } from './relief';
 import type { Cordes, Voile } from './regard';
 import { spellSLFor, zoneTalentSpellDRMod, type FormeDeZdE } from '../../engine/magic';
+import type { CastResult } from '../../engine/magic';
+import type { SpellData } from '../../data';
 import { chebyshev, porteeEnCases } from '../../engine/grid';
 import type { Combatant, EffectSource } from '../../engine/types';
 import type { FormuleSansTirage, GameOp, PerSL, RaisonSansObjet } from '../../engine/ops';
+import { type OpsCtx } from '../../engine/ops';
 import { slBonus, valeurSansTirage, type DrsDuCtx } from '../../engine/formule';
 import type { FlowTest } from '../../engine/flowCore';
 import { isDescriptiveZone, type Scene, type ZoneArea, type SceneEffectZone } from './scene';
 import { isOutOfAction } from '../../engine/conditions';
 import { isProfane } from '../../engine/corruption';
 import { groupMatch, groupesDe } from '../../engine/groups';
-import { immuneToSpellDomain } from '../../engine/traits/dispatch';
+import { immuniseAuSort } from '../../engine/traits/dispatch';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { EntreeDuJournal } from '../../engine/journal';
@@ -33,11 +36,11 @@ import { sourceDuLot } from '../../engine/faits';
 
 /** Une part de zone : une case, ou la forme exacte qu'une échelle continue donne à la zone, ancrée au centre de son disque
  *  ou au départ de sa ligne, qui va `vers` un point. */
-export type PartDeZone = PiedPose & { forme?: FormeDeZdE; vers?: Pt };
+export type PartDeZone = PiedPose & { forme?: Exclude<FormeDeZdE, { kind: 'mur' }>; vers?: Pt };
 
 export interface BattleZone {
   /** id STABLE de la zone authoree (`SceneEffectZone.id`), propage par `sceneZonesToBattle` — identite
-   *  de la zone la ou `label` est de l'AFFICHAGE (#598). Absent = zone creee au RUNTIME (op `zone`
+   *  de la zone la ou `label` est de l'AFFICHAGE (#598). Une zone d'impact differe porte le sien. Absent = zone creee au RUNTIME (op `zone`
    *  d'un sort) : les consommateurs retombent sur la position dans `battle.zones`, jamais sur le libelle. */
   id?: string;
   label: string;
@@ -80,18 +83,43 @@ export interface BattleZone {
   /** Le rendu qui la montre tant qu'elle dure (#3834) : celui de la zone de scène, de la fumée d'un Souffle ; une
    *  zone de sort prend celui de son sort (`source`). Aucun des deux : elle ne se voit pas. */
   rendu?: { id: string };
+  /** Le Projectile magique qui tombe quand la zone s'épuise : elle demeure jusqu'à lui. LDB 48 l.147-149 ; CRB 071 l.237-239 */
+  impact?: ImpactEnAttente;
+  /** Qui surgit à la case de la zone quand elle s'épuise. LDB 48 l.725 ; CRB 071 l.319 */
+  arrivee?: Teleportation;
+}
+
+/** La téléportation du combattant `id` par l'op `op`, que nomme `label`. LDB 47 l.517 ; LDB 48 l.679, l.725 ; CRB 071 l.319, l.563 */
+export interface Teleportation {
+  id: string;
+  op: Extract<GameOp, { op: 'teleport' }>;
+  label: string;
+  source?: EffectSource;
+}
+
+/** Un Projectile magique à impact différé, en donnée : le point visé, le sort et son lancer figé, la forme de sa Zone et
+ *  ce que la Surincantation lui a versé. CRB 071 l.237-239 */
+export interface ImpactEnAttente {
+  centre: Pt;
+  forme: FormeDeZdE;
+  spell: SpellData;
+  res: CastResult;
+  critWound: boolean;
+  overcastDamageSteps: number;
+  overcastDurationSteps: number;
+  drDOption: number;
+  sourceSpell?: OpsCtx['sourceSpell'];
 }
 
 /** Le combattant `mover` est-il GATÉ par la zone `z` (ciblé par sa barrière / son `perRound`) ? `gate:
  *  'profane'` → seulement les profanes (LDB 48). Sans gate → tout le monde. */
 const zoneTargets = (z: BattleZone, mover: Combatant, cat: Catalogue): boolean => z.gate !== 'profane' || isProfane(mover, cat);
 
-/** Pourquoi la zone est sans effet sur `c` : posée par un Sort d'un Domaine auquel il est immunisé
- *  (`immuneToSpellDomain`) ; `null` sinon. SEUL prédicat de la traversée, du Test de traversée et du Round.
- *  VDM 13 l.24, l.61 ; ZI 08 l.28 */
-export const zoneSansEffetSur = (z: BattleZone, c: Combatant, cat: Catalogue = catalogueDuProcessus()): Extract<RaisonSansObjet, { motif: 'immuniteAuDomaine' }> | null =>
-  z.source?.kind === 'sort' && immuneToSpellDomain(c.traits, z.domainId?.id, cat)
-    ? { motif: 'immuniteAuDomaine', sort: z.source.id } : null;
+/** Pourquoi la zone est sans effet sur `c` : posée par un Sort auquel il est immunisé (`immuniseAuSort`) ; `null` sinon.
+ *  SEUL prédicat de la traversée, du Test de traversée et du Round. VDM 13 l.24, l.61 ; ZI 08 l.28 ; RM 06 l.119-121 */
+export const zoneSansEffetSur = (z: BattleZone, c: Combatant, cat: Catalogue = catalogueDuProcessus()): Extract<RaisonSansObjet, { motif: 'immuniteAuxSorts' }> | null =>
+  z.source?.kind === 'sort' && immuniseAuSort(c.traits, { family: entreeDe('spells', z.source.id, cat)?.family, domaine: z.domainId?.id }, cat)
+    ? { motif: 'immuniteAuxSorts', sort: z.source.id } : null;
 
 /** `tiles` couvrent-elles le point `p`, à son étage : la case de `p`, ou une forme où tombe `p`, au même niveau de `scene`
  *  (`memeNiveau`) ? */
@@ -198,10 +226,11 @@ export function dansLaLigne(c: Pt, origine: Pt, visee: Pt, ligne: Extract<FormeD
   return !!axe && axe.distanceALAxe <= (ligne.largeur - 1) / 2 + 0.5 + EPSILON && axe.projection > EPSILON && chebyshev(origine, c) <= ligne.longueur;
 }
 
-/** Cases de la ZdE `forme` : le disque centré sur `visee`, ou la ligne partie d'`origine` vers `visee`. `z` propagé sur
+/** Cases de la ZdE `forme` : le disque centré sur `visee`, le mur en travers d'elle, ou la ligne partie d'`origine` vers `visee`. `z` propagé sur
  *  chaque case, comme `discTiles`. À une échelle continue, la forme même. */
 export function casesDeLaZdE(forme: FormeDeZdE, origine: PiedPose, visee: PiedPose, z?: number, echelle?: Echelle): PartDeZone[] {
   if (forme.kind === 'disque') return discTiles(visee, forme.rayon, z, echelle);
+  if (forme.kind === 'mur') return wallTiles(origine, visee, forme.longueur, z, echelle);
   if (estContinue(echelle)) return [{ ...ancreDePart(origine, z), forme, vers: { x: visee.x, y: visee.y } }];
   const out: Pt[] = [];
   for (let dy = -forme.longueur; dy <= forme.longueur; dy++)
@@ -324,8 +353,8 @@ export const entreeDeZone = (z: BattleZone, issue: 'posee' | 'dissipee'): Entree
  *  (pièges authorés) sont conservées telles quelles — pas de décompte, pas de dissipation. */
 export function decayZones(zones: BattleZone[] | undefined): { zones: BattleZone[]; journal: EntreeDuJournal[] } {
   const next = (zones ?? []).map((z) => (z.permanent ? z : { ...z, rounds: z.rounds - 1 }));
-  const journal = next.filter((z) => !z.permanent && z.rounds <= 0).map((z) => entreeDeZone(z, 'dissipee'));
-  return { zones: next.filter((z) => z.permanent || z.rounds > 0), journal };
+  const journal = next.filter((z) => !z.permanent && !z.impact && !z.arrivee && z.rounds <= 0).map((z) => entreeDeZone(z, 'dissipee'));
+  return { zones: next.filter((z) => z.permanent || z.impact || z.arrivee || z.rounds > 0), journal };
 }
 
 /** Ce qu'une zone fait à `cible` : ses ops, à jouer (`jouerLaPriseDeZone`, `noyau/combat/triggeredTest.ts`), ou la raison
@@ -333,7 +362,7 @@ export function decayZones(zones: BattleZone[] | undefined): { zones: BattleZone
 export type PriseDeZone = {
   zone: BattleZone; cible: Combatant; caster?: Combatant;
   ops: GameOp[]; test?: BattleZone['crossTest']; drDIncantation?: DrsDuCtx['drDIncantation'];
-  sansEffet?: Extract<RaisonSansObjet, { motif: 'immuniteAuDomaine' }>;
+  sansEffet?: Extract<RaisonSansObjet, { motif: 'immuniteAuxSorts' }>;
 };
 
 /** Traversée : ce que la zone `z` fait à `mover` dont le CHEMIN la traverse (`zoneTraversee`), une fois par déplacement

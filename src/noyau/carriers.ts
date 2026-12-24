@@ -40,7 +40,11 @@ import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Get, PatchDeFlux, Set } from './flowTypes';
-import { estBateauFluvial, placeById } from './worldMap';
+import {
+  accosteEnToutLieu,
+  placeById,
+} from './worldMap';
+import { premiereVoie, procedureDeLaVoie } from '../engine/coque';
 import { cargoOverload, overloadMaxEnc, overloadNominalMaxEnc, type CargoOverload } from '../engine/seaVoyage';
 import { nomDe } from '../engine/nom';
 import { garanti } from '../lib/garanti';
@@ -145,7 +149,7 @@ function chargeHorsCale(s: Pick<CarrierStateSlice, 'party' | 'possessions' | 'co
  *  avec le groupe (`chargeHorsCale`). */
 function vesselCarrier(s: CarrierStateSlice, cat: Catalogue): CargoCarrier | undefined {
   const { vessel } = s;
-  if (!vessel || (navireAmarreAilleurs(s) && estBateauFluvial(vessel, cat))) return undefined;
+  if (!vessel || (navireAmarreAilleurs(s) && accosteEnToutLieu(vessel, cat))) return undefined;
   return { id: vessel.uid, label: nomDuNavire(vessel, cat), hull: 'coque', capacity: contenanceDuNavire(vessel.vehicleId, vessel.upgrades, cat), discreteEnc: chargeHorsCale(s, vessel, cat), cargo: vessel.cargo ?? [], location: avecLeGroupe(s) };
 }
 
@@ -156,24 +160,27 @@ export function chargeDuNavireDeCampagne(s: CarrierStateSlice, cat: Catalogue = 
   return porteur ? carrierUsedEnc(porteur) : cargoTotalEnc(s.vessel?.cargo ?? []);
 }
 
+/** La procédure de la première voie du navire de campagne, celle dont il lit le barème de surcharge. */
+const procedureDuNavire = (s: Pick<CarrierStateSlice, 'vessel'>, cat: Catalogue) => procedureDeLaVoie(premiereVoie(s.vessel?.vehicleId, cat), cat);
+
 /** Le palier de surcharge (`cargoOverload`) du navire de campagne sous sa charge (`chargeDuNavireDeCampagne`) et `embarque`
  *  Enc de plus. MDG 12 l.68-77 */
 export function surchargeDuNavireDeCampagne(s: CarrierStateSlice, cat: Catalogue, embarque = 0): CargoOverload {
-  return cargoOverload(chargeDuNavireDeCampagne(s, cat) + embarque, s.vessel ? contenanceDuNavire(s.vessel.vehicleId, s.vessel.upgrades, cat) : 0, cat);
+  return cargoOverload(chargeDuNavireDeCampagne(s, cat) + embarque, s.vessel ? contenanceDuNavire(s.vessel.vehicleId, s.vessel.upgrades, cat) : 0, procedureDuNavire(s, cat), cat);
 }
 
 /** Enc EMBARQUABLE avant le plafond DUR de surcharge (`overloadMaxEnc`) sous la charge du navire de campagne
  *  (`chargeDuNavireDeCampagne`) ; au-delà de la Contenance, la surcharge (`cargoOverload`, #243). MDG 12 l.68-77 */
 export function encEmbarquable(s: CarrierStateSlice, cat: Catalogue = catalogueDuProcessus()): number {
   if (!s.vessel) return 0;
-  return Math.max(0, overloadMaxEnc(contenanceDuNavire(s.vessel.vehicleId, s.vessel.upgrades, cat), cat) - chargeDuNavireDeCampagne(s, cat));
+  return Math.max(0, overloadMaxEnc(contenanceDuNavire(s.vessel.vehicleId, s.vessel.upgrades, cat), procedureDuNavire(s, cat), cat) - chargeDuNavireDeCampagne(s, cat));
 }
 
 /** Enc embarquable SANS surcharge (`overloadNominalMaxEnc`) sous la charge du navire de campagne
  *  (`chargeDuNavireDeCampagne`), min 0. MDG 12 l.70-75. PUR. */
 export function encLibreNominale(s: CarrierStateSlice, cat: Catalogue = catalogueDuProcessus()): number {
   if (!s.vessel) return 0;
-  return Math.max(0, overloadNominalMaxEnc(contenanceDuNavire(s.vessel.vehicleId, s.vessel.upgrades, cat), cat) - chargeDuNavireDeCampagne(s, cat));
+  return Math.max(0, overloadNominalMaxEnc(contenanceDuNavire(s.vessel.vehicleId, s.vessel.upgrades, cat), procedureDuNavire(s, cat), cat) - chargeDuNavireDeCampagne(s, cat));
 }
 
 /** L'Enc des places d'Équipage libres du navire de campagne `vessel`, à la Taille Moyenne. MDG 12 l.21-35 */

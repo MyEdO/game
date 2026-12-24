@@ -104,7 +104,7 @@ describe('« Quel PNJ ? »', () => {
       else expect([livres[i].groupes!.map((g) => g.nom), livres[i].entrees], livres[i].nom).toEqual([[...chapitres], undefined]);
     }
     expect([carrieres.entrees, carrieres.groupes!.flatMap((c) => c.entrees ?? [])]).toEqual([undefined, []]);
-    expect(carrieres.groupes!.every((c) => c.groupes!.every((g) => g.entrees!.length <= 4 && g.entrees!.every((e) => e.precision!.startsWith(g.nom))))).toBe(true);
+    expect(carrieres.groupes!.every((c) => c.groupes!.every((g) => g.entrees!.length === niveauxDeLaCarriere(parseRefKey(g.entrees![0].cle).spec!).length && g.entrees!.every((e) => e.precision!.startsWith(g.nom))))).toBe(true);
   });
 
   it('la fiche de l’entrée tenue se lit à côté : profil, Niveau de carrière, modèle', () => {

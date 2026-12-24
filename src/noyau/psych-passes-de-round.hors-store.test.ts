@@ -243,7 +243,7 @@ describe('Étiquette de scène : le lieu porte le Groupe, source en vue partout 
     return h;
   };
 
-  it('Effrayé (Feu) : Peur neuve au début du Round 1, Test étendu à sa fin, la Peur 0 prend fin (LDB 21 l.25 ; EDOC 12 l.241)', () => {
+  it('Effrayé (Feu) : Peur neuve au début du Round 1, Test étendu à sa fin, la Peur 0 prend fin (LDB 21 l.25 ; EDOC 12 l.234)', () => {
     const h = etiquetee('feu');
     lu(h).psychTraits = effraye('feu');
     debut(1);

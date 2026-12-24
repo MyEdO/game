@@ -30,7 +30,6 @@ Cette fiche couvre *Temple of Spite* (TOS), supplément VO du cœur 5e. Les mont
 - [Chars des Elfes noirs](#chars-des-elfes-noirs)
 - [Voiliers des Elfes noirs](#voiliers-des-elfes-noirs)
 - [Navires tirés par une bête](#navires-tirés-par-une-bête)
-- [Dons de Khaine (Gifts of Khaine)](#dons-de-khaine-gifts-of-khaine)
 - [Épine de Verre : agents et espions](#épine-de-verre--agents-et-espions)
 
 ---
@@ -747,45 +746,6 @@ Armement et usage :
 > « If the sea dragon is killed, the howdah sinks with its body. » — TOS 24 l.19
 
 **Implémente :** [État calculé](../implemente.generated.md#5eelfes-noirsnavires-tires-par-une-bete)
-
----
-
-## Dons de Khaine (Gifts of Khaine)
-
-**Source :** TOS 29 l.5-43
-
-> « The acolyte of Khaine is so devoted that they can invoke his secret names to channel his unholy influence against their victims, confusing and terrifying them before their inevitable evisceration. If this Character draws blood from an opponent using a Melee Skill, they can take a **Challenging (+0) Weapon Skill** Test to use a Gift of Khaine as a Free Action. They must succeed by the appropriate SL to use the gift. Blows that kill an opponent add +2 SL. By spending a Fortune Point, they may invoke a Gift without a Test. » — TOS 29 l.9
-
-> « Using a Gift of Khaine puts any high elf automatically into the Dark Yenlui state (**High Elf Players Guide**, page 46). » — TOS 29 l.11
-
-| Don | DR requis | Réf |
-|---|---|---|
-| Cry of War | 4 | TOS 29 l.13 |
-| Dance of Doom | 1 | TOS 29 l.17 |
-| Dagger of Khaine | 1 | TOS 29 l.21 |
-| Eternal Torment | 3 | TOS 29 l.25 |
-| Hand of Khaine | 1 | TOS 29 l.29 |
-| Hidden Blade | 2 | TOS 29 l.33 |
-| Sting in the Tail | 2 | TOS 29 l.37 |
-| Touch of Khaine | 2 | TOS 29 l.41 |
-
-> « They gain the *Terror* Trait against any opponent within weapon range. » — TOS 29 l.15
-
-> « They add +2 SL to any Dodge Tests they make until their next Turn. » — TOS 29 l.19
-
-> « The imbued weapon gains the *Damaging*, *Magical*, and *Precise* Qualities until the end of its wielder's next turn. » — TOS 29 l.23
-
-> « This Gift can only be used following an attack that kills. The body cannot be revived by necromancy, nor can their soul be contacted using magic. It is in Khaine's realm, where they will scream for eternity. The Khainite gains 1 Fortune Point. » — TOS 29 l.27
-
-> « Make an **Opposed Perform (Dancing)/ Cool** Test. If the Khainite wins, the target is *Surprised*. » — TOS 29 l.31
-
-> « Counts as an additional free attack from a dagger using the Khainite's Melee (Basic) Skill. » — TOS 29 l.35
-
-> « For the next 6 Rounds, the Khainite's weapon inflicts a *Poisoned* Condition every time it causes Damage. » — TOS 29 l.39
-
-> « Until the end of their next Turn, they add +3 SL to any Melee Tests they make. » — TOS 29 l.43
-
-**Implémente :** [État calculé](../implemente.generated.md#5eelfes-noirsdons-de-khaine-gifts-of-khaine)
 
 ---
 

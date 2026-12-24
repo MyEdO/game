@@ -3809,7 +3809,8 @@
         "quote": "Beggar"
       }
     ],
-    "coeur": "5e"
+    "coeur": "5e",
+    "mendicite": true
   },
   {
     "id": "batelier-5e",
@@ -7307,6 +7308,41 @@
       "note": "VDM 13 l.561-625 ; VDM 13 l.290"
     },
     "maison": "Classe et Statut que le livre ne donne que par défaut (VDM 13 l.448-450, l.458) : Lettrés et Bronze 1 aux quatre Niveaux ; valeur d’adaptation du ticket MyEdO/game#7465"
+  },
+  {
+    "id": "mage",
+    "type": "careers",
+    "label": "Mage",
+    "class": {
+      "id": "lettres"
+    },
+    "races": [
+      "haut-elfe"
+    ],
+    "coeur": "4e",
+    "seuilsDesDomaines": {
+      "augmentations": 10,
+      "sorts": 4
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "43",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "high-elf",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "eb6c3788dc9d1073"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 90,
+      "note": "HEPG 43 l.3"
+    }
   },
   {
     "id": "brasseur",

@@ -10705,15 +10705,24 @@
     "qualities": [],
     "passive": [
       {
-        "op": "skillMod",
-        "skill": {
-          "id": "perception"
-        },
-        "mod": 20
+        "op": "testMod",
+        "amount": 20,
+        "skills": [
+          {
+            "id": "langue"
+          }
+        ],
+        "contexte": "dechiffrage"
       },
       {
-        "op": "narrative",
-        "text": "Les bésicles de verre dotées de poignées confèrent un bonus de +20 aux Tests de Lire/Écrire pour déchiffrer une écriture minuscule ou inintelligible."
+        "op": "testMod",
+        "amount": 20,
+        "skills": [
+          {
+            "id": "perception"
+          }
+        ],
+        "contexte": "detailsPrecis"
       }
     ],
     "descRef": {
@@ -10765,11 +10774,21 @@
         },
         "passive": [
           {
-            "op": "skillDRBonus",
-            "skill": {
-              "id": "perception"
-            },
-            "bonus": 2
+            "op": "testMod",
+            "amount": 2,
+            "unite": "dr",
+            "contexte": "dechiffrage"
+          },
+          {
+            "op": "testMod",
+            "amount": 2,
+            "unite": "dr",
+            "skills": [
+              {
+                "id": "perception"
+              }
+            ],
+            "contexte": "detailsPrecis"
           }
         ]
       }
@@ -14657,6 +14676,33 @@
     }
   },
   {
+    "id": "selle-et-harnais-de-demigriffon",
+    "type": "trappings",
+    "label": "Selle et Harnais de demigriffon",
+    "accord": "masculinPluriel",
+    "categorie": "trapping",
+    "subType": {
+      "id": "animaux-et-vehicules"
+    },
+    "enc": 4,
+    "availability": "exotique",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 12,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 109,
+      "note": "AA 09 l.167"
+    }
+  },
+  {
     "id": "vers",
     "type": "trappings",
     "label": "Vers",
@@ -15182,7 +15228,42 @@
         }
       }
     },
-    "editionExclusive": true
+    "editionExclusive": true,
+    "preparation": "cru",
+    "preparations": [
+      {
+        "id": "infusion",
+        "consumable": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "remedeDeMaladie",
+                "disease": {
+                  "id": "fievre-des-yeux-suintants"
+                },
+                "evite": "prolongation"
+              },
+              {
+                "op": "remedeDeMaladie",
+                "disease": {
+                  "id": "peste-bilieuse"
+                },
+                "evite": "prolongation"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "alsoIn": [
+      {
+        "book": "forest-of-hate",
+        "page": 33,
+        "quote": "Moonflower"
+      }
+    ]
   },
   {
     "id": "lotus-noir",
@@ -15843,6 +15924,47 @@
     ],
     "saisons": [
       "automne"
+    ],
+    "preparation": "cru",
+    "preparations": [
+      {
+        "id": "infusion",
+        "consumable": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "aggravateSymptom",
+                "disease": {
+                  "id": "fievre-des-yeux-suintants"
+                },
+                "symptom": {
+                  "id": "toxine"
+                },
+                "severity": "grave"
+              },
+              {
+                "op": "aggravateSymptom",
+                "disease": {
+                  "id": "peste-bilieuse"
+                },
+                "symptom": {
+                  "id": "toxine"
+                },
+                "severity": "grave"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "alsoIn": [
+      {
+        "book": "forest-of-hate",
+        "page": 33,
+        "quote": "Belladonna"
+      }
     ]
   },
   {
@@ -16579,6 +16701,14 @@
                   "diseases": [
                     "blessure-purulente"
                   ],
+                  "transmise": {
+                    "groupe": {
+                      "id": "mort-vivant"
+                    },
+                    "trait": {
+                      "id": "infecte"
+                    }
+                  },
                   "amount": 20
                 }
               ]
@@ -16587,6 +16717,39 @@
         },
         "consumableDuration": {
           "days": 1
+        }
+      },
+      {
+        "id": "potion",
+        "consumable": {
+          "kind": "si",
+          "condition": {
+            "kind": "skill",
+            "id": "metier",
+            "spec": "apothicaire",
+            "who": "any"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "effetDurable",
+                  "effet": "paleur-cadaverique"
+                }
+              ]
+            }
+          }
+        },
+        "consumableDuration": {
+          "hours": {
+            "dice": {
+              "n": 1,
+              "sides": 10,
+              "plus": 2
+            }
+          }
         }
       }
     ],
@@ -16742,24 +16905,64 @@
             "who": "any"
           },
           "alors": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "ops": [
-                {
-                  "op": "reduceDiseaseDays",
-                  "dice": {
-                    "n": 1,
-                    "sides": 10
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "reduceDiseaseDays",
+                      "dice": {
+                        "n": 1,
+                        "sides": 10
+                      },
+                      "disease": {
+                        "id": "verole-du-tanneur"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "compare",
+                  "subject": {
+                    "who": "target",
+                    "dosesDuJour": {
+                      "id": "rouille-mouchetee"
+                    }
                   },
-                  "disease": {
-                    "id": "verole-du-tanneur"
+                  "op": ">=",
+                  "value": 2
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "ops": [
+                      {
+                        "op": "grantSymptom",
+                        "symptom": {
+                          "id": "nausee"
+                        },
+                        "durationHours": {
+                          "dice": {
+                            "n": 1,
+                            "sides": 10
+                          }
+                        }
+                      }
+                    ]
                   }
                 }
-              ]
-            }
+              }
+            ]
           }
-        }
+        },
+        "dose": "comptee"
       }
     ],
     "milieux": [
@@ -17558,6 +17761,32 @@
       "ete",
       "automne"
     ],
+    "consumable": {
+      "kind": "si",
+      "condition": {
+        "kind": "skill",
+        "id": "metier",
+        "spec": "herboriste",
+        "who": "any"
+      },
+      "alors": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "convalescenceAbregee",
+              "lesions": [
+                "fracture",
+                "luxation"
+              ],
+              "jours": 1
+            }
+          ]
+        }
+      }
+    },
+    "dose": "jour",
     "preparation": "cataplasme",
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
@@ -17572,7 +17801,8 @@
           "sum": "ea4463871b4ab928"
         }
       ]
-    }
+    },
+    "maison": "MSRC 04 l.116 : « deux fois moins de temps » ; lecture maison révisable : chaque dose quotidienne retire une journée au temps restant, sur la plus longue des lésions du patient, pour une seule dose par jour et par patient."
   },
   {
     "id": "aromage",
@@ -17609,7 +17839,110 @@
     "saisons": [
       "ete"
     ],
+    "consumable": {
+      "kind": "si",
+      "condition": {
+        "kind": "skill",
+        "id": "metier",
+        "spec": "herboriste",
+        "who": "any"
+      },
+      "alors": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "castPenalty",
+              "skill": {
+                "id": "langue",
+                "spec": "magick"
+              },
+              "mod": -10,
+              "hours": {
+                "minimum": 0,
+                "of": {
+                  "sum": [
+                    10,
+                    {
+                      "times": {
+                        "of": {
+                          "bonusOf": "endurance"
+                        },
+                        "factor": -1
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "op": "testMod",
+              "amount": 10,
+              "menace": "magie"
+            }
+          ]
+        }
+      }
+    },
+    "consumableDuration": {
+      "hours": {
+        "minimum": 0,
+        "of": {
+          "sum": [
+            10,
+            {
+              "times": {
+                "of": {
+                  "bonusOf": "endurance"
+                },
+                "factor": -1
+              }
+            }
+          ]
+        }
+      }
+    },
     "preparation": "infusion",
+    "preparations": [
+      {
+        "id": "potion",
+        "consumable": {
+          "kind": "si",
+          "condition": {
+            "kind": "skill",
+            "id": "metier",
+            "spec": "apothicaire",
+            "who": "any"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "castPenalty",
+                  "skill": {
+                    "id": "langue",
+                    "spec": "magick"
+                  },
+                  "mod": -10,
+                  "hours": 1
+                },
+                {
+                  "op": "testMod",
+                  "amount": 10,
+                  "menace": "magie"
+                }
+              ]
+            }
+          }
+        },
+        "consumableDuration": {
+          "hours": 1
+        }
+      }
+    ],
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
       "ch": "04",
@@ -17738,6 +18071,123 @@
       }
     },
     "preparation": "infusion",
+    "preparations": [
+      {
+        "id": "cataplasme",
+        "consumable": {
+          "kind": "si",
+          "condition": {
+            "kind": "skill",
+            "id": "metier",
+            "spec": "herboriste",
+            "who": "any"
+          },
+          "alors": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "removeCondition",
+                      "id": {
+                        "id": "hemorragique"
+                      },
+                      "value": 1
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "compare",
+                  "subject": {
+                    "who": "target",
+                    "dosesDuJour": {
+                      "id": "cervolent"
+                    }
+                  },
+                  "op": ">=",
+                  "value": 2
+                },
+                "alors": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "not",
+                    "of": {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "objet",
+                      "ref": {
+                        "id": "cervolent"
+                      }
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "characteristic": "endurance",
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "intermediaire",
+                      "gate": {
+                        "kind": "not",
+                        "of": {
+                          "kind": "has",
+                          "who": "target",
+                          "what": "immunity",
+                          "ref": {
+                            "id": "poison"
+                          }
+                        }
+                      },
+                      "menace": "poison",
+                      "label": "Cervolent"
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "ops": [
+                          {
+                            "op": "testMod",
+                            "amount": -10,
+                            "characteristic": "intelligence"
+                          },
+                          {
+                            "op": "testMod",
+                            "amount": -10,
+                            "characteristic": "force-mentale"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "consumableDuration": {
+          "hours": {
+            "dice": {
+              "n": 2,
+              "sides": 10,
+              "plus": 4
+            }
+          }
+        },
+        "dose": "comptee"
+      }
+    ],
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
       "ch": "04",
@@ -17751,7 +18201,8 @@
           "sum": "84cdd117c825400c"
         }
       ]
-    }
+    },
+    "maison": "MSRC 04 l.148 : le livre ne dit pas sur quelle durée se comptent les « deux doses » du cataplasme ; lecture maison révisable : la journée."
   },
   {
     "id": "feuille-d-araignee",
@@ -17914,6 +18365,61 @@
     "saisons": [
       "printemps"
     ],
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "rollThreshold",
+            "sides": 10,
+            "thresholds": [
+              {
+                "atLeast": {
+                  "dosesDuJour": {
+                    "id": "feuille-de-mage"
+                  }
+                },
+                "ops": [
+                  {
+                    "op": "castPenalty",
+                    "skill": {
+                      "id": "langue",
+                      "spec": "magick"
+                    },
+                    "mod": 10
+                  },
+                  {
+                    "op": "effetsDeclenches",
+                    "effects": [
+                      {
+                        "trigger": "onCastResolved",
+                        "on": "soi",
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "ops": [
+                              {
+                                "op": "leverLEffetDurable",
+                                "origine": {
+                                  "id": "feuille-de-mage"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "dose": "comptee",
     "preparation": "cru",
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
@@ -18058,6 +18564,404 @@
           "b0": 1,
           "b1": 1,
           "sum": "7ff6b3a8c3376727"
+        }
+      ]
+    }
+  },
+  {
+    "id": "sobriandre",
+    "type": "trappings",
+    "label": "Sobriandre",
+    "accord": "feminin",
+    "shape": {
+      "id": "herbes"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": "exotique",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 1,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 15,
+      "note": "MSRC 04 l.264"
+    },
+    "milieux": [
+      "foret"
+    ],
+    "saisons": [
+      "automne"
+    ],
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "skillMod",
+            "skill": {
+              "id": "resistance-a-l-alcool"
+            },
+            "mod": 20
+          }
+        ]
+      }
+    },
+    "consumableDuration": {
+      "hours": 24
+    },
+    "preparation": "cru",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sobriandre",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "cabe9abb4a487048"
+        }
+      ]
+    }
+  },
+  {
+    "id": "tarrabeth",
+    "type": "trappings",
+    "label": "Tarrabeth",
+    "accord": "feminin",
+    "shape": {
+      "id": "herbes"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": "commune",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 10,
+      "brass": 0
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 16,
+      "note": "MSRC 04 l.275"
+    },
+    "milieux": [
+      "foret-mixte"
+    ],
+    "saisons": [
+      "ete"
+    ],
+    "consumable": {
+      "kind": "si",
+      "condition": {
+        "kind": "skill",
+        "id": "metier",
+        "spec": "herboriste",
+        "who": "any"
+      },
+      "alors": {
+        "kind": "si",
+        "condition": {
+          "kind": "compare",
+          "subject": {
+            "who": "target",
+            "field": "woundsCurrent"
+          },
+          "op": "<",
+          "value": {
+            "who": "target",
+            "field": "woundsMax"
+          }
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "inconscient"
+                },
+                "durationHours": 24
+              },
+              {
+                "op": "guerisonDuJour",
+                "difficulte": "tresFacile"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "preparation": "cataplasme",
+    "preparations": [
+      {
+        "id": "onguent",
+        "consumable": {
+          "kind": "si",
+          "condition": {
+            "kind": "skill",
+            "id": "metier",
+            "spec": "herboriste",
+            "who": "any"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "augmentWeapon",
+                  "onHitEffects": [
+                    {
+                      "trigger": "onHit",
+                      "on": "victime",
+                      "flow": {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "woundsDealt",
+                          "op": ">",
+                          "value": 0
+                        },
+                        "alors": {
+                          "kind": "test",
+                          "test": {
+                            "characteristic": "endurance",
+                            "skill": {
+                              "id": "resistance"
+                            },
+                            "difficulty": "intermediaire",
+                            "label": "Tarrabeth"
+                          },
+                          "reussite": {
+                            "kind": "sequence",
+                            "etapes": []
+                          },
+                          "echec": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "condition",
+                                  "id": {
+                                    "id": "extenue"
+                                  },
+                                  "value": 1
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "maison": "MSRC 04 l.281 : le livre ne nomme pas la préparation étalée sur l’arme ; lecture maison révisable : le cataplasme, offert ici en onguent d’arme, qui enduit l’arme employée.",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tarrabeth",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 2,
+          "sum": "2280285ed80c15fd"
+        }
+      ]
+    }
+  },
+  {
+    "id": "valeriane",
+    "type": "trappings",
+    "label": "Valériane",
+    "accord": "feminin",
+    "shape": {
+      "id": "herbes"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": "commune",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 5,
+      "brass": 0
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 16,
+      "note": "MSRC 04 l.287"
+    },
+    "milieux": [
+      "foret-mixte"
+    ],
+    "saisons": [
+      "printemps"
+    ],
+    "consumable": {
+      "kind": "si",
+      "condition": {
+        "kind": "skill",
+        "id": "metier",
+        "spec": "herboriste",
+        "who": "any"
+      },
+      "alors": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "heal",
+              "amount": 1
+            }
+          ]
+        }
+      }
+    },
+    "dose": "jour",
+    "preparation": "infusion",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "valeriane",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "dc31384ee74ffa71"
+        }
+      ]
+    }
+  },
+  {
+    "id": "varena",
+    "type": "trappings",
+    "label": "Varena",
+    "accord": "feminin",
+    "shape": {
+      "id": "herbes"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": "limitee",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 2,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 16,
+      "note": "MSRC 04 l.299"
+    },
+    "milieux": [
+      "colline"
+    ],
+    "saisons": [
+      "printemps"
+    ],
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "guerisonDuJour",
+            "repos": true
+          },
+          {
+            "op": "atExpiry",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "extenue"
+                    },
+                    "value": 1,
+                    "durationHours": 1
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "consumableDuration": {
+      "hours": {
+        "dice": {
+          "n": 1,
+          "sides": 10
+        }
+      }
+    },
+    "preparation": "cru",
+    "maison": "MSRC 04 l.303 : la récupération se compte à la journée ; lecture maison révisable : la dose vaut, le jour où elle est prise, une journée de repos, qui s’ajoute à celle que le Personnage prend vraiment.",
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "varena",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "83f02c1901fe597a"
         }
       ]
     }
@@ -28668,7 +29572,8 @@
         },
         "availability": "exotique"
       }
-    ]
+    ],
+    "specsSource": "arcaneDomains"
   },
   {
     "id": "robe-de-sorcier-ordinaire",
@@ -28730,7 +29635,8 @@
           "brass": 0
         }
       }
-    ]
+    ],
+    "specsSource": "arcaneDomains"
   },
   {
     "id": "robe-de-sorcier-elaboree",
@@ -28793,7 +29699,8 @@
         },
         "enc": 3
       }
-    ]
+    ],
+    "specsSource": "arcaneDomains"
   },
   {
     "id": "baton-enchante",
@@ -42256,6 +43163,1290 @@
     }
   },
   {
+    "id": "grande-epee-de-hoeth",
+    "type": "trappings",
+    "label": "Grande épée de Hoeth",
+    "accord": "feminin",
+    "hands": 2,
+    "categorie": "melee",
+    "subType": {
+      "id": "deux-mains"
+    },
+    "enc": 2,
+    "availability": "exotique",
+    "reach": "Longue",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 6
+    },
+    "qualities": [
+      {
+        "id": "devastatrice"
+      },
+      {
+        "id": "solide",
+        "value": 3
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "taille"
+      }
+    ],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "weapons",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "f6ab74c057d2169b"
+        }
+      ]
+    },
+    "price": {
+      "gold": 2000,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 33,
+      "note": "HEPG 09 l.44-46, l.17, l.40"
+    },
+    "shape": {
+      "id": "zweihander"
+    },
+    "rangement": {
+      "id": "dos"
+    },
+    "bladed": true,
+    "matiere": "metal",
+    "horsCommerce": true
+  },
+  {
+    "id": "jacinthe-sauvage",
+    "type": "trappings",
+    "label": "Jacinthe sauvage",
+    "accord": "feminin",
+    "shape": {
+      "id": "herbes"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": "limitee",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "descRef": {
+      "book": "forest-of-hate",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "treatment",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "d5431e20cd7eb423"
+        }
+      ]
+    },
+    "price": {
+      "gold": 0,
+      "silver": 10,
+      "brass": 0
+    },
+    "source": {
+      "book": "forest-of-hate",
+      "page": 33,
+      "note": "FOH 48 l.29 ; prix : FOH 35 l.17 ; récolte : FOH 35 l.17"
+    },
+    "maison": "Le livre ne dit pas combien dure une dose : un jour, comme les remèdes du Livre de base (LDB 20 l.159). Il ne dit pas non plus la Disponibilité.",
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "attenuateSymptom",
+            "disease": {
+              "id": "fievre-des-yeux-suintants"
+            },
+            "symptom": {
+              "id": "ecoulement-oculaire"
+            },
+            "otherwise": [
+              {
+                "op": "suppressSymptom",
+                "symptom": {
+                  "id": "ecoulement-oculaire"
+                }
+              }
+            ]
+          },
+          {
+            "op": "attenuateSymptom",
+            "disease": {
+              "id": "peste-bilieuse"
+            },
+            "symptom": {
+              "id": "ecoulement-oculaire"
+            },
+            "otherwise": [
+              {
+                "op": "suppressSymptom",
+                "symptom": {
+                  "id": "ecoulement-oculaire"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "consumableDuration": {
+      "days": 1
+    },
+    "dose": "jour",
+    "milieux": [
+      "prairie"
+    ],
+    "saisons": [
+      "printemps"
+    ]
+  },
+  {
+    "id": "ortie-de-feu",
+    "type": "trappings",
+    "label": "Ortie de feu",
+    "accord": "feminin",
+    "shape": {
+      "id": "herbes"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": "limitee",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "descRef": {
+      "book": "forest-of-hate",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "treatment",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "d5431e20cd7eb423"
+        }
+      ]
+    },
+    "price": {
+      "gold": 2,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "forest-of-hate",
+      "page": 33,
+      "note": "FOH 48 l.29 ; prix : FOH 19 l.22 ; Encombrement : FOH 37 l.21"
+    },
+    "maison": "Prix du bourg le moins cher ; le livre ne dit pas la Disponibilité. Trois doses font 1 d’Encombrement : une dose seule n’encombre pas.",
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "remedeDeMaladie",
+            "disease": {
+              "id": "fievre-des-yeux-suintants"
+            },
+            "evite": "suites"
+          },
+          {
+            "op": "remedeDeMaladie",
+            "disease": {
+              "id": "peste-bilieuse"
+            },
+            "evite": "suites"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "nez-de-moine",
+    "type": "trappings",
+    "label": "Nez de moine",
+    "accord": "masculin",
+    "shape": {
+      "id": "herbes"
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": "limitee",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "descRef": {
+      "book": "forest-of-hate",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "treatment",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "a112a3d706f80f16"
+        }
+      ]
+    },
+    "price": {
+      "gold": 0,
+      "silver": 10,
+      "brass": 0
+    },
+    "source": {
+      "book": "forest-of-hate",
+      "page": 33,
+      "note": "FOH 48 l.33 ; prix : FOH 19 l.25"
+    },
+    "maison": "Prix du bourg le moins cher ; le livre ne dit pas la Disponibilité.",
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "muerLaMaladie",
+            "disease": {
+              "id": "fievre-des-yeux-suintants"
+            },
+            "into": {
+              "id": "peste-bilieuse"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "trottine",
+    "type": "trappings",
+    "label": "Trottine",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "drogues-et-poisons"
+    },
+    "enc": 0,
+    "availability": "limitee",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 2,
+      "brass": 0
+    },
+    "descRef": {
+      "book": "reikland-miscellanea",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "black-lotus-skitter",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "09752381c5c5e728"
+        }
+      ]
+    },
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 6,
+      "note": "RM 04 l.73"
+    },
+    "shape": {
+      "id": "herbes"
+    },
+    "consumable": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "leverLEffetDurable",
+                "origine": {
+                  "id": "trottine"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "has",
+              "who": "target",
+              "what": "immunity",
+              "ref": {
+                "id": "poison"
+              }
+            }
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "characteristic": "endurance",
+              "difficulty": "tresDifficile",
+              "menace": "poison",
+              "label": "Trottine"
+            },
+            "reussite": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "corruptionExposure",
+                    "level": "mineure"
+                  }
+                ]
+              }
+            },
+            "echec": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "inconscient"
+                        },
+                        "durationHours": {
+                          "minimum": 4,
+                          "of": {
+                            "times": {
+                              "of": {
+                                "sl": true
+                              },
+                              "factor": -2
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "op": "delayed",
+                        "afterMinutes": 0,
+                        "forHours": {
+                          "minimum": 4,
+                          "of": {
+                            "times": {
+                              "of": {
+                                "sl": true
+                              },
+                              "factor": -2
+                            }
+                          }
+                        },
+                        "ops": [
+                          {
+                            "op": "atExpiry",
+                            "flow": {
+                              "kind": "test",
+                              "test": {
+                                "characteristic": "endurance",
+                                "difficulty": "difficile",
+                                "menace": "poison",
+                                "label": "Trottine"
+                              },
+                              "reussite": {
+                                "kind": "sequence",
+                                "etapes": []
+                              },
+                              "echec": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "ops": [
+                                    {
+                                      "op": "condition",
+                                      "id": {
+                                        "id": "extenue"
+                                      },
+                                      "value": 1,
+                                      "carried": true,
+                                      "durationHours": 72
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "slThreshold",
+                    "op": "<=",
+                    "value": -5
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "ops": [
+                        {
+                          "op": "corruptionExposure",
+                          "level": "moderee"
+                        }
+                      ]
+                    }
+                  },
+                  "sinon": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "ops": [
+                        {
+                          "op": "corruptionExposure",
+                          "level": "mineure"
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "corruptionExposure",
+                  "level": "mineure"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "fleau-encensoir",
+    "type": "trappings",
+    "label": "Fléau-encensoir",
+    "accord": "masculin",
+    "categorie": "melee",
+    "subType": {
+      "id": "fleau"
+    },
+    "enc": 2,
+    "availability": "exotique",
+    "reach": "Longue",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 5
+    },
+    "qualities": [
+      {
+        "id": "dangereuse"
+      },
+      {
+        "id": "perturbante"
+      },
+      {
+        "id": "percutante"
+      },
+      {
+        "id": "epuisante"
+      },
+      {
+        "id": "a-enroulement"
+      }
+    ],
+    "price": {
+      "gold": 5,
+      "silver": 0,
+      "brass": 0
+    },
+    "hands": 2,
+    "onHitEffects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "en-flammes"
+                },
+                "value": 0,
+                "valuePerSL": {
+                  "every": 1,
+                  "amount": 1
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "descRef": {
+      "book": "reikland-miscellanea",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "censer-flail",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "a34e27406462154d"
+        }
+      ]
+    },
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 33,
+      "note": "RM 07 l.237-239"
+    },
+    "shape": {
+      "id": "fleau"
+    },
+    "rangement": {
+      "id": "dos"
+    },
+    "matiere": "metal"
+  },
+  {
+    "id": "balle-anti-magie",
+    "type": "trappings",
+    "label": "Balle anti-magie",
+    "accord": "feminin",
+    "categorie": "ammunition",
+    "subType": {
+      "id": "poudre-noire-et-ingenierie"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "empaleuse"
+      },
+      {
+        "id": "perforante"
+      },
+      {
+        "id": "anti-magie"
+      }
+    ],
+    "price": null,
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 96,
+      "note": "RM 31 l.33 ; Atouts : LDB 62 l.121"
+    },
+    "descRef": {
+      "book": "reikland-miscellanea",
+      "ch": "31",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "for-want-of-a-nail",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "27c20ea8d5ba84df"
+        }
+      ]
+    }
+  },
+  {
+    "id": "fleche-au-venin-d-araignee",
+    "type": "trappings",
+    "label": "Flèche au venin d’araignée",
+    "accord": "feminin",
+    "categorie": "ammunition",
+    "subType": {
+      "id": "arc"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "empaleuse"
+      },
+      {
+        "id": "venin-d-araignee"
+      }
+    ],
+    "price": null,
+    "source": {
+      "book": "tribes-and-tribulations",
+      "page": 29,
+      "note": "TT 04 l.219-221"
+    },
+    "descRef": {
+      "book": "tribes-and-tribulations",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "spider-venom-arrows",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "7cc7c0eba97cbfce"
+        }
+      ]
+    }
+  },
+  {
+    "id": "tir-du-traitre",
+    "type": "trappings",
+    "label": "Le Tir du traître",
+    "accord": "masculin",
+    "categorie": "distance",
+    "subType": {
+      "id": "poudre-noire"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": false,
+      "flat": 7
+    },
+    "qualities": [
+      {
+        "id": "magique"
+      },
+      {
+        "id": "marque-du-mutin"
+      },
+      {
+        "id": "pistolet"
+      },
+      {
+        "id": "recharge",
+        "value": 3
+      }
+    ],
+    "price": null,
+    "range": 15,
+    "descRef": {
+      "book": "skeleton-crew",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "the-arch-traitor",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "1a29bffd87db4140"
+        }
+      ]
+    },
+    "source": {
+      "book": "skeleton-crew",
+      "page": 22,
+      "note": "SKC 23 l.51, l.61-65"
+    },
+    "shape": {
+      "id": "pistolet"
+    },
+    "rangement": {
+      "id": "ceinture_d"
+    },
+    "munitions": []
+  },
+  {
+    "id": "potion-de-beaute",
+    "type": "trappings",
+    "label": "Potion de beauté",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "source": {
+      "book": "feast-of-blood",
+      "page": 16,
+      "note": "FOB 27 l.13 ; FOB 23 l.15"
+    },
+    "descRef": {
+      "book": "feast-of-blood",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "the-day-of-the-party",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "6b380f2fe6b30e1c"
+        }
+      ]
+    },
+    "shape": {
+      "id": "fiole"
+    },
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "effetDurable",
+            "effet": "apparence-embellie",
+            "passive": [
+              {
+                "op": "traitSuspendu",
+                "trait": {
+                  "id": "peur"
+                }
+              },
+              {
+                "op": "traitSuspendu",
+                "trait": {
+                  "id": "perturbant"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "potion-de-realite",
+    "type": "trappings",
+    "label": "Potion de réalité",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "source": {
+      "book": "feast-of-blood",
+      "page": 16,
+      "note": "FOB 27 l.13"
+    },
+    "descRef": {
+      "book": "feast-of-blood",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "the-day-of-the-party",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "6b380f2fe6b30e1c"
+        }
+      ]
+    },
+    "shape": {
+      "id": "fiole"
+    },
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "leverLEffetDurable",
+            "effet": "apparence-embellie"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "epee-malum",
+    "type": "trappings",
+    "label": "Épée « Malum »",
+    "accord": "feminin",
+    "categorie": "melee",
+    "subType": {
+      "id": "base"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": "Moyenne",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 4
+    },
+    "qualities": [
+      {
+        "id": "precise"
+      },
+      {
+        "id": "perforante"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "solide",
+        "value": 1
+      }
+    ],
+    "price": null,
+    "descRef": {
+      "book": "skarok-and-a-hard-place",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mayor-maximillian-schmaling-human-village-elder-silver-5",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "43b5771253163ef7"
+        }
+      ]
+    },
+    "source": {
+      "book": "skarok-and-a-hard-place",
+      "page": 7,
+      "note": "SHP 06 l.23 ; profil d’une Arme simple : LDB 62 l.32"
+    },
+    "shape": {
+      "id": "epee"
+    },
+    "rangement": {
+      "id": "ceinture_g"
+    },
+    "bladed": true,
+    "matiere": "metal"
+  },
+  {
+    "id": "amulette-de-sainte-demetra",
+    "type": "trappings",
+    "label": "Amulette de sainte Demetra",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "raffine"
+      }
+    ],
+    "price": null,
+    "shape": {
+      "id": "amulette"
+    },
+    "rangement": {
+      "id": "ceinture_avant"
+    },
+    "passive": [
+      {
+        "op": "skillMod",
+        "skill": {
+          "id": "guerison"
+        },
+        "mod": 20
+      },
+      {
+        "op": "initiativeContre",
+        "groupe": {
+          "id": "demon"
+        },
+        "amount": 20
+      }
+    ],
+    "descRef": {
+      "book": "skarok-and-a-hard-place",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mayor-maximillian-schmaling-human-village-elder-silver-5",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "43b5771253163ef7"
+        }
+      ]
+    },
+    "source": {
+      "book": "skarok-and-a-hard-place",
+      "page": 7,
+      "note": "SHP 06 l.23"
+    }
+  },
+  {
+    "id": "anneau-d-obsidienne",
+    "type": "trappings",
+    "label": "Anneau d’obsidienne",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "lecture": {
+      "sansTest": true,
+      "sort": {
+        "id": "portail-d-ombre"
+      },
+      "condition": {
+        "kind": "not",
+        "of": {
+          "kind": "astreVisible",
+          "astre": {
+            "id": "soleil"
+          }
+        }
+      },
+      "imparfaite": "mineure"
+    },
+    "recharge": {
+      "heures": 24
+    },
+    "descRef": {
+      "book": "skarok-and-a-hard-place",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mayor-maximillian-schmaling-human-village-elder-silver-5",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "43b5771253163ef7"
+        }
+      ]
+    },
+    "source": {
+      "book": "skarok-and-a-hard-place",
+      "page": 7,
+      "note": "SHP 06 l.23"
+    }
+  },
+  {
+    "id": "missile-tonnerre-de-feu",
+    "type": "trappings",
+    "label": "Missile de batterie tonnerre de feu",
+    "accord": "masculin",
+    "categorie": "ammunition",
+    "subType": {
+      "id": "munition-de-siege"
+    },
+    "enc": 1,
+    "availability": "exotique",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 5,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 124,
+      "note": "AA 10 l.204"
+    }
+  },
+  {
+    "id": "balle-de-canon-a-repetition",
+    "type": "trappings",
+    "label": "Balle et poudre de canon à répétition",
+    "accord": "feminin",
+    "packSize": 12,
+    "categorie": "ammunition",
+    "subType": {
+      "id": "munition-de-siege"
+    },
+    "enc": 0,
+    "availability": "commune",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": false,
+      "flat": 1
+    },
+    "qualities": [
+      {
+        "id": "empaleuse"
+      },
+      {
+        "id": "perforante"
+      }
+    ],
+    "price": {
+      "gold": 0,
+      "silver": 3,
+      "brass": 3
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 124,
+      "note": "AA 10 l.209"
+    }
+  },
+  {
+    "id": "balle-de-feu-d-enfer",
+    "type": "trappings",
+    "label": "Balle et poudre de canon à répétition feu d’enfer",
+    "accord": "feminin",
+    "categorie": "ammunition",
+    "subType": {
+      "id": "munition-de-siege"
+    },
+    "enc": 1,
+    "availability": "limitee",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "a-explosion",
+        "value": 2
+      },
+      {
+        "id": "percutante"
+      }
+    ],
+    "price": {
+      "gold": 0,
+      "silver": 8,
+      "brass": 0
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 124,
+      "note": "AA 10 l.211"
+    }
+  },
+  {
+    "id": "rocher-de-catapulte",
+    "type": "trappings",
+    "label": "Rocher",
+    "accord": "masculin",
+    "categorie": "ammunition",
+    "subType": {
+      "id": "munition-de-siege"
+    },
+    "enc": 1,
+    "availability": "commune",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "devastatrice"
+      },
+      {
+        "id": "percutante"
+      }
+    ],
+    "price": {
+      "gold": 0,
+      "silver": 8,
+      "brass": 0
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 124,
+      "note": "AA 10 l.215"
+    }
+  },
+  {
+    "id": "baton-de-lileath",
+    "type": "trappings",
+    "label": "Bâton de Lileath",
+    "accord": "masculin",
+    "hands": 2,
+    "categorie": "melee",
+    "subType": {
+      "id": "armes-d-hast"
+    },
+    "enc": 2,
+    "availability": null,
+    "reach": "Longue",
+    "loc": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 4
+    },
+    "qualities": [
+      {
+        "id": "assommante"
+      },
+      {
+        "id": "defensive"
+      },
+      {
+        "id": "magique"
+      }
+    ],
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "41",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "are-qhaysh-power-stones-possible",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "2517323d403ecea0"
+        }
+      ]
+    },
+    "price": null,
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 85,
+      "note": "HEPG 41 l.35"
+    },
+    "shape": {
+      "id": "baton"
+    },
+    "rangement": {
+      "id": "dos"
+    },
+    "passive": [
+      {
+        "op": "castingNumberMod",
+        "modificateur": {
+          "delta": -1,
+          "scope": {
+            "domains": [
+              "feu",
+              "lumiere",
+              "mort",
+              "vie",
+              "cieux",
+              "metal",
+              "ombres",
+              "bete",
+              "haute-magie"
+            ]
+          },
+          "source": {
+            "book": "guide-des-hauts-elfes",
+            "page": 85
+          }
+        }
+      }
+    ]
+  },
+  {
     "id": "torpille-marteau-de-troll",
     "type": "trappings",
     "label": "Torpille Marteau de troll",
@@ -43638,7 +45829,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 35,
-      "note": "HEPG 09 l.66, l.91"
+      "note": "HEPG 09 l.91, l.66"
     },
     "descRef": {
       "book": "guide-des-hauts-elfes",
@@ -43854,7 +46045,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 37,
-      "note": "HEPG 09 l.130, l.152"
+      "note": "HEPG 09 l.152, l.130"
     },
     "descRef": {
       "book": "guide-des-hauts-elfes",
@@ -43911,7 +46102,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 37,
-      "note": "HEPG 09 l.131, l.154-160"
+      "note": "HEPG 09 l.154-160, l.131"
     },
     "descRef": {
       "book": "guide-des-hauts-elfes",
@@ -44590,7 +46781,7 @@
     },
     "source": {
       "book": "temple-of-spite",
-      "page": 58,
+      "page": 57,
       "note": "TOS 19 l.30, l.44"
     },
     "shape": {
@@ -44658,7 +46849,7 @@
     },
     "source": {
       "book": "temple-of-spite",
-      "page": 58,
+      "page": 57,
       "note": "TOS 19 l.32, l.45"
     },
     "shape": {
@@ -45994,79 +48185,5 @@
       "page": 6,
       "note": "SWC 02 l.43"
     }
-  },
-  {
-    "id": "grande-epee-de-hoeth",
-    "type": "trappings",
-    "label": "Grande épée de Hoeth",
-    "accord": "feminin",
-    "hands": 2,
-    "categorie": "melee",
-    "subType": {
-      "id": "deux-mains"
-    },
-    "enc": 2,
-    "availability": "exotique",
-    "reach": "Longue",
-    "loc": null,
-    "pa": null,
-    "damage": {
-      "plusBF": true,
-      "flat": 6
-    },
-    "qualities": [
-      {
-        "id": "devastatrice"
-      },
-      {
-        "id": "solide",
-        "value": 3
-      },
-      {
-        "id": "raffine"
-      },
-      {
-        "id": "raffine"
-      },
-      {
-        "id": "raffine"
-      },
-      {
-        "id": "taille"
-      }
-    ],
-    "descRef": {
-      "book": "guide-des-hauts-elfes",
-      "ch": "09",
-      "parts": [
-        {
-          "kind": "blocs",
-          "sec": "weapons",
-          "secOcc": 1,
-          "b0": 2,
-          "b1": 3,
-          "sum": "f6ab74c057d2169b"
-        }
-      ]
-    },
-    "price": {
-      "gold": 2000,
-      "silver": 0,
-      "brass": 0
-    },
-    "source": {
-      "book": "guide-des-hauts-elfes",
-      "page": 33,
-      "note": "HEPG 09 l.17, l.40, l.44-46"
-    },
-    "shape": {
-      "id": "zweihander"
-    },
-    "rangement": {
-      "id": "dos"
-    },
-    "bladed": true,
-    "matiere": "metal",
-    "horsCommerce": true
   }
 ]

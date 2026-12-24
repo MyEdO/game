@@ -5,7 +5,11 @@ import { document } from '../grammaire/document';
 import { passifsDe } from '../grammaire/mecanique';
 import { propulsionApporteeSchema } from '../grammaire/deplacement';
 import { ref, refs } from '../grammaire/ref';
-import { dureeEnJoursSchema, maisonSchema } from '../grammaire/valeurs';
+import {
+  dureeEnJoursSchema,
+  maisonSchema,
+} from '../grammaire/valeurs';
+import { sauvegardeSchema } from '../grammaire/objetMagique';
 import { MOTS_DES_PONTS } from '../grammaire/carte-ascii';
 
 export const file = 'naval-traits.json';
@@ -88,6 +92,8 @@ const doc = document(
     capacityPct: z.number().optional(),
     /** MDG 12 l.364 */
     ouvreLeMot: motOuvrableSchema.optional(),
+    /** SKC 23 l.33 */
+    sauvegarde: sauvegardeSchema.optional(),
   },
   {
     kind: { label: 'Nature', hint: 'Trait naval ou Amélioration installable' },
@@ -119,6 +125,7 @@ const doc = document(
       label: 'Arêtes ouvertes à bord',
       hint: 'Le mot des cartes des ponts dont l’Amélioration installée ouvre chaque arête en fenêtre aux volets clos',
     },
+    sauvegarde: { label: 'Coup ignoré au dé', hint: 'Le dé qui fait passer une attaque à travers la coque sans l’abîmer' },
   },
   {
     codex: { keys: ['navalTraits'] },

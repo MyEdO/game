@@ -1,8 +1,13 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { hasCondition, poserLEtat, setConditionGainedHook, stacks } from '../engine/conditions';
+import { auxDes } from '../engine/maladie.testkit';
+import { hasCondition, poserLEtat, retirerLEtat, setConditionGainedHook, stacks } from '../engine/conditions';
 import { faitsDe } from '../engine/faits';
 import { resolveSoinDEtat } from '../engine/healing';
+import { applyOps } from '../engine/ops';
+import type { GameOp } from '../engine/ops';
+import { miscastRowSource } from '../engine/miscast';
+import { tirerAuDe } from '../engine/miscast.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { resolveCritique } from '../engine/critical';
 import { campaignStart, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
@@ -75,7 +80,7 @@ describe('Entretien des États à l’horloge (LDB 13 l.45-47)', () => {
   });
 
   it('Empoisonné : le Test prend la difficulté du poison et DR 1 retire deux pions avant de donner Exténué (LDB 16 l.70-78)', () => {
-    const c = mk({ current: 8, endurance: 65, conditions: [{ id: 'empoisonne', value: 2, difficulte: 'difficile' }] });
+    const c = mk({ current: 8, endurance: 65, conditions: [{ id: 'empoisonne', value: 2, pionsLies: [{ rang: 1, difficulte: 'difficile' }, { rang: 2, difficulte: 'difficile' }] }] });
     const banc = decor([c]);
     avancer(banc);
     expect(porteur(banc, c).wounds.current).toBe(6);
@@ -93,6 +98,40 @@ describe('Entretien des États à l’horloge (LDB 13 l.45-47)', () => {
     jouer(banc, 5);
     expect(hasCondition(porteur(banc, c), 'empoisonne')).toBe(false);
     expect(hasCondition(porteur(banc, c), 'extenue')).toBe(true);
+  });
+
+  it.each([['échoué : il meurt', 98, true], ['réussi : il vit', 5, false]] as const)(
+    'Inconscient et Empoisonné au cœur 4e : au bout de son Bonus d’Endurance en Rounds, un Test de Résistance à la Difficulté du poison, %s (LDB 16 l.74)', (_issue, de, meurt) => {
+      const c = mk({ endurance: 35, conditions: [{ id: 'inconscient', value: 1 }] });
+      poserLEtat(c, 'empoisonne', 1, catalogueDuBanc(), { auteur: null, pose: { difficulte: 'accessible' } });
+      const banc = decor([c]);
+      const testsDuRound = () => draineEtapes(banc.getState, 1, () => 98).length;
+      avancer(banc);
+      expect(testsDuRound()).toBe(1);
+      expect(banc.getState().pendingCascade).toBeNull();
+      avancer(banc);
+      expect(testsDuRound()).toBe(1);
+      expect(banc.getState().pendingCascade).toBeNull();
+      avancer(banc);
+      expect(testsDuRound()).toBe(1);
+      expect(testOuvert(banc, c, 'resistance')).toMatchObject({ difficulty: 'accessible' });
+      expect(porteur(banc, c).dead).toBeFalsy();
+      jouer(banc, de);
+      expect(!!porteur(banc, c).dead).toBe(meurt);
+      expect(banc.getState().pendingCascade).toBeNull();
+    });
+
+  it('Empoisonné sans être Inconscient : aucun Test de mort au Round de son Bonus d’Endurance (LDB 16 l.74)', () => {
+    const c = mk({ endurance: 35 });
+    poserLEtat(c, 'empoisonne', 1, catalogueDuBanc(), { auteur: null });
+    const banc = decor([c]);
+    for (let round = 1; round <= 3; round++) {
+      avancer(banc);
+      testOuvert(banc, c, 'resistance');
+      jouer(banc, 98);
+      expect(banc.getState().pendingCascade).toBeNull();
+    }
+    expect(porteur(banc, c).dead).toBeFalsy();
   });
 
   it('Épaule luxée : le Sonné d’Aide Médicale n’ouvre aucun Test à l’horloge (LDB 18 l.120)', () => {
@@ -225,8 +264,8 @@ describe('Entretien des États à l’horloge (LDB 13 l.45-47)', () => {
     avancer(banc, 480);
     const sequence = banc.getState().pendingCascade!;
     expect(sequence.participants[sequence.cursor]).toMatchObject({ kind: 'sortProlongeChoix', actorId: c.id });
-    expect(banc.getState().gameTime).toBe(t0 + 480 * TIME_COST.combatRound);
     avanceEtapeCascade(banc.getState, undefined, () => 'non');
+    expect(banc.getState().gameTime).toBe(t0 + 480 * TIME_COST.combatRound);
     expect(porteur(banc, c).activeEffects).toEqual([]);
     expect(banc.getState().pendingCascade).toBeNull();
   });
@@ -269,19 +308,17 @@ describe('Entretien des États à l’horloge (LDB 13 l.45-47)', () => {
     expect(stacks(porteur(banc, c), 'inconscient')).toBe(1);
   });
 
-  it.each([1, 0])('hémorragie mortelle : le sort du héros dépend de sa réserve de Destin (%s)', (fate) => {
+  it.each([1, 0])('hémorragie mortelle : à %s Point de Destin, la mort attend le choix du joueur, ou frappe (LDB 17 l.29)', (fate) => {
     const c = mk({ current: 3, conditions: [{ id: 'hemorragique', value: 3 }], fate });
     const banc = decor([c], { graine: 7 });
     avancer(banc);
     const apres = porteur(banc, c);
-    expect(Boolean(apres.dead)).toBe(fate === 0);
-    expect(apres.fate).toBe(0);
-    if (fate) expect(apres.wounds.current).toBeGreaterThanOrEqual(1);
+    expect([Boolean(apres.dead), apres.mortEnSuspens?.cause.genre, apres.fate]).toEqual(fate ? [false, 'hemorragie', 1] : [true, undefined, 0]);
   });
 
   it('des Premiers Secours retirent Hémorragique, évitant la mort (LDB 09 l.261 ; LDB 16 l.107-109)', () => {
     const c = mk({ current: 3, conditions: [{ id: 'hemorragique', value: 3 }] });
-    resolveSoinDEtat(c, 'hemorragique', 2, true, { test: 'guerison', bandages: false }, catalogueDuProcessus(), 0);
+    resolveSoinDEtat(c, 'hemorragique', 2, true, { test: 'guerison', bandages: false }, catalogueDuProcessus(), 0, auxDes(battleRng()), 0);
     const banc = decor([c], { graine: 7 });
     avancer(banc);
     expect(porteur(banc, c).dead).toBeFalsy();
@@ -368,7 +405,7 @@ describe.each([
   });
 
   it('Hémorragique à 0 Blessure : rien n’est sauté, les dés tombent aux mêmes Rounds (LDB 16 l.105 ; AA 07 l.5-7 ; CRB 042 l.53-55)', () => {
-    const r = oracle(() => ({ party: [mk({ current: 0, endurance: 30, fate: 3, conditions: [{ id: 'hemorragique', value: 1 }] })] }), 10);
+    const r = oracle(() => ({ party: [mk({ current: 0, endurance: 30, fate: 3, conditions: [{ id: 'hemorragique', value: 1 }] }), mk({ id: 'debout' })] }), 10);
     expect(jets(r).length + r.etapes.length).toBeGreaterThan(1);
   });
 
@@ -412,4 +449,99 @@ describe.each([
     expect(r.pnjsHeberges).toEqual([]);
     expect(r.fichesDesPnj.map((g) => g.fiche.roundsAtZero)).toEqual([regime === 'crb' ? undefined : 20]);
   });
+});
+
+describe.each(['4e', '5e'] as const)('l’État que seule la Prière lève, au cœur %s (LDB 40 l.59, l.72 ; CRB 065 l.46, l.56)', (coeur) => {
+  /** Un prêtre de `peche` Points de Péché sous la rangée de Colère atteinte au dé naturel `de`, ses ops posées comme au tirage. */
+  function frappe(de: number, peche = 0) {
+    const c = mk();
+    c.skills = [{ id: 'priere', characteristic: 'sociabilite', advances: 30 }] as never;
+    c.characteristics.sociabilite = 30;
+    c.sinPoints = peche;
+    const banc = decor([c], coeur === '5e' ? { catalogue: catalogueDuJeu5e() } : {});
+    const { catalogue, forgerUnId, gameTime } = banc.getState();
+    const { tirage, ops } = tirerAuDe('colere', de, catalogue, { peche });
+    const poser = (o: GameOp[]) => applyOps(porteur(banc, c), o, { idNeuf: forgerUnId, auteurId: null, source: miscastRowSource(tirage.rangee.id), now: gameTime, catalogue });
+    poser(ops);
+    const etat = (id: string) => porteur(banc, c).conditions.find((x) => x.id === id);
+    const pions = (id: string) => stacks(porteur(banc, c), id);
+    const prier = (difficulty: string, ecart: 'echec' | 'justeReussi') => {
+      const e = testOuvert(banc, c, 'priere');
+      expect(e.difficulty).toBe(difficulty);
+      jouer(banc, ecart === 'echec' ? 96 : 60);
+    };
+    return { banc, c, rangee: tirage.rangee.id, etat, pions, prier, poser };
+  }
+
+  it('Frappé de cécité : 1 + DR Aveuglé par Prière réussie, l’À Terre ordinaire reste libre, l’effet cesse à zéro', () => {
+    const { banc, c, rangee, etat, pions, prier } = frappe(46, 2); // 46 + 2 × 10
+    expect(rangee).toBe('colere-frappe-de-cecite');
+    expect(etat('aveugle')).toMatchObject({ value: 3, unlockBy: 'priere' });
+    expect(etat('a-terre')?.unlockBy).toBeUndefined();
+    avancer(banc, 5);
+    prier('intermediaire', 'echec');
+    expect(pions('aveugle')).toBe(3);
+    prier('intermediaire', 'justeReussi'); // 0 DR
+    expect(pions('aveugle')).toBe(2);
+    prier('intermediaire', 'justeReussi');
+    expect(pions('aveugle')).toBe(1);
+    prier('intermediaire', 'justeReussi');
+    expect(pions('aveugle')).toBe(0);
+    expect(banc.getState().pendingCascade).toBeNull();
+    expect((porteur(banc, c).activeEffects ?? []).filter((e) => e.effectId === 'cecite-divine')).toEqual([]);
+  });
+
+  it('Prouvez votre dévotion : l’À Terre tient jusqu’à une Prière réussie, puis l’effet cesse', () => {
+    const { banc, c, rangee, etat, pions, prier, poser } = frappe(16);
+    expect(rangee).toBe('colere-prouvez-votre-devotion');
+    poser([{ op: 'condition', id: { id: 'a-terre' }, value: 1 }]);
+    expect(etat('a-terre'), 'un À Terre ordinaire ne lève pas le verrou').toMatchObject({ value: 1, unlockBy: 'priere' });
+    poser([{ op: 'removeCondition', id: { id: 'a-terre' } }]);
+    expect(pions('a-terre')).toBe(1);
+    avancer(banc, 3);
+    prier('accessible', 'echec');
+    expect(pions('a-terre')).toBe(1);
+    prier('accessible', 'justeReussi');
+    expect(pions('a-terre')).toBe(0);
+    expect(banc.getState().pendingCascade).toBeNull();
+    expect((porteur(banc, c).activeEffects ?? []).filter((e) => e.effectId === 'devotion-a-prouver')).toEqual([]);
+  });
+
+  it.each([[16, 'a-terre', 'devotion-a-prouver'], [46, 'aveugle', 'cecite-divine']] as const)('au dé %i, l’État %s ôté sans Prière : l’effet cesse sans Test', (de, id, effet) => {
+    const { banc, c, pions } = frappe(de, de === 46 ? 2 : 0);
+    const portes = () => (porteur(banc, c).activeEffects ?? []).filter((e) => e.effectId === effet).length;
+    expect([pions(id) > 0, portes()]).toEqual([true, 1]);
+    retirerLEtat(porteur(banc, c), id, 'tous', banc.getState().catalogue, undefined, 'verrouCompris');
+    expect([pions(id), portes()]).toEqual([0, 1]);
+    avancer(banc);
+    expect(banc.getState().pendingCascade).toBeNull();
+    expect(portes()).toBe(0);
+  });
+
+  it('Prière interdite : aucun Test n’est demandé, l’État demeure ; l’interdiction finie, il se demande', () => {
+    const { banc, pions, prier, poser } = frappe(16);
+    poser([{ op: 'castPenalty', skill: { id: 'priere' }, blocked: true, rounds: 3 }]);
+    avancer(banc, 2);
+    expect(banc.getState().pendingCascade).toBeNull();
+    expect(pions('a-terre')).toBe(1);
+    avancer(banc, 2);
+    prier('accessible', 'justeReussi');
+    expect(pions('a-terre')).toBe(0);
+  });
+});
+
+it('à 0 Blessure, la Prière réussie lève le verrou du dieu, pas l’À Terre du corps (LDB 18 l.15 ; LDB 40 l.59)', () => {
+  const c = mk({ current: 0 });
+  c.skills = [{ id: 'priere', characteristic: 'sociabilite', advances: 30 }] as never;
+  c.characteristics.sociabilite = 30;
+  const banc = decor([c]);
+  const { catalogue, forgerUnId, gameTime } = banc.getState();
+  applyOps(porteur(banc, c), tirerAuDe('colere', 16, catalogue).ops, { idNeuf: forgerUnId, auteurId: null, source: miscastRowSource('colere-prouvez-votre-devotion'), now: gameTime, catalogue });
+  avancer(banc);
+  testOuvert(banc, c, 'priere');
+  jouer(banc, 5);
+  const etat = porteur(banc, c).conditions.find((x) => x.id === 'a-terre');
+  expect(etat).toMatchObject({ value: 1 });
+  expect(etat?.unlockBy).toBeUndefined();
+  expect((porteur(banc, c).activeEffects ?? []).some((e) => e.effectId === 'devotion-a-prouver')).toBe(false);
 });

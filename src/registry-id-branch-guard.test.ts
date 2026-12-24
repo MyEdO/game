@@ -99,14 +99,13 @@ const RAW_KNOWN: Record<string, number> = {
   // `designeLArgument` : comparaison au gabarit `ARG_TEMPLATE`, valeur réservée d'`ouReserve`, jamais
   // l'identité d'une entrée de registre. CRB 097 l.37
   'src/engine/flowCore.ts': 1,
-  'src/engine/magic.ts': 2,
   'src/engine/psychology.ts': 1,
   'src/engine/seaNavigation.ts': 1,
-  'src/engine/trauma.ts': 7, // LDB 18
+  'src/engine/trauma.ts': 3, // LDB 18
   'src/engine/weaponDamage.ts': 1,
   'src/engine/windsOfMagic.ts': 1,
   'src/noyau/monde/aiSpellValue.ts': 2,
-  'src/noyau/combatEffects.ts': 3,
+  'src/noyau/combatEffects.ts': 2,
   'src/noyau/combatFlow.ts': 1, // `op.ref === 'self'` hors champ (mot du vocabulaire GameOp)
   'src/noyau/combatManeuvers.ts': 1,
   'src/noyau/combatSlice.ts': 1,

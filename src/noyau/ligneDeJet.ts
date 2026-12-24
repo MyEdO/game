@@ -15,7 +15,7 @@ import {
   type Weapon,
 } from '../engine/types';
 import { atteinteDuSens } from '../engine/sequellesDuTest';
-import { charDRBonusOf, offTerrainTestDRLines, skillDRBonusLines, type PairedSense } from '../engine/ops';
+import { type PairedSense } from '../engine/ops';
 import type { ModLine } from '../engine/combat';
 import { combatBaseValue, combatValueModParts, conditionModLines, combatCharKey, combineMods, composeDifficulty } from '../engine/combat';
 import { volatileCharLines } from '../engine/characteristics';
@@ -26,7 +26,6 @@ import {
   testValueSplit,
   testValueParts,
   skillBaseValue,
-  effectiveSkillCharKey,
   supportSplit,
   cibleSoutenue,
   type SujetContextualise,
@@ -43,11 +42,10 @@ import type { RefusNonTentable } from '../engine/journal';
 import {
   cransPassifs,
   drDesEffets,
-  drDuPorteur,
   testStatePenaltyParts,
   sourcesDAvantage,
 } from '../engine/conditions';
-import type { Condition } from '../engine/flowCore';
+import type { JugeDesConditions } from '../engine/talentsPossedes';
 import {
   avecSource,
   clampTarget,
@@ -55,7 +53,6 @@ import {
   cibleMesuree,
   DIFFICULTY_LADDER,
   type CibleMesuree,
-  type JetDeTest,
   type MalusDuJet,
 } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
@@ -108,25 +105,6 @@ export function malusDeLaLigneDeCombat(l: Parameters<typeof malusDeLaLigne>[0], 
   return m && { ...m, dr: 0, apresLeDe: m.dr };
 }
 
-/** Les modificateurs de DR de toute issue que le porteur `c` ajoute à son Test `jet`, fait aux `milieux` : ses États et
- *  ses passifs (`drDuPorteur`), hors attaque et parade (`combat`), puis, hors d'un jet qui les compose (`composeSonDR`), ses
- *  Traits hors de leur terrain et ses bonus de DR par Compétence et par Caractéristique. Ce que la porte des jets compte
- *  (`apportsDuPorteur`) et ce que sa ligne en dit (`jetsEnVue`). CRB 042 l.13 ; CRB 024 l.58-63 ; MDG 16 l.17 ;
- *  MDG 09 l.236 ; LDB 85 l.154 */
-export function drDeTouteIssue(
-  c: Combatant, jet: Omit<JetDeTest, 'porteur'> & { teste: TestDesigne; combat?: boolean }, milieux: readonly string[], cat: Catalogue,
-): LigneDeDR[] {
-  const { teste, domaine } = jet;
-  return [
-    ...(jet.combat ? [] : drDuPorteur(c, jet, cat)),
-    ...(jet.composeSonDR ? [] : [
-      ...offTerrainTestDRLines(c, cat),
-      ...(teste.skill ? skillDRBonusLines(c, teste.skill, { domaine, milieux }, cat) : []),
-      ...charDRBonusOf(c, effectiveSkillCharKey(c, teste, undefined, cat), cat),
-    ]),
-  ];
-}
-
 /** Ce que désigne un Test dont le producteur garantit le sujet : Test de DONNÉE (`nommerCeQueTesteLeJet`,
  *  `grammaire/mecanique.ts`), défense armée (`defenseTestOf` hors mode social). */
 export function designeGaranti(test: SujetDuJet, ou: string): TestDesigne {
@@ -160,7 +138,7 @@ interface RollLineBase {
   sources?: readonly LigneDeSource[];
   /** Les Conditions des lignes « Tests » de Talent, jugées sur la partie (`conditionsTenues`) : celui qui monte la ligne
    *  et tient l'état la passe, sans quoi une source à Condition ne se voit qu'au dé. CRB 021 l.340 */
-  whenHolds?: (cond: Condition, porteur: Combatant) => boolean;
+  whenHolds?: JugeDesConditions;
   /** Le Test est celui d'un Personnage SUR LE PONT d'un navire, sous ces Précipitations (MDG 13 l.185) :
    *  le monteur en tire la ligne « Météo : … », keyée par la Compétence du Test (`test.skill`/`test.spec`),
    *  SEUL lecteur des Précipitations hors du moteur de combat. Absent ou `undefined` : rien sur le pont. */

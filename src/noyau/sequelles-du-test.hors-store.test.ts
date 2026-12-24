@@ -1,12 +1,13 @@
-/** CRB 038 l.218-246+254-302. La fiche du banc porte des séquelles de test.
+/** LDB 18 l.273, l.277 ; CRB 038 l.218-246+254-302. La fiche du banc porte des séquelles de test.
  * Le d100 passe par le même modulateur que celui de la table. */
 import { expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import { poserLEtat } from '../engine/conditions';
-import { ouvrirLeBanc, JEU_DE_TEST_5E } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, JEU_DE_TEST_5E } from './banc.testkit';
+import { rollLine } from './ligneDeJet';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { avecSequelles, tickTraumaRecovery, treatTrauma, type SequelleNeuve } from '../engine/trauma';
+import { avecSequelles, consolidateAmputations, permanentAmputations, tickTraumaRecovery, treatTrauma, type SequelleNeuve } from '../engine/trauma';
 import { verdictNaturel, cibleDe, cibleDuTest, jeterLeDe, type CeQueTeste } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { atteinteDuSens, cibleSansVue, drDePrise } from '../engine/sequellesDuTest';
@@ -104,3 +105,18 @@ it('cumule les causes une seule fois, la salissure grève la Sociabilité, Comp�
   expect([charme.soldeDAvantage, charme.roll, charme.sl]).toEqual([-2, 61, -4]);
   expect([force.soldeDAvantage, force.roll, force.sl]).toEqual([-2, 61, -2]);
 });
+
+it.each([['oeil-perdu', 1, -5], ['oeil-perdu', 2, -10], ['oreille-perdue', 1, -5], ['oreille-perdue', 2, -10]] as const)(
+  '%s ×%i : %i à tout Test de Sociabilité sous le LDB, la règle du CRB sous la 5e', (id, nombre, malus) => {
+    const ecartDeLaCible = (catalogue: typeof cat, test: CeQueTeste) => {
+      const cibleDe = (perdus: number) => {
+        const h = combattantDeTest({ id: 'temoin', kind: 'heros', traumas: avecSequelles([], Array.from({ length: perdus }, () => permanentAmputations([id], 'tete', 1, catalogue)).flat()) });
+        consolidateAmputations(h, catalogue);
+        return rollLine({ actor: h, test, difficulty: 'intermediaire' }, catalogue).target;
+      };
+      return cibleDe(nombre) - cibleDe(0);
+    };
+    const tests: CeQueTeste[] = [{ characteristic: 'sociabilite' }, { skill: { id: 'charme' } }, { skill: { id: 'ragot' } }, { characteristic: 'intelligence' }];
+    expect(tests.map((test) => ecartDeLaCible(catalogueDuBanc(), test))).toEqual([malus, malus, malus, 0]);
+    expect(tests.map((test) => ecartDeLaCible(cat, test))).toEqual([0, 0, 0, 0]);
+  });

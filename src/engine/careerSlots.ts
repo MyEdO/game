@@ -31,12 +31,14 @@ import { domainSpellsKnown } from './grimoire';
 import { t } from '../i18n';
 import type { RaisonDuRefus } from './journal';
 
-import { talentMaxReached, type PorteurDeTalents } from './acquisitionTalents';
+import { refusDeLaPrise, type PorteurDeTalents } from './acquisitionTalents';
 import { tirerUn, type RNG } from './dice';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 
 export {
   acquerirTalent,
+  incompatibiliteDe,
+  refusDeLaPrise,
   talentAcquisitions,
   talentMaxById,
   talentMaxReached,
@@ -122,6 +124,10 @@ export function slotOptionsFromRef(category: 'skills' | 'talents', a: Advancemen
   return [{ label: advancementLabel(category, a, cat), wildcard: false }]; // tirage aléatoire (« N Talent aléatoire »)
 }
 
+/** Un niveau de la carrière donne-t-il le Talent `talentId` ? CRB 021 l.169, l.171 */
+export const parcoursDonne = (careerId: string, talentId: string, cat: Catalogue = catalogueDuProcessus()): boolean =>
+  entreesDeNiveau(careerId, cat).some((l) => l.talents.some((slot) => slotOptionsFromRef('talents', slot, cat).some((o) => o.optionId === talentId)));
+
 /** Ce que les emplacements d'un Niveau de Carrière lisent : son rang, ses Compétences, ses Talents, et l'id d'un alternatif. */
 export type EmplacementsDuNiveau = Pick<NiveauDeCarriere, 'level' | 'skills' | 'talents'> & Partial<Pick<NiveauDeCarriere, 'id' | 'alternatifA'>>;
 
@@ -204,10 +210,10 @@ export function candidatsDuSlot(slot: CareerSlot, cat: Catalogue = catalogueDuPr
 }
 
 /** Un Talent tiré sur `rng` parmi les emplacements `slots` d'un Niveau et les Talents `ajoutes` aux carrières : une
- *  liste (un emplacement, ou les ajouts) qui en offre un dont le Maxi n'est pas atteint pour `porteur`
- *  (`talentMaxReached`) et que son espèce ne s'interdit pas (`interditALEspece`), puis l'un de ceux-là. LDB 05 l.535 ; LDB 07 l.124 ; EDO 11 l.19 */
+ *  liste (un emplacement, ou les ajouts) qui en offre un que `porteur` peut prendre
+ *  (`refusDeLaPrise`) et que son espèce ne s'interdit pas (`interditALEspece`), puis l'un de ceux-là. LDB 05 l.535 ; LDB 07 l.124 ; EDO 11 l.19 */
 export function talentTire(porteur: PorteurDeTalents & Pick<Combatant, 'species'>, slots: CareerSlot[], ajoutes: readonly RefDesignee[], rng: RNG, cat: Catalogue = catalogueDuProcessus()): RefDesignee | undefined {
-  const offerts = [...slots.map((s) => candidatsDuSlot(s, cat).map(parseRefKey)), [...ajoutes]].map((l) => l.filter((r) => !talentMaxReached(porteur, r.id, r.spec, cat) && !interditALEspece(porteur, 'talent', r, cat))).filter((l) => l.length);
+  const offerts = [...slots.map((s) => candidatsDuSlot(s, cat).map(parseRefKey)), [...ajoutes]].map((l) => l.filter((r) => !refusDeLaPrise(porteur, r, cat) && !interditALEspece(porteur, 'talent', r, cat))).filter((l) => l.length);
   return tirerUn(tirerUn(offerts, rng) ?? [], rng);
 }
 
@@ -404,9 +410,10 @@ export function arcaneDomainGate(hero: Combatant, domainId: string, cat: Catalog
   if (held.normal.length > 0) {
     const prev = held.normal[held.normal.length - 1];
     const advances = hero.skills.find((s) => s.id === 'focalisation' && (s.spec ?? '') === prev)?.advances ?? 0;
-    const known = domainSpellsKnown(hero, prev, cat);
-    if (advances < 20 || known < 8) {
-      return { ok: false, reason: { motif: 'prevDomain', domain: { id: prev }, advances, known } };
+    const known = domainSpellsKnown(hero, prev, cat, held.normal.slice(0, -1)); // HEPG 35 l.25
+    const seuils = entreeDe('careers', hero.career, cat)?.seuilsDesDomaines ?? entreeDe('species', hero.species, cat)?.seuilsDesDomaines;
+    if (seuils && (advances < seuils.augmentations || known < seuils.sorts)) {
+      return { ok: false, reason: { motif: 'prevDomain', domain: { id: prev }, advances, known, seuils } };
     }
   }
   return { ok: true };

@@ -1,12 +1,11 @@
 /** EDOC 08 l.133, l.151-153 ; MSRC 13 l.180 */
 import { positionDuGroupe } from './compagnies';
-import { battleRng } from './battleRng';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { activityById } from '../engine/activities';
 import { DIFFICULTE_PAR_DEFAUT, type Difficulty } from '../engine/types';
 import { applyOps, type GameOp } from '../engine/ops';
 import { openPartyTest } from './rollSeam';
-import { generateTradeRumour } from './landMarketFlow';
+import { entendreUneRumeur } from './rumeursDeCommerce';
 import { lieuDuGroupe } from './worldMap';
 import { hebergementsDuLieu, refusDuServiceFerme } from './lieuFlow';
 import type { Jeu } from './etat';
@@ -55,7 +54,7 @@ export const TABLES = {
     [INN_GOSSIP_KIND]: (get, set, step, hero) => {
       const cat = get().catalogue;
       if (step.result?.success && hero) {
-        return { applique: generateTradeRumour(get, set, { auteur: hero, porteur: get().compagnieDuGroupe }, positionDuGroupe(get())?.lieu ?? null, battleRng()) };
+        return { applique: entendreUneRumeur(get, set, { auteur: hero, porteur: get().compagnieDuGroupe }, positionDuGroupe(get())?.lieu ?? null) };
       }
       const def = activityById(ACTIVITY_ID, cat);
       // EDOC 08 l.153

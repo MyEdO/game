@@ -18,7 +18,8 @@ import type { CodexTarget } from '../../engine/ruleRefs';
 import { distanceDeCombat } from './lineOfSight';
 import { type Scene } from './scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
-import { effetsAgissants } from '../../engine/suspension';
+import { effetsAgissants, traitSuspendu } from '../../engine/suspension';
+import { vivante } from '../../engine/structures';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 
@@ -36,7 +37,7 @@ const subitUnEtat = (c: Combatant, cat: Catalogue): boolean =>
  *  suspendent (`horsDesEtats`). */
 function aurasEmises(c: Combatant, cat: Catalogue): { aura: AuraPortee; src: CodexTarget | undefined }[] {
   const auras = [
-    ...traitAuras(c.traits, cat).map(({ traitId, aura }) => ({ aura: aura as AuraPortee, src: { category: 'traits', id: traitId } as CodexTarget })),
+    ...traitAuras(c.traits?.filter((t) => !traitSuspendu(c, t.id)), cat).map(({ traitId, aura }) => ({ aura: aura as AuraPortee, src: { category: 'traits', id: traitId } as CodexTarget })),
     ...effectiveTalents(c, cat).flatMap(({ talentId, times }) => {
       const aura = entreeDe('talents', talentId, cat)?.aura as AuraPortee | undefined;
       return aura ? [{ aura: { ...aura, passive: aura.passive.map((op) => auNiveau(op, times ?? 1)) }, src: { category: 'talents', id: talentId } as CodexTarget }] : [];
@@ -59,14 +60,15 @@ export function aurasDuCombat(scene: Scene | null, combatants: readonly Combatan
     if (isOutOfAction(src, cat)) continue;
     for (const { aura, src: emetteur } of aurasEmises(src, cat)) {
       const auMaitre = aura.affects === 'maitre';
-      const rangeM = aura.rangeMeters ?? bonusDe(src, aura.rangeChar!);
+      const rangeM = aura.rangeMeters ?? bonusDe(src, aura.rangeChar!, undefined, cat);
       for (const c of combatants) {
         if ((c.id === src.id && aura.affects !== 'chacun') || isOutOfAction(c, cat) || (auMaitre && c.id !== maitres.get(src.id))) continue;
         if (aura.sourceUnique && out.get(c.id)?.some((m) => memeSource(m.src, emetteur))) continue;
+        if (aura.cibleVivante && !vivante(c, cat)) continue; // CRB 115 l.96
         const sameCamp = campOf(c) === campOf(src);
         if (aura.affects === 'ennemis' && sameCamp) continue;
         if (aura.affects === 'allies' && !sameCamp) continue;
-        if (aura.groupes && !aura.groupes.some((g) => groupMatch(g, groupesDe(c)))) continue;
+        if (aura.groupes && !aura.groupes.some((g) => groupMatch(g, groupesDe(c, cat), cat))) continue;
         const ensemble = !src.pos && !c.pos && maitreOuSoi(c) === maitreOuSoi(src);
         if (!ensemble && (!src.pos || !c.pos || distanceDeCombat(scene, src, c) * mpt > rangeM)) continue;
         const projected = structuredClone(aura.passive).map((op) => ({ op, ...(emetteur ? { src: emetteur } : {}), de: src.id }));
