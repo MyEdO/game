@@ -50,7 +50,7 @@ const RANGEES: Rangee[] = [
 ];
 /** La gueule de bois du Carousing : un Exténué de 12 – Bonus d'Endurance heures. */
 const GUEULE_5E: NonNullable<LivreDeTest['drunkenness.json']>['gueuleDeBois'] = { kind: 'effet', effet: { type: 'ops', ops: [
-  { op: 'condition', id: { id: 'extenue' }, value: 1, durationHours: { sum: [12, { times: { of: { bonusOf: 'endurance' }, factor: -1 } }] }, pionDistinct: true },
+  { op: 'condition', id: { id: 'extenue' }, value: 1, durationHours: { sum: [12, { times: { of: { bonusOf: 'endurance' }, factor: -1 } }] } },
 ] } };
 const TABLEAU: NonNullable<LivreDeTest['drunkenness.json']> = {
   id: 'ivresse', type: 'drunkenness', label: 'Ivresse du témoin', die: { n: 1, sides: 10 }, source: { book: 'livre-de-base' },
@@ -152,6 +152,43 @@ describe('cœur 5e — la gueule de bois du Carousing (CRB 028 l.212-214)', () =
     const h = cuve();
     opsAuxDes(h, [{ op: 'removeCondition', id: { id: 'extenue' }, all: true }], ctxDe(), deFixe(1));
     expect(extenues()).toBe(0);
+  });
+});
+
+describe('cœur 4e — la gueule de bois ne se retire pas avant son échéance (LDB 09 l.485)', () => {
+  const GUEULE_4E: GameOp = {
+    op: 'condition', id: { id: 'extenue' }, value: 1, durationHours: { minimum: 1, of: { sum: [5, { times: { of: { sl: true }, factor: -1 } }] } },
+    lockedUntil: { kind: 'not', of: { kind: 'always' } },
+  };
+  const extenues = () => stacks(g().party[0], 'extenue', g().catalogue);
+  /** Un héros à 3 Points de Détermination, à huit heures, sous la gueule de bois d'un Test à +2 DR : trois heures. */
+  function gueule(): void {
+    banc = ouvrirLeBanc({ catalogue: catalogueDuBanc() });
+    const h = { ...buveur(), resolve: 3 };
+    banc.setState({ battle: null, mode: 'exploration', pendingCascade: null, party: [h], gameTime: 8 * 60, lastUpkeepDay: 0, lastNightDay: 0 });
+    opsAuxDes(h, [GUEULE_4E], ctxDe({ issue: issueDeMarge(2), now: g().gameTime }), deFixe(1));
+  }
+  const determination = () => g().depenserLaDetermination('h1', 'retirerUnEtat', 'extenue');
+
+  it('ni la Détermination, ni un remède, ni le repos ne l’ôtent ; elle part au bout de ses trois heures', () => {
+    gueule();
+    determination();
+    opsAuxDes(g().party[0], [{ op: 'removeCondition', id: { id: 'extenue' }, all: true }], ctxDe(), deFixe(1));
+    applyRecoveryDay(g().party[0], null, [], g().catalogue);
+    expect([extenues(), g().party[0].resolve], 'le Point refusé n’est pas dépensé').toEqual([1, 3]);
+    g().avancerLeTemps(3 * 60 - 1);
+    expect(extenues()).toBe(1);
+    g().avancerLeTemps(1);
+    expect(extenues()).toBe(0);
+  });
+
+  it('un Exténué libre à côté d’elle se retire, elle reste', () => {
+    gueule();
+    opsAuxDes(g().party[0], [{ op: 'condition', id: { id: 'extenue' }, value: 1 }], ctxDe(), deFixe(1));
+    determination();
+    expect([extenues(), g().party[0].resolve]).toEqual([1, 2]);
+    determination();
+    expect([extenues(), g().party[0].resolve]).toEqual([1, 2]);
   });
 });
 

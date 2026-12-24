@@ -524,10 +524,11 @@ function texteDuLancer(i: IssueDuLancer): string {
   return t(ISSUE_DU_LANCER[i.id]);
 }
 
-/** La taille d'une Zone d'Effet à l'échelle `echelle` : le diamètre d'un disque ou les côtés d'une ligne sur un plan sans
- *  cases, un compte de cases sinon. */
+/** La taille d'une Zone d'Effet à l'échelle `echelle` : le diamètre d'un disque, les côtés d'une ligne ou la longueur d'un
+ *  mur sur un plan sans cases, un compte de cases sinon. */
 function dimensionsDeLaZone(forme: NonNullable<FenetreDIncantation['zone']>['forme'], echelle: Echelle): PlayerText {
   if (forme.kind === 'ligne') return t('ecran.incantation.ligne', { largeur: estContinue(echelle) ? distanceEnMots(forme.largeur, echelle) : forme.largeur, distance: distanceEnMots(forme.longueur, echelle) });
+  if (forme.kind === 'mur') return t('ecran.incantation.mur', { distance: distanceEnMots(forme.longueur, echelle) });
   const distance = distanceEnMots(forme.cote, echelle);
   return estContinue(echelle) ? t('ecran.incantation.disque', { distance }) : t('ecran.incantation.cote', { cote: forme.cote, distance });
 }
@@ -1318,7 +1319,8 @@ function recitDuVoyage(etat: Jeu, p: Projection): Element[] {
 }
 
 /** L'échoppe ouverte (`Projection.marchand`) : la bourse du groupe ; chaque famille de l'étal en entité, chaque article en
- *  bouton qui en met une unité au panier, son prix au libellé, pressé quand le panier en tient ; le panier, chaque ligne
+ *  bouton qui en met une unité au panier, son prix au libellé, pressé quand le panier en tient, une bête suivie de son dressage
+ *  à juger ou reconnu (AA 09 l.67) ; le panier, chaque ligne
  *  en bouton qui en ôte une unité, et le paiement de son total ; chaque héros et ses possessions, les pareilles en un bouton qui en
  *  met une au lot ou l'en retire, leur nombre et le gain d'une au libellé ; puis la vente du lot. Chaque objet a l'aperçu de son entrée. */
 function echoppe(etat: Jeu & { readonly catalogue?: Catalogue }, p: Projection): Element[] {
@@ -1330,9 +1332,14 @@ function echoppe(etat: Jeu & { readonly catalogue?: Catalogue }, p: Projection):
     puce('bourse', t('ecran.bourse'), formatMoney(m.bourse)),
     ...m.etal.map((f): Entite => ({
       type: 'entite', id: `etal/${f.id}`, ton: 'neutre', nom: f.nom,
-      elements: f.articles.map((a) => {
+      elements: f.articles.flatMap((a): Element[] => {
         const nom = a.recoursDeGuilde ? t('mf.guildeArticleARechercher', { article: a.nom }) : a.nom;
-        return { ...boutonDeGeste(a.id, avecCout(nom, a.prix && { prix: a.prix }), a.ajouter.geste, humanizeRefus(a.ajouter.refus, cat), a.auPanier > 0), apercu: apercuDeLArticle(a.nom, a.id) };
+        const d = a.dressage;
+        return [
+          { ...boutonDeGeste(a.id, avecCout(nom, a.prix && { prix: a.prix }), a.ajouter.geste, humanizeRefus(a.ajouter.refus, cat), a.auPanier > 0), apercu: apercuDeLArticle(a.nom, a.id) },
+          ...(!d ? [] : d.reconnus ? [puce(`dressage/${a.id}`, t('ecran.echoppe.dressage', { nom: a.nom }), d.reconnus.join(', ') || t('ecran.echoppe.dressage.aucun'))]
+            : [boutonDeGeste(`dressage/${a.id}`, t('ecran.echoppe.jugerLeDressage', { nom: a.nom }), d.juger.geste, humanizeRefus(d.juger.refus, cat))]),
+        ];
       }),
     })),
     {
@@ -1835,7 +1842,8 @@ export function puceDuFait(etat: Jeu, cle: string, f: FaitVisible, i: number, to
     case 'acquis': return puceDAcquis(f.acquis, `${cle}/acquis/${f.acquis.quoi}/${i}`, ton);
     case 'objet': return puce(`${cle}/objet/${i}`, 'armure' in f.objet ? t('ecran.objet.armure', { lieu: locationLabel(f.objet.armure, 'forme' in f ? f.forme : undefined) }) : f.objet.nom,
       t(f.issue === 'identifiee' && f.magie ? 'ecran.objet.identifiee.magie' : f.issue === 'ajustee' && f.reste !== undefined ? 'ecran.objet.ajustement' : `ecran.objet.${f.issue}`),
-      f.issue === 'evaluee' && f.estimation ? texteDeLEstimation(f.estimation) : f.issue === 'meprise' && f.soupcons ? texteDesSoupcons(f.soupcons) : null, ton);
+      f.issue === 'evaluee' && f.estimation ? texteDeLEstimation(f.estimation) : f.issue === 'meprise' && f.soupcons ? texteDesSoupcons(f.soupcons)
+        : f.issue === 'dressageJuge' ? f.dressages.map((d) => refLabel('traits', d)).join(', ') || t('ecran.echoppe.dressage.aucun') : null, ton);
   }
 }
 

@@ -101,12 +101,6 @@
     "ticket": "#1816"
   },
   {
-    "id": "5e/psychologie",
-    "type": "raw.manifest",
-    "label": "Atlas RAW — Psychologie",
-    "ticket": "#1816"
-  },
-  {
     "id": "5e/equipement",
     "type": "raw.manifest",
     "label": "Atlas RAW — Équipement, objets & encombrement",
@@ -116,6 +110,18 @@
     "id": "5e/tests",
     "type": "raw.manifest",
     "label": "Atlas RAW — Tests & Success Levels (SL)",
+    "ticket": "#1816"
+  },
+  {
+    "id": "5e/religion",
+    "type": "raw.manifest",
+    "label": "Atlas RAW — Religion (Prières, Bénédictions, Miracles)",
+    "ticket": "#1816"
+  },
+  {
+    "id": "5e/magie",
+    "type": "raw.manifest",
+    "label": "Atlas RAW — Magie (règles)",
     "ticket": "#1816"
   },
   {

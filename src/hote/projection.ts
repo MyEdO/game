@@ -511,7 +511,7 @@ export interface NappeAuSol { contour: Pt[]; z: number; couleur: string | null }
 export interface SolEnVue { nappes: NappeAuSol[]; vu(z: number): Iterable<PartVue> }
 
 /** Une offre de la vue : l'action, ses candidats ouverts comptés, son coût en mots, la part de l'économie du tour
- *  qu'elle prend (`ActionDef.coutAction`, son id), et pourquoi elle est fermée quand aucun candidat ne l'ouvre (`refus`,
+ *  qu'elle prend (`Offre.economie`, son id), et pourquoi elle est fermée quand aucun candidat ne l'ouvre (`refus`,
  *  la raison de son premier candidat ; `null` : ouverte). */
 export interface OffreEnVue {
   id: string;
@@ -1100,7 +1100,7 @@ function offresEnVue(etat: Jeu, offres: readonly Offre[]): OffreEnVue[] {
   const parId = new Map<string, OffreEnVue>();
   for (const o of offres) {
     const refus = o.gate.ok ? null : garanti(o.gate.reason, o.actionId, 'raison du refus de l’offre');
-    const vue = parId.get(o.actionId) ?? { id: o.actionId, n: 0, cout: o.cost, economie: o.def.coutAction, refus, armee: false, geste: null, candidats: [] };
+    const vue = parId.get(o.actionId) ?? { id: o.actionId, n: 0, cout: o.cost, economie: o.economie, refus, armee: false, geste: null, candidats: [] };
     const armee = offreArmee(etat, o.def, o.args);
     vue.armee ||= armee;
     if (Object.keys(o.args).length) {
@@ -1265,7 +1265,7 @@ export function projeter(etat: EtatPourLaProjection, pas: number, journal: numbe
   const tous = combattantsTries(etat);
   const engages = tous.filter((c) => c.id === actif?.id || c.engage);
   const autres = tous.filter((c) => c.id !== actif?.id && !c.engage);
-  const mvt = b && actif ? mouvementDuTour(b, actif, echelleDe(etat.scene)) : null;
+  const mvt = b && actif ? mouvementDuTour(b, actif, echelleDe(etat.scene), etat.catalogue) : null;
   const jets = jetsEnVue(etat);
   const incantationMasquee = jets.some((j) => j.flux === 'incantation' && j.lignes.some((l) => l.etat === 'masque'));
   const moment = dayPhase(etat.gameTime);

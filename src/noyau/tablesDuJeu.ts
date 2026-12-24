@@ -32,6 +32,7 @@ import { TABLES as tavernFlow } from './tavernFlow';
 import { TABLES as pursuitFlow } from './pursuitFlow';
 import { TABLES as poursuiteDuCombat } from './poursuiteDuCombat';
 import { TABLES as poursuiteComplexe } from './poursuiteComplexe';
+import { TABLES as poursuiteDuDesengage } from './poursuiteDuDesengage';
 import { TABLES as poursuiteParObstacles } from './poursuiteParObstacles';
 import { TABLES as combatEffects } from './combatEffects';
 import { TABLES as corruptionFlow } from './corruptionFlow';
@@ -81,6 +82,7 @@ import { TABLES as testsDeScene } from './testsDeScene';
 import { TABLES as medicFlow } from './medicFlow';
 import { TABLES as consumableFlow } from './consumableFlow';
 import { TABLES as sites } from './sites';
+import { TABLES as chargeDeChoc } from './combat/chargeDeChoc';
 import { TABLES as contactDuSort } from './contactDuSort';
 import { TABLES as engendrer } from './engendrer';
 import { TABLES as creationEnCours } from './creation/creationEnCours';
@@ -117,6 +119,7 @@ function uniques<T extends CombatHook | HitModifier>(table: string, liste: reado
 function assembler() {
   const appliers = disjointes('appliers',
     authorPerils.appliers,
+    chargeDeChoc.appliers,
     combatEffects.appliers,
     combatFlow.appliers,
     combatManeuvers.appliers,
@@ -150,6 +153,7 @@ function assembler() {
     portFlow.appliers,
     poursuiteComplexe.appliers,
     poursuiteDuCombat.appliers,
+    poursuiteDuDesengage.appliers,
     poursuiteParObstacles.appliers,
     pursuitFlow.appliers,
     rencontresDeVoyage.appliers,

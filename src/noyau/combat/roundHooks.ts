@@ -43,10 +43,10 @@ import { routeTriggeredTest, ancreDuDeclencheur, collectRoundEndTestSteps, jouer
 import { touchActors } from '../combatOrParty';
 import { surnombreSubi } from './surnombre';
 import { ouvrirLesTestsDuRound } from './turnHooks';
-import { regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { regle, regleActive, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { rollWindsOfMagic, hasSecondeVue } from '../../engine/windsOfMagic';
 import { groupAdvantage } from '../../engine/advantagePool';
-import { elanDe, perdreLElan } from '../../engine/elan';
+import { elanDe, partenaireDElan, perdreLElan, porteLaReserve } from '../../engine/elan';
 import { combatStakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { t, deElide } from '../../i18n';
 import type { Combatant } from '../../engine/types';
@@ -355,7 +355,7 @@ export const TABLES = {
       order: 21,
       run: ({ get, set, battle, sink }) => {
         const { catalogue } = get();
-        if (regle('vents-tourbillonnants', catalogue) !== 'round') return;
+        if (regleActive('vents-tourbillonnants', catalogue) !== 'round') return;
         for (const { entree, porteur, issue } of tirerLesVents(battle, catalogue)) {
           sink(entree, porteur);
           for (const e of jouerLIssueDuTest(get, porteur, { ...issue, set })) sink(e, porteur);
@@ -376,8 +376,8 @@ export const TABLES = {
         const { catalogue } = get();
         if (groupAdvantage(catalogue)) return; // AA 11 l.44
         for (const c of battle.combatants) {
-          if (isOutOfAction(c, catalogue) || elanDe(c) <= 0) continue;
-          const surnombre = surnombreSubi(battle.combatants, c, catalogue);
+          if (isOutOfAction(c, catalogue) || elanDe(c) <= 0 || !porteLaReserve(c)) continue;
+          const surnombre = [c, partenaireDElan(c)].some((x) => x && surnombreSubi(battle.combatants, x, catalogue));
           if (!surnombre) continue;
           const perte = perdreLElan(c, 1, 'surnombre', catalogue);
           if (perte) sink(entreeDeFait(c, perte, { entite: { kind: 'regle', id: 'superiorite-numerique' } }), c);

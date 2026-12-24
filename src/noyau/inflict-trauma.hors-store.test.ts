@@ -36,6 +36,13 @@ describe('Effet inflictTrauma', () => {
     expect(faitsDe(banc.getState().journal).filter((f) => f.genre === 'sequelle')).toHaveLength(1);
   });
 
+  it('fracture d’un héros qu’aucun siège ne tient : son dé se tire d’office, aucune fenêtre n’attend (#6612)', () => {
+    banc.setState({ party: tousLesHerosDeScenario(idsDeTest).slice(0, 2).map((h, i) => (i ? h : { ...h, aiControlled: true })) });
+    applyEffects(banc.getState, banc.setState, [{ type: 'inflictTrauma', trauma: { id: 'fracture-jambe-mineure' }, location: 'jambeG', heroId: blesse().id }]);
+    expect([banc.getState().pendingCascade, banc.getState().suspendedCascades]).toEqual([null, []]);
+    expect(blesse().traumas![0].recoveryDays, 'LDB 18 l.202 : 30 jours et 1d10').toBeGreaterThan(30);
+  });
+
   it('déchirure : aucun dé, la convalescence de 30 jours moins le Bonus d’Endurance', () => {
     infliger({ trauma: { id: 'dechirure-jambe-mineure' }, location: 'jambeG' });
     expect(banc.getState().pendingCascade!.participants.map((p) => p.kind), 'la révélation seule').toEqual(['effet']);

@@ -10,12 +10,12 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { testValue } from '../engine/skills';
-import { skillDRBonus } from '../engine/ops';
 import { traumaById } from '../engine/trauma';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { skillDRBonus } from '../engine/drDuPorteur.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
