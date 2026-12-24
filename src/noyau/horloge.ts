@@ -3,7 +3,7 @@ import type { RaisonDuRefus } from '../engine/journal';
 import { comptePorteursDeSuite, confierLaSuite, drainPendingLog, fireScheduledEffects, MAIN_RENDUE, pushReveal } from './combatEffects';
 import { echeancesDuPas, type EcheanceDHorloge, type ExpositionRetenue, jouerLEcheance, jouerLesExpositions, releverLesCadences } from './clockHooks';
 import { touchActors } from './combatOrParty';
-import { dissipationsEnAttente, purgerLHorlogeAuRound, purgeSurAvanceDHorloge, vieillirAuNouvelAn, vivreLesMaladiesDuPas } from './upkeep';
+import { dissipationsEnAttente, enfilerLEntretien, purgerLHorlogeAuRound, purgeSurAvanceDHorloge, vieillirAuNouvelAn, vivreLesMaladiesDuPas } from './upkeep';
 import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
 import { isWeatherWarded } from '../engine/exposure';
 import { temperatureDef, weatherCondition } from '../engine/travelStages';
@@ -140,7 +140,7 @@ function terminerLePasDHorloge(get: Get, set: Set, minutes: number, contagion: r
   if (get().battle) {
     // #253
     if (log.length) pushReveal(get, set, { kind: 'round', title: 'Entretien quotidien', lines: log });
-    if (steps.length) set({ deferredUpkeepQueue: [...get().deferredUpkeepQueue, ...steps] });
+    enfilerLEntretien(get, set, steps);
   } else {
     if (steps.length) openSequence(get, set, { title: 'Entretien quotidien', icon: 'temps/nuit', purpose: 'upkeep', steps: [...steps, ...etapesDuTrainDeVie(get)] });
     else {

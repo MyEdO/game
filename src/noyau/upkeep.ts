@@ -159,6 +159,7 @@ import type { Jeu, Logement, MembreDeLaReserve } from './etat';
 import { sceneDuRegistre } from './monde/registreDesScenes';
 
 import type { Get, Set } from './flowTypes';
+import type { BuiltCascadeStep } from './stepBrand';
 import type { OpsCtx } from '../engine/ops';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { pitanceDeLaCreature } from '../data/schemas/catalogue/porteurs';
@@ -554,6 +555,11 @@ export function testDEntretien(h: Combatant, d: number, spec: Parameters<UpkeepD
 /** Le Test de Faim du héros `h` hors de ses jours sans manger (`testDeFaimHorsDesJours`), dû au jour `d`. Lustria 83 l.119 */
 export const testDeFaim = (h: Combatant, d: number, cat: Catalogue): DeferredUpkeepTest =>
   testDEntretien(h, d, testDeFaimHorsDesJours(h, testValue(h, RESISTANCE, undefined, cat), cat), cat);
+
+/** Met les étapes `etapes` de l'entretien en file jusqu'à la fin de la bataille (`Jeu.deferredUpkeepQueue`). #253 */
+export function enfilerLEntretien(get: Get, set: Set, etapes: readonly BuiltCascadeStep[]): void {
+  if (etapes.length) set({ deferredUpkeepQueue: [...get().deferredUpkeepQueue, ...etapes] });
+}
 
 /** Le Test d'entretien DIFFÉRÉ du héros `h` au jour `d`, sinon à celui de la minute où il est dû (`testDEntretien`), remis à `onDeferTest` (cascade de nuit, pas
  *  d'horloge) au lieu d'être roulé ici (sinon témoin pré-résolu). Le Test

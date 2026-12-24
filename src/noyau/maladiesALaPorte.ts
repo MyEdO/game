@@ -37,7 +37,7 @@ import { buildBand, dieStep, openSequence, stepPrecision, tableStep, type BandPo
 import { porteursABord, type PorteurABord } from './shipCrew';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { differe, type DeferredUpkeepTest } from './upkeep';
+import { differe, enfilerLEntretien, type DeferredUpkeepTest } from './upkeep';
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = ['temps-de-maladie', 'epreuve-de-maladie'] as const;
@@ -81,8 +81,8 @@ export function avecLesDus<T>(
     differe(get, set, h, dayIndex(get().gameTime), (test) => { tests.push(test); }, catalogue)(...du);
   }
   if (!tests.length) return rendu;
-  const { battle, deferredUpkeepQueue: file } = get();
-  if (battle) set({ deferredUpkeepQueue: [...file, ...nightBands(deferredUpkeepSteps(get(), tests, file.length, catalogue), get)] });
+  const { battle, deferredUpkeepQueue: { length: rangEnFile } } = get();
+  if (battle) enfilerLEntretien(get, set, nightBands(deferredUpkeepSteps(get(), tests, rangEnFile, catalogue), get));
   else ouvrirAuSlotLibre(get, set, () => {
     const tenant = tests.map((test) => ({ ...test, meta: { ...test.meta, differeLaSuite: true } }));
     const rang = compteurDeSequence(get(), accueilDuMonde(get()));
