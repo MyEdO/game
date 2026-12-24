@@ -37,7 +37,7 @@ import {
 import { capacitesMagiques, matieresDOuvrage, qualitesDArtisanat } from '../data/schemas/catalogue/objets';
 import { parseRefKey, refKey } from '../engine/careerSlots';
 import { estNeeEnPersonnage } from '../engine/possession';
-import type { Combatant } from '../engine/types';
+import { locationLabel, type Combatant } from '../engine/types';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { cleDuTravail } from '../engine/repair';
 import { competencesDeLAtelier } from './entreprises';
@@ -53,7 +53,7 @@ import { preemptShooterIds } from './targeting';
 import { BENCHED, chansonsDuChanteur, choixDePaieOuverts } from './shipCrew';
 import { creaturesADepecer, entityPickables } from './combatEffects';
 import { activeCombatant } from './combatFlow';
-import { fenetreDAttaque, lieuxVisables } from './fenetreDAttaque';
+import { fenetreDAttaque, lieuxVisables, LOCALISATIONS_A_L_ECRAN } from './fenetreDAttaque';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { FLOWS } from './rollFlowSpecs';
 import { FLOW_VERBS, type FlowKey } from './flowVerbs';
@@ -223,8 +223,9 @@ export type IdDeSourceDeRevenu = string;
 export type IdDeQualiteDArtisanat = string;
 /** AA 08 l.69-77 */
 export type IdDAtoutOptionnel = string;
-/** Un emplacement que l'attaque en attente peut viser sur sa cible, une coque (`lieuxVisables`). EDOC 07 l.314 */
-export type IdDEmplacementDeCoque = string;
+/** Un lieu que l'attaque en attente peut viser sur sa cible, Localisation d'un corps ou emplacement d'une coque
+ *  (`lieuxVisables`). LDB 14 l.73 ; EDOC 07 l.314 */
+export type IdDeLieuVisable = string;
 /** Une apparence du catalogue (`apparences.json`), ou la forme propre d'un objet (`TrappingData.shape`). */
 export type IdDApparence = string;
 /** Un Talent du catalogue (`talents.json`). */
@@ -345,17 +346,21 @@ const designationDeCollection = (cle: 'pregens' | 'spells' | 'etats' | 'activiti
   lire: (s) => ids(collectionDuCatalogue(cle, catalogueDu(s))),
   nom: (s) => parLabel(collectionDuCatalogue(cle, catalogueDu(s))),
 });
-const nomDeLEntree = (cle: 'trappings' | 'seaShanties' | 'creatures' | 'localisationsDeCoque'): Designation['nom'] => (s) => {
+const nomDeLEntree = (cle: 'trappings' | 'seaShanties' | 'creatures'): Designation['nom'] => (s) => {
   const cat = catalogueDu(s);
   return (id) => entreeDe(cle, id, cat)?.label ?? null;
 };
 const sansNom: Nommer = () => null;
 const atoutsDeLattaque = (s: Jeu) => (fenetreDAttaque(s)?.choixDAtout?.options ?? []).flatMap((o) =>
   o.valeur === null ? [] : [{ id: o.valeur, label: o.libelle }]);
-/** Les emplacements visables de la cible de l'attaque en attente. EDOC 07 l.314 */
-const emplacementsVisables: Designation['lire'] = (s) => {
+/** Les lieux visables de la cible de l'attaque en attente ; sans attaque, ceux d'un corps. LDB 14 l.73 ; EDOC 07 l.314 */
+const lieuxDeLattaque = (s: Parameters<Designation['lire']>[0]) => {
+  const cat = catalogueDu(s);
   const cible = inBattleId(s.battle, s.pendingAttack?.targetId);
-  return cible ? lieuxVisables(cible, catalogueDu(s)).flatMap((l) => l.emplacement ?? []) : [];
+  const lieux = cible ? lieuxVisables(cible, cat) : LOCALISATIONS_A_L_ECRAN.map((location) => ({ location, emplacement: undefined }));
+  return lieux.map((l) => l.location !== undefined
+    ? { id: l.location, label: locationLabel(l.location, cible?.bodyShape) }
+    : { id: l.emplacement, label: refLabel('localisationsDeCoque', { id: l.emplacement }, undefined, cat) });
 };
 /** Les combattants ; hors combat, le groupe et les bêtes qui y agissent (`betesActrices`). VDM 02 l.511 */
 const lesCombattants = (s: Jeu) => avecLaBataille(s, s.battle ? s.party : [...s.party, ...betesActrices(s)]);
@@ -605,7 +610,7 @@ export const DESIGNATIONS = {
     nom: (_s) => sansNom,
   },
   IdDAtoutOptionnel: { mot: 'id d’Atout au choix', lire: (s) => ids(atoutsDeLattaque(s)), nom: (s) => parLabel(atoutsDeLattaque(s)) },
-  IdDEmplacementDeCoque: { mot: 'id d’emplacement de coque', lire: emplacementsVisables, nom: nomDeLEntree('localisationsDeCoque') },
+  IdDeLieuVisable: { mot: 'id de lieu visable', lire: (s) => ids(lieuxDeLattaque(s)), nom: (s) => parLabel(lieuxDeLattaque(s)) },
   IdDApparence: {
     mot: 'id d’apparence',
     lire: (s) => {
