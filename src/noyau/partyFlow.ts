@@ -79,10 +79,11 @@ import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import type { ActionsDuNoyau, GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
 import { refusDepensePx, refusDInventaire, refusDuBackground, refuseSi } from './verrousDeFiche';
 import {
-  entrainementDeLaMain, refusDAcquerirLeTalent, refusDePx, contexteDeChangement, refusDAugmentation, refusDAchatDuSort, prixDuSort,
+  entrainementDeLaMain, talentsAQuitter, refusDAcquerirLeTalent, refusDePx, contexteDeChangement, refusDAugmentation, refusDAchatDuSort, prixDuSort,
 } from './depenseDePx';
 import {
   acheterLaReeducation,
+  quitterUnePrise,
   buyCharAdvance as engineBuyCharAdvance,
   buySkillAdvance as engineBuySkillAdvance,
   buyTalent as engineBuyTalent,
@@ -195,7 +196,7 @@ import {
 } from './creation/engagement';
 import { memeCleDObjectif, type Jeu, type MembreDeLaReserve, type Objective, type PorteurDObjectif } from './etat';
 import type { EtatDAvancement } from './monde/advancement';
-import { activiteDuChangement, refusDuChangementDeCarriere } from './verdictsDInterlude';
+import { activiteDuChangement, refusDuChangementDeCarriere, savoirsDuHeros } from './verdictsDInterlude';
 import { depenserDesActivites } from './opsDIntermede';
 import { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { gainCorruption, ouvrirLaMutationDEntreeDeNiveau, type MutationDEntreeDeNiveau } from './corruptionFlow';
@@ -647,7 +648,7 @@ export function depenserPx(get: Get, set: Set, heroId: string, depense: (h: Comb
   return true;
 }
 
-type VerbeDAchatDeProgression = 'acheterLaCaracteristique' | 'acheterLaCompetence' | 'acheterLeTalent' | 'acheterLeSort' | 'entrainerLaMainSecondaire' | 'changerDeCarriere';
+type VerbeDAchatDeProgression = 'acheterLaCaracteristique' | 'acheterLaCompetence' | 'acheterLeTalent' | 'quitterLeTalent' | 'acheterLeSort' | 'entrainerLaMainSecondaire' | 'changerDeCarriere';
 
 export type GesteDAchatDeProgression<V extends VerbeDAchatDeProgression = VerbeDAchatDeProgression> = {
   [K in V]: { verbe: K; args: Parameters<ActionsDuNoyau[K]> };
@@ -670,6 +671,7 @@ function resoudreAchatDeProgression(s: EtatDAvancement, heros: Combatant, geste:
     case 'acheterLaCaracteristique': return resoudreAchatDeCaracteristique(s, heros, geste.args[1]);
     case 'acheterLaCompetence': return resoudreAchatDeCompetence(s, heros, geste.args[1]);
     case 'acheterLeTalent': return resoudreAchatDeTalent(heros, geste.args[1], catalogueDu(s));
+    case 'quitterLeTalent': return resoudreAbandonDeTalent(heros, geste.args[1], catalogueDu(s));
     case 'entrainerLaMainSecondaire': {
       const offre = entrainementDeLaMain(heros, catalogueDu(s));
       if (!offre) return { refus: { motif: 'mainSansEntrainement', qui: nomDe(heros) } };
@@ -757,13 +759,13 @@ export function acheterLaCompetence(get: Get, set: Set, heroId: string, skill: R
   jouerAchatDeProgression(get, set, { verbe: 'acheterLaCompetence', args: [heroId, skill] });
 }
 
-/** LDB 09 l.40, l.44 ; LDB 10 l.70, l.745, l.891 */
+/** LDB 09 l.40, l.44 ; LDB 10 l.70, l.745, l.891 ; CRB 021 l.566 */
 function resoudreAchatDeCompetence(s: EtatDAvancement, heros: Combatant, skill: RefDesignee): ResolutionDAchat {
   const cat = catalogueDu(s);
   const { id: skillId, spec } = skill;
   const ctx = contexteDeCarriere(heros, heros.career ?? '', heros.careerLevel ?? 1, cat);
   const known = heros.skills.some((sk) => sk.id === skillId && memeSpecialisation(sk.spec, spec));
-  const { statut: status, remise: discount } = competenceEnCarriere(heros, ctx.skillSlots, ctx.designations, skillId, spec, cat);
+  const { statut: status, remise: discount } = competenceEnCarriere(heros, ctx.skillSlots, ctx.designations, skillId, spec, cat, savoirsDuHeros(s, heros.id));
   const inC = status != null;
   if (!known && !inC) return { refus: { motif: 'skillNotAcquirable', qui: nomDe(heros), competence: skill } };
   const cible = { kind: 'competence', competence: skill } as const;
@@ -824,6 +826,16 @@ export function designerLeCreneau(get: Get, set: Set, heroId: string, slotKey: s
 
 export function acheterLeTalent(get: Get, set: Set, heroId: string, talent: RefDesignee): void {
   jouerAchatDeProgression(get, set, { verbe: 'acheterLeTalent', args: [heroId, talent] });
+}
+
+/** CRB 021 l.171 */
+function resoudreAbandonDeTalent(heros: Combatant, talent: RefDesignee, cat: Catalogue): ResolutionDAchat {
+  const offre = talentsAQuitter(heros, cat).find((o) => o.talent.id === talent.id && memeSpecialisation(o.talent.spec, talent.spec));
+  if (!offre) return { refus: { motif: 'talentManquant', qui: nomDe(heros), talent } };
+  if (offre.refus) return { refus: offre.refus };
+  const apres = structuredClone(heros);
+  quitterUnePrise(apres, talent.id, talent.spec, offre.cout);
+  return { heros: apres, cout: offre.cout, acquis: faitDAcquis(apres, { quoi: 'talentQuitte', talent }, false) };
 }
 
 /** LDB 07 l.93, l.103, l.105 ; LDB 10 l.714 ; CRB 045 l.58-62 */
@@ -1886,6 +1898,7 @@ export function creerActionsDuGroupe(get: Get, set: Set) {
     acheterLaCompetence: (heroId, skill) => acheterLaCompetence(get, set, heroId, skill),
     acheterLeTalent: (heroId, talent) => acheterLeTalent(get, set, heroId, talent),
     designerLeCreneau: (heroId, slotKey, option) => designerLeCreneau(get, set, heroId, slotKey, option),
+    quitterLeTalent: (heroId, talent) => void jouerAchatDeProgression(get, set, { verbe: 'quitterLeTalent', args: [heroId, talent] }),
     entrainerLaMainSecondaire: (heroId) => void jouerAchatDeProgression(get, set, { verbe: 'entrainerLaMainSecondaire', args: [heroId] }),
     acheterLeSort: (heroId, spellId) => void jouerAchatDeProgression(get, set, { verbe: 'acheterLeSort', args: [heroId, spellId] }),
     acheterLaComposante: (heroId, spellId) => acheterLaComposante(get, set, heroId, spellId),

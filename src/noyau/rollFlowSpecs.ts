@@ -1936,7 +1936,7 @@ export const FLOWS = paresseux({
         const res = resolveFocus(actor, spell, battleRng(), p.difficulty, undefined, undefined, undefined, magieDuLieu(s), catalogueDu(s));
         return { roll: res.roll, target: res.target ?? effTarget, ...issueAgregee(res.success ? res.dr : res.sl ?? 0, res.success), ...(res.malepierreConsumed ? { malepierreConsumed: res.malepierreConsumed } : {}) };
       }
-      const jet: JetDeTest = { porteur: p.heroId, teste: p.teste };
+      const jet: JetDeTest = { porteur: p.heroId, teste: p.teste, ...contexteDuJet(p) };
       if (forced) {
         if (p.success) return null; // rien à forcer si DÉJÀ réussie
         // Résilience « vous choisissez le résultat » (LDB 17 l.68) : LE MEILLEUR dé (`bestForcedRoll`) → DR MAXIMUM.

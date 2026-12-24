@@ -18,7 +18,9 @@ import type { FlowKey } from './flowVerbs';
 import type { HostJet } from './slotsDeJet';
 import type {
   BatchParticipant, CascadeRoll, IssueOpposee, CascadeStep, PendingCastOpposition, PendingDefense,
+  ShipManeuverParticipant,
 } from './pendings';
+import { ligneDuRole } from './shipManeuver';
 import { fleeBackstab, fleeTouche } from './pendings';
 import {
   attackTestOf,
@@ -539,8 +541,8 @@ export interface DetailDeDesignation {
  * Le détail d'une conséquence de genre `acquis`. LDB 07 l.91-148 ; LDB 46 l.14-20 ; CRB 038 l.280 ; LDB 73 l.19, l.23
  */
 export interface DetailDAcquis {
-  /** Ce que la progression acquiert : une Augmentation de Caractéristique ou de Compétence, un Talent, un Sort, la main
-   *  secondaire, un Niveau de carrière ou un palier d'entraînement d'une prothèse. */
+  /** Ce que la progression acquiert : une Augmentation de Caractéristique ou de Compétence, un Talent (`talentQuitte` : un Talent
+   *  dont elle se défait), un Sort, la main secondaire, un Niveau de carrière ou un palier d'entraînement d'une prothèse. */
   acquis: FaitDAcquis['acquis'];
   /** Acquise hors de la carrière de la cible. */
   horsCarriere?: true;
@@ -617,7 +619,7 @@ export type DetailDeConsequence =
   | {
     /** L'objet que l'ouvrage produit. */
     ouvrage: { id: string };
-    /** `plan` : le plan de l'invention, achevé (`valeur` 1) ou manqué (−1) ; `engage` : l'ouvrage installé. */
+    /** `plan` : le plan de l'invention, achevé (`valeur` 1) ou manqué (−1) ; `engage` : l'ouvrage installé ; `perdu` : l'ouvrage perdu inachevé. */
     etape: Extract<FaitApplique, { genre: 'ouvrage' }>['etape'];
     /** Le bonus de DR à la Construction, quand le plan est achevé. */
     bonus?: number;
@@ -973,6 +975,13 @@ function cibleDuLecteur(s: Jeu, id: string, lire: (c: Combatant) => CibleAnnonce
   return c ? lire(c) : null;
 }
 
+/** La rangée d'un rôle tenu au Test d'équipage, sa ligne annoncée avant le dé. MDG 14 l.13 */
+function rangeeDEquipage(s: Jeu, p: ShipManeuverParticipant, cat: Catalogue): LigneLue {
+  const marin = porteurParId(s, p.id);
+  const annonce = marin && ligneDuRole(marin, p, cat);
+  return ligne(p.id, libelleDeRole(p, cat), jete(p.result), annonce, { mods: annonce?.mods, modsDR: annonce?.modsDR }, cat);
+}
+
 /** Le Test opposé d'un coup tranché : la ligne 0 (l'attaquant) gagne quand le coup touche ; `null` sans jet de
  *  défense. Lu par `lireCoup` et par la fenêtre d'attaque (`fenetreDAttaque`). */
 export function oppositionDuCoup(res: AttackResult): OppositionEnVue | null {
@@ -1155,10 +1164,10 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
       { reference: referenceDuSujet(pa.teste), mods: pa.ligne.mods, modsDR: surLeDR(s, pa.heroId, { ...pa, modsDR: pa.ligne.modsDR }, pa.roll != null ? pa : null, cat) }, cat)]);
   },
   chansonDeMarin: (s, cat) => s.pendingShanty && vue('chansonDeMarin', [ligneFixe(s.pendingShanty.singerId, 'chant', s.pendingShanty.result, undefined, undefined, cat)]),
-  manoeuvreDuNavire: (s, cat) => s.pendingShipManeuver && vue('manoeuvreDuNavire', rangees(s.pendingShipManeuver.participants, (p) => ligne(p.id, libelleDeRole(p, cat), jete(p.result), undefined, undefined, cat))),
+  manoeuvreDuNavire: (s, cat) => s.pendingShipManeuver && vue('manoeuvreDuNavire', rangees(s.pendingShipManeuver.participants, (p) => rangeeDEquipage(s, p, cat))),
   tirDeBatterie: (s, cat) => {
     const p = s.pendingShipBattery;
-    return p && vue('tirDeBatterie', rangees(p.participants, (r) => ligne(r.id, libelleDeRole(r, cat), jete(r.result), undefined, undefined, cat)), null, p.modsDR);
+    return p && vue('tirDeBatterie', rangees(p.participants, (r) => rangeeDEquipage(s, r, cat)), null, p.modsDR);
   },
 };
 

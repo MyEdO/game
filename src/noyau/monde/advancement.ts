@@ -30,22 +30,23 @@ import { spellCost } from '../../engine/grimoire';
 import { caracDeProfil } from '../../engine/characteristics';
 import { skillCharacteristicById } from '../../engine/character';
 import { competenceEnCarriere, competencesAjouteesALaCarriere, talentsAjoutesALaCarriere } from '../../engine/talentEffects';
-import { collectionDuCatalogue, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { careerLabelFor, displayLabelForSex, refLabel, sexeDuPorteur } from '../../data/schemas/catalogue/libelles';
 import { entreesDeNiveau, premierNiveau, type NiveauDeCarriere } from '../../data/schemas/catalogue/porteurs';
 import { careersForSpecies } from '../../data/schemas/catalogue/carrieresAleatoires';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { memeSpecialisation, type RefDesignee } from '../../data/schemas/grammaire/ref';
 import {
-  entrainementDeLaMain, refusDAcquerirLeTalent, refusDePx, contexteDeChangement, niveauFerme, refusDAugmentation,
+  entrainementDeLaMain, talentsAQuitter, refusDAcquerirLeTalent, refusDePx, contexteDeChangement, memeClasse, niveauFerme, refusDAugmentation,
   regleDeProgression,
 } from '../depenseDePx';
 import { refusDepensePx } from '../verrousDeFiche';
 import type { Jeu } from '../etat';
 import type { GesteFermable } from '../actionsDuNoyau';
 import { gesteDAchatDuSort, type GesteDAchatDeProgression } from '../partyFlow';
-import { refusDuChangementDeCarriere, type EtatDeChangement } from '../verdictsDInterlude';
+import { refusDuChangementDeCarriere, savoirsDuHeros, type EtatDeChangement } from '../verdictsDInterlude';
 import type { RaisonDuRefus } from '../../engine/journal';
+import type { PlayerText } from '../../i18n/playerText';
 
 /** Chaque rangée achetable est le geste de son achat (`geste`) et son refus (`refus`), celui que rend le verbe. */
 export interface CharAdvanceRow extends GesteFermable {
@@ -160,6 +161,8 @@ export interface CareerTarget extends GesteFermable {
 export interface AdvancementView {
   /** Rachat du prochain DR de mêlée après perte de la main principale. CRB 038 l.280 */
   mainSecondaire: (GesteFermable & { cout: number; rang: number }) | null;
+  /** Les Talents dont le héros peut se défaire. CRB 021 l.171 */
+  aQuitter: (GesteFermable & { cout: number; label: PlayerText; cle: string })[];
   xp: number;
   career: string;
   careerLevel: number;
@@ -191,6 +194,7 @@ const rangDEntree = (careerId: string, cat: Catalogue): number => premierNiveau(
 
 export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): AdvancementView {
   const cat = catalogueDu(s);
+  const ici = savoirsDuHeros(s, hero.id);
   const xp = hero.xp ?? 0;
   const refus = refusDepensePx(s);
   const refusPx = (cost: number): RaisonDuRefus | null => refus ?? refusDePx(hero, cost);
@@ -220,7 +224,7 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
   });
 
   const rangDeCompetence = (skill: RefDesignee, characteristic: CharKey, advances: number, known: boolean): SkillAdvanceRow => {
-    const { statut, remise } = competenceEnCarriere(hero, sSlots, designations, skill.id, skill.spec, cat);
+    const { statut, remise } = competenceEnCarriere(hero, sSlots, designations, skill.id, skill.spec, cat, ici);
     const inCareer = statut != null;
     const label = refLabel('skills', skill, undefined, cat);
     return {
@@ -240,7 +244,7 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
     return slot.needsChoice ? [] : candidatsDuSlot(slot, cat).map(parseRefKey);
   });
   const refsProjetees = new Set(skills.map(({ skill }) => refKey(skill.id, skill.spec)));
-  for (const skill of [...competencesDeCarriere, ...competencesAjouteesALaCarriere(hero, cat)]) {
+  for (const skill of [...competencesDeCarriere, ...competencesAjouteesALaCarriere(hero, cat, ici)]) {
     const cle = refKey(skill.id, skill.spec);
     if (refsProjetees.has(cle)) continue;
     refsProjetees.add(cle);
@@ -256,7 +260,7 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
       .map(parseRefKey)
       .map((skill): OptionDeCompetence => {
         const display = refLabel('skills', skill, undefined, cat);
-        const { remise } = competenceEnCarriere(hero, sSlots, designations, skill.id, skill.spec, cat);
+        const { remise } = competenceEnCarriere(hero, sSlots, designations, skill.id, skill.spec, cat, ici);
         return {
           skill,
           display,
@@ -340,13 +344,15 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
     });
   }
 
-  const curClass = entreeDe('careers', career, cat)?.class.id;
-  const changeCostFor = (careerId: string) => coutDuChangement(hero, completed, entreeDe('careers', careerId, cat)?.class.id === curClass);
+  const changeCostFor = (careerId: string) => coutDuChangement(hero, completed, memeClasse(hero, careerId, cat));
 
   const main = entrainementDeLaMain(hero, cat);
   return {
     mainSecondaire: main ? { geste: { verbe: 'entrainerLaMainSecondaire', args: [hero.id] },
       cout: main.cout, rang: main.rang, refus: refus ?? main.refus } : null,
+    aQuitter: talentsAQuitter(hero, cat).map((o) => ({
+      geste: { verbe: 'quitterLeTalent', args: [hero.id, o.talent] }, cout: o.cout, label: refLabel('talents', o.talent, undefined, cat), cle: refKey(o.talent.id, o.talent.spec), refus: refus ?? o.refus,
+    })),
     xp,
     career,
     careerLevel,

@@ -102,7 +102,7 @@ const talentTestSchema = nommerChamps(z.strictObject({
 
 /** Champs qu'une variante de `talents.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`entreeDe`, `collectionDuCatalogue`). #563 #1816 */
-export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'maison', 'test', 'max', 'combat', 'chefDeGuerre', 'effects', 'passive', 'confereTrait', 'identite'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'maison', 'test', 'max', 'combat', 'chefDeGuerre', 'effects', 'passive', 'confereTrait', 'identite', 'rachat'] as const;
 
 const doc = document(
   'talents',
@@ -124,6 +124,8 @@ const doc = document(
     confereTrait: ref('trait').optional(),
     /** LDB 10 l.570 ; CRB 021 l.574-576 */
     identite: enumNomme({ testsSociaux: 'aux Tests sociaux', interlude: 'aux Tests sociaux, à la banque et aux Revenus' }).optional(),
+    /** CRB 021 l.171 */
+    rachat: z.number().int().min(1).optional(),
     /** `elanEnJeu` n'y est admise qu'aux déclencheurs qui la posent (`DECLENCHEURS_DE_L_ELAN_EN_JEU`, `affinerEntree`). */
     effects: z.array(mecaniqueDe({ 'condition.elanEnJeu': 'admis', ...REGIMES_DES_EFFETS_DECLENCHES }).triggeredEffect).optional(),
     /** Désignateur : `careerSkillAdditions` (`engine/talentEffects.ts`), la spec du Talent porteur. */
@@ -144,6 +146,7 @@ const doc = document(
     editionExclusive: { label: 'Propre à son édition', hint: 'Seule l’édition du livre source propose ce Talent en Apprentissage.' },
     specs: { label: 'Spécialisations', hint: 'Liste fermée de spécialisations proposées' },
     size: { label: 'Taille requise' },
+    rachat: { label: 'PX pour s’en défaire', hint: 'Absent : le Talent ne se quitte pas' },
     specsSource: { label: 'Registre de spécialisations' },
     grantGroups: { label: 'Groupes accordés' },
     grantSpecGroups: {

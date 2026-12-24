@@ -340,6 +340,8 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   acheterLaCompetence: (membreId: IdDeMembre, skill: RefDesignee<IdDeCompetence>) => void;
   /** Achète/augmente un Talent (identité talentId+spec ; refusé hors carrière l.97 / Maxi atteint). */
   acheterLeTalent: (membreId: IdDeMembre, talent: RefDesignee<IdDeTalent>) => void;
+  /** Se défait d'une prise du Talent au prix qu'il déclare (`rachat`). CRB 021 l.171 */
+  quitterLeTalent: (membreId: IdDeMembre, talent: RefDesignee<IdDeTalent>) => void;
   /** Désigne GRATUITEMENT un emplacement « (Au choix) » de la carrière courante (LDB 09 l.38). */
   designerLeCreneau: (membreId: IdDeMembre, slotKey: IdDeCreneau, option: RefDesignee<IdDeCompetenceOuDeTalent>) => void;
   /** Apprentissage/mémorisation d'un sort (LDB 46/10) — coût PX via engine/grimoire. */

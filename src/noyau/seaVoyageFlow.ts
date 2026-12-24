@@ -789,7 +789,7 @@ export function etapeDEquipage(get: Get, testTypeId: string, kind: GenreDEtape, 
             valeur: rv.value, difficulty,
             ...(crewTestModParts(a.crew).length ? { dansLaValeur: crewTestModParts(a.crew) } : {}),
             ...(navDir.length && rv.used.id === navigation.id ? { surLaCible: navDir } : {}),
-            pont,
+            pont, whenHolds: conditionsTenues(get()),
           }
           : { valeur: rv?.value ?? 0, valeurEtrangere: true, difficulty, pont }, catalogue),
     };

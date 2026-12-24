@@ -3,7 +3,7 @@
  * (niveau = `times` du talent) et expose des helpers typés consommés par combat.ts / combatFlow /
  * rollFlowSpecs / store. Aucune mutation. Même patron que `engine/qualities/dispatch.ts`.
  */
-import type { Combatant, EffectSource, LigneDeDR, RangeBandId, ReverseQuery, Weapon } from '../types';
+import type { Combatant, EffectSource, LigneDeDR, LigneDeSource, RangeBandId, ReverseQuery, Weapon } from '../types';
 import { isShieldItem } from '../items';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -14,13 +14,19 @@ import { indiceDeRecharge } from '../crewedWeapon';
 import { groupeAPoudre } from '../weaponGroup';
 import { effectiveSize } from '../size';
 import { groupeDeLArme } from '../../data/schemas/catalogue/objets';
+import type { TrappingData } from '../../data/schemas/trappings.types';
 import type { QualityRef } from '../../data/schemas/grammaire/reference';
 import type { CombatFeature, CombatFeatureCtx, CastingKind, GenreDeDeuxJets } from './types';
-import { refCouvre } from '../../data/schemas/grammaire/ref';
+import { refCouvre, type RefDesignee } from '../../data/schemas/grammaire/ref';
 import type { ModeDeTouche, RoleDansLaPoursuite } from '../../data/schemas/grammaire/valeurs';
 import { effectiveTalents } from '../talentEffects';
 import { featuresOf, levelSum } from './talents';
 import { effetsAgissants } from '../suspension';
+import { groupMatch } from '../groups';
+import { toBrass } from '../money';
+import { viseLeTest } from '../talentsPossedes';
+import { parcoursDonne } from '../careerSlots';
+import type { MilieuDeNavigation } from '../shipBuild';
 
 export { featuresOf } from './talents';
 
@@ -436,6 +442,79 @@ export function talentFearIndice(c: Combatant, cat: Catalogue = catalogueDuProce
   return Math.max(levelSum(c, (d) => !!d.causesFear, cat), ...chiffres);
 }
 
+/** La source de la capacité `champ` de `c` qui nomme la Compétence testée `teste`. CRB 021 l.97, l.608 */
+export function capaciteSurLaCompetence(
+  c: Combatant, champ: 'relanceAdverseSurDouble' | 'doubleLeProgresEtendu', teste: RefDesignee | undefined, cat: Catalogue = catalogueDuProcessus(),
+): CombatFeatureCtx['source'] | undefined {
+  return teste && featuresOf(c, cat).find(({ def }) => def[champ]?.some((s) => refCouvre(s, teste)))?.ctx.source;
+}
+
+/** Un Talent de `c` le tient-il un Échelon au moins au-dessus de qui est des Groupes `devant` ? CRB 021 l.440 */
+export function echelonAuDessusDe(c: Combatant, devant: readonly string[], cat: Catalogue = catalogueDuProcessus()): true | undefined {
+  return featuresOf(c, cat).some(({ def }) => def.echelonAuDessusSauf && !def.echelonAuDessusSauf.some((g) => groupMatch(g, devant, cat))) || undefined;
+}
+
+/** La source d'Avantage du Talent de `c` qui l'introduit auprès d'un Échelon supérieur à un Test de `competence`.
+ *  CRB 021 l.672 */
+export function introduitAupres(c: Combatant, competence: string, cat: Catalogue = catalogueDuProcessus()): LigneDeSource | undefined {
+  const id = featuresOf(c, cat).find(({ def }) => def.aupresDUnEchelonSuperieur?.some((s) => s === competence))?.ctx.source.id;
+  return id === undefined ? undefined : { label: refLabel('talents', { id }, undefined, cat), sens: 'avantage', cause: `talents/${id}`, famille: 'jet', ref: { category: 'talents', id } };
+}
+
+/** Le Talent que doit donner le parcours d'une Carrière neuve de `c`, quand aucun autre des siens ne lève l'exigence de
+ *  celui qui la pose, et que la Carrière `careerId` ne donne pas. CRB 021 l.171, l.374 */
+export function parcoursManquant(c: Combatant, careerId: string, cat: Catalogue = catalogueDuProcessus()): { id: string } | undefined {
+  const siennes = featuresOf(c, cat);
+  return siennes.find(({ def: { entreeEnCarriere }, ctx }) => entreeEnCarriere?.parcoursAvec && !parcoursDonne(careerId, entreeEnCarriere.parcoursAvec.id, cat)
+    && !siennes.some(({ def }) => def.entreeEnCarriere?.leve?.some((id) => id === ctx.source.id)))?.def.entreeEnCarriere?.parcoursAvec;
+}
+
+/** Un Talent de `c` lui fait-il compter la Carrière `careerId` de la Classe de la sienne ? CRB 021 l.440 */
+export const carriereDeSaClasse = (c: Combatant, careerId: string, cat: Catalogue = catalogueDuProcessus()): boolean =>
+  featuresOf(c, cat).some(({ def }) => def.entreeEnCarriere?.memeClasse?.some((id) => id === careerId));
+
+/** Les PX que coûte toute Augmentation de la Compétence `skill` de `c`, si un de ses Talents en fixe le prix. CRB 021 l.382 */
+export const prixFixeDUneAugmentation = (c: Combatant, skill: RefDesignee, cat: Catalogue = catalogueDuProcessus()): number | undefined =>
+  featuresOf(c, cat).find(({ def }) => def.augmentationsA && viseLeTest(def.augmentationsA, { skill }))?.def.augmentationsA?.px;
+
+/** Le Test qui rapporte un gain de Carrière : la Carrière qui le vaut, son issue, et le Talent dont `c` a pris la voie. */
+export interface GainDeCarriere { carriere: string | undefined; reussi: boolean; parTalent?: string }
+
+/** Les Talents de `c` qui lui ouvrent d'autres Compétences que celle de son gain de Carrière. CRB 021 l.236, l.576 */
+export const voiesDeGainParTalent = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): { talent: string; competences: readonly string[] }[] =>
+  featuresOf(c, cat).flatMap(({ def, ctx }) => (def.revenus?.par ? [{ talent: ctx.source.id, competences: def.revenus.par }] : []));
+
+/** Le gain de Carrière `brass`, en sous de cuivre, tel que les Talents de `c` l'ajustent à l'issue de son Test : multiplié,
+ *  puis accru, jamais où il ne rapporte rien. CRB 021 l.169, l.238, l.736 */
+export function gainAjusteParLesTalents(c: Combatant, brass: number, gain: GainDeCarriere, cat: Catalogue = catalogueDuProcessus()): number {
+  const ajustements = featuresOf(c, cat).flatMap(({ def: { revenus }, ctx }) => {
+    if (!revenus || (revenus.par && gain.parTalent !== ctx.source.id)) return [];
+    if (revenus.parcoursAvec && !(gain.carriere && parcoursDonne(gain.carriere, revenus.parcoursAvec.id, cat))) return [];
+    return revenus[gain.reussi ? 'reussite' : 'echec'] ?? [];
+  });
+  const multiplie = ajustements.reduce((n, { facteur = 1 }) => n * facteur, brass);
+  return multiplie > 0 ? multiplie + toBrass({ gold: ajustements.reduce((n, { couronnes = 0 }) => n + couronnes, 0), silver: 0, brass: 0 }) : 0;
+}
+
+type OuvragesDUnTalent = Pick<NonNullable<CombatFeature['concoction']>, 'metiers' | 'groupes'>;
+
+/** Les ouvrages `vises` par un Talent comptent-ils `ouvrage` (absent : à choisir), fait par le Métier `metier` ?
+ *  CRB 021 l.149, l.482 */
+export const talentViseLOuvrage = ({ metiers, groupes }: OuvragesDUnTalent, metier: RefDesignee, ouvrage: TrappingData | undefined, cat: Catalogue = catalogueDuProcessus()): boolean =>
+  metiers.some((m) => refCouvre(m, metier)) && (!ouvrage || groupes.some((g) => g === groupeDeLArme(ouvrage, cat)));
+
+/** Doses de plus que `c` tire de l'ouvrage `ouvrage` fait par son Métier `metier`. CRB 021 l.482 */
+export const dosesEnPlusDeLOuvrage = (c: Combatant, metier: RefDesignee, ouvrage: TrappingData, cat: Catalogue = catalogueDuProcessus()): number =>
+  featuresOf(c, cat).reduce((n, { def: { dosesEnPlus }, ctx }) => n + (dosesEnPlus && talentViseLOuvrage(dosesEnPlus, metier, ouvrage, cat) ? dosesEnPlus.doses * ctx.level : 0), 0);
+
+/** Les Talents de `c` qui lui font mener des ouvrages sans atelier, et lesquels. CRB 021 l.149 */
+export const concoctionsDe = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): { talent: string; ouvrages: OuvragesDUnTalent }[] =>
+  featuresOf(c, cat).flatMap(({ def, ctx }) => (def.concoction ? [{ talent: ctx.source.id, ouvrages: def.concoction }] : []));
+
+/** Les marins que valent `equipage` à l'équipage minimum d'une coque sur les eaux `milieu`. CRB 021 l.452, l.732 */
+export const brasDeLEquipage = (equipage: readonly Combatant[], milieu: MilieuDeNavigation, cat: Catalogue = catalogueDuProcessus()): number =>
+  equipage.reduce((n, c) => n + (featuresOf(c, cat).some(({ def }) => def.compteDoubleDansLEquipage === milieu) ? 2 : 1), 0);
+
 /** Négociateur : LDB 10 l.818 ; appliqué par `engine/bargain`. */
 export function hasBargainBonus(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   return featuresOf(c, cat).some(({ def }) => def.bargainBonus);
@@ -453,11 +532,6 @@ export function talentReverseFailed(c: Combatant, q: ReverseQuery, cat: Catalogu
     if (rf.skills.some((s) => refCouvre(s, teste))) return { capDR: rf.capDR };
   }
   return null;
-}
-
-/** Costaud (LDB 10) : limite d'Encombrement +2 × niveau. Remplace le check `talentId === 'costaud'`. */
-export function talentEncumbranceBonus(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return 2 * levelSum(c, (d) => !!d.encumbranceBonus, cat);
 }
 
 /** Cœur PUR de `traitEncumbranceFactor` — le plus grand `encumbranceFactor` porté l'emporte (JAMAIS

@@ -167,6 +167,8 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   pose: [{ pose: 'horsDeLaZone', navire: MULE }, { pose: 'echouage', navire: MULE }, { pose: 'occupee', navire: MULE }, { pose: 'collision', navire: MULE }],
   jetFerme: [{ fermeture: garanti(FERMETURES[0], 0, 'fermeture d’un jet') }, ...FERMETURES.slice(1).map((fermeture) => ({ fermeture }))],
   sansOutils: [{ qui: HILDA, metier: { id: 'metier', spec: 'forgeron' } }],
+  parcoursSansTalent: [{ talent: { id: 'criminel' } }],
+  ouvrageHorsDuTalent: [{ qui: HILDA, talent: { id: 'concocter' } }],
   metierHorsDeLOuvrage: [{ qui: HILDA, objet: { id: 'protection-du-cerf' }, metiers: [{ id: 'metier', spec: 'alchimiste' }, { id: 'metier', spec: 'apothicaire' }] }],
   composantManquant: [
     { qui: HILDA, objet: { id: 'remede-de-lurek' }, creatures: ['rhinox', 'loup'], unites: 1 },

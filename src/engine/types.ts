@@ -1333,6 +1333,8 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   visiereOuverte?: true;
   /** Le mécanisme de fermeture de cette pièce est bloqué. ADE3 27 l.28 */
   mecanismeBloque?: true;
+  /** Le Talent dont vient cet objet fait à la hâte, qui se perd à l'ouverture de l'intermède suivant. CRB 021 l.149 */
+  concoction?: string;
   /** L'objet a déjà ignoré son premier Dégât du jour (`premierDegatDuJourIgnore`) ; effacé au jour suivant
    *  (`purgeClockEffects`). ADE II 04 l.349 */
   premierDegatDuJour?: true;
@@ -1868,8 +1870,9 @@ export interface Combatant {
    *  fabriqué, `spec` = le Sort qu'il portera ; `atouts`/`defauts` = ids de qualité (runtime). Une invention y vit aussi : `etape` `plan` le temps du Test
    *  du Plan, `pret` du Plan réussi à l'engagement de sa Construction ; `composant`, l'état des pièces versées et si l'une fut
    *  prise sur une dépouille (ZI 13 l.447-466, l.804) ; `drDuPlan`, les DR du Plan ajoutés à chaque Test
-   *  d'Artisanat. CRB 048 l.163-170 */
-  craft?: { trappingId: Id<'trapping'>; spec?: string; tier: import('./money').StatusTier; avail: Availability; atouts: string[]; defauts: string[]; drDone: number; drTarget: number; difficulty: Difficulty; composant?: { etat: Conservation; prisDeForce?: true }; etape?: EtapeDInvention; drDuPlan?: number };
+   *  d'Artisanat ; `concoction`, le Talent qui le mène sans atelier (`ItemInstance.concoction`). CRB 048 l.163-170 ;
+   *  CRB 021 l.149 */
+  craft?: { trappingId: Id<'trapping'>; spec?: string; tier: import('./money').StatusTier; avail: Availability; atouts: string[]; defauts: string[]; drDone: number; drTarget: number; difficulty: Difficulty; composant?: { etat: Conservation; prisDeForce?: true }; etape?: EtapeDInvention; drDuPlan?: number; concoction?: string };
   /** Rituel en cours de Focalisation (Activité « Accomplir un Rituel », `VDM 02 l.777`) — DONNÉE
    *  PERSISTÉE AU HÉROS (même raison que `craft` ci-dessus). DR cumulé par Round, un Round par
    *  Activité, jusqu'à `drTarget` (NI réduit de moitié, arrondi sup., l.777). Composants/Conditions/
@@ -2260,9 +2263,9 @@ export type Amateur = 'amateurDArt' | 'amateurDeTheatre';
  *  `tempeteEnMer` CRB 021 l.562 ; `dechiffrage`, `detailsPrecis` LDB 67 l.7, CRB 091 l.21 ; `equipage` MDG 09 l.54 ;
  *  `incantation` LDB 46 l.22-24, HEPG 16 l.42 ; amateurs ACE 12 l.60-62 ;
  *  `dissipation` ADE II 04 l.479 ; `poison` ADE II 04 l.483 ; `contraction` ADE II 04 l.494 ; `document` ADE II 04 l.498 ;
- *  `contact` LDB 10 l.741, CRB 021 l.250. */
+ *  `contact` LDB 10 l.741, CRB 021 l.250 ; `oppose` CRB 021 l.644 ; `mendicite` LDB 08 l.63, CRB 021 l.460. */
 export type ContexteDeTest = 'psych' | 'perilDesEaux' | 'bandages' | 'course' | 'saut' | 'chute' | 'premierJourEnMer' | 'tempeteEnMer'
-  | 'dechiffrage' | 'detailsPrecis' | 'equipage' | 'incantation' | 'dissipation' | 'poison' | 'contraction' | 'document' | 'contact' | Amateur;
+  | 'dechiffrage' | 'detailsPrecis' | 'equipage' | 'incantation' | 'dissipation' | 'poison' | 'contraction' | 'document' | 'contact' | 'oppose' | 'mendicite' | Amateur;
 
 /** Le Test que lisent l'inversion et l'Avantage d'un jet : Compétence (`skill` absent = Test de Caractéristique
  *  `characteristic`, ou jeton « tout Test »), Caractéristique et contexte. `horsAventure` : Test joué entre deux

@@ -45,6 +45,7 @@ import type { MondeEnLecture } from '../engine/factions';
 import {
   lignee,
   regionDe,
+  savoirsDesRegions,
   villeDuLieu,
   etablissementDeLaScene,
   lieuDeLaScene,
@@ -289,7 +290,7 @@ export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = 
     membresVivants: (faction) => membresDeLaFaction(faction).filter((h) => !h.dead).length,
     valeurDeLaFaction: (faction) => valeurDeLaBande(membresDeLaFaction(faction), cat),
     ...(route === undefined || regionsDuTrajet === undefined ? {} : {
-      trajet: { route, regions: regionsDuTrajet.map((r) => r.id), savoirs: [...new Set(regionsDuTrajet.flatMap((r) => (r.savoir === undefined ? [] : [r.savoir])))] },
+      trajet: { route, regions: regionsDuTrajet.map((r) => r.id), savoirs: savoirsDesRegions(regionsDuTrajet) },
     }),
   };
   return { ...ctx, compagnie: { porteurs, bourse: totalDesBourses(porteurs) }, monde, ...(etape ? { enRoute: { etape: { saison: etape.season } } } : {}) };

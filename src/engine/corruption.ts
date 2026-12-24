@@ -16,7 +16,7 @@
  */
 import { Combatant, HitLocation, type EffectSource } from './types';
 import { bonus, effectiveChar, malusAuPlancher } from './characteristics';
-import { talentCorruptionThreshold } from './combatFeatures/talents';
+import { talentFormule } from './combatFeatures/talents';
 import { findTableEntry } from './tables';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { garanti } from '../lib/garanti';
@@ -97,7 +97,7 @@ export function corruptionGain(level: ExposureLevel, success: boolean, dr: numbe
 /** Seuil de Corruption de `c`, Talents compris. SOURCE UNIQUE de la valeur (jauge de fiche + `corruptionThresholdExceeded`).
  *  LDB 19 l.80 ; LDB 10 ; CRB 021 l.494 */
 export function corruptionThreshold(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return bonus(effectiveChar(c, 'force-mentale', cat)) + bonus(effectiveChar(c, 'endurance', cat)) + talentCorruptionThreshold(c, cat);
+  return bonus(effectiveChar(c, 'force-mentale', cat)) + bonus(effectiveChar(c, 'endurance', cat)) + talentFormule(c, 'corruptionThreshold', cat);
 }
 
 /** `c` dépasse-t-il son seuil de Corruption ? LDB 19 l.80 */

@@ -61,6 +61,10 @@ export type StatusTier = (typeof ECHELONS_DE_STATUT)[number];
 /** Un Statut : son Échelon et son Standing. */
 export interface Status { tier: StatusTier; standing: number }
 
+/** Un Statut comparé à celui d'un autre ; `auDessus` : d'un Échelon au moins au-dessus du sien, même au plus haut.
+ *  CRB 021 l.440 */
+export type StatutCompare = Status & { auDessus?: true };
+
 /** Le libellé joueur d'un Échelon (« Argent »). */
 export const libelleDEchelon = (tier: StatusTier): string => t(`statut.echelon.${tier}`);
 

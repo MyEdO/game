@@ -60,7 +60,8 @@ import {
 import { valeurSansTirage } from './formule';
 import { REGLE_DU_STATUT, type CodexTarget } from './ruleRefs';
 import { ligneDeRegle, premiereLigne, rangeesDeRegle, refDeRegle } from './reglesChiffrees';
-import { coteDesStatuts, statutPourLInterlocuteur, type IssueDeReaction } from './social';
+import { coteDesStatuts, ecartDeStatuts, statutPourLInterlocuteur, type IssueDeReaction } from './social';
+import { introduitAupres } from './combatFeatures/dispatch';
 import { hasActiveFlag } from './activeFlags';
 import { effectivePsychTraits, isPsychImmune, vise, type SourcePsy } from './psychology';
 import { maxBy } from './pick';
@@ -158,7 +159,7 @@ function contexteDuTesteur(c: Combatant, sujet: Pick<SujetContextualise, 'vsGrou
   if (statut && vue.statut) vue.statut = statut;
   return {
     flags: {}, gameTime: 0, target: vue, caster: vue, party: [c], monde: sujet.monde,
-    interlocuteur: { groups: sujet.vsGroups ?? [], statut: sujet.vsStatus },
+    interlocuteur: { groups: sujet.vsGroups ?? [], statut: sujet.vsStatus, ...(statut ? { prete: statut } : {}) },
   };
 }
 
@@ -381,32 +382,40 @@ const viseLaCompetence = (skills: readonly string[] | undefined, { skill }: Pick
 
 /** Un Test face à un interlocuteur, dans la situation où il se joue : son monde, le combat engagé ou non, et l'issue du
  *  tirage de Réaction au Statut. */
-type TestFaceAuStatut = Pick<FlowTest, 'skill' | 'vsStatus' | 'vsGroups' | 'begging' | 'avisSurLeStatut'>
+type TestFaceAuStatut = Pick<FlowTest, 'skill' | 'vsStatus' | 'vsGroups' | 'contexte' | 'avisSurLeStatut'>
   & Pick<ConditionCtx, 'monde'> & { readonly roundDeCombat: boolean; readonly reaction: IssueDeReaction | undefined };
 
 /** La ligne du Statut de `testeur` face à celui de son interlocuteur, rangée par unité : la première rangée vraie de la
- *  règle du Statut pour la Compétence du Test, sous la Réaction tirée, une pénalité que le testeur ignore ramenée à 0 ; la
- *  plus favorable de celle de son Statut et de celles de ses identités `emprunts` (`identitesDEmprunt`).
- *  LDB 08 l.40-46, l.57-83 ; CRB 028 l.78-82 ; ADE3 17 l.33 ; LDB 10 l.570 */
+ *  règle du Statut pour la Compétence du Test, sous la Réaction tirée, une pénalité que le testeur ignore ramenée à 0, et
+ *  la source de qui l'introduit auprès d'un Échelon supérieur (`introduitAupres`) ; les plus favorables de celles de son
+ *  Statut et de celles de ses identités `emprunts` (`identitesDEmprunt`).
+ *  LDB 08 l.40-46, l.57-83 ; CRB 028 l.78-82 ; ADE3 17 l.33 ; LDB 10 l.570 ; CRB 021 l.672 */
 export function modificateursDeStatut(testeur: Combatant, test: TestFaceAuStatut, cat: Catalogue, emprunts: readonly Status[] = []): ModificateursDuTest {
   const m: ModificateursDuTest = { mods: [], modsDR: [], sources: [] };
   const vis = test.vsStatus;
   if (!vis || !seMesureAuStatut(test, cat) || test.reaction === 'braver-le-statut') return m;
-  const sien = (devant: readonly string[]) => statutPourLInterlocuteur(testeur, garanti(test.skill, 'vsStatus', 'Compétence du Test').id, vis, cat, devant);
-  const lignes = [sien, ...emprunts.map((statut) => () => statut)].map((statut) => {
+  const competence = garanti(test.skill, 'vsStatus', 'Compétence du Test').id;
+  const sien = (devant: readonly string[]) => statutPourLInterlocuteur(testeur, competence, vis, cat, devant);
+  const introduit = introduitAupres(testeur, competence, cat);
+  const ignoree = hasActiveFlag(testeur, 'penalitesDeStatutIgnorees');
+  const parStatut = [sien, ...emprunts.map((statut) => () => statut)].map((statut) => {
     const cc: ConditionCtx = { ...contexteDuTesteur(testeur, test, cat, statut), roundDeCombat: test.roundDeCombat };
     const lue = premiereLigne(REGLE_DU_STATUT, (r) => viseLaCompetence(r.skills, test)
-      && (!r.mendicite || !!test.begging) && (r.when === undefined || evalCondition(r.when, cc, cat)), cat);
+      && (!r.mendicite || test.contexte === 'mendicite') && (r.when === undefined || evalCondition(r.when, cc, cat)), cat);
     const ligne = test.reaction === 'opinions-extremes' ? sousUneOpinionExtreme(lue, test, cat) : lue;
-    return ligne && { ...ligne, label: t('social.ligneDeStatut', { rangee: ligne.label, cote: coteDesStatuts(statut(test.vsGroups ?? []), vis) }) };
+    const compare = statut(test.vsGroups ?? []);
+    const nommee = ligne && { ...ligne, label: t('social.ligneDeStatut', { rangee: ligne.label, cote: coteDesStatuts(compare, vis) }) };
+    const source = ecartDeStatuts('echelon', compare, vis) < 0 ? introduit : undefined;
+    return { lignes: [...(nommee ? [source ? sansPenalite(nommee) : nommee] : []), ...(source ? [source] : [])] };
   });
-  const ligne = lignes.reduce((a, b) => (faveurDe(b) > faveurDe(a) ? b : a));
-  if (ligne) verser(m, hasActiveFlag(testeur, 'penalitesDeStatutIgnorees') ? sansPenalite(ligne) : ligne);
+  const { lignes } = parStatut.reduce((a, b) => (faveurDe(b.lignes) > faveurDe(a.lignes) ? b : a));
+  verser(m, ...lignes.map((l) => (ignoree ? sansPenalite(l) : l)));
   return m;
 }
 
-/** Ce que vaut la ligne `l` à qui jette, pour la comparer à une autre de la même règle : son montant, ou ±1 d'une source. */
-const faveurDe = (l: LigneDeModificateur | null): number => (!l ? 0 : 'sens' in l ? (l.sens === 'avantage' ? 1 : -1) : montantDe(l));
+/** Ce que valent les lignes `lignes` à qui jette, pour les comparer à d'autres de la même règle : leurs montants, et ±1
+ *  d'une source. */
+const faveurDe = (lignes: readonly LigneDeModificateur[]): number => lignes.reduce((n, l) => n + ('sens' in l ? (l.sens === 'avantage' ? 1 : -1) : montantDe(l)), 0);
 
 /** LDB 08 l.46, l.59 */
 function sousUneOpinionExtreme(ligne: LigneDeModificateur | null, test: TestFaceAuStatut, cat: Catalogue): LigneDeModificateur | null {

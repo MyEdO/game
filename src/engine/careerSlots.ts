@@ -113,6 +113,10 @@ export function slotOptionsFromRef(category: 'skills' | 'talents', a: Advancemen
   return [{ label: advancementLabel(category, a, cat), wildcard: false }]; // tirage aléatoire (« N Talent aléatoire »)
 }
 
+/** Un niveau de la carrière donne-t-il le Talent `talentId` ? CRB 021 l.169, l.171 */
+export const parcoursDonne = (careerId: string, talentId: string, cat: Catalogue = catalogueDuProcessus()): boolean =>
+  entreesDeNiveau(careerId, cat).some((l) => l.talents.some((slot) => slotOptionsFromRef('talents', slot, cat).some((o) => o.optionId === talentId)));
+
 /** Ce que les emplacements d'un Niveau de Carrière lisent : son rang, ses Compétences, ses Talents, et l'id d'un alternatif. */
 export type EmplacementsDuNiveau = Pick<NiveauDeCarriere, 'level' | 'skills' | 'talents'> & Partial<Pick<NiveauDeCarriere, 'id' | 'alternatifA'>>;
 

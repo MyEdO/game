@@ -93,11 +93,14 @@ const DECALAGE = 3;
 const TRAVAILLER: OrdreDeCampagne = { verbe: 'travailler' };
 const TENIR: OrdreDeCampagne = { verbe: 'tenir' };
 
+/** Le Talent de fixture qui ajoute une Couronne à tout Revenus. CRB 021 l.736 */
+const RENTE = { id: 'rente-du-poste', type: 'talents' as const, label: 'Rente du poste', source: { book: 'livre-de-base', page: 1 }, max: 1, test: null, combat: { revenus: { reussite: { couronnes: 1 }, echec: { couronnes: 1 } } } };
+
 /** Le banc du tour d'une semaine du cœur `c` : `HEROS` engagé au groupe, `PNJ` dans la compagnie pilotée `Poste`, posés à
  *  `lieu`, chacun `brass` sous de cuivre en bourse, à la carrière et au Niveau du cœur ; la guilde et la ligue, hostiles,
  *  posées à `factions` s'il est donné ; le premier tour ouvert au jour `DECALAGE` de la semaine. */
 function auTour(c: Coeur, o: { lieu?: typeof POSTE; brass?: number; factions?: true } = {}): { banc: Banc; ia: IdDeCompagnie; groupe: IdDeCompagnie } {
-  const catalogue = catalogueAvec({ 'vehicles.json': [COCHE_DE_FIXTURE], ...LIVRE_DES_FACTIONS }, { coeur: c.coeur, regles: {} });
+  const catalogue = catalogueAvec({ 'vehicles.json': [COCHE_DE_FIXTURE], 'talents.json': [RENTE], ...LIVRE_DES_FACTIONS }, { coeur: c.coeur, regles: {} });
   const lieu = o.lieu ?? POSTE;
   const banc = ouvrirLeBanc({
     catalogue, graine: 7147,
@@ -182,6 +185,16 @@ describe.each(COEURS)('le groupe prend ses Revenus au tour par l’ordre `travai
     });
     expect(vus.get(HEROS), 'témoin : un Revenus').toHaveLength(1);
     expect(bourse(banc, HEROS)).toBe(500 + total(vus.get(HEROS)));
+  });
+
+  it('CRB 021 l.736 : une rente s’ajoute à la semaine de travail de son seul porteur, chez l’IA comme au groupe', () => {
+    for (const porteur of [HEROS, PNJ]) {
+      const { banc, ia, groupe } = auTour(c);
+      banc.setState((s) => ecrireActeur(s, [porteur], (h) => ({ ...h, talents: [...h.talents, { talentId: RENTE.id, times: 1 }] })));
+      const vus = suivreLesGains(banc);
+      unTour(banc, { [groupe]: TRAVAILLER, [ia]: TRAVAILLER });
+      expect(total(vus.get(porteur)) - total(vus.get(porteur === HEROS ? PNJ : HEROS)), porteur).toBe(toBrass({ gold: 1, silver: 0, brass: 0 }));
+    }
   });
 
   it('un ordre de travail en cours de tour survit à la sauvegarde', () => {

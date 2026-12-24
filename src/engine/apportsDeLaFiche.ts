@@ -1,5 +1,6 @@
 /** Ce que la fiche d'un porteur ajoute à son jet neuf, sans l'état de la partie. CRB 024 l.50-63 */
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { drDeForceOpposee } from './combatFeatures/talents';
 import { activeDRDuBras, drDesEtats, drDesTestsBruts, drPassifs, sourcesDAvantage } from './conditions';
 import { plafondDeDR } from './magic';
 import { drDesEffetsDuTest } from './ops';
@@ -41,6 +42,7 @@ export function drDuPorteur(
   const ctx = { skill: teste.skill?.id, characteristic: carac, contexte, psych, domaine, menace };
   return [
     ...drDesTestsBruts(c, teste), ...(sequelles?.drs ?? []), ...drDesEffetsDuTest(c, { ...teste, contexte, menace }, carac, combat, whenHolds, milieux, cat),
+    ...drDeForceOpposee(c, { ...teste, contexte }, cat),
     ...(sequelles ? activeDRDuBras(c, sequelles.prise) : []),
     ...(combat ? [] : [...drDesEtats(c, ctx, cat), ...drPassifs(c, ctx, cat, milieux)]),
   ];

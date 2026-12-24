@@ -28,7 +28,7 @@ import { perteDeLaMainPrincipale } from '../engine/bras';
 import { penaliteDeMainSecondaire } from '../engine/combat';
 import { regimeDesBlessures } from '../engine/regimeDesBlessures';
 import { nomDe } from '../engine/nom';
-
+import { carriereDeSaClasse, parcoursManquant } from '../engine/combatFeatures/dispatch';
 
 /** La règle optionnelle de progression `id` vaut-elle pour `hero` : active, et applicable à son modèle
  *  (`ModeleDeProgression.reglesOptionnelles`) ? LDB 07 l.89, l.140 */
@@ -65,6 +65,13 @@ export function refusDAcquerirLeTalent(hero: Combatant, talentId: string, spec: 
 export function refusDePx(hero: Combatant, cost: number): RaisonDuRefus | null {
   return (hero.xp ?? 0) < cost ? { motif: 'pxInsuffisantsDuHeros', qui: nomDe(hero), cout: cost } : null;
 }
+
+/** Les Talents dont `hero` peut se défaire (`rachat`), à leur prix, et le refus de ses PX. CRB 021 l.171 */
+export const talentsAQuitter = (hero: Combatant, cat: Catalogue): { talent: { id: string; spec?: string }; cout: number; refus: RaisonDuRefus | null }[] =>
+  (hero.kind === 'heros' ? hero.talents : []).flatMap(({ talentId, spec }) => {
+    const cout = entreeDe('talents', talentId, cat)?.rachat;
+    return cout === undefined ? [] : [{ talent: { id: talentId, ...(spec === undefined ? {} : { spec }) }, cout, refus: refusDePx(hero, cout) }];
+  });
 
 /** Le prochain DR que le héros peut racheter en mêlée. Le talent peut déjà
  * avoir entièrement levé la pénalité. CRB 021 l.25 ; CRB 038 l.260+280 */
@@ -128,14 +135,21 @@ export function niveauFerme(hero: Combatant, niveau: NiveauDeCarriere, cat: Cata
   return niveau.races !== undefined && !(espece && niveau.races.includes(espece.refChar));
 }
 
+/** La Carrière `careerId` est-elle de la Classe de celle de `hero`, ou en compte-t-elle pour lui (`carriereDeSaClasse`) ?
+ *  LDB 07 l.144 ; CRB 021 l.440 */
+export const memeClasse = (hero: Combatant, careerId: string, cat: Catalogue): boolean =>
+  entreeDe('careers', hero.career, cat)?.class.id === entreeDe('careers', careerId, cat)?.class.id || carriereDeSaClasse(hero, careerId, cat);
+
 /** Contexte d'un changement de Carrière de `hero` vers (`newCareer`, `newLevel`) : niveau courant validé (fourni par
  *  l'appelant), même Classe, entrée visée (`alternatif` : son id, absent pour le niveau d'origine) existante et ouverte, carrière
- *  prolongée à son rang, Saut de Niveau (`regleDeProgression`). LDB 07 l.137-148 ; #7492 */
+ *  prolongée à son rang, Talent que son parcours devrait donner, Saut de Niveau (`regleDeProgression`). LDB 07 l.137-148 ;
+ *  CRB 021 l.171 ; #7492 */
 export function contexteDeChangement(hero: Combatant, newCareer: string, newLevel: number, completed: boolean, cat: Catalogue = catalogueDuProcessus(), alternatif?: string): CareerChangeContext {
   const cible = niveauVise(newCareer, newLevel, alternatif, cat);
   return {
     completed,
-    sameClass: entreeDe('careers', hero.career, cat)?.class.id === entreeDe('careers', newCareer, cat)?.class.id,
+    sameClass: memeClasse(hero, newCareer, cat),
+    parcours: parcoursManquant(hero, newCareer, cat),
     targetLevelExists: cible !== undefined,
     premierNiveau: premierNiveau(newCareer, cat)?.level,
     prolongement: prolongementManquant(hero, newCareer, cat),
