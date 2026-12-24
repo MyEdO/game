@@ -1,5 +1,5 @@
-/** Une maladie vit chaque minute une fois, et son cycle chaque minuit une fois, quel que soit le découpage du temps. LDB 20
- *  l.10-14, l.145, l.200, l.212 ; EDOC 08 l.122 ; EDOC 09 l.21 ; MDG 14 l.232 ; #7270 */
+/** Une maladie vit chaque minute une fois, et son cycle chaque minuit une fois, quel que soit le découpage du temps.
+ *  LDB 20 l.10-14, l.145, l.200, l.212 ; EDOC 08 l.122 ; EDOC 09 l.21 ; MDG 14 l.232 ; #7270 */
 import { describe, expect, it } from 'vitest';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
