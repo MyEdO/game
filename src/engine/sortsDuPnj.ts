@@ -7,7 +7,14 @@
  */
 import type { ActiveEffect, Combatant } from './types';
 import { profilDuPorteur, type PorteurDeFiche } from './statblock';
-import { arcaneDomainsOf, canaliseSesVents, casterTalents, ouvertAuxGroupes, talentOuvre } from './grimoire';
+import {
+  arcaneDomainsOf,
+  canaliseSesVents,
+  casterTalents,
+  ouvertAuxGroupes,
+  talentOuvre,
+  type CasterTalent,
+} from './grimoire';
 import { groupesDe } from './groups';
 import { pettySpellQuotaFor } from './creation';
 import { hashSeed, makeRNG } from './dice';
@@ -37,8 +44,9 @@ export interface ListeDeSorts {
   admet: (sp: SpellData) => boolean;
 }
 
-/** Les quotas de sorts qu'un gabarit de créature fixe : Magie mineure, et Domaine. CRB 113 l.119 ; MyEdO/game#6005 */
-export interface QuotasDeSorts { mineure: number; domaine: number }
+/** Les quotas de sorts qu'un gabarit de créature fixe : Magie mineure, Domaine, et sorts de Domaines nommés. CRB 113 l.119 ;
+ *  TNP 08 l.19 ; MyEdO/game#6005 */
+export type QuotasDeSorts = NonNullable<EntreeDuDataset<'creatureTemplates'>['sorts']>;
 
 /** Les sorts que le profil du porteur `p` imprime, `undefined` s'il n'en fige aucun : une fiche de héros fige les siens,
  *  même aucun (#5704). */
@@ -49,14 +57,24 @@ export function sortsImprimes(p: PorteurDeFiche | undefined, cat: Catalogue = ca
 }
 
 /** Le quota d'un Talent de lanceur de `c` : le Bonus de Force Mentale pour Magie mineure, un Miracle pour Invocation,
- *  un Sort par prise de Magie du Chaos ; ceux des `quotas` d'un gabarit pour Magie mineure et un Domaine. */
-function quotaDuTalent(c: Combatant, kind: string, niveau: number, cat: Catalogue, quotas: QuotasDeSorts | undefined): number | undefined {
+ *  un Sort par prise de Magie du Chaos ; ceux des `quotas` d'un gabarit pour Magie mineure, un Domaine nommé et un Domaine. */
+function quotaDuTalent(c: Combatant, { kind, niveau, spec }: CasterTalent, cat: Catalogue, quotas: QuotasDeSorts | undefined): number | undefined {
   if (quotas && kind === 'mineure') return quotas.mineure;
+  const nomme = kind === 'arcane' ? quotas?.parDomaine?.find((q) => q.domaine.id === spec) : undefined;
+  if (nomme) return nomme.nombre;
   if (quotas && (kind === 'arcane' || kind === 'chaos')) return quotas.domaine;
   if (kind === 'mineure') return pettySpellQuotaFor(c, cat);
   if (kind === 'invocation') return 1;
   if (kind === 'chaos') return niveau;
   return undefined;
+}
+
+/** Le sort `sp` est-il de la liste que les `quotas` d'un gabarit comptent au Talent `ct` : les seuls sorts d'un Domaine
+ *  nommé, les seuls sorts d'Arcane communs d'un Talent sans Domaine. TNP 07 l.19 ; TNP 08 l.19 */
+function admisParLesQuotas(ct: CasterTalent, sp: SpellData, cat: Catalogue, quotas: QuotasDeSorts | undefined): boolean {
+  if (!quotas || ct.kind !== 'arcane') return true;
+  if (ct.spec === undefined) return sp.commun === true;
+  return !quotas.parDomaine?.some((q) => q.domaine.id === ct.spec) || arcaneDomainsOf(sp, cat)?.includes(ct.spec) === true;
 }
 
 /** LDB 85 l.207 ; LDB 47 l.5-11 ; EDOC 13 l.262-266. */
@@ -118,12 +136,12 @@ export function sortsDisponibles(c: Combatant, cat: Catalogue = catalogueDuProce
  *  ses Groupes (`ouvertAuxGroupes`). Un quota exclut les Rituels. */
 export function listesDeSorts(c: Combatant, cat: Catalogue = catalogueDuProcessus(), quotas?: QuotasDeSorts): ListeDeSorts[] {
   const parTalent = casterTalents(c, cat).map((ct): ListeDeSorts => {
-    const quota = quotaDuTalent(c, ct.kind, ct.niveau, cat, quotas);
+    const quota = quotaDuTalent(c, ct, cat, quotas);
     return {
       libelle: refLabel('talents', { id: ct.talentId, spec: ct.spec }, undefined, cat),
       cle: `${ct.talentId}:${ct.spec ?? ''}`,
       ...(quota === undefined ? {} : { quota }),
-      admet: (sp) => talentOuvre(ct, sp, cat) && (quota === undefined || !sp.ritual),
+      admet: (sp) => talentOuvre(ct, sp, cat) && admisParLesQuotas(ct, sp, cat, quotas) && (quota === undefined || !sp.ritual),
     };
   });
   const temporaires = traitsOctroyesTemporairement(c);

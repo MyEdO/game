@@ -192,8 +192,9 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'regleEteinte': return { regle: refLabel('reglesOptionnelles', r.regle, undefined, cat) };
     case 'leveeAuPlafond':
     case 'poseurAbsent': return { faction: refLabel('factions', r.faction, undefined, cat) };
-    case 'roleSansTitulaire': case 'roleSansSolde': case 'aucunABord': return { role: refLabel('crewRoles', r.role, undefined, cat) };
+    case 'roleSansTitulaire': case 'roleSansSolde': case 'aucunABord': case 'roleHorsDuProfil': return { role: refLabel('crewRoles', r.role, undefined, cat) };
     case 'maladieDejaPortee': return { qui: r.qui, maladie: refLabel('maladies', r.maladie, undefined, cat) };
+    case 'sorteDAmbitionFermee': return { sorte: refLabel('sortesDAmbition', r.sorte, undefined, cat) };
     case 'sansNiveau': case 'autreSorte': case 'etablissementSansCredit': return { sorte: refLabel('lieuxServices', r.sorte, undefined, cat) };
     case 'talentDePriereManquant': return { qui: r.qui, talent: t(CLE_DU_TALENT_DE_PRIERE[r.talent]) };
     case 'talentRetireParLePeche':
@@ -204,6 +205,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
       const raison = entreeDe('etats', r.etat.id, cat)?.lockedReason;
       return { raison: raison != null ? dataLabel(raison) : humanizeRefus({ motif: 'etatVerrouille' }, cat) };
     }
+    case 'verrouDUnPassif': return { par: refLabel(r.par.category, { id: r.par.id }, undefined, cat), etat: refLabel('etats', r.etat, undefined, cat) };
     case 'determinationSansFenetre':
       return { etat: refLabel('etats', r.etat, undefined, cat), source: refLabel(r.source.category, { id: r.source.id }, undefined, cat) };
     case 'bourseSousPlancher': return { plancher: formatMoney(r.plancher) };

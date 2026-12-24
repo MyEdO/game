@@ -117,18 +117,19 @@ describe('unions partagées moteur ⇄ schémas de donnée (#1440)', () => {
    *
    * SEUIL COMPLET (`complet: true`) : un vocabulaire voisin qui ne partage que deux noms (`pluie`, `neige`),
    * telles les clés d'un rendu, n'est pas une recopie de l'alphabet. Sous `complet`, `pluie`+`neige` ne suffisent pas :
-   * seule une vraie recopie des 6 rougit, une énumération des 6 en dur.
+   * seule une vraie recopie de tous rougit, une énumération de chacun en dur.
    */
-  it('l’alphabet météo de VOYAGE : les 6 ids ne sont re-tapés NULLE PART hors du canon', () => {
+  it('l’alphabet météo de VOYAGE : ses ids ne sont re-tapés NULLE PART hors du canon', () => {
+    const membres = IDS_PAR_ESPACE['weather.json#conditions']!;
     const meteo = {
-      ...recopieDeCanon({ nom: 'WEATHER_IDS', membres: IDS_PAR_ESPACE['weather.json#conditions']!, complet: true }),
+      ...recopieDeCanon({ nom: 'WEATHER_IDS', membres, complet: true }),
       foyer: ['src/data/_ids.generated.ts', 'src/data/schemas/_ids.generated.ts', ICI],
     };
     expect(constructionsReserveesDuCorpus(corpusDesGardes(), [meteo])).toEqual([]);
-    // DENTS : un vert ne prouve rien si la déclaration ne peut PAS mordre. Une recopie des 6, rejouée
+    // DENTS : un vert ne prouve rien si la déclaration ne peut PAS mordre. Une recopie de tous, rejouée
     // en fixture, doit être vue ; le chevauchement à 2 noms de l'axe SCÈNE, non.
     const vu = (text: string) => scanConstructionsReservees(fixture(text), [meteo]);
-    expect(vu(`const meteos: Weather[] = ['sec', 'beau', 'pluie', 'pluie-diluvienne', 'neige', 'blizzard'];`)).toHaveLength(1);
+    expect(vu(`const meteos: Weather[] = [${membres.map((id) => `'${id}'`).join(', ')}];`)).toHaveLength(1);
     expect(vu(`type Precipitation = 'pluie' | 'averse' | 'neige';`), '2 noms partagés ne font pas une recopie').toEqual([]);
   });
 

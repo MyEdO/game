@@ -118,7 +118,7 @@ describe('Poursuite terrestre (#95)', () => {
     const { chargeUtile } = poursuiteEnCours(banc.getState(), { foes: [{ label: fixtureText('Cavalier') }] });
     denouerLaPoursuite(banc.getState, banc.setState, {
       ...chargeUtile, fuyards: chargeUtile.fuyards.filter((f) => !laisses.some((l) => l.id === f.id)), abandonnes: [...laisses],
-      suite: { verbe: 'subirLeRattrapage', ops: [{ op: 'wounds', amount: 3, ignoreTB: true, ignoreAP: true }] },
+      suite: { verbe: 'subirLeRattrapage', label: fixtureText('Rattrapage'), flow: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'wounds', amount: 3, ignoreTB: true, ignoreAP: true }] } } },
     }, issue);
     expect(banc.getState().party.filter((h, i) => h.wounds.current < avant[i]).map((h) => h.id)).toEqual(blesses);
   });

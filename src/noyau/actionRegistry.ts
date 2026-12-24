@@ -40,6 +40,7 @@ import { armeTientUnPion, isOutOfAction, refusDeDetermination, raisonVerrouEtat,
 import { engagesDe } from '../engine/engagement';
 import { sizeGap } from '../engine/size';
 import { armeDeMainPrincipale } from '../engine/combat';
+import { passageARamper } from './monde/passages';
 import { desengagementSansAction, refusDEsquiveDeDesengagement } from './combat/desengagement';
 import { adversairesEngages } from './combat/surnombre';
 import { plateauAQuitter, refusDeQuitterLeCombat } from './combat/sortieDuCombat';
@@ -297,6 +298,8 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   desengagement: desengagementGate,
   /** Quitter la rencontre par une issue du plateau (`refusDeQuitterLeCombat`). LDB 13 l.19 ; CRB 033 l.19 */
   'sortie-possible': (ctx) => verdict(refusDeQuitterLeCombat(ctx, catalogueDu(ctx))),
+  /** Se mettre à terre pour ramper (`passageARamper`). LSS 38 l.15, l.25 */
+  'passage-a-ramper': (ctx) => (ctx.scene && passageARamper(ctx.scene, ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'aucunPassageBas' })),
   'plateau-a-quitter': ({ scene }) => (plateauAQuitter(scene) ? ok : no({ motif: 'horsDIssue' })),
   /** Course — verdict `refusDeCourse` (`refusDuTour.ts`, LDB 15 l.41), que lisent aussi `ouvrirLaCourse` et `computeRunReach`. */
   'course-possible': (ctx) => verdict(refusDeCourse(ctx.scene, ctx.battle, ctx.active, catalogueDu(ctx))),
@@ -499,7 +502,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
  *  `offresDeLActif` ne l'offre pas ; tout autre refus FERME l'offre en gardant sa raison. */
 export const GATES_DE_PERTINENCE: ReadonlySet<GateDAction> = new Set<GateDAction>([
   'fantassin', 'set-de-melee', 'tireur', 'casque-a-visiere', 'arme-de-repousse', 'engage', 'battement-connu', 'distraire-connu', 'battement-de-lame-connu', 'desarmement-connu', 'coup-bas-connu', 'desarmer-connu', 'porte-bouclier-du-crb', 'rang-a-transmettre',
-  'dressage-en-combat', 'frenesie-possible', 'equipe-a-aider', 'monte', 'pas-deja-en-joue', 'poste-servi', 'a-la-barre', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', GATE_ETAT_PORTE, 'depense-offerte', 'sous-l-ivresse', 'plateau-a-quitter',
+  'dressage-en-combat', 'frenesie-possible', 'equipe-a-aider', 'monte', 'pas-deja-en-joue', 'poste-servi', 'a-la-barre', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', GATE_ETAT_PORTE, 'depense-offerte', 'sous-l-ivresse', 'plateau-a-quitter', 'passage-a-ramper',
 ]);
 
 /** L'arme à distance que prend `approvisionnerLArme` sans arme désignée : la première du porteur. */
@@ -929,6 +932,7 @@ const ARGUMENTS_DE_LA_BARRE: { readonly [V in keyof VerbesDeLaBarre]: LectureDuV
   quitterLeCombat: {},
   gagnerLAvantage: { args: [{ cle: 'skillId' }], requis: ['skillId'] },
   seRelever: {},
+  seMettreATerre: {},
   faireUnBattement: { args: [{ cle: 'targetId', omissible: true }] },
   tenterDeDistraire: { args: [{ cle: 'targetId', omissible: true }] },
   tenterDeDesarmer: { args: [{ cle: 'targetId', omissible: true }] },

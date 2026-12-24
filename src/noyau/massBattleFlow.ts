@@ -44,9 +44,11 @@ import type { BuiltCascadeStep } from './stepBrand';
 import type { CascadeRoll, CascadeSecondRead, CascadeStep, CascadeStepMeta, OpposedFreeze } from './pendings';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { inanimateCombatant } from '../engine/inanimate';
-import { appliquerLesOps } from '../engine/ops';
+import { applyOps } from '../engine/ops';
 import { bonus, effectiveChar, blessuresPosees } from '../engine/characteristics';
 import { catalogueDu } from '../engine/catalogueDu';
+import type { Equipe } from '../engine/relations';
+import { jouerLesClotures } from './combatEffects';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -121,7 +123,7 @@ function makeArmy(name: string, startMight: number, cat: Catalogue): MassBattleA
 function armyWithMightDelta(a: MassBattleArmy, delta: number, idNeuf: FabriqueDId, cat: Catalogue): MassBattleArmy {
   if (delta === 0) return a;
   const combatant = cloneArmyCombatant(a.combatant);
-  appliquerLesOps(combatant, [delta > 0 ? { op: 'heal', amount: delta } : { op: 'wounds', amount: -delta }], { idNeuf, auteurId: null, catalogue: cat });
+  applyOps(combatant, [delta > 0 ? { op: 'heal', amount: delta } : { op: 'wounds', amount: -delta }], { idNeuf, auteurId: null, catalogue: cat });
   return { ...a, combatant };
 }
 
@@ -153,6 +155,18 @@ export interface MassBattleCombatScene {
 /** Le Test de Puissance d'une armée au Test spectaculaire d'un Round : sa `puissance` et le `bonus` du Test, le dé, ses
  *  DR, sa réussite, et la Puissance qu'il ôte à l'adversaire. ADE II 08 l.120 */
 export interface ChocDUneArmee { puissance: number; bonus: number; jet: number; dr: number; reussi: boolean; ote: number }
+
+/** Ce que rend une bataille finie : son issue, la Puissance de départ et finale de chaque armée, et si le général ennemi y est
+ *  tombé. ADE II 08 l.19, l.124, l.208, l.225 */
+export interface BatailleRendue { issue: IssueDeLaBataille; puissances: Readonly<Record<Equipe, { depart: number; finale: number }>>; generalAbattu: boolean }
+
+/** La suite d'une bataille ouverte par une rencontre du tour (clôture `suivreLaBataille`) : la scène `retour` que le groupe y
+ *  retrouve, absente s'il ne l'a pas quittée, et ce que son issue lit du monde d'avant elle (`avantLaRencontre`,
+ *  `noyau/tourDeCampagne.ts`). MyEdO/game#7672 */
+export interface SuiteDeBataille { retour?: string; morts: readonly string[]; valeurs: readonly number[] }
+
+/** Ce que l'état de chaque armée ajoute à tous ses Tests de Puissance de la bataille. ADE II 08 l.55-56 */
+export type LignesDesArmees = Readonly<Record<Equipe, readonly ModLine[]>>;
 
 /** État runtime d'une bataille de masse. */
 export interface MassBattleState {
@@ -216,6 +230,12 @@ export interface MassBattleState {
   combatScene?: MassBattleCombatScene;
   /** Rencontres de la scène à démarrer pour les Scènes de COMBAT/MENACE (par id de Scène). */
   sceneEncounters?: MassBattleSpec['sceneEncounters'];
+  /** Ce que la fin de la bataille fait suivre ; elle ne se quitte alors qu'à son issue. */
+  suite?: SuiteDeBataille;
+  /** Ce que l'état de chaque armée ajoute à ses Tests de Puissance. ADE II 08 l.55-56 */
+  lignes?: LignesDesArmees;
+  /** Le général ennemi est tombé. ADE II 08 l.208, l.225 */
+  generalAbattu?: true;
   /** État PERSISTANT par Scène entre Rounds (générique) — ex. Point de rupture d'une « Tenez votre
    *  position » (`HoldState`, l.161). Clé = id de Scène. */
   sceneState: Record<string, HoldState>;
@@ -303,8 +323,8 @@ export function nomDArmee(spec: MassBattleSpec, camp: 'allie' | 'ennemi'): strin
  *  d'`amorcerLaBataille` et de l'effet `startMassBattle`. PUR. */
 export const refusDAmorcerLaBataille = (s: Pick<Jeu, 'battle'>): RaisonDuRefus | null => (s.battle ? { motif: 'enCombat', effet: 'startMassBattle' } : null);
 
-/** Ouvre une bataille de masse et bascule sur sa vue. */
-export function amorcerLaBataille(get: Get, set: Set, spec: MassBattleSpec): void {
+/** Ouvre une bataille de masse, de suite `suite`, sous les lignes `lignes` de ses armées, et bascule sur sa vue. */
+export function amorcerLaBataille(get: Get, set: Set, spec: MassBattleSpec, suite?: SuiteDeBataille, lignes?: LignesDesArmees): void {
   const refus = refusDAmorcerLaBataille(get());
   if (refus) return void get().ecrireAuJournal(entreeDeRefus(refus));
   const allyMight = clampMight(spec.puissanceAlliee);
@@ -336,6 +356,8 @@ export function amorcerLaBataille(get: Get, set: Set, spec: MassBattleSpec): voi
     ralliedHeroes: [],
     sceneEncounters: spec.sceneEncounters,
     sceneState: {},
+    ...(suite ? { suite } : {}),
+    ...(lignes ? { lignes } : {}),
   };
   set({ massBattle: mb });
   // « Interlude c'est interlude » : la PRÉPARATION (Activités 'bataille') se joue DANS le menu d'interlude,
@@ -703,6 +725,7 @@ function applyBattleBands(
   })];
   next = {
     ...next,
+    ...(res.generalDown ? { generalAbattu: true } : {}),
     ...(isScene ? {
       resolvedScenes: uniq([...next.resolvedScenes, def.id]),
       actedHeroes: uniq([...next.actedHeroes, ...heroes]),
@@ -825,7 +848,7 @@ function appliquerLeRassemblement(get: Get, set: Set, step: CascadeStep & { resu
   if (heal > 0) {
     // HÉROS (pas la coque) : `applyOps` sur une copie entière, réveil et États compris.
     const healed = structuredClone(hero);
-    lines.push(...appliquerLesOps(healed, [{ op: 'heal', amount: heal }], { idNeuf: get().forgerUnId, auteurId: null, catalogue: cat }));
+    lines.push(...applyOps(healed, [{ op: 'heal', amount: heal }], { idNeuf: get().forgerUnId, auteurId: null, catalogue: cat }));
     set((s) => ecrireActeur(s, hero.id, () => healed));
   }
   set({ massBattle: { ...mb, ralliedHeroes: uniq([...mb.ralliedHeroes, hero.id]) } });
@@ -869,8 +892,8 @@ export function massBattleResumeCombat(get: Get, set: Set, kills: number, outcom
   const lines: EntreeDuJournal[] = [];
   if (scene) {
     const res: BattleResolution = outcome === 'victoire'
-      // Victoire : le général (la rencontre) est neutralisé ; intervention si > 1 frappeur (Duel l.225).
-      ? { issue: { reussi: true, sl: 0 }, roll: null, hits: cs.hits, kills, generalDown: true, intervention: cs.hitters.length > 1, combat: true }
+      // ADE II 08 l.225
+      ? { issue: { reussi: true, sl: 0 }, roll: null, hits: cs.hits, kills, generalDown: scene.contre === 'chef', intervention: cs.hitters.length > 1, combat: true }
       : { issue: { reussi: false, sl: 0 }, roll: null, hits: cs.hits, kills: 0, generalDown: false, intervention: cs.hitters.length > 1, combat: true };
     const applied = applyBattleBands(next, scene, res, cs.hitters, true, get().forgerUnId, cat);
     next = applied.mb;
@@ -946,17 +969,24 @@ export function choixDeLaBataille(get: Get, set: Set) {
   } satisfies Partial<CorpsDesChoix>;
 }
 
-/** Ce que la préparation de l'armée alliée ajoute à son Test spectaculaire du Round. ADE II 08 l.71, l.81 */
-const preparationDuRound = (mb: MassBattleState): number => mb.modificateurAllie + (mb.round === 1 ? mb.firstRoundBonus : 0);
+/** Ce qui s'ajoute au Test spectaculaire de l'armée `camp` à ce Round : l'état de ses troupes, et pour l'alliée sa préparation.
+ *  PUR. ADE II 08 l.55-56, l.71, l.81 */
+const lignesDuChoc = (mb: MassBattleState, camp: Equipe): ModLine[] => [
+  ...(camp === 'allie' ? activityModLines(mb.modificateurAllie + (mb.round === 1 ? mb.firstRoundBonus : 0), t('mbf.modPrep')) : []),
+  ...(mb.lignes?.[camp] ?? []),
+];
 
-/** Ouvre le Test spectaculaire de Puissance du Round : celui de chaque armée, à sa Puissance courante, l'alliée sous ce
- *  que sa préparation lui vaut. ADE II 08 l.71, l.81, l.120 */
+/** La somme de ce qui s'ajoute au Test spectaculaire de l'armée `camp` à ce Round (`lignesDuChoc`). PUR. */
+export const bonusDuChoc = (mb: MassBattleState, camp: Equipe): number => lignesDuChoc(mb, camp).reduce((somme, l) => somme + l.value, 0);
+
+/** Ouvre le Test spectaculaire de Puissance du Round : celui de chaque armée, à sa Puissance courante (`lignesDuChoc`).
+ *  ADE II 08 l.120 */
 function jouerLeTestSpectaculaire(get: Get, set: Set): void {
   const mb = get().massBattle!;
   const stake = combatStakeRef(BATTLE_CLASH_KIND, undefined, get().catalogue);
   openSequence(get, set, { title: t('mbf.testSpectaculaire'), purpose: 'test', steps: [
-    etapeDePuissance(get, BATTLE_CLASH_KIND, mb.allie, activityModLines(preparationDuRound(mb), t('mbf.modPrep')), stake),
-    etapeDePuissance(get, BATTLE_CLASH_KIND, mb.ennemi, [], stake),
+    etapeDePuissance(get, BATTLE_CLASH_KIND, mb.allie, lignesDuChoc(mb, 'allie'), stake),
+    etapeDePuissance(get, BATTLE_CLASH_KIND, mb.ennemi, lignesDuChoc(mb, 'ennemi'), stake),
   ] });
 }
 
@@ -973,7 +1003,7 @@ function appliquerLeChoc(get: Get, set: Set, allie: CascadeRoll, ennemi: Cascade
   const joue = ({ roll, sl, success }: CascadeRoll, armee: MassBattleArmy, bonus: number, ote: number): ChocDUneArmee => ({ puissance: armyMight(armee), bonus, jet: roll, dr: sl, reussi: success, ote });
   let next: MassBattleState = {
     ...mb, allie: ally, ennemi: enemy,
-    choc: { allie: joue(allie, mb.allie, preparationDuRound(mb), pertes.ennemi), ennemi: joue(ennemi, mb.ennemi, 0, pertes.allie) },
+    choc: { allie: joue(allie, mb.allie, bonusDuChoc(mb, 'allie'), pertes.ennemi), ennemi: joue(ennemi, mb.ennemi, bonusDuChoc(mb, 'ennemi'), pertes.allie) },
   };
   const destroyed = isDestroyed(armyMight(ally)) || isDestroyed(armyMight(enemy));
   if (destroyed || mb.round >= mb.plannedRounds) {
@@ -1014,9 +1044,13 @@ export function validationsDeBatailleDeMasse(get: Get, set: Set) {
   return { batailleDeMasse: () => passerAuRoundSuivant(get, set) } satisfies Partial<ValidationsDeFenetre>;
 }
 
-/** Ferme la bataille et revient au jeu. */
+/** Ferme la bataille et revient au jeu, puis joue sa suite (`MassBattleState.suite`). */
 function cloreLaBataille(get: Get, set: Set): void {
+  const { allie, ennemi, outcome, suite, generalAbattu = false } = garanti(get().massBattle, 'massBattle', 'bataille à clore');
   set({ massBattle: null, screen: get().scene ? 'campaign' : 'menu' });
+  if (!suite) return;
+  const lue = (a: MassBattleArmy) => ({ depart: armyStartMight(a), finale: armyMight(a) });
+  jouerLesClotures(get, set, [{ verbe: 'suivreLaBataille', ...suite, issue: garanti(outcome, 'outcome', 'issue de la bataille'), puissances: { allie: lue(allie), ennemi: lue(ennemi) }, generalAbattu }]);
 }
 
 // ── Sélecteurs pour la vue ───────────────────────────────────────────────────────────────────────
@@ -1053,7 +1087,7 @@ export function battleSceneEffectLabel(def: ActivityDef): string {
 export function creerActionsDeBatailleDeMasse(get: Get, set: Set) {
   return {
     // Combat de masse / Puissance de Bataille (ADE II 08) — flux d'orchestration + jet de PJ différé.
-    amorcerLaBataille: (spec) => amorcerLaBataille(get, set, spec),
+    amorcerLaBataille: (spec, suite, lignes) => amorcerLaBataille(get, set, spec, suite, lignes),
     engagerLaBataille: () => engagerLaBataille(get, set),
     menerLActionDeBataille: (heroId, activityId) => openMassBattleActivity(get, set, heroId, activityId),
   } satisfies FabriqueDuNoyau;

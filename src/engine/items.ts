@@ -117,7 +117,7 @@ import { applyActiveEffect } from './effetsActifs';
 import { nextEntityId } from '../lib/entityId';
 import { tableTotale } from '../lib/tableTotale';
 import type { FabriqueDId } from './fabriqueDId';
-import { tirerLaFourchette, type TraitInstance, type TraitsDesignes } from './statEntry';
+import { type TraitInstance, type TraitsDesignes } from './statEntry';
 import { armesDuProfil, profilDArmeDuTrait, uidDeLArmeDuTrait } from './creatureEquip';
 import { armourPhysiqueAt, sourceDuTraitA, userLePADuTrait } from './armourBypass';
 import { removeGrantedTrait, sameInstance } from './grantedTraits';
@@ -1749,7 +1749,7 @@ export function attacherLaMutation(
   c: Combatant, m: Mutation, cibles: readonly string[], a: Applique, cat: Catalogue = catalogueDuProcessus(), duree?: DureeDuFait,
 ): Mutation {
   return rapprocherDesMutations(c, () => {
-    const inst = attachMutation(c, m, { cibles, fourchette: (plage, graine) => tirerLaFourchette(plage, graine) }, cat);
+    const inst = attachMutation(c, m, cibles, cat);
     a.push(entreeDeFait(c, { genre: 'mutation', cible: c.id, camp: campOf(c), id: inst.id, valeur: 1, ...(duree ? { duree } : {}) }));
     return inst;
   }, a, cat);
@@ -2393,9 +2393,9 @@ function endommagerLObjetArme(it: ItemInstance, cat: Catalogue): 'intacte' | 'ep
   return !deja && it.destroyed ? 'brisee' : 'usee';
 }
 
-/** LDB 62 l.135, l.262 */
+/** LDB 62 l.135, l.262 ; LDB 14 l.155 */
 export function endommagerLArmeTenue(c: Combatant, weapon: Weapon, cat: Catalogue = catalogueDuProcessus()): 'intacte' | 'epargnee' | 'usee' | 'brisee' {
-  if (weapon.natural) return 'intacte';
+  if (weapon.natural || isUnarmed(weapon)) return 'intacte';
   const it = objetSourceDeLArme(c, weapon);
   if (it) {
     const issue = endommagerLObjetArme(it, cat);

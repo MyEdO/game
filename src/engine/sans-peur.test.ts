@@ -13,11 +13,11 @@ import { describe, it, expect } from 'vitest';
 import { pasDePeur, fearSourceFor, sansPeurVs, psychBranchOps, sousPeur, sansPeurLabel, psychTest, sourceCombattant } from './psychology';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_DE_LA_PSYCHOLOGIE as livre } from './psychologieDeTest.testkit';
-import { applyOps } from './ops';
 import type { Combatant } from './types';
 import { deFixe } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase, profilDeTest } from './combattantDeTest.testkit';
 import { issueDeMarge } from './issueDeTest';
+import { opsAuxDes } from './opsAuxDes.testkit';
 
 const groupeRedoute = 'fauves-du-test';
 const talentBrave = 'bravoure-du-test';
@@ -65,21 +65,21 @@ describe('Sans Peur (Ennemi) — Test de Calme Accessible (+20), un seul Test (L
 
   it('TERREUR : réussite → la Peur héritée naît surmontée ; échec → Brisé + Peur subie (LDB 21 l.56)', () => {
     const ok = mk({ id: 'h', kind: 'heros' });
-    applyOps(ok, psychBranchOps({ kind: 'terreur', sourceId: 'o', indice: 2 }, { success: true, sansPeur: true }, cat), { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: rngOf(50), issue: issueDeMarge(1) });
+    opsAuxDes(ok, psychBranchOps({ kind: 'terreur', sourceId: 'o', indice: 2 }, { success: true, sansPeur: true }, cat), { catalogue: cat, auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(1) }, rngOf(50));
     expect(ok.conditions).toEqual([]);
     expect(sousPeur(ok.psychState!.find((p) => p.type === 'peur')!)).toBe(false);
     const ko = mk({ id: 'h', kind: 'heros' });
-    applyOps(ko, psychBranchOps({ kind: 'terreur', sourceId: 'o', indice: 2 }, { success: false, sansPeur: true }, cat), { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: rngOf(50), issue: issueDeMarge(-1) });
+    opsAuxDes(ko, psychBranchOps({ kind: 'terreur', sourceId: 'o', indice: 2 }, { success: false, sansPeur: true }, cat), { catalogue: cat, auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(-1) }, rngOf(50));
     expect(ko.conditions.find((k) => k.id === 'brise')?.value).toBe(3);
     expect(sousPeur(ko.psychState!.find((p) => p.type === 'peur')!)).toBe(true);
   });
 
   it('TERREUR : la Peur héritée garde son PLEIN Indice ; sans le Talent, la réussite n’exempte que de la Terreur', () => {
     const heros = mk({ id: 'h', kind: 'heros' });
-    applyOps(heros, psychBranchOps({ kind: 'terreur', sourceId: 'o', indice: 2 }, { success: true, sansPeur: true }, cat), { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: rngOf(50) });
+    opsAuxDes(heros, psychBranchOps({ kind: 'terreur', sourceId: 'o', indice: 2 }, { success: true, sansPeur: true }, cat), { catalogue: cat, auteurId: null, idNeuf: idsDeTest }, rngOf(50));
     expect(heros.psychState!.find((p) => p.type === 'peur' && p.sourceId === 'o')!.indice).toBe(2);
     const sansTalent = mk({ id: 'h2', kind: 'heros' });
-    applyOps(sansTalent, psychBranchOps({ kind: 'terreur', sourceId: 'o', indice: 2 }, { success: true }, cat), { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: rngOf(50) });
+    opsAuxDes(sansTalent, psychBranchOps({ kind: 'terreur', sourceId: 'o', indice: 2 }, { success: true }, cat), { catalogue: cat, auteurId: null, idNeuf: idsDeTest }, rngOf(50));
     expect(sousPeur(sansTalent.psychState!.find((p) => p.type === 'peur')!)).toBe(true);
   });
 

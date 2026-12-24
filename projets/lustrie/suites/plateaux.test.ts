@@ -5,7 +5,7 @@ import { chebyshev } from '../../../src/engine/grid';
 import { parseProject } from '../../../src/noyau/worldMap';
 import { reachableCells } from '../../../src/noyau/mapQC';
 import { scenePlanDefects } from '../../../src/noyau/planDefects';
-import { dansLaZoneJouable, type Scene } from '../../../src/noyau/monde/scene';
+import { dansLaZoneJouable, isWalkable, type Scene } from '../../../src/noyau/monde/scene';
 import cote from '../cote-de-lustrie-projet.json';
 import skeggi from '../skeggi-projet.json';
 
@@ -28,5 +28,15 @@ describe('Les plateaux de Skeggi et de la Côte', () => {
     expect(cases.has(`${adverse.x},${adverse.y},0`)).toBe(true);
     expect(placesPres(scene, cases, depart)).toBeGreaterThanOrEqual(PLACES);
     expect(placesPres(scene, cases, adverse)).toBeGreaterThanOrEqual(PLACES);
+  });
+
+  it('la pyramide du Sanctuaire du Soleil se gravit à pied : son escalier mène à chacune de ses terrasses. MyEdO/game#5841', () => {
+    const TERRASSES = [2, 4, 6, 8];
+    const scene = sites.find((s) => s.id === 'cote-sanctuaire-du-soleil')!;
+    const { height } = scene.layers[0], { w } = scene.dimensions;
+    const cases = reachableCells(scene, scene.entities.find((e) => e.kind === 'heroStart')!.pos);
+    const debout = height!.map((h, i) => ({ h, x: i % w, y: Math.floor(i / w) })).filter(({ h, x, y }) => TERRASSES.includes(h) && isWalkable(scene, x, y, 0));
+    expect(TERRASSES.filter((t) => !debout.some(({ h }) => h === t)), 'une terrasse sans case').toEqual([]);
+    expect(debout.filter(({ x, y }) => !cases.has(`${x},${y},0`))).toEqual([]);
   });
 });

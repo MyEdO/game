@@ -1,7 +1,7 @@
 /** Les tableaux d'armures et de boucliers magiques, tirés sur l'objet en jeu. ADE II 04 l.300-396 */
 import { describe, expect, it } from 'vitest';
 import { effectTables, qualities } from './index';
-import { applyOps, type GameOp } from '../engine/ops';
+import { type GameOp } from '../engine/ops';
 import { capacitesDeLObjet, encDeLObjet } from '../engine/qualities/dispatch';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -9,6 +9,7 @@ import { desEnSuite } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items';
 import type { ItemInstance } from '../engine/types';
+import { opsAuxDes } from '../engine/opsAuxDes.testkit';
 
 type IdDeTable = NonNullable<Extract<GameOp, { op: 'rollTable' }>['table']>['id'];
 const ATOUTS = 'atouts-d-armure-magique';
@@ -17,7 +18,7 @@ function tirer(table: IdDeTable, id: string, des: number[], ...deja: string[]): 
   const objet = { ...itemFromTrappingById(id, idsDeTest)!, qualities: deja.map((q) => ({ id: q })) };
   const c = combattantDeTest({ id: 'trouveur', kind: 'heros', items: [objet] });
   const op: GameOp = { op: 'rollTable', table: { id: table } };
-  applyOps(c, [op], { auteurId: null, idNeuf: idsDeTest, rng: desEnSuite(des), objet: objet.uid });
+  opsAuxDes(c, [op], { auteurId: null, idNeuf: idsDeTest, objet: objet.uid }, desEnSuite(des));
   return c.items![0];
 }
 const poses = (table: IdDeTable, id: string, des: number[], ...deja: string[]) => tirer(table, id, des, ...deja).qualities.map((q) => q.id);

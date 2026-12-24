@@ -104,7 +104,7 @@ describe('un cran de Difficulté compte aussi au Test qu’un effet jette d’of
   };
   it.each([
     ['en combat', (banc: Banc) => runCombatFlow({ get: banc.getState, set: banc.setState, target: lu(banc, 'e'), caster: lu(banc, 'e'), label: 'Fixture' }, flow as never)],
-    ['au réveil', (banc: Banc) => { fireWakeTriggers(banc.getState, { rng: battleRng() }, [lu(banc, 'e')]); }],
+    ['au réveil', (banc: Banc) => { fireWakeTriggers(banc.getState, [lu(banc, 'e')]); }],
   ])('%s', (_, jeter) => {
     expect([seuil(jeter), seuil(jeter, 'runes-naines-fx')]).toEqual([40, 30]);
   });

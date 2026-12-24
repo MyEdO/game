@@ -172,7 +172,7 @@ const LEVEES: NonNullable<ReglageDuTour['levees']> = {
 const REGLAGE_DU_TOUR: ReglageDuTour = { duree: 24 * 60, rencontre: 'rencontre', levees: LEVEES, rencontres: 'jouees' };
 
 /** Les héros qu'engage son groupe, aucun contenu de projet, aucune succession de patron, aucune réserve, aucune richesse
- *  de départ de compagnie, les profils de ses compagnies et le réglage du tour, sa composition sans règle maison, le plan du
+ *  de départ de compagnie, les profils de ses compagnies et le réglage du tour, sa composition où la guerre coûte (ADE II 08 l.55-56), le plan du
  *  soldat modifié et son livre ; sa seule campagne, ni scénario de test ni fiche de dossier. */
 export const contenu: ContenuDUnJeu<typeof LIVRE> = {
   id: 'chroniques',
@@ -182,7 +182,7 @@ export const contenu: ContenuDUnJeu<typeof LIVRE> = {
   tientUneReserve: false,
   richesseDeDepartDeCompagnie: null,
   profilsDeCompagnie: PROFILS, reglageDuTour: REGLAGE_DU_TOUR,
-  composition: { regles: {}, modifications: MODIFICATIONS, livre: LIVRE },
+  composition: { regles: { 'cout-de-la-guerre': true }, modifications: MODIFICATIONS, livre: LIVRE },
   tailleDuGroupe: 4,
   campagnes: [chroniques],
   scenarios: [],

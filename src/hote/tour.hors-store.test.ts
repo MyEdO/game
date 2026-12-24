@@ -455,7 +455,7 @@ describe('la rencontre du groupe, jouée par l’hôte (MyEdO/game#5221, plan du
       expect(joueur.affaire(null), 'aucune avant le tour').toBeNull();
       joueur.tourSuivant(null);
       const r = joueur.affaire(null);
-      if (!r || 'coup' in r || r.visite !== null) throw new Error('le groupe tenu par son siège se bat à l’écran');
+      if (!r || 'sansJoueur' in r || r.visite !== null) throw new Error('le groupe tenu par son siège se bat à l’écran');
       expect(etat().tourDeCampagne!.numero, 'le tour attend l’issue').toBe(numero);
       expect(() => joueur.tourSuivant(null)).toThrow(t('refus.tourRevele'));
       const { issue } = jouerLeCombat(r.derivee, r.recus);
@@ -478,6 +478,18 @@ describe('la rencontre du groupe, jouée par l’hôte (MyEdO/game#5221, plan du
       expect(o.partie.rendreLaRencontre(tue).issue).toBe('appliquee');
       const morts = o.partie.etat().journal.flatMap((e) => (e.sorte === 'tour' && e.fait.genre === 'mort' ? [e.fait] : []));
       expect(morts.map((f) => [f.compagnie.id, f.heros.id]), 'le meneur, du groupe').toEqual([[groupe, 'meneur']]);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('les adversaires abattus à la rencontre du groupe entrent aux abattus du monde, dont le combat est lu puis oublié', () => {
+    const { o } = partieDuGroupe();
+    try {
+      o.partie.envoyer({ type: 'resoudreLeTour', args: [] });
+      const rapport = rapportDeLaRencontre(o.partie.etat(), 'victoire');
+      expect(o.partie.rendreLaRencontre({ ...rapport, abattus: ['g1'], combatsRapportes: [[{ id: 'g1', groupes: [] }]] }).issue).toBe('appliquee');
+      expect([o.partie.etat().abattus, o.partie.etat().combatsRapportes]).toEqual([['g1'], []]);
     } finally {
       o.partie.fermer();
     }

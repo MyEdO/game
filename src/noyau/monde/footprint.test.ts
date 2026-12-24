@@ -6,10 +6,10 @@ import {
   occupiesTile,
   footprintChebyshev,
   footprintsOverlap,
-  distanceDeCombat,
   decorFootGeometry,
   propFootTiles,
 } from './footprint';
+import { distanceDeCombat } from './lineOfSight';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { PropData } from '../../data/schemas/props.types';
 import { entityBlockedAt } from './sceneRules';

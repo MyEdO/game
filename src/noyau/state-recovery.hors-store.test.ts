@@ -6,7 +6,6 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import { applyOps } from '../engine/ops';
-import { desDuTest } from '../engine/dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { emptyScene } from './monde/scene';
 import { seedBattleRng } from './battleRng';
@@ -136,7 +135,7 @@ describe('Récupération d’État — étape de la cascade (LDB 16 l.66/84)', (
       characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 25, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 55, sociabilite: 30 } as any });
     const h = hero({ id: 'h', conditions: [] });
     // L'op `condition` Empêtré avec escapeStrength = FM du lanceur (Enchevêtrement de Taal).
-    applyOps(h, [{ op: 'condition', id: { id: ENTRAVE }, value: 1, escapeStrength: { charOf: 'force-mentale' } }], { auteurId: caster.id, idNeuf: idsDeTest, rng: desDuTest, caster, catalogue: CAT });
+    applyOps(h, [{ op: 'condition', id: { id: ENTRAVE }, value: 1, escapeStrength: { charOf: 'force-mentale' } }], { auteurId: caster.id, idNeuf: idsDeTest, caster, catalogue: CAT });
     expect(h.conditions.find((c) => c.id === ENTRAVE)?.escapeStrength).toBe(55);
     setBattle([h], 'h'); // pas de source vivante dans le combat → sans escapeStrength, ce serait un Test simple
     banc.getState().seRemettre(actif(), ENTRAVE);
@@ -148,7 +147,7 @@ describe('Récupération d’État — étape de la cascade (LDB 16 l.66/84)', (
   it('entrave figée d’une source HORS DE COMBAT : l’entrave porte le NOM de sa source (#1882)', () => {
     const caster = enemy({ id: 'src', label: 'Liane', dead: true });
     const h = hero({ id: 'h', conditions: [] });
-    applyOps(h, [{ op: 'condition', id: { id: ENTRAVE }, value: 1, escapeStrength: 40 }], { auteurId: caster.id, idNeuf: idsDeTest, rng: desDuTest, caster, catalogue: CAT });
+    applyOps(h, [{ op: 'condition', id: { id: ENTRAVE }, value: 1, escapeStrength: 40 }], { auteurId: caster.id, idNeuf: idsDeTest, caster, catalogue: CAT });
     projeterLesEtats(h, h.conditions.map((c) => (c.id === ENTRAVE ? { ...c, sourceId: 'src' } : c)));
     setBattle([h, caster], 'h');
     banc.getState().seRemettre(actif(), ENTRAVE);
@@ -162,7 +161,7 @@ describe('Récupération d’État — étape de la cascade (LDB 16 l.66/84)', (
     const caster = enemy({ id: 'src', label: 'Liane',
       characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 80, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 } as any });
     const h = hero({ id: 'h', conditions: [] });
-    applyOps(h, [{ op: 'condition', id: { id: ENTRAVE }, value: 1, escapeStrength: { charOf: 'force-mentale' } }], { auteurId: caster.id, idNeuf: idsDeTest, rng: desDuTest, caster, catalogue: CAT });
+    applyOps(h, [{ op: 'condition', id: { id: ENTRAVE }, value: 1, escapeStrength: { charOf: 'force-mentale' } }], { auteurId: caster.id, idNeuf: idsDeTest, caster, catalogue: CAT });
     // L'op ne pose pas de sourceId — on simule une entrave dont la source serait aussi présente :
     projeterLesEtats(h, h.conditions.map((c) => (c.id === ENTRAVE ? { ...c, sourceId: 'src' } : c)));
     setBattle([h, caster], 'h');
@@ -241,7 +240,7 @@ describe('Récupération d’État — étape de la cascade (LDB 16 l.66/84)', (
 /** L'État `etat` : 1 pion NATIF sous 2 pions PORTÉS par un effet (LDB 16 l.11) — seul le natif se retire. */
 function sousLesFlammesPortees(c: Combatant, etat: string): Combatant {
   projeterLesEtats(c, [{ id: etat, value: 1 }]);
-  applyOps(c, [{ op: 'condition', id: { id: etat }, value: 2, carried: true, durationRounds: 3 }], { idNeuf: idsDeTest, rng: desDuTest, auteurId: null, label: 'Flammes portées', catalogue: CAT });
+  applyOps(c, [{ op: 'condition', id: { id: etat }, value: 2, carried: true, durationRounds: 3 }], { idNeuf: idsDeTest, auteurId: null, label: 'Flammes portées', catalogue: CAT });
   return c;
 }
 

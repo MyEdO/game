@@ -25,6 +25,10 @@ export const CO = 240;
  *  poursuite, tout autre dé. */
 export interface DesDeLaMine { evenement?: number; dr?: number; poursuite?: number; de?: number }
 
+/** Les `paires` réunies par clé, leurs nombres additionnés. */
+const comptes = (paires: readonly (readonly [string, number])[]): Record<string, number> =>
+  paires.reduce<Record<string, number>>((tout, [cle, n]) => ({ ...tout, [cle]: (tout[cle] ?? 0) + n }), {});
+
 /** La partie d'un héros à `lieu` dans le monde `worldMap`, sa Perception assez haute pour un filon sûr, le MJ à la table. */
 export function mineDuMonde(worldMap: WorldMap | undefined, catalogue: Catalogue, lieu: string) {
   const heros = withBourseMoney(combattantDeTest({ id: MINEUR, label: MINEUR, kind: 'heros', characteristics: { initiative: 95 } as never }), fromBrass(400 * CO), idsDeTest);
@@ -56,7 +60,11 @@ export function mineDuMonde(worldMap: WorldMap | undefined, catalogue: Catalogue
     /** Le MJ quitte la table (`mettreLeMJ`). */
     sansMJ: () => { mettreLeMJ(banc, false); },
     bourse: () => toBrass(bourseOf(banc.getState().party[0])),
-    marques: () => Object.fromEntries((service()?.marques ?? []).map((m) => [m.id, m.compte ?? 1])),
+    marques: () => comptes((service()?.marques ?? []).map((m) => [m.id, m.compte ?? 1])),
+    /** Les gens de la mine, comptés par Conscience professionnelle. */
+    consciences: () => comptes((service()?.marques ?? []).flatMap((m) => (m.conscience === undefined ? [] : [[m.conscience.replace('conscience-', ''), m.compte ?? 1]]))),
+    /** La bourse du héros tombe à `sous` sous de cuivre. */
+    ruiner(sous: number) { banc.setState((s) => ({ party: s.party.map((h) => withBourseMoney(h, fromBrass(sous), idsDeTest)) })); },
     /** Les semaines passées, l'entretien joué. */
     semaines(n: number) {
       for (let i = 0; i < n; i++) {

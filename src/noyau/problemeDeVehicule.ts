@@ -14,7 +14,6 @@ import type { Combatant, Difficulty } from '../engine/types';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import { battleRng } from './battleRng';
 import type { TableStepDef } from './cascade';
 import { jouerDesOps } from './combatEffects';
 import type { Get, Set } from './flowTypes';
@@ -70,7 +69,7 @@ export function suiteDuProbleme(get: Get, id: string, auPas = false): { subie: s
  *  EDOC 07 l.266-286 */
 export function infligerLeProbleme(get: Get, set: Set, id: string, occupants: readonly Combatant[], avant: readonly EntreeDuJournal[]): EntreeDuJournal[] {
   const { vehicule, rangee, entree } = problemeDuVehicule(get, id);
-  const ctx = { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: get().catalogue, label: rangee.label };
+  const ctx = { idNeuf: get().forgerUnId, auteurId: null, catalogue: get().catalogue, label: rangee.label };
   const lignes = [...avant, entree, ...jouerDesOps(get, set, vehicule, rangee.vehicleOps ?? [], ctx)];
   for (const h of rangee.occupantOps ? occupants : []) lignes.push(...jouerDesOps(get, set, h, rangee.occupantOps ?? [], ctx));
   set({ party: [...get().party], travelPlan: { ...get().travelPlan! } });

@@ -11,7 +11,6 @@ import { condCtx } from './bourseFlow';
 import { evalCondition } from '../engine/flowCore';
 import { avecObjet, itemFromTrappingById, unitesDuTrapping } from '../engine/items';
 import { applyOps } from '../engine/ops';
-import { makeRNG } from '../engine/dice';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { Combatant } from '../engine/types';
 import type { EntreeDuJournal } from '../engine/journal';
@@ -119,7 +118,7 @@ describe('payer en objets : un coût en trapping prélevé sur les inventaires d
 
   it('l’op est inerte dans `applyOps` : le paiement se résout à la feuille d’Effet', () => {
     const h = get().party[0];
-    expect(applyOps(h, [{ op: 'payerEnObjets', objet: { id: TROPHEE }, count: 1 }], { idNeuf: idsDeTest, rng: makeRNG(1) } as never)).toEqual([]);
+    expect(applyOps(h, [{ op: 'payerEnObjets', objet: { id: TROPHEE }, count: 1 }], { idNeuf: idsDeTest } as never)).toEqual([]);
     expect(unitesDuTrapping([h], TROPHEE)).toBe(2);
   });
 });
