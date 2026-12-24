@@ -8,6 +8,7 @@ import type { Scene } from './scene';
 import { sceneEnJeu, type SceneEnJeu } from '../lisiere';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import type { MapPlace } from '../worldMap';
 import type { NarratifBlock } from '../../data/schemas/defs-scenes/narratif';
 
 /** Une scène auteur du registre et le catalogue qui la fait entrer en jeu. */
@@ -34,6 +35,11 @@ export function sceneDuRegistre(id: string): SceneEnJeu | undefined {
 export function sceneAuteurDuRegistre(id: string): Scene | undefined {
   return sceneRegistry[id]?.auteur;
 }
+
+/** La scène du lieu `lieu` (`MapPlace.scene`) : la scène jouée `jouee` si c'est elle, sinon sa scène AUTEUR ; hors de tout
+ *  lieu, la scène jouée. MyEdO/game#7442, MyEdO/game#7464 */
+export const sceneDuLieu = (jouee: Scene | null, lieu: Pick<MapPlace, 'scene'> | undefined): Scene | null | undefined =>
+  (!lieu || jouee?.id === lieu.scene.id ? jouee : sceneAuteurDuRegistre(lieu.scene.id));
 
 /** Vide le `sceneRegistry` : le retrait d'une partie suspendue (`retirerLeRegistre`) ; en test (#777), un « registre
  *  reparti de zéro » (reload) SANS `vi.resetModules()`, incompatible avec la suite sous `isolate:false` (fuite de

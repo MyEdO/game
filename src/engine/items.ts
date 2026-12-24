@@ -108,6 +108,7 @@ import {
   sansMagieEndormie,
   magazineSize,
   qualiteACapacite,
+  qualitesDeLArmeEtDeSonObjet,
   type QualityCarrier,
 } from './qualities/dispatch';
 import { armureUtilisableA, paDeLaPiece, paNette, pieceEtendue, piecesPorteesA, qualitesEnVigueur } from './pieceDArmure';
@@ -1635,10 +1636,24 @@ export type ProfilDArmePorte = Pick<Weapon, 'damage' | 'range' | 'traitsConferes
   ajustements?: TraitInstance['profilDArme'];
 };
 
+/** Les Dégâts du `profil` de fiche que porte `arme`, projetée d'`objet` : d'un total imprimé (`bfInclus`), ce que les Qualités
+ *  de la fiche ajoutent à plat à tout coup (`weaponDamageMod.flat`) se retire, elles le rendent au coup. Ni une Qualité posée
+ *  pour un temps, ni une rune gravée en jeu ne sont de la fiche. LDB 85 l.35 ; LSS 23 l.23-29 ; DPG 34 l.15 */
+function degatsDuProfil({ damage, ajustements }: ProfilDArmePorte, arme: Weapon, objet: QualityCarrier | undefined, cat: Catalogue): Weapon['damage'] {
+  if (!('bfInclus' in damage) || !damage.bfInclus) return damage;
+  const deLaFiche = <T extends QualityCarrier>(w: T): T => ({ ...w, qualities: w.qualities.filter((q) => q.jusquA === undefined && !q.rune) });
+  const imprimees = ajustements?.qualites ?? [];
+  const portee = deLaFiche({ ...arme, qualities: [...arme.qualities.filter((q) => !imprimees.some((i) => i.id === q.id)), ...imprimees.map((q) => qualityInstance(q))] });
+  const aPlat = qualitesDeLArmeEtDeSonObjet(portee, objet && deLaFiche(objet), cat)
+    .reduce((n, r) => r.passive.reduce((m, op) => m + (op.op === 'weaponDamageMod' && !op.envers ? op.flat ?? 0 : 0), n), 0);
+  return aPlat ? { ...damage, flat: damage.flat - aPlat } : damage;
+}
+
 /** LDB 85 l.9, l.31 ; ADE II 02 l.753 ; ZI 13 l.224, l.240, l.242 ; Guide de Frenchy, chap. 26, ligne 882 */
-export function appliquerProfilDuTrait(arme: Weapon, profil: ProfilDArmePorte | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): Weapon {
+export function appliquerProfilDuTrait(arme: Weapon, profil: ProfilDArmePorte | undefined = undefined, cat: Catalogue = catalogueDuProcessus(), objet: QualityCarrier | undefined = undefined): Weapon {
   if (!profil) return arme;
-  const { damage, range, traitsConferes, ajustements } = profil;
+  const damage = degatsDuProfil(profil, arme, objet, cat);
+  const { range, traitsConferes, ajustements } = profil;
   const w: Weapon = {
     ...arme,
     damage,
@@ -1708,7 +1723,7 @@ function projeterLArmeDeLObjet(
     ...(it.teinte ? { teinte: it.teinte } : {}), apparence: it.apparence, hands: weaponHands(it, ctx, cat), hand, uid,
     mountSide: it.mountSide, resolveChar: warMachineResolveChar(it),
   });
-  return applyEnchants(appliquerProfilDuTrait(arme, profil, cat), it.enchants ?? []);
+  return applyEnchants(appliquerProfilDuTrait(arme, profil, cat, objet), it.enchants ?? []);
 }
 
 /** Objet qu'un slot `main`/`secondaire` d'un set désigne par `uid`, s'il peut y être : présent dans l'inventaire,
