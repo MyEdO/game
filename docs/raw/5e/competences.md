@@ -171,24 +171,7 @@ Cette fiche couvre l'ouverture de **Skills and Talents** (`CRB 019`), la liste d
 
 ### Règle
 
-#### La liste › Par Caractéristique
-
-| | Compétences de Base | Compétences Avancées |
-|---|---|---|
-| CC | *Corps à corps* | |
-| CT | | *Projectiles* |
-| F | *Escalade*, *Intimidation*, *Ramer* | *Natation* |
-| E | *Résistance*, *Résistance à l'alcool* | |
-| I | *Intuition*, *Orientation*, *Perception* | *Pistage* |
-| Ag | *Athlétisme*, *Chevaucher*, *Conduite d'attelage*, *Discrétion*, *Esquive* | *Représentation*, *Voile* |
-| Dex | *Art* | *Crochetage*, *Escamotage*, *Métier*, *Musicien*, *Piégeage* |
-| Int | *Pari*, *Survie en extérieur* | *Dressage*, *Évaluation*, *Guérison*, *Langue*, *Recherche*, *Savoir*, *Signes secrets*, *Soin aux animaux* |
-| FM | *Calme*, *Emprise sur les animaux* | *Focalisation* |
-| Soc | *Charme*, *Commandement*, *Divertissement*, *Marchandage*, *Ragot*, *Subornation* | *Prière* |
-
-(CRB 020 l.57-269)
-
-#### La liste › Les Spécialisations du livre
+#### Compétences › Les Spécialisations du livre
 
 | Compétence | Spécialisations |
 |---|---|

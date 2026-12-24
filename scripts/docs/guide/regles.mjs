@@ -3,7 +3,7 @@
 //   #### Rubrique › Titre, ou #### Titre
 //   Un paragraphe, une puce ou une étape numérotée. (LDB 14 l.179, LDB 14 l.180) <!-- id: charge -->
 //   Une table, puis ses réfs seules à la ligne suivante, après un blanc ; ou « Table : AA 09 l.100-105 », lue au livre ; ou
-//   « Table : effectTables/evenements-d-entreprise », lue au Compendium ; « Liste : Dieux » renvoie à une liste du catalogue.
+//   « Table : effectTables/evenements-d-entreprise », lue au Compendium.
 // Balises de fin : `id` nomme un passage, `remplace` dit ceux qu'un supplément réécrit, `jet` les rangées qu'il réécrit dans la
 // table à tirer de sa partie, `4e` ou `5e` la seule édition où il vaut, `4e et 5e` une règle
 // du livre 4e que les suppléments lus en 5e demandent encore.
@@ -17,7 +17,7 @@ const EDITIONS = ['4e', '5e']
 const REF = String.raw`\p{Lu}[\p{L}\d]*(?: \p{Lu}+)? \d+ l\.\d+(?:-\d+)?`
 const FIN = new RegExp(String.raw`^(?<texte>.*?)\s*\((?<refs>${REF}(?:, ${REF})*)\)(?<balises>(?:\s*<!--[^>]*-->)*)$`, 'su')
 const TABLE_DU_LIVRE = new RegExp(String.raw`^Table : (?<ref>${REF})(?<balises>(?:\s*<!--[^>]*-->)*)$`, 'u')
-const DU_COMPENDIUM = /^(?:Table : (?<fiche>[a-zA-Z]+\/[a-zA-Z0-9-]+)|Liste : (?<liste>[\p{L} ]+?))(?<balises>(?:\s*<!--[^>]*-->)*)$/u
+const DU_COMPENDIUM = /^Table : (?<fiche>[a-zA-Z]+\/[a-zA-Z0-9-]+)(?<balises>(?:\s*<!--[^>]*-->)*)$/
 const BALISE = /<!-- (?:(id|remplace|jet): ([a-z0-9 -]+)|([45]e|4e et 5e)) -->/g
 
 const coeurDe = (sigle) => livreDuSigle(sigle)?.coeur ?? null
@@ -88,7 +88,7 @@ export function chapitreDe(md, ou, lecteur) {
     if (table && morceau.startsWith('|')) throw new Error(`${lieu} : une table suit une autre sans ses réfs`)
     if (morceau.startsWith('|')) { table = rangeesDe(morceau.split('\n')); continue }
     const duCompendium = DU_COMPENDIUM.exec(morceau)?.groups
-    if (duCompendium) { la.passages.push({ fiche: duCompendium.fiche, liste: duCompendium.liste, ...balisesDe(duCompendium.balises, lieu) }); continue }
+    if (duCompendium) { la.passages.push({ fiche: duCompendium.fiche, ...balisesDe(duCompendium.balises, lieu) }); continue }
     const duLivre = TABLE_DU_LIVRE.exec(morceau)
     if (duLivre) { la.passages.push({ rangees: tableDuLivre(duLivre.groups.ref, lecteur), refs: duLivre.groups.ref, ...balisesDe(duLivre.groups.balises, lieu) }); continue }
     if (morceau.includes('\n')) throw new Error(`${lieu} : une ligne vide sépare deux passages, « ${morceau.split('\n')[1].slice(0, 80)} »`)
@@ -109,9 +109,7 @@ const GENRES = { texte: 0, puce: 1, etape: 2 }
 /** Un passage pour la page : `h` par édition, `g` son genre, `s` une étape qui en suit une autre, `l` son supplément, `x` ce qu'il remplace, `p` ses pages. */
 function passageDePage(passage, ou, phrase, lecteur) {
   const marques = { ...(passage.id && { id: passage.id }), ...(passage.remplace && { x: passage.remplace }) }
-  if (passage.fiche || passage.liste) {
-    return { ...(passage.fiche ? { t: passage.fiche } : { v: passage.liste }), ...marques, ...(passage.seulement && { e: Number.parseInt(passage.seulement[0], 10) }) }
-  }
+  if (passage.fiche) return { t: passage.fiche, ...marques, ...(passage.seulement && { e: Number.parseInt(passage.seulement[0], 10) }) }
   const { editions, livre, en4e, pages } = provenance(passage, ou, lecteur)
   const html = (edition) => {
     const converti = edition === '5e' && en4e
@@ -126,9 +124,6 @@ function passageDePage(passage, ou, phrase, lecteur) {
   }
 }
 
-/** Un passage de supplément, ou un renvoi à une liste : il se lit après les livres de base des deux éditions. */
-const estAjout = (p) => Boolean(p.l || p.v)
-
 /** Le chapitre d'un sujet : les parties « Règle » de ses fiches, réunies sous le même titre, puis sous la même rubrique.
  *  @param {{ id: string, regle: string }[]} sections @param {Phrase} phrase @param {Lecteur} lecteur */
 export function blocsDuSujet(sections, phrase, lecteur) {
@@ -142,7 +137,7 @@ export function blocsDuSujet(sections, phrase, lecteur) {
       const neufs = passages.map((p, i) => passageDePage(p, `${id} › ${titre} › ${i + 1}`, phrase, lecteur))
       const autreEdition = !id.startsWith(derniere.get(titre) ?? id)
       derniere.set(titre, id.split('/')[0])
-      partie.r.splice(autreEdition && !estAjout(neufs[0]) ? partie.r.findLastIndex((p) => !estAjout(p)) + 1 : partie.r.length, 0, ...neufs)
+      partie.r.splice(autreEdition && !neufs[0].l ? partie.r.findLastIndex((p) => !p.l) + 1 : partie.r.length, 0, ...neufs)
     }
   }
   const blocs = [...Map.groupBy(parTitre.values(), ({ g }) => g).values()].flat()

@@ -2,9 +2,7 @@
   {
     "titre": "Le personnage",
     "listes": [
-      "Carrières",
-      "Compétences",
-      "Talents"
+      "Carrières"
     ],
     "sujets": [
       {
@@ -83,35 +81,51 @@
         }
       },
       {
-        "titre": "Caractéristiques, Compétences et Talents",
+        "titre": "Caractéristiques",
         "sections": [
           "4e/caracteristiques#les-10-caractéristiques",
           "4e/caracteristiques#bonus-de-caractéristique",
+          "5e/competences#characteristics--les-dix-et-leur-bonus"
+        ],
+        "dites": [
+          "4e/caracteristiques#tableau-des-attributs",
+          "4e/caracteristiques#statistiques-dérivées--blessures",
+          "4e/caracteristiques#statistiques-dérivées--mouvement"
+        ]
+      },
+      {
+        "titre": "Compétences",
+        "sections": [
           "4e/competences#mécanique-fondamentale--niveau-de-compétence",
           "4e/competences#compétences-de-base-vs-avancées",
           "4e/competences#compétences-groupées-et-spécialisations",
           "4e/competences#règle-optionnelle--caractéristique-alternative",
-          "4e/competences#table-des-compétences--caractéristique-et-type",
           "4e/competences#spécialisations--inventaire-complet-par-compétence",
           "4e/competences#descriptions-individuelles-des-compétences",
-          "4e/talents#gagner-un-talent",
-          "5e/competences#characteristics--les-dix-et-leur-bonus",
           "5e/competences#skills--valeur-base-avancées-et-spécialisations",
-          "5e/competences#complete-skill-list--caractéristique-et-spécialisations",
-          "5e/competences#talents--les-gagner-et-les-prendre-plusieurs-fois"
+          "5e/competences#complete-skill-list--caractéristique-et-spécialisations"
         ],
         "dites": [
           "4e/competences#compétences-de-base--liste-complète",
           "4e/competences#compétences-avancées--liste-complète",
-          "4e/caracteristiques#tableau-des-attributs",
-          "4e/caracteristiques#statistiques-dérivées--blessures",
-          "4e/caracteristiques#statistiques-dérivées--mouvement",
+          "4e/competences#table-des-compétences--caractéristique-et-type"
+        ],
+        "liste": "Toutes les Compétences"
+      },
+      {
+        "titre": "Talents",
+        "sections": [
+          "4e/talents#gagner-un-talent",
+          "5e/competences#talents--les-gagner-et-les-prendre-plusieurs-fois"
+        ],
+        "dites": [
           "4e/talents#section-a-----ldb-talents-livre-de-base",
           "4e/talents#section-b-----talents-des-extensions",
           "4e/talents#section-c-----refs-ldb-dans-talenteffectsts",
           "4e/talents#section-e-----voir-aussi",
           "4e/talents#section-f-----implémente"
-        ]
+        ],
+        "liste": "Tous les Talents"
       },
       {
         "titre": "Progresser",
@@ -885,8 +899,7 @@
   {
     "titre": "La magie",
     "listes": [
-      "Sorts",
-      "Domaines de magie"
+      "Sorts"
     ],
     "sujets": [
       {
@@ -1180,7 +1193,8 @@
           "4e/religion#cultes--structure-générale-renvoi",
           "5e/religion#blessings-by-cult--table",
           "4e/combat#aa--miracles-martiaux-myrmidia"
-        ]
+        ],
+        "liste": "Tous les autres dieux"
       },
       {
         "titre": "Dons de Khaine",
@@ -1681,7 +1695,8 @@
         "titre": "Commerce maritime",
         "sections": [
           "4e/deplacement#commerce-maritime-mdg"
-        ]
+        ],
+        "liste": "Ports et marchandises"
       }
     ]
   },

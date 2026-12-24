@@ -126,18 +126,19 @@ test('la page ne porte aucune balise ouverte par ses données', () => {
   assert.doesNotMatch(pageDuGuide('__DONNEES__', { chapitres: [['</script>', [], []]], listes: [], jour: '2026-01-01' }), /</)
 })
 
-test('les livres de base se lisent avant les suppléments et le renvoi à une liste, qui doit exister', () => {
-  const chapitre = blocsLus([section('A. (LDB 14 l.179)\n\nB. (AA 09 l.34)\n\nListe : Carrières'), section('C. (CRB 036 l.239)', '5e/x#y')], telle)
-  assert.deepEqual(chapitre[0].r.map((r) => r.v ?? r.h[5] ?? r.h[4]), ['A.', 'C.', 'B.', 'Carrières'])
-  assert.throws(() => pageDuGuide('', { chapitres: [['A', [['B', chapitre, []]], []]], listes: [], jour: '' }), /absente du catalogue.*Carrières/)
+test('les livres de base se lisent avant les suppléments', () => {
+  const chapitre = blocsLus([section('A. (LDB 14 l.179)\n\nB. (AA 09 l.34)'), section('C. (CRB 036 l.239)', '5e/x#y')], telle)
+  assert.deepEqual(chapitre[0].r.map((r) => r.h[5] ?? r.h[4]), ['A.', 'C.', 'B.'])
 })
 
 test('chaque chose n’a qu’une place', () => {
   const refus = (chapitres, listes, motif) => assert.throws(() => pageDuGuide('', { chapitres, listes, jour: '' }), motif)
   const dieux = ['Dieux', 'Dieu', [], false], lue = ['États', 'État', [], true]
-  const ouvre = ['Tous', [['Morr', [{ t: 'Tous', r: [{ v: 'Dieux', h: {} }] }], []]], []]
+  const ouvre = ['Tous', [['Morr', [], [], 'Dieux']], []]
   pageDuGuide('', { chapitres: [['Les prières', [], ['Dieux']], ['Les États', [], []]], listes: [dieux, lue], jour: '' })
+  pageDuGuide('', { chapitres: [ouvre], listes: [dieux], jour: '' })
   refus([['Les prières', [], []]], [dieux], /que rien n’ouvre, Dieux/)
+  refus([ouvre], [], /absente du catalogue.*Dieux/)
   refus([['Les prières', [], ['États']]], [lue], /déjà lue, États/)
   refus([ouvre, ['Les prières', [], ['Dieux']]], [dieux], /ouverte deux fois, Dieux/)
   refus([['Les Races', [], []], ['Le personnage', [['Races', [], []]], []]], [], /même nom, Les Races/)

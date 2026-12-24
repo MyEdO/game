@@ -16,7 +16,7 @@ const DE_L_ATELIER = new Set(REGISTRE_LIVRES.filter((b) => b.sansFolio).map((b) 
 const EN_VO = new Set(REGISTRE_LIVRES.filter((b) => b.language === 'VO').map((b) => b.abbr))
 
 /** Ce que l'écran du jeu montre pour lui-même. */
-const META_DU_JEU = new Set(['Type', 'Classe', 'Règle requise', 'Origine VO', 'Tours (maison)', 'Aide à la chasse', 'Niveau max'])
+const META_DU_JEU = new Set(['Type', 'Classe', 'Règle requise', 'Origine VO', 'Tours (maison)', 'Aide à la chasse', 'Niveau max', 'Post-incantation'])
 /** Une section qui redit en mécanique ce que la prose dit déjà. */
 const REDITE_DE_LA_PROSE = /^(Effets?\b|Modificateurs? |Si le jet|Coup à l|Conséquence|Dégâts|Test imbriqué|Riders|Cycle|Issues par|Tests? |Règle$|Valeurs chiffrées|Dépenses|Traumatismes engendrés$)|(?:si le jet échoue|quoi que donne le jet)$/
 
@@ -29,7 +29,7 @@ const REPLIEES = new Set(['Carrières accessibles', 'Âge, taille & apparence'])
 
 const cleDe = (categorie, id) => `${categorie}/${id}`
 /** Un texte sans ses renvois de livre ni la note de l'atelier. */
-const nu = (texte) => texte.replace(/ — arbitrage maison.*/s, '').replace(/\s*\((?:5e|AA|ADE ?\w*|EDOC|VDM|MDG|LDB|CRB|Lustrie)[^)]*\)/g, '').trim()
+export const nu = (texte) => texte.replace(/ — arbitrage maison.*/s, '').replace(/\s*\((?:5e|AA|ADE ?\w*|EDOC|VDM|MDG|LDB|CRB|Lustrie)[^)]*\)/g, '').trim()
 
 function rangeeHtml(r, lien, dire) {
   if (r.t === 'ref') return `${lien(r)}${r.badge ? ` <b>${echappe(r.badge)}</b>` : ''}`
@@ -130,7 +130,7 @@ function blessuresDe(e, corps) {
 export const plat = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
 /** Les entrées d'une catégorie qui valent sous une édition : le livre de base de l'autre édition cède à son jumeau, ou se tait en 4e. */
-function entreesDe(compendium, categorie, edition) {
+export function entreesDe(compendium, categorie, edition) {
   const toutes = (compendium[edition][categorie] ?? []).filter((e) => !(edition === '4e' && e.source?.book === AUTRE_COEUR['4e']) && !DE_L_ATELIER.has(e.source?.book))
   const duCoeur = new Set(toutes.filter((e) => e.source?.book === COEURS[edition]).map((e) => plat(e.label)))
   return toutes.filter((e) => e.source?.book !== AUTRE_COEUR[edition] || !duCoeur.has(plat(e.label)))

@@ -15,7 +15,7 @@ function laRegleDe(parId, ou) {
   return voulue === undefined ? section : { ...section, regle: rubriquesDe(section.regle).filter(([rubrique]) => rubrique === voulue).map(([, partie]) => partie).join('') }
 }
 
-/** Les chapitres de la page, `[titre, sujets, ses listes du catalogue]`, chaque sujet en `[titre, ses parties « Règle », ses renvois]`. `dites`
+/** Les chapitres de la page, `[titre, sujets, ses listes du catalogue]`, chaque sujet en `[titre, ses parties « Règle », ses renvois, la liste du catalogue qui le finit]`. `dites`
  *  nomme les sections que le chapitre du sujet dit déjà : la page ne les répète pas. `renvois` ouvre, sous une rubrique du sujet, un autre
  *  sujet ou une de ses parties, `{ rubrique: { nom: 'Sujet~Partie' } }`. Une section qui parle de plusieurs sujets se range par rubrique,
  *  `4e/x#section~Rubrique`. Toute section de règle de l'Atlas y est rangée ou dite, et toutes ses rubriques avec elle. Le `lecteur` donne les
@@ -38,6 +38,7 @@ export function chapitresDe(sections, sommaire, lecteur) {
       sujet.titre,
       blocsDuSujet(sujet.sections.map((ou) => laRegleDe(parId, ou)), phrase, lecteur),
       Object.entries(sujet.renvois ?? {}).map(([rubrique, siens]) => [rubrique, Object.entries(siens).map(([nom, ou]) => [nom, ...ou.split('~')])]),
+      ...(sujet.liste ? [sujet.liste] : []),
     ]),
     listes,
   ])
@@ -50,10 +51,10 @@ export function chapitresDe(sections, sommaire, lecteur) {
 
 const sansArticle = (titre) => plat(titre).replace(/^(?:les?|la) |^l['’]/, '')
 /** Chaque chose n'a qu'une place : un nom pour un chapitre, un sujet ou une liste ; une liste sous un seul chapitre, ou ouverte par un seul
- *  sujet, « Liste : … », ou « lue », quand les sujets disent déjà ses fiches. */
-function refuserLesDoublons(chapitres, listes, cites) {
+ *  sujet, ou « lue », quand les sujets disent déjà ses fiches. */
+function refuserLesDoublons(chapitres, listes) {
   const refuser = (noms, motif) => { if (noms.length) throw new Error(`${motif}, ${noms.join(', ')}`) }
-  const ouvertes = [...chapitres.flatMap(([, , siennes]) => siennes), ...cites]
+  const ouvertes = chapitres.flatMap(([, sujets, siennes]) => [...siennes, ...sujets.flatMap(([, , , liste]) => liste ?? [])])
   refuser(ouvertes.filter((titre) => !listes.some((l) => l[0] === titre && !l[3])), 'une liste ouverte est absente du catalogue ou déjà lue')
   refuser(listes.filter(([titre, , , lue]) => !lue && !ouvertes.includes(titre)).map(([titre]) => titre), 'catalogue.json : une liste que rien n’ouvre')
   const deux = (vus) => [...Map.groupBy(vus, sansArticle).values()].filter((n) => n.length > 1).map(([titre]) => titre)
@@ -68,7 +69,7 @@ export function pageDuGuide(squelette, { chapitres, listes, jour }) {
   const connues = new Set(fiches.map(([id]) => id))
   const absentes = passages.flatMap(({ t }) => (t && !connues.has(t) ? [t] : []))
   if (absentes.length) throw new Error(`un chapitre cite une table absente du Compendium, ${absentes.join(', ')}`)
-  refuserLesDoublons(chapitres, listes, passages.flatMap(({ v }) => (v ? [v] : [])))
+  refuserLesDoublons(chapitres, listes)
   const sigles = new Set([...passages.map(({ l }) => l), ...fiches.map(([, , , livre]) => livre)].filter(Boolean))
   const noms = tableTotale([...sigles], (sigle) => REGISTRE_LIVRES.find((b) => b.abbr === sigle)?.label ?? sigle)
   const donnees = JSON.stringify({ chapitres, listes, noms, jour }).replaceAll('<', '\\u003c').replace(/ (?=[:;?!»%])|(?<=«) |(?<=\d) (?=\d{3}\b|(?:CO|DR|pistoles?|sous|mètres?)\b)|(?<=\b(?:Bronze|Argent|Or)) (?=\d)/g, '\u00a0').replace(/(?<=[\s(])–(?=\d)/g, '−')

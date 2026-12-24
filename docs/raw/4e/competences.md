@@ -168,27 +168,6 @@ Soin aux animaux, Voile**
 
 ## Table des Compétences — Caractéristique et type
 
-### Règle
-
-#### La liste › Par Caractéristique
-
-| | Compétences de Base | Compétences Avancées |
-|---|---|---|
-| CC | *Corps à corps* | |
-| CT | | *Projectiles* |
-| F | *Escalade*, *Intimidation*, *Ramer* | *Natation* |
-| E | *Résistance*, *Résistance à l'alcool* | |
-| I | *Intuition*, *Orientation*, *Perception* | *Pistage* |
-| Ag | *Athlétisme*, *Chevaucher*, *Conduite d'attelage*, *Discrétion*, *Esquive* | *Représentation*, *Voile* |
-| Dex | *Art* | *Crochetage*, *Escamotage*, *Métier*, *Musicien*, *Piégeage* |
-| Int | *Pari*, *Survie en extérieur* | *Dressage*, *Évaluation*, *Guérison*, *Langue*, *Recherche*, *Savoir*, *Signes secrets*, *Soin aux animaux* |
-| FM | *Calme*, *Emprise sur les animaux* | *Focalisation* |
-| Soc | *Charme*, *Commandement*, *Divertissement*, *Marchandage*, *Ragot*, *Subornation* | *Prière* |
-
-(LDB 09 l.52-56, LDB 09 l.64-573)
-
-### Preuves
-
 | Compétence | Carac. | Type | Groupée |
 |---|---|---|---|
 | Art | Dex | Base | Oui |
@@ -250,7 +229,7 @@ Soin aux animaux, Voile**
 
 ### Règle
 
-#### La liste › Les Spécialisations du livre
+#### Compétences › Les Spécialisations du livre
 
 | Compétence | Spécialisations |
 |---|---|
@@ -272,7 +251,7 @@ Soin aux animaux, Voile**
 
 (LDB 09 l.72, LDB 09 l.118, LDB 09 l.160, LDB 09 l.185, LDB 09 l.198, LDB 09 l.211, LDB 09 l.252, LDB 09 l.302, LDB 09 l.364, LDB 09 l.370, LDB 09 l.428, LDB 09 l.465, LDB 09 l.495, LDB 09 l.504, LDB 09 l.573)
 
-#### La liste › Les langues
+#### Compétences › Les langues
 
 | Langue | Qui la parle |
 |---|---|

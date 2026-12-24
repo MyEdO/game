@@ -845,7 +845,7 @@ Les dix cultes siégeant au Grand Conclave : Manann, Morr, Myrmidia, Ranald, Rhy
 
 **Pénitences :** passer du temps seul dans la nature. La punition la plus dure est l'exil définitif. (ADE3 51 l.5, ADE3 51 l.7)
 
-#### Dieux des autres peuples › La Déesse-Araignée des gobelins
+#### Dieux des autres peuples › Déesse-Araignée, déesse des gobelins
 
 **Bénédictions :** *Bataille*, *Chance*, *Courage*, *Grâce*, *La Chasse*, *Sauvagerie*. (ZI 01 l.171)
 
@@ -906,10 +906,6 @@ Les dix cultes siégeant au Grand Conclave : Manann, Morr, Myrmidia, Ranald, Rhy
 - **Halflings :** pas de clergé ni de temples. Un ancien du village apaise le dieu au nom de tous. (LDB 38 l.9)
 
 **Les prêtres elfes de Mathlann**, dieu de la mer, ont deux Miracles : *Manteau de Mathlann*, *Poumons d’eau*. (Lustria 35 l.103)
-
-#### Tous les dieux › Dieu par dieu
-
-Liste : Dieux
 
 ### Preuves
 

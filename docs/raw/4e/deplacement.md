@@ -3057,10 +3057,6 @@ Activité de réparation/usure, de préférence au port. En mer : **–20** supp
 
 (MDG 15 l.404-418)
 
-#### Marchandises › Ce que vend et cherche chaque port
-
-Liste : Ports et marchandises
-
 ### Preuves
 
 Deux actes : **acheter** une cargaison, la **vendre** ailleurs. Chaque port a une **Production**, un **Surplus** (toujours produit) et une **Demande** (toujours acheté).
