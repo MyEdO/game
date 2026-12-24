@@ -113,7 +113,7 @@ import {
 } from './combatManeuvers';
 import { bus, EVT } from './bus';
 import { campSpend, rendreLAttaqueAchetee } from './combat/advantagePool';
-import { vientDeFace } from './planDeNavire';
+import { provenanceDuCoup } from './planDeNavire';
 import { ACROBATIES, testeDuDesengagement } from './combat/desengagement';
 import { sceneMetresPerTile } from '../geometry/grid';
 import {
@@ -259,7 +259,7 @@ import type { EntreeDuJournal } from '../engine/journal';
 export function rederiveAttack(resolveTrapping: TrappingResolver, s: Pick<Jeu, 'scene' | 'battle' | 'facing'>, attacker: Combatant, target: Combatant, p: PendingAttack, atk2: TestResult, cat: Catalogue): AttackResult {
   const { scene } = s;
   const combatants = s.battle?.combatants;
-  const deFace = vientDeFace(s, attacker, target);
+  const provenance = provenanceDuCoup(s, attacker, target);
   // L'arme FIGÉE au jet prime : `Combatant.weapons` ne porte que le loadout ACTIF, donc un uid seul
   // peut être introuvable et rendre la main à l'auto-choix (un tir au contact redeviendrait une frappe).
   const weapon = p.weapon ?? firedWeapon(resolveTrapping, scene, attacker, target, p.weaponUid, combatants, p.harpoonRopeCut, undefined, cat);
@@ -286,11 +286,11 @@ export function rederiveAttack(resolveTrapping: TrappingResolver, s: Pick<Jeu, '
     const sub = dd.substituteSkillId ? { base: dd.base, label: dd.label, skillId: dd.substituteSkillId } : undefined;
     const binome = combatants ? bouclierDuBinomeEnDefense(scene, combatants, target, cat) : undefined;
     return weapon.type === 'distance'
-      ? finishRanged(resolveTrapping, attacker, target, weapon, atk2, def, mode, { fige: r.critLocation, deFace, emplacement: p.emplacement }, p.distanceTiles, p.location ?? undefined, [], r.parryWeapon, p.defenseEnv, sceneMetresPerTile(scene), compo, p.withhold, binome, cat)
-      : finishMelee(attacker, target, weapon, atk2, def, mode, { fige: r.critLocation, emplacement: p.emplacement }, p.location ?? undefined, [], p.defenseEnv, dmgProxy, r.parryWeapon, p.withhold, sub, compo, binome, cat);
+      ? finishRanged(resolveTrapping, attacker, target, weapon, atk2, def, mode, { fige: r.critLocation, ...provenance, emplacement: p.emplacement }, p.distanceTiles, p.location ?? undefined, [], r.parryWeapon, p.defenseEnv, sceneMetresPerTile(scene), compo, p.withhold, binome, cat)
+      : finishMelee(attacker, target, weapon, atk2, def, mode, { fige: r.critLocation, ...provenance, emplacement: p.emplacement }, p.location ?? undefined, [], p.defenseEnv, dmgProxy, r.parryWeapon, p.withhold, sub, compo, binome, cat);
   }
   return rederivePassiveAttack(attacker, target, weapon, atk2, weapon.type === 'distance' ? 'distance' : 'melee',
-    { fige: r.critLocation, deFace, emplacement: p.emplacement, catalogue: cat }, p.location ?? undefined, p.withhold, compo, dmgProxy);
+    { fige: r.critLocation, ...provenance, emplacement: p.emplacement, catalogue: cat }, p.location ?? undefined, p.withhold, compo, dmgProxy);
 }
 
 /** Arme avec laquelle cette Défense pare : la DÉCLARÉE (réglage `defense.armeDeParade`), sinon la main principale (`defaultParryWeapon`). Lue par le jet et par sa fenêtre,
@@ -311,7 +311,7 @@ function finishDefenseResult(s: Pick<Jeu, 'scene' | 'battle' | 'facing' | 'campa
   const parry = parryWeaponOf(defender, p, cat);
   const atk = forcedOpposedAtk(p, def);
   // LDB 18 l.53 ; AA 07 l.32 ; ADE3 27 l.15
-  const tirage = { fige: p.result?.critLocation ?? p.critLocation, deFace: vientDeFace(s, attacker, defender) };
+  const tirage = { fige: p.result?.critLocation ?? p.critLocation, ...provenanceDuCoup(s, attacker, defender) };
   // La Difficulté de l'attaque a été FIGÉE à l'ouverture de la fenêtre (`atkCompo`) : le jet est
   // antérieur, et son contexte (flanc/dos notamment) ne voyage pas jusqu'ici.
   return p.weapon.type === 'distance'
@@ -324,7 +324,7 @@ function finishDefenseResult(s: Pick<Jeu, 'scene' | 'battle' | 'facing' | 'campa
 export function coupSansOpposition(s: Pick<Jeu, 'scene' | 'battle' | 'facing' | 'campaignNarratif'> & Partial<CatalogueDeLaPartie>, attacker: Combatant, defender: Combatant, p: PendingDefense): AttackResult {
   const cat = catalogueDu(s);
   const portee = p.weapon.type === 'distance' ? porteeDuCoup(s, attacker, defender, p, p.weapon, cat) : 'melee';
-  return attaqueSansOpposition(attacker, defender, p.weapon, p.atk, portee, { fige: p.critLocation, deFace: vientDeFace(s, attacker, defender), catalogue: cat }, p.location ?? undefined, !!p.withhold, p.atkCompo, p.dmgProxy);
+  return attaqueSansOpposition(attacker, defender, p.weapon, p.atk, portee, { fige: p.critLocation, ...provenanceDuCoup(s, attacker, defender), catalogue: cat }, p.location ?? undefined, !!p.withhold, p.atkCompo, p.dmgProxy);
 }
 
 /** La portée du tir de `attaquant` sur `cible` à l'arme `arme`, à la distance figée par `p`. CRB 036 l.183 */

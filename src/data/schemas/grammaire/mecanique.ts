@@ -1399,6 +1399,10 @@ const DECLARATIONS_D_OPS = {
   }), { op: { label: "opération"  }, resource: { label: "ressource" }, amount: { label: "points" }, perSL: { label: "par DR" }, temporary: { label: "le temps du Sort" } }),
   sbBonus: nommerChamps(z.strictObject({ op: z.literal('sbBonus'), amount: z.number() }), { op: { label: "opération"  }, amount: { label: "Bonus de Force (±)" } }),
   moveScale: nommerChamps(z.strictObject({ op: z.literal('moveScale'), num: z.number().min(0), den: z.number().min(1), durationRounds: formulaSchema.optional() }), { op: { label: "opération"  }, num: { label: "numérateur" }, den: { label: "dénominateur" }, durationRounds: { label: 'durée en Rounds', texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }),
+  /** EER 014 l.66 */
+  fuiteDeCargaison: nommerChamps(z.strictObject({ op: z.literal('fuiteDeCargaison'), encParRound: z.number().int().min(1) }), { op: { label: "opération" }, encParRound: { label: "Encombrement perdu par Round" } }),
+  /** EER 014 l.103 */
+  plafondDeVol: nommerChamps(z.strictObject({ op: z.literal('plafondDeVol'), num: z.number().min(1), den: z.number().min(1) }), { op: { label: "opération" }, num: { label: "numérateur de la part ôtée" }, den: { label: "dénominateur de la part ôtée" } }),
   maxWeaponHands: nommerChamps(z.strictObject({ op: z.literal('maxWeaponHands'), hands: z.number().min(0), membreInutilisable: enumNomme({ main: 'Main', bras: 'Bras' }).optional(), durationRounds: formulaSchema.optional() }), { op: { label: "opération"  }, membreInutilisable: { label: 'membre inutilisable' }, hands: { label: "mains" }, durationRounds: { label: 'durée en Rounds', texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }),
   moveMod: modDeMouvementExecuteSchema,
   grantNaturalWeapon: nommerChamps(z.strictObject({
@@ -4937,6 +4941,8 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   light: 'Émettre de la lumière (rayon)',
   skillMod: 'Modif. d’une Compétence',
   moveScale: 'Échelle de Mouvement (×n/d)',
+  fuiteDeCargaison: 'Cargaison perdue à chaque Round',
+  plafondDeVol: 'Part ôtée à l’altitude maximum',
   moveMod: 'Modif. de Mouvement (±N)',
   maxWeaponHands: 'Plafond de mains d’arme',
   disarm: 'Lâcher l’objet tenu (main)',

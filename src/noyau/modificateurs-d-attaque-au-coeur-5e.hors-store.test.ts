@@ -166,7 +166,7 @@ describe('la table des modificateurs d’attaque au tir, au cœur 5e (CRB 036 l.
   });
 
   it('les lignes de DR font le jet : la cible du d100 ne bouge pas, son DR en reçoit la somme (CRB 024 l.58-75)', () => {
-    const jet = (cases: number) => resolveRanged(objet(CAT_5E), mk('t', 5), mk('c', 5 + cases), ARC, desEnSuite([24, 50], { boucle: true }), cases, undefined, undefined, undefined, 2, false, undefined, 24, false, CAT_5E).attackerDetail!;
+    const jet = (cases: number) => resolveRanged(objet(CAT_5E), mk('t', 5), mk('c', 5 + cases), ARC, desEnSuite([24, 50], { boucle: true }), cases, undefined, undefined, undefined, 2, false, undefined, 24, { deFace: false }, CAT_5E).attackerDetail!;
     const [courte, moyenne] = [jet(10), jet(40)];
     expect(courte.modsDR, 'le jet porte la composition de l’attaque').toEqual(composeAttack(attaque(mk('t', 5), mk('c', 15), ARC), CAT_5E).modsDR);
     expect(courte.modsDR?.map((l) => l.dr)).toEqual([1]);
@@ -176,7 +176,7 @@ describe('la table des modificateurs d’attaque au tir, au cœur 5e (CRB 036 l.
 
   it('le DR fait la réussite : au tir passif, « échec −1 DR » manque et « réussite +2 DR » touche ; l’attaque figée se lit pareil (CRB 024 l.58-75 ; CRB 036 l.158, l.160)', () => {
     const tir = (tireur: Combatant, cases: number, d: number) =>
-      resolveRanged(objet(CAT_5E), tireur, mk('c', 5 + cases), ARC, desEnSuite([d, 50], { boucle: true }), cases, undefined, undefined, undefined, 2, false, undefined, d, false, CAT_5E);
+      resolveRanged(objet(CAT_5E), tireur, mk('c', 5 + cases), ARC, desEnSuite([d, 50], { boucle: true }), cases, undefined, undefined, undefined, 2, false, undefined, d, { deFace: false }, CAT_5E);
     const longue = tir(mk('t', 5), 80, 40);
     expect([longue.attackerDetail?.success, longue.attackerDetail?.sl, longue.hit], 'Longue, 40 sur 40').toEqual([false, -1, false]);
     const viseeCourte = tir(mk('t', 5, { aiming: true }), 10, 45);

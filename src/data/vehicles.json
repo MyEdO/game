@@ -5002,7 +5002,7 @@
         "quote": "the engine is primed with enough coal to last eight hours"
       }
     ],
-    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Taille : Énorme ; DPG 28 l.23 dit « Enormous or Monstrous » sans les répartir. #7421",
+    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Taille : Énorme ; DPG 28 l.23 dit « Enormous or Monstrous » sans les répartir. Altitude maximum : 1500 pieds, DPG 29 l.66 dit seulement que le ballon de guerre vole bien plus haut. #7421",
     "purchase": {
       "price": {
         "gold": 250,
@@ -5034,6 +5034,7 @@
         }
       }
     ],
+    "plafond": 1500,
     "stations": [
       {
         "station": {
@@ -5069,7 +5070,7 @@
       "page": 108,
       "note": "DPG 29 l.32"
     },
-    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Son autonomie est celle du gyrocoptère, DPG 29 l.52. Taille : Énorme ; DPG 28 l.23 dit « Enormous or Monstrous » sans les répartir. #7421",
+    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Son autonomie est celle du gyrocoptère, DPG 29 l.52. Taille : Énorme ; DPG 28 l.23 dit « Enormous or Monstrous » sans les répartir. Altitude maximum : 1500 pieds, celle du gyrocoptère. #7421",
     "purchase": {
       "price": {
         "gold": 350,
@@ -5101,6 +5102,7 @@
         }
       }
     ],
+    "plafond": 1500,
     "stations": [
       {
         "station": {
@@ -5143,7 +5145,7 @@
         "quote": "carries coal for a week's travel"
       }
     ],
-    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Aux ailettes seules, il avance à 1. Taille : Énorme ; DPG 28 l.23 dit « Enormous or Monstrous » sans les répartir. #7421",
+    "maison": "DPG 29 l.29-36 n’imprime aucune manœuvrabilité : 0. Aux ailettes seules, il avance à 1. Taille : Énorme ; DPG 28 l.23 dit « Enormous or Monstrous » sans les répartir. Altitude maximum : 6000 pieds, DPG 29 l.66 dit seulement qu’il vole bien plus haut que les gyrocoptères. #7421",
     "purchase": {
       "price": {
         "gold": 800,
@@ -5179,6 +5181,7 @@
         "crew": 2
       }
     ],
+    "plafond": 6000,
     "stations": [
       {
         "station": {
@@ -5255,6 +5258,7 @@
         "crew": 2
       }
     ],
+    "plafond": 2000,
     "stations": [
       {
         "station": {
@@ -5345,6 +5349,7 @@
         "crew": 3
       }
     ],
+    "plafond": 2000,
     "stations": [
       {
         "station": {
@@ -5428,6 +5433,7 @@
         "crew": 10
       }
     ],
+    "plafond": 2000,
     "stations": [
       {
         "station": {

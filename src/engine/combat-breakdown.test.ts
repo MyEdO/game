@@ -100,7 +100,7 @@ it.each(['melee', 'distance'] as const)('localise un coup défendu (%s) sur la t
   });
   const jouer = (sous: typeof cat) => (genre === 'melee'
     ? resolveMelee(mk({ id: 'a' }), mk({ id: 'c' }), sword, desEnSuite([24, 96], { boucle: true }), { defense: 'parade' }, sous)
-    : resolveRanged(objetDuTest, mk({ id: 'a' }), mk({ id: 'c' }), bow, desEnSuite([24, 96], { boucle: true }), 2, undefined, undefined, { mode: 'esquive' }, 2, undefined, undefined, undefined, false, sous));
+    : resolveRanged(objetDuTest, mk({ id: 'a' }), mk({ id: 'c' }), bow, desEnSuite([24, 96], { boucle: true }), 2, undefined, undefined, { mode: 'esquive' }, 2, undefined, undefined, undefined, { deFace: false }, sous));
   const touche = jouer(toutALaTete);
   expect(touche.defenderDetail, 'le coup est défendu').toBeDefined();
   expect(touche.location).toBe('tete');
@@ -281,7 +281,7 @@ describe('AttackResult — détail des jets (breakdown) pour la modale', () => {
   });
 
   it('distance : détaille l’attaquant, pas de défenseur (non opposé)', () => {
-    const res = resolveRanged(objetDuTest, mk({ label: 'Tir' }), mk({ label: 'Cible' }), bow, makeRNG(3), undefined, undefined, undefined, undefined, 2, undefined, undefined, undefined, false, cat);
+    const res = resolveRanged(objetDuTest, mk({ label: 'Tir' }), mk({ label: 'Cible' }), bow, makeRNG(3), undefined, undefined, undefined, undefined, 2, undefined, undefined, undefined, { deFace: false }, cat);
     expect(res.attackerDetail!.label).toBe('Projectiles');
     expect(res.defenderDetail).toBeUndefined();
   });
@@ -403,7 +403,7 @@ describe('Bandes de portée : cible en vol, tireur au sol (LDB 85 l.437)', () =>
   it('le modificateur du jet et le tir hors de portée suivent le cran', () => {
     const lignes = (altitude?: number) => attackModifiers(mk(), mk({ altitude }), { ...bow, range: 60 }, { kind: 'distance', distanceTiles: 28, metresPerTile: 2, env: [], resolveTrapping: () => undefined }, cat).mods;
     expect(lignes(90)).not.toEqual(lignes());
-    const tir = (altitude?: number) => resolveRanged(() => undefined, mk(), mk({ altitude }), { ...bow, range: 60 }, makeRNG(1), 80, undefined, undefined, undefined, 2, false, undefined, 1, false, cat).issue?.id;
+    const tir = (altitude?: number) => resolveRanged(() => undefined, mk(), mk({ altitude }), { ...bow, range: 60 }, makeRNG(1), 80, undefined, undefined, undefined, 2, false, undefined, 1, { deFace: false }, cat).issue?.id;
     expect([tir(90), tir() === 'horsDePortee']).toEqual(['horsDePortee', false]);
   });
 });
@@ -514,7 +514,7 @@ describe('TIR + Chance : la re-dérivation dit la MÊME Difficulté que la réso
       const a = mk({ id: 'a', weapons: [bow] });
       const repli = REDERIVATIONS.recomposees; // aucune re-composition ne doit s'ajouter (#1153 L4, R5)
       const c = mk({ id: 'c' });
-      const origine = resolveRanged(objetDuTest, a, c, bow, makeRNG(9), dist, undefined, undefined, undefined, 2, undefined, undefined, undefined, false, cat).attackerDetail!;
+      const origine = resolveRanged(objetDuTest, a, c, bow, makeRNG(9), dist, undefined, undefined, undefined, 2, undefined, undefined, undefined, { deFace: false }, cat).attackerDetail!;
       expect(origine.difficulty, 'la fixture doit VRAIMENT composer un palier').toBe(palier);
       expect(inexplique(origine)).toBe(0);
       const re = rederivePassiveAttack(a, c, bow, bumpSL(hydrateTR(origine)), 'distance', { catalogue: cat, deFace: false }, undefined, false, frozenDifficulty(origine));
@@ -570,7 +570,7 @@ describe('PIÉTINEMENT et TIR DÉVIÉ : la ligne s’explique aussi (#1153 L4)',
 
   it('tir DÉVIÉ : la cible chargée porte sa ligne nommée, jamais un `mods: []` muet', () => {
     const a = mk({ id: 'a', weapons: [bow] });
-    const origine = resolveRanged(objetDuTest, a, mk({ id: 'c' }), bow, makeRNG(9), 80, undefined, undefined, undefined, 2, undefined, undefined, undefined, false, cat).attackerDetail!; // bande Extrême (−30)
+    const origine = resolveRanged(objetDuTest, a, mk({ id: 'c' }), bow, makeRNG(9), 80, undefined, undefined, undefined, 2, undefined, undefined, undefined, { deFace: false }, cat).attackerDetail!; // bande Extrême (−30)
     // Le tir dévie vers l'allié intercalé : cible SANS le −20 du tir dans la mêlée (LDB 14 l.116).
     const d = resolveStrayRangedHit(a, mk({ id: 'x2' }), bow, evaluateTest(origine.roll, cibleDuJetDeCombat(origine.target + 20)), { catalogue: cat, deFace: false }, origine).attackerDetail!;
     expect(d.difficulty, 'même jet, même Difficulté').toBe(origine.difficulty);
@@ -606,8 +606,8 @@ describe('Re-dérivation passive = résolution passive au même dé (LDB 85 l.36
     const a = mk({ id: 'a', weapons: [w] });
     const c = cible();
     const rng = makeRNG(5);
-    let origine = resolveRanged(objetDuTest, a, c, w, rng, 10, undefined, undefined, undefined, 2, undefined, undefined, undefined, false, cat);
-    while (!origine.hit) origine = resolveRanged(objetDuTest, a, c, w, rng, 10, undefined, undefined, undefined, 2, undefined, undefined, undefined, false, cat);
+    let origine = resolveRanged(objetDuTest, a, c, w, rng, 10, undefined, undefined, undefined, 2, undefined, undefined, undefined, { deFace: false }, cat);
+    while (!origine.hit) origine = resolveRanged(objetDuTest, a, c, w, rng, 10, undefined, undefined, undefined, 2, undefined, undefined, undefined, { deFace: false }, cat);
     const re = rederivePassiveAttack(a, c, w, hydrateTR(origine.attackerDetail!), 'distance', { catalogue: cat, deFace: false }, undefined, false, frozenDifficulty(origine.attackerDetail));
     expect(re).toEqual(origine);
   });
@@ -629,8 +629,8 @@ describe('Re-dérivation passive au même dé : Charge montée, Pratique/Peu fia
       const arc: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 8 }, range: 60, qualities: [{ id: q }] };
       const a = mk({ id: 'a', weapons: [arc] });
       const rng = makeRNG(5);
-      let o = resolveRanged(objetDuTest, a, cible(), arc, rng, 10, undefined, undefined, undefined, 2, undefined, undefined, undefined, false, cat);
-      while (o.hit) o = resolveRanged(objetDuTest, a, cible(), arc, rng, 10, undefined, undefined, undefined, 2, undefined, undefined, undefined, false, cat);
+      let o = resolveRanged(objetDuTest, a, cible(), arc, rng, 10, undefined, undefined, undefined, 2, undefined, undefined, undefined, { deFace: false }, cat);
+      while (o.hit) o = resolveRanged(objetDuTest, a, cible(), arc, rng, 10, undefined, undefined, undefined, 2, undefined, undefined, undefined, { deFace: false }, cat);
       expect(o.netSL).toBe(o.attackerDetail!.sl + delta);
       const re = rederivePassiveAttack(a, cible(), arc, hydrateTR(o.attackerDetail!), 'distance', { catalogue: cat, deFace: false }, undefined, false, frozenDifficulty(o.attackerDetail));
       expect(re).toEqual(o);

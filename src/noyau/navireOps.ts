@@ -54,7 +54,10 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 
+import { encPerduParRound } from '../engine/shipCritical';
 import { ouvrirLesCritiques } from './critiqueDeNavire';
+import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
+import type { FragmentDeTables } from './tablesPosees';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { refLabel } from '../data/schemas/catalogue/libelles';
@@ -259,6 +262,23 @@ function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpABord, c
     }
   }
 }
+
+/** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
+export const TABLES = {
+  crochetsDeCombat: [{
+    /** EER 014 l.66 */
+    id: 'fuite-de-cargaison',
+    phase: 'onRoundEnd',
+    order: 22,
+    run: ({ get, set, battle, sink }) => {
+      const coque = battle.combatants.find((c) => estLeNavireDeCampagne(c, get().vessel));
+      const perdueEnc = encPerduParRound(coque?.critEntriesSuffered, get().catalogue);
+      if (!coque || !perdueEnc) return;
+      const ctx: OpsCtx = { idNeuf: get().forgerUnId, auteurId: null, label: t('codex.fiche.rangeesDeCritiqueDeCoque'), catalogue: get().catalogue };
+      for (const e of appliquerOpDuNavire(get, set, coque, { op: 'cargaison', perdueEnc }, ctx, undefined)) sink(e, coque);
+    },
+  }],
+} satisfies FragmentDeTables;
 
 type DesTombes = ReadonlyMap<string, number> | undefined;
 

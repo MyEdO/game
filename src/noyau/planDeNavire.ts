@@ -13,6 +13,7 @@
  * case que ce modèle rogne s'y tient au centre de son emprise libre (`stationsDuNavire`, #3767).
  */
 import type { Combatant, NavalTraitRef } from '../engine/types';
+import type { DerivationDeTir } from '../engine/combat';
 import type { RaisonDuRefusDePose } from '../engine/journal';
 import { aLEchelleDesPonts, estUnNavireAPonts, rectangleDesPonts, rectangleDesPontsPoses } from '../data/schemas/catalogue/poseDesPonts';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -40,6 +41,7 @@ import {
 } from './monde/scene';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { edgeKey } from './monde/facades';
+import { targetArc } from './monde/fireArc';
 import type { Pt } from './monde/path';
 import { coteDeLEmpreinte, entiteFootTiles, estCoqueTerrestrePosee, footprintN, footprintTiles, porteParLaScene } from './monde/footprint';
 import { casesTenues, isFlankOrRear } from './monde/combatGeometry';
@@ -170,10 +172,13 @@ export const seMontreParLeMonde = (scene: SceneDesNavires | null | undefined, id
 export const capEnCombat = (etat: { scene?: SceneDesNavires | null; facing?: Readonly<Record<string, Dir8>>; catalogue?: Catalogue }, id: string): Dir8 | undefined =>
   capDeLaScene(etat.scene, id, catalogueDu(etat)) ?? etat.facing?.[id];
 
-/** L'attaquant se tient-il devant sa cible, d'après le cap et la case de celle-ci ? Faux sans l'un des deux. LDB 14 l.62 */
-export function vientDeFace(etat: Parameters<typeof capEnCombat>[0], attaquant: Pick<Combatant, 'pos'>, cible: Pick<Combatant, 'id' | 'pos'>): boolean {
+/** D'où l'attaquant frappe sa cible, d'après le cap et la case de celle-ci : de face ou non, et de quel côté d'une coque ;
+ *  sans l'un des deux, ni de face ni d'un côté connu. LDB 14 l.62 ; EER 014 l.49 */
+export function provenanceDuCoup(etat: Parameters<typeof capEnCombat>[0], attaquant: Pick<Combatant, 'pos'>, cible: Pick<Combatant, 'id' | 'pos'>): Pick<DerivationDeTir, 'deFace' | 'cote'> {
   const cap = capEnCombat(etat, cible.id);
-  return !!(cap && attaquant.pos && cible.pos) && !isFlankOrRear(cap, facingToward(cible.pos, attaquant.pos));
+  if (!cap || !attaquant.pos || !cible.pos) return { deFace: false };
+  const cotes = { proue: 'avant', babord: 'cote', tribord: 'cote', poupe: 'arriere' } as const;
+  return { deFace: !isFlankOrRear(cap, facingToward(cible.pos, attaquant.pos)), cote: cotes[targetArc(cap, cible.pos, attaquant.pos)] };
 }
 
 /** La case hôte, en cases continues, de chaque point (x, y) des ponts `navire` posés selon `pose`. */

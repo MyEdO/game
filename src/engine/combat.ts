@@ -56,6 +56,10 @@ import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { groupeDeLArme } from '../data/schemas/catalogue/objets';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
+import type { coteDeCoqueSchema } from '../data/schemas/grammaire/localisation';
+import type { z } from 'zod';
+import { tableDeLaCoque } from './shipBuild';
+import { findTableEntry } from './tables';
 import {
   Combatant,
   HitLocation,
@@ -645,11 +649,12 @@ export type SansPrise = 'coque-bloquee' | 'structure-immune' | 'sauvegarde' | 'b
 export type NouvelleLocalisation = HitLocation | 'aTirer';
 
 /** Ce que la dérivation d'une touche reçoit : la nouvelle Localisation qu'une dérivation d'avant du même jet portait, si
- *  le coup vient de face, l'emplacement de coque qu'il vise, et le catalogue. LDB 17 l.68 ; ADE3 27 l.15 ; #1595 c.6226467544 ;
- *  EDOC 07 l.334. */
+ *  le coup vient de face, le côté de la coque d'où il vient, l'emplacement de coque qu'il vise, et le catalogue. LDB 17 l.68 ;
+ *  ADE3 27 l.15 ; #1595 c.6226467544 ; EER 014 l.49 ; EDOC 07 l.334. */
 export interface DerivationDeTouche {
   fige?: NouvelleLocalisation;
   deFace?: boolean;
+  cote?: z.output<typeof coteDeCoqueSchema>;
   emplacement?: string;
   catalogue?: Catalogue;
 }
@@ -680,7 +685,7 @@ export interface AttackResult {
   defenderRoll?: number;
   netSL: number;
   location?: HitLocation;
-  /** L'emplacement de coque visé et touché (`localisations-de-coque.json`), où porte le Critique. EDOC 07 l.334 */
+  /** L'emplacement de coque touché (`localisations-de-coque.json`), où porte le Critique. EDOC 07 l.334 ; EER 014 l.49, l.62 */
   emplacement?: string;
   /** La nouvelle Localisation du coup, due dès sa naissance (`applyHit`, Projectile) : `aTirer`, choisie, ou tirée ; lue
    *  par `localisationRelanceeDe` et `localisationATirer` seuls ; absente = Localisation de touche.
@@ -1296,6 +1301,8 @@ export interface AttackOptions {
   location?: HitLocation;
   /** Emplacement de coque visé (`localisations-de-coque.json`), au même malus. EDOC 07 l.314 */
   emplacement?: string;
+  /** Le côté de la coque d'où vient l'attaque. EER 014 l.49 */
+  cote?: DerivationDeTouche['cote'];
   /** Modificateurs dérivés de la scène (couvert/obscurité/météo/mouvement/tir-mêlée), injectés par combatFlow. */
   env?: LigneDeModificateur[];
   /** Lignes de contexte de la défense, par mode (`defenseEnv`), injectées par combatFlow. */
@@ -1729,10 +1736,10 @@ export function resolveMelee(
   // d'un contexte plus pauvre (#1153 L4).
   const compo = composeAttack(attackModifiers(attacker, defender, weapon, { kind: 'melee', location: opts.location, emplacement: opts.emplacement, env: opts.env, flankRear: opts.flankRear, solde: atk.soldeDAvantage }, cat), cat);
   if (defenseMode === 'aucune') {
-    res = resolveMeleePassive(attacker, defender, weapon, atk, { catalogue: cat, emplacement: opts.emplacement }, opts.location, opts.env, opts.dmgProxy, opts.withhold, compo);
+    res = resolveMeleePassive(attacker, defender, weapon, atk, { catalogue: cat, cote: opts.cote, emplacement: opts.emplacement }, opts.location, opts.env, opts.dmgProxy, opts.withhold, compo);
   } else {
     const def = rollMeleeDefender(defender, defenseMode, rng, opts.defenseEnv, defaultParryWeapon(defender, cat), weapon, opts.sub, cat);
-    res = finishMelee(attacker, defender, weapon, atk, def, defenseMode, { catalogue: cat, emplacement: opts.emplacement }, opts.location, opts.env, opts.defenseEnv, opts.dmgProxy, defaultParryWeapon(defender, cat), opts.withhold, opts.sub, compo, opts.bouclierDuBinome, cat);
+    res = finishMelee(attacker, defender, weapon, atk, def, defenseMode, { catalogue: cat, cote: opts.cote, emplacement: opts.emplacement }, opts.location, opts.env, opts.defenseEnv, opts.dmgProxy, defaultParryWeapon(defender, cat), opts.withhold, opts.sub, compo, opts.bouclierDuBinome, cat);
   }
   if (autoKill && res.hit) res.autoKill = true;
   return res;
@@ -1858,7 +1865,7 @@ export function resolveRanged(
   withhold = false, // LDB 18 l.30 ; AA 07 l.59
   modsDR: LigneDeDR[] | undefined = undefined,
   jetImpose: number | undefined, // LDB 10 l.773
-  deFace: boolean, // ADE3 27 l.15
+  provenance: Pick<DerivationDeTir, 'deFace' | 'cote'>, // ADE3 27 l.15 ; EER 014 l.49
   cat: Catalogue = catalogueDuProcessus(),
   emplacement: string | undefined = undefined, // EDOC 07 l.314
 ): AttackResult {
@@ -1878,9 +1885,9 @@ export function resolveRanged(
   // Test OPPOSÉ, cœur partagé avec la mêlée (`combineOpposed`). L'Inconscient ne se défend pas.
   if (defense && !isHelplessTarget(defender, cat)) {
     const def = rollMeleeDefender(defender, defense.mode, rng, defense.defenseEnv, defense.parryWeapon ?? defaultParryWeapon(defender, cat), weapon, undefined, cat);
-    return combineOpposed(attacker, defender, weapon, atk, def, defense.mode, atkBd, { deFace, catalogue: cat, emplacement }, { location, parryWeapon: defense.parryWeapon, defenseEnv: defense.defenseEnv, withhold, bouclierDuBinome: defense.bouclierDuBinome }, cat);
+    return combineOpposed(attacker, defender, weapon, atk, def, defense.mode, atkBd, { ...provenance, catalogue: cat, emplacement }, { location, parryWeapon: defense.parryWeapon, defenseEnv: defense.defenseEnv, withhold, bouclierDuBinome: defense.bouclierDuBinome }, cat);
   }
-  const res = passiveOutcome(attacker, defender, weapon, atk, atkBd, 'distance', { deFace, catalogue: cat, emplacement }, location, undefined, withhold);
+  const res = passiveOutcome(attacker, defender, weapon, atk, atkBd, 'distance', { ...provenance, catalogue: cat, emplacement }, location, undefined, withhold);
   if (res.hit && tueDOffice(defender, portee, cat)) res.autoKill = true;
   return res;
 }
@@ -2122,10 +2129,10 @@ export function coupAApplique(res: AttackResult, grapple: boolean | undefined, c
 }
 
 /** L'entrée de journal du coup `res` sur ses chiffres, au jet comme à l'application. */
-function entreeDuCoup(res: Pick<AttackResult, 'issue' | 'incidents' | 'sansPrise'>, chiffres: ChiffresDuCoup): EntreeDuCoup {
+function entreeDuCoup(res: Pick<AttackResult, 'issue' | 'incidents' | 'sansPrise' | 'emplacement'>, chiffres: ChiffresDuCoup): EntreeDuCoup {
   const incidents = res.incidents?.length ? { incidents: res.incidents } : {};
   return 'mitigation' in res.issue
-    ? { sorte: 'coup', issue: res.issue, chiffres, ...(res.sansPrise ? { sansPrise: res.sansPrise } : {}), ...incidents }
+    ? { sorte: 'coup', issue: res.issue, chiffres: { ...chiffres, ...(res.emplacement ? { emplacement: res.emplacement } : {}) }, ...(res.sansPrise ? { sansPrise: res.sansPrise } : {}), ...incidents }
     : { sorte: 'coup', issue: res.issue, ...incidents };
 }
 
@@ -2264,6 +2271,10 @@ function applyHit(
   // Un OBJET INANIMÉ (structure/véhicule/affût) n'a PAS de Tableau de Localisation → aucune localisation
   // (l'affichage omet alors le membre, et le résolveur de Blessures l'ignore déjà : armure 0 partout).
   const loc = isInanimate(defender) ? undefined : (forcedLoc ?? hitLocationByShape(reverseRoll(atkBd.roll), defender.bodyShape, cat));
+  const tirage = isVehicle(defender) ? tableDeLaCoque(defender, cat)?.tirage : undefined;
+  // EDOC 07 l.334 ; EER 014 l.49-58.
+  const emplacement = derivation.emplacement
+    ?? (tirage?.selon === 'cote' ? findTableEntry(tirage.entries, reverseRoll(atkBd.roll))[derivation.cote ?? 'cote'].id : undefined);
   // Coup Critique (LDB 13 l.183 ; LDB 62 l.248). Le compte des Blessures critiques, dépassement compris,
   // vit dans `critiquesDuCoup` (#1595 c.6220635824).
   const empale = atkBd.success && testDArmeOuDeCorpsACorps(atkBd) && qualityCritTriggered(weapon, atkBd.roll, cat);
@@ -2285,7 +2296,7 @@ function applyHit(
   };
   if (incomingDamageNullified(defender, attacker, estMagique(weapon, cat), cat)) {
     return {
-      hit: true, attackerRoll: atkBd.roll, ...detailDuJet(atkBd), netSL: dr, location: loc,
+      hit: true, attackerRoll: atkBd.roll, ...detailDuJet(atkBd), netSL: dr, location: loc, ...(emplacement ? { emplacement } : {}),
       damage: 0, woundsLost: 0, critical: isCritical, ...(withholding ? { retenu: true as const } : {}), sansPrise: 'ethere', advantageTo: 'attaquant', defenderDefeated: false,
       issue: touche,
     };
@@ -2340,7 +2351,7 @@ function applyHit(
     ...detailDuJet(atkBd),
     netSL: dr,
     location: loc,
-    ...(derivation.emplacement ? { emplacement: derivation.emplacement } : {}),
+    ...(emplacement ? { emplacement } : {}),
     ...(relance ? { critLocation: derivation.fige ?? 'aTirer' } : {}),
     damage: sansDegats ? 0 : damage,
     woundsLost,

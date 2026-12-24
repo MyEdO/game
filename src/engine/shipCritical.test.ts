@@ -6,6 +6,8 @@ import {
   appliquerCritiqueDeNavire,
   avarieDeLaPropulsion,
   drDuCritiqueDeNavire,
+  encPerduParRound,
+  plafondEnVigueur,
   type ShipCriticalResolved,
   marquerLaVoileImprovisee,
   noteDuCritiqueDeNavire,
@@ -38,6 +40,16 @@ it('le dé et la rangée du critique maritime suivent le catalogue reçu', () =>
   for (const [cat, de, suffixe] of [[a, 10, 'A'], [b, 6, 'B'], [a, 10, 'A']] as const) {
     expect(critiqueLu('navire', 'coque', de, cat).label.endsWith(` ${suffixe}`)).toBe(true);
   }
+});
+
+it.each([
+  ['dirigeable-moyen', [2000, 1500, 1000, 500, 0, 0]], ['ballon-de-guerre', [6000, 4500, 3000, 1500, 0, 0]], ['gyrocoptere', [1500, 1125, 750, 375, 0, 0]],
+] as const)('le plafond du %s perd un quart par Critique du ballon, jamais sous 0 (EER 014 l.103)', (creatureId, plafonds) => {
+  expect(plafonds.map((_, n) => plafondEnVigueur({ creatureId, critEntriesSuffered: ['moteur-aerien', ...Array.from({ length: n }, () => 'ballon-aerien')] }))).toEqual(plafonds);
+});
+
+it('l’Enc perdu par Round compte les Critiques de la Coque, eux seuls (EER 014 l.66)', () => {
+  expect([undefined, ['ballon-aerien'], ['coque-aerien'], ['coque-aerien', 'moteur-aerien', 'coque-aerien']].map((cles) => encPerduParRound(cles))).toEqual([0, 0, 1, 2]);
 });
 
 /** L'avarie des voiles sous les Critiques `cles`. */

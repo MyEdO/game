@@ -4,9 +4,9 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { dataLabel } from '../data/schemas/dataLabel';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { sceneEntitySchema } from '../data/schemas/defs-scenes/scene';
+import { nomDe } from '../engine/nom';
 import type { ResolvedQuality } from '../engine/qualities/dispatch';
 import { poserLEtat } from '../engine/conditions';
 import type { Combatant, Weapon } from '../engine/types';
@@ -158,7 +158,7 @@ describe('le contact entre deux altitudes', () => {
     expect(attackPlan(banc.getState, hero, lu('p')), 'à portée de Charge').toMatchObject({ kind: 'bloque', reason: refus });
     cliquerSurLeCombattant(banc.getState, 'q', { confirm: true });
     expect(g().pendingAttack).toBeNull();
-    expect(humanizeRefus({ motif: 'enVol', qui: dataLabel('Ballon') }, cat())).toContain('en vol');
+    expect(humanizeRefus({ motif: 'enVol', qui: nomDe(lu('ballon')) }, cat())).toContain('en vol');
     poserLAltitude(tous(), lu('ballon'), 0);
     expect(attackPlan(banc.getState, hero, lu('p')).kind, 'posé').toBe('charge');
   });

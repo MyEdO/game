@@ -1523,6 +1523,7 @@
       "page": 38,
       "note": "EER 014 l.64-66"
     },
+    "maison": "EER 014 l.66 vide la cale de l’appareil touché : le jeu ne tient de cale que pour l’appareil du groupe, et la brèche d’une coque ennemie ne vide rien. #7421",
     "localisation": {
       "id": "coque"
     },
@@ -1534,6 +1535,12 @@
       {
         "id": "coque-aerien",
         "label": "Coque",
+        "passive": [
+          {
+            "op": "fuiteDeCargaison",
+            "encParRound": 1
+          }
+        ],
         "note": "Les Coups Critiques ouvrent des brèches dans la coque et la cargaison commence à se déverser vers le sol en dessous. Elle sort des cales à un rythme d'1 Enc par Round par Coup Critique que la coque a subi."
       }
     ]
@@ -1547,6 +1554,7 @@
       "page": 39,
       "note": "EER 014 l.101-103"
     },
+    "maison": "EER 014 l.103 ôte 150 mètres par Coup Critique à un dirigeable qui monte à 600 mètres : un quart de l’altitude maximum. Ce quart vaut pour le ballon de guerre, dont le livre ne dit rien. #7421",
     "localisation": {
       "id": "ballon"
     },
@@ -1557,6 +1565,13 @@
       {
         "id": "ballon-aerien",
         "label": "Ballon",
+        "passive": [
+          {
+            "op": "plafondDeVol",
+            "num": 1,
+            "den": 4
+          }
+        ],
         "note": "Pour chaque Coup Critique que subit le ballon, l'altitude maximum qu'il peut atteindre est réduite de 150 mètres. Ce qui signifie qu'après quatre Coups Critiques, le ballon redescend jusqu'au sol."
       }
     ]

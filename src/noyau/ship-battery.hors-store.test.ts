@@ -17,6 +17,8 @@ import { resolveVolley } from '../engine/volley';
 import { jouerLesTirsDeBordee } from './combatFlow';
 import { draineCascade, poseSurDeNonTombe } from './cascade.testkit';
 import { redigerLEntree } from '../hote/journal';
+import { findVehicleById } from '../data';
+import { vehicleCombatant } from '../engine/vehicle';
 import { deFixe } from '../engine/dice.testkit';
 import { combattantDeTest, blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 
@@ -289,6 +291,16 @@ describe('bordée — chaque coup passe par la couture du coup, quelle que soit 
     expect(jouerLesTirsDeBordee(banc.getState, banc.setState, { targetId: 'target', actedAvant: false, tirs: tirs(ship, 33) })).toBe(false);
     expect(cible().wounds.current).toBeLessThan(90);
     expect(critiquesDites()).toEqual(['Chariot n’a pas de table de Critiques : il ne subit pas de Blessure critique.']);
+  });
+
+  it('dirigeable : chaque pièce porte où son dé inversé tombe, au côté d’où vient la bordée (EER 014 l.49)', () => {
+    const ship = monter({ ...vehicleCombatant(findVehicleById('dirigeable-moyen')!, 'target')!, kind: 'ennemi', pos: { x: 9, y: 5 } });
+    const battle = banc.getState().battle!;
+    banc.setState({ battle: { ...battle, combatants: [...battle.combatants, { ...sailor('pilote'), kind: 'ennemi' }] }, facing: { ship: 'N', target: 'O' } });
+    jouerLesTirsDeBordee(banc.getState, banc.setState, { targetId: 'target', actedAvant: false, tirs: [...tirs(ship, 12), ...tirs(ship, 17)] });
+    draineCascade(banc.getState, 10);
+    const portees = banc.getState().battle!.log.flatMap(({ entree: e }) => (e.sorte === 'coup' && 'chiffres' in e ? [e.chiffres.emplacement] : []));
+    expect(portees).toEqual(['coque', 'ballon']);
   });
 
   it('suspension : un coup qui ouvre une sauvegarde suspend, le coup suivant attend sa fermeture', () => {

@@ -14,6 +14,8 @@ import { battleRng } from './battleRng';
 import { avanceJusquAuGenre, draineCascade, type PoseDe } from './cascade.testkit';
 import { seaMagicContext } from './combatOrParty';
 import { positionDuGroupe } from './compagnies';
+import { fixerLesCritiquesDuNavire } from './seaVoyageFlow';
+import { subirLesCritiques } from './critiqueDeNavire.testkit';
 import { buildScene } from './mapSpec';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
 import { devisDeTrajet, refusDeDepart, refusDuTrajet } from './travelFlow';
@@ -447,6 +449,58 @@ describe('sans pilote ou sans propulsion', () => {
     expect(positionDuGroupe(get())?.lieu).toBe(B);
     expect(vols.filter((tr) => tr.propulsion).reduce((n, tr) => n + tr.minutes, 0)).toBe(8 * HEURE);
     expect(vols.reduce((n, tr) => n + tr.km, 0)).toBeCloseTo(150);
+  });
+});
+
+describe('le ballon crevé (EER 014 l.103)', () => {
+  const crever = (n: number) => subirLesCritiques(banc, { file: Array.from({ length: n }, () => ({ id: 'ballon' })) });
+  const altitude = () => get().travelPlan?.air?.altitude;
+  const partiA = (altitudeDeCroisiere: number) => {
+    aQuai({ km: 500 });
+    const livre = livreDe(get().catalogue);
+    banc.recomposer(catalogueDeTest({ ...livre, 'air-navigation.json': { ...livre['air-navigation.json']!, altitudeDeCroisiere } }));
+  };
+
+  it('un Critique : la croisière se borne au plafond abaissé, réparé elle le retrouve', () => {
+    partiA(1800);
+    crever(1);
+    decolle();
+    joueLeJour();
+    expect([altitude(), dernierJour().air?.altitude]).toEqual([1500, 1500]);
+    fixerLesCritiquesDuNavire(get, set, get().vessel!, []);
+    dort();
+    joueLeJour();
+    expect(altitude()).toBe(1800);
+  });
+
+  it('quatre Critiques en vol : l’appareil se pose, dit pourquoi, et continue en remorque ; réparé, il redécolle', () => {
+    aQuai({ km: 500 });
+    decolle();
+    joueLeJour();
+    crever(4);
+    dort();
+    expect(jusquA('volAtterrissage').label).toBe('Atterrissage forcé : l’appareil ne tient plus l’air');
+    const suite = joueLeJour();
+    expect([altitude(), suite.includes('volDecollage'), tranches().some((tr) => tr.propulsion), tranches().some((tr) => tr.km > 0)]).toEqual([0, false, false, true]);
+    const refusDits = () => get().journal.filter((e) => e.sorte === 'refus' && e.raison.motif === 'plafondNul').length;
+    expect(refusDits()).toBe(0);
+    dort();
+    expect(joueLeJour()).not.toContain('volDecollage');
+    expect([refusDits(), altitude()]).toEqual([1, 0]);
+    fixerLesCritiquesDuNavire(get, set, get().vessel!, []);
+    dort();
+    expect(joueLeJour()).toContain('volDecollage');
+    expect(altitude()).toBe(100);
+  });
+
+  it('au quai, quatre Critiques refusent le départ, trois non', () => {
+    aQuai();
+    crever(3);
+    expect(refusDeDepart(get(), 'r-ciel', MOYEN)).toBeNull();
+    crever(1);
+    expect(refusDeDepart(get(), 'r-ciel', MOYEN)).toEqual({ motif: 'plafondNul' });
+    fixerLesCritiquesDuNavire(get, set, get().vessel!, get().vessel!.criticals!.slice(1));
+    expect(refusDeDepart(get(), 'r-ciel', MOYEN)).toBeNull();
   });
 });
 

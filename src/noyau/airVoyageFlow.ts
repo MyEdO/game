@@ -15,10 +15,10 @@ import { cargoTotalEnc, removeCargo } from '../engine/cargo';
 import { dawnMinute, duskMinute, isTravelDaylight, minutesUntilNext, MINUTES_PER_DAY } from '../engine/clock';
 import { premiereVoie, procedureDeLaVoie } from '../engine/coque';
 import { type Applique } from '../engine/faits';
-import { entreeDeDonnee, type RaisonDuRefus } from '../engine/journal';
+import { entreeDeDonnee, entreeDeRefus, type RaisonDuRefus } from '../engine/journal';
 import { navigationFluviale } from '../engine/riverNavigation';
 import { propulsionsDuNavire, type PropulsionDuNavire } from '../engine/shipBuild';
-import { avarieDeLaPropulsion, mApresAvarie } from '../engine/shipCritical';
+import { avarieDeLaPropulsion, mApresAvarie, plafondEnVigueur } from '../engine/shipCritical';
 import { possesses, refusPersonneNePeutTenter } from '../engine/skills';
 import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
 import { ECHEC_SANS_JET } from '../engine/tests';
@@ -132,13 +132,20 @@ type EtatDuVol = Jeu & Partial<CatalogueDeLaPartie>;
 /** Une propulsion qui marche, à son Mouvement après avarie, et ses minutes de marche restantes. */
 type PropulsionPrete = PropulsionDuNavire & { minutes: number };
 
+/** La coque du navire de campagne, à ses Critiques. */
+const coqueDuVol = (s: EtatDuVol): Combatant =>
+  garanti(voyageShip(() => s, premiereVoie(s.vessel?.vehicleId, catalogueDu(s))), s.vessel?.vehicleId, 'coque de l’aéronef').hull;
+
+/** L'altitude maximum du navire de campagne, en pieds. EER 014 l.45, l.103 */
+const plafondDuVol = (s: EtatDuVol): number => plafondEnVigueur(coqueDuVol(s), catalogueDu(s));
+
 /** Les propulsions du navire de campagne que n'arrête ni avarie ni soute vide après `marche` minutes, chacune à ses
  *  minutes de marche. EER 014 l.43 ; MDG 13 l.751-756. PUR. */
 function propulsionsPretes(s: EtatDuVol, marche: number, facteur = 1): PropulsionPrete[] {
   const { vessel } = s;
   if (!vessel) return [];
   const cat = catalogueDu(s);
-  const critiques = voyageShip(() => s, premiereVoie(vessel.vehicleId, cat))?.hull.critEntriesSuffered;
+  const critiques = coqueDuVol(s).critEntriesSuffered;
   return propulsionsDuNavire(vessel.vehicleId, vessel.upgrades, premiereVoie(vessel.vehicleId, cat), cat).flatMap((p) => {
     const avarie = avarieDeLaPropulsion(p.propulsion, critiques, cat);
     const soute = p.carburant?.cargaison ? cargoTotalEnc(vessel.cargo ?? [], p.carburant.cargaison.cargaison.id) : 0;
@@ -164,7 +171,7 @@ export const volDeNuit = (s: EtatDuVol): boolean =>
   pilotesCapables(s).length * navigationAerienne(catalogueDu(s)).heuresParPilote.heures * 60 >= MINUTES_PER_DAY;
 
 /** Le refus de prendre l'air avec le navire de campagne au lieu `fromId` sur `route` en `mode` ; `null` : il décolle.
- *  EER 014 l.7, l.37, l.41-43 ; DPG 28 l.19 ; DPG 29 l.29-36. PUR. */
+ *  EER 014 l.7, l.37, l.41-43, l.103 ; DPG 28 l.19 ; DPG 29 l.29-36. PUR. */
 export function refusDePrendreLAir(s: EtatDuVol, route: MapRoute, fromId: IdDeLieu, mode: TravelMode): RaisonDuRefus | null {
   const { vessel } = s;
   if (!vessel) return { motif: 'sansNavire' };
@@ -180,6 +187,7 @@ export function refusDePrendreLAir(s: EtatDuVol, route: MapRoute, fromId: IdDeLi
   if (places > 0 && s.party.filter((h) => !h.dead).length + inscrits > places) return { motif: 'equipageComplet' };
   const surcharge = surchargeDuNavireDeCampagne(s, cat);
   if (!surcharge.canSail) return { motif: 'caleSurchargee', pct: Math.round(surcharge.ratioPct) };
+  if (plafondDuVol(s) === 0) return { motif: 'plafondNul' };
   const pretes = propulsionsPretes(s, 0);
   if (!pretes.length) return { motif: 'immobile' };
   const portee = Math.max(...pretes.map((p) => (p.minutes / 60) * p.m));
@@ -237,7 +245,7 @@ const idDEtape = (get: Get, kind: string): string => `${kind}-${leVol(get).jour?
 function etapeDePilotage(get: Get, spec: EtapeDeVol): BuiltCascadeStep | undefined {
   const s = get();
   const cat = s.catalogue;
-  const { hull } = garanti(voyageShip(get, premiereVoie(s.vessel?.vehicleId, cat)), s.travelPlan?.routeId, 'navire de campagne en vol');
+  const hull = coqueDuVol(s);
   const competence = competenceDuPilote(s);
   const surcharge = surchargeDuNavireDeCampagne(s, cat);
   return monoStep({
@@ -374,7 +382,8 @@ function ouvrirLeJour(get: Get, set: Set): SuiteDeVol {
     kmFrom: travelPlan!.kmDone, tranches: [], retard: 0, choisir: true,
   };
   patchVol(get, set, { jour });
-  return leVol(get).revue === undefined ? suspendre(etapeDuVent(get, 'volVentForce')) : ouvrirLaTranche(get, set);
+  const cloue: Applique = leVol(get).altitude === 0 && plafondDuVol(get()) === 0 ? [entreeDeRefus({ motif: 'plafondNul' })] : [];
+  return direPuis(cloue, leVol(get).revue === undefined ? suspendre(etapeDuVent(get, 'volVentForce')) : ouvrirLaTranche(get, set));
 }
 
 /** Ouvre la tranche à l'heure du jour : la revue du vent quand elle est due, le guet d'abord si elle peut lever une
@@ -392,15 +401,15 @@ function ouvrirLaTranche(get: Get, set: Set): SuiteDeVol {
   return suspendre(guet ?? etapeDeRevue(get, 'volRevueDuVent'));
 }
 
-/** Ce que l'appareil fait de la tranche sous le vent qui souffle. EER 014 l.28-29 ; DPG 29 l.21 */
+/** Ce que l'appareil fait de la tranche sous le vent qui souffle. EER 014 l.28-29, l.103 ; DPG 29 l.21 */
 function tenirLaTranche(get: Get, set: Set): SuiteDeVol {
   const { altitude, minutesDeMarche } = leVol(get);
   const { retard, pret, allure, heure, fin } = leJour(get);
   const effet = effetDuVent(get);
-  const pilote = pilotesCapables(get()).length > 0;
+  const volable = pilotesCapables(get()).length > 0 && plafondDuVol(get()) > 0;
   if (altitude === 0) {
     const reste = finDeLaTranche(get) - heure;
-    if (!pilote || !propulsionsPretes(get(), minutesDeMarche).length) return remorquer(get, set, reste);
+    if (!volable || !propulsionsPretes(get(), minutesDeMarche).length) return remorquer(get, set, reste);
     if (retard > 0) {
       const attente = Math.min(retard, reste);
       cloreLaTranche(get, set, { minutes: attente, km: 0 });
@@ -416,7 +425,7 @@ function tenirLaTranche(get: Get, set: Set): SuiteDeVol {
     prendreSonAltitude(get, set);
     return tenirLaTranche(get, set);
   }
-  if (!pilote) return sePoser(get, set, 'enRoute');
+  if (!volable) return sePoser(get, set, 'enRoute');
   if (heure >= fin) return sePoser(get, set, effet.tempete ? 'dansLaTempete' : 'enRoute');
   if (allure) return voler(get, set);
   if (!effet.tempete) {
@@ -427,9 +436,11 @@ function tenirLaTranche(get: Get, set: Set): SuiteDeVol {
   return suspendre(choixDeTempete(get));
 }
 
-const prendreSonAltitude = (get: Get, set: Set): void => patchVol(get, set, { altitude: navigationAerienne(get().catalogue).altitudeDeCroisiere });
+/** EER 014 l.11, l.103 */
+const prendreSonAltitude = (get: Get, set: Set): void =>
+  patchVol(get, set, { altitude: Math.min(navigationAerienne(get().catalogue).altitudeDeCroisiere, plafondDuVol(get())) });
 
-/** Le groupe tire au sol l'appareil sans pilote ou sans propulsion, vers son but, au plus `reste` minutes. */
+/** Le groupe tire au sol l'appareil sans pilote, sans propulsion ou sans plafond, vers son but, au plus `reste` minutes. */
 function remorquer(get: Get, set: Set, reste: number): SuiteDeVol {
   const { party, catalogue, travelPlan } = get();
   const { kmh, heuresParJour } = navigationAerienne(catalogue).remorquage;
@@ -503,7 +514,7 @@ const etapeDeCoque = (get: Get, { n, sides }: { n: number; sides: number }): Bui
 function sePoser(get: Get, set: Set, motif: MotifDAtterrissage): SuiteDeVol {
   const { catalogue } = get();
   const step = etapeDePilotage(get, {
-    kind: 'volAtterrissage', label: t('air.atterrissage'), icon: 'nautique/vent', difficulty: navigationAerienne(catalogue).decollageEtAtterrissage.difficulty,
+    kind: 'volAtterrissage', label: t(plafondDuVol(get()) === 0 ? 'air.atterrissageForce' : 'air.atterrissage'), icon: 'nautique/vent', difficulty: navigationAerienne(catalogue).decollageEtAtterrissage.difficulty,
     stake: enjeu(motif === 'dansLaTempete' ? 'vol-atterrissage-dans-la-tempete' : 'vol-atterrissage', catalogue), meta: { motifDAtterrissage: motif },
   });
   return step ? suspendre(step) : apresLAtterrissage(get, set, motif);

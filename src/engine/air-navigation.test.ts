@@ -11,6 +11,7 @@ import { combattantDeTest } from './combattantDeTest.testkit';
 import { catalogueDeTest, NAVIGATION_DE_TEST, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { schema } from '../data/schemas/defs/air-navigation';
+import { schema as schemaDesVehicules } from '../data/schemas/defs/vehicles';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { MINUTES_PER_DAY } from './clock';
 
@@ -50,7 +51,7 @@ const MEMBRANES = 'membranes-de-fixture' as Id<'propulsion'>;
 const FORGE = { id: 'metier', spec: 'forge-de-fixture' };
 
 const aeronef = (id: string) => ({
-  id, type: 'vehicles' as const, label: id, source, voies: [{ voie: { id: CIEL } }],
+  id, type: 'vehicles' as const, label: id, source, voies: [{ voie: { id: CIEL } }], plafond: 800,
   hull: { char: { endurance: 30, B: 20 }, bodyShape: 'vehicule' as const },
 });
 const propulsion = (id: string) => ({
@@ -105,6 +106,12 @@ const cat = catalogueDeTest({
     permanentRepairCarpenterPenalty: 0, permanentRepairGoldPerDamage: 1, permanentRepairWounds: fleuve, permanentRepairHours: fleuve,
     temporaryRepair: { woundsPerRepair: fleuve, enduranceDifficulty: 'accessible', failDamage: fleuve, source, maison: 'Durée du témoin' },
   },
+});
+
+it('un véhicule d’une voie des airs sans altitude maximum est refusé au parse (EER 014 l.45)', () => {
+  const planeur = { ...aeronef(PLANEUR), ship: { crew: 1, manoeuvre: 0, lengthM: 5, capacity: 20, traits: [] }, propulsions: [{ propulsion: { id: MEMBRANES }, m: 9, crew: 1 }] };
+  const refus = (fiche: object) => (parserSousCatalogue(schemaDesVehicules, [fiche], cat).error?.issues ?? []).map((i) => i.path);
+  expect([refus(planeur), refus({ ...planeur, plafond: undefined })]).toEqual([[], [[0, 'plafond']]]);
 });
 
 describe('le tableau des vents en vol (EER 014 l.17-23)', () => {

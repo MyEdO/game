@@ -172,6 +172,14 @@ export function avarieDeLaPropulsion(
   return { bloque: facteur === 0, arret, mMod, facteur: facteur * facteurDeVitesse, facteurDeVitesse };
 }
 
+/** L'altitude maximum de la coque, en pieds : le plafond de son appareil, moins la part que chacun de ses Critiques lui ôte ;
+ *  jamais sous 0. EER 014 l.45, l.103. PUR. */
+export function plafondEnVigueur({ creatureId, critEntriesSuffered }: Pick<Combatant, 'creatureId' | 'critEntriesSuffered'>, cat: Catalogue = catalogueDuProcessus()): number {
+  const plafond = garanti(entreeDe('vehicles', creatureId, cat)?.plafond, creatureId, 'plafond de l’aéronef');
+  const reste = passifsDesCritiques(critEntriesSuffered, cat).reduce((part, op) => (op.op === 'plafondDeVol' ? part - op.num / op.den : part), 1);
+  return Math.max(0, Math.round(plafond * reste));
+}
+
 /** Le Mouvement `m` après l'avarie de sa propulsion. MDG 13 l.710-718, l.751-756. PUR. */
 export const mApresAvarie = (m: number, { mMod, facteur }: AvarieDePropulsion): number => Math.max(0, m + mMod) * facteur;
 
@@ -202,6 +210,10 @@ export function drDuCritiqueDeNavire(cles: readonly string[] | undefined, skillI
 export function drDuCritiqueAuTestDEquipage(cles: readonly string[] | undefined, testTypeId: string, cat: Catalogue = catalogueDuProcessus()): number {
   return drDuTypeDeTest(passifsDesCritiques(cles, cat), testTypeId);
 }
+
+/** L'Enc que les Critiques `cles` font sortir de la cale à chaque Round. EER 014 l.66. PUR. */
+export const encPerduParRound = (cles: readonly string[] | undefined, cat: Catalogue = catalogueDuProcessus()): number =>
+  passifsDesCritiques(cles, cat).reduce((enc, op) => (op.op === 'fuiteDeCargaison' ? enc + op.encParRound : enc), 0);
 
 /** Les ops passives des Critiques `cles`. */
 const passifsDesCritiques = (cles: readonly string[] | undefined, cat: Catalogue): OpPassive[] =>

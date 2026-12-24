@@ -108,6 +108,8 @@ const doc = document(
     propulsions: z.array(profilDePropulsionSchema).min(1).optional(),
     /** MDG 13 l.568-582, l.656-756 ; MSRC 07 l.48-94 */
     tableDeCoque: ref('tableDeCoque').optional(),
+    /** EER 014 l.45 ; DPG 29 l.27 */
+    plafond: z.number().int().min(1).optional(),
     stations: z.array(stationDuVehiculeSchema).min(1).optional(),
     /** Facette COQUE (entité à PV, `bodyShape` toujours `'vehicule'` dans les 22 entrées observées). */
     hull: nommerChamps(z.strictObject({
@@ -166,6 +168,7 @@ const doc = document(
     voies: { label: 'Voies', hint: 'Ce que le véhicule parcourt, la première hors d’un trajet et pour son quai ; Mouvement et longueur là où le livre les fixe', inverseCodex: true },
     propulsions: { label: 'Propulsions', hint: 'Ce qui le meut, de la préférée à la dernière : Mouvement, équipage minimum, Spécialisation', inverseCodex: true },
     tableDeCoque: { label: 'Table de coque', hint: 'Où porte un coup sur sa coque, et ses Blessures critiques ; vide : celle de sa voie' },
+    plafond: { label: 'Altitude maximum', hint: 'En pieds, sans aucun Critique ; vide : le véhicule ne vole pas' },
     stations: { label: 'Stations', hint: 'Où l’on se tient à son bord, et combien y tiennent ; vide : sans limite', inverseCodex: true },
     hull: {
       label: 'Facette Coque',
@@ -217,7 +220,9 @@ const doc = document(
         const cat = lire.catalogueLu('propulsion', 'voieDeDeplacement', 'tableDeCoque');
         const competences = lire.specialisations('skill');
         return (v, ctx) => {
-          const { id, propulsions, voies, tableDeCoque } = v as { id: string; propulsions?: { propulsion: { id: string }; spec?: string }[]; voies: { voie: { id: string } }[]; tableDeCoque?: { id: string } };
+          const { id, propulsions, voies, tableDeCoque, plafond } = v as { id: string; plafond?: number; propulsions?: { propulsion: { id: string }; spec?: string }[]; voies: { voie: { id: string } }[]; tableDeCoque?: { id: string } };
+          if (plafond === undefined && voies.some(({ voie }) => entreeDe('voiesDeDeplacement', voie.id, cat())?.procedure === 'air'))
+            ctx.addIssue({ code: 'custom', path: ['plafond'], message: `${id} : un aéronef sans altitude maximum` });
           const tables = tableDeCoque ? [tableDeCoque.id] : voies.map(({ voie }) => entreeDe('voiesDeDeplacement', voie.id, cat())?.tableDeCoque?.id);
           const aColonnes = tables.find((t) => entreeDe('tablesDeCoque', t, cat())?.tirage?.selon === 'propulsion');
           if (aColonnes !== undefined && !propulsions?.some(({ propulsion }) => entreeDe('propulsions', propulsion.id, cat())?.colonne))

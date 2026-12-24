@@ -33,7 +33,7 @@ const [ICI, AILLEURS] = ['clairiere', 'bourg'].map(lieuDeTest);
 
 const coque = (id: string, voie: string, cargaisons: Id<'cargo'>[]) => ({
   id, type: 'vehicles', label: id, source, enc: 1, voies: [{ voie: { id: voie } }],
-  hull: { char: { endurance: 30, B: 20 }, bodyShape: 'vehicule' },
+  hull: { char: { endurance: 30, B: 20 }, bodyShape: 'vehicule' }, ...(voie === 'aerien' ? { plafond: 800 } : {}),
   ship: { crew: 2, manoeuvre: 0, lengthM: 10, capacity: 100, traits: [] },
   propulsions: cargaisons.length
     ? cargaisons.map((id) => ({ propulsion: { id: 'turbine-aeronautique' }, m: 5, crew: 1, carburant: { heures: 4, cargaison: { cargaison: { id }, enc: 3 } } }))
