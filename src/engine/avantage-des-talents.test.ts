@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { acquerirTalent, talentMaxReached } from './acquisitionTalents';
 import { combattantDeTest } from './combattantDeTest.testkit';
@@ -88,7 +88,7 @@ describe('le match d’un Talent qui donne l’Avantage (CRB 021)', () => {
     expect(sourcesDAvantage(c, sujet, () => false, cat)).toEqual([]);
     const { toute, reussite } = drDuPorteur(c, { teste: sujet }, false, {}, cat);
     expect([talentTestSLBonus(c, sujet, () => false, cat), sommeDesModificateursDR([...toute, ...reussite])]).toEqual([dr, dr]);
-    expect(ligneTestsEnVigueur(def, cat)).toEqual(dr ? def.test : null);
+    expect(ligneTestsEnVigueur(entreeDe('talents', 'au-dr', cat)!, cat)).toEqual(dr ? def.test : null);
   });
 });
 
