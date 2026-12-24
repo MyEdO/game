@@ -475,6 +475,7 @@ describe('devis et départ fluviaux', () => {
       { type: 'ops', on: 'navire', ops: [{ op: 'cargaison', enc: 3 }] },
       { type: 'givePossession', nature: 'vehicule', ref: { type: 'vehicle', id: 'charrette' } },
     ]);
+    draineCascade(get);
     const [lot] = get().vessel!.cargo!;
     const [charrette] = get().possessions;
     const bargeAmarree = { uid: get().vessel!.uid, escale: 'A', wounds: { current: 41, max: 60 }, cargo: [lot] };

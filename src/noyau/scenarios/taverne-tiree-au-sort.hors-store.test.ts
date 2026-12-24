@@ -160,7 +160,7 @@ describe('les offres de la taverne', () => {
   });
 });
 
-it('anti-grind : tout le chemin nominal tient en dix-sept gestes et neuf étapes', () => {
+it('anti-grind : tout le chemin nominal tient en dix-sept gestes et dix étapes', () => {
   tirerLaTaverne();
   consommer('boire-biere', 'biere-pinte');
   consommer('manger-repas-mauvais', 'repas-mauvais');
@@ -172,5 +172,5 @@ it('anti-grind : tout le chemin nominal tient en dix-sept gestes et neuf étapes
   prendre('dormir');
   jouer(() => s().fenetreValider('repos'));
   expect(s().gameTime).toBeGreaterThan(soir);
-  expect([gestes, etapes]).toEqual([17, 9]);
+  expect([gestes, etapes]).toEqual([17, 10]);
 });

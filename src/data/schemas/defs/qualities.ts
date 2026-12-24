@@ -31,6 +31,7 @@ import {
   severiteDesCritiquesSchema,
   voleeSchema,
 } from '../grammaire/objetMagique';
+import { particulariteDeBoissonSchema } from '../grammaire/boisson';
 import { affinerAvecCatalogues, ref, refs } from '../grammaire/ref';
 import { visiereSchema } from '../grammaire/casque';
 import { entreeDe } from '../catalogue/catalogue';
@@ -237,7 +238,7 @@ const doc = document(
     /** LDB 60 l.9/l.40 ; LDB 62 l.217/l.309 ; LDB 63 l.68/l.80 */
     polarite: polariteSchema,
     /** Id de `qualitySubtypes.json` ; `null` = aucun sous-type. */
-    subType: z.enum(['arme', 'armure', 'objet', 'particularite']).nullable(),
+    subType: z.enum(['arme', 'armure', 'objet', 'particularite', 'boisson']).nullable(),
     /** ADE II 04 l.266-270 */
     effects: z.array(mecaniqueDe({ 'grantPsychTrait.envers': 'admis', ...REGIMES_DES_EFFETS_DECLENCHES }).triggeredEffect).optional(),
     /** ADE II 04 l.216, l.239 */
@@ -271,10 +272,12 @@ const doc = document(
     /** Lu par `libererLOccupant`. ADE II 04 l.179 */
     liberation: ref('table', undefined, 'tiree').optional(),
     matiere: matiereDOuvrageSchema.optional(),
+    /** Composé au Flow de l'objet bu (`flowDUsage`). LSS 42 l.52-73 */
+    boisson: particulariteDeBoissonSchema.optional(),
   },
   {
     polarite: { label: 'Polarité', hint: 'Atout ou Défaut' },
-    subType: { label: 'Sous-type', hint: 'Arme, armure, objet, ou Particularité, Malédiction et histoire d’un artefact' },
+    subType: { label: 'Sous-type', hint: 'Arme, armure, objet, ou Particularité, Malédiction et histoire d’un artefact, ou boisson' },
     effects: { label: 'Effets déclenchés' },
     ...LIBELLES_DES_DONS,
     selonLObjet: { label: 'Selon l’objet', inverseCodex: { type: 'quality', detail: 'Selon l’objet' }, hint: 'Ce que la Qualité ajoute ou retire à un objet de ce type ou de ces Groupes' },
@@ -295,6 +298,7 @@ const doc = document(
     grief: { label: 'Grief', hint: 'Le peuple qui tient le porteur de l’objet pour un voleur, et sa visite' },
     liberation: { label: 'Libération', hint: 'La table tirée quand le porteur libère ce que l’objet retient ; la Qualité quitte l’objet' },
     matiere: { label: 'Matière d’ouvrage', hint: 'L’artisan peut l’employer à l’objet qu’il engage : elle ne compte pas parmi ses Atouts' },
+    boisson: { label: 'Particularité de boisson' },
   },
   {
     codex: { keys: ['qualities'] },

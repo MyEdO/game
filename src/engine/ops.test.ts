@@ -1008,11 +1008,11 @@ describe("op:'rollTable' — tirage sur table par fourchette (findTableEntry, so
     expect(c.characteristics.initiative).toBe(23); // 30 − 7, perte permanente de la base
   });
 
-  it('addNegativeSL : |DR négatif| ajouté au jet → décale la rangée touchée', () => {
+  it('drAjoute : |DR négatif| ajouté au jet → décale la rangée touchée', () => {
     const c = hero();
     // d10=5, sl=-4 → 5+4=9 → rangée 9 (grantTrait nerveux).
     const rng: RNG = deFixe(5);
-    opsAuxDes(c, [table({ addNegativeSL: true })], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(-4) }, rng);
+    opsAuxDes(c, [table({ drAjoute: 'negatif' })], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(-4) }, rng);
     expect((c.traits ?? []).some((tr) => tr.id === 'nerveux')).toBe(true);
   });
 
@@ -1025,11 +1025,11 @@ describe("op:'rollTable' — tirage sur table par fourchette (findTableEntry, so
     expect((c.traits ?? []).some((tr) => tr.id === 'nerveux')).toBe(false);
   });
 
-  it('mod + addNegativeSL : les deux modificateurs se CUMULENT (jamais l\'un ne remplace l\'autre)', () => {
+  it('mod + drAjoute : les deux modificateurs se CUMULENT (jamais l\'un ne remplace l\'autre)', () => {
     const c = hero();
     // d10=5, mod=3, sl=-2 → 5+3+2=10 → rangée 10-99 (kill), au-delà de la rangée 9 que mod SEUL atteindrait.
     const rng: RNG = deFixe(5);
-    opsAuxDes(c, [table({ mod: 3, addNegativeSL: true })], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(-2) }, rng);
+    opsAuxDes(c, [table({ mod: 3, drAjoute: 'negatif' })], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(-2) }, rng);
     expect(c.dead).toBe(true);
   });
 

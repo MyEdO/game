@@ -10,7 +10,7 @@ import { exporterLaSauvegarde, paquetDuJeu, type SaveGame } from '../../../src/n
 import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
 import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
 import { campagneDuJeu } from '../../../src/noyau/campagneLivree';
-import { acheterAuMarche, trouverLAcheteur } from '../../../src/noyau/cargaison.testkit';
+import { acheterAuMarche, trouverLAcheteur, validerLeLotDeDes } from '../../../src/noyau/cargaison.testkit';
 import { bulkCargoRefs } from '../../../src/noyau/carriers';
 import { draineCascade, draineCascadeDifferee } from '../../../src/noyau/cascade.testkit';
 import { refusDuChoix } from '../../../src/noyau/choixDeFenetre';
@@ -111,6 +111,7 @@ describe('les vies du duché', () => {
     const banc = ouvrir('colporteur');
     seRendre(banc, 'karstadt');
     banc.actions.ouvrirLaBoutique('foirail');
+    validerLeLotDeDes(banc.getState);
     expect(banc.getState().merchant!.stock.map((l) => l.id)).toEqual(expect.arrayContaining(['mule', 'cheval-de-trait', 'charrette']));
     banc.actions.fenetreChoisir('marchand', 'ajouterAuPanier', 'charrette');
     banc.actions.fenetreChoisir('marchand', 'payer', true);
@@ -123,6 +124,7 @@ describe('les vies du duché', () => {
     for (let jour = 0; jour < 14 && !offreDuJour(); jour++) {
       banc.setState((s) => ({ gameTime: s.gameTime + 24 * 60 }));
       banc.actions.ouvrirLeMarche();
+      validerLeLotDeDes(banc.getState);
       draineCascade(banc.getState);
     }
     const offre = offreDuJour()!;
@@ -134,6 +136,7 @@ describe('les vies du duché', () => {
 
     seRendre(banc, 'graustadt');
     banc.actions.ouvrirLeMarche();
+    validerLeLotDeDes(banc.getState);
     draineCascade(banc.getState);
     expect(refusDeVenteALaHalle(banc.getState(), ref.lot)).toBeNull();
     const avant = toBrass(bourseOf(lui(banc)));

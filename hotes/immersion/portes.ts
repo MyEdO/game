@@ -5,7 +5,7 @@ import {
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { seCoupent } from '../../src/geometry/contour';
 import {
-  battantDePorte, distanceAuDebattement, EYE_H, porteBatieOuverte, type PorteDuBati, RAYON_DE_L_OEIL_M, type Scene, vantauxDePorte,
+  type AltitudeDeLaScene, battantDePorte, distanceAuDebattement, EYE_H, porteBatieOuverte, type PorteDuBati, RAYON_DE_L_OEIL_M, type Scene, vantauxDePorte,
 } from '../../src/noyau/index';
 import { maillageDuLot } from './lotDuBati';
 
@@ -61,7 +61,7 @@ function menuiserie() {
 
 export async function poserLesPortes(
   racine: HTMLElement, monde: Group, camera: PerspectiveCamera, portes: readonly PorteDuBati[],
-  milieu: { origine: Point; contours: readonly (readonly Point[])[] }, matiere: (nom: string) => Promise<Material>,
+  milieu: { origine: Point; contours: readonly (readonly Point[])[]; altitude?: AltitudeDeLaScene }, matiere: (nom: string) => Promise<Material>,
   scene: EtatDesPortes, { auContact, actionner: jouer, passant }: {
     /** Les portes que l'œil touche (`PorteDuBati.id`). */
     auContact: () => ReadonlySet<string>;
@@ -88,7 +88,8 @@ export async function poserLesPortes(
   };
   const cadre = instances(modele.cadre, bois, simples.length + simples.filter((p) => !p.maconnerie).length);
   const planches = instances(modele.planches, bois), ferrures = instances(modele.ferrures, metal);
-  const { origine } = milieu;
+  const { origine, altitude } = milieu;
+  const niveauDe = (p: PorteDuBati) => altitude?.deLEmprise(p.emprise) ?? altitude?.rue(p.x, p.z) ?? 0;
   const murs = milieu.contours.map((contour) => contour.map(plan));
   const yeux = () => ({ x: camera.position.x + origine.x, z: camera.position.z + origine.z });
   const animations = new Map<number, { ouvre: boolean; temps: number }>();
@@ -99,7 +100,7 @@ export async function poserLesPortes(
     const x = b.x - a.x, z = b.z - a.z;
     return matrice.set(
       x, 0, -z / p.largeur, a.x - origine.x,
-      0, p.hauteur, 0, (p.baseM ?? 0) + (p.leveeM ?? 0) * fraction,
+      0, p.hauteur, 0, niveauDe(p) + (p.baseM ?? 0) + (p.leveeM ?? 0) * fraction,
       z, 0, x / p.largeur, a.z - origine.z,
       0, 0, 0, 1,
     );
@@ -190,7 +191,7 @@ export async function poserLesPortes(
           const h = camera.position.y - (p.baseM ?? 0) + devant * Math.tan(camera.rotation.x);
           if (devant <= 0 || ecart > p.largeur / 2 + 0.19 * devant || h < -0.4 * devant || h > p.hauteur + 0.4 * devant) {
             if (!p.seuil?.deuxVantaux || !estOuverte(p)) continue;
-            rayon.ray.origin.copy(camera.position);
+            rayon.ray.origin.setFromMatrixPosition(camera.matrixWorld);
             camera.getWorldDirection(rayon.ray.direction);
             if (!vantaux[i].some((v) => touche(v, 1))) continue;
           }

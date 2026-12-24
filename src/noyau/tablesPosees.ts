@@ -75,11 +75,13 @@ import type * as tourDeCampagne from './tourDeCampagne';
 import type * as tavernFlow from './tavernFlow';
 import type * as trainDeVie from './trainDeVie';
 import type * as conscience from './conscience';
+import type * as personnel from './personnel';
 import type * as gages from './gages';
 import type * as gainDesRevenus from './gainDesRevenus';
 import type * as rumeursDeCommerce from './rumeursDeCommerce';
 import type * as travailDesCompagnies from './travailDesCompagnies';
 import type * as deroute from './deroute';
+import type * as integrite from './integrite';
 import type * as travelFlow from './travelFlow';
 import type * as journeeEnSelle from './journeeEnSelle';
 import type * as travelPostes from './travelPostes';
@@ -132,6 +134,7 @@ export type GenreDEtape =
   | (typeof interludeFlow.GENRES_D_ETAPE)[number]
   | (typeof instructionDeDestinee.GENRES_D_ETAPE)[number]
   | (typeof paieDesAmbitions.GENRES_D_ETAPE)[number]
+  | (typeof personnel.GENRES_D_ETAPE)[number]
   | (typeof landMarketFlow.GENRES_D_ETAPE)[number]
   | (typeof lienDeLaBete.GENRES_D_ETAPE)[number]
   | (typeof lieuFlow.GENRES_D_ETAPE)[number]
@@ -158,6 +161,7 @@ export type GenreDEtape =
   | (typeof rumeursDeCommerce.GENRES_D_ETAPE)[number]
   | (typeof travailDesCompagnies.GENRES_D_ETAPE)[number]
   | (typeof deroute.GENRES_D_ETAPE)[number]
+  | (typeof integrite.GENRES_D_ETAPE)[number]
   | (typeof travelFlow.GENRES_D_ETAPE)[number]
   | (typeof journeeEnSelle.GENRES_D_ETAPE)[number]
   | (typeof travelPostes.GENRES_D_ETAPE)[number]

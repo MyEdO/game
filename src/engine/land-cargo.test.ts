@@ -254,7 +254,7 @@ describe('Commerce terrestre MSRC 13 — RUMEURS (l.176-303)', () => {
   });
 
   it('les biens d’une rumeur de commerce sont demandés, jamais offerts', () => {
-    const rum = garanti(rangeeDeRumeur('rumeur-mariage', 'land-cargo.json', cat), 'rumeur-mariage', 'rangée 01-05');
+    const rum = garanti(rangeeDeRumeur('rumeur-de-fixture', 'land-cargo.json', cat), 'rumeur-de-fixture', 'rangée 01-05');
     expect(rum.biens).toEqual(['produits-de-luxe-terre', 'vin-eau-de-vie', 'vivres']);
     expect([biensDeLaRumeur(rum, 'demande'), biensDeLaRumeur(rum, 'offre')]).toEqual([rum.biens, undefined]);
   });

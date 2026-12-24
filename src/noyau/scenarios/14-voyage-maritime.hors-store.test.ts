@@ -14,6 +14,7 @@ import { lotPerime, rationsDuVivre } from '../../engine/provisions';
 import { positionDuGroupe } from '../compagnies';
 import { setVesselHull } from '../seaVoyageFlow';
 import { moralDe, semaineDuMoral } from '../../engine/moralDeTest.testkit';
+import { validerLeLotDeDes } from '../cargaison.testkit';
 
 const CAT = catalogueDuBanc();
 
@@ -184,6 +185,7 @@ describe('Scénario Voyage maritime — traversée JOUABLE de bout en bout', () 
 
     // Écran Port : offres de commerce du grand port cosmopolite (Production + Surplus).
     get().ouvrirLePort();
+    validerLeLotDeDes(get);
     expect(get().port!.placeId).toBe('p-marienburg');
     expect(get().port!.offers.length).toBeGreaterThan(0);
   });

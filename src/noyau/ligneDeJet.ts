@@ -29,10 +29,10 @@ import {
   effectiveSkillCharKey,
   supportSplit,
   cibleSoutenue,
-  porteeDuSujet,
   type SujetContextualise,
   type SupportDetail,
   type TestDesigne,
+  contexteDesEtats,
 } from '../engine/skills';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { coeurDeLaPartie, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -260,7 +260,7 @@ export interface RollLineParts extends Omit<CibleMesuree, 'forcee' | 'drDAvantag
  *  `testStatePenaltyParts`, `engine/skills.ts`) — un Test de COMBAT leur substitue `conditionModLines`.
  *  Le découpage positionnel est VÉRIFIÉ par l'oracle du canal (`rawCombatTestBase`), jamais supposé. */
 function partsHorsEtats(actor: Combatant, t: NonNullable<RollLineBase['test']>, cat: Catalogue): ModLine[] {
-  const etats = testStatePenaltyParts(actor, t.skill?.id, { ...porteeDuSujet(t), sense: t.sense, characteristic: t.characteristic }, cat).filter((p) => p.value !== 0).length;
+  const etats = testStatePenaltyParts(actor, t.skill?.id, contexteDesEtats(actor, t, t.sense, cat), cat).filter((p) => p.value !== 0).length;
   return testValueParts(actor, t, t.sense, cat).slice(etats);
 }
 
@@ -283,7 +283,7 @@ function combatValueSplit(
     ? skillBaseValue(actor, t, cat)
     : combatBaseValue(actor, canal.kind, canal.weapon, { cat }) - charLines.reduce((s, l) => s + l.value, 0);
   const parts = canal.kind === 'test'
-    ? [...partsHorsEtats(actor, t, cat), ...conditionModLines(actor, { ...porteeDuSujet(t), skill: t.skill?.id, sense: t.sense }, cat)]
+    ? [...partsHorsEtats(actor, t, cat), ...conditionModLines(actor, { ...contexteDesEtats(actor, t, t.sense, cat), skill: t.skill?.id }, cat)]
     : [...charLines, ...combatValueModParts(actor, canal.kind, canal.weapon, cat)];
   const sum = parts.reduce((s, p) => s + p.value, 0);
   if (nue + sum + fused !== sup.base) return { ...sup, exact: false };
@@ -295,7 +295,7 @@ function combatChannelValue(actor: Combatant | undefined, canal: RollLineCombat,
   if (!actor) return 0;
   return canal.kind === 'test'
     ? rawCombatTestBase(actor, t, t.sense, cat)
-      + conditionModLines(actor, { ...porteeDuSujet(t), skill: t.skill?.id, sense: t.sense }, cat).reduce((s, m) => s + m.value, 0)
+      + conditionModLines(actor, { ...contexteDesEtats(actor, t, t.sense, cat), skill: t.skill?.id }, cat).reduce((s, m) => s + m.value, 0)
     : combatBaseValue(actor, canal.kind, canal.weapon, { cat }) + combatValueModParts(actor, canal.kind, canal.weapon, cat).reduce((s, m) => s + m.value, 0);
 }
 

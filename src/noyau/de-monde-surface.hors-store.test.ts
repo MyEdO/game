@@ -55,6 +55,7 @@ import { faitsDe } from '../engine/faits';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { planEnMer } from './aubeDeVoyage.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { validerLeLotDeDes } from './cargaison.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -268,12 +269,14 @@ function marcheAvecLot(): void {
 function poser(roll: number): void {
   avanceEtapeCascade(get, () => roll);
   banc.reprendreLesEnAttente();
+  validerLeLotDeDes(get);
 }
 
 /** Le geste SANS option de pose : « Lancer » puis valider — tout ce que la fenêtre offre alors. */
 function lancer(): void {
   avanceEtapeCascade(get);
   banc.reprendreLesEnAttente();
+  validerLeLotDeDes(get);
 }
 
 /**

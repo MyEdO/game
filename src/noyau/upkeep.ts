@@ -69,6 +69,7 @@ import {
   rationsDuSac,
   testDeFaimHorsDesJours,
   vivresAssuresParmi,
+  eauAssureeParmi,
   vivresDuGroupe,
   type GardeManger,
 } from '../engine/provisions';
@@ -147,8 +148,8 @@ import { compteOuvert, compterLaDepense, coutDUnJour, trainDeVieCompte } from '.
 import { garanti } from '../lib/garanti';
 import type { EntreeDuJournal } from '../engine/journal';
 import { nomDe } from '../engine/nom';
-import { aDessouler } from '../engine/drunkenness';
-import { nourrirLesObjets } from '../engine/magieDesObjets';
+import { aDessouler, modificateursDuDessoulage } from '../engine/drunkenness';
+import { matinDe, nourrirLesObjets } from '../engine/magieDesObjets';
 
 /** Un membre de la réserve soumis à l'entretien et ce que lui sert chacun de ses logements ; `membre` se relit après une
  *  note impayée (`sejourClos`). */
@@ -324,13 +325,16 @@ export function purgeSurAvanceDHorloge(get: Get, set: Set, minutes: number): voi
   );
 }
 
-/** Au changement de jour, le premier État ou la première Blessure Critique du jour s'évite de nouveau (`eviterLePremier`).
- *  ADE II 04 l.485, l.503 */
+/** Au changement de jour, puis à l'aube, ce qui s'évite une fois par période s'évite de nouveau (`eviterLePremier`).
+ *  ADE II 04 l.485, l.503 ; RM 48 l.153 */
 function rouvrirLesPremiersDuJour(get: Get, set: Set, minutes: number): void {
-  const { gameTime: now } = get();
-  const porteurs = herosPlaces(get()).filter((h) => h.premiersDuJour);
-  if (dayIndex(now) === dayIndex(now - minutes) || !porteurs.length) return;
-  for (const h of porteurs) delete h.premiersDuJour;
+  const { gameTime: now, catalogue: cat } = get();
+  const periodes = [['premiersDuJour', dayIndex], ['premiersDeLAube', (minute: number) => matinDe(minute, cat)]] as const;
+  const heros = herosPlaces(get());
+  const echus = periodes.flatMap(([champ, periodeDe]) => (heros.some((h) => h[champ]) && periodeDe(now) !== periodeDe(now - minutes) ? [champ] : []));
+  const porteurs = heros.filter((h) => echus.some((champ) => h[champ]));
+  if (!porteurs.length) return;
+  for (const h of porteurs) for (const champ of echus) delete h[champ];
   set(touchActors(get()));
 }
 
@@ -595,7 +599,8 @@ function journeeDuHeros(
   // LDB 09 l.485
   if (aDessouler(h)) {
     const alcool = { skill: { id: 'resistance-a-l-alcool' }, characteristic: 'endurance' } as const;
-    defer({ kind: 'dessoulage', label: t('upkeep.sobering'), base: testValue(h, alcool, undefined, cat), test: alcool, difficulty: 'intermediaire' });
+    const mods = modificateursDuDessoulage(h, cat);
+    defer({ kind: 'dessoulage', label: t('upkeep.sobering'), base: testValue(h, alcool, undefined, cat), test: alcool, difficulty: 'intermediaire', ...(mods.length ? { mods } : {}) });
   }
   lignes.push(...journeeDuCorps(h, d, defer, service.soigne, service.peutDeclarer, cat));
   return [...r.vivres.map((entree) => ({ entree, actorId: h.id, repas: true as const })), ...lignesDEntretien(lignes, h.id)];
@@ -725,9 +730,9 @@ export function runDailyUpkeep(
   const aBord = get().travelPlan?.sea != null;
   const waterLitres = aBord ? get().vessel?.waterLitres : undefined;
   const eauDuPays = regle('penurie-d-eau', cat) !== true;
-  // Lustria 88 l.68
+  // Lustria 88 l.68 ; LSS 36 l.15
   const assures = vivresAssuresParmi(party);
-  const hasWater = assures || (waterLitres != null ? waterLitres > 0 : eauDuPays);
+  const hasWater = assures || eauAssureeParmi(party) || (waterLitres != null ? waterLitres > 0 : eauDuPays);
   const provisions = aBord ? get().vessel?.provisions : undefined;
   const cale = provisions && { lots: provisions };
   const incubation = incubationPendantLeVoyage(get);

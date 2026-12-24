@@ -19,6 +19,7 @@ import {
   sorteSemee,
   contactSeme,
   activiteSemee,
+  groupeSeme,
 } from './semences';
 
 /** La Condition « Toujours » : l'absence de condition d'un `when`. */
@@ -80,6 +81,7 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'environnement': return cond.kind === kind ? cond : { kind, est: 'sauvage' };
     case 'horsDeSonTerrain': return { kind: 'horsDeSonTerrain' };
     case 'etapeEnSaisonFroide': return { kind: 'etapeEnSaisonFroide' };
+    case 'groupeAuxAguets': return { kind: 'groupeAuxAguets' };
     case 'allieAuContact': return cond.kind === 'allieAuContact' ? cond : { kind: 'allieAuContact', tel: CONDITION_TOUJOURS };
     case 'testDAction': {
       if (cond.kind === kind) return cond;
@@ -157,6 +159,11 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'mecene': return cond.kind === kind ? cond : { kind };
     case 'mouvementDuGroupe': return cond.kind === kind ? cond : { kind, op: '<=', value: 3 };
     case 'groupeEnSelle': return { kind };
+    case 'abattu': {
+      if (cond.kind === kind) return cond;
+      const id = groupeSeme(cat);
+      return id === undefined ? undefined : { kind, cible: { id } };
+    }
     case 'faveurDue': return cond.kind === kind ? cond : { kind, niveaux: ['majeure'] };
     case 'gereUneEntreprise': return cond.kind === kind ? cond : { kind };
     case 'devoirDIntermede': return { kind };

@@ -369,9 +369,11 @@ export const optionalSwapSchema = nommerNoeud(nommerChamps(z.strictObject({
   remove: traitsRetiresSchema,
   /** Un ou plusieurs octrois (Vouivre ZI : 4 — 3 caractéristiques + 1 compétence). */
   grant: listeSansCle(z.array(swapGrantSchema)),
+  /** Les Traits que la note pose à la place des retirés. TNP 23 l.31-33 */
+  ajouteTraits: listeSansCle(z.array(traitInstanceSchema)).optional(),
   size: sizeCategorySchema.optional(),
   wounds: z.number().optional(),
-}), { note: { label: "note" }, label: { label: "libellé" }, remove: { label: "retirer" }, grant: { label: "ajouts" }, size: { label: "Taille" }, wounds: { label: "Blessures" } }), { label: 'remplacement de Traits' });
+}), { note: { label: "note" }, label: { label: "libellé" }, remove: { label: "retirer" }, grant: { label: "ajouts" }, ajouteTraits: { label: "Traits posés" }, size: { label: "Taille" }, wounds: { label: "Blessures" } }), { label: 'remplacement de Traits' });
 
 /** Le Trait posé du statbloc d'une SCÈNE : la Cible d'un Trait psy y est aussi un individu (`@id`,
  *  EDOC 11 l.648), dont `validateScene` juge l'existence. #3045 */

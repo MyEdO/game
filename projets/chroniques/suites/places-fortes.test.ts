@@ -1,5 +1,6 @@
 /** Les places fortes de Chroniques (MyEdO/game#7594) : chaque lieu clos porte son enceinte (`MapPlace.assaut`), de pierre, de
  *  pieux, de château ou naine, et un assaut de chacune y a son issue, joué par l'IA dans ses deux camps. */
+import { nombreDHommes } from '../../../src/engine/effectifs';
 import { describe, expect, it } from 'vitest';
 import { paquetDuJeu } from '../../../src/noyau';
 import { cleDuNoeud } from '../../../src/data/schemas/grammaire/lieu';
@@ -39,6 +40,8 @@ describe('les places fortes de Chroniques (MyEdO/game#7594)', () => {
     const gardes = places.filter((p) => p.effectif);
     expect(gardes.map((p) => p.id)).toEqual(expect.arrayContaining(['altdorf', 'helmgart', 'tour-noire', 'chateau-reikguard', 'chateau-grauenberg', 'karak-azgaraz', 'karak-ziflin']));
     expect(gardes.filter((p) => !p.tenant).map((p) => p.id)).toEqual([]);
+    expect(gardes.filter((p) => p.guet && nombreDHommes(p.effectif, 'guet') !== p.guet.complet).map((p) => p.id), 'chaque Guet part à son complet').toEqual([]);
+    expect(places.filter((p) => p.guet).map((p) => p.id)).toEqual(expect.arrayContaining(['altdorf', 'bogenhafen', 'ubersreik', 'kemperbad']));
     expect(places.flatMap((p) => p.compagnies ?? []).filter((c) => c.faction.id === 'armee-reguliere-du-reikland')).toEqual([]);
   });
 

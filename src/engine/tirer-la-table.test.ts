@@ -56,7 +56,7 @@ describe('rollTable — la rangée que donnent les dés tombés', () => {
   };
 
   it('le dé se lit modificateurs compris', () => {
-    const o = enLigne({ mod: 1, addNegativeSL: true });
+    const o = enLigne({ mod: 1, drAjoute: 'negatif' });
     expect(rangees(o, [5], { issue: issueDeMarge(-3) })).toEqual({ ops: o.entries[2].ops });
   });
 

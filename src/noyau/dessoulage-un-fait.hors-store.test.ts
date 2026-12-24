@@ -14,8 +14,12 @@ import { nomDe } from '../engine/nom';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { dePoseDe } from '../engine/journal.testkit';
-import { drunkPenalty } from '../engine/drunkenness';
+import type { Combatant } from '../engine/types';
+import { drunkCharPenalties } from '../engine/drunkenness';
 import { stacks } from '../engine/conditions';
+
+/** Le malus d'ivresse à l'Intelligence, 0 sans lui. */
+const malusDIntelligence = (c: Combatant): number => drunkCharPenalties(c, 'intelligence')[0] ?? 0;
 
 const source = { book: 'livre-de-base', page: 1 };
 const catalogue = catalogueDeTest({
@@ -61,8 +65,8 @@ describe('la rangée de Dessoûlage fixe l’échéance de l’ivresse et la dit
     const echeance = banc.getState().gameTime + 420;
     expect(lu().activeEffects?.map((e) => [e.effectId, e.duration])).toEqual([['ivresse', { scale: 'clock', until: echeance }], ['ivresse', { scale: 'clock', until: echeance }]]);
     banc.getState().avancerLeTemps(419);
-    expect([drunkPenalty(lu()), stacks(lu(), 'extenue', catalogue)]).toEqual([-10, 0]);
+    expect([malusDIntelligence(lu()), stacks(lu(), 'extenue', catalogue)]).toEqual([-10, 0]);
     banc.getState().avancerLeTemps(1);
-    expect([lu().activeEffects, drunkPenalty(lu()), stacks(lu(), 'extenue', catalogue)]).toEqual([[], 0, 1]);
+    expect([lu().activeEffects, malusDIntelligence(lu()), stacks(lu(), 'extenue', catalogue)]).toEqual([[], 0, 1]);
   });
 });

@@ -40,7 +40,7 @@ import {
 } from './cascade.testkit';
 import { faitsDuJournal } from './combatLog.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
-import { acheterAuMarche } from './cargaison.testkit';
+import { acheterAuMarche, validerLeLotDeDes } from './cargaison.testkit';
 import { applierDe, tableSpec } from './cascade';
 import { creditBourse, partyMoneyTotal } from './bourseFlow';
 import { daysPerYear, MINUTES_PER_DAY } from '../engine/clock';
@@ -503,6 +503,7 @@ describe('Ressources de bord en grammaire (#1652 lot 3 — MDG 15)', () => {
     expect(get().pendingCascade?.participants.some((s) => s.kind === 'choixDeFlux')).toBe(true);
     expect(get().vessel!.cargo ?? []).toHaveLength(0);
     avanceEtapeCascade(get, undefined, () => 'oui');
+    draineCascade(get);
     expect(get().vessel!.cargo).toEqual([expect.objectContaining({ enc: 37, basePriceGold: expect.any(Number) })]);
     expect(get().vessel!.cargo![0].basePriceGold).toBeGreaterThan(0);
   });
@@ -1410,8 +1411,8 @@ describe('Nœuds hors combat (#1652 lot 7 — MDG 15 l.159-164, l.174-178, l.194
   const fievreA30: GameOp = { op: 'rollTable', die: { n: 1, sides: 100 }, entries: [
     { min: 1, max: 30, ops: [{ op: 'exposeDisease', disease: { id: 'fievre-du-rongeur' } }] }, { min: 31, max: 100, ops: [] },
   ] };
-  /** Le dé 1d10 + |DR négatif| (`addNegativeSL`) : 6 et plus expose. MSRC 16 l.90 */
-  const parLeDRNegatif: GameOp = { op: 'rollTable', die: { n: 1, sides: 10 }, addNegativeSL: true, entries: [
+  /** Le dé 1d10 + |DR négatif| (`drAjoute`) : 6 et plus expose. MSRC 16 l.90 */
+  const parLeDRNegatif: GameOp = { op: 'rollTable', die: { n: 1, sides: 10 }, drAjoute: 'negatif', entries: [
     { min: 1, max: 5, ops: [] }, { min: 6, max: 99, ops: [{ op: 'exposeDisease', disease: { id: 'fievre-du-rongeur' } }] },
   ] };
 
@@ -1448,7 +1449,7 @@ describe('Nœuds hors combat (#1652 lot 7 — MDG 15 l.159-164, l.174-178, l.194
     expect(get().journal.map((e) => texteRedige(e)).slice(avant)).toEqual([]);
   });
 
-  it('une table à `addNegativeSL` se lit pareil sur un héros et sur l’équipage (MSRC 16 l.90)', () => {
+  it('une table à `drAjoute` se lit pareil sur un héros et sur l’équipage (MSRC 16 l.90)', () => {
     set({ party: get().party.slice(0, 1) });
     sansMarins();
     feuilleAuHasard([parLeDRNegatif], 10, -5);
@@ -2085,6 +2086,7 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
     for (const graine of [1, 2, 3, 4, 5]) {
       seedBattleRng(graine);
       ouvrirLePort(get, set);
+      validerLeLotDeDes(get);
       for (const o of get().port!.offers) expect(o.cargoId, `graine ${graine}`).toBe('vin');
     }
   });
@@ -2092,10 +2094,12 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
   it('Trop beau pour être vrai : le client offre jusqu’à 500 Enc à −50 %, le lot embarqué garde son prix de base (l.256)', () => {
     expect(dEscale('trop-beau-pour-etre-vrai').consequence).toEqual({ kind: 'effet', effet: { type: 'ops', ops: [{ op: 'marcheDuPort', offre: { enc: 500, remisePct: 50 } }] } });
     escale('trop-beau-pour-etre-vrai');
+    draineCascade(get);
     const [alteration] = get().alterationsDuMarche;
     expect(alteration).toMatchObject({ placeId: 'B', jusqua: 'escale', offre: { enc: 500, remisePct: 50 } });
     expect(get().journal.filter((e) => e.sorte === 'compte')).toEqual([entreeDeCompte({ flux: 'marche', quoi: 'offre', cargaison: { category: 'cargoes', id: alteration.offre!.cargoId }, enc: 500, remisePct: 50 })]);
     ouvrirLePort(get, set);
+    validerLeLotDeDes(get);
     const offre = get().port!.offers.find((o) => o.remisePct === 50)!;
     expect(offre).toMatchObject({ cargoId: alteration.offre!.cargoId, enc: 500 });
     const devis = devisDAchatEnPort(get(), get().vessel!.uid, offre.cargoId, 10);
@@ -2105,7 +2109,9 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
   it('Trop beau : le lot acheté s’épuise dans l’offre, l’étal rouvert ne le remet pas', () => {
     creditBourse(get, set, get().party[0].id, { gold: 5000, silver: 0, brass: 0 });
     escale('trop-beau-pour-etre-vrai');
+    draineCascade(get);
     ouvrirLePort(get, set);
+    validerLeLotDeDes(get);
     const offre = get().port!.offers.find((o) => o.remisePct === 50)!;
     expect(acheterAuMarche(get, 'port', get().vessel!.uid, offre.cargoId, 10)).toBeNull();
     draineCascade(get);
@@ -2120,6 +2126,7 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
     const bois = [1, 2, 3, 4, 5].map((graine) => {
       seedBattleRng(graine);
       ouvrirLePort(get, set);
+      validerLeLotDeDes(get);
       return get().port!.offers.find((o) => o.cargoId === 'bois-mer');
     }).filter((o) => o !== undefined);
     expect(bois.length).toBeGreaterThan(0);

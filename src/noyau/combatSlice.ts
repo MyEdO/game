@@ -147,6 +147,7 @@ import { removeEntity, applyZoneCrossings, displaceSmaller } from './combatPlace
 import { qualiteACapacite } from '../engine/qualities/dispatch';
 import { hasBattement, hasDesarmer, dualStrikeDefensePenalty, attackModesFor } from '../engine/combatFeatures/dispatch';
 import { cibleDegagee, makeLosMemo } from './monde/lineOfSight';
+import { passageARamper, prendreLesPostures, seMettreATerreAuPassage } from './monde/passages';
 import { seChevauchent, smokeOf, captureMoveSnapshot, capDeLaFormation, formationDeCombat, moveEnv, campAuContact } from './monde/combatGeometry';
 import { emitCombatEvent } from './combatEvents';
 import { campOf } from '../engine/relations';
@@ -1611,6 +1612,18 @@ export function createCombatSlice(get: Get, set: Set) {
       bus.emit(EVT.SCENE_DIRTY);
     },
 
+    // Se mettre À Terre au bord d'un passage où l'on ne tient pas debout, sans coût. LSS 38 l.15, l.25
+    seMettreATerre: () => {
+      const { battle, scene, catalogue } = get();
+      if (!battle || battle.over || !scene) return;
+      const active = activeCombatant(battle);
+      const regle = active && passageARamper(scene, active, catalogue);
+      if (!regle) return;
+      const [tombe, ...suites] = seMettreATerreAuPassage(active, regle, catalogue);
+      set({ battle: { ...battle, reachable: new Map(), log: prolonger(get(), battle.log, [evDAction('deplacement', 'mise-a-terre', tombe, active.id), ...evLines(suites, 'deplacement', active.id)]) } });
+      bus.emit(EVT.SCENE_DIRTY);
+    },
+
     // « Servir cette pièce » (MDG 12-13) : le héros ACTIF REJOINT un poste de siège adjacent — CHEF s'il est
     // non servi (arme octroyée, taguée mountSide ; tire au tour suivant via l'option 'poste'), sinon SUPPORT (Arme
     // d'équipe : occupe la pièce, compte dans l'Indice contre le sous-effectif, mais ne tire pas). MÊME mutation
@@ -2282,6 +2295,7 @@ export function createCombatSlice(get: Get, set: Set) {
       // combat (`ouvrirLaPhaseDInitiative`). LDB 13 l.29 ; CRB 033 l.29
       const phaseDInitiative = coeurDeLaPartie(get().catalogue) === '5e';
       if (!phaseDInitiative) for (const c of all) c.initiative = rollInitiative(c, battleRng(), cat);
+      prendreLesPostures(scene, all, get().catalogue);
       const order = phaseDInitiative ? [] : ordreDOuverture(all, scene, get().catalogue);
       const battle: BattleState = {
         combatants: all,

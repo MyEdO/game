@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
 import { sceneMetresPerTile } from '../../../geometry/grid';
 import { scenarioDeVille } from '../../../scenes/villes/ville';
+import { altitudeDeLaScene } from '../altitude';
+import type { Scene } from '../scene';
 import { solDEtage } from '../poseDuDecor';
 import { EYE_H } from '../relief';
 import type { Emprise } from '../scene';
@@ -498,5 +500,51 @@ describe('les morceaux du bâti', () => {
     const triangles = (l: typeof lots) => l.flatMap(({ tranche, mat, positions, normales, couleurs, uv, indices }) => Array.from({ length: indices.length / 3 }, (_, i) =>
       [tranche, mat, ...Array.from(indices.subarray(3 * i, 3 * i + 3), (k) => [positions, normales, couleurs].flatMap((c) => [...c.subarray(3 * k, 3 * k + 3)]).concat(...uv.subarray(2 * k, 2 * k + 2)))].join())).sort();
     expect(triangles(lots)).toEqual(triangles(attendus));
+  });
+});
+
+describe('le bâti sur la pente', () => {
+  /** Une rampe régulière : 0 m au bord ouest, 6 m à 60 m de là. */
+  const etage = (emprises: Emprise[], terrasses: NonNullable<Scene['terrasses']> = []) => {
+    const scene = { ...sceneDe(80, emprises), terrasses, courbesDeNiveau: [
+      { id: 'pied', altitudeM: 0, contour: enCases(rectangle(0, 0, 80, 80)) }, { id: 'haut', altitudeM: 6, contour: enCases(rectangle(60, 1, 79, 79)) },
+    ] };
+    const { lots } = atelierDuMonde(scene, decorsDuBati(scene, cat)), sommets = lots.flatMap(({ positions: p }) => Array.from({ length: p.length / 3 }, (_, i) => [p[3 * i], p[3 * i + 1], p[3 * i + 2]]));
+    return { sommets, altitude: altitudeDeLaScene(scene, [])! };
+  };
+  const cotes = (sommets: number[][]) => [Math.min(...sommets.map((p) => p[1])), Math.max(...sommets.map((p) => p[1]))];
+
+  it('lève une maison d’un bloc et ferme jusqu’à la rue la plus basse le jour qu’elle laisse', () => {
+    const m1 = maison('m', rectangle(20, 36, 32, 44)), plat = cotes(batir(80, [m1]).lots.flatMap(({ positions: p }) => Array.from({ length: p.length / 3 }, (_, i) => [0, p[3 * i + 1]])));
+    const { sommets, altitude } = etage([m1]), [bas, haut] = cotes(sommets), niveau = altitude.deLEmprise('m')!;
+    expect(niveau).toBeGreaterThan(1);
+    expect(haut).toBeCloseTo(plat[1] + niveau, 4);
+    expect(bas, 'le soubassement passe sous la rue').toBeLessThan(altitude.rue(20, 40));
+  });
+
+  it('fait suivre la pente à une clôture, de la même hauteur partout', () => {
+    const mur = creerEmprise('mur', enCases(rectangle(10, 40, 50, 40.4)), rep, { style: { id: 'maison' }, batisseur: { type: 'cloture', nature: 'mur', h: 2, pierre: '#999183' } });
+    const { sommets, altitude } = etage([mur]);
+    const crete = (x: number) => Math.max(...sommets.filter((p) => Math.abs(p[0] - x) < 1.5).map((p) => p[1])) - altitude.rue(x, 40);
+    expect(crete(48)).toBeCloseTo(crete(12), 0);
+    expect(altitude.rue(48, 40) - altitude.rue(12, 40)).toBeGreaterThan(2);
+  });
+
+  it('fait franchir à une clôture le mur d’une terrasse par une marche, d’un bloc', () => {
+    const mur = creerEmprise('mur', enCases(rectangle(10, 40, 50, 40.4)), rep, { style: { id: 'maison' }, batisseur: { type: 'cloture', nature: 'mur', h: 2, pierre: '#999183' } });
+    const { sommets, altitude } = etage([mur], [{ id: 't', altitudeM: 9, contour: enCases(rectangle(29, 30, 60, 50)) }]);
+    const cretes = (x0: number, x1: number) => cotes(sommets.filter((p) => p[0] > x0 && p[0] < x1))[1];
+    expect(cretes(32, 48) - 9).toBeCloseTo(cretes(10, 14) - altitude.rue(12, 40), 0);
+    expect(cretes(24, 26)).toBeLessThan(altitude.rue(26, 40) + 3);
+  });
+
+  it('tend une courtine droite d’une tour à l’autre, par-dessus les bosses du terrain, et la fonde sur lui', () => {
+    const [a, b] = [maison('a', rectangle(10, 36, 18, 44)), maison('b', rectangle(50, 36, 58, 44))];
+    if (a.batisseur?.type !== 'maisonMarchande') throw new Error('maison attendue');
+    const tours = [{ ...a, batisseur: { ...a.batisseur, courtineVers: 'b' } }, b], butte = [{ id: 't', altitudeM: 5, contour: enCases(rectangle(24, 30, 32, 50)) }];
+    const crete = (x: number, { sommets }: ReturnType<typeof etage>) => Math.max(...sommets.filter((p) => Math.abs(p[0] - x) < 3).map((p) => p[1]));
+    const nue = etage(tours), bossue = etage(tours, butte);
+    expect(crete(28, bossue)).toBeCloseTo(crete(28, nue), 1);
+    expect(crete(40, bossue) - crete(28, bossue), 'la pente d’une tour à l’autre').toBeCloseTo((nue.altitude.deLEmprise('b')! - nue.altitude.deLEmprise('a')!) * 12 / 32, 0);
   });
 });
