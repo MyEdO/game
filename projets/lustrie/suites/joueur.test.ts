@@ -25,10 +25,12 @@ import {
   humanizeRefus,
   idDeLieuSchema,
   poursuitesEnVue,
+  refusDuSiege,
   siteEnVue,
   withCareer,
   withSpecies,
 } from '../../../src/noyau';
+import { COND, pionsPortes } from '../../../src/engine/conditions';
 import { BANDAGES } from '../../../src/engine/healing';
 import { compagnieParId, effectifDeLaCompagnie, membresDebout, placeDuHeros, positionDuGroupe } from '../../../src/noyau/compagnies';
 import { contratsOuverts } from '../../../src/noyau/lieuFlow';
@@ -45,24 +47,29 @@ const [PLAYA, STOCKADE, PAHUAX] = ['playa', 'stockade', 'pahuax'];
 const EMPLOYEUR = 'defricheurs-du-cap';
 /** Le contrat que la prise faite à la cité-temple ouvre au Stockade. */
 const CONTRAT = 'garde';
+/** L'espèce du garde, la plus discrète des siennes : une cité-temple gardée se fouille à couvert (Lustria 84 l.50). */
+const ESPECE = 'elfes-sylvains';
 const AMBITION = { id: 'tresor-de-pahuax', etape: 'site-atteint' };
-/** Ce qu'il emporte : de quoi manger et se faire panser jusqu'au retour. */
-const PAQUETAGE = [[RATION, 12], [BANDAGES, 6], ['cataplasme-de-guerison', 3]].map(([id, n]) => ({ ref: { id }, n }));
+/** Ce qu'il emporte : de quoi manger, s'abriter et se faire panser jusqu'au retour. */
+const PAQUETAGE = [[RATION, 12], ['tente', 1], [BANDAGES, 6], ['cataplasme-de-guerison', 3]].map(([id, n]) => ({ ref: { id }, n }));
+/** Ses règles : le voyage sans Étapes, dont les hasards ont leurs suites et tuent un voyageur seul à presque toute graine. */
+const REGLES = { 'voyage-etapes': false };
 /** La première graine essayée, les graines essayées au plus, et les tours d'une expédition au plus. */
-const PREMIERE = 14;
+const PREMIERE = 1;
 const GRAINES = 10;
 const TOURS = 16;
-/** Les fouilles qu'ils tentent au plus, chacun son tour : une défense manquée coûte un jour, et il faut rentrer (Lustria 84 l.50). */
-const FOUILLES = 6;
+/** Les expéditions qu'il suit au plus, et l'Exténuation où il rentre : une défense manquée en coûte un pion et un jour. */
+const EXPEDITIONS = 3;
+const EXTENUATION = 3;
 
-/** Le brouillon d'un garde de la partie, sous son édition et d'une espèce qui l'offre, levé d'une partie à part. */
+/** Le brouillon d'un garde de la partie, sous son édition et de l'espèce `ESPECE`, levé d'une partie à part. */
 function brouillonDuGarde() {
   const x = partie.ouvrir(1);
   try {
     const cat = x.partie.etat().catalogue;
     const depart = brouillonDeLaPartie(7, 0, cat);
     const carriere = carriereSousLEdition('garde' as never, cat)!;
-    const espece = especesOffertes(depart, cat).find((e) => careersForSpecies(e, false, cat).some((c) => c.id === carriere))!;
+    const espece = especesOffertes(depart, cat).find((e) => e.id === ESPECE && careersForSpecies(e, false, cat).some((c) => c.id === carriere))!;
     const d = x.partie.leverLeBrouillon(withCareer(withSpecies(depart, espece.id), carriere), 'presentation');
     if ('refus' in d) throw new Error(humanizeRefus(d.refus, cat));
     return d;
@@ -73,7 +80,7 @@ function brouillonDuGarde() {
 
 /** La partie jouée à la graine `graine` par le garde `brouillon` ; lève quand l'expédition ne le ramène pas. */
 function jouerLaTranche(graine: number, brouillon: ReturnType<typeof brouillonDuGarde>): { r: PartieRejouee; h: string } {
-  const r = rejouer(CATALOGUE, contenu.campagnes, contenu, nouvelEnteteDuFichier(CATALOGUE, contenu.campagnes, { campagne: campagne.id, graine, cadence: 'auto' }), []);
+  const r = rejouer(CATALOGUE, contenu.campagnes, contenu, nouvelEnteteDuFichier(CATALOGUE, contenu.campagnes, { campagne: campagne.id, graine, cadence: 'auto', regles: REGLES }), []);
   const etat = () => r.partie.etat();
   let garde: string | undefined;
   const jouer = (type: string, ...args: unknown[]) => {
@@ -106,26 +113,29 @@ function jouerLaTranche(graine: number, brouillon: ReturnType<typeof brouillonDu
     jouerUnGeste(r, engagement as unknown as Geste);
     const [, employeur] = engagement.args;
 
-    for (let n = 0; n < TOURS && !r.affaire; n++) tour();
-    if (!r.affaire || !('visite' in r.affaire)) throw new Error('aucune visite');
-    expect(r.affaire.visite).toBe(PAHUAX);
-    jouer('entrerAuSite');
-    const ouverts = (fouilles: ReturnType<typeof poursuitesEnVue>) => fouilles.flatMap((f) => f.gestes).filter((g) => !g.refus);
-    for (let n = 0; ; n++) {
-      const [poursuite] = ouverts(poursuitesEnVue(etat()));
-      const fouilles = contrat() || n >= FOUILLES ? [] : ouverts(siteEnVue(etat())?.fouilles ?? []);
-      const suite = poursuite ?? fouilles[n % fouilles.length];
-      if (!suite) break;
-      jouer(suite.geste.verbe, ...suite.geste.args);
+    const ouverts = (fouilles: ReturnType<typeof poursuitesEnVue>) => fouilles.flatMap((f) => f.gestes)
+      .filter(({ geste, refus }) => !refus && !refusDuSiege(etat(), { type: geste.verbe, args: geste.args }));
+    const fouillesDuGarde = () => (contrat() || pionsPortes(placeDuHeros(etat(), h)!.heros, COND.extenue) >= EXTENUATION ? [] : siteEnVue(etat())?.fouilles ?? []);
+    for (let visites = 0; !visites || !contrat(); visites++) {
+      if (visites === EXPEDITIONS) throw new Error('aucun contrat né de l’expédition');
+      for (let n = 0; n < TOURS && !r.affaire; n++) tour();
+      if (!r.affaire || !('visite' in r.affaire)) throw new Error('aucune visite');
+      expect(r.affaire.visite).toBe(PAHUAX);
+      jouer('entrerAuSite');
+      for (;;) {
+        const [suite] = ouverts([...poursuitesEnVue(etat()), ...fouillesDuGarde()]);
+        if (!suite) break;
+        jouer(suite.geste.verbe, ...suite.geste.args);
+      }
+      jouer('quitterLeSite');
+      jouer(RENDRE_LA_VISITE);
     }
-    jouer('quitterLeSite');
-    jouer(RENDRE_LA_VISITE);
     for (let n = 0; n < TOURS && compagnieParId(etat(), employeur)?.position?.lieu !== PLAYA; n++) tour();
     jouer('changerDeCompagnie', h, etat().compagnieDuGroupe);
     for (let n = 0; n < TOURS && !membresDebout(etat(), etat().compagnieDuGroupe).length; n++) tour();
     allerA(STOCKADE);
     const offert = contrat();
-    if (!offert) throw new Error('aucun contrat né de l’expédition');
+    if (!offert) throw new Error('le contrat né de l’expédition s’est refermé');
     jouer('prendreLOffre', offert.etablissement.id, offert.offre.id, etat().compagnieDuGroupe);
     return { r, h };
   } catch (cause) {

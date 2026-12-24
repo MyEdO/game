@@ -6,7 +6,7 @@ import type { Bouton, Jeu } from '../../src/hote/elements';
 import { fenetreADessiner } from '../../src/hote/gestes';
 import { jouerLeJeu, jouerLeResultat, refusDesResultats, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { projeter, PROJECTION_SANS_BORNE } from '../../src/hote/projection';
-import { fenetreDuJeu, flowFromEffects, type ResultatDeLAppel } from '../../src/noyau';
+import { fenetreDuJeu, type ResultatDeLAppel } from '../../src/noyau';
 import { apres, cycle } from './cycle';
 import { ouvrir } from './partie';
 
@@ -88,12 +88,16 @@ export function premierePartie<T>(parcours: (o: PartieDeLHote) => T | false | un
   throw new Error(`Aucune graine de 1 à ${GRAINES} ne mène « ${parcours.name} » à son terme.`, { cause: refus });
 }
 
-/** Le départ aux Terres des cendres, d'un groupe déjà épuisé, s'arrête en route, un héros hors d'état de marcher. */
-export function immobilises(o: PartieDeLHote): boolean {
-  const { passer, choisir, agir } = pilote(o);
+/** Ce que dort un marcheur tombé en route (`immobilises`) : la fin de son Étape et la nuit qui la suit. */
+const SOMMEIL_MIN = 36 * 60;
+
+/** Le départ aux Terres des cendres s'arrête en route, un héros couché par `coucher`, `SOMMEIL_MIN` minutes durant. */
+export const immobilises = (coucher: (etat: ReturnType<PartieDeLHote['partie']['etat']>, minutes: number) => void) => function immobilises(o: PartieDeLHote): boolean {
+  const { passer, commande, agir } = pilote(o);
   passer();
-  agir(o.partie.jouerLeFlowDeScene({ label: 'Veillée', flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'condition', id: { id: 'extenue' }, value: 3 }] }]) }));
-  choisir('terres-des-cendres');
+  agir(commande('terres-des-cendres'));
+  passer(() => !!o.partie.etat().travelPlan?.kmDone);
+  coucher(o.partie.etat(), SOMMEIL_MIN);
   passer();
   return cycle(o).objectif === 'Groupe immobilisé';
-}
+};

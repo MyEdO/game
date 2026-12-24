@@ -201,7 +201,7 @@ describe('le décollage', () => {
     expect(sol.minutes).toBeGreaterThanOrEqual(HEURE);
     expect(vol.propulsion).toBe('turbine-aeronautique');
     expect(sol.minutes + vol.minutes).toBe(7 * HEURE);
-    expect(get().vessel?.wounds, 'le dé de 10 sur une coque de 20').toEqual({ current: 10, max: 20 });
+    expect(get().vessel?.wounds, 'le dé de 10, moins le BE 4 d’une coque de 20 (MSRC 07 l.46)').toEqual({ current: 14, max: 20 });
   });
 });
 

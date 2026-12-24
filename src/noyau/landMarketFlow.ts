@@ -551,7 +551,7 @@ function genererLAchat(s: EtatDeLEtal, { porteurId, offreId, want }: AchatALaHal
   const { label, jet } = opposantDeRencontre(t('cargo.leMarchand'), tirer, cat);
   const achat: AchatALaHalle = { porteurId, offreId, want };
   return { poser: (get, set) => {
-    const best = garanti(marchandeurDuGroupe(get().party, cat), offreId, 'marchandeur de l’achat');
+    const best = garanti(marchandeurDuGroupe(vueDuMarche(get()).party, cat), offreId, 'marchandeur de l’achat');
     const meta = { ...achat, opposed: oppositionDuMarchand(jet, label) };
     const plein = decisionDAchatALaHalle(get(), achat, sansMarchander(best.actor), cat);
     ouvrirLEtape(get, set, plein.refus ? marchandageDAchatALaHalle(get(), meta, cat)
@@ -755,7 +755,7 @@ function genererLaVente(s: EtatDeLEtal, { lotId, sellEnc }: VenteALaHalle, tirer
   const { catalogue: cat } = s;
   const { label, jet } = opposantDeRencontre(t('cargo.lAcheteur'), tirer, cat);
   return { poser: (get, set) => {
-    const best = garanti(marchandeurDuGroupe(get().party, cat), lotId, 'marchandeur de la vente');
+    const best = garanti(marchandeurDuGroupe(vueDuMarche(get()).party, cat), lotId, 'marchandeur de la vente');
     ouvrirLEtape(get, set, conclusionDeVenteALaHalle(get(), { lotId, sellEnc }, sansMarchander(best.actor), { opposed: oppositionDuMarchand(jet, label) }, cat), t('cargo.conclusionDeVente'));
   } };
 }
