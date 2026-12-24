@@ -1,6 +1,6 @@
 /**
  * Les ids d'une ville qui doivent rester uniques entre ses secteurs, que son chargement exige : ceux des secteurs, ceux
- * des quais et des pontons ensemble, ceux des courbes de niveau, ceux des emprises, ceux des bâtiments et ceux des décors. Pur et sans import : le serveur des villes
+ * des quais et des pontons ensemble, ceux des courbes de niveau, ceux des sols, ceux des emprises, ceux des bâtiments et ceux des décors. Pur et sans import : le serveur des villes
  * (`hotes/godot/servir.mjs`) le charge sous node seul, et `lireVille` (`src/scenes/villes/ville.ts`) le partage.
  */
 
@@ -12,11 +12,12 @@ export interface SecteurAuxIds {
   quais?: readonly { id: string }[];
   pontons?: readonly { id: string }[];
   courbesDeNiveau?: readonly { id: string }[];
+  sols?: readonly { id: string }[];
   decors?: readonly unknown[];
 }
 
 /** Chaque espace d'ids, et ce que son id identifie, dans le message d'un double. */
-const ESPACES = { secteur: 'de secteur', ouvrageFluvial: 'de quai ou de ponton', courbe: 'de courbe de niveau', emprise: 'd’emprise', batiment: 'de bâtiment', decor: 'de décor' } as const;
+const ESPACES = { secteur: 'de secteur', ouvrageFluvial: 'de quai ou de ponton', courbe: 'de courbe de niveau', sol: 'de sol', emprise: 'd’emprise', batiment: 'de bâtiment', decor: 'de décor' } as const;
 /** L'espace d'ids où un id se trouve en double. */
 export type EspaceDIds = keyof typeof ESPACES;
 
@@ -36,13 +37,14 @@ const idDe = (x: unknown): string | undefined =>
  *  aucun. */
 export function doublonDeVille(secteurs: readonly SecteurAuxIds[]): DoublonDeVille | undefined {
   const vus: Record<EspaceDIds, Map<string, string>> = {
-    secteur: new Map(), ouvrageFluvial: new Map(), courbe: new Map(), emprise: new Map(), batiment: new Map(), decor: new Map(),
+    secteur: new Map(), ouvrageFluvial: new Map(), courbe: new Map(), sol: new Map(), emprise: new Map(), batiment: new Map(), decor: new Map(),
   };
   for (const secteur of secteurs) {
     const espaces: [EspaceDIds, readonly unknown[]][] = [
       ['secteur', [secteur]],
       ['ouvrageFluvial', [...(secteur.quais ?? []), ...(secteur.pontons ?? [])]],
       ['courbe', secteur.courbesDeNiveau ?? []],
+      ['sol', secteur.sols ?? []],
       ['emprise', secteur.emprises ?? []],
       ['batiment', secteur.batiments ?? []],
       ['decor', secteur.decors ?? []],

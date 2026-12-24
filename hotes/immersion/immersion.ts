@@ -6,7 +6,7 @@
  * le ciel, l'horloge et la passe de dessin par `lens`, sauf sous la lumière de contrôle.
  */
 import {
-  ACESFilmicToneMapping, AgXToneMapping, AlwaysDepth, Box3, BufferAttribute, BufferGeometry, CineonToneMapping, Color, DoubleSide, Euler, Group, HemisphereLight, InstancedMesh, type Material, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, NoToneMapping,
+  ACESFilmicToneMapping, AgXToneMapping, AlwaysDepth, Box3, BufferAttribute, BufferGeometry, CineonToneMapping, DoubleSide, Euler, Group, HemisphereLight, InstancedMesh, type Material, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, NoToneMapping,
   type Object3D, PerspectiveCamera, Quaternion, Scene, SRGBColorSpace, TextureLoader, type ToneMapping, Vector3, WebGLRenderer,
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -58,9 +58,12 @@ import { piloterLePanorama, type Panorama } from './panorama';
 import { prechauffer } from './prechauffe';
 import { precipitations } from './precipitations';
 import { reliefDuSol } from './relief';
+import { champDuSol } from './champDuSol';
+import { matiereDuSol, type TerrainPeint } from './matiereDuSol';
 import { solDeLaVille } from './sol';
 import { respiration } from './respiration';
 import { installerLesHabitants, type ServiceDeVisite } from './habitants';
+import { maillageDesTouffes, touffesAuPiedDesMurs } from './herbes';
 import { posesDesVehicules } from './vehicules';
 import { eclairer, ENERGIE_EN_THREE, LOIN_DE_L_OEIL, PRES_DE_L_OEIL } from './lumiere';
 import { imagesDuKit, imagesDuVolume, matiereDuKit, matiereDuVolume, texturesDEmblemes, texturesServies } from './matieres';
@@ -258,12 +261,22 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
     }
     const { min, max } = etendue;
     const lit = eau?.fleuve.map(({ x, nord, sud }) => ({ x: x - origine.x, nord: nord - origine.z, sud: sud - origine.z }));
-    const terrains = [cat['semences-de-scene.json'].terrain.id, sceneDuVolume.layers[0].tiles[0]], noms = terrains.map((id) => `terrain--${id}`);
-    const teintes = terrains.map((id, i) => new Color(imagesDuVolume(noms[i], servis.fichiers).teinte ? cat['terrains.json'].find((t) => t.id === id)!.swatch : 0xffffff));
-    const plat = solDeLaVille({ x0: min.x, z0: min.z, x1: max.x, z1: max.z }, milieu.contours, lit, teintes).translate(0, -0.02, 0);
-    const sol = new Mesh(poserLeSol(plat), await Promise.all(noms.map(matiere)));
+    const auReleve = (contour: readonly { x: number; z: number }[]) => contour.map((p) => ({ x: p.x + origine.x, z: p.z + origine.z }));
+    const solDeVille = sceneDuVolume.layers[0].tiles[0];
+    const traces = (scene3d.sols ?? []).map((s) => ({ ...s, terrain: s.terrain.id, contour: auReleve(s.contour.map((p) => ({ x: p.x * mpc, z: p.y * mpc }))) }));
+    const champ = champDuSol(milieu.contours.map(auReleve), traces, { ville: solDeVille, cour: scene3d.reliefDefaults.cliff.id, campagne: cat['semences-de-scene.json'].terrain.id });
+    const terrains = await Promise.all(champ.terrains.map(async (id): Promise<TerrainPeint> => {
+      const { albedo, relief: bosse, teinte } = imagesDuVolume(`terrain--${id}`, servis.fichiers), { swatch, built } = cat['terrains.json'].find((t) => t.id === id)!;
+      const [image, normales] = await Promise.all([albedo ? lire(albedo, true) : null, bosse ? lire(bosse, false) : null]);
+      return { albedo: image, relief: normales, teinte: teinte ? swatch : '#fff', dur: !!built };
+    }));
+    const sous = matiereDuSol(champ, terrains, await lire('mud.webp', true), milieu.atmosphere, origine);
+    // Le parvis d'un portail et le plateau de jeu portent la matière du sol.
+    for (const nom of ['street', `terrain--${solDeVille}`]) matieres.set(nom, Promise.resolve(sous));
+    const sol = new Mesh(poserLeSol(solDeLaVille({ x0: min.x, z0: min.z, x1: max.x, z1: max.z }, lit).translate(0, -0.02, 0)), sous);
     sol.receiveShadow = true;
     ensemble.add(sol);
+    ensemble.add(maillageDesTouffes(touffesAuPiedDesMurs(milieu.contours.map(auReleve), champ, portes.filter((p) => p.baseM === undefined)), (x, z) => altitude?.rue(x, z) ?? 0, origine));
   }
   await respirer();
   const volume = volumeDuMonde(sceneDuVolume, decorsServis, cat);

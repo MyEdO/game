@@ -10,6 +10,7 @@ describe('doublonDeVille', () => {
     ['secteur', [secteur('s1'), secteur('s1')], 's1', 's1', 'de secteur'],
     ['ouvrageFluvial', [secteur('s1', { quais: [{ id: 'x' }] }), secteur('s2', { pontons: [{ id: 'x' }] })], 'x', 's2', 'de quai ou de ponton'],
     ['courbe', [secteur('s1', { courbesDeNiveau: [{ id: 'x' }] }), secteur('s2', { courbesDeNiveau: [{ id: 'x' }] })], 'x', 's2', 'de courbe de niveau'],
+    ['sol', [secteur('s1', { sols: [{ id: 'x' }] }), secteur('s2', { sols: [{ id: 'x' }] })], 'x', 's2', 'de sol'],
     ['emprise', [secteur('s1', { emprises: [{ id: 'x' }] }), secteur('s2', { emprises: [{ id: 'x' }] })], 'x', 's2', 'd’emprise'],
     ['batiment', [secteur('s1', { batiments: [{ id: 'x' }] }), secteur('s2', { batiments: [{ id: 'x' }] })], 'x', 's2', 'de bâtiment'],
     ['decor', [secteur('s1', { decors: [{ id: 'x' }] }), secteur('s2', { decors: [{ id: 'x' }] })], 'x', 's2', 'de décor'],

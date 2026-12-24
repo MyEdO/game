@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/** Les courbes de niveau à l'Atelier des villes : tracées, tirées, réglées et retirées à la souris, écrites à leur secteur. */
+/** Les courbes de niveau et les sols à l'Atelier des villes : tracés, tirés, réglés et retirés à la souris, écrits à leur secteur. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { monterAtelierEmprises, type Etat } from '../../../hotes/pions/atelierEmprises';
 import { catalogueDuProcessus } from '../../../src/data/catalogueDuProcessus';
@@ -9,7 +9,7 @@ const catalogue = catalogueDuProcessus();
 const LARGEUR = 1000;
 
 /** L'Atelier sur une ville vide de 100 cases, 10 pixels par case ; ses gestes se donnent en cases. */
-function monte(secteurs: Etat['secteurs'] = []) {
+function monte(outil: 'courbe' | 'sol', secteurs: Etat['secteurs'] = []) {
   document.body.innerHTML = '<main></main>';
   let vu = secteurs;
   monterAtelierEmprises(document.querySelector('main')!, {
@@ -28,7 +28,7 @@ function monte(secteurs: Etat['secteurs'] = []) {
     champ.value = valeur;
     champ.dispatchEvent(new Event('change'));
   };
-  chercher('[data-outil="courbe"]').click();
+  chercher(`[data-outil="${outil}"]`).click();
   regler('secteur-ouvert', 'colline');
   return {
     regler, cliquer: (cle: string) => chercher(`[data-${cle}]`).click(), secteurs: () => vu, message: () => chercher('[role="status"]').textContent,
@@ -41,7 +41,7 @@ function monte(secteurs: Etat['secteurs'] = []) {
   };
 }
 
-describe('les courbes de niveau à l’Atelier des villes', () => {
+describe('le terrain à l’Atelier des villes', () => {
   beforeEach(() => {
     vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
     vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(LARGEUR);
@@ -51,15 +51,15 @@ describe('les courbes de niveau à l’Atelier des villes', () => {
   afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
   const PIED: [number, number][] = [[10, 10], [60, 10], [60, 60], [10, 60]];
 
-  it('se tracent point à point à l’altitude réglée, au secteur ouvert, qui naît s’il n’existe pas', () => {
-    const atelier = monte();
+  it('les courbes de niveau se tracent point à point à l’altitude réglée, au secteur ouvert, qui naît s’il n’existe pas', () => {
+    const atelier = monte('courbe');
     atelier.regler('altitude', '6');
     atelier.tracer(...PIED);
     expect(atelier.secteurs()).toEqual([{ id: 'colline', emprises: [], decors: [], courbesDeNiveau: [{ id: 'colline-courbe-1', altitudeM: 6, contour: PIED.map(([x, y]) => ({ x, y })) }] }]);
   });
 
-  it('se retouchent : un point tiré, un milieu qui devient un point, l’altitude, puis le retrait', () => {
-    const atelier = monte();
+  it('une courbe se retouche : un point tiré, un milieu qui devient un point, l’altitude, puis le retrait', () => {
+    const atelier = monte('courbe');
     atelier.tracer(...PIED);
     const courbe = () => atelier.secteurs()[0]?.courbesDeNiveau?.[0];
     atelier.tirer([60, 60], [70, 65]);
@@ -75,12 +75,34 @@ describe('les courbes de niveau à l’Atelier des villes', () => {
     expect(atelier.secteurs()).toEqual([]);
   });
 
-  it('se refusent si elles se croisent, et rien ne change', () => {
-    const atelier = monte();
+  it('deux courbes qui se croisent se refusent, et rien ne change', () => {
+    const atelier = monte('courbe');
     atelier.tracer(...PIED);
     const avant = atelier.secteurs();
     atelier.tracer([30, 30], [80, 30], [80, 40], [30, 40]);
     expect(atelier.message()).toBe('Deux courbes de niveau se croisent : colline-courbe-1 et colline-courbe-2.');
     expect(atelier.secteurs()).toBe(avant);
+  });
+
+  it('un sol se trace de son terrain et de son usure, se règle, puis se retire', () => {
+    const atelier = monte('sol');
+    atelier.regler('terrain', 'dalle');
+    atelier.regler('usure', '20');
+    atelier.tracer(...PIED);
+    const contour = PIED.map(([x, y]) => ({ x, y }));
+    expect(atelier.secteurs()).toEqual([{ id: 'colline', emprises: [], decors: [], sols: [{ id: 'colline-sol-1', terrain: { id: 'dalle' }, usure: 0.2, contour }] }]);
+    atelier.regler('terrain', 'boue');
+    atelier.regler('usure', '90');
+    atelier.cliquer('regler-sol');
+    expect(atelier.secteurs()[0].sols).toEqual([{ id: 'colline-sol-1', terrain: { id: 'boue' }, usure: 0.9, contour }]);
+    atelier.cliquer('retirer-sol');
+    expect(atelier.secteurs()).toEqual([]);
+  });
+
+  it('un sol se trace par-dessus un autre, qu’il recouvre', () => {
+    const atelier = monte('sol');
+    atelier.tracer(...PIED);
+    atelier.tracer([30, 30], [80, 30], [80, 40], [30, 40]);
+    expect(atelier.secteurs()[0].sols?.map((s) => s.id)).toEqual(['colline-sol-1', 'colline-sol-2']);
   });
 });

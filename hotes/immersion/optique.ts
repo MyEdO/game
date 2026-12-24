@@ -7,7 +7,7 @@ import {
   DepthTexture, HalfFloatType, Matrix3, Mesh, NoToneMapping, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, UnsignedByteType, UnsignedIntType, Vector2,
   Vector3, WebGLRenderTarget, type PerspectiveCamera, type WebGLRenderer,
 } from 'three';
-import { ABRIS, SOL_LEVE, type Atmosphere } from './atmosphere';
+import { ABRIS, FORME_DE_LA_RUE, SOL_LEVE, type Atmosphere } from './atmosphere';
 import { CHAMP } from './matieres';
 
 /** `grade` (`optics.js`). */
@@ -24,6 +24,7 @@ const GRADE = `
  ${CHAMP}
  ${ABRIS}
  ${SOL_LEVE}
+ ${FORME_DE_LA_RUE}
  float depthAt(vec2 xy){
     float d=texture2D(zmap,xy).x;
     return orthographique ? mix(clip.x,clip.y,d) : clip.x*clip.y/(clip.y-d*(clip.y-clip.x));
@@ -63,7 +64,7 @@ const GRADE = `
    if(wet>.2 && !orthographique && proximite>0. && abs(posW.y-altitudeDuSol(posW.xz))<.045 && (toWorld*n).y>.86) {
      vec2 ground=posW.xz;
      float variation=grain(ground*.63)*.54+grain(ground*2.7)*.30+grain(ground*14.)*.16;
-     float puddle=smoothstep(.69-.169*wet,.82-.16*wet,variation)*expositionAuCiel(posW-origine)*proximite;
+     float puddle=flaque(ground)*expositionAuCiel(posW-origine)*proximite;
      if(puddle>.01){
        vec2 splash=fract(ground*1.43)-.5;
        float ripple=sin(length(splash)*45.-clock*19.)*(1.-smoothstep(.0,.44,length(splash)))*rain;
