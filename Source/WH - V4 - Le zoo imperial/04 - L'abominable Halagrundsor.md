@@ -1,10 +1,10 @@
-*Folio 35+*
+*Folio 34+*
 
-## **« L'abominable » Halagrundsor**
+## <span id="page-36-0" data-folio="34"></span>**« L'abominable » Halagrundsor**
 
-Alors que le séjour de notre groupe expéditionnaire à Karak Kadrin touchait à sa fin, un patrouilleur nain me prit à part pour me faire une proposition
 
-intrigante. Il venait d'une autre forteresse, et je m'étais très vite plu en sa compagnie. Pour des raisons qui deviendront évidentes plus tard, je vais l'appeler « Sourire d'argent ». Je l'avais rencontré dans une taverne, un soir, et m'étais immédiatement bien entendu avec lui. Les nuits suivantes, nous avions souvent bu ensemble. C'était généralement moi qui payais, mais je ne m'en offusquais pas, puisque ses histoires en valaient toujours la peine. Il était, et de très loin, le nain le plus enjoué que je n'avais jamais rencontré. Même les tueurs de Karak Kadrin le trouvaient un peu étrange. Enfin, d'après Jorunn, préférer l'air libre et le ciel bleu aux chambres de pierre traditionnelles rend tous les patrouilleurs suspects aux yeux des siens.
+
+Alors que le séjour de notre groupe expéditionnaire à Karak Kadrin touchait à sa fin, un patrouilleur nain me prit à part pour me faire une proposition intrigante. Il venait d'une autre forteresse, et je m'étais très vite plu en sa compagnie. Pour des raisons qui deviendront évidentes plus tard, je vais l'appeler « Sourire d'argent ». Je l'avais rencontré dans une taverne, un soir, et m'étais immédiatement bien entendu avec lui. Les nuits suivantes, nous avions souvent bu ensemble. C'était généralement moi qui payais, mais je ne m'en offusquais pas, puisque ses histoires en valaient toujours la peine. Il était, et de très loin, le nain le plus enjoué que je n'avais jamais rencontré. Même les tueurs de Karak Kadrin le trouvaient un peu étrange. Enfin, d'après Jorunn, préférer l'air libre et le ciel bleu aux chambres de pierre traditionnelles rend tous les patrouilleurs suspects aux yeux des siens.
 
 Sourire d'argent savait que j'étais fasciné par les géants. Il faut dire que j'avais interrogé beaucoup de tueurs à leur sujet, et que ses camarades patrouilleurs et lui-même n'y avaient pas échappé. Mais malgré toutes les histoires d'êtres gigantesques qui circulent dans l'Empire, on ne sait, finalement, presque rien sur eux. La plupart de ces histoires les décrivent comme des ivrognes rustres et gargantuesques qui se délectent du carnage qu'ils provoquent et qui accompagnent souvent les Waaaghs ! des peaux-vertes. D'autres parlent plutôt d'eux comme de créatures timides, qui préfèrent éviter de rencontrer des inconnus s'ils le peuvent. Bien entendu, les rapports des tueurs étaient tous des récits sinistres des ravages qu'ils étaient capables d'accomplir, des nombreux torts qu'ils avaient causés à leur peuple, et de la nécessité de tous les exterminer, sans exception. Les patrouilleurs, bien que plus taciturnes (à part Sourire d'argent), partageaient l'avis des tueurs.
 
@@ -20,7 +20,7 @@ Le géant s'assit avec nous sur des tonneaux disposés dans la clairière, sans 
 
 *« Moi, j'suis Halagrundsor, l'bominab'. Destructeur de… pas grand-chose. Mais ennemi juré de toutes les boissons que tu peux penser. »* Il ricana d'un grondement sourd et Sourire d'argent s'esclaffa avec lui. Ce qui s'ensuivit fut l'une des conversations les plus étranges de ma vie. Le géant était apparemment une sorte d'agent à disposition des marchands humains qui transportaient leurs denrées le long des Montagnes du Bord du Monde. Ou, pour citer ses propres paroles : *« Je fais gaffe aux verts, quoi. Les orques, ils font que gueuler "Wa, Wa, Wa" tout le temps. Y te laissent jamais le temps de boire tranquille. Et les p'tits malades des cavernes, là. Les détraqués de la lune. Je les ai vus torturer un ours, une fois. Comme ça, pour rien. Du coup j'en ai écrabouillé quelques-uns. Tous des p'tits vicelards. Moi, je* 
 
-**34**
+
 
 <span id="page-37-0" data-folio="35"></span>
 *les surveille et je dis ce que j'ai vu et entendu à des gens qu'en ont quèk'chose à faire. Y a des marchands zumains qui sont bien contents de mon boulot. Y me filent plein de trucs à boire, t'as vu ? »*
@@ -52,9 +52,9 @@ Ce fut une expérience mémorable.
 
 ### **Brochet du Stir**
 
-Qui, de tous les citoyens impériaux, n'a jamais entendu l'une de ces histoires abracadabrantes sur les résidents écailleux de nos nombreux cours
 
-d'eau ? En effet, dans les tavernes des quais, rares sont les nuits où le sujet des poissons, des anguilles et de leur taille n'est pas abordé. De tous les récits que j'ai entendus, ceux qui vantent la taille parfois monstrueuse des brochets du Stir sont peut-être les plus cohérents. Ils mentionnent immanquablement des monstres dangereux et rusés, passés maîtres dans l'art d'échapper aux cannes à pêche, et qui peuvent vivre très, très longtemps.
+
+Qui, de tous les citoyens impériaux, n'a jamais entendu l'une de ces histoires abracadabrantes sur les résidents écailleux de nos nombreux cours d'eau ? En effet, dans les tavernes des quais, rares sont les nuits où le sujet des poissons, des anguilles et de leur taille n'est pas abordé. De tous les récits que j'ai entendus, ceux qui vantent la taille parfois monstrueuse des brochets du Stir sont peut-être les plus cohérents. Ils mentionnent immanquablement des monstres dangereux et rusés, passés maîtres dans l'art d'échapper aux cannes à pêche, et qui peuvent vivre très, très longtemps.
 
 Les brochets du Stir sont, en effet, de très gros poissons. La taille moyenne de ces monstres d'un gris verdâtre est de plus de 3,50 mètres. Certains rapports fiables (et témoins crédibles) notent que certaines bêtes particulièrement célèbres atteignent les 6 mètres, et que leur poids se compte en tonnes ! C'est ici, hélas, que les spéculations se mettent à s'emballer. Certaines rumeurs parlent de brochets du Stir qui auraient atteint 7 mètres. Non, 8 mètres ! Non, 10 mètres à l'âge de cinq ans… Ces affabulations peuvent durer des heures, voire des jours, dans les tavernes fréquentées par des pêcheurs. Le plus gros brochet du Stir jamais pêché (soi-disant) était un monstre gargantuesque appelé « le Général », qui mesurait 12 mètres de long. Mais hélas, il fut regrettablement frit et consommé (arêtes comprises) par l'ensemble de la population de trois villages avant qu'un zoologue impérial ne puisse attester de sa taille record.
 
@@ -74,15 +74,15 @@ Vous pouvez rire, schreiber, mais si j'avais eu un sou de cuivre à chaque fois 
 
 **Traits d'attaque :** Arme (Queue mortelle) +9, Attaque caudale +9, Morsure +8
 
-**Il a eu de la chance, c'est tout :** les brochets du Stir qui ont vécu assez longtemps pour devenir énormes et pour gagner un surnom, comme « le Vieux Borgne », « Arrachehameçon » ou « le Duc insaisissable », semblent protégés par Manann lui-même. Tous ces
+
+
+**Il a eu de la chance, c'est tout :** les brochets du Stir qui ont vécu assez longtemps pour devenir énormes et pour gagner un surnom, comme « le Vieux Borgne », « Arrachehameçon » ou « le Duc insaisissable », semblent protégés par Manann lui-même. Tous ces brochets du Stir ont 3 Points de Chance.
 
 **Queue agile :** les brochets du Stir peuvent effectuer une attaque caudale par Round sans dépenser d'Avantage.
 
-brochets du Stir ont 3 Points de Chance.
-
 **Facultatif :** Affamé, Belliqueux, Protection 9+, Taille (Énorme), Territorial
 
-**36**
+
 
 <span id="page-39-0" data-folio="37"></span>
 ### **Bilan de la première expédition**
@@ -142,12 +142,12 @@ Cette nuit-là, nous fûmes réveillés par des rugissements, les cris perçants
 
 Les traces menaient vers l'est, dans les montagnes. Notre elfe remarqua plusieurs paires d'empreintes aussi grosses que celles d'ogres, mais qui ne ressemblaient en rien à leurs bottes, ni à leurs pieds nus. Ils semblaient transporter une lourde charge. Nous aurions pu faire demi-tour, mais nous en décidâmes autrement. Warnicke n'avait clairement pas engagé des gens sensés. Nous suivîmes la piste pendant deux jours et parvînmes à une ouverture caverneuse cachée derrière un pan effondré de montagne. L'odeur fut la première à nous atteindre. Elle était indescriptible. Elle semblait à la fois évoquer le champ de bataille, la transpiration, les excréments, le sang et la terre souillée les plus rances qui soient. C'était l'odeur de la peur, et de la misère. Non loin de l'entrée du tunnel, Chantenuit prit quelques sentinelles par surprise. C'étaient des hommes-bêtes rachitiques, avec une tête et une queue de rat. Gromsdottir annonça ce que nous pensions tous, sans oser nous l'avouer : c'étaient les « mythiques » skavens. Nous nous enfonçâmes dans le tunnel. Ce que nous y trouvâmes… Sigmar soit loué, je ne vais pas, je ne peux pas, écrire tout ce que nous vîmes. Vous me croiriez fou.
 
-**38**
+
 
 <span id="page-41-0" data-folio="39"></span>
-Limitons-nous à cela : nous trouvâmes la griffonne enchaînée dans une sorte d'atelier. Son tortionnaire était un skaven bizarrement bouffi et armé d'un fouet. Il se laissait porter dans un howdah, un
 
-palanquin primitif, sur le dos d'un homme-rat surmusclé plus énorme que tous les ogres que j'ai vus de ma vie. Une horde d'autres hommes-rats se pressait autour de celui-ci, occupés par leurs propres ignobles corvées. Nous les prîmes par surprise dans un combat qui aurait mérité une saga à lui seul. Honnêtement, nous n'aurions pas pu prévaloir sans les arts de Kistiane. Le soutien d'un sorcier de l'Ordre de Jade n'est pas une chose à prendre à la légère. Les skavens se mirent très vite à fuir, terrifiés, devant un Ghorshkov déchaîné qui riait à gorge déployée en les massacrant par dizaines, alors que ses quelques entailles étaient soignées sous leurs yeux horrifiés. Le gigantesque homme-rat ne tomba qu'après de nombreux coups et flèches. J'occis son cavalier hurlant, mais pas avant qu'il ne donne un ordre à ses serviteurs. Alors même que nous pensions que nous avions gagné, une abomination s'extirpa des ténèbres. Elle était ignoble. Son corps n'était qu'une masse de sutures et de tissu cicatriciel. Ses griffes étaient fausses. Sa chair se fondait à des machineries étranges et épouvantables. Lorsqu'elle rugit de ses innombrables bouches, je sentis le regard de Morr se poser sur moi.
+
+Limitons-nous à cela : nous trouvâmes la griffonne enchaînée dans une sorte d'atelier. Son tortionnaire était un skaven bizarrement bouffi et armé d'un fouet. Il se laissait porter dans un howdah, un palanquin primitif, sur le dos d'un homme-rat surmusclé plus énorme que tous les ogres que j'ai vus de ma vie. Une horde d'autres hommes-rats se pressait autour de celui-ci, occupés par leurs propres ignobles corvées. Nous les prîmes par surprise dans un combat qui aurait mérité une saga à lui seul. Honnêtement, nous n'aurions pas pu prévaloir sans les arts de Kistiane. Le soutien d'un sorcier de l'Ordre de Jade n'est pas une chose à prendre à la légère. Les skavens se mirent très vite à fuir, terrifiés, devant un Ghorshkov déchaîné qui riait à gorge déployée en les massacrant par dizaines, alors que ses quelques entailles étaient soignées sous leurs yeux horrifiés. Le gigantesque homme-rat ne tomba qu'après de nombreux coups et flèches. J'occis son cavalier hurlant, mais pas avant qu'il ne donne un ordre à ses serviteurs. Alors même que nous pensions que nous avions gagné, une abomination s'extirpa des ténèbres. Elle était ignoble. Son corps n'était qu'une masse de sutures et de tissu cicatriciel. Ses griffes étaient fausses. Sa chair se fondait à des machineries étranges et épouvantables. Lorsqu'elle rugit de ses innombrables bouches, je sentis le regard de Morr se poser sur moi.
 
 Puis la griffonne fondit sur l'abomination avec un cri de défi : Massenbach, les dieux louent sa bonté, l'avait libérée. Nous la laissâmes accomplir sa besogne et nous nous enfuîmes de la caverne, où résonnaient à présent les échos assourdissants du combat. Plusieurs heures plus tard, la griffonne nous retrouva alors que nous courions dans les ravins montagneux, guidés par les talents de
 
@@ -155,9 +155,9 @@ Chantenuit, les arts de Kistiane et l'instinct de Jorunn. La griffonne se posa s
 
 Je doute que beaucoup aient connu le même honneur que nous.
 
-Les skavens ne nous laissèrent pas filer si facilement. Ils envoyèrent des monstres sur notre piste, des créatures lupines à tête de rat géant. Nous en occîmes plusieurs meutes avant de rencontrer une patrouille de vétérans nains
 
-de Karak Kadrin, qui étaient très intéressés par notre histoire. Ils nous menèrent finalement devant nul autre qu'Ungrim Poing-de-fer, le Roi tueur en personne, qui nous interrogea longuement. Il se montra cependant courtois, même envers Chantenuit. Je pense que notre récit, ainsi que la présence de Jorunn, lui donnèrent une meilleure opinion de nous. Il nous « demanda » d'être ses invités d'honneur à Karak Kadrin pendant qu'il « réglait quelques affaires ». Il monta immédiatement une expédition militaire, dans laquelle figuraient de nombreux tueurs et partit à la caverne. Les nains nous avouèrent plus tard que le Roi et ses guerriers avaient massacré un nombre incalculable de skavens, puis avaient fait s'effondrer la caverne tout entière. Jorunn m'apprit que des rumeurs feutrées avaient vu le jour après le retour des nains, et qu'ils lui avaient fait part de l'importance de détruire *« tous les chemins tortueux menant à Karak Ungor. »* À son retour, le Roi parut très content de nos informations. En guise de récompense, il nous offrit quelques présents en gage de son estime, et nous fit visiter sa forteresse. Par la suite, j'eus plusieurs conversations fascinantes avec lui. Il m'expliqua, entre autres, la nature de certaines des innombrables monstruosités qu'il avait occises en son temps. Il m'offrit même gracieusement la permission de relater quelques-unes de ses inestimables expériences dans ce livre.
+
+Les skavens ne nous laissèrent pas filer si facilement. Ils envoyèrent des monstres sur notre piste, des créatures lupines à tête de rat géant. Nous en occîmes plusieurs meutes avant de rencontrer une patrouille de vétérans nains de Karak Kadrin, qui étaient très intéressés par notre histoire. Ils nous menèrent finalement devant nul autre qu'Ungrim Poing-de-fer, le Roi tueur en personne, qui nous interrogea longuement. Il se montra cependant courtois, même envers Chantenuit. Je pense que notre récit, ainsi que la présence de Jorunn, lui donnèrent une meilleure opinion de nous. Il nous « demanda » d'être ses invités d'honneur à Karak Kadrin pendant qu'il « réglait quelques affaires ». Il monta immédiatement une expédition militaire, dans laquelle figuraient de nombreux tueurs et partit à la caverne. Les nains nous avouèrent plus tard que le Roi et ses guerriers avaient massacré un nombre incalculable de skavens, puis avaient fait s'effondrer la caverne tout entière. Jorunn m'apprit que des rumeurs feutrées avaient vu le jour après le retour des nains, et qu'ils lui avaient fait part de l'importance de détruire *« tous les chemins tortueux menant à Karak Ungor. »* À son retour, le Roi parut très content de nos informations. En guise de récompense, il nous offrit quelques présents en gage de son estime, et nous fit visiter sa forteresse. Par la suite, j'eus plusieurs conversations fascinantes avec lui. Il m'expliqua, entre autres, la nature de certaines des innombrables monstruosités qu'il avait occises en son temps. Il m'offrit même gracieusement la permission de relater quelques-unes de ses inestimables expériences dans ce livre.
 
 <span id="page-42-0" data-folio="40"></span>
 <span id="page-43-0" data-folio="41"></span>
@@ -191,7 +191,9 @@ de Karak Kadrin, qui étaient très intéressés par notre histoire. Ils nous me
 
 **JE SUIS INARRÊTABLE ! :** les chefs skavens ont tendance à être pris par la folie des grandeurs lorsqu'ils partent au combat sur le dos d'un rat ogre briseur d'os. Tant qu'un skaven est monté sur un briseur d'os, il gagne le Trait Immunité Psychologique. Si un rat ogre briseur d'os meurt, quiconque le chevauchait gagne immédiatement 5 États *Brisé*, et *tous* les autres skavens dans un rayon de 10 mètres gagnent immédiatement 1 État *Brisé*.
 
-**Facultatif :** Corruption (Mineure), Infravision, Maladie (Fièvre du rongeur), Mutation, Parasité, Rage, Redoutable *Les rats ogres briseurs d'os sont des monstres rarissimes. Ils servent souvent de montures aux skavens puissants, qui les chevauchent grâce à des howdahs construits sur mesure qui ressemblent à des trônes.*
+**Facultatif :** Corruption (Mineure), Infravision, Maladie (Fièvre du rongeur), Mutation, Parasité, Rage, Redoutable
+
+*Les rats ogres briseurs d'os sont des monstres rarissimes. Ils servent souvent de montures aux skavens puissants, qui les chevauchent grâce à des howdahs construits sur mesure qui ressemblent à des trônes.*
 
 #### RAT LOUP
 
@@ -201,15 +203,13 @@ de Karak Kadrin, qui étaient très intéressés par notre histoire. Ils nous me
 
 **Compétences :** Pistage 60 (+4 DR grâce à Pisteur)
 
-**Traits :** Armure 1 (4), Bestial, Dressé (Dompté, Garder, Guerre, Magie, Revenir à la maison), Foulée, Nerveux,
-
-Pisteur, Vision nocturne
+**Traits :** Armure 1 (4), Bestial, Dressé (Dompté, Garder, Guerre, Magie, Revenir à la maison), Foulée, Nerveux, Pisteur, Vision nocturne
 
 **Traits d'attaque :** Arme (Crocs acérés) +8
 
-**Rat-zoirs :** les crocs acérés d'un rat loup ont l'Atout
 
-Perforante.
+
+**Rat-zoirs :** les crocs acérés d'un rat loup ont l'Atout Perforante.
 
 **Facultatif :** Frénésie, Infecté, Parasité, Taille (Grande)
 

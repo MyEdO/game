@@ -2,9 +2,7 @@
 
 ## **Sirène**
 
-Al'ouest de Remas, de l'autre côté de la Mer Tiléenne, se trouve l'archipel de Carvorna. C'est presque un mur de défense naturel protégeant Tobaro, la
-
-plus excentrée des cités-États tiléennes. Au cœur de Tobaro se dresse la cité du même nom ; mais les plus patriotiques préfèrent parfois l'appeler Vedenza. Similaire à Barak Varr dans sa façon de se dresser à même le littoral, au pied des Monts Abasko, elle a été construite directement dans la paroi d'une falaise. Comme Barak Var, elle est parcourue d'un réseau de cavernes souterraines creusées par l'érosion, que les elfes ont d'abord étendu, puis abandonné. Les Tiléens, non contents de construire leurs majestueuses tours à son sommet, ont donc pu s'installer dans toute la falaise.
+À l'ouest de Remas, de l'autre côté de la Mer Tiléenne, se trouve l'archipel de Carvorna. C'est presque un mur de défense naturel protégeant Tobaro, la plus excentrée des cités-États tiléennes. Au cœur de Tobaro se dresse la cité du même nom ; mais les plus patriotiques préfèrent parfois l'appeler Vedenza. Similaire à Barak Varr dans sa façon de se dresser à même le littoral, au pied des Monts Abasko, elle a été construite directement dans la paroi d'une falaise. Comme Barak Var, elle est parcourue d'un réseau de cavernes souterraines creusées par l'érosion, que les elfes ont d'abord étendu, puis abandonné. Les Tiléens, non contents de construire leurs majestueuses tours à son sommet, ont donc pu s'installer dans toute la falaise.
 
 Les myriades de petites îles qui longent la côte sont traîtresses et excessivement difficiles à naviguer. Les nautoniers tobaronais qui connaissent les rares passages praticables ont d'ailleurs pris tellement d'importance au fil des siècles qu'ils sont presque vus comme de petits nobles. On les appelle les « familles de navigateurs ». Chacune des nombreuses îles a son propre nom, mais les Tobaronais parlent généralement d'elles dans leur ensemble, sous le nom de « Rochers du fol », ce qui en dit long sur les Tobaronais eux-mêmes. Sur les cartes qui ne les présentent pas comme l'archipel de Carvorna, cependant, elles sont plutôt connues comme les Îles des sirènes, d'après leurs habitantes les plus notoires.
 
@@ -20,7 +18,9 @@ Les fidèles de Manann racontent que les premières sirènes sont nées d'une re
 |---|-------|---|----|----|----|----|-----|-----|--------|----|----|
 | 2 | 35    | - | 49 | 33 | 42 | 49 | 35  | 30  | 52     | 35 | 15 |
 
-**Traits :** Amphibie, Infravision **Traits d'attaque :** Arme (Griffes) +7
+**Traits :** Amphibie, Infravision
+
+**Traits d'attaque :** Arme (Griffes) +7
 
 **Chant de la sirène :** quiconque entend une sirène chanter doit effectuer un Test de **Force Mentale Complexe (-10)**. En cas d'échec, il est séduit et devient incapable d'entreprendre la moindre action, sauf pour se rapprocher de la source de la chanson. De plus, il compte comme s'il avait l'État *Inconscient* (même s'il est bien réveillé, et sans doute bien baveux).
 
@@ -31,14 +31,14 @@ Cependant, s'il s'était préparé, par exemple en se bouchant les oreilles à l
 **Facultatif :** Armure 1-3, Insensible à la douleur, Morsure, Perturbant, Peur 1-2, 2 x Tentacules +5
 
 <span id="page-89-0" data-folio="87"></span>
+Le sceau de la cité de Marienburg représente une sirène qui brandit une bourse de florins et une épée. La croyance populaire veut qu'ils l'aient choisie pour sa beauté, et pour rappeler la mer. Mais personnellement… Je pense que c'est surtout parce qu'ils ne comprennent que trop bien l'appel du « chant de la sirène » de l'or. Quoi qu'il en soit, on raconte que les sirènes apprécient les babioles scintillantes et qu'elles se parent souvent de trésors récupérés dans des épaves. Parfois, je me demande si des naufrageurs astucieux n'auraient pas réussi à les soudoyer et à se les mettre dans la poche…
+
 <span id="page-90-0" data-folio="88"></span>
 ### **Wyrm des mers**
 
 
 
-Ce n'était pas le hasard qui nous avait menés à Vedenza, mes compagnons et moi. C'était une série de récits que j'avais entendus de la bouche d'un vieux
-
-marin, le soir où les nouvelles de l'attaque d'Il Potente Granchio avaient atteint Remas. Au nord de Tobaro et au sud des monts Irrana se trouvent les Marais putrides, aussi connus sous le nom de « Marécages des zombies ». Et oui, l'endroit est aussi morne et désolé que son nom le laisse imaginer. Le marin m'a dit que les vaillants citoyens de Tobaro et de Miragliano pensaient que les Marais putrides étaient un repaire de skavens. Il paraît d'ailleurs que les Miraglianais se battent régulièrement contre les ignobles hommes-rats. Pour eux, l'idée que les skavens ne sont qu'un mythe est inconcevable et incroyablement prétentieuse de la part de l'Empire. Il en est de même pour les habitants de Vedenza, qui les affrontent aussi fréquemment, bien que ce ne soit pas toujours sur un champ de bataille conventionnel.
+Ce n'était pas le hasard qui nous avait menés à Vedenza, mes compagnons et moi. C'était une série de récits que j'avais entendus de la bouche d'un vieux marin, le soir où les nouvelles de l'attaque d'Il Potente Granchio avaient atteint Remas. Au nord de Tobaro et au sud des monts Irrana se trouvent les Marais putrides, aussi connus sous le nom de « Marécages des zombies ». Et oui, l'endroit est aussi morne et désolé que son nom le laisse imaginer. Le marin m'a dit que les vaillants citoyens de Tobaro et de Miragliano pensaient que les Marais putrides étaient un repaire de skavens. Il paraît d'ailleurs que les Miraglianais se battent régulièrement contre les ignobles hommes-rats. Pour eux, l'idée que les skavens ne sont qu'un mythe est inconcevable et incroyablement prétentieuse de la part de l'Empire. Il en est de même pour les habitants de Vedenza, qui les affrontent aussi fréquemment, bien que ce ne soit pas toujours sur un champ de bataille conventionnel.
 
 Le quartier de Trafuro, à Vedenza, est principalement connu pour sa pauvreté. C'est un labyrinthe de tunnels creusés à même les grottes marines de la falaise, loin sous la terre. Les gens qui y habitent sont souvent des mineurs, qui passent leur courte et difficile vie à la merci d'infortunes dans des galeries sombres et humides. Les tunnels de Trafuro ont rejoint des galeries antiques parcourant les profondeurs des Monts Abasko. Celles-ci s'étendent principalement en direction de l'ouest et ont tantôt été formées naturellement, tantôt façonnées par des mains inconnues. Il y a des années de cela, une troupe de skavens déferlant des tunnels et Tobaro est tombée entre leurs mains. Heureusement, un Prince Marchand du nom de Meldo Marcelli est arrivé à temps pour les repousser, accompagné d'une armée de mercenaires. Il arrive encore que des skavens, ou d'autres choses pires encore, sortent des tunnels. Les galeries les plus anciennes sont si dangereuses que Vedenza entretient une troupe renommée, la Garde des Profondeurs, qui la protège contre les attaques souterraines. La Guilde des ingénieurs tobaronais se charge de combler les tunnels « indésirables ». La Guilde des ingénieurs fait tellement souvent affaire dans Trafuro que son quartier général, le Palazzo in Profondita, est construit en plein milieu, dans un énorme pilier de calcaire creux.
 
@@ -62,15 +62,15 @@ Les wyrms des mers sont des êtres terriblement dangereux et incroyablement anci
 
 **Facultatif :** Infecté, Taille (Monstrueuse)
 
-**88**
-
 <span id="page-91-0" data-folio="89"></span>
+Bien qu'ils n'évoquent pas le sujet de gaîté de cœur, les gens du Nordland en savent beaucoup sur les wyrms des mers. Lors des années particulièrement chaudes, l'une de ces créatures émerge de la Mer des Griffes pour ravager les villages côtiers du Nord de la province. Le monstre avale parfois des villages entiers. Je n'ai heureusement jamais eu à en affronter un, mais j'ai vu les conséquences de l'une de ces attaques. La salive du wyrm avait souillé le sol là où elle avait coulé, car elle est extrêmement toxique. Les rares témoins ayant survécu m'ont raconté que le monstre avait détruit une auberge fortifiée d'un seul coup de queue. Le mur de pierre du relais de poste avait presque été réduit en poussière.
+
 <span id="page-92-0" data-folio="90"></span>
 ### **Dragon barbelé**
 
-J'ai écrit plus tôt que les nains de Karak Kadrin m'avaient généreusement raconté une grande partie de leurs savoirs bestiarologiques (je suppose
 
-que leur nature de tueurs et le fait que j'achetais leur bière n'y ont pas été pour rien). Certains de leurs rapports étaient plus fantaisistes que d'autres et beaucoup trop parlaient de créatures souillées par le Chaos. S'il est vrai que de telles monstruosités impliquent de très bonnes histoires, elles sont toutes uniques et donc difficiles à étudier ou à catégoriser. Il y avait toutefois une créature qui sortait du lot. Une sur laquelle j'avais entendu de nombreux récits et qui posait problème aux nains depuis la nuit des temps ; une horreur de leur dédale de galeries souterraines, appelée « Ungdrin Ankor ». Puisqu'il s'agit d'une créature des profondeurs, je ne m'attendais pas du tout à en voir une, et encore moins à devoir l'affronter. Hélas, le Vieux Monde est doté d'un sens de l'humour bien cruel : alors que nous visitions une zone éloignée de Trafuro, nous avons fini par tomber sur un dragon barbelé.
+
+J'ai écrit plus tôt que les nains de Karak Kadrin m'avaient généreusement raconté une grande partie de leurs savoirs bestiarologiques (je suppose que leur nature de tueurs et le fait que j'achetais leur bière n'y ont pas été pour rien). Certains de leurs rapports étaient plus fantaisistes que d'autres et beaucoup trop parlaient de créatures souillées par le Chaos. S'il est vrai que de telles monstruosités impliquent de très bonnes histoires, elles sont toutes uniques et donc difficiles à étudier ou à catégoriser. Il y avait toutefois une créature qui sortait du lot. Une sur laquelle j'avais entendu de nombreux récits et qui posait problème aux nains depuis la nuit des temps ; une horreur de leur dédale de galeries souterraines, appelée « Ungdrin Ankor ». Puisqu'il s'agit d'une créature des profondeurs, je ne m'attendais pas du tout à en voir une, et encore moins à devoir l'affronter. Hélas, le Vieux Monde est doté d'un sens de l'humour bien cruel : alors que nous visitions une zone éloignée de Trafuro, nous avons fini par tomber sur un dragon barbelé.
 
 Les dragons barbelés sont d'énormes créatures ophidiennes qui règnent généralement sur des cavernes sans lumière situées très loin de la surface de ce monde. Là-bas, ils n'ont pas de rivaux et seule une faim insatiable leur tient compagnie. Ils passent donc leur vie à chasser inlassablement tout ce qu'ils peuvent se mettre sous la dent. Lorsqu'ils pénètrent dans un karak, ils y causent des dégâts considérables et massacrent tous ceux qu'ils voient. Ils ne s'en vont que lorsqu'ils se sont complètement gavés de chair fraîche. Ils n'ont pas l'air de faire la différence entre les forteresses encore habitées par les nains et celles investies par les peaux-vertes ou les skavens, ce qui ne manque pas d'amuser les tueurs. La véritable nature des dragons barbelés cause de nombreuses dissensions parmi les maîtres du savoir des nains. Malgré leur nom, une partie d'entre eux soutient qu'ils n'ont rien de dragons, mais qu'ils s'apparentent plutôt à des wyrms ou à des grands serpents de mer. Pour eux, ils auraient pu être coincés loin de l'océan, puis mutés par les énergies sombres des profondeurs. Une autre école dit que ce sont bien des dragons, mais qu'ils ont en effet été corrompus par leur environnement et sont devenus étranges.
 
@@ -78,7 +78,7 @@ Le monstre que nous avons rencontré n'était peut-être pas un dragon, mais hon
 
 Celui que nous avons affronté se déplaçait de façon imprévisible. Voir ses griffes mal ajustées et enchevêtrées se plier dans tous les sens était extrêmement perturbant. Leur venin est tellement acide qu'il peut faire fondre la pierre. Les nains pensent que les dragons barbelés s'en servent pour marquer leur territoire et écarter ainsi leurs rivaux. Un sergent de la Garde des Profondeurs avec qui je me suis lié d'amitié, Siro Melagari, nous a parlé d'un dragon barbelé particulièrement rusé et malveillant, le fantasma. Cette créature pouvait projeter un gaz toxique provoquant des crises de terreur si intenses qu'il était possible d'en mourir. Fort heureusement, celui que nous avons combattu n'était pas capable d'une telle prouesse.
 
-#### † C †
+
 
 La caverne centrale de Trafuro, celle où a été construit le Palazzo in Profondita, est remplie de stalactites et de stalagmites, que les elfes d'antan ont sculptées pour en faire de magnifiques statues. La première fois que je les ai découvertes, j'étais descendu seul dans les galeries pour suivre les rumeurs de la dévastation causée par Silak le borgne. J'ai été très étonné de me rendre compte que les statues n'avaient non seulement rien perdu de leur beauté, mais qu'elles avaient été de surcroît préservées par leur environnement souterrain. La description que j'en ai faite à Chantenuit et aux autres les a convaincus de venir les voir avec moi.
 
@@ -103,7 +103,7 @@ La caverne centrale de Trafuro, celle où a été construit le Palazzo in Profon
 **Facultatif :** Corruption (Mineure), Infecté, Protection 8+
 
 <span id="page-93-0" data-folio="91"></span>
-Tobaronais effrayés. Les membres de la Garde des Profondeurs le suivaient, engoncés dans leurs armures sombres, cherchant à l'abattre. Nous aurions pu les laisser se débrouiller, mais Ghorshkov a chargé sans un moment d'hésitation, nous entraînant au combat avec lui.
+Alors que nous contemplions les statues, nous avons soudain entendu un chœur de cris de terreur provenant d'une grosse galerie. Nous avons à peine eu le temps d'échanger un regard qu'un dragon barbelé a surgi du tunnel, dépeçant des Tobaronais effrayés. Les membres de la Garde des Profondeurs le suivaient, engoncés dans leurs armures sombres, cherchant à l'abattre. Nous aurions pu les laisser se débrouiller, mais Ghorshkov a chargé sans un moment d'hésitation, nous entraînant au combat avec lui.
 
 Ce fut un affrontement brutal, mais, honnêtement, même contre une telle créature, nous avions l'avantage. Le dragon était en infériorité numérique, cerné par guerriers compétents, et dans un espace beaucoup plus vaste que les galeries auxquelles il était habitué. L'homme qui dirigeait les membres de la Garde des Profondeurs, le sergent Melagari, nous avoua plus tard qu'il avait été grandement réconforté par notre renfort inattendu. Il rallia très vite ses hommes pour tirer parti de notre arrivée. Le monstre ne périt pas facilement. Il devint fou de rage, se débattit violemment et occit nombre de braves soldats de la Garde des Profondeurs. Pourtant, il finit par succomber.
 
@@ -406,7 +406,7 @@ Il est bien plus difficile de conserver les organes réputés pour leur venin ou
 
 **Remarque** : les sorciers peuvent utiliser le sort *Conservation* pour maintenir indéfiniment 1 à 2 points d'Encombrement de parties à l'État *Conservé*. Si un sorcier mal avisé tentait de préserver ainsi davantage de pièces, cela provoquerait des perturbations dans les Vents de Magie et la probable disparition des propriétés ésotériques qui font l'intérêt de ces produits pour la plupart des acheteurs.
 
-On a tous vécu cela : épuisé après une longue traque dans un endroit inconnu, la précieuse marchandise qui pourrit peu à peu dans une charrette et aucun acheteur à l'horizon. Dans une telle situation, il faut agir, et vite. Si aucun alchimiste ou apothicaire de renom ne travaille dans la région, cherchez des chasseurs ou des pêcheurs. Ils connaîtront généralement un savant ou un préparateur de cataplasmes qui <sup>s</sup>'intéresse aux créatures étranges qui finissent dans leurs pièges ou leurs filets. Si tout échoue et qu'il vous reste encore la majeure partie d'un cadavre de monstre, vous pouvez toujours tenter d'amener votre charrette au marché et de laisser les enfants et les curieux payer quelques sous de cuivre pour admirer la dépouille. Cette pratique est réprouvée par bien des gens, mais la nouvelle de l'existence de telles attractions se répand rapidement et pourrait bien arriver jusqu'aux oreilles d'une personne ayant un intérêt légitime pour de tels cadavres.
+On a tous vécu cela : épuisé après une longue traque dans un endroit inconnu, la précieuse marchandise qui pourrit peu à peu dans une charrette et aucun acheteur à l'horizon. Dans une telle situation, il faut agir, et vite. Si aucun alchimiste ou apothicaire de renom ne travaille dans la région, cherchez des chasseurs ou des pêcheurs. Ils connaîtront généralement un savant ou un préparateur de cataplasmes qui s'intéresse aux créatures étranges qui finissent dans leurs pièges ou leurs filets. Si tout échoue et qu'il vous reste encore la majeure partie d'un cadavre de monstre, vous pouvez toujours tenter d'amener votre charrette au marché et de laisser les enfants et les curieux payer quelques sous de cuivre pour admirer la dépouille. Cette pratique est réprouvée par bien des gens, mais la nouvelle de l'existence de telles attractions se répand rapidement et pourrait bien arriver jusqu'aux oreilles d'une personne ayant un intérêt légitime pour de tels cadavres.
 
 <span id="page-104-0" data-folio="102"></span>
 #### **Exemple :**
@@ -709,7 +709,7 @@ La plupart des gens qui boivent du Sang-douleur n'en reprennent jamais plus. En 
 
 Veuillez noter que cette préparation n'empêche pas son utilisateur de subir une Blessure Critique ou d'en mourir, mais simplement d'en ignorer la plupart des effets.
 
-Vous êtes toujours à me demander des formules invraisemblables, Theo ! Une potion pour cracher du feu, un acide qui fera fondre n'importe quel métal... <sup>L</sup>'alchimie a bien d'autres utilités, vous savez. Ce n'est pas très glorieux, mais figurez-vous que certaines amibes peuvent être raffinées pour produire un enduit très efficace pour calfeutrer un navire. Nombre de maladies peuvent être soignées en identifiant le bon mélange... Mais pas toutes.
+Vous êtes toujours à me demander des formules invraisemblables, Theo ! Une potion pour cracher du feu, un acide qui fera fondre n'importe quel métal... L'alchimie a bien d'autres utilités, vous savez. Ce n'est pas très glorieux, mais figurez-vous que certaines amibes peuvent être raffinées pour produire un enduit très efficace pour calfeutrer un navire. Nombre de maladies peuvent être soignées en identifiant le bon mélange... Mais pas toutes.
 
 <span id="page-113-0" data-folio="111"></span>
 #### **Sang de la mer Préparation :** Potion
