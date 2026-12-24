@@ -170,6 +170,8 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   objetMagique: z.boolean().optional(),
   /** LDB 60 l.26 ; LDB 60 l.30 */
   repetable: z.boolean().optional(),
+  /** Sa Cible (`specsSource: ciblesPsy`) se renomme à la fin de l'aventure. DPG 34 l.53 */
+  cibleRenommable: z.literal(true).optional(),
   /** Retirée quand on Retient ses coups. AA 07 l.61 */
   withheldOnRestraint: z.boolean().optional(),
   /** Préséance : cette qualité l'emporte sur les `beats` présentes (Imprécise > Précise, Lente > Rapide). */
@@ -237,6 +239,7 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   magic: { label: 'Attaques magiques' },
   objetMagique: { label: 'Objet magique' },
   repetable: { label: 'Peut être pris plusieurs fois' },
+  cibleRenommable: { label: 'Cible renommée en fin d’aventure' },
   withheldOnRestraint: { label: 'Neutralisé pendant la retenue' },
   beats: { label: 'Qualités supplantées' },
 });

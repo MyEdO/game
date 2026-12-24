@@ -4077,11 +4077,13 @@
           {
             "op": "revenusDIntermede",
             "pct": -20,
+            "fausseMonnaie": true,
             "groupe": true
           },
           {
             "op": "depotsDIntermede",
             "pct": -20,
+            "fausseMonnaie": true,
             "groupe": true
           }
         ]
@@ -5572,11 +5574,13 @@
         "ops": [
           {
             "op": "revenusDIntermede",
-            "pct": -20
+            "pct": -20,
+            "fausseMonnaie": true
           },
           {
             "op": "depotsDIntermede",
-            "pct": -20
+            "pct": -20,
+            "fausseMonnaie": true
           }
         ]
       },

@@ -779,7 +779,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'gainResource': return `${t(o.amount >= 0 ? 'codex.op.gainDeRessource.gagne' : 'codex.op.gainDeRessource.perd', { n: Math.abs(o.amount), s: plural(o.amount, '', 's'), res: libelleDeValeur(reserveVarieeSchema, o.resource) })}${o.temporary ? t('codex.op.gainDeRessource.temporaire') : ''}`;
     case 'gainAdvantage': return libelleDElan('gain', { n: humanizeFormula(o.amount, cat), s: plural(o.amount, '', 's') }, cat) + (o.tantQuAuPoste ? t('codex.op.gainAuPoste') : '');
     case 'topUpAdvantage': return libelleDElan('aLaHauteur', { n: o.amount === INDICE_TEMPLATE ? t('codex.f.indice') : humanizeFormula(o.amount, cat) }, cat);
-    case 'castPenalty': return effetDeContrecoup(o, cat) + (o.sort ? t(o.sort === 'ouvert' ? 'codex.op.malusDIncantation.ouvert' : 'codex.op.malusDIncantation.dissipe') : '') + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
+    case 'castPenalty': return effetDeContrecoup(o, cat) + (o.sort ? t(o.sort === 'ouvert' ? 'codex.op.malusDIncantation.ouvert' : 'codex.op.malusDIncantation.dissipe') : '') + (o.sorts ? t('codex.op.malusDIncantation.sorts', { noms: o.sorts.map((s) => refLabel('spells', { id: s }, undefined, cat)).join(', ') }) : '') + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
     case 'money': {
       const debit = estDebit(o.montant.brass);
       const montant = debit ? sansSigne(o.montant.brass) : o.montant.brass;
@@ -1186,7 +1186,8 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'desertionALaRelache': return t('codex.op.desertionALaRelache', { seuil: o.seuil });
     case 'attrMod': {
       const { perte, n } = gainOuPerte(o.mod, cat);
-      const attr = o.attr === 'wounds' ? plural(n, t('codex.ligne.blessure'), t('codex.ligne.blessures')) : libelleDeValeur(reserveVarieeSchema, o.attr === 'resolve' ? 'determination' : o.attr);
+      const attr = o.attr === 'wounds' ? plural(n, t('codex.ligne.blessure'), t('codex.ligne.blessures')) : o.attr === 'activites' ? t('codex.op.modificateurDAttribut.activites')
+        : libelleDeValeur(reserveVarieeSchema, o.attr === 'resolve' ? 'determination' : o.attr);
       return t(perte ? 'codex.op.modificateurDAttribut.perd' : 'codex.op.modificateurDAttribut', { n, attr }) + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
     }
     case 'maxWeaponHands': return `${t('codex.op.mainsDArmeMax', { n: o.hands, s: pluriel(o.hands) })}${pendant(o, cat)}`;
@@ -1224,6 +1225,14 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'critOnRoll': return t('codex.op.critiqueSurJet');
     case 'spendAdvantage': return o.amount == null ? libelleDElan('depenseTotale', undefined, cat) : libelleDElan('depense', { n: o.amount, s: plural(o.amount, '', 's') }, cat);
     case 'light': return t('codex.op.lumiere', { n: o.radiusM });
+    case 'percerLesVapeurs': return t(o.magiques ? 'codex.op.percerLesVapeurs.magiques' : 'codex.op.percerLesVapeurs');
+    case 'visionLointaine': return t('codex.op.visionLointaine', { n: o.porteeM });
+    case 'traverserLesObstacles': return t('codex.op.traverserLesObstacles');
+    case 'ralentitLAssaut': return t('codex.op.ralentitLAssaut', { n: o.metres });
+    case 'invisibleJusquAuTir': return t('codex.op.invisibleJusquAuTir');
+    case 'testInterdit': return t('codex.op.testInterdit', { nom: refLabel('skills', o.skill, undefined, cat) });
+    case 'demasquerLeFaux': return t('codex.op.demasquerLeFaux');
+    case 'chatieLesProfanateurs': return t('codex.op.chatieLesProfanateurs', { etat: stateItal(o.etat.id, cat), domaine: refLabel('domains', o.domaine, undefined, cat) });
     case 'visionNocturne': return t('codex.op.visionNocturne', { portee: o.porteeM, extension: o.extensionM });
     case 'intoxicate': {
       const cause = t(o.ivre ? 'codex.op.ivresse.ivre' : o.reussi ? 'codex.op.ivresse.reussi' : 'codex.op.ivresse');
@@ -1597,6 +1606,7 @@ function sansObjetDuFlux(r: Extract<RaisonSansObjet, { motif: string }>, name: P
     case 'sansRecuperation': return t('sansObjet.sansRecuperation', { name, raison: fragmentDeRecuperation(r.cause) });
     case 'critiqueEcartee': return r.cause === 'armure' ? t('cf.critiqueIgnoreParLArmure', { name, loc: locationLabel(r.localisation, r.forme) })
       : t(r.cause === 'vehiculeRoutier' ? 'cf.coqueSansCritique' : r.cause === 'equipageEpargne' ? 'cf.equipageEpargne' : 'cf.critiquePremiereDuJour', { name });
+    case 'vapeurPercee': return t('cf.vapeurPercee', { name, etat: refLabel('etats', { id: r.etat }, undefined, cat) });
     case 'etatEcarte': return t('cf.etatEcarteParLArmure', { name, loc: locationLabel(r.localisation, r.forme), etat: refLabel('etats', { id: r.etat }, undefined, cat) });
     case 'imparfaiteAbsorbee': return r.par ? t('sansObjet.imparfaiteEvitee', { name, source: libelleDeLEntite(r.par, cat) }) : t('cf.composanteAbsorbe', { name });
     case 'immuniteAuDomaine': return t('cf.immuniteAuDomaine', { name, spell: refLabel('spells', { id: r.sort }, undefined, cat) });

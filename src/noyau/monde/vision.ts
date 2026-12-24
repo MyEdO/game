@@ -55,6 +55,8 @@ export interface Viewer {
   darkTiles: number;
   extensionTiles?: number;
   seesInDark?: boolean;
+  /** Les parts de zone qui bloquent sa vue (`smokeOf`), aucune absente. */
+  fumee?: readonly PartDeZone[];
 }
 
 /** Une source de lumière ponctuelle (torche portée, brasero posé…). */
@@ -439,14 +441,14 @@ function lumiereAuPoint(scene: Scene, ambient: number, sources: readonly LightSo
 }
 
 /** Ce que voient les `viewers` d'une scène sans cases : un point qu'ils regardent, éclairé pour l'un d'eux. */
-function vueAuPoint(scene: Scene, viewers: readonly Viewer[], light: LightField, smoke: readonly PartDeZone[], cat: Catalogue): Set<string> {
+function vueAuPoint(scene: Scene, viewers: readonly Viewer[], light: LightField, cat: Catalogue): Set<string> {
   const echelle = echelleDe(scene), seuilDeVue = regle('eclairage-seuil-de-vue', cat);
   return new PointsJuges((p, cle) => viewers.some((v) => {
     const ici: PiedPose = { ...v.pos, z: v.z }, d = distanceEntre(echelle, v.pos, p);
     if (!d && (v.z ?? 0) === p.z) return true;
     const aPortee = d <= Math.max(v.radiusTiles, v.darkTiles);
     const eclaire = () => (aPortee && ((d <= v.radiusTiles && light.at(p.x, p.y, p.z) >= seuilDeVue) || eclairageDeLaCase(p, light, v, cat, echelle) === 'plein')) || !!light.sourceLit?.has(cle);
-    return losClear(scene, ici, p, smoke, cat) && eclaire();
+    return losClear(scene, ici, p, v.fumee, cat) && eclaire();
   }));
 }
 
@@ -471,7 +473,7 @@ export function* solEnVue(
   for (const v of viewers) {
     const { x, y } = v.pos, extension = v.extensionTiles ?? 0;
     const rayon = pleine || v.seesInDark ? Math.max(v.radiusTiles, v.darkTiles) : Math.max(assez ? v.radiusTiles : 0, ambient > 0 ? v.darkTiles : 0);
-    const voit = (p: Required<Pt>) => losClear(scene, { x, y, z: v.z }, p, smoke, cat);
+    const voit = (p: Required<Pt>) => losClear(scene, { x, y, z: v.z }, p, v.fumee, cat);
     for (const contour of tour({ x, y }, () => rayon, voit)) yield { contour };
     const auLoin = sources.filter((s) => Math.hypot(s.pos.x - x, s.pos.y - y) + s.radiusTiles + extension > rayon);
     if (!auLoin.length) continue;
@@ -535,20 +537,19 @@ export function computeLightField(
  * déplacement libre, `vueAuPoint`. PUR.
  */
 export function computeVisible(
-  scene: Scene, viewers: Viewer[], light: LightField, smoke: readonly PartDeZone[] = [],
+  scene: Scene, viewers: Viewer[], light: LightField,
   occ?: Occ, cat: Catalogue = catalogueDuProcessus(),
 ): Set<string> {
-  if (scene.deplacement === 'libre') return vueAuPoint(scene, viewers, light, smoke, cat);
+  if (scene.deplacement === 'libre') return vueAuPoint(scene, viewers, light, cat);
   const opacite = occ ?? buildOpaque(scene, cat);
   const { w, h } = scene.dimensions;
-  const smokeSet = new Set(smoke.map((s) => `${s.x},${s.y}`));
   const maxZ = scene.layers.reduce((m, l) => Math.max(m, l.z), 0);
   const vis = new Set<string>();
   const seuilDeVue = regle('eclairage-seuil-de-vue', cat);
   /** Les cases vues au pied d'une masse (`piedDeMasse`), chacune avec le premier spectateur (son rang dans `viewers`) dont le
    *  regard l'a prouvée. */
   const pieds: (PiedDeMasse & { rang: number })[] = [];
-  const cachees = viewers.map((v) => regardDepuis(scene, cat, opacite, smokeSet, { ...v.pos, z: v.z ?? 0 }));
+  const cachees = viewers.map((v) => regardDepuis(scene, cat, opacite, new Set((v.fumee ?? []).map((s) => `${s.x},${s.y}`)), { ...v.pos, z: v.z ?? 0 }));
   for (const [rang, v] of viewers.entries()) {
     const z = v.z ?? 0;
     const R = Math.max(v.radiusTiles, v.darkTiles);

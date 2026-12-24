@@ -130,10 +130,9 @@ export type HoverTargeting =
    *  verrouille son Action (LDB 16 l.52) ; `frenesie-cible` = la Frénésie impose une autre cible
    *  (LDB 21 l.33) ; `cible-gratuite` = cible hors de ce que la gratuite armée admet ; `action-depensee` = l'approche
    *  d'une attaque qui coûte l'Action, l'Action dépensée ; `tirEmpecheParLeTemps` = le temps rend l'arme inutilisable
-   *  (`AttackPreview.blocked` à `'temps'`). */
-  | { kind: 'invalid'; reason: 'los' | 'range' | 'engaged' | 'arc' | 'interdite' | NonNullable<ReturnType<typeof firedAttackBlock>>['motif'] | 'tirEmpecheParLeTemps' | 'approche-non-armee' | 'sans-sort-dissipable' | 'hors-d-etat' | 'frenesie-cible' | 'cible-gratuite' | 'action-depensee' | 'frappe-en-attente' }
-  /** Mode Soin armé : allié soignable à portée, mais aucun soin de combat ne s'offre (`ouvertureDuSoin`). */
-  | { kind: 'invalid'; reason: 'sans-soin-de-combat' }
+   *  (`AttackPreview.blocked` à `'temps'`) ; `sans-soin-de-combat` = mode Soin armé, allié soignable à portée, mais aucun soin de combat
+   *  ne s'offre (`ouvertureDuSoin`). */
+  | { kind: 'invalid'; reason: 'los' | 'range' | 'engaged' | 'arc' | 'interdite' | NonNullable<ReturnType<typeof firedAttackBlock>>['motif'] | 'tirEmpecheParLeTemps' | 'approche-non-armee' | 'sans-sort-dissipable' | 'hors-d-etat' | 'frenesie-cible' | 'cible-gratuite' | 'action-depensee' | 'frappe-en-attente' | 'sans-soin-de-combat' }
   | {
       kind: 'ok';
       /** Style de la ligne de visée : pointillée (tir/sort) ou pleine (mêlée, déplacement compris). */

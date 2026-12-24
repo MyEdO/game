@@ -136,6 +136,7 @@ import {
   retirerLesUnites,
   revelerLObjet,
   unitesDeLObjet,
+  itemLabel,
   recomputeLoadout,
 } from '../engine/items';
 import { paARendre, remettreEnEtat } from '../engine/repair';
@@ -295,6 +296,10 @@ import { buyTalent as engineBuyTalent, buySkillAdvance as engineBuySkillAdvance,
 import { skillCharacteristicById } from '../engine/character';
 import { applyTalentAcquisition, maximaDesReserves, reporterLaHausseDesMaxima } from '../engine/talentEffects';
 import { collectionDuCatalogue, entreeDe, offertASonEdition, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { refKey } from '../engine/careerSlots';
+import { ciblePsyLue, libelleDeCible } from '../engine/psych/ciblage';
+import { ciblesDeRancune } from '../engine/psychology';
+import { nomDIndividu } from './monde/sceneNpc';
 import { getTestPolicy } from '../engine/testPolicy';
 import { catalogueDu } from '../engine/catalogueDu';
 import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
@@ -307,6 +312,7 @@ import { findTableEntry } from '../engine/tables';
 import {
   AVAILABILITIES,
   ETAPES_D_INVENTION,
+  sourceDuCodex,
   type Combatant,
   type Difficulty,
   type ItemInstance,
@@ -321,6 +327,7 @@ import { t, t as msg } from '../i18n'; // `msg` : alias local — `t` est aussi 
 
 import type { Get, Set } from './flowTypes';
 import type { EffectSource } from '../engine/types';
+import { passiveMods, sommeAttrMods } from '../engine/trauma';
 import type { PlayerText } from '../i18n/playerText';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { bandRowOfStep, choiceStep, idDansLaSequence, monoStep, openSequence, pushDie, stepDetail, worldStep, type DieStepSpec } from './rollSeam';
@@ -469,16 +476,25 @@ export interface BankDeposit {
 /** Les Activités d'un héros par semaine d'interlude, et leur plafond. LDB 23 l.5 ; CRB 048 l.5 */
 export const RYTHME_DES_ACTIVITES = { parSemaine: 1, plafond: 3 } as const;
 
+/** Les Activités de plus que chaque passif de `h` lui donne à chaque interlude (`attrMod` d'Activités). DPG 34 l.243 */
+const activitesPassives = (h: Combatant, cat: Catalogue): { delta: number; entite: EffectSource | undefined }[] =>
+  passiveMods(h, cat).flatMap((m) => {
+    const delta = sommeAttrMods([m], 'activites', h, cat);
+    return delta ? [{ delta, entite: m.src && sourceDuCodex(m.src) }] : [];
+  });
+
 /** Le budget d'Activités du héros `h` pour une période de `semaines` semaines : une par semaine, au plus le plafond
  *  (`RYTHME_DES_ACTIVITES`), une de moins quand il doit le devoir elfique de son modèle de progression
- *  (`devoirElfique`). PUR. Sans aucune Activité qui lui soit permise (`permises`, `activitesHorsAccueil`), il n'en a
- *  pas. LDB 23 l.5, l.54-56 ; CRB 048 l.5, l.35-37 ; LSS 40 l.9 */
+ *  (`devoirElfique`), plus celles que donnent ses passifs (`activitesPassives`), au-delà du
+ *  plafond. PUR. Sans aucune Activité qui lui soit permise (`permises`, `activitesHorsAccueil`), il n'en a
+ *  pas. LDB 23 l.5, l.54-56 ; CRB 048 l.5, l.35-37 ; LSS 40 l.9 ; DPG 34 l.243 */
 function budgetDActivites(h: Combatant, semaines: number, permises: readonly string[] | undefined, cat: Catalogue): { budget: number; devoirElfique: boolean } {
   if (permises?.length === 0) return { budget: 0, devoirElfique: false };
   const { groupe, sousRegle, saufSousRegle, semainesMin = 0 } = modeleDe(h).intermede.devoirElfique;
   const devoirElfique = groupsFor({ speciesId: h.species }, cat).includes(groupe)
     && semaines >= semainesMin && (!sousRegle || !!regle(sousRegle, cat)) && !(saufSousRegle && regle(saufSousRegle, cat));
-  return { budget: Math.min(RYTHME_DES_ACTIVITES.plafond, RYTHME_DES_ACTIVITES.parSemaine * semaines) - (devoirElfique ? 1 : 0), devoirElfique };
+  return { budget: Math.min(RYTHME_DES_ACTIVITES.plafond, RYTHME_DES_ACTIVITES.parSemaine * semaines) - (devoirElfique ? 1 : 0)
+    + activitesPassives(h, cat).reduce((s, { delta }) => s + delta, 0), devoirElfique };
 }
 
 /** La séquence des tirages est SA propre séquence (`purpose:'interlude'`, doctrine du slot #942 L1) :
@@ -738,6 +754,24 @@ const etapesDesVisites = (participants: readonly Combatant[], cat: Catalogue): C
     return etapeDeLaSuite(hero, garanti(table.entries[0]?.id, visite, 'première rangée de la visite'), dataLabel(table.label));
   });
 
+/** Les étapes où chaque participant renomme la Cible des Qualités `cibleRenommable` de ses objets, tous les exemplaires de
+ *  l'une ensemble ; la garder est le choix par défaut. DPG 34 l.53 */
+const etapesDesCiblesARenommer = (get: Get, participants: readonly Combatant[], cat: Catalogue): CascadeStep[] =>
+  participants.flatMap((h) => (h.items ?? []).flatMap((it) => {
+    const cibles = new Map((it.qualities ?? []).flatMap((q) => (q.arg !== undefined && entreeDe('qualities', q.id, cat)?.capabilities?.cibleRenommable ? [[refKey(q.id, q.arg), { id: q.id, arg: q.arg }] as const] : [])));
+    return [...cibles].flatMap(([cle, { id, arg }]) => {
+      const actuelle = garanti(ciblePsyLue(arg, cat), arg, 'Cible de la Qualité');
+      return choiceStep({
+        id: `interlude-cible-${it.uid}-${cle}`,
+        kind: 'cibleRenommee', actorId: h.id, icon: 'mecanique/psychologie',
+        label: t('step.cibleRenommee', { name: nomDe(h), objet: itemLabel(it, cat) }),
+        options: [...new Set([actuelle, ...ciblesDeRancune(h, cat)])].map((cible) => ({ key: cible, label: libelleDeCible(cible, nomDIndividu(get()), cat) })),
+        defaultChoice: actuelle,
+        meta: { cibleARenommer: { uid: it.uid, id, arg } },
+      }) ?? [];
+    });
+  }));
+
 /** Les étapes des suites que les Entreprises gardent pour l'interlude qui s'ouvre (`quand: 'interludeSuivant'`), chacune
  *  retirée de son Entreprise : jouée pour son tireur s'il est des `participants`, sinon, hors `duTireur`, pour
  *  l'investisseur que désigne `porteurDuPalier` ; sans porteur, elle tombe. ADE3 11 l.27 ; ADE3 12 l.39 ; ADE3 15 l.27 ;
@@ -847,6 +881,7 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
     if (refus) lines.push(entreeDeDonnee({ category: 'factions', id: refus.faction }, { nature: 'accueilRefuse', nom: nomDe(h), ...(refus.activites.length && { exceptions: true }) }));
     perHero[h.id] = { left, granted: left, revenueBrass: 0, ...(permises && { activitesPermises: permises }), ...(elfDuty && { elfDuty }) };
     if (elfDuty) lines.push(entreeDeFait(h, { genre: 'activites', cible: h.id, camp: campOf(h), valeur: -1 }, { entite: modeleDe(h).intermede.devoirElfique.source })); // LDB 23 l.54-56 ; CRB 048 l.35
+    for (const { delta, entite } of activitesPassives(h, cat)) lines.push(entreeDeFait(h, { genre: 'activites', cible: h.id, camp: campOf(h), valeur: delta }, entite && { entite })); // DPG 34 l.243
   }
   const regional = regionalDe(party, get());
   set({ interlude: { weeks: w, phase: 'tirage', perHero, ...(regional ? { regional } : {}) }, bank: get().bank ?? [], pendingOrders: enAttente, screen: 'interlude', compagnies: ecrireActeur(get(), blesses.map((h) => h.id), (h) => h).compagnies });
@@ -860,7 +895,7 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
   // dénouement de GROUPE la ferme. Seule l'étape du premier héros s'ouvre ici : celle de chaque suivant se juge à son
   // rang, poussée par le dénouement du précédent (`pousserLeHerosSuivant`, ADE3 09 l.5).
   const [premier] = party;
-  const suites = [...etapesDesSuites(get, set, party), ...etapesDesVisites(party, cat)];
+  const suites = [...etapesDesSuites(get, set, party), ...etapesDesVisites(party, cat), ...etapesDesCiblesARenommer(get, party, cat)];
   const steps: CascadeStep[] = [...livraisons, ...expeditions, ...differes, ...(regional ? [regionalStep(regional.tableId, cat)] : []), ...suites, ...(premier ? [etapeDeLEvenement(premier, get())] : [])];
   startCascade(get, set, { title: msg('if.drawTitle'), icon: 'navigation/des', purpose: INTERLUDE_PURPOSE, steps: [...steps, purseStep()] });
   // Le dé de ce que la vente a appris à l'animal s'ajoute à la séquence ouverte (`resoudreLeDressage`). ADE3 69 l.13
@@ -2525,7 +2560,7 @@ export function cloturesDInterlude(get: Get, set: Set) {
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['evenementRegional', 'tableDEvenement', 'choixDeLEntreprise', 'suiteDEvenement', 'evenementDuBien', 'exploitationDuBien', 'evolutionDuContact', 'evenementDInterlude', 'inversionDEvenement', 'bourseDInterlude', 'deBancaire', 'interetBancaire', 'chargesDuPouvoir', 'choixDeBete', 'testDeBete', 'choixDUnObjet', 'bonusDeDressage', 'expeditionFinancee', 'effetDiffere', 'activiteConfiee', 'seanceDArtefact', 'produitFini'] as const;
+export const GENRES_D_ETAPE = ['evenementRegional', 'tableDEvenement', 'choixDeLEntreprise', 'suiteDEvenement', 'evenementDuBien', 'exploitationDuBien', 'evolutionDuContact', 'evenementDInterlude', 'inversionDEvenement', 'bourseDInterlude', 'deBancaire', 'interetBancaire', 'chargesDuPouvoir', 'choixDeBete', 'testDeBete', 'choixDUnObjet', 'bonusDeDressage', 'expeditionFinancee', 'effetDiffere', 'activiteConfiee', 'seanceDArtefact', 'produitFini', 'cibleRenommee'] as const;
 /** Le d100 d'un dépôt (`etapeDuDeBancaire`). */
 const DE_BANCAIRE = 'deBancaire' satisfies (typeof GENRES_D_ETAPE)[number];
 /** Le d10 de l'Indice d'un placement (`etapeDeLIndice`). */
@@ -2566,6 +2601,15 @@ export const TABLES = {
     tableDEvenement: (get, set, step, hero) => {
       if (!hero || step.chosen === undefined) return;
       pushStep(set, eventStep(hero, step.chosen, get().catalogue), INTERLUDE_PURPOSE);
+      return { applique: [] };
+    },
+    /** La Cible choisie s'écrit sur chaque exemplaire de la Qualité (`etapesDesCiblesARenommer`). DPG 34 l.53 */
+    cibleRenommee: (get, _set, step, hero) => {
+      const { cibleARenommer: vise } = step.meta ?? {};
+      const it = hero?.items?.find((x) => x.uid === vise?.uid);
+      if (!hero || !it || !vise || step.chosen === undefined) return;
+      it.qualities = it.qualities?.map((q) => (q.id === vise.id && q.arg === vise.arg ? { ...q, arg: step.chosen } : q));
+      recomputeLoadout(hero, get().catalogue);
       return { applique: [] };
     },
     /** Ce que choisit le héros de l'étape pour une op de son Entreprise (`appliquerLeChoixDeLEntreprise`).

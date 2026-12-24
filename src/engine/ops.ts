@@ -302,6 +302,7 @@ import {
 import { nomDe } from './nom';
 import { varierLaReserve } from './talentEffects';
 import type { Echelle } from '../geometry/grid';
+import { vapeursPercees } from './vapeurs';
 
 export { applyActiveEffect } from './effetsActifs';
 export { resolveFormula } from './formule';
@@ -1535,6 +1536,8 @@ export type RaisonSansObjet =
   | { motif: 'critiqueEcartee'; cause: 'armure'; localisation: HitLocation; forme?: BodyShape }
   /** L'État `etat` qu'écarte l'armure de la `localisation` (`attenue`). ADE II 04 l.366 */
   | { motif: 'etatEcarte'; etat: string; localisation: HitLocation; forme?: BodyShape }
+  /** L'État `etat` d'une vapeur magique que perce le regard (`vapeursPercees`). MDG 06 l.259 ; DPG 34 l.183 */
+  | { motif: 'vapeurPercee'; etat: string }
   /** Le composant (`par` absent, LDB 46 l.111) ou la capacité `par` (LDB 10 l.344, l.556) absorbe l'Incantation Imparfaite. */
   | { motif: 'imparfaiteAbsorbee'; par?: EffectSource }
   /** Le soin sans magie d'un porteur que seule la magie soigne (Trait `soinMagiqueSeul`). VDM 13 l.548 */
@@ -1981,6 +1984,10 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'condition': {
         const id = o.id.id;
         if (!viseLeGroupe(o, target, cat)) break;
+        if (o.vapeur && vapeursPercees(target, cat) === 'toutes') {
+          lines.push(entreeSansObjet(target, { motif: 'vapeurPercee', etat: id }));
+          break;
+        }
         if (o.grapple && !peutEtreEmpoigne(target)) break; // #1595 c.6230022636
         // Une attaque sans Localisation touche au Corps, comme ses Dégâts (`wounds`). ADE II 04 l.366
         const lieu = ctx.location ?? (ctx.attackKind != null || ctx.sourceSpellId != null ? 'corps' : undefined);
@@ -2255,6 +2262,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           ...(o.blocked ? { blocked: true } : {}),
           ...(o.maxZeroDR ? { maxZeroDR: true } : {}),
           ...(o.sort === 'dissipe' ? { sort: { id: garanti(ctx.sortDissipe, o.op, 'sort dissipé') } } : o.sort ? { sort: o.sort } : {}),
+          ...(o.sorts ? { sorts: o.sorts } : {}),
           ...(o.pourLaProchaineAventure ? { aventure: true as const } : {}),
         };
         if (o.rounds != null) cp.roundsLeft = formuleDuCtx(o.rounds, sujets, ctx);
@@ -3253,6 +3261,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'conditionWard':
+      case 'percerLesVapeurs': // VDM 04 l.434
       case 'incomingAttackMod': {
         const duree = durationFromCtx(ctx);
         target.activeEffects = target.activeEffects ?? [];
@@ -3602,6 +3611,13 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'desertionALaRelache':
       case 'visionNocturne':
       case 'assistance':
+      case 'visionLointaine':
+      case 'traverserLesObstacles':
+      case 'ralentitLAssaut':
+      case 'invisibleJusquAuTir':
+      case 'testInterdit':
+      case 'demasquerLeFaux':
+      case 'chatieLesProfanateurs':
       case 'echecDuSortHostile':
       case 'briseALaPlaceDeLArmure':
       case 'immunitePsy':
@@ -3615,8 +3631,10 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // `statutAuxTests` : lu par `statutAuTest` (`engine/social.ts`).
         // `jetDeTraitDivise` : lu par `rollThreshold` (`diviseurDuJetDeTrait`).
         // `desertionALaRelache` : passif de palier de jauge, lu à la relâche accordée (`seuilDeDesertion`, `noyau/shipCrew.ts`).
-        // `visionNocturne` : passif de Talent, lu par `spectateurDe` (`noyau/visionState.ts`).
         // `assistance` : passif d'aura, lu par `assistantsDe` (`engine/skills.ts`).
+        // `visionNocturne`, `visionLointaine` : lus par `spectateurDe` (`noyau/visionState.ts`) ; `traverserLesObstacles` : par `moveEnv` ;
+        // `ralentitLAssaut` : par `budgetDeCharge` ; `invisibleJusquAuTir` : par `pieceInvisible` ; `testInterdit` : par `peutTenter` ;
+        // `demasquerLeFaux` : par `demasqueLeFaux` (`engine/fauxEtMorts.ts`) ; `chatieLesProfanateurs` : par `chatierLeProfanateur`.
         // `echecDuSortHostile` : lu par `seuilsContreLeSort` (`noyau/combat/hitModifiers.ts`).
         // `briseALaPlaceDeLArmure` : lu par `subirLeDommage` (`engine/items.ts`).
         // `peurInspiree` : lu par `fearSourceFor` ; `tailleEnForceOpposee` : par `issuesSelonLaTaille`.

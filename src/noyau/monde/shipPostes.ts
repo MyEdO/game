@@ -14,7 +14,13 @@ import { canTakeAction, isOutOfAction } from '../../engine/conditions';
 import { aRecharger } from '../../engine/weaponLoad';
 import { actionsDeRecharge } from '../../engine/combatFeatures/dispatch';
 import { indiceDeRecharge } from '../../engine/crewedWeapon';
-import { coupsRestants, crewedTeamIndice, indiceDeRepetition, type QualityCarrier } from '../../engine/qualities/dispatch';
+import {
+  coupsRestants,
+  crewedTeamIndice,
+  indiceDeRepetition,
+  type QualityCarrier,
+  resolveQualities,
+} from '../../engine/qualities/dispatch';
 import { warMachineCrewRequired } from '../../engine/warMachineCrew';
 import { auContact, footprintN, footprintTiles, porteParLaScene, rayonDuCorps } from './footprint';
 import { espaceDeLaScene } from './espaceDeLaScene';
@@ -396,6 +402,17 @@ export function isPosteManned(poste: ShipPoste, combatants: Combatant[]): boolea
   if (!chefId) return false;
   const chef = combatants.find((c) => c.id === chefId);
   return !!chef && !isOutOfAction(chef) && chef.mannedPoste?.item.uid === poste.item.uid;
+}
+
+/** `c` est-il une pièce inerte que cache à ses ennemis une Qualité `invisibleJusquAuTir`, tant qu'elle n'a pas tiré ?
+ *  DPG 34 l.425 */
+export const pieceInvisible = (c: Combatant, cat: Catalogue): boolean =>
+  !!c.inert && !c.aTire && !!c.postes?.some((p) => resolveQualities(p.item, cat).some((q) => q.data?.passive?.some((op) => op.op === 'invisibleJusquAuTir')));
+
+/** La pièce inerte qui porte le poste `uid` a tiré : elle paraît pour la rencontre (`pieceInvisible`). DPG 34 l.425 */
+export function revelerLaPiece(uid: string, combatants: Combatant[]): void {
+  const piece = posteDeLaBataille(uid, combatants)?.porteur;
+  if (piece?.inert) piece.aTire = true;
 }
 
 /** Le poste d'uid `uid` et le Combattant qui le porte (coque ou emplacement), parmi `combatants` : l'uid d'une pièce

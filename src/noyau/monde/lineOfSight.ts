@@ -340,9 +340,10 @@ export const cibleDegagee = (scene: Scene, depuis: Pt, cible: CibleVisee, voit: 
 
 /** La case `pos` est-elle DANS la Ligne de Vue d'au moins un `foe` (direction adversaire→case) ?
  *  Primitive géométrique du Brisé (LDB 16 l.52, « hors de vue de l'ennemi » = aucun adversaire ne te voit).
- *  `foes` = la liste d'adversaires PERTINENTS (l'appelant filtre camp/vivacité) ; on ignore les sans-position. */
-export function tileSeenByFoe(scene: Scene, foes: Combatant[], pos: PiedPose, smoke: readonly PartDeZone[] = [], cat: Catalogue = catalogueDuProcessus()): boolean {
-  return foes.some((e) => e.pos && losClear(scene, e.pos, pos, smoke, cat));
+ *  `foes` = la liste d'adversaires PERTINENTS (l'appelant filtre camp/vivacité) ; on ignore les sans-position. `fumeesDe` :
+ *  ce qui bloque la vue de chacun. */
+export function tileSeenByFoe(scene: Scene, foes: Combatant[], pos: PiedPose, fumeesDe: (foe: Combatant) => readonly PartDeZone[] | undefined = () => undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return foes.some((e) => e.pos && losClear(scene, e.pos, pos, fumeesDe(e), cat));
 }
 
 /**

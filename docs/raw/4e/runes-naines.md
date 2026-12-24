@@ -531,9 +531,9 @@ Les runes de Ghal-Maraz et leur régénération sont aussi dans [`equipement.md`
 
 ## Lectures maison
 
-**Source :** DPG 21 l.145, DPG 26 l.43, DPG 34 l.109, DPG 34 l.167, DPG 34 l.219, DPG 34 l.265, DPG 34 l.271, DPG 34 l.295, DPG 34 l.361, DPG 34 l.407, DPG 34 l.419, DPG 34 l.39, DPG 34 l.45-47, DPG 34 l.85, DPG 34 l.91, DPG 34 l.231, DPG 34 l.431, DPG 33 l.17, DPG 33 l.33, EER 084 l.450, EER 084 l.453, LDB 10 l.765, LDB 10 l.1026, LDB 60 l.30, LDB 46 l.156, LSS 25 l.37, CRB 021 l.232, CRB 036 l.214-215
+**Source :** DPG 21 l.145, DPG 26 l.43, DPG 34 l.39, DPG 34 l.45-47, DPG 34 l.53, DPG 34 l.85, DPG 34 l.91, DPG 34 l.109, DPG 34 l.167, DPG 34 l.183, DPG 34 l.189, DPG 34 l.195, DPG 34 l.207, DPG 34 l.219, DPG 34 l.231, DPG 34 l.243, DPG 34 l.255, DPG 34 l.265, DPG 34 l.271, DPG 34 l.295, DPG 34 l.301, DPG 34 l.307, DPG 34 l.313, DPG 34 l.325, DPG 34 l.361, DPG 34 l.407, DPG 34 l.419, DPG 34 l.425, DPG 34 l.431, DPG 33 l.17, DPG 33 l.33, EER 084 l.450, EER 084 l.453, LDB 10 l.765, LDB 10 l.1026, LDB 60 l.30, LDB 46 l.156, LSS 25 l.37, CRB 021 l.232, CRB 036 l.214-215, MDG 06 l.263, MSRC 13 l.95
 
-Seize points que les livres ne règlent pas, décidés pour le jeu le 2026-12-23 (#7464), chacun révisable.
+Vingt-huit points que les livres ne règlent pas, décidés pour le jeu le 2026-12-23 (#7464), chacun révisable.
 
 **1. Dissiper par Résistance à la Magie** (*maison*). Le Talent ouvre la voie « Force Mentale » du Contre-sort commun : même portée, même usage, avec un Test de Force Mentale à la place de Langue (Magick). La baisse de DR du Talent reste.
 
@@ -577,5 +577,29 @@ Le livre de base du cœur 5e a le même silence : son Talent ne donne qu'une bai
 **15. Le Sort gêné** (*maison*). La *Rune of Warding* pèse sur l'incantation d'un Sort nuisible qui vise le porteur, ni sur une Prière ni sur une Zone d'Effet : le livre nomme la magie qui le prend pour cible (DPG 34 l.231). La Rune de Brise-Sort compte aussi les Zones d'Effet qui l'incluent (EER 084 l.453) : son malus s'applique à la pose, quand on sait qui s'y trouve, et ceux de plusieurs porteurs s'ajoutent.
 
 **16. L'engin immolé** (*maison*). La *Master Rune of Immolation* se déclenche au Tour du nain qui sert la pièce, et sans Test. Ses Dégâts touchent aussi l'équipage, le déclencheur compris (DPG 34 l.431).
+
+**17. La Chance d'un talisman** (*maison*). La séance est celle qui rend la Chance du groupe. D'ici là, un talisman donne ses points une seule fois : ôté puis remis, ou passé à un compagnon, il n'en rend aucun (DPG 34 l.207).
+
+**18. Le surcroît d'Industrie** (*maison*). L'Activité de plus s'ajoute après le plafond d'Activités de l'intermède, qu'elle dépasse (DPG 34 l.243).
+
+**19. L'ennemi que la rune poursuit** (*maison*). L'intermède offre de renommer la cible, ou de la garder, sans vérifier sa mort : la cible est une Race ou un Groupe, qui ne se tue pas. Les candidats sont les objets des Traits psychologiques du porteur, puis les Races autres que la sienne (DPG 34 l.53).
+
+**20. Les toxines de l'air et de l'eau** (*maison*). Ce sont l'exposition à une eau souillée, le Souffle soporifique et le parfum de la Fleur de lune. Un poison de lame ou de boisson n'en est pas (DPG 34 l.307).
+
+**21. Ce que percent les yeux clairs** (*maison*). La fumée compte avec le brouillard et la brume. Une vapeur magique est la zone d'un sort qui en est une, et l'État qu'elle inflige. Un mur dressé par magie reste opaque. En mer, le Test d'équipage perd le malus du brouillard quand tous ceux qui y prennent part voient à travers (DPG 34 l.183).
+
+**22. La serrure sous rune** (*maison*). Dans la zone, nul ne peut tenter de Test de Crochetage, le porteur et ses alliés compris. À deux runes, les sorts Serrure ouverte et Invitation n'y peuvent plus être lancés. Enfoncer la porte ou le coffre reste permis : la rune garde la serrure, pas le bois (DPG 34 l.301).
+
+**23. Ce que montre le faux** (*maison*). Le porteur connaît sans Test la vraie qualité d'un vin proposé à la halle (MSRC 13 l.95), et l'Événement Fausse monnaie n'entame ni ses Revenus ni ses dépôts (DPG 34 l.189).
+
+**24. Les obstacles solides** (*maison*). Ce sont les murs, la roche pleine, la futaie, les portes closes, les grilles et les décors qui barrent la case. L'eau, la fosse, la lave et le vide n'en sont pas. À la Course, à la Charge ou en fuite, le porteur les contourne comme tout le monde (DPG 34 l.255).
+
+**25. L'élan qui se perd** (*maison*). La distance ôtée l'est à la portée de Charge vers l'allié protégé, l'IA comprise. Une Course ordinaire, qui n'Engage personne, garde sa portée (DPG 34 l.325).
+
+**26. La machine cachée** (*maison*). Elle ne peut être ni vue, ni visée, ni prise pour cible d'un sort par l'autre camp. Son premier tir la montre pour le reste de la rencontre, touché ou manqué (DPG 34 l.425).
+
+**27. La vue au loin** (*maison*). Elle suit les distances de la VF, un mille et demi, deux et quatre milles, le mille compté 1 600 m (MDG 06 l.263). Elle demande une pleine lumière et une Ligne de Vue (DPG 34 l.195).
+
+**28. Profaner les morts** (*maison*). C'est prendre le bien d'un vaincu, ou réussir un sort du Domaine de la Nécromancie. Celui qui reçoit le butin prend les flammes. Dépecer une bête et fouiller un corps de décor n'en sont pas (DPG 34 l.313).
 
 **Implémente :** [État calculé](../implemente.generated.md#4erunes-naineslectures-maison)

@@ -64,7 +64,7 @@ export const REPORT_DE_COMBATTANT = {
   gages: PERSISTE, // LDB 75 l.5
   species: PERSISTE, career: PERSISTE, faction: PERSISTE, planDeCarriere: PERSISTE, careerHistory: PERSISTE, niveauxPris: PERSISTE, offrandeAuNiveau: PERSISTE,
   offTerrain: rencontre(POSITION), surSesPonts: rencontre(POSITION), size: PERSISTE, footprint: PERSISTE, bodyShape: PERSISTE,
-  structureEdge: rencontre(COQUE), inert: rencontre(COQUE), aiControlled: rencontre('pilotage d’un allié PNJ de la rencontre'),
+  structureEdge: rencontre(COQUE), inert: rencontre(COQUE), aTire: rencontre(COQUE), aiControlled: rencontre('pilotage d’un allié PNJ de la rencontre'),
   effondree: rencontre(REGLE), // AA 10 l.127
   causesPeur: PERSISTE, causesTerreur: PERSISTE, psychImmune: PERSISTE,
   psychState: rencontre(REGLE), // LDB 21 l.9
@@ -82,6 +82,7 @@ export const REPORT_DE_COMBATTANT = {
   characteristics: PERSISTE, wounds: PERSISTE,
   advantage: rencontre(REGLE, ELAN_NUL), // LDB 14 l.219
   elanDePoste: rencontre(REGLE), // DPG 34 l.407
+  chancePretee: PERSISTE,
   conditions: { sort: 'etats-persistants' },
   weapons: rencontre(DERIVE), armour: rencontre(DERIVE), items: PERSISTE, encumbrance: rencontre(DERIVE),
   skills: PERSISTE, talents: PERSISTE, loadouts: PERSISTE, activeLoadoutId: PERSISTE, barre: PERSISTE,

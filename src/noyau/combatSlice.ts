@@ -298,6 +298,7 @@ import {
   rechargeDuTour,
   dechargerApresUsage,
   posteDeLaBataille,
+  revelerLaPiece,
 } from './monde/shipPostes';
 import { preparerPoussee } from './pousseeDeCombat';
 import { applyShipManeuver, maneuverCrewTotal, deriveManeuverFromCrew, viragesAdmis } from './shipManeuver';
@@ -652,8 +653,9 @@ function openCrewTestPending(get: Get, ship: Combatant, testTypeId: string): {
 }
 
 function visibiliteDeLaBordee(get: Get, ship: Combatant, target: Combatant) {
-  const { scene } = get();
-  return modificateursDeVisibiliteDuTir(get, distanceDeCombat(scene, ship, target, get().catalogue) * sceneMetresPerTile(scene));
+  const { scene, battle } = get();
+  const chef = battle && chefDeBatterie(get, ship, battle);
+  return modificateursDeVisibiliteDuTir(get, chef ?? ship, distanceDeCombat(scene, ship, target, get().catalogue) * sceneMetresPerTile(scene));
 }
 
 /** Le membre du groupe qui tient le rôle d'Artilleur de `ship` et dirige sa batterie. MDG 14 l.9, l.39 */
@@ -1045,6 +1047,7 @@ function resoudreLeCoup(get: Get, set: Set, pa: PendingAttack, lance: AttackResu
     // touche directe « primaire » ni Critique par victime (l'aire ne re-teste pas) ; `target` (l'ennemi le
     // plus proche de l'impact) n'a servi qu'à la BANDE DE PORTÉE/au DR. Réutilise le résolveur d'aire UNIQUE.
     if (pa.siege && pa.center) {
+      if (weapon.uid) revelerLaPiece(weapon.uid, battle.combatants);
       const lines = lance.hit && lance.damage != null
         ? resolveWeaponArea(get, set,
           { attacker, weapon, damage: lance.damage, jet: jetPourToucherDe(lance), location: lance.location ?? 'corps', distanceTiles: distanceDeCombat(get().scene, attacker, target, get().catalogue), center: pa.center },
@@ -1818,7 +1821,7 @@ export function createCombatSlice(get: Get, set: Set) {
       // (`refusVisible`) : le survol, lui, ne montre plus rien sur une cible invalide (arbitrage 2026-08-24).
       const scene = get().scene;
       const weapon = firedWeapon(objetDuNarratif(get().campaignNarratif, get().catalogue), scene, hero, target, undefined, battle.combatants, undefined, undefined, get().catalogue);
-      const blocked = !!(hero.pos && target.pos && scene) && !cibleDegagee(scene, hero.pos, target, makeLosMemo(scene, smokeOf(battle), get().catalogue).clear, get().catalogue);
+      const blocked = !!(hero.pos && target.pos && scene) && !cibleDegagee(scene, hero.pos, target, makeLosMemo(scene, smokeOf(battle, hero, get().catalogue), get().catalogue).clear, get().catalogue);
       // Chaque cause dit LA SIENNE : une cible hors de portée n'annonce pas un mur qui n'existe pas.
       if (weapon.type !== 'distance') return void refuserGeste(get, set, { motif: 'tirArmeDeMelee', arme: dataLabel(weapon.label) });
       if (!inFiringBand(objetDuNarratif(get().campaignNarratif, get().catalogue), scene, hero, target, weapon, get().catalogue)) return void refuserGeste(get, set, { motif: 'cibleHorsDePortee' });

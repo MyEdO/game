@@ -1230,7 +1230,7 @@ export function drDuPorteur(c: Combatant, { teste, contexte, psych, domaine }: P
  *  entité identifiable : l'aura PROJETÉE par un tiers (`Combatant.passifsProjetes`, dont le hook d'arène ne
  *  propage pas toujours le trait émetteur) — « Aura » y est un nom de famille assumé, verrouillé par
  *  `etat-test-penalty.test.ts`. Ajouter une famille ici = un ARBITRAGE, pas un défaut technique. */
-function srcLabel(src: CodexTarget | undefined, nature: string, cat: Catalogue): string {
+export function srcLabel(src: CodexTarget | undefined, nature: string, cat: Catalogue): string {
   return src ? libelleDeRef(src.category, { id: src.id }, undefined, cat) : nature;
 }
 

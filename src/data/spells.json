@@ -9616,7 +9616,8 @@
                   "id": {
                     "id": "aveugle"
                   },
-                  "carried": true
+                  "carried": true,
+                  "vapeur": true
                 },
                 {
                   "op": "condition",
@@ -22018,8 +22019,7 @@
                 }
               },
               {
-                "op": "narrative",
-                "text": "Lever le voile : Vous obtenez la capacité de voir à travers les ténèbres, la brume, la fumée et le brouillard comme si vous étiez en pleine lumière."
+                "op": "percerLesVapeurs"
               },
               {
                 "op": "narrative",
@@ -42941,7 +42941,8 @@
                   "id": "aveugle"
                 },
                 "value": 3,
-                "carried": true
+                "carried": true,
+                "vapeur": true
               }
             ]
           }
@@ -42955,7 +42956,8 @@
               {
                 "op": "zone",
                 "shape": "disc",
-                "blocksLoS": true
+                "blocksLoS": true,
+                "vapeur": true
               }
             ]
           }

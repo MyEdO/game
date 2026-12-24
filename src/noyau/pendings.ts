@@ -1872,6 +1872,9 @@ export interface DesarmementEnSuspens {
   distance?: number;
 }
 
+/** La Qualité `id` de l'objet `uid`, de Cible `arg`. DPG 34 l.53 */
+export interface CibleARenommer { uid: string; id: string; arg: string }
+
 /** Paramètres SÉRIALISABLES de la conséquence d'une étape (jamais de closure — coop : le pending est
  *  snapshoté/transmis). Index primitif (`days`/`count`/`severity`/… lus par `String()`/`Number()`) +
  *  deux Flows OPTIONNELS pour l'étape GÉNÉRIQUE `testDeclenche` (la conséquence `onSuccess`/`onFail`
@@ -1885,6 +1888,7 @@ export interface CascadeStepMeta {
     | boolean
     | import('./recolte').Chasse
     | ChuteVolontaire
+    | CibleARenommer
     | import('./verdictsDInterlude').CibleDeDressage
     | Cloture[]
     | ColonnesDeMutation
@@ -1973,6 +1977,8 @@ export interface CascadeStepMeta {
   dispersion?: DispersionDifferee;
   /** CRB 021 l.195 */
   desarmement?: DesarmementEnSuspens;
+  /** La Qualité dont l'étape renomme la Cible. DPG 34 l.53 */
+  cibleARenommer?: CibleARenommer;
   /** La queue du coup dont l'étape tire le nombre de projectiles de la volée, ou choisit la cible du suivant. ADE II 04 l.287 */
   volee?: QueueDuCoup;
   /** La munition magique qui a manqué sa cible, et la case où elle tombe si l'étape la retrouve. ADE II 04 l.278 */

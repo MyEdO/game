@@ -8127,7 +8127,8 @@
     },
     "capabilities": {
       "objetMagique": true,
-      "repetable": true
+      "repetable": true,
+      "cibleRenommable": true
     },
     "specsSource": "ciblesPsy",
     "passive": [
@@ -9022,7 +9023,21 @@
       "objetMagique": true,
       "repetable": true
     },
+    "passive": [
+      {
+        "op": "percerLesVapeurs"
+      }
+    ],
     "selonLObjet": [
+      {
+        "exemplaires": 2,
+        "passive": [
+          {
+            "op": "percerLesVapeurs",
+            "magiques": true
+          }
+        ]
+      },
       {
         "exemplaires": 3,
         "passive": [
@@ -9071,6 +9086,11 @@
       "objetMagique": true,
       "repetable": true
     },
+    "passive": [
+      {
+        "op": "demasquerLeFaux"
+      }
+    ],
     "artefacts": [
       "talisman-runique"
     ],
@@ -9115,6 +9135,32 @@
       "objetMagique": true,
       "repetable": true
     },
+    "passive": [
+      {
+        "op": "visionLointaine",
+        "porteeM": 2400
+      }
+    ],
+    "selonLObjet": [
+      {
+        "exemplaires": 2,
+        "passive": [
+          {
+            "op": "visionLointaine",
+            "porteeM": 3200
+          }
+        ]
+      },
+      {
+        "exemplaires": 3,
+        "passive": [
+          {
+            "op": "visionLointaine",
+            "porteeM": 6400
+          }
+        ]
+      }
+    ],
     "artefacts": [
       "talisman-runique"
     ],
@@ -9558,6 +9604,13 @@
     "capabilities": {
       "objetMagique": true
     },
+    "passive": [
+      {
+        "op": "attrMod",
+        "attr": "activites",
+        "mod": 1
+      }
+    ],
     "artefacts": [
       "talisman-runique"
     ],
@@ -9659,6 +9712,11 @@
     "capabilities": {
       "objetMagique": true
     },
+    "passive": [
+      {
+        "op": "traverserLesObstacles"
+      }
+    ],
     "artefacts": [
       "talisman-runique"
     ],
@@ -10053,6 +10111,43 @@
       "objetMagique": true,
       "repetable": true
     },
+    "passive": [
+      {
+        "op": "aura",
+        "rayonRunique": 1,
+        "porteurCompris": true,
+        "passive": [
+          {
+            "op": "testInterdit",
+            "skill": {
+              "id": "crochetage"
+            }
+          }
+        ]
+      }
+    ],
+    "selonLObjet": [
+      {
+        "exemplaires": 2,
+        "passive": [
+          {
+            "op": "aura",
+            "rayonRunique": 1,
+            "porteurCompris": true,
+            "passive": [
+              {
+                "op": "castPenalty",
+                "blocked": true,
+                "sorts": [
+                  "serrure-ouverte",
+                  "invitation"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
     "artefacts": [
       "rune-de-protection"
     ],
@@ -10089,6 +10184,24 @@
       "objetMagique": true,
       "repetable": true
     },
+    "passive": [
+      {
+        "op": "aura",
+        "rayonRunique": 1,
+        "affects": "allies",
+        "onlyGroups": [
+          "nain"
+        ],
+        "porteurCompris": true,
+        "passive": [
+          {
+            "op": "testMod",
+            "amount": 20,
+            "contexte": "toxineAmbiante"
+          }
+        ]
+      }
+    ],
     "artefacts": [
       "rune-de-protection"
     ],
@@ -10125,6 +10238,24 @@
       "objetMagique": true,
       "repetable": true
     },
+    "passive": [
+      {
+        "op": "aura",
+        "rayonRunique": 1,
+        "porteurCompris": true,
+        "passive": [
+          {
+            "op": "chatieLesProfanateurs",
+            "etat": {
+              "id": "en-flammes"
+            },
+            "domaine": {
+              "id": "necromancie"
+            }
+          }
+        ]
+      }
+    ],
     "artefacts": [
       "rune-de-protection"
     ],
@@ -10216,6 +10347,20 @@
       "objetMagique": true,
       "repetable": true
     },
+    "passive": [
+      {
+        "op": "aura",
+        "rayonRunique": 1,
+        "affects": "allies",
+        "porteurCompris": true,
+        "passive": [
+          {
+            "op": "ralentitLAssaut",
+            "metres": 4
+          }
+        ]
+      }
+    ],
     "artefacts": [
       "rune-de-protection"
     ],
@@ -11113,6 +11258,11 @@
     "capabilities": {
       "objetMagique": true
     },
+    "passive": [
+      {
+        "op": "invisibleJusquAuTir"
+      }
+    ],
     "artefacts": [
       "rune-d-ingenierie"
     ],

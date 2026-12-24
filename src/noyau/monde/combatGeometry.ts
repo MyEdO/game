@@ -26,7 +26,9 @@ import { espaceDeLaScene, memeNiveau, type CorpsEnPlace } from './espaceDeLaScen
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import { inBattleId } from './combatants';
 import { sizeGap } from '../../engine/size';
+import { vapeursPercees } from '../../engine/vapeurs';
 import { requiredTerrains } from '../../engine/ops';
+import { passiveMods } from '../../engine/trauma';
 import { isOutOfAction } from '../../engine/conditions';
 import type { Designe } from '../../engine/journal';
 import { losBlockingTiles, barrierTilesFor, type PartDeZone } from './zones';
@@ -133,8 +135,10 @@ export function moveEnv(scene: Scene | null, battle: BattleState, mover: Combata
   // `swim` : terrains d'élection du mover (op `offTerrainMod` — `eau` pour Aquatique/Amphibie/Créature
   // marine) qu'il traverse bien que `walkable:false`. Omis si aucun (le sol byte-identique à l'ancien env).
   const swim = requiredTerrains(mover);
-  // `traverse` : Grimpant (LDB 85 l.160-162) — omis si aucune capacité (byte-identique à l'ancien env).
-  const traverse = climbTraverseFor(mover.traits);
+  // `traverse` : Grimpant (LDB 85 l.160-162), obstacles solides à la Marche (DPG 34 l.255, `enCourant`) — omis si aucune capacité.
+  const solides = footprintN(mover) === 1 && passiveMods(mover, cat).some(({ op }) => op.op === 'traverserLesObstacles');
+  const climb = climbTraverseFor(mover.traits);
+  const traverse = solides ? { ...climb, solides } : climb;
   const corpsDe = (libre: Scene, retenu: (c: Combatant) => boolean) =>
     corpsEnPlace(libre, battle.combatants, (c) => c.id !== mover.riderId && c.id !== mover.mountId && retenu(c), cat);
   const barrieres = (rayonM: number) => barrierTilesFor(battle.zones, mover, cat).flatMap((t): CorpsEnPlace[] =>
@@ -403,8 +407,10 @@ export function combatantsWithinRadius(
     .sort((a, b) => dist(center, a) - dist(center, b));
 }
 
-/** Ce qui bloque la Ligne de Vue (zones opaques : Fumée du Souffle…) — L11 : lu de `battle.zones`. */
-export const smokeOf = (battle: Pick<BattleState, 'zones'>): PartDeZone[] => losBlockingTiles(battle.zones);
+/** Ce qui bloque la Ligne de Vue de `regard` (zones opaques : Fumée du Souffle…), hors les vapeurs qu'il perce ; de
+ *  personne, toutes. L11 : lu de `battle.zones`. */
+export const smokeOf = (battle: Pick<BattleState, 'zones'>, regard: Combatant | null, cat: Catalogue): PartDeZone[] =>
+  losBlockingTiles(battle.zones, regard && battle.zones?.some((z) => z.vapeur) ? vapeursPercees(regard, cat) : null);
 
 /** Cosinus du demi-angle du champ de vision avant : 67,5°, la largeur des trois directions avant d'une grille. LDB 14 l.62 */
 const COS_DU_FRONT = Math.cos((3 * Math.PI) / 8);

@@ -2,6 +2,7 @@
  *  par sa seule observation de l'état avant/après. */
 import { blessuresReconciliees } from '../engine/characteristics';
 import { synchroniserLesPiecesRecoltees } from '../engine/harvest';
+import { synchroniserLaChanceDesObjets } from '../engine/fortune';
 import { synchroniserLaMagieDesObjets, type CirconstancesDeLaMagie } from '../engine/magieDesObjets';
 import { combattantsReecrits, type ChampAuxCombattants } from './combattantsDeLEtat';
 import { isIndoor } from './monde/scene';
@@ -49,10 +50,10 @@ export function transitionDuJeu(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJe
 const ENTREES_DES_PASSIFS = ['party', 'compagnies', 'compagnieDuGroupe', 'possessions', 'battle', 'scene', 'partyPos', 'objetsAuSol', 'vessel', 'travelPlan'] as const satisfies readonly (keyof EtatDeJeu)[];
 
 /**
- * LA MAGIE D'UN OBJET SUIT LE LIEU, L'HEURE ET SON PORTEUR (ADE II 04 l.159-172, l.293), L'ÉTAT D'UNE PIÈCE RÉCOLTÉE SON ÂGE (ZI 13 l.388-398) : une écriture qui change l'heure,
+ * LA MAGIE D'UN OBJET SUIT LE LIEU, L'HEURE ET SON PORTEUR (ADE II 04 l.159-172, l.293), L'ÉTAT D'UNE PIÈCE RÉCOLTÉE SON ÂGE (ZI 13 l.388-398), LA CHANCE LE PORT (DPG 34 l.207) : une écriture qui change l'heure,
  * la scène, le combat ou le voyage juge les objets de tout combattant de l'état ; une autre, ceux des champs qu'elle a
  * remplacés. Objet reçu, équipé, identifié ou enchanté, Péché, repos, rechargement : aucun écrivain n'a à le dire. Le
- * jugement (`synchroniserLaMagieDesObjets`, `synchroniserLesPiecesRecoltees`) écrit EN PLACE, comme les auras : un flux qui tient un combattant le garde ;
+ * jugement (`synchroniserLaMagieDesObjets`, `synchroniserLesPiecesRecoltees`, `synchroniserLaChanceDesObjets`) écrit EN PLACE, comme les auras : un flux qui tient un combattant le garde ;
  * seul le champ qui le porte est rendu, copié en surface. Rejouée sans changement, l'observation ne rend rien.
  */
 function objetsSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaPartie>): Partial<EtatDeJeu> {
@@ -62,7 +63,8 @@ function objetsSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaParti
   const touches = new Set<ChampAuxCombattants>();
   combattantsReecrits(s, (c, champ) => {
     const recoltees = synchroniserLesPiecesRecoltees(c, ou.gameTime, cat);
-    if (synchroniserLaMagieDesObjets(c, ou, cat) || recoltees) touches.add(champ);
+    const magie = synchroniserLaMagieDesObjets(c, ou, cat);
+    if (synchroniserLaChanceDesObjets(c, cat) || magie || recoltees) touches.add(champ);
     return c;
   }, ou.gameTime === avant.gameTime && ou.pleinAir === avant.pleinAir ? prev : undefined);
   return tableTotale([...touches], (champ) => {

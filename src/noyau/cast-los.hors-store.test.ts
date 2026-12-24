@@ -152,7 +152,7 @@ describe('Surincantation « +Cible » — candidats filtrés par LdV (sight four
     const spell = entreeDe('spells', 'carreau', banc.getState().catalogue)!;
     const sansSight = overcastTargetCandidates(banc.getState().scene, pool, w, 'e-vu', spell, 0, undefined, banc.getState().catalogue).map((c) => c.id);
     expect(sansSight).toContain('e-cache');
-    const avecSight = overcastTargetCandidates(banc.getState().scene, pool, w, 'e-vu', spell, 0, { scene: banc.getState().scene! as never, smoke: [] }, banc.getState().catalogue).map((c) => c.id);
+    const avecSight = overcastTargetCandidates(banc.getState().scene, pool, w, 'e-vu', spell, 0, { scene: banc.getState().scene! as never, battle: banc.getState().battle! }, banc.getState().catalogue).map((c) => c.id);
     expect(avecSight).not.toContain('e-cache');
   });
 });

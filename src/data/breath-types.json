@@ -229,7 +229,8 @@
         "kind": "test",
         "test": {
           "characteristic": "force-mentale",
-          "difficulty": "difficile"
+          "difficulty": "difficile",
+          "contexte": "toxineAmbiante"
         },
         "reussite": {
           "kind": "sequence",

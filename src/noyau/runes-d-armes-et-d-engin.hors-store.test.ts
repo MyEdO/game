@@ -1,7 +1,7 @@
 /** Les runes naines d'arme et d'engin et les runes qui gênent un Sort, jouées par les gestes du noyau sur la donnée du catalogue.
  *  DPG 34 l.35-47, l.77-91, l.227-231, l.391-395, l.427-431 ; ACE 05 l.708 ; EER 084 l.453 ; LDB 10 l.765-773 ; CRB 021 l.232 ; CRB 036 l.209-215 ; MyEdO/game#7464 */
 import { describe, expect, it } from 'vitest';
-import { resolveMelee, type AttackResult } from '../engine/combat';
+import { coupApplique, coupSansJet, jetPourToucherDe, resolveMelee, type AttackResult } from '../engine/combat';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { deDeLaPartie, desEnSuite } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -9,6 +9,7 @@ import { hydratePoste, itemFromTrappingById, recomputeLoadout } from '../engine/
 import { aRecharger } from '../engine/weaponLoad';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant, HitLocation, ItemInstance, Weapon } from '../engine/types';
+import { redigerLEntree } from '../hote/journal';
 import { catalogueDuBanc, catalogueDuJeu5e, ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { poserBattleRng } from './battleRng';
 import { bus, EVT, type ChargeDAttaque } from './bus';
@@ -160,15 +161,9 @@ describe('Fureur (DPG 34 l.45 ; LDB 10 l.765-773)', () => {
       const lache = bus.on(EVT.ANIM_ATTACK, (c: ChargeDAttaque) => {
         if (c.kind === 'melee') vus.push([c.weapon.uid, c.weapon.hand, c.result.attackerDetail?.drComptes]);
       });
-      let offres = 0;
       attaquer(banc, 'h', 'e', enJeu(banc, 'h').weapons.find((w) => w.uid === 'epee')!, 12, undefined, null);
-      for (let i = 0; i < 20; i++) {
-        const p = banc.getState().pendingCascade;
-        const etape = p?.participants[p.cursor];
-        if (!etape) break;
-        if (etape.kind === 'choixDeclenche') { offres++; banc.getState().jetRegler('cascade', 'choix', 'oui', etape.id); }
-        banc.getState().jetValider('cascade');
-      }
+      const offres = draineCascade(banc.getState, 20, undefined, (e) => (e.kind === 'choixDeclenche' ? 'oui' : undefined))
+        .filter((kind) => kind === 'choixDeclenche').length;
       lache();
       return { vus, offres, achetee: enJeu(banc, 'h').freeAttacksThisTurn?.momentum };
     };
@@ -224,6 +219,17 @@ describe('Alaric (ACE 05 l.708)', () => {
       return res.damage! - res.woundsLost!;
     };
     expect([pertes([]), pertes(['rune-maitresse-d-alaric-le-fou'])]).toEqual([5, 0]);
+  });
+  it('le journal ne dit déduits ni le Bonus d’Endurance ni les PA, sur un Test comme sans jet', () => {
+    const dits = (runes: string[]) => {
+      const a = corps('h', 0, [grave('epee', runes)]), blinde = corps('e', 1, []);
+      blinde.armour.corps = 2;
+      const res = resolveMelee(a, blinde, a.weapons[0], desEnSuite([12], { ensuite: 50 }), { defense: 'aucune', location: 'corps' }, catalogueDuBanc());
+      const { entree } = coupSansJet(a.weapons[0], a, blinde, 'corps', 8, jetPourToucherDe(res), catalogueDuBanc());
+      return [coupApplique(res), entree].map((e) => (e.issue.id === 'touche' ? [e.issue.mitigation, redigerLEntree(e)?.match(/\((rien|BE\+PA)\)/)?.[1]] : null));
+    };
+    const deduits = [{ pa: 'touches', be: 'deduit' }, 'BE+PA'], ignores = [{ pa: 'ignores', be: 'ignore' }, 'rien'];
+    expect([dits([]), dits(['rune-maitresse-d-alaric-le-fou'])]).toEqual([[deduits, deduits], [ignores, ignores]]);
   });
 });
 

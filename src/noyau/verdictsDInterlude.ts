@@ -44,6 +44,7 @@ import { levelsForCareer, ligneDuHeros, niveauVise, premierNiveau, type NiveauDe
 import { cleDeProgression, modeleDe, MODELES_DE_PROGRESSION } from '../engine/modeleDeProgression';
 import { niveauNeuf } from '../engine/advancement';
 import { genreDArtefactDe, prixDeLaFiche } from '../engine/qualities/craftEconomy';
+import { demasqueLeFaux } from '../engine/fauxEtMorts';
 import { competenceDeGain, designationsFor, parseRefKey } from '../engine/careerSlots';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import {
@@ -645,7 +646,8 @@ const viseLaClasse = (m: { classes?: readonly string[] }, h: Combatant, cat: Cat
  *  ADE3 09 l.31 ; ADE3 18 l.31 ; Salzenmund 71 l.87, l.96 */
 export function revenusDeLaPeriode(s: EtatDInterlude, h: Combatant, sourceId?: IdDeSource): { effets: Extract<ModificateurDIntermede, { op: 'revenusDIntermede' }>[]; pct: number } {
   const effets = modificateursDuGenre(s, h.id, 'revenusDIntermede').filter((m) => viseLaClasse(m, h, catalogueDu(s)) && viseLesRevenus(m, sourceId) && (!m.carrieres || m.carrieres.some((c) => c === h.career))
-    && (!m.competences || voiesDeGain(h, catalogueDu(s)).some((v) => m.competences!.some((c) => c === v.skill?.id))));
+    && (!m.competences || voiesDeGain(h, catalogueDu(s)).some((v) => m.competences!.some((c) => c === v.skill?.id)))
+    && !(m.fausseMonnaie && demasqueLeFaux(h, catalogueDu(s))));
   return { effets, pct: effets.some((e) => (e.pct ?? 0) <= -100) ? -100 : effets.reduce((n, e) => n + (e.pct ?? 0), 0) };
 }
 
@@ -798,9 +800,11 @@ export function blocageDeRevenus(s: EtatDInterlude, heroId: string, activiteId?:
   return h && interditsIci(s, h).length ? { motif: 'revenusInterditsIci', qui: nomDe(h) } : null;
 }
 
-/** Les modificateurs de la période sur les sommes déposées en banque, et leur pourcentage cumulé. LDB 22 l.40 */
-export function depotsDeLaPeriode(s: Pick<Jeu, 'interlude'>, heroId: string): { effets: Extract<ModificateurDIntermede, { op: 'depotsDIntermede' }>[]; pct: number } {
-  const effets = modificateursDuGenre(s, heroId, 'depotsDIntermede');
+/** Les modificateurs de la période sur les sommes déposées en banque, et leur pourcentage cumulé, hors la
+ *  fausse monnaie que `heroId` reconnaît (`demasqueLeFaux`). LDB 22 l.40 ; DPG 34 l.189 */
+export function depotsDeLaPeriode(s: EtatDInterlude, heroId: string): { effets: Extract<ModificateurDIntermede, { op: 'depotsDIntermede' }>[]; pct: number } {
+  const h = herosDe(s, heroId);
+  const effets = modificateursDuGenre(s, heroId, 'depotsDIntermede').filter((m) => !(m.fausseMonnaie && h && demasqueLeFaux(h, catalogueDu(s))));
   return { effets, pct: effets.reduce((n, e) => n + e.pct, 0) };
 }
 

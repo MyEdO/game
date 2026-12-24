@@ -271,7 +271,7 @@ describe('le vivier de l’IA : la pulsion vise l’individu, de tout `kind`', (
     const allie = mk('allie', 'ennemi', { characteristics, pos: { x: 5, y: 12 } });
     const h = mk('h', 'heros', { characteristics, pos: { x: 30, y: 30 } });
     const entree: EnemyTurnInput = { enemy: e, heroes: [h], ciblesDePulsion: [allie], scene: loin, env: { blocked: new Set(['5,12', '30,30']) }, movement: 4, manoeuvresSurSoiOffertes: [], spells: [] };
-    const r = aiApproachPlan(entree, chooseEnemyAction(entree), { charge: 8, course: 12 });
+    const r = aiApproachPlan(entree, chooseEnemyAction(entree), { charge: 8, course: 12 }, () => 8);
     expect((r.plan as { thenTargetId?: string }).thenTargetId).toBe('allie');
     expect(r.allure).toBe('charge');
   });

@@ -172,6 +172,7 @@ export const contexteDeTestSchema = enumNomme({
   amateurDeTheatre: 'face à un amateur de théâtre',
   dissipation: 'pour dissiper un Sort',
   poison: 'pour éliminer un poison',
+  toxineAmbiante: 'contre une toxine de l’air ou de l’eau',
   contraction: 'pour éviter de contracter une maladie',
   document: 'face à un document présenté',
   contact: 'pour toucher un adversaire',
