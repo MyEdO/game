@@ -110,6 +110,10 @@ import { heroDeFiche } from '../../engine/heroDeFiche';
 import { memoParIdentite } from '../../lib/memoParIdentite';
 import { partDeLaFiche, possessionsAuxDes, quantiteImprimee, type FicheDeHerosEcrite } from '../../data/schemas/grammaire/ficheDeHeros';
 import { groupsFor } from '../../engine/groups';
+import { creatureAttacks } from '../../engine/creatureAttacks';
+import { freeAttackWeapon } from '../../engine/combat';
+import { talentDamageBonus } from '../../engine/combatFeatures/dispatch';
+import { effectiveWeaponDamage } from '../../engine/weaponDamage';
 import { weaponFromTrait, weaponsFromTraits, ajusterTraitsDuProfil } from '../../engine/creatureEquip';
 import { hashSeed } from '../../engine/dice';
 import { planDeLEspece } from '../../data/schemas/catalogue/planDeBestiaire';
@@ -483,6 +487,25 @@ function posesALaForceAugmentee(poses: readonly TraitPose[], force: number, augm
   return poses.map((t) => (typeof t.value === 'number' && entreeDe('traits', t.id, cat)?.bfInclus ? { ...t, value: t.value + ecart } : t));
 }
 
+/** Les poses `poses` du profil imprimé `profil` de `id`, chacune avec ce que son Indice compte déjà des Dégâts en plus que
+ *  ses Talents `talents` donnent sans condition (`TraitInstance.talentsInclus`) ; tous, valeur maison (#7793), pour une arme
+ *  sans Dégâts au catalogue. LDB 85 l.35 ; LDB 10 l.285 ; LDB 11 l.95 */
+function posesAuxTalentsInclus(poses: readonly TraitPose[], talents: readonly TalentRef[] | undefined, profil: Characteristics, id: string, cat: Catalogue): (TraitPose & Pick<TraitInstance, 'talentsInclus'>)[] {
+  const traits = traitsDeLIndividu(poses, { id, indice: indiceSurLeProfil((k) => profil[k], cat) });
+  const porteur = { talents: talentsFromBook(talents, cat), traits };
+  return poses.map((pose, i) => {
+    const t = traits[i];
+    const arme = t.value === undefined ? undefined : weaponFromTrait(t, undefined, undefined, cat) ?? creatureAttacks([t], cat).map((a) => freeAttackWeapon(a, cat))[0];
+    if (t.value === undefined || !arme) return pose;
+    const enPlus = talentDamageBonus(porteur, arme, {}, cat);
+    const damage = entreeDe('trappings', arme.trappingId, cat)?.damage;
+    const talentsInclus = damage && 'flat' in damage
+      ? Math.min(enPlus, Math.max(0, t.value - effectiveWeaponDamage({ ...arme, damage }, { bf: bonus(profil.force), passif: 0 }, cat)))
+      : enPlus;
+    return talentsInclus ? { ...pose, talentsInclus } : pose;
+  });
+}
+
 /** Ce que l'auteur pose sur le profil `base` d'un individu `id` de Taille `tailleDeBase` (`SpawnExtras`), lu de même par
  *  le spawn d'une créature et celui d'un statbloc (#5774) : ses options (LDB 76 l.45), Traits facultatifs ordinaires
  *  (`optPoses`, fusionnés et appliqués en direct) ou notes « swap » (ZI : bonus de Caractéristique sur la base, Compétences
@@ -550,7 +573,7 @@ export function creatureToCombatant(creature: CreatureData, id: string, pos?: { 
   const base = charsFrom(creature.char, 0);
   const avecGabarits = auteurAvecLesGabarits(extras, creature.skills, creature.talents, base, {}, id, cat);
   const deLAuteur = isNamed(creature) ? { ...avecGabarits, randomChars: undefined } : avecGabarits;
-  const sousLesGabarits = traitsSousLesGabarits(creature.traits, avecGabarits, cat);
+  const sousLesGabarits = traitsSousLesGabarits(posesAuxTalentsInclus(creature.traits, creature.talents, base, id, cat), avecGabarits, cat);
   const talentsPortes = talentsDAuteur(creature.talents, avecGabarits);
   const auteur = profilDAuteur(base, {}, tailleDuProfil({ ...creature, traits: sousLesGabarits.poses, talents: talentsPortes }, cat), id, deLAuteur, cat);
   const { optPoses, size } = auteur;
@@ -655,7 +678,7 @@ export function statblockToCombatant(sb: CustomStatblock, id: string, pos?: { x:
   const imprimesSurLeProfil = modsDuProfilImprime(sb.traits ?? [], sb.talents, cat);
   const avecGabarits = auteurAvecLesGabarits(extras, sb.skills, sb.talents, base, imprimesSurLeProfil, id, cat);
   const deLAuteur = isNamed(sb) ? { ...avecGabarits, randomChars: undefined } : avecGabarits; // LDB 77 l.85
-  const sousLesGabarits = traitsSousLesGabarits(sb.traits ?? [], avecGabarits, cat);
+  const sousLesGabarits = traitsSousLesGabarits(posesAuxTalentsInclus(sb.traits ?? [], sb.talents, ajoute(base, imprimesSurLeProfil), id, cat), avecGabarits, cat);
   const talentsPortes = talentsDAuteur(sb.talents, avecGabarits);
   const tailleDesGabarits = sizeFromTraits(avecGabarits?.traitsDesGabarits) !== null;
   const auteur = profilDAuteur(base, imprimesSurLeProfil, tailleDuProfil({ size: tailleDesGabarits ? undefined : sb.size, traits: sousLesGabarits.poses, talents: talentsPortes }, cat), id, deLAuteur, cat);

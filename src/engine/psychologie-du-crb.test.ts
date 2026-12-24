@@ -164,7 +164,7 @@ describe('Taille (CRB 115 l.234 ; lecture A45 de #6165)', () => {
 });
 
 describe('Frenzy (CRB 041 l.31)', () => {
-  const arme = { type: 'melee' } as Weapon;
+  const arme = { type: 'melee', damage: { plusBF: true, flat: 4 } } as Weapon;
   const du = { charge: false, visee: false, avantage: false };
   it('+1 Dégât aux attaques de corps à corps, sans toucher au Bonus de Force ; au 4e, +1 Bonus de Force (LDB 21 l.33)', () => {
     const c = porteur({ psychState: [{ type: 'frenesie' }] });

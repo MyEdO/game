@@ -54,7 +54,7 @@ export function profilDArmeDuTrait(t: TraitInstance, cat: Catalogue = catalogueD
   // LDB 85 l.31
   const passif = t.value == null ? passifDeLArmeNaturelleDuTrait(t, undefined, cat) : undefined;
   const damage: WeaponDamageSpec = t.value != null
-    ? { plusBF: false, flat: t.value, ...(entreeDe('traits', t.id, cat)?.bfInclus ? { bfInclus: true as const } : {}) }
+    ? { plusBF: false, flat: t.value, ...(entreeDe('traits', t.id, cat)?.bfInclus ? { bfInclus: true as const } : {}), ...(t.talentsInclus ? { talentsInclus: t.talentsInclus } : {}) }
     : passif ? armeNaturelleAccordee(passif, indiceLitteralDArme(passif.damage), { uid: uidDuTraitArmant(t) }).damage
       : { plusBF: true, flat: 0, bare: true };
   return { damage, range: t.range, traitsConferes: t.confere, ajustements: t.profilDArme };
