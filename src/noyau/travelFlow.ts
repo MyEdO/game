@@ -29,8 +29,7 @@ import { buildAuthorPerilSteps } from './authorPerils';
 import { preparerLEntretienQuotidien } from './horloge';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
 import { etapesDeContagion } from './contagion';
-import { calculerLesTestsDExposition, cleDeMaladieDeVoyage, incubationPendantLeVoyage } from './expositionAMaladie';
-import { porteursABord, porteursDesBetes } from './shipCrew';
+import { calculerLesTestsDExposition, cleDeMaladieDeVoyage, groupeAuMemeLieu, incubationPendantLeVoyage } from './expositionAMaladie';
 
 /** Id du protocole de reprise TERRESTRE (effets DIFFÉRÉS dans `travelPlan.land.interrupt`). */
 const LAND_PERIL_INTERRUPT = 'travel-land';
@@ -112,7 +111,7 @@ import {
   voyageursDuMeta,
   type TrajetDEtape,
 } from './voyageursDuTrajet';
-import { WORLD_STEP_OWNER, type CascadeStep, type PendingCascade } from './pendings';
+import type { CascadeStep, PendingCascade } from './pendings';
 import { type RecapLine, recapDe } from './recapLine';
 import { phaseOfKind } from './recapLine';
 import {
@@ -1244,12 +1243,8 @@ export function avancerLeTrajet(get: Get, set: Set, minutes: number, trajet: Tra
 }
 
 function avancerAvecExposition(get: Get, set: Set, duree: number, trajet: Trajet): BuiltCascadeStep[] {
-  const { travelPlan, vessel } = get();
-  const equipage = trajet === 'fleuve' && estLeNavireDeCampagne(travelPlan?.vehicle, vessel);
-  const voyageurs = trajet === 'naufrage' ? [] : [
-    ...porteursABord(get, set).filter(({ id }) => equipage || id !== WORLD_STEP_OWNER), ...porteursDesBetes(get, set),
-  ];
-  const dus = trajet === 'naufrage' ? [] : calculerLesTestsDExposition(get, set, duree, [voyageurs], incubationPendantLeVoyage(get));
+  const voyageurs = trajet === 'naufrage' ? [] : [groupeAuMemeLieu(get, set)];
+  const dus = calculerLesTestsDExposition(get, set, duree, voyageurs, incubationPendantLeVoyage(get));
   get().avancerLHorloge(duree);
   return etapesDeContagion(get, set, dus);
 }

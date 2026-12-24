@@ -305,7 +305,7 @@ Après que votre maladie est arrivée à la fin de sa Durée, effectuez un **Tes
 
 Vous toussez et éternuez régulièrement, **propageant votre maladie**. Tout Personnage se trouvant dans votre environnement immédiat s'expose à la maladie et doit effectuer un **Test pour éviter la Contraction une fois par heure entamée** d'exposition.
 
-**Dans le jeu**, le temps passé ensemble en voyage et au repos alimente la même exposition tant que le contact continue. Les occupants de chambres séparées interrompent ce contact. Deux porteurs de la même maladie présents en même temps ouvrent un seul Test par heure entamée pour chaque Personnage exposé. Une séparation effective clôt l'exposition. La reprise du contact ouvre une nouvelle heure. [Arbitrage du 19 novembre 2026](https://github.com/MyEdO/game/issues/4445#issuecomment-7012090924)
+**Dans le jeu**, le temps passé ensemble, en voyage, au repos ou à tout autre pas d'horloge, alimente la même exposition tant que le contact continue. Le groupe, ses bêtes, l'équipage du navire qui les porte et la réserve logée à sa scène partagent un lieu ; les autres membres de la réserve partagent celui de leur logement, ou de leur compagnie (`src/noyau/expositionAMaladie.ts`, #5315). Les occupants de chambres séparées interrompent ce contact, pour le groupe et pour la réserve vis-à-vis de lui ; les réservistes logés au même lieu y sont ensemble, chambres comprises. Deux porteurs de la même maladie présents en même temps ouvrent un seul Test par heure entamée pour chaque Personnage exposé. Une séparation effective clôt l'exposition. La reprise du contact ouvre une nouvelle heure. [Arbitrage du 19 novembre 2026](https://github.com/MyEdO/game/issues/4445#issuecomment-7012090924)
 
 **Traitement :** **rien ne fonctionne**.
 
@@ -372,7 +372,7 @@ La créature est porteuse de la maladie *Type*. Les héros blessés doivent test
 
 > La fièvre cérébrale pourpre est une maladie redoutée. La tête gonfle jusqu'à atteindre une taille impressionnante et s'accompagne de fièvres et de délires. Le visage prend une couleur prune effrayante, les yeux sortent de leurs orbites et la langue gonfle jusqu'à ce que la bouche ne puisse plus la contenir. La mort survient généralement au bout d'une semaine.
 
-**Contraction :** si vous échouez à un Test d'**Endurance Accessible (+20)** lors d'un contact physique avec un individu infecté (à raison de **1 Test par heure d'exposition**).
+**Contraction :** si vous échouez à un Test d'**Endurance Accessible (+20)** lors d'un contact physique avec un individu infecté (à raison de **1 Test par heure d'exposition**). **Dans le jeu**, le contact physique suit la cadence des [Poux](#poux--msr-6) (`contagionParContact`, #6326).
 
 **Incubation :** 1d10 heures.
 
@@ -643,7 +643,7 @@ Les œufs éclosent 1d10 jours après la ponte, suintant des narines. Toutes les
 
 **Symptômes :** démangeaisons fréquentes, honte (`MSR 08 l.76`).
 
-**Implémentation** (#6280) : entrée `poux` de `src/data/maladies.json`, Durée `jusquAuTraitement` (`sansEcheance`, `src/engine/disease.ts`) ; la Honte est un symptôme textuel ; ses trois traitements la guérissent par `cureDisease { disease: 'poux' }`, sur soi ou administrés à un membre ou une bête du groupe : le peigne (`peigne`, `LDB 67 l.46`) et le rasage (`couteau-2`, `LDB 67 l.30`, usage maison) sans être consommés, le savon (`savon`, `VDM 03 l.695`) à raison d'un pain par traitement (#6325) ; contagion au contact rapproché : #6326.
+**Implémentation** (#6280) : entrée `poux` de `src/data/maladies.json`, Durée `jusquAuTraitement` (`sansEcheance`, `src/engine/disease.ts`) ; la Honte est un symptôme textuel ; ses trois traitements la guérissent par `cureDisease { disease: 'poux' }`, sur soi ou administrés à un membre ou une bête du groupe : le peigne (`peigne`, `LDB 67 l.46`) et le rasage (`couteau-2`, `LDB 67 l.30`, usage maison) sans être consommés, le savon (`savon`, `VDM 03 l.695`) à raison d'un pain par traitement (#6325). Contagion : `contagionParContact` (#6326), un Test de Contraction par `maladie-contact-heures` entamées de vie commune avec un porteur, dès l'infection, incubation comprise (« une personne infectée », `MSR 08 l.72` ; `cadenceDeContagion`, `src/engine/disease.ts`), sans en ouvrir un second à une reprise du contact avant ce terme ; l'équipage collectif reste hors de ce contact (`MDG 14 l.208`) ; de même la Fièvre Cérébrale Pourpre, la Fièvre Bilieuse, la Fièvre du Crâne Jaune et, en 5e, la Vérole Urticante.
 
 ---
 
@@ -843,7 +843,7 @@ La promiscuité à bord et la mauvaise qualité de la nourriture et de la boisso
 
 > « Si un membre d'équipage souffrant de la *peste noire*, du *flux sanglant*, de la *courante galopante* ou de la vé*role urticante* boit dans un tonneau d'eau, il doit effectuer un Test de **Résistance Intermédiaire (+0)**. En cas d'échec, le tonneau devient une source de contagion pour quiconque boit dedans ensuite. La *petite bière* n'est pas soumise à cette règle. » — `MDG 14 l.209`
 
-**Dans le jeu**, l'équipage PNJ constitue un porteur collectif de maladies (`CampaignVessel.porteurDeLEquipage`). Il utilise la Résistance maison `mer-resistance-de-l-equipage` et joue un Test par heure entamée pour tout l'effectif. Pendant la navigation et le repos à bord, un équipage contagieux expose chaque Personnage à bord, et un Personnage contagieux expose aussi l'équipage. `LDB 20 l.206` `MDG 14 l.208`
+**Dans le jeu**, l'équipage PNJ constitue un porteur collectif de maladies (`CampaignVessel.porteurDeLEquipage`). Il utilise la Résistance maison `mer-resistance-de-l-equipage` et joue un Test par heure entamée pour tout l'effectif. Pendant la navigation et le repos à bord, un équipage contagieux expose chaque Personnage à bord, et un Personnage contagieux expose aussi l'équipage. `LDB 20 l.206` `MDG 14 l.208` Seuls la Toux et les Éternuements l'atteignent : une maladie qui passe par contact (`contagionParContact`) ne va ni à lui ni de lui.
 
 Pour le tonneau, chaque porteur d'une maladie déclarée qui contamine l'eau, l'équipage compris, fait le Test de Résistance Intermédiaire (+0). Le lendemain d'un échec, tout porteur qui boit au tonneau est exposé. `MDG 14 l.209`
 

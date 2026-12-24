@@ -94,9 +94,10 @@ describe('stakes — la FORME de chaque enjeu est déclarée et tenue (#1117 L0b
 
   it('le stock d’assemblages de la NUIT est NOMMÉ et borné', () => {
     // Chaque `descripteur` de nuit est un choix motivé, pas un repli.
+    // `contagion` sert toute maladie transmise : LDB 20 l.206 ne vaut que pour la Toux ; MSR 08 l.72 ; EDO 11 l.113 ; #6326.
     // CRB 037 l.55-67, CRB 038 l.13+31 et CRB 039 l.173-175, l.179-181, l.197, l.201. Les enjeux de la VO résument les paliers et les effets en français.
     expect(formesDesEnjeux().filter((e) => e.cascade === 'nuit' && e.form === 'descripteur').map((e) => e.nom).sort())
-      .toEqual(['cauchemar', 'exposition-nocturne › 5e', 'faim › 5e', 'infection-plaie', 'localisation-de-maladie › 5e', 'maladie-fin-de-symptome › 5e', 'maladie-perte-localisee › 5e', 'maladie-test-quotidien', 'plaie-ouverte', 'protection-du-soignant › 5e', 'recuperation › 5e', 'soif › 5e']);
+      .toEqual(['cauchemar', 'contagion', 'exposition-nocturne › 5e', 'faim › 5e', 'infection-plaie', 'localisation-de-maladie › 5e', 'maladie-fin-de-symptome › 5e', 'maladie-perte-localisee › 5e', 'maladie-test-quotidien', 'plaie-ouverte', 'protection-du-soignant › 5e', 'recuperation › 5e', 'soif › 5e']);
   });
 
   it('FAIL-CLOSED : un fragment fabriqué ou à cheval sur deux lignes est DÉTECTÉ', () => {

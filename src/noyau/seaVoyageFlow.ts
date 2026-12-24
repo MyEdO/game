@@ -40,7 +40,7 @@ import { estLeNavireDeCampagne, estUneCoqueNavale, lierLaCoqueDeCampagne, uidDeC
 import { ouvrirLeRepos } from './restFlow';
 import { preparerLEntretienQuotidien } from './horloge';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
-import { calculerLePasDExposition } from './expositionAMaladie';
+import { calculerLePasDExposition, groupeAuMemeLieu, type GroupeExpose } from './expositionAMaladie';
 import { etapesDeContagion } from './contagion';
 import { avecLaRouteFinie } from './compagnies';
 import { arriverAuLieu, quitterLeLieu } from './lieuFlow';
@@ -74,7 +74,6 @@ import {
   shipUndercrew,
   engagerLesRecueillis,
   porteursABord,
-  porteursDesBetes,
   contracterABord,
 } from './shipCrew';
 import { buildAuthorPerilSteps, applyPerilEffectsNow } from './authorPerils';
@@ -214,6 +213,7 @@ import type { ShipCritKey } from '../data/schemas/catalogue/shipCriticals';
 import {
   applyContraction,
   expositionDue,
+  cadenceDeContagion,
   diseaseDefs,
   diseaseHasCapability,
   maladieDeclaree,
@@ -1593,9 +1593,9 @@ function accosterAuPort(get: Get, set: Set, plan: TravelPlan, to: MapPlace | und
 }
 
 /** LDB 20 l.12-13, l.206 ; MDG 14 l.208 */
-function contagionPossibleABord(porteurs: ReturnType<typeof porteursABord>, catalogue: Catalogue): boolean {
+function contagionPossibleABord(porteurs: GroupeExpose, catalogue: Catalogue): boolean {
   return regle('maladie-mode', catalogue) !== 'off' && porteurs.some((source) =>
-    source.porteur.diseases?.some((maladie) => diseaseHasCapability(maladie, 'contagious', catalogue)));
+    source.porteur.diseases?.some((maladie) => cadenceDeContagion(maladie, catalogue) !== undefined));
 }
 
 /** Minutes jusqu'au jour où le premier porteur à bord atteint un multiple de `JOURS_DU_MOIS` jours sans vivre
@@ -1702,7 +1702,7 @@ export function continuerLeTempsEnMer(get: Get, set: Set, doneSteps?: CascadeSte
     if (fin === undefined) {
       const { catalogue, vessel } = get();
       const porteurs = porteursABord(get, set);
-      const exposes = [...porteurs, ...porteursDesBetes(get, set)];
+      const exposes = groupeAuMemeLieu(get, set);
       const restantes = temps.fin - debut;
       // CRB 038 l.13+31. La récupération se joue à minuit, même sans maladies ni vivres suivis.
       const bornerAuJour = momentDeLaRecuperation(catalogue) === 'finDuJour' || (sea.fast && (contagionPossibleABord(exposes, catalogue) || vessel?.provisions != null));

@@ -46,7 +46,7 @@ import { localisationDeLaZone } from './localisations';
 import { buildActorView } from './actorView';
 import { entreeDeFait, sourceDuLot, type Applique, type IssueDeMaladie, type OpAppliquee } from './faits';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { GameOp, RaisonSansObjet } from './ops';
@@ -559,6 +559,13 @@ function symptomHasCapability(symptomId: string, cap: keyof SymptomCapabilities,
 /** Une maladie porte-t-elle un symptôme à la capacité `cap` ? */
 export function diseaseHasCapability(dz: Disease, cap: keyof SymptomCapabilities, cat: Catalogue = catalogueDuProcessus()): boolean {
   return dz.symptoms.some((s) => symptomHasCapability(s.symptomId, cap, cat));
+}
+/** Les minutes de vie commune qui valent un Test de Contraction à qui côtoie le porteur de `dz` : l'heure d'un symptôme
+ *  contagieux, la règle `maladie-contact-heures` d'une maladie qui passe par contact ; `undefined` : elle ne se transmet pas
+ *  entre porteurs. LDB 20 l.206 ; MSR 08 l.72 ; EDO 11 l.113 */
+export function cadenceDeContagion(dz: Disease, cat: Catalogue): number | undefined {
+  if (diseaseHasCapability(dz, 'contagious', cat)) return 60;
+  return entreeDe('maladies', dz.id, cat)?.contagionParContact ? regle('maladie-contact-heures', cat) * 60 : undefined;
 }
 /** Le combattant a-t-il une maladie ACTIVE portant la capacité `cap` ? (Nausée, Contagion…) */
 export function hasActiveCapability(c: Combatant, cap: keyof SymptomCapabilities, cat: Catalogue = catalogueDuProcessus()): boolean {

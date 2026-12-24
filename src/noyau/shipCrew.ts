@@ -76,7 +76,7 @@ import { battleRng } from './battleRng';
 import { t } from '../i18n';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { CorpsDesChoix } from './choixDesFenetres';
-import { actorIn, betesHorsRencontre, equipageApte, ecrireActeur, inBattleId } from './monde/combatants';
+import { actorIn, betesALEntretien, equipageApte, ecrireActeur, inBattleId } from './monde/combatants';
 import { touchActors } from './combatOrParty';
 import { navireAmarreAilleurs, reserveSoumiseALEntretien } from './compagnies';
 import { garanti } from '../lib/garanti';
@@ -305,20 +305,20 @@ const porteurAFiche = (h: Combatant, ecrire: () => void, cat: Catalogue): Porteu
  *  LDB 66 l.5 ; MyEdO/game#5302 ; #6306 */
 export function porteursDeMaladies(get: Get, set: SetFn): PorteurABord[] {
   const s = get();
-  const reserve = reserveSoumiseALEntretien(s).filter((m) => !m.heros.dead)
-    .map((m) => porteurAFiche(m.heros, () => set(ecrireActeur(get(), m.heros.id, (h) => h)), s.catalogue));
+  const reserve = reserveSoumiseALEntretien(s).map((m) => actorIn(s, m.heros.id) ?? m.heros).filter((h) => !h.dead)
+    .map((heros) => porteurAFiche(heros, () => set(ecrireActeur(get(), heros.id, (h) => h)), s.catalogue));
   return [...porteursABord(get, set), ...porteursDesBetes(get, set), ...reserve];
 }
 
-/** Les bêtes hors rencontre (`betesHorsRencontre`) en porteurs de maladies, chacune écrite dans sa possession par
- *  `touchActors`. LDB 20 l.206 ; #6306 */
+/** Les bêtes vivantes qui suivent le groupe (`betesALEntretien`) en porteurs de maladies, chacune sur sa copie en bataille ;
+ *  hors d'elle, `touchActors` l'écrit dans sa possession. LDB 20 l.206 ; #6306 */
 export function porteursDesBetes(get: Get, set: SetFn): PorteurABord[] {
   const s = get();
-  return betesHorsRencontre(s).map((b) => porteurAFiche(b, () => set(touchActors(get())), s.catalogue));
+  return betesALEntretien(s).filter((b) => !b.dead).map((b) => porteurAFiche(b, () => set(touchActors(get())), s.catalogue));
 }
 
 /**
- * Les PORTEURS DE MALADIES à bord du navire de campagne : les PJ vivants, puis l'équipage PNJ collectif
+ * Les PORTEURS DE MALADIES à bord du navire de campagne : les PJ vivants, chacun sur sa copie en jeu (`actorIn`), puis l'équipage PNJ collectif
  * (`CampaignVessel.porteurDeLEquipage`) tant que son effectif présent (`shipboardSouls`) n'est pas nul. Chacun dit sa
  * rangée de Test et écrit son état : le collectif teste à la valeur maison `mer-resistance-de-l-equipage`, en rangée de
  * monde. MDG 14 l.172, l.208-209, l.230 ; #4243
@@ -329,7 +329,7 @@ export function porteursABord(get: Get, set: SetFn): PorteurABord[] {
     party: [...e.party],
     ...(equipage && e.vessel ? { vessel: avecLEquipage(e.vessel, equipage) } : {}),
   }));
-  const pjs = s.party.filter((h) => !h.dead).map((h) => porteurAFiche(h, ecrire(), s.catalogue));
+  const pjs = s.party.map((h) => actorIn(s, h.id) ?? h).filter((h) => !h.dead).map((h) => porteurAFiche(h, ecrire(), s.catalogue));
   if (!s.vessel || !shipboardSouls(s).crew) return pjs;
   const equipage: PorteurDeMaladies = { id: WORLD_STEP_OWNER, label: t('crew.lEquipage'), kind: 'heros', ...structuredClone(s.vessel.porteurDeLEquipage ?? {}) };
   const rangee: BandPorteur = { monde: true, ligne: { test: RESISTANCE, valeur: regle('mer-resistance-de-l-equipage', s.catalogue) } };

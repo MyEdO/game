@@ -114,7 +114,20 @@ import { garderLesFichesDesPnj, hebergerLePnjGarde } from './combatPlacement';
 import { bus, EVT } from './bus';
 import { harmoniserLesBetes } from './dressageDInterlude';
 import { compagnieAuMonde, compagnieParId, herosPlaces, reserveDuGroupe, reserveSoumiseALEntretien } from './compagnies';
-import { lieuALaBorne, noteDuService, sceneDuLogement, sejourClos, sejourEnAttente, serviceDuLieu, type ServiceDuLieu } from './lieuDeLaReserve';
+import {
+  lieuALaBorne,
+  membresALaScene,
+  membresAuLogement,
+  membresNonLoges,
+  noteDuService,
+  reserveAuMonde,
+  sceneDuGroupeDepuis,
+  sceneDuLogement,
+  sejourClos,
+  sejourEnAttente,
+  serviceDuLieu,
+  type ServiceDuLieu,
+} from './lieuDeLaReserve';
 import { cotisationDeLaCompagnie, faitsDuMouvement, payFromGroup, refusDuMontant, type Cotisation } from './bourseFlow';
 import { contagionsDesCouchages, deferredUpkeepSteps, etapesDuCamp, type PendingRest } from './restFlow';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -138,7 +151,6 @@ import { etapesDeContagion, type ContagionSpec } from './contagion';
 import type { IdDeCompagnie } from './designations';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Jeu, Logement, MembreDeLaReserve } from './etat';
-import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { sceneDuRegistre } from './monde/registreDesScenes';
 
 import type { Get, Set } from './flowTypes';
@@ -542,11 +554,11 @@ export function differe(get: Get, set: Set, h: Combatant, d: number, onDeferTest
 }
 
 /** La Contraction `c` remise à `onContagion`, ou ouverte à son instant par la porte des jets pour un membre hors du
- *  groupe (`estMembreHorsGroupe` sur `c.porteurId`), comme `differe`. MyEdO/game#5803 */
+ *  groupe (`etapesDeContagion`), comme `differe`. MyEdO/game#5803 */
 function contracte(get: Get, set: Set, onContagion: (c: ContagionSpec) => void): (c: ContagionSpec) => void {
   return (c) => {
-    if (!estMembreHorsGroupe(get(), c.porteurId)) return onContagion(c);
-    openSequence(get, set, { title: t('step.contagion'), purpose: 'upkeep', steps: etapesDeContagion(get, set, [c]) });
+    if (estMembreHorsGroupe(get(), c.porteurId)) etapesDeContagion(get, set, [c]);
+    else onContagion(c);
   };
 }
 
@@ -722,7 +734,7 @@ export function runDailyUpkeep(
   };
   const reserve = reserveSoumiseALEntretien(etat);
   const idsDeLaReserveDuGroupe = new Set(reserveDuGroupe(etat).map(({ heros }) => heros.id));
-  const idsAuMonde = new Set(etat.compagnies.flatMap((c) => (compagnieAuMonde(etat, c) ? c.reserve.map(({ heros }) => heros.id) : [])));
+  const idsAuMonde = reserveAuMonde(etat);
   const servicesDeLaReserve = reserve.map((membre): ServicesDuMembre => {
     const lieux = membre.heros.dead ? [] : [...(membre.sejoursPasses ?? []), ...(membre.lieu ? [membre.lieu] : [])];
     const services = new Map(lieux.map((lieu) => [lieu, serviceDuLieu(membre.heros, lieu.noeud, etat)] as const));
@@ -742,7 +754,6 @@ export function runDailyUpkeep(
     set({ derniereAubeDeLaReserve: jourDeLaDerniereAube });
     return [];
   }
-  const { scene, enSceneDepuis } = etat;
   const compagnieParHeros = new Map([
     ...party.map((h) => [h.id, etat.compagnieDuGroupe] as const),
     ...etat.compagnies.flatMap((c) => c.reserve.map((m) => [m.heros.id, c.id] as const)),
@@ -826,12 +837,7 @@ export function runDailyUpkeep(
       const reserveDuJour = servicesDeLaReserve.map((entree) => ({
         entree, heros: entree.membre.heros, lieu: lieuALaBorne(entree.membre, minuit), services: entree.services,
       })).filter(({ heros, lieu }) => lieu !== null || idsDeLaReserveDuGroupe.has(heros.id) || idsAuMonde.has(heros.id));
-      const groupeAuLieu = (id: string | undefined) => id !== undefined && scene?.id === id && enSceneDepuis !== null && enSceneDepuis <= debut;
-      const logesDepuisLaVeille = (loge: (lieu: Logement) => boolean) => reserveDuJour
-        .filter(({ lieu }) => lieu && loge(lieu) && lieu.depuis <= debut)
-        .map(({ heros }) => heros);
-      const membresAuLogement = (ref: RefDeLieu) => logesDepuisLaVeille((lieu) => cleDuNoeud(lieu.noeud) === cleDuNoeud(ref));
-      const membresALaScene = (id: string) => logesDepuisLaVeille((lieu) => sceneDuLogement(lieu.noeud, etat) === id);
+      const sceneDuGroupe = sceneDuGroupeDepuis(etat, debut);
       /** Le jour `d` veillé du `patient` au `lieu` (`auRepos` : il s'est reposé toute la journée), parmi ceux qui sont auprès de
        *  lui ce jour (`presents`) : son soignant porteur de dé (`porteurParId`), celui qui a la meilleure valeur de Guérison,
        *  à égalité le premier de l'ordre (`maison`, `traitement-des-maladies`), diffère le Test qui le protège, avec les
@@ -839,12 +845,13 @@ export function runDailyUpkeep(
        *  Durée se réduit, tout veilleur compris. LDB 09 l.265 ; CRB 039 l.201 */
       const soigne = (patient: Combatant, lieu: Logement | null | 'groupe', auRepos: boolean): boolean => {
         const memeCompagnie = (h: Combatant) => compagnieParHeros.get(h.id) === compagnieParHeros.get(patient.id);
+        const loges = (membres: readonly { heros: Combatant }[]) => membres.map(({ heros }) => heros).filter(memeCompagnie);
         const sceneDuLieu = lieu && lieu !== 'groupe' ? sceneDuLogement(lieu.noeud, etat) : undefined;
         const presents = lieu === 'groupe'
-          ? [...party, ...(scene && groupeAuLieu(scene.id) ? [...veilleursDuGroupe, ...membresALaScene(scene.id).filter(memeCompagnie)] : [])]
+          ? [...party, ...(sceneDuGroupe !== undefined ? [...veilleursDuGroupe, ...loges(membresALaScene(reserveDuJour, debut, sceneDuGroupe, etat))] : [])]
           : !lieu || lieu.depuis > debut ? []
-            : [...veilleursDuLieu(sceneDuLieu), ...membresAuLogement(lieu.noeud).filter(memeCompagnie),
-              ...(groupeAuLieu(sceneDuLieu) ? party.filter(memeCompagnie) : [])];
+            : [...veilleursDuLieu(sceneDuLieu), ...loges(membresAuLogement(reserveDuJour, debut, lieu.noeud)),
+              ...(sceneDuGroupe !== undefined && sceneDuLieu === sceneDuGroupe ? party.filter(memeCompagnie) : [])];
         const candidats = presents.filter((h) => h !== patient && peutTenter(h, { skill: { id: HEAL_SKILL } }, cat));
         const valeur = (h: Combatant) => testValue(h, { skill: { id: HEAL_SKILL } }, undefined, cat);
         const soignant = candidats.filter((h) => porteurParId(get(), h.id)).reduce<Combatant | undefined>((meilleur, h) => (!meilleur || valeur(h) > valeur(meilleur) ? h : meilleur), undefined);
@@ -874,7 +881,7 @@ export function runDailyUpkeep(
         }
         attabler(h, !assures || vivresGatesPour(get, h.id));
       }
-      for (const { heros, lieu } of reserveDuJour) if (!lieu && !heros.dead && idsAuMonde.has(heros.id)) attabler(vivant(heros), true);
+      for (const heros of membresNonLoges(reserveDuJour, idsAuMonde)) attabler(vivant(heros), true);
       // LDB 10 l.864, l.915 ; CRB 021 l.270, l.324
       const nourris = new Map([...tables].flatMap(([compagnie, { membres, bouches }]) => [...nourrisDuJour(etat, compagnie, membres, d - 1, bouches)]));
       for (const porteur of new Set(nourris.values())) {
@@ -984,8 +991,8 @@ export function runDailyUpkeep(
     lines.push(...fireWakeTriggers(get, { rng }, dormeurs));
     // LDB 09 l.554 ; plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.17
     for (const compagnie of compagniesQuiCampent) {
-      const campeurs = servicesDeLaReserve.flatMap(({ membre }) =>
-        (compagnieParHeros.get(membre.heros.id) === compagnie && !membre.heros.dead && !lieuALaBorne(membre, aube) ? [membre.heros] : []));
+      const campeurs = membresNonLoges(servicesDeLaReserve.map(({ membre }) => ({ heros: membre.heros, lieu: lieuALaBorne(membre, aube) })), idsAuMonde)
+        .filter((h) => compagnieParHeros.get(h.id) === compagnie);
       if (campeurs.length) openSequence(get, set, { title: t('step.campement'), icon: 'repos/campement', purpose: 'upkeep', steps: etapesDuCamp(campeurs, d, cat) });
     }
   }

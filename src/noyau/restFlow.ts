@@ -87,11 +87,12 @@ import { idDansLaSequence, monoStep, choiceStep, displayStep, pousseSi, tableSte
 import { jouerLaRangee } from './rangeesDeTable';
 import { enjeuDuTirage } from './verdictsDInterlude';
 import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
-import { porteursABord, porteursDeMaladies, porteursDesBetes, type PorteurABord } from './shipCrew';
+import { porteursABord, porteursDeMaladies, porteursDesBetes } from './shipCrew';
 import { slBonus } from '../engine/formule';
 import { appliquerContagion, appliquerLeRisqueDeContagion, etapesDeContagion, type ContagionSpec } from './contagion';
 import { etapeDeLEpreuve, etapeDuTemps } from './maladiesALaPorte';
-import { calculerLesTestsDExposition, incubationPendantLeVoyage } from './expositionAMaladie';
+import { membresALaSceneDuGroupe, serviceDuLieu } from './lieuDeLaReserve';
+import { calculerLesTestsDExposition, exposer, groupeAuMemeLieu, incubationPendantLeVoyage, type GroupeExpose } from './expositionAMaladie';
 import { WORLD_STEP_OWNER } from './pendings';
 import { type BuiltCascadeStep } from './stepBrand';
 import type { CascadeStep, CascadeStepMeta, Cloture, PendingCascade } from './pendings';
@@ -335,8 +336,7 @@ function reprendreLeRepos(get: Get, set: Set, reprise: RepriseDuRepos): NightEnt
     if (phase.genre === 'horloge') {
       const { pas } = phase;
       const minutes = pas.fin - pas.debut;
-      const dormeurs = [...porteursABord(get, set).filter(({ id }) => id !== WORLD_STEP_OWNER), ...porteursDesBetes(get, set)];
-      const contagion = calculerLesTestsDExposition(get, set, minutes, [dormeurs]);
+      const contagion = calculerLesTestsDExposition(get, set, minutes, [groupeAuMemeLieu(get, set)]);
       const avant = comptePorteursDeSuite(get());
       get().avancerLHorloge(minutes);
       phase = { genre: 'entretien', contagion, pas };
@@ -433,15 +433,20 @@ function dormirDOffice(get: Get, set: Set, n: number, reposDepuis: number | unde
   bus.emit(EVT.SCENE_DIRTY);
 }
 
-/** Une bête couche avec son propriétaire (`avec-son-proprietaire`). LDB 20 l.206 ; LDB 66 l.28 ; MDG 14 l.208 ; #6306 */
-function groupesDeLaNuit(get: Get, set: Set, p: PendingRest): PorteurABord[][] {
-  const parCouchage = new Map<RestLodging, PorteurABord[]>();
+/** Une bête couche avec son propriétaire (`avec-son-proprietaire`), un membre de la réserve logé à la scène du groupe à son
+ *  couchage, hors d'une chambre. LDB 20 l.206 ; LDB 66 l.28 ; MDG 14 l.208 ; #6306 */
+function groupesDeLaNuit(get: Get, set: Set, p: PendingRest): GroupeExpose[] {
+  const parCouchage = new Map<RestLodging, GroupeExpose>();
   for (const porteur of [...porteursABord(get, set), ...porteursDesBetes(get, set)]) {
     const couchage = porteur.id === WORLD_STEP_OWNER ? 'bord' : p.perHero[possessionEnJeu(get(), porteur.id)?.ownerId ?? porteur.id]?.lodging;
     if (!couchage) continue;
-    const groupe = parCouchage.get(couchage) ?? [];
-    groupe.push(porteur);
-    parCouchage.set(couchage, groupe);
+    parCouchage.set(couchage, [...(parCouchage.get(couchage) ?? []), porteur]);
+  }
+  // MyEdO/game#5315
+  const s = get();
+  for (const { heros, lieu } of membresALaSceneDuGroupe(s)) {
+    const { couchage } = serviceDuLieu(heros, lieu.noeud, s);
+    if (couchage && !lireLaChambre(couchage)) parCouchage.set(couchage, [...(parCouchage.get(couchage) ?? []), ...exposer(s, [heros])]);
   }
   return [...parCouchage.values()];
 }

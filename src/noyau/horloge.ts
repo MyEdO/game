@@ -19,6 +19,7 @@ import { releaseSeatsOfDowned } from './combatFlow';
 import { type DeferredUpkeepTest, runDailyUpkeep } from './upkeep';
 import { nightBands } from './nightBands';
 import { etapesDeContagion, type ContagionSpec } from './contagion';
+import { calculerLesTestsDExposition, groupeAuMemeLieu, incubationPendantLeVoyage } from './expositionAMaladie';
 import * as restFlow from './restFlow';
 import { openSequence } from './rollSeam';
 import { etapesDuTrainDeVie, offrirLeTrainDeVie } from './trainDeVie';
@@ -83,11 +84,11 @@ function jouerLesEcheances(get: Get, set: Set, echeances: EcheanceDHorloge[], mi
   releverLesCadences(get);
 }
 
-/** Prépare l'entretien quotidien du pas d'horloge après les Rounds. */
-export function preparerLEntretienQuotidien(get: Get, set: Set, minutes: number) {
+/** Prépare l'entretien quotidien du pas d'horloge après les Rounds, et les Tests d'`exposition` que le pas a fait devoir. */
+export function preparerLEntretienQuotidien(get: Get, set: Set, minutes: number, exposition: readonly ContagionSpec[] = []) {
   if (!get().battle && minutes >= TIME_COST.combatRound) releaseSeatsOfDowned(get, set);
   const deferred: DeferredUpkeepTest[] = [];
-  const contagion: ContagionSpec[] = [];
+  const contagion = [...exposition];
   const log = runDailyUpkeep(get, set, { onDeferTest: (t) => deferred.push(t), onContagion: (c) => contagion.push(c) }).flatMap(({ entree, repas }) => repas ? [] : [entree]);
   const s = get();
   return { steps: [...nightBands(restFlow.deferredUpkeepSteps(s, deferred, 0, s.catalogue), get), ...etapesDeContagion(get, set, contagion)], log };
@@ -107,20 +108,23 @@ function avancerAvecEntretien(get: Get, set: Set, restantes: number, reprise?: E
     const minuit = (jour + 1) * MINUTES_PER_DAY;
     const couper = !s.battle && s.gameTime + restantes > minuit && momentDeLaRecuperation(s.catalogue) === 'finDuJour';
     const minutes = reprise?.minutes ?? (couper ? minuit - s.gameTime : restantes);
+    // LDB 20 l.206 ; MSR 08 l.72
+    const contagion = reprise ? reprise.contagion ?? [] : calculerLesTestsDExposition(get, set, minutes, [groupeAuMemeLieu(get, set)], incubationPendantLeVoyage(get));
+    const suite = { verbe: 'reprendreEntretienDeLHorloge', minutes, ...(contagion.length ? { contagion } : {}) } as const;
     if (!reprise) {
       restantes -= minutes;
       get().avancerLHorloge(minutes);
       if (comptePorteursDeSuite(get()) > avant) {
-        confierLaSuite(set, [{ verbe: 'reprendreEntretienDeLHorloge', minutes, ...(restantes ? { restantes } : {}) }]);
+        confierLaSuite(set, [{ ...suite, ...(restantes ? { restantes } : {}) }]);
         return;
       }
     }
     if (!reprise?.apresLesRounds && jouerLEntretienDesRoundsEcoules(get, set, minutes, get().gameTime) === MAIN_RENDUE) {
-      confierLaSuite(set, [{ verbe: 'reprendreEntretienDeLHorloge', minutes, apresLesRounds: true, ...(restantes ? { restantes } : {}) }]);
+      confierLaSuite(set, [{ ...suite, apresLesRounds: true, ...(restantes ? { restantes } : {}) }]);
       return;
     }
     reprise = undefined;
-    terminerLePasDHorloge(get, set, minutes);
+    terminerLePasDHorloge(get, set, minutes, contagion);
     if (restantes > 0 && (comptePorteursDeSuite(get()) > avant || compteurDeSequence(get(), 'upkeep') > entretien)) {
       confierLaSuite(set, [{ verbe: 'avancerHorloge', minutes: restantes }]);
       return;
@@ -128,8 +132,8 @@ function avancerAvecEntretien(get: Get, set: Set, restantes: number, reprise?: E
   }
 }
 
-function terminerLePasDHorloge(get: Get, set: Set, minutes: number): void {
-  const { steps, log } = preparerLEntretienQuotidien(get, set, minutes);
+function terminerLePasDHorloge(get: Get, set: Set, minutes: number, contagion: readonly ContagionSpec[]): void {
+  const { steps, log } = preparerLEntretienQuotidien(get, set, minutes, contagion);
   if (get().battle) {
     // #253
     if (log.length) pushReveal(get, set, { kind: 'round', title: 'Entretien quotidien', lines: log });

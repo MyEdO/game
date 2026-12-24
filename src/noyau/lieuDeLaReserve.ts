@@ -25,7 +25,14 @@ import { niveauxEffectifs, type EtatDesEntreprises } from './entreprises';
 import { refusDuService } from './lieuFlow';
 import { estUneAgglomeration } from '../engine/croissances';
 import { couchagesDeLaNuit, partsDuRepos, pitancesDuLieu, toitDuCouchage } from './restFlow';
-import { compagnieParId, effectifDeLaCompagnie, reserveDuHeros, type EtatDesCompagniesEtPlaces } from './compagnies';
+import {
+  compagnieAuMonde,
+  compagnieParId,
+  effectifDeLaCompagnie,
+  reserveDuHeros,
+  reserveSoumiseALEntretien,
+  type EtatDesCompagniesEtPlaces,
+} from './compagnies';
 import { refuserGeste } from './refusVisible';
 import { refusDuMontant } from './bourseFlow';
 import { fromBrass, toBrass, type Money } from '../engine/money';
@@ -113,6 +120,55 @@ const couchagesSousToit = (nuit: ServiceDuLieu['nuit']): RestLodging[] => coucha
 export function lieuALaBorne(membre: MembreDeLaReserve, minute: number): Logement | null {
   if (membre.lieu && membre.lieu.depuis < minute) return membre.lieu;
   return membre.sejoursPasses?.find((sejour) => sejour.depuis < minute && minute <= sejour.jusqua) ?? null;
+}
+
+/** Un membre de la réserve et le logement qui le tient, `null` sans logement. */
+export interface PlaceDuMembre { heros: Combatant; lieu: Logement | null }
+interface MembreLoge extends PlaceDuMembre { lieu: Logement }
+
+/** Ceux de `membres` que tient depuis la minute `debut` un logement que `loge` retient. LDB 09 l.265 */
+const logesDepuis = (membres: readonly PlaceDuMembre[], debut: number, loge: (noeud: RefDeLieu) => boolean): MembreLoge[] =>
+  membres.filter((m): m is MembreLoge => m.lieu !== null && loge(m.lieu.noeud) && m.lieu.depuis <= debut);
+
+/** Ceux de `membres` logés au nœud `ref` depuis la minute `debut`. LDB 09 l.265 */
+export const membresAuLogement = (membres: readonly PlaceDuMembre[], debut: number, ref: RefDeLieu): MembreLoge[] =>
+  logesDepuis(membres, debut, (noeud) => cleDuNoeud(noeud) === cleDuNoeud(ref));
+
+/** Ceux de `membres` logés depuis la minute `debut` à un établissement dont la scène est `sceneId`. LDB 09 l.265 */
+export const membresALaScene = (membres: readonly PlaceDuMembre[], debut: number, sceneId: string, s: EtatDesEntreprises): MembreLoge[] =>
+  logesDepuis(membres, debut, (noeud) => sceneDuLogement(noeud, s) === sceneId);
+
+/** Les ids des membres de la réserve des compagnies au monde (`compagnieAuMonde`). */
+export const reserveAuMonde = (s: Pick<Jeu, 'compagnies' | 'tourDeCampagne'>): ReadonlySet<string> =>
+  new Set(s.compagnies.flatMap((c) => (compagnieAuMonde(s, c) ? c.reserve.map(({ heros }) => heros.id) : [])));
+
+/** Les vivants de `membres` sans logement dont la compagnie est au monde (`auMonde`) : ils se tiennent où elle se tient.
+ *  MyEdO/game#5585 */
+export const membresNonLoges = (membres: readonly PlaceDuMembre[], auMonde: ReadonlySet<string>): Combatant[] =>
+  membres.filter(({ heros, lieu }) => !lieu && !heros.dead && auMonde.has(heros.id)).map(({ heros }) => heros);
+
+/** L'id de la scène où le groupe engagé se tient depuis la minute `debut`, `undefined` hors d'elle. LDB 09 l.265 */
+export const sceneDuGroupeDepuis = (s: Pick<Jeu, 'scene' | 'enSceneDepuis'>, debut: number): string | undefined =>
+  (s.enSceneDepuis !== null && s.enSceneDepuis <= debut ? s.scene?.id : undefined);
+
+/** Les membres de la réserve suivie logés à la scène où se tient le groupe engagé, à la minute courante. MyEdO/game#5315 */
+export function membresALaSceneDuGroupe(s: Jeu): MembreLoge[] {
+  const scene = sceneDuGroupeDepuis(s, s.gameTime);
+  return scene === undefined ? [] : membresALaScene(reserveSoumiseALEntretien(s), s.gameTime, scene, s);
+}
+
+/** Les membres de la réserve suivie qui partagent un lieu à la minute courante, par lieu : la scène de leur établissement,
+ *  sinon leur nœud, et, non logés, la compagnie au monde qu'ils suivent. LDB 20 l.205-206 ; MyEdO/game#5315 */
+export function membresAuMemeLieu(s: Jeu): Combatant[][] {
+  const reserve = reserveSoumiseALEntretien(s);
+  const noeuds = new Map(reserve.flatMap(({ lieu }) => (lieu ? [[cleDuNoeud(lieu.noeud), lieu.noeud] as const] : [])));
+  const parLieu = new Map<string, Combatant[]>();
+  for (const [cle, noeud] of noeuds) {
+    const lieu = sceneDuLogement(noeud, s) ?? cle;
+    parLieu.set(lieu, [...(parLieu.get(lieu) ?? []), ...membresAuLogement(reserve, s.gameTime, noeud).map(({ heros }) => heros)]);
+  }
+  const nonLoges = new Set(membresNonLoges(reserve, reserveAuMonde(s)));
+  return [...parLieu.values(), ...s.compagnies.map((c) => c.reserve.map(({ heros }) => heros).filter((h) => nonLoges.has(h)))];
 }
 
 /** Un séjour porte-t-il encore un minuit ou une aube à régler ? */

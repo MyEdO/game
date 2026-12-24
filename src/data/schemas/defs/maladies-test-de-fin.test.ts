@@ -1,7 +1,7 @@
 /**
  * Les Tests d'une maladie ont chacun un seul déclarant : la fin de Durée (`endTestDifficulty`, `epreuveTiree`, ou un symptôme
  * à `persistance`), la Contraction (`contractDifficulty` ou `epreuveTiree`). LDB 20 l.200 ; MDG 14 l.220 ;
- * Lustria 79 l.111-126
+ * Lustria 79 l.111-126. Sa contagion a une seule cadence : son symptôme contagieux ou `contagionParContact`. MSR 08 l.72
  */
 import { describe, expect, it } from 'vitest';
 import { schema } from './maladies';
@@ -61,6 +61,36 @@ describe('l’épreuve tirée déclare seule les Tests de la maladie (Lustria 79
     ['avec un symptôme Persistant', tiree({ symptoms: [{ symptomId: persistant, difficulty: 'facile' }] }), 'déclare déjà le Test de fin de Durée'],
     ['avec un symptôme contagieux', tiree({ symptoms: [{ symptomId: toux }] }), 'est contagieux'],
     ['absente, sans Difficulté de contraction', tiree({ epreuveTiree: undefined }), 'ou de l’Épreuve tirée seule'],
+  ])('%s : refusée', (_cas, entree, message) => {
+    expect(messages(parserSousCatalogue(schema, [entree], catalogue))).toContain(message);
+  });
+});
+
+describe('la contagion par contact est la seule cadence de la maladie (MSR 08 l.72 ; LDB 20 l.206)', () => {
+  const contact = { contagionParContact: true } as const;
+  const epreuveTiree: MaladieDuBanc['epreuveTiree'] = { die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 10, test: { skill: { id: resistance }, difficulty: 'difficile' } }] };
+  const symptoms = [{ symptomId: toux }];
+  const absents = Object.fromEntries([
+    'epreuveTiree', 'aggravationInfection', 'testDeContraction', 'apresGuerison', 'infectionPassive', 'contaminatesWaterBarrel', 'dailyTest', 'mutation',
+    'dureeAuFrais', 'reExposition', 'neToucheQue', 'epargne', 'suite', 'endTestDifficulty', 'traitement',
+  ].map((champ) => [champ, null]));
+  const variante = (details: Partial<MaladieDuBanc>) => {
+    const { type: _type, id: _id, label: _label, ...edition } = maladie(details);
+    return [{ when: { coeur: '5e' }, ...absents, ...edition }] as unknown as MaladieDuBanc['variants'];
+  };
+
+  it.each([
+    ['à la base', maladie(contact)],
+    ['à la variante d’une maladie toussée', maladie({ symptoms, variants: variante(contact) })],
+  ])('%s : admise', (_cas, entree) => {
+    expect(messages(parserSousCatalogue(schema, [entree], catalogue))).toBe('');
+  });
+
+  it.each([
+    ['avec un symptôme contagieux', maladie({ ...contact, symptoms }), 'est contagieux'],
+    ['avec un symptôme contagieux de phase', maladie({ ...contact, suite: [{ duree: unJour, symptoms: [toux] }] }), 'est contagieux'],
+    ['avec une Épreuve tirée', { ...maladie({ ...contact, epreuveTiree }), contractDifficulty: undefined }, 'pas une Épreuve tirée'],
+    ['à la variante toussée', maladie({ variants: variante({ ...contact, symptoms }) }), 'est contagieux'],
   ])('%s : refusée', (_cas, entree, message) => {
     expect(messages(parserSousCatalogue(schema, [entree], catalogue))).toContain(message);
   });

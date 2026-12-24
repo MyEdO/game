@@ -36,6 +36,7 @@ const diseaseSymptomSchema = nommerChamps(z.strictObject({
 });
 
 type TestsDeFin = { id: string; endTestDifficulty?: unknown; epreuveTiree?: unknown; symptoms: { symptomId: string }[]; suite?: { symptoms: string[] }[] };
+type VoiesDeContagion = Partial<Pick<TestsDeFin, 'epreuveTiree' | 'symptoms' | 'suite'>> & { contagionParContact?: unknown };
 
 /** Le Test de fin de Durée a un seul déclarant : la maladie (`endTestDifficulty`, `epreuveTiree`) ou un symptôme à
  *  `persistance`. Une maladie contagieuse déclare sa Difficulté (`contractDifficulty`), que lisent les expositions
@@ -51,6 +52,23 @@ const declarantsDesTests = raffinementDeCatalogue((lire) => {
     if (persistant) ctx.addIssue({ code: 'custom', path: [champ], message: `${file} › ${id} : le symptôme « ${persistant} » déclare déjà le Test de fin de Durée.` });
     const contagieux = epreuveTiree !== undefined && ids.find((s) => entreeDe('symptoms', s, cat())?.capabilities?.contagious);
     if (contagieux) ctx.addIssue({ code: 'custom', path: ['epreuveTiree'], message: `${file} › ${id} : le symptôme « ${contagieux} » est contagieux, la maladie déclare sa Difficulté de contraction.` });
+  };
+});
+
+/** La contagion d'une maladie a une seule cadence, à chaque édition : celle de son symptôme contagieux, ou celle du contact
+ *  (`contagionParContact`), qui demande une Difficulté de contraction déclarée. LDB 20 l.206 ; MSR 08 l.72 */
+const voieDeContagion = raffinementDeCatalogue((lire) => {
+  const cat = lire.catalogueLu('symptome');
+  return (v, ctx) => {
+    const { id, variants = [], ...base } = v as VoiesDeContagion & { id: string; variants?: VoiesDeContagion[] };
+    for (const [i, { contagionParContact, epreuveTiree, symptoms, suite }] of [base, ...variants].entries()) {
+      if (!contagionParContact) continue;
+      const path = [...(i ? ['variants', i - 1] : []), 'contagionParContact'];
+      const ids = [...(symptoms ?? []).map((s) => s.symptomId), ...(suite ?? []).flatMap((p) => p.symptoms)];
+      const contagieux = ids.find((s) => entreeDe('symptoms', s, cat())?.capabilities?.contagious);
+      if (contagieux) ctx.addIssue({ code: 'custom', path, message: `${file} › ${id} : le symptôme « ${contagieux} » est contagieux, il donne déjà la cadence de la contagion.` });
+      if (epreuveTiree) ctx.addIssue({ code: 'custom', path, message: `${file} › ${id} : la contagion par contact demande une Difficulté de contraction, pas une Épreuve tirée.` });
+    }
   };
 });
 
@@ -70,6 +88,8 @@ const champs = {
   infectionPassive: passifsDe().optional(),
   /** MDG 14 l.209. */
   contaminatesWaterBarrel: z.boolean().optional(),
+  /** MSR 08 l.72 ; EDO 11 l.113 ; Lustria 79 l.13, l.134 ; CRB 039 l.85. */
+  contagionParContact: z.boolean().optional(),
   /** EDOC 08 l.104-108. */
   dailyTest: nommerChamps(z.strictObject({ test: noeudTestFixe(flowDuSymptomeSchema, { echecSeulServi: 'plat' }), symptomId: idDe('symptome') }), { test: { label: 'Test' }, symptomId: { label: 'symptôme' } }).optional(),
   /** EDOC 08 l.122. */
@@ -105,6 +125,7 @@ const doc = document(
     apresGuerison: { label: 'Après guérison', hint: 'Ce que la guérison laisse au survivant face à une nouvelle exposition' },
     infectionPassive: { label: 'Effets passifs (infection)', hint: 'Effets actifs en continu tant que l’infection dure' },
     contaminatesWaterBarrel: { label: 'Contamine un baril d’eau' },
+    contagionParContact: { label: 'Contagion par contact', hint: 'Dès l’infection, incubation comprise, le porteur expose les Personnages et les bêtes qui partagent sa vie, à la cadence de la règle « Contagion par contact »' },
     dailyTest: { label: 'Test quotidien', hint: 'Jet porté par la maladie elle-même, roulé à chaque jour d’entretien (écart à EDOC 08 l.104, #674) ; sa branche d’échec porte la conséquence' },
     mutation: { label: 'Mue', hint: 'Au-delà de N jours de symptômes actifs, la maladie se transforme en une autre' },
     dureeAuFrais: { label: 'Durée décomptée aux vivres frais', hint: 'La Durée ne décroît que les jours où le porteur mange des vivres frais (MDG 14 l.232)' },
@@ -131,7 +152,7 @@ const doc = document(
         ? m.contractDifficulty === undefined && m.testDeContraction === undefined && m.endTestDifficulty === undefined
         : m.contractDifficulty !== undefined),
       { path: ['epreuveTiree'], message: 'Le Test vient de la Difficulté de contraction, ou de l’Épreuve tirée seule.' },
-    ).check(declarantsDesTests),
+    ).check(declarantsDesTests).check(voieDeContagion),
   },
 );
 

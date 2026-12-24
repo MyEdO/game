@@ -164,7 +164,8 @@
         "traitement": "complexe",
         "maison": "Contraction : CRB 039 l.63 dit Average (+2 SL), le Trait Infected (CRB 115, p.359) et les dix profils des ch. 105 à 108 disent Easy (+4 SL) ; le spécifique l’emporte sur le général. Traitement : CRB 039 l.67 dit « Until cured » sans Difficulté ; Complexe (−1 DR), celle de l’Infection d’une plaie (CRB 038 l.31), révisable.",
         "epreuveTiree": null,
-        "epargne": null
+        "epargne": null,
+        "contagionParContact": null
       }
     ]
   },
@@ -270,7 +271,8 @@
         "maison": "CRB 039 l.37-47 : le CRB ne donne pas de Test de contraction ; difficulté maison reprise du LDB 20 (Très facile), révisable.",
         "traitement": null,
         "epreuveTiree": null,
-        "epargne": null
+        "epargne": null,
+        "contagionParContact": null
       }
     ]
   },
@@ -392,7 +394,8 @@
         "endTestDifficulty": null,
         "traitement": null,
         "epreuveTiree": null,
-        "epargne": null
+        "epargne": null,
+        "contagionParContact": null
       }
     ]
   },
@@ -523,7 +526,8 @@
         "endTestDifficulty": null,
         "traitement": null,
         "epreuveTiree": null,
-        "epargne": null
+        "epargne": null,
+        "contagionParContact": null
       }
     ]
   },
@@ -652,7 +656,8 @@
         "endTestDifficulty": null,
         "traitement": null,
         "epreuveTiree": null,
-        "epargne": null
+        "epargne": null,
+        "contagionParContact": null
       }
     ]
   },
@@ -777,7 +782,8 @@
         "endTestDifficulty": null,
         "traitement": null,
         "epreuveTiree": null,
-        "epargne": null
+        "epargne": null,
+        "contagionParContact": null
       }
     ]
   },
@@ -889,7 +895,8 @@
         "endTestDifficulty": null,
         "traitement": null,
         "epreuveTiree": null,
-        "epargne": null
+        "epargne": null,
+        "contagionParContact": null
       }
     ]
   },
@@ -1001,7 +1008,8 @@
         "endTestDifficulty": null,
         "traitement": null,
         "epreuveTiree": null,
-        "epargne": null
+        "epargne": null,
+        "contagionParContact": true
       }
     ]
   },
@@ -1112,7 +1120,8 @@
         "endTestDifficulty": null,
         "traitement": null,
         "epreuveTiree": null,
-        "epargne": null
+        "epargne": null,
+        "contagionParContact": null
       }
     ]
   },
@@ -1224,7 +1233,8 @@
         "endTestDifficulty": "accessible",
         "traitement": null,
         "epreuveTiree": null,
-        "epargne": null
+        "epargne": null,
+        "contagionParContact": null
       }
     ]
   },
@@ -1335,7 +1345,8 @@
         "endTestDifficulty": "accessible",
         "traitement": null,
         "epreuveTiree": null,
-        "epargne": null
+        "epargne": null,
+        "contagionParContact": null
       }
     ]
   },
@@ -1563,7 +1574,8 @@
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 145
-    }
+    },
+    "contagionParContact": true
   },
   {
     "id": "verole-cerebrale-a-taches-vertes",
@@ -2114,7 +2126,8 @@
       "book": "mort-sur-le-reik",
       "page": 69,
       "note": "MSR 08 l.68"
-    }
+    },
+    "contagionParContact": true
   },
   {
     "id": "fievre-bilieuse",
@@ -2184,7 +2197,8 @@
           "malaise"
         ]
       }
-    ]
+    ],
+    "contagionParContact": true
   },
   {
     "id": "toux-etouffante",
@@ -2303,7 +2317,8 @@
       "ref": {
         "id": "a-sang-froid"
       }
-    }
+    },
+    "contagionParContact": true
   },
   {
     "id": "brouillard-des-pensees",
