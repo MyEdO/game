@@ -31,7 +31,7 @@ import { getTestPolicy } from '../engine/testPolicy';
 import { COND, hasCondition, poserLEtat, releaseConditionLocks } from '../engine/conditions';
 import { guerisonEnPlus } from '../engine/combatFeatures/dispatch';
 import { panserLaPlaie, traiterUneInfectionDePlaie } from '../engine/plaiesOuvertes';
-import { avecLesTemps } from './maladiesALaPorte';
+import { avecLesDus } from './maladiesALaPorte';
 import { inciserLeSymptome, traiterLaMaladie } from '../engine/disease';
 import { dayIndex } from '../engine/clock';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -223,7 +223,7 @@ export function appliquerLaPasse(get: Get, set: Set, ps: PendingSurgery, de?: nu
     // CRB 038 l.19+142+192
     if (!ps.success) {
       const { catalogue, gameTime } = get();
-      log.push(...avecLesTemps(get, set, (ouvrir) => resolveSoinDEtat(patient, 'reeducation', sl, false, { test: ps.test ?? 'guerison', bandages: false, roll }, catalogue, ps.intBonus, ouvrir, dayIndex(gameTime), de, crochetsDeBlessure(get, set).onPerteHorsCoup))); // LDB 09 l.263
+      log.push(...avecLesDus(get, set, (ouvrir) => resolveSoinDEtat(patient, 'reeducation', sl, false, { test: ps.test ?? 'guerison', bandages: false, roll }, catalogue, ps.intBonus, ouvrir, dayIndex(gameTime), de, crochetsDeBlessure(get, set).onPerteHorsCoup))); // LDB 09 l.263
     }
   } else { // LDB 10 l.184
     const avantLaPasse = instantaneAvantLeCoup(patient);
@@ -455,12 +455,12 @@ export function appliquerLeSoin(get: Get, set: Set, ph: PendingHeal, deMaladress
   const params = { test: ph.test, bandages: panse, roll: ph.roll };
   const dr = ph.sl;
   const perdre = crochetsDeBlessure(get, set).onPerteHorsCoup;
-  const suitesDuTest = (acte: HealMode) => avecLesTemps(get, set, (ouvrir) =>
+  const suitesDuTest = (acte: HealMode) => avecLesDus(get, set, (ouvrir) =>
     resolveSoinDEtat(target, acte, dr, ph.success, params, st.catalogue, ph.intBonus, ouvrir, dayIndex(st.gameTime), deMaladresse, perdre));
   switch (ph.mode) {
     case 'blessures': {
       const enPlus = ph.healerId === ph.targetId ? guerisonEnPlus(target, st.catalogue) : 0;
-      const r = avecLesTemps(get, set, (ouvrir) => resolveWoundsHeal(target, ph.intBonus, dr, ph.success, ouvrir, dayIndex(st.gameTime), { ...params, enPlus }, st.catalogue, deMaladresse, perdre));
+      const r = avecLesDus(get, set, (ouvrir) => resolveWoundsHeal(target, ph.intBonus, dr, ph.success, ouvrir, dayIndex(st.gameTime), { ...params, enPlus }, st.catalogue, deMaladresse, perdre));
       log.push(...r.log);
       if (r.healed > 0) bus.emit(EVT.ANIM_FLOAT, { to: target.id, text: t('fx.soin', { n: r.healed }), kind: 'soin' });
       break;
@@ -473,7 +473,7 @@ export function appliquerLeSoin(get: Get, set: Set, ph: PendingHeal, deMaladress
     case 'maladie':
     case 'incision':
       if (ph.mode === 'maladie') log.push(...traiterLaMaladie(target, ph.success, st.catalogue));
-      else if (ph.mode === 'incision') log.push(...avecLesTemps(get, set, (ouvrir) => inciserLeSymptome(target, ph.success, ouvrir, st.catalogue)));
+      else if (ph.mode === 'incision') log.push(...avecLesDus(get, set, (ouvrir) => inciserLeSymptome(target, ph.success, ouvrir, st.catalogue)));
       else if (ph.success) log.push(...traiterUneInfectionDePlaie(target));
       else log.push({ sorte: 'plaie', issue: 'persiste', nom: nomDe(target) });
       if (deMaladresse !== undefined) maladresseDeSoin(target, deMaladresse, log, st.catalogue);
@@ -536,7 +536,7 @@ function administrerLeRemede(get: Get, set: Set, ph: PendingHeal, target: Combat
     const etat = etatDuRemede(flow, st.catalogue);
     const recu = garanti(patientDuSoin(get(), ph.targetId), ph.targetId, 'patient du remède');
     const acte = etat && !etat.tout ? etat.id : ph.success ? null : ph.mode;
-    if (acte) log.push(...avecLesTemps(get, set, (ouvrir) => resolveSoinDEtat(recu, acte, ph.sl, ph.success, { test: ph.test, bandages: false, roll: ph.roll }, st.catalogue, ph.intBonus, ouvrir, dayIndex(st.gameTime), deMaladresse, crochetsDeBlessure(get, set).onPerteHorsCoup)));
+    if (acte) log.push(...avecLesDus(get, set, (ouvrir) => resolveSoinDEtat(recu, acte, ph.sl, ph.success, { test: ph.test, bandages: false, roll: ph.roll }, st.catalogue, ph.intBonus, ouvrir, dayIndex(st.gameTime), deMaladresse, crochetsDeBlessure(get, set).onPerteHorsCoup)));
     if (ph.success && ph.test !== 'metier-empoisonneur') log.push(...receiveMedicalAid(recu), ...releaseConditionLocks(recu, 'medicalAid', st.catalogue)); // LDB 18 l.308-311
     consignerLaDose(get(), recu, item, preparation);
   }

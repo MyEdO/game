@@ -32,14 +32,14 @@
 import { journaliser } from './combatLog';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { IconId } from '../data/schemas/icons';
-import { avecLesTemps } from './maladiesALaPorte';
+import { avecLesDus } from './maladiesALaPorte';
 import { activitiesFor } from '../engine/activities';
 import { chargeDuNavireDeCampagne, effectifDuGroupeABord, faitsDeCargaison, nomDuNavire } from './carriers';
 import { estLeNavireDeCampagne, estUneCoqueNavale, lierLaCoqueDeCampagne, uidDeCampagnePourLaCoque } from './monde/coqueDeCampagne';
 import { ouvrirLeRepos } from './restFlow';
 import { preparerLEntretienQuotidien } from './horloge';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
-import { calculerLePasDExposition } from './expositionAMaladie';
+import { calculerLePasDExposition, groupeAuMemeLieu, type GroupeExpose } from './expositionAMaladie';
 import { etapesDeContagion } from './contagion';
 import { avecLaRouteFinie } from './compagnies';
 import { arriverAuLieu, quitterLeLieu } from './lieuFlow';
@@ -78,7 +78,6 @@ import {
   shipUndercrew,
   engagerLesRecueillis,
   porteursABord,
-  porteursDesBetes,
   contracterABord,
   propulsionEnJeu,
   navigationDuNavire,
@@ -245,6 +244,7 @@ import type { DemandeDe } from '../engine/faitsDOp';
 import {
   applyContraction,
   expositionDue,
+  cadenceDeContagion,
   diseaseDefs,
   diseaseHasCapability,
   maladieDeclaree,
@@ -1737,9 +1737,9 @@ function accosterAuPort(get: Get, set: Set, plan: TravelPlan, to: MapPlace | und
 }
 
 /** LDB 20 l.12-13, l.206 ; MDG 14 l.208 */
-function contagionPossibleABord(porteurs: ReturnType<typeof porteursABord>, catalogue: Catalogue): boolean {
+function contagionPossibleABord(porteurs: GroupeExpose, catalogue: Catalogue): boolean {
   return regle('maladie-mode', catalogue) !== 'off' && porteurs.some((source) =>
-    source.porteur.diseases?.some((maladie) => diseaseHasCapability(maladie, 'contagious', catalogue)));
+    source.porteur.diseases?.some((maladie) => cadenceDeContagion(maladie, catalogue) !== undefined));
 }
 
 /** Minutes jusqu'au jour où le premier porteur à bord atteint un multiple de `JOURS_DU_MOIS` jours sans vivre
@@ -1764,7 +1764,7 @@ function bornerParLeCycleDeLEquipage(porteurs: ReturnType<typeof porteursABord>,
       maximum = Math.min(maximum, reste);
     }
     if (maladieDeclaree(maladie) && def?.mutation) {
-      maximum = Math.min(maximum, MINUTES_PER_DAY - (maladie.minutesActivesDuJour ?? 0));
+      maximum = Math.min(maximum, minutesUntilNext(debut, 0) || MINUTES_PER_DAY);
     }
   }
   return maximum;
@@ -1859,7 +1859,7 @@ export function continuerLeTempsEnMer(get: Get, set: Set, doneSteps?: CascadeSte
     if (fin === undefined) {
       const { catalogue, vessel } = get();
       const porteurs = porteursABord(get, set);
-      const exposes = [...porteurs, ...porteursDesBetes(get, set)];
+      const exposes = groupeAuMemeLieu(get, set);
       const restantes = temps.fin - debut;
       // CRB 038 l.13+31. La récupération se joue à minuit, même sans maladies ni vivres suivis.
       const bornerAuJour = momentDeLaRecuperation(catalogue) === 'finDuJour' || (sea.fast && (contagionPossibleABord(exposes, catalogue) || vessel?.provisions != null));
@@ -3717,7 +3717,7 @@ export const TABLES = {
         const { porteur } = aLui;
         if (porteur.regimeDeBord) porteur.regimeDeBord = { ...porteur.regimeDeBord, joursDeSoupe: 0 };
         const { success } = row.result;
-        avecLesTemps(get, set, (ouvrir) => {
+        avecLesDus(get, set, (ouvrir) => {
           lignes.push(...applyContraction(porteur, 'scorbut', success, ouvrir, dayIndex(get().gameTime), undefined, catalogue));
           aLui.ecrire();
         });
@@ -3735,7 +3735,7 @@ export const TABLES = {
         const hero = porteurParId(get(), row.id);
         if (!hero || !row.result) continue;
         const { success } = row.result;
-        lignes.push(...avecLesTemps(get, set, (ouvrir) => applyContraction(hero, diseaseId, success, ouvrir, dayIndex(get().gameTime), undefined, catalogue)));
+        lignes.push(...avecLesDus(get, set, (ouvrir) => applyContraction(hero, diseaseId, success, ouvrir, dayIndex(get().gameTime), undefined, catalogue)));
       }
       touchParty(get, set);
       return { applique: lignes };

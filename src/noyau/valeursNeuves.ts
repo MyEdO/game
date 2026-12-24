@@ -381,6 +381,8 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'spendAdvantage': return { op: 'spendAdvantage', amount: 1 };
     case 'rollThreshold': return { op: 'rollThreshold', sides: 10, thresholds: [] };
     case 'rollTable': return { op: 'rollTable', die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 10, ops: [] }] };
+    // L'op nomme la maladie qu'elle contracte.
+    case 'contractDisease': return { op: 'contractDisease', disease: { id: '' } };
     case 'rollMutation': return { op: 'rollMutation', table: { id: '' } };
     case 'narrative': return { op: 'narrative', text: '' };
     case 'jauge': return { op: 'jauge', jauge: { id: '' }, delta: { sign: 1, dice: { n: 1, sides: 10 } } };

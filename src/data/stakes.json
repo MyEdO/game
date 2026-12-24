@@ -258,7 +258,8 @@
       "id": "symptomes-des-maladies",
       "type": "regle"
     },
-    "form": "descripteur"
+    "form": "descripteur",
+    "entryCategory": "symptoms"
   },
   {
     "id": "localisation-de-maladie",
@@ -320,7 +321,8 @@
           "note": "CRB 039 l.181"
         }
       }
-    ]
+    ],
+    "entryCategory": "symptoms"
   },
   {
     "id": "maladie-persistance",
@@ -337,7 +339,8 @@
     "rule": {
       "id": "symptomes-des-maladies",
       "type": "regle"
-    }
+    },
+    "entryCategory": "symptoms"
   },
   {
     "id": "maladie-fin-de-duree",
@@ -402,7 +405,8 @@
           "note": "CRB 039 l.197"
         }
       }
-    ]
+    ],
+    "entryCategory": "symptoms"
   },
   {
     "id": "protection-du-soignant",
@@ -440,17 +444,14 @@
     "type": "stakes",
     "label": "Contagion",
     "cascade": "nuit",
-    "template": "Tout Personnage se trouvant dans votre environnement immédiat s'expose à la maladie dont vous êtes porteur et doit effectuer un Test pour en éviter la Contraction une fois par heure entamée d'exposition.",
-    "form": "verbatim",
+    "template": "Échec : la maladie est contractée — incubation, puis ses symptômes. Réussite : aucune infection.",
+    "form": "descripteur",
     "source": {
       "book": "livre-de-base",
-      "page": 189,
-      "note": "LDB 20 l.206"
+      "page": 186,
+      "note": "LDB 20 l.11"
     },
-    "rule": {
-      "id": "touxEternuements",
-      "type": "symptome"
-    }
+    "entryCategory": "maladies"
   },
   {
     "id": "risque-de-maladie",

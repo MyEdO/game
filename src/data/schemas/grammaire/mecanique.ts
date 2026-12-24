@@ -30,6 +30,7 @@ import {
   tablesDeCiblesSchema,
   type TableDeCibles,
   sexeSchema,
+  delaiDeMaladieSchema,
 } from './valeurs';
 import { proseNommee } from './prose';
 import { geoleSchema, graviteSchema, issueDuDelitSchema } from './justice';
@@ -1388,9 +1389,11 @@ const DECLARATIONS_D_OPS = {
       const sd = entreeDe('symptoms', id, cat());
       const caps = sd?.capabilities;
       const propresALaMaladie = [
-        ...(['contagious', 'persistentActive', 'endTest'] as const).filter((cap) => caps?.[cap]),
+        ...(['contagious', 'persistentActive'] as const).filter((cap) => caps?.[cap]),
+        ...(sd?.persistance ? ['persistance'] : []),
         ...(sd?.perteLocalisee ? ['perteLocalisee'] : []),
         ...(sd?.visiblePassive?.length ? ['visiblePassive'] : []),
+        ...(porteUneOpSansMaladie([sd?.onTick, sd?.aLaFin]) ? ['une opération sur sa maladie'] : []),
         ...(sd?.onTick?.afterDays !== undefined || sd?.onTick?.once !== undefined ? ['onTick.afterDays/once'] : []),
       ];
       if (propresALaMaladie.length) ctx.addIssue({ code: 'custom', path: ['symptom'], message: `Symptôme « ${id} » octroyé sans maladie : il porte ce que seule une maladie compte (${propresALaMaladie.join(', ')}).` });
@@ -2700,13 +2703,23 @@ const DECLARATIONS_D_OPS = {
     difficultyShift: z.number().optional(),
     incubation: z.literal('instant').optional(),
   }), { op: { label: "opération"  }, disease: { label: "maladie", texte: { regime: "technique"} }, difficultyShift: { label: "décalage de difficulté" }, incubation: { label: "incubation"  } }),
-  // EDOC 08 l.92, l.122
+  // LDB 20 l.27, l.200 ; EDOC 08 l.92, l.122
   contractDisease: nommerChamps(z.strictObject({
     op: z.literal('contractDisease'),
-    disease: ref('maladie'),
-    incubation: z.literal('raw').optional(),
+    disease: ref('maladie').optional(),
+    incubation: z.union([nommerNoeud(enumNomme({ instant: 'instantanée' }), { label: 'instantanée' }), delaiDeMaladieSchema]).optional(),
+    duration: delaiDeMaladieSchema.optional(),
     contraction: z.literal(false).optional(),
-  }), { op: { label: "opération"  }, disease: { label: "maladie", texte: { regime: "technique"} }, incubation: { label: "incubation tirée de la maladie" }, contraction: { label: "contraction", hint: "Faux : seule la ré-exposition d’un porteur déjà atteint se joue" } }),
+  }).superRefine((o, ctx) => {
+    if (o.contraction === false && o.incubation !== undefined) ctx.addIssue({ code: 'custom', path: ['incubation'], message: 'Une maladie que l’opération ne contracte pas n’a pas d’incubation.' });
+    if (o.contraction !== false && o.disease === undefined) ctx.addIssue({ code: 'custom', path: ['disease'], message: 'Une maladie contractée se nomme.' });
+  }), {
+    op: { label: "opération"  },
+    disease: { label: "maladie", texte: { regime: "technique"}, hint: "Absente : la maladie dont le symptôme joue cette opération" },
+    incubation: { label: "incubation", hint: "Absente : celle de la maladie" },
+    duration: { label: "durée", hint: "Absente : celle de la maladie ; sans contraction, ce qui prolonge la maladie portée" },
+    contraction: { label: "contraction", hint: "Faux : seule la maladie déjà portée se prolonge" },
+  }),
   reduceDiseaseDays: nommerChamps(z.strictObject({
     op: z.literal('reduceDiseaseDays'),
     days: z.number().nonnegative().optional(),
@@ -3506,6 +3519,17 @@ type RegimeDesTemoins = typeof TEMOINS_DE_L_EVENEMENT;
 const DUREE_DE_LA_SOURCE = 'dureeDeLaSource';
 type RegimeDeDuree = typeof DUREE_DE_LA_SOURCE;
 
+/** Régime d'un Flow que joue le symptôme d'une maladie : le `contractDisease` sans maladie y vise la sienne (`dansLaMaladie`,
+ *  `engine/disease.ts`) ; hors de lui, l'op nomme la maladie qu'elle prolonge. LDB 20 l.200 */
+const MALADIE_DU_SYMPTOME = 'maladieDuSymptome';
+type RegimeDeMaladie = typeof MALADIE_DU_SYMPTOME;
+
+/** L'op `op` attend-elle sa maladie du symptôme qui la joue ? */
+const attendSaMaladie = (op: unknown): boolean => estObjet(op) && op.op === 'contractDisease' && op.disease == null;
+/** Une op de `noeud`, à toute profondeur, attend-elle sa maladie (`attendSaMaladie`) ? */
+const porteUneOpSansMaladie = (noeud: unknown): boolean =>
+  attendSaMaladie(noeud) || (typeof noeud === 'object' && noeud !== null && Object.values(noeud).some(porteUneOpSansMaladie));
+
 const CHAMPS_DE_DUREE = ['durationRounds', 'durationMinutes', 'durationHours'] as const;
 /** Les champs par lesquels une op différée donne sa durée à ce que ses ops portent. */
 const CHAMPS_DE_DUREE_DIFFEREE = ['forMinutes', 'forHours', 'forDays'] as const;
@@ -3534,9 +3558,9 @@ export function portesSansDuree(noeud: unknown): string[] {
 }
 
 /** Régime de chaque champ d'un porteur : un champ à choix absent est `specSeule`, un champ réservé, une Condition réservée,
- *  une classe d'ops à chemin restreint, un régime du passif, celui du Test, celui des témoins ou celui de la durée absents
- *  sont REFUSÉS, une formule absente est générale. */
-export type Regimes = Readonly<Partial<Record<ChampAChoix, RegimeDePorteur> & Record<ChampReserve | RegimeDeCondition | ClasseRestreinte | RegimeDuPassif | RegimeDuTest | RegimeDuFlow | RegimeDesTemoins | RegimeDeDuree, 'admis'> & RegimeDeFormule>>;
+ *  une classe d'ops à chemin restreint, un régime du passif, celui du Test, celui des témoins, celui de la durée ou celui
+ *  de la maladie absents sont REFUSÉS, une formule absente est générale. */
+export type Regimes = Readonly<Partial<Record<ChampAChoix, RegimeDePorteur> & Record<ChampReserve | RegimeDeCondition | ClasseRestreinte | RegimeDuPassif | RegimeDuTest | RegimeDuFlow | RegimeDesTemoins | RegimeDeDuree | RegimeDeMaladie, 'admis'> & RegimeDeFormule>>;
 
 /** Les régimes d'une liste jouée une fois par héros visé (`noyau/opsDuMonde.ts`) : les seules ops du monde jouées sur
  *  les héros visés. #5676 */
@@ -4613,6 +4637,17 @@ function kindDEmbranchement(flow: Flow<unknown, unknown, unknown>, lecture: 'pla
   return flow.kind === 'effet' ? null : flow.kind;
 }
 
+const refusDuNoeudInteractif = (embranchement: string): string =>
+  'nœud interactif (« ' + embranchement + ' ») : ce Flow est lu par flattenFlow, sans store, '
+  + 'qui lève sur un Test ou un choix. Il ne porte que des « si », « sequence » et « effet ».';
+
+/** Le Flow `flow` que son porteur lit par `flattenFlow`, au contexte d'un Test qu'il ne porte pas : un nœud interactif est
+ *  refusé (`kindDEmbranchement`). */
+export const luSansStore = <F extends z.ZodType>(flow: F) => flow.superRefine((v, ctx) => {
+  const embranchement = kindDEmbranchement(v as Flow<unknown, unknown, unknown>, 'conditionnel');
+  if (embranchement) ctx.addIssue({ code: 'custom', message: refusDuNoeudInteractif(embranchement) });
+});
+
 /**
  * NŒUD `test` d'un Flow (`Flow<E>`, `engine/flowCore.ts`) — jet ALÉATOIRE interactif dont l'issue
  * choisit la branche `reussite` ou `echec`. Le nœud ne dépend PAS du type de la feuille `effet` de ses
@@ -4669,8 +4704,7 @@ function noeudDeTest<T extends z.ZodType, B extends z.ZodType>(test: T, branche:
         message: lecture === 'plat'
           ? 'branche d’ÉCHEC à EMBRANCHEMENT (« ' + embranchement + ' ») : ce nœud est lu par extraction PLATE '
             + '(spellOps), qui appliquerait les ops des DEUX côtés. La branche d’échec ne porte que des feuilles « effet ».'
-          : 'branche d’ÉCHEC à nœud interactif (« ' + embranchement + ' ») : ce nœud est lu par flattenFlow, sans store, '
-            + 'qui lève sur un Test ou un choix. La branche d’échec ne porte que des « si », « sequence » et « effet ».',
+          : 'branche d’ÉCHEC à ' + refusDuNoeudInteractif(embranchement),
       });
     }
   });
@@ -5387,6 +5421,7 @@ function unionDesOps<D extends Readonly<Record<string, z.ZodType>>, R extends Re
     if (res.success) {
       const sansDuree = regimes[DUREE_DE_LA_SOURCE] === 'admis' ? undefined : refusSansDuree(v);
       if (sansDuree) ctx.addIssue({ code: 'custom', message: sansDuree });
+      if (regimes[MALADIE_DU_SYMPTOME] !== 'admis' && attendSaMaladie(v)) ctx.addIssue({ code: 'custom', path: ['disease'], message: 'GameOp « contractDisease » : hors du symptôme d’une maladie, l’op nomme la maladie qu’elle prolonge.' });
       if (estObjet(v) && v.op === 'rollTable' && estObjet(v.table)) for (const { path, message } of tablesJouees.safeParse(v).error?.issues ?? []) ctx.addIssue({ code: 'custom', path, message });
       return res.data as SortieDesOps<D, R>;
     }
@@ -5813,7 +5848,7 @@ export function mecaniqueDe(regimes: Regimes): FamilleMecanique {
   const entrees = (Object.entries(regimes) as [string, RegimeDePorteur | 'admis' | undefined][])
     .filter(([, r]) => r !== undefined && r !== 'specSeule')
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
-  const declares: readonly string[] = [...CHAMPS_A_CHOIX, ...CHAMPS_RESERVES, ...CONDITIONS_RESERVEES.map((k) => `condition.${k}`), 'formule', ...CLASSES_RESTREINTES, SUSPENSIONS_PASSIVES, VOIES_DU_TEST, JETEUR_DU_TEST, PAR_ADVERSAIRE_ENGAGE, TEMOINS_DE_L_EVENEMENT, DUREE_DE_LA_SOURCE];
+  const declares: readonly string[] = [...CHAMPS_A_CHOIX, ...CHAMPS_RESERVES, ...CONDITIONS_RESERVEES.map((k) => `condition.${k}`), 'formule', ...CLASSES_RESTREINTES, SUSPENSIONS_PASSIVES, VOIES_DU_TEST, JETEUR_DU_TEST, PAR_ADVERSAIRE_ENGAGE, TEMOINS_DE_L_EVENEMENT, DUREE_DE_LA_SOURCE, MALADIE_DU_SYMPTOME];
   for (const [champ] of entrees) {
     if (!declares.includes(champ)) {
       throw new Error(`mecaniqueDe : « ${champ} » n'est aucun régime déclaré (${declares.join(', ')}).`);
@@ -5930,12 +5965,14 @@ export const autourDuLanceurSchema = structureDuDomaine(nommerChamps(z.strictObj
   siPersonne: { label: 'opérations sur le lanceur si personne n’est à portée' },
 }), { raison: 'l’aire d’une rangée de contrecoup : seul le def des tables d’Incantation Imparfaite la compose', ticket: 7377 });
 export const flowSchema: z.ZodType<FlowAuteur> = FERMEE.flow;
+/** Le Flow que joue le symptôme d'une maladie : son `contractDisease` sans maladie vise la sienne (régime `maladieDuSymptome`). */
+export const flowDuSymptomeSchema: z.ZodType<FlowAuteur> = mecaniqueDe({ maladieDuSymptome: 'admis' }).flow;
 /** La perte d'une Localisation par une maladie : Test quotidien, conséquences à la Localisation et à la perte, symptômes de la
  *  Localisation. LDB 20 l.176 ; CRB 039 l.179-181 */
 export const perteLocaliseeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   test: noeudTestFixe(flowSchema, { echecSeulServi: 'plat' }),
-  aLaLocalisation: flowSchema.optional(),
-  aLaPerte: flowSchema,
+  aLaLocalisation: luSansStore(flowDuSymptomeSchema).optional(),
+  aLaPerte: luSansStore(flowDuSymptomeSchema),
   symptomesDeLaLocalisation: z.array(structureDuDomaine(nommerChamps(z.strictObject({
     symptomId: idDe('symptome'),
     jusquALaPerte: z.literal(true).optional(),

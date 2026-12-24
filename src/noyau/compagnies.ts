@@ -305,6 +305,10 @@ export function placeDuHeros(s: EtatDesPlaces, id: string): PlaceDuHeros | undef
   return detenu && { ou: 'geole', compagnie: detenu.compagnie, heros: detenu.heros };
 }
 
+/** La place du porteur `id` : celle du héros (`placeDuHeros`), ou, pour une possession, celle de son propriétaire. LDB 75 l.11 ; #7726 */
+export const placeDuPorteur = (s: EtatDesPlaces & Pick<Jeu, 'possessions'>, id: string): PlaceDuHeros | undefined =>
+  placeDuHeros(s, s.possessions.find((p) => p.uid === id)?.ownerId ?? id);
+
 /** Les Hommes de main du héros `patron` : les héros placés (`herosPlaces`) dont il est le patron.
  *  LDB 75 l.11, CRB 101 l.17 */
 export const hommesDeMainDe = (s: EtatDesPlaces, patron: string): Combatant[] => herosPlaces(s).filter((h) => h.patron === patron);
@@ -339,19 +343,36 @@ export function compagnieDeLaPossession(s: EtatDesCompagniesEtPlaces, p: Possess
   return place && compagnieDeLaPlace(s, place);
 }
 
+/** L'hôte intact sur lequel `p` est embarquée. */
+export function hoteDe(p: Possession, s: Pick<Jeu, 'possessions'>): Possession | undefined {
+  const l = p.location;
+  return l.kind === 'embarquee' ? s.possessions.find((h) => h.uid === l.hostUid && !h.destroyed) : undefined;
+}
+
+/** La possession dont le lieu est celui de `p`, intacte : elle-même, ou le premier hôte (`hoteDe`) qui n'est pas embarqué ;
+ *  `undefined` : détruite, ou à bord de rien. #6144 */
+export function possessionQuiPorte(s: Pick<Jeu, 'possessions'>, p: Possession): Possession | undefined {
+  const vus = new Set<string>();
+  let porteuse: Possession | undefined = p.destroyed ? undefined : p;
+  while (porteuse?.location.kind === 'embarquee' && !vus.has(porteuse.uid)) {
+    vus.add(porteuse.uid);
+    porteuse = hoteDe(porteuse, s);
+  }
+  return porteuse?.location.kind === 'embarquee' ? undefined : porteuse;
+}
+
 /** La possession `p`, intacte, est-elle là où est la compagnie `compagnie`, par défaut celle du groupe ? Avec elle
  *  (`compagnieDeLaPossession`), à sa position, ou embarquée sur un hôte qui l'est lui-même. Verdict UNIQUE de la présence
  *  d'une possession auprès d'une compagnie : gestes de possession (`refusDAcces`) et bêtes hors rencontre
  *  (`betesHorsRencontre`). #6144 ; MyEdO/game#7127 */
 export function possessionLaOuEstLeGroupe(
-  s: EtatDesCompagniesEtPlaces & Pick<Jeu, 'possessions'>, p: Possession, compagnie: IdDeCompagnie = s.compagnieDuGroupe, vus: ReadonlySet<string> = new Set(),
+  s: EtatDesCompagniesEtPlaces & Pick<Jeu, 'possessions'>, p: Possession, compagnie: IdDeCompagnie = s.compagnieDuGroupe,
 ): boolean {
-  if (p.destroyed || vus.has(p.uid)) return false;
-  const l = p.location;
-  if (l.kind === 'avec-son-proprietaire') return compagnieDeLaPossession(s, p) === compagnie;
-  if (l.kind === 'au-lieu') return l.ref.lieu === compagnieParId(s, compagnie)?.position?.lieu;
-  const hote = s.possessions.find((h) => h.uid === l.hostUid);
-  return !!hote && possessionLaOuEstLeGroupe(s, hote, compagnie, new Set([...vus, p.uid]));
+  const porteuse = possessionQuiPorte(s, p);
+  if (!porteuse) return false;
+  return porteuse.location.kind === 'au-lieu'
+    ? porteuse.location.ref.lieu === compagnieParId(s, compagnie)?.position?.lieu
+    : compagnieDeLaPossession(s, porteuse) === compagnie;
 }
 
 /** La faction dont `c` est membre : celle de la compagnie de sa place pour un héros placé (`placeDuHeros`), sinon la
@@ -417,7 +438,7 @@ export const estUnLieuDeSaFaction = (s: Pick<Jeu, 'worldMap' | 'tenants' | 'atti
  *  tenue (`compagnieDeTenue`) du héros `id` ou du propriétaire de la possession `id`. MyEdO/game#5214 ; MyEdO/game#7015 */
 export function compagnieTenante(s: EtatDesCompagniesEtPlaces & Pick<Jeu, 'possessions'>, id: string): Compagnie | undefined {
   const tenante = (c: Compagnie | undefined) => (c?.pilotage ? c : undefined);
-  const place = placeDuHeros(s, s.possessions.find((p) => p.uid === id)?.ownerId ?? id);
+  const place = placeDuPorteur(s, id);
   return tenante(compagnieParId(s, id)) ?? (place && tenante(compagnieParId(s, compagnieDeTenue(s, place))));
 }
 

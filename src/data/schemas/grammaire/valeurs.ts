@@ -1585,6 +1585,12 @@ export const moneyPartialSchema = nommerChamps(z.strictObject({ gold: z.number()
 /** `DiceSpec` (`src/engine/dice.ts`) — jet `{n, sides, fois?, plus?}`, partagé par `Formula.dice` et `details`. */
 export const diceSpecSchema = nommerChamps(z.strictObject({ n: z.number(), sides: z.number(), fois: z.number().positive().optional(), plus: z.number().optional() }), { n: { label: "nombre" }, sides: { label: "faces" }, fois: { label: "multiplicateur" }, plus: { label: "ajout" } });
 
+/** Délai d'une maladie, en dés et unité : son Incubation, sa Durée, ce qui la prolonge. LDB 20 l.10-14 ; EDOC 08 l.122 */
+export const delaiDeMaladieSchema = nommerChamps(z.strictObject({
+  dice: diceSpecSchema,
+  unit: enumNomme({ weeks: 'Semaines', days: 'Jours', hours: 'Heures', minutes: 'Minutes' }),
+}), { dice: { label: 'dés' }, unit: { label: 'unité' } });
+
 /** Dé de TIRAGE d'une table à fourchettes (`die`) ou d'une quantité (`CountSpec.roll`) : le `DiceSpec` restreint
  *  à NdM, N et M entiers de 1. UNE déclaration pour la fabrique (`options.deDeTirage`, `grammaire/document.ts`),
  *  les tables de `arcane-phenomena.json`, les porteurs de N tables (

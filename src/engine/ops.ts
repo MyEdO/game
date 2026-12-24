@@ -1826,7 +1826,7 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
     case 'abregerLaFracture': return fractureAAbreger(c, cat) ? null : { op: 'abregerLaFracture' };
     case 'reduceDiseaseDays': {
       const opts = { disease: o.disease?.id, once: o.oncePerDisease };
-      const dz = maladieABenir(c, opts, cat);
+      const dz = maladieABenir(c, opts);
       if (!dz) return { op: 'reduceDiseaseDays', ...(opts.disease ? { ciblee: true } : {}), ...(opts.once ? { benie: true } : {}) };
       const raccourcit = dz.minutesLeft > MINUTES_PER_DAY && (!!o.dice || comptePositif(o.days ?? 1, o.daysPerSL, ctx));
       return o.oncePerDisease || raccourcit ? null : { genre: 'dureeDeMaladie', cible: c.id, camp: campOf(c), id: dz.id, valeur: 0 };
@@ -2621,7 +2621,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // LDB 41 l.84 ; MSRC 04 l.186, l.241
         const declares = desDeclaresDe(o, target, ctx);
         const days = (declares.length ? lecteurDe(iOp, declares)('jours') : (o.days ?? 1)) + slBonus(ctx, o.daysPerSL);
-        absorber(blessDiseaseDuration(target, maladieABenir(target, { disease: o.disease?.id, once: o.oncePerDisease }, cat)!, days, o.oncePerDisease));
+        absorber(blessDiseaseDuration(target, maladieABenir(target, { disease: o.disease?.id, once: o.oncePerDisease })!, days, o.oncePerDisease));
         break;
       }
       case 'convalescenceAbregee': {
@@ -2657,9 +2657,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'contractDisease': {
-        // LDB 20 l.27 ; EDOC 08 l.92, l.122
-        if (malSansPrise()) { sortie.push(entreeSansObjet(target, { op: 'contractDisease', maladie: o.disease.id, cause: 'immunise' })); break; }
-        absorber(contractDiseaseOnce(target, o.disease.id, garanti(ctx.onTempsDeMaladie, o.disease.id, 'ouvreur du temps de la maladie (`OpsCtx.onTempsDeMaladie`)'), { ...(o.incubation ? { incubation: o.incubation } : {}), ...(o.contraction === false ? { contraction: false } : {}) }, cat));
+        const { id } = garanti(o.disease, o.op, 'maladie nommée');
+        if (malSansPrise()) { sortie.push(entreeSansObjet(target, { op: 'contractDisease', maladie: id, cause: 'immunise' })); break; }
+        absorber(contractDiseaseOnce(target, id, garanti(ctx.onTempsDeMaladie, id, 'ouvreur du temps de la maladie (`OpsCtx.onTempsDeMaladie`)'), o, cat));
         break;
       }
       case 'kill': {

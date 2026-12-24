@@ -11015,10 +11015,26 @@
       "silver": 8,
       "brass": 0
     },
+    "maison": "Le livre ne nomme pas la lame du « rasage de la tête » (MSR 08 l.70) : usage posé sur le Couteau, outil à lame (LDB 67 l.30) de la même table que le Peigne (l.46).",
     "source": {
       "book": "livre-de-base",
       "page": 303
-    }
+    },
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "cureDisease",
+            "disease": {
+              "id": "poux"
+            }
+          }
+        ]
+      }
+    },
+    "reutilisable": true
   },
   {
     "id": "cure-oreille",
@@ -11572,6 +11588,48 @@
       }
     },
     "reutilisable": true
+  },
+  {
+    "id": "savon",
+    "type": "trappings",
+    "label": "Pain de savon",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "outils-et-necessaires"
+    },
+    "enc": 0,
+    "availability": "commune",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 0,
+      "brass": 8
+    },
+    "maison": "Valeur unitaire sur le marché de la table des Produits alchimiques, sans Encombrement ni Disponibilité (VDM 03 l.695) : Encombrement 0 et Disponibilité Commune posés sur le repère Peigne (LDB 67 l.46) ; tenu pour le « savon de soude caustique » de MSR 08 l.70, un pain par traitement.",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 51,
+      "note": "VDM 03 l.695"
+    },
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "cureDisease",
+            "disease": {
+              "id": "poux"
+            }
+          }
+        ]
+      }
+    }
   },
   {
     "id": "pelle",
@@ -33146,8 +33204,7 @@
                     "op": "contractDisease",
                     "disease": {
                       "id": "courante-galopante"
-                    },
-                    "incubation": "raw"
+                    }
                   }
                 ]
               }

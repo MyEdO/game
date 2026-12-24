@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { contractDisease, declareDisease, poserLeTemps, sujetDeContraction } from '../engine/disease';
+import { enJours } from '../engine/maladie.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyOps } from '../engine/ops';
 import { MINUTES_PER_DAY } from '../engine/clock';
@@ -46,7 +47,7 @@ let banc: Banc;
 const get = () => banc.getState();
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CATALOGUE, etat: { party: [heros('h1'), heros('h2')] } }); });
 
-const infliger = (c: Combatant) => applyOps(c, [{ op: 'contractDisease', disease: { id: MALADIE }, incubation: 'raw' }], {
+const infliger = (c: Combatant) => applyOps(c, [{ op: 'contractDisease', disease: { id: MALADIE } }], {
   auteurId: null, idNeuf: idsDeTest, catalogue: CATALOGUE, ...crochetDeMaladie(banc.getState, banc.setState),
 });
 const maladieDe = (id: string) => membreParId(get(), id)!.diseases?.[0];
@@ -124,7 +125,7 @@ describe('le temps que la maladie attend', () => {
 
   it('un saut de six jours : la phase neuve attend son dé, puis vit les jours restants et leurs Tests quotidiens', () => {
     const h = membreParId(get(), 'h1')!;
-    h.diseases = [contractDisease(PHASEE, { incubation: 0, duration: 2 }, CATALOGUE)!];
+    h.diseases = [contractDisease(PHASEE, { incubation: 'instant', duration: enJours(2) }, CATALOGUE)!];
     get().avancerLeTemps(6 * MINUTES_PER_DAY);
     const jouees = draineEtapes(get, 80, (e) => (e.meta?.tempsDe === 'duree' ? 7 : 1));
     expect(jouees.filter((e) => e.kind === 'temps-de-maladie').map((e) => e.meta?.tempsDe)).toEqual(['duree']);
@@ -136,7 +137,7 @@ describe('le temps que la maladie attend', () => {
 
   it('un dé qui tombe sous les jours déjà attendus mène la maladie à sa fin', () => {
     const h = membreParId(get(), 'h1')!;
-    h.diseases = [contractDisease(PHASEE, { incubation: 0, duration: 2 }, CATALOGUE)!];
+    h.diseases = [contractDisease(PHASEE, { incubation: 'instant', duration: enJours(2) }, CATALOGUE)!];
     get().avancerLeTemps(6 * MINUTES_PER_DAY);
     const jouees = draineEtapes(get, 80, () => 1);
     expect(jouees.filter((e) => e.kind === 'maladie-test-quotidien').flatMap((e) => e.participants ?? []).length, 'aucun Test au-delà de la Durée tombée').toBe(3);

@@ -1,25 +1,25 @@
 /**
- * Le DÉLAI d'une maladie : dés et unité de son Incubation, de sa Durée et de sa prolongation à la ré-exposition ; la Durée
- * admet aussi « jusqu'au traitement » ; l'épreuve qu'elle tire au dé. LDB 20 l.10-14 ; MSR 08 l.74 ; EDOC 08 l.122.
+ * La Durée d'une maladie, délai (`delaiDeMaladieSchema`) ou « jusqu'au traitement » ; ses phases ; l'épreuve qu'elle tire au
+ * dé ; l'incision d'un symptôme. LDB 20 l.13 ; MSR 08 l.74 ; Lustria 79 l.17-19, l.111-126 ; CRB 039 l.153.
  *
  * Structure du domaine (`structureDuDomaine`) : le document des maladies seul la compose.
  */
 import { z } from 'zod';
 import { metaDesChamps, nommerChamps, nommerNoeud } from './meta';
-import { critTableSchema, diceSpecSchema, difficultySchema, ecartsDuDeDeLaTable, enumNomme, plageEntiereSchema, symptomSeveritySchema } from './valeurs';
+import {
+  delaiDeMaladieSchema,
+  ecartsDuDeDeLaTable,
+  enumNomme,
+  plageEntiereSchema,
+  critTableSchema,
+  difficultySchema,
+  symptomSeveritySchema,
+} from './valeurs';
 import { tableTiree } from './document';
 import { idDe, ref, refs } from './ref';
 import { executeesDe, hasConditionSchema, porteurDeTestFixe, testFixeSchema } from './mecanique';
 import { estOpDuCycleCertain } from '../../../engine/opsDuCycleCertain';
 import { structureDuDomaine } from './interne/domaine';
-
-/** Délai d'une maladie, en dés et unité. LDB 20 l.10-14 */
-export const delaiDeMaladieSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  dice: diceSpecSchema,
-  unit: enumNomme({ weeks: 'Semaines', days: 'Jours', hours: 'Heures', minutes: 'Minutes' }),
-}), { dice: { label: 'dés' }, unit: { label: 'unité' } }), {
-  raison: 'le délai d’une maladie, que seul le document des maladies compose', ticket: 6280,
-});
 
 /** Durée d'une maladie : un délai, ou jusqu'à son traitement. MSR 08 l.74 ; LDB 20 l.13 */
 export const dureeDeMaladieSchema = z.union([

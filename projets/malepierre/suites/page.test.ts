@@ -752,8 +752,8 @@ it('le journal d’une bande reprise garde la date de chaque jour (MyEdO/game#71
   o.partie.fermer();
 });
 
-/** De quoi tuer chaque membre du groupe, tous ses Points de Destin dépensés. */
-const MORT_DU_GROUPE = { type: 'ops' as const, on: 'groupe' as const, ops: Array.from({ length: 6 }, () => ({ op: 'kill' as const })) };
+/** De quoi tuer chaque membre du groupe, à bout de Points de Destin. LDB 17 l.29-32 */
+const MORT_DU_GROUPE = { type: 'ops' as const, on: 'groupe' as const, ops: [{ op: 'kill' as const }] };
 
 describe('la bande anéantie hors combat (MyEdO/game#7160)', () => {
   it('la bannière « Le groupe a péri » tient l’écran ; « Retour au menu » rend l’écran titre, la sauvegarde reste celle d’avant la mort', () => {

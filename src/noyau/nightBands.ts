@@ -63,6 +63,12 @@ function bandEntry(step: CascadeStep): string {
   return [m.diseaseName ?? origine, m.symptomId, m.kind, m.wave].map((v) => (v === undefined ? '' : String(v))).join('|');
 }
 
+/** Les étapes dont l'issue tient une maladie, ou la fin d'un symptôme, en suspens : elles se jouent même au porteur qui attend
+ *  le choix de son Destin (`attendSonDestin`), que son choix fasse vivre ou non. LDB 20 l.12-14, l.200 ; LDB 17 l.29-32 */
+export const ISSUES_DUES: ReadonlySet<string> = new Set([
+  'temps-de-maladie', 'epreuve-de-maladie', 'maladie-persistance', 'maladie-fin-de-duree', 'maladie-epreuve-tiree', 'maladie-fin-de-symptome',
+]);
+
 /** CLÉ de bande d'une étape de nuit : (`kind`, entrée de règle, JOUR). */
 export function nightBandKey(step: CascadeStep): string {
   return `${step.kind}|${bandEntry(step)}|${step.meta?.day ?? ''}`;
@@ -170,7 +176,7 @@ export function bandeDeNuit(rowFn: NightRowApplier, bandFn?: NightBandApplier): 
     const insert: BuiltCascadeStep[] = [];
     for (const row of step.participants) {
       const hero = porteurParId(get(), row.id);
-      if (!hero || !row.result || attendSonDestin(get(), hero)) { row.outcome = []; continue; }
+      if (!hero || !row.result || (attendSonDestin(get(), hero) && !ISSUES_DUES.has(step.kind))) { row.outcome = []; continue; }
       const out = rowFn(get, set, step, row, hero, ctx);
       const lines = denouerLaRangee(row, out?.applique ?? []);
       if (!out?.dejaDites) for (const l of lines) get().ecrireAuJournal(l.entree, row.id);

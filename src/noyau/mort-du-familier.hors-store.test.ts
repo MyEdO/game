@@ -11,6 +11,7 @@ import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { COND, poserLEtat } from '../engine/conditions';
 import { desDuTest } from '../engine/dice.testkit';
 import { contractDisease } from '../engine/disease';
+import { enJours } from '../engine/maladie.testkit';
 import { cleDeDe } from '../engine/faitsDOp';
 import { constaterDeces } from '../engine/fortune';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
@@ -216,7 +217,7 @@ describe('la cause de la mort (ADE3 70 l.49)', () => {
   it.each([['la bête', 'pos-a'], ['le maître', 'maitre']] as const)('%s meurt de maladie : le Test de Calme reste dû à l’autre, sans Trauma', (_cas, qui) => {
     const maitre = heros('Maître', 1);
     maitre.fate = 0;
-    const maladie = contractDisease('infection-du-sang', { incubation: 0, duration: 30 }, cat())!;
+    const maladie = contractDisease('infection-du-sang', { incubation: 'instant', duration: enJours(30) }, cat())!;
     const parLaBete = qui === 'pos-a';
     if (!parLaBete) maitre.diseases = [maladie];
     poser(maitre, sansDestin(familier(maitre.id), parLaBete ? { diseases: [maladie] } : {}));

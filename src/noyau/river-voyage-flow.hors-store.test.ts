@@ -70,6 +70,7 @@ import { setClotureDeCascade } from './cascade';
 import { dispatchCascadeDone } from './combatSlice';
 import { jeuBranche } from './branchement';
 import { contractDisease } from '../engine/disease';
+import { enJours } from '../engine/maladie.testkit';
 import { aucunDe, deFixe, deMin, desEnSuite } from '../engine/dice.testkit';
 import { garanti } from '../lib/garanti';
 import type { Possession } from '../engine/possession';
@@ -1677,7 +1678,7 @@ describe('chronique fluviale (#4574) : chaque jour clos pousse son `TravelRecapD
    *  clôture injectée (journée jouée d'un trait) et par la validation d'étape (fenêtre, `advanceCascade`). */
   function descendre(km: number, cadence: 'commande' | 'jourParJour', contagieux: boolean, trace: Partial<MapRouteTrace>) {
     launch(false, km, trace);
-    if (contagieux) set({ party: get().party.map((h, k) => (k === 0 ? { ...h, diseases: [contractDisease('verole-urticante', { incubation: 0, duration: 5 })!] } : h)) });
+    if (contagieux) set({ party: get().party.map((h, k) => (k === 0 ? { ...h, diseases: [contractDisease('verole-urticante', { incubation: 'instant', duration: enJours(5) })!] } : h)) });
     get().ecrireAuJournal(Array.from({ length: 45 }, (_, i) => entreeDeNarration(fixtureText(`ligne antérieure ${i}`))));
     const clos: PendingCascade[] = [];
     const vents: { vent: { force: string; direction: string }; pourcentageDuVent: number; derive: boolean }[] = [];

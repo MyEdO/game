@@ -4,6 +4,7 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { contractDisease } from '../engine/disease';
+import { enJours } from '../engine/maladie.testkit';
 import { deFixe } from '../engine/dice.testkit';
 import { nomDe } from '../engine/nom';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
@@ -41,7 +42,7 @@ it.each([
   const banc = ouvrirLeBanc();
   const { setState: set } = banc;
   const get: typeof banc.getState = () => ({ ...banc.getState(), catalogue });
-  const dz = contractDisease(maladie, { incubation: 0, duration: 1 }, catalogue)!;
+  const dz = contractDisease(maladie, { incubation: 'instant', duration: enJours(1) }, catalogue)!;
   const source = combattantDeTest({ id: 'source', kind: 'heros', diseases: [dz] });
   const temoin = combattantDeTest({ id: 'temoin', kind: 'heros', characteristics: { endurance: 40, intelligence: 53 } });
   set({ party: [source, temoin], mode: 'exploration' });

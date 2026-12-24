@@ -408,7 +408,6 @@ import { resetFields } from './stateFields';
 import { touchActors } from './combatOrParty';
 import {
   apresLeReport,
-  autresDuLien,
   capDuGroupe,
   acteursEnJeu,
   actorIn,
@@ -416,6 +415,7 @@ import {
   inBattleId,
   porteurOuQuIlSoit,
   porteurParId,
+  betesHorsRencontre,
 } from './monde/combatants';
 import { poserDansBarre } from './dispositionConsole';
 import { garnituresDe } from './emplacementsRapides';
@@ -572,9 +572,9 @@ function refusDIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur: Comba
 }
 
 /** La cible hors combat de `spell` : le héros `cibleId` ou le lanceur, lui par défaut ; pour un Sort qui vise une bête du lanceur,
- *  la bête `cibleId`, la première admise par défaut (`viseSaBete`). VDM 02 l.336 */
+ *  celle qui est auprès du groupe (`betesHorsRencontre`) d'id `cibleId`, la première admise par défaut (`viseSaBete`). VDM 02 l.336 */
 function cibleHorsCombat(s: Jeu & Partial<CatalogueDeLaPartie>, lanceur: Combatant, spell: SpellData, cibleId: string | undefined): Combatant | undefined {
-  const vivants = spell.target?.kind === 'bete' ? [...autresDuLien(s, lanceur).filter((b) => viseSaBete(s, lanceur, spell, b)), ...s.party, lanceur] : [...s.party, lanceur];
+  const vivants = spell.target?.kind === 'bete' ? [...betesHorsRencontre(s).filter((b) => viseSaBete(s, lanceur, spell, b)), ...s.party, lanceur] : [...s.party, lanceur];
   if (cibleId !== undefined) return vivants.find((c) => c.id === cibleId);
   return spell.target?.kind === 'bete' ? vivants.find((c) => viseSaBete(s, lanceur, spell, c)) ?? lanceur : lanceur;
 }

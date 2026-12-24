@@ -1,4 +1,4 @@
-import { auxDes, maladieAuxDes } from '../engine/maladie.testkit';
+import { auxDes, maladieAuxDes, tickDisease } from '../engine/maladie.testkit';
 /**
  * TOUS les nœuds Flow `kind:'test'` de la base app-owned (`src/data/*.json`), scannés sur la DONNÉE
  * RÉELLE — jamais une liste recopiée, jamais un cardinal écrit à la main.
@@ -15,7 +15,7 @@ import { auxDes, maladieAuxDes } from '../engine/maladie.testkit';
  *
  * La PORTE MALADIE (`rendreMalade` → `nuitDuMalade`) y vit aussi : un nœud de cycle (`onTick.test` d'un
  * symptôme, `dailyTest.test` d'une maladie) se joue par l'ENTRETIEN réel de la nuit (étape `maladie-test-quotidien`,
- * `engine/disease.ts` `tickDisease` → applier de `noyau/restFlow.ts`), jamais par `routeTriggeredTest`.
+ * `engine/disease.ts` `journeeDesMaladies` → applier de `noyau/restFlow.ts`), jamais par `routeTriggeredTest`.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -25,7 +25,6 @@ import { fileURLToPath } from 'node:url';
 import { listerDossier } from '../../scripts/guards/lib/lister.mjs';
 import { createHero } from '../engine/character';
 import type { Combatant, EffectSource, EffectSourceKind } from '../engine/types';
-import { tickDisease } from '../engine/disease';
 import { dayIndex, dureeEnJours, MINUTES_PER_DAY } from '../engine/clock';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { isFlowNode, lierLesTirages, tiragesDuFlow, type FlowTest } from '../engine/flowCore';
@@ -177,10 +176,11 @@ export function porteDeMaladie(n: Noeud): { maladie: string; symptomId: string; 
 export function rendreMalade(c: Combatant, n: Noeud): Combatant {
   const porte = porteDeMaladie(n);
   if (!porte) throw new Error(`${n.fichier} ${n.entryId}${n.chemin} : pas un nœud de maladie`);
-  const dz = maladieAuxDes(porte.maladie, battleRng(), { incubation: 0 });
+  const dz = maladieAuxDes(porte.maladie, battleRng(), { incubation: 'instant' });
   if (!dz) throw new Error(`maladie « ${porte.maladie} » inconnue de la base`);
   const h: Combatant = { ...structuredClone(c), diseases: [...(c.diseases ?? []), dz] };
   for (let j = 0; j < porte.jours; j++) tickDisease(h, MINUTES_PER_DAY, auxDes(battleRng()), () => {});
+  delete dz.vecueJusqua;
   return h;
 }
 

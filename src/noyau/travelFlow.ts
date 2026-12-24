@@ -30,9 +30,8 @@ import { buildAuthorPerilSteps } from './authorPerils';
 import { preparerLEntretienQuotidien } from './horloge';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
 import { etapesDeContagion } from './contagion';
-import { calculerLesTestsDExposition, cleDeMaladieDeVoyage, incubationPendantLeVoyage } from './expositionAMaladie';
+import { calculerLesTestsDExposition, cleDeMaladieDeVoyage, groupeAuMemeLieu, incubationPendantLeVoyage } from './expositionAMaladie';
 import { premiereVoie, procedureDeLaVoie } from '../engine/coque';
-import { porteursABord, porteursDesBetes } from './shipCrew';
 
 /** Id du protocole de reprise TERRESTRE (effets DIFFÉRÉS dans `travelPlan.land.interrupt`). */
 const LAND_PERIL_INTERRUPT = 'travel-land';
@@ -143,7 +142,11 @@ import {
   voyageursDuMeta,
   type TrajetDEtape,
 } from './voyageursDuTrajet';
-import { WORLD_STEP_OWNER, type CascadeStep, type Cloture, type PendingCascade, type Suite } from './pendings';
+import type { CascadeStep, PendingCascade } from './pendings';
+import {
+  type Cloture,
+  type Suite,
+} from './pendings';
 import { type RecapLine, recapDe } from './recapLine';
 import { phaseOfKind } from './recapLine';
 import {
@@ -1329,12 +1332,8 @@ function phaseDeTrajet(phaseDuTrajet: 'rounds' | 'horloge' | 'jour' | 'reprise',
 }
 
 function avancerAvecExposition(get: Get, set: Set, duree: number, trajet: Trajet): BuiltCascadeStep[] {
-  const { travelPlan, vessel } = get();
-  const equipage = (trajet === 'fleuve' || trajet === 'air') && estLeNavireDeCampagne(travelPlan?.vehicle, vessel);
-  const voyageurs = trajet === 'naufrage' ? [] : [
-    ...porteursABord(get, set).filter(({ id }) => equipage || id !== WORLD_STEP_OWNER), ...porteursDesBetes(get, set),
-  ];
-  const dus = trajet === 'naufrage' ? [] : calculerLesTestsDExposition(get, set, duree, [voyageurs], incubationPendantLeVoyage(get));
+  const voyageurs = trajet === 'naufrage' ? [] : [groupeAuMemeLieu(get, set)];
+  const dus = calculerLesTestsDExposition(get, set, duree, voyageurs, incubationPendantLeVoyage(get));
   get().avancerLHorloge(duree);
   return etapesDeContagion(get, set, dus);
 }
@@ -1364,6 +1363,7 @@ export function declareArrivalDiseases(get: Get, set: Set, voyageurs: VoyageursD
     for (const dz of h.diseases ?? []) {
       if (dz.phase !== 'incubation' || avant.has(cleDeMaladieDeVoyage(h.id, dz.id))) continue;
       lines.push(...declareDisease(h, dz));
+      dz.vecueJusqua = get().gameTime;
     }
   }
   if (lines.length) set(touchActors(get()));

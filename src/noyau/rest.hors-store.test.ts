@@ -1,4 +1,4 @@
-import { auxDes } from '../engine/maladie.testkit';
+import { enJours, auxDes, vivreUnJour } from '../engine/maladie.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -13,7 +13,10 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { nomDe, poserLeNommeur } from '../engine/nom';
 import { fixtureText } from '../i18n/fixtureText';
 import { itemFromTrappingById } from '../engine/items';
-import { applyRecoveryDay, dailyDiseaseUpkeep, nuitDuDormeur } from '../engine/rest';
+import {
+  applyRecoveryDay,
+  nuitDuDormeur,
+} from '../engine/rest';
 import { dechirureFractureFicheId, avecSequelles } from '../engine/trauma';
 import { traumaAuxDes, type Convalescence } from '../engine/trauma.testkit';
 import type { HitLocation } from '../engine/types';
@@ -151,8 +154,8 @@ describe('applyRecoveryDay — repos d’une nuit (LDB 16 l.92 / 18 l.380 / 21 l
 
   it('maladie : l’incubation se déclare à l’entretien quotidien et le malaise impose un Exténué « collant » (LDB 20 l.188)', () => {
     // Infection Mineure : incubation 1 j, durée 5 j. E 40 → blessé Accessible (cible 60) réussi avec d100=10.
-    const c = hero({ wounds: blessuresDeBase(12), diseases: [contractDisease('infection-mineure', { incubation: 1, duration: 5 })!] });
-    dailyDiseaseUpkeep(c, auxDes(deFixe(10)), () => {}); // jour 1 (cascade #T3) → symptômes déclarés → +1 Exténué (malaise)
+    const c = hero({ wounds: blessuresDeBase(12), diseases: [contractDisease('infection-mineure', { incubation: enJours(1), duration: enJours(5) })!] });
+    vivreUnJour(c, auxDes(deFixe(10)), () => {}); // jour 1 (cascade #T3) → symptômes déclarés → +1 Exténué (malaise)
     expect(c.diseases![0].phase).toBe('active');
     expect(stacks(c, 'extenue')).toBe(1);
     dormir(c, null); // la nuit de sommeil ne dissipe PAS l'Exténué du malaise
@@ -160,16 +163,16 @@ describe('applyRecoveryDay — repos d’une nuit (LDB 16 l.92 / 18 l.380 / 21 l
   });
 
   it('maladie : les soins d’un soignant raccourcissent la durée (LDB 09 l.265)', () => {
-    const cared = hero({ wounds: blessuresDeBase(12), diseases: [contractDisease('infection-mineure', { incubation: 0, duration: 6 })!] });
-    const alone = hero({ wounds: blessuresDeBase(12), diseases: [contractDisease('infection-mineure', { incubation: 0, duration: 6 })!] });
-    dailyDiseaseUpkeep(cared, auxDes(deFixe(10)), () => {}, true);  // soigné : tick naturel −1 + soins −1
-    dailyDiseaseUpkeep(alone, auxDes(deFixe(10)), () => {}, false); // seul : tick naturel −1
+    const cared = hero({ wounds: blessuresDeBase(12), diseases: [contractDisease('infection-mineure', { incubation: 'instant', duration: enJours(6) })!] });
+    const alone = hero({ wounds: blessuresDeBase(12), diseases: [contractDisease('infection-mineure', { incubation: 'instant', duration: enJours(6) })!] });
+    vivreUnJour(cared, auxDes(deFixe(10)), () => {}, true);  // soigné : tick naturel −1 + soins −1
+    vivreUnJour(alone, auxDes(deFixe(10)), () => {}, false); // seul : tick naturel −1
     expect(cared.diseases![0].minutesLeft).toBe(alone.diseases![0].minutesLeft - MINUTES_PER_DAY);
   });
 
   it('maladie : le jour où elle se déclare, sa Durée n’a pas couru et les soins ne l’abrègent pas (LDB 09 l.265)', () => {
-    const c = hero({ wounds: blessuresDeBase(12), diseases: [contractDisease('infection-mineure', { incubation: 1, duration: 6 })!] });
-    dailyDiseaseUpkeep(c, auxDes(deFixe(10)), () => {}, true);
+    const c = hero({ wounds: blessuresDeBase(12), diseases: [contractDisease('infection-mineure', { incubation: enJours(1), duration: enJours(6) })!] });
+    vivreUnJour(c, auxDes(deFixe(10)), () => {}, true);
     expect(c.diseases![0].phase).toBe('active');
     expect(c.diseases![0].minutesLeft).toBe(6 * MINUTES_PER_DAY);
   });
@@ -183,7 +186,7 @@ describe('applyRecoveryDay — repos d’une nuit (LDB 16 l.92 / 18 l.380 / 21 l
   it('maladie : un symptôme « blessé » bloque la guérison d’1 PB (LDB 20 l.110)', () => {
     const base = hero({ wounds: blessuresDeBase(20, 4) }); // E 40 → BE 4 ; sans maladie
     dormir(base, REUSSI);
-    const sick = hero({ wounds: blessuresDeBase(20, 4), diseases: [contractDisease('infection-mineure', { incubation: 0, duration: 5 })!] });
+    const sick = hero({ wounds: blessuresDeBase(20, 4), diseases: [contractDisease('infection-mineure', { incubation: 'instant', duration: enJours(5) })!] });
     dormir(sick, REUSSI);
     expect(sick.wounds.current).toBe(base.wounds.current - 1); // exactement 1 PB de moins (1 symptôme « blessé »)
   });

@@ -2188,6 +2188,20 @@
     "hint": "« Toutes » (défaut) applique toutes les expositions du Livre de base. « Situationnelles » écarte les Infections Mineures après une Blessure critique et conserve les effets Infecté et Maladie, par exemple pour les Skavens et Nurgle. « Aucune » désactive la contraction, la progression et la contagion des maladies."
   },
   {
+    "id": "maladie-contact-heures",
+    "type": "reglesOptionnelles",
+    "label": "Contagion par contact : heures de vie commune par Test",
+    "ref": "MSR 08 l.72",
+    "maison": "Les livres font tester « après un contact rapproché » (MSR 08 l.72), « contact is made » (Lustria 79 l.13, l.134 ; CRB 039 l.85) ou « lors d’un contact physique avec un individu infecté (à raison de 1 Test par heure d’exposition) » (EDO 11 l.113), sans dire combien de contacts fait une vie commune. Valeur maison, révisable : un jour de vie commune vaut un contact rapproché, donc un Test, et une heure de contact physique pour la Fièvre Cérébrale Pourpre.",
+    "group": "Maladies",
+    "kind": "param",
+    "default": 24,
+    "min": 1,
+    "max": 168,
+    "step": 1,
+    "hint": "Heures passées au même lieu qu’un porteur de Poux, de Fièvre Cérébrale Pourpre ou d’une autre maladie qui passe par contact, pour chaque Test de Contraction."
+  },
+  {
     "id": "maladie-conscience-determination-minutes",
     "type": "reglesOptionnelles",
     "label": "Maladie : fenêtre de conscience par Détermination (minutes)",

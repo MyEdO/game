@@ -11,8 +11,10 @@ import {
   type LivreDeTest,
 } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { desDuTest } from '../engine/dice.testkit';
 import { MINUTES_PER_DAY } from '../engine/clock';
-import { infectionsActives } from '../engine/disease';
+import { infectionsActives, issueDeLInfection } from '../engine/disease';
+import { auxDes } from '../engine/maladie.testkit';
 import { itemFromTrappingById } from '../engine/items';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { issue } from '../engine/tests.testkit';
@@ -32,7 +34,7 @@ const livre = {
   'sizes.json': { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles du témoin',
     cranCRB: neutre, compteAuSurnombre: neutre, shipboardEnc: neutre, footprintSide: neutre },
   'skills.json': [{ id: 'resistance', type: 'skills', label: 'Résistance', characteristic: 'endurance', acces: 'base', source }],
-  'symptoms.json': [{ id: symptome, type: 'symptoms', label: 'Symptôme du témoin', source, capabilities: { infectionDePlaie: true } }],
+  'symptoms.json': [{ id: symptome, type: 'symptoms', label: 'Symptôme du témoin', source, capabilities: { infectionDePlaie: { id: maladie } } }],
   'maladies.json': [{ type: 'maladies', id: maladie, label: 'Maladie du témoin', source, contractDifficulty: 'intermediaire',
     incubation: { dice: { n: 1, sides: 10 }, unit: 'hours' }, duration: { dice: { n: 1, sides: 10 }, unit: 'days' }, symptoms: [{ symptomId: symptome }] }],
   'trappings.json': [MAINS_NUES_DE_TEST, {
@@ -42,7 +44,7 @@ const livre = {
       kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'accessible', label: 'Efficacité' },
       reussite: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'suppressSymptom', symptom: { id: symptome } }] } },
       echec: { kind: 'si', condition: { kind: 'slThreshold', op: '<=', value: -6 }, alors: {
-        kind: 'effet', effet: { type: 'ops', ops: [{ op: 'contractDisease', disease: { id: maladie }, incubation: 'raw' }] } } },
+        kind: 'effet', effet: { type: 'ops', ops: [{ op: 'contractDisease', disease: { id: maladie } }] } } },
     } }],
   }],
 } satisfies LivreDeTest;
@@ -103,6 +105,14 @@ describe('Remède préparé contre une Infection', () => {
     b.actions.utiliserLObjet('a');
     expect(porteur(b).items).toHaveLength(2);
     expect(b.getState().pendingTest).toBeNull();
+  });
+  it('non soignée, la plaie forme la maladie que nomme le symptôme de l’Infection, et se résorbe (CRB 039 l.173-175)', () => {
+    const b = partie(1);
+    const { catalogue } = b.getState();
+    const c = porteur(b);
+    issueDeLInfection(c, auxDes(desDuTest, catalogue), catalogue);
+    expect(c.diseases?.map((d) => [d.id, d.phase])).toEqual([[maladie, 'active']]);
+    expect(c.infectionsDePlaie).toBe(0);
   });
   it('ne donne aucun usage de 5e au même objet en 4e', () => {
     expect(offre(partie(1, false, false, '4e'), 'a')).toBeNull();

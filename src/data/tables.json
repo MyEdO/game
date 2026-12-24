@@ -115,7 +115,8 @@
             "op": "contractDisease",
             "disease": {
               "id": "verole-du-tanneur"
-            }
+            },
+            "incubation": "instant"
           }
         ],
         "consequence": {
@@ -158,7 +159,8 @@
             "op": "contractDisease",
             "disease": {
               "id": "poux"
-            }
+            },
+            "incubation": "instant"
           }
         ],
         "consequence": {
@@ -2938,6 +2940,7 @@
     "type": "tables",
     "kind": "tiree",
     "label": "Maladie des coups-de-poing maudits (VDM)",
+    "maison": "VDM 12 l.918 : les maladies de cette malédiction « se résorbent dans les 24 heures, après que le Personnage ait eu au moins une interaction sociale gênante ». Valeur maison, révisable : cette interaction est tenue pour acquise dans la journée, la maladie finit 24 heures après son apparition, sans Test de fin.",
     "die": {
       "n": 1,
       "sides": 10
@@ -2956,6 +2959,21 @@
             "op": "contractDisease",
             "disease": {
               "id": "blessure-purulente"
+            },
+            "incubation": {
+              "dice": {
+                "n": 1,
+                "sides": 2
+              },
+              "unit": "days"
+            },
+            "duration": {
+              "dice": {
+                "n": 0,
+                "sides": 0,
+                "plus": 1
+              },
+              "unit": "days"
             }
           }
         ]
@@ -2969,6 +2987,21 @@
             "op": "contractDisease",
             "disease": {
               "id": "verole-urticante"
+            },
+            "incubation": {
+              "dice": {
+                "n": 1,
+                "sides": 2
+              },
+              "unit": "days"
+            },
+            "duration": {
+              "dice": {
+                "n": 0,
+                "sides": 0,
+                "plus": 1
+              },
+              "unit": "days"
             }
           }
         ]
@@ -2982,6 +3015,21 @@
             "op": "contractDisease",
             "disease": {
               "id": "courante-galopante"
+            },
+            "incubation": {
+              "dice": {
+                "n": 1,
+                "sides": 2
+              },
+              "unit": "days"
+            },
+            "duration": {
+              "dice": {
+                "n": 0,
+                "sides": 0,
+                "plus": 1
+              },
+              "unit": "days"
             }
           }
         ]
@@ -2995,6 +3043,21 @@
             "op": "contractDisease",
             "disease": {
               "id": "verole-du-tanneur"
+            },
+            "incubation": {
+              "dice": {
+                "n": 1,
+                "sides": 2
+              },
+              "unit": "days"
+            },
+            "duration": {
+              "dice": {
+                "n": 0,
+                "sides": 0,
+                "plus": 1
+              },
+              "unit": "days"
             }
           }
         ]
@@ -3008,6 +3071,21 @@
             "op": "contractDisease",
             "disease": {
               "id": "flux-sanglant"
+            },
+            "incubation": {
+              "dice": {
+                "n": 1,
+                "sides": 2
+              },
+              "unit": "days"
+            },
+            "duration": {
+              "dice": {
+                "n": 0,
+                "sides": 0,
+                "plus": 1
+              },
+              "unit": "days"
             }
           }
         ]
