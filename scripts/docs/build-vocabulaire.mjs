@@ -48,7 +48,7 @@ function rendu() {
     ['Armes : enchanter, altérer, invoquer, désarmer', /\barmes?\b|d'arme|lame|d[ée]sarm|\bl[âa]che l'objet|atout\/d[ée]faut|passif d'arme/i],
     ['Attaquer : touche, attaque gratuite, mot-clé d\'attaque', /attaqu|\btouche\b|frapp|riposte|\bcharge\b|assaut|mot-cl[ée]/i],
     ['Avantage', /avantage/i],
-    ['Blessures, dégâts, Coups Critiques', /blessur|d[ée]g[âa]ts?\b|critiques?\b|h[ée]morrag|\bamput(?:er|ations?)\b|\bPB\b/i],
+    ['Blessures, dégâts, Coups Critiques', /blessur|d[ée]g[âa]ts?\b|critiques?\b|h[ée]morrag|\bamput(?:er|ations?)\b|\bPB\b|^fracturer\b/i],
     ['Caractéristiques et attributs (max de Blessures, Chance…)', /caract[ée]ristique|attribut secondaire|bonus de force/i],
     ['Compagnies : position sur la carte et faction', /compagnie/i],
     ['Compétences, Talents, Carrières : octroyer, modifier', /^px\b|comp[ée]tence|talent|carri[èe]re/i],
@@ -75,7 +75,7 @@ function rendu() {
     ['Objets, possessions, inventaire', /\bobjets?\b|possession|inventaire|cr[ée]e un objet/i],
     ['Position, zone, poussée, téléportation, rebond', /\bzone\b|pouss[ée]e|t[ée]l[ée]portation|attaques en cha[îi]ne|positionnel|sur la grille/i],
     ['Psychologie : Peur, Terreur, Frénésie, Animosité, Obsession', /psycholog|fr[ée]n[ée]s|\bpeur\b|terreur|animosit|pr[ée]jug|obsession|psy\b|\bcommand[ée] par\b/i],
-    ['Ressources : Chance, Destin, Résilience, Détermination', /points? de chance|\bdestin\b|r[ée]silience|d[ée]termination|relancer le prochain|^chanceInterdite\b/i],
+    ['Ressources : Chance, Destin, Résilience, Détermination', /points? de chance|\bdestin\b|r[ée]silience|d[ée]termination|relancer le prochain|^(?:chanceInterdite|reserveFermee)\b/i],
     ['Sens et organes : vue, ouïe, cécité, surdité', /organe|\bvue\b|ou[ïi]e|c[ée]cit|surdit|sensoriel/i],
     ['Soin, guérison, régénération, aide médicale', /\bsoins?\b|soign|gu[ée]ri|convalescence|blessures rendues|aide m[ée]dicale/i],
     ['Statut social, Réputation, Standing', /standing|r[ée]putation|statut/i],
@@ -85,7 +85,7 @@ function rendu() {
     ['Voyage par Étapes : nombre d’Étapes, Activités de voyage, embuscade de la route, monture en fuite, jour de retard', /[ée]tapes du trajet|activit[ée] de voyage|embuscade de la route|monture (?:en fuite|retrouv[ée]e|perdue)|exposition \(voyage\)|jour de retard/i],
     ['Transformation, métamorphose, forme alternative', /m[ée]tamorphose|transformation|forme bestiale|forme alternative/i],
     ['Tour de jeu : gagner ou perdre son Action, son Mouvement', /^actionSupplementaire\b|perd(?:re| sa prochaine) (?:action|mouvement)|test par action|gate d'action|perte de tour/i],
-    ['Invocation, créatures, bestiaire, reconstitution', /invocation|invoque|cr[ée]atures?\b|bestiaire|reconstitution|ré-invocation/i],
+    ['Invocation, créatures, bestiaire, reconstitution', /invocation|invoque|cr[ée]atures?\b|bestiaire|reconstitution|ré-invocation|^detourneDuLanceur\b/i],
   ]
 
   // ---------------------------------------------------------------------------
