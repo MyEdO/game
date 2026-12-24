@@ -26,13 +26,22 @@ const PAR_CE_SORT = { kind: 'parCeSort' };
 const sousLEtat = (id) => ({ kind: 'parCeSort', etat: { id } });
 const TAILLE_PETITE = { kind: 'compare', subject: { who: 'target', field: 'size' }, op: '>=', value: 2 };
 
-/** Le feu qui laisse passer `count` `creature` sur un 9. EDOC 13 l.443, l.457, l.562 */
-const feu = (creature, count) => ({
+const ET_SOUS_LES_FLAMMES = {
+  maison: 'Horreurs du camp du lanceur, jouées par l’IA, sans durée. Valeur maison révisable (#6249).',
+  causes: [PAR_CE_SORT, sousLEtat('en-flammes')],
+};
+const OU_SOUS_LES_FLAMMES = {
   maison: 'Horreurs du camp du lanceur, jouées par l’IA, sans durée ; elles sortent si la Cible est réduite à 0 Blessure par ce Sort, ou sous l’État En flammes dû à ce Sort. Valeur maison révisable (#6249).',
+  causes: [{ kind: 'any', of: [PAR_CE_SORT, sousLEtat('en-flammes')] }],
+};
+
+/** Le feu qui laisse passer `count` `creature` sur un 9. EDOC 13 l.443, l.457, l.469, l.562 */
+const feu = (creature, count, { maison, causes }) => ({
+  maison,
   effects: suite(ops(etat('en-flammes'))),
   declenches: [{
     trigger: 'onZeroWounds', on: 'soi',
-    flow: si({ kind: 'all', of: [TAILLE_PETITE, { kind: 'any', of: [PAR_CE_SORT, sousLEtat('en-flammes')] }] }, ops({
+    flow: si({ kind: 'all', of: [TAILLE_PETITE, ...causes] }, ops({
       op: 'rollTable', die: { n: 1, sides: 10 }, entries: [
         { min: 1, max: 8, ops: [] },
         { min: 9, max: 9, ops: [{ op: 'summon', creature: { id: creature }, count, surLaCible: true, aiControlled: true }, { op: 'kill' }] },
@@ -45,9 +54,9 @@ const explosion = (plus = {}) => ops({ op: 'wounds', amount: { sum: [1, { bonusO
 
 /** La forme d'après de chaque Sort. */
 const APRES = {
-  'feu-bleu-de-tzeentch': feu('horreur-bleue', 2),
-  'feu-rose-de-tzeentch': feu('horreur-rose', 1),
-  'tempete-de-feu-de-tzeentch': feu('horreur-rose', 2),
+  'feu-bleu-de-tzeentch': feu('horreur-bleue', 2, ET_SOUS_LES_FLAMMES),
+  'feu-rose-de-tzeentch': feu('horreur-rose', 1, ET_SOUS_LES_FLAMMES),
+  'tempete-de-feu-de-tzeentch': feu('horreur-rose', 2, OU_SOUS_LES_FLAMMES),
   'feu-spirituel': {
     effects: suite(test({ skill: { id: 'calme' }, difficulty: 'intermediaire' },
       ops({ op: 'corruption', amount: 1, perSL: { every: 2, amount: 1, de: 'option' }, natureDeLaMutation: 'mentale' }))),

@@ -1654,26 +1654,107 @@
                     "id": "extenue"
                   },
                   "value": 99
-                },
-                {
-                  "op": "grantTalent",
-                  "talent": {
-                    "id": "coude-a-coude"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "si",
+            "condition": {
+              "kind": "has",
+              "who": "target",
+              "what": "talent",
+              "ref": {
+                "id": "coude-a-coude"
+              }
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "grantTalent",
+                    "talent": {
+                      "id": "coude-a-coude"
+                    },
+                    "enPlus": 1
                   }
-                },
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "grantTalent",
+                    "talent": {
+                      "id": "coude-a-coude"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
                 {
                   "op": "grantTalent",
                   "talent": {
                     "id": "sans-peur"
                   }
-                },
-                {
-                  "op": "grantTalent",
-                  "talent": {
-                    "id": "coeur-vaillant"
-                  }
                 }
               ]
+            }
+          },
+          {
+            "kind": "si",
+            "condition": {
+              "kind": "has",
+              "who": "target",
+              "what": "talent",
+              "ref": {
+                "id": "coeur-vaillant"
+              }
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "grantTalent",
+                    "talent": {
+                      "id": "coeur-vaillant"
+                    },
+                    "enPlus": 1
+                  }
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "grantTalent",
+                    "talent": {
+                      "id": "coeur-vaillant"
+                    }
+                  }
+                ]
+              }
             }
           }
         ]
@@ -1701,12 +1782,6 @@
                   }
                 },
                 {
-                  "op": "grantTalent",
-                  "talent": {
-                    "id": "seigneur-de-guerre"
-                  }
-                },
-                {
                   "op": "castPenalty",
                   "mod": 10,
                   "domaine": {
@@ -1714,6 +1789,48 @@
                   }
                 }
               ]
+            }
+          },
+          {
+            "kind": "si",
+            "condition": {
+              "kind": "has",
+              "who": "target",
+              "what": "talent",
+              "ref": {
+                "id": "seigneur-de-guerre"
+              }
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "grantTalent",
+                    "talent": {
+                      "id": "seigneur-de-guerre"
+                    },
+                    "enPlus": 1
+                  }
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "grantTalent",
+                    "talent": {
+                      "id": "seigneur-de-guerre"
+                    }
+                  }
+                ]
+              }
             }
           }
         ]
@@ -6037,18 +6154,45 @@
         "kind": "sequence",
         "etapes": [
           {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "grantTalent",
-                  "talent": {
-                    "id": "coude-a-coude"
+            "kind": "si",
+            "condition": {
+              "kind": "has",
+              "who": "target",
+              "what": "talent",
+              "ref": {
+                "id": "coude-a-coude"
+              }
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "grantTalent",
+                    "talent": {
+                      "id": "coude-a-coude"
+                    },
+                    "enPlus": 1
                   }
-                }
-              ]
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "grantTalent",
+                    "talent": {
+                      "id": "coude-a-coude"
+                    }
+                  }
+                ]
+              }
             }
           }
         ]
@@ -6265,24 +6409,67 @@
               }
             },
             "flow": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "grantTalent",
-                    "talent": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "talent",
+                    "ref": {
                       "id": "sans-peur",
                       "choix": true
                     }
                   },
-                  {
-                    "op": "narrative",
-                    "text": "Dévotion de la Vierge Guerrière : Cet ennemi peut être soit un individu en particulier, soit une espèce en particulier."
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "grantTalent",
+                          "talent": {
+                            "id": "sans-peur",
+                            "choix": true
+                          },
+                          "enPlus": 1
+                        }
+                      ]
+                    }
+                  },
+                  "sinon": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "grantTalent",
+                          "talent": {
+                            "id": "sans-peur",
+                            "choix": true
+                          }
+                        }
+                      ]
+                    }
                   }
-                ]
-              }
+                },
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "narrative",
+                        "text": "Dévotion de la Vierge Guerrière : Cet ennemi peut être soit un individu en particulier, soit une espèce en particulier."
+                      }
+                    ]
+                  }
+                }
+              ]
             }
           }
         ]
@@ -6348,12 +6535,6 @@
                   "mod": 10
                 },
                 {
-                  "op": "grantTalent",
-                  "talent": {
-                    "id": "souplesse-feline"
-                  }
-                },
-                {
                   "op": "skillMod",
                   "skill": {
                     "id": "discretion"
@@ -6361,6 +6542,48 @@
                   "mod": 10
                 }
               ]
+            }
+          },
+          {
+            "kind": "si",
+            "condition": {
+              "kind": "has",
+              "who": "target",
+              "what": "talent",
+              "ref": {
+                "id": "souplesse-feline"
+              }
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "grantTalent",
+                    "talent": {
+                      "id": "souplesse-feline"
+                    },
+                    "enPlus": 1
+                  }
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "grantTalent",
+                    "talent": {
+                      "id": "souplesse-feline"
+                    }
+                  }
+                ]
+              }
             }
           }
         ]
@@ -6645,10 +6868,16 @@
                     "on": "target",
                     "ops": [
                       {
-                        "op": "heal",
-                        "amount": {
-                          "bonusOf": "sociabilite"
-                        }
+                        "op": "delayed",
+                        "afterMinutes": 10,
+                        "ops": [
+                          {
+                            "op": "heal",
+                            "amount": {
+                              "bonusOf": "sociabilite"
+                            }
+                          }
+                        ]
                       }
                     ]
                   }
@@ -6664,8 +6893,14 @@
                     "on": "target",
                     "ops": [
                       {
-                        "op": "cureDisease",
-                        "count": 1
+                        "op": "delayed",
+                        "afterMinutes": 10,
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "count": 1
+                          }
+                        ]
                       }
                     ]
                   }
@@ -6681,7 +6916,7 @@
               "ops": [
                 {
                   "op": "narrative",
-                  "text": "Caresse de Rhya : Ce Miracle est lent, et les résultats mettent au moins 10 minutes à se manifester. S'il est interrompu, le Miracle devra être invoqué de nouveau."
+                  "text": "Caresse de Rhya : S'il est interrompu, le Miracle devra être invoqué de nouveau."
                 }
               ]
             }
@@ -7175,16 +7410,52 @@
                   "mod": 1
                 },
                 {
-                  "op": "grantTalent",
-                  "talent": {
-                    "id": "bonnes-jambes"
-                  }
-                },
-                {
                   "op": "narrative",
                   "text": "Bondissant comme un cerf : De plus, vous réussissez automatiquement tous les Tests d'Athlétisme pour sauter avec au moins 0 DR ; si vous obtenez moins, augmentez le DR à 0."
                 }
               ]
+            }
+          },
+          {
+            "kind": "si",
+            "condition": {
+              "kind": "has",
+              "who": "target",
+              "what": "talent",
+              "ref": {
+                "id": "bonnes-jambes"
+              }
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "grantTalent",
+                    "talent": {
+                      "id": "bonnes-jambes"
+                    },
+                    "enPlus": 1
+                  }
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "grantTalent",
+                    "talent": {
+                      "id": "bonnes-jambes"
+                    }
+                  }
+                ]
+              }
             }
           }
         ]
@@ -7230,17 +7501,72 @@
         "kind": "sequence",
         "etapes": [
           {
+            "kind": "choix",
+            "invite": "Sens aiguisé : quel sens ?",
+            "options": [
+              {
+                "id": "sens",
+                "label": "Sens",
+                "parmi": {
+                  "de": "specialisations",
+                  "talent": {
+                    "id": "sens-aiguise"
+                  }
+                },
+                "flow": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "talent",
+                    "ref": {
+                      "id": "sens-aiguise",
+                      "choix": true
+                    }
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "grantTalent",
+                          "talent": {
+                            "id": "sens-aiguise",
+                            "choix": true
+                          },
+                          "enPlus": 1
+                        }
+                      ]
+                    }
+                  },
+                  "sinon": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "grantTalent",
+                          "talent": {
+                            "id": "sens-aiguise",
+                            "choix": true
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
             "kind": "effet",
             "effet": {
               "type": "ops",
               "on": "target",
               "ops": [
-                {
-                  "op": "grantTalent",
-                  "talent": {
-                    "id": "sens-aiguise"
-                  }
-                },
                 {
                   "op": "narrative",
                   "text": "Instincts animaux : si vous vous reposez, vous êtes automatiquement réveillé si des menaces se présentent dans un rayon de (Initiative) mètres."
@@ -8506,6 +8832,10 @@
                     "de": "option"
                   },
                   "max": 10
+                },
+                {
+                  "op": "narrative",
+                  "text": "Crevasse : Les chevaux et les véhicules y tombent automatiquement, et les structures touchées peuvent en partie s'effondrer."
                 }
               ]
             }
@@ -8524,36 +8854,58 @@
               "etapes": []
             },
             "echec": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "atExpiry",
-                    "flow": {
-                      "kind": "effet",
-                      "effet": {
-                        "type": "ops",
-                        "ops": [
-                          {
-                            "op": "wounds",
-                            "amount": 20,
-                            "ignoreTB": false,
-                            "ignoreAP": false
-                          },
-                          {
-                            "op": "suffocate"
-                          }
-                        ]
+              "kind": "si",
+              "condition": {
+                "kind": "slThreshold",
+                "op": "<=",
+                "value": -2
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "fall",
+                      "hauteur": {
+                        "metres": 3,
+                        "perSL": {
+                          "every": 2,
+                          "formule": 1,
+                          "de": "option"
+                        },
+                        "max": 10
+                      }
+                    },
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "a-terre"
+                      }
+                    },
+                    {
+                      "op": "atExpiry",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "ops": [
+                            {
+                              "op": "wounds",
+                              "amount": 20,
+                              "ignoreTB": false,
+                              "ignoreAP": false
+                            },
+                            {
+                              "op": "suffocate"
+                            }
+                          ]
+                        }
                       }
                     }
-                  },
-                  {
-                    "op": "narrative",
-                    "text": "Crevasse : Un Échec Minime permet à une cible de s'accrocher à son bord. Les chevaux et les véhicules y tombent automatiquement, et les structures touchées peuvent en partie s'effondrer."
-                  }
-                ]
+                  ]
+                }
               }
             }
           }
@@ -9936,12 +10288,10 @@
                   "bonus": -1
                 },
                 {
-                  "op": "skillDRBonus",
-                  "skill": {
-                    "id": "langue",
-                    "spec": "magick"
-                  },
-                  "bonus": -1
+                  "op": "testMod",
+                  "amount": -1,
+                  "unite": "dr",
+                  "contexte": "incantation"
                 }
               ]
             }
@@ -11049,67 +11399,6 @@
                 }
               ]
             }
-          },
-          {
-            "kind": "si",
-            "condition": {
-              "kind": "slThreshold",
-              "op": ">=",
-              "value": 6,
-              "de": "option"
-            },
-            "alors": {
-              "kind": "choix",
-              "invite": "Lancer la variante Destin fatal (la cible perd définitivement un Point de Destin)",
-              "options": [
-                {
-                  "id": "oui",
-                  "label": "Oui",
-                  "flow": {
-                    "kind": "si",
-                    "condition": {
-                      "kind": "compare",
-                      "subject": {
-                        "who": "target",
-                        "field": "destin"
-                      },
-                      "op": ">=",
-                      "value": 1
-                    },
-                    "alors": {
-                      "kind": "effet",
-                      "effet": {
-                        "type": "ops",
-                        "on": "target",
-                        "ops": [
-                          {
-                            "op": "gainResource",
-                            "resource": "fate",
-                            "amount": -1
-                          }
-                        ]
-                      }
-                    },
-                    "sinon": {
-                      "kind": "effet",
-                      "effet": {
-                        "type": "ops",
-                        "on": "target",
-                        "ops": [
-                          {
-                            "op": "critiqueFatal"
-                          }
-                        ]
-                      }
-                    }
-                  }
-                },
-                {
-                  "id": "non",
-                  "label": "Non"
-                }
-              ]
-            }
           }
         ]
       }
@@ -11608,10 +11897,6 @@
                   "id": {
                     "id": "sonne"
                   }
-                },
-                {
-                  "op": "narrative",
-                  "text": "Tempête de Shemtek : Un nombre d'éclairs égal à votre (Bonus d'Initiative) × 2 s'échappent de votre corps craquelé. Chaque éclair est un *Projectile magique* de Dégâts +6 que vous pouvez diriger contre des cibles distinctes devant vous."
                 },
                 {
                   "op": "narrative",
@@ -12313,37 +12598,55 @@
               "etapes": []
             },
             "echec": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "atExpiry",
-                    "flow": {
-                      "kind": "effet",
-                      "effet": {
-                        "type": "ops",
-                        "ops": [
-                          {
-                            "op": "wounds",
-                            "amount": 20,
-                            "ignoreTB": false,
-                            "ignoreAP": false,
-                            "bypassArmour": "nonMagic"
-                          },
-                          {
-                            "op": "suffocate"
-                          }
-                        ]
+              "kind": "si",
+              "condition": {
+                "kind": "slThreshold",
+                "op": "<=",
+                "value": -2
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "fall",
+                      "hauteur": {
+                        "metres": {
+                          "bonusOf": "force-mentale"
+                        }
+                      }
+                    },
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "a-terre"
+                      }
+                    },
+                    {
+                      "op": "atExpiry",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "ops": [
+                            {
+                              "op": "wounds",
+                              "amount": 20,
+                              "ignoreTB": false,
+                              "ignoreAP": false,
+                              "bypassArmour": "nonMagic"
+                            },
+                            {
+                              "op": "suffocate"
+                            }
+                          ]
+                        }
                       }
                     }
-                  },
-                  {
-                    "op": "narrative",
-                    "text": "Puits de Tarnus : Un Échec Minime permet à la victime de s'accrocher au bord."
-                  }
-                ]
+                  ]
+                }
               }
             }
           }
@@ -14565,207 +14868,14 @@
           {
             "kind": "si",
             "condition": {
-              "kind": "slThreshold",
-              "op": ">=",
-              "value": 4,
-              "de": "option"
+              "kind": "has",
+              "who": "target",
+              "what": "group",
+              "ref": {
+                "id": "animaux-domestiques"
+              }
             },
             "alors": {
-              "kind": "choix",
-              "invite": "Bête indomptée : que devient la cible ?",
-              "options": [
-                {
-                  "id": "humain",
-                  "label": "Un humain soumis à la transformation répugnante (+4 DR)",
-                  "flow": {
-                    "kind": "test",
-                    "test": {
-                      "characteristic": "force-mentale",
-                      "difficulty": "complexe",
-                      "label": "Bête indomptée",
-                      "menace": "magie"
-                    },
-                    "reussite": {
-                      "kind": "sequence",
-                      "etapes": []
-                    },
-                    "echec": {
-                      "kind": "effet",
-                      "effet": {
-                        "type": "ops",
-                        "on": "target",
-                        "ops": [
-                          {
-                            "op": "sansVoix"
-                          },
-                          {
-                            "op": "effetsDeclenches",
-                            "sansEcheance": true,
-                            "effects": [
-                              {
-                                "trigger": "onRoundStart",
-                                "on": "soi",
-                                "flow": {
-                                  "kind": "effet",
-                                  "effet": {
-                                    "type": "ops",
-                                    "on": "target",
-                                    "ops": [
-                                      {
-                                        "op": "rollTable",
-                                        "die": {
-                                          "n": 1,
-                                          "sides": 10
-                                        },
-                                        "entries": [
-                                          {
-                                            "min": 1,
-                                            "max": 3,
-                                            "ops": [
-                                              {
-                                                "op": "loseTurn",
-                                                "what": "action"
-                                              }
-                                            ]
-                                          },
-                                          {
-                                            "min": 4,
-                                            "max": 6,
-                                            "ops": [
-                                              {
-                                                "op": "push",
-                                                "meters": 8,
-                                                "direction": "auHasard",
-                                                "impact": {
-                                                  "degats": "distance",
-                                                  "attaque": true
-                                                }
-                                              },
-                                              {
-                                                "op": "loseTurn"
-                                              }
-                                            ]
-                                          },
-                                          {
-                                            "min": 7,
-                                            "max": 9,
-                                            "ops": [
-                                              {
-                                                "op": "push",
-                                                "meters": 8,
-                                                "direction": "versLePlusProche"
-                                              },
-                                              {
-                                                "op": "loseTurn"
-                                              }
-                                            ]
-                                          },
-                                          {
-                                            "min": 10,
-                                            "max": 10,
-                                            "ops": [
-                                              {
-                                                "op": "effetDurable",
-                                                "effet": "cri-bestial",
-                                                "durationRounds": 1,
-                                                "passive": [
-                                                  {
-                                                    "op": "peurInspiree",
-                                                    "indice": 1,
-                                                    "saufTalent": {
-                                                      "id": "magie-des-arcanes",
-                                                      "spec": "bete"
-                                                    }
-                                                  }
-                                                ]
-                                              },
-                                              {
-                                                "op": "loseTurn",
-                                                "what": "action"
-                                              }
-                                            ]
-                                          }
-                                        ]
-                                      }
-                                    ]
-                                  }
-                                }
-                              }
-                            ]
-                          }
-                        ]
-                      }
-                    }
-                  }
-                },
-                {
-                  "id": "animal",
-                  "label": "Un animal domestique féroce et entêté",
-                  "flow": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "target",
-                      "ops": [
-                        {
-                          "op": "auCavalier",
-                          "flow": {
-                            "kind": "test",
-                            "test": {
-                              "skill": {
-                                "id": "chevaucher"
-                              },
-                              "difficulty": "difficile",
-                              "menace": "magie"
-                            },
-                            "reussite": {
-                              "kind": "sequence",
-                              "etapes": []
-                            },
-                            "echec": {
-                              "kind": "effet",
-                              "effet": {
-                                "type": "ops",
-                                "on": "target",
-                                "ops": [
-                                  {
-                                    "op": "desarconner"
-                                  },
-                                  {
-                                    "op": "fall",
-                                    "hauteur": {
-                                      "metres": 2
-                                    }
-                                  }
-                                ]
-                              }
-                            }
-                          }
-                        },
-                        {
-                          "op": "effetDurable",
-                          "effet": "bete-en-fuite",
-                          "passive": [
-                            {
-                              "op": "condition",
-                              "id": {
-                                "id": "brise"
-                              },
-                              "value": 1
-                            }
-                          ]
-                        },
-                        {
-                          "op": "narrative",
-                          "text": "Bête indomptée : La Compétence Emprise sur les animaux ne peut pas dompter la cible, mais simplement la dissuader d'attaquer."
-                        }
-                      ]
-                    }
-                  }
-                }
-              ]
-            },
-            "sinon": {
               "kind": "effet",
               "effet": {
                 "type": "ops",
@@ -14824,6 +14934,148 @@
                     "text": "Bête indomptée : La Compétence Emprise sur les animaux ne peut pas dompter la cible, mais simplement la dissuader d'attaquer."
                   }
                 ]
+              }
+            },
+            "sinon": {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "group",
+                    "ref": {
+                      "id": "humain"
+                    }
+                  },
+                  {
+                    "kind": "slThreshold",
+                    "op": ">=",
+                    "value": 4,
+                    "de": "option"
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "test",
+                "test": {
+                  "characteristic": "force-mentale",
+                  "difficulty": "complexe",
+                  "label": "Bête indomptée",
+                  "menace": "magie"
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "sansVoix"
+                      },
+                      {
+                        "op": "effetsDeclenches",
+                        "sansEcheance": true,
+                        "effects": [
+                          {
+                            "trigger": "onRoundStart",
+                            "on": "soi",
+                            "flow": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "rollTable",
+                                    "die": {
+                                      "n": 1,
+                                      "sides": 10
+                                    },
+                                    "entries": [
+                                      {
+                                        "min": 1,
+                                        "max": 3,
+                                        "ops": [
+                                          {
+                                            "op": "loseTurn",
+                                            "what": "action"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "min": 4,
+                                        "max": 6,
+                                        "ops": [
+                                          {
+                                            "op": "push",
+                                            "meters": 8,
+                                            "direction": "auHasard",
+                                            "impact": {
+                                              "degats": "distance",
+                                              "attaque": true
+                                            }
+                                          },
+                                          {
+                                            "op": "loseTurn"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "min": 7,
+                                        "max": 9,
+                                        "ops": [
+                                          {
+                                            "op": "push",
+                                            "meters": 8,
+                                            "direction": "versLePlusProche"
+                                          },
+                                          {
+                                            "op": "loseTurn"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "min": 10,
+                                        "max": 10,
+                                        "ops": [
+                                          {
+                                            "op": "effetDurable",
+                                            "effet": "cri-bestial",
+                                            "durationRounds": 1,
+                                            "passive": [
+                                              {
+                                                "op": "peurInspiree",
+                                                "indice": 1,
+                                                "saufTalent": {
+                                                  "id": "magie-des-arcanes",
+                                                  "spec": "bete"
+                                                }
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "op": "loseTurn",
+                                            "what": "action"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
               }
             }
           }
@@ -15638,12 +15890,10 @@
                       "sens": "entree"
                     },
                     {
-                      "op": "skillDRBonus",
-                      "skill": {
-                        "id": "langue",
-                        "spec": "magick"
-                      },
-                      "bonus": -3
+                      "op": "testMod",
+                      "amount": -3,
+                      "unite": "dr",
+                      "contexte": "incantation"
                     }
                   ]
                 }

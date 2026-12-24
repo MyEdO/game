@@ -934,15 +934,19 @@ export function exercerSurLaCible(
 }
 
 /** Les `declenches` des sorts lancés dont dépend l'événement que vit `actor` : celui qui le cause (`ctx.cause`) et ceux qui
- *  tiennent un pion de ses États (`sortsDesEtatsDe`), une fois par lanceur, au DR de leur lancer. EDOC 13 l.443, l.469, l.562 ;
+ *  tiennent un pion de ses États (`sortsDesEtatsDe`), une fois par lanceur, au DR de leur lancer ; ce que cause un État dû à un
+ *  sort, ce sort le cause. EDOC 13 l.443, l.469, l.562 ;
  *  VDM 10 l.518 */
 function declenchesDesSorts(get: Get, actor: Combatant, trigger: EffectTrigger, ctx: TriggerCtx, cat: Catalogue): EntreeDuJournal[] {
-  const candidats = [...(ctx.cause?.lancer ? [ctx.cause] : []), ...sortsDesEtatsDe(actor).flatMap(([, sorts]) => sorts)];
+  const parEtat = sortsDesEtatsDe(actor);
+  const candidats = [...(ctx.cause?.lancer ? [ctx.cause] : []), ...parEtat.flatMap(([, sorts]) => sorts)];
+  const dusA = (etat: string, sort: EffectSource): boolean => parEtat.some(([id, sorts]) => id === etat && sorts.some((s) => memeLancer(s, sort)));
   const lancers = candidats.filter((s, i) => candidats.findIndex((autre) => memeLancer(autre, s)) === i);
   return lancers.flatMap((sort) => {
     const effets = entreeDe('spells', sort.id, cat)?.declenches?.filter((e) => e.trigger === trigger);
     if (!effets?.length || !sort.lancer) return [];
-    return applyTriggeredEffects(get, actor, withSource(effets, sort), trigger, { ...ctx, lanceur: porteurParId(get(), sort.lancer.parId), drDIncantation: sort.lancer.dr });
+    const cause = ctx.cause?.kind === 'etat' && dusA(ctx.cause.id, sort) ? sort : ctx.cause;
+    return applyTriggeredEffects(get, actor, withSource(effets, sort), trigger, { ...ctx, cause, lanceur: porteurParId(get(), sort.lancer.parId), drDIncantation: sort.lancer.dr });
   });
 }
 

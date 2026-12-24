@@ -47,7 +47,7 @@ const sort = (nom: string, champs: object): EntreeVivante<SpellData> => sortDeTe
 
 const FEU = sort('feu-aux-horreurs', {
   missile: true, damage: 3, effects: ops('target', etat('en-flammes')),
-  declenches: [{ trigger: 'onZeroWounds', on: 'soi', flow: si({ kind: 'all', of: [PETITE, { kind: 'any', of: [PAR_CE_SORT, sousLEtat('en-flammes')] }] }, ops('target', {
+  declenches: [{ trigger: 'onZeroWounds', on: 'soi', flow: si({ kind: 'all', of: [PETITE, PAR_CE_SORT, sousLEtat('en-flammes')] }, ops('target', {
     op: 'rollTable', die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 8, ops: [] }, { min: 10, max: 10, ops: [] }, { min: 9, max: 9, ops: [{ op: 'summon', creature: { id: 'horreur-bleue' }, count: 2, surLaCible: true, aiControlled: true }, { op: 'kill' }] }],
   })) }],
 });
@@ -114,7 +114,7 @@ function tomberSous(banc: Banc, source: EffectSource | undefined, face = 9): voi
   lesDesA(face, 50, () => { constaterLesMisesHorsDeCombat(banc.getState, banc.setState); draineCascade(banc.getState); });
 }
 
-describe('Réduit à 0 Blessure par le Sort, ou sous l’État dû à ce Sort', () => {
+describe('Réduit à 0 Blessure par le Sort, sous l’État dû à ce Sort', () => {
   poserLesSorts(...SORTS);
 
   it('le Projectile du Sort fait tirer la table : sur 9, deux créatures du camp du lanceur, à l’IA, sortent de la victime qui meurt', () => {
@@ -131,11 +131,11 @@ describe('Réduit à 0 Blessure par le Sort, ou sous l’État dû à ce Sort', 
     expect(horreurs(banc)).toEqual([]);
   });
 
-  it('sous En flammes dû à ce Sort, une autre cause suffit', () => {
+  it('sous En flammes dû à ce Sort, une autre cause ne fait rien sortir', () => {
     const banc = ouvrirLeCombat();
     poserLEtat(vivant(banc, 'cible'), 'en-flammes', 1, banc.getState().catalogue, { auteur: null, source: { entite: lancePar('lanceur', FEU) } });
     tomberSous(banc, undefined);
-    expect(horreurs(banc)).toHaveLength(2);
+    expect(horreurs(banc)).toEqual([]);
   });
 
   it.each<[string, EffectSource | undefined]>([['un autre Sort', lancePar('lanceur', EXPLOSE)], ['aucun Sort', undefined]])('sous En flammes d’une autre cause et un autre État dû à ce Sort, %s ne fait rien sortir', (_nom, cause) => {
@@ -154,6 +154,7 @@ describe('Réduit à 0 Blessure par le Sort, ou sous l’État dû à ce Sort', 
 
   it('le Destin sauve la victime, les créatures sortent quand même', () => {
     const banc = ouvrirLeCombat({ kind: 'heros', fate: 1, fortune: 0 });
+    poserLEtat(vivant(banc, 'cible'), 'en-flammes', 1, banc.getState().catalogue, { auteur: null, source: { entite: lancePar('lanceur', FEU) } });
     tomberSous(banc, lancePar('lanceur', FEU));
     expect(horreurs(banc)).toHaveLength(2);
     expect(vivant(banc, 'cible').dead).toBeFalsy();
