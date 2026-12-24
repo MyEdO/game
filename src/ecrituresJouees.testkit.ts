@@ -801,7 +801,9 @@ export function ecrituresDeLaCarte(): EcritureJouee[] {
   const neuf = selectionne(s);
   s = jouerLInspecteur(ajouter(presser(s, 'outil/select'), 'lieu', out), out);
   s = presser(presser(s, `logique/lieu/${neuf}`), 'lieu/plan');
-  identifier(s, premierFormulaire(s, 'identifier/siege/'), 'siege-joue', out);
+  const siege = presser(s, premierBouton(s, 'valeur/gouvernement/sieges/ajouter'));
+  jouerLInspecteur(siege, out, ['valeur/gouvernement/sieges/']);
+  identifier(siege, premierFormulaire(siege, 'identifier/siege/'), 'siege-joue', out);
   const sansPoi = s;
   s = jouer(jouer(presser(s, 'outil/epingler'), { geste: 'appui', point: point(30, 40) }), { geste: 'relache', point: point(30, 40) });
   const lieu = porteurDu(s, { sorte: 'lieu', id: neuf })!;

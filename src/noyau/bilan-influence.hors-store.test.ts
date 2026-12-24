@@ -4,6 +4,7 @@ import { resolveStake } from '../data';
 import { itemFromTrappingById } from '../engine/items';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { avanceEtapeCascade } from './cascade.testkit';
 import { contractDisease, contagiousDiseases } from '../engine/disease';
 import { enJours } from '../engine/maladie.testkit';
 import { emptyScene } from './monde/scene';
@@ -214,10 +215,7 @@ describe('#253 — EXPOSITION de campement : étape de cascade influençable', (
     banc.getState().fenetreValider('repos');
 
     // L'échec du Test du camp INSÈRE la Résistance du testeur puis les jets d'Exposition.
-    for (const kind of ['campement', 'campement-resistance'] as const) {
-      forceFail(stepOfKind(kind)!.id, 'A');
-      banc.getState().jetValider('cascade');
-    }
+    for (const kind of ['campement', 'campement-resistance']) expect(avanceEtapeCascade(banc.getState, () => 99)).toBe(kind);
 
     const expo = stepOfKind('exposition-nocturne');
     expect(expo).toBeTruthy();
