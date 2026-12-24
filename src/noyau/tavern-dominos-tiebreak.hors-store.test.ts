@@ -17,6 +17,7 @@ import { resolveSequenceTie, closeSequenceRound, sequenceVolleyRounds } from './
 import { type EtatDeFamille, type MancheClose } from './sequenceContract';
 import { TAVERN_SEQUENCE, HABITUE, taverneEnVue } from './tavernFlow';
 import { mancheDeTaverneClose } from './mancheDeTaverne.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 import { creditBourse } from './bourseFlow';
 import { bourseOf } from '../engine/bourse';
 import { toBrass } from '../engine/money';
@@ -56,7 +57,7 @@ interface Camp { roll: number; nue: number; sl: number }
 /** Manche CLOSE aux Dominos, chaque camp à sa valeur nue et à l'Accessible (+20). */
 function doneRound(actorId: string, mien: Camp, sien: Camp, stakeBrass = 0): MancheClose {
   const camp = (id: string, { roll, nue, sl }: Camp) => ({ id, base: nue, jet: { roll, target: nue + 20, sl: drFixe(sl), success: verdictFixe(true) } });
-  return mancheDeTaverneClose({ gameId: 'dominos', opponentName: NOM_HABITUE, stakeBrass }, 1, 'accessible', [camp(actorId, mien), camp(HABITUE, sien)]);
+  return mancheDeTaverneClose(fixtureText('dominos'), { gameId: 'dominos', opponentName: NOM_HABITUE, stakeBrass }, 1, 'accessible', [camp(actorId, mien), camp(HABITUE, sien)]);
 }
 
 /** L'issue de la manche close, sous la clause `tieBreak` (absente : aucune clause déclarée). */

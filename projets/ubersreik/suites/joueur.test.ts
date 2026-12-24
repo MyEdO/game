@@ -92,7 +92,7 @@ describe('Le groupe tombé hors combat, à la partie joueur', () => {
       survivre.click();
       $('[data-tour]:enabled')!.click();
     }
-    for (let i = 0; i < 10 && ouverte!.partie.etat().pendingCascade; i++) $('.vue [data-jeu*="jetValider"]:enabled')!.click();
+    for (let i = 0; i < 20 && ouverte!.partie.etat().pendingCascade; i++) ($('.vue [data-jeu*="jetValider"]:enabled') ?? $('.vue [data-jeu*="jetLancer"]:enabled'))!.click();
     return { section, $, stockage, retour, avant, etat: () => ouverte!.partie.etat() };
   }
 

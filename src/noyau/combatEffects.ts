@@ -2117,7 +2117,7 @@ function ouvrirLeTestDuFlow(
   const de = dieStep({
     id: idDansLaSequence(get, DE_DU_TEST_SOCIAL, 'test'), kind: DE_DU_TEST_SOCIAL, worldOwner: true, icon: 'navigation/des',
     label: t(cle === 'reaction' ? 'step.reactionAuStatut' : 'step.capricieux'), spec,
-    stake: stakeRef('flux', cle === 'reaction' ? 'reaction-au-statut' : 'capricieux', undefined, catalogue),
+    stake: stakeRef('flux', cle === 'reaction' ? 'reaction-de-l-interlocuteur' : 'capricieux', undefined, catalogue),
     meta: { ...metaDeBranche(node, label, porteur), testSocial: { test: structuredClone(node.test), ...qui, des, cle } }, // #2097
   });
   if (!de) return false;
