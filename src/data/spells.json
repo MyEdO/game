@@ -63115,7 +63115,8 @@
                     "on": "target",
                     "ops": [
                       {
-                        "op": "detourneDuLanceur"
+                        "op": "detourneDeLAuteur",
+                        "jusquALaChute": true
                       }
                     ]
                   }
@@ -63143,7 +63144,8 @@
                       "on": "target",
                       "ops": [
                         {
-                          "op": "detourneDuLanceur"
+                          "op": "detourneDeLAuteur",
+                          "jusquALaChute": true
                         }
                       ]
                     }
