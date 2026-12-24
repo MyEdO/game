@@ -1129,6 +1129,7 @@ import type {
   CoupALocaliser,
   CritiqueSansTouche,
   CoupRetenu,
+  SortDuCoup,
   GesteRetenu,
   SouffleDeSort,
   SortSurLaCible,
@@ -4803,9 +4804,10 @@ export function jouerLApresCoup(get: Get, set: SetFn, queue: QueueDuCoup): boole
       case 'reaction': {
         if (!s.battle) break;
         // LDB 40 l.25-31 ; LDB 41 l.76
+        const coup: CoupRetenu = { mode: 'reaction', queue: { ...q, depuis: 'reaction' } };
         const passe = frappePassiveChoisie(get, attacker, target, q)
-          ? franchirLaPorte(get, set, target, [agressionDe(attacker)], { mode: 'reaction', queue: { ...q, depuis: 'reaction' } }) : sansChoix('frappePassive');
-        if (!passe) return true;
+          ? franchirLaPorte(get, set, target, [agressionDe(attacker)], coup) : sansChoix('frappePassive');
+        if (passe === 'attend' || passe === 'perdu') return coupNonParti(get, set, target, coup, passe) === MAIN_RENDUE;
         if (riposteDeclaree(attacker, target, q, get().catalogue)) return jouerLaFrappePassive(get, set, passe, attacker, target, q, suivant, { id: 'riposte' });
         if (reactionDeBouclierEnDegats(get, set, attacker, target, q))
           return jouerLaFrappePassive(get, set, passe, attacker, target, q, suivant, { id: 'reactionDeBouclier' });
@@ -4892,8 +4894,9 @@ const voleeEntamee = (q: QueueDuCoup): QueueDuCoup => ({ ...q, suite: { ...q.sui
 /** Résout sur `cible` le projectile suivant de la volée `q`, à l'arme du tir, sauf s'il attend un choix ou un Test
  *  (`franchirLaPorte`) ; les autres le suivent. ADE II 04 l.287 ; LDB 40 l.29-31 */
 function tirerDeLaVolee(get: Get, set: SetFn, attacker: Combatant, cible: Combatant, q: QueueDuCoup): boolean {
-  const passe = franchirLaPorte(get, set, attacker, atteintsDuCoup(get, attacker, cible, q.weapon).map(agressionDe), { mode: 'volee', cibleId: cible.id, queue: q }, { enchaine: true });
-  if (!passe) return true;
+  const coup: CoupRetenu = { mode: 'volee', cibleId: cible.id, queue: q };
+  const passe = franchirLaPorte(get, set, attacker, atteintsDuCoup(get, attacker, cible, q.weapon).map(agressionDe), coup, { enchaine: true });
+  if (passe === 'attend' || passe === 'perdu') return coupNonParti(get, set, attacker, coup, passe) === MAIN_RENDUE;
   const suivants = voleeEntamee(q);
   const suite: SuiteDeCoup = { passe, volee: { restantes: 0 }, enchainement: { mode: 'apresCoup', queue: suivants } };
   if (maybeOpenDefense(get, set, attacker, cible, q.weapon, suite)) return true;
@@ -5233,8 +5236,9 @@ export function runPreemptShots(get: Get, set: SetFn, faits: string[] = []): boo
  *  compris. Rend `true` quand le tir, ou le suivant, tient la main. LDB 11 l.97-103 */
 function jouerLeTirRapide(get: Get, set: SetFn, tireur: Combatant, cible: Combatant, faits: string[]): boolean {
   const weapon = firedWeapon(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, tireur, cible, undefined, get().battle!.combatants, undefined, undefined, get().catalogue);
-  const passe = franchirLaConscience(get, set, tireur, atteintsDuCoup(get, tireur, cible, weapon).map(agressionDe), { coupRetenu: { mode: 'tirRapide', cibleId: cible.id, faits } });
-  if (!passe) return true;
+  const coup: CoupRetenu = { mode: 'tirRapide', cibleId: cible.id, faits };
+  const passe = franchirLaConscience(get, set, tireur, atteintsDuCoup(get, tireur, cible, weapon).map(agressionDe), { reprise: coup });
+  if (passe === 'attend' || passe === 'perdu') return coupNonParti(get, set, tireur, coup, passe) === MAIN_RENDUE;
   payerLeTirRapide(get, set, tireur);
   bus.emit(EVT.SCENE_DIRTY);
   const suite: SuiteDeCoup = { passe, enchainement: { mode: 'tirRapide', faits } };
@@ -6025,50 +6029,51 @@ function jouerAvantLeCoup(get: Get, set: SetFn, coup: CoupRetenu, etape: () => B
 }
 
 /** Rend à son cours le coup que le Test de `acteur` retenait : `passe`, il part ; sinon l'acteur y renonce, et ce qui
- *  suivait se poursuit. LDB 41 l.142 ; AA 07 l.117 */
-export function rendreLeCoup(get: Get, set: SetFn, acteur: Combatant, coup: CoupRetenu, passe: boolean): void {
+ *  suivait se poursuit ; rend la suspension de ce qu'il joue. LDB 41 l.142 ; AA 07 l.117 */
+export function rendreLeCoup(get: Get, set: SetFn, acteur: Combatant, coup: CoupRetenu, passe: boolean): SignalDeSuite {
   switch (coup.mode) {
     case 'declaration': {
       const { pa, title, icon } = coup;
       if (pa.dualSecond) reprendreLeClic(get, acteur.id, () => (passe ? frapperDeLaSeconde(get, set, pa.targetId, true) : fermerLEnchainement(get, set, { pendingDualStrike: null })));
       else if (passe) reprendreLeClic(get, acteur.id, () => poserLEtapeDAttaque(get, set, pa, title, icon));
-      return;
+      return undefined;
     }
     case 'serie': {
       const cible = garanti(porteurParId(get(), garanti(get().serieSubie, 'serieSubie', 'série d’attaques subies').cibleId), acteur.id, 'cible de la série d’attaques subies');
-      jouerFlowEntier(passe ? attaqueDeLaSerie(get, set, acteur, cible, coup.franchis) : poursuivreLaSerie(get, set));
-      return;
+      return passe ? attaqueDeLaSerie(get, set, acteur, cible, coup.franchis) : poursuivreLaSerie(get, set);
     }
     case 'tirRapide': {
       const cible = inBattleId(garanti(get().battle, acteur.id, 'combat du Tir rapide'), coup.cibleId);
-      jouerFlowEntier((passe && cible ? jouerLeTirRapide(get, set, acteur, cible, coup.faits) : runPreemptShots(get, set, coup.faits)) ? MAIN_RENDUE : undefined);
-      return;
+      return (passe && cible ? jouerLeTirRapide(get, set, acteur, cible, coup.faits) : runPreemptShots(get, set, coup.faits)) ? MAIN_RENDUE : undefined;
     }
     case 'secondeFrappe': {
       const off = acteur.weapons.find((w) => w.uid === coup.offWeaponUid);
       const cibles = passe && off && !isOutOfAction(acteur, get().catalogue) ? dualStrikeTargets(get, acteur, off) : [];
-      jouerFlowEntier((off && cibles.length ? frapperDeLaSecondeParLaMachine(get, set, acteur, off, cibles, coup.jet, coup.premiere) : jouerLApresCoup(get, set, coup.premiere)) ? MAIN_RENDUE : undefined);
-      return;
+      return (off && cibles.length ? frapperDeLaSecondeParLaMachine(get, set, acteur, off, cibles, coup.jet, coup.premiere) : jouerLApresCoup(get, set, coup.premiere)) ? MAIN_RENDUE : undefined;
     }
     case 'volee': {
       const cible = inBattleId(garanti(get().battle, acteur.id, 'combat de la volée'), coup.cibleId);
-      jouerFlowEntier((passe && cible ? tirerDeLaVolee(get, set, acteur, cible, coup.queue) : jouerLApresCoup(get, set, voleeEntamee(coup.queue))) ? MAIN_RENDUE : undefined);
-      return;
+      return (passe && cible ? tirerDeLaVolee(get, set, acteur, cible, coup.queue) : jouerLApresCoup(get, set, voleeEntamee(coup.queue))) ? MAIN_RENDUE : undefined;
     }
     case 'gratuite':
-      if (passe) jouerFlowEntier(applyTalentFreeAttack(get, set, acteur, coup.op, coup.fa, coup.source));
-      return;
+      return passe ? applyTalentFreeAttack(get, set, acteur, coup.op, coup.fa, coup.source) : undefined;
     case 'reaction':
-      jouerFlowEntier(jouerLApresCoup(get, set, passe ? coup.queue : apresLeTemps(coup.queue)) ? MAIN_RENDUE : undefined);
-      return;
+      return jouerLApresCoup(get, set, passe ? coup.queue : apresLeTemps(coup.queue)) ? MAIN_RENDUE : undefined;
     case 'fuite':
       confierLaSuite(set, [{ verbe: 'jouerLaFuite', moverId: coup.fuyardId, foeId: acteur.id, issue: passe ? 'frapper' : 'laisser' }]);
-      return;
+      return undefined;
     case 'saisie': {
       const porteur = garanti(porteurParId(get(), coup.porteurId), coup.porteurId, 'désarmé');
       journaliser(get, set, passe ? saisirEnLAir(get, set, acteur, porteur, coup.arme) : desarmer(get, set, acteur, porteur, coup.arme, 'chute'), 'etat', { actorId: acteur.id });
+      return undefined;
     }
   }
+}
+
+/** Le coup `coup` d'`acteur` que la porte ne laisse pas partir : il attend son choix ou son Test, ou ce qui le suivait se
+ *  poursuit sans lui (`rendreLeCoup`). LDB 40 l.25-31 ; LDB 41 l.76 */
+function coupNonParti(get: Get, set: SetFn, acteur: Combatant, coup: CoupRetenu, sort: SortDuCoup): SignalDeSuite {
+  return sort === 'attend' ? MAIN_RENDUE : rendreLeCoup(get, set, acteur, coup, false);
 }
 
 /** La 2ᵉ frappe du Maniement de deux armes sur `targetId` ; `testPasse` : le Test de main de l'Action est déjà passé.
@@ -6447,8 +6452,9 @@ function frapperDeLaSecondeParLaMachine(get: Get, set: SetFn, attacker: Combatan
   const esperance = (t: Combatant): number => degatsDeLaFrappe(ctx, attacker, t, off, off.type === 'distance' ? { dist: distanceDeLAttaque(s, attacker, t, off, get().catalogue) } : undefined);
   const cible = cibles.reduce((m, t) => (esperance(t) > esperance(m) ? t : m));
   const offWeaponUid = garanti(off.uid, attacker.id, 'arme de la main secondaire');
-  const passe = franchirLaConscience(get, set, attacker, atteintsDeLAttaque(get, { attackerId: attacker.id, targetId: cible.id, location: null, result: null, weaponUid: offWeaponUid, dualSecond: true }).map(agressionDe), { coupRetenu: { mode: 'secondeFrappe', offWeaponUid, jet, premiere }, enchaine: true });
-  if (!passe) return true;
+  const coup: CoupRetenu = { mode: 'secondeFrappe', offWeaponUid, jet, premiere };
+  const passe = franchirLaConscience(get, set, attacker, atteintsDeLAttaque(get, { attackerId: attacker.id, targetId: cible.id, location: null, result: null, weaponUid: offWeaponUid, dualSecond: true }).map(agressionDe), { reprise: coup, enchaine: true });
+  if (passe === 'attend' || passe === 'perdu') return coupNonParti(get, set, attacker, coup, passe) === MAIN_RENDUE;
   const { res, weapon, victim } = resolveDualSecond(get, attacker, cible, off, jet);
   // Le reste de l'après-coup de la 1ʳᵉ frappe (restitution, gratuites « à la touche ») suit la 2ᵉ.
   const suite: SuiteDeCoup = { passe, deferAttackerAdvantage: true, enchainement: { mode: 'apresCoup', queue: premiere }, secondeFrappe: true };
@@ -6660,8 +6666,9 @@ function applyTalentFreeAttack(get: Get, set: SetFn, actor: Combatant, op: Extra
   // CRB 086 l.246
   const sansOpposition = !!autreMain && !!fa.apresLeCoup?.touche && porteLaParade(actor, arme, cat);
   if (!attaqueGratuiteOffrable(get, actor, op, fa)) return undefined;
-  const passe = franchirLaPorte(get, set, actor, atteintsDuCoup(get, actor, target, arme).map(agressionDe), { mode: 'gratuite', op, fa, ...(source ? { source } : {}) }, fa.apresLeCoup ? { enchaine: true } : {});
-  if (!passe) return MAIN_RENDUE;
+  const coup: CoupRetenu = { mode: 'gratuite', op, fa, ...(source ? { source } : {}) };
+  const passe = franchirLaPorte(get, set, actor, atteintsDuCoup(get, actor, target, arme).map(agressionDe), coup, fa.apresLeCoup ? { enchaine: true } : {});
+  if (passe === 'attend' || passe === 'perdu') return coupNonParti(get, set, actor, coup, passe);
   if (!acheterUneAttaque(get, actor, coutDeLAttaqueGratuite(op))) return undefined;
   const uses = actor.freeAttacksThisRound ?? {};
   actor.freeAttacksThisRound = { ...uses, [fa.key]: (uses[fa.key] ?? 0) + 1, ...(op.perChargerOncePerRound ? { [`${fa.key}:${target.id}`]: 1 } : {}) };
@@ -7549,7 +7556,7 @@ export function refusDuLancer(s: JeuAvecCatalogue, lanceur: Combatant, cible: Co
 }
 
 /** Le Sort `spell` tel que `lanceur` le joue sur l'objet `uid` (`effectiveSpellOf`). */
-const sortAuSupport = (s: JeuAvecCatalogue, lanceur: Combatant, spell: SpellData, uid: string | undefined): SortJoue =>
+export const sortAuSupport = (s: JeuAvecCatalogue, lanceur: Combatant, spell: SpellData, uid: string | undefined): SortJoue =>
   effectiveSpellOf({ spellId: spell.id, ...poseDuSupport(s, lanceur, spell, uid) }, lanceur, catalogueDu(s)) ?? spell;
 
 /** Ouvre la modale d'incantation (jet différé, façon attaque) : pose `pendingCast` sans lancer. */
@@ -8658,17 +8665,16 @@ function filtreHorsPoseDuSort(spell: SortJoue) {
 export function jouerLeSortLance(get: Get, set: SetFn, caster: Combatant, target: Combatant, lu: SpellData, sl: number): EntreeDuJournal[] {
   const spell = choixDuLanceur(lu);
   const sourceSpell = sourceDissipableDe(get(), spell, caster, get().catalogue);
-  const forme = formeParDefaut(caster, spellEffectOps(spell.effects), get().catalogue);
   const affects = filtreHorsPoseDuSort(spell);
   const cibleAdmise = !affects || evalCondition(affects, combatConditionCtx(target, { caster, now: get().gameTime, issue: issueDeMarge(sl) }));
   const centreDirect = centreDirectDeLaZone(spell, caster, target);
   const lignes = cibleAdmise
     ? runCastFlow(get, set, target, caster, spellFlowFor(spell.effects, 'target'),
-      ctxDuLancer(get, set, caster, spell, { sl, drDOption: 0, duree: dureeDuLancer(get, caster, spell, sl), sourceSpell, ...forme }))
+      ctxDuLancer(get, set, caster, spell, { sl, drDOption: 0, duree: dureeDuLancer(get, caster, spell, sl), sourceSpell }))
     : [];
   if (spellOps(spell.effects, 'caster').length) {
     lignes.push(...runCastFlow(get, set, caster, caster, spellFlowFor(spell.effects, 'caster'),
-      ctxDuLancer(get, set, caster, spell, { sl, drDOption: 0, duree: dureeDuLancer(get, caster, spell, sl), sourceSpell, ...forme })));
+      ctxDuLancer(get, set, caster, spell, { sl, drDOption: 0, duree: dureeDuLancer(get, caster, spell, sl), sourceSpell })));
   }
   poserLaZoneDuSort(get, caster, spell, target, centreDirect, { paliers: 0, drs: { issue: issueDeMarge(sl), drDIncantation: sl, drDOption: 0 }, rounds: dureeDuLancer(get, caster, spell, sl).defaultDurationRounds ?? 1 }, lignes);
   return lignes;
@@ -9491,8 +9497,8 @@ function saisirEnLAir(get: Get, set: SetFn, attaquant: Combatant, porteur: Comba
   const { gameTime, catalogue: cat } = get();
   const faits = faitsDeLaSaisie(attaquant, porteur, arme, cat);
   consentir(attaquant, faits, gameTime, cat);
-  const passe = franchirLaConscience(get, set, attaquant, faits, { coupRetenu: { mode: 'saisie', porteurId: porteur.id, arme } });
-  return passe ? desarmer(get, set, attaquant, porteur, arme, passe) : [];
+  const passe = franchirLaConscience(get, set, attaquant, faits, { reprise: { mode: 'saisie', porteurId: porteur.id, arme } });
+  return passe === 'attend' ? [] : desarmer(get, set, attaquant, porteur, arme, passe === 'perdu' ? 'chute' : passe);
 }
 
 /** Les paliers de marge du Désarmer : la distance choisie, la direction choisie, la saisie d'une main libre. LDB 10 l.306 */
@@ -9578,8 +9584,11 @@ function jouerLeDesarmement(get: Get, set: SetFn, attacker: Combatant, target: C
   const humain = tenuParUnHumain(get(), attacker.id);
   if (spendableAdvantage(get().battle, attacker) > 0 && (humain || !enfreint(attacker, faits, get().gameTime, cat))) {
     if (!humain) {
+      const avant = comptePorteursDeSuite(get());
       journaliser(get, set, saisirEnLAir(get, set, attacker, target, arme), 'etat', { actorId: attacker.id });
-      return false;
+      if (comptePorteursDeSuite(get()) === avant) return false;
+      confierLaSuite(set, [{ verbe: 'apresCoup', queue: suivant }]);
+      return true;
     }
     pushChoice(set, (index) => ({
       id: `saisieEnLAir-${attacker.id}-${index}`, kind: 'saisieEnLAir', actorId: attacker.id, icon: 'melee/au-contact',
@@ -13092,7 +13101,7 @@ export const TABLES = {
         set(touchActors(get()));
         bus.emit(EVT.SCENE_DIRTY);
       }
-      rendreLeCoup(get, set, porteur, coupRetenu, !glisse || glisse.tient);
+      jouerFlowEntier(rendreLeCoup(get, set, porteur, coupRetenu, !glisse || glisse.tient));
       return glisse ? { applique: glisse.lignes, dejaDites: true } : {};
     },
     // Réussi, le coup retenu part (`rendreLeCoup`), ou l'attaque déclarée sur la cible bénie reprend par son clic, au
@@ -13105,13 +13114,13 @@ export const TABLES = {
         const { geste, coupRetenu } = step.meta;
         const auteur = garanti(porteurParId(get(), step.actorId ?? ''), step.id, 'auteur du geste gardé');
         conclureLaConscience(get, set, auteur, step.meta, success);
-        if (coupRetenu) rendreLeCoup(get, set, auteur, coupRetenu, success);
+        if (coupRetenu) jouerFlowEntier(rendreLeCoup(get, set, auteur, coupRetenu, success));
         else if (geste && success) chainStep(get, () => rejouer(get, set, auteur.id, geste));
         return { applique: drainPendingLog(get, set).map((e) => e.entree) };
       }
       if (step.meta?.coupRetenu) {
         const assaillant = garanti(porteurParId(get(), step.actorId ?? ''), step.id, 'assaillant de la Protection');
-        rendreLeCoup(get, set, assaillant, step.meta.coupRetenu, success);
+        jouerFlowEntier(rendreLeCoup(get, set, assaillant, step.meta.coupRetenu, success));
         return {};
       }
       const battle = garanti(get().battle, step.id, 'combat de la Protection');

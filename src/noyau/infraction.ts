@@ -36,13 +36,14 @@ import type { Combatant } from '../engine/types';
 import { pluriel, t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { jouerPourLIA, purposeDeLaCascadeEnCours, pushStep } from './cascade';
+import { jouerFlowEntier } from './combatEffects';
 import { etapeDeConscience, rendreLeCoup } from './combatFlow';
 import { chainStep } from './enchainerEtape';
 import type { Jeu } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
 import { ecrireActeur, porteurParId } from './monde/combatants';
 import { aiDriven, withActingSeat } from './netOwnership';
-import type { CascadeStep, CascadeStepMeta, CoupRetenu, GesteRetenu } from './pendings';
+import type { CascadeStep, CascadeStepMeta, CoupRetenu, GesteRetenu, SortDuCoup } from './pendings';
 import { refuserGeste } from './refusVisible';
 import { choiceStep, idDansLaSequence, openSequence, ouvrirLEtape, surfaceDeLEtape } from './rollSeam';
 import { siegeDe, tenuParUnHumain } from './sieges';
@@ -114,6 +115,10 @@ const choisitLuiMeme = (s: Jeu, c: Combatant): boolean => tenuParUnHumain(s, c.i
 
 /** Ce que retient une porte : un geste du joueur, qu'elle rejoue, ou un coup, qu'elle rend à son cours (`rendreLeCoup`). */
 type Reprise = GesteRetenu | CoupRetenu;
+/** Ce que rend la porte au lieu d'un laissez-passer : `null` à un geste ; à un coup, s'il attend ou s'il est perdu, ce que son
+ *  site joue (`coupNonParti`). */
+type Refuse<R> = R extends CoupRetenu ? SortDuCoup : null;
+const refuser = <R extends Reprise | undefined>(reprise: R, sort: SortDuCoup): Refuse<R> => (reprise && 'mode' in reprise ? sort : null) as Refuse<R>;
 const repriseDe = (reprise: Reprise): Pick<CascadeStepMeta, 'geste' | 'coupRetenu'> => ('verbe' in reprise ? { geste: reprise } : { coupRetenu: reprise });
 
 /** Joue `etape`, que retient `reprise`, sur sa fenêtre : à la suite du coup que joue la séquence de combat, sinon seule
@@ -123,18 +128,18 @@ function ouvrirLaPorte(get: Get, set: SetFn, reprise: Reprise | undefined, etape
   else ouvrir();
 }
 
-/** Le laissez-passer du geste de `c` qui accomplirait `faits` ; `null` s'il attend son choix, quand ils enfreignent un
+/** Le laissez-passer du geste de `c` qui accomplirait `faits` ; à défaut `Refuse`, s'il attend son choix, quand ils enfreignent un
  *  commandement auquel il n'a pas consenti et qu'un joueur choisit pour lui (`choisitLuiMeme`), ou un Test de Conscience
  *  (`franchirLaConscience`). `reprise` part ou se perd au choix ; `enchaine` : la suite d'un même geste. Hors combat, un
  *  consentement ne vaut que pour le geste rejoué et sa suite. LDB 40 l.25-31 ; LDB 41 l.76 */
-export function franchirLaPorte(get: Get, set: SetFn, c: Combatant, faits: readonly FaitAccompli[], reprise: Reprise, { enchaine }: { enchaine?: true } = {}): LaissezPasser | null {
+export function franchirLaPorte<R extends Reprise>(get: Get, set: SetFn, c: Combatant, faits: readonly FaitAccompli[], reprise: R, { enchaine }: { enchaine?: true } = {}): LaissezPasser | Refuse<R> {
   const s = get();
   const { catalogue: cat, battle } = s;
-  if (refuseParLaConscience(get, set, c, faits, reprise)) return null;
+  if (refuseParLaConscience(get, set, c, faits)) return refuser(reprise, 'perdu');
   const vaut = battle || auRejeu || enchaine;
   if (!vaut) retirerLesConsentements(get, set, c.id);
   const infractions = (vaut ? infractionsAConsentir : infractionsDesFaits)(c, faits, s.gameTime, cat);
-  if (!infractions.length || !choisitLuiMeme(s, c)) return franchirLaConscience(get, set, c, faits, { ...repriseDe(reprise), enchaine });
+  if (!infractions.length || !choisitLuiMeme(s, c)) return franchirLaConscience(get, set, c, faits, { reprise, enchaine });
   const commandements = distincts(infractions);
   const step = choiceStep({
     id: idDansLaSequence(get, 'infraction'), kind: 'infraction', label: t('fenetre.infraction'), actorId: c.id,
@@ -148,18 +153,17 @@ export function franchirLaPorte(get: Get, set: SetFn, c: Combatant, faits: reado
     meta: { ...repriseDe(reprise), consentements: infractions.map((i) => i.consentement) },
   });
   if (step) ouvrirLaPorte(get, set, reprise, step, () => void openSequence(get, set, { title: t('fenetre.infraction'), purpose: 'test', steps: [step] }));
-  return null;
+  return refuser(reprise, 'attend');
 }
 
 /** Le geste de `c` est-il fermé (`gesteFerme`) : le Test d'une garde qu'il porte a déjà échoué contre ce que `faits`
- *  trahirait ? Le refus se dit, sans nouveau Test, et le coup retenu se perd. LDB 41 l.76 ; CRB 066 l.77 */
-function refuseParLaConscience(get: Get, set: SetFn, c: Combatant, faits: readonly FaitAccompli[], reprise: Reprise | undefined): boolean {
+ *  trahirait ? Le refus se dit, sans nouveau Test. LDB 41 l.76 ; CRB 066 l.77 */
+function refuseParLaConscience(get: Get, set: SetFn, c: Combatant, faits: readonly FaitAccompli[]): boolean {
   const { catalogue: cat, gameTime, battle } = get();
   const auteur = porteurParId(get(), c.id) ?? c;
   const garde = gardesDesCommandements(auteur).find(({ dieu }) => gestesTrahis(auteur, dieu, faits, cat).some((cle) => gesteFerme(auteur, cle, gameTime, cat)));
   if (!garde) return false;
   refuserGeste(get, set, { motif: 'gesteFerme', qui: nomDe(auteur), culte: { id: garde.dieu }, jusqua: battle ? 'tour' : 'jour' });
-  if (reprise && 'mode' in reprise) rendreLeCoup(get, set, auteur, reprise, false);
   return true;
 }
 
@@ -167,30 +171,29 @@ function refuseParLaConscience(get: Get, set: SetFn, c: Combatant, faits: readon
 const gestesTrahis = (c: Combatant, dieu: string, faits: readonly FaitAccompli[], cat: Catalogue): string[] =>
   faits.flatMap((fait) => commandementsTrahis(c, dieu, fait, cat).map((k) => cleDuConsentement(k.cle, fait.victime)));
 
-/** Le laissez-passer du geste de `c` qui accomplirait `faits` ; `null` s'il attend un Test de Conscience, ou l'a perdu : ils
+/** Le laissez-passer du geste de `c` qui accomplirait `faits` ; à défaut `Refuse`, s'il attend un Test de Conscience ou l'a raté : ils
  *  trahissent un commandement d'un dieu qui le garde (`gardesDesCommandements`), prêtre ou non. Une fenêtre
- *  rejoue `geste` une fois réussie ; `coupRetenu` part ou se perd à l'issue du Test ; sans fenêtre, le geste suit son cours.
+ *  retient `reprise`, qui part ou se perd à l'issue du Test ; sans fenêtre, le geste suit son cours.
  *  LDB 41 l.76 ; CRB 066 l.77 */
-export function franchirLaConscience(get: Get, set: SetFn, c: Combatant, faits: readonly FaitAccompli[], { geste, coupRetenu, enchaine }: { geste?: GesteRetenu; coupRetenu?: CoupRetenu; enchaine?: true } = {}): LaissezPasser | null {
+export function franchirLaConscience<R extends Reprise | undefined = undefined>(get: Get, set: SetFn, c: Combatant, faits: readonly FaitAccompli[], { reprise, enchaine }: { reprise?: R; enchaine?: true } = {}): LaissezPasser | Refuse<R> {
   const { catalogue: cat } = get();
   const auteur = porteurParId(get(), c.id) ?? c;
-  if (refuseParLaConscience(get, set, auteur, faits, coupRetenu)) return null;
+  if (refuseParLaConscience(get, set, auteur, faits)) return refuser(reprise as R, 'perdu');
   if (!enchaine) oublierLesGestesEnConscience(auteur);
   for (const garde of gardesDesCommandements(auteur)) {
     if (enchaine && gesteAccompliEnConscience(auteur, garde.dieu)) continue;
     const dus = faits.filter((fait) => commandementsTrahis(auteur, garde.dieu, fait, cat).length && !auteur.infractionsConsenties?.includes(cleDeConscience(garde.dieu, fait.victime)));
     if (!dus.length) continue;
     const meta = { consentements: dus.map(({ victime }) => cleDeConscience(garde.dieu, victime)), gestesFermes: gestesTrahis(auteur, garde.dieu, dus, cat) };
-    const etape = etapeDeConscience(get, auteur, garde, { ...meta, ...(coupRetenu ? { coupRetenu } : {}) });
+    const etape = etapeDeConscience(get, auteur, garde, meta);
     if (!etape) continue;
-    const enFenetre = surfaceDeLEtape(get, etape) !== 'I';
-    if (enFenetre) {
-      const retenue = geste ? { ...etape, meta: { ...etape.meta, geste } } : etape;
-      ouvrirLaPorte(get, set, coupRetenu, retenue, () => void ouvrirLEtape(get, set, retenue, t('fenetre.conscience')));
-      return null;
+    if (surfaceDeLEtape(get, etape) !== 'I') {
+      const retenue = reprise ? garanti(etapeDeConscience(get, auteur, garde, { ...meta, ...repriseDe(reprise) }), etape.id, 'Test de Conscience du geste retenu') : etape;
+      ouvrirLaPorte(get, set, reprise, retenue, () => void ouvrirLEtape(get, set, retenue, t('fenetre.conscience')));
+      return refuser(reprise as R, 'attend');
     }
     const jouee = ouvrirLEtape(get, set, etape, t('fenetre.conscience'))?.find((s) => s.id === etape.id);
-    if (coupRetenu || !jouee || !estJete(jouee.result) || !jouee.result.success) return null;
+    if (!jouee || !estJete(jouee.result) || !jouee.result.success) return refuser(reprise as R, 'perdu');
   }
   return delivrer('franchie');
 }
@@ -252,7 +255,7 @@ export const TABLES = {
       const acteurId = garanti(step.actorId, step.id, 'prêtre averti');
       const { geste, coupRetenu, consentements } = step.meta ?? {};
       if (persiste) set(ecrireActeur(get(), acteurId, (c) => ({ ...c, infractionsConsenties: [...new Set([...c.infractionsConsenties ?? [], ...garanti(consentements, step.id, 'consentements de la porte')])] })));
-      if (coupRetenu) rendreLeCoup(get, set, garanti(porteurParId(get(), acteurId), step.id, 'prêtre averti'), coupRetenu, persiste);
+      if (coupRetenu) jouerFlowEntier(rendreLeCoup(get, set, garanti(porteurParId(get(), acteurId), step.id, 'prêtre averti'), coupRetenu, persiste));
       else if (persiste) chainStep(get, () => rejouer(get, set, acteurId, garanti(geste, step.id, 'geste retenu')));
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,

@@ -67,6 +67,7 @@ import {
   castSpell,
   refusDuLancer,
   refusDuSupport,
+  sortAuSupport,
   effectiveSpellOf,
   castExtraTargets,
   finishPlayerAction,
@@ -2450,7 +2451,7 @@ export function createCombatSlice(get: Get, set: Set) {
         return;
       }
       const cible = cibleId === undefined ? lanceur : s.party.find((c) => c.id === cibleId)!;
-      if (!franchirLaPorte(get, set, lanceur, faitsDuSort(lanceur, [cible], spell, get().catalogue, 'aChoisir'), { verbe: 'incanterLeSort', args: [lanceurId, spellId, cible.id, ...(supportUid === undefined ? [] : [supportUid])] })) return;
+      if (!franchirLaPorte(get, set, lanceur, faitsDuSort(lanceur, [cible], sortAuSupport(s, lanceur, spell, supportUid), get().catalogue, 'aChoisir'), { verbe: 'incanterLeSort', args: [lanceurId, spellId, cible.id, ...(supportUid === undefined ? [] : [supportUid])] })) return;
       castSpell(get, set, lanceur, cible, spellId, supportUid); // pose `pendingCast` (missile:false)
     },
 

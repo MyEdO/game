@@ -190,10 +190,11 @@ function jouerLaFuite(get: Get, set: Set, { moverId, foeId, issue }: Extract<Clo
   }
   const faits = [agressionDe(mover)];
   consentir(foe, faits, gameTime, cat);
-  const coup = franchirLaConscience(get, set, foe, faits, { coupRetenu: { mode: 'fuite', fuyardId: moverId } });
-  if (!coup) return;
+  const coup = franchirLaConscience(get, set, foe, faits, { reprise: { mode: 'fuite', fuyardId: moverId } });
+  if (coup === 'attend') return;
+  if (coup === 'perdu') return jouerLaFuite(get, set, { verbe: 'jouerLaFuite', moverId, foeId, issue: 'laisser' });
   set({ pendingDisengage: { moverId, foeId, canSacrifice: false, coup, phase: 'choix', atk: null, def: null, result: null } });
-  const hote = hostStep(get, { id: 'disengage', kind: 'desengagement', jet: 'desengagement', actorId: moverId });
+  const hote = hostStep(get, { id: idDansLaSequence(get, 'disengage', 'combat'), kind: 'desengagement', jet: 'desengagement', actorId: moverId });
   if (hote) openSequence(get, set, { title: t('step.seDesengager'), icon: 'action/se-desengager', purpose: 'combat', steps: [hote] });
   get().jetRegler('desengagement', 'fuir', true);
 }

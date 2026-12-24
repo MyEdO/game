@@ -1,10 +1,20 @@
 /** La porte d'infraction et la Conscience hors du clic d'attaque : la pièce que l'on sert, l'attaque gratuite, la Riposte,
  *  l'arme saisie au vol. LDB 40 l.25-31 ; LDB 41 l.76 ; CRB 066 l.77 ; MyEdO/game#7680 */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, poseSurDeNonTombe } from './cascade.testkit';
-import { applyAttackResult, castSpell, jouerLeSortLance, poursuivreLaFuite, resumeCleaveChain, runEnemyAI } from './combatFlow';
+import {
+  applyAttackResult,
+  castSpell,
+  jouerLeSortLance,
+  poursuivreLaFuite,
+  resumeCleaveChain,
+  runEnemyAI,
+  runPreemptShots,
+  jouerLApresCoup,
+} from './combatFlow';
 import { deDeCombat } from './ouvertureDuTour.testkit';
+import { runFlow } from './combatEffects';
 import { fenetreDIncantation } from './fenetreDIncantation';
 import { enfreint, faitsDuSort } from './infraction';
 import { spendableAdvantage } from './combat/advantagePool';
@@ -19,7 +29,9 @@ import { engage } from '../engine/engagement';
 import { resetDesFixes, setDesFixes } from '../engine/fixedDie';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { hydratePoste, itemFromTrappingById, recomputeLoadout, unarmedWeapon } from '../engine/items';
-import { MANQUE_DE_TEST } from '../engine/journal.testkit';
+import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { qualiteDeFixture } from '../engine/bouclierDuCrb.testkit';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { drFixe } from '../engine/tests.testkit';
@@ -318,6 +330,16 @@ describe('le sort qui arme son lanceur pèse une fois l’arme en main (LDB 31 l
     expect([kinds(), incanter(cle), etat()]).toEqual([['infraction'], 1, attendu]);
   });
 
+  it.each([['shallya', 'arme-aethyrique', [undefined]], ['verena', 'carreau', [undefined]], ['verena', 'fauche-demon', []]])('inscrit sur un parchemin, il n’est pas lancé : ni avertissement ni Péché : %s, %s (VDM 12 l.79)', (dieu, spec, ecrits) => {
+    const parchemin = itemFromTrappingById('parchemin-de-sort', idsDeTest, undefined, undefined, CAT)!;
+    const h = { ...mage(dieu, 'base'), spells: [spec], items: [{ ...parchemin, uid: 'p', spec, ebauche: true }], talents: [talent('beni', dieu), talent('magie-des-arcanes', 'feu'), talent('magie-des-arcanes', 'lumiere'), talent('lire-ecrire')] } as never as Combatant;
+    horsCombat(h);
+    deDeCombat(5);
+    g().incanterLeSort('h', spec, 'h', 'p');
+    expect(kinds()).not.toContain('infraction');
+    expect([!!g().pendingCast, incanter('persister'), etat().slice(1), lanceur().items!.map((i) => i.ebauche)]).toEqual([true, 0, [0, 0], ecrits]);
+  });
+
   it.each([['hallebarde', 1, 2], ['baton-de-combat', 0, 0]])('au choix des formes, l’avertissement porte sur l’arme choisie : %s', (forme, portes, peche) => {
     bataille(mage('shallya', 'armes-d-hast'), nain({ pos: { x: 20, y: 20 } }));
     deDeCombat(5);
@@ -363,6 +385,12 @@ describe('le sort qui arme son lanceur pèse une fois l’arme en main (LDB 31 l
       bataille(mage('shallya', 'base', 'armes-d-hast'), nain({ pos: { x: 20, y: 20 } }));
       jouerLeSortLance(banc.getState, banc.setState, vif(), vif(), entreeDe('spells', 'arme-aethyrique', CAT)!, 3);
       expect(tenue()).toContain('Bâton de combat');
+    });
+
+    it('une op d’auteur, hors de tout Sort, donne la même forme', () => {
+      horsCombat(mage('shallya', 'base', 'armes-d-hast'));
+      runFlow(banc.getState, banc.setState, { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'grantWeapon', label: 'Lame', damage: 3, chooseForm: true }] } } as never);
+      expect(tenue()).toBe('Lame (Bâton de combat)');
     });
   });
 });
@@ -501,5 +529,148 @@ describe('Au contact et l’Empoignade passent la porte de leur verbe (LDB 62 l.
     expect(kinds()).toEqual(['infraction']);
     mener({ infraction: 'persister', ouvertureDEmpoignade: 'tester' });
     expect(vif().sinPoints).toBe(2);
+  });
+});
+
+describe('le Test de Conscience ne décide que du coup : ce qui le suivait reprend toujours (LDB 41 l.76)', () => {
+  /** Les cas : le siège qui tient `h`, si le dieu de sa garde réprouve le coup, le dé de Conscience. */
+  const CAS = ([true, false] as const).flatMap((ia) => ([true, false] as const).flatMap((protege) => [5, 95].map((de) => ({ ia, protege, de }))));
+  const DE_LA_MACHINE = CAS.filter(({ ia }) => ia);
+  const ARC = { ...arme('arc'), type: 'distance', subType: 'arc', range: 60, damage: { plusBF: false, flat: 4 } } as never as Weapon;
+  const TOUCHE = { hit: true, attackerRoll: 21, netSL: 1, location: 'corps', damage: 6, woundsLost: 2, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
+    attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 60, target: 60, roll: 21, success: true, sl: drFixe(3), mods: [] } } as unknown as AttackResult;
+  const PAREE = { hit: false, attackerRoll: 64, defenderRoll: 12, netSL: 4, critical: false, advantageTo: 'defenseur', defenderDefeated: false, issue: MANQUE_DE_TEST, parryWeapon: arme('rapiere', [{ id: 'rapide' }]),
+    defenderDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 60, target: 60, roll: 12, success: true, sl: drFixe(5), mods: [], mode: 'parade' },
+    attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 60, target: 60, roll: 64, success: false, sl: drFixe(-1), mods: [] } } as unknown as AttackResult;
+  const camps = (ia: boolean) => (ia ? { h: 'ennemi', autre: 'heros' } : { h: 'heros', autre: 'ennemi' }) as { h: Combatant['kind']; autre: Combatant['kind'] };
+  const cible = (ia: boolean, protege: boolean, p: Partial<Combatant> = {}) => combattant({ id: 'nain', kind: camps(ia).autre, pos: { x: 3, y: 2 }, groups: [protege ? 'nain' : 'humain'], wounds: blessuresDeBase(90), ...p } as never);
+  /** `h`, gardé par Sigmar, au tour de `autres[0]`, son Action prise. */
+  function champ(ia: boolean, de: number, garde: Partial<Combatant>, ...autres: Combatant[]): void {
+    const h = tenuPar('sigmar', 'garde', { kind: camps(ia).h, ...garde });
+    bataille(h, ...autres);
+    banc.setState({ battle: { ...g().battle!, turn: 1, acted: true } });
+    deDeCombat(de);
+  }
+  const jetsDeConscience = () => g().battle!.log.filter(({ entree }) => entree.sorte === 'jet' && JSON.stringify(entree).includes('force-mentale')).length;
+  /** Mène jusqu'à leur terme les fenêtres ouvertes ; rend les Tests de Conscience joués. */
+  function terme(de: number, choix: Record<string, string> = {}): number {
+    let fenetres = 0;
+    for (let i = 0; i < 60 && (g().pendingCascade || g().pendingDefense || g().pendingDisengage); i++) {
+      if (g().pendingDefense) { if (!g().pendingDefense!.result) g().jetLancer('defense'); g().jetValider('defense'); }
+      else if (g().pendingDisengage?.phase === 'fuir') { for (const id of ['h', 'nain']) g().jetLancer('fuite', id); g().jetValider('fuite'); }
+      else fenetres += combien(mener(choix, de), 'protection');
+      banc.avancer(1);
+    }
+    return Math.max(fenetres, jetsDeConscience());
+  }
+  const reste = () => [!!g().pendingCascade, !!g().pendingDefense, !!g().pendingDisengage, g().suspendedCascades.length];
+  const VIDE = [false, false, false, 0];
+  /** La restitution de l'Action, dernier maillon de ce qui suit le coup. */
+  const SUITE = { passe: PASSE, enchainement: { mode: 'aucun' as const }, restitution: { prevActed: false } };
+
+  it.each(CAS)('la Riposte : %o', ({ ia, protege, de }) => {
+    const n = cible(ia, protege);
+    champ(ia, de, { weapons: [arme('rapiere', [{ id: 'rapide' }])], talents: [talent('riposte')] as never }, n, loin());
+    engage(vif(), vif('nain'));
+    const signal = applyAttackResult(banc.getState, banc.setState, vif('nain'), vif(), vif('nain').weapons[0], PAREE, { suite: SUITE });
+    if (ia) expect([signal, reste()]).toEqual([undefined, VIDE]);
+    expect([terme(de), vif('nain').wounds.current < 90, g().battle!.acted, reste()]).toEqual([protege ? 1 : 0, !protege || de === 5, false, VIDE]);
+  });
+
+  it.each(CAS)('l’attaque gratuite de talent : %o', ({ ia, protege, de }) => {
+    const n = cible(ia, protege, { conditions: [{ id: 'surpris', value: 1 }] as never });
+    champ(ia, de, { talents: [talent('assaut-feroce')] as never, advantage: elanFixe(3) }, n, loin());
+    engage(vif(), vif('nain'));
+    applyAttackResult(banc.getState, banc.setState, vif(), vif('nain'), vif().weapons[0], TOUCHE, { suite: { ...SUITE, gratuitesALaTouche: true } });
+    if (ia && protege && de === 95) expect(reste()).toEqual(VIDE);
+    expect([terme(de, { choixDeclenche: 'oui' }), Object.values(vif().freeAttacksThisRound ?? {}).some((x) => !!x), g().battle!.acted, reste()]).toEqual([protege ? 1 : 0, !protege || de === 5, false, VIDE]);
+  });
+
+  it.each(CAS)('la volée : %o', ({ ia, protege, de }) => {
+    const livre = { 'qualities.json': [{ ...qualiteDeFixture('volee-fx', {}), subType: 'arme', capabilities: { objetMagique: true, volee: { nombre: { n: 1, sides: 10 }, rayonMeters: 1.5 } } }] } as never;
+    banc = ouvrirLeBanc({ catalogue: catalogueAvec(livre, { regles: SANS_DEROUTE }) });
+    const n = cible(ia, protege, { pos: { x: 6, y: 2 } });
+    champ(ia, de, { weapons: [{ ...ARC, qualities: [{ id: 'volee-fx' }] } as never] }, n, loin());
+    jouerLApresCoup(banc.getState, banc.setState, { attackerId: 'h', targetId: 'nain', weapon: vif().weapons[0], res: TOUCHE, depuis: 'volee', suite: { ...SUITE, volee: { restantes: 2 } } });
+    if (ia && protege && de === 95) expect(reste()).toEqual(VIDE);
+    expect([terme(de), g().battle!.acted, reste()]).toEqual([protege ? 1 : 0, false, VIDE]);
+  });
+
+  it.each(DE_LA_MACHINE)('la 2ᵉ frappe des deux armes : %o', ({ ia, protege, de }) => {
+    const lames = [{ ...arme('m'), hand: 'main', hands: 1 }, { ...arme('o'), hand: 'secondaire', hands: 1 }] as never as Weapon[];
+    champ(ia, de, { weapons: lames, talents: [talent('maniement-de-deux-armes')] as never }, cible(ia, protege));
+    engage(vif(), vif('nain'));
+    applyAttackResult(banc.getState, banc.setState, vif(), vif('nain'), vif().weapons[0], TOUCHE, { suite: { ...SUITE, dualMain: { offWeaponUid: 'o', par: 'machine' } } });
+    if (protege && de === 95) expect(reste()).toEqual(VIDE);
+    expect([terme(de), g().battle!.acted, reste()]).toEqual([protege ? 1 : 0, false, VIDE]);
+  });
+
+  it.each(DE_LA_MACHINE)('le Tir rapide, puis celui du tireur suivant : %o', ({ protege, de }) => {
+    const tireur = (id: string, y: number, garde: Partial<Combatant> = {}) => combattant({ ...garde, id, kind: 'ennemi', pos: { x: 8, y }, weapons: [ARC], items: [{ uid: 'arc', label: 'Arc', kind: 'distance', qualities: [] }], loadouts: [{ id: 's', main: 'arc' }], activeLoadoutId: 's', talents: [talent('tir-rapide')] } as never);
+    bataille(cible(true, protege), tireur('h', 2, tenuPar('sigmar', 'garde')), tireur('second', 4));
+    banc.setState({ battle: { ...g().battle!, turn: -1 } });
+    deDeCombat(de);
+    runPreemptShots(banc.getState, banc.setState);
+    const tests = terme(de);
+    const tire = g().battle!.log.some((l) => l.kind === 'tir' && l.actorId === 'h');
+    expect([tests, tire, !!vif('second').loseNextAction, g().battle!.turn >= 0, reste()]).toEqual([protege ? 1 : 0, !protege || de === 5, true, true, VIDE]);
+  });
+
+  it.each(CAS)('l’arme que le coup fait lâcher : %o', ({ ia, protege, de }) => {
+    const lame = { ...itemFromTrappingById('arme-simple', idsDeTest, undefined, undefined, CAT)!, uid: 'lame' };
+    const n = cible(ia, false, { weapons: [], items: [lame], loadouts: [{ id: 'n', main: 'lame' }], activeLoadoutId: 'n' } as never);
+    const h = tenuPar(protege ? 'shallya' : 'sigmar', 'garde', { kind: camps(ia).h, weapons: [], items: [], loadouts: [{ id: 'h' }], activeLoadoutId: 'h', advantage: elanFixe(3), talents: [talent('desarmer')] } as never);
+    for (const c of [h, n]) recomputeLoadout(c, CAT);
+    engage(h, n);
+    bataille(h, n, loin());
+    banc.setState({ battle: { ...g().battle!, turn: 1, acted: true } });
+    deDeCombat(de);
+    jouerLApresCoup(banc.getState, banc.setState, { attackerId: 'h', targetId: 'nain', weapon: unarmedWeapon(), res: { ...TOUCHE, suiteDuMode: 'desarmement' }, depuis: 'reaction', suite: SUITE });
+    if (ia) expect(g().battle!.acted, 'la suite attend la chute de l’arme').toBe(protege && de === 95);
+    expect([terme(de, { saisieEnLAir: 'saisir' }), vif().weapons.some((w) => w.uid === 'lame'), vif('nain').weapons.some((w) => w.uid === 'lame'), g().battle!.acted, reste()])
+      .toEqual([protege ? 1 : 0, !protege || de === 5, false, false, VIDE]);
+  });
+
+  describe.each([['4e', catalogueDuBanc()], ['5e', catalogueDuJeu5e()]])('la Fuite, cœur %s (LDB 15 l.63 ; CRB 035 l.57)', (coeur, cat) => {
+    it.each(CAS)('%o', ({ ia, protege, de }) => {
+      banc = ouvrirLeBanc({ catalogue: cat });
+      const n = cible(ia, protege);
+      champ(ia, de, { advantage: elanFixe(2) }, n, loin());
+      engage(vif(), vif('nain'));
+      banc.setState({ battle: { ...g().battle!, turn: 1, acted: false } });
+      if (ia) g().rompreLEngagement();
+      else banc.setState({ pendingDisengage: { moverId: 'nain', foeId: 'h', canSacrifice: false, phase: 'choix', atk: null, def: null, result: null } } as never);
+      g().jetRegler('desengagement', 'fuir', true);
+      const tests = terme(de, { frapperLesFuyards: 'frapper', choixDeclenche: 'oui' });
+      if (coeur === '4e') expect(vif('nain').wounds.current < 90).toBe(de === 5);
+      expect([tests, g().battle!.rupture?.voie, g().pendingDefense, reste()]).toEqual([protege ? 1 : 0, 'fuite', null, VIDE]);
+    });
+  });
+
+  it.each([true, false])('la Fuite retentée à l’échec du même tour laisse filer sans nouveau Test : ia %s', (ia) => {
+    const n = cible(ia, true);
+    champ(ia, 95, {}, n, loin());
+    let tests = 0;
+    engage(vif(), vif('nain'));
+    for (let i = 0; i < 2; i++) {
+      banc.setState({ battle: { ...g().battle!, turn: 1, acted: false, rupture: undefined } });
+      engage(vif(), vif('nain'));
+      if (ia) g().rompreLEngagement();
+      else banc.setState({ pendingDisengage: { moverId: 'nain', foeId: 'h', canSacrifice: false, phase: 'choix', atk: null, def: null, result: null } } as never);
+      g().jetRegler('desengagement', 'fuir', true);
+      tests = Math.max(tests, terme(95, { frapperLesFuyards: 'frapper' }));
+      expect([tests, g().battle!.rupture?.voie, reste()]).toEqual([1, 'fuite', VIDE]);
+    }
+  });
+
+  it.each(DE_LA_MACHINE)('l’attaque déclarée, la main ensanglantée : le tour s’achève : %o', ({ protege, de }) => {
+    const [h, n] = [tenuPar('sigmar', 'garde', { kind: 'ennemi', handGates: ['main'], conditions: [{ id: 'hemorragique', value: 1 }] } as never), cible(true, protege)];
+    engage(h, n);
+    bataille(h, n);
+    glacis();
+    deDeCombat(de);
+    runEnemyAI(banc.getState, banc.setState, 'h');
+    for (let i = 0; i < 5 && g().battle!.turn === 0; i++) { banc.jusquA((s) => !!s.pendingDefense || !!s.pendingCascade || s.battle?.turn !== 0); terme(de); }
+    expect([g().battle!.turn, reste()]).toEqual([1, VIDE]);
   });
 });

@@ -388,7 +388,7 @@ describe('#1262 lot 5b — HÔTES du store : le pending d’abord, le mint ensui
     expect(apres.groupOwner, 'deux acteurs JOUÉS → moment partagé, posé par le mint').toBe(true);
     expect(modalOwnerOf(banc.getState()), 'chacun des deux sièges voit la fenêtre où se tient SA rangée').toBe('*');
     expect(Object.keys(apres).sort(), 'une étape hôte ne porte que sa déclaration').toEqual(['actorId', 'groupOwner', 'id', 'jet', 'kind']);
-    expect(apres.id).toBe(avant.id);
+    expect(apres.id, 'le coup tranché, la Fuite a sa propre étape').toMatch(/^disengage-\d+$/);
     expect(apres.kind).toBe(avant.kind);
     expect(apres.actorId).toBe(fuyard.id);
     expect(Object.keys(avant).filter((k) => !(k in apres)), 'aucun champ de l’étape réelle n’est perdu au remint').toEqual([]);
