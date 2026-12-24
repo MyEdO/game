@@ -113844,7 +113844,8 @@
     "harvest": {
       "rarity": "exotique",
       "maison": "Esprit des bois, comme les Farfadets."
-    }
+    },
+    "maison": "L’option « Consume Alcohol » (Salzenmund 59 l.23), une Compétence sans valeur imprimée, reste au récit."
   },
   {
     "id": "revenant-agent",
@@ -113884,7 +113885,7 @@
         "id": "infravision"
       },
       {
-        "id": "endurant"
+        "id": "increvable"
       },
       {
         "id": "insensible-a-la-douleur"
@@ -114248,7 +114249,8 @@
         "note": "Salzenmund 56 l.47"
       }
     },
-    "named": true
+    "named": true,
+    "maison": "L’Invocation d’un colosse nécrofex (Salzenmund 56 l.63) et le dressage de sa manticore, « Trained » sans précision, restent au récit."
   },
   {
     "id": "mineur-de-fond",
@@ -115165,6 +115167,9 @@
         "id": "foulee"
       },
       {
+        "id": "increvable"
+      },
+      {
         "id": "infravision"
       },
       {
@@ -115206,11 +115211,7 @@
       }
     ],
     "skills": [],
-    "talents": [
-      {
-        "id": "dur-a-cuire"
-      }
-    ],
+    "talents": [],
     "trappings": [],
     "spells": [],
     "descRef": {

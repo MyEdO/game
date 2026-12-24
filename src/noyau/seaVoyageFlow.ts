@@ -512,13 +512,14 @@ export function syncHullWoundsFromVessel(hull: Combatant, vessel: Pick<CampaignV
   if (vessel.wounds) hull.wounds = blessuresPosees(hull, vessel.wounds.max, Math.min(vessel.wounds.current, vessel.wounds.max), cat);
 }
 
-/** MDG 13 l.651, l.692, l.710-718 ; MSRC 7 l.117 */
-export function synchroniserAvariesDuNavire(hull: Combatant, vessel: Pick<CampaignVessel, 'wounds' | 'criticals' | 'reparationTemporaire'>, cat: Catalogue): void {
+/** MDG 13 l.651, l.692, l.710-718 ; MSRC 7 l.117 ; SYL 09 l.137 */
+export function synchroniserAvariesDuNavire(hull: Combatant, vessel: Pick<CampaignVessel, 'wounds' | 'criticals' | 'reparationTemporaire' | 'etatsJusquAuNettoyage'>, cat: Catalogue): void {
   syncHullWoundsFromVessel(hull, vessel, cat);
   hull.critEntriesSuffered = vessel.criticals ? [...vessel.criticals] : undefined;
   const portee = hasCondition(hull, REPARATION_TEMPORAIRE, cat);
   if (!vessel.reparationTemporaire && portee) retirerLEtat(hull, REPARATION_TEMPORAIRE, 'tous', cat);
   else if (vessel.reparationTemporaire && !portee) poserLEtat(hull, REPARATION_TEMPORAIRE, 1, cat);
+  for (const etat of vessel.etatsJusquAuNettoyage ?? []) if (!hasCondition(hull, etat, cat)) poserLEtat(hull, etat, 1, cat, { auteur: null });
 }
 
 const REPARATION_TEMPORAIRE = 'reparation-temporaire';

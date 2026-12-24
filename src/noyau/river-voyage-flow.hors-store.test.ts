@@ -1148,8 +1148,9 @@ describe('barre fluviale — qui jette le Test de Navigation (MSRC 7 l.13)', () 
     expect(check.worldOwner).toBe(true);
     const peril = garanti(findRiverPeril('rochers', get().catalogue), 'rochers', 'péril');
     const passe = entreeDeSansObjet(nomDe(get().party[0]), { motif: 'passageConnu', peril: peril.label });
-    expect(survenir(check, [nav])).toMatchObject({ applique: [passe], ouvertes: [] });
     expect(survenir(check).applique).not.toContainEqual(passe);
+    applierDe('fleuveNavigation')!(get, set, { ...nav, result: { roll: 5, target: 50, sl: drFixe(4), success: verdictFixe(true) } }, undefined, { steps: [], index: 0 });
+    expect(survenir(check)).toMatchObject({ applique: [passe], ouvertes: [] });
   });
 
   it('l’évitement d’un péril est un Test de Navigation, sa ligne nomme la Compétence', () => {
@@ -1916,22 +1917,51 @@ describe('les périls subis d’une table du jour', () => {
     expect(hasCondition(get().travelPlan!.vehicle!, 'echoue', get().catalogue)).toBe(true);
   });
 
-  it.each([[-1], [-4]])('la collision ratée de %i DR les ajoute aux Dégâts, la Manœuvre du bateau à la barre (SYL 09 l.138)', (sl) => {
+  it.each([[-1, 13], [-4, 16], [2, 12]])('la collision ratée à %i DR blesse de %i : ses DR perdus s’ajoutent, la Manœuvre du bateau est à la barre (SYL 09 l.138)', (sl, degats) => {
     const evitement = garanti(survenir(devant(ECUEIL)).ouvertes[0], ECUEIL, 'évitement');
     expect(evitement.difficulty).toBe('complexe');
     expect(evitement.modsDR).toContainEqual(expect.objectContaining({ dr: 2 }));
     const coque = () => get().travelPlan!.vehicle!.wounds.current;
     const avant = coque();
     const issue = appliquerEnChaine(get, set, { ...evitement, result: { roll: 90, target: 30, sl: drFixe(sl), success: verdictFixe(false) } }, deFixe(100));
-    expect(avant - coque()).toBe(12 - sl);
+    expect(avant - coque()).toBe(degats);
     expect(issue.ouvertes).toEqual([]);
   });
 
-  it('l’op `perilDuBateau` fait survenir son péril dans la descente', () => {
-    devant(ALGUES);
-    const op = { type: 'ops' as const, on: 'groupe' as const, ops: [{ op: 'perilDuBateau' as const, peril: { id: ALGUES } }] };
-    set({ pendingCascade: cascadeDeTest([], { purpose: 'travelDay' }) });
-    applyEffects(get, set, [op]);
+  /** L'op `perilDuBateau` du péril `perilId`, jouée séquence close, comme sous le pilote immédiat. */
+  const subir = (perilId: typeof ALGUES) => {
+    devant(perilId);
+    set({ pendingCascade: null });
+    applyEffects(get, set, [{ type: 'ops', on: 'groupe', ops: [{ op: 'perilDuBateau', peril: { id: perilId } }] }]);
+  };
+
+  it('l’op `perilDuBateau` fait survenir son péril dans la descente, séquence close (SYL 09 l.137-139)', () => {
+    subir(ALGUES);
     expect(hasCondition(get().travelPlan!.vehicle!, ALOURDI, get().catalogue)).toBe(true);
+    expect(get().pendingCascade).toBeNull();
+    subir(HAUT_FOND);
+    expect(get().pendingCascade?.participants.map((e) => e.kind)).toEqual(['fleuveEchouageForce']);
+    subir(ECUEIL);
+    expect(get().pendingCascade?.participants.map((e) => e.kind)).toEqual(['fleuvePerilNavigation']);
+  });
+
+  it('le navire du groupe garde l’État de sa coque jusqu’à un lieu où l’amarrer (SYL 09 l.137)', () => {
+    devant(ALGUES);
+    set({ vessel: { uid: 'navire-1', vehicleId: 'barge-fluviale', jauges: moralDeTest() } });
+    const partir = () => set({ travelPlan: planDeDescente(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), reik(), 'barge-fluviale')! });
+    partir();
+    applyEffects(get, set, [{ type: 'ops', on: 'groupe', ops: [{ op: 'perilDuBateau', peril: { id: ALGUES } }] }]);
+    partir();
+    expect(hasCondition(get().travelPlan!.vehicle!, ALOURDI, get().catalogue)).toBe(true);
+    const accoster = (amarrage?: 'simple') => {
+      partir();
+      const plan = get().travelPlan!;
+      const carte = get().worldMap!;
+      set({ worldMap: { ...carte, places: carte.places.map((p) => ({ ...p, amarrage })) }, travelPlan: { ...plan, kmDone: plan.km } });
+      runRiverDays(get, set);
+      partir();
+      return hasCondition(get().travelPlan!.vehicle!, ALOURDI, get().catalogue);
+    };
+    expect([accoster(), accoster('simple')]).toEqual([true, false]);
   });
 });

@@ -48564,13 +48564,14 @@
               "ops": [
                 {
                   "op": "objetPerdu",
-                  "tirage": "auHasard"
+                  "tirage": "auHasard",
+                  "encMax": 0
                 }
               ]
             }
           }
         },
-        "maison": "Le livre ne chiffre pas le larcin : le Test opposé des esprits des marais (SYL 11 l.39)."
+        "maison": "« Petit objet » : un objet sans Encombrement."
       },
       {
         "min": 9,
@@ -48666,105 +48667,47 @@
               "etapes": []
             },
             "echec": {
-              "kind": "test",
-              "test": {
-                "characteristic": "force",
-                "difficulty": "intermediaire",
-                "opposed": {
-                  "attacker": "force",
-                  "attackerLabel": "Les mains spectrales",
-                  "adversaire": {
-                    "id": "chevalier-mort-vivant-revenant"
-                  }
-                },
-                "stake": {
-                  "key": {
-                    "dataset": "voyage",
-                    "kind": "etape-rencontre-mains-spectrales",
-                    "entryId": "sylvanie-lumiere-des-profondeurs",
-                    "entryCategory": "effectTableRows"
-                  }
-                }
-              },
-              "reussite": {
-                "kind": "sequence",
-                "etapes": []
-              },
-              "echec": {
-                "kind": "test",
-                "test": {
-                  "characteristic": "force",
-                  "difficulty": "intermediaire",
-                  "opposed": {
-                    "attacker": "force",
-                    "attackerLabel": "Les mains spectrales",
-                    "adversaire": {
-                      "id": "chevalier-mort-vivant-revenant"
-                    }
-                  },
-                  "stake": {
-                    "key": {
-                      "dataset": "voyage",
-                      "kind": "etape-rencontre-mains-spectrales",
-                      "entryId": "sylvanie-lumiere-des-profondeurs",
-                      "entryCategory": "effectTableRows"
-                    }
-                  }
-                },
-                "reussite": {
-                  "kind": "sequence",
-                  "etapes": []
-                },
-                "echec": {
-                  "kind": "test",
-                  "test": {
-                    "characteristic": "force",
-                    "difficulty": "intermediaire",
-                    "opposed": {
-                      "attacker": "force",
-                      "attackerLabel": "Les mains spectrales",
-                      "adversaire": {
-                        "id": "chevalier-mort-vivant-revenant"
-                      }
-                    },
-                    "stake": {
-                      "key": {
-                        "dataset": "voyage",
-                        "kind": "etape-rencontre-mains-spectrales",
-                        "entryId": "sylvanie-lumiere-des-profondeurs",
-                        "entryCategory": "effectTableRows"
-                      }
-                    }
-                  },
-                  "reussite": {
-                    "kind": "sequence",
-                    "etapes": []
-                  },
-                  "echec": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "heros",
-                      "ops": [
-                        {
-                          "op": "reduceToZero"
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "empetre"
                         },
-                        {
-                          "op": "condition",
-                          "id": {
-                            "id": "inconscient"
-                          },
-                          "value": 1
-                        }
-                      ]
-                    }
+                        "value": 0,
+                        "valuePerSL": {
+                          "every": 1,
+                          "amount": 1,
+                          "onFailure": true
+                        },
+                        "escapeStrength": 45
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "noyade"
+                      }
+                    ]
                   }
                 }
-              }
+              ]
             }
           }
         },
-        "maison": "La noyade se joue en trois Rounds de souffle, un Test opposé de Force chacun ; à bout, le Personnage est repêché par les siens, Inconscient et à 0 Blessure."
+        "maison": "Si le Personnage perd Conscience sous l’eau, le plus fort de ses compagnons plonge et lutte à sa place."
       }
     ]
   },
@@ -48872,7 +48815,24 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Trahir l’hospitalité des Strigani pendant la nuit ?",
+          "oui": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "corruption",
+                  "amount": 1
+                }
+              ]
+            }
+          }
+        }
       },
       {
         "min": 5,
@@ -49260,12 +49220,14 @@
               "ops": [
                 {
                   "op": "objetPerdu",
-                  "tirage": "auHasard"
+                  "tirage": "auHasard",
+                  "encMax": 0
                 }
               ]
             }
           }
-        }
+        },
+        "maison": "« Petit objet » : un objet sans Encombrement."
       },
       {
         "min": 6,

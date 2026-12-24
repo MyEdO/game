@@ -49,6 +49,7 @@ import { TABLES as ecritureDeParchemin } from './ecritureDeParchemin';
 import { TABLES as critiqueDeNavire } from './critiqueDeNavire';
 import { TABLES as ventVariable } from './ventVariable';
 import { TABLES as maladiesALaPorte } from './maladiesALaPorte';
+import { TABLES as noyade } from './noyade';
 import { TABLES as evasionFlow } from './evasionFlow';
 import { TABLES as seaActivities } from './seaActivities';
 import { TABLES as interludeFlow } from './interludeFlow';
@@ -140,6 +141,7 @@ function assembler() {
     lienDeLaBete.appliers,
     lieuFlow.appliers,
     maladiesALaPorte.appliers,
+    noyade.appliers,
     massBattleFlow.appliers,
     medicFlow.appliers,
     merchantFlow.appliers,

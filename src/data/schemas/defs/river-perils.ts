@@ -68,7 +68,7 @@ const doc = document(
         difficulty: { label: 'Difficulté de l’évitement' },
         manoeuvre: { label: 'Manœuvre du bateau comptée' },
         echouage: { label: 'Échoue le bateau', hint: 'Sans aucun Test' },
-        etat: { label: 'État de la coque', hint: 'Pris sans aucun Test' },
+        etat: { label: 'État de la coque', hint: 'Pris sans aucun Test, gardé jusqu’au nettoyage à un lieu d’amarrage' },
         onFail: { label: 'À l’échec' },
         obstacle: { label: 'Obstacle' },
         clear: { label: 'Dégagement' },
