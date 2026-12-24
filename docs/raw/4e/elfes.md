@@ -55,6 +55,18 @@ Cette fiche couvre trois suppléments VO du cœur 4e : *High Elf Player's Guide*
 
 **Source :** HEPG 03 l.49-63
 
+### Règle
+
+#### L'année elfique › À Ulthuan
+
+- **400 jours**, en quatre saisons de 100 jours. L'année commence à l'équinoxe du nord. (HEPG 03 l.53)
+- **Les saisons** : Pluie, Soleil, Tempête, Givre. Au sud de l'équateur, le Givre d'Ulthuan tombe pendant le Soleil : les Elfes les comptent donc par leur numéro. (HEPG 03 l.57)
+- **Une date** s'écrit : règne du roi phénix, année, saison, jour. XI, 349, 1, 10 est le dixième jour de la première saison, l'an 349 de Finubar. Pour l'Empire, c'est le 9 Pflugzeit 2512. (HEPG 03 l.59)
+- **Quand le roi phénix meurt**, l'année qui suit compte encore à son règne. (HEPG 03 l.61)
+- **Fêtes** : l'équinoxe de la Pluie pour Asuryan, celui de la Tempête pour Isha. (HEPG 03 l.63)
+
+### Preuves
+
 L'année elfique compte quatre cents jours, en quatre saisons de cent jours, et s'ouvre à l'équinoxe du nord (HEPG 03 l.53) :
 
 > « The Elven calendar is based on solar cycles of four hundred days. These years are divided into four seasons of one hundred days each, each of which begins with a solar event, starting with the Northward Equinox on the first day of the year. » — HEPG 03 l.53
@@ -74,6 +86,40 @@ L'année qui suit la mort d'un roi phénix compte encore à son règne (HEPG 03 
 ## Navires de guerre des Hauts elfes
 
 **Source :** HEPG 11 l.11-76
+
+### Règle
+
+#### Navires des Hauts Elfes › De guerre
+
+| Navire | Éq. | Voiles | Man | Taille | E | B | Cont. |
+|---|---|---|---|---|---|---|---|
+| Navire-dragon | 80 | 12 (30) | +2 DR | 55 | = | = | 600 |
+| Navire-aigle | 45 | 12 (15) | +2 DR | 45 | = | = | 350 |
+| Navire-épervier | 20 | 10 (10) | +3 DR | 35 | = | = | 100 |
+| Faucon sanglant | 18 | 11 (8) | +3 DR | 30 | = | = | 75 |
+| Navire-faucon | 15 | 9 (8) | +2 DR | 25 | = | = | 50 |
+
+(HEPG 11 l.37-43)
+
+- **Tous ont un clinfoc.** Les trois premiers ont aussi un *Blindage*. (HEPG 11 l.37-43)
+- **Mouvement 11** : 22 m par Round. **Mouvement 12** : 24 m. (HEPG 11 l.45-50)
+
+#### Navires des Hauts Elfes › Leurs armes
+
+**Baliste Serre d'Aigle** : 150 m de portée, Dégâts +13, *Recharge 3*, *Arme d'équipe 2*, et au choix *Précise* ou *Salve 6*. (HEPG 11 l.52)
+
+| Navire | Ses batteries |
+|---|---|
+| Navire-dragon | Sur chaque coque, une vers l'avant et une de chaque côté |
+| Navire-aigle | Trois de chaque côté |
+| Navire-épervier | Deux vers l'avant |
+| Navire-faucon | Une vers l'avant |
+
+(HEPG 11 l.58, HEPG 11 l.66, HEPG 11 l.70, HEPG 11 l.76)
+
+**L'éperon du navire-dragon** : 15 PA contre une collision de face. S'il heurte de front, ajoute 20 à son Bonus d'Endurance pour l'Indice de Collision. (HEPG 11 l.62)
+
+### Preuves
 
 **Profils** (HEPG 11 l.37-43) :
 
@@ -122,6 +168,24 @@ Le faucon sanglant (*Bloodhawk*) n'a pas de batterie décrite (HEPG 11 l.72). R�
 
 **Source :** HEPG 13 l.3-21
 
+### Règle
+
+#### Navires des Hauts Elfes › De commerce
+
+| Navire | Éq. | Voiles | Man | Taille | E | B | Cont. |
+|---|---|---|---|---|---|---|---|
+| Albatros | 75 | 10 (30) | +1 DR | 50 | = | = | 700 |
+| Aigle royal | 20 | 8 (10) | +1 DR | 40 | = | = | 450 |
+| Torda | 4 | 6 (2) | +1 DR | 20 | = | = | 50 |
+
+(HEPG 13 l.3-9)
+
+- **Albatros** : deux flotteurs le rendent presque impossible à renverser. Une batterie de Serres d'Aigle à l'avant, deux sur chaque flotteur. (HEPG 13 l.13)
+- **Aigle royal** : une batterie de chaque côté. En haute mer, il compte sur une escorte. (HEPG 13 l.17)
+- **Torda** : un voilier de passagers, sans arme. (HEPG 13 l.21)
+
+### Preuves
+
 | Ship name | Crew | Sail M (C) | Man | Size | T | W | Carries | Traits and Upgrades |
 |---|---|---|---|---|---|---|---|---|
 | Albatross | 75 | 10 (30) | +1SL | 50 | 65 | 200 | 700 | - |
@@ -141,6 +205,23 @@ Le faucon sanglant (*Bloodhawk*) n'a pas de batterie décrite (HEPG 11 l.72). R�
 ## Améliorations du chantier Silverwave : voiles elfiques
 
 **Source :** SWC 03 l.1138-1148
+
+### Règle
+
+#### Améliorer › Voiles elfiques
+
+**+1 de Mouvement** à un navire qui n'est pas elfe. Ceux des Hauts Elfes les ont déjà. (SWC 03 l.1148)
+
+| Taille | Prix | Enc |
+|---|---|---|
+| Jusqu'à Moyenne | 20 CO | 10 |
+| Plus grande | 120 CO | 60 |
+
+(SWC 03 l.1144, SWC 03 l.1146)
+
+**Au chantier Silverwave**, à Tor Koruali. On y pose aussi l'ancre, le nid-de-pie, la figure de proue, le clinfoc, la cabine de luxe, l'embarcation de bord, le bélier, le lissage et les freins. (SWC 03 l.1140)
+
+### Preuves
 
 Le chantier pose aussi des Améliorations de *La Mer des Griffes* (SWC 03 l.1140) :
 
@@ -162,6 +243,22 @@ Le chantier pose aussi des Améliorations de *La Mer des Griffes* (SWC 03 l.1140
 
 **Source :** SWC 03 l.1150-1154
 
+### Règle
+
+#### Améliorer › Flotteur
+
+**+25 % de Contenance.** (SWC 03 l.1154)
+
+| Taille | Prix | Enc |
+|---|---|---|
+| Minuscule à Petite | 2 CO | 15 |
+| Moyenne ou Grande | 200 CO | 150 |
+| Énorme ou Monstrueuse | 600 CO | 350 |
+
+(SWC 03 l.1152)
+
+### Preuves
+
 > « **Cost:** 2 GC (for boats of Size *Tiny* to *Little*), 200 GC (*Average* to *Large*), 600 GC (for *Enormous* to *Monstrous*) **Weight:** 15 Encumbrance (for boats of Size *Tiny* to *Little*), 150 Encumbrance (*Average* to *Large*), 350 Encumbrance (for *Enormous* to *Monstrous*) » — SWC 03 l.1152
 
 > « A vessel fitted with an outrigger adds +25% to its Carries limit. » — SWC 03 l.1154
@@ -173,6 +270,30 @@ Le chantier pose aussi des Améliorations de *La Mer des Griffes* (SWC 03 l.1140
 ## Traversée des Îles Mouvantes
 
 **Source :** SWC 02 l.35-67
+
+### Règle
+
+#### Les Îles Mouvantes › Trouver son chemin
+
+**Un Test de Navigation par jour**, pour passer les brumes qui gardent Ulthuan : (SWC 02 l.49)
+
+- **Sans le Talent *Seconde vue*** : −2 DR. (SWC 02 l.53)
+- **Avec une carte magique qu'on sait lire** : +2 DR. (SWC 02 l.54)
+- **Avec un éclat de pierre de voie** : +1 DR. (SWC 02 l.55)
+
+| DR | Ce qui arrive |
+|---|---|
+| +4 ou plus | Un vent étrange se lève. Tu arrives en avance : les semaines deviennent des jours, les jours des heures |
+| +0 à +3 | Tu passes sans encombre |
+| −0 à −1 | Eau morte ou banc de sable. Attends 2d10 heures, puis refais le Test |
+| −2 à −4 | Tu sors des îles, mais à 100 + 1d100 milles de ta route |
+| −5 ou moins | Tu ressors par où tu étais entré |
+
+(SWC 02 l.49-67)
+
+**Lire une carte magique elfe** : il faut lire l'eltharin, et réussir un Test combiné de Savoir (Magie) et de Navigation, Complexe (−10). (SWC 02 l.43)
+
+### Preuves
 
 Un Test de Navigation par jour (SWC 02 l.49) :
 
@@ -372,6 +493,39 @@ Joueurs de *La Mer des Griffes* (HEPG 25 l.27) :
 ## Carrières du Livre de base exercées à Ulthuan
 
 **Source :** HEPG 26 l.3-138
+
+### Règle
+
+#### Ulthuan › Des Carrières un peu différentes
+
+**Pour un Haut Elfe qui vit à Ulthuan**, avec l'accord du MJ : (HEPG 26 l.5)
+
+| Carrière | Ce qui change |
+|---|---|
+| Soldat | Pas de Projectiles (Poudre noire) |
+| Cavalier | Pistage à la place de Projectiles (Poudre noire). Un arc elfique et 10 flèches à la place du pistolet |
+| Cavalier léger, au niveau de capitaine | Signes secrets (Éclaireur) à la place de Projectiles (Poudre noire). Une arme magique à la place des pistolets |
+| Gladiateur | *Feinte* peut remplacer *Combat déloyal* au niveau 1 |
+| Sorcier | Pas besoin de licence au niveau 2 |
+| Intendant d'un royaume extérieur | Standing +1 à tous les niveaux |
+| Artisan | Niveau 2 : *Étiquette* (Nobles) au lieu de *Étiquette* (Guildes), et un noble protecteur au lieu de la licence. Niveau 3 : Savoir (Magie) au lieu de Signes secrets (Guildes). Niveau 4 : une place à la cour au lieu de la guilde |
+| Marchand | Niveau 2 : une charte de marchand au lieu de la licence |
+| Saltimbanque | Standing +1 à tous les niveaux |
+| Marin d'un grand navire | Niveau 1 : Athlétisme et Corps à corps (Base) au lieu de Résistance à l'alcool et de Corps à corps (Bagarre). Niveau 2 : Intuition au lieu d'Athlétisme |
+| Spadassin | Une épée au lieu du coup-de-poing au niveau 1 |
+
+(HEPG 26 l.11, HEPG 26 l.15, HEPG 26 l.17, HEPG 26 l.25, HEPG 26 l.31, HEPG 26 l.62, HEPG 26 l.70, HEPG 26 l.74, HEPG 26 l.86, HEPG 26 l.108, HEPG 26 l.110, HEPG 26 l.138)
+
+#### Ulthuan › Devant un noble
+
+**Tout Haut Elfe connaît ces règles**, sans Talent : (HEPG 26 l.47)
+
+- Ne touche pas un haut-né sans sa permission. (HEPG 26 l.51)
+- Ne porte pas un heaume d'argent si tu n'es pas noble, ou si tu n'as pas chevauché au combat avec ces chevaliers. (HEPG 26 l.52)
+- Perdre l'épée de sa famille est une honte pour toute la maison. (HEPG 26 l.53)
+- Un noble ne sert jamais à manger. (HEPG 26 l.54)
+
+### Preuves
 
 Règle optionnelle `carrieres-d-ulthuan-hepg`. Remplacements chiffrés ou nommés :
 
@@ -672,6 +826,26 @@ Les huit premiers sont les Cadai (HEPG 44 l.41-85) ; les Cytharai sont Khaine, E
 
 **Source :** HEPG 44 l.179-228
 
+### Règle
+
+#### Lancer › Au sanctuaire de son dieu
+
+**Un prêtre s'en sert comme d'un croisement de lignes telluriques** : +1 à +3 DR pour lancer ses sorts. Un autre mage ou sorcier elfe y arrive avec un Test de Prière Intermédiaire (+0). (HEPG 44 l.195)
+
+#### Devenir prêtre › Entrer dans la Carrière
+
+- **Jamais à la création.** Finis d'abord le niveau 2 de Mage. (HEPG 44 l.209)
+- **Pour passer au niveau 4** : les Augmentations de Caractéristiques et de Talents du niveau 3, comme si c'était un niveau 1. (HEPG 44 l.209)
+- **Apprendre un autre sort de Haute Magie avant ceux de son dieu** : on te trouve peu sérieux. Ton Statut est Argent 2, même pour tes Revenus. (HEPG 44 l.211)
+- **Un mage peut apprendre** les sorts de Vaul, de Mathlann et de Hoeth, s'il trouve un tuteur ou les bons livres. (HEPG 44 l.213)
+
+#### Devenir prêtre › Plaire à son dieu
+
+- **Ni Points de Péché, ni interdits.** (HEPG 44 l.223)
+- **Si tu vis selon ta foi**, le MJ peut t'accorder de changer de 1 DR, en plus ou en moins, un Test qui touche à ton *Yenlui*, et +1 DR en Sociabilité avec les Elfes qui respectent ton dieu. (HEPG 44 l.225, HEPG 44 l.227, HEPG 44 l.228)
+
+### Preuves
+
 **Sanctuaires** (HEPG 44 l.195) :
 
 > « Priests can use shrines of their god to enhance spellcasting as if they were Leyline Junctions (providing +1 to +3 SL to Casting Tests, for more information see **Winds of Magic**, page 197). Elven Wizards, Mages, and Priests can access this divine magic by passing a **Challenging (+0) Pray** Test. » — HEPG 44 l.195
@@ -706,6 +880,15 @@ Les huit premiers sont les Cadai (HEPG 44 l.41-85) ; les Cytharai sont Khaine, E
 
 **Source :** HEPG 48 l.3-33
 
+### Règle
+
+#### Les Elfes et Slaanesh › Le pacte et la prière
+
+- **Un Elfe qui fait un Sombre Pacte** pour relancer un Test d'art, de vice ou de séduction a +2 DR à la relance. La nuit suivante, il rêve de Slaanesh : une exposition mineure à la Corruption, à surmonter par un Test de Calme Intermédiaire (+0). (HEPG 48 l.29)
+- **Prier Atharti** : pendant les 24 heures qui suivent le rituel, un Test de Prière Intermédiaire (+0) efface les points de Corruption venus de Slaanesh. Raté, tu en gagnes en plus autant que tes DR négatifs. (HEPG 48 l.33)
+
+### Preuves
+
 > « Slaanesh is often the first Chaos God to answer the prayers of desperate Elves. Elves who conduct **Dark Deals** (**WFRP**, page 182) to reroll Skill Tests pertaining to art, vice, or seduction receive a +2 SL bonus on the reroll. However, the night after making a deal, the Elf will be visited by dreams of Slaanesh, which counts as Minor Exposure to Corruption, requiring a **Challenging (+0) Cool** Test to resist gaining another Corruption point. » — HEPG 48 l.29
 
 > « Elves can devote their indulgences to Atharti in hopes of escaping the Dark Prince's attention. For 24 hours after participating in ritual prayer to Atharti, Elves receive a **Challenging (+0) Pray** Test to negate any Corruption points gained by association with Slaanesh. However, should this Test fail, the Elf gains an additional number of Corruption points equal to –SL. » — HEPG 48 l.33
@@ -720,6 +903,14 @@ Sombres pactes et Corruption : [`corruption.md`](corruption.md).
 
 **Source :** HEPG 49 l.17-23
 
+### Règle
+
+#### Khaine › La Folie de Khaine
+
+**Elle guette les Elfes qui restent longtemps en *Yenlui* sombre**, et parfois ceux du sang d'Aenarion. Qui y cède devient *aeskhaine* : le Trait *Frénésie*, et 20 de moins pour toujours en Intelligence, en Force Mentale et en Sociabilité. (HEPG 49 l.23)
+
+### Preuves
+
 > « those who surrender to violent urges can regress to a primal state called Aeskhaine. » — HEPG 49 l.19
 
 > « The Madness of Khaine may manifest in Elves who spend extended periods in a Dark Yenlui State and sometimes manifests among the Blood of Aenarion. Elves who succumb to Khaine's madness and become Aeskhaine receive the *Frenzy* Psychology Trait and permanently deduct –20 from *Intelligence, Willpower,* and *Fellowship*. » — HEPG 49 l.23
@@ -732,6 +923,20 @@ Sombres pactes et Corruption : [`corruption.md`](corruption.md).
 
 **Source :** HEPG 49 l.37-45
 
+### Règle
+
+#### Khaine › L'invoquer avant de se battre
+
+| | Prière seul | Rituel à plusieurs |
+|---|---|---|
+| **Test de Prière** | Intermédiaire (+0) | Accessible (+20) |
+| **Réussi** | Une Détermination gratuite au prochain combat | Une Détermination gratuite et 1 Avantage à chaque combat, pendant 24 heures |
+| **Le prix** | Test de Calme Accessible (+20), ou *Animosité* contre l'adversaire. La deuxième fois contre le même, *Haine* | Même si la prière rate : Test de Calme Intermédiaire (+0), ou *Frénésie* pendant 24 heures. Si elle se déclenche : Test de Calme Accessible (+20), ou *Haine* contre l'adversaire |
+
+(HEPG 49 l.45)
+
+### Preuves
+
 > « **Individual Prayer:** Before combat, Elves can attempt a **Challenging (+0) Pray** Test to gain 1 free use of Resolve in the coming battle. If successful, the Elf must pass an **Average (+20) Cool** Test or receive the *Animosity* Psychology Trait against members of the opposing faction or species. The second time *Animosity* manifests against that faction, it becomes *Hatred*. **Ritual Prayer:** Elves who participate in group rituals to Khaine can attempt an **Average (+20) Pray** Test to gain 1 free use of Resolve and 1 Advantage in every battle for the next 24 hours. Regardless of whether the Pray Test succeeds, the Elf must pass a **Challenging (+0) Cool** Test or gain the *Frenzy* Psychology Trait for 24 hours. If *Frenzy* is ever triggered, the Elf must pass another **Average (+20) Cool** Test or receive the *Hatred* Psychology Trait against the opposing faction or species. » — HEPG 49 l.45
 
 Points de Détermination : [`destin.md`](destin.md).
@@ -743,6 +948,22 @@ Points de Détermination : [`destin.md`](destin.md).
 ## Tor Koruali : crimes, peines et gemmes ataraciques
 
 **Source :** SWC 03 l.52-70
+
+### Règle
+
+#### Chez les Hauts Elfes › Les peines à Tor Koruali
+
+| Crime | Peine |
+|---|---|
+| Modéré | La prison, ou porter une gemme ataracique |
+| Grave | 1 à 5 ans au service de la victime |
+| Odieux | La mort, jeté à la mer du haut des falaises. Ou jusqu'à 5 ans de prison sur les Îles Mouvantes. Ou l'exil en Lustrie |
+
+(SWC 03 l.52-64)
+
+**La gemme ataracique**, sur un bracelet qu'on ne met, n'ôte et ne brise que par magie : qui a *Seconde vue* suit le porteur à la trace. S'il use de violence, un sort s'éveille contre lui, souvent *Choc* ou *Sommeil*. (SWC 03 l.70)
+
+### Preuves
 
 | Crime | Punishment |
 |---|---|
@@ -762,6 +983,14 @@ Degrés de crime : [`justice.md`](justice.md).
 
 **Source :** SWC 03 l.72-74
 
+### Règle
+
+#### Le port › Tor Koruali
+
+**Surplus (+1)** : pièces de navire. **Demande (+1)** : bois d'œuvre. On y trouve aussi du luxe, du sel, du poisson salé et du vin. (SWC 03 l.74)
+
+### Preuves
+
 > « If you are using the Maritime Trade rules from **Sea of Claws** (page 135), Tor Koruali has a Surplus of Ship Parts (+1), and a Demand for Timber (+1). Other cargos available here are Luxuries, Salt, Saltfish, and Wine. » — SWC 03 l.74
 
 **Implémente :** [État calculé](../implemente.generated.md#4eelfestor-koruali-commerce-maritime)
@@ -771,6 +1000,26 @@ Degrés de crime : [`justice.md`](justice.md).
 ## Tor Koruali : intrigue et facteurs de pression
 
 **Source :** SWC 03 l.286-292, l.314-374, l.869
+
+### Règle
+
+#### Les princes de Cothique › Leurs leviers
+
+| Cible | Ce qui aide, ce qui nuit |
+|---|---|
+| **Dalloran de Cothique** | Subornation +1 DR, mais par des faveurs politiques seulement. Ragot +1 sur sa peur de passer pour faible, +2 par ses enfants. Intimidation +1 en menaçant le commerce et les chantiers. Commandement +2 : il respecte la bravoure et la franchise |
+| **Trasinaya de Tor Andar** | Tout moyen −3 si on l'accuse d'indulgence envers les pirates. Divertissement (Comédie ou Narration) +1. Subornation +2. Ragot +2 contre les cultistes et ses accusateurs. +2 au Hall du commerce maritime |
+| **Litharys d'Elisia** | Charme +2 si tu appuies ses arguments, −2 si tu lui donnes tort. Subornation +1 contre les cultes des plaisirs. Ragot +1 sur les contrebandiers. Intimidation +2 : elle fait chanter des gens et craint qu'on le sache |
+| **Salissael de Tor Dynal** | Tout moyen −2 à +2, selon ce qu'on lui a dit de toi. Intimidation +1 : il craint pour sa vie. Subornation +2. Ragot +2 sur ses ennemis |
+| **Interik d'Anirain** | Ragot −3 si tu le noircis, +1 à +3 auprès des juges et des gardes. Subornation +5 contre une relique perdue de sa famille. Il monnaie les faveurs qu'on lui doit |
+| **Erione de Tor Vael** | Subornation −3. Mais +1 par les marchands étrangers qu'il paie. Tout moyen +2 si tu démasques en secret des agents Elfes noirs. Charme +2 pour un mage de la Tour Blanche. Ragot +2 sur sa défense de Cothique |
+| **Arianne d'Anirain** | Ragot −2 sur ses fournisseurs. Charme +2 si tu as aidé son père. Intimidation +2 avec des preuves. Subornation +3 contre une meilleure affaire que le vin de mirk |
+
+(SWC 03 l.324, SWC 03 l.332, SWC 03 l.342, SWC 03 l.350, SWC 03 l.358, SWC 03 l.366, SWC 03 l.374)
+
+**Au Hall du commerce maritime** : +1 DR à toute persuasion qui sert Litharys ou une cause proche. (SWC 03 l.869)
+
+### Preuves
 
 Les facteurs donnent des DR aux Tests de persuasion, selon les règles d'intrigue du *High Elf Player's Guide* (SWC 03 l.316) :
 
@@ -798,6 +1047,14 @@ Arène sociale (SWC 03 l.869) :
 
 **Source :** SWC 03 l.416-418
 
+### Règle
+
+#### L'équipage › Des Héritiers de Mathlann à bord
+
+**Dix ou plus** ajoutent 2d10 à l'humeur de Manann. Ils ne supportent pas qu'on manque de respect au dieu de la mer. (SWC 03 l.418)
+
+### Preuves
+
 > « Any vessel that carries a unit of 10 or more Scions benefits from +2d10 to their Manann's Mood. » — SWC 03 l.418
 
 Profils : [`bestiaire.md`](bestiaire.md#bêtes-dulthuan-swc).
@@ -809,6 +1066,24 @@ Profils : [`bestiaire.md`](bestiaire.md#bêtes-dulthuan-swc).
 ## Armes nommées des princes de Cothique
 
 **Source :** SWC 03 l.274-284, l.635-643, l.771-777, l.795-801
+
+### Règle
+
+#### Les objets célèbres › Les armes de Cothique
+
+| Arme | Enc | Allonge ou portée | Dégâts | Atouts |
+|---|---|---|---|---|
+| Lame d'Or des mers, de Dalloran | 1 | Moyenne | +BF+4 | Solide 3, Raffinée 3, Pratique |
+| Lance incandescente, de Litharys | 2 | Très longue | +BF+5 | Solide 3, Raffinée 3, Empaleuse |
+| Lame d'Acier vif | 1 | Moyenne | +BF+4 | Solide 3, Rapide, Raffinée 3, Précise |
+| Arc d'Anirain | 1 | 150 m | +BF+5 | Solide 3, Dévastatrice, Raffinée 3, Précise |
+
+(SWC 03 l.280-282, SWC 03 l.639-641, SWC 03 l.775-777, SWC 03 l.799-801)
+
+- **Lame d'Or des mers** : elle ignore les Points d'Armure. (SWC 03 l.284)
+- **Lance incandescente** : sa pointe éclaire comme une lanterne. (SWC 03 l.643)
+
+### Preuves
 
 | Weapon | Enc | Reach | Damage | Qualities and Flaws |
 |---|---|---|---|---|
@@ -838,6 +1113,15 @@ Profils : [`bestiaire.md`](bestiaire.md#bêtes-dulthuan-swc).
 
 **Source :** SWC 03 l.930-932, l.1470-1472
 
+### Règle
+
+#### Chez les Elfes › Vin de mirk et poisson des rêves
+
+- **Vin de mirk** : chaque Test de Résistance à l'alcool raté pousse ton *Yenlui* vers l'ombre. Trop bu, tu ne tires pas sur la table de l'ivresse : tu entres en *Frénésie*, jusqu'à dessoûler ou être maîtrisé. (SWC 03 l.932)
+- **Sauce de poisson des rêves** : Test de Résistance Très Difficile (−30), ou 10d10 minutes perdu dans des visions de l'avenir. Ensuite, le Talent *Sixième sens* pendant 1d10 jours. (SWC 03 l.1472)
+
+### Preuves
+
 **Vin de mirk** (*Mirkwine*, SWC 03 l.932) :
 
 > « For each failed Consume Alcohol Test, the drinker's *Yenlui* moves towards Dark (see the **High Elf Player's Guide** for details). Instead of rolling on the **Stinking Drunk** table, Characters who overdose on mirkwine automatically succumb to *Frenzy* (**WFRP**, page 190) until the wine wears off or they are subdued. » — SWC 03 l.932
@@ -853,6 +1137,18 @@ Profils : [`bestiaire.md`](bestiaire.md#bêtes-dulthuan-swc).
 ## Peste débilitante (Crippling Plague)
 
 **Source :** SWC 04 l.79-93
+
+### Règle
+
+#### Maladies › Peste débilitante
+
+- **Contraction** : Test de Résistance Difficile (−20), après avoir bu l'eau d'une rivière ou d'un puits infectés. (SWC 04 l.87)
+- **Incubation** : 1d10 heures. (SWC 04 l.89)
+- **Durée** : 5d10 jours. (SWC 04 l.91)
+- **Symptômes** : *Flux* (Grave), *Malaise*, *Nausée*, *Blessé*. (SWC 04 l.93)
+- **Soin** : −3 DR à tout Test pour la guérir, même par magie ou par miracle. (SWC 04 l.85)
+
+### Preuves
 
 > « Shadowblade infects the sources of rivers with the poison. Over the next two months, any creature who drinks from a river or nearby well throughout the kingdom of Cothique must Test for exposure to the Crippling Plague. » — SWC 04 l.81
 
@@ -871,6 +1167,17 @@ Incubation 1d10 heures (SWC 04 l.89), Durée 5d10 jours (SWC 04 l.91).
 ## Shadowblade : armes, venin et potions
 
 **Source :** SWC 04 l.95-155
+
+### Règle
+
+#### Chez les Elfes › Les poisons de Shadowblade
+
+- **Venin sombre**, sur une arme : dès 1 Blessure, Test de Résistance Complexe (−10). Raté, c'est une *Blessure Purulente*, sans incubation. (SWC 04 l.135)
+- **Potion de force diabolique** : +60 en Force pendant 1d10 + 3 Rounds. Elle se gâte après 2d10 jours, que le MJ lance en secret. Bue gâtée : Test de Résistance Difficile (−20), et un État *Empoisonné* par DR négatif. (SWC 04 l.119, SWC 04 l.121)
+- **Cœur du malheur** : si son porteur meurt, il explose au Round suivant comme une bombe. (SWC 04 l.127)
+- **Étoiles déchirantes**, à lancer : 15 CO, Exotiques. Portée BF × 4, Dégâts +BF+1, *Inoffensives*. (SWC 04 l.153-155)
+
+### Preuves
 
 | M | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel | W |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -1158,6 +1465,14 @@ L'équipage (CCF 09 l.11) porte un profil entier, celui de l'Elfe noir, et non d
 ## Cape de dragon des mers (4e)
 
 **Source :** CCF 06 l.19-21
+
+### Règle
+
+#### Équipement des Elfes noirs › La cape des corsaires
+
+**2 PA de plus au corps, *Partielle*.** Sans son enduit, elle s'abîme en une semaine. Une couche fraîche la remet à neuf. (CCF 06 l.21) <!-- 4e -->
+
+### Preuves
 
 > « You can equip Druchii Reaver Captains, Chief Mates, and Corsairs with a Sea Dragon Cloak — providing an additional 2 AP to the Body Hit Location, with the Partial Flaw. Wearers must treat their cloak regularly with a special slime of reptilian origin — if not slathered, it begins to disintegrate, a process that takes one week. A fresh application of slime restores the cloak to normal. » — CCF 06 l.21
 

@@ -86,6 +86,16 @@ Le reste du chapitre (psychologie, parure) est du décor, sans règle chiffrée 
 
 **Source :** TOS 41 l.30-38
 
+### Règle
+
+#### Création › L'Elfe noir
+
+- **Caractéristiques** : celles du profil d'Elfe noir. (TOS 41 l.32)
+- **Compétences** : Subornation, Charme, Calme, Esquive, Évaluation, Intuition, Ragot, Langue (Eltharin), Corps à corps (Base), Orientation, Perception, Discrétion (au choix). (TOS 41 l.36)
+- **Talents** : *Sens aiguisé* (Vue), *Haine* (Hauts Elfes), *Perspicace* ou *Intrigant*, *Vision nocturne*, *Seconde vue* ou *Sixième sens*, *Lire/Écrire*. (TOS 41 l.38)
+
+### Preuves
+
 Caractéristiques : le profil d'Elfe noir (TOS 41 l.32 ; TOS 14 l.9-11).
 
 > « **Skills:** Bribery, Charm, Cool, Dodge, Evaluate, Intuition, Gossip, Language (Elthárin), Melee (Basic), Navigation, Perception, Stealth (Any One) » — TOS 41 l.36
@@ -476,6 +486,23 @@ Panthéon complet : [`../4e/elfes.md`](../4e/elfes.md#panthéon-elfique-et-manda
 
 **Source :** TOS 10 l.3-23
 
+### Règle
+
+#### L'arche noire › Approcher en bateau
+
+1. **Traverse les brumes** : un Test de Calme Accessible (+20) et un Test de Perception Complexe (−10). *Seconde vue* y ajoute 3 DR. Si l'un rate, retire ses DR négatifs à tous tes Tests de Voile dans le dédale. (TOS 10 l.9)
+2. **Réussis deux Tests de Voile.** À chaque échec, une chance sur deux de ressortir des brumes, et une sur deux de heurter la roche : Indice de Collision 52. (TOS 10 l.9, TOS 10 l.13)
+3. **Amarre-toi.** Jusqu'à la Taille 18, les gardes ne te voient qu'avec un Test de Perception Très Difficile (−30). Plus grand, tu es vu à coup sûr. (TOS 10 l.13)
+
+**Vu, on te tire dessus dans les cinq Rounds** : trois balistes faucheuses, ou cinq si ton navire a la Taille 60 ou plus. (TOS 10 l.13)
+
+#### L'arche noire › Monter à bord
+
+- **Par les rochers** : Test d'Escalade Difficile (−20). (TOS 10 l.17)
+- **Par les airs** : une sentinelle te repère avec un Test de Perception Difficile (−20), et appelle le tir d'une faucheuse céleste. (TOS 10 l.19)
+
+### Preuves
+
 > « Sailing in requires an **Average (+20) Cool** Test and a **Difficult (−10) Perception** Test (Characters with the *Second Sight* Talent gain +3 SL). If either Test fails, combine negative SL and subtract from all Sail Tests taken in the maze of spells. Failed Sail Tests have a 50% chance of the vessel drifting back out of the mists and a 50% chance of a violent collision with the ark's jagged bedrock (Collision Rating 52, **Sea of Claws** page 111). » — TOS 10 l.9
 
 > « It takes two successful Sail Tests to reach the side of the ark safely. A small boat (Size 18 or less) could moor to the ark's rocks without guards noticing unless they pass a **Very Hard (−30) Perception** Test. In normal circumstances, a larger boat cannot escape notice, as sharp-eyed lookouts alert the corsairs who patrol the ramparts. Within five Rounds, the corsairs fire on the vessel or anyone they can see, powerful bolts lancing towards their targets. Three reaper bolt throwers can be brought to bear on most boats this close, or five can fire if the ship is Size 60 or greater (**Sea of Claws** page 111). » — TOS 10 l.13
@@ -491,6 +518,38 @@ Panthéon complet : [`../4e/elfes.md`](../4e/elfes.md#panthéon-elfique-et-manda
 ## Rencontres et réactions à bord
 
 **Source :** TOS 10 l.31-69
+
+### Règle
+
+#### L'arche noire › Qui l'on croise
+
+**Toutes les 10 minutes dans un lieu public**, le MJ choisit ou lance 1d100, dans la colonne du lieu. Si le groupe ne se cache pas et n'a pas de bonne excuse, lance 1d10 pour la réaction, et ajoute 2 s'il compte un Haut Elfe. (TOS 10 l.31)
+
+| A | B | C | D | Tu croises | Réaction |
+|---|---|---|---|---|---|
+| 01–35 | 01–20 | 01–30 | 01–50 | Personne | – |
+| 36–45 | 21–31 | 31–41 | 50–58 | 2 serviteurs ou gens du peuple | 1–4 indifférents, 5–6 curieux, 7 et plus zélés |
+| 46–50 | 32–35 | 42–47 | 59–71 | 4 captifs et leur surveillant | 1–5 indifférents, 6–7 curieux, 8 moqueurs, 9 et plus agressifs |
+| – | – | 48 | 72–74 | 5 captifs seuls | 1–5 indifférents, 6 et plus curieux |
+| 51–60 | 35–45 | 49–54 | 75–76 | 2 marins de service | 1–3 indifférents, 4–5 curieux, 6 moqueurs, 7 agressifs, 8 zélés, 9 et plus cruels |
+| 61–69 | 46–56 | 55–60 | 77–79 | 6 guerriers de garde | 1–2 curieux, 3 moqueurs, 4–5 agressifs, 6–7 zélés, 8 cruels, 9 et plus meurtriers |
+| 70–72 | 57–59 | 61–64 | 80–90 | Un maître des bêtes et 2 aides | 1–2 indifférents, 3–4 curieux, 5 moqueurs, 6–7 agressifs, 8 et plus cruels |
+| 73–78 | 60–67 | 65–69 | 91–93 | 6 fêtards | 1–3 curieux, 4–5 moqueurs, 6 agressifs, 7–8 cruels, 9 et plus meurtriers |
+| 79–86 | 68–80 | 70–74 | 94–96 | 4 corsaires | 1–2 moqueurs, 3–4 agressifs, 5–6 zélés, 7–8 cruels, 9 et plus meurtriers |
+| 87–89 | 81–84 | 75–94 | 97–98 | 3 fidèles de Khaine | 1–2 moqueurs, 3–5 agressifs, 6 et plus meurtriers |
+| 90–00 | 85–00 | 95–00 | 99–00 | Un puissant et 5 guerriers | 1–2 indifférents, 3–4 moqueurs, 5–6 agressifs, 7–8 cruels, 9 et plus meurtriers |
+
+(TOS 10 l.31-59)
+
+- **Indifférents** : ils ont mieux à faire. (TOS 10 l.63)
+- **Curieux** : ils cherchent qui vous êtes, et ce qu'ils peuvent y gagner. (TOS 10 l.64)
+- **Moqueurs** : ils vous insultent. (TOS 10 l.65)
+- **Agressifs** : ils exigent des explications. (TOS 10 l.66)
+- **Zélés** : ils vous arrêtent et préviennent la garde. Trop peu nombreux, ils donnent l'alarme. (TOS 10 l.67)
+- **Cruels** : ils attaquent pour faire souffrir, puis vous mettent en cellule. (TOS 10 l.68)
+- **Meurtriers** : ils attaquent pour tuer. (TOS 10 l.69)
+
+### Preuves
 
 Tirage toutes les dix minutes en un lieu public (TOS 10 l.31) :
 
@@ -532,6 +591,37 @@ Tirage toutes les dix minutes en un lieu public (TOS 10 l.31) :
 
 **Source :** TOS 10 l.97-124
 
+### Règle
+
+#### L'arche noire › Ce qui arrive
+
+| 1d100 | Événement |
+|---|---|
+| 01–05 | **Révolte.** Des captifs se jettent sur leur surveillant. +2 DR à vos Tests de Discrétion |
+| 06–10 | **Dhar.** Une flaque de magie noire. Test de Calme Accessible (+20), ou 1 point de Corruption |
+| 11–15 | **Fumée parfumée.** Test de Calme Intermédiaire (+0), ou −1 DR aux Tests d'Intelligence pendant une heure |
+| 16–20 | **Un cadavre**, un couteau dans le dos, dans une cape de dragon des mers |
+| 21–25 | **Passage inondé.** Test de Résistance ou de Natation Accessible (+20) pour traverser |
+| 26–30 | **Rires glacés.** Test de Calme Intermédiaire (+0), ou un État *Brisé* |
+| 31–35 | **Une furie écorche sa victime** au-dessus de vous. Test de Calme Intermédiaire (+0), ou *Peur* des furies pendant 24 heures |
+| 36–40 | **Fiente de harpie.** Test d'Esquive Intermédiaire (+0), ou l'État *Souillé* jusqu'à te laver |
+| 41–45 | **On vous invite à tourmenter un captif.** Test de Charme Intermédiaire (+0) pour refuser sans vexer |
+| 46–50 | **Un carreau siffle à ton oreille.** Le tireur, ivre, en rit |
+| 51–55 | **« Tiens-moi ça. »** Un destrier hargneux à garder. Test d'Emprise sur les animaux Difficile (−20), ou un coup de sabot |
+| 56–60 | **Théâtre.** De jeunes nobles jouent avec des captifs. Test de Discrétion Complexe (−10), ou vous entrez en scène |
+| 61–65 | **Un fantôme mutilé** traverse les murs. Il cause la *Peur* |
+| 66–70 | **Une cave oubliée** peut servir de cachette |
+| 71–75 | **Une vague énorme.** Test d'Athlétisme Difficile (−20), ou *À Terre* |
+| 76–80 | **La charrette des morts.** L'un d'eux vit encore et appelle à l'aide |
+| 81–85 | **Un monstre des profondeurs** est signalé à tribord. Tous y courent |
+| 86–90 | **Un guerrier du Chaos enchaîné** passe vers l'arène |
+| 91–95 | **Une prophétesse** vous montre du doigt. Tous les regards se tournent vers vous |
+| 96–00 | **Incendie.** Quelqu'un appelle au secours, d'autres rient |
+
+(TOS 10 l.97-124)
+
+### Preuves
+
 | 1d100 | Event |
 |---|---|
 | 01–05 | **The Captives Are Revolting!** You see a group of captives turn on their overseer, attracting dark elves who watch and jeer. Add +2 SL to any Stealth Tests. |
@@ -564,6 +654,23 @@ L'événement 71–75 imprime *Difficult (−20)*, nom et valeur en désaccord (
 ## Calendrier druchii
 
 **Source :** TOS 10 l.126-150
+
+### Règle
+
+#### L'année elfique › Chez les Elfes noirs
+
+**Quatre saisons de 100 jours**, chacune à une divinité : (TOS 10 l.128)
+
+| Saison | Fêtes |
+|---|---|
+| **Sang**, Khaine | *Draich na Anlar* : une semaine de combats rituels et de sacrifices, close par la Nuit de la Mort, la Geheimnisnacht de l'Empire. Équinoxe de la Pluie, en automne : des captifs brûlent sur les bûchers |
+| **Désespoir**, Ereth Khial | *Hanil Khar*, au début de l'hiver : tous jurent fidélité au maître de la flotte. *Tuanhain* : une nuit, les esprits reviennent hanter leurs proches |
+| **Décadence**, Atharti | Fête du Répit, au début du printemps : un bal masqué. Temps de l'Abandon : trois jours de débauche, jusqu'à l'équinoxe |
+| **Sauvagerie**, Anath Raema | Jour des Griffes, au cœur de la saison : une chasse aux captifs |
+
+(TOS 10 l.132-134, TOS 10 l.138-139, TOS 10 l.143-144, TOS 10 l.148)
+
+### Preuves
 
 > « Dark elves divide the year into 100 day seasons dedicated to the gods, the seasons of Blood (Khaine), Despair (Ereth Khial), Decadence (Atharti), and Savagery (Anath Raema). Even a dysfunctional society has festivals to respect the gods and mark the passing of the year. » — TOS 10 l.128
 
