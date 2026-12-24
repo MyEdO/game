@@ -377,6 +377,7 @@ export {
   type OpDuTrajet,
   estOpDeLExpert,
   estOpDesContacts,
+  surLesDesTombes,
   estOpDesAmbitions,
 } from './faitsDOp';
 

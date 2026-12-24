@@ -689,7 +689,7 @@
     "label": "trappingsEnVente/bandesDe",
     "fichier": "src/data/schemas/catalogue/objets.ts",
     "concept": "vue des trappings OFFERTS au joueur : les instanciables ouverts par leur règle optionnelle (`gatedByRule`), moins les pièces d'armure qu'une armure d'une pièce remplace (`bandesDe`, sa règle active, armures de monture exclues)",
-    "perimetre": "fabrication (`craftCatalog`), commande (`orderCatalog`), stock marchand (`computeFreshStockLines`) ; `bandesDe` : cases de carrière (`casesDeCarriere.ts`), plan d'un niveau (`planDuNiveau.ts`), conversion des possessions (`armuresSousLesRegles`, `src/engine/items.ts`)",
+    "perimetre": "fabrication (`craftCatalog`), commande (`orderCatalog`), stock marchand (`tirerLeReassort`) ; `bandesDe` : cases de carrière (`casesDeCarriere.ts`), plan d'un niveau (`planDuNiveau.ts`), conversion des possessions (`armuresSousLesRegles`, `src/engine/items.ts`)",
     "verrou": "src/data/armure-regles-rapides.test.ts"
   },
   {

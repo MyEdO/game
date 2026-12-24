@@ -6,7 +6,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { draineCascade, poseSurDeNonTombe } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade, poseSurDeNonTombe, tomberLesDes } from './cascade.testkit';
 import { createHero } from '../engine/character';
 import { toBrass, fromBrass, priceToMoney, PA_PER_CO } from '../engine/money';
 import { nomDe } from '../engine/nom';
@@ -58,6 +58,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     // Force un succès propre (déterminisme du gain testé côté moteur).
     banc.setState({ pendingActivity: { ...banc.getState().pendingActivity!, roll: 1, success: verdictFixe(true), sl: drFixe(2) } });
     banc.getState().jetValider('activite');
+    tomberLesDes(banc.getState); // le dé du gain
     expect(banc.getState().pendingActivity).toBeNull();
     const after = st();
     expect(after.didRevenus).toBe(true);
@@ -328,9 +329,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     expect(after.conditions.some((c) => c.id === 'sonne')).toBe(true);
   });
 
-  // Correction coordinateur (6) : « un jet = une modale » vaut HORS combat — le FM de palier 2 d'un héros
-  // s'ouvre en MODALE de jet scène (pendingTest), jamais inline. Ré-entrance tamponnée (issueTue).
-  it('Crampes DR ≤ −4 : le sous-Test de FM (palier 2) d’un HÉROS ouvre une MODALE de jet, pas un jet inline', () => {
+  it('Crampes DR ≤ −4 : le sous-Test de FM (palier 2) d’un HÉROS s’ouvre dans la fenêtre du gain, pas inline', () => {
     const h = hero();
     h.characteristics['force-mentale'] = 40;
     h.diseases = [{ id: 'colique', phase: 'active', symptoms: [{ symptomId: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 }];
@@ -341,10 +340,10 @@ describe('Activités d’interlude (LDB 23)', () => {
     banc.getState().jetLancer('activite');
     banc.setState({ pendingActivity: { ...banc.getState().pendingActivity!, roll: 99, success: verdictFixe(false), sl: drFixe(-4) } });
     banc.getState().jetValider('activite');
-    const pt = banc.getState().pendingTest;
-    expect(pt).toBeTruthy(); // le FM s'ouvre en MODALE (openSkillTest), pas résolu inline
-    expect(pt!.sujet?.skill?.id ?? pt!.sujet?.characteristic).toBe('force-mentale');
-    expect(pt!.issueTue).toBe(true); // garde de ré-entrance portée par la modale
+    tomberLesDes(banc.getState);
+    const p = banc.getState().pendingCascade!;
+    // Le FM attend son dé derrière celui du gain, issue tue (garde de ré-entrance).
+    expect(p.participants[p.cursor]).toMatchObject({ kind: 'testDeclenche', actorId: h.id, teste: { characteristic: 'force-mentale' }, result: null, meta: { issueTue: true } });
     const h2 = banc.getState().party.find((c) => c.id === h.id)!;
     expect(h2.conditions.some((c) => c.id === 'sonne')).toBe(true); // palier 1 (Sonné) inline
     expect(h2.conditions.some((c) => c.id === 'a-terre')).toBe(false); // palier 2 DIFFÉRÉ en modale (pas encore résolu)
@@ -370,6 +369,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     expect(get().pendingActivity!.sl).toBe(-4);
     get().jetValider('activite');
     expect(stacks(hero(), 'sonne')).toBe(1);
+    tomberLesDes(get);
     expect(etape()).toMatchObject({ kind: 'choixDeclenche', actorId: h.id });
     expect(get().pendingTest).toBeNull();
     get().jetRegler('cascade', 'choix', 'oui', etape().id);
@@ -428,15 +428,15 @@ describe('#1874 C0 — Crampes abdominales hors combat : À Terre sur le MALADE,
 
     pratiquer(banc.getState, malade.id, 'revenus');
     banc.getState().jetLancer('activite');
-    // Échec « désastreux » (DR ≤ −4) → palier 1 inline (Sonné) + palier 2 en MODALE (Force Mentale).
+    // Échec « désastreux » (DR ≤ −4) → palier 1 inline (Sonné) + palier 2 à sa suite dans la fenêtre du gain (Force Mentale).
     banc.setState({ pendingActivity: { ...banc.getState().pendingActivity!, roll: 99, success: verdictFixe(false), sl: drFixe(-4) } });
     banc.getState().jetValider('activite');
+    tomberLesDes(banc.getState);
 
-    const pt = banc.getState().pendingTest!;
-    expect(pt.actorId, 'le FM de palier 2 se jette chez le malade').toBe('h3');
+    const p = banc.getState().pendingCascade!;
+    expect(p.participants[p.cursor], 'le FM de palier 2 se jette chez le malade').toMatchObject({ kind: 'testDeclenche', actorId: 'h3' });
     const autresAvant = JSON.stringify(banc.getState().party.filter((c) => c.id !== 'h3'));
-    banc.setState({ pendingTest: { ...pt, roll: 99, success: verdictFixe(false), sl: drFixe(-2) } });
-    banc.getState().jetValider('test');
+    avanceEtapeCascade(banc.getState, () => 99);
 
     const apres = banc.getState().party;
     expect(apres.find((c) => c.id === 'h3')!.conditions.some((c) => c.id === 'a-terre'), 'À Terre sur le malade').toBe(true);

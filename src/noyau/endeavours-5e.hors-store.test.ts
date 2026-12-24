@@ -20,7 +20,7 @@ import { ACTIVITIES, careers, findTrappingById, offertASonEdition } from '../dat
 import { freeRerollOf } from '../engine/activeFlags';
 import type { Combatant } from '../engine/types';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { draineEtapes, poseSansEffet, jetSansEffet } from './cascade.testkit';
+import { draineEtapes, poseSansEffet, jetSansEffet, draineCascade } from './cascade.testkit';
 import { clore, offreALOp, outiller, pratiquer, expertDeTest, chercherUnExpert } from './interlude.testkit';
 import { DESIGNATIONS } from './designations';
 import { walkFlow } from '../engine/flowCore';
@@ -151,6 +151,7 @@ describe('Combat Training et Levy : une relance d’un Test de combat pour l’a
     ouvrir(banc, (t) => (t === 'evenements-regionaux' ? rangeeDe(t, (o) => o.op === 'revenusDIntermede' && !!o.activitesComptees) : undefined));
     pratiquer(banc.getState, lui(banc).id, entree5e((a) => a.resolver === 'income').id);
     jouerLeJet(banc, true);
+    draineCascade(banc.getState);
     clore(banc);
     expect(freeRerollOf(lui(banc), 'projectiles', true)).toBe(true);
   });

@@ -377,7 +377,6 @@ export type ContrepartieDeMarchandage = { titre: PlayerText } & (
 export interface OpposantDeMarchandage {
   label: PlayerText;
   valeur: number;
-  pnj?: Combatant;
 }
 
 /** Attaque en attente : la modale affiche « Lancer », puis le résultat + Chance. */
@@ -1557,26 +1556,24 @@ export interface PendingDesignationHeros {
 }
 
 /** UN dé du lot d'étal : une rangée POSABLE, sans acteur — c'est le MONDE qui le lance. `value` est
- *  le dé courant (naturel à l'ouverture, reposé si le siège le fixe) ; `min`/`max` sont ses faces
- *  RÉELLES, pour que le champ ne propose pas un 73 sur un d10. */
+ *  le total NATUREL courant de ses dés `spec` (tombé, ou reposé si le siège le fixe) ; `auMJ` : seul le
+ *  siège MJ le lit. */
 export interface EtalLotRow extends RollParticipant {
   /** Ce que CE dé décide, en clair (« Présence d’un marchand (≤ 40) », « Quantité — Vin »). */
-  label: string;
-  min: number;
-  max: number;
+  label: PlayerText;
+  spec: DiceSpec;
   value: number;
+  auMJ?: true;
   /** Aucun jet à relancer : le dé est TOMBÉ, il se REPOSE (pas de cycle Chance/Pacte/Résilience). */
   result: null;
 }
 
 /** LE LOT DE DÉS D'UN ÉTAL (#1426) — flux multi PARALLÈLE dégénéré : N dés du MONDE, tous déjà tombés,
- *  chacun reposable, validés d'un bloc. `cible` dit QUEL étal se rejouera à la validation ; le lot ne
- *  connaît rien d'autre du domaine (le générateur, lui, est rejoué avec les dés posés). */
+ *  chacun reposable, validés d'un bloc. `lot` dit QUEL générateur se rejouera à la validation, sur les dés posés. */
 export interface PendingEtalLot extends MultiPending<EtalLotRow> {
   /** Titre de la fenêtre (« Halle de Grünburg », « Port de Marienburg »). */
-  label: string;
-  /** Quel générateur rejouer. */
-  cible: import('./etalLotFlow').CibleDEtal;
+  label: PlayerText;
+  lot: import('./etalLotFlow').LotDuMarche;
 }
 
 /** Test Étendu (LDB 12 l.172-174 : « atteindre un certain DR … les DR obtenus à chaque Round sont
@@ -2014,6 +2011,7 @@ export interface CascadeStepMeta {
     | FileDeFrappes['frappes'][number]
     | FreeAttackFreeze
     | Pick<FreeAttackFreeze, 'key'>
+    | import('./gainDesRevenus').GainATirer
     | readonly import('./etatsDesLieux').FretDuPrix[]
     | GameOp[]
     | IdentitesDuChoix
@@ -2041,6 +2039,7 @@ export interface CascadeStepMeta {
     | import('../data/schemas/grammaire/lieu').RefDeLieu
     | import('./restFlow').RepriseDuRepos
     | RituelEnCours
+    | import('./rumeursDeCommerce').RumeurATirer
     | SortGaranti
     | SouffleDeSort
     | (SoupconDObjet & { parmi: string[] })
@@ -2230,6 +2229,10 @@ export interface CascadeStepMeta {
   candidats?: string[];
   /** Le don dont l'étape `possessionDe` tire la chance, l'espèce ou l'âge (`EFFECT_HANDLERS.givePossession`). ADE3 69 l.5-11 */
   possessionATirer?: Flow;
+  /** Les Revenus dont l'étape `gainDesRevenus` tire le dé. LDB 08 l.105-120 */
+  revenusATirer?: import('./gainDesRevenus').GainATirer;
+  /** La rumeur dont les étapes `rumeurLieu` et `rumeurRangee` tirent le lieu et la rangée. MSRC 13 l.180 */
+  rumeurATirer?: import('./rumeursDeCommerce').RumeurATirer;
   /** La compagnie qui cotise pour l'op du monde dont l'étape `operationsDuMondeDe` tire le dé (`ContexteDuMonde.cotisation`).
    *  MyEdO/game#5251 */
   mondeCompagnie?: IdDeCompagnie;

@@ -33,7 +33,6 @@ import {
   faitDObjet,
 } from '../engine/faits';
 import { garanti } from '../lib/garanti';
-import { battleRng } from './battleRng';
 import { passiveMods } from '../engine/trauma';
 import {
   isImpressiveSuccess,
@@ -80,6 +79,7 @@ import {
 } from './opsDIntermede';
 import { tirerEnSecret } from './testSansFenetre';
 import { type RollLineParts, designeGaranti, rollLine } from './ligneDeJet';
+import { prendreLeGain } from './gainDesRevenus';
 import type { CascadeStep, CascadeStepMeta, Cloture, CommandeDOuvrage, SoupconDObjet } from './pendings';
 import { pnjSansCase } from './monde/spawn';
 import type { ConfierUneActivite, Flow, SeFaireAider } from '../data/schemas/defs-scenes/effets';
@@ -217,7 +217,7 @@ import {
   refusDeLaGeole,
   rangeeEnGeole,
   type EvenementSubi,
-  gainDesRevenus,
+  revenusAPrendre,
   evenementDuJet,
   enjeuDuTirage,
   tableDIntermede,
@@ -1634,17 +1634,18 @@ function mecenatPayout(get: Get, set: Set, h: Combatant, depotId: IdDeDepot, pay
  *  compteur d'acharnement — fusionnés dans l'écriture finale de `jetValider('activite')`). */
 interface ResolverResult { lines: EntreeDuJournal[]; patch?: Partial<InterludeHeroState>; closeOps?: GameOp[] }
 
-/** Le gain des Revenus de `h` à `pct` pour cent du gain de son Statut, ou du Statut `statut` quand il passe le sien,
- *  ajusté des modificateurs de la période, crédité après le gaspillage (`revenueBrass`). LDB 08 l.110-118 ; LDB 22 ;
- *  LDB 23 l.191 ; CRB 048 l.143-155 ; Lustria 88 l.52 ; ADE3 09 l.31 */
-function gagnerLesRevenus(get: Get, h: Combatant, st: InterludeHeroState, pct: number, statut?: StatutDesGains, sourceId?: IdDeSource): ResolverResult {
-  const { brass, effets } = gainDesRevenus(get(), h, pct, battleRng(), statut, sourceId);
-  const lines: EntreeDuJournal[] = effets.flatMap(({ pct: part, meilleurDeDeux, ...m }) => [
-    ...(part === undefined ? [] : [entreeDuModificateur({ ...m, pct: part }, 'revenus', get().catalogue)]),
-    ...(meilleurDeDeux ? [entreeDuModificateur({ ...m, meilleurDeDeux }, 'revenus', get().catalogue)] : []),
-  ]);
-  lines.push({ sorte: 'differe', echeance: 'cloture', fait: faitDArgent(h, brass), nom: nomDe(h) });
-  return { lines, patch: { revenueBrass: st.revenueBrass + brass } };
+/** Prend le gain des Revenus de `h` (`revenusAPrendre`), crédité après le gaspillage (`prendreLeGain`), et dit les
+ *  modificateurs de la période qui y pèsent. LDB 08 l.110-118 ; LDB 22 ; LDB 23 l.191 ; CRB 048 l.143-155 ; Lustria 88 l.52 ;
+ *  ADE3 09 l.31 */
+function gagnerLesRevenus(get: Get, set: Set, h: Combatant, pct: number, statut?: StatutDesGains, sourceId?: IdDeSource): ResolverResult {
+  const revenus = revenusAPrendre(get(), h, pct, statut, sourceId);
+  return { lines: [
+    ...revenus.effets.flatMap(({ pct: part, meilleurDeDeux, ...m }) => [
+      ...(part === undefined ? [] : [entreeDuModificateur({ ...m, pct: part }, 'revenus', get().catalogue)]),
+      ...(meilleurDeDeux ? [entreeDuModificateur({ ...m, meilleurDeDeux }, 'revenus', get().catalogue)] : []),
+    ]),
+    ...prendreLeGain(get, set, h, revenus, 'cloture', (etape) => pushStep(set, etape, INTERLUDE_PURPOSE)),
+  ] };
 }
 
 /** `h` regagne aux Revenus un des Standings perdus aux devoirs du rang (`regagnerUnStanding`) ; rend l'entrée du journal
@@ -1660,10 +1661,9 @@ function regagnerUnStandingAuxRevenus(h: Combatant, cat: Catalogue): EntreeDuJou
  *  (`Combatant.revenusInterditsAux`), et acquièrent les Activités que la période leur fait
  *  valoir ; ceux pris par la Source `sourceId` de son Entreprise, à ses modificateurs. LDB 23 l.191-193 ; CRB 048 l.19 ;
  *  CRB 046 l.49 ; ADE3 06 l.40 ; ADE3 09 l.31 ; Salzenmund 71 l.96 */
-function prendreLesRevenus(get: Get, set: Set, h: Combatant, st: InterludeHeroState, pct: number, statut?: StatutDesGains, sourceId?: IdDeSource): ResolverResult {
+function prendreLesRevenus(get: Get, set: Set, h: Combatant, pct: number, statut?: StatutDesGains, sourceId?: IdDeSource): ResolverResult {
   const cat = get().catalogue;
-  const gain = gagnerLesRevenus(get, h, st, pct, statut, sourceId);
-  const lines = gain.lines;
+  const { lines } = gagnerLesRevenus(get, set, h, pct, statut, sourceId);
   const parEvenement = revenusDeLaPeriode(get(), h, sourceId);
   lines.push(...regagnerUnStandingAuxRevenus(h, cat));
   if (h.revenusInterditsAux && lieuDuGroupe(get())) h.revenusInterditsAux = interditsIci(get(), h);
@@ -1672,7 +1672,7 @@ function prendreLesRevenus(get: Get, set: Set, h: Combatant, st: InterludeHeroSt
     const comptee = garanti(activityById(id, get().catalogue), id, 'Activité comptée aux Revenus');
     lines.push(...jouerLesOpsDIssue(get, set, h, opsDeReussite(comptee) ?? [], comptee, issueDeMarge(0)));
   }
-  return { lines, patch: { ...gain.patch, didRevenus: true } };
+  return { lines, patch: { didRevenus: true } };
 }
 
 /** L'Activité `def` compte-t-elle comme les Revenus pour `h` : sa carrière en est, ou toutes. CRB 048 l.131 ; LSS 41 l.9 */
@@ -1681,9 +1681,9 @@ const compteCommeLesRevenus = (def: ActivityDef | undefined, h: Combatant): bool
 
 /** Les Revenus que vaut l'Activité `pa` pour le héros dont la carrière la compte comme telle (`compteCommeRevenus`) :
  *  toute la part sur une réussite de l'Activité, la moitié sur son échec ; rien pour un autre héros. CRB 048 l.131, l.153 */
-function revenusDeLActivite(get: Get, set: Set, pa: PendingActivity, h: Combatant, st: InterludeHeroState, reussie: boolean): ResolverResult {
+function revenusDeLActivite(get: Get, set: Set, pa: PendingActivity, h: Combatant, reussie: boolean): ResolverResult {
   const def = pa.activityId === undefined ? undefined : activityById(pa.activityId, get().catalogue);
-  return compteCommeLesRevenus(def, h) ? prendreLesRevenus(get, set, h, st, reussie ? 100 : 50) : { lines: [] };
+  return compteCommeLesRevenus(def, h) ? prendreLesRevenus(get, set, h, reussie ? 100 : 50) : { lines: [] };
 }
 
 /** Réputation : `costBrass` dépensé dans tous les cas ; le `statusMod` de `delta` vaut « pour la prochaine aventure », il se
@@ -1743,10 +1743,10 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       // CRB 048 l.143-155 ; Lustria 88 l.49-52 ; ADE3 06 l.40 ; ADE3 18 l.27 ; ADE3 19 l.25
       const def = pa.activityId === undefined ? undefined : activityById(pa.activityId, cat);
       const pct = bande?.payoutPct ?? 100;
-      if (def?.statut) return compteCommeLesRevenus(def, h) ? prendreLesRevenus(get, set, h, st, pct, def.statut) : gagnerLesRevenus(get, h, st, pct, def.statut);
+      if (def?.statut) return compteCommeLesRevenus(def, h) ? prendreLesRevenus(get, set, h, pct, def.statut) : gagnerLesRevenus(get, set, h, pct, def.statut);
       const source = sourceDuHeros(get(), h.id, pa.sourceId);
       const emprunt = pa.identite === undefined ? undefined : { ...garanti(entreeDe('careerLevels', pa.identite, cat), pa.identite, 'identité').status, impose: true } as const;
-      const revenus = prendreLesRevenus(get, set, h, st, pct, emprunt ?? source?.statut, source?.id);
+      const revenus = prendreLesRevenus(get, set, h, pct, emprunt ?? source?.statut, source?.id);
       return source ? { ...revenus, patch: { ...revenus.patch, sourcesDeRevenus: [...st.sourcesDeRevenus ?? [], source.id] } } : revenus;
     }
     case 'craftExtended': {
@@ -1881,14 +1881,14 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       // pour repérer les personnalités influentes du coin — débloque la 2ᵉ Activité (Charme) CETTE
       // interlude ; aucun effet mécanique en soi (pas de GameOp : la 2ᵉ Activité seule agit).
       if (!pa.success) {
-        const revenus = revenusDeLActivite(get, set, pa, h, st, false);
+        const revenus = revenusDeLActivite(get, set, pa, h, false);
         return { lines: revenus.lines, patch: { ...revenus.patch } };
       }
       return { lines: [], patch: { dissensionReady: true } };
     }
     case 'dissensionEmeute': {
       // LDB 23 l.242-248
-      const revenus = revenusDeLActivite(get, set, pa, h, st, pa.success);
+      const revenus = revenusDeLActivite(get, set, pa, h, pa.success);
       return { lines: revenus.lines, patch: { ...revenus.patch, dissensionReady: false } };
     }
     case 'invention': {

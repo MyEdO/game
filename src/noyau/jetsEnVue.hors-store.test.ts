@@ -87,7 +87,7 @@ const FENETRES_A_JET: Partial<Record<ModalKey, Fixture>> = {
     },
     flux: ['activite'],
   },
-  etalLot: { patch: { pendingEtalLot: { label: 'Étal', cible: 'land', participants: [{ id: 'q', label: 'Quantité', min: 1, max: 6, value: 4, interactive: true, result: null }] } } as Partial<Jeu>, flux: ['etalLot'] },
+  etalLot: { patch: { pendingEtalLot: { label: 'Étal', lot: { cible: 'land' }, participants: [{ id: 'q', label: 'Quantité', spec: { n: 1, sides: 6 }, value: 4, interactive: true, result: null }] } } as Partial<Jeu>, flux: ['etalLot'] },
   corruption: { patch: { pendingCorruption: { heroId: H.id, test: { ...TEST, skill: { id: 'calme' } }, roll: 30, target: 40, sl: drFixe(1), success: verdictFixe(true) } }, flux: ['corruption'] },
 };
 

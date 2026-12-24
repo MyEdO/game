@@ -12,15 +12,18 @@ import { entreeDeFait, faitDePrix, type Applique } from '../engine/faits';
 import { entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
 import { refusPersonneNePeutTenter } from '../engine/skills';
 import { formatMoney, type Money } from '../engine/money';
-import { estJete, type TestResult, type VainqueurOppose } from '../engine/tests';
-import type { Combatant } from '../engine/types';
+import { avecSource, cibleDuTest, estJete, jeterLeDe, relireContre, type Cible, type TestResult, type VainqueurOppose } from '../engine/tests';
+import { getTestPolicy } from '../engine/testPolicy';
+import { DE_CENT } from '../engine/dice';
+import { sommeDesModificateursDR, type Combatant, type ModificateursDuTest } from '../engine/types';
 import type { PlayerText } from '../i18n/playerText';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { compteurDeSequence, oppositionDeLEtape } from './cascade';
 import type { Jeu } from './etat';
 import { meneurDuMonde, porteurParId } from './monde/combatants';
-import type { CascadeStep, CascadeStepMeta, OpposedFreeze } from './pendings';
+import type { TirerAuLot } from './etalLotFlow';
+import type { CascadeStep, CascadeStepMeta, OpposantDeMarchandage, OpposedFreeze } from './pendings';
 import { recapDe } from './recapLine';
 import type { GenreDEtape } from './tablesPosees';
 import { choiceStep, composeRollLabel, monoStep, testeurDOffice } from './rollSeam';
@@ -28,6 +31,7 @@ import type { BuiltCascadeStep } from './stepBrand';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { findCargoById } from '../engine/cargo';
+import { rollMerchantSkill } from '../engine/seaVoyage';
 import { facteurDuPrixDesAliments, motifDuRefusDuPrixDesAliments } from './opsDIntermede';
 import { regionDe } from './worldMap';
 
@@ -66,6 +70,30 @@ export function etapeDeMarchandage(
     issues: [{ key: 'conclure', label: t('cargo.conclureLeMarche') }, { key: 'refuser', label: t('cargo.refuserLeMarche') }],
     annulable,
   }, cat), kind, 'étape de Marchandage');
+}
+
+/** La cible du Marchandage de l'opposant de valeur nue `valeur`, sous ce que ses Psychologies y pèsent (`envers`). LDB 21 l.19 */
+function cibleDeLOpposant(valeur: number, envers: ModificateursDuTest | undefined, cat: Catalogue): Cible {
+  const { mods = [], modsDR = [], sources = [] } = envers ?? {};
+  return sources.reduce(avecSource, cibleDuTest(valeur, 'intermediaire', mods.reduce((n, m) => n + m.value, 0), getTestPolicy(cat), sommeDesModificateursDR(modsDR)));
+}
+
+/** Le jet de Marchandage de l'`opposant`, sans fiche, à sa valeur nue, son d100 au lot (`tirer`), `envers` : ce que ses
+ *  Psychologies pèsent envers le marchandeur (`modificateursSociauxPsy`). LDB 59 l.43 ; LDB 12 l.160 ; LDB 21 l.19 */
+export function jetDeLOpposant(opposant: OpposantDeMarchandage, tirer: TirerAuLot, cat: Catalogue, envers?: ModificateursDuTest): TestResult {
+  const de = tirer({ id: 'opposition', label: t('cargo.de.opposition', { qui: opposant.label }), spec: DE_CENT, auMJ: true });
+  return { ...jeterLeDe({ porteur: null, teste: MARCHANDAGE }, de, cibleDeLOpposant(opposant.valeur, envers, cat), undefined, getTestPolicy(cat), cat), base: opposant.valeur };
+}
+
+/** Le jet `aT` de l'opposant de valeur nue `valeur` (`jetDeLOpposant`), son dé gardé, envers un autre négociateur. LDB 21 l.19 */
+export const oppositionEnvers = (aT: TestResult, valeur: number, envers: ModificateursDuTest, cat: Catalogue): TestResult =>
+  relireContre(aT, cibleDeLOpposant(valeur, envers, cat), valeur, cat);
+
+/** Le marchand d'un port ou d'un lieu, nommé `label` : ses dés de Marchandage au lot, son jet, et s'il est Négociateur.
+ *  MDG 15 l.335, l.337 */
+export function opposantMaritime(cosmopolite: boolean, label: PlayerText, tirer: TirerAuLot, cat: Catalogue): { label: PlayerText; jet: TestResult; negociateur: boolean } {
+  const { value, negotiator } = rollMerchantSkill(cosmopolite, (spec, n) => tirer({ id: `competence-${n}`, label: t('cargo.de.competenceAuRang', { n }), spec, auMJ: true }), cat);
+  return { label, jet: jetDeLOpposant({ label, valeur: value }, tirer, cat), negociateur: negotiator };
 }
 
 /** L'opposition de l'opposant `nom` d'un Marchandage (le marchand, l'acheteur, le vendeur d'un billet), figée à

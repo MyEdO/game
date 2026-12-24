@@ -50,7 +50,7 @@ import {
 import { describeQuality } from '../engine/qualities/describe';
 import { matieresDeLObjet, qualitesDArtisanat } from '../data/schemas/catalogue/objets';
 import { libelleDePsy } from '../engine/psych/ciblage';
-import { possessionLabel } from '../engine/possession';
+import { possessionLabel, type Possession } from '../engine/possession';
 import type { SpellData } from '../data';
 import { animauxDuHeros, ciblesDeDressage } from './dressageDInterlude';
 import { betesDuRituel, cibleDuRituel } from './rituelFlow';
@@ -767,7 +767,7 @@ export const OUVERTS_DU_CHOIX = {
       const rituel = lu && rituelCompose(lu.def, lu.c, cat);
       const auFamilier = lu && opsDeReussite(lu.def)?.some((o) => o.op === 'activiteOfferte' && o.auFamilier);
       const lue = reglage('interlude', 'animal', valeursDeLaCible('animal', {
-        lue: duCatalogue, valeur: (bete) => bete.uid, libelle: possessionLabel,
+        lue: duCatalogue, valeur: (bete: Possession) => bete.uid, libelle: possessionLabel,
         liste: (h, def) => {
           if (def.resolver === 'dressageAnimal') return ciblesDeDressage(s, h, def).map((x) => x.bete);
           if (auFamilier) return animauxDuHeros({ ...s, catalogue: cat }, h, { auFamilier: true });

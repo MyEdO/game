@@ -28,7 +28,7 @@ import { findTableEntry } from '../engine/tables';
 import { miscastDie, miscastRowAt, miscastTableId } from '../engine/miscast';
 import { deDuVoyageRapide, paliersDeVoyageRapide } from '../engine/seaVoyage';
 import type { DiceSpec } from '../engine/dice';
-import { deSelonLaPlage } from '../engine/dice.testkit';
+import { auxDes, deSelonLaPlage } from '../engine/dice.testkit';
 import { deDeDispersion, scatter } from '../engine/scatter';
 import { sizeShipboardEnc } from '../engine/size';
 import { tirerLaReactionAuStatut, tirerLeCapricieux } from '../engine/social';
@@ -302,7 +302,7 @@ describe('enregistrerEntree — invariants de collection entre datasets (#4047)'
     const index = cargaisons.findIndex((c) => c.id === 'cereales');
     const cereales = cargaisons[index];
     const de = deSelonLaPlage((min) => min);
-    expect(rollSeasonalCargo('mer', 'printemps', de)).toBe(cereales);
+    expect(rollSeasonalCargo('mer', 'printemps', auxDes(de))).toBe(cereales);
 
     const issue = enregistrer('cargoes', modifier(cereales), index);
 
@@ -314,7 +314,7 @@ describe('enregistrerEntree — invariants de collection entre datasets (#4047)'
       ]),
     });
     expect(cargaisons[index]).toBe(cereales);
-    expect(rollSeasonalCargo('mer', 'printemps', de)).toBe(cereales);
+    expect(rollSeasonalCargo('mer', 'printemps', auxDes(de))).toBe(cereales);
   });
 
   it('accepte la Carrière valide avec ses Niveaux, que la pose publie', () => {
