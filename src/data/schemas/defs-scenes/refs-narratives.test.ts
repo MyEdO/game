@@ -148,4 +148,15 @@ describe('fautes — la FK de la porte lit le MÊME visiteur', () => {
     effet(p, 1).stade = 'brulee';
     expect(fautesDeSites(sitesDuProjet(p), narratif()).map((f) => f.message)).toEqual(["stade inconnu « brulee » de l'indice « ind »."]);
   });
+
+  it('l’intrigue d’un objectif : sa cible, sa condition de solde et ses cadres, renommés avec leur entrée (MyEdO/game#7489)', () => {
+    const vue = { kind: 'clue', indiceId: 'ind' };
+    const pose = { type: 'setObjective', id: 'pacte', quand: vue, intrigue: { cible: { presetId: 'pnj' }, cadres: [{ when: vue, dr: 1, label: 'x' }] } };
+    const p = { ...projet(), worldMap: { places: [{ id: 'cap', rapporte: { kind: 'effet', effet: pose } }] } };
+    const ici = 'worldMap.places.0.rapporte.effet';
+    expect(sitesDuProjet(p).map((x) => `${x.chemin.join('.')}:${x.cle}`))
+      .toEqual(expect.arrayContaining([`${ici}.intrigue.cible:presetId`, `${ici}.quand:indiceId`, `${ici}.intrigue.cadres.0.when:indiceId`]));
+    expect(refsNarrativesPendantes(p, { ...narratif(), presetsPnj: [] }).map((f) => f.chemin.join('.'))).toContain(`${ici}.intrigue.cible.presetId`);
+    expect(renommeRef(p, { registre: 'presetsPnj', id: 'pnj' }, 'dame', []).worldMap.places[0].rapporte.effet.intrigue.cible.presetId).toBe('dame');
+  });
 });

@@ -478,6 +478,7 @@ describe('devis et départ fluviaux', () => {
       { type: 'ops', on: 'navire', ops: [{ op: 'cargaison', enc: 3 }] },
       { type: 'givePossession', nature: 'vehicule', ref: { type: 'vehicle', id: 'charrette' } },
     ]);
+    draineCascade(get);
     const [lot] = get().vessel!.cargo!;
     const [charrette] = get().possessions;
     const bargeAmarree = { uid: get().vessel!.uid, escale: 'A', wounds: { current: 41, max: 60 }, cargo: [lot] };
@@ -595,7 +596,7 @@ describe('cascade du JOUR fluvial — tous les jets sont influençables (purpose
       party: [pilote],
       vessel: { uid: 'navire-1', vehicleId, jauges: moralDeTest() },
     });
-    expect(shipboardSouls(get())).toEqual({ heroes: 1, crew: 0, total: 1 });
+    expect(shipboardSouls(get())).toEqual({ heroes: 1, crew: 0, troupe: 0, total: 1 });
     expect(effectifNominal).toBeGreaterThan(1);
 
     get().partirEnVoyage('r-reik', 'barge-fluviale', { cadence: 'jourParJour' });

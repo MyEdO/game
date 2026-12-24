@@ -12,8 +12,10 @@ import type { StatusTier } from './money';
 import type { IdDEtablissement, IdDeLieu } from '../lib/idDeLieu';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { etablissementsBatis, type EtablissementCompte, type LieuQuiCroit, type VueDuRavitaillement } from './croissances';
+import type { LieuAGuet } from './effectifs';
 import type { VueDesFaveurs } from './favor';
 import type { RefDeContact } from './contacts';
+import type { IntrigueEnLecture } from './intrigues';
 
 /** Ce que porte un nœud de la carte de l'état : son tenant d'auteur et les factions déclarées présentes. */
 export interface NoeudTenu {
@@ -23,7 +25,7 @@ export interface NoeudTenu {
 
 /** Ce qu'une lecture de la tenue ou de la croissance lit de la carte : ses lieux (`LieuQuiCroit`) et leurs établissements. */
 export interface CarteTenue {
-  readonly places: readonly (NoeudTenu & Omit<LieuQuiCroit, 'services'> & { readonly presenceDuGuet?: number; readonly services?: readonly (NoeudTenu & EtablissementCompte & { readonly id: IdDEtablissement })[] })[];
+  readonly places: readonly (NoeudTenu & Omit<LieuQuiCroit, 'services'> & LieuAGuet & { readonly services?: readonly (NoeudTenu & EtablissementCompte & { readonly id: IdDEtablissement })[] })[];
 }
 
 /** Les tenants que les ops `changerDeTenant` ont posés en partie, par clé de nœud (`cleDuNoeud`) ; `null` : personne. */
@@ -65,7 +67,7 @@ export interface MondeEnLecture extends VueDuRavitaillement, VueDesFaveurs {
   /** Les ids des rangées d'Événement que les héros ont tirées cet interlude. LSS 41 l.9 */
   readonly rangeesTirees: readonly string[];
   readonly contenanceAFlot: number;
-  readonly entreprises: Readonly<Partial<Record<string, { readonly investi: Readonly<Record<string, number>> }>>>;
+  readonly entreprises: Readonly<Partial<Record<string, { readonly investi: Readonly<Record<string, number>>; readonly dette?: { readonly niveauSuspendu?: true } }>>>;
   readonly detenteursDuGrief: (faction: Id<'faction'>) => readonly string[];
   /** Le nombre des membres vivants de toutes les compagnies de la faction, groupe engagé et réserves compris. */
   readonly membresVivants: (faction: Id<'faction'>) => number;
@@ -80,6 +82,8 @@ export interface MondeEnLecture extends VueDuRavitaillement, VueDesFaveurs {
   readonly villeDuLieu: (lieu: IdDeLieu) => string | undefined;
   /** Le Contact dont l'évolution se joue (`InterludeState.contactEnJeu`), lu par la Condition `contact`. DSLF 053 l.9 */
   readonly contactEnJeu?: RefDeContact;
+  /** Les intrigues ouvertes de la compagnie évaluée. HEPG 51 */
+  readonly intrigues: readonly IntrigueEnLecture[];
   /** Le trajet du groupe en route ; absent hors trajet. */
   readonly trajet?: TrajetEnLecture;
 }
@@ -105,6 +109,18 @@ type VilleEnLecture = Pick<MondeEnLecture, 'worldMap' | 'tenants' | 'cat' | 'vil
 const batisDeLaCarte = (monde: VilleEnLecture, sortes: readonly string[], lieu?: IdDeLieu): { ref: RefDeLieu; service: EtablissementCompte }[] =>
   (monde.worldMap?.places ?? []).filter((p) => lieu === undefined || memeVille(monde, p.id, lieu))
     .flatMap((p) => etablissementsBatis(p, sortes, monde.cat).map((service) => ({ ref: { lieu: p.id, etablissement: service.id }, service })));
+
+/** Le premier concurrent de l'Entreprise de l'établissement `ref` : un établissement bâti de sa sorte, dans sa ville
+ *  (`memeVille`), qui n'est l'Entreprise de personne, et que ni un héros ni le groupe (`tenuParLeGroupe`) ne tient ;
+ *  `undefined` : aucun. PUR. ADE3 09 l.31 */
+export function rivalDe(monde: VilleEnLecture & VueDuGroupe & Pick<MondeEnLecture, 'entreprises'>, ref: RefDeLieu): RefDeLieu | undefined {
+  const sorte = etablissementDe(monde.worldMap, ref)?.kind.id;
+  return sorte === undefined ? undefined : batisDeLaCarte(monde, [sorte], ref.lieu).map((b) => b.ref)
+    .find((x) => {
+      const tenant = tenantDe(monde, x);
+      return cleDuNoeud(x) !== cleDuNoeud(ref) && monde.entreprises[cleDuNoeud(x)] === undefined && !(tenant && 'heros' in tenant) && !tenuParLeGroupe(monde, tenant);
+    });
+}
 
 /** L'un des héros `heroIds` tient-il l'établissement `ref` ? */
 const tenuParUnHeros = (monde: VilleEnLecture, ref: RefDeLieu, heroIds: readonly string[]): boolean => {

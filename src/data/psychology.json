@@ -256,8 +256,7 @@
                             "id": {
                               "id": "extenue"
                             },
-                            "durationMinutes": 5,
-                            "pionDistinct": true
+                            "durationMinutes": 5
                           }
                         ]
                       }
@@ -310,8 +309,7 @@
                           "id": {
                             "id": "extenue"
                           },
-                          "durationMinutes": 5,
-                          "pionDistinct": true
+                          "durationMinutes": 5
                         }
                       ]
                     }
@@ -363,8 +361,7 @@
                           "id": {
                             "id": "extenue"
                           },
-                          "durationMinutes": 5,
-                          "pionDistinct": true
+                          "durationMinutes": 5
                         }
                       ]
                     }

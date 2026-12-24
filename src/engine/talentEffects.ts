@@ -30,13 +30,14 @@ import type { Combatant, CharKey, TalentInstance } from './types';
 import type { OpPassive } from './ops';
 import type { reserveVarieeSchema } from '../data/schemas/grammaire/mecanique';
 import type { ChampDeReserve, FaitDeReserve } from './faits';
+import type { GameOp } from './ops';
 import { campOf } from './relations';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { modeleDe, type ChampsDesReserves } from './modeleDeProgression';
 import { wildcardSpecs, inCareerStatus, type CareerSlot, type InCareerStatus } from './careerSlots';
 import type { RefASpecialisation, RefDesignee } from '../data/schemas/grammaire/ref';
-import { passiveMods, sommeAttrMods } from './trauma';
+import { opsDuPorteur, passiveMods, sommeAttrMods } from './trauma';
 import { memeSpecialisation } from '../data/schemas/grammaire/ref';
 import { effetsAgissants } from './suspension';
 
@@ -140,13 +141,21 @@ const champVarie = (hero: Combatant, reserve: ReserveVariee): ChampDeReserve =>
 /** Ce que porte la réserve `reserve` de `hero`, lu sur le champ que `varierLaReserve` fait varier. CRB 116 l.35 ; #6017 */
 export const valeurDeLaReserve = (hero: Combatant, reserve: ReserveVariee): number => hero[champVarie(hero, reserve)] ?? 0;
 
+/** Le champ `champ` de `hero` est-il une réserve qui ne se regagne pas (`reserveFermee`) ? RM 48 l.313 */
+export const reserveEstFermee = (hero: Combatant, champ: ChampDeReserve, cat: Catalogue): boolean =>
+  opsDuPorteur(hero, 'reserveFermee', cat).some((o) => champVarie(hero, o.reserve) === champ);
+
 /** Variation `delta` de la réserve `reserve` de `hero`, plancher 0, la Détermination regagnée au plus à son maximum
- *  (`resolveMax`) ; le fait de la variation RÉELLE, `null` sans variation. LDB 17 l.81 ; CRB 116 l.35 */
+ *  (`resolveMax`), aucune hausse d'une réserve fermée (`reserveFermee`) ; le fait de la variation RÉELLE, `null` sans
+ *  variation. LDB 17 l.81 ; CRB 116 l.35 ; RM 48 l.313 */
 export function varierLaReserve(hero: Combatant, reserve: ReserveVariee, delta: number, cat: Catalogue = catalogueDuProcessus()): FaitDeReserve | null {
   const champ = champVarie(hero, reserve);
+  if (delta > 0 && reserveEstFermee(hero, champ, cat)) return null;
   const avant = hero[champ] ?? 0;
+  // CRB 070 l.206
+  const borne = champ === 'fortune' ? Math.min(...effetsAgissants(hero).flatMap((e) => (e.regainDeFortune?.jusqua === 'intermedeOuTrahison' ? [e.regainDeFortune.plafond] : []))) : Infinity;
   const plafond = reserve === 'determination' && delta > 0 ? Math.max(avant, resolveMax(hero, cat)) : Infinity;
-  const total = Math.min(plafond, Math.max(0, avant + delta));
+  const total = Math.min(plafond, Math.max(0, avant + Math.min(delta, borne)));
   if (total === avant) return null;
   hero[champ] = total;
   return { genre: 'reserve', cible: hero.id, camp: campOf(hero), champ, valeur: total - avant, total };
@@ -174,6 +183,7 @@ export function maximaDesReserves(hero: Combatant, cat: Catalogue = catalogueDuP
  *  l'achat) : Chanceux, Obstiné, LDB 10 l.160. */
 export function reporterLaHausseDesMaxima(hero: Combatant, avant: Partial<Record<Reserve, number>>, cat: Catalogue = catalogueDuProcessus()): void {
   for (const [champ, max] of Object.entries(maximaDesReserves(hero, cat)) as [Reserve, number][]) {
+    if (reserveEstFermee(hero, champ, cat)) continue;
     hero[champ] = (hero[champ] ?? 0) + max - (avant[champ] ?? 0);
   }
 }
@@ -309,4 +319,10 @@ export function talentEnCarriere(
   const statut = inCareerStatus(slots, designations, talentId, spec, allSlotsForUniqueness, cat);
   if (statut) return statut;
   return ajoutCouvre(talentsAjoutesALaCarriere(hero, cat), talentId, spec) ? 'ajout' : null;
+}
+
+/** Le prix `px` moins la meilleure remise passive de `hero` qui vise cet achat (`vise`), arrondi au supérieur. HEPG 19 l.23-25 ; arrondi maison (lacune) */
+export function prixRemise(hero: Combatant, px: number, vise: (o: Extract<GameOp, { op: 'remiseEnPx' }>) => boolean, cat: Catalogue): number {
+  const pct = passiveMods(hero, cat).reduce((n, { op }) => (op.op === 'remiseEnPx' && vise(op) ? Math.max(n, op.pct) : n), 0);
+  return Math.ceil((px * (100 - pct)) / 100);
 }

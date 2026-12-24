@@ -8,6 +8,7 @@
  */
 import {
   empreinte,
+  fermerLaPartie,
   jouerUnGeste,
   ligneDuFichier,
   lireLeFichier,
@@ -37,6 +38,7 @@ import {
   rendreLesCases,
   rendreLesGestes,
   rendreLesOffres,
+  rendreLesOffresDeLEcran,
   rendreLesVerbes,
   replier,
 } from './vue';
@@ -112,7 +114,7 @@ export function creerHote(disque: Disque, contenu: Pick<ContenuDUnJeu, 'scenario
     const { nom, r } = ouverte;
     ouverte = null;
     try {
-      r.partie.fermer();
+      fermerLaPartie(r);
     } finally {
       disque.rendre(nom);
     }
@@ -143,7 +145,7 @@ export function creerHote(disque: Disque, contenu: Pick<ContenuDUnJeu, 'scenario
     return { nom, r: ouvrir(nom, texte, () => rejouer(catalogue, campagnes, contenu, entete, gestes)) };
   }
 
-  const projection = (r: PartieRejouee) => projeter(r.partie.etat(), r.gestes.length, r.journal.length);
+  const projection = (r: PartieRejouee) => projeter(r.partie.etat(), r.gestes.length, r.journal.length, r.affaire && 'visite' in r.affaire ? r.affaire.visite : null);
 
   function nouvelle(e: EntreesDeNouvelle): Reponse {
     const entete = nouvelEnteteDuFichier(catalogue, campagnes, e);
@@ -181,6 +183,8 @@ export function creerHote(disque: Disque, contenu: Pick<ContenuDUnJeu, 'scenario
       case 'carnet':
         return rendu(rendreLeCarnet(etat, depuis));
       case 'offres': {
+        const aLEcran = rendreLesOffresDeLEcran(etat, projection(r), { id, toutes: e.toutes, depuis });
+        if (aLEcran) return rendu(aLEcran);
         if (etat.mode === 'exploration') return rendu(rendreLesGestes(gestesDExploration(etat), depuis));
         const barre = etatDeLaBarre(etat);
         if (barre.forme !== 'ouverte') return rendu([t('hote.refus.aucuneOffre', { raison: humanizeRefus(barre.raison, etat.catalogue), pistes: '' })]);

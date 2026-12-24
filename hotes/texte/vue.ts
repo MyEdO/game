@@ -5,11 +5,59 @@
  * généré : `npm run docs:hote-texte`.
  */
 import {
-  CHAR_KEYS, effectiveArmourAt, effectiveChar, effectiveMovement, effectiveTalents, reservesPropres, actionGate, etatDeLaBarre, endTurnArmed, entiteConnue, porteurParId, CLIC_DU_CHAMP,
-  LOCALISATIONS_DE_COUP, ACTIONS, cleDuGeste, lieuDuGroupe, trajetsDepuis, libelleDeDistance,
-  CADENCES_AU_CHOIX, DEFAULT_VOYAGE_ORDERS, cadenceAUnEffet, fenetreDesParticipants, fenetreDIncantation, fenetreDuJeu, tenueDuLieu,
-  type ConsequenceEnVue, type TenantEnVue, type GesteDExploration, type GesteDuJeu, type Jeu, type JetEnVue, type LigneDeJet, type Offre, type SiteEnVue, type TrajetEnVue, type WorldMap,
-  catalogueDu, elanDe, libelleDeLaLigne, libelleDeLUnite, montantAffiche, uniteDElan, carnetEnVue, formatMoney, fromBrass, humanizeRefus, type RaisonDuRefus,
+  CHAR_KEYS,
+  effectiveArmourAt,
+  effectiveChar,
+  effectiveMovement,
+  effectiveTalents,
+  reservesPropres,
+  actionGate,
+  etatDeLaBarre,
+  endTurnArmed,
+  entiteConnue,
+  porteurParId,
+  CLIC_DU_CHAMP,
+  LOCALISATIONS_DE_COUP,
+  ACTIONS,
+  cleDuGeste,
+  lieuDuGroupe,
+  trajetsDepuis,
+  libelleDeDistance,
+  CADENCES_AU_CHOIX,
+  DEFAULT_VOYAGE_ORDERS,
+  cadenceAUnEffet,
+  fenetreDesParticipants,
+  fenetreDIncantation,
+  fenetreDuJeu,
+  tenueDuLieu,
+  placeServices,
+  visiteursEnVue,
+  type ConsequenceEnVue,
+  type TenantEnVue,
+  type GesteDExploration,
+  type GesteDuJeu,
+  type Jeu,
+  type JetEnVue,
+  type LigneDeJet,
+  type Offre,
+  type SiteEnVue,
+  type TrajetEnVue,
+  type WorldMap,
+  catalogueDu,
+  elanDe,
+  libelleDeLaLigne,
+  libelleDeLUnite,
+  montantAffiche,
+  uniteDElan,
+  carnetEnVue,
+  lieuEnVue,
+  type EngagementDeLOffre,
+  type IntrigueEnVue,
+  formatMoney,
+  fromBrass,
+  humanizeRefus,
+  type RaisonDuRefus,
+  placeById,
 } from '../../src/noyau/index';
 import type { LigneNumerotee } from './partieTexte';
 import { t } from '../../src/i18n';
@@ -17,7 +65,7 @@ import { formeEcrite, signature, type ParametreDeVerbe } from '../../src/hote/fo
 import { VERBES } from '../../src/hote/verbes.generated';
 import { parametresDuGeste } from '../../src/hote/gestes';
 import { libelleDuStupefiant, texteAuJournal } from '../../src/hote/journal';
-import { libelleDuMode } from '../../src/hote/ecran';
+import { detailDeLAccueil, libelleDuMode } from '../../src/hote/ecran';
 import {
   apercuDe,
   combattantsTries,
@@ -31,9 +79,11 @@ import {
   type Projection,
   type ProprietaireDeLaFenetre,
 } from '../../src/hote/projection';
+import { refusDeRendreLaVisite } from '../../src/hote/tour';
+import type { IdDeLieu } from '../../src/lib/idDeLieu';
 import { avecSigne } from '../../src/lib/avecSigne';
 import { coupeAuMot } from '../../src/lib/coupeAuMot.mjs';
-import { appelEcrit } from './outils';
+import { appelEcrit, RENDRE_LA_VISITE } from './outils';
 
 /** Les bornes de chaque sortie (#2898, M2) : toute ligne tient en `largeur` caractères ; chaque commande a son nombre
  *  de lignes au plus, donc ses caractères au plus (`caracteresAuPlus`) ;
@@ -107,11 +157,13 @@ const BORNES_DE_LA_PROJECTION: BornesDeLaProjection = {
 interface SelectionTexte { libelle: string; choisies: string[]; options: { libelle: string; valeur: string[]; refus: RaisonDuRefus | null }[] }
 
 type FenetreTexte = NonNullable<Projection['fenetre']> & { choixNommes?: { key: string; label: string }[]; selection?: SelectionTexte };
-type ProjectionTexte = Projection & { fenetre: FenetreTexte | null };
+/** Une projection de l'hôte texte, et la visite du tour en cours : son site, et ce qui la retient (`refusDeRendreLaVisite`). */
+type ProjectionTexte = Projection & { fenetre: FenetreTexte | null; visite?: { nom: string; refus: string | null } | null };
 
-/** La projection de l'état après `pas` gestes, sur un journal de `journal` lignes, aux bornes de l'hôte texte. */
-export function projeter(etat: Jeu, pas: number, journal: number): ProjectionTexte {
-  const projection = projeterAuxBornes(etat, pas, journal, BORNES_DE_LA_PROJECTION);
+/** La projection de l'état après `pas` gestes, sur un journal de `journal` lignes, aux bornes de l'hôte texte, et la visite
+ *  du tour `visite` que la partie joue. */
+export function projeter(etat: Jeu, pas: number, journal: number, visite: IdDeLieu | null = null): ProjectionTexte {
+  const projection = { ...projeterAuxBornes(etat, pas, journal, BORNES_DE_LA_PROJECTION), visite: visite && { nom: placeById(etat.worldMap!, visite)!.label, refus: refusDeRendreLaVisite(etat, visite) } };
   const { fenetre } = projection;
   const selection = fenetre && (fenetreDesParticipants(etat)?.participants ?? fenetreDIncantation(etat)?.options);
   if (fenetre && selection) return { ...projection, fenetre: { ...fenetre, selection } };
@@ -279,12 +331,14 @@ export function rendreLaVue(p: ProjectionTexte): string[] {
     } else if (!c.fin) lignes.push(`barre ${c.barre.forme} : ${humanizeRefus(c.barre.raison)}`);
   } else {
     lignes.push(`${p.scene ? `scène ${p.scene.id} « ${p.scene.nom} »` : 'aucune scène'} · écran ${p.ecran} · pas ${p.pas}`);
+    if (p.interlude || p.fenetre?.cle === 'ecranDuLieu') lignes.push(`offres : ${appelEcrit('lire', { quoi: 'offres' })}`);
     if (p.fenetre) lignes.push(...lignesDeFenetre(p.fenetre));
     lignes.push(...p.jets.flatMap(ligneDeJets));
     if (p.exploration) {
       const x = p.exploration;
       lignes.push(`groupe ${pos(x.groupe)}${x.etage === null ? '' : ` étage ${x.etage}`}${x.cap ? ` · cap ${x.cap}` : ''} : ${x.heros.map((h) => h.nom).join(', ')}`);
     }
+    if (p.visite) lignes.push(...replier(`visite du tour, ${p.visite.nom} : ${p.visite.refus ?? appelEcrit('jouer', { gestes: [{ verbe: RENDRE_LA_VISITE }] })}`));
     if (p.site) lignes.push(...lignesDuSite(p.site));
     const g = p.gestes;
     if (g && (p.exploration || g.liste.length)) {
@@ -439,6 +493,30 @@ export function rendreLesOffres(etat: Jeu, offres: readonly Offre[], options: { 
   return borner([...lignes, ...suite], 'offres');
 }
 
+/** Ce qu'offre l'écran qui tient la main, par pages (`depuis`) : à l'interlude, les Activités de chaque héros ; au lieu, les
+ *  offres de chaque service et ce qu'elles engagent (`EngagementDeLOffre`). Les fermées se comptent, ou se disent avec leur
+ *  raison (`toutes`, ou l'`id` de l'une). `null` : ni interlude ni lieu. MyEdO/game#7489 */
+export function rendreLesOffresDeLEcran(etat: EtatPourLaProjection, { interlude }: Pick<Projection, 'interlude'>, { id: voulue, toutes, depuis }: { id?: string; toutes?: boolean; depuis?: number }): string[] | null {
+  const lieu = interlude ? null : lieuEnVue(etat);
+  if (!interlude && !lieu) return null;
+  const montant = (sous: number) => formatMoney(fromBrass(sous));
+  const groupe = (tete: string, offres: readonly { id: string; libelle: string; refus: RaisonDuRefus | null; engage?: EngagementDeLOffre }[]): string[] => {
+    const vues = offres.filter((o) => (voulue ? o.id === voulue : toutes || o.refus === null));
+    const tues = voulue ? 0 : offres.length - vues.length;
+    return [`${tete}${tues ? ` · ${tues} fermée(s) (${appelEcrit('lire', { quoi: 'offres', toutes: true })})` : ''}`, ...vues.map(({ id, libelle, refus, engage: e }) => `  ${[
+      id, libelle, ...(e?.montantAuSolde === undefined ? [] : [`au solde ${montant(e.montantAuSolde)}`]), ...(e?.gages === undefined ? [] : [`gages ${montant(e.gages)} par semaine`]),
+      ...(e?.recit ? [e.recit] : []), ...(refus ? [`fermée : ${humanizeRefus(refus, catalogueDu(etat))}`] : []),
+    ].join(' · ')}`)];
+  };
+  const lignes = (interlude
+    ? interlude.heros.flatMap((h) => groupe(`${h.id} · ${h.restantes}/${h.recues} Activités`, [
+      ...h.composition.filter((c) => c.axe === 'activite').flatMap((c) => c.valeurs.map((v) => ({ id: String(v.geste.args[2]), libelle: v.libelle, refus: v.refus }))), ...h.activites]))
+    : lieu!.services.flatMap((svc) => groupe(`${svc.id} · ${svc.nom}`, svc.gestes))
+  ).flatMap((ligne) => (ligne.length > BORNES.largeur ? replier(ligne) : [ligne]));
+  const { elements, suite } = page(lignes, depuis, 'debut', (k) => appelEcrit('lire', { quoi: 'offres', id: voulue, toutes: toutes || undefined, depuis: k }));
+  return borner([...elements, ...suite], 'offres');
+}
+
 /** Les gestes d'exploration du groupe, par pages, chacun prêt à jouer. */
 export function rendreLesGestes(gestes: readonly GesteDExploration[], depuis?: number): string[] {
   if (!gestes.length) return ['aucun geste d’exploration depuis la case du groupe'];
@@ -502,9 +580,13 @@ function lignesDeLaTenue(etat: Jeu, lieu: WorldMap['places'][number]): string[] 
   return [`Tenant de ${lieu.label} : ${ligneDuTenant(tenue.tenant)}`, `Factions présentes : ${presentes.length ? presentes.join(' · ') : 'aucune'}`];
 }
 
-/** La carte (`BORNES.lignes.carte`) : les combattants en vue en combat, la tenue du lieu du groupe et les trajets qui en
+/** L'accueil que chaque établissement du lieu `lieu` réserve aux héros du groupe selon leur Statut (`visiteursEnVue`). */
+const lignesDeLAccueil = (etat: EtatPourLaProjection, lieu: WorldMap['places'][number]): string[] =>
+  placeServices(lieu, undefined, catalogueDu(etat)).flatMap((svc) => (lieu.services ?? []).filter((sv) => sv.id === svc.id).flatMap((sv) => visiteursEnVue(etat, sv)).map((v) => `Accueil · ${svc.label} · ${v.nom} (${v.id}) : ${v.traits.join(' · ')} · ${detailDeLAccueil(v)}`));
+
+/** La carte (`BORNES.lignes.carte`) : les combattants en vue en combat, la tenue du lieu du groupe, l'accueil de ses établissements et les trajets qui en
  *  partent, et les entités connues hors combat, par page (`depuis`). */
-export function rendreLaCarte(etat: Jeu, p: Projection, depuis?: number): string[] {
+export function rendreLaCarte(etat: EtatPourLaProjection, p: Projection, depuis?: number): string[] {
   if (!p.combat) {
     const entites = (etat.scene?.entities ?? []).filter((e) => entiteConnue(etat, e));
     const tete = p.exploration
@@ -515,7 +597,7 @@ export function rendreLaCarte(etat: Jeu, p: Projection, depuis?: number): string
     const ici = lieuDuGroupe(etat);
     if (etat.worldMap && ici) {
       const trajets = trajetsDepuis(etat, etat.worldMap, ici);
-      const depart = [...lignesDeLaTenue(etat, ici), `Trajets depuis ${ici.label} (${ici.id}) · devis et refus aux réglages par défaut`];
+      const depart = [...lignesDeLaTenue(etat, ici), ...lignesDeLAccueil(etat, ici), `Trajets depuis ${ici.label} (${ici.id}) · devis et refus aux réglages par défaut`];
       if (cadenceAUnEffet(etat)) {
         const cadences = CADENCES_AU_CHOIX.map((id) => `${t(`ecran.cadence.${id}`)} (${id}${id === DEFAULT_VOYAGE_ORDERS.cadence ? ', par défaut' : ''})`);
         depart.push(`Cadence de voyage (champ cadence du 3ᵉ argument) : ${cadences.join(' · ')}`);
@@ -533,6 +615,17 @@ export function rendreLaCarte(etat: Jeu, p: Projection, depuis?: number): string
   return borner([...combattants.map((c) => `${c.id === p.combat!.actif?.id ? '> ' : '  '}${ligneDeCombattant(c)}`), ...suite], 'carte');
 }
 
+/** L'intrigue d'un objectif au carnet. MyEdO/game#7489 */
+function lignesDeLIntrigue(i: IntrigueEnVue): string[] {
+  return [
+    `  intrigue · cible ${i.cible} · complexité ${i.complexite}${i.adhesion ? ` · adhésion ${i.adhesion}` : ''}${i.rivaux ? ` · rivaux ${i.rivaux}` : ''}`,
+    ...i.leviers.map((l) => `  levier ${l.nom} · ${l.tactique}${l.dr === undefined ? '' : ` · ${montantAffiche({ dr: l.dr })}`}${l.contrecoup === undefined ? '' : ` · contrecoup ${l.contrecoup} %`}${l.sourd ? ' · sans prise' : ''}`),
+    ...i.modificateurs.map((m) => `  modificateur ${[m.nom, m.tactique, m.heros].filter((x) => x !== undefined).join(' · ')} · ${montantAffiche(m)}`),
+    ...(i.reponse ? [`  réponse attendue le ${i.reponse.date}${i.reponse.devinee ? ` · ${i.reponse.devinee}` : ''}`] : []),
+    ...i.actes.map((a) => `  acte ${a.acte.nom} (${a.acte.id})${a.refus ? ` · ${humanizeRefus(a.refus)}` : ''}`),
+  ];
+}
+
 /** `carnet` (`BORNES.lignes.carnet`) : les trois parts de `carnetEnVue`, par page de `BORNES.page` lignes (`depuis`) ;
  *  chaque affaire et ses indices, chaque rumeur, chaque objectif du groupe (son poseur, son échéance, son montant, son
  *  état) et chaque Ambition, accomplie ou non, ses étapes franchies ou à faire, puis
@@ -543,7 +636,7 @@ export function rendreLeCarnet(etat: Jeu, depuis?: number): string[] {
     ...affaires.flatMap((a) => [`affaire ${a.titre} (${a.id})`, ...a.indices.map((i) => `  indice ${i.titre} (${i.id})${i.epingle ? ' · épinglé' : ''}${i.ecarte ? ' · écarté' : ''}`)]),
     ...rumeurs.map((r) => `rumeur ${r.lieu.nom} · jour ${r.jour}${r.biens.length ? ` · ${r.biens.map((b) => b.nom).join(', ')}` : ''} : ${r.texte}`),
     ...objectifs.flatMap((o) => o.nature === 'objectif'
-      ? [`objectif ${o.objectif.nom} (${o.objectif.id})${o.poseur ? ` · poseur ${o.poseur.nom}` : ''}${o.echeance === undefined ? '' : ` · échéance jour ${o.echeance}`}${o.montantAuSolde === undefined ? '' : ` · ${formatMoney(fromBrass(o.montantAuSolde))}`} · ${o.etat}`]
+      ? [`objectif ${o.objectif.nom} (${o.objectif.id})${o.poseur ? ` · poseur ${o.poseur.nom}` : ''}${o.echeance === undefined ? '' : ` · échéance jour ${o.echeance}`}${o.montantAuSolde === undefined ? '' : ` · ${formatMoney(fromBrass(o.montantAuSolde))}`} · ${o.etat}`, ...(o.intrigue ? lignesDeLIntrigue(o.intrigue) : [])]
       : [`ambition ${o.ambition.nom} (${o.ambition.id})${o.porteur ? ` · ${o.porteur.nom}` : ''}${o.accomplie ? ' · accomplie' : ''}`, ...o.etapes.map((e) => `  étape ${e.etape.nom} (${e.etape.id}) · ${e.franchie ? 'franchie' : 'à faire'}`)]),
     ...choix.flatMap((c) => [`choix d’Ambition · ${c.heros?.nom ?? 'groupe'} · ${c.place.nom}${c.tenue ? ` · à la place de ${c.tenue}` : ''}${c.prochaine ? ` · coûte ${c.prochaine} Chance à la séance suivante` : ''}${c.refus ? ` · ${humanizeRefus(c.refus)}` : ''}`,
       ...c.offertes.map((o) => `  ${o.ambition.nom} : ${o.etapes.map((e) => e.nom).join(' ')} · ${o.choisir.verbe}(${o.choisir.args.join(', ')})`)]),

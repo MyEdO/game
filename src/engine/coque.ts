@@ -8,6 +8,7 @@ import { findTableEntryIndex, tableOuverte } from './tables';
 
 type ShipSize = EntreeDuDataset<'shipHullSizes'>['size'];
 
+/** Ce qui dit la voie d'une coque : son véhicule et la voie qu'elle suit. */
 export type CoqueEnVoie = Pick<CombatantEnVoie, 'creatureId' | 'voie'>;
 /** Ce qu'un trajet dit de sa voie : celle de la coque qu'il mène (`CombatantEnVoie.voie`). */
 export type TrajetEnVoie = { readonly vehicle?: Pick<CombatantEnVoie, 'voie'> } | null;
@@ -24,6 +25,7 @@ export function voieEnVigueur(
 export const premiereVoie = (vehiculeId: string | undefined, cat: Catalogue = catalogueDuProcessus()): string | undefined =>
   entreeDe('vehicles', vehiculeId, cat)?.voies[0]?.voie.id;
 
+/** Ce qui se joue sur une voie : la route, le fleuve ou la mer. */
 export type ProcedureDeVoie = EntreeDuDataset<'voiesDeDeplacement'>['procedure'];
 
 /** La procédure de la voie `voie` ; sans voie, celle de la route. */

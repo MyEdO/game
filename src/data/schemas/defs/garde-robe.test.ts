@@ -287,10 +287,11 @@ describe('garde-robe.json — têtes, coiffures, emplacements, pièces, ensemble
     it.each([
       ['l’emblème', EMBLEME, '0 0 8 8'],
       ['le corps', CORPS, '-50 -130 100 150'],
-    ])('%s refuse un dessin qui n’est pas nu : métadonnées, attribut id, espace de noms préfixé', (nature, ligne, viewBox) => {
+    ])('%s refuse un dessin qui n’est pas nu : métadonnées, attributs id et class, espace de noms préfixé', (nature, ligne, viewBox) => {
       const dessin = (dedans: string, racine = '') => `<svg viewBox="${viewBox}"${racine}>${dedans}</svg>`;
       expect(refus(avecTemoin(ligne, { svg: dessin('<metadata><x/></metadata>') }))).toContain(`${nature} « ${ligne.id} » porte un bloc <metadata>, document nu attendu`);
       expect(refus(avecTemoin(ligne, { svg: dessin('<path id="p" d="M0 0"/>') }))).toContain(`${nature} « ${ligne.id} » porte un attribut id, document nu attendu`);
+      expect(refus(avecTemoin(ligne, { svg: dessin('<path class="anime" d="M0 0"/>') }))).toContain(`${nature} « ${ligne.id} » porte un attribut class, document nu attendu`);
       expect(refus(avecTemoin(ligne, { svg: dessin('', ' xmlns:c2pa="http://c2pa.org/manifest"') }))).toContain(`${nature} « ${ligne.id} » déclare l’espace de noms « c2pa », document nu attendu`);
       parse(ligne, { svg: dessin('<path d="M0 0"/>') });
     });

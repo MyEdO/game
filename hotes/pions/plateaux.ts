@@ -1,19 +1,24 @@
 /**
  * La page des plateaux de combat des projets (#6458, `plateaux/index.html`, construite par `plateaux/construire.mjs`) :
  * chaque projet dans son cadre, chaque scène sur sa carte, son libellé, son id, sa description, les lieux et les routes
- * de la carte du projet qui y entrent, et son plateau (`dessinerLePlateau`), dessiné quand la carte paraît à l'écran ;
- * une recherche filtre par libellé ou id. En mode « désigner », chaque carte ne montre que son dessin, son nom et sa
+ * de la carte du projet qui y entrent, et l'image de son plateau, fabriquée avec le site (`imagesDesPlateaux`) : un
+ * plateau dessiné tient des milliers d'éléments, et une page qui en aligne épuise la mémoire d'un téléphone ; une
+ * recherche filtre par libellé ou id. En mode « désigner », chaque carte ne montre que son dessin, son nom et sa
  * description, et se presse pour désigner son plateau à la page qui la monte (MyEdO/game#6549, MyEdO/game#7507).
  */
-import { terrainDeLaScene } from '../../src/hote/projection';
-import { plateauxDesProjets, type PaquetLu, type PlateauDuProjet, type ProjetDesPlateaux } from '../../src/hote/plateauxDesProjets';
+import { plateauxDesProjets, terrainDuPlateau, type PaquetLu, type PlateauDuProjet, type ProjetDesPlateaux } from '../../src/hote/plateauxDesProjets';
 import { cadre, esc, plaque, poserLesTextures } from '../kit/kit';
 import { champ } from '../kit/saisies';
 import { glose, rubrique, titre } from '../kit/textes';
-import { auxIdsPropres, dessinerLePlateau, poserALEchelle } from './plateau';
+import { dessinerLePlateau, plateauCadre } from './plateau';
 
 /** La largeur d'un plateau sur sa carte, en pixels. */
 const LARGEUR_DU_PLATEAU = 420;
+/** Le dossier des images des plateaux du site, à côté de celui de chaque page (`deposerLesPlateaux`,
+ *  `scripts/web/construire-le-site.mjs`). */
+export const DOSSIER_DES_IMAGES = 'images-des-plateaux';
+/** Le nom de l'image du plateau de la scène `scene` du projet `projet`. */
+const fichierDeLImage = (projet: string, scene: string) => `${projet}--${scene}.jpg`;
 /** Les noms d'entrées montrés sur une carte, au plus. */
 const NOMS_MONTRES = 3;
 
@@ -27,7 +32,7 @@ function carte({ scene, lieux, routes }: PlateauDuProjet, projet: string, design
   const nom = scene.label ?? scene.id;
   const desc = scene.desc ? glose({ texte: esc(scene.desc) }) : '';
   return `<figure class="plateau-de-projet" data-projet="${esc(projet)}" data-scene="${esc(scene.id)}" data-cherche="${esc(`${nom} ${designe ? scene.desc ?? '' : scene.id}`.toLowerCase())}"${designe ? ' data-designer' : ''}>`
-    + `<div class="vue" data-vue></div><figcaption>${designe ? `<b>${esc(nom)}</b>${desc}${plaque('Choisir', `aria-label="Choisir ${esc(nom)}"`, { taille: 'petite' })}`
+    + `<img class="vue" src="../${DOSSIER_DES_IMAGES}/${esc(fichierDeLImage(projet, scene.id))}" alt="" loading="lazy" decoding="async"><figcaption>${designe ? `<b>${esc(nom)}</b>${desc}${plaque('Choisir', `aria-label="Choisir ${esc(nom)}"`, { taille: 'petite' })}`
       : `${esc(nom)}<code>${esc(scene.id)}</code>${desc}${entrees('Lieux', lieux)}${entrees('Routes', routes)}`}</figcaption></figure>`;
 }
 
@@ -38,27 +43,23 @@ export const pageDesPlateaux = (projets: readonly ProjetDesPlateaux[], designe =
   + projets.map((p) => cadre(`${rubrique({ texte: designe ? 'Terrains' : 'Scènes', note: String(p.plateaux.length) })}<div class="plateaux-de-projet">${p.plateaux.map((s) => carte(s, p.id, designe)).join('')}</div>`,
     { ruban: esc(p.libelle), classe: 'projet-des-plateaux', attrs: `data-projet="${esc(p.id)}"` })).join('');
 
-/** Dessine dans `vue` le plateau de `scene`, du projet `projet`, cadré à la largeur d'une carte. */
-function dessiner(vue: HTMLElement, { scene }: PlateauDuProjet, projet: string): void {
-  const plateau = dessinerLePlateau(terrainDeLaScene(scene));
-  vue.innerHTML = `<div class="plateau">${auxIdsPropres(plateau.svg, `${projet}-${scene.id}`)}</div>`;
-  poserALEchelle(vue, vue.querySelector<HTMLElement>('.plateau')!, plateau.cadrage, LARGEUR_DU_PLATEAU / plateau.cadrage.largeur);
-}
+/** Vrai si la scène n'est qu'un sol nu, une seule couche d'une seule tuile : une étape où l'on passe, pas un terrain. */
+const solNu = ({ scene: { layers } }: PlateauDuProjet): boolean => layers.length === 1 && new Set(layers[0].tiles).size === 1;
 
-/** Monte dans `racine` la page des `projets`, sa recherche, et le dessin de chaque plateau quand sa carte paraît ; en
- *  mode « désigner », presser une carte passe son plateau à `designer`. */
+/** Les images des plateaux des `projets`, à fabriquer pour le site : le nom de chacune et le dessin de son terrain
+ *  (`terrainDuPlateau`), à la largeur d'une carte. */
+export const imagesDesPlateaux = (projets: readonly ProjetDesPlateaux[]): { fichier: string; svg: string }[] =>
+  projets.flatMap((p) => p.plateaux.map((s) => {
+    const plateau = dessinerLePlateau(terrainDuPlateau(s));
+    return { fichier: fichierDeLImage(p.id, s.scene.id), svg: plateauCadre(plateau, LARGEUR_DU_PLATEAU / plateau.cadrage.largeur) };
+  }));
+
+/** Monte dans `racine` la page des `projets`, et sa recherche ; en mode « désigner », elle ne montre que de vrais terrains
+ *  (`solNu`), et presser une carte passe son plateau à `designer`. */
 export function monterLesPlateaux(racine: HTMLElement, projets: readonly ProjetDesPlateaux[], designer?: (plateau: PlateauDuProjet) => void): void {
-  racine.innerHTML = pageDesPlateaux(projets, designer !== undefined);
+  const montres = designer ? projets.map((p) => ({ ...p, plateaux: p.plateaux.filter((s) => !solNu(s)) })) : projets;
+  racine.innerHTML = pageDesPlateaux(montres, designer !== undefined);
   const plateaux = new Map(projets.flatMap((p) => p.plateaux.map((s) => [`${p.id}/${s.scene.id}`, s] as const)));
-  const observateur = new IntersectionObserver((vues) => {
-    for (const { isIntersecting, target } of vues) {
-      if (!isIntersecting) continue;
-      observateur.unobserve(target);
-      const figure = target.closest<HTMLElement>('[data-scene]')!;
-      dessiner(target as HTMLElement, plateaux.get(`${figure.dataset.projet}/${figure.dataset.scene}`)!, figure.dataset.projet!);
-    }
-  }, { rootMargin: '400px' });
-  racine.querySelectorAll('[data-vue]').forEach((vue) => observateur.observe(vue));
   racine.querySelector<HTMLInputElement>('[data-recherche]')!.addEventListener('input', (ev) => {
     const cherche = (ev.target as HTMLInputElement).value.trim().toLowerCase();
     racine.querySelectorAll<HTMLElement>('[data-cherche]').forEach((el) => { el.hidden = !el.dataset.cherche!.includes(cherche); });

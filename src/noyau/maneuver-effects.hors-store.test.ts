@@ -16,7 +16,6 @@ import { seedBattleRng } from './battleRng';
 
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
-import { makeRNG } from '../engine/dice';
 import type { Combatant } from '../engine/types';
 import type { AttackResult } from '../engine/combat';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
@@ -57,7 +56,7 @@ describe('effets onHit de manœuvre (data) appliqués par applyFreeAttackEffects
     const foe = mk({ id: 'f' });
     applyFreeAttackEffects(get, banc.setState, kraken, foe, 'tentacules', hit);
     expect(empetre(foe)?.value).toBe(1);
-    expect(empetre(foe)?.escapeStrength).toBe(kraken.characteristics.force);
+    expect(empetre(foe)?.pionsLies?.[0].entrave?.escapeStrength).toBe(kraken.characteristics.force);
   });
 
   // LDB 85 l.47
@@ -80,13 +79,13 @@ describe('effets onHit de manœuvre (data) appliqués par applyFreeAttackEffects
 describe('effets onHit des manœuvres de zone/action (data) — appliqués par leur résolution moteur', () => {
   // Manœuvres SANS nœud `test` dans leur Flow → résolues inline par `applyTriggeredEffects` (string[]).
   const fire = (maneuverId: string, attacker: Combatant, victim: Combatant, margin?: number) =>
-    applyTriggeredEffects((() => ({ battle: undefined })) as never, attacker, maneuverEffects(attaqueNaturelle(attacker.traits!, maneuverId)!.def), 'onHit', { victim, margin, rng: makeRNG(2) });
+    applyTriggeredEffects((() => ({ battle: undefined })) as never, attacker, maneuverEffects(attaqueNaturelle(attacker.traits!, maneuverId)!.def), 'onHit', { victim, margin });
 
   it('Langue préhensile → Empêtré (Force d’évasion = Force de l’attaquant)', () => {
     const jab = mk({ traits: [{ id: 'langue-prehensile', value: 6 }] }); const foe = mk({ id: 'f' });
     fire('langue-prehensile', jab, foe);
     expect(empetre(foe)?.value).toBe(1);
-    expect(empetre(foe)?.escapeStrength).toBe(jab.characteristics.force);
+    expect(empetre(foe)?.pionsLies?.[0].entrave?.escapeStrength).toBe(jab.characteristics.force);
   });
 
   it('Regard pétrifiant → Sonné échelonné sur la marge (1 par 2 DR, via valuePerSL ← ctx.issue)', () => {

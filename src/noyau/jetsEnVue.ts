@@ -83,7 +83,7 @@ import {
   incantationCritique,
   type SpellLike,
 } from '../engine/magic';
-import { formatDice } from '../engine/dice';
+import { formatDice, totalDuDe } from '../engine/dice';
 import {
   formatWardSave,
   signeDuSeuil,
@@ -93,7 +93,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
-import { t } from '../i18n';
+import { accorder, t } from '../i18n';
 import { MODAL_DEFS, type ModalDef } from './modalArbiter';
 import {
   attackWeaponOf,
@@ -105,7 +105,6 @@ import {
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { FENETRE_DU_JET, fenetreDuJeu } from './combatAuto';
 import { faitsAnnonces, resoudreOppositionDeCascade, secondReadOf, stepOpposedFreeze, tableStepDef } from './cascade';
-import { milieuxDuTest } from './milieuxDeLaCarte';
 import { tablesPosees } from './tablesPosees';
 import { opposedAttackerLabel, stepPrecision } from './rollSeam';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
@@ -141,7 +140,10 @@ import { faitDuGainDeCorruption, gainDeLExposition } from './corruptionFlow';
 import { actorIn, porteurParId } from './monde/combatants';
 import { RULE_REF, type CodexTarget } from '../engine/ruleRefs';
 import { nomEnVue, porteurEnVue } from './visionDuGroupe';
-import { designeDuSujet, drDeLaDifficulte, drDeTouteIssue } from './ligneDeJet';
+import { drDuPorteur } from '../engine/apportsDeLaFiche';
+import { designeDuSujet, drDeLaDifficulte } from './ligneDeJet';
+import { partieDuPorteur, porteurDuJet } from './soldeDuJet';
+import type { MenaceId } from '../engine/menace';
 import { mancheOpposeeDeTaverneEnVue } from './tavernFlow';
 import { fenetreDAttaque } from './fenetreDAttaque';
 import { fenetreDeDefense } from './fenetreDeDefense';
@@ -711,6 +713,8 @@ export interface ConsequenceEnVue {
 /** L'identité de rangée est locale au jet. Un résultat masqué ne porte aucune valeur du dé. */
 export type LigneDeJet = DonneesDeLigne & {
   id: string;
+  /** Au bilan d'une cascade, ce que son étape résolvait, quand son Test ne le dit pas. */
+  objet?: string;
   etat: EtatDeLigneDeJet;
   reference: ReferenceDeJet | null;
   porteurHorsDeVue?: true;
@@ -720,7 +724,7 @@ export type LigneDeJet = DonneesDeLigne & {
 };
 /** Une ligne telle que son lecteur la pose, avant ce que le groupe en voit : une ligne masquée garde son Test jeté
  *  (`jete`), que le groupe ne voit pas encore. */
-type LigneLue = DonneesDeLigne & { id?: string; masque?: boolean; reference?: ReferenceDeJet | null; faits?: FaitApplique[]; jete?: TestJete;
+type LigneLue = DonneesDeLigne & { id?: string; objet?: string; masque?: boolean; reference?: ReferenceDeJet | null; faits?: FaitApplique[]; jete?: TestJete;
   /** La valeur bornée et les modificateurs de DR dont `cible` est le seuil, avant le jet. */
   annonce?: { target: number; drComptes: number } };
 
@@ -828,7 +832,7 @@ export const libelleDuDe = (s: CascadeStep): string => `${s.label ?? ''} (${s.de
 /** Le total d'un dé nu, dans la lecture de l'étape : avec son unité, ou confronté à son seuil. */
 export function lectureDuTotal(de: { unite?: string; seuil?: SeuilDeSauvegarde }, total: number, cat: Catalogue = catalogueDuProcessus()): string {
   if (de.seuil) return `${total} ${signeDuSeuil(de.seuil, total)} ${libelleDuSeuil(de.seuil, cat)}`;
-  return de.unite ? `${total} ${de.unite}` : String(total);
+  return de.unite ? accorder(`${total} ${de.unite}`) : String(total);
 }
 
 /** Le nom de la table d'une étape à table, celui que sa définition porte. */
@@ -894,16 +898,16 @@ function ligne(qui: string | null | undefined, test: string, r: JetLu, annonce: 
 }
 
 /** Ce qui pèse sur le DR du Test `x` de `qui`, chaque part nommée : sa Difficulté au cœur qui la compte au DR, ses modificateurs
- *  déclarés (`modsDR`), puis les DR de toute issue du porteur (`drDeTouteIssue`) ; le jet posé `r` en garde la
+ *  déclarés (`modsDR`), puis ceux de toute issue de la fiche du porteur (`drDuPorteur`) ; le jet posé `r` en garde la
  *  somme (`drDeSequelle`), seule dite quand le porteur a changé depuis. CRB 024 l.58-63 ; CRB 042 l.13 ; MyEdO/game#7024 */
 function surLeDR(
   s: Jeu & Partial<CatalogueDeLaPartie>, qui: string | null | undefined,
-  x: { difficulty?: Difficulty; modsDR?: LigneDeDR[]; teste?: CeQueTeste; contexte?: ContexteDeTest; psych?: string; domaine?: string; combat?: true; cadreDuTest?: CadreDuTest },
+  x: { difficulty?: Difficulty; modsDR?: LigneDeDR[]; teste?: CeQueTeste; contexte?: ContexteDeTest; psych?: string; domaine?: string; menace?: MenaceId; combat?: true; cadreDuTest?: CadreDuTest; composeSonDR?: true },
   r: Pick<TestResult, 'drDeSequelle'> | null, cat: Catalogue,
 ): LigneDeDR[] {
-  const c = qui ? porteurParId(s, qui) : undefined;
-  const duPorteur = c && x.teste && !('puissance' in x.teste)
-    ? drDeTouteIssue(c, { ...x, teste: x.teste, cadre: x.cadreDuTest }, milieuxDuTest(s, c.id, x.teste, x.cadreDuTest?.activite), cat) : [];
+  const c = porteurDuJet(s, { porteur: qui ?? null });
+  const jet = x.teste && !('puissance' in x.teste) ? { ...x, teste: x.teste, cadre: x.cadreDuTest } : null;
+  const duPorteur = c && jet ? drDuPorteur(c, jet, !!x.combat, partieDuPorteur(s, c, jet), cat).toute : [];
   const compte = r ? r.drDeSequelle ?? 0 : null;
   return [
     ...drDeLaDifficulte(x.difficulty, cat),
@@ -1045,7 +1049,7 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
         id: 'defenseur', reference: referenceDefense, mods: annonce.jet.mods, modsDR: annonce.jet.modsDR, sources: annonce.jet.sources, composition: compositionDuJet(annonce.jet),
       }, cat));
     }
-    return vue('defense', lignes, null, undefined, 'oppose');
+    return vue('defense', lignes, null, undefined, annonce?.renonce ? 'simple' : 'oppose');
   },
   incantation: (s, cat) => {
     const pc = s.pendingCast;
@@ -1065,11 +1069,11 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     const annonce = !r || revele ? fenetre.ligne : undefined;
     return vue('incantation', [ligne(pc.casterId, fenetre.ligne.label, r && { ...castTestOf(r, cat), sl: r.slPropre ?? r.sl }, annonce, {
       masque: revele ? undefined : 'roll',
-      critique: !!r && !!sort && incantationCritique(r, sort),
+      critique: !!r && !!sort && incantationCritique(r, sort, cat),
       ...referencesDIncantation(sort, pc.spellId),
       mods: annonce?.mods,
       sources: annonce?.sources,
-      modsDR: annonce && surLeDR(s, pc.casterId, annonce, r, cat),
+      modsDR: annonce && [...drDeLaDifficulte(annonce.difficulty, cat), ...(annonce.modsDR ?? [])],
       composition: annonce ? compositionDuJet(annonce) : undefined,
     }, cat)]);
   },
@@ -1104,7 +1108,7 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
     return vue('cascadeEnBande', lectures.flatMap((v) => v.lignes), null, cur.meta?.aggregateDRMods, 'oppose');
   },
   etalLot: (s) => s.pendingEtalLot && vue('etalLot', s.pendingEtalLot.participants.map((r) => ({
-    genre: 'de', id: r.id, qui: null, de: r.label, jet: { naturel: r.value, total: r.value, lecture: String(r.value) },
+    genre: 'de', id: r.id, qui: null, de: r.label, jet: r.auMJ && s.net.gmSeat != null && !estLeMJ(s) ? null : { naturel: r.value, total: totalDuDe(r.spec, r.value), lecture: String(totalDuDe(r.spec, r.value)) },
   }))),
   enfoncerLaPorte: (s, cat) => s.pendingForceDoor && vue('enfoncerLaPorte', rangees(s.pendingForceDoor.participants, (p) => ligneFixe(p.id, 'bagarre', p.result, undefined, undefined, cat))),
   desengagement: (s, cat) => {
@@ -1316,7 +1320,9 @@ export function consequencesDeLEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step
 function jetsDeLaCascade(s: Jeu & Partial<CatalogueDeLaPartie>, cat: Catalogue): JetLuEnVue[] {
   const p = s.pendingCascade;
   if (!p) return [];
-  if (p.cursor >= p.participants.length) return p.participants.filter((st) => !st.jet).flatMap((st) => lireEtape(s, st, false, cat));
+  if (p.cursor >= p.participants.length) return p.participants.filter((st) => !st.jet).flatMap((st) => lireEtape(s, st, false, cat).map((j) => ({
+    ...j, lignes: j.lignes.map((l) => (l.genre === 'test' && st.label && st.label !== l.test ? { ...l, objet: st.label } : l)),
+  })));
   const cur = p.participants[p.cursor];
   if (!cur) return [];
   if (!cur.jet) return lireEtape(s, cur, true, cat);
@@ -1345,9 +1351,10 @@ function consequenceEnVue(s: Jeu, f: FaitApplique): ConsequenceEnVue {
 const auteursNommes = <M extends Pick<ModLine, 'by'>>(s: Jeu, m: M): M =>
   (m.by ? { ...m, by: m.by.map((a) => ({ ...a, label: a.label ?? (a.id === undefined ? undefined : nomEnVue(s, a.id) ?? undefined) })) } : m);
 
-/** Le libellé de la ligne `m` d'un jet en vue, suivi de ceux qui l'octroient (`ModLine.by`) : « Soutien (Rex) ». */
+/** Le libellé de la ligne `m` d'un jet en vue, suivi de ceux qui l'octroient (`ModLine.by`), un nom que plusieurs portent dit
+ *  une fois : « Soutien (Rex) ». */
 export function libelleDeLaLigne(m: Pick<ModLine, 'label' | 'by'>): string {
-  const noms = (m.by ?? []).flatMap((a) => a.label ?? []);
+  const noms = [...new Set((m.by ?? []).flatMap((a) => a.label ?? []))];
   return noms.length ? t('ecran.jet.octroyePar', { libelle: m.label, noms: noms.join(', ') }) : m.label;
 }
 

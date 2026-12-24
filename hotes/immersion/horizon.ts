@@ -105,7 +105,7 @@ export function vouteDuCiel(panorama: Texture, atmosphere: Atmosphere, brume: Fo
   };
   // Le miroir appelle aussi cette passe avec sa propre caméra.
   voute.onBeforeRender = (_rendu, _scene, camera) => {
-    voute.position.copy(camera.position);
+    voute.position.setFromMatrixPosition(camera.matrixWorld);
     voute.updateMatrixWorld();
   };
   return {

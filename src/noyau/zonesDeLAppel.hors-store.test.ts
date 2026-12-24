@@ -2,7 +2,7 @@
  * LES ZONES D'EFFET DE L'APPEL (#3783) : chaque site qui pose une zone l'émet sur le bus (`EVT.ANIM_AOE`) avec son
  * auteur, son centre, ses cases et ce qui en tire le rendu, et `effetsDeLAppel` en rend l'effet `zone` : le Souffle de
  * Feu (le rendu de son Type, son jet jusqu'au centre), le hurlement (centré sur son auteur, sans jet), le sort de zone
- * (`castCommitZone`, teint de son Domaine) et la zone persistante d'un sort (`applyCast`, Mur de feu).
+ * (`castCommitZone`, teint de son Domaine) et la zone persistante d'un sort (Mur de feu).
  */
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -12,7 +12,7 @@ import { bus, EVT, type ChargeDeZone } from './bus';
 import { effetsDeLAppel, zonesQuiDurentEnVue, type Effet } from './effetsDeLAppel';
 import { caseEnVue } from './visionDuGroupe';
 import { resolveManeuver } from './combatManeuvers';
-import { applyCast, castCommitZone } from './combatFlow';
+import { castCommitZone } from './combatFlow';
 import { seedBattleRng } from './battleRng';
 import { findDomainById, findManeuverById, findSpellById, type SpellData } from '../data';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
@@ -119,7 +119,9 @@ describe('les zones d’effet de l’appel (#3783)', () => {
     const T = b.combatants.filter((c) => c.kind === 'ennemi')[0];
     T.pos = { x: 10, y: 10 };
     zones = [];
-    applyCast(banc.getState, banc.setState, lanceur, [T], findSpellById('mur-de-feu')!, { cast: true, roll: 30, target: 70, sl: drFixe(6), isCritical: false, isFumble: false }, false);
+    const result: CastResult = { cast: true, roll: 30, target: 70, sl: drFixe(6), isCritical: false, isFumble: false };
+    banc.setState({ pendingCast: { casterId: lanceur.id, targetId: lanceur.id, spellId: 'mur-de-feu', missile: false, result, zone: { center: null, placing: true } } } as never);
+    castCommitZone(banc.getState, banc.setState, T.pos);
     expect(zones[0]).toMatchObject({ de: lanceur.id, centre: { x: 10, y: 10 }, sort: 'mur-de-feu' });
     expect(laZone()).toMatchObject({ couleur: '#ff5a2a', nappe: { visuel: 'nappe-de-flammes', son: { id: 'sort-feu' } } });
   });

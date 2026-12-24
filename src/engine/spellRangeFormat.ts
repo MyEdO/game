@@ -46,9 +46,10 @@ function formatZdE(zde: Extract<SpellTarget, { kind: 'area' }>): string {
 export function formatSpellTarget(t2: SpellTarget): string {
   switch (t2.kind) {
     case 'self': return t('spellFmt.self');
-    case 'count': return typeof t2.n === 'number'
-      ? (t2.n === 1 ? t('spellFmt.oneTarget') : t('spellFmt.targets', { n: t2.n }))
-      : t('spellFmt.targets', { n: fmtMeasure(t2.n) });
+    case 'count': {
+      const cibles = t2.n === 1 ? t('spellFmt.oneTarget') : t('spellFmt.targets', { n: fmtMeasure(t2.n) });
+      return t2.maximum ? t('spellFmt.maximum', { cibles }) : cibles;
+    }
     case 'area': return formatZdE(t2);
     case 'bete': case 'special': return t2.text;
   }

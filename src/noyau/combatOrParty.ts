@@ -26,7 +26,7 @@ import type { BattleState, Jeu } from './etat';
 import type { PendingCast } from './pendings';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Get, PatchDeFlux } from './flowTypes';
-import { currentTargetingMode, type OptionsDuClic } from './targetingModes';
+import { currentTargetingMode, gisantSousLeSort, type OptionsDuClic } from './targetingModes';
 import { hoverTargeting } from './targeting';
 import { isOutOfAction } from '../engine/conditions';
 import {
@@ -38,7 +38,7 @@ import {
   acteursEnJeu,
 } from './monde/combatants';
 import { combatantAtTile } from './monde/combatGeometry';
-import { distanceDeCombat } from './monde/footprint';
+import { distanceDeCombat } from './monde/lineOfSight';
 import { pointDeCase, type Pt } from './monde/path';
 import { champAttendSaFenetre } from './targetingHolder';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
@@ -48,12 +48,14 @@ import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
  *  groupe, les réserves des compagnies (#5252) et les détenus ; hors combat les mêmes (`ecrireActeur`,
  *  MyEdO/game#5251), la série d'attaques subies et la poursuite, hôtes de leurs combattants, les PNJ de scène hébergés (`pnjsHeberges`) ;
  *  dans les trois cas, les bêtes lues par leur projection, qui écrit leur état de corps (`possessionsDesBetesTouchees`, #4804,
- *  #6143, #7465). */
-export function touchActors(state: Jeu): PatchDeFlux {
+ *  #6143, #7465). `qui` borne les réserves notifiées aux compagnies d'un de ces porteurs : celles où l'appelant a pu
+ *  muter ; sans lui, toutes. MyEdO/game#7689 */
+export function touchActors(state: Jeu, qui?: readonly string[]): PatchDeFlux {
   const possessions = possessionsDesBetesTouchees(state);
   const betes = possessions !== state.possessions ? { possessions } : {};
   if (state.battle && !apresLeReport(state)) return { battle: { ...state.battle, combatants: [...state.battle.combatants] }, ...betes };
-  const horsDuGroupe = [...state.compagnies.flatMap((c) => c.reserve.map((m) => m.heros.id)), ...state.detenus.map((d) => d.heros.id)];
+  const reserves = qui ? state.compagnies.filter((c) => c.reserve.some((m) => qui.includes(m.heros.id))) : state.compagnies;
+  const horsDuGroupe = [...reserves.flatMap((c) => c.reserve.map((m) => m.heros.id)), ...state.detenus.map((d) => d.heros.id)];
   if (state.battle) return { ...ecrireActeur(state, horsDuGroupe, (h) => h), ...betes };
   return { ...ecrireActeur(state, horsDuGroupe, (h) => h), ...(state.serieSubie ? { serieSubie: { ...state.serieSubie } } : {}), ...(state.sequence && fichesDeLaCourse(state).length ? { sequence: { ...state.sequence } } : {}), ...(state.pnjsHeberges.length ? { pnjsHeberges: state.pnjsHeberges.map((h) => ({ ...h })) } : {}), ...betes };
 }
@@ -181,7 +183,7 @@ export function intentionDuClicDeCase(get: Get, tuile: Pt): IntentionDuClicDeCas
   if (!battle || battle.over) return null;
   const { x, y } = tuile;
   const z = tuile.z ?? 0;
-  const occupant = combatantAtTile(get().scene, battle.combatants, x, y, z);
+  const occupant = combatantAtTile(get().scene, battle.combatants, x, y, z) ?? gisantSousLeSort(get, tuile);
   if (occupant) return combatantClickActs(get, occupant) ? { kind: 'combattant', id: occupant.id } : null;
   return { kind: 'case', pt: pointDeCase(x, y, z) };
 }

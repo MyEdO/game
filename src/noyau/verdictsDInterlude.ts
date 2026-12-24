@@ -60,7 +60,7 @@ import {
   type EntreeDuDataset,
 } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
-import type { RNG } from '../engine/dice';
+import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { facesDuDe, findTableEntry } from '../engine/tables';
 import {
@@ -78,7 +78,7 @@ import { DIFFICULTY_LADDER, reverseRoll } from '../engine/tests';
 import type { ConfierUneActivite, Flow as FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { activityStakeRef, type SpellData } from '../data';
 import { valeurAuxDes, valeurSansActeur, valeurSansTirage } from '../engine/formule';
-import { totalDuDe } from '../engine/dice';
+import { totalDuDe, type DiceSpec } from '../engine/dice';
 import type { Prix, PrixSansTirage } from '../data/schemas/grammaire/mecanique';
 import { refusDAccesDuPreneur, refusDeLOffre } from './interactionsDExploration';
 import { coutDesMateriaux, type EtatDuMarche, type ModificateurDIntermede } from './opsDIntermede';
@@ -137,6 +137,7 @@ import { etablissementDe, memeVille, tenantDe } from '../engine/factions';
 import {
   aidantsEligibles,
   possesses,
+  employesQuiAssistent,
   soutienDe,
   soutienMod,
   testValue,
@@ -572,12 +573,29 @@ export function inversionOfferte(s: Pick<Jeu, 'interlude'>, heroId: string, tabl
   return permise && s.interlude?.inversion === undefined && inverse !== roll ? inverse : undefined;
 }
 
+/** Les tables que tire le groupe après les Événements de l'état `s` (`tirageDuGroupe`) et qu'il n'a pas tirées cet interlude, et
+ *  ce que chacune ajoute à son dé : les Ambitions de ses sortes accomplies moins celles que nul n'a accomplies et qui sont
+ *  perdues depuis le dernier interlude (`Jeu.ambitionsSoldees`), chacune comptée une fois, dans sa borne. LSS 48 l.39 */
+export function tablesDuGroupe(s: Jeu & Partial<CatalogueDeLaPartie>): { tableId: string; mod: number }[] {
+  const cat = catalogueDu(s);
+  const sorteDe = new Map((s.campaignNarratif?.ambitions ?? []).map((a) => [a.id, a.sorte.id]));
+  return collectionDuCatalogue('effectTables', cat).flatMap(({ id, tirageDuGroupe }) => {
+    if (!tirageDuGroupe || s.interlude?.tablesTirees?.includes(id) || !evalCondition(tirageDuGroupe.quand, conditionCtxDe(s), cat)) return [];
+    const { modDesAmbitions } = tirageDuGroupe;
+    if (!modDesAmbitions) return [{ tableId: id, mod: 0 }];
+    const siennes = s.ambitionsSoldees.filter((x) => modDesAmbitions.sortes.some((sorte) => sorte === sorteDe.get(x.ambition)));
+    const accomplies = new Set(siennes.filter((x) => !x.perdue).map((x) => x.ambition));
+    const perdues = new Set(siennes.filter((x) => x.perdue && !accomplies.has(x.ambition)).map((x) => x.ambition));
+    return [{ tableId: id, mod: Math.max(-modDesAmbitions.borne, Math.min(modDesAmbitions.borne, accomplies.size - perdues.size)) }];
+  });
+}
+
 /** Les ids des tables d'intermède du catalogue `cat`, sans doublon : celles de tous les modèles de progression, et celles
- *  qui en remplacent une (`remplace`) ou s'offrent au choix contre elle (`auChoix`), et celles des établissements
- *  (`evenementDInterlude`). LDB 22 l.5 ; CRB 046 l.5 ; Lustria 87 l.7 ; ADE3 09 l.5 ; DSLF 060 l.5 */
+ *  qui en remplacent une (`remplace`) ou s'offrent au choix contre elle (`auChoix`), celles du groupe (`tirageDuGroupe`) et celles des établissements
+ *  (`evenementDInterlude`). LDB 22 l.5 ; CRB 046 l.5 ; Lustria 87 l.7 ; ADE3 09 l.5 ; DSLF 060 l.5 ; LSS 48 l.39 */
 export const tablesDIntermedeDe = (cat: Catalogue): readonly string[] => [...new Set([
   ...Object.values(MODELES_DE_PROGRESSION).flatMap((m) => [m.intermede.tableDuPersonnage, ...(m.intermede.tableRegionale ? [m.intermede.tableRegionale] : [])]),
-  ...collectionDuCatalogue('effectTables', cat).filter((table) => table.remplace || table.auChoix).map((table) => table.id),
+  ...collectionDuCatalogue('effectTables', cat).filter((table) => table.remplace || table.auChoix || table.tirageDuGroupe).map((table) => table.id),
   ...collectionDuCatalogue('lieuxServices', cat).flatMap((sorte) => (sorte.evenementDInterlude ? [sorte.evenementDInterlude.table.id] : [])),
   ...collectionDuCatalogue('contacts', cat).map((sorte) => sorte.evenementDInterlude.table.id),
 ])];
@@ -657,20 +675,30 @@ export function standingDesRevenus(s: EtatDInterlude, h: Combatant, sourceId?: I
   return revenusDeLaPeriode(s, h, sourceId).effets.reduce((n, e) => n + (e.standing ?? 0), 0);
 }
 
-/** Le gain des Revenus de `h` à `payoutPct` pour cent du gain de son Statut, ou du Statut `statut` quand il passe le sien
- *  (`statutDesGains`), au Standing accru par la période (`standingDesRevenus`), tiré à `rng`, deux fois et le plus haut
- *  gardé sous `meilleurDeDeux`, puis ajusté du pourcentage
- *  cumulé des modificateurs de la période (`revenusDeLaPeriode`) : le gain en sous de cuivre et ces modificateurs. Calcul
- *  UNIQUE des Revenus de l'interlude (`gagnerLesRevenus`) et de la paie d'une compagnie au travail (`revenusDuTravail`).
- *  PUR. LDB 08 l.110-118 ; LDB 23 l.191 ; CRB 047 l.25 ; CRB 048 l.143-155 ; Lustria 88 l.52 ; ADE3 09 l.31 ;
- *  Salzenmund 71 l.95 */
-export function gainDesRevenus(s: EtatDInterlude, h: Combatant, payoutPct: number, rng: RNG, statut?: StatutDesGains, sourceId?: IdDeSource): { brass: number; effets: ReturnType<typeof revenusDeLaPeriode>['effets'] } {
+/** Un gain de Revenus : `payoutPct` pour cent du gain d'un Statut, ajusté de `pct` pour cent. LDB 08 l.110-118 ; LDB 23 l.191 */
+export interface GainDeRevenus extends Pick<Status, 'tier' | 'standing'> { payoutPct: number; pct: number }
+/** Les Revenus à prendre : leur gain, s'il se tire deux fois, et les modificateurs de la période qui y pèsent. */
+export interface RevenusAPrendre { gain: GainDeRevenus; deuxFois: boolean; effets: ReturnType<typeof revenusDeLaPeriode>['effets'] }
+
+/** Les Revenus de `h` à `payoutPct` pour cent du gain de son Statut, ou du Statut `statut` quand il passe le sien
+ *  (`statutDesGains`), au Standing accru par la période (`standingDesRevenus`), sous ses modificateurs (`revenusDeLaPeriode`) :
+ *  ceux de l'interlude comme ceux d'une compagnie au travail (`gainDesRevenus.ts`). PUR. LDB 08 l.110-118 ; LDB 23 l.191 ;
+ *  CRB 047 l.25 ; CRB 048 l.143-155 ; Lustria 88 l.52 ; ADE3 09 l.31 ; Salzenmund 71 l.95 */
+export function revenusAPrendre(s: EtatDInterlude & Partial<EtatDesEntreprises>, h: Combatant, payoutPct: number, statut?: StatutDesGains, sourceId?: IdDeSource): RevenusAPrendre {
   const { tier, standing } = statutDesGains(actorStatus(h, catalogueDu(s)), statut);
   const { effets, pct } = revenusDeLaPeriode(s, h, sourceId);
-  const tirer = () => toBrass(statusIncome(tier, standing + standingDesRevenus(s, h, sourceId), rng, payoutPct));
-  const brass = effets.some((e) => e.meilleurDeDeux) ? Math.max(tirer(), tirer()) : tirer();
-  return { brass: effets.length ? Math.max(0, Math.floor((brass * (100 + pct)) / 100)) : brass, effets };
+  return { gain: { tier, standing: standing + standingDesRevenus(s, h, sourceId), payoutPct, pct }, deuxFois: effets.some((e) => e.meilleurDeDeux), effets };
 }
+
+/** Le dé du gain `gain` ; `undefined` pour un gain certain : celui d'un Statut Or, ou un gain nul. PUR. LDB 08 l.114-118 */
+export function deDuGain({ tier, standing, payoutPct, pct }: GainDeRevenus): DiceSpec | undefined {
+  const { de } = gainDeStatut(tier, standing);
+  return de.n > 0 && payoutPct > 0 && pct > -100 ? de : undefined;
+}
+
+/** Le gain `gain` en sous de cuivre au `total` de son dé (`deDuGain`), absent d'un gain certain. PUR. */
+export const gainAuTotal = ({ tier, standing, payoutPct, pct }: GainDeRevenus, total = 0): number =>
+  Math.max(0, Math.floor((toBrass(statusIncome(tier, standing, () => total, payoutPct)) * (100 + pct)) / 100));
 
 /** Les modificateurs de la période sur l'Activité `activiteId` du héros pour sa Classe, celui qui n'ôte que le malus de
  *  Classe seulement où il le subit. CRB 046 l.13, l.29 ; LDB 22 l.16, l.99, l.111, l.135 ; DSLF 060 l.35-39 */
@@ -2065,7 +2093,7 @@ export function testConfie(flow: FlowDeScene): Extract<FlowDeScene, { kind: 'tes
 }
 
 /** Ce qui empêche l'Effet `e` de se jouer quel que soit l'employeur : son Activité sans Flow, d'un Flow qui n'est pas un
- *  Test simple, à son propre prix, ou dont la composition demande un choix ; un `revers` qui porte un Test. MyEdO/game#7489 */
+ *  Test simple, à son propre prix, ou dont la composition demande un choix ; un `revers` qui porte un Test, ou qui suit un Test secret. LDB 23 l.118 ; MyEdO/game#7489 */
 export function fautesDeLActiviteConfiee({ activite, revers }: Pick<ConfierUneActivite, 'activite' | 'revers'>, cat: Catalogue): string[] {
   const def = activityById(activite.id, cat);
   const flow = def?.flow;
@@ -2076,7 +2104,18 @@ export function fautesDeLActiviteConfiee({ activite, revers }: Pick<ConfierUneAc
       : def.prix ? ['cette Activité a son propre prix, que l’offre ne prend pas']
       : demandeUnChoix({ ...def, flow }, cat) ? ['la composition de cette Activité demande un choix à son preneur'] : []),
     ...(revers && porteUnTest(revers) ? ['le `revers` porte un Test, que l’employeur jetterait'] : []),
+    ...(revers && confie?.test.secret ? ['le `revers` suit le Test secret de cette Activité, dont il trahirait l’issue'] : []),
   ];
+}
+
+/** Ceux que l'Activité `def`, prise par `heroId`, attend encore pour jouer son Flow : aucun, ou, prise en commun (`enCommun`), les
+ *  autres héros vivants du groupe à qui elle est ouverte et qui l'ont prise moins de fois que lui cet interlude, cette prise
+ *  comptée. PUR. LSS 42 l.116 */
+export function attendusEnCommun(s: EtatDInterlude, heroId: string, def: ActivityDef): Combatant[] {
+  if (!def.enCommun) return [];
+  const prises = (id: string) => (s.interlude?.perHero[id]?.activitesPrises ?? []).filter((x) => x === def.id).length;
+  return s.party.filter((h) => h.id !== heroId && !h.dead && s.interlude?.perHero[h.id] && prises(h.id) <= prises(heroId)
+    && offertSousLeCatalogue(def, cleDeProgression(h), catalogueDu(s)) && !refusDAccesDuPreneur(s, def, h));
 }
 
 /** La voie des Revenus `def` de `heroId` que juge le verdict avant le choix de leur Source : la carrière, sinon la première
@@ -2457,6 +2496,15 @@ function voiesDuTest(
 /** Le bonus au Test d'apprentissage d'un Talent après `echecs` tentatives ratées. LDB 23 l.72 */
 export const bonusDesEchecs = (echecs: number): number => 10 * echecs;
 
+/** La ligne du Soutien que ses familiers et les employés de son Entreprise donnent au héros `h` sur le Test `test` d'une
+ *  Activité ; aucune sans aidant. PUR. LDB 12 l.195 ; VDM 13 l.528 ; ADE3 11 l.21 */
+export function soutienDInterlude(s: EtatDInterlude, h: Combatant, test: SujetDuJet): ModLine[] {
+  const cat = catalogueDu(s);
+  const familiers = animauxDuHeros(s, h, { auFamilier: true }).map((p) => laBeteHorsRencontre(p, cat));
+  const aidants = [...aidantsEligibles(familiers, h, test, undefined, cat).map((c) => c.id), ...employesQuiAssistent(h, test)];
+  return [soutienMod(soutienDe(h, test, aidants, cat), cat) ?? []].flat();
+}
+
 /** PRÉ-JET d'une Activité d'interlude : la voie, sa valeur, sa Difficulté et ses modificateurs, par la
  *  spec UNIQUE des Activités (`travelActivitySpec`), et sa LIGNE de jet montée par `rollLine` (base nue,
  *  composantes nommées, cible). Le geste (`openCatalogActivity`) en pose son pending, le volet en rend la
@@ -2469,13 +2517,7 @@ export function preJetDActivite(
   const cat = catalogueDu(s);
   const jouee = activiteALaPeriode(s, heroId, def);
   if (!h || !voies) return undefined;
-  // LDB 12 l.195 ; VDM 13 l.528
-  const familiers = animauxDuHeros(s, h, { auFamilier: true }).map((p) => laBeteHorsRencontre(p, cat));
-  const soutienA = (test: TestDesigne): ModLine[] => {
-    const soutien = soutienMod(soutienDe(h, test, aidantsEligibles(familiers, h, test, undefined, cat).map((c) => c.id), cat), cat);
-    return soutien ? [soutien] : [];
-  };
-  const spec = travelActivitySpec(h, jouee, { ...voies, mods: (test) => [...(voies.mods ?? []), ...modsDeLaPeriode(s, heroId, def.id), ...soutienA(test)] }, cat);
+  const spec = travelActivitySpec(h, jouee, { ...voies, mods: (test) => [...(voies.mods ?? []), ...modsDeLaPeriode(s, heroId, def.id), ...soutienDInterlude(s, h, test)] }, cat);
   if (!spec || spec.target === null) return undefined;
   // Une valeur POSÉE par la voie (arme visée, Focalisation) ne se décompose pas en Niveau de Compétence.
   const valeurPosee = (voies.voies ?? []).some((v) => v.valeur != null);
@@ -2663,7 +2705,7 @@ export function activitesNettes(s: Partial<Pick<Jeu, 'interlude'>>, heroId: stri
   const st = interlude?.perHero[heroId];
   if (!interlude || !st) return 0;
   const enAttente = interlude.phase === 'tirage' ? activitesDeLaPeriode({ interlude }, heroId).reduce((n, m) => n + m.delta, 0) : 0;
-  return Math.max(0, st.left + enAttente);
+  return Math.min(st.plafond ?? Infinity, Math.max(0, st.left + enAttente));
 }
 
 /** Un modificateur de la période exige-t-il que les dépôts en banque réputée vérifient leur faillite ? LDB 22 l.111 */

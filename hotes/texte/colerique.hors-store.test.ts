@@ -13,6 +13,7 @@ import { creerPartie } from '../../src/noyau/partie';
 import { jouerUnGeste, type PartieRejouee } from './partieTexte';
 import { BORNES, projeter, rendreLaVue, rendreLesChoix } from './vue';
 import { catalogueDeLaPartie } from '../../src/hote/contenu';
+import { contenu as contenuDuCommun } from '../../src/scenes/fixtures/contenuDuCommun';
 import { drFixe } from '../../src/engine/tests.testkit';
 
 const CATALOGUE = catalogueDeLaPartie([]);
@@ -87,7 +88,7 @@ describe('Colérique à l’hôte texte (#4017)', () => {
     });
     const partie = creerPartie(chargerLaSave(suspendue).etat, { ...ENTREES_DU_BANC, graine: 7 });
     const rejouee: PartieRejouee = {
-      partie, jetons: tenueDesJetons(partie), entete: nouvelEntete(CATALOGUE, 'magie', { graine: 7 }), gestes: [], journal: [], reprises: [],
+      jeu: contenuDuCommun, partie, jetons: tenueDesJetons(partie), affaire: null, entete: nouvelEntete(CATALOGUE, 'magie', { graine: 7 }), gestes: [], journal: [], reprises: [],
     };
     try {
       jouerUnGeste(rejouee, { type: 'jetRegler', args: ['cascade', 'choix', choix, etapeId] });

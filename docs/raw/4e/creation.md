@@ -490,7 +490,9 @@ Le Nain peut suivre des Rancunes à la place des Ambitions, jamais les deux ; un
 | Mort du Nain | son joueur reprend avec la moitié des PX gagnés en jeu, moins 25 par Rancune en cours, 50 par Rancune de sang ; un parent en hérite | DPG 22 l.73 |
 | Réparations suggérées | tableau | DPG 22 l.75-85 |
 
-**Lecture retenue** : une Rancune est une sorte d'Ambition. Le catalogue `sortesDAmbition.json` sait dire qui la porte, ce qu'elle exclut, combien il s'en prend au départ, par séance et au-delà, le Trait qu'elle fait tenir envers sa Cible et ce qu'elle retient à la mort de son porteur. L'auteur inconnu ou l'objet n'a pas de Cible, donc pas de Trait (`DPG 22 l.13`). Les Hommes de main ne comptent pas dans « surtout de Nains » (maison). L'exclusion vaut tant qu'une Ambition de l'autre sorte court (maison) ; le Point de Chance d'une Rancune de plus se paie à la fin de la séance où elle est prise, quand la Chance se rend (maison). Les sortes de Rancunes elles-mêmes, l'héritier de l'offenseur, la Rancune commune à tous les Nains et celles que reprend un parent du mort sont le contenu de #7490.
+**Lecture retenue** : une Rancune est une sorte d'Ambition. Le catalogue `sortesDAmbition.json` sait dire qui la porte, ce qu'elle exclut, combien il s'en prend au départ, par séance et au-delà, le Trait qu'elle fait tenir envers sa Cible et ce qu'elle retient à la mort de son porteur. L'auteur inconnu ou l'objet n'a pas de Cible, donc pas de Trait (`DPG 22 l.13`). Les Hommes de main ne comptent pas dans « surtout de Nains » (maison). L'exclusion vaut tant qu'une Ambition de l'autre sorte court (maison) ; le Point de Chance d'une Rancune de plus se paie à la fin de la séance où elle est prise, quand la Chance se rend (maison). 
+
+**Lecture retenue**, dans la campagne : la Rancune nomme sa Cible, puis ses héritiers, dans l'ordre où l'auteur les écrit (`DPG 22 l.53`) ; le Trait passe à l'héritier quand l'offenseur meurt, et l'étape « abattu » compte les adversaires que le groupe tue, et ceux qu'il laisse à terre au combat gagné (maison). La Rancune que tiennent tous les Nains d'une compagnie paie aussi ses autres héros, une fois, quand le premier Nain l'accomplit (`DPG 22 l.67`). À la mort d'un Nain, le héros suivant de son joueur, s'il est Nain, dit une fois s'il est de sa famille, et reprend alors ses Rancunes en cours (`DPG 22 l.73`). Chaque achat du Talent *Rancune ancestrale* tient lieu d'une Rancune de sang jamais satisfaite : *Haine* de la Cible, 50 PX retenus à la mort, 50 PX par victoire notable, 75 contre une tribu (`DPG 21 l.39-49`) ; la victoire est notable quand le groupe abat au moins un adversaire de la Cible par héros engagé, seuil réglable (maison).
 
 ---
 
@@ -780,6 +782,69 @@ Ces Carrières peuvent aussi être choisies librement à la création. `ADE I AN
 
 ---
 
+## Options de création — Longue Barbe, sang d'Aenarion, elfe ancien
+
+Trois options de deux livres de peuple (`src/data/options-de-creation.json`), chacune sous sa règle optionnelle, éteinte par défaut, aux deux éditions. Le joueur les prend à l'étape « Options », après sa Carrière ; elles s'effacent avec l'espèce qui les ouvre.
+
+### Longue Barbe (Nain)
+
+> « The Character immediately reduces their Fate and Fortune scores by 1. If the Character has 0 Fate, they instead reduce their Resilience and Resolve scores by 1. »
+> — `DPG 19 l.99`
+
+- **Âge** : « a good 120 years or more » (`DPG 19 l.101`). Le livre ne donne pas de dé : l'âge se saisit (maison).
+- **Statut devant les Nains** : voir [`carrieres.md`](carrieres.md) (Statut devant un seul public) (`DPG 19 l.101`).
+- **+10** aux Tests qui évitent un État et à ceux qui en retirent un (`DPG 19 l.103`). Un Test y répond quand son échec pose un État au testeur ou que sa réussite en retire un.
+- **En jeu** : un Nain d'âge suffisant qui reçoit un Point de Destin en récompense peut y renoncer pour devenir Longue Barbe, sans la perte de la création (`DPG 19 l.105`).
+
+### Sang d'Aenarion (Haut Elfe)
+
+> « High Elf nobles can choose to determine whether they come from the line of Aenarion — with a 5% chance. Other High Elves have a 1% chance. Alternatively, you may determine this with your GM. »
+> — `HEPG 19 l.13`
+
+- **Accès** : un d100, 5 % pour un noble, 1 % sinon ; une seconde règle optionnelle le laisse au choix.
+- **Talent** : +1 Point de Destin à la création (`HEPG 19 l.17`), et un prodige au choix : magique, les sorts à moitié prix (`HEPG 19 l.23`) ; martial, sept Talents à moitié prix (`HEPG 19 l.25`). La moitié s'arrondit au supérieur (maison).
+- **Chaque semaine** : Test de Calme Accessible (+20), ou le Yenlui passe au Sombre (`HEPG 19 l.19`).
+- **Folie de Khaine** : une corruption mentale tirée à la création, qui ne compte comme une Mutation pour aucune règle (`HEPG 19 l.27`).
+
+| 1d100 | Corruption mentale (`HEPG 19 l.31-38`) |
+|---|---|
+| 01-20 | Hollow Heart |
+| 21-40 | Profane Urgency |
+| 41-60 | Thrill Hunter |
+| 61-74 | Tortured Visions |
+| 75-89 | Unending Malice |
+| 90-00 | Unholy Rage |
+
+### Elfe ancien (Haut Elfe)
+
+> « For each Time an Elder has lived through – not including the Time of Ending but including the Time of their birth – generate a Career that the Elder pursued during that Time. »
+> — `HEPG 20 l.9`
+
+- **Carrières vécues** : une par époque, 10 Augmentations si elle est choisie, 15 si elle est tirée, au plus 5 par Compétence et par époque, sur les Compétences de son premier Niveau (`HEPG 20 l.9`). Exemple chiffré : `HEPG 20 l.11-15`.
+- **Fardeaux** : ceux de toutes les époques vécues se cumulent, sauf le Test du Yenlui, celui de la plus ancienne (`HEPG 20 l.11`).
+- **L'époque se choisit**, puis l'âge dans sa plage ; un âge tiré hors d'elle ne la change pas (`HEPG 20 l.5`, maison pour l'âge tiré).
+
+| Époque de naissance | Âge | Âge aléatoire | Fardeau | Test de Calme de chaque semaine |
+|---|---|---|---|---|
+| Time of Steel (`HEPG 20 l.22`) | 130-210 | 120 + 9d10 | 1 Point supplémentaire au lieu de 2 | Facile (+40) |
+| Time of Incursion (`HEPG 20 l.23`) | 210-350 | 200 + 15d10 | 5 Points de Corruption | Accessible (+20) |
+| Time of Voyages (`HEPG 20 l.24`) | 350-610 | 320 + 30d10 | 1 Activité au plus entre deux aventures, hors devoirs | Intermédiaire (+0), jusqu'au Clair |
+| Time of the Sage (`HEPG 20 l.25`) | 610-870 | 580 + 30d10 | Préjugé (Humains) | Complexe (−10) |
+| Time of Shadows (`HEPG 20 l.26`) | 870+ | 840 + 30d10 | Destin, Chance, Résilience et Détermination à 0, sans hausse à la création | Difficile (−20) |
+
+**Priorités** : le sang d'Aenarion passe avant le Yenlui, qui passe avant l'âge (`HEPG 20 l.30`). Le Point de Destin du sang s'ajoute donc après la mise à 0 de l'époque des Ombres.
+
+**Voir aussi** : [Yenlui](psychologie.md#yenlui), dont les Tests de chaque semaine déplacent l'état ; ils ne se jouent que sous sa règle optionnelle.
+
+**Sources RAW** :
+- `DPG 19 l.95-105` — Longue Barbe
+- `HEPG 19 l.13-40` — sang d'Aenarion
+- `HEPG 20 l.5-30` — elfe ancien
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecreationelfe-ancien-haut-elfe)
+
+---
+
 ## Prétirés officiels — fiches imprimées
 
 Les compagnons de campagne et *Le Zoo impérial* impriment des Personnages prêts à jouer, sans tirage : ligne « Initiales », « Augmentation » et « Courantes », Compétences et Talents à leur Augmentation, possessions, « Richesse de départ » (un nombre de d10 d'une monnaie), « Apparence et personnalité », « Historique » et « Secrets ». Où vit chaque fiche :
@@ -828,6 +893,9 @@ Le RAW ne dit pas comment un héros entre au-delà du niveau 1. Arbitrage du 202
 | `AA 02 l.XX` | Aux Armes, chapitre 02 — Introduction |
 | `AA 05 l.XX` | Aux Armes, chapitre 05 — La Tilée et les personnages tiléens |
 | `VDM 03 l.XX` | Les Vents de Magie, chapitre 03 — Travaux arcaniques |
+| `DPG 19 l.XX` | Dwarf Player's Guide, chapitre 19 — origines naines |
+| `HEPG 19 l.XX` | High Elf Player's Guide, chapitre 19 — Blood of Aenarion |
+| `HEPG 20 l.XX` | High Elf Player's Guide, chapitre 20 — Elders of the Asur |
 | `EDOC 16 l.XX` | L'Ennemi dans l'Ombre — Compagnon, chapitre 12 — prétirés |
 | `MSRC 19 l.XX` | Mort sur le Reik — Compagnon, chapitre 17 — prétiré |
 | `PDTP 01 l.XX` | Le Pouvoir derrière le Trône — Prétirés |

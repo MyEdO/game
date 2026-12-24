@@ -7,7 +7,6 @@ import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catal
 import { parseRefKey, refKey } from '../engine/careerSlots';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import { createHero } from '../engine/character';
-import { desDuTest } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { GameOp } from '../engine/ops';
 import { estNeeEnPersonnage, type Possession } from '../engine/possession';
@@ -49,7 +48,7 @@ const etape = (b: Banc): CascadeStep | undefined => { const p = b.getState().pen
 const choisir = (b: Banc, cle: string) => avanceEtapeCascade(b.getState, () => undefined, () => cle);
 const creer = (b: Banc, creature: Fiche, domaine: Domaine, traits: Creation['traits'] = []) =>
   applyLeafOps(b.getState, b.setState, mage(b), { type: 'ops', on: 'caster', ops: [{ op: 'naitreLeFamilier', creation: { creature: { id: creature }, domaine: { id: domaine }, traits } }] },
-    { idNeuf: idsDeTest, rng: desDuTest, auteurId: mage(b).id });
+    { idNeuf: idsDeTest, auteurId: mage(b).id });
 const familier = (b: Banc): Bete => garanti(b.getState().possessions.find((p): p is Bete => p.nature === 'bete'), 'familier', 'Possession');
 const projete = (b: Banc) => laBeteHorsRencontre(familier(b), b.getState().catalogue);
 

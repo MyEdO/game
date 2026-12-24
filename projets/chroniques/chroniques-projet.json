@@ -4,7 +4,7 @@
  "label": "Chroniques",
  "icon": "scenario/voyage",
  "versionContenu": 2,
- "maison": "la carte du Reikland du projet chroniques, MyEdO/game#5584",
+ "maison": "la carte du Reikland du projet chroniques, MyEdO/game#5584 ; les chefs de poste nommés par les livres : Holst Belbmann (Monuments du Reikland, ch. 4), Reiner Goertrin (EDO 10 l.500), Andréa Pfeffer et Erwin Blucher (NADJ 13 l.351), Theocritus von Hayek (L’Empire en ruine, compagnon, ch. 100), et sans nom ailleurs, leur profil choisi au nombre de leurs hommes, valeur d’adaptation MyEdO/game#7672",
  "narratif": {
   "affaires": [],
   "indices": [],
@@ -88413,6 +88413,9 @@
      }
     ],
     "presenceDuGuet": 1,
+    "guet": {
+     "complet": 1000
+    },
     "controle": {
      "id": "controle-des-cargaisons"
     },
@@ -88428,12 +88431,29 @@
        "nombre": 1800
       }
      ],
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 1000
+      }
+     ],
      "milice": [
       {
        "id": "garde-du-village",
        "nombre": 26000
       }
      ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "officier"
+     },
+     "guet": {
+      "id": "capitaine-du-guet"
+     },
+     "milice": {
+      "id": "chef-veteran-de-la-garde-du-village"
+     }
     }
    },
    {
@@ -88625,6 +88645,11 @@
        "nombre": 50
       }
      ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "nain"
+     }
     }
    },
    {
@@ -88673,6 +88698,9 @@
      }
     ],
     "presenceDuGuet": 0,
+    "guet": {
+     "complet": 20
+    },
     "tenant": {
      "faction": {
       "id": "maison-hardenburg"
@@ -88685,12 +88713,29 @@
        "nombre": 25
       }
      ],
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 20
+      }
+     ],
      "milice": [
       {
        "id": "jeune-recrue-de-la-garde-du-village",
        "nombre": 125
       }
      ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "sous-officier"
+     },
+     "guet": {
+      "id": "capitaine-du-guet"
+     },
+     "milice": {
+      "id": "chef-veteran-de-la-garde-du-village"
+     }
     }
    },
    {
@@ -88754,6 +88799,11 @@
        "nombre": 50
       }
      ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "sous-officier"
+     }
     }
    },
    {
@@ -88820,6 +88870,11 @@
        "nombre": 1000
       }
      ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "officier"
+     }
     }
    },
    {
@@ -88883,18 +88938,36 @@
      }
     ],
     "presenceDuGuet": 0,
+    "guet": {
+     "complet": 70
+    },
     "tenant": {
      "faction": {
       "id": "maison-saponatheim"
      }
     },
     "effectif": {
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 70
+      }
+     ],
      "milice": [
       {
        "id": "jeune-recrue-de-la-garde-du-village",
        "nombre": 500
       }
      ]
+    },
+    "chefs": {
+     "guet": {
+      "id": "capitaine-du-guet",
+      "nom": "Reiner Goertrin"
+     },
+     "milice": {
+      "id": "chef-veteran-de-la-garde-du-village"
+     }
     }
    },
    {
@@ -89052,6 +89125,9 @@
      }
     ],
     "presenceDuGuet": 0,
+    "guet": {
+     "complet": 20
+    },
     "tenant": {
      "faction": {
       "id": "armee-reguliere-du-reikland"
@@ -89064,12 +89140,29 @@
        "nombre": 25
       }
      ],
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 20
+      }
+     ],
      "milice": [
       {
        "id": "jeune-recrue-de-la-garde-du-village",
        "nombre": 100
       }
      ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "sous-officier"
+     },
+     "guet": {
+      "id": "capitaine-du-guet"
+     },
+     "milice": {
+      "id": "chef-veteran-de-la-garde-du-village"
+     }
     }
    },
    {
@@ -89130,6 +89223,9 @@
      }
     ],
     "presenceDuGuet": 0,
+    "guet": {
+     "complet": 35
+    },
     "tenant": {
      "faction": {
       "id": "maison-wallenstein"
@@ -89142,12 +89238,30 @@
        "nombre": 50
       }
      ],
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 35
+      }
+     ],
      "milice": [
       {
        "id": "jeune-recrue-de-la-garde-du-village",
        "nombre": 400
       }
      ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "sous-officier"
+     },
+     "guet": {
+      "id": "capitaine-du-guet",
+      "nom": "Holst Belbmann"
+     },
+     "milice": {
+      "id": "chef-veteran-de-la-garde-du-village"
+     }
     }
    },
    {
@@ -89249,6 +89363,9 @@
      }
     ],
     "presenceDuGuet": 0,
+    "guet": {
+     "complet": 50
+    },
     "tenant": {
      "faction": {
       "id": "armee-reguliere-du-reikland"
@@ -89261,12 +89378,31 @@
        "nombre": 40
       }
      ],
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 50
+      }
+     ],
      "milice": [
       {
        "id": "jeune-recrue-de-la-garde-du-village",
        "nombre": 500
       }
      ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "sous-officier",
+      "nom": "Erwin Blucher"
+     },
+     "guet": {
+      "id": "capitaine-du-guet",
+      "nom": "Andréa Pfeffer"
+     },
+     "milice": {
+      "id": "chef-veteran-de-la-garde-du-village"
+     }
     }
    },
    {
@@ -89389,6 +89525,9 @@
      }
     ],
     "presenceDuGuet": 0,
+    "guet": {
+     "complet": 60
+    },
     "tenant": {
      "faction": {
       "id": "armee-reguliere-du-reikland"
@@ -89401,12 +89540,29 @@
        "nombre": 20
       }
      ],
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 60
+      }
+     ],
      "milice": [
       {
        "id": "jeune-recrue-de-la-garde-du-village",
        "nombre": 150
       }
      ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "sous-officier"
+     },
+     "guet": {
+      "id": "capitaine-du-guet"
+     },
+     "milice": {
+      "id": "chef-veteran-de-la-garde-du-village"
+     }
     }
    },
    {
@@ -89483,6 +89639,9 @@
      }
     ],
     "presenceDuGuet": 0,
+    "guet": {
+     "complet": 65
+    },
     "tenant": {
      "faction": {
       "id": "conseil-de-kemperbad"
@@ -89495,12 +89654,29 @@
        "nombre": 20
       }
      ],
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 65
+      }
+     ],
      "milice": [
       {
        "id": "garde-du-village",
        "nombre": 500
       }
      ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "sous-officier"
+     },
+     "guet": {
+      "id": "capitaine-du-guet"
+     },
+     "milice": {
+      "id": "chef-veteran-de-la-garde-du-village"
+     }
     }
    },
    {
@@ -90632,18 +90808,36 @@
      }
     ],
     "presenceDuGuet": -1,
+    "guet": {
+     "complet": 3
+    },
     "tenant": {
      "faction": {
       "id": "armee-reguliere-du-reikland"
      }
     },
     "effectif": {
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 3
+      }
+     ],
      "milice": [
       {
        "id": "jeune-recrue-de-la-garde-du-village",
        "nombre": 25
       }
      ]
+    },
+    "chefs": {
+     "guet": {
+      "id": "sergent-du-guet"
+     },
+     "milice": {
+      "id": "officier",
+      "nom": "Theocritus von Hayek"
+     }
     }
    },
    {
@@ -90881,6 +91075,11 @@
        "nombre": 100
       }
      ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "officier"
+     }
     }
    },
    {
@@ -90960,6 +91159,11 @@
        "nombre": 200
       }
      ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "officier"
+     }
     }
    },
    {
@@ -91259,6 +91463,14 @@
        "nombre": 2800
       }
      ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "nain"
+     },
+     "milice": {
+      "id": "nain"
+     }
     }
    },
    {
@@ -91330,6 +91542,14 @@
        "nombre": 3200
       }
      ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "nain"
+     },
+     "milice": {
+      "id": "nain"
+     }
     }
    },
    {

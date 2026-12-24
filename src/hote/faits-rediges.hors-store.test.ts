@@ -3,6 +3,7 @@
  * noyau écrivait avant les faits, à l'octet ; un genre muet ou un objet sans changement ne se rédige pas ; une application
  * mêlée se rédige dans son ordre.
  */
+import { DRUNK_CARACS } from '../engine/drunkenness';
 import { describe, it, expect } from 'vitest';
 import { entreeDeNarration, type EntreeDuJournal, type FaitApplique } from '../noyau/index';
 import { fixtureText } from '../i18n/fixtureText';
@@ -22,19 +23,22 @@ import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../data/sche
 import { applyOps, type OpsCtx } from '../engine/ops';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { desDuTest } from '../engine/dice.testkit';
+import { tableTotale } from '../lib/tableTotale';
+
+/** Le même malus d'ivresse `n` à chaque Caractéristique que l'ivresse touche. LDB 09 l.475 */
+const malusEgal = (n: number) => tableTotale(DRUNK_CARACS, () => n);
 
 const sur = { cible: 'h', camp: 'groupe' } as const;
 const fait = (f: FaitApplique, source?: string): EntreeDuJournal =>
   ({ sorte: 'fait', fait: f, nom: fixtureText('Cobaye'), ...(source !== undefined ? { source: { libelle: fixtureText(source) } } : {}) });
 
 const PHRASES: [FaitApplique, string, string?][] = [
-  [{ genre: 'blessures', ...sur, valeur: -6 }, 'Cobaye subit 6 Blessure(s).'],
-  [{ genre: 'blessures', ...sur, valeur: -3, mitigation: 'sans' }, 'Cobaye subit 3 Blessure(s) (ignorant BE et PA).'],
-  [{ genre: 'blessures', ...sur, valeur: -3, mitigation: { pa: 'touches', be: 'deduit' } }, 'Cobaye subit 3 Blessure(s) (PA, BE déduit).'],
-  [{ genre: 'blessures', ...sur, valeur: -5, mitigation: { pa: 'ignores', be: 'deduit' } }, 'Cobaye subit 5 Blessure(s) (PA ignorés, BE déduit).'],
-  [{ genre: 'blessures', ...sur, valeur: 4 }, 'Cobaye regagne 4 Blessure(s).'],
-  [{ genre: 'blessures', ...sur, valeur: 3, vol: true }, 'Cobaye draine 3 Blessure(s).'],
+  [{ genre: 'blessures', ...sur, valeur: -6 }, 'Cobaye subit 6 Blessures.'],
+  [{ genre: 'blessures', ...sur, valeur: -3, mitigation: 'sans' }, 'Cobaye subit 3 Blessures (ignorant BE et PA).'],
+  [{ genre: 'blessures', ...sur, valeur: -3, mitigation: { pa: 'touches', be: 'deduit' } }, 'Cobaye subit 3 Blessures (PA, BE déduit).'],
+  [{ genre: 'blessures', ...sur, valeur: -5, mitigation: { pa: 'ignores', be: 'deduit' } }, 'Cobaye subit 5 Blessures (PA ignorés, BE déduit).'],
+  [{ genre: 'blessures', ...sur, valeur: 4 }, 'Cobaye regagne 4 Blessures.'],
+  [{ genre: 'blessures', ...sur, valeur: 3, vol: true }, 'Cobaye draine 3 Blessures.'],
   [{ genre: 'etat', ...sur, id: 'hemorragique', valeur: -1, verrouLeve: true }, "Cobaye : l'État Hémorragique est levé par le soin (Blessure critique)."],
   [{ genre: 'avantage', unite: 'avantage', ...sur, valeur: 2, total: 2 }, 'Cobaye gagne 2 Avantages.'],
   [{ genre: 'avantage', unite: 'avantage', ...sur, valeur: 1, total: 1 }, 'Cobaye gagne 1 Avantage.'],
@@ -49,7 +53,7 @@ const PHRASES: [FaitApplique, string, string?][] = [
   [{ genre: 'etat', ...sur, id: 'sonne', valeur: -1, porte: {} }, 'Cobaye perd l’État Sonné — un mal qu’il traîne ne le porte plus.'],
   [{ genre: 'etat', ...sur, id: 'extenue', valeur: -3, tous: true }, "Cobaye retire tout l'État Exténué."],
   [{ genre: 'etat', ...sur, id: 'extenue', valeur: -2 }, 'Cobaye retire 2 État Exténué.'],
-  [{ genre: 'corruption', ...sur, valeur: -2, total: 3 }, 'Cobaye : -2 Point(s) de Corruption (total 3).'],
+  [{ genre: 'corruption', ...sur, valeur: -2, total: 3 }, 'Cobaye : -2 Points de Corruption (total 3).'],
   [{ genre: 'corruption', ...sur, valeur: 1, total: 3 }, 'Cobaye : +1 Point de Corruption (total 3).'],
   [{ genre: 'corruption', ...sur, valeur: 2, total: 4 }, 'Cobaye : +2 Points de Corruption (total 4).'],
   [{ genre: 'corruption', ...sur, valeur: 0, contre: 'protection' }, 'Cobaye : une protection écarte la Corruption (aucun gain).'],
@@ -81,9 +85,11 @@ const PHRASES: [FaitApplique, string, string?][] = [
   // LDB 18 l.305-311 ; AA 07 l.125
   [{ genre: 'aideMedicale', ...sur, valeur: 1 }, 'Cobaye reçoit l’Aide Médicale qu’attendait sa blessure.'],
   // LDB 09 l.475
-  [{ genre: 'ivresse', ...sur, valeur: 1, total: 1 }, 'Cobaye : 1 échec(s) à l’alcool, −10 aux CC, CT, Ag, Dex et Int.'],
-  [{ genre: 'ivresse', ...sur, valeur: 1, total: 4 }, 'Cobaye : 4 échec(s) à l’alcool, −30 aux CC, CT, Ag, Dex et Int.'],
-  [{ genre: 'ivresse', ...sur, valeur: 1, total: 2, ivre: 'piece-tourne' }, 'Cobaye : 2 échec(s) à l’alcool, −20 aux CC, CT, Ag, Dex et Int. Cobaye est IVRE ! « Pourquoi est-ce que la pièce tourne ? » : À votre tour, vous pouvez soit effectuer un Mouvement, soit une Action, mais pas les deux.'],
+  [{ genre: 'ivresse', ...sur, valeur: 1, total: 1, malus: malusEgal(-10) }, 'Cobaye : 1 échec(s) à l’alcool, −10 aux CC, CT, Ag, Dex et Int.'],
+  [{ genre: 'ivresse', ...sur, valeur: 1, total: 4, malus: malusEgal(-30) }, 'Cobaye : 4 échec(s) à l’alcool, −30 aux CC, CT, Ag, Dex et Int.'],
+  [{ genre: 'ivresse', ...sur, valeur: 1, total: 2, malus: malusEgal(-20), ivre: 'piece-tourne' }, 'Cobaye : 2 échec(s) à l’alcool, −20 aux CC, CT, Ag, Dex et Int. Cobaye est IVRE ! « Pourquoi est-ce que la pièce tourne ? » : À votre tour, vous pouvez soit effectuer un Mouvement, soit une Action, mais pas les deux.'],
+  // LSS 42 l.67-71
+  [{ genre: 'ivresse', ...sur, valeur: 1, total: 1, malus: { 'capacite-de-tir': -20, dexterite: -20, intelligence: -20 } }, 'Cobaye : 1 échec(s) à l’alcool, −20 aux CT, Dex et Int.'],
   // LDB 20 l.10-14
   [{ genre: 'maladie', ...sur, id: 'rhume-commun', issue: 'contractee', valeur: 1 }, 'Cobaye contracte : Rhume commun.'],
   // LDB 19 l.76 ; EDOC 13 l.276
@@ -110,7 +116,7 @@ describe('l’hôte rédige un fait (`redigerLEntree`)', () => {
     ['au cœur 4e, l’Avantage', catalogueDuBanc(), ['Cobaye gagne 1 Avantage.', 'Cobaye perd tous ses Avantages.']],
   ])('le fait d’élan se rédige dans l’unité que le noyau lui pose, %s (CRB 037 l.11)', (_nom, cat, phrases) => {
     const c = combattantDeTest({ id: 'h', label: 'Cobaye' });
-    const ctx = { auteurId: c.id, idNeuf: idsDeTest, rng: desDuTest, caster: c, catalogue: cat };
+    const ctx = { auteurId: c.id, idNeuf: idsDeTest, caster: c, catalogue: cat };
     const lignes = [...applyOps(c, [{ op: 'gainAdvantage', amount: 1 }], ctx), ...applyOps(c, [{ op: 'spendAdvantage' }], ctx)];
     expect(lignes.flatMap((e) => redigerLEntree(e) ?? [])).toEqual(phrases);
   });
@@ -137,10 +143,10 @@ describe('l’hôte rédige un fait (`redigerLEntree`)', () => {
       }],
     }));
     const catalogue = banc.getState().catalogue;
-    const ctx: OpsCtx = { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, defaultDurationRounds: 3, label: fixtureText('Métamorphose du banc'), catalogue };
-    const a = applyOps(combattantDeTest({ id: 'h', label: 'Cobaye', kind: 'heros' }), [{ op: 'polymorph', creature: { id: idDeFixtureSousCatalogue('creature', 'bete-du-banc', undefined, catalogue) } }], ctx);
+    const ctx: OpsCtx = { auteurId: null, idNeuf: idsDeTest, defaultDurationRounds: 3, label: fixtureText('Métamorphose du banc'), catalogue };
+    const a = applyOps(combattantDeTest({ id: 'h', label: 'Cobaye', kind: 'heros' }), [{ op: 'polymorph', creatures: [idDeFixtureSousCatalogue('creature', 'bete-du-banc', undefined, catalogue)], remplace: ['force'] }], ctx);
     expect(a.every((e) => e.sorte === 'fait')).toBe(true);
-    expect(redigerLEntree(a[a.length - 1])).toBe('Cobaye se métamorphose en Bête du banc pendant 3 Rounds (Métamorphose du banc).');
+    expect(redigerLEntree(a[a.length - 1])).toBe('Cobaye se métamorphose en Bête du banc (Force) pendant 3 Rounds (Métamorphose du banc).');
   });
 
   it('un genre muet ne se rédige pas, son entrée ne produit aucune ligne', () => {
@@ -206,7 +212,7 @@ describe('l’hôte rédige un fait (`redigerLEntree`)', () => {
       entreeDeNarration(fixtureText('Le sol tremble.')),
       fait({ genre: 'etat', ...sur, id: 'sonne', valeur: 1 }),
     ];
-    expect(application.map((e) => redigerLEntree(e))).toEqual(['Cobaye tombe.', 'Cobaye subit 3 Blessure(s) (ignorant BE et PA).', 'Le sol tremble.', 'Cobaye reçoit 1 État Sonné.']);
+    expect(application.map((e) => redigerLEntree(e))).toEqual(['Cobaye tombe.', 'Cobaye subit 3 Blessures (ignorant BE et PA).', 'Le sol tremble.', 'Cobaye reçoit 1 État Sonné.']);
   });
 
   it('une narration est neutre, le ton d’un fait se dérive de sa cible', () => {
@@ -232,7 +238,7 @@ describe('le ton d’une conséquence de maladie, de soin, d’alcool, de chute 
     ['Durée allongée', { genre: 'dureeDeMaladie', ...sur, id: 'rhume-commun', valeur: 3 }, 'echec'],
     ['Durée raccourcie', { genre: 'dureeDeMaladie', ...sur, id: 'rhume-commun', valeur: -1 }, 'reussite'],
     ['Durée inchangée', { genre: 'dureeDeMaladie', ...sur, id: 'rhume-commun', valeur: 0 }, 'neutre'],
-    ['échec à l’alcool', { genre: 'ivresse', ...sur, valeur: 1, total: 1 }, 'echec'],
+    ['échec à l’alcool', { genre: 'ivresse', ...sur, valeur: 1, total: 1, malus: malusEgal(-10) }, 'echec'],
     ['ivresse dissipée', { genre: 'ivresse', ...sur, valeur: -1, duree: { minutes: 420 } }, 'reussite'],
     ['séquelle posée', sequelle(1), 'echec'],
     ['séquelle guérie', sequelle(-1), 'reussite'],
@@ -277,7 +283,7 @@ describe('la puce d’une conséquence de maladie, de soin, d’alcool, de priva
       { genre: 'maladie', ...lui, id: 'rhume-commun', issue: 'guerie', valeur: -1 },
       { genre: 'dureeDeMaladie', ...lui, id: 'rhume-commun', valeur: -2 },
       { genre: 'aideMedicale', ...lui, valeur: 1 },
-      { genre: 'ivresse', ...lui, valeur: 1, total: 4 },
+      { genre: 'ivresse', ...lui, valeur: 1, total: 4, malus: malusEgal(-30) },
       { genre: 'ivresse', ...lui, valeur: -1, duree: { minutes: 420 } },
       { genre: 'sequelle', ...lui, fiches: [{ fiche: 'dechirure-autre-mineure', unites: 1 }], localisation: 'brasG', forme: 'humanoide', valeur: -1 },
       { genre: 'sequelle', ...lui, fiches: [{ fiche: 'dechirure-autre-mineure', unites: 1 }], localisation: 'brasG', valeur: 0, convalescence: { etape: 'raccourcie', jours: 4, reste: 22 } },

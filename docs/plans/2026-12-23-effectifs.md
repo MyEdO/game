@@ -28,24 +28,24 @@ DSLF 100 (gangs). Atlas : `docs/raw/4e/combat.md` § combat de masse.
 | Levées, réponses aux griefs (`leverDesCompagnies`, `leverLesReponses`, `poserUneCompagnie`) | créent des hommes | prennent ceux d'un lieu de la faction |
 | Dissolution, retour (`dissoudreLesCompagnies`) | la compagnie disparaît | ses hommes rejoignent un lieu |
 | Entretien (`upkeep.ts`, `reserveSoumiseALEntretien`), gages (`gages.ts`) | par fiche | ADE II 08 l.55-56, par ligne (#5349, #6075 point 1) |
-| Guet et justice (`presenceDuGuet`, `auTraitDuLieu`, `eveilDuGuet`, `patrouilleAuLieu`, `sevir`, contacts) | score écrit, fixe, et compagnie de justice | le score suit les hommes au poste `guet` ; la patrouille s'y mobilise |
+| Guet et justice (`presenceDuGuet`, `auTraitDuLieu`, `eveilDuGuet`, `patrouilleAuLieu`, `sevir`, contacts) | score écrit, fixe, et compagnie de justice | le score suit les hommes au poste `guet` ; la patrouille s'y mobilise ; une garnison ne patrouille pas |
 | Mine, Entreprises (`MarquePosee.compte`, `effectifsEnPlace`, `exploitations.ts`) | marque à compte | la même ligne, au poste que la sorte déclare |
-| Navire (`CrewHire`, `ajouterAuRoster`, `shipboardSouls`, `changerLEquipage`, `weeklyCrewWageBrass`) | rôle et compte | la même ligne, au poste `crewRoles` |
-| Occupants d'un site (`ActivityDef.adversaires`, `defenses`, `sites.ts`) | nombre fixe dans l'Activité, entier à chaque visite | la rangée découverte donne au lieu ses occupants ; vaincus, ils manquent à la visite suivante |
-| Poursuites et représailles d'un site (`poursuite`, `leverLesReponses`) | nées de rien | partent des occupants du site, s'il en reste |
+| Navire (`CrewHire`, `shipboardSouls`, `applyVesselCrewLoss`, `weeklyCrewWageBrass`) | rôle et compte, la troupe du groupe invisible à bord | l'inscrit garde sa ligne, payée par rôle ; la troupe compte à bord ; un marin passe de l'un à l'autre |
+| Occupants d'un site (`ActivityDef.adversaires`, `defenses`, `sites.ts`) | nombre fixe dans l'Activité, entier à chaque visite | une défense vaincue au combat manque aux visites suivantes (`EtatDuSite.vaincues`) |
+| Poursuites et représailles d'un site (`poursuite`, `leverLesReponses`) | nées de rien | inchangé : le livre les envoie même quand les défenseurs du site sont défaits (Lustria 84, exemple des Norses) |
 | Équipage hostile (ops `combatEnMer`, `navireHostile`) | `ref('creature', { nombre })` | forme déjà canonique, reprise telle quelle |
 | Habitants d'Ubersreik en immersion (`releve/habitants.json`, `hotes/immersion/habitants.ts`, #7259) | 88 habitants nommés, lus du fichier, sans lien avec la partie | un habitant en armes est un homme du lieu : il quitte la rue quand il part, il n'y revient pas mort |
 | Machines de guerre (`machinesDe`, `forceLEnceinte`) | par compagnie | aussi celles du lieu (#6075 point 2) |
-| Popularité, travaux de Diesdorf | absents | jauge de #7486, ouvrage étendu de #7488 fiche 34 |
+| Popularité, travaux de Diesdorf | absents | jauge de lieu (`jauges.json#popularite`), travaux de place (`mass-battle.json#travaux`) |
 | Patrouilles de route (`reseau-routier.json`) | calibration | inchangé |
 
 ## Modèle
 
 - **Troupe** : `ref('creature', { nombre })` (`grammaire/effectif.ts`), un schéma partagé avec les occupants d'un site et
-  l'équipage hostile. `EffectifDuLieu` les range en deux postes, fermés : `garnison` (soldats de métier, défend et se
+  l'équipage hostile. `EffectifDuLieu` les range en trois postes, fermés : `garnison` (soldats de métier, défend et se
   mobilise) et `milice` (levée sur la population, en armes l'été et l'hiver, valeur maison, hors semailles et moissons ;
-  elle reste au lieu quand il change de main ; MSRC 13 l.276). Pas de catalogue de postes : le poste `guet` naîtra avec son
-  lecteur, au lot 2. La bibliothèque pure (`src/engine/effectifs.ts`) sert aux lots suivants.
+  elle reste au lieu quand il change de main ; MSRC 13 l.276), et `guet`, qui veille, défend au nom du tenant, ou sert la
+  faction que `MapPlace.guet` nomme, et reste au lieu pris. Pas de catalogue de postes. La bibliothèque pure (`src/engine/effectifs.ts`) sert aux lots suivants.
 - **Porteurs** : `MapPlace.effectif` ; `Compagnie.effectif`, des hommes en nombre à côté de ses fiches.
 - **Pas de champ de qualité** : la qualité a, b ou c du livre choisit la créature. Le `releve` d'une localisation cite le
   livre ; l'effectif du lieu, que la partie entame, en est la valeur de départ.
@@ -63,7 +63,7 @@ DSLF 100 (gangs). Atlas : `docs/raw/4e/combat.md` § combat de masse.
 - **IA** : les forces mobiles et les gardes se lisent à part. `chasser`, `defendre` et `replier` ne voient que les
   premières ; `conquerir` pèse les deux ; un lieu dont la garde se bat avec elle et passe son `rapportMin` sort de sa route.
 - **Échelle, avant le réglage `rencontres`** : une rencontre où un camp a des hommes en nombre se résout en Puissance, sous
-  `jouees` comme sous `resumees`. Quand un joueur y prend part et qu'aucun camp ne passe douze hommes, la garde s'engage en
+  `jouees` comme sous `resumees`, la bataille jouée par le groupe quand il en est. Quand un joueur y prend part et qu'aucun camp ne passe douze hommes, la garde s'engage en
   fiches et se rejoue au plateau ; les survivants se recomptent. Entre camps de l'IA, toujours en Puissance. Un personnage
   que tient un joueur n'en meurt pas.
 - **Siège** : à un lieu clos, jusqu'à cinq Rounds, les machines de guerre ajoutées à la Puissance (ADE II 08 l.304), chaque
@@ -73,8 +73,12 @@ DSLF 100 (gangs). Atlas : `docs/raw/4e/combat.md` § combat de masse.
 - **Conservation** : à un lieu qui déclare un effectif, toute levée, réponse ou recrue de sa faction y prend un homme mobilisable, et
   n'a pas lieu sans lui ; chaque homme garde le poste et le profil d'où il vient (`MembreDeLaReserve.homme`), et ses vivants y rentrent
   à sa dissolution au lieu de sa faction. Un lieu sans effectif déclaré garde le régime actuel, son peuple n'étant pas compté.
-- **Chef de poste** (laurent, 2026-12-23) : une ligne peut nommer son chef, une fiche. Mort, le poste est vacant ; le tenant y
-  nomme le plus apte des siens, ou le héros qui le demande et qu'il tient en estime ; le chef mobilise le poste et le mène.
+- **Chef de poste** (laurent, 2026-12-23) : `MapPlace.chefs` nomme, par poste, une créature et parfois son nom. Il mène la garde en
+  fiche et peut y mourir ; chassé avec sa garnison, il redevient un homme du refuge. Le poste vacant est pris par un héros dont la
+  compagnie sert la faction du poste ou tient le lieu (`prendreLePoste`), sinon par un homme du rang au bout d'une semaine (valeur
+  maison, `src/noyau/chefsDePoste.ts`). Le héros chef affecte les hommes de son poste sans tenir le lieu.
+- **Relève des morts** : `MapPlace.manquants` compte les morts ; chaque semaine, un poste en retrouve 5 % de son complet, un au moins,
+  pris sur la milice où elle est comptée (`remplacement-des-morts-pct`, valeur maison). Milice épuisée, plus personne.
 - **Entreprise et concurrence** (laurent, 2026-12-23) : le personnel d'une Entreprise est une ligne du même modèle ; un rival est une
   Entreprise d'un autre tenant, qui perd ses hommes par débauchage, menace ou mort et suspend son niveau faute d'eux
   (ADE3 09, *New Competition* ; DSLF 060 l.49-53).
@@ -86,17 +90,40 @@ DSLF 100 (gangs). Atlas : `docs/raw/4e/combat.md` § combat de masse.
    arrestation lisant la garde, sauvegarde, faits au journal. Données : l'index de MSRC 13 l.183-272 pour Chroniques et les
    fiefs d'Ubersreik, les karaks (LSS 15) ; quatre factions tenantes ; les compagnies `garnison` posées à un lieu deviennent
    son effectif. La Dodvakt de Skeggi reste une compagnie : elle offre des contrats (`skeggi.test.ts`).
-2. **Mobiliser** : troupes en nombre dans une bande à chef nommé, ordre d'intégrer un lieu, poste `guet` et présence du Guet
-   qui suit ses hommes affectés (au complet 0, une fois et demie +1, incomplet −1, sous la moitié −2, personne : aucun Guet), mobilisation de la milice, occupants, poursuites et représailles des sites de Lustrie.
-3. **Grande bataille du groupe** : `amorcerLaBataille` sur les nombres, avec ses Scènes cinématiques et ses héros.
-4. **Entretien et chefs** : ADE II 08 l.55-56 (#5349), impayé, la garde part (#6075) ; remplacement payé, borné par la population ;
-   chef de poste, vacance et nomination.
+2. **Mobiliser** : troupes en nombre dans une bande à chef nommé (`ProfilDeCompagnie.troupe`, au plus la moitié de la
+   garnison), ordre d'intégrer un lieu (`rejoindre`), poste `guet` et présence du Guet qui suit ses hommes affectés (au complet
+   0, une fois et demie +1, incomplet −1, sous la moitié −2, personne : aucun Guet), affectation par le tenant d'un poste et d'un
+   quartier à l'autre, milice appelée au Guet (`affecterDesHommes`), un homme du Guet par ville et par tour porté où l'on sévit
+   (`redeployerLesGuets`), défenses vaincues des sites de Lustrie. Données : un homme du Guet pour cent cinquante habitants
+   environ à Chroniques, les quartiers et les villes du duché d'Ubersreik, les places des trois Vakts de Skeggi.
+3. **Grande bataille du groupe** : une rencontre en Puissance où le groupe, tenu par un joueur, prend part s'ouvre au monde en
+   bataille de masse (`ouvrirLaBataille`, `amorcerLaBataille`), aux Rounds de la rencontre (un, cinq à un siège) ; ses Scènes de
+   combat opposent autant de soldats adverses que de héros debout, sur le plateau de la rencontre (`ActivityDef.contre`) ;
+   elle ne se quitte ni ne se sauvegarde avant son issue, qui rend le groupe à sa scène, les pertes et le tour (clôture
+   `suivreLaBataille`). Un camp allié sans Puissance se résout sans elle. Son Duel oppose le groupe au chef
+   adverse, dont la défaite vaut le Général abattu d'ADE II 08.
+4. **Solde et chefs** : sous la règle optionnelle `cout-de-la-guerre`, une compagnie paie chaque jour ses hommes en nombre
+   (`src/noyau/soldeDesTroupes.ts`, ADE II 08 l.55-56, #5349), à demi (−10), ou impayés deux jours les voit partir, sauf Commandement
+   (−20) ; les hommes d'un lieu sont payés par lui, son trésor restant à #6075 ; relève des morts ; chefs, vacance, succession, duel.
+   Une unité d'élite, de Vétérans ou bien équipée compte pour l'armée à partir du dixième de ses hommes (`mightModifiers.part`).
 5. **Établissements et Entreprises** : marques à compte migrées, Consciences par rangée, `indisponible jusqu'à`, manque au
    niveau, rivaux (#5481) ; après la fusion de #7659.
-6. **Navire** : `CrewHire` et `recueillisSansSolde`, par `applyVesselCrewLoss`, facteurs d'officiers (#7282).
-7. **Affecter** : postes de Diesdorf, travaux en travailleurs-jours, mécontentement ; avec #7486 et #7488.
-8. **Hôtes** : la garde d'un lieu, mobiliser, intégrer et prendre un poste montrés au joueur, maquette validée d'abord ;
-   l'immersion d'Ubersreik lit les présents (#7259, #7264).
+6. **Navire** : la troupe de la compagnie du groupe embarque avec lui (`shipboardSouls`) : ses places, ses vivres, son eau, ses bras
+   (MDG 14 l.11, l.55) et le tirage d'un membre du bord ; l'équipage inscrit garde seul sa solde, son Moral et sa désertion.
+   `affecterDesHommes` admet un rôle du bord pour bout : des marins vont aux rangs ou à une place, et retour, au même profil
+   (`CrewRoleData.profil`). Le nombre des officiers fait au Moral ce qu'en dit le livre (`facteursDeLEncadrement`, #7282), les
+   héros comptés sous la règle `mer-moral-heros-officiers`.
+7. **Affecter** : trois travaux d'une place fermée (`mass-battle.json#travaux`, EERC 108-109), avancés en travailleurs-jours par
+   les hommes que `affecterDesHommes` y met et rend à leur poste (`src/noyau/travauxDuLieu.ts`) ; finis, ils comptent en Puissance à
+   qui défend le lieu. Attaquée, la place rappelle ses équipes ; une faction menacée y met d'elle-même sa milice. L'humeur des
+   habitants est une jauge de porteur `lieu` (`jauges.json#popularite`, EERC 108, recalcul par semaine) : corvée et faubourgs rasés
+   la font baisser, une indemnité la relève, et sous ses paliers la milice puis le Guet refusent de servir
+   (`src/noyau/humeurDesLieux.ts`).
+8. **Hôtes** : la garde d'un lieu, ses chefs, ses travaux et l'humeur de ses habitants au registre des lieux, commun à la carte et à
+   l'interlude (`src/noyau/gardeEnVue.ts`, `src/hote/domaines.ts`) ; un habitant en armes d'Ubersreik porte son lieu et son poste
+   (`emploi`, `projets/ubersreik/releve/habitants.json`) et ne se rencontre que tant que la partie l'y garde (`tientSonPoste`,
+   #7259, #7264) ; la troupe à bord au détail des marins. Mobiliser, affecter, prendre un poste et indemniser à l'écran « Tenir un
+   lieu », maquette validée d'abord.
 
 ## Preuves du lot 1
 

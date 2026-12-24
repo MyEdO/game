@@ -4,11 +4,21 @@
  "label": "Ubersreik",
  "icon": "scenario/voyage",
  "versionContenu": 2,
- "maison": "le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994",
+ "maison": "le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994 ; l’intrigue du bourgmestre, son commanditaire, ses leviers et ses 5 CO (Livre d’Ubersreik 01 l.217, 04 l.268, l.272), MyEdO/game#7489 ; les chefs de poste nommés par les livres : Andréa Pfeffer et Erwin Blucher (NADJ 13 l.351), et sans nom ailleurs, leur profil choisi au nombre de leurs hommes, valeur d’adaptation MyEdO/game#7672",
  "narratif": {
   "affaires": [],
   "indices": [],
-  "presetsPnj": [],
+  "presetsPnj": [
+   {
+    "id": "ernst-maler",
+    "base": {
+     "id": "bourgmestre"
+    },
+    "profil": {
+     "label": "Ernst Maler, bourgmestre d’Ubersreik"
+    }
+   }
+  ],
   "objets": [],
   "etats": [],
   "ambitions": [],
@@ -82593,13 +82603,35 @@
      "id": "ubersreik"
     },
     "presenceDuGuet": 1,
+    "guet": {
+     "faction": {
+      "id": "guet-d-ubersreik"
+     },
+     "complet": 6
+    },
     "effectif": {
      "garnison": [
       {
        "id": "soldat",
        "nombre": 1000
       }
+     ],
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 14
+      }
      ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "officier",
+      "nom": "Erwin Blucher"
+     },
+     "guet": {
+      "id": "capitaine-du-guet",
+      "nom": "Andréa Pfeffer"
+     }
     }
    },
    {
@@ -82617,7 +82649,26 @@
     "region": {
      "id": "ubersreik"
     },
-    "presenceDuGuet": -1
+    "presenceDuGuet": -1,
+    "guet": {
+     "faction": {
+      "id": "guet-d-ubersreik"
+     },
+     "complet": 3
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 3
+      }
+     ]
+    },
+    "chefs": {
+     "guet": {
+      "id": "sergent-du-guet"
+     }
+    }
    },
    {
     "id": "artisans",
@@ -82705,7 +82756,26 @@
     "region": {
      "id": "ubersreik"
     },
-    "presenceDuGuet": 0
+    "presenceDuGuet": 0,
+    "guet": {
+     "faction": {
+      "id": "guet-d-ubersreik"
+     },
+     "complet": 4
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 4
+      }
+     ]
+    },
+    "chefs": {
+     "guet": {
+      "id": "sergent-du-guet"
+     }
+    }
    },
    {
     "id": "teubrucke",
@@ -82855,8 +82925,27 @@
      "id": "ubersreik"
     },
     "presenceDuGuet": 0,
+    "guet": {
+     "faction": {
+      "id": "guet-d-ubersreik"
+     },
+     "complet": 5
+    },
     "controle": {
      "id": "controle-des-cargaisons"
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 5
+      }
+     ]
+    },
+    "chefs": {
+     "guet": {
+      "id": "sergent-du-guet"
+     }
     }
    },
    {
@@ -82945,7 +83034,26 @@
     "region": {
      "id": "ubersreik"
     },
-    "presenceDuGuet": -1
+    "presenceDuGuet": -1,
+    "guet": {
+     "faction": {
+      "id": "guet-d-ubersreik"
+     },
+     "complet": 2
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 2
+      }
+     ]
+    },
+    "chefs": {
+     "guet": {
+      "id": "sergent-du-guet"
+     }
+    }
    },
    {
     "id": "dawihafen",
@@ -83006,7 +83114,26 @@
     "region": {
      "id": "ubersreik"
     },
-    "presenceDuGuet": 0
+    "presenceDuGuet": 0,
+    "guet": {
+     "faction": {
+      "id": "guet-d-ubersreik"
+     },
+     "complet": 3
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 3
+      }
+     ]
+    },
+    "chefs": {
+     "guet": {
+      "id": "sergent-du-guet"
+     }
+    }
    },
    {
     "id": "marktplatz",
@@ -83069,7 +83196,30 @@
       "kind": {
        "id": "taverne"
       },
-      "label": "Le Cochon qui Explose"
+      "label": "Le Cochon qui Explose",
+      "offres": [
+       {
+        "id": "se-renseigner",
+        "label": "Faire parler les habitués du bourgmestre",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "intriguer",
+          "acte": {
+           "id": "se-renseigner"
+          },
+          "objectif": "appui-du-bourgmestre"
+         }
+        },
+        "when": {
+         "kind": "intrigue",
+         "objectif": "appui-du-bourgmestre"
+        },
+        "refus": {
+         "texte": "Vous n’avez aucune affaire avec le bourgmestre."
+        }
+       }
+      ]
      },
      {
       "id": "hotel-de-ville",
@@ -83118,6 +83268,154 @@
          "echec": {
           "kind": "sequence",
           "etapes": []
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "parvis-de-l-hotel-de-ville",
+      "kind": {
+       "id": "place"
+      },
+      "label": "Le parvis de l’Hôtel de Ville",
+      "when": {
+       "kind": "flag",
+       "expr": "!appui_du_bourgmestre_joue"
+      },
+      "refus": {
+       "texte": "L’affaire du bourgmestre est close : plus personne ne vous attend sur le parvis."
+      },
+      "offres": [
+       {
+        "id": "appuyer-un-maitre-de-guilde",
+        "label": "Entendre un aspirant Maître de Guilde",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "setObjective",
+          "id": "appui-du-bourgmestre",
+          "titre": "L’appui du bourgmestre",
+          "desc": "Un aspirant Maître de Guilde paie 5 couronnes d’or si Ernst Maler, le bourgmestre, soutient sa candidature. Observez le bourgmestre, faites parler les habitués du Cochon qui Explose, puis plaidez sa cause sur le parvis.",
+          "quand": {
+           "kind": "intrigue",
+           "objectif": "appui-du-bourgmestre",
+           "adhesion": {
+            "id": "interet-passager"
+           }
+          },
+          "montantAuSolde": {
+           "brass": 1200
+          },
+          "auSolde": {
+           "kind": "sequence",
+           "etapes": [
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "sessionEnd"
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "setFlag",
+              "flag": "appui_du_bourgmestre_joue"
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "journal",
+              "desc": "Maler soutient votre candidat devant le Conseil : l’aspirant vous paie sur le parvis."
+             }
+            }
+           ]
+          },
+          "intrigue": {
+           "methode": {
+            "id": "intrigue"
+           },
+           "cible": {
+            "presetId": "ernst-maler"
+           },
+           "complexite": {
+            "id": "moderee"
+           },
+           "leviers": [
+            {
+             "id": "suit-la-mode"
+            },
+            {
+             "id": "sensible-a-la-flatterie"
+            },
+            {
+             "id": "avide",
+             "inverse": true
+            }
+           ],
+           "demasque": {
+            "kind": "sequence",
+            "etapes": [
+             {
+              "kind": "effet",
+              "effet": {
+               "type": "setFlag",
+               "flag": "appui_du_bourgmestre_joue"
+              }
+             },
+             {
+              "kind": "effet",
+              "effet": {
+               "type": "journal",
+               "desc": "Maler sait pour qui vous parlez : l’aspirant nie vous avoir engagés."
+              }
+             }
+            ]
+           }
+          }
+         }
+        }
+       },
+       {
+        "id": "observer",
+        "label": "Observer le bourgmestre au sortir du Conseil",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "intriguer",
+          "acte": {
+           "id": "observer"
+          },
+          "objectif": "appui-du-bourgmestre"
+         }
+        }
+       },
+       {
+        "id": "persuader",
+        "label": "Plaider la cause auprès du bourgmestre",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "intriguer",
+          "acte": {
+           "id": "persuader"
+          },
+          "objectif": "appui-du-bourgmestre"
+         }
+        }
+       },
+       {
+        "id": "sonder",
+        "label": "Lire la réponse du bourgmestre",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "intriguer",
+          "acte": {
+           "id": "sonder"
+          },
+          "objectif": "appui-du-bourgmestre"
          }
         }
        }
@@ -83174,7 +83472,26 @@
     "region": {
      "id": "ubersreik"
     },
-    "presenceDuGuet": 1
+    "presenceDuGuet": 1,
+    "guet": {
+     "faction": {
+      "id": "guet-d-ubersreik"
+     },
+     "complet": 6
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 10
+      }
+     ]
+    },
+    "chefs": {
+     "guet": {
+      "id": "sergent-du-guet"
+     }
+    }
    },
    {
     "id": "marchands",
@@ -83279,7 +83596,26 @@
     "region": {
      "id": "ubersreik"
     },
-    "presenceDuGuet": 1
+    "presenceDuGuet": 1,
+    "guet": {
+     "faction": {
+      "id": "guet-d-ubersreik"
+     },
+     "complet": 5
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 5
+      }
+     ]
+    },
+    "chefs": {
+     "guet": {
+      "id": "sergent-du-guet"
+     }
+    }
    },
    {
     "id": "morgenseite",
@@ -83362,7 +83698,26 @@
     "region": {
      "id": "ubersreik"
     },
-    "presenceDuGuet": 1
+    "presenceDuGuet": 1,
+    "guet": {
+     "faction": {
+      "id": "guet-d-ubersreik"
+     },
+     "complet": 5
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 5
+      }
+     ]
+    },
+    "chefs": {
+     "guet": {
+      "id": "sergent-du-guet"
+     }
+    }
    },
    {
     "id": "marche-aux-bestiaux",
@@ -83388,7 +83743,26 @@
     "region": {
      "id": "ubersreik"
     },
-    "presenceDuGuet": 1
+    "presenceDuGuet": 1,
+    "guet": {
+     "faction": {
+      "id": "guet-d-ubersreik"
+     },
+     "complet": 4
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 4
+      }
+     ]
+    },
+    "chefs": {
+     "guet": {
+      "id": "sergent-du-guet"
+     }
+    }
    },
    {
     "id": "champ-de-morr",
@@ -83414,7 +83788,26 @@
     "region": {
      "id": "ubersreik"
     },
-    "presenceDuGuet": 0
+    "presenceDuGuet": 0,
+    "guet": {
+     "faction": {
+      "id": "guet-d-ubersreik"
+     },
+     "complet": 2
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 2
+      }
+     ]
+    },
+    "chefs": {
+     "guet": {
+      "id": "sergent-du-guet"
+     }
+    }
    },
    {
     "id": "eperon-d-etain",
@@ -83440,7 +83833,26 @@
     "region": {
      "id": "ubersreik"
     },
-    "presenceDuGuet": 0
+    "presenceDuGuet": 0,
+    "guet": {
+     "faction": {
+      "id": "guet-d-ubersreik"
+     },
+     "complet": 2
+    },
+    "effectif": {
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 2
+      }
+     ]
+    },
+    "chefs": {
+     "guet": {
+      "id": "sergent-du-guet"
+     }
+    }
    },
    {
     "id": "wurfel",
@@ -83496,6 +83908,11 @@
        "nombre": 15
       }
      ]
+    },
+    "chefs": {
+     "milice": {
+      "id": "chef-de-la-garde-du-village"
+     }
     }
    },
    {
@@ -83543,6 +83960,11 @@
        "nombre": 10
       }
      ]
+    },
+    "chefs": {
+     "milice": {
+      "id": "chef-de-la-garde-du-village"
+     }
     }
    },
    {
@@ -83598,6 +84020,11 @@
        "nombre": 10
       }
      ]
+    },
+    "chefs": {
+     "milice": {
+      "id": "chef-de-la-garde-du-village"
+     }
     }
    },
    {
@@ -83663,6 +84090,11 @@
        "nombre": 20
       }
      ]
+    },
+    "chefs": {
+     "milice": {
+      "id": "chef-de-la-garde-du-village"
+     }
     }
    },
    {
@@ -83769,6 +84201,14 @@
        "nombre": 75
       }
      ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "sous-officier"
+     },
+     "milice": {
+      "id": "chef-de-la-garde-du-village"
+     }
     }
    },
    {
@@ -83934,6 +84374,11 @@
        "nombre": 15
       }
      ]
+    },
+    "chefs": {
+     "milice": {
+      "id": "chef-de-la-garde-du-village"
+     }
     }
    },
    {
@@ -84158,6 +84603,9 @@
      "id": "duche-de-roche-noire"
     },
     "presenceDuGuet": 0,
+    "guet": {
+     "complet": 15
+    },
     "prose": "Le graf Sigismund, qui dirigeait autrefois tout le duché d’Ubersreik, est dorénavant réfugié, considérablement diminué, dans le château de Neufaljung. Il est prompt à la colère et c’est un homme difficile à apprécier, mais il est réputé diriger de façon ferme et juste.",
     "adapteDe": {
      "book": "boite-d-initiation",
@@ -84170,7 +84618,21 @@
        "id": "soldat",
        "nombre": 1000
       }
+     ],
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 15
+      }
      ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "officier"
+     },
+     "guet": {
+      "id": "sergent-du-guet"
+     }
     }
    },
    {
@@ -84329,13 +84791,30 @@
      "id": "duche-de-karstadt"
     },
     "presenceDuGuet": 0,
+    "guet": {
+     "complet": 15
+    },
     "effectif": {
      "garnison": [
       {
        "id": "soldat",
        "nombre": 300
       }
+     ],
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 15
+      }
      ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "officier"
+     },
+     "guet": {
+      "id": "sergent-du-guet"
+     }
     }
    },
    {
@@ -84698,6 +85177,11 @@
        "nombre": 150
       }
      ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "officier"
+     }
     }
    },
    {
@@ -84949,6 +85433,9 @@
      "id": "duche-d-aschaffenberg"
     },
     "presenceDuGuet": 0,
+    "guet": {
+     "complet": 15
+    },
     "prose": "La richesse du duché provient en très grande partie des gisements de minerai pour le commerce, et de la rivière Teufel pour la pêche. De nombreux nautoniers (guides de rivières), exercent leur métier dans la ville d’Aschaffen, et aident les péniches à naviguer dans les eaux traîtresses jusqu’à Auerswald.",
     "adapteDe": {
      "book": "boite-d-initiation",
@@ -84961,7 +85448,21 @@
        "id": "soldat",
        "nombre": 150
       }
+     ],
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 15
+      }
      ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "officier"
+     },
+     "guet": {
+      "id": "sergent-du-guet"
+     }
     }
    },
    {
@@ -85221,6 +85722,9 @@
      "id": "baronnie-de-graustadt"
     },
     "presenceDuGuet": 0,
+    "guet": {
+     "complet": 15
+    },
     "prose": "La baronnie de Graustadt est également dirigée par les Jungfreud, mais se retrouve aujourd’hui isolée, car elle n’est plus reliée à Roche Noire par des terres leur appartenant. Pour compenser cette situation, Rudolf Trocheim, le plus fin stratège des Jungfreud, en a été nommé intendant et trois régiments lui ont été accordés pour défendre la province.",
     "adapteDe": {
      "book": "boite-d-initiation",
@@ -85233,7 +85737,21 @@
        "id": "soldat",
        "nombre": 1000
       }
+     ],
+     "guet": [
+      {
+       "id": "homme-du-guet",
+       "nombre": 15
+      }
      ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "officier"
+     },
+     "guet": {
+      "id": "sergent-du-guet"
+     }
     }
    },
    {
@@ -85448,6 +85966,11 @@
        "nombre": 200
       }
      ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "officier"
+     }
     }
    },
    {
@@ -85617,6 +86140,11 @@
        "nombre": 150
       }
      ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "officier"
+     }
     }
    },
    {
@@ -85854,6 +86382,11 @@
        "nombre": 400
       }
      ]
+    },
+    "chefs": {
+     "garnison": {
+      "id": "officier"
+     }
     }
    }
   ],

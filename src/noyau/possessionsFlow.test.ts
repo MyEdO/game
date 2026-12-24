@@ -32,6 +32,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import { creerFabriqueDIds } from './idsDuMonde';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 const initial = etatInitialDuJeu();
@@ -41,6 +42,7 @@ function makeHarness(party: Combatant[], possessions: Possession[] = []): { get:
   let state = {
     party,
     possessions,
+    catalogue: catalogueDuProcessus(),
     compagnieDuGroupe: initial.compagnieDuGroupe, detenus: initial.detenus,
     ...avecLaPosition(initial, { lieu: lieuDeTest('lieu-1') }),
     flags: {},
@@ -247,6 +249,14 @@ describe('possessionsFlow — succession à la sortie de groupe (#615 §6/§19 d
     expect(get().possessions.find((p) => p.uid === uidA)?.ownerId).toBe('h2');
     expect(get().possessions.find((p) => p.uid === uidB)?.ownerId).toBe('h2');
     expect(get().party.map((h) => h.id)).toEqual(['h2']);
+  });
+
+  it('le demigriffon dressé hérité garde son dompteur ; sauvage, comme la mule, il n’en a pas (AA 09 l.157)', () => {
+    const { get, set } = makeHarness([makeHero('h1'), makeHero('h2'), makeHero('h3')]);
+    for (const id of ['demigriffon-adulte', 'demigriffon', 'mule']) ajouterLaPossession(get, set, { ...mule('h1'), ref: { id } });
+    renvoyerLeHeros(get, set, 'h1');
+    renvoyerLeHeros(get, set, 'h2');
+    expect(get().possessions.map((p) => [p.ownerId, p.nature === 'bete' && p.dompteurId])).toEqual([['h3', 'h1'], ['h3', undefined], ['h3', undefined]]);
   });
 
   it('renvoyerLeHeros transfère la Bourse du partant au doyen — jamais perdue', () => {

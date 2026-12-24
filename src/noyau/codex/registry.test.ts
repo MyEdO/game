@@ -274,8 +274,8 @@ describe('Codex registry — statbloc bestiaire compact', () => {
 });
 
 describe('Codex registry — Bataille de masse (ADE II 8, #148)', () => {
-  it('les quatre tables de bataille et les fiches d’engin sont éditables au Codex', () => {
-    const keys = ['massBattlePowerEstimate', 'massBattleMightModifiers', 'massBattleStructures', 'massBattleHazards', 'siegeEngines'];
+  it('les cinq tables de bataille et les fiches d’engin sont éditables au Codex', () => {
+    const keys = ['massBattlePowerEstimate', 'massBattleMightModifiers', 'massBattleStructures', 'massBattleHazards', 'massBattleTravaux', 'siegeEngines'];
     for (const key of keys) {
       const cat = categoryByKey(key);
       expect(cat, key).toBeTruthy();

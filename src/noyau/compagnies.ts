@@ -6,9 +6,9 @@
 import type { Combatant } from '../engine/types';
 import type { Designe, RaisonDuRefus } from '../engine/journal';
 import type { Possession } from '../engine/possession';
-import type { Compagnie, Jeu, MembreDeLaReserve, PorteurDObjectif } from './etat';
+import type { Compagnie, Jeu, MembreDeLaReserve, Objective, PorteurDObjectif } from './etat';
 import type { IdDeCompagnie, IdDeHerosPlace } from './designations';
-import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
+import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -179,6 +179,22 @@ export function refusAutreLieu(s: Pick<Jeu, 'compagnies'>, de: IdDeCompagnie, ve
 export const avecLaCompagnie = (compagnies: readonly Compagnie[], id: IdDeCompagnie, changer: (c: Compagnie) => Compagnie): Compagnie[] =>
   compagnies.map((c) => (c.id === id ? changer(c) : c));
 
+/** Les équipes du repaire `ref` (`Compagnie.pilotage.equipe`) qui ont un homme vivant et libre, dans l'ordre des compagnies. PUR. */
+export const equipesDe = (s: Pick<Jeu, 'compagnies'>, ref: RefDeLieu): Compagnie[] =>
+  s.compagnies.filter(({ pilotage, reserve }) => pilotage?.equipe && cleDuNoeud(pilotage.equipe) === cleDuNoeud(ref) && reserve.some((m) => !m.heros.dead));
+
+/** Le nombre d'hommes vivants du poste `poste` du repaire `ref` que tiennent ses équipes. PUR. */
+export const enEquipe = (s: Pick<Jeu, 'compagnies'>, ref: RefDeLieu, poste: string): number =>
+  equipesDe(s, ref).filter((c) => c.pilotage?.equipe?.poste === poste).reduce((n, c) => n + c.reserve.filter((m) => !m.heros.dead).length, 0);
+
+/** Le nombre d'hommes du poste `poste` du repaire `ref` qu'une geôle rendra à leur équipe : un terme ou une amende les en
+ *  sort (`Detenu`). PUR. DSLF 090 */
+export const enGeole = (s: Pick<Jeu, 'compagnies' | 'detenus'>, ref: RefDeLieu, poste: string): number =>
+  s.detenus.filter(({ heros, compagnie, terme, amende }) => {
+    const equipe = compagnieParId(s, compagnie)?.pilotage?.equipe;
+    return equipe?.poste === poste && cleDuNoeud(equipe) === cleDuNoeud(ref) && !heros.dead && (terme !== undefined || amende !== undefined);
+  }).length;
+
 /** Les compagnies de `compagnies`, la réserve de `id` passée par `changer`. */
 export const avecLaReserve = (compagnies: readonly Compagnie[], id: IdDeCompagnie, changer: (reserve: readonly MembreDeLaReserve[]) => readonly MembreDeLaReserve[]): Compagnie[] =>
   avecLaCompagnie(compagnies, id, (c) => ({ ...c, reserve: changer(c.reserve) }));
@@ -310,6 +326,10 @@ export function porteurDuFlow(s: EtatDesCompagniesEtPlaces, porteurId: string | 
   const compagnie = place && compagnieDeLaPlace(s, place);
   return compagnie === undefined || compagnie === s.compagnieDuGroupe ? undefined : { compagnie };
 }
+
+/** La compagnie qui porte l'objectif `o`, celle du groupe pour la partie. */
+export const compagnieDeLObjectif = (s: Pick<Jeu, 'compagnieDuGroupe'>, o: Pick<Objective, 'porteur'>): IdDeCompagnie =>
+  (o.porteur && 'compagnie' in o.porteur ? o.porteur.compagnie : s.compagnieDuGroupe);
 
 /** La compagnie avec laquelle voyage la possession `p` qui suit son propriétaire (`avec-son-proprietaire`) : celle de la
  *  place de son propriétaire (`placeDuHeros`), `undefined` s'il n'en a pas. MyEdO/game#5474 */

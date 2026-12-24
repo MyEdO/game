@@ -41,13 +41,14 @@ import {
   ditParLAppel,
 } from './banc.testkit';
 import { entreeDeFait, faitDePossession, objetPossede } from '../engine/faits';
-import { avanceEtapeCascade, draineCascade, inexplique, soutienDe } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade, inexplique, poseSurDeNonTombe, soutienDe, tomberLesDes } from './cascade.testkit';
 import type { Combatant } from '../engine/types';
 import { refusDeDecisionDeGroupe } from './netOwnership';
 import { t } from '../i18n';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { validerLeLotDeDes } from './cargaison.testkit';
 
 const catalogueDuChantier = catalogueDuBanc();
 const COGUE = entreeDe('vehicles', 'cogue', catalogueDuChantier)!;
@@ -327,14 +328,14 @@ describe('#1652 — la pose d’une Amélioration fait passer sa durée (MDG 12 
   afterEach(() => vi.restoreAllMocks());
   const riche = { gold: 100000, silver: 0, brass: 0 };
 
-  /** Pose `traitId` sur un navire `vehicleId` à quai, d100 imposés `des` ; rend le devis et les jours passés. */
-  function poser(vehicleId: string, traitId: string, ...des: number[]) {
+  /** Pose `traitId` sur un navire `vehicleId` à quai, le dé des travaux tombé sur `face` ; rend le devis et les jours passés. */
+  function poser(vehicleId: string, traitId: string, face = 1) {
     const partie = aQuai(navire({ vehicleId }), riche, 'local', auPort(PORT_A_CHANTIER));
     try {
       const devis = devisDAmelioration(partie.etat().vessel, traitId, 1, partie.etat().party, null, PORT_A_CHANTIER, partie.etat().catalogue);
-      imposerLesD100(...des);
       const avant = partie.etat().gameTime;
       partie.envoyer({ type: 'installerLAmelioration', args: [traitId, 1] });
+      tomberLesDes(partie.etat, poseSurDeNonTombe(face));
       expect(partie.etat().vessel!.upgrades?.map((u) => u.id)).toEqual([traitId]);
       return { duree: devis.duree, jours: (partie.etat().gameTime - avant) / MINUTES_PER_DAY };
     } finally {
@@ -351,8 +352,8 @@ describe('#1652 — la pose d’une Amélioration fait passer sa durée (MDG 12 
 
   it('Amélioration sans durée au livre (Ancre) : 1d10 jours, maison (`reparation.joursDePose`)', () => {
     expect(entreeDe('navalTraits', 'ancre', catalogueDuChantier)!.install!.jours).toBeUndefined();
-    expect(poser('cogue', 'ancre', 40)).toEqual({ duree: reparationMaritime(catalogueDuBanc()).joursDePose, jours: 4 });
-    expect(poser('cogue', 'ancre', 90).jours).toBe(9);
+    expect(poser('cogue', 'ancre', 4)).toEqual({ duree: reparationMaritime(catalogueDuBanc()).joursDePose, jours: 4 });
+    expect(poser('cogue', 'ancre', 9).jours).toBe(9);
   });
 });
 
@@ -431,7 +432,7 @@ describe('#4214 — un geste à quai porte sur le navire à quai au lieu du grou
       const avant = partie.etat().vessel;
       partie.envoyer({ type, args: [...args] } as never);
       expect(partie.etat().refus).toBeNull();
-      if (type === 'ouvrirLePort') expect(partie.etat().port?.placeId).toBe('D');
+      if (type === 'ouvrirLePort') { validerLeLotDeDes(partie.etat); expect(partie.etat().port?.placeId).toBe('D'); }
       else if (type === 'reparerLeNavire') expect(partie.etat().pendingCascade?.participants[0].kind).toBe('mer-reparation-au-port');
       else expect(partie.etat().vessel).not.toEqual(avant);
     } finally {

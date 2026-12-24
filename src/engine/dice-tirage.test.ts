@@ -1,21 +1,21 @@
 import { describe, it, expect } from 'vitest';
 import { formatEffetSigne, rollDice, tirer, totalSigne } from './dice';
-import { aucunDe, deMax, deMin, deSelonLaPlage, desEnSuite } from './dice.testkit';
+import { auxDes, aucunDe, deMax, deMin, deSelonLaPlage, desEnSuite } from './dice.testkit';
 
 describe('tirer — la valeur d’une quantité tirée (#1652)', () => {
   it('un nombre se rend tel quel, sans aucun dé', () => {
-    expect(tirer(15, aucunDe)).toBe(15);
+    expect(tirer(15, auxDes(aucunDe))).toBe(15);
   });
   it('un tirage roule son `DiceSpec`, `plus` compris', () => {
-    expect(tirer({ dice: { n: 1, sides: 10, plus: 20 } }, deMin)).toBe(21);
-    expect(tirer({ dice: { n: 1, sides: 10, plus: 20 } }, deMax)).toBe(30);
-    expect(tirer({ dice: { n: 1, sides: 10, plus: -4 } }, deMin)).toBe(-3);
-    expect(tirer({ dice: { n: 1, sides: 100 } }, deMax)).toBe(100);
+    expect(tirer({ dice: { n: 1, sides: 10, plus: 20 } }, auxDes(deMin))).toBe(21);
+    expect(tirer({ dice: { n: 1, sides: 10, plus: 20 } }, auxDes(deMax))).toBe(30);
+    expect(tirer({ dice: { n: 1, sides: 10, plus: -4 } }, auxDes(deMin))).toBe(-3);
+    expect(tirer({ dice: { n: 1, sides: 100 } }, auxDes(deMax))).toBe(100);
   });
   it('un tirage NdM consomme exactement N dés à M faces', () => {
     const faces: [number, number][] = [];
     const rng = deSelonLaPlage((min, max) => { faces.push([min, max]); return max; });
-    expect(tirer({ dice: { n: 2, sides: 10 } }, rng)).toBe(20);
+    expect(tirer({ dice: { n: 2, sides: 10 } }, auxDes(rng))).toBe(20);
     expect(faces).toEqual([[1, 10], [1, 10]]);
   });
 });

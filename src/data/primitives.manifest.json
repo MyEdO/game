@@ -153,15 +153,6 @@
     "verrou": "table-lookup-guard.test.ts"
   },
   {
-    "id": "tirerLaTable",
-    "type": "primitives.manifest",
-    "label": "tirerLaTable",
-    "fichier": "src/engine/ops.ts",
-    "concept": "développement d'une op `rollTable` en rangées tirées (ops + dé `rolled`), sans rien appliquer : table en ligne ou `table: { id }`, `mod`, `addNegativeSL` sur le `sl` du contexte, `extraRollsPerStep` borné aux pas de Surincantation ; un jet par rangée rendue, à la demande",
-    "perimetre": "`applyOps` (rangée appliquée à la cible), `appliquerAuNavire` (rangées remises en file du navire), tout appelant sans fiche qui tire une table d'ops",
-    "verrou": "src/engine/tirer-la-table.test.ts"
-  },
-  {
     "id": "exposerALaMaladie",
     "type": "primitives.manifest",
     "label": "exposerALaMaladie",
@@ -365,7 +356,7 @@
     "label": "pointVise/cibleDegagee/CibleVisee",
     "fichier": "src/noyau/monde/lineOfSight.ts",
     "concept": "le point (case et hauteur) qu'un combattant vise sur une cible, seule visée de toute Ligne de Vue de combat, distance de tir et site qui vise une cible : la `pos` d'une créature ; pour une cible dont la `pos` n'est qu'une ancre de la scène (`ancreDeLaScene`), la face exposée d'une structure (`structureAimCell`) ou, pour un navire sur ses ponts, la case du pont le plus haut de son empreinte la plus proche que la Ligne de Vue dégage ; `cibleDegagee` tranche la Ligne de Vue vers ce point (#4106)",
-    "perimetre": "attaque à distance et couvert (`attackEnv`, `combatFlow.ts`), Ligne de Vue d'un sort vers sa cible (`castTargetSightBlocked`), tir réflexe, Tir rapide du joueur (`declencherLeTirPreventif`, `combatSlice.ts`), survol des cibles hors de vue d'un sort (`castOutOfSightTargetIds`), cibles d'un sort de zone (`spellSightBlocked`), contre-sort (`counterspellCandidates`), IA (`ai.ts`), combattants vus d'un porteur (`porteurs.ts`), hauteur visée de la distance de combat (`footprint.ts`)",
+    "perimetre": "attaque à distance et couvert (`attackEnv`, `combatFlow.ts`), Ligne de Vue d'un sort vers sa cible (`castTargetSightBlocked`), tir réflexe, Tir rapide du joueur (`declencherLeTirPreventif`, `combatSlice.ts`), survol des cibles hors de vue d'un sort (`castOutOfSightTargetIds`), cibles d'un sort de zone (`spellSightBlocked`), contre-sort (`counterspellCandidates`), IA (`ai.ts`), combattants vus d'un porteur (`porteurs.ts`), hauteur visée de la distance de combat (`distanceDeCombat`)",
     "verrou": "src/noyau/scenarios/visee-de-la-coque.hors-store.test.ts"
   },
   {
@@ -625,7 +616,7 @@
     "type": "primitives.manifest",
     "label": "traitsDuPorteur/resoudreTrait",
     "fichier": "src/engine/statEntry.ts",
-    "concept": "la SEULE entrée d'un Trait posé (`TraitPose`, forme authorée inférée de `traitInstanceSchema`) vers l'instance de jeu (`TraitInstance`) : `traitsDuPorteur` prend chaque fourchette (`plage`) au rappel reçu (`tirerLaFourchette`, ou le refus d'`assemblerLeHeros`), puis résout ; son Indice formulé se lit sur le référent du porteur (`PorteurDeTraits` : le profil au statbloc, le lanceur à l'octroi par `traitsOctroyes`, `engine/traitOctroye.ts`, qui tire aussi la Cible), et les Traits qu'il confère (`confere`) se résolvent avec lui ; `resoudreTrait` ne prend qu'une pose tirée (`PoseTiree`, au type) ; la provenance de livre (`source`, `alsoIn`, `maison`) reste à la donnée, `src` dit qui a accordé l'instance",
+    "concept": "la SEULE entrée d'un Trait posé (`TraitPose`, forme authorée inférée de `traitInstanceSchema`) vers l'instance de jeu (`TraitInstance`) : `traitsDuPorteur` prend chaque fourchette (`plage`) au rappel reçu (`tirerLaFourchette`, ou le refus d'`assemblerLeHeros`), puis résout, et `traitsSansTirage` résout sans dé la pose qu'une op, un passif, une mutation ou une structure accorde, sa fourchette refusée ; son Indice formulé se lit sur le référent du porteur (`PorteurDeTraits` : le profil au statbloc, le lanceur à l'octroi par `traitsOctroyes`, `engine/traitOctroye.ts`), et les Traits qu'il confère (`confere`) se résolvent avec lui ; `resoudreTrait` ne prend qu'une pose tirée (`PoseTiree`, au type) ; la provenance de livre (`source`, `alsoIn`, `maison`) reste à la donnée, `src` dit qui a accordé l'instance",
     "perimetre": "`traitsDuPorteur` : spawn d'une créature ou d'un statbloc (Traits, optionnels), invocation (`summon.addTraits`), rendu d'exploration d'une entité, Trait racial à la création de héros, Structure, et par `traitsOctroyes` les ops `grantTrait` (dont la Forme bestiale, `polymorph.ts`) et `domeWard`, et le passif `grantTrait` d'une mutation ; `resoudreTrait`, sur une pose littérale : Traits appris d'un statbloc, outil de développement",
     "verrou": "src/engine/statEntry.test.ts"
   },
@@ -698,7 +689,7 @@
     "label": "trappingsEnVente/bandesDe",
     "fichier": "src/data/schemas/catalogue/objets.ts",
     "concept": "vue des trappings OFFERTS au joueur : les instanciables ouverts par leur règle optionnelle (`gatedByRule`), moins les pièces d'armure qu'une armure d'une pièce remplace (`bandesDe`, sa règle active, armures de monture exclues)",
-    "perimetre": "fabrication (`craftCatalog`), commande (`orderCatalog`), stock marchand (`computeFreshStockLines`) ; `bandesDe` : cases de carrière (`casesDeCarriere.ts`), plan d'un niveau (`planDuNiveau.ts`), conversion des possessions (`armuresSousLesRegles`, `src/engine/items.ts`)",
+    "perimetre": "fabrication (`craftCatalog`), commande (`orderCatalog`), stock marchand (`tirerLeReassort`) ; `bandesDe` : cases de carrière (`casesDeCarriere.ts`), plan d'un niveau (`planDuNiveau.ts`), conversion des possessions (`armuresSousLesRegles`, `src/engine/items.ts`)",
     "verrou": "src/data/armure-regles-rapides.test.ts"
   },
   {
@@ -1555,6 +1546,15 @@
     "concept": "la Cible d’un Trait psy acquis envers une Cible, retenue par le porteur surfacé à l’étape `cibleAcquise` (`combat/triggeredTest.ts`) quand plusieurs s’offrent ou sans Cible par défaut, sinon la Cible par défaut posée d’office (`acquerirLeTrait`) ; le Trait d’un Trauma choisi à l’étape `traitDeTraumatisme`, sans défaut, avant sa Cible (`ouvrirLeTrauma`) ; seul poseur d’un Trait acquis envers une Cible et du fait `effet` de son octroi (`poserLeTraitAcquis`, par `grantPsychTrait`) ; seul point d’écriture d’une Terreur subie, par un combattant qui suit les règles de Personnage (`subirLaTerreur`, `followsCharacterRules`)",
     "perimetre": "Animosité sur un Destin dépensé (`combatSlice.ts`), Trauma sur une Ambition anéantie (Effet `ambitionLost`, `combatEffects.ts`), Phobie du noir sur une Terreur ratée (`combatFlow.ts`, `combat/turnHooks.ts`, `encounterPsychFlow.ts`, sa cause parmi les sources de la scène)",
     "verrou": "src/noyau/psych-acquisition.hors-store.test.ts"
+  },
+  {
+    "id": "accueilDuGroupe",
+    "type": "primitives.manifest",
+    "label": "accueilDuGroupe/visiteursEnVue/haisDuPnj/refusDInteragir/haisDeLInterlocuteur",
+    "fichier": "src/noyau/accueil.ts",
+    "concept": "l’accueil du groupe dans l’établissement à Échelon de sa scène : ses visiteurs, leur étiquette manquante, leurs identités d’emprunt et la table d’accueil du lieu (`accueilDuGroupe`), que la fiche d’un personnage de la scène reçoit en Traits dérivés à chaque lecture (`poserLAccueil`, `monde/accueil.ts`) ; le même accueil lu avant d’entrer, par établissement du lieu du groupe (`visiteursEnVue`) ; les héros que ce personnage refuse (`haisDuPnj`), le refus de parler ou de commercer quand il les refuse tous (`refusDInteragir`), et ceux qu’un Test du dialogue écarte (`haisDeLInterlocuteur`)",
+    "perimetre": "la fiche du PNJ de scène (`monde/sceneNpc.ts`), le Calme des gens à l’entrée (`encounterPsychFlow.ts`), la fiche du lieu (`lieuEnVue.ts`, `hotes/texte/vue.ts`), les Tests du dialogue (`combatEffects.ts`), la boutique et son Marchandage (`merchantFlow.ts`), les offres d’un personnage (`interactionsDExploration.ts`)",
+    "verrou": "src/noyau/accueil.hors-store.test.ts"
   },
   {
     "id": "schemaFieldConsumers",

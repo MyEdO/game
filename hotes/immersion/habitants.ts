@@ -6,7 +6,7 @@ import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import {
   carreDeLaDistanceAuSegment, entreeDe, estFormeDeTete, formesDeTeteSchema, horaireDeVilleActif, lireCoiffureEtPieces, lireLesHorairesDeVille,
-  pieceRacine, porteesDeCoiffureEtPieces, RAYON_DE_L_OEIL_M, type Catalogue, type CoiffureEtPieces, type FormesDeTete, type HoraireDeVille,
+  pieceRacine, porteesDeCoiffureEtPieces, RAYON_DE_L_OEIL_M, type Catalogue, type CoiffureEtPieces, type EmploiEnArmes, type FormesDeTete, type HoraireDeVille,
   type Palette, type Portee,
 } from '../../src/noyau/index';
 import { estObjet } from '../../src/lib/objet.mjs';
@@ -28,6 +28,7 @@ interface Habitant extends CoiffureEtPieces {
   largeurRelative?: number;
   horaires: unknown;
   service?: string;
+  emploi?: EmploiEnArmes;
   repliques: string[];
 }
 interface Modele {
@@ -43,6 +44,9 @@ export type ServiceDeVisite = (lieu: string, service: string) =>
   | { refus: string }
   | { offres: { id: string; libelle: string; refus: string | null; prendre: () => void }[] };
 
+/** Le `rang`-ième habitant en armes d'un poste y est-il encore (`tientSonPoste`). MyEdO/game#7672 */
+export type PresenceAuPoste = (emploi: EmploiEnArmes, rang: number) => boolean;
+
 interface Options {
   cat: Catalogue;
   adresses: readonly AdresseDeVille[];
@@ -57,8 +61,11 @@ interface Options {
   vueDegagee: (de: Point, vers: Point, hauteurM: number) => boolean;
   arriveeLibre?: (x: number, z: number) => Point;
   sol: (x: number, z: number) => number;
+  /** L'altitude (m) où ce sol se dessine. */
+  altitude: (x: number, z: number) => number;
   suspendre: (pause: boolean) => void;
   service?: ServiceDeVisite;
+  auPoste?: PresenceAuPoste;
 }
 
 const ECART_PIETONS_M = 2 * RAYON_DE_L_OEIL_M;
@@ -391,8 +398,15 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
     }
   }
   const modeles = new Map(catalogue.modeles.map((m) => [m.id, m]));
-  const { libre, passe, sol, origine, cat } = options;
+  const { libre, passe, sol, altitude, origine, cat } = options;
   const preparer = preparerLesArrets(options);
+  const comptes = new Map<string, number>();
+  const rangAuPoste = ({ emploi }: Habitant) => {
+    if (!emploi || emploi.chef) return 0;
+    const cle = `${emploi.lieu}/${emploi.poste}`, rang = comptes.get(cle) ?? 0;
+    comptes.set(cle, rang + 1);
+    return rang;
+  };
   const voisins = population.map((fiche, i) => {
     const { palette, coiffure, pieces, variantesPieces } = fiche;
     const choix = lireCoiffureEtPieces({ coiffure, pieces, variantesPieces }, cat);
@@ -427,7 +441,7 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
     }
     const horaires = lireLesHorairesDeVille(fiche.id, fiche.horaires, adresses);
     return {
-      fiche, modele, portees, horaires, i, arrets: preparer(i, horaires),
+      fiche, modele, portees, horaires, i, rang: rangAuPoste(fiche), arrets: preparer(i, horaires),
       horaire: undefined as HoraireDeVille | undefined,
       adresse: undefined as AdresseDeVille | undefined,
       etapes: [] as (Point & { cap: number })[],
@@ -594,7 +608,8 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
   function actualiserLesHoraires(minute: number, dt: number, oeil: Point, portee: number) {
     let prochain: Voisin | undefined, prioritaire = false;
     for (const v of voisins) {
-      const horaire = horaireDeVilleActif(v.horaires, minute);
+      const { emploi } = v.fiche;
+      const horaire = emploi && options.auPoste?.(emploi, v.rang) === false ? undefined : horaireDeVilleActif(v.horaires, minute);
       if (v.horaire !== horaire) {
         if (v.horaire) v.attente = 0;
         v.horaire = horaire;
@@ -710,7 +725,7 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
       corps.visible = true;
       modifier = true;
       corps.rotation.y = v.orientation;
-      corps.position.set(position.x - origine.x, sol(position.x, position.z), position.z - origine.z);
+      corps.position.set(position.x - origine.x, sol(position.x, position.z) + altitude(position.x, position.z), position.z - origine.z);
       if (aPortee && etapes.length) {
         const hauteurBusteM = (fiche.hauteur ?? v.modele.hauteur) * 0.77;
         buste.copy(corps.position);
@@ -754,7 +769,7 @@ export async function installerLesHabitants(racine: HTMLElement, camera: Perspec
   function passageLibre(de: { x: number; y: number }, vers: { x: number; y: number }, solM: number) {
     const r2 = ECART_PIETONS_M ** 2;
     for (const v of voisins) {
-      if (!v.place || !v.horaire || !v.acteur?.corps.visible || Math.abs(v.acteur.corps.position.y - solM) >= 1.3) continue;
+      if (!v.place || !v.horaire || !v.acteur?.corps.visible || Math.abs(sol(v.position.x, v.position.z) - solM) >= 1.3) continue;
       const { x, z } = v.position;
       const depart2 = (de.x - x) ** 2 + (de.y - z) ** 2;
       if (carreDeLaDistanceAuSegment({ x, y: z }, de, vers) < Math.min(r2, depart2)) return false;

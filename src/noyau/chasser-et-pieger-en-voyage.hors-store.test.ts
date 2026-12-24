@@ -241,7 +241,7 @@ describe('le Talent dont la ligne « Tests » nomme la chasse ajoute son niveau 
     expect(drDuPoste()).toBe(0);
   });
 
-  it('un effet qui donne des DR à la Compétence compte aussi (`drDeReussiteDuTest`)', () => {
+  it('un effet qui donne des DR à la Compétence compte aussi (`drDuPorteur`)', () => {
     composer();
     poserAu('lande', 'lande', { ...heros([ARC], { activityId: 'chasse' }), activeEffects: [{ label: 'Pisteur', bonus: 0, duration: { scale: 'adventure' }, drBonus: [{ skill: { id: 'survie-en-exterieur' }, bonus: 1 }] }] as never });
     partir();

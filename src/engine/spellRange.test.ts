@@ -16,6 +16,7 @@ describe('spellRangeFormat — affichage DÉRIVÉ de la Portée et de la Cible',
   const targets: [SpellTarget, string][] = [
     [{ kind: 'self' }, 'Vous'],
     [{ kind: 'count', n: 1 }, '1 cible'],
+    [{ kind: 'count', n: 1, maximum: true }, '1 cible (maximum)'],
     [{ kind: 'count', n: 3 }, '3 cibles'],
     [{ kind: 'area', span: 'diameter', meters: 8 }, 'ZdE diamètre 8 mètres'],
     [{ kind: 'area', span: 'radius', meters: { bonusOf: 'sociabilite' } }, 'ZdE rayon (Bonus de Sociabilité) mètres'],

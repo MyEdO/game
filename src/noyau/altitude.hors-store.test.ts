@@ -12,7 +12,6 @@ import { poserLEtat } from '../engine/conditions';
 import type { Combatant, Weapon } from '../engine/types';
 import { vehicleCombatant } from '../engine/vehicle';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
-import { battleRng } from './battleRng';
 import { areaTargets, resolveWeaponArea } from './combatArea';
 import { donnerUnTourNeuf, heroDuDuel, MELEE } from './combatDeTest.testkit';
 import { applyEffects } from './combatEffects';
@@ -119,7 +118,7 @@ describe('la portée d’une cible en vol', () => {
       const avant = lu('q').wounds.current;
       const weapon = { ...ARC, qualities: [{ id: 'tir-de-zone', value: 2 }] } as Weapon;
       const seul = () => () => [lu('q')];
-      resolveWeaponArea(banc.getState, banc.setState, { attacker: hero, primaryTarget: lu('p'), weapon, damage: 9, jet: { roll: 31, critical: false }, location: 'corps', distanceTiles: 15 }, seul, battleRng());
+      resolveWeaponArea(banc.getState, banc.setState, { attacker: hero, primaryTarget: lu('p'), weapon, damage: 9, jet: { roll: 31, critical: false }, location: 'corps', distanceTiles: 15 }, seul);
       return avant - lu('q').wounds.current;
     };
     const auSol = perte();

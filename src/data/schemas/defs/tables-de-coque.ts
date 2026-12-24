@@ -2,7 +2,7 @@
  *  MDG 13 l.571-584, l.656-668, l.678-688 ; MSRC 07 l.48-74 ; EER 014 l.49-62. */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { executeesDe } from '../grammaire/mecanique';
+import { executeesDe, refuserLesDes } from '../grammaire/mecanique';
 import { ecartsDeCouverture, enumNomme } from '../grammaire/valeurs';
 import { affinerAvecCatalogues, ref } from '../grammaire/ref';
 import { entreeDe } from '../catalogue/catalogue';
@@ -42,7 +42,8 @@ const doc = document(
   {
     exiges: ['source'],
     affinerEntree: (entree) => affinerAvecCatalogues(entree.superRefine((v, ctx) => {
-      const { id, tirage, parDefaut } = v as { id: string; tirage?: z.output<typeof tirageDeCoqueSchema>; parDefaut?: { id: string } };
+      const { id, tirage, parDefaut, shrapnelHit } = v as { id: string; tirage?: z.output<typeof tirageDeCoqueSchema>; parDefaut?: { id: string }; shrapnelHit?: unknown[] };
+      refuserLesDes(shrapnelHit, ctx, 'shrapnelHit');
       if (!tirage) return;
       if (!parDefaut) ctx.addIssue({ code: 'custom', path: ['parDefaut'], message: `${id} : un tirage sans localisation par défaut` });
       const ecarts = ecartsDeCouverture<{ min: number; max: number }>(tirage.entries, 1, 100, (r) => `la rangée ${r.min}-${r.max}`);

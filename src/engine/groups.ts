@@ -21,7 +21,7 @@ import { maladieDeclaree, type Disease } from './disease';
 import { effectiveTalents } from './talentEffects';
 
 /** Groupe de tout porteur d'une mutation (`groups.json`). EDOC 12 l.56, l.181. */
-const GROUPE_DES_MUTANTS = 'mutants';
+export const GROUPE_DES_MUTANTS = 'mutants';
 
 /** Groupe de tout combattant monté (`Combatant.mountId`, `groups.json`). AA 04 l.204 ; Q13 A, #3045 */
 const GROUPE_DE_LA_CAVALERIE = 'cavalerie';
@@ -58,7 +58,7 @@ export interface PorteurDeGroupes {
   talents?: readonly { talentId: string; spec?: string }[];
   conditions?: readonly Pick<ConditionInstance, 'id'>[];
   diseases?: readonly Disease[];
-  mutations?: readonly unknown[];
+  mutations?: readonly { readonly id?: string; readonly horsCompte?: true }[];
   mountId?: string;
   activeEffects?: readonly ActiveEffect[];
 }
@@ -128,7 +128,7 @@ export function groupesDe(c: PorteurDeGroupes, cat: Catalogue = catalogueDuProce
   }
   for (const e of c.conditions ?? []) pushAll(entreeDe('etats', e.id, cat)?.grantGroups);
   if (c.diseases?.some(maladieDeclaree)) pushAll([GROUPE_DES_MALADES]);
-  if (c.mutations?.length) pushAll([GROUPE_DES_MUTANTS]);
+  if (c.mutations?.some((m) => !m.horsCompte)) pushAll([GROUPE_DES_MUTANTS]); // HEPG 19 l.27
   if (c.mountId) pushAll([GROUPE_DE_LA_CAVALERIE]);
   return out;
 }

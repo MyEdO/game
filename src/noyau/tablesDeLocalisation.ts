@@ -3,6 +3,7 @@ import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { coteDeCoqueSchema } from '../data/schemas/grammaire/localisation';
 import type { z } from 'zod';
 import { locationLabel, type ShipRig } from '../engine/combat';
+import { formeDeLocalisation } from '../engine/localisationDuCoup';
 import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
 import { LOCALISATIONS_DE_COUP } from '../engine/localisations';
 import type { BodyShape, HitLocation } from '../engine/types';
@@ -75,9 +76,9 @@ export const tablesDeLocalisationDeNavire = memoParIdentite((cat: Catalogue) => 
   return tables;
 });
 
-/** La table de Localisation de la forme `forme`, celle de l'humanoïde à défaut, comme `hitLocationByShape`. LDB 76 l.25 */
+/** La table de Localisation d'un corps de forme `forme` (`formeDeLocalisation`). LDB 76 l.25 */
 export const tableDeLocalisation = (forme: BodyShape, cat: Catalogue): string =>
-  `localisation-${cat['localisation.json']?.shapes[forme] ? forme : 'humanoide'}`;
+  `localisation-${formeDeLocalisation(forme, cat)}`;
 
 /** La Localisation de la rangée tirée `id`. */
 export const localisationTiree = (id: string | undefined): HitLocation =>

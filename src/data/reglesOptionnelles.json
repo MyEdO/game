@@ -675,16 +675,16 @@
   {
     "id": "couvert-silhouette-seuil",
     "type": "reglesOptionnelles",
-    "label": "Seuil du couvert sans cases",
+    "label": "Seuil du couvert par la silhouette",
     "ref": "LDB 14 l.72-86",
-    "maison": "Le livre dit derrière quoi l’on est à couvert (LDB 14 l.72-86) sans dire quelle part du corps doit être cachée. Sur une carte sans cases, le regard vise neuf points de la silhouette ; par défaut, la cible est à couvert quand au moins 5 d’entre eux sont cachés, la moitié du corps.",
+    "maison": "Le livre dit derrière quoi l’on est à couvert (LDB 14 l.72-86) sans dire quelle part du corps doit être cachée. Le regard vise neuf points de la silhouette ; par défaut, la cible est à couvert quand au moins 5 d’entre eux sont cachés, la moitié du corps. Sur une carte à cases, il vise trois hauteurs, qui comptent chacune pour trois points : par défaut, deux hauteurs cachées mettent à couvert.",
     "group": "Combat",
     "kind": "param",
     "default": 5,
     "min": 1,
     "max": 9,
     "step": 1,
-    "hint": "Nombre de points de la silhouette (sur 9) à cacher pour qu’une cible soit à couvert, sur une carte sans cases."
+    "hint": "Nombre de points de la silhouette (sur 9) à cacher pour qu’une cible soit à couvert ; sur une carte à cases, chacune des trois hauteurs visées en vaut trois."
   },
   {
     "id": "encercle-seuil",
@@ -712,6 +712,31 @@
     "default": true,
     "coeur": "5e",
     "hint": "Une monture non dressée pour la guerre, Engagée, fuit à son tour avec son cavalier."
+  },
+  {
+    "id": "monture-sans-cavalier-s-eloigne",
+    "type": "reglesOptionnelles",
+    "label": "La monture sans cavalier s’éloigne",
+    "ref": "AA 09 l.116",
+    "maison": "Le livre laisse au MJ d’autoriser l’animal à remarquer que son cavalier est tombé, et de dire ce qu’il fait ensuite : « Généralement, elle va s’arrêter quelques minutes plus tard » (AA 09 l.116). Par défaut, une monture debout dont le cavalier tombe fait le Test de Perception Accessible (+20) : réussi, elle s’arrête et reste en jeu ; raté, elle s’éloigne et sort de la rencontre.",
+    "group": "Combat",
+    "kind": "flag",
+    "default": true,
+    "hint": "La monture dont le cavalier vient de tomber le remarque et reste, ou s’éloigne du combat."
+  },
+  {
+    "id": "combat-localisation-quadrupedes",
+    "type": "reglesOptionnelles",
+    "label": "Localisation des coups sur un quadrupède",
+    "ref": "AA 09 l.94",
+    "source": {
+      "book": "aux-armes",
+      "page": 107
+    },
+    "group": "Combat",
+    "kind": "flag",
+    "default": true,
+    "hint": "Un coup porté à un animal à quatre pattes se lit sur son propre tableau : Tête 01-16, Corps 17-56, pattes au-delà. Sinon, sur celui de l’humanoïde."
   },
   {
     "id": "encercle-seuil-espace-clos",
@@ -1043,6 +1068,62 @@
     "hint": "Points retirés aux 100 Points de la répartition pour chaque Caractéristique que l’espèce n’a pas. Par défaut 10 : une espèce à neuf Caractéristiques répartit 90 Points."
   },
   {
+    "id": "creation-longue-barbe",
+    "type": "reglesOptionnelles",
+    "label": "Longue Barbe",
+    "ref": "DPG 19 l.95-105",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 50
+    },
+    "group": "Création",
+    "kind": "flag",
+    "default": false,
+    "hint": "Un Nain d’au moins 120 ans peut devenir une Longue Barbe : à la création contre 1 Point de Destin et 1 Point de Chance, ou en jeu à la place d’un Point de Destin accordé en récompense. Désactivé par défaut."
+  },
+  {
+    "id": "creation-elfe-ancien",
+    "type": "reglesOptionnelles",
+    "label": "Elfe ancien",
+    "ref": "HEPG 20 l.5-26",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 52
+    },
+    "group": "Création",
+    "kind": "flag",
+    "default": false,
+    "hint": "Un Haut Elfe peut être né à une époque révolue : il y gagne des Augmentations par époque vécue et en porte les fardeaux. Son Test de Calme hebdomadaire se joue avec la règle « Yenlui ». Désactivé par défaut."
+  },
+  {
+    "id": "creation-sang-d-aenarion",
+    "type": "reglesOptionnelles",
+    "label": "Sang d’Aenarion",
+    "ref": "HEPG 19 l.13-38",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 51
+    },
+    "group": "Création",
+    "kind": "flag",
+    "default": false,
+    "hint": "Un Haut Elfe peut tirer au d100 s’il descend d’Aenarion : 5 % pour un noble, 1 % sinon. Son Test de Calme hebdomadaire se joue avec la règle « Yenlui ». Désactivé par défaut."
+  },
+  {
+    "id": "creation-sang-d-aenarion-au-choix",
+    "type": "reglesOptionnelles",
+    "label": "Sang d’Aenarion au choix",
+    "ref": "HEPG 19 l.13",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 51
+    },
+    "group": "Création",
+    "kind": "flag",
+    "default": false,
+    "hint": "Avec la règle « Sang d’Aenarion », l’ascendance se choisit sans jet. Désactivé par défaut."
+  },
+  {
     "id": "marche-mode",
     "type": "reglesOptionnelles",
     "label": "Système d’achat / vente",
@@ -1191,6 +1272,48 @@
     "max": 500,
     "step": 5,
     "hint": "Part du barème que reçoit un membre engagé à gages : chaque semaine, 24 fois son Statut. Par défaut : 100 %."
+  },
+  {
+    "id": "cout-de-la-guerre",
+    "type": "reglesOptionnelles",
+    "label": "Le coût de la guerre",
+    "ref": "ADE II 08 l.55-56",
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 83
+    },
+    "group": "Marché",
+    "kind": "flag",
+    "default": false,
+    "hint": "Les hommes en nombre d’une compagnie se paient chaque jour, la somme de leurs Statuts. À demi-solde, –10 aux Tests de Puissance ; impayés deux jours, ils partent."
+  },
+  {
+    "id": "remplacement-des-morts-pct",
+    "type": "reglesOptionnelles",
+    "label": "Relève des morts d’un lieu (%)",
+    "ref": "MSRC 13 l.276",
+    "maison": "Les livres comptent les hommes d’un lieu sans dire comment il remplace ses morts. Chaque semaine, chaque poste retrouve cette part de ses hommes au complet, un au moins, pris sur sa milice où elle est comptée.",
+    "group": "Combat",
+    "kind": "param",
+    "default": 5,
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "hint": "Part de ses hommes au complet qu’un poste de garnison ou de Guet retrouve par semaine après des morts. À 0, les morts ne sont jamais remplacés. Par défaut : 5 %."
+  },
+  {
+    "id": "indemnite-des-habitants-pistoles",
+    "type": "reglesOptionnelles",
+    "label": "Indemnité des habitants (pistoles par homme)",
+    "ref": "EERC 108 l.13",
+    "maison": "Le livre dit que les personnes lésées par les travaux d’un siège demandent une compensation, sans la chiffrer. Elle vaut ce nombre de pistoles d’argent par homme que le lieu compte.",
+    "group": "Combat",
+    "kind": "param",
+    "default": 1,
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "hint": "Ce que coûte l’indemnisation des habitants d’un lieu mécontents, en pistoles d’argent par homme en armes que le lieu compte. Par défaut : 1."
   },
   {
     "id": "deroute-seuil-premier-test",
@@ -1582,6 +1705,7 @@
     "group": "Magie",
     "kind": "mode",
     "default": "off",
+    "coeur": "4e",
     "options": [
       "off",
       "scene",
@@ -1661,6 +1785,7 @@
     "group": "Magie",
     "kind": "flag",
     "default": false,
+    "coeur": "4e",
     "hint": "Les Sorts de Sorcellerie appliquent les règles de ce Domaine (LDB 49) : +1 Point de Corruption à chaque jet d’Incantation Imparfaite et possibilité d’infliger l’État Hémorragique à la cible. Sans les ingrédients requis, une Incantation Imparfaite Mineure est systématique. Ces ingrédients coûtent le Niveau d’Incantation en sous de cuivre. L’option est désactivée par défaut."
   },
   {
@@ -1675,6 +1800,7 @@
     "group": "Magie",
     "kind": "flag",
     "default": false,
+    "coeur": "4e",
     "hint": "Les Vents de Magie révisent les règles d’incantation du Livre de base : « Elles remplacent celles du Livre de Règles de WFJDR » (VDM 02 l.5), « Bien entendu, vous êtes libre d’utiliser celles que vous souhaitez » (l.7). Activé : les Dégâts d’un Projectile magique valent Dégâts du Sort + Bonus de Force Mentale du lanceur, sans le DR du Test d’Incantation (l.68) ; « Puissance totale », sur une Incantation Critique, ajoute le chiffre des dizaines du lancer d’Incantation au DR pour obtenir une Surincantation (l.55) ; les Incantations Imparfaites se tirent sur les tableaux des Vents de Magie (l.218-263) — dont la rangée « Marqué par la Magie », qui tire sur les Marques arcaniques du Vent du lanceur, ou relance sur le tableau Majeur si sa tradition n’en a pas ; la Surincantation suit le Tableau de Surincantation par palier de DR (l.194-215), les DR au-delà du NI étant dépensables un par un ; près d’une Influence corruptrice, tout lancer d’Incantation ou de Focalisation raté impose une Imparfaite Mineure — Majeure si une Mineure était déjà due (l.157-159) ; et le Sorcier du Chaos (Talent Magie du Chaos) ignore les armures du Chaos pour « Repousser les Vents » (VDM 02 l.169) ; la Focalisation amasse une réserve d’énergie du Vent canalisé, « Chaque DR obtenu de cette manière réduit le NI d'un Sort de 1, jusqu'à un minimum de 0 », pour tout Sort de ce Vent (l.131-133) ; dépenser son Action à autre chose avec une réserve en cours est une Interruption (l.139), qu’une Action en début de tour évite en évacuant l’énergie (l.141). Désactivé par défaut (règles du Livre de base)."
   },
   {
@@ -2184,6 +2310,17 @@
     "hint": "Au recalcul hebdomadaire du Moral, le facteur « La maladie fait rage au sein de l'équipage » (–2d10) compte quand au moins un Personnage vivant porte une maladie contagieuse déclarée (toux et éternuements), incubation exclue. Désactiver : ce facteur ne compte jamais de lui-même."
   },
   {
+    "id": "mer-moral-heros-officiers",
+    "type": "reglesOptionnelles",
+    "label": "Les Personnages comptent parmi les officiers du bord",
+    "ref": "MDG 14 l.143",
+    "maison": "MDG 14 l.143 laisse la question ouverte (« Les Personnages Joueurs peuvent être considérés comme des officiers en ce qui concerne le Moral s'ils ont tendance à soutenir le capitaine haut et fort et physiquement ») : défaut maison = chaque Personnage vivant du groupe en est un, le navire étant le leur.",
+    "group": "Voyage",
+    "kind": "flag",
+    "default": true,
+    "hint": "Au recalcul hebdomadaire du Moral, chaque Personnage vivant du groupe compte comme un officier, à côté des officiers embauchés : un pour 10 membres d'équipage au moins donne +1d10, moins d'un pour 30 donne –2d10, moins d'un pour 50 donne –3d10. Désactiver : seuls comptent les officiers embauchés."
+  },
+  {
     "id": "mer-moral-deplaisir-de-manann-au-tribut",
     "type": "reglesOptionnelles",
     "label": "Le tribut à Stromfels suscite le déplaisir de Manann",
@@ -2193,6 +2330,17 @@
     "kind": "flag",
     "default": true,
     "hint": "Livrer un marin au tribut de Stromfels fait compter le facteur « Les circonstances à bord vont très certainement susciter le déplaisir de Manann » (–2d10) une fois, au recalcul hebdomadaire du Moral qui suit ; deux tributs dans la même semaine ne le comptent qu'une fois. Désactiver : le tribut ne suscite aucun facteur."
+  },
+  {
+    "id": "mer-retards-de-cap-cumules",
+    "type": "reglesOptionnelles",
+    "label": "Cumuler les retards du Changement de cap",
+    "ref": "MDG 13 l.328-329",
+    "maison": "MDG 13 l.328-329 ajoute 10 % ou 25 % « au temps que prendra le bateau pour atteindre sa prochaine destination voulue » sans dire ce que fait un second retard sur la même traversée ; l.311 laisse au MJ la fréquence du Test d'Orientation. Joués chaque jour et cumulés, ces retards rendent une longue traversée sans fin : défaut maison = le retard le plus lourd tiré sur la traversée compte seul.",
+    "group": "Voyage",
+    "kind": "flag",
+    "default": false,
+    "hint": "« Ajoutez 10 % » ou « 25 % au temps que prendra le navire pour atteindre sa prochaine destination voulue » : par défaut, seul le retard le plus lourd de la traversée compte. Activer : chaque retard tiré s'ajoute aux précédents, et une longue traversée menée par un Navigateur moyen peut ne jamais finir."
   },
   {
     "id": "exposition-tests-nuit-difficile",
@@ -2736,6 +2884,17 @@
     "maison": "ADE3 06 l.40 accepte d’autres Compétences que celles de la Source à la discrétion du MJ. Sans MJ, la règle ouvre la Compétence de gain de la carrière du héros, ou la refuse."
   },
   {
+    "id": "maladresse-en-passage",
+    "type": "reglesOptionnelles",
+    "label": "Maladresse dans un passage bas : le crâne au plafond",
+    "ref": "LSS 38 l.23",
+    "maison": "LSS 38 l.23 laisse au MJ le choix entre le coup au crâne et le Tableau des Oups !. Sans MJ, la règle le donne toujours, ou jamais.",
+    "group": "Combat",
+    "kind": "flag",
+    "default": true,
+    "hint": "Dans un passage bas, la Maladresse d’un Personnage de Taille Moyenne lui cogne la tête (8 Dégâts et l’État Sonné) au lieu d’un tirage au Tableau des Oups !."
+  },
+  {
     "id": "conscience-professionnelle",
     "type": "reglesOptionnelles",
     "label": "Conscience professionnelle",
@@ -2748,5 +2907,29 @@
     "kind": "flag",
     "default": true,
     "hint": "Activée par défaut. Active, chaque employé tire sa Conscience professionnelle à son embauche : membre à gages, recrue d’une bande que mène l’ordinateur, mercenaire payé pour l’interlude, personnel de la mine. Il peut exiger davantage, ne pas venir, ne pas voyager, ou bâcler son travail sans ordre ni surveillance. Le tirage est secret : le MJ le jette et le lit ; sans MJ à la table, il tombe en silence."
+  },
+  {
+    "id": "victoire-notable",
+    "type": "reglesOptionnelles",
+    "label": "Rancune ancestrale : victoire notable",
+    "ref": "DPG 21 l.47",
+    "group": "Avancement",
+    "kind": "param",
+    "default": 1,
+    "min": 0,
+    "max": 5,
+    "hint": "Combien d’adversaires de la Cible le groupe doit abattre dans le combat, par héros engagé, pour que la victoire paie la Rancune ancestrale. 0 : un seul suffit.",
+    "maison": "DPG 21 l.47 ne chiffre pas ce qu’est une victoire notable. Un adversaire abattu par héros engagé est une adaptation."
+  },
+  {
+    "id": "humeur-des-nains",
+    "type": "reglesOptionnelles",
+    "label": "Humeur des Nains",
+    "ref": "LSS 48 l.39",
+    "group": "Entre deux aventures",
+    "kind": "flag",
+    "default": true,
+    "hint": "Entre deux aventures, dans un lieu que tiennent les Royaumes nains, le groupe tire après les Événements l’humeur des Nains, que ses Rancunes réglées ou perdues améliorent ou gâtent. Désactivée : aucun tirage.",
+    "maison": "LSS 48 l.39 laisse au MJ de tirer la table ou d’en choisir le résultat. Le tirage est une adaptation."
   }
 ]

@@ -101,6 +101,13 @@ describe('la fenêtre de combat du kit', () => {
     expect(pieces(monterLeGabarit('fenetreDeCombat', { ...zones, ...chrome }, dessins))).toEqual(duTour);
   });
 
+  it('la date du journal dit au survol ce qu’elle nomme, le journal replié ou ouvert', () => {
+    const jour: Ligne = { ...ligne('journal/jour/1', 'Wellentag · 33 Jahrdrung', 'alerte'), apercu: { nom: 'Jahrdrung', texte: 'Le mois.' } };
+    const z = { ...zones, 'journal.titre': [{ type: 'entite' as const, id: 'journal', nom: 'Journal', ton: 'neutre' as const, elements: [] }], 'journal.lignes': [jour, ligne('l1', 'Mira frappe.')] };
+    for (const pressee of [undefined, 'journal'])
+      expect([...poser(tourDeCombat(z, dessins, { pressee })).querySelectorAll<HTMLElement>('.defile [data-apercu]')].map((e) => e.textContent), pressee ?? 'replié').toEqual(['Wellentag · 33 Jahrdrung']);
+  });
+
   it('un État de l’actif se joue par l’offre qui s’y ancre (place `etat`, `sur`), l’autre reste une mention', () => {
     const actif: Entite = { type: 'entite', id: 'mira', nom: 'Mira', ton: 'neutre', elements: [puce('etat/a-terre', 'À Terre', '1'), puce('etat/sonne', 'Sonné', '1')] };
     const retirer: Bouton = { ...geste, id: 'determination-etat/a-terre', focus: false, sur: 'a-terre' };
@@ -627,6 +634,16 @@ describe('la fenêtre place par place', () => {
     const camp = page.querySelector('[data-place="fenetre/gauche"] .camp')!;
     expect(camp.querySelector('.sous-titre')?.textContent).toBe('Mortier');
     expect(camp.querySelector(':scope > div > .etiquette')?.textContent).toBe('1 Point de Destin');
+  });
+
+  it('ne redit ni le titre ni le Test : une étape, une ligne, un enjeu ou un poste qui les répète tombe (#7160)', () => {
+    const { texte: nom } = titre, enjeu: Entite = { type: 'entite', id: 'enjeu', ton: 'neutre', nom, elements: [puce('echec', 'Échec', 'un État')] };
+    const page = poser(monterLeGabarit('fenetreDeCombat', {
+      ...zones, 'fenetre.etape': [ligne('etape', `${nom} (${jet.libelle})`)],
+      'fenetre.corps': [{ ...jet, verdict: null, resultat: null, dr: null, poste: { nom, enjeux: [] } }, ligne('sujet', nom), ligne('phrase', jet.libelle), enjeu],
+    }, dessins));
+    const occurrences = (mot: string) => page.querySelector('#jet')!.textContent!.split(mot).length - 1;
+    expect([occurrences(nom), occurrences(jet.libelle), occurrences('Ce que le Test décide')]).toEqual([1, 1, 1]);
   });
 
   it('dessine à droite, à la suite des camps, ce que sa table ne place pas', () => {

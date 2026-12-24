@@ -11,7 +11,7 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { chargeAdvantage, reachTiles, setEngaged } from '../engine/engagement';
 import { distanceEntre, porteeEnCases } from '../engine/grid';
 import { formeDeLaZdE, spellRangeTiles } from '../engine/magic';
-import { chargeReach, climbMovementCost, distanceDeCourse, maxJumpTiles } from '../engine/movement';
+import { chargeReach, climbMovementCost, distanceDeCourse, porteesDuSaut } from '../engine/movement';
 import { demiDistance, scatter } from '../engine/scatter';
 import type { SpellTarget } from '../engine/spellRange';
 import type { Combatant, Weapon } from '../engine/types';
@@ -51,9 +51,9 @@ const DIAGONALE = catalogueDeTest({ 'dispersion.json': { id: 'dispersion', type:
 describe('chaque distance de règle mesurée sur une scène libre vaut ses mètres au livre', () => {
   it.each<[string, number, number]>([
     ['Marche à M 3 (LDB 15 l.18-31)', enMetres(mountMovement(enCombat(marcheur(3)), marcheur(3), ATYPIQUE), M_ATYPIQUE), 6],
-    ['Course à M 3 et DR 1 (LDB 15 l.41)', enMetres(distanceDeCourse(3, 3, 1, LIBRE)), 19],
+    ['Course à M 3 et DR 1 (LDB 15 l.41)', enMetres(distanceDeCourse(2 * 3, 3, 1, 1, LIBRE)), 19],
     ['Charge à M 3, Foulée 1,25 (LDB 15 l.35-37)', enMetres(chargeReach(3, 1.25, LIBRE)), 15],
-    ['saut tenté à M 3 (LDB 15 l.76)', enMetres(maxJumpTiles(3, LIBRE)), 3],
+    ['saut tenté à M 3 (LDB 15 l.76)', enMetres(porteesDuSaut(3, LIBRE, catalogueDeTest({})).max), 3],
     ['escalade de 1,3 m à M 3 (LDB 15 l.55)', enMetres(climbMovementCost(1.3, LIBRE)), 2.6],
     ['Allonge ordinaire (LDB 62 l.163-164)', enMetres(reachTiles(melee('Moyenne'), ATYPIQUE), M_ATYPIQUE), 2],
     ['Allonge très longue (LDB 62 l.163-164)', enMetres(reachTiles(melee('Très longue'), ATYPIQUE), M_ATYPIQUE), 4],

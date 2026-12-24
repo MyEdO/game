@@ -19,7 +19,7 @@ import { boutonsDuVerbe, choixOuFormulaire } from '../hote/ecran.testkit';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { hasBargainBonus } from '../engine/combatFeatures/dispatch';
 import type { CargoLot } from '../engine/cargo';
-import { acheterAuMarche } from './cargaison.testkit';
+import { acheterAuMarche, validerLeLotDeDes } from './cargaison.testkit';
 import { composerLeJeu } from '../hote/catalogue';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
@@ -47,6 +47,7 @@ function ouvrir(avecPorteur: boolean, bourseDuMeneur = 0): Partie {
     scene: { ...emptyScene('ville-a', 2, 2), label: 'Ville', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
   }, entrees);
   partie.envoyer({ type: 'ouvrirLeMarche', args: [] });
+  validerLeLotDeDes(partie.etat);
   return partie;
 }
 

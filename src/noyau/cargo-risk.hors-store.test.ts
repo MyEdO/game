@@ -10,6 +10,7 @@ import { entreeDeFait } from '../engine/faits';
 import { possessionLabel } from '../engine/possession';
 import { applyLandCargoRaid } from './carriers';
 import { startCascade } from './cascade';
+import { draineEtapes } from './cascade.testkit';
 import { seedBattleRng } from './battleRng';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { CascadeStep } from './pendings';
@@ -184,6 +185,18 @@ describe('Cogue pirate — se soumettre : pillage + tribut (#327 A5.3)', () => {
     get().jetRegler('cascade', 'choix', 'livrer', 'merPiratesTribut');
     get().jetValider('cascade');
     expect(get().vessel!.crew).toEqual([{ roleId: 'mousse', count: 14 }]);
+  });
+
+  it('tribut entre plusieurs postes : le dé des inscrits désigne le marin livré, retiré quand il tombe (#7587)', () => {
+    set((s) => ({ vessel: { ...s.vessel!, crew: [{ roleId: 'mousse', count: 3 }, { roleId: 'navigateur', count: 2 }] } as never }));
+    startCascade(get, set, { title: 'Cogue pirate', purpose: 'test', steps: [hailStep()] });
+    get().jetRegler('cascade', 'choix', 'soumettre', 'merPiratesSommation');
+    get().jetValider('cascade');
+    get().jetRegler('cascade', 'choix', 'livrer', 'merPiratesTribut');
+    get().jetValider('cascade');
+    expect(get().vessel!.crew!.map((h) => h.count)).toEqual([3, 2]);
+    draineEtapes(get, 5, (e) => (e.kind === 'merPiratesMarin' ? (expect(e.de?.spec).toEqual({ n: 1, sides: 5 }), 4) : undefined));
+    expect(get().vessel!.crew!.map((h) => [h.roleId, h.count])).toEqual([['mousse', 3], ['navigateur', 1]]);
   });
 
   /** MUTATION : rétablir la ligne de texte de la soumission (`merPiratesSommation`, `seaVoyageFlow.ts`) — l'entrée typée manque. */

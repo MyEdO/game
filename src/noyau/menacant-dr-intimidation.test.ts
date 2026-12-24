@@ -1,18 +1,17 @@
 /**
- * Menaçant — LDB 10 l.787. Le +DR par niveau passe par la règle UNIVERSELLE `talentTestSLBonus`
+ * Menaçant — LDB 10 l.787. Le +DR par niveau passe par la règle UNIVERSELLE `niveauxAuDR`
  * (`TalentData.test.matches`, `src/engine/magic.ts`), consommée par la porte des
- * jets (`drDeReussiteDuTest`, `soldeDuJet.ts`) et l'incantation (`castTestTalentDR`).
+ * jets (`drDuPorteur`, `apportsDeLaFiche.ts`) et l'incantation (`castTestTalentDR`).
  *
- * Ces sites SOMMENT `talentTestSLBonus` ET `skillDRBonus` : une seconde source pour le MÊME talent
+ * Ces sites SOMMENT `niveauxAuDR` ET `skillDRBonus` : une seconde source pour le MÊME talent
  * (un `passive: skillDRBonus` posé sur `menacant`) le compterait DEUX fois. Le contrat ci-dessous
  * verrouille les deux versants : le bonus RÉEL par le canal canonique, et l'absence de doublon.
  */
 import { describe, it, expect } from 'vitest';
-import { talentTestSLBonus } from '../engine/magic';
-import { skillDRBonus } from '../engine/ops';
 import { talentsFromBook } from './monde/spawn';
 import { findCreatureById } from '../data/index';
 import type { Combatant } from '../engine/types';
+import { skillDRBonus, talentTestSLBonus } from '../engine/drDuPorteur.testkit';
 
 const caledair = findCreatureById('caledair-la-faux-de-feu');
 

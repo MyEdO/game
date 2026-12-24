@@ -43,7 +43,7 @@ import { elanDe } from './elan';
 import { featuresOf, talentFearIndice } from './combatFeatures/dispatch';
 import { diseasePsychTraits } from './disease';
 import { traitsPortes, varierLaReserve } from './talentEffects';
-import { passiveMods } from './trauma';
+import { opsDuPorteur, passiveMods } from './trauma';
 import { parsePsychTraits, psychologieOfferte, PSY } from './psych/registry';
 import { applyActiveEffect, type GameOp } from './ops';
 import type { Flow } from './flowCore';
@@ -111,6 +111,9 @@ export type SourceEnVue = Extract<SourcePsy, { genre: 'combattant' | 'etiquette'
 
 /** Le combattant `c` en source. */
 export const sourceCombattant = (c: Combatant): SourceEnVue => ({ genre: 'combattant', c });
+
+/** L'interlocuteur d'un Test social décrit par ses Groupes `groups` (`FlowTest.vsGroups`), en source. */
+export const sourceInterlocuteur = (groups: readonly string[]): SourcePsy => ({ genre: 'interlocuteur', groups });
 
 /** L'id de la source, que portent `PsychAffliction.sourceId` et les déclenchements. */
 export const idDeSource = (s: SourceEnVue): string => (s.genre === 'combattant' ? s.c.id : s.id);
@@ -465,6 +468,17 @@ export function restoreSuppressedPsych(c: Combatant, expired: { suppressedPsych?
   }
 }
 
+/** Les afflictions ciblées ouvertes de `c` suivent le Trait changé : chacune du Trait `de`, que `c` ne porte plus pour la
+ *  même Cible (`effectivePsychTraits`), devient de `vers`. RM 48 l.19 */
+export function changerLesAfflictions(c: Combatant, changements: readonly { de: string; vers: string }[], cat: Catalogue): void {
+  if (!changements.length || !c.psychState) return;
+  const portes = effectivePsychTraits(c, cat);
+  for (const { de, vers } of changements) {
+    const portee = (cible: CiblePsy): boolean => portes.some((t) => t.type === de && t.cible && identiteDeCiblage(de, t.cible) === identiteDeCiblage(de, cible));
+    c.psychState = c.psychState.map((p) => (p.type === de && p.cible && !portee(p.cible) ? { ...p, type: vers } : p));
+  }
+}
+
 /** La Psychologie inspirée par la Taille, du point de vue de `self` face à `foe` : la règle de la capacité
  *  `psychParTaille` des Traits du catalogue au plus grand écart minimal que l'écart atteint. `foe` plus petit ou égal →
  *  rien. LDB 85 l.381-383 ; CRB 115 l.234 */
@@ -598,7 +612,7 @@ function peurHeriteeSurmontee(r: { success: boolean; sansPeur?: boolean }): bool
 }
 
 /** Un effet de suppression des Traits psy (`suppressedPsych`, même vide) est-il actif sur `c` ? LDB 43 l.70 */
-const psySuspendue = (c: Combatant): boolean => (c.activeEffects ?? []).some((e) => e.suppressedPsych !== undefined);
+export const psySuspendue = (c: Combatant): boolean => (c.activeEffects ?? []).some((e) => e.suppressedPsych !== undefined);
 
 /** Les Traits psy que les Traits `psychReciproque` du catalogue, offerts à l'édition de la partie, font porter à `c`
  *  membre de leur `psychCible` : leur `psychType` envers chacun de leurs `grantGroups`. CRB 115 l.160-166 ;
@@ -631,11 +645,17 @@ const horsDe = (traits: PsychTrait[], deja: readonly PsychTrait[]): PsychTrait[]
 /** Traits psy EFFECTIFS de `c`, seul point de lecture : ceux de sa fiche (`c.psychTraits`), plus ceux DÉRIVÉS à
  *  la lecture des maladies actives (`diseasePsychTraits`) et des Talents (`traitsPortes`), que masque un effet
  *  de suppression actif ; sans Animosité ni Préjugé sous `ignoreAnimosity`, ni Trait hors de l'édition de la partie
- *  (`psychologieOfferte`). LDB 43 l.70 ; LDB 09 l.480 ; LDB 10 l.548 ; #1816 */
+ *  (`psychologieOfferte`) ; un Trait qu'un effet change (`psychDevient`) y est celui qu'il devient. LDB 43 l.70 ; LDB 09 l.480 ; LDB 10 l.548 ; #1816 ; RM 48 l.19 */
 export function effectivePsychTraits(c: Combatant, cat: Catalogue = catalogueDuProcessus()): PsychTrait[] {
   const propres = psySuspendue(c) ? [] : [...diseasePsychTraits(c, cat), ...(parsePsychTraits(traitsPortes(c, cat).filter((t) => !c.traits?.includes(t)), cat).psychTraits ?? [])];
   const derived = psySuspendue(c) ? [] : [...propres, ...horsDe(psychReciproques(c, cat), [...(c.psychTraits ?? []), ...propres])];
-  const all = (derived.length ? [...(c.psychTraits ?? []), ...derived] : (c.psychTraits ?? [])).filter((p) => psychologieOfferte(p.type, cat));
+  const devenus = opsDuPorteur(c, 'psychDevient', cat);
+  const joue = (p: PsychTrait): PsychTrait => {
+    const devenu = devenus.find((o) => o.de.id === p.type);
+    return devenu ? { ...p, type: devenu.vers.id } : p;
+  };
+  const portes = derived.length ? [...(c.psychTraits ?? []), ...derived] : (c.psychTraits ?? []);
+  const all = (devenus.length ? portes.map(joue) : portes).filter((p) => psychologieOfferte(p.type, cat));
   if (effetsAgissants(c).some((e) => e.ignoreAnimosity)) {
     return all.filter((p) => p.type !== PSY.animosite && p.type !== PSY.prejuge);
   }

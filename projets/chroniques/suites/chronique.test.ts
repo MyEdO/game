@@ -1,4 +1,4 @@
-/** La chronique de Chroniques montre la vie des villes (MyEdO/game#5906) : sur deux tours à la graine 1, elle garde
+/** La chronique de Chroniques montre la vie des villes (MyEdO/game#5906) : sur deux tours à la graine 7, elle garde
  *  (`dansLaChronique`), à côté des faits du tour, le logement qu'un membre paie ou quitte, les vivres qu'il reçoit, ce
  *  qu'il achète et la faim dont il sort, chacun rédigé (`redigerLEntree`), et le départ d'une compagnie embarquée, rédigé
  *  avec son mode (MyEdO/game#5894) ; la page la rend telle (`page.test.ts`). Un test joue un tour. */
@@ -9,7 +9,7 @@ import type { EntreeDuJournal } from '../../../src/noyau';
 import { dansLaChronique } from '../../../src/hote/partieDeCampagne';
 import { jouerLeTour, ouvrir } from '../partie';
 
-const o = ouvrir(1);
+const o = ouvrir(7);
 afterAll(() => o.partie.fermer());
 
 const logementPaye = (e: EntreeDuJournal) => e.sorte === 'fait' && e.fait.genre === 'logement' && !e.fait.depart;

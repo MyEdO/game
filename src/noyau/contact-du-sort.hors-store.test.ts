@@ -179,7 +179,7 @@ describe('le Test de contact', () => {
     mise({ a: { kind: 'ennemi' } });
     lancer(TOUCHER, 'e', { champs: { extraTargetIds: ['a'] } });
     const des = { e: 97, a: 12 } as Record<string, number>;
-    draineCascade(banc.getState, 30, (s) => (s.kind === 'contactDuSort' ? des[s.meta!.contactDe!] : undefined));
+    draineCascade(banc.getState, 30, (s) => (s.kind === 'contactDuSort' ? des[s.meta!.cibleDuSort!] : undefined));
     expect([force('e'), force('a')]).toEqual([0, 30]);
   });
 

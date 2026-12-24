@@ -25,7 +25,6 @@ import { loadoutSetSlot, recomputeLoadout } from './items';
 import { arcaneDomainOf } from './combatFeatures/dispatch';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { idsDeTest } from './idsDeTest.testkit';
-import { desDuTest } from './dice.testkit';
 
 const RULE = 'magie-vdm-incantation';
 const LU_AU_GRIMOIRE: CastingNumberMod[] = [{ multiply: 2, source: { book: 'VDM', page: 162 }, desc: 'grimoire' }];
@@ -101,13 +100,13 @@ describe('option VDM — réserve du Vent (VDM 02 l.131-133)', () => {
     const res = evaluateCasting(wiz({ spell: PETIT.id, dr: 3 }), GRAND, jet(7), undefined, {}, undefined, VDM);
     expect(res.niRequired).toBe(5);
     expect(res.sl).toBe(7);
-    expect(castOvercastBudget(GRAND, res, undefined, VDM)).toBe(overcastBudget(overcastSourceOf(GRAND), 7 - 5, VDM));
+    expect(castOvercastBudget(GRAND, res, undefined, wiz(), VDM)).toBe(overcastBudget(overcastSourceOf(GRAND), 7 - 5, VDM));
   });
 
   it('Surincantation : la réserve au-delà du NI est perdue, jamais versée au budget (l.133, l.137)', () => {
     const res = evaluateCasting(wiz({ spell: PETIT.id, dr: 12 }), GRAND, jet(7), undefined, {}, undefined, VDM);
     expect(res.niRequired).toBe(0);
-    expect(castOvercastBudget(GRAND, res, undefined, VDM)).toBe(7);
+    expect(castOvercastBudget(GRAND, res, undefined, wiz(), VDM)).toBe(7);
   });
 
   it('échec du jet, puis réussite au DR sous le NI réduit : perte et Imparfaite Mineure (l.48, l.135)', () => {
@@ -190,7 +189,7 @@ describe('une réserve, un Vent, rompue par une autre Action (VDM 02 l.131, l.13
     const c = lanceur(2);
     expect(reserveAEvacuer(c, cat)).toBe(true);
     expect(focalisationRompueParLeTour(c, true, undefined, cat)).toBe(true);
-    expect(focalisationRompueParLeTour(c, true, true, cat)).toBe(false);
+    expect(focalisationRompueParLeTour(c, true, 'focalisation', cat)).toBe(false);
     expect(focalisationRompueParLeTour(c, false, undefined, cat)).toBe(false);
     expect(focalisationRompueParLeTour(lanceur(0), true, undefined, cat)).toBe(false);
     expect(focalisationRompueParLeTour(wiz(), true, undefined, cat)).toBe(false);
@@ -241,7 +240,7 @@ describe('bâton enchanté tenu : −1 au NI (VDM 12 l.48)', () => {
   const muni = (spec: string, cat = au4e, enMain = true) => {
     const c = wiz();
     c.talents = [{ talentId: 'magie-des-arcanes', spec: DOMAINE_A.id, times: 1 }];
-    applyOps(c, [{ op: 'giveTrapping', objet: { id: 'baton-enchante' } }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, catalogue: cat });
+    applyOps(c, [{ op: 'giveTrapping', objet: { id: 'baton-enchante' } }], { auteurId: null, idNeuf: idsDeTest, catalogue: cat });
     const baton = c.items![0];
     baton.spec = spec;
     c.loadouts = [enMain ? { main: baton.uid } : {}] as Combatant['loadouts'];
@@ -276,7 +275,7 @@ describe('bâton enchanté tenu : −1 au NI (VDM 12 l.48)', () => {
   it('donné à un lanceur, il naît lié au Domaine qu’il pratique', () => {
     const c = wiz();
     c.talents = [{ talentId: 'magie-des-arcanes', spec: DOMAINE_A.id, times: 1 }];
-    applyOps(c, [{ op: 'giveTrapping', objet: { id: 'baton-enchante' } }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, catalogue: au4e });
+    applyOps(c, [{ op: 'giveTrapping', objet: { id: 'baton-enchante' } }], { auteurId: null, idNeuf: idsDeTest, catalogue: au4e });
     expect(c.items?.map((i) => [i.trappingId, i.spec])).toEqual([['baton-enchante', DOMAINE_A.id]]);
   });
 });

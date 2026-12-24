@@ -23,7 +23,6 @@ import type { OrigineCritique } from '../engine/critical';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import { battleRng } from './battleRng';
 import { accueilDuMonde, pushStep, type TableStepDef } from './cascade';
 import { bandeTriggeredTest } from './combat/triggeredTest';
 import { applyLeafOps, drainPendingLog, MAIN_RENDUE } from './combatEffects';
@@ -147,7 +146,7 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
   }
   const crit = lireCritiqueDeNavire(critiques, f.de ?? null, cat);
   const auteurId = f.auteurId ?? null;
-  const ctx: OpsCtx = { rng: battleRng(), idNeuf: get().forgerUnId, crew: equipage, auteurId, catalogue: cat };
+  const ctx: OpsCtx = { idNeuf: get().forgerUnId, crew: equipage, auteurId, catalogue: cat };
   const des = new Map(Object.entries(f.des ?? {}));
   const manque = demandesDuCritique(crit, coque, f.equipageEpargne, ctx).find((d) => !des.has(d.cle));
   if (manque) {
@@ -165,7 +164,7 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
   else if (enScene(get(), f.coqueId)) coque.criticalWounds = (coque.criticalWounds ?? 0) + 1;
   const dejaSubis = coque.critEntriesSuffered?.length ?? 0;
   const voiesAvant = stacks(coque, VOIE_D_EAU, cat);
-  const issue = appliquerCritiqueDeNavire(coque, equipage, crit, ctx.rng, ctx.idNeuf, auteurId, { shrapnelHit: table.shrapnelHit, des, equipageEpargne: f.equipageEpargne, repliSansExpose: f.repliSansExpose }, cat);
+  const issue = appliquerCritiqueDeNavire(coque, equipage, crit, ctx.idNeuf, auteurId, { shrapnelHit: table.shrapnelHit, des, equipageEpargne: f.equipageEpargne, repliSansExpose: f.repliSansExpose }, cat);
   const applique: Applique = [...issue.lines];
   const neufs = coque.critEntriesSuffered?.slice(dejaSubis) ?? [];
   if (vessel && deCampagne && neufs.length) set({ vessel: { ...vessel, criticals: [...(vessel.criticals ?? []), ...neufs] } });
@@ -176,14 +175,14 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
     const { testFlow } = crewHit;
     const victimes = crewHit.victims.flatMap((id) => equipage.find((c) => c.id === id) ?? []);
     pushStep(set, (index) => bandeTriggeredTest(
-      get, set, victimes, testFlow, `equipage-touche-${crit.critique.rangee.id}-${index}`, { idNeuf: ctx.idNeuf, rng: ctx.rng, auteurId, label: crit.label, hull: coque },
+      get, set, victimes, testFlow, `equipage-touche-${crit.critique.rangee.id}-${index}`, { idNeuf: ctx.idNeuf, auteurId, label: crit.label, hull: coque },
     ), accueilDuMonde);
   }
   const { coup } = f.coup?.ctx ?? {};
   for (const victime of crewHit?.ops.length ? crewHit.victims : []) {
     const corps = garanti(equipage.find((c) => c.id === victime), victime, 'membre d’équipage touché');
     const lignes = applyLeafOps(get, set, corps, { type: 'ops', on: 'target', ops: [...garanti(crewHit, victime, 'coup à l’équipage').ops] }, {
-      rng: ctx.rng, idNeuf: ctx.idNeuf, auteurId, ...(f.coqueId === undefined ? {} : { hull: coque }), ...(coup?.mode === 'melee' ? { degatsDuCoup: coup.res.damage } : {}),
+      idNeuf: ctx.idNeuf, auteurId, ...(f.coqueId === undefined ? {} : { hull: coque }), ...(coup?.mode === 'melee' ? { degatsDuCoup: coup.res.damage } : {}),
     });
     if (lignes !== MAIN_RENDUE) applique.push(...lignes);
   }

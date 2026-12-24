@@ -15,12 +15,12 @@ import { effectSchema, refuserLesParticipantsHorsDuTest, sceneFlowSchema, waterE
 import { conditionCondCtxSchema } from '../grammaire/campagne';
 import { echelonDeStatutSchema, emblemeSchema, enumNomme, idDeMotifPoseSchema, idDIconeSchema, pointDuPlanSchema } from '../grammaire/valeurs';
 import { decorSchema } from '../grammaire/decor';
-import { effectifDuLieuSchema } from '../grammaire/effectif';
+import { chefsDuLieuSchema, effectifDuLieuSchema, guetDuLieuSchema, posteDuLieuSchema } from '../grammaire/effectif';
 import { siteDuLieuSchema } from '../grammaire/sites';
 import { ligneeDeRegion, regionSchema, villeDe, villesParentesDe } from '../grammaire/region';
 import { reposDAubergeSchema } from '../grammaire/hebergement';
 import { offresDEtablissementSchema } from '../grammaire/offre';
-import { tirageDuGenerateurSchema } from '../grammaire/generateur';
+import { tirageDEtablissementSchema } from '../grammaire/generateur';
 import { compagnieDeDepartSchema, tenantDeFactionSchema } from '../grammaire/faction';
 import {
   LIEUX_DE_LA_CARTE,
@@ -30,7 +30,8 @@ import {
   provenancesDeRouteSchema,
   travelModeSchema,
 } from '../grammaire/route';
-import { affinerAvecCatalogues, idDe, recordDIds, ref, refs, type PorteeLocale } from '../grammaire/ref';
+import { affinerAvecCatalogues, idDe, recordDIds, ref, refs, specDe, type PorteeLocale } from '../grammaire/ref';
+import { TALENT_D_ETIQUETTE } from '../../../engine/ruleRefs';
 import { refuserLesIndividus } from '../grammaire/reference';
 import { listeCle, marquerCollection, marqueDeRecord, ouvrirPortees } from '../grammaire/collection-cle';
 import { traficSchema } from '../grammaire/contrebande';
@@ -121,6 +122,9 @@ export const niveauAtteintSchema = z.number().int().min(1);
  *  son niveau, sur une sorte dont le niveau en apporte (Lustria 87 l.127) ;
  *  `tirage` : le tirage du générateur dont il est né (`etablissementTire`, `src/noyau/generateur.ts`, MyEdO/game#7489) ;
  *  `echelon` : l'Échelon des gens qu'il sert, que lit l'écart d'un acteur avec le lieu (LDB 08 l.9) ;
+ *  `savoirVivre` : l'étiquette qu'on y parle, la spécialisation du Talent Savoir-vivre qui manque au visiteur (GMB 33 l.25) ;
+ *  `habitue` : la Condition, jugée sur le visiteur, sous laquelle l'écart n'y compte plus (GMB 33 l.33) ; `accueil` : la table
+ *  d'accueil qui y remplace celle de la règle (`TABLE_D_ACCUEIL`) ;
  *  `when`/`refus` : son accès réservé (`champsDAcces`) ; `bienDeHeros` : réservé au bien d'un héros, sans tenant d'auteur,
  *  que la partie donne au héros dont une mention désigne sa sorte (`poserLesBiensDuHeros`). #4277 ; MyEdO/game#5474 ;
  *  MyEdO/game#5484 */
@@ -131,6 +135,9 @@ export const placeServiceSchema = nommerChamps(affinerAvecCatalogues(z.strictObj
   niveau: niveauAtteintSchema.optional(),
   ravitaillementEnPlus: z.literal(1).optional(),
   echelon: echelonDeStatutSchema.optional(),
+  savoirVivre: specDe('talent', TALENT_D_ETIQUETTE).optional(),
+  habitue: conditionCondCtxSchema.optional(),
+  accueil: ref('table', undefined, 'accueil').optional(),
   benediction: ref('spell').optional(),
   dieu: ref('god').optional(),
   rest: reposDAubergeSchema.optional(),
@@ -139,13 +146,16 @@ export const placeServiceSchema = nommerChamps(affinerAvecCatalogues(z.strictObj
   bienDeHeros: z.literal(true).optional(),
   presences: refs('faction').optional(),
   offres: offresDEtablissementSchema.optional(),
-  tirage: tirageDuGenerateurSchema.optional(),
+  tirage: tirageDEtablissementSchema.optional(),
   /** Une prison notoire : la table des issues de l'évasion (`ActivityDef.evasion.table`) qui y remplace celle de l'Activité.
    *  DSLF 095 l.19-27 */
   evasion: ref('table', undefined, 'parValeur').optional(),
   ...champsDAcces,
 }).superRefine((service, ctx) => {
   refuserLAccesMuet(service, ctx, 'un établissement');
+  for (const champ of ['savoirVivre', 'habitue', 'accueil'] as const) {
+    if (service[champ] !== undefined && service.echelon === undefined) ctx.addIssue({ code: 'custom', path: [champ], message: 'l’accueil d’un établissement se mesure à l’Échelon de ses gens (« echelon »), qui manque.' });
+  }
   if (service.bienDeHeros && service.tenant) ctx.addIssue({ code: 'custom', path: ['tenant'], message: 'un établissement réservé au bien d’un héros n’a pas de tenant d’auteur : la partie le donne au héros.' });
 }), (lire) => {
   const cat = lire.catalogueLu('serviceDeLieu', 'spell', 'god');
@@ -157,7 +167,7 @@ export const placeServiceSchema = nommerChamps(affinerAvecCatalogues(z.strictObj
     const benediction = fauteDeLaBenediction(service, cat());
     if (benediction) ctx.addIssue({ code: 'custom', path: [benediction.champ], message: benediction.message });
   };
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, kind: { label: "type" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, niveau: { label: "niveau" }, ravitaillementEnPlus: { label: "ravitaillement en plus" }, echelon: { label: "Échelon de ses gens" }, benediction: { label: "Bénédiction" }, dieu: { label: "divinité" }, rest: { label: "repos" }, scene: { label: "scène" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, bienDeHeros: { label: "bien d’un héros" }, presences: { label: "factions présentes" , texte: { regime: "technique"} }, offres: { label: "offres" }, tirage: { label: "tirage du générateur" }, evasion: { label: "issues de l’évasion" , texte: { regime: "technique"} }, ...META_DE_L_ACCES });
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, kind: { label: "type" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, niveau: { label: "niveau" }, ravitaillementEnPlus: { label: "ravitaillement en plus" }, echelon: { label: "Échelon de ses gens" }, savoirVivre: { label: "étiquette du lieu" , texte: { regime: "technique"} }, habitue: { label: "on l’y connaît" }, accueil: { label: "table d’accueil" , texte: { regime: "technique"} }, benediction: { label: "Bénédiction" }, dieu: { label: "divinité" }, rest: { label: "repos" }, scene: { label: "scène" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, bienDeHeros: { label: "bien d’un héros" }, presences: { label: "factions présentes" , texte: { regime: "technique"} }, offres: { label: "offres" }, tirage: { label: "tirage du générateur" }, evasion: { label: "issues de l’évasion" , texte: { regime: "technique"} }, ...META_DE_L_ACCES });
 
 /** La faute du niveau d'un établissement : un niveau que sa sorte (`lieux-services.json`) ne déclare pas ; `null` sans faute.
  *  `docs/plans/2026-12-01-lieu-unique.md` § 3.3 */
@@ -265,6 +275,8 @@ export const mapPlaceSchema = ouvrirPortees(proseNommee(nommerChamps(z.strictObj
   /** Les hommes en armes du lieu, qui le défendent au nom de son tenant (`noyau/garde.ts`) ; absent : ils ne sont pas
    *  comptés. MSRC 13 l.276-282 ; MyEdO/game#7672 */
   effectif: effectifDuLieuSchema.optional(),
+  /** Qui commande chaque poste du lieu : son chef, que la partie peut perdre et remplacer (`noyau/chefsDePoste.ts`). MyEdO/game#7672 */
+  chefs: chefsDuLieuSchema.optional(),
   /** La région la plus interne où se tient le lieu (`regionDe`). MyEdO/game#5490 */
   region: ref(REGIONS_DE_LA_CARTE).optional(),
   /** La croissance du lieu (`croissanceDuLieu`), dont les paliers atteints relèvent sa Taille et sa Richesse. Lustria 86 l.64 */
@@ -273,6 +285,9 @@ export const mapPlaceSchema = ouvrirPortees(proseNommee(nommerChamps(z.strictObj
   /** Ce que le lieu ajoute à la présence du Guet : sa ville, son quartier, son mauvais renom ; absent : aucun Guet n'y
    *  veille. DSLF 082 l.9 ; DSLF 084 l.13-22 */
   presenceDuGuet: z.number().int().min(-5).max(3).optional(),
+  /** Le Guet compté du lieu : de qui sont ses hommes (`effectif.guet`), et combien le mettent au complet ; absent : sa présence
+   *  est le seul trait écrit. MyEdO/game#7672 */
+  guet: guetDuLieuSchema.optional(),
   /** La table tirée sur le porteur d'une cargaison illicite à l'entrée du lieu (`noyau/controleDeCargaison.ts`). Salzenmund 69 l.31 */
   controle: ref('table', undefined, 'tiree').optional(),
   /** Ce que le lieu rapporte à la bande qui le tient, à chaque clôture du tour de campagne (`rapporterLeLieu`,
@@ -281,9 +296,18 @@ export const mapPlaceSchema = ouvrirPortees(proseNommee(nommerChamps(z.strictObj
     const cat = lire.catalogueLu('trait', 'groupe');
     return (flow, ctx) => refuserLesIndividus(flow, ctx, 'ce que rapporte un lieu', cat());
   }), PORTEES_DE_LA_SCENE, 'vide').optional(),
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, pos: { label: "position" }, scene: { label: "scène" , texte: { regime: "technique"} }, entry: { label: "entrée" , texte: { regime: "technique"} }, assaut: { label: "scène de l’assaut" , texte: { regime: "technique"} }, motif: { label: "symbole" , texte: { regime: "technique"} }, embleme: { label: "emblème" }, taille: { label: "taille" }, richesse: { label: "richesse" }, port: { label: "port" }, amarrage: { label: "amarrage" }, constructeurDeBateaux: { label: "compétence du constructeur de bateaux" }, materiauxCaleSeche: { label: "matériaux pour le groupe" }, market: { label: "marché" }, services: { label: "services" }, poi: { label: "points d’intérêt" }, backdrop: { label: "fond" }, when: { label: "condition" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, presences: { label: "factions présentes" , texte: { regime: "technique"} }, compagnies: { label: "compagnies de départ" }, effectif: { label: "hommes en armes" }, region: { label: "région" , texte: { regime: "technique"} }, croissance: { label: "croissance" , texte: { regime: "technique"} }, site: { label: "Site à fouiller" }, presenceDuGuet: { label: "présence du Guet" }, controle: { label: "contrôle des cargaisons" , texte: { regime: "technique"} }, rapporte: { label: "ce que le lieu rapporte" } }), 'worldMap.places[].prose').superRefine((lieu, ctx) => {
-  if (lieu.effectif !== undefined && lieu.tenant === undefined)
-    ctx.addIssue({ code: 'custom', path: ['effectif'], message: 'des hommes en armes servent le tenant du lieu : posez « tenant ».' });
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, pos: { label: "position" }, scene: { label: "scène" , texte: { regime: "technique"} }, entry: { label: "entrée" , texte: { regime: "technique"} }, assaut: { label: "scène de l’assaut" , texte: { regime: "technique"} }, motif: { label: "symbole" , texte: { regime: "technique"} }, embleme: { label: "emblème" }, taille: { label: "taille" }, richesse: { label: "richesse" }, port: { label: "port" }, amarrage: { label: "amarrage" }, constructeurDeBateaux: { label: "compétence du constructeur de bateaux" }, materiauxCaleSeche: { label: "matériaux pour le groupe" }, market: { label: "marché" }, services: { label: "services" }, poi: { label: "points d’intérêt" }, backdrop: { label: "fond" }, when: { label: "condition" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, presences: { label: "factions présentes" , texte: { regime: "technique"} }, compagnies: { label: "compagnies de départ" }, effectif: { label: "hommes en armes" }, region: { label: "région" , texte: { regime: "technique"} }, croissance: { label: "croissance" , texte: { regime: "technique"} }, site: { label: "Site à fouiller" }, presenceDuGuet: { label: "présence du Guet" }, chefs: { label: "chefs de poste" }, guet: { label: "Guet compté" }, controle: { label: "contrôle des cargaisons" , texte: { regime: "technique"} }, rapporte: { label: "ce que le lieu rapporte" } }), 'worldMap.places[].prose').superRefine((lieu, ctx) => {
+  const { guet: hommesDuGuet, ...duTenant } = lieu.effectif ?? {};
+  if (lieu.tenant === undefined && (Object.keys(duTenant).length > 0 || (lieu.guet && lieu.guet.faction === undefined)))
+    ctx.addIssue({ code: 'custom', path: ['effectif'], message: 'des hommes en armes servent le tenant du lieu : posez « tenant », ou la faction du Guet.' });
+  if ((lieu.guet === undefined) !== (hommesDuGuet === undefined))
+    ctx.addIssue({ code: 'custom', path: ['guet'], message: 'un Guet compté se pose avec ses hommes : « guet » et « effectif.guet » vont ensemble.' });
+  for (const poste of posteDuLieuSchema.options) {
+    if (lieu.chefs?.[poste] !== undefined && lieu.effectif?.[poste] === undefined)
+      ctx.addIssue({ code: 'custom', path: ['chefs', poste], message: 'un chef commande un poste compté : posez ses hommes à « effectif », ou un poste vide.' });
+  }
+  if (lieu.guet !== undefined && lieu.presenceDuGuet === undefined)
+    ctx.addIssue({ code: 'custom', path: ['guet'], message: 'un Guet compté veille au lieu : posez « presenceDuGuet ».' });
   if (lieu.taille !== undefined && lieu.port !== undefined)
     ctx.addIssue({ code: 'custom', path: ['taille'], message: 'un lieu à port tient sa taille de son port : « taille » ne s’y pose pas.' });
   if (lieu.market !== undefined && lieu.taille === undefined && lieu.port === undefined)

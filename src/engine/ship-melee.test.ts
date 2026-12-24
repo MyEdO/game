@@ -8,6 +8,7 @@ import type { SizeCategory } from './size';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { drFixe, verdictFixe } from './tests.testkit';
 import { RANGEES_DE_REGLE } from './ruleRefs';
+import { sousLesTaillesDuCoup } from './tailles.testkit';
 import { catalogueDeTest, livreDe, NAVIGATION_DE_TEST, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 const source = { book: 'livre-de-test', page: 1 };
@@ -129,8 +130,8 @@ describe('hullHitAdjust — consommé par applyHit (petites armes / table des Ta
 });
 
 describe('applyHit contre un véhicule sans `comparaisonDesTailles` (DPG 28 l.23)', () => {
-  const coup = (arme: Weapon, cible: Combatant, sl: number, attaquant = bruiser()) =>
-    rederivePassiveAttack(attaquant, cible, arme, { roll: 21, target: 60, success: verdictFixe(true), sl: drFixe(sl), isDouble: false }, arme.type, { catalogue: cat, deFace: false });
+  const coup = (arme: Weapon, cible: Combatant, sl: number, attaquant = bruiser(), catalogue = cat) =>
+    rederivePassiveAttack(attaquant, cible, arme, { roll: 21, target: 60, success: verdictFixe(true), sl: drFixe(sl), isDouble: false }, arme.type, { catalogue, deFace: false });
   it('une flèche inflige ses Dégâts moins le Bonus d’Endurance', () => {
     const res = coup(arc, hull('appareil-temoin', 40), 4);
     expect([res.damage, res.woundsLost, res.sansPrise]).toEqual([11, 7, undefined]);
@@ -144,7 +145,8 @@ describe('applyHit contre un véhicule sans `comparaisonDesTailles` (DPG 28 l.23
     expect(coup({ ...arc, damage: { flat: 0, plusBF: false } } as Weapon, hull('appareil-temoin', 40), 0).woundsLost).toBe(1);
   });
   it('les règles de Taille jouent : deux catégories de plus multiplient les Dégâts (LDB 85 l.361)', () => {
-    expect(coup(hache, hull('appareil-temoin', 40), 0, bruiser('enorme')).damage).toBe(2 * coup(hache, { ...hull('appareil-temoin', 40), size: 'enorme' }, 0, bruiser('enorme')).damage!);
+    const subis = (size: SizeCategory) => coup(hache, { ...hull('appareil-temoin', 40), size }, 0, bruiser('enorme'), sousLesTaillesDuCoup(cat)).damage!;
+    expect(subis('moyenne')).toBe(2 * subis('enorme'));
   });
 });
 

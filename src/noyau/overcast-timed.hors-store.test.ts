@@ -13,15 +13,15 @@ import { herosDeScenario, groupeDeScenario } from '../scenes/test-scenarios/_her
 import { findSpellById, type SpellData } from '../data';
 import { applyOps } from '../engine/ops';
 import { endOfRound, hasCondition, poserLEtat } from '../engine/conditions';
-import { makeRNG } from '../engine/dice';
 import type { Combatant } from '../engine/types';
 import type { CastResult } from '../engine/magic';
-import { desDuTest } from '../engine/dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { drFixe } from '../engine/tests.testkit';
 import { sortDeTest } from './sortDeTest.testkit';
 import { faitsDe } from '../engine/faits';
 import { campOf } from '../engine/relations';
+import { opsAuxDes } from '../engine/opsAuxDes.testkit';
+import { desDuTest } from '../engine/dice.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -37,45 +37,45 @@ beforeEach(() => {
   banc.getState().ensemencerLeTirage(31);
 });
 
-describe('États à durée (ConditionInstance.roundsLeft)', () => {
+describe('États à durée en Rounds', () => {
   it('la pose en Rounds dit et porte sa durée ; endOfRound décrémente puis dissipe', () => {
     const c = pair().ally;
     const pose = poserLEtat(c, 'sonne', 1, catalogueDuProcessus(), { duree: { roundsLeft: 2 } });
     expect(faitsDe(pose)).toEqual([{ genre: 'etat', cible: c.id, camp: campOf(c), id: 'sonne', valeur: 1, duree: { rounds: 2 } }]);
-    expect(c.conditions.find((x) => x.id === 'sonne')?.roundsLeft).toBe(2);
-    endOfRound(c, makeRNG(1), idsDeTest);
+    expect(c.conditions.find((x) => x.id === 'sonne')?.pionsLies).toEqual([{ rang: 1, roundsLeft: 2 }]);
+    endOfRound(c, idsDeTest);
     expect(hasCondition(c, 'sonne')).toBe(true);
-    const log = endOfRound(c, makeRNG(1), idsDeTest).journal;
+    const log = endOfRound(c, idsDeTest).journal;
     expect(hasCondition(c, 'sonne')).toBe(false);
     expect(faitsDe(log), 'l’État échu sort tout entier, dit par son fait').toContainEqual({ genre: 'etat', cible: c.id, camp: campOf(c), id: 'sonne', valeur: -1, tous: true });
   });
 
-  it('un ajout NON temporisé efface la durée (on n\'écourte jamais un État normal)', () => {
+  it('un ajout sans durée laisse au pion daté son échéance, et n’en reçoit aucune (LDB 16 l.11)', () => {
     const c = pair().ally;
     poserLEtat(c, 'aveugle', 1, catalogueDuProcessus(), { duree: { roundsLeft: 3 } });
     poserLEtat(c, 'aveugle', 1, catalogueDuProcessus());
-    expect(c.conditions.find((x) => x.id === 'aveugle')?.roundsLeft).toBeUndefined();
+    expect(c.conditions.find((x) => x.id === 'aveugle')).toEqual({ id: 'aveugle', value: 2, pionsLies: [{ rang: 1, roundsLeft: 3 }] });
   });
 
   it('op condition.durationRounds → pose en Rounds (Régurgitation : Sonné 1d10 Rounds)', () => {
     const c = pair().ally;
-    applyOps(c, [{ op: 'condition', id: { id: 'sonne' }, durationRounds: { dice: { n: 1, sides: 10 } } }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(2) });
-    const inst = c.conditions.find((x) => x.id === 'sonne')!;
-    expect(inst.roundsLeft).toBeGreaterThanOrEqual(1);
-    expect(inst.roundsLeft).toBeLessThanOrEqual(10);
+    opsAuxDes(c, [{ op: 'condition', id: { id: 'sonne' }, durationRounds: { dice: { n: 1, sides: 10 } } }], { auteurId: null, idNeuf: idsDeTest }, desDuTest);
+    const [pion] = c.conditions.find((x) => x.id === 'sonne')!.pionsLies!;
+    expect(pion.roundsLeft).toBeGreaterThanOrEqual(1);
+    expect(pion.roundsLeft).toBeLessThanOrEqual(10);
   });
 });
 
 describe('États récurrents (« un par Round »)', () => {
   it('op condition.perRound : ré-appliqué chaque fin de Round pendant la durée du sort', () => {
     const c = pair().ally;
-    applyOps(c, [{ op: 'condition', id: { id: 'hemorragique' }, perRound: true }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Malédiction', defaultDurationRounds: 2 });
+    applyOps(c, [{ op: 'condition', id: { id: 'hemorragique' }, perRound: true }], { auteurId: null, idNeuf: idsDeTest, label: 'Malédiction', defaultDurationRounds: 2 });
     expect(hasCondition(c, 'hemorragique')).toBe(false); // récurrent : agit en fin de Round
-    endOfRound(c, makeRNG(1), idsDeTest);
+    endOfRound(c, idsDeTest);
     // fin de Round 1 : +1 Hémorragique (le saignement immédiat tick aussi via endOfRound → PB)
     expect(c.conditions.find((x) => x.id === 'hemorragique')?.value).toBeGreaterThanOrEqual(1);
     const v1 = c.conditions.find((x) => x.id === 'hemorragique')!.value;
-    endOfRound(c, makeRNG(1), idsDeTest);
+    endOfRound(c, idsDeTest);
     const v2 = c.conditions.find((x) => x.id === 'hemorragique')?.value ?? 0;
     expect(v2).toBeGreaterThanOrEqual(v1); // ré-appliqué au Round 2 (dernier de l'effet)
     expect(c.activeEffects?.length ?? 0).toBe(0); // l'effet porteur expiré
@@ -86,11 +86,11 @@ describe('États récurrents (« un par Round »)', () => {
     c.items = [];
     // Durée 1 Round portée à 3 par Surincantation de Durée → 3 Rations (1 par Round actif).
     applyOps(c, [{ op: 'perRound', ops: [{ op: 'giveTrapping', objet: { id: 'ration' } }] }],
-      { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Récolte de Rhya', defaultDurationRounds: 3 });
+      { auteurId: null, idNeuf: idsDeTest, label: 'Récolte de Rhya', defaultDurationRounds: 3 });
     expect((c.items ?? []).filter((it) => it.trappingId === 'ration').length).toBe(0); // rien à l'incantation
-    endOfRound(c, makeRNG(1), idsDeTest);
-    endOfRound(c, makeRNG(1), idsDeTest);
-    endOfRound(c, makeRNG(1), idsDeTest);
+    endOfRound(c, idsDeTest);
+    endOfRound(c, idsDeTest);
+    endOfRound(c, idsDeTest);
     expect((c.items ?? []).filter((it) => it.trappingId === 'ration').length).toBe(3);
     expect(c.activeEffects?.length ?? 0).toBe(0); // effet porteur dissipé après 3 Rounds
   });

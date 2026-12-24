@@ -25,7 +25,8 @@ import { engage } from '../engine/engagement';
 import { testScene } from '../scenes/test-fixture';
 import { EMPTY_FLOW, evalCondition, spellEffectOps } from '../engine/flowCore';
 import { applyOps, type GameOp, type OpsCtx } from '../engine/ops';
-import { makeRNG } from '../engine/dice';
+import { deFixe } from '../engine/dice.testkit';
+import { opsAuxDes } from '../engine/opsAuxDes.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import type { Flow } from '../engine/flowCore';
 import { reluDans } from './combatDeTest.testkit';
@@ -59,7 +60,7 @@ const cat = catalogueDeTest({
     { ...etat, id: 'a-terre', label: 'À Terre', nonCumulable: true, passive: [{ op: 'testMod', amount: -20, movementOnly: true }] },
     { ...etat, id: 'aveugle', label: 'Aveuglé' },
     { ...etat, id: 'brise', label: 'Brisé' },
-    { ...etat, id: 'empetre', label: 'Empêtré' },
+    { ...etat, id: 'empetre', label: 'Empêtré', recover: { characteristic: 'force', opposedBy: 'source', enjeu: 'Se libérer.', form: 'descripteur' } },
     { ...etat, id: 'hemorragique', label: 'Hémorragique' },
     { ...etat, id: 'inconscient', label: 'Inconscient', nonCumulable: true },
     { ...etat, id: 'munition-logee', label: 'Munition logée' },
@@ -178,7 +179,8 @@ it('récolte et joue le Test de fin de Round du seul catalogue de la partie', ()
       ...porteur, characteristics: { ...porteur.characteristics, force: 65, endurance: 20 },
     });
     const [etape] = collectRoundEndTestSteps(banc.getState, c);
-    const lignes = fireConditionEffects(banc.getState, c, 'onRoundEnd', { rng: deFixe(35) });
+    let lignes: ReturnType<typeof fireConditionEffects> = [];
+    lesDesA(1, 35, () => { lignes = fireConditionEffects(banc.getState, c, 'onRoundEnd', {}); });
     return {
       blessures: c.wounds.current,
       jet: lignes.find((ligne) => ligne.sorte === 'jet'),
@@ -218,7 +220,7 @@ it('évalue les vues de la cible et du porteur avec le catalogue de l’effet', 
     const get = () => ({ ...banc.getState(), catalogue });
     const porteur = mk({ id: 'porteur', traits: [{ id, arg: 'electrique' }] });
     const cible = mk({ id: 'cible', traits: [{ id, arg: 'poison' }] });
-    applyTriggeredEffects(get, porteur, [{ trigger: 'onHit', on: 'victime', flow }], 'onHit', { victim: cible, rng: desDuTest });
+    applyTriggeredEffects(get, porteur, [{ trigger: 'onHit', on: 'victime', flow }], 'onHit', { victim: cible });
     return cible.wounds.current;
   };
   expect([jouer(catalogueAvecImmunite), jouer(cat), jouer(catalogueAvecImmunite)]).toEqual([12, 15, 12]);
@@ -228,18 +230,18 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
   it('TRAIT Toile : à la touche, la victime gagne Empêtré, d’une Force d’évasion égale à l’Indice (LDB 85 l.417 ; CRB 115 l.386)', () => {
     const spider = mk({ id: 'sp', traits: [{ id: 'toile', value: 40 }] });
     const prey = mk({ id: 'pr' });
-    fireTriggers(noBattle(), spider, 'onHit', { rng: desDuTest, victim: prey });
+    fireTriggers(noBattle(), spider, 'onHit', { victim: prey });
     expect(empetre(prey)?.value).toBe(1);
-    expect(empetre(prey)?.escapeStrength).toBe(40);
+    expect(empetre(prey)?.pionsLies?.[0].entrave?.escapeStrength).toBe(40);
   });
 
   it('ATOUT Immobilisante : l’arme qui touche pose Empêtré — MÊME chemin que le trait', () => {
     const knight = mk({ id: 'kn' });
     const foe = mk({ id: 'fo' });
     const weapon: Weapon = { label: 'Fléau à chaîne', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [{ id: 'immobilisante' }] } as Weapon;
-    fireTriggers(noBattle(), knight, 'onHit', { rng: desDuTest, victim: foe, weapon });
+    fireTriggers(noBattle(), knight, 'onHit', { victim: foe, weapon });
     expect(empetre(foe)?.value).toBe(1);
-    expect(empetre(foe)?.escapeStrength).toBe(knight.characteristics.force);
+    expect(empetre(foe)?.pionsLies?.[0].entrave?.escapeStrength).toBe(knight.characteristics.force);
   });
 
   it('ATOUT Taillade : effet sur CRITIQUE (déclencheur onCrit générique) → Hémorragique ; PAS à la touche simple', () => {
@@ -247,9 +249,9 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
     const foe = mk({ id: 'fo' });
     const weapon: Weapon = { label: 'Hache de Taillade', type: 'melee', damage: { plusBF: true, flat: 6 }, qualities: [{ id: 'taillade' }] } as Weapon;
     const hemo = (c: Combatant) => c.conditions.find((x) => x.id === 'hemorragique');
-    fireTriggers(noBattle(), knight, 'onHit', { rng: desDuTest, victim: foe, weapon }); // touche simple → RIEN (Taillade ne déclenche que sur Critique)
+    fireTriggers(noBattle(), knight, 'onHit', { victim: foe, weapon }); // touche simple → RIEN (Taillade ne déclenche que sur Critique)
     expect(hemo(foe)).toBeUndefined();
-    fireTriggers(noBattle(), knight, 'onCrit', { rng: desDuTest, victim: foe, weapon }); // Critique → Hémorragique, via le MÊME dispatcher data-driven
+    fireTriggers(noBattle(), knight, 'onCrit', { victim: foe, weapon }); // Critique → Hémorragique, via le MÊME dispatcher data-driven
     expect(hemo(foe)?.value).toBe(1);
   });
 
@@ -265,7 +267,7 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
     // Les DEUX branches portent la même feuille : l'issue du jet (tiré par la voie inline) n'entre pas dans la mesure.
     const surLePorteur = { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'condition', id: { id: 'a-terre' } }] } };
     const flow = { kind: 'test', test: { characteristic: 'force' }, reussite: surLePorteur, echec: surLePorteur } as unknown as Flow;
-    applyTriggeredEffects(noBattle(), porteur, [{ trigger: 'onHit', on: 'victime', flow }], 'onHit', { victim: victime, rng: makeRNG(1) });
+    applyTriggeredEffects(noBattle(), porteur, [{ trigger: 'onHit', on: 'victime', flow }], 'onHit', { victim: victime });
     expect(porteur.conditions.map((c) => c.id), 'la feuille `on:caster` doit atteindre le PORTEUR').toEqual(['a-terre']);
     expect(victime.conditions, 'la cible a reçu la conséquence du porteur').toEqual([]);
   });
@@ -284,7 +286,7 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
       non: { kind: 'sequence', etapes: [] },
     } as Flow;
     expect(
-      () => applyTriggeredEffects(noBattle(), porteur, [{ trigger: 'onHit', on: 'victime', flow }], 'onHit', { rng: desDuTest, victim: victime }),
+      () => applyTriggeredEffects(noBattle(), porteur, [{ trigger: 'onHit', on: 'victime', flow }], 'onHit', { victim: victime }),
       'un Test enfoui sous un `choice` a été traversé en SILENCE — aucune branche jouée, aucune levée.',
     ).toThrow(/routeur cadence-aware/);
     expect(victime.conditions, 'la cible a subi une conséquence alors qu’aucun jet n’a été joué.').toEqual([]);
@@ -304,7 +306,7 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
       ],
     } as Flow;
     poserLElan(porteur, 5);
-    applyTriggeredEffects(noBattle(), porteur, [{ trigger: 'onCrit', on: 'victime', flow }], 'onCrit', { rng: desDuTest, victim: victime });
+    applyTriggeredEffects(noBattle(), porteur, [{ trigger: 'onCrit', on: 'victime', flow }], 'onCrit', { victim: victime });
     expect(victime.conditions.find((c) => c.id === 'hemorragique')?.value, 'l’État automatique du Critique manque, ou le choix a été joué GRATUITEMENT.').toBe(1);
     expect(porteur.advantage, 'un Avantage a été dépensé sans que personne n’ait choisi.').toBe(5);
   });
@@ -314,13 +316,13 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
     const foe = mk({ id: 'fo' });
     const logee = (c: Combatant) => c.conditions.find((x) => x.id === 'munition-logee');
     const arc: Weapon = { label: 'Arc long', type: 'distance', damage: { plusBF: false, flat: 4 }, qualities: [{ id: 'empaleuse' }] } as Weapon;
-    fireTriggers(noBattle(), archer, 'onCrit', { rng: desDuTest, victim: foe, weapon: arc, attackType: 'distance', origine: 'coup-critique' });
+    fireTriggers(noBattle(), archer, 'onCrit', { victim: foe, weapon: arc, attackType: 'distance', origine: 'coup-critique' });
     expect(logee(foe)?.value).toBe(1);
-    fireTriggers(noBattle(), archer, 'onCrit', { rng: desDuTest, victim: foe, weapon: arc, attackType: 'distance', origine: 'coup-critique' }); // 2e flèche → empile
+    fireTriggers(noBattle(), archer, 'onCrit', { victim: foe, weapon: arc, attackType: 'distance', origine: 'coup-critique' }); // 2e flèche → empile
     expect(logee(foe)?.value).toBe(2);
     const lance: Weapon = { label: 'Lance de Taillade empaleuse', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [{ id: 'empaleuse' }] } as Weapon;
     const melee = mk({ id: 'me' });
-    fireTriggers(noBattle(), archer, 'onCrit', { rng: desDuTest, victim: melee, weapon: lance, attackType: 'melee', origine: 'coup-critique' });
+    fireTriggers(noBattle(), archer, 'onCrit', { victim: melee, weapon: lance, attackType: 'melee', origine: 'coup-critique' });
     expect(logee(melee)).toBeUndefined(); // « Si l'empalement vient d'une arme à DISTANCE » — mêlée = rien
   });
 
@@ -330,7 +332,7 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
     const arc: Weapon = { label: 'Arc de Taillade', type: 'distance', damage: { plusBF: false, flat: 4 }, qualities: [{ id: 'empaleuse' }, { id: 'taillade' }] } as Weapon;
     const etats = (sansBlessureCritique?: boolean) => {
       const foe = mk({ id: 'fo' });
-      fireTriggers(noBattle(), archer, 'onCrit', { rng: desDuTest, victim: foe, weapon: arc, attackType: 'distance', origine: 'coup-critique', ...(sansBlessureCritique ? { sansBlessureCritique } : {}) });
+      fireTriggers(noBattle(), archer, 'onCrit', { victim: foe, weapon: arc, attackType: 'distance', origine: 'coup-critique', ...(sansBlessureCritique ? { sansBlessureCritique } : {}) });
       return foe.conditions.map((c) => c.id).sort();
     };
     expect(etats(true)).toEqual(['munition-logee']);
@@ -340,13 +342,13 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
   it('déjà Empêtré → la touche ajoute un État (LDB 85 l.417 ; LDB 16 l.11)', () => {
     const spider = mk({ traits: [{ id: 'toile', value: 40 }] });
     const prey = mk({ conditions: [{ id: 'empetre', value: 2 }] });
-    fireTriggers(noBattle(), spider, 'onHit', { rng: desDuTest, victim: prey });
+    fireTriggers(noBattle(), spider, 'onHit', { victim: prey });
     expect(empetre(prey)?.value).toBe(3);
   });
 
   it('TRAIT Nerveux : déclencheur onStartled (magie/bruit) → +3 Brisé sur soi', () => {
     const skittish = mk({ traits: [{ id: 'nerveux' }] });
-    fireTriggers(noBattle(), skittish, 'onStartled', { rng: desDuTest });
+    fireTriggers(noBattle(), skittish, 'onStartled', {});
     expect(skittish.conditions.find((c) => c.id === 'brise')?.value).toBe(3);
   });
 
@@ -373,20 +375,20 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
     const vampire = mk({ id: 'vp', traits: [{ id: 'vampirique' }], wounds: blessuresDeBase(30, 10) });
     const prey = mk({ id: 'pr' });
     // onHit d'une Morsure ayant infligé 6 PB → lifeSteal 1/1 sur l'attaquant (ctx.caster).
-    fireTriggers(noBattle(), vampire, 'onHit', { rng: desDuTest, victim: prey, attackKind: 'morsure', woundsDealt: 6 });
+    fireTriggers(noBattle(), vampire, 'onHit', { victim: prey, attackKind: 'morsure', woundsDealt: 6 });
     expect(vampire.wounds.current).toBe(16); // 10 + 6, plafonné au max (30)
   });
 
   it('TRAIT Vampirique : un coup d’ARME (≠ Morsure) ne draine PAS (Condition attackKind)', () => {
     const vampire = mk({ id: 'vp', traits: [{ id: 'vampirique' }], wounds: blessuresDeBase(30, 10) });
     const prey = mk({ id: 'pr' });
-    fireTriggers(noBattle(), vampire, 'onHit', { rng: desDuTest, victim: prey, attackKind: 'arme', woundsDealt: 6 });
+    fireTriggers(noBattle(), vampire, 'onHit', { victim: prey, attackKind: 'arme', woundsDealt: 6 });
     expect(vampire.wounds.current).toBe(10); // attackKind ≠ 'morsure' → branche then non prise
   });
 
   it('op loseTurn : pose les drapeaux lus au début du Round', () => {
     const c = mk();
-    runPureFlowLines(c, c, { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'loseTurn' }] } }, { source: { kind: 'trait', id: 'stupide' }, catalogue: cat, auteurId: c.id, idNeuf: idsDeTest, rng: makeRNG(1), caster: c });
+    runPureFlowLines(c, c, { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'loseTurn' }] } }, { source: { kind: 'trait', id: 'stupide' }, catalogue: cat, auteurId: c.id, idNeuf: idsDeTest, caster: c });
     expect(c.loseNextAction).toEqual({ kind: 'trait', id: 'stupide', cause: 'perdue' });
     expect(c.loseNextMovement).toEqual({ kind: 'trait', id: 'stupide' });
   });
@@ -419,9 +421,8 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
 
   it('op rollThreshold : UN d10 → soin = la valeur du dé via Formula {rolled}', () => {
     const c = mk({ wounds: blessuresDeBase(20, 0) });
-    applyOps(c, [{ op: 'rollThreshold', sides: 10, thresholds: [{ atLeast: 1, ops: [{ op: 'heal', amount: { rolled: true } }] }] }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: makeRNG(3) });
-    expect(c.wounds.current).toBeGreaterThanOrEqual(1); // a soigné le dé (1..10)
-    expect(c.wounds.current).toBeLessThanOrEqual(10);
+    opsAuxDes(c, [{ op: 'rollThreshold', sides: 10, thresholds: [{ atLeast: 1, ops: [{ op: 'heal', amount: { rolled: true } }] }] }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest }, deFixe(7));
+    expect(c.wounds.current).toBe(7);
   });
 
   it('TRAIT Régénération : onRoundStart, PB>0 → le d10 passe par la porte et régénère sa valeur', () => {
@@ -432,7 +433,7 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
     banc.setState({ battle: { ...b }, pendingCascade: null, pendingLogQueue: [] });
 
     expect(reluDans(banc.getState, troll).wounds.current).toBe(5);
-    fireTriggers(banc.getState, reluDans(banc.getState, troll), 'onRoundStart', { rng: makeRNG(2), set: banc.setState });
+    fireTriggers(banc.getState, reluDans(banc.getState, troll), 'onRoundStart', { set: banc.setState });
     const des = draineEtapes(banc.getState, 50).filter((e) => e.de?.spec.sides === 10);
 
     expect(des).toHaveLength(1);
@@ -446,7 +447,7 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
     H.characteristics.endurance = 80;
     banc.setState({ battle: { ...b }, pendingCascade: null, pendingLogQueue: [] });
     const avant = reluDans(banc.getState, H).wounds.current;
-    fireTriggers(banc.getState, reluDans(banc.getState, E), 'onWoundLoss', { rng: makeRNG(1), set: banc.setState });
+    fireTriggers(banc.getState, reluDans(banc.getState, E), 'onWoundLoss', { set: banc.setState });
     expect(draineEtapes(banc.getState, 50, () => 2).map((e) => e.de?.spec)).toEqual([{ n: 1, sides: 10 }]);
     expect(reluDans(banc.getState, H).wounds.current).toBe(avant - 1);
   });
@@ -465,7 +466,7 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
     };
     const attacker = mk({ id: 'a' });
     const victim = mk({ id: 'v', wounds: blessuresDeBase(15) });
-    const contexte: OpsCtx = { catalogue: cat, auteurId: attacker.id, idNeuf: idsDeTest, rng: makeRNG(3), caster: attacker };
+    const contexte: OpsCtx = { catalogue: cat, auteurId: attacker.id, idNeuf: idsDeTest, caster: attacker };
     runPureFlowLines(victim, attacker, flow, contexte);
     expect(victim.wounds.current).toBe(6); // BE et PA ignorés par défaut
     expect(empetre(victim)?.value).toBe(1);
@@ -497,7 +498,7 @@ describe('Aire source-agnostique — un TRAIT pose `on:{near}` → GameOps à TO
     const far = mk({ id: 'far', pos: { x: 6, y: 12 }, wounds: blessuresDeBase(20) });        // 6 cases → hors rayon
     const get = () => ({ catalogue: cat, battle: { combatants: [attacker, victim, nearA, nearB, far] } }) as never;
 
-    const lines = applyTriggeredEffects(get, attacker, [burstEffect], 'onHit', { victim, rng: makeRNG(1) });
+    const lines = applyTriggeredEffects(get, attacker, [burstEffect], 'onHit', { victim });
 
     expect(nearA.wounds.current).toBe(8);  // 20 − 12
     expect(nearB.wounds.current).toBe(8);  // 20 − 12
@@ -512,7 +513,7 @@ describe('Aire source-agnostique — un TRAIT pose `on:{near}` → GameOps à TO
     const dead = mk({ id: 'dd', pos: { x: 7, y: 6 }, wounds: blessuresDeBase(20, 0), conditions: [{ id: 'inconscient', value: 1 }] });
     const get = () => ({ catalogue: cat, battle: { combatants: [attacker, victim, dead] } }) as never;
 
-    applyTriggeredEffects(get, attacker, [burstEffect], 'onHit', { victim, rng: makeRNG(1) });
+    applyTriggeredEffects(get, attacker, [burstEffect], 'onHit', { victim });
 
     expect(dead.wounds.current).toBe(0); // intact : `isOutOfAction` l'exclut de la collecte d'aire
   });
@@ -532,7 +533,7 @@ describe('Affamé — Test de trigger onKill routé (cadence-aware)', () => {
     hungry.characteristics['force-mentale'] = 1; // FM minimale → Test Accessible (+20) échoué → festoie (loseTurn)
     banc.setState({ battle: { ...b }, pendingCascade: null, pendingLogQueue: [] });
 
-    fireTriggers(banc.getState, reluDans(banc.getState, hungry), 'onKill', { rng: makeRNG(1), set: banc.setState });
+    fireTriggers(banc.getState, reluDans(banc.getState, hungry), 'onKill', { set: banc.setState });
 
     const live = banc.getState().battle!.combatants.find((c) => c.id === hungry.id)!;
     expect(live.loseNextAction).toEqual({ kind: 'trait', id: 'affame', cause: 'perdue' });   // échec FM → festoie (op loseTurn)
@@ -551,7 +552,7 @@ const withCrampes = (over: Partial<Combatant> = {}): Combatant => mk({
 const cond = (c: Combatant, name: string) => c.conditions.find((x) => x.id === name);
 
 /** L'issue d'un Test de Résistance raté de `c`. */
-const testRate = (get: Banc['getState'], c: Combatant, o: Pick<Parameters<typeof jouerLIssueDuTest>[2], 'sl' | 'rng' | 'set'>) =>
+const testRate = (get: Banc['getState'], c: Combatant, o: Pick<Parameters<typeof jouerLIssueDuTest>[2], 'sl' | 'set'>) =>
   jouerLIssueDuTest(get, c, { reussi: false, jet: { porteur: c.id, teste: { skill: { id: 'resistance' } } }, ...o });
 
 describe('onOwnTestFailed — Crampes abdominales (MSRC 16 l.152-158)', () => {
@@ -565,13 +566,13 @@ describe('onOwnTestFailed — Crampes abdominales (MSRC 16 l.152-158)', () => {
 
   it('EARLY-OUT : un combattant sans source onOwnTestFailed → aucun effet, aucune ligne', () => {
     const c = mk({ id: 'sain' });
-    expect(testRate(noBattle(), c, { sl: -6, rng: makeRNG(1) })).toEqual([]);
+    expect(testRate(noBattle(), c, { sl: -6 })).toEqual([]);
     expect(c.conditions).toEqual([]);
   });
 
   it('palier « échec normal » (DR ≤ −2) → Sonné seul (ctx.margin lu par slThreshold)', () => {
     const c = withCrampes();
-    testRate(noBattle(), c, { sl: drFixe(-2), rng: makeRNG(1) });
+    testRate(noBattle(), c, { sl: drFixe(-2) });
     expect(cond(c, 'sonne')?.value).toBe(1);
     expect(cond(c, 'a-terre')).toBeUndefined();
     expect(cond(c, 'inconscient')).toBeUndefined();
@@ -580,21 +581,21 @@ describe('onOwnTestFailed — Crampes abdominales (MSRC 16 l.152-158)', () => {
   it('palier « Impressionnant » (DR ≤ −4) → Sonné + Test de FM raté → À Terre (résolu INLINE)', () => {
     const c = withCrampes();
     // rng FM raté (jet haut) : le sous-Test se résout inline, sa branche fail pose À Terre.
-    testRate(noBattle(), c, { sl: drFixe(-4), rng: deFixe(98) });
+    lesDesA(1, 98, () => { testRate(noBattle(), c, { sl: drFixe(-4) }); });
     expect(cond(c, 'sonne')?.value).toBe(1);
     expect(cond(c, 'a-terre')?.value).toBe(1);
   });
 
   it('palier « Impressionnant » — Test de FM RÉUSSI → pas d’À Terre (branche success vide)', () => {
     const c = withCrampes();
-    testRate(noBattle(), c, { sl: drFixe(-4), rng: deFixe(1) }); // jet bas → réussite
+    lesDesA(1, 1, () => { testRate(noBattle(), c, { sl: drFixe(-4) }); }); // jet bas → réussite
     expect(cond(c, 'sonne')?.value).toBe(1);
     expect(cond(c, 'a-terre')).toBeUndefined();
   });
 
   it('palier « Stupéfiant » (DR ≤ −6) : les trois paliers tirent cumulativement (« ou pire »)', () => {
     const c = withCrampes();
-    testRate(noBattle(), c, { sl: drFixe(-6), rng: deFixe(98) }); // FM raté
+    lesDesA(1, 98, () => { testRate(noBattle(), c, { sl: drFixe(-6) }); }); // FM raté
     expect(cond(c, 'sonne')?.value).toBe(1);
     expect(cond(c, 'a-terre')?.value).toBe(1);
     expect(cond(c, 'inconscient')?.value).toBe(1);
@@ -604,13 +605,13 @@ describe('onOwnTestFailed — Crampes abdominales (MSRC 16 l.152-158)', () => {
     const c = withCrampes();
     // Le FM raté a un DR très négatif (cible basse ≈ FM−20) : sans garde, il ré-émettrait onOwnTestFailed
     // et empilerait un 2ᵉ Sonné. La garde de ré-entrance le bloque → Sonné reste à 1 pion.
-    testRate(noBattle(), c, { sl: drFixe(-4), rng: deFixe(99) });
+    lesDesA(1, 99, () => { testRate(noBattle(), c, { sl: drFixe(-4) }); });
     expect(cond(c, 'sonne')?.value).toBe(1);
   });
 });
 
 // ── Correction 1 : cadence-aware (héros → cascade influençable, PNJ → inline) + ré-entrance en cascade ──
-import { hasCondition, projeterLesEtats } from '../engine/conditions';
+import { difficulteDeLEtat, hasCondition, projeterLesEtats } from '../engine/conditions';
 
 const addCrampes = (c: Combatant) => { c.diseases = [{ id: 'colique', phase: 'active', symptoms: [{ symptomId: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 }]; };
 
@@ -620,7 +621,7 @@ describe('onOwnTestFailed — cadence-aware + seam central de cascade (correctio
     seedBattleRng(1);
     const { H } = ouvrirLeCombatDeTest();
     addCrampes(H);
-    testRate(banc.getState, H, { rng: desDuTest, sl: drFixe(-4), set: banc.setState });
+    testRate(banc.getState, H, { sl: drFixe(-4), set: banc.setState });
     expect(hasCondition(H, 'sonne', cat)).toBe(true);   // palier 1 inline
     expect(hasCondition(H, 'a-terre', cat)).toBe(false); // palier 2 DIFFÉRÉ en cascade (pas résolu inline)
     const step = banc.getState().pendingCascade?.participants.find((s) => s.kind === 'testDeclenche');
@@ -633,7 +634,7 @@ describe('onOwnTestFailed — cadence-aware + seam central de cascade (correctio
     const { H } = ouvrirLeCombatDeTest();
     H.characteristics['force-mentale'] = 1; // FM minimale → le Test de FM échoue à coup sûr
     addCrampes(H);
-    testRate(banc.getState, H, { rng: desDuTest, sl: drFixe(-4), set: banc.setState });
+    testRate(banc.getState, H, { sl: drFixe(-4), set: banc.setState });
     const before = cond(H, 'sonne')?.value ?? 0;
     banc.getState().jetLancer('cascade'); // résout le FM (échec) → À Terre, PAS un 2ᵉ Sonné
     const H2 = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
@@ -646,7 +647,7 @@ describe('onOwnTestFailed — cadence-aware + seam central de cascade (correctio
     const { E } = ouvrirLeCombatDeTest();
     E.characteristics['force-mentale'] = 1; // FM minimale → échec inline → À Terre
     addCrampes(E);
-    testRate(banc.getState, E, { rng: desDuTest, sl: drFixe(-4), set: banc.setState });
+    testRate(banc.getState, E, { sl: drFixe(-4), set: banc.setState });
     expect(banc.getState().pendingCascade?.participants.some((s) => s.kind === 'testDeclenche')).toBeFalsy();
     expect(hasCondition(E, 'a-terre', cat)).toBe(true); // résolu inline (PNJ)
   });
@@ -670,10 +671,10 @@ describe('onOwnTestFailed — cadence-aware + seam central de cascade (correctio
 import { applyAttackResult } from './combatFlow';
 import type { AttackResult } from '../engine/combat';
 import { cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
-import { deFixe, desDuTest } from '../engine/dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { jetDe, MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { lesDesA } from './battleRng.testkit';
 
 describe('onOwnTestFailed — jets d’ATTAQUE (attaquant ET défenseur, MSRC 16)', () => {
   const wpn = (c: Combatant): Weapon => c.weapons?.[0] ?? ({ label: 'Poing', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [] } as Weapon);
@@ -699,14 +700,13 @@ describe('onOwnTestFailed — jets d’ATTAQUE (attaquant ET défenseur, MSRC 16
 });
 
 describe('Test déclenché INLINE : la pénalité d’État lit la Compétence testée (LDB 16 l.35)', () => {
-  const de20 = deFixe(20);
   const issue = (victimeATerre: boolean) => {
     const porteur = mk({ id: 'po' });
     const victime = mk({ id: 'vi' });
     if (victimeATerre) projeterLesEtats(victime, [{ id: 'a-terre', value: 1 }] as never);
     const sur = (id: string) => ({ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'condition', id: { id } }] } });
     const flow = { kind: 'test', test: { characteristic: 'agilite', skill: { id: 'athletisme' } }, reussite: sur('sonne'), echec: sur('aveugle') } as unknown as Flow;
-    applyTriggeredEffects(noBattle(), porteur, [{ trigger: 'onHit', on: 'victime', flow }], 'onHit', { victim: victime, rng: de20 });
+    lesDesA(1, 20, () => { applyTriggeredEffects(noBattle(), porteur, [{ trigger: 'onHit', on: 'victime', flow }], 'onHit', { victim: victime }); });
     return porteur.conditions.map((c) => c.id);
   };
   it('Athlétisme (déplacement) À Terre : 20 contre 30 réussit debout, rate à −20', () => {
@@ -727,15 +727,16 @@ describe('Traits conférés par une attaque, Difficulté portée par l’État',
   });
   it('l’op `condition` fige sa Difficulté sur l’État posé', () => {
     const cible = mk({ id: 'ci' });
-    applyOps(cible, [{ op: 'condition', id: { id: 'empoisonne' }, difficulte: 'difficile' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1) });
-    expect(cible.conditions.find((x) => x.id === 'empoisonne')?.difficulte).toBe('difficile');
+    applyOps(cible, [{ op: 'condition', id: { id: 'empoisonne' }, difficulte: 'difficile' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest });
+    expect(cible.conditions.find((x) => x.id === 'empoisonne')?.pionsLies?.[0].difficulte).toBe('difficile');
   });
   // (#3060 ; LDB 16 l.70) Difficulté la plus dure des poisons cumulés.
   it('des poisons de Difficultés différentes laissent à l’État la plus dure, dans les deux ordres', () => {
     for (const ordre of [['facile', 'difficile'], ['difficile', 'facile']] as const) {
       const cible = mk({ id: 'ci' });
-      for (const difficulte of ordre) applyOps(cible, [{ op: 'condition', id: { id: 'empoisonne' }, difficulte }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1) });
-      expect(cible.conditions.find((x) => x.id === 'empoisonne'), ordre.join(' puis ')).toMatchObject({ value: 2, difficulte: 'difficile' });
+      for (const difficulte of ordre) applyOps(cible, [{ op: 'condition', id: { id: 'empoisonne' }, difficulte }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest });
+      const poison = cible.conditions.find((x) => x.id === 'empoisonne')!;
+      expect([poison.value, difficulteDeLEtat(poison, cat)], ordre.join(' puis ')).toEqual([2, 'difficile']);
     }
   });
   it('l’État `argDifficulty` d’un Trait prend la Difficulté de l’arg, et reste posé sans arg (LDB 85 l.423, l.425)', () => {
@@ -747,7 +748,7 @@ describe('Traits conférés par une attaque, Difficulté portée par l’État',
   it('le Test qui élimine Empoisonné prend la Difficulté que l’État porte', () => {
     const difficulteDuTest = (c: Combatant) => effectSourcesOf(c, objetDuTest, undefined, cat).find((s) => s.key === 'cond:empoisonne')!.effects
       .map((e) => e.flow).find((f): f is Extract<Flow, { kind: 'test' }> => f.kind === 'test')!.test.difficulty;
-    expect(difficulteDuTest(mk({ conditions: [{ id: 'empoisonne', value: 1, difficulte: 'tresDifficile' }] }))).toBe('tresDifficile');
+    expect(difficulteDuTest(mk({ conditions: [{ id: 'empoisonne', value: 1, pionsLies: [{ rang: 1, difficulte: 'tresDifficile' }] }] }))).toBe('tresDifficile');
     const sansDifficulte = mk({ conditions: [{ id: 'empoisonne', value: 1 }] });
     const auteur = entreeDe('etats', 'empoisonne', cat)!.effects!.map((e) => e.flow).find((f) => f.kind === 'test')!.test.difficulty;
     expect(difficulteDuTest(sansDifficulte)).toBe(auteur);
