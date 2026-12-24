@@ -30,7 +30,7 @@ describe('Sorts d’Arcane : ce qui les ouvre se déclare', () => {
     const sort = {
       id: 'sort-commun-de-test', type: 'spells', label: 'Sort commun de test', ecole: 'Magie des Arcanes', subType: null,
       family: 'arcane', commun: true, cn: 1, range: null, target: null, duration: null, desc: 'Sort de test.',
-      source: { book: 'livre-de-base', page: 1 },
+      source: { book: 'guide-frenchy', page: 1 },
     };
     expect(parserSousCatalogue(entree, sort, cat).success).toBe(true);
     const r = parserSousCatalogue(entree, { ...sort, domainId: { id: 'feu' } }, cat);

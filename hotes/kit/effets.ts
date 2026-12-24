@@ -517,7 +517,7 @@ export const VISUELS = {
       },
     };
   },
-  /** La foudre qui tombe du ciel sur la cible : deux frappes, l'éclair blanc du contact, ses crépitements. LDB 48 l.104 */
+  /** La foudre qui tombe du ciel sur la cible : deux frappes, l'éclair blanc du contact, ses crépitements. LDB 48 l.106 */
   foudre: (x, pied, { couleur, echelle: k, graine }) => {
     const r = hasard(graine);
     const bas: Point = [x, pied - CORPS * k * 0.45];
@@ -550,7 +550,7 @@ export const VISUELS = {
       },
     };
   },
-  /** Une lumière blanche aveuglante : ses rais, son cœur éclatant et un anneau qui chatoie. LDB 48 l.300 */
+  /** Une lumière blanche aveuglante : ses rais, son cœur éclatant et un anneau qui chatoie. LDB 48 l.302 */
   eblouissement: (x, pied, { couleur, echelle: k, graine }) => {
     const y = pied - CORPS * k;
     const r = hasard(graine);
@@ -742,7 +742,7 @@ export const VISUELS = {
       },
     };
   },
-  /** Des lambeaux de suaire violets qui dérivent lentement, et le sable fin qui s'écoule. VDM 09 l.130, LDB 48 l.499 */
+  /** Des lambeaux de suaire violets qui dérivent lentement, et le sable fin qui s'écoule. VDM 09 l.130, LDB 48 l.501 */
   suaires: (x, pied, { couleur, echelle: k, graine }) => {
     const r = hasard(graine);
     const lambeaux = Array.from({ length: 4 }, (_, i) => ({ x0: (i - 1.5) * 26 + (r() - 0.5) * 12, y0: 24 + r() * 56, l: 34 + r() * 18, w: 9 + r() * 4, d: i * 90 + r() * 120, ph: r() * 6, dx: (r() - 0.5) * 30, penche: (r() - 0.5) * 0.6, bord: bosses(r, 8, 0.8) }));

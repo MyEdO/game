@@ -3634,7 +3634,20 @@
         "id": "immobilisante"
       }
     ],
-    "desc": "Les armes immobilisantes ne possèdent pas de fourchette de portée, juste la portée listée.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "armes-a-distance",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "f473ef54d8d3e1dd"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 5,
@@ -3706,7 +3719,20 @@
         "id": "immobilisante"
       }
     ],
-    "desc": "Les armes immobilisantes ne possèdent pas de fourchette de portée, juste la portée listée.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "armes-a-distance",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "f473ef54d8d3e1dd"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 6,
@@ -4107,7 +4133,20 @@
         "id": "dangereuse"
       }
     ],
-    "desc": "Une Bombe incendiaire donne +DR État En flammes à chaque cible affectée.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "armes-a-distance",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "887ab9cfb0c68f4c"
+        }
+      ]
+    },
     "price": {
       "gold": 1,
       "silver": 0,
@@ -6307,7 +6346,20 @@
         "id": "partielle"
       }
     ],
-    "desc": "Le cuir souple peut être porté sans pénalité sous n'importe quelle autre Armure.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "63",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "armures",
+          "secOcc": 2,
+          "b0": 1,
+          "b1": 1,
+          "sum": "5e33ea6451eb99e3"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 8,
@@ -6366,7 +6418,20 @@
     "pa": 1,
     "damage": null,
     "qualities": [],
-    "desc": "Le cuir souple peut être porté sans pénalité sous n'importe quelle autre Armure.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "63",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "armures",
+          "secOcc": 2,
+          "b0": 1,
+          "b1": 1,
+          "sum": "5e33ea6451eb99e3"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 14,
@@ -6413,7 +6478,20 @@
     "pa": 1,
     "damage": null,
     "qualities": [],
-    "desc": "Le cuir souple peut être porté sans pénalité sous n'importe quelle autre Armure.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "63",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "armures",
+          "secOcc": 2,
+          "b0": 1,
+          "b1": 1,
+          "sum": "5e33ea6451eb99e3"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 10,
@@ -6460,7 +6538,20 @@
     "pa": 1,
     "damage": null,
     "qualities": [],
-    "desc": "Le cuir souple peut être porté sans pénalité sous n'importe quelle autre Armure.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "63",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "armures",
+          "secOcc": 2,
+          "b0": 1,
+          "b1": 1,
+          "sum": "5e33ea6451eb99e3"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 12,
@@ -8017,7 +8108,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Considéré comme « porté » si vous le mettez en bandoulière.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "64",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sacs-et-contenants",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "a521edd5de3ebd8e"
+        }
+      ]
+    },
     "container": {
       "capacity": 2
     },
@@ -8133,8 +8237,8 @@
           "kind": "blocs",
           "sec": "sacs-et-contenants",
           "secOcc": 1,
-          "b0": 5,
-          "b1": 5,
+          "b0": 4,
+          "b1": 4,
           "sum": "d8430bbfcc4cd610"
         }
       ]
@@ -8225,8 +8329,8 @@
           "kind": "blocs",
           "sec": "sacs-et-contenants",
           "secOcc": 1,
-          "b0": 5,
-          "b1": 5,
+          "b0": 4,
+          "b1": 4,
           "sum": "d8430bbfcc4cd610"
         }
       ]
@@ -8294,8 +8398,8 @@
           "kind": "blocs",
           "sec": "sacs-et-contenants",
           "secOcc": 1,
-          "b0": 6,
-          "b1": 7,
+          "b0": 5,
+          "b1": 6,
           "sum": "17e4479035af7f41"
         }
       ]
@@ -8340,8 +8444,8 @@
           "kind": "blocs",
           "sec": "sacs-et-contenants",
           "secOcc": 1,
-          "b0": 8,
-          "b1": 8,
+          "b0": 7,
+          "b1": 7,
           "sum": "de0c612194d4871a"
         }
       ]
@@ -8400,8 +8504,8 @@
           "kind": "blocs",
           "sec": "sacs-et-contenants",
           "secOcc": 1,
-          "b0": 8,
-          "b1": 8,
+          "b0": 7,
+          "b1": 7,
           "sum": "de0c612194d4871a"
         }
       ]
@@ -8435,7 +8539,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Considéré comme « porté » si vous le fixez à votre dos.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "64",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sacs-et-contenants",
+          "secOcc": 1,
+          "b0": 8,
+          "b1": 8,
+          "sum": "2202e83a146c38a7"
+        }
+      ]
+    },
     "container": {
       "capacity": 4
     },
@@ -8490,8 +8607,8 @@
           "kind": "blocs",
           "sec": "sacs-et-contenants",
           "secOcc": 1,
-          "b0": 11,
-          "b1": 11,
+          "b0": 9,
+          "b1": 9,
           "sum": "1b033cd688e98a59"
         }
       ]
@@ -11319,7 +11436,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Renferme un petit couteau, des herbes et un bocal de sangsue. Un Test de Guérison réussi avec un nécessaire antipoison retire tout État Empoisonné. Le traitement prend au moins deux Rounds.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "67",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "outils-et-necessaires",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "7a230647d3a359a4"
+        }
+      ]
+    },
     "price": {
       "gold": 3,
       "silver": 0,
@@ -11673,7 +11803,28 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "(3 mètres) Une longue perche est utilisée pour diriger une barque ; compte comme une Arme improvisée.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "67",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "outils-et-necessaires",
+          "secOcc": 1,
+          "b0": 7,
+          "b1": 7,
+          "sum": "362f7d9f0ca80568"
+        },
+        {
+          "kind": "blocs",
+          "sec": "outils-et-necessaires",
+          "secOcc": 1,
+          "b0": 10,
+          "b1": 10,
+          "sum": "fe91d8de8483563f"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 8,
@@ -13653,7 +13804,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Les Ateliers incluent des brûleurs à huile, des étagères pleines d'ingrédients, un pilon et un mortier, des cuillères, des bocaux, des poids et une balance.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "69",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "outils-professionnels-et-ateliers",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "57aa203d3ee29fa0"
+        }
+      ]
+    },
     "price": {
       "gold": 80,
       "silver": 0,
@@ -13699,7 +13863,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Les Ateliers incluent des tours à bois, des rabots, des pinces, un stock de bois de charpente, marteau et clous, scie, règle de mesure, craie et fil à plomb.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "69",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "outils-professionnels-et-ateliers",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "52e00ea44fe2ba4f"
+        }
+      ]
+    },
     "price": {
       "gold": 80,
       "silver": 0,
@@ -13749,7 +13926,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Les Ateliers incluent une enclume, un fourneau, un tas-étampe, des masses, des lingots de métal, marteau, tenailles, poinçons, étampes, mèches et foreuses.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "69",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "outils-professionnels-et-ateliers",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "52e00ea44fe2ba4f"
+        }
+      ]
+    },
     "price": {
       "gold": 80,
       "silver": 0,
@@ -13800,7 +13990,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Les Ateliers incluent des moules, des presses, gravoirs, poinçons, cire, acide, marteau et ciseaux.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "69",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "outils-professionnels-et-ateliers",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "52e00ea44fe2ba4f"
+        }
+      ]
+    },
     "price": {
       "gold": 80,
       "silver": 0,
@@ -13846,7 +14049,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Les Ateliers incluent des chevalets ou des piédestaux, des stocks de toiles, de parchemin, de vélin, de bois, d'argile ou de pierres non taillées, brosses et pinceaux, marteau et ciseaux, râpes, limes et grattoirs.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "69",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "outils-professionnels-et-ateliers",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 6,
+          "sum": "3f0182f38b13e6c0"
+        }
+      ]
+    },
     "price": {
       "gold": 80,
       "silver": 0,
@@ -13894,7 +14110,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Les Ateliers incluent des séchoirs, des passoires, des entonnoirs, des bols, des bocaux, pilon et mortier, petits couteaux, sécateurs et gants.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "69",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "outils-professionnels-et-ateliers",
+          "secOcc": 1,
+          "b0": 7,
+          "b1": 7,
+          "sum": "d1edbfc6a0a3c6b9"
+        }
+      ]
+    },
     "price": {
       "gold": 80,
       "silver": 0,
@@ -13940,7 +14169,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Les Ateliers incluent des poulies, des cordes, des tables à dessin, sablier, règle de mesure, cordeau, compas de dessin et équerre en T.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "69",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "outils-professionnels-et-ateliers",
+          "secOcc": 1,
+          "b0": 8,
+          "b1": 8,
+          "sum": "06e4795e0e3e70a1"
+        }
+      ]
+    },
     "price": {
       "gold": 80,
       "silver": 0,
@@ -13986,7 +14228,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Les Ateliers incluent des dessins anatomiques, des instruments assortis et une table de chirurgie, aiguilles et sutures, bandages, scalpel, vinaigre, forceps et speculum.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "69",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "outils-professionnels-et-ateliers",
+          "secOcc": 1,
+          "b0": 9,
+          "b1": 9,
+          "sum": "25b902ddcf075396"
+        }
+      ]
+    },
     "price": {
       "gold": 80,
       "silver": 0,
@@ -14389,7 +14644,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Pilon et Mortier, petits couteaux, sécateurs et gants",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "69",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "outils-professionnels-et-ateliers",
+          "secOcc": 1,
+          "b0": 7,
+          "b1": 7,
+          "sum": "d1edbfc6a0a3c6b9"
+        }
+      ]
+    },
     "price": {
       "gold": 3,
       "silver": 0,
@@ -15000,7 +15268,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Combiner les venins d'un Amphisbaena (un serpent rare à deux têtes) et d'un Jabberslythe produit un poison inodore et incolore. Quand il est ingéré, la mixture mortelle inflige 4 État Empoisonné. Combattu avec un Test de Résistance Complexe (-10).",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "71",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "drogues-et-poisons",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "41ab352118dd58be"
+        }
+      ]
+    },
     "price": {
       "gold": 40,
       "silver": 0,
@@ -15339,7 +15620,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Cette plante mortelle pousse dans les jungles des Terres du Sud, et elle est utilisée pour empoisonner les lames. Les victimes qui subissent au moins 1 Point de Blessure d'une lame recouverte de sa sève subissent immédiatement 2 État Empoisonnés. Combattu avec un Test de Résistance Complexe (-10).",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "71",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "drogues-et-poisons",
+          "secOcc": 1,
+          "b0": 7,
+          "b1": 7,
+          "sum": "aea2c7d7f2bfe528"
+        }
+      ]
+    },
     "price": {
       "gold": 20,
       "silver": 0,
@@ -15347,7 +15641,7 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 306
+      "page": 307
     },
     "consumable": {
       "kind": "effet",
@@ -16098,7 +16392,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Appliqués sur une plaie, les cataplasmes constitués de ce coagulant végétal retirent tout État Hémorragique sans Test de Guérison. Dose: 1 par Blessure Critique.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "72",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "herbes-et-potions",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "caf4c87e0a643edf"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 15,
@@ -16238,7 +16545,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "Boire cette décoction retire instantanément tout État Exténué.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "72",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "herbes-et-potions",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 6,
+          "sum": "418c0580cdccc8c3"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 18,
@@ -19816,7 +20136,20 @@
     "pa": null,
     "damage": null,
     "qualities": [],
-    "desc": "(10 mètres)",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "74",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "possessions-diverses",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "58423b256c731f70"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 8,
@@ -20257,7 +20590,20 @@
         }
       }
     ],
-    "desc": "Fournit un éclairage sur 20 mètres.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "74",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "possessions-diverses",
+          "secOcc": 1,
+          "b0": 9,
+          "b1": 9,
+          "sum": "69f022ab633639ec"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 12,
@@ -20265,7 +20611,7 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 308
+      "page": 309
     },
     "variants": [
       {
@@ -21256,7 +21602,28 @@
         "id": "percutante"
       }
     ],
-    "desc": "Les lances de cavalerie ressemblent à des lances ordinaires, mais avec une lourde poignée conçue pour caler l'arme contre le bras et le torse d'un chevalier qui charge. La demi-lance de cavalerie est similaire, mais plus courte et plus légère.\n\nLes lances de cavalerie et les demi-lances de cavalerie sont considérées comme des armes improvisées si vous les utilisez lors d'un Round où vous n'avez pas Chargé.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-armes-de-cavalerie",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "799b7ce538fc4676"
+        },
+        {
+          "kind": "blocs",
+          "sec": "tableau-des-armes-de-cavalerie",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "0fd27deae0b89165"
+        }
+      ]
+    },
     "price": {
       "gold": 1,
       "silver": 0,
@@ -21264,7 +21631,7 @@
     },
     "source": {
       "book": "aux-armes",
-      "page": 90
+      "page": 93
     },
     "shape": {
       "id": "demi_lance"
@@ -21651,7 +22018,20 @@
         "id": "lente"
       }
     ],
-    "desc": "Un lacet étrangleur est une longueur de corde ou de fil faite pour être passée autour du cou de l'adversaire et serrée le plus possible par les mains de celui qui la manie. Un Personnage qui se trouve dans un relais de poste ou dans un lieu urbain peut fabriquer un lacet étrangleur en réussissant un Test étendu de Métier (Cirier, Ingénieur, Tailleur ou Tanneur) Intermédiaire (+0) qui nécessite un total de 5 DR.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-armes-de-bagarre",
+          "secOcc": 1,
+          "b0": 8,
+          "b1": 8,
+          "sum": "912802b8fd41d1b5"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 1,
@@ -21659,7 +22039,7 @@
     },
     "source": {
       "book": "aux-armes",
-      "page": 90
+      "page": 94
     },
     "shape": {
       "id": "lacet_etrangleur"
@@ -22279,7 +22659,20 @@
         "value": 1
       }
     ],
-    "desc": "Au fil des années, beaucoup de modèles de tête de flèche différents ont été conçus, mais les variantes les plus répandues sont la flèche barbelée, qui inflige de vilaines blessures par entaille et cause des dommages supplémentaires si elle n'est pas retirée très précautionneusement, et la flèche bodkin, qui est dotée d'une robuste pointe en pic pour perforer les armures.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-munitions",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "e40d6cabcbca27a2"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 8,
@@ -22315,7 +22708,20 @@
         "id": "perforante"
       }
     ],
-    "desc": "Au fil des années, beaucoup de modèles de tête de flèche différents ont été conçus, mais les variantes les plus répandues sont la flèche barbelée, qui inflige de vilaines blessures par entaille et cause des dommages supplémentaires si elle n'est pas retirée très précautionneusement, et la flèche bodkin, qui est dotée d'une robuste pointe en pic pour perforer les armures.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-munitions",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "e40d6cabcbca27a2"
+        }
+      ]
+    },
     "price": {
       "gold": 0,
       "silver": 8,
@@ -28419,7 +28825,20 @@
         "value": 4
       }
     ],
-    "desc": "Une bombe incendiaire fait subir à toutes les cibles affectées 1 +DR États En flammes.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pierriers",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "0777a0dc384c0a13"
+        }
+      ]
+    },
     "price": {
       "gold": 1,
       "silver": 0,
@@ -28427,7 +28846,7 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 106
+      "page": 101
     }
   },
   {
@@ -29069,7 +29488,20 @@
         "id": "perforante"
       }
     ],
-    "desc": "Fondamentalement, il s'agit d'un boulet de canon. Le prix indiqué pour un boulet crache-plomb comprend 2/- pour la quantité de poudre suffisante pour tirer un seul coup. Le boulet peut souvent être récupéré. En le tirant à nouveau, vous dépensez uniquement le prix de la poudre.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "munitions-des-ogres",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "687d0f829d0b0c85"
+        }
+      ]
+    },
     "price": {
       "gold": 1,
       "silver": 0,
@@ -29101,7 +29533,28 @@
         "id": "impenetrable"
       }
     ],
-    "desc": "Qu'elle soit faite de métal, de bois dur, d'os ou de cuir, la pansière d'un ogre a encore plus de valeur que la massue la mieux portée. Elle protège le ventre de l'ogre, où se trouvent la plupart de ses organes vitaux, et sert à la fois de source de protection et de support pour les symboles militaires ou religieux. De nombreuses pansières arborent la représentation de la Gueule, un anneau de dents déchiquetées qui symbolise à la fois le dieu affamé des ogres et leur propre appétit vorace.\n\nLes pansières des ogres sont particulièrement adaptées à leur anatomie. Même si elles étaient réduites, elles n'offriraient qu'une protection partielle aux races dont les organes vitaux ne se trouvent pas dans leur ventre.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "armures-des-ogres",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "ca551d39045d002a"
+        },
+        {
+          "kind": "blocs",
+          "sec": "pansiere",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "7ad875342b79edf3"
+        }
+      ]
+    },
     "price": {
       "gold": 20,
       "silver": 0,
