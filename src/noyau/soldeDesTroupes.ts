@@ -34,7 +34,7 @@ export const REGLE_DE_LA_SOLDE = { kind: 'regle', id: 'cout-de-la-guerre' } as c
 const JOURS_SANS_SOLDE = 2;
 
 /** Ce que coûtent par jour les hommes en nombre de la compagnie `c` : la somme de leurs Statuts, celui de la carrière de leur profil
- *  (`creatures.carriere`). PUR. ADE II 08 l.55 */
+ *  (`creatures.carriere`). PUR. ADE II 08 l.56 */
 export function soldeDuJour(c: Pick<Compagnie, 'effectif'>, cat: Catalogue): Money {
   return fromBrass(troupesDe(c.effectif).reduce((somme, { id, nombre }) => {
     const carriere = entreeDe('creatures', id, cat)?.carriere;
