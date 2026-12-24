@@ -11,8 +11,8 @@
  */
 import {
   humanizeRefus,
-  desFixes, gesteDeResoudreLeTour, membresDebout, ouDeLaRencontre, partieDeLaRencontre, plateauDeLaRencontre, poseDuScenario, rapportDeLaRencontre, refusDeLaRencontreDistante,
-  rencontreAuxDesDuMonde, sceneAuteurDuRegistre, sceneDuScenario, scenarioDeLaRencontre, snapshotSave,
+  desFixes, gesteDeResoudreLeTour, membresDebout, ouDeLaRencontre, partieDeLAffaire, plateauDeLaRencontre, poseDuScenario, rapportDeLaRencontre, refusDeLaRencontreDistante,
+  rencontreAuxDesDuMonde, sceneAuteurDuRegistre, sceneDuScenario, scenarioDeLaRencontre,
   type AdversaireDuCombat, type EntreeDuJournal, type Jeu, type OuDeLaRencontre, type RapportDeRencontre, type RencontreDuTour, type ResultatDeLAppel,
 } from '../noyau/index';
 import { jouerLeCombat, type IssueDuCombat } from './combat';
@@ -52,7 +52,7 @@ function jouerJusquAuRepos(o: PartieAuGroupe, recus: readonly ResultatDeLAppel[]
 const engagees = (s: Jeu, camp: readonly string[]): AdversaireDuCombat[] =>
   camp.map((compagnie) => ({ compagnie, membres: membresDebout(s, compagnie).map((h) => h.id) }));
 
-/** Ouvre dans sa partie dérivée (`partieDeLaRencontre`) la première affaire qui attend au monde `o`, du jeu `jeu`, et
+/** Ouvre dans sa partie dérivée (`partieDeLAffaire`) la première affaire qui attend au monde `o`, du jeu `jeu`, et
  *  l'y fait entrer sur son plateau (`plateauDeLaRencontre`) : une rencontre, ses camps engagés de tous leurs membres debout
  *  (`engagees`), son plateau au scénario tiré (`scenarioDeLaRencontre`, `sceneDuScenario`, `poseDuScenario`, MyEdO/game#5215) ;
  *  une visite, à la scène de son lieu, sans combat (MyEdO/game#7015) : la partie dérivée, branchée, et le résultat de cette
@@ -64,7 +64,7 @@ export function ouvrirLaRencontre(o: PartieAuGroupe, jeu: JeuOuvert<Livre>): Par
   const refus = refusDeLaRencontreDistante(monde);
   if (refus) throw new ErreurDeGeste('regle', humanizeRefus(refus, monde.catalogue));
   const pilotage = rencontreAuxDesDuMonde(monde) ? { cadence: 'auto', desFixes: desFixes() } as const : undefined;
-  const derivee = rouvrirLaSauvegarde(partieDeLaRencontre(snapshotSave(monde, new Date(0).toISOString())), jeu, () => {}, o.jetons.suivant(), pilotage);
+  const derivee = rouvrirLaSauvegarde(partieDeLAffaire(monde), jeu, () => {}, o.jetons.suivant(), pilotage);
   try {
     derivee.partie.etat().poserLeReseau(monde.net);
     const s = derivee.partie.etat();

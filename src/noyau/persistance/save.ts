@@ -341,6 +341,18 @@ const ventesSchema = z.strictObject({ semaine: z.int().nonnegative(), nombres: z
 /** Les routes finies d'une compagnie (`Compagnie.routesFinies`) à la frontière de la save. */
 const routesFiniesSchema = z.array(z.strictObject({ route: z.string(), jour: z.int().nonnegative(), heures: z.number().nonnegative().optional() })).optional();
 
+/** La mémoire d'une compagnie (`Compagnie.memoire`) à la frontière de la save. MyEdO/game#5325 */
+const memoireSchema = z.strictObject({
+  explored: z.record(z.string(), z.array(z.string())), personnesVues: z.record(z.string(), z.record(z.string(), z.string())), meneurChoisi: z.string().nullable(),
+  journal: z.array(z.looseObject({ sorte: z.string() })), clues: z.record(z.string(), z.looseObject({ stadeCourant: z.string(), statut: z.string() })),
+  dialogueHistory: z.array(z.looseObject({ choiceText: z.string(), dialogueId: z.string() })),
+}).optional();
+
+/** Le départ d'une compagnie chez son joueur (`Compagnie.sortie`) à la frontière de la save. MyEdO/game#5325 */
+const sortieSchema = z.int().nonnegative().optional();
+/** Ce qu'une compagnie a vécu chez son joueur (`Compagnie.vecu`) à la frontière de la save. MyEdO/game#5325 */
+const vecuSchema = z.strictObject({ minute: z.int(), jour: z.int(), aube: z.int() }).optional();
+
 /** La tenue d'un établissement de la carte de l'état à la frontière de la save : son tenant d'auteur et les factions
  *  présentes, jugés sous le catalogue de la partie. MyEdO/game#5587 */
 const tenueDuNoeudSchema = z.object({ tenant: tenantDeFactionSchema.optional(), presences: refs('faction').optional() });
@@ -772,12 +784,14 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   if (!parParticipant(z.string().refine((fin) => !!paquet?.narratif.clotures.some(({ id }) => id === fin))).safeParse(data.finsAtteintes).success) return true;
   if (!data.scheduledEffects.every((effet) => participantSchema.optional().safeParse(effet.participant).success)) return true;
   if (!z.array(participantSchema).refine((ids) => new Set(ids).size === ids.length).safeParse(data.victoiresLues).success) return true;
+  if (![data.exclusifsTenus, data.personnagesTenus].every((ids) => z.array(z.string()).safeParse(ids).success)) return true;
   for (const compagnie of data.compagnies ?? []) {
     if ((compagnie.position && !resolu(compagnie.position)) || !travailSchema.safeParse(compagnie.travail).success || !ventesSchema.safeParse(compagnie.ventes).success
       || !routesFiniesSchema.safeParse(compagnie.routesFinies).success) return true;
     if ([compagnie.vaincue, compagnie.cachee, compagnie.candidats].some((marque) => marque !== undefined && (marque !== true || !compagnie.position))) return true;
     if (!z.record(z.string(), z.boolean()).optional().safeParse(compagnie.flags).success) return true;
     if (!participantSchema.optional().safeParse(compagnie.participant).success) return true;
+    if (!memoireSchema.safeParse(compagnie.memoire).success || !sortieSchema.safeParse(compagnie.sortie).success || !vecuSchema.safeParse(compagnie.vecu).success) return true;
     const motif = compagnie.pilotage?.motif;
     if (motif !== undefined && (!z.strictObject({ but: z.enum(BUTS_DE_CAMPAGNE), cible: refDeLieuEtatSchema }).safeParse(motif).success || !resolu(motif.cible))) return true;
     const expedition = compagnie.pilotage?.expedition;

@@ -12,7 +12,8 @@ import { PARTICIPANT_LOCAL, type IdParticipantDeCampagne } from './participantsD
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { IdDeLieu } from '../lib/idDeLieu';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { isNamed } from '../data/schemas/catalogue/porteurs';
 import { lieuDeLaFaction, noeudDe, tenantDe } from '../engine/factions';
 import type { Tenant } from '../data/schemas/grammaire/faction';
 import { isOutOfAction } from '../engine/conditions';
@@ -216,6 +217,19 @@ export function reserveDuHeros(s: Pick<Jeu, 'compagnies'>, id: string): { compag
 export const compagnieAuMonde = (s: Pick<Jeu, 'tourDeCampagne'>, c: Compagnie): boolean =>
   c.position !== null || !!s.tourDeCampagne?.trajets[c.id];
 
+/** La bande de la compagnie `c` est-elle chez son joueur (`Compagnie.sortie`) ? PUR. MyEdO/game#5325 */
+export const bandeSortie = (c: Compagnie): boolean => c.sortie !== undefined;
+
+/** Le lieu `lieu` est-il joué hors du monde : une bande en est partie chez son joueur (`bandeSortie`), d'un autre participant
+ *  que `participant` ? PUR. MyEdO/game#5325 */
+export const lieuJoueAilleurs = (s: Pick<Jeu, 'compagnies'>, lieu: IdDeLieu | undefined, participant: IdParticipantDeCampagne): boolean =>
+  lieu !== undefined && s.compagnies.some((c) => bandeSortie(c) && c.position?.lieu === lieu && participantDeLaCompagnie(s, c.id) !== participant);
+
+/** Refus de ce que la compagnie `compagnie` changerait à son lieu, offres, échoppes, site, candidats et scènes, tant que la
+ *  bande d'un autre joueur le joue (`lieuJoueAilleurs`). PUR. MyEdO/game#5325 */
+export const refusDuLieuOccupe = (s: Pick<Jeu, 'compagnies'>, compagnie: IdDeCompagnie): RaisonDuRefus | null =>
+  (lieuJoueAilleurs(s, compagnieParId(s, compagnie)?.position?.lieu, participantDeLaCompagnie(s, compagnie)) ? { motif: 'lieuOccupe' } : null);
+
 /** LDB 18 l.296 ; LDB 18 l.338-342 ; LDB 66 l.12-16 ; MyEdO/game#5585 */
 export function reserveSoumiseALEntretien(s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe' | 'tourDeCampagne'>): MembreDeLaReserve[] {
   return [
@@ -269,6 +283,10 @@ export type EtatDesCompagniesEtPlaces = EtatDesCompagnies & EtatDesPlaces;
 /** Les héros placés : le groupe engagé, puis la réserve de chaque compagnie, puis les détenus. Ce que désigne
  *  `IdDeHerosPlace`. MyEdO/game#5251 ; MyEdO/game#7420 */
 export const herosPlaces = (s: EtatDesPlaces): Combatant[] => [...s.party, ...s.compagnies.flatMap(herosDeLaReserve), ...s.detenus.map((d) => d.heros)];
+
+/** Les personnages nommés (`isNamed`) du bestiaire que portent les héros `heros`, vivants ou morts, par id. PUR. MyEdO/game#5215 */
+export const nommesPlaces = (heros: readonly Combatant[], cat: Catalogue): string[] =>
+  heros.flatMap(({ creatureId }) => { const fiche = entreeDe('creatures', creatureId, cat); return fiche && isNamed(fiche) ? [fiche.id] : []; });
 
 /** La place d'un héros : engagé au groupe, dans la réserve d'une compagnie, ou détenu (`compagnie` : celle d'où il vient). */
 export type PlaceDuHeros = { heros: Combatant } & ({ ou: 'groupe' } | { ou: 'reserve' | 'geole'; compagnie: IdDeCompagnie });

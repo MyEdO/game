@@ -11,11 +11,11 @@
  * sans Test dure un jour et donne trois objets à conséquence, que des poursuites suivent ; la rangée ensevelie gardée.
  */
 import { describe, expect, it } from 'vitest';
-import type { JeuOuvert, PartieAuGroupe, PartieOuverte } from '../hote/partie';
+import { rouvrirLaSauvegarde, type JeuOuvert, type PartieAuGroupe, type PartieOuverte } from '../hote/partie';
 import type { ResultatDeLAppel } from './index';
 import { ouvrirLaRencontre, rendreLaRencontreJouee } from '../hote/tour';
 import { jouerLeCombat } from '../hote/combat';
-import { choisirSansJoueur } from '../hote/rencontre';
+import { choisirSansJoueur, jouerLesGestesAttendus } from '../hote/rencontre';
 import { projeter, PROJECTION_SANS_BORNE } from '../hote/projection';
 import { GUILDE, LIGUE } from '../engine/factionsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -24,13 +24,18 @@ import type { FaitDuTour } from '../engine/journal';
 import type { GameOp } from '../engine/ops';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { buildScene } from './mapSpec';
+import { garanti } from '../lib/garanti';
+import { bourseDeLaCompagnie } from './bourseFlow';
+import { jeuBranche } from './branchement';
+import { runFlow } from './combatEffects';
+import { engage } from './creation/engagement.testkit';
 import { draineCascade } from './cascade.testkit';
 import { compagnieParId, effectifDeLaCompagnie, placeDuHeros } from './compagnies';
 import { initialNet, type Jeu } from './etat';
 import { intentAllowedFor } from './netOwnership';
 import { jetSurfaced, siegeDe } from './sieges';
 import { poursuitesEnVue, refusDeFouillerLeSite, siteDuLieuEnVue, siteEnVue } from './sites';
-import { snapshotSave } from './persistance/save';
+import { lireSave, snapshotSave } from './persistance/save';
 import {
   ordresDuSiege,
   partieDeLaRencontre,
@@ -157,6 +162,61 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
       expect(objets(placeDuHeros(s, 'r1')!.heros), 'le butin au sac de son héros').toContain(OBJETS.or);
       expect([s.tourDeCampagne!.rencontres, siegeDe(s, 'r1'), s.net.mySeat]).toEqual([[], 0, 0]);
     } finally {
+      o.partie.fermer();
+    }
+  }, 120_000);
+
+  it('la visite rendue sans quitter le site : le site tel qu’il est laissé au monde, et ce que porte la compagnie en visite chez elle, rien au groupe (MyEdO/game#5325)', () => {
+    const o = lancer(carteAuSite({ rangee: RANGEES.profanee }), JEU);
+    try {
+      const c = defricheurs(o);
+      resoudreLeTour(o);
+      const { derivee } = enScene(o, (d) => {
+        expect(envoyerAuSiege(d, 'entrerAuSite').issue).toBe('appliquee');
+        expect(envoyerAuSiege(d, 'fouillerLeSite', 'r1', FOUILLES.sansTest).issue).toBe('appliquee');
+        draineCascade(() => d.partie.etat());
+        const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
+        runFlow(get, set, { kind: 'effet', effet: { type: 'setFlag', flag: 'vu-aux-ruines', value: true } }, 'Effet');
+      });
+      expect(derivee.partie.etat().site?.lieu, 'prémisse : le site encore ouvert').toBe(RUINES);
+      const rapport = rapportDeLaRencontre(derivee.partie.etat());
+      derivee.partie.fermer();
+      expect(rapport.bande?.compagnieDuGroupe).toBe(c);
+      expect(o.partie.rendreLaRencontre(rapport).issue).toBe('appliquee');
+      draineCascade(() => o.partie.etat());
+      const s = o.partie.etat();
+      expect([s.site, s.sitesVisites[RUINES], compagnieParId(s, c)!.pilotage?.expedition?.visitee]).toEqual([null, { lieu: RUINES, rangee: RANGEES.profanee, surPiste: false, closes: [FOUILLES.sansTest] }, true]);
+      expect([compagnieParId(s, c)!.flags, s.flags['vu-aux-ruines'], objets(placeDuHeros(s, 'r1')!.heros).includes(OBJETS.or)]).toEqual([{ 'vu-aux-ruines': true }, undefined, true]);
+    } finally {
+      o.partie.fermer();
+    }
+  }, 120_000);
+
+  it('la bande du siège 1 fouille chez elle le site de son lieu : refusée au retour tant qu’elle y est, elle rend le site fouillé et son butin (MyEdO/game#5325)', () => {
+    const o = lancer(carteAuSite({ rangee: RANGEES.piste, surPiste: true }), JEU);
+    let chez: PartieAuGroupe | undefined;
+    try {
+      o.partie.etat().recruterLeHeros(engage('r1'));
+      const bande = poserSous(o, 'Bande d’Anna', ['v1'], RUINES, LIGUE, undefined);
+      o.partie.etat().poserLeReseau({ ...initialNet(), mode: 'hote', roomCode: 'ABC234', seatNames: { 0: 'Marc', 1: 'Anna' }, presence: { 1: 'present' } });
+      o.partie.etat().affecterLaCompagnieAuSiege(bande, 1);
+      const lue = lireSave(JSON.stringify(o.partie.envoyerLaBande(bande).partie), null);
+      if (typeof lue === 'string') throw new Error(lue);
+      chez = rouvrirLaSauvegarde(lue, JEU, () => {});
+      const jouer = (type: string, ...args: unknown[]) => expect(envoyerAuSiege(chez!, type, ...args).issue, type).toBe('appliquee');
+      const rendre = () => o.partie.rendreLaBande(snapshotSave(chez!.partie.etat(), '2026-12-23T00:00:00.000Z')).refus;
+      jouer('entrerAuSite');
+      jouer('fouillerLeSite', 'v1', FOUILLES.dePiste);
+      draineCascade(() => chez!.partie.etat());
+      jouerLesGestesAttendus(chez, [], { choisir: choisirSansJoueur }, () => null);
+      expect(rendre()).toEqual({ motif: 'siteDejaOuvert' });
+      expect(o.partie.etat().sitesVisites[RUINES], 'rien n’est écrit').toBeUndefined();
+      jouer('quitterLeSite');
+      expect(rendre()).toBeUndefined();
+      expect([o.partie.etat().site, o.partie.etat().sitesVisites[RUINES]]).toEqual([null, { lieu: RUINES, rangee: RANGEES.piste, surPiste: true, closes: [FOUILLES.dePiste] }]);
+      expect(bourseDeLaCompagnie(o.partie.etat(), bande)).toEqual(bourseDeLaCompagnie(chez.partie.etat(), bande));
+    } finally {
+      chez?.partie.fermer();
       o.partie.fermer();
     }
   }, 120_000);
@@ -349,8 +409,10 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
     return { issue, engages };
   };
 
+  /** La graine où la compagnie vainc la garde du site : mesurée, la première de 1 à 14. */
+  const GRAINE_DE_LA_GARDE = 2;
   it('la garde du site se combat, la compagnie entière dans le camp du groupe : vaincue, la voie est libre à la scène du lieu (MyEdO/game#7442)', () => {
-    const o = lancer(carteAuSite({ rangee: RANGEES.ensevelie }), JEU, {}, { scenes: [ruinesATenir()] });
+    const o = lancer(carteAuSite({ rangee: RANGEES.ensevelie }), JEU, {}, { scenes: [ruinesATenir()], graine: GRAINE_DE_LA_GARDE });
     try {
       defricheurs(o);
       resoudreLeTour(o);
@@ -376,7 +438,7 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
 
   it('sous la fouille d’après bataille, la garde combattue n’est pas une issue du tour : une seule issue, une visite par camp (MyEdO/game#5274)', () => {
     const jeu = jeuAccompagne({ ...REGLAGE, fouille: { vainqueur: 10 } });
-    const o = lancer(carteAuSite({ rangee: RANGEES.ensevelie }), jeu, {}, { scenes: [ruinesATenir()] });
+    const o = lancer(carteAuSite({ rangee: RANGEES.ensevelie }), jeu, {}, { scenes: [ruinesATenir()], graine: GRAINE_DE_LA_GARDE });
     try {
       const c = defricheurs(o);
       jouerLesOps(o, { op: 'deplacerCompagnie', compagnie: { id: c }, vers: { lieu: { id: RUINES } } } as GameOp);
@@ -404,7 +466,7 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
   }, 120_000);
 
   it('la garde se combat sur la scène du lieu, même quand le groupe n’y est pas entré (MyEdO/game#7442)', () => {
-    const o = lancer(carteAuSite({ rangee: RANGEES.ensevelie }), JEU, {}, { scenes: [ruinesATenir()] });
+    const o = lancer(carteAuSite({ rangee: RANGEES.ensevelie }), JEU, {}, { scenes: [ruinesATenir()], graine: GRAINE_DE_LA_GARDE });
     try {
       defricheurs(o);
       resoudreLeTour(o);

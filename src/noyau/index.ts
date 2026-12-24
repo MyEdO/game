@@ -979,7 +979,6 @@ export type { Livre } from '../data/schemas/catalogue/composition';
 export {
   gesteDeResoudreLeTour,
   ouDeLaRencontre,
-  partieDeLaRencontre,
   plateauDeLaRencontre,
   premierTour,
   rapportDeLaRencontre,
@@ -992,6 +991,7 @@ export {
   type RapportDeRencontre,
   type ReglageDuTour,
 } from './tourDeCampagne';
+export { partieDeLAffaire } from './partieDeLaBande';
 export { lotDeLObjet } from './monde/carrier';
 export { butsAuSol, lieuxTenus, objetsDuScenarioPortes, type ButAuSol } from './objectifDeBataille';
 export { poseDuScenario, scenarioDeLaRencontre, sceneDuScenario } from './scenariosDeBataille';

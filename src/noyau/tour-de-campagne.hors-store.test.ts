@@ -2489,9 +2489,11 @@ describe('les compagnies tenues par un siège (MyEdO/game#5221, lot B1)', () => 
   });
 
   it('le siège 1 ordonne sa compagnie et se voit refuser celle du siège du monde ; le tour attend le siège 1, nommé, jusqu’à son ordre', () => {
-    const { o, h } = partieDuTour();
+    const { o: neuve, h } = partieDuTour();
+    let o: PartieAuGroupe = neuve;
     try {
       const anna = poser(o, 'Bande d’Anna', 'a1', C, null, false);
+      o = rouvertAvec(o, (m) => (m.id === 'a1' ? { ...m, wounds: { ...m.wounds, current: 1 } } : m));
       asseoir(o, null);
       o.partie.etat().affecterLaCompagnieAuSiege(anna, 1);
       expect(siegesEnAttente(o.partie.etat())).toEqual([1]);
@@ -2502,7 +2504,7 @@ describe('les compagnies tenues par un siège (MyEdO/game#5221, lot B1)', () => 
       expect([compagnie, ordre, offre.map((x) => (x.verbe === 'deplacer' ? x.vers.lieu : x.verbe))]).toEqual([anna, marche(1, B), ['tenir', 'embusquer', 'embusquer', B, D]]);
       expect(siegesEnAttente(o.partie.etat())).toEqual([]);
       expect(refusAuSiege(o, 'resoudreLeTour')).toBeNull();
-      expect(o.partie.etat().pendingCascade, 'l’entretien de sa bande s’ouvre à l’écran (MyEdO/game#6356)').not.toBeNull();
+      expect(o.partie.etat().pendingCascade, 'la récupération de sa blessée s’ouvre à l’écran (MyEdO/game#6356)').not.toBeNull();
       draineCascade(() => o.partie.etat());
       expect(ou(o, anna)).toBe(B);
     } finally {

@@ -32,7 +32,7 @@ import { drDeReussiteDuTest } from './rollFlowSpecs';
 import type { EtatDeJeu, Jeu } from './etat';
 import type { IdDeCompagnie } from './designations';
 import type { CascadeStepMeta } from './pendings';
-import { avecLaCompagnie, compagnieDeLaPlace, membresDebout, placeDuHeros, type VoyageursDuTrajet } from './compagnies';
+import { avecLaCompagnie, compagnieDeLaPlace, membresDebout, placeDuHeros, refusDuLieuOccupe, type VoyageursDuTrajet } from './compagnies';
 import { griefsDuMonde, leseDuSite, type GriefDetenu } from './griefs';
 import { ecrireLesPorteurs, patchDesGriefs } from './monde/carrier';
 import { touchActors } from './combatOrParty';
@@ -128,15 +128,16 @@ function fouilleDuGroupe(s: EtatDeLaBataille, lieu: IdDeLieu): { refus: RaisonDu
   return { refus: { motif: 'siteSansBataille' } };
 }
 
-/** Refus d'agir au site : une fouille en cours de jet dans la cascade (`ETAPE_DE_FOUILLE` au curseur ou après) ; `null` :
- *  aucune. PUR. */
-function refusDeLaFouilleEnCours({ pendingCascade: c }: Pick<Jeu, 'pendingCascade'>): RaisonDuRefus | null {
-  return c?.participants.slice(c.cursor).some((p) => p.kind === ETAPE_DE_FOUILLE || p.kind === ETAPE_DE_DECOUVERTE) ? { motif: 'fouilleEnCours' } : null;
+/** Refus d'agir au site : le lieu qu'une autre bande joue (`refusDuLieuOccupe`), ou une fouille en cours de jet dans la
+ *  cascade (`ETAPE_DE_FOUILLE` au curseur ou après) ; `null` : aucun. PUR. */
+function refusDAgirAuSite(s: Pick<Jeu, 'pendingCascade' | 'compagnies' | 'compagnieDuGroupe'>): RaisonDuRefus | null {
+  const { pendingCascade: c } = s;
+  return refusDuLieuOccupe(s, s.compagnieDuGroupe) ?? (c?.participants.slice(c.cursor).some((p) => p.kind === ETAPE_DE_FOUILLE || p.kind === ETAPE_DE_DECOUVERTE) ? { motif: 'fouilleEnCours' } : null);
 }
 
-/** Refus de changer le site où se tient le groupe (y entrer, le quitter) : des poursuivants, ou une fouille en cours
- *  (`refusDeLaFouilleEnCours`) ; `null` : il change. PUR. */
-const refusDeChangerDeSite = (s: Jeu): RaisonDuRefus | null => (poursuivants(s).length ? { motif: 'poursuivantsASemer' } : refusDeLaFouilleEnCours(s));
+/** Refus de changer le site où se tient le groupe (y entrer, le quitter) : des poursuivants, ou le refus d'y agir
+ *  (`refusDAgirAuSite`) ; `null` : il change. PUR. */
+const refusDeChangerDeSite = (s: Jeu): RaisonDuRefus | null => (poursuivants(s).length ? { motif: 'poursuivantsASemer' } : refusDAgirAuSite(s));
 
 type EtatDeFouille = Pick<Jeu, 'site' | 'party' | 'detenus' | 'battle' | 'possessions' | 'sitesVisites'> & EtatDuLieuDuGroupe & Partial<CatalogueDeLaPartie>;
 
@@ -477,11 +478,11 @@ const placeDeLaGarde = (scene: Scene | null | undefined) =>
 const engagesDuGroupe = (s: Jeu & Partial<CatalogueDeLaPartie>) => s.party.filter((h) => !isOutOfAction(h, catalogueDu(s)));
 
 /** Refus d'affronter la garde ou les poursuivants de l'Activité `fouille` : elle ne tient pas le groupe en respect, n'a pas
- *  d'adversaires, le site pas de lieu ou la scène pas de place pour eux ; une fouille en cours ; aucun héros debout ; `null` : le combat
+ *  d'adversaires, le site pas de lieu ou la scène pas de place pour eux ; le refus d'agir au site (`refusDAgirAuSite`) ; aucun héros debout ; `null` : le combat
  *  s'engage. PUR. MyEdO/game#7442 */
 function refusDAffronterLaGarde(s: Jeu & Partial<CatalogueDeLaPartie>, fouille: string): RaisonDuRefus | null {
   if (!gardeEnScene(s).some((d) => d.id === fouille && d.adversaires && (d.poursuite || s.site?.lieu)) || !placeDeLaGarde(sceneDuLieu(s))) return { motif: 'sansGarde' };
-  return refusDeLaFouilleEnCours(s) ?? (engagesDuGroupe(s).length ? null : { motif: 'aucunCombattant' });
+  return refusDAgirAuSite(s) ?? (engagesDuGroupe(s).length ? null : { motif: 'aucunCombattant' });
 }
 
 const RENCONTRE_DE_LA_GARDE = 'garde-du-site';

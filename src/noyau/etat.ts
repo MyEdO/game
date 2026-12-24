@@ -662,7 +662,24 @@ export interface Compagnie {
    *  dernière arrivée : le jour de leur dernière minute, et, au tour de campagne, ses heures à pied de ce jour
    *  (`heuresDuJour`) ; hors tour, celles du groupe sont à `EtatDeJeu.travelDayHours`. Posées à l'arrivée par `avecLaRouteFinie`, lues par `nourrisDuJour`. LDB 10 l.864 */
   readonly routesFinies?: readonly { readonly route: string; readonly jour: number; readonly heures?: number }[];
+  /** Absente : celle d'une partie neuve, et toujours sur la compagnie du groupe, dont la mémoire est celle de la partie. Reprise
+   *  à sa sortie du groupe comme ses drapeaux (`flags`). MyEdO/game#5325 */
+  readonly memoire?: MemoireDeCompagnie;
+  /** Absente : la compagnie est au monde. Sa bande est chez son joueur (`envoyerLaBande`) : le premier id qu'elle y forge
+   *  (`reserverDesIds`), qui distingue ce départ de tout autre. Retirée à son retour (`rendreLaBande`) ou à la résolution du
+   *  tour. MyEdO/game#5325 */
+  readonly sortie?: number;
+  /** Absent : la compagnie n'a vécu aucun jour hors du monde. La minute où sa partie s'est arrêtée chez son joueur, le dernier
+   *  jour et la dernière aube que l'entretien lui y a comptés, posés à son retour (`rendreLaBande`) : ni les Rounds écoulés
+   *  (`jouerLEntretienDesRoundsEcoules`) ni l'entretien du monde (`runDailyUpkeep`) ne les lui recomptent.
+   *  MyEdO/game#5325 */
+  readonly vecu?: { readonly minute: number; readonly jour: number; readonly aube: number };
 }
+
+/** Ce qu'une compagnie se rappelle de la partie hors du groupe : son brouillard, les noms qu'elle a vus, son meneur, son
+ *  journal, ses indices et ses dialogues.
+ *  MyEdO/game#5325 ; MyEdO/game#6357 */
+export type MemoireDeCompagnie = Pick<EtatDeJeu, 'explored' | 'personnesVues' | 'meneurChoisi' | 'journal' | 'clues' | 'dialogueHistory'>;
 
 /** Un héros détenu, ni engagé au groupe ni en réserve : la compagnie d'où il vient, le lieu et la geôle qui le gardent, la
  *  gravité du délit qui l'y a mené, la minute de son entrée, et ce qui l'en sort : son `terme` (minute de jeu) ou le paiement de son `amende` (sous de cuivre) ; sans l'un ni
@@ -816,6 +833,13 @@ export interface EtatDeJeu {
    *  (lieu, établissement, offre) : un contrat qui y entre sous un tour de campagne ouvert se dit en fait du tour
    *  (`contrat-offert`), un contrat refermé en sort. MyEdO/game#7018 */
   contratsOffertsAuGroupe: { lieu: IdDeLieu; etablissement: string; offre: string }[];
+  /** Les objectifs des offres `exclusif` qu'une autre bande tient au monde d'où vient cette partie (`partieDerivee`), par id :
+   *  l'offre y est tenue (`offreTenue`). Vide au monde, dont la pile (`objectives`) les porte. MyEdO/game#5325 */
+  exclusifsTenus: string[];
+  /** Les personnages nommés du bestiaire (`nommesPlaces`) qu'aucun héros placé ne porte ici et qui ne s'offrent plus : ceux
+   *  d'une autre bande du monde d'où vient cette partie (`partieDerivee`), et les morts d'une compagnie sortie de l'état
+   *  (`retirerLaCompagnie`). MyEdO/game#5325 */
+  personnagesTenus: string[];
   /** Borne d'ouverture du chapitre courant (#717) — posée à l'acquittement de l'ouverture
    *  (`fenetreValider('ouverture')`), re-posée à la clôture (`fenetreValider('finDeChapitre')`) ; null = aucun chapitre borné. */
   chapitreDepuis: ChapitreDepuis | null;
@@ -1271,6 +1295,8 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     objectifsSoldes: [],
     etapesFranchies: [],
     contratsOffertsAuGroupe: [],
+    exclusifsTenus: [],
+    personnagesTenus: [],
     chapitreDepuis: null,
     clotureConsommee: false,
     finsTenues: {},

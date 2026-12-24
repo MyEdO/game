@@ -52,6 +52,16 @@ export const refusDeQuitterLaScene = (sceneId: string): RaisonDuRefus | null =>
  *  font naître. PUR. MyEdO/game#7148 */
 const departPose = (s: Pick<Jeu, 'compagnies'>): boolean => s.compagnies.some((c) => c.pilotage !== undefined);
 
+/** Les instances de scène `instances` une fois la scène `quittee` quittée, sans place de héros : son delta contre sa scène
+ *  auteur (`mutationDeLaScene`), retiré quand elle n'en a pas. PUR. #707 */
+export function instancesALaSortie(instances: Jeu['sceneInstances'], quittee: Jeu['scene'], cat: Catalogue): Jeu['sceneInstances'] {
+  if (!quittee) return instances;
+  const { [quittee.id]: _passee, ...autres } = instances;
+  const auteur = sceneAuteurDuRegistre(quittee.id);
+  const mutation = auteur && mutationDeLaScene(quittee, auteur, cat);
+  return mutation ? { ...autres, [quittee.id]: mutation } : autres;
+}
+
 export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
   return {
     lancerLaScene: (authored, narratif, heure) => {
@@ -183,13 +193,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       // garde pas un héros absent). Libéré AVANT la capture, sinon l'instance persistée rappellerait le
       // meneur à sa chaise au revisit — et l'assise des PNJ authorés, elle, s'y capture normalement.
       const leaving = partyFlow.releaseHeroSeats(get().scene);
-      const sceneInstances = { ...get().sceneInstances };
-      if (leaving) {
-        const leavingAuthored = sceneAuteurDuRegistre(leaving.id);
-        const mut = leavingAuthored ? mutationDeLaScene(leaving, leavingAuthored, get().catalogue) : undefined;
-        if (mut) sceneInstances[leaving.id] = mut;
-        else delete sceneInstances[leaving.id];
-      }
+      const sceneInstances = instancesALaSortie(get().sceneInstances, leaving, get().catalogue);
       // Le groupe est passé : l'assise superposée est élaguée au moment même où la scène entre en état
       // (meuble retiré par la mutation, slot disparu du catalogue, emplacement de héros que le groupe
       // courant n'atteint pas).

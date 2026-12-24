@@ -336,7 +336,7 @@ export type FermetureDuJet =
   | 'oppositionsDues' | 'choixCritiqueDu' | 'actionEngagee'
   | 'choixDu' | 'etapeHoteEnAttente' | 'horsSiege' | 'etapesDues' | 'etapesJouees' | 'soinEnCours' | 'acteAChanger' | 'paieDue' | 'halteDeVoyage' | 'herosADesigner'
   | 'quorumAttendu' | 'noteNonCouverte' | 'evenementsATirer' | 'revenusObliges' | 'rienARepartir' | 'seanceDuChapitre' | 'choixAReprendre'
-  | 'preparationDeBataille' | 'batailleTerminee' | 'testSpectaculaireDu';
+  | 'preparationDeBataille' | 'batailleTerminee' | 'testSpectaculaireDu' | 'lieuOccupe';
 
 /** Ce que nomme un refus de tentative : le Test d'une Compétence ou d'une Caractéristique, ou une action. */
 export type QuoiRefuse = TestDesigne | { action: NomDeDonnee };
@@ -699,7 +699,8 @@ export type RaisonDuRefus =
       | 'destinationInconnue' | 'portBloque' }
   | { motif: 'posteNonTenu'; poste: { id: string } }
   | { motif: 'aucunTour' | 'campagneFinie' | 'tourRevele' | 'ordreNonOffert' | 'tourApresLeCombat' | 'groupeEnScene' | 'sansRencontre'
-      | 'autreRencontre' | 'autresCompagnies' | 'autresMembres' | 'autrePossession' }
+      | 'autreRencontre' | 'autresCompagnies' | 'autresMembres' | 'autrePossession'
+      | 'lieuOccupe' | 'partieNonAttendue' | 'partieIllisible' | 'horsDeSaPlage' | 'lieuChange' }
   | { motif: 'compagnieEnRoute' | 'compagnieOccupee' | 'compagnieSansVivant' | 'compagnieHorsCarte' | 'compagnieHorsDesLieux' | 'horsAgglomeration'
       | 'compagnieVaincue' | 'retenueAuTravail'; compagnie: NomDeDonnee }
   | { motif: 'compagnieDUnSiege'; compagnie: NomDeDonnee; siege: NomDeDonnee }

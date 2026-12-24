@@ -26,6 +26,9 @@ function arriveAilleurs(s: Jeu, entree: EntreeDuJournal, porteur: string | undef
   return places.includes('loin') && !places.includes('aupres');
 }
 
+/** Le journal `journal` et les entrées `entrees` qui s'y ajoutent, à la borne du journal : ses 40 dernières lignes gardées. PUR. */
+export const journalAvec = (journal: Jeu['journal'], entrees: Jeu['journal']): Jeu['journal'] => [...journal.slice(-40), ...entrees];
+
 export function creerActionsDuJournal(get: Get, set: SetDesClesReservees) {
   return {
     // PUITS UNIQUE du journal : c'est ici — et nulle part ailleurs — qu'un jet dont le joueur a SAISI la
@@ -39,12 +42,13 @@ export function creerActionsDuJournal(get: Get, set: SetDesClesReservees) {
       const rang = get().lignesAuJournal;
       const faits = entrees.flatMap((e, i) => (e.sorte === 'tour' ? [{ rang: rang + i, fait: e.fait }] : []));
       set((s) => ({
-        journal: [...s.journal.slice(-40), ...entrees],
+        journal: journalAvec(s.journal, entrees),
         lignesAuJournal: s.lignesAuJournal + entrees.length,
         ...(faits.length ? { faitsDuTour: [...s.faitsDuTour, ...faits] } : {}),
       }));
       for (const entree of entrees) bus.emit(EVT.LIGNE_AU_JOURNAL, { entree });
       return rang;
     },
+    reprendreLeJournal: (journal) => set({ journal }),
   } satisfies FabriqueDuNoyau;
 }

@@ -30,6 +30,7 @@ import {
   effectifDesVoyageurs,
   membreSoumisALEntretien,
   placeDuHeros,
+  type PlaceDuHeros,
   possessionLaOuEstLeGroupe,
   type VoyageursDuTrajet,
 } from '../compagnies';
@@ -152,11 +153,21 @@ export function porteurParId(s: EtatDeJeu & Partial<CatalogueDeLaPartie>, id: st
     ?? betesSuivies(s).find((c) => c.id === id);
 }
 
-/** Le héros `id`, qui n'est pas en scène, est-il d'une autre compagnie que celle du groupe, en réserve ou détenu ?
- *  MyEdO/game#5251 ; MyEdO/game#7420 */
+/** Le héros `id`, qui n'est pas en scène, ou le propriétaire de la bête `id`, est-il d'une autre compagnie que celle du
+ *  groupe, en réserve ou détenu ? MyEdO/game#5251 ; MyEdO/game#7420 ; MyEdO/game#5325 */
 export function estMembreHorsGroupe(s: Jeu, id: string): boolean {
-  const place = actorIn(s, id) ? undefined : placeDuHeros(s, id);
+  const place = actorIn(s, id) ? undefined : placeDuCorps(s, id);
   return !!place && compagnieDeLaPlace(s, place) !== s.compagnieDuGroupe;
+}
+
+/** La place (`placeDuHeros`) du héros `id`, ou du propriétaire de la bête `id`. MyEdO/game#7420 */
+export const placeDuCorps = (s: Jeu, id: string): PlaceDuHeros | undefined =>
+  placeDuHeros(s, s.possessions.find((p) => p.uid === id)?.ownerId ?? id);
+
+/** La minute jusqu'où le héros ou la bête `id` a vécu chez son joueur (`Compagnie.vecu`). MyEdO/game#5325 */
+export function minuteVecue(s: Jeu, id: string): number | undefined {
+  const place = placeDuCorps(s, id);
+  return place && s.compagnies.find((c) => c.id === compagnieDeLaPlace(s, place))?.vecu?.minute;
 }
 
 /** Les entrées des faits `faits`, chacune nommée par le porteur de sa cible (`porteurParId`). */
@@ -183,11 +194,12 @@ export function betesALEntretien(s: Parameters<typeof betesHorsRencontre>[0], vo
 }
 
 /** Les bêtes à l'entretien du groupe (`betesALEntretien`), puis celles des voyageurs de chaque trajet du tour de campagne
- *  (`TourDeCampagne.trajets`) : les bêtes qu'un porteur résout (`porteurParId`) et dont `touchActors` écrit le corps.
+ *  (`TourDeCampagne.trajets`) et de chaque compagnie qu'un joueur mène : les bêtes qu'un porteur résout (`porteurParId`) et dont `touchActors` écrit le corps.
  *  MyEdO/game#7127 */
-function betesSuivies(s: Parameters<typeof betesHorsRencontre>[0] & Pick<Jeu, 'tourDeCampagne'>): Combatant[] {
-  const compagnies = Object.keys(s.tourDeCampagne?.trajets ?? {});
-  return [...betesALEntretien(s), ...compagnies.flatMap((compagnie) => betesALEntretien(s, { compagnie }))];
+export function betesSuivies(s: Parameters<typeof betesHorsRencontre>[0] & Pick<Jeu, 'tourDeCampagne'>): Combatant[] {
+  const menees = s.compagnies.filter((c) => c.id !== s.compagnieDuGroupe && !c.pilotage && !c.candidats).map((c) => c.id);
+  const compagnies = new Set([...Object.keys(s.tourDeCampagne?.trajets ?? {}).filter((id) => id !== s.compagnieDuGroupe), ...menees]);
+  return [...betesALEntretien(s), ...[...compagnies].flatMap((compagnie) => betesALEntretien(s, { compagnie }))];
 }
 
 /** Les porteurs de la compagnie `compagnie` : hors rencontre, ses membres (`effectifDeLaCompagnie`), puis les bêtes qui la

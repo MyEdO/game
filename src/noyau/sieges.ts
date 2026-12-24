@@ -5,7 +5,7 @@ import type { Jeu, NetState } from './etat';
 import type { Intention } from './partie';
 import type { Combatant } from '../engine/types';
 import type { IdDeCompagnie } from './designations';
-import { estMembreHorsGroupe, inBattleId, porteurParId, possessionEnJeu } from './monde/combatants';
+import { estMembreHorsGroupe, inBattleId, placeDuCorps, porteurParId, possessionEnJeu } from './monde/combatants';
 import {
   avecLaCompagnie,
   compagnieDeTenue,
@@ -440,7 +440,7 @@ const estVueDUnSiege = (s: Pick<Jeu, 'net' | 'compagnies' | 'compagnieDuGroupe'>
  * déclarations de Contre-sort comprises (#1028).
  */
 export function jetSurfaced(s: Jeu, c: Combatant): boolean {
-  if (c.kind === 'heros') return !c.aiControlled && !compagnieTenante(s, c.id) && (!estMembreHorsGroupe(s, c.id) || estVueDUnSiege(s, compagnieDeTenue(s, placeDuHeros(s, c.id)!)));
+  if (c.kind === 'heros') return !c.aiControlled && !compagnieTenante(s, c.id) && (!estMembreHorsGroupe(s, c.id) || estVueDUnSiege(s, compagnieDeTenue(s, placeDuCorps(s, c.id)!)));
   if (c.kind === 'ennemi') return s.net.gmSeat != null && !compagnieTenante(s, c.id);
   return false;
 }

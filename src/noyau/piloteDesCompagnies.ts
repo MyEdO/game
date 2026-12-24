@@ -9,8 +9,7 @@
 import type { RaisonDuRefus } from '../engine/journal';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { isNamed } from '../data/schemas/catalogue/porteurs';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { IdDeCompagnie, IdDeProfil } from './designations';
 import type { TermeDeBareme } from '../engine/modeleDeProgression';
@@ -29,6 +28,7 @@ import {
   effectifDeLaCompagnie,
   estUnLieuDeSaFaction,
   herosPlaces,
+  nommesPlaces,
   membreParId,
   positionDuGroupe,
   videeParLaMort,
@@ -163,19 +163,19 @@ export function engagerLEffectifDeDepart(get: Get, compagnie: IdDeCompagnie, p: 
 
 /** Les recrues du profil `p` offertes au groupe de `s` : celles que n'apparie aucun de ses vivants à gages
  *  (`recruesManquantes`), son chef hors du compte, que sa faction engage (`refusDeLaRecrue`) et qui ne sont pas un personnage
- *  nommé (`isNamed`) déjà placé, vivant ou mort (`herosPlaces`) ; ou le refus : elle n'en engage aucune, ou les a
+ *  nommé déjà placé, vivant ou mort (`nommesPlaces`), ou tenu ailleurs (`Jeu.personnagesTenus`) ; ou le refus : elle n'en engage aucune, ou les a
  *  toutes. MyEdO/game#5215 */
-function recruesPourLeGroupe(s: Pick<Jeu, 'party' | 'compagnies' | 'compagnieDuGroupe' | 'detenus'> & Partial<CatalogueDeLaPartie>, p: ProfilDeCompagnie<Livre>): { offertes: RecrueDuProfil<Livre>[] } | { refus: RaisonDuRefus } {
+function recruesPourLeGroupe(s: Pick<Jeu, 'party' | 'compagnies' | 'compagnieDuGroupe' | 'detenus' | 'personnagesTenus'> & Partial<CatalogueDeLaPartie>, p: ProfilDeCompagnie<Livre>): { offertes: RecrueDuProfil<Livre>[] } | { refus: RaisonDuRefus } {
   const cat = catalogueDu(s);
   const admise = (r: RecrueDuProfil<Livre>) => refusDeLaRecrue(r, cat, compagnieParId(s, s.compagnieDuGroupe)?.faction) === null;
   if (!p.recrues.some(admise)) return { refus: { motif: 'recruesNonAdmises' } };
-  const places = new Set(herosPlaces(s).map((h) => h.creatureId));
-  const prise = (r: RecrueDuProfil<Livre>) => 'fiche' in r && places.has(r.fiche.ref) && isNamed(entreeDe('creatures', r.fiche.ref, cat)!);
+  const pris = new Set<string>([...nommesPlaces(herosPlaces(s), cat), ...s.personnagesTenus]);
+  const prise = (r: RecrueDuProfil<Livre>) => 'fiche' in r && pris.has(r.fiche.ref);
   const offertes = recruesManquantes(p, vivantsDe(s, s.compagnieDuGroupe).filter((h) => h.gages), cat).filter((r) => admise(r) && !prise(r));
   return offertes.length ? { offertes } : { refus: { motif: 'recruesDejaEngagees' } };
 }
 
-type EtatDeLOffre = Pick<Jeu, 'battle' | 'party' | 'detenus' | 'compagnies' | 'compagnieDuGroupe' | 'profilsDeCompagnie'> & Partial<CatalogueDeLaPartie>;
+type EtatDeLOffre = Pick<Jeu, 'battle' | 'party' | 'detenus' | 'compagnies' | 'compagnieDuGroupe' | 'profilsDeCompagnie' | 'personnagesTenus'> & Partial<CatalogueDeLaPartie>;
 
 /** Les recrues du profil `profil` que `offrirDesRecrues` présente au groupe (`recruesPourLeGroupe`), ou le refus :
  *  composition close, groupe hors de tout lieu, profil que le jeu ne déclare pas, candidats déjà présentés à ce lieu ce

@@ -7,7 +7,6 @@ import { entreeDeGeste, type Designe, type EntreeDuJournal, type RaisonDuRefus, 
 import { Combatant, CharKey, ItemInstance, MAINS, type EffectSource, type Main } from '../engine/types';
 import { actorStatus, statutTenu } from '../engine/social';
 import { catalogueDu } from '../engine/catalogueDu';
-import { isNamed } from '../data/schemas/catalogue/porteurs';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, entreeDeLEdition, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { Ambition } from '../data/schemas/defs-scenes/narratif';
@@ -184,11 +183,13 @@ import {
   participantDeLaCompagnie,
   positionDuGroupe,
   refusAutreLieu,
+  refusDuLieuOccupe,
   refusEnRoute,
   reserveDuHeros,
   type EtatDesCompagniesEtPlaces,
   type PlaceDuHeros,
   herosPlaces,
+  nommesPlaces,
 } from './compagnies';
 import { installerLeMembre } from './lieuDeLaReserve';
 import { poserLEntrepriseDeDepart, poserLesBiensDuHeros } from './tenueFlow';
@@ -1334,11 +1335,11 @@ export function refusDEntree(s: EtatDeLEntree, heroId: string | undefined, espec
 }
 
 /** Raison du refus de RENVOYER le héros `heroId` pour le siège qui décide (`refusDeComposerLeHeros`), ou le corps
- *  d'un franc-tireur nommé (`isNamed`), qu'un second ne remplace pas ; `null` s'il se renvoie. Verdict UNIQUE de
+ *  d'un franc-tireur nommé (`nommesPlaces`), qu'un second ne remplace pas ; `null` s'il se renvoie. Verdict UNIQUE de
  *  `renvoyerLeHeros`, de `remplacerLeHeros` et des écrans qui l'offrent. MyEdO/game#5215 */
 export function refusDeRenvoyer(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'possessions'> & Partial<CatalogueDeLaPartie>, heroId: string): RaisonDuRefus | null {
   const heros = placeDuHeros(s, heroId)?.heros;
-  const celebre = heros?.dead && francTireur(heros, catalogueDu(s)) && isNamed(entreeDe('creatures', heros.creatureId, catalogueDu(s))!);
+  const celebre = heros?.dead && francTireur(heros, catalogueDu(s)) && nommesPlaces([heros], catalogueDu(s)).length > 0;
   return refusDeComposerLeHeros(s, heroId, decidingSeat(s)) ?? (celebre ? { motif: 'celebreMort' } : null);
 }
 
@@ -1685,8 +1686,8 @@ export function jouerLaCompagnie(get: Get, set: Set, compagnie: IdDeCompagnie): 
  *  compagnie inconnue, réserve de la compagnie du groupe dans un jeu qui n'en tient pas (`tientUneReserve`), héros hors
  *  de toute réserve (un engagé y passe d'abord, `mettreEnReserve`), déjà de cette compagnie, lié à un patron ou à des
  *  Hommes de main, qui partagent sa compagnie (`refusDAffecterAuPatron`), compagnie du groupe en route au départ ou à
- *  l'arrivée, ou compagnies à des lieux différents (deux compagnies hors de la carte se tiennent ensemble) ; `null` s'il
- *  y passe. Le premier refus de `refusDeTransfererLeReserviste`. MyEdO/game#5303 ; MyEdO/game#5474 */
+ *  l'arrivée, ou compagnies à des lieux différents (deux compagnies hors de la carte se tiennent ensemble), ou les
+ *  candidats d'un lieu qu'une autre bande joue (`refusDuLieuOccupe`) ; `null` s'il y passe. Le premier refus de `refusDeTransfererLeReserviste`. MyEdO/game#5303 ; MyEdO/game#5474 */
 export function refusDeChangerDeCompagnie(
   s: Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'tientUneReserve' | 'travelPlan'>, heroId: string, compagnie: IdDeCompagnie,
 ): RaisonDuRefus | null {
@@ -1700,7 +1701,8 @@ export function refusDeChangerDeCompagnie(
     ?? (enReserve?.compagnie === compagnie ? { motif: 'dejaDeLaCompagnie' } : null)
     ?? (enReserve?.heros.patron !== undefined || hommesDeMainDe(s, heroId).length ? { motif: 'lienDePatronage' } : null)
     ?? (enReserve?.compagnie === s.compagnieDuGroupe || compagnie === s.compagnieDuGroupe ? refusEnRoute(s) : null)
-    ?? (enReserve ? refusAutreLieu(s, enReserve.compagnie, compagnie) : null);
+    ?? (enReserve ? refusAutreLieu(s, enReserve.compagnie, compagnie) : null)
+    ?? ([enReserve?.compagnie, compagnie].some((id) => id !== undefined && compagnieParId(s, id)?.candidats) ? refusDuLieuOccupe(s, compagnie) : null);
 }
 
 /** Passe le héros `heroId` de sa réserve à celle de la compagnie `compagnie`, avec sa bourse et ses possessions, qu'il

@@ -23,6 +23,7 @@ import {
   positionDuGroupe,
   refusDeLaCompagnieDeLOp,
   refusDeLaTenue,
+  refusDuLieuOccupe,
   refusEnRoute,
 } from './compagnies';
 import type { IdDeCompagnie } from './designations';
@@ -156,11 +157,14 @@ export function servicesDuLieu(s: EtatDesServices & Partial<Pick<Jeu, 'entrepris
   }) : [];
 }
 
-/** La raison de la fermeture du service `svc` du lieu à la compagnie `compagnie`, par défaut celle du groupe : établissement
+/** La raison de la fermeture du service `svc` du lieu à la compagnie `compagnie`, par défaut celle du groupe : lieu qu'une
+ *  autre bande joue (`refusDuLieuOccupe`), établissement
  *  vacant (`enFonction`), échoppe (`merchantArchetype`) tenue par une faction (`tenantDe`) sans compagnie qui la tienne
  *  au lieu (`compagnieQuiTientLeNoeud`), puis son accès réservé (`refusDAcces`), sous la `conditionCtxDe` de la
  *  compagnie ; `null` : il lui est ouvert. MyEdO/game#5214 ; Lustria 86 l.30 ; MyEdO/game#7129 */
 export function refusDuService(s: Jeu, svc: ResolvedPlaceService, compagnie?: IdDeCompagnie): RaisonDuRefus | null {
+  const occupe = refusDuLieuOccupe(s, compagnie ?? s.compagnieDuGroupe);
+  if (occupe) return occupe;
   const ctx = conditionCtxDe(s, compagnie);
   const ici = lieuDuGroupe(s, compagnie);
   const etablissement = ici?.services?.find((e) => e.id === svc.id);
@@ -226,10 +230,10 @@ export function refusDeJouerLaCompagnie(s: Jeu, compagnie: IdDeCompagnie): Raiso
     ?? (c?.position ? null : { motif: 'compagnieHorsDesLieux', compagnie: dataLabel(c?.label, compagnie) });
 }
 
-/** Refus d'entrer au point d'intérêt `poi` du lieu : la raison, ou `null`. Hors de l'écran du lieu, ou vers une scène
- *  absente du registre. */
+/** Refus d'entrer au point d'intérêt `poi` du lieu : la raison, ou `null`. Hors de l'écran du lieu, au lieu
+ *  qu'une autre bande joue (`refusDuLieuOccupe`), ou vers une scène absente du registre. */
 export function refusDEntrerAuPoint(s: Jeu, poi: EntreeDuLieu): RaisonDuRefus | null {
-  return refusHorsDeLEcran(s) ?? (sceneDuRegistre(poi.sceneId.id) ? null : { motif: 'pointSansScene', lieu: dataLabel(poi.label) });
+  return refusHorsDeLEcran(s) ?? refusDuLieuOccupe(s, s.compagnieDuGroupe) ?? (sceneDuRegistre(poi.sceneId.id) ? null : { motif: 'pointSansScene', lieu: dataLabel(poi.label) });
 }
 
 /** L'offre `offre` ouvre-t-elle l'écran `boutique` de son établissement : un effet `ouvrirLEtablissement` à l'écran
@@ -319,6 +323,10 @@ export const lieuxDesContrats = (s: Jeu & Partial<CatalogueDeLaPartie>): readonl
 export const lieuxDeLObjet = (s: Pick<Jeu, 'worldMap'> & Partial<CatalogueDeLaPartie>, objet: string): readonly IdDeLieu[] =>
   (s.worldMap ? lieuxDesOffres(s.worldMap)(catalogueDu(s)).objets.get(objet) ?? [] : []);
 
+/** Les ids des objectifs que pose une offre `exclusif` déclarée de la carte `carte`, sous le catalogue. MyEdO/game#7025 */
+export const objectifsExclusifs = memoParIdentite((carte: WorldMap) => memoParIdentite((cat: Catalogue): ReadonlySet<string> =>
+  new Set(carte.places.flatMap((p) => placeServices(p, undefined, cat).flatMap((e) => e.offres.filter((o) => o.exclusif).flatMap((o) => [...objectifsDeLOffre(o)]))))));
+
 /** Une offre ouverte à une compagnie, à son lieu et son établissement. */
 interface OffreOuverte { lieu: IdDeLieu; etablissement: ResolvedPlaceService; offre: OffreDEtablissement }
 
@@ -345,11 +353,12 @@ export const offresDesObjets = (s: Jeu, lieu: IdDeLieu, compagnie: IdDeCompagnie
   offresOuvertes(s, lieu, compagnie, (offre) => [...objetsDeLOffre(offre)].some((id) => objets.includes(id)));
 
 /** L'offre `offre` est-elle tenue : un objectif que pose son Flow (`objectifsDeLOffre`) est dans la pile, à tout porteur
- *  pour l'offre `exclusif`, sinon au porteur de la prise par `preneur` (`porteurDuFlow`), par défaut le groupe. PUR.
+ *  pour l'offre `exclusif`, qu'une autre bande peut aussi tenir hors de la partie (`Jeu.exclusifsTenus`), sinon au porteur de la prise par `preneur` (`porteurDuFlow`), par défaut le groupe. PUR.
  *  MyEdO/game#7017 ; MyEdO/game#7025 */
 export function offreTenue(s: Jeu, offre: OffreDEtablissement, preneur?: Combatant): boolean {
   const ids = objectifsDeLOffre(offre);
   const porteur = porteurDuFlow(s, preneur?.id);
+  if (offre.exclusif && s.exclusifsTenus.some((id) => ids.has(id))) return true;
   return s.objectives.some((o) => ids.has(o.id) && (offre.exclusif || memeCleDObjectif(o, { id: o.id, ...(porteur ? { porteur } : {}) })));
 }
 

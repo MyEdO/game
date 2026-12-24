@@ -37,7 +37,9 @@ import { optionsDeTroc, sellRefusal } from './merchantFlow';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { lireSave, snapshotSave } from './persistance/save';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
-import { rapportDeLaRencontre, type ReglageDuTour } from './tourDeCampagne';
+import { rapportDeLaRencontre, retirerLaCompagnie, type ReglageDuTour } from './tourDeCampagne';
+import { jeuBranche } from './branchement';
+import { garanti } from '../lib/garanti';
 import type { WorldMap } from './worldMap';
 import { GUILDE } from '../engine/factionsDeTest.testkit';
 import { D, E, carte, ENTREES, jeu, jouerLesOps, poserSous, LIEUX, RECRUTEURS, REGLAGE, sceneDu } from './tourDeCampagne.testkit';
@@ -319,5 +321,16 @@ describe('un personnage nommé', () => {
     offrir(r, 'celebres');
     expect(refusDuJeu(r)).toEqual({ motif: 'recruesDejaEngagees' });
     expect(herosPlaces(r.partie.etat()).filter((h) => h.creatureId === CELEBRE)).toHaveLength(1);
+  });
+
+  it.each([[true, { motif: 'recruesDejaEngagees' }], [false, undefined]])('sa compagnie quitte la partie, lui mort : %s ; il ne revient que vivant', (mort, refus) => {
+    const { o, s } = partieA(20_000);
+    const id = poserSous(o, 'Partants', ['p1'], E, LIGUE, undefined);
+    const partant = effectifDeLaCompagnie(s(), id)[0]!;
+    Object.assign(partant, { creatureId: CELEBRE, dead: mort });
+    const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
+    retirerLaCompagnie(get, set, id, 'quittee');
+    offrir(o, 'celebres');
+    expect(refusDuJeu(o) ?? undefined).toEqual(refus);
   });
 });

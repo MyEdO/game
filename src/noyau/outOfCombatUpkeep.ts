@@ -33,7 +33,7 @@ import { journaliser } from './combatLog';
 import { touchActors } from './combatOrParty';
 import { comptePorteursDeSuite, confierLaSuite, drainPendingLog, MAIN_RENDUE, type SignalDeSuite } from './combatEffects';
 import { applyTriggeredEffects, sourcesDEtats } from './triggeredEffects';
-import { betesHorsRencontre, porteurParId } from './monde/combatants';
+import { betesSuivies, minuteVecue, porteurParId } from './monde/combatants';
 import { jouerLesFinsDEffet } from './combat/triggeredTest';
 import { jouerLEscaladeDesTraumas, offrirLesProlongations } from './combat/roundHooks';
 import { purgeDHorlogeDue, purgerLHorlogeAuRound } from './upkeep';
@@ -66,9 +66,10 @@ interface EntretienDuPorteur {
 }
 
 /** Un porteur des Rounds écoulés : un héros du groupe ou de la réserve soumise à l'entretien, ou la fiche gardée d'un PNJ
- *  sous sa scène (`sceneId`). */
+ *  sous sa scène (`sceneId`) ; les Rounds d'avant la minute `vecu` se sont joués chez son joueur (`minuteVecue`). */
 interface PorteurDesRounds {
   id: string;
+  vecu?: number;
   sceneId?: string;
 }
 
@@ -150,16 +151,14 @@ function roundsMuetsDevant(c: Readonly<Combatant>, fin: number, catalogue: Catal
 }
 
 /** Les Rounds que `minutes` font passer hors combat jusqu'à la minute `fin`, joués par l'entretien du groupe, de la
- *  réserve soumise à l'entretien (`reserveSoumiseALEntretien`), des détenus, des bêtes qui suivent le groupe (`betesHorsRencontre`),
+ *  réserve soumise à l'entretien (`reserveSoumiseALEntretien`), des détenus, des bêtes suivies (`betesSuivies`),
  *  puis des fiches gardées des PNJ de scène (`fichesGardees`), où que soit leur scène. #5350 ; MyEdO/game#5585 ; #6143 */
 export function jouerLEntretienDesRoundsEcoules(get: Get, set: Set, minutes: number, fin: number): SignalDeSuite {
   const rounds = Math.floor(minutes / TIME_COST.combatRound);
   if (get().battle || rounds <= 0) return undefined;
+  const suivis = [...get().party, ...reserveSoumiseALEntretien(get()).map(({ heros }) => heros), ...get().detenus.map(({ heros }) => heros), ...betesSuivies(get())];
   const porteurs = [
-    ...get().party.map((c) => ({ id: c.id })),
-    ...reserveSoumiseALEntretien(get()).map(({ heros }) => ({ id: heros.id })),
-    ...get().detenus.map(({ heros }) => ({ id: heros.id })),
-    ...betesHorsRencontre(get()).map((c) => ({ id: c.id })),
+    ...suivis.map(({ id }) => ({ id, vecu: minuteVecue(get(), id) })),
     ...fichesGardees(get()).map((g) => ({ id: g.fiche.id, sceneId: g.sceneId })),
   ];
   return reprendreEntretienDesRounds(get, set, { rounds, fin, porteurs, index: 0, roundActif: false });
@@ -169,6 +168,10 @@ export function jouerLEntretienDesRoundsEcoules(get: Get, set: Set, minutes: num
 function porteurDesRounds(get: Get, p: PorteurDesRounds): Readonly<Combatant> | undefined {
   return p.sceneId === undefined ? porteurParId(get(), p.id) : ficheGardee(get(), p.sceneId, p.id);
 }
+
+/** Combien des `rounds` Rounds qui restent jusqu'à la minute `fin` le porteur `p` a encore à vivre (`PorteurDesRounds.vecu`). */
+const roundsAVivre = (p: PorteurDesRounds, rounds: number, fin: number): number =>
+  (p.vecu === undefined ? rounds : Math.max(0, Math.min(rounds, Math.ceil((fin - p.vecu) / TIME_COST.combatRound))));
 
 /** Rend la main au porteur qui la tient : les porteurs se publient et l'entretien reprend à `reprise`. */
 function rendreLaMain(get: Get, set: Set, reprise: RepriseEntretienDesRounds): SignalDeSuite {
@@ -192,13 +195,15 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
       let muets = rounds;
       for (const p of porteurs) {
         if (muets < 2) break;
+        const dejaVecus = rounds - roundsAVivre(p, rounds, finDesRounds);
         const lu = porteurDesRounds(get, p);
-        if (lu && !lu.dead) muets = Math.min(muets, roundsMuetsDevant(lu, finDesRounds, catalogue));
+        if (dejaVecus) muets = Math.min(muets, dejaVecus);
+        else if (lu && !lu.dead) muets = Math.min(muets, roundsMuetsDevant(lu, finDesRounds, catalogue));
       }
       if (muets >= 2) {
         for (const p of porteurs) {
           const lu = porteurDesRounds(get, p);
-          if (!lu || lu.dead || lu.wounds.current > 0) continue;
+          if (roundsAVivre(p, rounds, finDesRounds) < rounds || !lu || lu.dead || lu.wounds.current > 0) continue;
           const c = p.sceneId === undefined ? lu as Combatant : hebergerLePnjGarde(get, set, p.sceneId, lu);
           mute = true;
           const sortie: Applique = [];
@@ -214,7 +219,7 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
     for (; index < porteurs.length; index++, entretien = undefined) {
       const p = porteurs[index];
       const lu = porteurDesRounds(get, p);
-      if (!lu || lu.dead) continue;
+      if (roundsAVivre(p, rounds, finDesRounds) < rounds || !lu || lu.dead) continue;
       const neuf = !entretien;
       if (!entretien) {
         const effets = effetsDEtatEnFinDeRound(lu, get().catalogue);

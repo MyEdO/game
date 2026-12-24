@@ -37,6 +37,9 @@ export interface MachinerieDuNoyau {
   /** Avance le compteur au-delà de tout id du monde que `valeur` porte, sans jamais le reculer (`idsDuMonde.ts`, #5219) :
    *  appelée sur ce qui entre dans l'état venu d'ailleurs (`fixerLeGroupe`). */
   marquerLesIdsPortes: (valeur: unknown) => void;
+  /** Laisse `PLAGE_D_IDS` ids à une partie qui part jouer hors du monde, et en rend le premier rang (`idsDuMonde.ts`,
+   *  MyEdO/game#5325). */
+  reserverDesIds: () => number;
   /** Compte un combat qui s'ouvre (`combatsOuverts`, `idsDuMonde.ts`, #3009) : appelée par la seule naissance d'un
    *  `battle` (`combatSlice.ts`), avant sa pose. */
   marquerUnCombatOuvert: () => void;
@@ -183,6 +186,9 @@ export interface MachinerieDuNoyau {
    *  entrée `ligne`, et plafonne à 40 lignes ; archive chaque fait du tour à `faitsDuTour`), portée par `porteur`, un héros ou une compagnie — ticket #319 : tout site de
    *  `journal: [...journal.slice(-40), …]` route ICI. Rend le rang de la première entrée écrite (`lignesAuJournal`). */
   ecrireAuJournal: (msg: EntreeDuJournal | EntreeDuJournal[], porteur?: string) => number;
+  /** Remplace le journal de la partie par `journal`, celui que garde la compagnie qui y prend le groupe (`Compagnie.memoire`,
+   *  `donnerLeGroupe`). MyEdO/game#5325 */
+  reprendreLeJournal: (journal: EntreeDuJournal[]) => void;
   // ── Réseau (`reseau.ts`) ──
   /** Pose la session coop `net` ; rien si c'est déjà elle. */
   poserLeReseau: (net: NetState) => void;

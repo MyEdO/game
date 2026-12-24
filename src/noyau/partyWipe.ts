@@ -14,7 +14,7 @@
  * mort ou inconscient de faim.
  */
 import { isOutOfAction } from '../engine/conditions';
-import { employeurDuGroupe, herosDeLaReserve } from './compagnies';
+import { bandeSortie, employeurDuGroupe, herosDeLaReserve } from './compagnies';
 import type { Get, Set } from './flowTypes';
 import { rencontreEngagee } from './monde/combatants';
 import { emporterLesDamnes } from './partyFlow';
@@ -60,11 +60,11 @@ export function laisserPartirLesDamnes(get: Get, set: Set): void {
 }
 
 /** Prédicat de non-viabilité, SANS constat : aucun héros engagé encore en action, un damné n'étant plus du groupe, et aucune compagnie n'emploie un vivant
- *  des siens (`employeurDuGroupe`). Parmi d'autres bandes, le tour continue et l'anéantissement se lit à son terme
- *  (`termeDUneBande`). MyEdO/game#7024 ; MyEdO/game#5325 */
+ *  des siens (`employeurDuGroupe`). Parmi d'autres bandes, ou partie d'elles chez son joueur (`bandeSortie`), le tour
+ *  continue et l'anéantissement se lit à son terme (`termeDUneBande`). MyEdO/game#7024 ; MyEdO/game#5325 */
 function groupeNonViable(get: Get): boolean {
   const s = get();
-  if (bandesDesJoueurs(s).length > 1) return false;
+  if (bandesDesJoueurs(s).length > 1 || s.compagnies.some(bandeSortie)) return false;
   const siens = s.party.length > 0 || s.compagnies.some((c) => herosDeLaReserve(c).some((h) => h.gages?.detacheDe === s.compagnieDuGroupe));
   return siens && s.party.every((h) => h.damned || isOutOfAction(h)) && !employeurDuGroupe(s);
 }

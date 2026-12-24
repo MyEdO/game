@@ -3,10 +3,11 @@
  * lit, ses minuteries, et son départ de la partie. MyEdO/game#5325 ; MyEdO/game#6355
  */
 import type { Get, Set } from './flowTypes';
-import type { EtatDeJeu, Jeu, Objective } from './etat';
+import { etatInitialDuJeu, type EtatDeJeu, type Jeu, type Objective } from './etat';
 import type { IdDeCompagnie } from './designations';
 import { avecLaCompagnie, compagnieParId, compagniesDuParticipant, effectifDeLaCompagnie, participantDeLaCompagnie, positionDuGroupe } from './compagnies';
 import { cleDuContrat, contratsOuverts, lieuxDesContrats } from './lieuFlow';
+import { memoireDuGroupe } from './partDesCles';
 import { patchDeLaMiseEnReserve } from './partyFlow';
 import type { IdParticipantDeCampagne } from './participantsDeCampagne';
 import { bandesDesJoueurs, type BandeDUnJoueur } from './sieges';
@@ -77,46 +78,49 @@ function objectifsPortes(s: Jeu, changer: (porteur: Objective['porteur']) => Obj
   return { objectives: s.objectives.map(porte), objectifsSoldes: s.objectifsSoldes.map(porte), etapesFranchies: s.etapesFranchies.map(porte) };
 }
 
-/** `s`, le groupe engagé rentré à la réserve de sa compagnie, qui reprend les drapeaux et les objectifs de la partie. PUR. */
+/** `s`, le groupe engagé rentré à la réserve de sa compagnie, qui reprend les drapeaux, la mémoire
+ *  (`Compagnie.memoire`) et les objectifs de la partie. PUR. */
 function groupeRentre(s: Jeu): Jeu {
   const sortante = s.compagnieDuGroupe;
   const { net, party, compagnies } = patchDeLaMiseEnReserve(s, s.party.map((h) => h.id));
   return {
     ...s, net, party,
     ...objectifsPortes(s, (porteur) => porteur ?? { compagnie: sortante }),
-    compagnies: avecLaCompagnie(compagnies, sortante, (c) => ({ ...c, flags: s.flags })),
+    compagnies: avecLaCompagnie(compagnies, sortante, (c) => ({ ...c, flags: s.flags, memoire: memoireDuGroupe(s) })),
   };
 }
 
 /** `s`, sans groupe engagé, la compagnie `entrante` au groupe : ses membres sans logement, les vivants s'il en reste, dans
- *  la taille du groupe ; ses drapeaux et ses objectifs, à la partie ; les marques d'épuisement du monde (`marquesDuMonde`),
+ *  la taille du groupe ; ses drapeaux, sa mémoire et ses objectifs, à la partie ; les marques d'épuisement du monde (`marquesDuMonde`),
  *  communes à toutes les bandes ; et les contrats qui lui sont ouverts. PUR. */
 function groupeEngage(s: Jeu, entrante: IdDeCompagnie): Jeu {
-  const { reserve, flags } = garanti(compagnieParId(s, entrante), entrante, 'compagnie qui prend le groupe');
+  const { reserve, flags, memoire = memoireDuGroupe(etatInitialDuJeu(s.gameTime)) } = garanti(compagnieParId(s, entrante), entrante, 'compagnie qui prend le groupe');
   const presents = reserve.filter((m) => m.lieu === null).map((m) => m.heros);
   const vivants = presents.filter((h) => !h.dead);
   const party = (vivants.length ? vivants : presents).slice(0, s.tailleDuGroupe);
   const ids = new Set(party.map((h) => h.id));
   const engagee: Jeu = {
-    ...s, party, flags: { ...flags, ...marquesDuMonde(s.flags) }, compagnieDuGroupe: entrante, meneurChoisi: null, travelDayHours: { day: dayIndex(s.gameTime), foot: 0, mount: 0, marched: false },
+    ...s, party, flags: { ...flags, ...marquesDuMonde(s.flags) }, compagnieDuGroupe: entrante, ...memoire, travelDayHours: { day: dayIndex(s.gameTime), foot: 0, mount: 0, marched: false },
     ...objectifsPortes(s, (porteur) => (porteur && 'compagnie' in porteur && porteur.compagnie === entrante ? undefined : porteur)),
-    compagnies: avecLaCompagnie(s.compagnies, entrante, ({ flags: _siens, ...c }) => ({ ...c, reserve: c.reserve.filter((m) => !ids.has(m.heros.id)) })),
+    compagnies: avecLaCompagnie(s.compagnies, entrante, ({ flags: _siens, memoire: _sienne, ...c }) => ({ ...c, reserve: c.reserve.filter((m) => !ids.has(m.heros.id)) })),
   };
   return { ...engagee, contratsOffertsAuGroupe: lieuxDesContrats(engagee).flatMap((lieu) => contratsOuverts(engagee, lieu)).map(cleDuContrat) };
 }
 
 /** Le groupe rentre à sa compagnie (`groupeRentre`), celle de la bande `bande` devient la compagnie du groupe
  *  (`groupeEngage`), ses héros et les emplacements au siège de `bande`, hors de toute scène, l'écran du lieu ouvert où elle
- *  se tient. MyEdO/game#5325 */
+ *  se tient ; celle qui a joué chez elle y reprend son journal. MyEdO/game#5325 */
 function donnerLeGroupe(get: Get, set: Set, { compagnie, siege }: BandeDUnJoueur): void {
-  const { party: engages, flags, objectives, objectifsSoldes, etapesFranchies, compagnies, compagnieDuGroupe, contratsOffertsAuGroupe, travelDayHours, meneurChoisi, net: laisse, tailleDuGroupe } = groupeEngage(groupeRentre(get()), compagnie);
+  const { memoire } = garanti(compagnieParId(get(), compagnie), compagnie, 'compagnie qui prend le groupe');
+  if (memoire) get().reprendreLeJournal(memoire.journal);
+  const { party: engages, flags, objectives, objectifsSoldes, etapesFranchies, compagnies, compagnieDuGroupe, contratsOffertsAuGroupe, travelDayHours, meneurChoisi, explored, personnesVues, clues, dialogueHistory, net: laisse, tailleDuGroupe } = groupeEngage(groupeRentre(get()), compagnie);
   const net = {
     ...laisse, slots: Array.from({ length: tailleDuGroupe }, () => siege),
     ownership: { ...laisse.ownership, ...Object.fromEntries(engages.map((h) => [h.id, siege])) },
   };
   const groupe = get().campaignSceneId === null ? { net, party: engages } : premierJeuDuGroupePourLaDestinee({ ...get(), net }, engages);
   set({
-    ...groupe, flags, objectives, objectifsSoldes, etapesFranchies, compagnies, compagnieDuGroupe, contratsOffertsAuGroupe, travelDayHours, meneurChoisi, enSceneDepuis: null,
+    ...groupe, flags, objectives, objectifsSoldes, etapesFranchies, compagnies, compagnieDuGroupe, contratsOffertsAuGroupe, travelDayHours, meneurChoisi, explored, personnesVues, clues, dialogueHistory, enSceneDepuis: null,
     lieuOuvert: positionDuGroupe({ compagnies, compagnieDuGroupe }) !== null,
   });
 }

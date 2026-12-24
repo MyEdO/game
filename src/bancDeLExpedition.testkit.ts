@@ -94,13 +94,13 @@ export function defricheurs(o: PartieAuGroupe, detache = true): string {
 }
 
 /** La partie lancée sur `carteDuTour` sous le jeu `jeuOuvert` et les règles maison `regles`, le groupe vide, son narratif
- *  portant les Ambitions `ambitions` et les fins `clotures`, chaque lieu à sa scène (`sceneDu`) sauf ceux que `scenes` donne. */
+ *  portant les Ambitions `ambitions` et les fins `clotures`, ses dés à la graine `graine`, chaque lieu à sa scène (`sceneDu`) sauf ceux que `scenes` donne. */
 export function lancer(
   carteDuTour: WorldMap, jeuOuvert: JeuOuvert, regles: Record<string, unknown> = {},
-  { scenes = [], ambitions = [], clotures = [] }: { scenes?: readonly Scene[]; ambitions?: readonly Ambition[]; clotures?: readonly ClotureBlock[] } = {},
+  { scenes = [], ambitions = [], clotures = [], graine = ENTREES.graine }: { scenes?: readonly Scene[]; ambitions?: readonly Ambition[]; clotures?: readonly ClotureBlock[]; graine?: number } = {},
 ): PartieAuGroupe {
   const toutes = [...carteDuTour.places.map((p) => p.id), 'route'].map((l) => scenes.find((x) => x.id === `scene-${l}`) ?? sceneDu(l));
-  return ouvrirLeLancement({ ...ENTREES, regles } as typeof ENTREES, jeuOuvert, () => lancementDuProjet({ scenes: toutes, worldMap: carteDuTour, narratif: { ...emptyNarratif(), ambitions: [...ambitions], clotures: [...clotures] } }, [], toutes[0].id, null), () => {});
+  return ouvrirLeLancement({ ...ENTREES, graine, regles } as unknown as typeof ENTREES, jeuOuvert, () => lancementDuProjet({ scenes: toutes, worldMap: carteDuTour, narratif: { ...emptyNarratif(), ambitions: [...ambitions], clotures: [...clotures] } }, [], toutes[0].id, null), () => {});
 }
 
 /** Le siège de l'hôte résout le tour par la porte des gestes, puis la séquence ouverte se draine. */

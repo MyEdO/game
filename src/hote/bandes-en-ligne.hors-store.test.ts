@@ -4,13 +4,14 @@
  * siège, qui joue par les intentions de sa session. Drapeaux, minuteries, fins et départ de chacune ; la save les garde.
  * Carte et scènes CONSTRUITES (`tourDeCampagne.testkit.ts`).
  */
-import { afterAll, afterEach, beforeAll, describe, expect, it, onTestFinished } from 'vitest';
+import { afterAll, afterEach, beforeEach, beforeAll, describe, expect, it, onTestFinished } from 'vitest';
 import { ouvrirLeLancement, rouvrirLaSauvegarde, type PartieAuGroupe } from './partie';
 import { bibliothequeDeLHote, composerLeJeu, remplacerLaBibliotheque } from './catalogue';
 import { jouerLeCombat } from './combat';
 import { ouvrirLaRencontre, rendreLaRencontreJouee } from './tour';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
-import { dawnMinute, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
+import { dawnMinute, dayIndex, MINUTES_PER_DAY, semainesCompletes } from '../engine/clock';
+import { bourseBrass } from '../engine/bourse';
 import { tenantDe } from '../engine/factions';
 import { FACTIONS_DES_CRANS, GUILDE, JALOUSE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
 import type { GameOp } from '../engine/ops';
@@ -30,18 +31,22 @@ import { garanti } from '../lib/garanti';
 import { jeuBranche } from '../noyau/branchement';
 import { runFlow, relireLesConditionsDEtat } from '../noyau/combatEffects';
 import { draineCascade } from '../noyau/cascade.testkit';
-import { imposerLesD100 } from '../noyau/battleRng.testkit';
+import { imposerLesD100, lesDesA } from '../noyau/battleRng.testkit';
 import { runDailyUpkeep } from '../noyau/upkeep';
 import { jouerLaCompagnie } from '../noyau/partyFlow';
 import { redigerLEntree } from './journal';
 import { preferenceDef } from '../noyau/preferences';
 import { jouerLesGestesAttendus } from './rencontre';
-import { compagnieParId, effectifDeLaCompagnie, membreParId } from '../noyau/compagnies';
+import { compagnieParId, compagniesDuParticipant, effectifDeLaCompagnie, membreParId } from '../noyau/compagnies';
 import { checkPartyWiped } from '../noyau/partyWipe';
 import { ecrireActeur } from '../noyau/monde/combatants';
 import { bandesDesJoueurs, emplacementsDuGroupe, siegeDe, siegeDeLaCompagnie } from '../noyau/sieges';
 import { lireSave, snapshotSave, type SaveGame } from '../noyau/persistance/save';
-import { ordresDuSiege, refusDeLaRencontreDistante, siegesEnAttente } from '../noyau/tourDeCampagne';
+import { sceneAuteurDuRegistre } from '../noyau/monde/registreDesScenes';
+import { PLAGE_D_IDS } from '../noyau/idsDuMonde';
+import { quitterLaPartie } from '../noyau/bandesDeJoueurs';
+import { partieDeLAffaire } from '../noyau/partieDeLaBande';
+import { ordresDuSiege, rapportDeLaRencontre, refusDeLaRencontreDistante, siegesEnAttente } from '../noyau/tourDeCampagne';
 import {
   A,
   B,
@@ -125,11 +130,14 @@ function tourDeTenue(o: PartieAuGroupe): void {
 const corps = (o: PartieAuGroupe, id: string) => structuredClone(effectifDeLaCompagnie(o.partie.etat(), id));
 const valider = (o: PartieAuGroupe) => o.partie.envoyer({ type: 'fenetreValider', args: ['finDeChapitre'] } as never);
 
+/** L'enquête de la campagne : un indice par bande. */
+const AFFAIRE = { id: 'enquete', titre: 'Enquête' };
+const INDICES = ['marc', 'anna'].map((id) => ({ id: `indice-de-${id}`, affaireId: AFFAIRE.id, kind: 'indice' as const, titre: id, stades: [{ id: 's', prose: 'Une trace.' }] }));
 /** Le groupe (« meneur », « second » en réserve) à l'écran du lieu B, la bande d'Anna (« anna », « garde ») en C, une
- *  compagnie de l'IA de la guilde en `adversaire` ; la campagne finit par `clotures`. */
-function campagne(adversaire: string, clotures: ClotureBlock[] = []) {
+ *  compagnie de l'IA de la guilde en `adversaire` ; la campagne finit par `clotures`, sous le jeu `jeu`. */
+function campagne(adversaire: string, clotures: ClotureBlock[] = [], jeu = JEU_A_RESERVE) {
   const scenes = [...LIEUX, 'route'].map((l) => sceneDu(l));
-  const o = tenue(ouvrirLeLancement(ENTREES, JEU_A_RESERVE, () => lancementDuProjet({ scenes, worldMap: carte(), narratif: { ...emptyNarratif(), clotures } }, [], scenes[0].id, null), () => {}));
+  const o = tenue(ouvrirLeLancement(ENTREES, jeu, () => lancementDuProjet({ scenes, worldMap: carte(), narratif: { ...emptyNarratif(), clotures, affaires: [AFFAIRE], indices: INDICES } }, [], scenes[0].id, null), () => {}));
   poserSous(o, 'Gardes', ['g1', 'g2'], adversaire, GUILDE, 'teneurs');
   o.partie.etat().recruterLeHeros(engage('meneur'));
   o.partie.etat().recruterLeHeros(engage('second'));
@@ -168,8 +176,8 @@ function rejoindre(o: PartieAuGroupe, siege: number) {
   };
 }
 /** La session de Marc et d'Anna, Anna au siège 1 avec sa bande ; `avant` joué avant qu'elle s'asseye. */
-function session(adversaire: string = E, clotures: ClotureBlock[] = [], avant: () => void = () => {}) {
-  const c = campagne(adversaire, clotures);
+function session(adversaire: string = E, clotures: ClotureBlock[] = [], avant: () => void = () => {}, jeu = JEU_A_RESERVE) {
+  const c = campagne(adversaire, clotures, jeu);
   avant();
   ouvrirLaSession(c.o, 'Marc', 'Anna');
   expect(geste(c.o, 'affecterLaCompagnieAuSiege', c.bande, 1)).toBeNull();
@@ -185,10 +193,10 @@ function sessionDeTrois() {
   geste(o, 'affecterLaCompagnieAuSiege', bande, 1);
   return { o, bande, carl, groupe };
 }
-const relire = (save: SaveGame): PartieAuGroupe => {
+const relire = (save: SaveGame, jeu = JEU_A_RESERVE): PartieAuGroupe => {
   const lue = lireSave(JSON.stringify(save), null, composerLeJeu({ regles: {} }));
   if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
-  return tenue(rouvrirLaSauvegarde(lue, JEU_A_RESERVE, () => {}));
+  return tenue(rouvrirLaSauvegarde(lue, jeu, () => {}));
 };
 /** Tue les héros `ids`, où qu'ils se tiennent, leur Destin dépensé d'abord, par le Flow que chacun porte. */
 const tuer = (o: PartieAuGroupe, ...ids: string[]) => {
@@ -679,4 +687,507 @@ describe('la save d’une session', () => {
     const s = o.partie.etat();
     expect([s.tourDeCampagne!.numero, compagnieParId(s, bande)!.position, siegeDeLaCompagnie(s, bande), siegeDeLaCompagnie(s, groupe)]).toEqual([4, { lieu: E }, 1, 0]);
   }, 180_000);
+});
+
+/** La bande `compagnie` partie chez son joueur, sa partie telle qu'il la reçoit, ouverte. */
+function chezElle(o: PartieAuGroupe, compagnie: string): { save: SaveGame; chez: PartieAuGroupe } {
+  const { partie, refus } = o.partie.envoyerLaBande(compagnie);
+  expect(refus).toBeUndefined();
+  const save = JSON.parse(JSON.stringify(garanti(partie, compagnie, 'partie de la bande'))) as SaveGame;
+  return { save, chez: relire(save) };
+}
+/** La partie `chez` telle que son joueur la renvoie. */
+const renvoyee = (chez: PartieAuGroupe): SaveGame => JSON.parse(JSON.stringify(snapshotSave(chez.partie.etat(), QUAND))) as SaveGame;
+const objectif = (id: string) => ({ type: 'setObjective', id, titre: `Titre ${id}`, desc: `Récit ${id}`, quand: { kind: 'flag', expr: `fini-${id}` } }) as unknown as Effect;
+/** L'état du monde de `o`, hors des dés. */
+const monde = (o: PartieAuGroupe) => snapshotSave(o.partie.etat(), QUAND).data;
+
+/** Une ligne de journal qui nomme `nom`, de rang `ligne`. */
+const chronique = (nom: string, ligne: number) => ({ sorte: 'texte', texte: `${nom}-${ligne}` }) as never;
+
+describe('la partie d’une bande chez son joueur', () => {
+  it('elle y tient le groupe au participant local ; rien de la bande de l’hôte n’y est que son nom, sa faction et sa place', () => {
+    const { o, bande, groupe } = session();
+    poser('secret-de-Marc');
+    poser('secret-d-Anna', 'anna');
+    effet(objectif('but-de-Marc'));
+    effet(objectif('but-d-Anna'), 'anna');
+    effet({ type: 'delayedEffect', afterMinutes: 60, flow: lever('minuterie-de-Marc') } as unknown as Effect);
+    const marc = compagnieParId(o.partie.etat(), groupe)!;
+    const { save, chez } = chezElle(o, bande);
+    const texte = JSON.stringify(save);
+    for (const sien of ['"meneur"', '"second"', 'secret-de-Marc', 'but-de-Marc', 'minuterie-de-Marc']) expect(texte, sien).not.toContain(sien);
+    const s = chez.partie.etat();
+    expect(s.compagnies.find((c) => c.id === groupe)).toEqual({ id: groupe, label: marc.label, faction: marc.faction, position: marc.position, reserve: [] });
+    expect([s.compagnieDuGroupe, engages(chez), s.flags, s.objectives.map((x) => [x.id, x.porteur]), bandesDesJoueurs(s)])
+      .toEqual([bande, ['anna', 'garde'], { 'secret-d-Anna': true }, [['but-d-Anna', undefined]], [{ participant: 0, siege: 0, compagnie: bande }]]);
+    expect(s.compagnies.filter((c) => c.pilotage).map((c) => effectifDeLaCompagnie(s, c.id).length), 'la compagnie de l’IA, entière').toEqual([2]);
+    expect(ordresDuSiege(s, 0).filter((x) => x.offre.length).map((x) => x.compagnie)).toEqual([bande]);
+  });
+
+  it('les candidats de son lieu y vont entiers, d’un autre lieu sans aucun nom ; la graine de son tour n’est ni celle du monde ni celle d’une autre bande ; un contrat offert à l’hôte n’y est pas dit', () => {
+    const { o, bande, carl } = sessionDeTrois();
+    duMonde({ op: 'deplacerCompagnie', compagnie: { id: carl }, vers: { lieu: { id: A } } });
+    expect(geste(o, 'affecterLaCompagnieAuSiege', carl, 2)).toBeNull();
+    const [dIci, dAilleurs] = [poserSous(o, 'Candidats d’ici', ['recrue-d-ici'], C, null, undefined), poserSous(o, 'Candidats d’ailleurs', ['recrue-d-ailleurs'], D, null, undefined)];
+    const offert = { genre: 'contrat-offert' as const, numero: 1, contrat: { id: 'contrat-de-Marc', nom: 'Contrat' }, etablissement: { id: 'bureau', nom: 'Bureau' }, lieu: { id: B, nom: 'B' } };
+    garanti(jeuBranche(), 'jeu', 'partie branchée').set((s) => ({
+      compagnies: s.compagnies.map((c) => ([dIci, dAilleurs].includes(c.id) ? { ...c, candidats: true as const, position: { lieu: c.id === dIci ? C : D } } : c)),
+    }));
+    o.partie.etat().ecrireAuJournal({ sorte: 'tour', fait: offert });
+    expect(o.partie.etat().faitsDuTour.slice(-1)[0].fait).toEqual(offert);
+    const { save, chez } = chezElle(o, bande);
+    expect(JSON.stringify(save)).toContain('recrue-d-ici');
+    for (const secret of ['recrue-d-ailleurs', 'contrat-de-Marc']) expect(JSON.stringify(save), secret).not.toContain(secret);
+    expect(compagnieParId(chez.partie.etat(), dAilleurs)).toMatchObject({ candidats: true, position: { lieu: D }, reserve: [] });
+    const graines = [o.partie.etat().tourDeCampagne!.graine, save.data.tourDeCampagne!.graine, chezElle(o, carl).save.data.tourDeCampagne!.graine];
+    expect(new Set(graines).size).toBe(3);
+    expect(o.partie.rendreLaBande(renvoyee(chez)).refus).toBeUndefined();
+    expect([dIci, dAilleurs].map((id) => effectifDeLaCompagnie(o.partie.etat(), id).map((h) => h.id))).toEqual([['recrue-d-ici'], ['recrue-d-ailleurs']]);
+  });
+
+  it('une compagnie qu’elle y a créée est à elle au retour', () => {
+    const { o, bande } = session();
+    const { chez } = chezElle(o, bande);
+    chez.partie.etat().creerLaCompagnie('Seconde d’Anna', undefined);
+    const seconde = chez.partie.etat().compagnies.slice(-1)[0].id;
+    expect(o.partie.rendreLaBande(renvoyee(chez)).refus).toBeUndefined();
+    expect([0, 1].map((p) => compagniesDuParticipant(o.partie.etat(), p as never).map((c) => c.id))).toEqual([[o.partie.etat().compagnieDuGroupe], [bande, seconde]]);
+  });
+
+  it('elle rend au monde ce qu’elle y a fait : corps, bourse, drapeaux, objectifs, minuteries, noms vus et ordre ; l’hôte garde les siens', () => {
+    const { o, bande, groupe } = session();
+    poser('secret-de-Marc');
+    const [avant, siens] = [corps(o, groupe), corps(o, bande)];
+    tenirAuSiege(o, 1);
+    const { chez } = chezElle(o, bande);
+    chez.partie.etat();
+    aLaBande({ op: 'px', amount: 25 } as GameOp);
+    poser('secret-d-Anna');
+    effet(objectif('but-d-Anna'));
+    effet({ type: 'delayedEffect', afterMinutes: 60, flow: lever('minuterie-d-Anna') } as unknown as Effect);
+    garanti(jeuBranche(), 'jeu', 'partie branchée').set({ personnesVues: { [A]: { vu: 'Un passant' as never } }, meneurChoisi: 'garde' });
+    tenirAuSiege(chez, 0);
+    expect([geste(o, 'ouvrirLeLieu'), siegesEnAttente(o.partie.etat())], 'le tour l’attend, son ordre déjà donné').toEqual([null, [1]]);
+    expect(o.partie.rendreLaBande(renvoyee(chez)).issue).toBe('appliquee');
+    const s = o.partie.etat();
+    expect([corps(o, bande).map((h) => [h.id, h.xp ?? 0]), corps(o, groupe), s.flags]).toEqual([siens.map((h) => [h.id, h.xp! + 25]), avant, { 'secret-de-Marc': true }]);
+    const rentree = compagnieParId(s, bande)!;
+    expect([rentree.participant, rentree.sortie, rentree.memoire, drapeaux(o, bande)]).toEqual([1, undefined, { explored: {}, personnesVues: { [A]: { vu: 'Un passant' } }, meneurChoisi: 'garde', journal: chez.partie.etat().journal, clues: {}, dialogueHistory: [] }, { 'secret-d-Anna': true }]);
+    expect([s.objectives.map((x) => [x.id, x.porteur]), s.scheduledEffects.map((e) => e.participant), s.tourDeCampagne!.ordres[bande], siegesEnAttente(s)])
+      .toEqual([[['but-d-Anna', { compagnie: bande }]], [1], TENIR, []]);
+    tenirAuSiege(o, 0);
+    resoudre(o);
+    expect(lireSave(JSON.stringify(snapshotSave(o.partie.etat(), QUAND)), null, composerLeJeu({ regles: {} }))).toBeTypeOf('object');
+  });
+
+  /** La ligne `ligne`, l'indice et la conversation de `nom`, chacun par le verbe qui l'écrit. */
+  const vivre = (o: PartieAuGroupe, nom: string, ligne: number) => {
+    o.partie.etat().ecrireAuJournal(chronique(nom, ligne));
+    effet({ type: 'revealClue', indiceId: `indice-de-${nom}` } as Effect);
+    garanti(jeuBranche(), 'jeu', 'partie branchée').set({
+      dialogue: { dialogue: { id: `dialogue-de-${nom}`, nodes: [{ id: 'n', desc: 'Qui va là ?', choices: [{ id: 'oui', label: nom }] }] }, nodeId: 'n', session: 1 } as never,
+    });
+    expect(geste(o, 'fenetreChoisir', 'dialogue', 'reponse', 'oui')).toBeNull();
+    draineCascade(() => o.partie.etat());
+  };
+  /** Les lignes, les indices et les conversations de `s` qui nomment une bande. */
+  const carnet = (s: Pick<EtatDeJeu, 'journal' | 'clues' | 'dialogueHistory'>) => [
+    JSON.stringify(s.journal).match(/(marc|anna)-\d+/g) ?? [], Object.keys(s.clues), s.dialogueHistory.map((d) => d.choiceText),
+  ];
+
+  it('le journal, les indices et les conversations d’Anna l’attendent chez elle au tour suivant, à la borne du journal, et nul autre ne les voit', () => {
+    const { o, bande, carl } = sessionDeTrois();
+    duMonde({ op: 'deplacerCompagnie', compagnie: { id: carl }, vers: { lieu: { id: A } } });
+    expect(geste(o, 'affecterLaCompagnieAuSiege', carl, 2)).toBeNull();
+    vivre(o, 'marc', 0);
+    const { chez } = chezElle(o, bande);
+    expect(carnet(chez.partie.etat()), 'celui de l’hôte ne part pas').toEqual([[], [], []]);
+    vivre(chez, 'anna', 0);
+    for (let i = 1; i < 60; i++) chez.partie.etat().ecrireAuJournal(chronique('anna', i));
+    const { journal } = chez.partie.etat();
+    expect(journal).toHaveLength(41);
+    tenirAuSiege(chez, 0);
+    expect(o.partie.rendreLaBande(renvoyee(chez)).refus).toBeUndefined();
+    const deMarc = [['marc-0'], ['indice-de-marc'], ['marc']];
+    expect(carnet(o.partie.etat()), 'au monde').toEqual(deMarc);
+    const deCarl = chezElle(o, carl);
+    expect(JSON.stringify(deCarl.save)).not.toMatch(/anna-\d|indice-de-anna"\s*:\s*\{"stade|dialogue-de-/);
+    expect(o.partie.rendreLaBande(renvoyee(deCarl.chez)).refus).toBeUndefined();
+    for (const siege of [0, 2]) tenirAuSiege(o, siege);
+    resoudre(o);
+    expect(carnet(o.partie.etat()), 'au monde, le tour fini').toEqual(deMarc);
+    const auTourSuivant = chezElle(o, bande).chez.partie.etat();
+    expect([auTourSuivant.journal, carnet(auTourSuivant).slice(1)]).toEqual([journal, [['indice-de-anna'], ['anna']]]);
+  });
+
+  it('la bande d’Anna, au groupe quand Marc quitte la partie, y retrouve son carnet', () => {
+    const { o, bande } = session();
+    vivre(o, 'marc', 0);
+    const { chez } = chezElle(o, bande);
+    vivre(chez, 'anna', 0);
+    expect(o.partie.rendreLaBande(renvoyee(chez)).refus).toBeUndefined();
+    const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
+    quitterLaPartie(get, set, bandesDesJoueurs(o.partie.etat())[0]);
+    expect([o.partie.etat().compagnieDuGroupe, carnet(o.partie.etat())]).toEqual([bande, [['anna-0'], ['indice-de-anna'], ['anna']]]);
+  });
+
+  it('les jours et les nuits vécus chez elle ne se recomptent pas au monde : son corps et son sac n’y changent plus, ceux de l’hôte si', () => {
+    const { o, bande, groupe } = session(E, [], () => {}, { ...JEU_A_RESERVE, reglageDuTour: { ...REGLAGE, duree: 4 * MINUTES_PER_DAY } });
+    for (const id of ['anna', 'garde']) effet({ type: 'ops', on: 'heros', ops: Array.from({ length: 12 }, () => ({ op: 'giveTrapping', objet: { id: 'ration' } })) } as unknown as Effect, id);
+    jouerLesGestesAttendus(o, [], {}, () => null);
+    const { chez } = chezElle(o, bande);
+    chez.partie.etat().avancerLeTemps(4 * MINUTES_PER_DAY);
+    draineCascade(() => chez.partie.etat());
+    aLaBande({ op: 'condition', id: { id: 'extenue' }, value: 9 } as unknown as GameOp);
+    expect(o.partie.rendreLaBande(renvoyee(chez)).refus).toBeUndefined();
+    o.partie.etat();
+    aLaBande({ op: 'condition', id: { id: 'extenue' }, value: 9 } as unknown as GameOp);
+    const [elle, hote] = [corps(o, bande), corps(o, groupe)];
+    for (const siege of [0, 1]) tenirAuSiege(o, siege);
+    resoudre(o);
+    expect(corps(o, bande)).toEqual(elle);
+    expect(corps(o, groupe)).not.toEqual(hote);
+  });
+
+  it('au groupe quand Marc quitte la partie, ils ne se recomptent pas davantage ; le jour suivant compte', () => {
+    const { o, bande } = session();
+    const { chez } = chezElle(o, bande);
+    chez.partie.etat().avancerLeTemps(REGLAGE.duree);
+    const vecu = { minute: chez.partie.etat().gameTime, jour: dayIndex(chez.partie.etat().gameTime) + 2, aube: dayIndex(chez.partie.etat().gameTime) + 2 };
+    draineCascade(() => chez.partie.etat());
+    const save = renvoyee(chez);
+    expect(o.partie.rendreLaBande({ ...save, data: { ...save.data, lastUpkeepDay: vecu.jour, lastNightDay: vecu.aube } }).refus).toBeUndefined();
+    expect(compagnieParId(o.partie.etat(), bande)!.vecu).toEqual(vecu);
+    const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
+    quitterLaPartie(get, set, bandesDesJoueurs(o.partie.etat())[0]);
+    aLaBande({ op: 'condition', id: { id: 'extenue' }, value: 9 } as unknown as GameOp);
+    const elle = corps(o, bande);
+    get().avancerLeTemps((vecu.jour + 1) * MINUTES_PER_DAY - 60 - get().gameTime);
+    draineCascade(get);
+    expect(corps(o, bande)).toEqual(elle);
+    get().avancerLeTemps(MINUTES_PER_DAY);
+    draineCascade(get);
+    expect(corps(o, bande)).not.toEqual(elle);
+  });
+
+  it('une échéance commune jouée au monde pendant qu’elle est chez elle lui reste', () => {
+    const { o, bande } = session();
+    const { chez } = chezElle(o, bande);
+    chez.partie.etat();
+    poser('d-Anna');
+    o.partie.etat();
+    poser('commun', 'anna');
+    expect(o.partie.rendreLaBande(renvoyee(chez)).issue).toBe('appliquee');
+    expect(drapeaux(o, bande)).toEqual({ commun: true, 'd-Anna': true });
+  });
+
+  it('deux bandes rendues dans un ordre ou dans l’autre font le même monde', () => {
+    const jouer = (dabord: 'anna' | 'carl') => {
+      const { o, bande, carl } = sessionDeTrois();
+      duMonde({ op: 'deplacerCompagnie', compagnie: { id: carl }, vers: { lieu: { id: A } } });
+      expect(geste(o, 'affecterLaCompagnieAuSiege', carl, 2)).toBeNull();
+      const parties = { anna: chezElle(o, bande).chez, carl: chezElle(o, carl).chez };
+      for (const [nom, chez] of Object.entries(parties)) {
+        chez.partie.etat();
+        aLaBande({ op: 'px', amount: 10 } as GameOp);
+        poser(`secret-de-${nom}`);
+        effet(objectif(`but-de-${nom}`));
+        effet({ type: 'delayedEffect', afterMinutes: 60, flow: lever(nom) } as unknown as Effect);
+        aLaBande({ op: 'money', montant: { brass: 240 } } as GameOp);
+        jouerLesGestesAttendus(chez, [], {}, () => null);
+        tenirAuSiege(chez, 0);
+      }
+      for (const nom of dabord === 'anna' ? ['anna', 'carl'] as const : ['carl', 'anna'] as const) expect(o.partie.rendreLaBande(renvoyee(parties[nom])).refus).toBeUndefined();
+      return monde(o);
+    };
+    const [une, autre] = [jouer('anna'), jouer('carl')];
+    expect(une.objectives.map((x) => x.id)).toEqual(['but-de-anna', 'but-de-carl']);
+    expect(autre).toEqual(une);
+  });
+
+  it('un mandat qui vise un membre d’une autre bande ne lève ni n’échoue chez son chasseur, et court toujours au monde', () => {
+    const { o, bande } = session();
+    const chasse = { id: 'chasse', titre: 'Chasse', text: 'Le meneur.', porteur: { compagnie: bande }, mandat: { cible: 'meneur', lieu: B } };
+    garanti(jeuBranche(), 'jeu', 'partie branchée').set((s: Jeu) => ({
+      party: s.party.map((h) => ({ ...h, casier: { mandats: [{ lieu: B, gravite: 'grave', vivant: 240, mort: 120 }] } as never })), objectives: [chasse as never],
+    }));
+    const { chez } = chezElle(o, bande);
+    tenirAuSiege(chez, 0);
+    expect(o.partie.rendreLaBande(renvoyee(chez)).refus).toBeUndefined();
+    expect([o.partie.etat().objectives.map((x) => x.id), o.partie.etat().objectifsSoldes]).toEqual([['chasse'], []]);
+  });
+});
+
+describe('la semaine d’une bande se vit en ligne comme en solo', () => {
+  const JOURS = 7;
+  const SEMAINE = { ...JEU_A_RESERVE, reglageDuTour: { ...REGLAGE, duree: JOURS * MINUTES_PER_DAY } };
+  /** Les genres d'étapes que `passer` a jouées. */
+  let etapes: string[] = [];
+  beforeEach(() => { etapes = []; });
+  const aux = (o: PartieAuGroupe, corps: () => void) => { o.partie.etat(); lesDesA(5, 60, corps); };
+  const passer = (o: PartieAuGroupe, jours: number) => aux(o, () => { o.partie.etat().avancerLeTemps(jours * MINUTES_PER_DAY); etapes.push(...draineCascade(() => o.partie.etat())); });
+  /** Ce que le temps change à la bande `id` : le corps, la faim, les États et la bourse de chaque membre et de chaque
+   *  détenu, et ses bêtes. */
+  const vie = (o: PartieAuGroupe, id: string) => {
+    const s = o.partie.etat();
+    const lire = (h: (typeof s.party)[number]) => ({
+      id: h.id, faim: h.hunger, etats: h.conditions.map((x) => [x.id, x.value]), blessures: h.wounds.current, maladies: h.diseases, convalescence: h.traumas?.map((x) => x.recoveryDays),
+      gages: h.gages, bourse: bourseBrass(h), sac: h.items?.map((x) => [x.trappingId, x.qty]),
+    });
+    return structuredClone({
+      membres: effectifDeLaCompagnie(s, id).map(lire), detenus: s.detenus.map(({ heros }) => lire(heros)),
+      betes: s.possessions.flatMap((p) => (p.nature === 'bete' ? [{ corps: p.corps, blessures: p.blessures }] : [])),
+    });
+  };
+  /** Donne au héros `id` `n` rations et `brass` sous. */
+  const pourvoir = (id: string, n: number, brass = 0) =>
+    effet({ type: 'ops', on: 'heros', ops: [{ op: 'money', montant: { brass } }, ...Array.from({ length: n }, () => ({ op: 'giveTrapping', objet: { id: 'ration' } }))] } as unknown as Effect, id);
+  const FRACTURE = { uid: 't', label: 'Fracture', location: 'brasG', recoveryDays: 30, ops: [] };
+  /** Ce que porte la bande d'Anna, posé au monde avant son départ. */
+  const BANDES: [string, (o: PartieAuGroupe, bande: string) => void][] = [
+    ['le ventre vide', () => {}],
+    ['des vivres pour trois jours, un membre à gages et de quoi le payer', (_o, bande) => {
+      pourvoir('anna', 3, 24000);
+      garanti(jeuBranche(), 'jeu', 'partie branchée').set((s: Jeu) => ({
+        compagnies: s.compagnies.map((c) => (c.id === bande ? { ...c, reserve: c.reserve.map((m) => (m.heros.id === 'garde' ? { ...m, heros: { ...m.heros, gages: { payeeJusqua: semainesCompletes(dayIndex(s.gameTime)) } } } : m)) } : c)),
+      }));
+    }],
+    ['un détenu et un membre en convalescence', (_o, bande) => {
+      garanti(jeuBranche(), 'jeu', 'partie branchée').set((s: Jeu) => ({
+        compagnies: s.compagnies.map((c) => (c.id === bande ? { ...c, reserve: c.reserve.flatMap((m) => (m.heros.id === 'garde' ? [] : [{ ...m, heros: { ...m.heros, traumas: [FRACTURE as never] } }])) } : c)),
+        detenus: [{ heros: { ...membreParId(s, 'garde')!, traumas: [FRACTURE as never] }, compagnie: bande, lieu: { lieu: C }, geole: 'poste', gravite: 'mineur', depuis: s.gameTime } as never],
+      }));
+    }],
+    ['une bête sans soigneur', () => {
+      for (const id of ['anna', 'garde']) pourvoir(id, 20);
+      garanti(jeuBranche(), 'jeu', 'partie branchée').set({ possessions: [{ uid: 'pos-1', ownerId: 'anna', nature: 'bete', ref: { id: 'cheval' }, location: { kind: 'avec-son-proprietaire' }, items: [] } as never] });
+    }],
+    ['un soigneur au chevet d’un malade', (_o, bande) => {
+      garanti(jeuBranche(), 'jeu', 'partie branchée').set((s: Jeu) => ({
+        compagnies: s.compagnies.map((c) => (c.id === bande ? { ...c, reserve: c.reserve.map((m) => ({ ...m, heros: m.heros.id === 'garde'
+          ? { ...m.heros, skills: [...(m.heros.skills ?? []), { id: 'guerison', advances: 30, characteristic: 'intelligence' } as never] }
+          : { ...m.heros, diseases: [{ id: 'colique', phase: 'active', symptoms: [{ symptomId: 'crampes-abdominales' }], minutesLeft: 20 * MINUTES_PER_DAY, durationMinutes: 20 * MINUTES_PER_DAY } as never] } })) } : c)),
+      }));
+    }],
+  ];
+  /** Le monde de la bande `preparer`, `nuits` nuits passées chez elle : sa partie, gardée pour le solo, et le monde où elle
+   *  est rendue. */
+  const partir = (preparer: (o: PartieAuGroupe, bande: string) => void, nuits: number) => {
+    const { o, bande } = session(E, [], () => {}, SEMAINE);
+    preparer(o, bande);
+    jouerLesGestesAttendus(o, [], {}, () => null);
+    const { partie, refus } = o.partie.envoyerLaBande(bande);
+    expect(refus).toBeUndefined();
+    const seule = relire(JSON.parse(JSON.stringify(partie)) as SaveGame, SEMAINE);
+    if (nuits) passer(seule, nuits);
+    expect(o.partie.rendreLaBande(renvoyee(seule)).refus).toBeUndefined();
+    expect(vie(o, bande), 'rendue telle quelle').toEqual(vie(seule, bande));
+    return { o, seule, bande };
+  };
+
+  it.each(BANDES.flatMap(([quoi, preparer]) => [0, 3].map((nuits) => [quoi, nuits, preparer] as const)))('%s, %i nuits passées chez elle avant le tour', (_quoi, nuits, preparer) => {
+    const { o, seule, bande } = partir(preparer, nuits);
+    const avant = vie(o, bande);
+    aux(seule, () => tourDeTenue(seule));
+    aux(o, () => tourDeTenue(o));
+    expect(vie(o, bande)).toEqual(vie(seule, bande));
+    expect(vie(o, bande), 'prémisse : la semaine lui coûte').not.toEqual(avant);
+  }, 60_000);
+
+  it.each(BANDES)('%s, neuf nuits chez elle, au-delà du tour : rendue, le tour ne lui en recompte aucune, et le suivant lui compte les jours qui restent', (_quoi, preparer) => {
+    const { o, seule, bande } = partir(preparer, 9);
+    const rendue = vie(o, bande);
+    aux(o, () => tourDeTenue(o));
+    expect(vie(o, bande)).toEqual(rendue);
+    aux(o, () => tourDeTenue(o));
+    passer(seule, 2 * JOURS - 9);
+    expect(vie(o, bande)).toEqual(vie(seule, bande));
+  }, 60_000);
+
+  /** Change le héros `id` de `o`, engagé. */
+  const changer = (o: PartieAuGroupe, id: string, patch: object) => {
+    o.partie.etat();
+    garanti(jeuBranche(), 'jeu', 'partie branchée').set((s: Jeu) => ({ party: s.party.map((h) => (h.id === id ? { ...h, ...patch } : h)) }));
+  };
+  /** Ce qui s'ouvre au milieu de l'entretien du héros `id` et de son compagnon `autre`, et l'étape qui le prouve joué. */
+  const INCIDENTS: [string, string | null, (o: PartieAuGroupe, id: string, autre: string) => void][] = [
+    ['rien d’autre', null, () => {}],
+    ['une bête négligée qui contracte une maladie', 'maladieDeFinDeCombat', (o, id) => {
+      o.partie.etat();
+      garanti(jeuBranche(), 'jeu', 'partie branchée').set({ possessions: [{ uid: 'pos-1', ownerId: id, nature: 'bete', ref: { id: 'cheval' }, location: { kind: 'avec-son-proprietaire' }, items: [] } as never] });
+    }],
+    ['une maladie au Test quotidien, puis sa fin de Durée', 'maladie-persistance', (o, id) => changer(o, id, {
+      diseases: [{ id: 'infection-mineure', phase: 'active', symptoms: [{ symptomId: 'blesse' }], minutesLeft: 20 * MINUTES_PER_DAY, durationMinutes: 20 * MINUTES_PER_DAY }],
+    })],
+    ['un poison', null, (o, id) => changer(o, id, { conditions: [{ id: 'empoisonne', value: 2 }] })],
+    ['les gages d’un membre', null, (o, id, autre) => {
+      pourvoir(id, 0, 24000);
+      changer(o, autre, { gages: { payeeJusqua: semainesCompletes(dayIndex(o.partie.etat().gameTime)) } });
+    }],
+    ['une fracture qui se consolide', 'convalescence-fracture', (o, id) => changer(o, id, { traumas: [{ ...FRACTURE, traumaId: 'fracture-bras-majeure', kind: 'fracture', severity: 'majeur', recoveryDays: 4 }] })],
+  ];
+  /** La partie d'un seul joueur, deux engagés au groupe. */
+  const seul = () => {
+    const { o } = campagne(E, [], SEMAINE);
+    o.partie.etat().recruterLeHeros(engage('tiers'));
+    return { o, affame: 'meneur', nourri: 'tiers' };
+  };
+  /** La partie de la bande d'Anna chez elle. */
+  const invitee = () => {
+    const { o, bande } = session(E, [], () => {}, SEMAINE);
+    return { o: relire(JSON.parse(JSON.stringify(o.partie.envoyerLaBande(bande).partie)) as SaveGame, SEMAINE), affame: 'anna', nourri: 'garde' };
+  };
+
+  it.each(INCIDENTS.flatMap(([quoi, etape, poserLIncident]) => [['seul', seul, true], ['chez elle', invitee, true], ['chez elle, toute la bande affamée', invitee, false]]
+    .map(([ou, ouvrir, nourrie]) => [quoi, ou, etape, poserLIncident, ouvrir, nourrie] as [string, string, string | null, (typeof INCIDENTS)[number][2], typeof seul, boolean])),
+  )('entretien de deux semaines, %s, %s : aucune étape due ne se perd', (_quoi, _ou, etape, poserLIncident, ouvrir, nourrie) => {
+    const { o, affame, nourri } = ouvrir();
+    o.partie.etat();
+    if (nourrie) pourvoir(nourri, 20);
+    poserLIncident(o, affame, nourri);
+    passer(o, 9);
+    passer(o, 5);
+    const s = o.partie.etat();
+    const h = s.party.find((x) => x.id === affame)!;
+    expect([s.partyWiped, s.pendingCascade, h.hunger]).toMatchObject([false, null, { days: 14, tests: 7 }]);
+    if (etape) expect(etapes).toContain(etape);
+  }, 60_000);
+
+  it('seul et le groupe entier hors d’action, l’entretien s’arrête sur la défaite', () => {
+    const { o } = seul();
+    passer(o, 9);
+    passer(o, 1);
+    expect(o.partie.etat()).toMatchObject({ partyWiped: true, pendingCascade: null, suspendedCascades: [] });
+  });
+});
+
+describe('ce que le monde refuse d’une bande', () => {
+  it('au départ : la bande de l’hôte, une compagnie sans joueur, et un lieu qu’une autre bande tient encore', () => {
+    const { o, carl, groupe } = sessionDeTrois();
+    expect(o.partie.envoyerLaBande(groupe).refus).toEqual({ motif: 'compagnieHorsDeLaPartie' });
+    expect(o.partie.envoyerLaBande(carl).refus, 'à l’hôte').toEqual({ motif: 'compagnieHorsDeLaPartie' });
+    duMonde({ op: 'deplacerCompagnie', compagnie: { id: carl }, vers: { lieu: { id: B } } });
+    expect(geste(o, 'affecterLaCompagnieAuSiege', carl, 2)).toBeNull();
+    expect(o.partie.envoyerLaBande(carl).refus).toEqual({ motif: 'lieuOccupe' });
+    o.partie.envoyer({ type: 'ordonner', args: [groupe, TENIR] } as never);
+    expect(o.partie.envoyerLaBande(carl).refus, 'l’hôte a donné son ordre').toBeUndefined();
+  });
+
+  it('deux bandes au même lieu : la seconde part quand la première est rendue', () => {
+    const { o, bande, carl } = sessionDeTrois();
+    duMonde({ op: 'deplacerCompagnie', compagnie: { id: carl }, vers: { lieu: { id: C } } });
+    expect(geste(o, 'affecterLaCompagnieAuSiege', carl, 2)).toBeNull();
+    const { chez } = chezElle(o, bande);
+    expect(o.partie.envoyerLaBande(carl).refus).toEqual({ motif: 'lieuOccupe' });
+    expect(o.partie.rendreLaBande(renvoyee(chez)).refus).toBeUndefined();
+    expect(o.partie.envoyerLaBande(carl).refus).toBeUndefined();
+  });
+
+  /** La partie d'Anna rendue, `changer` l'ayant altérée. */
+  const REFUS: [string, string, (save: SaveGame, bande: string, groupe: string) => void][] = [
+    ['un lieu changé hors d’un ordre', 'lieuChange', ({ data }, bande) => { data.compagnies = data.compagnies.map((c) => (c.id === bande ? { ...c, position: { lieu: D } } : c)); }],
+    ['un membre d’une autre compagnie', 'autresMembres', ({ data }) => {
+      const ia = data.compagnies.find((c) => c.pilotage)!;
+      data.party = [...data.party, ia.reserve[0].heros];
+      data.compagnies = data.compagnies.map((c) => (c === ia ? { ...c, reserve: c.reserve.slice(1) } : c));
+    }],
+    ['un membre de l’hôte', 'horsDeSaPlage', ({ data }) => { data.party = [...data.party, { ...data.party[0], id: 'hero-1' }]; }],
+    ['un id au-delà de sa plage', 'horsDeSaPlage', ({ data }) => { data.party = [...data.party, { ...data.party[0], id: `hero-${data.prochainId + PLAGE_D_IDS}` }]; }],
+    ['un autre départ', 'partieNonAttendue', ({ data }) => { data.compagnies = data.compagnies.map((c) => (c.sortie ? { ...c, sortie: c.sortie - 1 } : c)); }],
+    ['une bande jamais partie', 'partieNonAttendue', ({ data }) => { data.compagnies = data.compagnies.map(({ sortie: _s, ...c }) => c); }],
+    ['une partie qui ne se lit pas', 'partieIllisible', ({ data }) => { data.compagnieDuGroupe = 'inconnue'; }],
+  ];
+  it('au départ et au retour : une partie sans tour de campagne', () => {
+    const { o, bande } = session();
+    const save = renvoyee(chezElle(o, bande).chez);
+    const seule = tenue(ouvrirLeLancement(ENTREES, { ...JEU_A_RESERVE, reglageDuTour: undefined } as never, () => lancementDuProjet({ scenes: [sceneDu(A)], worldMap: carte(), narratif: emptyNarratif() }, [], `scene-${A}`, null), () => {}));
+    expect([seule.partie.envoyerLaBande(seule.partie.etat().compagnieDuGroupe).refus, seule.partie.rendreLaBande(save).refus]).toEqual([{ motif: 'aucunTour' }, { motif: 'aucunTour' }]);
+  });
+
+  it.each(REFUS)('au retour : %s', (_quoi, motif, changer) => {
+    const { o, bande, groupe } = session();
+    const { chez } = chezElle(o, bande);
+    const save = renvoyee(chez);
+    changer(save, bande, groupe);
+    const avant = monde(o);
+    expect(o.partie.rendreLaBande(save).refus).toEqual({ motif });
+    expect(monde(o), 'rien n’est écrit').toEqual({ ...avant, refus: monde(o).refus });
+  });
+
+  it('au départ : un tour révélé', () => {
+    const { o, bande } = session(B);
+    tourDeTenue(o);
+    expect(o.partie.envoyerLaBande(bande).refus).toEqual({ motif: 'tourRevele' });
+  });
+
+  it('au retour : un butin ouvert, un combat en cours', () => {
+    const { o, bande } = session(C);
+    const { chez } = chezElle(o, bande);
+    chez.partie.etat();
+    aLaBande({ op: 'money', montant: { brass: 240 } } as GameOp);
+    expect(o.partie.rendreLaBande(renvoyee(chez)).refus).toEqual({ motif: 'mainTenue' });
+    const auCombat = chezElle(o, bande).chez;
+    auCombat.partie.entrer({ scene: sceneAuteurDuRegistre(`scene-${C}`)!, combat: { rencontre: REGLAGE.rencontre, camps: { groupe: [{ compagnie: bande, membres: ['anna', 'garde'] }], adverses: [{ compagnie: auCombat.partie.etat().compagnies.find((c) => c.pilotage)!.id, membres: ['g1'] }] } } });
+    expect(auCombat.partie.etat().battle, 'prémisse').not.toBeNull();
+    expect(o.partie.rendreLaBande(renvoyee(auCombat)).refus).toEqual({ motif: 'tourApresLeCombat' });
+  });
+
+  it('au retour : la possession d’un membre de l’hôte', () => {
+    const { o, bande } = session();
+    const bete = (ownerId: string) => ({ uid: 'pos-1', ownerId, nature: 'bete', ref: { id: 'cheval' }, location: { kind: 'avec-son-proprietaire' }, items: [] }) as never;
+    garanti(jeuBranche(), 'jeu', 'partie branchée').set({ possessions: [bete('meneur')] });
+    const { chez } = chezElle(o, bande);
+    const save = renvoyee(chez);
+    expect(o.partie.rendreLaBande({ ...save, data: { ...save.data, possessions: [bete('anna')] } }).refus).toEqual({ motif: 'autrePossession' });
+  });
+
+  it('au retour : une partie déjà rendue, ou d’un tour passé, que le monde a continué sans son joueur', () => {
+    const { o, bande } = session();
+    const { chez } = chezElle(o, bande);
+    const save = renvoyee(chez);
+    expect([o.partie.rendreLaBande(save).refus, o.partie.rendreLaBande(save).refus]).toEqual([undefined, { motif: 'partieNonAttendue' }]);
+    const tardive = renvoyee(chezElle(o, bande).chez);
+    o.partie.etat().poserLeReseau(initialNet());
+    tenirAuSiege(o, 0);
+    resoudre(o);
+    expect(o.partie.rendreLaBande(tardive).refus).toEqual({ motif: 'partieNonAttendue' });
+  });
+});
+
+describe('ce qu’une bataille rend à sa bande', () => {
+  it('le drapeau, l’objectif et la minuterie posés pendant la bataille de l’hôte se retrouvent au monde', () => {
+    const { o, bande, groupe } = session(B);
+    tourDeTenue(o);
+    const derivee = ouvrirLaRencontre(o, JEU_A_RESERVE);
+    const { issue } = jouerLeCombat(derivee, [derivee.lancement]);
+    derivee.partie.etat();
+    poser('vu-en-bataille');
+    effet(objectif('venger'));
+    effet({ type: 'delayedEffect', afterMinutes: 60, flow: lever('plus-tard') } as unknown as Effect);
+    rendreLaRencontreJouee(o, derivee, issue);
+    const s = o.partie.etat();
+    expect([s.compagnieDuGroupe, s.flags['vu-en-bataille'], s.objectives.map((x) => [x.id, x.porteur]), s.scheduledEffects.map((e) => e.participant)]).toEqual([groupe, true, [['venger', undefined]], [0]]);
+    expect(drapeaux(o, bande)).toEqual({});
+  }, 120_000);
+
+  it('celle d’Anna se joue sa bande au groupe, et rentre d’elle-même à sa réserve : corps et drapeaux, le groupe de l’hôte intact', () => {
+    const { o, bande, groupe } = session(C);
+    tourDeTenue(o);
+    const [avant, siens] = [[corps(o, groupe), engages(o)], corps(o, bande)];
+    const save = partieDeLAffaire(o.partie.etat(), bande);
+    for (const sien of ['"meneur"', '"second"']) expect(JSON.stringify(save), sien).not.toContain(sien);
+    const chez = relire(JSON.parse(JSON.stringify(save)) as SaveGame);
+    expect([chez.partie.etat().compagnieDuGroupe, engages(chez)]).toEqual([bande, ['anna', 'garde']]);
+    aLaBande({ op: 'px', amount: 40 } as GameOp);
+    poser('vu-en-bataille');
+    const rapport = rapportDeLaRencontre({ ...chez.partie.etat(), journal: [chronique('anna', 1)] }, 'defaite');
+    const journalDeLHote = o.partie.etat().journal;
+    expect(o.partie.rendreLaRencontre(rapport).refus).toBeUndefined();
+    draineCascade(() => o.partie.etat());
+    expect([corps(o, bande).map((h) => h.xp ?? 0), drapeaux(o, bande), [corps(o, groupe), engages(o)], o.partie.etat().tourDeCampagne!.rencontres]).toEqual([siens.map((h) => h.xp! + 40), { 'vu-en-bataille': true }, avant, []]);
+    expect(compagnieParId(o.partie.etat(), bande)!.memoire!.journal, 'à elle').toEqual([chronique('anna', 1)]);
+    expect(o.partie.etat().journal.slice(0, journalDeLHote.length), 'au monde').toEqual(journalDeLHote);
+    expect(o.partie.etat().journal).not.toContainEqual(chronique('anna', 1));
+  });
 });

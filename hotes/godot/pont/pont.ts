@@ -879,6 +879,12 @@ const enFile = (partie: Partie, verser: (resultat: ResultatDeLAppel) => Resultat
   renvoyerLesHeros: (ids, portee) => verser(partie.renvoyerLesHeros(ids, portee)),
   remettreLesDotations: (remises) => verser(partie.remettreLesDotations(remises)),
   rendreLaRencontre: (rapport) => verser(partie.rendreLaRencontre(rapport)),
+  envoyerLaBande: (compagnie) => {
+    const envoi = partie.envoyerLaBande(compagnie);
+    verser(envoi);
+    return envoi;
+  },
+  rendreLaBande: (save) => verser(partie.rendreLaBande(save)),
   reprendre: (jeton) => verser(partie.reprendre(jeton)),
   abonner: partie.abonner,
   relever: () => verser(partie.relever()),

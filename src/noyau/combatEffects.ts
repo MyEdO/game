@@ -338,9 +338,11 @@ import {
   designeLaCompagnie,
   effectifDeLaCompagnie,
   herosPlaces,
+  lieuJoueAilleurs,
   membreParId,
   placeDuHeros,
   membresDeLaCompagnieDuGroupe,
+  participantDeLaCompagnie,
   porteurDuFlow,
   positionDuGroupe,
   refusAutreLieu,
@@ -3816,12 +3818,14 @@ function solderLesObjectifsAtteints(get: Get, set: SetFn): void {
 
 /** Relit les contrats ouverts au groupe à chaque lieu de la carte où un contrat peut s'ouvrir (`lieuxDesContrats`,
  *  `contratsOuverts`) contre ceux de la dernière relecture (`Jeu.contratsOffertsAuGroupe`) : sous un tour de campagne ouvert, chaque contrat qui s'ouvre se dit en fait du tour
- *  (`contrat-offert`) ; hors d'un tour, seule la mémoire le suit. Un contrat refermé sort de la mémoire. Sans
+ *  (`contrat-offert`) ; hors d'un tour, seule la mémoire le suit. Un contrat refermé sort de la mémoire, hors
+ *  ceux d'un lieu joué ailleurs (`lieuJoueAilleurs`), relus au retour de sa bande. Sans
  *  changement, l'état ne change pas. MyEdO/game#7018 */
 function annoncerLesContrats(get: Get, set: SetFn): void {
   const s = get();
   const ouverts = lieuxDesContrats(s).flatMap((lieu) => contratsOuverts(s, lieu));
-  const cles = ouverts.map(cleDuContrat);
+  const participant = participantDeLaCompagnie(s, s.compagnieDuGroupe);
+  const cles = [...ouverts.map(cleDuContrat), ...s.contratsOffertsAuGroupe.filter((c) => lieuJoueAilleurs(s, c.lieu, participant))];
   const memeContrat = (a: Jeu['contratsOffertsAuGroupe'][number], b: Jeu['contratsOffertsAuGroupe'][number]) =>
     a.lieu === b.lieu && a.etablissement === b.etablissement && a.offre === b.offre;
   const neufs = ouverts.filter((_, i) => !s.contratsOffertsAuGroupe.some((m) => memeContrat(m, cles[i]!)));
@@ -3839,7 +3843,7 @@ function annoncerLesContrats(get: Get, set: SetFn): void {
  *  (`annoncerLesContrats`) puis la CLÔTURE du chapitre se relisent à la fin de CHAQUE verbe de premier niveau
  *  (`partie.ts`, `appeler`), jamais par un branchement chez un écrivain de fait (un `when` peut porter sur l'horloge, la
  *  bourse, le groupe autant que sur un drapeau). L'invité n'a pas l'autorité du jeu. Rien ne se relit tant qu'une affaire
- *  du tour attend (`TourDeCampagne.rencontres`) : sa partie dérivée (`partieDeLaRencontre`) n'a pas les autres compagnies.
+ *  du tour attend (`TourDeCampagne.rencontres`) : sa partie dérivée (`partieDeLAffaire`) n'a pas les autres compagnies.
  *  MyEdO/game#7018 ; MyEdO/game#7432 ; MyEdO/game#7467 */
 export function relireLesConditionsDEtat(get: Get, set: SetFn): void {
   if (get().net.mode === 'invite' || get().tourDeCampagne?.rencontres.length) return;
