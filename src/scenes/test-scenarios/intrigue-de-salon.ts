@@ -41,7 +41,6 @@ const EMISSAIRE = {
   spells: [],
   fate: 4,
   resilience: 2,
-  xp: 0,
   apparence: { sex: 'M' },
 } satisfies FicheDeHeros;
 
