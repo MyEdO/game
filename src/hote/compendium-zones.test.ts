@@ -43,11 +43,11 @@ describe('les zones du Compendium', () => {
   });
 
   it('la recherche : ses résultats par catégorie, chacun suivi ; le filtre de livre reste, ses cochées filtrent les résultats', () => {
-    const z = zonesDuCompendium(jouer({ geste: 'categorie', categorie: 'skills' }, { geste: 'recherche', terme: 'ar' }));
+    const z = zonesDuCompendium(jouer({ geste: 'categorie', categorie: 'skills' }, { geste: 'recherche', terme: 'ma' }));
     expect(z['compendium.liste'].map((c) => [c.id, valeurs(c)])).toEqual([['resultats/skills', [['Arrimage', 'LDT'], ['Marchandage', 'AL']]]]);
     expect(z['compendium.liste'][0].valeurs[1].jeu).toEqual({ compendium: { geste: 'suivre', categorie: 'skills', id: 'marchandage' } });
     expect(z['compendium.recherche'].map((e) => e.id)).toEqual(['recherche', 'facette/book']);
-    const cochee = zonesDuCompendium(jouer({ geste: 'categorie', categorie: 'skills' }, { geste: 'recherche', terme: 'ar' }, { geste: 'facette', cle: 'book', valeur: 'AL' }));
+    const cochee = zonesDuCompendium(jouer({ geste: 'categorie', categorie: 'skills' }, { geste: 'recherche', terme: 'ma' }, { geste: 'facette', cle: 'book', valeur: 'AL' }));
     expect(cochee['compendium.liste'].map((c) => [c.id, valeurs(c)])).toEqual([['resultats/skills', [['Marchandage', 'AL']]]]);
   });
 

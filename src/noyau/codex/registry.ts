@@ -761,13 +761,13 @@ export function raceFicheTabs(s: EntreeDuDataset<'species'>, cat: Catalogue): Co
   ];
 }
 
-/** LDB 76 l.22-45 ; LDB 85 l.394-401 */
+/** LDB 76 l.22-45 ; LDB 85 l.391-401 ; CRB 115 l.262-272 */
 export function creatureStatblock(c: EntreeDuDataset<'creatures'>, cat: Catalogue = catalogueDuProcessus()): NonNullable<CodexItem['statblock']> {
   const cell = (label: string, v: number | null | undefined, kref?: CodexFact['kref']): CodexFact => ({ label, value: v != null ? String(v) : '–', kref });
   const size = tailleDuProfil(c, cat);
   const wounds = typeof c.char.B === 'number'
     ? c.char.B
-    : woundsForSize(bonus(c.char.force ?? 0), bonus(c.char.endurance ?? 0), bonus(c.char['force-mentale'] ?? 0), size);
+    : woundsForSize((k) => bonus(c.char[k] ?? 0), size, cat);
   return {
     profile: [
       cell('M', c.char.M, { category: 'characteristics', id: 'mouvement', label: tr('codex.fiche.mouvement') }),

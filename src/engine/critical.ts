@@ -79,14 +79,14 @@ function situerAmputation(flow: Flow, enjeu: CatalogStake, location: HitLocation
  * canonique. En 5e, maintenir chaque blessure ouverte entre le retrait du marqueur et le dernier
  * Test de la plaie (CRB 038 l.76+188+252).
  */
-export function prendreAmputationsDifferees(c: Combatant): { label: string; flow: Flow; critiqueId?: string; location: HitLocation }[] {
+export function prendreAmputationsDifferees(c: Combatant): { label: string; flow: Flow; critiqueId?: string; regenerable?: string; location: HitLocation }[] {
   const pending = (c.traumas ?? []).filter((t) => t.pendingAmputation);
   if (!pending.length) return [];
   c.traumas = (c.traumas ?? []).filter((t) => !t.pendingAmputation);
   return pending.map((t) => {
     const occurrence = t.critiqueId && c.critiquesEnCours?.find((x) => x.id === t.critiqueId);
     if (occurrence) occurrence.enResolution = true;
-    return { label: t.label, flow: t.pendingAmputation!, critiqueId: t.critiqueId, location: t.location };
+    return { label: t.label, flow: t.pendingAmputation!, critiqueId: t.critiqueId, ...(t.regenerable ? { regenerable: t.regenerable } : {}), location: t.location };
   });
 }
 

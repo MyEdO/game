@@ -27,6 +27,7 @@ import { issueDeMarge } from './issueDeTest';
 import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import type { Combatant, Weapon } from './types';
 import type { PsychAffliction } from './psychology';
+import { BLESSURES_DU_BANC } from './tailles.testkit';
 
 const ENVELOPPE = ['desc', 'descRef', 'source', 'alsoIn', 'maison'];
 const VARIANTE_VIDE = tableTotale(CHAMPS_DE_PSY.filter((k) => !ENVELOPPE.includes(k)), () => null);
@@ -68,7 +69,7 @@ const TRAITS = [
 /** Les États de la fixture, offerts aux deux cœurs (un supplément). */
 const ETATS = livre['etats.json'].map((e) => ({ ...e, source: { book: SUPPLEMENT, page: 1 } }));
 const CRANS = { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 2, grande: 3, enorme: 4, monstrueuse: 5 };
-const TAILLES = { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles de test', cranCRB: CRANS, compteAuSurnombre: CRANS, shipboardEnc: CRANS, footprintSide: CRANS };
+const TAILLES = { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles de test', blessures: BLESSURES_DU_BANC, cranCRB: CRANS, compteAuSurnombre: CRANS, shipboardEnc: CRANS, footprintSide: CRANS };
 
 const sous = (coeur: '4e' | '5e'): Catalogue => composer(
   { ...livre, 'books.json': BIBLIOTHEQUE['books.json'], 'psychology.json': PSYS, 'traits.json': TRAITS, 'etats.json': ETATS, 'sizes.json': TAILLES },

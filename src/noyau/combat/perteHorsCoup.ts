@@ -26,7 +26,7 @@ export function crochetsDeBlessure(get: Get, set: Set): Required<Pick<OpsCtx, 'o
       const cat = get().catalogue;
       return REGIMES_DE_CRITIQUE[jeuDeCritique(false, cat)].perteHorsCoup
         ? perdreDesBlessures(get, set, cible, perte, sortie, instantaneAvantLeCoup(cible))
-        : loseWounds(cible, perte.blessures, perte.auteur, sortie, perte.mitigation, cat, undefined, perte.source);
+        : loseWounds(cible, perte.blessures, perte.auteur, sortie, perte.mitigation, cat, undefined, perte.source, perte.types);
     },
     onBlessureCritique: (cible, blessure, sortie, sort) => subirUneBlessureCritique(get, set, cible, blessure, sortie, sort),
     onDissiperLesMalefices: (cible, sortie) => {

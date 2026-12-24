@@ -263,9 +263,9 @@ function findAwaitingExtension(hero: Combatant, step: CascadeStep): Prolongation
 export function jouerLEscaladeDesTraumas(get: Get, set: SetFn, c: Combatant, phase: 'combat' | 'horsCombat' = 'combat'): EntreeDuJournal[] {
   const { catalogue, forgerUnId } = get();
   const lignes = tickTraumaEscalation(c, catalogue, phase);
-  for (const { flow, critiqueId, location } of prendreEpreuvesDuCumul(c)) {
+  for (const { flow, critiqueId, regenerable, location } of prendreEpreuvesDuCumul(c)) {
     routeTriggeredTest(get, set, c, c, flow, {
-      idNeuf: forgerUnId, auteurId: null,
+      idNeuf: forgerUnId, auteurId: null, regenerable,
       ...(critiqueId ? { critiqueId, location, origineDuCoup: 'critique' } : {}),
     }, true);
   }

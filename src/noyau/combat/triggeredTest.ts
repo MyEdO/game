@@ -1023,6 +1023,7 @@ export function routeTriggeredTest(
       ...(opsCtx?.drDIncantation !== undefined ? { drDIncantation: opsCtx.drDIncantation } : {}),
       ...(opsCtx?.drDOption !== undefined ? { drDOption: opsCtx.drDOption } : {}),
       ...(opsCtx?.critiqueId ? { critiqueId: opsCtx.critiqueId, origineDuCoup: opsCtx.origineDuCoup, location: opsCtx.location } : {}),
+      ...(opsCtx?.regenerable ? { regenerable: opsCtx.regenerable } : {}),
     };
     openSkillTest(get, set, ft, cc, flow.reussite, flow.echec, { actorId: target.id, issueTue: opsCtx?.issueTue, subi });
     return;
@@ -1151,14 +1152,20 @@ export function handleConditionGained(get: Get, set: SetFn, c: Combatant, name: 
   }
 }
 
-/** Joue les effets `onWoundLoss` de `c`, qui vient de perdre `woundsDealt` Blessures par quelque voie que ce soit
- *  (`setWoundsLostHook`). LDB 85 l.310 ; CRB 021 l.274 ; CRB 074 l.11 ; CRB 115 l.74 */
-export function handleWoundsLost(get: Get, set: SetFn, c: Combatant, woundsDealt: number): void {
+/** Joue les effets `onWoundLoss` de `c`, qui vient de perdre `woundsDealt` Blessures de ces Types de Dégâts, et rend leurs lignes :
+ *  à la perte hors d'un coup (`setWoundsLostHook`), et au coup encaissé, après ses Blessures critiques (`encaisserLeCoup`,
+ *  Projectile magique). LDB 85 l.59, l.310 ; CRB 021 l.274 ; CRB 074 l.11 ; CRB 115 l.23, l.74 */
+export function reactionsALaPerte(get: Get, set: SetFn, c: Combatant, woundsDealt: number, typesDesDegats: readonly string[]): EntreeDuJournal[] {
   const { battle } = get();
-  if (porteurParId(get(), c.id) !== c) return;
+  if (porteurParId(get(), c.id) !== c) return [];
   const lines: EntreeDuJournal[] = [];
-  emitCombatEvent('onWoundLoss', { get, set, battle: inBattleId(battle, c.id) ? battle : null, self: c, sink: (entree) => lines.push(entree), triggerCtx: { woundsDealt } });
-  enfilerAuJournal(get, set, lines, c.id);
+  emitCombatEvent('onWoundLoss', { get, set, battle: inBattleId(battle, c.id) ? battle : null, self: c, sink: (entree) => lines.push(entree), triggerCtx: { woundsDealt, typesDesDegats } });
+  return lines;
+}
+
+/** `reactionsALaPerte` de `c`, au journal. */
+export function handleWoundsLost(get: Get, set: SetFn, c: Combatant, woundsDealt: number, types: readonly string[]): void {
+  enfilerAuJournal(get, set, reactionsALaPerte(get, set, c, woundsDealt, types), c.id);
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */

@@ -372,6 +372,8 @@ export interface ConditionCtx {
   /** L'événement met-il en jeu l'élan du porteur : la pose de l'État qu'il gagne (`FaitsDeLaPose`), la touche malgré sa
    *  défense réussie — lu par `elanEnJeu`. */
   elanEnJeu?: boolean;
+  /** Les Types des Dégâts de l'événement — lus par `typeDesDegats`. */
+  typesDesDegats?: readonly string[];
   /** Le Sort dont l'effet se joue : à durée, de protection — lu par `sortEnJeu`. */
   sortEnJeu?: { durable: boolean; protecteur: boolean };
   /** Distance (cases) à l'adversaire vivant le plus proche — lue par `nearestFoe`. +∞ si aucun. */
@@ -648,6 +650,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'maladresse': return ctx.issue?.maladresse === true;
     case 'location': return ctx.location != null && ctx.location === cond.is;
     case 'attackKind': return ctx.attackKind != null && ctx.attackKind === cond.is;
+    case 'typeDesDegats': return ctx.typesDesDegats?.includes(cond.is.id) === true;
     case 'armeAdverse': return cond.is === 'corps' ? ctx.contactDuCorps === true : ctx.matiereAdverse === cond.is;
     case 'armeDuGroupe': return ctx.groupeAdverse != null && porteLeMarqueur('weaponGroup', cond.marqueur, ctx.groupeAdverse, cat);
     case 'startleCause': return ctx.startleCause != null && ctx.startleCause === cond.is;

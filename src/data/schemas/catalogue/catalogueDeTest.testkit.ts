@@ -1,10 +1,11 @@
 /**
  * Le CATALOGUE d'une suite (#5069) : composé des seuls documents et règles qu'elle déclare. Un document absent se lit
- * comme une collection vide (`entreeDe`).
+ * comme une collection vide (`entreeDe`), sauf le barème des Tailles, que tout porteur lit (`TAILLES_DU_BANC`).
  */
 import type { EntreeVivante } from '../datasets';
 import { idDe, type Id, type PorteeLocale, type TypeEntite } from '../grammaire/ref';
 import type { DescRef, SourceRef } from '../grammaire/valeurs';
+import { TAILLES_DU_BANC } from '../../../engine/tailles.testkit';
 import { jugerSousCatalogue } from './references';
 import { bibliothequeDe, composer, type Catalogue, type Composition } from './catalogue';
 
@@ -18,7 +19,7 @@ export type LivreDeTest = { readonly [F in Exclude<keyof Catalogue, 'composition
 
 export function catalogueDeTest(livre: LivreDeTest): Catalogue {
   const { regles = {}, coeur, ...documents } = livre;
-  return composer(documents, { regles, ...(coeur ? { coeur } : {}) });
+  return composer({ 'sizes.json': TAILLES_DU_BANC, ...documents }, { regles, ...(coeur ? { coeur } : {}) });
 }
 
 /** Le livre d'où `cat` a été composé : ses documents bruts (`bibliothequeDe`) et ses règles, à étendre en un autre livre. */

@@ -10338,7 +10338,21 @@
       "book": "livre-de-base",
       "page": 143
     },
-    "size": "petite"
+    "size": "petite",
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "size": "moyenne",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 360,
+          "note": "CRB 115 l.212"
+        },
+        "maison": "Le CRB n'a plus ce Talent et range le Halfling dans Average (CRB 115 l.212). Le gnome, « a little taller than halflings » (CRB 104 l.285), et le familier de combat, « approchant la taille d'un halfling » (VDM 13 l.201), le suivent."
+      }
+    ]
   },
   {
     "id": "pharmacologie",

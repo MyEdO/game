@@ -266,13 +266,13 @@ function poursuivreLOperation(get: Get, set: Set): void {
   const log: EntreeDuJournal[] = [];
   set({ medic: { ...m, surgery: undefined } });
   if (sg.kind === 'reeducation') {
-    const { critiqueId, penalty, log: recLog } = recoverDisabledLimb(patient, garanti(sg.traumaUid, patient.id, 'membre de la rééducation'));
+    const { critiqueId, regenerable, penalty, log: recLog } = recoverDisabledLimb(patient, garanti(sg.traumaUid, patient.id, 'membre de la rééducation'));
     log.push(...recLog);
     if (!penalty.length) log.push(...solderLesCritiques(patient, get().catalogue));
     finishPlayerAction(get, set, { auteur: sg.healerId ?? null }, log, 'soin');
     if (!penalty.length) return;
     const peine = lierLaSuite(get, set, {
-      verbe: 'poserLaPeineDeReeducation', heroId: patient.id, ops: penalty, ...(critiqueId ? { critiqueId } : {}), label: t('medic.peineDeReeducation'),
+      verbe: 'poserLaPeineDeReeducation', heroId: patient.id, ops: penalty, ...(critiqueId ? { critiqueId } : {}), ...(regenerable ? { regenerable } : {}), label: t('medic.peineDeReeducation'),
       duree: { tire: 'duree-de-la-peine', de: { times: { of: { dice: { n: 1, sides: 10 } }, factor: 24 * 60 } } },
     });
     if (peine !== MAIN_RENDUE) poserLaPeineDeReeducation(get, set, peine);
@@ -285,11 +285,11 @@ function poursuivreLOperation(get: Get, set: Set): void {
 
 /** Pose la peine `c` du membre rééduqué, la même échéance à toutes ses ops, puis solde la Blessure critique qui la laisse.
  *  LDB 18 l.120, l.179 ; CRB 038 l.76 */
-function poserLaPeineDeReeducation(get: Get, set: Set, { heroId, ops, critiqueId, duree }: Extract<Cloture, { verbe: 'poserLaPeineDeReeducation' }>): void {
+function poserLaPeineDeReeducation(get: Get, set: Set, { heroId, ops, critiqueId, regenerable, duree }: Extract<Cloture, { verbe: 'poserLaPeineDeReeducation' }>): void {
   const patient = garanti(porteurParId(get(), heroId), heroId, 'membre rééduqué');
   const { gameTime: now, forgerUnId: idNeuf, catalogue } = get();
   const log = applyOps(patient, ops, {
-    idNeuf, auteurId: null, critiqueId, now, defaultUntilTime: now + valeurLiee(duree, patient), catalogue,
+    idNeuf, auteurId: null, critiqueId, regenerable, now, defaultUntilTime: now + valeurLiee(duree, patient), catalogue,
     effectId: MARQUE_DE_CONVALESCENCE.luxation, source: { kind: 'regle', id: 'blessures-critiques' }, ...crochetsDeBlessure(get, set),
   });
   log.push(...solderLesCritiques(patient, catalogue));

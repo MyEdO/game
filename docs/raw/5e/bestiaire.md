@@ -33,6 +33,8 @@ Cette fiche couvre, dans le **Bestiary** du CRB, la lecture des Traits optionnel
 - [Gabarits de Troll](#gabarits-de-troll)
 - [Trait Size en combat](#trait-size-en-combat)
 - [Changer la Taille d'une créature](#changer-la-taille-dune-créature)
+- [Blessures par Taille](#blessures-par-taille)
+- [Feu, régénération et guérison réservée](#feu-régénération-et-guérison-réservée)
 - [Attaques naturelles et auras](#attaques-naturelles-et-auras)
 - [Compétences données par un Trait](#compétences-données-par-un-trait)
 - [Terrain d'élection](#terrain-délection)
@@ -680,6 +682,54 @@ Par cran de Taille ajouté : *Strength* et *Toughness* +10, *Agility* −5 ; l'i
 - `CRB 115 l.294-300` — **Adjusting a Creature's Size** : la règle et l'exemple
 
 **Implémente :** [État calculé](../implemente.generated.md#5ebestiairechanger-la-taille-d-une-creature)
+
+---
+
+## Blessures par Taille
+
+La Taille donne la formule des Blessures, cinq lignes (`CRB 115 l.268-272`) :
+
+| *Size* | Blessures | Réf |
+|---|---|---|
+| *Small* | 2 × TB | `CRB 115 l.268` |
+| *Average* | SB + 2 × TB + WPB | `CRB 115 l.269` |
+| *Large* | la même, × 2 | `CRB 115 l.270` |
+| *Enormous* | la même, × 4 | `CRB 115 l.271` |
+| *Monstrous* | la même, × 8 | `CRB 115 l.272` |
+
+> « Larger creatures have more Wounds: » — `CRB 115 l.264`
+
+**Lecture retenue.** Le livre n'a que cinq Tailles ; les trois plus petites de la 4e (Minuscule, Très petite, Petite) prennent la ligne *Small*, avec au moins 1 Blessure quand TB vaut 0. Valeur maison révisable (`sizes.json`, `maison`).
+
+**Sources RAW** :
+- `CRB 115 l.262-272` — **Wounds** : Blessures par Taille
+
+**Implémente :** [État calculé](../implemente.generated.md#5ebestiaireblessures-par-taille)
+
+---
+
+## Feu, régénération et guérison réservée
+
+| *Creature Trait* | Effet | Réf |
+|---|---|---|
+| *Bestial* | un coup de feu qui blesse donne *Broken* | `CRB 115 l.23` |
+| *Regeneration* | début de Round : 1d10 Wounds au-dessus de 0, 1 Wound sur 8+ à 0 ; un 10 rend aussi un Critical Wound entier, membre perdu, pénalités et Conditions compris ; jamais ceux du feu | `CRB 115 l.202` |
+| *Vampiric* | une *Bite* réussie rend les Wounds que la cible perd, et rien d'autre ne guérit la créature | `CRB 115 l.366` |
+
+> « It shies away from fire and gains a *Broken* Condition if struck and wounded by it. » — `CRB 115 l.23`
+
+> « If they ever roll a 10 for regenerating, they also fully regenerate a Critical Wound, losing all penalties and Conditions associated with it. Any Wounds or Critical Wounds caused by fire may not be regenerated. » — `CRB 115 l.202`
+
+> « Drinking blood in this way is the *only* way they can heal. » — `CRB 115 l.366`
+
+**Lectures retenues.** Un soin ordinaire rend d'abord les Blessures que le feu n'a pas prises, faute d'ordre au livre. *Regeneration* rend ses Blessures à une créature *Vampiric* qui porte les deux Traits (`CRB 108 l.395`, `CRB 108 l.403`). La réserve de *Vampiric* vise les Blessures, pas les Critical Wounds.
+
+**Sources RAW** :
+- `CRB 115 l.23` — **Bestial**
+- `CRB 115 l.202` — **Regeneration**
+- `CRB 115 l.366` — **Vampiric**
+
+**Implémente :** [État calculé](../implemente.generated.md#5ebestiairefeu-regeneration-et-guerison-reservee)
 
 ---
 
