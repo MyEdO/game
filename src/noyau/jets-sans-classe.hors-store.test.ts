@@ -131,7 +131,7 @@ describe('#1479 — MATRICE des Tests de mer : ordres × siège, pour CHAQUE kin
       expect(surfaceDesEtapes(get, [bandeDe(k, get().party)]), `« ${k} » : le porteur est un héros, son joueur le tient`).toBe('M');
     }
     const deMonde = monoStep({
-      id: 'x', kind: cleDeFixture('x'), monde: true, label: fixtureText('Désertion'), difficulty: 'intermediaire',
+      id: 'x', kind: cleDeFixture('x'), monde: 'L’équipage', label: fixtureText('Désertion'), difficulty: 'intermediaire',
       ligne: { test: TESTE_DE_TEST, valeur: 40 }, stake: voyageStakeRef('mer-salissures'),
     })!;
     expect(surfaceDesEtapes(get, [deMonde]), 'le dé du MONDE, lui, revient au siège qui le tient').toBe('V');

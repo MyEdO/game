@@ -22,9 +22,8 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { deDeLaTableTiree, findTableEntryIndex, tableOuverte, type DeDeTable } from './tables';
-import { d10, type DiceSpec, type RNG } from './dice';
+import { DE_DIX, type DiceSpec, type LancerUnDe } from './dice';
 import { etatDeLaJauge, jaugeDuCatalogue, type JaugesPortees } from './jauges';
-import { rollTest, type JetDeTest, type TestResult } from './tests';
 import type { Difficulty } from './types';
 import type { MeteoImposee } from '../data/schemas/grammaire/valeurs';
 import type { AggravationMeteo } from './ops';
@@ -40,10 +39,10 @@ export const VOIE_MARITIME: Voie = 'mer';
 
 /** Modificateur du navire posé par l'op `navireMod` : levé au carénage (`carenage`), au prochain événement de
  *  bord (`evenementDeBord`) ou à son échéance d'horloge (minute `gameTime`). `evite` : les périls que le navire
- *  ne heurte pas. MDG 15 l.184-185, l.187-188, l.228, l.229 */
+ *  ne heurte pas. MDG 15 l.152, l.154, l.171, l.172 */
 export interface ModificateurDuNavire { label: string; m?: number; manDR?: number; evite?: string[]; jusqua: 'carenage' | 'evenementDeBord' | number }
 /** Météo imposée au navire par l'op `meteoImposee`, jusqu'à son échéance d'horloge (minute `gameTime`).
- *  MDG 15 l.189, l.196-197, l.199, l.219, l.226-227, l.248, l.257 */
+ *  MDG 15 l.153, l.156, l.158, l.166, l.170, l.248, l.256 */
 export interface MeteoImposeeDuNavire { label: string; jusqua: number; meteo?: MeteoImposee; ventInverse?: true; aggravation?: AggravationMeteo }
 
 /** Les modificateurs encore actifs à la minute `now`. PUR. */
@@ -55,7 +54,7 @@ export const modificateursApresUnEvenement = (mods: readonly ModificateurDuNavir
 /** Le modificateur actif à la minute `now` qui fait éviter le péril `perilId`, s'il y en a un. PUR. */
 export const evitementDuPeril = (mods: readonly ModificateurDuNavire[] | undefined, now: number, perilId: string): ModificateurDuNavire | undefined =>
   modificateursActifs(mods, now).find((m) => m.evite?.includes(perilId));
-/** Les modificateurs levés au carénage (« jusqu'à ce que la coque soit raclée », MDG 15 l.185). PUR. */
+/** Les modificateurs levés au carénage (« jusqu'à ce que la coque soit raclée », MDG 15 l.152). PUR. */
 export const modificateursAuCarenage = (mods: readonly ModificateurDuNavire[] | undefined): ModificateurDuNavire[] =>
   (mods ?? []).filter((m) => m.jusqua === 'carenage');
 /** Somme d'un axe (`m`, `manDR`) des modificateurs actifs à la minute `now`. PUR. */
@@ -80,17 +79,17 @@ const evenementsMaritimes = (cat: Catalogue): SeaEventsData => {
   return garanti(document, 'sea-events.json', 'document des événements maritimes');
 };
 
-/** MDG 15 l.89-129/132-263 */
+/** MDG 15 l.89-129/132-262 */
 const tableDesEvenementsDeBord = memoParIdentite((cat: Catalogue) => tableOuverte(evenementsMaritimes(cat).boardEvents.entries));
 export const evenementsDeBord = (cat: Catalogue = catalogueDuProcessus()) => tableDesEvenementsDeBord(cat);
 
-/** MDG 15 l.89/132-234 */
+/** MDG 15 l.89/132-174 */
 export const deDesEvenementsDeBord = (cat: Catalogue): DeDeTable => deDeLaTableTiree(evenementsMaritimes(cat).boardEvents);
 
-/** MDG 15 l.127-129/239-263 */
+/** MDG 15 l.127-129/239-262 */
 export const evenementsDePort = memoParIdentite((cat: Catalogue) => tableOuverte(evenementsMaritimes(cat).portEvents.entries));
 
-/** MDG 15 l.127-129/239-263 */
+/** MDG 15 l.127-129/239-262 */
 export const deDesEvenementsDePort = (cat: Catalogue): DeDeTable => deDeLaTableTiree(evenementsMaritimes(cat).portEvents);
 
 /** MDG 15 l.30-37 */
@@ -202,7 +201,7 @@ export interface PortProfile {
 /** ALTÉRATION du marché du port `placeId` posée par l'op `marcheDuPort`, jusqu'au départ du navire (`escale`)
  *  ou à son échéance d'horloge (minute `gameTime`) : bascule des colonnes de l'Index (`colonnes`),
  *  Demande accrue d'une cargaison (`demande`), ou lot offert à l'achat sous son prix de base (`offre`).
- *  MDG 15 l.253, l.256, l.259, l.263 */
+ *  MDG 15 l.252, l.255, l.258, l.262 */
 export type AlterationDuMarche = { placeId: IdDeLieu; jusqua: 'escale' | number } & (
   | { colonnes: 'penurie' | 'saturation'; demande?: never; offre?: never }
   | { demande: { cargoId: string; delta: number }; colonnes?: never; offre?: never }
@@ -234,15 +233,15 @@ export function profilDuMarche(port: PortProfile, alterations: readonly Alterati
 }
 
 /** Cargaison ALÉATOIRE de la saison (l.402-418) : d100 dans la colonne saisonnière (tableau MARITIME). PUR. */
-export function rollRandomCargo(season: Season, rng: RNG, cat: Catalogue = catalogueDuProcessus()): CargoDef {
-  return rollSeasonalCargo(VOIE_MARITIME, season, rng, cat);
+export function rollRandomCargo(season: Season, lancer: LancerUnDe, cat: Catalogue = catalogueDuProcessus()): CargoDef {
+  return rollSeasonalCargo(VOIE_MARITIME, season, lancer, cat);
 }
 
 /** Enc DISPONIBLE d'une cargaison à l'achat (l.323-331) : « additionnez la Taille et la Richesse du
  *  Lieu à tout Surplus de cette cargaison et multipliez le résultat par 1d10 × 10. Si le d10 donne
  *  un 1 … aucune cargaison de ce type ». PUR. */
-export function rollCargoAvailability(port: PortProfile, cargoId: string, rng: RNG, cat: Catalogue = catalogueDuProcessus()): { d: number; enc: number } {
-  const d = d10(rng);
+export function rollCargoAvailability(port: PortProfile, cargoId: string, lancer: LancerUnDe, cat: Catalogue = catalogueDuProcessus()): { d: number; enc: number } {
+  const d = lancer(DE_DIX);
   if (d === 1) return { d, enc: 0 };
   const surplus = port.surplus?.[cargoId] ?? 0;
   return { d, enc: (port.taille + port.richesse + surplus) * d * cargaisonsMaritimes(cat).achat.multiplicateurDeDisponibilite };
@@ -250,25 +249,13 @@ export function rollCargoAvailability(port: PortProfile, cargoId: string, rng: R
 
 /** Compétence Marchandage d'un commerçant pris au hasard (l.337 : 3d10+40 ; deux 10+ → Négociateur.
  *  Marienburg/Lothern l.349 : 3d10+55 ; un 10 suffit). PUR. */
-export function rollMerchantSkill(cosmopolite: boolean, rng: RNG, cat: Catalogue = catalogueDuProcessus()): { value: number; negotiator: boolean } {
+export function rollMerchantSkill(cosmopolite: boolean, lancer: (de: DiceSpec, rang: number) => number, cat: Catalogue = catalogueDuProcessus()): { value: number; negotiator: boolean } {
   const { achat } = cargaisonsMaritimes(cat);
   const spec = cosmopolite ? achat.competenceGrandPort : achat.competenceDuMarchand;
-  const dice = Array.from({ length: spec.d10 }, () => d10(rng));
+  const dice = Array.from({ length: spec.d10 }, (_, k) => lancer(DE_DIX, k + 1));
   const tens = dice.filter((d) => d >= 10).length;
   return { value: dice.reduce((a, b) => a + b, 0) + spec.plus, negotiator: cosmopolite ? tens >= 1 : tens >= 2 };
 }
-
-/** Jet du marchand NPC pour un Marchandage opposé (Intermédiaire, RAW) — le héros roule via la porte
- *  du seam de jet (`noyau/rollSeam.ts`, `openRoll`), le marchand roule ICI (moteur PUR, reçoit `rng`,
- *  ne décide jamais du surfaçage — whitelist `src/engine/**` du garde #274). `merchantValue` est la
- *  valeur NUE du marchand (archétype tiré par `rollMerchantSkill`, aucun modificateur) : elle se pose
- *  telle quelle en grandeur de départage à DR égal (LDB 12 l.160). */
-export function rollMerchantOpposition(merchantValue: number, rng: RNG): TestResult {
-  return { ...rollTest(JET_DU_MARCHAND, merchantValue, 'intermediaire', rng), base: merchantValue };
-}
-
-/** Le marchand PNJ, sans fiche, teste son Marchandage. */
-const JET_DU_MARCHAND: JetDeTest = { porteur: null, teste: { skill: { id: 'marchandage' } } };
 
 /** DR de camp du Marchandage d'ACHAT (MDG 15 l.335-341). PUR — écart de camp ouvert en #3002. */
 export function buySellerDR(partial: boolean, surplus: boolean, cat: Catalogue = catalogueDuProcessus()): number {

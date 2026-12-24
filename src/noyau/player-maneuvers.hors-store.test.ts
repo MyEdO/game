@@ -2,7 +2,7 @@
  * Manœuvres JOUEUR (« Manœuvre ▾ ») — un héros qui possède un trait d'attaque de créature
  * (mutation/polymorphie) peut l'activer. Couvre la SOURCE UNIQUE `availableManeuvers` (énumération
  * dédupliquée : traits abordables/légaux + Piétinement + mutation Tentacule) et le câblage des actions du noyau
- * (manœuvre de ZONE → étape `manoeuvre` ; manœuvre de mêlée CIBLÉE → pendingAttack avec freeKind).
+ * (manœuvre de ZONE → étape `manoeuvre` ; manœuvre de mêlée CIBLÉE → pendingAttack avec freeManeuverId).
  */
 import { poserLElan } from '../engine/elan';
 import { elanFixe } from '../engine/elan.testkit';
@@ -83,7 +83,7 @@ describe('availableAttacks — énumération (pur)', () => {
     const hero = at('heros', 'H', 5, 5, { size: 'grande', advantage: elanFixe(1)});
     const piet = optionsDe(hero, mkBattle([hero, small])).find((x) => x.id === 'pietinement');
     expect(piet).toBeTruthy();
-    expect(piet, 'attaque gratuite de mêlée CANONIQUE (LDB 85 l.387)').toMatchObject({ targeting: 'melee', reach: 1, forceMelee: true, freeKind: 'pietinement', cost: { action: false, advantage: entreeDe('maneuvers', 'pietinement', banc.getState().catalogue)!.coutEnAvantage } });
+    expect(piet, 'attaque gratuite de mêlée CANONIQUE (LDB 85 l.387)').toMatchObject({ targeting: 'melee', reach: 1, forceMelee: true, freeManeuverId: 'pietinement', cost: { action: false, advantage: entreeDe('maneuvers', 'pietinement', banc.getState().catalogue)!.coutEnAvantage } });
     expect(piet!.cost.movement, 'aucun Mouvement sans Se cabrer').toBeUndefined();
 
     const heroNoAdv = at('heros', 'H', 5, 5, { size: 'grande', advantage: elanFixe(0)});
@@ -178,7 +178,7 @@ describe('manœuvres en combat (store)', () => {
     expect([a.def.label, a.indice]).toEqual(['Souffle de fixture (Froid)', 12]);
   });
 
-  it('manœuvre de mêlée ciblée : battle.action=maneuver + clic-cible → pendingAttack freeKind=morsure', () => {
+  it('manœuvre de mêlée ciblée : battle.action=maneuver + clic-cible → pendingAttack freeManeuverId=morsure', () => {
     const { H, E } = setup();
     H.traits = [{ id: 'morsure', value: 10 }];
     poserLElan(H, 2);
@@ -186,7 +186,7 @@ describe('manœuvres en combat (store)', () => {
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true }); // 2e tap (parité attaque de base : 1er = aperçu)
     const pa = banc.getState().pendingAttack;
     expect(pa).toBeTruthy();
-    expect(pa!.freeKind).toBe('morsure');
+    expect(pa!.freeManeuverId).toBe('morsure');
     expect(pa!.targetId).toBe(E.id);
     expect(pa!.result).toBeNull(); // rien n’est tiré avant Lancer
     // L’Avantage est dépensé à la FRAPPE (coût RAW 1), après tous les portails — chemin d'attaque unifié.
@@ -203,7 +203,7 @@ describe('manœuvres en combat (store)', () => {
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true });
     banc.reprendreLesEnAttente(); // joue le glissé d'approche (charge) → ouvre la frappe
     const pa = banc.getState().pendingAttack;
-    expect(pa!.freeKind).toBe('morsure');
+    expect(pa!.freeManeuverId).toBe('morsure');
     expect(pa!.fromCharge).toBe(true); // s'est ruée au contact (gratuite = approche permise même Action dépensée)
     expect(banc.getState().battle!.acted).toBe(true); // la gratuite NE rend PAS l'Action (préservée à la résolution)
   });
@@ -218,7 +218,7 @@ describe('manœuvres en combat (store)', () => {
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true });
     banc.reprendreLesEnAttente(); // joue le glissé d'approche (charge) → ouvre la frappe
     const pa = banc.getState().pendingAttack;
-    expect(pa!.freeKind).toBe('morsure'); // la Morsure reste une attaque de MÊLÉE…
+    expect(pa!.freeManeuverId).toBe('morsure'); // la Morsure reste une attaque de MÊLÉE…
     expect(pa!.fromCharge).toBe(true); // …elle s'approche (charge), elle ne tire pas à distance
   });
 

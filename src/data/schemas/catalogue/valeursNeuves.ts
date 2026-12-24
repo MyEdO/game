@@ -66,6 +66,7 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'engaged': return { kind: 'engaged' };
     case 'aBougeOuAgi': return { kind: 'aBougeOuAgi' };
     case 'elanEnJeu': return { kind: 'elanEnJeu' };
+    case 'sortEnJeu': return { kind: 'sortEnJeu', est: 'durable' };
     case 'astreVisible': {
       if (cond.kind === kind) return cond;
       const id = astreSeme(cat);
@@ -95,6 +96,7 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
       return id === undefined ? undefined : { kind, activite: { id } };
     }
     case 'roundDeCombat': return { kind: 'roundDeCombat' };
+    case 'surLesEaux': return cond.kind === kind ? cond : { kind };
     case 'nearestFoe': return cond.kind === 'nearestFoe' ? cond : { kind: 'nearestFoe', op: '<=', value: 3 };
     case 'capability': return cond.kind === 'capability' ? cond : { kind: 'capability', who: ACTEUR, id: 'braveheart', op: '>=', value: 1 };
     case 'relation': return cond.kind === 'relation' ? cond : { kind: 'relation', who: ACTEUR, is: 'adversaire' };
@@ -116,7 +118,7 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
       const id = classeSemee(cat);
       return id === undefined ? undefined : { kind, classes: [id] };
     }
-    case 'expertConnu': return { kind: 'expertConnu' };
+    case 'expertConnu': return cond.kind === kind ? cond : { kind };
     case 'casier': return cond.kind === 'casier' ? cond : { kind: 'casier', condamne: true };
     case 'contact': {
       if (cond.kind === kind) return cond;
@@ -166,7 +168,8 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     }
     case 'faveurDue': return cond.kind === kind ? cond : { kind, niveaux: ['majeure'] };
     case 'gereUneEntreprise': return cond.kind === kind ? cond : { kind };
-    case 'devoirDIntermede': return { kind };
+    case 'devoirDIntermede':
+    case 'intrigue': return { kind };
     case 'blocus': return cond.kind === kind ? cond : { kind };
     case 'jungle': return cond.kind === kind ? cond : { kind };
     case 'presenceDuGuet': return cond.kind === kind ? cond : { kind };

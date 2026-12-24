@@ -694,6 +694,7 @@
       "page": 234,
       "note": "LDB 46 « Test d'Incantation »"
     },
+    "maison": "Le livre 5 exempte « the most accomplished skaven grey seers » de l’Influence corruptrice de la malepierre (CRB 070 l.139) sans dire lesquels : le jeu lit le Prophète gris ancien, seul grade du bestiaire au-dessus du Prophète gris.",
     "puissanceTotale": "lance",
     "forceIneluctableExigeLeNi": true,
     "magieMineureSimple": false,
@@ -795,7 +796,14 @@
         "drApresContreSort": "incantation",
         "niDuGrimoire": [],
         "grimoireSurincante": false,
-        "influenceCorruptrice": "tableRelevee"
+        "influenceCorruptrice": "tableRelevee",
+        "sansMalepierre": {
+          "groupe": "skaven",
+          "dr": -4,
+          "accomplis": [
+            "prophete-gris-ancien"
+          ]
+        }
       }
     ]
   },
@@ -7203,7 +7211,7 @@
   {
     "id": "blessures-critiques",
     "type": "regles",
-    "label": "Tableau des Critiques",
+    "label": "Blessures critiques",
     "descRef": {
       "book": "livre-de-base",
       "ch": "18",

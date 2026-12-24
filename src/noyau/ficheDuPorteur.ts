@@ -2,11 +2,12 @@
  * LA FICHE D'UN PORTEUR EN DONNÉES (#3328, #3678) — ce que la fiche d'un combattant montre en statbloc, lu de l'état :
  * son espèce et sa carrière, ses Blessures, ses Points de Destin, de Chance, de Résilience et de Détermination, ses
  * États, son Mouvement et ses Caractéristiques effectifs, ses armes à la valeur de leur Test, ses Points d'Armure
- * effectifs, ses Traits, ses Mutations, ses Compétences à la valeur de leur Test, ses Talents effectifs, ses sorts et
+ * effectifs, ses Traits, les psychologiques en vigueur compris, ses Mutations, ses Compétences à la valeur de leur Test, ses Talents effectifs, ses sorts et
  * ses prières, leur description sous les règles actives, ses possessions, et la source du profil dont il est
  * l'instance ; l'entrée du Codex que nomme chacun de ces termes qui en désigne une (`Renvoyable`). Lecteur PUR, pour
  * tout hôte qui montre la partie.
  */
+import { accueilDuGroupe } from './accueil';
 import type { Jeu } from './etat';
 import { estLeMJ } from './sieges';
 import { gestesDeLaDestinee, type GestesDeLaDestinee } from './partyFlow';
@@ -27,7 +28,10 @@ import {
   nomEnVue,
   nomObserve,
 } from './visionDuGroupe';
-import type { NomDIndividu } from '../engine/psych/ciblage';
+import { identiteDeCiblage, libelleDePsy, type NomDIndividu } from '../engine/psych/ciblage';
+import { parsePsychTraits } from '../engine/psych/registry';
+import { effectivePsychTraits, type PsychTrait } from '../engine/psychology';
+import { traitsPortes } from '../engine/talentsPossedes';
 import type { ChampDeReserve } from '../engine/faits';
 import {
   CHAR_KEYS,
@@ -228,7 +232,7 @@ export function porteurDeLaFiche(s: Jeu & Partial<CatalogueDeLaPartie>, id: stri
   const porteur = porteurParId(s, id);
   if (porteur) return porteur;
   const entite = s.scene?.entities.find((e) => e.id === id);
-  return entite && entiteConnue(s, entite) ? pnjDeSceneHorsRencontre(s, id) : undefined;
+  return entite && entiteConnue(s, entite) ? pnjDeSceneHorsRencontre(s, id, accueilDuGroupe(s)) : undefined;
 }
 
 function predictionDeLaFiche(destinee: Destinee, cat: Catalogue): NonNullable<DestineeDeLaFiche['prediction']> {
@@ -315,6 +319,12 @@ export function possessionsAvecCle(c: Combatant, cat: Catalogue): { it: ItemInst
   });
 }
 
+/** Les Traits psychologiques en vigueur de `c` (`effectivePsychTraits`) que ni ses Traits ni ses Talents ne disent déjà. */
+function psychologiesAcquises(c: Combatant, cat: Catalogue): PsychTrait[] {
+  const dits = new Set((parsePsychTraits(traitsPortes(c, cat), cat).psychTraits ?? []).map((p) => identiteDeCiblage(p.type, p.cible)));
+  return effectivePsychTraits(c, cat).filter((p) => !dits.has(identiteDeCiblage(p.type, p.cible)));
+}
+
 /** La fiche du combattant `c`, les individus que nomment ses Traits par `nom` ; `null` pour une coque (`aUneFiche`). PUR. */
 export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogue = catalogueDuProcessus()): FicheDuPorteur | null {
   if (!aUneFiche(c)) return null;
@@ -369,7 +379,10 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
       const pa = effectiveArmourAt(c, l, cat);
       return pa > 0 ? [{ localisation: { id: l, nom: locationLabel(l, c.bodyShape) }, pa }] : [];
     }),
-    traits: (c.traits ?? []).map((tp) => ({ ...instance('traits', tp.id, traitLisible(tp, nom, cat), cat), desc: entreeDe('traits', tp.id, cat)?.desc ?? null })),
+    traits: [
+      ...(c.traits ?? []).map((tp) => ({ ...instance('traits', tp.id, traitLisible(tp, nom, cat), cat), desc: entreeDe('traits', tp.id, cat)?.desc ?? null })),
+      ...psychologiesAcquises(c, cat).map((p) => ({ ...instance('psychologies', p.type, libelleDePsy(p.type, p.cible, nom, cat), cat), desc: entreeDe('psychologies', p.type, cat)?.desc ?? null })),
+    ],
     mutations: (c.mutations ?? []).map((m) => ({ ...renvoyable('mutations', m.id, m.label, cat), desc: m.desc ?? null })),
     competences: c.skills.map((sk) => ({
       ...instance('skills', sk.id, skillInstanceLabel(sk, cat), cat), id: sk.id, ...(sk.spec === undefined ? {} : { spec: sk.spec }), valeur: testValue(c, { skill: sk }, undefined, cat),

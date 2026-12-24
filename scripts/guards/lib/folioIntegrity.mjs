@@ -256,8 +256,8 @@ export function auditFolio({ book, page, desc }, lecteur = LECTEUR_DU_DISQUE) {
   // 5 à folios DISTINCTS : `traits.json:fouissement` (23 et 134) et `traits.json:destabilisant`
   // (82 et 135), le ZI définissant chacun deux fois en toutes lettres, #563 ; `criticals.json:aa-corps-31`
   // (85 et 86), `aa-jambe-46` (85 et 86), `aa-jambe-66` (84 et 86). 3 au MÊME folio, sans choix à
-  // faire : `mutations.json:tete-bestiale-taureau` (65+), `ship-stations.json:pont` (119),
-  // `ship-stations.json:greement` (118).
+  // faire : `mutations.json:tete-bestiale-taureau` (65+), `stations.json:pont` (119),
+  // `stations.json:greement` (118).
   const ok = ranges.some(({ lo, hi }) => page >= lo && (hi === OPEN || page <= hi))
   return { verdict: ok ? 'folio-ok' : 'folio-ment', ranges }
 }

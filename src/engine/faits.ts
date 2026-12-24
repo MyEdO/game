@@ -251,7 +251,7 @@ export interface FaitDEquipage extends FaitSurUneCible {
   role?: Designe;
   /** Solde hebdomadaire de l'équipage après le fait, sous de cuivre (embauche, congé). */
   solde?: number;
-  /** Minute de `gameTime` où des recueillis sans solde rejoignent l'équipage payé ; absente, le prochain port. MDG 15 l.204 */
+  /** Minute de `gameTime` où des recueillis sans solde rejoignent l'équipage payé ; absente, le prochain port. MDG 15 l.161 */
   jusqua?: number;
 }
 
@@ -277,14 +277,15 @@ export interface FaitDeDesignation extends FaitSurUneCible {
     | { quoi: 'nom'; nom: PlayerText };
 }
 
-/** Ce qu'un achat de progression acquiert : une Augmentation de Caractéristique ou de Compétence, un Talent, un Sort (la
- *  remise de PX qu'il a reçue, ou inclus au Talent sans PX), un rang de rééducation de la main secondaire, la maîtrise
+/** Ce qu'un achat de progression acquiert : une Augmentation de Caractéristique ou de Compétence, un Talent ou l'abandon
+ *  d'un Talent, un Sort (la remise de PX qu'il a reçue, ou inclus au Talent sans PX), un rang de rééducation de la main secondaire, la maîtrise
  *  d'une arme, un Niveau de carrière (son libellé à la naissance du fait) ou un palier d'entraînement d'une prothèse.
- *  LDB 07 l.91-148 ; LDB 09 l.40-44 ; LDB 46 l.14-20 ; ACE 12 l.55 ; CRB 038 l.280 ; LDB 73 l.19, l.23 */
+ *  LDB 07 l.91-148 ; LDB 09 l.40-44 ; LDB 46 l.14-20 ; ACE 12 l.55 ; CRB 021 l.171 ; CRB 038 l.280 ; LDB 73 l.19, l.23 */
 export type Acquis =
   | { quoi: 'caracteristique'; caracteristique: { id: CharKey } }
   | { quoi: 'competence'; competence: RefDesignee }
   | { quoi: 'talent'; talent: RefDesignee; sortsMineurs?: number }
+  | { quoi: 'talentQuitte'; talent: RefDesignee }
   | { quoi: 'sort'; sort: { id: string }; remise?: number; inclus?: true }
   | { quoi: 'main' }
   | { quoi: 'maitrise'; objet: ObjetTenu }
@@ -311,7 +312,7 @@ export interface FaitDePx extends FaitSurUneCible {
 type Resolue<O> = { [K in keyof O]: number extends O[K] ? (Exclude<O[K], number | string | undefined> extends never ? O[K] : number) : O[K] };
 /** Les champs qu'une pose consomme : sa durée et ses échelles de DR. */
 type ChampsConsommes<O> = Extract<keyof O, `duration${string}` | 'perSL' | `${string}PerSL`>;
-/** Le constructeur d'escale garde la formule de sa durée, tirée à chaque travail (MDG 15 l.255). */
+/** Le constructeur d'escale garde la formule de sa durée, tirée à chaque travail (MDG 15 l.254). */
 type Appliquee<O> = O extends { op: 'constructeurDEscale' } ? O : Resolue<Omit<O, ChampsConsommes<O>>> & { [K in ChampsConsommes<O>]?: never };
 
 /** Une op telle qu'`applyOps` l'a APPLIQUÉE : formules résolues en nombres, durée consommée (portée par le fait),
@@ -329,7 +330,7 @@ export type FaitDEffet = FaitSurUneCible & {
   duree?: DureeDuFait;
   /** L'arme que l'op vise : celle qu'elle enchante, ou celle qu'elle invoque. */
   arme?: ObjetTenu;
-  /** Le lieu que l'op vise : le port d'une commission. MDG 15 l.261 */
+  /** Le lieu que l'op vise : le port d'une commission. MDG 15 l.260 */
   lieu?: Designe;
   /** L'individu envers qui le Trait psychologique accordé est tenu (`enversDeLaCible`). ADE II 09 l.9, l.15 ; VDM 10 l.327 */
   envers?: Designe;
@@ -592,14 +593,15 @@ export interface FaitDeChute extends FaitSurUneCible {
   genre: 'chute';
   /** Mètres. */
   valeur: number;
-  /** La table de hauteur de chute (`ship-criticals.json#tablesDeChute`). */
+  /** La table de hauteur de chute (`tables-de-coque.json › tablesDeChute`). */
   table?: { id: string };
 }
 
 /** Un ouvrage d'Artisanat : le plan de son invention achevé (`valeur` 1, `bonus` de DR à sa Construction) ou manqué
- *  (−1), ou l'ouvrage installé, `dr` à atteindre au Test étendu de son `metier`. CRB 048 l.163-169 ; LDB 23 l.76 */
+ *  (−1), l'ouvrage installé, `dr` à atteindre au Test étendu de son `metier`, ou l'ouvrage perdu avant d'être achevé.
+ *  CRB 048 l.163-169 ; LDB 23 l.76 ; CRB 021 l.149 */
 export type FaitDOuvrage = FaitSurUneCible & { genre: 'ouvrage'; ouvrage: { id: string } }
-  & ({ etape: 'plan'; valeur: 1; bonus: number } | { etape: 'plan'; valeur: -1 } | { etape: 'engage'; valeur: 1; dr: number; metier: RefDesignee });
+  & ({ etape: 'plan'; valeur: 1; bonus: number } | { etape: 'plan'; valeur: -1 } | { etape: 'engage'; valeur: 1; dr: number; metier: RefDesignee } | { etape: 'perdu'; valeur: -1 });
 
 /** Un dépôt de `montant` sous de cuivre posé (`valeur` 1), retiré (0) ou perdu (−1) ; un placement porte son `indice`
  *  d'intérêts, une planque dessinée sur une carte sa `decouverte`, le seuil où elle est trouvée. LDB 23 l.164-172 ;

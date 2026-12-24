@@ -58,6 +58,7 @@
 - [AA : Activités guerrières](#aa--activités-guerrières)
 - [AA : Miracles martiaux (Myrmidia)](#aa--miracles-martiaux-myrmidia)
 - [ADE II : combat de masse (Puissance de Bataille) et machines de guerre](#ade-ii--combat-de-masse-puissance-de-bataille-et-machines-de-guerre)
+- [EERC : préparer une ville à un siège](#eerc--préparer-une-ville-à-un-siège)
 - [Armes et armures des ogres (ADE II)](#armes-et-armures-des-ogres-ade-ii)
 
 - **La Mer des Griffes (MDG)** <!-- MDG-INTEGRATION -->
@@ -6255,6 +6256,53 @@ Note spéciale : le **Canon à flammes nain** inflige **2 + DR États *En flamme
 **Voir aussi** : aa-structures-sieges (armes de siège *maniables* d'AA, stats distinctes — Baliste +12 / Recharge 3 vs ici +14 / Recharge 2) ; les entrées Combat (Tests spectaculaires, DR, États En flammes/Empoisonné/Empêtré/Surpris/À Terre/Sans défense) ; Corruption (Facteurs Environnementaux, influence corruptrice) ; Psychologie (Peur/Terreur/Animosité/Haine, Horreurs de la Guerre).
 
 **Implémente :** [État calculé](../implemente.generated.md#4ecombatautres-options)
+
+---
+
+## EERC : préparer une ville à un siège
+
+Le siège de Diesdorf (*L'Empire en Ruine — Compagnon*) fait décider un conseil, jour après jour, de ce que font les hommes de la ville avant l'assaut. Le livre chiffre les bras disponibles et la durée des travaux ; il dit ce qui fâche les habitants sans le chiffrer.
+
+**Les bras de la ville**, du plus efficace au moins efficace [EERC 102 l.13-15] :
+
+| Qui | Combien | Ce qu'il en coûte |
+|---|---|---|
+| Cadets et officiers | 140 | revêches et aigris si la tâche leur paraît subalterne |
+| Miliciens | 200 | ordonnés et volontaires ; le travail manuel peut nuire à leurs préparatifs de défense |
+| Membres du Guet | 120 | volontaires ; retirés des rues, l'ordre public s'en ressent |
+| Réfugiés | 40 de plus par jour | font tout ce qui est nécessaire |
+| Citoyens | 600 | à bien superviser ; querelleurs s'ils croient que d'autres ne font pas leur part |
+
+**Les travaux** se comptent en travailleurs-jours :
+
+| Travail | Travailleurs-jours | Ce qu'il en coûte | Points de Victoire |
+|---|---|---|---|
+| Bloquer les portes Nord et Sud | 300, cent hommes par jour au plus [EERC 103 l.13] | des soldats : « l'armée se vexe » ; des citoyens : « le conseil devient très impopulaire » | 5 par porte [EERC 109 l.41-42] |
+| Démolir la Basse-Ville | 1 000, divisibles [EERC 103 l.39] | « suscite beaucoup de grogne » [EERC 103 l.41] | 5 [EERC 109 l.44] |
+| Détruire le barrage, qui remplit les douves | 150 [EERC 104 l.25] | l'eau inonde l'est de la ville en un jour [EERC 104 l.27] | 4 [EERC 109 l.45] |
+
+**L'humeur des habitants** suit les décisions du conseil [EERC 108 l.5] :
+
+- **Manifestations** : de petits groupes de protestataires, sans effet que d'augmenter les tensions ; une réaction excessive mène aux émeutes [EERC 108 l.9].
+- **Émeutes** : elles empirent si les problèmes demeurent ou si trop peu de troupes sont dans les rues [EERC 108 l.17] ; elles donnent 1 Point de Victoire à l'assaillant [EERC 109 l.33].
+- **Pillages** : ils suivent des émeutes que rien ne réprime [EERC 108 l.23, l.27-29].
+- **Indemnisation** : les personnes dont on réquisitionne ou détruit les biens acceptent mieux les décisions si on les dédommage, au prix du Trésor [EERC 108 l.13] ; 1 Point de Victoire à la ville [EERC 109 l.51].
+- **Milice** : elle refuse de contraindre ses amis et ses voisins, et peut déclencher une émeute si on la force [EERC 104 l.7-9] ; sa mutinerie donne 2 Points de Victoire à l'assaillant [EERC 109 l.28].
+
+> « Entreprendre cette tâche nécessiterait trois cents travailleurs, avec un maximum de cent travailleurs par jour. » — `EERC 103 l.13`
+
+> « Les émeutes commencent toujours faiblement, mais si les problèmes ne sont pas résolus ou si trop peu de troupes sont postées dans les rues, elles empirent de plus en plus et se répandent. » — `EERC 108 l.17`
+
+**Sources RAW** :
+- `EERC 102 l.9-15` — les effectifs de la ville et ce que chacun vaut au travail.
+- `EERC 103 l.9-15, l.37-41` — portes à bloquer, Basse-Ville à démolir.
+- `EERC 104 l.5-9, l.23-27` — la milice qui refuse, le barrage et les douves.
+- `EERC 108 l.5-39` — l'humeur des habitants, l'indemnisation, le confinement.
+- `EERC 109 l.13-64` — les Points de Victoire des deux camps et le résultat du siège.
+
+**Voir aussi** : ADE II, combat de masse (Puissance de Bataille, structures de siège).
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombateerc-preparer-une-ville-a-un-siege)
 
 ---
 

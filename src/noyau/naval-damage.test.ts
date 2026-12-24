@@ -1,8 +1,9 @@
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { critiqueLu } from '../engine/shipCritical.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { vehicleCombatant } from '../engine/vehicle';
 import { rigDuNavire } from '../engine/shipBuild';
-import { lireCritiqueDeNavire } from '../engine/shipCritical';
 import { applyOps } from '../engine/ops';
 import { fireConditionEffects } from './triggeredEffects';
 import { stacks } from '../engine/conditions';
@@ -20,8 +21,8 @@ const GET = (() => ({ battle: undefined })) as never;
 const tick = (c: any) => fireConditionEffects(GET, c, 'onRoundEnd', {});
 
 /** La Localisation que le d100 `de` tire sur le navire `vehicleId`, dans la table `table`. MDG 13 l.573-582 ; MSRC 07 l.48-58 */
-const localisation = (vehicleId: string, de: number, table?: string) => {
-  const id = tableDeLocalisationDeNavire(table, garanti(rigDuNavire(findVehicleById(vehicleId)!.ship!), vehicleId, 'gréement'));
+const localisation = (vehicleId: string, de: number, table = 'navire') => {
+  const id = garanti(tableDeLocalisationDeNavire(entreeDe('tablesDeCoque', table, catalogueDuProcessus()), rigDuNavire(findVehicleById(vehicleId)!)), vehicleId, 'table de Localisation');
   return findTableEntry(garanti(tablesDeLocalisationDeNavire(catalogueDuProcessus()).get(id), id, 'table de Localisation').rows, de).id;
 };
 
@@ -41,7 +42,7 @@ describe('Modèle naval — chaîne complète rig → localisation → Critique 
     expect(loc).toBe('coque');
 
     // 2) Critique de Coque, d10=10 → « Voie d'eau en dessous de la ligne de flottaison » : Voie d'eau 4.
-    const crit = lireCritiqueDeNavire('coque', 10);
+    const crit = critiqueLu('navire', 'coque', 10);
     expect(crit.critique.rangee.id).toBe('voie-d-eau-en-dessous-de-la-ligne-de-flottaison');
     expect(crit.ops).toEqual([{ op: 'condition', id: { id: 'voie-d-eau' }, value: 4 }]);
 
@@ -68,7 +69,7 @@ describe('Modèle naval — chaîne complète rig → localisation → Critique 
   it('Langskip (mixte) — un coup à d100=15 touche le Gréement, pas la Coque', () => {
     expect(localisation('langskip', 15)).toBe('greement'); // gréement mixte
     // Critique de Gréement d10=2 « Voiles trouées » : narratif (−1 M Voile), aucun État posé.
-    const crit = lireCritiqueDeNavire('greement', 2);
+    const crit = critiqueLu('navire', 'greement', 2);
     expect(crit.critique.rangee.id).toBe('voiles-trouees');
     expect(crit.ops).toEqual([]);
   });

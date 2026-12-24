@@ -2,6 +2,7 @@
  * LA VALEUR DE LA 2ᵉ FRAPPE DU MANIEMENT DE DEUX ARMES, jouée par le noyau (`jetValider('attaque')` → `jouerLaSuiteDuCoup`).
  * LDB 10 l.773 ; LDB 18 l.53 ; LDB 13 l.183 ; LDB 41 l.170 ; MDG 13 l.656, l.724 ; AA 10 l.114 ; #1595 c.6229354257, c.6229550544.
  */
+import { critiqueLu } from '../engine/shipCritical.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -15,7 +16,6 @@ import { rederivePassiveAttack, resolveMelee, type AttackResult } from '../engin
 import { makeRNG } from '../engine/dice';
 import { recomputeLoadout } from '../engine/items';
 import { applyOps, type GameOp } from '../engine/ops';
-import { lireCritiqueDeNavire } from '../engine/shipCritical';
 import type { CascadeStep } from './pendings';
 import type { Combatant, ItemInstance, Weapon } from '../engine/types';
 import { LOCALISATIONS_DE_COUP } from '../engine/types';
@@ -181,7 +181,7 @@ describe('la valeur de la 2ᵉ frappe hors table de Personnage et sous Sauvageri
     expect(res.critical).toBe(true);
     expect(vivant('cible').criticalWounds).toBe(1);
     const rangees = critiquesDeNavireDe(banc.getState().battle!.log.map((l) => l.entree)).flatMap((c) => ('rangee' in c ? [c.rangee] : []));
-    expect(rangees, 'la table de coque a tiré ce d10').toContainEqual(lireCritiqueDeNavire('coque', D10_DE_COQUE).critique.rangee);
+    expect(rangees, 'la table de coque a tiré ce d10').toContainEqual(critiqueLu('navire', 'coque', D10_DE_COQUE).critique.rangee);
     expect(jet()).toBe(D100_NAVIRE);
     expect(jet()).not.toBe(D10_DE_COQUE);
     expect(jet()).not.toBe(33);

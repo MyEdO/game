@@ -1,6 +1,6 @@
 /**
  * LES DÉS D'UN RECALCUL DE JAUGE À LA PORTE : une étape de dé par facteur que le recalcul périodique d'une jauge tire
- * (`engine/jauges.recalculer`), sur la fiche d'un personnage ou au navire de campagne. MDG 14 l.143 ; #7587
+ * (`engine/jauges.recalculer`), sur la fiche d'un personnage, au navire de campagne ou à un lieu. MDG 14 l.143 ; #7587 ; #7672
  */
 import { dataLabel } from '../data/schemas/dataLabel';
 import { totalSigne } from '../engine/dice';
@@ -11,6 +11,7 @@ import { garanti } from '../lib/garanti';
 import { ouvrirAuSlotLibre, pushStep } from './cascade';
 import { touchActors } from './combatOrParty';
 import type { Get, Set } from './flowTypes';
+import { direLHumeur, ecrireLaJauge } from './humeurDesLieux';
 import { navireVise } from './navireOps';
 import { WORLD_STEP_OWNER, type CascadeStep, type CascadeStepMeta } from './pendings';
 import { dieStep, stepPrecision } from './rollSeam';
@@ -29,7 +30,7 @@ export const desDuRecalcul = ({ jauge, dus, acquis, etat }: Pick<RecalculDeJauge
   meta: { jaugeRecalculee: jauge.id, facteurDeJauge: facteur.id, echeanceDuRecalcul: etat.depuis, acquisDuRecalcul: acquis },
 }));
 
-/** L'étape du dé `de` d'un recalcul, tenue par la fiche `porteurId` ou par le navire de campagne (`WORLD_STEP_OWNER`). */
+/** L'étape du dé `de` d'un recalcul, tenue par la fiche ou le lieu `porteurId`, ou par le monde (`WORLD_STEP_OWNER`). */
 export const etapeDuRecalcul = (id: string, porteurId: string, { label, de, meta }: Pick<DeDuRecalcul, 'label' | 'de' | 'meta'>, day?: number): BuiltCascadeStep | undefined =>
   dieStep({
     id, kind: 'echeance-de-jauge', ...(porteurId === WORLD_STEP_OWNER ? { worldOwner: true } : { actorId: porteurId }), icon: 'navigation/des',
@@ -54,14 +55,22 @@ export const TABLES = {
     // MDG 14 l.143
     'echeance-de-jauge': (get, set, step, hero, { steps }) => {
       if (!step.de?.result) return;
-      const { catalogue: cat, vessel } = get();
-      const porteur = step.worldOwner ? navireVise(get())?.coque : hero;
-      if (!porteur || porteur.dead) return;
+      const { catalogue: cat, vessel, postesDesLieux } = get();
       const jauge = jaugeDuCatalogue(garanti(step.meta?.jaugeRecalculee, step.id, 'jauge recalculée'), cat);
-      const dus = steps.filter((s) => s.kind === step.kind && s.actorId === step.actorId && s.meta?.jaugeRecalculee === jauge.id && s.meta.echeanceDuRecalcul === step.meta?.echeanceDuRecalcul);
+      const lieu = step.meta?.lieu;
+      const dus = steps.filter((s) => s.kind === step.kind && s.actorId === step.actorId && s.meta?.lieu === lieu && s.meta?.jaugeRecalculee === jauge.id && s.meta.echeanceDuRecalcul === step.meta?.echeanceDuRecalcul);
       const rang = dus.findIndex((s) => s.id === step.id);
       const dernier = rang === dus.length - 1;
       const somme = dus.slice(0, rang + 1).reduce((n, s) => n + effetTombe(s, jauge), step.meta?.acquisDuRecalcul ?? 0);
+      if (lieu !== undefined) {
+        const portee = garanti(postesDesLieux[lieu]?.jauges?.[jauge.id], lieu, 'jauge du lieu');
+        const { etat } = tomberAuRecalcul(portee, jauge, somme, dernier);
+        ecrireLaJauge(get, set, lieu, jauge, etat);
+        if (dernier) direLHumeur(get, lieu, jauge, portee.score, etat.score);
+        return;
+      }
+      const porteur = step.worldOwner ? navireVise(get())?.coque : hero;
+      if (!porteur || porteur.dead) return;
       const portees = step.worldOwner ? vessel?.jauges : porteur.jauges;
       const avant = etatDeLaJauge(portees, jauge);
       const { etat, score } = tomberAuRecalcul(avant, jauge, somme, dernier);

@@ -236,22 +236,6 @@
     },
     {
       "famille": "banniere-suspecte",
-      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/12 - CHAPITRE 8 - Les mutants dans l'Empire.md",
-      "ref": "obsessions#1 :: obsessions|",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "banniere-suspecte",
-      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/12 - CHAPITRE 8 - Les mutants dans l'Empire.md",
-      "ref": "tete-bestiale#1 :: 1d100|",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "banniere-suspecte",
       "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/16 - CHAPITRE 12 - LE CARNAVAL DU PANDEMONIUM.md",
       "ref": "johann-dam-de-nage-dassbut#1 :: compétences de base||",
       "occurrence": 1,
@@ -1634,22 +1618,6 @@
     {
       "famille": "br-litteral",
       "fichier": "Source/WH - V4 - La Mer de Griffe/13 - Navigation maritime.md",
-      "ref": "orientation#1 :: dr|effets||",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/13 - Navigation maritime.md",
-      "ref": "orientation#1 :: résultat du d10|conséquence s||",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/13 - Navigation maritime.md",
       "ref": "phares#1 :: |test de percep tion||",
       "occurrence": 1,
       "lot": "#1384 B1",
@@ -1778,39 +1746,7 @@
     {
       "famille": "br-litteral",
       "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
-      "ref": "longs-voyages-tres-rapides#1 :: d10|effet",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
       "ref": "longs-voyages-tres-rapides#1 :: distances en milles|erengrad|marienburg|salzenmund|l'anguille|kirkjugarður langskipa|skjold",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
-      "ref": "tableau-des-evenements-de-bord#1 :: 2d10|événement",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
-      "ref": "tableau-des-evenements-de-bord#1 :: d100|événement",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
-      "ref": "tableau-des-evenements-de-bord#1 :: d100|événement||",
       "occurrence": 1,
       "lot": "#1384 B1",
       "date": "2026-09-14"
@@ -2253,70 +2189,6 @@
     },
     {
       "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/12 - CHAPITRE 8 - Les mutants dans l'Empire.md",
-      "ref": "mutations-mentales#1 :: 1d100|khorne|nurgle|slaanesh|tzeentch||",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/12 - CHAPITRE 8 - Les mutants dans l'Empire.md",
-      "ref": "mutations-mentales#1 :: 1d100|||||||",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/12 - CHAPITRE 8 - Les mutants dans l'Empire.md",
-      "ref": "mutations-physiques#1 :: 1d100|khorne|nurgle|slaanesh|tzeentch||",
-      "occurrence": 1,
-      "lot": "#4397",
-      "date": "2026-11-25"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/12 - CHAPITRE 8 - Les mutants dans l'Empire.md",
-      "ref": "mutations-physiques#1 :: 1d100|khorne|nurgle|slaanesh|tzeentch||",
-      "occurrence": 2,
-      "lot": "#4397",
-      "date": "2026-11-25"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/12 - CHAPITRE 8 - Les mutants dans l'Empire.md",
-      "ref": "mutations-physiques#1 :: 1d100|khorne|nurgle|slaanesh|tzeentch|||",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/12 - CHAPITRE 8 - Les mutants dans l'Empire.md",
-      "ref": "obsessions#1 :: 2d10|obsessions objets inanimés||",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/12 - CHAPITRE 8 - Les mutants dans l'Empire.md",
-      "ref": "obsessions#1 :: obsessions|",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/12 - CHAPITRE 8 - Les mutants dans l'Empire.md",
-      "ref": "tete-bestiale#1 :: |khorne|nurgle|slaanesh|tzeentch||",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
       "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/13 - CHAPITRE 9 - La Main pourpre - Guide du Meneur.md",
       "ref": "lancer-des-sorts-avec-dhar#1 :: |tableau des effets de l'allure démoniaque nurgle|slaanesh|tzeentch|indivisible",
       "occurrence": 1,
@@ -2655,14 +2527,6 @@
       "famille": "br-litteral",
       "fichier": "Source/Warhammer v4 - 2.0 Mort sur le Reik Compagnon/13 - CHAPITRE 11 - Regles du commerce.md",
       "ref": "index-geographique-de-la-freistadt-d-auerswald-2512-ci#1 :: d100|emplacement|taille|dirigeant|pop|r|produits|garnison/ milice|commentaires",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - 2.0 Mort sur le Reik Compagnon/13 - CHAPITRE 11 - Regles du commerce.md",
-      "ref": "index-geographique-de-la-freistadt-d-auerswald-2512-ci#1 :: d100|rumeur|biens",
       "occurrence": 1,
       "lot": "#1384 B1",
       "date": "2026-09-14"
@@ -4230,14 +4094,6 @@
     {
       "famille": "br-litteral",
       "fichier": "Source/Warhammer v4 - Livre de base version corrigee/09 - Competences.md",
-      "ref": "conduite-d-attelage-ag-de-base#1 :: 1d10|résultat||",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/09 - Competences.md",
       "ref": "j-ai-vu-le-signe#1 :: signes secrets|utilisés par…",
       "occurrence": 1,
       "lot": "#1384 B1",
@@ -4247,14 +4103,6 @@
       "famille": "br-litteral",
       "fichier": "Source/Warhammer v4 - Livre de base version corrigee/09 - Competences.md",
       "ref": "langues-du-vieux-monde#1 :: langue|parlée par…||||",
-      "occurrence": 1,
-      "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "br-litteral",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/09 - Competences.md",
-      "ref": "resistance-a-l-alcool-e-de-base#1 :: 1d10|ivre",
       "occurrence": 1,
       "lot": "#1384 B1",
       "date": "2026-09-14"
@@ -4809,22 +4657,6 @@
       "ref": "cout-de-l-animal-et-disponibilite#1 :: chien",
       "occurrence": 1,
       "lot": "#1384 B1",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "cle-de-ligne-ambigue",
-      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/12 - CHAPITRE 8 - Les mutants dans l'Empire.md",
-      "ref": "mutations-mentales#1 :: toute puissance",
-      "occurrence": 1,
-      "lot": "#1384 B2",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "cle-de-ligne-ambigue",
-      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/12 - CHAPITRE 8 - Les mutants dans l'Empire.md",
-      "ref": "mutations-physiques#1 :: toute puissance",
-      "occurrence": 1,
-      "lot": "#1384 B2",
       "date": "2026-09-14"
     },
     {
@@ -6384,22 +6216,6 @@
     {
       "famille": "colonne-vide",
       "fichier": "Source/WH - V4 - La Mer de Griffe/13 - Navigation maritime.md",
-      "ref": "orientation#1 :: résultat du d10|conséquence s||",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/13 - Navigation maritime.md",
-      "ref": "orientation#1 :: résultat du d10|conséquence s||",
-      "occurrence": 2,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/13 - Navigation maritime.md",
       "ref": "phares#1 :: |test de percep tion||",
       "occurrence": 1,
       "lot": "#1820 T1",
@@ -6618,22 +6434,6 @@
       "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
       "ref": "generer-les-cargaisons-disponibles#1 :: lieu|taill e|dirigeant|r|production|surpl us|demande|notes|||",
       "occurrence": 3,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
-      "ref": "tableau-des-evenements-de-bord#1 :: d100|événement||",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
-      "ref": "tableau-des-evenements-de-bord#1 :: d100|événement||",
-      "occurrence": 2,
       "lot": "#1820 T1",
       "date": "2026-11-30"
     },
@@ -8219,46 +8019,6 @@
       "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/11 - CHAPITRE 7 - Toutes les routes menent a Bogenhafen.md",
       "ref": "reynald-verstand#1 :: |reynald verstand - valet humain (argent 5)||||",
       "occurrence": 5,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/12 - CHAPITRE 8 - Les mutants dans l'Empire.md",
-      "ref": "mutations-mentales#1 :: 1d100|||||||",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/12 - CHAPITRE 8 - Les mutants dans l'Empire.md",
-      "ref": "mutations-physiques#1 :: 1d100|khorne|nurgle|slaanesh|tzeentch|||",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/12 - CHAPITRE 8 - Les mutants dans l'Empire.md",
-      "ref": "obsessions#1 :: 2d10|obsessions objets inanimés||",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/12 - CHAPITRE 8 - Les mutants dans l'Empire.md",
-      "ref": "obsessions#1 :: 2d10|obsessions objets inanimés||",
-      "occurrence": 2,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/12 - CHAPITRE 8 - Les mutants dans l'Empire.md",
-      "ref": "tete-bestiale#1 :: 1d100|",
-      "occurrence": 1,
       "lot": "#1820 T1",
       "date": "2026-11-30"
     },
@@ -14984,38 +14744,6 @@
     },
     {
       "famille": "rangee-vide",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
-      "ref": "tableau-des-evenements-de-bord#1 :: d100|événement",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "rangee-vide",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
-      "ref": "tableau-des-evenements-de-bord#1 :: d100|événement",
-      "occurrence": 2,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "rangee-vide",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
-      "ref": "tableau-des-evenements-de-bord#1 :: d100|événement",
-      "occurrence": 3,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "rangee-vide",
-      "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
-      "ref": "tableau-des-evenements-de-bord#1 :: d100|événement||",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "rangee-vide",
       "fichier": "Source/WH - V4 - La Mer de Griffe/16 - Bestiaire.md",
       "ref": "archiseigneur-des-mers-vrisk-gratte-le-fer#1 :: ||les crocs de port de l'échine",
       "occurrence": 1,
@@ -15951,46 +15679,6 @@
       "famille": "rangee-vide",
       "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/11 - CHAPITRE 7 - Toutes les routes menent a Bogenhafen.md",
       "ref": "reynald-verstand#1 :: |reynald verstand - valet humain (argent 5)||||",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "rangee-vide",
-      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/12 - CHAPITRE 8 - Les mutants dans l'Empire.md",
-      "ref": "obsessions#1 :: 2d10|obsessions objets inanimés||",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "rangee-vide",
-      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/12 - CHAPITRE 8 - Les mutants dans l'Empire.md",
-      "ref": "obsessions#1 :: obsessions|",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "rangee-vide",
-      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/12 - CHAPITRE 8 - Les mutants dans l'Empire.md",
-      "ref": "obsessions#1 :: obsessions|",
-      "occurrence": 2,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "rangee-vide",
-      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/12 - CHAPITRE 8 - Les mutants dans l'Empire.md",
-      "ref": "obsessions#1 :: obsessions|",
-      "occurrence": 3,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "rangee-vide",
-      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/12 - CHAPITRE 8 - Les mutants dans l'Empire.md",
-      "ref": "tete-bestiale#1 :: 1d100|",
       "occurrence": 1,
       "lot": "#1820 T1",
       "date": "2026-11-30"

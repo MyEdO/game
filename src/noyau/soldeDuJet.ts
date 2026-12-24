@@ -3,6 +3,7 @@ import { apportsDeLaFiche, type ApportsDuPorteur, type JetDUneFiche, type Partie
 import { isEngaged } from '../engine/engagement';
 import { evalCondition } from '../engine/flowCore';
 import { soldeDuTest } from '../engine/reverseToken';
+import { possesses } from '../engine/skills';
 import type { JugeDesConditions } from '../engine/talentsPossedes';
 import {
   probabiliteDeReussite,
@@ -14,6 +15,7 @@ import {
   type ModulationDuJet,
 } from '../engine/tests';
 import type { Combatant } from '../engine/types';
+import { accueilDuGroupe } from './accueil';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { EtatDeJeu } from './etat';
 import { drDuChefDeGuerreEnVue } from './monde/commandTeam';
@@ -22,16 +24,33 @@ import { porteurParId } from './monde/combatants';
 import { ficheDuPnjDeScene } from './monde/sceneNpc';
 import { estUnEspaceClos } from './monde/path';
 import { sourcesDeMonture } from './mount';
+import { savoirsDuLieu } from './worldMap';
+import { shipOfCrew } from './monde/shipPostes';
+import { estVoieTerrestre, voieEnVigueur } from '../engine/coque';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 export type PartieLue = EtatDeJeu & Partial<CatalogueDeLaPartie>;
 
+/** L'état que lit le juge des Conditions d'une ligne « Tests ». */
+type EtatDuJuge = Pick<EtatDeJeu, 'flags' | 'gameTime' | 'battle' | 'compagnies' | 'compagnieDuGroupe' | 'tourDeCampagne' | 'scene' | 'partyPos'>
+  & Partial<Pick<EtatDeJeu, 'travelPlan' | 'worldMap'>> & Partial<CatalogueDeLaPartie>;
+
+/** Les eaux où navigue `porteur` : celles de la coque dont il est de l'équipage au combat, sinon de son voyage, et s'il a
+ *  le Savoir d'une région de son lieu ou de sa route (`savoirsDuLieu`) ; `undefined` : aucune. CRB 021 l.452, l.530, l.732 */
+function eauxDuPorteur(s: EtatDuJuge, porteur: Combatant, cat: Catalogue): { voie: string; connues: boolean } | undefined {
+  const coque = shipOfCrew(s.battle?.combatants ?? [], porteur.id);
+  const voie = coque ? voieEnVigueur(coque, s.travelPlan, cat) : s.travelPlan?.vehicle?.voie;
+  if (!voie || estVoieTerrestre(voie, cat)) return undefined;
+  const savoirs = savoirsDuLieu(s);
+  return { voie, connues: savoirs.some((spec) => possesses(porteur, { id: 'savoir', spec }, cat)) };
+}
+
 /** Les Conditions `when` de la ligne « Tests » d'un Talent, jugées sur la partie `s`, le cadre `cadre` du Test et son porteur :
- *  engagé ou non (`isEngaged`), et sa case (`estUnEspaceClos`), lus aux seules Conditions qui les demandent. LDB 10 l.19, l.306 */
-export function conditionsTenues(
-  s: Pick<EtatDeJeu, 'flags' | 'gameTime' | 'battle' | 'scene' | 'partyPos'> & Partial<CatalogueDeLaPartie>, cadre?: CadreDuTest,
-): JugeDesConditions {
+ *  ses eaux (`eauxDuPorteur`), engagé ou non (`isEngaged`), et sa case (`estUnEspaceClos`), lus aux seules Conditions qui les demandent. LDB 10 l.19, l.306 */
+export function conditionsTenues(s: EtatDuJuge, cadre?: CadreDuTest): JugeDesConditions {
   const cat = catalogueDu(s);
   return (cond, porteur) => evalCondition(cond, {
+    eaux: () => eauxDuPorteur(s, porteur, cat),
     flags: s.flags, gameTime: s.gameTime, roundDeCombat: !!s.battle, activiteDuTest: cadre?.activite, actionDuTest: cadre?.action,
     get engaged() { return !!s.battle && isEngaged(porteur, s.battle.combatants, cat); },
     get enEspaceClos() { return !!s.scene && estUnEspaceClos(s.scene, porteur.pos ?? s.partyPos, cat); },
@@ -47,7 +66,7 @@ function adversaireDeLaPartie(s: Pick<EtatDeJeu, 'sequence'>, id: string): Comba
 /** Le porteur du jet `jet` dans `s` : acteur en jeu, PNJ de scène à sa fiche (`ficheDuPnjDeScene`) ou adversaire de la
  *  partie en cours ; `null` sans fiche. */
 export const porteurDuJet = (s: PartieLue, { porteur }: Pick<JetDeTest, 'porteur'>): Combatant | null =>
-  (porteur === null ? null : porteurParId(s, porteur) ?? ficheDuPnjDeScene(s, porteur) ?? adversaireDeLaPartie(s, porteur) ?? null);
+  (porteur === null ? null : porteurParId(s, porteur) ?? ficheDuPnjDeScene(s, porteur, accueilDuGroupe(s)) ?? adversaireDeLaPartie(s, porteur) ?? null);
 
 /** L'Activité d'interlude que le héros `heroId` jette : celle du porteur de son jet d'Activité ou du Flow qu'il porte. */
 const activiteJetee = (s: EtatDeJeu, heroId: string): string | undefined =>

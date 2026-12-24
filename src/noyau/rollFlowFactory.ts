@@ -38,7 +38,7 @@ import { entreeDUsage, leveeDuJet, levierSansMalus, subitUnMalus } from './usage
 import { malusDeLaLigne, type RollLineParts } from './ligneDeJet';
 import { prendreLUsageDeSeance } from '../engine/usagesDeSeance';
 import { availableResistance, resistanceImproves, type MenaceId } from '../engine/menace';
-import { consommerLaRelance, freeRerollOf } from '../engine/activeFlags';
+import { consommerLaRelance, freeRerollOf, relanceGratuite } from '../engine/activeFlags';
 import { finDEffet } from '../engine/conditions';
 import type { DiceSpec } from '../engine/dice';
 import { touchActors } from './combatOrParty';
@@ -613,16 +613,19 @@ function opRoll<P extends PendingBase>(
   if (patch) commit(patch);
 }
 
-/** Relance par la Chance ou par une relance gratuite ; sa fenêtre est `fermetureDeLaRelance`. LDB 17 l.23 ; LDB 41 ;
- *  CRB 025 l.10 */
+/** Relance par la Chance ou par une relance gratuite ; sa fenêtre est `fermetureDeLaRelance`. Une relance trompeuse
+ *  (`ActiveEffect.relanceTrompeuse`) jette deux fois et garde le `pire` des deux. LDB 17 l.23 ; LDB 23 l.118 ; LDB 41 ;
+ *  CRB 025 l.10 ; CRB 048 l.90 */
 export function opReroll<P extends PendingBase>(
   slot: P, actor: Combatant | undefined, rolled: boolean, failed: boolean,
-  reresolve: () => Partial<P> | null, get: Get, set: Set, commit: Commit<P>, teste?: CeQueTeste,
+  reresolve: () => Partial<P> | null, pire: (a: Partial<P>, b: Partial<P>) => Partial<P>, get: Get, set: Set, commit: Commit<P>, teste?: CeQueTeste,
 ): void {
   const { catalogue: cat } = get();
   if (!actor || fermetureDeLaRelance(actorInfluenceView(actor, undefined, teste, cat), { rolled, failed, rerolled: slot.rerolled, forcee: slot.forcee })) return;
-  const free = freeRerollOf(actor, competenceDuTest(teste), failed);
-  const patch = reresolve();
+  const free = relanceGratuite(actor, competenceDuTest(teste), failed);
+  const premier = reresolve();
+  const second = premier && free?.relanceTrompeuse ? reresolve() : null;
+  const patch = premier && second ? pire(premier, second) : premier;
   if (!patch) return;
   if (free) {
     const consommee = garanti(consommerLaRelance(actor, competenceDuTest(teste), failed), actor.id, 'relance gratuite');
@@ -633,11 +636,11 @@ export function opReroll<P extends PendingBase>(
   depenserLaChance(actor, get, set, (depense) => commit(patch, { rerolled: true, touch: true, depense }));
 }
 
-/** Un Point de Chance de `actor` dépensé par le geste `commettre`, qui reçoit la dépense à jouer s'il est commis ; son
- *  fait se journalise sur le canal du moment. LDB 17 l.23-24 */
-function depenserLaChance(actor: Combatant, get: Get, set: Set, commettre: (depense: () => void) => void): void {
+/** `points` de Chance de `actor` dépensés par le geste `commettre`, qui reçoit la dépense à jouer s'il est commis ; leur
+ *  fait se journalise sur le canal du moment. LDB 17 l.23-25 */
+export function depenserLaChance(actor: Combatant, get: Get, set: Set, commettre: (depense: () => void) => void, points = 1): void {
   let fait: FaitDeReserve | null = null;
-  commettre(() => { fait = varierLaReserve(actor, 'fortune', -1); });
+  commettre(() => { fait = varierLaReserve(actor, 'fortune', -points); });
   if (fait) journaliser(get, set, [entreeDeFait(actor, fait)], 'information', { actorId: actor.id });
   corrompreParLaChance(get, set, actor, fait);
 }
@@ -1124,7 +1127,12 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       const loc = locate(set, get, p, pid); if (!loc) return;
       if (spec.jetImpose?.(loc.slot)) return;
       const actor = spec.actor(s, loc.slot, p);
-      opReroll(loc.slot, actor, spec.rolled(loc.slot, s), isFailed(loc.slot, s), () => reresolveOf(s, loc.slot, actor!, get, p), get, set, loc.commit, jetDuDe(s, loc.slot, actor, p)?.teste);
+      const issueDe = (patch: Partial<Slot>) => spec.outcome({ ...loc.slot, ...patch }, s);
+      const pire = (a: Partial<Slot>, b: Partial<Slot>): Partial<Slot> => {
+        const [x, y] = [issueDe(a), issueDe(b)];
+        return (x.won === y.won ? y.sl < x.sl : x.won) ? b : a;
+      };
+      opReroll(loc.slot, actor, spec.rolled(loc.slot, s), isFailed(loc.slot, s), () => reresolveOf(s, loc.slot, actor!, get, p), pire, get, set, loc.commit, jetDuDe(s, loc.slot, actor, p)?.teste);
     },
     ajouterUnDR(get, set, pid) {
       if (!spec.bonus && !L) return;
