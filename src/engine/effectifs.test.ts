@@ -1,7 +1,7 @@
 /** Les effectifs (MyEdO/game#7672) : les hommes en nombre d'un lieu, comptés, réunis, mobilisés, perdus. */
 import { describe, expect, it } from 'vitest';
 import { creatures } from '../data';
-import { apresLesPertes, avecLesHommes, effectifEnArmes, hommeAMobiliser, nombreDHommes, reunis } from './effectifs';
+import { apresLesPertes, avecLesHommes, effectifEnArmes, nombreDHommes, presenceDuGuet, reunis } from './effectifs';
 import type { EffectifDuLieu } from '../data/schemas/grammaire/effectif';
 
 const [X, Y] = creatures.map((c) => c.id) as NonNullable<EffectifDuLieu['garnison']>[number]['id'][];
@@ -30,8 +30,11 @@ describe('les effectifs (MyEdO/game#7672)', () => {
     expect(nombreDHommes(reunis(VILLE, VILLE))).toBe(200);
   });
 
-  it('une levée prend à la garnison, jamais à la milice', () => {
-    expect(hommeAMobiliser(VILLE)).toMatchObject({ poste: 'garnison', id: X });
-    expect(hommeAMobiliser({ milice: VILLE.milice })).toBeUndefined();
+  it('le Guet compté veille selon ses hommes : trait seul à son complet, moins en sous-nombre, rien sans personne', () => {
+    const avec = (nombre: number) => presenceDuGuet({ presenceDuGuet: 2, guet: { complet: 10 }, effectif: { guet: [{ id: X, nombre }] } });
+    expect([20, 15, 14, 10, 9, 5, 4, 1].map(avec)).toEqual([3, 3, 2, 2, 1, 1, 0, 0]);
+    expect(presenceDuGuet({ presenceDuGuet: 2, guet: { complet: 10 }, effectif: { guet: [] } })).toBeUndefined();
+    expect(presenceDuGuet({ presenceDuGuet: 2 })).toBe(2);
+    expect(presenceDuGuet({ effectif: VILLE })).toBeUndefined();
   });
 });

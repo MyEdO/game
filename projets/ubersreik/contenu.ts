@@ -65,15 +65,15 @@ const PROFILS_DE_LA_VILLE: ProfilsDeCompagnie = {
 };
 
 /** Les profils du duché, un par rôle, aux effectifs et aux membres de ceux de Chroniques : la patrouille routière, les
- *  brigands, les gobelins de la Mort Rampante, la harde ; la troupe qu'un seigneur ou l'armée met en campagne, de six, huit ou douze
- *  soldats pris à une garnison qui en compte deux cents au plus, trois à quatre cents, ou mille (`MapPlace.effectif` ; BI, « La
- *  province d'Ubersreik », table des garnisons) ; les veneurs du graf Steirlich, qui chassent les bandits sur ses terres (BI, « Les Duchés de Grauwerk et
+ *  brigands, les gobelins de la Mort Rampante, la harde ; la troupe qu'un seigneur ou l'armée met en campagne, six, huit ou douze
+ *  soldats à sa tête et trente, cent ou deux cents en nombre (`troupe`), pris à une garnison qui en compte deux cents au plus, trois à quatre
+ *  cents, ou mille (`MapPlace.effectif` ; BI, « La province d'Ubersreik », table des garnisons) ; les veneurs du graf Steirlich, qui chassent les bandits sur ses terres (BI, « Les Duchés de Grauwerk et
  *  de Karstadt ») ; un bélier au régiment et à la forte troupe. Valeur d'adaptation MyEdO/game#7553, MyEdO/game#7632, MyEdO/game#7672 */
 const PROFILS_DU_DUCHE: ProfilsDeCompagnie = {
   'patrouille-routiere': profil(GARDIEN, recrues(4, 'patrouilleur-routier'), PORTEE.route),
-  troupe: profil(GARDIEN, recrues(6, 'soldat'), PORTEE.fief),
-  'forte-troupe': { ...profil(GARDIEN, recrues(8, 'soldat'), PORTEE.fief), engins: ['belier-ade2'] },
-  regiment: { ...profil(GARDIEN, recrues(12, 'soldat'), PORTEE.fief), engins: ['belier-ade2'] },
+  troupe: { ...profil(GARDIEN, recrues(6, 'soldat'), PORTEE.fief), troupe: 30 },
+  'forte-troupe': { ...profil(GARDIEN, recrues(8, 'soldat'), PORTEE.fief), troupe: 100, engins: ['belier-ade2'] },
+  regiment: { ...profil(GARDIEN, recrues(12, 'soldat'), PORTEE.fief), troupe: 200, engins: ['belier-ade2'] },
   veneurs: profil(CHASSEUR, [...recrues(3, 'garde-chasse'), ...recrues(2, 'soldat')], PORTEE.route),
   brigands: profil(BRIGAND, [...recrues(2, 'hors-la-loi'), ...creatures(3, 'brigand')], PORTEE.route),
   gobelins: profil(CHASSEUR, creatures(6, 'gobelin-des-forets'), PORTEE.route),

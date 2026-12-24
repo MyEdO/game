@@ -12,7 +12,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { oupsTable, oupsMisfire, incidentDeTirDuCoeur, tableDIncidentDeTir, type OupsKind } from '../data/schemas/catalogue/oups';
 import type { QualityCapabilities } from '../data/schemas/defs/qualities';
-import { resolveQualities, hasQuality, isUnbreakable } from './qualities/dispatch';
+import { resolveQualities, hasQuality, isUnbreakable, qualiteACapacite } from './qualities/dispatch';
 import { solideSaveThreshold, sauvegardeImperdable } from './weaponDamage';
 import { TABLE_SALVE_MISFIRE } from './artilleryMisfire';
 import type { DemandeDe } from './ops';
@@ -203,7 +203,7 @@ export const touchesDeLExplosion = (r: OupsResolved, salveRestante: number): num
 
 /** L'explosion `r` de `arme` touche-t-elle chaque servant à une Localisation tirée. DPG 24 l.9 */
 export const exploseAuHasard = (arme: Weapon, r: OupsResolved, cat: Catalogue): boolean =>
-  !!r.explosion && !!incidentDeTirDuCoeur(cat).equipeAuHasard && hasQuality(arme, 'arme-d-equipe', cat);
+  !!r.explosion && !!incidentDeTirDuCoeur(cat).equipeAuHasard && !!qualiteACapacite(arme, 'crewedTeam', cat);
 
 /** La clé du dé de la table des Incidents par Salve. AA 10 l.270 */
 export const CLE_DE_LA_TABLE_DE_SALVE = 'salve-table';
