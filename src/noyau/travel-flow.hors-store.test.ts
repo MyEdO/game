@@ -1399,7 +1399,7 @@ describe('Rencontre d’Étape dont l’applier ouvre un nœud sous la journée 
     const passages = rencontreQuiOuvre(flow);
     partir(30, graine);
     expect(passages.n, `prémisse (${cas}) : le pilote a joué l’applier de la Rencontre`).toBe(1);
-    jouerLeNoeud(cas, etape, ['suiteDuTrajet']);
+    jouerLeNoeud(cas, etape, []);
     expect(brancheJouee(ouvreur), `l’effet du nœud est joué (${cas})`).toBe(true);
     expect(passages.n, `la Rencontre n’est pas rejouée (${cas})`).toBe(1);
     expect(jours(), `une journée comptée (${cas})`).toBe(1);
@@ -1421,7 +1421,7 @@ describe('Rencontre d’Étape dont l’applier ouvre un nœud sous la journée 
     const passages = rencontreQuiOuvre(flow);
     partir(12, 7);
     expect(passages.n, `prémisse (${ouvreur}) : le pilote a joué l’applier de la Rencontre`).toBe(1);
-    jouerLeNoeud(ouvreur, etape, ['etapeFinDEtape', 'suiteDuTrajet']);
+    jouerLeNoeud(ouvreur, etape, ['etapeFinDEtape']);
     expect(brancheJouee(ouvreur), `l’effet du nœud est joué (${ouvreur})`).toBe(true);
     expect(passages.n, `la Rencontre n’est pas rejouée (${ouvreur})`).toBe(1);
     expect(arrivee(), `le même dénouement que le témoin (${ouvreur})`).toEqual(ARRIVEE);

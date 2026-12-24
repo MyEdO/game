@@ -1707,7 +1707,7 @@ export type Cloture =
    *  (`horloge.ts`, `jouerLesEcheances`). */
   | { verbe: 'echeancesDHorloge'; restantes: import('./clockHooks').EcheanceDHorloge[]; minutes: number; retenues: import('./clockHooks').ExpositionRetenue[] }
   | { verbe: 'reprendreEntretienDesRounds'; reprise: import('./outOfCombatUpkeep').RepriseEntretienDesRounds }
-  | { verbe: 'reprendreEntretienDeLHorloge'; minutes: number; apresLesRounds?: true; restantes?: number }
+  | { verbe: 'reprendreEntretienDeLHorloge'; minutes: number; apresLHorloge?: true; restantes?: number }
   /** CRB 037 l.55. Le Test à cette échéance suit l'entretien, puis le reste de l'attente suit le Test. */
   | { verbe: 'poursuivreLAttente'; minutes: number; echeance?: { heros: string[]; temperature: { id: Id<'temperature'>; volet: import('../engine/exposure').ExposureKind; difficulte: Difficulty } } }
   /** Suite du tour de campagne après l'entretien de son temps (`tourDeCampagne.ts`), `morts` : les membres des compagnies
@@ -1767,7 +1767,7 @@ export type Cloture =
   /** L'eau, l'horloge et l'accostage de la traversée rapide, après son palier (`seaVoyageFlow.ts`). MDG 15 l.21-37 */
   | { verbe: 'acheverLeVoyageRapide' }
   /** Suite du pas maritime déjà écoulé. */
-  | { verbe: 'reprendreLeTempsEnMer'; borneDuPas: number; minutes: number; apresLesRounds?: true }
+  | { verbe: 'reprendreLeTempsEnMer'; borneDuPas: number; minutes: number; reste: 'horloge' | 'entretien' }
   /** Écran de victoire (`finalizeBattle`), POSÉ après le dé : il ne doit pas s'ouvrir devant lui, et
    *  ses deltas de PX/bourse se LISENT après l'encaissement — d'où les bornes AVANT (PX de chaque héros, bourse), pas un total. */
   | { verbe: 'ouvrirEcranDeVictoire'; ecran: Omit<PendingVictory, 'xp' | 'gold' | 'destinataires'>; xpAvant: Readonly<Record<string, number>>; laitonAvant: number }

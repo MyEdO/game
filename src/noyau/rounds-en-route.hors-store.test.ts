@@ -13,11 +13,14 @@ import type { Combatant } from '../engine/types';
 import { fixtureText } from '../i18n/fixtureText';
 import { planDeDescente, planEnMer } from './aubeDeVoyage.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import type { Jeu } from './etat';
 import { creditBourse } from './bourseFlow';
 import { carteDeMer } from './carteDeMer.testkit';
 import { draineEtapes } from './cascade.testkit';
 import { poserSurLaCoqueDuTrajet } from './coqueDuTrajet.testkit';
+import { avecRencontres } from './monde/encounterAuthoring';
 import { emptyScene, type Scene } from './monde/scene';
+import { flowFromEffects } from './monde/flow';
 import { sleepParty } from './restFlow';
 import { continueRiverDayAfterExposure } from './riverVoyageFlow';
 import { continuerLeTempsEnMer } from './seaVoyageFlow';
@@ -29,14 +32,18 @@ poserLesSorts(SOUILLURE);
 
 const DEPART = MINUTES_PER_DAY + 8 * 60;
 
-/** Le banc à 8 h, le héros `h` et le batelier du groupe au lieu A d'une route `trace` qui mène au lieu B. */
-function auDepart(h: Combatant, trace: Partial<MapRouteTrace>): Banc {
+type Programme = Jeu['scheduledEffects'];
+
+/** Le banc à 8 h, le héros `h` et le batelier du groupe au lieu A d'une route `trace` qui mène au lieu B, sous `programme`. */
+function auDepart(h: Combatant, trace: Partial<MapRouteTrace>, programme: Programme): Banc {
   const banc = ouvrirLeBanc({ desFixes: true });
   const batelier = combattantDeTest({ id: 'batelier', kind: 'heros', fate: 0, skills: [
     { id: 'ramer', characteristic: 'force', advances: 50 },
     { id: 'voile', spec: 'chaland', characteristic: 'agilite', advances: 50 },
   ] });
-  const scene = (id: string): Scene => ({ ...emptyScene('scene-test', 4, 4), id });
+  const scene = (id: string): Scene => avecRencontres({ ...emptyScene('scene-test', 8, 8), id }, [
+    { id: 'enc-guet-apens', enemies: [{ creature: { id: 'mutant' }, pos: { x: 6, y: 6 } }] },
+  ]);
   const { river: _river, sea: _sea, ...route } = carteDeMer.routes[0];
   banc.setState({ party: [batelier, h] });
   banc.getState().chargerLeProjet({
@@ -44,13 +51,13 @@ function auDepart(h: Combatant, trace: Partial<MapRouteTrace>): Banc {
     worldMap: { ...carteDeMer, routes: [{ ...route, perilDie: 0, ...trace }] },
   });
   const jour = Math.floor(DEPART / MINUTES_PER_DAY);
-  banc.setState({ gameTime: DEPART, lastUpkeepDay: jour, lastNightDay: jour });
+  banc.setState({ gameTime: DEPART, lastUpkeepDay: jour, lastNightDay: jour, scheduledEffects: programme });
   return banc;
 }
 
 /** La clôture d'une journée de descente qui atteint B, sa navigation jouée ; `naufrage` : la coque a coulé. */
-function clotureFluviale(h: Combatant, naufrage: boolean): Banc {
-  const banc = auDepart(h, { km: 45, modes: ['barge-fluviale'], river: true });
+function clotureFluviale(h: Combatant, programme: Programme, naufrage: boolean): Banc {
+  const banc = auDepart(h, { km: 45, modes: ['barge-fluviale'], river: true }, programme);
   const { getState: get, setState: set } = banc;
   const plan = planDeDescente(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale', { cadence: 'jourParJour' })!;
   const jour = { kmFrom: 0, kmTo: plan.km, hours: 24, lines: [] };
@@ -62,8 +69,8 @@ function clotureFluviale(h: Combatant, naufrage: boolean): Banc {
 
 interface Chemin {
   nom: string;
-  /** Lance le chemin avec le héros `h` dans le groupe. */
-  lancer: (h: Combatant) => Banc;
+  /** Lance le chemin avec le héros `h` dans le groupe, sous les effets `programme`. */
+  lancer: (h: Combatant, programme?: Programme) => Banc;
   /** La minute où le chemin a rendu son temps, depuis le départ. */
   duree: number;
   /** Le chemin est allé au bout. */
@@ -75,8 +82,8 @@ const sansTrajet = (banc: Banc) => banc.getState().travelPlan === null;
 const CHEMINS: Chemin[] = [
   {
     nom: 'repos d’interlude',
-    lancer: (h) => {
-      const banc = auDepart(h, {});
+    lancer: (h, programme = []) => {
+      const banc = auDepart(h, {}, programme);
       sleepParty(banc.getState, banc.setState, 1, { fedDaily: 'offert' });
       return banc;
     },
@@ -85,8 +92,8 @@ const CHEMINS: Chemin[] = [
   },
   {
     nom: 'trajet terrestre',
-    lancer: (h) => {
-      const banc = auDepart(h, { km: 12, modes: ['diligence'] });
+    lancer: (h, programme = []) => {
+      const banc = auDepart(h, { km: 12, modes: ['diligence'] }, programme);
       creditBourse(banc.getState, banc.setState, 'batelier', { gold: 1, silver: 0, brass: 0 });
       banc.getState().partirEnVoyage('r1', 'diligence', { classeId: 'exterieur' });
       return banc;
@@ -94,12 +101,12 @@ const CHEMINS: Chemin[] = [
     duree: 120,
     fini: sansTrajet,
   },
-  { nom: 'journée fluviale', lancer: (h) => clotureFluviale(h, false), duree: MINUTES_PER_DAY, fini: sansTrajet },
-  { nom: 'naufrage', lancer: (h) => clotureFluviale(h, true), duree: MINUTES_PER_DAY, fini: sansTrajet },
+  { nom: 'journée fluviale', lancer: (h, programme = []) => clotureFluviale(h, programme, false), duree: MINUTES_PER_DAY, fini: sansTrajet },
+  { nom: 'naufrage', lancer: (h, programme = []) => clotureFluviale(h, programme, true), duree: MINUTES_PER_DAY, fini: sansTrajet },
   {
     nom: 'pas en mer détaillé',
-    lancer: (h) => {
-      const banc = auDepart(h, { km: 550, modes: ['mer'], sea: true, seaHeading: 'est' });
+    lancer: (h, programme = []) => {
+      const banc = auDepart(h, { km: 550, modes: ['mer'], sea: true, seaHeading: 'est' }, programme);
       const { getState: get, setState: set } = banc;
       set({ vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ roleId: 'mousse', count: 15 }] } });
       const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], { cadence: 'jourParJour' })!;
@@ -151,6 +158,14 @@ describe.each(CHEMINS)('$nom', (chemin) => {
     expect(jouees.filter((e) => e.kind === 'testDeclenche')).toHaveLength(1);
     expect(hasCondition(porteur(banc), 'empoisonne', banc.getState().catalogue)).toBe(false);
     attendreLeBout(banc, chemin);
+  });
+
+  it('le combat qu’un effet programmé ouvre trouve les Rounds du pas déjà joués (LDB 16 l.76, l.105)', () => {
+    const banc = chemin.lancer(combattantDeTest(enRoute({ activeEffects: [{ label: 'Transe', bonus: 0, duration: { scale: 'rounds', left: 6 } }] })), [
+      { executeAt: DEPART + 60, flow: flowFromEffects([{ type: 'startCombat', encounter: { id: 'enc-guet-apens' } }]) },
+    ]);
+    for (let n = 0; n < 40 && !banc.getState().battle && banc.getState().pendingCascade; n++) draineEtapes(banc.getState, 1);
+    expect(banc.getState().battle?.combatants.find((c) => c.id === 'h')?.activeEffects).toEqual([]);
   });
 
   it('une durée « + » échue reçoit son offre de prolongation, puis le chemin reprend (LDB 47 l.311 ; LRCC 23 l.107)', () => {

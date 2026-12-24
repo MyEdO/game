@@ -94,8 +94,8 @@ export function preparerLEntretienQuotidien(get: Get, set: Set, minutes: number)
 }
 
 /** CRB 038 l.13+31, CRB 039 l.173-175. Une avance directe (chantier naval, par
- *  exemple) ne doit pas préparer deux clôtures sur la même fiche. Les effets
- *  programmés et les Rounds peuvent rendre la main avant l'entretien du jour.
+ *  exemple) ne doit pas préparer deux clôtures sur la même fiche. Les Rounds,
+ *  puis les effets programmés, peuvent rendre la main avant l'entretien du jour.
  *  La reprise distingue les minutes déjà avancées de celles encore à jouer. */
 function avancerAvecEntretien(get: Get, set: Set, restantes: number, reprise?: Extract<Cloture, { verbe: 'reprendreEntretienDeLHorloge' }>): void {
   while (reprise || restantes > 0) {
@@ -109,15 +109,17 @@ function avancerAvecEntretien(get: Get, set: Set, restantes: number, reprise?: E
     const minutes = reprise?.minutes ?? (couper ? minuit - s.gameTime : restantes);
     if (!reprise) {
       restantes -= minutes;
-      get().avancerLHorloge(minutes);
-      if (comptePorteursDeSuite(get()) > avant) {
+      if (jouerLEntretienDesRoundsEcoules(get, set, minutes, s.gameTime + minutes) === MAIN_RENDUE) {
         confierLaSuite(set, [{ verbe: 'reprendreEntretienDeLHorloge', minutes, ...(restantes ? { restantes } : {}) }]);
         return;
       }
     }
-    if (!reprise?.apresLesRounds && jouerLEntretienDesRoundsEcoules(get, set, minutes, get().gameTime) === MAIN_RENDUE) {
-      confierLaSuite(set, [{ verbe: 'reprendreEntretienDeLHorloge', minutes, apresLesRounds: true, ...(restantes ? { restantes } : {}) }]);
-      return;
+    if (!reprise?.apresLHorloge) {
+      get().avancerLHorloge(minutes);
+      if (comptePorteursDeSuite(get()) > avant) {
+        confierLaSuite(set, [{ verbe: 'reprendreEntretienDeLHorloge', minutes, apresLHorloge: true, ...(restantes ? { restantes } : {}) }]);
+        return;
+      }
     }
     reprise = undefined;
     terminerLePasDHorloge(get, set, minutes);

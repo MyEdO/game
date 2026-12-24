@@ -1639,11 +1639,11 @@ function jouerLesBandesDeSanteEnMer(
     : openSequence(get, set, { ...sequence, icon: purpose === 'seaExposure' ? 'repos/froid' : 'medical/infection', steps });
 }
 
-function suspendreLePasEnMer(get: Get, set: Set, borneDuPas: number, minutes: number, apresLesRounds?: true): void {
+function suspendreLePasEnMer(get: Get, set: Set, borneDuPas: number, minutes: number, reste: 'horloge' | 'entretien'): void {
   const temps = get().travelPlan?.sea?.tempsEnMer;
   if (!temps) return;
   patchSea(get, set, { tempsEnMer: { fin: temps.fin, repriseApresEffet: borneDuPas } });
-  confierLaSuite(set, [{ verbe: 'reprendreLeTempsEnMer', borneDuPas, minutes, apresLesRounds }]);
+  confierLaSuite(set, [{ verbe: 'reprendreLeTempsEnMer', borneDuPas, minutes, reste }]);
 }
 
 /** La journée de mer en cours accoste-t-elle (ses milles achèvent la traversée) ? */
@@ -1651,18 +1651,32 @@ function accosteAujourdhui(plan: TravelPlan, sea: SeaVoyageState): boolean {
   return plan.km - Math.min(plan.km, plan.kmDone + sea.milesToday) < 1e-9;
 }
 
-/** Fin d'un pas d'horloge en mer : entretien des Rounds, puis en rapide le jour et le scorbut au jour franchi. En détaillé, l’entretien
- *  à bord se joue à minuit sous la récupération en fin de jour, à l’arrivée sinon, avec le scorbut de qui ce repas mène à un multiple de `JOURS_DU_MOIS`. MDG 14 l.230 ; LDB 16 l.76, l.105 ; #4453 ; #4855 */
-function terminerLePasEnMer(get: Get, set: Set, borneDuPas: number, minutes: number, apresLesRounds?: true): boolean {
+/** Un pas d'horloge en mer jusqu'à `borneDuPas`, de ses Rounds (LDB 16 l.76, l.105 ; #4855) à son entretien, ou du `reste`
+ *  d'un pas suspendu ; rend `false` si le temps en mer ne continue pas d'ici. */
+function jouerLePasEnMer(get: Get, set: Set, borneDuPas: number, minutes: number, reste?: 'horloge' | 'entretien'): boolean {
+  if (!reste && jouerLEntretienDesRoundsEcoules(get, set, minutes, borneDuPas) === MAIN_RENDUE) {
+    suspendreLePasEnMer(get, set, borneDuPas, minutes, 'horloge');
+    return false;
+  }
+  if (reste !== 'entretien') {
+    const avant = comptePorteursDeSuite(get());
+    if (minutes > 0) get().avancerLHorloge(minutes);
+    else fireScheduledEffects(get, set);
+    if (comptePorteursDeSuite(get()) > avant) {
+      suspendreLePasEnMer(get, set, borneDuPas, minutes, 'entretien');
+      return false;
+    }
+  }
+  return terminerLePasEnMer(get, set, borneDuPas, minutes);
+}
+
+/** Fin d'un pas d'horloge en mer : en rapide le jour et le scorbut au jour franchi. En détaillé, l’entretien
+ *  à bord se joue à minuit sous la récupération en fin de jour, à l’arrivée sinon, avec le scorbut de qui ce repas mène à un multiple de `JOURS_DU_MOIS`. MDG 14 l.230 ; #4453 */
+function terminerLePasEnMer(get: Get, set: Set, borneDuPas: number, minutes: number): boolean {
   const jourFranchi = dayIndex(borneDuPas) > dayIndex(borneDuPas - minutes);
   const plan = get().travelPlan;
   const sea = plan?.sea;
   const finDuJour = momentDeLaRecuperation(get().catalogue) === 'finDuJour';
-  if (sea && minutes > 0 && !apresLesRounds
-    && jouerLEntretienDesRoundsEcoules(get, set, minutes, borneDuPas) === MAIN_RENDUE) {
-    suspendreLePasEnMer(get, set, borneDuPas, minutes, true);
-    return false;
-  }
   if (sea?.fast && minutes > 0) {
     const entretien = preparerLEntretienQuotidien(get, set, minutes);
     const steps = [...entretien.steps, ...(jourFranchi ? buildScurvySteps(get, set) : [])];
@@ -1725,22 +1739,15 @@ export function continuerLeTempsEnMer(get: Get, set: Set, doneSteps?: CascadeSte
     }
     const minutes = fin - debut;
     if (sea.fast) log(get, set, consumeCrewProvisions(get, set, dayIndex(fin) - dayIndex(debut)));
-    const avant = comptePorteursDeSuite(get());
-    if (minutes > 0) get().avancerLHorloge(minutes);
-    else fireScheduledEffects(get, set);
-    if (comptePorteursDeSuite(get()) > avant) {
-      suspendreLePasEnMer(get, set, fin, minutes);
-      return;
-    }
-    if (!terminerLePasEnMer(get, set, fin, minutes)) return;
+    if (!jouerLePasEnMer(get, set, fin, minutes)) return;
   }
 }
 
-function reprendreLeTempsEnMerApresEffet(get: Get, set: Set, borneDuPas: number, minutes: number, apresLesRounds?: true): void {
+function reprendreLeTempsEnMerApresEffet(get: Get, set: Set, borneDuPas: number, minutes: number, reste: 'horloge' | 'entretien'): void {
   const temps = get().travelPlan?.sea?.tempsEnMer;
   if (temps?.repriseApresEffet !== borneDuPas) return;
   patchSea(get, set, { tempsEnMer: { fin: temps.fin } });
-  if (terminerLePasEnMer(get, set, borneDuPas, minutes, apresLesRounds)) continuerLeTempsEnMer(get, set);
+  if (jouerLePasEnMer(get, set, borneDuPas, minutes, reste)) continuerLeTempsEnMer(get, set);
 }
 
 // ── Boucle jour par jour (#275 Ronde 2 cran 3 — pipeline cascade) ───────────────────────────────
@@ -3399,7 +3406,7 @@ export const TABLES = {
       const panne = garanti(entreeDe('steamBreakdowns', panneId, get().catalogue), panneId, 'panne de vapeur');
       for (const etape of cloreLaPanne(get, set, panne, [])) pushStep(set, etape, accueilDuMonde);
     },
-    reprendreLeTempsEnMer: (get, set, { borneDuPas, minutes, apresLesRounds }) => reprendreLeTempsEnMerApresEffet(get, set, borneDuPas, minutes, apresLesRounds),
+    reprendreLeTempsEnMer: (get, set, { borneDuPas, minutes, reste }) => reprendreLeTempsEnMerApresEffet(get, set, borneDuPas, minutes, reste),
     ramenerLesMarins: (get, set, { cle, suite, avant, label }) =>
       jouerFlowEntier(runFlow(get, set, lierLesRetoursDesMarins(suite, cle, avant, get().vessel, get().gameTime, get().catalogue), label)),
   },

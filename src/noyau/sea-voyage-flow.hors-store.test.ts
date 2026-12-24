@@ -2338,7 +2338,8 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
     expect(get().lastUpkeepDay).toBe(0);
     expect(get().pendingShoreLeave).toBeNull();
     expect(porteur().wounds.current).toBe(blessures - 1);
-    expect(get().travelPlan?.sea?.tempsEnMer?.repriseApresEffet).toBe(get().gameTime);
+    expect(get().travelPlan?.sea?.tempsEnMer?.repriseApresEffet).toBe(debut + 7 * MINUTES_PER_DAY);
+    expect(get().gameTime).toBe(debut);
 
     imposerLesD100(5);
     stepCascade();
@@ -2654,7 +2655,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
       set({ party: get().party.map((h) => ({ ...h, items: rations(10) })), vessel: { ...get().vessel!, ...benign, provisions: cale({}) } });
       get().partirEnVoyage('r1', 'mer', { fast: true });
       driveFast();
-      draineEtapes(get, 200);
+      draineEtapes(get, 200, (etape) => (etape.kind === 'faim' ? 1 : undefined));
       expect(get().travelPlan).toBeNull();
       expect(sacs()).toEqual([10, 10, 10]);
       expect(get().party.map((h) => h.hunger?.days)).toEqual([7, 7, 7]);

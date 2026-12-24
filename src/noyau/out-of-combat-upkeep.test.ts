@@ -260,8 +260,8 @@ describe('Entretien des États à l’horloge (LDB 13 l.45-47)', () => {
     avancer(banc, 480);
     const sequence = banc.getState().pendingCascade!;
     expect(sequence.participants[sequence.cursor]).toMatchObject({ kind: 'sortProlongeChoix', actorId: c.id });
-    expect(banc.getState().gameTime).toBe(t0 + 480 * TIME_COST.combatRound);
     avanceEtapeCascade(banc.getState, undefined, () => 'non');
+    expect(banc.getState().gameTime).toBe(t0 + 480 * TIME_COST.combatRound);
     expect(porteur(banc, c).activeEffects).toEqual([]);
     expect(banc.getState().pendingCascade).toBeNull();
   });
