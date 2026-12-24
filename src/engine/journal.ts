@@ -357,6 +357,8 @@ export type FaitDuTour = { numero: number } & (
   | { genre: 'pertes'; compagnie: Designe; hommes: number }
   /** La garnison du lieu `lieu` pris, ses `hommes` survivants repliés au lieu `refuge`, absent : dispersés. MyEdO/game#7672 */
   | { genre: 'garnison-repliee'; lieu: Designe; hommes: number; refuge?: Designe }
+  /** La compagnie `compagnie` rejoint les hommes du lieu `lieu`, `hommes` de plus, et s'y dissout. MyEdO/game#7672 */
+  | { genre: 'garnison-rejointe'; compagnie: Designe; lieu: Designe; hommes: number }
 );
 
 /** La raison nommée d'un refus de pose d'un navire (`RefusDePose`, `noyau/planDeNavire.ts`). */
@@ -372,7 +374,7 @@ export type FermetureDuJet =
   | 'oppositionsDues' | 'choixCritiqueDu' | 'actionEngagee'
   | 'choixDu' | 'etapeHoteEnAttente' | 'horsSiege' | 'etapesDues' | 'etapesJouees' | 'soinEnCours' | 'acteAChanger' | 'paieDue' | 'halteDeVoyage' | 'herosADesigner'
   | 'quorumAttendu' | 'noteNonCouverte' | 'evenementsATirer' | 'revenusObliges' | 'rienARepartir' | 'choixAReprendre'
-  | 'preparationDeBataille' | 'batailleTerminee' | 'testSpectaculaireDu';
+  | 'preparationDeBataille' | 'batailleEnCours' | 'batailleTerminee' | 'testSpectaculaireDu';
 
 /** Ce que nomme un refus de tentative : le Test d'une Compétence ou d'une Caractéristique, ou une action. */
 export type QuoiRefuse = TestDesigne | { action: NomDeDonnee };
@@ -409,6 +411,7 @@ type RefusPourLAuteur =
   | { motif: 'ambitionSansOrdres'; lieu: NomDeDonnee; compagnie: NomDeDonnee; ambition: string; profil: string }
   | { motif: 'especeSansCarriere'; espece: { id: string }; carriere: { id: string } }
   | { motif: 'profilEffectif'; recrues: number; effectif: number }
+  | { motif: 'profilTroupe'; troupe: number }
   | { motif: 'profilPeriode'; periode: number }
   | { motif: 'ordresPortee'; portee: number }
   | { motif: 'ordresSeuilDeRepli'; seuil: number }
@@ -749,7 +752,9 @@ export type RaisonDuRefus =
   | { motif: 'aucunTour' | 'campagneFinie' | 'tourRevele' | 'ordreNonOffert' | 'tourApresLeCombat' | 'groupeEnScene' | 'sansRencontre'
       | 'autreRencontre' | 'autresCompagnies' | 'autresMembres' | 'autrePossession' }
   | { motif: 'compagnieEnRoute' | 'compagnieOccupee' | 'compagnieSansVivant' | 'compagnieHorsCarte' | 'compagnieHorsDesLieux' | 'horsAgglomeration'
-      | 'compagnieVaincue' | 'retenueAuTravail'; compagnie: NomDeDonnee }
+      | 'compagnieVaincue' | 'retenueAuTravail' | 'lieuNonCommande'; compagnie: NomDeDonnee }
+  | { motif: 'affectationVide' | 'miliceAuLieu' | 'guetNonCommande' }
+  | { motif: 'hommesManquants'; hommes: number }
   | { motif: 'compagnieDUnSiege'; compagnie: NomDeDonnee; siege: NomDeDonnee }
   | { motif: 'allureRefusee'; heures: number; max: number }
   | { motif: 'ordresAttendus' | 'siegeDistant'; sieges: readonly NomDeDonnee[] }

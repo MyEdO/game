@@ -9,25 +9,28 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ouvrirLeLancement, rouvrirLaSauvegarde, type PartieAuGroupe } from '../hote/partie';
 import { auSiege } from '../hote/geste.testkit';
+import { choisirSansJoueur, jouerLesGestesAttendus } from '../hote/rencontre';
+import { affaireEnAttente } from '../hote/tour';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from '../hote/catalogue';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { GUILDE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
+import { regionDeTest } from '../engine/lieuDeTest.testkit';
 import { tenantDe } from '../engine/factions';
 import { poserLObservateurDesJets } from '../engine/tests';
-import { nombreDHommes } from '../engine/effectifs';
+import { nombreDHommes, presenceDuGuet, type PosteDuLieu } from '../engine/effectifs';
 import { tableTotale } from '../lib/tableTotale';
 import type { EffectifDuLieu } from '../data/schemas/grammaire/effectif';
 import { currentSeason } from '../engine/travelStages';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { lancementDuProjet } from './lancementDeScenario';
 import { emptyNarratif } from './monde/campaignNarratif';
-import { lireSave, snapshotSave } from './persistance/save';
+import { lireSave, refusDeSauvegarde, snapshotSave } from './persistance/save';
 import { draineCascade } from './cascade.testkit';
-import { effectifDeLaCompagnie, membresDebout } from './compagnies';
+import { compagnieParId, effectifDeLaCompagnie, membresDebout } from './compagnies';
 import { heros } from './herosDeRencontre.testkit';
-import { gardeDuLieu } from './garde';
+import { gardeDuLieu, refusDAffecter, type Affectation } from './garde';
 import { buildScene } from './mapSpec';
-import type { WorldMap } from './worldMap';
+import type { MapPlace, WorldMap } from './worldMap';
 import type { FaitDuTour } from '../engine/journal';
 import {
   A,
@@ -50,6 +53,7 @@ import {
 
 const SOLDAT = 'soldat' as NonNullable<EffectifDuLieu['garnison']>[number]['id'];
 const RESUMEES = jeu({ ...REGLAGE, rencontres: 'resumees' });
+const VILLE = regionDeTest('ville-gardee');
 const ENCEINTE = 'scene-enceinte';
 type JeuDuBanc = ReturnType<typeof jeu>;
 
@@ -62,16 +66,23 @@ afterAll(() => remplacerLaBibliotheque(bibliotheque));
 
 const garnison = (nombre: number): EffectifDuLieu => ({ garnison: [{ id: SOLDAT, nombre }] });
 
-/** La partie du tour où chaque lieu de `effectifs` compte ses hommes, `enceintes` ceux qui sont clos, le groupe `party` en A. */
-function partie(effectifs: Partial<Record<string, EffectifDuLieu>>, jeuOuvert: JeuDuBanc = RESUMEES, party: Parameters<typeof lancementDuProjet>[1] = [], enceintes: readonly string[] = [], tenants: Partial<Record<string, string>> = {}): PartieAuGroupe {
+type Guet = Pick<MapPlace, 'guet' | 'presenceDuGuet'>;
+const guet = (nombre: number, reste: EffectifDuLieu = {}): EffectifDuLieu => ({ ...reste, guet: [{ id: SOLDAT, nombre }] });
+/** Un Guet au complet de `complet` hommes, à une présence d'auteur nulle, sous la faction `faction`, sinon celle du tenant. */
+const veille = (complet: number, faction?: string): Guet => ({ presenceDuGuet: 0, guet: { complet, ...(faction ? { faction: { id: faction as never } } : {}) } });
+
+/** La partie du tour où chaque lieu de `effectifs` compte ses hommes, `enceintes` ceux qui sont clos, `guets` ceux qui comptent
+ *  un Guet, d'une même ville, le groupe `party` en A. */
+function partie(effectifs: Partial<Record<string, EffectifDuLieu>>, jeuOuvert: JeuDuBanc = RESUMEES, party: Parameters<typeof lancementDuProjet>[1] = [], enceintes: readonly string[] = [], tenants: Partial<Record<string, string>> = {}, guets: Partial<Record<string, Guet>> = {}): PartieAuGroupe {
   const scenes = [...[...LIEUX, 'route'].map((l) => sceneDu(l)), buildScene({
     id: ENCEINTE, label: 'Enceinte', size: [8, 8], terrain: 'herbe', heroStart: [1, 1], ambientLight: 'jour', entryPoints: { adverse: [6, 6] },
     encounters: (['groupe', 'ennemis'] as const).map((siege) => ({ id: `assaut-${siege}`, siege, adversaire: { id: 'adverse' } })),
   })];
   const c = carte();
-  const worldMap: WorldMap = { ...c, places: c.places.map((p) => ({
+  const worldMap: WorldMap = { ...c, regions: [{ id: VILLE, label: 'Ville', plan: { pos: { x: 0, y: 50 } } }], places: c.places.map((p) => ({
     ...p,
     ...(effectifs[p.id] ? { effectif: effectifs[p.id] } : {}),
+    ...(guets[p.id] ? { ...guets[p.id], region: { id: VILLE } } : {}),
     ...(tenants[p.id] ? { tenant: { faction: { id: tenants[p.id] as never } } } : {}),
     ...(enceintes.includes(p.id) ? { assaut: { id: ENCEINTE as never } } : {}),
   })) };
@@ -86,7 +97,7 @@ function tour(o: PartieAuGroupe, ...tiennent: string[]): void {
 }
 
 const noms = (n: number, prefixe: string) => Array.from({ length: n }, (_, i) => `${prefixe}${i}`);
-const auLieu = (o: PartieAuGroupe, lieu: string) => nombreDHommes(o.partie.etat().worldMap!.places.find((p) => p.id === lieu)?.effectif);
+const auLieu = (o: PartieAuGroupe, lieu: string, poste?: PosteDuLieu) => nombreDHommes(o.partie.etat().worldMap!.places.find((p) => p.id === lieu)?.effectif, poste);
 const tenantEn = (o: PartieAuGroupe, lieu: string) => tenantDe(o.partie.etat(), { lieu: lieu as never });
 const gardes = (o: PartieAuGroupe) => o.partie.etat().compagnies.filter((c) => c.garde);
 /** Les faits de genre `genre` de l'archive du tour, que la fenêtre du journal ne tronque pas. */
@@ -191,7 +202,7 @@ describe('la garde d’un lieu (MyEdO/game#7672)', () => {
     }
   });
 
-  it('contre un joueur, une grande garde se résout en Puissance ; ses héros vaincus vivent', () => {
+  it('contre un joueur sans armée, une grande garde se résout en Puissance ; ses héros vaincus vivent', () => {
     const o = partie({ [A]: garnison(200) }, RESUMEES, [heros('meneur', 40, [])]);
     try {
       const groupe = o.partie.etat().compagnieDuGroupe;
@@ -202,6 +213,50 @@ describe('la garde d’un lieu (MyEdO/game#7672)', () => {
       expect(o.partie.etat().tourDeCampagne!.rencontres).toEqual([]);
       expect(effectifDeLaCompagnie(o.partie.etat(), groupe).map((h) => !!h.dead)).toEqual([false]);
       expect(tenantEn(o, A)).toEqual({ faction: { id: GUILDE } });
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('avec une armée, le groupe joue sa bataille : ses Scènes contre la troupe adverse, puis l’issue, les pertes et le tour', () => {
+    const posee = partie({ [A]: garnison(20) }, RESUMEES, [heros('meneur', 40, []), heros('second', 40, [])]);
+    const groupe = posee.partie.etat().compagnieDuGroupe;
+    const l = poserSous(posee, 'Ligue', noms(14, 'l'), A, LIGUE, undefined);
+    jouerLesOps(posee, { op: 'changerDeFaction', compagnie: { id: groupe }, faction: { id: LIGUE } } as never);
+    const save = snapshotSave(posee.partie.etat(), '2026-12-23T00:00:00.000Z');
+    posee.partie.fermer();
+    const o = rouvrirLaSauvegarde(save, RESUMEES, () => {}, 0, { cadence: 'auto', desFixes: false });
+    try {
+      const s = () => o.partie.etat();
+      const recus = [auSiege(o, 'ouvrirLeLieu')];
+      const scene = s().scene!.id;
+      for (const id of [groupe, l]) recus.push(auSiege(o, 'ordonner', [id, { verbe: 'tenir' }]));
+      recus.push(auSiege(o, 'resoudreLeTour'));
+      const ouverte = jouerLesGestesAttendus(o, recus, {}, () => null);
+      expect(ouverte, 'la bataille tient la main').toEqual({ fenetre: 'batailleDeMasse' });
+      expect([s().tourDeCampagne!.rencontres.length, affaireEnAttente(s()), refusDeSauvegarde(s(), 0)]).toEqual([1, undefined, 'combat']);
+      const quitter = auSiege(o, 'fenetreFermer', ['batailleDeMasse']);
+      expect(s().massBattle, 'elle ne se quitte qu’à son issue').not.toBeNull();
+      expect(s().scene!.encounters.map((e) => [e.id, e.members?.length]), 'autant de soldats que de héros').toEqual([[expect.any(String), 2]]);
+      const [melee] = s().massBattle!.situation.filter((id) => s().massBattle!.sceneEncounters![id as never]);
+      const vus: (readonly unknown[])[] = [];
+      jouerLesGestesAttendus(o, [quitter], {
+        choisir: (f, e) => {
+          const mb = e.massBattle;
+          if (f.cle !== 'batailleDeMasse' || mb!.phase === 'over' || mb!.resolvedScenes.length) return choisirSansJoueur(f, e);
+          return { type: 'fenetreChoisir', args: ['batailleDeMasse', 'scene', melee] } as never;
+        },
+      }, (e) => {
+        if (e.battle) vus[0] = e.battle.combatants.map((c) => c.kind).sort();
+        if (e.massBattle?.resolvedScenes.length) vus[1] = [...e.massBattle.resolvedScenes, e.scene!.id === scene];
+        return null;
+      });
+      expect(vus, 'le groupe s’y est battu contre la troupe, puis la bataille a repris').toEqual([['ennemi', 'ennemi', 'heros', 'heros'], [melee, false]]);
+      expect([s().massBattle, s().scene!.id, s().screen, s().tourDeCampagne!.rencontres], 'le tour a repris, le groupe à sa scène').toEqual([null, scene, 'campaign', []]);
+      expect(faits(o, 'issue')).toHaveLength(1);
+      const perdus = faits(o, 'pertes').reduce((n, f) => n + f.hommes, 0);
+      expect(perdus, 'la bataille a coûté des hommes').toBeGreaterThan(0);
+      expect(auLieu(o, A) + o.partie.etat().compagnies.filter((c) => c.id === l).flatMap((c) => c.reserve).filter((m) => !m.heros.dead).length, 'et eux seuls').toBe(20 + 14 - perdus);
     } finally {
       o.partie.fermer();
     }
@@ -234,6 +289,79 @@ describe('la garde d’un lieu (MyEdO/game#7672)', () => {
       } finally {
         o.partie.fermer();
       }
+    }
+  });
+
+  it('une compagnie rejoint les hommes de son lieu : elle s’y dissout, et ils sont autant de plus ; ailleurs que chez les siens, l’ordre est refusé', () => {
+    const o = partie({ [A]: garnison(10) });
+    try {
+      const [g, l] = [poserSous(o, 'Guilde', noms(3, 'g'), A, GUILDE, undefined), poserSous(o, 'Ligue', noms(2, 'l'), E, LIGUE, undefined)];
+      ordonnerAuSiege(o, l, { verbe: 'rejoindre' });
+      expect(o.partie.etat().tourDeCampagne?.ordres[l]).toBeUndefined();
+      expect(ordonnerAuSiege(o, g, { verbe: 'rejoindre' }).issue).toBe('appliquee');
+      tour(o, l);
+      expect(o.partie.etat().compagnies.map((c) => c.id)).not.toContain(g);
+      expect(auLieu(o, A, 'garnison')).toBe(13);
+      expect(faits(o, 'garnison-rejointe')).toMatchObject([{ compagnie: { id: g }, lieu: { id: A }, hommes: 3 }]);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('une levée mobilise sa troupe en nombre, sans prendre plus de la moitié de la garnison, qui la retrouve quand elle rejoint le lieu', () => {
+    for (const [garnisonDe, troupe, prise] of [[100, 30, 30], [21, 30, 10]] as const) {
+      const levees = { [GUILDE]: { profil: 'regiment', label: 'Levée', rythme: { semaines: 1 }, plafond: 1 } };
+      const regiment = { ...CONQUERANTS, ordres: { ...CONQUERANTS.ordres!, buts: { conquerir: 1 } }, troupe };
+      const o = partie({ [A]: garnison(garnisonDe) }, { ...jeu({ ...REGLAGE, duree: 7 * MINUTES_PER_DAY, rencontres: 'resumees', levees: levees as never }), profilsDeCompagnie: { regiment } } as never);
+      try {
+        for (let i = 0; i < 3 && !faits(o, 'levee').length; i++) tour(o);
+        const { compagnies } = o.partie.etat();
+        expect(compagnies.reduce((n, c) => n + nombreDHommes(c.effectif), 0), `troupe sur ${garnisonDe}`).toBe(prise);
+        expect(auLieu(o, A)).toBe(garnisonDe - prise - 1);
+      } finally {
+        o.partie.fermer();
+      }
+    }
+  });
+
+  it('le tenant affecte ses hommes d’un poste et d’un quartier à l’autre ; la présence du Guet les suit', () => {
+    const o = partie({ [A]: guet(4, garnison(10)), [B]: guet(4, { milice: [{ id: SOLDAT, nombre: 6 }] }), [D]: garnison(5) }, RESUMEES, [heros('meneur', 40, [])], [], {}, { [A]: veille(4), [B]: veille(4) });
+    try {
+      const groupe = o.partie.etat().compagnieDuGroupe;
+      const presence = (lieu: string) => presenceDuGuet(o.partie.etat().worldMap!.places.find((p) => p.id === lieu));
+      const affecter = (nombre: number, de: Affectation['de'], vers: Affectation['vers']) =>
+        o.partie.envoyer({ type: 'affecterDesHommes', args: [groupe, { profil: SOLDAT, nombre, de, vers }], siege: o.partie.etat().net.mySeat } as never);
+      const refus = (nombre: number, de: Affectation['de'], vers: Affectation['vers']) => refusDAffecter(o.partie.etat(), groupe, { profil: SOLDAT, nombre, de, vers })?.motif;
+      const [enA, enB] = [A, B] as Affectation['de']['lieu'][];
+      jouerLesOps(o, { op: 'deplacerCompagnie', compagnie: { id: groupe }, vers: { lieu: { id: A } } } as never);
+      expect(refus(1, { lieu: enA, poste: 'garnison' }, { lieu: enA, poste: 'guet' }), 'il n’en est pas le tenant').toBe('lieuNonCommande');
+      jouerLesOps(o, ...[A, B, D].map((l) => ({ op: 'changerDeTenant', lieu: { lieu: { id: l } }, tenant: { compagnie: { id: groupe } } }) as never));
+
+      affecter(2, { lieu: enA, poste: 'garnison' }, { lieu: enB, poste: 'guet' });
+      affecter(1, { lieu: enA, poste: 'guet' }, { poste: 'garnison' });
+      expect([auLieu(o, A, 'garnison'), auLieu(o, A, 'guet'), auLieu(o, B, 'guet'), nombreDHommes(compagnieParId(o.partie.etat(), groupe)!.effectif)]).toEqual([8, 3, 6, 1]);
+      expect([presence(A), presence(B)]).toEqual([-1, 1]);
+
+      expect(refus(9, { lieu: enA, poste: 'garnison' }, { poste: 'garnison' })).toBe('hommesManquants');
+      expect(refus(0, { lieu: enA, poste: 'garnison' }, { poste: 'garnison' })).toBe('affectationVide');
+      expect(refus(1, { lieu: enB, poste: 'milice' }, { poste: 'garnison' }), 'la milice reste chez elle').toBe('miliceAuLieu');
+      expect(refus(1, { lieu: D as typeof enA, poste: 'garnison' }, { poste: 'garnison' }), 'hors de la ville').toBe('lieuNonCommande');
+      expect(auLieu(o, A) + auLieu(o, B) + 1, 'nul homme ne naît ni ne se perd').toBe(10 + 4 + 4 + 6);
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('sans délit, un poste du Guet trop fourni complète le moins fourni de sa ville, un homme par tour, sans descendre sous son complet', () => {
+    const o = partie({ [A]: guet(6), [B]: guet(1), [D]: guet(9) }, RESUMEES, [], [], {}, { [A]: veille(4), [B]: veille(4), [D]: veille(9, LIGUE) });
+    try {
+      const releve = () => [A, B, D].map((l) => auLieu(o, l, 'guet'));
+      tour(o);
+      expect(releve()).toEqual([5, 2, 9]);
+      for (let i = 0; i < 3; i++) tour(o);
+      expect(releve(), 'celui d’une autre faction ne se mêle pas au leur').toEqual([4, 3, 9]);
+    } finally {
+      o.partie.fermer();
     }
   });
 });

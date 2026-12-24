@@ -2818,6 +2818,7 @@
       "page": 143
     },
     "sceneKind": "combat",
+    "contreLaTroupe": true,
     "rounds": 2,
     "descRef": {
       "book": "archives-de-l-empire-2",
@@ -2866,6 +2867,7 @@
       "page": 155
     },
     "sceneKind": "combat",
+    "contreLaTroupe": true,
     "rounds": 3,
     "descRef": {
       "book": "archives-de-l-empire-2",
@@ -3057,6 +3059,7 @@
       "page": 173
     },
     "sceneKind": "combat",
+    "contreLaTroupe": true,
     "rounds": 3,
     "descRef": {
       "book": "archives-de-l-empire-2",
@@ -3308,6 +3311,7 @@
       "page": 137
     },
     "sceneKind": "combat",
+    "contreLaTroupe": true,
     "rounds": 2,
     "descRef": {
       "book": "archives-de-l-empire-2",
