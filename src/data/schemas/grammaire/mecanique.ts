@@ -2486,8 +2486,8 @@ const DECLARATIONS_D_OPS = {
   charDamage: nommerChamps(z.strictObject({ op: z.literal('charDamage'), characteristic: charKeySchema, amount: formulaSchema }), { op: { label: "opération"  }, characteristic: { label: "caractéristique" }, amount: { label: "quantité" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }),
   /** Les Caractéristiques de base `characteristics` du porteur prennent la valeur de celles de l'auteur de l'effet. LSS 55 l.59 */
   copierCaracteristique: nommerChamps(z.strictObject({ op: z.literal('copierCaracteristique'), caracteristiques: listeSansCle(z.array(charKeySchema).min(1)) }), { op: { label: "opération" }, caracteristiques: { label: "caractéristiques" } }),
-  /** `testDAgir` — à l'ouverture de son tour, le porteur joue l'un des `tests` au choix ; `echec` : ce qu'il y perd. LDB 71
-   *  l.35 ; VDM 08 l.328, l.344 */
+  /** `testDAgir` — à l'ouverture de son tour, le porteur joue l'un des `tests` au choix ; `echec` : ce qu'il y perd.
+   *  LDB 71 l.35 ; VDM 08 l.328, l.344 */
   testDAgir: nommerChamps(z.strictObject({
     op: z.literal('testDAgir'),
     tests: listeSansCle(z.array(nommerChamps(z.strictObject({ ...sujetDuJetSchema.shape, difficulty: difficultySchema }).superRefine((v, ctx) => {
