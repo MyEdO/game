@@ -20,7 +20,7 @@ import { expositionDeLaNuit, modificateursDeVisibiliteDuTir } from './combatFlow
 import { activeDayWeather, meteoDuLieu } from './meteoDuLieu';
 import { visibilityDRPenalty } from '../engine/seaWeather';
 import { tableSpec, tableStepDef } from './cascade';
-import { draineCascade, type PoseDe } from './cascade.testkit';
+import { draineCascade, draineEtapes, type PoseDe } from './cascade.testkit';
 import { creditBourse } from './bourseFlow';
 import { sceneLieu } from './restFlow';
 import { reposEnVue } from './reposEnVue';
@@ -106,10 +106,10 @@ function neutraliseLaRoute(): void {
 }
 
 /** Les `kind` des étapes de la NUIT de halte, couchage dehors et sans repas. */
-function etapesDeLaNuit(): string[] {
+function etapesDeLaNuit(): (string | undefined)[][] {
   get().fenetreChoisir('repos', 'couchage', 'dehors', 'h'); get().fenetreChoisir('repos', 'pitance', 'rien', 'h');
   get().fenetreValider('repos');
-  return get().pendingCascade?.participants.map((s) => s.kind) ?? [];
+  return get().pendingCascade?.participants.map((s) => [s.kind, s.participants?.[0].difficulty]) ?? [];
 }
 
 beforeEach(() => { seedBattleRng(1); resetDesFixes(); resetCadence(); });
@@ -144,7 +144,7 @@ describe('#2533 (1) — halte de voyage : le lieu de la ROUTE, la météo du JOU
     draineCascade(get);
     expect(get().pendingRest?.travelHalt).toBe(true);
     expect(expositionDeLaNuit(get).severite).toBe('extreme');
-    expect(etapesDeLaNuit(), 'abri de fortune sous l’averse du jour').toContain('abri-de-fortune');
+    expect(etapesDeLaNuit(), 'le camp sous l’averse du jour (LDB 09 l.554)').toContainEqual(['campement', 'difficile']);
   });
 
   it('test opposé, Étapes allumées : beau temps posé sur la route, blizzard sur la scène de départ — aucune Exposition', () => {
@@ -155,7 +155,7 @@ describe('#2533 (1) — halte de voyage : le lieu de la ROUTE, la météo du JOU
     poseMeteo('beau');
     draineCascade(get);
     expect(expositionDeLaNuit(get).severite).toBe('clement');
-    expect(etapesDeLaNuit()).not.toContain('abri-de-fortune');
+    expect(etapesDeLaNuit()).toContainEqual(['campement', 'accessible']);
   });
 
   it('Étapes éteintes (défaut) : la route n’a pas de météo, la nuit lit la scène de départ (#2533 c.6071899887)', () => {
@@ -339,9 +339,8 @@ describe('#2533 — Plein air réussi dispense la nuit de son Exposition (EDOC 0
     expect(get().travelPlan!.log![0].pleinAir).toBe(true);
     expect(expositionDeLaNuit(get).severite).toBe('clement');
     expect(reposEnVue(get())!.temps, 'le repos en vue dit le Plein air qui dispense la nuit').toEqual({ severite: 'clement', pleinAir: true, abrite: false });
-    const nuit = etapesDeLaNuit();
-    expect(nuit).not.toContain('abri-de-fortune');
-    expect(nuit).not.toContain('exposition-nocturne');
+    expect(etapesDeLaNuit(), 'le camp garde la Difficulté de l’averse (LDB 09 l.554)').toContainEqual(['campement', 'difficile']);
+    expect(draineEtapes(get, 60, () => 100).map((e) => e.kind)).not.toContain('exposition-nocturne');
   });
 
   it('test opposé, échec : les deux Expositions se jouent (LDB 18 l.328, EDOC 08 l.90)', () => {
@@ -350,7 +349,8 @@ describe('#2533 — Plein air réussi dispense la nuit de son Exposition (EDOC 0
     expect(get().travelPlan!.log![0].pleinAir).toBeUndefined();
     expect(expositionDeLaNuit(get).severite).toBe('extreme');
     expect(reposEnVue(get())!.temps, 'le repos en vue dit le temps de chien').toEqual({ severite: 'extreme', pleinAir: false, abrite: false });
-    expect(etapesDeLaNuit()).toContain('abri-de-fortune');
+    expect(etapesDeLaNuit()).toContainEqual(['campement', 'difficile']);
+    expect(draineEtapes(get, 60, () => 100).map((e) => e.kind)).toContain('exposition-nocturne');
   });
 });
 

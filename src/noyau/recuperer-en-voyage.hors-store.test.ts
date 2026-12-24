@@ -126,7 +126,7 @@ describe('Récupérer rend le Bonus d’Endurance d’une journée de repos (EDO
     const nuits = [marche, 1].map((de) => {
       const avant = hero().wounds.current;
       get().fenetreValider('repos');
-      const jets = derouler(100, { 'marche-forcee': de });
+      const jets = derouler(100, { 'marche-forcee': de, campement: 1 });
       expect(jets.map((e) => e.kind)).toEqual(expect.arrayContaining(['marche-forcee', 'recuperation']));
       return hero().wounds.current - avant;
     });

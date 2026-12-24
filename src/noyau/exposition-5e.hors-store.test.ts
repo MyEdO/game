@@ -79,7 +79,8 @@ describe('Exposition et privations au cœur 5e', () => {
     get().fenetreValider('repos');
     expect(get().gameTime).toBe(22 * 60);
     const etapes = draineEtapes(get, 60, () => de);
-    expect(etapes.filter((e) => e.kind === 'abri-de-fortune')).toHaveLength(1);
+    expect(etapes.filter((e) => e.kind.startsWith('campement')).map((e) => [e.kind, e.participants!.map((r) => r.id)]), 'le Test du camp avant l’aube, la Résistance de son échec après elle')
+      .toEqual(de === 1 ? [['campement', ['a']]] : [['campement', ['a']], ['campement-resistance', ['a']]]);
     expect(!!get().party.find((c) => c.id === h.id)?.dead).toBe(de === 100);
     expect(get().gameTime).toBeGreaterThan(22 * 60);
   });

@@ -884,6 +884,7 @@ describe('Montures & attelages (EDOC 7, règle optionnelle voyage-allures)', () 
       draineCascade(banc.getState);
       // La bascule à pied se joue en tête de la journée suivante (#4804).
       if (banc.getState().pendingRest) banc.getState().fenetreValider('repos');
+      draineCascade(banc.getState); // LDB 09 l.554
       const st = banc.getState();
       if (st.journal.some((l) => l.sorte === 'geste' && l.geste.verbe === 'continuerAPied')) {
         degraded = true;

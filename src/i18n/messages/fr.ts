@@ -4273,7 +4273,6 @@ export const fr = {
   'step.marcheForcee': 'Marche forcée',
   'step.contagion': 'Contagion',
   'step.risqueDeContagion': 'Risque d’exposition ({pourcent} %)',
-  'step.abriDeFortune': 'Abri de fortune',
   'step.campement': 'Camp',
   'step.campementResistance': 'Nuit sans abri',
   'step.animalNeglige': 'Bête négligée',

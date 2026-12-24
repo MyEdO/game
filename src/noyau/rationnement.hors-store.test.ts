@@ -20,7 +20,7 @@ function apresUnJour(rationne: boolean, preparer: (banc: Banc) => void = () => {
   clore(banc);
   preparer(banc);
   banc.setState({ lastUpkeepDay: dayIndex(banc.getState().gameTime) - 1, lastNightDay: -1, pendingCascade: null });
-  runDailyUpkeep(banc.getState, banc.setState, { onDeferTest: () => {}, onContagion: () => {} });
+  runDailyUpkeep(banc.getState, banc.setState, { onDeferTest: () => {}, onContagion: () => {}, onCamp: () => {} });
   return banc;
 }
 /** Faim et soif installées de chaque membre du groupe. */

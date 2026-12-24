@@ -68,7 +68,7 @@ const passerLesJours = (party: Combatant[], from: number, to: number) => {
   atDays(party, from, from);
   get().avancerLHorloge((to - from) * MINUTES_PER_DAY);
   tomberLesDes(get);
-  runDailyUpkeep(banc.getState, banc.setState, { onDeferTest: () => {}, onContagion: () => {} });
+  runDailyUpkeep(banc.getState, banc.setState, { onDeferTest: () => {}, onContagion: () => {}, onCamp: () => {} });
   return get().journal.filter((e) => opPoseeDe(e)?.op === 'grantTrait');
 };
 
@@ -117,7 +117,7 @@ describe('effet quotidien (`onHorloge`) — une émission PAR JOUR franchi (ratt
     atDays([h], 3, 3);
     get().avancerLHorloge(60);
 
-    expect(runDailyUpkeep(get, set, { onDeferTest: () => {}, onContagion: () => {} })).toEqual([]);
+    expect(runDailyUpkeep(get, set, { onDeferTest: () => {}, onContagion: () => {}, onCamp: () => {} })).toEqual([]);
     expect(get().journal.some((e) => opPoseeDe(e)?.op === 'grantTrait')).toBe(false);
   });
 });
@@ -164,7 +164,7 @@ describe('onWake — le RÉVEIL n’est pas le franchissement de jour', () => {
   it('24 h franchies SANS nuit jouée → aucun État Exténué du réveil (Désespoir, VDM 09 l.280)', () => {
     atDays([desespere(), hero('Témoin', 2)], 0, 1, 0); // lastNightDay = 0 : la nuit du jour 1 n'a pas été jouée
 
-    runDailyUpkeep(get, set, { onDeferTest: () => {}, onContagion: () => {} });
+    runDailyUpkeep(get, set, { onDeferTest: () => {}, onContagion: () => {}, onCamp: () => {} });
 
     expect(ecart()).toBe(0);
   });
@@ -172,7 +172,7 @@ describe('onWake — le RÉVEIL n’est pas le franchissement de jour', () => {
   it('nuit JOUÉE le jour franchi (`lastNightDay`) → l’État Exténué du réveil est posé', () => {
     atDays([desespere(), hero('Témoin', 2)], 0, 1, 1); // restFlow a posé lastNightDay = 1 avant l'entretien
 
-    runDailyUpkeep(get, set, { onDeferTest: () => {}, onContagion: () => {} });
+    runDailyUpkeep(get, set, { onDeferTest: () => {}, onContagion: () => {}, onCamp: () => {} });
 
     expect(ecart()).toBe(1);
   });
@@ -206,7 +206,7 @@ describe('BORNE du Trait accordé — la semaine du Désespoir (VDM 09 l.280) vi
     for (let d = 1; d <= 30; d++) {
       const avant = ecart();
       set({ lastUpkeepDay: d - 1, lastNightDay: d, gameTime: d * 24 * 60 + 8 * 60 });
-      runDailyUpkeep(get, set, { onDeferTest: () => {}, onContagion: () => {} });
+      runDailyUpkeep(get, set, { onDeferTest: () => {}, onContagion: () => {}, onCamp: () => {} });
       if (ecart() > avant) matins++;
     }
 
