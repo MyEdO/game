@@ -3,7 +3,7 @@
  * groupe, aux zones que le gabarit `commerce` du kit dessine, à la page de leurs services. Ce que le joueur y prépare est tenu par
  * sa page (`TenueAuCommerce`) et jugé par le noyau (`lieuTenuEnVue`). Lecteur PUR.
  */
-import { catalogueDu, formatDice, formatMoney, humanizeRefus, lieuTenuEnVue, type Catalogue, type IconId, type Jeu } from '../noyau/index';
+import { catalogueDu, formatDice, formatEffetSigne, formatMoney, humanizeRefus, lieuTenuEnVue, type Catalogue, type IconId, type Jeu } from '../noyau/index';
 import { avecSigne } from '../lib/avecSigne';
 import { enTete, listeEt, pluriel, t } from '../i18n';
 import { avecIcone, curseur, page, PREPARER, type TenueAuCommerce } from './commerce';
@@ -15,7 +15,6 @@ type Partie = Jeu & { readonly catalogue?: Catalogue };
 type Lieu = NonNullable<ReturnType<typeof lieuTenuEnVue>>;
 type Poste = Lieu['postes'][number];
 type Fermable = Lieu['indemniser'];
-type Effet = Lieu['humeurs'][number]['facteurs'][number]['effet'];
 type Service = Pick<Entite, 'elements' | 'page'>;
 
 /** Les services du lieu à tenir, leur dessin. */
@@ -29,7 +28,6 @@ export const quitteLeLieuTenu = (jeu: object): boolean => 'type' in jeu && jeu.t
 
 const nombre = (n: number) => n.toLocaleString('fr');
 const compte = (cle: 'hommes' | 'jours' | 'compte' | 'aFaire', n: number) => t(`ecran.lieuTenu.${cle}`, { n: nombre(n), s: pluriel(n) });
-const effet = ({ sign, dice }: Effet) => `${sign < 0 ? '−' : '+'}${formatDice(dice)}`;
 /** Le nom d'une faction en tête d'une fiche, sans son article. */
 const sansArticle = (nom: string) => enTete(nom.replace(/^(?:L['’]|Les? |La )/u, ''));
 
@@ -159,7 +157,7 @@ function lesHabitants(lieu: Lieu, geste: Geste): Service {
       ...lieu.humeurs.map((h) => avecIcone(entite(`humeur/${h.id}`, t('ecran.lieuTenu.humeur'), [ligne('sous', h.palier ?? ''), jauge(h.id, h.nom, [h.score, h.max])]), SERVICES.habitants)), ...guet,
     ],
     page: page(lieu.nom, t('ecran.lieuTenu.service.habitants'), t('ecran.lieuTenu.cetteSemaine'), [
-      ...lieu.humeurs.flatMap((h): Element[] => [...h.facteurs.map((f) => puce(f.id, f.nom, effet(f.effet))), ...(h.indemnite ? [puce(h.indemnite.id, t('ecran.lieuTenu.siIndemnises'), effet(h.indemnite.effet))] : [])]),
+      ...lieu.humeurs.flatMap((h): Element[] => [...h.facteurs.map((f) => puce(f.id, f.nom, formatEffetSigne(f.effet))), ...(h.indemnite ? [puce(h.indemnite.id, t('ecran.lieuTenu.siIndemnises'), formatEffetSigne(h.indemnite.effet))] : [])]),
       ...seuils.map(dire),
       geste('indemniser', t('ecran.lieuTenu.indemniser', { prix: formatMoney(lieu.indemniser.prix) }), lieu.indemniser),
     ], premiere && t('ecran.lieuTenu.noteDesHabitants', { jauge: premiere.nom })),

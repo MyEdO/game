@@ -951,7 +951,7 @@ export { reglagesDesChoix, type CoutDeLaValeur } from './choixDeFenetre';
 export { CHAR_LABELS, montantAffiche } from '../engine/types';
 export { exposureFirstFailChars, SECOND_FAIL } from '../engine/exposure';
 export { findFallTable } from '../data/schemas/catalogue/shipCriticals';
-export { formatDice } from '../engine/dice';
+export { formatDice, formatEffetSigne } from '../engine/dice';
 export {
   facesDuDe,
   findTierEntry,
