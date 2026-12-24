@@ -52,7 +52,7 @@ import { canonEdge, emptyScene, porteAuteur, tileAt, wallOverlayOf } from './mon
 // (`sceneRoofDefaultsSchema`/`roofDefaultsSchema`) — deux littéraux ici la feraient diverger en
 // silence de la porte qui refuse une scène authorée.
 import { PENTE_TOIT_DEG } from '../data/schemas/grammaire/bati';
-import { LISTES_DU_TERRAIN, type ListeDuTerrain } from '../data/schemas/grammaire/terrain';
+import { LISTES_DU_TERRAIN } from '../data/schemas/grammaire/terrain';
 import { sceneSchema, type Terrain } from '../data/schemas/defs-scenes/scene';
 import { wallSegSchema } from '../data/schemas/grammaire/arete';
 import { rapportDeFautes, validerFormeVivante } from '../data/schemas/validate';
@@ -222,7 +222,7 @@ export interface CellRecipe {
   stair?: { to: string };
 }
 
-export interface MapSpec extends Pick<Scene, ListeDuTerrain> {
+export interface MapSpec {
   size: [number, number];
   id: string;
   label: string;
@@ -230,6 +230,11 @@ export interface MapSpec extends Pick<Scene, ListeDuTerrain> {
   ambiance?: Scene['ambiance'];
   weather?: Scene['weather'];
   visibilite?: Scene['visibilite'];
+  /** Le relief et les sols tracés, tels que la Scène les porte. */
+  courbesDeNiveau?: Scene['courbesDeNiveau'];
+  terrasses?: Scene['terrasses'];
+  montees?: Scene['montees'];
+  sols?: Scene['sols'];
   ambientLight?: string;
   metresPerTile?: number;
   /** Déplacement sans cases (`Scene.deplacement`). */
