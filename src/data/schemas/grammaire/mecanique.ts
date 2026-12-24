@@ -3569,6 +3569,7 @@ export const conditionAstreVisibleSchema = marquerProduit(nommerChamps(z.strictO
   kind: z.literal('astreVisible'),
   astre: ref(ouReserve(idDe('astre', undefined, { nue: true }), ARG_TEMPLATE)),
 }), { kind: { label: 'type' }, astre: { label: 'astre' } }, { typeNomme: 'ConditionAstreVisible' }), 'conditionDe', 'condition.astreVisible');
+export type ConditionAstreVisible = z.output<typeof conditionAstreVisibleSchema>;
 
 /** Condition réservée `respectDesExigences` : le porteur respecte les exigences du dieu depuis `jours` jours. ADE II 04 l.159 */
 export const conditionRespectDesExigencesSchema = marquerProduit(nommerChamps(z.strictObject({
