@@ -54,6 +54,27 @@ describe('la fenêtre de combat du kit', () => {
     expect(page.querySelector<HTMLElement>('#ordre [data-entite]')!.style.getPropertyValue('--lettres')).toBe('12');
   });
 
+  it('un emplacement libre se presse pour se garnir, une case pleine s’ouvre au clic droit ; ce qu’on y range se lit en groupes, l’occupant pressé (MyEdO/game#7778)', () => {
+    const plein = { ...geste, id: 'rapide/0', focus: false, detail: 'Fléchette', refus: 'l’Action est prise' };
+    const garnir = (n: number) => ({ suite: [], n }) as unknown as Bouton['jeu'];
+    const garniture = {
+      type: 'entite', id: 'rapide/1', nom: 'Emplacement 2', ton: 'neutre', elements: [
+        ligne('rapide/1/occupant', 'Sa fiche'), { ...geste, id: 'rapide/1/vider', libelle: 'Vider la case', jeu: garnir(0) },
+        choix('rapide/1/incantation', 'Lancer ce sort', [{ ...geste, id: 'a', libelle: 'Alerte', presse: true, jeu: garnir(1) }, { ...geste, id: 'b', libelle: 'Choc', detail: 'Déjà en 3', jeu: garnir(2) }]),
+      ],
+    } satisfies Entite;
+    const page = poser(tourDeCombat({ 'combat.actif': [{ type: 'entite', id: 'mira', nom: 'Mira', ton: 'neutre', elements: [] }], 'combat.rapides': [plein, ligne('rapide/1', 'Libre')] }, dessins, { garniture }));
+    expect([...page.querySelectorAll<HTMLElement>('#rapides [data-menu]')].map((c) => c.dataset.menu)).toEqual(['rapide/0', 'rapide/1']);
+    const libre = page.querySelector<HTMLButtonElement>('#rapides [data-a="garnir"]')!;
+    expect([libre.dataset.id, libre.disabled]).toEqual(['rapide/1', false]);
+    expect([...page.querySelectorAll('#liste .rub')].map((r) => r.textContent)).toEqual(['Emplacement 2', 'Lancer ce sort']);
+    expect(page.querySelector('#liste .glose')?.textContent).toBe('Sa fiche');
+    expect([...page.querySelectorAll('#liste [data-jeu]')].map((b) => [b.textContent, b.classList.contains('armee'), jeuDuClic(b)])).toEqual([
+      ['Vider la case', false, garnir(0)], ['Alerte', true, garnir(1)], ['Choc', false, garnir(2)],
+    ]);
+    expect(page.querySelector('#liste [data-a="garnir"]')?.getAttribute('data-id'), 'la croix le referme').toBe('rapide/1');
+  });
+
   it('la fin du tour armée par un premier geste le dit en bulle à son rond, et rien d’autre de l’avis', () => {
     const fin = { ...geste, id: 'fin-de-tour', libelle: 'Fin de tour', place: 'fin' as const };
     const avis = [ligne('raison', 'une fenêtre tient la main', 'alerte'), ligne('finDeTourArmee', 'Finir quand même ?', 'alerte')];

@@ -30,7 +30,7 @@ const tombe = (nom: string, de: Jet, gain: number, issue: string, tombee: number
     ],
     'fenetre.gestes': [
       ...boutonsDuJet(apresLeDe(r, { echec: de.ton === 'echec' }), 'corruption'),
-      ...(resistance === null ? [] : [bouton('jetResister@corruption', 'Résistance', { type: 'jetResister', args: ['corruption'] }, false, resistance ? null : 'Aucune Résistance disponible contre cette menace.')]),
+      ...(resistance === null ? [] : [bouton('jetDeciderLIssue@corruption', 'Réussir d’office', { type: 'jetDeciderLIssue', args: ['corruption', 'reussite'] }, false, resistance ? null : 'Rien ne permet de décider l’issue de ce Test.')]),
     ],
   }),
 });

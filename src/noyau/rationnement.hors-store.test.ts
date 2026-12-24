@@ -4,7 +4,7 @@
  * et désaltère tout le groupe sans rien prendre aux sacs. Lustria 88 l.62-68 ; LDB 18 l.337-342
  */
 import { describe, expect, it } from 'vitest';
-import { colon, colonieDeBanc, GRENIER, RATIONNEMENT } from './colonie-lustrienne.testkit';
+import { catalogueDeLaColonie, colon, colonieDeBanc, GRENIER, RATIONNEMENT } from './colonie-lustrienne.testkit';
 import { clore, pratiquer } from './interlude.testkit';
 import { runDailyUpkeep } from './upkeep';
 import { hasActiveFlag } from '../engine/activeFlags';
@@ -12,15 +12,16 @@ import { dayIndex } from '../engine/clock';
 import type { Banc } from './banc.testkit';
 import { applyOps } from '../engine/ops';
 
-/** Le banc de deux colons à l'eau rare, `rationne` : le premier a pratiqué le rationnement ; l'interlude clos, `preparer`
- *  joué, un jour d'entretien passé. */
+/** Le banc de deux colons, `rationne` : le premier a pratiqué le rationnement ; l'interlude clos, l'eau rare, `preparer`
+ *  joué, un jour d'entretien passé. Le repos de clôture est nourri (`argent-a-gaspiller`). */
 function apresUnJour(rationne: boolean, preparer: (banc: Banc) => void = () => {}): Banc {
-  const banc = colonieDeBanc({ sortes: [GRENIER], party: [colon('colon'), colon('compagnon')], regles: { 'penurie-d-eau': true }, interlude: true });
+  const banc = colonieDeBanc({ sortes: [GRENIER], party: [colon('colon'), colon('compagnon')], regles: { 'argent-a-gaspiller': true, 'penurie-d-eau': false }, interlude: true });
   if (rationne) pratiquer(banc.getState, 'colon', RATIONNEMENT);
   clore(banc);
+  banc.recomposer(catalogueDeLaColonie({ 'penurie-d-eau': true }));
   preparer(banc);
   banc.setState({ lastUpkeepDay: dayIndex(banc.getState().gameTime) - 1, lastNightDay: -1, pendingCascade: null });
-  runDailyUpkeep(banc.getState, banc.setState, { onDeferTest: () => {}, onContagion: () => {} });
+  runDailyUpkeep(banc.getState, banc.setState, { onDeferTest: () => {}, onContagion: () => {}, onCamp: () => {} });
   return banc;
 }
 /** Faim et soif installées de chaque membre du groupe. */

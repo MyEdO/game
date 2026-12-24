@@ -100,6 +100,7 @@ describe('#340 / #2533 — budget d’heures PAR JOUR CALENDAIRE (LDB 51 l.195)'
 
     // Trajet 2 : cumul 8 h > 6 h → marche forcée TESTÉE, marquée pour le jour.
     get().partirEnVoyage('r1', 'pied', { hoursPerDay: forcee });
+    expect(draineCascade(get)).toEqual(['marche-forcee']);
     expect(get().travelDayHours.foot).toBeCloseTo(8, 1);
     expect(get().travelDayHours.marched).toBe(true);
 
@@ -115,11 +116,13 @@ describe('#340 / #2533 — budget d’heures PAR JOUR CALENDAIRE (LDB 51 l.195)'
     const forcee = maxHoursPerDay(get().worldMap);
     get().partirEnVoyage('r1', 'pied', { hoursPerDay: forcee }); // 4 h
     get().partirEnVoyage('r1', 'pied', { hoursPerDay: forcee }); // cumul 8 h, même jour
+    draineCascade(get);
     expect(get().travelDayHours.foot).toBeCloseTo(8, 1);
     const day0 = get().travelDayHours.day;
 
     // Une nuit jouée fait passer au jour suivant → l'accumulateur repart de zéro au prochain trajet.
     get().reposerLeGroupe(1);
+    draineCascade(get);
     get().partirEnVoyage('r1', 'pied');
     expect(get().travelDayHours.day).toBe(dayIndex(get().gameTime));
     expect(get().travelDayHours.day).not.toBe(day0);
@@ -209,7 +212,7 @@ it('en 5e le voyage à pied attend le jet de minuit avant les trois heures resta
 });
 
 // CRB 042 l.53-55, CRB 038 l.13. La perte de sang précède la récupération.
-it('en route, un effet programmé puis deux Rounds rendent la main avant le seul entretien de minuit', () => {
+it('en route, deux Rounds puis un effet programmé rendent la main avant le seul entretien de minuit', () => {
   const catalogue = composer(livreDe(get().catalogue), { coeur: '5e', regles: {
     'maladie-mode': 'off', 'voyage-heure-de-depart': false, 'combat-mort-subite': 'off',
   } });
@@ -224,9 +227,9 @@ it('en route, un effet programmé puis deux Rounds rendent la main avant le seul
   applyEffects(get, banc.setState, [{ type: 'delayedEffect', afterMinutes: 60,
     flow: { kind: 'test', test: { characteristic: 'endurance' }, reussite: suite, echec: suite } }]);
   get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
-  expect(get().gameTime).toBe(MINUTES_PER_DAY);
+  expect(get().gameTime).toBe(23 * 60);
   expect(get().lastUpkeepDay).toBe(0);
-  expect(get().party[0].wounds.current).toBe(1);
+  expect(get().party[0].wounds.current).toBe(0);
   const reprendre = () => banc.setState(structuredClone({
     pendingCascade: get().pendingCascade, suspendedCascades: get().suspendedCascades, travelPlan: get().travelPlan,
   }));
@@ -237,18 +240,19 @@ it('en route, un effet programmé puis deux Rounds rendent la main avant le seul
     for (let i = 0; i < 30 && get().pendingCascade; i++) {
       const p = get().pendingCascade!;
       if (p.participants[p.cursor]?.kind === 'hemorragieInconscient') {
-        expect(get().flags['arrivee-a-minuit']).toBe(true);
+        expect(get().flags['arrivee-a-minuit']).toBeUndefined();
         expect(get().lastUpkeepDay).toBe(0);
         expect(get().party[0].wounds.current).toBe(0);
         reprendre();
         pertes++;
       }
-      jets.push(...draineCascade(get, 1, () => pertes === 1 ? 10 : 95));
+      jets.push(...draineCascade(get, 1, ({ de }) => (de ? undefined : pertes === 1 ? 10 : 95)));
     }
   });
   expect(jets.filter((k) => ['jetDeTestDeScene', 'hemorragieInconscient', 'recuperation'].includes(k)))
-    .toEqual(['jetDeTestDeScene', 'hemorragieInconscient', 'hemorragieInconscient', 'recuperation']);
+    .toEqual(['hemorragieInconscient', 'hemorragieInconscient', 'jetDeTestDeScene', 'recuperation']);
   expect(get().party[0].deces).toEqual({ genre: 'hemorragie' });
+  expect(get().flags['arrivee-a-minuit']).toBe(true);
   expect(get().lastUpkeepDay).toBe(1);
   expect(get().gameTime).toBe(MINUTES_PER_DAY + 3 * 60);
   expect(get().suspendedCascades).toHaveLength(0);

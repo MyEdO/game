@@ -64,7 +64,7 @@ export const PROSE_INLINE_TOLEREE: Readonly<Record<string, LigneProseInline>> = 
   skills: { entrees: 1, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
   domains: { entrees: 9, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
   'naval-ports': { entrees: 3, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
-  traumas: { entrees: 8, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
+  traumas: { entrees: 4, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
   species: { entrees: 3, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée, à adresser au Lot C' },
   stars: { entrees: 1, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` de rangée (`entries[]`), à adresser au Lot C' },
   characteristics: { entrees: 5, lot: LOT, date: DATE, motif: 'prose du livre recopiée en `desc` d’entrée (3) et de rangée (2 : `[].options[]`), à adresser au Lot C' },

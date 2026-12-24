@@ -7,8 +7,8 @@
 size_flags_horizontal = 3
 theme_type_variation = &"RangeeDeTrajet"
 
-[node name="Rangee" type="HBoxContainer" parent="."]
-theme_type_variation = &"RangeeDeCarte"
+[node name="Rangee" type="HFlowContainer" parent="."]
+theme_type_variation = &"FluxDeTrajet"
 
 [node name="Nom" type="Label" parent="Rangee"]
 theme_type_variation = &"Destination"

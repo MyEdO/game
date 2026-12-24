@@ -4,10 +4,11 @@ import { composer, type Catalogue } from '../../data/schemas/catalogue/catalogue
 import { AUX_ARMES_DE_TEST, REGLES_DES_FLUX, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blesseDeTest, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import {
-  bleedDeathRoll,
   COND,
+  deDAgonie,
   endOfRound,
   inDeathCondition,
+  lireLeDeDAgonie,
   poserInconscientDeSaignement,
   poserLEtat,
   tickDeath,
@@ -16,7 +17,6 @@ import {
   purgerLesEtats,
   projeterLesEtats,
 } from '../../engine/conditions';
-import { deFixe } from '../../engine/dice.testkit';
 import { survivreParLeDestin } from '../../engine/fortune';
 import { applyHealWounds } from '../../engine/healing';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
@@ -114,7 +114,7 @@ describe('Agonie à la pose d’Inconscient', () => {
 
   it.each(['convalescence', 'chirurgie'])('un seul critique guéri (%s) interrompt malgré le seuil et un nouveau critique dans le Round', (soin) => {
     const c = blesse();
-    c.traumas = [{ uid: 'trauma', traumaId: 'sequelle-du-test', location: 'corps', label: 'Trauma', kind: 'dechirure', needsSurgery: soin === 'chirurgie' }];
+    c.traumas = [{ uid: 'trauma', location: 'corps', label: 'Trauma', kind: 'dechirure', needsSurgery: soin === 'chirurgie' }];
     assommer(c);
     expect(c.roundsAvantMortParCritiques).toBe(3);
     if (soin === 'chirurgie') removeSurgicalTrauma(c, 'trauma');
@@ -173,9 +173,9 @@ describe('Réveil à la fin du saignement', () => {
     const c = saigne(0);
     poserInconscientDeSaignement(c, null, crb);
     expect(c.roundsAvantMortParCritiques).toBe(3);
-    const { log } = bleedDeathRoll(c, deFixe(10), crb);
+    const { applique } = lireLeDeDAgonie(c, 10, deDAgonie(c, crb)!.seuil, crb);
     expect(c.conditions).toEqual([]);
-    expect(log).toContainEqual(expect.objectContaining({ fait: expect.objectContaining({ id: COND.inconscient, valeur: -1 }) }));
+    expect(applique).toContainEqual(expect.objectContaining({ fait: expect.objectContaining({ id: COND.inconscient, valeur: -1 }) }));
     expect(c.roundsAvantMortParCritiques).toBeUndefined();
     for (let i = 0; i < 3; i++) tickDeath(c, [], crb);
     expect(inDeathCondition(c, crb)).toBe(false);

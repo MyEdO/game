@@ -39,6 +39,7 @@ import type { BuiltCascadeStep } from './stepBrand';
 import { holeBoat } from './riverVoyageFlow';
 import { noteSeaLine, VOIE_D_EAU } from './seaVoyageFlow';
 import { tableDeLocalisationDeNavire, tablesDeLocalisationDeNavire } from './tablesDeLocalisation';
+import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
@@ -162,7 +163,7 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
   else if (enScene(get(), f.coqueId)) coque.criticalWounds = (coque.criticalWounds ?? 0) + 1;
   const dejaSubis = coque.critEntriesSuffered?.length ?? 0;
   const voiesAvant = stacks(coque, VOIE_D_EAU, cat);
-  const issue = appliquerCritiqueDeNavire(coque, equipage, crit, ctx.idNeuf, auteurId, { shrapnelHit: table.shrapnelHit, des, equipageEpargne: f.equipageEpargne, repliSansExpose: f.repliSansExpose }, cat);
+  const issue = appliquerCritiqueDeNavire(coque, equipage, crit, ctx.idNeuf, auteurId, { shrapnelHit: table.shrapnelHit, des, equipageEpargne: f.equipageEpargne, repliSansExpose: f.repliSansExpose, crochets: crochetsDeBlessure(get, set) }, cat);
   const applique: Applique = [...issue.lines];
   const neufs = coque.critEntriesSuffered?.slice(dejaSubis) ?? [];
   if (vessel && deCampagne && neufs.length) set({ vessel: { ...vessel, criticals: [...(vessel.criticals ?? []), ...neufs] } });

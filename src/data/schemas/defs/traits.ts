@@ -90,6 +90,8 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   /** Ces Types, quel que soit l'argument de l'instance. CRB 040 l.23 */
   damageImmunity: refs('damageType').optional(),
   spellDomainImmunity: ref('domain').optional(),
+  /** RM 06 l.119-121 */
+  spellImmunity: z.boolean().optional(),
   /** LDB 85 */
   counterOnDefenseWin: z.boolean().optional(),
   counterRequiresFastParry: z.boolean().optional(),
@@ -133,6 +135,8 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   monture: z.boolean().optional(),
   /** CRB 115 l.354 ; CRB 036 l.242 */
   montureDeGuerre: z.boolean().optional(),
+  /** DPG 26 l.21 */
+  monturePasPressee: z.boolean().optional(),
   /** AA 09 l.86 */
   chargeDeChoc: z.boolean().optional(),
   /** ADE II 8 l.296 */
@@ -183,6 +187,7 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   damageImmunityByArg: { label: 'Immunité au Type de l’argument' },
   damageImmunity: { label: 'Immunité aux Dégâts' },
   spellDomainImmunity: { label: 'Immunité aux domaines magiques' },
+  spellImmunity: { label: 'Immunité à tout Sort' },
   counterOnDefenseWin: { label: 'Riposte après défense réussie' },
   counterRequiresFastParry: { label: 'Riposte avec parade rapide' },
   counterDeclaredPerLevel: { label: 'Riposte déclarée, plafond par Niveau' },
@@ -210,6 +215,7 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   skittishMount: { label: 'Monture craintive' },
   monture: { label: 'Accepte un cavalier' },
   montureDeGuerre: { label: 'Monture de guerre', hint: 'Monture menée au combat sans Désavantage' },
+  monturePasPressee: { label: 'Course fermée au cavalier', hint: 'Le Test de Chevaucher ne la fait pas courir' },
   chargeDeChoc: { label: 'Charge de choc', hint: 'Sa Charge montée renverse les créatures plus petites sur son passage' },
   structResistant: { label: 'Structure résistante' },
   structImpenetrable: { label: 'Structure impénétrable' },

@@ -1,19 +1,19 @@
 /**
  * #491 — Option « Vents Tourbillonnants » (LDB 46 l.179-190), câblage STATE : tirage à l'ouverture du
- * combat (`windsOfMagicAtCombatStart`), re-tirage au Round (grain `round`, `combat/roundHooks.ts`),
+ * combat (`tirerLesVents`), re-tirage au Round (grain `round`, `combat/roundHooks.ts`),
  * mod injecté aux Tests d'Incantation (`jetLancer('incantation')`) et à l'étape de Focalisation (`focaliserLeSort`), détection Seconde vue.
- * Le moteur PUR (table, tirage seedé, `hasSecondeVue`) est couvert par `engine/windsOfMagic.test.ts`.
+ * Le moteur PUR (table, `hasSecondeVue`) est couvert par `engine/windsOfMagic.test.ts`.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { advanceTurn } from './combatFlow';
 import { seedBattleRng } from './battleRng';
-import { lesDesA } from './battleRng.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant } from '../engine/types';
+import { draineEtapes, type PoseDe } from './cascade.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -46,6 +46,12 @@ function moderateCaster(): Combatant {
   return w;
 }
 
+/** Lance la rencontre et joue les étapes de son ouverture, leurs dés posés par `poser`. */
+function ouvrirLeCombat(poser?: PoseDe): void {
+  banc.getState().lancerLeCombat('enc-mutants');
+  draineEtapes(banc.getState, 40, poser);
+}
+
 function setupModerateCombat(): void {
   banc.setState({ party: [moderateCaster()] });
   banc.getState().lancerLaScene(testScene());
@@ -55,20 +61,23 @@ describe('#491 — Vents Tourbillonnants, câblage state', () => {
   it("option OFF (défaut) : aucun tirage, `battle.windsOfMagic` absent", () => {
     setupCombat();
     seedBattleRng(1);
-    banc.getState().lancerLeCombat('enc-mutants');
+    ouvrirLeCombat();
     expect(banc.getState().battle!.windsOfMagic).toBeUndefined();
   });
 
   it('le Test de Perception des Vents joue son issue : réussi, il reconnaît la Motivation du héros, à l’ouverture comme au Round (LDB 46 l.179-190 ; LDB 17 l.81)', () => {
+    const reperes: PoseDe = (e) => (e.kind === 'ventsReperes' ? 1 : undefined);
     const determination = (): number | undefined => banc.getState().battle!.combatants.find((c) => c.kind === 'heros')!.resolve;
     reglerLaPartie('vents-tourbillonnants', 'round');
     banc.setState({ party: [Object.assign(wizardWithSecondeVue(), { motivation: 'curieux', resilience: 3, resolve: 0 })] });
     banc.getState().lancerLaScene(testScene());
-    lesDesA(1, 1, () => banc.getState().lancerLeCombat('enc-mutants'));
+    seedBattleRng(1);
+    ouvrirLeCombat(reperes);
     expect(determination()).toBe(1);
     banc.getState().fenetreValider('debutDuRound');
     banc.setState((s) => ({ battle: { ...s.battle!, turn: s.battle!.order.length - 1, combatants: s.battle!.combatants.map((c) => ({ ...c, actesReconnus: undefined })) } }));
-    lesDesA(1, 1, () => advanceTurn(banc.getState, banc.setState));
+    advanceTurn(banc.getState, banc.setState);
+    draineEtapes(banc.getState, 40, reperes);
     expect(determination()).toBe(2);
   });
 
@@ -76,7 +85,7 @@ describe('#491 — Vents Tourbillonnants, câblage state', () => {
     reglerLaPartie('vents-tourbillonnants', 'scene');
     setupCombat();
     seedBattleRng(99);
-    banc.getState().lancerLeCombat('enc-mutants');
+    ouvrirLeCombat();
     const first = banc.getState().battle!.windsOfMagic;
     expect(first).toBeDefined();
     expect(first!.mod).toEqual(expect.any(Number));
@@ -84,7 +93,7 @@ describe('#491 — Vents Tourbillonnants, câblage state', () => {
     banc.setState({ battle: null });
     setupCombat();
     seedBattleRng(99);
-    banc.getState().lancerLeCombat('enc-mutants');
+    ouvrirLeCombat();
     const again = banc.getState().battle!.windsOfMagic;
     expect(again).toEqual(first); // déterminisme
   });
@@ -96,7 +105,7 @@ describe('#491 — Vents Tourbillonnants, câblage state', () => {
       banc.setState({ battle: null });
       setupCombat();
       seedBattleRng(seed);
-      banc.getState().lancerLeCombat('enc-mutants');
+      ouvrirLeCombat();
       revealed = !!banc.getState().battle!.windsOfMagic?.connusDe.includes('groupe');
     }
     expect(revealed).toBe(true);
@@ -113,7 +122,7 @@ describe('#491 — Vents Tourbillonnants, câblage state', () => {
       banc.setState({ party: [w] });
       banc.getState().lancerLaScene(testScene());
       seedBattleRng(seed);
-      banc.getState().lancerLeCombat('enc-mutants');
+      ouvrirLeCombat();
       expect(banc.getState().battle!.windsOfMagic?.connusDe).toEqual([]);
     }
   });
@@ -125,7 +134,7 @@ describe('#491 — Vents Tourbillonnants, câblage state', () => {
     banc.setState({ battle: null });
     setupModerateCombat();
     seedBattleRng(1);
-    banc.getState().lancerLeCombat('enc-mutants');
+    ouvrirLeCombat();
     const battle = banc.getState().battle!;
     banc.setState({ battle: { ...battle, windsOfMagic: { roll: 5, mod, connusDe: [] } } });
     const w = battle.combatants.find((c) => c.kind === 'heros')!;
@@ -144,7 +153,7 @@ describe('#491 — Vents Tourbillonnants, câblage state', () => {
     banc.setState({ battle: null });
     setupModerateCombat();
     seedBattleRng(1);
-    banc.getState().lancerLeCombat('enc-mutants');
+    ouvrirLeCombat();
     banc.getState().fenetreValider('debutDuRound');
     const battle = banc.getState().battle!;
     const w = battle.combatants.find((c) => c.kind === 'heros')!;
@@ -163,13 +172,14 @@ describe('#491 — Vents Tourbillonnants, câblage state', () => {
     reglerLaPartie('vents-tourbillonnants', 'round');
     setupCombat();
     seedBattleRng(777);
-    banc.getState().lancerLeCombat('enc-mutants');
+    ouvrirLeCombat();
     banc.getState().fenetreValider('debutDuRound');
     // Sentinelle hors-table (1-10) : si le hook de Round tourne, elle disparaît forcément.
     banc.setState({ battle: { ...banc.getState().battle!, windsOfMagic: { roll: 999, mod: 0, connusDe: [] } } });
     seedBattleRng(4242);
     banc.setState({ battle: { ...banc.getState().battle!, turn: banc.getState().battle!.order.length - 1 } });
     advanceTurn(banc.getState, banc.setState);
+    draineEtapes(banc.getState, 40);
     expect(banc.getState().battle!.windsOfMagic!.roll).not.toBe(999);
   });
 
@@ -177,7 +187,7 @@ describe('#491 — Vents Tourbillonnants, câblage state', () => {
     reglerLaPartie('vents-tourbillonnants', 'scene');
     setupCombat();
     seedBattleRng(777);
-    banc.getState().lancerLeCombat('enc-mutants');
+    ouvrirLeCombat();
     banc.getState().fenetreValider('debutDuRound');
     banc.setState({ battle: { ...banc.getState().battle!, windsOfMagic: { roll: 999, mod: 0, connusDe: [] } } });
     seedBattleRng(4242);

@@ -55,6 +55,7 @@ import type { ModLine } from '../engine/combat';
 import {
   startCascade,
   runCascadeImmediate,
+  attendUnVraiChoix,
   rollBatchParticipant,
   stepOpposedFreeze,
   pushStep,
@@ -70,9 +71,14 @@ import { tablesPosees, type FragmentDeTables, type GenreDEtape, type GenreDeCasc
 import { campDuJet, type EntreeDuJournal, type RaisonDuRefus, type RefusNonTentable } from '../engine/journal';
 import {
   contexteDuJet,
-  sansCibleMesuree,
-  type VainqueurOppose,
   type CadreDuTest,
+  type VainqueurOppose,
+  cibleBrute,
+  evaluateTest,
+  isDoubleRoll,
+  type JetPose,
+  type TestResult,
+  sansCibleMesuree,
 } from '../engine/tests';
 import { garanti } from '../lib/garanti';
 import type { IdDeVoie } from './designations';
@@ -170,7 +176,7 @@ type StakeRef = NonNullable<CascadeStep['stake']>;
  *  ici). L'écrêtage est RENDU, pas jeté : une base SOUTENUE peut franchir le plafond, et l'écart
  *  doit se NOMMER sur la ligne (« plafond 99 ») au lieu d'être avoué « autres » (#1117).
  *  `baseOverride` couvre une valeur que l'appelant a DÉJÀ résolue sans acteur à qui la demander (valeur
- *  de table d'un adversaire abstrait, `tavernFlow.combinedSecondTarget`) : un acteur désigné calcule
+ *  de table d'un adversaire abstrait, `tavernFlow.combinedSecondRead`) : un acteur désigné calcule
  *  TOUJOURS `testValue` ICI. */
 export function effectiveTarget(actor: Combatant | undefined, test: RollRequest['test'], difficulty: Difficulty, baseOverride: number | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): Omit<CibleMesuree, 'forcee' | 'drDAvantage'> {
   const value = baseOverride ?? (actor ? testValue(actor, test, test.sense, cat) : 0);
@@ -528,7 +534,7 @@ export function bandCommonMeta(metas: readonly (CascadeStepMeta | undefined)[]):
  *  fraîchement construite, peuplés sur une étape venue d'une sauvegarde. */
 const ROW_DEPUIS_ETAPE = [
   'base', 'target', 'mods', 'modsDR', 'clamped', 'difficulty', 'menace', 'teste',
-  'rerolled', 'forcee', 'fixed', 'outcome',
+  'contexte', 'psych', 'domaine', 'cadreDuTest', 'extendedDrTarget', 'rerolled', 'forcee', 'fixed', 'outcome',
 ] as const;
 
 /** RANGÉE dérivée d'une étape MONO — le jet descend, la situation reste à la bande. Le `meta` ENTIER
@@ -540,6 +546,12 @@ export function bandRowOfStep(step: CascadeStep): BatchParticipant {
   if (step.target != null) Object.assign(row, cibleMesuree(step));
   if (step.meta) row.meta = step.meta;
   return row as unknown as BatchParticipant;
+}
+
+/** Le Test PROPRE d'une rangée jetée : le verdict du d100 (`evaluateTest`, LDB 12 l.25-28), jamais
+ *  l'issue d'opposition déjà portée par la rangée (`CascadeRoll.success`). */
+export function asTest(r: Pick<JetPose, 'roll' | 'sl'> & CibleMesuree, base?: number): TestResult {
+  return { roll: r.roll, ...cibleMesuree(r), ...(base != null ? { base } : {}), success: evaluateTest(r.roll, cibleBrute(r)).success, sl: r.sl, isDouble: isDoubleRoll(r.roll) };
 }
 
 /** DÉCLARATION d'une FABRIQUE DE BANDES (#1262) — ce qu'une famille sait de son regroupement. */
@@ -2124,6 +2136,17 @@ export function openSequence(get: Get, set: Set, opts: {
   }
   startCascade(get, set, { ...sequence, steps, ...(typeof borne === 'string' ? { [borne]: true } : borne) });
   return undefined;
+}
+
+/**
+ * Joue une séquence d'étapes : elle s'ouvre (`openSequence`) dès qu'une étape attend un vrai choix (`attendUnVraiChoix`,
+ * un dé que le siège peut poser compris), sinon ses dés tombent et s'appliquent sur place, dits au journal. L'appelant lit
+ * à ses porteurs de suite (`comptePorteursDeSuite`) si une étape lui a pris la main. #1474
+ */
+export function jouerLaSequence(get: Get, set: Set, sequence: { title: string; icon?: IconId; purpose: PendingCascade['purpose']; steps: readonly BuiltCascadeStep[] }): void {
+  const { steps, title, purpose } = sequence;
+  if (steps.some((e) => attendUnVraiChoix(get, e))) openSequence(get, set, sequence);
+  else if (steps.length) runCascadeImmediate(get, set, [...steps], { title, purpose, arret: 'vraisChoix' });
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────────────────────────

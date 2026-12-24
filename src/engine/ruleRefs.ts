@@ -44,6 +44,8 @@ export type RuleId =
   | 'combat-deux-armes'
   | 'tirer-dans-le-tas'
   | 'tir-en-mouvement'
+  | 'tir-en-vol'
+  | 'tir-indirect'
   | 'sur-la-defensive'
   | 'empoignade'
   /** Charge : le Mouvement qui ouvre un corps à corps (`LDB 15 l.35-37`). */
@@ -103,6 +105,8 @@ export type RuleId =
   | 'lieu-de-l-entretien-du-navire'
   /** ADE II 08 l.55-56 */
   | 'cout-de-la-guerre'
+  /** VDM 12 l.23 ; CRB 099 l.9 */
+  | 'objet-d-un-autre-domaine'
   | 'statut'
   /** Métier (Charpentier) au lieu de Métier (Constructeur de navires) pour réparer un navire (`MDG 13 l.641`). */
   | 'reparer-les-navires'
@@ -130,6 +134,8 @@ export const RANGEES_DE_REGLE = {
   'attaque-de-flanc-ou-de-dos': ['flanc-ou-dos'],
   fuite: ['dos-tourne'],
   'tir-en-mouvement': ['tir-en-mouvement'],
+  'tir-en-vol': ['tir-en-vol'],
+  'tir-indirect': ['cible-hors-de-vue'],
   'tir-dans-un-combat-au-corps-a-corps': ['tir-dans-la-melee'],
   'cible-en-contrebas': ['en-contrebas', 'en-hauteur'],
   'combat-monte': ['cible-plus-petite', 'cibler-le-cavalier', 'monture-non-dressee'],
@@ -158,6 +164,7 @@ export const RANGEES_DE_REGLE = {
   'allure-forcee-attelage': ['par-km'],
   'lieu-de-l-entretien-du-navire': ['en-mer', 'chantier-specialise'],
   'cout-de-la-guerre': ['demi-solde', 'solde-impayee'],
+  'objet-d-un-autre-domaine': ['domaine-non-pratique'],
   statut: [
     'mendicite', 'charme-au-dessus', 'charme-au-dessous', 'standing-au-dessus', 'standing-au-dessous', 'intimidation-au-dessus', 'ragot-autre-echelon',
     'commandement-deux-echelons', 'commandement-un-echelon', 'commandement-au-dessus', 'intimidation-or', 'deux-echelons', 'un-echelon',
@@ -207,10 +214,12 @@ export const TESTS_DE_REGLE = {
   'temps-de-voyage': ['marche-forcee'],
   'bras-de-fer-en-ville': ['initier', 'tenir-tete'],
   'cout-de-la-guerre': ['retenir'],
+  'peser-sur-un-conseil': ['charme', 'intimidation'],
   'chasse-a-l-homme': ['sommer', 'sommer-sous-termes-favorables', 'refuser-de-se-rendre', 'poursuivre', 'fuir'],
   'embuscade-de-hors-la-loi': ['reperer', 'guetter', 'barrer', 'eviter-en-selle', 'eviter-en-voiture'],
   detroussement: ['menacer', 'tenir-bon'],
   poursuite: ['a-pied', 'en-selle', 'a-l-attelage'],
+  'guerison-des-blessures': ['aide-medicale'],
   'traitement-des-maladies': ['protection-du-soignant'],
   'creation-d-artefact': ['enchanter', 'achever-la-magie', 'achever-l-ouvrage'],
   'sort-de-contact': ['toucher'],

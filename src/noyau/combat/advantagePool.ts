@@ -3,6 +3,7 @@
  * mode groupe (`BattleState.advantagePools`), projetée sur chaque combattant (`mirrorPools`). LDB 14 l.193-219 ;
  * AA 11.
  */
+import { resolveQualities } from '../../engine/qualities/dispatch';
 import type { Combatant, EffectSource, Weapon } from '../../engine/types';
 import type { OpsCtx } from '../../engine/ops';
 import type { AttackResult } from '../../engine/combat';
@@ -123,8 +124,9 @@ export function avantageDuCoup(
   const faits: FaitDAvantage[] = [];
   let renversement: RenversementDuCoup | undefined;
   const avantDe = (c: Combatant): number => (c === attaquant ? e.attaquant : e.cible);
+  const sansAvantage = resolveQualities(arme, cat).some((q) => q.caps?.sansAvantage); // EW 19 l.66
   const poser = (f: FaitDAvantage | null): void => {
-    if (!f) return;
+    if (!f || (sansAvantage && f.cible === attaquant.id)) return;
     faits.push(f);
     if (e.reserve) {
       e.reserve[advantageCampOf(f.cible === attaquant.id ? attaquant : cible)] = f.total;
@@ -173,7 +175,7 @@ export function avantageDuCoup(
   if (phase === 'touche') {
     if (res.advantageTo === 'attaquant' && !differe) {
       vaincre(attaquant, cible, oppose ? 'opposeDeMeleeGagne' : 'toucheSansOpposition');
-      aGagne = true;
+      aGagne = !sansAvantage;
     }
   } else {
     if (res.advantageTo === 'defenseur') {

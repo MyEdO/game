@@ -60,6 +60,8 @@
 - [ADE II : combat de masse (Puissance de Bataille) et machines de guerre](#ade-ii--combat-de-masse-puissance-de-bataille-et-machines-de-guerre)
 - [EERC : préparer une ville à un siège](#eerc--préparer-une-ville-à-un-siège)
 - [Armes et armures des ogres (ADE II)](#armes-et-armures-des-ogres-ade-ii)
+- [HEPG : danse de l'épée](#hepg--danse-de-lépée)
+- [TOS et SWC : Dons de Khaine](#tos-et-swc--dons-de-khaine)
 
 - **La Mer des Griffes (MDG)** <!-- MDG-INTEGRATION -->
 - MDG : combat naval — Endurance, Blessures et Localisation des Dégâts d'un navire
@@ -6770,6 +6772,88 @@ Une arme à *Tir de zone* projette **un nuage de projectiles** qui se déploie e
 
 **Implémente :** [État calculé](../implemente.generated.md#4ecombatatout-tir-de-zone-indice)
 
+## HEPG : danse de l'épée
+
+Un Talent (Maxi 1) et dix techniques des Maîtres des épées de Hoeth, jouées en combat à la place d'une attaque.
+
+> « You learn the Ritual of Cleansing technique. You can learn additional techniques for 100 XP per technique you currently know. So, if you already know 3 techniques, your next technique costs 300 XP to purchase. » — `HEPG 30 l.13`
+
+> « If your SL reaches the target number (the SL listed in the individual technique description), you succeed and perform the technique as explained in its description. If you fail, you lose all Advantage. On an Astounding Failure, you must also roll on the **Oops! Table** » — `HEPG 30 l.17`
+
+**Le Test** (`HEPG 30 l.15-21`) : Corps à corps (Deux mains) Intermédiaire (+0), yenlui Équilibré ou Clair ; Très Difficile (−30), yenlui Sombre. **L'arme** : la grande épée de Hoeth, 2 000 CO, Enc 2, Unique, allonge Longue, +BF+6, Dévastatrice, Solide 3, Raffiné 3, Taille (`HEPG 09 l.40-46`).
+
+| Technique | DR | Effet | Source |
+|---|---|---|---|
+| Ritual of Cleansing | 1 | Yenlui d'un pas, vers le Clair au lever du soleil, vers le Sombre au coucher | `HEPG 30 l.23-27` |
+| Flight of the Phoenix | 1 | Lame lancée à BF + BFM mètres, Dégâts de l'arme, Perforante ; portée et Dégâts +1 par DR ; jamais Engagé | `HEPG 30 l.29-33` |
+| Path of the Sun | 1 | +1 niveau de Seigneur de guerre pendant BFM Rounds ; par DR, un niveau ou un Round de plus | `HEPG 30 l.35-39` |
+| Path of Frost | 1 | BCC Rounds : l'arme ignore 1 PA ; +10 par DR au Tableau des Critiques | `HEPG 30 l.41-45` |
+| Path of the Storm | 1 | BI Rounds, +1 par DR : tout tir se pare au Corps à corps (Deux mains) | `HEPG 30 l.47-51` |
+| Path of the Rain | 2 | BAg Rounds : +1 DR en Esquive ; par DR, +1 DR et +1 Round | `HEPG 30 l.53-57` |
+| Shadows of Loec | 2 | Réapparaît à DR × Mouvement (5 au moins) ; chaque adversaire Engagé : Initiative (+0) ou Surpris | `HEPG 30 l.59-63` |
+| Path of the Hawk | 3 | Cible à BFM mètres : Résistance (−10) ou 10 + DR Dégâts, PA ignorés, et 2 Assourdi ; portée et nombre de cibles +1 par DR | `HEPG 30 l.65-69` |
+| Path of Falling Water | 3 | Une attaque contre chaque adversaire Engagé à portée d'arme, trois contre une Nuée | `HEPG 30 l.71-73` |
+| Final Stroke of the Master | 4 | Esquive (−30) ou coup imparable, +4 Dégâts ; +1 par DR | `HEPG 30 l.71-77` |
+
+**Lectures maison** (révisables, `src/data/maneuvers.json`, `talents.json`, `activities.json`) :
+- « Each +1 SL » compte le DR total du Test, seuil compris.
+- *Path of the Sun* : le joueur partage ses DR entre niveaux et Rounds, cinq niveaux de plus au maximum ; un choix joué d'office les met tous en Rounds.
+- *Ritual of Cleansing* : une Activité d'interlude, l'aube ou le couchant au choix du joueur ; hors combat, l'échec ne coûte ni Avantage ni jet au Tableau des Oups !.
+- Un DR positif sous le seuil est un échec : l'Avantage tombe, sans jet au Tableau des Oups !.
+- L'épée héritée des colonies recluses (`HEPG 30 l.7`) n'a pas d'entrée au catalogue : les techniques exigent la grande épée de Hoeth.
+
+**Voir aussi** : [Yenlui](psychologie.md#yenlui) · Maladresses et *Oups !* · Avantage.
+
+**Sources RAW** :
+- `HEPG 30 l.3-7` — la voie de l'épée, les colonies recluses
+- `HEPG 30 l.9-21` — Talent, Test, yenlui
+- `HEPG 30 l.23-77` — les dix techniques
+- `HEPG 09 l.3-14, l.40-46` — la grande épée de Hoeth
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombathepg-danse-de-l-epee)
+
+---
+
+## TOS et SWC : Dons de Khaine
+
+Huit faveurs de combat des fidèles de Khaine, qu'une blessure de mêlée ouvre.
+
+> « If this Character draws blood from an opponent using a Melee Skill, they can take a **Challenging (+0) Weapon Skill** Test to use a Gift of Khaine as a Free Action. They must succeed by the appropriate SL to use the gift. Blows that kill an opponent add +2 SL. By spending a Fortune Point, they may invoke a Gift without a Test. » — `TOS 29 l.9`
+
+> « Using a Gift of Khaine puts any high elf automatically into the Dark Yenlui state » — `TOS 29 l.11`
+
+| Don | DR | Effet | Source |
+|---|---|---|---|
+| Cry of War | 4 | Trait Terreur contre tout adversaire à portée d'arme | `TOS 29 l.13-15` |
+| Dance of Doom | 1 | +2 DR en Esquive jusqu'au prochain Tour | `TOS 29 l.17-19` |
+| Dagger of Khaine (« Knife of Khaine », `TOS 38 l.235`) | 1 | L'arme gagne Dévastatrice, Magique et Précise jusqu'à la fin du prochain Tour | `TOS 29 l.21-23` |
+| Eternal Torment | 3 | Après un coup mortel seulement : +1 point de Chance ; ni nécromancie ni contact avec l'âme | `TOS 29 l.25-27` |
+| Hand of Khaine | 1 | Représentation (Danser) contre Calme : la cible est Surprise | `TOS 29 l.29-31` |
+| Hidden Blade | 2 | Attaque gratuite à la dague, Corps à corps (Base) | `TOS 29 l.33-35` |
+| Sting in the Tail | 2 | 6 Rounds : 1 Empoisonné à chaque Dégât de l'arme | `TOS 29 l.37-39` |
+| Touch of Khaine | 2 | +3 DR en Corps à corps jusqu'à la fin du prochain Tour | `TOS 29 l.41-43` |
+
+**Sous le cœur 4e** (`SWC 04 l.137-151`) : pour un PNJ fidèle, *Dance of Doom* (+2 DR en Esquive), *Hand of Khaine* (prend le Mouvement ; l'adversaire voit le porteur) et *Touch of Khaine* (+2 DR en Corps à corps) se jouent en Action gratuite pour 1 point de Chance, sans blessure ni Test, pour le reste du Tour. Les cinq autres gardent la règle de TOS.
+
+**Lectures maison** (révisables, `src/data/maneuvers.json`, `talents.json`) :
+- Le premier Don vient avec le Talent, chaque suivant coûte 100 PX par Don connu, au barème de la danse de l'épée : le livre n'imprime ni nombre ni prix.
+- Un Don s'invoque au Tour du porteur, une fois par Round, réussi ou non, dans le Round où il a versé le sang.
+- *Cry of War* : Terreur d'Indice 1, éprouvée dès le cri par chaque adversaire Engagé à portée de l'arme, une seule fois par porteur (`LDB 21 l.54`).
+- *Dance of Doom*, « until their next Turn » : jusqu'à la fin du prochain Tour. *Dance* et *Touch* en 4e, « for the rest of the Turn » : un Round.
+- *Eternal Torment* : le sort du corps et de l'âme reste au texte.
+- La conduite approuvée par Khaine (`SWC 04 l.139`) est tenue pour vraie en combat.
+
+**Voir aussi** : [Yenlui](psychologie.md#yenlui) · [Terreur](psychologie.md#terreur-indice) · Surprise.
+
+**Sources RAW** :
+- `TOS 29 l.3-11` — Talent, Test, yenlui
+- `TOS 29 l.13-43` — les huit Dons
+- `SWC 04 l.137-151` — les trois Dons des PNJ, 4e
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombattos-et-swc-dons-de-khaine)
+
+---
+
 ## Bilan de fidélité — passe de vérification adversariale
 
 ### Structure du Round et ordre d'Initiative ⚠
@@ -6927,7 +7011,6 @@ Une arme à *Tir de zone* projette **un nuage de projectiles** qui se déploie e
 - Placement de l'État _Exténué_ (Fatigued) après retrait de tous les _Hémorragique_ — incertitude éditoriale. Dans la source EN (line 31), la phrase 'Once all Bleeding Conditions are removed, gain one Fatigued Condition' apparaît à l'intérieur de la section 'Inflicting a Critical Hit on an Opponent with Wounds', pas dans la section Bleeding update. Le markdown FR la place dans la section Hémorragique. Ce classement peut correspondre à l'organisation du VF mais ne peut être vérifié sans le PDF FR — à confirmer par un relecteur.
 
 ### AA : État Hémorragique et nouveaux Atouts/Défauts ⚠
-- MINEUR — bleedIgnoreLevel/Endurci (impl. note) : le document mentionne 'bleedIgnoreLevel pour Endurci' dans la section Implémente pour l'état Hémorragique. La source AA 7 l.5 dit simplement 'en ignorant tous les modificateurs' (BE et PA). Aucune règle AA ou LDB ne lie explicitement le talent Endurci à une atténuation du saignement Hémorragique. Si ce 'bleedIgnoreLevel' est une extrapolation code non sourcée, il y a invention de règle ; si c'est un mécanisme LDB préexistant dans le code, il faudrait citer la ref LDB. À vérifier dans conditions.ts et LDB.
 - MINEUR — l.2476 hors-contexte structurel : la phrase 'Une fois tous les États Hémorragique retirés, gagnez un État Exténué' est placée dans la source au milieu de la section 'Infliger Un Coup Critique À Un Opposant Auquel Il Reste des Blessures' (entre l.2473 et l.2478), vraisemblablement un artefact de mise en page PDF. Le document l'attribue correctement à l'État Hémorragique et la citation/ref est exacte — aucune erreur factuelle, mais la position dans la source est atypique (prévoir confusion lors d'une relecture).
 - MINEUR — impl. note Tir de zone : 'bout portant ≤ 1 case' est une interprétation code de la bande de portée RAW. La source AA ne définit pas 'bout portant' en cases — c'est une approximation d'implémentation, non un fait RAW. Acceptable en section Implémente mais à distinguer du RAW.
 - AUCUNE erreur factuelle sur les valeurs/tables : toutes les stats du Tableau des Armes de Base (l.2852-2868), les textes verbatim des Atouts (Déséquilibrée l.2801, Déstabilisante l.2803-2805, Taillade l.2807, Tir de zone l.2809-2815, Protectrice l.2824), et la définition de l'État Hémorragique (l.2456-2460) sont conformes à la source AA.

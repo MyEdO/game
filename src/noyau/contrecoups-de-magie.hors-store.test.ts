@@ -233,7 +233,7 @@ describe('un composant vaut pour un Sort, sa Focalisation et son Incantation (LD
     regler({ [VDM]: true, [SORCELLERIE]: false });
     focaliser(27, { c: lanceur({ spells: [SORT_A.id, SORT_A_BIS.id], items: [composant(SORT_A.id)] }) });
     focaliser(27, { sort: SORT_A_BIS.id, c: w() });
-    expect(w().focus).toEqual({ spell: SORT_A_BIS.id, dr: 8 });
+    expect(w().focus).toEqual({ spell: SORT_A_BIS.id, domaine: DOMAINE_A.id, dr: 8 });
     expect(incanter(88, { c: w() })).toEqual(['mineure']);
   });
 });
@@ -340,16 +340,16 @@ describe('cumul de la Focalisation (LDB 12 l.174 ; LDB 46 l.150 ; CRB 070 l.59, 
     focaliser(57, { sort: SORT_B.id, c: enArmure(5) });
     const jet = g().journal.find((e) => e.sorte === 'focalisation');
     expect(jet).toMatchObject({ issue: { id: 'reussie', dr: -1 } });
-    expect(w().focus).toEqual({ spell: SORT_B.id, dr: 4 });
+    expect(w().focus).toEqual({ spell: SORT_B.id, domaine: DOMAINE_B.id, dr: 4 });
     focaliser(57, { sort: SORT_B.id, c: enArmure(0) });
-    expect(w().focus).toEqual({ spell: SORT_B.id, dr: 0 });
+    expect(w().focus).toEqual({ spell: SORT_B.id, domaine: DOMAINE_B.id, dr: 0 });
   });
 
   it('5e : un échec simple laisse la réserve, si basse soit-elle', () => {
     banc = ouvrirLeBanc({ catalogue: catalogueDesContrecoups(fond, { [VDM]: false, [SORCELLERIE]: false }, '5e'), cadence: 'manuel', desFixes: true });
     for (const dr of [5, 1]) {
       focaliser(87, { sort: SORT_B.id, c: lanceur({ focus: { spell: SORT_B.id, dr } }) });
-      expect(w().focus).toEqual({ spell: SORT_B.id, dr });
+      expect(w().focus).toEqual({ spell: SORT_B.id, domaine: DOMAINE_B.id, dr });
     }
     expect(g().journal.filter((e) => e.sorte === 'focalisation' && e.issue.id === 'perdue')).toEqual([]);
   });

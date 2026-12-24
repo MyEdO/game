@@ -20,7 +20,7 @@
 import { CHAR_LABELS, type CharKey, type Combatant } from './types';
 import { bonus, caracDeProfil } from './characteristics';
 import { advancementLabel, refLabel, type AdvancementRef } from '../data/schemas/catalogue/libelles';
-import { entreesDeNiveau, niveauxProlonges, premierNiveau, type NiveauDeCarriere } from '../data/schemas/catalogue/porteurs';
+import { entreesDeNiveau, niveauDuPorteur, niveauxProlonges, premierNiveau, type NiveauDeCarriere } from '../data/schemas/catalogue/porteurs';
 import { memeSpecialisation, refCouvre } from '../data/schemas/grammaire/ref';
 import { rangDeLEmplacement } from '../data/schemas/grammaire/avancement';
 import { entreeOuverte } from '../data/schemas/catalogue/marqueurs';
@@ -162,9 +162,9 @@ export function skillSlots(levels: readonly EmplacementsDuNiveau[], level: numbe
 }
 
 /** L'emplacement de la Compétence de gain du héros : celui que désigne le `gain` du premier Niveau de sa carrière. LDB 07 l.82 ; CRB 018 l.65 */
-export function competenceDeGain(hero: Pick<Combatant, 'career'>, cat: Catalogue = catalogueDuProcessus()): CareerSlot | undefined {
+export function competenceDeGain(hero: Pick<Combatant, 'career' | 'species'>, cat: Catalogue = catalogueDuProcessus()): CareerSlot | undefined {
   const niveau = hero.career ? premierNiveau(hero.career, cat) : undefined;
-  return niveau?.gain ? slotsOfLevel(niveau, 'skill', cat)[rangDeLEmplacement(niveau.skills, niveau.gain)] : undefined;
+  return niveau?.gain ? slotsOfLevel(niveauDuPorteur(niveau, hero, cat), 'skill', cat)[rangDeLEmplacement(niveau.skills, niveau.gain)] : undefined;
 }
 
 /** Slots de TALENTS achetables : niveau courant UNIQUEMENT (LDB 07 l.103). */
@@ -232,7 +232,7 @@ export function designationsFor(hero: Combatant, career: string, cat: Catalogue 
  *  n'est pas lue : l'emplacement redevient à désigner. */
 function designationsPropres(hero: Combatant, career: string, cat: Catalogue): Record<string, string> {
   const stored = hero.careerSlotChoices?.[career] ?? {};
-  const levels = entreesDeNiveau(career, cat);
+  const levels = entreesDeNiveau(career, cat).map((n) => niveauDuPorteur(n, hero, cat));
   const slots = new Map([...skillSlots([...niveauxProlonges(hero, career, cat), ...levels], Infinity, cat), ...talentSlotsUpTo(levels, Infinity, cat)].map((s) => [s.key, s]));
   return Object.fromEntries(Object.entries(stored).filter(([slotKey, key]) => {
     const slot = slots.get(slotKey);
@@ -410,9 +410,10 @@ export function arcaneDomainGate(hero: Combatant, domainId: string, cat: Catalog
   if (held.normal.length > 0) {
     const prev = held.normal[held.normal.length - 1];
     const advances = hero.skills.find((s) => s.id === 'focalisation' && (s.spec ?? '') === prev)?.advances ?? 0;
-    const known = domainSpellsKnown(hero, prev, cat);
-    if (advances < 20 || known < 8) {
-      return { ok: false, reason: { motif: 'prevDomain', domain: { id: prev }, advances, known } };
+    const known = domainSpellsKnown(hero, prev, cat, held.normal.slice(0, -1)); // HEPG 35 l.25
+    const seuils = entreeDe('careers', hero.career, cat)?.seuilsDesDomaines ?? entreeDe('species', hero.species, cat)?.seuilsDesDomaines;
+    if (seuils && (advances < seuils.augmentations || known < seuils.sorts)) {
+      return { ok: false, reason: { motif: 'prevDomain', domain: { id: prev }, advances, known, seuils } };
     }
   }
   return { ok: true };

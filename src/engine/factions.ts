@@ -67,7 +67,7 @@ export interface MondeEnLecture extends VueDuRavitaillement, VueDesFaveurs {
   /** Les ids des rangées d'Événement que les héros ont tirées cet interlude. LSS 41 l.9 */
   readonly rangeesTirees: readonly string[];
   readonly contenanceAFlot: number;
-  readonly entreprises: Readonly<Partial<Record<string, { readonly investi: Readonly<Record<string, number>>; readonly dette?: { readonly niveauSuspendu?: true } }>>>;
+  readonly entreprises: Readonly<Partial<Record<string, { readonly investi: Readonly<Record<string, number>>; readonly dette?: { readonly niveauSuspendu?: true }; readonly dernieresPrises?: readonly { readonly heroId: string; readonly source: string }[] }>>>;
   readonly detenteursDuGrief: (faction: Id<'faction'>) => readonly string[];
   /** Le nombre des membres vivants de toutes les compagnies de la faction, groupe engagé et réserves compris. */
   readonly membresVivants: (faction: Id<'faction'>) => number;
@@ -76,6 +76,8 @@ export interface MondeEnLecture extends VueDuRavitaillement, VueDesFaveurs {
   /** Les natures dont répondent les lots que le groupe transporte (`lotsIllicites`, `noyau/carriers.ts`) ; aucune pour une
    *  autre compagnie. Salzenmund 69 l.35-46 */
   readonly naturesIllicites: () => readonly string[];
+  /** La terre de ce lieu est-elle tenue par des lignées nobles (`Region.terreTenue`) ? ADE3 17 l.49-53 */
+  readonly terreTenue: (lieu: IdDeLieu) => boolean;
   /** Les lots illicites du groupe sont-ils cachés sous des licites (`cargaisonCouverte`, `noyau/carriers.ts`). Salzenmund 71 l.49 */
   readonly cargaisonCouverte: () => boolean;
   /** La région à plan la plus proche du lieu (`villeDe`) ; `undefined` : il n'est dans aucune ville. */

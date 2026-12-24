@@ -1444,6 +1444,9 @@
       }
     ],
     "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : Chamon s’attache aux substances métalliques et frappe ceux qui s’enveloppent de métal (LDB 48 l.397-399) ; le Corrosif endommage l’équipement porté.",
+    "armureIgnoree": [
+      "metal"
+    ],
     "variants": [
       {
         "when": {
@@ -1868,6 +1871,9 @@
     "extraSpells": [
       "peau-d-ecorce-et-d-os"
     ],
+    "armureIgnoree": [
+      "leather"
+    ],
     "variants": [
       {
         "when": {
@@ -1917,7 +1923,12 @@
       "book": "archives-de-l-empire-2",
       "page": 32
     },
-    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la Magie des Entrailles met en avant une faim intense (ADE II 02 l.776) ; le Corrosif est celui des sucs."
+    "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la Magie des Entrailles met en avant une faim intense (ADE II 02 l.776) ; le Corrosif est celui des sucs.",
+    "focalisation": [
+      "cieux",
+      "bete",
+      "mort"
+    ]
   },
   {
     "id": "sorcellerie",
@@ -1953,7 +1964,7 @@
     },
     "sorcery": true,
     "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la Sorcellerie mêle tous les Vents et d’horribles composants arrachés aux bêtes (LDB 49 l.5-7). Rendu (#5929) : celui de Dhar, la Sorcellerie mêlant tous les Vents sans les purifier (LDB 49 l.5-7). Son familier ne porte aucun Talent « Empreint de (Vent) » : le livre n’en imprime que pour les huit Vents (VDM 13 l.471-485) ; valeur d’adaptation du ticket MyEdO/game#7465.",
-    "focalisePar": [
+    "focalisation": [
       "dhar"
     ],
     "variants": [
@@ -2049,7 +2060,7 @@
       "page": 256
     },
     "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la Nécromancie use de corps en décomposition, la plus infecte des Magies (LDB 50 l.61). Son familier ne porte aucun Talent « Empreint de (Vent) » : le livre n’en imprime que pour les huit Vents (VDM 13 l.471-485) ; valeur d’adaptation du ticket MyEdO/game#7465.",
-    "focalisePar": [
+    "focalisation": [
       "dhar"
     ],
     "variants": [
@@ -2106,7 +2117,7 @@
       "page": 256
     },
     "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la description de la Démonologie (LDB 50 l.9) n’appuie aucun Type ; le Froid, premier Type de la liste (LDB 85 l.324). Son familier ne porte aucun Talent « Empreint de (Vent) » : le livre n’en imprime que pour les huit Vents (VDM 13 l.471-485) ; valeur d’adaptation du ticket MyEdO/game#7465.",
-    "focalisePar": [
+    "focalisation": [
       "dhar"
     ],
     "variants": [
@@ -2255,6 +2266,9 @@
       }
     ],
     "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : le Domaine de la Ruine canalise la malepierre pour incinérer ses cibles (LRCC 23 l.181). Couleur et rendu (#5929) : le vert de la malepierre que ses sorts font jaillir en flammes et en rubans (LRCC 23 l.211, l.223, l.235) ; le rendu du Feu, ses sorts incinérant leurs cibles (LRCC 23 l.181).",
+    "focalisation": [
+      "dhar"
+    ],
     "variants": [
       {
         "when": {
@@ -2323,6 +2337,9 @@
       }
     ],
     "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : le Domaine de la Peste tire son pouvoir de la putréfaction, de la maladie et de la corruption (LRCC 23 l.283). Couleur et rendu (#5929) : le livre ne donne aucune couleur ; un vert jaune de pus et de putréfaction, et le rendu de Dhar, le Domaine concentrant le Dhar brut en maladie et en corruption (LRCC 23 l.283).",
+    "focalisation": [
+      "dhar"
+    ],
     "variants": [
       {
         "when": {
@@ -2391,6 +2408,9 @@
       }
     ],
     "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : le Domaine de la Ruse s’appuie sur une part d’Ulgu pour dissimuler le sorcier (LRCC 23 l.415), comme les volutes de fumée des Ombres (LDB 48 l.588). Couleur et rendu (#5929) : le livre ne donne aucune couleur ; le gris sombre et le rendu des Ombres, ses sorciers maîtrisant les méthodes obscures d’Ulgu (LRCC 23 l.11).",
+    "focalisation": [
+      "dhar"
+    ],
     "variants": [
       {
         "when": {
@@ -2524,6 +2544,155 @@
           ]
         }
       }
-    ]
+    ],
+    "wind": "Qhaysh",
+    "plafondDeFocalisation": [
+      "feu",
+      "cieux",
+      "metal",
+      "bete",
+      "vie",
+      "lumiere",
+      "mort",
+      "ombres"
+    ],
+    "ventsAffaiblis": [
+      {
+        "des": 2,
+        "dr": 1
+      },
+      {
+        "des": 5,
+        "dr": 2
+      }
+    ],
+    "sansComposant": true,
+    "surmenage": {
+      "onlyGroups": [
+        "elfe"
+      ],
+      "franchise": {
+        "bonusOf": "force-mentale"
+      },
+      "temporaire": {
+        "kind": "choix",
+        "invite": "Un point de Chance écarte le surmenage",
+        "alternative": true,
+        "oui": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "gainResource",
+                "resource": "fortune",
+                "amount": -1
+              }
+            ]
+          }
+        },
+        "non": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "castPenalty",
+                "blocked": true,
+                "days": {
+                  "tire": "jours",
+                  "de": {
+                    "rolled": true
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "definitif": {
+        "kind": "choix",
+        "invite": "Un point de Destin écarte le surmenage définitif",
+        "alternative": true,
+        "oui": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "gainResource",
+                "resource": "fate",
+                "amount": -1
+              }
+            ]
+          }
+        },
+        "non": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "castPenalty",
+                "blocked": true
+              }
+            ]
+          }
+        }
+      },
+      "marque": {
+        "kind": "choix",
+        "invite": "Un point de Chance écarte le surmenage",
+        "alternative": true,
+        "oui": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "gainResource",
+                "resource": "fortune",
+                "amount": -1
+              }
+            ]
+          }
+        },
+        "non": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "castPenalty",
+                "blocked": true,
+                "days": {
+                  "tire": "jours",
+                  "de": {
+                    "dice": {
+                      "n": 1,
+                      "sides": 10
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "alsoIn": [
+      {
+        "book": "guide-des-hauts-elfes",
+        "page": 84,
+        "quote": "You cast High Magic spells with the usual verbal requirement, however, material ingredients provide no safety benefits for High Magic spells."
+      }
+    ],
+    "maison": "Vents affaiblis : −1 DR dès 2 des 8 Vents en malus, −2 DR dès 5, bonus en miroir, là où HEPG 38 l.7 laisse la valeur au MJ. Le dé de surmenage se jette après la résolution du Sort (HEPG 39 l.15), réactions comprises. Le lanceur choisit de le racheter au moment où il tombe."
   }
 ]

@@ -20,8 +20,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items';
 import { castPenaltyMod } from '../engine/magic';
 import { opSansObjet, type GameOp, type OpsCtx } from '../engine/ops';
-import { SANS_ISSUE } from '../engine/journal.testkit';
-import { restRecovery, testDeRecuperation } from '../engine/rest';
+import { applyRecoveryDay, journeesDeRepos, testDeRecuperation } from '../engine/rest';
 import { testValue } from '../engine/skills';
 import { avecSequelles, dechirureFractureFicheId, echeanceTombee, MARQUE_DE_CONVALESCENCE, traumaAvecConvalescence } from '../engine/trauma';
 import type { Combatant, ItemInstance } from '../engine/types';
@@ -107,7 +106,7 @@ describe('la Dose comptée (MSRC 04 l.148, l.171, l.241)', () => {
     expect([bonus(h(banc)), h(banc).dosesDuJour]).toEqual([[1, 1, -20], { [COMPTEE]: 2 }]);
     banc.setState({ lastUpkeepDay: dayIndex(banc.getState().gameTime) });
     banc.getState().avancerLHorloge(MINUTES_PER_DAY);
-    runDailyUpkeep(banc.getState, banc.setState, { onDeferTest: () => {}, onContagion: () => {} });
+    runDailyUpkeep(banc.getState, banc.setState, { onDeferTest: () => {}, onContagion: () => {}, onCamp: () => {} });
     expect(h(banc).dosesDuJour, 'le jour nouveau oublie le compte').toBeUndefined();
     const avant = bonus(h(banc));
     expect(prendre('c')).toBeNull();
@@ -204,7 +203,7 @@ describe('guerisonDuJour (MSRC 04 l.279, l.303)', () => {
 
   it('vaut une journée de repos, deux si le porteur se repose, aucune un autre jour', () => {
     const rendues = (c: Combatant, jour: number, reposDepuis?: number) => {
-      restRecovery(c, deFixe(100), SANS_ISSUE, [{ jour, ...(reposDepuis === undefined ? {} : { reposDepuis }) }], undefined, CAT);
+      applyRecoveryDay(c, { sl: -4, success: false }, [], CAT, { journeesDeRepos: journeesDeRepos(c, { jour, ...(reposDepuis === undefined ? {} : { reposDepuis }) }, CAT) });
       return c.wounds.current - 1;
     };
     const op: GameOp = { op: 'guerisonDuJour', repos: true };

@@ -40,7 +40,7 @@ const MANOEUVRES = {
   melee: manoeuvre('ruade-de-test', { kind: 'morsure', ciblage: 'melee', damage: { plus: 2 }, effects: [], mouvement: 'entier' }),
   zone: manoeuvre('jet-de-test', { ...FLOT, ciblage: 'zone', range: { plus: 20 }, blast: { plus: 2 }, mouvement: 'entier' }),
   autour: manoeuvre('flot-de-test', { ...FLOT, ciblage: 'toutAutour', mouvement: 'entier', delaiHeures: 12 }),
-  engagee: manoeuvre('hargne-de-test', { ouverte: { kind: 'engaged' } }),
+  engagee: manoeuvre('hargne-de-test', { ouverte: { kind: 'engaged', auDebutDuTour: true } }),
 };
 poserLeDataset('maneuvers', (livre) => [...livre, ...Object.values(MANOEUVRES)] as never);
 poserLeDataset('traits', (livre) => [...livre, ...Object.values(MANOEUVRES).map((m) => ({ id: `trait-${m.id}`, type: 'traits', label: m.id, grantsManeuvers: [{ id: m.id }], source: SOURCE }))] as never);

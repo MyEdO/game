@@ -92,7 +92,7 @@ describe('les tours à vis', () => {
     const e = maison(id, contour, [2]);
     return { ...e, batisseur: { ...e.batisseur!, floors: 3, story: 3.4, h: 10.2, ...plus } as Emprise['batisseur'] };
   };
-  const enceinte = villeDe([tour('ouest', [10, 10, 17, 17], { courtineVers: 'est' }), tour('est', [35, 10, 42, 17])]);
+  const enceinte = villeDe([tour('ouest', [10, 10, 17, 17], { courtines: [{ vers: 'est' }] }), tour('est', [35, 10, 42, 17])]);
   const rue = en(13.5, 20), tablier = en(26, 13.5, 2);
   /** De palier à palier, vis de rayon 1,12 : foulée à 0,683, arc au sol de 3,254, deux quarts de palier de 0,519 + 0,857. */
   const VIS_M = 6.006;
@@ -108,6 +108,8 @@ describe('les tours à vis', () => {
     expect(e.pieceA(tablier)).toEqual({ batiment: 'ouest', niveau: 2, piece: undefined });
     expect(chemins.vers(en(38.5, 13))!.map((p) => p.z)).toEqual(expect.arrayContaining([0, 1, 2]));
     expect(espace(enceinte, () => false).pour(HOMME_M).cheminsDepuis(rue).vers(tablier)).toBeNull();
+    const fermee = villeDe([tour('ouest', [10, 10, 17, 17], { courtines: [{ vers: 'est', sansRonde: true }] }), tour('est', [35, 10, 42, 17])]);
+    expect(espace(fermee, () => true).pour(HOMME_M).cheminsDepuis(rue).vers(tablier), 'une courtine sans ronde').toBeNull();
   });
 
   it('arrête le corps au parapet de la ronde et aux murs de la tour', () => {
@@ -180,6 +182,32 @@ describe('le sol', () => {
       expect(sonE.pointA(p, h).z).not.toBe(sonE.pointA(p, h + 0.2).z);
     }
     expect(sonE.coteDe(en(42, 38, 1))).toBe(4.5);
+  });
+});
+
+describe('un pont de pierre', () => {
+  // Un pont droit au sud, de 10 à 175 m, sur un fleuve de 60 à 125 m.
+  const pont = { id: 'pont', passerelle: [{ x: 60, z: 10 }, { x: 60, z: 175 }], largeurM: 15.4, hauteurM: 15.8, pont: true as const };
+  const scene = { ...villeDe([maison('dessous', [55, 52, 65, 56], [])]), fleuve: [{ x: -200, nord: 60, sud: 125 }, { x: 300, nord: 60, sud: 125 }], pontons: [pont] };
+  const { coteDe, pointA } = espace(scene), marche = espace(scene).pour(HOMME_M);
+
+  it('se franchit d’une rive à l’autre, par-dessus la maison qu’il couvre', () => {
+    expect(marche.cheminsDepuis(en(60, 6)).cout(en(60, 179))).toBeCloseTo(173, 6);
+    expect(coteDe(en(60, 92))).toBeCloseTo(15.8, 6);
+    // Sans pont, par le bout du fleuve.
+    expect(espace({ ...scene, pontons: [] }).pour(HOMME_M).cheminsDepuis(en(60, 6)).cout(en(60, 179))).toBeGreaterThan(500);
+  });
+
+  it('laisse passer sous sa petite arche, sans monter ; ses parapets et sa culée arrêtent', () => {
+    const [ouest, est] = [en(50, 37.4), en(70, 37.4)];
+    expect([marche.trajet(ouest, est)?.z, marche.cheminsDepuis(ouest).cout(est)]).toEqual([0, 20]);
+    const dessus = en(60, 37.4, 1), cote = coteDe(dessus)!;
+    expect(cote).toBeGreaterThan(4);
+    expect([coteDe(en(60, 37.4)), pointA(en(60, 37.4), cote)]).toEqual([0, dessus]);
+    const bord = marche.glisser(dessus, est).p;
+    expect(M * bord.x).toBeLessThan(60 + 7.7 - HOMME_M);
+    expect(coteDe(bord)).toBeCloseTo(cote, 6);
+    expect(marche.trajet(en(50, 18), en(70, 18))).toBeNull();
   });
 });
 

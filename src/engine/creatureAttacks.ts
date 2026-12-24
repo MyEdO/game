@@ -9,6 +9,8 @@
  * Type (`breath-types.json`).
  */
 import { libelleDesPAIgnores, type ArmourBypass } from './armourBypass';
+import { activeSymptoms } from './passifsDeMaladie';
+import { traitsPortes } from './talentsPossedes';
 import { traitLisible } from './traits/dispatch';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -282,9 +284,13 @@ export function armeDesTentacules(c: Pick<Combatant, 'weapons'>, a: CreatureAtta
 // Capacités SUR SOI (ciblage:'soi') — transformation/mue/auto-buff octroyées par un trait
 // ---------------------------------------------------------------------------
 
-/** Manœuvres SUR SOI (`ciblage:'soi'`) octroyées par `traits` (Métamorphose humain↔hybride de
- *  l'Enfant d'Ulric…), chacune une fois. SÉPARÉ de `creatureAttacks` (orienté attaque : une manœuvre par trait). PUR. */
-export function selfManeuversOf(traits: TraitList, cat: Catalogue = catalogueDuProcessus()): ManeuverDef[] {
-  const ids = new Set(traits.flatMap((tr) => (entreeDe('traits', tr.id, cat)?.grantsManeuvers ?? []).map((r) => r.id)));
-  return [...ids].flatMap((id) => entreeDe('maneuvers', id, cat) ?? []).filter((def) => def.ciblage === 'soi');
+/** Manœuvres SUR SOI (`ciblage:'soi'`) octroyées par les Traits portés et les symptômes actifs de `c` (Métamorphose
+ *  humain↔hybride de l'Enfant d'Ulric ; FOH 48 l.23), chacune une fois. SÉPARÉ de `creatureAttacks` (orienté attaque : une
+ *  manœuvre par trait). PUR. */
+export function selfManeuversOf(c: Combatant, cat: Catalogue = catalogueDuProcessus()): ManeuverDef[] {
+  const octrois = [
+    ...traitsPortes(c, cat).flatMap((tr) => entreeDe('traits', tr.id, cat)?.grantsManeuvers ?? []),
+    ...activeSymptoms(c).flatMap((s) => entreeDe('symptoms', s.inst.symptomId, cat)?.grantsManeuvers ?? []),
+  ];
+  return [...new Set(octrois.map((r) => r.id))].flatMap((id) => entreeDe('maneuvers', id, cat) ?? []).filter((def) => def.ciblage === 'soi');
 }
