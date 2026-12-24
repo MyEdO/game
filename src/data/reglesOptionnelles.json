@@ -1368,6 +1368,48 @@
     "hint": "Ce que coûte l’indemnisation des habitants d’un lieu mécontents, en pistoles d’argent par homme en armes que le lieu compte. Par défaut : 1."
   },
   {
+    "id": "impot-par-tete-pistoles",
+    "type": "reglesOptionnelles",
+    "label": "Impôt par tête d’une ville (pistoles par an)",
+    "ref": "EDOC 05 l.240",
+    "maison": "Le livre donne au moins dix pistoles par an et par membre d’un ménage, dans la plupart des Domaines. Une ville gouvernée lève cette somme, plus ou moins selon ce que son conseil a voté.",
+    "group": "Marché",
+    "kind": "param",
+    "default": 10,
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "hint": "Ce que verse par an chaque habitant imposé d’une ville gouvernée, à l’impôt ordinaire. Par défaut : 10."
+  },
+  {
+    "id": "habitants-imposes-pct",
+    "type": "reglesOptionnelles",
+    "label": "Habitants imposés d’une ville (%)",
+    "ref": "EDOC 05 l.238-240",
+    "maison": "Le livre dit que presque seule la classe ouvrière, sans propriété et sans guilde, paie tous ses impôts, sans dire combien elle compte. Cette part des habitants verse l’impôt par tête à la ville.",
+    "group": "Marché",
+    "kind": "param",
+    "default": 40,
+    "min": 0,
+    "max": 100,
+    "step": 5,
+    "hint": "Part des habitants d’une ville gouvernée qui paient l’impôt par tête. Par défaut : 40 %."
+  },
+  {
+    "id": "habitants-par-ouvrier-des-rues",
+    "type": "reglesOptionnelles",
+    "label": "Habitants par ouvrier des rues d’une ville",
+    "ref": "MCLB 02 l.2304, NADJ 05 l.441",
+    "maison": "Le livre dit que Middenheim emploie plusieurs travailleurs aux rues et aux égouts, et donne aux balayeurs le Statut Bronze 3, sans dire combien ils sont. Une ville gouvernée qui entretient ses rues en paie un pour ce nombre d’habitants.",
+    "group": "Marché",
+    "kind": "param",
+    "default": 500,
+    "min": 50,
+    "max": 5000,
+    "step": 50,
+    "hint": "Combien d’habitants une ville compte pour chaque ouvrier qui entretient ses rues, et qu’elle paie. Par défaut : 500."
+  },
+  {
     "id": "deroute-seuil-premier-test",
     "type": "reglesOptionnelles",
     "label": "Déroute : pertes du premier Test (%)",

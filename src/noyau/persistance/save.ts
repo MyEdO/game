@@ -62,6 +62,8 @@ import {
   ref,
   recordDIds,
 } from '../../data/schemas/grammaire/ref';
+import { niveauDImpotSchema, soinDesRuesSchema } from '../../data/schemas/grammaire/affaire-de-ville';
+import { gouvernementSchema } from '../../data/schemas/grammaire/gouvernement';
 import { chefsDuLieuSchema, effectifDuLieuSchema, guetDuLieuSchema, posteDuLieuSchema } from '../../data/schemas/grammaire/effectif';
 import { coeurSchema, essaiDArmureSchema, sizeCategorySchema, statutSchema } from '../../data/schemas/grammaire/valeurs';
 import { champsDeSourceNeuve, expertConnuSchema } from '../../data/schemas/grammaire/mecanique';
@@ -386,6 +388,18 @@ const etatDesPostesSchema = z.strictObject({
   jauges: recordDIds('jauge', etatDeJaugeSchema, 'lieu').optional(),
 });
 
+/** Une ville gouvernée (`EtatDeJeu.villes`) à la frontière de la save. MyEdO/game#7769 */
+const deliberationSchema = z.strictObject({ echeance: z.number(), dites: z.record(z.string(), z.string()).optional() });
+const herosDesigneSchema = z.strictObject({ id: z.string().min(1) });
+const etatDeVilleSchema = z.strictObject({
+  caisse: z.int().nonnegative(), impot: niveauDImpotSchema.optional(), rues: soinDesRuesSchema.optional(), corvee: z.literal(true).optional(),
+  affaires: recordDIds('affaireDeVille', deliberationSchema).optional(),
+  tranchees: recordDIds('affaireDeVille', z.number()).optional(),
+  scrutins: z.record(z.string(), deliberationSchema.extend({ candidat: herosDesigneSchema })).optional(),
+  tenus: z.record(z.string(), z.array(herosDesigneSchema).min(1)).optional(),
+  tentatives: z.record(z.string(), z.int().positive()).optional(), proposition: z.number().optional(),
+});
+
 /** La solde des hommes d'une compagnie (`Compagnie.solde`) à la frontière de la save. ADE II 08 l.55-56 */
 const soldeSchema = z.strictObject({
   demie: z.literal(true).optional(), impayee: z.strictObject({ jours: z.int().positive(), tenueJusquA: z.int().nonnegative().optional() }).optional(),
@@ -394,7 +408,7 @@ const soldeSchema = z.strictObject({
 /** La tenue d'un lieu de la carte de l'état à la frontière de la save : celle d'un établissement, ses compagnies de
  *  départ, ses hommes en armes et leurs chefs de départ. MyEdO/game#5587 ; MyEdO/game#7672 */
 const tenueDuLieuSchema = tenueDuNoeudSchema.extend({ compagnies: z.array(compagnieDeDepartSchema).optional(), site: siteDuLieuSchema.optional(), effectif: effectifDuLieuSchema.optional(), guet: guetDuLieuSchema.optional(),
-  chefs: chefsDuLieuSchema.optional() });
+  controle: ref('table', undefined, 'tiree').optional(), gouvernement: gouvernementSchema.optional(), chefs: chefsDuLieuSchema.optional() });
 
 /** Une fouille close appartient à la rangée du site et ne s'y répète pas. La découverte d'un lieu reste attachée
  *  au site déclaré sur la carte, même lorsque celui-ci n'imposait pas de rangée. Lustria 84 l.9-11, l.44 */
@@ -528,6 +542,9 @@ function etatsParLieuRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
     || refuse(data.blocus, (v) => v === true)
     || refuse(data.guetRenforce, (v) => v === true)
     || refuse(data.postesDesLieux, (e) => parserSousCatalogue(etatDesPostesSchema, e, cat).success)
+    || refuse(data.villes, (e) => parserSousCatalogue(etatDeVilleSchema, e, cat).success)
+    || Object.entries(data.villes ?? {}).some(([lieu, v]) => [...Object.keys(v?.scrutins ?? {}), ...Object.keys(v?.tenus ?? {})]
+      .some((siege) => !lieux.find((p) => p.id === lieu)?.gouvernement?.sieges.some((x) => x.id === siege)))
     || refuse(data.recherchesDuMilieu, (jour) => jourSchema.safeParse(jour).success && jour <= dayIndex(data.gameTime))
     || refuse(data.jungle, (n) => z.int().positive().safeParse(n).success);
 }
@@ -729,7 +746,7 @@ const expertsRefuses = (data: DonneesDeSave, cat: Catalogue): boolean =>
 const faitsDuTourSchema = z.array(z.strictObject({
   rang: z.int().nonnegative(),
   fait: z.looseObject({
-    genre: z.enum({ ordre: 'ordre', depart: 'depart', arrivee: 'arrivee', rencontre: 'rencontre', issue: 'issue', prise: 'prise', mort: 'mort', dissolution: 'dissolution', levee: 'levee', cloture: 'cloture', 'objectif-rempli': 'objectif-rempli', 'objectif-echoue': 'objectif-echoue', 'expedition-partie': 'expedition-partie', 'expedition-rentree': 'expedition-rentree', 'expedition-perdue': 'expedition-perdue', 'grief-deplace': 'grief-deplace', 'grief-eteint': 'grief-eteint', 'contrat-offert': 'contrat-offert', oubli: 'oubli', 'reponse-rentree': 'reponse-rentree', 'bras-de-fer': 'bras-de-fer', delit: 'delit', chasse: 'chasse', embuscade: 'embuscade', rapport: 'rapport', pertes: 'pertes', 'garnison-repliee': 'garnison-repliee', 'garnison-rejointe': 'garnison-rejointe', 'equipe-rentree': 'equipe-rentree', 'poste-vacant': 'poste-vacant', 'poste-pris': 'poste-pris', releve: 'releve', 'travail-fini': 'travail-fini', 'humeur-du-lieu': 'humeur-du-lieu', solde: 'solde', 'troupe-partie': 'troupe-partie' } satisfies { [G in FaitDuTour['genre']]: G }),
+    genre: z.enum({ ordre: 'ordre', depart: 'depart', arrivee: 'arrivee', rencontre: 'rencontre', issue: 'issue', prise: 'prise', mort: 'mort', dissolution: 'dissolution', levee: 'levee', cloture: 'cloture', 'objectif-rempli': 'objectif-rempli', 'objectif-echoue': 'objectif-echoue', 'expedition-partie': 'expedition-partie', 'expedition-rentree': 'expedition-rentree', 'expedition-perdue': 'expedition-perdue', 'grief-deplace': 'grief-deplace', 'grief-eteint': 'grief-eteint', 'contrat-offert': 'contrat-offert', oubli: 'oubli', 'reponse-rentree': 'reponse-rentree', 'bras-de-fer': 'bras-de-fer', delit: 'delit', chasse: 'chasse', embuscade: 'embuscade', rapport: 'rapport', pertes: 'pertes', 'garnison-repliee': 'garnison-repliee', 'garnison-rejointe': 'garnison-rejointe', 'equipe-rentree': 'equipe-rentree', 'poste-vacant': 'poste-vacant', 'poste-pris': 'poste-pris', releve: 'releve', 'travail-fini': 'travail-fini', 'humeur-du-lieu': 'humeur-du-lieu', 'affaire-tranchee': 'affaire-tranchee', 'siege-de-ville': 'siege-de-ville', solde: 'solde', 'troupe-partie': 'troupe-partie' } satisfies { [G in FaitDuTour['genre']]: G }),
     numero: z.int().positive(),
     origine: z.int().nonnegative().optional(),
     grief: z.strictObject({ objet: z.strictObject({ id: z.string(), nom: z.string() }), poursuite: z.strictObject({ id: z.string(), nom: z.string() }) }).optional(),

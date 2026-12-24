@@ -151,6 +151,8 @@ export interface MapPlace extends ChampsDAmarrage {
   presences?: Id<'faction'>[];
   /** Les compagnies qu'une partie neuve pose au lieu (`poserLesCompagniesDeDepart`). MyEdO/game#5585 */
   compagnies?: CompagnieDeDepart[];
+  /** Qui y siège et comment s'y tranche une affaire (`noyau/affairesDeVille.ts`). MyEdO/game#7769 */
+  gouvernement?: z.output<typeof mapPlaceSchema>['gouvernement'];
   /** La région la plus interne où se tient le lieu (`regionDe`). MyEdO/game#5490 */
   region?: { id: IdDeRegion };
   /** La croissance du lieu (`croissanceDuLieu`), dont les paliers atteints relèvent sa Taille et sa Richesse en jeu

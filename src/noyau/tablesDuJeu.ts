@@ -76,6 +76,7 @@ import { TABLES as grappins } from './grappins';
 import { TABLES as sequenceCore } from './sequenceCore';
 import { TABLES as conversation } from './conversation';
 import { TABLES as horloge } from './horloge';
+import { TABLES as siegerEnVille } from './siegerEnVille';
 import { TABLES as tourDeCampagne } from './tourDeCampagne';
 import { TABLES as interactionsDExploration } from './interactionsDExploration';
 import { TABLES as lienDeLaBete } from './lienDeLaBete';
@@ -177,6 +178,7 @@ function assembler() {
     shipwreck.appliers,
     sites.appliers,
     tavernFlow.appliers,
+    siegerEnVille.appliers,
     tourDeCampagne.appliers,
     trainDeVie.appliers,
     gainDesRevenus.appliers,

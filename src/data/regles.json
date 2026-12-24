@@ -3943,6 +3943,63 @@
     ]
   },
   {
+    "id": "peser-sur-un-conseil",
+    "type": "regles",
+    "label": "Peser sur un conseil",
+    "descRef": {
+      "book": "empire-en-ruine-compagnon",
+      "ch": "100",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "une-offre-que-vous-ne-pouvez-pas-refuser",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "524f1ff67168ea15"
+        }
+      ]
+    },
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 87,
+      "note": "EERC 100 l.63"
+    },
+    "maison": "Un héros gagne une voix du conseil d’une ville, ou celle de son seigneur, par un Test réussi : elle soutient alors l’issue qu’il défend. Chaque tentative rend la suivante plus dure d’un cran ; à la quatrième, la voix est hostile et n’écoute plus. Elle oublie une tentative par tour de campagne.",
+    "tests": [
+      {
+        "id": "charme",
+        "label": "Convaincre une voix",
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 87,
+          "note": "EERC 100 l.63"
+        },
+        "test": {
+          "skill": {
+            "id": "charme"
+          },
+          "difficulty": "accessible"
+        }
+      },
+      {
+        "id": "intimidation",
+        "label": "Faire pression sur une voix",
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 87,
+          "note": "EERC 100 l.63"
+        },
+        "test": {
+          "skill": {
+            "id": "intimidation"
+          },
+          "difficulty": "accessible"
+        }
+      }
+    ]
+  },
+  {
     "id": "bras-de-fer-en-ville",
     "type": "regles",
     "label": "Bras de fer en ville",

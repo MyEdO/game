@@ -2445,6 +2445,17 @@ const CODEX_SPECS = {
       ...reverseSections('croissances', c.id, bibliotheque, cat)),
     }, cat)),
   },
+  affairesDeVille: {
+    label: 'codex.fiche.affairesDeVille', genre: 'codex.genre.affairesDeVille', group: 'monde',
+    // Ce que la ville tranche, et ce que chaque issue lui coûte. MyEdO/game#7769
+    build: (_bibliotheque, cat) => collectionDuCatalogue('affairesDeVille', cat).map((a) => depuisEnveloppe(a, {
+      meta: facts(
+        fact(tr('codex.fiche.affaireDelai'), tr('codex.fiche.affaireJours', { n: a.delai })), fact(tr('codex.fiche.affaireRepos'), tr('codex.fiche.affaireJours', { n: a.repos })),
+        fact(tr('codex.fiche.affaireSinon'), a.issues.find((i) => i.id === a.sinon.id)?.label ?? null),
+      ),
+      sections: sections({ title: tr('codex.fiche.affaireIssues'), rows: a.issues.map((i): CodexRow => ({ t: 'kv', k: i.label, v: i.coute === undefined ? '' : tr('codex.fiche.affaireCoute', { n: i.coute }) })) }),
+    }, cat)),
+  },
   milieux: {
     label: 'codex.fiche.milieux', genre: 'codex.genre.milieux', group: 'monde',
     // Les milieux fils, les herbes, les potions et les créatures qui nomment le milieu, en références inverses. MyEdO/game#5491 ; MyEdO/game#6550

@@ -915,6 +915,7 @@ export { recitEnVue, type RecitEnVue } from './recitEnVue';
 export { dossierDuBien, possessionsEnVue } from './possessionsEnVue';
 export { domainesEnVue } from './domainesEnVue';
 export { tientSonPoste, type EmploiEnArmes } from './gardeEnVue';
+export { villeEnVue } from './villeEnVue';
 export { lieuTenuEnVue } from './lieuTenuEnVue';
 export {
   forcesAPreparer,
