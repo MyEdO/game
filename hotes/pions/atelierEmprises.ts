@@ -438,7 +438,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
           <div class="ae-ligne" data-editer-vis><button data-appliquer-vis>Appliquer</button><button data-retirer-vis>Retirer</button></div>
           <small data-aide-vis></small>
         </div>
-        <div class="ae-ligne" data-pente-egale><button data-egale-pignon>Pente égale à pignons</button><button data-egale-croupes>Pente égale en croupes</button></div>
+        <div class="ae-ligne" data-pente-egale><button data-egale-pignon title="Tous les pans à la même pente, deux pignons au bout.">Pignons égaux</button><button data-egale-croupes title="Tous les pans à la même pente, un par mur.">Croupes égales</button></div>
         <button data-auto>Toit automatique</button>
         <button data-monument title="Un monument se compose de volumes : corps, tours, grands toits, arcades, galeries. Ils se règlent dans les valeurs de l’emprise.">Changer en monument</button>
         <details data-avance><summary>Pans libres</summary>

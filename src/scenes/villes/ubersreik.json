@@ -69514,8 +69514,8 @@
      },
      "facing": "S",
      "pos": {
-      "x": -60.235000000000014,
-      "y": -286.5855
+      "x": -62.86,
+      "y": -284.68
      }
     },
     {
@@ -69526,8 +69526,8 @@
      },
      "facing": "S",
      "pos": {
-      "x": -59.742999999999995,
-      "y": -284.7495
+      "x": -60.09,
+      "y": -282.53
      }
     },
     {
@@ -69550,8 +69550,8 @@
      },
      "facing": "S",
      "pos": {
-      "x": -64.94549999999998,
-      "y": -282.7365
+      "x": -64.49,
+      "y": -283.63
      }
     },
     {
@@ -69731,8 +69731,8 @@
      },
      "facing": "S",
      "pos": {
-      "x": -21.5625,
-      "y": -148.15500000000003
+      "x": -20.45,
+      "y": -148.72
      }
     },
     {
@@ -69743,8 +69743,8 @@
      },
      "facing": "O",
      "pos": {
-      "x": -21.5625,
-      "y": -148.67000000000002
+      "x": -20.68,
+      "y": -149.88
      }
     },
     {
@@ -69755,8 +69755,8 @@
      },
      "facing": "S",
      "pos": {
-      "x": -22.484999999999957,
-      "y": -148.64500000000004
+      "x": -23.44,
+      "y": -148.95
      }
     },
     {
@@ -69767,8 +69767,8 @@
      },
      "facing": "S",
      "pos": {
-      "x": -22.484999999999957,
-      "y": -148.24
+      "x": -23.66,
+      "y": -149.86
      }
     },
     {
@@ -69779,8 +69779,8 @@
      },
      "facing": "S",
      "pos": {
-      "x": -22.484999999999957,
-      "y": -147.82000000000005
+      "x": -23.62,
+      "y": -145.59
      }
     },
     {
@@ -70180,8 +70180,8 @@
      },
      "facing": "S",
      "pos": {
-      "x": -272.1369468174581,
-      "y": -113.84484677197759
+      "x": -270.64,
+      "y": -113.84
      }
     },
     {
@@ -70192,8 +70192,8 @@
      },
      "facing": "S",
      "pos": {
-      "x": -271.48694681745815,
-      "y": -113.84484677197759
+      "x": -270.78,
+      "y": -113.14
      }
     },
     {
@@ -70204,8 +70204,8 @@
      },
      "facing": "O",
      "pos": {
-      "x": -271.48694681745815,
-      "y": -113.84484677197759
+      "x": -271.03,
+      "y": -114.74
      },
      "sur": "fret-caisse-0581"
     },
@@ -70266,8 +70266,8 @@
      },
      "facing": "S",
      "pos": {
-      "x": 106.87673879525471,
-      "y": -117.08461733476264
+      "x": 105.99,
+      "y": -117.54
      }
     },
     {
@@ -70278,8 +70278,8 @@
      },
      "facing": "S",
      "pos": {
-      "x": 107.52673879525469,
-      "y": -117.08461733476264
+      "x": 107.37,
+      "y": -118.07
      }
     },
     {
@@ -70290,8 +70290,8 @@
      },
      "facing": "E",
      "pos": {
-      "x": 107.52673879525469,
-      "y": -117.08461733476264
+      "x": 108.11,
+      "y": -117.89
      },
      "sur": "fret-caisse-0601"
     },
@@ -70474,8 +70474,8 @@
      },
      "facing": "O",
      "pos": {
-      "x": 52.06534324077211,
-      "y": -77.60830883590177
+      "x": 50.45,
+      "y": -76.43
      }
     },
     {
@@ -70486,8 +70486,8 @@
      },
      "facing": "O",
      "pos": {
-      "x": 68.22378103072924,
-      "y": -73.73911655394687
+      "x": 67.2,
+      "y": -72.32
      }
     },
     {
@@ -70657,8 +70657,8 @@
      },
      "facing": "O",
      "pos": {
-      "x": -274.59191715791445,
-      "y": -65.95560857254247
+      "x": -275.09,
+      "y": -65.88
      }
     },
     {
@@ -70669,8 +70669,8 @@
      },
      "facing": "S",
      "pos": {
-      "x": -273.9419171579144,
-      "y": -65.95560857254247
+      "x": -272.44,
+      "y": -65.96
      }
     },
     {
@@ -70681,8 +70681,8 @@
      },
      "facing": "S",
      "pos": {
-      "x": -273.9419171579144,
-      "y": -65.95560857254247
+      "x": -272.61,
+      "y": -65.27
      },
      "sur": "fret-caisse-0623"
     },
@@ -70959,8 +70959,8 @@
      },
      "facing": "E",
      "pos": {
-      "x": -124.14619685389516,
-      "y": -216.1843144467061
+      "x": -119.9,
+      "y": -219.27
      }
     },
     {
@@ -70971,8 +70971,8 @@
      },
      "facing": "S",
      "pos": {
-      "x": -123.91570070459005,
-      "y": -215.7803385499554
+      "x": -123.53,
+      "y": -216.97
      }
     },
     {
@@ -141428,12 +141428,6 @@
       ]
      },
      "label": "Tour de la jonction de Roche Noire",
-     "cotesAveugles": [
-      0,
-      1,
-      2,
-      4
-     ],
      "ajouts": [
       {
        "type": "porteDeFacade",
@@ -141560,6 +141554,214 @@
        "h": 1.52,
        "couleur": "#584638",
        "graine": 23009,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 0,
+       "x": 0,
+       "y": 15.81,
+       "z": 0.06,
+       "w": 0.42,
+       "h": 1.32,
+       "couleur": "#584638",
+       "graine": 23005,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 0,
+       "x": 0,
+       "y": 19.31,
+       "z": 0.06,
+       "w": 0.42,
+       "h": 1.32,
+       "couleur": "#584638",
+       "graine": 23006,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 0,
+       "x": 0,
+       "y": 22.81,
+       "z": 0.06,
+       "w": 0.42,
+       "h": 1.32,
+       "couleur": "#584638",
+       "graine": 23007,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 0,
+       "x": 0,
+       "y": 26.31,
+       "z": 0.06,
+       "w": 0.42,
+       "h": 1.32,
+       "couleur": "#584638",
+       "graine": 23008,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 1,
+       "x": 0,
+       "y": 15.81,
+       "z": 0.06,
+       "w": 0.42,
+       "h": 1.32,
+       "couleur": "#584638",
+       "graine": 23042,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 1,
+       "x": 0,
+       "y": 19.31,
+       "z": 0.06,
+       "w": 0.42,
+       "h": 1.32,
+       "couleur": "#584638",
+       "graine": 23043,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 1,
+       "x": 0,
+       "y": 22.81,
+       "z": 0.06,
+       "w": 0.42,
+       "h": 1.32,
+       "couleur": "#584638",
+       "graine": 23044,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 1,
+       "x": 0,
+       "y": 26.31,
+       "z": 0.06,
+       "w": 0.42,
+       "h": 1.32,
+       "couleur": "#584638",
+       "graine": 23045,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 2,
+       "x": 0,
+       "y": 15.81,
+       "z": 0.06,
+       "w": 0.42,
+       "h": 1.32,
+       "couleur": "#584638",
+       "graine": 23079,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 2,
+       "x": 0,
+       "y": 19.31,
+       "z": 0.06,
+       "w": 0.42,
+       "h": 1.32,
+       "couleur": "#584638",
+       "graine": 23080,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 2,
+       "x": 0,
+       "y": 22.81,
+       "z": 0.06,
+       "w": 0.42,
+       "h": 1.32,
+       "couleur": "#584638",
+       "graine": 23081,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 2,
+       "x": 0,
+       "y": 26.31,
+       "z": 0.06,
+       "w": 0.42,
+       "h": 1.32,
+       "couleur": "#584638",
+       "graine": 23082,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 4,
+       "x": 0,
+       "y": 15.81,
+       "z": 0.06,
+       "w": 0.42,
+       "h": 1.32,
+       "couleur": "#584638",
+       "graine": 23153,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 4,
+       "x": 0,
+       "y": 19.31,
+       "z": 0.06,
+       "w": 0.42,
+       "h": 1.32,
+       "couleur": "#584638",
+       "graine": 23154,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 4,
+       "x": 0,
+       "y": 22.81,
+       "z": 0.06,
+       "w": 0.42,
+       "h": 1.32,
+       "couleur": "#584638",
+       "graine": 23155,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 4,
+       "x": 0,
+       "y": 26.31,
+       "z": 0.06,
+       "w": 0.42,
+       "h": 1.32,
+       "couleur": "#584638",
+       "graine": 23156,
        "volets": false,
        "cintree": true
       }
@@ -142650,10 +142852,6 @@
       "niveauDeRonde": 3
      },
      "label": "Sixième tour du front du Bastion",
-     "cotesAveugles": [
-      1,
-      3
-     ],
      "ajouts": [
       {
        "type": "porteDeFacade",
@@ -142780,6 +142978,110 @@
        "h": 1.52,
        "couleur": "#584638",
        "graine": 23609,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 1,
+       "x": 0,
+       "y": 15.81,
+       "z": 0.06,
+       "w": 0.42,
+       "h": 1.32,
+       "couleur": "#584638",
+       "graine": 23642,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 1,
+       "x": 0,
+       "y": 19.31,
+       "z": 0.06,
+       "w": 0.42,
+       "h": 1.32,
+       "couleur": "#584638",
+       "graine": 23643,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 1,
+       "x": 0,
+       "y": 22.81,
+       "z": 0.06,
+       "w": 0.42,
+       "h": 1.32,
+       "couleur": "#584638",
+       "graine": 23644,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 1,
+       "x": 0,
+       "y": 26.31,
+       "z": 0.06,
+       "w": 0.42,
+       "h": 1.32,
+       "couleur": "#584638",
+       "graine": 23645,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 3,
+       "x": 0,
+       "y": 15.81,
+       "z": 0.06,
+       "w": 0.42,
+       "h": 1.32,
+       "couleur": "#584638",
+       "graine": 23716,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 3,
+       "x": 0,
+       "y": 19.31,
+       "z": 0.06,
+       "w": 0.42,
+       "h": 1.32,
+       "couleur": "#584638",
+       "graine": 23717,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 3,
+       "x": 0,
+       "y": 22.81,
+       "z": 0.06,
+       "w": 0.42,
+       "h": 1.32,
+       "couleur": "#584638",
+       "graine": 23718,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 3,
+       "x": 0,
+       "y": 26.31,
+       "z": 0.06,
+       "w": 0.42,
+       "h": 1.32,
+       "couleur": "#584638",
+       "graine": 23719,
        "volets": false,
        "cintree": true
       }
@@ -778090,15 +778392,163 @@
        "graine": 37098,
        "volets": false,
        "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 0,
+       "x": 0,
+       "y": 22.24,
+       "z": 0.06,
+       "w": 0.45,
+       "h": 1.26,
+       "couleur": "#584638",
+       "graine": 37078,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 0,
+       "x": 0,
+       "y": 25.64,
+       "z": 0.06,
+       "w": 0.45,
+       "h": 1.26,
+       "couleur": "#584638",
+       "graine": 37079,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 2,
+       "x": 0,
+       "y": 22.24,
+       "z": 0.06,
+       "w": 0.45,
+       "h": 1.26,
+       "couleur": "#584638",
+       "graine": 37152,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 2,
+       "x": 0,
+       "y": 25.64,
+       "z": 0.06,
+       "w": 0.45,
+       "h": 1.26,
+       "couleur": "#584638",
+       "graine": 37153,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 3,
+       "x": 0,
+       "y": 22.24,
+       "z": 0.06,
+       "w": 0.45,
+       "h": 1.26,
+       "couleur": "#584638",
+       "graine": 37189,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 3,
+       "x": 0,
+       "y": 25.64,
+       "z": 0.06,
+       "w": 0.45,
+       "h": 1.26,
+       "couleur": "#584638",
+       "graine": 37190,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 4,
+       "x": 0,
+       "y": 22.24,
+       "z": 0.06,
+       "w": 0.45,
+       "h": 1.26,
+       "couleur": "#584638",
+       "graine": 37226,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 4,
+       "x": 0,
+       "y": 25.64,
+       "z": 0.06,
+       "w": 0.45,
+       "h": 1.26,
+       "couleur": "#584638",
+       "graine": 37227,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 6,
+       "x": 0,
+       "y": 22.24,
+       "z": 0.06,
+       "w": 0.45,
+       "h": 1.26,
+       "couleur": "#584638",
+       "graine": 37300,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 6,
+       "x": 0,
+       "y": 25.64,
+       "z": 0.06,
+       "w": 0.45,
+       "h": 1.26,
+       "couleur": "#584638",
+       "graine": 37301,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 7,
+       "x": 0,
+       "y": 22.24,
+       "z": 0.06,
+       "w": 0.45,
+       "h": 1.26,
+       "couleur": "#584638",
+       "graine": 37337,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 7,
+       "x": 0,
+       "y": 25.64,
+       "z": 0.06,
+       "w": 0.45,
+       "h": 1.26,
+       "couleur": "#584638",
+       "graine": 37338,
+       "volets": false,
+       "cintree": true
       }
-     ],
-     "cotesAveugles": [
-      0,
-      2,
-      3,
-      4,
-      6,
-      7
      ]
     },
     {
@@ -782695,15 +783145,163 @@
        "graine": 550,
        "volets": false,
        "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 1,
+       "x": 0,
+       "y": 22.24,
+       "z": 0.06,
+       "w": 0.45,
+       "h": 1.26,
+       "couleur": "#584638",
+       "graine": 567,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 1,
+       "x": 0,
+       "y": 25.64,
+       "z": 0.06,
+       "w": 0.45,
+       "h": 1.26,
+       "couleur": "#584638",
+       "graine": 568,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 2,
+       "x": 0,
+       "y": 22.24,
+       "z": 0.06,
+       "w": 0.45,
+       "h": 1.26,
+       "couleur": "#584638",
+       "graine": 604,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 2,
+       "x": 0,
+       "y": 25.64,
+       "z": 0.06,
+       "w": 0.45,
+       "h": 1.26,
+       "couleur": "#584638",
+       "graine": 605,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 3,
+       "x": 0,
+       "y": 22.24,
+       "z": 0.06,
+       "w": 0.45,
+       "h": 1.26,
+       "couleur": "#584638",
+       "graine": 641,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 3,
+       "x": 0,
+       "y": 25.64,
+       "z": 0.06,
+       "w": 0.45,
+       "h": 1.26,
+       "couleur": "#584638",
+       "graine": 642,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 4,
+       "x": 0,
+       "y": 22.24,
+       "z": 0.06,
+       "w": 0.45,
+       "h": 1.26,
+       "couleur": "#584638",
+       "graine": 678,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 4,
+       "x": 0,
+       "y": 25.64,
+       "z": 0.06,
+       "w": 0.45,
+       "h": 1.26,
+       "couleur": "#584638",
+       "graine": 679,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 6,
+       "x": 0,
+       "y": 22.24,
+       "z": 0.06,
+       "w": 0.45,
+       "h": 1.26,
+       "couleur": "#584638",
+       "graine": 752,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 6,
+       "x": 0,
+       "y": 25.64,
+       "z": 0.06,
+       "w": 0.45,
+       "h": 1.26,
+       "couleur": "#584638",
+       "graine": 753,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 7,
+       "x": 0,
+       "y": 22.24,
+       "z": 0.06,
+       "w": 0.45,
+       "h": 1.26,
+       "couleur": "#584638",
+       "graine": 789,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 7,
+       "x": 0,
+       "y": 25.64,
+       "z": 0.06,
+       "w": 0.45,
+       "h": 1.26,
+       "couleur": "#584638",
+       "graine": 790,
+       "volets": false,
+       "cintree": true
       }
-     ],
-     "cotesAveugles": [
-      1,
-      2,
-      3,
-      4,
-      6,
-      7
      ]
     },
     {
@@ -784057,15 +784655,163 @@
        "graine": 73653,
        "volets": false,
        "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 0,
+       "x": 0,
+       "y": 22.24,
+       "z": 0.06,
+       "w": 0.45,
+       "h": 1.26,
+       "couleur": "#584638",
+       "graine": 73633,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 0,
+       "x": 0,
+       "y": 25.64,
+       "z": 0.06,
+       "w": 0.45,
+       "h": 1.26,
+       "couleur": "#584638",
+       "graine": 73634,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 1,
+       "x": 0,
+       "y": 22.24,
+       "z": 0.06,
+       "w": 0.45,
+       "h": 1.26,
+       "couleur": "#584638",
+       "graine": 73670,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 1,
+       "x": 0,
+       "y": 25.64,
+       "z": 0.06,
+       "w": 0.45,
+       "h": 1.26,
+       "couleur": "#584638",
+       "graine": 73671,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 2,
+       "x": 0,
+       "y": 22.24,
+       "z": 0.06,
+       "w": 0.45,
+       "h": 1.26,
+       "couleur": "#584638",
+       "graine": 73707,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 2,
+       "x": 0,
+       "y": 25.64,
+       "z": 0.06,
+       "w": 0.45,
+       "h": 1.26,
+       "couleur": "#584638",
+       "graine": 73708,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 3,
+       "x": 0,
+       "y": 22.24,
+       "z": 0.06,
+       "w": 0.45,
+       "h": 1.26,
+       "couleur": "#584638",
+       "graine": 73744,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 3,
+       "x": 0,
+       "y": 25.64,
+       "z": 0.06,
+       "w": 0.45,
+       "h": 1.26,
+       "couleur": "#584638",
+       "graine": 73745,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 4,
+       "x": 0,
+       "y": 22.24,
+       "z": 0.06,
+       "w": 0.45,
+       "h": 1.26,
+       "couleur": "#584638",
+       "graine": 73781,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 4,
+       "x": 0,
+       "y": 25.64,
+       "z": 0.06,
+       "w": 0.45,
+       "h": 1.26,
+       "couleur": "#584638",
+       "graine": 73782,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 7,
+       "x": 0,
+       "y": 22.24,
+       "z": 0.06,
+       "w": 0.45,
+       "h": 1.26,
+       "couleur": "#584638",
+       "graine": 73892,
+       "volets": false,
+       "cintree": true
+      },
+      {
+       "type": "fenetre",
+       "cote": 7,
+       "x": 0,
+       "y": 25.64,
+       "z": 0.06,
+       "w": 0.45,
+       "h": 1.26,
+       "couleur": "#584638",
+       "graine": 73893,
+       "volets": false,
+       "cintree": true
       }
-     ],
-     "cotesAveugles": [
-      0,
-      1,
-      2,
-      3,
-      4,
-      7
      ]
     },
     {
@@ -815270,11 +816016,95 @@
    ]
   },
   {
-   "id": "materiel-des-artisans",
+   "id": "materiel-des-metiers",
    "emprises": [],
    "decors": [
     {
-     "id": "materiel-des-artisans-tanneurs-1",
+     "id": "materiel-des-metiers-jaugeurs-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tonneaux-pile"
+     },
+     "facing": "N",
+     "pos": {
+      "x": -130.92,
+      "y": -152.91
+     }
+    },
+    {
+     "id": "materiel-des-metiers-jaugeurs-2",
+     "kind": "prop",
+     "decor": {
+      "id": "tonneau"
+     },
+     "facing": "O",
+     "pos": {
+      "x": -121.55,
+      "y": -140.62
+     }
+    },
+    {
+     "id": "materiel-des-metiers-jaugeurs-3",
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "facing": "S",
+     "pos": {
+      "x": -116.04,
+      "y": -141.67
+     }
+    },
+    {
+     "id": "materiel-des-metiers-entreposeurs-1",
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "facing": "O",
+     "pos": {
+      "x": -117.15,
+      "y": -171.3
+     }
+    },
+    {
+     "id": "materiel-des-metiers-entreposeurs-2",
+     "kind": "prop",
+     "decor": {
+      "id": "tonneaux-pile"
+     },
+     "facing": "S",
+     "pos": {
+      "x": -110.08,
+      "y": -162.23
+     }
+    },
+    {
+     "id": "materiel-des-metiers-entreposeurs-3",
+     "kind": "prop",
+     "decor": {
+      "id": "diable-de-debardeur"
+     },
+     "facing": "E",
+     "pos": {
+      "x": -107.03,
+      "y": -172.73
+     }
+    },
+    {
+     "id": "materiel-des-metiers-entreposeurs-4",
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "facing": "S",
+     "pos": {
+      "x": -107.61,
+      "y": -160.85
+     }
+    },
+    {
+     "id": "materiel-des-metiers-tanneurs-1",
      "kind": "prop",
      "decor": {
       "id": "auge"
@@ -815286,7 +816116,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-tanneurs-2",
+     "id": "materiel-des-metiers-tanneurs-2",
      "kind": "prop",
      "decor": {
       "id": "linge-tendu"
@@ -815298,7 +816128,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-tanneurs-3",
+     "id": "materiel-des-metiers-tanneurs-3",
      "kind": "prop",
      "decor": {
       "id": "bac-de-trempe"
@@ -815310,7 +816140,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-tanneurs-4",
+     "id": "materiel-des-metiers-tanneurs-4",
      "kind": "prop",
      "decor": {
       "id": "tonneau"
@@ -815322,7 +816152,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-tanneurs-5",
+     "id": "materiel-des-metiers-tanneurs-5",
      "kind": "prop",
      "decor": {
       "id": "detritus"
@@ -815334,7 +816164,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-tanneurs-6",
+     "id": "materiel-des-metiers-tanneurs-6",
      "kind": "prop",
      "decor": {
       "id": "auge"
@@ -815346,7 +816176,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-tanneurs-7",
+     "id": "materiel-des-metiers-tanneurs-7",
      "kind": "prop",
      "decor": {
       "id": "linge-tendu"
@@ -815358,7 +816188,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-tanneurs-8",
+     "id": "materiel-des-metiers-tanneurs-8",
      "kind": "prop",
      "decor": {
       "id": "bac-de-trempe"
@@ -815370,7 +816200,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-tanneurs-9",
+     "id": "materiel-des-metiers-tanneurs-9",
      "kind": "prop",
      "decor": {
       "id": "tonneau"
@@ -815382,7 +816212,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-megissiers-1",
+     "id": "materiel-des-metiers-megissiers-1",
      "kind": "prop",
      "decor": {
       "id": "linge-tendu"
@@ -815394,7 +816224,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-megissiers-2",
+     "id": "materiel-des-metiers-megissiers-2",
      "kind": "prop",
      "decor": {
       "id": "bac-de-trempe"
@@ -815406,7 +816236,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-megissiers-3",
+     "id": "materiel-des-metiers-megissiers-3",
      "kind": "prop",
      "decor": {
       "id": "auge"
@@ -815418,7 +816248,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-megissiers-4",
+     "id": "materiel-des-metiers-megissiers-4",
      "kind": "prop",
      "decor": {
       "id": "tonneaux-pile"
@@ -815430,7 +816260,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-megissiers-5",
+     "id": "materiel-des-metiers-megissiers-5",
      "kind": "prop",
      "decor": {
       "id": "linge-tendu"
@@ -815442,7 +816272,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-megissiers-6",
+     "id": "materiel-des-metiers-megissiers-6",
      "kind": "prop",
      "decor": {
       "id": "bac-de-trempe"
@@ -815454,7 +816284,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-megissiers-7",
+     "id": "materiel-des-metiers-megissiers-7",
      "kind": "prop",
      "decor": {
       "id": "auge"
@@ -815466,7 +816296,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-dinandiers-1",
+     "id": "materiel-des-metiers-dinandiers-1",
      "kind": "prop",
      "decor": {
       "id": "enclume"
@@ -815478,7 +816308,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-dinandiers-2",
+     "id": "materiel-des-metiers-dinandiers-2",
      "kind": "prop",
      "decor": {
       "id": "tas-de-charbon"
@@ -815490,7 +816320,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-dinandiers-3",
+     "id": "materiel-des-metiers-dinandiers-3",
      "kind": "prop",
      "decor": {
       "id": "etabli"
@@ -815502,7 +816332,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-dinandiers-4",
+     "id": "materiel-des-metiers-dinandiers-4",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -815514,7 +816344,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-dinandiers-5",
+     "id": "materiel-des-metiers-dinandiers-5",
      "kind": "prop",
      "decor": {
       "id": "enclume"
@@ -815526,7 +816356,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-dinandiers-6",
+     "id": "materiel-des-metiers-dinandiers-6",
      "kind": "prop",
      "decor": {
       "id": "tas-de-charbon"
@@ -815538,7 +816368,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-dinandiers-7",
+     "id": "materiel-des-metiers-dinandiers-7",
      "kind": "prop",
      "decor": {
       "id": "etabli"
@@ -815550,7 +816380,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-dinandiers-8",
+     "id": "materiel-des-metiers-dinandiers-8",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -815562,7 +816392,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-dinandiers-9",
+     "id": "materiel-des-metiers-dinandiers-9",
      "kind": "prop",
      "decor": {
       "id": "enclume"
@@ -815574,7 +816404,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-dinandiers-10",
+     "id": "materiel-des-metiers-dinandiers-10",
      "kind": "prop",
      "decor": {
       "id": "tas-de-charbon"
@@ -815586,7 +816416,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-dinandiers-11",
+     "id": "materiel-des-metiers-dinandiers-11",
      "kind": "prop",
      "decor": {
       "id": "etabli"
@@ -815598,7 +816428,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-dinandiers-12",
+     "id": "materiel-des-metiers-dinandiers-12",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -815610,7 +816440,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-dinandiers-13",
+     "id": "materiel-des-metiers-dinandiers-13",
      "kind": "prop",
      "decor": {
       "id": "enclume"
@@ -815622,7 +816452,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-dinandiers-14",
+     "id": "materiel-des-metiers-dinandiers-14",
      "kind": "prop",
      "decor": {
       "id": "tas-de-charbon"
@@ -815634,7 +816464,319 @@
      }
     },
     {
-     "id": "materiel-des-artisans-ebenistes-1",
+     "id": "materiel-des-metiers-brocanteurs-1",
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "facing": "N",
+     "pos": {
+      "x": -233.83,
+      "y": -155.79
+     }
+    },
+    {
+     "id": "materiel-des-metiers-brocanteurs-2",
+     "kind": "prop",
+     "decor": {
+      "id": "table-2x1"
+     },
+     "facing": "E",
+     "pos": {
+      "x": -219.66,
+      "y": -154.13
+     }
+    },
+    {
+     "id": "materiel-des-metiers-brocanteurs-3",
+     "kind": "prop",
+     "decor": {
+      "id": "tonneaux-pile"
+     },
+     "facing": "N",
+     "pos": {
+      "x": -222.47,
+      "y": -155.47
+     }
+    },
+    {
+     "id": "materiel-des-metiers-fripiers-1",
+     "kind": "prop",
+     "decor": {
+      "id": "linge-tendu"
+     },
+     "facing": "N",
+     "pos": {
+      "x": -217.95,
+      "y": -152.85
+     }
+    },
+    {
+     "id": "materiel-des-metiers-fripiers-2",
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "facing": "N",
+     "pos": {
+      "x": -212.79,
+      "y": -154.24
+     }
+    },
+    {
+     "id": "materiel-des-metiers-fripiers-3",
+     "kind": "prop",
+     "decor": {
+      "id": "table-2x1"
+     },
+     "facing": "N",
+     "pos": {
+      "x": -209.88,
+      "y": -156.45
+     }
+    },
+    {
+     "id": "materiel-des-metiers-fripiers-4",
+     "kind": "prop",
+     "decor": {
+      "id": "linge-tendu"
+     },
+     "facing": "E",
+     "pos": {
+      "x": -213.79,
+      "y": -139.54
+     }
+    },
+    {
+     "id": "materiel-des-metiers-fripiers-5",
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "facing": "E",
+     "pos": {
+      "x": -206.15,
+      "y": -145.14
+     }
+    },
+    {
+     "id": "materiel-des-metiers-ferrailleurs-1",
+     "kind": "prop",
+     "decor": {
+      "id": "enclume"
+     },
+     "facing": "S",
+     "pos": {
+      "x": -250.77,
+      "y": -135.5
+     }
+    },
+    {
+     "id": "materiel-des-metiers-ferrailleurs-2",
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "facing": "S",
+     "pos": {
+      "x": -245.14,
+      "y": -135.87
+     }
+    },
+    {
+     "id": "materiel-des-metiers-tamponniers-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tonneaux-pile"
+     },
+     "facing": "S",
+     "pos": {
+      "x": -288.32,
+      "y": -147.63
+     }
+    },
+    {
+     "id": "materiel-des-metiers-tamponniers-2",
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "facing": "O",
+     "pos": {
+      "x": -281.32,
+      "y": -153.82
+     }
+    },
+    {
+     "id": "materiel-des-metiers-tamponniers-3",
+     "kind": "prop",
+     "decor": {
+      "id": "diable-de-debardeur"
+     },
+     "facing": "E",
+     "pos": {
+      "x": -276.44,
+      "y": -152.08
+     }
+    },
+    {
+     "id": "materiel-des-metiers-tamponniers-4",
+     "kind": "prop",
+     "decor": {
+      "id": "sacs-de-grain"
+     },
+     "facing": "S",
+     "pos": {
+      "x": -275.68,
+      "y": -134.03
+     }
+    },
+    {
+     "id": "materiel-des-metiers-tamponniers-5",
+     "kind": "prop",
+     "decor": {
+      "id": "tonneaux-pile"
+     },
+     "facing": "N",
+     "pos": {
+      "x": -272.42,
+      "y": -139.6
+     }
+    },
+    {
+     "id": "materiel-des-metiers-ramoneurs-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tas-de-charbon"
+     },
+     "facing": "N",
+     "pos": {
+      "x": -198.95,
+      "y": -155.65
+     }
+    },
+    {
+     "id": "materiel-des-metiers-ramoneurs-2",
+     "kind": "prop",
+     "decor": {
+      "id": "sacs-de-grain"
+     },
+     "facing": "S",
+     "pos": {
+      "x": -199.2,
+      "y": -148.74
+     }
+    },
+    {
+     "id": "materiel-des-metiers-ramoneurs-3",
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "facing": "O",
+     "pos": {
+      "x": -207.12,
+      "y": -154.04
+     }
+    },
+    {
+     "id": "materiel-des-metiers-ramoneurs-4",
+     "kind": "prop",
+     "decor": {
+      "id": "linge-tendu"
+     },
+     "facing": "N",
+     "pos": {
+      "x": -184.29,
+      "y": -157.65
+     }
+    },
+    {
+     "id": "materiel-des-metiers-ramoneurs-5",
+     "kind": "prop",
+     "decor": {
+      "id": "tas-de-charbon"
+     },
+     "facing": "O",
+     "pos": {
+      "x": -187.32,
+      "y": -156.17
+     }
+    },
+    {
+     "id": "materiel-des-metiers-ramoneurs-6",
+     "kind": "prop",
+     "decor": {
+      "id": "sacs-de-grain"
+     },
+     "facing": "S",
+     "pos": {
+      "x": -186.17,
+      "y": -140.89
+     }
+    },
+    {
+     "id": "materiel-des-metiers-ramoneurs-7",
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "facing": "S",
+     "pos": {
+      "x": -179.85,
+      "y": -143.44
+     }
+    },
+    {
+     "id": "materiel-des-metiers-ramoneurs-8",
+     "kind": "prop",
+     "decor": {
+      "id": "linge-tendu"
+     },
+     "facing": "E",
+     "pos": {
+      "x": -188.05,
+      "y": -140.03
+     }
+    },
+    {
+     "id": "materiel-des-metiers-taverniers-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tonneaux-pile"
+     },
+     "facing": "E",
+     "pos": {
+      "x": -196.3,
+      "y": -132.3
+     }
+    },
+    {
+     "id": "materiel-des-metiers-goudronniers-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tonneaux-pile"
+     },
+     "facing": "E",
+     "pos": {
+      "x": -133.26,
+      "y": -154.87
+     }
+    },
+    {
+     "id": "materiel-des-metiers-goudronniers-2",
+     "kind": "prop",
+     "decor": {
+      "id": "tas-de-bois"
+     },
+     "facing": "O",
+     "pos": {
+      "x": -136.87,
+      "y": -144.73
+     }
+    },
+    {
+     "id": "materiel-des-metiers-ebenistes-1",
      "kind": "prop",
      "decor": {
       "id": "scie-chevalet"
@@ -815646,7 +816788,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-ebenistes-2",
+     "id": "materiel-des-metiers-ebenistes-2",
      "kind": "prop",
      "decor": {
       "id": "tas-de-bois"
@@ -815658,7 +816800,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-ebenistes-3",
+     "id": "materiel-des-metiers-ebenistes-3",
      "kind": "prop",
      "decor": {
       "id": "etabli"
@@ -815670,7 +816812,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-ebenistes-4",
+     "id": "materiel-des-metiers-ebenistes-4",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -815682,7 +816824,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-ebenistes-5",
+     "id": "materiel-des-metiers-ebenistes-5",
      "kind": "prop",
      "decor": {
       "id": "scie-chevalet"
@@ -815694,7 +816836,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-ebenistes-6",
+     "id": "materiel-des-metiers-ebenistes-6",
      "kind": "prop",
      "decor": {
       "id": "tas-de-bois"
@@ -815706,7 +816848,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-ebenistes-7",
+     "id": "materiel-des-metiers-ebenistes-7",
      "kind": "prop",
      "decor": {
       "id": "etabli"
@@ -815718,7 +816860,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-fondeurs-1",
+     "id": "materiel-des-metiers-fondeurs-1",
      "kind": "prop",
      "decor": {
       "id": "tas-de-charbon"
@@ -815730,7 +816872,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-fondeurs-2",
+     "id": "materiel-des-metiers-fondeurs-2",
      "kind": "prop",
      "decor": {
       "id": "bac-de-trempe"
@@ -815742,7 +816884,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-fondeurs-3",
+     "id": "materiel-des-metiers-fondeurs-3",
      "kind": "prop",
      "decor": {
       "id": "enclume"
@@ -815754,19 +816896,19 @@
      }
     },
     {
-     "id": "materiel-des-artisans-fondeurs-4",
+     "id": "materiel-des-metiers-fondeurs-4",
      "kind": "prop",
      "decor": {
       "id": "tas-de-bois"
      },
      "facing": "S",
      "pos": {
-      "x": -22.34,
-      "y": -144.14
+      "x": -22.09,
+      "y": -144.1
      }
     },
     {
-     "id": "materiel-des-artisans-fondeurs-5",
+     "id": "materiel-des-metiers-fondeurs-5",
      "kind": "prop",
      "decor": {
       "id": "tas-de-charbon"
@@ -815778,7 +816920,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-charrons-1",
+     "id": "materiel-des-metiers-charrons-1",
      "kind": "prop",
      "decor": {
       "id": "charrette"
@@ -815790,7 +816932,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-charrons-2",
+     "id": "materiel-des-metiers-charrons-2",
      "kind": "prop",
      "decor": {
       "id": "tas-de-bois"
@@ -815802,7 +816944,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-charrons-3",
+     "id": "materiel-des-metiers-charrons-3",
      "kind": "prop",
      "decor": {
       "id": "scie-chevalet"
@@ -815814,7 +816956,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-charrons-4",
+     "id": "materiel-des-metiers-charrons-4",
      "kind": "prop",
      "decor": {
       "id": "etabli"
@@ -815826,7 +816968,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-menuisiers-1",
+     "id": "materiel-des-metiers-menuisiers-1",
      "kind": "prop",
      "decor": {
       "id": "scie-chevalet"
@@ -815838,7 +816980,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-menuisiers-2",
+     "id": "materiel-des-metiers-menuisiers-2",
      "kind": "prop",
      "decor": {
       "id": "tas-de-bois"
@@ -815850,7 +816992,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-tisserands-1",
+     "id": "materiel-des-metiers-tisserands-1",
      "kind": "prop",
      "decor": {
       "id": "linge-tendu"
@@ -815862,7 +817004,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-tisserands-2",
+     "id": "materiel-des-metiers-tisserands-2",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -815874,7 +817016,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-tisserands-3",
+     "id": "materiel-des-metiers-tisserands-3",
      "kind": "prop",
      "decor": {
       "id": "tonneaux-pile"
@@ -815886,7 +817028,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-tisserands-4",
+     "id": "materiel-des-metiers-tisserands-4",
      "kind": "prop",
      "decor": {
       "id": "sacs-de-grain"
@@ -815898,7 +817040,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-tisserands-5",
+     "id": "materiel-des-metiers-tisserands-5",
      "kind": "prop",
      "decor": {
       "id": "linge-tendu"
@@ -815910,7 +817052,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-tisserands-6",
+     "id": "materiel-des-metiers-tisserands-6",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -815922,7 +817064,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-tisserands-7",
+     "id": "materiel-des-metiers-tisserands-7",
      "kind": "prop",
      "decor": {
       "id": "tonneaux-pile"
@@ -815934,7 +817076,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-tisserands-8",
+     "id": "materiel-des-metiers-tisserands-8",
      "kind": "prop",
      "decor": {
       "id": "sacs-de-grain"
@@ -815946,7 +817088,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-tisserands-9",
+     "id": "materiel-des-metiers-tisserands-9",
      "kind": "prop",
      "decor": {
       "id": "linge-tendu"
@@ -815958,7 +817100,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-tisserands-10",
+     "id": "materiel-des-metiers-tisserands-10",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -815970,7 +817112,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-tisserands-11",
+     "id": "materiel-des-metiers-tisserands-11",
      "kind": "prop",
      "decor": {
       "id": "tonneaux-pile"
@@ -815982,7 +817124,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-tisserands-12",
+     "id": "materiel-des-metiers-tisserands-12",
      "kind": "prop",
      "decor": {
       "id": "sacs-de-grain"
@@ -815994,7 +817136,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-tisserands-13",
+     "id": "materiel-des-metiers-tisserands-13",
      "kind": "prop",
      "decor": {
       "id": "linge-tendu"
@@ -816006,7 +817148,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-tisserands-14",
+     "id": "materiel-des-metiers-tisserands-14",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -816018,7 +817160,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-potiers-1",
+     "id": "materiel-des-metiers-potiers-1",
      "kind": "prop",
      "decor": {
       "id": "tas-de-bois"
@@ -816030,7 +817172,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-potiers-2",
+     "id": "materiel-des-metiers-potiers-2",
      "kind": "prop",
      "decor": {
       "id": "tonneau"
@@ -816042,7 +817184,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-verriers-1",
+     "id": "materiel-des-metiers-verriers-1",
      "kind": "prop",
      "decor": {
       "id": "tas-de-bois"
@@ -816054,7 +817196,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-verriers-2",
+     "id": "materiel-des-metiers-verriers-2",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -816066,7 +817208,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-verriers-3",
+     "id": "materiel-des-metiers-verriers-3",
      "kind": "prop",
      "decor": {
       "id": "tas-de-charbon"
@@ -816078,7 +817220,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-verriers-4",
+     "id": "materiel-des-metiers-verriers-4",
      "kind": "prop",
      "decor": {
       "id": "tas-de-bois"
@@ -816090,7 +817232,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-verriers-5",
+     "id": "materiel-des-metiers-verriers-5",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -816102,7 +817244,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-verriers-6",
+     "id": "materiel-des-metiers-verriers-6",
      "kind": "prop",
      "decor": {
       "id": "tas-de-charbon"
@@ -816114,7 +817256,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-verriers-7",
+     "id": "materiel-des-metiers-verriers-7",
      "kind": "prop",
      "decor": {
       "id": "tas-de-bois"
@@ -816126,7 +817268,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-verriers-8",
+     "id": "materiel-des-metiers-verriers-8",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -816138,7 +817280,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-verriers-9",
+     "id": "materiel-des-metiers-verriers-9",
      "kind": "prop",
      "decor": {
       "id": "tas-de-charbon"
@@ -816150,7 +817292,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-verriers-10",
+     "id": "materiel-des-metiers-verriers-10",
      "kind": "prop",
      "decor": {
       "id": "tas-de-bois"
@@ -816162,7 +817304,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-verriers-11",
+     "id": "materiel-des-metiers-verriers-11",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -816174,7 +817316,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-verriers-12",
+     "id": "materiel-des-metiers-verriers-12",
      "kind": "prop",
      "decor": {
       "id": "tas-de-charbon"
@@ -816186,7 +817328,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-tuiliers-1",
+     "id": "materiel-des-metiers-tuiliers-1",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -816198,7 +817340,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-tuiliers-2",
+     "id": "materiel-des-metiers-tuiliers-2",
      "kind": "prop",
      "decor": {
       "id": "charrette-chargee"
@@ -816210,7 +817352,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-tuiliers-3",
+     "id": "materiel-des-metiers-tuiliers-3",
      "kind": "prop",
      "decor": {
       "id": "tas-de-bois"
@@ -816222,7 +817364,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-tuiliers-4",
+     "id": "materiel-des-metiers-tuiliers-4",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -816234,7 +817376,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-savonniers-1",
+     "id": "materiel-des-metiers-savonniers-1",
      "kind": "prop",
      "decor": {
       "id": "bac-de-trempe"
@@ -816246,7 +817388,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-savonniers-2",
+     "id": "materiel-des-metiers-savonniers-2",
      "kind": "prop",
      "decor": {
       "id": "tonneaux-pile"
@@ -816258,7 +817400,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-savonniers-3",
+     "id": "materiel-des-metiers-savonniers-3",
      "kind": "prop",
      "decor": {
       "id": "auge"
@@ -816270,7 +817412,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-savonniers-4",
+     "id": "materiel-des-metiers-savonniers-4",
      "kind": "prop",
      "decor": {
       "id": "bac-de-trempe"
@@ -816282,7 +817424,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-savonniers-5",
+     "id": "materiel-des-metiers-savonniers-5",
      "kind": "prop",
      "decor": {
       "id": "tonneaux-pile"
@@ -816294,7 +817436,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-savonniers-6",
+     "id": "materiel-des-metiers-savonniers-6",
      "kind": "prop",
      "decor": {
       "id": "auge"
@@ -816306,7 +817448,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-savonniers-7",
+     "id": "materiel-des-metiers-savonniers-7",
      "kind": "prop",
      "decor": {
       "id": "bac-de-trempe"
@@ -816318,7 +817460,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-relieurs-1",
+     "id": "materiel-des-metiers-relieurs-1",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -816330,7 +817472,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-relieurs-2",
+     "id": "materiel-des-metiers-relieurs-2",
      "kind": "prop",
      "decor": {
       "id": "table-2x1"
@@ -816342,7 +817484,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-relieurs-3",
+     "id": "materiel-des-metiers-relieurs-3",
      "kind": "prop",
      "decor": {
       "id": "tonneau"
@@ -816354,7 +817496,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-relieurs-4",
+     "id": "materiel-des-metiers-relieurs-4",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -816366,7 +817508,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-relieurs-5",
+     "id": "materiel-des-metiers-relieurs-5",
      "kind": "prop",
      "decor": {
       "id": "table-2x1"
@@ -816378,7 +817520,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-relieurs-6",
+     "id": "materiel-des-metiers-relieurs-6",
      "kind": "prop",
      "decor": {
       "id": "tonneau"
@@ -816390,7 +817532,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-relieurs-7",
+     "id": "materiel-des-metiers-relieurs-7",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -816402,7 +817544,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-relieurs-8",
+     "id": "materiel-des-metiers-relieurs-8",
      "kind": "prop",
      "decor": {
       "id": "table-2x1"
@@ -816414,7 +817556,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-parcheminiers-1",
+     "id": "materiel-des-metiers-parcheminiers-1",
      "kind": "prop",
      "decor": {
       "id": "linge-tendu"
@@ -816426,7 +817568,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-parcheminiers-2",
+     "id": "materiel-des-metiers-parcheminiers-2",
      "kind": "prop",
      "decor": {
       "id": "auge"
@@ -816438,7 +817580,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-parcheminiers-3",
+     "id": "materiel-des-metiers-parcheminiers-3",
      "kind": "prop",
      "decor": {
       "id": "bac-de-trempe"
@@ -816450,7 +817592,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-parcheminiers-4",
+     "id": "materiel-des-metiers-parcheminiers-4",
      "kind": "prop",
      "decor": {
       "id": "linge-tendu"
@@ -816462,7 +817604,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-parcheminiers-5",
+     "id": "materiel-des-metiers-parcheminiers-5",
      "kind": "prop",
      "decor": {
       "id": "auge"
@@ -816474,7 +817616,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-graveurs-1",
+     "id": "materiel-des-metiers-graveurs-1",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -816486,7 +817628,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-graveurs-2",
+     "id": "materiel-des-metiers-graveurs-2",
      "kind": "prop",
      "decor": {
       "id": "etabli"
@@ -816498,7 +817640,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-graveurs-3",
+     "id": "materiel-des-metiers-graveurs-3",
      "kind": "prop",
      "decor": {
       "id": "tonneau"
@@ -816510,7 +817652,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-graveurs-4",
+     "id": "materiel-des-metiers-graveurs-4",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -816522,7 +817664,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-imprimeurs-1",
+     "id": "materiel-des-metiers-imprimeurs-1",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -816534,7 +817676,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-imprimeurs-2",
+     "id": "materiel-des-metiers-imprimeurs-2",
      "kind": "prop",
      "decor": {
       "id": "tonneaux-pile"
@@ -816546,7 +817688,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-enlumineurs-1",
+     "id": "materiel-des-metiers-enlumineurs-1",
      "kind": "prop",
      "decor": {
       "id": "tonneau"
@@ -816558,7 +817700,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-enlumineurs-2",
+     "id": "materiel-des-metiers-enlumineurs-2",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -816570,7 +817712,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-enlumineurs-3",
+     "id": "materiel-des-metiers-enlumineurs-3",
      "kind": "prop",
      "decor": {
       "id": "tonneau"
@@ -816582,7 +817724,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-enlumineurs-4",
+     "id": "materiel-des-metiers-enlumineurs-4",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -816594,7 +817736,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-enlumineurs-5",
+     "id": "materiel-des-metiers-enlumineurs-5",
      "kind": "prop",
      "decor": {
       "id": "tonneau"
@@ -816606,7 +817748,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-enlumineurs-6",
+     "id": "materiel-des-metiers-enlumineurs-6",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -816618,7 +817760,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-enlumineurs-7",
+     "id": "materiel-des-metiers-enlumineurs-7",
      "kind": "prop",
      "decor": {
       "id": "tonneau"
@@ -816630,7 +817772,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-enlumineurs-8",
+     "id": "materiel-des-metiers-enlumineurs-8",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -816642,7 +817784,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-enlumineurs-9",
+     "id": "materiel-des-metiers-enlumineurs-9",
      "kind": "prop",
      "decor": {
       "id": "tonneau"
@@ -816654,7 +817796,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-drapiers-1",
+     "id": "materiel-des-metiers-drapiers-1",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -816666,7 +817808,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-drapiers-2",
+     "id": "materiel-des-metiers-drapiers-2",
      "kind": "prop",
      "decor": {
       "id": "linge-tendu"
@@ -816678,7 +817820,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-vernisseurs-1",
+     "id": "materiel-des-metiers-vernisseurs-1",
      "kind": "prop",
      "decor": {
       "id": "tonneau"
@@ -816690,7 +817832,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-vernisseurs-2",
+     "id": "materiel-des-metiers-vernisseurs-2",
      "kind": "prop",
      "decor": {
       "id": "tonneaux-pile"
@@ -816702,7 +817844,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-vernisseurs-3",
+     "id": "materiel-des-metiers-vernisseurs-3",
      "kind": "prop",
      "decor": {
       "id": "etabli"
@@ -816714,7 +817856,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-coffretiers-1",
+     "id": "materiel-des-metiers-coffretiers-1",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -816726,7 +817868,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-coffretiers-2",
+     "id": "materiel-des-metiers-coffretiers-2",
      "kind": "prop",
      "decor": {
       "id": "scie-chevalet"
@@ -816738,7 +817880,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-coffretiers-3",
+     "id": "materiel-des-metiers-coffretiers-3",
      "kind": "prop",
      "decor": {
       "id": "tas-de-bois"
@@ -816750,7 +817892,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-sculpteurs-1",
+     "id": "materiel-des-metiers-sculpteurs-1",
      "kind": "prop",
      "decor": {
       "id": "etabli"
@@ -816762,7 +817904,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-sculpteurs-2",
+     "id": "materiel-des-metiers-sculpteurs-2",
      "kind": "prop",
      "decor": {
       "id": "tas-de-bois"
@@ -816774,7 +817916,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-sculpteurs-3",
+     "id": "materiel-des-metiers-sculpteurs-3",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -816786,7 +817928,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-sculpteurs-4",
+     "id": "materiel-des-metiers-sculpteurs-4",
      "kind": "prop",
      "decor": {
       "id": "etabli"
@@ -816798,7 +817940,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-gainiers-1",
+     "id": "materiel-des-metiers-gainiers-1",
      "kind": "prop",
      "decor": {
       "id": "auge"
@@ -816810,7 +817952,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-gainiers-2",
+     "id": "materiel-des-metiers-gainiers-2",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -816822,7 +817964,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-gainiers-3",
+     "id": "materiel-des-metiers-gainiers-3",
      "kind": "prop",
      "decor": {
       "id": "tonneau"
@@ -816834,7 +817976,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-gainiers-4",
+     "id": "materiel-des-metiers-gainiers-4",
      "kind": "prop",
      "decor": {
       "id": "auge"
@@ -816846,7 +817988,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-gainiers-5",
+     "id": "materiel-des-metiers-gainiers-5",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -816858,7 +818000,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-gainiers-6",
+     "id": "materiel-des-metiers-gainiers-6",
      "kind": "prop",
      "decor": {
       "id": "tonneau"
@@ -816870,7 +818012,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-gainiers-7",
+     "id": "materiel-des-metiers-gainiers-7",
      "kind": "prop",
      "decor": {
       "id": "auge"
@@ -816882,7 +818024,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-aiguilletiers-1",
+     "id": "materiel-des-metiers-aiguilletiers-1",
      "kind": "prop",
      "decor": {
       "id": "tonneau"
@@ -816894,7 +818036,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-aiguilletiers-2",
+     "id": "materiel-des-metiers-aiguilletiers-2",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -816906,7 +818048,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-fourreurs-1",
+     "id": "materiel-des-metiers-fourreurs-1",
      "kind": "prop",
      "decor": {
       "id": "linge-tendu"
@@ -816918,7 +818060,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-rempailleurs-1",
+     "id": "materiel-des-metiers-rempailleurs-1",
      "kind": "prop",
      "decor": {
       "id": "tas-foin"
@@ -816930,7 +818072,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-rempailleurs-2",
+     "id": "materiel-des-metiers-rempailleurs-2",
      "kind": "prop",
      "decor": {
       "id": "charrette"
@@ -816942,7 +818084,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-rempailleurs-3",
+     "id": "materiel-des-metiers-rempailleurs-3",
      "kind": "prop",
      "decor": {
       "id": "tas-foin"
@@ -816954,7 +818096,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-rempailleurs-4",
+     "id": "materiel-des-metiers-rempailleurs-4",
      "kind": "prop",
      "decor": {
       "id": "tas-foin"
@@ -816966,7 +818108,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-tabletiers-1",
+     "id": "materiel-des-metiers-tabletiers-1",
      "kind": "prop",
      "decor": {
       "id": "tas-de-bois"
@@ -816978,7 +818120,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-tabletiers-2",
+     "id": "materiel-des-metiers-tabletiers-2",
      "kind": "prop",
      "decor": {
       "id": "etabli"
@@ -816990,7 +818132,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-tabletiers-3",
+     "id": "materiel-des-metiers-tabletiers-3",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -817002,7 +818144,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-tabletiers-4",
+     "id": "materiel-des-metiers-tabletiers-4",
      "kind": "prop",
      "decor": {
       "id": "tas-de-bois"
@@ -817014,7 +818156,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-tabletiers-5",
+     "id": "materiel-des-metiers-tabletiers-5",
      "kind": "prop",
      "decor": {
       "id": "etabli"
@@ -817026,7 +818168,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-tabletiers-6",
+     "id": "materiel-des-metiers-tabletiers-6",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -817038,7 +818180,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-tabletiers-7",
+     "id": "materiel-des-metiers-tabletiers-7",
      "kind": "prop",
      "decor": {
       "id": "tas-de-bois"
@@ -817050,7 +818192,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-galonniers-1",
+     "id": "materiel-des-metiers-galonniers-1",
      "kind": "prop",
      "decor": {
       "id": "linge-tendu"
@@ -817062,7 +818204,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-galonniers-2",
+     "id": "materiel-des-metiers-galonniers-2",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -817074,7 +818216,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-galonniers-3",
+     "id": "materiel-des-metiers-galonniers-3",
      "kind": "prop",
      "decor": {
       "id": "tonneaux-pile"
@@ -817086,7 +818228,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-eventaillistes-1",
+     "id": "materiel-des-metiers-eventaillistes-1",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -817098,7 +818240,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-eventaillistes-2",
+     "id": "materiel-des-metiers-eventaillistes-2",
      "kind": "prop",
      "decor": {
       "id": "tonneau"
@@ -817110,7 +818252,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-eventaillistes-3",
+     "id": "materiel-des-metiers-eventaillistes-3",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -817122,7 +818264,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-eventaillistes-4",
+     "id": "materiel-des-metiers-eventaillistes-4",
      "kind": "prop",
      "decor": {
       "id": "tonneau"
@@ -817134,7 +818276,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-eventaillistes-5",
+     "id": "materiel-des-metiers-eventaillistes-5",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -817146,7 +818288,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-eventaillistes-6",
+     "id": "materiel-des-metiers-eventaillistes-6",
      "kind": "prop",
      "decor": {
       "id": "tonneau"
@@ -817158,7 +818300,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-eventaillistes-7",
+     "id": "materiel-des-metiers-eventaillistes-7",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -817170,7 +818312,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-horlogers-1",
+     "id": "materiel-des-metiers-horlogers-1",
      "kind": "prop",
      "decor": {
       "id": "tonneau"
@@ -817182,7 +818324,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-horlogers-2",
+     "id": "materiel-des-metiers-horlogers-2",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -817194,7 +818336,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-horlogers-3",
+     "id": "materiel-des-metiers-horlogers-3",
      "kind": "prop",
      "decor": {
       "id": "tonneau"
@@ -817206,7 +818348,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-horlogers-4",
+     "id": "materiel-des-metiers-horlogers-4",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -817218,7 +818360,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-horlogers-5",
+     "id": "materiel-des-metiers-horlogers-5",
      "kind": "prop",
      "decor": {
       "id": "tonneau"
@@ -817230,7 +818372,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-horlogers-6",
+     "id": "materiel-des-metiers-horlogers-6",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -817242,7 +818384,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-horlogers-7",
+     "id": "materiel-des-metiers-horlogers-7",
      "kind": "prop",
      "decor": {
       "id": "tonneau"
@@ -817254,7 +818396,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-lampistes-1",
+     "id": "materiel-des-metiers-lampistes-1",
      "kind": "prop",
      "decor": {
       "id": "tonneaux-pile"
@@ -817266,7 +818408,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-lampistes-2",
+     "id": "materiel-des-metiers-lampistes-2",
      "kind": "prop",
      "decor": {
       "id": "tonneau"
@@ -817278,7 +818420,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-lampistes-3",
+     "id": "materiel-des-metiers-lampistes-3",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -817290,7 +818432,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-lampistes-4",
+     "id": "materiel-des-metiers-lampistes-4",
      "kind": "prop",
      "decor": {
       "id": "tonneaux-pile"
@@ -817302,7 +818444,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-lampistes-5",
+     "id": "materiel-des-metiers-lampistes-5",
      "kind": "prop",
      "decor": {
       "id": "tonneau"
@@ -817314,7 +818456,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-lampistes-6",
+     "id": "materiel-des-metiers-lampistes-6",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -817326,7 +818468,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-lampistes-7",
+     "id": "materiel-des-metiers-lampistes-7",
      "kind": "prop",
      "decor": {
       "id": "tonneaux-pile"
@@ -817338,7 +818480,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-lampistes-8",
+     "id": "materiel-des-metiers-lampistes-8",
      "kind": "prop",
      "decor": {
       "id": "tonneau"
@@ -817350,7 +818492,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-affuteurs-1",
+     "id": "materiel-des-metiers-affuteurs-1",
      "kind": "prop",
      "decor": {
       "id": "meule-de-remouleur"
@@ -817362,7 +818504,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-affuteurs-2",
+     "id": "materiel-des-metiers-affuteurs-2",
      "kind": "prop",
      "decor": {
       "id": "bac-de-trempe"
@@ -817374,7 +818516,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-affuteurs-3",
+     "id": "materiel-des-metiers-affuteurs-3",
      "kind": "prop",
      "decor": {
       "id": "tonneau"
@@ -817386,7 +818528,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-affuteurs-4",
+     "id": "materiel-des-metiers-affuteurs-4",
      "kind": "prop",
      "decor": {
       "id": "meule-de-remouleur"
@@ -817398,7 +818540,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-etameurs-1",
+     "id": "materiel-des-metiers-etameurs-1",
      "kind": "prop",
      "decor": {
       "id": "tas-de-charbon"
@@ -817410,7 +818552,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-etameurs-2",
+     "id": "materiel-des-metiers-etameurs-2",
      "kind": "prop",
      "decor": {
       "id": "enclume"
@@ -817422,7 +818564,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-etameurs-3",
+     "id": "materiel-des-metiers-etameurs-3",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -817434,7 +818576,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-etameurs-4",
+     "id": "materiel-des-metiers-etameurs-4",
      "kind": "prop",
      "decor": {
       "id": "tas-de-charbon"
@@ -817446,7 +818588,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-etameurs-5",
+     "id": "materiel-des-metiers-etameurs-5",
      "kind": "prop",
      "decor": {
       "id": "enclume"
@@ -817458,7 +818600,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-etameurs-6",
+     "id": "materiel-des-metiers-etameurs-6",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -817470,7 +818612,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-etameurs-7",
+     "id": "materiel-des-metiers-etameurs-7",
      "kind": "prop",
      "decor": {
       "id": "tas-de-charbon"
@@ -817482,7 +818624,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-feutriers-1",
+     "id": "materiel-des-metiers-feutriers-1",
      "kind": "prop",
      "decor": {
       "id": "linge-tendu"
@@ -817494,7 +818636,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-feutriers-2",
+     "id": "materiel-des-metiers-feutriers-2",
      "kind": "prop",
      "decor": {
       "id": "sacs-de-grain"
@@ -817506,7 +818648,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-feutriers-3",
+     "id": "materiel-des-metiers-feutriers-3",
      "kind": "prop",
      "decor": {
       "id": "bac-de-trempe"
@@ -817518,7 +818660,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-feutriers-4",
+     "id": "materiel-des-metiers-feutriers-4",
      "kind": "prop",
      "decor": {
       "id": "linge-tendu"
@@ -817530,7 +818672,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-feutriers-5",
+     "id": "materiel-des-metiers-feutriers-5",
      "kind": "prop",
      "decor": {
       "id": "sacs-de-grain"
@@ -817542,7 +818684,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-feutriers-6",
+     "id": "materiel-des-metiers-feutriers-6",
      "kind": "prop",
      "decor": {
       "id": "bac-de-trempe"
@@ -817554,7 +818696,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-feutriers-7",
+     "id": "materiel-des-metiers-feutriers-7",
      "kind": "prop",
      "decor": {
       "id": "linge-tendu"
@@ -817566,7 +818708,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-doreurs-1",
+     "id": "materiel-des-metiers-doreurs-1",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -817578,7 +818720,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-doreurs-2",
+     "id": "materiel-des-metiers-doreurs-2",
      "kind": "prop",
      "decor": {
       "id": "tonneau"
@@ -817590,7 +818732,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-doreurs-3",
+     "id": "materiel-des-metiers-doreurs-3",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -817602,7 +818744,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-doreurs-4",
+     "id": "materiel-des-metiers-doreurs-4",
      "kind": "prop",
      "decor": {
       "id": "tonneau"
@@ -817614,7 +818756,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-cardeurs-1",
+     "id": "materiel-des-metiers-cardeurs-1",
      "kind": "prop",
      "decor": {
       "id": "sacs-de-grain"
@@ -817626,7 +818768,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-cardeurs-2",
+     "id": "materiel-des-metiers-cardeurs-2",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -817638,7 +818780,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-cardeurs-3",
+     "id": "materiel-des-metiers-cardeurs-3",
      "kind": "prop",
      "decor": {
       "id": "charrette-chargee"
@@ -817650,7 +818792,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-cardeurs-4",
+     "id": "materiel-des-metiers-cardeurs-4",
      "kind": "prop",
      "decor": {
       "id": "sacs-de-grain"
@@ -817662,7 +818804,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-cardeurs-5",
+     "id": "materiel-des-metiers-cardeurs-5",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -817674,7 +818816,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-foulons-1",
+     "id": "materiel-des-metiers-foulons-1",
      "kind": "prop",
      "decor": {
       "id": "bac-de-trempe"
@@ -817686,7 +818828,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-foulons-2",
+     "id": "materiel-des-metiers-foulons-2",
      "kind": "prop",
      "decor": {
       "id": "auge"
@@ -817698,7 +818840,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-rubaniers-1",
+     "id": "materiel-des-metiers-rubaniers-1",
      "kind": "prop",
      "decor": {
       "id": "linge-tendu"
@@ -817710,7 +818852,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-rubaniers-2",
+     "id": "materiel-des-metiers-rubaniers-2",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -817722,7 +818864,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-rubaniers-3",
+     "id": "materiel-des-metiers-rubaniers-3",
      "kind": "prop",
      "decor": {
       "id": "linge-tendu"
@@ -817734,7 +818876,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-rubaniers-4",
+     "id": "materiel-des-metiers-rubaniers-4",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -817746,7 +818888,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-rubaniers-5",
+     "id": "materiel-des-metiers-rubaniers-5",
      "kind": "prop",
      "decor": {
       "id": "linge-tendu"
@@ -817758,7 +818900,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-rubaniers-6",
+     "id": "materiel-des-metiers-rubaniers-6",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -817770,7 +818912,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-rubaniers-7",
+     "id": "materiel-des-metiers-rubaniers-7",
      "kind": "prop",
      "decor": {
       "id": "linge-tendu"
@@ -817782,7 +818924,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-rubaniers-8",
+     "id": "materiel-des-metiers-rubaniers-8",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -817794,7 +818936,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-rubaniers-9",
+     "id": "materiel-des-metiers-rubaniers-9",
      "kind": "prop",
      "decor": {
       "id": "linge-tendu"
@@ -817806,7 +818948,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-rubaniers-10",
+     "id": "materiel-des-metiers-rubaniers-10",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -817818,7 +818960,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-rubaniers-11",
+     "id": "materiel-des-metiers-rubaniers-11",
      "kind": "prop",
      "decor": {
       "id": "linge-tendu"
@@ -817830,7 +818972,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-matelassiers-1",
+     "id": "materiel-des-metiers-matelassiers-1",
      "kind": "prop",
      "decor": {
       "id": "tas-foin"
@@ -817842,7 +818984,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-matelassiers-2",
+     "id": "materiel-des-metiers-matelassiers-2",
      "kind": "prop",
      "decor": {
       "id": "sacs-de-grain"
@@ -817854,7 +818996,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-matelassiers-3",
+     "id": "materiel-des-metiers-matelassiers-3",
      "kind": "prop",
      "decor": {
       "id": "tonneaux-pile"
@@ -817866,7 +819008,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-matelassiers-4",
+     "id": "materiel-des-metiers-matelassiers-4",
      "kind": "prop",
      "decor": {
       "id": "tas-foin"
@@ -817878,7 +819020,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-matelassiers-5",
+     "id": "materiel-des-metiers-matelassiers-5",
      "kind": "prop",
      "decor": {
       "id": "sacs-de-grain"
@@ -817890,7 +819032,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-matelassiers-6",
+     "id": "materiel-des-metiers-matelassiers-6",
      "kind": "prop",
      "decor": {
       "id": "tonneaux-pile"
@@ -817902,7 +819044,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-emailleurs-1",
+     "id": "materiel-des-metiers-emailleurs-1",
      "kind": "prop",
      "decor": {
       "id": "tas-de-charbon"
@@ -817914,7 +819056,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-emailleurs-2",
+     "id": "materiel-des-metiers-emailleurs-2",
      "kind": "prop",
      "decor": {
       "id": "tas-de-bois"
@@ -817926,7 +819068,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-emailleurs-3",
+     "id": "materiel-des-metiers-emailleurs-3",
      "kind": "prop",
      "decor": {
       "id": "tonneau"
@@ -817938,7 +819080,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-fileurs-1",
+     "id": "materiel-des-metiers-fileurs-1",
      "kind": "prop",
      "decor": {
       "id": "sacs-de-grain"
@@ -817950,7 +819092,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-fileurs-2",
+     "id": "materiel-des-metiers-fileurs-2",
      "kind": "prop",
      "decor": {
       "id": "linge-tendu"
@@ -817962,7 +819104,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-fileurs-3",
+     "id": "materiel-des-metiers-fileurs-3",
      "kind": "prop",
      "decor": {
       "id": "tonneau"
@@ -817974,7 +819116,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-fileurs-4",
+     "id": "materiel-des-metiers-fileurs-4",
      "kind": "prop",
      "decor": {
       "id": "sacs-de-grain"
@@ -817986,7 +819128,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-fileurs-5",
+     "id": "materiel-des-metiers-fileurs-5",
      "kind": "prop",
      "decor": {
       "id": "linge-tendu"
@@ -817998,7 +819140,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-fileurs-6",
+     "id": "materiel-des-metiers-fileurs-6",
      "kind": "prop",
      "decor": {
       "id": "tonneau"
@@ -818010,7 +819152,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-fileurs-7",
+     "id": "materiel-des-metiers-fileurs-7",
      "kind": "prop",
      "decor": {
       "id": "sacs-de-grain"
@@ -818022,7 +819164,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-cartonniers-1",
+     "id": "materiel-des-metiers-cartonniers-1",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -818034,7 +819176,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-cartonniers-2",
+     "id": "materiel-des-metiers-cartonniers-2",
      "kind": "prop",
      "decor": {
       "id": "sacs-de-grain"
@@ -818046,7 +819188,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-cartiers-1",
+     "id": "materiel-des-metiers-cartiers-1",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -818058,7 +819200,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-cartiers-2",
+     "id": "materiel-des-metiers-cartiers-2",
      "kind": "prop",
      "decor": {
       "id": "tonneau"
@@ -818070,7 +819212,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-cartiers-3",
+     "id": "materiel-des-metiers-cartiers-3",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -818082,7 +819224,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-cartiers-4",
+     "id": "materiel-des-metiers-cartiers-4",
      "kind": "prop",
      "decor": {
       "id": "tonneau"
@@ -818094,7 +819236,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-cartiers-5",
+     "id": "materiel-des-metiers-cartiers-5",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -818106,19 +819248,19 @@
      }
     },
     {
-     "id": "materiel-des-artisans-remouleurs-1",
+     "id": "materiel-des-metiers-remouleurs-1",
      "kind": "prop",
      "decor": {
       "id": "meule-de-remouleur"
      },
-     "facing": "N",
+     "facing": "E",
      "pos": {
-      "x": -60.04,
-      "y": -280.83
+      "x": -57.64,
+      "y": -279.52
      }
     },
     {
-     "id": "materiel-des-artisans-tapissiers-1",
+     "id": "materiel-des-metiers-tapissiers-1",
      "kind": "prop",
      "decor": {
       "id": "linge-tendu"
@@ -818130,7 +819272,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-tapissiers-2",
+     "id": "materiel-des-metiers-tapissiers-2",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -818142,7 +819284,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-tapissiers-3",
+     "id": "materiel-des-metiers-tapissiers-3",
      "kind": "prop",
      "decor": {
       "id": "tonneaux-pile"
@@ -818154,7 +819296,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-tapissiers-4",
+     "id": "materiel-des-metiers-tapissiers-4",
      "kind": "prop",
      "decor": {
       "id": "linge-tendu"
@@ -818166,7 +819308,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-tapissiers-5",
+     "id": "materiel-des-metiers-tapissiers-5",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -818178,7 +819320,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-tapissiers-6",
+     "id": "materiel-des-metiers-tapissiers-6",
      "kind": "prop",
      "decor": {
       "id": "tonneaux-pile"
@@ -818190,7 +819332,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-tapissiers-7",
+     "id": "materiel-des-metiers-tapissiers-7",
      "kind": "prop",
      "decor": {
       "id": "linge-tendu"
@@ -818202,7 +819344,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-selliers-1",
+     "id": "materiel-des-metiers-selliers-1",
      "kind": "prop",
      "decor": {
       "id": "auge"
@@ -818214,7 +819356,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-selliers-2",
+     "id": "materiel-des-metiers-selliers-2",
      "kind": "prop",
      "decor": {
       "id": "tas-foin"
@@ -818226,7 +819368,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-selliers-3",
+     "id": "materiel-des-metiers-selliers-3",
      "kind": "prop",
      "decor": {
       "id": "etabli"
@@ -818238,7 +819380,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-chandeliers-1",
+     "id": "materiel-des-metiers-chandeliers-1",
      "kind": "prop",
      "decor": {
       "id": "tonneaux-pile"
@@ -818250,7 +819392,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-charbonniers-1",
+     "id": "materiel-des-metiers-charbonniers-1",
      "kind": "prop",
      "decor": {
       "id": "tas-de-charbon"
@@ -818262,7 +819404,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-charbonniers-2",
+     "id": "materiel-des-metiers-charbonniers-2",
      "kind": "prop",
      "decor": {
       "id": "charrette-chargee"
@@ -818274,7 +819416,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-charbonniers-3",
+     "id": "materiel-des-metiers-charbonniers-3",
      "kind": "prop",
      "decor": {
       "id": "tas-de-charbon"
@@ -818286,7 +819428,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-charbonniers-4",
+     "id": "materiel-des-metiers-charbonniers-4",
      "kind": "prop",
      "decor": {
       "id": "tas-de-charbon"
@@ -818298,7 +819440,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-charbonniers-5",
+     "id": "materiel-des-metiers-charbonniers-5",
      "kind": "prop",
      "decor": {
       "id": "charrette-chargee"
@@ -818310,7 +819452,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-charbonniers-6",
+     "id": "materiel-des-metiers-charbonniers-6",
      "kind": "prop",
      "decor": {
       "id": "tas-de-charbon"
@@ -818322,7 +819464,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-hallebardiers-1",
+     "id": "materiel-des-metiers-hallebardiers-1",
      "kind": "prop",
      "decor": {
       "id": "rack-armes"
@@ -818334,7 +819476,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-hallebardiers-2",
+     "id": "materiel-des-metiers-hallebardiers-2",
      "kind": "prop",
      "decor": {
       "id": "tonneau"
@@ -818346,7 +819488,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-hallebardiers-3",
+     "id": "materiel-des-metiers-hallebardiers-3",
      "kind": "prop",
      "decor": {
       "id": "rack-armes"
@@ -818358,7 +819500,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-hallebardiers-4",
+     "id": "materiel-des-metiers-hallebardiers-4",
      "kind": "prop",
      "decor": {
       "id": "tonneau"
@@ -818370,7 +819512,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-boutonniers-1",
+     "id": "materiel-des-metiers-boutonniers-1",
      "kind": "prop",
      "decor": {
       "id": "tonneau"
@@ -818382,7 +819524,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-boutonniers-2",
+     "id": "materiel-des-metiers-boutonniers-2",
      "kind": "prop",
      "decor": {
       "id": "caisse"
@@ -818394,7 +819536,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-boutonniers-3",
+     "id": "materiel-des-metiers-boutonniers-3",
      "kind": "prop",
      "decor": {
       "id": "tonneau"
@@ -818406,7 +819548,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-gaufriers-1",
+     "id": "materiel-des-metiers-gaufriers-1",
      "kind": "prop",
      "decor": {
       "id": "sacs-de-grain"
@@ -818418,7 +819560,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-gaufriers-2",
+     "id": "materiel-des-metiers-gaufriers-2",
      "kind": "prop",
      "decor": {
       "id": "tonneau"
@@ -818430,19 +819572,19 @@
      }
     },
     {
-     "id": "materiel-des-artisans-gaufriers-3",
+     "id": "materiel-des-metiers-gaufriers-3",
      "kind": "prop",
      "decor": {
       "id": "tas-de-bois"
      },
      "facing": "S",
      "pos": {
-      "x": -63.99,
-      "y": -286.3
+      "x": -64.67,
+      "y": -285.97
      }
     },
     {
-     "id": "materiel-des-artisans-sentinelles-1",
+     "id": "materiel-des-metiers-sentinelles-1",
      "kind": "prop",
      "decor": {
       "id": "rack-armes"
@@ -818454,7 +819596,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-marechaux-1",
+     "id": "materiel-des-metiers-marechaux-1",
      "kind": "prop",
      "decor": {
       "id": "enclume"
@@ -818466,7 +819608,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-tambours-1",
+     "id": "materiel-des-metiers-tambours-1",
      "kind": "prop",
      "decor": {
       "id": "tonneau"
@@ -818478,7 +819620,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-estafettes-1",
+     "id": "materiel-des-metiers-estafettes-1",
      "kind": "prop",
      "decor": {
       "id": "tas-foin"
@@ -818490,7 +819632,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-estafettes-2",
+     "id": "materiel-des-metiers-estafettes-2",
      "kind": "prop",
      "decor": {
       "id": "abreuvoir"
@@ -818502,7 +819644,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-palefreniers-1",
+     "id": "materiel-des-metiers-palefreniers-1",
      "kind": "prop",
      "decor": {
       "id": "tas-foin"
@@ -818514,7 +819656,7 @@
      }
     },
     {
-     "id": "materiel-des-artisans-clairons-1",
+     "id": "materiel-des-metiers-clairons-1",
      "kind": "prop",
      "decor": {
       "id": "tonneaux-pile"
@@ -818523,6 +819665,126 @@
      "pos": {
       "x": -42.03,
       "y": -201.97
+     }
+    },
+    {
+     "id": "materiel-des-metiers-logeuses-1",
+     "kind": "prop",
+     "decor": {
+      "id": "linge-tendu"
+     },
+     "facing": "S",
+     "pos": {
+      "x": -137.38,
+      "y": -215.87
+     }
+    },
+    {
+     "id": "materiel-des-metiers-logeuses-2",
+     "kind": "prop",
+     "decor": {
+      "id": "tonneau"
+     },
+     "facing": "E",
+     "pos": {
+      "x": -128.88,
+      "y": -224.81
+     }
+    },
+    {
+     "id": "materiel-des-metiers-logeuses-3",
+     "kind": "prop",
+     "decor": {
+      "id": "linge-tendu"
+     },
+     "facing": "E",
+     "pos": {
+      "x": -130.47,
+      "y": -228.51
+     }
+    },
+    {
+     "id": "materiel-des-metiers-logeuses-4",
+     "kind": "prop",
+     "decor": {
+      "id": "tonneau"
+     },
+     "facing": "N",
+     "pos": {
+      "x": -134.29,
+      "y": -222.44
+     }
+    },
+    {
+     "id": "materiel-des-metiers-vivandiers-1",
+     "kind": "prop",
+     "decor": {
+      "id": "sacs-de-grain"
+     },
+     "facing": "S",
+     "pos": {
+      "x": -101.42,
+      "y": -184.5
+     }
+    },
+    {
+     "id": "materiel-des-metiers-vivandiers-2",
+     "kind": "prop",
+     "decor": {
+      "id": "tonneaux-pile"
+     },
+     "facing": "S",
+     "pos": {
+      "x": -106.21,
+      "y": -182.95
+     }
+    },
+    {
+     "id": "materiel-des-metiers-passe-pont-1",
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "facing": "N",
+     "pos": {
+      "x": -77.17,
+      "y": -187.2
+     }
+    },
+    {
+     "id": "materiel-des-metiers-passe-pont-2",
+     "kind": "prop",
+     "decor": {
+      "id": "tonneau"
+     },
+     "facing": "E",
+     "pos": {
+      "x": -73.08,
+      "y": -175.93
+     }
+    },
+    {
+     "id": "materiel-des-metiers-negociants-des-quais-1",
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "facing": "N",
+     "pos": {
+      "x": -125.98,
+      "y": -165.47
+     }
+    },
+    {
+     "id": "materiel-des-metiers-negociants-des-quais-2",
+     "kind": "prop",
+     "decor": {
+      "id": "tonneaux-pile"
+     },
+     "facing": "S",
+     "pos": {
+      "x": -117.96,
+      "y": -173.11
      }
     }
    ]
