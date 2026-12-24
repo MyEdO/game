@@ -259,9 +259,9 @@ function pasDeNuit(s: ReturnType<Get>): PasDeNuit {
 }
 
 /** L'aube du groupe reste indépendante de la clôture du jour, même pour une nuit commencée après minuit. */
-function reveillerLeGroupe(get: Get): void {
+function reveillerLeGroupe(get: Get, set: Set): void {
   if (momentDeLaRecuperation(get().catalogue) !== 'finDuJour') return;
-  const lignes = fireWakeTriggers(get, get().party);
+  const lignes = fireWakeTriggers(get, set, get().party);
   if (lignes.length) get().ecrireAuJournal(lignes.map(({ entree }) => entree));
 }
 
@@ -385,7 +385,7 @@ function reprendreLeRepos(get: Get, set: Set, reprise: RepriseDuRepos): NightEnt
       if (phase.genre === 'aube') continue;
     }
     if (quotidien) {
-      reveillerLeGroupe(get);
+      reveillerLeGroupe(get, set);
       dormirDOffice(get, set, 1, reposDepuis, entries);
     }
     rang++;
@@ -687,7 +687,7 @@ export function buildNightCascade(get: Get, set: Set, p: PendingRest, opts: { fe
   const pas = { debut: from, fin: aubeApresNuits(from, 1, get().catalogue), minuit: false };
   const contagion = avancerLaNuitReglee(get, set, p, pas);
   const entretien = effectuerLEntretienDeLaNuitReglee(get, set, p, pas, contagion, opts.extraContagion ?? [], { fedDaily: opts.fedDaily });
-  reveillerLeGroupe(get);
+  reveillerLeGroupe(get, set);
   const steps = construireLesEtapesDeLaNuitReglee(get, set, p, pas, entretien);
   return { steps, slept: { from, to: get().gameTime } };
 }
@@ -1320,7 +1320,7 @@ function preparerLaNuitReglee(
     const entretien = effectuerLEntretienDeLaNuitReglee(get, set, p, pas, reprise.contagion, extraContagion, pas.minuit ? {} : {
       nuitPayee: partsDuRepos({ ...p, days: 1 }, get().party, get().catalogue),
     });
-    if (!pas.minuit) reveillerLeGroupe(get);
+    if (!pas.minuit) reveillerLeGroupe(get, set);
     reprise = { phase: 'etapes', entretien, pas };
     if (comptePorteursDeSuite(get()) > avant) {
       confierLaNuit(reprise);

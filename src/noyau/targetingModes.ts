@@ -113,6 +113,7 @@ import {
   declarerLaCharge,
   frappePiloteeEnAttente,
   poserLeTeleporte,
+  type JeuAvecCatalogue,
   type AttackPreview,
   type AttackPlan,
 } from './combatFlow';
@@ -566,10 +567,10 @@ function healAffordance(get: Get, active: Combatant, target: Combatant): HoverTa
 /** Sorts permanents dissipables PORTÉS par un combattant donné (regroupés par (sort, lanceur) —
  *  `dispellableSpellsOn` les rend déjà groupés, `carriers` dit qui en porte les effets). PUR :
  *  source unique du mode de ciblage ET du panneau-paramètre de la console. */
-export function dispellableOnCarrier(get: Get<Jeu>, carrierId: string): DispellableSpell[] {
+export function dispellableOnCarrier(get: Get<JeuAvecCatalogue>, carrierId: string): DispellableSpell[] {
   const battle = get().battle;
   if (!battle) return [];
-  return dispellableSpellsOn(battle.combatants).filter((d) => d.carriers.includes(carrierId));
+  return dispellableSpellsOn(battle.combatants, [], catalogueDu(get())).filter((d) => d.carriers.includes(carrierId));
 }
 
 /** Mode DISSIPATION (LDB 46 l.158-162) : la cible du clic est le PORTEUR du Sort, jamais un

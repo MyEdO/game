@@ -98,7 +98,7 @@ export const REPORT_DE_COMBATTANT = {
   critEntriesSuffered: PERSISTE,
   critiquesEnCours: PERSISTE,
   woundDressed: rencontre(REGLE, false), // LDB 09 l.260
-  traumas: PERSISTE, handGates: PERSISTE, corruption: PERSISTE, mutations: PERSISTE, damned: PERSISTE, retraite: PERSISTE, nightmares: PERSISTE,
+  traumas: PERSISTE, handGates: PERSISTE, corruption: PERSISTE, derniereCorruption: PERSISTE, sortsSubis: PERSISTE, mutations: PERSISTE, damned: PERSISTE, retraite: PERSISTE, nightmares: PERSISTE,
   attenteExposee: rencontre('Une rencontre interrompt la série d’attentes sous le même péril'), // CRB 037 l.55
   cadences: PERSISTE, actesReconnus: PERSISTE,
   blessuresDExposition: PERSISTE, // MSRC 04 l.213

@@ -20,18 +20,26 @@ import {
   mecaniqueDe,
   objetsDuPrixSchema,
   REGIMES_DES_EFFETS_DECLENCHES,
+  conditionAuxKinds,
   conditionSurLaVue,
 } from '../grammaire/mecanique';
 import { impactDiffereSchema, souffleDuSortSchema, voisinsDuProjectileSchema } from '../grammaire/projectile';
 import { affinerAvecCatalogues, ref, refs } from '../grammaire/ref';
 import { clausesDOption } from '../../../engine/overcast';
-import { opsRetenues } from '../../../engine/flowCore';
+import { cibleLue, opsRetenues, type Condition } from '../../../engine/flowCore';
 import { ancreDeLaZdE } from '../../../engine/spellRange';
 import { effetsDeSortSchema, refuserLesPosesEnTrop, spellDurationSchema, spellRangeSchema, spellTargetSchema, surincantationSchema } from '../grammaire/sort';
 import { familierDuRituelSchema } from '../grammaire/familierDuRituel';
 
 export const file = 'spells.json';
 export const famille = 'entite';
+
+/** Ce que lit la Condition de lancement d'un sort : la vue du lanceur et de la cible, le lieu où ils se tiennent, la fiche de la
+ *  cible et l'heure (`refusSelonLaCible`, `noyau/combatFlow.ts`). LDB 43 l.115 ; DSLF 024 l.13 */
+const KINDS_DU_LANCEMENT: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>([
+  'always', 'all', 'any', 'not', 'time', 'compare', 'capability', 'has', 'relation', 'casterChaosDomain', 'visiblePassive', 'personnageJoueur', 'immunitePsychologique',
+  'eclairage', 'terrain', 'pleinAir', 'milieu', 'astreVisible', 'environnement', 'engaged', 'hasItem', 'skill', 'talent', 'career', 'species', 'status', 'effetDurable',
+]);
 
 /** Le Flow d'un temps du Rituel, joué sur son lanceur par le walker de combat, en combat comme hors combat. */
 const flowDuRituel = mecaniqueDe(REGIMES_DES_EFFETS_DECLENCHES).flow;
@@ -80,8 +88,6 @@ const ritualSchema = nommerChamps(z.strictObject({
   sacrifice: flowDuRituel.optional(),
   /** Joué avant chaque Test de Focalisation du Rituel. VDM 02 l.418 */
   chaqueRound: flowDuRituel.optional(),
-  /** VDM 02 l.391 */
-  echec: flowDuRituel.optional(),
 }), {
   type: { label: 'Type' },
   domains: { label: 'Domaines' },
@@ -98,7 +104,6 @@ const ritualSchema = nommerChamps(z.strictObject({
   composants: { label: 'Composants consommés' },
   sacrifice: { label: 'Sacrifice au début' },
   chaqueRound: { label: 'Épreuve de chaque Round' },
-  echec: { label: 'Effets des conséquences' },
 });
 
 // ── Champs d'où dérive SpellData (src/data/index.ts) ───────────────────────────────────────────────────────────────
@@ -149,6 +154,12 @@ const champs = {
   titreVO: z.string().optional(),
   livreVO: ref('book').optional(),
   effects: effetsDeSortSchema.optional(),
+  /** VDM 02 l.391 ; LDB 43 l.91 ; EDOC 13 l.519 */
+  echec: effetsDeSortSchema.optional(),
+  /** LDB 43 l.91, l.115 ; VDM 02 l.326 */
+  lancement: conditionAuxKinds(KINDS_DU_LANCEMENT, (hors) => `Condition de lancement « ${hors.join(' », « ')} » : elle lit un état qu’un lancement ne porte pas.`).optional(),
+  /** LDB 42 l.86 ; EDOC 13 l.370 */
+  uneFois: enumNomme({ parCible: 'Une fois par cible', parDomaine: 'Une fois par cible et par Domaine' }).optional(),
   /** LDB 47 l.17 */
   surincantation: surincantationSchema.optional(),
   editionExclusive: z.literal(true).optional(),
@@ -202,6 +213,9 @@ const doc = document(
     titreVO: { label: 'Titre VO', hint: 'Titre VO d’un sort qu’un livre fan traduit : sa VF officielle le remplacera' },
     livreVO: { label: 'Livre VO', hint: 'Livre VO que le livre fan nomme pour ce sort' },
     effects: { label: 'Effets déclenchés' },
+    echec: { label: 'Effets de l’échec', hint: 'Joués quand le Test d’Incantation ou de Prière échoue, jamais quand un Contre-sort dissipe le sort ; les conséquences d’un Rituel' },
+    lancement: { label: 'Condition de lancement', hint: 'Fermée, le sort ne se lance pas ; elle lit le lanceur, la cible et le lieu' },
+    uneFois: { label: 'Usage unique', hint: 'Une cible qui l’a déjà subi ne peut plus en être la cible' },
     surincantation: { label: 'Options de Surincantation', hint: 'Bénéfices à prix fixe en DR que la description du sort offre, par groupe de même condition et de même prix' },
     protection: { label: 'Sort de protection', hint: 'Sort qui garde des coups, des tirs ou de la magie : ce que lisent les attributs de Domaine' },
     editionExclusive: { label: 'Propre à son édition', hint: 'Seule l’édition du livre source offre ce Sort.' },
@@ -240,6 +254,17 @@ const doc = document(
         const s = v as { commun?: true; family?: string; domainId?: unknown; ritual?: unknown };
         if (s.commun && (s.family !== 'arcane' || s.domainId !== undefined || s.ritual !== undefined)) {
           ctx.addIssue({ code: 'custom', path: ['commun'], message: 'un Sort d’Arcane commun est de la famille « arcane », sans Domaine ni rubriques de Rituel.' });
+        }
+        const { echec, lancement, uneFois } = v as { echec?: unknown; lancement?: Condition; uneFois?: string };
+        const ancre = ancreDeLaZdE(v as Parameters<typeof ancreDeLaZdE>[0]);
+        if (!opsRetenues(echec, (n) => n.op === 'zone' || n.op === 'chain').next().done) {
+          ctx.addIssue({ code: 'custom', path: ['echec'], message: 'un sort qui échoue ne pose ni zone ni rebond.' });
+        }
+        if (lancement && ancre === 'point' && cibleLue(lancement) === 'corps') {
+          ctx.addIssue({ code: 'custom', path: ['lancement'], message: 'un sort qui vise un point n’a pas de cible : sa Condition de lancement lit le lanceur ou le lieu.' });
+        }
+        if (uneFois && (ancre === 'point' || ancre === 'caster')) {
+          ctx.addIssue({ code: 'custom', path: ['uneFois'], message: 'un sort à usage unique désigne sa cible : sans zone à un point ni au lanceur.' });
         }
         const { missile, damagePerSL } = v as { missile?: boolean; damagePerSL?: z.output<typeof perSLSchema> };
         if (damagePerSL && (!missile || damagePerSL.de !== 'option')) {

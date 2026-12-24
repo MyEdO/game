@@ -110,13 +110,13 @@ export function jouerLesExpositions(get: Get, set: SetFn, retenues: readonly Exp
  * déclencheur (coût nul pour la quasi-totalité des héros — patron `jouerLIssueDuTest`).
  * Renvoie les lignes produites, que l'appelant range dans le bilan du jour.
  */
-export function fireWakeTriggers(get: Get, porteurs: readonly Combatant[]): { entree: EntreeDuJournal; actorId: string }[] {
+export function fireWakeTriggers(get: Get, set: SetFn, porteurs: readonly Combatant[]): { entree: EntreeDuJournal; actorId: string }[] {
   const lines: { entree: EntreeDuJournal; actorId: string }[] = [];
   const resolveTrapping = objetDuNarratif(get().campaignNarratif);
   for (const h of porteurs) {
     if (h.dead) continue;
     if (!effectSourcesOf(h, resolveTrapping).some((s) => s.effects.some((e) => e.trigger === 'onWake'))) continue;
-    lines.push(...fireTriggers(get, h, 'onWake', {}).map((entree) => ({ entree, actorId: h.id })));
+    lines.push(...fireTriggers(get, h, 'onWake', { set }).map((entree) => ({ entree, actorId: h.id })));
   }
   return lines;
 }

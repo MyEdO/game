@@ -41218,6 +41218,10 @@
         }
       ]
     },
+    "echec": {
+      "kind": "sequence",
+      "etapes": []
+    },
     "source": {
       "book": "vents-de-la-magie",
       "page": 29
@@ -41434,10 +41438,6 @@
             }
           }
         }
-      },
-      "echec": {
-        "kind": "sequence",
-        "etapes": []
       }
     },
     "maison": "Valeurs maison (#7465) : le troisième familier et les suivants coûtent autant que le second ; seuls comptent les familiers créés encore en vie. Le réceptacle est un objet du sac du lanceur, détruit dès le début du Rituel, réussi ou manqué. Un lanceur de la seule Magie du Chaos crée son familier sous le Domaine de la Démonologie, que le livre range sur la même ligne. Un Trait qui ôte à une catégorie ce qui la fait lui est refusé : « Sans parole » au familier de sorts, qui n’incanterait plus, « Sans bras » au familier de combat, qui ne tiendrait plus ses armes. Un familier ne crée ni ne lie de familier : c’est un sorcier qui « imprègne le réceptacle » (VDM 02 l.509)."
@@ -41677,6 +41677,10 @@
         }
       ]
     },
+    "echec": {
+      "kind": "sequence",
+      "etapes": []
+    },
     "source": {
       "book": "vents-de-la-magie",
       "page": 31
@@ -41740,10 +41744,6 @@
             ]
           }
         }
-      },
-      "echec": {
-        "kind": "sequence",
-        "etapes": []
       }
     },
     "maison": "Valeur maison : le bâton de combat, consommé dès le début du Rituel, est le seul objet exigé ; l’attirail et les décorations du Domaine (VDM 02 l.608), sans prix au livre, sont compris. Aucun composant d’incantation, donc aucune protection contre l’Incantation Imparfaite. La baguette en métal équivalente n’est pas offerte. #6925"
@@ -56233,6 +56233,21 @@
         ]
       }
     },
+    "echec": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "desapprendreLeTrait",
+            "trait": {
+              "id": "dresse-magie"
+            }
+          }
+        ]
+      }
+    },
     "source": {
       "book": "archives-de-l-empire-3",
       "page": 80
@@ -56267,21 +56282,6 @@
         "source": {
           "book": "archives-de-l-empire-3",
           "page": 80
-        }
-      },
-      "echec": {
-        "kind": "effet",
-        "effet": {
-          "type": "ops",
-          "on": "target",
-          "ops": [
-            {
-              "op": "desapprendreLeTrait",
-              "trait": {
-                "id": "dresse-magie"
-              }
-            }
-          ]
         }
       }
     }

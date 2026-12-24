@@ -226,10 +226,10 @@ export function talentSuspenduDuSort(c: Combatant, spell: SpellData, cat: Catalo
   return eligibleTalent(sansSuspension, spell, cat)?.talentId ?? null;
 }
 
-/** Le Rituel `spell` se joue-t-il : il déclare ses effets et ses conséquences (`ritual.echec`, séquence vide quand le
+/** Le Rituel `spell` se joue-t-il : il déclare ses effets et ses conséquences (`echec`, séquence vide quand le
  *  livre n'en imprime aucune). Sinon sa dette est au manifeste. VDM 02 l.391-393 */
 export function rituelJouable(spell: SpellData): boolean {
-  return spell.ritual?.echec !== undefined && spell.effects !== undefined && flowPorteUneOp(spell.effects, () => true);
+  return spell.ritual !== undefined && spell.echec !== undefined && spell.effects !== undefined && flowPorteUneOp(spell.effects, () => true);
 }
 
 /** Valeur réduite d'un Rituel (`SpellData['ritual']['reduced']`) et la clause qui l'ouvre. */

@@ -16,6 +16,7 @@ import type { Applique } from './faits';
 import { finDEffet, isConditionLocked, removeActiveEffects, retirerLesPions } from './conditions';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { tenusSur } from './suspension';
 
 /** Un Sort PERMANENT actif et dissipable : identité + NI (le DR à atteindre) + porteurs de ses effets. */
 export interface DispellableSpell {
@@ -23,27 +24,24 @@ export interface DispellableSpell {
   casterId: string;
   label: string;
   ni: number;
-  /** ids des combattants portant ≥ 1 effet actif de ce sort (un sort de zone touche plusieurs cibles), ou invoqués par lui ;
-   *  aucun pour un sort qui ne tient que par sa zone. */
+  /** ids des combattants portant ≥ 1 effet actif ou pion d'État de ce sort (un sort de zone touche plusieurs cibles), ou
+   *  invoqués par lui ; aucun pour un sort qui ne tient que par sa zone. */
   carriers: string[];
 }
 
-/** Énumère les Sorts permanents actifs sur un ensemble de combattants (effets durables et créatures invoquées marqués à
- *  l'incantation) et par leurs `zones`, REGROUPÉS par (sort, lanceur) — un même sort sur plusieurs cibles = UNE entrée. */
-export function dispellableSpellsOn(combatants: Combatant[], zones: readonly Pick<ActiveEffect, 'spell'>[] = []): DispellableSpell[] {
+/** Énumère les Sorts permanents actifs sur un ensemble de combattants (`tenusSur`) et par leurs `zones`, REGROUPÉS par
+ *  (sort, lanceur) — un même sort sur plusieurs cibles = UNE entrée. Une Prière, sans NI, ne se dissipe pas. LDB 46 l.160 */
+export function dispellableSpellsOn(combatants: readonly Combatant[], zones: readonly Pick<ActiveEffect, 'spell'>[], cat: Catalogue): DispellableSpell[] {
   const byKey = new Map<string, DispellableSpell>();
   const compter = (spell: ActiveEffect['spell'], porteur?: string) => {
-    if (!spell) return;
+    if (spell?.ni === undefined) return;
     const { spellId, casterId, label, ni } = spell;
     const key = `${spellId}@${casterId}`;
     const d = byKey.get(key) ?? { spellId, casterId, label, ni, carriers: [] };
     byKey.set(key, d);
     if (porteur !== undefined && !d.carriers.includes(porteur)) d.carriers.push(porteur);
   };
-  for (const c of combatants) {
-    for (const e of c.activeEffects ?? []) compter(e.spell, c.id);
-    if (!c.dead) compter(c.summon?.spell, c.id);
-  }
+  for (const c of combatants) for (const spell of tenusSur(c, cat)) compter(spell, c.id);
   for (const z of zones) compter(z.spell);
   return [...byKey.values()];
 }
