@@ -3000,6 +3000,62 @@
     "maison": "Une rencontre du tour de campagne qu’aucun joueur ne tient, ou qu’un camp livre avec des hommes en nombre, se résume en un seul Round de bataille, sans Scène cinématique ni Rassemblement ; l’assaut d’une enceinte en compte cinq au plus. Chaque camp prend pour Puissance de départ celle de ses hommes debout, le camp de la rencontre qui la révèle en premier en allié, augmentée de ses machines de guerre ; derrière une enceinte que l’assaillant n’a pas de quoi forcer, chaque défenseur compte pour deux ; une issue déjà décidée se passe de dé. Chaque Test spectaculaire de Puissance est Intermédiaire (+0). La part de sa Puissance qu’un camp perd à un Round tue la même part de ses hommes debout, arrondie au plus proche, et au plus un par homme debout de l’autre camp : chaque troupe en nombre et les membres de sa réserve en perdent leur part, ceux-ci en commençant par le dernier, chacun par le Destin ; un personnage que tient un joueur n’en meurt pas. À égalité de Puissance, la rencontre reste sans issue."
   },
   {
+    "id": "cout-de-la-guerre",
+    "type": "regles",
+    "label": "Le coût de la guerre",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "option-le-cout-de-la-guerre",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "958bfa0536ffc554"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 83,
+      "note": "ADE II 08 l.55-56"
+    },
+    "maison": "Sous la règle optionnelle du coût de la guerre, une compagnie paie à la clôture de chaque tour de campagne les hommes en nombre qu’elle mène, pour chaque jour passé : la somme de leurs Statuts, celui du niveau de carrière de leur profil. Ses membres ont chacun leurs propres dépenses et n’y comptent pas. Une compagnie que le jeu mène, dont la faction compte des hommes à un lieu, est payée par ce lieu. Impayés deux jours, les hommes partent, sauf si un Test de Commandement de la compagnie les retient, une seule fois, autant de jours que son DR ; ils rentrent au lieu le plus proche où leur faction compte les siens, ou se dispersent. Payer de nouveau efface les jours impayés.",
+    "rangees": [
+      {
+        "id": "demi-solde",
+        "label": "Demi-solde",
+        "valeur": -10,
+        "famille": "jet"
+      },
+      {
+        "id": "solde-impayee",
+        "label": "Solde impayée",
+        "valeur": -20,
+        "famille": "jet"
+      }
+    ],
+    "tests": [
+      {
+        "id": "retenir",
+        "label": "Retenir la troupe impayée",
+        "source": {
+          "book": "archives-de-l-empire-2",
+          "page": 83,
+          "note": "ADE II 08 l.55-56"
+        },
+        "test": {
+          "skill": {
+            "id": "commandement"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ]
+  },
+  {
     "id": "bras-de-fer-en-ville",
     "type": "regles",
     "label": "Bras de fer en ville",
