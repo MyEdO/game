@@ -192,6 +192,7 @@ export const contexteDeTestSchema = enumNomme({
   contact: 'pour toucher un adversaire',
   etat: 'pour éviter ou retirer un État',
   froid: 'pour résister au froid',
+  chaleur: 'pour résister à la chaleur',
   oppose: 'dans un Test opposé',
   mendicite: 'en mendiant',
 } satisfies Record<ContexteDeTest, string>);
@@ -408,8 +409,8 @@ export const availabilitySchema = enumNomme(LIBELLES_DE_DISPONIBILITE);
 export const dispoPctAvailabilitySchema = enumNomme({ limitee: LIBELLES_DE_DISPONIBILITE.limitee, rare: LIBELLES_DE_DISPONIBILITE.rare } satisfies Record<TestedAvailability, string>);
 /** Les effets DURABLES qu'une op pose (`effetDurable`, `ActiveEffect.effectId`) et que la Condition `effetDurable` lit.
  *  CRB 047 l.89 ; DSLF 059 l.29 ; ADE II 04 l.451 ; DSLF 099 l.21, l.34, l.38 ; DSLF 104 l.89-90 ; LDB 22 l.56 ; MSRC 04 l.211 ; ZI 13 l.673, l.960 ; Salzenmund 65 l.41-51, l.90 ; SWC 07 l.189 ;
- *  DPG 26 l.29-35 ; CRB 071 l.507 ; CRB 074 l.11, l.39 ; HEPG 17 l.42 */
-export const effetDurableSchema = enumNomme({ 'accuse-de-sorcellerie': 'Accusé de sorcellerie', 'apparence-embellie': 'Apparence embellie', 'bande-du-recherche': 'Sa bande avec lui', battue: 'Battu', 'camp-menace': 'Camp menacé', 'debout-sur-sa-pierre-de-serment': 'Debout sur sa pierre de serment', 'chasseur-aux-trousses': 'Un chasseur de primes aux trousses', 'demangeaison-attenuee': 'Démangeaison atténuée', distrait: 'Distrait', 'cecite-divine': 'Frappé de cécité', 'devotion-a-prouver': 'Dévotion à prouver', endolori: 'Endolori', 'marque-du-mutin': 'Marque du mutin', 'travail-bacle': 'Travail bâclé', 'sang-frais': 'Sang frais d’un ennemi vaincu', 'gros-bras': 'Gros bras à appeler', 'venin-qui-endort': 'Venin qui endort sans tuer', 'vents-defavorables-ignores': 'Vents défavorables ignorés', 'mauvaise-humeur': 'Mauvaise humeur générale', 'menace-sur-la-route': 'Menacé sur la route', 'paleur-cadaverique': 'Pâleur cadavérique', 'poudre-de-veine': 'Poudre de veine', 'reputation-entachee': 'Réputation entachée', 'reputation-redoree': 'Réputation redorée', souille: 'Souillé', 'membre-de-guilde': 'Membre d’une guilde', 'indice-geologie': 'Indice de prospection : la roche', 'indice-savoir-local': 'Indice de prospection : le pays', 'indice-ragot': 'Indice de prospection : les ragots', 'indice-seconde-vue': 'Indice de prospection : la seconde vue', 'indice-temps': 'Indice de prospection : deux semaines de plus', 'parmi-les-esprits': 'Perçoit les esprits et leur parle', purulence: 'Plaies prêtes à s’infecter', 'sens-exacerbes': 'Sens et tentations exacerbés', 'voile-d-ombre': 'Voilé d’ombres', 'test-compromis': 'Test compromis', 'vie-de-crime': 'Une vie de crime', 'art-de-la-troupe': 'Art de la Troupe', 'depart-ivre-mort': 'Part ivre mort', 'marchandage-d-office': 'Le Marchandage contre une Faveur', 'lettre-de-l-edition': 'Lettré de l’Édition' });
+ *  DPG 26 l.29-35 ; CRB 071 l.507 ; CRB 074 l.11, l.39 ; TOS 20 l.9 ; TOS 21 l.21 ; HEPG 17 l.42 ; HEPG 48 l.29 ; HEPG 49 l.45 */
+export const effetDurableSchema = enumNomme({ 'accuse-de-sorcellerie': 'Accusé de sorcellerie', 'apparence-embellie': 'Apparence embellie', 'bande-du-recherche': 'Sa bande avec lui', battue: 'Battu', 'cape-enduite': 'Cape enduite', 'camp-menace': 'Camp menacé', 'debout-sur-sa-pierre-de-serment': 'Debout sur sa pierre de serment', 'chasseur-aux-trousses': 'Un chasseur de primes aux trousses', 'demangeaison-attenuee': 'Démangeaison atténuée', distrait: 'Distrait', 'cecite-divine': 'Frappé de cécité', 'devotion-a-prouver': 'Dévotion à prouver', endolori: 'Endolori', 'marque-du-mutin': 'Marque du mutin', 'travail-bacle': 'Travail bâclé', 'sang-frais': 'Sang frais d’un ennemi vaincu', 'gros-bras': 'Gros bras à appeler', 'venin-qui-endort': 'Venin qui endort sans tuer', 'vents-defavorables-ignores': 'Vents défavorables ignorés', 'mauvaise-humeur': 'Mauvaise humeur générale', 'menace-sur-la-route': 'Menacé sur la route', 'poison-persistant': 'Poison persistant', 'paleur-cadaverique': 'Pâleur cadavérique', 'poudre-de-veine': 'Poudre de veine', 'reputation-entachee': 'Réputation entachée', 'reputation-redoree': 'Réputation redorée', souille: 'Souillé', 'membre-de-guilde': 'Membre d’une guilde', 'sang-bouillant': 'Sang bouillant', 'indice-geologie': 'Indice de prospection : la roche', 'indice-savoir-local': 'Indice de prospection : le pays', 'indice-ragot': 'Indice de prospection : les ragots', 'indice-seconde-vue': 'Indice de prospection : la seconde vue', 'indice-temps': 'Indice de prospection : deux semaines de plus', 'parmi-les-esprits': 'Perçoit les esprits et leur parle', 'style-de-combat': 'Style de combat', 'ferveur-rituelle': 'Ferveur rituelle', 'fureur-rituelle': 'Fureur rituelle', 'songes-corrupteurs': 'Songes corrupteurs', purulence: 'Plaies prêtes à s’infecter', 'sens-exacerbes': 'Sens et tentations exacerbés', 'voile-d-ombre': 'Voilé d’ombres', 'test-compromis': 'Test compromis', 'vie-de-crime': 'Une vie de crime', 'art-de-la-troupe': 'Art de la Troupe', 'depart-ivre-mort': 'Part ivre mort', 'marchandage-d-office': 'Le Marchandage contre une Faveur', 'lettre-de-l-edition': 'Lettré de l’Édition' });
 /** Les 5 issues du Tableau d'Ivresse, affichées par la fiche de la rangée. */
 export const drunkennessOutcomeSchema = enumNomme({
   bravoure: 'Bravoure du Marienburgher',
@@ -418,6 +419,8 @@ export const drunkennessOutcomeSchema = enumNomme({
   belligerent: 'Tous, un par un',
   blackout: 'Trou noir (gueule de bois)',
 });
+/** L'id d'un effet durable (`effetDurableSchema`). */
+export type EffetDurableId = z.infer<typeof effetDurableSchema>;
 /** Niveau d'une Faveur (`FavorLevel`, `src/engine/favor.ts`). LDB 23 l.145-151 */
 export const favorLevelSchema = enumNomme({
   mineure: 'Faveur Mineure',
@@ -725,7 +728,7 @@ export const specsSchema = listeCle(specEntrySchema, 'id', { espace: {} });
 // (`src/engine/combatFeatures/types.ts`) est la sortie.
 // ============================================================================
 
-export const castingKindSchema = z.enum(['mineure', 'arcane', 'invocation', 'beni', 'chaos']);
+export const castingKindSchema = enumNomme({ mineure: 'Magie mineure', arcane: 'Magie des Arcanes', invocation: 'Invocation', beni: 'Béni', chaos: 'Magie du Chaos' });
 
 /** Les dés qu'une capacité « lancez deux fois, gardez l'un » double (`deuxJets`). MSRC 17 l.307 ; CRB 021 l.141 ;
  *  LDB 41 l.170 ; AA 13 l.57 */
@@ -1504,6 +1507,7 @@ export const itemCapabilitiesSchema = nommerChamps(z.strictObject({
   ropeMode: z.boolean().optional(),
   waterContainer: z.boolean().optional(),
   improvisedWithoutCharge: z.boolean().optional(),
+  irreparable: z.boolean().optional(),
 }), {
   preventForcedDrop: { label: 'Empêche la perte forcée' },
   weatherProtection: { label: 'Protection contre les intempéries' },
@@ -1523,6 +1527,7 @@ export const itemCapabilitiesSchema = nommerChamps(z.strictObject({
   ropeMode: { label: 'Usage de la corde' },
   waterContainer: { label: 'Récipient d’eau' },
   improvisedWithoutCharge: { label: 'Improvisée sans Charge' },
+  irreparable: { label: 'Dégâts irréparables' },
 });
 
 /** Une capacité de `itemCapabilitiesSchema`, nommée par le libellé de son champ (`skills.tool.capability`). */
@@ -1597,6 +1602,22 @@ export const shipSizeSchema = enumNomme({
   enorme: 'Énorme',
   monstrueuse: 'Monstrueuse',
 });
+
+/** Le bord d'un poste d'artillerie. MDG 12-13 */
+export const posteSideSchema = enumNomme({ proue: 'Proue', tribord: 'Tribord', poupe: 'Poupe', babord: 'Bâbord' });
+
+/** Le coffre d'une pièce : chaque munition du catalogue par son id, sa quantité. MDG 12 l.410-424 */
+export const coffreDePieceSchema = recordDIds('trapping', nommerNoeud(z.number().int().min(1), { nom: 'quantité' }), 'ammunition');
+
+/** Les pièces de conception d'un navire à un bord : l'engin, leur nombre, le coffre de chacune. HEPG 11 l.52-76 ; HEPG 13 l.13-17 ;
+ *  TOS 23 l.9-17 */
+export const posteDeSerieSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  engin: ref('engin'),
+  side: posteSideSchema,
+  nombre: z.number().int().min(1),
+  ammo: coffreDePieceSchema.optional(),
+}), { engin: { label: 'pièce' }, side: { label: 'côté' }, nombre: { label: 'nombre' }, ammo: { label: 'munitions par pièce', texte: { regime: 'technique' } } }),
+{ raison: 'les pièces de conception, qu’un seul document porte : le navire est seul à avoir des bords à armer', ticket: 7494 });
 
 /** Axes de la MÉTÉO MARINE (`SeaWeather`, `engine/seaWeather.ts`) : une rangée de sa table, ou le climat
  *  qu'un événement impose. MDG 13 l.170 */
@@ -2070,7 +2091,7 @@ const optionsDeFormule = (soi: z.ZodType<unknown>, dialecte: DialecteDeFormule):
       marquerProduit(nommerChamps(z.strictObject({ paDuBouclier: z.literal(true) }), { paDuBouclier: { label: "PA du bouclier tenu" } }), 'optionsDeFormule', 'paDuBouclier'),
       // MSRC 04 l.171.
       marquerProduit(nommerChamps(z.strictObject({ dosesDuJour: ref('trapping') }), { dosesDuJour: { label: "doses prises ce jour" } }), 'optionsDeFormule', 'dosesDuJour'),
-      // HEP 30.
+      // HEPG 30.
       marquerProduit(nommerChamps(z.strictObject({ mouvement: z.literal(true) }), { mouvement: { label: "Mouvement" } }), 'optionsDeFormule', 'mouvement'),
       // Lustria 83 l.114.
       marquerProduit(nommerChamps(z.strictObject({ cransSousLaTaille: sizeCategorySchema }), { cransSousLaTaille: { label: "crans sous la Taille" } }), 'optionsDeFormule', 'cransSousLaTaille'),
@@ -2149,13 +2170,14 @@ export const rechargeSchema = nommerChamps(z.strictObject({
 /** `ExposureKind` (`src/engine/exposure.ts`). LDB 18 l.326-334 ; CRB 037 l.55-59 */
 export const genreDExpositionSchema = enumNomme({ chaleur: 'Chaleur', froid: 'Froid' });
 
-/** MSRC 04 l.79-93 ; ZI 13 l.451, l.721-728 */
+/** MSRC 04 l.79-93 ; ZI 13 l.451, l.721-728 ; TOS 20 l.9 */
 export const preparationSchema = enumNomme({
   cru: 'Cru',
   infusion: 'Infusion',
   cataplasme: 'Cataplasme',
   potion: 'Potion',
   onguent: 'Onguent',
+  enduit: 'Enduit',
 });
 export type PreparationId = z.infer<typeof preparationSchema>;
 

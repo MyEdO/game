@@ -14,6 +14,8 @@ export interface WeaponLoadState {
   reloadProgress?: number;
   degagement?: number;
   chambered?: number;
+  /** L'Atout au choix du chargeur entamé, que gardent ses coups restants. Lustria 38 l.23, l.33 ; HEPG 11 l.52 */
+  atoutEntame?: string;
 }
 
 /** L'OBJET SOURCE de l'arme tenue : l'objet PORTÉ d'une arme dérivée (`derivedFromItem`), la pièce du poste

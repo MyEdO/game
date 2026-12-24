@@ -34,7 +34,7 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import type { IconId } from '../data/schemas/icons';
 import { avecLesTemps } from './maladiesALaPorte';
 import { activitiesFor } from '../engine/activities';
-import { chargeDuNavireDeCampagne, faitsDeCargaison, nomDuNavire } from './carriers';
+import { chargeDuNavireDeCampagne, effectifDuGroupeABord, faitsDeCargaison, nomDuNavire } from './carriers';
 import { estLeNavireDeCampagne, estUneCoqueNavale, lierLaCoqueDeCampagne, uidDeCampagnePourLaCoque } from './monde/coqueDeCampagne';
 import { ouvrirLeRepos } from './restFlow';
 import { preparerLEntretienQuotidien } from './horloge';
@@ -109,7 +109,7 @@ import type { AuthoredEnemy } from './monde/encounterAuthoring';
 import { sceneDuRegistre } from './monde/registreDesScenes';
 import { vehicleCombatant } from '../engine/vehicle';
 import type { StakeRef, VoyageStakeId, SteamBreakdownEntry } from '../data';
-import { hullShipSize, premiereVoie, procedureDeLaVoie, profilNavalDe, voieEnVigueur } from '../engine/coque';
+import { hullShipSize, premiereVoie, procedureDeLaVoie, voieEnVigueur } from '../engine/coque';
 import { cargoTotalEnc, findCargoById, removeCargo, spoilCargoByPct, type CargoLot } from '../engine/cargo';
 import {
   installAmount,
@@ -124,7 +124,11 @@ import {
   STEAM_SKILL,
 } from '../engine/shipBuild';
 import { estUnAeronef } from '../engine/airNavigation';
-import { formatDice, type Tirage } from '../engine/dice';
+import {
+  formatDice,
+  type DiceSpec,
+  type Tirage,
+} from '../engine/dice';
 import { chebyshev } from '../engine/grid';
 import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
 import { evaluateTest, isDoubleRoll, extendedTestStep, estJete, cibleBrute } from '../engine/tests';
@@ -146,7 +150,7 @@ import {
 } from '../engine/seaWeather';
 import {
   seaMilesPerDay, orientationOutcome, coteDeLaDerive, deDuChangementDeCap, rangeesDuChangementDeCap, foulingEffects, weeklyFoulingLevel,
-  lighthouseSpotDifficulty, lighthouseOrientationDR, pursuitDistanceGain,
+  lighthouseSpotDifficulty, lighthouseOrientationDR, pursuitDistanceGain, zoneDeMer, zoneDeLaTraversee, repereDeLaZone,
   pursuitLowMPenalty, voileSansProfil, forcePaceDifficulty, exhaustionDifficulty, reparationMaritime, overspeedRow, overspeedDamage,
 } from '../engine/seaNavigation';
 import { exposureFirstFailChars } from '../engine/exposure';
@@ -174,8 +178,21 @@ import {
   shipHasNavalTrait,
   hullNavalTraits,
   vesselNavalTraits,
+  contenanceDuNavire,
 } from '../engine/navalTraits';
-import { etatDeLaJauge, facteurDeLaJauge, noterLeFacteur, oublierLesFacteurs } from '../engine/jauges';
+import { faitDuDeplacement } from '../engine/faitsDeJauge';
+import {
+  decompterLeFacteur,
+  dejaCompte,
+  etatDeLaJauge,
+  facteurDeLaJauge,
+  type FacteurDeJauge,
+  type Jauge,
+  jaugeDuCatalogue,
+  jaugesDuPorteur,
+  noterLeFacteur,
+  oublierLesFacteurs,
+} from '../engine/jauges';
 import { navigationFluviale } from '../engine/riverNavigation';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import type { SignalDuPort } from '../data/schemas/defs/naval-ports';
@@ -217,7 +234,8 @@ import {
   confierLaSuite,
   fireScheduledEffects,
 } from './combatEffects';
-import { EMPTY_FLOW, evalCondition } from '../engine/flowCore';
+import { EMPTY_FLOW, evalCondition, type EffectOp } from '../engine/flowCore';
+import type { DemandeDe } from '../engine/faitsDOp';
 import {
   applyContraction,
   expositionDue,
@@ -259,12 +277,13 @@ import {
   type RollRequest,
 } from './rollSeam';
 import { designeGaranti } from './ligneDeJet';
+import { secondeLecture } from './testCombine';
 import { progresDeLEtape } from './progresEtendu';
 import { ligneDeContraction } from './contraction';
 import { type BuiltCascadeStep } from './stepBrand';
 import { ouvrirLesCritiques } from './critiqueDeNavire';
 import { etapeDuVentVariable, forceDuJour } from './ventVariable';
-import { accueilDuMonde, startCascade, jouerLaJournee, pushStep, runCascadeImmediate, type CascadeApplier, type TableStepDef } from './cascade';
+import { accueilDuMonde, startCascade, issueEntiere, jouerLaJournee, pushStep, runCascadeImmediate, type CascadeApplier, type TableStepDef } from './cascade';
 import { checkPartyWiped } from './partyWipe';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { exposureWaveBand } from './nightBands';
@@ -365,6 +384,9 @@ export interface SeaVoyageState {
   modeToday?: string;
   /** Dérive mineure déjà vue (Repères : « sans effet la première fois », ch.13 l.318). */
   minorDrift?: boolean;
+  /** La zone de mer devant le navire, ses bornes en milles du trajet, et ce que le jour y a déjà joué : ses heures
+   *  d'attente, les milles de sa Progression, l'issue de ses Tests préalables par modificateur. SWC 02 l.35-67 */
+  zone?: { id: string; de: number; a: number; jour?: { heures: number; milles: number; prealables: Record<string, boolean> } };
   /** Retard de cap déjà compté dans la distance de la traversée, en %. MDG 13 l.328-329 */
   retardDeCap?: number;
   /** Phare aperçu aujourd'hui → bonus d'Orientation (ch.13 l.335/351). */
@@ -668,8 +690,7 @@ export function mDeCroisiere({ vehicleId, upgrades, criticals }: NavireEnRoute, 
  *  et de l'écran de la carte du monde (#3059). PUR. */
 export function refusDAppareiller(navire: NavireEnRoute, charge: number, voie?: string, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   if (mDeCroisiere(navire, voie, cat) <= 0) return { motif: 'immobile' };
-  const contenance = garanti(entreeDe('vehicles', navire.vehicleId, cat)?.ship, navire.vehicleId, 'profil naval').capacity;
-  const cale = cargoOverload(charge, contenance, procedureDeLaVoie(voie ?? premiereVoie(navire.vehicleId, cat), cat), cat);
+  const cale = cargoOverload(charge, contenanceDuNavire(navire.vehicleId, navire.upgrades, cat), procedureDeLaVoie(voie ?? premiereVoie(navire.vehicleId, cat), cat), cat);
   return cale.canSail ? null : { motif: 'caleSurchargee', pct: cale.ratioPct };
 }
 
@@ -710,7 +731,7 @@ function effectiveSeaM(get: Get): { m: number | null; propulsion: PropulsionEnVi
   // ('reussite' — posé par la boucle à l'étape Progression).
   const pace = sea.paceToday === 'reussite' ? sea.forcePace ?? 0 : 0;
   // Surcharge de la cale (MDG 12 l.72-74) : −1/−2/−3 M par palier d'Encombrement supplémentaire.
-  const overloadM = cargoOverload(chargeDuNavireDeCampagne(get(), cat), profilNavalDe(hull, cat)?.capacity ?? 0, procedureDeLaVoie(voieEnVigueur(hull, plan, cat), cat), cat).mMod;
+  const overloadM = cargoOverload(chargeDuNavireDeCampagne(get(), cat), contenanceDuNavire(hull.creatureId, hull.upgrades, cat), procedureDeLaVoie(voieEnVigueur(hull, plan, cat), cat), cat).mMod;
   // MDG 13 l.487-489
   const entangleM = empetrementDuNavire(hull, cat)?.penalite.mMod ?? 0;
   // Modificateurs d'événement posés sur le navire (op `navireMod`) : MDG 15 l.152, l.154, l.171
@@ -745,7 +766,7 @@ export function etapeDEquipage(get: Get, testTypeId: string, kind: GenreDEtape, 
   if (!party.length) return undefined;
   ship.crewIds = party.map((h) => h.id); // MDG 14 l.39
   const navigation = navigationDuNavire(get, ship);
-  const contributors = crewTestContributors(ship, party, testTypeId, new Set(party.map((h) => h.id)), navigation, opts.sense, catalogue);
+  const contributors = titulairesDuTest(get, testTypeId, opts.sense);
   if (!contributors.length) return undefined;
   const testType = entreeDe('crewTestTypes', testTypeId, catalogue);
   const essentialRoleId = testType?.essential.id;
@@ -817,6 +838,14 @@ export function etapeDEquipage(get: Get, testTypeId: string, kind: GenreDEtape, 
     },
   }, participants);
   return st && opts.extendedDrTarget != null ? { ...st, extendedDrTarget: opts.extendedDrTarget } : st;
+}
+
+/** Qui tient les rôles du Test d'équipage `testTypeId` à bord du navire du trajet. MDG 14 l.9, l.39-41 */
+function titulairesDuTest(get: Get, testTypeId: string, sense?: PairedSense) {
+  const { travelPlan: plan, party: membres, catalogue } = get();
+  const party = equipageApte(membres);
+  if (!plan?.vehicle || !party.length) return [];
+  return crewTestContributors(plan.vehicle, party, testTypeId, new Set(party.map((h) => h.id)), navigationDuNavire(get, plan.vehicle), sense, catalogue);
 }
 
 /** Options d'une étape de Test d'équipage (`etapeDEquipage`). */
@@ -1132,6 +1161,71 @@ function distanceDeReperageDeLEmbuscade(get: Get, ambush: NonNullable<MapRoute['
 
 const METRES_PAR_MILLE_MARIN = 1852;
 
+/** L'Orientation du jour. MDG 13 l.309-311 ; MDG 15 l.290 */
+function etapesDOrientation(get: Get): BuiltCascadeStep[] {
+  const carte = { id: 'carte-marine' } as const;
+  const aLaCarte = evalCondition({ kind: 'hasItem', objet: carte, duTrajet: true }, conditionCtxDe(get()), get().catalogue);
+  const etape = buildVoyageCrewStep(get, 'orientation', 'equipage-orientation', {
+    distanceVueM: Number.POSITIVE_INFINITY, // MDG 13 l.309-311
+    ...(aLaCarte ? { surLeDR: [{ label: refLabelDuCatalogue('trappings', carte, undefined, get().catalogue), famille: 'jet', dr: regle('mer-carte-orientation-dr', get().catalogue), ref: { category: 'trappings', id: carte.id } }] } : {}),
+  });
+  return etape ? [etape] : [];
+}
+
+const TEST_DE_LA_ZONE = 'equipage-zone-de-mer';
+const PREALABLE_DE_LA_ZONE = 'mer-zone-prealable';
+const ATTENTE_DANS_LA_ZONE = 'mer-zone-attente';
+const ECART_DE_LA_ZONE = 'mer-zone-derive';
+
+/** Le navire est dans la zone de mer de son trajet, ou y entre aujourd'hui. SWC 02 l.49 */
+const dansLaZoneDeMer = ({ kmDone, sea }: TravelPlan): boolean =>
+  sea?.zone !== undefined && kmDone < sea.zone.a && kmDone + sea.milesToday > sea.zone.de;
+
+/** Le Test du jour dans la zone de mer, aux modificateurs que remplit son navigateur ; d'abord, un Test préalable qui
+ *  reste à jouer. SWC 02 l.43-55 */
+function etapeDeLaZoneDeMer(get: Get): BuiltCascadeStep {
+  const { travelPlan: plan, catalogue: cat } = get();
+  const { id, jour } = garanti(plan?.sea?.zone, plan?.routeId, 'zone de mer du trajet');
+  const zone = zoneDeMer(id, cat);
+  const postes = titulairesDuTest(get, 'orientation');
+  const navigateur = (postes.find((p) => p.roleId === entreeDe('crewTestTypes', 'orientation', cat)?.essential.id) ?? postes[0])?.crew;
+  const ctx = conditionCtxDe(get());
+  const remplis = navigateur
+    ? zone.modificateurs.filter((m) => evalCondition(m.si, { ...ctx, party: ctx.party?.filter((h) => h.id === navigateur.id) }, cat))
+    : [];
+  const aJouer = remplis.find((m) => m.prealable && jour?.prealables[m.id] === undefined && peutTenter(navigateur!, { skill: m.prealable.test.skill }, cat));
+  if (aJouer?.prealable && navigateur) {
+    const { test: { skill, difficulty }, second } = aJouer.prealable;
+    return garanti(monoStep({
+      id: idDansLaSequence(get, PREALABLE_DE_LA_ZONE), kind: PREALABLE_DE_LA_ZONE, icon: 'voyage/boussole',
+      label: dataLabel(aJouer.label), actor: navigateur, difficulty, ligne: { test: { skill } },
+      second: secondeLecture(navigateur, { skill: second }, difficulty, cat),
+      stake: stakeRef('voyage', PREALABLE_DE_LA_ZONE, { values: { dr: aJouer.dr } }, cat),
+      meta: { modificateurDeZone: aJouer.id },
+    }, cat), aJouer.id, 'Test préalable de la zone');
+  }
+  const surLeDR = remplis.filter((m) => !m.prealable || jour?.prealables[m.id])
+    .map((m): LigneDeDR => ({ label: dataLabel(m.label), famille: 'jet', dr: m.dr, ref: RULE_REF['navigation-maritime'] }));
+  return etapeDEquipageOuDuMonde(get, 'orientation', TEST_DE_LA_ZONE, { icon: 'voyage/boussole', surLeDR });
+}
+
+/** Le dé d'une issue de la zone de mer. SWC 02 l.65-66 */
+const deDeLaZone = (get: Get, kind: typeof ATTENTE_DANS_LA_ZONE | typeof ECART_DE_LA_ZONE, spec: DiceSpec, repere: string): BuiltCascadeStep =>
+  garanti(dieStep({ id: idDansLaSequence(get, kind), kind, worldOwner: true, icon: 'voyage/boussole', label: dataLabel(repere), spec }), kind, 'dé de la zone de mer');
+
+/** Écrit `jour` sur la zone du trajet, ses milles pris à la Progression du jour s'ils ne le sont pas. */
+function noterDansLaZone(get: Get, set: Set, jour: { heures?: number; prealable?: [string, boolean] }): { heures: number; milles: number } {
+  const sea = garanti(get().travelPlan?.sea, TEST_DE_LA_ZONE, 'trajet en mer');
+  const zone = garanti(sea.zone, TEST_DE_LA_ZONE, 'zone de mer du trajet');
+  const avant = zone.jour ?? { heures: 0, milles: sea.milesToday, prealables: {} };
+  const apres = {
+    heures: avant.heures + (jour.heures ?? 0), milles: avant.milles,
+    prealables: jour.prealable ? { ...avant.prealables, [jour.prealable[0]]: jour.prealable[1] } : avant.prealables,
+  };
+  patchSea(get, set, { zone: { ...zone, jour: apres } });
+  return apres;
+}
+
 /**
  * Étapes POST-PROGRESSION du jour (crise → embuscade ancrée → signal du port → orientation → extermination →
  * entretien), calculées APRÈS que `applySeaProgress` ait posé `sea.milesToday` du jour (dépendance de
@@ -1202,14 +1296,9 @@ function buildPostProgressionSteps(get: Get): BuiltCascadeStep[] {
       }); // MDG 13 l.337-351
       pousseSi(out, st);
     }
-    // 5. Orientation quotidienne (MDG 13 l.311), + Carte marine (+DR, MDG 15 l.290).
-    const carte = { id: 'carte-marine' } as const;
-    const aLaCarte = evalCondition({ kind: 'hasItem', objet: carte, duTrajet: true }, conditionCtxDe(get()), get().catalogue);
-    const orientStep = buildVoyageCrewStep(get, 'orientation', 'equipage-orientation', {
-      distanceVueM: Number.POSITIVE_INFINITY, // MDG 13 l.309-311
-      ...(aLaCarte ? { surLeDR: [{ label: refLabelDuCatalogue('trappings', carte, undefined, get().catalogue), famille: 'jet', dr: regle('mer-carte-orientation-dr', get().catalogue), ref: { category: 'trappings', id: carte.id } }] } : {}),
-    });
-    pousseSi(out, orientStep);
+    // 5. Orientation quotidienne (MDG 13 l.311), + Carte marine (+DR, MDG 15 l.290), ou le Test de la zone de mer où se
+    //    trouve le navire (SWC 02 l.49).
+    out.push(...(dansLaZoneDeMer(plan) ? [etapeDeLaZoneDeMer(get)] : etapesDOrientation(get)));
   }
   // 7. Infestation de la cale : Test étendu d'EXTERMINATION (MDG 14 l.98-104), à la difficulté de l'op `infestation`.
   const infestation = get().vessel?.infestation;
@@ -1445,6 +1534,46 @@ function meteoTiree(get: Get, steps: readonly CascadeStep[]): { weather: SeaWeat
   };
 }
 
+/** La feuille qui compte le facteur `facteur` de la jauge `jauge` au navire, et sa base. */
+const feuilleDuFacteur = (jauge: Jauge['id'], facteur: string): EffectOp => ({ type: 'ops', on: 'navire', ops: [{ op: 'jauge', jauge: { id: jauge }, facteur: { id: facteur } }] });
+const baseDuFacteur = (get: Get, f: FacteurDeJauge): Parameters<typeof appliquerAuNavire>[3] => ({ idNeuf: get().forgerUnId, auteurId: null, label: dataLabel(f.label) });
+
+/** Règle les facteurs des jauges du navire sur l'effectif d'un Groupe à bord : compte celui qu'il remplit, retire celui qu'il
+ *  ne remplit plus ; rend le premier dé qu'un compte attend, à la porte. SWC 03 l.418 */
+function reglerLesFacteursDuBord(get: Get, set: Set): BuiltCascadeStep | undefined {
+  const { catalogue: cat } = get();
+  for (const jauge of jaugesDuPorteur('navire', cat)) for (const f of jauge.facteurs) {
+    const { vessel } = get();
+    if (!f.aBord || !vessel) continue;
+    const avant = etatDeLaJauge(vessel.jauges, jauge);
+    const compte = dejaCompte(avant, jauge, f.id);
+    if (compte === effectifDuGroupeABord(get(), f.aBord.groupe.id, cat) >= f.aBord.min) continue;
+    if (compte) {
+      const { etat, delta } = decompterLeFacteur(avant, jauge, f);
+      set({ vessel: { ...vessel, jauges: { ...vessel.jauges, [jauge.id]: etat } } });
+      const visee = navireVise(get());
+      if (visee) noteSeaLine(get, set, faitDuDeplacement(visee.coque, jauge, delta, avant.score, etat.score, { facteur: { id: f.id, nom: f.label } }));
+      continue;
+    }
+    const attendus: DemandeDe[] = [];
+    appliquerAuNavire(get, set, feuilleDuFacteur(jauge.id, f.id), baseDuFacteur(get, f), { des: new Map(), ouvrir: (demande) => { attendus.push(demande); } });
+    if (!attendus.length) continue;
+    const [{ cle, spec }] = attendus;
+    return dieStep({
+      id: `${FACTEUR_DU_BORD}-${f.id}`, kind: FACTEUR_DU_BORD, worldOwner: true, icon: 'voyage/ancre', label: dataLabel(f.label), spec,
+      meta: { jaugeRecalculee: jauge.id, facteurDeJauge: f.id, opsDeCle: cle },
+    });
+  }
+  return undefined;
+}
+
+/** La zone de mer que passe une traversée de `milles` entre deux lieux, au port de chacun. SWC 02 l.37-43 */
+export function zoneDuTrajet(get: Get<Jeu & Partial<CatalogueDeLaPartie>>, depart: IdDeLieu, arrivee: IdDeLieu, milles: number) {
+  const { worldMap } = get();
+  const port = (lieu: IdDeLieu) => (worldMap ? placeById(worldMap, lieu)?.port?.ref : undefined);
+  return zoneDeLaTraversee(port(depart), port(arrivee), milles, catalogueDu(get()));
+}
+
 /** Construit le TravelPlan d'une TRAVERSÉE (voie de procédure `mer`) sur le navire de campagne — `null` si aucun
  *  navire ; une coque à 0 Blessure navigue (MDG 13 l.656, l.674). La coque de trajet repart des Blessures PERSISTÉES (#30). */
 export function buildSeaPlan(
@@ -1459,6 +1588,7 @@ export function buildSeaPlan(
   // ORDRES permanents (couche `voyageCadence`) : `DEFAULT_VOYAGE_ORDERS` faute de cadence passée ;
   // l'écran de départ passe COMMANDÉE (son défaut d'affichage) hors traversée rapide.
   const orders: VoyageOrders = { cadence: opts.cadence ?? DEFAULT_VOYAGE_ORDERS.cadence };
+  const zone = zoneDuTrajet(get, fromPlaceId, toPlaceId, route.km);
   return {
     routeId, fromPlaceId, toPlaceId, mode: 'mer', hoursPerDay: 24, km: route.km, kmDone: 0, interrupted: false,
     orders,
@@ -1467,6 +1597,7 @@ export function buildSeaPlan(
       heading,
       debutDuJour: get().gameTime, daysAtSea: 0, lines: [], milesToday: 0, hullAtDayStart: ship.hull.wounds.current,
       ...(opts.pace ? { forcePace: opts.pace } : {}), // Forcer le rythme (MDG 13 l.95-107)
+      ...(zone ? { zone } : {}),
     },
   };
 }
@@ -1524,9 +1655,10 @@ export function startFastVoyage(
     flux: 'voyage', moment: 'depart', vers: designeLeLieu(get().worldMap, toPlaceId), distance: distanceDeRoute(plan.km, plan.mode === 'mer'),
     moyen: { navire: { id: plan.vehicle!.id, nom: nomDe(plan.vehicle!) }, eaux: 'mer', jours: days },
   })]);
+  const faveur = reglerLesFacteursDuBord(get, set);
   const st = buildVoyageCrewStep(get, TEST_DU_VOYAGE_RAPIDE, 'equipage-voyage-rapide');
   // Sans équipage apte au Test, le palier se tire sans DR.
-  startCascade(get, set, { title: t('sv.fastTitle'), icon: 'voyage/vague', purpose: 'test', steps: [st ?? etapeDuPalierRapide(get, 0)] });
+  startCascade(get, set, { title: t('sv.fastTitle'), icon: 'voyage/vague', purpose: 'test', steps: [...(faveur ? [faveur] : []), st ?? etapeDuPalierRapide(get, 0)] });
   return true;
 }
 
@@ -1795,6 +1927,7 @@ const METEO_EN_MER = 'mer-meteo';
 const METEO_QUI_EMPIRE = 'mer-meteo-imposee';
 const DIRECTION_DU_VENT = 'mer-vent-direction';
 const PROCHAIN_EVENEMENT = 'mer-evenement-prochain';
+const FACTEUR_DU_BORD = 'mer-facteur-du-bord';
 const PALIER_RAPIDE = 'mer-voyage-rapide';
 const EVENEMENT_DE_PORT = 'mer-evenement-de-port';
 const DUREE_AVANT_L_EVENEMENT_DE_PORT = 'mer-evenement-de-port-duree';
@@ -1897,7 +2030,13 @@ function ouvrirLaJournee(get: Get, set: Set): BuiltCascadeStep[] {
   log(get, set, [entreeDeDonnee({ category: 'seaWeather', id: 'seaWeather' }, { nature: 'meteoEnMer', meteo: weather, ventDe: windFrom, cap: sea.heading })]);
   patchSea(get, set, { debutDuJour: get().gameTime });
   decompterLEvenementDeBord(get, set);
-  return buildSeaDayCascade(get, set);
+  return etapesDuBord(get, set);
+}
+
+/** Les étapes du bord : le dé d'un facteur que l'effectif remplit, sinon la journée. SWC 03 l.418 */
+function etapesDuBord(get: Get, set: Set): BuiltCascadeStep[] {
+  const faveur = reglerLesFacteursDuBord(get, set);
+  return faveur ? [faveur] : buildSeaDayCascade(get, set);
 }
 
 /** Joue les étapes du jour, à partir de sa météo quand elle reste à tirer. Un jour sans étape se clôt sur place ; sinon le
@@ -2225,6 +2364,7 @@ export function continueSeaDayAfterExhaustion(get: Get, set: Set, doneSteps?: Ca
     meteoDue: true,
     milesToday: 0, effMToday: undefined, modeToday: undefined, sailsDown: false, lighthouseDR: 0, paceToday: undefined, manieursToday: undefined,
     causeDuJour: undefined, panneDuJour: undefined,
+    ...(sea.zone ? { zone: { ...sea.zone, jour: undefined } } : {}),
     hullAtDayStart: hull.wounds.current,
   });
   set({ travelPlan: { ...get().travelPlan!, kmDone, procesVerbal: undefined } });
@@ -3439,11 +3579,11 @@ function livrerLeTribut(get: Get, set: Set, face: number | undefined): Applique 
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
-  METEO_EN_MER, METEO_QUI_EMPIRE, DIRECTION_DU_VENT, SEA_BOARD_EVENT_KIND, PROCHAIN_EVENEMENT, PALIER_RAPIDE, EVENEMENT_DE_PORT, DUREE_AVANT_L_EVENEMENT_DE_PORT, CHANGEMENT_DE_CAP,
+  METEO_EN_MER, METEO_QUI_EMPIRE, DIRECTION_DU_VENT, FACTEUR_DU_BORD, SEA_BOARD_EVENT_KIND, PROCHAIN_EVENEMENT, PALIER_RAPIDE, EVENEMENT_DE_PORT, DUREE_AVANT_L_EVENEMENT_DE_PORT, CHANGEMENT_DE_CAP,
   DIRECTION_DE_LA_DERIVE, CHANCE_D_EMPETREMENT, CHANCE_D_ECHOUAGE, BLESSURES_DE_L_ENTRETIEN, 'equipage-extermination-duree', 'mer-forcer-le-rythme', 'mer-scorbut', 'mer-mal-de-mer',
   TEST_DE_REPARATION_FLUVIALE, DEGATS_DE_REPARATION_FLUVIALE, DUREE_DE_REPARATION_FLUVIALE,
   'mer-tonneau-expose', 'mer-tonneau-contamine', 'mer-epuisement', 'equipage-progression', PANNE_DE_VAPEUR, DUREE_DE_LA_PANNE, REDEMARRAGE, 'mer-fuite-de-vapeur', 'mer-fuite-de-vapeur-degats', 'mer-survitesse',
-  'mer-salissures', REPARATION_AU_PORT, BLESSURES_REPAREES_AU_PORT, DUREE_DE_LA_REPARATION_AU_PORT, 'mer-reparation-du-groupe', 'mer-reparation-du-groupe-blessures', 'mer-reparation-du-groupe-duree', 'mer-reparation-temporaire', 'reparation-temporaire-degats', 'equipage-affaler', 'testDEquipage', 'equipage-orientation', 'equipage-phare', 'equipage-embuscade',
+  'mer-salissures', REPARATION_AU_PORT, BLESSURES_REPAREES_AU_PORT, DUREE_DE_LA_REPARATION_AU_PORT, 'mer-reparation-du-groupe', 'mer-reparation-du-groupe-blessures', 'mer-reparation-du-groupe-duree', 'mer-reparation-temporaire', 'reparation-temporaire-degats', 'equipage-affaler', 'testDEquipage', 'equipage-orientation', TEST_DE_LA_ZONE, PREALABLE_DE_LA_ZONE, ATTENTE_DANS_LA_ZONE, ECART_DE_LA_ZONE, 'equipage-phare', 'equipage-embuscade',
   'merProgressionChoix', 'merProgressionNavigation', 'equipage-poursuite', VOILE_ADVERSE, 'equipage-tourbillon', 'equipage-extermination',
   'mer-degagement', 'mer-degagement-debris', 'equipage-voyage-rapide', 'equipage-entretien', 'merPiratesSommation',
   'merPiratesTribut', 'merPiratesMarin', 'merDesertion',
@@ -3497,6 +3637,18 @@ export const TABLES = {
     [DIRECTION_DU_VENT]: (get, set, _step, _hero, ctx) => {
       patchSea(get, set, { ...meteoTiree(get, ctx.steps), meteoDue: undefined });
       return { insert: ouvrirLaJournee(get, set) };
+    },
+    /** Le dé d'un facteur que remplit l'effectif du bord ; la journée s'ouvre après lui, ou la traversée rapide poursuit. SWC 03 l.418 */
+    [FACTEUR_DU_BORD]: (get, set, step) => {
+      const { jaugeRecalculee, facteurDeJauge, opsDeCle } = step.meta ?? {};
+      if (!step.de?.result || jaugeRecalculee === undefined || facteurDeJauge === undefined || typeof opsDeCle !== 'string') return;
+      const jauge = jaugeDuCatalogue(jaugeRecalculee, get().catalogue);
+      const f = facteurDeLaJauge(jauge, facteurDeJauge);
+      const applique = appliquerAuNavire(get, set, feuilleDuFacteur(jauge.id, facteurDeJauge), baseDuFacteur(get, f), {
+        des: new Map<string, number>([[opsDeCle, step.de.result.total]]),
+        ouvrir: ({ cle }) => { throw new Error(`[${FACTEUR_DU_BORD}] « ${facteurDeJauge} » attend encore le dé « ${cle} »`); },
+      });
+      return get().travelPlan?.sea?.fast ? { applique } : { applique, insert: etapesDuBord(get, set) };
     },
     /** Le délai du prochain événement de bord, ce jour compté. MDG 15 l.89 */
     [PROCHAIN_EVENEMENT]: (get, set, step) => {
@@ -3820,6 +3972,52 @@ export const TABLES = {
         table: { tableId: CHANGEMENT_DE_CAP, mod: out.courseChangeBonus }, stake: stakeRef('voyage', 'equipage-orientation', undefined, cat),
       }), step.id, 'tirage du changement de cap')] };
     },
+    /** Le Test préalable d'un modificateur de la zone de mer, puis son Test du jour. SWC 02 l.43, l.54 */
+    [PREALABLE_DE_LA_ZONE]: (get, set, step) => {
+      const issue = issueEntiere(step);
+      if (!issue) return;
+      noterDansLaZone(get, set, { prealable: [garanti(step.meta?.modificateurDeZone as string | undefined, step.id, 'modificateur de la zone'), issue.success] });
+      return { insert: [etapeDeLaZoneDeMer(get)] };
+    },
+    /** Le Test du jour dans la zone de mer, lu à sa table. SWC 02 l.49, l.63-67 */
+    [TEST_DE_LA_ZONE]: (get, set, step) => {
+      const plan = get().travelPlan;
+      if (!plan?.sea?.zone) return;
+      const { sea, sea: { zone: bande } } = plan;
+      const zone = zoneDeMer(bande.id, get().catalogue);
+      const issue = issueDeCrise(step);
+      const repere = repereDeLaZone(zone, issue);
+      const j = [entreeDeDonnee({ category: 'seaNavigation', id: 'seaNavigation' }, { nature: 'zoneDeMer', dr: issue.sl, zone: dataLabel(zone.label), repere: dataLabel(repere.label) })];
+      noteSeaLine(get, set, j);
+      switch (repere.issue.outcome) {
+        case 'avance': {
+          const reste = Math.max(0, plan.km - plan.kmDone - sea.milesToday);
+          patchSea(get, set, { milesToday: sea.milesToday + Math.round(reste * (1 - 1 / repere.issue.diviseur)), zone: undefined });
+          return { applique: j };
+        }
+        case 'demi-tour': patchSea(get, set, { milesToday: bande.de - plan.kmDone }); return { applique: j };
+        case 'attente': return { applique: j, insert: [deDeLaZone(get, ATTENTE_DANS_LA_ZONE, repere.issue.heures.dice, repere.label)] };
+        case 'derive': return { applique: j, insert: [deDeLaZone(get, ECART_DE_LA_ZONE, repere.issue.milles.dice, repere.label)] };
+        case 'traverse': return { applique: j };
+      }
+    },
+    /** L'attente rogne la Progression du jour ; ce qu'il en reste se joue à un nouveau Test. SWC 02 l.65 */
+    [ATTENTE_DANS_LA_ZONE]: (get, set, step) => {
+      if (!step.de?.result) return;
+      const { heures, milles } = noterDansLaZone(get, set, { heures: step.de.result.total });
+      const reste = Math.max(0, 1 - heures / 24);
+      patchSea(get, set, { milesToday: Math.round(milles * reste) });
+      return reste > 0 ? { insert: [etapeDeLaZoneDeMer(get)] } : { applique: [] };
+    },
+    /** Le navire sort de la zone, sa route allongée de l'écart. SWC 02 l.66 */
+    [ECART_DE_LA_ZONE]: (get, set, step) => {
+      const plan = get().travelPlan;
+      if (!step.de?.result || !plan?.sea?.zone) return;
+      const { total } = step.de.result;
+      const { sea, sea: { zone } } = plan;
+      set({ travelPlan: { ...plan, km: plan.km + total, sea: { ...sea, milesToday: zone.de - plan.kmDone, zone: { ...zone, de: zone.de + total, a: zone.a + total } } } });
+      return { applique: [] };
+    },
     /** Changement de cap : un quart de tour tire encore son bord. MDG 13 l.322-331 */
     [CHANGEMENT_DE_CAP]: (get, set, step) => {
       const plan = get().travelPlan;
@@ -3837,8 +4035,9 @@ export const TABLES = {
         const compte = regle('mer-retards-de-cap-cumules', get().catalogue) ? 0 : plan.sea.retardDeCap ?? 0; // MDG 13 l.328-329
         dejaCompte = tire <= compte;
         if (!dejaCompte) {
-          set({ travelPlan: { ...plan, km: plan.kmDone + (plan.km - plan.kmDone) * (100 + tire) / (100 + compte) } });
-          patchSea(get, set, { retardDeCap: tire });
+          const allonge = (borne: number) => (borne <= plan.kmDone ? borne : plan.kmDone + (borne - plan.kmDone) * (100 + tire) / (100 + compte));
+          const { zone } = plan.sea;
+          set({ travelPlan: { ...plan, km: allonge(plan.km), sea: { ...plan.sea, retardDeCap: tire, ...(zone ? { zone: { ...zone, de: allonge(zone.de), a: allonge(zone.a) } } : {}) } } });
         }
       }
       if (outcome === 'demi-tour' && (plan.sea.causeDuJour?.cause === 'test' || plan.sea.causeDuJour?.cause === 'manqueDeBras')) patchSea(get, set, { milesToday: Math.max(-plan.kmDone, -plan.sea.milesToday) }); // MDG 13 l.294, l.331

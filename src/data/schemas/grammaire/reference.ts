@@ -216,6 +216,7 @@ const ajustementsDArmeSchema = nommerChamps(z.strictObject({
   ajusteeAuPorteur: z.literal(true).optional(),
   groupesDeManiement: refs('weaponGroup', { sousListe: 'melee', min: 1 }).optional(),
   sansSpecialisation: z.literal(true).optional(),
+  valeur: z.number().int().positive().optional(),
 }).refine((p) => Object.values(p).some((v) => v !== undefined), {
   message: 'Indiquer au moins un écart au profil de l’arme.',
 }), {
@@ -225,6 +226,7 @@ const ajustementsDArmeSchema = nommerChamps(z.strictObject({
   ajusteeAuPorteur: { label: 'Ajustée au porteur' },
   groupesDeManiement: { label: 'Groupes de maniement alternatifs' },
   sansSpecialisation: { label: 'Compétence sans spécialisation imprimée' },
+  valeur: { label: 'Valeur du Test d’attaque', hint: 'Celle que la fiche imprime pour cette attaque, à la place de sa Compétence de combat' },
 });
 
 /** Les clés qui disent la valeur d'un Trait posé : une seule par pose. AA 09 l.184 ; ZI 13 l.31 */

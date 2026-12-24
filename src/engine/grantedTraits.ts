@@ -130,6 +130,18 @@ export function grantPsychTrait(c: Combatant, type: string, cible?: CiblePsy, sr
   return structuredClone(pose);
 }
 
+/** Accorde à `c` le Trait `acquis.type` envers `cible` à la place de ceux qu'il `remplace` (`traitOuRemplacant`) : ils quittent sa
+ *  fiche comme les suspensions de ses effets, et leur affliction se désactive. Mute `c`. ADE II 09 l.15 ; HEPG 49 l.45 */
+export function remplacerParLeTraitPsy(c: Combatant, acquis: { type: string; remplace: readonly PsychTrait[] }, cible?: CiblePsy, src?: EffectSource): PsychTrait {
+  if (acquis.remplace.length) {
+    const garder = (l: readonly PsychTrait[]) => l.filter((p) => !acquis.remplace.includes(p));
+    c.psychTraits = garder(c.psychTraits ?? []);
+    for (const e of c.activeEffects ?? []) if (e.suppressedPsych) e.suppressedPsych = garder(e.suppressedPsych);
+    for (const p of acquis.remplace) desactiverLAfflictionSansTrait(c, p);
+  }
+  return grantPsychTrait(c, acquis.type, cible, src);
+}
+
 /** `x` est-il l'instance accordée `pt` (même identité de ciblage, même provenance) ? */
 export const memeTraitPsy = (pt: PsychTrait) => (x: PsychTrait): boolean =>
   identiteDeCiblage(x.type, x.cible) === identiteDeCiblage(pt.type, pt.cible) && memeSource(x.src, pt.src);

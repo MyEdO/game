@@ -38,6 +38,8 @@ import { deDuFacteur, etatDeLaJauge, facteurDeLaJauge, jaugeDuCatalogue, tientLa
 import { qualiteRefusee, qualiteSuperflue } from './qualities/dispatch';
 import { groupesDe, groupMatch } from './groups';
 import { MAINS } from './types';
+import { exposureFailureRank } from './exposure';
+import { deDExposition } from './passifsDePrivation';
 
 /** Les ops de NAVIRE : résolues sur la seule cible `navire` d'une feuille de scène (`noyau/navireOps.ts`), inertes
  *  partout ailleurs ; seule une famille mécanique au régime `opsDuNavire` les admet (`data/schemas/grammaire/mecanique.ts`).
@@ -333,7 +335,9 @@ interface ChampsDOp {
   wounds: 'localisation' | 'jambe';
   removeShipPoste: 'poste';
   disarm: 'main';
+  echecDExposition: 'degats';
   objetPerdu: 'objet';
+  scheduleRespawn: 'blessures';
   poserDesQualites: `cible${number}` | 'enMunitions.nombre';
   grantTrait: `cible${number}`;
   giveTrapping: 'cible' | 'famille' | 'niveau' | 'sort';
@@ -587,6 +591,20 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
     if (ctx.armeVisee || mainDuBras(ctx.location) || armeDeLaMain(target, 'main') === armeDeLaMain(target, 'secondaire')) return [];
     return [{ champ: 'main', spec: { n: 1, sides: MAINS.length }, libelle: t('op.desarmement.deMain') }];
   },
+  // LDB 18 l.330, l.334
+  echecDExposition: (o, target): DeDeclare<ChampsDOp['echecDExposition']>[] => {
+    const de = o.retire ? undefined : deDExposition(exposureFailureRank(target, o.volet));
+    return de ? [{ champ: 'degats' as const, spec: de, libelle: t(o.volet === 'froid' ? 'exp.labelFroid' : 'exp.labelChaleur') }] : [];
+  },
+  // SWC 06 l.85
+  scheduleRespawn: (o, _target, ctx): DeDeclare<ChampsDOp['scheduleRespawn']>[] => {
+    if (!o.blessures) return [];
+    const { de: { n, sides }, desParDR = 0 } = o.blessures;
+    return [{
+      champ: 'blessures', spec: { n: n + slBonus(ctx, { every: 1, amount: desParDR }), sides },
+      libelle: t('op.reconstitution.deBlessures'), unite: 'Blessures', posee: true,
+    }];
+  },
   // CRB 047 l.69
   objetPerdu: (o, target, ctx) => {
     const { length } = o.tirage === 'auHasard' ? objetsAPrix(target, catalogueDu(ctx)) : [];
@@ -641,6 +659,7 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
     const jauge = jaugeDuCatalogue(o.jauge.id, cat);
     if (!tientLaJauge(target, jauge, cat)) return [];
     const de = (spec: DiceSpec | undefined): DeDeclare<'jauge'>[] => (spec ? [{ champ: 'jauge', spec, libelle: dataLabel(jauge.label) }] : []);
+    if ('score' in o && o.score !== undefined) return [];
     if (!('facteur' in o) || o.facteur === undefined) return de(o.delta.dice.n ? o.delta.dice : undefined);
     const { id } = o.facteur;
     const dejaDit = jauge.uneFois && avant.some((v) => v.op === 'jauge' && v.jauge.id === jauge.id && 'facteur' in v && v.facteur?.id === id);
@@ -653,7 +672,7 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
   intoxicate: (o, target, ctx, avant): DeDeclare<ChampsDOp['intoxicate']>[] => {
     const cat = catalogueDu(ctx);
     const verres = avant.filter((v) => v.op === 'intoxicate');
-    return tireLeTableau(target, o, ctx.issue?.sl, cat, verres) ? [{ champ: 'ivresse' as const, spec: deDuTableauDIvresse(cat), libelle: t('op.ivresse.de') }] : [];
+    return tireLeTableau(target, o, ctx.issue?.sl, cat, verres) ? [{ champ: 'ivresse' as const, spec: deDuTableauDIvresse(o, cat), libelle: t('op.ivresse.de') }] : [];
   },
   rollTable: (o, target, ctx, avant, rang) => {
     const cat = catalogueDu(ctx);
@@ -706,6 +725,7 @@ function habillageDuChamp(op: GameOp['op'], champ: string): HabillageDeDe {
     case 'zone.durationRounds': return { libelle: t('op.zone.deDuree'), unite: 'Rounds', posee: true }; // #4202
     case 'augmentWeapon.durationRounds': return { libelle: t('op.armeAugmentee.deDuree'), unite: 'Rounds', posee: true }; // ZI 13 l.476
     case 'scheduleRespawn.delayDays': return { libelle: t('op.reconstitution.deDelai'), unite: 'jours', posee: true }; // Middenheim 04 p.115
+    case 'scheduleRespawn.delayRounds': return { libelle: t('op.reconstitution.deDelai'), unite: 'Rounds', posee: true }; // SWC 06 l.85
     case 'scheduleRespawn.count': return { libelle: t('op.reconstitution.deNombre'), posee: true };
   }
   // MSRC 04 l.211 ; LDB 71 l.24

@@ -39,7 +39,7 @@ import { competencesLuesSous, poolDeSpecs } from '../../data/schemas/catalogue/i
 import type { CreatureData } from '../../data/schemas/creatures.types';
 import type { SkillRef, TalentRef } from '../../data/schemas/catalogue/refFormatLivre';
 import type { SkillRefDesignee } from '../../data/schemas/defs-scenes/communs';
-import { vehicleCombatant } from '../../engine/vehicle';
+import { postesDeSerie, vehicleCombatant } from '../../engine/vehicle';
 import {
   estNeeEnPersonnage,
   possessionLabel,
@@ -857,7 +857,9 @@ export function spawnEnemy(
   const sorts = desGabarits.length ? [...new Set([...c.spells ?? [], ...desGabarits])] : sortsDuPnj(c, opts?.spells ?? [], cat, quotasDesGabarits(opts?.gabarits, cat));
   if (sorts.length) c.spells = sorts;
   if (opts?.crewIds) c.crewIds = opts.crewIds;
-  if (opts?.postes) c.postes = opts.postes.map((a, i) => hydratePoste(a, `${id}-poste-${i}`, cat)); // #222 — réf catalogue → base HYDRATÉE (couture unique)
+  const vehicule = 'vehicule' in porteur ? entreeDe('vehicles', porteur.vehicule, cat) : undefined;
+  const postes = opts?.postes ?? (vehicule && postesDeSerie(vehicule));
+  if (postes) c.postes = postes.map((a, i) => hydratePoste(a, `${id}-poste-${i}`, cat)); // #222 — réf catalogue → base HYDRATÉE (couture unique)
   if (opts?.upgrades) c.upgrades = opts.upgrades;
   // Blindage (MDG 12 l.234/236) : PA de coque depuis les Traits du TYPE (`ship.traits`) + les Améliorations
   // d'INSTANCE (`upgrades`). Self-contained → posé ici (pas de post-pass type `applyShipPostes`). Consommé par

@@ -1,6 +1,7 @@
 import type { Combatant, HitLocation, ItemInstance } from './types';
 import { isImprovised } from './weaponDamage';
 import { essaiPour, objetAuProfilEffectif } from './items';
+import { itemCapability } from './capabilities';
 import { refKey } from './careerSlots';
 import { paDeLaPiece } from './pieceDArmure';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -8,7 +9,7 @@ import { critTableKeyFor } from '../data/schemas/catalogue/criticals';
 import { entreeDe, regle, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { maxBy } from './pick';
 
-type ObjetAReparer = Pick<ItemInstance, 'kind' | 'pa' | 'locs' | 'mesures' | 'trappingId' | 'damage' | 'damageTaken' | 'usure' | 'qualities' | 'subType'>;
+type ObjetAReparer = Pick<ItemInstance, 'kind' | 'pa' | 'locs' | 'mesures' | 'trappingId' | 'damage' | 'damageTaken' | 'usure' | 'qualities' | 'subType' | 'capabilities'>;
 type PieceAReparer = Pick<ItemInstance, 'pa' | 'usure' | 'qualities' | 'subType' | 'locs' | 'mesures'>;
 type ArmeAReparer = Pick<ItemInstance, 'trappingId' | 'damage' | 'damageTaken' | 'qualities'>;
 
@@ -61,7 +62,7 @@ export function remettreEnEtat(item: ItemInstance, cat: Catalogue, pa?: number, 
  *  `pour` à qui elle va mal (`essaiPour`), sous le cœur qui offre la réparation par un héros (`reparation-dr-par-heure`) ;
  *  `undefined` : aucun héros ne la travaille. LDB 63 l.66 ; ADE3 22 l.27 */
 export function reparationParUnHeros(item: ItemInstance, cat: Catalogue, pour?: Pick<Combatant, 'id' | 'size'>) {
-  if (item.kind !== 'armor' || item.destroyed || (pour ? essaiPour(item, pour, cat) !== 'mal' : degatsSubis(item) <= 0)) return undefined;
+  if (item.kind !== 'armor' || item.destroyed || (pour ? essaiPour(item, pour, cat) !== 'mal' : degatsSubis(item) <= 0 || itemCapability(item, 'irreparable'))) return undefined;
   const reparation = entreeDe('weaponGroups', item.subType, cat)?.reparation;
   return reparation && regleActive('reparation-dr-par-heure', cat) !== undefined ? reparation : undefined;
 }
@@ -94,9 +95,9 @@ export function repairWeaponCostBrass(item: ArmeAReparer, basePriceBrass: number
 }
 
 /** Un objet endommagé est-il réparable par un artisan ? Armure : toujours (une pièce brisée se répare à
- *  30 %). Arme : sauf réduite à l'état improvisé (LDB 62 l.135). Non endommagé → false (rien à réparer). */
+ *  30 %). Arme : sauf réduite à l'état improvisé (LDB 62 l.135). Non endommagé ou `irreparable` (TOS 20 l.9) → false. */
 export function isRepairable(item: ObjetAReparer, cat: Catalogue = catalogueDuProcessus()): boolean {
-  if (degatsSubis(item) <= 0) return false;
+  if (degatsSubis(item) <= 0 || itemCapability(item, 'irreparable')) return false;
   if (item.kind === 'melee' || item.kind === 'distance') return !weaponImprovised(item, cat);
   return item.kind === 'armor';
 }

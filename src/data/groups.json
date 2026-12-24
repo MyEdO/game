@@ -1107,6 +1107,56 @@
     }
   },
   {
+    "id": "asur-de-caledor",
+    "type": "groups",
+    "label": "Asur de Caledor",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 54,
+      "note": "HEPG 21 l.5"
+    }
+  },
+  {
+    "id": "asur-d-ellyrion",
+    "type": "groups",
+    "label": "Asur d’Ellyrion",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 54,
+      "note": "HEPG 21 l.13"
+    }
+  },
+  {
+    "id": "asur-d-avelorn",
+    "type": "groups",
+    "label": "Asur d’Avelorn",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 54,
+      "note": "HEPG 21 l.25"
+    }
+  },
+  {
+    "id": "asur-de-saphery",
+    "type": "groups",
+    "label": "Asur de Saphery",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 54,
+      "note": "HEPG 21 l.33"
+    }
+  },
+  {
+    "id": "monstres-marins",
+    "type": "groups",
+    "label": "Monstres marins",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 72,
+      "note": "HEPG 32 l.31"
+    }
+  },
+  {
     "id": "goules",
     "type": "groups",
     "label": "Goules",
@@ -1518,6 +1568,26 @@
       "note": "LDB 51 l.221"
     },
     "maison": "Groupe composite (#7502) : les bandits, les monstres et pire que la route abrite (EDOC 08 l.227), qu’une embuscade sans participants nommés oppose au groupe. Lecture révisable."
+  },
+  {
+    "id": "khaine",
+    "type": "groups",
+    "label": "Suivants de Khaine",
+    "source": {
+      "book": "temple-of-spite",
+      "page": 51,
+      "note": "TOS 16 l.41"
+    }
+  },
+  {
+    "id": "heritiers-de-mathlann",
+    "type": "groups",
+    "label": "Héritiers de Mathlann",
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 31,
+      "note": "SWC 03 l.418"
+    }
   },
   {
     "id": "morts-vivants-de-chair",

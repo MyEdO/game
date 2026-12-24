@@ -351,6 +351,121 @@
     "bloque": "topic documentaire (les autorités qui font ou pèsent sur la loi, sans Test ni valeur), aucune règle à implémenter"
   },
   {
+    "id": "4e/elfes#sanctuaires-et-pretres-elfes",
+    "type": "raw.manifest",
+    "label": "Sanctuaires et prêtres elfes",
+    "ticket": "#7492",
+    "bloque": "HEPG 44 l.195 et l.209-228 : ni Incantation renforcée au sanctuaire de son dieu, ni Carrières de prêtre elfe (Niveaux 3 à 5 depuis le Mage de Niveau 2), ni sacrifices, ni préceptes"
+  },
+  {
+    "id": "4e/elfes#tor-koruali-crimes-peines-et-gemmes-ataraciques",
+    "type": "raw.manifest",
+    "label": "Tor Koruali : crimes, peines et gemmes ataraciques",
+    "bloque": "contenu de scénario (barème et gemme propres à une ville, SWC 03 l.62-70) : il entre avec l’adaptation de Tor Koruali, aucune règle à implémenter"
+  },
+  {
+    "id": "4e/elfes#tor-koruali-intrigue-et-facteurs-de-pression",
+    "type": "raw.manifest",
+    "label": "Tor Koruali : intrigue et facteurs de pression",
+    "bloque": "contenu de scénario (les leviers de sept nobles nommés, SWC 03 l.316-374) : ils entrent avec l’adaptation de Tor Koruali, aux intrigues de ses objectifs, aucune règle à implémenter"
+  },
+  {
+    "id": "4e/elfes#armes-nommees-des-princes-de-cothique",
+    "type": "raw.manifest",
+    "label": "Armes nommées des princes de Cothique",
+    "bloque": "contenu de scénario (quatre armes de PNJ nommés, SWC 03 l.280-284, l.639-643, l.775-777, l.799-801) : elles entrent avec l’adaptation de leur ville, aucune règle à implémenter"
+  },
+  {
+    "id": "4e/elfes#vin-de-mirk-et-poisson-des-reves",
+    "type": "raw.manifest",
+    "label": "Vin de mirk et poisson des rêves",
+    "bloque": "contenu de scénario (un vin et une sauce servis dans deux maisons de Tor Koruali, SWC 03 l.932, l.1472) : ils entrent avec l’adaptation de la ville"
+  },
+  {
+    "id": "4e/elfes#peste-debilitante-crippling-plague",
+    "type": "raw.manifest",
+    "label": "Peste débilitante (Crippling Plague)",
+    "bloque": "contenu de scénario (la peste du complot de Shadowblade, SWC 04 l.85-93) : elle entre avec l’adaptation de ce scénario"
+  },
+  {
+    "id": "4e/elfes#shadowblade-armes-venin-et-potions",
+    "type": "raw.manifest",
+    "label": "Shadowblade : armes, venin et potions",
+    "bloque": "contenu de scénario (PNJ nommé, sa potion et son artefact, SWC 04 l.101-127) : ils entrent avec l’adaptation de ce scénario"
+  },
+  {
+    "id": "4e/elfes#chars-profils-et-allure",
+    "type": "raw.manifest",
+    "label": "Chars : profils et allure",
+    "ticket": "#7491",
+    "bloque": "SWC 05 l.19-45 : aucun des cinq chars au catalogue, ni malus de Conduite selon l'allure"
+  },
+  {
+    "id": "4e/elfes#chars-attaques-recues-et-choc",
+    "type": "raw.manifest",
+    "label": "Chars : attaques reçues et choc",
+    "ticket": "#7491",
+    "bloque": "SWC 05 l.49-83 : tir visé d'un emplacement de char, choc au Mouvement parcouru et faux de roue, sans char au catalogue pour les jouer"
+  },
+  {
+    "id": "4e/elfes#chars-man-uvres-du-conducteur",
+    "type": "raw.manifest",
+    "label": "Chars : manœuvres du conducteur",
+    "ticket": "#7491",
+    "bloque": "SWC 05 l.91-141 : actions du conducteur, table du Test de Manœuvre, *Trample and Crush* et *Hit and Run*, sans char au catalogue pour les jouer"
+  },
+  {
+    "id": "4e/elfes#chars-plate-forme-de-combat-et-mort-d-un-attelage",
+    "type": "raw.manifest",
+    "label": "Chars : plate-forme de combat et mort d'un attelage",
+    "ticket": "#7491",
+    "bloque": "SWC 05 l.157-174 : bénéfices de la plate-forme et table de la mort d'une bête d'attelage, sans char au catalogue pour les jouer"
+  },
+  {
+    "id": "4e/elfes#navire-corbeau-et-equipage-du-raptor-s-talon-4e",
+    "type": "raw.manifest",
+    "label": "Navire corbeau et équipage du Raptor's Talon (4e)",
+    "bloque": "contenu de scénario (équipage nommé du Raptor's Talon, CCF 16 l.9) : il entre avec l’adaptation de ce scénario ; le navire est à `vehicles.json › navire-corbeau`"
+  },
+  {
+    "id": "5e/elfes-noirs#aborder-le-temple-of-spite",
+    "type": "raw.manifest",
+    "label": "Aborder le Temple of Spite",
+    "bloque": "contenu de scénario (approche de l’arche, TOS 10 l.9-19) : il entre avec l’adaptation du lieu, aucune règle à implémenter"
+  },
+  {
+    "id": "5e/elfes-noirs#rencontres-et-reactions-a-bord",
+    "type": "raw.manifest",
+    "label": "Rencontres et réactions à bord",
+    "bloque": "contenu de scénario (tables de rencontre de l’arche, TOS 10 l.47-69) : elles entrent avec l’adaptation du lieu, aucune règle à implémenter"
+  },
+  {
+    "id": "5e/elfes-noirs#evenements-a-bord-1d100",
+    "type": "raw.manifest",
+    "label": "Événements à bord (1d100)",
+    "bloque": "contenu de scénario (table d’événements de l’arche, TOS 10 l.103-124) : elle entre avec l’adaptation du lieu, aucune règle à implémenter"
+  },
+  {
+    "id": "5e/elfes-noirs#chars-des-elfes-noirs",
+    "type": "raw.manifest",
+    "label": "Chars des Elfes noirs",
+    "ticket": "#7491",
+    "bloque": "TOS 24 l.27-30 : ni le char Fouetteur ni le char à sang-froid au catalogue"
+  },
+  {
+    "id": "5e/elfes-noirs#navires-tires-par-une-bete",
+    "type": "raw.manifest",
+    "label": "Navires tirés par une bête",
+    "ticket": "#7491",
+    "bloque": "TOS 24 l.11, l.43-47 : ni le Trait Bête captive ni les trois navires au catalogue"
+  },
+  {
+    "id": "5e/elfes-noirs#epine-de-verre-agents-et-espions",
+    "type": "raw.manifest",
+    "label": "Épine de Verre : agents et espions",
+    "bloque": "contenu de scénario (PNJ nommés et homme de main, TOS 33 l.104-248) : ils entrent avec l’adaptation du lieu, aucune règle à implémenter"
+  },
+  {
     "id": "4e/aeronefs#s-ecraser",
     "type": "raw.manifest",
     "label": "S'écraser",

@@ -219,9 +219,11 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
     case 'differe': {
       const fait = texteDuFait(e.fait, e.nom);
       if (fait === null) return null;
-      return typeof e.echeance === 'object'
-        ? t('journal.differe.jours', { n: e.echeance.jours, s: pluriel(e.echeance.jours), fait })
-        : t(`journal.differe.${e.echeance}`, { fait });
+      if (typeof e.echeance === 'object') {
+        return 'rounds' in e.echeance ? t('journal.differe.rounds', { n: e.echeance.rounds, s: pluriel(e.echeance.rounds), fait })
+          : t('journal.differe.jours', { n: e.echeance.jours, s: pluriel(e.echeance.jours), fait });
+      }
+      return t(`journal.differe.${e.echeance}`, { fait });
     }
     case 'refus': return humanizeRefus(e.raison);
     case 'consequencePerdue': return t(e.absent === 'cible' ? 'cascade.cibleDisparue' : 'cascade.coqueDisparue', { label: libelleDeLaSource(e.source) });
@@ -1086,6 +1088,7 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
     case 'reperes': return detail.phare
       ? t('sv.orientationAuPhare', { dr: avecSigne(detail.dr), signal: libelleDeValeur(signalDuPortSchema, detail.phare.signal), bonus: detail.phare.dr, repere: detail.repere })
       : t('sv.orientation', { dr: avecSigne(detail.dr), repere: detail.repere });
+    case 'zoneDeMer': return t('sv.zoneDeMer', { zone: detail.zone, dr: avecSigne(detail.dr), repere: detail.repere });
     case 'caleSurchargee': return t('port.overloaded', { pct: detail.pct, label: detail.palier, m: detail.m, dr: detail.dr });
     case 'changementDeCap': return detail.cote ? t('sv.courseChange', { side: t(`bord.${detail.cote}`), desc: detail.rangee }) : t(detail.dejaCompte ? 'sv.courseChangeDejaCompte' : 'sv.courseChangeSansDerive', { desc: detail.rangee });
     case 'maladresse': return t('journal.maladresse', { name: detail.nom, jet: detail.jet, effet: detail.libelle });
@@ -1189,7 +1192,7 @@ function effetDeLaFiche(fiche: string): string {
     else if (o.op === 'skillMod') parMod.set(o.mod, [...(parMod.get(o.mod) ?? []), refLabel('skills', o.skill)]);
     else if (o.op === 'moveScale') autres.push(t('tra.effetMouvement'));
     else if (o.op === 'maxWeaponHands') autres.push(t('tra.effetUneMain'));
-    else if (o.op === 'senseLoss') autres.push(t(o.sense === 'vue' ? 'tra.effetVue' : 'tra.effetOuie'));
+    else if (o.op === 'senseLoss' && (o.sense === 'vue' || o.sense === 'ouie')) autres.push(t(o.sense === 'vue' ? 'tra.effetVue' : 'tra.effetOuie'));
   }
   const chiffres = [...parMod].map(([mod, noms]) => t('tra.effetMod', { n: avecSigne(mod), noms: noms.join(', ') }));
   return [...chiffres, ...autres].join(' · ');

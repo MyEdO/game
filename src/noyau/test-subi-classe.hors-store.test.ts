@@ -21,7 +21,7 @@ import { routeTriggeredTest, bandeTriggeredTest, runCombatFlow, jouerLesFinsDEff
 import { journaliser } from './combatLog';
 import { combatConditionCtx } from './combat/flowEval';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
-import { pushCombatStep } from './combatEffects';
+import { pushCombatStep, runFlow } from './combatEffects';
 import { releveDeRound } from './triggeredEffects';
 import { draineCascade, poseLeMaximum, tomberLesDes } from './cascade.testkit';
 import { bakeConsumableFlow, dureeDeLUsage } from '../engine/consumables';
@@ -116,9 +116,10 @@ function brancheInerteIci(n: Noeud, issue: boolean): boolean {
   const jAvant = lignesDeJournal() + get().pendingLogQueue.length;
   let leve: unknown;
   try {
-    runCombatFlow({ get, set, target: sujet, caster: sujet, label: n.entryId,
-      opsCtx: { ...opsCtx, issue: issueDeMarge(drFixe(slDe(issue))) } },
-    (issue ? n.node.reussite : n.node.echec) ?? EMPTY_FLOW);
+    const branche = (issue ? n.node.reussite : n.node.echec) ?? EMPTY_FLOW;
+    const marge = issueDeMarge(drFixe(slDe(issue)));
+    if (porteDe(n) === 'scene') runFlow(get, set, branche, n.entryId, { heroId: 'h3' }, marge);
+    else runCombatFlow({ get, set, target: sujet, caster: sujet, label: n.entryId, opsCtx: { ...opsCtx, issue: marge } }, branche);
     tomberLesDes(get, poseLeMaximum);
   } catch (e) { leve = e; }
   if (leve !== undefined) throw new Error(`ORACLE — ${String(leve)}`);
@@ -147,19 +148,23 @@ function opsDesBranches(f: Flow | undefined, out: GameOp[] = []): GameOp[] {
  *  - il vit dans le `flow` d'une op `atExpiry` (`sousLeFlowDe`) → la porte des fins d'effet
  *    (`jouerLesFinsDEffet`), qui prime sur celle du consommable qui pose l'effet ;
  *  - il vit dans le `flow` d'une op `rachat` → la porte de qui se remet d'un effet porté (`jouerLeRachat`) ;
+ *  - une de ses branches porte une durée tirée par la scène (`pendantJours`) → la porte du Flow de scène (`runFlow`) ;
  *  - il EST le Flow bu d'une possession (chemin `.consumable…`, hors greffe d'arme `onHitEffects` et hors effet
  *    déclenché qu'il pose, `effects[…]`) →
  *    la porte du consommable (`utiliserLObjet`, ou, sous un choix du buveur (`sousUnChoix`), son Flow joué de la
  *    branche prise, `runConsumable`) ;
  *  - sinon la porte générale des effets déclenchés (`routeTriggeredTest`).
  */
-type Porte = 'maladie' | 'bande' | 'expiration' | 'rachat' | 'consommable' | 'generale';
+type Porte = 'maladie' | 'bande' | 'expiration' | 'rachat' | 'scene' | 'consommable' | 'generale';
+/** La branche `f` a-t-elle une feuille à durée tirée par la scène ? */
+const aDureeDeScene = (f: Flow | undefined): boolean => !!f && !walkFlow(f, (n) => (n.kind === 'effet' && n.effet.type === 'ops' && n.effet.pendantJours !== undefined ? 'stop' : undefined));
 function porteDe(n: Noeud): Porte {
   if (porteDeMaladie(n)) return 'maladie';
   const ops = [...opsDesBranches(n.node.reussite), ...opsDesBranches(n.node.echec)];
   if (ops.some((o) => o.op === 'fall' && 'table' in o.hauteur)) return 'bande';
   if (sousLeFlowDe(n, 'atExpiry')) return 'expiration';
   if (sousLeFlowDe(n, 'rachat')) return 'rachat';
+  if (aDureeDeScene(n.node.reussite) || aDureeDeScene(n.node.echec)) return 'scene';
   if (/^\.consumable/.test(n.chemin) && !/onHitEffects|\.effects\[/.test(n.chemin)) return 'consommable';
   return 'generale';
 }
@@ -324,6 +329,10 @@ function jouerParSaPorte(n: Noeud, issue: boolean, branchesVides: boolean): Joue
       jouerLeRachat(get, set, porteur, porte);
       return { jouee: true, poses };
     }
+    case 'scene': {
+      runFlow(get, set, n.node, n.entryId, { heroId: 'h3' });
+      return { jouee: !!get().pendingTest, poses };
+    }
     case 'consommable': {
       // Le Test de soin d'un remède se jette par le soigneur, jamais par le sujet : hors de la classe (`remede.hors-store.test.ts`).
       if (testDeSoinDe(n.node as Parameters<typeof testDeSoinDe>[0])) return { jouee: false, poses };
@@ -374,6 +383,14 @@ function preparerNoeudDAmputation(n: Noeud, sujet: Combatant): Noeud {
 /** L'adhésion reçoit son établissement de la composition de l'Activité (`flowDeLActivite`) avant de passer à la porte. */
 const composerLAdhesion = (n: Noeud): Noeud => ({ ...n, node: reecrireFlow(n.node, (f) => (f.kind !== 'effet' || f.effet.type !== 'ops' ? f
   : { ...f, effet: { ...f.effet, ops: f.effet.ops.map((o): GameOp => (o.op === 'adherer' ? { ...o, etablissement: { lieu: { id: lieuDeTest('decor') }, etablissement: { id: etablissementDeTest('decor') } } } : o)) } })) as Noeud['node'] });
+
+/** Le Groupe adverse, que l'événement fige (`figerLEvenement`), est nommé avant de passer à la porte. HEPG 49 l.45 */
+const figerLeGroupeAdverse = (n: Noeud): Noeud => ({ ...n, node: reecrireFlow(n.node, (f) => (f.kind !== 'effet' || f.effet.type !== 'ops' ? f
+  : { ...f, effet: { ...f.effet, ops: f.effet.ops.map((o): GameOp => {
+    if (o.op !== 'grantPsychTrait' || !o.groupeAdverse) return o;
+    const { groupeAdverse: _fige, ...op } = o;
+    return { ...op, cible: { id: 'humain' } };
+  }) } })) as Noeud['node'] });
 
 /** Ce qu'un site produit quand on le joue d'un bout à l'autre. `branchesVides` rejoue le MÊME site
  *  avec des branches neutralisées : c'est le TÉMOIN auquel la course réelle se compare. */
@@ -428,7 +445,7 @@ describe('#1874 C0 — CLASSE : aucun nœud `test` de la donnée ne déborde sur
       for (const issue of [true, false]) {
         const site = `${brut.fichier} ${brut.entryId}${brut.chemin} [${issue ? 'reussite' : 'echec'}]`;
         try {
-          const n = noeudDeLaPrise(composerLAdhesion(preparerNoeudDAmputation(brut, combattantDeTest({ id: 'h3' }))));
+          const n = noeudDeLaPrise(figerLeGroupeAdverse(composerLAdhesion(preparerNoeudDAmputation(brut, combattantDeTest({ id: 'h3' })))));
           const reel = jouerUnSite(n, issue);
           if (!reel.jouee) { gatesFermees.push(site); continue; }
           ouvertsParFichier.set(n.fichier, (ouvertsParFichier.get(n.fichier) ?? 0) + 1);

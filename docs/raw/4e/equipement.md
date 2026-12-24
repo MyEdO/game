@@ -26,6 +26,7 @@
 - [Concoctions de monstre — ZI 13](#concoctions-de-monstre--zi-13)
 - [Breuvage, skataplasme et maletabac — LRCC 10, 21](#breuvage-skataplasme-et-maletabac--lrcc-10-21)
 - [Dépecer un monstre et vendre les morceaux — ZI 13](#dépecer-un-monstre-et-vendre-les-morceaux--zi-13)
+- [Marché et armurerie d'Ulthuan (HEPG 09)](#marché-et-armurerie-dulthuan-hepg-09)
 - [Prothèses](#prothèses)
 - [Outils et nécessaires à effet mécanique](#outils-et-nécessaires-à-effet-mécanique)
 - [Possessions diverses à effet](#possessions-diverses-à-effet)
@@ -919,6 +920,44 @@ Table BREUVAGE SKAVEN : `LRCC 21 l.316-322`.
 > « Selon les circonstances, la vente de parties de monstres peut être traitée comme une Activité. Il est également possible de créer un acheteur spécifique ou d'utiliser un PNJ approprié et de jouer la transaction avec toutes ses discussions, contrepropositions et négociations. » — `ZI 13 l.430`
 
 Tables : coût de base `ZI 13 l.284-287`, dangerosité `ZI 13 l.296-299`, quantité `ZI 13 l.306-310`, créatures `ZI 13 l.319-385`, état `ZI 13 l.402-405`.
+
+## Marché et armurerie d'Ulthuan (HEPG 09)
+
+**Source :** HEPG 09 l.5-188
+
+Un marché haut-elfe ne vend, hors consommables, que des objets au moins Solides et Raffinés (HEPG 09 l.5) :
+
+> « Other than basic consumables, items purchased from Elven markets will always have at least one level each of the *Durable* and *Fine* Qualities. » — HEPG 09 l.5
+
+Un objet de Disponibilité *Unique* ne se vend pas ; il se fabrique comme un objet Exotique (HEPG 09 l.17-21) :
+
+> « When crafting an item of *Unique* Availability, count it as *Exotic* for the purpose of Difficulty. Raw materials are worth quarter of the item's value throughout Ulthuan, but much more expensive abroad (even securing materials such as ithilmar ore or nightlem wood outside Ulthuan might be regarded as a concern by the High Elves). » — HEPG 09 l.19
+
+**Herbes au marché elfique** (HEPG 09 l.107-120) : Lotus noir 10 CO, Limitée ; Fleur de lune 7 CO, Exotique ; Tonique digestif 1/–, Commune ; Racine de terre 1 CO, Commune ; Faxtoryll 5/–, Limitée ; Potion de guérison 4/–, Commune ; Cataplasme de guérison 5/–, Commune ; Belladone 1 CO, Limitée ; Soude commune 4/–, Commune ; Potion de vitalité 6/–, Commune. Bonnet de fou, Délice de Ranald et Bave ne s'y trouvent pas (HEPG 09 l.105).
+
+**Ithilmar** (HEPG 09 l.74-76) : prix de la pièce de plates × 128, Encombrement réduit de 2.
+
+> « Whilst Ithilmar Armour is light, it is still bulky, and thus a piece of Ithilmar Plate incurs a minimum Enc of 1 when carried rather than worn. » — HEPG 09 l.74
+
+**Armure draconique** (HEPG 09 l.78-89) : prix × 1024.
+
+> « If Dragon Armour is worn on a Hit Location that is struck by an attack that would inflict an *Ablaze* Condition, the Condition is not inflicted. If a Character wearing a full suit of Dragon Armour encounters a circumstance that would see them suffer *Ablaze* Conditions regardless of Hit Locations, they are protected, but a Character wearing partial Dragon Armour would not be. » — HEPG 09 l.80
+
+> « If the attack is noted as ignoring armour, it may not ignore Dragon Armour. » — HEPG 09 l.84
+
+> « The Dragon Armour's AP is doubled against that attack. » — HEPG 09 l.85
+
+**Bâton de nightelm** (HEPG 09 l.184) :
+
+> « If the bearer of a staff is targeted with any spell from the Lores of Witchcraft, Daemonology, Necromancy, Dark Magic, or any Chaos Lore, the bearer counts as having the *Magic Resistance 3* Creature Trait. » — HEPG 09 l.184
+
+**Extrait de racine-soleil** (HEPG 09 l.152) :
+
+> « If a Character drinks, for the following week they benefit from a +20 bonus to any Tests to resist contracting a disease. » — HEPG 09 l.152
+
+**Palliatif viridescent** (HEPG 09 l.154-160), douze heures pour un Elfe : ni Frénésie, ni Préjugé, ni Animosité, ni Haine ; Yenlui Équilibré ; relance des Tests de Calme ratés contre la Peur et la Terreur.
+
+**Implémente :** [État calculé](../implemente.generated.md#4eequipementmarche-et-armurerie-d-ulthuan-hepg-09)
 
 ---
 

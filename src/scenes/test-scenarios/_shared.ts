@@ -4,6 +4,9 @@ import type { SkillRef } from '../../data';
 import { estSpecialisable, refusDeSpec } from '../../data/schemas/catalogue/ids';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { ContenuDeScenario, LancementDeScenario } from '../../noyau/lancementDeScenario';
+import { choixParDefautDuGabarit } from '../../engine/gabaritsDeCreature';
+import { porteurDuProfil } from '../../engine/trappingChoices';
+import type { GabaritApplique } from '../../data/schemas/grammaire/gabaritDeCreature';
 import type { IconIdGenerated } from '../../data/schemas/icones.generated';
 
 /** Ajoute ou renforce une Compétence d'un héros de scénario, à la Caractéristique de la donnée. Une
@@ -25,6 +28,13 @@ export const projForPiece = (trappingId: string, cat: Catalogue): SkillRef[] => 
   const g = entreeDe('siegeEngines', trappingId, cat)?.weaponGroup?.id;
   return g ? [{ id: 'projectiles', spec: g, value: 40 }] : [];
 };
+
+/** Le gabarit `id` appliqué au profil `creature`, chaque choix à sa première option (`choixParDefautDuGabarit`), ses options `options` prises. */
+export function gabaritDeScenario(id: string, creature: string, cat: Catalogue, options: readonly string[] = []): GabaritApplique {
+  const profil = entreeDe('creatures', creature, cat);
+  if (!profil) throw new Error(`[scénario] Créature inconnue : ${creature}`);
+  return { id, choix: { ...choixParDefautDuGabarit(id, porteurDuProfil(profil, cat), cat), ...(options.length ? { options: [...options] } : {}) } } as GabaritApplique;
+}
 
 /** Sections du menu des scénarios de test : clé (portée par la donnée) → libellé + icône
  *  (id du registre src/data/schemas/icons), dans l'ordre d'affichage. */

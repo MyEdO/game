@@ -201,7 +201,7 @@ export function synchroniserArmesDuProfil(c: Combatant, traitsAvant: TraitList =
   });
   armes.push(...restant.values());
   if (c.loadouts?.length || !armes.length || precedentes.some((arme) => isUnarmed(arme) || estUneVraieArme(arme))) {
-    mainsNuesSiDesarme(armes, armes.some((arme) => arme.mountSide === undefined && !arme.derivedFromItem && estUneVraieArme(arme)), cat);
+    mainsNuesSiDesarme(c, armes, armes.some((arme) => arme.mountSide === undefined && !arme.derivedFromItem && estUneVraieArme(arme)), cat);
   }
   c.weapons = armes;
 }

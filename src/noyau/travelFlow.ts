@@ -151,6 +151,7 @@ import {
   refusDuDepartEnMer,
   runSeaDay,
   startFastVoyage,
+  zoneDuTrajet,
   syncHullWoundsFromVessel,
   synchroniserAvariesDuNavire,
   coqueDuNavireDeCampagne,
@@ -654,8 +655,9 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
       const { escale: _quai, constructeurDEscale: _c, rationsDEscale: _r, ...enMer } = vessel;
       set({ vessel: enMer, alterationsDuMarche: get().alterationsDuMarche.filter((a) => a.jusqua !== 'escale') });
     }
-    // Traversée RAPIDE (MDG 15 l.21-37) : un seul Test de Rude épreuve résout tout le trajet.
-    if (opts.fast) {
+    // Traversée RAPIDE (MDG 15 l.21-37) : un seul Test de Rude épreuve résout tout le trajet, hors d'une zone de mer au
+    // Test quotidien (SWC 02 l.49).
+    if (opts.fast && !zoneDuTrajet(get, from.id, to.id, route.km)) {
       startFastVoyage(get, set, routeId, from.id, to.id, route, seaOpts);
       set({ billetEnMain });
       return;
