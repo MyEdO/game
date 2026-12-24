@@ -26,12 +26,13 @@ import { obstaclesDesDecors } from '../volume/partsDesCases';
 import { posesDesDecors } from '../volume/volume';
 import { poseDesAppliques } from './appliques';
 import { atelierDeBati, type LotDeBati } from './atelier';
-import { atelierDuMonde, atelierDuMorceau, decorsDuBati, reunirLeBati, type BatiDUnMorceau } from './atelierDuMonde';
+import { atelierDuMonde, atelierDuMorceau, decorsDuBati, ebaucheDuMorceau, reunirLeBati, type BatiDUnMorceau } from './atelierDuMonde';
 import { poserArchesFluviales } from './archesFluviales';
 import { tourellesAGravir } from './escaliersDuBati';
 import { poseDesAuvents, poseDesEnseignesPeintes, poseDesLanternes } from './garnitures';
 import { poseDesFenetres } from './modelesDeFenetre';
 import { poseDesPortes } from './modelesDePorte';
+import { ecrireLeReleve, empreinteDuBati, lireLeReleve } from './releve';
 import { morceauxDuBati } from './morceaux';
 import type { TraveeDeRonde } from './ronde';
 import { poserOuvragesFluviaux } from './ouvragesFluviaux';
@@ -624,6 +625,34 @@ describe('les morceaux du bâti', () => {
     expect(baties.map((ids) => ids.length)).toEqual([40, 60, 40, 60]);
     expect(baties.flat()).toEqual(scene.emprises!.map((e) => e.id));
     expect(morceaux.map(([, , , voisines]) => [...voisines!])).toEqual([['m40'], ['m39', 'm100'], ['m99', 'm140'], ['m139']]);
+  });
+
+  it('se relèvent sans leur dessin, relus au centième de millimètre', () => {
+    const scene = sceneDe(60, rangee(0, 5)), decors = decorsDuBati(scene, cat), { lots: _lots, vitres, ...bati } = atelierDuMonde(scene, decors);
+    const arrondi = (v: unknown): unknown => JSON.parse(JSON.stringify(v, (cle, x: unknown) => cle === 'vantail' ? undefined : typeof x === 'number' ? Number.isFinite(x) ? Math.round(x * 1e4) : String(x) : x));
+    const lu = lireLeReleve({ empreinte: 0, morceaux: morceauxDuBati(scene, decors).map((m) => JSON.parse(ecrireLeReleve(m))) });
+    expect(lu.lots).toEqual([]);
+    expect(arrondi({ ...bati, vitres: [...vitres] })).toEqual(arrondi({ ...bati, ...lu, lots: undefined, vitres: [...lu.vitres] }));
+    expect(bati.portes.length).toBeGreaterThan(0);
+  });
+
+  it('changent d’empreinte avec leur tracé et leurs décors, jamais avec le reste de la scène', () => {
+    const scene = sceneDe(60, rangee(0, 5)), decors = decorsDuBati(scene, cat), empreinte = empreinteDuBati(scene, decors);
+    expect(empreinteDuBati({ ...scene, flags: { ouverte: true } }, decors)).toBe(empreinte);
+    expect(empreinteDuBati({ ...scene, emprises: scene.emprises!.slice(1) }, decors)).not.toBe(empreinte);
+    expect(empreinteDuBati(scene, { ...decors, auSol: [[{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 0, y: 1 }]] })).not.toBe(empreinte);
+  });
+
+  it('s’ébauchent en place et de loin : les murs et les toits de leur détail, sans ceux de leurs voisines', () => {
+    const scene = sceneDe(60, rangee(0, 5)), decors = decorsDuBati(scene, cat), etendue = (lots: BatiDUnMorceau['lots']) => {
+      const p = lots.filter((l) => l.portee === 'loin').flatMap((l) => Array.from(l.positions)), axe = (n: number) => p.filter((_, i) => i % 3 === n);
+      return [0, 1, 2].flatMap((n) => [Math.min(...axe(n)), Math.max(...axe(n))]);
+    };
+    const detail = atelierDuMorceau([scene, decors]), ebauche = ebaucheDuMorceau([scene, decors], detail.portes);
+    expect(ebauche.every((l) => l.portee === 'loin' && l.mat !== 'fenetrePeinte')).toBe(true);
+    etendue(ebauche).forEach((v, i) => expect(Math.abs(v - etendue(detail.lots)[i])).toBeLessThan(1));
+    const seule = ebaucheDuMorceau([scene, decors, [], new Set(['m1', 'm2'])], detail.portes);
+    expect(etendue(seule)[1]).toBeLessThan(etendue(ebauche)[1] - 5);
   });
 
   it('bâtissent par parts l’îlot bâti d’un coup', () => {
