@@ -106,7 +106,7 @@ describe('DONNÉE creatures.json — cibles psy recalées vers un id de Groupe M
     expect(creatureToCombatant(entreeDe('creatures', 'jetsam-la-gelee-intelligente', cat)!, 'p13', sourceDeLaGraine, { x: 0, y: 0 }, undefined, cat).psychTraits)
       .toEqual(expect.arrayContaining([{ type: 'phobie', cible: ciblePsy.groupe('feu'), indice: 0 }]));
   });
-  it('Ogre (LDB 77 l.66) / Volée de Noctecorbes (ZI 05 l.298) / Sangsues (MSRC 15 l.40) : la cible imprimée est un Groupe', () => {
+  it('Ogre (LDB 77 l.66) / Volée de Noctecorbes (ZI 05 l.309) / Sangsues (MSRC 15 l.40) : la cible imprimée est un Groupe', () => {
     expect(creatureToCombatant(entreeDe('creatures', 'ogre', cat)!, 'p12', sourceDeLaGraine, { x: 0, y: 0 }, undefined, cat).psychTraits)
       .toEqual(expect.arrayContaining([{ type: 'prejuge', cible: ciblePsy.groupe('maigrichons') }]));
     expect(creatureToCombatant(entreeDe('creatures', 'volee-de-noctecorbes', cat)!, 'p14', sourceDeLaGraine, { x: 0, y: 0 }, undefined, cat).psychTraits)

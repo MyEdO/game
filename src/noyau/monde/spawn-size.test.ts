@@ -86,7 +86,7 @@ describe('Nuée au spawn : cinq fois les Blessures d’une créature type, écar
     expect(ne('serpent', [{ id: 'nuee' }]).wounds.max).toBe(5 * 8);
     expect(ne('snotling', [{ id: 'nuee' }]).wounds.max).toBe(5 * 7);
   });
-  it('Nuée facultative imprimée au livre : Volée de rasoirs, CC 48 et B 55 (ZI 10 l.25)', () => {
+  it('Nuée facultative imprimée au livre : Volée de rasoirs, CC 48 et B 55 (ZI 10 l.22)', () => {
     const volee = ne('macareux-a-bec-tranchant', [{ id: 'nuee' }]);
     expect(volee.characteristics['capacite-de-combat']).toBe(48);
     expect(volee.wounds.max).toBe(55);
@@ -95,7 +95,7 @@ describe('Nuée au spawn : cinq fois les Blessures d’une créature type, écar
     const rat = entreeDe('creatures', 'rat-geant', cat)!;
     expect(ne('rat-geant', [{ id: 'nuee' }]).characteristics['capacite-de-combat']).toBe((rat.char['capacite-de-combat'] as number) + 10);
   });
-  it('Nuée imprimée : B et CC du profil imprimé, Nuée comprise (ZI 02 l.138-140)', () => {
+  it('Nuée imprimée : B et CC du profil imprimé, Nuée comprise (ZI 02 l.140-142)', () => {
     const squigs = ne('nuee-de-squigs-des-cavernes');
     expect(squigs.wounds.max).toBe(60);
     expect(squigs.characteristics['capacite-de-combat']).toBe(55);

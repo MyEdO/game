@@ -1,13 +1,12 @@
 import { spawnSync } from 'node:child_process';
-import { relative, resolve, sep } from 'node:path';
+import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
-import { BaseSequencer, type TestSpecification } from 'vitest/node';
 // @ts-expect-error - plugin ESM JS (pas de types)
 import { proseSource } from './scripts/source/prose-source-plugin.mjs';
 import { EXCLUSIONS_DE_LA_SUITE, RACINES_DE_LA_SUITE } from './scripts/guards/lib/racinesDeLaSuite.mjs';
 import { argumentsDeGenerationCode, verdictDeGenerationCode } from './scripts/gates/generationCode.mjs';
-import { DELAI_DE_TEST_MS, lourdsDAbord, TAS_WORKER_MO } from './scripts/test/partition.mjs';
+import { DELAI_DE_TEST_MS, TAS_WORKER_MO } from './scripts/test/partition.mjs';
 import { ARMEMENT_DU_SOURCE, envDeRendu } from './scripts/guards/lib/serrureDesProjets.mjs';
 
 // La zone Source/ s'arme sous test (#5573) : ce processus, où joue `proseSource()`, et ses workers forks qui en héritent ;
@@ -15,12 +14,6 @@ import { ARMEMENT_DU_SOURCE, envDeRendu } from './scripts/guards/lib/serrureDesP
 process.env[ARMEMENT_DU_SOURCE] = '1';
 
 const racine = fileURLToPath(new URL('.', import.meta.url));
-
-class LourdsDAbord extends BaseSequencer {
-  override async sort(fichiers: TestSpecification[]): Promise<TestSpecification[]> {
-    return lourdsDAbord(await super.sort(fichiers), ({ moduleId }) => relative(racine, moduleId).split(sep).join('/'));
-  }
-}
 
 export default defineConfig({
   plugins: [
@@ -55,7 +48,6 @@ export default defineConfig({
     logHeapUsage: true,
     reporters: ['default', fileURLToPath(new URL('./scripts/test/dureesVitest.mjs', import.meta.url))],
     testTimeout: DELAI_DE_TEST_MS,
-    sequence: { sequencer: LourdsDAbord },
     // Les tests `concurrent` d'un banc de lint partent ensemble, en une passe (`creerBancLint`).
     maxConcurrency: 200,
     setupFiles: [
