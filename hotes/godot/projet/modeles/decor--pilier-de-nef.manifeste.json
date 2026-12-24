@@ -1,0 +1,26 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "pilier-de-nef"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "pierre",
+      "palette": "corps",
+      "matiere": "prop--pierre-atre"
+    },
+    {
+      "nom": "marbre",
+      "palette": "vet1",
+      "matiere": "prop--albatre"
+    }
+  ],
+  "glb": {
+    "sha256": "f265a5395e557dba4266ed44555b28f59d899eb1ad5874209d6809ad66a68e32",
+    "octets": 61768
+  }
+}

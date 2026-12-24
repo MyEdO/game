@@ -8,14 +8,12 @@
  */
 import { edgeOf, heightAt, tileAt, type SceneDuVolume } from '../scene';
 import { aretesA } from '../wallIndex';
-import { gradeBetween } from '../relief';
+import { CONTREMARCHE_M, gradeBetween } from '../relief';
 import { estAbsent, terrainBuilt, terrainSolidHeightM } from '../terrain';
 import type { Face, GP } from './types';
 import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../../data/schemas/catalogue/catalogue';
 
-/** Hauteur (m) d'une contremarche d'escalier dessinée sur un sol bâti. Choix de rendu : aucune règle ne la chiffre. */
-export const CONTREMARCHE_M = 0.2;
 /** Subdivisions par côté d'une case en marches (giron de 0,2 m à 2 m/case) et d'une case en pente. */
 const DIVISIONS_MARCHES = 10;
 const DIVISIONS_PENTE = 4;

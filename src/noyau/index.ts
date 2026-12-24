@@ -303,13 +303,12 @@ export {
   type EmplacementDeDotation,
 } from '../engine/trappingChoices';
 export {
-  encombrementDHabillage,
-  estHabillageDeMur,
   fichierEnseigneSchema,
   MODELES_DE_PORTAIL,
   MODELES_DE_PORTE,
   PENTE_TOIT_DEG,
 } from '../data/schemas/grammaire/bati';
+export { encombrementDHabillage, estHabillageDeMur } from '../data/schemas/grammaire/encombrementDesAjouts';
 export { PARTS_RELIEF } from '../data/schemas/materials.types';
 export type { Cadence } from '../engine/cadence';
 export { fabriqueLocale, type FabriqueDId, type FabriqueDuRoster } from '../engine/fabriqueDId';
@@ -510,7 +509,7 @@ export { altitudeDeLaScene, type AltitudeDeLaScene } from './monde/altitude';
 export type { SolBati } from './monde/terrasses';
 export { lotsDuTerrain } from './monde/bati/ouvragesDeTerre';
 export type { LotDeBati, PointDeBati, PorteeDeLot } from './monde/bati/atelier';
-export { atelierDuMorceau, decorsDuBati, ebaucheDuMorceau, reunirLeBati, sceneDuVolume, type BatiDUnMorceau } from './monde/bati/atelierDuMonde';
+export { atelierDuMorceau, ebaucheDuMorceau, reunirLeBati, sceneDuVolume, type BatiDUnMorceau } from './monde/bati/atelierDuMonde';
 export { morceauxDuBati, type MorceauDeBati } from './monde/bati/morceaux';
 export { empreinteDuBati, lireLeReleve, type ReleveServi } from './monde/bati/releve';
 export { axeDuPortail } from './monde/bati/clotures';
@@ -553,7 +552,8 @@ export {
   type VolumeDuMonde,
 } from './monde/volume/volume';
 export { couleurDeMatiere, nomDeMatiere, roofMaterial, solDuTerrain } from './monde/volume/matieres';
-export { type HorsDuTrajet, passageDeLOeil, passageEntreConduits, toucheLaVis } from './monde/volume/partsDesCases';
+export { passageEntreConduits, toucheLaVis } from './monde/volume/partsDesCases';
+export { decorsDuBati, type HorsDuTrajet, passageDeLOeil } from './monde/volume/passagesDuCorps';
 export { battantDePorte, distanceAuDebattement, vantauxDePorte } from './monde/bati/charniere';
 export { buildRoofs } from './monde/volume/toits';
 export { cretesDesFacades } from './monde/volume/creneaux';

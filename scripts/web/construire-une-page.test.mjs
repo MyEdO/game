@@ -7,8 +7,9 @@ import assert from 'node:assert/strict'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { pathToFileURL } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { construireUnePage, construireUnePlanche, deposerLesRessourcesDImmersion } from './construire-une-page.mjs'
+import { clotureDImports } from '../guards/lib/importGraph.mjs'
 import { cheminDuDepot, fichiersAdresses } from '../source/adresses.mjs'
 import { auChemin } from '../../src/lib/objet.mjs'
 
@@ -147,4 +148,10 @@ test('un habitant dont l’index ne porte pas `redistribution: true` fait échou
       rmSync(source, { recursive: true, force: true })
     }
   }
+})
+
+test('le fil de fond du bâti se charge sans aucune donnée de règles : chaque fil la garderait en mémoire (#7374)', () => {
+  const modules = [...clotureDImports(['hotes/immersion/filDuBati.ts'], { racine: fileURLToPath(new URL('../..', import.meta.url)), typesEffaces: true })]
+  assert.ok(modules.includes('src/noyau/monde/bati/maison.ts'))
+  assert.deepEqual(modules.filter((m) => m.endsWith('.json') || m === 'src/data/catalogueDuProcessus.ts' || m === 'src/data/index.ts'), [])
 })

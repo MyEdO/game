@@ -1,0 +1,13 @@
+{
+  "model": "decor--pilier-de-nef.glb",
+  "model_sha256": "f265a5395e557dba4266ed44555b28f59d899eb1ad5874209d6809ad66a68e32",
+  "importe_le": "2026-12-24",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

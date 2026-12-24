@@ -215,11 +215,16 @@ function tourelles(e?: Emprise): readonly TourelleDeToit[] {
 }
 
 type Coiffe = NonNullable<TourelleDeToit['coiffe']>;
-const COIFFES: Record<Coiffe, { nom: string; legende: string }> = {
-  poivriere: { nom: 'Poivrière', legende: 'Flèche du toit (m)' },
-  coupole: { nom: 'Coupole', legende: 'Hauteur du dôme (m)' },
+const COIFFES: Record<Coiffe, { nom: string; legende: string; sansTeinte?: string }> = {
+  poivriere: { nom: 'Poivrière', legende: 'Flèche du toit (m)', sansTeinte: 'Reprendre la couleur du toit' },
+  coupole: { nom: 'Coupole', legende: 'Hauteur du dôme (m)', sansTeinte: 'Cuivre verdi' },
   cheminee: { nom: 'Grande cheminée ronde', legende: 'Hauteur du conduit (m)' },
 };
+
+type Figure = NonNullable<TourelleDeToit['couronnement']>;
+type VoletsDeFenetre = NonNullable<Extract<Ajout, { type: 'fenetre' }>['volets']>;
+const VOLETS: Record<VoletsDeFenetre, string> = { ouverts: 'Ouverts', clos: 'Clos' };
+const FIGURES: Record<Figure, string> = { boule: 'Boule dorée', griffon: 'Griffon doré' };
 
 function planTourelle({ x, y }: Point, rayon: number, coiffe: TourelleDeToit['coiffe']) {
   const cercle = (r: number) => `M${x - r},${y}a${r},${r} 0 1 0 ${2 * r},0a${r},${r} 0 1 0 ${-2 * r},0`;
@@ -344,7 +349,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
               <label>Largeur (m)<input data-largeur-fenetre type="number" step="any" min="0.01" value="1.15" required></label>
               <label>Hauteur (m)<input data-hauteur-fenetre type="number" step="any" min="0.01" value="1.35" required></label>
               <label>Allège (m)<input data-allege type="number" step="any" min="0" value="1" required></label>
-              <label>Volets<input type="checkbox" data-volets checked></label>
+              <label>Volets<select data-volets><option value="">Aucun</option>${Object.entries(VOLETS).map(([id, nom]) => `<option value="${id}"${id === 'ouverts' ? ' selected' : ''}>${nom}</option>`).join('')}</select></label>
               <label>Haut cintré<input type="checkbox" data-cintree></label>
             </div>
             ${outil('facade', 'Régler une façade')}
@@ -421,9 +426,13 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
           <label>Coiffe<select data-coiffe>${Object.entries(COIFFES).map(([id, { nom }]) => `<option value="${id}">${nom}</option>`).join('')}</select></label>
           <label>Fût au-dessus de l’égout (m)<input data-fut type="number" step="any" min="1.5" required value="${FUT_PAR_DEFAUT_M}"></label>
           <label><span data-legende-coiffe>Flèche du toit (m)</span><input data-fleche type="number" step="any" min="0.5" required value="4"></label>
+          <div data-couverture>
+            <label><span data-heritage-legende></span><input data-heritage-coiffe type="checkbox" checked></label>
+            <label>Couleur de la coiffe<input data-teinte-coiffe type="color"></label>
+            <label>Figure dorée au sommet<select data-couronnement><option value="">Aucune</option>${Object.entries(FIGURES).map(([id, nom]) => `<option value="${id}">${nom}</option>`).join('')}</select></label>
+            <label data-vers>Elle regarde à (° : 0 au nord, 90 à l’est)<input data-lacet-de-la-figure type="number" step="any" min="0" max="360" required value="180"></label>
+          </div>
           <div data-bardeaux>
-            <label>Reprendre la couleur du toit<input data-heritage-coiffe type="checkbox" checked></label>
-            <label>Couleur des bardeaux<input data-teinte-coiffe type="color"></label>
             <label>Pointe recourbée<input data-recourbee type="checkbox"></label>
           </div>
           <div class="ae-ligne" data-editer-tour><button data-hauteur-tour>Appliquer</button><button data-retirer-tour>Retirer</button></div>
@@ -487,6 +496,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
   const grilleCour = chercher<HTMLSelectElement>('[data-grille-cour]'), hauteurCour = entree('hauteur-cour'), teinteCour = entree('teinte-cour');
   const pavesRue = entree('paves-rue'), pavesCour = entree('paves-cour');
   const niveau = chercher<HTMLSelectElement>('[data-niveau]'), facade = chercher<HTMLSelectElement>('[data-facade]');
+  const voletsNeufs = chercher<HTMLSelectElement>('[data-volets]');
   const modelePorte = chercher<HTMLSelectElement>('[data-modele-porte]'), modelePortail = chercher<HTMLSelectElement>('[data-modele-portail]');
   const typeEnseigne = chercher<HTMLSelectElement>('[data-type-enseigne]'), montageEnseigne = chercher<HTMLSelectElement>('[data-montage-enseigne]');
   const enseignes = chercher<HTMLSelectElement>('[data-enseignes]');
@@ -495,7 +505,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
   const panneauVis = chercher('.ae-vis');
   const choixDeLEscalier = chercher<HTMLFieldSetElement>('[data-choix-de-l-escalier]');
   const tracesVis = new WeakMap<Emprise, Point[]>();
-  const coiffe = chercher<HTMLSelectElement>('[data-coiffe]');
+  const coiffe = chercher<HTMLSelectElement>('[data-coiffe]'), figureDuSommet = chercher<HTMLSelectElement>('[data-couronnement]');
   const heritageCoiffe = entree('heritage-coiffe'), teinteCoiffe = entree('teinte-coiffe');
   const coiffeChoisie = () => coiffe.value as Coiffe;
   const avant: Etat[] = [], apres: Etat[] = [];
@@ -905,7 +915,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
         return { erreur: 'Vérifiez les dimensions de la fenêtre et son allège.' };
       const h = entree('hauteur-fenetre').valueAsNumber, w = entree('largeur-fenetre').valueAsNumber;
       const y = etage * maison.story + entree('allege').valueAsNumber + h / 2;
-      ajout = { type: 'fenetre', cote, x, y, z: 0.06, w, h, graine: e.graine, couleur: '#674633', volets: entree('volets').checked, cintree: entree('cintree').checked };
+      ajout = { type: 'fenetre', cote, x, y, z: 0.06, w, h, graine: e.graine, couleur: '#674633', ...(voletsNeufs.value && { volets: voletsNeufs.value as VoletsDeFenetre }), cintree: entree('cintree').checked };
     } else {
       const acces = mode === 'porte' ? 'porte' : 'portail';
       const largeur = entree('largeur-' + acces), hauteur = entree('hauteur-' + acces);
@@ -1314,7 +1324,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
   const libelles = options.formulaire.libellesDesAjouts(options.catalogue);
   /** Les éléments du formulaire de `e` sous les seules branches `branches`. */
   const elementsDe = (e: Emprise, branches: (offerts: string[]) => string[]): ElementDuFormulaire[] =>
-    elementsDuTrace(e.id, options.formulaire.formulaireDEmprise(e, options.catalogue), branches);
+    elementsDuTrace(e.id, options.formulaire.formulaireDEmprise(e, options.catalogue, repere.metresPerTile), branches);
   /** Les valeurs de `e` hors de ses ajouts, et « Ajouter » de la liste des ajouts. */
   const elementsDesValeurs = (e: Emprise) =>
     elementsDe(e, (offerts) => [...offerts.filter((b) => b !== 'valeur/ajouts'), 'valeur/ajouts/ajouter']);
@@ -1398,8 +1408,8 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     if (!e || !montre || montre.emprise !== e || conteneurDuFormulaire.disabled) return undefined;
     const geste = gesteDuTrace(jeu, [...montre.valeurs, ...montre.ajout]);
     if (!geste || geste.porteur !== e.id) return undefined;
-    const ecrite = geste.geste === 'valeur' ? options.formulaire.ecritureDEmprise(e, geste.chemin, geste.valeur, options.catalogue)
-      : options.formulaire.monteeDEmprise(e, geste.chemin, options.catalogue);
+    const ecrite = geste.geste === 'valeur' ? options.formulaire.ecritureDEmprise(e, geste.chemin, geste.valeur, options.catalogue, repere.metresPerTile)
+      : options.formulaire.monteeDEmprise(e, geste.chemin, options.catalogue, repere.metresPerTile);
     if (!ecrite.ok) return refusDeValeurDit(ecrite.refus, geste.chemin);
     const [tete, cle] = geste.chemin;
     return { geste, emprise: tete === 'batisseur' && (cle === 'floors' || cle === 'story') ? hauteurAuxNiveaux(e, ecrite.valeur) : ecrite.valeur };
@@ -1578,6 +1588,10 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
   }
   function legenderCoiffe() {
     chercher('[data-legende-coiffe]').textContent = COIFFES[coiffeChoisie()].legende;
+    const { sansTeinte } = COIFFES[coiffeChoisie()];
+    chercher('[data-heritage-legende]').textContent = sansTeinte ?? '';
+    chercher('[data-couverture]').hidden = !sansTeinte;
+    chercher('[data-vers]').hidden = !figureDuSommet.value;
     chercher('[data-bardeaux]').hidden = coiffeChoisie() !== 'poivriere';
     teinteCoiffe.disabled = heritageCoiffe.checked;
     const bati = selection()?.batisseur;
@@ -1589,6 +1603,8 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     heritageCoiffe.checked = !t?.couleurDeCoiffe;
     if (t?.couleurDeCoiffe) teinteCoiffe.value = t.couleurDeCoiffe;
     entree('recourbee').checked = !!t?.recourbee;
+    figureDuSommet.value = t?.couronnement ?? '';
+    entree('lacet-de-la-figure').valueAsNumber = t?.lacetDeLaFigure ?? 180;
     legenderCoiffe();
     entree('fut').valueAsNumber = t?.futM ?? FUT_PAR_DEFAUT_M;
     entree('fleche').valueAsNumber = t?.flecheM ?? 4;
@@ -1596,10 +1612,13 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
   function enregistrerTour(centreTour: Point, rayonM: number) {
     const e = selection()!;
     const i = Number(tours.value);
-    for (const champ of [entree('fut'), entree('fleche')]) if (!champ.reportValidity()) return;
+    for (const champ of [entree('fut'), entree('fleche'), entree('lacet-de-la-figure')]) if (!champ.reportValidity()) return;
     remplacer(modifierTourelle(e, repere, i < 0 ? tourelles(e).length : i, {
       ...xy(centreTour), rayonM, coiffe: coiffeChoisie(), futM: entree('fut').valueAsNumber, flecheM: entree('fleche').valueAsNumber,
-      ...(!heritageCoiffe.checked && { couleurDeCoiffe: teinteCoiffe.value }),
+      ...(COIFFES[coiffeChoisie()].sansTeinte && {
+        ...(!heritageCoiffe.checked && { couleurDeCoiffe: teinteCoiffe.value }),
+        ...(figureDuSommet.value && { couronnement: figureDuSommet.value as Figure, lacetDeLaFigure: entree('lacet-de-la-figure').valueAsNumber }),
+      }),
       ...(coiffeChoisie() === 'poivriere' && entree('recourbee').checked && { recourbee: true }),
     }));
   }
@@ -2021,6 +2040,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
   clic('stop', () => basculer('choisir'));
   clic('valider', () => remplacer(tracerPans(selection()!, pans, repere)));
   heritageCoiffe.onchange = legenderCoiffe;
+  figureDuSommet.onchange = legenderCoiffe;
   coiffe.onchange = () => {
     legenderCoiffe();
     dessiner();
