@@ -679,11 +679,12 @@ type Egaux<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
 /** Où vit un porteur de donnée `D` : son document, et le chemin pointé de sa collection dans ce document
  *  (`CheminDeCollection`), ou de chacune de ses collections, qui portent toutes le même élément ; sans collection, le porteur
  *  SINGULIER de son document, qui est le document, identifié par lui (`DocumentDuProjet.id`). */
-export type AccesDuPorteur<D> = {
-  [K in SorteDeDocument]:
-    | { document: K; collection: CheminDeCollection<TypesDesDocuments[K], D> | readonly CheminDeCollection<TypesDesDocuments[K], D>[] }
-    | (Egaux<TypesDesDocuments[K], D> extends true ? { document: K; collection?: undefined } : never);
-}[SorteDeDocument];
+export type AccesDuPorteur<D> = { [K in SorteDeDocument]: AccesAuDocument<K, D> }[SorteDeDocument];
+
+/** Où vit, dans le document `K`, un porteur de donnée `D` (`AccesDuPorteur`). */
+type AccesAuDocument<K extends SorteDeDocument, D> =
+  | { document: K; collection: CheminDeCollection<TypesDesDocuments[K], D> | readonly CheminDeCollection<TypesDesDocuments[K], D>[] }
+  | (Egaux<TypesDesDocuments[K], D> extends true ? { document: K; collection?: undefined } : never);
 
 /** Ce qu'un porteur de formulaire tiré du schéma déclare : où il vit (`AccesDuPorteur`), le type de la sélection
  *  qui le désigne (`Sel`), absent du porteur singulier d'un document, que désigne l'absence de sélection, le nœud
@@ -1474,7 +1475,7 @@ const FORMULAIRES_DES_REGISTRES: { readonly [R in RegistreCreable]: Pick<Formula
  *  du narratif sous la clé du registre, sélectionnée sous elle, désignée par la portée `narratif`, listé à la zone
  *  Logique. */
 const formulairesDesRegistres = tableTotale(Object.keys(FORMULAIRES_DES_REGISTRES) as RegistreCreable[],
-  (registre) => ({ acces: { document: 'narratif', collection: registre }, sel: registre, portee: 'narratif', logique: true, ...FORMULAIRES_DES_REGISTRES[registre] })) as { readonly [R in RegistreCreable]: FormulaireDuPorteur<DonneeDuPorteur[R]> };
+  (registre) => ({ acces: { document: 'narratif', collection: registre }, sel: registre, portee: 'narratif', logique: true, ...FORMULAIRES_DES_REGISTRES[registre] })) as { readonly [R in RegistreCreable]: Omit<FormulaireDuPorteur<DonneeDuPorteur[R]>, 'acces'> & { acces: AccesAuDocument<'narratif', DonneeDuPorteur[R]> } };
 
 /** Le formulaire d'une entité, par son type : d'un personnage, ses champs (`champsDuPersonnage`), aux choix de son
  *  contexte (`choixDuPersonnage`) ; d'un décor, son biais et ses actions authorées (`ACTIONS_DU_DECOR`), aux choix de son contexte
