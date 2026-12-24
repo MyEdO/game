@@ -820,7 +820,7 @@ function teleportCommitTile(get: Get, set: Set, _active: Combatant, pt: Pt): voi
   const k = tileKey(pt.x, pt.y, pt.z);
   if (!battle.reachable.has(k)) return;
   const from = { ...teleporte.pos };
-  const bord = emporterHorsDuBord(battle.combatants, teleporte, { idNeuf: get().forgerUnId, catalogue: cat });
+  const bord = emporterHorsDuBord(battle, teleporte, { idNeuf: get().forgerUnId, catalogue: cat });
   if (k !== tileKey(from.x, from.y, from.z)) for (const f of adversairesEngages({ active: teleporte, battle }, cat)) desengagerLeCouple(battle, teleporte, f);
   placerLeCouple(battle, scene, teleporte, pt, cat);
   displaceSmaller(get, mountOf(battle, teleporte) ?? teleporte); // LDB 85 l.373-374

@@ -76,6 +76,7 @@ import {
   tiragesDuFlow,
 } from '../../engine/flowCore';
 import { jeteurDuTest, resoudreFlowTest } from '../../engine/decisionDuTest';
+import { avancerLaCoque, conduire } from '../conduiteDeCoque';
 import { combatConditionCtx, runPureFlowLines } from './flowEval';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { FreeAttackFreeze, BladeTrapFreeze, BatchParticipant, CascadeStep, OpposedFreeze, PendingTest, Cloture } from '../pendings';
@@ -726,6 +727,17 @@ export function runCombatFlow(ctx: ExecCtx, flow: Flow): void {
         const prive = { ...node, effet: { ...node.effet, ops: node.effet.ops.filter((op) => op.op !== 'breakBlade') } };
         confierLaSuite(ctx.set, [suiteDeCombat(ctx, unit, oc, { kind: 'sequence', etapes: [prive, ...reste().etapes] })]);
         return FIN_DU_FLOW;
+      }
+      // Les ops de conduite d'un véhicule attelé (`conduiteDeCoque`), avant les autres de la feuille : le choix du conducteur, surfacé, retient
+      // celles-ci, les ops de conduite qui le suivent et la suite. SWC 05 l.103-105
+      for (const [rang, op] of node.effet.ops.entries()) {
+        if (op.op === 'avancerLaCoque') avancerLaCoque(ctx.get, ctx.set, unit);
+        else if (op.op === 'conduire' && conduire(ctx.get, ctx.set, unit, op)) {
+          const suivantes = node.effet.ops.filter((o, i) => i > rang || (o.op !== 'avancerLaCoque' && o.op !== 'conduire'));
+          const etapes: Flow[] = [...(suivantes.length ? [{ ...node, effet: { ...node.effet, ops: suivantes } }] : []), ...reste().etapes];
+          if (etapes.length) confierLaSuite(ctx.set, [suiteDeCombat(ctx, unit, oc, { kind: 'sequence', etapes })]);
+          return FIN_DU_FLOW;
+        }
       }
       // `applyLeafOps` = SOURCE UNIQUE d'application d'une feuille : contexte de FEUILLE
       // (untilTime/label bakés — consommable) + programmation des ops IMPURES `delayed`.

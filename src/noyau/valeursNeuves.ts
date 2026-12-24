@@ -275,6 +275,8 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'perRound': return { op: 'perRound', ops: [] };
     case 'summon': return { op: 'summon', creature: { id: '' }, count: 1, allyOfCaster: true };
     case 'zone': return { op: 'zone', shape: 'disc', radiusMeters: { bonusOf: 'force-mentale' } };
+    case 'avancerLaCoque': return { op: 'avancerLaCoque' };
+    case 'conduire': return { op: 'conduire', virage: 90 };
     case 'push': return { op: 'push', meters: { bonusOf: 'force-mentale' } };
     case 'teleport': return { op: 'teleport', meters: { bonusOf: 'force-mentale' } };
     case 'chain': return { op: 'chain', maxBounces: { bonusOf: 'force-mentale' }, hopMeters: { bonusOf: 'force-mentale' } };

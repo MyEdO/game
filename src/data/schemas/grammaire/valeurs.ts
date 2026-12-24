@@ -1353,23 +1353,24 @@ export const shipSizeSchema = enumNomme({
   monstrueuse: 'Monstrueuse',
 });
 
+/** La Spécialisation que le véhicule fixe à la Compétence de sa propulsion. MDG 13 l.18 ; LDB 09 l.571 */
+const refuserLaSpecDeLaPropulsion = raffinementDeCatalogue<{ propulsion: { id: string }; spec?: string }>((lire) => {
+  const cat = lire.catalogueLu('propulsion');
+  const competences = lire.specialisations('skill');
+  return ({ propulsion, spec }, ctx) => {
+    const competence = entreeDe('propulsions', propulsion.id, cat())?.competence;
+    if (spec === undefined || !competence) return;
+    const refus = competences.refus(competence.id, spec);
+    if (competence.spec !== undefined) ctx.addIssue({ code: 'custom', path: ['spec'], message: `la propulsion « ${propulsion.id} » fixe déjà la Spécialisation de sa Compétence` });
+    else if (refus) ctx.addIssue({ code: 'custom', path: ['spec'], message: competences.message(competence.id, spec, refus, false) });
+  };
+});
+
 /** Profil d'une propulsion : son entrée, Mouvement, équipage minimum et la Spécialisation que le bateau fixe à sa
  *  Compétence (MDG 12 l.41, l.114-133 ; MDG 13 l.18 ; LDB 09 l.571) — déclaré ICI une fois : `ship-construction` (tableau
  *  standard) et `vehicles` le lisent. */
-export const profilDePropulsionSchema = nommerChamps(affinerAvecCatalogues(
-  z.strictObject({ propulsion: ref('propulsion'), m: z.number(), crew: z.number(), spec: z.string().min(1).optional() }),
-  (lire) => {
-    const cat = lire.catalogueLu('propulsion');
-    const competences = lire.specialisations('skill');
-    return ({ propulsion, spec }, ctx) => {
-      const competence = entreeDe('propulsions', propulsion.id, cat())?.competence;
-      if (spec === undefined || !competence) return;
-      const refus = competences.refus(competence.id, spec);
-      if (competence.spec !== undefined) ctx.addIssue({ code: 'custom', path: ['spec'], message: `la propulsion « ${propulsion.id} » fixe déjà la Spécialisation de sa Compétence` });
-      else if (refus) ctx.addIssue({ code: 'custom', path: ['spec'], message: competences.message(competence.id, spec, refus, false) });
-    };
-  },
-), {
+export const profilDePropulsionSchema = nommerChamps(
+  z.strictObject({ propulsion: ref('propulsion'), m: z.number(), crew: z.number(), spec: z.string().min(1).optional() }).check(refuserLaSpecDeLaPropulsion), {
   propulsion: { label: 'propulsion' },
   m: { label: 'Mouvement' },
   crew: { label: 'équipage' },
@@ -2003,6 +2004,17 @@ const nomDeBorne = (borne: 'min' | 'max'): string => metaDesChamps(plageSchema, 
  *  fourchette `plageSchema`. */
 export const rangeeDeTable = <T extends TypeEntite>(type: T) =>
   refOuSpec(type, { min: nommerNoeud(z.number(), { nom: nomDeBorne('min') }), max: nommerNoeud(z.number(), { nom: nomDeBorne('max') }) });
+
+/** Profil d'une propulsion par des bêtes (`propulsions.json › station`) : son entrée, combien de bêtes tirent le véhicule
+ *  et la Spécialisation de sa Compétence. EDOC 07 l.233-243 ; SWC 05 l.161 */
+export const profilDeTractionSchema = structureDuDomaine(nommerChamps(
+  z.strictObject({ propulsion: ref('propulsion'), betes: plageSchema, spec: z.string().min(1).optional() })
+    .check(refuserLaSpecDeLaPropulsion)
+    .refine(({ betes: { min, max } }) => Number.isInteger(min) && Number.isInteger(max) && min >= 1 && max >= min, { path: ['betes'], message: 'un attelage compte des bêtes entières, une au moins, du minimum au maximum' }), {
+  propulsion: { label: 'propulsion' },
+  betes: { label: 'bêtes', hint: 'Sous le minimum, le véhicule n’avance pas' },
+  spec: { label: 'Spécialisation de sa Compétence', texte: { regime: 'technique' } },
+}), { raison: 'l’attelage d’un véhicule : seul le véhicule déclare les bêtes qui le tirent', ticket: 7491 });
 
 /** Fourchette de résultats entiers. */
 export const plageEntiereSchema = nommerChamps(z.strictObject({

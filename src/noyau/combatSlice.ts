@@ -162,7 +162,7 @@ import {
   dismount,
   mountOf,
   mountablesNear,
-  isControlledMount,
+  sansTourPropre,
   insertByInitiative,
   desengagerLeCouple,
 } from './mount';
@@ -1134,7 +1134,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const lien: Applique = [];
       mountUp(active, mount, lien);
       // LDB 14 l.182 ; CRB 115 l.274
-      if (isControlledMount(mount, get().catalogue)) sortirDeLOrdre(get, set, battle, new Set([mount.id]));
+      if (sansTourPropre(battle.combatants, mount, get().catalogue)) sortirDeLOrdre(get, set, battle, new Set([mount.id]));
       const apres = get().battle!;
       set({ battle: { ...apres, ...mouvementDonne(scene, apres, active), action: null, reachable: new Map(), log: prolonger(get(), apres.log, lien.map((e) => evDAction('deplacement', 'mise-en-selle', e, active.id))) } });
       bus.emit(EVT.SCENE_DIRTY);
@@ -1154,10 +1154,10 @@ export function createCombatSlice(get: Get, set: Set) {
       }
       if (!active.mountId) return;
       const mount = mountOf(battle, active);
-      const wasControlled = !!mount && isControlledMount(mount, get().catalogue);
+      const wasControlled = !!mount && sansTourPropre(battle.combatants, mount, get().catalogue);
       const lien: Applique = [];
       dismount(battle, scene, active, lien);
-      // Monture sans tour propre (`isControlledMount`) : réintègre l'ordre à son rang d'Initiative.
+      // Monture sans tour propre (`sansTourPropre`) : réintègre l'ordre à son rang d'Initiative.
       const orderPatch: Partial<BattleState> = {};
       if (wasControlled && mount) {
         orderPatch.order = insertByInitiative(battle.order, battle.combatants, mount.id);

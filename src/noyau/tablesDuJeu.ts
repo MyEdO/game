@@ -35,6 +35,7 @@ import { TABLES as poursuiteParObstacles } from './poursuiteParObstacles';
 import { TABLES as combatEffects } from './combatEffects';
 import { TABLES as corruptionFlow } from './corruptionFlow';
 import { TABLES as rollSeam } from './rollSeam';
+import { TABLES as conduiteDeCoque } from './conduiteDeCoque';
 import { TABLES as shipManeuver } from './shipManeuver';
 import { TABLES as shipwreck } from './shipwreck';
 import { TABLES as roundHooks } from './combat/roundHooks';
@@ -106,6 +107,7 @@ function assembler() {
     combatEffects.appliers,
     combatFlow.appliers,
     combatManeuvers.appliers,
+    conduiteDeCoque.appliers,
     corruptionFlow.appliers,
     creationEnCours.appliers,
     critiqueDeNavire.appliers,

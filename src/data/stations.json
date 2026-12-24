@@ -124,5 +124,62 @@
         }
       ]
     }
+  },
+  {
+    "id": "conduite",
+    "type": "stations",
+    "label": "Conduite",
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 78,
+      "note": "SWC 05 l.99"
+    },
+    "descRef": {
+      "book": "sea-wardens-of-cothique",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "drivers",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "5cacfa7d151d3af4"
+        }
+      ]
+    },
+    "passive": [
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "conduite-de-char"
+        }
+      }
+    ]
+  },
+  {
+    "id": "attelage",
+    "type": "stations",
+    "label": "Attelage",
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 80,
+      "note": "SWC 05 l.161"
+    },
+    "descRef": {
+      "book": "sea-wardens-of-cothique",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "death-of-a-draft-animal",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "283d0d92d502368b"
+        }
+      ]
+    },
+    "posee": true
   }
 ]

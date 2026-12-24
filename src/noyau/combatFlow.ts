@@ -783,6 +783,7 @@ import {
   chargeDmgProxy,
   mountableNear,
   movementRemaining,
+  sansTourPropre,
   resteDuBudget,
   refusDuMouvement,
   riderFearSize,
@@ -831,6 +832,7 @@ import { avecLesCapsDuGeste } from './orientation';
 import { capEnCombat, provenanceDesNavires } from './planDeNavire';
 import { bearingPostes, mostArmedSide } from './monde/shipBattery';
 import { manoeuvrerParLeBarreur, viragesAdmis } from './shipManeuver';
+import { avancerLesCoquesLancees } from './conduiteDeCoque';
 import { crewedFireWeapon } from '../engine/crewedWeapon';
 import { warMachineFireWeapon, warMachineCrewRequired } from '../engine/warMachineCrew';
 import { pushCrewOk } from './siegePush';
@@ -6501,16 +6503,16 @@ function freeAttackTarget(scene: Scene | null, battle: BattleState, c: Combatant
   return battle.combatants.find((t) => campOf(t) !== campOf(c) && !isOutOfAction(t, cat) && !!t.pos && !!c.pos && auContact(scene, c, t, cat) && freeAttackTargetOk(scene, battle, c, maneuverId, t, cat));
 }
 
-/** La manœuvre `def` déplace-t-elle un combattant (op `teleport`) ? L'automate, qui ne choisit pas la case d'arrivée, n'en
- *  joue aucune. HEP 30 */
-const manoeuvreTeleporte = (def: ManeuverDef | undefined): boolean =>
-  !!def && maneuverEffects(def).some((e) => flowPorteUneOp(e.flow, (o) => o.op === 'teleport'));
+/** La manœuvre `def` attend-elle un choix que l'automate ne fait pas : la case d'arrivée d'un `teleport`, ce qu'il change à
+ *  la conduite d'un véhicule (`conduire`) ? Il n'en joue aucune. HEP 30 ; SWC 05 l.103-105 */
+const manoeuvreAuChoixDuJoueur = (def: ManeuverDef | undefined): boolean =>
+  !!def && maneuverEffects(def).some((e) => flowPorteUneOp(e.flow, (o) => o.op === 'teleport' || o.op === 'conduire'));
 
 /** La cible du geste qui joue l'offre gratuite `offre` de `c` : un adversaire valide au contact (`freeAttackTarget`) ;
  *  pour une manœuvre de zone ou à distance, l'adversaire le plus proche qu'elle atteint (`refusDeCibleDeManoeuvre`), celui que
  *  vise `resolveManeuver` sans clic. */
 function cibleDeLaGratuite(scene: Scene | null, battle: BattleState, c: Combatant, offre: AttackOption, cat: Catalogue): Combatant | undefined {
-  if (offre.def && manoeuvreTeleporte(offre.def)) return undefined;
+  if (offre.def && manoeuvreAuChoixDuJoueur(offre.def)) return undefined;
   if (offre.freeManeuverId) return freeAttackTarget(scene, battle, c, offre.freeManeuverId, cat);
   const foes = battle.combatants.filter((t) => campOf(t) !== campOf(c) && !isOutOfAction(t, cat) && !!t.pos && Number.isFinite(distanceDeContact(scene, c, t, cat))
     && !(offre.def && refusDeCibleDeManoeuvre(scene, battle, c, offre.def, t, cat)));
@@ -7867,7 +7869,7 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
     // sans manœuvre sur soi (`selfManeuversOf`), aucune à offrir.
     manoeuvresSurSoiOffertes: selfManeuversOf(traitsPortes(enemy, get().catalogue), get().catalogue).length
       ? offresDeLActif({ active: enemy, battle, scene, netMode: get().net.mode, gameTime: get().gameTime, state: get() })
-        .flatMap((o) => (o.gate.ok && o.args.maneuverId && !manoeuvreTeleporte(entreeDe('maneuvers', o.args.maneuverId, get().catalogue)) ? [o.args.maneuverId] : []))
+        .flatMap((o) => (o.gate.ok && o.args.maneuverId && !manoeuvreAuChoixDuJoueur(entreeDe('maneuvers', o.args.maneuverId, get().catalogue)) ? [o.args.maneuverId] : []))
       : [],
     structures: assiege(battle, enemy) ? cibles : undefined,
     ...(cibles.length ? {
@@ -9866,16 +9868,18 @@ export function finalizeBattle(get: Get, set: SetFn): void {
 }
 
 /** `c` tient-il `camp` ouvert dans l'issue du combat (`checkBattleOver`, `finishCombatEnd`, `reachZone`) ? Un combattant
- *  de ce camp en action, ni objet inanimé (`isInanimate`), ni possession en jeu (`possessionEnJeu`, #4804).
+ *  de ce camp en action, ni objet inanimé (`isInanimate`), ni possession en jeu (`possessionEnJeu`, #4804), ni bête sans tour propre
+ *  (`sansTourPropre`).
  *  LDB 13 l.19 ; CRB 033 l.19 ; MDG 13 l.119 ; MDG 14 l.128 ; LDB 14 l.184 ; CRB 036 l.243 */
-export function tientSonCamp(s: Pick<Jeu, 'possessions'>, c: Combatant, camp: Camp, cat: Catalogue): boolean {
-  return campOf(c) === camp && !isInanimate(c) && !possessionEnJeu(s, c.id) && !isOutOfAction(c, cat);
+export function tientSonCamp(s: Pick<Jeu, 'possessions' | 'battle'>, c: Combatant, camp: Camp, cat: Catalogue): boolean {
+  return campOf(c) === camp && !isInanimate(c) && !possessionEnJeu(s, c.id) && !isOutOfAction(c, cat)
+    && !(s.battle && sansTourPropre(s.battle.combatants, c, cat));
 }
 
 /** L'OBJECTIF de victoire de la rencontre en cours est-il rempli ? (#197) Absent = `allEnemiesDead`
  *  (équivalent à `!enemiesAlive`). `enemiesAlive` est passé par l'appelant (déjà calculé par `checkBattleOver`,
  *  `tientSonCamp`). PUR (aucune écriture). */
-function victoryConditionMet(s: Pick<Jeu, 'possessions'>, vc: VictoryCondition | undefined, battle: BattleState, scene: Scene | null, enemiesAlive: boolean, cat: Catalogue): boolean {
+function victoryConditionMet(s: Pick<Jeu, 'possessions' | 'battle'>, vc: VictoryCondition | undefined, battle: BattleState, scene: Scene | null, enemiesAlive: boolean, cat: Catalogue): boolean {
   switch (vc?.type) {
     case undefined:
     case 'allEnemiesDead':
@@ -10363,6 +10367,9 @@ export function franchirLeTour(get: Get, set: SetFn): void {
       // Franchissement de Round : upkeep (dégâts périodiques + 0 PB→Inconscient), puis la résolution
       // (morts lentes avec sauvetage par Destin) est déléguée à resolveRoundBoundary — résumable,
       // car elle peut suspendre (pendingFateSave / pendingRoundStart).
+      avancerLesCoquesLancees(get, set);
+      battle = get().battle;
+      if (!battle || battle.over) return;
       const round = battle.round + 1;
       get().avancerLeTemps(TIME_COST.combatRound); // « tout est horodaté » : 1 Round franchi = +combatRound min
       battle = get().battle;
@@ -10850,7 +10857,7 @@ function techniqueVoulue(get: Get, enemy: Combatant, cible: Combatant, offres: r
   const battle = get().battle!;
   const contact = distanceDeContact(scene, enemy, cible, cat);
   const atteignent = offres.flatMap((o) => {
-    if (!o.cost.action || !o.def || manoeuvreTeleporte(o.def) || (o.def.ciblage === 'melee' && contact > 1)) return [];
+    if (!o.cost.action || !o.def || manoeuvreAuChoixDuJoueur(o.def) || (o.def.ciblage === 'melee' && contact > 1)) return [];
     const { affected } = ciblesDeManoeuvre(scene, battle, enemy, o.def, cible, cat);
     return affected.some((c) => c.id === cible.id) ? [{ offre: o, def: o.def, affected }] : [];
   });
@@ -12160,7 +12167,8 @@ function encouragementVoulu(get: Get, enemy: Combatant, input: EnemyTurnInput, b
  *  meilleure, son prix payé (`avantageDebite`) et ses ops subies par un clone, chaque issue à sa chance
  *  (`issuesDeLaManoeuvre`). Le clone qu'elle met en Frénésie suit le critère de l'entrée par Test, son Action gardée
  *  (`frappeDeLaFrenesie`) ; un autre doit gagner sur la frappe de `b` (`frappeDeLAction`), ou l'égaler et valoir plus que
- *  son prix (`valeurDeLaManoeuvre`). LDB 85 l.282 ; #7491 */
+ *  son prix (`valeurDeLaManoeuvre`). Qui conduit un véhicule lancé tient le cap d'abord (`maison`). LDB 85 l.282 ;
+ *  SWC 05 l.103 ; #7491 */
 function manoeuvreGratuiteVoulue(get: Get, enemy: Combatant, input: EnemyTurnInput, b: EnemyAction): string | undefined {
   const s = get();
   const battle = s.battle!;
@@ -12168,6 +12176,8 @@ function manoeuvreGratuiteVoulue(get: Get, enemy: Combatant, input: EnemyTurnInp
   const offertes = selfManeuversOf(traitsPortes(enemy, cat), cat)
     .filter((def) => def.activation === 'free' && input.manoeuvresSurSoiOffertes.includes(def.id) && gratuitesRestantes(enemy, { def }) > 0);
   if (!offertes.length) return undefined;
+  const cap = offertes.find((def) => maneuverEffects(def).some((e) => flowPorteUneOp(e.flow, (o) => o.op === 'avancerLaCoque')));
+  if (cap) return cap.id;
   const sB = frappeDeLAction(s.scene, battle, input, b, cat);
   const elan = spendableAdvantage(battle, enemy);
   const refEnemy = input.heroes[0] ?? null;

@@ -9351,5 +9351,38 @@
     ],
     "maison": "« Should a Gorger wish to employ their jaws in this way » (LSS 53 l.35) : la créature, toujours affamée, le veut à chaque Morsure.",
     "rendu": null
+  },
+  {
+    "id": "conduite-de-char",
+    "type": "traits",
+    "label": "Conduite de char",
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 78,
+      "note": "SWC 05 l.101-105"
+    },
+    "descRef": {
+      "book": "sea-wardens-of-cothique",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "drivers",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 3,
+          "sum": "f38e47b9a72e4f50"
+        }
+      ]
+    },
+    "grantsManeuvers": [
+      {
+        "id": "tenir-le-cap"
+      },
+      {
+        "id": "manoeuvre-simple"
+      }
+    ],
+    "rendu": null
   }
 ]

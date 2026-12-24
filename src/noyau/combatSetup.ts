@@ -11,7 +11,7 @@ import { rule } from '../engine/policy';
 import { initiativeEnCombat, initiativeOrder } from '../engine/combat';
 import { strikesLast } from '../engine/qualities/dispatch';
 import { isPassengerInBattle } from './monde/shipPostes';
-import { isControlledMount } from './mount';
+import { sansTourPropre } from './mount';
 
 /** Initiative d'un combattant à l'ouverture d'un combat au cœur 4e, selon `combat-methode-initiative`, Combat instinctif
  *  compris (`talentInitiativeBonus`). LDB 13 l.29, l.40 ; LDB 10 (Combat instinctif) */
@@ -45,10 +45,10 @@ export const departageEn5e: Departage = (all, cat) => [...all].sort((a, b) => co
 
 /**
  * Ordre d'Initiative (`battle.order`) des combattants triés par `departage` (celui du cœur 4e par défaut, tiré par `rng`), les porteurs d'arme Lente en dernier, sans les
- * PASSAGERS de coque à l'échelle MER (`isPassengerInBattle`) ni les montures sans tour propre (`isControlledMount`), qui
- * restent dans `battle.combatants`. LDB 62 l.331 ; MDG 14 ; LDB 14 l.182 ; CRB 115 l.274
+ * PASSAGERS de coque à l'échelle MER (`isPassengerInBattle`) ni les bêtes sans tour propre (`sansTourPropre`), qui
+ * restent dans `battle.combatants`. LDB 62 l.331 ; MDG 14 ; LDB 14 l.182 ; CRB 115 l.274 ; SWC 05 l.157
  */
 export function combatOrder(all: Combatant[], merScale: boolean, rng: RNG, cat: Catalogue, departage: Departage = departageEn4e(rng)): string[] {
-  const ordered = departage(all, cat).filter((c) => !isPassengerInBattle(c, all, merScale) && !isControlledMount(c, cat));
+  const ordered = departage(all, cat).filter((c) => !isPassengerInBattle(c, all, merScale) && !sansTourPropre(all, c, cat));
   return [...ordered.filter((c) => !strikesLast(c.weapons)), ...ordered.filter((c) => strikesLast(c.weapons))].map((c) => c.id);
 }

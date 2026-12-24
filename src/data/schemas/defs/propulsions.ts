@@ -1,9 +1,9 @@
 /** Schéma de `propulsions.json` — ce qui meut un véhicule : MDG 12 l.41, l.131-133, l.311 ; MDG 13 l.17-19, l.62,
- *  l.95-107, l.274-298, l.568-582, l.700-756 ; MSRC 12 l.255. */
+ *  l.95-107, l.274-298, l.568-582, l.700-756 ; MSRC 12 l.255 ; SWC 05 l.161. */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { rythmeForceSchema } from '../grammaire/deplacement';
-import { refOuSpec, refs } from '../grammaire/ref';
+import { ref, refOuSpec, refs } from '../grammaire/ref';
 import { enumNomme } from '../grammaire/valeurs';
 
 export const file = 'propulsions.json';
@@ -25,6 +25,8 @@ const doc = document(
     forcerLeRythme: z.array(rythmeForceSchema).min(1).optional(),
     /** MDG 13 l.62 */
     periodeDeTravail: z.number().positive().optional(),
+    /** SWC 05 l.161 */
+    station: ref('station').optional(),
   },
   {
     competence: { label: 'Compétence', hint: 'La Compétence des Tests de Navigation du véhicule qu’elle meut' },
@@ -33,6 +35,7 @@ const doc = document(
     localisations: { label: 'Localisations', hint: 'Les localisations de coque dont une Blessure critique l’abîme' },
     forcerLeRythme: { label: 'Forcer le rythme', hint: 'Difficulté du Test qui gagne chaque bonus de Mouvement ; vide : impossible' },
     periodeDeTravail: { label: 'Période de travail (heures)', hint: 'Durée de travail avant l’Épuisement ; vide : elle n’épuise personne' },
+    station: { label: 'Station des bêtes', hint: 'La station que tiennent les bêtes qui tirent le véhicule ; vide : un équipage le meut' },
   },
   {
     codex: { keys: ['propulsions'] },

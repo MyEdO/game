@@ -14,12 +14,12 @@ import { campOf } from '../engine/relations';
 import { exposedCrew, stationOuverte } from '../engine/shipCritical';
 import type { Combatant } from '../engine/types';
 import { battleRng } from './battleRng';
-import type { BattleState } from './etat';
+import { pointeurDeplace, type BattleState } from './etat';
 import { distanceDeContact } from './monde/footprint';
 import type { Scene } from './monde/scene';
 import { leaveChef, shipOfCrew, stationTenue, vehiculeDeBord } from './monde/shipPostes';
 import { placeCombatant } from './monde/spawn';
-import { nearestFreeFoot } from './mount';
+import { insertByInitiative, nearestFreeFoot, sansTourPropre } from './mount';
 
 type CtxDeStation = Pick<OpsCtx, 'idNeuf'> & { catalogue: Catalogue };
 
@@ -39,14 +39,14 @@ export function accorderLaStation(combatants: readonly Combatant[], c: Combatant
 export interface StationAPrendre { vehicule: Combatant; station: StationData }
 
 /** Les stations que `c`, à pied, peut demander : celles qu'ouvre chaque véhicule de son camp où il est à bord ou qu'il
- *  touche, sauf celle qu'il tient. */
+ *  touche, sauf celle qu'il tient et les stations `posee` ; aucune pour qui en tient une. */
 export function stationsAPrendre(battle: Pick<BattleState, 'combatants'>, scene: Scene | null, c: Combatant, cat: Catalogue): StationAPrendre[] {
-  if (isVehicle(c) || c.mountId || c.riderId || !c.pos) return [];
+  if (isVehicle(c) || c.mountId || c.riderId || !c.pos || stationTenue(battle.combatants, c, cat)?.posee) return [];
   const sien = shipOfCrew(battle.combatants, c.id);
   return battle.combatants
     .filter((v) => isVehicle(v) && campOf(v) === campOf(c) && !isOutOfAction(v, cat) && (v === sien || distanceDeContact(scene, c, v, cat) <= 1))
     .flatMap((vehicule) => collectionDuCatalogue('stations', cat)
-      .filter((s) => stationOuverte(vehicule.creatureId, hullNavalTraits(vehicule, cat), s.id, cat) && !(vehicule === sien && c.station === s.id))
+      .filter((s) => !s.posee && stationOuverte(vehicule.creatureId, hullNavalTraits(vehicule, cat), s.id, cat) && !(vehicule === sien && c.station === s.id))
       .map((station) => ({ vehicule, station })));
 }
 
@@ -58,8 +58,10 @@ export function stationLibre(combatants: readonly Combatant[], { vehicule, stati
   return exposedCrew(aBord).filter((c) => !isOutOfAction(c, cat)).length < nombre;
 }
 
-/** `c` n'est plus à bord : il quitte l'équipage, la pièce qu'il y sert, sa station et l'effet qu'elle lui donnait. */
-function quitterLeBord(combatants: Combatant[], c: Combatant, ctx: CtxDeStation): Applique {
+/** `c` n'est plus à bord : il quitte l'équipage, la pièce qu'il y sert, sa station et l'effet qu'elle lui donnait ; une bête
+ *  sans tour propre (`sansTourPropre`) retrouve le sien à son rang d'Initiative. */
+function quitterLeBord(battle: BattleState, c: Combatant, ctx: CtxDeStation): Applique {
+  const { combatants } = battle;
   const vehicule = shipOfCrew(combatants, c.id);
   if (!vehicule) return [];
   const poste = c.mannedPoste;
@@ -67,18 +69,25 @@ function quitterLeBord(combatants: Combatant[], c: Combatant, ctx: CtxDeStation)
     leaveChef(c, poste, combatants, ctx.catalogue);
     recomputeLoadout(c, ctx.catalogue);
   }
+  const muette = sansTourPropre(combatants, c, ctx.catalogue);
   vehicule.crewIds = vehicule.crewIds!.filter((id) => id !== c.id);
   delete c.station;
+  if (muette && !sansTourPropre(combatants, c, ctx.catalogue)) {
+    const actif = battle.order[battle.turn];
+    if (battle.baseOrder) battle.baseOrder = insertByInitiative(battle.baseOrder, combatants, c.id);
+    battle.order = insertByInitiative(battle.order, combatants, c.id);
+    if (actif !== undefined) Object.assign(battle, pointeurDeplace(battle, actif, battle.order.indexOf(actif)));
+  }
   return accorderLaStation(combatants, c, ctx);
 }
 
 /** `c` part pour une case hors de celle qu'il partage : à bord d'un véhicule sans ponts, il le quitte (`quitterLeBord`). */
-export const emporterHorsDuBord = (combatants: Combatant[], c: Combatant, ctx: CtxDeStation): Applique =>
-  vehiculeDeBord(combatants, c, ctx.catalogue) ? quitterLeBord(combatants, c, ctx) : [];
+export const emporterHorsDuBord = (battle: BattleState, c: Combatant, ctx: CtxDeStation): Applique =>
+  vehiculeDeBord(battle.combatants, c, ctx.catalogue) ? quitterLeBord(battle, c, ctx) : [];
 
 /** `c` prend `station` à bord de `vehicule` : il en rejoint l'équipage et, sur un véhicule sans ponts, sa case. */
-export function prendreStation(battle: Pick<BattleState, 'combatants'>, scene: Scene | null, c: Combatant, { vehicule, station }: StationAPrendre, ctx: CtxDeStation): Applique {
-  const a = vehicule.crewIds?.includes(c.id) ? [] : quitterLeBord(battle.combatants, c, ctx);
+export function prendreStation(battle: BattleState, scene: Scene | null, c: Combatant, { vehicule, station }: StationAPrendre, ctx: CtxDeStation): Applique {
+  const a = vehicule.crewIds?.includes(c.id) ? [] : quitterLeBord(battle, c, ctx);
   vehicule.crewIds = [...new Set([...(vehicule.crewIds ?? []), c.id])];
   c.station = station.id;
   if (vehicule.pos && vehiculeDeBord(battle.combatants, c, ctx.catalogue)) placeCombatant(c, scene, vehicule.pos, ctx.catalogue);
@@ -91,7 +100,7 @@ export function descendreDuBord(battle: BattleState, scene: Scene, c: Combatant,
   const vehicule = vehiculeDeBord(battle.combatants, c, ctx.catalogue);
   const libre = vehicule && nearestFreeFoot(battle, scene, vehicule, c);
   if (!libre) return null;
-  const a = quitterLeBord(battle.combatants, c, ctx);
+  const a = quitterLeBord(battle, c, ctx);
   placeCombatant(c, scene, libre, ctx.catalogue);
   return a;
 }

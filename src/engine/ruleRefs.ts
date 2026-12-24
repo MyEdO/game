@@ -109,7 +109,9 @@ export type RuleId =
   /** LDB 22 l.5 */
   | 'evenements-d-intermede'
   /** LDB 46 l.150-152 ; CRB 070 l.143 */
-  | 'repousser-les-vents';
+  | 'repousser-les-vents'
+  /** SWC 05 l.31-43 */
+  | 'conduite-de-coque';
 
 /**
  * Les règles CHIFFRÉES et les rangées que le moteur lit de leur fiche (`regles.json`, champ `rangees`) :
@@ -154,6 +156,7 @@ export const RANGEES_DE_REGLE = {
   desengagement: ['en-surnombre'],
   encombrement: ['resister-a-l-extenue'],
   'allure-forcee-attelage': ['par-km'],
+  'conduite-de-coque': ['pas', 'trot', 'petit-galop', 'galop', 'ventre-a-terre'],
   'lieu-de-l-entretien-du-navire': ['en-mer', 'chantier-specialise'],
   statut: [
     'mendicite', 'charme-au-dessus', 'charme-au-dessous', 'standing-au-dessus', 'standing-au-dessous', 'intimidation-au-dessus', 'ragot-autre-echelon',

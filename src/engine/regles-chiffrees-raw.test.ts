@@ -13,13 +13,20 @@ import { oupsTable } from '../data/oups';
  * rangées sous le cœur 4e, `CRB` celles des règles que le CRB republie, sous le cœur 5e ; ensemble, elles couvrent
  * EXACTEMENT le vocabulaire `RANGEES_DE_REGLE` : une rangée neuve y entre avec sa valeur du livre.
  */
-type Attendu = { mod: number; echelle?: 'dr' | 'source'; sens?: SensDuJeton; seuil?: number; plafond?: number; plafondMetres?: number; ref: string };
+type Attendu = { mod: number; echelle?: 'dr' | 'source' | 'bande'; sens?: SensDuJeton; seuil?: number; plafond?: number; plafondMetres?: number; ref: string };
 type TableDuCoeur = { [R in RegleChiffree]?: Partial<Record<(typeof RANGEES_DE_REGLE)[R][number], Attendu>> };
 
 const CAT_4E: Catalogue = composer(BIBLIOTHEQUE, { regles: {} });
 const CAT_5E: Catalogue = composer(BIBLIOTHEQUE, { regles: {}, coeur: '5e' });
 
 const LIVRE: Required<TableDuCoeur> = {
+  'conduite-de-coque': {
+    pas: { mod: 0, echelle: 'bande', seuil: 1, ref: 'SWC 05 l.31-43' },
+    trot: { mod: 0, echelle: 'bande', seuil: 5, ref: 'SWC 05 l.31-43' },
+    'petit-galop': { mod: 0, echelle: 'bande', seuil: 9, ref: 'SWC 05 l.31-43' },
+    galop: { mod: 0, echelle: 'bande', seuil: 13, ref: 'SWC 05 l.31-43' },
+    'ventre-a-terre': { mod: 0, echelle: 'bande', seuil: 17, ref: 'SWC 05 l.31-43' },
+  },
   'lieu-de-l-entretien-du-navire': {
     'en-mer': { mod: -20, ref: 'MDG 15 l.302-306' },
     'chantier-specialise': { mod: 20, ref: 'MDG 15 l.302-306' },

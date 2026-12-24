@@ -899,7 +899,8 @@ function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
     { porteur: f.id, objet: 'bien/' + uid + '/' + cle }, volet === cle);
   const v = b.vehicule;
   const n = b.navire;
-  const voilure = v?.propulsions?.find((p) => entreeDe('propulsions', p.propulsion.id, cat)?.vent === 'voiles');
+  const [premiere] = v?.propulsions ?? [];
+  const voilure = v?.propulsions?.flatMap((p) => ('crew' in p && entreeDe('propulsions', p.propulsion.id, cat)?.vent === 'voiles' ? [p] : []))[0];
   const forme = b.nature;
   const mots = MOTS_DE_LA_FORME[forme];
   const attelage = v?.travel?.draft?.count;
@@ -908,7 +909,7 @@ function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
     if (valeur !== undefined) profil.push(puce('profil/' + ab, ab, ecrire(valeur), nom));
   };
   if (v) {
-    caseDuProfil('M', t('ecran.jauge.mouvement'), v.propulsions?.[0].m ?? v.travel?.movement);
+    caseDuProfil('M', t('ecran.jauge.mouvement'), premiere && 'm' in premiere ? premiere.m : v.travel?.movement);
     caseDuProfil('E', t('ecran.bien.endurance'), b.coque?.endurance);
     caseDuProfil('B', t('ecran.jauge.blessures'), b.coque?.B);
     // MDG 12 l.50

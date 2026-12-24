@@ -76,6 +76,7 @@ const CAT = catalogueDeTest({
     { id: 'crochetage', type: 'skills', label: 'Crochetage du banc', acces: 'avancee', characteristic: 'dexterite', source },
     { id: 'langue', type: 'skills', label: 'Langue du banc', acces: 'avancee', characteristic: 'intelligence', specs: [{ id: 'langue-du-banc', label: 'Langue du banc' }], source },
   ],
+  'propulsions.json': [{ id: 'avirons', type: 'propulsions', label: 'Avirons de l’atelier', competence: { id: 'athletisme' }, localisations: [], source }],
   'vehicles.json': [{
     id: 'canot-de-l-atelier', type: 'vehicles', label: 'Canot de l’atelier', source,
     hull: { char: { endurance: 2, B: 4 }, bodyShape: 'vehicule', footprint: 1 }, voies: [{ voie: { id: 'maritime' } }],

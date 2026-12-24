@@ -19,6 +19,8 @@ import { regleDElanJoue } from '../engine/elan';
 import { sansEsquive } from '../engine/jambes';
 import { nomDe } from '../engine/nom';
 import { battleRng } from './battleRng';
+import { attelageComplet } from './conduiteDeCoque';
+import { vehiculeDeBord } from './monde/shipPostes';
 import { rollFrozenOpposedAttacker } from './combat/triggeredTest';
 import {
   comptePorteursDeSuite,
@@ -289,15 +291,24 @@ const toutesLesBranches = (n: NoeudABranches): BrancheOuverte[] =>
 
 /** `c` peut-il jouer la manœuvre sur soi `def` dans `battle` ? Son Avantage en paie le prix (`avantageDebite`), une
  *  gratuite sans prix lui reste ce tour (`gratuitesRestantes`), et une de ses issues au moins (`issuesDuFlow`) n'a que des ops
- *  avec objet : aucune sans objet (`opSansObjet`), la Cible de chaque pose psychologique ayant un membre en action. Prédicat UNIQUE de l'offre, du verbe et, par l'offre, de l'IA. LDB 21 l.39 ; LDB 85 l.282 */
+ *  avec objet : aucune sans objet (`opSansObjet`), la Cible de chaque pose psychologique ayant un membre en action, une au moins des ops de conduite d'un véhicule attelé
+ *  (`attelageComplet`) y changeant quelque chose. Prédicat UNIQUE de l'offre, du verbe et, par l'offre, de l'IA. LDB 21 l.39 ; LDB 85 l.282 */
 export function manoeuvreSurSoiJouable(battle: BattleState, c: Combatant, def: ManeuverDef, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (avantageDebite(battle, c, def) == null) return false;
   if (def.activation === 'free' && def.coutEnAvantage === 0 && gratuitesRestantes(c, { def }) === 0) return false; // LDB 85 l.237
   const aObjet = (o: GameOp): boolean => !opSansObjet(c, o, { catalogue: cat })
     && (o.op !== 'beginPsych' || o.cible === undefined || battle.combatants.some((f) => !isOutOfAction(f, cat) && vise(cibleDeRef(o.cible!), sourceCombattant(f), 'appartenance', c, cat)));
+  const coque = vehiculeDeBord(battle.combatants, c, cat);
+  const attele = !!coque && attelageComplet(battle, coque, cat);
+  const lancee = !!coque?.conduite?.allure;
+  const seConduit = (ops: readonly GameOp[]): boolean => {
+    const conduites = ops.filter((o) => o.op === 'avancerLaCoque' || o.op === 'conduire');
+    return !conduites.length || (attele && conduites.some((o) => (o.op === 'conduire' && (o.virage || o.allure || (lancee && o.arret)))
+      || (o.op === 'avancerLaCoque' && lancee && coque!.conduite!.avanceAuRound !== battle.round)));
+  };
   const issues = issuesDuFlow({ kind: 'sequence', etapes: maneuverEffects(def).map((e) => e.flow) }, toutesLesBranches).map((i) => i.feuilles.flatMap((f) => f.effet.ops));
   const jouees = issues.filter((ops) => ops.length);
-  return !jouees.length || jouees.some((ops) => ops.every(aObjet));
+  return !jouees.length || jouees.some((ops) => ops.every(aObjet) && seConduit(ops));
 }
 
 /** PLAFOND par tour d'une attaque gratuite de créature, DÉRIVÉ de la donnée : `count` pour une attaque

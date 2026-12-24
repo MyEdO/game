@@ -210,7 +210,7 @@ describe('le catalogue livré', () => {
   // MDG 13 l.17-19, l.715-718, l.751-756
   it('un navire à voiles et avirons, mât brisé, rame ; bancs fracassés, il s’arrête', () => {
     const chebec = (criticals: string[]) => mDeCroisiere({ vehicleId: 'chebec-arabien', criticals }, 'maritime', CAT);
-    const m = Object.fromEntries(entreeDe('vehicles', 'chebec-arabien', CAT)!.propulsions!.map((p) => [p.propulsion.id, p.m]));
+    const m = Object.fromEntries(entreeDe('vehicles', 'chebec-arabien', CAT)!.propulsions!.flatMap((p) => ('m' in p ? [[p.propulsion.id, p.m]] : [])));
     expect([chebec([]), chebec([MAT_BRISE]), chebec([MAT_BRISE, BANCS_FRACASSES])]).toEqual([m.voile, m.avirons, 0]);
   });
 

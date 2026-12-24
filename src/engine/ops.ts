@@ -2920,6 +2920,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'grantFreeAttack':
       case 'interruptFocus':
       case 'breakBlade':
+      case 'avancerLaCoque':
+      case 'conduire':
       case 'chain':
       case 'delayed':
       case 'shipCritical':

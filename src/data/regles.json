@@ -10137,5 +10137,64 @@
         }
       }
     ]
+  },
+  {
+    "id": "conduite-de-coque",
+    "type": "regles",
+    "label": "Allure d’un véhicule attelé",
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 77,
+      "note": "SWC 05 l.31-43"
+    },
+    "maison": "Accélérer choisit une bande et la mène à son haut, sans dépasser deux fois le Mouvement de l’attelage : le livre ne dit ni de combien un véhicule accélère, ni son maximum. Il imprime 13 à 16 puis 16+ : la dernière bande s’ouvre à 17.",
+    "descRef": {
+      "book": "sea-wardens-of-cothique",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "speed-of-a-chariot",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "manoeuvre-test-modifiers",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "69437e130b533918"
+        }
+      ]
+    },
+    "rangees": [
+      {
+        "id": "pas",
+        "label": "Au pas",
+        "famille": "circonstance",
+        "seuil": 1
+      },
+      {
+        "id": "trot",
+        "label": "Au trot",
+        "famille": "circonstance",
+        "seuil": 5
+      },
+      {
+        "id": "petit-galop",
+        "label": "Au petit galop",
+        "famille": "circonstance",
+        "seuil": 9
+      },
+      {
+        "id": "galop",
+        "label": "Au galop",
+        "famille": "circonstance",
+        "seuil": 13
+      },
+      {
+        "id": "ventre-a-terre",
+        "label": "Ventre à terre",
+        "famille": "circonstance",
+        "seuil": 17
+      }
+    ]
   }
 ]

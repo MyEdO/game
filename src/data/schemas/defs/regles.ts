@@ -45,7 +45,7 @@ export const famille = 'entite';
 
 /** Une rangée chiffrée : le PALIER que le livre nomme (« Accessible (+20) »), la VALEUR nue qu'il
  *  donne (« bonus de +20 »), le DR qu'il donne (« +1 SL ») ou le SENS d'une source d'Avantage ou de
- *  Désavantage, sans montant, un seul des quatre. `famille` est celle de la ligne
+ *  Désavantage, sans montant, un seul des quatre ; aucun pour une bande nue, que borne son `seuil`. `famille` est celle de la ligne
  *  émise (`LDB 14 l.48`) ; `seuil` fait de la rangée un PALIER (`palierSchema`) de la grandeur qui la sélectionne
  *  (cibles, attaquants), `plafond` en est le plafond en facteur de la Portée d'une bande de tir, `plafondMetres` en
  *  mètres ; `canal` borne la rangée aux attaques de sa portée, absente elle les vise toutes ; `engageeAvec` nomme les
@@ -76,8 +76,9 @@ const rangeeSchema = nommerChamps(z.strictObject({
   when: conditionDuTestSchema.optional(),
   mendicite: z.literal(true).optional(),
 }).superRefine((r, ctx) => {
-  if ([r.palier, r.valeur, r.dr, r.sens].filter((x) => x !== undefined).length !== 1)
-    ctx.addIssue({ code: 'custom', path: ['palier'], message: `rangée « ${r.id} » : exactement un de \`palier\`, \`valeur\`, \`dr\` ou \`sens\`.` });
+  const montants = [r.palier, r.valeur, r.dr, r.sens].filter((x) => x !== undefined).length;
+  if (montants > 1 || (montants === 0 && r.seuil === undefined))
+    ctx.addIssue({ code: 'custom', path: ['palier'], message: `rangée « ${r.id} » : exactement un de \`palier\`, \`valeur\`, \`dr\` ou \`sens\`, ou aucun sur une bande à \`seuil\`.` });
   if (r.plafond !== undefined && r.plafondMetres !== undefined)
     ctx.addIssue({ code: 'custom', path: ['plafondMetres'], message: `rangée « ${r.id} » : \`plafond\` ou \`plafondMetres\`, pas les deux.` });
 }), {

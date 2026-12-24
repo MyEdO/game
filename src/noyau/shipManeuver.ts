@@ -2,7 +2,7 @@
  * MANŒUVRE NAVALE jouable (MDG 13 l.49-75, l.113-119 ; MDG 14 l.13) : le Test de Navigation du barreur
  * (`manoeuvrerParLeBarreur`) ou de l'équipage (`deriveManeuverFromCrew`) donne le virage (`virerLeNavire`, `viragesAdmis`)
  * et l'avance le long du cap (`avancerLeNavire`) ; un navire posé par ses ponts emporte ce qui est à son bord
- * (`deplacerLeNavire`, #6523).
+ * (`deplacerLeNavire`, #6523), une coque terrestre son entité de scène et ses gens (`porterLaCoque`, #7491).
  *
  * Le jet passe par la porte (`rollSeam`), `deriveManeuver` en lit le DR et `applyShipManeuver` vire puis avance.
  *
@@ -31,7 +31,7 @@ import { cargoOverload } from '../engine/seaVoyage';
 import { METRES_PAR_POINT_DE_MOUVEMENT } from '../engine/seaNavigation';
 import { drDuCritiqueAuTestDEquipage, drDuCritiqueDeNavire, exposedCrew, propulsionAvarieeDuNavire } from '../engine/shipCritical';
 import { crewRoleValue, crewRoleTestMods, crewTalentDR, capToSuccesMinime, crewTestSuccess } from '../engine/crewMorale';
-import { emettreLaFormation, placementPenalty, translaterFormation } from './monde/shipPostes';
+import { emettreLaFormation, placementPenalty, translaterFormation, vehiculeDeBord } from './monde/shipPostes';
 import { placeCombatant } from './monde/spawn';
 import { sceneAuteurDuRegistre } from './monde/registreDesScenes';
 import { deplacerLeNavire } from './monde/sceneInstance';
@@ -55,13 +55,20 @@ import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { RNG } from '../engine/dice';
 import type { Combatant, Difficulty } from '../engine/types';
 import type { PairedSense } from '../engine/ops';
+import type { BattleState } from './etat';
 import type { Get, Set } from './flowTypes';
 
 import type { CrewRoleRoll } from './pendings';
 import { rotateDir8, DIR8_DELTA, DIR8_ORDER, type Dir8 } from '../geometry/dir8';
 import { bus, EVT } from './bus';
 import { evDuGeste, journaliser } from './combatLog';
-import { footprintTiles, footprintN, porteParLaScene } from './monde/footprint';
+import { auContact, footprintTiles, footprintN, porteParLaScene, rayonDuCorps } from './monde/footprint';
+import { casesTenues, corpsEnPlace } from './monde/combatGeometry';
+import { espaceDeLaScene } from './monde/espaceDeLaScene';
+import { tileKey, walkNeighbors, type Pt } from './monde/path';
+import { memoByRefDeps } from './monde/sceneMemo';
+import { adversairesEngages } from './combat/surnombre';
+import { desengagerLeCouple } from './mount';
 import { applyShipCollision } from './monde/shipCollision';
 import {
   CAPS_DES_PONTS,
@@ -345,6 +352,53 @@ export function manoeuvrerLeNavirePose(get: Get, set: Set, hull: Combatant, vers
   return refus ?? (porterLeNavire(get, set, hull.id, vers) ? null : { kind: 'occupee' });
 }
 
+const memoriserSansLaCoque = memoByRefDeps<Scene, Scene>();
+/** `scene` sans l'entité de la coque terrestre `id`, qui y bloque les cases qu'elle quitte (`aUnCorpsSolide`, #4471). */
+const sansLaCoque = (scene: Scene, id: string): Scene =>
+  memoriserSansLaCoque(scene, [id], () => ({ ...scene, entities: scene.entities.filter((e) => e.id !== id) }));
+
+/** Ceux de `combatants` qui tiennent une station à bord de la coque `id` (`vehiculeDeBord`), morts compris. */
+const gensDeLaCoque = (combatants: readonly Combatant[], id: string, cat: Catalogue): Combatant[] =>
+  combatants.filter((c) => vehiculeDeBord(combatants, c, cat)?.id === id);
+
+/** La coque terrestre `hull` va-t-elle d'un pas de `de` à `vers` : chaque case de son empreinte passe à pied à la suivante
+ *  (`walkNeighbors`), qu'aucun combattant hors d'elle et de ses gens ne tient ; au déplacement libre, son corps y glisse droit,
+ *  sans rien heurter (`MarcheDansLEspace.glisser`). SWC 05 ; #7491 */
+export function laCoqueTient(scene: Scene, battle: Pick<BattleState, 'combatants'>, hull: Combatant, de: Pt, vers: Pt, cat: Catalogue): boolean {
+  const libre = sansLaCoque(scene, hull.id), z = hull.pos?.z ?? 0;
+  const siens = new Set([hull.id, ...gensDeLaCoque(battle.combatants, hull.id, cat).map((c) => c.id)]);
+  const autre = (c: Combatant): boolean => !siens.has(c.id);
+  if (scene.deplacement === 'libre') {
+    const marche = espaceDeLaScene(libre, cat).pour(rayonDuCorps(hull, sceneMetresPerTile(scene), cat));
+    return marche.glisser({ ...de, z }, vers, corpsEnPlace(libre, battle.combatants, autre, cat)).heurte === null;
+  }
+  const prises = casesTenues(battle.combatants, autre), [dx, dy] = [vers.x - de.x, vers.y - de.y];
+  return footprintTiles(de, footprintN(hull, cat)).every(({ x, y }) =>
+    !prises.has(tileKey(x + dx, y + dy, z)) && walkNeighbors(libre, z ? { x, y, z } : { x, y }, cat).some((v) => v.x === x + dx && v.y === y + dy && (v.z ?? 0) === z));
+}
+
+/** Porte la coque terrestre `id` à la pose `vers` : son entité de scène, son combattant et ses gens
+ *  (`translaterFormation`), dont l'Engagement avec qui n'est plus au contact est rompu ; `false` si l'un d'eux n'y trouve pas sa
+ *  place, rien n'ayant bougé. #7491 */
+export function porterLaCoque(get: Get, set: Set, id: string, vers: PoseDemandee): boolean {
+  const { catalogue: cat } = get();
+  const battle = garanti(get().battle, id, 'combat de la coque');
+  const scene = garanti(get().scene, id, 'scène de la coque');
+  const hull = garanti(inBattleId(battle, id), id, 'coque portée');
+  const depart = { ...garanti(hull.pos, id, 'case de la coque') };
+  const gens = gensDeLaCoque(battle.combatants, id, cat);
+  const deplaces = translaterFormation(battle.combatants, sansLaCoque(scene, id), gens.map((c) => c.id), decalage(vers.pos.x - depart.x, vers.pos.y - depart.y));
+  if (!deplaces) return false;
+  const arrivee: Scene = { ...scene, entities: scene.entities.map((e) => (e.id === id ? { ...e, pos: { x: vers.pos.x, y: vers.pos.y }, facing: vers.facing } : e)) };
+  set({ scene: arrivee });
+  placeCombatant(hull, arrivee, hull.pos!, cat);
+  for (const c of [hull, ...gens]) for (const f of adversairesEngages({ active: c, battle }, cat)) {
+    if (!gens.includes(f) && !auContact(arrivee, hull, f, cat)) desengagerLeCouple(battle, c, f);
+  }
+  if (hull.pos!.x !== depart.x || hull.pos!.y !== depart.y) emettreLaFormation([{ mobile: hull, depart }, ...deplaces], id);
+  return true;
+}
+
 /** Le navire `hull`, au cap `dir`, percute `victim` de sa proue (MDG 13 l.444-464) : collision FRONTALE si la victime
  *  tient un cap opposé à un octant près, frappée en `struck` ; les Dégâts des deux coques passent par
  *  `applyShipCollision`, ses lignes au journal du combat. */
@@ -371,7 +425,9 @@ export function creerActionsDeManoeuvre(get: Get, set: Set) {
         const ent = garanti(scene!.entities.find((e) => e.id === shipId), shipId, 'entité du navire viré');
         const refus = manoeuvrerLeNavirePose(get, set, ship, { pos: ent.pos, facing: next });
         if (refus) return void refuserGeste(get, set, { motif: 'pose', pose: refus.kind, navire: nomDe(ship) });
-      } else if (seMontreParLeMonde(scene, shipId, cat)) return;
+      } else if (seMontreParLeMonde(scene, shipId, cat)) {
+        if (!porterLaCoque(get, set, shipId, { pos: garanti(ship.pos, shipId, 'case de la coque virée'), facing: next })) return void refuserGeste(get, set, { motif: 'formationBloquee' });
+      }
       else set({ facing: { ...etat.facing, [shipId]: next } });
       // Re-mappe TOUS les arcs de bordée d'un coup : firedAttackBlock / targeting relisent son cap (`capEnCombat`).
       journaliser(get, set, [], 'deplacement', { extra: [evDuGeste('deplacement', { id: ship.id, nom: nomDe(ship) }, { verbe: 'virerDeBord', cap: next })] });
@@ -405,6 +461,15 @@ export function creerActionsDeManoeuvre(get: Get, set: Set) {
         if (bloque) {
           refuserGeste(get, set, { motif: 'pose', pose: bloque.kind, navire: nomDe(hull) });
           return 0;
+        }
+      } else if (scene && seMontreParLeMonde(scene, shipId, cat)) {
+        // Pas à pas le long du cap : au dernier pas où la coque tient (`laCoqueTient`), au contact de ce qui l'arrête.
+        const depart = { x: hull.pos.x, y: hull.pos.y }, pas = scene.deplacement === 'libre' ? 1 / Math.hypot(d.gx, d.gy) : 1;
+        const a = (n: number): Pt => ({ x: depart.x + d.gx * pas * n, y: depart.y + d.gy * pas * n });
+        while (moved < cases && laCoqueTient(scene, battle, hull, a(moved), a(Math.min(cases, moved + 1)), cat)) moved = Math.min(cases, moved + 1);
+        if (moved > 0 && !porterLaCoque(get, set, shipId, { pos: a(moved), facing: dir })) {
+          moved = 0;
+          refuserGeste(get, set, { motif: 'formationBloquee' });
         }
       } else {
         if (porteParLaScene(hull)) {

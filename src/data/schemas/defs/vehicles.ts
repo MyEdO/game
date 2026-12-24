@@ -1,11 +1,11 @@
-import { nommerChamps } from '../grammaire/meta';
+import { nommerChamps, nommerNoeud } from '../grammaire/meta';
 /**
  * Schéma de `vehicles.json` — véhicules/embarcations à coque (chariots, barges, navires), 3 facettes
  * indépendantes (achat/voyage/coque+navire), dont `VehicleData` (`src/engine/types.ts`) est le type dérivé. `icon` est une
  * clé d'ENVELOPPE, posée par la fabrique.
  */
 import { z } from 'zod';
-import { availabilitySchema, couvertDifficultySchema, enumNomme, moneySchema, profilDePropulsionSchema } from '../grammaire/valeurs';
+import { availabilitySchema, couvertDifficultySchema, enumNomme, moneySchema, profilDePropulsionSchema, profilDeTractionSchema } from '../grammaire/valeurs';
 import { document } from '../grammaire/document';
 import { stationDuVehiculeSchema, voieDuVehiculeSchema } from '../grammaire/deplacement';
 import { affinerAvecCatalogues, ref } from '../grammaire/ref';
@@ -101,8 +101,8 @@ const doc = document(
     /** Les voies du véhicule, la première hors d'un trajet et pour son quai ; `m` et `lengthM` : le Mouvement et la
      *  longueur que la voie lui fixe. Elles n'en interdisent aucune. MSRC 07 l.172-182 ; MDG 13 l.9 */
     voies: z.array(voieDuVehiculeSchema).min(1),
-    /** Les propulsions de conception, de la préférée à la dernière. MDG 12 l.131-133 ; MDG 13 l.17-19 */
-    propulsions: z.array(profilDePropulsionSchema).min(1).optional(),
+    /** Les propulsions de conception, de la préférée à la dernière. MDG 12 l.131-133 ; MDG 13 l.17-19 ; EDOC 07 l.233-243 */
+    propulsions: z.array(z.union([nommerNoeud(profilDePropulsionSchema, { label: 'Par un équipage' }), nommerNoeud(profilDeTractionSchema, { label: 'Par des bêtes' })])).min(1).optional(),
     /** MDG 13 l.568-582, l.656-756 ; MSRC 07 l.48-94 */
     tableDeCoque: ref('tableDeCoque').optional(),
     stations: z.array(stationDuVehiculeSchema).min(1).optional(),
@@ -156,7 +156,7 @@ const doc = document(
     purchase: { label: 'Facette Achat', hint: 'Prix, et Disponibilité quand le livre en imprime une' },
     travel: { label: 'Facette Voyage', hint: 'Passage payant : vitesse du trajet, classes de passage' },
     voies: { label: 'Voies', hint: 'Ce que le véhicule parcourt, la première hors d’un trajet et pour son quai ; Mouvement et longueur là où le livre les fixe', inverseCodex: true },
-    propulsions: { label: 'Propulsions', hint: 'Ce qui le meut, de la préférée à la dernière : Mouvement, équipage minimum, Spécialisation', inverseCodex: true },
+    propulsions: { label: 'Propulsions', hint: 'Ce qui le meut, de la préférée à la dernière : Mouvement et équipage minimum, ou nombre de bêtes, et Spécialisation', inverseCodex: true },
     tableDeCoque: { label: 'Table de coque', hint: 'Où porte un coup sur sa coque, et ses Blessures critiques ; vide : celle de sa voie' },
     stations: { label: 'Stations', hint: 'Où l’on se tient à son bord, et combien y tiennent ; vide : sans limite', inverseCodex: true },
     hull: {
@@ -209,15 +209,20 @@ const doc = document(
         const cat = lire.catalogueLu('propulsion', 'voieDeDeplacement', 'tableDeCoque');
         const competences = lire.specialisations('skill');
         return (v, ctx) => {
-          const { id, propulsions, voies, tableDeCoque } = v as { id: string; propulsions?: { propulsion: { id: string }; spec?: string }[]; voies: { voie: { id: string } }[]; tableDeCoque?: { id: string } };
+          const { id, propulsions, voies, stations, tableDeCoque } = v as { id: string; propulsions?: { propulsion: { id: string }; betes?: unknown; spec?: string }[]; stations?: { station: { id: string } }[]; voies: { voie: { id: string } }[]; tableDeCoque?: { id: string } };
           const tables = tableDeCoque ? [tableDeCoque.id] : voies.map(({ voie }) => entreeDe('voiesDeDeplacement', voie.id, cat())?.tableDeCoque?.id);
           const aColonnes = tables.find((t) => entreeDe('tablesDeCoque', t, cat())?.tirage?.selon === 'propulsion');
           if (aColonnes !== undefined && !propulsions?.some(({ propulsion }) => entreeDe('propulsions', propulsion.id, cat())?.colonne))
             ctx.addIssue({ code: 'custom', path: [tableDeCoque ? 'tableDeCoque' : 'voies'], message: `${id} : la table de coque « ${aColonnes} » se lit selon la propulsion, et aucune des siennes n'a de colonne` });
-          propulsions?.forEach(({ propulsion, spec }, i) => {
+          propulsions?.forEach(({ propulsion, betes, spec }, i) => {
             if (propulsions.findIndex((p) => p.propulsion.id === propulsion.id) !== i) ctx.addIssue({ code: 'custom', path: ['propulsions', i, 'propulsion'], message: `${id} : la propulsion « ${propulsion.id} » est répétée` });
+            const entree = entreeDe('propulsions', propulsion.id, cat());
+            if (entree && !!entree.station !== !!betes)
+              ctx.addIssue({ code: 'custom', path: ['propulsions', i, 'propulsion'], message: `${id} : la propulsion « ${propulsion.id} » se meut ${entree.station ? 'par des bêtes' : 'par un équipage'}` });
+            if (entree?.station && !stations?.some(({ station }) => station.id === entree.station!.id))
+              ctx.addIssue({ code: 'custom', path: ['stations'], message: `${id} : la propulsion « ${propulsion.id} » exige la station « ${entree.station.id} »` });
             // MDG 13 l.18 ; LDB 09 l.571
-            const competence = entreeDe('propulsions', propulsion.id, cat())?.competence;
+            const competence = entree?.competence;
             if (spec === undefined && competence && competence.spec === undefined && competences.estSpecialisable(competence.id))
               ctx.addIssue({ code: 'custom', path: ['propulsions', i, 'spec'], message: `${id} : la propulsion « ${propulsion.id} » exige la Spécialisation de sa Compétence` });
           });

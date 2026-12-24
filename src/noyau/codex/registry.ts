@@ -3452,6 +3452,7 @@ const CODEX_SPECS = {
               case 'source': return { t: 'kv', k, v: montantAffiche({ sens: rangee.sens! }) };
               case 'dr': return { t: 'kv', k, v: montantAffiche({ dr: mod }) };
               case 'valeur': return { t: 'kv', k, v: montantAffiche({ value: mod }) };
+              case 'bande': return { t: 'kv', k, v: tr('codex.fiche.bandeDesLe', { n: rangee.seuil! }) };
             }
           }),
         }] : []),

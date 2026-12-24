@@ -2201,6 +2201,17 @@ const DECLARATIONS_D_OPS = {
     allyOfCaster: z.boolean().optional(),
     despawnIfCasterDown: z.boolean().optional(),
   }), { op: { label: "opération"  }, creature: { label: "créature" }, count: { label: "nombre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, countPerSL: { label: "nombre par DR" }, addTraits: { label: "traits ajoutés" }, size: { label: "Taille"  }, allyOfCaster: { label: "allié du lanceur" }, despawnIfCasterDown: { label: "disparaître avec le lanceur" } }),
+  /** Le véhicule de l'auteur avance de son allure, le long de son cap (`avancerLaCoque`, `noyau/conduiteDeCoque.ts`). SWC 05 l.101-105 */
+  avancerLaCoque: nommerChamps(z.strictObject({ op: z.literal('avancerLaCoque') }), { op: { label: "opération" } }),
+  /** L'auteur change UNE chose à la conduite de son véhicule, parmi celles que l'op admet (`conduire`,
+   *  `noyau/conduiteDeCoque.ts`). SWC 05 l.105 */
+  conduire: nommerChamps(z.strictObject({
+    op: z.literal('conduire'),
+    virage: z.literal(90).optional(),
+    allure: enumNomme({ accelerer: 'Accélérer' }).optional(),
+    arret: z.literal(true).optional(),
+  }).refine((o) => o.virage !== undefined || o.allure !== undefined || !!o.arret, 'conduire : au moins un changement (« virage », « allure » ou « arret »)'),
+  { op: { label: "opération" }, virage: { label: "virage (degrés au plus)" }, allure: { label: "allure" }, arret: { label: "arrêt" } }),
   scheduleRespawn: nommerChamps(z.strictObject({
     op: z.literal('scheduleRespawn'),
     creature: ref(ouReserve(idDe('creature'), SELF_REF)),
@@ -2753,7 +2764,8 @@ const OPS_A_CHEMIN_RESTREINT = {
   attaquesGratuites: { estNom: estNomDAttaqueGratuite, genre: 'une attaque gratuite' },
   /** Marqueurs des Flows que le combat construit (`runCombatFlow`) : aucune famille d'auteur ne les admet. */
   marqueursDeCombat: { estNom: estNomDeMarqueurDeCombat, genre: 'une op interne au combat' },
-  /** Jouées par un crochet du walker de combat (`applyLeafOps`, `noyau/combatEffects.ts`). */
+  /** Jouées par le walker de combat : un crochet d'`applyLeafOps` (`noyau/combatEffects.ts`), ou `runCombatFlow` pour la
+   *  conduite d'un véhicule. */
   opsDuWalkerDeCombat: { estNom: estNomDOpDuWalkerDeCombat, genre: 'une op du walker de combat' },
   /** Jouée par le walker de combat (`crochetDePoussee`) sur la grille du combat, sans effet hors d'elle. */
   poussees: { estNom: estNomDePoussee, genre: 'une poussée' },
@@ -4272,6 +4284,8 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   rachat: 'Test pour s’en remettre',
   fermerLeRachat: 'Fermer le Test pour s’en remettre',
   summon: 'Invoquer une créature',
+  avancerLaCoque: 'Faire avancer son véhicule',
+  conduire: 'Conduire son véhicule (virage, allure, arrêt)',
   scheduleRespawn: 'Reconstitution différée (à la mort)', // marqueur de DONNÉE (op onSlain, non author-pickable)
   zone: 'Zone persistante (mur / disque)',
   polymorph: 'Métamorphose en créature',

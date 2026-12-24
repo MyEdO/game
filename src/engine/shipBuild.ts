@@ -91,9 +91,11 @@ export function propulsionsDuNavire(
   if (!vehicule?.propulsions) return [];
   const rig = rigDuNavire(vehicule, cat);
   const mDeLaVoie = vehicule.voies.find((v) => v.voie.id === voie)?.m;
-  const conception = vehicule.propulsions.map(({ propulsion: { id }, m, crew, spec }): PropulsionDuNavire => {
+  const conception = vehicule.propulsions.flatMap((p): PropulsionDuNavire[] => {
+    if ('betes' in p) return [];
+    const { propulsion: { id }, m, crew, spec } = p;
     const propulsion = garanti(entreeDe('propulsions', id, cat), id, 'propulsion');
-    return { propulsion, m: mDeLaVoie ?? m, competence: { ...propulsion.competence, ...(spec ? { spec } : {}) }, rig, crew };
+    return [{ propulsion, m: mDeLaVoie ?? m, competence: { ...propulsion.competence, ...(spec ? { spec } : {}) }, rig, crew }];
   });
   const apportees = navalTraitsDe(vehicleId, upgrades, cat).flatMap((ref): PropulsionDuNavire[] => {
     const apport = entreeDe('navalTraits', ref.id, cat)?.apporte;
@@ -121,7 +123,7 @@ export interface ShipBuildSpec {
 export interface ShipBuildResult {
   size: ShipSize;
   /** La principale en tête. */
-  propulsions: NonNullable<VehicleData['propulsions']>;
+  propulsions: EntreeDuDataset<'shipHullSizes'>['propulsions'];
   manDR: number;
   e: number;
   b: number;

@@ -42,11 +42,11 @@ function indexDuChamp<R extends string, E extends { readonly id: string }>(
 const COEUR_DES_SUPPLEMENTS: Coeur = '4e';
 
 /** Une rangée en vigueur sous un catalogue : la rangée de la fiche effective, son échelle et son modificateur, nul pour
- *  une source (`sens`), qui n'en porte aucun. */
+ *  une source (`sens`) et pour une bande nue (`seuil` seul), qui n'en portent aucun. */
 export interface RangeeEnVigueur {
   readonly id: string;
   readonly rangee: RangeeDeRegleData;
-  readonly echelle: 'valeur' | 'dr' | 'source';
+  readonly echelle: 'valeur' | 'dr' | 'source' | 'bande';
   readonly mod: number;
 }
 
@@ -56,7 +56,8 @@ function lecture(r: RangeeDeRegleData, coeur: Coeur, converti: boolean): Pick<Ra
   if (r.sens !== undefined) return { echelle: 'source', mod: 0 };
   if (r.dr !== undefined) return { echelle: 'dr', mod: r.dr };
   if (r.palier !== undefined) return { echelle: POLITIQUES_DU_COEUR[coeur].echelle, mod: modificateurDeDifficulte(r.palier, coeur) };
-  return converti ? { echelle: 'dr', mod: drDuPourcentage(r.valeur!) } : { echelle: 'valeur', mod: r.valeur! };
+  if (r.valeur === undefined) return { echelle: 'bande', mod: 0 };
+  return converti ? { echelle: 'dr', mod: drDuPourcentage(r.valeur) } : { echelle: 'valeur', mod: r.valeur };
 }
 
 /** Les rangées EN VIGUEUR de la fiche effective `fiche` sous `cat` : aucune quand son livre n'est pas offert au cœur de la
@@ -106,8 +107,9 @@ export interface LectureDeRangee {
   canal?: Exclude<PorteeDAssaut, 'all'>;
 }
 
-function ligne(id: RegleChiffree, { rangee: r, echelle }: RangeeEnVigueur, mod: number): LigneDeModificateur {
+function ligne(id: RegleChiffree, { rangee: r, echelle }: RangeeEnVigueur, mod: number): LigneDeModificateur | null {
   switch (echelle) {
+    case 'bande': return null;
     case 'source': return { label: r.label, famille: r.famille, ref: refDeRegle(id), sens: r.sens!, cause: `regles/${id}/${r.id}` };
     case 'dr': return { label: r.label, famille: r.famille, ref: refDeRegle(id), dr: mod };
     case 'valeur': return { label: r.label, famille: r.famille, ref: refDeRegle(id), value: mod };
@@ -119,8 +121,8 @@ const vise = (r: RangeeEnVigueur, canal: LectureDeRangee['canal']): boolean =>
 
 /**
  * La ligne de la rangée `cle` de la règle `id` : libellé, famille et renvoi de la fiche, de valeur, de DR ou de source
- * selon la rangée en vigueur ; `null` quand elle n'est pas en vigueur sous le catalogue (variante qui la retire, livre retiré)
- * ou ne vise pas le `canal` lu.
+ * selon la rangée en vigueur ; `null` quand elle n'est pas en vigueur sous le catalogue (variante qui la retire, livre retiré),
+ * ne vise pas le `canal` lu, ou n'est qu'une bande.
  */
 export function ligneDeRegle<R extends RegleChiffree>(
   id: R, cle: RangeeDe<R>, opts: LectureDeRangee = {}, cat: Catalogue = catalogueDuProcessus(),

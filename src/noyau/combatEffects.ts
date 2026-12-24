@@ -3168,7 +3168,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const surLaFile = !!env.get().battle && !apresLeReport(env.get());
       if (e.to && surLaFile && sc) for (const c of targets) {
         const { battle, forgerUnId, catalogue } = env.get();
-        journaliser(env.get, env.set, emporterHorsDuBord(battle!.combatants, c, { idNeuf: forgerUnId, catalogue }), 'etat', { actorId: c.id });
+        journaliser(env.get, env.set, emporterHorsDuBord(battle!, c, { idNeuf: forgerUnId, catalogue }), 'etat', { actorId: c.id });
         placerLeCouple(battle, sc, c, e.to, catalogue);
       }
       if (e.to && !surLaFile) poserLeGroupe(env.get, env.set, e.to);

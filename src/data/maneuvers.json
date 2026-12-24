@@ -1524,5 +1524,83 @@
     "stake": "Test de Force Mentale Intermédiaire (+0) — réussi : 1d10 Horreurs roses entrent dans le combat à ses côtés. Raté : aucun démon ne vient, l’Action est prise.",
     "stakeForm": "descripteur",
     "rendu": null
+  },
+  {
+    "id": "tenir-le-cap",
+    "type": "maneuvers",
+    "label": "Tenir le cap",
+    "kind": "technique",
+    "activation": "free",
+    "coutEnAvantage": 0,
+    "mouvement": "entier",
+    "ciblage": "soi",
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "avancerLaCoque"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 78,
+      "note": "SWC 05 l.103"
+    },
+    "stake": "Le véhicule avance de son allure, le long de son cap, au prix du Mouvement : l’Action reste au conducteur.",
+    "stakeForm": "descripteur",
+    "rendu": null
+  },
+  {
+    "id": "manoeuvre-simple",
+    "type": "maneuvers",
+    "label": "Manœuvre simple",
+    "kind": "technique",
+    "activation": "action",
+    "coutEnAvantage": 0,
+    "mouvement": "entier",
+    "ciblage": "soi",
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "avancerLaCoque"
+              },
+              {
+                "op": "conduire",
+                "virage": 90,
+                "allure": "accelerer",
+                "arret": true
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "source": {
+      "book": "sea-wardens-of-cothique",
+      "page": 78,
+      "note": "SWC 05 l.105"
+    },
+    "stake": "Le véhicule avance de son allure, le long de son cap, puis le conducteur change une chose : virer de 90° au plus, accélérer, ou l’arrêter.",
+    "stakeForm": "descripteur",
+    "rendu": null
   }
 ]

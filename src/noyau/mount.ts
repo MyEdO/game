@@ -14,7 +14,7 @@ import { sizeGap, type SizeCategory } from '../engine/size';
 import { fearSizeAsMount, reglesIgnorees, runMovementBonus } from '../engine/combatFeatures/dispatch';
 import type { AttackOptions } from '../engine/combat';
 import type { LigneDeModificateur, LigneDeSource } from '../engine/types';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { groupeDeLArme } from '../data/schemas/catalogue/objets';
 import { bonusDeForce } from '../engine/characteristics';
 import { assertAttackWeapon } from '../engine/combat';
@@ -52,14 +52,17 @@ export const isRider = (c: Combatant): boolean => !!c.mountId;
 /** Ce combattant porte-t-il un cavalier (= monture) ? */
 export const isMount = (c: Combatant): boolean => !!c.riderId;
 
-/** Monture CHEVAUCHÉE sans tour d'initiative propre tant qu'elle est montée (exclue de `battle.order`) : celle dont un
- *  Trait porte `skittishMount` sous `cat`. LDB 14 l.182 ; CRB 115 l.274 */
-export function isControlledMount(c: Combatant, cat: Catalogue): boolean {
-  return !!c.riderId && isSkittishMount(c.traits, cat);
+/** La bête `c` de `combatants` n'a pas de tour d'initiative propre (exclue de `battle.order`) : montée, si un de ses Traits
+ *  porte `skittishMount` sous `cat` ; à la station d'une propulsion de son véhicule, si elle n'est pas dressée pour la guerre
+ *  (`montureNonDressee`). LDB 14 l.182 ; CRB 115 l.274 ; SWC 05 l.157 */
+export function sansTourPropre(combatants: readonly Combatant[], c: Combatant, cat: Catalogue): boolean {
+  if (c.riderId) return isSkittishMount(c.traits, cat);
+  return !!vehiculeDeBord(combatants, c, cat) && montureNonDressee(c, cat)
+    && collectionDuCatalogue('propulsions', cat).some((p) => p.station?.id === c.station);
 }
 
-/** Réinsère `id` dans une liste d'ordre triée par Initiative DÉCROISSANTE (descente d'une monture sans tour
- *  propre, `isControlledMount`, qui le retrouve) — avant le premier combattant d'Initiative strictement inférieure. PUR. */
+/** Réinsère `id` dans une liste d'ordre triée par Initiative DÉCROISSANTE (une bête sans tour propre, `sansTourPropre`,
+ *  qui le retrouve) — avant le premier combattant d'Initiative strictement inférieure. PUR. */
 export function insertByInitiative(orderIds: string[], combatants: Combatant[], id: string): string[] {
   if (orderIds.includes(id)) return orderIds;
   const init = (cid: string) => combatants.find((c) => c.id === cid)?.initiative ?? -Infinity;
