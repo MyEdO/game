@@ -47,13 +47,13 @@ function rejouer(nom: string, s: Signalement, ...jeu: string[]): { fichier: stri
   return { fichier, code: status, sortie: stdout + stderr };
 }
 
-/** Le module et l'export du jeu des parties signalées. */
-const JEU = ['src/noyau/banc.testkit.ts', 'JEU_DE_TEST'];
+/** Le jeu des parties signalées (`JEU_DE_TEST`), au nom que la commande attend. */
+const JEU = 'test';
 
 describe('MyEdO/game#7804 : rejouer un signalement', () => {
   it('dit le message et la pile de l’erreur, et écrit l’état, le document et l’image', () => {
     const s = signalement();
-    const { fichier, code, sortie } = rejouer('fidele.txt', s, ...JEU);
+    const { fichier, code, sortie } = rejouer('fidele.txt', s, JEU);
     expect(sortie).toContain(MESSAGE);
     expect(sortie).toContain('entrer');
     expect(sortie).toMatch(/\n\s+at /);
@@ -67,7 +67,7 @@ describe('MyEdO/game#7804 : rejouer un signalement', () => {
     const s = signalement();
     const [partie] = s.parties;
     const [premier, ...suite] = partie.appels;
-    const { code, sortie } = rejouer('ecart.txt', { ...s, parties: [{ ...partie, appels: [{ ...premier, empreinte: 'une autre' }, ...suite] }] }, ...JEU);
+    const { code, sortie } = rejouer('ecart.txt', { ...s, parties: [{ ...partie, appels: [{ ...premier, empreinte: 'une autre' }, ...suite] }] }, JEU);
     expect(sortie).toContain(`écart à l’appel 1, ${premier.geste} : attendu une autre`);
     expect(code, sortie).toBe(1);
   }, 120_000);

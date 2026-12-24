@@ -123,7 +123,7 @@ async function signalerLaPage(p, chemin, raison) {
 
 /** Joue sur le `navigateur` la recette `nom`, `jouer(constater)`, puis le ferme : `constater(ok, quoi)` dit un constat, et
  *  un échec n'arrête pas la recette. Au premier échec et à l'erreur qui l'arrête, chaque page ouverte laisse son
- *  signalement dans `dossier` (`signalerLaPage`), que rejoue le `jeu` (`<module> <export>`). Rend les échecs, dont les `erreurs` de page. MyEdO/game#7804 */
+ *  signalement dans `dossier` (`signalerLaPage`), que rejoue le `jeu` (`JEUX`, signalement.ts). Rend les échecs, dont les `erreurs` de page. MyEdO/game#7804 */
 export async function jouerLaRecette(navigateur, { nom, dossier, jeu, erreurs }, jouer) {
   const echecs = []
   let signalements = 0

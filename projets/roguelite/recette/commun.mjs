@@ -63,7 +63,7 @@ function surLaPartieFixe(regler = () => {}) {
  *  rouge. */
 async function recette(nom, jouer) {
   const navigateur = await lancerSousLesPolices();
-  const echecs = await jouerLaRecette(navigateur, { nom, dossier: CAPTURES, jeu: 'projets/roguelite/src/noyau/partie.ts JEU_DU_ROGUELITE', erreurs },
+  const echecs = await jouerLaRecette(navigateur, { nom, dossier: CAPTURES, jeu: 'roguelite', erreurs },
     (constater) => jouer(navigateur, constater));
   console.log(echecs.length ? `échecs :\n  ${echecs.join('\n  ')}` : 'aucun échec');
   if (echecs.length) process.exitCode = 1;

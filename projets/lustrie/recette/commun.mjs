@@ -19,7 +19,7 @@ const joueAuPilote = async (nom) => (await chargerEnNode(`/projets/lustrie/recet
  *  un échec la rend rouge (`jouerLaRecette`). */
 const recette = async (nom, jouer) => {
   const navigateur = await lancerSousLesPolices({ ignoreDefaultArgs: ['--hide-scrollbars'] });
-  const echecs = await jouerLaRecette(navigateur, { nom, dossier: CAPTURES, jeu: 'projets/lustrie/partie.ts JEU', erreurs }, () => jouer(navigateur));
+  const echecs = await jouerLaRecette(navigateur, { nom, dossier: CAPTURES, jeu: 'lustrie', erreurs }, () => jouer(navigateur));
   process.exitCode = echecs.length ? 1 : 0;
 };
 
