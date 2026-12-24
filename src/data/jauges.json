@@ -1557,7 +1557,7 @@
     "facteurs": [
       {
         "id": "corvee-des-habitants",
-        "label": "Des habitants sont mis aux travaux de défense",
+        "label": "Des habitants sont mis aux travaux",
         "effect": {
           "sign": -1,
           "dice": {
