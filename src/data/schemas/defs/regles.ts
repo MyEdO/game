@@ -18,6 +18,9 @@ import { composantSchema, perteDeFocalisationSchema, sansMalepierreSchema } from
 import { desarconnementSchema } from '../grammaire/desarconnement';
 import { elanEnSelleSchema, renversementSchema, tirEnSelleSchema } from '../grammaire/enSelle';
 import { integriteSchema } from '../grammaire/integrite';
+import { sautAuMouvementSchema } from '../grammaire/saut';
+import { nageSchema } from '../grammaire/nage';
+import { mouvementForceSchema } from '../grammaire/rame';
 import { passageSchema } from '../grammaire/passage';
 import { tenebresSchema } from '../grammaire/tenebres';
 import { gainDActeReconnuSchema } from '../grammaire/motivation';
@@ -48,7 +51,6 @@ import {
   porteurDeTestFixe,
   peurInfligeeSchema,
   quantiteDuTestSchema,
-  sautAuMouvementSchema,
   groupeDeSymptomesSchema,
 } from '../grammaire/mecanique';
 
@@ -138,7 +140,7 @@ const testDeRegleSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
  *  (`src/engine/reglesChiffrees.ts`). #1816 */
 export const VARIANT_RESOLVED_FIELDS = ['descRef', 'source', 'rangees', 'tests', 'chargeAvecLaTailleDeLaMonture', 'montureNonDresseeSansTour', 'cibleEngageeExigee', 'rechargeParTestEtendu', 'resultatChoisi', 'peurInfligee',
   'momentDeLaRecuperation', 'soinDesAnimauxParSoinAuxAnimaux', 'maladresseDuSoin', 'plaiesOuvertes', 'augmentationExigee',
-  'penaliteDEchec', 'chuteSansCritique', 'reductionDeChute', 'degatsDeChute', 'sautAuMouvement', 'calmeDeLaMonture', 'plancherDuSoin', 'protegesDuSoin', 'soinAuRepos', 'opinionsExtremes', 'fourrage', 'obstaclesDePoursuite', 'courseComplexe', 'epreuvesDePoursuite', 'gains', 'allure', 'avantLeTir', 'perdueATout', 'cibleRetenue', 'defenseRenoncable',
+  'penaliteDEchec', 'chuteSansCritique', 'reductionDeChute', 'degatsDeChute', 'sautAuMouvement', 'nage', 'desarconnement', 'calmeDeLaMonture', 'plancherDuSoin', 'protegesDuSoin', 'soinAuRepos', 'opinionsExtremes', 'fourrage', 'obstaclesDePoursuite', 'courseComplexe', 'epreuvesDePoursuite', 'gains', 'allure', 'avantLeTir', 'perdueATout', 'cibleRetenue', 'defenseRenoncable',
   'puissanceTotale', 'forceIneluctableExigeLeNi', 'magieMineureSimple', 'composant', 'malepierreEpuisable', 'sansMalepierre', 'drApresContreSort',
   'niDuGrimoire', 'grimoireSurincante', 'influenceCorruptrice', 'contactDeLAllie', 'contactPar', 'table', 'plafond', 'reserve', 'perteDeFocalisation', 'etatInterrompt', 'drDeSonPropreSort'] as const;
 
@@ -182,7 +184,11 @@ const doc = document(
     degatsDeChute: degatsDeChuteSchema.optional(),
     /** CRB 032 l.23, l.39 */
     sautAuMouvement: sautAuMouvementSchema.optional(),
-    /** AA 09 l.114, l.124-136 */
+    /** LDB 09 l.372-376 ; CRB 032 l.45-49 */
+    nage: nageSchema.optional(),
+    /** CRB 032 l.69 */
+    mouvementForce: mouvementForceSchema.optional(),
+    /** AA 09 l.114, l.124-136 ; CRB 032 l.53 */
     desarconnement: desarconnementSchema.optional(),
     /** AA 09 l.40 */
     tirEnSelle: tirEnSelleSchema.optional(),
@@ -330,6 +336,8 @@ const doc = document(
     fourrage: { label: 'Rendement du fourrage', hint: 'Les personnes que nourrit le Test réussi, par méthode' },
     integrite: { label: 'Intégrité du lieu', hint: 'Ce que risque un lieu fragile et ce qui suit, lu sur les scènes et les temps d’Étape qui désignent la règle' },
     tenebres: { label: 'Ténèbres', hint: 'Ce qu’il en coûte de courir sans voir et de porter la seule lumière' },
+    nage: { label: 'Nage', hint: 'Les eaux où l’on nage, ce que la nage y remplace et le sauvetage ; vide : l’eau n’est pas praticable' },
+    mouvementForce: { label: 'Mouvement forcé', hint: 'Ce que le Test de rame ajoute au Mouvement de l’embarcation et ce qu’il coûte au rameur' },
     passage: { label: 'Passage étroit', hint: 'Les Tailles qui y tiennent et ce qu’y subit chaque occupant, lus sur les cases des terrains qui désignent la règle' },
     acteReconnu: { label: 'Acte reconnu', hint: 'Ce que rend un acte où le héros suit sa Motivation' },
     contactDeLAllie: { label: 'Contact de l’allié', hint: 'Toucher un allié en combat demande le Test, sans opposition' },

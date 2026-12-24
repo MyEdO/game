@@ -14,8 +14,10 @@ import type { Combatant } from '../engine/types';
 import type { Pt } from './monde/path';
 import { capacitesDuPas, caseOpposee, estDeplacant, type AreteUtilisable, type GesteDeplacant } from './aretes';
 import { mouvementDeLaChute, type RefusFranchissement, metresRetenus, planFranchissement, mouvementDeLEnjambee, mouvementDEscalade } from './fallMove';
-import { type Scene, escaladeDuPas, isWalkable } from './monde/scene';
-import { echelleDe, echelleDuFait } from '../geometry/grid';
+import { type Scene, escaladeDuPas, isWalkable, metresDEscalade } from './monde/scene';
+import { echelleDe, echelleDuFait, estContinue } from '../geometry/grid';
+import { effectiveMovement } from '../engine/encumbrance';
+import { deuxMainsLibres } from '../engine/items';
 import { inBattleId, meneurDeboutDuMonde, estDebout, porteurParId } from './monde/combatants';
 import { garanti } from '../lib/garanti';
 import { activeCombatant, mobileDuTour, refusDuTour } from './combatFlow';
@@ -27,6 +29,9 @@ import {
   echelleDeMarche,
   movementRemaining,
   fuitSonAdversaire,
+  mouvementPourGrimper,
+  refusEnEscalade,
+  refusEnVol,
 } from './mount';
 import { regle } from '../data/schemas/catalogue/catalogue';
 import type { BatchParticipant, CascadeStep, ChuteVolontaire } from './pendings';
@@ -48,7 +53,7 @@ import { arriveeOccupee } from './monde/combatGeometry';
 import { bus, EVT } from './bus';
 import { refuserGeste } from './refusVisible';
 import { hasAutoClimb, hasClimbFullSpeed } from '../engine/traits/dispatch';
-import { planClimb } from './monde/climbMove';
+import { avancerLEscalade, planClimb, testDEscalade } from './monde/climbMove';
 import { gesteDuPortail, poserLeGroupe, type GesteDuPortail } from './marcheDuGroupe';
 import { evDuGeste, prolonger } from './combatLog';
 import { testDeRegle } from '../engine/reglesChiffrees';
@@ -79,9 +84,10 @@ export function gesteDeLArete(s: Jeu, a: AreteUtilisable): GesteDeDenivele | Ges
 export const aretesOffertes = (aretes: readonly AreteUtilisable[], ouverts: boolean): AreteUtilisable[] =>
   ouverts ? [...aretes] : aretes.filter((a) => !estDeplacant(a.capacite));
 
-export type VerdictGeste = { mobile: Combatant; case: Pt } | { refus: RaisonDuRefus };
-/** Geste accordé : le mobile, sa case, et le monde où il se joue — `battle` nul hors combat. */
-export type GesteOuvert = { mobile: Combatant; case: Pt; scene: Scene; battle: BattleState | null };
+export type VerdictGeste = { mobile: Combatant; case: Pt; parLaPrise?: true } | { refus: RaisonDuRefus };
+/** Geste accordé : le mobile, sa case, et le monde où il se joue — `battle` nul hors combat ; `parLaPrise`, son Mouvement
+ *  épuisé ne lui laisse que l'escalade (`refusDuGeste`). */
+export type GesteOuvert = { mobile: Combatant; case: Pt; scene: Scene; battle: BattleState | null; parLaPrise?: true };
 
 /** Le motif d'un plan de franchissement refusé (`fallMove.ts:RefusFranchissement`). */
 const REFUS_FRANCHISSEMENT = {
@@ -100,9 +106,12 @@ export function porteurDExploration(s: Jeu): VerdictGeste {
   return { mobile: meneur, case: s.partyPos };
 }
 
-/** Combat : le préfixe de tout déplacement (`mobileDuTour`), ses refus nommés. */
+/** Combat : le préfixe de tout déplacement (`mobileDuTour`), ses refus nommés ; le Mouvement épuisé laisse grimper de l'Action,
+ *  ou du Mouvement d'une escalade entamée. LDB 15 l.55-57 ; CRB 032 l.13-15 */
 function porteurDeCombat(s: Jeu & Partial<CatalogueDeLaPartie>, battle: BattleState): VerdictGeste {
   const tour = mobileDuTour(s, battle);
+  if ('refus' in tour && tour.refus === 'mouvementEpuise' && tour.mobile?.pos && (!battle.acted || (tour.mobile.escalade && mouvementPourGrimper(battle, tour.mobile, echelleDe(s.scene), catalogueDu(s)) > 0)))
+    return { mobile: tour.mobile, case: tour.mobile.pos, parLaPrise: true };
   return 'refus' in tour ? { refus: refusDuTour(tour) } : tour;
 }
 
@@ -116,7 +125,16 @@ export function gesteDArete(s: Jeu & Partial<CatalogueDeLaPartie>): GesteOuvert 
   if ('refus' in v) return v;
   // LDB 14 l.179 ; CRB 032 l.53 ; #2205
   if (isRider(v.mobile) || isMount(v.mobile)) return { refus: { motif: 'piedATerreRequis', action: { id: 'pied-a-terre' } } };
-  return { ...v, scene, battle };
+  const enLAir = refusEnVol(v.mobile);
+  return enLAir ? { refus: enLAir } : { ...v, scene, battle };
+}
+
+/** Ce qui refuse à ce mobile le geste `geste` vers `vers` : son escalade entamée n'admet qu'elle, un Mouvement épuisé que
+ *  l'escalade. LDB 15 l.55-57 ; CRB 032 l.13-15 */
+export function refusDuGeste({ mobile, parLaPrise }: Pick<GesteOuvert, 'mobile' | 'parLaPrise'>, vers: Pt, geste: GesteDeplacant): RaisonDuRefus | null {
+  const { escalade } = mobile;
+  if (escalade && (geste !== 'escalade' || escalade.vers.x !== vers.x || escalade.vers.y !== vers.y)) return refusEnEscalade(mobile);
+  return parLaPrise && geste !== 'escalade' ? { motif: 'mouvementEpuise', qui: nomDe(mobile) } : null;
 }
 
 /** Le Test de chute tenté consomme l'Action (LDB 13 l.86-88) : refusé quand elle est déjà prise. `tombantId` = le
@@ -282,48 +300,65 @@ function soldeDeLAction(set: Set, battle: BattleState, mobile: Combatant, action
 /** Le corps de chaque geste déplaçant, le geste accordé (`gesteDArete`), depuis la case du mobile. */
 type CorpsDuFranchissement = (get: Get, set: Set, verdict: GesteOuvert, from: Pt, to: Pt) => void;
 
+/** L'escalade de l'arête entre `from` et `vers`, ou le `retour` à `from` de celle que le mobile a entamée. En combat, une
+ *  échelle se gravit de son Mouvement à demi-vitesse, puis, le Mouvement épuisé, d'un Test qui prend l'Action ; une paroi,
+ *  des deux mains, d'un Test qui prend l'Action. LDB 15 l.53-57 ; CRB 032 l.13-17 */
+function grimper(get: Get, set: Set, verdict: GesteOuvert, from: Pt, vers: Pt, retour?: true): void {
+  const { mobile: mover, scene, battle } = verdict;
+  const cat = get().catalogue;
+  // L'arrivée se relit au pas (`escaladeDuPas`), comme la chute la relit à son plan (`planFranchissement`).
+  const pas = escaladeDuPas(scene, from, vers, cat);
+  if (!pas) throw new Error('franchirLArete : l’arête d’escalade ne porte pas de grimpe');
+  const to = pas.arrivee;
+  // Grimpeur (LDB 15 l.57) : porté par le mobile du geste (`gesteDArete`). Grimpant
+  // (LDB 85 l.160-162, créature, combat seulement) : `autoClimb` dispense de tout Test — et de la garde
+  // `requiresGrimpeur`, réservée au Talent joueur (`planClimb` arbitre `autoSucceed`, réf ci-dessous).
+  const hasGrimpeur = effectiveTalents(mover, cat).some((tl) => tl.talentId === 'grimpeur' && tl.times > 0);
+  const autoClimb = !!battle && hasAutoClimb(mover.traits, cat);
+  const enCombat = battle ? {
+    fallerId: mover.id, appuiAdmissible: (appui: Pt) => !arriveeOccupee(scene, battle, mover, appui, cat),
+    grimpeur: { movement: effectiveMovement(mover, cat), metres: mover.escalade?.metres ?? 0, ...(retour ? { retour } : {}) },
+  } : {};
+  const plan = planClimb(scene, from, to, hasGrimpeur, { ...enCombat, autoSucceed: autoClimb }, cat);
+  if (!plan) throw new Error('franchirLArete : l’arête d’escalade ne porte pas de grimpe');
+  if (plan.kind === 'impossible') return void refuserGeste(get, set, { motif: 'paroiTropDifficile', qui: nomDe(mover) });
+  if (!isWalkable(scene, to.x, to.y, to.z ?? 0)) return void refuserGeste(get, set, { motif: 'sommetInaccessible', qui: nomDe(mover) });
+  if (!battle) {
+    if (plan.kind === 'free') return void poserLeGroupe(get, set, to);
+    const { flow } = plan;
+    return void openSkillTest(get, set, flow.test, condCtx(get), flow.reussite, flow.echec, { escalade: plan.escalade });
+  }
+  if (!retour && arriveeOccupee(scene, battle, mover, to, cat)) return void refuserGeste(get, set, { motif: 'arriveeOccupee', qui: nomDe(mover) });
+  const echelle = echelleDe(scene), marche = echelleDeMarche(battle, { ...mover, escalade: undefined }, echelle, cat);
+  const hauteur = metresDEscalade(scene, from, to), deja = mover.escalade?.metres ?? 0, reste = retour ? deja : hauteur - deja;
+  const fuit = !retour && fuitSonAdversaire(battle, mover, to, echelle);
+  const libre = mouvementPourGrimper(battle, mover, echelle, cat, fuit);
+  if (plan.kind === 'free') {
+    // LDB 85 l.162 ; LDB 15 l.55 ; CRB 032 l.13
+    const cout = hasClimbFullSpeed(mover.traits, cat) ? 1 : mouvementDEscalade(scene, from, retour ? from : to, marche, reste);
+    if (plan.auto && libre < cout) return void refuserGeste(get, set, { motif: 'mouvementInsuffisant', qui: nomDe(mover), cout, ...echelleDuFait(scene), geste: 'grimper' });
+    if (libre > 0) {
+      const depense = Math.min(libre, cout);
+      const gagne = libre >= cout ? reste : Math.min(reste, libre * (estContinue(marche) ? marche.metresParUnite : marche) / 2);
+      const depenses = depenserLeMouvement(battle, mover, depense, cat, fuit);
+      const atteint = deja + (retour ? -gagne : gagne);
+      avancerLEscalade(mover, scene, { vers: to, hauteur }, atteint, cat);
+      const geste = plan.auto ? { verbe: 'franchir' as const, passage: 'escalade' as const } : mover.escalade ? { verbe: 'grimper' as const, metres: atteint, sur: hauteur } : null;
+      const log = geste ? prolonger(get(), battle.log, [evDuGeste('deplacement', { id: mover.id, nom: nomDe(mover) }, geste)]) : battle.log;
+      set({ battle: { ...battle, ...depenses, moveSnapshot: null, log, action: null, reachable: new Map(), preview: null } });
+      return void bus.emit(EVT.SCENE_DIRTY);
+    }
+  } else if (!deuxMainsLibres(mover, cat)) return void refuserGeste(get, set, { motif: 'mainsPrises', qui: nomDe(mover) });
+  if (battle.acted) return void refuserGeste(get, set, { motif: 'testSansAction', qui: nomDe(mover), test: 'escalade' });
+  const { flow, escalade } = plan.kind === 'test' ? plan : testDEscalade(scene, from, to, 'vite', enCombat, cat);
+  gacherLaVisee(battle, activeCombatant(battle), 'action', cat);
+  set({ battle: { ...battle, moveSnapshot: null, acted: true, action: null, reachable: new Map(), preview: null } });
+  bus.emit(EVT.SCENE_DIRTY);
+  openSkillTest(get, set, flow.test, combatConditionCtx(mover, {}), flow.reussite, flow.echec, { actorId: mover.id, escalade });
+}
+
 const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchissement>> = {
-  escalade: (get, set, verdict, from, vers) => {
-    const { mobile: mover, scene, battle } = verdict;
-    const cat = get().catalogue;
-    // L'arrivée se relit au pas (`escaladeDuPas`), comme la chute la relit à son plan (`planFranchissement`).
-    const escalade = escaladeDuPas(scene, from, vers, cat);
-    if (!escalade) throw new Error('franchirLArete : l’arête d’escalade ne porte pas de grimpe');
-    const to = escalade.arrivee;
-    // Grimpeur (LDB 15 l.57) : porté par le mobile du geste (`gesteDArete`). Grimpant
-    // (LDB 85 l.160-162, créature, combat seulement) : `autoClimb` dispense de tout Test — et de la garde
-    // `requiresGrimpeur`, réservée au Talent joueur (`planClimb` arbitre `autoSucceed`, réf ci-dessous).
-    const hasGrimpeur = effectiveTalents(mover, cat).some((tl) => tl.talentId === 'grimpeur' && tl.times > 0);
-    const autoClimb = !!battle && hasAutoClimb(mover.traits, cat);
-    const appuiAdmissible = battle ? (appui: Pt) => !arriveeOccupee(scene, battle, mover, appui, get().catalogue) : undefined;
-    const plan = planClimb(scene, from, to, hasGrimpeur, { fallerId: battle ? mover.id : undefined, autoSucceed: autoClimb, appuiAdmissible }, cat);
-    if (!plan) throw new Error('franchirLArete : l’arête d’escalade ne porte pas de grimpe');
-    if (plan.kind === 'impossible') return void refuserGeste(get, set, { motif: 'paroiTropDifficile', qui: nomDe(mover) });
-    if (!isWalkable(scene, to.x, to.y, to.z ?? 0)) return void refuserGeste(get, set, { motif: 'sommetInaccessible', qui: nomDe(mover) });
-    if (battle) {
-      // LDB 85 l.162 · LDB 15 l.55 · CRB 032 l.13
-      const echelle = echelleDe(scene);
-      const cost = hasClimbFullSpeed(mover.traits, cat) ? 1 : mouvementDEscalade(scene, from, to, echelleDeMarche(battle, mover, echelle, cat));
-      const fuit = fuitSonAdversaire(battle, mover, to, echelle);
-      if (movementRemaining(battle, mover, echelle, cat, fuit) < cost) return void refuserGeste(get, set, { motif: 'mouvementInsuffisant', qui: nomDe(mover), cout: cost, ...echelleDuFait(scene), geste: 'grimper' });
-      if (plan.kind === 'test' && battle.acted) return void refuserGeste(get, set, { motif: 'testSansAction', qui: nomDe(mover), test: 'escalade' });
-      if (arriveeOccupee(scene, battle, mover, to, get().catalogue)) return void refuserGeste(get, set, { motif: 'arriveeOccupee', qui: nomDe(mover) });
-      if (plan.kind === 'free') placeCombatant(mover, scene, to);
-      else gacherLaVisee(battle, activeCombatant(battle), 'action', cat);
-      const log = plan.kind === 'free' && plan.auto
-        ? prolonger(get(), battle.log, [evDuGeste('deplacement', { id: mover.id, nom: nomDe(mover) }, { verbe: 'franchir', passage: 'escalade' })])
-        : battle.log;
-      set({ battle: { ...battle, ...depenserLeMouvement(battle, mover, cost, cat, fuit), log, acted: plan.kind === 'test' || battle.acted, action: null, reachable: new Map(), preview: null } });
-      bus.emit(EVT.SCENE_DIRTY);
-    } else if (plan.kind === 'free') {
-      poserLeGroupe(get, set, to);
-    }
-    if (plan.kind === 'test') {
-      const contexte = battle ? combatConditionCtx(mover, {}) : condCtx(get);
-      const { flow, escalade } = plan;
-      openSkillTest(get, set, flow.test, contexte, flow.reussite, flow.echec, { ...(battle ? { actorId: mover.id } : {}), escalade });
-    }
-  },
+  escalade: (get, set, verdict, from, vers) => grimper(get, set, verdict, from, vers),
   /** Chute VOLONTAIRE (LDB 15 l.82) : depuis `from` (case du sauteur) vers `to` (case cardinale plus
    *  basse, `planFranchissement`) — geste JOUEUR seulement (IA hors périmètre : elle ne saute jamais). Ouvre la chaîne
    *  des déclarations au but `'test'` (`suiteDeLaChute`) : le tombant non debout chute pleine, celui qu'aucun humain ne
@@ -388,13 +423,25 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
   },
 };
 
+/** Redescend de l'escalade entamée (`Combatant.escalade`), comme elle se gravit. LDB 15 l.55-57 ; CRB 032 l.13-15 */
+export function redescendreDeLaPrise(get: Get, set: Set): void {
+  const verdict = gesteDArete(get());
+  if ('refus' in verdict) return void refuserGeste(get, set, verdict.refus);
+  const { escalade } = verdict.mobile;
+  if (!escalade) return void refuserGeste(get, set, { motif: 'pasEnEscalade', qui: nomDe(verdict.mobile) });
+  grimper(get, set, verdict, verdict.case, escalade.vers, true);
+}
+
 export function creerActionsDeFranchissement(get: Get, set: Set) {
   return {
     franchirLArete: (vers, geste) => {
       const verdict = gesteDArete(get());
       if ('refus' in verdict) return void refuserGeste(get, set, verdict.refus);
       const de = verdict.case;
-      if (capacitesDuPas(verdict.scene, de, vers, verdict.mobile).includes(geste)) return CORPS_DU_FRANCHISSEMENT[geste](get, set, verdict, de, vers);
+      if (capacitesDuPas(verdict.scene, de, vers, verdict.mobile).includes(geste)) {
+        const refus = refusDuGeste(verdict, vers, geste);
+        return refus ? void refuserGeste(get, set, refus) : CORPS_DU_FRANCHISSEMENT[geste](get, set, verdict, de, vers);
+      }
       const plan = planFranchissement(verdict.scene, de, vers, get().catalogue, verdict.mobile);
       refuserGeste(get, set, { motif: plan.kind === 'none' ? REFUS_FRANCHISSEMENT[plan.raison] : 'franchissementNonOffert' });
     },

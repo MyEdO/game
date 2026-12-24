@@ -278,6 +278,9 @@ function texteDuGeste(acteur: Designe | null, g: GesteJoue): string {
     case 'auContact': return t(`journal.geste.auContact.${g.choix ?? 'aucun'}`, { name, cible: g.cible.nom });
     case 'agirEnDernier': return t('journal.geste.agirEnDernier', { name });
     case 'agirEnPremier': return t(g.rapide ? 'journal.geste.agirEnPremier.rapide' : 'journal.geste.agirEnPremier', { name });
+    case 'grimper': return t('journal.geste.grimper', { name, metres: g.metres, sur: g.sur });
+    case 'voler': return t(`journal.geste.voler.${g.suite}`, { name });
+    case 'tomberDuCiel': return t('journal.geste.tomberDuCiel', { name, metres: g.metres });
     case 'franchir': return t(`journal.geste.franchir.${g.passage}`, { name });
     case 'virerDeBord': return t('journal.geste.virerDeBord', { name, cap: g.cap });
     case 'avancer': return t('journal.geste.avancer', { name, distance: distanceEnMots(g.cases, g.echelle), cap: g.cap });

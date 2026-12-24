@@ -135,7 +135,7 @@ export function resolveWeaponArea(
   if (tz) {
     const indice = tz.indice ?? 1;
     const rangeM = porteeDeTir(objetDuNarratif(campaignNarratif, cat), hit.attacker, weapon, cat); // Portée résolue (BF) + modificateur de munition
-    const band = rangeM != null ? rangeBandId(hit.distanceTiles, rangeM, sceneMetresPerTile(scene), cat, reglesIgnorees(hit.attacker, weapon, cat)) : 'bout-portant';
+    const band = rangeM != null ? rangeBandId(hit.distanceTiles, rangeM, sceneMetresPerTile(scene), cat, reglesIgnorees(hit.attacker, weapon, cat), target ?? undefined) : 'bout-portant';
     if (band === 'bout-portant' && target) {
       // +Indice aux DÉGÂTS sur la cible seule (≠ +Indice Blessures brut). La cible a déjà encaissé `damage` ;
       // on applique le SURCROÎT de Blessures dû à `damage + indice` (woundsFromHit est monotone). Sans primaire

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { JET_DE_TEST } from './tests.testkit';
-import { resolveSurfaceClimb, fallFromTest } from './movement';
+import { metresDeBaseGrimpes, surfaceClimbImpossible, fallFromTest } from './movement';
 import { jetPose, rollTest } from './tests';
 import { getTestPolicy } from './testPolicy';
 import { testDeRegle } from './reglesChiffrees';
@@ -14,23 +14,16 @@ import {
 import { deFixe } from './dice.testkit';
 import { catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
-/** Les règles de Test que lit tout jet (`getTestPolicy`). */
-const cat = catalogueDeTest({ 'reglesOptionnelles.json': REGLES_DES_FLUX });
-
 /** RNG d100 → `roll` (le reste des int() renvoie `roll` aussi ; escalade/chute n'utilisent qu'un d100). */
 const fixed = deFixe;
 
-describe('Escalade (LDB 15 l.53-57)', () => {
-  it('surface à prises : (½M + DR) mètres sur réussite, 0 sur échec', () => {
-    const ok = resolveSurfaceClimb(JET_DE_TEST, 80, 4, fixed(1), undefined, cat); // réussite
-    expect(ok.metres).toBeGreaterThanOrEqual(2); // ½M(=2) + DR
-    const ko = resolveSurfaceClimb(JET_DE_TEST, 20, 4, fixed(99), undefined, cat); // échec
-    expect(ko.metres).toBe(0);
+describe('Escalade (LDB 15 l.55-57 ; CRB 032 l.13-17)', () => {
+  it('avant le DR : le Mouvement entier plus vite sur une échelle, la moitié sur une paroi à prises', () => {
+    expect([metresDeBaseGrimpes('vite', 5), metresDeBaseGrimpes('paroi', 5)]).toEqual([5, 2.5]);
   });
-  it('surface exigeant Grimpeur, sans le Talent → escalade impossible', () => {
-    const r = resolveSurfaceClimb(JET_DE_TEST, 80, 4, fixed(1), { requiresGrimpeur: true, hasGrimpeur: false }, cat);
-    expect(r.impossible).toBe(true);
-    expect(r.metres).toBe(0);
+  it('surface exigeant Grimpeur : impossible sans le Talent, ouverte avec lui', () => {
+    expect([[true, false], [true, true], [false, false]].map(([exige, talent]) => surfaceClimbImpossible(exige, talent)))
+      .toEqual([true, false, false]);
   });
 });
 

@@ -22,7 +22,7 @@ import { corpsEnPlace, occupied, placesEnCercles, tientDebout } from './monde/co
 import { footprintN, footprintTiles, rayonDuCorps } from './monde/footprint';
 import { inBattleId } from './monde/combatants';
 import { sortirDeLOrdre } from './combatFlow';
-import { spawnEnemy, traitsDeLIndividu } from './monde/spawn';
+import { placeCombatant, spawnEnemy, traitsDeLIndividu } from './monde/spawn';
 import { grantTrait } from '../engine/grantedTraits';
 import { resolveFormula, type GameOp } from '../engine/ops';
 import { entreeEnPresence, sourceDuLot, type Applique } from '../engine/faits';
@@ -133,7 +133,7 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
   const placed: Combatant[] = [];
   tiles.forEach((pos, i) => {
     const c = i === 0 ? premier : invoquer(i);
-    c.pos = pos;
+    placeCombatant(c, scene, pos, cat);
     const cercle = summon.cercle && {
       centre: pos, rayonM: valeurSansTirage(summon.cercle.diametre, caster, cat) / 2, sursis: Math.max(1, valeurSansTirage(summon.cercle.sursis, c, cat)),
     };

@@ -125,6 +125,8 @@ export interface VerbesDeLaBarre {
   /** « Asperger d'eau » (MDG 16 l.19, #497) — Action DIRECTE (aucune modale) : cible explicite ou
    *  1ᵉʳ candidat éligible adjacent (patron `servirLePoste`). */
   aspergerDEau: (cibleId?: IdDeCombattant) => void;
+  /** Secourir un allié au contact qui se noie (`secourirLeNoye`). CRB 032 l.49 */
+  secourirUnNoye: (cibleId: IdDeCombattant) => void;
   /** « Sur la défensive » : utilise l'Action pour +20 en défense jusqu'au prochain tour. */
   prendreLaDefensive: () => void;
   /** L'Action de plus que l'actif tient d'un passif (`actionDePlusOfferte`), son Action prise. ADE II 04 l.238 */
@@ -141,6 +143,10 @@ export interface VerbesDeLaBarre {
   seRelever: () => void;
   /** L'actif se met À Terre au bord du passage où il ne tient pas debout. LSS 38 l.15, l.25 */
   seMettreATerre: () => void;
+  /** Finir son Mouvement en l'air, ou se poser. LDB 85 l.433 ; CRB 115 l.108 */
+  basculerLeVol: () => void;
+  /** Redescendre d'une escalade entamée, comme elle se gravit. LDB 15 l.55-57 ; CRB 032 l.13-15 */
+  redescendre: () => void;
   /** Battement `foeId` (`startBattement`) ; absent, l'adversaire se choisit parmi les éligibles (`battementFoes`).
    *  LDB 10 l.103 ; AA 13 l.17 */
   faireUnBattement: (foeId?: IdDeCombattant) => void;

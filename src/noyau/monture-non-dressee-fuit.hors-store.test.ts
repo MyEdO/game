@@ -71,7 +71,7 @@ function poser(cote: Combatant['kind'], liens: (cs: Record<string, Combatant>) =
     E: corps('E', adverse, 12, { size: 'moyenne' }),
     E2: corps('E2', adverse, 8, { size: 'moyenne' }),
   };
-  mountUp(cs.H, cs.M, []);
+  mountUp(null, cs.H, cs.M, []);
   liens(cs);
   ouvrirLaBataille(Object.values(cs), ['E', 'M', 'H', 'E2'], cat);
 }

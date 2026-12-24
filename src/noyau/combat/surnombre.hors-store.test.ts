@@ -72,7 +72,7 @@ describe('le cavalier subit le Surnombre par le lien de sa seule monture, omis u
     const monture = heros('M', { bodyShape: 'quadrupede', size: tailleDeLaMonture });
     const e1 = ennemi('E1');
     const e2 = ennemi('E2');
-    mountUp(cavalier, monture, []);
+    mountUp(null, cavalier, monture, []);
     engage(monture, e1);
     engage(monture, e2);
     return { cavalier, monture, combattants: [cavalier, monture, e1, e2] };

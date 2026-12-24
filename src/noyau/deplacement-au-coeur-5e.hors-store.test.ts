@@ -82,7 +82,7 @@ function courir({ banc }: Champ, x: number): number | null {
 function enSelle(coeur: Coeur, over: object = {}, monture: object = {}): Champ {
   const h = C('heros', 'h', 5, over);
   const cheval = C('heros', 'cheval', 5, { movement: 8, mountable: true, ...monture });
-  mountUp(h, cheval, []);
+  mountUp(null, h, cheval, []);
   return champ(coeur, [h, cheval, C('ennemi', 'e', 58)]);
 }
 
@@ -291,14 +291,14 @@ describe('L’escalade à la moitié de la Marche (LDB 15 l.55 ; CRB 032 l.13)',
     return c;
   };
 
-  it('M4 gravit 4 m de tout son Mouvement aux deux cœurs, et pas 5 m', () => {
+  it('M4 gravit 4 m de tout son Mouvement aux deux cœurs, et tient sa prise à 4 m d’une échelle de 5', () => {
     for (const coeur of COEURS) {
       const c = grimper(coeur, 4);
       expect(c.ici('h').pos, coeur).toMatchObject({ x: 2, y: 0 });
       expect(movementRemaining(c.b(), c.ici('h'), 2, c.cat), coeur).toBe(0);
       const trop = grimper(coeur, 5);
-      expect(trop.ici('h').pos, coeur).toMatchObject({ x: 2, y: 1 });
-      expect(trop.banc.getState().refus?.raison, coeur).toMatchObject({ motif: 'mouvementInsuffisant', geste: 'grimper' });
+      expect(trop.ici('h'), coeur).toMatchObject({ pos: { x: 2, y: 1 }, escalade: { vers: { x: 2, y: 0 }, metres: 4 } });
+      expect(movementRemaining(trop.b(), { ...trop.ici('h'), escalade: undefined }, 2, trop.cat), coeur).toBe(0);
     }
   });
 });
@@ -328,7 +328,7 @@ describe('L’IA au 5e (CRB 035 l.41)', () => {
   function approche(coeur: Coeur, monte: boolean, over: object = {}) {
     const e = C('ennemi', 'e', 5, over);
     const cheval = C('ennemi', 'cheval', monte ? 5 : 1, { movement: 4, mountable: true });
-    if (monte) mountUp(e, cheval, []);
+    if (monte) mountUp(null, e, cheval, []);
     const c = champ(coeur, [e, cheval, C('heros', 'h', 18, { aiControlled: true })]);
     runEnemyAI(c.banc.getState as never, c.banc.setState as never, 'e');
     c.banc.jusquA((s) => s.battle!.turn !== 0);

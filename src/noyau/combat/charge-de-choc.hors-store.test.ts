@@ -74,7 +74,7 @@ describe.each(COEURS)('La Charge de la Cavalerie de choc, au cœur %s', (coeur, 
         reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
       } as never,
     });
-    mountUp(vif(cavalier.id), vif('monture'), [], cat);
+    mountUp(null, vif(cavalier.id), vif('monture'), [], cat);
     deplacements = [];
     return cavalier.id;
   }

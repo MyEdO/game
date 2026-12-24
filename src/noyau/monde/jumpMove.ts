@@ -4,7 +4,10 @@ import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import { flowFromEffects } from './flow';
 import { EMPTY_FLOW, testFlow } from '../../engine/flowCore';
 import { atterrissagesDeSaut, footFits, pointDeCase, type Pt } from './path';
-import { difficulteDuSaut, drDuSaut, porteesDuSaut } from '../../engine/movement';
+import { difficulteDuSaut, drDuSaut, porteesDuSaut, rattrapageDuSaut } from '../../engine/movement';
+import { peutTenter, skillBaseValue } from '../../engine/skills';
+import type { Combatant } from '../../engine/types';
+import { maxBy } from '../../engine/pick';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { combatStakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { chebyshev } from '../../engine/grid';
@@ -23,6 +26,12 @@ export interface SauteurDuCombat {
   foot: number;
   tombants: readonly string[];
   appuiAdmissible: (appui: Pt) => boolean;
+}
+
+/** Le compagnon le plus sûr pour rattraper le sauteur, parmi `aPortee`. CRB 032 l.21 */
+export function rattrapeurDuSaut(aPortee: readonly Combatant[], cat: Catalogue): string | undefined {
+  const test = rattrapageDuSaut(cat);
+  return test && maxBy(aPortee.filter((c) => peutTenter(c, test, cat)), (c) => skillBaseValue(c, test, cat))?.item.id;
 }
 
 /** Où tombe qui manque son saut `takeoff`→`landing` : sous la première case du gouffre (`surfaceDAtterrissage`), l'empreinte
@@ -51,9 +60,10 @@ function receptionDuSaut(scene: Scene, takeoff: Pt, landing: Pt, sauteur: Sauteu
  *  - au-delà → l'Effet `test` existant (Test de la fiche `saut`, au DR que demande la distance, `drDuSaut`) dont l'ÉCHEC
  *    déclenche `fall` sur la réception du gouffre (`receptionDuSaut`) ; sans surface → refus `aucune-surface`.
  * `runUpCases` = élan en ligne droite avant décollage, mesuré en mètres à l'échelle de la scène et comparé à `M` mètres :
- * Test `avec-elan` ou `sans-elan` de la fiche `saut`. `sauteur` absent : le groupe. LDB 15 l.76 ; CRB 032 l.21-23, l.39
+ * Test `avec-elan` ou `sans-elan` de la fiche `saut`. `sauteur` absent : le groupe. `rattrapeur` : qui le retient sur un
+ * échec à 0 DR (`rattrapageDuSaut`). LDB 15 l.76 ; CRB 032 l.21-23, l.39
  */
-export function planJump(scene: Scene, takeoff: Pt, landing: Pt, movement: number, runUpCases: number, cat: Catalogue, sauteur?: SauteurDuCombat): JumpPlan {
+export function planJump(scene: Scene, takeoff: Pt, landing: Pt, movement: number, runUpCases: number, cat: Catalogue, sauteur?: SauteurDuCombat, rattrapeur?: string): JumpPlan {
   const dist = chebyshev(landing, takeoff);
   if (dist <= porteesDuSaut(movement, echelleDe(scene), cat).libre) return { kind: 'free' };
   const sol = receptionDuSaut(scene, takeoff, landing, sauteur, cat);
@@ -68,7 +78,12 @@ export function planJump(scene: Scene, takeoff: Pt, landing: Pt, movement: numbe
   // La réussite ne fait rien (on a déjà franchi, optimiste) ; l'échec déclenche `fall` dans le gouffre.
   const stake = combatStakeRef('saut-test', { values: { metres } }, cat);
   const jete = { ...test, difficulty: difficulteDuSaut(test.difficulty, movement, cat), ...(requireSL ? { requireSL } : {}), stake };
-  return { kind: 'test', flow: testFlow<Effect>(jete, EMPTY_FLOW, flowFromEffects(chutes)) as Extract<Flow, { kind: 'test' }> };
+  const chute = flowFromEffects(chutes), rattrapage = rattrapeur ? rattrapageDuSaut(cat) : undefined;
+  const echec: Flow = rattrapage ? {
+    kind: 'si', condition: { kind: 'slThreshold', op: '>=', value: 0 },
+    alors: testFlow<Effect>({ ...rattrapage, testeur: rattrapeur, stake: combatStakeRef('saut-rattrapage', { values: { metres } }, cat) }, EMPTY_FLOW, chute), sinon: chute,
+  } : chute;
+  return { kind: 'test', flow: testFlow<Effect>(jete, EMPTY_FLOW, echec) as Extract<Flow, { kind: 'test' }> };
 }
 
 /** Un saut de la scène : de la case `de` à la case `arrivee`, en `cases`. */

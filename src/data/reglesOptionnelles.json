@@ -2850,5 +2850,19 @@
     "default": true,
     "hint": "Entre deux aventures, dans un lieu que tiennent les Royaumes nains, le groupe tire après les Événements l’humeur des Nains, que ses Rancunes réglées ou perdues améliorent ou gâtent. Désactivée : aucun tirage.",
     "maison": "LSS 48 l.39 laisse au MJ de tirer la table ou d’en choisir le résultat. Le tirage est une adaptation."
+  },
+  {
+    "id": "vol-hauteur-de-chute",
+    "type": "reglesOptionnelles",
+    "label": "Vol interrompu : hauteur de la chute",
+    "ref": "LDB 85 l.435 ; CRB 115 l.110",
+    "maison": "Le livre laisse au MJ la hauteur dont tombe la créature qui commence son tour en vol et ne peut plus voler. Ce réglage la fixe, en mètres.",
+    "group": "Combat",
+    "kind": "param",
+    "default": 4,
+    "min": 1,
+    "max": 30,
+    "step": 1,
+    "hint": "Hauteur en mètres dont tombe une créature en vol qui ne peut plus voler au début de son tour (LDB 85 l.435 ; CRB 115 l.110)."
   }
 ]

@@ -111,6 +111,7 @@ describe('franchirLArete, escalade — combat', () => {
     banc.setState({ battle: null });
   });
 
+  /** Le héros, les deux mains vides (LDB 15 l.57), son tour neuf sur `sc`. */
   function setup(climb: WallClimb, atPos = foot, sc = cliffScene(climb)) {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
     hero.characteristics.force = 40;
@@ -124,6 +125,8 @@ describe('franchirLArete, escalade — combat', () => {
     const H = b.combatants.find((c) => c.kind === 'heros')!;
     b.combatants.filter((c) => c.kind === 'ennemi').forEach((e) => (e.dead = true));
     H.engagedWith = [];
+    H.loadouts = [];
+    H.weapons = [];
     placeCombatant(H, sc, atPos);
     banc.setState({ scene: sc });
     donnerUnTourNeuf(banc, H.id, { movedPreAction: false, reachable: new Map(), preview: null });
@@ -144,8 +147,7 @@ describe('franchirLArete, escalade — combat', () => {
     banc.getState().franchirLArete(top, 'escalade');
     const b = banc.getState().battle!;
     expect(b.combatants.find((c) => c.id === H.id)!.pos).toMatchObject(foot);
-    expect(b.acted).toBe(true);
-    expect(b.movementUsed).toBeGreaterThan(0);
+    expect(b).toMatchObject({ acted: true, movementUsed: 0 }); // LDB 15 l.57
     resoudreLeTest(28, 2, true);
     expect(banc.getState().battle!.combatants.find((c) => c.id === H.id)!.pos).toMatchObject(top);
   });
@@ -227,7 +229,7 @@ describe('franchirLArete, escalade — combat', () => {
 
     banc.getState().franchirLArete(arrivee, 'escalade');
     const pc = banc.getState().pendingCascade;
-    expect(pc?.participants[pc.cursor]?.stake).toMatchObject({ key: { kind: 'escalade-test-sans-chute' } });
+    expect(pc?.participants[pc.cursor]?.stake).toMatchObject({ key: { kind: 'escalade-combat-sans-chute' } });
     resoudreLeTest(84, -4);
     expect(H.pos).toMatchObject(depart);
     expect(allie.pos && memeCase(allie.pos, { ...foot, z: 0 })).toBe(true);

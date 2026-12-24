@@ -1777,6 +1777,12 @@ export function deuxMainsUtilisables(c: Combatant, cat: Catalogue = catalogueDuP
   return casesDeMain(c, cat).main && !partieDuBrasInutilisable(c, 'secondaire') && !cannotWieldTwoHanded(c, cat);
 }
 
+/** Les deux mains de `c` sont utilisables et ne tiennent rien. LDB 15 l.57 ; CRB 032 l.15 */
+export function deuxMainsLibres(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
+  const lo = activeLoadout(c);
+  return deuxMainsUtilisables(c, cat) && !lo?.main && !lo?.secondaire && !tientUneArme(c.weapons);
+}
+
 /** Armes que le set `lo` donne à son porteur `c`, actif ou non : main d'abord, puis secondaire. PUR. LDB 18 l.263 */
 export function armesDuSet(c: Combatant, lo: WeaponLoadout, cat: Catalogue = catalogueDuProcessus()): Weapon[] {
   const armesDeFiche = armesDeFicheDe(c);

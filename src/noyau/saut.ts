@@ -13,11 +13,11 @@ import { echelleDe } from '../geometry/grid';
 import type { BattleState } from './etat';
 import { arriveeOccupee, moveEnv } from './monde/combatGeometry';
 import { corpsDuCouple } from './monde/combatants';
-import { footprintN, footprintTiles } from './monde/footprint';
-import { planJump, type JumpPlan } from './monde/jumpMove';
+import { auContact, footprintN, footprintTiles } from './monde/footprint';
+import { planJump, rattrapeurDuSaut, type JumpPlan } from './monde/jumpMove';
 import { atterrissagesDeSaut, type Pt } from './monde/path';
 import type { Scene } from './monde/scene';
-import { casesParcourues, fuitSonAdversaire, mountOf, movementRemaining, refusDuMouvement } from './mount';
+import { casesParcourues, fuitSonAdversaire, mountOf, movementRemaining, refusDuMouvement, refusEnEscalade, refusEnVol } from './mount';
 import { coutDeLAction, refusActionIndisponible, refusCoque, refusDeLaMontureEmportee, refusEngage, refusPriereImposee, refusRampe } from './refusDuTour';
 
 /** Un saut de l'actif : sa case d'arrivée, les cases qu'il dépense, son plan (`planJump`), ce que son Test prend au Tour,
@@ -53,7 +53,9 @@ export function sautsDuTour(scene: Scene | null, battle: BattleState, c: Combata
   const sauteur = { foot, tombants: corpsDuCouple(battle, c).map((k) => k.id), appuiAdmissible };
   const def = entreeDe('actions', 'saut', cat);
   return atterrissagesDeSaut(scene, c.pos, { ...moveEnv(scene, battle, corps, cat), blocked: new Set(), jump }, cat).flatMap((arrivee): SautDuTour[] => {
-    const plan = planJump(scene, c.pos!, arrivee, mouvement, elanDuSaut(battle, c, arrivee), cat, sauteur);
+    // Le Test d'un rattrapage se joue parmi les héros (`FlowTest.testeur`).
+    const aPortee = c.kind === 'heros' ? battle.combatants.filter((x) => x.kind === 'heros' && x.pos && !sauteur.tombants.includes(x.id) && [arrivee, c.pos!].some((p) => auContact(scene, { ...x, pos: x.pos! }, { ...corps, pos: p }, cat))) : [];
+    const plan = planJump(scene, c.pos!, arrivee, mouvement, elanDuSaut(battle, c, arrivee), cat, sauteur, rattrapeurDuSaut(aPortee, cat));
     if (plan.kind === 'none') return [];
     const cases = chebyshev(arrivee, c.pos!);
     const prendLAction = plan.kind === 'test' && !!def && coutDeLAction(def, c) === 'action';
@@ -75,7 +77,7 @@ function refusDuTestDeSaut(battle: BattleState, c: Combatant, cat: Catalogue): R
  *  du plus court de ses sauts quand tous sont refusés. LDB 15 l.45, l.76 ; LDB 16 l.35 */
 export function refusDeSaut(scene: Scene | null, battle: BattleState, c: Combatant, cat: Catalogue): RaisonDuRefus | null {
   const mouvement = refusDuMouvement(battle, c, echelleDe(scene), cat);
-  const retenu = refusCoque(c) ?? refusEngage(battle.combatants, c) ?? refusRampe(c, cat) ?? refusDeLaMontureEmportee(battle, c, cat) ?? (mouvement && { motif: mouvement, qui: nomDe(c) });
+  const retenu = refusEnVol(c) ?? refusEnEscalade(c) ?? refusCoque(c) ?? refusEngage(battle.combatants, c) ?? refusRampe(c, cat) ?? refusDeLaMontureEmportee(battle, c, cat) ?? (mouvement && { motif: mouvement, qui: nomDe(c) });
   if (retenu) return retenu;
   const sauts = sautsDuTour(scene, battle, c, cat);
   if (!sauts.length) return { motif: 'aucunGouffre' };

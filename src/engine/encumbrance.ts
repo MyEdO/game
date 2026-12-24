@@ -51,7 +51,7 @@ function partSousLesEtats(c: Combatant, allure: 'marche' | 'vol', cat: Catalogue
 
 /** Vol (Indice) de `c` en MÈTRES sous ses États (`partSousLesEtats`) et son Encombrement ; `null` quand il
  *  ne peut pas voler maintenant. SOURCE UNIQUE du Vol, lue sur la géométrie porteuse par le geste (`mountMovement`,
- *  `moveReachFor`) et par la décision de l'IA (`buildAiInput`). LDB 85 l.431-439 ; LDB 61 l.35-40 */
+ *  `traverseeDe`) et par la décision de l'IA (`buildAiInput`). LDB 85 l.431-439 ; LDB 61 l.35-40 */
 export function mouvementDeVol(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number | null {
   const metres = flyMeters(c.traits, cat);
   const part = partSousLesEtats(c, 'vol', cat);

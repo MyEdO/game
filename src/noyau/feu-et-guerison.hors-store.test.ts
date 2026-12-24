@@ -30,12 +30,14 @@ import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { emptyScene } from './monde/scene';
 
 const trait = (id: string, champs: object) => ({ id, type: 'traits', label: id, source: sourceDuCoeur('4e'), ...champs });
-const FAROUCHE = trait('farouche-de-test', { effects: [{ trigger: 'onWoundLoss', on: 'soi', flow: {
+const FAROUCHE_EFFET = { trigger: 'onWoundLoss', on: 'soi', flow: {
   kind: 'si', condition: { kind: 'any', of: [{ kind: 'typeDesDegats', is: { id: 'feu' } }, { kind: 'typeDesDegats', is: { id: 'magie-flamboyante' } }] },
   alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'brise' } }] } },
-} }] });
+} };
+const FAROUCHE = trait('farouche-de-test', { effects: [FAROUCHE_EFFET] });
+const TOUCHE_PAR_LE_FEU = trait('touche-par-le-feu-de-test', { effects: [{ ...FAROUCHE_EFFET, trigger: 'onHitTaken' }] });
 const ASSOIFFE = trait('assoiffe-de-test', { capabilities: { seuleGuerison: { maneuver: { id: 'morsure' }, saufDe: ['repousse-de-test'] } } });
-const TRAITS = [FAROUCHE, ASSOIFFE, trait('repousse-de-test', {})];
+const TRAITS = [FAROUCHE, TOUCHE_PAR_LE_FEU, ASSOIFFE, trait('repousse-de-test', {})];
 
 const TRAIT_DE_FEU = { ...garanti((BIBLIOTHEQUE['spells.json'] as { id: string }[]).find((s) => s.id === 'carreau'), 'carreau', 'Sort'), id: 'trait-de-feu', label: 'Trait de feu', domainId: { id: 'feu' } };
 
@@ -77,6 +79,12 @@ describe.each(['4e', '5e'] as const)('au cœur %s', (coeur) => {
     const { banc, cible, attaquant, cat, lu } = duel('farouche-de-test');
     applyAttackResult(banc.getState, banc.setState, attaquant, cible, lame(true), { ...coup(0), damage: 1 });
     expect([blessuresDeFeu(lu()), stacks(lu(), 'brise', cat)]).toEqual([0, 0]);
+  });
+
+  it.each([[true, 1], [false, 0]] as const)('un coup (de feu : %s) sans Blessure brise %i fois qui craint d’être touché', (deFeu, brise) => {
+    const { banc, cible, attaquant, cat, lu } = duel('touche-par-le-feu-de-test');
+    applyAttackResult(banc.getState, banc.setState, attaquant, cible, lame(deFeu), { ...coup(0), damage: 1 });
+    expect([blessuresDeFeu(lu()), stacks(lu(), 'brise', cat)]).toEqual([0, brise]);
   });
 
   it.each([['trait-de-feu', true], ['carreau', false]] as const)('le Projectile magique %s (de feu : %s)', (id, deFeu) => {

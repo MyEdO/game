@@ -3,13 +3,14 @@
  * Fonctions PURES de l'état lu (engine + path/footprint/zones/scene) ;
  * les gestes qui écrivent la bataille vivent dans `combatPlacement.ts`.
  */
+import { eauxOuvertes, saitNager } from '../../engine/nage';
 import { campOf } from '../../engine/relations';
 import type { BattleState } from '../etat';
 import type { Combatant, EffectSource } from '../../engine/types';
 import { DIR8_DELTA, secteurDe, type Dir8 } from '../../geometry/dir8';
 import { croisement } from '../../geometry/contour';
 import { Scene, isWalkable, rectJouable } from './scene';
-import { Pt, MoveEnv, tileKey, tileFromKey, pointDeCase, climbTraverseFor, walkComponentsFrom, walkComponentAt } from './path';
+import { Pt, MoveEnv, tileKey, tileFromKey, pointDeCase, traverseeDe, walkComponentsFrom, walkComponentAt } from './path';
 import {
   auContact,
   debordDuCorps,
@@ -152,15 +153,17 @@ export function campAuContact(scene: Scene | null, battle: BattleState, active: 
  * autre créature » ne peut plus être oublié par un appelant. `jump` n'y est pas : le saut est un geste à part
  * (`sautsDuTour`, `noyau/saut.ts`).
  * Au déplacement libre s'y ajoutent les corps des autres (`corpsEnPlace`), son couple excepté, son rayon, et les
- * barrières, dont le disque arrête son centre.
+ * barrières, dont le disque arrête son centre. `enElan` : le geste est une Charge ou une Course (`traverseeDe`).
  */
-export function moveEnv(scene: Scene | null, battle: BattleState, mover: Combatant, cat: Catalogue): MoveEnv {
+export function moveEnv(scene: Scene | null, battle: BattleState, mover: Combatant, cat: Catalogue, enElan = false): MoveEnv {
   // `swim` : terrains d'élection du mover (op `offTerrainMod` — `eau` pour Aquatique/Amphibie/Créature
   // marine) qu'il traverse bien que `walkable:false`. Omis si aucun (le sol byte-identique à l'ancien env).
-  const swim = requiredTerrains(mover);
+  const elus = requiredTerrains(mover, cat);
+  // Qui sait nager entre dans l'eau, qui y est en sort. LDB 09 l.374 ; CRB 032 l.47
+  const nage = saitNager(mover, cat) || mover.dansLEau ? eauxOuvertes(elus, cat) : undefined;
+  const swim = [...elus, ...(nage?.terrains ?? [])];
   const terrainsFermes = terrainsFermesA(mover, cat);
-  // `traverse` : Grimpant (LDB 85 l.160-162) — omis si aucune capacité (byte-identique à l'ancien env).
-  const traverse = climbTraverseFor(mover.traits);
+  const traverse = traverseeDe(mover, enElan, cat);
   const corpsDe = (libre: Scene, retenu: (c: Combatant) => boolean) =>
     corpsEnPlace(libre, battle.combatants, (c) => c.id !== mover.riderId && c.id !== mover.mountId && retenu(c), cat);
   const barrieres = (rayonM: number) => barrierTilesFor(battle.zones, mover, cat).flatMap((t): CorpsEnPlace[] =>
@@ -174,6 +177,7 @@ export function moveEnv(scene: Scene | null, battle: BattleState, mover: Combata
       corpsEcartes: corpsDe(scene, (c) => c.id !== mover.id && !barreA(mover, cat)(c) && !traverseSansArret(mover, cat)(c)), rayonM,
     } : {}),
     ...(swim.length ? { swim: new Set(swim) } : {}),
+    ...(nage ? { nage } : {}),
     ...(traverse ? { traverse } : {}),
   };
 }

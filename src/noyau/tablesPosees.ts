@@ -85,6 +85,7 @@ import type * as travelFlow from './travelFlow';
 import type * as journeeEnSelle from './journeeEnSelle';
 import type * as travelPostes from './travelPostes';
 import type * as rencontresDeVoyage from './rencontresDeVoyage';
+import type * as nage from './nage';
 import type * as chargeDeChoc from './combat/chargeDeChoc';
 import type * as contactDuSort from './contactDuSort';
 import type * as creationEnCours from './creation/creationEnCours';
@@ -173,6 +174,7 @@ export type GenreDEtape =
   | (typeof rencontresDeVoyage.GENRES_D_ETAPE)[number]
   | (typeof creationEnCours.GENRES_D_ETAPE)[number]
   | (typeof chargeDeChoc.GENRES_D_ETAPE)[number]
+  | (typeof nage.GENRES_D_ETAPE)[number]
   | (typeof contactDuSort.GENRES_D_ETAPE)[number]
   | (typeof gesteDArete.GENRES_D_ETAPE)[number]
   | (typeof partyFlow.GENRES_D_ETAPE)[number]

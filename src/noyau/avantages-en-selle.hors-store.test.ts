@@ -57,7 +57,7 @@ describe.each(COEURS)('L’Avantage en selle, au cœur %s (AA 09 l.56-59)', (coe
       } as never,
     });
     [cavalier, monture, ennemi] = banc.getState().battle!.combatants;
-    if (enSelle) mountUp(cavalier, monture, [], cat);
+    if (enSelle) mountUp(null, cavalier, monture, [], cat);
   }
   const subit = (cible: Combatant) => applyAttackResult(banc.getState, banc.setState, ennemi, cible, EPEE, {
     hit: true, attackerRoll: 21, netSL: 2, critical: false, advantageTo: 'attaquant', defenderDefeated: false, woundsLost: 2, damage: 2 + bonus(effectiveChar(cible, 'endurance', cat)), location: 'corps',
@@ -83,7 +83,7 @@ describe.each(COEURS)('L’Avantage en selle, au cœur %s (AA 09 l.56-59)', (coe
       selle({ guerre: false, enSelle: false });
       gagnerLElan(monture, 1, 'contenu', cat);
       expect(elanDe(monture)).toBe(1);
-      mountUp(cavalier, monture, [], cat);
+      mountUp(null, cavalier, monture, [], cat);
       expect(elanDe(monture)).toBe(0);
       dismount(banc.getState().battle!, banc.getState().scene as never, cavalier, []);
       gagnerLElan(monture, 1, 'contenu', cat);
@@ -144,7 +144,7 @@ describe.each(COEURS)('L’Avantage en selle, au cœur %s (AA 09 l.56-59)', (coe
       selle({ enSelle: false });
       poserLElan(cavalier, 1);
       poserLElan(monture, 1);
-      mountUp(cavalier, monture, [], cat);
+      mountUp(null, cavalier, monture, [], cat);
       const total = Math.min(2, plafond());
       expect(elans()).toEqual([total, total]);
       dismount(banc.getState().battle!, banc.getState().scene as never, cavalier, []);

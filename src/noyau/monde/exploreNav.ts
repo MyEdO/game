@@ -1,4 +1,4 @@
-import { type Scene, type SceneEntity, isWalkable } from './scene';
+import { type Scene, type SceneEntity, isWalkable, tileAt } from './scene';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import { memoByRefDeps } from './sceneMemo';
 import { aUnCorpsSolide, entityBlockedAt } from './sceneRules';
@@ -12,6 +12,7 @@ import { distanceEntre, porteeEnCases } from '../../engine/grid';
 import { espaceDeLaScene, memeNiveau } from './espaceDeLaScene';
 import { ancreDuDecor, porteeDuContact, rayonDeLEntite, rayonDuCorps } from './footprint';
 import { empreinteDuProp } from '../../data/schemas/props.types';
+import { eauxOuvertes, eauxProfondes, saitNager } from '../../engine/nage';
 import { mouvementDeSaut, porteesDuSaut, slowestMovement } from '../../engine/movement';
 import { planJump } from './jumpMove';
 import { niMortNiATerre } from './combatants';
@@ -62,9 +63,9 @@ export function aPorteeDe(scene: Scene | null, pos: Pt, ent: SceneEntity, cat: C
 
 /** Le GROUPE peut-il être posé en `pt`, case de SON étage ? Seule lecture de cette question : le pas du
  *  groupe (`deplacerLeGroupe`), l'atterrissage de l'Effet `fall` et la validation de ses réfs (`validateScene`). Au déplacement libre,
- *  un homme y tient debout. */
-export function groupePosable(scene: Scene, pt: { x: number; y: number; z?: number }, cat: Catalogue = catalogueDuProcessus()): boolean {
-  if (scene.deplacement !== 'libre') return isWalkable(scene, pt.x, pt.y, pt.z ?? 0, undefined, cat);
+ *  un homme y tient debout. `swim` : les terrains où il nage (`nageDuGroupe`). */
+export function groupePosable(scene: Scene, pt: { x: number; y: number; z?: number }, cat: Catalogue = catalogueDuProcessus(), swim?: ReadonlySet<string>): boolean {
+  if (scene.deplacement !== 'libre') return isWalkable(scene, pt.x, pt.y, pt.z ?? 0, swim, cat);
   return espaceDeLaScene(scene, cat).pour(rayonDuCorps({}, sceneMetresPerTile(scene), cat)).tient(pt);
 }
 
@@ -124,14 +125,25 @@ export function mouvementDuGroupe(party: readonly Combatant[], cat: Catalogue): 
 }
 
 /**
- * OPTIONS DE CHEMIN du groupe hors combat — dérivation UNIQUE, consommée par l'aperçu de survol comme
- * par le clic : la portée de saut découle du `mouvementDuGroupe`, et seul un saut qui a sa réception (`planJump`) se
+ * Les eaux où le groupe entre depuis `de` (`MoveEnv.swim`, `MoveEnv.nage`) : quand chacun de ses membres NI MORTS NI À TERRE sait
+ * nager (`saitNager`), ou qu'il y est déjà. LDB 09 l.374-376 ; CRB 032 l.47. PUR.
+ */
+export function nageDuGroupe(scene: Scene, de: Pt, party: readonly Combatant[], cat: Catalogue): Pick<MoveEnv, 'swim' | 'nage'> {
+  const marcheurs = party.filter(niMortNiATerre);
+  const nage = (marcheurs.length && marcheurs.every((c) => saitNager(c, cat))) || eauxProfondes(cat)?.has(tileAt(scene, de.x, de.y, de.z ?? 0, cat))
+    ? eauxOuvertes([], cat) : undefined;
+  return nage ? { swim: nage.terrains, nage } : {};
+}
+
+/**
+ * OPTIONS DE CHEMIN du groupe hors combat depuis `de` — dérivation UNIQUE, consommée par l'aperçu de survol comme
+ * par le clic : ses eaux (`nageDuGroupe`), la portée de saut découle du `mouvementDuGroupe`, et seul un saut qui a sa réception (`planJump`) se
  * prend en chemin. PUR.
  */
-export function optionsDeCheminDuGroupe(scene: Scene, party: readonly Combatant[], cat: Catalogue): PathOpts {
+export function optionsDeCheminDuGroupe(scene: Scene, de: Pt, party: readonly Combatant[], cat: Catalogue): PathOpts {
   const mouvement = mouvementDuGroupe(party, cat);
   return {
-    blocked: new Set(), jump: porteesDuSaut(mouvement, echelleDe(scene), cat).max,
+    blocked: new Set(), ...nageDuGroupe(scene, de, party, cat), jump: porteesDuSaut(mouvement, echelleDe(scene), cat).max,
     sautPermis: (de, vers) => planJump(scene, de, vers, mouvement, 0, cat).kind !== 'none',
   };
 }
@@ -141,13 +153,13 @@ const cheminsParScene = memoByRefDeps<Scene, CheminsDepuis>();
 /**
  * LES CHEMINS DU GROUPE hors combat depuis sa case (`cheminsDepuis` sous `optionsDeCheminDuGroupe`), le moins exigeant
  * d'abord : à pied, puis par des sauts libres, par des sauts que la réussite du Test couvre, et par ceux qui demandent des
- * DR (`porteesDuSaut`). Ils ne tiennent qu'à la scène, à sa case et à son Mouvement de saut, et leur parcours sert tous ses
- * lecteurs (le survol, le clic, les gestes d'exploration) tant qu'aucun des trois ne change.
+ * DR (`porteesDuSaut`). Ils ne tiennent qu'à la scène, à sa case, à son Mouvement de saut et à ses eaux, et leur parcours sert tous ses
+ * lecteurs (le survol, le clic, les gestes d'exploration) tant qu'aucun des quatre ne change.
  */
 export function cheminsDuGroupe(scene: Scene, partyPos: Pt, party: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): CheminsDepuis {
   const mouvement = mouvementDuGroupe(party, cat);
-  return cheminsParScene(scene, [partyPos.x, partyPos.y, partyPos.z, mouvement, cat], () => {
-    const opts = optionsDeCheminDuGroupe(scene, party, cat);
+  const opts = optionsDeCheminDuGroupe(scene, partyPos, party, cat);
+  return cheminsParScene(scene, [partyPos.x, partyPos.y, partyPos.z, mouvement, !!opts.swim, cat], () => {
     const { libre, reussi, max } = porteesDuSaut(mouvement, sceneMetresPerTile(scene), cat);
     const paliers = [...new Set([0, ...[libre, reussi, max].filter((cases) => cases > 1)])];
     const parcours = paliers.map((jump) => cheminsDepuis(scene, partyPos, { ...opts, jump }, cat));
@@ -270,9 +282,9 @@ export function exploreStepDest(scene: Scene, from: Pt, alignement: (voisin: Pt)
  *  même connectivité que le BFS : rampes/tabliers/arête non murée, z auto-dérivé) dont le delta grille a le
  *  MÊME signe (x ET y) que le delta unitaire de `worldDir` (`DIR8_DELTA`). `null` si aucune (bord/mur/vide).
  *  PUR — réutilise `pasAutour` (zéro géométrie ré-implémentée). */
-export function povStepDest(scene: Scene, from: Pt, worldDir: Dir8, cat: Catalogue = catalogueDuProcessus()): Pt | null {
+export function povStepDest(scene: Scene, from: Pt, worldDir: Dir8, cat: Catalogue = catalogueDuProcessus(), swim?: ReadonlySet<string>): Pt | null {
   const d = DIR8_DELTA[worldDir];
-  for (const n of pasAutour(scene, from, cat)) {
+  for (const n of pasAutour(scene, from, cat, swim)) {
     if (Math.sign(n.x - from.x) === Math.sign(d.gx) && Math.sign(n.y - from.y) === Math.sign(d.gy)) return n;
   }
   return null;

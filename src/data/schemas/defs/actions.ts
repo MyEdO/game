@@ -45,13 +45,13 @@ export const GATES_D_ACTION = [
   'a-la-barre', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', 'mouvement-non-entame',
   'momentum-transmissible', 'battement-de-lame-connu', 'adversaire-a-battre', 'porte-bouclier-du-crb', 'reaction-de-bouclier-disponible',
   'desarmement-connu', 'coup-bas-connu', 'a-mains-nues', 'desarmer-connu', 'adversaire-a-desarmer', 'adversaire-a-intimider', 'dressage-en-combat', 'animal-a-dresser', 'rang-a-transmettre', 'casque-a-visiere',
-  'plateau-a-quitter', 'sortie-possible', 'passage-a-ramper', 'gouffre-a-sauter', 'saut-possible',
+  'plateau-a-quitter', 'sortie-possible', 'passage-a-ramper', 'vol-a-tenir', 'vol-a-finir', 'au-sol', 'prise-a-quitter', 'gouffre-a-sauter', 'saut-possible',
 ] as const;
 export type GateDAction = (typeof GATES_D_ACTION)[number];
 
 /** Les SÉLECTEURS de candidats qu'une action nomme (`candidates`), implémentés par `ACTION_CANDIDATES`. */
 export const SELECTEURS_D_ACTION = [
-  'montures-adjacentes', 'pieces-servables', 'piece-poussable', 'cibles-soin', 'cibles-aspersion', 'sorts-dissipables',
+  'montures-adjacentes', 'pieces-servables', 'piece-poussable', 'cibles-soin', 'cibles-aspersion', 'cibles-noyees', 'sorts-dissipables',
   'sorts-a-dissiper', 'competences-avantage', 'attaques-de-trait', 'attaques-de-zone', 'sorts-du-heros', 'parchemins', 'etats-retirables', 'rachats-portes',
   'consommables', 'objets-portes', 'armes-a-distance', 'armes-a-recharge', 'armes-qui-entravent', 'munitions-compatibles', 'manoeuvres-sur-soi',
   'manoeuvres-sur-soi-gratuites', 'sets-d-armes', 'objets-au-sol', 'allies-a-portee-de-voix', 'allies-sans-bouclier-adjacents', 'cibles-de-la-monture',
@@ -62,8 +62,8 @@ export type SelecteurDAction = (typeof SELECTEURS_D_ACTION)[number];
  *  (`VerbesDeLaBarre`, `src/noyau/actionsDuNoyau.ts`), puis les entrées hors de la barre. */
 export const RUNS_D_ACTION = [
   'armerLIntention', 'armerLeMode', 'armerLAttaque', 'lancerLAttaqueDeZone', 'prendreLaVisee', 'rechargerLArme', 'mettreFinALEntrave',
-  'approvisionnerLArme', 'basculerLeModeDeTouche', 'basculerLaPosture', 'aspergerDEau', 'prendreLaDefensive', 'prendreLActionDePlus', 'rompreLEngagement',
-  'quitterLeCombat', 'gagnerLAvantage', 'seRemettre', 'seRelever', 'seMettreATerre', 'faireUnBattement', 'tenterDeDistraire', 'tenterDeDesarmer', 'entrerEnFrenesie',
+  'approvisionnerLArme', 'basculerLeModeDeTouche', 'basculerLaPosture', 'aspergerDEau', 'secourirUnNoye', 'prendreLaDefensive', 'prendreLActionDePlus', 'rompreLEngagement',
+  'quitterLeCombat', 'gagnerLAvantage', 'seRemettre', 'seRelever', 'seMettreATerre', 'basculerLeVol', 'redescendre', 'faireUnBattement', 'tenterDeDistraire', 'tenterDeDesarmer', 'entrerEnFrenesie',
   'manoeuvrerSurSoi', 'monterEnSelle', 'mettrePiedATerre', 'calmerLaMonture', 'dirigerLaMonture', 'servirLePoste', 'quitterLePoste', 'pousserLEngin', 'aiderLEquipe',
   'transmettreLeMomentum', 'encourager', 'tenterDIntimider', 'transmettreLeMomentumAuRang', 'transmettreLaProtection', 'manoeuvrerLeNavire', 'chanterLaChanson', 'annulerLeDeplacement', 'terminerLeTour',
   'utiliserLObjet', 'poserLObjet', 'ramasserLObjet', 'incanterLeSort', 'focaliserLeSort', 'dissiperLeSort', 'prendreLaPanoplie', 'basculerLaVisiere',

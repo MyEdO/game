@@ -895,7 +895,7 @@
     },
     "effects": [
       {
-        "trigger": "onRoundEnd",
+        "trigger": "onHitTaken",
         "on": "soi",
         "flow": {
           "kind": "si",
@@ -903,13 +903,106 @@
             "kind": "all",
             "of": [
               {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "typeDesDegats",
+                    "is": {
+                      "id": "feu"
+                    }
+                  },
+                  {
+                    "kind": "typeDesDegats",
+                    "is": {
+                      "id": "magie-flamboyante"
+                    }
+                  }
+                ]
+              },
+              {
                 "kind": "compare",
                 "subject": {
                   "who": "target",
-                  "condition": "en-flammes"
+                  "condition": "brise"
                 },
-                "op": ">=",
-                "value": 1
+                "op": "==",
+                "value": 0
+              }
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "brise"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "trigger": "onGainCondition",
+        "condition": "en-flammes",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "condition": "brise"
+            },
+            "op": "==",
+            "value": 0
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "brise"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "trigger": "onWoundLoss",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "typeDesDegats",
+                    "is": {
+                      "id": "feu"
+                    }
+                  },
+                  {
+                    "kind": "typeDesDegats",
+                    "is": {
+                      "id": "magie-flamboyante"
+                    }
+                  }
+                ]
               },
               {
                 "kind": "compare",
@@ -1019,7 +1112,33 @@
     },
     "capabilities": {
       "leap": true
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "bounce",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "92b2c36ca4158d6f"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 357,
+          "note": "CRB 115 l.37"
+        }
+      }
+    ]
   },
   {
     "id": "brutal",
@@ -2312,6 +2431,9 @@
         "unlessKeyword": "magic"
       }
     ],
+    "capabilities": {
+      "traverseLesSolides": true
+    },
     "valeur": {
       "base": 500
     },
@@ -2356,7 +2478,8 @@
         "capabilities": {
           "damageImmunity": [
             "poison"
-          ]
+          ],
+          "traverseLesSolides": true
         }
       }
     ]
@@ -2504,7 +2627,33 @@
     },
     "provenanceDeLaValeur": {
       "maison": "équivalence : Talent Véloce (LDB 07 l.105) ; valeur maison par équivalence, MyEdO/game#6609"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "sprinter",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "491ea8694a117784"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 361,
+          "note": "CRB 115 l.284"
+        }
+      }
+    ]
   },
   {
     "id": "forme-de-guerriere-naiade",
@@ -6231,7 +6380,33 @@
     },
     "provenanceDeLaValeur": {
       "maison": "équivalence : deux fois le Talent Véloce (LDB 07 l.105) ; valeur maison par équivalence, MyEdO/game#6609"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "fly-rating",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "fc010739ee12d576"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 358,
+          "note": "CRB 115 l.108-110"
+        }
+      }
+    ]
   },
   {
     "id": "vomissement",

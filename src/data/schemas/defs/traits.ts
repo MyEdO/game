@@ -145,6 +145,8 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   fly: z.boolean().optional(),
   leap: z.boolean().optional(),
   stride: z.boolean().optional(),
+  /** LDB 85 l.134 ; CRB 115 l.100 */
+  traverseLesSolides: z.boolean().optional(),
   /** LDB 85 l.160-162 */
   autoClimb: z.boolean().optional(),
   /** LDB 85 l.160-162 ; LDB 15 l.55 */
@@ -220,6 +222,7 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   fly: { label: 'Vol' },
   leap: { label: 'Bond' },
   stride: { label: 'Foulée' },
+  traverseLesSolides: { label: 'Traverse les objets solides', hint: 'Ni mur, ni porte, ni décor n’arrête son déplacement ; il ne s’arrête pas dedans' },
   autoClimb: { label: 'Escalade automatique' },
   climbFullSpeed: { label: 'Escalade à pleine vitesse' },
   noRun: { label: 'Course interdite' },

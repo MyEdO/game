@@ -555,6 +555,72 @@
     ]
   },
   {
+    "id": "tir-en-vol",
+    "type": "regles",
+    "label": "Tirer en vol",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "vol-indice",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "c232a37b08608180"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 343,
+      "note": "LDB 85 l.439"
+    },
+    "rangees": [
+      {
+        "id": "tir-en-vol",
+        "label": "Tir en vol",
+        "palier": "difficile",
+        "famille": "circonstance"
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "fly-rating",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "fc010739ee12d576"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 358,
+          "note": "CRB 115 l.110"
+        },
+        "rangees": [
+          {
+            "id": "tir-en-vol",
+            "label": "Tir en vol",
+            "dr": -2,
+            "famille": "circonstance"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "empoignade",
     "type": "regles",
     "label": "Empoignade",
@@ -3259,7 +3325,86 @@
         },
         "test": "s-accrocher"
       }
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "desarconnement": {
+          "metres": 2,
+          "auDelaDe": "grande",
+          "metresParCran": 1,
+          "causes": [
+            {
+              "subiPar": "cavalier",
+              "etat": {
+                "id": "inconscient"
+              }
+            },
+            {
+              "subiPar": "cavalier",
+              "etat": {
+                "id": "a-terre"
+              }
+            },
+            {
+              "subiPar": "monture",
+              "etat": {
+                "id": "inconscient"
+              }
+            },
+            {
+              "subiPar": "monture",
+              "etat": {
+                "id": "a-terre"
+              }
+            },
+            {
+              "subiPar": "cavalier",
+              "etat": {
+                "id": "surpris"
+              },
+              "test": "cavalier-surpris"
+            },
+            {
+              "subiPar": "cavalier",
+              "etat": {
+                "id": "sonne"
+              },
+              "test": "cavalier-sonne"
+            },
+            {
+              "subiPar": "monture",
+              "etat": {
+                "id": "surpris"
+              },
+              "test": "monture-surprise",
+              "montureAuTrait": {
+                "id": "nerveux"
+              }
+            },
+            {
+              "subiPar": "monture",
+              "etat": {
+                "id": "empetre"
+              },
+              "test": "monture-empetree",
+              "montureAuTrait": {
+                "id": "nerveux"
+              },
+              "saufPartage": true
+            }
+          ],
+          "accroche": {
+            "etat": {
+              "id": "empetre"
+            },
+            "test": "s-accrocher"
+          }
+        }
+      }
+    ]
   },
   {
     "id": "rechargement",
@@ -5365,6 +5510,271 @@
     ]
   },
   {
+    "id": "escalade",
+    "type": "regles",
+    "label": "Escalade",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "escalade",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "8a0c38722de35d99"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 165,
+      "note": "LDB 15 l.53-57"
+    },
+    "tests": [
+      {
+        "id": "vite",
+        "label": "Grimper plus vite",
+        "source": {
+          "book": "livre-de-base",
+          "page": 165,
+          "note": "LDB 15 l.55"
+        },
+        "test": {
+          "skill": {
+            "id": "escalade"
+          },
+          "difficulty": "accessible"
+        }
+      },
+      {
+        "id": "paroi",
+        "label": "Escalader une paroi",
+        "source": {
+          "book": "livre-de-base",
+          "page": 165,
+          "note": "LDB 15 l.57"
+        },
+        "maison": "Le livre laisse la Difficulté au MJ selon la surface : l’arête de la scène la porte, celle-ci vaut pour une paroi qui ne la dit pas.",
+        "test": {
+          "skill": {
+            "id": "escalade"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "032",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "climbing",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 2,
+              "sum": "7069ec3695700635"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 156,
+          "note": "CRB 032 l.13-17"
+        },
+        "tests": [
+          {
+            "id": "vite",
+            "label": "Grimper plus vite",
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 156,
+              "note": "CRB 032 l.13"
+            },
+            "test": {
+              "skill": {
+                "id": "escalade"
+              },
+              "difficulty": "accessible"
+            }
+          },
+          {
+            "id": "paroi",
+            "label": "Escalader une paroi",
+            "source": {
+              "book": "core-rulebook-5e",
+              "page": 156,
+              "note": "CRB 032 l.15-17"
+            },
+            "maison": "Le livre laisse la Difficulté au MJ selon la surface : l’arête de la scène la porte, celle-ci vaut pour une paroi qui ne la dit pas.",
+            "test": {
+              "skill": {
+                "id": "escalade"
+              },
+              "difficulty": "intermediaire"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nage",
+    "type": "regles",
+    "label": "Nage",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "natation-f-avancee",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "8956688ecc2b6d09"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 126,
+      "note": "LDB 09 l.372-376"
+    },
+    "nage": {
+      "competence": {
+        "id": "natation"
+      },
+      "remplace": [
+        "athletisme"
+      ],
+      "eauxProfondes": [
+        "eau"
+      ],
+      "coutDuPas": 2
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "032",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "swimming",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "32af6cff65a9fda0"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 157,
+          "note": "CRB 032 l.45-49"
+        },
+        "nage": {
+          "competence": {
+            "id": "natation"
+          },
+          "remplace": [
+            "athletisme",
+            "esquive"
+          ],
+          "eauxProfondes": [
+            "eau"
+          ],
+          "coutDuPas": 2,
+          "sauvetage": {
+            "calme": {
+              "test": {
+                "skill": {
+                  "id": "calme"
+                },
+                "difficulty": "intermediaire"
+              },
+              "maison": "Le livre demande un Test de Calme à la victime sans en donner la Difficulté : Intermédiaire (CRB 032 l.49)."
+            },
+            "sauver": {
+              "test": {
+                "skill": {
+                  "id": "natation"
+                },
+                "difficulty": "complexe"
+              }
+            },
+            "resister": {
+              "test": {
+                "characteristic": "force",
+                "difficulty": "intermediaire"
+              },
+              "maison": "Le livre oppose le sauvetage à la Force de la victime sans en donner la Difficulté : Intermédiaire (CRB 032 l.49)."
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "forcer-la-rame",
+    "type": "regles",
+    "label": "Forcer la rame",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "032",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "row",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "a1e94dbf68a46314"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 158,
+      "note": "CRB 032 l.69"
+    },
+    "tests": [
+      {
+        "id": "forcer",
+        "label": "Forcer la rame",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 158,
+          "note": "CRB 032 l.69"
+        },
+        "test": {
+          "skill": {
+            "id": "ramer"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ],
+    "mouvementForce": {
+      "reussite": 1,
+      "stupefiante": 2,
+      "etat": {
+        "id": "extenue"
+      }
+    }
+  },
+  {
     "id": "saut",
     "type": "regles",
     "label": "Saut",
@@ -5512,7 +5922,16 @@
           },
           "plafond": 3,
           "plusDurJusqua": 3,
-          "plusFacileDes": 5
+          "plusFacileDes": 5,
+          "rattrapage": {
+            "test": {
+              "skill": {
+                "id": "athletisme"
+              },
+              "difficulty": "intermediaire"
+            },
+            "maison": "Le livre laisse à quelqu’un une chance de rattraper le sauteur sur un échec marginal, sans dire comment : un Test d’Athlétisme Intermédiaire d’un allié à portée de bras (CRB 032 l.21)."
+          }
         }
       }
     ]

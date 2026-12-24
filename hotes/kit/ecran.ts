@@ -160,11 +160,11 @@ export const PLACES: Readonly<Record<string, Rect>> = {
   'colonne-gestion/geste': [12, 490, 330, 40],
   /* la barre de l'actif (`tourDeCombat`) : ses onglets, une place par onglet, la rangée de l'onglet ouvert, ses plaques, trois
      par rang, ou ses gestes, cinq par rang, l'un sous l'autre, ce qu'elle ne tient pas défilant (`tourDeCombat`) ; autant de places que la plus grande
-     surface d'`actions.json` en offre (`situation`, 27 ; `gestes`, 12) */
+     surface d'`actions.json` en offre : `situation` sur les plaques, `gestes` sur les gestes (`ecran.test.ts`) */
   ...Object.fromEntries(Array.from({ length: 3 }, (_, k) => [`socle/onglet-${k + 1}`, [470 + 114 * k, -18, 108, 32] as Rect])),
   'socle/gestes': [470, 24, 450, 104],
-  ...Object.fromEntries(Array.from({ length: 27 }, (_, k) => [`socle/plaque-${k + 1}`, [470 + 153 * (k % 3), 24 + 46 * Math.floor(k / 3), 144, 40] as Rect])),
-  ...Object.fromEntries(Array.from({ length: 15 }, (_, k) => [`socle/geste-${k + 1}`, [470 + 90 * (k % 5), 24 + 76 * Math.floor(k / 5), 90, 72] as Rect])),
+  ...Object.fromEntries(Array.from({ length: 39 }, (_, k) => [`socle/plaque-${k + 1}`, [470 + 153 * (k % 3), 24 + 46 * Math.floor(k / 3), 144, 40] as Rect])),
+  ...Object.fromEntries(Array.from({ length: 16 }, (_, k) => [`socle/geste-${k + 1}`, [470 + 90 * (k % 5), 24 + 76 * Math.floor(k / 5), 90, 72] as Rect])),
   /* l'actif au pied de l'ordre du tour, haut d'une ligne d'état qu'il porte ou non */
   'ordre/actif': [0, 458, 134, 158],
   /* le bandeau du groupe (`bandeauDuGroupe`, `bandeau.ts`) : quatre cases égales */

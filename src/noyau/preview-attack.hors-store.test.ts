@@ -156,7 +156,7 @@ describe('previewAttack — parité aperçu ↔ résolution (R4)', () => {
     const destrier = combatant({ id: 'D', bodyShape: 'quadrupede' });
     const cible = combatant({ id: 'B', kind: 'ennemi', pos: { x: 1, y: 0 } });
     const allie = combatant({ id: 'A2', pos: { x: 1, y: 1 } });
-    mountUp(cavalier, destrier, []);
+    mountUp(null, cavalier, destrier, []);
     engage(cavalier, cible);
     engage(allie, cible);
 
@@ -172,7 +172,7 @@ describe('previewAttack — parité aperçu ↔ résolution (R4)', () => {
     const cavalier = combatant({ id: 'C', kind: 'ennemi', pos: { x: 1, y: 0 } });
     const destrier = combatant({ id: 'D', kind: 'ennemi', bodyShape: 'quadrupede', pos: { x: 1, y: 0 } });
     const allie = combatant({ id: 'A2', pos: { x: 1, y: 1 } });
-    mountUp(cavalier, destrier, []);
+    mountUp(null, cavalier, destrier, []);
     engage(a, cavalier);
     engage(allie, cavalier);
 
@@ -188,7 +188,7 @@ describe('previewAttack — parité aperçu ↔ résolution (R4)', () => {
     const cible = combatant({ id: 'B', kind: 'ennemi', pos: { x: 1, y: 0 } });
     const cavalier = combatant({ id: 'C', pos: { x: 1, y: 1 } });
     const destrier = combatant({ id: 'D', bodyShape: 'quadrupede', pos: { x: 1, y: 1 } });
-    mountUp(cavalier, destrier, []);
+    mountUp(null, cavalier, destrier, []);
     engage(destrier, cible);
     const get = mkGet([a, cible, cavalier, destrier]);
     expect(previewAttack(get, a, cible).target).toBe(70);
@@ -519,7 +519,7 @@ describe('Difficulté — parité PRÉ-jet ↔ ligne RÉSOLUE (#1153 L4)', () =>
       characteristics: { 'capacite-de-combat': 25, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 70, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     });
     const destrier = combatant({ id: 'D', kind: 'ennemi', bodyShape: 'quadrupede', pos: { x: 1, y: 0 } });
-    mountUp(b, destrier, []);
+    mountUp(null, b, destrier, []);
     const monte = mkGet([a, b, destrier]);
     const lignes = defenseEnv(monte(), b, a, b.weapons[0]);
     expect(lignes.esquive.map((m) => m.ref), 'la fixture doit VRAIMENT porter la pénalité de monte').toEqual([refDeRegle('esquive-montee')]);
@@ -551,7 +551,7 @@ describe('Difficulté — parité PRÉ-jet ↔ ligne RÉSOLUE (#1153 L4)', () =>
       characteristics: { 'capacite-de-combat': 25, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 70, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     });
     const destrier = combatant({ id: 'D', kind: 'ennemi', bodyShape: 'quadrupede', pos: { x: 1, y: 0 } });
-    mountUp(b, destrier, []);
+    mountUp(null, b, destrier, []);
     const monte = mkGet([archer, b, destrier]);
     const lignes = defenseEnv(monte(), b, archer, b.weapons[0]);
     expect(lignes.esquive.map((m) => m.ref), 'la fixture doit VRAIMENT porter la pénalité de monte').toEqual([refDeRegle('esquive-montee')]);

@@ -14,7 +14,9 @@ import { faitsDe } from '../engine/faits';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDu } from '../engine/catalogueDu';
 import { fixtureText } from '../i18n/fixtureText';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
+import { remplacerLesEntrees, sourceDuCoeur } from '../data/catalogueAvec.testkit';
+import { JEU_DE_TEST_5E, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { shipboardSouls } from './shipCrew';
 import {
     coqueDeDescente,
@@ -1062,6 +1064,60 @@ describe('#270 / #1657 B3-2 — Critique au gréement : le coup à l’équipage
   });
 });
 
+/** Forcer la rame, sur une règle de fixture que le seul cœur 5e offre. CRB 032 l.69 */
+describe('la rame forcée au départ (CRB 032 l.69)', () => {
+  const RAME = {
+    id: 'forcer-la-rame', type: 'regles', label: 'Rame de fixture', desc: '', source: sourceDuCoeur('5e'),
+    tests: [{ id: 'forcer', label: 'Rame', source: sourceDuCoeur('5e'), test: { skill: { id: 'ramer' }, difficulty: 'intermediaire' } }],
+    mouvementForce: { reussite: 2, stupefiante: 5, etat: { id: 'extenue' } },
+  };
+  const LIVRE = { ...BIBLIOTHEQUE, ...remplacerLesEntrees(BIBLIOTHEQUE, 'regles', [RAME]) };
+  /** La journée de descente en `mode`, l'ordre donné ou non : ses étapes. */
+  function journee(coeur: '4e' | '5e', mode: 'barque-fluviale' | 'barge-fluviale', rameForcee: boolean, windForce = 'leger') {
+    banc = ouvrirLeBanc({ catalogue: composer(LIVRE, coeur === '5e' ? JEU_DE_TEST_5E.composition : { regles: {} }) });
+    launch(false, 45, { modes: [mode] });
+    const r = get().worldMap!.routes[0];
+    const plan = garanti(buildRiverPlan(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), r, mode, { rameForcee }), 'r-reik', 'plan');
+    set({ travelPlan: { ...plan, river: { ...plan.river!, windForce, windDir: 'arriere' } } });
+    return buildRiverDayCascade(get, set, r).steps;
+  }
+  /** Joue la rame forcée au DR `sl` : les km du jour, ce que le rameur a gagné, ce qui est dit. */
+  function jouer(reussi: boolean, sl: number) {
+    const etape = garanti(journee('5e', 'barque-fluviale', true).find((s) => s.kind === 'fleuve-forcer-la-rame'), 'r-reik', 'rame forcée');
+    const rameur = garanti(get().party.find((h) => h.id === etape.actorId), 'r-reik', 'rameur');
+    const jouee = { ...etape, result: { roll: 32, target: 50, success: verdictFixe(reussi), sl: drFixe(sl) } };
+    const rendu = applierDe('fleuve-forcer-la-rame')!(get, set, jouee, rameur, { steps: [jouee], index: 0 });
+    return { km: get().travelPlan!.river!.day!.kmForces, etat: hasCondition(rameur, 'extenue', get().catalogue), dit: JSON.stringify(rendu) };
+  }
+
+  it('aux avirons, l’ordre ouvre avant la Navigation le Test du rameur, sous le seul cœur 5e', () => {
+    const genres = journee('5e', 'barque-fluviale', true).map((s) => s.kind);
+    expect(genres.indexOf('fleuve-forcer-la-rame')).toBe(genres.indexOf('fleuveNavigation') - 1);
+    expect(journee('5e', 'barque-fluviale', true).find((s) => s.kind === 'fleuve-forcer-la-rame')).toMatchObject({ actorId: 'r-gunnar', difficulty: 'intermediaire' });
+    for (const steps of [journee('5e', 'barque-fluviale', false), journee('5e', 'barge-fluviale', true), journee('4e', 'barque-fluviale', true)])
+      expect(steps.some((s) => s.kind === 'fleuve-forcer-la-rame')).toBe(false);
+  });
+  it('réussi, le Mouvement gagné court toute la journée ; stupéfiant, davantage ; le rameur est Exténué dans tous les cas', () => {
+    const heures = baseHoursPerDay(riverMap(45));
+    expect(jouer(true, 1)).toMatchObject({ km: 2 * heures, etat: true });
+    expect(jouer(true, 5)).toMatchObject({ km: 5 * heures, etat: true });
+    const rate = jouer(false, -2);
+    expect(rate).toMatchObject({ km: undefined, etat: true });
+    expect(rate.dit).not.toContain('rythmeForce');
+  });
+  it('les km gagnés entrent dans ceux du jour, pas dans ceux d’une dérive', () => {
+    const km = (kmForces: number | undefined, forceDrift: boolean) => {
+      journee('5e', 'barque-fluviale', false);
+      const { travelPlan } = get();
+      set({ travelPlan: { ...travelPlan!, km: 999, river: { ...travelPlan!.river!, day: { baseKm: 20, pourcentageDuVent: 0, forceDrift, kmForces } } } });
+      continueRiverDayAfterCascade(get, set);
+      return get().travelPlan!.log!.slice(-1)[0].kmTo;
+    };
+    expect(km(12, false)).toBeGreaterThan(km(undefined, false));
+    expect(km(12, true)).toBe(km(undefined, true));
+  });
+});
+
 /** Qui tient la barre : à la voile, le groupe le désigne ; aux avirons, le rameur qui a le plus de points de Compétence.
  *  MSRC 7 l.13 */
 describe('barre fluviale — qui jette le Test de Navigation (MSRC 7 l.13)', () => {
@@ -1464,10 +1520,11 @@ describe('renvoi Codex au niveau ÉTAPE (#1117)', () => {
     const ids = new Set(enjeuxDeVoyage().filter((s) => s.id.startsWith('fleuve-')).flatMap((s) => (s.rule?.type === 'regle' ? [s.rule.id] : [])));
     expect(ids.size, 'des étapes fluviales portent bien une fiche').toBeGreaterThan(0);
     for (const f of get().catalogue['regles.json'].filter((r) => ids.has(r.id))) {
-      expect(f.source.book).toBe('mort-sur-le-reik-compagnon');
+      const duCrb = f.id === 'forcer-la-rame';
+      expect(f.source.book).toBe(duCrb ? 'core-rulebook-5e' : 'mort-sur-le-reik-compagnon');
       expect(f.source.page).toBeGreaterThan(0);
-      expect(f.source.note).toMatch(/^MSRC 7 l\.\d+(?:-\d+)?$/);
-      expect(f.descRef).toMatchObject({ book: f.source.book, ch: '07' });
+      expect(f.source.note).toMatch(duCrb ? /^CRB 032 l\.\d+(?:-\d+)?$/ : /^MSRC 7 l\.\d+(?:-\d+)?$/);
+      expect(f.descRef).toMatchObject({ book: f.source.book, ch: duCrb ? '032' : '07' });
       expect(f.desc?.length, 'le verbatim est résolu à la Source').toBeGreaterThan(60);
     }
   });

@@ -27,6 +27,16 @@ export function chebyshev(a: GridPt, b: GridPt): number {
 /** Une coordonnée de la case du pas `i` d'un trajet droit de `de` à `vers` en `pas` pas de grille. */
 export const pasDuTrajet = (de: number, vers: number, i: number, pas: number): number => Math.round(de + ((vers - de) * i) / pas);
 
+/** Cases STRICTEMENT entre `a` et `b` (supercover simple sur grille carrée). */
+export function tilesBetween(a: GridPt, b: GridPt): GridPt[] {
+  const steps = chebyshev(a, b);
+  const out: GridPt[] = [];
+  for (let i = 1; i < steps; i++) {
+    out.push({ x: pasDuTrajet(a.x, b.x, i, steps), y: pasDuTrajet(a.y, b.y, i, steps) });
+  }
+  return out;
+}
+
 /** Distance de règle entre deux points, dans l'unité du plan : Chebyshev sur une grille, euclidienne sur une échelle continue.
  *  LDB 15 l.12 ; CRB 035 l.7 */
 export const distanceEntre = (echelle: Echelle, a: GridPt, b: GridPt): number =>

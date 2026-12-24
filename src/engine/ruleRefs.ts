@@ -44,6 +44,7 @@ export type RuleId =
   | 'combat-deux-armes'
   | 'tirer-dans-le-tas'
   | 'tir-en-mouvement'
+  | 'tir-en-vol'
   | 'sur-la-defensive'
   | 'empoignade'
   /** Charge : le Mouvement qui ouvre un corps à corps (`LDB 15 l.35-37`). */
@@ -130,6 +131,7 @@ export const RANGEES_DE_REGLE = {
   'attaque-de-flanc-ou-de-dos': ['flanc-ou-dos'],
   fuite: ['dos-tourne'],
   'tir-en-mouvement': ['tir-en-mouvement'],
+  'tir-en-vol': ['tir-en-vol'],
   'tir-dans-un-combat-au-corps-a-corps': ['tir-dans-la-melee'],
   'cible-en-contrebas': ['en-contrebas', 'en-hauteur'],
   'combat-monte': ['cible-plus-petite', 'cibler-le-cavalier', 'monture-non-dressee'],
@@ -185,12 +187,14 @@ export const estRegleAUneRangee = (id: string): id is RegleChiffree =>
 export const TESTS_DE_REGLE = {
   course: ['courir'],
   chute: ['tenter'],
+  escalade: ['vite', 'paroi'],
   'tomber-d-une-monture': ['cavalier-surpris', 'cavalier-sonne', 'monture-surprise', 'monture-empetree', 's-accrocher', 'remarquer-la-chute'],
   'calmer-la-monture': ['calmer'],
   'diriger-la-monture': ['diriger'],
   'juger-le-dressage': ['juger'],
   'cavalerie-de-choc': ['esquiver'],
   saut: ['avec-elan', 'sans-elan'],
+  'forcer-la-rame': ['forcer'],
   desengagement: ['poursuivre'],
   fuite: ['touche-en-fuyant'],
   'calme-d-approche': ['se-rapprocher', 'source-se-rapproche'],

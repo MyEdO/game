@@ -1,7 +1,8 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { moveReachFor } from './monde/path';
+import { reachable, traverseeDe } from './monde/path';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Scene } from './monde/scene';
 import { grantTrait, removeGrantedTrait } from '../engine/grantedTraits';
 import { applyOps } from '../engine/ops';
@@ -103,15 +104,16 @@ describe('op grantTrait (ops) + expiration de fin de Round', () => {
   });
 });
 
-describe('moveReachFor — Vol héros (Envol, Jalon 2.6)', () => {
+describe('reachable — Vol héros (Envol, Jalon 2.6)', () => {
   it('au sol, un mur infranchissable bloque ; en Vol, on le survole (atterrissage libre)', () => {
     // mur vertical complet en x=2 : aucune case au-delà n'est atteignable au sol.
     const s = scene(6, 3, ['2,0', '2,1', '2,2']);
     const walker = dummy({});
     const flyer = dummy({ traits: [{ id: 'vol', value: 35 }] });
-    const ground = moveReachFor(walker, s, { x: 0, y: 1 }, 4, { blocked: new Set() });
+    const portee = (c: Combatant) => reachable(s, { x: 0, y: 1 }, 4, { blocked: new Set(), traverse: traverseeDe(c, false, catalogueDuProcessus()) });
+    const ground = portee(walker);
     expect(ground.has('4,1')).toBe(false);
-    const air = moveReachFor(flyer, s, { x: 0, y: 1 }, 4, { blocked: new Set() });
+    const air = portee({ ...flyer, enVol: true });
     expect(air.has('4,1')).toBe(true); // survole le mur
     expect(air.has('2,1')).toBe(false); // mais n'ATTERRIT pas sur le mur
   });

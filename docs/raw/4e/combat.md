@@ -1676,6 +1676,8 @@ Trois cas, du plus simple au plus exigeant :
 
 Certaines escalades sont **trop difficiles** pour un Personnage ne possédant pas le Talent **Grimpeur** (LDB 15 l.57, renvoi p.138).
 
+**Lectures maison révisables** (#6977) : le Test de l'échelle donne sa distance réussi ou raté, un DR négatif la raccourcit jusqu'à 0, et il ne fait pas tomber. Le grimpeur mis hors de combat ou poussé tombe des mètres qui le séparent du pied (`LDB 15 l.80`).
+
 ### Saut
 
 > « Vous pouvez sauter de votre valeur de Mouvement/3 en mètres sans avoir à effectuer de Test. » — `LDB 15 l.76`

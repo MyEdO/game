@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 // MyEdO/game#5805
 import { afterEach, describe, expect, it } from 'vitest';
-import { ajusterLaScene, CADRES, cadreA, ecran, fenetreDuBas, place } from './ecran';
+import ACTIONS from '../../src/data/actions.json';
+import { ajusterLaScene, CADRES, cadreA, ecran, fenetreDuBas, place, PLACES } from './ecran';
 
 const poser = (html: string) => {
   document.body.innerHTML = html;
@@ -11,6 +12,10 @@ const vue = (largeur: number, hauteur: number) => Object.assign(window, { innerW
 afterEach(() => { document.body.innerHTML = ''; });
 
 describe('le gabarit d’écran du kit', () => {
+  it.each([['situation', 'plaque'], ['gestes', 'geste']])('donne à la barre de l’actif une place par action de la surface « %s »', (surface, piece) => {
+    const places = Object.keys(PLACES).filter((nom) => nom.startsWith(`socle/${piece}-`));
+    expect(places).toHaveLength(ACTIONS.filter((a) => a.surface === surface).length);
+  });
   it('étend le plan de travail entre ses colonnes fixes et au-dessus de son pied (#6789)', () => {
     const cadres = `<div ${place(CADRES.plan)} data-extension="xy"></div><div ${place(CADRES.inspecteur)} data-extension="y"></div>
       <div ${place(CADRES.pied)} data-extension="x"></div>`;

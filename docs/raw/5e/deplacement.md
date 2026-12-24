@@ -6,7 +6,7 @@
 >
 > Rédigé pour #6551 ; chaque citation est recopiée de `Source/`.
 
-Cette fiche couvre la section **The Dangerous Business of Getting from Here to There** du chapitre *Running the Game* du CRB (`CRB 076 l.142-228`) : routes et rivières, durées de trajet, et les quatre tables d10 de rencontres (**Travelling by Road**, **Travelling by River**, **Fellow Travellers**, **City Life**). Elle couvre aussi le saut, **Leaping** et **How Far, Though?** (`CRB 032 l.21-23`, `l.39`), **Jumping Down** (`CRB 032 l.41-43`) la vitesse d'escalade d'une échelle (`CRB 032 l.13`) et **Pursuits** (`CRB 032 l.79-141`) ; le reste de *Getting Around* (Tests d'escalade, nage, monte, véhicules, `CRB 032`) est porté par #6977. **Foraging** (`CRB 030 l.23-27`) et les deux Talents qui le complètent ferment la fiche.
+Cette fiche couvre la section **The Dangerous Business of Getting from Here to There** du chapitre *Running the Game* du CRB (`CRB 076 l.142-228`) : routes et rivières, durées de trajet, et les quatre tables d10 de rencontres (**Travelling by Road**, **Travelling by River**, **Fellow Travellers**, **City Life**). Elle couvre aussi le saut, **Leaping** et **How Far, Though?** (`CRB 032 l.21-23`, `l.39`), **Jumping Down** (`CRB 032 l.41-43`), **Climbing** (`CRB 032 l.13-17`), **Swimming** (`CRB 032 l.47-49`), **Riding a Mount** (`CRB 032 l.53-55`), **Vehicle Movement** (`CRB 032 l.59-77`) et **Pursuits** (`CRB 032 l.79-141`). **Foraging** (`CRB 030 l.23-27`) et les deux Talents qui le complètent ferment la fiche.
 
 Le jeu n'a pas de MJ (AGENTS.md, règle 7) : chaque endroit où le texte s'en remet au GM est marqué **[au MJ]** et reçoit un arbitrage.
 
@@ -22,7 +22,10 @@ Le jeu n'a pas de MJ (AGENTS.md, règle 7) : chaque endroit où le texte s'en re
 - [CITY LIFE — table d10](#city-life--table-d10)
 - [Leaping — le saut](#leaping--le-saut)
 - [Jumping Down — chute volontaire](#jumping-down--chute-volontaire)
-- [Climbing — la vitesse sur une échelle](#climbing--la-vitesse-sur-une-échelle)
+- [Climbing — l'escalade](#climbing--lescalade)
+- [Swimming — la nage](#swimming--la-nage)
+- [Riding a Mount — la monte](#riding-a-mount--la-monte)
+- [Vehicle Movement — les véhicules](#vehicle-movement--les-véhicules)
 - [Pursuits — les poursuites](#pursuits--les-poursuites)
 - [Foraging — se nourrir en route](#foraging--se-nourrir-en-route)
 
@@ -151,7 +154,7 @@ Table `CRB 076 l.215-228`, donnée `src/data/tables.json › vie-urbaine` (lieu 
 
 **Lectures maison révisables** (#6790) : le livre ne chiffre ni la Difficulté de base ni l'ampleur de son changement, la base est **Challenging (+0 SL)** et le changement d'un cran ; il ne chiffre que le saut pris avec élan, le saut sans élan suit les mêmes valeurs ; « up to twice that distance » s'ajoute au Movement, soit trois fois le Movement au plus. Une distance qui demande des SL les exige du Test : en deçà, le personnage manque le bord.
 
-**Hors du code** : la Marginal Failure (-0 SL), qui laisse à quelqu'un une chance de rattraper le sauteur (`CRB 032 l.21`), tombe comme tout échec.
+La Marginal Failure (-0 SL) laisse à un allié au contact du départ ou de l'arrivée une chance de rattraper le sauteur (`CRB 032 l.21`). **[au MJ]** : le livre ne nomme pas le Test, valeur maison au champ `rattrapage` de la règle.
 
 Donnée : `src/data/regles.json › saut`, variante du cœur 5e (Tests `avec-elan` et `sans-elan`, champ `sautAuMouvement`) ; `src/data/actions.json › saut`.
 
@@ -165,13 +168,95 @@ La chute réduite se résout ensuite par **Falling** ([combat.md](combat.md#fall
 
 **Implémente :** [État calculé](../implemente.generated.md#5edeplacementjumping-down-chute-volontaire)
 
-## Climbing — la vitesse sur une échelle
+## Climbing — l'escalade
 
 > « Ascending a well-made ladder, even while holding a one-handed weapon, does not require a Test. You move at half rate up or down ladders or other easily climbed surfaces. » — `CRB 032 l.13`
 
-**Lecture maison révisable** (#6790) : « half rate » est la moitié de la **Walk** movement, pas de la Run ; l'exemple du même passage fait gravir Movement + SL yards à qui dépense son Action. Un personnage de Movement 4 gravit donc 4 yards de tout son Move.
+> « If both hands are free, you can climb other surfaces with suitable handholds with a Climb Test using your Action for the Turn. You ascend or descend at a rate of ½ Movement + SL in yards. » — `CRB 032 l.15`
 
-**Implémente :** [État calculé](../implemente.generated.md#5edeplacementclimbing-la-vitesse-sur-une-echelle)
+| Point | Règle | Réf |
+|---|---|---|
+| Échelle | aucun Test, à la moitié du Mouvement, une arme à une main tenue | `CRB 032 l.13` |
+| Grimper plus vite | l'Action, un Test **Average (+2 SL) Climb** : Movement + SL yards de plus | `CRB 032 l.13` |
+| Autre surface à prises | les deux mains libres, l'Action, un Climb Test : ½ Movement + SL yards, à la montée comme à la descente | `CRB 032 l.15` |
+| Difficulté | **[au MJ]**, selon la surface | `CRB 032 l.17` |
+| Surface sans prise | hors d'atteinte de la plupart sans *Scale Sheer Surface* | `CRB 032 l.17` |
+
+**Lectures maison révisables** (#6790, #6977) : « half rate » est la moitié de la **Walk** movement, pas de la Run ; l'exemple du même passage fait gravir Movement + SL yards à qui dépense son Action. Un personnage de Movement 4 gravit donc 4 yards de tout son Move. La Difficulté est celle que l'arête de la scène porte, **Challenging (+0 SL)** quand elle ne la dit pas. Une paroi plus haute que ce que le Test gravit se poursuit au Tour suivant : le grimpeur y tient sa prise, et peut redescendre. Le Test de l'échelle donne sa distance réussi ou raté, un SL négatif la raccourcit jusqu'à 0, et il ne fait pas tomber. Le grimpeur mis hors de combat ou poussé tombe des mètres qui le séparent du pied.
+
+Donnée : `src/data/regles.json › escalade` (Tests `vite` et `paroi`) ; `src/data/actions.json › redescente`.
+
+**Implémente :** [État calculé](../implemente.generated.md#5edeplacementclimbing-l-escalade)
+
+## Swimming — la nage
+
+> « A single Advance in Swim is enough to tread water without making a Test — without it, you immediately begin Drowning (page 169) in deep water. You can swim at half your Movement Speed, and a Swim Test can increase the distance covered in the same way as Athletics can when Running (page 163), and generally is used in place of Athletics and Dodge when submerged in water. » — `CRB 032 l.47`
+
+> « Rescuing someone who is drowning requires a **Difficult (-1 SL) Swim** Test, so long as the victim passes a Cool Test. If they don't, your Swim Test is Opposed by their Strength, regardless of their wishes. » — `CRB 032 l.49`
+
+| Point | Règle | Réf |
+|---|---|---|
+| Se maintenir à flot | une Augmentation en Swim, sans Test | `CRB 032 l.47` |
+| Sans elle | la noyade commence aussitôt ([combat.md](combat.md#drowning-and-suffocation--noyade-et-asphyxie)) | `CRB 032 l.47`, `CRB 037 l.47-51` |
+| Vitesse | la moitié du Mouvement | `CRB 032 l.47` |
+| Nager plus loin | un Swim Test, comme l'Athletics de la Course | `CRB 032 l.47`, `CRB 035 l.37` |
+| Dans l'eau | Swim à la place d'Athletics et de Dodge | `CRB 032 l.47` |
+| Sauver qui se noie | Cool Test de la victime ; réussi, **Difficult (-1 SL) Swim** ; raté, le même Test opposé à sa Force | `CRB 032 l.49` |
+
+**Lectures maison révisables** (#6977) : le livre ne chiffre ni le Cool Test de la victime ni sa résistance, tous deux **Challenging (+0 SL)** ; une victime inconsciente ne se débat pas. Secourue, elle gagne la rive que touche son sauveteur, sinon elle reprend son souffle pour le Round.
+
+En voyage, le groupe entre dans l'eau quand chacun de ses membres valides sait nager.
+
+Donnée : `src/data/regles.json › nage`, dont le sauvetage est dans la variante du cœur 5e ; `src/data/actions.json › sauvetage-d-un-noye`.
+
+**Implémente :** [État calculé](../implemente.generated.md#5edeplacementswimming-la-nage)
+
+## Riding a Mount — la monte
+
+> « When riding a Mount in most conditions, simply replace your Movement speed with your mount's. Tests are required only in difficult circumstances, such as traversing rough terrain or fording a river on a skittish horse. » — `CRB 032 l.53`
+
+> « Mounts that do not have the *Trained (War)* Trait are worse than useless in combat. Apply Disadvantage to every Test involving them, and most likely they will simply flee regardless of the rider's wishes. » — `CRB 032 l.55`
+
+| Point | Règle | Réf |
+|---|---|---|
+| Mouvement | celui de la monture | `CRB 032 l.53` |
+| Tests | ceux du cavalier plutôt que de la monture, dans les seules circonstances difficiles | `CRB 032 l.53` |
+| Geste inhabituel en selle | la Compétence du geste ou Ride, la plus basse des deux | `CRB 032 l.53` |
+| Échec | d'ordinaire une chute de 2 yards | `CRB 032 l.53` |
+| Monture sans *Trained (War)* | Désavantage à chaque Test qui l'implique ; elle fuit | `CRB 032 l.55` |
+
+> « Unusual actions taken while mounted, such as leaping from the back of a horse onto a wagon or pulling an ally onto your mount at full gallop, use either the appropriate Skill for that action or the Ride Skill, whichever is lower. Failure usually results in Falling (page 169), typically for a distance of 2 yards — about the height of a horse. » — `CRB 032 l.53`
+
+Le sauvetage d'un noyé se fait ainsi en selle ; la chute est celle de la fiche `tomber-d-une-monture`, dont la variante du cœur 5e part de 2 m jusqu'à la Taille Grande, un mètre de plus par Taille au-dessus (lecture maison, d'après `AA 09 l.114`).
+
+Le combat monté est traité en [combat.md](combat.md) (`CRB 036 l.237-246`).
+
+**Implémente :** [État calculé](../implemente.generated.md#5edeplacementriding-a-mount-la-monte)
+
+## Vehicle Movement — les véhicules
+
+> « Tests are required only to push a vehicle beyond the speeds it was designed for, to keep a damaged vehicle moving, or to engage in thrilling **Pursuits**. » — `CRB 032 l.63`
+
+> « They have an effective movement of 4, reduced by as much as half while heading upriver or while overladen with goods, and increased by a similar amount when travelling with a current. A **Challenging (+0 SL) Row** Test can increase the speed by 1, or 2 on an **Astounding Success (+5 SL)**, but leaves the rower *Fatigued*. » — `CRB 032 l.69`
+
+| Point | Règle | Réf |
+|---|---|---|
+| Drive | Mouvement des bêtes d'attelage ; un Test pour forcer l'allure, mener un véhicule endommagé ou une poursuite | `CRB 032 l.63` |
+| Arrêt | le véhicule parcourt encore son Movement en yards | `CRB 032 l.63` |
+| Accident | une chute de la moitié de la distance du dernier Tour | `CRB 032 l.63` |
+| Réparation | un Trade Test ; Animal Care pour les bêtes | `CRB 032 l.65` |
+| Row | Movement 4 ; jusqu'à la moitié en moins vers l'amont ou en surcharge, autant de plus avec le courant | `CRB 032 l.69` |
+| Ramer plus fort | **Challenging (+0 SL) Row** : 1 de plus, 2 à +5 SL ; le rameur devient *Fatigued* | `CRB 032 l.69` |
+| Sail | une Augmentation suffit aux manœuvres ordinaires ; un Test par gros temps, obstacle ou équipage réduit **[au MJ]** | `CRB 032 l.73` |
+| Voile contre rames | le voilier gagne toute poursuite | `CRB 032 l.75` |
+
+**Lecture maison révisable** (#6977) : forcer la rame se commande au départ d'une descente à l'aviron ; le Test se joue chaque jour où le bateau ne dérive pas, avant la Navigation, et le Mouvement gagné vaut pour les heures de route du jour.
+
+Donnée : `src/data/regles.json › forcer-la-rame`.
+
+Les suppléments dont parle le livre (`CRB 032 l.59`) portent ces règles dans le jeu : voyage attelé, voyage fluvial, voyage en mer et manœuvres.
+
+**Implémente :** [État calculé](../implemente.generated.md#5edeplacementvehicle-movement-les-vehicules)
 
 ## Pursuits — les poursuites
 

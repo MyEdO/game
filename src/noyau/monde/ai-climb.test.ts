@@ -11,7 +11,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDe
  * les cases atteignables par-delà une arête `WallSeg.climb` — aucun branchement par-nom, `chooseEnemyAction`
  * réutilise le MÊME `reach` que `path-climb.test.ts` valide au niveau BFS.
  */
-const MELEE: Weapon = { label: 'Griffes', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] };
+const MELEE: Weapon = { label: 'Griffes', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], natural: true };
 
 // Plateau (y 0-1, h=4 m) séparé du sol (y 2-4, h=0 m) par une falaise ; seule l'arête N de (2,2) (entre
 // (2,1) et (2,2)) est grimpable — chemin OBLIGÉ vers le plateau.

@@ -23,6 +23,8 @@ import {
   mountOf,
   actionDeLaMonturePrise,
   courtSansAction,
+  refusEnVol,
+  refusEnEscalade,
 } from './mount';
 import { inBattleId } from './monde/combatants';
 import { nomDe } from '../engine/nom';
@@ -164,6 +166,10 @@ function refusDeCourseDuPorteur(battle: BattleState, c: Combatant, gratuite: boo
 const refusCourseCourue = (battle: Pick<BattleState, 'reserveDeMouvement'>): RaisonDuRefus | null =>
   battle.reserveDeMouvement ? { motif: 'courseDejaCourue' } : null;
 
+/** `c` s'est posé ce Tour (`BattleState.atterri`) : son Mouvement est clos. LDB 85 l.433-435 ; CRB 115 l.108 */
+const refusAtterri = (battle: Pick<BattleState, 'atterri'>, c: Combatant): RaisonDuRefus | null =>
+  battle.atterri ? { motif: 'mouvementEpuise', qui: nomDe(c) } : null;
+
 /** L'Action de la monture de `c` est déjà prise ce Round (`actionDeLaMonturePrise`). AA 09 l.27-30 */
 function refusDeLActionDeLaMonture(battle: Pick<BattleState, 'combatants'>, c: Combatant): RaisonDuRefus | null {
   const monture = inBattleId(battle, c.mountId);
@@ -179,10 +185,10 @@ export function refusDeDirigerLaMonture(battle: BattleState, c: Combatant, cat: 
   return refusDeLActionDeLaMonture(battle, c) ?? refusHorsDEtatDAgir(monture, cat) ?? refusVerrouDAction(monture, cat);
 }
 
-/** Verdict de la Course (LDB 15 l.41 ; AA 09 l.27-30 ; CRB 035 l.37 ; CRB 036 l.239), lu par le gate `course-possible`, `ouvrirLaCourse` et `computeRunReach`. */
+/** Verdict de la Course (LDB 15 l.41 ; LDB 85 l.435 ; AA 09 l.27-30 ; CRB 035 l.37 ; CRB 036 l.239), lu par le gate `course-possible`, `ouvrirLaCourse` et `computeRunReach`. */
 export function refusDeCourse(scene: Scene | null, battle: BattleState, c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const gratuite = courseGratuite(c, cat);
-  return refusCourseCourue(battle) ?? (gratuite || courtSansAction(battle, c, cat) ? null : refusActionDepensee(battle)) ?? refusDeLActionDeLaMonture(battle, c)
+  return refusEnVol(c) ?? refusEnEscalade(c) ?? refusAtterri(battle, c) ?? refusCourseCourue(battle) ?? (gratuite || courtSansAction(battle, c, cat) ? null : refusActionDepensee(battle)) ?? refusDeLActionDeLaMonture(battle, c)
     ?? refusDeCourseDuPorteur(battle, c, gratuite, cat) ?? refusDuBinome(scene, battle, c, cat) ?? refusSansMouvement(scene, battle, c, cat);
 }
 

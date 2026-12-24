@@ -13,7 +13,7 @@ const livre = (champs: object) => composer({
   'traits.json': [{ ...entree('bond-de-fixture'), type: 'traits', capabilities: { leap: true } }, { ...entree('foulee-de-fixture'), type: 'traits', capabilities: { stride: true } }],
 }, { regles: {} });
 const AU_TIERS = livre({});
-const AU_MOUVEMENT = livre({ sautAuMouvement: { perSL: { every: 1, amount: 1, apresLePremier: true }, plafond: 3, plusDurJusqua: 3, plusFacileDes: 5 } });
+const AU_MOUVEMENT = livre({ sautAuMouvement: { perSL: { every: 1, amount: 1, apresLePremier: true }, plafond: 3, plusDurJusqua: 3, plusFacileDes: 5, rattrapage: { test: { skill: { id: 'athletisme' }, difficulty: 'intermediaire' } } } });
 
 describe('le saut au tiers du Mouvement (LDB 15 l.76)', () => {
   it.each([

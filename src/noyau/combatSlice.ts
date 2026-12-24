@@ -158,7 +158,6 @@ import { hasBattement, hasDesarmer, dualStrikeDefensePenalty, attackModesFor } f
 import {
   cibleDegagee,
   makeLosMemo,
-  tilesBetween,
   distanceDeCombat,
 } from './monde/lineOfSight';
 import { passageARamper, prendreLesPostures, seMettreATerreAuPassage } from './monde/passages';
@@ -190,6 +189,10 @@ import {
   mountOf,
   mountablesNear,
   isControlledMount,
+  changerDeVol,
+  refusDeChangerDeVol,
+  refusEnEscalade,
+  refusEnVol,
   chevaucher,
   ciblesDirigees,
   DIRIGER,
@@ -319,9 +322,11 @@ import {
 } from './soin';
 import { bandagesRepris, parametresDuSoin, patientDuSoin, soinDeLActe } from './acteDeSoin';
 import { hasWaterContainer, waterSprayCandidates } from '../engine/suffocation';
+import { redescendreDeLaPrise } from './gesteDArete';
+import { noyesASecourir, secourirLeNoye } from './nage';
 import { suspendSource, effetsAgissants } from '../engine/suspension';
 import { compteursDeRencontreRemis, entreeEnRencontre } from '../engine/persistence';
-import { placeCombatant, placerLeCouple, projeterLaBete } from './monde/spawn';
+import { placeCombatant, placerLeCouple, projeterLaBete, remettreEnPlace } from './monde/spawn';
 import { ficheDEntite, ficheExigeeDuPnjDeScene } from './monde/sceneNpc';
 import { machinesDe, mettreEnBatterie, type MiseEnBatterie } from './monde/machinesDeSiege';
 import { siegeEmplacementEntity } from './monde/siegeEmplacement';
@@ -424,7 +429,7 @@ import { optionsPrises } from '../engine/optionsDuLancement';
 import { sortDeDomaineAccessibleParTrait, sortsDisponibles } from '../engine/sortsDuPnj';
 import { canCastFromGrimoire, refusDeLireAuGrimoire } from '../engine/grimoire';
 import { tileKey, Pt } from './monde/path';
-import { chebyshev, distanceEntre } from '../engine/grid';
+import { chebyshev, distanceEntre, tilesBetween } from '../engine/grid';
 import { coteDeLEmpreinte, footprintN, footprintTiles, porteParLaScene } from './monde/footprint';
 import { combatOrder, departageEn5e, rollInitiative, type Departage } from './combatSetup';
 import { ouvrirLaPhaseDInitiative, ouvrirLeDepartage } from './combat/initiativeDeCombat';
@@ -1264,7 +1269,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const mount = mountId ? montures.find((m) => m.id === mountId) : montures[0];
       if (!mount) return;
       const lien: Applique = [];
-      mountUp(active, mount, lien);
+      mountUp(scene, active, mount, lien, get().catalogue);
       // LDB 14 l.182 ; CRB 115 l.274
       if (isControlledMount(mount, get().catalogue)) sortirDeLOrdre(get, set, battle, new Set([mount.id]));
       const apres = get().battle!;
@@ -1276,6 +1281,8 @@ export function createCombatSlice(get: Get, set: Set) {
       if (!battle || !scene || battle.over || battle.movementUsed > 0) return;
       const active = activeCombatant(battle);
       if (!active || !active.mountId) return;
+      const enLAir = refusEnVol(active);
+      if (enLAir) return void refuserGesteDuSiege(get, set, enLAir);
       const mount = mountOf(battle, active);
       const lien: Applique = [];
       dismount(battle, scene, active, lien);
@@ -1428,7 +1435,7 @@ export function createCombatSlice(get: Get, set: Set) {
     },
 
     annulerLeDeplacement: () => {
-      const { battle } = get();
+      const { battle, scene } = get();
       if (!battle || battle.over) return;
       const snap = battle.moveSnapshot;
       const active = activeCombatant(battle);
@@ -1440,7 +1447,7 @@ export function createCombatSlice(get: Get, set: Set) {
         : [];
       for (const c of battle.combatants) {
         const p = snap.pos[c.id];
-        if (p) c.pos = { ...p }; // restaure TOUS (un grand a pu en déplacer d'autres sous son empreinte)
+        if (p) remettreEnPlace(c, scene, p, get().catalogue); // restaure TOUS (un grand a pu en déplacer d'autres sous son empreinte)
         clearApproachMoves(c); // position d'avant restaurée : le déplacement n'a jamais eu lieu (LDB 21 l.27)
         // Défait le `loseNextMovement` posé par une poussée d'engin annulée (#199), et lève son fait.
         const pose = c.loseNextMovement;
@@ -1728,6 +1735,19 @@ export function createCombatSlice(get: Get, set: Set) {
       if (!regle) return;
       const [tombe, ...suites] = seMettreATerreAuPassage(active, regle, catalogue);
       set({ battle: { ...battle, reachable: new Map(), log: prolonger(get(), battle.log, [evDAction('deplacement', 'mise-a-terre', tombe, active.id), ...evLines(suites, 'deplacement', active.id)]) } });
+      bus.emit(EVT.SCENE_DIRTY);
+    },
+
+    // LDB 85 l.433-435 ; CRB 115 l.108
+    basculerLeVol: () => {
+      const { battle, catalogue } = get();
+      if (!battle || battle.over) return;
+      const active = activeCombatant(battle);
+      if (!active) return;
+      const enVol = !active.enVol, refus = refusDeChangerDeVol(battle, active, enVol, catalogue);
+      if (refus) return void refuserGesteDuSiege(get, set, refus);
+      const tour = changerDeVol(battle, active, enVol, echelleDe(get().scene), catalogue);
+      set({ battle: { ...battle, ...tour, moveSnapshot: null, reachable: new Map(), preview: null, log: prolonger(get(), battle.log, [evDuGeste('deplacement', { id: active.id, nom: nomDe(active) }, { verbe: 'voler', suite: enVol ? 'enLAir' : 'pose' }, { kind: 'action', id: enVol ? 'rester-en-vol' : 'atterrissage' })]) } });
       bus.emit(EVT.SCENE_DIRTY);
     },
 
@@ -2318,7 +2338,7 @@ export function createCombatSlice(get: Get, set: Set) {
         const mount = mi == null ? undefined : enemies[mi];
         if (!mount || !accepteUnCavalier(mount, enemies[i], cat)) return;
         mount.mountable = true;
-        mountUp(enemies[i], mount, []); // partage la position/empreinte de la monture (LDB 14 l.179)
+        mountUp(scene, enemies[i], mount, [], cat); // partage la position/empreinte de la monture (LDB 14 l.179)
         harnacher(enemies[i], mount);
       });
       // Formation runtime des servants d'un poste TERRESTRE crewé (#210 résidu) : un servant sans position
@@ -2354,7 +2374,7 @@ export function createCombatSlice(get: Get, set: Set) {
         if (!mp || batteries.some(({ mise }) => mise.servants.includes(hero.id))) continue; // une machine se sert à pied
         const mount = entreeEnRencontre(projeterLaBete(mp, hero.pos ? { ...hero.pos } : { x: 0, y: 0 }, cat), sortieALEntree, cat);
         mount.mountable = true;
-        mountUp(hero, mount, []); // câble mountId/riderId + partage la case (LDB 14 l.179)
+        mountUp(scene, hero, mount, [], cat); // câble mountId/riderId + partage la case (LDB 14 l.179)
         mountCombatants.push(mount);
       }
       // Bêtes-compagnons (#4804) : toute autre bête du héros avec le groupe, voisine de son maître, à son propre tour.
@@ -2366,7 +2386,7 @@ export function createCombatSlice(get: Get, set: Set) {
           const compagnon = entreeEnRencontre(projeterLaBete(bete, undefined, cat), sortieALEntree, cat);
           const pos = freeTilesNear(scene, { combatants: [...heroes, ...adverses, ...machines, ...enemies, ...structures, ...mountCombatants, ...compagnons], zones }, hero.pos, 1, compagnon, cat)[0];
           if (!pos) continue;
-          compagnon.pos = pos;
+          placeCombatant(compagnon, scene, pos, cat);
           if (montable) compagnon.mountable = true;
           compagnons.push(compagnon);
         }
@@ -2528,6 +2548,20 @@ export function createCombatSlice(get: Get, set: Set) {
       target.wateredThisRound = true;
       finishPlayerAction(get, set, { auteur: active.id, action: 'aspersion' }, [entreeDeGeste({ id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'aspersion' }, cible: { id: target.id, nom: nomDe(target) } })], 'detail');
     },
+
+    // CRB 032 l.49
+    secourirUnNoye: (cibleId: string) => {
+      const barre = barreDuGeste(get());
+      if (barre.forme !== 'ouverte') return void refuserGesteDuSiege(get, set, barre.raison);
+      const { active, battle } = barre;
+      if (refuseParSonEntree(get, set, 'sauvetage-d-un-noye', active, battle)) return;
+      const noye = noyesASecourir(get().scene, battle, active, get().catalogue).find((c) => c.id === cibleId);
+      if (!noye) return void refuserGesteDuSiege(get, set, { motif: 'sansCandidat' });
+      secourirLeNoye(get, set, active, noye);
+    },
+
+    // LDB 15 l.55-57 ; CRB 032 l.13-15
+    redescendre: () => redescendreDeLaPrise(get, set),
 
     /** Incante le sort `spellId` de `lanceurId` (LDB 46). En combat, la cible se désigne au clic : le sort ARME le mode
      *  d'incantation de l'actif, et un sort de ZONE ouvre sa modale DIRECTEMENT (flux « jet puis pose », LDB 47 l.15).

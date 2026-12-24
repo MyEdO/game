@@ -143,14 +143,14 @@ export function mouvementDeLEnjambee(allege: number, echelle: Echelle): number {
 }
 
 /** Mouvement (cases) que coûte l'escalade de `from` à `to` à un mobile sans Trait de grimpe : ses mètres
- *  (`metresDEscalade`), et l'allège du segment franchissable que l'escalade passe sur leur arête, de la couche de l'une à
+ *  (`metresDEscalade`, ou les `metres` qui restent), et l'allège du segment franchissable que l'escalade passe sur leur arête, de la couche de l'une à
  *  celle de l'autre. LDB 15 l.55 */
-export function mouvementDEscalade(scene: Scene, from: Pt, to: Pt, echelle: Echelle): number {
+export function mouvementDEscalade(scene: Scene, from: Pt, to: Pt, echelle: Echelle, metres = metresDEscalade(scene, from, to)): number {
   const e = edgeOf(from.x, from.y, to.x, to.y);
   const [zBas, zHaut] = [Math.min(from.z ?? 0, to.z ?? 0), Math.max(from.z ?? 0, to.z ?? 0)];
   const alleges = e ? scene.layers.filter(({ z }) => z >= zBas && z <= zHaut).flatMap(({ z }) => aretesA(scene, e.x, e.y, e.side, z)).filter(estFranchissable).map((w) => w.allege) : [];
   const allege = alleges.length ? mouvementDeLAllege(Math.max(...alleges), echelle) : 0;
-  return climbMovementCost(metresDEscalade(scene, from, to), echelle) + allege;
+  return climbMovementCost(metres, echelle) + allege;
 }
 
 /** Mouvement (cases) que coûte à un tombant, en combat, le geste de chute : le pas, l’allège de l’arête

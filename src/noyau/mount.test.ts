@@ -35,7 +35,7 @@ describe('mount — combat monté (LDB 14 l.175-187)', () => {
   it('mountUp : appaire + le cavalier partage la position de la monture', () => {
     const horse = mk('h', 5, 5, 'grande');
     const knight = mk('k', 7, 6);
-    mountUp(knight, horse, []);
+    mountUp(null, knight, horse, []);
     expect(isRider(knight)).toBe(true);
     expect(isMount(horse)).toBe(true);
     expect(knight.pos).toEqual({ x: 5, y: 5 }); // monte SUR la monture
@@ -48,7 +48,7 @@ describe('mount — combat monté (LDB 14 l.175-187)', () => {
   it('dismount : défait l’appairage + cavalier à pied sur une case libre HORS empreinte', () => {
     const horse = mk('h', 5, 5, 'grande');
     const knight = mk('k', 7, 6);
-    mountUp(knight, horse, []);
+    mountUp(null, knight, horse, []);
     dismount(battle([horse, knight]), flatScene(12, 12), knight, []);
     expect(knight.mountId).toBeUndefined();
     expect(horse.riderId).toBeUndefined();
@@ -60,7 +60,7 @@ describe('mount — combat monté (LDB 14 l.175-187)', () => {
     horse.pos = { x: 5, y: 5, z: 1 };
     const knight = mk('k', 7, 6);
     knight.pos = { x: 7, y: 6, z: 1 };
-    mountUp(knight, horse, []);
+    mountUp(null, knight, horse, []);
     dismount(battle([horse, knight]), rampartScene(12, 12), knight, []);
     expect(knight.mountId).toBeUndefined();
     expect(knight.pos!.z).toBe(1);

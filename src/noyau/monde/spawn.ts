@@ -87,6 +87,7 @@ import { doterLePorteur } from '../../engine/bourse';
 import { itemCapability } from '../../engine/capabilities';
 import { armureDuTrait } from '../../engine/armourBypass';
 import { lierLesComposants } from '../../engine/magic';
+import { estEauProfonde } from '../../engine/nage';
 import { sortsDuPnj } from '../../engine/sortsDuPnj';
 import { bonus, blessuresReconciliees, blessuresPosees, blessuresDUneCreatureType } from '../../engine/characteristics';
 import { indiceSurLeProfil } from '../../engine/formule';
@@ -132,23 +133,32 @@ export function positionPosee(scene: Scene | null | undefined, p: { x: number; y
  * chute, avance navale). Un corps que la scène porte (`porteParLaScene`) se tient à la case de son entité dans `scene`,
  * sinon à la sienne : `p` ne le déplace pas, et `false` dit qu'il n'est pas allé en `p`.
  */
-export function placeCombatant(c: { id: string; pos?: Combatant['pos']; traits?: Combatant['traits']; offTerrain?: boolean; surSesPonts?: boolean; bodyShape?: Combatant['bodyShape']; creatureId?: string }, scene: Scene | null | undefined, p: { x: number; y: number; z?: number }, cat: Catalogue = catalogueDuProcessus()): boolean {
+export function placeCombatant(c: { id: string; pos?: Combatant['pos']; traits?: Combatant['traits']; offTerrain?: boolean; surSesPonts?: boolean; escalade?: Combatant['escalade']; dansLEau?: true; bodyShape?: Combatant['bodyShape']; creatureId?: string }, scene: Scene | null | undefined, p: { x: number; y: number; z?: number }, cat: Catalogue = catalogueDuProcessus()): boolean {
   const porte = porteParLaScene(c, cat);
   const entite = porte ? scene?.entities.find((e) => e.id === c.id) : undefined;
   const ancre = entite ? { ...entite.pos, z: entite.z ?? 0 } : porte ? c.pos : undefined;
   const pose = ancre ?? p;
   const z = pose.z ?? 0;
   c.pos = positionPosee(scene, pose, cat);
+  if (c.escalade) delete c.escalade;
   // Drapeau POSITIONNEL « hors de son terrain » (op passive `offTerrainMod` — Créature marine MDG 16 l.17 /
   // Aquatique MSRC 15 l.139) : re-dérivé à CHAQUE placement (chokepoint UNIQUE du positionnement). Un porteur
   // dont la case n'est pas de son terrain d'élection (`eau`) subit mSet/testDR ; sans passif, no-op.
   const req = c.traits ? requiredTerrains(c as Combatant, cat) : [];
   if (req.length) c.offTerrain = !req.includes(terrainSousLeCorps(scene ?? null, pose, cat));
   else if (c.offTerrain) delete c.offTerrain;
+  // CRB 032 l.47
+  if (scene && estEauProfonde(c as Combatant, terrainSousLeCorps(scene, pose, cat), cat)) c.dansLEau = true;
+  else if (c.dansLEau) delete c.dansLEau;
   // Drapeau POSITIONNEL « navire sur ses ponts » (#3686) : re-dérivé au même chokepoint.
   if (scene && estPoseParSesPonts(scene, c.id, cat)) c.surSesPonts = true;
   else if (c.surSesPonts) delete c.surSesPonts;
   return pose.x === p.x && pose.y === p.y && z === (p.z ?? 0);
+}
+
+/** Rend à `c` sa place `p` d'avant un geste défait (`placeCombatant`) ; qui n'a pas bougé garde sa prise. LDB 15 l.55-57 */
+export function remettreEnPlace(c: Combatant, scene: Scene | null | undefined, p: { x: number; y: number; z?: number }, cat: Catalogue): void {
+  if (!c.pos || c.pos.x !== p.x || c.pos.y !== p.y || (c.pos.z ?? 0) !== (p.z ?? 0)) placeCombatant(c, scene, p, cat);
 }
 
 /** Pose `c` sur `p` (`placeCombatant`) et l'autre corps de son couple avec lui (`corpsDuCouple`) ; rend la pose de

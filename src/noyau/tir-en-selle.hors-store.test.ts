@@ -40,7 +40,7 @@ describe.each(COEURS)('Le tir en selle, au cœur %s (AA 09 l.40)', (_coeur, cata
       c.kind = kind === 'heros' ? 'ennemi' : 'heros';
       return c;
     });
-    mountUp(cavalier, monture, []);
+    mountUp(null, cavalier, monture, []);
     const combatants = [cavalier, monture, ...cibles];
     const order = combatants.map((c) => c.id);
     const scene = testScene();

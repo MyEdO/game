@@ -228,13 +228,15 @@ export function casesADenivele(scene: Scene, z: number, cat: Catalogue = catalog
 }
 
 /** Un franchissement que le geste `franchirLArete` joue depuis la case `de` : ses arguments `vers` et `geste`, la case
- *  d'arrivée et le Mouvement (cases) qu'il coûte à un mobile sans Trait de grimpe (LDB 15 l.55). */
+ *  d'arrivée et le Mouvement (cases) qu'il coûte à un mobile sans Trait de grimpe (LDB 15 l.55) ; une `paroi` se gravit
+ *  d'un Test, au prix de l'Action et des deux mains (LDB 15 l.57 ; CRB 032 l.15). */
 export interface Franchissement {
   de: Pt;
   vers: Pt;
   geste: 'escalade' | 'enjamber';
   arrivee: Pt;
   mouvement: number;
+  paroi?: true;
 }
 
 const franchissementsParScene = memoByRefDeps<Scene, Map<string, readonly Franchissement[]>>();
@@ -252,8 +254,8 @@ export function franchissementsDeLaScene(scene: Scene, cat: Catalogue = catalogu
       const de = { x, y, z };
       const vers = caseOpposee(arete);
       if (!capacitesDuPas(scene, de, vers).some((geste) => geste === arete.capacite)) return [];
-      const arrivee = arete.capacite === 'escalade' ? escaladeDuPas(scene, de, vers, cat)?.arrivee : undefined;
-      if (arrivee) return [{ de, vers, geste: 'escalade', arrivee, mouvement: mouvementDEscalade(scene, de, arrivee, echelle) }];
+      const pas = arete.capacite === 'escalade' ? escaladeDuPas(scene, de, vers, cat) : undefined;
+      if (pas) return [{ de, vers, geste: 'escalade', arrivee: pas.arrivee, mouvement: mouvementDEscalade(scene, de, pas.arrivee, echelle), ...(pas.seg.climb?.kind === 'surface' ? { paroi: true as const } : {}) }];
       const plan = arete.capacite === 'enjamber' ? planFranchissement(scene, de, vers, cat) : null;
       return plan?.kind === 'enjamber' ? [{ de, vers, geste: 'enjamber', arrivee: { ...plan.to, z: plan.to.z ?? z }, mouvement: mouvementDeLEnjambee(plan.allege, echelle) }] : [];
     })));

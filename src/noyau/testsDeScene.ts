@@ -25,7 +25,7 @@ import { actorIn, inBattleId, porteurParId } from './monde/combatants';
 import { placeCombatant } from './monde/spawn';
 import { flowFromEffects } from './monde/flow';
 import { poserLeGroupe } from './marcheDuGroupe';
-import { chuteSurEchecDEscalade } from './monde/climbMove';
+import { avancerLEscalade, chuteSurEchecDEscalade, exigeLaReussite, metresApresLeTest } from './monde/climbMove';
 import { campGain } from './combat/advantagePool';
 import { markActed } from './combatFlow';
 import { reprendreTestSubi } from './combat/triggeredTest';
@@ -211,10 +211,12 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
         if (pt.escalade) {
           const etat = get();
           const grimpeur = actorIn(etat, pt.actorId);
-          if (pt.success) {
+          if (pt.success || (pt.escalade.prise && !exigeLaReussite(pt.escalade.prise.test))) {
             if (!etat.battle) poserLeGroupe(get, set, pt.escalade.arrivee);
             else if (grimpeur) {
-              placeCombatant(grimpeur, etat.scene, pt.escalade.arrivee);
+              const { prise, arrivee } = pt.escalade;
+              if (prise) avancerLEscalade(grimpeur, etat.scene, prise, metresApresLeTest(grimpeur, prise, pt.sl, etat.catalogue), etat.catalogue);
+              else placeCombatant(grimpeur, etat.scene, arrivee);
               set(touchActors(get()));
               bus.emit(EVT.SCENE_DIRTY);
             }

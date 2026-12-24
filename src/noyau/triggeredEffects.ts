@@ -9,6 +9,7 @@
  * place et renvoie le journal. Le référent des formules « (X) » est le PORTEUR (`caster` = la créature
  * qui frappe) — donc « Force de la source » = sa Force.
  */
+import { typesDeLArme } from '../engine/typesDeDegats';
 import { campOf, effectivelyHostile, estPersonnageJoueur } from '../engine/relations';
 import { groupesPercus } from '../engine/groups';
 import { nomDe } from '../engine/nom';
@@ -479,7 +480,7 @@ export interface TriggerCtx {
   /** La pose de l'État `conditionName` met-elle l'élan du porteur en jeu (`FaitsDeLaPose`, `onGainCondition`) — alimente
    *  la Condition `elanEnJeu`. CRB 021 l.518 */
   elanEnJeu?: boolean;
-  /** Les Types des Dégâts de la perte (`onWoundLoss`) — alimentent la Condition `typeDesDegats`. LDB 85 l.59 ; CRB 115 l.23 */
+  /** Les Types des Dégâts de la perte (`onWoundLoss`) ou du coup (`onHitTaken`) — alimentent la Condition `typeDesDegats`. LDB 85 l.59 ; CRB 115 l.23 */
   typesDesDegats?: readonly string[];
   /** L'attaque est une Maladresse de l'attaquant (`onAttackResolved`) — alimente la Condition `maladresse`. LDB 48 l.274 ;
    *  CRB 071 l.195 */
@@ -523,8 +524,8 @@ export interface TriggerCtx {
 
 /** Les faits à plat de l'arme qui touche ou attaque, pour le contexte d'`onHitTaken` et d'`onAttacked` du visé et d'`onCrit` de
  *  l'auteur. LRCC 23 l.245 ; LDB 48 l.134 ; LDB 62 l.28 ; CRB 086 l.232-234 */
-export function faitsDeLArmeAdverse(weapon: Weapon, cat: Catalogue): Pick<TriggerCtx, 'matiereAdverse' | 'contactDuCorps' | 'mainAdverse' | 'groupeAdverse' | 'attackKind' | 'attackType'> {
-  return { matiereAdverse: weapon.matiere, contactDuCorps: weapon.natural === true || isUnarmed(weapon), mainAdverse: weapon.hand, groupeAdverse: groupeDeLArme(weapon, cat), attackKind: weapon.attackKind, attackType: weapon.type };
+export function faitsDeLArmeAdverse(weapon: Weapon, cat: Catalogue): Pick<TriggerCtx, 'matiereAdverse' | 'contactDuCorps' | 'mainAdverse' | 'groupeAdverse' | 'attackKind' | 'attackType' | 'typesDesDegats'> {
+  return { typesDesDegats: typesDeLArme(weapon, cat), matiereAdverse: weapon.matiere, contactDuCorps: weapon.natural === true || isUnarmed(weapon), mainAdverse: weapon.hand, groupeAdverse: groupeDeLArme(weapon, cat), attackKind: weapon.attackKind, attackType: weapon.type };
 }
 
 /** Flow INTERACTIF (`flowHasTest`) atteint SANS `set` (la voie cadence-aware `routeTriggeredTest` en exige un) : un `test` TOP-LEVEL se joue

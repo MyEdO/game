@@ -11,6 +11,7 @@ import { d100, RNG } from './dice';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { nomDe } from './nom';
+import { sujetDansLEau } from './nage';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import {
   rollTest,
@@ -508,7 +509,7 @@ export function defaultParryWeapon(c: Combatant, cat: Catalogue = catalogueDuPro
 export function defenseBaseValue(c: Combatant, mode: DefenseMode, weapon: Weapon | undefined = undefined, socialBase: number | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): number {
   if (mode === 'social') return socialBase ?? 0; // base = Test de la Compétence sociale (Intimidation/Dressage), calculée en amont
   if (mode === 'parade') return combatBaseValue(c, 'melee', weapon ?? defaultParryWeapon(c, cat), { ...EN_OPPOSITION, cat });
-  return skillBaseValue(c, { skill: { id: 'esquive' }, characteristic: 'agilite' }, cat);
+  return skillBaseValue(c, sujetDEsquive(c, cat), cat);
 }
 
 /**
@@ -526,10 +527,11 @@ export function defenseValueMods(c: Combatant, mode: DefenseMode, weapon: Weapon
 export function defenseValueModParts(c: Combatant, mode: DefenseMode, weapon: Weapon | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): ModLine[] {
   if (mode === 'social') return []; // valeur fournie clé en main par la couche état
   if (mode === 'parade') return combatValueModParts(c, 'melee', weapon ?? defaultParryWeapon(c, cat), cat);
+  const { skill } = sujetDEsquive(c, cat), carac = defenseTestChar(c, mode, cat);
   return [
-    ...skillModParts(c, { id: 'esquive' }, undefined, cat),
-    ...passiveTestModParts(c, 'agilite', cat).map((m) => passivePartLine(m, (m.op as Extract<GameOp, { op: 'testMod' }>).amount, cat)),
-    ...activeCharTestModParts(c, 'agilite', { movement: true }, cat),
+    ...skillModParts(c, skill, undefined, cat),
+    ...passiveTestModParts(c, carac, cat).map((m) => passivePartLine(m, (m.op as Extract<GameOp, { op: 'testMod' }>).amount, cat)),
+    ...activeCharTestModParts(c, carac, { movement: true }, cat),
   ].filter((l) => l.value !== 0);
 }
 
@@ -552,8 +554,11 @@ export const ESQUIVE = { id: 'esquive' } as const;
 
 /** Test d'une défense Parade ou Esquive, la même arme que `defenseBaseValue`. LDB 13 l.161-167 */
 function testDeDefenseArmee(c: Combatant, mode: ModeDeDefenseArmee, weapon: Weapon | undefined, cat: Catalogue): TestDesigne {
-  return mode === 'parade' ? attackTestOf(c, weapon ?? defaultParryWeapon(c, cat), 'melee', { ...EN_OPPOSITION, cat }) : { skill: { ...ESQUIVE } };
+  return mode === 'parade' ? attackTestOf(c, weapon ?? defaultParryWeapon(c, cat), 'melee', { ...EN_OPPOSITION, cat }) : { skill: sujetDEsquive(c, cat).skill };
 }
+
+/** Le sujet du Test d'Esquive de `c`, la nage à sa place dans l'eau (`sujetDansLEau`). CRB 032 l.47 */
+const sujetDEsquive = (c: Combatant, cat: Catalogue) => sujetDansLEau(c, { skill: { ...ESQUIVE }, characteristic: 'agilite' as CharKey | undefined }, cat);
 
 /** Détail d'un jet (pour l'affichage : base, modificateurs, cible, d100 et DR). */
 // Le modificateur étiqueté (`ModLine`) est défini dans `types.ts` — FORME UNIQUE, lisible des
@@ -1043,7 +1048,7 @@ export function attackModifiers(
   if (opts.kind === 'distance') {
     // Portée RÉSOLUE à l'usage (jet `{bf}` → BF×N ; mètres fixes inchangés) + modificateur de la munition tirée.
     const rangeM = opts.distanceTiles == null ? null : porteeDeTir(opts.resolveTrapping, attacker, weapon, cat);
-    const band = opts.distanceTiles != null && rangeM != null ? rangeBandId(opts.distanceTiles, rangeM, opts.metresPerTile, cat, reglesIgnorees(attacker, weapon, cat)) : null;
+    const band = opts.distanceTiles != null && rangeM != null ? rangeBandId(opts.distanceTiles, rangeM, opts.metresPerTile, cat, reglesIgnorees(attacker, weapon, cat), target ?? undefined) : null;
     const sansPorteeAuContact = !!target && isEngagedWith(attacker, target, cat) && qualiteACapacite(weapon, 'sansModificateurDePorteeAuContact', cat) !== undefined; // CRB 086 l.254
     if (band && !sansPorteeAuContact) {
       const sansPenalite = qualiteACapacite(weapon, 'sansPenaliteDePortee', cat) !== undefined; // LSS 32 l.43
@@ -1211,7 +1216,7 @@ export function defenseModifiers(
 ): ModificateursDuTest {
   const out: ModificateursDuTest = { mods: [], modsDR: [], sources: [] };
   verser(out, advantageModLine(defender, cat));
-  const etat: EtatTestCtx = { skill: mode === 'parade' ? weaponSkillId('melee') : mode === 'esquive' ? 'esquive' : undefined, characteristic: defenseTestChar(mode) ?? undefined };
+  const etat: EtatTestCtx = { skill: mode === 'parade' ? weaponSkillId('melee') : mode === 'esquive' ? sujetDEsquive(defender, cat).skill.id : undefined, characteristic: defenseTestChar(defender, mode, cat) ?? undefined };
   out.mods.push(...conditionModLines(defender, etat, cat));
   if (mode === 'parade') verser(out, ...drDesEtats(defender, etat, cat), ...drPassifs(defender, etat, cat), ...desavantageDesEtats(defender, etat, cat));
   if (mode !== 'social') verser(out, ...sourcesDAvantage(defender, testDeDefenseArmee(defender, mode, weapon, cat), SANS_ETAT_DE_PARTIE, cat));
@@ -1229,15 +1234,15 @@ export function defenseModifiers(
     if (!parante?.resolveChar) out.modsDR.push(...activeCharTestDRParts(defender, 'capacite-de-combat', { weaponHand: parante?.hand, deuxMains: parante?.hands === 2 }, cat));
   }
   if (mode !== 'social' && defender.dualStrikeDefensePenalty) out.mods.push({ label: 'Maniement deux armes', value: defender.dualStrikeDefensePenalty, famille: 'jet', ref: RULE_REF['combat-deux-armes'] }); // LDB 10 l.773
-  out.mods.push(...weatherTestMods(defender.envWeather, defenseTestChar(mode), cat)); // EDOC 8 l.82
-  out.mods.push(...precipitationTestMods(defender.envPrecipitation, defenseTestSkill(mode), cat)); // MDG 13 l.185
+  out.mods.push(...weatherTestMods(defender.envWeather, defenseTestChar(defender, mode, cat), cat)); // EDOC 8 l.82
+  out.mods.push(...precipitationTestMods(defender.envPrecipitation, defenseTestSkill(defender, mode, cat), cat)); // MDG 13 l.185
   return out;
 }
 
 /** Compétence RÉELLE d'un mode de défense (Parade = Corps à corps, Esquive = Esquive) — clé du canal de
  *  Précipitations (MDG 13 l.187-200). La substitution sociale n'en désigne aucune. */
-function defenseTestSkill(mode: DefenseMode): RefDesignee | undefined {
-  return mode === 'parade' ? { id: 'corps-a-corps' } : mode === 'esquive' ? { id: 'esquive' } : undefined;
+function defenseTestSkill(c: Combatant, mode: DefenseMode, cat: Catalogue): RefDesignee | undefined {
+  return mode === 'parade' ? { id: 'corps-a-corps' } : mode === 'esquive' ? sujetDEsquive(c, cat).skill : undefined;
 }
 
 /** Le jet est-il le Test d'attaque, ou un Test de défense de Corps à corps ? LDB 13 l.183 ; LDB 62 l.248. */
@@ -1247,8 +1252,10 @@ function testDArmeOuDeCorpsACorps(b: Pick<RollBreakdown, 'mode'>): boolean {
 
 /** Caractéristique RÉELLE d'un mode de défense (Parade = Test de CC, Esquive = Agilité) — pour le canal météo
  *  « Tests physiques » (EDOC 8 l.82). La substitution sociale n'est PAS un Test physique → `null` (aucune). */
-function defenseTestChar(mode: DefenseMode): CharKey | null {
-  return mode === 'parade' ? 'capacite-de-combat' : mode === 'esquive' ? 'agilite' : null;
+function defenseTestChar(c: Combatant, mode: 'esquive', cat: Catalogue): CharKey;
+function defenseTestChar(c: Combatant, mode: DefenseMode, cat: Catalogue): CharKey | null;
+function defenseTestChar(c: Combatant, mode: DefenseMode, cat: Catalogue): CharKey | null {
+  return mode === 'parade' ? 'capacite-de-combat' : mode === 'esquive' ? entreeDe('skills', sujetDEsquive(c, cat).skill.id, cat)?.characteristic ?? 'agilite' : null;
 }
 
 /** LA ligne d'AVANTAGE d'un porteur (`LDB 14 l.215`), ou `null`
@@ -1736,40 +1743,45 @@ export function resolveMelee(
   return res;
 }
 
+/** Ce que la portée lit de la cible. */
+type CibleDeTir = Pick<Combatant, 'enVol'>;
+
 type RangeeDeRegleData = NonNullable<EntreeDuDataset<'regles'>['rangees']>[number];
 
 /** Bande de portée applicable : la première rangée en vigueur de `portee-d-une-arme` (`LDB 62 l.196-206`,
  *  `LDB 14 l.50-86` ; `CRB 086 l.126`) dont le plafond, en mètres ou en facteur de la Portée `rangeMeters`, contient la
  *  distance ; `undefined` au-delà. Une arme qui ignore la règle (`ignorees`, `reglesIgnorees`) n'a que sa Portée : la
  *  rangée au plafond d'une Portée, jusqu'à elle. LDB 62 l.101 ; CRB 086 l.198
- *  `metresPerTile` = échelle de la Scène (`sceneMetresPerTile`), LDB 15 l.12. */
+ *  `metresPerTile` = échelle de la Scène (`sceneMetresPerTile`), LDB 15 l.12. Une `cible` en vol se tire une rangée plus
+ *  loin, hors d'atteinte au-delà de la dernière. LDB 85 l.437 ; CRB 115 l.110 */
 function rangeBandAt(
-  distanceTiles: number, rangeMeters: number, metresPerTile: number, cat: Catalogue, ignorees: ReturnType<typeof reglesIgnorees> | undefined,
+  distanceTiles: number, rangeMeters: number, metresPerTile: number, cat: Catalogue, ignorees: ReturnType<typeof reglesIgnorees> | undefined, cible: CibleDeTir | undefined,
 ): RangeeDeRegleData | undefined {
   const m = distanceTiles * metresPerTile;
   const rangees = rangeesDeRegle('portee-d-une-arme', cat);
   if (ignorees?.has('portee-d-une-arme')) return m <= rangeMeters ? rangees.find((b) => b.plafond === 1) : undefined;
-  return rangees.find((b) => m <= (b.plafondMetres ?? rangeMeters * b.plafond!));
+  const i = rangees.findIndex((b) => m <= (b.plafondMetres ?? rangeMeters * b.plafond!));
+  return i < 0 ? undefined : rangees[i + (cible?.enVol ? 1 : 0)];
 }
 
 /** Nom de la bande de portée — pour l'affichage. */
-export function rangeBandName(distanceTiles: number, rangeMeters: number, metresPerTile: number, cat: Catalogue = catalogueDuProcessus()): string | null {
-  return rangeBandAt(distanceTiles, rangeMeters, metresPerTile, cat, undefined)?.label ?? null;
+export function rangeBandName(distanceTiles: number, rangeMeters: number, metresPerTile: number, cat: Catalogue = catalogueDuProcessus(), cible?: CibleDeTir): string | null {
+  return rangeBandAt(distanceTiles, rangeMeters, metresPerTile, cat, undefined, cible)?.label ?? null;
 }
 
 /** id STABLE de la bande de portée courante (≠ libellé) ; null si hors de portée. */
 export function rangeBandId(
-  distanceTiles: number, rangeMeters: number, metresPerTile: number, cat: Catalogue = catalogueDuProcessus(), ignorees: ReturnType<typeof reglesIgnorees> | undefined = undefined,
+  distanceTiles: number, rangeMeters: number, metresPerTile: number, cat: Catalogue = catalogueDuProcessus(), ignorees: ReturnType<typeof reglesIgnorees> | undefined = undefined, cible?: CibleDeTir,
 ): RangeBandId | null {
-  return (rangeBandAt(distanceTiles, rangeMeters, metresPerTile, cat, ignorees)?.id as RangeBandId | undefined) ?? null;
+  return (rangeBandAt(distanceTiles, rangeMeters, metresPerTile, cat, ignorees, cible)?.id as RangeBandId | undefined) ?? null;
 }
 
 /** Le tir est-il REFUSÉ car la cible est plus PROCHE que la bande minimale autorisée de l'arme (machines de
  *  siège ADE II 8 l.251/253 : « à Bout Portant » / « distance inférieure à leur Portée Courte ») ? C'est
  *  un REFUS, pas un malus. `false` si l'arme n'a pas de minimale, ou si la cible est HORS de portée (autre
  *  gate) — on ne refuse QUE parce qu'elle est trop proche. */
-export function belowMinRangeBand(distanceTiles: number, rangeMeters: number, minBand: RangeBandId, metresPerTile: number, cat: Catalogue = catalogueDuProcessus()): boolean {
-  const cur = rangeBandId(distanceTiles, rangeMeters, metresPerTile, cat);
+export function belowMinRangeBand(distanceTiles: number, rangeMeters: number, minBand: RangeBandId, metresPerTile: number, cat: Catalogue = catalogueDuProcessus(), cible?: CibleDeTir): boolean {
+  const cur = rangeBandId(distanceTiles, rangeMeters, metresPerTile, cat, undefined, cible);
   if (cur == null) return false; // hors de portée : géré ailleurs, pas « trop proche »
   const ordre: readonly RangeBandId[] = RANGEES_DE_REGLE['portee-d-une-arme'];
   return ordre.indexOf(cur) < ordre.indexOf(minBand);
@@ -1803,7 +1815,7 @@ export function rangedDefenseModes(
   const modes = new Set<'parade' | 'esquive'>();
   if (isEngagedWith(attacker, defender)) modes.add('parade'); // tireur Engagé (l.70) : toute Corps à corps
   else if (los && (rangedOpposeWeapon(defender.weapons, cat) || pareLesTirs(bouclierDuBinome, cat))) modes.add('parade'); // bouclier Protectrice 2+ en Ligne de Vue (l.307) ; ZI 13 l.193
-  if (porteeDuTir(distanceTiles, porteeDeTir(resolveTrapping, attacker, weapon, cat), metresPerTile, cat, reglesIgnorees(attacker, weapon, cat)) === 'bout-portant')
+  if (porteeDuTir(distanceTiles, porteeDeTir(resolveTrapping, attacker, weapon, cat), metresPerTile, cat, reglesIgnorees(attacker, weapon, cat), defender) === 'bout-portant')
     modes.add('esquive'); // Bout Portant (l.62)
   if ((bouclierQuiCompte(defender, bouclierDuBinome, weapon.type, cat)?.pa ?? 0) >= 2) modes.add('esquive'); // CRB 087 l.36
   if (sansEsquive(defender)) modes.delete('esquive');
@@ -1854,12 +1866,12 @@ export function resolveRanged(
   const atkVal = combatValue(attacker, 'distance', weapon, cat);
   const rangeM = porteeDeTir(resolveTrapping, attacker, weapon, cat);
   const ignorees = reglesIgnorees(attacker, weapon, cat);
-  if (distanceTiles != null && rangeM != null && rangeBandId(distanceTiles, rangeM, metresPerTile, cat, ignorees) == null)
+  if (distanceTiles != null && rangeM != null && rangeBandId(distanceTiles, rangeM, metresPerTile, cat, ignorees, defender) == null)
     return { hit: false, attackerRoll: 0, netSL: 0, critical: false, advantageTo: null, defenderDefeated: false, issue: { id: 'horsDePortee', attaquant: nomDe(attacker) } };
   const avantLeJet = { kind: 'distance' as const, location, distanceTiles, env, metresPerTile, resolveTrapping };
   const m = attackModifiers(attacker, defender, weapon, avantLeJet, cat);
   const jet: JetDeTest = { porteur: attacker.id, teste: attackTestOf(attacker, weapon, 'distance', { cat }), malus: malusDeCombat(avecDR(m, modsDR ?? []), combatValueModParts(attacker, 'distance', weapon, cat), cat) };
-  const portee = porteeDuTir(distanceTiles, rangeM, metresPerTile, cat, ignorees);
+  const portee = porteeDuTir(distanceTiles, rangeM, metresPerTile, cat, ignorees, defender);
   const atk = jeterLAttaque(jet, jetImpose ?? d100(rng), cibleDuJetDeCombat(atkVal, 'intermediaire', combineMods(m.mods, cat)), combatBaseValue(attacker, 'distance', weapon, { cat }), defender, portee, m.sources, cat); // LDB 12 l.160 ; LDB 16 l.113
   const atkBd = bd(attackTestLabel(attacker, weapon, 'distance', cat), atkVal, atk, composeAttack(avecDR(attackModifiers(attacker, defender, weapon, { ...avantLeJet, solde: atk.soldeDAvantage }, cat), modsDR ?? []), cat), cat);
   // Tir DÉFENDU (RAW : Protectrice 2+ LDB 62 l.296 / Bout Portant 14 l.40 / tireur Engagé 14 l.41) →
@@ -1875,9 +1887,9 @@ export function resolveRanged(
 
 /** La portée d'un tir à `distanceTiles` cases d'une arme de Portée `rangeMeters` : bout portant dans sa première bande. */
 export function porteeDuTir(
-  distanceTiles: number | undefined, rangeMeters: number | null | undefined, metresPerTile: number, cat: Catalogue, ignorees: ReturnType<typeof reglesIgnorees>,
+  distanceTiles: number | undefined, rangeMeters: number | null | undefined, metresPerTile: number, cat: Catalogue, ignorees: ReturnType<typeof reglesIgnorees>, cible: CibleDeTir | undefined,
 ): PorteeDuCoup {
-  return distanceTiles != null && rangeMeters != null && rangeBandId(distanceTiles, rangeMeters, metresPerTile, cat, ignorees) === 'bout-portant' ? 'bout-portant' : 'distance';
+  return distanceTiles != null && rangeMeters != null && rangeBandId(distanceTiles, rangeMeters, metresPerTile, cat, ignorees, cible) === 'bout-portant' ? 'bout-portant' : 'distance';
 }
 
 /** Jet d'attaque FIGÉ d'un TIR (Test de Projectiles, mods de portée/Taille/État inclus) — mirror de
@@ -1897,7 +1909,7 @@ export function rollRangedAttacker(
   const m = attackModifiers(attacker, defender, weapon, { kind: 'distance', location, distanceTiles, env, metresPerTile, resolveTrapping }, cat);
   const jet: JetDeTest = { porteur: attacker.id, teste: attackTestOf(attacker, weapon, 'distance', { cat }), malus: malusDeCombat(m, combatValueModParts(attacker, 'distance', weapon, cat), cat) };
   const cible = cibleDuJetDeCombat(combatValue(attacker, 'distance', weapon, cat), 'intermediaire', combineMods(m.mods, cat));
-  const portee = porteeDuTir(distanceTiles, porteeDeTir(resolveTrapping, attacker, weapon, cat), metresPerTile, cat, reglesIgnorees(attacker, weapon, cat));
+  const portee = porteeDuTir(distanceTiles, porteeDeTir(resolveTrapping, attacker, weapon, cat), metresPerTile, cat, reglesIgnorees(attacker, weapon, cat), defender);
   return jeterLAttaque(jet, d100(rng), cible, combatBaseValue(attacker, 'distance', weapon, { cat }), defender, portee, m.sources, cat); // LDB 12 l.160
 }
 

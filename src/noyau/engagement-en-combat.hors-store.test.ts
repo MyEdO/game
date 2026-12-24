@@ -189,7 +189,7 @@ describe('Le verrou de l’Engagement aux deux cœurs, l’Allonge au 5e (LDB 13
   /** La monture `m` menée par `r`, Engagée avec `h1`, au contact de `h1` et de `h2`, nommé le premier : la cible de sa frappe. */
   function cibleDeLaMonture(cat: Catalogue) {
     const [m, r, h2, h1] = [mk('m', 'ennemi', 10, 10), mk('r', 'ennemi', 10, 10), mk('h2', 'heros', 10, 11), mk('h1', 'heros', 11, 10)];
-    mountUp(r, m, []);
+    mountUp(null, r, m, []);
     engage(m, h1);
     const b = arene(cat, [m, r, h2, h1]);
     runEnemyAI(b.getState, b.setState, 'm');

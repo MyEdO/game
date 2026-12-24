@@ -54,7 +54,7 @@ function horsCandidat(a: Combatant, b: BattleState): GesteDuNoyau[] {
   const munition = (a.items ?? []).find((i) => i.kind === 'ammo')?.uid ?? X;
   const gestes: [string, unknown[]][] = [
     ['armerLAttaque', [X]], ['lancerLAttaqueDeZone', [X]], ['rechargerLArme', [X]], ['approvisionnerLArme', [X]],
-    ['approvisionnerLArme', [munition, X]], ['aspergerDEau', [X]], ['aspergerDEau', [autre]], ['gagnerLAvantage', [X]],
+    ['approvisionnerLArme', [munition, X]], ['aspergerDEau', [X]], ['aspergerDEau', [autre]], ['secourirUnNoye', [X]], ['gagnerLAvantage', [X]],
     ['faireUnBattement', [X]], ['tenterDeDistraire', [X]], ['manoeuvrerSurSoi', [X]], ['monterEnSelle', [X]],
     ['servirLePoste', [X]], ['manoeuvrerLeNavire', [autre]],
     ['chanterLaChanson', [autre]], ['chanterLaChanson', [X]],

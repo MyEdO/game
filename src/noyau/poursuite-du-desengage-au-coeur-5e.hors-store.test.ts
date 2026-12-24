@@ -154,7 +154,7 @@ describe('Le Move de plus de qui se Désengage (CRB 021 l.278)', () => {
   it('en selle, il est au corps qui porte ; il s’éteint au Tour suivant', () => {
     const h = C('heros', 'h', 20, 10, { ...avec(FUYARD), ...contre('e'), advantage: elanFixe(1) });
     const cheval = C('heros', 'cheval', 20, 10, { movement: 8, mountable: true });
-    mountUp(h, cheval, []);
+    mountUp(null, h, cheval, []);
     const c = champ([h, cheval, C('ennemi', 'e', 19, 10, contre('h'))]);
     parMomentum(c);
     expect(c.b().moveDeFuite).toMatchObject({ corps: 'cheval', total: 16 });
@@ -270,7 +270,7 @@ describe('La poursuite de qui se Désengage (CRB 021 l.510)', () => {
     const c = finDuTourDeP({ z: { talents: [] } }, undefined, (x) => {
       const cheval = C('heros', 'cheval', 19, 9, { movement: 8, mountable: true });
       x.b().combatants.push(cheval);
-      mountUp(x.ici('a'), cheval, []);
+      mountUp(null, x.ici('a'), cheval, []);
     });
     avanceEtapeCascade(c.banc.getState, undefined, () => 'poursuivre');
     expect(etape(c)).toMatchObject({ kind: 'testDePoursuiteDuDesengage', teste: { skill: { id: 'chevaucher' } } });

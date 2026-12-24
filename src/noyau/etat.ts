@@ -340,6 +340,8 @@ export interface BattleState {
   /** Budget de Mouvement du Tour de Course (`budgetDuTourDeCourse`), posé par l'étape de Course, lu par
    *  `movementRemaining` ; null hors Course, purgé au Tour/Round. LDB 15 l.41 */
   runBudget?: number | null;
+  /** L'actif s'est posé ce Tour : son Mouvement est clos, Course comprise (`changerDeVol`), purgé au Tour. LDB 85 l.433-435 ; CRB 115 l.108 */
+  atterri?: true;
   /** Réserve de déplacement du Tour, en cases, à part du Mouvement et de l'Action : versée par une Course qui n'a pas coûté
    *  l'Action (`reserveDeCourse`), au `corps` qui se déplace, dépensée en premier (`depenserLeMouvement`), purgée au Tour.
    *  CRB 036 l.239 */

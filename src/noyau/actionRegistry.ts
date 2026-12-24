@@ -69,6 +69,7 @@ import { possesses } from '../engine/skills';
 import { estUneOuverture, ouvertureDuSoin } from './soin';
 import { campAuContact } from './monde/combatGeometry';
 import { hasWaterContainer, waterSprayCandidates } from '../engine/suffocation';
+import { noyesASecourir } from './nage';
 import { alliesAPorteeDeVoix, canAidTeam } from './monde/commandTeam';
 import { spendableAdvantage } from './combat/advantagePool';
 import { alliesSansBouclier, pousseeAuBouclierPayable, prixDeLaReaction, reactionDeBouclierPortee } from './combat/porteBouclier';
@@ -88,6 +89,8 @@ import {
   ciblesDirigees,
   dirigeLibrement,
   mountOf,
+  refusDeChangerDeVol,
+  refusEnVol,
 } from './mount';
 import { inBattleId } from './monde/combatants';
 import {
@@ -301,6 +304,12 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   'sortie-possible': (ctx) => verdict(refusDeQuitterLeCombat(ctx, catalogueDu(ctx))),
   /** Se mettre à terre pour ramper (`passageARamper`). LSS 38 l.15, l.25 */
   'passage-a-ramper': (ctx) => (ctx.scene && passageARamper(ctx.scene, ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'aucunPassageBas' })),
+  /** Finir son Mouvement en l'air, ou posé (`refusDeChangerDeVol`). LDB 85 l.433 ; CRB 115 l.108 */
+  'vol-a-tenir': (ctx) => verdict(refusDeChangerDeVol(ctx.battle, ctx.active, true, catalogueDu(ctx))),
+  'vol-a-finir': (ctx) => verdict(refusDeChangerDeVol(ctx.battle, ctx.active, false, catalogueDu(ctx))),
+  /** Redescendre d'une escalade entamée. LDB 15 l.55-57 ; CRB 032 l.13-15 */
+  'prise-a-quitter': ({ active }) => verdict(active.escalade ? null : { motif: 'pasEnEscalade', qui: nomDe(active) }),
+  'au-sol': ({ active }) => verdict(refusEnVol(active)),
   'plateau-a-quitter': ({ scene }) => (plateauAQuitter(scene) ? ok : no({ motif: 'horsDIssue' })),
   /** Course — verdict `refusDeCourse` (`refusDuTour.ts`, LDB 15 l.41), que lisent aussi `ouvrirLaCourse` et `computeRunReach`. */
   'course-possible': (ctx) => verdict(refusDeCourse(ctx.scene, ctx.battle, ctx.active, catalogueDu(ctx))),
@@ -519,7 +528,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
  *  `offresDeLActif` ne l'offre pas ; tout autre refus FERME l'offre en gardant sa raison. */
 export const GATES_DE_PERTINENCE: ReadonlySet<GateDAction> = new Set<GateDAction>([
   'fantassin', 'set-de-melee', 'tireur', 'casque-a-visiere', 'arme-de-repousse', 'engage', 'battement-connu', 'distraire-connu', 'battement-de-lame-connu', 'desarmement-connu', 'coup-bas-connu', 'desarmer-connu', 'porte-bouclier-du-crb', 'rang-a-transmettre',
-  'dressage-en-combat', 'frenesie-possible', 'equipe-a-aider', 'monte', 'monture-dans-l-etat', 'monture-a-diriger', 'pas-deja-en-joue', 'poste-servi', 'a-la-barre', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', GATE_ETAT_PORTE, 'depense-offerte', 'sous-l-ivresse', 'plateau-a-quitter', 'passage-a-ramper', 'gouffre-a-sauter',
+  'dressage-en-combat', 'frenesie-possible', 'equipe-a-aider', 'monte', 'monture-dans-l-etat', 'monture-a-diriger', 'pas-deja-en-joue', 'poste-servi', 'a-la-barre', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', GATE_ETAT_PORTE, 'depense-offerte', 'sous-l-ivresse', 'plateau-a-quitter', 'passage-a-ramper', 'gouffre-a-sauter', 'vol-a-tenir', 'vol-a-finir', 'prise-a-quitter',
 ]);
 
 /** L'arme à distance que prend `approvisionnerLArme` sans arme désignée : la première du porteur. */
@@ -604,6 +613,7 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
   },
   'cibles-aspersion': (ctx) =>
     hasWaterContainer(ctx.active) ? waterSprayCandidates(ctx.active, campAuContact(ctx.scene, ctx.battle, ctx.active), catalogueDuSelecteur(ctx)) : [],
+  'cibles-noyees': (ctx) => noyesASecourir(ctx.scene, ctx.battle, ctx.active, catalogueDuSelecteur(ctx)),
   'allies-a-portee-de-voix': ({ active, battle, scene }) => alliesAPorteeDeVoix(scene, active, battle.combatants),
   'allies-sans-bouclier-adjacents': (ctx) => alliesSansBouclier(ctx.scene, ctx.battle, ctx.active, catalogueDuSelecteur(ctx)),
   /** Les adversaires que sa monture frappe (`ciblesDirigees`). AA 09 l.48-53 */
@@ -772,6 +782,11 @@ export const ACTION_PORTEURS: Partial<Record<SelecteurDAction, PorteurDeclare>> 
   'cibles-aspersion': declarerPorteur(['targetId'], (c) => {
     const cible = c as Combatant;
     return { porteurId: cible.id, args: { targetId: cible.id } };
+  }),
+  /** Un allié qui se noie (`secourirUnNoye`). CRB 032 l.49 */
+  'cibles-noyees': declarerPorteur(['targetId'], (c) => {
+    const noye = c as Combatant;
+    return { porteurId: noye.id, args: { targetId: noye.id } };
   }),
   /** Un allié à qui transmettre le Momentum (`transmettreLeMomentum`). CRB 037 l.29 */
   'allies-a-portee-de-voix': declarerPorteur(['targetId'], (c) => {
@@ -950,6 +965,7 @@ const ARGUMENTS_DE_LA_BARRE: { readonly [V in keyof VerbesDeLaBarre]: LectureDuV
   basculerLeModeDeTouche: { args: [{ entree: (def) => def.modeDeTouche }] },
   basculerLaPosture: { args: [{ entree: (def) => def.stance }] },
   aspergerDEau: { args: [{ cle: 'targetId', defaut: (ctx) => waterSprayCandidates(ctx.active, campAuContact(ctx.scene, ctx.battle, ctx.active), catalogueDuSelecteur(ctx))[0]?.id, omissible: true }] },
+  secourirUnNoye: { args: [{ cle: 'targetId' }], requis: ['targetId'] },
   prendreLaDefensive: {},
   prendreLActionDePlus: {},
   rompreLEngagement: {},
@@ -957,6 +973,8 @@ const ARGUMENTS_DE_LA_BARRE: { readonly [V in keyof VerbesDeLaBarre]: LectureDuV
   gagnerLAvantage: { args: [{ cle: 'skillId' }], requis: ['skillId'] },
   seRelever: {},
   seMettreATerre: {},
+  basculerLeVol: {},
+  redescendre: {},
   faireUnBattement: { args: [{ cle: 'targetId', omissible: true }] },
   tenterDeDistraire: { args: [{ cle: 'targetId', omissible: true }] },
   tenterDeDesarmer: { args: [{ cle: 'targetId', omissible: true }] },

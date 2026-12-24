@@ -82,6 +82,7 @@ import { TABLES as testsDeScene } from './testsDeScene';
 import { TABLES as medicFlow } from './medicFlow';
 import { TABLES as consumableFlow } from './consumableFlow';
 import { TABLES as sites } from './sites';
+import { TABLES as nage } from './nage';
 import { TABLES as chargeDeChoc } from './combat/chargeDeChoc';
 import { TABLES as contactDuSort } from './contactDuSort';
 import { TABLES as engendrer } from './engendrer';
@@ -148,6 +149,7 @@ function assembler() {
     medicFlow.appliers,
     merchantFlow.appliers,
     paieDesAmbitions.appliers,
+    nage.appliers,
     partyFlow.appliers,
     personnel.appliers,
     portFlow.appliers,

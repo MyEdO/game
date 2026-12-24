@@ -6,6 +6,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { initialNet } from './etat';
 import { createHero } from '../engine/character';
 import { placeCombatant } from './monde/spawn';
+import type { Combatant } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
 import { engage, disengageFrom } from '../engine/engagement';
 import { mountUp } from './mount';
@@ -16,8 +17,6 @@ import { planFranchissement } from './fallMove';
 import { draineCascade } from './cascade.testkit';
 import { gesteDArete } from './gesteDArete';
 import type { GesteDeplacant } from './aretes';
-import { climbMovementCost } from '../engine/movement';
-import { sceneMetresPerTile } from '../geometry/grid';
 import { t } from '../i18n';
 import type { Pt } from './monde/path';
 import { texteRedige } from '../hote/journal.testkit';
@@ -77,6 +76,9 @@ const CAS: readonly CasGeste[] = [
 /** Le refus du dernier geste, dit à l’écran en combat comme hors combat (`refuserGeste`). */
 const dernierMot = (): RaisonDuRefus | undefined => g().refus?.raison;
 const dit = (refus: object) => expect(dernierMot()).toEqual(refus);
+
+/** `c` a les deux mains libres (LDB 15 l.57). */
+const mainsVides = (c: Combatant): void => { c.loadouts = []; c.weapons = []; };
 
 /** Combat : héros actif posté en `pos` sur `scene`, ennemis hors d'action (sauf `foe`, rendu vivant à la demande). */
 function combat(scene: Scene, pos: Pt, tour: { movementUsed?: number; acted?: boolean; movedPreAction?: boolean } = {}) {
@@ -193,7 +195,7 @@ describe('couple monté (LDB 14 l.179 ; CRB 032 l.53 ; #2205) : refus NOMMÉ qui
       const { H, foe } = combat(c.scene(), c.de);
       foe.dead = false;
       placeCombatant(foe, g().scene!, c.de);
-      mountUp(H, foe, []);
+      mountUp(null, H, foe, []);
       c.agir(c.vers);
       expect(aAgi(H.id, c.de)).toBe(false);
       dit({ motif: 'piedATerreRequis', action: { id: 'pied-a-terre' } });
@@ -204,7 +206,7 @@ describe('couple monté (LDB 14 l.179 ; CRB 032 l.53 ; #2205) : refus NOMMÉ qui
       const { H, foe } = combat(c.scene(), c.de);
       foe.dead = false;
       placeCombatant(foe, g().scene!, c.de);
-      mountUp(H, foe, []);
+      mountUp(null, H, foe, []);
       banc.setState({ net: { ...NET0, gmSeat: 0 }, battle: { ...g().battle!, turn: g().battle!.order.indexOf(foe.id) } });
       c.agir(c.vers);
       expect(aAgi(foe.id, c.de)).toBe(false);
@@ -215,25 +217,35 @@ describe('couple monté (LDB 14 l.179 ; CRB 032 l.53 ; #2205) : refus NOMMÉ qui
 });
 
 describe('coûts et refus NOMMÉS (A4)', () => {
-  it('escalade, combat : Mouvement restant sous le coût → refus NOMMÉ, rien ne bouge', () => {
+  it('échelle, combat : le Mouvement restant gravit ce qu’il couvre, la prise se tient (LDB 15 l.55)', () => {
     const { H } = combat(falaise({ kind: 'ladder' }), foot, { movementUsed: 3 });
     g().franchirLArete(top, 'escalade');
-    expect(aAgi(H.id, foot)).toBe(false);
-    expect(g().battle!.movementUsed).toBe(3);
-    dit({ motif: 'mouvementInsuffisant', qui: H.label, cout: climbMovementCost(4, sceneMetresPerTile(g().scene!)), geste: 'grimper' });
+    expect(g().battle!).toMatchObject({ movementUsed: 4, acted: false });
+    expect(g().battle!.combatants.find((x) => x.id === H.id)).toMatchObject({ pos: foot, escalade: { vers: top, metres: 1 } });
   });
 
-  it('escalade/chute, combat : Mouvement épuisé (`refusDuMouvement`) → refus NOMMÉ', () => {
-    for (const c of CAS.slice(0, 2)) {
-      const { H } = combat(c.scene(), c.de, { movementUsed: 4 });
-      c.agir(c.vers);
-      expect(aAgi(H.id, c.de), c.geste).toBe(false);
-      dit({ motif: 'mouvementEpuise', qui: H.label });
-    }
+  it('chute, combat : Mouvement épuisé (`refusDuMouvement`) → refus NOMMÉ', () => {
+    const c = CAS[1];
+    const { H } = combat(c.scene(), c.de, { movementUsed: 4 });
+    c.agir(c.vers);
+    expect(aAgi(H.id, c.de)).toBe(false);
+    dit({ motif: 'mouvementEpuise', qui: H.label });
+  });
+
+  it('échelle, combat : Mouvement épuisé, l’Action ouvre le Test ; prise, refus NOMMÉ (LDB 15 l.55)', () => {
+    combat(falaise({ kind: 'ladder' }), foot, { movementUsed: 4 });
+    g().franchirLArete(top, 'escalade');
+    expect(g().battle!.acted).toBe(true);
+    expect(g().pendingTest).not.toBeNull();
+    const { H } = combat(falaise({ kind: 'ladder' }), foot, { movementUsed: 4, acted: true });
+    g().franchirLArete(top, 'escalade');
+    expect(aAgi(H.id, foot)).toBe(false);
+    dit({ motif: 'mouvementEpuise', qui: H.label });
   });
 
   it('escalade à Test, Action déjà prise → refus NOMMÉ (pas d’Action gratuite)', () => {
     const { H } = combat(falaise({ kind: 'surface' }), foot, { acted: true });
+    mainsVides(g().battle!.combatants.find((x) => x.id === H.id)!);
     g().franchirLArete(top, 'escalade');
     expect(aAgi(H.id, foot)).toBe(false);
     dit({ motif: 'testSansAction', qui: H.label, test: 'escalade' });
@@ -389,6 +401,7 @@ describe('Test d’Escalade (LDB 15 l.57) : celui du GRIMPEUR', () => {
     foes.forEach((e) => { e.dead = true; e.engagedWith = []; });
     cH.engagedWith = []; cS.engagedWith = [];
     const scene = falaise({ kind: 'surface' });
+    mainsVides(cH); mainsVides(foes[0]);
     placeCombatant(cH, scene, foot);
     placeCombatant(cS, scene, { x: 0, y: 3 });
     banc.setState({ scene, journal: [], refus: null, pendingTest: null, battle: { ...b, turn: b.order.indexOf(H.id), action: null, movementUsed: 0, acted: false, movedPreAction: false, reachable: new Map(), preview: null } });

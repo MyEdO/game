@@ -57,7 +57,7 @@ export function reculPerturbant(etat: { scene: Scene | null; battle: BattleState
   return { ...recul, bloque: recul.chute === undefined && recul.pushed < cases };
 }
 
-const rayonDe = (scene: Scene, c: Combatant, cat: Catalogue) => rayonDuCorps(c, sceneMetresPerTile(scene), cat);
+export const rayonDe = (scene: Scene, c: Combatant, cat: Catalogue) => rayonDuCorps(c, sceneMetresPerTile(scene), cat);
 /** `mover` dégage-t-il de son chemin `c`, de Taille strictement inférieure ? LDB 85 l.373-374 */
 export const degageDeSonChemin = (mover: Combatant, c: Combatant, cat: Catalogue): boolean => sizeGap(c.size, mover.size, cat) < 0;
 
@@ -74,7 +74,7 @@ export function displaceSmaller(get: Get, mover: Combatant): boolean {
   const cat = catalogueDu(get());
   let moved = false;
   for (const c of battle.combatants) {
-    if (c.id === mover.id || c.mountId || isOutOfAction(c) || !c.pos) continue; // un cavalier suit sa monture, LDB 14 l.179
+    if (c.id === mover.id || c.mountId || c.escalade || isOutOfAction(c) || !c.pos) continue; // un cavalier suit sa monture, LDB 14 l.179
     if (!degageDeSonChemin(mover, c, cat) || !seChevauchent(scene, mover, c, cat)) continue;
     const free = caseLibreAutourDe(scene, battle, c, c.pos, cat); // co-occupation tolérée sans case libre
     if (free) { placerLeCouple(battle, scene, c, free); moved = true; }

@@ -15,6 +15,13 @@ const cat = catalogueDeTest({
     ...REGLES_DES_FLUX,
     { type: 'reglesOptionnelles', id: 'escalade-chute-sur-echec', label: 'Chute sur échec d’escalade', ref: 'LDB 15 l.53-57, l.80-84', group: 'Combat', kind: 'flag', default: true },
   ],
+  'regles.json': [{
+    type: 'regles', id: 'escalade', label: 'Escalade', source,
+    tests: [
+      { id: 'vite', label: 'Grimper plus vite', source, test: { skill: { id: 'escalade' }, difficulty: 'accessible' } },
+      { id: 'paroi', label: 'Escalader une paroi', source, test: { skill: { id: 'escalade' }, difficulty: 'intermediaire' } },
+    ],
+  }],
   'stakes.json': [
     { type: 'stakes', id: 'escalade-test', label: 'Escalade', cascade: 'combat', source },
     { type: 'stakes', id: 'escalade-test-sans-chute', label: 'Escalade sans chute', cascade: 'combat', source },

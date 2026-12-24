@@ -102,7 +102,7 @@ import { estCompetenceDePropulsion } from '../engine/propulsion';
 import { choisirLaMunition } from '../engine/items';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau, JeuDuNoyau } from './machinerieDuNoyau';
 import type { Scene } from './monde/scene';
-import { pnjSansCase, spawnEnemy } from './monde/spawn';
+import { placeCombatant, pnjSansCase, spawnEnemy } from './monde/spawn';
 import { dechargerApresUsage, posteDeLaBataille } from './monde/shipPostes';
 import { freeTilesNear, inscrireEnBataille } from './summonFlow';
 import { provenanceDesNavires } from './planDeNavire';
@@ -591,7 +591,7 @@ export function monterLesVagues(battle: BattleState, scene: Scene, cat: Catalogu
     const aBord = new Set([...ponts].filter(([, id]) => id === hull.id).map(([cle]) => cle));
     const montes = freeTilesNear(scene, battle, hull.pos, Math.min(r.vague, r.restant), premier, cat, aBord.size ? aBord : undefined).map((pos, i) => {
       const c = i === 0 ? premier : marin(i);
-      c.pos = pos;
+      placeCombatant(c, scene, pos, cat);
       return c;
     });
     if (!montes.length) continue;

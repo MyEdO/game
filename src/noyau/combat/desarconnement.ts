@@ -8,7 +8,7 @@ import { hauteurDeSelle, SOURCE_DE_CHUTE } from '../../engine/movement';
 import { COND, hasCondition, isOutOfAction, sortirDeLaRencontre, tenirEnSelle } from '../../engine/conditions';
 import { EMPTY_FLOW, flowFromEffects, testFlow } from '../../engine/flowCore';
 import { testDeRegle } from '../../engine/reglesChiffrees';
-import { entreeDe, regleActive } from '../../data/schemas/catalogue/catalogue';
+import { entreeDe, regle, regleActive } from '../../data/schemas/catalogue/catalogue';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import { bus, EVT } from '../bus';
 import { enfilerAuJournal } from '../combatEffects';
@@ -61,7 +61,8 @@ export function sAccrocher(get: Get, cavalier: Combatant): void {
 }
 
 /** `cavalier` tombe de sa monture par le fait de `origine` : le lien défait, puis la chute, son dé à la porte. Sans effet à pied ;
- *  `dejaTombe`, il ne tombe pas une seconde fois. La monture debout rentre dans l'ordre du Round, et peut partir seule. AA 09 l.114-116, l.124 */
+ *  `dejaTombe`, il ne tombe pas une seconde fois ; d'une monture en vol, de la hauteur `vol-hauteur-de-chute`. La monture debout ou
+ *  en vol rentre dans l'ordre du Round, et peut partir seule. AA 09 l.114-116, l.124 ; LDB 85 l.435 */
 export function desarconner(get: Get, set: Set, cavalier: Combatant, origine: CorpsDuCouple, dejaTombe = false): void {
   const { battle, scene, catalogue: cat } = get();
   const monture = battle && mountOf(battle, cavalier);
@@ -70,10 +71,10 @@ export function desarconner(get: Get, set: Set, cavalier: Combatant, origine: Co
   dismount(battle, scene, cavalier, lien);
   enfilerAuJournal(get, set, lien, cavalier.id);
   if (battle.order[battle.turn] === cavalier.id) Object.assign(battle, { action: null, reachable: new Map() });
-  if (!isOutOfAction(monture, cat)) rentrerDansLOrdre(battle, monture.id);
+  if (!monture.dead && (monture.enVol || !isOutOfAction(monture, cat))) rentrerDansLOrdre(battle, monture.id);
   bus.emit(EVT.SCENE_DIRTY);
   if (!cavalier.dead && !dejaTombe) runCombatFlow({ get, set, target: cavalier, caster: cavalier, label: libelleDeLEntite(SOURCE, cat), opsCtx: { source: SOURCE, auteurId: null } },
-    flowFromEffects<Effect>([{ type: 'ops', on: 'target', ops: [{ op: 'fall', hauteur: { metres: hauteurDeSelle(monture.size, cat) } }] }]));
+    flowFromEffects<Effect>([{ type: 'ops', on: 'target', ops: [{ op: 'fall', hauteur: { metres: monture.enVol ? regle('vol-hauteur-de-chute', cat) : hauteurDeSelle(monture.size, cat) } }] }]));
   if (origine === 'cavalier') laisserLaMonture(get, set, monture);
 }
 

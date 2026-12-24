@@ -656,6 +656,12 @@ vêtements/armure/équipement.
 **En combat aquatique :** remplace Athlétisme pour déterminer le Mouvement. Vitesse = moitié de la
 Caractéristique de Mouvement.
 
+**Lectures maison révisables** (#6977) : sans la Compétence, l'eau profonde ne se traverse pas et qui s'y trouve suffoque aussitôt
+([traumatisme.md](traumatisme.md#14-noyade-et-suffocation), `LDB 18 l.346`). L'Esquive y reste l'Esquive, et le livre ne règle aucun
+sauvetage. En voyage, le groupe entre dans l'eau quand chacun de ses membres valides sait nager.
+
+Donnée : `src/data/regles.json › nage`.
+
 **Sources RAW :** LDB 09 l.373-377
 
 ---

@@ -11,7 +11,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
 import type { Scene } from './monde/scene';
 import { moveEnv } from './monde/combatGeometry';
-import { moveReachFor } from './monde/path';
+import { reachable } from './monde/path';
 import { terrainDeTest } from './monde/sceneCatalogue.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { desEnSuite } from '../engine/dice.testkit';
@@ -87,7 +87,7 @@ function ouvrir(sol: string, ...combattants: Combatant[]): { banc: Banc; de: (id
   return { banc, battle: lire, de: (id) => lire().combatants.find((c) => c.id === id)! };
 }
 const cases = (b: BattleState, c: Combatant, sol: string) => {
-  const portee = moveReachFor(c, couloir(sol), c.pos!, 8, moveEnv(couloir(sol), b, c, CAT), CAT);
+  const portee = reachable(couloir(sol), c.pos!, 8, moveEnv(couloir(sol), b, c, CAT), CAT);
   return [...portee.keys()].map((k) => Number(k.split(',')[0])).filter((x) => x !== c.pos!.x).sort((a, z) => a - z);
 };
 

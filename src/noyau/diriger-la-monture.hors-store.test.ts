@@ -56,7 +56,7 @@ function selle({ traits = [], emerite = false, camp = 'heros' as 'heros' | 'enne
     } as never,
   });
   relire();
-  mountUp(cavalier, monture, [], cat);
+  mountUp(null, cavalier, monture, [], cat);
 }
 const offres = () => {
   const s = banc.getState();
@@ -194,7 +194,7 @@ describe('la monture dirigée au cœur 4e', () => {
     banc.setState((s) => ({ battle: { ...s.battle!, order, baseOrder: [...order], acted: true } }));
     advanceTurn(banc.getState, banc.setState);
     relire();
-    mountUp(cavalier, monture, [], cat);
+    mountUp(null, cavalier, monture, [], cat);
     expect(offres().some((o) => o.gate.ok)).toBe(false);
   });
 

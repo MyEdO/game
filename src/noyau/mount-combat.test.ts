@@ -53,7 +53,7 @@ const montants = (l: LigneDeModificateur[]) => l.map((x) => ('value' in x ? x.va
 const couple = (autres: Combatant[] = [], cheval: Partial<Combatant> = {}) => {
   const monture = mk('cheval', 'grande', { movement: 8, ...cheval });
   const cavalier = mk('cavalier', 'moyenne');
-  mountUp(cavalier, monture, []);
+  mountUp(null, cavalier, monture, []);
   return { monture, cavalier, b: battle([monture, cavalier, ...autres]) };
 };
 

@@ -55,7 +55,7 @@ describe.each(COEURS)('La monture Brisée, au cœur %s (AA 09 l.61-63)', (coeur,
       } as never,
     });
     relire();
-    mountUp(cavalier, monture, [], cat);
+    mountUp(null, cavalier, monture, [], cat);
     if (brise) poserLEtat(monture, COND.brise, brise, cat);
   }
   const relire = () => { [cavalier, monture, adversaire] = banc.getState().battle!.combatants; };

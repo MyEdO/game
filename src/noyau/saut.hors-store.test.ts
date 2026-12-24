@@ -31,7 +31,7 @@ const LIVRE = {
   ...remplacerLesEntrees(BIBLIOTHEQUE, 'regles', [{ id: 'saut', type: 'regles', label: 'Saut de fixture', desc: '', source: sourceDuCoeur('4e'),
     tests: [test('avec-elan', 'accessible'), test('sans-elan', 'intermediaire')],
     variants: [{ ...QUAND_5E, tests: [test('avec-elan', 'intermediaire', OU), test('sans-elan', 'intermediaire', OU)],
-      sautAuMouvement: { perSL: { every: 1, amount: 1, apresLePremier: true }, plafond: 3, plusDurJusqua: 3, plusFacileDes: 5 } }] } as { id: string },
+      sautAuMouvement: { perSL: { every: 1, amount: 1, apresLePremier: true }, plafond: 3, plusDurJusqua: 3, plusFacileDes: 5, rattrapage: { test: { skill: { id: 'athletisme' }, difficulty: 'intermediaire' } } } }] } as { id: string },
   { id: 'viser', type: 'regles', label: 'Viser de fixture', desc: '', source: sourceDuCoeur('4e'), variants: [{ ...QUAND_5E, perdueATout: true }] } as { id: string }]),
   ...remplacerLesEntrees(BIBLIOTHEQUE, 'actions', [{ id: 'saut', type: 'actions', label: 'Saut de fixture', icon: 'ressource/mouvement', surface: 'situation', gate: ['gouffre-a-sauter', 'saut-possible'],
     run: 'armerLIntention', intent: 'portee-saut', coutAction: 'action', rule: { id: 'saut', type: 'regle' }, source: sourceDuCoeur('4e'), rendu: null, variants: [{ ...QUAND_5E, coutDuCavalier: 'gratuit' }] } as { id: string }]),
@@ -75,7 +75,7 @@ const auBord = (coeur: Coeur, largeur: number, over: object = {}, scene = gouffr
 function enSelle(coeur: Coeur, largeur: number, monture: object = {}): Champ {
   const h = C('heros', 'h', BORD);
   const cheval = C('heros', 'cheval', BORD, { movement: 8, mountable: true, ...monture });
-  mountUp(h, cheval, []);
+  mountUp(null, h, cheval, []);
   return champ(coeur, [h, cheval, C('ennemi', 'e', L - 1)], gouffre(largeur));
 }
 const offre = (c: Champ) => actionGate('saut', { active: c.ici('h'), battle: c.b(), scene: c.banc.getState().scene, gameTime: 0, catalogue: c.cat });

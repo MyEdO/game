@@ -1728,6 +1728,14 @@ export interface Combatant {
    *  tient donc aucune case de son empreinte (`casesTenues`, `combatantAtTile`). Posé par `placeCombatant` à CHAQUE
    *  placement, comme `offTerrain`. */
   surSesPonts?: boolean;
+  /** En l'air entre deux tours : il a volé et ne s'est pas posé (`poserLeVol`), son couple avec lui. LDB 85 l.433-439 ;
+   *  CRB 115 l.108-110 */
+  enVol?: true;
+  /** Dans une eau profonde où il nage ou se noie (`estEauProfonde`), re-dérivé à chaque pose. CRB 032 l.47 */
+  dansLEau?: true;
+  /** Une escalade inachevée : l'arête franchie vers `vers`, les mètres déjà grimpés depuis sa case (`avancerLEscalade`).
+   *  LDB 15 l.55-57 ; CRB 032 l.13-15 */
+  escalade?: { vers: { x: number; y: number; z?: number }; metres: number };
   /** Catégorie de Taille (LDB 85). Optionnel ; défaut Moyenne au point de lecture (`effectiveSize`). */
   size?: import('./size').SizeCategory;
   /** EMPREINTE de grille (côté N×N), DÉCOUPLÉE de la Taille créature `size` (lue par `footprintN`). Pour les

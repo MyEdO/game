@@ -237,7 +237,7 @@ Comme Action, on **choisit une Skill à employer défensivement** : jusqu'au dé
 - [ATTACKING — les quatre étapes de l'attaque](#attacking--les-quatre-étapes-de-lattaque)
 - [Leadership in Combat — ordres, ralliement et transfert de Momentum](#leadership-in-combat--ordres-ralliement-et-transfert-de-momentum) — Tests en Free Action
 - [MAKING A TEST — déclenchement et procédure du Test](tests.md#making-a-test--déclenchement-et-procédure-du-test)
-- [Leaping — le saut](deplacement.md#leaping--le-saut) et [Climbing — la vitesse sur une échelle](deplacement.md#climbing--la-vitesse-sur-une-échelle)
+- [Leaping — le saut](deplacement.md#leaping--le-saut) et [Climbing — l'escalade](deplacement.md#climbing--lescalade)
 - [CASTING TEST — le Test d'incantation](magie.md#casting-test--le-test-dincantation)
 - aires `competences`, `talents` (fiches à extraire)
 
@@ -1606,7 +1606,7 @@ La règle du froid renvoie aux Trappings — « Certain Trappings may provide bo
 - [Advantage and Disadvantage in combat — inventaire des sources](#advantage-and-disadvantage-in-combat--inventaire-des-sources)
 - [Critical Wounds — les deux voies et la perte de Wounds additionnelle](traumatisme.md#critical-wounds--les-deux-voies-et-la-perte-de-wounds-additionnelle), [Death — mourir de ses blessures et Sudden Death](traumatisme.md#death--mourir-de-ses-blessures-et-sudden-death), [CHARACTERISTIC LOSS et HEALING TIMES AND DOWNTIME — encadrés](traumatisme.md#characteristic-loss-et-healing-times-and-downtime--encadrés) (`CRB 038`)
 - [Prone — à terre](etats.md#prone--à-terre), [Unconscious — inconscient, Helpless et réveil](etats.md#unconscious--inconscient-helpless-et-réveil), [Fatigued — fatigué : -1 SL et repos](etats.md#fatigued--fatigué---1-sl-et-repos) (`CRB 042`)
-- [Jumping Down — chute volontaire](deplacement.md#jumping-down--chute-volontaire) (`CRB 032`) ; véhicules : aire `deplacement`, #6977
+- [Jumping Down — chute volontaire](deplacement.md#jumping-down--chute-volontaire) et [Vehicle Movement — les véhicules](deplacement.md#vehicle-movement--les-véhicules) (`CRB 032`)
 - fiche [`equipement`](equipement.md) — **Coat** (`CRB 089 l.39`)
 
 **Implémente :** [État calculé](../implemente.generated.md#5ecombatsilence-raw-without-food-and-water)

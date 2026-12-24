@@ -440,6 +440,11 @@ export function hasLeap(traits: TraitList | undefined, cat: Catalogue = catalogu
   return (traits ?? []).some((t) => !!entreeDe('traits', t.id, cat)?.capabilities?.leap);
 }
 
+/** Éthéré : le corps passe au travers des murs, des portes et des décors. LDB 85 l.134 ; CRB 115 l.100 */
+export function traverseLesSolides(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return traitCapability(traits, 'traverseLesSolides', cat);
+}
+
 /** Trait Nuée (LDB 85 l.251-253) : SOURCE UNIQUE de la détection d'amas — pilote le gabarit « swarm » et le
  *  build ×5 PB — lue par le rendu, la classification et le spawn. */
 export function isSwarm(traits: TraitsDesignes | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {

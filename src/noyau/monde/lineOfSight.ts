@@ -32,11 +32,11 @@ import { decorsEnCase } from './decorIndex';
 import { ancreDeLaScene, ecartDesCorps, footprintChebyshev, footprintN, footprintTiles, pairesEnRegard, rayonDuCorps, type Corps } from './footprint';
 import { coteDuPied, espaceDeLaScene, type PiedPose } from './espaceDeLaScene';
 import { ancreDePart, voilesDe, type PartDeZone } from './zones';
-import { pointDeCase, type Pt } from './path';
+import { pointDeCase, trajetDroit, type Pt } from './path';
 import { RAYON_DE_L_OEIL_M, verticalTiles } from './relief';
 import type { Combatant, CoverClass } from '../../engine/types';
 import { couvertDepuisDifficulte, couvertLePlusProtecteur, cranDeCouvertEnMoins } from '../../engine/cover';
-import { chebyshev, pasDuTrajet, porteeEnCases } from '../../engine/grid';
+import { chebyshev, porteeEnCases, tilesBetween } from '../../engine/grid';
 import { isStructure, structureAimCell } from '../../engine/structures';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -61,20 +61,6 @@ function decorCover(ref: string | undefined, cat: Catalogue): CoverClass | undef
   const prop = entreeDe('props', ref, cat);
   return prop?.opaque ? undefined : prop?.cover;
 }
-
-/** Cases STRICTEMENT entre `a` et `b` (supercover simple sur grille carrée). */
-export function tilesBetween(a: Pt, b: Pt): Pt[] {
-  const steps = chebyshev(a, b);
-  const out: Pt[] = [];
-  for (let i = 1; i < steps; i++) {
-    out.push({ x: pasDuTrajet(a.x, b.x, i, steps), y: pasDuTrajet(a.y, b.y, i, steps) });
-  }
-  return out;
-}
-
-/** Le trajet droit de `de` à `a`, bouts compris, tel que le lisent les zones traversées (`crossZones`). */
-export const trajetDroit = (scene: Scene, de: Pt, a: Pt): Pt[] =>
-  scene.deplacement === 'libre' ? [{ ...de }, { ...a }] : [{ ...de }, ...tilesBetween(de, a), { ...a }];
 
 /** Ce que traverse un corps poussé ou tiré de `de` à `a` : sur une grille, les cases où il entre. */
 export const trajetSubi = (scene: Scene, de: Pt, a: Pt): Pt[] => trajetDroit(scene, de, a).slice(scene.deplacement === 'libre' ? 0 : 1);

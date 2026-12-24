@@ -31,7 +31,7 @@ import { corpsDuCouple, inBattleId } from './monde/combatants';
 import { moveEnv } from './monde/combatGeometry';
 import { auContact } from './monde/footprint';
 import { distanceDeCombat } from './monde/lineOfSight';
-import { moveReachFor, porteeFiltree, tileFromKey, type Pt } from './monde/path';
+import { porteeFiltree, reachable, tileFromKey, type Pt } from './monde/path';
 import { positionPosee } from './monde/spawn';
 import { combatGeomOf, desengagerLeCouple, mountMovement, testDuCavalier } from './mount';
 import { refusSansMouvement } from './refusDuTour';
@@ -53,7 +53,7 @@ function cheminDePoursuite(get: Get, c: Combatant, parti: Combatant): Pt[] | nul
   const corps = combatGeomOf(battle, c);
   const cible = combatGeomOf(battle, parti);
   if (auContact(scene, corps, cible, cat)) return null;
-  const reach = porteeFiltree(moveReachFor(corps, scene, c.pos, mountMovement(battle, c, echelleDe(scene), cat), moveEnv(scene, battle, corps, cat), cat),
+  const reach = porteeFiltree(reachable(scene, c.pos, mountMovement(battle, c, echelleDe(scene), cat), moveEnv(scene, battle, corps, cat), cat),
     (k) => !fearedSourcesTowards(get, battle, c, tileFromKey(k)).length && !eloigneDeSaCibleDeFrenesie(get, c, tileFromKey(k)));
   const distance = (p: Pt) => distanceDeCombat(scene, { ...corps, pos: positionPosee(scene, p) }, cible, cat);
   const auPlusPres = () => {
@@ -61,7 +61,7 @@ function cheminDePoursuite(get: Get, c: Combatant, parti: Combatant): Pt[] | nul
     return case_ && case_.reste < distance(corps.pos!) ? case_.p : null;
   };
   const vers = bestAdjacentReachable(reach, scene, corps, cible, cat) ?? auPlusPres();
-  return vers && cheminDuDeplacement(scene, battle, c, c.pos, vers, cat);
+  return vers && cheminDuDeplacement(scene, battle, c, c.pos, vers, cat, false);
 }
 
 /** L'étape du Test de `c` qui poursuit `parti`, sur Chevaucher en selle (`testDuCavalier`). CRB 021 l.510 */

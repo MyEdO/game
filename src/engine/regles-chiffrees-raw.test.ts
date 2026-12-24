@@ -42,6 +42,7 @@ const LIVRE: Required<TableDuCoeur> = {
   'sur-la-defensive': { 'sur-la-defensive': { mod: 20, ref: 'LDB 13 l.110' } },
   'attaque-de-flanc-ou-de-dos': { 'flanc-ou-dos': { mod: 20, ref: 'LDB 14 l.52-86' } },
   fuite: { 'dos-tourne': { mod: 20, ref: 'LDB 15 l.63-66' } },
+  'tir-en-vol': { 'tir-en-vol': { mod: -20, ref: 'LDB 85 l.439' } },
   'tir-en-mouvement': { 'tir-en-mouvement': { mod: -10, ref: 'LDB 14 l.52-86' } },
   'tir-dans-un-combat-au-corps-a-corps': { 'tir-dans-la-melee': { mod: -20, ref: 'LDB 14 l.116' } },
   'cible-en-contrebas': { 'en-contrebas': { mod: -10, ref: 'LDB 14 l.52-86' } },
@@ -154,6 +155,7 @@ const CRB: TableDuCoeur = {
     'deux-contre-un': { mod: 1, echelle: 'dr', seuil: 2, ref: 'CRB 036 l.167' },
     encercle: { mod: 2, echelle: 'dr', ref: 'CRB 036 l.167' },
   },
+  'tir-en-vol': { 'tir-en-vol': { mod: -2, echelle: 'dr', ref: 'CRB 115 l.110' } },
   'tir-en-mouvement': { 'tir-en-mouvement': { mod: -1, echelle: 'dr', ref: 'CRB 036 l.161' } },
   'cible-en-contrebas': {
     'en-hauteur': { mod: 1, echelle: 'dr', ref: 'CRB 036 l.169' },
@@ -243,15 +245,16 @@ it.each([['rangees', RANGEES_DE_REGLE], ['tests', TESTS_DE_REGLE]] as const)(
 
 /**
  * Les Tests NOMMÉS lus en donnée, confrontés au LIVRE (#1173), sous chaque cœur (#1816) : compétence et Difficulté
- * imprimées à la réf. `LIVRE_TESTS` couvre le vocabulaire `TESTS_DE_REGLE` sous le cœur 4e, hors la garde de la Focalisation
- * et la poursuite du désengagé, qu'il n'offre pas (CRB 070 l.59 ; CRB 021 l.510), `CRB_TESTS` les Tests que le CRB republie ou ajoute, sous le cœur 5e.
+ * imprimées à la réf. `LIVRE_TESTS` couvre le vocabulaire `TESTS_DE_REGLE` sous le cœur 4e, hors la garde de la Focalisation,
+ * la poursuite du désengagé et la rame forcée, qu'il n'offre pas (CRB 070 l.59 ; CRB 021 l.510 ; CRB 032 l.69), `CRB_TESTS` les Tests que le CRB republie ou ajoute, sous le cœur 5e.
  */
 type TestAttendu = { skill: string; difficulty: Difficulty; ref: string };
 type TestsDuCoeur = { [R in RegleATest]?: Record<(typeof TESTS_DE_REGLE)[R][number], TestAttendu> };
 
-const LIVRE_TESTS: Required<Omit<TestsDuCoeur, 'garde-de-la-focalisation' | 'desengagement'>> = {
+const LIVRE_TESTS: Required<Omit<TestsDuCoeur, 'garde-de-la-focalisation' | 'desengagement' | 'forcer-la-rame'>> = {
   course: { courir: { skill: 'athletisme', difficulty: 'accessible', ref: 'LDB 15 l.41' } },
   chute: { tenter: { skill: 'athletisme', difficulty: 'accessible', ref: 'LDB 15 l.82' } },
+  escalade: { vite: { skill: 'escalade', difficulty: 'accessible', ref: 'LDB 15 l.55' }, paroi: { skill: 'escalade', difficulty: 'intermediaire', ref: 'LDB 15 l.57' } },
   'tomber-d-une-monture': {
     'cavalier-surpris': { skill: 'chevaucher', difficulty: 'facile', ref: 'AA 09 l.128' },
     'cavalier-sonne': { skill: 'chevaucher', difficulty: 'intermediaire', ref: 'AA 09 l.128' },
@@ -322,6 +325,8 @@ const CRB_TESTS: TestsDuCoeur = {
   'interruption-de-focalisation': { maintenir: { skill: 'calme', difficulty: 'difficile', ref: 'CRB 070 l.65' } },
   'garde-de-la-focalisation': { garder: { skill: 'resistance', difficulty: 'accessible', ref: 'CRB 070 l.59' } },
   chute: { tenter: { skill: 'athletisme', difficulty: 'intermediaire', ref: 'CRB 032 l.43' } },
+  'forcer-la-rame': { forcer: { skill: 'ramer', difficulty: 'intermediaire', ref: 'CRB 032 l.69' } },
+  escalade: { vite: { skill: 'escalade', difficulty: 'accessible', ref: 'CRB 032 l.13' }, paroi: { skill: 'escalade', difficulty: 'intermediaire', ref: 'CRB 032 l.15-17' } },
   'traitement-des-maladies': { 'protection-du-soignant': { skill: 'guerison', difficulty: 'intermediaire', ref: 'CRB 039 l.201' } },
 };
 

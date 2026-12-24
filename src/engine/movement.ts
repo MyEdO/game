@@ -1,15 +1,13 @@
 /**
  * Règles de déplacement étendu — Livre de base, ch.15 « Déplacement ».
  */
-import { RNG } from './dice';
 import { effectiveChar } from './characteristics';
 import type { MitigationDesBlessures } from './faits';
-import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty, type EffectSource } from './types';
-import { easeDifficulty, rollTest, cibleMesuree, type CibleMesuree, type JetDeTest, type JetPose } from './tests';
+import type { Combatant, Difficulty, EffectSource } from './types';
+import { easeDifficulty, cibleMesuree, type CibleMesuree, type JetPose } from './tests';
 import { effectiveMovement } from './encumbrance';
 import { casesDansLaPortee, casesDansLaPorteeSansPlancher, enUnites } from './grid';
 import type { Echelle } from '../geometry/grid';
-import { getTestPolicy } from './testPolicy';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
@@ -76,6 +74,9 @@ export function drDuSaut(movement: number, metres: number, cat: Catalogue): numb
   return every * Math.ceil((metres - movement) / amount) + (apresLePremier ? 1 : 0);
 }
 
+/** Le Test de qui rattrape un sauteur sur un échec à 0 DR, `undefined` sans règle. CRB 032 l.21 */
+export const rattrapageDuSaut = (cat: Catalogue) => sautAuMouvement(cat)?.rattrapage.test;
+
 /** La Difficulté d'un saut de Difficulté `base` pour un corps de Mouvement `movement`. CRB 032 l.23 */
 export function difficulteDuSaut(base: Difficulty, movement: number, cat: Catalogue): Difficulty {
   const mesure = sautAuMouvement(cat);
@@ -84,8 +85,8 @@ export function difficulteDuSaut(base: Difficulty, movement: number, cat: Catalo
 }
 
 /**
- * Surface d'escalade trop difficile pour qui ne possède pas le Talent Grimpeur (LDB 15 l.57) : gate PUR,
- * partagé par `resolveSurfaceClimb` (moteur) et la résolution de scène (`noyau/monde/climbMove`).
+ * Surface d'escalade trop difficile pour qui ne possède pas le Talent Grimpeur (LDB 15 l.57 ; CRB 032 l.17) : gate PUR,
+ * lu par la résolution de scène (`noyau/monde/climbMove`).
  */
 export function surfaceClimbImpossible(requiresGrimpeur: boolean, hasGrimpeur: boolean): boolean {
   return requiresGrimpeur && !hasGrimpeur;
@@ -101,27 +102,11 @@ export function climbMovementCost(metres: number, echelleDeMarche: Echelle): num
   return enUnites(2 * Math.max(0, metres), echelleDeMarche, Math.ceil);
 }
 
-/**
- * Escalade d'une surface À PRISES, deux mains libres (LDB 15 l.57) : « en utilisant votre Action du tour et
- * en réussissant un Test d'Escalade. Votre vitesse (de monte ou de descente) est (½ Mouvement + DR) mètres.
- * La difficulté du Test est définie par le MJ… Certaines escalades seront bien trop compliquées pour la
- * plupart des Personnages qui ne possèdent pas le Talent Grimpeur. » `tooHard` (surface exigeant Grimpeur) +
- * absence du Talent ⇒ escalade IMPOSSIBLE (0 m). Sur un échec de Test : aucune progression. Pur.
- */
-export function resolveSurfaceClimb(
-  jet: JetDeTest,
-  escalade: number,
-  movement: number,
-  rng: RNG,
-  opts: { difficulty?: Difficulty; requiresGrimpeur?: boolean; hasGrimpeur?: boolean } = {},
-  cat: Catalogue = catalogueDuProcessus(),
-): { success: boolean; roll: number; target: number; dr: number; metres: number; impossible: boolean } {
-  if (surfaceClimbImpossible(!!opts.requiresGrimpeur, !!opts.hasGrimpeur)) {
-    return { success: false, roll: 0, target: 0, dr: 0, metres: 0, impossible: true };
-  }
-  const t = rollTest(jet, escalade, opts.difficulty ?? DIFFICULTE_PAR_DEFAUT, rng, 0, getTestPolicy(cat));
-  return { success: t.success, roll: t.roll, target: t.target, dr: t.sl, metres: t.success ? Math.max(0, Math.floor(movement / 2) + t.sl) : 0, impossible: false };
-}
+/** Les Tests de la fiche `escalade` : « vite » prolonge la montée d'une échelle, « paroi » gravit une surface à prises. */
+export type TestDEscalade = 'vite' | 'paroi';
+
+/** Les mètres que grimpe, avant le DR, un Test d'escalade réussi d'un corps de Mouvement `movement`. LDB 15 l.55-57 ; CRB 032 l.13-15 */
+export const metresDeBaseGrimpes = (test: TestDEscalade, movement: number): number => (test === 'vite' ? movement : movement / 2);
 
 /** Issue rangée d'une chute volontaire : le jet (cible mesurée) et la hauteur effective. */
 export type IssueDeChute = { success: boolean; roll: number; dr: number; effectiveMetres: number } & CibleMesuree;
@@ -137,7 +122,7 @@ export function fallFromTest(t: JetPose, metres: number, cat: Catalogue): IssueD
 /** La règle des Dégâts de chute du cœur de `cat` (fiche `chute`). LDB 15 l.80, l.84 ; CRB 037 l.45 */
 export const degatsDeChute = (cat: Catalogue) => garanti(entreeDe('regles', 'chute', cat)?.degatsDeChute, 'chute', 'Dégâts de chute');
 
-/** La hauteur dont tombe le cavalier d'une monture de Taille `taille`, en mètres. AA 09 l.114 */
+/** La hauteur dont tombe le cavalier d'une monture de Taille `taille`, en mètres. AA 09 l.114 ; CRB 032 l.53 */
 export function hauteurDeSelle(taille: SizeCategory | undefined, cat: Catalogue): number {
   const { metres, auDelaDe, metresParCran } = garanti(entreeDe('regles', 'tomber-d-une-monture', cat)?.desarconnement, 'tomber-d-une-monture', 'hauteur de la chute');
   return metres + metresParCran * Math.max(0, sizeGap(taille, auDelaDe, cat));
