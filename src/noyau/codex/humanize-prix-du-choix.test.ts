@@ -13,7 +13,7 @@ describe('le Codex d’un `choix` à prix', () => {
       humanizeFlow(choix(36, 'heros'), []),
     ]).toEqual([
       'Au choix « Payer la rançon » : Oui contre 2d10 × 240 sous de cuivre (payeur : Groupe) ; Non, Humeur de Manann −4d10',
-      'Au choix « Payer la rançon » : Oui contre 36 sous de cuivre (payeur : Héros) ; Non, Humeur de Manann −4d10',
+      'Au choix « Payer la rançon » : Oui contre 3/– (payeur : Héros) ; Non, Humeur de Manann −4d10',
     ]);
   });
 });

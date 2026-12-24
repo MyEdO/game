@@ -50,7 +50,7 @@ describe('choix d’un Sort lancé hors combat', () => {
 
 describe('choix à coût d’Avantage hors combat (LDB 14 l.219)', () => {
   const flux: Flow = { kind: 'sequence', etapes: [
-    { kind: 'choix', invite: 'Dépenser un Avantage', options: [{ id: 'oui', label: 'Oui', coutEnAvantage: 1, flow: poser('a-terre') }, { id: 'non', label: 'Non', flow: poser('sonne') }] },
+    { kind: 'choix', invite: 'Dépenser un Avantage', options: [{ id: 'oui', label: 'Oui', cout: { en: 'avantage', points: 1 }, flow: poser('a-terre') }, { id: 'non', label: 'Non', flow: poser('sonne') }] },
     poser('aveugle'),
   ] };
 

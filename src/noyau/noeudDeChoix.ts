@@ -7,19 +7,24 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
-import { libelleDElan } from '../engine/elan';
+import type { CoutChiffre } from '../data/schemas/grammaire/mecanique';
 import { formatMoney, toBrass } from '../engine/money';
 import { deployerLesOptions } from '../engine/optionsDuChoix';
 import type { Combatant } from '../engine/types';
+import { libelleDuCout } from './codex/humanize';
 import { metaDuPrix, refusDuPrix, resoudreLePrix, type MetaDuPrix, type PrixResolu } from './bourseFlow';
 import type { CascadeStep } from './pendings';
 
 export type NoeudDeChoix = Extract<Flow, { kind: 'choix' }>;
 export type OptionDuNoeud = NoeudDeChoix['options'][number];
 
+/** Le coût `cout` une fois ses points chiffrés ; rien d'un gabarit. */
+export const coutChiffre = (cout: OptionDuNoeud['cout']): CoutChiffre | undefined =>
+  (cout && typeof cout.points === 'number' ? { en: cout.en, points: cout.points } : undefined);
+
 /** L'option prise telle que l'étape la porte, sérialisable : son prix résolu à l'offre (`prixDeLEtape`).
  *  MyEdO/game#5468 ; MyEdO/game#5480 */
-export type OptionPortee = Pick<OptionDuNoeud, 'id' | 'flow'> & { coutEnAvantage?: number } & MetaDuPrix;
+export type OptionPortee = Pick<OptionDuNoeud, 'id' | 'flow'> & { cout?: CoutChiffre } & MetaDuPrix;
 
 /** Une option qui s'ouvre, son prix résolu. */
 export interface OptionOuverte { option: OptionDuNoeud; prix?: PrixResolu }
@@ -52,19 +57,20 @@ export const optionsOuvertes = (s: Parameters<typeof resoudreLePrix>[0] & Parame
 /** Ce que l'étape offre pour `ouvertes`, chaque libellé disant son coût, et ce qu'elle en porte à son applier. */
 export function offreDesOptions(ouvertes: readonly OptionOuverte[], cat: Catalogue) {
   return {
-    options: ouvertes.map(({ option: { id, label, coutEnAvantage: cout }, prix }) => {
-      const couts = [cout != null ? libelleDElan('cout', { cout }, cat) : undefined, ...(prix ? prixDit(prix, cat) : [])].filter(Boolean).join(t('opt.auCout.separateur'));
+    options: ouvertes.map(({ option: { id, label, cout }, prix }) => {
+      const couts = [cout ? libelleDuCout(cout, 'cout', cat) : undefined, ...(prix ? prixDit(prix, cat) : [])].filter(Boolean).join(t('opt.auCout.separateur'));
       return { key: id, label: couts ? t('opt.auCout', { reponse: label, cout: couts }) : dataLabel(label) };
     }),
-    optionsDuChoix: ouvertes.map(({ option: { id, flow, coutEnAvantage }, prix }): OptionPortee => ({
-      id, ...(flow ? { flow } : {}), ...(typeof coutEnAvantage === 'number' ? { coutEnAvantage } : {}), ...(prix ? metaDuPrix(prix) : {}),
-    })),
+    optionsDuChoix: ouvertes.map(({ option: { id, flow, cout }, prix }): OptionPortee => {
+      const chiffre = coutChiffre(cout);
+      return { id, ...(flow ? { flow } : {}), ...(chiffre ? { cout: chiffre } : {}), ...(prix ? metaDuPrix(prix) : {}) };
+    }),
   };
 }
 
 /** Un choix DÛ : chaque option a son effet, aucune ne coûte. VDM 02 l.612 */
 export const choixDu = (options: readonly OptionPortee[]): boolean =>
-  options.every((o) => o.flow && o.coutEnAvantage === undefined && o.prixDuChoix === undefined);
+  options.every((o) => o.flow && o.cout === undefined && o.prixDuChoix === undefined);
 
 /** L'option que l'étape `step` a retenue. */
 export const optionPrise = (step: Pick<CascadeStep, 'chosen' | 'meta'>): OptionPortee | undefined => step.meta?.optionsDuChoix?.find((o) => o.id === step.chosen);

@@ -26,7 +26,7 @@ import { lireSave, snapshotSave, type SaveGame } from './noyau/persistance/save'
 import { placesOffertes } from './noyau/creation/engagement';
 import { engage } from './noyau/creation/engagement.testkit';
 import { COMPTOIR, FOUILLES, RANGEES, poserLaTableDesSites, rangeesDeFixture } from './noyau/sites.testkit';
-import { CONQUERANTS, ENTREES, REGLAGE, jeu, poserSous, sceneDu } from './noyau/tourDeCampagne.testkit';
+import { CONQUERANTS, ENTREES, REGLAGE, REGLES, jeu, poserSous, sceneDu } from './noyau/tourDeCampagne.testkit';
 import type { ProfilDeCompagnie } from './noyau/profilsDeCompagnie';
 import type { ReglageDuTour } from './noyau/tourDeCampagne';
 import type { WorldMap } from './noyau/worldMap';
@@ -42,7 +42,7 @@ const BATAILLE = {
     { id: 'egale', label: 'Égale', allie: 50, ennemi: 50, seuil: 100, example: '', source },
     { id: 'superieure', label: 'Supérieure', allie: 50, ennemi: 10, seuil: 200, example: '', source },
   ],
-  mightModifiers: [], warMachines: [], structures: [],
+  mightModifiers: [], warMachines: [], structures: [], travaux: [],
   hazards: { die: { n: 1, sides: 10 }, entries: Array.from({ length: 10 }, (_, i) => ({ id: `alea-${i + 1}`, min: i + 1, max: i + 1, label: `Aléa ${i + 1}`, desc: '', source })) },
 };
 
@@ -100,7 +100,7 @@ export function lancer(
   { scenes = [], ambitions = [] }: { scenes?: readonly Scene[]; ambitions?: readonly Ambition[] } = {},
 ): PartieAuGroupe {
   const toutes = [...carteDuTour.places.map((p) => p.id), 'route'].map((l) => scenes.find((x) => x.id === `scene-${l}`) ?? sceneDu(l));
-  return ouvrirLeLancement({ ...ENTREES, regles } as typeof ENTREES, jeuOuvert, () => lancementDuProjet({ scenes: toutes, worldMap: carteDuTour, narratif: { ...emptyNarratif(), ambitions: [...ambitions] } }, [], toutes[0].id, null), () => {});
+  return ouvrirLeLancement({ ...ENTREES, regles: { ...REGLES, ...regles } } as typeof ENTREES, jeuOuvert, () => lancementDuProjet({ scenes: toutes, worldMap: carteDuTour, narratif: { ...emptyNarratif(), ambitions: [...ambitions] } }, [], toutes[0].id, null), () => {});
 }
 
 /** Le siège de l'hôte résout le tour par la porte des gestes, puis la séquence ouverte se draine. */

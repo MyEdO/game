@@ -9,13 +9,6 @@ export interface RNG {
   int(min: number, max: number): number;
 }
 
-/** Le RNG d'une application qui ne tire aucun dé : tout tirage lève. #7587 */
-export const RNG_FERME: RNG = {
-  int(min, max) {
-    throw new Error(`#7587 — dé (${min} à ${max}) tiré hors de la porte des jets : son appelant doit l'ouvrir (ouvrirDesDOps).`);
-  },
-};
-
 /** Hash FNV-1a 32 bits → graine entière stable pour un id (variation déterministe rejouable :
  *  mutations/caractéristiques aléatoires au spawn LDB 77/85). PUR. */
 export function hashSeed(s: string): number {
@@ -51,9 +44,6 @@ export function makeRNG(seed: number): RNGAGraine {
   };
 }
 
-/** Chaque tirage rend la borne haute de sa plage. */
-export const deMax: RNG = { int: (_min, max) => max };
-
 export const d10 = (rng: RNG) => rng.int(1, 10);
 export const d100 = (rng: RNG) => rng.int(1, 100);
 export const roll = (n: number, sides: number, rng: RNG) => {
@@ -86,6 +76,12 @@ export function plageNaturelle(spec: DiceSpec): { min: number; max: number } {
 
 /** Le résultat d'un `DiceSpec` pour un total NATUREL de ses dés : `naturel × fois + plus`. PUR. */
 export const totalDuDe = (dc: DiceSpec, naturel: number): number => naturel * (dc.fois ?? 1) + (dc.plus ?? 0);
+/** Un dé qui tombe, à la porte de l'appelant : son total. */
+export type LancerUnDe = (de: DiceSpec) => number;
+/** Un dé à cent faces. */
+export const DE_CENT: DiceSpec = { n: 1, sides: 100 };
+/** Un dé à dix faces. */
+export const DE_DIX: DiceSpec = { n: 1, sides: 10 };
 /** Roule un `DiceSpec` (n dés à `sides` faces, × `fois`, + `plus`). PUR (RNG injecté). */
 export const rollDice = (dc: DiceSpec, rng: RNG): number => totalDuDe(dc, roll(dc.n, dc.sides, rng));
 
@@ -98,16 +94,16 @@ export const formatDice = (dc: DiceSpec): string =>
 export interface Tirage { dice: DiceSpec }
 /** Un nombre OU un tirage. */
 export type QuantiteTiree = number | Tirage;
-/** La valeur d'une `QuantiteTiree` : le nombre tel quel, le tirage roulé (`rollDice`). PUR (RNG injecté). */
-export const tirer = (v: QuantiteTiree, rng: RNG): number => (typeof v === 'number' ? v : rollDice(v.dice, rng));
+/** La valeur d'une `QuantiteTiree` : le nombre tel quel, le tirage au dé `lancer`. PUR. */
+export const tirer = (v: QuantiteTiree, lancer: LancerUnDe): number => (typeof v === 'number' ? v : lancer(v.dice));
 
 /** Un élément de `liste` tiré sur `rng`, `undefined` d'une liste vide. */
 export const tirerUn = <T>(liste: readonly T[], rng: RNG): T | undefined => (liste.length ? liste[rng.int(0, liste.length - 1)] : undefined);
 
 /** Modificateur de dés SIGNÉ (`effetSigneSchema`) : `n` vaut 0 quand seul `plus` compte. */
 export interface EffetSigne { sign: 1 | -1; dice: DiceSpec }
-/** Le total signé d'un `EffetSigne` : `sign × rollDice(dice)`. PUR (RNG injecté). */
-export const tirerSigne = (e: EffetSigne, rng: RNG): number => e.sign * rollDice(e.dice, rng);
+/** Le total signé d'un `EffetSigne`, `lancer` rendant celui de ses dés ; sans dé, son seul `plus`. */
+export const totalSigne = ({ sign, dice }: EffetSigne, lancer: (de: DiceSpec) => number): number => sign * (dice.n ? lancer(dice) : totalDuDe(dice, 0));
 /** Écriture d'un `EffetSigne` (« +2d10 », « −1d10 », « +2d10+5 », « +5 ») — affichage. */
 export const formatEffetSigne = (e: EffetSigne): string =>
   (e.dice.n > 0 ? avecSigne(e.sign, () => formatDice(e.dice)) : avecSigne(e.sign * (e.dice.plus ?? 0)));

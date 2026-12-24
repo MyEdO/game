@@ -11,7 +11,6 @@ import { stacks } from '../engine/conditions';
 import { weaponFromItem } from '../engine/items';
 import { liveMorphRef } from '../engine/polymorph';
 import { effectiveTalents } from '../engine/talentsPossedes';
-import { cleDuTrait } from '../engine/statEntry';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { castCommitZone, effectiveSpellOf } from './combatFlow';
 import { fenetreDIncantation } from './fenetreDIncantation';
@@ -28,6 +27,7 @@ import {
   plan,
   pose,
   prendre,
+  prendreLaForme,
   repondre,
   sort,
   valider,
@@ -44,7 +44,6 @@ const BETE = { traits: [{ id: 'bestial' }] } as Partial<Combatant>;
 /** Le niveau du Talent `id` (`spec`) chez `c`, 0 sans lui. */
 const niveau = (c: Combatant, id: string, spec?: string) => effectiveTalents(c).find((t) => t.talentId === id && t.spec === spec)?.times ?? 0;
 
-const facultatif = (id: string) => `facultatif/${cleDuTrait({ id })}`;
 const morphe = (c: Combatant) => liveMorphRef(c);
 /** Le Trait que tout Sort du Domaine de la Bête vaut à son lanceur. LDB 48 l.9-11 */
 const DU_DOMAINE = 'peur';
@@ -62,7 +61,7 @@ describe('La fenêtre offre les options du texte, et leur prix', () => {
     ['amarante', [['niveau', 2]]],
     ['etreinte-d-iyrtu', [['force', 1]]],
     ['haleine-fetide', [['largeur', 2]]],
-    ['transformation-de-kadon', [['trait', 4], ['autrui', 4, 1]]],
+    ['transformation-de-kadon', [['autrui', 4, 1], ...['dresse-dompte', 'dresse-garde', 'dresse-guerre', 'dresse-monture', 'dresse-trait'].map((o): [string, number, number] => [o, 4, 1])]],
     ['flamme-inextinguible', [['jours', 2, 1], ['semaines', 4, 1], ['mois', 6, 1]]],
     ['flamme-fascinante', [['foyer', 2, 1], ['grand-feu', 4, 1]]],
     ['tempete-de-flammes', [['taille', 2]]],
@@ -167,9 +166,7 @@ describe('Chaque prise joue la clause', () => {
       const { banc, qui } = auCombat({ id: 'c', x: 3 });
       Object.assign(qui('l'), traits);
       jeter({ banc, qui }, 'transformation-de-kadon');
-      valider(banc);
-      const c = banc.getState().pendingCascade!;
-      return c.participants[c.cursor].options!.map((o) => o.key);
+      return fenetreDIncantation(banc.getState())!.forme!.options.map((o) => o.valeur);
     };
     expect(offertes({})).toEqual(['demigriffon', 'dragon', 'hyppogriffe', 'grand-aigle', 'griffon']);
     expect(offertes({ groups: ['homme-bete'] })).toEqual(['manticore', 'hydre', 'jabberslythe', 'vouivre']);
@@ -178,10 +175,10 @@ describe('Chaque prise joue la clause', () => {
   it('Transformation de Kadon : un Trait optionnel de la bête par prise', () => {
     const { banc, qui } = auCombat({ id: 'c', x: 3 });
     jeter({ banc, qui }, 'transformation-de-kadon');
-    prendre(banc, 'transformation-de-kadon', 'trait');
+    prendreLaForme(banc, 'grand-aigle');
+    prendre(banc, 'transformation-de-kadon', 'regeneration');
     valider(banc);
-    repondre(banc, 'grand-aigle', facultatif('regeneration'));
-    expect(acquis(qui('l'))).toEqual([DU_DOMAINE, 'regeneration']);
+    expect(acquis(qui('l'))).toEqual(['regeneration', DU_DOMAINE]);
     expect(banc.getState().pendingCascade).toBeNull();
   });
 
@@ -194,21 +191,23 @@ describe('Chaque prise joue la clause', () => {
     prendre(banc, 'transformation-de-kadon', 'autrui');
     expect(fenetreDIncantation(banc.getState())!.surincantation!.cibles).toMatchObject({ capacite: 1, candidats: ['c', 'e'] });
     expect([designer('loin'), designer('c', 'e'), designer('c')]).toEqual([[], [], ['c']]);
+    prendreLaForme(banc, 'griffon');
+    prendre(banc, 'transformation-de-kadon', 'autrui');
+    designer('c');
     valider(banc);
-    repondre(banc, 'griffon');
     expect([morphe(qui('c')), morphe(qui('l'))]).toEqual(['griffon', undefined]);
   });
 
   it('Transformation de Kadon : l’option rendue rend la cible, et sans personne de désigné le lanceur se transforme', () => {
     const { banc, qui } = auCombat({ id: 'c', x: 3, kind: 'heros' });
     jeter({ banc, qui }, 'transformation-de-kadon');
+    prendreLaForme(banc, 'griffon');
     prendre(banc, 'transformation-de-kadon', 'autrui');
     banc.getState().jetRegler('incantation', 'ciblesSupplementaires', ['c']);
     prendre(banc, 'transformation-de-kadon');
     expect(banc.getState().pendingCast?.extraTargetIds).toEqual([]);
     prendre(banc, 'transformation-de-kadon', 'autrui');
     valider(banc);
-    repondre(banc, 'griffon');
     expect([morphe(qui('c')), morphe(qui('l'))]).toEqual([undefined, 'griffon']);
   });
 
@@ -216,16 +215,17 @@ describe('Chaque prise joue la clause', () => {
     const { banc, qui } = auCombat({ id: 'c', x: 3, kind: 'heros' });
     // 01 : 8 DR et plus à dépenser.
     expect(incanter({ banc, qui }, 'transformation-de-kadon', 'l', undefined, 1)).toBeGreaterThanOrEqual(8);
-    prendre(banc, 'transformation-de-kadon', 'trait', 'autrui');
+    prendreLaForme(banc, 'grand-aigle');
+    prendre(banc, 'transformation-de-kadon', 'rage', 'autrui');
     banc.getState().jetRegler('incantation', 'ciblesSupplementaires', ['c']);
     valider(banc);
-    repondre(banc, 'grand-aigle', facultatif('rage'));
     expect([acquis(qui('c')), acquis(qui('l'))]).toEqual([['rage'], [DU_DOMAINE]]);
   });
 
   it.each([[true, undefined], [false, 'griffon']])('Transformation de Kadon : le réticent oppose sa Force Mentale (résiste : %s)', (resiste, forme) => {
     const { banc, qui } = auCombat({ id: 'e', x: 3, plus: { characteristics: { 'force-mentale': resiste ? 95 : 1 } } as Partial<Combatant> });
     jeter({ banc, qui }, 'transformation-de-kadon');
+    prendreLaForme(banc, 'griffon');
     prendre(banc, 'transformation-de-kadon', 'autrui');
     banc.getState().jetRegler('incantation', 'ciblesSupplementaires', ['e']);
     valider(banc);
@@ -236,7 +236,6 @@ describe('Chaque prise joue la clause', () => {
     expect(banc.getState().pendingCastOpposition!.participants[0].result!.resisted).toBe(resiste);
     expect(fenetreDIncantation(banc.getState())!.issue === null).toBe(resiste);
     valider(banc, 'opposition');
-    if (forme) repondre(banc, forme);
     expect([morphe(qui('e')), morphe(qui('l'))]).toEqual([forme, undefined]);
   });
 
@@ -292,7 +291,7 @@ describe('Chaque prise joue la clause', () => {
       jeter({ banc, qui }, 'appel-fissurant');
       prendre(banc, 'appel-fissurant', ...options);
       castCommitZone(banc.getState, banc.setState, { x: 6, y: 4 });
-      return banc.getState().pendingCascade !== null;
+      return banc.getState().pendingCascade?.participants.some((e) => e.actorId === 'c' && e.kind === 'testDeclenche') ?? false;
     };
     expect([tombe(), tombe('largeur')]).toEqual([false, true]);
   });
@@ -339,7 +338,7 @@ describe('Le moteur prend l’option sans se tromper de cible', () => {
   it('Transformation de Kadon : l’option ne se paie que pour un allié, jamais pour un adversaire', () => {
     /** Mieux armé que la bête, le lanceur ne gagne rien à sa forme ; sa Capacité de Combat est la chance de son contact. LDB 46 l.105 */
     const ia = { ...IA(), characteristics: { ...IA().characteristics, 'capacite-de-combat': 95 }, weapons: [{ label: 'Arme', type: 'melee', damage: { plusBF: true, flat: 60 }, qualities: [] }] } as Combatant;
-    const p = (cible: Combatant, lanceur = ia) => { const r = plan('transformation-de-kadon', 'ia', [cible], undefined, lanceur); return [compte(r).autrui, r.extraTargetIds]; };
+    const p = (cible: Combatant, lanceur = ia) => { const r = plan('transformation-de-kadon', 'ia', [cible], undefined, lanceur); return [compte(r).autrui, r.extraTargetIds ?? []]; };
     const bretteur = { characteristics: { 'capacite-de-combat': 90 } } as Partial<Combatant>;
     expect(p(pose('h', 'heros', 1, bretteur))).toEqual([undefined, []]);
     expect(p(pose('a', 'ennemi', 1, bretteur))).toEqual([1, ['a']]);

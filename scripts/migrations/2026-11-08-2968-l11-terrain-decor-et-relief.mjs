@@ -6,13 +6,12 @@
  * GESTE, par porteur, à la CLÉ du CHEMIN EXACT (jamais par mot) :
  *  - `defauts-de-compilation.json › cheminDeRonde`, `› masse`, `› pont` : `ref('terrain')` ;
  *  - `semences-de-scene.json › terrain` : `ref('terrain')` ;
- *  - `traits.json › [].passive[].terrain` (op `offTerrainMod`) : `ref('terrain')` ;
  *  - `terrains.json › [].overlayProp` : `ref('prop')` ;
  *  - `terrains.json › [].matiere`, `semences-de-scene.json › reliefDefaults.<partie>` et
  *    `<projet> › scenes[].reliefDefaults.<partie>` : `ref('material', undefined, 'relief')`.
  * La clé garde son rang, les autres clés le leur.
  *
- * ENTRÉES : écrites — les six documents des porteurs ; lues — `src/data/terrains.json` (catalogue des
+ * ENTRÉES : écrites — les documents des porteurs ; lues — `src/data/terrains.json` (catalogue des
  * terrains), `src/data/props.json` (catalogue des décors) et `src/data/materials.json` (sa sous-liste `relief`).
  * CARDINAL ASSERTÉ : `CARDINAL` gestes au premier passage, `PAR_PORTEUR` par porteur.
  * IDEMPOTENT, FAIL-FAST et FORMATAGE : `lib/idNuEnRef.mjs` ; rejouée sur l'état final, rien ne s'écrit et la
@@ -46,12 +45,11 @@ const PAR_PORTEUR = {
   'defauts-de-compilation.json › pont': 1,
   'semences-de-scene.json › terrain': 1,
   ...Object.fromEntries(Object.keys(RELIEF).map((cle) => [`semences-de-scene.json › ${cle}`, 1])),
-  'traits.json › passive[].terrain': 3,
   'terrains.json › overlayProp': 1,
   'terrains.json › matiere': 1,
   ...Object.fromEntries(Object.entries(SCENES).flatMap(([projet, n]) => Object.keys(RELIEF).map((cle) => [`${projet} › scenes[].${cle}`, n]))),
 };
-const CARDINAL = 133;
+const CARDINAL = 130;
 
 /** Sous-liste `relief` du catalogue des matières (discriminant `domain`, `defs/materials.ts`). */
 const relief = new Set(
@@ -66,7 +64,6 @@ migrerLesIdsNus({
   porteurs: {
     'src/data/defauts-de-compilation.json': { objet: true, cles: { cheminDeRonde: 'terrain', masse: 'terrain', pont: 'terrain' } },
     'src/data/semences-de-scene.json': { objet: true, cles: { terrain: 'terrain', ...RELIEF } },
-    'src/data/traits.json': { cles: { 'passive[].terrain': 'terrain' } },
     'src/data/terrains.json': { cles: { overlayProp: 'prop', matiere: 'relief' } },
     ...tableTotale(Object.values(PROJETS), () => ({ collection: 'scenes', cles: RELIEF })),
   },

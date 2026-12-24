@@ -10,7 +10,7 @@ import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { buildScene } from './mapSpec';
 import { engage } from './creation/engagement.testkit';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import type { Catalogue, Composition } from '../data/schemas/catalogue/catalogue';
 import type { GameOp } from '../engine/ops';
 import type { FaitDuTour } from '../engine/journal';
 import type { WorldMap } from './worldMap';
@@ -24,7 +24,9 @@ export const LIEUX = [A, B, C, D, E];
 export const REGLAGE = { duree: 480, rencontre: 'rencontre', rencontres: 'jouees' } satisfies ReglageDuTour;
 /** Le combat de chaque route des cartes du tour : la scène de route, à la rencontre du réglage. MyEdO/game#6082 */
 export const COMBAT_DE_ROUTE = { scene: { id: 'scene-route' }, encounter: 'rencontre' };
-export const ENTREES = { graine: 5753, regles: {}, cadence: 'auto', desFixes: false } as const;
+/** Règles maison du banc : la Conscience professionnelle éteinte, chaque recrue posée y reste. MyEdO/game#7472 */
+export const REGLES: Composition['regles'] = { 'conscience-professionnelle': false };
+export const ENTREES = { graine: 5753, regles: REGLES, cadence: 'auto', desFixes: false } as const;
 /** Le profil des conquérants : la période passe la partie, le pilote ne recrute pas pendant les tours. */
 export const CONQUERANTS: ProfilDeCompagnie = {
   effectif: 1, recrues: [{ carriere: 'soldat', budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } } }],
@@ -44,7 +46,7 @@ export const BATAILLE_DE_FIXTURE = {
     { id: 'egale', label: 'Égale', allie: 50, ennemi: 50, seuil: 100, example: '', source: SOURCE_DE_LA_BATAILLE },
     { id: 'ecrasante', label: 'Écrasante', allie: 160, ennemi: 30, seuil: 200, example: '', source: SOURCE_DE_LA_BATAILLE },
   ],
-  mightModifiers: [], warMachines: [], structures: [],
+  mightModifiers: [], warMachines: [], structures: [], travaux: [],
   hazards: {
     die: { n: 1, sides: 10 },
     entries: Array.from({ length: 10 }, (_, i) => ({ id: `alea-${i + 1}`, min: i + 1, max: i + 1, label: `Aléa ${i + 1}`, desc: '', source: SOURCE_DE_LA_BATAILLE })),

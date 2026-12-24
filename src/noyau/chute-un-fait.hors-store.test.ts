@@ -11,6 +11,7 @@ import { CHUTE_DE_TEST } from '../engine/chute.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { nomDe } from '../engine/nom';
 import { COND } from '../engine/conditions';
+import { SOURCE_DE_CHUTE } from '../engine/movement';
 import { dePoseDe } from '../engine/journal.testkit';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 
@@ -43,7 +44,7 @@ describe('l’Effet `fall` dit la chute par son fait (LDB 15 l.80, l.84)', () =>
       dePoseDe(nomDe(h), 5, { n: 1, sides: 10 }),
       E({ genre: 'chute', ...H, valeur: 4 }),
       E({ genre: 'blessures', ...H, valeur: perte, mitigation: { pa: 'ignores', be: 'deduit' } }),
-      E({ genre: 'etat', ...H, id: COND.aTerre, valeur: 1 }),
+      { ...E({ genre: 'etat', ...H, id: COND.aTerre, valeur: 1 }), source: { entite: SOURCE_DE_CHUTE } },
     ]);
   });
 });

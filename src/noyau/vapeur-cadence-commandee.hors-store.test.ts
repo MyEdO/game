@@ -27,18 +27,20 @@ const seaMap: WorldMap = {
     { id: lieuDeTest('A'), label: 'Salzenmund', pos: { x: 0, y: 0 }, scene: { id: 'port-a' } },
     { id: lieuDeTest('B'), label: 'Erengrad', pos: { x: 10, y: 0 }, scene: { id: 'port-b' } },
   ],
-  routes: [{ id: 'r1', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 550, modes: ['mer'], sea: true, seaHeading: 'est' }],
+  routes: [{ id: 'r1', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 550, modes: ['mer'], voie: { id: 'maritime' }, seaHeading: 'est' }],
 };
 
 /** Graine dont la journée commandée lance une « Fuite de vapeur » (MDG 12 l.313-328) aux dés réels. */
-const GRAINE = 30;
+const GRAINE = 7;
 
 describe('#1595 — Fuite de vapeur sous ordres : un seul dénouement de la journée', () => {
   it('la journée s’arrête sur l’étape de la fuite, sans la jeter, puis se clôt une fois', () => {
     expect(STEAM_BREAKDOWNS.some((b) => b.id === 'fuite-de-vapeur')).toBe(true);
     seedBattleRng(GRAINE);
     set({
-      party: tousLesHerosDeScenario(idsDeTest).slice(0, 3),
+      party: tousLesHerosDeScenario(idsDeTest).slice(0, 3).map((h, i) => (i !== 1 ? h : {
+        ...h, skills: [...h.skills, { id: 'metier', characteristic: 'intelligence', advances: 1, spec: 'ingenieur' }],
+      })),
       scene: { ...emptyScene('port-a', 2, 2), label: 'Port', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
       battle: null, worldMap: seaMap, travelPlan: null, travelRecap: null, pendingRest: null,
       pendingCascade: null, suspendedCascades: [], gameTime: 8 * 60, lastUpkeepDay: 0, journal: [], partyWiped: false,

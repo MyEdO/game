@@ -10,7 +10,7 @@ import { exporterLaSauvegarde, paquetDuJeu, type SaveGame } from '../../../src/n
 import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
 import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
 import { campagneDuJeu } from '../../../src/noyau/campagneLivree';
-import { acheterAuMarche, trouverLAcheteur } from '../../../src/noyau/cargaison.testkit';
+import { acheterAuMarche, trouverLAcheteur, validerLeLotDeDes } from '../../../src/noyau/cargaison.testkit';
 import { bulkCargoRefs } from '../../../src/noyau/carriers';
 import { draineCascade, draineCascadeDifferee } from '../../../src/noyau/cascade.testkit';
 import { refusDuChoix } from '../../../src/noyau/choixDeFenetre';
@@ -23,12 +23,15 @@ import { cadreDe } from '../../../src/noyau/worldMap';
 import { bourseOf, withBourseMoney } from '../../../src/engine/bourse';
 import { catalogueDu } from '../../../src/engine/catalogueDu';
 import { createHero } from '../../../src/engine/character';
+import { nombreDHommes } from '../../../src/engine/effectifs';
 import { minCargoEnc } from '../../../src/engine/landCargo';
 import { lieuDeTest } from '../../../src/engine/lieuDeTest.testkit';
 import { toBrass } from '../../../src/engine/money';
 import { entreeDe } from '../../../src/data/schemas/catalogue/catalogue';
 import { cleDuNoeud } from '../../../src/data/schemas/grammaire/lieu';
+import { tientSonPoste, type EmploiEnArmes } from '../../../src/noyau/gardeEnVue';
 import { contenu, ubersreik } from '../contenu';
+import habitants from '../releve/habitants.json';
 import { demarrer } from '../page';
 import { jouerLeTour, ouvrir as ouvrirLaPartie, partie, recharger, sauver } from '../partie';
 import { jouerUnAssaut } from '../../../src/hote/assaut.testkit';
@@ -58,12 +61,12 @@ describe('la carte du duché', () => {
     page.dataset.theme = 'campagne';
     document.body.append(page);
     const lieux = () => new Set([...page.querySelectorAll<SVGGElement>('svg.carte-du-monde .lieu[data-lieu]')].map((g) => g.dataset.lieu!));
-    const sortie = () => page.querySelector<HTMLElement>('.gestes [data-jeu]');
+    const sortie = () => page.querySelector<HTMLElement>('.vues-de-la-carte [data-jeu]');
     try {
       demarrer(page, stockageEnMemoire());
       page.querySelector<HTMLElement>('[data-id="observer"]')!.click();
       const voisins = CARTE.routes.flatMap((r) => [[r.a.id, r.b.id], [r.b.id, r.a.id]]).filter(([a, b]) => DE_LA_VILLE.some((p) => p.id === a) && DU_DUCHE.some((p) => p.id === b)).map(([, b]) => b);
-      expect([lieux(), sortie()?.textContent], 'la ville et les bouts des routes qui en sortent').toEqual([new Set([...DE_LA_VILLE.map((p) => p.id), ...voisins]), 'Sortir d’Ubersreik']);
+      expect([lieux(), sortie()?.ariaLabel], 'la ville et les bouts des routes qui en sortent').toEqual([new Set([...DE_LA_VILLE.map((p) => p.id), ...voisins]), 'Sortir d’Ubersreik']);
       sortie()!.click();
       expect([lieux(), sortie()], 'le duché').toEqual([new Set([...DU_DUCHE.map((p) => p.id), VILLE.id]), null]);
     } finally {
@@ -110,6 +113,7 @@ describe('les vies du duché', () => {
     const banc = ouvrir('colporteur');
     seRendre(banc, 'karstadt');
     banc.actions.ouvrirLaBoutique('foirail');
+    validerLeLotDeDes(banc.getState);
     expect(banc.getState().merchant!.stock.map((l) => l.id)).toEqual(expect.arrayContaining(['mule', 'cheval-de-trait', 'charrette']));
     banc.actions.fenetreChoisir('marchand', 'ajouterAuPanier', 'charrette');
     banc.actions.fenetreChoisir('marchand', 'payer', true);
@@ -122,6 +126,7 @@ describe('les vies du duché', () => {
     for (let jour = 0; jour < 14 && !offreDuJour(); jour++) {
       banc.setState((s) => ({ gameTime: s.gameTime + 24 * 60 }));
       banc.actions.ouvrirLeMarche();
+      validerLeLotDeDes(banc.getState);
       draineCascade(banc.getState);
     }
     const offre = offreDuJour()!;
@@ -133,6 +138,7 @@ describe('les vies du duché', () => {
 
     seRendre(banc, 'graustadt');
     banc.actions.ouvrirLeMarche();
+    validerLeLotDeDes(banc.getState);
     draineCascade(banc.getState);
     expect(refusDeVenteALaHalle(banc.getState(), ref.lot)).toBeNull();
     const avant = toBrass(bourseOf(lui(banc)));
@@ -182,13 +188,35 @@ describe('les vies du duché', () => {
     }
   }, 120_000);
 
-  /** La compagnie de la faction `assaillante` devant la tour de Hohewacht, à la graine 23 757, avec ses machines ou sans. */
+  it('chaque fief compte les hommes de sa garnison, au nombre du livre (BI, « La province d’Ubersreik », table des garnisons), et aucune compagnie de départ n’en est une (MyEdO/game#7672)', () => {
+    const garnison = (id: string) => nombreDHommes(CARTE.places.find((p) => p.id === id)!.effectif, 'garnison');
+    expect(['bastion', 'neufaljung', 'graustadt', 'graumarkschlosse', 'karstadt', 'tour-hohewacht', 'aschaffen', 'schluesselschloss', 'manoir-steirlich', 'hugeldal'].map(garnison))
+      .toEqual([1000, 1000, 1000, 400, 300, 200, 150, 150, 150, 50]);
+    expect(CARTE.places.flatMap((p) => p.compagnies ?? []).map((c) => c.profil)).not.toEqual(expect.arrayContaining([expect.stringMatching(/troupe/)]));
+  });
+
+  it('chaque habitant en armes de la ville sert un poste que son quartier compte, et s’y rencontre au départ (MyEdO/game#7672)', () => {
+    const banc = ouvrirLeBanc();
+    banc.setState({ worldMap: CARTE });
+    const rangs = new Map<string, number>();
+    const enArmes = (habitants as { id: string; emploi?: EmploiEnArmes }[]).flatMap(({ id, emploi }) => (emploi ? [{ id, emploi }] : []));
+    expect(enArmes.length).toBeGreaterThan(0);
+    for (const { id, emploi } of enArmes) {
+      const cle = `${emploi.lieu}/${emploi.poste}`, rang = rangs.get(cle) ?? 0;
+      if (!emploi.chef) rangs.set(cle, rang + 1);
+      expect(tientSonPoste(banc.getState(), emploi, rang), id).toBe(true);
+    }
+  });
+
+  /** La compagnie de la faction `assaillante` devant la tour de Hohewacht, que tiennent six soldats, à la graine 2, avec ses machines ou sans. */
   const assautDeLaTour = (assaillante: string, avecSesMachines = true) => jouerUnAssaut(partie, {
     lieu: lieuDeTest('tour-hohewacht'),
-    graine: 23_757,
+    graine: 2,
     camps: ({ data }) => {
+      const defenseurs = data.compagnies!.find((c) => c.position?.lieu === 'graustadt')!;
+      Object.assign(defenseurs, { faction: 'maison-schadelfaust', reserve: defenseurs.reserve.slice(-6) });
       if (!avecSesMachines) data.possessions = data.possessions!.filter((p) => p.nature !== 'engin');
-      return [[data.compagnies!.find((c) => c.faction === assaillante)!], [data.compagnies!.find((c) => c.position?.lieu === 'tour-hohewacht')!]];
+      return [[data.compagnies!.find((c) => c.faction === assaillante)!], [defenseurs]];
     },
   });
 

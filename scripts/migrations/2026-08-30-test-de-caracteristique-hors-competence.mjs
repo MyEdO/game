@@ -64,6 +64,7 @@ const versChar = (o) =>
 const documents = new Map();
 for (const f of [...new Set(CHEMINS.map((c) => c.fichier))]) {
   const abs = path.join(ROOT, 'src/data', f);
+  if (!fs.existsSync(abs)) continue;
   const brut = fs.readFileSync(abs, 'utf8');
   const data = JSON.parse(brut);
   if (JSON.stringify(data, null, 2) !== brut) {
@@ -75,7 +76,7 @@ for (const f of [...new Set(CHEMINS.map((c) => c.fichier))]) {
 
 const echecs = [];
 const aCorriger = [];
-for (const c of CHEMINS) {
+for (const c of CHEMINS.filter((c) => documents.has(c.fichier))) {
   const { data } = documents.get(c.fichier);
   for (const { conteneur, cle } of parents(data, c.chemin)) {
     const o = conteneur[cle];

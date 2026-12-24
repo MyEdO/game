@@ -30,6 +30,7 @@ import {
   tailleDeGrilleSchema,
   environnementDeSceneSchema,
 } from '../grammaire/valeurs';
+import { integriteDuLieuSchema } from '../grammaire/integrite';
 import { reposDAubergeSchema } from '../grammaire/hebergement';
 import { etatMagiqueSchema } from '../grammaire/etatMagique';
 import { grappinsDeRencontreSchema, MEMBRES_DE_LA_RENCONTRE, moraleDeRencontreSchema } from '../grammaire/abordage';
@@ -68,9 +69,18 @@ import { sceneFlowSchema } from './effets';
 import { cleDArete, wallSegSchema, wallSideSchema } from '../grammaire/arete';
 import { entityKindSchema, kindDEntite, META_DE_PLACE, META_DE_POSE, PLACE_D_ENTITE, POSE_DU_DECOR } from '../grammaire/entiteDeScene';
 import { batimentSchema, empriseEnDeuxBatiments, PORTEES_DES_BATIMENTS } from '../grammaire/batiment';
+import { champsDuTerrain, LIBELLES_DU_TERRAIN, refusDesCourbes } from '../grammaire/terrain';
 import { offreSchema } from '../grammaire/offre';
 import { affinerAvecCatalogues, idDActeur, idDe, recordDIds, ref, refOuSpec, refs, type PorteeLocale } from '../grammaire/ref';
-import { empriseSchema, fleuveSchema, origineDuReleveSchema, PENTE_TOIT_DEG, pontonLibreSchema, quaiSchema, typeDeBatimentSchema } from '../grammaire/bati';
+import {
+  empriseSchema,
+  fleuveSchema,
+  origineDuReleveSchema,
+  PENTE_TOIT_DEG,
+  pontonLibreSchema,
+  quaiSchema,
+  typeDeBatimentSchema,
+} from '../grammaire/bati';
 import { porteLeMarqueur } from '../catalogue/marqueurs';
 import { tirageDuGenerateurSchema } from '../grammaire/generateur';
 import { champsDeChoix } from '../grammaire/choixDeCreation';
@@ -82,6 +92,8 @@ import { CIBLE_D_APPARTENANCE, DECLARABLE_PAR_UN_PORTEUR, INSTANCIABLE_PAR_ID } 
 import { listeCle, marquerCollection, marqueDeRecord, ouvrirPortees } from '../grammaire/collection-cle';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
 import { proseNommee } from '../grammaire/prose';
+import { exigerLesProvenances } from '../grammaire/document';
+import { provenanceDeValeurSchema } from '../grammaire/route';
 import { porteurDuProfil } from '../../../engine/trappingChoices';
 import { refusDesGabarits } from '../../../engine/gabaritsDeCreature';
 import { gabaritAppliqueSchema, type GabaritApplique } from '../grammaire/gabaritDeCreature';
@@ -416,7 +428,7 @@ const avecSesFautes = <S extends z.ZodType<EntiteAJuger>>(branche: S): S =>
  *  (`CLES_DU_CORPS`, #1882, #2968). Le raffinement d'une branche dit ses fautes CROSS-CHAMP (`refusDeLEntite`). */
 export const sceneEntitySchema = z.discriminatedUnion('kind', [
   brancheDEntite('heroStart', {}, {}),
-  avecSesFautes(brancheDEntite('personnage', { creature: ref('creature').optional(), vehicule: ref('vehicle').optional(), engin: ref('engin').optional(), heros: ficheDeHerosSchema.optional(), mutations: refs('mutation').optional(), veilleLesMalades: z.literal(true).optional(), faction: ref('faction').optional(), important: z.literal(true).optional() }, { creature: { label: "créature", texte: { regime: 'technique' } }, vehicule: { label: "coque", texte: { regime: 'technique' } }, engin: { label: "engin de siège", texte: { regime: 'technique' } }, heros: { label: "fiche de héros", hint: "Un PNJ créé façon PJ : sa fiche entière, sans corps, statbloc ni preset" }, mutations: { label: "mutations", texte: { regime: 'technique' } }, veilleLesMalades: { label: "veille les malades" }, faction: { label: "faction", texte: { regime: 'technique' } }, important: { label: "PNJ important", hint: "Échappe à la Mort subite des figurants ; sans effet sous la règle d’Aux Armes, où le Talent Chanceux en décide" } })),
+  avecSesFautes(brancheDEntite('personnage', { creature: ref('creature').optional(), vehicule: ref('vehicle').optional(), engin: ref('engin').optional(), heros: ficheDeHerosSchema.optional(), mutations: refs('mutation').optional(), veilleLesMalades: z.literal(true).optional(), faction: ref('faction').optional(), important: z.literal(true).optional(), station: ref('station').optional() }, { creature: { label: "créature", texte: { regime: 'technique' } }, vehicule: { label: "coque", texte: { regime: 'technique' } }, engin: { label: "engin de siège", texte: { regime: 'technique' } }, heros: { label: "fiche de héros", hint: "Un PNJ créé façon PJ : sa fiche entière, sans corps, statbloc ni preset" }, mutations: { label: "mutations", texte: { regime: 'technique' } }, veilleLesMalades: { label: "veille les malades" }, faction: { label: "faction", texte: { regime: 'technique' } }, important: { label: "PNJ important", hint: "Échappe à la Mort subite des figurants ; sans effet sous la règle d’Aux Armes, où le Talent Chanceux en décide" }, station: { label: "station à bord", hint: "Où il se tient à bord du véhicule dont il est membre d’équipage", texte: { regime: 'technique' } } })),
   avecSesFautes(brancheDuDecor),
 ]);
 
@@ -883,6 +895,9 @@ const encountersSchema = listeCle(encounterDefSchema, 'id');
  */
 export const messageIntroductionSchema = proseNommee(nommerChamps(z.strictObject({}), {}), 'scenes[].startMessage.texte');
 
+/** MyEdO/game#1993 */
+const provenancesDeLaScene = exigerLesProvenances([['milieux', 'provenanceDesMilieux', 'des milieux de la scène']]);
+
 export const sceneSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues(z.strictObject({
   type: z.literal('scene'),
   id: z.string(),
@@ -903,10 +918,15 @@ export const sceneSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues(z.st
   lisiere: ref('lisiere').optional(),
   /** Lue par les attributs de Domaine (LDB 48 l.690) et la Condition `environnement`. */
   environment: environnementDeSceneSchema.optional(),
+  /** Ses milieux, à la place de ceux de son lieu sur la carte (`milieuxDuPorteur`). CRB 115 l.292 */
+  milieux: refs('milieu', { min: 1 }).optional(),
+  provenanceDesMilieux: provenanceDeValeurSchema.optional(),
   /** Le temps qu'il y fait (EDOC 08 l.52-59), absent = non spécifié ; lu par `meteoDuLieu`. */
   weather: ref('weatherCondition').optional(),
   /** Sa visibilité (MDG 13 l.227-243), absente = non spécifiée ; lue par `meteoDuLieu`. */
   visibilite: ref('visibilite').optional(),
+  /** Son Intégrité (LSS 38 l.80-94), absente = rien n'y tombe ; lue par `lieuFragile`. */
+  integrite: integriteDuLieuSchema.optional(),
   /** Son état magique (VDM 14 l.7-24 ; EER 084 l.7), absent = aucun ; lu par `magieDuLieu`. */
   magie: etatMagiqueSchema.optional(),
   /** `'auto'`/absent = suit l'horloge via `ambiance`. */
@@ -949,6 +969,7 @@ export const sceneSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues(z.st
   fleuve: fleuveSchema.optional(),
   quais: listeCle(quaiSchema, 'id').optional(),
   pontons: listeCle(pontonLibreSchema, 'id').optional(),
+  ...champsDuTerrain,
   dialogues: dialoguesSchema.optional(),
   triggers: triggersSchema.optional(),
   encounters: encountersSchema.optional(),
@@ -963,6 +984,7 @@ export const sceneSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues(z.st
 }), (lire) => {
   const cat = lire.catalogueLu('vehicle', 'terrain');
   return (scene, ctx) => {
+    provenancesDeLaScene(scene, ctx);
     // CARDINAL de la grille (#1789) : chaque tableau PARALLÈLE d'une couche porte EXACTEMENT `w×h`
     // entrées — la grille est aplatie, indexée `y·w+x` (`tiles`, et quand il est présent `height`) ; un tableau plus court rendrait des trous que les lectures devraient replier,
     // et le repli masquerait le document malformé. C'est ce qui permet à `tileAt` de n'avoir AUCUN
@@ -1002,6 +1024,8 @@ export const sceneSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues(z.st
         idsOuvrages.add(id);
       });
     }
+    const refusDuRelief = refusDesCourbes(scene.courbesDeNiveau ?? []);
+    if (refusDuRelief) ctx.addIssue({ code: 'custom', path: ['courbesDeNiveau'], message: refusDuRelief });
     empriseEnDeuxBatiments(scene.batiments ?? []).forEach(({ rang, message }) => ctx.addIssue({ code: 'custom', path: ['batiments', rang, 'emprises'], message }));
     // la longueur d'un côté est en mètres : l'échelle de la scène la donne, le contour en cases de l'emprise non
     const mpc = sceneMetresPerTile(scene);
@@ -1041,6 +1065,8 @@ export const sceneSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues(z.st
       const refuser = (path: (string | number)[], message: string) => ctx.addIssue({ code: 'custom', path, message: `${message} : une scène au déplacement libre n’en porte pas` });
       if (scene.walls?.length) refuser(['walls'], '`walls` pose des murs ou des structures de siège');
       if (scene.architecture?.length) refuser(['architecture'], '`architecture` pose des corps d’architecture');
+      const passage = (scene.layers ?? []).flatMap((l) => l.tiles).find((t) => entreeDe('terrains', t, cat())?.passage);
+      if (passage) refuser(['layers'], `\`layers\` pose le passage « ${passage} »`);
       if (scene.effectZones?.length) refuser(['effectZones'], '`effectZones` pose des zones d’effet');
       (scene.layers ?? []).forEach((l, i) => { if (l.z > 0) refuser(['layers', i, 'z'], `\`layers\` pose la couche ${l.z} au-dessus du sol`); });
       (scene.entities ?? []).forEach((e, i) => {
@@ -1056,7 +1082,7 @@ export const sceneSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues(z.st
       });
     }
   };
-}), [...PORTEES_DE_LA_SCENE, PIECES_DE_LA_SCENE, POINTS_D_ENTREE_DE_LA_SCENE, ...PORTEES_DES_BATIMENTS]), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, desc: { label: "texte" , texte: { regime: "atelier",usage: "description de scène réservée à l’atelier"} }, magie: { label: "état magique" }, dimensions: { label: "dimensions" }, metresPerTile: { label: "mètres par case" }, deplacement: { label: "déplacement" }, ambiance: { label: "ambiance"  }, zoneJouable: { label: "zone jouable" }, lisiere: { label: "lisière" }, environment: { label: "environnement"  }, weather: { label: "temps" }, visibilite: { label: "visibilité" }, ambientLight: { label: "éclairage ambiant" , texte: { regime: "technique"} }, northDeg: { label: "orientation du nord" }, origineDuReleve: { label: "origine du relevé" }, rest: { label: "repos" }, restZones: { label: "zones de repos" }, effectZones: { label: "zones d’effet" }, music: { label: "musique" }, reliefDefaults: { label: "relief par défaut" }, roofDefaults: { label: "toit par défaut" }, layers: { label: "couches" }, walls: { label: "murs" }, entities: { label: "entités" }, seatAssignments: { label: "places assignées" , texte: { regime: "technique"} }, architecture: { label: "bâtiments" }, emprises: { label: "emprises" }, batiments: { label: "bâtiments habités" }, fleuve: { label: "fleuve" }, quais: { label: "quais" }, pontons: { label: "pontons" }, dialogues: { label: "dialogues" }, triggers: { label: "déclencheur" }, encounters: { label: "rencontres" }, stations: { label: "présences" }, flags: { label: "drapeaux" , texte: { regime: "technique"} }, entryPoints: { label: "points d’entrée" , texte: { regime: "technique"} }, startMessage: { label: "message de départ" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, groups: { label: "groupes du lieu" , texte: { regime: "technique"} } });
+}), [...PORTEES_DE_LA_SCENE, PIECES_DE_LA_SCENE, POINTS_D_ENTREE_DE_LA_SCENE, ...PORTEES_DES_BATIMENTS]), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, desc: { label: "texte" , texte: { regime: "atelier",usage: "description de scène réservée à l’atelier"} }, magie: { label: "état magique" }, dimensions: { label: "dimensions" }, metresPerTile: { label: "mètres par case" }, deplacement: { label: "déplacement" }, ambiance: { label: "ambiance"  }, zoneJouable: { label: "zone jouable" }, lisiere: { label: "lisière" }, environment: { label: "environnement"  }, weather: { label: "temps" }, visibilite: { label: "visibilité" }, integrite: { label: "intégrité" }, ambientLight: { label: "éclairage ambiant" , texte: { regime: "technique"} }, northDeg: { label: "orientation du nord" }, origineDuReleve: { label: "origine du relevé" }, rest: { label: "repos" }, restZones: { label: "zones de repos" }, effectZones: { label: "zones d’effet" }, music: { label: "musique" }, reliefDefaults: { label: "relief par défaut" }, roofDefaults: { label: "toit par défaut" }, layers: { label: "couches" }, walls: { label: "murs" }, entities: { label: "entités" }, seatAssignments: { label: "places assignées" , texte: { regime: "technique"} }, architecture: { label: "bâtiments" }, emprises: { label: "emprises" }, batiments: { label: "bâtiments habités" }, fleuve: { label: "fleuve" }, quais: { label: "quais" }, pontons: { label: "pontons" }, milieux: { label: "milieux", texte: { regime: "technique" }, hint: "Les milieux où se tient la scène, à la place de ceux de son lieu sur la carte" }, provenanceDesMilieux: { label: "provenance des milieux" }, ...LIBELLES_DU_TERRAIN, dialogues: { label: "dialogues" }, triggers: { label: "déclencheur" }, encounters: { label: "rencontres" }, stations: { label: "présences" }, flags: { label: "drapeaux" , texte: { regime: "technique"} }, entryPoints: { label: "points d’entrée" , texte: { regime: "technique"} }, startMessage: { label: "message de départ" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, groups: { label: "groupes du lieu" , texte: { regime: "technique"} } });
 
 nommerNoeud(sceneSchema, { element: 'scène' });
 nommerNoeud(triggerSchema, { element: 'déclencheur' });

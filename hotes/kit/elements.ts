@@ -5,10 +5,10 @@
  * l'instant où il se joue (`jeuDuClic`). Un plan cite les dessins de ses symboles, que le projet donne
  * (`MotifsDuProjet`), posés une fois. MyEdO/game#5628, MyEdO/game#5652
  */
-import type { Appel, Bouton, Choix, Curseur, Element, Entite, Formulaire, Jet, Jeu, Plan, Puce, Saisie, Ton } from '../../src/hote/elements';
+import type { Appel, Bouton, Choix, Curseur, Element, Entite, Formulaire, Jet, Jeu, Ligne, Plan, Puce, Saisie, Ton } from '../../src/hote/elements';
 import { carte, rang } from './figures';
 import { apercuDe, esc, jauge, picto, plaque, type DessinDIcone, type portrait as portraitDuKit } from './kit';
-import { mention, separateur, type GenreDeChose } from './listes';
+import { auxSeparateurs, mention, separateur, type GenreDeChose } from './listes';
 import { d10, sceau, suivreLaPrise, type Reserve } from './marques';
 import { defile, tournerLaPage, type LecteurDeTable } from './pages';
 import { champ, ecrireLeCode, segments } from './saisies';
@@ -85,6 +85,8 @@ export const joue = (jeu: Jeu) => `data-jeu="${esc(JSON.stringify(jeu))}"`;
 /** Les attributs du bouton `b` sur la pièce du kit qui le porte : son id, son jeu (`jeuDuClic`), aucun s'il est refusé, et
  *  son aperçu. MyEdO/game#7525 */
 export const gesteDuBouton = (b: Bouton) => `${designe('bouton', b.id)} ${b.refus === null ? joue(b.jeu) : 'aria-disabled="true"'}${apercuDe(b.apercu)}`;
+/** Le texte de la ligne `l`, ce qu'elle nomme au survol ; ses points médians en séparateurs. */
+export const texteSurvole = (l: Ligne): string => (l.apercu ? `<span${apercuDe(l.apercu)}>${auxSeparateurs(l.texte)}</span>` : auxSeparateurs(l.texte));
 /** Les attributs du bouton `b` (`gesteDuBouton`) et son refus en bulle. */
 export const gesteOuRefus = (b: Bouton) => `${gesteDuBouton(b)}${b.refus ? ` data-bulle="${esc(b.refus)}"` : ''}`;
 /** Les attributs de l'élément `e` qui se presse sans jouer : désigné (`designe`), l'hôte le tient pressé (`pressee`) et
@@ -148,7 +150,7 @@ export function saisie(s: Saisie): string {
     case 'saisieTexte':
     case 'saisieJson': return place(champ(esc(s.libelle), '', { valeur: s.valeur }));
     case 'saisieMultiligne': return place(champ(esc(s.libelle), '', { valeur: s.valeur, nature: 'lignes' }));
-    case 'saisieObjet': return place(`${rubrique({ texte: esc(s.libelle) })}${s.champs.map(saisie).join('')}`);
+    case 'saisieObjet': return place(`${s.champs.length === 1 && 'libelle' in s.champs[0] && s.champs[0].libelle === s.libelle ? '' : rubrique({ texte: esc(s.libelle) })}${s.champs.map(saisie).join('')}`);
   }
 }
 
@@ -184,6 +186,9 @@ export const facesDuD100 = (resultat: string | null): string[] => {
   return resultat === null ? ['', ''] : [String(n - (n % 10)), String(n % 10)];
 };
 
+/** Ce que le jet `j` éprouve, en clair : le poste que tient le héros, puis son Test, dits une fois s'ils portent le même nom. */
+export const eprouve = (j: Pick<Jet, 'poste' | 'libelle'>): string[] => [...new Set([j.poste?.nom, j.libelle])].filter((t): t is string => !!t);
+
 /** Le seuil du jet `j` : survolé, il montre ce qui pèse sur le jet, une influence par ligne. */
 export const seuilDuJet = (j: Pick<Jet, 'cible' | 'modificateurs'>): string => (j.modificateurs.length
   ? `<span tabindex="0" data-bulle="${esc(j.modificateurs.map((m) => [m.libelle, m.valeur].filter(Boolean).join(' ')).join('\n'))}">${esc(j.cible ?? '')}</span>`
@@ -205,7 +210,7 @@ export function campDuJet(j: Jet, d: DessinsDeLHote): string {
     ${j.combattant ? d.portrait(j.combattant) : ''}
     <div class="lecture-du-jet"${apercuDe(j.apercu)}>${qui}${rubrique({ texte: esc(j.libelle) })}
       <div class="des-du-jet chiffres">${j.cible ? `<span class="seuil-du-jet">${seuilDuJet(j)}</span>` : ''}${resultat}</div></div>
-    <div class="issue-du-jet">${esc([j.verdict, j.dr].filter(Boolean).join(' · '))}</div>
+    <div class="issue-du-jet">${esc([j.verdict === j.resultat ? null : j.verdict, j.dr].filter(Boolean).join(' · '))}</div>
   </div>`;
 }
 
@@ -244,7 +249,7 @@ function plan(p: Plan, d: DessinsDeLHote): string {
 /** La légende du plan de l'éditeur : le titre de la carte et la distance de ses routes. MyEdO/game#6789 */
 export interface Legende {
   titre?: string;
-  routes?: readonly { id: string; km: number; from?: { id: string }; sea?: boolean }[];
+  routes?: readonly { id: string; km: number; from?: { id: string }; mer?: boolean }[];
 }
 
 /** La rose du plan de travail. */
@@ -310,7 +315,7 @@ export function annoterLePlan(svg: SVGSVGElement, plan: Plan, routes: Legende['r
     const x = ((trace[m].x + trace[m + 1].x) / 2) * largeur, y = ((trace[m].y + trace[m + 1].y) / 2) * hauteur;
     const sens = r.from ? (r.from.id === lieuDesigne(plan.points, de) ? 1 : -1) : 0;
     const fleche = !sens ? '' : (b.x - a.x) * sens >= 0 ? ' →' : ' ←';
-    const nom = `${r.km} ${r.sea ? 'milles' : 'km'}${fleche}`;
+    const nom = `${r.km} ${r.mer ? 'milles' : 'km'}${fleche}`;
     const l = nom.length * .78 + 2;
     const p = placer(l, 2.2, [[x + 2.6, y + 1.8], [x, y - 2], [x, y + 2], [x - 3, y - 2]]);
     lignes[i].parentElement!.insertAdjacentHTML('beforeend', `<g class="distance-du-plan">${boite(p.x, p.y, l, p.h)}<text x="${p.x}" y="${p.y + .42}">${esc(nom)}</text></g>`);
@@ -323,7 +328,7 @@ function element(e: Element, d: DessinsDeLHote): string {
     case 'ligne':
       if (e.enjeu) return `<span ${designe('ligne', e.id, e.ton, e.detail)} data-enjeu>${etiquette({ texte: esc(e.texte), teinte: TEINTE[e.ton] })}</span>`;
       if (e.prix) return `<div ${designe('ligne', e.id, e.ton, e.detail)}>${glose({ texte: `${esc(e.libellePrix ?? '')} <del>${esc(e.prix.de)}</del> → <strong>${esc(e.prix.vers)}</strong>` })}</div>`;
-      return `<div ${designe('ligne', e.id, e.ton, e.detail)}>${glose({ texte: esc(e.texte), variante: e.ton === 'echec' || e.ton === 'alerte' ? 'avertissement' : 'courante' })}</div>`;
+      return `<div ${designe('ligne', e.id, e.ton, e.detail)}${apercuDe(e.apercu)}>${glose({ texte: esc(e.texte), variante: e.ton === 'echec' || e.ton === 'alerte' ? 'avertissement' : 'courante' })}</div>`;
     case 'puce': return genreDe(e.id) ? mentionDe(e, genreDe(e.id)!) : e.jeu
       ? plaque(esc(e.libelle), gesteDeLaPuce(e), { taille: 'petite', prix: e.valeur === null ? '' : esc(e.valeur), titre: esc(e.detail ?? '') })
       : `<span ${designe('puce', e.id, e.ton, e.detail)}${apercuDe(e.apercu)}>${etiquette({ texte: esc(e.libelle), teinte: TEINTE[e.ton], ...(e.valeur === null ? {} : { valeur: esc(e.valeur) }) })}</span>`;
@@ -510,11 +515,17 @@ function reglerLeNombre(rond: HTMLButtonElement): void {
 
 /** Le jeu que joue un clic sur `cible` : celui de l'élément pressé, une case du plateau en SVG comprise, ou l'appel du
  *  formulaire dont la plaque est pressée ; `null` sur un élément fermé ou qui ne se joue pas. La valeur pressée d'une
- *  saisie à choix devient la valeur tenue, le rond d'une saisie de nombre la règle (`reglerLeNombre`), et joue le formulaire qui se joue dès qu'il est écrit. */
+ *  saisie à choix devient la valeur tenue, le rond d'une saisie de nombre la règle (`reglerLeNombre`), et joue le formulaire qui se joue dès qu'il est écrit.
+ *  Un bouton qui fait perdre quelque chose (`data-confirme`, ce qu'il perd) le dit d'abord à sa bulle, un second clic le joue. */
 export function jeuDuClic(cible: EventTarget | null): Jeu | null {
   if (!(cible instanceof Element)) return null;
   const presse = cible.closest<HTMLButtonElement>('button');
   if (presse?.disabled) return null;
+  if (presse?.dataset.confirme && presse.dataset.bulle !== presse.dataset.confirme) {
+    presse.dataset.bulle = presse.dataset.confirme;
+    presse.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+    return null;
+  }
   if (presse?.dataset.a === 'valeur') {
     presse.parentElement!.querySelectorAll('button').forEach((b) => {
       b.setAttribute('aria-pressed', String(b === presse));
@@ -552,6 +563,9 @@ export function cliquerAuClavier(racine: HTMLElement): void {
   });
 }
 
+/** Le temps sans frappe, en ms, au bout duquel un formulaire écrit au fil se joue. */
+const PAUSE_DE_LA_FRAPPE = 300;
+
 /** Branche sur `racine` les clics, au clavier compris (`cliquerAuClavier`), et les réglages de ses éléments, chaque jeu
  *  remis à `jouer`. */
 export function brancherLesElements(racine: HTMLElement, jouer: (jeu: Jeu) => void): void {
@@ -571,10 +585,24 @@ export function brancherLesElements(racine: HTMLElement, jouer: (jeu: Jeu) => vo
     ev.preventDefault();
     if (form.querySelector('[data-a="formulaire"]:enabled')) jouer(appelDuFormulaire(form));
   });
-  racine.addEventListener('input', (ev) => { suivreLaPrise(ev.target); ecrireLeCode(ev.target); });
+  const formulaireEcrit = (cible: EventTarget | null) => (cible instanceof HTMLInputElement || cible instanceof HTMLTextAreaElement ? cible.closest<HTMLElement>('form[data-a="ecrit"]') : null);
+  // Un formulaire écrit au fil de la frappe (`data-au-fil`) se joue à chaque pause : ce qui l'attend s'ouvre sans le quitter.
+  let pause: ReturnType<typeof setTimeout> | undefined;
+  racine.addEventListener('input', (ev) => {
+    suivreLaPrise(ev.target);
+    ecrireLeCode(ev.target);
+    const ecrit = formulaireEcrit(ev.target);
+    if (ecrit?.dataset.auFil === undefined) return;
+    clearTimeout(pause);
+    pause = setTimeout(() => {
+      const jeu = ecrit.isConnected && appelDuFormulaire(ecrit);
+      if (jeu) jouer(jeu);
+    }, PAUSE_DE_LA_FRAPPE);
+  });
   // Un formulaire écrit (`data-a="ecrit"`) se joue dès que sa saisie est écrite : Entrée, ou le champ quitté.
   racine.addEventListener('change', (ev) => {
-    const ecrit = ev.target instanceof HTMLInputElement || ev.target instanceof HTMLTextAreaElement ? ev.target.closest<HTMLElement>('form[data-a="ecrit"]') : null;
+    clearTimeout(pause);
+    const ecrit = formulaireEcrit(ev.target);
     const jeu = ecrit ? appelDuFormulaire(ecrit) : jeuDuCurseur(ev.target);
     if (jeu) jouer(jeu);
   });

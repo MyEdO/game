@@ -5,17 +5,19 @@
  * ouvre vivent dans la table totale `OUVERTS_DU_CHOIX`, que lisent le refus du verbe (`refusDuChoix`) et les hôtes du
  * noyau (`reglagesDesChoix`) ; son corps vit dans la table totale `CorpsDesChoix`, assemblée par `fabriquesDuNoyau.ts`.
  */
+import { gagesDeLaPersonne, type PersonneAEngager } from './creation/engagement';
+import { walkFlow } from '../engine/flowCore';
 import { coutDesMateriaux } from './opsDIntermede';
 import type { RaisonDuRefus } from '../engine/journal';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import { t } from '../i18n';
+import { t, type MsgKey } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { nomDuMembre, nomEnVue } from './visionDuGroupe';
 import { compagnieParId, effectifDeLaCompagnie, estDetenu, herosDeLInterlude, membreParId } from './compagnies';
 import { fateSaveOptions } from '../engine/fortune';
 import { refusDuPatient } from './acteDeSoin';
 import { porteurParId, porteursDuGroupe, possessionEnJeu } from './monde/combatants';
-import { jaugeDuMoral, payChoices } from '../engine/crewMorale';
+import { facteursDuConstat, jaugeDuMoral, payChoiceCostBrass, payChoices, type PayChoice } from '../engine/crewMorale';
 import { facteurDeLaJauge } from '../engine/jauges';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { Jeu } from './etat';
@@ -29,7 +31,7 @@ import { plaiesNommees } from './medicFlow';
 import { conversationRepond, reponsesDuNoeud } from './dialogue';
 import { refuserGesteDuSiege } from './refusVisible';
 import type { Reglage, ValeurDuReglage } from './reglages';
-import { refusDeChoixDePaie } from './shipCrew';
+import { constatDeLaRelache, refusDeChoixDePaie, semainesDuConseil, seuilDeDesertion } from './shipCrew';
 import { corruptionTarget } from './corruptionFlow';
 import {
   activityById,
@@ -48,11 +50,17 @@ import {
 import { describeQuality } from '../engine/qualities/describe';
 import { matieresDeLObjet, qualitesDArtisanat } from '../data/schemas/catalogue/objets';
 import { libelleDePsy } from '../engine/psych/ciblage';
-import { possessionLabel } from '../engine/possession';
+import { possessionLabel, type Possession } from '../engine/possession';
 import type { SpellData } from '../data';
 import { animauxDuHeros, ciblesDeDressage } from './dressageDInterlude';
 import { betesDuRituel, cibleDuRituel } from './rituelFlow';
-import { formatMoney, fromBrass, libelleDuStatut, toBrass, type Money } from '../engine/money';
+import {
+  formatMoney,
+  fromBrass,
+  toBrass,
+  type Money,
+  libelleDuStatut,
+} from '../engine/money';
 import { identitesDuTalent, type SensDuStatut } from '../engine/social';
 import { bourseOf } from '../engine/bourse';
 import { refKey } from '../engine/careerSlots';
@@ -111,7 +119,7 @@ import { seatOwns } from './sieges';
 import type { IdDeHeros, IdDeRangee } from './designations';
 import { catalogEntryOf } from '../engine/articles';
 import {
-  BAISSES_DE_PRIX_MAX, MODES_DE_MARCHE, ficheDeLArticle, contexteDAchat, coutDeReparation, demandeDuTroc, devisDeTroc, devisDeVente, devisDuPanier, exemplaireCede, libelleDeLaRepartition, objetsAReparer,
+  BAISSES_DE_PRIX_MAX, MODES_DE_MARCHE, betesDuRayon, refusDeJugerLeDressage, ficheDeLArticle, contexteDAchat, coutDeReparation, demandeDuTroc, devisDeTroc, devisDeVente, devisDuPanier, exemplaireCede, libelleDeLaRepartition, objetsAReparer,
   articlesAuRabaisDIntermede, lignesDAchat, optionsDeTroc, titulairesDuRabaisDIntermede, refusDeMarchandage, refusDuPayeur, refusDeRecherche, refusDeRefusDuMarche, refusDuBienDeTroc, sellRefusal, type MerchantState, type ModeDeMarche,
 } from './merchantFlow';
 import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -120,7 +128,7 @@ import { couchagesDeLaNuit, dormeurDuRepos, foodOptions, nourrituresDeTroupe } f
 import { itemLabel, unitesDeLObjet, type TrappingResolver } from '../engine/items';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { battleSceneById, herosQuiSePostent, postesDeBataille, refusDAlea, refusDeMelee, refusDeRassemblement, refusDeSceneDeBataille } from './massBattleFlow';
-import { formatDice } from '../engine/dice';
+import { formatDice, formatEffetSigne } from '../engine/dice';
 import { deDAleaDeBataille } from '../engine/massBattle';
 import { actFirstIds } from './turnEconomy';
 import { preemptShooterIds } from './targeting';
@@ -156,6 +164,10 @@ const reglage = <F extends FenetreAChoix>(
   note: null,
 });
 
+/** Le réglage `lire`, dont la saisie nomme la valeur attendue par la clé `cle` plutôt que par le geste qui la prend. */
+const nommeSaValeur = (cle: MsgKey, lire: (s: Jeu, pid: IdDeHeros | undefined, cat: Catalogue) => Reglage) =>
+  (s: Jeu, pid: IdDeHeros | undefined, cat: Catalogue): Reglage => ({ ...lire(s, pid, cat), libelle: t(cle) });
+
 /** Le réglage de l'axe numérique `axe` de la fenêtre `fenetre`, sur le héros `pid` d'un choix de rangée : de la borne
  *  `min` à la borne `max` de `bornes` (`null` : l'axe n'est pas ouvert), et sa valeur `courant` ; hors de toute rangée,
  *  fermé : seule une rangée le borne. */
@@ -183,6 +195,24 @@ const ouiNon = (
   refus: (s: Jeu, v: boolean, cat: Catalogue, pid: IdDeHeros | undefined) => RaisonDuRefus | null = () => null,
 ) => (s: Jeu, pid: IdDeHeros | undefined, cat: Catalogue): ValeurDuReglage[] =>
   (ouvert(s, pid) ? [true, false].map((v) => ouverte(v, garanti(libelleDuLitteral(v), String(v), 'libellé du booléen'), refus(s, v, cat, pid))) : []);
+
+/** Accorder ou refuser la relâche à terre, et ce qu'elle engage : le Moral du prochain recalcul, la désertion de la bande
+ *  de Moral quand elle est accordée. MDG 14 l.159, l.167, l.184-202 */
+function deLaRelache(s: Jeu, accordee: boolean, cat: Catalogue): ValeurDuReglage {
+  const libelle = t(accordee ? 'relache.accorder' : 'relache.refuser');
+  if (!s.vessel) return ouverte(accordee, libelle);
+  const seuil = accordee ? seuilDeDesertion(s.vessel, cat) : 0, jauge = jaugeDuMoral(cat);
+  const moral = facteursDuConstat((fait) => fait === constatDeLaRelache(accordee), cat).map((id) => t('relache.moral', { effet: formatEffetSigne(facteurDeLaJauge(jauge, id).effect) }));
+  return { ...ouverte(accordee, libelle), detail: [...moral, ...(seuil ? [t('relache.desertion', { seuil })] : [])].join(t('ecran.separateur')) };
+}
+
+/** Un choix de paie du Conseil de bord, et ce qu'il engage : le Moral du prochain recalcul, la solde de tout le bloc.
+ *  MDG 14 l.151-177 */
+function deLaPaie(s: Jeu, { factorId }: PayChoice, cat: Catalogue): ValeurDuReglage {
+  const { label, effect } = facteurDeLaJauge(jaugeDuMoral(cat), factorId);
+  const solde = semainesDuConseil(s) * payChoiceCostBrass(s.pendingCouncil?.wageBrass ?? 0, factorId, cat);
+  return { ...ouverte(factorId, label, refusDeChoixDePaie(s, factorId)), detail: [t('relache.moral', { effet: formatEffetSigne(effect) }), ...(solde ? [formatMoney(fromBrass(solde))] : [])].join(t('ecran.separateur')) };
+}
 
 /** Le héros `pid` de la semaine en mer : un héros du groupe qui tient encore une Activité (MDG 15 l.268). */
 const herosDeLaSemaine = (s: Jeu, pid: IdDeHeros) => (s.pendingSeaActivities && !activitesDuNavireEnResolution(s.pendingSeaActivities)
@@ -558,10 +588,10 @@ export const OUVERTS_DU_CHOIX = {
   },
   conseil: {
     paie: reglage('conseil', 'paie', (s, _pid, cat) => (s.pendingCouncil?.phase === 'choix'
-      ? payChoices(cat).map(({ factorId }) => ouverte(factorId, facteurDeLaJauge(jaugeDuMoral(cat), factorId).label, refusDeChoixDePaie(s, factorId)))
+      ? payChoices(cat).map((choix) => deLaPaie(s, choix, cat))
       : [])),
   },
-  relacheATerre: { accorder: reglage('relacheATerre', 'accorder', ouiNon((s) => !!s.pendingShoreLeave)) },
+  relacheATerre: { accorder: reglage('relacheATerre', 'accorder', (s, _pid, cat) => (s.pendingShoreLeave ? [true, false].map((v) => deLaRelache(s, v, cat)) : [])) },
   infirmerie: {
     patient: reglage('infirmerie', 'patient', (s) => {
       const verrou: RaisonDuRefus | null = soinEnCours(s) ? { motif: 'jetFerme', fermeture: 'soinEnCours' } : null;
@@ -607,11 +637,14 @@ export const OUVERTS_DU_CHOIX = {
     baisserLePrix: objetsALEchoppe('baisserLePrix',
       (it, m, resolveTrapping, cat) => sellRefusal(it, resolveTrapping, undefined, cat) === null && baissesDe(m, it) < BAISSES_DE_PRIX_MAX, sellRefusal),
     releverLePrix: objetsALEchoppe('releverLePrix', (it, m) => baissesDe(m, it) > 0),
-    repartition: reglage('marchand', 'repartition', (s, pid, cat) => {
+    repartition: nommeSaValeur('valeur.repartition.achat', reglage('marchand', 'repartition', (s, pid, cat) => {
       const m = s.merchant;
       if (!m || (pid !== undefined && !contexteDAchat(s, m, cat).party.some((h) => h.id === pid))) return [];
-      return (m.pendingDistribution ?? []).map((d) => ouverte(d.uid, libelleDeLaRepartition(d, cat)));
-    }),
+      return (m.pendingDistribution ?? []).map((d) => {
+        const objet = libelleDeLaRepartition(d, cat), porteur = membreParId(s, d.heroId);
+        return ouverte(d.uid, porteur ? t('valeur.repartition.pour', { objet, heros: nomDuMembre(s, porteur) }) : objet);
+      });
+    })),
     payeur: aLEchoppe('payeur', (s, m, cat) => {
       const contexte = contexteDAchat(s, m, cat);
       const { total } = devisDuPanier(m, contexte, cat);
@@ -627,6 +660,7 @@ export const OUVERTS_DU_CHOIX = {
       const articles = articlesAuRabaisDIntermede(s, m, cat);
       return articles.length ? [ouverte(null, t('valeur.rabais.aucun')), ...articles.map((id) => article(id, cat))] : [];
     }, (s) => s.merchant?.selectionRabais?.articleId ?? null),
+    jugerLeDressage: aLEchoppe('jugerLeDressage', (s, m, cat) => betesDuRayon(m, cat).map((id) => ({ ...article(id, cat), refus: refusDeJugerLeDressage(s, m, id, cat) }))),
     payer: aLEchoppe('payer', (s, m, cat) => [ouverte(true, libelleDuChoix('marchand', 'payer'), devisDuPanier(m, contexteDAchat(s, m, cat), cat).refus)]),
     vendre: aLEchoppe('vendre', (s, m, cat) => [ouverte(true, libelleDuChoix('marchand', 'vendre'), devisDeVente(m, s, objetDuNarratif(s.campaignNarratif, cat), cat).refus)]),
     refuser: aLEchoppe('refuser', (_s, m) => MODES_DE_MARCHE.map((mode) => duMarche(mode, refusDeRefusDuMarche(m, mode)))),
@@ -733,7 +767,7 @@ export const OUVERTS_DU_CHOIX = {
       const rituel = lu && rituelCompose(lu.def, lu.c, cat);
       const auFamilier = lu && opsDeReussite(lu.def)?.some((o) => o.op === 'activiteOfferte' && o.auFamilier);
       const lue = reglage('interlude', 'animal', valeursDeLaCible('animal', {
-        lue: duCatalogue, valeur: (bete) => bete.uid, libelle: possessionLabel,
+        lue: duCatalogue, valeur: (bete: Possession) => bete.uid, libelle: possessionLabel,
         liste: (h, def) => {
           if (def.resolver === 'dressageAnimal') return ciblesDeDressage(s, h, def).map((x) => x.bete);
           if (auFamilier) return animauxDuHeros({ ...s, catalogue: cat }, h, { auFamilier: true });
@@ -872,9 +906,25 @@ export const OUVERTS_DU_CHOIX = {
   },
 } as const satisfies OuvertsDuChoix;
 
+/** Les gages d'une semaine que coûte chaque Activité qui engage quelqu'un (Effet `engagerAGages`), l'expert que connaît le
+ *  héros `pid` compris. LDB 75 l.5 ; CRB 101 l.13 */
+const gagesDesActivites = (s: Jeu & Partial<CatalogueDeLaPartie>, pid: IdDeHeros): ReadonlyMap<string, CoutDeLaValeur> => {
+  const cat = catalogueDu(s);
+  const expert = membreParId(s, pid)?.expertConnu;
+  return new Map(collectionDuCatalogue('activities', cat).flatMap((def) => {
+    const engages: PersonneAEngager[] = [];
+    if (def.flow) walkFlow(def.flow, (n) => {
+      if (n.kind !== 'effet' || n.effet.type !== 'engagerAGages') return;
+      const personne = n.effet.personne === 'expert' ? expert : n.effet.personne;
+      if (personne) engages.push(personne);
+    });
+    return engages.length ? [[def.id, { prix: gagesDeLaPersonne(engages[0], cat) }] as const] : [];
+  }));
+};
+
 /** Ce que coûte chaque valeur des choix de l'interlude qui coûtent, par sa valeur, au héros `pid` (`OUVERTS_DU_CHOIX`). */
 export const COUTS_DE_L_INTERLUDE: Partial<Record<AxeDe<'interlude'>, (s: Jeu, pid: IdDeHeros) => ReadonlyMap<string, CoutDeLaValeur>>> = {
-  talent: coutsDe(TALENT), entrainement: coutsDe(ENTRAINEMENT), ouvrage: (s, pid) => new Map([...coutsDe(OUVRAGE)(s, pid), ...coutsDe(COMMANDE)(s, pid), ...coutsDe(OBJET_COMPOSE)(s, pid), ...coutsDe(OBJET_AU_NOIR)(s, pid)]), contact: coutsDe(CONTACT), identite: coutsDe(IDENTITE), sort: coutsDe(SORT),
+  activite: gagesDesActivites, talent: coutsDe(TALENT), entrainement: coutsDe(ENTRAINEMENT), ouvrage: (s, pid) => new Map([...coutsDe(OUVRAGE)(s, pid), ...coutsDe(COMMANDE)(s, pid), ...coutsDe(OBJET_COMPOSE)(s, pid), ...coutsDe(OBJET_AU_NOIR)(s, pid)]), contact: coutsDe(CONTACT), identite: coutsDe(IDENTITE), sort: coutsDe(SORT),
 };
 
 /** Le réglage du choix `axe` de la fenêtre `fenetre` dans l'état `s`, sur le héros `pid` d'un choix de rangée

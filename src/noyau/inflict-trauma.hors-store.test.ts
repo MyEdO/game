@@ -24,15 +24,23 @@ describe('Effet inflictTrauma', () => {
   };
   const blesse = () => banc.getState().party[0];
 
-  it('fracture : le 1d10 de convalescence se tire à une étape du héros ; rien n’est posé avant qu’il tombe', () => {
+  it('fracture : la séquelle est posée, son 1d10 de convalescence se tire à une étape du héros', () => {
     infliger({ trauma: { id: 'fracture-jambe-mineure' }, location: 'jambeG' });
-    expect(banc.getState().pendingCascade!.participants).toMatchObject([{ kind: 'convalescenceDe', actorId: blesse().id, de: { spec: { n: 1, sides: 10 } } }]);
-    expect([blesse().traumas ?? [], blesse().criticalWounds ?? 0]).toEqual([[], 0]);
-    expect(avanceEtapeCascade(banc.getState, () => 7)).toBe('convalescenceDe');
+    expect(banc.getState().pendingCascade!.participants).toMatchObject([{ kind: 'effet' }, { kind: 'echeanceDe', actorId: blesse().id, de: { spec: { n: 1, sides: 10, plus: 30 } } }]);
+    expect(blesse().traumas![0].recoveryDays, 'la convalescence attend son dé').toBeUndefined();
+    avanceEtapeCascade(banc.getState);
+    expect(avanceEtapeCascade(banc.getState, () => 7)).toBe('echeanceDe');
     expect(blesse().traumas).toMatchObject([{ traumaId: 'fracture-jambe-mineure', location: 'jambeG', recoveryDays: 37, recoveryTotal: 37 }]);
     expect(blesse().traumas![0].ops?.some((o) => o.op === 'moveScale'), 'LDB 18 l.298').toBe(true);
     expect(blesse().criticalWounds).toBe(1);
     expect(faitsDe(banc.getState().journal).filter((f) => f.genre === 'sequelle')).toHaveLength(1);
+  });
+
+  it('fracture d’un héros qu’aucun siège ne tient : son dé se tire d’office, aucune fenêtre n’attend (#6612)', () => {
+    banc.setState({ party: tousLesHerosDeScenario(idsDeTest).slice(0, 2).map((h, i) => (i ? h : { ...h, aiControlled: true })) });
+    applyEffects(banc.getState, banc.setState, [{ type: 'inflictTrauma', trauma: { id: 'fracture-jambe-mineure' }, location: 'jambeG', heroId: blesse().id }]);
+    expect([banc.getState().pendingCascade, banc.getState().suspendedCascades]).toEqual([null, []]);
+    expect(blesse().traumas![0].recoveryDays, 'LDB 18 l.202 : 30 jours et 1d10').toBeGreaterThan(30);
   });
 
   it('déchirure : aucun dé, la convalescence de 30 jours moins le Bonus d’Endurance', () => {

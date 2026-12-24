@@ -4,7 +4,9 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { SpellData } from '../data';
-import { AUX_ARMES_DE_TEST, catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { AUX_ARMES_DE_TEST, catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { entree as sortSchema } from '../data/schemas/defs/spells';
 import { schema as talentsSchema } from '../data/schemas/defs/talents';
@@ -142,13 +144,13 @@ describe('schéma des options d’un Sort', () => {
     it('les Dégâts, à un Projectile magique hors Souffle', () => {
       const PROJECTILE = 'ceux d’un Projectile magique';
       refuse(change({ damage: 4 }), PROJECTILE);
-      refuse(change({ damage: 4 }), PROJECTILE, { missile: true, breathAttack: true });
+      refuse(change({ damage: 4 }), PROJECTILE, { missile: true, breathAttack: { indice: 0 } });
       expect(lire(change({ damage: 4 }), { missile: true })).toEqual([]);
     });
 
     it('le camp visé, choisi au lancement', () => {
-      refuse(change({ target: zone(8, { choixDeCibles: true }) }), 'retirer « choixDeCibles »', { target: zone(4, { choixDeCibles: true }) });
-      expect(lire(change({ target: zone(8) }), { target: zone(4, { choixDeCibles: true }) })).toEqual([]);
+      refuse(change({ target: zone(8, { choixDeCibles: 'camp' }) }), 'retirer « choixDeCibles »', { target: zone(4, { choixDeCibles: 'camp' }) });
+      expect(lire(change({ target: zone(8) }), { target: zone(4, { choixDeCibles: 'camp' }) })).toEqual([]);
     });
 
     it('le « + » de la Durée, dans les deux sens, variantes comprises', () => {
@@ -257,6 +259,17 @@ describe('base d’un pas d’axe sous une option', () => {
     expect(overcastAxesFor(contact, false, VDM)).toEqual(['range']);
     const surSoi = { ...contact, range: { kind: 'self' }, initiales: { ...contact.initiales, range: metres(50) } } as const;
     for (const cat of [CAT, VDM]) expect(overcastAxesFor(surSoi, false, cat)).toEqual([]);
+  });
+});
+
+describe('la variante 5e d’un Sort retire les options de Surincantation que son livre n’écrit pas', () => {
+  const quatrieme = catalogueDuProcessus();
+  const cinquieme = catalogueDeTest({ ...livreDe(quatrieme), coeur: '5e' });
+  const ouvertes = (id: string, cat: typeof quatrieme) => optionsDuLancement(combattantDeTest({}), entreeDe('spells', id, cat)!, cat).flatMap((g) => g.options.map((o) => o.cle));
+  // CRB 067 l.77, l.340, l.394 ; CRB 073 l.53
+  it.each(['aneantir-les-morts-vivants', 'feu-de-l-ame', 'enchevetrement-2', 'relever-les-morts'])('« %s »', (id) => {
+    expect(ouvertes(id, quatrieme)).not.toEqual([]);
+    expect(ouvertes(id, cinquieme)).toEqual([]);
   });
 });
 

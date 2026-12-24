@@ -1,9 +1,9 @@
 /** LDB 18 l.17+53 ; AA 07 l.36 ; CRB 038 l.45-53 */
-import { d10, rollDice, RNG } from './dice';
+import { rollDice, RNG } from './dice';
 import { findTableEntry, tableOuverte } from './tables';
 import { bonus, effectiveChar } from './characteristics';
-import { brasDeLaMain } from './localisations';
-import { BodyShape, Combatant, FORMES_DE_PERSONNAGE, HitLocation, MAINS } from './types';
+import { brasPresents } from './localisationDuCoup';
+import { BodyShape, Combatant, FORMES_DE_PERSONNAGE, HitLocation } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs';
@@ -21,13 +21,21 @@ import { combatStakeRef, type CatalogStake } from '../data/schemas/catalogue/enj
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { garanti } from '../lib/garanti';
 import type { CodexTarget } from './ruleRefs';
-import { deDeConvalescence, traumaAvecConvalescence, stampCriticalEscalation, fireCritTriggers, type SequelleNeuve } from './trauma';
+import {
+  opsDuPorteur,
+  traumaAvecConvalescence,
+  stampCriticalEscalation,
+  fireCritTriggers,
+  type SequelleNeuve,
+} from './trauma';
 import { poserEnjeu, reecrireFlow, walkFlow, type Flow, type FlowTestNode } from './flowCore';
 import type * as criticalsDef from '../data/schemas/defs/criticals';
 import { suiteDesEntrees } from '../data/schemas/grammaire/cle-d-espace';
-import { type GameOp } from './ops';
+import { auPlus } from './formule';
+import { type Formula, type GameOp } from './ops';
 import { isStructure, isEngin, isInanimate } from './structures';
-import { isVehicle, estNavire } from './coque';
+import { isVehicle, type CoqueEnVoie } from './coque';
+import { tableDeLaCoque } from './shipBuild';
 import { usesSuddenDeath } from './conditions';
 
 export type { CritTableKey, JeuDeCritique };
@@ -89,12 +97,13 @@ export function prendreAmputationsDifferees(c: Combatant): { label: string; flow
 export interface CritiqueDuCombattant { localisation: HitLocation; forme?: BodyShape; rangee: CodexTarget; mortelle: boolean }
 
 export interface CriticalResolved {
-  /** Le membre tiré pour les effets, distinct de la localisation du coup. CRB 038 l.160 */
-  localisationEffets?: HitLocation;
+  /** Les effets visent un bras du blessé, que la porte tire (`OpsCtx.membreAleatoire`), distinct de la localisation du coup.
+   *  CRB 038 l.160 */
+  membreAleatoire?: 'bras';
   critique: CritiqueDuCombattant;
   label: string;
   /** Effet IMMÉDIAT RÉSOLU (PB ignorant BE+PA + États immédiats), appliqué par `applyOps`
-   *  chez l'appelant — valeurs littérales (RNG déjà consommé ici). */
+   *  chez l'appelant ; leurs dés tombent à la porte (`demandesDeDes`). */
   ops: GameOp[];
   /** Le(s) Test(s) que la Blessure impose, à OUVRIR PAR LA PORTE canonique — le nœud `test` de la
    *  rangée (LDB 18 / AA 07) et ceux qu'un déclencheur de séquelle fait feu (`Trauma.critTrigger`,
@@ -170,6 +179,11 @@ export const REGIMES_DE_CRITIQUE: Readonly<Record<JeuDeCritique, RegimeCritique>
   crb: { severite: severiteParBlessure, perteHorsCoup: true, aZero: 'critiquesSeules' },
 };
 
+/** Ce que `target` ajoute au jet du tableau du `jeu` : sa part de régime, et ce que ses effets aggravent (`severiteSubie`).
+ *  RM 48 l.183, l.381 */
+export const severiteDuPorteur = (jeu: JeuDeCritique, target: Combatant, overkill: number, cat: Catalogue): number =>
+  opsDuPorteur(target, 'severiteSubie', cat).reduce((n, o) => n + o.amount, REGIMES_DE_CRITIQUE[jeu].severite(target, overkill, cat));
+
 /** LDB 41 l.170 ; AA 06 l.556 */
 export function jeuDeCritique(twice = false, cat: Catalogue = catalogueDuProcessus()): JeuDeCritique {
   const { tablesDuCoeur, regime } = regimeDesBlessures(cat);
@@ -177,7 +191,7 @@ export function jeuDeCritique(twice = false, cat: Catalogue = catalogueDuProcess
 }
 
 /** Porteur d'une Blessure critique : le régime qui compte les Critiques d'un coup. */
-export type Porteur = 'personnage' | 'structure' | 'navire' | 'vehicule-routier' | 'inerte';
+export type Porteur = 'personnage' | 'structure' | 'coque' | 'inerte';
 /** Ce qui ouvre une Blessure critique : le Coup Critique (LDB 13 l.183, LDB 14 l.3 ; en `aa`, le passage à 0
  *  d'un Personnage, AA 07 l.34, l.36, l.38 ; #1595 c.6226467544), le dépassement des Blessures (LDB 13 l.161,
  *  LDB 18 l.23 ; EDOC 07 l.334), un coup sur une coque à 0 (AA 10 l.114 ; MDG 13 l.656), ou une règle qui l'impose
@@ -247,30 +261,30 @@ const jamais = (): boolean => false;
 export const REGIMES_DE_PORTEUR: Record<Porteur, RegimeDePorteur> = {
   personnage: { aZeroToutCoup: false, coupCritiqueCompte: toujours, depassement: true, plafond: (jeu) => (jeu === 'aa' ? 1 : 2), coupCritiqueNu: (jeu) => jeu !== 'aa', relance: true, passageAZeroEstCoupCritique: (jeu) => jeu === 'aa', fenetre: true, clore: true },
   structure: { aZeroToutCoup: true, coupCritiqueCompte: (lost, current) => lost >= current * 0.25, depassement: false, plafond: () => 1, coupCritiqueNu: jamais, relance: false, passageAZeroEstCoupCritique: jamais, fenetre: false, clore: false },
-  navire: { aZeroToutCoup: true, coupCritiqueCompte: toujours, depassement: false, plafond: () => 1, coupCritiqueNu: jamais, relance: false, passageAZeroEstCoupCritique: jamais, fenetre: false, clore: true },
-  'vehicule-routier': { aZeroToutCoup: false, coupCritiqueCompte: toujours, depassement: true, plafond: () => 1, coupCritiqueNu: jamais, relance: false, passageAZeroEstCoupCritique: jamais, fenetre: false, clore: true },
+  coque: { aZeroToutCoup: false, coupCritiqueCompte: toujours, depassement: true, plafond: () => 1, coupCritiqueNu: jamais, relance: false, passageAZeroEstCoupCritique: jamais, fenetre: false, clore: true },
   inerte: { aZeroToutCoup: false, coupCritiqueCompte: jamais, depassement: false, plafond: () => 0, coupCritiqueNu: jamais, relance: false, passageAZeroEstCoupCritique: jamais, fenetre: false, clore: true },
 };
 
 const EST_UN_PERSONNAGE: ReadonlySet<BodyShape> = new Set(FORMES_DE_PERSONNAGE);
 
 /** Porteur d'un combattant — SEUL classifieur du régime de Critique, TOTAL : une forme sans ligne lève. */
-export function porteurDeCritique(
-  c: Pick<Combatant, 'bodyShape' | 'creatureId' | 'inert' | 'label'>, cat: Catalogue = catalogueDuProcessus(),
-): Porteur {
+export function porteurDeCritique(c: Pick<Combatant, 'bodyShape' | 'creatureId' | 'inert' | 'label'>): Porteur {
   if (isStructure(c)) return 'structure';
-  if (isVehicle(c)) return estNavire(c, cat) ? 'navire' : 'vehicule-routier';
+  if (isVehicle(c)) return 'coque';
   if (isInanimate(c) || isEngin(c)) return 'inerte';
   const forme = c.bodyShape ?? 'humanoide';
   if (EST_UN_PERSONNAGE.has(forme)) return 'personnage';
   throw new Error(`porteurDeCritique : « ${c.label} » (forme « ${forme} ») n'a pas de ligne dans REGIMES_DE_PORTEUR.`);
 }
 
-/** Le régime d'un porteur, pour les lecteurs du store (fenêtre, plafond). */
+/** Le régime d'un porteur, celui d'une coque sous la règle de sa table. MDG 13 l.656 ; MSRC 07 l.74 ; EDOC 07 l.334 */
 export function regimeDePorteur(
-  c: Pick<Combatant, 'bodyShape' | 'creatureId' | 'inert' | 'label'>, cat: Catalogue = catalogueDuProcessus(),
+  c: Pick<Combatant, 'bodyShape' | 'creatureId' | 'inert' | 'label'> & CoqueEnVoie, cat: Catalogue = catalogueDuProcessus(),
 ): RegimeDePorteur {
-  return REGIMES_DE_PORTEUR[porteurDeCritique(c, cat)];
+  const porteur = porteurDeCritique(c);
+  const regime = REGIMES_DE_PORTEUR[porteur];
+  const critiqueAZero = porteur === 'coque' ? tableDeLaCoque(c, cat)?.critiqueAZero : undefined;
+  return critiqueAZero ? { ...regime, aZeroToutCoup: critiqueAZero === 'toutCoup', depassement: critiqueAZero === 'depassement' } : regime;
 }
 
 /** La Localisation de la Blessure critique se relance-t-elle ? SEUL prédicat, lu à la naissance du coup ;
@@ -381,15 +395,6 @@ export function lancerDuTableau(
   return rollDice(critiqueDie(jeu, critTableKeyFor(location), cat), rng);
 }
 
-/** Le bras tiré par une rangée, parmi ceux du blessé. CRB 038 l.160 ; #6164 c.7652331641 */
-function tirerLeBras(c: Combatant, rng: RNG, cat: Catalogue): HitLocation | undefined {
-  const { shapes } = garanti(cat['localisation.json']?.personnage, 'personnage', 'table de localisation');
-  const forme = shapes[c.bodyShape ?? 'humanoide'] ?? shapes.humanoide;
-  const bras = MAINS.map(brasDeLaMain).filter((loc) => forme.some((e) => e.loc === loc)
-    && !c.traumas?.some((t) => t.location === loc && t.partieDuBras === 'bras'));
-  return bras.length > 1 ? bras[rng.int(0, bras.length - 1)] : bras[0];
-}
-
 /** La rangée que le mode de touche `mode` désigne dans la table `table`. CRB 021 l.191 */
 const rangeeDuMode = (jeu: JeuDeCritique, table: CritTableKey, mode: ModeDeTouche, cat: Catalogue) =>
   garanti(critTableRows(jeu, table, cat).find((r) => r.modeDeTouche === mode), `${jeu}/${table}`, `rangée du mode de touche ${mode}`);
@@ -417,17 +422,16 @@ export function resolveCritique(
   cat: Catalogue = catalogueDuProcessus(),
 ): CriticalResolved {
   const { overkill = 0, severite = 0, forcedRoll, modeDeTouche, entree } = options;
-  const regime = REGIMES_DE_CRITIQUE[jeu];
   const be = bonus(effectiveChar(target, 'endurance', cat));
   const table = critTableKeyFor(location);
   const rangees = critTableRows(jeu, table, cat);
   const nommee = modeDeTouche ? rangeeDuMode(jeu, table, modeDeTouche, cat) : entree && garanti(rangees.find((r) => r.id === entree), entree, 'rangée nommée du tableau des Critiques');
   const raw = nommee ? undefined : forcedRoll ?? lancerDuTableau(jeu, location, rng, cat);
-  const roll = nommee ? nommee.min : Math.max(1, (raw ?? 0) + regime.severite(target, overkill, cat) + severite);
+  const roll = nommee ? nommee.min : Math.max(1, (raw ?? 0) + severiteDuPorteur(jeu, target, overkill, cat) + severite);
   const entry = structuredClone(nommee || findTableEntry(rangees, roll)); // LDB 76 l.21 ; #2097
-  const localisationEffets = entry.membreAleatoire === 'bras' ? tirerLeBras(target, rng, cat) : undefined;
+  const membreAleatoire = entry.membreAleatoire && brasPresents(target, cat).length ? entry.membreAleatoire : undefined;
   // Sans membre possible, la colonne des PB reste due. CRB 038 l.72+160
-  const ops: GameOp[] = (entry.ops ?? []).filter((o) => !entry.membreAleatoire || localisationEffets || o.op === 'wounds');
+  const ops: GameOp[] = (entry.ops ?? []).filter((o) => !entry.membreAleatoire || membreAleatoire || o.op === 'wounds');
   const designee: CodexTarget = { category: critEntryCodexCategory(table, jeu, cat), id: entry.id };
   const enjeu = enjeuDeRangee(designee, cat);
   const rangee = noeudDeRangee(entry, enjeu);
@@ -440,10 +444,7 @@ export function resolveCritique(
   const repeat = repeated ? escalation?.onRepeat : undefined;
   if (repeat?.ops) ops.push(...repeat.ops.map((o) => ({ ...o })));
   const traumaRefs = repeat?.traumas ?? entry.traumas ?? [];
-  // Convalescence de chaque fiche, à la localisation du coup : le 1d10 n'est tiré que pour une fracture, le flux RNG
-  // d'un critique sans fracture est inchangé. LDB 18 l.202, l.222
-  const traumas = traumaRefs.map((id) =>
-    traumaAvecConvalescence(id, { be, d10: deDeConvalescence(id, cat) && d10(rng) }, location, cat, jeu === 'crb'));
+  const traumas = traumaRefs.map((id) => traumaAvecConvalescence(id, be, location, cat, jeu === 'crb'));
   // LDB 18 l.124/171/180/237 ; AA 07 l.129/171/180.
   if (!entry.lethal && entry.amputation) {
     const { flow, timing } = entry.amputation;
@@ -454,7 +455,7 @@ export function resolveCritique(
   // Escalade GATÉE par les soins (« Main ouverte » : doigt/Round ; « Pied écrasé » : perte du pied sans
   // Chirurgie sous 1d10 jours ; « Épaule luxée »/« Genou démis » : membre désactivé jusqu'au Test étendu de
   // Guérison) — placée en DERNIER (ne décale que les critiques à escalade).
-  stampCriticalEscalation(traumas, escalation, location, target, rng, target.traumas ?? [], enjeu, cat);
+  stampCriticalEscalation(traumas, escalation, location, target, target.traumas ?? [], enjeu, cat);
   // Déclencheurs armés par un critique ANTÉRIEUR (« Commotion cérébrale » : autre critique tête pendant
   // Exténué, LDB 18 l.74) — lus sur `target.traumas` (jamais la séquelle stampée à l'instant : elle n'est pas
   // encore sur la cible), et kind-agnostiques (un critique LDB peut avoir armé ce qu'un critique AA fait
@@ -463,7 +464,7 @@ export function resolveCritique(
   return {
     critique: { localisation: location, ...(target.bodyShape ? { forme: target.bodyShape } : {}), rangee: designee, mortelle: !!entry.lethal },
     label: entry.label,
-    ...(localisationEffets ? { localisationEffets } : {}),
+    ...(membreAleatoire ? { membreAleatoire } : {}),
     ops,
     ...(tests.length ? { testFlow: tests.length === 1 ? tests[0] : { kind: 'sequence' as const, etapes: tests } } : {}),
     traumas,
@@ -473,3 +474,27 @@ export function resolveCritique(
 }
 
 export { critTableKeyFor };
+
+/** Les ops d'une Blessure critique illusoire, sous le Sort de `rounds` Rounds qui la donne : elles ne durent pas plus que lui.
+ *  Ses États et ses membres perdus sont portés par l'effet du Sort et ne laissent pas de suite ; rien n'y blesse ni n'y rend
+ *  malade, et sans Hémorragique (`sauf`) aucune main n'est ensanglantée. RM 48 l.403-405 ; AA 07 l.117 */
+export function opsIllusoires(ops: readonly GameOp[], sauf: readonly { id: string }[], rounds: number | undefined): GameOp[] {
+  return ops.flatMap((o): GameOp[] => {
+    if (o.op === 'wounds' || o.op === 'contractDisease' || o.op === 'handGate') return [];
+    if (o.op === 'condition') {
+      if (sauf.some((e) => e.id === o.id.id)) return [];
+      const { id, value, valuePerSL, durationRounds } = o;
+      return [{ op: 'condition', id, ...(value === undefined ? {} : { value }), ...(valuePerSL ? { valuePerSL } : {}), ...dureeDuSort(durationRounds, rounds), carried: true, sansSuite: true }];
+    }
+    if (o.op === 'amputer') return [{ ...o, passagere: true }];
+    if (!('durationRounds' in o || 'durationHours' in o || 'durationMinutes' in o || 'durationDays' in o || 'durationWeeks' in o)) return [o];
+    const bornee: { [cle: string]: unknown; op: GameOp['op'] } = { ...o, ...dureeDuSort('durationRounds' in o ? o.durationRounds : undefined, rounds) };
+    for (const horloge of ['durationHours', 'durationMinutes', 'durationDays', 'durationWeeks']) delete bornee[horloge];
+    if (!('durationRounds' in o)) delete bornee.durationRounds;
+    return [bornee as GameOp];
+  });
+}
+
+/** Les Rounds `propres` d'une op, au plus ceux du Sort ; sans les siens, elle prend ceux de son contexte. RM 48 l.405 */
+const dureeDuSort = (propres: Formula | undefined, rounds: number | undefined): { durationRounds?: Formula } =>
+  propres === undefined ? {} : rounds === undefined ? { durationRounds: propres } : { durationRounds: auPlus(propres, rounds) };

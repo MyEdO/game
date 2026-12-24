@@ -39,7 +39,7 @@ export function testDePorteSecrete(seg: WallSeg, regarde: readonly Pt[], cat: Ca
     etapes: [
       { kind: 'effet', effet: { ...arete, attempted: true } as Effect },
       testFlow<Effect>(
-        { skill: { id: 'perception' }, contexte: 'detailPrecis', sense: 'vue', regarde: [...regarde], difficulty: secret.difficulty, label: t('eff.porteSecreteTest'), stake: stakeRef('flux', 'perception-detecter', undefined, cat) },
+        { skill: { id: 'perception' }, contexte: 'detailsPrecis', sense: 'vue', regarde: [...regarde], difficulty: secret.difficulty, label: t('eff.porteSecreteTest'), stake: stakeRef('flux', 'perception-detecter', undefined, cat) },
         flowFromEffects([{ ...arete, revealed: true }, { type: 'journal', desc: t('eff.porteSecreteTrouvee') }] as Effect[]),
         EMPTY_FLOW,
       ),

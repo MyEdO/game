@@ -7,6 +7,7 @@ import { composerLeJeu } from '../hote/catalogue';
 import { blessuresDeBase, combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { constaterDeces } from '../engine/fortune';
 import { loseWounds, poserLEtat, retirerLEtat, stacks } from '../engine/conditions';
+import { chebyshev } from '../engine/grid';
 import type { Combatant, EffectSource } from '../engine/types';
 import type { SpellData } from '../data';
 import type { EntreeVivante } from '../data/schemas/datasets';
@@ -14,7 +15,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { draineCascade, draineEtapes } from './cascade.testkit';
 import { fireTurnStartTriggers } from './combat/turnHooks';
-import { constaterLesMisesHorsDeCombat } from './combatFlow';
+import { castCommitZone, castZoneSpell, constaterLesMisesHorsDeCombat } from './combatFlow';
 import { runCombatHooks } from './combatHooks';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { applyZoneCrossings } from './combatPlacement';
@@ -120,7 +121,7 @@ describe('Réduit à 0 Blessure par le Sort, ou sous l’État dû à ce Sort', 
     const banc = ouvrirLeCombat();
     lesDesA(9, 50, () => { lancer(banc, FEU); draineCascade(banc.getState); });
     expect(horreurs(banc).map((c) => [c.kind, c.aiControlled])).toEqual([['heros', true], ['heros', true]]);
-    for (const h of horreurs(banc)) expect(Math.max(Math.abs(h.pos!.x - 5), Math.abs(h.pos!.y - 4))).toBeLessThanOrEqual(2);
+    for (const h of horreurs(banc)) expect(chebyshev(h.pos!, { x: 5, y: 4 })).toBeLessThanOrEqual(2);
     expect(vivant(banc, 'cible').dead).toBe(true);
   });
 
@@ -264,7 +265,10 @@ describe('Ce que le lancer laisse', () => {
 
   it('le mur frappe chaque traversant à la Localisation du Test d’Incantation inversé', () => {
     const banc = ouvrirLeCombat({ wounds: blessuresDeBase(200) });
-    lancer(banc, MUR);
+    castZoneSpell(banc.getState, banc.setState, vivant(banc, 'lanceur'), MUR.id);
+    banc.getState().jetLancer('incantation');
+    banc.getState().jetImposerLeResultat('incantation', JET);
+    castCommitZone(banc.getState, banc.setState, { x: 5, y: 4 });
     draineCascade(banc.getState);
     const [mur] = banc.getState().battle!.zones!;
     for (const _ of [1, 2]) {

@@ -31,9 +31,11 @@ const RULE = 'magie-vdm-incantation';
 
 afterEach(() => resetRule(RULE));
 
-/** Porteurs de variante du catalogue — DÉRIVÉS de la donnée (une curation de plus entre seule). */
-const CARRIERS = (spells as unknown as { id: string; variants?: unknown[] }[])
-  .filter((s) => s.variants?.length).map((s) => s.id).sort();
+/** Porteurs d'une variante de VDM au catalogue — DÉRIVÉS de la donnée (une curation de plus entre seule). */
+const CARRIERS = (spells as unknown as { id: string; variants?: { when: { rule?: string } }[] }[])
+  .filter((s) => s.variants?.some((v) => v.when.rule === RULE)).map((s) => s.id).sort();
+/** La variante de VDM du Sort `id`. */
+const varianteDeVdm = (id: string) => findSpellById(id)!.variants!.filter((v) => v.when.rule === RULE);
 
 /** Sorcier de Shyish : Langue (Magick) + Focalisation, de quoi faire un vrai Test d'Incantation. */
 const sorcier = (): Combatant =>
@@ -64,14 +66,14 @@ describe('donnée — 18 Sorts révisés par VDM, gatés par la RÈGLE (jamais p
   it('le schéma accepte la donnée réelle et REFUSE un champ hors liste blanche', () => {
     expect(parserSousCatalogue(spellsSchema, versDisque(spells), catalogueDuProcessus()).success).toBe(true);
     const porteur = JSON.parse(JSON.stringify(spells.find((s) => s.id === 'caresse-de-laniph')));
-    porteur.variants[0].missile = false; // `missile` n'est pas résolu → le schéma le rejette
+    porteur.variants[0].family = 'mineure'; // `family` n'est pas résolu → le schéma le rejette
     expect(parserSousCatalogue(spellsSchema, [porteur], catalogueDuProcessus()).success).toBe(false);
-    expect(VARIANT_RESOLVED_FIELDS).toEqual(['desc', 'source', 'cn', 'duration', 'effects', 'contactALaMain']);
+    expect(VARIANT_RESOLVED_FIELDS).toEqual(['desc', 'descRef', 'source', 'cn', 'range', 'target', 'duration', 'missile', 'damage', 'damagePerSL', 'bypass', 'ignoreBE', 'voisins', 'localisationAuChoix', 'cibleObjet', 'impactDiffere', 'breathAttack', 'effects', 'surincantation', 'contactALaMain']);
   });
 
   it('chaque variante ne déclare que des champs de la liste blanche', () => {
     for (const id of CARRIERS) {
-      const v = findSpellById(id)!.variants![0];
+      const [v] = varianteDeVdm(id);
       const declared = Object.keys(v).filter((k) => k !== 'when');
       expect(declared.filter((k) => !(VARIANT_RESOLVED_FIELDS as readonly string[]).includes(k)), id).toEqual([]);
     }

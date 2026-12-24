@@ -14,7 +14,7 @@ import { dataLabel } from '../../data/schemas/dataLabel';
 import { issueDuCoupDeTest } from '../../engine/journal.testkit';
 import type { Combatant, HitLocation, Weapon } from '../../engine/types';
 import { ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
-import { battleRng, seedBattleRng } from '../battleRng';
+import { seedBattleRng } from '../battleRng';
 import { areaTargets, resolveWeaponArea } from '../combatArea';
 import { offresDeLActif } from '../actionRegistry';
 import { applyAttackResult, buildAiInput, firedAttackBlock } from '../combatFlow';
@@ -96,13 +96,13 @@ describe('Immobilisante à la touche (LDB 62 l.256-258 ; CRB 086 l.236-238)', ()
     const w = arme('lacet', [{ id: IMMOBILISANTE }]);
     const banc = combat(coeur, [w]);
     frapper(banc, w);
-    expect(empetre(banc)?.escapeStrength).toBe(47);
+    expect(empetre(banc)?.pionsLies?.[0].entrave?.escapeStrength).toBe(47);
   });
   it.each(COEURS)('%s : à Indice, la Force d’évasion est l’Indice de l’instance', (coeur) => {
     const w = arme('filet', [{ id: IMMOBILISANTE_FIXE, value: coeur === '4e' ? 55 : 50 }], 'distance');
     const banc = combat(coeur, [w]);
     frapper(banc, w);
-    expect(empetre(banc)?.escapeStrength).toBe(coeur === '4e' ? 55 : 50);
+    expect(empetre(banc)?.pionsLies?.[0].entrave?.escapeStrength).toBe(coeur === '4e' ? 55 : 50);
   });
   it.each(COEURS)('%s : deux touches, deux États Empêtré (LDB 62 l.258, LDB 16 l.11 ; CRB 042 l.79)', (coeur) => {
     const w = arme('lacet', [{ id: IMMOBILISANTE }]);
@@ -130,7 +130,7 @@ describe('Inflict (Condition) : l’État à la touche, rien à l’échec (CRB 
     banc.setState({ battle: { ...banc.getState().battle!, combatants: [...banc.getState().battle!.combatants, voisin] } as never });
     const b = banc.getState().battle!;
     resolveWeaponArea(banc.getState, banc.setState, { attacker: b.combatants[0], primaryTarget: b.combatants[1], weapon: w, damage: 8, jet: { roll: 31, critical: false }, location: 'corps', distanceTiles: 1 },
-      areaTargets(null, b.combatants, 2), battleRng());
+      areaTargets(null, b.combatants, 2));
     expect(hasCondition(vivant(banc, 'voisin'), 'assourdi', CAT['5e'])).toBe(true);
   });
 });
@@ -145,7 +145,7 @@ describe('Bolas : Empêtré 35 et À Terre sur une jambe, sous 5e seulement (CRB
     const w = bolas(coeur);
     const banc = combat(coeur, [w]);
     frapper(banc, w, true, location);
-    return { empetre: empetre(banc)?.escapeStrength ?? null, aTerre: hasCondition(vivant(banc, 'victime'), 'a-terre', CAT[coeur]) };
+    return { empetre: empetre(banc)?.pionsLies?.[0].entrave?.escapeStrength ?? null, aTerre: hasCondition(vivant(banc, 'victime'), 'a-terre', CAT[coeur]) };
   };
   it('5e : une jambe porte les deux États ; le corps, aucun', () => {
     expect({ jambe: effets('5e', 'jambeD'), corps: effets('5e', 'corps') })
@@ -237,8 +237,8 @@ describe('L’IA tient compte de l’arme qui entrave en mêlée (LDB 62 l.258 ;
 });
 
 
-describe('Un Empêtré minuté s’évade pareil, porté par l’instance ou par un pion distinct (LDB 16 l.66 ; CRB 042 l.79)', () => {
-  it('5e : le pion minuté posé à côté d’un pion lié part à l’évasion, comme l’instance minutée', () => {
+describe('Un Empêtré minuté s’évade pareil, seul ou à côté d’un pion lié (LDB 16 l.66 ; CRB 042 l.79)', () => {
+  it('5e : le pion minuté posé à côté d’un pion lié part à l’évasion, comme le pion minuté seul', () => {
     const lacet = arme('lacet', [{ id: IMMOBILISANTE }]);
     const minute = (banc: Banc) => poserLEtat(vivant(banc, 'victime'), 'empetre', 1, CAT['5e'], { pose: { escapeStrength: 30 }, duree: { roundsLeft: 3 } });
     const seule = combat('5e', [lacet]);

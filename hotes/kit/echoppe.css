@@ -1,6 +1,10 @@
 /* L’échoppe (`echoppe.ts`) sur les cadres de la scène de lieu. #4411, #6506 */
 .echoppe .place-cadre > .cadre.pan > .fond { gap:8px; overflow-wrap:anywhere; }
 .echoppe .place-cadre > .cadre.pan > .fond > * { flex:none; }
+/* le nom d'un article et son prix se lisent en entier */
+.echoppe .ligne-de-liste { height:auto; min-height:28px; padding-block:2px; }
+.echoppe .ligne-de-liste.a-precision { min-height:44px; }
+.echoppe .ligne-de-liste > .n, .echoppe .ligne-de-liste > .n > .precision { white-space:normal; text-wrap:pretty; }
 .echoppe .services .plaque { width:100%; }
 .echoppe .services [aria-pressed=true] { color:var(--trait-encre); }
 .echoppe .plaque { height:auto; max-width:100%; }
@@ -17,7 +21,7 @@
   .echoppe .place-cadre { min-width:0; }
   .echoppe .place-cadre > .cadre.pan > .fond { max-height:58vh; }
   .echoppe .place-cadre:has(> .compte) > .cadre.pan > .fond { max-height:none; }
-  .echoppe .retour { position:static; flex-direction:row; align-items:center; margin-inline:16px; }
+  .echoppe .retour { position:static; order:-1; align-self:flex-end; flex-direction:row; align-items:center; margin-inline:16px; }
   .echoppe .place-cadre .ruban { max-width:90%; }
   .echoppe .plaque > div { min-height:40px; }
   .echoppe .compte .libelle-valeur.courante > .valeur { max-width:32vw; }

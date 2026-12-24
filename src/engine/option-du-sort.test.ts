@@ -10,7 +10,6 @@ import { entree as sortSchema } from '../data/schemas/defs/spells';
 import { combatConditionCtx } from '../noyau/combat/flowEval';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { resoudreFlowTest } from './decisionDuTest';
-import { desDuTest } from './dice.testkit';
 import { evalCondition, type FlowTest } from './flowCore';
 import { slBonus } from './formule';
 import { idsDeTest } from './idsDeTest.testkit';
@@ -25,7 +24,7 @@ const ALLOUES = [[0, 0], [1, 0], [2, 1], [4, 2], [5, 2]] as const;
 
 /** Le DR du Test (9) et celui d'Incantation (7) restent là : seule l'allocation compte. */
 const ctx = (drDOption: number | undefined, plus: Partial<OpsCtx> = {}): OpsCtx =>
-  ({ catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: desDuTest, issue: issueDeMarge(9), drDIncantation: 7, ...(drDOption === undefined ? {} : { drDOption }), ...plus });
+  ({ catalogue: cat, auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(9), drDIncantation: 7, ...(drDOption === undefined ? {} : { drDOption }), ...plus });
 const porteur = (p: Partial<Combatant> = {}) => combattantDeTest({ id: 'c', label: 'C', kind: 'ennemi', pos: { x: 0, y: 0 }, ...p });
 const jouer = (op: GameOp, drDOption: number, p: Partial<Combatant> = {}, plus: Partial<OpsCtx> = {}): Combatant => {
   const c = porteur(p);
@@ -102,7 +101,7 @@ const echelle = (every: number, de?: 'option') => ({ op: 'heal', amount: 1, perS
 const palier = (value: number, op = '>=') => ({ kind: 'si', condition: { kind: 'slThreshold', op, value, de: 'option' }, alors: effet([{ op: 'heal', amount: 1 }]) });
 
 describe('cransDOption — les crans que la donnée porte', () => {
-  const sort = (effects: unknown): OvercastSpell => ({ family: 'arcane', effects });
+  const sort = (effects: object): OvercastSpell => ({ family: 'arcane', effects: effects as OvercastSpell['effects'] });
   it('les multiples de l’intervalle, ou les valeurs des paliers, dans le surplus', () => {
     expect(cransDOption(sort(effet([echelle(3, 'option')])), 7, cat)).toEqual([3, 6]);
     expect(cransDOption(sort({ kind: 'sequence', etapes: [palier(8), palier(4)] }), 9, cat)).toEqual([4, 8]);
@@ -144,7 +143,7 @@ describe('Une seule clause d’option par Sort (LDB 47 l.17)', () => {
   it('admet le palier du premier cran autour de son échelle, refuse tout autre à côté d’elle (VDM 04 l.316)', () => {
     const autour = (value: number, every: number) => ({ ...palier(value), alors: effet([echelle(every, 'option')]) });
     expect(lire(autour(1, 1))).toEqual([]);
-    expect(cransDOption({ effects: autour(2, 2) }, 5, cat)).toEqual([2, 4]);
+    expect(cransDOption({ effects: autour(2, 2) as unknown as OvercastSpell['effects'] }, 5, cat)).toEqual([2, 4]);
     for (const refuse of [autour(4, 2), { kind: 'sequence', etapes: [autour(2, 2), palier(2)] }, { kind: 'sequence', etapes: [autour(1, 1), effet([echelle(2, 'option')])] }])
       expect(lire(refuse)).toEqual([expect.stringContaining('une seule clause d’option')]);
   });

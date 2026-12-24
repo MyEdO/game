@@ -57,7 +57,8 @@
     },
     "combat": {
       "reglesIgnorees": [
-        "esquive-montee"
+        "esquive-montee",
+        "tir-en-selle"
       ]
     },
     "variants": [
@@ -1120,85 +1121,7 @@
         }
       ]
     },
-    "specs": [
-      {
-        "id": "littoral",
-        "label": "Littoral",
-        "milieux": [
-          "regions-cotieres"
-        ]
-      },
-      {
-        "id": "deserts",
-        "label": "Déserts",
-        "milieux": [
-          "desert"
-        ]
-      },
-      {
-        "id": "marecages",
-        "label": "Marécages",
-        "milieux": [
-          "marais"
-        ]
-      },
-      {
-        "id": "rocailleux",
-        "label": "Rocailleux",
-        "milieux": [
-          "montagne"
-        ]
-      },
-      {
-        "id": "toundra",
-        "label": "Toundra",
-        "milieux": [
-          "toundra"
-        ]
-      },
-      {
-        "id": "regions-boisees",
-        "label": "Régions boisées",
-        "milieux": [
-          "foret",
-          "jungle"
-        ]
-      },
-      {
-        "id": "montagnes",
-        "label": "Montagnes",
-        "source": {
-          "book": "archives-de-l-empire-2",
-          "page": 36,
-          "note": "ADE II 02 l.962"
-        },
-        "milieux": [
-          "montagne"
-        ]
-      },
-      {
-        "id": "plaine",
-        "label": "Plaine",
-        "source": {
-          "book": "guide-frenchy",
-          "page": 184
-        },
-        "pool": false,
-        "milieux": [
-          "prairie"
-        ]
-      },
-      {
-        "id": "rural",
-        "label": "Rural",
-        "source": {
-          "book": "ennemi-dans-l-ombre-compagnon",
-          "page": 114,
-          "note": "EDOC 16 l.493"
-        },
-        "pool": false
-      }
-    ],
+    "specsSource": "terrainsDElection",
     "source": {
       "book": "livre-de-base",
       "page": 133
@@ -1480,7 +1403,7 @@
             "spec": "cheval"
           },
           "when": {
-            "kind": "engaged"
+            "kind": "roundDeCombat"
           }
         }
       ]
@@ -1504,6 +1427,9 @@
       "book": "livre-de-base",
       "page": 134
     },
+    "combat": {
+      "dirigeSansAction": true
+    },
     "variants": [
       {
         "when": {
@@ -1517,7 +1443,7 @@
                 "id": "chevaucher"
               },
               "when": {
-                "kind": "engaged"
+                "kind": "roundDeCombat"
               }
             }
           ]
@@ -1541,7 +1467,8 @@
           "page": 140
         },
         "combat": {
-          "fearSizeAsMount": true
+          "fearSizeAsMount": true,
+          "dirigeSansAction": true
         }
       },
       {
@@ -1584,7 +1511,8 @@
               "id": "chevaucher"
             },
             "mouvement": 1
-          }
+          },
+          "dirigeSansAction": true
         }
       }
     ]
@@ -2301,7 +2229,9 @@
           "skill": {
             "id": "esquive"
           },
-          "manual": true
+          "when": {
+            "kind": "enEspaceClos"
+          }
         }
       ]
     },
@@ -4142,7 +4072,8 @@
           "domaine": {
             "id": "feu"
           },
-          "bonus": 1
+          "bonus": 1,
+          "surReussite": true
         }
       ]
     },
@@ -4226,7 +4157,8 @@
           "domaine": {
             "id": "cieux"
           },
-          "bonus": 1
+          "bonus": 1,
+          "surReussite": true
         }
       ]
     },
@@ -4302,7 +4234,8 @@
           "domaine": {
             "id": "ombres"
           },
-          "bonus": 1
+          "bonus": 1,
+          "surReussite": true
         }
       ]
     },
@@ -4379,7 +4312,8 @@
           "domaine": {
             "id": "metal"
           },
-          "bonus": 1
+          "bonus": 1,
+          "surReussite": true
         }
       ]
     },
@@ -4462,7 +4396,8 @@
           "domaine": {
             "id": "bete"
           },
-          "bonus": 1
+          "bonus": 1,
+          "surReussite": true
         }
       ]
     },
@@ -4563,7 +4498,8 @@
           "domaine": {
             "id": "vie"
           },
-          "bonus": 1
+          "bonus": 1,
+          "surReussite": true
         }
       ]
     },
@@ -4658,7 +4594,8 @@
           "domaine": {
             "id": "lumiere"
           },
-          "bonus": 1
+          "bonus": 1,
+          "surReussite": true
         }
       ]
     },
@@ -4735,7 +4672,8 @@
           "domaine": {
             "id": "mort"
           },
-          "bonus": 1
+          "bonus": 1,
+          "surReussite": true
         }
       ]
     },
@@ -5925,6 +5863,7 @@
         "test": null,
         "combat": {
           "fuiteSansBrise": true,
+          "moveDeFuite": true,
           "poursuite": {
             "role": "fleeing",
             "dr": 1
@@ -6370,7 +6309,8 @@
     "type": "talents",
     "label": "Identité secrète",
     "max": {
-      "bonusOf": "intelligence"
+      "bonusOf": "intelligence",
+      "parSpecialisation": 1
     },
     "test": {
       "raw": "Tests de Divertissement (Interprétation) pour appuyer vos identités secrètes",
@@ -6669,6 +6609,7 @@
           "note": "CRB 021 l.510"
         },
         "combat": {
+          "poursuitQuiSeDesengage": true,
           "poursuite": {
             "role": "pursuing",
             "dr": 1
@@ -9382,6 +9323,7 @@
                   "colline",
                   "marais",
                   "riviere",
+                  "lac",
                   "mer",
                   "regions-cotieres"
                 ]
@@ -9400,6 +9342,7 @@
                   "colline",
                   "marais",
                   "riviere",
+                  "lac",
                   "mer",
                   "regions-cotieres"
                 ]
@@ -9428,13 +9371,14 @@
       "book": "livre-de-base",
       "page": 143
     },
-    "maison": "L’étendue d’eau suffisante (LDB 10 l.915) est celle d’une rivière, d’une mer, d’une côte ou d’un marais, pas d’un lac ; une seule de ces eaux sur la route ou au lieu suffit, et un terrain inconnu n’en a aucune. L’équipement est une canne à pêche, un filet de pêche ou des hameçons ; les appâts vont avec la ligne, sans être exigés. Le Talent nourrit chaque jour, en route comme à l’arrêt, marche forcée comprise : son porteur, puis ceux qui ont le moins de vivres. Au cœur 4e, le Test de Chasser et pêcher compte s’il vise le petit gibier ou le poisson, sur les terrains de DSLF 118 l.17 (« Light Woodland, Hills, Deep Forest, Temperate Plains or Wetland ») et là où est l’eau de LDB 10 l.915 ; au petit gibier, ce bonus et celui d’Œil du chasseur se cumulent. Valeurs maison révisables.",
+    "maison": "L’étendue d’eau suffisante (LDB 10 l.915) est celle d’une rivière, d’un lac, d’une mer, d’une côte ou d’un marais, celle que longe la route ou que la carte dessine à une heure de marche ; une seule de ces eaux sur la route ou au lieu suffit, et un terrain inconnu n’en a aucune. L’équipement est une canne à pêche, un filet de pêche ou des hameçons ; les appâts vont avec la ligne, sans être exigés. Le Talent nourrit chaque jour, en route comme à l’arrêt, marche forcée comprise : son porteur, puis ceux qui ont le moins de vivres. Au cœur 4e, le Test de Chasser et pêcher compte s’il vise le petit gibier ou le poisson, sur les terrains de DSLF 118 l.17 (« Light Woodland, Hills, Deep Forest, Temperate Plains or Wetland ») et là où est l’eau de LDB 10 l.915 ; au petit gibier, ce bonus et celui d’Œil du chasseur se cumulent. Valeurs maison révisables.",
     "passive": [
       {
         "op": "nourrirLesSiens",
         "autres": 1,
         "milieux": [
           "riviere",
+          "lac",
           "mer",
           "regions-cotieres",
           "marais"
@@ -9480,6 +9424,7 @@
             },
             "milieux": [
               "riviere",
+              "lac",
               "mer",
               "regions-cotieres",
               "marais"
@@ -10206,6 +10151,39 @@
         }
       }
     ]
+  },
+  {
+    "id": "rancune-ancestrale",
+    "type": "talents",
+    "label": "Rancune ancestrale",
+    "max": {
+      "bonusOf": "force-mentale",
+      "parSpecialisation": 1
+    },
+    "test": null,
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "max-willpower-bonus",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "dddc82e23c43ef49"
+        }
+      ]
+    },
+    "specsSource": "ciblesPsy",
+    "confereTrait": {
+      "id": "haine"
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 80,
+      "note": "DPG 21 l.39-49"
+    }
   },
   {
     "id": "rat-d-egout",
@@ -14196,9 +14174,7 @@
           "skill": {
             "id": "commandement"
           },
-          "when": {
-            "kind": "crewTest"
-          }
+          "contexte": "equipage"
         }
       ]
     },
@@ -14479,5 +14455,346 @@
         "mutation"
       ]
     }
+  },
+  {
+    "id": "sang-d-aenarion",
+    "type": "talents",
+    "label": "Sang d’Aenarion",
+    "max": 1,
+    "test": null,
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 51,
+      "note": "HEPG 19 l.15-27"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "new-talent-blood-of-aenarion",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "58eec0b0d0b44be1"
+        }
+      ]
+    },
+    "specs": [
+      {
+        "id": "prodige-magique",
+        "label": "Prodige magique"
+      },
+      {
+        "id": "prodige-martial",
+        "label": "Prodige martial"
+      }
+    ],
+    "passiveParSpec": [
+      {
+        "specs": [
+          "prodige-magique"
+        ],
+        "passive": [
+          {
+            "op": "remiseEnPx",
+            "pct": 50,
+            "sorts": true
+          }
+        ]
+      },
+      {
+        "specs": [
+          "prodige-martial"
+        ],
+        "passive": [
+          {
+            "op": "remiseEnPx",
+            "pct": 50,
+            "talents": [
+              "combat-instinctif",
+              "veloce",
+              "reflexes-foudroyants",
+              "tireur-de-precision",
+              "perspicace",
+              "tres-fort",
+              "guerrier-ne"
+            ]
+          }
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "trigger": "onHorloge",
+        "tousLes": {
+          "semaines": 1
+        },
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "jauge": {
+                "id": "yenlui"
+              }
+            },
+            "op": ">",
+            "value": -1
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "calme"
+              },
+              "difficulty": "accessible",
+              "label": "Sang d’Aenarion"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "jauge",
+                    "jauge": {
+                      "id": "yenlui"
+                    },
+                    "delta": {
+                      "sign": -1,
+                      "dice": {
+                        "n": 0,
+                        "sides": 10,
+                        "plus": 2
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    ],
+    "rendu": null
+  },
+  {
+    "id": "elfe-ancien",
+    "type": "talents",
+    "label": "Elfe ancien",
+    "max": 1,
+    "test": null,
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 52,
+      "note": "HEPG 20 l.9-26"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "centuries-of-experience",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "c87527b1d94942b0"
+        }
+      ]
+    },
+    "maison": "Le livre ne nomme pas de porteur : l’époque de naissance se garde comme la spécialisation d’un Talent, que nul ne peut acheter.",
+    "specs": [
+      {
+        "id": "temps-de-l-acier",
+        "label": "Temps de l’Acier"
+      },
+      {
+        "id": "temps-de-l-incursion",
+        "label": "Temps de l’Incursion"
+      },
+      {
+        "id": "temps-des-voyages",
+        "label": "Temps des Voyages"
+      },
+      {
+        "id": "temps-du-sage",
+        "label": "Temps du Sage"
+      },
+      {
+        "id": "temps-des-ombres",
+        "label": "Temps des Ombres"
+      }
+    ],
+    "passiveParSpec": [
+      {
+        "specs": [
+          "temps-des-voyages",
+          "temps-du-sage",
+          "temps-des-ombres"
+        ],
+        "passive": [
+          {
+            "op": "plafondDActivites",
+            "n": 1
+          }
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "trigger": "onHorloge",
+        "tousLes": {
+          "semaines": 1
+        },
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "jauge": {
+                "id": "yenlui"
+              }
+            },
+            "op": "<",
+            "value": 1
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "calme"
+              },
+              "difficulty": "intermediaire",
+              "difficultyBy": [
+                {
+                  "cond": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "talent",
+                    "ref": {
+                      "id": "elfe-ancien",
+                      "spec": "temps-de-l-acier"
+                    }
+                  },
+                  "difficulty": "facile"
+                },
+                {
+                  "cond": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "talent",
+                    "ref": {
+                      "id": "elfe-ancien",
+                      "spec": "temps-de-l-incursion"
+                    }
+                  },
+                  "difficulty": "accessible"
+                },
+                {
+                  "cond": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "talent",
+                    "ref": {
+                      "id": "elfe-ancien",
+                      "spec": "temps-du-sage"
+                    }
+                  },
+                  "difficulty": "complexe"
+                },
+                {
+                  "cond": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "talent",
+                    "ref": {
+                      "id": "elfe-ancien",
+                      "spec": "temps-des-ombres"
+                    }
+                  },
+                  "difficulty": "difficile"
+                }
+              ],
+              "label": "Poids des ans"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "si",
+              "condition": {
+                "kind": "has",
+                "who": "target",
+                "what": "talent",
+                "ref": {
+                  "id": "elfe-ancien",
+                  "spec": "temps-des-voyages"
+                }
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "jauge",
+                      "jauge": {
+                        "id": "yenlui"
+                      },
+                      "delta": {
+                        "sign": 1,
+                        "dice": {
+                          "n": 0,
+                          "sides": 10,
+                          "plus": 2
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "sinon": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "jauge",
+                      "jauge": {
+                        "id": "yenlui"
+                      },
+                      "delta": {
+                        "sign": 1,
+                        "dice": {
+                          "n": 0,
+                          "sides": 10,
+                          "plus": 1
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "rendu": null
   }
 ]

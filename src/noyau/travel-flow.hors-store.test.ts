@@ -21,6 +21,8 @@ import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './ba
 import { avecLesProfils, saisonsDuCalendrierDeFixture } from '../engine/profilsDeVoyageDeTest.testkit';
 import { FLOWS } from './rollFlowSpecs';
 import { battleRng, seedBattleRng } from './battleRng';
+import { imposerLesD100 } from './battleRng.testkit';
+import { bonus } from '../engine/characteristics';
 import type { BatchParticipant } from './pendings';
 import { makeRNG } from '../engine/dice';
 import { contractDisease } from '../engine/disease';
@@ -61,12 +63,12 @@ import { setDesFixes, resetDesFixes } from '../engine/fixedDie';
 import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
 import type { Effect, FlowDeScene } from '../data/schemas/defs-scenes/effets';
-import { buildWeatherResistanceSteps, buildStageSteps } from './travelPostes';
+import { etapeDeLEpreuve, buildStageSteps } from './travelPostes';
 import { currentSeason, weatherFromRoll, type Season, type Weather } from '../engine/travelStages';
 import { creditBourse } from './bourseFlow';
 import { modificateurDeDifficulte, montantDe, type Combatant, type ItemInstance } from '../engine/types';
 import type { Possession } from '../engine/possession';
-import { applierDe, jouerLaJournee, rollTableStep } from './cascade';
+import { applierDe, jouerLaJournee, rollTableStep, startCascade } from './cascade';
 import { bandStep, monoStep, rollStep, testeurDOffice } from './rollSeam';
 import {
   inexplique,
@@ -258,7 +260,7 @@ describe('cascade du JOUR terrestre — les jets d’Étape sont influençables 
     for (const saison of get().catalogue['weather.json'].seasons) {
       const desordre = [...saison.entries].reverse();
       const rows = stageWeatherRows(desordre);
-      for (let jet = 1; jet <= 100; jet++) {
+      for (let jet = saison.die.n; jet <= saison.die.n * saison.die.sides; jet++) {
         expect(findTableEntry(rows, jet).id, `saison ${saison.id}, jet ${jet}`).toBe(findTableEntry(tableOuverte(desordre), jet).weather.id);
       }
     }
@@ -734,47 +736,43 @@ describe('#270 — allure forcée (attelage) : une seule chaîne d’étapes, te
 });
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────
-// #341 follow-up — Test de RÉSISTANCE de traversée (Neige l.86 / Blizzard l.127) au démarrage du jour,
-// DISTINCT de l'Exposition de fin d'Étape ; + breakdown de mods sur les rangées BATCH d'activité.
+// #341, #7490 : l'épreuve de traversée d'un temps (Neige l.86, Blizzard l.127) à l'ouverture de l'Étape, distincte de
+// l'Exposition de fin d'Étape ; et le détail des modificateurs sur les rangées de bande d'Activité.
 // ─────────────────────────────────────────────────────────────────────────────────────────────
-describe('#341 — Résistance de traversée Neige/Blizzard (pas BATCH au démarrage du jour)', () => {
-  it('Neige : un pas BATCH par héros voyageant, enjeu VERBATIM EDOC, cible = Résistance + Accessible', () => {
-    const h1 = hero({ id: 'h1' });
-    const h2 = hero({ id: 'h2' });
-    set({ party: [h1, h2] });
-    const steps = buildWeatherResistanceSteps(get, 'groupe', 'neige', 0);
-    expect(steps.length).toBe(1);
-    const step = steps[0];
-    expect(step.kind).toBe('resistanceALaMeteo');
-    expect(step.participants?.length).toBe(2); // un jet INDÉPENDANT par héros
+describe('#341 — épreuve de traversée d’un temps à l’ouverture de l’Étape', () => {
+  /** Ouvre l'épreuve du temps `temps` et rend la bande de Tests qu'elle a poussée. */
+  const ouvrirLEpreuve = (temps: Weather) => {
+    startCascade(get, set, { title: 'Traversée', purpose: 'travelDay', steps: etapeDeLEpreuve(get(), 'groupe', temps, 0) });
+    if (!get().pendingCascade?.participants.some((s) => s.kind === 'testDeChacun')) get().jetValider('cascade');
+    return garanti(get().pendingCascade?.participants.find((s) => s.kind === 'testDeChacun'), temps, 'bande de l’épreuve');
+  };
+
+  it('Neige : une rangée par héros en route, enjeu VERBATIM EDOC, cible = Résistance + Accessible', () => {
+    set({ party: [hero({ id: 'h1' }), hero({ id: 'h2' })], pendingCascade: null });
+    const step = ouvrirLEpreuve('neige');
+    expect(step.participants?.map((p) => p.id)).toEqual(['h1', 'h2']);
     const enjeu = step.stake!;
     expect('key' in enjeu && texteDeLEnjeu(enjeu.key, get().catalogue)?.texte).toContain('Résistance Accessible (+20)'); // enjeu verbatim (l.86)
     const p0 = step.participants![0];
-    expect(p0.target).toBe(Math.min(99, p0.base + 20)); // Accessible +20 baké dans la cible
-    // #1072 : la Difficulté est une donnée de LIGNE (rendue en texte + valeur par `RollLine`), jamais
-    // une chip de `mods` — celles-ci ne portent QUE le circonstanciel (ici : rien).
+    expect(p0.target).toBe(Math.min(99, p0.base! + 20));
     expect(p0.difficulty).toBe('accessible');
     expect(p0.mods ?? []).toEqual([]);
   });
 
-  it('Blizzard sans Test de traversée pour beau temps : aucune météo clémente ne produit de pas', () => {
+  it('un temps sans épreuve ne pose aucune étape ; le Blizzard en pose une', () => {
     set({ party: [hero({ id: 'h1' })] });
-    expect(buildWeatherResistanceSteps(get, 'groupe', 'blizzard', 0).length).toBe(1); // Intermédiaire (+0)
-    expect(buildWeatherResistanceSteps(get, 'groupe', 'beau', 0).length).toBe(0);
-    expect(buildWeatherResistanceSteps(get, 'groupe', 'pluie', 0).length).toBe(0);
+    expect((['blizzard', 'beau', 'pluie'] as const).map((w) => etapeDeLEpreuve(get(), 'groupe', w, 0).length)).toEqual([1, 0, 0]);
   });
 
-  it('échec du Test de Résistance (Neige) → Exténué APPLIQUÉ, ligne DÉRIVÉE (op condition) sur la rangée', () => {
-    const h = hero({ id: 'h' });
-    set({ party: [h], pendingCascade: null, journal: [] });
-    const steps = buildWeatherResistanceSteps(get, 'groupe', 'neige', 0);
-    // Jet FORCÉ en échec (déterministe) : la rangée est prête → jetValider('cascade') commit → applier.
-    steps[0].participants![0].result = { roll: 99, target: steps[0].participants![0].target, sl: drFixe(-4), success: verdictFixe(false) };
-    set({ pendingCascade: cascadeDeTest(steps, { title: 'Traversée', icon: 'repos/froid' }) });
+  it('l’épreuve ratée laisse son porteur Exténué, et lui seul', () => {
+    set({ party: [hero({ id: 'h1' }), hero({ id: 'h2' })], pendingCascade: null, journal: [] });
+    const step = ouvrirLEpreuve('neige');
+    const participants = step.participants!.map((p, i) => ({ ...p, result: { roll: i ? 1 : 99, target: p.target!, sl: drFixe(i ? 4 : -4), success: verdictFixe(!!i) } }));
+    const pc = get().pendingCascade!;
+    set({ pendingCascade: { ...pc, participants: pc.participants.map((x) => (x.id === step.id ? { ...x, participants } : x)) } });
     get().jetValider('cascade');
-    const st = get();
-    expect(st.party[0].conditions.some((c) => c.id === 'extenue')).toBe(true);
-    expect(faitsDe(st.journal)).toContainEqual(faitDEtat(h.id, 'extenue')); // #4574
+    expect(get().party.map((h) => h.conditions.some((c) => c.id === 'extenue'))).toEqual([true, false]);
+    expect(faitsDe(get().journal)).toContainEqual(faitDEtat('h1', 'extenue')); // #4574
   });
 });
 
@@ -868,16 +866,16 @@ describe('Péripétie terrestre — base NUE + Soutien NOMMÉ, cible invariante 
  * NOMMÉE une seule fois.
  */
 describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seule grandeur', () => {
-  function attelage(): { lead: Combatant; aide: Combatant } {
-    const lead = hero({ id: 'lead', label: 'Lead', skills: [{ id: 'conduite-d-attelage', advances: 40 } as never] });
+  function attelage(avances: number): { lead: Combatant; aide: Combatant } {
+    const lead = hero({ id: 'lead', label: 'Lead', skills: [{ id: 'conduite-d-attelage', advances: avances } as never] });
     const aide = hero({ id: 'aide', label: 'Aide', skills: [{ id: 'conduite-d-attelage', advances: 5 } as never] });
     return { lead, aide };
   }
 
-  function ouvreJournee(): void {
+  function ouvreJournee(avances = 40): void {
     reglerLaPartie('voyage-allures', true);
     seedBattleRng(1);
-    const { lead, aide } = attelage();
+    const { lead, aide } = attelage(avances);
     banc.setState({ party: [lead, aide], gameTime: campaignStart(), travelPlan: null, pendingRest: null, pendingCascade: null, travelRecap: null, journal: [] });
     get().chargerLeProjet({ scenes: [sceneA(), sceneB()], entryId: 'lieu-a-scene', worldMap: { id: 'c', label: 'c', places: [
       { id: 'pa', label: 'A', pos: { x: 0, y: 0 }, scene: { id: 'lieu-a-scene' } },
@@ -995,6 +993,17 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
   };
   const probleme = (id: string) => entreeDeDonnee({ category: 'problemesVehicule', id }, { nature: 'problemeDeVehicule', vehicule: nomDe(get().travelPlan!.vehicle!) });
   const coque = () => get().travelPlan!.vehicle!;
+  const D2D10 = { n: 2, sides: 10 };
+  const desOuverts = () => (get().pendingCascade?.participants ?? []).filter((e) => e.kind === 'operationsDe' && !e.de!.result).map((e) => [e.actorId, e.de!.spec]);
+  /** Le km raté de 6 DR, joué par la porte, tire la rangée du d100 `d100` ; rend les entrées dites depuis. EDOC 07 l.253 */
+  function raterLeKm(d100: number): readonly EntreeDuJournal[] {
+    ouvreJournee(5);
+    const avant = get().journal.length;
+    imposerLesD100(50, 50, 50, d100); // le d100 du km, reposé à 100 ; les deux bêtes ; la table
+    expect(avanceEtapeCascade(get, () => 100)).toBe('rythmeForceATerre');
+    vi.restoreAllMocks();
+    return get().journal.slice(avant);
+  }
   const etatsDe = (c: Combatant) => c.conditions.map((e) => e.id);
 
   it('EDOC 07 l.253 — un Échec ordinaire du conducteur ne tire aucun Problème de véhicule', () => {
@@ -1009,7 +1018,6 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
     const tiree = problemeTire('incontrolable');
     // Le conducteur et son aide tombent Inconscients pendant le km (LDB 16 l.113).
     banc.setState({ party: get().party.map((h) => ({ ...h, conditions: [...h.conditions, { id: 'inconscient', value: 1 }] })) });
-    const intacte = coque().wounds.current;
     const out = applierDe('rythmeForceATerreVehicule')!(get, set, tiree, get().party[0], { steps: [tiree], index: 0 });
     expect(out?.insert ?? [], 'aucune reprise de contrôle à jouer').toEqual([]);
     expect(out?.applique?.slice(0, 3)).toEqual([
@@ -1017,8 +1025,7 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
       { sorte: 'refus', raison: refusPersonneNePeutTenter({ skill: { id: 'conduite-d-attelage' } }) },
       probleme('accident'),
     ]);
-    expect(etatsDe(coque())).toContain('vehicule-hors-d-usage');
-    expect(coque().wounds.current).toBeLessThan(intacte);
+    expect(desOuverts()).toEqual([[undefined, D2D10], ['lead', D2D10], ['aide', D2D10]]);
   });
 
   it('EDOC 07 l.274 — « Endommagé » : la coque garde ses Blessures, ne roule plus qu’au pas, et nul n’est blessé', () => {
@@ -1030,14 +1037,29 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
     expect([coque().wounds.current, get().party.map((h) => h.wounds.current)]).toEqual([intacte, indemnes]);
   });
 
-  it('EDOC 07 l.268 — « Cassé » au pas de course se traite comme un Accident : la coque hors d’usage, chaque occupant blessé', () => {
-    ouvreJournee();
+  it('EDOC 07 l.268 — « Cassé » au pas de course se traite comme un Accident : ses dés tombés, la coque hors d’usage, chaque occupant blessé', () => {
+    const dites = raterLeKm(80);
+    expect(dites.filter((e) => e.sorte === 'donnee')).toEqual([probleme('casse'), probleme('accident')]);
     const [intacte, indemnes] = [coque().wounds.current, get().party.map((h) => h.wounds.current)];
-    const out = jouerLeProbleme('casse');
-    expect(out?.applique?.slice(0, 2)).toEqual([probleme('casse'), probleme('accident')]);
+    expect(etatsDe(coque()), 'rien avant la chute des dés').toEqual([]);
+    expect(desOuverts(), 'la coque et chaque occupant ont le leur').toEqual([[undefined, D2D10], ['lead', D2D10], ['aide', D2D10]]);
+    const roulante = coque();
+    avanceEtapeCascade(get, () => 20);
     expect(etatsDe(coque())).toEqual(['vehicule-hors-d-usage']);
-    expect(coque().wounds.current).toBeLessThan(intacte);
+    expect(coque().wounds.current).toBe(Math.max(0, intacte - (20 - bonus(roulante.characteristics.endurance))));
+    avanceEtapeCascade(get, () => 20);
+    avanceEtapeCascade(get, () => 20);
     get().party.forEach((h, i) => expect(h.wounds.current, h.id).toBeLessThan(indemnes[i]));
+  });
+
+  it('la journée ne s’achève qu’une fois tombé le dernier dé de l’accident (EDOC 07 l.229, l.284)', () => {
+    raterLeKm(100);
+    for (const reste of [2, 1, 0]) {
+      expect(get().travelPlan, 'le trajet attend').not.toBeNull();
+      avanceEtapeCascade(get, () => 2);
+      expect(desOuverts()).toHaveLength(reste);
+    }
+    expect(get().journal[get().journal.length - 1]).toMatchObject({ sorte: 'jalon', jalon: { flux: 'voyage', moment: 'arrivee' } });
   });
 
   it('reprise de contrôle : MÊME conducteur soutenu que le km, sur les DEUX surfaces (B4)', () => {
@@ -1062,7 +1084,7 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
     expect(issue(true)).toEqual([]);
     expect(etatsDe(coque())).toEqual([]);
     expect(issue(false)[0]).toEqual(probleme('accident'));
-    expect(etatsDe(coque())).toEqual(['vehicule-hors-d-usage']);
+    expect(desOuverts()).toEqual([[undefined, D2D10], ['lead', D2D10], ['aide', D2D10]]);
   });
 });
 
@@ -1585,7 +1607,7 @@ describe('Rencontre « Très mauvais temps » : +40 au prochain jet de Météo (
         seasons: saisonsDuCalendrierDeFixture([
           { min: 1, max: 60, weather: { id: 'beau' } }, { min: 61, max: 90, weather: { id: 'pluie' } }, { min: 91, max: null, weather: { id: 'blizzard' } },
         ], { n: 1, sides: 100 }),
-        conditions: fond['weather.json'].conditions.map(({ id }) => ({ id, label: `Météo ${id}` })),
+        conditions: fond['weather.json'].conditions.map(({ id }) => ({ id, label: `Météo ${id}`, icon: 'meteo/beau' })),
         physicalTestChars: [],
       },
       ...LIVRE_DES_PROFILS,
@@ -1704,7 +1726,7 @@ describe('Rencontre « Temps libre » : une Activité de voyage supplémentaire 
         seasons: saisonsDuCalendrierDeFixture([
           ...(pluie ? [] : [{ min: 1, max: 60, weather: { id: 'beau' as const } }]), { min: pluie ? 1 : 61, max: null, weather: { id: 'pluie' as const } },
         ], { n: 1, sides: 100 }),
-        conditions: fond['weather.json'].conditions.map(({ id }) => ({ id, label: `Météo ${id}`, ...(id === 'pluie' ? { temperature: TEMPS_DE_TEST[0].temperature } : {}) })),
+        conditions: fond['weather.json'].conditions.map(({ id }) => ({ id, label: `Météo ${id}`, icon: 'meteo/beau', ...(id === 'pluie' ? { temperature: TEMPS_DE_TEST[0].temperature } : {}) })),
         temperatures: [...fond['weather.json'].temperatures, ...TEMPERATURES_DE_TEST],
         physicalTestChars: [],
       },
@@ -2429,7 +2451,7 @@ describe('Rencontre « Monture en fuite » : chaque volontaire part chercher la 
       'weather.json': {
         ...fond['weather.json'],
         seasons: saisonsDuCalendrierDeFixture([{ min: 1, max: null, weather: { id: meteo } }], { n: 1, sides: 100 }),
-        conditions: fond['weather.json'].conditions.map(({ id }) => ({ id, label: `Météo ${id}`, ...(id === 'pluie' ? { temperature: TEMPS_DE_TEST[0].temperature } : {}) })),
+        conditions: fond['weather.json'].conditions.map(({ id }) => ({ id, label: `Météo ${id}`, icon: 'meteo/beau', ...(id === 'pluie' ? { temperature: TEMPS_DE_TEST[0].temperature } : {}) })),
         temperatures: [...fond['weather.json'].temperatures, ...TEMPERATURES_DE_TEST],
         physicalTestChars: [],
       },

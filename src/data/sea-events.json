@@ -249,7 +249,9 @@
               "ops": [
                 {
                   "op": "shipCritical",
-                  "location": "greement",
+                  "location": {
+                    "id": "greement"
+                  },
                   "count": 3
                 }
               ]

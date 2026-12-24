@@ -56,7 +56,8 @@
         "skill": {
           "id": "corps-a-corps"
         },
-        "bonus": 1
+        "bonus": 1,
+        "surReussite": true
       }
     ]
   },

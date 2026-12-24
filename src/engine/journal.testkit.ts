@@ -1,6 +1,6 @@
 /** Les lecteurs de test d'une entrée du journal (#4574). */
 import { expect } from 'vitest';
-import type { CampDuJet, EntreeDuJournal, SourceDuFait } from './journal';
+import type { CampDuJet, EntreeDuJournal, IssueSansFenetre, SourceDuFait } from './journal';
 import type { FaitApplique, MitigationDesBlessures, OpAppliquee } from './faits';
 import type { CodexTarget } from './ruleRefs';
 import type { CharKey, Combatant, EffectSource, HitLocation } from './types';
@@ -72,13 +72,14 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
     case 'opposition': return `${campEnClair(e.attaquant)} ${campEnClair(e.defenseur)}`;
     case 'de': return [e.nom, e.libelle].filter((x) => x != null).join(' ');
     case 'dePose': return e.nom ?? '';
+    case 'lotDeDes': return e.libelle;
     case 'testDEquipage': return e.libelle;
     case 'coup': return 'cible' in e.issue ? `${e.issue.attaquant} ${e.issue.cible}` : e.issue.attaquant;
     case 'incantation': case 'focalisation': return e.lanceur;
     case 'fiasco': return e.tirage.rangee.id;
     case 'plaie': return e.nom;
     case 'critique': case 'critiqueDeStructure': return e.critique.rangee.id;
-    case 'critiqueDeNavire': return 'marin' in e.critique ? e.critique.marin : e.critique.rangee.id;
+    case 'critiqueDeNavire': return e.critique.marin !== undefined ? e.critique.marin : e.critique.rangee.id;
     case 'tour': return 'compagnie' in e.fait ? e.fait.compagnie.nom : 'lieu' in e.fait ? e.fait.lieu.nom : 'route' in e.fait ? e.fait.route.map((l) => l.nom).join(' ') : '';
     case 'effondrementDeStructure': return e.structure;
     case 'chuteDeLaPasserelle': return e.nom;
@@ -87,6 +88,7 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
     case 'faveur': return `${e.nom} ${e.owedTo}`;
     case 'etendu': return 'porteur' in e ? `${e.porteur} ${e.objet}` : e.objet;
     case 'mefiance': return e.marchand;
+    case 'jetCache': return e.nom;
     case 'recolteVide': return e.preneur;
     case 'repasDuTalent': return [e.porteur, ...e.siens].join(' ');
     case 'sansObjet': case 'differe': return e.nom;
@@ -168,3 +170,6 @@ export const dePoseDe = (nom: PlayerText | null, roll: number, des = { n: 1, sid
 /** L'issue de chaque Test de `characteristic` parmi `entrees`, dans l'ordre. */
 export const issuesDesTestsDe = (characteristic: CharKey, entrees: readonly EntreeDuJournal[]): (boolean | undefined)[] => entrees.flatMap((e) =>
   (e.sorte === 'jet' && 'teste' in e.camp.sujet && 'characteristic' in e.camp.sujet.teste && e.camp.sujet.teste.characteristic === characteristic ? [e.reussi] : []));
+
+/** L'issue d'un Test sans fenêtre pour un porteur sans aucune source qui la joue. */
+export const SANS_ISSUE: IssueSansFenetre = () => [];

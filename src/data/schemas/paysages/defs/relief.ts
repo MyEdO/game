@@ -62,6 +62,25 @@ function route(l: Lumiere): string {
     <path d="M1370 ${ROUTE - 32}h14v6h-4.5v16h-5v-16h-4.5z" fill="var(--${j.ecriteau})"/>`;
 }
 
+/** Une galerie taillée : sa paroi du fond, la lueur de la lanterne qui y tombe, son plafond brut, ses étais et son sol. */
+function galerie(): string {
+  const plafond = crete(61, 250, 130, 260, true);
+  const voute = `M${plafond.map(([x, y]) => `${n(x)} ${n(y)}`).join('L')}L1610 -10L-10 -10Z`;
+  const etai = (x: number) => `<path d="M${x} 190h26V${ROUTE - 6}h-26z" fill="var(--montagne)"/><path d="M${x - 46} 176h118v30h-118z" fill="var(--montagne)"/><path d="M${x + 26} 190v${ROUTE - 196}" stroke="var(--montagne-jour)" stroke-width="2" opacity="0.35"/>`;
+  const r = alea(62);
+  const joints = Array.from({ length: 60 }, () => `M${n(r() * 1600)} ${n(260 + r() * (ROUTE - 300))}l${n(30 + r() * 70)} ${n(r() * 14 - 7)}l${n(r() * 16)} ${n(14 + r() * 20)}`).join('');
+  return `
+    <defs><radialGradient id="relief-galerie-lueur" cx="0.5" cy="0.62" r="0.55"><stop offset="0" stop-color="var(--lueur-de-table)" stop-opacity="0.5"/><stop offset="1" stop-color="var(--lueur-de-table)" stop-opacity="0"/></radialGradient></defs>
+    <rect x="0" y="0" width="1600" height="900" fill="var(--montagne)"/>
+    <rect x="0" y="0" width="1600" height="900" fill="var(--montagne-jour)" opacity="0.4"/>
+    <path d="${joints}" fill="none" stroke="var(--montagne)" stroke-width="2.4" opacity="0.6"/>
+    <rect x="0" y="0" width="1600" height="900" fill="url(#relief-galerie-lueur)"/>
+    ${[180, 620, 1060, 1500].map(etai).join('')}
+    <path d="${voute}" fill="var(--bg)" opacity="0.85"/>
+    <path d="M-10 ${ROUTE - 10} C400 ${ROUTE - 16} 1100 ${ROUTE - 4} 1610 ${ROUTE - 12} L1610 900 L-10 900 Z" fill="var(--lisiere)"/>
+    <path d="M-10 ${ROUTE - 10} C400 ${ROUTE - 16} 1100 ${ROUTE - 4} 1610 ${ROUTE - 12}" fill="none" stroke="var(--route)" stroke-width="3" opacity="0.5"/>`;
+}
+
 /* Les reliefs du voyage. La voie terrestre en plans, du plus lointain au plus proche, à ses deux lumières : les
    montagnes, les collines boisées, la lisière, la route ; le fleuve et la mer, du cadre d'avant, posés au cadre de
    l'écran. */
@@ -91,6 +110,8 @@ export const couches: FamilleDeCouches = [
     ${[[60, 282, 120], [300, 300, 160], [520, 276, 110], [700, 304, 150], [820, 268, 90], [140, 322, 130], [460, 328, 170]].map(([x, y, l]) => `<path d="M${x} ${y} h${l}" stroke="var(--parchment)" stroke-width="1.2" stroke-linecap="round" opacity="0.1"/>`).join('')}
     <path d="M0 340 C200 328 420 338 640 332 S 860 340 960 334 L960 420 L0 420 Z" fill="var(--ink)"/>
     ${[[40, 340], [52, 338], [64, 341], [610, 333], [622, 331], [880, 337], [892, 335]].map(([x, y]) => `<path d="M${x} ${y} l2 -16" stroke="var(--sapin)" stroke-width="1.6" stroke-linecap="round"/>`).join('')}</g>`) },
+  {
+    id: 'relief-galerie', label: 'Galerie souterraine', svg: galerie() },
   {
     id: 'relief-mer',
     label: 'Pleine mer',

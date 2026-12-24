@@ -15,7 +15,10 @@ import type { CastResult } from '../engine/magic';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { drFixe } from '../engine/tests.testkit';
-import { finDeRoundDesZones, surLOccupant } from './monde/zones.testkit';
+import {
+  surLOccupant,
+  passerUnRoundDansLesZones,
+} from './monde/zones.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -68,19 +71,19 @@ describe('Protection de Phâ — barrière : seuls les profanes ne peuvent entre
 describe('Protection de Phâ — Brisé entretenu aux profanes présents (sans empiler)', () => {
   it('un profane dans la Zone gagne 1 Brisé ; re-tick → reste à 1 (unlessCondition)', () => {
     const demon = mk({ id: 'd', traits: [{ id: 'demoniaque' }] as never, pos: { x: 5, y: 5 } as never });
-    finDeRoundDesZones([ward()], [demon], makeRNG(1), idsDeTest);
+    passerUnRoundDansLesZones([ward()], [demon], makeRNG(1));
     expect(stacks(demon, COND.brise)).toBe(1);
-    finDeRoundDesZones([ward()], [demon], makeRNG(1), idsDeTest);
+    passerUnRoundDansLesZones([ward()], [demon], makeRNG(1));
     expect(stacks(demon, COND.brise)).toBe(1); // entretenu, pas empilé
   });
   it('un vivant dans la Zone ne gagne PAS de Brisé (gate profane)', () => {
     const hero = mk({ id: 'h', kind: 'heros', pos: { x: 5, y: 5 } as never });
-    finDeRoundDesZones([ward()], [hero], makeRNG(1), idsDeTest);
+    passerUnRoundDansLesZones([ward()], [hero], makeRNG(1));
     expect(hasCondition(hero, COND.brise)).toBe(false);
   });
   it('un profane HORS de la Zone n’est pas affecté', () => {
     const demon = mk({ id: 'd', traits: [{ id: 'demoniaque' }] as never, pos: { x: 99, y: 99 } as never });
-    finDeRoundDesZones([ward()], [demon], makeRNG(1), idsDeTest);
+    passerUnRoundDansLesZones([ward()], [demon], makeRNG(1));
     expect(hasCondition(demon, COND.brise)).toBe(false);
   });
 });

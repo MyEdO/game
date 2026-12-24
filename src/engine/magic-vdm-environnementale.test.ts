@@ -27,7 +27,7 @@ import {
 import { resolveFocus } from './focalisation.testkit';
 import { sommeDesModificateursDR, type Combatant } from './types';
 import { makeRNG, type RNG } from './dice';
-import { GRIMOIRE_NI_MODS } from './grimoire';
+import { politiqueDIncantation } from './politiqueDIncantation';
 import { effectiveCastingNumber } from './castingNumber';
 import { CAT_DE_SORTS, sortDeTest } from './grimoireCatalogue.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
@@ -476,7 +476,7 @@ describe('câblage — l’Incantation, son estimation et la Focalisation lisent
       talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] as never,
       items: [{ uid: 'g1', label: 'Grimoire de test', kind: 'misc', capabilities: { isGrimoire: true }, sortsEcrits: [sortAuNi4.id], qualities: [], enc: 0, equipped: false }] as never,
     });
-    const double = { ...sortAuNi4, cn: effectiveCastingNumber(sortAuNi4.cn, { id: sortAuNi4.id, kind: 'sort' }, GRIMOIRE_NI_MODS) };
+    const double = { ...sortAuNi4, cn: effectiveCastingNumber(sortAuNi4.cn, { id: sortAuNi4.id, kind: 'sort' }, politiqueDIncantation('niDuGrimoire', cat)) };
     expect([niSansFocalisation(sortAuNi4, lecteur, au('ni-allege'), cat), castingNumberOf(double, au('ni-allege'), [], lecteur, cat)]).toEqual([6, 6]);
   });
 

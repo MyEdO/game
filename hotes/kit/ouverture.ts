@@ -10,9 +10,9 @@ import type { ZonesDeLEcran } from '../../src/hote/ecran';
 import type { Entite, Ligne, Paysage } from '../../src/hote/elements';
 import type { ZonesDeLaPause } from '../../src/hote/sauvegardes';
 import { CADRES, auxPlaces, ecran, place } from './ecran';
-import { bouton, gesteDuBouton, type DessinsDeLHote, type GesteDePage } from './elements';
+import { bouton, gesteDuBouton, texteSurvole, type DessinsDeLHote, type GesteDePage } from './elements';
 import type { Gabarit } from './gabarits';
-import { coins, esc, outil, plaque, rond } from './kit';
+import { coins, esc, gesteEnRond, outil, plaque, rond, type GesteEnRond } from './kit';
 import { filet, separateur } from './listes';
 import { releve } from './textes';
 
@@ -45,9 +45,9 @@ export const ACCUEIL = {
 export const OUVRIR_LE_MENU = 'menu';
 
 /** Le rond qui ouvre le menu de la partie (`partie.menu` : son nom, son dessin), au coin de la page : le geste local
- *  `OUVRIR_LE_MENU`. */
-export const rondDuMenu = (z: Partial<Pick<ZonesDeLEcran, 'partie.menu'>>, d: Pick<DessinsDeLHote, 'icone'>): string =>
-  (z['partie.menu'] ?? []).map((m) => `<div class="coin-de-partie">${rond(d.icone(m.elements.find((x) => x.type === 'icone')?.icone ?? MENU.titre.icone), esc(m.nom), `data-geste="${OUVRIR_LE_MENU}"`)}</div>`).join('');
+ *  `OUVRIR_LE_MENU` ; à sa gauche, les `pages` que l'écran ouvre. */
+export const rondDuMenu = (z: Partial<Pick<ZonesDeLEcran, 'partie.menu'>>, d: Pick<DessinsDeLHote, 'icone'>, pages: readonly GesteEnRond[] = []): string =>
+  (z['partie.menu'] ?? []).map((m) => `<div class="coin-de-partie">${pages.map((g) => gesteEnRond(g)).join('')}${rond(d.icone(m.elements.find((x) => x.type === 'icone')?.icone ?? MENU.titre.icone), esc(m.nom), `data-geste="${OUVRIR_LE_MENU}"`)}</div>`).join('');
 
 /** Le grand titre libre, chaque part à sa place (`titre-libre/*`) : son sur-titre, son nom en gothique dorée, le filet,
  *  ce qui le suit ; sous le cadre, la toile et le corps ; `attrs`, ceux du cadre, qui le nomment. */
@@ -65,12 +65,12 @@ export const entrees = ({ principale, reprise = '', autres }: { principale: stri
   }, 'entrees')}</div>`;
 
 /** Les lignes de l'entité `e`, par leur id. */
-const ligneDe = (e: Entite, id: string): string => e.elements.find((x): x is Ligne => x.type === 'ligne' && x.id === id)?.texte ?? '';
+const ligneDe = (e: Entite, id: string): Ligne | undefined => e.elements.find((x): x is Ligne => x.type === 'ligne' && x.id === id);
 
 /** Un instant de jeu (`instantDeJeu`, une entité nommée de son lieu) sous l'entrée qui le reprend : son lieu en petites
  *  capitales, sa date, son heure ; le lieu absent se tait. */
 export const instantRepris = (i: Entite): string =>
-  [i.nom && `<span class="rubrique">${esc(i.nom)}</span>`, esc(ligneDe(i, 'date')), esc(ligneDe(i, 'heure'))].filter(Boolean).join(separateur());
+  [i.nom && `<span class="rubrique">${esc(i.nom)}</span>`, ...['date', 'heure'].map((id) => { const l = ligneDe(i, id); return l && texteSurvole(l); })].filter(Boolean).join(separateur());
 
 /** L'écran titre sur les zones `accueil.*` : le grand titre, le nom du jeu sous son sur-titre, sa campagne sous le
  *  filet, son décor derrière ; la colonne des entrées : « Continuer » armé et, sous lui, l'instant qu'il reprend (sa `page`), puis les
@@ -83,7 +83,7 @@ export function ecranTitre(z: Partial<ZonesDeLEcranTitre & ZonesDeLAccueil & Pic
   const outils = gestes.filter((b) => b.place === 'outils');
   const [principale, ...autres] = [...(z['accueil.reprise'] ?? []), ...gestes.filter((b) => !outils.includes(b)), ...(z['partie.gestes'] ?? [])];
   const cadres = [
-    titreLibre({ sur: esc(ligneDe(titre, 'sur')), nom: esc(titre.nom), filet: true, suite: `<div class="campagne gothique ombre">${esc(ligneDe(titre, 'campagne'))}</div>` }),
+    titreLibre({ sur: esc(ligneDe(titre, 'sur')?.texte ?? ''), nom: esc(titre.nom), filet: true, suite: `<div class="campagne gothique ombre">${esc(ligneDe(titre, 'campagne')?.texte ?? '')}</div>` }),
     entrees({
       principale: principale ? bouton({ ...principale, focus: true }, d, 'appel') : '',
       reprise: principale?.page ? instantRepris(principale.page) : '',

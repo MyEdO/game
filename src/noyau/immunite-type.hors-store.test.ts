@@ -13,7 +13,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { runCombatHooks, type CombatHookCtx } from './combatHooks';
 import { applyCast } from './combatFlow';
 import { applyZoneCrossings } from './combatPlacement';
-import { crossZones, type BattleZone } from './monde/zones';
+import { type BattleZone } from './monde/zones';
 import type { Pt } from './monde/path';
 import { draineCascade, avanceEtapeCascade, draineEtLit } from './cascade.testkit';
 import { ev, prolonger } from './combatLog';
@@ -33,7 +33,11 @@ import type { Combatant } from '../engine/types';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { drFixe } from '../engine/tests.testkit';
 import { texteRedige } from '../hote/journal.testkit';
-import { finDeRoundDesZones, surLOccupant } from './monde/zones.testkit';
+import {
+  surLOccupant,
+  passerUnRoundDansLesZones,
+  traverserLesZones,
+} from './monde/zones.testkit';
 
 type Sort = EntreeDuDataset<'spells'>;
 const SOURCE = { book: 'livre-de-test', page: 1 };
@@ -218,7 +222,7 @@ describe('Immunité (Magie flamboyante) — Domaine du Feu (ZI 08 l.28)', () => 
 function zoneDuSort(s: Sort, tiles: Pt[]): BattleZone {
   const op = structuredClone(spellOps(s.effects, 'caster').find((o) => o.op === 'zone')); // #2097
   if (op?.op !== 'zone') throw new Error(`${s.id} : pas d'op zone`);
-  return { label: s.label, tiles, rounds: 3, onCross: op.onCross, perRound: op.perRound, source: { kind: 'sort', id: s.id }, domainId: structuredClone(s.domainId) };
+  return { label: s.label, tiles, rounds: 3, onCross: op.onCross, perRound: op.perRound, source: { kind: 'sort', id: s.id }, domainId: structuredClone(s.domainId), casterId: 'lanceur' };
 }
 
 /** Le combattant `id` sur `pos`, porteur de `traits`. */
@@ -235,9 +239,9 @@ describe('Immunité (Magie flamboyante) — zones persistantes du Domaine du Feu
     const immunise = immuniseAuDomaine({ x: 0, y: 0 });
     const expose = exposeAuDomaine({ x: 0, y: 0 });
     const avant = { immunise: immunise.wounds.current, expose: expose.wounds.current };
-    expect(crossZones(mur, immunise, [{ x: 1, y: 0 }], lanceur, makeRNG(1), idsDeTest, undefined, CAT))
+    expect(traverserLesZones(mur, immunise, [{ x: 1, y: 0 }], lanceur, makeRNG(1), CAT))
       .toEqual([{ sorte: 'sansObjet', nom: nomDe(immunise), raison: { motif: 'immuniteAuDomaine', sort: MUR_DU_FEU.id } }]);
-    crossZones(mur, expose, [{ x: 1, y: 0 }], lanceur, makeRNG(1), idsDeTest, undefined, CAT);
+    traverserLesZones(mur, expose, [{ x: 1, y: 0 }], lanceur, makeRNG(1), CAT);
     expect(immunise.wounds.current).toBe(avant.immunise);
     expect(hasCondition(immunise, COND.enFlammes)).toBe(false);
     expect(expose.wounds.current).toBeLessThan(avant.expose);
@@ -249,7 +253,7 @@ describe('Immunité (Magie flamboyante) — zones persistantes du Domaine du Feu
     const immunise = immuniseAuDomaine({ x: 1, y: 0 });
     const expose = exposeAuDomaine({ x: 2, y: 0 });
     const avant = { immunise: immunise.wounds.current, expose: expose.wounds.current };
-    const lignes = finDeRoundDesZones(feux, [immunise, expose], makeRNG(1), idsDeTest, CAT);
+    const lignes = passerUnRoundDansLesZones(feux, [immunise, expose], makeRNG(1), CAT);
     expect(lignes.filter((l) => l.combatant === immunise)).toEqual([]);
     expect(immunise.wounds.current).toBe(avant.immunise);
     expect(hasCondition(immunise, COND.enFlammes)).toBe(false);

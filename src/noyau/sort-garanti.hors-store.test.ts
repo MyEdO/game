@@ -9,14 +9,13 @@ import { draineEtapes } from './cascade.testkit';
 import { runFlow, jouerFlowEntier } from './combatEffects';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { resolveFormula } from '../engine/ops';
-import { desDuTest } from '../engine/dice.testkit';
 import { ciblePsy } from '../engine/psych/ciblage';
 import type { Flow } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
 
 const garanti = (casterId: string, spellId: string, targetId: string) =>
   ({ kind: 'effet', effet: { type: 'castSpell', casterId, sort: { id: spellId }, targetId, mode: 'forcerLaReussite' } }) as unknown as Flow;
-const bfm = (lanceur: Combatant) => resolveFormula({ bonusOf: 'force-mentale' }, lanceur, desDuTest);
+const bfm = (lanceur: Combatant) => resolveFormula({ bonusOf: 'force-mentale' }, lanceur);
 
 describe('castSpell forcerLaReussite : le Flow du Sort, à DR = NI', () => {
   it('Colérique (VDM 10 l.324-332) : un seul palier, envers la personne désignée, avec sa durée', () => {

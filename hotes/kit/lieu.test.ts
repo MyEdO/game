@@ -4,7 +4,8 @@
  *  de chaque héros au bandeau. Le registre de l'interlude reste séparé des héros. MyEdO/game#5742, #5236, #6503, #5481 */
 import { describe, expect, it } from 'vitest';
 import type { Bouton, Element, Entite, LieuDuGeste } from '../../src/hote/elements';
-import { appelDuFormulaire, type DessinsDeLHote } from './elements';
+import { appelDuFormulaire, jeuDuClic, type DessinsDeLHote } from './elements';
+import type { GesteEnRond } from './kit';
 import { lieu } from './lieu';
 
 const dessins: DessinsDeLHote = {
@@ -69,8 +70,10 @@ const carteDuHeros = (id: string, nom: string, carriere: string): Entite => ({
 });
 const ligne = (id: string, texte: string, detail: string | null = null): Element => ({ type: 'ligne', id, ton: 'neutre', texte, detail, touche: null });
 
+const CLORE = { type: 'fenetreValider', args: ['interlude'] } satisfies Bouton['jeu'];
+
 /** L'interlude : Bjorn compose une Activité, Mira n'en compose aucune. */
-const interlude = (selection = {}) => {
+const interlude = (selection = {}, { restantes = 1, aMira = 2, ...o }: { restantes?: number; aMira?: number; sortie?: GesteEnRond } = {}) => {
   const page = document.createElement('main');
   page.innerHTML = lieu({
     'fenetre.titre': [{ type: 'ligne', id: 'titre', ton: 'neutre', texte: 'Entre deux aventures', detail: null, touche: null }],
@@ -78,10 +81,11 @@ const interlude = (selection = {}) => {
       ligne('repit/semaines', '1 semaine de répit', '1 Activité par semaine, 3 au plus'),
       ligne('repit/regional', 'Événement régional : Météo radieuse'), ligne('repit/cloture', 'Le groupe perdra 3 CO.'),
       ligne('repit/entretien/forge', 'La forge ferme sans entretien.'),
-      membre('bjorn', 'Bjorn', 1, 3, 'Profits abondants', 'Revenus'), membre('mira', 'Mira', 2, 3, 'Rien à signaler'),
+      membre('bjorn', 'Bjorn', restantes, 3, 'Profits abondants', 'Revenus'), membre('mira', 'Mira', aMira, 3, 'Rien à signaler'),
     ],
+    'fenetre.gestes': [{ type: 'bouton', id: 'fenetreValider@interlude', libelle: 'Clore l’interlude', jeu: CLORE, presse: false, focus: false, detail: null, touche: null, refus: null }],
     'groupe.heros': [carteDuHeros('bjorn', 'Bjorn', 'Chasseur'), carteDuHeros('mira', 'Mira', 'Éclaireuse')],
-  }, dessins, selection);
+  }, dessins, selection, o);
   return page;
 };
 /** La pièce de la maquette au rôle `role`. */
@@ -98,6 +102,15 @@ describe('l’interlude sur la maquette validée', () => {
     expect(rangs.map((r) => r.querySelector('.rang .sous-titre')?.textContent)).toEqual(['Événement · Profits abondants', 'Événement · Rien à signaler']);
     expect(rangs.map((r) => [r.querySelectorAll('.pas > i').length, r.querySelectorAll('.pas > i:not(.vide)').length])).toEqual([[3, 1], [3, 2]]);
     expect(rangs[0].querySelector('.pas')?.getAttribute('aria-label')).toBe('1 sur 3');
+  });
+
+  it('la clôture nomme d’abord les héros dont il reste des Activités, un second clic la joue ; sans reste, le premier la joue', () => {
+    const clore = (restantes: number, aMira: number) => interlude({}, { restantes, aMira }).querySelector<HTMLButtonElement>('[data-id="fenetreValider@interlude"]')!;
+    const retenue = clore(1, 2);
+    expect(jeuDuClic(retenue)).toBeNull();
+    expect(retenue.dataset.bulle).toBe('Il reste des Activités, perdues à la clôture : Bjorn, Mira. Cliquez encore pour clore.');
+    expect(jeuDuClic(retenue)).toEqual(CLORE);
+    expect(jeuDuClic(clore(0, 0))).toEqual(CLORE);
   });
 
   it('le plan porte une enseigne par lieu, du haut au bas par rang, une épingle sous chacune', () => {
@@ -155,6 +168,17 @@ describe('l’interlude sur la maquette validée', () => {
     expect(mira.querySelector('.etiquette')?.textContent).toBe('À envoyer en ville');
     expect([mira.classList.contains('choisi'), mira.dataset.membreDuLieu, mira.dataset.jeu?.includes('fiche')]).toEqual([true, undefined, true]);
     expect(bjorn.querySelector('.etiquette')).toBeNull();
+  });
+
+  it('sans Activité restante, le héros choisi n’attend plus d’être envoyé, à sa case ni sur le plan', () => {
+    const dit = (restantes: number) => { const page = interlude({}, { restantes }); return [page.querySelector('.case-du-heros .etiquette')?.textContent, page.querySelectorAll('.fantome').length]; };
+    expect([dit(1), dit(0)]).toEqual([['À envoyer en ville', 1], [undefined, 0]]);
+  });
+
+  it('ce qui quitte la partie se tient au coin de l’écran, jamais au milieu des services', () => {
+    const sortie = { libelle: 'Écran titre', attrs: 'data-observer', icone: dessins.icone('interface/revenir') }, page = interlude({}, { sortie });
+    expect(page.querySelector('[data-primitive="coins"] [data-observer]')?.getAttribute('aria-label')).toBe('Écran titre');
+    expect(auRole(page, 'colonne-droite').querySelector('[data-observer]')).toBeNull();
   });
 
   it('le titre nomme l’écran, puis sa durée', () => {

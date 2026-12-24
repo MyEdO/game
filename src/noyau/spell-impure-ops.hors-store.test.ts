@@ -15,7 +15,6 @@ import { applyCast, effectiveSpellOf } from './combatFlow';
 import { herosDeScenario, groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { findCreatureById, findSpellById } from '../data';
 import { spellEffectOps } from '../engine/flowCore';
-import { ARG_TEMPLATE } from '../engine/indiceDeLInstance';
 import type { GameOp } from '../engine/ops';
 import { effectiveChar } from '../engine/characteristics';
 import type { CastResult, MissileResult } from '../engine/magic';
@@ -52,8 +51,8 @@ describe('effets « lourds » présents dans le Flow éditable (données app-own
     for (const id of ['caresse-de-laniph', 'vol-de-vie']) {
       expect(opOf(id, 'lifeSteal'), id).toBeTruthy();
     }
-    // LDB 48 l.15-25
-    expect(opOf('forme-bestiale', 'polymorph')?.creature.id).toBe(ARG_TEMPLATE);
+    // LDB 48 l.23
+    expect(opOf('forme-bestiale', 'polymorph')?.creatures.length).toBeGreaterThan(1);
   });
 });
 

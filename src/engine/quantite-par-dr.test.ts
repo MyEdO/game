@@ -2,7 +2,6 @@
 import { describe, expect, it } from 'vitest';
 import { humanizeOp } from '../noyau/codex/humanize';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { makeRNG } from './dice';
 import { quantiteParDR } from './formule';
 import { idsDeTest } from './idsDeTest.testkit';
 import { applyOps, type GameOp } from './ops';
@@ -20,7 +19,7 @@ describe('quantiteParDR', () => {
 describe('narrative : base, par DR, au plus', () => {
   const RECIT = { op: 'narrative', text: 'Des corbeaux', nombre: 2, perSL: { every: 2, formule: 3, de: 'option' } } as const satisfies GameOp;
   const nombre = (op: GameOp, drDOption: number) => {
-    const [entree] = applyOps(LANCEUR, [op], { rng: makeRNG(1), idNeuf: idsDeTest, caster: LANCEUR, auteurId: 'l', drDOption });
+    const [entree] = applyOps(LANCEUR, [op], { idNeuf: idsDeTest, caster: LANCEUR, auteurId: 'l', drDOption });
     return 'nombre' in entree ? entree.nombre : undefined;
   };
   it('à +4 DR, 2 + 2 × 3', () => expect(nombre(RECIT, 4)).toBe(8));
@@ -37,7 +36,7 @@ describe('grantTalent : des niveaux par DR', () => {
   const PAR_DR = { op: 'grantTalent', talent, enPlus: { every: 2, formule: 1, de: 'option' } } as const satisfies GameOp;
   const pose = (drDOption: number) => {
     const c = combattantDeTest({ id: 'c', talents: [{ talentId: talent.id, spec: talent.spec, times: 1 }] });
-    const entrees = applyOps(c, [{ op: 'grantTalent', talent, enPlus: 1 }, PAR_DR], { rng: makeRNG(1), idNeuf: idsDeTest, caster: c, auteurId: 'c', drDOption, sourceSpellId: 'traversee-rapide', lancement: 'x', defaultDurationRounds: 3 });
+    const entrees = applyOps(c, [{ op: 'grantTalent', talent, enPlus: 1 }, PAR_DR], { idNeuf: idsDeTest, caster: c, auteurId: 'c', drDOption, sourceSpellId: 'traversee-rapide', lancement: 'x', defaultDurationRounds: 3 });
     return [effectiveTalents(c).find((t) => t.talentId === talent.id)?.times, entrees.length];
   };
   it('chaque tranche s’ajoute au niveau de base du même lancer, sans plafond ; sans tranche, rien ne se pose', () => {

@@ -10,8 +10,10 @@ import { stacks } from '../engine/conditions';
 import { dissipateSpell } from '../engine/dispel';
 import { makeRNG } from '../engine/dice';
 import { effectiveChar } from '../engine/characteristics';
+import { chebyshev } from '../engine/grid';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { applyOps, type GameOp } from '../engine/ops';
+import type { GameOp } from '../engine/ops';
+import { opsAuxDes } from '../engine/opsAuxDes.testkit';
 import { fearSourceFor } from '../engine/psychology';
 import { skillBaseValue } from '../engine/skills';
 import { effectiveTalents } from '../engine/talentsPossedes';
@@ -23,7 +25,7 @@ import { jouerLesFinsDEffet } from './combat/triggeredTest';
 import { runCombatHooks } from './combatHooks';
 import { barrierTilesFor, zoneCovers } from './monde/zones';
 import { structureIsDown, type Scene } from './monde/scene';
-import { auCombat, CAT, incanter, prendre, repondre, sort, valider } from './optionsDeSurincantation.testkit';
+import { auCombat, CAT, incanter, prendre, prendreLaForme, repondre, sort, valider } from './optionsDeSurincantation.testkit';
 
 type Combat = ReturnType<typeof auCombat>;
 const finDuRound = ({ banc }: Combat) => runCombatHooks('onRoundEnd', { get: banc.getState, set: banc.setState, battle: banc.getState().battle!, sink: () => {} });
@@ -151,8 +153,8 @@ describe('Transformation de Kadon', () => {
   it('le profil du monstre remplace le sien, Intelligence et Force Mentale exceptées', () => {
     const combat = auCombat({ id: 'c', x: 9 });
     incanter(combat, 'transformation-de-kadon');
+    prendreLaForme(combat.banc, 'grand-aigle');
     valider(combat.banc);
-    repondre(combat.banc, 'grand-aigle');
     const l = combat.qui('l'), { char } = entreeDe('creatures', 'grand-aigle', CAT)!;
     expect((['capacite-de-combat', 'initiative', 'sociabilite', 'intelligence', 'force-mentale'] as const).map((k) => effectiveChar(l, k, CAT)))
       .toEqual([char['capacite-de-combat'], char.initiative, char.sociabilite, 40, 30]);
@@ -198,7 +200,7 @@ describe('Bête indomptée', () => {
   };
   const subir = (de: number, ...autres: Parameters<typeof auCombat>) => {
     const combat = auCombat({ id: 'c', x: 10 }, ...autres);
-    applyOps(combat.qui('c'), rangee(de), { rng: makeRNG(1), idNeuf: idsDeTest, auteurId: null, catalogue: CAT, label: 'Bête indomptée', source: { kind: 'sort', id: 'bete-indomptee' }, ...crochetDePoussee(combat.banc.getState, combat.banc.setState) } as never);
+    opsAuxDes(combat.qui('c'), rangee(de), { idNeuf: idsDeTest, auteurId: null, catalogue: CAT, label: 'Bête indomptée', source: { kind: 'sort', id: 'bete-indomptee' }, ...crochetDePoussee(combat.banc.getState, combat.banc.setState) } as never, makeRNG(1));
     return combat;
   };
   it('Distraite : elle perd son Action, pas son Mouvement', () => {
@@ -206,7 +208,7 @@ describe('Bête indomptée', () => {
     expect([!!c.loseNextAction, !!c.loseNextMovement]).toEqual([true, false]);
   });
   it('Paniquée : elle court quelque part ; Amicale : vers le plus proche', () => {
-    const loinDe = (c: Combatant, x: number, y: number) => Math.max(Math.abs(c.pos!.x - x), Math.abs(c.pos!.y - y));
+    const loinDe = (c: Combatant, x: number, y: number) => chebyshev(c.pos!, { x, y });
     expect(loinDe(subir(4).qui('c'), 10, 4)).toBeGreaterThan(0);
     expect(subir(7, { id: 'v', x: 16 }).qui('c').pos).toMatchObject({ x: 14, y: 4 });
   });

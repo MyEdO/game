@@ -8,6 +8,7 @@
  */
 import {
   empreinte,
+  fermerLaPartie,
   jouerUnGeste,
   ligneDuFichier,
   lireLeFichier,
@@ -37,6 +38,7 @@ import {
   rendreLesCases,
   rendreLesGestes,
   rendreLesOffres,
+  rendreLesOffresDeLEcran,
   rendreLesVerbes,
   replier,
 } from './vue';
@@ -112,7 +114,7 @@ export function creerHote(disque: Disque, contenu: Pick<ContenuDUnJeu, 'scenario
     const { nom, r } = ouverte;
     ouverte = null;
     try {
-      r.partie.fermer();
+      fermerLaPartie(r);
     } finally {
       disque.rendre(nom);
     }
@@ -143,7 +145,7 @@ export function creerHote(disque: Disque, contenu: Pick<ContenuDUnJeu, 'scenario
     return { nom, r: ouvrir(nom, texte, () => rejouer(catalogue, campagnes, contenu, entete, gestes)) };
   }
 
-  const projection = (r: PartieRejouee) => projeter(r.partie.etat(), r.gestes.length, r.journal.length);
+  const projection = (r: PartieRejouee) => projeter(r.partie.etat(), r.gestes.length, r.journal.length, r.affaire && 'visite' in r.affaire ? r.affaire.visite : null);
 
   function nouvelle(e: EntreesDeNouvelle): Reponse {
     const entete = nouvelEnteteDuFichier(catalogue, campagnes, e);
@@ -177,10 +179,12 @@ export function creerHote(disque: Disque, contenu: Pick<ContenuDUnJeu, 'scenario
       case 'cases':
         return rendu(rendreLesCases(casesAtteignables(etat), depuis));
       case 'journal':
-        return rendu(rendreLeJournal(r.journal, depuis, e.ligne ?? 0));
+        return rendu(rendreLeJournal(etat, r.journal, depuis, e.ligne ?? 0));
       case 'carnet':
         return rendu(rendreLeCarnet(etat, depuis));
       case 'offres': {
+        const aLEcran = rendreLesOffresDeLEcran(etat, projection(r), { id, toutes: e.toutes, depuis });
+        if (aLEcran) return rendu(aLEcran);
         if (etat.mode === 'exploration') return rendu(rendreLesGestes(gestesDExploration(etat), depuis));
         const barre = etatDeLaBarre(etat);
         if (barre.forme !== 'ouverte') return rendu([t('hote.refus.aucuneOffre', { raison: humanizeRefus(barre.raison, etat.catalogue), pistes: '' })]);
@@ -232,7 +236,7 @@ export function creerHote(disque: Disque, contenu: Pick<ContenuDUnJeu, 'scenario
       ? [`${appliques.length === total ? '' : `${appliques.length}/${total} `}appliqué${appliques.length > 1 ? 's' : ''} : ${appliques.join(' · ')}${jetons ? ` · ${jetons} jeton${jetons > 1 ? 's' : ''} repris` : ''}${leves.length ? ` · levé : ${leves.join(', ')}` : ''}${refusNeuf}`]
       : [];
     const refuse = refus ? replier(`geste ${appliques.length + 1}/${total} refusé, rien de lui ne s’écrit : erreur ${refus.categorie} : ${refus.message}`) : [];
-    return { texte: rendreLaSuite([...issue, ...refuse], lignes, rendreLaVue(p)).join('\n'), erreur: refus?.categorie ?? null };
+    return { texte: rendreLaSuite(etat, [...issue, ...refuse], lignes, rendreLaVue(p)).join('\n'), erreur: refus?.categorie ?? null };
   }
 
   /** Un appel d'outil : son rendu, ou l'erreur structurée qui le refuse. Une faute interne ferme la partie, que l'appel

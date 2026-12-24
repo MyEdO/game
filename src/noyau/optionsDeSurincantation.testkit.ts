@@ -68,6 +68,12 @@ export function jeter(combat: ReturnType<typeof auCombat>, id: string, cible = '
   return surplus;
 }
 
+/** Retient la forme `forme` du Sort en attente. */
+export const prendreLaForme = (banc: Banc, forme: string) => {
+  banc.getState().jetRegler('incantation', 'formeConjuree', forme);
+  expect(banc.getState().pendingCast?.formeChoisie).toBe(forme);
+};
+
 /** Règle les options prises de `id`, toutes retenues. */
 export const prendre = (banc: Banc, id: string, ...options: string[]) => {
   banc.getState().jetRegler('incantation', 'optionsDeSurincantation', cles(id, ...options));
@@ -83,6 +89,11 @@ function jeterLesDes(banc: Banc): void {
 }
 export function valider(banc: Banc, flux: 'incantation' | 'opposition' = 'incantation'): void {
   banc.getState().jetValider(flux);
+  const suite = banc.getState().pendingCascade;
+  if (suite?.participants[suite.cursor].kind === 'dureeDuSort') { // VDM 05 l.302
+    avanceEtapeCascade(banc.getState);
+    banc.getState().jetValider(flux);
+  }
   jeterLesDes(banc);
 }
 /** Les étapes de choix qui s'ouvrent l'une après l'autre, répondues par `reponses`. */

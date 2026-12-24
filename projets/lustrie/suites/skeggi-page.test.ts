@@ -3,6 +3,7 @@
  *  reprise à la tour d'Eriksson, l'écran du lieu ouvert, l'annonce ouverte au tableau en page du carnet, le tableau refermé par sa
  *  croix et rouvert, l'annonce prise par « Prendre », le lieu qui dit l'objectif inscrit au carnet et l'y ouvre, puis le carnet rouvert
  *  par sa pastille ; la route au tour, la compagnie rejointe et quittée. MyEdO/game#7024 ; MyEdO/game#7025 */
+import { texteDe } from '../../../src/lib/insecables.testkit';
 import { describe, expect, it } from 'vitest';
 import { formatJourImperial, MINUTES_PER_DAY } from '../../../src/engine/clock';
 import { formatMoney, fromBrass } from '../../../src/engine/money';
@@ -54,7 +55,7 @@ describe('la page de Skeggi, à la tour d’Eriksson', () => {
     expect($('#rail [data-id="offre/chasse"]')?.textContent).toBe(chasse.label);
     const annonce = $('#affaire')!;
     for (const texte of [entreeDe('factions', 'bande-du-sterk', cat)!.label, t('op.frag.jours', { n: 64, s: 's' }), formatMoney(fromBrass(5 * PA_PER_CO))]) {
-      expect(annonce.textContent).toContain(texte);
+      expect(texteDe(annonce)).toContain(texte);
     }
     expect(annonce.querySelector('[data-jeu*="prendreLOffre"]')!.textContent).toBe(t('lieu.prendre'));
     clic('[data-a="fermer-panneau"]');
@@ -134,7 +135,7 @@ describe('la page de Skeggi, à la tour d’Eriksson', () => {
     x.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'heros', heroId, ops: [{ op: 'delit', gravite: 'odieux' }, { op: 'rangeeDeTable', table: { id: 'sanction-du-guet' }, valeur: 1 }] }]) });
     partie.jouerLeTour(x);
     aLaTour(({ $, page, clic }) => {
-      expect($(`[data-id="heros/${heroId}"]`)?.textContent).toContain('Captif : Les thralls du sterk, La tour d’Eriksson, 10 CO pour sa liberté.');
+      expect(texteDe($(`[data-id="heros/${heroId}"]`))).toContain('Captif : Les thralls du sterk, La tour d’Eriksson, 10 CO pour sa liberté.');
       expect($('.joueur-de-campagne [data-tour]:enabled'), 'le tour se joue sans lui').not.toBeNull();
       clic('[data-interlude]');
       const jet = () => ['jetValider', 'jetLancer'].map((v) => `.joueur-de-campagne .vue [data-jeu*="${v}"]:enabled`).find((sel) => $(sel));

@@ -7,9 +7,9 @@ import type { Bouton, Element, Entite } from '../../src/hote/elements';
 import type { Gabarit } from './gabarits';
 import { offresDe } from './carnet';
 import { CADRES, cadreA, ecran, place, PLACES_SUR_LA_SURFACE } from './ecran';
-import { carteDeLEntite, dansLaCarte, designe, dessinerLesElements, gesteDuBouton, rangDeLEntite, type DessinsDeLHote } from './elements';
+import { carteDeLEntite, dansLaCarte, designe, dessinerLesElements, gesteDuBouton, rangDeLEntite, texteSurvole, type DessinsDeLHote } from './elements';
 import { cartouche, rang } from './figures';
-import { cadre, esc, medaillon, plaque, retour, rond } from './kit';
+import { cadre, esc, medaillon, plaque, retour, gesteEnRond, rond, type GesteEnRond } from './kit';
 import { etiquette, glose, nom, rubrique } from './textes';
 
 /** L'écran du lieu en table, aux places d'un écran à surface : son cartouche, ce qui vient d'arriver, les ronds qui
@@ -71,11 +71,11 @@ const marcheurs = (ms: readonly Entite[], d: DessinsDeLHote): string => ms.map((
 
 /** Ce que montre le panneau : ce qu'on fait sur place et d'où l'on part, le récit du lieu, ou le journal. */
 export type VoletDuLieu = 'surPlace' | 'recit' | 'journal';
-/** Ce que la page pose à l'écran du lieu : `sortie`, ses gestes à côté du cartouche, à la place du geste du lieu qui
- *  ouvre la carte ; `appel`, celui au-dessus du coin du socle ; `avis`, ce qui vient d'arriver au groupe, ce qu'un geste a
+/** Ce que la page pose à l'écran du lieu : `sortie`, le geste qui le quitte, au bout des ronds, à la place de celui du
+ *  lieu qui ouvre la carte ; `gestes`, les siens, en tête de ce qu'on fait sur place ; `appel`, celui au-dessus du coin du socle ; `avis`, ce qui vient d'arriver au groupe, ce qu'un geste a
  *  refusé, la consigne du moment ; le `volet` ouvert ; `nom`, celui du lieu, sa fenêtre fermée ; `surface`, la carte
  *  où il se tient, qui prend tout l'écran. */
-export interface PagesDuLieu { sortie?: string; appel?: string; avis?: string; volet?: VoletDuLieu; nom?: string; surface?: string }
+export interface PagesDuLieu { sortie?: GesteEnRond; gestes?: string; appel?: string; avis?: string; volet?: VoletDuLieu; nom?: string; surface?: string }
 
 /** Les cartes des héros `hs` au socle d'un écran sur la carte. */
 export const cartesDesHeros = (hs: readonly Entite[], d: DessinsDeLHote): string[] => hs.map((h) => carteDeLEntite({ ...h, elements: h.elements.filter(dansLaCarte) }, d));
@@ -102,12 +102,13 @@ export function lieuOuvert(z: Zones, d: DessinsDeLHote, o: PagesDuLieu = {}): st
     ...(lignes.length && { journal: { nom: MOTS.journal, zone: 'journal.lignes', icone: 'navigation/journal', contenu: dessinerLesElements(lignes, d) } }),
   };
   const montre = volets[o.volet ?? 'surPlace'];
-  const contenu = montre?.contenu ?? (services || (date ? glose({ texte: MOTS.rien, variante: 'vide' }) : '')) + (gestes.length ? `<div class="gestes">${dessinerLesElements(gestes, d)}</div>` : '') + (auLieu.length ? rubrique({ texte: MOTS.compagnies }) + compagnies(auLieu, d) : '') + (trajets.length ? rubrique({ texte: MOTS.partir }) + departs(trajets, d) : '') + (roles.length ? rubrique({ texte: MOTS.roles }) + marcheurs(roles, d) : '');
+  const contenu = montre?.contenu ?? (o.gestes ? `<div class="gestes">${o.gestes}</div>` : '') + (services || (date ? glose({ texte: MOTS.rien, variante: 'vide' }) : '')) + (gestes.length ? `<div class="gestes">${dessinerLesElements(gestes, d)}</div>` : '') + (auLieu.length ? rubrique({ texte: MOTS.compagnies }) + compagnies(auLieu, d) : '') + (trajets.length ? rubrique({ texte: MOTS.partir }) + departs(trajets, d) : '') + (roles.length ? rubrique({ texte: MOTS.roles }) + marcheurs(roles, d) : '');
   const ronds = Object.entries(volets).map(([id, v]) => rond(d.icone(v.icone), v.nom, `data-volet="${id}" aria-pressed="${v === montre}"`, 'grand', { arme: v === montre }))
     .concat(ouvrirLaCarte ? rond(d.icone('expedition/cartographie'), esc(ouvrirLaCarte.libelle), gesteDuBouton(ouvrirLaCarte), 'grand', { ferme: ouvrirLaCarte.refus !== null }) : '')
-    .concat((z['carnet.titre'] ?? []).map((c) => rond(d.icone(c.elements.find((x) => x.type === 'icone')?.icone ?? 'navigation/carnet'), esc(c.nom), 'data-a="carnet"', 'grand')));
+    .concat((z['carnet.titre'] ?? []).map((c) => rond(d.icone(c.elements.find((x) => x.type === 'icone')?.icone ?? 'navigation/carnet'), esc(c.nom), 'data-a="carnet"', 'grand')))
+    .concat(o.sortie ? gesteEnRond(o.sortie) : '');
   const cadres = [
-    `<div class="place-cadre" ${place(PLACES_SUR_LA_SURFACE.titre)}>${cartouche({ icone: d.icone('scenario/ville'), nom: esc(titre), sous: esc(date?.texte ?? ''), taille: 'titre' })}${o.sortie ? `<div class="gestes">${o.sortie}</div>` : ''}</div>`,
+    `<div class="place-cadre" ${place(PLACES_SUR_LA_SURFACE.titre)}>${cartouche({ icone: d.icone('scenario/ville'), nom: esc(titre), sous: date ? texteSurvole(date) : '', taille: 'titre' })}</div>`,
     o.avis ? `<div class="place-cadre nouvelles" ${place(PLACES_SUR_LA_SURFACE.gauche)}>${cadre(o.avis, { fond: 'bois', classe: 'pan' })}</div>` : '',
     `<div class="ronds-de-la-carte" ${place(PLACES_SUR_LA_SURFACE.ronds)}>${ronds.join('')}</div>`,
     contenu && cadreA(PLACES_SUR_LA_SURFACE.panneau, contenu, { fond: 'bois', ruban: montre?.nom ?? MOTS.surPlace, classe: 'sur-place', attrs: `data-zone="${montre?.zone ?? 'fenetre.corps'}"` }),

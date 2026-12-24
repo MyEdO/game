@@ -268,8 +268,8 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
     ]);
     expect(dit({ op: 'wounds', amount: 1, ignoreAP: false })).toBe('subit 1 Blessure');
     expect(dit({ op: 'wounds', amount: { bonusOf: 'endurance' }, ignoreAP: false })).toBe('subit le Bonus d’Endurance Blessures');
-    expect(dit({ op: 'money', montant: { brass: 1 } })).toBe('gagne 1 sou de cuivre dans sa bourse');
-    expect(dit({ op: 'mandat', vivant: { brass: 1 } } as GameOp)).toBe('est recherché, vivant, contre une prime de 1 sou de cuivre');
+    expect(dit({ op: 'money', montant: { brass: 1 } })).toBe('gagne 1 sc dans sa bourse');
+    expect(dit({ op: 'mandat', vivant: { brass: 1 } } as GameOp)).toBe('est recherché, vivant, contre une prime de 1 sc');
     expect(dit({ op: 'etapes', n: -1 })).toBe('−1 Étape au trajet, au minimum 1');
   });
 
@@ -277,6 +277,16 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
   it('le modificateur de Test restreint à l’arme d’une main nomme cette main', () => {
     expect(dit({ op: 'testMod', amount: -20, characteristic: 'capacite-de-combat', weaponHand: 'secondaire' })).toBe('subit −20 aux Tests de Capacité de Combat avec l’arme de sa main secondaire');
     expect(dit({ op: 'testMod', amount: 10, weaponHand: 'main' })).toBe('gagne +10 aux Tests avec l’arme de sa main principale');
+  });
+
+  it('le modificateur de Test nomme les Tests qu’il vise, et ceux qu’il excepte', () => {
+    const dr = { op: 'testMod', amount: 2, unite: 'dr' } as const;
+    expect(dit({ ...dr, skills: [{ id: 'commandement' }, { id: 'athletisme' }] })).toBe('gagne +2 DR aux Tests de commandement ou d’Athlétisme');
+    expect(dit({ op: 'testMod', amount: -10, exceptSkills: [{ id: 'athletisme' }] })).toBe('subit −10 aux Tests, sauf d’Athlétisme');
+    expect(dit({ op: 'testMod', amount: -10, sense: 'ouie' })).toBe("subit −10 aux Tests qui font appel à l'ouïe");
+    expect(dit({ op: 'testMod', amount: -20, movementOnly: true })).toBe('subit −20 aux Tests de déplacement');
+    expect(dit({ op: 'testMod', amount: -10, attaque: 'melee' })).toBe('subit −10 aux Tests d’attaque au corps à corps');
+    expect(dit({ op: 'testMod', amount: 20, skills: [{ id: 'langue' }], contexte: 'dechiffrage' })).toBe('gagne +20 aux Tests de langue pour déchiffrer une écriture');
   });
 
   it('la Caractéristique s’élide devant une voyelle, jamais « Tests de Agilité »', () => {
@@ -319,6 +329,8 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
       .toBe('projette une aura à 8 mètres à la ronde sur chacun, lui compris, une seule fois quel que soit le nombre de sources : gagne +10 aux Tests');
     expect(dit({ op: 'aura', rangeMeters: 1, passive: [{ op: 'testMod', amount: 10 }] }))
       .toBe('projette une aura à 1 mètre à la ronde sur les autres : gagne +10 aux Tests');
+    expect(dit({ op: 'aura', rangeMeters: 8, groupes: ['mort-vivant'], passive: [{ op: 'testMod', amount: 10 }] }))
+      .toBe('projette une aura à 8 mètres à la ronde sur les autres (Groupes : mort-vivant) : gagne +10 aux Tests');
     expect(dit({ op: 'effetDurable', effet: 'accuse-de-sorcellerie' })).toBe('est sous l’effet durable « Accusé de sorcellerie », jusqu’à ce qu’il soit levé');
     expect(dit({ op: 'freeReroll', competences: ['calme', 'athletisme'], pourLaProchaineAventure: 'pendant' })).toBe('peut relancer un Test (Calme, Athlétisme) pour la prochaine aventure');
     expect(dit({ op: 'freeReroll', surEchecSeulement: true })).toBe('peut relancer son prochain Test raté');

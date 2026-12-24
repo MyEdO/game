@@ -66,7 +66,7 @@ const APRES = {
     maison: 'Moment du Test de Calme : la fin de chaque Round, dès celui du lancer, comme les Tests des États (LDB 16 l.76, l.127). Valeur maison révisable (#7548).',
     effects: suite(ops('target',
       etat('empetre', { valuePerSL: { every: 2, amount: 1, de: 'option' }, escapeStrength: { charOf: 'intelligence' } }),
-      { op: 'effetsDeclenches', effet: 'bourbier-d-abattement', jusquADissipation: true, effects: [
+      { op: 'effetsDeclenches', effet: 'bourbier-d-abattement', sansEcheance: true, effects: [
         { trigger: 'onRoundEnd', on: 'soi', flow: test({ skill: { id: 'calme' }, difficulty: 'accessible', gate: EMPETRE }, ops('target', etat('extenue'))) },
         { trigger: 'onRoundEnd', on: 'soi', flow: { kind: 'si', condition: { kind: 'not', of: EMPETRE }, alors: ops('target', { op: 'leverLEffetDurable', effet: 'bourbier-d-abattement' }) } },
       ] },
@@ -92,7 +92,7 @@ function tirerAChaqueRound(noeud) {
   if (noeud === null || typeof noeud !== 'object' || noeud.op === 'effetsDeclenches') return noeud;
   if (noeud.op === 'rollTable') {
     const entries = noeud.entries.map((r) => ({ ...r, ops: r.ops.map((o) => (o.op === 'grantTrait' ? { ...o, durationRounds: 1 } : o)) }));
-    return { op: 'effetsDeclenches', jusquADissipation: true, effects: [{ trigger: 'onRoundStart', on: 'soi', flow: ops('target', { ...noeud, entries }) }] };
+    return { op: 'effetsDeclenches', sansEcheance: true, effects: [{ trigger: 'onRoundStart', on: 'soi', flow: ops('target', { ...noeud, entries }) }] };
   }
   return Object.fromEntries(Object.entries(noeud).map(([k, v]) => [k, tirerAChaqueRound(v)]));
 }

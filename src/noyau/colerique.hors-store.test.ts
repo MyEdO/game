@@ -24,7 +24,6 @@ import { castOvercastSurplus } from '../engine/magic';
 import { cransDOption } from '../engine/overcast';
 import { findSpellById } from '../data/index';
 import { resolveFormula } from '../engine/ops';
-import { desDuTest } from '../engine/dice.testkit';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { ciblePsy } from '../engine/psych/ciblage';
 import type { Combatant } from '../engine/types';
@@ -44,7 +43,7 @@ function reussirLIncantation(banc: Banc, dr: number): void {
   const lanceur = actorIn(banc.getState(), pc.casterId)!;
   const sort = findSpellById(pc.spellId)!;
   banc.setState({ pendingCast: { ...pc, result, ...surincantationDuMoteur(banc.getState(), pc, lanceur, sort, result, undefined) } });
-  const cran = Math.max(0, ...cransDOption(sort, castOvercastSurplus(result, undefined)));
+  const cran = Math.max(0, ...cransDOption(sort, castOvercastSurplus(sort, result, undefined, lanceur)));
   if (!aiDriven(banc.getState(), lanceur)) banc.getState().jetRegler('incantation', 'surincantationOption', cran);
   expect(banc.getState().pendingCast!.overcast?.option ?? 0, 'le plus haut palier que le surplus paie').toBe(cran);
   banc.getState().jetValider('incantation');
@@ -67,7 +66,7 @@ function reussirEtJouer(banc: Banc, dr: number, gestes: Gestes = {}): CascadeSte
 }
 
 const genres = (vues: CascadeStep[]) => vues.map((v) => v.kind);
-const bfm = (lanceur: Combatant) => resolveFormula({ bonusOf: 'force-mentale' }, lanceur, desDuTest);
+const bfm = (lanceur: Combatant) => resolveFormula({ bonusOf: 'force-mentale' }, lanceur);
 /** Les Traits accordés par Colérique, et l'échéance de leur effet porteur. */
 const accordes = (c: Combatant) => ({
   traits: (c.psychTraits ?? []).flatMap((p) => (p.src?.id === SOURCE.id ? [{ ...p, src: { kind: p.src.kind, id: p.src.id } }] : [])),

@@ -26,6 +26,7 @@ import { armuresSousLesRegles, itemFromTrappingById, recomputeLoadout, tableDEss
 import type { Possession } from '../engine/possession';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { garanti } from '../lib/garanti';
+import { validerLeLotDeDes } from './cargaison.testkit';
 
 const CAT = catalogueDuBanc();
 const ADE3 = catalogueDuBanc({ 'armures-ade3': true });
@@ -269,6 +270,7 @@ describe('ce qui naît pour son porteur', () => {
     const [a, ...autres] = g.s().party;
     g.banc.setState({ party: [withBourseMoney(a, { gold: 500, silver: 0, brass: 0 }, idsDeTest), ...autres] });
     g.s().ouvrirLeMarchand('armurier');
+    validerLeLotDeDes(g.s);
     const { id } = garanti(g.s().merchant!.stock.find((l) => l.qty > 0 && tableDEssayage(objet(l.id), CAT)), 'armurier', 'armure en vente');
     g.s().fenetreChoisir('marchand', 'ajouterAuPanier', id);
     g.s().fenetreChoisir('marchand', 'payer', true);

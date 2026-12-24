@@ -65,6 +65,15 @@ describe('Capricieux — delta de DR sur le Test de Sociabilité résolu (MSRC 1
     expect(pt.sl).toBe(-1); // 1 − 2, appliqué tel quel
   });
 
+  it('réussite forcée au dé 59, table à 1 : le plancher se vérifie après la table, DR 1 (LDB 17 l.68)', () => {
+    seedBattleRng(7);
+    openCharme(true);
+    banc.getState().jetForcerLaReussite('test');
+    banc.getState().jetImposerLeResultat('test', 59);
+    const { success, sl } = banc.getState().pendingTest!;
+    expect([success, sl]).toEqual([true, 1]);
+  });
+
   it('jet RATÉ + table à 10 → DR +2, l’échec est INCHANGÉ (aucune réussite créée)', () => {
     seedBattleRng(36); // d10 = 10, puis d100 = 95 → DR −3 raté
     openCharme(true);

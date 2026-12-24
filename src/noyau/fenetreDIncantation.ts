@@ -21,6 +21,7 @@ import {
   optionsDeSurincantationEnAttente,
   optionsDuSortEnAttente,
   sortARegler,
+  formesEnAttente,
 } from './reglagesDIncantation';
 import { acteursEnJeu, actorIn } from './monde/combatants';
 import { aiDriven, influencesLocally } from './netOwnership';
@@ -52,7 +53,6 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { SpellData } from '../data';
-import { conjureFormOptions } from '../engine/conjuredWeapons';
 import { evaluateTest, cibleBrute } from '../engine/tests';
 import {
   castAfterCrit,
@@ -64,6 +64,7 @@ import {
   issueDuJetDIncantation,
   sortInfligeDesDegats,
   type CritChoice,
+  type FormeDeZdE,
   type SpellLike,
   castOvercastSurplus,
 } from '../engine/magic';
@@ -71,11 +72,12 @@ import type { TestDesigne } from '../engine/skills';
 import type { Combatant } from '../engine/types';
 import {
   cransDOption,
-  drRestantsDeSurincantation,
   missileOvercastDamageBonus,
   overcastSourceOf,
   overcastStepCost,
+  SANS_SURINCANTATION,
   type OvercastAxis,
+  drRestantsDeSurincantation,
 } from '../engine/overcast';
 import { echelleDe, estContinue } from '../geometry/grid';
 import { t } from '../i18n';
@@ -125,9 +127,9 @@ export interface FenetreDIncantation {
   /** Le NI effectif : figé au jet, sinon celui que le jet opposera (`castingNumberOf`) ; `null` pour une Prière. */
   ni: number | null;
   surSoi: boolean;
-  /** Le gabarit de la Zone d'Effet en cases, après la Surincantation : un disque de `cote` cases de côté, ou une ligne
-   *  de `largeur` cases sur `longueur` ; et s'il reste à poser. LDB 47 l.15, l.28 ; LRCC 23 l.191, l.381 */
-  zone: { forme: { kind: 'disque'; cote: number } | { kind: 'ligne'; largeur: number; longueur: number }; aPoser: boolean } | null;
+  /** Le gabarit de la Zone d'Effet en cases, après la Surincantation : un disque de `cote` cases de côté, une ligne
+   *  de `largeur` cases sur `longueur`, ou un mur de `longueur` cases ; et s'il reste à poser. LDB 47 l.15, l.28 ; LRCC 23 l.191, l.381 */
+  zone: { forme: { kind: 'disque'; cote: number } | Exclude<FormeDeZdE, { kind: 'disque' }>; aPoser: boolean } | null;
   jete: boolean;
   /** Le Test du lanceur ; `null` quand le Sort part sans Test. ADE II 04 l.459, l.465 */
   ligne: LigneDIncantation | null;
@@ -175,13 +177,10 @@ export function refusDuChoixCritique(s: EtatDIncantation, choix: CritChoice): Ra
   return choix === 'critique' && sort && !sortInfligeDesDegats(sort) ? { motif: 'sortSansDegats' } : null;
 }
 
-/** Ce qui refuse la forme d'arme invoquée `arme` (id de l'arme) : le réglage fermé, ou une forme que le lanceur
- *  n'a pas. LDB 47 */
-export function refusDeLaForme(s: EtatDIncantation, arme: IdDeFormeConjuree): RaisonDuRefus | null {
-  const ferme = refusDuReglage(s, 'formeConjuree');
-  if (ferme) return ferme;
-  const lanceur = s.pendingCast && actorIn(s, s.pendingCast.casterId);
-  return lanceur && conjureFormOptions(lanceur, catalogueDu(s)).some((f) => f.weapon === arme) ? null : { motif: 'formeNonOfferte' };
+/** Ce qui refuse la forme `forme` (id de l'arme ou de la créature) : le réglage fermé, ou une forme que le sort n'offre pas
+ *  au lanceur. LDB 47 l.321 ; LDB 48 l.23 */
+export function refusDeLaForme(s: EtatDIncantation, forme: IdDeFormeConjuree): RaisonDuRefus | null {
+  return refusDuReglage(s, 'formeConjuree') ?? (formesEnAttente(s).some((f) => f.id === forme) ? null : { motif: 'formeNonOfferte' });
 }
 
 /** Refus du choix de cibles dans la phase ou hors des options déclarées par le sort. */
@@ -212,10 +211,10 @@ function etatDeLaSurincantation(s: EtatDIncantation, cat: Catalogue, pc: Pending
   const lanceur = pc && actorIn(s, pc.casterId);
   const sort = pc && effectiveSpellOf(pc, lanceur ?? undefined, cat);
   if (!pc?.result || !sort || !lanceur) return null;
-  const budget = castOvercastBudget(sort, pc.result, pc.critChoice, cat);
-  const surplus = castOvercastSurplus(pc.result, pc.critChoice, cat);
+  const budget = castOvercastBudget(sort, pc.result, pc.critChoice, lanceur, cat);
+  const surplus = castOvercastSurplus(sort, pc.result, pc.critChoice, lanceur, cat);
   const coutDuPas = overcastStepCost(overcastSourceOf(sort), cat);
-  const oc = pc.overcast ?? { range: 0, zone: 0, duration: 0, targets: 0, damage: 0, option: 0 };
+  const oc = pc.overcast ?? SANS_SURINCANTATION;
   const groupes = optionsDeSurincantationEnAttente(s);
   const drRestants = drRestantsDeSurincantation(overcastSourceOf(sort), surplus, oc, optionsPrises(groupes, pc.optionsDeSurincantation), cat);
   return { groupes, pc, resultat: pc.result, sort, lanceur, budget, surplus, coutDuPas, oc, drRestants, axes: castOvercastAxes(pc, sort, cat) };
@@ -314,7 +313,7 @@ function surincantationEnVue(s: EtatDIncantation, cat: Catalogue): Surincantatio
           candidats: overcastTargetCandidates(s.scene, pool, lanceur, pc.targetId, sort, oc.range, undefined, cat).map((c) => c.id),
         }
       : null,
-    bonusDeDegats: missileOvercastDamageBonus(source, oc.damage, cat),
+    bonusDeDegats: missileOvercastDamageBonus(source, oc.damage, cat) ?? 0,
     jetsSurLeTableau: !seMontre(s, 'jetsDeTable')
       ? null
       : {
@@ -373,7 +372,7 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
   const jet = res ? { roll: res.roll, target: res.target, sl: res.sl, success: evaluateTest(res.roll, cibleBrute(res)).success } : null;
   const apercu = castInfo(sort).sansTest ? null : previewCast(s, pc, lanceur, cible, sort, jet, cat);
   const auLancement = choixDuLancement(sortARegler(pc, cat)?.effects);
-  const formes = conjureFormOptions(lanceur, cat);
+  const formes = formesEnAttente(s);
   const optionsDeCibles = choixDeCiblesEnAttente(s);
   const valeurDeCibles = choixDeCiblesRetenu(optionsDeCibles, pc.choixDeCibles)?.id ?? null;
   const refusDesCibles = refusDuReglage(s, 'choixDeCibles');
@@ -415,13 +414,13 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
           valeur: cap.id, libelle: cap.label, refus: refusDuReglage(s, 'directionDePoussee'),
         })))
       : null,
-    // LDB 47
+    // LDB 47 l.321 ; LDB 48 l.23
     forme: montre('formeConjuree')
-      ? choix('formeConjuree', pc.conjureForm?.weapon ?? formes[0]?.weapon ?? null, formes.map((f) => ({
-          valeur: f.weapon,
-          libelle: t('incantation.forme', {
-            arme: entreeDe('trappings', f.weapon, cat)?.label ?? f.weapon,
-            groupe: dataLabel(entreeDe('weaponGroups', f.group, cat)?.label, f.group),
+      ? choix('formeConjuree', pc.formeChoisie ?? formes[0]?.id ?? null, formes.map((f) => ({
+          valeur: f.id,
+          libelle: f.de === 'creatures' ? dataLabel(entreeDe('creatures', f.id, cat)?.label, f.id) : t('incantation.forme', {
+            arme: entreeDe('trappings', f.id, cat)?.label ?? f.id,
+            groupe: dataLabel(entreeDe('weaponGroups', f.groupe, cat)?.label, f.groupe),
           }),
           refus: refusDeForme,
         })))
@@ -482,7 +481,7 @@ function issueDeLIncantation(s: EtatDIncantation, sort: SpellLike): IssueDuLance
   if (annule) return null;
   const jet = issueDuJetDIncantation(sort, res);
   switch (jet.id) {
-    case 'lance': return pc.missile && res.issue ? { id: 'touche', coup: coupDuProjectile({ ...res, issue: res.issue }) } : { id: incantationCritique(res, sort) ? 'lanceCritique' : 'lance' };
+    case 'lance': return pc.missile && res.issue ? { id: 'touche', coup: coupDuProjectile({ ...res, issue: res.issue }) } : { id: incantationCritique(res, sort, s.catalogue) ? 'lanceCritique' : 'lance' };
     case 'nonMaitrisee': return jet;
     case 'sousLeNi': return res.isFumble ? { id: 'maladresse' } : { id: 'tropFaible', dr: jet.dr, ni: jet.ni };
     case 'echec': return res.isFumble ? { id: 'maladresse' } : { id: 'echec' };

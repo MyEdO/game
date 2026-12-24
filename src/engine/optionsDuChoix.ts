@@ -9,16 +9,12 @@ import { specLabel } from '../data/schemas/catalogue/libelles';
 import { garanti } from '../lib/garanti';
 import { armeAEnchanter } from './ops';
 import type { SourceDOptions } from '../data/schemas/grammaire/mecanique';
-import type { TraitPose } from '../data/schemas/grammaire/reference';
 import { avecLArgument, type OptionDeChoix } from './flowCore';
 import { weaponFromItem } from './items';
-import { liveMorphRef } from './polymorph';
-import { cleDuTrait, facultatifsOfferts } from './statEntry';
-import { traitLisible } from './traits/dispatch';
 import type { Combatant } from './types';
 
-/** Une entrée proposée ; `trait` : le Trait posé qu'elle octroie. */
-interface Entree { id: string; label: string; trait?: TraitPose }
+/** Une entrée proposée. */
+interface Entree { id: string; label: string }
 
 /** Les ids des Défauts de l'arme que `cible` enchanterait. LDB 48 l.134 */
 function defautsPortes(cible: Combatant | undefined, cat: Catalogue): ReadonlySet<string> {
@@ -36,16 +32,10 @@ function entreesDe(source: SourceDOptions, cible: Combatant | undefined, cat: Ca
       const portes = defautsPortes(cible, cat);
       return collectionDuCatalogue('qualities', cat).filter((q) => q.polarite === 'defaut' && q.subType === source.subType && portes.has(q.id));
     }
-    case 'creatures': return collectionDuCatalogue('creatures', cat).filter((c) => c.descRef?.book === source.book && c.descRef.ch === source.ch);
     case 'competences': return collectionDuCatalogue('skills', cat).filter((s) => s.acces === 'base' || cible?.skills?.some((k) => k.id === s.id));
     case 'specialisations': {
       const talent = garanti(entreeDe('talents', source.talent.id, cat), source.talent.id, 'Talent à spécialisations');
       return poolDeSpecs(talent, cat).map((id) => ({ id, label: specLabel('talents', talent.id, id, cat) }));
-    }
-    case 'traitsFacultatifs': {
-      const forme = cible && liveMorphRef(cible);
-      const optionals = forme === undefined ? [] : garanti(entreeDe('creatures', forme, cat), forme, 'forme prise').optionals;
-      return facultatifsOfferts(optionals, cible?.traits ?? []).map((trait) => ({ id: garanti(cleDuTrait(trait), trait.id, 'clé du Trait facultatif'), label: traitLisible(trait, undefined, cat), trait: structuredClone(trait) })); // #2097
     }
     case 'vents': return collectionDuCatalogue('domains', cat).filter((d) => d.wind && d.arcane);
   }
@@ -56,8 +46,8 @@ export function deployerLesOptions<E>(options: readonly OptionDeChoix<E>[], cibl
   return options.flatMap((o) => {
     if (!o.parmi) return [o];
     const { parmi, ...reste } = o;
-    return entreesDe(parmi, cible, cat).map(({ id, label, trait }) => ({
-      ...reste, id: `${o.id}/${id}`, label: t('opt.parmi', { option: o.label, entree: label }), ...(o.flow ? { flow: avecLArgument(o.flow, { arg: id, trait }) } : {}),
+    return entreesDe(parmi, cible, cat).map(({ id, label }) => ({
+      ...reste, id: `${o.id}/${id}`, label: t('opt.parmi', { option: o.label, entree: label }), ...(o.flow ? { flow: avecLArgument(o.flow, { arg: id }) } : {}),
     }));
   });
 }

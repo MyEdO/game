@@ -1,23 +1,23 @@
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { applyOps, skillDRBonus, skillDRBonusLines, incomingAttackLines, attackHasKeyword, incomingDamageNullified } from './ops';
+import { applyOps, skillDRBonusLines, incomingAttackLines, attackHasKeyword, incomingDamageNullified } from './ops';
 import { settleHealedCriticals } from './trauma';
 import { idsDeTest } from './idsDeTest.testkit';
-import { deFixe } from './dice.testkit';
 import { itemFromTrappingById } from './items';
 import { garanti } from '../lib/garanti';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { bonus, effectiveChar } from './characteristics';
 import type { Combatant } from './types';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { CONIFERES, FORET, LIVRE_DES_MILIEUX, PRAIRIE } from './milieuxDeTest.testkit';
-import { desDuTest } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { skillDRBonus } from './drDuPorteur.testkit';
 
 const source = { book: 'livre-de-base', page: 339 } as const;
 const enForet = (bonus: number | { bonusOf: 'agilite' }) => ({ op: 'skillDRBonus' as const, skill: { id: 'discretion' }, milieux: [FORET], bonus });
 const cat = catalogueDeTest({
+  'reglesOptionnelles.json': REGLES_DES_FLUX,
   ...LIVRE_DES_MILIEUX,
   'traits.json': [
     { id: 'des-bois', type: 'traits', label: 'Des bois', source, passive: [enForet({ bonusOf: 'agilite' })] },
@@ -84,7 +84,7 @@ describe('skillDRBonusLines — une ligne par porteur, à son nom, que somme ski
     expect(skillDRBonus(c, { id: skill })).toBe(l.reduce((s, x) => s + x.dr, 0));
     return l.map((x) => [x.label, x.dr, x.famille, x.ref]);
   };
-  const ctx = { auteurId: null, idNeuf: idsDeTest, rng: deFixe(1) };
+  const ctx = { auteurId: null, idNeuf: idsDeTest };
 
   it('Trait', () => {
     expect(lignes(mk({ traits: [{ id: 'furtif' }] }), 'discretion')).toEqual([['Furtif', 4, 'jet', { category: 'traits', id: 'furtif' }]]);
@@ -162,7 +162,7 @@ describe('skillDRBonus — bonus borné à un terrain (LDB 85 l.29 ; DSLF 125 l.
 
   it('se lit de même sur un objet, une aura et un effet actif', () => {
     const effet = mk();
-    applyOps(effet, [enForet(3)], { auteurId: null, idNeuf: idsDeTest, catalogue: cat, rng: desDuTest });
+    applyOps(effet, [enForet(3)], { auteurId: null, idNeuf: idsDeTest, catalogue: cat });
     const porteurs = [avec(objet('outil')), mk({ passifsProjetes: [{ op: enForet(1) }] as never }), effet];
     expect(porteurs.map((c) => [dr(c, [CONIFERES]), dr(c, [PRAIRIE])])).toEqual([[2, 0], [1, 0], [3, 0]]);
   });

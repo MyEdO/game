@@ -2,8 +2,8 @@
  * Migration #6196 — le nœud de Flow `choix` porte une liste d'options nommées par id (`options`) au lieu de deux
  * branches (`oui`, `non`).
  *
- * GESTE : `{ kind: 'choix', oui, non?, coutEnAvantage?, prix? }` devient `{ kind: 'choix', options: [{ id, label,
- * coutEnAvantage?, prix?, flow? }] }`, le coût et le prix passant sur l'option qu'ils achètent. Une branche absente ou
+ * GESTE : `{ kind: 'choix', oui, non?, coutEnAvantage? | cout?, alternative?, prix? }` devient `{ kind: 'choix', options: [{ id,
+ * label, cout?, prix?, flow? }] }`, le coût (`{ en, points }`, en Avantage quand l'entrée écrit `coutEnAvantage`) et le prix passant sur l'option qu'ils achètent. Une branche absente ou
  * vide n'écrit pas de `flow`. Une décision sans nom propre devient les options `oui` et `non` ; une alternative écrite
  * en « sinon », chaînée ou non, devient une seule liste, nommée par `NOMMES`.
  *
@@ -104,6 +104,9 @@ const NOMMES = {
   'Payer la rançon': { invite: 'Comment récupérer l’équipage enlevé ?', options: [['rancon', 'Payer la rançon'], ['discretion', 'Les libérer en douce'], ['non', 'Renoncer']] },
   'Verser le pot-de-vin': { invite: 'Comment passer le contrôle ?', options: [['potDeVin', 'Verser le pot-de-vin'], ['droits', 'Payer les droits de douane'], ['non', 'Laisser saisir la cargaison']] },
   'Payer les extorqueurs ?': { invite: 'Comment répondre aux extorqueurs ?', options: [['payer', 'Les payer'], ['notable', 'Laisser un notable de la colonie couvrir le paiement'], ['non', 'Refuser']] },
+  'Ralentir le sang : chaque État Hémorragique retiré devient un État Exténué (sinon : le retirer seulement)': {
+    invite: 'Que faire de chaque État Hémorragique ?', options: [['ralentir', 'Ralentir le sang : il devient un État Exténué'], ['retirer', 'Le retirer seulement']],
+  },
   'Acquitter la Faveur (3 Activités) ?': acquitter('3 Activités'),
   'Acquitter la Faveur (2 Activités) ?': acquitter('2 Activités'),
   'Acquitter la Faveur (1 Activité) ?': acquitter('1 Activité'),
@@ -112,12 +115,13 @@ const OUI_NON = [['oui', 'Oui'], ['non', 'Non']];
 
 const vide = (f) => f === undefined || (f.kind === 'sequence' && f.etapes.length === 0);
 const estChoix = (f) => f?.kind === 'choix' && 'oui' in f;
-const gratuit = (n) => n.coutEnAvantage === undefined && n.prix === undefined;
+const coutDe = (n) => n.cout ?? (n.coutEnAvantage === undefined ? undefined : { en: 'avantage', points: n.coutEnAvantage });
+const gratuit = (n) => coutDe(n) === undefined && n.prix === undefined;
 const alternative = ({ invite, oui }) => estChoix(oui) && /sinon le réduire/.test(oui.invite) && !invite.includes('sinon');
 
 /** Les branches d'un `choix`, sa chaîne de refus dépliée : chacune porte le coût et le prix qui l'achètent. */
 const branches = (n) => [
-  ...(gratuit(n) && alternative(n) ? branches(n.oui) : [{ coutEnAvantage: n.coutEnAvantage, prix: n.prix, flow: n.oui }]),
+  ...(gratuit(n) && alternative(n) ? branches(n.oui) : [{ cout: coutDe(n), prix: n.prix, flow: n.oui }]),
   ...(estChoix(n.non) ? branches(n.non) : [{ flow: n.non }]),
 ];
 
@@ -126,7 +130,7 @@ function choixEnOptions(noeud, compte = { gestes: 0, arrets: [] }) {
   if (Array.isArray(noeud)) return noeud.map((v) => choixEnOptions(v, compte));
   if (!noeud || typeof noeud !== 'object') return noeud;
   if (!estChoix(noeud)) return Object.fromEntries(Object.entries(noeud).map(([k, v]) => [k, choixEnOptions(v, compte)]));
-  const { oui: _oui, non: _non, coutEnAvantage: _cout, prix: _prix, ...tete } = noeud;
+  const { oui: _oui, non: _non, coutEnAvantage: _avantage, cout: _cout, alternative: _due, prix: _prix, ...tete } = noeud;
   const nomme = NOMMES[noeud.invite];
   const suite = branches(noeud);
   const noms = nomme?.options ?? OUI_NON;
@@ -135,9 +139,9 @@ function choixEnOptions(noeud, compte = { gestes: 0, arrets: [] }) {
   return {
     ...tete,
     ...(nomme ? { invite: nomme.invite } : {}),
-    options: suite.map(({ coutEnAvantage, prix, flow }, i) => ({
+    options: suite.map(({ cout, prix, flow }, i) => ({
       id: noms[i]?.[0], label: noms[i]?.[1],
-      ...(coutEnAvantage === undefined ? {} : { coutEnAvantage }),
+      ...(cout === undefined ? {} : { cout }),
       ...(prix === undefined ? {} : { prix }),
       ...(vide(flow) ? {} : { flow: choixEnOptions(flow, compte) }),
     })),

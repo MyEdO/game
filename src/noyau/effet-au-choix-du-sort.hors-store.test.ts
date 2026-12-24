@@ -23,7 +23,7 @@ const sort: Sort = {
   desc: 'Sort de test.', source: SOURCE,
   effects: { kind: 'choix', invite: INVITE, options: [{ id: 'oui', label: 'Oui', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'sonne' }, value: 1 }] } } }, { id: 'non', label: 'Non', flow: {
       kind: 'effet',
-      effet: { type: 'ops', on: 'caster', ops: [{ op: 'summon', creature: { id: idDeFixture('creature', INVOQUE) }, count: 0, countPerSL: { every: 1, amount: 1 }, allyOfCaster: false }] },
+      effet: { type: 'ops', on: 'caster', ops: [{ op: 'summon', creature: { id: idDeFixture('creature', INVOQUE) }, count: 0, countPerSL: { every: 1, amount: 1 }, camp: 'adverse' }] },
     } }] },
 };
 

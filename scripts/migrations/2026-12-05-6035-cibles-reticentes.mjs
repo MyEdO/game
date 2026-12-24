@@ -1,5 +1,5 @@
 /**
- * Migration #6035 — la résistance réservée aux cibles réticentes (récalcitrantes, non volontaires) de six Sorts
+ * Migration #6035 — la résistance réservée aux cibles réticentes (récalcitrantes, non volontaires) de cinq Sorts
  * (`src/data/spells.json`) passe du narratif « arbitrage MJ » à la donnée : la garde `relation { who: 'target', is:
  * 'adversaire' }` (Condition `relation`, `src/engine/flowCore.ts`), posée sur l'opposition de lancement
  * (`opposed.garde`, `src/data/schemas/defs/spells.ts`) ou sur un nœud `si` des `effects`.
@@ -13,7 +13,6 @@
  *   `rage-meurtriere-hcvm`     LRCC 23 l.129     Test de Calme pour toute cible        `si` adversaire : le Test, sinon Frénésie
  *   `chair-de-pierre`          VDM 06 l.296      narratif « résolue par le MJ »        `opposed` FM gardé
  *   `charme-changeant`         VDM 08 l.283      `opposed` FM pour toute cible         `opposed` FM gardé
- *   `transformation-de-kadon`  VDM 11 l.467      narratif                              `opposed` FM gardé
  *   `ailes-grises`             VDM 08 l.257      `choix` posé au lanceur               `si` adversaire : Esquive, sinon téléport
  *   `pont-des-ombres`          VDM 08 l.496      téléport de toute cible               téléport des seules non adversaires
  *
@@ -37,12 +36,6 @@ const OPPOSITION_GARDEE = { characteristic: 'force-mentale', garde: ADVERSAIRE }
 
 const teleportAiles = [{ op: 'teleport', meters: 100, perSL: { every: 2, formule: 100, de: 'option' } }];
 const charmeDe = (mod) => opsSur('target', [{ op: 'charMod', characteristic: 'sociabilite', mod, durationHours: { bonusOf: 'force-mentale' } }]);
-
-/** Les bêtes citées, par id, selon le lanceur. VDM 11 l.461-462 */
-const BETES_D_AMBRE = { demigriffon: 'Demigriffon', dragon: 'Dragon', hyppogriffe: 'Hippogriffe', 'grand-aigle': 'Grand aigle', griffon: 'Griffon' };
-const BETES_DU_CHAOS = { manticore: 'Manticore', hydre: 'Hydre', jabberslythe: 'Jabberslythe', vouivre: 'Vouivre' };
-const formeParmi = (betes) => ({ kind: 'choix', invite: 'En quelle bête monstrueuse ?', options: Object.entries(betes)
-  .map(([id, label]) => ({ id, label, flow: opsSur('target', [{ op: 'polymorph', creature: { id }, entiere: true }]) })) });
 
 /** Champs que la migration réécrit, par Sort : la forme d'APRÈS. Tout autre champ reste tel quel. */
 const APRES = {
@@ -83,16 +76,6 @@ const APRES = {
       ],
     }] },
   },
-  'transformation-de-kadon': {
-    maison: `${RETICENT} Type de la bête déterminé par le MJ : le lanceur choisit parmi celles que le livre cite pour lui, homme-bête, sorcier dissident et Chaos d’un côté, tout autre lanceur de l’autre.`,
-    opposed: OPPOSITION_GARDEE,
-    effects: { kind: 'sequence', etapes: [{
-      kind: 'si', condition: { kind: 'any', of: ['homme-bete', 'sorciers-dissidents', 'chaos'].map((id) => ({ kind: 'has', who: 'caster', what: 'group', ref: { id } })) },
-      alors: formeParmi(BETES_DU_CHAOS), sinon: formeParmi(BETES_D_AMBRE),
-    }, opsSur('target', [
-      { op: 'castPenalty', skill: { id: 'langue' }, blocked: true },
-    ])] },
-  },
   'ailes-grises': {
     maison: RETICENT,
     effects: { kind: 'sequence', etapes: [
@@ -122,7 +105,6 @@ const AVANT = {
   'rage-meurtriere-hcvm': (s) => s.effects?.etapes?.[0]?.kind === 'test' && s.effects.etapes.length === 1,
   'chair-de-pierre': (s) => !s.opposed && /résolue par le MJ/.test(JSON.stringify(s.effects)),
   'charme-changeant': (s) => isDeepStrictEqual(s.opposed, { kind: 'resist', characteristic: 'force-mentale' }) && /arbitrage MJ/.test(JSON.stringify(s.effects)),
-  'transformation-de-kadon': (s) => !s.opposed && /arbitrage MJ/.test(JSON.stringify(s.effects)),
   'ailes-grises': (s) => s.effects?.etapes?.[0]?.kind === 'choix',
   'pont-des-ombres': (s) => s.effects?.etapes?.[0]?.kind === 'effet' && /arbitrage MJ/.test(JSON.stringify(s.effects)),
 };

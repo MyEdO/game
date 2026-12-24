@@ -19,10 +19,10 @@ const gainsDepuis = (o: PartieAuGroupe, avant: Map<string, number>) => new Map([
 
 /** Les effectifs des deux bandes : quatre au groupe, trois en face. */
 const EFFECTIFS = [4, 3] as const;
-/** Les graines où chaque test cherche son cas, chacune jouée une fois pour toute la suite, mesurées de 1 à 60 : 1, la première
- *  victoire, tous vivants, où nul du groupe ne met le chef adverse hors de combat ; 3, la première où un Homme de main l'y met ;
- *  2, la première bataille perdue. */
-const GRAINES = [1, 2, 3];
+/** Les graines où chaque test cherche son cas, chacune jouée une fois pour toute la suite, mesurées de 1 à 21 : 1, la première
+ *  victoire, tous vivants, où nul du groupe ne met le chef adverse hors de combat ; 4, la première bataille perdue ; 7, la
+ *  première où un Homme de main l'y met. */
+const GRAINES = [1, 4, 7];
 
 /** La bataille de la graine `graine` entre deux bandes de `EFFECTIFS`, `avantLeSolde` joué sur son groupe, puis son
  *  solde : l'issue, le groupe et les auteurs de la mise hors de combat du chef adverse, la bande adverse, les gains

@@ -58,6 +58,7 @@ function opsAtteintes(f: Flow, cc: ConditionCtx, issues: 'reussite' | 'toutes', 
     case 'test': return !joue(f.test) ? [] : de(issues === 'reussite' ? [f.reussite] : [f.reussite, f.echec]);
     case 'choix': return de(f.options.map((o) => o.flow));
     case 'repartition': return de([f.effets]);
+    case 'pourChaque': return null;
   }
 }
 
@@ -87,12 +88,12 @@ export function sourceDeLUsage(item: ItemInstance, vise: UsageVise | undefined, 
 }
 
 /** Clé (`cleDeDose`), période de la Dose de l'usage `vise` de `item` et jour de jeu qui la date, lus de sa fiche
- *  courante (`usageDeLObjet`) ; `null` sans Dose. */
+ *  courante (`usageDeLObjet`) ; `null` sans Dose à période. */
 export function doseDe(s: EtatDeConsommation, item: ItemInstance, vise: UsageVise | undefined): { cle: string; periode: PeriodeDeDose; jour: number } | null {
   const cat = catalogueDu(s);
   const periode = usageDeLObjet(item, objetDuNarratif(s.campaignNarratif, cat), cat, vise)?.usage.dose;
   const objet = objetDeLUsage(item, vise, cat);
-  return periode && objet ? { cle: cleDeDose(objet, objet.preparation), periode, jour: dayIndex(s.gameTime) } : null;
+  return periode && periode !== 'comptee' && objet ? { cle: cleDeDose(objet, objet.preparation), periode, jour: dayIndex(s.gameTime) } : null;
 }
 
 /** Refus d'utiliser un objet, geste du groupe engagé, par `hero` hors des héros en jeu (`acteursEnJeu`) : hors de la

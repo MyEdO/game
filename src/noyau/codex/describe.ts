@@ -25,18 +25,18 @@ import { refLabel, testSkillLabel } from '../../data/schemas/catalogue/libelles'
 import { statName } from '../../engine/statEntry';
 import { enteteDEffetDeclenche } from './triggerLabels';
 import { t } from '../../i18n';
-import { libelleDElan } from '../../engine/elan';
 import {
   humanizeFlow,
   humanizeFlowSentence,
   humanizeOp,
   humanizeCondition,
   dureeDeLaFeuille,
-  coutAvantageTexte,
   optionsDites,
   repartitionDite,
   formuleSignee,
   humanizeFormula,
+  libelleDuCout,
+  precisionsDuJet,
 } from './humanize';
 
 /** Octrois de carrière (`grantCareerSkill`/`grantCareerTalent`) — affichés à part (cross-réf cliquable),
@@ -71,20 +71,20 @@ function flowSummary(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue): st
       return f.sinon ? `${base}${t('codex.tech.sinon', { sinon: flowSummary(f.sinon, etats, cat) })}` : base;
     }
     case 'test': {
-      const sujet = testSkillLabel(f.test, cat) ?? '';
+      const sujet = `${testSkillLabel(f.test, cat) ?? ''}${precisionsDuJet(f.test)}`;
       const oppose = f.test.opposed ? t('codex.tech.oppose', { attaquant: f.test.opposed.attackerLabel ?? f.test.opposed.attacker }) : '';
       return t(f.test.interlocuteur ? 'codex.tech.jetDeLInterlocuteur' : f.test.chacun ? `codex.tech.jetChacun.${f.test.chacun}` as const : 'codex.tech.jet', { oppose, sujet, ok: flowSummary(f.reussite, etats, cat), ko: flowSummary(f.echec, etats, cat) });
     }
     case 'choix': {
       return t('codex.tech.choix', { invite: f.invite, options: optionsDites(f.options).map((o) => {
-        const cout = coutAvantageTexte(o.coutEnAvantage);
         return t('codex.tech.choix.option', {
-          label: o.label, cout: cout ? t('codex.tech.choix.cout', { cout: libelleDElan('cout', { cout }, cat) }) : '',
+          label: o.label, cout: o.cout ? t('codex.tech.choix.cout', { cout: libelleDuCout(o.cout, 'cout', cat) }) : '',
           effet: o.flow ? flowSummary(o.flow, etats, cat) : t('codex.flow.rien'),
         });
       }).join(' / ') });
     }
     case 'repartition': return t('codex.tech.repartition', { ...repartitionDite(f, etats, cat), effet: f.effets ? flowSummary(f.effets, etats, cat) : t('codex.flow.repartition.effetsDuSort') });
+    case 'pourChaque': return t(f.aPortee ? 'codex.tech.pourChaque.aPortee' : 'codex.tech.pourChaque', { faire: flowSummary(f.faire, etats, cat) });
   }
 }
 
@@ -152,6 +152,7 @@ function flowOpRows(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue): Cod
       });
     }
     case 'repartition': return f.effets ? flowOpRows(f.effets, etats, cat) : [];
+    case 'pourChaque': return flowOpRows(f.faire, etats, cat);
   }
 }
 
