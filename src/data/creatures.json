@@ -114039,5 +114039,653 @@
         "note": "TOS 15 l.387"
       }
     }
+  },
+  {
+    "id": "elfe-noir",
+    "type": "creatures",
+    "label": "Elfe noir",
+    "title": null,
+    "folder": "Peuples de Naggaroth",
+    "trappings": [],
+    "spells": [],
+    "talents": [],
+    "skills": [],
+    "optionals": [
+      {
+        "id": "armure",
+        "value": 3
+      },
+      {
+        "id": "frenesie"
+      },
+      {
+        "id": "a-distance",
+        "value": 9,
+        "range": 60
+      },
+      {
+        "id": "lanceur-de-sorts",
+        "arg": "un au choix"
+      },
+      {
+        "id": "furtif"
+      }
+    ],
+    "appearance": {
+      "species": "elfe-noir"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "elfe",
+      "elfe-noir"
+    ],
+    "char": {
+      "M": 5,
+      "capacite-de-combat": 40,
+      "capacite-de-tir": 40,
+      "force": 30,
+      "endurance": 30,
+      "initiative": 50,
+      "agilite": 40,
+      "dexterite": 40,
+      "intelligence": 40,
+      "force-mentale": 40,
+      "sociabilite": 30,
+      "B": 13
+    },
+    "traits": [
+      {
+        "id": "haine",
+        "arg": "haut-elfe"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "arme",
+        "value": 7,
+        "shape": {
+          "id": "epee"
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+      }
+    ],
+    "source": {
+      "book": "corsairs-of-captain-flariel",
+      "page": 6,
+      "note": "CCF 05 l.7-15"
+    },
+    "descRef": {
+      "book": "corsairs-of-captain-flariel",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dark-elves",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "e1e708c7b3c0fea6"
+        }
+      ]
+    },
+    "milieux": [
+      "mer",
+      "regions-cotieres"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Leurs corsaires pillent les mers et les côtes (CCF 05 l.5 ; MDG 02 l.292-302)."
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "temple-of-spite",
+          "page": 44,
+          "note": "TOS 14 l.7-27"
+        },
+        "descRef": {
+          "book": "temple-of-spite",
+          "ch": "14",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "profiles",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "aab40000eacbc065"
+            }
+          ]
+        },
+        "optionals": [
+          {
+            "id": "a-distance",
+            "value": 8,
+            "range": 45,
+            "arg": "arbalete-a-repetition",
+            "maison": "Le profil imprime Recharge 6 (TOS 14 l.17) ; l’arme garde la Recharge 9 de sa table (TOS 19 l.30), que les trois autres profils impriment."
+          },
+          {
+            "id": "frenesie"
+          },
+          {
+            "id": "furtif"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "elfe-noir-de-haute-naissance",
+    "type": "creatures",
+    "label": "Elfe noir de haute naissance",
+    "title": null,
+    "folder": "Peuples de Naggaroth",
+    "trappings": [],
+    "spells": [],
+    "talents": [],
+    "skills": [],
+    "optionals": [
+      {
+        "id": "a-distance",
+        "value": 8,
+        "range": 45,
+        "arg": "arbalete-a-repetition"
+      },
+      {
+        "id": "champion"
+      },
+      {
+        "id": "corruption-mentale"
+      },
+      {
+        "id": "protection",
+        "value": 9
+      }
+    ],
+    "appearance": {
+      "species": "elfe-noir"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "elfe",
+      "elfe-noir"
+    ],
+    "char": {
+      "M": 5,
+      "capacite-de-combat": 45,
+      "capacite-de-tir": 40,
+      "force": 30,
+      "endurance": 30,
+      "initiative": 50,
+      "agilite": 40,
+      "dexterite": 40,
+      "intelligence": 40,
+      "force-mentale": 40,
+      "sociabilite": 45,
+      "B": 13
+    },
+    "traits": [
+      {
+        "id": "haine",
+        "arg": "haut-elfe"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "arme",
+        "value": 7,
+        "shape": {
+          "id": "epee"
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+      }
+    ],
+    "source": {
+      "book": "temple-of-spite",
+      "page": 44,
+      "note": "TOS 14 l.31-51"
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "14",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dark-elf",
+          "secOcc": 1,
+          "b0": 9,
+          "b1": 9,
+          "sum": "ec01cdafd42f3bca"
+        }
+      ]
+    },
+    "milieux": [
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Les Elfes noirs vivent dans les cités et les terres glacées de Naggaroth (TOS 05 ; TOS 14 l.77) ; le livre ne place pas ce profil."
+    }
+  },
+  {
+    "id": "elfe-noir-des-cites",
+    "type": "creatures",
+    "label": "Elfe noir des cités",
+    "title": null,
+    "folder": "Peuples de Naggaroth",
+    "trappings": [],
+    "spells": [],
+    "talents": [],
+    "skills": [],
+    "optionals": [
+      {
+        "id": "a-distance",
+        "value": 6,
+        "range": 10,
+        "arg": "arbalete-de-poing-a-repetition"
+      },
+      {
+        "id": "champion"
+      },
+      {
+        "id": "frenesie"
+      }
+    ],
+    "appearance": {
+      "species": "elfe-noir"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "elfe",
+      "elfe-noir"
+    ],
+    "char": {
+      "M": 5,
+      "capacite-de-combat": 40,
+      "capacite-de-tir": 40,
+      "force": 30,
+      "endurance": 30,
+      "initiative": 50,
+      "agilite": 40,
+      "dexterite": 45,
+      "intelligence": 45,
+      "force-mentale": 40,
+      "sociabilite": 30,
+      "B": 13
+    },
+    "traits": [
+      {
+        "id": "haine",
+        "arg": "haut-elfe"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "arme",
+        "value": 7,
+        "shape": {
+          "id": "epee"
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+      }
+    ],
+    "source": {
+      "book": "temple-of-spite",
+      "page": 44,
+      "note": "TOS 14 l.55-75"
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "14",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dark-elf-highborn",
+          "secOcc": 1,
+          "b0": 9,
+          "b1": 9,
+          "sum": "1f6af3f9713e3674"
+        }
+      ]
+    },
+    "milieux": [
+      "ville"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Les Elfes noirs vivent dans les cités et les terres glacées de Naggaroth (TOS 05 ; TOS 14 l.77) ; le livre ne place pas ce profil."
+    }
+  },
+  {
+    "id": "elfe-noir-des-terres-sauvages",
+    "type": "creatures",
+    "label": "Elfe noir des terres sauvages",
+    "title": null,
+    "folder": "Peuples de Naggaroth",
+    "trappings": [],
+    "spells": [],
+    "talents": [
+      {
+        "id": "bon-marcheur",
+        "spec": "regions-boisees"
+      }
+    ],
+    "skills": [],
+    "optionals": [
+      {
+        "id": "a-distance",
+        "value": 8,
+        "range": 45,
+        "arg": "arbalete-a-repetition"
+      },
+      {
+        "id": "champion"
+      },
+      {
+        "id": "frenesie"
+      },
+      {
+        "id": "venin",
+        "arg": "intermediaire"
+      }
+    ],
+    "appearance": {
+      "species": "elfe-noir"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "elfe",
+      "elfe-noir"
+    ],
+    "char": {
+      "M": 5,
+      "capacite-de-combat": 40,
+      "capacite-de-tir": 45,
+      "force": 30,
+      "endurance": 30,
+      "initiative": 50,
+      "agilite": 40,
+      "dexterite": 40,
+      "intelligence": 45,
+      "force-mentale": 40,
+      "sociabilite": 30,
+      "B": 13
+    },
+    "traits": [
+      {
+        "id": "belliqueux"
+      },
+      {
+        "id": "haine",
+        "arg": "haut-elfe"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "arme",
+        "value": 7,
+        "shape": {
+          "id": "epee"
+        },
+        "matiere": "metal",
+        "maison": "Arme manufacturée : lame, pointe ou tête de métal (LDB 48 l.134 ; LRCC 23 l.245), #6026."
+      }
+    ],
+    "source": {
+      "book": "temple-of-spite",
+      "page": 44,
+      "note": "TOS 14 l.79-103"
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "14",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dark-elf-city-lowborn",
+          "secOcc": 1,
+          "b0": 9,
+          "b1": 9,
+          "sum": "e653a43a82fd1361"
+        }
+      ]
+    },
+    "milieux": [
+      "toundra",
+      "foret-de-coniferes",
+      "montagne"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Les Elfes noirs vivent dans les cités et les terres glacées de Naggaroth (TOS 05 ; TOS 14 l.77) ; le livre ne place pas ce profil."
+    },
+    "maison": "La Foulée (Bois) du profil (TOS 14 l.99) est le Talent Bon marcheur (Régions boisées), dont elle imprime l’effet."
+  },
+  {
+    "id": "oint-druchii",
+    "type": "creatures",
+    "label": "Oint druchii",
+    "title": null,
+    "folder": "Peuples de Naggaroth",
+    "trappings": [],
+    "spells": [],
+    "talents": [],
+    "skills": [],
+    "optionals": [
+      {
+        "id": "regeneration"
+      },
+      {
+        "id": "lanceur-de-sorts",
+        "arg": "slaanesh"
+      }
+    ],
+    "appearance": {
+      "species": "elfe-noir"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "elfe",
+      "elfe-noir",
+      "slaanesh"
+    ],
+    "char": {
+      "M": 5,
+      "capacite-de-combat": 85,
+      "capacite-de-tir": 75,
+      "force": 55,
+      "endurance": 45,
+      "initiative": 90,
+      "agilite": 90,
+      "dexterite": 90,
+      "intelligence": 55,
+      "force-mentale": 65,
+      "sociabilite": 65,
+      "B": 19
+    },
+    "traits": [
+      {
+        "id": "animosite",
+        "arg": "khaine"
+      },
+      {
+        "id": "animosite",
+        "arg": "khorne"
+      },
+      {
+        "id": "champion"
+      },
+      {
+        "id": "corruption",
+        "arg": "mineure"
+      },
+      {
+        "id": "perturbant"
+      },
+      {
+        "id": "peur"
+      },
+      {
+        "id": "haine",
+        "arg": "haut-elfe"
+      },
+      {
+        "id": "marque-de-slaanesh"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "protection",
+        "value": 8
+      },
+      {
+        "id": "arme",
+        "value": 9,
+        "arg": "epee"
+      }
+    ],
+    "source": {
+      "book": "temple-of-spite",
+      "page": 51,
+      "note": "TOS 16 l.15-59"
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "druchii-anointed",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "011e19fe1bb89029"
+        }
+      ]
+    },
+    "milieux": [
+      "toundra",
+      "montagne"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "temple-of-spite",
+        "page": 50,
+        "note": "TOS 16 l.9-11"
+      }
+    },
+    "maison": "Le Bonus d’Endurance imprimé, 3 (TOS 16 l.27), contredit l’Endurance 45 de la table : 4."
+  },
+  {
+    "id": "sorcier-des-flammes-funestes",
+    "type": "creatures",
+    "label": "Sorcier des Flammes funestes",
+    "title": null,
+    "folder": "Peuples de Naggaroth",
+    "trappings": [],
+    "spells": [],
+    "talents": [],
+    "skills": [
+      {
+        "id": "chevaucher",
+        "spec": "cheval",
+        "value": 55
+      }
+    ],
+    "optionals": [],
+    "appearance": {
+      "species": "elfe-noir"
+    },
+    "followsCharacterRules": true,
+    "grantGroups": [
+      "elfe",
+      "elfe-noir"
+    ],
+    "char": {
+      "M": 5,
+      "capacite-de-combat": 40,
+      "capacite-de-tir": 40,
+      "force": 40,
+      "endurance": 30,
+      "initiative": 50,
+      "agilite": 40,
+      "dexterite": 40,
+      "intelligence": 40,
+      "force-mentale": 40,
+      "sociabilite": 10,
+      "B": 14
+    },
+    "traits": [
+      {
+        "id": "effraye",
+        "arg": "slaanesh"
+      },
+      {
+        "id": "lanceur-de-sorts",
+        "arg": "un au choix"
+      },
+      {
+        "id": "haine",
+        "arg": "haut-elfe"
+      },
+      {
+        "id": "vision-nocturne"
+      },
+      {
+        "id": "proie-du-prince-noir"
+      },
+      {
+        "id": "venin",
+        "arg": "intermediaire"
+      },
+      {
+        "id": "protection",
+        "value": 8
+      },
+      {
+        "id": "arme",
+        "value": 8,
+        "arg": "epee"
+      }
+    ],
+    "source": {
+      "book": "temple-of-spite",
+      "page": 52,
+      "note": "TOS 17 l.11-39"
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "17",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "doomfire-warlocks",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "a610ea0dc354b452"
+        }
+      ]
+    },
+    "milieux": [
+      "village",
+      "toundra"
+    ],
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "temple-of-spite",
+        "page": 52,
+        "note": "TOS 17 l.9"
+      }
+    },
+    "maison": "« Coven Sorcerer » (TOS 17 l.29) : le Trait Lanceur de Sorts et Chevaucher (Cheval) à l’Agilité 40 + 15 ; ses pouvoirs entiers viennent du gabarit Sorcière elfe noire ou Sorcière suprême."
   }
 ]

@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { makeRNG } from './dice';
 import { desEnSuite } from './dice.testkit';
 import { generateName } from './names';
-import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, documentDeRaceDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
 import type { RNG } from './dice';
@@ -74,6 +74,26 @@ describe('generateName — banques de noms', () => {
     [100, 100, 'Zoryogg'],
   ] as const)('Ogre traditionnel : les faces %i et %i donnent %s', (racine, terminaison, attendu) => {
     expect(tirer('ogre', 'F', desEnSuite([racine - 1, terminaison - 1]))).toBe(attendu);
+  });
+
+  // TOS 41 l.9-28
+  it.each([
+    ['la composante médiane posée', [0, 1, 2, 3, 4], 'AbeC Rudevent'],
+    ['aucune composante médiane', [0, 3, 2, 3, 4], 'AC Rudevent'],
+  ] as const)('prénom à trois composantes et nom composé : %s', (_, faces, attendu) => {
+    const race = { ...documentDeRaceDeTest('race-composee', { book: 'livre-de-test' }), firstNamePrefixes: ['A', 'B'], firstNameMiddles: ['a', 'be'], firstNameSuffixes: ['a', 'b', 'C'],
+      lastNamePrefixes: ['Un', 'Deux', 'Trois', 'Rude'], lastNameEndings: ['a', 'b', 'c', 'd', 'vent'] };
+    expect(generateName('race-composee', 'F', desEnSuite(faces), catalogueDeTest({ 'races.json': [race] as never }))).toBe(attendu);
+  });
+
+  it('l’Elfe noir compose son prénom et son nom de guerre (TOS 41 l.9-28)', () => {
+    const elfe = banque('elfe-noir');
+    for (let s = 1; s <= 25; s++) {
+      const [prenom, guerre, ...reste] = tirer('elfe-noir', 'F', makeRNG(s))!.split(' ');
+      expect(reste).toEqual([]);
+      expect([elfe.firstNamePrefixes!.some((p) => prenom.startsWith(p)), elfe.firstNameSuffixes!.some((x) => prenom.endsWith(x)),
+        elfe.lastNamePrefixes!.some((p) => elfe.lastNameEndings!.some((e) => guerre === p + e))], `${prenom} ${guerre}`).toEqual([true, true, true]);
+    }
   });
 
   it('CHAQUE species de species.json résout son pool (par refChar) et produit un nom (M et F)', () => {

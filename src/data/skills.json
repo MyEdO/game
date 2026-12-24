@@ -248,6 +248,15 @@
         "id": "cornu",
         "label": "Cornu",
         "maison": "monture belliqueuse sans spécialisation de Chevaucher sourcée : arbitrage #4842 du 2026-11-23"
+      },
+      {
+        "id": "sang-froid",
+        "label": "Sang-froid",
+        "source": {
+          "book": "temple-of-spite",
+          "page": 53,
+          "note": "TOS 17 l.107"
+        }
       }
     ],
     "descRef": {
@@ -2721,6 +2730,16 @@
           "page": 80,
           "note": "DPG 21 l.11"
         }
+      },
+      {
+        "id": "khaine",
+        "label": "Khaine",
+        "source": {
+          "book": "temple-of-spite",
+          "page": 55,
+          "note": "TOS 17 l.319"
+        },
+        "pool": false
       }
     ],
     "descRef": {
@@ -2950,6 +2969,16 @@
           "page": 70,
           "note": "HEPG 31 l.27"
         }
+      },
+      {
+        "id": "autarii",
+        "label": "Autarii",
+        "source": {
+          "book": "temple-of-spite",
+          "page": 54,
+          "note": "TOS 17 l.185"
+        },
+        "pool": false
       }
     ],
     "descRef": {

@@ -45764,5 +45764,52 @@
       "note": "TOS 19 l.34, l.47"
     },
     "maison": "Le tir d’un seul trait puissant : les Dégâts +8 ou +10 de la table, le second au trait unique, qui ôte Salve."
+  },
+  {
+    "id": "anneau-de-pierre-voile",
+    "type": "trappings",
+    "label": "Anneau de pierre-voile",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "vetements-et-accessoires"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "lecture": {
+      "sansTest": true,
+      "sort": {
+        "id": "illusion"
+      }
+    },
+    "recharge": {
+      "heures": 24
+    },
+    "price": null,
+    "maison": "Le livre n’imprime ni Encombrement, ni prix, ni Disponibilité : Encombrement d’un Anneau de sort (ADE II 04 l.465), dont il suit l’usage, sans Test.",
+    "source": {
+      "book": "temple-of-spite",
+      "page": 87,
+      "note": "TOS 33 l.166"
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "33",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "armour",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "a85d6aa4cfd29225"
+        }
+      ]
+    }
   }
 ]

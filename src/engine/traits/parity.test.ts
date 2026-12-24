@@ -198,6 +198,8 @@ const DISPATCH = new Set<string>([
   'toile', 'vision-nocturne', 'vol',
   // Gabarits de Troll (TT 10 l.153, l.167, l.181, l.227) : `effects` (onHit conféré, onCombatStart/onTurnEnd) et `passive` (`jetDeTraitDivise`).
   'vomi-corrupteur', 'regeneration-pourrie', 'pas-une-butte', 'sage-des-eaux',
+  // `wardSaveLostToEngaged`, lu par `seuilsDeSauvegarde`. TOS 17 l.35
+  'proie-du-prince-noir',
   // Bestiaire non officiel, formes d'`intelligent` et `toile` : fiche `user-arbitrage-contenu-fan-sans-code-neuf`.
   'studieux-bno', 'enflammee',
   // Atouts de STRUCTURE de siège (ADE II 8) : capabilities `structResistant`/`structImpenetrable`

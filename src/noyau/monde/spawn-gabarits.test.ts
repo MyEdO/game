@@ -9,11 +9,12 @@ import { describe, it, expect } from 'vitest';
 import { spawnEnemy, statblockDeLaCreature } from './spawn';
 import { catalogueDuBanc } from '../banc.testkit';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { sceneEntitySchema } from '../../data/schemas/defs-scenes/scene';
 import { forceDuPorteur } from '../../engine/characteristics';
 import { listesDeSorts, refusDesSortsChoisis } from '../../engine/sortsDuPnj';
-import { quotasDesGabarits } from '../../engine/gabaritsDeCreature';
+import { libelleDeLOption, quotasDesGabarits } from '../../engine/gabaritsDeCreature';
 import { adresseDeCreation } from '../../engine/adresseDeCreation';
 import { tableTotale } from '../../lib/tableTotale';
 import { weaponFromTrait } from '../../engine/creatureEquip';
@@ -83,6 +84,10 @@ const GABARITS = [
   /** TT 09 l.48-50, Butcher : le Chaman (TT 03 l.457) aux bonus d'Intelligence et d'Endurance échangés, E +15, I +15, Dex +10, Int +5, FM +15 */
   { id: 'boucher-de-test', label: 'Boucher ogre', source: TT, caracteristiques: chars([0, 0, 0, 15, 15, 0, 10, 5, 15, 0].map((n) => n || undefined!)),
     competences: [g(5, { id: 'focalisation', choix: true })], retireTraits: ['armure'], seulement: ['ogre-de-test'] },
+  /** TOS 17 l.93-119, CCF 06 l.5-17 : une option qui donne un Talent, une variante qui republie Caractéristiques et options */
+  { id: 'chevalier-de-test', label: 'Chevalier', source: TT, caracteristiques: { force: 10, endurance: 10 }, talents: [{ id: 'vigilance' }],
+    options: [{ id: 'cavalier', talents: [{ id: 'acrobaties-equestres' }] }],
+    variants: [{ when: { coeur: '5e' }, source: CRB, caracteristiques: { force: 20 }, options: [{ id: 'fantassin', talents: [{ id: 'endurci' }] }] }] },
   ...GABARITS_DE_TROLL,
 ].map((e) => ({ type: 'creatureTemplates', ...e, caracteristiques: Object.fromEntries(Object.entries(e.caracteristiques).filter(([, n]) => n !== undefined && n !== 0)) }));
 
@@ -335,6 +340,23 @@ describe('gabarits de Troll (TT 10 l.95-227)', () => {
   });
 });
 
+
+describe('gabarit de créature — option à Talents et variante de cœur (TOS 17 l.93-119 ; CCF 06)', () => {
+  const chevalier = (options: string[], sous: typeof cat) => spawnEnemy({ ref: GOR.id }, 'gor-1', undefined, { gabarits: fixtures([{ id: 'chevalier-de-test', choix: { options } }]) }, sous);
+  const relever = (c: Combatant) => [c.characteristics.force, c.characteristics.endurance, c.talents.map((t) => t.talentId)];
+
+  it('le Talent de l’option naît avec elle, et seulement prise', () => {
+    expect(relever(chevalier([], cat))).toEqual([45, 50, ['vigilance']]);
+    expect(relever(chevalier(['cavalier'], cat))).toEqual([45, 50, ['vigilance', 'acrobaties-equestres']]);
+    expect(libelleDeLOption(entreeDe('creatureTemplates', 'chevalier-de-test', cat)!.options![0], cat)).toBe('Acrobaties équestres');
+  });
+
+  it('au cœur 5e, la variante republie ses Caractéristiques et ses options, et garde les Talents de l’entrée', () => {
+    const cinquieme = catalogueDeTest({ ...livre, coeur: '5e' } as never);
+    expect(relever(chevalier(['fantassin'], cinquieme))).toEqual([55, 40, ['vigilance', 'endurci']]);
+    expect(() => chevalier(['cavalier'], cinquieme)).toThrow(/cavalier/);
+  });
+});
 
 describe('gabarit du Troll du Chaos — Bénédiction des Dieux sombres (TT 10 l.153)', () => {
   const CHAOS = fixtures([{ id: 'chaos-de-test' }]);

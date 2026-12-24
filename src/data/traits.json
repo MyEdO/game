@@ -9740,5 +9740,35 @@
         "bonus": 2
       }
     ]
+  },
+  {
+    "id": "proie-du-prince-noir",
+    "type": "traits",
+    "label": "Proie du Prince Noir",
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "17",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "doomfire-warlock",
+          "secOcc": 1,
+          "b0": 10,
+          "b1": 10,
+          "sum": "1fc0019b823359f6"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 52,
+      "note": "TOS 17 l.35"
+    },
+    "capabilities": {
+      "wardSaveLostToEngaged": [
+        "marque-de-slaanesh"
+      ]
+    },
+    "maison": "Le livre ne nomme que la Protection 8+ : toute sauvegarde de Trait du porteur est perdue."
   }
 ]

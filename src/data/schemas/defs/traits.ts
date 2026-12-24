@@ -66,6 +66,8 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   wardSave: z.boolean().optional(),
   /** Le mot-clé des coups que sa sauvegarde ne peut ignorer. CRB 115 l.88 */
   wardSaveUnlessKeyword: motCleDAttaqueSchema.optional(),
+  /** Les Traits dont un porteur Engagé avec celui-ci lui ôte ses sauvegardes de Trait. TOS 17 l.35 */
+  wardSaveLostToEngaged: refs('trait', { min: 1 }).optional(),
   /** Le Type que nomme l'argument de l'instance. LDB 85 l.174 */
   damageImmunityByArg: z.boolean().optional(),
   /** Ces Types, quel que soit l'argument de l'instance. CRB 040 l.23 */
@@ -154,6 +156,7 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   undead: { label: 'Mort-vivant' },
   wardSave: { label: 'Sauvegarde de protection' },
   wardSaveUnlessKeyword: { label: 'Sauvegarde sauf contre un coup' },
+  wardSaveLostToEngaged: { label: 'Sauvegarde perdue au contact', hint: 'Tant que le porteur est Engagé avec un porteur de l’un de ces Traits, les sauvegardes de ses propres Traits ne jouent plus' },
   damageImmunityByArg: { label: 'Immunité au Type de l’argument' },
   damageImmunity: { label: 'Immunité aux Dégâts' },
   spellDomainImmunity: { label: 'Immunité aux domaines magiques' },
