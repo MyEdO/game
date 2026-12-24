@@ -3004,7 +3004,7 @@ export const TABLES = {
     choixDeBete: appliquerLeChoixDeBete,
     testDeBete: appliquerLeTestDeBete,
     choixDUnObjet: appliquerLeChoixDUnObjet,
-    bonusDeDressage: appliquerLeBonusDeDressage,
+    bonusDeDressage: (...args) => appliquerLeBonusDeDressage(...args),
     deBancaire: (get, set, step) => ({ applique: appliquerLeDeBancaire(get, set, step) }),
     interetBancaire: (get, set, step) => ({ applique: appliquerLIndiceBancaire(get, set, step) }),
     chargesDuPouvoir: (get, set, step, hero) => ({ applique: appliquerLesChargesDuPouvoir(get, set, step, hero) }),

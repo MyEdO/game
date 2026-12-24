@@ -1535,6 +1535,7 @@ export const fr = {
   'ecran.editeur.identifiant': 'Identifiant',
   'ecran.editeur.action.identifier': 'Identifier l’action « {id} »',
   'ecran.editeur.offre.identifier': 'Identifier l’offre « {id} »',
+  'ecran.editeur.siege.identifier': 'Identifier le siège « {id} »',
   'ecran.editeur.emprise.identifier': 'Identifier l’emprise « {id} »',
   'ecran.editeur.emprise.supprimer': 'Supprimer l’emprise « {id} »',
   'ecran.editeur.batiment.identifier': 'Identifier le bâtiment « {id} »',
