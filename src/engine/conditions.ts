@@ -1226,7 +1226,7 @@ export type SujetDAvantage = SujetDeLaLigneTests & Omit<EtatTestCtx, 'skill' | '
  *  ceux de tous ses Traits compris, un Avantage ne se cuisant pas au profil, et une par Talent dont une ligne « Tests »
  *  donne l'Avantage ou le dé des unités (`matchApplies`, `whenHolds` pour ses Conditions). Seul lieu qui les rend.
  *  CRB 024 l.50-54 ; CRB 115 l.62 ; CRB 021 l.5, l.680 */
-export function sourcesDAvantage(c: Combatant, sujet: SujetDAvantage, whenHolds: (cond: Condition) => boolean, cat: Catalogue): LigneDeSource[] {
+export function sourcesDAvantage(c: Combatant, sujet: SujetDAvantage, whenHolds: (cond: Condition, porteur: Combatant) => boolean, cat: Catalogue): LigneDeSource[] {
   const ctx: EtatTestCtx = { ...sujet, skill: sujet.skill?.id, characteristic: effectiveSkillCharKey(c, sujet, undefined, cat) };
   const sources: { ref: CodexTarget; sens: LigneDeSource['sens'] }[] = [
     ...passifsDuPorteur(c, cat).flatMap((m) => (m.op.op === 'testMod' && m.op.unite === 'avantage' && m.src && etatScopeApplies(m.op, ctx, cat) ? [{ ref: m.src, sens: 'avantage' as const }] : [])),

@@ -13,6 +13,7 @@ import { atelierDeBati, type AtelierDeBati, type PointDeBati } from './atelier';
 import { couvrirDePlanches } from './couverture';
 import { ornerLeFaitage } from './garnitures';
 import { girouette } from './girouette';
+import { rapiecer } from './toitRapiece';
 import { couleur, F, lotDe, type NiveauDeFacade, type Plan, W } from './lot';
 import { baieDePignon } from './menuiserie';
 import { croisements, type Toiture } from './toiture';
@@ -394,4 +395,8 @@ export function merchantHouse(emprise: Emprise, scene: Pick<Scene, 'metresPerTil
   if (maison.couverture === 'planchesARecouvrement') {
     couvrirDePlanches(atelier, emprise.id, versants, color, i, h, rise, maison.ossatureBois ? ring : []);
   } else for (const { pts, uv } of versants) face('roof', color, pts, 1, 1, 0, 0, uv);
+  if (maison.toitRapiece) {
+    atelier.rattacher(emprise.id, null, 'habillage');
+    rapiecer(atelier, versants, maison.toitRapiece, i);
+  }
 }

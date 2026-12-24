@@ -25,6 +25,9 @@ import { etablissementAjoute, etablissementNeuf, majLieu } from './worldMapEdit'
 
 type Rivalite = Extract<GameOp, { op: 'rivalite' }>;
 
+/** Chaque DR fait partir un employé du rival sur dix qu'on intimide, un sur cinq qu'on bat. Valeurs maison */
+const PART_PERDUE = { menacer: 10, frapper: 5 } as const;
+
 /** Le rival de l'Entreprise de l'établissement `ref` (`rivalDe`) ; `undefined` : aucun. PUR. */
 export const rivalDeLEntreprise = (s: Jeu & Partial<CatalogueDeLaPartie>, ref: RefDeLieu): RefDeLieu | undefined =>
   rivalDe({ ...s, cat: catalogueDu(s), villeDuLieu: (lieu) => villeDuLieu(s.worldMap, lieu) }, ref);
@@ -83,12 +86,12 @@ export function rivaliser(get: Get, set: Set, ref: RefDeLieu, { geste }: Rivalit
   const avant = gensDe(get(), de);
   const total = avant.reduce((n, x) => n + x.n, 0);
   const dr = Math.max(1, sl ?? 1);
-  const pertes = demarquer(get, set, de, { op: 'demarquer', ...(geste === 'subir' ? { auHasard: true } : { n: geste === 'menacer' ? Math.max(dr, Math.ceil((total * dr) / 10)) : dr }) }, heroId, Number, des);
+  const pertes = demarquer(get, set, de, { op: 'demarquer', ...(geste === 'subir' ? { auHasard: true } : { n: geste === 'debaucher' ? dr : Math.max(dr, Math.ceil((total * dr) / PART_PERDUE[geste])) }) }, heroId, Number, des);
   if (!Array.isArray(pertes)) return pertes;
   const lignes = gensDe(get(), de).flatMap(({ id, n }) => {
     const partis = garanti(avant.find((x) => x.id === id), id, 'poste de la sorte').n - n;
     if (partis <= 0) return [];
-    const engages = geste === 'menacer' ? 0
+    const engages = geste === 'menacer' || geste === 'frapper' ? 0
       : geste === 'debaucher' ? partis
         : Math.min(partis, (gensDus(get(), rival).gens.get(id) ?? 0) - garanti(gensDe(get(), rival).find((x) => x.id === id), id, 'poste de la sorte').n);
     if (engages > 0) marquer(get, set, vers, { marque: id, compte: engages }, Number, undefined);

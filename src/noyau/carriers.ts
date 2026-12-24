@@ -52,7 +52,7 @@ import type { GameOp } from '../engine/ops';
 import { campOf } from '../engine/relations';
 import type { EntreeDuJournal, SourceDuFait, RaisonDuRefus } from '../engine/journal';
 import { navireVise } from './navireOps';
-import { effectifNominal, nombreDInscrits } from './shipCrew';
+import { effectifNominal, shipboardSouls } from './shipCrew';
 
 /** Tranche d'état lue pour dresser les porteurs — évite de dépendre du store entier (testable à plat). */
 export type CarrierStateSlice = Pick<Jeu, 'party' | 'vessel' | 'possessions' | 'compagnies' | 'detenus' | 'compagnieDuGroupe'>;
@@ -93,13 +93,14 @@ export function nomDuNavire(vessel: { label?: string; vehicleId: string }, cat: 
 }
 
 /** Ce qui embarque sur le navire de campagne `vessel`, en Enc : `occupants`, les héros à bord, les bêtes et serviteurs
- *  qui les suivent et les inscrits aux registres du bord, chacun à sa Taille ; `portee`, ce que portent ces bêtes et
+ *  qui les suivent, les inscrits aux registres du bord et la troupe du groupe (`shipboardSouls`), chacun à sa Taille ; `portee`, ce que portent ces bêtes et
  *  serviteurs, et les véhicules et engins qui les suivent. MDG 12 l.21-35, l.77 */
-function aBordDuNavire(s: Pick<CarrierStateSlice, 'party' | 'possessions'>, vessel: NonNullable<CarrierStateSlice['vessel']>, cat: Catalogue): { occupants: number; portee: number } {
+function aBordDuNavire(s: Pick<CarrierStateSlice, 'party' | 'possessions' | 'compagnies' | 'compagnieDuGroupe'>, vessel: NonNullable<CarrierStateSlice['vessel']>, cat: Catalogue): { occupants: number; portee: number } {
   const aBord = s.party.filter(heroInParty);
   const proprietaires = new Set(aBord.map((h) => h.id));
   const enc = sizeShipboardEnc(cat);
-  let occupants = aBord.reduce((somme, h) => somme + enc[effectiveSize(h.size)], nombreDInscrits(vessel) * enc.moyenne);
+  const { crew, troupe } = shipboardSouls({ ...s, vessel });
+  let occupants = aBord.reduce((somme, h) => somme + enc[effectiveSize(h.size)], (crew + troupe) * enc.moyenne);
   let portee = 0;
   for (const p of s.possessions) {
     if (p.destroyed || p.location.kind !== 'avec-son-proprietaire' || !proprietaires.has(p.ownerId)) continue;
@@ -129,13 +130,13 @@ export function effectifDuGroupeABord(s: Pick<CarrierStateSlice, 'party' | 'poss
 
 /** Les espaces d'Équipage qu'occupent les occupants du navire de campagne `vessel` (`aBordDuNavire`), un par Enc de
  *  Taille Moyenne, l'espace entamé compté entier. MDG 12 l.21-35 */
-export function espacesDEquipageOccupes(s: Pick<CarrierStateSlice, 'party' | 'possessions'>, vessel: NonNullable<CarrierStateSlice['vessel']>, cat: Catalogue): number {
+export function espacesDEquipageOccupes(s: Pick<CarrierStateSlice, 'party' | 'possessions' | 'compagnies' | 'compagnieDuGroupe'>, vessel: NonNullable<CarrierStateSlice['vessel']>, cat: Catalogue): number {
   return Math.ceil(aBordDuNavire(s, vessel, cat).occupants / sizeShipboardEnc(cat).moyenne);
 }
 
 /** L'Enc hors cale du navire de campagne `vessel` : le surnombre de ses occupants (`aBordDuNavire`) au-delà de sa
  *  Caractéristique Équipage, plus ce qu'ils portent. MDG 12 l.21-35, l.77 */
-function chargeHorsCale(s: Pick<CarrierStateSlice, 'party' | 'possessions'>, vessel: NonNullable<CarrierStateSlice['vessel']>, cat: Catalogue): number {
+function chargeHorsCale(s: Pick<CarrierStateSlice, 'party' | 'possessions' | 'compagnies' | 'compagnieDuGroupe'>, vessel: NonNullable<CarrierStateSlice['vessel']>, cat: Catalogue): number {
   const { occupants, portee } = aBordDuNavire(s, vessel, cat);
   return Math.max(0, occupants - effectifNominal(vessel, cat) * sizeShipboardEnc(cat).moyenne) + portee;
 }

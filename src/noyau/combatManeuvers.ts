@@ -88,7 +88,6 @@ import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 
 /** Op d'attaque gratuite (Frénésie/talent) — narrowing partagé. */
 import {
-  distanceDeCombat,
   distanceDeContact,
   footprintN,
   footprintTiles,
@@ -105,7 +104,7 @@ import { tileKey, type Pt } from './monde/path';
 import { distanceEntre, porteeEnCases } from '../engine/grid';
 import { combatantsWithinRadius, smokeOf } from './monde/combatGeometry';
 import { alliesAuContactParmi } from './combat/surnombre';
-import { cibleDegagee, makeLosMemo, smokeZone } from './monde/lineOfSight';
+import { cibleDegagee, distanceDeCombat, makeLosMemo, smokeZone } from './monde/lineOfSight';
 import { clampZoneTiles, discTiles, entreeDeZone, type BattleZone } from './monde/zones';
 import { conditionLockCtx } from '../engine/actorView';
 import { reagirSansFenetre } from './testSansFenetre';
