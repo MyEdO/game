@@ -656,7 +656,7 @@ const NOMMES = [
   'legere|forte',
   'machicoulis|hourd',
   // `batimentSchema` (#7260) : la matière d'une cloison, et le battant d'une porte au départ.
-  'mortar|worn|stone|lime|lambris',
+  'mortar|worn|stone|platre|lambris',
   'ferme|ouvert',
   // `tourelleDeToitSchema.coiffe` : la forme de la coiffe d'une tourelle de toit.
   'poivriere|coupole|cheminee',

@@ -124,8 +124,8 @@ describe('le dedans des façades', () => {
     expect(aire('mortar', 'mortar')).toBeGreaterThan(aire('stone', 'mortar'));
     for (const lot of ['worn', 'oak', 'ash']) expect(aire('mortar', lot), lot).toBeGreaterThan(aire('stone', lot));
     expect(aire('stone', 'stone')).toBeGreaterThan(aire('mortar', 'stone'));
-    for (const lisse of ['lime', 'lambris'] as const) expect(aire(lisse, 'lime'), lisse).toBeGreaterThan(aire('mortar', 'lime'));
-    expect(aire('lambris', 'oak')).toBeGreaterThan(aire('lime', 'oak'));
+    for (const lisse of ['platre', 'lambris'] as const) expect(aire(lisse, 'platre'), lisse).toBeGreaterThan(aire('mortar', 'platre'));
+    expect(aire('lambris', 'oak')).toBeGreaterThan(aire('platre', 'oak'));
   });
 });
 
