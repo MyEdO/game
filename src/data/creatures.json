@@ -2036,7 +2036,7 @@
         "page": 317,
         "note": "LDB 79 l.11"
       },
-      "maison": "Les espaces sauvages du Vorbergland, plaines et collines (LDB 52 l.26) ; la montagne d’après les hautes vallées (ZI 05 l.267)."
+      "maison": "Les espaces sauvages du Vorbergland, plaines et collines (LDB 52 l.26) ; la montagne d’après les hautes vallées (ZI 05 l.262)."
     },
     "harvest": {
       "rarity": "rare",
@@ -3001,7 +3001,7 @@
       "marais"
     ],
     "provenanceDesMilieux": {
-      "maison": "Le LDB ne place pas l’hydre ; les hydres errent dans les marais de l’Empire (ZI 05 l.229)."
+      "maison": "Le LDB ne place pas l’hydre ; les hydres errent dans les marais de l’Empire (ZI 05 l.226)."
     },
     "harvest": {
       "rarity": "rare",
@@ -7455,7 +7455,30 @@
       }
     ],
     "spells": [],
-    "desc": "Au sein de certains ordres de chevalerie, des chevaliers du cercle intérieur sont assez courageux pour monter des demigriffons au combat. Ils doivent prouver qu'ils sont dignes de cette monture en s'aventurant dans la forêt et en capturant eux-mêmes l'une de ces bêtes terrifiantes. Même s'il est dressé, un demigriffon reste un animal capricieux et féroce. À la bataille, il frappe rapidement avec ses serres et son bec tandis que son cavalier porte des coups d'estoc à l'ennemi avec une hallebarde de cavalerie.\n\nLe demigriffon décrit dans le Livre de Base est un jeune spécimen : celui-ci a passé un certain temps à servir de monture et a connu les réalités de la guerre.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-chevaliers-demigriffons",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "acquerir-un-demigriffon",
+          "finSecOcc": 1,
+          "b1": 3,
+          "sum": "a7013ca95975387e"
+        },
+        {
+          "kind": "blocs",
+          "sec": "la-monture-demigriffon",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "e17f77280d83f21b"
+        }
+      ]
+    },
     "dompteurSeul": true,
     "specialisationDeDressage": "demigriffon",
     "source": {
@@ -7546,7 +7569,36 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les grands cerfs sont des créatures imposantes. Ils peuvent mesurer plus de trois mètres de long et près de deux mètres au garrot et peser plus de quatre cents kilos. Chacun arbore une paire de bois gigantesques dont le nombre de ramifications peut aller de six à quatorze, en fonction de l'individu. Chaque paire est unique, mais toutes sont immanquablement magnifiques, et assez acérées pour perforer une armure.\n\nLes gens de Talabheim professent que les grands cerfs ont été désignés par Taal pour garder la Grande Forêt, et qu'ils lui servent d'yeux dans toutes les autres forêts du Vieux Monde. Tout le monde s'accorde à croire que les grands cerfs attaquent sans la moindre pitié quiconque ose souiller les régions boisées, ce qui en fait des ennemis jurés des hommes-bêtes.\n\nLames de Taal : lorsqu'un grand cerf se bat avec ses bois, ceux-ci ont les Atouts Empaleuse et Perforante.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "01",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "grand-cerf",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "d9b20650d580a395"
+        },
+        {
+          "kind": "blocs",
+          "sec": "grand-cerf",
+          "secOcc": 2,
+          "b0": 4,
+          "b1": 4,
+          "sum": "ad6f1bb811c391cb"
+        },
+        {
+          "kind": "blocs",
+          "sec": "l-ombre-du-fleuve",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 7,
+          "sum": "07d84b75dcd660f4"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 10
@@ -7569,7 +7621,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 10,
-        "note": "ZI 01 l.40"
+        "note": "ZI 01 l.38"
       }
     }
   },
@@ -7655,7 +7707,28 @@
     ],
     "trappings": [],
     "spells": [],
-    "desc": "Les grands cerfs sont bien plus que de simples animaux. Ce sont des créatures transcendantes, les enfants de Kurnous, seigneur des lieux sauvages. Les grands cerfs sont des êtres magiques, la manifestation suprême de l'âme d'une forêt. Leur souffle est celui d'un chant lointain qui s'élève telle la vapeur ; d'innombrables fleurs bourgeonnent sous leurs pas. Partout où ils vont, tous les autres animaux s'inclinent devant eux en signe de révérence.\n\nOn dit que les grands cerfs sont totalement immunisés contre les effets des poisons naturels. C'est sans doute à cause de leur rivalité de longue date avec les ophidiens.\n\nLames de Kurnous : lorsque l'Ombre du fleuve se bat avec ses bois, ceux-ci ont les Atouts Empaleuse, Perforante et Rapide.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "01",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "grand-cerf",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "d9b20650d580a395"
+        },
+        {
+          "kind": "blocs",
+          "sec": "l-ombre-du-fleuve",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 7,
+          "sum": "10113250d973d76b"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 10
@@ -7743,7 +7816,36 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les arachnaroks sont les titans des bois profonds, des prédateurs gigantesques. À en croire les Middenlanders, ce nom est tiré d'un conte norsque antique. Les arachnaroks sont apparemment plus grosses que des maisons, et rien, à part un barrage concentré de tirs de canons, ne pourrait les arrêter. Les récits qui vantent leur voracité sont légion. S'ils disent vrai, les arachnaroks sont tout à fait capables de dévorer des hardes entières d'hommes-bêtes, ou des créatures aussi immenses que des géants. Heureusement, elles sont aussi rares que des dragons, et bien peu affirment en avoir aperçu. Contrairement à la toile des autres araignées, celle des arachnaroks est imprégnée de leur poison.\n\nToile traître : lorsqu'un ennemi devient Empêtré dans la toile d'une arachnarok, il gagne aussi un État Empoisonné.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "01",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "araignee-et-gobelin-des-forets",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "66282dd2225c65bf"
+        },
+        {
+          "kind": "blocs",
+          "sec": "araignee-et-gobelin-des-forets",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "1b0b830de4c26e3a"
+        },
+        {
+          "kind": "blocs",
+          "sec": "arachnarok",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "244deeda95e7995b"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 12
@@ -7768,7 +7870,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 12,
-        "note": "ZI 01 l.84"
+        "note": "ZI 01 l.88"
       }
     }
   },
@@ -7865,7 +7967,36 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les araignées géantes qui tissent leur toile dans les forêts sont des prédateurs anormalement énormes, rusés et cruels. Leur corps mesure souvent près de deux mètres de long et pas moins de trois mètres de large si l'on compte leurs pattes. Elles tissent des toiles collantes et résistantes pour capturer leurs proies, qu'elles emballent dans d'épais cocons pour s'en repaître à loisir. Leurs mandibules ressemblent à des pinces, assez puissantes pour perforer l'acier, et sont enduites de toxines mortelles. De toutes les sous-espèces qui arpentent les forêts de l'Empire, aucune n'a une réputation plus épouvantable que la mangeuse d'hommes de la Drakwald, identifiable au cramoisi vif qui orne sa carapace brun sombre.\n\nLorsqu'elles font face à un adversaire particulièrement dangereux ou irritant, les araignées géantes se retirent souvent dans les arbres, d'où elles crachent leur soie collante sur leurs ennemis à l'aide de leur Capacité de Tir.\n\nRancunière : les mangeuses d'hommes de la Drakwald ont le Trait Haine (Anciens adversaires).",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "01",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "araignee-et-gobelin-des-forets",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "eddc7af6a7fc1157"
+        },
+        {
+          "kind": "blocs",
+          "sec": "mangeuse-d-hommes-de-la-drakwald-araignee-geante",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "79ffb19b35073f28"
+        },
+        {
+          "kind": "blocs",
+          "sec": "mangeuse-d-hommes-de-la-drakwald-araignee-geante",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 6,
+          "sum": "fed63daccfbd6b2b"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 13
@@ -7885,7 +8016,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 12,
-        "note": "ZI 01 l.90"
+        "note": "ZI 01 l.94"
       }
     }
   },
@@ -7955,7 +8086,28 @@
     ],
     "trappings": [],
     "spells": [],
-    "desc": "Les gobelins des forêts sont des couards traîtres et perfides. Ils sont particulièrement doués pour tendre des embuscades, et pour prendre la fuite lorsque la situation les dépasse. Ils frappent rapidement du haut de leurs redoutables montures, qui sont en général considérablement plus dangereuses qu'eux. Les gobelins des forêts sont extrêmement minces et agiles de leurs dix doigts. Ils ont la peau verte, un long nez pointu, et des dents acérées. Ils ont tendance à préférer les armes qui leur permettent de rester aussi loin de leurs ennemis que possible, comme les lances et les flèches, qu'ils trempent dans le venin de leur monture. Ils entretiennent une relation étrange et complexe avec les araignées géantes des bois profonds, qui leur servent à la fois de montures, d'animaux de compagnie, et de source de nourriture et de poison.\n\nBravoure d'emprunt : les gobelins des forêts rencontrés hors de leur tribu seront invariablement montés sur des araignées géantes. Les gobelins des forêts montés sur des araignées ignorent les effets de leur Trait Effrayé (Elfes).",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "01",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mangeuse-d-hommes-de-la-drakwald-araignee-geante",
+          "secOcc": 1,
+          "b0": 7,
+          "b1": 10,
+          "sum": "be358fbd943e7790"
+        },
+        {
+          "kind": "blocs",
+          "sec": "gobelin-des-forets",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "d15c9e6c5e73624d"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 15
@@ -8046,7 +8198,28 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les chamanes gobelins des forêts se parent de myriades d'araignées (qui les mordent régulièrement), et consomment quotidiennement des substances hallucinogènes. Leur perception du monde est donc constamment voilée. S'il est attaqué, un chamane n'aura aucun problème à se concentrer sur le combat. Dans le cas contraire, il doit effectuer un Test de Force Mentale Facile (+40) au début de chacun de ses tours. En cas d'échec, il se met à baver, le regard dans le vide : il ne peut pas se déplacer ni entreprendre la moindre Action durant son tour.\n\nBénédictions de la Déesse-araignée : Bataille, Chance, Courage, Grâce, La Chasse, Sauvagerie.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "01",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mangeuse-d-hommes-de-la-drakwald-araignee-geante",
+          "secOcc": 1,
+          "b0": 7,
+          "b1": 10,
+          "sum": "be358fbd943e7790"
+        },
+        {
+          "kind": "blocs",
+          "sec": "chamane-gobelin-des-forets",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "b96f293292ca9537"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 15
@@ -8130,7 +8303,36 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les loups géants sont des bêtes plus imposantes et plus féroces que n'importe quelle bête sauvage. Ils sont plus grands que les mieux bâtis des halflings, et chacune de leurs foulées est deux fois plus longue que celle d'un homme. Leurs yeux sont des flammes vacillantes jaunes ou vertes qui luisent au-dessus de crocs aussi longs que des couteaux de chasse. Et chacun est habité d'une faim insatiable. Ils sont rusés, bien plus que les hommes ne le pensent. Ils ont leur propre langue, et leur voix porte sur des distances incommensurables, ce qui leur permet de contourner, voire d'embusquer, ceux qui se risquent à les chasser. Ils sont assez intelligents pour créer de faux antres afin de perdre leurs ennemis, tout en camouflant leurs véritables repaires.\n\nLa meute fait la force : les loups géants qui sont en supériorité numérique par rapport à leurs ennemis gagnent un bonus de +10 à leur score de combat. Ce bonus est cumulatif avec d'autres bonus du même type.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "01",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "loup-geant",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "f5bbbcaa19600cdd"
+        },
+        {
+          "kind": "blocs",
+          "sec": "loup-geant",
+          "secOcc": 1,
+          "b0": 10,
+          "b1": 10,
+          "sum": "dabebef8e7bcf543"
+        },
+        {
+          "kind": "blocs",
+          "sec": "loup-geant",
+          "secOcc": 1,
+          "b0": 12,
+          "b1": 12,
+          "sum": "723d765a016cf297"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 16
@@ -8218,7 +8420,28 @@
     ],
     "trappings": [],
     "spells": [],
-    "desc": "Raukos est un loup géant à deux têtes, autrefois la vedette de l'arène d'un dresseur de monstres kislevite nommé Kapayev. Quand une tête dormait, l'autre veillait, alerte et agile. Il triompha de tous les monstres qu'on lui opposa, jusqu'au jour où il tua son maître endormi et disparut.\n\nUne meute à lui seul : Raukos gagne une attaque gratuite par tour. De plus, il compte comme 2 créatures : pour être en supériorité numérique à 2 contre 1, ses adversaires doivent être 4 ; si Raukos se bat contre un seul adversaire, il est en supériorité numérique à 2 contre 1.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "01",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "loup-geant",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "c3c864d5993e8684"
+        },
+        {
+          "kind": "blocs",
+          "sec": "raukos",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "d6dfff0e2e0fcca7"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 16
@@ -8318,7 +8541,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Aucune créature des forêts de l'Empire n'est aussi vorace, ni aussi infâme, que les terrifiants razorgors. S'ils ressemblent vaguement à des sangliers gigantesques à moitié dépecés, leur nature Chaotique ne fait aucun doute. Leur corps est couvert de touffes de crin sombre et dru, de protubérances osseuses, de cornes torses, de masses de muscles mal formés et bien souvent d'autres mutations disgracieuses. Des crocs irréguliers sont plantés dans leur bouche béante, et chaque razorgor possède au moins une paire de défenses capables d'éventrer un ours. Les razorgors sont incroyablement belliqueux et voraces. Ils attaquent tout ce qui bouge et se battent jusqu'à la mort de toute créature qu'ils rencontrent, qu'ils engloutissent ensuite tout entière : peau, chair, entrailles, sang et ossements. Les razorgors qui parviennent à rassasier leur feu intérieur deviendraient apparemment de plus en plus gros et robustes avec le temps.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "01",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "razorgor",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "becfac970fe3a656"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 18
@@ -8418,7 +8654,28 @@
     ],
     "trappings": [],
     "spells": [],
-    "desc": "Le plus tristement célèbre de tous les razorgors de l'Empire est le Vieux Dos-de-pus du Hochland : un monstre gigantesque à la peau pâle dont le dos suppurant est orné d'une énorme bosse de muscles biscornus et d'os dentelés. Il a dévoré des chasseurs, des caravanes, des détachements entiers de patrouilleurs routiers et même un petit contingent de chevaliers de la Reiksguard envoyés pour l'occire.\n\nLa bosse d'os : des os à la fois souples et durs comme le fer se sont propagés depuis la bosse du Vieux Dos-de-pus sur tout son corps. Ceci l'a rendu plus lent, mais aussi incroyablement coriace.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "01",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "razorgor",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "4575e85a63948a47"
+        },
+        {
+          "kind": "blocs",
+          "sec": "le-vieux-dos-de-pus",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "5ef3ead3ae89d5fe"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 19
@@ -8529,7 +8786,28 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les gueules d'effroi sont de gigantesques serpents (certains nains soutiennent que « vers » serait plus approprié) dont l'immense gueule circulaire est remplie de dents crochues recourbées vers l'intérieur. Leur corps est couvert d'écailles grises ou verdâtres, elles-mêmes enduites d'une bave gluante et nauséabonde qui leur permet de glisser dans la terre à très grande vitesse. Elles attaquent généralement leurs cibles par en dessous : elles émergent soudain du sol pour avaler toutes crues les créatures plus petites. Elles sont tout aussi capables de s'attaquer aux créatures plus grosses, auquel cas elles se taillent un chemin à travers chair et os pour les dévorer de l'intérieur. Ce sont des créatures des désolations du Chaos, et il n'en existe pas deux pareilles.\n\nBave gluante : les Blessures infligées ignorent les Points d'Armure. Pendant un nombre de Rounds égal au Bonus d'Endurance de la gueule d'effroi, les créatures touchées par cette substance doivent effectuer un Test d'Agilité Accessible (+20) chaque fois qu'elles veulent agir. En cas d'échec, elles glissent à cause de la substance et gagnent immédiatement l'État À Terre.\n\nAvaler tout cru : lorsqu'une gueule d'effroi attaque une cible à l'aide de sa mâchoire, elle peut essayer de l'avaler. Pour cela, la cible doit être d'une Taille inférieure ou égale à la sienne, et subir soit un nombre de Blessures égal au double de son propre Bonus d'Endurance en une seule attaque, soit un Dégât Critique. Une fois ces conditions remplies, la gueule d'effroi fait un Test opposé de Force contre sa cible. En cas de réussite, la cible subit immédiatement un État Empêtré, plus un supplémentaire par tranche de 2 DR. La prochaine Action de la cible ne peut être qu'un Test opposé de Force pour échapper à la gueule d'effroi. Si elle ne parvient pas à se libérer, elle subit 10 Blessures et est avalée. Une fois avalée, la victime subit un État Empêtré ainsi que 10 Blessures (qui ignorent l'Armure) au début de chaque Round.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "gueule-d-effroi",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "785761cdc9e87ff2"
+        },
+        {
+          "kind": "blocs",
+          "sec": "gueule-d-effroi",
+          "secOcc": 1,
+          "b0": 9,
+          "b1": 12,
+          "sum": "a514747a81e12a0b"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 22
@@ -8548,7 +8826,7 @@
       "monstres"
     ],
     "provenanceDesMilieux": {
-      "maison": "Né des désolations des Terres Sombres (ZI 02 l.31), qu’aucun milieu du catalogue ne décrit : jamais rencontrée au hasard."
+      "maison": "Né des désolations des Terres Sombres (ZI 02 l.39), qu’aucun milieu du catalogue ne décrit : jamais rencontrée au hasard."
     }
   },
   {
@@ -8631,7 +8909,28 @@
     ],
     "trappings": [],
     "spells": [],
-    "desc": "Dans les hauteurs des chaînes de montagnes du Vieux Monde errent des brutes hirsutes et irascibles. D'énormes bêtes à quatre pattes dont le lourd museau est surmonté d'immenses cornes : les rhinox. Leur amour du froid et leur nature belliqueuse, qui les pousse à charger sur-le-champ tout ce qui s'aventure à moins d'un jet de pierre d'eux, leur ont attiré les faveurs d'Ulric. Ce sont des créatures obstinées : elles ne dévient jamais de la trajectoire qu'elles ont choisie et attaquent tout ce qui n'a pas la même odeur qu'elles. Leur très mauvaise vue est compensée par un odorat extrêmement fin. Les ogres se servent parfois des rhinox comme de bêtes de somme.\n\nTrop buté pour mourir : les rhinox ignorent les effets du premier Dégât Critique qu'ils subissent à chaque combat.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "rhinox",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "55e4ed0d306ff3f6"
+        },
+        {
+          "kind": "blocs",
+          "sec": "rhinox",
+          "secOcc": 2,
+          "b0": 3,
+          "b1": 3,
+          "sum": "35c02bbb737e0c14"
+        }
+      ]
+    },
     "specialisationDeDressage": "rhinox",
     "source": {
       "book": "zoo-imperial",
@@ -8660,7 +8959,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 24,
-        "note": "ZI 02 l.77"
+        "note": "ZI 02 l.80"
       }
     }
   },
@@ -8725,10 +9024,31 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Particulièrement craint et maudit, le hargneux Brise-Krag aurait enfoncé la porte d'un Karak à l'aide de son crâne dur comme du « gromil ». Malgré la prime considérable que le Haut Roi des nains a mise sur son crâne quasiment impénétrable, Brise-Krag arpente toujours les hauts vallons du Bord du Monde, où il piétine tout sur son passage.\n\nPlus solide que la roche : l'Armure de Brise-Krag a l'Atout Impénétrable.\n\nTrop buté pour mourir : Brise-Krag ignore les effets du premier Dégât Critique qu'il subit à chaque combat.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "rhinox",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "410d84f69eca288f"
+        },
+        {
+          "kind": "blocs",
+          "sec": "brise-krag",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 6,
+          "sum": "4dee35bb634685fa"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
-      "page": 28
+      "page": 25
     },
     "appearance": {
       "species": "ours"
@@ -8790,10 +9110,23 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les squigs sont, en essence, des champignons ambulants dotés d'un très mauvais caractère, d'une paire d'yeux perçants et d'une mâchoire béante pleine de crocs aussi longs que des dagues. Ils seraient bien plus dangereux s'ils se montraient en plus doués de la moindre capacité de réflexion. L'apparence des squigs peut énormément varier et beaucoup semblent capables de s'adapter à leur environnement. Ceux qui hantent les cauchemars des soldats impériaux sont les squigs des cavernes, qui surgissent de grottes ténébreuses enfouies sous les Montagnes du Bord du Monde, et dont les couleurs vont de l'orange vif au rouge profond.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "squig-et-gobelin-de-la-nuit",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "c208080e43a6277b"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
-      "page": 30
+      "page": 27
     },
     "appearance": {
       "species": "squig-des-cavernes"
@@ -8813,7 +9146,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 26,
-        "note": "ZI 02 l.127"
+        "note": "ZI 02 l.129"
       }
     }
   },
@@ -8897,7 +9230,36 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les gobelins de la nuit sont sans doute les membres les plus cruels de leur espèce à l'esprit déjà bien tordu. Ce sont des conspirateurs retors dépourvus de la moindre conscience morale. Ce sont eux qui ont investi la majorité des antiques karak des nains au fil des siècles, ce pourquoi les nains les haïssent par-dessus tout. Ils chassent les squigs depuis des éons, dont ils se servent tantôt comme nourriture, tantôt comme armes vivantes. Ils revêtent des tuniques souillées et s'équipent d'armes rouillées et bardées de crochets.\n\nCertains gobelins de la nuit se servent de filets pour capturer leurs ennemis. Ceux-là ont le Trait d'attaque À distance (Filet 3) +0 (6).\n\nQuelques gobelins de la nuit chevauchent des squigs au combat, ce qui finit généralement mal. Ces chevaucheurs de squigs ont la Compétence Chevaucher (Squig) 40.\n\nAvant le combat, certains gobelins ingurgitent une boisson à base de bonnets de fou et deviennent des fanatiques gobelins de la nuit, armés d'un gigantesque boulet métalliques attaché à une chaîne. Les fanatiques gagnent +10 en Force, ont 16 Blessures et gagnent le Trait Frénésie ainsi que la Compétence Corps à corps (Deux-mains) 40.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nuee-de-squigs-des-cavernes-des-gobelins-de-la-nuit",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 6,
+          "sum": "e75183736d513b76"
+        },
+        {
+          "kind": "blocs",
+          "sec": "gobelin-de-la-nuit",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 4,
+          "sum": "f0f43c8c3b5e6c57"
+        },
+        {
+          "kind": "blocs",
+          "sec": "gobelin-de-la-nuit",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 6,
+          "sum": "fd8d150560f8d912"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 28
@@ -8913,7 +9275,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 28,
-        "note": "ZI 02 l.145"
+        "note": "ZI 02 l.147"
       }
     }
   },
@@ -9018,7 +9380,36 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "De toutes les créatures qui peuplent le Vieux Monde, aucune n'est aussi impressionnante que les dragons. Ils sont aussi l'une des plus vieilles espèces à y vivre. Aujourd'hui, il ne reste que peu de ces puissants reptiles, et le battement de leurs ailes s'est fait rare dans l'Empire. Les effets de leur célèbre souffle sont aussi variés que leur apparence, mais suffisent à écraser la plupart de leurs ennemis. Et c'est sans compter leurs griffes et leurs dents plus aiguisées qu'une épée ensorcelée, et leur peau bardée d'écailles capable d'amortir un boulet de canon. Aucun dragon n'est jamais mort de vieillesse : au contraire, ils ne deviennent que plus gros et plus rusés au fil des siècles, capables de parler de nombreuses langues et de manier la magie aussi bien qu'un Maître sorcier.\n\nLa bêtise les perdra : le Souffle soporifique ignore les Points d'Armure. Toute cible blessée par cette attaque doit effectuer un Test de Force Mentale Difficile (-20). En cas d'échec, elle gagne le Trait Stupide pendant un nombre de Rounds égal au Bonus d'Endurance du dragon.\n\nLa forêt est mon bouclier : dans une région boisée, lorsqu'il est entouré d'arbres, un dragon de la forêt ne sera jamais en infériorité numérique. De plus, ses écailles caméléonesques alternent entre l'apparence de l'écorce et celle des feuilles : toutes les attaques à distance qui le prennent pour cible subissent un malus de -20.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dragon",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "1516a56aded277ad"
+        },
+        {
+          "kind": "blocs",
+          "sec": "dragon-de-la-foret",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "2c6bd7422e17e219"
+        },
+        {
+          "kind": "blocs",
+          "sec": "dragon-de-la-foret",
+          "secOcc": 1,
+          "b0": 7,
+          "b1": 7,
+          "sum": "0703c2ff3b450c06"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 30
@@ -9154,7 +9545,28 @@
     ],
     "trappings": [],
     "spells": [],
-    "desc": "Caledair la Faux de Feu est un dragon de feu antique et monstrueux. Les nains ont des livres des rancunes entiers dédiés à ses déprédations, mais rien ne les a plus outrés que lorsque le dragon a acquis du gromril pour en recouvrir ses griffes.\n\nGriffes « volées » : les griffes de Caledair ignorent totalement les Points d'Armure.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dragon-de-la-foret",
+          "secOcc": 1,
+          "b0": 8,
+          "b1": 8,
+          "sum": "f767b275517badf6"
+        },
+        {
+          "kind": "blocs",
+          "sec": "caledair-la-faux-de-feu",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "ce6e786fe23e8fdc"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 31
@@ -9329,7 +9741,20 @@
       }
     ],
     "spells": [],
-    "desc": "À notre approche, un être à peine moins grand qu'une maison à colombages émergea du pavillon. Le géant, qui portait admirablement bien ce nom, était vêtu d'habits dépareillés marqués de plusieurs blasons et ornements différents. Son crâne était rasé et sa barbe était décorée d'une série de simples tresses. Lorsque la lumière du soleil matinal frappa son visage, il plissa les yeux, leva son énorme main en guise de protection, et eut un mouvement de recul. Dans son autre main, il tenait une chope artisanale de la taille d'un petit tonneau.\n\nLe géant était apparemment une sorte d'agent à disposition des marchands humains qui transportaient leurs denrées le long des Montagnes du Bord du Monde.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "l-abominable-halagrundsor",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 12,
+          "sum": "9e065e6fafc10ab8"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 34,
@@ -9421,7 +9846,28 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les brochets du Stir sont de très gros poissons gris verdâtre, des monstres dangereux et rusés, passés maîtres dans l'art d'échapper aux cannes à pêche, et qui peuvent vivre très, très longtemps. La taille moyenne de ces monstres est de plus de 3,50 mètres, mais certains rapports fiables notent que certaines bêtes particulièrement célèbres atteignent les 6 mètres, et que leur poids se compte en tonnes. Ils ont été trop pêchés, et sont maintenant presque éteints dans la majeure partie du grand Stir.\n\nIl a eu de la chance, c'est tout : les brochets du Stir qui ont vécu assez longtemps pour devenir énormes et pour gagner un surnom semblent protégés par Manann lui-même. Tous ces brochets du Stir ont 3 Points de Chance.\n\nQueue agile : les brochets du Stir peuvent effectuer une attaque caudale par Round sans dépenser d'Avantage.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "brochet-du-stir",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "1baf7fc7bcad19e8"
+        },
+        {
+          "kind": "blocs",
+          "sec": "brochet-du-stir",
+          "secOcc": 2,
+          "b0": 3,
+          "b1": 4,
+          "sum": "1d344655bb36ff52"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 36
@@ -9676,7 +10122,36 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les Choses du Bois mort sont d'anciens habitants des villages bordant la forêt maudite, revenus changés et corrompus après s'être aventurés trop loin sous les frondaisons. Ils ne sont pas morts-vivants : pire. Couverts de mutations et d'une rage incontrôlable, ils reviennent traquer ceux qu'ils ont connus de leur vivant.\n\nChoc des retrouvailles : la première fois qu'une personne reconnaît ce que la « chose » était, elle doit effectuer un Test de Force Mentale Complexe (-10). En cas d'échec, elle gagne un État Assommé.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bilan-de-la-premiere-expedition",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 8,
+          "sum": "30dff79c92ad482d"
+        },
+        {
+          "kind": "blocs",
+          "sec": "choses-du-bois-mort",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "bcdc2e9d80aa05c8"
+        },
+        {
+          "kind": "blocs",
+          "sec": "choses-du-bois-mort",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 6,
+          "sum": "11d08875e10cf9fa"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 37
@@ -9765,7 +10240,28 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les chefs de meute du clan Moulder sont des dompteurs skavens impitoyables, passés maîtres dans l'art de manier leur fouet pour maintenir leurs bêtes de guerre sous contrôle.\n\nMaître du fouet : les rats ogres ordinaires et briseurs d'os menés par un chef de meute ignorent les effets de leur Trait Stupide. Les rats-loups et les rats géants, eux, ignorent leur Trait Nerveux. De plus, les chefs de meute peuvent effectuer des attaques Projectiles (Entraves) au corps à corps sans risquer de toucher leurs alliés (à moins d'obtenir une Maladresse sur leur jet d'attaque).",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-premier-incident-le-griffon-et-les-hommes-rats",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 6,
+          "sum": "844d705bc7df8c7c"
+        },
+        {
+          "kind": "blocs",
+          "sec": "chef-de-meute-du-clan-moulder",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "a132717aab7f4b5f"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 41
@@ -9868,7 +10364,36 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les rats ogres briseurs d'os sont des monstres rarissimes. Ils servent souvent de montures aux skavens puissants, qui les chevauchent grâce à des howdahs construits sur mesure qui ressemblent à des trônes.\n\nJE SUIS INARRÊTABLE ! : tant qu'un skaven est monté sur un briseur d'os, il gagne le Trait Immunité Psychologique. Si un rat ogre briseur d'os meurt, quiconque le chevauchait gagne immédiatement 5 États Brisé, et tous les autres skavens dans un rayon de 10 mètres gagnent immédiatement 1 État Brisé.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-premier-incident-le-griffon-et-les-hommes-rats",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 6,
+          "sum": "844d705bc7df8c7c"
+        },
+        {
+          "kind": "blocs",
+          "sec": "rat-ogre-briseur-d-os",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "315e7da1746dac0c"
+        },
+        {
+          "kind": "blocs",
+          "sec": "rat-ogre-briseur-d-os",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "9dcf7f9d4cc23958"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 41
@@ -9981,7 +10506,28 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les rats-loups sont des bêtes de meute créées par le clan Moulder à partir de rats géants façonnés par la chair-sorcellerie skaven. Dressés pour la garde, la chasse et la guerre, ils traquent inlassablement leurs proies.\n\nRat-zoirs : les crocs acérés d'un rat loup ont l'Atout Perforante.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-premier-incident-le-griffon-et-les-hommes-rats",
+          "secOcc": 1,
+          "b0": 10,
+          "b1": 10,
+          "sum": "45830db910938dfc"
+        },
+        {
+          "kind": "blocs",
+          "sec": "rat-loup",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "1792657a8b522999"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 41
@@ -10146,10 +10692,31 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les plus grands accomplissements des arts pervers du clan Moulder sont tous des abominations uniques et innommables, des amas de chair, de griffes et de bouches multiples façonnés par la chair-sorcellerie skaven.\n\nAu nom de Sigmar, quelle est cette CHOSE ? : tout Test de Calme effectué pour résister à la Terreur ou à la Peur que provoquent ces horreurs sur mesure est Complexe (-10).",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-premier-incident-le-griffon-et-les-hommes-rats",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 6,
+          "sum": "844d705bc7df8c7c"
+        },
+        {
+          "kind": "blocs",
+          "sec": "experience-unique-du-clan-moulder",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "a30dd8e04dfcb8ff"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
-      "page": 26
+      "page": 41
     },
     "appearance": {
       "species": "rat-ogre"
@@ -10236,7 +10803,28 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les amibes, surnommées « diables gluants », sont des créatures dénuées de squelette, dont l'aspect n'évoque rien d'autre qu'une sorte de gelée hostile. Leur existence se limite à consommer toute matière organique qu'elles parviennent à recouvrir, à l'aide de longs tentacules appelés « pseudopodes ». Leur surface exsude un acide digestif puissant. Elles craignent le feu.\n\nEngloutir : une amibe peut engloutir n'importe quelle créature de sa taille ou plus petite. Une victime Engloutie souffre d'un nombre d'États Empêtré égal au Bonus de Force de l'amibe et subit au début de chaque Round des Blessures égales à ce même Bonus (ignorant Armure et Endurance), digérée par les acides.\n\nGelée de l'enfer : toute Blessure non causée par le feu, un froid extrême ou de la magie est divisée par deux. Une amibe ne peut être tuée de manière permanente que par le feu, le froid ou la magie.\n\nEssentiellement décérébrée : les amibes n'ont aucun score d'Intelligence, de Force Mentale ou de Sociabilité ; elles disposent du Trait Immunité Psychologique, mais réagissent aux flammes comme si elles possédaient le Trait Effrayé (Feu).",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "amibe",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "801bbaa43347e49d"
+        },
+        {
+          "kind": "blocs",
+          "sec": "amibe",
+          "secOcc": 2,
+          "b0": 3,
+          "b1": 5,
+          "sum": "f01d0c0595de2f8a"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 44
@@ -10379,7 +10967,36 @@
     ],
     "trappings": [],
     "spells": [],
-    "desc": "Jetsam est une très grosse amibe intelligente et capable de communiquer, employée par un gang de rançonneurs d'Altdorf comme « calèche de résolution des problèmes » : les corps encombrants — et les personnes gênantes — disparaissent entièrement après une « discussion avec Jetsam ».\n\nEngloutir : comme l'Amibe, mais Jetsam est suffisamment intelligente pour expulser une cible qu'elle ne souhaite pas dévorer.\n\nGelée de l'enfer : comme l'Amibe.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "amibe",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 4,
+          "sum": "0b35735d4bfb8d72"
+        },
+        {
+          "kind": "blocs",
+          "sec": "amibe",
+          "secOcc": 2,
+          "b0": 3,
+          "b1": 4,
+          "sum": "ab7ed09f705ebd6a"
+        },
+        {
+          "kind": "blocs",
+          "sec": "jetsam-la-gelee-intelligente",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 6,
+          "sum": "a0c2fa6ccd81a5bb"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 45
@@ -10470,7 +11087,28 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "L'amphisbaena, surnommé le « Serpent des prophètes », est un énorme serpent à deux têtes, une à chaque extrémité de son corps, et toutes deux dotées de l'un des poisons les plus mortels connus des alchimistes. Ses yeux brillent comme des lampes dans l'obscurité, attirant les créatures imprudentes vers leur trépas. Dilué, son venin permettrait de produire des visions d'un passé caché et d'un avenir inconnu.\n\nSurnombre à quatre : l'amphisbaena ne peut être Surpris et 4 adversaires sont nécessaires pour avoir la supériorité numérique sur lui. Une fois par Round de combat, l'amphisbaena peut inverser le résultat d'un Test de Combat dans lequel il est impliqué.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "amphisbaena",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "79af705c2cebc0ad"
+        },
+        {
+          "kind": "blocs",
+          "sec": "amphisbaena",
+          "secOcc": 1,
+          "b0": 8,
+          "b1": 8,
+          "sum": "4c9825a23b8e794f"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 46
@@ -10594,7 +11232,28 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les trolls des rivières arrachent en pleine nuit les voyageurs à leurs barges et les condamnent à un sort terrible. La couleur de leur peau varie du vert herbeux au bleu bilieux, mais tous empestent la végétation en décomposition, le poisson putride et la vase rance. Ils guérissent de presque n'importe quelle blessure à une rapidité stupéfiante, le feu étant la seule chose dont ils ne peuvent facilement guérir, et peuvent vomir le contenu acide de leur estomac à volonté.\n\nRempli de poisson et pire encore : un troll des rivières peut effectuer sa première attaque de Vomissement dans un combat sans dépenser d'Avantage.\n\nOdeur de pourriture : toutes les cibles vivantes situées à un nombre de mètres inférieur ou égal au Bonus d'Endurance du troll subissent une pénalité de -10 à tous les Tests (non cumulable).",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "troll-des-rivieres",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 7,
+          "sum": "582074587181375b"
+        },
+        {
+          "kind": "blocs",
+          "sec": "troll-des-rivieres",
+          "secOcc": 2,
+          "b0": 3,
+          "b1": 4,
+          "sum": "d3e2e276418a1133"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 48
@@ -10727,7 +11386,36 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les sorcières trolls des rivières sont les matriarches malfaisantes, cruelles et dotées d'une intelligence inquiétante de leur espèce. Elles émergent des profondeurs des marais pour mener leurs semblables au combat, pratiquant des arts mystiques obscurs et maudissant leurs ennemis à coups d'invectives trolls effroyables. Elles dépassent largement leurs homologues masculins en taille.\n\nVomissement abondant : elle effectue sa première attaque de Vomissement dans un combat sans dépenser d'Avantage.\n\nOdeur accablante : ceux qui sont exposés à cette puanteur pour la première fois doivent passer un Test de Force Mentale, sans quoi ils se voient infliger l'État Assommé.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "troll-des-rivieres",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 7,
+          "sum": "da5b2f5c2ce07ab5"
+        },
+        {
+          "kind": "blocs",
+          "sec": "troll-des-rivieres",
+          "secOcc": 2,
+          "b0": 4,
+          "b1": 4,
+          "sum": "d8f74b4f2e8f15fe"
+        },
+        {
+          "kind": "blocs",
+          "sec": "sorciere-troll-des-rivieres",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 4,
+          "sum": "f34227584a57fa19"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 49
@@ -10809,7 +11497,36 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les sangsues caméléons ressemblent à de simples sangsues géantes parées de couleurs étranges. Dénuées d'yeux, ce sont des buveuses de sang qui attirent leurs proies grâce à leur extraordinaire capacité à créer des hallucinations captivantes reflétant les désirs profonds de leur cible. Leur morsure est indolore. Elles chassent en groupes de trois ou plus.\n\nNuage hallucinogène : une sangsue caméléon exsude un nuage affectant les mammifères à une distance en mètres inférieure ou égale à son Bonus d'Endurance. Toute créature exposée doit réussir un Test d'Endurance Difficile (-20), sans quoi elle est en proie à une vision puissante de quelqu'un ou quelque chose qu'elle aime et a perdu, et compte comme victime de l'État Inconscient pendant trois Rounds, plus un par DR manquant.\n\nMorsure indolore : après avoir touché, une sangsue caméléon se colle à sa cible et aspire 1 Blessure en sang par Round (ignorant Armure et Endurance) jusqu'à 1d10 Blessures. La retirer par un Test opposé de Force inflige une Blessure supplémentaire et l'État Hémorragique.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sangsue-cameleon",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "a9c7ffe4f0d0bffd"
+        },
+        {
+          "kind": "blocs",
+          "sec": "sangsue-cameleon",
+          "secOcc": 2,
+          "b0": 4,
+          "b1": 5,
+          "sum": "6719b48763de9e22"
+        },
+        {
+          "kind": "blocs",
+          "sec": "sangsue-cameleon",
+          "secOcc": 2,
+          "b0": 7,
+          "b1": 8,
+          "sum": "3005272e4e47bc07"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 50
@@ -10914,7 +11631,28 @@
     ],
     "trappings": [],
     "spells": [],
-    "desc": "Le déchiqueteur de cadavres de Carroburg est un énorme prédateur limicole aux écailles changeant de couleur, doté de plusieurs regards perçants et d'une gueule cachée qui jaillit pour broyer ses proies.\n\nSept regards perçants : le déchiqueteur de cadavres ne peut pas être en infériorité numérique ni Surpris.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-dechiqueteur-de-cadavres-de-carroburg",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "47a0eac1e44f9776"
+        },
+        {
+          "kind": "blocs",
+          "sec": "le-dechiqueteur-de-cadavres",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "900fe073d23497f2"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 54
@@ -11004,7 +11742,28 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les pégases « déchus » ou « noirs » sont nés d'un programme d'élevage couronnien dévoyé visant à créer un pégase plus rapide en y mêlant une bête issue des Désolations du Chaos. Ce sont des pégases aux couleurs sombres, dotés de grandes ailes semblables à celles d'une chauve-souris et de cornes en dents de scie irrégulières. Chasseurs cruels et rusés, ils aiment tendre des embuscades dévastatrices aux ennemis imprudents ou affaiblis.\n\nAttaque impitoyable : lors du Round où un pégase noir charge, toutes ses attaques ont les Atouts Empaleuse et Perforante.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pegase-noir",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "c1cb139d1685da46"
+        },
+        {
+          "kind": "blocs",
+          "sec": "pegase-noir",
+          "secOcc": 2,
+          "b0": 3,
+          "b1": 3,
+          "sum": "446aed59b202617c"
+        }
+      ]
+    },
     "specialisationDeDressage": "pegase",
     "source": {
       "book": "zoo-imperial",
@@ -11026,7 +11785,7 @@
       "montagne"
     ],
     "provenanceDesMilieux": {
-      "maison": "L’espèce chassée outre-mer ; la rumeur de cavernes dans les montagnes (ZI 05 l.275) lue en montagne."
+      "maison": "L’espèce chassée outre-mer ; la rumeur de cavernes dans les montagnes (ZI 05 l.270) lue en montagne."
     }
   },
   {
@@ -11099,7 +11858,28 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les noctecorbes sont des rapaces déformés ressemblant davantage à des monstres qu'à des oiseaux, qui descendaient en volées rapides déchiqueter les imprudents, réduisant leurs victimes à l'état d'ossements en moins de trente secondes. Ils craignent la lumière et n'attaquent que lorsqu'aucune des lunes n'apparaît dans le ciel.\n\nMeurtre ailé : toutes les attaques de la nuée de noctecorbes ont les Atouts Empaleuse et Perforante.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "noctecorbe",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "8f62c8524bf8113d"
+        },
+        {
+          "kind": "blocs",
+          "sec": "volee-de-noctecorbes",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "068ee58f9424ca34"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 59
@@ -11124,7 +11904,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 59,
-        "note": "ZI 05 l.308"
+        "note": "ZI 05 l.299"
       }
     }
   },
@@ -11207,7 +11987,28 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Le preyton est une terreur légendaire de la Forêt d'Arden. Ses pattes avant et son corps évoquent un cerf difforme et couvert d'écailles, son arrière-train se termine par des griffes de lion, et sa tête équine arbore des ramures acérées, des yeux rouges furieux et une gueule garnie de crocs dentelés. Féroce et impitoyable, il tue pour le plaisir, laissant derrière lui des cadavres déchiquetés dont il ne se nourrit même pas.\n\nMalveillance infinie : si un preyton tue ou neutralise un adversaire vivant, il doit réussir un Test de Force Mentale ou s'arrêter pour mettre en pièces son opposant, perdant sa prochaine Action et son prochain Mouvement. Un ennemi inconscient subit automatiquement une Blessure Critique. Les témoins se voient infliger Peur 2.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "preyton",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "d1e0a0e4160edf57"
+        },
+        {
+          "kind": "blocs",
+          "sec": "preyton",
+          "secOcc": 2,
+          "b0": 3,
+          "b1": 3,
+          "sum": "f15130e0dad2500b"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 60
@@ -11231,7 +12032,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 60,
-        "note": "ZI 05 l.321"
+        "note": "ZI 05 l.322"
       }
     }
   },
@@ -11305,7 +12106,28 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les grands aigles, les plus imposants rapaces du Vieux Monde, nichent dans les hauts sommets des Montagnes Grises. Ce sont d'immenses créatures dont l'envergure dépasse fréquemment les neuf mètres, capables d'une vitesse fulgurante. Leur vue est la plus perçante que l'on puisse trouver chez des créatures mortelles, et leurs serres, aussi longues qu'un bras d'homme, perforent aisément une armure. Espèce noble, ils vouent une détestation féroce aux peaux-vertes.\n\nÉclair tombé d'un ciel clair : toutes les attaques du grand aigle ont les Atouts Rapide et Perforante.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "grand-rapace-des-montagnes-grises",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "e78780088d2918d5"
+        },
+        {
+          "kind": "blocs",
+          "sec": "grand-aigle",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "7fb58a5706cec620"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 62
@@ -11328,7 +12150,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 63,
-        "note": "ZI 05 l.354"
+        "note": "ZI 05 l.357"
       }
     }
   },
@@ -11403,11 +12225,24 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les faucons des Montagnes Grises atteignent de très grandes tailles, avec des envergures moyennes approchant les cinq ou six mètres. Les Bretonniens les tiennent en haute estime pour leur extraordinaire bravoure : ils attaquent fréquemment les hippogriffes qui osent pénétrer sur leur territoire, repoussant ces prédateurs bien plus imposants. On dit que certains elfes chevauchent les plus grands faucons au combat.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "grand-rapace-des-montagnes-grises",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "caa0623e8ec4a067"
+        }
+      ]
+    },
     "specialisationDeDressage": "faucon",
     "source": {
       "book": "zoo-imperial",
-      "page": 62
+      "page": 63
     },
     "harvest": {
       "rarity": "rare",
@@ -11427,7 +12262,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 63,
-        "note": "ZI 05 l.354"
+        "note": "ZI 05 l.357"
       }
     }
   },
@@ -11517,7 +12352,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les heomreths, que l'on appellerait sans doute « hiboux géants », résident dans les profondeurs de la Laurelorn, au sein de bosquets aux arbres anciens. Ce sont des créatures anciennes, d'une grande sagesse et aux dons mystiques, mais bien souvent insondables.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "faucon-des-montagnes-grises",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "1acc6c9cf01864e5"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 63
@@ -11540,7 +12388,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 63,
-        "note": "ZI 05 l.383"
+        "note": "ZI 05 l.387"
       }
     }
   },
@@ -11635,7 +12483,28 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Difforme et repoussante, la cockatrice est une créature jadis « bénie » par les Puissances de la Ruine. Elle ressemble à un grand oiseau difforme, avec un bec à crocs dentelés, un corps couvert de plumes et de fourrure de manière inégale, et une queue de serpent terminée par des serres. Ceux qui croisent son regard maudit sont aussitôt transformés en pierre, c'est pourquoi les chevaliers qui la chassent portent des casques qui les rendent presque aveugles, se guidant au sifflement résonnant qu'elle émet au combat.\n\nGriffes cruelles : les serres d'une cockatrice ont le Trait Venin (Difficile).",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "cockatrice",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 6,
+          "sum": "509435560f0e00ff"
+        },
+        {
+          "kind": "blocs",
+          "sec": "cockatrice",
+          "secOcc": 2,
+          "b0": 3,
+          "b1": 3,
+          "sum": "476c327655b64481"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 64
@@ -11778,7 +12647,36 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "La terrible chimère à trois têtes est un véritable monstre du Chaos, une créature difforme qui ne vit que pour tuer. Son corps est généralement semblable à celui d'un énorme chat difforme aux larges pattes griffues, surmonté de trois têtes distinctes — l'une léonine, une autre celle d'un grand rapace, la troisième celle d'un dragon — qui agissent de concert et peuvent traquer indépendamment plusieurs ennemis à la fois. Elle vole à l'aide de grandes ailes et possède une longue queue pouvant s'achever par une lame, un dard ou une quatrième tête.\n\nNous vous voyons : une chimère ne peut être ni Surprise, ni en infériorité numérique au combat.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "chimere",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "b54e3f1fe6904822"
+        },
+        {
+          "kind": "blocs",
+          "sec": "chimere",
+          "secOcc": 2,
+          "b0": 3,
+          "b1": 3,
+          "sum": "d02754a5119524f0"
+        },
+        {
+          "kind": "blocs",
+          "sec": "la-bete-de-l-oblast",
+          "secOcc": 1,
+          "b0": 7,
+          "b1": 9,
+          "sum": "d96425c5cf3fcf56"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 66
@@ -11910,7 +12808,28 @@
     ],
     "trappings": [],
     "spells": [],
-    "desc": "La redoutée Bête de l'Oblast, une chimère qui dévaste régulièrement les terres de Kislev et traque ses proies pendant des jours, a un corps immense évoquant un ours au poil gris et hirsute, surmonté des têtes d'un grand faucon, d'un sanglier aux défenses massives et d'un dragon crachant de la glace.\n\nNous vous voyons : la bête de l'Oblast ne peut être ni Surprise, ni en infériorité numérique au combat.\n\nMâchoires broyantes : la morsure de la bête de l'Oblast possède les Atouts Taille et Perforante.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "chimere",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "6b5df28a6c2239dd"
+        },
+        {
+          "kind": "blocs",
+          "sec": "la-bete-de-l-oblast",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 9,
+          "sum": "0c17595259ce5933"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 67
@@ -12067,7 +12986,28 @@
       }
     ],
     "spells": [],
-    "desc": "Les cultistes de la Lune Imprévisible se consacrent à « atteindre une sombre transcendance » grâce à des rites terribles qui transforment leurs adeptes en peaux-de-loup. Ils se cachent parmi les chasseurs et les rôdeurs des forêts, marqués d'un tatouage de Morrslieb et portant en eux la Bête intérieure.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-second-incident-ce-qui-se-passe-a-wheburg",
+          "secOcc": 1,
+          "b0": 15,
+          "b1": 15,
+          "sum": "aed2c41015370b97"
+        },
+        {
+          "kind": "blocs",
+          "sec": "cultiste-de-la-lune-imprevisible",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "745f6e379904c3d8"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 70
@@ -12170,7 +13110,28 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les peaux-de-loup sont des métamorphes déformés souillés par le Chaos, nés d'une terrible malédiction : des monstres déambulant sous une apparence humaine, jusqu'à ce que Morrslieb les fasse émerger de leur prison de chair. La bête qui se trouve à l'intérieur se libère alors à coups de griffes de sa forme humaine — une terrible créature-loup qui se tient debout et sème la dévastation, uniquement vêtue des lambeaux de son ancien corps. Lorsqu'elle a suffisamment massacré, l'humain à l'intérieur doit en sortir à coups de griffes et de morsures.\n\nRage infinie : un peau-de-loup est toujours dans un état de Frénésie.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-second-incident-ce-qui-se-passe-a-wheburg",
+          "secOcc": 1,
+          "b0": 14,
+          "b1": 18,
+          "sum": "1d98ae663405754d"
+        },
+        {
+          "kind": "blocs",
+          "sec": "peau-de-loup",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "79a17f84adb636c9"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 70
@@ -12285,7 +13246,28 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les grands taurus sont des créatures de feu et de rage natives des Terres Sombres. Ils ressemblent à d'énormes taureaux ailés dont la peau rouge profond brûle en permanence de la chaleur d'une gigantesque forge, leur apparence voilée par un nuage tourbillonnant de fumée. Leur gueule bardée de crocs ne laisse pas échapper un souffle, mais des flammes, et leurs sabots ardents laissent des traces calcinées sur la terre. Ce sont des êtres d'Aqshy, le Vent de Feu.\n\nCorps de flammes : à la fin de chaque Round de combat, toutes les cibles Engagées avec un grand taurus subissent 1d10 Blessures (réductibles par le Bonus d'Endurance et les Points d'Armure, minimum 1). De plus, le Bonus d'Endurance d'un grand taurus est doublé contre les attaques et les armes non magiques.\n\nRage sanguinaire : les grands taurus sont toujours sujets à la Frénésie et à la Haine d'absolument tout.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "grand-taurus",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "54011ffb9ea6ddda"
+        },
+        {
+          "kind": "blocs",
+          "sec": "grand-taurus",
+          "secOcc": 2,
+          "b0": 3,
+          "b1": 4,
+          "sum": "e98b8c632f051852"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 74
@@ -12375,7 +13357,28 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les trégaras sont les plus gros insectes connus, ressemblant à un croisement entre une mante religieuse et un énorme bernard-l'ermite, avec un goût prononcé pour la viande de skaven. Leur carapace couleur pierre imite le plafond des cavernes où ils vivent, les rendant pratiquement indétectables, et ils ne dégagent aucune odeur. Dépourvus d'yeux, ils localisent leurs proies par les vibrations de la pierre, les attrapent de leurs pinces antérieures et les achèvent de leurs mâchoires phénoménales.\n\nPinces antérieures : si un trégara touche une cible avec ses pinces, celle-ci gagne automatiquement un État Empêtré, et le trégara peut entamer une Empoignade. Un trégara ne peut pas Empêtrer plus de deux adversaires à la fois.\n\nSens des vibrations : les trégaras détectent automatiquement toutes les créatures physiques dans un rayon de 4 x leur Bonus d'Initiative en mètres, et ne peuvent pas être Surpris.\n\nMandibules acérées : la morsure d'un trégara a les Atouts Empaleuse et Perforante.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tregara",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "4cf12217eb5ef478"
+        },
+        {
+          "kind": "blocs",
+          "sec": "tregara",
+          "secOcc": 2,
+          "b0": 4,
+          "b1": 6,
+          "sum": "5002a26f4bb28292"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 76
@@ -12398,7 +13401,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 76,
-        "note": "ZI 09 l.15"
+        "note": "ZI 09 l.12"
       }
     }
   },
@@ -12466,7 +13469,28 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les macareux à bec tranchant sont d'énormes rapaces côtiers omnivores armés de becs crochus incroyablement tranchants, nichant par milliers dans les falaises de la Baie des Larmes. Un macareux isolé fuit dès qu'on lui tient tête, mais ils n'attaquent jamais seuls : en volées de dix à vingt, ils ne craignent plus rien et peuvent déchiqueter une bande de mercenaires ogres en moins d'une minute.\n\nVolée de rasoirs : une volée de macareux a le Trait Nuée (Immunité Psychologique, Capacité de Combat 48, 55 Blessures). Tout adversaire Engagé perd automatiquement 1 Blessure (ignorant Endurance et PA) à la fin de chaque Round. Si un macareux inflige au moins 1 Dégât, la cible doit réussir un Test de Résistance Accessible (+20) ou gagner un État Hémorragique.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "macareux-a-bec-tranchant",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "2b9ef60d9f28fc36"
+        },
+        {
+          "kind": "blocs",
+          "sec": "macareux-a-bec-tranchant",
+          "secOcc": 2,
+          "b0": 3,
+          "b1": 4,
+          "sum": "1001bdafbe902b12"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 77
@@ -12490,7 +13514,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 77,
-        "note": "ZI 10 l.9"
+        "note": "ZI 10 l.6"
       }
     }
   },
@@ -12576,7 +13600,36 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Le ver des marais est le plus puissant des serpents du Vieux Monde, une créature immense dont les plus petits spécimens atteignent trois bons mètres à l'âge adulte ; de vieilles histoires en évoquent atteignant trente mètres ou plus. Présents uniquement dans les sols marécageux, leurs écailles aux pointillés bruns ou verts leur permettent de se fondre dans la végétation. Certaines légendes obscures les associent à la Foi antique.\n\nEnroulements infinis : le ver des marais est extrêmement long et capable d'empoigner simultanément jusqu'à cinq cibles de Tailles inférieures.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ver-des-marais",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "6a988ecb8a18a426"
+        },
+        {
+          "kind": "blocs",
+          "sec": "ver-des-marais",
+          "secOcc": 2,
+          "b0": 4,
+          "b1": 4,
+          "sum": "baaa4b9145fe1b52"
+        },
+        {
+          "kind": "blocs",
+          "sec": "ver-des-marais",
+          "secOcc": 2,
+          "b0": 6,
+          "b1": 6,
+          "sum": "8f70b704de8c76d7"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 52
@@ -12697,7 +13750,28 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les stégadons sont des reptiles gargantuesques des Terres du Sud et de la Lustrie, qui font trembler la terre sous leurs pas et peuvent réduire les arbres les plus gigantesques en copeaux d'une seule charge. Ils adorent manger des feuilles, mais mangent de tout, et en quantité monumentale.\n\nCharge irrésistible : un stégadon gagne +3 Avantages lorsqu'il Charge.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "creatures-fantastiques-des-terres-du-sud",
+          "secOcc": 1,
+          "b0": 7,
+          "b1": 7,
+          "sum": "297da1c5f68c0a3a"
+        },
+        {
+          "kind": "blocs",
+          "sec": "stegadon",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "7f1a9039e8e2dbe6"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 79
@@ -12718,7 +13792,7 @@
       "jungle"
     ],
     "provenanceDesMilieux": {
-      "maison": "Bête de Lustrie que le Zoo impérial ramène de la jungle (ZI 10 l.53), lue en jungle."
+      "maison": "Bête de Lustrie que le Zoo impérial ramène de la jungle (ZI 10 l.44), lue en jungle."
     }
   },
   {
@@ -12804,7 +13878,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Le cornu est un lézard saurien des Terres du Sud, plus petit qu'un carnosaure mais tout aussi dangereux : rapide et mortel, doté de dents acérées et, bizarrement, de cornes pointues. Il chasse habituellement en meute.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "cornu",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "eb7f87689fba2009"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 80
@@ -12928,10 +14015,39 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Le carnosaure, le « lézard du tonnerre », est la plus fabuleuse des créatures de la Lustrie et des Terres du Sud : un énorme reptile bipède d'au moins cinq mètres de haut, au corps tout entier bâti pour la vitesse, dont la mâchoire aux dents monstrueuses pourrait couper un ogre en deux.\n\nFrénésie sanguinaire : une fois qu'un carnosaure a infligé une Blessure en combat, il entre immédiatement en Frénésie jusqu'à ce que tous les ennemis qu'il peut percevoir soient morts.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "creatures-fantastiques-des-terres-du-sud",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 6,
+          "sum": "125c63b5af2cc708"
+        },
+        {
+          "kind": "blocs",
+          "sec": "stegadon",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "96595b14a841cb3b"
+        },
+        {
+          "kind": "blocs",
+          "sec": "carnosaure",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "8bd604ac6495853b"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
-      "page": 78
+      "page": 81
     },
     "harvest": {
       "rarity": "exotique",
@@ -12954,7 +14070,7 @@
       "jungle"
     ],
     "provenanceDesMilieux": {
-      "maison": "Bête de Lustrie que le Zoo impérial ramène de la jungle (ZI 10 l.53), lue en jungle."
+      "maison": "Bête de Lustrie que le Zoo impérial ramène de la jungle (ZI 10 l.44), lue en jungle."
     }
   },
   {
@@ -13041,7 +14157,28 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les grands chats sauvages tiléens sont des chasseurs rapides et mortels à la fourrure épaisse et multicolore, ornée de rosaces ou de rayures. Ils se servent de leur longue queue annelée pour effacer leurs empreintes, ne laissant presque aucune trace, et ne miaulent que lorsque leur proie est morte. Très prisés des « gladiatore » de la Casa di Ruggisce.\n\nDéstabilisant : en présence d'une créature Déstabilisante, une créature Instable compte ses Avantages à la fin de chaque Round comme si elle en avait deux de moins.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "chat-sauvage",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "590d8dd4a79e8e01"
+        },
+        {
+          "kind": "blocs",
+          "sec": "chat-sauvage",
+          "secOcc": 2,
+          "b0": 4,
+          "b1": 4,
+          "sum": "bf5b65d1dd36f1f8"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 82
@@ -13157,10 +14294,31 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les lions de guerre de la distante Chrace sont des créatures splendides, assez grandes pour atteindre l'épaule d'un homme et parcourir trois mètres d'un seul bond. Leur crinière brille tel un feu d'argent flottant, même sans vent, et leurs griffes, telles des dagues, déchirent une armure de plaques comme du papier. Les sorcières elfes en font parfois leurs familiers.\n\nDon de Rahagra : les armes naturelles des lions de guerre de Chrace ont les Atouts Perforante et Rapide.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "lion-de-guerre-de-chrace",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "69f8850bd70da92c"
+        },
+        {
+          "kind": "blocs",
+          "sec": "lion-de-guerre-de-chrace",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 6,
+          "sum": "16d8323a9ae37829"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
-      "page": 97
+      "page": 82
     },
     "harvest": {
       "rarity": "unique",
@@ -13279,7 +14437,36 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Version ZI du griffon, plus complète que celle du Livre de Base. La tête, les pattes avant et les ailes de ces gros prédateurs rappellent celles de rapaces, tandis que leurs pattes arrière sont celles de chats sauvages. Créatures sacrées de l'Empire, impossibles à « dompter » mais réputées pour leur loyauté ; adversaires rusés qui préfèrent souvent mourir plutôt que subir une défaite.\n\nCri perçant : un griffon qui charge peut dépenser deux Avantages pour hurler sur ses ennemis (attaque gratuite). Tous les adversaires dans un rayon de (Bonus d'Endurance) mètres doivent réussir un Test de Force Mentale Difficile (-20) ou gagner un État Assommé.\n\nComme l'éclair : les serres ont l'Atout d'arme Rapide.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "griffon",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "bdeac9de25077dfd"
+        },
+        {
+          "kind": "blocs",
+          "sec": "griffon",
+          "secOcc": 2,
+          "b0": 3,
+          "b1": 4,
+          "sum": "df8a35d5b5ae2eda"
+        },
+        {
+          "kind": "blocs",
+          "sec": "griffon",
+          "secOcc": 2,
+          "b0": 6,
+          "b1": 6,
+          "sum": "d7ee33229567944d"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 20
@@ -13304,7 +14491,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 20,
-        "note": "ZI 02 l.15"
+        "note": "ZI 02 l.13"
       }
     }
   },
@@ -13428,10 +14615,39 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Version ZI de la vouivre (wyvern), plus complète que celle du Livre de Base. Reptiles charognards ailés des Montagnes du Bord du Monde, qui ne ressemblent à des dragons que de loin : plus petits, sans pattes avant, solidement bâtis comme des taureaux à écailles. Les plus dangereux seigneurs de guerre orques en chevauchent parfois.\n\nMalveillance de la vouivre : un ennemi qui gagne un État Surpris à cause d'une vouivre doit réussir un Test de Force Mentale ou succomber à la malédiction (-10 à tous ses Tests, incapable d'utiliser ses Points de Chance) jusqu'à ce que la vouivre meure ou que la cible ait subi 5 Blessures ou plus.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "03",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "vouivre",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "79473cc5ba4dd9b8"
+        },
+        {
+          "kind": "blocs",
+          "sec": "vouivre",
+          "secOcc": 2,
+          "b0": 4,
+          "b1": 4,
+          "sum": "efa0f01e7380fc1d"
+        },
+        {
+          "kind": "blocs",
+          "sec": "vouivre",
+          "secOcc": 2,
+          "b0": 7,
+          "b1": 10,
+          "sum": "13807d95661a8138"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
-      "page": 34
+      "page": 32
     },
     "appearance": {
       "species": "vouivre"
@@ -13450,7 +14666,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 32,
-        "note": "ZI 03 l.61-63"
+        "note": "ZI 03 l.63"
       }
     }
   },
@@ -13518,7 +14734,28 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les léviathans sont des créatures gigantesques, qui ressemblent à un croisement entre un énorme bernard-l'ermite et un homard, mesurant près de six mètres de large. Leur carapace est plus dure que l'acier trempé ; flèches et armes à feu de petite taille ne leur font même pas une égratignure. Leurs pinces sont aisément capables de couper un chevalier bretonnien et son destrier caparaçonné en deux. Comme ce sont des créatures des profondeurs, elles font rarement surface, mais elles sont extrêmement dangereuses pour tous les vaisseaux qu'elles croisent. Pour certains, elles sont les messagères du courroux de Manann.\n\nPinces perforatrices : les pinces d'un léviathan ont l'Atout Perforante.\n\nCrustacé : un léviathan peut respirer sous l'eau, et s'y déplacer avec un Mouvement de 8.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "il-potente-granchio",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "a4222bc43b50bc0b"
+        },
+        {
+          "kind": "blocs",
+          "sec": "leviathan",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 4,
+          "sum": "18dc7476b31e9da5"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 85
@@ -13616,7 +14853,28 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Il Potente Granchio est un léviathan d'une taille et d'une malice exceptionnelles, célèbre pour avoir démantelé un vaisseau avant de repêcher ses marins un à un pour les dévorer.\n\nPinces encore plus perforatrices : les pinces d'Il Potente Granchio ont les Atouts Perforante et Taille.\n\nCrustacé : Il Potente Granchio peut respirer sous l'eau, et s'y déplacer avec un Mouvement de 8.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "il-potente-granchio",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "78df57eaab5d31eb"
+        },
+        {
+          "kind": "blocs",
+          "sec": "il-potente-granchio",
+          "secOcc": 2,
+          "b0": 4,
+          "b1": 5,
+          "sum": "e0549518d004c159"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 85
@@ -13701,7 +14959,36 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les sirènes ont, en dessous du torse, un corps de poisson, et au-dessus ressemblent à de magnifiques damoiselles humaines ou elfes, capables de séduire les marins grâce à leurs chants ensorceleurs. En réalité, elles sont d'apparence extrêmement variée : le bas de leur corps ressemble souvent à celui d'un poisson écailleux, mais certaines ont un corps de serpent, d'autres des tentacules de pieuvre. Si certaines ont une beauté presque sauvage, d'autres sont hideuses et bestiales, et ont des dents aussi pointues que celles des requins. Toutes sont armées de griffes acérées.\n\nChant de la sirène : quiconque entend une sirène chanter doit effectuer un Test de Force Mentale Complexe (-10). En cas d'échec, il est séduit et devient incapable d'entreprendre la moindre action, sauf pour se rapprocher de la source de la chanson, et compte comme s'il avait l'État Inconscient. S'il s'était préparé (oreilles bouchées à la cire), le Test devient Facile (+40). Si une victime séduite est attaquée, elle peut immédiatement effectuer un nouveau Test.\n\nNée de l'eau : les sirènes peuvent respirer sous l'eau et s'y déplacer avec un Mouvement de 8.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sirene",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "871a4437beb78fe4"
+        },
+        {
+          "kind": "blocs",
+          "sec": "sirene",
+          "secOcc": 2,
+          "b0": 3,
+          "b1": 5,
+          "sum": "36f4a70f1a3797c2"
+        },
+        {
+          "kind": "blocs",
+          "sec": "sirene",
+          "secOcc": 2,
+          "b0": 7,
+          "b1": 7,
+          "sum": "bb7c422008addb59"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 86
@@ -13725,7 +15012,7 @@
       "source": {
         "book": "zoo-imperial",
         "page": 86,
-        "note": "ZI 13 l.9"
+        "note": "ZI 13 l.7"
       }
     }
   },
@@ -13821,7 +15108,36 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Les wyrms des mers sont des êtres terriblement dangereux et incroyablement anciens. On dit qu'ils sont à moitié dragons et à moitié serpents de mer. Leur corps est couvert d'écailles verdâtres argentées et ressemble à celui d'anguilles particulièrement musclées, si ce n'est qu'ils ont quatre petits membres armés de griffes acérées. Ils se propulsent grâce à un mouvement ondulatoire qui leur procure une vitesse surprenante sous l'eau et une démarche preste sur terre. Leur appétit rend insignifiant celui des ogres, et leurs blessures guérissent à une vitesse alarmante.\n\nFléau des baleines : toutes les attaques que le wyrm des mers porte à l'aide de sa gueule bardée de crocs ont le Trait Venin (Complexe).",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "wyrm-des-mers",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "557c31e50ee2a6d4"
+        },
+        {
+          "kind": "blocs",
+          "sec": "wyrm-des-mers",
+          "secOcc": 2,
+          "b0": 3,
+          "b1": 3,
+          "sum": "38a70cb69ede9f75"
+        },
+        {
+          "kind": "blocs",
+          "sec": "wyrm-des-mers",
+          "secOcc": 2,
+          "b0": 5,
+          "b1": 5,
+          "sum": "fcb3543507532e62"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 88
@@ -13930,7 +15246,36 @@
     ],
     "trappings": [],
     "spells": [],
-    "desc": "Les dragons barbelés sont d'énormes créatures ophidiennes qui règnent sur des cavernes sans lumière situées très loin de la surface. Ils passent leur vie à chasser inlassablement tout ce qu'ils peuvent se mettre sous la dent, causant des dégâts considérables lorsqu'ils pénètrent dans un karak. Leurs membres peuvent se plier dans des positions peu naturelles, sans doute pour mieux se contorsionner dans les passages étroits, et leur venin est tellement acide qu'il peut faire fondre la pierre.\n\nRage frénétique : lorsqu'un dragon barbelé est blessé au combat, il devient immédiatement sujet à une Frénésie impossible à calmer qui lui confère deux attaques de Corps à corps gratuites par Round.\n\nÉcailles rasoir : chaque fois qu'un dragon barbelé est attaqué par un adversaire Engagé avec lui, celui-ci subit 1d10 Blessures (réductibles par le Bonus d'Endurance et les Points d'Armure jusqu'à un minimum de 1).\n\nFonte des roches : la morsure d'un dragon barbelé a le Trait Venin et l'Atout Perforante.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dragon-barbele",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "079d652b19f96074"
+        },
+        {
+          "kind": "blocs",
+          "sec": "dragon-barbele",
+          "secOcc": 2,
+          "b0": 4,
+          "b1": 6,
+          "sum": "612d492d7f540116"
+        },
+        {
+          "kind": "blocs",
+          "sec": "dragon-barbele",
+          "secOcc": 2,
+          "b0": 8,
+          "b1": 11,
+          "sum": "1633fe7ba27808fc"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 90
@@ -14050,7 +15395,28 @@
     ],
     "trappings": [],
     "spells": [],
-    "desc": "Le Fantasma est un dragon barbelé particulièrement rusé et malveillant, capable de projeter un gaz toxique provoquant des crises de terreur si intenses qu'il est possible d'en mourir.\n\nSouffle cauchemardesque : toute Blessure infligée par le Souffle du fantasma ignore les Points d'Armure. Les cibles blessées doivent immédiatement faire un Test contre l'effet du Trait Terreur 2 basé sur la Résistance plutôt que sur le Calme. Même les cibles immunisées contre la Peur ou la Terreur doivent effectuer ce Test, car il ne s'agit pas d'un effet psychologique, mais de l'effet distordu d'un poison.\n\nÉcailles rasoir : chaque fois que le fantasma est attaqué par un adversaire Engagé avec lui, celui-ci subit 1d10 Blessures (réductibles jusqu'à un minimum de 1).\n\nFonte des roches : la morsure du fantasma a l'Atout Perforante et le Trait Venin.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dragon-barbele",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "d47c5da885c1c5cf"
+        },
+        {
+          "kind": "blocs",
+          "sec": "le-fantasma",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 7,
+          "sum": "29fff7b1c0a5c44e"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 91
@@ -14160,7 +15526,36 @@
     ],
     "trappings": [],
     "spells": [],
-    "desc": "Parfois, lorsqu'un héros particulièrement tenace meurt, il refuse de rester dans sa tombe et devient un revenant : un mort-vivant créé par sa détermination sans faille et maintenu en non-vie par une puissante magie. Les revenants sont toujours engoncés dans l'armure qu'ils portaient lorsqu'ils ont été enterrés ; il leur reste rarement beaucoup de chair, mais leurs yeux brillent d'une lueur sadique et leurs mouvements sont déterminés. Ils portent des lames imbibées de Dhar dont une simple égratignure s'avère bien souvent fatale.\n\nLame spectrale : les armes des revenants ont l'Atout Empaleuse. Lorsqu'un revenant inflige un Critique à l'aide de son arme spectrale, il effectue deux jets sur la Table des Blessures Critiques et inflige le plus haut des deux résultats. Si quelqu'un récupère l'arme d'un revenant, elle devient une arme simple Magique qui inflige +BF+5 Dégâts.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-dernier-incident-moindres-maux",
+          "secOcc": 1,
+          "b0": 9,
+          "b1": 9,
+          "sum": "2c5ee75eb2ce38c7"
+        },
+        {
+          "kind": "blocs",
+          "sec": "chevalier-mort-vivant-revenant",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "723147b2c2f15da9"
+        },
+        {
+          "kind": "blocs",
+          "sec": "chevalier-mort-vivant-revenant",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 6,
+          "sum": "4adc00c97fb74b50"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 93
@@ -14372,7 +15767,28 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Le « Prototype » est un rat ogre modifié par le clan Skryre, pas encore au point pour une production à grande échelle.\n\nTirer-tuer : l'un des bras du prototype a été remplacé par un canon ratling amélioré pour être plus précis. Celui-ci n'a pas le Défaut Imprécise.\n\nMassa-craser : l'autre bras du prototype est surmonté d'un dispositif dévastateur conçu pour écrabouiller roches et chairs à l'aide de pistons pneumatiques. Il a les Atouts Assommante et Percutante.",
+    "descRef": {
+      "book": "zoo-imperial",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "chevalier-mort-vivant-revenant",
+          "secOcc": 1,
+          "b0": 9,
+          "b1": 10,
+          "sum": "bd056627e39dca16"
+        },
+        {
+          "kind": "blocs",
+          "sec": "prototype-du-clan-skryre",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 5,
+          "sum": "b27739bc4cd79a39"
+        }
+      ]
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 95
@@ -22438,7 +23854,30 @@
       "vents-favorables",
       "lame-de-fond"
     ],
-    "desc": "Aucune autre créature au monde ne suscite autant de légendes et de spéculation que Triton. Malgré la fascination qu'il génère aussi bien chez les marins que chez les érudits, les sorciers et les prêtres, l'immense majorité des informations concernant sa nature fait l'objet d'une intense controverse.\n\nBien qu'il soit rarement aperçu, les rumeurs affirment qu'il parcourt les mers du monde. Sa morphologie ressemble à celle des séduisantes sirènes qui sont parfois vues en train de sillonner les eaux entre les îles de la mer Tiléenne. Au-dessus de la ceinture, il a la forme physique d'un homme à la carrure puissante et au visage beau, mais féroce. Ses cheveux forment une épaisse crinière et il arbore une grosse barbe broussailleuse. Sous le nombril et à partir des hanches, il est doté d'une queue de poisson. Il est aussi véritablement titanesque : même les immenses géants broyeurs d'os semblent petits à côté du formidable Triton.\n\nTriton maîtrise plusieurs pouvoirs mystiques : il peut contrôler les éléments et dompter les monstres des profondeurs. Ses capacités ont des points communs avec la pratique de la magie des mers et les miracles accomplis par les prêtres de Manann. Mais malgré ces preuves d'intelligence complexe, personne ne l'a jamais vu communiquer avec les marins. Il émet des sons incompréhensibles quand il lance ses sorts, et s'il parle une langue, ni les elfes, ni les sorciers ne la connaissent.\n\nUne faction au sein des Maîtres du Savoir de Saphery affirme que Triton vivait dans l'océan avant l'Avènement du Chaos et qu'il a appris à leurs ancêtres comment naviguer et s'orienter. Ces elfes disent qu'il était autrefois plus petit, mais communicatif et coopératif. Quand le Chaos est entré dans le monde, il a altéré Triton, augmentant énormément sa taille et sa force, mais le privant de la capacité ou de la volonté de parler.\n\nUne autre théorie soutient que Triton n'a pas été affecté par le Chaos et que sa réserve vient du fait qu'il est extrêmement offensé par la témérité des marins qui pillent les mers pour en tirer de la nourriture et de l'huile de baleine. Triton semble effectivement avoir de l'affection pour les créatures de l'océan, comme en témoigne l'hostilité qu'il a toujours démontrée envers les elfes noirs qui semblent le courroucer en soumettant les kharibde et les dragons des mers.\n\nLes humains du Vieux Monde croient que Triton a un lien de parenté avec Manann, mais les contes populaires et les testaments apocryphes déclarent tour à tour qu'il s'agit du fils, du frère, de l'avatar, du premier fidèle ou du serviteur divin du dieu marin. Les elfes pensent que la question n'est pas si simple, car les Druchii honorent Mathlann (la divinité elfique dont le domaine et la nature sont très proches de ceux de Manann) aussi sincèrement que les marins de Cothique, et pourtant Triton leur voue une haine meurtrière.\n\n**Magie des mers de Triton :** Triton est un lanceur de sorts puissant, mais il lance sa magie d'une manière différente de tous les autres êtres du monde. Ses pouvoirs sont un mélange entre les miracles des dieux et la maîtrise de l'Aethyr. Triton connaît les Sorts de magie des mers suivants (voir page 15) : *Bourbier vivant, Mer d'huile, Tourbillon*.\n\nIl peut lancer les Miracles de Manann suivants comme s'ils étaient des Sorts avec un NI de 1 : *Contre-courants, Encalminé, Malédiction de la mer, Vents favorables*. Il peut également lancer le Miracle de Stromfels suivant comme s'il était un Sort avec un NI de 1 : *Lame de fond*. Si Triton génère des DR supplémentaires quand il lance ces Miracles comme des Sorts, il peut utiliser les règles de Surincantation pour les ajuster comme s'ils étaient des Sorts.\n\n**Faveur de Manann :** la relation exacte de Triton avec Manann est mystérieuse, mais son existence est indéniable. Au MJ de déterminer la manière dont elle se manifeste, mais Triton ne va probablement pas bien réagir à un vaisseau dont l'Humeur de Manann est négative et peut traiter avec respect un bateau dont l'Humeur de Manann est de 50 ou plus. À l'inverse, si quelqu'un manque de respect à Triton, l'Humeur de Manann peut baisser et si quelqu'un lui fait plaisir, l'Humeur de Manann peut augmenter.\n\n**Seigneur des profondeurs :** la Compétence Emprise sur les animaux et le Talent Affinité avec les animaux de Triton ne peuvent être utilisés que sur des créatures marines. Cela dit, les critères qui pourraient normalement empêcher un Personnage d'employer la Compétence Emprise sur les animaux ne s'appliquent pas à Triton, c'est-à-dire que les créatures des mers belliqueuses, territoriales, dressées ou blessées lui témoignent tout de même du respect. Seules les créatures marines dominées par magie ne respectent plus le commandement de Triton.\n\nLes créatures dotées du Trait *Amphibie* et/ou *Aquatique* sont soumises à cette règle lorsqu'elles se trouvent dans l'eau, mais peuvent l'ignorer sur terre.\n\n**Trident de Triton :** une immense arme d'hast à trois pointes faisant plus de cent mètres de long. Triton pourrait utiliser son arme pour empaler les monstres les plus gigantesques ou écraser la coque d'une arche noire.\n\n| Arme | Groupe | Enc | Allonge | Dégâts | Atouts et Défauts |\n| --- | --- | --- | --- | --- | --- |\n| Trident de Triton | Armes d'hast | 250 | Considérable | +BF+6 | Dévastatrice, Empaleuse, Magique, Percutante |\n\n**Naufrageuse :** chaque fois que le trident de Triton inflige des Dégâts à la Coque d'un vaisseau, ce bateau doit effectuer un Test d'**Endurance Complexe (–10)**. En cas d'échec, le navire subit *Voie d'eau 1*. Chaque fois que le trident de Triton inflige des Dégâts Critiques à la Coque d'un bateau, ce vaisseau doit effectuer un Test d'**Endurance Difficile (–20)**. En cas d'échec, le navire subit *Voie d'eau 3*.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "triton",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "6717fbfa922e52b5"
+        },
+        {
+          "kind": "blocs",
+          "sec": "triton",
+          "secOcc": 1,
+          "b0": 11,
+          "finSec": "trident-de-triton",
+          "finSecOcc": 1,
+          "b1": 2,
+          "sum": "7ad4342e458767a7"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 148,
@@ -22755,7 +24194,30 @@
       }
     ],
     "spells": [],
-    "desc": "Le capitaine Jaego Roth est considéré comme le plus grand corsaire de l'époque actuelle. Fils du célèbre cartographe et explorateur Indigio Roth, le jeune Jaego passait sa vie à bord d'un bateau, voyageant avec son père vers des lieux inconnus de tous les autres flibustiers, pourtant grands marins, de Sartosa. Quand Roth père a finalement été forcé de prendre sa retraite après avoir perdu ses deux jambes face à un géant des mers, Jaego est parti forger sa propre légende.\n\nÀ bord de son bateau le *Quart de nuit*, Jaego Roth a vogué des mers glacées du nord jusqu'aux rivages brumeux de la Lustrie. En suivant les cartes de son père, il rapportait des trésors tels que peu de gens avaient vu, les ajoutant au butin récolté en s'attaquant à d'autres vaisseaux. Il est devenu si célèbre que rapidement une foule de gens a voulu acheter ses services comme commandant naval, et il a parcouru la mer au sein des flottes de Tilée, de Bretonnie et de l'Empire. Après chaque victoire, Jaego retournait voir sa famille avec ses cales remplies de richesses.\n\nPuis, en une nuit, il a tout perdu. Jaego est rentré à Sartosa et a trouvé le Port Rouillé en flammes. Ceux qui racontent cette histoire affirment que cela a été la première et la seule fois que ce grand corsaire a connu la peur. Jaego s'est frayé un chemin à travers l'incendie, tentant désespérément d'atteindre le navire de son père, l'*Illumination*, où vivait sa famille. Mais quand il est enfin parvenu à monter à bord de force, il était trop tard. Dans la chambre de son fils, il n'a trouvé que deux cadavres calcinés.\n\nAlors qu'il ressortait en titubant, ayant à peine conscience de la fumée qui lui encrassait les poumons, il a été accueilli par une dernière horreur. Le corps de son père gisait sur le pont. Le vieux marin s'était traîné dans l'air de la nuit avant que la chaleur et la fumée finissent par l'achever. Parmi les innombrables trésors de ses aventures, le cartographe n'avait choisi que trois choses à sauver : un cadran lunaire, un télescope et une carte punaisée sur l'intérieur d'une carapace de tortue.\n\nDepuis cette nuit, Jaego n'est plus le même. Ceux qui le connaissaient avant disent que c'est comme si une lumière s'était éteinte dans ses yeux, remplacée par quelque chose de froid et de déterminé. Les survivants que son équipage a trouvés ont confusément raconté des histoires étranges sur l'attaque : un navire fantôme avec un équipage de spectres, un énorme kraken poussant un hurlement semblable à du métal que l'on tord, une épave flottante composée d'innombrables navires naufragés. Un nom est cependant revenu parmi tous ces récits embrouillés : Noctilus, le seigneur vampire du mythique *Cimetière du Galion*. La plupart des gens ont tout de suite considéré que ces déclarations n'avaient rien de crédible, mais Jaego s'y est accroché, comme un homme à la mer à un morceau de bois flottant.\n\nLe capitaine Roth n'a passé que très peu de temps à récupérer avant d'ordonner au *Quart de nuit* de hisser de nouveau les voiles. Il allait trouver ce vampire. Il allait trouver l'endroit où se cachait la créature. Et il allait le réduire en cendres. À présent, il recherche toutes les informations possibles concernant ce monstre, accumulant des bribes de contes comme un avare avec son or. Les trois reliques que son père a protégé jusque dans la mort sont constamment sur son bureau et Jaego a passé d'innombrables heures à tenter de comprendre leur signification. Le cimetière du Galion était devenu l'obsession de son père, une histoire répétée encore et encore par un homme qui perdait l'esprit avec l'âge. Du moins c'est ce que pensait Jaego à l'époque. Mais si ces artefacts sont un moyen de trouver le *Cimetière du Galion*, jusqu'ici, il n'est pas parvenu à résoudre leur énigme.\n\nSa quête l'a récemment emmené sur la Mer des Griffes et le long de la côte de l'Empire. Il n'avance pas sur la question de l'emplacement du cimetière même, mais le capitaine n'a rien d'un idiot. Tuer un vampire, surtout quand il est aussi puissant que Noctilus, va nécessiter bien plus de force que ce que son équipage et lui sont capables de déployer. Roth se fait rembourser toutes les faveurs qu'il a jamais gagnées pour obtenir audience auprès de barons, de sorciers et même de comtes électeurs. Il a entendu dire que le temple de Sigmar pourrait détenir les moyens d'accomplir sa vengeance, et il compte plaider sa cause devant le Grand Théogoniste d'Altdorf. Mais ce ne sera pas facile. Altdorf est située au cœur de l'Empire, et pour descendre le Reik, Jaego va devoir traverser Marienburg, où les marchands ont toutes les raisons de haïr le nom de Roth.\n\nAvec sa prothèse, Jaego ne subit pas de pénalité parce qu'il lui manque une main (voir page 308 de **WFJDR** pour plus de détails).\n\n**Héritier du cartographe :** Jaego connaît parfaitement les mers du monde, car il a étudié les cartes toute sa vie. Il bénéfice de +2 DR sur tous les Tests d'Orientation qu'il effectue. S'il est le Capitaine d'un vaisseau, il peut effectuer des Tests d'Orientation et non de Commandement dans le cadre des Tests d'équipage.\n\n**Reliques d'Indigio Roth :** Jaego Roth recherche quiconque pourrait lui apporter des réponses au sujet de ces artefacts.\n\n**Cadran lunaire de Roth :** un appareil complexe capable, sans que Jaego sache trop comment, de suivre les déplacements de Morrslieb.\n\n**Longue-vue enchantée :** une longue-vue d'Arabie sur laquelle sont gravées des inscriptions délicates. Elle ignore tout ce qui pourrait voiler la vision, que ce soit un brouillard naturel ou une illusion magique.\n\n**Carte sur une carapace de tortue :** une carte couverte d'une iconographie grotesque, avec un maelstrom tourbillonnant au centre.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "capitaine-jaego-roth-corsaire-de-sartosa",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 6,
+          "sum": "a2788d6522bca31a"
+        },
+        {
+          "kind": "blocs",
+          "sec": "jaego-roth-capitaine-corsaire-or-2",
+          "secOcc": 1,
+          "b0": 5,
+          "finSec": "reliques-d-indigio-roth",
+          "finSecOcc": 1,
+          "b1": 3,
+          "sum": "6c90484e71809f37"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 150
@@ -23793,7 +25255,28 @@
       }
     ],
     "spells": [],
-    "desc": "Vrisk Gratte-le-Fer est l'Archiseigneur des mers du clan Skorbut. Il était présent au Grand Rassemblement de 2302 et a audacieusement placé sa patte sur le pilier noir des Commandements et gagné le droit de siéger au conseil des Treize. Son élévation a surpris beaucoup de monde, car le clan Skorbut n'était absolument pas une puissance majeure chez les skavens.\n\nLe Grand Rassemblement, et ses conséquences, ont inculqué un but commun aux skavens et Vrisk a rapidement trouvé une niche à occuper. Au vu du fait que la majorité des territoires de son clan était composée des terriers forés dans les falaises sous la ville de Tobaro, il a suggéré que le clan Skorbut reçoive une généreuse provision de malepièces pour concevoir et construire une marine efficace.\n\nAprès beaucoup de chamailleries, le conseil a accordé une portion de ressources généreuses à Vrisk. L'humble statut du clan Skorbut a probablement contribué à cette décision providentielle : en lui donnant une fortune en malepièces, les autres conseillers se refusaient mutuellement une jolie manne qui aurait pu perturber l'équilibre des puissances. Mieux valait fournir de l'assistance à un petit clan que donner les moyens à un clan majeur de dominer ses rivaux. Quand il a gagné cette rétribution, Vrisk a aussi dû promettre d'acheter de l'armement et des soldats spécialisés aux clans Skryre, Moulder, Eshin et Pestilens. Il est également intéressant de noter que le seigneur gris Kritislik a fortement objecté à la construction d'une marine en affirmant que ce serait une manœuvre trop visible qui laisserait des preuves pouvant être retrouvées par les ennemis des skavens, ce qui signifie que les autres conseillers ont peut-être voté en faveur de cette création simplement pour agacer le seigneur gris.\n\nGrâce à la générosité (conditionnelle) du conseil, le clan Skorbut a reçu les ressources nécessaires pour forer la tanière de Port de l'Échine dans la Cité souterraine, caché à l'intérieur de cavernes que les tempêtes avaient percées dans la côte de Tobaro. En 2321 CI, d'étranges embarcations de bric et de broc ont été repérées sur la Mer Tiléenne et les nains de Barak Varr ont signalé avoir coulé plusieurs vaisseaux dotés d'un équipage de marins skavens. En moins de deux décennies, Vrisk avait fait beaucoup pour tenir sa promesse auprès du conseil.\n\nLe clan Skorbut représente à présent une menace maritime sérieuse. Sa flotte branlante récolte une fortune grâce à la piraterie, dont la majeure partie est dépensée pour capturer de nouveaux prisonniers affectés à actionner les roue d'esclaves propulsant ses navires.\n\nLe clan fait également grossir son butin en récupérant des épaves sur la côte de l'île des Sirènes qui sont ramenées à Port de l'Échine. Les skavens ont tendance à éviter d'attaquer les vaisseaux près de la côte, car ils ne veulent pas donner raison au seigneur gris Kritislik. Pour sa part, Vrisk participe activement aux opérations de son clan. À bord d'un bateau de clan, tous les skavens sont suspectés de mutinerie, ce qui n'est pas plus mal, car ils comptent tous effectivement se rebeller tôt ou tard. Les capitaines-griffes de Vrisk luttent pour maintenir l'ordre, c'est pourquoi l'Archiseigneur des mers lui-même juge bon de surveiller la situation depuis la proue du vaisseau amiral du clan Skorbut, les *Crocs de Port de l'Échine*, une masse grouillante hérissée de canons navals à malefoudre.\n\nVrisk occupe le huitième siège du conseil des Treize. C'est une position humble et il se livre rarement aux intrigues nécessaires pour gagner davantage de pouvoir. Les rumeurs affirment qu'il dédaigne la compétition rancunière de Skarogne au profit d'une vie sur les vagues de l'océan. De surcroît, s'il ne consacrait pas son énergie à mener son clan en personne, la moitié de son peuple se serait déjà mutinée le soir suivant.\n\n**Alimenté par la malepierre (1 fragment) :** Vrisk a besoin de consommer une certaine quantité de malepierre raffinée chaque semaine pour que son corps fonctionne normalement. S'il passe une semaine sans consommer 1 fragment (28 grammes) de malepierre raffinée, réduisez toutes ses Caractéristiques à pourcentage de 20 et son Talent Chanceux 13 devient Chanceux 3.\n\n**Favori du Rat Cornu :** Vrisk a touché le pilier des Commandements et y a survécu. Il possède 3 points de Destin et 3 points de Résilience.\n\n**Armure de malepierre :** de la malepierre réduite en poudre a été utilisée pour forger les plaques d'une armure de malepierre complète. En plus de fournir une protection, cette armure est une Influence corruptrice Mineure (voir page 182 de **WFJDR**) pour quiconque affronte celui qui la porte au corps à corps.\n\n**Pistolet patte d'oie à malepierre :** Vrisk a sur lui une étrange arme à feu à cinq canons, qu'il sort quand il mène un abordage.\n\n| Arme | Enc | Portée | Dégâts | Atouts et Défauts |\n| --- | --- | --- | --- | --- |\n| Pistolet patte d'oie à malepierre | 1 | 10 | +7 | Dangereuse, Imprécise, Malepierre, Recharge 5, Tir de zone 5 |\n\n**Malepierre :** en plus des dégâts normaux, toute attaque de Vrisk infligeant une Blessure Critique cause également une Exposition Mineure à la Corruption (voir page 182 de **WFJDR**).",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "16",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "archiseigneur-des-mers-vrisk-gratte-le-fer",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 6,
+          "sum": "03ce8247233a0f6c"
+        },
+        {
+          "kind": "blocs",
+          "sec": "archiseigneur-des-mers-vrisk-gratte-le-fer",
+          "secOcc": 1,
+          "b0": 11,
+          "b1": 16,
+          "sum": "205c1e2c9f11401b"
+        }
+      ]
+    },
     "source": {
       "book": "mer-des-griffes",
       "page": 156
@@ -27172,7 +28655,20 @@
     "talents": [],
     "trappings": [],
     "spells": [],
-    "desc": "Étant donné les importantes différences entre plusieurs Fabriqués, il est impossible de tous les inventorier ou de détailler leurs méthodes de création au-delà de quelques principes généraux. Un sorcier qui souhaite créer un Fabriqué doit disposer de matériaux bruts pour façonner son corps. Un automate en métal, une marionnette, un amas de matière organique ou bien une armure vide font partie des matériaux appropriés.",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "creer-un-fabrique",
+          "secOcc": 1,
+          "b0": 7,
+          "b1": 7,
+          "sum": "84f0879246b87b97"
+        }
+      ]
+    },
     "source": {
       "book": "vents-de-la-magie",
       "page": 28
@@ -84256,7 +85752,7 @@
       "foret"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit le heomreth, des bois (ZI 05 l.383)."
+      "maison": "Il suit le heomreth, des bois (ZI 05 l.387)."
     },
     "harvest": {
       "rarity": "rare",
@@ -84416,7 +85912,7 @@
       "montagne"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit le grand aigle, des montagnes (ZI 05 l.354)."
+      "maison": "Il suit le grand aigle, des montagnes (ZI 05 l.357)."
     },
     "harvest": {
       "rarity": "limitee",
@@ -84660,7 +86156,7 @@
       "montagne"
     ],
     "provenanceDesMilieux": {
-      "maison": "Il suit le faucon des Montagnes Grises (ZI 05 l.354)."
+      "maison": "Il suit le faucon des Montagnes Grises (ZI 05 l.357)."
     },
     "harvest": {
       "rarity": "limitee",
