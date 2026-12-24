@@ -75,6 +75,7 @@ import {
   cranDuSoutien,
   peutTenter,
   testValue,
+  employesQuiAssistent,
   soutienDe,
   soutienDuMeneurEtendu,
   type OptionsDuGroupe,
@@ -732,7 +733,8 @@ export function candidatsDuTest(
       crans[s ? cranDuSoutien(s) : 0] ??= auCran(s);
     }
     // CRB 076 l.115
-    const aidants = support && etendu && !soutienDuMeneurEtendu(support) ? retenables.map((id) => {
+    const employes = employesQuiAssistent(actor, test);
+    const aidants = support && etendu && !soutienDuMeneurEtendu(support) ? retenables.filter((id) => !employes.includes(id)).map((id) => {
       const aidant = garanti([...(groupe.soutiens?.(actor, test) ?? membres)].find((c) => c.id === id), id, 'aidant du Test étendu');
       const siennes = ligne.sources?.(aidant) ?? [];
       return { id, ...cibleMesuree(rollStep({

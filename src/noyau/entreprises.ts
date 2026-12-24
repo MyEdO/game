@@ -19,11 +19,24 @@ import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { catalogueDu } from '../engine/catalogueDu';
 import { entrepriseGeree, etablissementDe, memeVille, noeudsDuLieu } from '../engine/factions';
 import { garanti } from '../lib/garanti';
-import { ecrireLaCarte, lieuDuHeros, niveauQuiSuit, placeById, villeDuLieu } from './worldMap';
+import { ecrireLaCarte, lieuDuHeros, niveauQuiSuit, placeById, villeDuLieu, type PlaceService } from './worldMap';
 import type { ApportDuNiveau, NiveauDEtablissement } from '../data/schemas/grammaire/etablissement';
 import type { Combatant, EntrepriseDeDepart } from '../engine/types';
 import { fromBrass } from '../engine/money';
-import { apportAtteint, enFonction, niveauSousLesMarques, sourcesAtteintes, type SourceAtteinte } from '../engine/croissances';
+import {
+  apportAtteint,
+  enFonction,
+  estALOeuvre,
+  gensDuNiveau,
+  marqueDeLaSorte,
+  marquesActives,
+  niveauSousLesMarques,
+  sourcesAtteintes,
+  type SourceAtteinte,
+} from '../engine/croissances';
+import type { GameOp, PassiveMod } from '../engine/ops';
+import type { NomDeDonnee } from '../i18n/playerText';
+import { dataLabel } from '../data/schemas/dataLabel';
 import type { ModLine } from '../engine/combat';
 import type { TestDesigne } from '../engine/skills';
 import { actorStatus, statusMeets } from '../engine/social';
@@ -156,6 +169,9 @@ export function refusDeLEntrepriseDeDepart(e: EntrepriseDeDepart, cat: Catalogue
 export const entrepriseDe = (s: Pick<Jeu, 'entreprises'>, ref: RefDeLieu): Entreprise | undefined => s.entreprises[cleDuNoeud(ref)];
 
 
+/** Le nombre d'investisseurs de l'Entreprise `e`. PUR. */
+export const nombreDInvestisseurs = (e: Pick<Entreprise, 'investi'> | undefined): number => Object.keys(e?.investi ?? {}).length;
+
 /** Les établissements de la carte de l'état qui portent une Entreprise. PUR. */
 export const etablissementsDEntreprise = (s: EtatDesEntreprises): RefDeLieu[] =>
   (s.worldMap?.places ?? []).flatMap(noeudsDuLieu).filter((ref) => ref.etablissement !== undefined && entrepriseDe(s, ref) !== undefined);
@@ -167,16 +183,32 @@ export const entrepriseDuHeros = (s: EtatDesEntreprises, heroId: IdDeHeros): Ref
 export const sorteDeLEntreprise = (s: Pick<Jeu, 'worldMap'>, ref: RefDeLieu) =>
   garanti(etablissementDe(s.worldMap, ref), cleDuNoeud(ref), 'établissement de l’Entreprise').kind.id;
 
+/** Le plus haut des `niveaux` jusqu'à `reel` dont l'établissement `service` a les gens : un niveau auquel il manque deux
+ *  présents ou plus, et plus de la moitié de ses gens (`gensDuNiveau`), se perd avec ceux d'au-dessus, jamais le premier.
+ *  PUR. ADE3 06 l.40, l.42 ; MyEdO/game#5481 (maison) */
+function niveauPeuple(service: PlaceService, niveaux: readonly NiveauDEtablissement[], reel: number, investisseurs: number, cat: Catalogue): number {
+  const presents = marquesActives(service).reduce((n, m) => n + (marqueDeLaSorte(service.kind.id, m.id, cat)?.poste ? m.compte ?? 1 : 0), 0);
+  const depeuple = niveaux.slice(0, reel).findIndex((_, k) => {
+    const dus = [...gensDuNiveau(niveaux, k + 1, investisseurs).values()].reduce((n, x) => n + x, 0);
+    return dus - presents >= 2 && presents * 2 < dus;
+  });
+  return depeuple < 0 ? reel : Math.max(1, depeuple);
+}
+
 /** Les niveaux de la sorte de l'établissement `ref`, son niveau réel (`reel`), et le niveau dont son Entreprise a les
- *  avantages (`atteint`) : le réel, un de moins quand sa dette le suspend, un de plus pour la période qui le lui prête,
- *  dans les niveaux de sa sorte. SEULE lecture du niveau effectif d'une Entreprise. PUR. ADE3 09 l.11, l.115 */
-function niveauxDe(s: EtatDesEntreprises, ref: RefDeLieu): { niveaux: readonly NiveauDEtablissement[]; atteint: number; reel: number } {
+ *  avantages (`atteint`) : le réel, un de moins quand sa dette le suspend, au plus celui dont elle a les gens
+ *  (`niveauPeuple`), un de plus pour la période qui le lui prête avec les siens (`prete`), dans les niveaux de sa sorte. SEULE lecture
+ *  du niveau effectif d'une Entreprise. PUR. ADE3 09 l.11, l.115 */
+function niveauxDe(s: EtatDesEntreprises, ref: RefDeLieu): { niveaux: readonly NiveauDEtablissement[]; atteint: number; reel: number; prete: number } {
   const service = etablissementDe(s.worldMap, ref);
   const niveaux = (service && entreeDe('lieuxServices', service.kind.id, catalogueDu(s))?.niveaux) ?? [];
   const reel = service?.niveau ?? 0;
   const e = entrepriseDe(s, ref);
   const ecart = (e?.periode ?? []).filter((x) => x.op.op === 'niveauProvisoire').length > 0 ? 1 : 0;
-  return { niveaux, reel, atteint: Math.max(0, Math.min(niveaux.length, reel - (e?.dette?.niveauSuspendu ? 1 : 0) + ecart)) };
+  const peuple = service ? niveauPeuple(service, niveaux, reel, nombreDInvestisseurs(e), catalogueDu(s)) : reel;
+  const propre = Math.min(reel - (e?.dette?.niveauSuspendu ? 1 : 0), peuple);
+  const atteint = Math.max(0, Math.min(niveaux.length, propre + ecart));
+  return { niveaux, reel, atteint, prete: Math.max(0, atteint - propre) };
 }
 
 /** Le niveau dont chaque établissement marqué (`niveauSousLesMarques`) ou d'Entreprise (`niveauxDe`) a les avantages, par
@@ -188,20 +220,69 @@ export const niveauxEffectifs = (s: EtatDesEntreprises): Record<string, number> 
   ...etablissementsDEntreprise(s).map((ref) => [cleDuNoeud(ref), niveauxDe(s, ref).atteint] as const),
 ]);
 
-/** L'atelier de l'Entreprise du héros `heroId` : celui de son niveau effectif (`apportAtteint`, `niveauxDe`), pour la
- *  Compétence choisie ; `undefined` sans l'un ou l'autre, hors de sa ville (`memeVille`), ou l'établissement vacant
- *  (`enFonction`). PUR. ADE3 11 l.19 */
-export function atelierDuHeros(s: EtatDeLAtelier, heroId: IdDeHeros): { competence: RefDesignee; mod: number; materiauxOfferts: boolean; sorte: string } | undefined {
+/** Une Entreprise dans la ville du groupe : son nœud, son établissement, et ce que lit `niveauxDe`. */
+interface EntrepriseEnVille { ref: RefDeLieu; service: PlaceService; niveaux: readonly NiveauDEtablissement[]; atteint: number; prete: number }
+
+/** L'Entreprise du héros `heroId` quand il est dans sa ville (`memeVille`) et que son établissement est en fonction
+ *  (`enFonction`) ; `undefined` sinon. PUR. ADE3 11 l.19-21 */
+function entrepriseEnVille(s: EtatDeLAtelier, heroId: IdDeHeros): EntrepriseEnVille | undefined {
   const ref = entrepriseDuHeros(s, heroId);
-  const competence = ref && entrepriseDe(s, ref)?.competence;
-  const ici = competence && lieuDuHeros(s, heroId);
+  const ici = ref && lieuDuHeros(s, heroId);
   const place = ref && s.worldMap ? placeById(s.worldMap, ref.lieu) : undefined;
   const service = ref && etablissementDe(s.worldMap, ref);
   if (!ici || !place || !service || !memeVille({ villeDuLieu: (lieu) => villeDuLieu(s.worldMap, lieu) }, ici.id, place.id)) return undefined;
-  const { niveaux, atteint } = niveauxDe(s, ref);
-  const atelier = apportAtteint(niveaux, atteint, 'atelier');
-  if (!atelier || !enFonction(place, service, { cat: catalogueDu(s), ravitaillementEchange: s.ravitaillementEchange, niveauxEffectifs: niveauxEffectifs(s) })) return undefined;
-  return { competence, mod: atelier.mod, materiauxOfferts: (atelier.materiauxOfferts ?? []).some((id) => id === competence.id), sorte: service.kind.id };
+  if (!enFonction(place, service, { cat: catalogueDu(s), ravitaillementEchange: s.ravitaillementEchange, niveauxEffectifs: niveauxEffectifs(s) })) return undefined;
+  const { niveaux, atteint, prete } = niveauxDe(s, ref);
+  return { ref, service, niveaux, atteint, prete };
+}
+
+/** L'atelier de l'Entreprise du héros `heroId` dans sa ville (`entrepriseEnVille`) : celui de son niveau effectif
+ *  (`apportAtteint`), pour la Compétence choisie ; `undefined` sans l'un ou l'autre. PUR. ADE3 11 l.19 */
+export function atelierDuHeros(s: EtatDeLAtelier, heroId: IdDeHeros): { competence: RefDesignee; mod: number; materiauxOfferts: boolean; sorte: string } | undefined {
+  const e = entrepriseEnVille(s, heroId);
+  const competence = e && entrepriseDe(s, e.ref)?.competence;
+  const atelier = competence && apportAtteint(e.niveaux, e.atteint, 'atelier');
+  return atelier ? { competence, mod: atelier.mod, materiauxOfferts: (atelier.materiauxOfferts ?? []).some((id) => id === competence.id), sorte: e.service.kind.id } : undefined;
+}
+
+/** L'id sous lequel le `rang`-ième des gens du poste `poste` de l'établissement `ref` soutient un Test (`PassiveMod.de`). */
+const idDeLAidant = (ref: RefDeLieu, poste: string, rang: number): string => [cleDuNoeud(ref), poste, rang].join('#');
+
+/** Le nom de l'employé qui soutient un Test sous l'id `id` (`idDeLAidant`), celui de son poste ; `null` : ce n'en est pas un.
+ *  PUR. */
+export function nomDeLAidant(s: EtatDesEntreprises, id: string): NomDeDonnee | null {
+  const [cle, poste] = id.split('#');
+  const ref = poste === undefined ? undefined : etablissementsDEntreprise(s).find((x) => cleDuNoeud(x) === cle);
+  const marque = ref && marqueDeLaSorte(sorteDeLEntreprise(s, ref), poste, catalogueDu(s));
+  return marque ? dataLabel(marque.label) : null;
+}
+
+/** Les gens de l'Entreprise `e` qui soutiennent `heroId`, un de ses investisseurs, chacun par le Soutien du plus haut niveau
+ *  effectif qui le donne à son poste ou à celui dont il vient (`promu`) : ceux qui sont à l'œuvre sous son œil
+ *  (`estALOeuvre`), et ceux que lui prête une Expansion passagère (`prete`) ; au plus ce qu'en dit le plus haut de ces
+ *  niveaux (`aidants`). PUR. ADE3 09 l.11, l.115 ; ADE3 11 l.21-23 ; ADE3 14 l.27 ; AA 09 l.470-471 */
+function aidantsDe(s: EtatDesEntreprises, { ref, service, niveaux, atteint, prete }: EntrepriseEnVille): { poste: string; soutien: Omit<Extract<GameOp, { op: 'assistance' }>, 'op'> }[] {
+  const cat = catalogueDu(s);
+  const venuDe = (poste: string | undefined): string[] => (poste === undefined ? [] : [poste, ...venuDe(marqueDeLaSorte(service.kind.id, poste, cat)?.poste?.promu)]);
+  const aides = niveaux.slice(0, atteint).flatMap(({ apporte }, k) => (apporte?.assistance ? [{ ...apporte.assistance, niveau: k + 1 }] : [])).reverse();
+  const presents = marquesActives(service).filter((m) => estALOeuvre(service, m, cat, true)).map((m) => ({ id: m.id, postes: venuDe(m.id), n: m.compte ?? 1 }));
+  return aides.flatMap((aide, rang) => {
+    const { poste, aidants: _, niveau, ...soutien } = aide;
+    const siens = presents.filter(({ postes }) => aides.findIndex((a) => postes.includes(a.poste)) === rang);
+    const pretes = niveau > atteint - prete ? gensDuNiveau(niveaux, niveau, nombreDInvestisseurs(entrepriseDe(s, ref))).get(poste) ?? 0 : 0;
+    return [...siens, { id: poste, n: pretes }].flatMap(({ id, n }) => Array.from({ length: n }, () => ({ poste: id, soutien })));
+  }).slice(0, aides[0]?.aidants);
+}
+
+/** Le Soutien que les gens de son Entreprise (`aidantsDe`) projettent sur chaque investisseur du groupe dans sa ville
+ *  (`entrepriseEnVille`), par id de héros. PUR. ADE3 11 l.21-23 */
+export function passifsDuPersonnel(s: EtatDeLAtelier): Map<string, PassiveMod[]> {
+  return new Map(s.party.flatMap(({ id }) => {
+    const e = entrepriseEnVille(s, id);
+    const aidants = e ? structuredClone(aidantsDe(s, e)) : []; // #2097
+    return e && aidants.length ? [[id, aidants.map(({ poste, soutien }, rang) =>
+      ({ op: { op: 'assistance' as const, ...soutien }, src: { category: 'lieuxServices' as const, id: e.service.kind.id }, de: idDeLAidant(e.ref, poste, rang), horsJeu: true as const }))]] : [];
+  }));
 }
 
 /** Le modificateur que l'atelier de l'Entreprise du héros `heroId` donne au Test `test` de sa Compétence (`atelierDuHeros`).

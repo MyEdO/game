@@ -591,11 +591,12 @@ export function testValueSplit(
 }
 
 /** Le Soutien de chacun de ceux dont l'aura soutient `meneur` sur `sujet` (op `assistance` de ses `passifsProjetes`), le plus fort
- *  de ses auras, celui de tout aidant sans `bonus`. ADE3 71 l.11 ; VDM 13 l.493 */
-function assistances(meneur: Combatant, { skill }: SujetDuJet): Map<string, number> {
+ *  de ses auras, celui de tout aidant sans `bonus` ; des seuls `employes` hors du jeu (`horsJeu`) au besoin. ADE3 71 l.11 ;
+ *  VDM 13 l.493 ; ADE3 11 l.21 */
+function assistances(meneur: Combatant, { skill }: SujetDuJet, employes = false): Map<string, number> {
   const out = new Map<string, number>();
-  for (const { op, de } of meneur.passifsProjetes ?? []) {
-    if (!skill || de === undefined || op.op !== 'assistance' || !op.tests.some((t) => refCouvre(t.skill, skill))) continue;
+  for (const { op, de, horsJeu } of meneur.passifsProjetes ?? []) {
+    if (!skill || de === undefined || (employes && !horsJeu) || op.op !== 'assistance' || !op.tests.some((t) => refCouvre(t.skill, skill))) continue;
     out.set(de, Math.max(out.get(de) ?? 0, op.bonus ?? assistBonus(1, 1)));
   }
   return out;
@@ -603,6 +604,9 @@ function assistances(meneur: Combatant, { skill }: SujetDuJet): Map<string, numb
 
 /** Les ids de ceux dont l'aura soutient `meneur` sur `sujet` (`assistances`), chacun une fois. ADE3 71 l.11 */
 export const assistantsDe = (meneur: Combatant, sujet: SujetDuJet): string[] => [...assistances(meneur, sujet).keys()];
+
+/** Les ids de ceux d'entre eux que le jeu ne porte pas : les employés de son Entreprise. ADE3 11 l.21 */
+export const employesQuiAssistent = (meneur: Combatant, sujet: SujetDuJet): string[] => [...assistances(meneur, sujet, true).keys()];
 
 /** L'aura d'`aidant` soutient-elle `meneur` sur `sujet` (`assistantsDe`) ? Il soutient alors sans Augmentation
  *  (`aidantsEligibles`), sans être adjacent (`adjacentAuMeneur`), et quelle que soit sa valeur (`candidatsDuGroupe`).
@@ -630,16 +634,17 @@ export function aidantsEligibles(
 }
 
 /** Le Soutien que les aidants `aidants` (ids, dans l'ordre du groupe) donnent à `leader` sur `sujet` : la source de la
- *  rangée `aide` de `soutien` quand elle est en vigueur, que tous donnent ensemble ; sinon le bonus des premiers sous le
- *  plafond (`ids.length === count`), chacun le sien (`assistances`). LDB 12 l.198 ; CRB 024 l.144-146 ; VDM 13 l.493 */
+ *  rangée `aide` de `soutien` quand elle est en vigueur, que tous donnent ensemble ; sinon le bonus des plus forts sous
+ *  le plafond (`ids.length === count`), chacun le sien (`assistances`). LDB 12 l.198 ; CRB 024 l.144-146 ; VDM 13 l.493 */
 export function soutienDe(leader: Combatant, sujet: SujetDuJet, aidants: readonly string[], cat: Catalogue = catalogueDuProcessus()): SupportDetail {
   const aide = ligneDeRegle('soutien', 'aide', undefined, cat);
   if (aide && !('sens' in aide)) throw new Error('Règle « soutien » : la rangée « aide » en vigueur n’est pas une source d’Avantage.');
   if (aide) return { count: aidants.length, bonus: 0, ids: [...aidants], ...(aidants.length ? { avantage: [aide] as const } : {}) };
   const un = assistBonus(1, 1);
-  const ids = aidants.slice(0, assistBonus(aidants.length, bonusDe(leader, effectiveSkillCharKey(leader, sujetEmploye(leader, sujet, cat), undefined, cat), undefined, cat)) / un);
   const siens = assistances(leader, sujet);
-  return { count: ids.length, bonus: ids.reduce((n, id) => n + (siens.get(id) ?? un), 0), ids };
+  const bonusDeLAidant = (id: string) => siens.get(id) ?? un;
+  const ids = [...aidants].sort((a, b) => bonusDeLAidant(b) - bonusDeLAidant(a)).slice(0, assistBonus(aidants.length, bonusDe(leader, effectiveSkillCharKey(leader, sujetEmploye(leader, sujet, cat), undefined, cat), undefined, cat)) / un);
+  return { count: ids.length, bonus: ids.reduce((n, id) => n + bonusDeLAidant(id), 0), ids };
 }
 
 /** Le cran d'un Soutien, l'indice de la ligne qu'il monte : le nombre d'aidants qui comptent, un seul pour une aide
@@ -647,7 +652,8 @@ export function soutienDe(leader: Combatant, sujet: SujetDuJet, aidants: readonl
 export const cranDuSoutien = (support: SupportDetail): number => (support.avantage ? 1 : support.count);
 
 /** Qui peut aider, et à quelles conditions, dans un Test de groupe : `soutiens` du jeteur sur sa voie (défaut : les
- *  membres et, sans `eligible`, ceux dont l'aura l'assiste, `assistantsDe`), `eligible` juge un aidant pour un jeteur sur
+ *  membres et, sans `eligible`, ceux dont l'aura l'assiste, `assistantsDe` ; les employés de son Entreprise l'assistent
+ *  toujours, `employesQuiAssistent`), `eligible` juge un aidant pour un jeteur sur
  *  sa voie (LDB 12 l.196) ; `sansSoutien` : LDB 12 l.197. `extraMod` entre dans la valeur de chaque membre. */
 export interface OptionsDuGroupe {
   soutiens?: (jeteur: Combatant, sujet: SujetDuJet) => readonly Combatant[];

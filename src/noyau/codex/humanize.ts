@@ -1037,15 +1037,17 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'niveauPerdu': return o.sorte ? t(o.tous ? 'codex.op.niveauPerdu.tous' : 'codex.op.niveauPerdu.sorte', { sorte: refLabel('lieuxServices', o.sorte, undefined, cat) }) : t(o.suspenduSousDette ? 'codex.op.niveauPerdu.suspendu' : 'codex.op.niveauPerdu');
     case 'detteReduite': return t('codex.op.detteReduite', { pct: o.pct });
     case 'entrepriseRachetee': return o.sorte ? t('codex.op.entrepriseRachetee.sorte', { sorte: refLabel('lieuxServices', o.sorte, undefined, cat) }) : t('codex.op.entrepriseRachetee');
-    case 'marquer': return t(o.compte === undefined ? 'codex.op.marquer' : o.compte === 'dr' ? 'codex.op.marquer.dr' : 'codex.op.marquer.compte', { sorte: refLabel('lieuxServices', o.sorte, undefined, cat), marque: marqueNommee([o.sorte.id], o.marque, cat), compte: o.compte === undefined || o.compte === 'dr' ? '' : humanizeFormula(o.compte, cat) });
+    case 'marquer': return t(o.compte === undefined ? 'codex.op.marquer' : o.compte === 'dr' ? 'codex.op.marquer.dr' : 'codex.op.marquer.compte', { sorte: o.sorte ? refLabel('lieuxServices', o.sorte, undefined, cat) : t('codex.op.marquer.entreprise'), marque: o.sorte && o.marque !== undefined ? marqueNommee([o.sorte.id], o.marque, cat) : t('codex.op.marquer.personnel'), compte: o.compte === undefined || o.compte === 'dr' ? '' : humanizeFormula(o.compte, cat) });
     case 'demarquer': {
-      const params = { sorte: refLabel('lieuxServices', o.sorte, undefined, cat), marques: o.marques.map((id) => marqueNommee([o.sorte.id], id, cat)).join(', ') };
+      const { sorte } = o;
+      const params = { sorte: sorte ? refLabel('lieuxServices', sorte, undefined, cat) : t('codex.op.marquer.entreprise'), marques: sorte && o.marques ? o.marques.map((id) => marqueNommee([sorte.id], id, cat)).join(', ') : t('codex.op.marquer.personnel') };
       const perte = o.auHasard ? t('codex.op.demarquer.auHasard', params)
         : o.n !== undefined ? t('codex.op.demarquer.unites', { ...params, n: humanizeFormula(o.n, cat) })
           : t(o.chance === undefined ? 'codex.op.demarquer' : 'codex.op.demarquer.toutes', params);
-      return perte + (o.chance === undefined ? '' : t('codex.op.demarquer.chance', { chance: o.chance }));
+      return perte + (o.chance === undefined ? '' : t('codex.op.demarquer.chance', { chance: o.chance }))
+        + (['oisifs', 'absents', 'renvoi'] as const).map((k) => (o[k] ? t(`codex.op.demarquer.${k}`) : '')).join('');
     }
-    case 'tirerLaConscience': return t('codex.op.tirerLaConscience', { sorte: refLabel('lieuxServices', o.sorte, undefined, cat), marque: marqueNommee([o.sorte.id], o.marque, cat) });
+    case 'mettreAuTravail': return t('codex.op.mettreAuTravail');
     case 'adherer': return t('codex.op.adherer', { sorte: refLabel('lieuxServices', o.sorte, undefined, cat) });
     case 'quotaAcquitte': return t('codex.op.quotaAcquitte', { sorte: refLabel('lieuxServices', o.sorte, undefined, cat) });
     case 'creancierChange': return t('codex.op.creancierChange');

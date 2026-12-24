@@ -22,6 +22,7 @@ import { apresLeReport, ecrireActeur } from './monde/combatants';
 import { tablesPosees } from './tablesPosees';
 import { siegeDuHeros } from './sieges';
 import { passifsDesRolesABord } from './shipCrew';
+import { passifsDuPersonnel } from './entreprises';
 import type { Combatant } from '../engine/types';
 
 /**
@@ -46,7 +47,7 @@ export function transitionDuJeu(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJe
 }
 
 /** Ce que lit la projection des passifs (`passifsProjetesSuivis`). */
-const ENTREES_DES_PASSIFS = ['party', 'compagnies', 'compagnieDuGroupe', 'possessions', 'battle', 'scene', 'vessel', 'travelPlan'] as const satisfies readonly (keyof EtatDeJeu)[];
+const ENTREES_DES_PASSIFS = ['party', 'compagnies', 'compagnieDuGroupe', 'possessions', 'battle', 'scene', 'vessel', 'travelPlan', 'worldMap', 'entreprises', 'ravitaillementEchange', 'detenus'] as const satisfies readonly (keyof EtatDeJeu)[];
 
 /**
  * LA MAGIE D'UN OBJET SUIT LE LIEU, L'HEURE ET SON PORTEUR (ADE II 04 l.159-172, l.293), L'ÉTAT D'UNE PIÈCE RÉCOLTÉE SON ÂGE (ZI 13 l.388-398) : une écriture qui change l'heure,
@@ -84,14 +85,15 @@ const circonstancesDuGroupe = (s: EtatDeJeu): CirconstancesDeLaMagie =>
  * copier son tableau `combatants` (à la différence de `touchActors`), que si un passif a bougé ; rejouée sans changement,
  * l'observation ne rend rien (réentrance structurelle).
  * Chaque héros placé hors de la file, ou reporté d'elle (`apresLeReport`), reçoit l'aura de ses bêtes liées qui sont avec
- * lui (`avec-son-proprietaire`, comme `compagnonsDuHeros`) : il est copié (`combattantsReecrits`). ADE3 70 l.27 ; ADE3 71 l.15
+ * lui (`avec-son-proprietaire`, comme `compagnonsDuHeros`), et l'aide des employés de son Entreprise
+ * (`passifsDuPersonnel`) : il est copié (`combattantsReecrits`). ADE3 70 l.27 ; ADE3 71 l.15 ; ADE3 11 l.21
  */
 function passifsProjetesSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaPartie>): Partial<EtatDeJeu> {
   if (ENTREES_DES_PASSIFS.every((k) => s[k] === prev[k])) return {};
   const { battle, possessions } = s;
   const desRoles = passifsDesRolesABord(s);
-  const voulusPour = (c: Combatant, auras: ReturnType<typeof aurasDuCombat>): Combatant['passifsProjetes'] => {
-    const projetes = [...(auras.get(c.id) ?? []), ...(desRoles.get(c.id) ?? [])];
+  const voulusPour = (c: Combatant, auras: ReturnType<typeof aurasDuCombat>, duPersonnel?: ReturnType<typeof passifsDuPersonnel>): Combatant['passifsProjetes'] => {
+    const projetes = [...(auras.get(c.id) ?? []), ...(desRoles.get(c.id) ?? []), ...(duPersonnel?.get(c.id) ?? [])];
     return projetes.length ? projetes : undefined;
   };
   const memes = (c: Combatant, voulus: Combatant['passifsProjetes']): boolean => JSON.stringify(voulus) === JSON.stringify(c.passifsProjetes);
@@ -112,9 +114,10 @@ function passifsProjetesSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<Catalogue
     (libres.has(p.ownerId) && !enFile.has(p.uid) && !p.destroyed && p.location.kind === 'avec-son-proprietaire' && estLieeAuMaitre(p, cat)
       ? [tablesPosees().projeterLaBeteHorsRencontre(p, cat)] : []));
   const horsRencontre = aurasDuCombat(null, [...libres.values(), ...betes].map((c) => ({ ...c, pos: undefined })), possessions);
+  const duPersonnel = passifsDuPersonnel(s);
   const { battle: _file, ...ecriture } = combattantsReecrits({ ...s, battle: null }, (c) => {
     if (!libres.has(c.id)) return c;
-    const voulus = voulusPour(c, horsRencontre);
+    const voulus = voulusPour(c, horsRencontre, duPersonnel);
     return memes(c, voulus) ? c : { ...c, passifsProjetes: voulus };
   });
   return { ...ecriture, ...(change ? { battle: { ...battle! } } : {}) };

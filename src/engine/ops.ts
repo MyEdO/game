@@ -856,8 +856,10 @@ export interface PassiveMod {
   /** Entité ÉMETTRICE en ids stables — c'est elle qui NOMME la composante d'un détail de jet et lui
    *  donne son renvoi Codex (`passivePartLine`). À poser à l'ÉMISSION, jamais devinée au rendu. */
   src?: CodexTarget;
-  /** Id du combattant qui émet l'aura projetée (`aurasDuCombat`). */
+  /** Id du combattant qui émet l'aura projetée (`aurasDuCombat`), ou d'un employé qui n'en est pas un (`horsJeu`). */
   de?: string;
+  /** Un employé de l'Entreprise du porteur émet le passif (`passifsDuPersonnel`) : aucun combattant de l'état ne porte `de`. ADE3 11 l.21 */
+  horsJeu?: true;
   /** Nom PROPRE de l'émetteur, pour une entité HORS CATALOGUE (armure forgée à la main, mutation
    *  maison) : il n'y a aucune fiche à ouvrir, mais la composante doit rester NOMMÉE — jamais repliée
    *  sur sa famille (« Passif »). Lu par `passivePartLine` quand `src` manque ou ne résout pas. */
@@ -3181,7 +3183,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'faveurRabaissee':
       case 'marquer':
       case 'demarquer':
-      case 'tirerLaConscience':
+      case 'mettreAuTravail':
       case 'adherer':
       case 'quotaAcquitte':
       case 'incidentDeBete':

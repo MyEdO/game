@@ -51,6 +51,7 @@ import { entreeDeFait, faitDArgent, nomDeSource, sourceDuLot } from '../engine/f
 import { entreeDeDonnee, entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
 import { betesEnSelle } from '../engine/mountTravel';
 import { catalogueDu } from '../engine/catalogueDu';
+import { marqueDeLaSorte } from '../engine/croissances';
 import { possessionLabel, type Possession } from '../engine/possession';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { PlayerText } from '../i18n/playerText';
@@ -58,12 +59,12 @@ import { detruireLaPossession } from './possessionsFlow';
 import { fromBrass } from '../engine/money';
 import { bienDuHeros, conditionCtxDe, creditBourse, faitsDuMouvement, mouvementDeLaBourseDuGroupe, payerEnObjets, type Cotisation } from './bourseFlow';
 import { statuerSurLesLotsIllicites } from './carriers';
-import { tirerLaConscience } from './conscience';
+import { tirerLesConsciences } from './personnel';
 import { jouerLOpDesContacts } from './contacts';
 import { jouerLOpDeLaJustice, lieuDuHeros, patrouilleAuLieu } from './justiceFlow';
 import { placeById } from './worldMap';
 import { alterLeMarche } from './portFlow';
-import { demarquer, marquer, refusDeMarquer } from './marques';
+import { demarquer, ecrireLEtablissement, marquer, refusDeMarquer } from './marques';
 import { acquitterLeQuota, adherer } from './adhesions';
 import { etablissementDe, memeVille } from '../engine/factions';
 import { jouerLOpDIntermede, refusDeLOpDIntermede } from './opsDIntermede';
@@ -341,9 +342,10 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, re
 }
 
 /** Une op de l'Entreprise qui vise l'établissement d'une `sorte` nommée. */
-type OpDuBien = Exclude<Extract<OpDeLEntreprise, { sorte?: unknown }>, { op: 'adherer' | 'quotaAcquitte' | 'tirerLaConscience' }>;
+type OpDuBien = Exclude<Extract<OpDeLEntreprise, { sorte?: unknown }>, { op: 'adherer' | 'quotaAcquitte' }>;
 
-/** L'op `o` sur l'établissement `bien` que tient le héros `heroId` : une marque posée, levée ou réduite, son dernier niveau ou tous
+/** L'op `o` sur l'établissement `bien` que tient le héros `heroId` : une marque posée, des gens engagés, qui tirent leur
+ *  Conscience professionnelle (`tirerLesConsciences`), levés ou réduits, son dernier niveau ou tous
  *  perdus, son rachat au double du dernier coût payé pour lui ; rend les entrées du journal qui le disent. DSLF 059 l.25 ;
  *  DSLF 060 */
 function jouerLOpDuBien(get: Get, set: Set, o: OpDuBien, heroId: string, bien: RefDeLieu, ctx: ContexteDuMonde): EntreeDuJournal[] {
@@ -352,8 +354,12 @@ function jouerLOpDuBien(get: Get, set: Set, o: OpDuBien, heroId: string, bien: R
   const valeurDe = (f: FormuleLiee) => Math.round(valeurLiee(f, hero, catalogueDu(get())));
   const etablissement = garanti(bien.etablissement, bien.lieu, 'établissement du héros');
   switch (o.op) {
-    case 'marquer': return marquer(get, set, bien, o, valeurDe, ctx.issue?.sl);
-    case 'demarquer': return lignesOuDe(get, set, o, ctx, demarquer(get, set, bien, o, valeurDe, ctx.des));
+    case 'marquer': {
+      const lignes = marquer(get, set, bien, o, valeurDe, ctx.issue?.sl);
+      const { kind } = garanti(etablissementDe(get().worldMap, bien), etablissement, 'établissement du héros');
+      return o.marque !== undefined && !marqueDeLaSorte(kind.id, o.marque, catalogueDu(get()))?.poste ? lignes : [...lignes, ...tirerLesConsciences(get, set, bien)];
+    }
+    case 'demarquer': return lignesOuDe(get, set, o, ctx, demarquer(get, set, bien, o, heroId, valeurDe, ctx.des));
     case 'niveauPerdu': return o.tous ? detruireLesEtablissements(get, set, bien.lieu, [etablissement]) : dechoir(get, set, bien);
     case 'entrepriseRachetee': {
       const montant = 2 * dernierCout(get(), bien);
@@ -368,16 +374,19 @@ function jouerLOpDuBien(get: Get, set: Set, o: OpDuBien, heroId: string, bien: R
 /** L'op `o` sur l'Entreprise du héros `heroId` (`entrepriseDuHeros`) : sa dette (intérêt majoré ou multiplié, Faveur due à
  *  son créancier, saisie, réduction, vente à un autre créancier), son niveau perdu ou suspendu, son rachat, l'Événement de sa
  *  sorte, le Statut de ses Sources, une Source inventée, le modificateur de ses Tests de gain, les suites de ses
- *  Événements, une Faveur rabaissée ; la Conscience professionnelle d'un employé (`conscience.ts`) ; son adhésion à un
+ *  Événements, une Faveur rabaissée ; ses gens ; un établissement mis au travail ; son adhésion à un
  *  établissement (`adhesions.ts`) ; une autre op à `sorte` nommée vise l'établissement qu'il en tient (`bienDuHeros`,
  *  `jouerLOpDuBien`) ; rend les entrées du journal qui le disent, aucune sans Entreprise, ou sans dette pour
  *  une op de la dette. ADE3 07 l.27-29 ; ADE3 09 ; ADE3 10-19 ; DSLF 059 l.25 */
 function jouerLOpDeLEntreprise(get: Get, set: Set, o: OpDeLEntreprise, heroId: string, ctx: ContexteDuMonde): EntreeDuJournal[] {
   if (o.op === 'adherer') return adherer(get, set, heroId, o.sorte.id, refDeLieuDe(garanti(o.etablissement, o.op, 'établissement posé par la composition (`flowDeLActivite`)')));
   if (o.op === 'quotaAcquitte') return acquitterLeQuota(get, set, heroId, o.sorte.id);
-  if (o.op === 'tirerLaConscience') return lignesOuDe(get, set, o, ctx, tirerLaConscience(get, set, o, heroId, ctx.des));
+  if (o.op === 'mettreAuTravail') {
+    ecrireLEtablissement(get, set, refDeLieuDe(o.etablissement), (service) => ({ ...service, ordre: true }));
+    return [];
+  }
   if (o.op === 'marquer' || o.op === 'demarquer' || ('sorte' in o && o.sorte)) {
-    const bien = o.sorte && bienDuHeros(get(), heroId, o.sorte.id);
+    const bien = o.sorte ? bienDuHeros(get(), heroId, o.sorte.id) : entrepriseDuHeros(get(), heroId);
     return bien ? jouerLOpDuBien(get, set, o, heroId, bien, ctx) : [];
   }
   const ref = entrepriseDuHeros(get(), heroId);

@@ -65,7 +65,7 @@ export interface MondeEnLecture extends VueDuRavitaillement, VueDesFaveurs {
   /** Les ids des rangées d'Événement que les héros ont tirées cet interlude. LSS 41 l.9 */
   readonly rangeesTirees: readonly string[];
   readonly contenanceAFlot: number;
-  readonly entreprises: Readonly<Partial<Record<string, { readonly investi: Readonly<Record<string, number>> }>>>;
+  readonly entreprises: Readonly<Partial<Record<string, { readonly investi: Readonly<Record<string, number>>; readonly dette?: { readonly niveauSuspendu?: true } }>>>;
   readonly detenteursDuGrief: (faction: Id<'faction'>) => readonly string[];
   /** Le nombre des membres vivants de toutes les compagnies de la faction, groupe engagé et réserves compris. */
   readonly membresVivants: (faction: Id<'faction'>) => number;

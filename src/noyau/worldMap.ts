@@ -61,7 +61,17 @@ import { trouveDans } from '../engine/milieux';
 import { libelleOuAbsence } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { colonneDeLaTaille } from '../engine/disponibilite';
-import { apportAtteint, croissanceDuLieu, niveauEnVue, richesseEcrite, tailleEcrite, type VueDuRavitaillement } from '../engine/croissances';
+import {
+  apportAtteint,
+  croissanceDuLieu,
+  marqueDeLaSorte,
+  marquesActives,
+  tenuALOeuvre,
+  niveauEnVue,
+  richesseEcrite,
+  tailleEcrite,
+  type VueDuRavitaillement,
+} from '../engine/croissances';
 import type { Settlement } from '../data/schemas/grammaire/valeurs';
 import type { compagnieDeDepartSchema, TenantDAuteur } from '../data/schemas/grammaire/faction';
 import type { Id } from '../data/schemas/grammaire/ref';
@@ -743,6 +753,27 @@ function offreQuiDeveloppe(place: MapPlace, service: PlaceService, sorte?: Pick<
     : [];
 }
 
+/** L'offre qui met au travail les gens de l'établissement `service` du lieu `place`, faite à qui le tient ou y investit tant
+ *  qu'un d'eux a tiré sa Conscience professionnelle sans qu'un poste le tienne (`tenuALOeuvre`) ni qu'on le leur ait
+ *  ordonné (`ordre`) : un Test de Commandement, à la Difficulté que fixe leur table, quoi qu'ils aient tiré. AA 09 l.467 */
+function offreQuiMetAuTravail(place: MapPlace, service: PlaceService, cat: Catalogue): Offre[] {
+  const libres = marquesActives(service).some((m) => marqueDeLaSorte(service.kind.id, m.id, cat)?.poste?.conscience && !tenuALOeuvre(service, m.id, cat));
+  if (!libres || service.ordre || !regle(CONSCIENCE_PROFESSIONNELLE, cat)) return [];
+  const difficulty = findEffectTableById(CONSCIENCE_PROFESSIONNELLE, cat).entries.flatMap((r) => r.conscience?.bacle?.ordre ?? [])[0];
+  return difficulty
+    ? [{
+      id: OFFRE_QUI_MET_AU_TRAVAIL, temps: { minutes: 60 },
+      flow: {
+        kind: 'test', test: { skill: { id: 'commandement' }, difficulty },
+        reussite: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'mettreAuTravail', etablissement: { lieu: { id: place.id }, etablissement: { id: service.id } } }] } },
+        echec: { kind: 'sequence', etapes: [] },
+      },
+      when: { kind: 'any', of: [{ kind: 'etablissements', sortes: [service.kind.id], min: 1, duHeros: true }, { kind: 'gereUneEntreprise', sorte: { id: service.kind.id } }] },
+      refus: { texte: t('usable.mettre-au-travail.refus') },
+    }]
+    : [];
+}
+
 /** Le niveau suivant de l'établissement `service` parmi les `niveaux` de sa sorte ; `undefined` : il est au plus haut, ou
  *  sa sorte ne se développe pas. */
 export const niveauQuiSuit = (service: Pick<PlaceService, 'niveau'>, niveaux: readonly NiveauDEtablissement[] | undefined): NiveauDEtablissement | undefined =>
@@ -750,6 +781,8 @@ export const niveauQuiSuit = (service: Pick<PlaceService, 'niveau'>, niveaux: re
 
 /** L'offre qui développe un établissement (`offreQuiDeveloppe`). */
 export const OFFRE_QUI_DEVELOPPE = 'developper';
+/** L'offre qui met les gens d'un établissement au travail (`offreQuiMetAuTravail`). */
+export const OFFRE_QUI_MET_AU_TRAVAIL = 'mettre-au-travail';
 
 /**
  * API UNIQUE des SERVICES d'un lieu (#343) : compose en UNE liste le port (`place.port`), le marché
@@ -785,7 +818,7 @@ export function placeServices(place: MapPlace, scene: Scene | undefined = undefi
       hostLine: def?.hostLine,
       backdrop: def?.backdrop?.id,
       merchantArchetype: def?.merchantArchetype?.id,
-      offres: [...offresDuService(def?.offres, s.offres), ...offreQuiDeveloppe(place, s, def), ...(def?.affiche ? vue.affiches?.() ?? [] : [])],
+      offres: [...offresDuService(def?.offres, s.offres), ...offreQuiDeveloppe(place, s, def), ...offreQuiMetAuTravail(place, s, cat), ...(def?.affiche ? vue.affiches?.() ?? [] : [])],
       acces: s,
       ...(s.scene ? { scene: s.scene } : {}),
     };
@@ -964,7 +997,9 @@ import { projetSchema } from '../data/schemas/defs-scenes/projet';
 import { sceneSchema } from '../data/schemas/defs-scenes/scene';
 import type { SourceRef } from '../data/schemas/grammaire/valeurs';
 import { versDisque } from '../data/schemas/grammaire/prose';
-import { collectionDuCatalogue, entreeDe, entreeDeLaCollection, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, entreeDeLaCollection, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
+import { CONSCIENCE_PROFESSIONNELLE } from '../engine/gages';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** Identité de campagne pour la bibliothèque (#766) — PLATE à la racine du document depuis #1467

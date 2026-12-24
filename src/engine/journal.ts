@@ -128,6 +128,9 @@ type DetailDeDonnee =
    *  unités à `reste`. DSLF 060 */
   | { nature: 'marquePosee'; marque: PlayerText; compte?: number }
   | { nature: 'marqueLevee'; marque: PlayerText; perdus?: number; reste?: number }
+  /** `n` des gens d'un poste absents jusqu'à l'interlude suivant ; `n` promus à un poste. ADE3 09 l.27 ; ADE3 11 l.23 */
+  | { nature: 'gensAbsents'; marque: PlayerText; n: number }
+  | { nature: 'gensPromus'; marque: PlayerText; n: number }
   /** Les comptes d'un établissement réglés au tenant : ses gains, ses charges payées, impayées, la part de profit versée, en
    *  sous de cuivre. Salzenmund 65 l.74-90 */
   | { nature: 'exploitationReglee'; gains: number; charges: number; impaye: number; part: number }

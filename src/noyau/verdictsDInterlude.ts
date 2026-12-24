@@ -60,6 +60,7 @@ import {
   type EntreeDuDataset,
 } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
+import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { RNG } from '../engine/dice';
 import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { facesDuDe, findTableEntry } from '../engine/tables';
@@ -137,6 +138,7 @@ import { etablissementDe, memeVille, tenantDe } from '../engine/factions';
 import {
   aidantsEligibles,
   possesses,
+  employesQuiAssistent,
   soutienDe,
   soutienMod,
   testValue,
@@ -2457,6 +2459,15 @@ function voiesDuTest(
 /** Le bonus au Test d'apprentissage d'un Talent après `echecs` tentatives ratées. LDB 23 l.72 */
 export const bonusDesEchecs = (echecs: number): number => 10 * echecs;
 
+/** La ligne du Soutien que ses familiers et les employés de son Entreprise donnent au héros `h` sur le Test `test` d'une
+ *  Activité ; aucune sans aidant. PUR. LDB 12 l.195 ; VDM 13 l.528 ; ADE3 11 l.21 */
+export function soutienDInterlude(s: EtatDInterlude, h: Combatant, test: SujetDuJet): ModLine[] {
+  const cat = catalogueDu(s);
+  const familiers = animauxDuHeros(s, h, { auFamilier: true }).map((p) => laBeteHorsRencontre(p, cat));
+  const aidants = [...aidantsEligibles(familiers, h, test, undefined, cat).map((c) => c.id), ...employesQuiAssistent(h, test)];
+  return [soutienMod(soutienDe(h, test, aidants, cat), cat) ?? []].flat();
+}
+
 /** PRÉ-JET d'une Activité d'interlude : la voie, sa valeur, sa Difficulté et ses modificateurs, par la
  *  spec UNIQUE des Activités (`travelActivitySpec`), et sa LIGNE de jet montée par `rollLine` (base nue,
  *  composantes nommées, cible). Le geste (`openCatalogActivity`) en pose son pending, le volet en rend la
@@ -2469,13 +2480,7 @@ export function preJetDActivite(
   const cat = catalogueDu(s);
   const jouee = activiteALaPeriode(s, heroId, def);
   if (!h || !voies) return undefined;
-  // LDB 12 l.195 ; VDM 13 l.528
-  const familiers = animauxDuHeros(s, h, { auFamilier: true }).map((p) => laBeteHorsRencontre(p, cat));
-  const soutienA = (test: TestDesigne): ModLine[] => {
-    const soutien = soutienMod(soutienDe(h, test, aidantsEligibles(familiers, h, test, undefined, cat).map((c) => c.id), cat), cat);
-    return soutien ? [soutien] : [];
-  };
-  const spec = travelActivitySpec(h, jouee, { ...voies, mods: (test) => [...(voies.mods ?? []), ...modsDeLaPeriode(s, heroId, def.id), ...soutienA(test)] }, cat);
+  const spec = travelActivitySpec(h, jouee, { ...voies, mods: (test) => [...(voies.mods ?? []), ...modsDeLaPeriode(s, heroId, def.id), ...soutienDInterlude(s, h, test)] }, cat);
   if (!spec || spec.target === null) return undefined;
   // Une valeur POSÉE par la voie (arme visée, Focalisation) ne se décompose pas en Niveau de Compétence.
   const valeurPosee = (voies.voies ?? []).some((v) => v.valeur != null);
