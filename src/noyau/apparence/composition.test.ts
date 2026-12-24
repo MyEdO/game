@@ -110,7 +110,7 @@ const cat = catalogueDeTest({
   }],
   'vehicles.json': [{
     id: COQUE, type: 'vehicles', label: 'Coque de test', source: SOURCE,
-    hull: { char: { endurance: 40, B: 40 }, bodyShape: 'vehicule', propulsion: 'maritime' },
+    hull: { char: { endurance: 40, B: 40 }, bodyShape: 'vehicule' }, voies: [{ voie: { id: 'maritime' } }],
   }],
   'naval-traits.json': [{ id: AMELIORATION, type: 'naval-traits', label: 'Amélioration de test', kind: 'amelioration', desc: 'Amélioration de test.' }],
 });

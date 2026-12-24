@@ -98,7 +98,7 @@ function groupesAEgalite(get: Get, ids: readonly string[]): string[][] {
   const groupes: Combatant[][] = [];
   for (const id of ids) {
     const c = enCombat(get, id);
-    const groupe = groupes.find(([g]) => comparerLInitiative(g, c, catalogue) === 0 && strikesLast(g.weapons) === strikesLast(c.weapons));
+    const groupe = groupes.find(([g]) => comparerLInitiative(g, c, catalogue) === 0 && strikesLast(g, catalogue) === strikesLast(c, catalogue));
     if (groupe) groupe.push(c);
     else groupes.push([c]);
   }

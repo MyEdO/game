@@ -27,6 +27,7 @@ import type { PerilInterruptHandler } from './authorPerils';
 import type { CibleDEtal, EntreeDEtal } from './etalLotFlow';
 import type * as sites from './sites';
 import type * as engendrer from './engendrer';
+import type * as intrigueFlow from './intrigueFlow';
 import type * as ecritureDeParchemin from './ecritureDeParchemin';
 import type * as gesteDArete from './gesteDArete';
 import type * as partyFlow from './partyFlow';
@@ -63,6 +64,7 @@ import type * as portFlow from './portFlow';
 import type * as pursuitFlow from './pursuitFlow';
 import type * as poursuiteDuCombat from './poursuiteDuCombat';
 import type * as poursuiteComplexe from './poursuiteComplexe';
+import type * as poursuiteDuDesengage from './poursuiteDuDesengage';
 import type * as poursuiteParObstacles from './poursuiteParObstacles';
 import type * as restFlow from './restFlow';
 import type * as rituelFlow from './rituelFlow';
@@ -88,6 +90,7 @@ import type * as travelFlow from './travelFlow';
 import type * as journeeEnSelle from './journeeEnSelle';
 import type * as travelPostes from './travelPostes';
 import type * as rencontresDeVoyage from './rencontresDeVoyage';
+import type * as chargeDeChoc from './combat/chargeDeChoc';
 import type * as contactDuSort from './contactDuSort';
 import type * as creationEnCours from './creation/creationEnCours';
 
@@ -116,6 +119,7 @@ export interface Departage {
 export type GenreDEtape =
   | (typeof sites.GENRES_D_ETAPE)[number]
   | (typeof engendrer.GENRES_D_ETAPE)[number]
+  | (typeof intrigueFlow.GENRES_D_ETAPE)[number]
   | (typeof authorPerils.GENRES_D_ETAPE)[number]
   | (typeof roundHooks.GENRES_D_ETAPE)[number]
   | (typeof initiativeDeCombat.GENRES_D_ETAPE)[number]
@@ -148,6 +152,7 @@ export type GenreDEtape =
   | (typeof pursuitFlow.GENRES_D_ETAPE)[number]
   | (typeof poursuiteDuCombat.GENRES_D_ETAPE)[number]
   | (typeof poursuiteComplexe.GENRES_D_ETAPE)[number]
+  | (typeof poursuiteDuDesengage.GENRES_D_ETAPE)[number]
   | (typeof poursuiteParObstacles.GENRES_D_ETAPE)[number]
   | (typeof restFlow.GENRES_D_ETAPE)[number]
   | (typeof rituelFlow.GENRES_D_ETAPE)[number]
@@ -171,6 +176,7 @@ export type GenreDEtape =
   | (typeof travelPostes.GENRES_D_ETAPE)[number]
   | (typeof rencontresDeVoyage.GENRES_D_ETAPE)[number]
   | (typeof creationEnCours.GENRES_D_ETAPE)[number]
+  | (typeof chargeDeChoc.GENRES_D_ETAPE)[number]
   | (typeof contactDuSort.GENRES_D_ETAPE)[number]
   | (typeof gesteDArete.GENRES_D_ETAPE)[number]
   | (typeof partyFlow.GENRES_D_ETAPE)[number]

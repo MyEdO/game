@@ -11,6 +11,10 @@ describe('formatManeuverMeasure', () => {
   it('constante seule → « N m »', () => {
     expect(formatManeuverMeasure({ plus: 20 })).toBe('20 m');
   });
+  it('Caractéristique entière → « Initiative m » ; ajout propre à une Taille → sa mesure à elle', () => {
+    expect(formatManeuverMeasure({ charOf: 'initiative' })).toBe('Initiative m');
+    expect(formatManeuverMeasure({ plus: 3, parTaille: { enorme: 12 } })).toBe('3 m ; Énorme : 12 m');
+  });
   it('mesure vide → « 0 m »', () => {
     expect(formatManeuverMeasure({})).toBe('0 m');
   });

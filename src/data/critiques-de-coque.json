@@ -1,0 +1,1517 @@
+[
+  {
+    "id": "navire-cargaison",
+    "type": "critiques-de-coque",
+    "label": "Critiques de navire — Cargaison",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 117,
+      "note": "MDG 13 l.694-702"
+    },
+    "localisation": {
+      "id": "cargaison"
+    },
+    "tables": [
+      "navire"
+    ],
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 2,
+        "id": "ballots-a-la-mer",
+        "label": "Ballots à la mer",
+        "shrapnel": 2,
+        "note": "1d100 points d'Enc de cargaison passent par-dessus bord. Éclats 2."
+      },
+      {
+        "min": 3,
+        "max": 4,
+        "id": "au-feu-dans-la-cale",
+        "label": "Au feu dans la cale !",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "en-flammes-navire"
+            },
+            "value": 1
+          }
+        ],
+        "sansAvarie": true,
+        "note": "La Localisation Cargaison subit un État En flammes."
+      },
+      {
+        "min": 5,
+        "max": 6,
+        "id": "cargaison-endommagee",
+        "label": "Cargaison endommagée",
+        "shrapnel": 4,
+        "note": "1d100 points d'Enc de cargaison sont détruits. Éclats 4."
+      },
+      {
+        "min": 7,
+        "max": 8,
+        "id": "cargaison-detruite",
+        "label": "Cargaison détruite",
+        "shrapnel": 6,
+        "note": "2d100 points d'Enc de cargaison sont détruits. Éclats 6."
+      },
+      {
+        "min": 9,
+        "max": 10,
+        "id": "explosion-du-depot-de-munitions",
+        "label": "Explosion du dépôt de munitions",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "en-flammes-navire"
+            },
+            "value": 3
+          }
+        ],
+        "hullCrits": {
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "sansAvarie": true,
+        "note": "Un incendie éclate dans la réserve de poudre noire et de munitions du navire. La Localisation Cargaison subit trois États En flammes et le bateau subit 1d10 Critiques sur la Coque. Si le vaisseau n'a pas besoin de dépôt de munitions et ne transporte pas de réserve de poudre noire, un énorme incendie éclate à la place. La Localisation Cargaison subit trois États En flammes."
+      }
+    ]
+  },
+  {
+    "id": "navire-greement",
+    "type": "critiques-de-coque",
+    "label": "Critiques de navire — Gréement",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 118,
+      "note": "MDG 13 l.705-718"
+    },
+    "localisation": {
+      "id": "greement"
+    },
+    "tables": [
+      "navire"
+    ],
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 1,
+        "id": "cordages-rompus",
+        "label": "Cordages rompus",
+        "note": "Une partie du gréement est endommagée et risque de céder. Si un membre d'équipage grimpe au gréement avant que des réparations soient effectuées, il a 25 % de chances de s'appuyer sur les cordages fragilisés. Dans ce cas, il doit réussir un Test d'Athlétisme Complexe (–10) sous peine de tomber du gréement. Réparation : Test de Perception Difficile (–20) pour repérer les dégâts. Test étendu de Voile Facile (+40) pour un total de 10 DR pour le réparer."
+      },
+      {
+        "min": 2,
+        "max": 2,
+        "id": "voiles-trouees",
+        "label": "Voiles trouées",
+        "passive": [
+          {
+            "op": "moveMod",
+            "mod": -1
+          },
+          {
+            "op": "skillDRBonus",
+            "skill": {
+              "id": "voile"
+            },
+            "bonus": -1
+          }
+        ],
+        "note": "Les voiles du bateau sont criblées de trous ; le M de Voile du navire est réduit de 1 et les Tests de Voile subissent –1 DR. Réparation : Test étendu de Métier (Tailleur) Facile (+40) pour un total de 20 DR."
+      },
+      {
+        "min": 3,
+        "max": 3,
+        "id": "vergue-detachee",
+        "label": "Vergue détachée",
+        "passive": [
+          {
+            "op": "moveScale",
+            "num": 1,
+            "den": 2
+          },
+          {
+            "op": "skillDRBonus",
+            "skill": {
+              "id": "voile"
+            },
+            "bonus": -1
+          }
+        ],
+        "note": "L'une des vergues s'est détachée de son mât et pend mollement, retenue par les cordages. Le Mouvement du navire grâce à sa Voile est divisé par deux et les Tests de Voile subissent –1 DR. Si un Personnage se trouve dans le gréement, il doit réussir un Test d'Athlétisme Accessible (+20) sous peine de tomber. Réparation : Test étendu de Voile Accessible (+20) pour un total de 30 DR.",
+        "crewHit": {
+          "crewTarget": {
+            "stations": [
+              "greement",
+              "nid-de-pie"
+            ]
+          },
+          "test": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "athletisme"
+              },
+              "difficulty": "accessible"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "fall",
+                    "hauteur": {
+                      "table": {
+                        "id": "tomberDuGreement"
+                      }
+                    }
+                  }
+                ],
+                "on": "target"
+              }
+            }
+          }
+        }
+      },
+      {
+        "min": 4,
+        "max": 4,
+        "id": "voiles-dechirees",
+        "label": "Voiles déchirées",
+        "passive": [
+          {
+            "op": "moveMod",
+            "mod": -2
+          },
+          {
+            "op": "skillDRBonus",
+            "skill": {
+              "id": "voile"
+            },
+            "bonus": -1
+          }
+        ],
+        "note": "Les voiles ont subi des déchirures importantes ; le M de Voile du bateau est réduit de 2 et les Tests de Voile subissent –1 DR. Réparation : Test étendu de Métier (Tailleur) Accessible (+20) pour un total de 30 DR."
+      },
+      {
+        "min": 5,
+        "max": 5,
+        "id": "beaupre-brise",
+        "label": "Beaupré brisé",
+        "shrapnel": 2,
+        "note": "Le vaisseau ne peut plus utiliser son Clinfoc s'il en a un. Éclats 2. Réparation : Test étendu de Métier (Constructeur de navires) Intermédiaire (+0) pour un total de 40 DR."
+      },
+      {
+        "min": 6,
+        "max": 6,
+        "id": "greement-degrade",
+        "label": "Gréement dégradé",
+        "passive": [
+          {
+            "op": "skillDRBonus",
+            "skill": {
+              "id": "voile"
+            },
+            "bonus": -2
+          },
+          {
+            "op": "skillDRBonus",
+            "skill": {
+              "id": "escalade"
+            },
+            "bonus": -2
+          }
+        ],
+        "note": "Le gréement s'est rompu, s'est coincé ou a été abîmé, les cordes sont toutes emmêlées et doivent être tranchées et remplacées. Les Tests d'Escalade et de Voile subissent –2 DR. Si un Personnage se trouve dans le gréement, il doit réussir un Test d'Athlétisme Intermédiaire (+0) sous peine de tomber. Réparation : Test étendu de Voile Intermédiaire (+0) pour un total de 40 DR.",
+        "crewHit": {
+          "crewTarget": {
+            "stations": [
+              "greement",
+              "nid-de-pie"
+            ]
+          },
+          "test": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "athletisme"
+              },
+              "difficulty": "intermediaire"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "fall",
+                    "hauteur": {
+                      "table": {
+                        "id": "tomberDuGreement"
+                      }
+                    }
+                  }
+                ],
+                "on": "target"
+              }
+            }
+          }
+        }
+      },
+      {
+        "min": 7,
+        "max": 7,
+        "id": "voiles-detruites",
+        "label": "Voiles détruites",
+        "passive": [
+          {
+            "op": "moveScale",
+            "num": 0,
+            "den": 1
+          }
+        ],
+        "note": "Les voiles sont en lambeaux. Le vaisseau ne peut plus se déplacer en étant propulsé par ses voiles. Si un Personnage se trouve dans le gréement, il doit réussir un Test d'Athlétisme Accessible (+20) sous peine de tomber. Réparation : Test étendu de Métier (Tailleur) Complexe (–10) pour un total de 40 DR.",
+        "crewHit": {
+          "crewTarget": {
+            "stations": [
+              "greement",
+              "nid-de-pie"
+            ]
+          },
+          "test": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "athletisme"
+              },
+              "difficulty": "accessible"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "fall",
+                    "hauteur": {
+                      "table": {
+                        "id": "tomberDuGreement"
+                      }
+                    }
+                  }
+                ],
+                "on": "target"
+              }
+            }
+          }
+        }
+      },
+      {
+        "min": 8,
+        "max": 8,
+        "id": "mat-fissure",
+        "label": "Mât fissuré",
+        "shrapnel": 6,
+        "note": "Le mât est fêlé et émet des craquements inquiétants. Éclats 6. Jusqu'à ce que le mât soit réparé, effectuez un Test de Résistance Facile (+40) pour le navire à chaque Tour. En cas d'échec, il subit la Blessure Critique Mât brisé. Réparation : Test étendu de Métier (Charpentier) Complexe (–10) pour un total de 40 DR."
+      },
+      {
+        "min": 9,
+        "max": 9,
+        "id": "vergue-brisee",
+        "label": "Vergue brisée",
+        "passive": [
+          {
+            "op": "moveScale",
+            "num": 0,
+            "den": 1
+          }
+        ],
+        "shrapnel": 8,
+        "note": "L'une des vergues s'est brisée. Le vaisseau ne peut plus se déplacer en étant propulsé par ses voiles. Éclats 8. Si un Personnage se trouve dans le gréement, il doit réussir un Test d'Athlétisme Intermédiaire (+0) sous peine de tomber. Réparation : Test étendu de Métier (Charpentier) Complexe (–10) pour un total de 50 DR.",
+        "crewHit": {
+          "crewTarget": {
+            "stations": [
+              "greement",
+              "nid-de-pie"
+            ]
+          },
+          "test": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "athletisme"
+              },
+              "difficulty": "intermediaire"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "fall",
+                    "hauteur": {
+                      "table": {
+                        "id": "tomberDuGreement"
+                      }
+                    }
+                  }
+                ],
+                "on": "target"
+              }
+            }
+          }
+        }
+      },
+      {
+        "min": 10,
+        "max": 10,
+        "id": "mat-brise",
+        "label": "Mât brisé",
+        "passive": [
+          {
+            "op": "moveScale",
+            "num": 0,
+            "den": 1
+          }
+        ],
+        "reparationDeVoile": {
+          "testType": {
+            "id": "entretien"
+          },
+          "difficulty": "difficile",
+          "dr": 80,
+          "facteur": 0.25
+        },
+        "shrapnel": 10,
+        "note": "Le vaisseau ne peut plus se déplacer en étant propulsé par ses voiles. Éclats 10. Si un Personnage se trouve dans le gréement, il doit réussir un Test d'Athlétisme Complexe (–10) sous peine de tomber. Réparation : Test d'équipage étendu d'Entretien Difficile (–20) pour un total de 80 DR afin d'installer une voile improvisée pouvant propulser le bateau à 25 % de sa vitesse normale. Une réparation totale ne peut être effectuée qu'en atteignant la terre ferme et en remettant totalement en état le vaisseau.",
+        "crewHit": {
+          "crewTarget": {
+            "stations": [
+              "greement",
+              "nid-de-pie"
+            ]
+          },
+          "test": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "athletisme"
+              },
+              "difficulty": "complexe"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "fall",
+                    "hauteur": {
+                      "table": {
+                        "id": "tomberDuGreement"
+                      }
+                    }
+                  }
+                ],
+                "on": "target"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "navire-coque",
+    "type": "critiques-de-coque",
+    "label": "Critiques de navire — Coque",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 119,
+      "note": "MDG 13 l.721-744"
+    },
+    "localisation": {
+      "id": "coque"
+    },
+    "tables": [
+      "navire"
+    ],
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 1,
+        "id": "coque-abimee",
+        "label": "Coque abîmée",
+        "note": "La coque est criblée de petits trous et de brûlures de poudre. Cela la rend disgracieuse et retire les avantages de l'Amélioration Lissage si le bateau en est doté. Réparation : Test étendu de Métier (Charpentier) Facile (+40) pour un total de 10 DR afin de nettoyer et de reboucher la coque."
+      },
+      {
+        "min": 2,
+        "max": 2,
+        "id": "barre-abimee",
+        "label": "Barre abîmée",
+        "note": "Les dommages qu'a subi la barre ou le système de pilotage l'ont rendu fragile. La prochaine fois qu'un Test de Manœuvre donne un échec avec –3 DR ou plus, la barre se brise. Il ne sera alors plus possible de diriger le bateau jusqu'à ce qu'elle soit réparée. Réparation : Test de Perception Difficile (–20) pour repérer les dégâts. Test étendu de Métier (Charpentier) Facile (+40) pour un total de 10 DR afin de remettre la barre en état."
+      },
+      {
+        "min": 3,
+        "max": 3,
+        "id": "coque-degradee",
+        "label": "Coque dégradée",
+        "shrapnel": 4,
+        "note": "Des trous profonds ont été creusés dans la coque. Éclats 4. Si un Personnage se trouve sur le pont, il doit réussir un Test d'Athlétisme Accessible (+20) sous peine de subir l'État À Terre. Réparation : Test étendu de Métier (Charpentier) Facile (+40) pour un total de 20 DR afin de nettoyer et de reboucher la coque.",
+        "crewHit": {
+          "crewTarget": {
+            "stations": [
+              "pont"
+            ]
+          },
+          "test": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "athletisme"
+              },
+              "difficulty": "accessible"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "a-terre"
+                    },
+                    "value": 1
+                  }
+                ],
+                "on": "target"
+              }
+            }
+          }
+        }
+      },
+      {
+        "min": 4,
+        "max": 4,
+        "id": "dommages-sous-la-ligne-de-flottaison",
+        "label": "Dommages sous la ligne de flottaison",
+        "passive": [
+          {
+            "op": "skillDRBonus",
+            "testType": {
+              "id": "manoeuvre"
+            },
+            "bonus": -1
+          }
+        ],
+        "note": "La coque reste étanche, mais les Dégâts causent des irrégularités dans sa structure qui réduisent le score de Man du vaisseau de –1 DR. Réparation : le bateau va devoir être amené en cale sèche ou à un quai sec, puis il faudra réussir un Test étendu de Métier (Charpentier) Facile (+40) pour un total de 20 DR afin de reboucher la coque."
+      },
+      {
+        "min": 5,
+        "max": 5,
+        "id": "gouvernail-endommage",
+        "label": "Gouvernail endommagé",
+        "passive": [
+          {
+            "op": "skillDRBonus",
+            "testType": {
+              "id": "manoeuvre"
+            },
+            "bonus": -1
+          }
+        ],
+        "shrapnel": 1,
+        "note": "Le gouvernail est tordu et fissuré. La Caractéristique Man du navire est réduite de 1. Éclats 1. Si un Personnage se trouve sur le pont, il doit réussir un Test d'Athlétisme Accessible (+20) sous peine de subir l'État À Terre. Réparation : Test étendu de Métier (Charpentier) Intermédiaire (+0) pour un total de 10 DR.",
+        "crewHit": {
+          "crewTarget": {
+            "stations": [
+              "pont"
+            ]
+          },
+          "test": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "athletisme"
+              },
+              "difficulty": "accessible"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "a-terre"
+                    },
+                    "value": 1
+                  }
+                ],
+                "on": "target"
+              }
+            }
+          }
+        }
+      },
+      {
+        "min": 6,
+        "max": 6,
+        "id": "quille-dechiquetee",
+        "label": "Quille déchiquetée",
+        "passive": [
+          {
+            "op": "skillDRBonus",
+            "skill": {
+              "id": "voile"
+            },
+            "bonus": -1
+          },
+          {
+            "op": "skillDRBonus",
+            "skill": {
+              "id": "ramer"
+            },
+            "bonus": -1
+          }
+        ],
+        "note": "La quille est trouée, ce qui rend le vaisseau globalement moins stable. Tous les Tests de Navigation subissent –1 DR jusqu'à ce qu'elle soit réparée. Si un Personnage se trouve sur le pont, il doit réussir un Test d'Athlétisme Accessible (+20) sous peine de subir l'État À Terre. Réparation : le bateau va devoir être amené en cale sèche ou à un quai sec, puis il faudra réussir un Test étendu de Métier (Charpentier) Intermédiaire (+0) pour un total de 20 DR afin de remettre en état la quille.",
+        "crewHit": {
+          "crewTarget": {
+            "stations": [
+              "pont"
+            ]
+          },
+          "test": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "athletisme"
+              },
+              "difficulty": "accessible"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "a-terre"
+                    },
+                    "value": 1
+                  }
+                ],
+                "on": "target"
+              }
+            }
+          }
+        }
+      },
+      {
+        "min": 7,
+        "max": 7,
+        "id": "gouvernail-brise",
+        "label": "Gouvernail brisé",
+        "passive": [
+          {
+            "op": "skillDRBonus",
+            "testType": {
+              "id": "manoeuvre"
+            },
+            "bonus": -3
+          }
+        ],
+        "shrapnel": 3,
+        "note": "Le gouvernail est détruit. La Caractéristique Man du navire est réduite de 3. Éclats 3. Si un Personnage se trouve sur le pont, il doit réussir un Test d'Athlétisme Accessible (+20) sous peine de subir l'État À Terre. Réparation : Test d'équipage étendu d'Entretien Difficile (–20) pour un total de 80 DR afin d'installer un gouvernail improvisé. Même avec ce bricolage en place, la Caractéristique Man du navire reste réduite de 1. Une réparation totale ne peut être effectuée qu'en atteignant la terre ferme et en remettant totalement en état le vaisseau.",
+        "crewHit": {
+          "crewTarget": {
+            "stations": [
+              "pont"
+            ]
+          },
+          "test": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "athletisme"
+              },
+              "difficulty": "accessible"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "a-terre"
+                    },
+                    "value": 1
+                  }
+                ],
+                "on": "target"
+              }
+            }
+          }
+        }
+      },
+      {
+        "min": 8,
+        "max": 8,
+        "id": "voie-d-eau-au-dessus-de-la-ligne-de-flottaison",
+        "label": "Voie d'eau au-dessus de la ligne de flottaison",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "voie-d-eau"
+            },
+            "value": 1
+          }
+        ],
+        "shrapnel": 6,
+        "note": "Voie d'eau 1. Éclats 6. Réparation : Test étendu de Métier (Charpentier) Intermédiaire (+0) pour un total de 20 DR afin de reboucher le trou."
+      },
+      {
+        "min": 9,
+        "max": 9,
+        "id": "voie-d-eau-au-niveau-de-la-ligne-de-flottaison",
+        "label": "Voie d'eau au niveau de la ligne de flottaison",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "voie-d-eau"
+            },
+            "value": 2
+          }
+        ],
+        "shrapnel": 4,
+        "note": "Voie d'eau 2. Éclats 4. Réparation : Test étendu de Métier (Charpentier) Complexe (–10) pour un total de 30 DR afin de reboucher le trou."
+      },
+      {
+        "min": 10,
+        "max": 10,
+        "id": "voie-d-eau-en-dessous-de-la-ligne-de-flottaison",
+        "label": "Voie d'eau en dessous de la ligne de flottaison",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "voie-d-eau"
+            },
+            "value": 4
+          }
+        ],
+        "shrapnel": 2,
+        "note": "Voie d'eau 4. Éclats 2. Réparation : Test étendu de Métier (Charpentier) Difficile (–20) pour un total de 30 DR afin de reboucher le trou."
+      }
+    ]
+  },
+  {
+    "id": "navire-avirons",
+    "type": "critiques-de-coque",
+    "label": "Critiques de navire — Avirons",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 120,
+      "note": "MDG 13 l.747-756"
+    },
+    "localisation": {
+      "id": "avirons"
+    },
+    "tables": [
+      "navire"
+    ],
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 2,
+        "id": "bancs-disperses",
+        "label": "Bancs dispersés",
+        "passive": [
+          {
+            "op": "moveScale",
+            "num": 0,
+            "den": 1
+          }
+        ],
+        "note": "Les sièges sur lesquels les rameurs s'assoient sont éparpillés par l'impact. Impossible de ramer jusqu'à ce qu'ils soient remis en place. Si un Personnage se trouve aux avirons, il doit réussir un Test d'Athlétisme Accessible (+20) sous peine de subir l'État À Terre. Réparation : Test étendu de Force Facile (+40) pour un total de 10 DR afin de remettre les bancs en ordre.",
+        "crewHit": {
+          "crewTarget": {
+            "stations": [
+              "avirons"
+            ]
+          },
+          "test": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "athletisme"
+              },
+              "difficulty": "accessible"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "a-terre"
+                    },
+                    "value": 1
+                  }
+                ],
+                "on": "target"
+              }
+            }
+          }
+        }
+      },
+      {
+        "min": 3,
+        "max": 4,
+        "id": "avirons-degrades",
+        "label": "Avirons dégradés",
+        "passive": [
+          {
+            "op": "moveMod",
+            "mod": -1
+          },
+          {
+            "op": "skillDRBonus",
+            "skill": {
+              "id": "ramer"
+            },
+            "bonus": -1
+          }
+        ],
+        "shrapnel": 2,
+        "note": "Les avirons d'un côté du bateau sont fissurés, le M d'Avirons du navire est réduit de 1 et les Tests de Ramer subissent –1 DR. Éclats 2. Réparation : Test étendu de Métier (Charpentier) Intermédiaire (+0) pour un total de 10 DR."
+      },
+      {
+        "min": 5,
+        "max": 6,
+        "id": "tolets-abimes",
+        "label": "Tolets abîmés",
+        "passive": [
+          {
+            "op": "moveMod",
+            "mod": -1
+          },
+          {
+            "op": "skillDRBonus",
+            "skill": {
+              "id": "ramer"
+            },
+            "bonus": -1
+          },
+          {
+            "op": "skillDRBonus",
+            "testType": {
+              "id": "manoeuvre"
+            },
+            "bonus": -2
+          }
+        ],
+        "shrapnel": 4,
+        "note": "Les tolets (les pièces servant à fixer les avirons) d'un côté du vaisseau sont fissurés, le M d'Avirons du bateau est réduit de 1 et les Tests de Ramer subissent –1 DR. La Man du bateau est réduite de –2 DR. Éclats 4. Réparation : Test étendu de Métier (Charpentier) Intermédiaire (+0) pour un total de 20 DR."
+      },
+      {
+        "min": 7,
+        "max": 8,
+        "id": "avirons-brises",
+        "label": "Avirons brisés",
+        "passive": [
+          {
+            "op": "moveMod",
+            "mod": -2
+          },
+          {
+            "op": "skillDRBonus",
+            "skill": {
+              "id": "ramer"
+            },
+            "bonus": -2
+          }
+        ],
+        "shrapnel": 5,
+        "note": "Les avirons d'un côté du bateau sont brisés, le M d'Avirons du navire est réduit de 2 et les Tests de Ramer subissent –2 DR. Éclats 5. Réparation : Test étendu de Métier (Charpentier) Complexe (–10) pour un total de 20 DR."
+      },
+      {
+        "min": 9,
+        "max": 10,
+        "id": "bancs-fracasses",
+        "label": "Bancs fracassés",
+        "passive": [
+          {
+            "op": "moveScale",
+            "num": 0,
+            "den": 1
+          }
+        ],
+        "shrapnel": 6,
+        "note": "Les sièges sur lesquels les rameurs s'assoient sont détruits. Impossible de ramer jusqu'à ce qu'ils soient remplacés. Éclats 6. Si un Personnage se trouve aux avirons, il doit réussir un Test d'Athlétisme Difficile (–20) sous peine de subir l'État À Terre. Réparation : Test étendu de Métier (Charpentier) Difficile (–20) pour un total de 40 DR.",
+        "crewHit": {
+          "crewTarget": {
+            "stations": [
+              "avirons"
+            ]
+          },
+          "test": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "athletisme"
+              },
+              "difficulty": "difficile"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "a-terre"
+                    },
+                    "value": 1
+                  }
+                ],
+                "on": "target"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "navire-equipements",
+    "type": "critiques-de-coque",
+    "label": "Critiques de navire — Équipements",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 120,
+      "note": "MDG 13 l.758-766"
+    },
+    "localisation": {
+      "id": "equipements"
+    },
+    "tables": [
+      "navire"
+    ],
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 2,
+        "id": "cabestan-bloque",
+        "label": "Cabestan bloqué",
+        "note": "L'ancre du navire plonge dans les profondeurs et ne peut plus être relevée jusqu'à ce que le cabestan soit réparé. À chaque Tour, l'ancre a 10 % de chances de se prendre dans quelque chose sous l'eau et d'empêcher le bateau de se déplacer. Réparation : Test étendu de Métier (Ingénieur) Facile (+40) pour un total de 10 DR afin de remettre en état le cabestan, ou bien l'ancre peut être levée en réussissant un Test étendu de Force Très Difficile (–30) pour un total de 20 DR."
+      },
+      {
+        "min": 3,
+        "max": 4,
+        "id": "canon-detache",
+        "label": "Canon détaché",
+        "note": "Les cordages fixant l'un des canons se rompent et il roule dans tous les sens sur le pont. L'équipage du canon doit réussir un Test d'Athlétisme Intermédiaire (+0) sous peine de subir un coup infligeant 12 Dégâts. Réparation : Test étendu de Force Accessible (+20) pour un total de 5 DR afin de remettre le canon à sa place.",
+        "crewHit": {
+          "crewTarget": {
+            "poste": {
+              "familles": [
+                "canon"
+              ]
+            }
+          },
+          "test": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "athletisme"
+              },
+              "difficulty": "intermediaire"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "wounds",
+                    "amount": 12,
+                    "ignoreTB": false,
+                    "ignoreAP": false
+                  }
+                ],
+                "on": "target"
+              }
+            }
+          }
+        }
+      },
+      {
+        "min": 5,
+        "max": 6,
+        "id": "ancre-perdue",
+        "label": "Ancre perdue",
+        "note": "Le vaisseau ne peut plus jeter son ancre. Réparation : impossible, l'objet doit être récupéré ou remplacé. Si des objets lourds adaptés se trouvent à bord du navire, le MJ peut décider qu'une ancre improvisée peut être bricolée."
+      },
+      {
+        "min": 7,
+        "max": 8,
+        "id": "canon-perdu",
+        "label": "Canon perdu",
+        "note": "L'un des gros canons, ou un pierrier si le bateau n'en comporte pas, passe par dessus bord et est perdu. Réparation : impossible, l'objet doit être récupéré ou remplacé.",
+        "ops": [
+          {
+            "op": "removeShipPoste",
+            "familles": [
+              "canon",
+              "pierrier"
+            ]
+          }
+        ]
+      },
+      {
+        "min": 9,
+        "max": 10,
+        "id": "embarcation-de-bord-perdue",
+        "label": "Embarcation de bord perdue",
+        "note": "Qu'elle soit stockée sur le pont ou remorquée, l'Embarcation de bord est perdue. La prochaine fois que l'équipage doit descendre à terre, cela pourrait causer des problèmes. Réparation : impossible, l'objet doit être récupéré ou remplacé."
+      }
+    ]
+  },
+  {
+    "id": "navire-fluvial-greement",
+    "type": "critiques-de-coque",
+    "label": "Critiques fluviaux — Gréement",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 29,
+      "note": "MSRC 07 l.76-78"
+    },
+    "localisation": {
+      "id": "greement"
+    },
+    "tables": [
+      "navire-fluvial"
+    ],
+    "entries": [
+      {
+        "id": "greement-fluvial",
+        "label": "Gréement",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "derive"
+            },
+            "value": 1
+          }
+        ],
+        "crewHit": {
+          "crewTarget": {
+            "stations": [
+              "pont"
+            ]
+          },
+          "test": {
+            "kind": "test",
+            "test": {
+              "characteristic": "initiative",
+              "difficulty": "intermediaire"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "wounds",
+                    "amount": 5,
+                    "ignoreTB": false,
+                    "ignoreAP": false
+                  },
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "empetre"
+                    },
+                    "value": 1
+                  }
+                ],
+                "on": "target"
+              }
+            }
+          }
+        },
+        "note": "La voile lâche et entraîne avec elle cordes et palans. Toute personne présente sur le pont doit faire un Test d'Initiative ou subir +5 Dégâts, et gagner un État *Empêtré*. Tant que le gréement n'est pas réparé, le bateau ne peut que se laisser dériver."
+      }
+    ]
+  },
+  {
+    "id": "navire-fluvial-avirons",
+    "type": "critiques-de-coque",
+    "label": "Critiques fluviaux — Rames",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 29,
+      "note": "MSRC 07 l.80-82"
+    },
+    "localisation": {
+      "id": "avirons"
+    },
+    "tables": [
+      "navire-fluvial"
+    ],
+    "entries": [
+      {
+        "id": "rames-fluvial",
+        "label": "Rames",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "derive"
+            },
+            "value": 1
+          }
+        ],
+        "crewHit": {
+          "crewTarget": {
+            "stations": [
+              "avirons"
+            ]
+          },
+          "ops": [
+            {
+              "op": "wounds",
+              "amount": 5,
+              "ignoreTB": false,
+              "ignoreAP": false
+            }
+          ]
+        },
+        "note": "Les rames volent en éclat, et les échardes infligent +5 Dégâts aux rameurs. Tant que les rames ne sont pas remplacées, le bateau ne peut que se laisser dériver. Ou alors, un coup critique aux rames n'en détruit qu'une seule, selon la direction de l'attaque. Quelques Rounds sont nécessaires pour y parvenir, mais avec un Test de **Métier (Construction de bateaux** ou **Charpentier) Complexe (–10)**, un Personnage peut utiliser la rame cassée comme une godille improvisée, et la placer à la poupe du bateau pour le diriger et le faire avancer à 50 % de sa vitesse normale. Diriger un bateau grâce à une godille nécessite un Test de **Navigation Intermédiaire (+0)**."
+      }
+    ]
+  },
+  {
+    "id": "navire-fluvial-gouvernail",
+    "type": "critiques-de-coque",
+    "label": "Critiques fluviaux — Gouvernail",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 29,
+      "note": "MSRC 07 l.84-86"
+    },
+    "localisation": {
+      "id": "gouvernail"
+    },
+    "tables": [
+      "navire-fluvial"
+    ],
+    "entries": [
+      {
+        "id": "gouvernail-fluvial",
+        "label": "Gouvernail",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "gouvernail-brise"
+            },
+            "value": 1
+          }
+        ],
+        "crewHit": {
+          "crewTarget": {
+            "role": {
+              "id": "timonier"
+            }
+          },
+          "ops": [
+            {
+              "op": "wounds",
+              "amount": 5,
+              "ignoreTB": false,
+              "ignoreAP": false
+            }
+          ]
+        },
+        "note": "Le gouvernail vole en éclat, et les échardes infligent +5 Dégâts au timonier. Tant qu'il n'est pas réparé, tous les Tests de **Navigation** pour diriger le bateau sont **Très Difficiles (–30)**."
+      }
+    ]
+  },
+  {
+    "id": "navire-fluvial-coque",
+    "type": "critiques-de-coque",
+    "label": "Critiques fluviaux — Coque",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 29,
+      "note": "MSRC 07 l.88-90"
+    },
+    "localisation": {
+      "id": "coque"
+    },
+    "tables": [
+      "navire-fluvial"
+    ],
+    "entries": [
+      {
+        "id": "coque-fluvial",
+        "label": "Coque",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "voie-d-eau"
+            },
+            "value": 1
+          }
+        ],
+        "note": "Il y a un trou dans le bateau, qui commence à prendre l'eau. Il coule en un nombre de minutes égal à son Endurance (voir *Il y a un trou*, plus bas). S'il y a des marchandises à bord, l'eau peut les endommager, voire les détruire."
+      }
+    ]
+  },
+  {
+    "id": "navire-fluvial-superstructure",
+    "type": "critiques-de-coque",
+    "label": "Critiques fluviaux — Superstructure",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 29,
+      "note": "MSRC 07 l.92-94"
+    },
+    "localisation": {
+      "id": "superstructure"
+    },
+    "tables": [
+      "navire-fluvial"
+    ],
+    "entries": [
+      {
+        "id": "superstructure-fluvial",
+        "label": "Superstructure",
+        "crewHit": {
+          "crewTarget": {
+            "stations": [
+              "cale"
+            ]
+          },
+          "test": {
+            "kind": "test",
+            "test": {
+              "characteristic": "initiative",
+              "difficulty": "intermediaire"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "wounds",
+                    "amount": 5,
+                    "ignoreTB": false,
+                    "ignoreAP": false
+                  }
+                ],
+                "on": "target"
+              }
+            }
+          }
+        },
+        "sansAvarie": true,
+        "note": "Si le bateau dispose d'une cale, et que cette dernière est touchée, tous les Personnages qui s'y trouvent doivent faire un Test d'**Initiative** ou subir +5 Dégâts à cause des éclats d'échardes. À part ça, le bateau n'est pas affecté."
+      }
+    ]
+  },
+  {
+    "id": "vehicule-harnachement",
+    "type": "critiques-de-coque",
+    "label": "Critiques de véhicule — Harnachement",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 29,
+      "note": "EDOC 07 l.336-338"
+    },
+    "localisation": {
+      "id": "harnachement"
+    },
+    "tables": [
+      "vehicule-a-quatre-roues",
+      "vehicule-a-deux-roues"
+    ],
+    "entries": [
+      {
+        "id": "harnachement-rompu",
+        "label": "Harnachement",
+        "note": "Les brancards sont brisés, les brides coupées, ou les bêtes sont séparées du véhicule d'une autre manière. Traitez cela comme un Problème de véhicule Incontrôlable."
+      }
+    ]
+  },
+  {
+    "id": "vehicule-roues",
+    "type": "critiques-de-coque",
+    "label": "Critiques de véhicule — Roues",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 30,
+      "note": "EDOC 07 l.341-343"
+    },
+    "localisation": {
+      "id": "roues"
+    },
+    "tables": [
+      "vehicule-a-quatre-roues"
+    ],
+    "entries": [
+      {
+        "id": "roue-cassee",
+        "label": "Roues",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "vehicule-hors-d-usage"
+            },
+            "value": 1
+          }
+        ],
+        "note": "Une roue se casse ou tombe, nécessitant des réparations avant que le véhicule ne puisse poursuivre sa route."
+      }
+    ]
+  },
+  {
+    "id": "vehicule-a-deux-roues-roues",
+    "type": "critiques-de-coque",
+    "label": "Critiques de véhicule à deux roues — Roues",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 30,
+      "note": "EDOC 07 l.341-343"
+    },
+    "localisation": {
+      "id": "roues"
+    },
+    "tables": [
+      "vehicule-a-deux-roues"
+    ],
+    "entries": [
+      {
+        "id": "vehicule-renverse",
+        "label": "Roues",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "vehicule-hors-d-usage"
+            },
+            "value": 1
+          }
+        ],
+        "crewHit": {
+          "crewTarget": {
+            "occupants": "tous"
+          },
+          "ops": [
+            {
+              "op": "fall",
+              "hauteur": {
+                "metres": 1
+              }
+            }
+          ]
+        },
+        "note": "Une roue se casse ou tombe, nécessitant des réparations avant que le véhicule ne puisse poursuivre sa route. Un véhicule à deux roues se renverse, se débarrasse de son chargement et projette ses passagers au sol dans une chute d'1 mètre."
+      }
+    ]
+  },
+  {
+    "id": "vehicule-chargement",
+    "type": "critiques-de-coque",
+    "label": "Critiques de véhicule — Sièges/chargement",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 30,
+      "note": "EDOC 07 l.345-347"
+    },
+    "maison": "La moitié des Dégâts s'arrondit à l'inférieur : le livre ne le dit pas (EDOC 07 l.347), la règle voisine arrondit ainsi la moitié des PX (LDB 75 l.11). #7491",
+    "localisation": {
+      "id": "chargement"
+    },
+    "tables": [
+      "vehicule-a-quatre-roues",
+      "vehicule-a-deux-roues"
+    ],
+    "entries": [
+      {
+        "id": "siege-ou-chargement-troue",
+        "label": "Sièges/chargement",
+        "crewHit": {
+          "crewTarget": {
+            "occupants": "un"
+          },
+          "ops": [
+            {
+              "op": "wounds",
+              "amount": {
+                "parTranche": 2,
+                "of": {
+                  "degatsDuCoup": true
+                }
+              },
+              "ignoreTB": false,
+              "ignoreAP": false
+            }
+          ]
+        },
+        "note": "L'attaque touche l'endroit où les gens sont assis ou bien là où les marchandises sont stockées, occasionnant un trou important dans le véhicule. La moitié des Dégâts de l'attaque est également infligée à un élément aléatoire du chargement ou à un passager à l'intérieur du véhicule."
+      }
+    ]
+  },
+  {
+    "id": "chaise-chargement",
+    "type": "critiques-de-coque",
+    "label": "Critiques de chaise ou de litière — Sièges/chargement",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 30,
+      "note": "EDOC 07 l.345-347"
+    },
+    "maison": "La moitié des Dégâts s'arrondit à l'inférieur : le livre ne le dit pas (EDOC 07 l.347), la règle voisine arrondit ainsi la moitié des PX (LDB 75 l.11). #7491",
+    "localisation": {
+      "id": "chargement"
+    },
+    "tables": [
+      "chaise-et-litieres"
+    ],
+    "entries": [
+      {
+        "id": "brancard-brise",
+        "label": "Sièges/chargement",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "vehicule-hors-d-usage"
+            },
+            "value": 1
+          }
+        ],
+        "crewHit": {
+          "crewTarget": {
+            "occupants": "un"
+          },
+          "ops": [
+            {
+              "op": "wounds",
+              "amount": {
+                "parTranche": 2,
+                "of": {
+                  "degatsDuCoup": true
+                }
+              },
+              "ignoreTB": false,
+              "ignoreAP": false
+            }
+          ]
+        },
+        "note": "L'attaque touche l'endroit où les gens sont assis ou bien là où les marchandises sont stockées, occasionnant un trou important dans le véhicule. La moitié des Dégâts de l'attaque est également infligée à un élément aléatoire du chargement ou à un passager à l'intérieur du véhicule. Une chaise ou une litière a l'un de ses brancards brisé, tombe au sol et demeure immobilisée."
+      }
+    ]
+  }
+]

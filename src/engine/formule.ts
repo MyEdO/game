@@ -3,6 +3,7 @@
  */
 import { bonus, bonusDe, effectiveChar } from './characteristics';
 import { paDuBouclier, paPortes } from './armourBypass';
+import { effectiveMovement } from './encumbrance';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { sizeGap, type SizeCategory } from './size';
@@ -12,25 +13,27 @@ import type { CharKey, Combatant } from './types';
 import { pxDuBareme, type TermeDeBareme } from './modeleDeProgression';
 import type { Formula, FormuleAuDR, FormuleDe, FormuleLiee, FormuleSansTirage, OpsCtx, PerSL, TermeDeDR, TermeDeJet, TermeLie } from './ops';
 
-/** Le champ du contexte où se lit chaque DR qu'une échelle ou un palier nomme. LRCC 23 l.235 ; LDB 47 l.17 */
-export const CHAMP_DU_DR = { incantation: 'drDIncantation', option: 'drDOption' } as const satisfies Record<NonNullable<PerSL['de']>, keyof OpsCtx>;
+/** Le champ du contexte où se lit chaque DR du lancer qu'une échelle ou un palier nomme. LRCC 23 l.235 ; LDB 47 l.17 */
+export const CHAMP_DU_DR = { incantation: 'drDIncantation', option: 'drDOption' } as const satisfies Record<Exclude<NonNullable<PerSL['de']>, 'auteur'>, keyof OpsCtx>;
 
-/** Les DR qu'une Formule, une échelle `PerSL` ou un palier peut lire : celui du Test courant, celui du Test d'Incantation et
- *  ceux alloués à l'option du Sort. */
-export type DrsDuCtx = Pick<OpsCtx, 'issue' | 'drDIncantation' | 'drDOption'>;
+/** Les DR qu'une Formule, une échelle `PerSL` ou un palier peut lire : celui du Test courant, celui du Test d'Incantation,
+ *  ceux alloués à l'option du Sort et celui du Test de l'auteur. */
+export type DrsDuCtx = Pick<OpsCtx, 'issue' | 'drDIncantation' | 'drDOption'> & { jetDeLAuteur?: Readonly<{ sl: number }> };
 
 /** Lecture d'une valeur par Caractéristique : le profil d'un porteur au statbloc (`traitsDuPorteur`). */
 export type LectureDeCarac = (k: CharKey) => number;
 
 /** Le RÉFÉRENT d'une formule : ses Caractéristiques (`charOf`), leurs Bonus (`bonusOf`) et, pour un combattant,
  *  ses Blessures maximales (`blessuresMax`), ceux qu'il a mis hors de combat (`misHorsDeCombat`), son barème de
- *  récompense (`bareme`), sa Corruption (`corruption`), ses PA portés (`paPortes`) et ceux de son bouclier (`paDuBouclier`),
+ *  récompense (`bareme`), sa Corruption (`corruption`), ses doses du jour (`dosesDuJour`), ses PA portés (`paPortes`) et ceux de son bouclier (`paDuBouclier`), son Mouvement (`mouvement`),
  *  ses crans de Taille sous une autre (`cransSousLaTaille`), son Standing (`standing`) ; pour le navire de campagne, sa Taille (`tailleDuNavire`) et
- *  la valeur de sa cargaison (`valeurCargaison`), ou, au groupe aussi, celle de ses seuls lots illicites. `cible` est le référent de la cible de l'op (`surLaCible`). */
+ *  la valeur de sa cargaison (`valeurCargaison`), ou, au groupe aussi, celle de ses seuls lots illicites ; pour une op, les Dégâts du coup
+ *  qui la cause (`degatsDuCoup`). `cible` est le référent de la cible de l'op (`surLaCible`). */
 export interface Referent {
   carac: LectureDeCarac; bonusDe: LectureDeCarac; blessuresMax?: () => number; misHorsDeCombat?: (victime: string | undefined) => number;
-  bareme?: (t: TermeDeBareme) => number; tailleDuNavire?: () => number; valeurCargaison?: (lots: true | 'illicite') => number; corruption?: () => number; paPortes?: () => number; paDuBouclier?: () => number;
+  bareme?: (t: TermeDeBareme) => number; tailleDuNavire?: () => number; valeurCargaison?: (lots: true | 'illicite') => number; corruption?: () => number; dosesDuJour?: (objet: string) => number; paPortes?: () => number; paDuBouclier?: () => number; mouvement?: () => number;
   cransSousLaTaille?: (taille: SizeCategory) => number; standing?: () => number;
+  degatsDuCoup?: () => number;
   cible?: Referent;
 }
 
@@ -48,8 +51,10 @@ export const caracDuCombattant = (ref: Combatant, cat: Catalogue = catalogueDuPr
   misHorsDeCombat: (victime) => nombreDeMisHorsDeCombat([ref], victime),
   bareme: (t) => pxDuBareme(ref, t),
   corruption: () => ref.corruption ?? 0,
+  dosesDuJour: (objet) => ref.dosesDuJour?.[objet] ?? 0,
   paPortes: () => paPortes(ref, cat),
   paDuBouclier: () => paDuBouclier(ref, cat),
+  mouvement: () => effectiveMovement(ref, cat),
   cransSousLaTaille: (taille) => Math.max(0, sizeGap(taille, ref.size, cat)),
   standing: () => actorStatus(ref, cat).standing,
 });
@@ -83,14 +88,17 @@ export function evaluer<J>(
   if ('stacks' in f) return stacks ?? 0;
   if ('engagedAdvantageGap' in f) return gap ?? 0;
   if ('woundsDealt' in f) return woundsDealt ?? 0;
+  if ('degatsDuCoup' in f) return ref.degatsDuCoup?.() ?? 0;
   if ('blessuresMax' in f) return ref.blessuresMax?.() ?? 0;
   if ('misHorsDeCombat' in f) return ref.misHorsDeCombat?.(f.victime) ?? 0;
   if ('tailleDuNavire' in f) return ref.tailleDuNavire?.() ?? 0;
   if ('valeurCargaison' in f) return ref.valeurCargaison?.(f.valeurCargaison) ?? 0;
   if ('bareme' in f) return ref.bareme?.(f) ?? 0;
   if ('corruption' in f) return ref.corruption?.() ?? 0;
+  if ('dosesDuJour' in f) return ref.dosesDuJour?.(f.dosesDuJour.id) ?? 0;
   if ('paPortes' in f) return ref.paPortes?.() ?? 0;
   if ('paDuBouclier' in f) return ref.paDuBouclier?.() ?? 0;
+  if ('mouvement' in f) return ref.mouvement?.() ?? 0;
   if ('cransSousLaTaille' in f) return ref.cransSousLaTaille?.(f.cransSousLaTaille) ?? 0;
   if ('tailleDuLieu' in f || 'mise' in f) return 0;
   if ('standing' in f) return ref.standing?.() ?? 0;
@@ -140,7 +148,7 @@ export function valeurAuxDes(
 }
 
 /** Le DR que lit le terme `t`, 0 hors d'un Test. */
-const valeurDuDR = (t: TermeDeDR, drs: DrsDuCtx): number => drLu(drs, t.sl === 'incantation' ? 'incantation' : undefined) ?? 0;
+const valeurDuDR = (t: Extract<TermeDeJet, { sl: unknown }>, drs: DrsDuCtx): number => drLu(drs, t.sl === true ? undefined : t.sl) ?? 0;
 
 /** Le terme de jet `t`, son dé résolu par `de`. */
 const valeurDuTerme = (t: TermeDeJet, de: (spec: DiceSpec) => number, rolled?: number, drs: DrsDuCtx = {}): number =>
@@ -150,8 +158,14 @@ const valeurDuTerme = (t: TermeDeJet, de: (spec: DiceSpec) => number, rolled?: n
  *  LDB 47 l.17 */
 export function drLu(drs: DrsDuCtx, de: PerSL['de']): number | undefined {
   if (de === undefined) return drs.issue?.sl;
+  if (de === 'auteur') return drs.jetDeLAuteur?.sl ?? jetDeLAuteurNonLie();
   const champ = CHAMP_DU_DR[de];
   return drs[champ] ?? drDuLancerNonLie(champ);
+}
+
+/** Le DR du Test de l'auteur lu hors de la branche de ce Test : anomalie de portée, jamais un 0 muet. */
+function jetDeLAuteurNonLie(): never {
+  throw new Error('MyEdO/game#7491 — DR du Test de l’auteur lu hors d’un Test que l’auteur jette (OpsCtx.jetDeLAuteur, FlowTest.jeteur).');
 }
 
 /** Un DR du lancer lu hors d'un contexte de lancer qui le pose : anomalie de portée, jamais un 0 muet. */

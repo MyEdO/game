@@ -5,7 +5,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   vise, sousPeur, indiceDePeur, isAfflictionActive, targetedTrigger, targetCausedSourcesFor, psychImmuneToFrom,
-  refreshDefendedPsych, sansPeurVs, sourceCombattant, type PsychAffliction,
+  refreshDefendedPsych, sansPeurVs, sourceCombattant, type PsychAffliction, sourceInterlocuteur,
 } from './psychology';
 import { psychDRAdjust } from './combat';
 import { ciblePsy } from './psych/ciblage';
@@ -147,8 +147,8 @@ describe('les lecteurs : déclencher lit le perçu, s’appliquer lit l’appart
 
   it('malus social « contenu » (LDB 21 l.19, l.48) : contre les Groupes que le Test décrit', () => {
     const tester = mk('t', { psychTraits: [{ type: animosite, cible: ciblePsy.groupe(groupeDuTrait) }] });
-    expect(socialPsychMod(tester, [groupeDuTrait], cat)).toBe(-20);
-    expect(socialPsychMod(tester, [], cat)).toBe(0);
+    expect(socialPsychMod(tester, sourceInterlocuteur([groupeDuTrait]), cat)).toBe(-20);
+    expect(socialPsychMod(tester, sourceInterlocuteur([]), cat)).toBe(0);
   });
 });
 

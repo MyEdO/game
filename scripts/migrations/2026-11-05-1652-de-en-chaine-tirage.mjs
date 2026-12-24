@@ -21,7 +21,7 @@
  * peut y ajouter des tirages ou des effets signés (#1812). Toute chaîne hors du patron ou tout document non
  * canonique est un ARRÊT nominatif (exit 1), AUCUNE écriture.
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { serializeDataset } from '../../src/data/schemas/serialize.ts';
 
@@ -92,6 +92,7 @@ function recenser(noeud, acc = [], chemin = '') {
 const ecritures = [];
 for (const fichier of DOCUMENTS) {
   const chemin = `${ROOT}src/data/${fichier}`;
+  if (!existsSync(chemin)) continue;
   const brut = readFileSync(chemin, 'utf8');
   const doc = JSON.parse(brut);
   if (brut !== serializeDataset(doc)) { arrets.push(`${fichier} : forme non canonique`); continue; }

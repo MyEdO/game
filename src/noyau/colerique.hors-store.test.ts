@@ -43,7 +43,7 @@ function reussirLIncantation(banc: Banc, dr: number): void {
   const lanceur = actorIn(banc.getState(), pc.casterId)!;
   const sort = findSpellById(pc.spellId)!;
   banc.setState({ pendingCast: { ...pc, result, ...surincantationDuMoteur(banc.getState(), pc, lanceur, sort, result, undefined) } });
-  const cran = Math.max(0, ...cransDOption(sort, castOvercastSurplus(result, undefined)));
+  const cran = Math.max(0, ...cransDOption(sort, castOvercastSurplus(sort, result, undefined, lanceur)));
   if (!aiDriven(banc.getState(), lanceur)) banc.getState().jetRegler('incantation', 'surincantationOption', cran);
   expect(banc.getState().pendingCast!.overcast?.option ?? 0, 'le plus haut palier que le surplus paie').toBe(cran);
   banc.getState().jetValider('incantation');

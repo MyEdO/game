@@ -23,7 +23,7 @@ import { avecSigne } from '../lib/avecSigne';
 import { deElide, t } from '../i18n';
 import { pucesDeContrebande, type ZonesDeLEcran } from './ecran';
 import {
-  bouton, boutonDeGeste, boutonDuNoyau, choix, entite, formulaireDuNoyau, jauge, ligne, puce, saisieDeValeurs,
+  bouton, boutonDeGeste, boutonDuNoyau, choix, entite, formulaireDuNoyau, jauge, ligne, puce, puceDeBourse, saisieDeValeurs,
   type Bouton, type Curseur, type Element, type Entite, type Jauge, type Jeu as JeuDeLElement, type Puce,
 } from './elements';
 import { fenetreDuCombat } from './fenetreDeCombat';
@@ -156,7 +156,7 @@ function negoce(cat: Catalogue, cle: FenetreDuMarche, m: MarcheEnVue, compose: M
       charge(p, compose?.porteur === p.id ? compose.enc : 0), ...(charges.get(p.id)?.lots ?? []).map((l) => lot(cat, cle, p, l)),
     ]), p.icone ?? ICONE_DU_PORTEUR))],
     page: page(m.lieu, t('ecran.commerce.chargement'), t('ecran.marche.lieu'), [
-      puce('bourse', t('ecran.bourse'), formatMoney(m.bourse)),
+      puceDeBourse(m.bourse),
       ...(m.offres.length || m.chanceDeMarchand === null ? [] : [puce('chance', t('ecran.commerce.chance'), `${m.chanceDeMarchand} %`)]),
     ], t(m.offres.length ? 'ecran.commerce.choisir' : 'ecran.marche.vide')),
   };

@@ -14,7 +14,7 @@ import { dayIndex, fromDate, MINUTES_PER_DAY } from '../engine/clock';
 import { faitsDe } from '../engine/faits';
 import { evalCondition } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { applyOps, charDRBonusOf, skillDRBonus } from '../engine/ops';
+import { applyOps, charDRBonusOf } from '../engine/ops';
 import { testValue } from '../engine/skills';
 import { sommeDesModificateursDR, type Combatant } from '../engine/types';
 import { zonesDeLEcran } from '../hote/ecran';
@@ -25,6 +25,7 @@ import { applyEffects } from './combatEffects';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 import { ficheDuPorteur } from './ficheDuPorteur';
 import { runDailyUpkeep } from './upkeep';
+import { skillDRBonus } from '../engine/drDuPorteur.testkit';
 
 const source = { book: 'mer-des-griffes', page: 130 };
 const [HUMEUR, LUNE] = [idDeFixture('jauge', 'humeur-du-banc'), idDeFixture('jauge', 'lune-du-banc')];

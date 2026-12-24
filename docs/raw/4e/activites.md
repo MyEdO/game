@@ -388,11 +388,19 @@ Le temps illustre présentations, pots-de-vin, licences, etc.
 En deux étapes :
 
 1. **Localiser l'expert :** Test **Ragot Intermédiaire (+0)** (Difficulté selon taille de la ville). Succès = expert qualifié trouvé. Échec = charlatan local.
-2. **Consulter :** le convvaincre peut demander un Test **Charme**, un don au Temple de Verena, ou une Faveur (Mineure à Importante selon la difficulté du sujet).
+2. **Consulter :** le convaincre peut demander un Test **Charme**, un don au Temple de Verena, ou une Faveur (Mineure à Importante selon la difficulté du sujet).
 
 Sur succès d'une consultation de savoir : gagne une **Relance Experte** (utilisable uniquement pour un Test lié à ce savoir, avant la fin de la prochaine aventure).
 
 Une relation établie avec un expert = consultable gratuitement (sans Activité) lors des futurs interludes.
+
+> « Le Personnage peut bien sûr refuser de traiter avec une source aussi douteuse, mais vous ne saurez jamais si vous avez trouvé la perle rare. » — LDB 23 l.118
+
+**Lecture du jeu.** Le Test de Ragot se tire caché : le journal dit « jet caché », sans dé ni issue, et rien ne le relance. Réussi ou raté, il fait connaître un expert nommé, avec un métier et une Relance experte. Celle d'un beau parleur trompe : elle garde le pire de deux dés, sans le dire, et il trompe encore à chaque consultation. L'expert connu se consulte ensuite sans dépenser d'Activité (`LDB 23 l.126`) ; en chercher un autre redemande le Test et l'Activité, et le nouveau prend la place du précédent. « Engager votre expert » le fait entrer au groupe, à gages → [`economie.md`](economie.md#mercenaires--paie-au-statut-et-paie-double-du-danger).
+
+**[au MJ]** Valeurs maison. Le livre donne « carte blanche » au MJ sur le conseil du beau parleur (`LDB 23 l.118`) : c'est la relance trompeuse, et il ouvre comme un vrai les Activités qui exigent un expert. Qui l'on trouve se tire à 1d4 plus la taille du lieu, de 1 pour un hameau à 4 pour une grande ville : jusqu'à 4 un herboriste, 5 ou 6 un apothicaire, au-delà un érudit, tous de troisième Niveau (table `experts`). L'expert ne demande rien pour parler (`LDB 23 l.120`).
+
+**Omission documentée.** Le Magister des Collèges de Magie (`LDB 23 l.122`) n'est pas dans la table : ses sorts ne se tirent pas. L'Érudit de Verena y est l'Érudit, aucune Carrière ne portant ce métier.
 
 **Implémente :** [État calculé](../implemente.generated.md#4eactivitesconsulter-un-expert)
 
@@ -516,6 +524,8 @@ Test de Compétence de Carrière :
 - **Échec Stupéfiant (−6)** → rien.
 
 Les Personnages aux Niveaux 3-4 qui entreprennent *Revenus* **maintiennent automatiquement leur Statut** (voir *Avec le pouvoir*).
+
+Un Courtisan démasqué dans une intrigue n’en prend plus tant que sa réputation reste entachée (HEPG 52 l.13) : voir [Conclusion et démasquage](intrigue.md#conclusion-et-démasquage-is-the-intrigue-concluded).
 
 **Implémente :** [État calculé](../implemente.generated.md#4eactivitesrevenus)
 
@@ -976,6 +986,7 @@ Les prix et délais sont ceux du tableau de génération (`ADE II 04 l.25-36`).
 - [`maladies.md`](maladies.md) — Flux Sanglant (événement 53-56).
 - [`destin.md`](destin.md) — Points de Chance, Points de Destin.
 - [`psychologie.md`](psychologie.md) — Traits Psychologiques, Trauma (lien Convalescence).
+- [`intrigue.md`](intrigue.md) — Activités d’intrigue : observer, se renseigner, persuader, calomnier, redorer sa réputation (HEPG 51, SWC 07).
 - [`deplacement.md`](deplacement.md) — Étapes de voyage (Activités EDOC).
 
 ---

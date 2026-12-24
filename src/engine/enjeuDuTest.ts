@@ -14,7 +14,7 @@ import type { StakeRef } from '../data';
  *    `src/noyau/combat/triggeredTest.ts`).
  * PUR. Les six porteurs de nœud `test` du moteur passent par ici pour nommer ce qui se joue :
  * rangée d'Imparfaite (`miscast.json`), rangée de Critique (`criticals.json`), coup à l'équipage
- * (`river-criticals.json`, `ship-criticals.json`), cycle de maladie (`symptoms.json`,
+ * (`critiques-de-coque.json`), cycle de maladie (`symptoms.json`,
  * `maladies.json`) et escalade de séquelle (`Trauma.critTrigger`, nœud de RUNTIME — porté par
  * l'instance de Trauma, hors cardinal authoré).
  */

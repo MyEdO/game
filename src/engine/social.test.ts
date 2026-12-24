@@ -1,6 +1,10 @@
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { decalerLeStatut, reactionAuStatutDe } from './social';
+import {
+  decalerLeStatut,
+  reactionAuStatutDe,
+  ecartDAccueil,
+} from './social';
 import { modificateursDeStatut } from './skills';
 import { auStatut } from './auStatut.testkit';
 import { montantAffiche, type Combatant } from './types';
@@ -223,5 +227,13 @@ describe('une identité d’emprunt au Test social : la ligne la plus favorable 
     const face = S('or', 1);
     expect([[], [S('argent', 1)], [S('or', 1)]].map((emprunts) => sous('charme', S('bronze', 1), emprunts, face, crb).length)).toEqual([1, 1, 0]);
     expect(modificateursDeStatut(auStatut(S('bronze', 1), crb), { skill: { id: 'charme' }, vsStatus: face, roundDeCombat: false, reaction: undefined }, crb, [S('argent', 1)]).modsDR.map((l) => l.dr)).toEqual([-1]);
+  });
+});
+
+describe('ecartDAccueil : les crans d’un visiteur au lieu (GMB 33 l.23-25, l.39-43 ; #7489)', () => {
+  it.each([
+    ['or', 'or', 0], ['argent', 'or', 1], ['bronze', 'or', 2], ['or', 'argent', 1], ['or', 'bronze', 2], ['argent', 'argent', 0],
+  ] as const)('%s chez des gens d’%s : %i, un de plus sans leur étiquette', (visiteur, lieu, crans) => {
+    for (const standing of [1, 5]) expect([ecartDAccueil(S(visiteur, standing), lieu, false), ecartDAccueil(S(visiteur, standing), lieu, true)]).toEqual([crans, crans + 1]);
   });
 });

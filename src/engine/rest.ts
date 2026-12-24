@@ -64,9 +64,10 @@ import { garanti } from '../lib/garanti';
 import { entreeDeSansObjet, type EntreeDuJournal, type SourceDuFait } from './journal';
 
 /** Le Test de récupération de la nuit, tel que le jet d'office, l'étape de cascade et le Test différé d'un PNJ gardé le
- *  lisent : son enjeu de nuit, son libellé, la compétence testée et sa Difficulté. LDB 18 l.296 */
-export function testDeRecuperation(): { kind: 'recuperation'; label: PlayerText; test: TestDesigne; difficulty: Difficulty } {
-  return { kind: 'recuperation', label: t('step.recuperation'), test: { skill: { id: 'resistance' } }, difficulty: 'accessible' };
+ *  lisent : son enjeu de nuit, son libellé, la compétence testée et sa Difficulté, que le remède de la journée `jour` de `c`
+ *  remplace (`Combatant.guerisonDuJour`). LDB 18 l.296 ; MSRC 04 l.279 */
+export function testDeRecuperation(c: Combatant, jour: number): { kind: 'recuperation'; label: PlayerText; test: TestDesigne; difficulty: Difficulty } {
+  return { kind: 'recuperation', label: t('step.recuperation'), test: { skill: { id: 'resistance' } }, difficulty: (c.guerisonDuJour?.jour === jour ? c.guerisonDuJour.difficulte : undefined) ?? 'accessible' };
 }
 
 /** États qui empêchent un repos réparateur. LDB 16 l.105 */
@@ -227,13 +228,14 @@ export const reposeDepuisLAube = (jour: number, reposDepuis: number | undefined,
  *  déclaré, `undefined` sans repos déclaré. CRB 038 l.13 ; LDB 18 l.296 */
 export interface JourneeVecue { jour: number; reposDepuis?: number }
 
-/** La journée compte-t-elle à `c` pour une journée de repos dans la guérison de ses Blessures : passée au repos
- *  (`reposeDepuisLAube`), ou couverte par l'Étape où il a pris soin de lui (`etapeDeRepos`). Lu à la résolution du Test.
- *  LDB 18 l.296 ; CRB 038 l.13 ; EDOC 08 l.176 */
-export function journeeDeRepos(c: Combatant, { jour, reposDepuis }: JourneeVecue, cat: Catalogue): boolean {
-  if (reposeDepuisLAube(jour, reposDepuis, cat)) return true;
+/** Les journées de repos que vaut à `c` la journée dans la guérison de ses Blessures : une pour celle passée au repos
+ *  (`reposeDepuisLAube`), ou couverte par l'Étape où il a pris soin de lui (`etapeDeRepos`), une de plus pour le remède qui en
+ *  tient lieu (`guerisonDuJour`). Lu à la résolution du Test. LDB 18 l.296 ; CRB 038 l.13 ; EDOC 08 l.176 ; MSRC 04 l.303 */
+export function journeesDeRepos(c: Combatant, { jour, reposDepuis }: JourneeVecue, cat: Catalogue): number {
   const e = c.etapeDeRepos;
-  return !!e && e.du <= jour && (e.au === undefined || jour <= e.au);
+  const repos = reposeDepuisLAube(jour, reposDepuis, cat) || (!!e && e.du <= jour && (e.au === undefined || jour <= e.au));
+  const remede = c.guerisonDuJour?.jour === jour && c.guerisonDuJour.repos === true;
+  return Number(repos) + Number(remede);
 }
 
 /** Clôt l'Étape de repos de `c` (`etapeDeRepos`), dont `jour` est le dernier, si elle dure encore. EDOC 08 l.176 */
@@ -242,11 +244,11 @@ export function cloreLEtapeDeRepos(c: Combatant, jour: number): void {
   if (e) e.au ??= Math.max(e.du, jour);
 }
 
-/** Ce que la journée écoulée donne à la guérison : `journeeDeRepos` (`journeeDeRepos`) et, à la clôture d'un jour de 5e
+/** Ce que la journée écoulée donne à la guérison : ses journées de repos (`journeesDeRepos`) et, à la clôture d'un jour de 5e
  *  seulement, les Blessures dues à cette clôture ; le plafond de soin et les verrous demeurent ceux du patient à la
  *  validation. LDB 18 l.296 ; CRB 038 l.13 ; #6164 c.7655114408 */
 interface JourDeRecuperation {
-  journeeDeRepos: boolean;
+  journeesDeRepos: number;
   blessuresARecuperer?: number;
 }
 
@@ -254,7 +256,7 @@ interface JourDeRecuperation {
  *  indépendant du succès. */
 function rendreLesBlessures(c: Combatant, roll: { sl: number; success: boolean } | null, be: number, a: Applique, cat: Catalogue, jour: JourDeRecuperation): void {
   if (refusDeRecuperation(c, cat) !== null || c.wounds.current >= c.wounds.max) return;
-  const rendues = (roll?.success ? Math.max(0, roll.sl) + be : 0) + (jour.journeeDeRepos ? be : 0);
+  const rendues = (roll?.success ? Math.max(0, roll.sl) + be : 0) + jour.journeesDeRepos * be;
   const gain = roll && rendues > 0 ? rendues + guerisonEnPlus(c, cat) : rendues;
   const montant = cappedHealAmount(c, Math.min(gain, jour.blessuresARecuperer ?? gain), cat) - diseaseBlesseCount(c, cat);
   if (montant > 0) applyHealWounds(c, montant, a, { wake: jour.blessuresARecuperer !== undefined }, cat);
@@ -268,7 +270,7 @@ function rendreLesBlessures(c: Combatant, roll: { sl: number; success: boolean }
  */
 export function applyRecoveryDay(
   c: Combatant, recoveryRoll: { sl: number; success: boolean } | null, a: Applique, cat: Catalogue = catalogueDuProcessus(),
-  jour: JourDeRecuperation = { journeeDeRepos: false },
+  jour: JourDeRecuperation = { journeesDeRepos: 0 },
 ): void {
   if (c.dead || c.outOfRencontre || unstable(c, cat)) return;
   const be = bonus(effectiveChar(c, 'endurance', cat));
@@ -299,17 +301,17 @@ export function applyRecoveryDay(
 /** La nuit d'un dormeur vivant dont les Tests sont des étapes : la récupération (Résistance Accessible, LDB 18 l.296)
  *  et les cauchemars (Calme Facile, LDB 21 l.95) partent par `jet` ; sans Test utile, la récupération s'applique ici, et
  *  la nuit dit pourquoi le dormeur ne récupère pas (`entreeSansRecuperation`). `journee` : la journée qui finit, dont la
- *  résolution lit si elle fut de repos (`journeeDeRepos`). Rend les lignes de ce qu'elle applique. Partagé par la nuit du groupe
+ *  résolution lit ce qu'elle vaut de repos (`journeesDeRepos`). Rend les lignes de ce qu'elle applique. Partagé par la nuit du groupe
  *  (`buildNightCascade`) et celle d'un membre de la réserve (`runDailyUpkeep`). */
 export function nuitDuDormeur(c: Combatant, jet: UpkeepDeferTest, journee: JourneeVecue, cat: Catalogue = catalogueDuProcessus()): EntreeDuJournal[] {
   const lignes: EntreeDuJournal[] = [];
   if (momentDeLaRecuperation(cat) === 'apresLeSommeil' && needsRecoveryRoll(c, cat)) {
-    jet({ ...testDeRecuperation(), meta: { journee } });
+    jet({ ...testDeRecuperation(c, journee.jour), meta: { journee } });
   } else {
     const sans = entreeSansRecuperation(c, cat);
-    applyRecoveryDay(c, null, lignes, cat, { journeeDeRepos: journeeDeRepos(c, journee, cat) });
+    applyRecoveryDay(c, null, lignes, cat, { journeesDeRepos: journeesDeRepos(c, journee, cat) });
     if (sans) lignes.push(sans);
   }
-  if (c.nightmares) jet({ kind: 'cauchemar', label: t('step.cauchemars'), test: TEST_DES_CAUCHEMARS, difficulty: 'facile' });
+  if (c.nightmares) jet({ kind: 'cauchemar', label: t('step.cauchemars'), test: { ...TEST_DES_CAUCHEMARS, contexte: 'etat' }, difficulty: 'facile' });
   return lignes;
 }

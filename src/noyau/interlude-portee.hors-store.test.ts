@@ -19,7 +19,6 @@ import { fortuneMax } from '../engine/talentEffects';
 import { testValue } from '../engine/skills';
 import { hasCondition } from '../engine/conditions';
 import { applyOps } from '../engine/ops';
-import { makeRNG } from '../engine/dice';
 import { applierDe, runCascadeImmediate } from './cascade';
 import { tablesPosees } from './tablesPosees';
 import type { CascadeStep } from './pendings';
@@ -192,7 +191,7 @@ describe('Événements INDIVIDUELS tirés par A : B n’en subit rien', () => {
     const dus = [a, b].map((id) => (banc.getState().interlude!.perHero[id].closeOps ?? []).flatMap((lot) => lot.ops));
     clore(banc);
     const las = { ...herosDe(banc, a), wounds: { ...herosDe(banc, a).wounds, current: 1 } };
-    const ctx = { idNeuf: idsDeTest, rng: makeRNG(1), auteurId: null };
+    const ctx = { idNeuf: idsDeTest, auteurId: null };
     applyOps(las, [{ op: 'condition', id: { id: 'extenue' }, value: 2 }], ctx);
     expect([dus[1], hasCondition(las, 'extenue')]).toEqual([[], true]);
     applyOps(las, dus[0], ctx);

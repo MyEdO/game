@@ -627,7 +627,7 @@ describe('les concepts de VALEUR sont reconnus à leur noyau (contrats positifs)
     const palette = { metal: 'x', cuir: 'y', accent: 'z' };
     expect(classement(palette, 'palette', 'materials.json'), 'le champ `palette` ne classe plus rien : seule la pose reconnaît.').toBeNull();
     expect(classerValeur(sig(palette), Object.keys(palette), { dataset: 'x.json', champ: 'autre', poses: new Set(['palette-d-objet']) })).toMatchObject({ concept: 'palette-d-objet', statut: 'cible' });
-    expect(classerValeur('crew,m', ['crew', 'm'], { dataset: 'x.json', champ: 'autre', poses: new Set(['profil-de-voile']) })).toMatchObject({ concept: 'profil-de-propulsion', statut: 'cible' });
+    expect(classerValeur('crew,m,propulsion', ['crew', 'm', 'propulsion'], { dataset: 'x.json', champ: 'autre', poses: new Set(['profil-de-propulsion']) })).toMatchObject({ concept: 'profil-de-propulsion', statut: 'cible' });
     expect(classerValeur('prix', ['prix'], { dataset: 'merchants.json', champ: 'offres', poses: new Set(['billet-de-route']) })).toMatchObject({ concept: 'billet-de-route', statut: 'cible' });
   });
 

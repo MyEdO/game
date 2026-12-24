@@ -145,6 +145,11 @@ function ecartDeStatut(actor: Status, target: Status): number {
 export const ecartDeStatuts = (mesure: EcartDeStatut, de: Status, avec: Status): number =>
   (mesure === 'echelon' ? ecartDEchelon(de, avec) : Math.sign(ecartDeStatut(de, avec)));
 
+/** Les crans qui séparent un visiteur de Statut `visiteur` des gens d'un lieu d'Échelon `echelon`, dans les deux sens, et un
+ *  de plus quand il lui manque leur étiquette (`sansEtiquette`). PUR. GMB 33 l.23-25, l.39-43 */
+export const ecartDAccueil = (visiteur: Status, echelon: Status['tier'], sansEtiquette: boolean): number =>
+  Math.abs(ecartDeStatuts('echelon', visiteur, { tier: echelon, standing: 0 })) + (sansEtiquette ? 1 : 0);
+
 /** LDB 08 l.9-11. */
 export function statusMeets(actual: Status, need: Status): boolean {
   return ecartDeStatut(actual, need) >= 0;

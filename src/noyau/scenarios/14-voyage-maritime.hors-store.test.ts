@@ -67,7 +67,7 @@ describe('Scénario Voyage maritime — enregistrement & carte', () => {
     expect(scen.category).toBe('naval');
     expect(scenConstruit.vessel?.vehicleId).toBe('cogue');
     const route = scenConstruit.worldMap!.routes.find((r) => r.id === 'route-marienburg')!;
-    expect(route.sea).toBe(true);
+    expect(route.voie?.id).toBe('maritime');
     expect(route.modes).toContain('mer');
     const marienburg = scenConstruit.worldMap!.places.find((p) => p.id === 'p-marienburg')!;
     expect(marienburg.port).toBeTruthy();
@@ -153,7 +153,7 @@ describe('Scénario Voyage maritime — traversée JOUABLE de bout en bout', () 
     // La coque partie endommagée a fait l’objet d’un entretien du soir (Test d’équipage d’entretien).
     expect(kinds).toContain('equipage-entretien');
     const arrivees = get().journal.flatMap((e) => (e.sorte === 'jalon' && e.jalon.flux === 'voyage' && e.jalon.moment === 'arrivee' ? [e.jalon] : []));
-    expect(arrivees.map((j) => ['lieu' in j ? j.lieu.id : null, 'eaux' in j ? j.eaux : null])).toEqual([['p-marienburg', 'maritime']]);
+    expect(arrivees.map((j) => ['lieu' in j ? j.lieu.id : null, 'eaux' in j ? j.eaux : null])).toEqual([['p-marienburg', 'mer']]);
   });
 
   it('MDG 14 l.238 — la cale part fraîche : aucun lot n’a pourri à l’heure du lancement', () => {

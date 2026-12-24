@@ -1,3 +1,4 @@
+import { critiqueLu } from '../engine/shipCritical.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -16,8 +17,6 @@ import { emptyScene } from './monde/scene';
 import { resolveStake, voyageStakeRef } from '../data';
 import { monoStep } from './rollSeam';
 import { bandeTriggeredTest } from './combat/triggeredTest';
-import { lireCritiqueDeNavire } from '../engine/shipCritical';
-import { RIVER_CRIT_SET } from '../data/shipCriticals';
 import { stacks } from '../engine/conditions';
 import { vehicleCombatant } from '../engine/vehicle';
 import { findVehicleById } from '../data';
@@ -60,13 +59,13 @@ const seaMap: WorldMap = {
     { id: lieuDeTest('A'), label: 'Salzenmund', pos: { x: 0, y: 0 }, scene: { id: 'port-a' } },
     { id: lieuDeTest('B'), label: 'Erengrad', pos: { x: 10, y: 0 }, scene: { id: 'port-b' } },
   ],
-  routes: [{ id: 'r1', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 550, modes: ['mer'], sea: true, seaHeading: 'est' }],
+  routes: [{ id: 'r1', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 550, modes: ['mer'], voie: { id: 'maritime' }, seaHeading: 'est' }],
 };
 
 /** Trois PJ à bord, tenus par le siège local (cadence manuelle) — la condition de surfaçage — et
  *  ÉPINGLÉS sur le PONT : `greement-fluvial` vise la station (MSRC 07 l.78), pas « tout le monde ». */
 function equipage(): Combatant[] {
-  return tousLesHerosDeScenario(idsDeTest).slice(0, 3).map((h) => ({ ...h, shipStation: 'pont' }));
+  return tousLesHerosDeScenario(idsDeTest).slice(0, 3).map((h) => ({ ...h, station: 'pont' }));
 }
 
 function baseState(party: Combatant[]): void {
@@ -127,7 +126,7 @@ describe('#1657 B3-2 — le coup à l’équipage naît comme UNE BANDE, une ran
       expect(row.target, `${row.id} : cible non calculée par le monteur canonique`).toBeGreaterThan(0);
     }
     // L'enjeu descend à la RANGÉE tirée, dans la catégorie Codex de la Localisation touchée.
-    expect(resolveStake(bande!.stake!).rule).toEqual({ category: 'riverCriticalsGreement', id: 'greement-fluvial' });
+    expect(resolveStake(bande!.stake!).rule).toEqual({ category: 'rangeesDeCritiqueDeCoque', id: 'greement-fluvial' });
     // Personne n'a encore rien encaissé : l'issue n'est pas tranchée avant le jet.
     for (const h of get().party) expect(stacks(h, 'empetre'), `${h.id}`).toBe(0);
   });
@@ -185,7 +184,7 @@ describe('#1657 B3-2 — COMBAT NAVAL : le coup à l’équipage part par la por
     applyCriticalToTarget(coque, 'corps', 0, [], set, { get });
     expect(jouerLaFile(get, CANON_DETACHE)).toEqual(['localisationDeNavire', 'critiqueDeNavire']);
     const bande = get().pendingCascade?.participants.find((s) => s.kind === 'testDeclencheEnBande');
-    expect(resolveStake(bande!.stake!).rule).toEqual({ category: 'shipCriticalsEquipements', id: 'canon-detache' });
+    expect(resolveStake(bande!.stake!).rule).toEqual({ category: 'rangeesDeCritiqueDeCoque', id: 'canon-detache' });
   });
 });
 
@@ -211,7 +210,7 @@ describe('#1657 B3-2 — voyage MARITIME : le coup à l’équipage s’applique
     const bande = avanceJusquAuGenre(get, 'testDeclencheEnBande', poseDuCritiqueDeNavire(CANON_DETACHE));
     expect(get().pendingCascade!.purpose, 'la bande rejoint la journée en vol').toBe('travelDay');
     expect(bande.participants!.map((p) => p.id)).toEqual([get().party[0].id]);
-    expect(resolveStake(bande.stake!).rule).toEqual({ category: 'shipCriticalsEquipements', id: 'canon-detache' });
+    expect(resolveStake(bande.stake!).rule).toEqual({ category: 'rangeesDeCritiqueDeCoque', id: 'canon-detache' });
   });
 });
 
@@ -230,7 +229,7 @@ describe('#1657 B3-2 — la porte SÉPARE : bande pour les sièges, inline JOURN
   })) as unknown as Combatant;
 
   /** Le nœud RÉEL de `greement-fluvial` (`crewTarget:{stations:['pont']}`), enjeu posé par le producteur. */
-  const noeudGreement = () => lireCritiqueDeNavire('greement', 1, RIVER_CRIT_SET).crewHit!.test!;
+  const noeudGreement = () => critiqueLu('navire-fluvial', 'greement', null).crewHit!.test!;
 
   it('2 porteurs TENUS + 1 PNJ : DEUX rangées en bande, le PNJ résolu inline et DIT au journal', () => {
     seedBattleRng(1);

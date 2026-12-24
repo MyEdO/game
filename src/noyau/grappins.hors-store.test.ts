@@ -122,7 +122,7 @@ describe('les cordes à l’ouverture (MSRC 14 l.159)', () => {
   it('un objet : sans tour, ni héros, ni Critique ; frappé, ni défense ni Localisation (EDO 11 l.91)', () => {
     auCombat();
     const corde = de('corde-l1');
-    expect([banc.getState().battle!.order.includes(corde.id), estUnHeros(corde), porteurDeCritique(corde, CAT)]).toEqual([false, false, 'inerte']);
+    expect([banc.getState().battle!.order.includes(corde.id), estUnHeros(corde), porteurDeCritique(corde)]).toEqual([false, false, 'inerte']);
     let res = frapper(corde);
     for (let i = 0; i < 20 && !res.hit; i++) res = frapper(de('corde-l1'));
     expect([res.hit, res.location, res.defenderRoll]).toEqual([true, undefined, undefined]);

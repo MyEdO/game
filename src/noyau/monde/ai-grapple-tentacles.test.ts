@@ -30,7 +30,7 @@ function input(enemy: Combatant, heroes: Combatant[], extra: Partial<EnemyTurnIn
 /** Empoigné (côté tenant) : `grapplingWith` + État *Empêtré* (posés ensemble, LDB 14 l.159). */
 function holds(e: Combatant, hId: string): void {
   e.grapplingWith = [hId];
-  projeterLesEtats(e, [{ id: 'empetre', value: 1, sourceId: hId }]);
+  projeterLesEtats(e, [{ id: 'empetre', value: 1, pionsLies: [{ rang: 1, entrave: { sourceId: hId } }] }]);
 }
 
 describe('IA — Tentacules/Langue : l’Empoignade tenue ne VERROUILLE pas la créature (LDB 85 l.405/213)', () => {

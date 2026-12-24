@@ -42,11 +42,11 @@ import { touchActors } from '../combatOrParty';
 import { surnombreSubi } from './surnombre';
 import { ouvrirLesTestsDuRound } from './turnHooks';
 import { etapeDAgonie } from './agonie';
-import { regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { regle, regleActive, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { windsModFromRoll, hasSecondeVue } from '../../engine/windsOfMagic';
 import { deDesVents } from '../../data/schemas/catalogue/vents-tourbillonnants';
 import { groupAdvantage } from '../../engine/advantagePool';
-import { elanDe, perdreLElan } from '../../engine/elan';
+import { elanDe, partenaireDElan, perdreLElan, porteLaReserve } from '../../engine/elan';
 import { combatStakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { t, deElide } from '../../i18n';
 import type { Combatant } from '../../engine/types';
@@ -179,7 +179,7 @@ export function collectHeroRoundEndUpkeep(get: Get, c: Combatant): BuiltCascadeS
   if (regle('combat-se-fatiguer', catalogue) && (c.effortRounds ?? 0) >= fatigueThreshold(c, catalogue)) {
     const step = monoStep({
       id: `fatigue-${c.id}`, kind: 'fatigue', icon: 'etat/extenue', label: t('step.effortSoutenu'),
-      actor: c, ligne: { test: { skill: { id: 'resistance' } } }, difficulty: 'intermediaire',
+      actor: c, ligne: { test: { skill: { id: 'resistance' }, contexte: 'etat' } }, difficulty: 'intermediaire',
       stake: combatStakeRef('combat-fatigue', undefined, catalogue),
     }, catalogue);
     pousseSi(steps, step);
@@ -369,7 +369,7 @@ export const TABLES = {
       phase: 'onRoundEnd',
       order: 21,
       run: ({ get, set }) => {
-        if (regle('vents-tourbillonnants', get().catalogue) === 'round') tirerLesVents(get, set);
+        if (regleActive('vents-tourbillonnants', get().catalogue) === 'round') tirerLesVents(get, set);
       },
     },
     {
@@ -386,8 +386,8 @@ export const TABLES = {
         const { catalogue } = get();
         if (groupAdvantage(catalogue)) return; // AA 11 l.44
         for (const c of battle.combatants) {
-          if (isOutOfAction(c, catalogue) || elanDe(c) <= 0) continue;
-          const surnombre = surnombreSubi(battle.combatants, c, catalogue);
+          if (isOutOfAction(c, catalogue) || elanDe(c) <= 0 || !porteLaReserve(c)) continue;
+          const surnombre = [c, partenaireDElan(c)].some((x) => x && surnombreSubi(battle.combatants, x, catalogue));
           if (!surnombre) continue;
           const perte = perdreLElan(c, 1, 'surnombre', catalogue);
           if (perte) sink(entreeDeFait(c, perte, { entite: { kind: 'regle', id: 'superiorite-numerique' } }), c);
@@ -488,7 +488,7 @@ export const TABLES = {
           if (c.effortRounds < fatigueThreshold(c, catalogue)) continue;
           // Porteur SURFACÉ au seuil : différé à la cascade influençable (MIROIR du collecteur).
           if (surfaceOf(get, c.id)) continue;
-          const cible = testValue(c, RESISTANCE, undefined, catalogue);
+          const cible = testValue(c, { ...RESISTANCE, contexte: 'etat' }, undefined, catalogue);
           for (const e of rollSansPilote(get, c, RESISTANCE, cible, 'intermediaire', battleRng(), (jet) => [
             { sorte: 'jet', camp: campDuJet(nomDe(c), { teste: RESISTANCE, difficulte: 'intermediaire' }, jet), reussi: jet.success },
             ...fatigueApply(c, jet.success, jet.sl, catalogue),

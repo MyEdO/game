@@ -26,7 +26,6 @@ import { testScene } from '../scenes/test-fixture';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { desDuTest } from '../engine/dice.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { humanizeOp } from './codex/humanize';
 import { catalogueDuBanc } from './banc.testkit';
@@ -68,7 +67,7 @@ describe('Momentum au cœur 5e', () => {
   it('le plafond est 1, et un contenu qui donne N Avantages donne le Momentum (CRB 037 l.11 ; CRB 116 l.15)', () => {
     expect(plafondDElan(undefined, CAT_5E)).toBe(1);
     const h = combattantDeTest({ id: 'h', label: 'h' });
-    const ctx = { auteurId: h.id, idNeuf: idsDeTest, rng: desDuTest, caster: h, catalogue: CAT_5E };
+    const ctx = { auteurId: h.id, idNeuf: idsDeTest, caster: h, catalogue: CAT_5E };
     applyOps(h, [{ op: 'gainAdvantage', amount: 3 }], ctx);
     expect(elanDe(h), 'gainAdvantage 3').toBe(1);
     poserLElan(h, 0);
@@ -115,7 +114,7 @@ describe('Momentum au cœur 5e', () => {
   });
 
   it.each<RegleDElan>(['opposeDeMeleePerdu', 'finDeRound', 'surnombre'])('la règle de perte du LDB « %s » ne joue pas (#1816)', (regle) => {
-    expect(elanApresPerte(1, 'tout', regle, CAT_5E)).toBe(1);
+    expect(elanApresPerte(1, 'tout', regle, undefined, CAT_5E)).toBe(1);
   });
 });
 

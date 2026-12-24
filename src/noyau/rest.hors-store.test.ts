@@ -49,7 +49,7 @@ const REUSSI = { sl: 3, success: true };
 const RATE = { sl: -3, success: false };
 /** Une nuit de `c`, son Test de récupération lu, `null` quand aucun n'est dû. */
 const dormir = (c: Combatant, jet: { sl: number; success: boolean } | null, repos = false): void =>
-  applyRecoveryDay(c, jet, [], undefined, { journeeDeRepos: repos });
+  applyRecoveryDay(c, jet, [], undefined, { journeesDeRepos: Number(repos) });
 /** Ce que la nuit de `c` dit et les Tests qu'elle lui demande (`nuitDuDormeur`). */
 const nuitDe = (c: Combatant) => {
   const tests: string[] = [];
@@ -105,7 +105,7 @@ describe('applyRecoveryDay — repos d’une nuit (LDB 16 l.92 / 18 l.380 / 21 l
       }],
     });
 
-    applyRecoveryDay(c, null, [], catalogue, { journeeDeRepos: true });
+    applyRecoveryDay(c, null, [], catalogue, { journeesDeRepos: 1 });
 
     expect(c.wounds.current).toBe(8);
     expect(c.conditions).toMatchObject(etats);
