@@ -220,6 +220,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'rangeeDeTable': return { op: 'rangeeDeTable', table: { id: '' }, valeur: 1 };
     case 'emprisonner': return { op: 'emprisonner', geole: 'poste' };
     case 'poserDesQualites': return { op: 'poserDesQualites', qualites: [{ id: '' }] };
+    case 'scheduleRespawn': return { op: 'scheduleRespawn', creature: { id: '' }, delayDays: 1 };
     case 'taillerLObjet': return { op: 'taillerLObjet', pour: 'moyenne' };
     case 'statusMod': return { op: 'statusMod', amount: 1 };
     case 'grantReverseToken': return { op: 'grantReverseToken' };

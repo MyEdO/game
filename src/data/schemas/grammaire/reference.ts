@@ -211,6 +211,7 @@ const ajustementsDArmeSchema = nommerChamps(z.strictObject({
   ajusteeAuPorteur: z.literal(true).optional(),
   groupesDeManiement: refs('weaponGroup', { sousListe: 'melee', min: 1 }).optional(),
   sansSpecialisation: z.literal(true).optional(),
+  valeur: z.number().int().positive().optional(),
 }).refine((p) => Object.values(p).some((v) => v !== undefined), {
   message: 'Indiquer au moins un écart au profil de l’arme.',
 }), {
@@ -220,6 +221,7 @@ const ajustementsDArmeSchema = nommerChamps(z.strictObject({
   ajusteeAuPorteur: { label: 'Ajustée au porteur' },
   groupesDeManiement: { label: 'Groupes de maniement alternatifs' },
   sansSpecialisation: { label: 'Compétence sans spécialisation imprimée' },
+  valeur: { label: 'Valeur du Test d’attaque', hint: 'Celle que la fiche imprime pour cette attaque, à la place de sa Compétence de combat' },
 });
 
 /** Les clés qui disent la valeur d'un Trait posé : une seule par pose. AA 09 l.184 ; ZI 13 l.31 */
@@ -253,7 +255,7 @@ function refusDuTraitPose(lire: LecturesDuRaffinement, regime: RegimeDeCible) {
     if (t.alignement !== undefined && !entreeDe('traits', t.id, cat())?.capabilities?.mutationAtSpawn)
       ctx.addIssue({ code: 'custom', path: ['alignement'], message: `Trait « ${t.id} » : sa def ne déclare pas « mutationAtSpawn » — « alignement » ne s'y pose pas.` });
     if (t.profilDArme !== undefined) {
-      const attaque = !armant && !!entreeDe('traits', t.id, cat())?.attaque && Object.keys(t.profilDArme).every((k) => k === 'qualites');
+      const attaque = !armant && !!entreeDe('traits', t.id, cat())?.attaque && Object.keys(t.profilDArme).every((k) => k === 'qualites' || k === 'valeur');
       if (!armant && !attaque)
         ctx.addIssue({ code: 'custom', path: ['profilDArme'], message: 'Ce Trait ne définit pas de profil d’arme.' });
       else if (source === 'weaponsRanged') {

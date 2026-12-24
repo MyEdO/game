@@ -1638,7 +1638,7 @@ export function appliquerProfilDuTrait(arme: Weapon, profil: ProfilDArmePorte | 
     ...(traitsConferes?.length ? { traitsConferes } : {}),
   };
   if (!ajustements) return w;
-  const { allonge, ajusteeAuPorteur, groupesDeManiement, qualites, removeQualities, sansSpecialisation } = ajustements;
+  const { allonge, ajusteeAuPorteur, groupesDeManiement, qualites, removeQualities, sansSpecialisation, valeur } = ajustements;
   if (allonge !== undefined) w.reach = allonge;
   if (ajusteeAuPorteur) w.sizeless = true;
   if (groupesDeManiement) {
@@ -1646,6 +1646,7 @@ export function appliquerProfilDuTrait(arme: Weapon, profil: ProfilDArmePorte | 
     w.manieAussi = { ...maniements, ...w.manieAussi };
   }
   if (sansSpecialisation) w.sansSpecialisation = true;
+  if (valeur !== undefined) w.valeurDeTest = valeur;
   if (qualites === undefined && removeQualities === undefined) return w;
   const ajoutees = new Map<string, QualityInstance>(qualites?.map((q) => [q.id, qualityInstance(q)]));
   const retirees = new Set<string>(removeQualities);

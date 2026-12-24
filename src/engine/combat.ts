@@ -302,6 +302,8 @@ function combatSkillPick(c: Combatant, kind: 'melee' | 'distance', weapon: Weapo
   // aucune Compétence associée (comme l'Empoignade, `rollGrappleForce`) — court-circuite CC/CT et la Spé du Groupe.
   if (weapon?.resolveChar) return { charKey: weapon.resolveChar, advances: 0 };
   const charKey = combatCharKey(kind, weapon);
+  // TOS 15 l.57, l.157-159
+  if (weapon?.valeurDeTest !== undefined) return { charKey, advances: weapon.valeurDeTest - (c.characteristics[charKey] ?? 0) };
   const skillId = weaponSkillId(kind);
   // Tout PNJ à son arme de tir, `[entériné 2026-12-22]` ; créature du Bestiaire sans Compétences imprimées à toute arme.
   // LDB 85 l.9 ; CRB 103 l.19 ; MyEdO/game#7417 ; #6968
@@ -1470,7 +1472,11 @@ export function freeAttackWeapon(gratuite: CreatureAttack): Weapon {
     uid: `gratuite-${gratuite.cle}`, // #2907
     ...(gratuite.qualites ? { qualities: gratuite.qualites.map(qualityInstance) } : {}),
   });
-  return def.confere?.length ? { ...w, traitsConferes: def.confere } : w; // ZI 03 l.77
+  return { // ZI 03 l.77
+    ...w,
+    ...(gratuite.valeur !== undefined ? { valeurDeTest: gratuite.valeur } : {}),
+    ...(def.confere?.length ? { traitsConferes: def.confere } : {}),
+  };
 }
 
 /** Attaque gratuite « dans le dos » lors d'une Fuite (LDB 15 l.63/66) : Test de Corps

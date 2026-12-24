@@ -9,9 +9,10 @@ import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { poserLElan } from '../../engine/elan';
 import { setEngaged } from '../../engine/engagement';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
-import { skillDRBonus } from '../../engine/ops';
+import { applyOps, skillDRBonus } from '../../engine/ops';
 import type { CriticalResolved } from '../../engine/critical';
-import { freeAttackWeapon } from '../../engine/combat';
+import { combatValue, freeAttackWeapon } from '../../engine/combat';
+import { TIME_COST } from '../../engine/timeCost';
 import { attaqueNaturelle } from '../../engine/creatureAttacks';
 import type { EntreeDuJournal } from '../../engine/journal';
 import type { Combatant } from '../../engine/types';
@@ -22,7 +23,9 @@ import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.
 import { lesDesA } from '../battleRng.testkit';
 import { combatReduit, reluDans } from '../combatDeTest.testkit';
 import { availableAttacks, gratuitesRestantes } from '../combatManeuvers';
-import { applyCriticalToTarget } from '../combatFlow';
+import { draineCascade } from '../cascade.testkit';
+import { applyCriticalToTarget, buildAiInput, constaterLesMisesHorsDeCombat } from '../combatFlow';
+import { chooseEnemyAction } from '../monde/ai';
 import { runCombatHooks } from '../combatHooks';
 import { faitsDeLArmeAdverse, fireTriggers } from '../triggeredEffects';
 import { battleRng } from '../battleRng';
@@ -56,9 +59,17 @@ describe('l’aura de gel', () => {
   const finDuRound = (dits: EntreeDuJournal[] = []) => runCombatHooks('onRoundEnd', { get: banc.getState, set: banc.setState, battle: g().battle!, sink: (l: EntreeDuJournal) => { dits.push(l); } } as never);
   const expose = (c: Combatant) => (reluDans(g, c).activeEffects ?? []).filter((e) => e.effectId === 'exposition-froid').length;
 
-  it('expose au froid le seul adversaire Engagé qui rate, l’escalade montant à chaque Round', () => {
+  const autourDuPhenix = () => {
     devenir(H[0], 'phenix-de-givre');
+    H[0].pos = { x: 10, y: 10 };
+    H[1].pos = { x: 1, y: 1 };
+    E[0].pos = { x: 11, y: 10 };
+    E[1].pos = { x: 18, y: 18 };
     setEngaged(H[0], E[0]);
+  };
+
+  it('expose au froid qui est à son contact et rate, l’escalade montant à chaque Round', () => {
+    autourDuPhenix();
     lesDesA(5, 99, () => finDuRound());
     expect([expose(E[0]), expose(E[1])]).toEqual([3, 0]);
     lesDesA(5, 99, () => finDuRound());
@@ -73,12 +84,11 @@ describe('l’aura de gel', () => {
   });
 
   it('épargne qui réussit, et −4 DR pèsent sur l’adversaire vulnérable au froid', () => {
-    devenir(H[0], 'phenix-de-givre');
-    setEngaged(H[0], E[0]);
+    autourDuPhenix();
     const dits: EntreeDuJournal[] = [];
     const dr = () => {
       dits.length = 0;
-      lesDesA(5, 25, () => finDuRound(dits));
+      lesDesA(5, 15, () => finDuRound(dits));
       const jet = dits.find((l) => l.sorte === 'jet');
       return [expose(E[0]), jet?.sorte === 'jet' ? jet.camp.dr : undefined];
     };
@@ -86,6 +96,22 @@ describe('l’aura de gel', () => {
     expect(sans).toBe(0);
     reluDans(g, E[0]).traits = [{ id: 'vulnerable-au-froid' }];
     expect(dr()[1]).toEqual(Number(drSans) - 4);
+    reluDans(g, E[0]).traits = [];
+    reluDans(g, E[0]).items = [{ uid: 'peau', trappingId: 'peau-de-phoque', label: 'Peau de phoque', kind: 'misc', qualities: [], equipped: true, enc: 1, capabilities: { drContreLeFroid: 1 } }] as never;
+    expect(dr()[1], 'le vêtement chaud compte. MDG 14 l.279').toEqual(Number(drSans) + 1);
+  });
+
+  it('éprouve aussi son cavalier, que seule une protection magique en dispense', () => {
+    devenir(E[0], 'phenix-de-givre');
+    for (const h of H) h.pos = { x: 1, y: 1 };
+    Object.assign(E[1], { mountId: E[0].id, pos: { ...E[0].pos! } });
+    E[0].riderId = E[1].id;
+    lesDesA(5, 99, () => finDuRound());
+    const sans = expose(E[1]);
+    expect(sans).toBeGreaterThan(0);
+    applyOps(reluDans(g, E[1]), [{ op: 'weatherWard' }], { rng: battleRng(), idNeuf: idsDeTest, auteurId: null, now: 0, catalogue: g().catalogue });
+    lesDesA(5, 99, () => finDuRound());
+    expect(expose(E[1])).toBe(sans);
   });
 });
 
@@ -179,4 +205,79 @@ it('les Atouts que la fiche donne à la Morsure arment l’Attaque gratuite', ()
   ouvrir(1);
   devenir(H[0], 'lion-de-guerre-de-chrace');
   expect(freeAttackWeapon(attaqueNaturelle(H[0].traits!, 'morsure', g().catalogue)!).qualities.map((q) => q.id)).toEqual(['rapide', 'perforante']);
+});
+
+describe('la valeur de Test qu’une fiche imprime pour une attaque (TOS 15 l.57, l.157-159)', () => {
+  it('se lit à l’attaque seule, sous les effets qui pèsent sur la Capacité de Combat', () => {
+    ouvrir(1, '5e');
+    devenir(H[0], 'kharibde');
+    const valeur = (cle: string) => combatValue(H[0], 'melee', freeAttackWeapon(attaqueNaturelle(H[0].traits!, cle, g().catalogue)!), g().catalogue);
+    H[0].characteristics['capacite-de-combat'] = 55;
+    expect([valeur('morsure'), valeur('caudale'), combatValue(H[0], 'melee', undefined, g().catalogue)]).toEqual([45, 65, 55]);
+    applyOps(H[0], [{ op: 'charMod', characteristic: 'capacite-de-combat', mod: -10 }], { rng: battleRng(), idNeuf: idsDeTest, auteurId: null, now: 0, catalogue: g().catalogue, defaultDurationRounds: 3 });
+    expect([valeur('morsure'), valeur('caudale')]).toEqual([35, 55]);
+    devenir(H[0], 'pegase-noir');
+    expect(freeAttackWeapon(attaqueNaturelle(H[0].traits!, 'cornes', g().catalogue)!).valeurDeTest).toBe(35);
+  });
+});
+
+it('la Foulée de l’hydre aide Athlétisme et Discrétion sur ses terrains (TOS 15 l.241)', () => {
+  ouvrir(1, '5e');
+  devenir(H[0], 'hydre');
+  const dr = (id: string, milieux: string[]) => skillDRBonus(H[0], { id }, { milieux }, g().catalogue);
+  expect([dr('athletisme', ['montagne']), dr('discretion', ['marais']), dr('athletisme', ['foret'])]).toEqual([1, 1, 0]);
+});
+
+describe('la renaissance du phénix (SWC 06 l.85)', () => {
+  const mourir = (c: Combatant, d10: number, d100: number) => lesDesA(d10, d100, () => {
+    const mort = reluDans(g, c);
+    mort.dead = true;
+    mort.wounds.current = 0;
+    constaterLesMisesHorsDeCombat(banc.getState, banc.setState);
+    draineCascade(banc.getState);
+  });
+  const revenants = () => g().battle!.combatants.filter((c) => c.summon && c.porteurDeFiche);
+
+  it('au DR 2 de l’incantation, revient après 2d10 Rounds avec 1d10 Blessures et 1d10 par DR, et peut renaître encore', () => {
+    ouvrir(2);
+    devenir(E[0], 'phenix-de-flamme');
+    E[0].porteurDeFiche = { ref: 'phenix-de-flamme' };
+    E[0].skills = [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 50 - E[0].characteristics.intelligence }];
+    mourir(E[0], 3, 25);
+    const [du] = g().scheduledEffects;
+    expect(du.executeAt - g().gameTime).toBe(6 * TIME_COST.combatRound);
+    expect(du.respawn?.summon.blessures).toBe(3 * (1 + 3));
+    g().avancerLeTemps(5 * TIME_COST.combatRound);
+    expect(revenants()).toEqual([]);
+    g().avancerLeTemps(TIME_COST.combatRound);
+    const [phenix] = revenants();
+    expect([phenix.wounds.current, phenix.kind, phenix.traits!.some((t) => t.id === 'renaissance-du-phenix')]).toEqual([12, 'ennemi', true]);
+    mourir(phenix, 3, 25);
+    expect(g().scheduledEffects).toHaveLength(1);
+  });
+
+  it('sous le DR 2, il périt', () => {
+    ouvrir(2);
+    devenir(E[0], 'phenix-de-flamme');
+    E[0].porteurDeFiche = { ref: 'phenix-de-flamme' };
+    E[0].skills = [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 50 - E[0].characteristics.intelligence }];
+    mourir(E[0], 3, 45);
+    expect(g().scheduledEffects).toEqual([]);
+  });
+});
+
+describe('l’IA et la pluie de braises (SWC 06 l.83)', () => {
+  it('survole les adversaires alignés, puis répand ses braises sur eux', () => {
+    ouvrir(1);
+    devenir(E[0], 'phenix-de-flamme');
+    H[1].pos = { x: 14, y: 10 };
+    E[0].pos = { x: 10, y: 10 };
+    H[0].pos = { x: 13, y: 10 };
+    banc.setState({ battle: { ...g().battle! } });
+    const decision = () => chooseEnemyAction(buildAiInput(reluDans(g, E[0]), g));
+    const survol = decision();
+    expect(survol.kind).toBe('survol');
+    banc.setState({ battle: { ...g().battle!, trajetDuTour: [{ x: 13, y: 10 }, { x: 14, y: 10 }] } });
+    expect(decision()).toEqual({ kind: 'attaqueDeZone', attaqueId: 'pluie-de-braises' });
+  });
 });

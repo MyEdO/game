@@ -41,7 +41,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 type Summon = Omit<Extract<GameOp, { op: 'summon' }>, 'op'>;
 /** Ce qu'`applySummon` invoque : l'op `summon` (réf. du bestiaire), ou la fiche d'un défunt qui se
  *  reconstitue (`ScheduledRespawn`, #1882). */
-export type Invocation = Summon | (Omit<Summon, 'creature'> & { porteur: PorteurDeFiche });
+export type Invocation = Summon | (Omit<Summon, 'creature'> & { porteur: PorteurDeFiche; blessures?: number });
 
 /** Cases d'ancrage LIBRES autour de `center`, en anneaux croissants (≤8), sur l'ÉTAGE de `center` (z-aware, #802) : chaque
  *  case de l'empreinte de `pose` (`footprintN`, LDB 15 l.12) y tient debout (`tientDebout` : marchable, joignable à pied
@@ -119,6 +119,7 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
     c.kind = kind;
     if (summon.size) c.size = summon.size;
     for (const t of traitsDeLIndividu(summon.addTraits ?? [], { id, indice: indiceSurLeProfil(c, cat) }, { dejaPortes: c.traits })) grantTrait(c, t, undefined, cat);
+    if ('blessures' in summon && summon.blessures !== undefined) c.wounds.current = Math.min(c.wounds.max, summon.blessures);
     return c;
   };
   const premier = invoquer(0);

@@ -10,6 +10,7 @@ import {
   type LigneDeDR,
   type Combatant,
   type CharKey,
+  type ContexteDeTest,
   type ItemInstance,
 } from './types';
 import { COND, finDEffet, loseWounds, poserInconscientSiAbsent, poserLEtat, removeActiveEffects } from './conditions';
@@ -66,6 +67,9 @@ function drDesVetements(c: Combatant, cat: Catalogue): LigneDeDR[] {
 /** Volet d'Exposition. LDB 18 l.330, l.334 */
 export type ExposureKind = 'froid' | 'chaleur';
 
+/** Le volet d'Exposition que nomme le contexte d'un Test, s'il en nomme un. LDB 18 l.326-334 */
+export const voletDuContexte = (contexte: ContexteDeTest | undefined): ExposureKind | undefined =>
+  (contexte === 'froid' || contexte === 'chaleur' ? contexte : undefined);
 export const SECOND_FAIL: Record<ExposureKind, CharKey[]> = {
   froid: ['capacite-de-combat', 'force', 'endurance', 'initiative', 'intelligence', 'force-mentale', 'sociabilite'],
   chaleur: ['capacite-de-combat', 'capacite-de-tir', 'force', 'endurance', 'initiative', 'agilite', 'dexterite', 'sociabilite'],

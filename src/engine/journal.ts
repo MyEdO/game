@@ -879,7 +879,7 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'chirurgie'; phase: 'interruption'; soignant: PlayerText }
   | { sorte: 'sansObjet'; nom: PlayerText; raison: RaisonSansObjet }
   /** Le fait sur `nom` qui n'est posé qu'à son `echeance`. LDB 23 l.168-172, l.182, l.191, l.228-234 ; CRB 048 l.188 ;
-   *  Middenheim 04 p.115 */
+   *  Middenheim 04 p.115 ; SWC 06 l.85 */
   | { sorte: 'differe'; echeance: EcheanceDuFait; fait: FaitApplique; nom: PlayerText }
   | { sorte: 'refus'; raison: RaisonDuRefus }
   | { sorte: 'consequencePerdue'; source: SourceDuFait; absent: 'cible' | 'navire' }
@@ -902,8 +902,8 @@ export type EntreeDuJournal = HabitCommun & (
 /** Joue l'issue du Test `teste` que `porteur` a résolu sans fenêtre par `jet`, et rend ses entrées. */
 export type IssueSansFenetre = (porteur: Combatant, teste: CeQueTeste, jet: Pick<TestResult, 'success' | 'sl'>) => EntreeDuJournal[];
 
-/** Quand un fait différé se pose : à la clôture de l'interlude, à l'ouverture du prochain, ou dans `jours` jours. */
-export type EcheanceDuFait = 'cloture' | 'prochainInterlude' | { jours: number };
+/** Quand un fait différé se pose : à la clôture de l'interlude, à l'ouverture du prochain, dans `jours` jours ou dans `rounds` Rounds. */
+export type EcheanceDuFait = 'cloture' | 'prochainInterlude' | { jours: number } | { rounds: number };
 
 /** Une piste du groupe que le journal garde. */
 export type Piste =

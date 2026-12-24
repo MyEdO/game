@@ -458,6 +458,7 @@ import {
   vientDeMagie,
   type GameOp,
   type OpsCtx,
+  type ReconstitutionTiree,
   type PerteHorsCoup,
   opSansObjet,
   difficulteDeLaGardeParFM,
@@ -2434,6 +2435,10 @@ export function resolveMovement(get: Get, pt: Pt, armement?: { courseArmee: bool
 const nApprochePas = (scene: Scene | null, c: Combatant, vers: Pt, cible: Combatant | null): boolean =>
   !!cible?.pos && distanceEntre(echelleDe(scene), vers, cible.pos) >= distanceEntre(echelleDe(scene), c.pos!, cible.pos);
 
+/** Le chemin du mobile `geom` de `depart` à `vers` : la ligne droite au Vol, la marche sinon. LDB 85 l.433 */
+const cheminDuMobile = (scene: Scene, battle: BattleState, geom: Combatant, depart: Pt, vers: Pt, cat: Catalogue): Pt[] | null =>
+  (mouvementDeVol(geom) != null ? trajetDroit(scene, depart, vers) : pathTo(scene, depart, vers, moveEnv(scene, battle, geom, cat), cat));
+
 function resoudreLaCase(get: Get, pt: Pt): MovementResolution {
   const battle = get().battle;
   const scene = get().scene;
@@ -2456,8 +2461,7 @@ function resoudreLaCase(get: Get, pt: Pt): MovementResolution {
     return { status: 'possible', kind: preview.kind, path: preview.path, cost: preview.cost };
   }
   const geom = mountOf(battle, active) ?? active;
-  // LDB 85 l.433
-  const path = mouvementDeVol(geom) != null ? trajetDroit(scene, depart, pt) : pathTo(scene, depart, pt, moveEnv(scene, battle, geom, get().catalogue), get().catalogue);
+  const path = cheminDuMobile(scene, battle, geom, depart, pt, get().catalogue);
   if (!path || path.length < 2) return { status: 'bloque', reason: 'sansChemin' };
   return { status: 'possible', kind: inWalk ? 'deplacement' : 'course', path, cost: (inWalk ? reach.get(k) : runReach!.get(k)) ?? 0 };
 }
@@ -8414,6 +8418,13 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
       ? offresDeLActif({ active: enemy, battle, scene, netMode: get().net.mode, gameTime: get().gameTime, state: get() })
         .flatMap((o) => (o.gate.ok && o.args.maneuverId && !manoeuvreTeleporte(entreeDe('maneuvers', o.args.maneuverId, get().catalogue)) ? [o.args.maneuverId] : []))
       : [],
+    // Une attaque `surLeTrajet` que seul le trajet lui ferme se juge aussi d'où un Mouvement la mènerait. SWC 06 l.83
+    attaquesDeZone: availableAttacks(scene, enemy, battle, get().catalogue).flatMap((o) => {
+      const { def } = o;
+      if (!def || !o.cost.action || !attaqueImmediate(o) || (o.refus && o.refus.motif !== 'sansCandidatDuContexte')) return [];
+      return [{ id: o.id, def, indice: attaqueDeCle(traitsPortes(enemy, get().catalogue), o.id, get().catalogue)?.indice ?? 0, cibles: (vers?: Pt) => ciblesDeManoeuvre(scene, vers
+        ? { ...battle, trajetDuTour: [...(battle.trajetDuTour ?? []), ...(cheminDuMobile(scene, battle, geom, geom.pos!, vers, get().catalogue) ?? [])] } : battle, enemy, def, undefined, get().catalogue).affected }];
+    }),
     structures: assiege(battle, enemy) ? cibles : undefined,
     ...(cibles.length ? {
       meleeDeStructure: {
@@ -9948,12 +9959,12 @@ export function teleportationEnTete(scene: Scene, b: BattleState, cat: Catalogue
 }
 
 /** RECONSTITUTION DIFFÉRÉE (op `scheduleRespawn`, Gardien éternel) : PROGRAMME (file `scheduledEffects`, horloge) la
- *  ré-invocation de la créature à `gameTime + jours`, délai et nombre tirés à la porte (`DES_DUNE_OP`). `SELF_REF` se
+ *  ré-invocation de la créature à son échéance, en jours ou en Rounds (`TIME_COST.combatRound`), délai, nombre et Blessures tirés à la porte (`DES_DUNE_OP`). `SELF_REF` se
  *  résout au porteur de fiche du défunt (`Combatant.porteurDeFiche`, #1882). Un INSTANTANÉ minimal du défunt (id/name/kind/pos)
  *  sert de lanceur à `applySummon` au déclenchement. Le `cancelFlag` (précautions) reste désamorçable par un Effet de
- *  scène. Sans position (hors grille) : pas de point de reconstitution, rien n'est programmé. Middenheim 04 p.115 */
+ *  scène. Sans position (hors grille) : pas de point de reconstitution, rien n'est programmé. Middenheim 04 p.115 ; SWC 06 l.85 */
 function programmerLaReconstitution(
-  set: SetFn, actor: Combatant, op: Extract<GameOp, { op: 'scheduleRespawn' }>, { jours, nombre }: { jours: number; nombre: number },
+  set: SetFn, actor: Combatant, op: Extract<GameOp, { op: 'scheduleRespawn' }>, { echeance, nombre, blessures }: ReconstitutionTiree,
 ): EntreeDuJournal[] {
   if (!actor.pos) return [];
   // LDB 76 l.11 ; #1882
@@ -9961,11 +9972,12 @@ function programmerLaReconstitution(
   if (!porteur) throw new Error(`[scheduleRespawn] « ${actor.id} » n'a été spawné d'aucune fiche : \`creature: { id: 'self' }\` ne peut le reconstituer (#1882)`);
   const respawn: ScheduledRespawn = {
     caster: { id: actor.id, label: actor.label, kind: actor.kind, pos: { ...actor.pos } },
-    summon: { porteur, count: nombre, camp: op.camp },
+    summon: { porteur, count: nombre, camp: op.camp, ...(blessures === undefined ? {} : { blessures }) },
   };
-  set((s: Jeu) => ({ scheduledEffects: [...s.scheduledEffects, { executeAt: s.gameTime + jours * MINUTES_PER_DAY, cancelFlag: op.cancelFlag, respawn }] }));
+  const delai = 'rounds' in echeance ? echeance.rounds * TIME_COST.combatRound : echeance.jours * MINUTES_PER_DAY;
+  set((s: Jeu) => ({ scheduledEffects: [...s.scheduledEffects, { executeAt: s.gameTime + delai, cancelFlag: op.cancelFlag, respawn }] }));
   const fait: FaitApplique = { genre: 'presence', cible: actor.id, camp: campOf(actor), raison: 'reconstitution', valeur: 1 };
-  return [{ sorte: 'differe', echeance: { jours }, fait, nom: nomDe(actor) }];
+  return [{ sorte: 'differe', echeance, fait, nom: nomDe(actor) }];
 }
 
 /** Type de Souffle du Domaine des Arcanes du lanceur (`DomainData.arcane`). LDB 47 l.509 */
@@ -11684,7 +11696,7 @@ function redeciderLeTour(get: Get, set: SetFn, enemy: Combatant, refus?: { case:
 /** La suite d'un déplacement de l'IA : la frappe s'il arrive au contact, la frappe encore jouable
  *  (`frappeDArmeJouable`, l'attaque gratuite comprise après une Course) ; sinon « poursuivre ». LDB 15 l.41 ; LDB 21 l.33 */
 function armerLaFrappeOuPoursuivre(get: Get, set: SetFn, enemy: Combatant, mv: Extract<GesteDeSuite, { kind: 'deplacer' }>, apresDeplacement: readonly string[] | undefined): void {
-  const tgt = inBattleId(get().battle!, mv.thenTargetId);
+  const tgt = mv.thenTargetId === undefined ? undefined : inBattleId(get().battle!, mv.thenTargetId);
   // LDB 40 l.74
   if (!tgt || !frappeDArmeJouable(get().battle!, enemy, get().catalogue) || refusPriereImposee(enemy) || distanceDeContact(get().scene, enemy, tgt, get().catalogue) > meleeReachTiles(enemy.weapons, echelleDe(get().scene))) {
     armerLaSuite(get, set, enemy, { kind: 'poursuivre' }, 0, apresDeplacement);
@@ -12652,6 +12664,8 @@ function describeAiAction(a: EnemyAction): string {
     case 'empoignade': return `empoignade ${a.resolution}→${a.targetId}`;
     case 'servirLePoste': return `servirLePoste ${a.hullId}/${a.posteUid}`;
     case 'manoeuvreSurSoi': return `manoeuvreSurSoi ${a.maneuverId}`;
+    case 'attaqueDeZone': return `attaqueDeZone ${a.attaqueId}`;
+    case 'survol': return `survol@${a.to.x},${a.to.y}`;
     case 'sortieDuCombat': return 'sortieDuCombat';
     case 'fin': return 'fin';
   }
@@ -13123,6 +13137,16 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
   // Attaque (mêlée ou tir, selon l'arme active) par le geste du joueur, après le télégraphe — cadence préservée.
   const attackThenAdvance = (target: Combatant, weaponUid?: string, deuxArmes?: true) => { armerLaSuite(get, set, enemy, { kind: 'frappe', cibleId: target.id, ...(weaponUid ? { weaponUid } : {}), ...(deuxArmes ? { deuxArmes } : {}) }, TEMPO.aimTelegraph); };
 
+  // Télégraphe de DÉPLACEMENT (parité héros) : montrer le chemin + la destination AVANT que l'ennemi
+  // bouge (« où il va »), puis il glisse dessus. Le mouvement réel + la suite (attaque/fin de tour)
+  // sont DIFFÉRÉS après la tenue (beatHold moveTelegraph) — mêmes effets, juste annoncés d'abord.
+  const annoncerLeDeplacement = (to: Pt, suite: Partial<Pick<Extract<GesteDeSuite, { kind: 'deplacer' }>, 'thenTargetId' | 'allure'>> = {}): void => {
+    const path = cheminDuMobile(scene, battle, geom, enemy.pos!, to, get().catalogue);
+    set({ actorMove: { id: enemy.id, path: path ?? [{ ...enemy.pos! }, { ...to }] }, battle: { ...battle } });
+    bus.emit(EVT.SCENE_DIRTY);
+    armerLaSuite(get, set, enemy, { kind: 'deplacer', vers: { ...to }, allure: 'marche', mouvementAvant: battle.movementUsed ?? 0, ...suite }, beatHold(get, 'moveTelegraph'));
+  };
+
   // Monture chevauchée : LDB 14 l.179, l.182 ; CRB 036 l.237, l.239 ; CRB 115 l.274. Sa fuite imposée (`fleeMove`) se joue
   // comme celle de tout acteur : CRB 042 l.67 ; #6793.
   if (enemy.riderId && !(action.kind === 'deplacement' && action.fuite)) {
@@ -13170,6 +13194,16 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
       armerLaSuite(get, set, enemy, { kind: 'poursuivre' }, beatHold(get, 'enemyAdvance'));
       return;
     }
+    case 'attaqueDeZone': {
+      // L'attaque immédiate par le geste du joueur (#5042) ; refusée, son tour finit.
+      const { attaqueId } = action;
+      const avant = etatDuGeste(get, enemy);
+      jouerSousLePiloteIA(get, enemy, (a) => a.lancerLAttaqueDeZone(attaqueId));
+      if (rienNaBouge(get, enemy, avant)) return advanceTurn(get, set);
+      return poursuivreApresLaFrappe(get, set, enemy);
+    }
+    case 'survol':
+      return annoncerLeDeplacement(action.to);
     case 'incantationDeZone': {
       if (!canAct) return advanceTurn(get, set);
       // Sort de ZONE (ZdE, LDB 47 l.28) d'un lanceur IA : MÊME drive que le missile (`case 'cast'`) — la
@@ -13259,16 +13293,7 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
         armerLaSuite(get, set, enemy, { kind: 'frappe', cibleId: cible.id, charge: true }, TEMPO.aimTelegraph);
         return;
       }
-      const path = pathTo(scene, enemy.pos!, mv.to, moveEnv(scene, battle, geom, get().catalogue), get().catalogue);
-      // Télégraphe de DÉPLACEMENT (parité héros) : montrer le chemin + la destination AVANT que l'ennemi
-      // bouge (« où il va »), puis il glisse dessus. Le mouvement réel + la suite (attaque/fin de tour)
-      // sont DIFFÉRÉS après la tenue (beatHold moveTelegraph) — mêmes effets, juste annoncés d'abord.
-      set({ actorMove: { id: enemy.id, path: path ?? [{ ...enemy.pos! }, { ...mv.to }] }, battle: { ...battle } });
-      bus.emit(EVT.SCENE_DIRTY);
-      armerLaSuite(get, set, enemy, {
-        kind: 'deplacer', vers: { ...mv.to }, thenTargetId: mv.thenTargetId, allure: approche.allure === 'course' ? 'course' : 'marche', mouvementAvant: battle.movementUsed ?? 0,
-      }, beatHold(get, 'moveTelegraph'));
-      return;
+      return annoncerLeDeplacement(mv.to, { thenTargetId: mv.thenTargetId, allure: approche.allure === 'course' ? 'course' : 'marche' });
     }
   }
 }

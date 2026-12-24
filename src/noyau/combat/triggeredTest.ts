@@ -64,7 +64,9 @@ import {
 } from '../../engine/ops';
 import { entreeDeFait, nomDeSource, sourceDuLot, type Applique } from '../../engine/faits';
 import { campOf } from '../../engine/relations';
-import { sommeDesModificateursDR, type ActiveEffect, type Combatant, type Difficulty, type EffectSource, type LigneDeDR } from '../../engine/types';
+import type { ModLine } from '../../engine/combat';
+import { drDExposition, exposureCoatMods, voletDuContexte } from '../../engine/exposure';
+import { type ActiveEffect, type Combatant, type Difficulty, type EffectSource, type LigneDeDR } from '../../engine/types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { derivedStake } from '../../data/schemas/catalogue/enjeuDeCascade';
@@ -367,17 +369,29 @@ export function surLeDRDuJeteur(ft: FlowTest): { surLeDR?: LigneDeDR[] } {
   return ft.bonusSL && !ft.opposed ? { surLeDR: [{ label: t('roll.bonusDeDR'), famille: 'jet', dr: ft.bonusSL, ref: ft.stake && regleDeLEnjeu(ft.stake) }] } : {};
 }
 
+/** Ce que le jeteur `c` d'un Test déclenché `ft` apporte à son jet : le bonus de DR du Test (`surLeDRDuJeteur`), et, au Test
+ *  d'Exposition, son équipement (`exposureCoatMods`, `drDExposition`). LDB 18 l.334 ; LDB 65 l.44 ; MDG 14 l.279 ; SWC 06 l.79 */
+export function lignesDuJeteur(ft: FlowTest, c: Combatant, cat: Catalogue): { surLaCible: ModLine[]; surLeDR: LigneDeDR[] } {
+  const volet = voletDuContexte(ft.contexte);
+  return {
+    surLaCible: volet ? exposureCoatMods(c, volet, cat) : [],
+    surLeDR: [...(surLeDRDuJeteur(ft).surLeDR ?? []), ...(volet ? drDExposition(c, volet, cat) : [])],
+  };
+}
+
 /** Le Test `ft` au contexte `tenirSaPlace` quand son échec `echec` déplace le testeur ou le rend Brisé, sinon tel quel ;
  *  un Test de l'auteur (`ft.jeteur`) frappe sa cible, pas lui.
  *  DPG 26 l.33 */
 const dansSonContexte = (ft: FlowTest, echec: Flow): FlowTest =>
   (ft.contexte || ft.jeteur || !spellOps(echec, 'target').some((op) => op.op === 'push' || (op.op === 'condition' && op.id.id === COND.brise)) ? ft : { ...ft, contexte: 'tenirSaPlace' });
 
-/** Les crans de Difficulté des passifs de `c` (`cransPassifs`) à son Test `ft` jeté sans ligne : leur part à la cible et au
- *  DR. ADE II 04 l.160 */
-export function cransDuJetBrut(c: Combatant, ft: FlowTest, difficulty: Difficulty, cat: Catalogue): { value: number; dr: number } {
+/** Les crans de Difficulté des passifs de `c` (`cransPassifs`) et ses lignes de jeteur (`lignesDuJeteur`) à son Test `ft` jeté
+ *  sans ligne : leur part à la cible et au DR. ADE II 04 l.160 */
+export function apportsAuJetBrut(c: Combatant, ft: FlowTest, difficulty: Difficulty, cat: Catalogue): { value: number; dr: number } {
   const crans = cransPassifs(c, { skill: ft.skill?.id, characteristic: ft.characteristic, sense: ft.sense, contexte: ft.contexte }, difficulty, cat);
-  return { value: crans.reduce((s, l) => s + ('value' in l ? l.value : 0), 0), dr: crans.reduce((s, l) => s + ('dr' in l ? l.dr : 0), 0) };
+  const { surLaCible, surLeDR } = lignesDuJeteur(ft, c, cat);
+  const lignes = [...crans, ...surLaCible, ...surLeDR];
+  return { value: lignes.reduce((s, l) => s + ('value' in l ? l.value : 0), 0), dr: lignes.reduce((s, l) => s + ('dr' in l ? l.dr : 0), 0) };
 }
 /** Les Conditions des lignes « Tests » de Talent (`conditionsTenues`), exigées de qui monte une ligne déclenchée. CRB 021 l.340 */
 type WhenHolds = NonNullable<RollLineSpec['whenHolds']>;
@@ -385,14 +399,13 @@ type WhenHolds = NonNullable<RollLineSpec['whenHolds']>;
 /** Le jet en combat du seul `c` sur les voies au choix du Test `ft` (`ou`), chacune à sa décision : ce que la porte du Test
  *  de groupe compose (`candidatsDuTest`). CRB 040 l.5 */
 function jetAuxVoies(c: Combatant, ft: FlowTest, cc: ConditionCtx, whenHolds: WhenHolds, cat: Catalogue) {
-  const surLeDR = surLeDRDuJeteur(ft).surLeDR;
   return {
     groupe: { membres: [c], impose: c, sansSoutien: true as const },
     test: voiesDuTestDeFlux(ft, []).map((voie) => {
       const test = { ...ft, ...voie };
       return { test, difficulty: () => resoudreFlowTest(test, { cc, sujet: c, catalogue: cat }).difficulty };
     }),
-    ligne: { combat: { kind: 'test' as const }, sense: ft.sense, modificateurs: ft.modificateurs, vsGroups: ft.vsGroups, vsStatus: ft.vsStatus, ...contexteDuJet(ft), whenHolds, ...(surLeDR ? { surLeDR: () => surLeDR } : {}) },
+    ligne: { combat: { kind: 'test' as const }, sense: ft.sense, modificateurs: ft.modificateurs, vsGroups: ft.vsGroups, vsStatus: ft.vsStatus, ...contexteDuJet(ft), whenHolds, surLeDR: (acteur: Combatant) => lignesDuJeteur(ft, acteur, cat).surLeDR },
   };
 }
 
@@ -429,7 +442,7 @@ export function simpleTriggeredTestStep(
   const skillLabel = testSkillLabel(ft, cat) ?? 'Test';
   const jet = ft.ou
     ? jetAuxVoies(c, ft, cc, whenHolds, cat)
-    : { rollLabel: skillLabel, actor: c, ligne: { test: decision.sujet, whenHolds, combat: { kind: 'test' as const }, ...surLeDRDuJeteur(ft) } };
+    : { rollLabel: skillLabel, actor: c, ligne: { test: decision.sujet, whenHolds, combat: { kind: 'test' as const }, ...lignesDuJeteur(ft, c, cat) } };
   return monoStep({
     id: triggeredTestStepId(c, ft.label, skillLabel),
     kind: 'testDeclenche', icon: 'navigation/des', ...jet,
@@ -580,7 +593,7 @@ export function simpleBatchTestStep(
     const { difficulty } = decision;
     participants.push({
       id: c.id, interactive: true, result: null, difficulty, label: skillLabel,
-      ...rollStep({ actor: c, test: decision.sujet, difficulty, whenHolds, combat: { kind: 'test' }, ...surLeDRDuJeteur(ft) }, cat),
+      ...rollStep({ actor: c, test: decision.sujet, difficulty, whenHolds, combat: { kind: 'test' }, ...lignesDuJeteur(ft, c, cat) }, cat),
       ...(ft.menace ? { menace: ft.menace } : {}),
       teste: designeGaranti(decision.sujet, ft.label ?? skillLabel),
     });
@@ -938,9 +951,9 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
   // Ennemi OU héros rapide/auto : jet INLINE + branche + continuation ; ligne de parité.
   // `skillLabel` = la Compétence/Caractéristique RÉELLE (cadre de jet), distincte du `label` de situation.
   const teste = designeGaranti(ft, label);
-  const crans = cransDuJetBrut(c, ft, difficulty, cat);
+  const apports = apportsAuJetBrut(c, ft, difficulty, cat);
   const jet: JetDeTest = { porteur: c.id, teste, ...contexteDuJet(ft) };
-  const t = rollTest(jet, base, difficulty, battleRng(), penalty + crans.value, getTestPolicy(cat), cat, [], sommeDesModificateursDR(surLeDRDuJeteur(ft).surLeDR) + crans.dr);
+  const t = rollTest(jet, base, difficulty, battleRng(), penalty + apports.value, getTestPolicy(cat), cat, [], apports.dr);
   if (opp && aT && attacker) {
     // Test OPPOSÉ inline : l'attaquant figé (1ʳᵉ position) vs le jet du défenseur. `t.success`/`t.sl` du
     // jet simple sont REMPLACÉS par l'issue opposée ; la BRANCHE se lit au socle (`opposedBranchSuccess`

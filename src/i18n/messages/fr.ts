@@ -2390,6 +2390,7 @@ export const fr = {
   'op.rollThreshold.de': 'Effet tiré au d{faces}',
   'op.ivresse.de': 'Tableau d’Ivresse',
   'op.reconstitution.deDelai': 'Délai de la reconstitution',
+  'op.reconstitution.deBlessures': 'Blessures au retour',
   'op.reconstitution.deNombre': 'Nombre de créatures reconstituées',
   'op.gainDAvantage': '{name} gagne {n} Avantage{s}.',
   'op.avantageComplete': '{name} porte son Avantage à {n}.',
@@ -5613,6 +5614,7 @@ export const fr = {
   // LDB 23 l.182, l.191 ; CRB 048 l.188
   'journal.differe.cloture': 'À la clôture de l’interlude : {fait}',
   'journal.differe.prochainInterlude': 'Au prochain interlude : {fait}',
+  'journal.differe.rounds': 'Dans {n} Round{s} : {fait}',
   'journal.differe.jours': 'Dans {n} jour{s} : {fait}',
   // #4574 — geste annoncé (`GesteJoue`, `texteDuGeste`)
   'journal.geste.leGroupe': 'Le groupe',
@@ -6883,6 +6885,9 @@ export const fr = {
   'codex.op.invocation.adverse': ' (hostile)',
   'codex.op.invocation.neutre': ' (neutre)',
   'codex.op.reapparition': 'se reconstitue ({nom}) après {n} jour{s}',
+  'codex.op.reapparition.rounds': 'se reconstitue ({nom}) après {n} Round{s}',
+  'codex.op.reapparition.blessures': ', à {n} Blessures',
+  'codex.op.reapparition.desParDR': ' et {n} dé{s} de plus par DR',
   'codex.op.zone': 'pose un {forme} {taille} m',
   'codex.op.polymorphie': 'se métamorphose en {nom}',
   'codex.op.transformation': 'se transforme ({nom})',

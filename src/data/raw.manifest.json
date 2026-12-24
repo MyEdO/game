@@ -502,12 +502,5 @@
     "type": "raw.manifest",
     "label": "Épine de Verre : agents et espions",
     "bloque": "contenu de scénario (PNJ nommés et homme de main, TOS 33 l.104-248) : ils entrent avec l’adaptation du lieu, aucune règle à implémenter"
-  },
-  {
-    "id": "4e/bestiaire#betes-d-ulthuan-swc",
-    "type": "raw.manifest",
-    "label": "Bêtes d'Ulthuan (SWC)",
-    "ticket": "#7494",
-    "bloque": "SWC 06 l.85-87 : la renaissance du phénix (dernière incantation à sa mort, brasier de 2d10 Rounds, retour en jeu) n'a pas de vocabulaire ; le Trait `renaissance-du-phenix` n'a pas d'effet"
   }
 ]
