@@ -6,7 +6,7 @@ Sources au dépôt : trois écrans de `sources/maquettes/`, chacun la liste de s
 `sources/maquettes/maquette.ts`, dessinés par `sources/rendu.html` (`node scripts/maquettes/rendre.mjs <écran> <sortie.png>
 --format 16:9 [--etat <état>]`) : `halle` (`halle-achat`, `halle-vente`, et `la-main`, la halle vue d'un invité, au compte rendu de `outils.md`), `marchandage` (`marchandage-avant-le-de`,
 `marchandage`) et `port` (`port`, `port-negoce`, `port-achat`, `port-chantier`, `port-recrutement`,
-`port-recrutement-surcharge`, `port-avitaillement`). Le kit les dessine sur les zones de l'hôte (`src/hote/commerce.ts`,
+`port-recrutement-surcharge`, `port-avitaillement`), et `tenir-un-lieu` (section du même nom). Le kit les dessine sur les zones de l'hôte (`src/hote/commerce.ts`,
 `src/hote/arrivee.ts`) : gabarits `commerce` (`hotes/kit/commerce.ts`) et `escale` (`hotes/kit/escale.ts`, le port vu comme
 un lieu et les trois arrivées de `voyage.md`), l'achat et la vente composés par `sources/maquettes/negoce.ts` ; le Marchandage
 est la fenêtre du jet du kit (`hotes/kit/tour.ts`) à la place du groupe. Les décors de la halle et du quai et la carte du
@@ -178,6 +178,16 @@ bandeau de jet opposé est celui du combat.
 - À valider : les jours de vivres que l'achat donne à l'équipage ne sont pas montrés (aucun lecteur ne les sert) ;
   l'Encombrement des vivres dans la cale non montré.
 - À valider (#4585) : la cale du port dit ses vivres et son eau douce sur une ligne.
+
+## tenir-un-lieu (2026-12-24, #7672)
+- Le lieu dont le groupe voit les hommes, au gabarit `commerce` : `sources/maquettes/tenir-un-lieu.ts`, cinq états validés
+  le 2026-12-24 (`../validees.json`). `lieu-hommes` : les hommes par poste, ceux que l'on mobilise ou que l'on laisse, leur
+  solde ; `lieu-travaux` : les travaux de défense et leur équipe ; `lieu-chefs` : un chef par poste, qui prend ou quitte sa
+  place ; `lieu-habitants` : ce que la semaine fait à la Popularité, l'indemnité ; `lieu-vu-du-dehors` : le lieu qu'un autre commande.
+- Le décor `champ` est celui de la bataille de masse (`decorDeLaBataille`, `hotes/kit/bataille.ts`).
+- Zones : `src/hote/lieuTenu.ts`, sur `src/noyau/lieuTenuEnVue.ts`. Verbes : `affecterDesHommes`, `prendreLePoste`,
+  `quitterLeCommandement`, `indemniserLesHabitants`.
+- RAW : travaux EERC 103 l.11-41 ; corvée EERC 104 l.25 ; habitants EERC 108 l.5-39.
 
 ## Non dessiné
 - L'achat à l'échoppe (acte individuel, payé par l'acheteur, #3004) n'a pas d'image dans cette famille.

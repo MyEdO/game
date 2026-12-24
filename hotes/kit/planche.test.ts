@@ -61,6 +61,7 @@ const OUTILS = new Set([
   'decisionDuGroupe',
   'decisionEnScene',
   'decorDeLArrivee',
+  'decorDeLaBataille',
   'decorDeLaNuit',
   'decorDeLaSalle',
   'decorDuCabinet',
