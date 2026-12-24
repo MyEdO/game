@@ -87,7 +87,7 @@ Les Activités de chasse n'enfreignent rien (« pour se nourrir »).
 
 L'op `narrative` devient un effet qui porte la divinité du lanceur (patron `deityBan`). Le geste de la cible bénie qui enfreint un commandement de ce dieu
 (`infractionsDuGeste`) passe d'abord un Test, par la garde `difficulteDeLaGardeParFM` / `etapeDeProtection` lue aussi sur l'auteur du geste, cible facultative. 4e : Force Mentale Accessible, raté = plus d'Action ;
-5e : Calme Intermédiaire, raté = le geste n'a pas lieu.
+5e : Calme (+2 DR), raté = le geste n'a pas lieu.
 
 ## D. Vieille Foi (ADE3 48-53)
 

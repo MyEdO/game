@@ -2563,6 +2563,9 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
   /** Le Test que le porteur tente à son gré pour se remettre de ce que l'origine lui a posé, tant que l'effet dure ; ce qu'il
    *  pose dure `minutes`, sans survivre à l'effet, et résolu il ne se rejoue pas pendant elles. MSRC 04 l.211 */
   rachat: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('rachat'), flow: liens.flow().refine((f: unknown) => (f as { kind: string }).kind === 'test', 'le rachat s’ouvre par un Test'), minutes: z.number().int().positive().optional(), sansEcheance: z.literal(true).optional() }).superRefine((v, ctx) => refuserLesLecturesDuDR(ctx, 'flow', v.flow)), { op: { label: "opération" }, flow: { label: "pour s’en remettre" }, minutes: { label: "durée en minutes" }, sansEcheance: { label: "à volonté", hint: "Ouvert tant que dure l’effet, et rejoué aussitôt" } }), 'declarationsDOpsRecursives', 'rachat'),
+  /** `gardeDesCommandements` — le Test que le porteur passe avant tout geste qui trahit un commandement de la divinité du
+   *  lanceur, et ce que l'échec lui coûte en plus du geste. LDB 41 l.76 ; CRB 066 l.77 */
+  gardeDesCommandements: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('gardeDesCommandements'), flow: liens.flow().refine((f: unknown) => (f as { kind: string }).kind === 'test', 'la garde s’ouvre par un Test') }).superRefine((v, ctx) => refuserLesLecturesDuDR(ctx, 'flow', v.flow)), { op: { label: "opération" }, flow: { label: "avant de trahir un commandement" } }), 'declarationsDOpsRecursives', 'gardeDesCommandements'),
   /** Les effets déclenchés que le porteur porte pour la durée du contexte ; `effet` : l'effet durable qui les porte, que
    *  `leverLEffetDurable` lève, une seule pose à la fois. LRCC 23 l.245 ; DSLF 059 l.29 */
   effetsDeclenches: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('effetsDeclenches'), effects: z.array(liens.declenche()).min(1), effet: effetDurableSchema.optional(), ...champsDuModExecute }), { op: { label: "opération" }, effects: { label: "effets déclenchés" }, effet: { label: "effet durable" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }), 'declarationsDOpsRecursives', 'effetsDeclenches'),
@@ -4425,6 +4428,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   atExpiry: 'Effet à l’expiration de la durée',
   effetsDeclenches: 'Effets déclenchés pendant la durée',
   rachat: 'Test pour s’en remettre',
+  gardeDesCommandements: 'Test avant de trahir un commandement du dieu',
   fermerLeRachat: 'Fermer le Test pour s’en remettre',
   summon: 'Invoquer une créature',
   scheduleRespawn: 'Reconstitution différée (à la mort)', // marqueur de DONNÉE (op onSlain, non author-pickable)

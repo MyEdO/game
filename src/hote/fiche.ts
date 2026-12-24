@@ -418,7 +418,7 @@ function voletDeLaCarriere(r: Renvoyable, achats: AchatsDuHeros | null, cat: Cat
 
 /** Le porteur de la fiche, la tête de son statbloc : son nom ; son espèce et sa carrière (`voletDeLaCarriere`), chacune
  *  en puce qui s'ouvre au volet (`ouvrir`) ; ses Blessures en jauge ; ses réserves de Points (`reservesDuPorteur`) ;
- *  sa bourse s'il est un héros du groupe, ses PX s'il est de la compagnie (`achats`) ; chacun de ses États, puis chacune
+ *  sa bourse s'il est un héros du groupe, ses PX s'il est de la compagnie (`achats`) ; chacun de ses États, chaque garde qu'un dieu pose sur ses gestes, puis chacune
  *  de ses jauges, en puce qui s'ouvre au volet, puis chacun des effets dont il peut se remettre (`gestesDeRachat`), son
  *  geste au volet ; le bouton qui ouvre le Compendium sur la créature du bestiaire qu'il désigne. */
 function teteDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorteur, achats: AchatsDuHeros | null, ouvrir: Ouvrir): Entite {
@@ -434,6 +434,7 @@ function teteDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorte
       ...(etat.party.some((h) => h.id === f.id) ? [puce('bourse', t('ecran.bourse'), formatMoney(f.bourse))] : []),
       ...(achats ? [puce('experience', t('ecran.experience'), String(achats.vue.xp))] : []),
       ...etatsEnPuces(f.etats, cat).map((p, i) => ouvrir(p, () => voletDuTerme(p.id, renvoyable('etats', f.etats[i].id, p.libelle, cat), ICONE_DE_REGLE, cat))),
+      ...f.gardes.map((g, i) => ouvrir(terme(puce(`garde/${i}`, g.libelle, g.dieu, g.detail), g, cat), () => voletDuTerme(`garde/${i}`, g, ICONE_DE_REGLE, cat, { sous: g.dieu, parts: [ligne('garde', g.detail)] }))),
       ...f.jauges.map((j) => {
         const r = renvoyable('jauges', j.id, j.libelle, cat);
         return ouvrir(terme(puce(`jauge/${j.id}`, j.libelle, String(j.score), j.palier), r, cat), () => voletDuTerme(`jauge/${j.id}`, r, ICONE_DE_REGLE, cat, { parts: j.effets.map((op, k) => ligne(`effet/${k}`, humanizeOp(op, cat))) }));

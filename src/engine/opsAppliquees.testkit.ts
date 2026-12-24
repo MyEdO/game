@@ -45,6 +45,8 @@ export function jouerLeCas(cas: CasDOpPosee): { porteur: Combatant; sortie: Appl
 
 const unique = (op: OpAppliquee, duree?: DureeDuFait, arme?: ObjetTenu): EffetAttendu[] => [{ op, ...(duree ? { duree } : {}), ...(arme ? { arme } : {}) }];
 const PENDANT_3_ROUNDS = { defaultDurationRounds: 3 } as const;
+const PRETRESSE_BENIE = combattantDeTest({ id: 'pretre', label: 'Mère Ilse', kind: 'heros', talents: [{ talentId: 'beni', spec: 'ulric', times: 1 }] });
+const GARDE: GameOp = { op: 'gardeDesCommandements', flow: { kind: 'test', test: { characteristic: 'force-mentale', difficulty: 'accessible' }, reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] } } };
 
 /** L'épée que le porteur de la matrice tient en main, dans son set actif. */
 const EPEE: ItemInstance = { uid: 'epee-de-la-matrice', label: 'Épée de la matrice', kind: 'melee', damage: { plusBF: true, flat: 4 }, reach: 'Moyenne', range: null, qualities: [], enc: 1, equipped: true };
@@ -192,7 +194,11 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
   },
   { nom: 'martyr', ctx: { ...PENDANT_3_ROUNDS, caster: LANCEUR_DE_LA_MATRICE }, ops: [{ op: 'martyr' }], attendus: () => unique({ op: 'martyr' }, { rounds: 3 }) },
   {
-    nom: 'deityBan', ctx: { caster: combattantDeTest({ id: 'pretre', label: 'Mère Ilse', kind: 'heros', talents: [{ talentId: 'beni', spec: 'ulric', times: 1 }] }) },
+    nom: 'deityBan', ctx: { caster: PRETRESSE_BENIE },
     ops: [{ op: 'deityBan', durationDays: 2 }], attendus: () => unique({ op: 'deityBan' }, { minutes: 2 * 24 * 60 }),
+  },
+  {
+    nom: 'gardeDesCommandements', ctx: { ...PENDANT_3_ROUNDS, caster: PRETRESSE_BENIE }, ops: [GARDE],
+    attendus: () => unique(GARDE, { rounds: 3 }),
   },
 ];

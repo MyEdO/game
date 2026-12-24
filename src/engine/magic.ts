@@ -98,6 +98,7 @@ import type { LectureDeSort } from './lecture';
 import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs';
 import { MINUTES_PER_DAY, minutesUntilNext, dawnMinute } from './clock';
 import {
+  type ActiveEffect,
   ALL_MAGIC,
   Combatant,
   DIFFICULTE_PAR_DEFAUT,
@@ -741,12 +742,23 @@ export function commandementsDe(dieu: string | undefined, cat: Catalogue = catal
   return (porteur?.commandements ?? []).map((c) => ({ ...c, dieu: porteur!.id, cle: `gods/${porteur!.id}/${c.id}`, uneFoisPar: UNE_FOIS_PAR_JOUR }));
 }
 
+/** Les commandements de `dieu` que le geste `fait` de `c` trahirait. LDB 40 l.25-31 ; CRB 065 l.27 */
+export const commandementsTrahis = (c: Combatant, dieu: string | undefined, fait: FaitAccompli, cat: Catalogue): CommandementReconnu[] =>
+  commandementsDe(dieu, cat).filter((k) => acteVise(k, c, fait, cat));
+
+/** Les gardes que `c` porte sur les commandements d'un dieu, une par dieu, chacune avec l'effet qui la porte.
+ *  LDB 41 l.76 ; CRB 066 l.77 */
+export function gardesDesCommandements(c: Combatant): { dieu: string; flow: Flow; effet: ActiveEffect }[] {
+  const parDieu = new Map(effetsAgissants(c).flatMap((effet) => (effet.gardeDesCommandements ? [[effet.gardeDesCommandements.dieu, { ...effet.gardeDesCommandements, effet }] as const] : [])));
+  return [...parDieu.values()];
+}
+
 /** Les commandements de `dieu` que le geste `fait` de `c` enfreindrait à la minute `now`, hors ceux qui ont déjà pesé de la
  *  période. LDB 40 l.25-31 ; CRB 065 l.27 */
 export function infractionsDuGeste(c: Combatant, dieu: string | undefined, fait: FaitAccompli, now: number, cat: Catalogue = catalogueDuProcessus()): CommandementReconnu[] {
-  return commandementsDe(dieu, cat).filter((k) => {
+  return commandementsTrahis(c, dieu, fait, cat).filter((k) => {
     const paye = c.actesReconnus?.[k.cle];
-    return (paye === undefined || periodeEcoulee(paye, now, k.uneFoisPar, cat)) && acteVise(k, c, fait, cat);
+    return (paye === undefined || periodeEcoulee(paye, now, k.uneFoisPar, cat));
   });
 }
 

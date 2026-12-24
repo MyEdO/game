@@ -51,6 +51,26 @@ export function acteVise(acte: Omit<ActeReconnu, 'cle' | 'uneFoisPar'>, c: Comba
 /** Ce qu'un porteur consent en persistant : le commandement de clé `cle`, contre `victime` s'il s'en prend à quelqu'un. */
 export const cleDuConsentement = (cle: string, victime: Pick<Combatant, 'id'> | undefined): string => (victime ? `${cle}@${victime.id}` : cle);
 
+const CONSCIENCE = 'conscience/';
+
+/** Ce qu'un porteur tient du Test de la garde de `dieu` réussi, tant que son geste contre `victime` n'est pas accompli
+ *  (`Combatant.infractionsConsenties`). LDB 41 l.76 */
+export const cleDeConscience = (dieu: string, victime: Pick<Combatant, 'id'> | undefined): string => `${CONSCIENCE}${dieu}@${victime?.id ?? ''}`;
+
+/** `c` a-t-il accompli, sous le Test de la garde de `dieu`, le geste qu'une frappe enchaîne ? LDB 41 l.76 */
+export const gesteAccompliEnConscience = (c: Pick<Combatant, 'infractionsConsenties'>, dieu: string): boolean => !!c.infractionsConsenties?.includes(CONSCIENCE + dieu);
+
+/** Le geste de `c` contre `victime` est accompli : le Test qui l'ouvrait couvre encore ce qui s'y enchaîne, rien d'autre. */
+export function accomplirEnConscience(c: Pick<Combatant, 'infractionsConsenties'>, victime: Pick<Combatant, 'id'> | undefined): void {
+  const fin = `@${victime?.id ?? ''}`;
+  if (c.infractionsConsenties) c.infractionsConsenties = c.infractionsConsenties.map((cle) => (cle.startsWith(CONSCIENCE) && cle.endsWith(fin) ? cle.slice(0, -fin.length) : cle));
+}
+
+/** Un nouveau geste de `c` commence : ceux qu'il a accomplis en conscience n'enchaînent plus rien. */
+export function oublierLesGestesEnConscience(c: Pick<Combatant, 'infractionsConsenties'>): void {
+  if (c.infractionsConsenties) c.infractionsConsenties = c.infractionsConsenties.filter((cle) => !cle.startsWith(CONSCIENCE) || cle.includes('@'));
+}
+
 /** La période `uneFoisPar` a-t-elle tourné depuis la minute `depuis` ? LDB 17 l.83 */
 export const periodeEcoulee = (depuis: number, now: number, uneFoisPar: ActeReconnu['uneFoisPar'], cat: Catalogue): boolean =>
   echeancesFranchies(depuis, now, uneFoisPar, depuis, cat).length > 0;

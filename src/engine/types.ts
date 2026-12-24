@@ -814,6 +814,9 @@ export interface ActiveEffect {
    *  ce que ce Flow pose (`seRemettre`), absente quand il se rejoue aussitôt ; `rouvre` : la minute de jeu avant laquelle
    *  son Test résolu ne se rejoue pas. MSRC 04 l.211 ; ZI 13 l.972 */
   rachat?: { flow: import('./flowCore').Flow; minutes?: number; rouvre?: number };
+  /** Le Test que le porteur passe avant tout geste qui trahit un commandement de `dieu` (op `gardeDesCommandements`), lu par
+   *  `gardesDesCommandements`. LDB 41 l.76 ; CRB 066 l.77 */
+  gardeDesCommandements?: { dieu: string; flow: import('./flowCore').Flow };
   /** Effets déclenchés que le porteur porte tant que CET effet dure (op `effetsDeclenches`), énumérés par `effectSourcesOf`
    *  comme ceux d'un Trait. LRCC 23 l.245 */
   effects?: import('./flowCore').TriggeredEffect[];

@@ -1222,7 +1222,7 @@ function dureePortee(o: OpDuree & { op: string }, ctx: OpsCtx, sujets: SujetsDeF
 /** Pose un effet actif PORTEUR : ops RÉCURRENTES (`opsPerRound`, re-jouées chaque fin de Round par `endOfRound`),
  *  Flow d'expiration (`flowAtExpiry`), effets déclenchés (`effects`), passifs (`passive`) ou Flow à jouer pour s'en remettre (`rachat`). Durée : celle que l'op PORTE (`duration`), sinon celle du sort (`ctx`), Surincantation
  *  de Durée incluse. L'effet garde de ce contexte ce que le re-jeu relaie : l'origine du coup et le DR d'Incantation. VDM 10 l.518 */
-function poserUnPorteur(target: Combatant, porte: Pick<ActiveEffect, 'opsPerRound' | 'flowAtExpiry' | 'effects' | 'rachat' | 'effectId' | 'passive'>, ctx: OpsCtx, duration?: Duration): void {
+function poserUnPorteur(target: Combatant, porte: Pick<ActiveEffect, 'opsPerRound' | 'flowAtExpiry' | 'effects' | 'rachat' | 'gardeDesCommandements' | 'effectId' | 'passive'>, ctx: OpsCtx, duration?: Duration): void {
   target.activeEffects = target.activeEffects ?? [];
   target.activeEffects.push({
     label: nomDeSource(ctx), bonus: 0,
@@ -1440,8 +1440,8 @@ export type RaisonSansObjet =
   | { op: 'disarm'; fixee?: ObjetTenu }
   /** Protection à la Localisation touchée, sans Localisation dans le contexte. VDM 05 */
   | { op: 'ap' }
-  /** Aucune divinité à qui rattacher l'interdit (#6733). LDB 40 l.64 ; Lustria 86 l.82 */
-  | { op: 'deityBan' }
+  /** Aucune divinité à qui rattacher l'interdit (#6733) ou la garde. LDB 40 l.64 ; Lustria 86 l.82 ; LDB 41 l.76 */
+  | { op: 'deityBan' | 'gardeDesCommandements' }
   /** Aucun lanceur pour recevoir les Dégâts. */
   | { op: 'martyr' }
   /** La maladie `maladie` que la cible porte déjà, dont elle est immunisée, dont elle n'est pas la cible
@@ -2495,6 +2495,17 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, deityBan: dieu });
         appliquer(sansDuree(o), duree);
+        break;
+      }
+      case 'gardeDesCommandements': {
+        const dieu = ctx.divinite ?? priestCult(ref, cat);
+        if (!dieu) {
+          lines.push(entreeSansObjet(target, { op: 'gardeDesCommandements' }));
+          break;
+        }
+        const duree = durationFromCtx(ctx);
+        poserUnPorteur(target, { gardeDesCommandements: { dieu, flow: o.flow } }, ctx, duree);
+        appliquer(o, duree);
         break;
       }
       case 'prayerForAction': {

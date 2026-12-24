@@ -5,20 +5,23 @@
  */
 import type { Catalogue, EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import { cleDuConsentement, type FaitAccompli } from '../engine/actesReconnus';
-import { culteDe, infractionsDuGeste, type CommandementReconnu } from '../engine/magic';
+import { cleDeConscience, cleDuConsentement, gesteAccompliEnConscience, oublierLesGestesEnConscience, type FaitAccompli } from '../engine/actesReconnus';
+import { commandementsTrahis, culteDe, gardesDesCommandements, infractionsDuGeste, type CommandementReconnu } from '../engine/magic';
 import { opIsDamage, opIsHostileControl } from '../engine/polariteDesOps';
 import { spellOpsVisees } from '../engine/flowCore';
 import { campOf } from '../engine/relations';
+import { estJete } from '../engine/tests';
 import type { Combatant } from '../engine/types';
 import { pluriel, t } from '../i18n';
 import { garanti } from '../lib/garanti';
+import { jouerPourLIA } from './cascade';
+import { etapeDeConscience } from './combatFlow';
 import { chainStep } from './enchainerEtape';
 import type { Get, Set as SetFn } from './flowTypes';
-import { ecrireActeur } from './monde/combatants';
-import { withActingSeat } from './netOwnership';
-import type { GesteRetenu } from './pendings';
-import { choiceStep, idDansLaSequence, ouvrirLEtape, surfaceOf } from './rollSeam';
+import { ecrireActeur, porteurParId } from './monde/combatants';
+import { aiDriven, withActingSeat } from './netOwnership';
+import type { CoupRetenu, GesteRetenu } from './pendings';
+import { choiceStep, idDansLaSequence, ouvrirLEtape, surfaceDeLEtape, surfaceOf } from './rollSeam';
 import { siegeDe } from './sieges';
 import { spellAffinity } from './targetingModes';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
@@ -52,14 +55,16 @@ export const retirerLesConsentements = (get: Get, set: SetFn, acteurId: string):
   set(ecrireActeur(get(), acteurId, (h) => (h.infractionsConsenties ? { ...h, infractionsConsenties: undefined } : h)));
 
 /** Le geste `geste` de `c` attend-il son choix : `faits`, ce qu'il accomplirait, enfreint un commandement auquel il n'a pas
- *  consenti, et un joueur tient `c` ? Hors combat, un consentement ne vaut que pour le geste rejoué. LDB 40 l.25-31 */
-export function retenuParLInfraction(get: Get, set: SetFn, c: Combatant, faits: readonly FaitAccompli[], geste: GesteRetenu): boolean {
+ *  consenti, et un joueur tient `c` ? Sinon, un Test de Conscience le retient-il (`retenuParLaConscience`), `enchaine` la
+ *  frappe qui suit celle d'un même geste ? Hors combat, un consentement ne vaut que pour le geste rejoué. LDB 40 l.25-31 ;
+ *  LDB 41 l.76 */
+export function retenuParLInfraction(get: Get, set: SetFn, c: Combatant, faits: readonly FaitAccompli[], geste: GesteRetenu, { enchaine }: { enchaine?: true } = {}): boolean {
   const s = get();
   const { catalogue: cat, battle } = s;
   const vaut = battle || auRejeu;
   if (!vaut) retirerLesConsentements(get, set, c.id);
   const infractions = infractionsDesFaits(c, faits, s.gameTime, cat).filter((i) => !vaut || !c.infractionsConsenties?.includes(i.consentement));
-  if (!infractions.length || !surfaceOf(get, c.id)) return false;
+  if (!infractions.length || !surfaceOf(get, c.id)) return retenuParLaConscience(get, set, c, faits, { geste, enchaine });
   const commandements = distincts(infractions);
   const dieu = nomDuDieu(commandements, cat);
   const n = pecheDe(commandements);
@@ -75,6 +80,27 @@ export function retenuParLInfraction(get: Get, set: SetFn, c: Combatant, faits: 
   });
   if (step) ouvrirLEtape(get, set, step, t('fenetre.infraction'));
   return true;
+}
+
+/** Le geste de `c` attend-il un Test de Conscience, ou l'a-t-il perdu : `faits`, ce qu'il accomplirait, trahit un commandement
+ *  d'un dieu qui le garde (`gardesDesCommandements`), prêtre ou non, et le Test n'est pas passé pour ce geste ? Une fenêtre
+ *  rejoue `geste` une fois réussie ; `coupRetenu` part ou se perd à l'issue du Test ; sans fenêtre, le geste suit son cours.
+ *  LDB 41 l.76 ; CRB 066 l.77 */
+export function retenuParLaConscience(get: Get, set: SetFn, c: Combatant, faits: readonly FaitAccompli[], { geste, coupRetenu, enchaine }: { geste?: GesteRetenu; coupRetenu?: CoupRetenu; enchaine?: true } = {}): boolean {
+  const { catalogue: cat } = get();
+  const auteur = porteurParId(get(), c.id) ?? c;
+  if (!enchaine) oublierLesGestesEnConscience(auteur);
+  for (const garde of gardesDesCommandements(auteur)) {
+    if (enchaine && gesteAccompliEnConscience(auteur, garde.dieu)) continue;
+    const dus = faits.filter((fait) => commandementsTrahis(auteur, garde.dieu, fait, cat).length).map(({ victime }) => cleDeConscience(garde.dieu, victime))
+      .filter((cle) => !auteur.infractionsConsenties?.includes(cle));
+    const etape = dus.length ? etapeDeConscience(get, auteur, garde, dus, coupRetenu) : undefined;
+    if (!etape) continue;
+    const enFenetre = surfaceDeLEtape(get, etape) !== 'I';
+    const jouee = ouvrirLEtape(get, set, geste && enFenetre ? { ...etape, meta: { ...etape.meta, geste } } : etape, t('fenetre.conscience'))?.find((s) => s.id === etape.id);
+    if (coupRetenu || !jouee || !estJete(jouee.result) || !jouee.result.success) return true;
+  }
+  return false;
 }
 
 /** Le sort `spell` de `lanceur` s'en prend-il à `cible` : `spellAffinity`, et, quand il vise tout le monde, une opposition ou une
@@ -93,12 +119,15 @@ export const agressionsDuSort = (lanceur: Combatant, cibles: readonly Combatant[
 /** S'en prendre à `victime`. */
 export const agressionDe = (victime: Combatant): FaitAccompli => ({ trigger: 'onAgression', victime });
 
-/** Joue `geste` au siège qui tient `acteurId`, ses consentements retenus ; hors combat, ils s'effacent avec le verbe, sauf
+/** Joue `geste` au siège qui tient `acteurId`, ou au nom de l'IA qui le conduit, ses consentements retenus ; hors combat, ils s'effacent avec le verbe, sauf
  *  s'il attend la fenêtre qu'il vient d'ouvrir. */
-function rejouer(get: Get, set: SetFn, acteurId: string, { verbe, args }: GesteRetenu): void {
+export function rejouer(get: Get, set: SetFn, acteurId: string, { verbe, args }: GesteRetenu): void {
+  const jouer = (): void => (get()[verbe] as (...a: unknown[]) => void)(...args);
+  const acteur = porteurParId(get(), acteurId);
   auRejeu = true;
   try {
-    withActingSeat(siegeDe(get(), acteurId), () => (get()[verbe] as (...a: unknown[]) => void)(...args));
+    if (acteur && get().battle && aiDriven(get(), acteur)) jouerPourLIA(get, acteurId, jouer);
+    else withActingSeat(siegeDe(get(), acteurId), jouer);
   } finally {
     auRejeu = false;
   }

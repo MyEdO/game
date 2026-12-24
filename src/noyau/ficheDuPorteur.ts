@@ -31,6 +31,7 @@ import {
   CHAR_KEYS,
   CHAR_LABELS,
   LOCALISATIONS_DE_COUP,
+  effectRef,
   locationLabel,
   type CharKey,
   type Combatant,
@@ -47,7 +48,7 @@ import { isPrayerFamily } from '../engine/combatFeatures/types';
 import { effectiveSkillCharKey, testValue } from '../engine/skills';
 import { effectiveTalents } from '../engine/talentEffects';
 import { activeLoadout, formeResolue, isWearable, itemLabel, unitesDeLObjet, type SourceDeForme } from '../engine/items';
-import { commandementsDe, culteDe } from '../engine/magic';
+import { commandementsDe, culteDe, gardesDesCommandements } from '../engine/magic';
 import { itemCapability } from '../engine/capabilities';
 import { groupeDeLArme } from '../data/schemas/catalogue/objets';
 import { isHeld, isWeaponActive, objetSourceDeLArme } from '../engine/weaponLoad';
@@ -72,7 +73,8 @@ import { jsonCanonique } from '../lib/jsonCanonique.mjs';
 import { cibleDuCodex, type CibleDuCompendium } from './codex/registry';
 import { armesDuCombattant } from './equipementDessine';
 import type { PlayerText } from '../i18n/playerText';
-import { t } from '../i18n';
+import { gardeDite } from './codex/humanize';
+import { enTete, t } from '../i18n';
 
 /** Ce qui change une valeur de la fiche, nommé : la charge, un effet, un État. */
 export interface ModificateurDeLaFiche { libelle: string; valeur: number }
@@ -156,6 +158,9 @@ export interface FicheDuPorteur {
    *  pas (une créature). LDB 17 ; CRB 116 l.35 */
   reserves: Pick<Combatant, 'progression' | ChampDeReserve>;
   etats: { id: string; valeur: number }[];
+  /** Les gardes qu'il porte sur les commandements d'un dieu (`gardesDesCommandements`) : l'effet qui la pose, le dieu, le Test
+   *  et ce que son échec coûte. LDB 41 l.76 */
+  gardes: (Renvoyable & { dieu: string; detail: string })[];
   /** Les jauges qu'il tient (`jaugesTenues`), dès leur base quand elles sont réservées à des Groupes, une fois posées sinon ;
    *  leur palier au score, `null` sans palier, et les effets passifs qu'il lui donne (`passifsDuPalier`). */
   jauges: { id: string; libelle: string; score: number; palier: string | null; effets: readonly OpPassive[] }[];
@@ -343,6 +348,11 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
   const espece = entreeDe('species', c.species, cat);
   return {
     ...enTeteDuCombattant(c, nomDe(c), cat),
+    gardes: gardesDesCommandements(c).map(({ dieu, flow, effet }) => {
+      const nom = refLabel('gods', { id: dieu }, undefined, cat);
+      const ref = effectRef(effet);
+      return { ...renvoyable(ref?.category ?? 'spells', ref?.id, effet.label, cat), dieu: nom, detail: enTete(gardeDite(flow, t('codex.op.gardeDesCommandements.de', { dieu: nom }), cat)) };
+    }),
     espece: espece ? renvoyable('especes', espece.id, espece.label, cat) : null,
     jauges: jaugesTenues(c, cat).filter((j) => j.onlyGroups || c.jauges?.[j.id]).map((j) => {
       const { score } = etatDeLaJauge(c.jauges, j);

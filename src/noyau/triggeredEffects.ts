@@ -81,7 +81,7 @@ import { isOutOfAction, combatTestPenalty, pionsRetirables } from '../engine/con
 import { passiveMods } from '../engine/trauma';
 import { valeurAuxDes, valeurSansTirage } from '../engine/formule';
 import { estPeriodeDHorloge } from '../engine/clock';
-import { acteVise, cleDuConsentement, periodeEcoulee, type FaitAccompli } from '../engine/actesReconnus';
+import { accomplirEnConscience, acteVise, cleDuConsentement, periodeEcoulee, type FaitAccompli } from '../engine/actesReconnus';
 import { commandementsDe, culteDe } from '../engine/magic';
 import { modeleDe } from '../engine/modeleDeProgression';
 import { lieuDuGroupe } from './worldMap';
@@ -968,10 +968,16 @@ export function accomplirLActe(get: Get, set: SetFn, heroId: string, emettre: (h
 }
 
 /** ÉMETTEUR UNIQUE d'un acte par lequel `c` s'en prend à `victime`, à sa résolution. LDB 40 l.25-31 */
-export const jouerLAgression = (get: Get, set: SetFn, c: Combatant, victime: Combatant): EntreeDuJournal[] => fireTriggers(get, c, 'onAgression', { victim: victime, rng: battleRng(), set });
+export const jouerLAgression = (get: Get, set: SetFn, c: Combatant, victime: Combatant): EntreeDuJournal[] => {
+  accomplirEnConscience(c, victime);
+  return fireTriggers(get, c, 'onAgression', { victim: victime, rng: battleRng(), set });
+};
 
 /** ÉMETTEUR UNIQUE des objets `objets` que `c` vient de porter ou de prendre en main. LDB 40 l.25-31 */
-export const jouerLePort = (get: Get, set: SetFn, c: Combatant, objets: readonly ItemInstance[]): EntreeDuJournal[] => fireTriggers(get, c, 'onPort', { objets, rng: battleRng(), set });
+export const jouerLePort = (get: Get, set: SetFn, c: Combatant, objets: readonly ItemInstance[]): EntreeDuJournal[] => {
+  accomplirEnConscience(c, undefined);
+  return fireTriggers(get, c, 'onPort', { objets, rng: battleRng(), set });
+};
 
 /** ÉMETTEUR UNIQUE de l'Activité `activite` que `c` vient d'accomplir. LDB 40 l.25-31 */
 export const jouerLActivite = (get: Get, set: SetFn, c: Combatant, activite: string): EntreeDuJournal[] => fireTriggers(get, c, 'onActivite', { activite, rng: battleRng(), set });

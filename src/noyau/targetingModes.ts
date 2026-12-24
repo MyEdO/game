@@ -779,7 +779,7 @@ const incantationRetenue = (get: Get, set: Set, active: Combatant, spell: Entree
 
 /** Ceux que `spell`, lancé d'un clic sur `cible`, viserait : elle, ceux du Souffle qu'il délivre, ou les occupants de la zone ancrée au lanceur ; personne
  *  encore pour la zone d'un point, que sa pose juge (`castCommitZone`). LDB 47 l.28 */
-const visesDuClic = (s: Jeu & CatalogueDeLaPartie, active: Combatant, spell: EntreeDuDataset<'spells'>, cible: Combatant): Combatant[] => {
+export const visesDuClic = (s: Jeu & CatalogueDeLaPartie, active: Combatant, spell: EntreeDuDataset<'spells'>, cible: Combatant): Combatant[] => {
   const ancrage = ancreDeLaZdE(spell);
   if (ancrage === 'point') return [];
   if (ancrage === 'caster') return visesAutourDuLanceur(s, active, spell);

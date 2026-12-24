@@ -365,6 +365,7 @@ Les commandements sont les préceptes spécifiques à chaque culte dont la viola
 - Le prêtre est averti avant l'acte et renonce ou persiste (`LDB 40 l.25-31`) ; le Péché tombe à l'acte accompli, une fois par jour et par commandement (maison).
 - « Légitime défense » : la règle `legitime-defense` (`src/data/regles.json`, `LDB 40 l.29`, maison).
 - Un prêtre que nul joueur ne tient n'enfreint jamais de plein gré : il choisit une autre cible s'il lui en reste une, et ne pèche pas (maison).
+- Sous la **Bénédiction de Conscience**, ami ou ennemi, prêtre ou non, le béni passe un Test de Force Mentale Accessible (+20) avant chacun de ces actes, pour le dieu du lanceur ; raté, il perd son Action (`LDB 41 l.76`).
 
 ---
 

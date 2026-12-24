@@ -63,6 +63,7 @@ import {
   type LigneDeDR,
   type LigneDeSource,
   type LigneDeModificateur,
+  type TestIds,
   avecDR,
 } from '../engine/types';
 import { hitLocationByShape } from '../engine/localisationDuCoup';
@@ -283,7 +284,8 @@ import {
   jouerLePort,
   type TriggerCtx,
 } from './triggeredEffects';
-import { agressionDe, agressionsDuSort, enfreint, retenuParLInfraction, sortSEnPrendA } from './infraction';
+import { agressionDe, agressionsDuSort, enfreint, rejouer, retenuParLaConscience, retenuParLInfraction, sortSEnPrendA } from './infraction';
+import { visesDuClic } from './targetingModes';
 import {
   reloadGrantsAssessAdvantage,
   shieldReactionCost,
@@ -320,6 +322,7 @@ import {
   type SeuilDeSauvegarde,
 } from '../engine/traits/dispatch';
 import {
+  type gardesDesCommandements,
   toucheParLIncantation,
   isMagicMissile,
   uniteDeLaColere,
@@ -671,6 +674,7 @@ import {
   tireSonEpreuve,
   type EpreuveDeMaladie,
   type PorteurDeMaladies,
+  idsDuNoeud,
 } from '../engine/disease';
 import {
   resolveCritique,
@@ -1463,13 +1467,44 @@ export function etapeDeProtection(get: Get, attaquant: Combatant, cible: Combata
   const cat = get().catalogue;
   const garde = difficulteDeLaGardeParFM(attaquant, cible, cat);
   if (!garde) return undefined;
-  return monoStep({
-    id: idDansLaSequence(get, 'protection'), kind: 'protection', label: tr('fenetre.protection'), actor: attaquant,
-    ligne: { test: { characteristic: 'force-mentale' } }, difficulty: garde,
-    stake: stakeRef('flux', 'protection-test', undefined, cat),
-    meta: { source: entiteDAction('attaque'), adversaire: cible.id, ...meta },
+  return etapeDeGarde(get, attaquant, { label: tr('fenetre.protection'), test: { characteristic: 'force-mentale' }, difficulty: garde, stake: 'protection-test' },
+    { source: entiteDAction('attaque'), adversaire: cible.id, ...meta });
+}
+
+/** Le Test que `auteur` passe avant son geste, d'enjeu `stake` ; `meta`, ce que l'applier `protection` rejoue. */
+const etapeDeGarde = (get: Get, auteur: Combatant, { label, test, difficulty, stake }: { label: PlayerText; test: TestIds; difficulty: Difficulty; stake: string }, meta: CascadeStepMeta): BuiltCascadeStep | undefined =>
+  monoStep({
+    id: idDansLaSequence(get, 'protection'), kind: 'protection', label, actor: auteur,
+    ligne: { test }, difficulty, stake: stakeRef('flux', stake, undefined, get().catalogue), meta,
     ...(meta.coupRetenu ? {} : { annulable: {} }),
-  }, cat);
+  }, get().catalogue);
+
+/** L'étape `protection` d'un geste de `auteur` que garde l'effet `garde` (`gardesDesCommandements`) : `meta.consentements`, ce que
+ *  la réussite lui ouvre ; son échec se joue au Flow `meta.onFail`. LDB 41 l.76 ; CRB 066 l.77 */
+export function etapeDeConscience(get: Get, auteur: Combatant, { flow, effet }: ReturnType<typeof gardesDesCommandements>[number], consentements: string[], coupRetenu: CoupRetenu | undefined): BuiltCascadeStep | undefined {
+  if (flow.kind !== 'test') throw new Error('etapeDeConscience : la garde ne s’ouvre pas par un Test');
+  const { difficulty = DIFFICULTE_PAR_DEFAUT } = flow.test;
+  return etapeDeGarde(get, auteur, { label: tr('fenetre.conscience'), test: idsDuNoeud(flow), difficulty, stake: 'conscience-test' },
+    { source: garanti(effet.source, auteur.id, 'source de la garde des commandements'), consentements, onFail: flow.echec, ...(coupRetenu ? { coupRetenu } : {}) });
+}
+
+/** L'issue du Test de Conscience `step` : réussi, `auteur` tient ce qu'il a consenti ; raté, son Flow d'échec se joue en
+ *  combat, l'Action qu'il lui ôte à son tour étant celle du tour, et la zone d'un sort en pose n'est jamais posée.
+ *  LDB 41 l.76 ; CRB 066 l.77 */
+function conclureLaConscience(get: Get, set: SetFn, auteur: Combatant, { consentements, onFail, source }: Pick<CascadeStepMeta, 'consentements' | 'onFail' | 'source'>, reussi: boolean): void {
+  if (reussi) auteur.infractionsConsenties = [...new Set([...auteur.infractionsConsenties ?? [], ...consentements ?? []])];
+  else if (get().battle && onFail) {
+    const due = auteur.loseNextAction;
+    auteur.loseNextAction = undefined;
+    runCombatFlow({ get, set, target: auteur, caster: auteur, label: tr('fenetre.conscience'), opsCtx: { now: get().gameTime, round: get().battle!.round, ...(source ? { source } : {}) } }, onFail);
+    const { battle } = get();
+    if (auteur.loseNextAction && tientLeTour(battle, auteur.id)) {
+      set({ battle: { ...battle, acted: true, reserveTenue: true } });
+      auteur.loseNextAction = due;
+    } else auteur.loseNextAction ??= due;
+  }
+  set(touchActors(get()));
+  if (!reussi && get().pendingCast?.zone && get().pendingCast?.casterId === auteur.id) chainStep(get, () => renoncerALaPose(get, set));
 }
 
 /** Surprise au début du combat (LDB 13 l.52-81) : le camp pris en EMBUSCADE (`surprisedSide`) subit UN
@@ -5101,6 +5136,7 @@ export function runPreemptShots(get: Get, set: SetFn, faits: string[] = []): boo
  *  compris. Rend `true` quand le tir, ou le suivant, tient la main. LDB 11 l.97-103 */
 function jouerLeTirRapide(get: Get, set: SetFn, tireur: Combatant, cible: Combatant, faits: string[]): boolean {
   const weapon = firedWeapon(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, tireur, cible, undefined, get().battle!.combatants, undefined, undefined, get().catalogue);
+  if (retenuParLaConscience(get, set, tireur, [agressionDe(cible)], { coupRetenu: { mode: 'tirRapide', cibleId: cible.id, faits } })) return true;
   payerLeTirRapide(get, set, tireur);
   bus.emit(EVT.SCENE_DIRTY);
   const suite: SuiteDeCoup = { enchainement: { mode: 'tirRapide', faits } };
@@ -5924,7 +5960,7 @@ export function frapperDeLaSeconde(get: Get, set: SetFn, targetId: string, testP
     testerLaMain(get, set, attacker, 'secondaire', { mode: 'declaration', pa: { attackerId: attacker.id, targetId, location: null, result: null, weaponUid: off.uid, dualSecond: true }, title: 'Des deux armes', icon: 'action/attaquer' });
     return;
   }
-  if (retenuParLInfraction(get, set, attacker, [agressionDe(target)], { verbe: 'frapperDeLaSecondeArme', args: [targetId] })) return;
+  if (retenuParLInfraction(get, set, attacker, [agressionDe(target)], { verbe: 'frapperDeLaSecondeArme', args: [targetId] }, { enchaine: true })) return;
   // 2ᵉ frappe : jet IMPOSÉ + pénalité main 2nde + nouveau jet de défense (LDB 10 l.767-773).
   const { res, victim, defenseEnv } = resolveDualSecond(get, attacker, target, off, ds.jet);
   // La frappe suivante pose son slot sur l'offre que la 1ʳᵉ frappe a poussée (#5636) ; l'attente fige les lignes de
@@ -6272,6 +6308,7 @@ function frapperDeLaSecondeParLaMachine(get: Get, set: SetFn, attacker: Combatan
   const ctx = { combattants: s.battle?.combatants ?? [], scene: s.scene, resolveTrapping };
   const esperance = (t: Combatant): number => degatsDeLaFrappe(ctx, attacker, t, off, off.type === 'distance' ? { dist: distanceDeLAttaque(s, attacker, t, off, get().catalogue) } : undefined);
   const cible = cibles.reduce((m, t) => (esperance(t) > esperance(m) ? t : m));
+  if (off.uid && retenuParLaConscience(get, set, attacker, [agressionDe(cible)], { coupRetenu: { mode: 'secondeFrappe', offWeaponUid: off.uid, jet, premiere }, enchaine: true })) return true;
   const { res, weapon, victim } = resolveDualSecond(get, attacker, cible, off, jet);
   // Le reste de l'après-coup de la 1ʳᵉ frappe (restitution, gratuites « à la touche ») suit la 2ᵉ.
   const suite: SuiteDeCoup = { deferAttackerAdvantage: true, enchainement: { mode: 'apresCoup', queue: premiere }, secondeFrappe: true };
@@ -7774,6 +7811,15 @@ export function castCommitZone(get: Get, set: SetFn, pt: Pt): void {
   set({ pendingCast: { ...pc, zone: { ...pc.zone, center: { ...centre }, placing: false } } });
   bus.emit(EVT.ANIM_AOE, { de: caster.id, centre: { ...centre }, tiles: clampZoneTiles(cases, get().scene?.dimensions), sort: spell.id });
   resoudreLeSortDeZone(get, set, pc, caster, spell, res, inZone, pose);
+}
+
+/** Le lanceur renonce à poser la zone de son sort jeté : il se résout sans cible. LDB 47 l.28 */
+function renoncerALaPose(get: Get, set: SetFn): void {
+  const pc = get().pendingCast;
+  if (!pc?.result) return;
+  const caster = inBattleId(get().battle, pc.casterId);
+  const spell = effectiveSpellOf(pc, caster, get().catalogue);
+  if (caster && spell) resoudreLeSortDeZone(get, set, pc, caster, spell, pc.result, []);
 }
 
 /** Les combattants de `pool` que la ZdE de `spell` vise sur `cases`. LDB 47 l.28 */
@@ -10856,7 +10902,9 @@ function jouerLaSuite(get: Get, set: SetFn, acteurId: string, cle: string, n: nu
         const cible = inBattleId(battle, geste.cibleId);
         if (!cible) { advanceTurn(get, set); return; }
         const avant = etatDuGeste(get, acteur);
-        castSpell(get, set, acteur, cible, geste.spellId, geste.supportUid);
+        const retenu = incantationRetenueParLaConscience(get, set, acteur, cible, geste.spellId);
+        if (retenu && combatAdvanceBlocked(get())) return;
+        if (!retenu) castSpell(get, set, acteur, cible, geste.spellId, geste.supportUid);
         // Étape tenue (ennemi `groupOwner`, héros en Auto-combat) : la modale d'incantation témoin (Lancer →
         // Appliquer, Contre-sort en étapes entre deux) SUSPEND le tour de l'IA ; non tenue, elle se joue d'office (#3892). La reprise
         // est portée par le dénouement de la séquence → resumeEnemyTurn. castSpell peut refuser (contrecoup bloquant,
@@ -10868,7 +10916,8 @@ function jouerLaSuite(get: Get, set: SetFn, acteurId: string, cle: string, n: nu
       }
       case 'zone':
         clearActorAoe(get, set, acteur.id);
-        lancerLaZone(get, set, acteur, geste);
+        if (!incantationRetenueParLaConscience(get, set, acteur, acteur, geste.spellId)) lancerLaZone(get, set, acteur, geste);
+        else if (!combatAdvanceBlocked(get())) advanceTurn(get, set);
         return;
       case 'deplacer':
         clearActorMove(get, set, acteur.id);
@@ -10987,6 +11036,13 @@ function intimidationVoulue(get: Get, enemy: Combatant, cible: Combatant): boole
   if ((cible.psychState ?? []).some((p) => sousPeur(p) && p.sourceId === enemy.id) || immuniseALaPeurDe(battle, cible, enemy, cat)) return false;
   const attaque = Math.max(0, ...enemy.weapons.map((w) => combatValue(enemy, w.type, w, cat)));
   return testValue(enemy, { skill: { id: 'intimidation' } }, undefined, cat) > attaque;
+}
+
+/** Le sort `spellId` que l'IA lancerait de `acteur` sur `cible` attend-il un Test de Conscience, ou l'a-t-il perdu ? LDB 41 l.76 */
+function incantationRetenueParLaConscience(get: Get, set: SetFn, acteur: Combatant, cible: Combatant, spellId: string): boolean {
+  const cat = get().catalogue;
+  const spell = entreeDe('spells', spellId, cat);
+  return !!spell && retenuParLaConscience(get, set, acteur, agressionsDuSort(acteur, visesDuClic(get(), acteur, spell, cible), spell, cat));
 }
 
 /** Le sort de ZONE d'un tour d'IA (ZdE, LDB 47 l.28), au centre décidé par l'IA pure. */
@@ -12825,9 +12881,18 @@ export const TABLES = {
     // consommé. LDB 41 l.142
     protection: (get, set, step) => {
       if (!estJete(step.result)) return {};
+      const { success } = step.result;
+      if (step.meta?.consentements) {
+        const { geste, coupRetenu } = step.meta;
+        const auteur = garanti(porteurParId(get(), step.actorId ?? ''), step.id, 'auteur du geste gardé');
+        conclureLaConscience(get, set, auteur, step.meta, success);
+        if (coupRetenu) rendreLeCoup(get, set, auteur, coupRetenu, success);
+        else if (geste && success) chainStep(get, () => rejouer(get, set, auteur.id, geste));
+        return { applique: drainPendingLog(get, set).map((e) => e.entree) };
+      }
       if (step.meta?.coupRetenu) {
         const assaillant = garanti(porteurParId(get(), step.actorId ?? ''), step.id, 'assaillant de la Protection');
-        rendreLeCoup(get, set, assaillant, step.meta.coupRetenu, step.result.success);
+        rendreLeCoup(get, set, assaillant, step.meta.coupRetenu, success);
         return {};
       }
       const battle = garanti(get().battle, step.id, 'combat de la Protection');
@@ -12835,7 +12900,7 @@ export const TABLES = {
       const cible = garanti(inBattleId(battle, String(step.meta?.adversaire)), step.id, 'cible de la Protection');
       const intentionId = step.meta?.intentionId;
       const opts = { confirm: true, skipMountChoice: true, wardCleared: true, ...(typeof intentionId === 'string' ? { intentionId } : {}) };
-      if (step.result.success) reprendreLeClic(get, attaquant.id, () => get().cliquerLeCombattant(cible.id, opts));
+      if (success) reprendreLeClic(get, attaquant.id, () => get().cliquerLeCombattant(cible.id, opts));
       return { applique: [] };
     },
     // `resolveManeuver` au Test jeté de l'attaquant, l'Avantage `meta.avantage` dépensé, puis l'Attaque gratuite comptée

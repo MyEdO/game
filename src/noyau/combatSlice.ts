@@ -2080,7 +2080,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const pc = get().pendingCleave;
       const cible = ciblesDuBalayage(get()).find((t) => t.id === targetId);
       const attaquant = inBattleId(get().battle, pc?.attackerId);
-      if (!pc || !cible || !attaquant || retenuParLInfraction(get, set, attaquant, [agressionDe(cible)], { verbe: 'frapperEnBalayage', args: [targetId] })) return;
+      if (!pc || !cible || !attaquant || retenuParLInfraction(get, set, attaquant, [agressionDe(cible)], { verbe: 'frapperEnBalayage', args: [targetId] }, { enchaine: true })) return;
       set({ pendingAttack: { attackerId: pc.attackerId, targetId, location: null, result: null, cleave: true } }); // sur l'offre du coup précédent (#5636)
     },
     frapperDeLaSecondeArme: (targetId: string) => frapperDeLaSeconde(get, set, targetId, false),
