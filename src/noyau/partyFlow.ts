@@ -153,7 +153,7 @@ import { persisterLeHeros } from './plateforme';
 import {
   cotisationQuiPaieLeHeros,
   creditBourse,
-  faitsDuMouvement,
+  faitsDesGagesPayes,
   patchDuCredit,
   payerUnHerosDeLaCompagnie,
   payWithAllocation,
@@ -163,7 +163,11 @@ import {
   soloPayer,
   totalDesBourses,
 } from './bourseFlow';
-import { gagesHebdo, semaineCourante } from '../engine/gages';
+import {
+  gagesHebdo,
+  sansSesGages,
+  semaineCourante,
+} from '../engine/gages';
 import {
   entreeDeFait,
   faitDAcquis,
@@ -1569,8 +1573,7 @@ function payerLAvanceDesGages(get: Get, set: Set, heros: Combatant, avance: Avan
     const { dangereuse: _payee, ...contrat } = h.gages ?? {};
     return { ...h, gages: { ...contrat, payeeJusqua: semaineCourante(etat) } };
   }));
-  const brass = toBrass(avance.montant);
-  get().ecrireAuJournal([...faitsDuMouvement(get(), debits, -1, undefined), entreeDeFait(heros, faitDArgent(heros, brass)), entreeDeFait(heros, faitDeGages(heros, brass))]);
+  get().ecrireAuJournal(faitsDesGagesPayes(get(), debits, heros, avance.montant));
   tirerLaConscienceDuMembre(get, set, heros);
 }
 
@@ -1667,7 +1670,10 @@ function patchDuRenvoi(
   const total = totalDesBourses(places.map((place) => place.heros));
   const allocation = parTete ? perHead(engages.length ? engages : effectif, total) : doyen ? soloPayer(doyen.id, total) : {};
   const credit = doyen && toBrass(total) > 0 ? patchDuCredit(s, idNeuf, allocation, undefined, s.catalogue) : undefined;
-  const retrait = patchDuRetrait(s, places, credit ?? s);
+  const leve = patchDuRetrait(s, places, credit ?? s);
+  // Le doyen d'une compagnie qui perd son dernier employeur en prend la tête. LDB 75 l.5
+  const releve = doyen && places.some((place) => !place.heros.gages) && effectif.every((h) => h.gages);
+  const retrait = releve ? { ...leve, ...ecrireActeur({ ...s, ...leve }, doyen.id, sansSesGages) } : leve;
   return {
     ...credit,
     ...retrait,

@@ -6,7 +6,7 @@
  * `signDisplay` d'`Intl.NumberFormat`, et un `+` précédé d'un autre caractère dans sa chaîne (`` ` +${n}` ``, `` `(+${n})` ``).
  */
 import { describe, expect, it } from 'vitest';
-import { avecSigne } from './avecSigne';
+import { avecSigne, enScore } from './avecSigne';
 import { corpusDesGardes } from '../../scripts/guards/lib/commentPoison.mjs';
 import { ECRITURE_DU_SIGNE, constructionsReserveesDuCorpus, scanConstructionsReservees } from '../../scripts/guards/lib/canonUnique.mjs';
 
@@ -17,6 +17,10 @@ describe('avecSigne (#2940)', () => {
   it('le moins typographique, le `+` devant zéro, la valeur absolue mise en mots par `ecrire`', () => {
     expect([10, -20, 0].map((n) => avecSigne(n))).toEqual(['+10', '−20', '+0']);
     expect(avecSigne(-1250, (absolu) => `${absolu / 100} CO`)).toBe('−12.5 CO');
+  });
+
+  it('un score se lit nu, au moins typographique sous zéro (#7160)', () => {
+    expect([16, 0, -10].map(enScore)).toEqual(['16', '0', '−10']);
   });
 
   it('l’écriture du signe ne se fait nulle part ailleurs dans le périmètre des gardes', () => {

@@ -56,6 +56,7 @@ import {
   jauge,
   ligne,
   puce,
+  puceDeBourse,
   type Bouton,
   type Choix,
   type CreationOuverte,
@@ -622,7 +623,7 @@ function herosEnCreation(d: Parameters<typeof acquisDuBrouillon>[0], page: PageD
     ...(civil.classe ? [puce('classe', civil.classe, null)] : []),
     ...(civil.signe ? [puce('signe', t('crea.page.star'), civil.signe)] : []),
     ...(civil.carriere ? [puce('statut', t('codex.fiche.statut'), libelleDuStatut(civil.statut))] : []),
-    ...(civil.carriere && civil.bourse ? [puce('bourse', t('ecran.bourse'), formatMoney(civil.bourse))] : []),
+    ...(civil.carriere && civil.bourse ? [puceDeBourse(civil.bourse)] : []),
     ...civil.physique.map((r) => puceDeValeur(r, () => [], cat)),
     ...profilDuHeros(d, cat),
   ]);

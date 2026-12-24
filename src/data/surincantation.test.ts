@@ -20,7 +20,7 @@ const PALIERS = [
 describe('Tableau de Surincantation livré (VDM 02 l.207-215)', () => {
   it('conserve les sept paliers imprimés et leur provenance, dans la racine de composition', () => {
     const table = catalogueDuProcessus()['surincantation.json'];
-    expect(table.entries).toBe(VDM_OVERCAST);
+    expect(table.entries).toEqual(VDM_OVERCAST);
     expect(table.entries.map((r) => [r.seuil, r.targets, r.damage, r.range, r.zone, r.duration])).toEqual(PALIERS);
     expect(table.source).toMatchObject({ book: 'vents-de-la-magie', page: 23 });
     expect(table.source?.note).toMatch(/VDM 02 /);

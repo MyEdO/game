@@ -4,7 +4,7 @@
  *  de chaque héros au bandeau. Le registre de l'interlude reste séparé des héros. MyEdO/game#5742, #5236, #6503, #5481 */
 import { describe, expect, it } from 'vitest';
 import type { Bouton, Element, Entite, LieuDuGeste } from '../../src/hote/elements';
-import { appelDuFormulaire, type DessinsDeLHote } from './elements';
+import { appelDuFormulaire, jeuDuClic, type DessinsDeLHote } from './elements';
 import type { GesteEnRond } from './kit';
 import { lieu } from './lieu';
 
@@ -70,8 +70,10 @@ const carteDuHeros = (id: string, nom: string, carriere: string): Entite => ({
 });
 const ligne = (id: string, texte: string, detail: string | null = null): Element => ({ type: 'ligne', id, ton: 'neutre', texte, detail, touche: null });
 
+const CLORE = { type: 'fenetreValider', args: ['interlude'] } satisfies Bouton['jeu'];
+
 /** L'interlude : Bjorn compose une Activité, Mira n'en compose aucune. */
-const interlude = (selection = {}, { restantes = 1, ...o }: { restantes?: number; sortie?: GesteEnRond } = {}) => {
+const interlude = (selection = {}, { restantes = 1, aMira = 2, ...o }: { restantes?: number; aMira?: number; sortie?: GesteEnRond } = {}) => {
   const page = document.createElement('main');
   page.innerHTML = lieu({
     'fenetre.titre': [{ type: 'ligne', id: 'titre', ton: 'neutre', texte: 'Entre deux aventures', detail: null, touche: null }],
@@ -79,8 +81,9 @@ const interlude = (selection = {}, { restantes = 1, ...o }: { restantes?: number
       ligne('repit/semaines', '1 semaine de répit', '1 Activité par semaine, 3 au plus'),
       ligne('repit/regional', 'Événement régional : Météo radieuse'), ligne('repit/cloture', 'Le groupe perdra 3 CO.'),
       ligne('repit/entretien/forge', 'La forge ferme sans entretien.'),
-      membre('bjorn', 'Bjorn', restantes, 3, 'Profits abondants', 'Revenus'), membre('mira', 'Mira', 2, 3, 'Rien à signaler'),
+      membre('bjorn', 'Bjorn', restantes, 3, 'Profits abondants', 'Revenus'), membre('mira', 'Mira', aMira, 3, 'Rien à signaler'),
     ],
+    'fenetre.gestes': [{ type: 'bouton', id: 'fenetreValider@interlude', libelle: 'Clore l’interlude', jeu: CLORE, presse: false, focus: false, detail: null, touche: null, refus: null }],
     'groupe.heros': [carteDuHeros('bjorn', 'Bjorn', 'Chasseur'), carteDuHeros('mira', 'Mira', 'Éclaireuse')],
   }, dessins, selection, o);
   return page;
@@ -99,6 +102,15 @@ describe('l’interlude sur la maquette validée', () => {
     expect(rangs.map((r) => r.querySelector('.rang .sous-titre')?.textContent)).toEqual(['Événement · Profits abondants', 'Événement · Rien à signaler']);
     expect(rangs.map((r) => [r.querySelectorAll('.pas > i').length, r.querySelectorAll('.pas > i:not(.vide)').length])).toEqual([[3, 1], [3, 2]]);
     expect(rangs[0].querySelector('.pas')?.getAttribute('aria-label')).toBe('1 sur 3');
+  });
+
+  it('la clôture nomme d’abord les héros dont il reste des Activités, un second clic la joue ; sans reste, le premier la joue', () => {
+    const clore = (restantes: number, aMira: number) => interlude({}, { restantes, aMira }).querySelector<HTMLButtonElement>('[data-id="fenetreValider@interlude"]')!;
+    const retenue = clore(1, 2);
+    expect(jeuDuClic(retenue)).toBeNull();
+    expect(retenue.dataset.bulle).toBe('Il reste des Activités, perdues à la clôture : Bjorn, Mira. Cliquez encore pour clore.');
+    expect(jeuDuClic(retenue)).toEqual(CLORE);
+    expect(jeuDuClic(clore(0, 0))).toEqual(CLORE);
   });
 
   it('le plan porte une enseigne par lieu, du haut au bas par rang, une épingle sous chacune', () => {

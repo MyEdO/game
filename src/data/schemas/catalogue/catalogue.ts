@@ -274,12 +274,17 @@ const modificationsParFichier = (modifications: ModificationsJugees | undefined)
     new Map(Object.entries(parId as Readonly<Record<string, Champs>>)),
   ]));
 
+/** La copie d'un document : ses sous-objets et ses listes, neufs, que l'édition de la base réécrit en place
+ *  (`setObjectDataset`, `src/data/overrides.ts`) ; les entrées de ses listes, partagées, que rien ne réécrit. */
+const copie = (v: unknown): unknown =>
+  Array.isArray(v) ? [...v] : estObjet(v) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, copie(x)])) : v;
+
 /**
  * Le CATALOGUE de `composition` sur `bibliotheque` (fichier → racine) : une valeur neuve, dont l'identité tient lieu de
- * version. Les entrées du livre de la composition s'ajoutent à la bibliothèque (`avecLeLivre`) ; chaque entrée à
- * variantes d'une liste de racine, et un document de racine à variantes, y est EFFECTIF (`entreeEffective`) sous les règles
- * et le cœur de la composition, puis chaque
- * entrée modifiée reçoit sa modification (`remplacerLesChamps`) et perd ses `variants` ; aucune entrée n'est retirée.
+ * version, et qui ne partage aucune collection avec la bibliothèque. Les entrées du livre de la composition s'ajoutent à
+ * la bibliothèque (`avecLeLivre`) ; chaque entrée à variantes d'une liste de racine, et un document de racine à variantes,
+ * y est EFFECTIF (`entreeEffective`) sous les règles et le cœur de la composition, puis chaque entrée modifiée reçoit sa
+ * modification (`remplacerLesChamps`) et perd ses `variants` ; aucune entrée n'est retirée.
  * `bibliothequeDe` rend `bibliotheque`, sans le livre.
  */
 export function composer(bibliotheque: Readonly<Record<string, unknown>>, composition: Composition): Catalogue {
@@ -306,9 +311,7 @@ export function composer(bibliotheque: Readonly<Record<string, unknown>>, compos
       const modifications = modificationsDu.get(fichier);
       return [
         fichier,
-        Array.isArray(racine)
-          ? (modifications || racine.some(aDesVariantes) ? racine.map((e) => projeter(e, modifications)) : racine)
-          : aDesVariantes(racine) ? projeter(racine, undefined) : racine,
+        Array.isArray(racine) ? racine.map((e) => projeter(e, modifications)) : projeter(copie(racine), undefined),
       ];
     }),
   );

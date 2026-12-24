@@ -19,6 +19,11 @@ describe('i18n — primitive t() + catalogue FR (seam, plan → #320)', () => {
     expect(interpolate('aucun param')).toBe('aucun param');
   });
 
+  it('le point du patron tombe après une valeur qui finit sa phrase, jamais des points de suspension (#7160)', () => {
+    expect(interpolate('{a} : {b}.', { a: 'Mira', b: '« Ma pinte !' })).toBe('Mira : « Ma pinte !');
+    expect([interpolate('{a}.', { a: 'Fin' }), interpolate('{a}.', { a: 'Fin.' }), interpolate('{a}...', { a: 'Quoi ?' })]).toEqual(['Fin.', 'Fin.', 'Quoi ?...']);
+  });
+
   it('« à » et « de » se contractent avec l’article en tête du nom qu’ils introduisent (#7525)', () => {
     expect(interpolate('Se rend à {a}. À {a}, loin de {de}.', { a: 'Le Stockade', de: 'Les Dalles' })).toBe('Se rend au Stockade. Au Stockade, loin des Dalles.');
     expect(interpolate('à {a} de {de}', { a: 'La Playa', de: 'Lestat' })).toBe('à La Playa de Lestat');

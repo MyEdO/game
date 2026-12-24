@@ -8,7 +8,7 @@ import type { DessinsDeLHote } from './elements';
 import { fenetreDeCombat } from './tour';
 
 /** Ce que le kit écrit lui-même à l'épreuve. */
-const MOTS = { enjeu: 'Ce que le Test décide', suite: 'Lancer la suite', chacun: 'Chacun son Test', posteApresPoste: 'poste après poste', decision: 'Décision', test: 'Test',
+const MOTS = { suite: 'Lancer la suite', chacun: 'Chacun son Test', posteApresPoste: 'poste après poste', decision: 'Décision', test: 'Test',
   suiteDetail: 'Lancer les tests restants automatiquement et avancer jusqu’à la prochaine décision.' };
 
 type Zones = Partial<ZonesDeLEcran & ZonesDeLaSuite>;
@@ -66,7 +66,7 @@ export function fenetreDuTest(t: Testeur, ts: readonly Testeur[], z: Zones, arre
   const enjeux = jet.poste?.enjeux ?? [];
   const { titre, question } = nommerLeTest([arret?.nomme ? '' : textesDe(z['fenetre.etape']), enBande ? textesDe(z['fenetre.titre']) : '', jet.libelle]);
   const phrase = [question, arret?.nomme ? '' : ['voyage/enjeu', 'cascade/enjeu', 'phrase'].map((id) => texteDe(corps, id)).find(Boolean) ?? ''].filter(Boolean).join(' · ');
-  const sur = arret ? [arret.titre, arret.jour].filter(Boolean).join(' · ') : enjeux.length || phrase ? jet.poste?.nom ?? '' : '';
+  const sur = arret ? [arret.titre, arret.jour].filter(Boolean).join(' · ') : '';
   const suivants = (z['fenetre.gestes'] ?? []).map((g) => (enBande && g.type === 'bouton' && g.id === 'jetLancer@cascade*' ? { ...g, libelle: MOTS.suite, detail: MOTS.suiteDetail } : g));
   return fenetreDeCombat({
     'fenetre.titre': [ligneDit('titre', titre)],
@@ -74,7 +74,7 @@ export function fenetreDuTest(t: Testeur, ts: readonly Testeur[], z: Zones, arre
       { ...jet, id: 'jet' },
       ...(sur ? [ligneDit('sujet', sur)] : []),
       ...(phrase && !enjeux.length ? [ligneDit(jet.verdict === null ? 'phrase' : 'issue', phrase)] : []),
-      ...(enjeux.length ? [{ type: 'entite' as const, id: 'enjeu', ton: 'neutre' as const, nom: MOTS.enjeu, elements: enjeuxDuTest(enjeux) }] : []),
+      ...(enjeux.length ? [{ type: 'entite' as const, id: 'enjeu', ton: 'neutre' as const, nom: '', elements: enjeuxDuTest(enjeux) }] : []),
       ...corps.filter((e) => e.id === 'sorte' || e.id.startsWith('consequence/')),
     ],
     'fenetre.reglages': z['fenetre.reglages'] ?? [],

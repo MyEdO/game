@@ -721,7 +721,7 @@ export function livrerLeButin(get: Get, set: SetFn, lignes: readonly LootGear[],
     if (receveur) parReceveur.set(receveur.id, { receveur, transferts: [...(parReceveur.get(receveur.id)?.transferts ?? []), g.transfert!] });
   }
   for (const { receveur, transferts } of parReceveur.values()) {
-    const { patch, faits } = patchDuTransfert(get(), transferts.map((u) => ({ de: u.porteur, vers: receveur.id, lot: u.lot })), get().catalogue);
+    const { patch, faits } = patchDuTransfert(get(), transferts.map((u) => ({ de: u.porteur, vers: receveur.id, lot: u.lot })), get().catalogue, { libelle: t('fenetre.butin') });
     set(patch);
     get().ecrireAuJournal(faits);
   }

@@ -5,7 +5,7 @@ import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
 import {
   candidatsOfferts, compagnieParId, creationDuSiege, formatMoney, gesteDuRepos, membresDeLaCompagnieDuGroupe, partieEnCours, totalDesBourses, type Jeu, humanizeRefus,
 } from '../../src/noyau';
-import { entrerEnBataille, solderLaBataille } from './bataille';
+import { constaterLaBandeAneantie, entrerEnBataille, solderLaBataille } from './bataille';
 import { sceneDuPaquet } from './contenu';
 import {
   JEU, entrerALaBande, garder, leverLaBande, leverLaBandeAdverse, leverLesCandidats, lierAuChef, MEMBRES_POUR_LIVRER, optionsDuMembre,
@@ -14,7 +14,7 @@ import {
 
 /** Hommes de main à louer à l'ouverture, valeur d'adaptation. MyEdO/game#5201 § 7 */
 const CANDIDATS = 9;
-const sansMembre = (etat: Jeu) => (membresDeLaCompagnieDuGroupe(etat).some((h) => !h.dead) ? null : '');
+const sansMembre = (etat: Jeu) => (membresDeLaCompagnieDuGroupe(etat).some((h) => !h.dead) ? null : t('malepierre.refus.bandeVide'));
 
 /** La compagnie de Malepierre à la page de gestion. */
 export const gestion: GestionDeCompagnie = {
@@ -31,16 +31,19 @@ export const gestion: GestionDeCompagnie = {
     ouvrir(o) {
       const etat = o.partie.etat();
       const effectif = etat.party.filter((h) => peutSeBattre(etat, h)).length;
-      const { adversaire, journal } = leverLaBandeAdverse(o, effectif);
+      const adversaire = leverLaBandeAdverse(o, effectif);
       const { entree, chefAdverse } = entrerEnBataille(o, adversaire);
       return {
-        journal, entree,
+        entree,
         terminer(resoudre) {
           const { party } = o.partie.etat();
           const morts = party.filter((h) => h.dead).map((h) => h.id);
-          if (morts.length < party.length) resoudre(solderLaBataille(o, chefAdverse));
-          if (morts.length) resoudre(o.partie.renvoyerLesHeros(morts, 'compagnie'));
+          if (morts.length < party.length) {
+            resoudre(solderLaBataille(o, chefAdverse));
+            if (morts.length) resoudre(o.partie.renvoyerLesHeros(morts, 'compagnie'));
+          }
           resoudre(renvoyerLaBandeAdverse(o, adversaire));
+          if (morts.length === party.length) resoudre(constaterLaBandeAneantie(o));
         },
       };
     },
@@ -54,7 +57,7 @@ export const gestion: GestionDeCompagnie = {
       },
     },
     { id: 'bourg', titre: 'malepierre.geste.bourg', refus: sansMembre, jouer: (o) => o.partie.entrer({ scene: sceneDuPaquet('bourg') }) },
-    { id: 'interlude', titre: 'malepierre.interlude', refus: sansMembre, jouer: ouvrirLInterlude },
+    { id: 'interlude', titre: 'malepierre.interlude', refus: (etat) => sansMembre(etat) ?? (etat.scene ? null : t('malepierre.refus.interlude')), jouer: ouvrirLInterlude },
   ],
   avantCreation(o) {
     if (creationDuSiege(o.partie.etat())) return null;

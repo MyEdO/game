@@ -53,7 +53,7 @@ export {
   type EffectSource,
 } from '../engine/types';
 export { elanDe, libelleDElan, libelleDeLUnite, uniteDElan, type UniteDElan } from '../engine/elan';
-export { avecLeMontant, enCo, formatMoney, formuleDeRevenus, fromBrass, libelleDuStatut, PA_PER_CO, toBrass, type Money } from '../engine/money';
+export { avecLeMontant, enCo, formatMoney, formuleDeRevenus, fromBrass, libelleDuStatut, PA_PER_CO, spellMoney, toBrass, type Money } from '../engine/money';
 export { rationCount } from '../engine/provisions';
 export { designeDe, seuilDePerteBancaire, tauxDInteretBancaire } from '../engine/activities';
 export { uniteDeScore } from '../engine/tavernGame';
@@ -452,7 +452,17 @@ export { solDuTour, validTargets, type CheminVise, type SolDuTour, type ZoneVise
 export { freeActFirst } from './turnEconomy';
 export { endTurnArmed } from './endTurnGuard';
 export { quiTientLaMain, withActingSeat } from './netOwnership';
-export { estLeMJ, fermerLeSiege, offreDuRoleDeMJ, siegeDe, siegeDuHeros, siegesDeLaTable, siegesOfferts, type TableDesSieges } from './sieges';
+export {
+  fermerLeSiege,
+  offreDuRoleDeMJ,
+  siegeDe,
+  siegeDuHeros,
+  siegesDeLaTable,
+  siegesOfferts,
+  type ObjetDeSiege,
+  type TableDesSieges,
+  estLeMJ,
+} from './sieges';
 export { sansParticipantDuSiege } from './participantsDeCampagne';
 export { buildDeLaCoop, instantaneDeLaCoop } from './coop';
 export { GUEST_INTENTS, refusDuSiege } from './intentionsDeSiege';
@@ -765,7 +775,7 @@ export {
   type LigneDeJet,
 } from './jetsEnVue';
 export { tonDuFait } from './recapLine';
-export { fenetreDAttaque, type FenetreDAttaque } from './fenetreDAttaque';
+export { defenseAttendueDe, fenetreDAttaque, type FenetreDAttaque } from './fenetreDAttaque';
 export { fenetreDIncantation, type FenetreDIncantation, type IssueDuLancer } from './fenetreDIncantation';
 export {
   fenetreDuSoin,
@@ -916,7 +926,7 @@ export {
 } from './libelles';
 export { argumentsPosesDuGeste, fermeturesDeLaFenetre } from './verbesOuverts';
 export { cleDuGeste, type GesteDuJeu } from './modalArbiter';
-export { verbeDeJetDe, viseUneRangee, type FlowKey } from './flowVerbs';
+export { verbeDeJetDe, viseUneRangee, type FlowKey, type RollVerb } from './flowVerbs';
 export { FERMETURES_DITES } from './rollFlowFactory';
 export { effetDuGeste, reglagesDesElements, type Reglage, type ValeurDuReglage } from './reglages';
 export { declarationDuReglageNomme, reglagesDuFlux, VERBE_DE_REGLAGE } from './reglagesDuJet';
@@ -1110,6 +1120,7 @@ export {
   regleOffertePour,
   type Catalogue,
   type EntreeDuDataset,
+  depenseOfferteDe,
 } from '../data/schemas/catalogue/catalogue';
 export { blessuresAuxArmesOffertes, regimeDesBlessures } from '../engine/regimeDesBlessures';
 export {

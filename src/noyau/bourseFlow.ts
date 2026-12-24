@@ -35,11 +35,12 @@ import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { etablissementsDesHeros } from '../engine/factions';
 import type { PorteeDeCotisation, Prix, PrixDuChoix } from '../data/schemas/grammaire/mecanique';
 import { valeurLiee } from '../engine/formule';
-import { entreeDeFait, faitDArgent } from '../engine/faits';
+import { entreeDeFait, faitDArgent, faitDeGages } from '../engine/faits';
 import { referentDeScene, referentDuHeros } from './navireOps';
 import { garanti } from '../lib/garanti';
 import { nomDe } from '../engine/nom';
 import { dataLabel } from '../data/schemas/dataLabel';
+import { t } from '../i18n';
 import type { NomDeDonnee } from '../i18n/playerText';
 import { tableTotale } from '../lib/tableTotale';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
@@ -426,6 +427,15 @@ export const faitsDuMouvement = (s: Jeu, mouvement: Record<string, Money>, signe
     const heros = garanti(membreParId(s, id), id, 'héros d’une allocation de bourse');
     return entreeDeFait(heros, faitDArgent(heros, signe * toBrass(part)), source);
   });
+
+/** Les gages `montant` payés à `heros` sur l'allocation `debits` (`payerUnHerosDeLaCompagnie`) : chaque bourse débitée, la
+ *  sienne créditée, puis sa paie ; rien pour un montant nul. LDB 75 l.5 */
+export function faitsDesGagesPayes(s: Jeu, debits: Record<string, Money>, heros: Combatant, montant: Money): EntreeDuJournal[] {
+  const source = { libelle: t('ecran.gages') };
+  const brass = toBrass(montant);
+  if (!brass) return [];
+  return [...faitsDuMouvement(s, debits, -1, source), entreeDeFait(heros, faitDArgent(heros, brass), source), entreeDeFait(heros, faitDeGages(heros, brass))];
+}
 
 /** Répartit le débit dans l'ordre des porteurs jusqu'au montant, ou jusqu'à épuisement de leurs bourses. PUR. */
 export function debitsDesPorteurs(porteurs: readonly Combatant[], aDebiter: number): Record<string, Money> {

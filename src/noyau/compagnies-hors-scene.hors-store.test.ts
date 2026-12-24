@@ -79,6 +79,9 @@ describe('à l’échoppe, un membre en réserve (MyEdO/game#5251)', () => {
     expect(bourse('g')).toBe(g);
     const reglage = reglagesDesChoix(banc.getState(), [{ verbe: 'fenetreChoisir', fenetre: 'marchand', axe: 'repartition' }]);
     expect(reglage.find((r) => r.parametre === 'pid')?.valeurs?.map((v) => v.valeur)).toEqual(['g']);
+    const achat = reglage.find((r) => r.valeurs?.some((v) => v.valeur === banc.getState().merchant!.pendingDistribution![0].uid))!;
+    expect(achat.libelle).toBe(t('valeur.repartition.achat'));
+    expect(achat.valeurs!.map((v) => v.libelle), 'l’achat dit à qui il va').toEqual([expect.stringMatching(/, pour /)]);
   });
 
   it('la cotisation annoncée peut payer avec la réserve et lui livrer l’achat', () => {

@@ -98,8 +98,8 @@ describe('le journal rédige la possession et la donnée désignée', () => {
   it('un fait de Blessures dit la source qui les inflige, et rien sans elle', () => {
     const c = heros();
     const blessures = { genre: 'blessures', cible: c.id, camp: 'groupe', valeur: -2 } as const;
-    expect(redigerLEntree(entreeDeFait(c, blessures, { libelle: fixtureText('Explosion') }))).toBe('Cobaye subit 2 Blessure(s) (Explosion).');
-    expect(redigerLEntree(entreeDeFait(c, blessures))).toBe('Cobaye subit 2 Blessure(s).');
+    expect(redigerLEntree(entreeDeFait(c, blessures, { libelle: fixtureText('Explosion') }))).toBe('Cobaye subit 2 Blessures (Explosion).');
+    expect(redigerLEntree(entreeDeFait(c, blessures))).toBe('Cobaye subit 2 Blessures.');
   });
 
   it('le profil personnalisé reçu se dit par son nom', () => {
@@ -237,7 +237,7 @@ describe('le journal rédige l’Exposition et la privation d’air (LDB 18 l.33
   it('la perte de la suffocation se dit sous sa source', () => {
     const h = heros();
     expect(redigerLEntree(entreeDeFait(h, { genre: 'blessures', cible: h.id, camp: 'groupe', valeur: -1, mitigation: 'sans' }, { libelle: t('suff.libelle') })))
-      .toBe('Cobaye subit 1 Blessure(s) (ignorant BE et PA) (Suffocation).');
+      .toBe('Cobaye subit 1 Blessure (ignorant BE et PA) (Suffocation).');
   });
 });
 
@@ -1362,8 +1362,8 @@ describe('C21 — l’hôte rédige chaque jalon de flux (#7051)', () => {
     ['combat, défaite', { flux: 'combat', moment: 'cloture', issue: 'defaite' }, 'Défaite…'],
     ['combat gagné, sans perte', { flux: 'combat', moment: 'bilan', issue: 'victoire', adversaires: [{ nom: fixtureText('Rat'), nombre: 2 }], morts: [], horsDeCombat: [] }, 'Combat gagné contre 2 × Rat.'],
     ['combat perdu, ses pertes', { flux: 'combat', moment: 'bilan', issue: 'defaite', adversaires: [{ nom: fixtureText('Rat'), nombre: 2 }, { nom: fixtureText('Ogre'), nombre: 1 }], morts: [lieu('Anna')], horsDeCombat: [lieu('Berthold'), lieu('Clara')] },
-      'Combat perdu contre 2 × Rat et 1 × Ogre. Hors de combat : Berthold et Clara. Tués : Anna.'],
-    ['combat rompu', { flux: 'combat', moment: 'bilan', issue: 'fuite', adversaires: [{ nom: fixtureText('Rat'), nombre: 1 }], morts: [], horsDeCombat: [] }, 'Combat rompu contre 1 × Rat.'],
+      'Combat perdu contre 2 × Rat et Ogre. Hors de combat : Berthold et Clara. Tués : Anna.'],
+    ['combat rompu', { flux: 'combat', moment: 'bilan', issue: 'fuite', adversaires: [{ nom: fixtureText('Rat'), nombre: 1 }], morts: [], horsDeCombat: [] }, 'Combat rompu contre Rat.'],
     ['interlude, une semaine', { flux: 'interlude', moment: 'ouverture', semaines: 1 }, '— Entre deux aventures : 1 semaine —'],
     ['interlude, trois semaines', { flux: 'interlude', moment: 'ouverture', semaines: 3 }, '— Entre deux aventures : 3 semaines —'],
     ['repos, une nuit', { flux: 'repos', moment: 'ouverture', jours: 1 }, '— Le groupe dort jusqu’à l’aube —'],
