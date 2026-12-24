@@ -2,7 +2,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { qualitesDArtisanat } from '../../data/schemas/catalogue/objets';
 import type { Id } from '../../data/schemas/grammaire/ref';
-import type { ClasseDeQualite } from '../../data/schemas/grammaire/reference';
+import type { ClasseDeQualite, ClasseDeRune } from '../../data/schemas/grammaire/reference';
 import type { TrappingData } from '../../data/schemas/trappings.types';
 import { encDeLObjet, qualitesDeLObjet, type QualityCarrier } from './dispatch';
 import { AVAILABILITIES, type Availability, type QualityInstance } from '../types';
@@ -83,7 +83,7 @@ export function qualitesAuChoix(polarite: 'atout' | 'defaut', c: QualityCarrier,
 /** Le nombre minimal d'Atouts de Fabrication d'une Possession de la classe `classe` et d'Encombrement `enc`.
  *  LDB 60 l.7 ; LDB 60 l.11 */
 export function atoutsMinimaux(classe: 'qualite'): number;
-export function atoutsMinimaux(classe: ClasseDeQualite, enc: number): number;
-export function atoutsMinimaux(classe: ClasseDeQualite, enc = 0): number {
+export function atoutsMinimaux(classe: Exclude<ClasseDeQualite, ClasseDeRune>, enc: number): number;
+export function atoutsMinimaux(classe: Exclude<ClasseDeQualite, ClasseDeRune>, enc = 0): number {
   return classe === 'haute' ? enc + 1 : 1;
 }

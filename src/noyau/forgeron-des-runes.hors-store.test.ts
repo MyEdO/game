@@ -31,7 +31,7 @@ const gravables = (majeure: boolean) => runes.filter((q) => q.rune!.dr !== undef
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); banc.recomposer(cat); });
 
-const apprenti = (over: Partial<Combatant> = {}, careerTalent: { id: string; spec?: string } = { id: 'costaud' }): Combatant => {
+const apprenti = (over: Partial<Combatant> = {}, careerTalent: { id: string; spec?: string } = { id: 'infatigable' }): Combatant => {
   const h = createHero({ idNeuf: idsDeTest, speciesId: 'nains', careerId: 'forgeron-des-runes', label: 'Kragg', seed: 7464, careerTalent }, cat);
   return { ...h, xp: 5000, characteristics: { ...h.characteristics, intelligence: 21, 'force-mentale': 39 }, ...over };
 };

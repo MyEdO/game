@@ -33,7 +33,7 @@ import { estObjet } from '../../../lib/objet.mjs';
 import { cleDuTrait } from '../../../engine/statEntry';
 import { provenanceDeValeurSchema } from '../grammaire/route';
 import { rareteDeLaCreature } from '../catalogue/porteurs';
-import { bibliothequeDe, coeurDeLEntree, type EntreeDuDataset } from '../catalogue/catalogue';
+import { bibliothequeDe, coeurDeLEntree, regleActive, type EntreeDuDataset } from '../catalogue/catalogue';
 import { entreeEffective } from '../../../engine/variantes';
 
 export const file = 'creatures.json';
@@ -69,15 +69,15 @@ const sansTraitAussiFacultatif = (e: Record<string, unknown>, ctx: z.RefinementC
 type ProfilJuge = { readonly id: string; readonly source: { readonly book: string } } & Readonly<Record<'traits' | 'talents' | 'skills', readonly { readonly id: string }[]>>;
 
 /** Refuse une créature qui porte un Talent ou une Compétence qu'un de ses Traits ou de ses Talents exclut (`incompatible`) au
- *  cœur de son livre. CRB 115 l.174 ; CRB 021 l.394 */
+ *  cœur de son livre, sous les règles de la partie. CRB 115 l.174 ; CRB 021 l.394 */
 const raffineLesIncompatibilites = (lire: LecturesDuRaffinement) => {
-  const cat = lire.catalogueLu('trait', 'talent', 'book');
+  const cat = lire.catalogueLu('trait', 'talent', 'book', 'regleOptionnelle');
   return (e: ProfilJuge, ctx: z.RefinementCtx): void => {
     const coeur = coeurDeLEntree(e, cat());
     if (!coeur) return;
     for (const cle of ['traits', 'talents'] as const) for (const { id } of e[cle]) {
       const fiche = (bibliothequeDe(cat())[`${cle}.json`] as readonly EntreeDuDataset<typeof cle>[]).find((x) => x.id === id);
-      const exclu = entreeEffective(fiche, () => undefined, coeur)?.incompatible?.find((x) => e[x.type === 'skill' ? 'skills' : 'talents'].some((r) => r.id === x.id));
+      const exclu = entreeEffective(fiche, (regle) => regleActive(regle, cat()), coeur)?.incompatible?.find((x) => e[x.type === 'skill' ? 'skills' : 'talents'].some((r) => r.id === x.id));
       if (exclu) ctx.addIssue({ code: 'custom', path: [cle], message: `${e.id} : « ${id} » exclut « ${exclu.id} », que la créature porte.` });
     }
   };

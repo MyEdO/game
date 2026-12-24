@@ -44,7 +44,7 @@ import { mutationById } from '../data/schemas/catalogue/mutations';
 import type { TraitPose } from '../data/schemas/grammaire/reference';
 import { mutationsAtSpawn } from './traits/dispatch';
 import { tableDeTalents } from '../data/schemas/catalogue/creation';
-import { poolDeSpecs, refLueSous } from '../data/schemas/catalogue/ids';
+import { poolDeSpecs, refLueSous, specsBornees, type RefBornee } from '../data/schemas/catalogue/ids';
 import type { AdvancementRef } from '../data/schemas/catalogue/libelles';
 import { dotationsEchangeables } from '../data/schemas/catalogue/echanges';
 import type { TirageDeTalents } from '../data/schemas/grammaire/avancement';
@@ -217,8 +217,8 @@ export function cleDeCompetence(r: RefDesignee): string {
 }
 
 /** Pool de spécialisations (ids) d'un emplacement joker. */
-export function poolDuJoker(kind: 'skill' | 'talent', ref: RefASpecialisation, cat: Catalogue = catalogueDuProcessus()): string[] {
-  return wildcardSpecs({ optionId: ref.id, ...(Array.isArray(ref.choix) ? { specOptions: ref.choix } : {}) }, kind, cat);
+export function poolDuJoker(kind: 'skill' | 'talent', ref: RefBornee, cat: Catalogue = catalogueDuProcessus()): string[] {
+  return wildcardSpecs({ optionId: ref.id, specOptions: specsBornees(kind === 'skill' ? 'skills' : 'talents', ref, cat) }, kind, cat);
 }
 
 /** Rang retenu parmi `n` candidats : `proposition` (le 1er, que le créateur propose au joueur) ou `auDe` (tiré). */

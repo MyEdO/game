@@ -43,7 +43,7 @@ const objet = (id: string, qualites: QualityInstance[] = [], catalogue: Catalogu
 };
 /** Un Forgeron des runes nain, à la Compétence de gravure, outillé et logé, sans rune encore. */
 function forgeron(id: string, items: ItemInstance[]): Combatant {
-  const h = createHero({ idNeuf: idsDeTest, speciesId: 'nains', careerId: 'forgeron-des-runes', label: id, seed: 7464, careerTalent: { id: 'costaud' } }, cat);
+  const h = createHero({ idNeuf: idsDeTest, speciesId: 'nains', careerId: 'forgeron-des-runes', label: id, seed: 7464, careerTalent: { id: 'infatigable' } }, cat);
   const nain = {
     ...h, id, xp: 5000, careerLevel: 2, items, characteristics: { ...h.characteristics, intelligence: 40, 'force-mentale': 40, dexterite: 40 },
     skills: [...h.skills.filter((s) => s.id !== GRAVURE), { id: GRAVURE, characteristic: 'dexterite' as const, advances: 20 }],

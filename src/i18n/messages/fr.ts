@@ -6437,6 +6437,8 @@ export const fr = {
   'ref.armeDuGroupeAuChoix': 'Arme du groupe {groupe} (au choix)',
   'ref.qualiteAuChoix': '{base} (qualité au choix)',
   'ref.hauteQualiteAuChoix': '{base} (Haute Qualité au choix)',
+  'ref.runeAuChoix': '{base} (rune au choix)',
+  'ref.runeMaitresseAuChoix': '{base} (rune maîtresse au choix)',
   'ref.valant': '{base} valant {somme}',
   // Réf de source d'une entrée (`data/index.ts#sourceRefLabel`) : titre du livre, puis la page.
   'ref.sourcePage': '{livre} p. {page}',

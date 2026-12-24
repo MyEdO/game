@@ -112,6 +112,16 @@ describe('careerLevels — les champs du familier (ADE3 72 l.23-47)', () => {
     for (const skill of [{ id: 'langue', spec: 'magick' }, { id: 'langue', choix: ['estalien', 'tileen'] }, { id: 'calme' }])
       expect(avec({ ...skill, connueDuMaitre: true })).toContain('`connueDuMaitre` exige `choix: true`');
   });
+  it('`formes` ne borne que l’octroi de chaque spécialisation (DPG 21 l.147-173)', () => {
+    const avec = (talent: object) => {
+      const doc = reel() as unknown as Niveau[];
+      doc[0] = { ...doc[0], talents: [talent] };
+      return validateDataset('careerLevels.json', doc, catalogueDuProcessus());
+    };
+    expect(avec({ id: 'magie-des-runes', choix: 'toutes', formes: ['rune-de-protection'] })).toBeNull();
+    expect(avec({ id: 'magie-des-runes', choix: true, formes: ['rune-de-protection'] })).toContain('`formes` exige `choix: "toutes"`');
+    expect(avec({ id: 'magie-des-runes', choix: 'toutes', formes: ['forme-absente'] })).toContain('forme-absente');
+  });
   it('un Trait hors du catalogue est refusé', () => {
     const doc = reel() as unknown as Niveau[];
     doc[0] = { ...doc[0], traits: ['trait-absent'] };

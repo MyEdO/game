@@ -11607,7 +11607,9 @@
       },
       {
         "when": {
-          "coeur": "5e"
+          "coeur": "5e",
+          "rule": "resistance-a-la-magie-dissipe",
+          "equals": false
         },
         "descRef": {
           "book": "core-rulebook-5e",
@@ -11669,6 +11671,7 @@
       },
       {
         "when": {
+          "coeur": "4e",
           "rule": "resistance-a-la-magie-dissipe"
         },
         "passive": [

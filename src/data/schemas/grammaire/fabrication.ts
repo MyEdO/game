@@ -127,6 +127,8 @@ export const formeRuniqueSchema = structureDuDomaine(nommerChamps(z.strictObject
   supportsAuRayonDouble: refs('trapping', { min: 1 }).optional(),
   /** DPG 34 l.119 */
   etendueA: refs('trapping', { min: 1 }).optional(),
+  /** DPG 20 l.275, l.514 */
+  dotes: refs('trapping', { min: 1 }).optional(),
 }).refine((r) => (r.voisins === undefined) === (r.malusDesVoisins === undefined), { path: ['malusDesVoisins'], message: 'Des supports voisins et leur malus se déclarent ensemble.' })
   .refine((r) => r.supportsAuRayonDouble === undefined || r.rayonMeters !== undefined, { path: ['rayonMeters'], message: 'Un rayon double celui de la forme : il est absent.' }), {
   supports: { label: 'Supports', hint: 'Les objets sur lesquels la rune se grave' },
@@ -136,6 +138,7 @@ export const formeRuniqueSchema = structureDuDomaine(nommerChamps(z.strictObject
   rayonMeters: { label: 'Rayon (mètres)', hint: 'Absent, la rune n’agit que sur le porteur' },
   supportsAuRayonDouble: { label: 'Supports au rayon doublé', hint: 'Les supports sur lesquels la rune porte deux fois plus loin' },
   etendueA: { label: 'Étendue aux pièces', inverseCodex: true, hint: 'Portées avec un support gravé, ces pièces ont aussi le bienfait de la rune' },
+  dotes: { label: 'Dotés gravés', hint: 'Les objets qu’une dotation donne gravés de cette forme sans qu’ils en soient un support' },
 }), admissionRunique('la forme d’une rune naine : seul `artefacts.json` la déclare'));
 
 export const fabricationSchema = nommerChamps(z.strictObject({

@@ -25,7 +25,7 @@ import { memeSpecialisation } from '../data/schemas/grammaire/ref';
 import { rangDeLEmplacement } from '../data/schemas/grammaire/avancement';
 import { entreeOuverte } from '../data/schemas/catalogue/marqueurs';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import { poolDeSpecs, refLueSous, refusDeSpec, specCatalogOf, specsLuesSous } from '../data/schemas/catalogue/ids';
+import { poolDeSpecs, refLueSous, refusDeSpec, specCatalogOf, specsBornees, specsLuesSous } from '../data/schemas/catalogue/ids';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { domainSpellsKnown } from './grimoire';
 import { deElide, t } from '../i18n';
@@ -59,7 +59,7 @@ export interface SlotOption {
   wildcard: boolean;
   /** Joker RESTREINT : specs autorisées (« Fléau ou À deux mains »). */
   specOptions?: string[];
-  /** Joker qui couvre CHAQUE spécialisation de son pool sans désignation (`choix: 'toutes'`). CRB 018 l.107 */
+  /** Joker qui couvre CHAQUE spécialisation de son pool, ou de `specOptions`, sans désignation (`choix: 'toutes'`). CRB 018 l.107 ; DPG 21 l.173 */
   toutes?: true;
 }
 
@@ -119,7 +119,8 @@ export function slotOptionsFromRef(category: 'skills' | 'talents', a: Advancemen
         : specCatalogOf(entreeDe(category, a.id, cat) ?? {}, cat);
       return [{ label, optionId: a.id, wildcard: true, specOptions }];
     }
-    return [{ label, optionId: a.id, wildcard: true, ...(Array.isArray(lue.choix) ? { specOptions: lue.choix } : {}), ...(lue.choix === 'toutes' ? { toutes: true as const } : {}) }];
+    const bornees = specsBornees(category, a, cat);
+    return [{ label, optionId: a.id, wildcard: true, ...(bornees ? { specOptions: bornees } : {}), ...(lue.choix === 'toutes' ? { toutes: true as const } : {}) }];
   }
   if ('of' in a) return a.of.flatMap((x) => slotOptionsFromRef(category, x, cat, maitre));
   return [{ label: advancementLabel(category, a, cat), wildcard: false }]; // tirage aléatoire (« N Talent aléatoire »)
