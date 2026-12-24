@@ -56,9 +56,17 @@ import {
 } from '../../engine/ops';
 import { entreeDeFait, nomDeSource, sourceDuLot } from '../../engine/faits';
 import { campOf } from '../../engine/relations';
-import { sommeDesModificateursDR, type ActiveEffect, type Combatant, type Difficulty, type EffectSource, type LigneDeDR } from '../../engine/types';
+import {
+  libelleDeDifficulte,
+  sommeDesModificateursDR,
+  type ActiveEffect,
+  type Combatant,
+  type Difficulty,
+  type EffectSource,
+  type LigneDeDR,
+} from '../../engine/types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { derivedStake } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { regleDeLEnjeu } from '../../data';
 import { prendreEpreuvesDuCumul } from '../../engine/trauma';
@@ -92,6 +100,7 @@ import { combatConditionCtx, runPureFlowLines } from './flowEval';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { FreeAttackFreeze, BladeTrapFreeze, BatchParticipant, CascadeStep, OpposedFreeze, PendingTest, Cloture } from '../pendings';
 import { battleRng } from '../battleRng';
+import { flowMuet, humanizeFlow } from '../codex/humanize';
 import {
   openSkillTest,
   applyLeafOps,
@@ -107,6 +116,7 @@ import {
   MAIN_RENDUE,
   type SignalDeSuite,
   desDeLaGrappe,
+  detailDeBranche,
   groupeDe,
 } from '../combatEffects';
 import { journaliser } from '../combatLog';
@@ -162,7 +172,7 @@ import { ciblePsyLue } from '../../engine/psych/ciblage';
 import { ciblesDeTrauma, TRAITS_DE_TRAUMA } from '../../engine/psychology';
 import { touchActors } from '../combatOrParty';
 import { campSpend, spendableAdvantage } from './advantagePool';
-import { t } from '../../i18n';
+import { deElide, pluriel, t } from '../../i18n';
 import { libelleDElan } from '../../engine/elan';
 import { conditionCtxDe, metaDuPrix, payerLePrix, prixDeLEtape, refusDuPrix, resoudreLePrix } from '../bourseFlow';
 import { formatMoney } from '../../engine/money';
@@ -548,6 +558,21 @@ export function simpleBatchTestStep(
   }, participants);
 }
 
+/** Ce que la réponse `reponse` à une offre faite à `c` engage : sa branche `branche` en prose joueur (`detailDeBranche`), un Test
+ *  sous `cc` avec sa Difficulté et la Colère qu'il risque ; pour l'offre d'un `acte`, ce qu'elle dépense de sa période.
+ *  LDB 40 l.36, l.100 */
+function detailDeLOffre(c: Combatant, reponse: 'oui' | 'non', branche: Flow | undefined, cc: ConditionCtx, acte: ActeReconnu | undefined, cat: Catalogue): { detail?: string } {
+  if (branche?.kind !== 'test') return branche && !flowMuet(branche) ? detailDeBranche(branche, cat) : acte && reponse === 'non' ? { detail: t('offre.acte.non') } : {};
+  const { test } = branche;
+  const { difficulty } = resoudreFlowTest(test, { cc, sujet: c, catalogue: cat });
+  const dite = (f: Flow): string => (flowMuet(f) ? t('codex.flow.rien') : humanizeFlow(f, [], cat));
+  return { detail: [
+    t('offre.test', { sujet: deElide(testSkillLabel(test, cat) ?? t('codex.flow.unTest')), difficulte: libelleDeDifficulte(difficulty, coeurDeLaPartie(cat)), ok: dite(branche.reussite), ko: dite(branche.echec) }),
+    ...(test.skill?.id === 'priere' && c.sinPoints ? [t('offre.colere', { n: c.sinPoints, s: pluriel(c.sinPoints) })] : []),
+    ...(acte ? [t('offre.acte.oui')] : []),
+  ].join(' ') };
+}
+
 /** Étapes de cascade des Tests de FIN DE ROUND en DONNÉES pour un porteur SURFACÉ (`surfaceOf` — un
  *  siège humain QUELCONQUE le tient, cadence manuelle) : pour chaque SOURCE d'effets déclenchés
  *  (États : récupération d'Empoisonné/Brisé LDB 16 ; TALENTS : Contrôle de la
@@ -580,7 +605,7 @@ export function collectRoundEndTestSteps(get: Get, c: Combatant): BuiltCascadeSt
         const choix = choiceStep({
           id: `choixDeclenche-${c.id}-${prompt}`, kind: 'choixDeclenche', actorId: c.id,
           icon: 'interface/reflexion', label: dataLabel(prompt),
-          options: ouiOuNon(),
+          options: ouiOuNon().map((o) => ({ ...o, ...detailDeLOffre(c, o.key, o.key === 'oui' ? eff.flow : undefined, cc, eff.acte, cat) })),
           defaultChoice: 'non',
           // ENTITÉ PORTEUSE (ids) : le OUI ouvre LE Test — il en dérive son enjeu (#1262 V2 L6d).
           meta: { differeLaSuite: true, choiceYes: eff.flow, choiceNo: EMPTY_FLOW, after: EMPTY_FLOW, opsDeCtx: porterOpsCtx({ idNeuf: etat.forgerUnId, rng: battleRng(), caster: c, auteurId: auteurDeLEffet(c, eff.source), ...(eff.source ? { source: eff.source } : {}) }) },
@@ -816,6 +841,7 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
   const crans = cransDuJetBrut(c, ft, difficulty, cat);
   const jet: JetDeTest = { porteur: c.id, teste, ...contexteDuJet(ft) };
   const t = rollTest(jet, base, difficulty, battleRng(), penalty + crans.value, getTestPolicy(cat), cat, [], sommeDesModificateursDR(surLeDRDuJeteur(ft).surLeDR) + crans.dr);
+  const peche = c.sinPoints ?? 0; // LDB 40 l.36, l.46
   if (opp && aT && attacker) {
     // Test OPPOSÉ inline : l'attaquant figé (1ʳᵉ position) vs le jet du défenseur. `t.success`/`t.sl` du
     // jet simple sont REMPLACÉS par l'issue opposée ; la BRANCHE se lit au socle (`opposedBranchSuccess`
@@ -834,8 +860,8 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
     const defenseur = campDuJet(nomDe(c), sujetDuTestDeclenche(teste, ft, difficulty, oc.source), t);
     enfilerAuJournal(ctx.get, ctx.set, [entreeDOppositionFigee(gel, defenseur, o.winner, cat)], c.id);
     const lines = applyTriggeredTestBranch(c, issueDeTest(o.defender, { gagne: branchSuccess, net: o.defender.sl - o.attacker.sl }, cat), { onSuccess: node.reussite, onFail: node.echec }, exec);
-    // L'issue du Test OPPOSÉ du porteur (combat, jet inline ennemi/auto) ; l'égalité parfaite, statu quo, n'en a pas.
-    if (o.winner !== 'egalite') lines.push(...jouerLIssueDuTest(ctx.get, c, { reussi: o.winner === 'defenseur', rng: battleRng(), sl: t.sl, de: t.roll, jet, set: ctx.set, enLigne: true, tue: oc.issueTue }));
+    // L'issue du Test OPPOSÉ du porteur (combat, jet inline ennemi/auto).
+    lines.push(...jouerLIssueDuTest(ctx.get, c, { reussi: o.winner === 'defenseur', rng: battleRng(), sl: t.sl, de: t.roll, jet, peche, set: ctx.set, enLigne: true, tue: oc.issueTue, ...(o.winner === 'egalite' ? { statuQuo: true as const } : {}) }));
     ctx.set(touchActors(ctx.get()));
     enfilerAuJournal(ctx.get, ctx.set, lines, c.id);
     playAfter(ctx.get, ctx.set, c, after, ctx.label, oc);
@@ -844,7 +870,7 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
   enfilerAuJournal(ctx.get, ctx.set, [entreeDuTestDeclenche(c, teste, ft, difficulty, t, oc.source)], c.id);
   const lines = applyTriggeredTestBranch(c, issueDeTest(t, { requis: ft.requireSL ?? 0 }, cat), { onSuccess: node.reussite, onFail: node.echec }, exec);
   // L'issue du Test SIMPLE du porteur (combat, jet inline ennemi/auto).
-  lines.push(...jouerLIssueDuTest(ctx.get, c, { reussi: t.success, rng: battleRng(), sl: t.sl, de: t.roll, jet, set: ctx.set, enLigne: true, tue: oc.issueTue }));
+  lines.push(...jouerLIssueDuTest(ctx.get, c, { reussi: t.success, rng: battleRng(), sl: t.sl, de: t.roll, jet, peche, set: ctx.set, enLigne: true, tue: oc.issueTue }));
   ctx.set(touchActors(ctx.get())); // les combattants ont muté (États retirés)
   enfilerAuJournal(ctx.get, ctx.set, lines, c.id);
   playAfter(ctx.get, ctx.set, c, after, ctx.label, oc); // continuation APRÈS la branche (ordre du journal)
@@ -901,7 +927,7 @@ export function resolveFlowChoice(ctx: ExecCtx, node: Extract<Flow, { kind: 'cho
     pushStep(ctx.set, (index) => choiceStep({
       id: `choixDeclenche-${decider.id}-${index}`,
       kind: 'choixDeclenche', actorId: decider.id, icon: node.icon ?? 'interface/reflexion', label: dataLabel(node.invite),
-      options: [{ ...oui, ...(abordable ? {} : { refus: { motif: 'elanInsuffisant', qui: nomDe(decider), cout: cout ?? 0, avantage: spendableAdvantage(ctx.get().battle, decider) } }) }, non],
+      options: [{ ...oui, ...detailDeLOffre(decider, 'oui', node.oui, conditionsDuFlow(ctx, cat), ctx.acte, cat), ...(abordable ? {} : { refus: { motif: 'elanInsuffisant', qui: nomDe(decider), cout: cout ?? 0, avantage: spendableAdvantage(ctx.get().battle, decider) } }) }, { ...non, ...detailDeLOffre(decider, 'non', node.non, conditionsDuFlow(ctx, cat), ctx.acte, cat) }],
       defaultChoice: 'non',
       meta: {
         choiceYes: node.oui, choiceNo: node.non ?? EMPTY_FLOW, after, differeLaSuite: true,

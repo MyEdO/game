@@ -555,7 +555,7 @@ export type RaisonDuRefus =
       | 'notAVessel' | 'notAtHelm' | 'notEngaged' | 'notMounted' | 'notRoundStart' | 'mainTenue' | 'personneNAgit' | 'bouclierUtilise'
       | 'sansCandidat' | 'sansCandidatDuContexte' | 'sansEntree' | 'effetSansRachat' | 'sansMalusDIvresse' | 'loadoutSwapped' | 'hullHasNoBody' | 'alreadyEngaged' | 'cannotMove'
       | 'prone' | 'cannotRun' | 'encercle' | 'grappleResolved' | 'frappeEnAttente' | 'formationBloquee' | 'sansSortDissipable' | 'horsDIssue' | 'retenuAuCombat' | 'accule' }
-  | { motif: 'mouvementEpuise' | 'mouvementEntrelace' | 'nonPilote' | 'montureEmportee' | 'approcheNonArmee'; qui: NomDeDonnee }
+  | { motif: 'mouvementEpuise' | 'mouvementEntrelace' | 'nonPilote' | 'montureEmportee' | 'approcheNonArmee' | 'cibleDeSonCamp'; qui: NomDeDonnee }
   | { motif: 'frenzyMustAttack' | 'engageAilleurs'; qui: NomDeDonnee; cible: NomDeDonnee }
   | { motif: 'cibleGratuiteInterdite' | 'cibleNonVivante'; qui: NomDeDonnee; attaque: NomDeDonnee }
   | { motif: 'binomeAuBouclier'; bouclier: NomDeDonnee; tientLeBouclier: boolean }

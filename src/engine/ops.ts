@@ -227,7 +227,8 @@ import { trouveDans } from './milieux';
 import { psychologieOfferte } from './psych/registry';
 import { effectivePsychTraits, isFrenzyCapable, isPsychAfflictionActive, suppressPsychTraits, type CibleEnVue, type PsychAffliction } from './psychology';
 import { cibleDeRef, ciblePsy, enversDeLaCible, estCibleType, identiteDeCiblage, type NomDIndividu } from './psych/ciblage';
-import { traitOctroye } from './psych/opsPsy';
+import { traitOctroye, traitsPsyAuChoix } from './psych/opsPsy';
+import { hasActiveFlag } from './activeFlags';
 import { norm } from '../lib/normalize';
 import { ConjureForm, conjureFormOptions, equipConjuredWeapon, specDArmeInvoquee } from './conjuredWeapons';
 import { polymorphOps } from './polymorph';
@@ -795,6 +796,9 @@ export type PairedSense = z.output<typeof senseSchema>;
  *  programmation (`noyau/combatFlow › programmerLaReconstitution`). */
 export const SELF_REF = 'self';
 
+/** Mot RÉSERVÉ de `summon.creature` : le Serviteur du dieu du lanceur (`serviteurDe`). LDB 40 l.87, l.96 */
+export const SERVITEUR_DIVIN = 'serviteur-divin';
+
 export type { GameOp } from '../data/schemas/grammaire/mecanique';
 
 /** Aggravation d'une météo imposée : le dé de chaque matin, son seuil, et les axes qu'il impose. MDG 15 l.248 */
@@ -1060,6 +1064,10 @@ export interface OpsCtx {
   /** Branché par la couche state (`noyau/combat/perteHorsCoup.crochetsDeBlessure`) : OUVRE à la porte le Test que la règle
    *  `source` impose à `cible`. CRB 037 l.45 */
   onTestImpose?: (cible: Combatant, epreuve: FlowTestNode, source: EffectSource) => void;
+  /** Branché par la couche state (`noyau/combat/perteHorsCoup.crochetsDeBlessure`) : laisse `cible`, qui a un Point de Destin,
+   *  trancher à sa fenêtre la mort de cause `cause` (op `kill`) ; `false` : elle ne se tranche pas, le moteur dépense le
+   *  Point. LDB 17 l.29 ; LDB 40 l.89 */
+  onMort?: (cible: Combatant, cause: ReturnType<typeof causeDuDecesDe>) => boolean;
   /** Branché par la couche state (`noyau/combat/perteHorsCoup.crochetsDeBlessure`) : OUVRE le dé de la pièce d'armure de
    *  `cible` que le fait `menacee` d'une op dit. Sans crochet (moteur pur), la pièce reste intacte. ADE3 27 l.21 */
   onPieceMenacee?: (cible: Combatant, fait: FaitDObjet) => void;
@@ -1318,7 +1326,7 @@ export const OPS_CTX_PAR_REFERENCE = ['caster', 'hull', 'crew'] as const;
  *  le nom des individus, le résolveur d'objets et les hooks de Corruption (`noyau/corruptionFlow.crochetsDeCorruption`), de perte hors coup, d'Avantage
  *  et du sol, qui reçoivent leur cible en argument (`onOpposingAdvantage` sur le porteur `caster`), et les dés eux-mêmes (relus sur les étapes
  *  sœurs — jamais recopiés). */
-export const OPS_CTX_REBATIS = ['rng', 'idNeuf', 'catalogue', 'resolveTrapping', 'onCorruption', 'onCorruptionExposure', 'onPerteHorsCoup', 'onBlessureCritique', 'onTestImpose', 'onPieceMenacee', 'onChute', 'onTempsDeMaladie', 'onGainAdvantage', 'onSpendAdvantage', 'onOpposingAdvantage', 'onLacher', 'onZone', 'onInvocation', 'onReconstitution', 'onImparfaite', 'onPoussee', 'onTeleportation', 'onChoixDOp', 'onDon', 'nomDIndividu', 'des', 'onOccupant'] as const;
+export const OPS_CTX_REBATIS = ['rng', 'idNeuf', 'catalogue', 'resolveTrapping', 'onCorruption', 'onCorruptionExposure', 'onPerteHorsCoup', 'onBlessureCritique', 'onTestImpose', 'onMort', 'onPieceMenacee', 'onChute', 'onTempsDeMaladie', 'onGainAdvantage', 'onSpendAdvantage', 'onOpposingAdvantage', 'onLacher', 'onZone', 'onInvocation', 'onReconstitution', 'onImparfaite', 'onPoussee', 'onTeleportation', 'onChoixDOp', 'onDon', 'nomDIndividu', 'des', 'onOccupant'] as const;
 
 type CleClassee =
   | (typeof OPS_CTX_GELES)[number] | (typeof OPS_CTX_PAR_REFERENCE)[number]
@@ -1575,19 +1583,27 @@ function vientDeLObjet(id: string, cat: Catalogue): (e: Parameters<typeof effect
   return (e) => memeSource(effectRef(e), origine) && (!fiche?.preparations || empoisonne(e.source?.preparation));
 }
 
-/** Les effets actifs que lève l'op `o` : l'effet durable qu'elle nomme, ou tout effet que son objet d'origine
- *  (`vientDeLObjet`) a posé sur le porteur ; l'enduit d'une arme (`enchantRef`) vise qui elle touche et reste. CRB 047 l.89 ; ZI 13 l.519 */
-function effetVise(o: Extract<GameOp, { op: 'leverLEffetDurable' }>, cat: Catalogue): (e: ActiveEffect) => boolean {
+/** Ce que l'origine d'une levée a produit : l'entité qui joue l'op (`SELF_REF`, `source`), ou l'objet nommé
+ *  (`vientDeLObjet`). LDB 40 l.59, l.72 */
+function vientDeLOrigine(id: string, source: EffectSource | undefined, cat: Catalogue): (e: Parameters<typeof effectRef>[0]) => boolean {
+  if (id !== SELF_REF) return vientDeLObjet(id, cat);
+  const soi = effectRef({ source: garanti(source, SELF_REF, 'entité qui lève ses propres effets') });
+  return (e) => memeSource(effectRef(e), soi);
+}
+
+/** Les effets actifs que lève l'op `o` : l'effet durable qu'elle nomme, ou tout effet que son origine
+ *  (`vientDeLOrigine`) a posé sur le porteur ; l'enduit d'une arme (`enchantRef`) vise qui elle touche et reste. CRB 047 l.89 ; ZI 13 l.519 */
+function effetVise(o: Extract<GameOp, { op: 'leverLEffetDurable' }>, source: EffectSource | undefined, cat: Catalogue): (e: ActiveEffect) => boolean {
   if (o.effet) return (e) => e.effectId === o.effet;
-  const deLui = vientDeLObjet(o.origine.id, cat);
+  const deLui = vientDeLOrigine(o.origine.id, source, cat);
   return (e) => !e.enchantRef && deLui(e);
 }
 
-/** Les pions d'État que lève l'op `o` sur `c` : ceux que son objet d'origine a posés, hors les États `sauf` et l'État qu'un
+/** Les pions d'État que lève l'op `o` sur `c` : ceux que son origine a posés, hors les États `sauf` et l'État qu'un
  *  verrou tient. CRB 040 l.5-7 ; CRB 042 l.95 */
-function pionVise(o: Extract<GameOp, { op: 'leverLEffetDurable' }>, c: Combatant, cat: Catalogue): Parameters<typeof retirerLesPions>[1] {
+function pionVise(o: Extract<GameOp, { op: 'leverLEffetDurable' }>, source: EffectSource | undefined, c: Combatant, cat: Catalogue): Parameters<typeof retirerLesPions>[1] {
   if (o.effet) return () => false;
-  const deLui = vientDeLObjet(o.origine.id, cat);
+  const deLui = vientDeLOrigine(o.origine.id, source, cat);
   return (p, inst) => deLui(p) && !o.sauf?.some((e) => e.id === inst.id) && !isConditionLocked(inst, c, cat);
 }
 
@@ -1611,7 +1627,7 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
     case 'removeCondition': {
       const id = o.id?.id ?? c.conditions[0]?.id;
       if (!id) return { op: 'removeCondition' };
-      const retirable = c.conditions.some((x) => (x.id === id || entreeDe('etats', x.id, cat)?.retireAvec?.some((e) => e === id)) && pionsRetirables(c, x.id, false, cat) > 0);
+      const retirable = c.conditions.some((x) => (x.id === id || entreeDe('etats', x.id, cat)?.retireAvec?.some((e) => e === id)) && (o.verrouCompris || pionsRetirables(c, x.id, false, cat) > 0));
       return retirable ? null : { op: 'removeCondition', etat: id };
     }
     case 'removeTrait':
@@ -1658,7 +1674,7 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
     case 'preventInfection':
       return c.plaieOuverte || plaieAPanser(c) ? null : { op: 'preventInfection' };
     case 'leverLEffetDurable':
-      if ((c.activeEffects ?? []).some(effetVise(o, cat)) || c.conditions.some((inst) => inst.pionsLies?.some((p) => pionVise(o, c, cat)(p, inst)))) return null;
+      if ((c.activeEffects ?? []).some(effetVise(o, ctx.source, cat)) || c.conditions.some((inst) => inst.pionsLies?.some((p) => pionVise(o, ctx.source, c, cat)(p, inst)))) return null;
       return o.effet ? { op: 'leverLEffetDurable', effet: o.effet } : { op: 'leverLEffetDurable', origine: o.origine.id };
     case 'augmentWeapon': {
       const arme = armeAEnchanter(c, o, ctx.source, cat);
@@ -1997,7 +2013,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // `all` : retire TOUT l'État (Potion de vitalité « tout État Exténué ») ; sinon `value` pions (défaut 1).
         const v = o.all ? 'tous' : formuleDuCtx(o.value ?? 1, sujets, ctx) + slBonus(ctx, o.valuePerSL);
         if (v !== 'tous' && v <= 0) break;
-        absorber(retirerLEtat(target, id, v, cat, sourceDuLot(ctx)));
+        absorber(retirerLEtat(target, id, v, cat, sourceDuLot(ctx), o.verrouCompris ? 'verrouCompris' : 'natifs'));
         break;
       }
       case 'endPsych': {
@@ -2049,7 +2065,14 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // Trait PSYCHOLOGIQUE conféré (≠ état de combat) : posé dans `c.psychTraits` (la DONNÉE persistée),
         // noyau PARTAGÉ `grantPsychTrait` (`grantedTraits.ts`) — même chemin qu'`attachMutation` (permanent).
         // À durée d'horloge, l'`ActiveEffect` porteur EST la durée (patron `grantTrait`).
-        if (o.envers === 'personneChoisie') throw new Error(`grantPsychTrait « ${o.psychType.id} » : \`envers\` non résolu — le noyau le résout en Cible d'individu avant applyOps (noyau/personneChoisie.ts).`);
+        if (estOpAChoix(o)) {
+          const options = traitsPsyAuChoix(o, target.psychTraits, cat);
+          if (options.length && !ctx.onChoixDOp?.(target, o, options, ctx)) {
+            lines.push(...applyOps(target, [resoudreLeChoixDOp(o, options[rng.int(0, options.length - 1)].key, cat)], ctx));
+          }
+          break;
+        }
+        if (o.envers === 'personneChoisie') throw new Error(`grantPsychTrait « ${o.psychType?.id} » : \`envers\` non résolu — le noyau le résout en Cible d'individu avant applyOps (noyau/personneChoisie.ts).`);
         const { type, cible: groupe } = traitOctroye(o);
         const cible = o.envers === 'porteur' ? ciblePsy.individu(garanti(ctx.caster, o.op, 'porteur de l’effet').id) : groupe;
         if (!psychologieOfferte(type, cat)) break; // #1816
@@ -2455,7 +2478,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'kill': {
-        fateSaveOrDie(target, causeDuDecesDe(ctx.source), auteur, ctx.round != null, sortie, cat);
+        const cause = causeDuDecesDe(ctx.source);
+        if (!hasActiveFlag(target, 'mortSuspendue') && (target.fate ?? 0) > 0 && ctx.onMort?.(target, cause)) break; // LDB 17 l.29 ; LDB 40 l.89
+        fateSaveOrDie(target, cause, auteur, ctx.round != null, sortie, cat);
         break;
       }
       case 'blessureCritique': ctx.onBlessureCritique?.(target, o, sortie); break;
@@ -2534,7 +2559,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         }
         const duree = durationFromCtx(ctx);
         poserUnPorteur(target, { gardeDesCommandements: { dieu, flow: o.flow } }, ctx, duree);
-        appliquer(o, duree);
+        appliquer(o, duree, undefined, { id: dieu, nom: libelleDeRef('gods', { id: dieu }, undefined, cat) });
         break;
       }
       case 'prayerForAction': {
@@ -2847,7 +2872,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'effetsDeclenches': {
-        if (o.effet) removeActiveEffects(target, (e) => e.effectId === o.effet, lines, cat);
+        // LDB 40 l.78, l.85
+        if (o.effet && o.penitences === undefined) removeActiveEffects(target, (e) => e.effectId === o.effet, lines, cat);
         poserUnPorteur(target, {
           effects: stampSource(o.effects, source ?? sourceDuCtx(ctx)), ...(o.effet ? { effectId: o.effet } : {}),
         }, ctx, o.pourLaProchaineAventure ? { scale: 'adventure' } : o.penitences !== undefined ? durationFromOp(o, ctx, sujets) : undefined);
@@ -3324,11 +3350,11 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       // CRB 047 l.89 ; ZI 13 l.519
       case 'leverLEffetDurable': {
         const portes: Applique = [];
-        const leves = removeActiveEffects(target, effetVise(o, cat), portes, cat);
+        const leves = removeActiveEffects(target, effetVise(o, source, cat), portes, cat);
         for (const e of leves) sortie.push(o.effet
           ? entreeDeFait(target, { genre: 'effet', ...sur(target), op: { op: 'effetDurable', effet: o.effet }, valeur: -1 }, { libelle: dataLabel(e.label) })
           : finDEffet(target, e));
-        retirerLesPions(target, pionVise(o, target, cat), portes, cat);
+        retirerLesPions(target, pionVise(o, source, target, cat), portes, cat);
         absorber(portes);
         break;
       }

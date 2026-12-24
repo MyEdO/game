@@ -1273,6 +1273,8 @@ export interface EtatTestCtx { skill?: string; sense?: PairedSense; disease?: st
   domaine?: string;
   /** Les Groupes de l'interlocuteur du Test (`FlowTest.vsGroups`). */
   vsGroups?: readonly string[];
+  /** Le dieu que sert l'interlocuteur du Test (`culteDe`). LDB 40 l.86 */
+  vsCulte?: string;
   /** Les Groupes de la source du Trait Psychologique auquel le Test résiste. GMB 23 l.23 */
   psychGroups?: readonly string[] }
 

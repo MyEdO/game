@@ -103,7 +103,7 @@ function runSceneConsumableFlow(get: Get, set: SetFn, buveur: Combatant, flow: F
       const ft = { ...withDerivedStake(node.test, source), noSupport: true };
       // Modale RESTREINTE au buveur. Elle tient la main : le reste de la pile est sa suite ; impossible (mort) ou
       // résolue aussitôt → continuation directe.
-      if (!ouvrirEtConfier(get, set, () => openSkillTest(get, set, ft, cc, node.reussite, node.echec, { actorId: hero.id }), after, label, undefined, issue)) {
+      if (!ouvrirEtConfier(get, set, () => openSkillTest(get, set, ft, cc, node.reussite, node.echec, { actorId: hero.id, porteur: { heroId: hero.id } }), after, label, undefined, issue)) {
         jouerFlowEntier(runFlow(get, set, after, label, undefined, issue));
       }
       return fini;

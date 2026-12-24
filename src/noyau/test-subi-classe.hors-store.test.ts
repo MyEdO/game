@@ -26,6 +26,7 @@ import { bakeConsumableFlow, consumableUntilTime } from '../engine/consumables';
 import { runConsumable } from './consumableFlow';
 import { itemFromTrappingById } from '../engine/items';
 import { decorHorsCombat, noeudsDeTest, porteDeMaladie, rendreMalade, nuitDuMalade, type Noeud } from './noeudsDeTest.testkit';
+import { miscastRowSource } from '../engine/miscast';
 import { LOCALISATIONS_DE_COUP, type ActiveEffect, type Combatant } from '../engine/types';
 import { CRITIQUE_DOCS, critTableKeyFor } from '../data/criticals';
 import { rachatsPortes } from '../engine/rachat';
@@ -74,6 +75,7 @@ const consequenceSurLeSujet = (): string => JSON.stringify({
   sujet: get().party.find((c) => c.id === 'h3'),
   scheduledEffects: get().scheduledEffects,
   flags: get().flags,
+  destin: get().pendingFateSave,
   cascade: get().pendingCascade?.participants.map((p) => p.kind),
 // Les identifiants d'objet sont MINTÉS par un compteur de module (`newUid`, `engine/items.ts`) : deux
 // décors successifs n'en portent jamais les mêmes. C'est une IDENTITÉ, pas une conséquence — on la
@@ -169,6 +171,12 @@ function* descenteVers(n: Noeud): Generator<{ o: unknown; cle: string }> {
   }
 }
 
+/** L'entité porteuse du nœud ; celle d'un rachat de table est la rangée qui porte l'op. LDB 40 l.52-90 */
+function sourceDuNoeud(n: Noeud): Noeud['source'] {
+  if (n.source || porteDe(n) !== 'rachat') return n.source;
+  return miscastRowSource(([...descenteVers(n)].find(({ cle }) => cle === 'ops')!.o as { id: string }).id);
+}
+
 /** Le nœud d'un consommable, variante comprise, tel que sa prise le produit : ses effets datés de la durée lue à côté du
  *  `consumable` qui le porte (`bakeConsumableFlow`) ; celui d'une identité d'emprunt, au Statut que la composition de
  *  l'Activité y écrit (`flowDeLActivite`) ; tout autre nœud, tel quel. */
@@ -220,7 +228,7 @@ type Jouee = { jouee: boolean; poses: readonly string[] };
 function preparerPorte(n: Noeud): { opsCtx: OpsCtx; poses: readonly string[] } {
   // Le relevé d'arène du Round que le dispatcher pose (`releveDeRound`), ici hors combat ; le nœud d'un sort reçoit le DR
   // du Test d'Incantation que son producteur pose (`ctxDuLancer`, #5363).
-  const opsCtx: OpsCtx = { rng: battleRng(), idNeuf: idsDeTest, auteurId: null, label: n.entryId, issue: issueDeMarge(drFixe(-10)), ...releveDeRound(get, get().party[2]), ...(n.source ? { source: n.source } : {}), ...(n.source?.kind === 'sort' ? { drDIncantation: 2, drDOption: 2 } : {}) };
+  const opsCtx: OpsCtx = { rng: battleRng(), idNeuf: idsDeTest, auteurId: null, label: n.entryId, issue: issueDeMarge(drFixe(-10)), ...releveDeRound(get, get().party[2]), ...(sourceDuNoeud(n) ? { source: sourceDuNoeud(n) } : {}), ...(n.source?.kind === 'sort' ? { drDIncantation: 2, drDOption: 2 } : {}) };
   const ops = [...opsDesBranches(n.node.reussite), ...opsDesBranches(n.node.echec)];
   const groupes = [...(n.node.test.onlyGroups ?? []), ...ops.flatMap((o) => (o as { onlyGroups?: string[] }).onlyGroups ?? [])];
   if (ops.some(estOpDIntermede)) set({ interlude: { weeks: 1, phase: 'activities', perHero: {} } });
@@ -293,7 +301,7 @@ function jouerParSaPorte(n: Noeud, sujet: Combatant, issue: boolean, branchesVid
     }
     case 'rachat': {
       // L'effet porteur du nœud, posé sur le sujet comme l'op `rachat` le pose, puis racheté.
-      const effet: ActiveEffect = { label: n.entryId, bonus: 0, duration: { scale: 'clock', until: get().gameTime + 60 }, rachat: { flow: n.node as NonNullable<ActiveEffect['rachat']>['flow'], minutes: 10 }, ...(n.source ? { source: n.source } : {}) };
+      const effet: ActiveEffect = { label: n.entryId, bonus: 0, duration: { scale: 'clock', until: get().gameTime + 60 }, rachat: { flow: n.node as NonNullable<ActiveEffect['rachat']>['flow'], minutes: 10 }, source: opsCtx.source! };
       set({ party: get().party.map((c) => (c.id === 'h3' ? { ...c, activeEffects: [...(c.activeEffects ?? []), effet] } : c)) as never });
       const porteur = get().party[2];
       const [porte] = rachatsPortes(porteur);

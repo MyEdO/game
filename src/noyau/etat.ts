@@ -1003,7 +1003,7 @@ export interface EtatDeJeu {
   pendingFateSave: ({ heroId: string } & (
     | { source: 'hit'; avantLeCoup: Combatant; cause: Extract<CauseDuDeces, { genre: 'coup' }> }
     | { source: 'avantLesDegats'; suite: SauvegardeSuite; cause: Required<Extract<CauseDuDeces, { genre: 'coup' }>> }
-    | { source: 'immediate'; cause: Extract<CauseDuDeces, { genre: 'hemorragie' }> }
+    | { source: 'immediate'; cause: Extract<CauseDuDeces, { genre: 'hemorragie' | 'effet' | 'maladie' }> }
     | { source: 'slow'; cause: Extract<CauseDuDeces, { genre: 'agonie' | 'hemorragie' | 'suffocation' }> }
   )) | null;
   /** Les fenêtres de Destin qui suivent `pendingFateSave` dans une même résolution, dans l'ordre où elles sont dues : la

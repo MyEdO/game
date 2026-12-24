@@ -3,10 +3,17 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { battleRng } from './battleRng';
-import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
+import { avanceEtapeCascade, cascadeDeTest, draineEtapes } from './cascade.testkit';
 import { applyAttackResult, checkBattleOver } from './combatFlow';
 import { jouerLActivite, jouerLIssueDuTest } from './triggeredEffects';
-import { emptyScene } from './monde/scene';
+import { emptyScene, type SceneEntity } from './monde/scene';
+import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
+import { previsualiserLeTest } from './combatEffects';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { dispellableSpellsOn } from '../engine/dispel';
+import { commandementsDe, penitencesDe } from '../engine/magic';
+import { restRecovery } from '../engine/rest';
 import { rollLine } from './ligneDeJet';
 import { echeancesFranchies, MINUTES_PER_DAY } from '../engine/clock';
 import { resolveMelee } from '../engine/combat';
@@ -173,13 +180,17 @@ describe('hors combat', () => {
     expect(h().sinPoints).toBe(apres);
   });
 
-  it('deux offres ouvertes ensemble : la seconde acceptée ne donne rien', () => {
+  it('une offre attend déjà sa réponse : le même acte n’en ouvre pas une seconde ; refusée, le suivant l’offre', () => {
     horsCombat(pretre('ranald', { sinPoints: 5, skills: [{ id: 'priere', advances: 40 }] as Combatant['skills'] }));
     test('crochetage', 9);
     test('crochetage', 9);
-    expect(ouvertes('choixDeclenche')).toHaveLength(2);
+    expect(ouvertes('choixDeclenche')).toHaveLength(1);
+    repondre('non');
+    test('crochetage', 9);
+    expect(ouvertes('choixDeclenche')).toHaveLength(1);
     repondre('oui', 9);
-    expect(h().sinPoints).toBe(3);
+    test('crochetage', 9);
+    expect([h().sinPoints, ouvertes('choixDeclenche').length], 'payée de la semaine').toEqual([3, 0]);
   });
 });
 
@@ -273,6 +284,14 @@ describe('la Colère que lèvent des Pénitences (LDB 40 l.78-88)', () => {
   });
 });
 
+it.each(['cape-des-ombres', 'heaume-du-kraken', 'cape-de-plumes', 'periapte-d-ambre', 'sceau-d-argent', 'pendentif-des-todbringer', 'banniere-de-carroburg', 'medaille-magique'])(
+  '« %s », que son livre dit magique, revient par une Pénitence (LDB 40 l.81)', (id) => {
+    horsCombat(pretre('ranald', { items: [itemFromTrappingById(id, idsDeTest, undefined, undefined, CAT)!], weapons: [] }));
+    subir(43, 7);
+    test('crochetage', 9);
+    expect(h().items!.map((i) => i.trappingId)).toEqual([id]);
+  });
+
 describe('l’Activité « Pénitence » (ACE 12 l.15)', () => {
   /** L'interlude au temple d'Altdorf, l'Activité pratiquée, son Test de Prière au dé `roll`. */
   const pratique = (p: Partial<Combatant>, roll: number, reussi: boolean) => {
@@ -306,5 +325,117 @@ describe('les fidèles du dieu qui a renié son prêtre (LDB 40 l.86, l.88)', ()
     subir(66, 7);
     expect([ligne(['sigmarite']).difficulty, ligne(['sigmarite']).target]).toEqual(['tresDifficile', 70 - 30 - 10]);
     expect([ligne(['ulricain']).difficulty, ligne(['ulricain']).target]).toEqual(['facile', nue]);
+  });
+
+  /** La Difficulté du Test de Charme de `h` devant le PNJ de profil `ref`, à qui il parle. */
+  const devant = (ref: string) => {
+    const pnj = { id: 'p', kind: 'personnage', creature: { id: ref }, pos: { x: 3, y: 3 } } as unknown as SceneEntity;
+    const dialogue = { id: 'd', start: { id: 'n1' }, nodes: [{ id: 'n1', choices: [] }] };
+    banc.setState({ scene: { ...emptyScene('temple'), entities: [pnj] }, dialogue: { dialogue, nodeId: 'n1', speakerId: 'p', session: 1 } } as never);
+    return previsualiserLeTest(g(), ['h'], { test: { skill: { id: 'charme' }, difficulty: 'facile' } })?.ligne.difficulty;
+  };
+  it('l’interlocuteur qui sert ce dieu ou l’un de ses aspects est un fidèle, même sans le dire par ses Groupes', () => {
+    horsCombat(pretre('ranald-le-trompeur'));
+    expect(devant('pretre-voleur-de-ranald-niveau-2')).toBe('facile');
+    subir(66, 7);
+    expect([devant('pretre-voleur-de-ranald-niveau-2'), devant('pretre-de-sigmar')]).toEqual(['tresDifficile', 'facile']);
+  });
+});
+
+describe('la Colère du Test d’absolution lit le Péché d’avant le Test (LDB 40 l.36, l.46, l.50)', () => {
+  const attendue = () => g().pendingCascade?.participants.find((e) => e.kind === 'tableDIncantationImparfaite');
+  /** Le Test d'absolution, sous `peche` Points, réussi au dé 01, jusqu'à la table. */
+  const absoudre = (peche: number) => {
+    horsCombat(pretre('ranald', { sinPoints: peche }));
+    test('crochetage', 9);
+    for (let i = 0; i < 20 && !attendue(); i++) avanceEtapeCascade(g, (e) => (e.kind === 'testDeclenche' ? 1 : undefined), () => 'oui');
+  };
+  it('1 Péché, dé 01 : l’absolution l’ôte, la Colère se tire quand même, à +10', () => {
+    absoudre(1);
+    expect(h().sinPoints).toBe(0);
+    expect(attendue()?.table).toMatchObject({ mod: 10 });
+  });
+
+  it('au Test qui ajoute du Péché, le total d’avant : un dé que lui seul excède ne tire rien', () => {
+    horsCombat(pretre('sigmar', { sinPoints: 2 }));
+    jouerLIssueDuTest(g, h(), { reussi: true, sl: 1, de: 42, jet: { porteur: 'h', teste: { skill: { id: 'priere' } } }, peche: 1, rng: makeRNG(1), set: banc.setState });
+    expect(attendue()).toBeUndefined();
+  });
+
+  it('à l’égalité d’un Test de Prière opposé, elle se joue, et rien de ce qu’appelle un Test raté (LDB 40 l.36)', () => {
+    const auRate = { trigger: 'onOwnTestFailed', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'sinMod', amount: 1 }] } } };
+    horsCombat(pretre('sigmar', { sinPoints: 2, activeEffects: [{ label: 'Témoin', bonus: 0, duration: { scale: 'permanent' }, effects: [auRate], source: { kind: 'sort', id: 'temoin' } }] as never }));
+    banc.setState({ pendingCascade: cascadeDeTest([{
+      id: 'egalite', kind: 'egalite-de-test', label: 'Prière', actorId: 'h', teste: { skill: { id: 'priere' } }, base: 50, target: 50,
+      result: { roll: 42, target: 50, success: false, sl: 0, statuQuo: true },
+    } as never]) });
+    g().jetValider('cascade');
+    expect(attendue()).toBeDefined();
+    expect(h().sinPoints).toBe(2);
+  });
+});
+
+describe('les châtiments dus coexistent (LDB 40 l.78, l.85)', () => {
+  const chatiments = (...totaux: number[]) => { horsCombat(pretre('ranald')); for (const t of totaux) subir(t - 70, 7); };
+  const matin = () => { g().avancerLHorloge(MINUTES_PER_DAY); return h().conditions.find((c) => c.id === 'hemorragique')?.value; };
+  it.each([[[98, 133]], [[133, 98]]])('Faites pénitence et Souffrez comme je souffre, dans l’ordre %j', (totaux) => {
+    chatiments(...totaux);
+    expect(matin()).toBe(8);
+    purgerLesEtats(h(), () => true, CAT);
+    g().avancerLHorloge(SUIVANTE - SEMAINE);
+    expect(h().sinPoints).toBeGreaterThanOrEqual(1);
+    test('crochetage', 9);
+    expect(effetsAPenitence(h()), 'une Pénitence les fait avancer tous').toEqual([]);
+  });
+
+  it('deux fois la même rangée : deux fois son châtiment', () => {
+    chatiments(133, 133);
+    expect([effetsAPenitence(h()).length, matin()]).toEqual([2, 16]);
+  });
+});
+
+describe('l’échéance « Pénitences » (LDB 40 l.85-86)', () => {
+  const dues = () => effetsAPenitence(h()).map((e) => e.duration);
+  it('survit à la sauvegarde et au temps', () => {
+    horsCombat(pretre('ranald'));
+    subir(66, 7);
+    const avant = dues();
+    expect(avant.length).toBeGreaterThan(1);
+    chargerSurLeBanc(banc, sauverLeBanc(banc));
+    expect(dues()).toEqual(avant);
+    g().avancerLHorloge(30 * MINUTES_PER_DAY);
+    expect([dues(), talents()]).toEqual([avant, []]);
+  });
+
+  it('survit au repos', () => {
+    horsCombat(pretre('ranald'));
+    subir(66, 7);
+    const avant = dues();
+    restRecovery(h(), makeRNG(1), [true], undefined, CAT);
+    expect(dues()).toEqual(avant);
+  });
+
+  it('aucune dissipation ne la lève : elle n’est pas un Sort', () => {
+    horsCombat(pretre('ranald'));
+    subir(66, 7);
+    expect(dispellableSpellsOn([h()])).toEqual([]);
+  });
+
+  it('le mort la garde : rappelé, il la doit encore', () => {
+    horsCombat(pretre('ranald', { fate: 0 }));
+    subir(66, 7);
+    const avant = dues();
+    applyOps(h(), [{ op: 'kill' }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), now: g().gameTime, catalogue: CAT });
+    expect([h().dead, dues()]).toEqual([true, avant]);
+  });
+});
+
+describe('la cadence des actes de foi est en donnée (LDB 40 l.29, l.100)', () => {
+  it('la règle `actes-de-foi` la dit, et l’acte la lit', () => {
+    const cadence = entreeDe('regles', 'actes-de-foi', CAT)!.actesDeFoi!;
+    expect(cadence).toEqual({ commandement: { jours: 1 }, penitence: { semaines: 1 } });
+    const livre = livreDe(CAT);
+    const autre = catalogueDeTest({ ...livre, 'regles.json': livre['regles.json']!.map((r) => (r.id === 'actes-de-foi' ? { ...r, actesDeFoi: { commandement: { semaines: 2 }, penitence: { jours: 3 } } } : r)) as never });
+    expect([commandementsDe('sigmar', autre)[0].uneFoisPar, penitencesDe('sigmar', autre)[0].uneFoisPar]).toEqual([{ semaines: 2 }, { jours: 3 }]);
   });
 });

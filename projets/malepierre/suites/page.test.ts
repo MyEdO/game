@@ -309,9 +309,9 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
       expect(o.partie.entrer({ scene: sceneDuPaquet('bourg') }).issue).toBe('appliquee');
       const h = o.partie.etat().party[1]!;
       mort = h.id;
-      const coups = Array.from({ length: (h.fate ?? 0) + 1 }, () => ({ op: 'kill' as const }));
-      o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'heros', heroId: h.id, ops: coups }]) });
-      expect(o.partie.etat().party.find((x) => x.id === mort)?.dead, 'le membre mort, son Destin brûlé').toBe(true);
+      o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'heros', heroId: h.id, ops: [{ op: 'kill' }] }]) });
+      o.partie.envoyer({ type: 'fenetreChoisir', args: ['destin', 'issue', 'accepter'] });
+      expect(o.partie.etat().party.find((x) => x.id === mort)?.dead, 'le membre mort, son Destin gardé').toBe(true);
     });
     const p = page(stockage);
     const avant = p.gardee();

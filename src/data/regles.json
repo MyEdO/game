@@ -11222,6 +11222,39 @@
     "maison": "Le livre laisse au MJ le nombre de Points rendus et l’acte reconnu (LDB 17 l.81) : un acte rend 1 Point, une fois par semaine, comme dans l’exemple du livre (LDB 17 l.83)."
   },
   {
+    "id": "actes-de-foi",
+    "type": "regles",
+    "label": "Actes de foi",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "40",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "penitence",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "d8b355661535a797"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 220,
+      "note": "LDB 40 l.100, l.29"
+    },
+    "actesDeFoi": {
+      "commandement": {
+        "jours": 1
+      },
+      "penitence": {
+        "semaines": 1
+      }
+    },
+    "maison": "Le livre laisse au MJ la cadence des actes d’un culte (LDB 40 l.29, l.100). Valeurs maison (MyEdO/game#7680), révisables : un même commandement enfreint ne pèse qu’une fois par jour ; les actes de pénitence d’un culte ne valent, tous ensemble, qu’une Pénitence par semaine ; et une Pénitence fait avancer tous les châtiments dus à la fois (LDB 40 l.85-86)."
+  },
+  {
     "id": "legitime-defense",
     "type": "regles",
     "label": "Légitime défense",

@@ -1,0 +1,16 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://composants/bouton.tscn" id="1_bouton"]
+[ext_resource type="Script" path="res://scripts/liaison.gd" id="2_liaison"]
+
+[node name="ValeurDeChoix" instance=ExtResource("1_bouton")]
+
+[node name="Detail" type="Label" parent="."]
+custom_minimum_size = Vector2(200, 0)
+theme_type_variation = &"Description"
+autowrap_mode = 3
+
+[node name="detail" type="Node" parent="Detail"]
+script = ExtResource("2_liaison")
+champ = "detail"
+cacher_si_nul = true

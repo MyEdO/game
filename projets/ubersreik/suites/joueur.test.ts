@@ -81,6 +81,7 @@ describe('Le groupe anéanti hors combat, à la partie joueur', () => {
     // Hors de l'écran du lieu, qui tient la main.
     ouverte!.partie.envoyer({ type: 'fenetreFermer', args: ['ecranDuLieu'] });
     ouverte!.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'kill' }] }]) });
+    while (ouverte!.partie.etat().pendingFateSave) ouverte!.partie.envoyer({ type: 'fenetreChoisir', args: ['destin', 'issue', 'accepter'] });
     ouverte!.partie.envoyer({ type: 'ouvrirLeLieu', args: [] });
     $('[data-tour]:enabled')!.click();
     expect(ouverte!.partie.etat().partyWiped, 'témoin : le groupe anéanti').toBe(true);

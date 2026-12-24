@@ -47,6 +47,7 @@ import { scanFlowTestEngineRoll, siteLabel } from '../../scripts/guards/lib/flow
 import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
 import { jeuDesCritiquesFluviales, jeuDesCritiquesMaritimes, type ShipCritSet, type ShipCritKey } from '../data/schemas/catalogue/shipCriticals';
 import { resolveCritique } from '../engine/critical';
+import { miscastRowSource } from '../engine/miscast';
 import { lireCritiqueDeNavire } from '../engine/shipCritical';
 import { makeRNG } from '../engine/dice';
 import { applyOps } from '../engine/ops';
@@ -90,6 +91,10 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
   // `orientation` d'un profil de voyage (EDOC 08 l.27) : même raison — le foyer est le PROFIL, que l'enjeu authoré nomme ;
   // `etapeOrientation` (`travelPostes.ts`) le passe tel quel à `runFlow`.
   'profils-de-voyage.json': () => profilsDeVoyage.flatMap((p) => noeudsTestDe(p.orientation).map((n) => ({ entryId: p.id, stake: n.test.stake }))),
+  // `rachat` d'une rangée d'Incantation Imparfaite ou de Colère des dieux : le foyer est la RANGÉE, source de l'effet porté
+  // (`miscastRowSource`), dont `jouerLeRachat` dérive l'enjeu. LDB 40 l.59, l.72
+  'miscast.json': () => (catalogueNaval['miscast.json'] ?? []).flatMap((doc) => doc.entries).flatMap((r) => (r.ops ?? []).flatMap((o) => (o.op === 'rachat' ? noeudsTestDe(o.flow) : []))
+    .map((n) => ({ entryId: r.id, stake: withDerivedStake(n.test, miscastRowSource(r.id)).stake }))),
   // `flow` d'une entrée d'offre d'Activité (#5477) : le producteur `flowDeLActivite` enjeue chacun de ses Tests à
   // l'Activité, dont la fiche est le foyer, sauf foyer qu'elle nomme (`rule`, la table de l'Augure) ; `pratiquer` le
   // passe tel quel à `conclureLaPrise`.

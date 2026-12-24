@@ -101,7 +101,7 @@ describe('s’en prendre à un sans-défense (LDB 29 l.41 ; LDB 40 l.29)', () =>
     frapper();
     expect(porte()).toMatchObject({ kind: 'infraction', actorId: 'h', defaultChoice: 'renoncer', stakeRule: { category: 'gods', id: 'ranald' } });
     expect(porte()!.options!.map((o) => o.key)).toEqual(['renoncer', 'persister']);
-    expect(porte()!.options![1].detail).toBe('Trahit Ranald (Frapper une victime sans défense) : 3 Points de Péché à l’acte accompli.');
+    expect(porte()!.options![1].detail).toBe('Infraction (Ranald) : Frapper une victime sans défense. 3 Points de Péché à l’acte accompli.');
   });
 
   it('il renonce : ni attaque, ni Péché, ni Action', () => {
@@ -140,6 +140,13 @@ it('sous la mise à mort d’office d’un Inconscient (LDB 16 l.113), le Péch�
   resoudre();
   expect([vif('e').dead, vif().sinPoints]).toEqual([true, 3]);
   retablirLaPartie('combat-cible-inconsciente');
+});
+
+it('le clic d’attaque sur un allié que rien ne pousse à frapper dit pourquoi il ne fait rien', () => {
+  bataille(pretre('taal'), combattant({ id: 'e', pos: { x: 3, y: 2 } }));
+  frapper();
+  expect(g().refus?.raison).toEqual({ motif: 'cibleDeSonCamp', qui: 'e' });
+  expect([g().pendingAttack, porte(), g().battle!.acted]).toEqual([null, undefined, false]);
 });
 
 describe('s’en prendre à qui ne se défend pas', () => {

@@ -163,7 +163,7 @@ export type EnemyAction =
   | { kind: 'deplacement'; to: Pt; thenTargetId: string; fuite?: true } // approche ; attaque après si adjacent ; `fuite` : fuite forcée (`fleeMove`)
   | { kind: 'franchir'; vers: Pt; geste: Franchissement['geste']; thenTargetId: string } // geste d'arête du joueur (`franchirLArete`) qui rapproche la route ; l'IA re-décide ensuite
   | { kind: 'ouvrirLaPorte'; porte: IdDePorte; thenTargetId: string } // la porte fermée au contact (`actionnerLaPorte`) qui ouvre la route ; l'IA re-décide ensuite
-  | { kind: 'liberation'; state: 'empetre' | 'en-flammes' } // se libérer / se rouler au sol (LDB 16 l.66/84)
+  | { kind: 'liberation'; state: string } // se libérer, se rouler au sol (LDB 16 l.66, l.84), ou jouer un rachat porté
   | { kind: 'depenseDeRessource'; resource: 'determination'; via: 'retirerEtat'; id: string } // dépense PROACTIVE de Détermination pour retirer un État verrouillant (Brisé) et se ressaisir (LDB 17 l.57-61)
   | { kind: 'empoignade'; targetId: string; resolution: 'briser' | 'test' } // Empoigné à son tour (LDB 14 l.161) : son Action EST le Test opposé de Force, OU « Briser » (Avantage supérieur) pour regagner sa liberté d'action puis re-décider
   | { kind: 'servirLePoste'; hullId: string; posteUid: string } // « Servir cette pièce » (MDG 12) : devenir chef d'un poste de siège NON servi adjacent (l'arme de siège est octroyée) — Action gratuite, LDB 13 l.106
@@ -203,6 +203,9 @@ export interface EnemyTurnInput {
   /** L'Action de ce tour est prise ou hors d'atteinte (`refusActionDepensee`, `refusHorsDEtatDAgir`) : seuls les gestes
    *  qui ne la coûtent pas restent candidats (`SANS_L_ACTION`). LDB 13 l.14 ; LDB 16 l.125. ABSENT = libre. */
   sansAction?: boolean;
+  /** Le rachat que l'acteur porte et peut jouer (`refusDeRachat`), par sa source ; posé par l'appelant, ABSENT = aucun.
+   *  LDB 40 l.59, l.71 */
+  rachatOuvert?: string;
   /** La cible que la Frénésie impose au joueur (`frenzyTarget`, LDB 21 l.33), posée par l'appelant ; `null` ou ABSENT :
    *  aucune contrainte. */
   cibleDeFrenesie?: Combatant | null;
@@ -710,10 +713,10 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   // Un ennemi sans AUCUN moyen d'agir (aucun sort jouable NI arme) passe la main : un sort (offensif OU
   // soutien) compte comme une capacité d'action → un lanceur de pur soutien DOIT pouvoir agir. Servir une
   // pièce de siège adjacente (`servablePostes`) compte AUSSI comme un moyen d'agir (un servant désarmé prend
-  // sa pièce) → on ne passe pas la main s'il y en a une à portée.
+  // sa pièce), comme se remettre d'un effet porté (`rachatOuvert`) → on ne passe pas la main s'il y en a une à portée.
   const hasAnyMagic = spells.some((sp) => !sp.active);
   const canServePoste = (input.servablePostes?.length ?? 0) > 0;
-  if (!hasAnyMagic && enemy.weapons.length === 0 && !canServePoste) return forced({ kind: 'fin' });
+  if (!hasAnyMagic && enemy.weapons.length === 0 && !canServePoste && input.rachatOuvert === undefined) return forced({ kind: 'fin' });
 
   // Adversaires au Combat rapproché (au contact). Avec une arme de mêlée, on les frappe plutôt que
   // de tirer : une arme à distance sans Atout Pistolet ne tire pas en mêlée (LDB Armes l.297-298).
@@ -1409,7 +1412,9 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   if (chosen) return { action: chosen.action, utilite: chosen.utility };
 
   // Aucun candidat jouable : un Empêtré (Mouvement nul, LDB 16 l.64) se libère par son Action, s'il l'a encore,
-  // plutôt que perdre son tour (Test opposé de Force contre la source, l.66). Sinon, passe la main.
+  // plutôt que perdre son tour (Test opposé de Force contre la source, l.66), puis se remet de l'effet qu'il porte. Sinon,
+  // passe la main.
   if (hasCondition(enemy, 'empetre', cat) && !priereImposee && !input.sansAction) return { action: { kind: 'liberation', state: 'empetre' }, utilite: 0 };
+  if (input.rachatOuvert !== undefined && !priereImposee && !input.sansAction) return { action: { kind: 'liberation', state: input.rachatOuvert }, utilite: 0 };
   return { action: { kind: 'fin' }, utilite: 0 };
 }

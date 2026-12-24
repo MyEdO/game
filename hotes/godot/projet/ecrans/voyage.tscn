@@ -191,6 +191,7 @@ masque = NodePath("..")
 [node name="Zone" type="Node" parent="Cadre/Marges/Scene/Haut/Droite/Fond/Recit/Reglages" node_paths=PackedStringArray("masque")]
 script = ExtResource("1_zone")
 source = "fenetre.reglages"
+formes = PackedStringArray("choix:choixDetaille")
 masque = NodePath("..")
 
 [node name="Gestes" type="HBoxContainer" parent="Cadre/Marges/Scene/Haut/Droite/Fond/Recit"]

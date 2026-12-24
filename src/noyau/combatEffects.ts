@@ -94,7 +94,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { estOpAChoix, resoudreLeChoixDOp, type OpAChoix } from '../engine/opAChoix';
 import { corruptionTarget, crochetsDeCorruption } from './corruptionFlow';
 import { verdictApprentissage } from '../engine/grimoire';
-import { isMagicMissile } from '../engine/magic';
+import { culteDe, isMagicMissile } from '../engine/magic';
 import { degatsDeChute, fallFromTest } from '../engine/movement';
 import { chuteToujoursDeliberee } from '../engine/combatFeatures/dispatch';
 import { bonus, bonusDe, effectiveChar } from '../engine/characteristics';
@@ -977,6 +977,7 @@ export const apresLesOpsDuMonde = <C extends Combatant | undefined>(get: Get, c:
 function inviteDuChoixDOp(o: OpAChoix, cat: Catalogue): Pick<Parameters<typeof choiceStep>[0], 'label' | 'icon'> {
   if (o.op === 'grantTrait') return { label: t('step.choixDOp.trait', { trait: refLabel('traits', o.trait, undefined, cat) }), icon: 'magie/puissance' };
   if (o.op === 'augmentWeapon') return { label: t('step.choixDOp.arme'), icon: 'objet/arme' };
+  if (o.op === 'grantPsychTrait') return { label: t('step.choixDOp.psychologie'), icon: 'interface/reflexion' };
   return { label: t(o.auChoix === 'atout' ? 'step.choixDOp.atout' : 'step.choixDOp.defaut'), icon: 'objet/divers' };
 }
 
@@ -986,8 +987,9 @@ export const crochetDeLOccupant = (get: Get, set: SetFn): Required<Pick<OpsCtx, 
   onOccupant: (op, cible, { source, now }) => (source?.kind === 'qualite' ? tablesPosees().jouerLOccupant(get, set, cible, op, source.id, now ?? get().gameTime) : []),
 });
 
-/** EDOC 13 l.245, l.276 ; LDB 85 l.207 ; ADE II 04 l.109, l.113, l.249 */
-function crochetDuChoixDOp(get: Get, set: SetFn): NonNullable<OpsCtx['onChoixDOp']> {
+/** Le crochet d'`applyOps` qui ouvre à l'humain qui tient la cible le choix qu'une op lui laisse (`OpsCtx.onChoixDOp`).
+ *  EDOC 13 l.245, l.276 ; LDB 85 l.207 ; ADE II 04 l.109, l.113, l.249 ; LDB 40 l.83 */
+export function crochetDuChoixDOp(get: Get, set: SetFn): NonNullable<OpsCtx['onChoixDOp']> {
   return (cible, op, options, ctx) => {
     if (!tenuParUnHumain(get(), cible.id)) return false;
     pushStep(set, (index) => choiceStep({
@@ -1777,6 +1779,8 @@ function preparerLeTestDeScene(
     return { test, difficulty: (acteur: Combatant) => decisionDe(acteur, test).difficulty };
   });
   const { regarde } = spec;
+  const interlocuteur = isSocialTest(spec, cat) ? entiteInterlocutrice(s) : undefined;
+  const pnj = interlocuteur && ficheDuPnjDeScene(s, interlocuteur.id);
   const jeu = candidatsDuTest({
     membres,
     ...(imposed ? { impose: imposed } : {}),
@@ -1790,7 +1794,7 @@ function preparerLeTestDeScene(
     difficulty: (acteur) => decisionDe(acteur).difficulty,
     sources: (acteur: Combatant) => [...(regarde ? sourcesDuRegard(s, regarde, acteur, cat) : []), ...sociauxPsy(acteur).sources, ...duStatut(acteur).sources],
     surLeDR: (acteur: Combatant) => [...sociauxPsy(acteur).modsDR, ...duStatut(acteur).modsDR, ...surLeDRDuJeteur(spec).surLeDR ?? []],
-    sense: spec.sense, modificateurs: spec.modificateurs, contexte: spec.contexte, menace: spec.menace, vsGroups: spec.vsGroups, vsStatus: spec.vsStatus, monde: cc.monde, pont: activeSeaPrecipitation(() => s), // MDG 13 l.185
+    sense: spec.sense, modificateurs: spec.modificateurs, contexte: spec.contexte, menace: spec.menace, vsGroups: spec.vsGroups, ...(pnj ? { vsCulte: culteDe(pnj, cat) } : {}), vsStatus: spec.vsStatus, monde: cc.monde, pont: activeSeaPrecipitation(() => s), // MDG 13 l.185
     whenHolds: conditionsTenues(s),
   }, cat);
   if (!jeu) return undefined;
@@ -2046,7 +2050,7 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
 
 /** Ce que fait une branche de choix, en prose joueur : la conséquence chiffrée (valeurs liées déjà tirées) se
  *  lit avant de trancher. MDG 15 l.246 */
-const detailDeBranche = (f: Flow | undefined, cat: Catalogue): { detail?: string } => {
+export const detailDeBranche = (f: Flow | undefined, cat: Catalogue): { detail?: string } => {
   const detail = f ? humanizeFlowSentence(f, [], cat) : '';
   return detail ? { detail } : {};
 };

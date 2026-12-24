@@ -50,7 +50,7 @@ import { effectiveSkillCharKey, testValue } from '../engine/skills';
 import { effectiveTalents } from '../engine/talentEffects';
 import { activeLoadout, formeResolue, isWearable, itemLabel, unitesDeLObjet, type SourceDeForme } from '../engine/items';
 import { commandementsDe, culteDe, gardesDesCommandements, penitencesDe } from '../engine/magic';
-import { acteDejaPaye } from '../engine/actesReconnus';
+import { acteRouvertLe } from '../engine/actesReconnus';
 import { effetsAPenitence } from '../engine/conditions';
 import { itemCapability } from '../engine/capabilities';
 import { groupeDeLArme } from '../data/schemas/catalogue/objets';
@@ -187,7 +187,7 @@ export interface FicheDuPorteur {
    *  qu'il en reste ; `null` sans dieu. LDB 40 l.25-31, l.78-88, l.100 */
   foi: {
     culte: Renvoyable; peche: number; commandements: { id: string; libelle: string; peche: number }[];
-    penitences: { id: string; libelle: string }[]; penitenceFaite: boolean; dues: { leve: string; reste: number }[];
+    penitences: { id: string; libelle: string }[]; penitenceRouverteLe: number | null; dues: { leve: string; reste: number }[];
   } | null;
   possessions: PossessionDeLaFiche[];
   /** Ses mentions (`Combatant.mentions`), par nature. */
@@ -220,13 +220,13 @@ const leveParLaPenitence = (e: ActiveEffect, cat: Catalogue): string =>
     : e.objetsRetenus ? e.objetsRetenus.map((i) => i.label).join(', ') : e.label;
 
 /** La foi de `c` (`FicheDuPorteur.foi`) à la minute `now`. */
-function foiDe(c: Combatant, now: number, cat: Catalogue): FicheDuPorteur['foi'] {
+export function foiDe(c: Combatant, now: number, cat: Catalogue): FicheDuPorteur['foi'] {
   const dieu = culteDe(c, cat);
   const penitences = penitencesDe(dieu, cat);
   return dieu === undefined ? null : {
     culte: renvoyable('gods', dieu, refLabel('gods', { id: dieu }, undefined, cat), cat), peche: c.sinPoints ?? 0,
     commandements: commandementsDe(dieu, cat).map((k) => ({ id: k.id, libelle: k.label, peche: k.peche })),
-    penitences: penitences.map((p) => ({ id: p.id, libelle: p.label })), penitenceFaite: penitences.some((p) => acteDejaPaye(c, p, now, cat)),
+    penitences: penitences.map((p) => ({ id: p.id, libelle: p.label })), penitenceRouverteLe: penitences.length ? acteRouvertLe(c, penitences[0], now, cat) : null,
     dues: effetsAPenitence(c).map((e) => ({ leve: leveParLaPenitence(e, cat), reste: e.duration.scale === 'penitences' ? e.duration.left : 0 })),
   };
 }
@@ -366,7 +366,7 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
     gardes: gardesDesCommandements(c).map(({ dieu, flow, effet }) => {
       const nom = refLabel('gods', { id: dieu }, undefined, cat);
       const ref = effectRef(effet);
-      return { ...renvoyable(ref?.category ?? 'spells', ref?.id, effet.label, cat), dieu: nom, detail: enTete(gardeDite(flow, t('codex.op.gardeDesCommandements.de', { dieu: nom }), cat)) };
+      return { ...renvoyable(ref?.category ?? 'spells', ref?.id, effet.label, cat), dieu: nom, detail: enTete(gardeDite(flow, nom, cat)) };
     }),
     espece: espece ? renvoyable('especes', espece.id, espece.label, cat) : null,
     jauges: jaugesTenues(c, cat).filter((j) => j.onlyGroups || c.jauges?.[j.id]).map((j) => {

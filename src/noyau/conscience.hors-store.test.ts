@@ -174,7 +174,7 @@ describe('le héros béni', () => {
 
   it('sa fiche nomme le dieu, le Test et ce que l’échec coûte', () => {
     bataille(heros(), brigand(), 'sigmar');
-    expect(ficheDuCombattant(vif('h'), () => undefined, CAT)!.gardes).toEqual([expect.objectContaining({ libelle: 'Bénédiction de Conscience', dieu: 'Sigmar', detail: 'Avant tout geste qui trahit un commandement de Sigmar, Test de Force Mentale Accessible (+20) ; raté, il perd son Action et le geste n’a pas lieu' })]);
+    expect(ficheDuCombattant(vif('h'), () => undefined, CAT)!.gardes).toEqual([expect.objectContaining({ libelle: 'Bénédiction de Conscience', dieu: 'Sigmar', detail: 'Avant tout geste qui enfreint un commandement (Sigmar), Test de Force Mentale Accessible (+20) ; raté, il perd son Action et le geste n’a pas lieu' })]);
   });
 });
 
@@ -216,7 +216,7 @@ it('au cœur 5e, un Test de Calme ; raté, le geste n’a pas lieu et l’Action
   bataille(heros(), brigand({ groups: ['nain'] } as never), 'sigmar');
   frapper('e');
   expect(etapes('protection')).toEqual([expect.objectContaining({ difficulty: 'accessible' })]);
-  expect(ficheDuCombattant(vif('h'), () => undefined, catalogueDuJeu5e())!.gardes[0].detail).toBe('Avant tout geste qui trahit un commandement de Sigmar, Test de Calme Accessible (+2 DR) ; raté, le geste n’a pas lieu');
+  expect(ficheDuCombattant(vif('h'), () => undefined, catalogueDuJeu5e())!.gardes[0].detail).toBe('Avant tout geste qui enfreint un commandement (Sigmar), Test de Calme Accessible (+2 DR) ; raté, le geste n’a pas lieu');
   tester(99);
   expect([g().pendingAttack, g().battle!.acted, vif('h').loseNextAction]).toEqual([null, false, undefined]);
 });

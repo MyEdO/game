@@ -2569,6 +2569,51 @@
               "id": "a-terre"
             },
             "value": 1
+          },
+          {
+            "op": "etatRetenu",
+            "etat": {
+              "id": "a-terre"
+            }
+          },
+          {
+            "op": "rachat",
+            "sansEcheance": true,
+            "flow": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "priere"
+                },
+                "difficulty": "accessible",
+                "label": "Prouver sa dévotion"
+              },
+              "reussite": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "ops": [
+                    {
+                      "op": "leverLEffetDurable",
+                      "origine": {
+                        "id": "self"
+                      }
+                    },
+                    {
+                      "op": "removeCondition",
+                      "id": {
+                        "id": "a-terre"
+                      },
+                      "all": true
+                    }
+                  ]
+                }
+              },
+              "echec": {
+                "kind": "sequence",
+                "etapes": []
+              }
+            }
           }
         ],
         "source": {
@@ -2911,6 +2956,85 @@
                 }
               ]
             }
+          },
+          {
+            "op": "etatRetenu",
+            "etat": {
+              "id": "aveugle"
+            }
+          },
+          {
+            "op": "rachat",
+            "sansEcheance": true,
+            "flow": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "priere"
+                },
+                "difficulty": "intermediaire",
+                "label": "Recouvrer la vue"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "ops": [
+                        {
+                          "op": "removeCondition",
+                          "id": {
+                            "id": "aveugle"
+                          },
+                          "value": 1,
+                          "valuePerSL": {
+                            "every": 1,
+                            "amount": 1
+                          },
+                          "verrouCompris": true
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "compare",
+                      "subject": {
+                        "who": "target",
+                        "condition": "aveugle"
+                      },
+                      "op": "<=",
+                      "value": 0
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "ops": [
+                          {
+                            "op": "leverLEffetDurable",
+                            "origine": {
+                              "id": "self"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "sinon": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                ]
+              },
+              "echec": {
+                "kind": "sequence",
+                "etapes": []
+              }
+            }
           }
         ],
         "source": {
@@ -3068,6 +3192,14 @@
         "min": 88,
         "max": 88,
         "label": "Interférences démoniaques",
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "demons-inferieurs"
+            }
+          }
+        ],
         "source": {
           "book": "livre-de-base",
           "page": 218,
@@ -3261,6 +3393,62 @@
         "min": 121,
         "max": 125,
         "label": "Contemplez votre cruauté",
+        "ops": [
+          {
+            "op": "grantPsychTrait",
+            "auChoix": [
+              {
+                "psychType": {
+                  "id": "phobie"
+                },
+                "cible": {
+                  "id": "figures-symboles-religieux"
+                }
+              },
+              {
+                "psychType": {
+                  "id": "phobie"
+                },
+                "cible": {
+                  "id": "mort-vivant"
+                }
+              },
+              {
+                "psychType": {
+                  "id": "phobie"
+                },
+                "cible": {
+                  "id": "demon"
+                }
+              },
+              {
+                "psychType": {
+                  "id": "haine"
+                },
+                "cible": {
+                  "id": "heretiques"
+                }
+              },
+              {
+                "psychType": {
+                  "id": "animosite"
+                },
+                "cible": {
+                  "id": "lanceurs-de-sorts"
+                }
+              },
+              {
+                "psychType": {
+                  "id": "prejuge"
+                },
+                "cible": {
+                  "id": "ceux-qui-ne-partagent-pas-sa-foi"
+                }
+              }
+            ]
+          }
+        ],
+        "maison": "Le livre renvoie à une discussion avec le MJ (LDB 40 l.83) : le joueur choisit parmi six Traits Psychologiques nés de la foi du prêtre ; l’IA tire le sien au dé.",
         "source": {
           "book": "livre-de-base",
           "page": 218,
@@ -3386,6 +3574,31 @@
         "min": 141,
         "max": 145,
         "label": "Prouvez votre valeur",
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "serviteur-divin"
+            },
+            "count": 1,
+            "aDistance": {
+              "dice": {
+                "n": 1,
+                "sides": 100
+              }
+            },
+            "allyOfCaster": false,
+            "envers": {
+              "id": "haine"
+            },
+            "addTraits": [
+              {
+                "id": "magique"
+              }
+            ]
+          }
+        ],
+        "maison": "Le livre laisse la conduite du Serviteur à la nature du dieu offensé (LDB 40 l.87) : il attaque le prêtre, sous l’apparence que son dieu lui donne, Magique, et apparaît au plus loin au bord de la scène.",
         "source": {
           "book": "livre-de-base",
           "page": 218,
@@ -3438,6 +3651,39 @@
         "min": 151,
         "max": null,
         "label": "Appelé à rendre des comptes",
+        "ops": [
+          {
+            "op": "suppressTalents",
+            "talents": [
+              {
+                "id": "beni"
+              },
+              {
+                "id": "invocation"
+              }
+            ],
+            "sansEcheance": true
+          },
+          {
+            "op": "augmentationsPerdues",
+            "skill": {
+              "id": "priere"
+            }
+          },
+          {
+            "op": "effetDurable",
+            "effet": "chasse-par-son-dieu",
+            "passive": [
+              {
+                "op": "difficulteEnversLesFideles",
+                "difficulty": "tresDifficile"
+              }
+            ]
+          },
+          {
+            "op": "kill"
+          }
+        ],
         "source": {
           "book": "livre-de-base",
           "page": 218,

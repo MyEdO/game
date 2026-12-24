@@ -344,6 +344,7 @@ describe('#5693 — « Meurs un autre jour » sort du danger : LDB 17 l.31 ; LDB
       const E = s().battle!.combatants.find((c) => c.kind === 'ennemi')!;
       W.fate = 3;
       applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', casterId: E.id, sort: { id: sort.id }, targetId: W.id, mode: 'forcerLaReussite' }]);
+      s().fenetreChoisir('destin', 'issue', 'survivre');
       const apres = s().battle!.combatants.find((c) => c.id === W.id)!;
       expect(apres.dead).toBeFalsy();
       expect(apres).toMatchObject({ fate: 2, outOfRencontre: true, exitReason: 'destin' });

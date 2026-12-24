@@ -6,7 +6,7 @@
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { buildActorView } from './actorView';
 import { augmentationsAchetees, contexteDeCarriere, seuilsDAchevement } from './advancement';
-import { echeancesFranchies } from './clock';
+import { echeancesFranchies, MINUTES_PER_DAY } from './clock';
 import { evalCondition, type ActeReconnu, type EffectTrigger } from './flowCore';
 import { viseLeTest } from './talentsPossedes';
 import type { JetDeTest } from './tests';
@@ -82,6 +82,16 @@ export const estUnGesteFerme = (cle: string): boolean => cle.startsWith(REFUS);
 /** La période `uneFoisPar` a-t-elle tourné depuis la minute `depuis` ? LDB 17 l.83 */
 export const periodeEcoulee = (depuis: number, now: number, uneFoisPar: ActeReconnu['uneFoisPar'], cat: Catalogue): boolean =>
   echeancesFranchies(depuis, now, uneFoisPar, depuis, cat).length > 0;
+
+/** La première minute après `now` où la période de l'acte de clé `cle` tourne pour `c`, `null` si l'acte n'a pas payé de la
+ *  période en cours (`acteDejaPaye`). LDB 17 l.83 ; LDB 40 l.100 */
+export function acteRouvertLe(c: Pick<Combatant, 'actesReconnus'>, acte: Pick<ActeReconnu, 'cle' | 'uneFoisPar'>, now: number, cat: Catalogue): number | null {
+  if (!acteDejaPaye(c, acte, now, cat)) return null;
+  for (let horizon = MINUTES_PER_DAY; ; horizon *= 2) {
+    const [echeance] = echeancesFranchies(now, now + horizon, acte.uneFoisPar, c.actesReconnus![acte.cle], cat);
+    if (echeance !== undefined) return echeance;
+  }
+}
 
 /** L'acte de clé `cle` a-t-il déjà payé `c` de la période en cours à la minute `now` ? LDB 17 l.83 ; LDB 40 l.100 */
 export function acteDejaPaye(c: Pick<Combatant, 'actesReconnus'>, { cle, uneFoisPar }: Pick<ActeReconnu, 'cle' | 'uneFoisPar'>, now: number, cat: Catalogue): boolean {

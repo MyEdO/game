@@ -90,7 +90,7 @@ export function retenuParLInfraction(get: Get, set: SetFn, c: Combatant, faits: 
   const step = choiceStep({
     id: idDansLaSequence(get, 'infraction'), kind: 'infraction', label: t('fenetre.infraction'), actorId: c.id,
     options: [
-      { key: 'renoncer', label: t('infraction.renoncer'), detail: t('infraction.renoncer.detail', { dieu }) },
+      { key: 'renoncer', label: t('infraction.renoncer'), detail: t('infraction.renoncer.detail') },
       { key: 'persister', label: t('infraction.persister'), detail: t('infraction.persister.detail', { dieu, commandements: commandements.map((k) => k.label).join(' ; '), n, s: pluriel(n) }) },
     ],
     // Le pilote de la cadence Auto prend le défaut d'un choix : sans défaut, il le laisse au joueur (`combatAuto`).

@@ -79,3 +79,10 @@ export const gainDActeReconnuSchema = structureDuDomaine(nommerChamps(z.strictOb
   determination: { label: 'Points de Détermination' },
   uneFoisPar: { label: 'Une fois par', hint: 'Le même acte ne paie qu’une fois dans la période' },
 }), { raison: 'ce que rend un acte de Motivation, chiffré par sa seule règle', ticket: 7318 });
+
+/** La période où un même commandement enfreint ne pèse qu'une fois, et celle où les pénitences d'un culte n'en valent
+ *  qu'une. LDB 40 l.29, l.100 */
+export const cadenceDesActesDeFoiSchema = structureDuDomaine(nommerChamps(z.strictObject({ commandement: periodeDHorlogeSchema, penitence: periodeDHorlogeSchema }), {
+  commandement: { label: 'Un commandement enfreint', hint: 'Le même commandement ne pèse qu’une fois dans la période' },
+  penitence: { label: 'Une pénitence', hint: 'Les actes de pénitence d’un culte n’en valent qu’une dans la période' },
+}), { raison: 'la cadence des actes d’un culte, dite par sa seule règle', ticket: 7680 });

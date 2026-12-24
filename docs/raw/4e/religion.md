@@ -295,10 +295,16 @@ Certaines entrées de la Colère des dieux exigent une Pénitence. Le MJ déterm
 - **Pénitence due** : l'acte l'achève d'office, sans Test (`LDB 40 l.100`). Il avance d'un cran toutes les rangées de Colère qui en attendent.
 - **Aucune Pénitence due, mais un Péché** : l'acte offre le Test d'absolution de l'Activité Pénitence (`ACE 12 l.15`), 1 Point de Péché, 2 dès +4 DR. Accepter prend la semaine, réussi ou non ; refuser ne coûte rien. `LDB 40 l.50`
 - L'Activité Pénitence réussie achève aussi une Pénitence due. `ACE 12 l.15`
+- Cadences, en donnée (règle `actes-de-foi`, maison) : un commandement enfreint pèse une fois par jour, les pénitences d'un culte valent une fois par semaine. `LDB 40 l.29`, `LDB 40 l.100`
 - Rangées levées par des Pénitences : 96–100 (un Point de Péché de plus par semaine due, maison), 111–115, 131–135, 136–140. `LDB 40 l.78-86`
-- Les fidèles du dieu, pour les −30 de 136–140 et de 146–150 : les Groupes que ce dieu est seul à accorder. `LDB 40 l.86`, `LDB 40 l.88`
+- Chaque châtiment dû coexiste avec les autres, la même rangée deux fois comprise. `LDB 40 l.78-86`
+- Rangées levées par un Test de Prière : 16–20 (Accessible), 66–70 (Intermédiaire). Le Test coûte l'Action en combat, se rejoue à volonté, et suit l'interdiction de prier. `LDB 40 l.59`, `LDB 40 l.71`
+- Rangée 88 : la sorte des démons inférieurs se tire au dé (table `demons-inferieurs`, maison). `LDB 40 l.76`
+- Rangée 121–125 : le joueur choisit son Trait Psychologique parmi six (maison) ; l'IA le tire. `LDB 40 l.83`
+- Rangée 151+ : les effets de 146–150, puis la mort, que seul un Point de Destin évite. `LDB 40 l.89`
+- Les fidèles du dieu, pour les −30 de 136–140 et de 146–150 : les Groupes que ce dieu est seul à accorder, et l'interlocuteur qui sert ce dieu ou l'un de ses aspects. `LDB 40 l.86`, `LDB 40 l.88`
 
-**Serviteurs divins** : séides surnaturels du dieu dans le royaume matériel, prenant l'apparence d'un animal préféré ou d'un dévot défunt. Construits avec les règles du bestiaire (ch. 12). `LDB 40 l.94-96`
+**Serviteurs divins** : séides surnaturels du dieu dans le royaume matériel, prenant l'apparence d'un animal préféré ou d'un dévot défunt. Construits avec les règles du bestiaire (ch. 12). `LDB 40 l.94-96` Chaque dieu a le sien au `serviteur` de `gods.json` (maison), Magique ; à la rangée 141–145 il attaque le prêtre. `LDB 40 l.87`
 
 ---
 
@@ -458,6 +464,4 @@ SEULE RÉSERVE (non bloquante, à laisser tel quel) : dans le « Voir aussi » d
 - Commandements de chaque culte — ch. 26-39 (un fichier par culte ou catalogue unique).
 
 **Écarts code identifiés** :
-- L'entrée 88 (démons inférieurs) est journalisée et laissée à l'arbitrage MJ (comportement documenté dans `miscast.ts` : le texte canonique est journalisé sans spawn automatique). Conforme au commentaire source.
-- L'entrée 121-125 (Trait Psychologique personnalisé) est journalisée MJ-only. Pas d'automation possible sans discussion table. Conforme.
-- Les entrées 141-145 (Serviteur divin), 146-150 (Je te chasse permanente), 151+ (convocation) sont journalisées MJ-only. Conforme.
+- Toutes les rangées de la Colère se jouent. Hors combat, 88 et 141-145 n'ont aucune rencontre où placer leurs créatures, et le journal le dit.

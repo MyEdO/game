@@ -1099,9 +1099,9 @@ export interface PendingMutationStep {
   cibles?: string[];
 }
 /** Contexte SÉRIALISABLE d'un tirage d'Incantation Imparfaite / Colère des dieux resté À POSER
- *  (#942 L6, LDB 46 / LDB 40) : la sévérité DÉCIDE la table (`miscastTableId`). AUCUN compteur n'y est
- *  recopié — le +10 par Point de Péché est déclaré en modificateur VIVANT sur la table
- *  (`CascadeTableDecl.modPerActor`, lu à l'instant du jet) et l'expiation de l.53 décrémente la valeur
+ *  (#942 L6, LDB 46 / LDB 40) : la sévérité DÉCIDE la table (`miscastTableId`). Le +10 par Point
+ *  de Péché est déclaré en modificateur VIVANT sur la table (`CascadeTableDecl.modPerActor`, lu à l'instant du jet), sauf
+ *  la Colère d'un Test dont l'issue a pu changer le Péché (`peche`), et l'expiation de l.53 décrémente la valeur
  *  VIVANTE au dénouement. */
 export interface PendingMiscastStep {
   casterId: string;
@@ -1119,6 +1119,8 @@ export interface PendingMiscastStep {
   /** La divinité de la Prière dont l'incantation a déclenché la Colère (`diviniteDeLaPriere`), lue par ses ops
    *  (`OpsCtx.divinite`). Absente : le culte du lanceur. LDB 40 l.64 ; #6733 */
   divinite?: string;
+  /** Les Points de Péché d'avant le Test de Prière qui appelle cette Colère ; absents : ceux du lanceur au tirage. LDB 40 l.46 */
+  peche?: number;
   /** L'écrit à achever où le Sort `sort` s'inscrivait : l'Imparfaite ignorée l'inscrit, subie elle le détruit. VDM 12 l.79 */
   inscription?: { uid: string; sort: { id: string } };
 }
@@ -1635,9 +1637,9 @@ export type Cloture =
   /** Action authorée `unique` JOUÉE sur un décor qui RESTE (drapeau `__action_<entId>_<actionId>`,
    *  `cleActionJouee`) : c'est l'ACTION qui s'épuise, pas le décor. */
   | { verbe: 'marquerActionJouee'; entityId: string; actionId: string }
-  /** L'issue d'un Test du héros (`jouerLIssueDuTest`) — elle APPLIQUE des ops, elle attend le dé. MSRC 16 l.152 ;
-   *  LDB 17 l.81 */
-  | { verbe: 'issueDuTest'; actorId: string; reussi: boolean; sl: number; de: number | null; jet: JetDeTest; tue?: boolean }
+  /** L'issue d'un Test du héros (`jouerLIssueDuTest`) — elle APPLIQUE des ops, elle attend le dé. `peche` et `statuQuo` :
+   *  `IssueDuTest`. MSRC 16 l.152 ; LDB 17 l.81 ; LDB 40 l.36 */
+  | { verbe: 'issueDuTest'; actorId: string; reussi: boolean; sl: number; de: number | null; jet: JetDeTest; tue?: boolean; peche?: number; statuQuo?: true }
   /** Effets PROGRAMMÉS dus au même pas d'horloge et pas encore joués (`fireScheduledEffects`). */
   | { verbe: 'effetsProgrammes'; restants: ScheduledEffect[] }
   /** Échéances d'effets `onHorloge` du même pas d'horloge pas encore jouées, puis la purge de ses `minutes`

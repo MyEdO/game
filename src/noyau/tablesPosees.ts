@@ -96,7 +96,7 @@ export type JoueurDeLOccupant = (get: Get, set: Set, porteur: Combatant, op: OpD
 
 /** Joue la Colère des dieux qu'appelle un Test de Prière de `c` : son dé naturel `de` (`null` : aucun dé), et sa Maladresse ; rend ses
  *  lignes de journal. LDB 40 l.36, l.46 */
-export type JoueurDeLaColere = (get: Get, set: Set, c: Combatant, test: { de: number | null; maladresse: boolean }) => EntreeDuJournal[];
+export type JoueurDeLaColere = (get: Get, set: Set, c: Combatant, test: { de: number | null; maladresse: boolean; peche?: number }) => EntreeDuJournal[];
 
 /** Un départage d'égalité déclaré, et la valeur qu'il compare pour un camp quand il en lit une : `departage` la
  *  compare, l'hôte la dit. */

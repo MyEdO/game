@@ -32,6 +32,7 @@
  *     DÉJÀ CHIFFRÉS par le flux propriétaire via `meta` NEUTRE (`aggregateFlatDR`/`aggregateCapTo`/
  *     `aggregateOpposeSl`, `CascadeStepMeta`) ; par défaut 0/absent.
  */
+import { difficulteEnversLesFideles } from '../engine/magic';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import type { IconId } from '../data/schemas/icons';
 import type { Get, Set } from './flowTypes';
@@ -645,6 +646,7 @@ export interface LigneDuGroupe {
   menace?: MenaceId;
   monde?: SujetContextualise['monde'];
   vsGroups?: SujetContextualise['vsGroups'];
+  vsCulte?: SujetContextualise['vsCulte'];
   vsStatus?: SujetContextualise['vsStatus'];
   surLaCible?: ModLine[];
   pont?: string;
@@ -692,12 +694,13 @@ export function candidatsDuTest(
   if (!resultat) return null;
   const monter = ({ actor, voie, valeur, chance, eligibles, support }: (typeof resultat.candidats)[number]): CandidatDuTest => {
     const declaree = voie.difficulty ?? ligne.difficulty;
-    const difficulty = typeof declaree === 'function' ? declaree(actor) : declaree;
+    // LDB 40 l.86, l.88
+    const difficulty = difficulteEnversLesFideles(actor, ligne, cat)?.difficulty ?? (typeof declaree === 'function' ? declaree(actor) : declaree);
     const sources = [...(ligne.sources?.(actor) ?? []), ...(voie.sources ?? [])];
     const surLeDR = ligne.surLeDR?.(actor) ?? [];
     const fondues = lignes(actor);
     const { test } = voie;
-    const sujet = { skill: test.skill, characteristic: test.characteristic, sense: ligne.sense, modificateurs: ligne.modificateurs, contexte: ligne.contexte, menace: ligne.menace, vsGroups: ligne.vsGroups, vsStatus: ligne.vsStatus, monde: ligne.monde };
+    const sujet = { skill: test.skill, characteristic: test.characteristic, sense: ligne.sense, modificateurs: ligne.modificateurs, contexte: ligne.contexte, menace: ligne.menace, vsGroups: ligne.vsGroups, vsCulte: ligne.vsCulte, vsStatus: ligne.vsStatus, monde: ligne.monde };
     const surLaCible = [...(ligne.surLaCible ?? []), ...(voie.surLaCible ?? [])];
     const teste = designeDuSujet(test);
     const auCran = (s: SupportDetail | undefined): LigneDuCran => {

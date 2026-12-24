@@ -1462,10 +1462,14 @@ export function startCascade(
   });
 }
 
-/** L'issue entière (`issueEntiere`) de chaque Test joué de l'étape ; un pourcentage pur (`'seuil'`) n'est pas un Test, un statu quo n'a pas d'issue. MSRC 16 l.152-158 ; LDB 17 l.81 */
-function issuesDeLEtape(step: CascadeStep): Cloture[] {
+/** L'issue entière (`issueEntiere`) de chaque Test joué de l'étape, sous le Péché d'avant sa conséquence ; un pourcentage pur
+ *  (`'seuil'`) n'est pas un Test. MSRC 16 l.152-158 ; LDB 17 l.81 ; LDB 40 l.36 */
+function issuesDeLEtape(get: Get, step: CascadeStep): Cloture[] {
   const issueDe = (actorId: string, result: CascadeStep['result'], jet: JetDeTest, tue: boolean): Cloture[] =>
-    (!result || (estJete(result) && result.statuQuo) ? [] : [{ verbe: 'issueDuTest', actorId, reussi: result.success, sl: result.sl, de: estJete(result) ? result.roll : null, jet, ...(tue ? { tue } : {}) }]);
+    (!result ? [] : [{
+      verbe: 'issueDuTest', actorId, reussi: result.success, sl: result.sl, de: estJete(result) ? result.roll : null, jet, peche: porteurParId(get(), actorId)?.sinPoints ?? 0,
+      ...(tue ? { tue } : {}), ...(estJete(result) && result.statuQuo ? { statuQuo: true as const } : {}),
+    }]);
   if (stepInteraction(step) === 'batch') return (step.participants ?? []).flatMap((p) => issueDe(p.id, issueEntiere(p), jetDeLaRangee(p), (step.meta?.issueTue ?? p.meta?.issueTue) === true));
   return step.target != null && step.evaluation !== 'seuil' && step.actorId ? issueDe(step.actorId, issueEntiere(step), jetDeLEtape(step), step.meta?.issueTue === true) : [];
 }
@@ -1555,6 +1559,7 @@ function commitStep(get: Get, set: Set, steps: CascadeStep[], i: number, pilote:
   let quittee: boolean;
   try {
     const differesAvant = comptePorteursDeSuite(get());
+    const issues = issuesDeLEtape(get, step);
     out = applierDe(step.kind)?.(get, set, step, hero, { steps, index: i });
     pilote.suiteDeLHote?.();
     // `applique` (#295 Lot 0, #4574) : rendu en LIGNES STRUCTURÉES (#349, `recapDe`) — seule voie de
@@ -1571,7 +1576,7 @@ function commitStep(get: Get, set: Set, steps: CascadeStep[], i: number, pilote:
     // ferait avant ce journal, et toute grandeur lue par différence après coup (les Blessures d'une
     // chute) serait faussée par ce que la suite a déjà changé. Un applier qui a poussé une étape qui attend
     // (`differeLaSuite`) la lui CONFIE (`cloturer`) : elle se joue à sa fermeture (#4011).
-    cloturer(get, set, differe, [...issuesDeLEtape(step), ...(out?.suite ?? step.meta?.apresSuite ?? [])]);
+    cloturer(get, set, differe, [...issues, ...(out?.suite ?? step.meta?.apresSuite ?? [])]);
   } finally {
     quittee = !fenetreInsertion;
     insereesParLApplier = fenetreInsertion?.inseres ?? [];

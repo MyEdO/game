@@ -14,7 +14,7 @@ import { nommerChamps } from '../grammaire/meta';
 import { document } from '../grammaire/document';
 import { opinionsExtremesSchema } from '../grammaire/opinionsExtremes';
 import { degatsDeChuteSchema } from '../grammaire/chute';
-import { gainDActeReconnuSchema } from '../grammaire/motivation';
+import { cadenceDesActesDeFoiSchema, gainDActeReconnuSchema } from '../grammaire/motivation';
 import { courseComplexeSchema, epreuvesDePoursuiteSchema } from '../grammaire/poursuite';
 import {
   difficultySchema,
@@ -186,6 +186,8 @@ const doc = document(
     fourrage: z.record(methodeDeFourrageSchema, quantiteDuTestSchema).optional(),
     /** LDB 17 l.81-83 */
     acteReconnu: gainDActeReconnuSchema.optional(),
+    /** LDB 40 l.29, l.100 */
+    actesDeFoi: cadenceDesActesDeFoiSchema.optional(),
     /** `target` : la victime ; `caster` : l'auteur. LDB 40 l.25-31 */
     condition: conditionSurLaVue('Condition de la règle').superRefine((v, ctx) => walkConditionLeaves(v, (c) => {
       if (c.kind === 'legitimeDefense') ctx.addIssue({ code: 'custom', message: 'La Condition que la règle définit ne se lit pas elle-même.' });
@@ -236,6 +238,7 @@ const doc = document(
     fourrage: { label: 'Rendement du fourrage', hint: 'Les personnes que nourrit le Test réussi, par méthode' },
     condition: { label: 'Condition définie', hint: 'Ce que vérifient la victime (cible) et l’auteur (lanceur) pour que la règle s’applique' },
     acteReconnu: { label: 'Acte reconnu', hint: 'Ce que rend un acte où le héros suit sa Motivation' },
+    actesDeFoi: { label: 'Actes de foi', hint: 'La période où un commandement enfreint et une pénitence ne comptent qu’une fois' },
     contactDeLAllie: { label: 'Contact de l’allié', hint: 'Toucher un allié en combat demande le Test, sans opposition' },
     contactPar: { label: 'Contact par', hint: 'Les autres Compétences avec lesquelles toucher la cible d’un Sort' },
     gains: { label: 'Points de Corruption gagnés', hint: 'Par influence, à l’échec du Test d’Exposition et selon le DR de sa réussite' },

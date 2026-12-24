@@ -9,7 +9,7 @@ import {
   LOCALISATIONS_DE_COUP, ACTIONS, cleDuGeste, lieuDuGroupe, trajetsDepuis, libelleDeDistance,
   CADENCES_AU_CHOIX, DEFAULT_VOYAGE_ORDERS, cadenceAUnEffet, fenetreDesParticipants, fenetreDIncantation, fenetreDuJeu, tenueDuLieu,
   type ConsequenceEnVue, type TenantEnVue, type GesteDExploration, type GesteDuJeu, type Jeu, type JetEnVue, type LigneDeJet, type Offre, type SiteEnVue, type TrajetEnVue, type WorldMap,
-  catalogueDu, elanDe, libelleDeLaLigne, libelleDeLUnite, montantAffiche, uniteDElan, carnetEnVue, formatMoney, fromBrass, humanizeRefus, type RaisonDuRefus,
+  catalogueDu, elanDe, foiDe, libelleDeLaLigne, libelleDeLUnite, montantAffiche, uniteDElan, carnetEnVue, formatMoney, fromBrass, humanizeRefus, type RaisonDuRefus,
 } from '../../src/noyau/index';
 import type { LigneNumerotee } from './partieTexte';
 import { t } from '../../src/i18n';
@@ -17,6 +17,7 @@ import { formeEcrite, signature, type ParametreDeVerbe } from '../../src/hote/fo
 import { VERBES } from '../../src/hote/verbes.generated';
 import { parametresDuGeste } from '../../src/hote/gestes';
 import { libelleDuStupefiant, texteAuJournal } from '../../src/hote/journal';
+import { elementsDeLaFoi } from '../../src/hote/fiche';
 import { libelleDuMode } from '../../src/hote/ecran';
 import {
   apercuDe,
@@ -40,7 +41,7 @@ import { appelEcrit } from './outils';
  *  chaque liste de la vue a son nombre d'éléments au plus, le reste se dit « +N ». */
 export const BORNES = {
   largeur: 160,
-  lignes: { vue: 15, choix: 16, jouer: 28, offres: 16, carte: 16, journal: 16, carnet: 16, fiche: 8, nouvelle: 16, cases: 10, verbes: 16, erreur: 16 },
+  lignes: { vue: 18, choix: 16, jouer: 28, offres: 16, carte: 16, journal: 16, carnet: 16, fiche: 16, nouvelle: 16, cases: 10, verbes: 16, erreur: 16 },
   /** Combattants listés par la vue après l'actif et ses engagés. */
   autresEnVue: 5,
   /** Offres ouvertes que la vue nomme (une par action, ses candidats comptés). */
@@ -106,7 +107,10 @@ const BORNES_DE_LA_PROJECTION: BornesDeLaProjection = {
  *  que son clic pose et son refus. */
 interface SelectionTexte { libelle: string; choisies: string[]; options: { libelle: string; valeur: string[]; refus: RaisonDuRefus | null }[] }
 
-type FenetreTexte = NonNullable<Projection['fenetre']> & { choixNommes?: { key: string; label: string }[]; selection?: SelectionTexte };
+/** Une option du choix de la fenêtre : la clé que le geste reçoit, son libellé, ce que son libellé tait. */
+interface OptionTexte { key: string; label: string; detail?: string }
+
+type FenetreTexte = NonNullable<Projection['fenetre']> & { choixNommes?: OptionTexte[]; selection?: SelectionTexte };
 type ProjectionTexte = Projection & { fenetre: FenetreTexte | null };
 
 /** La projection de l'état après `pas` gestes, sur un journal de `journal` lignes, aux bornes de l'hôte texte. */
@@ -115,11 +119,10 @@ export function projeter(etat: Jeu, pas: number, journal: number): ProjectionTex
   const { fenetre } = projection;
   const selection = fenetre && (fenetreDesParticipants(etat)?.participants ?? fenetreDIncantation(etat)?.options);
   if (fenetre && selection) return { ...projection, fenetre: { ...fenetre, selection } };
-  if (fenetre?.etape?.genre !== 'personneChoisie') return projection;
+  const options = fenetre?.etape && fenetreDuJeu(etat)?.etape?.options;
+  if (!fenetre?.etape || !options || !(fenetre.etape.genre === 'personneChoisie' || options.some((o) => o.detail))) return projection;
   const cles = new Set(fenetre.etape.choix);
-  const choixNommes = fenetreDuJeu(etat)?.etape?.options
-    ?.filter(({ key }) => cles.has(key))
-    .map(({ key, label }) => ({ key, label }));
+  const choixNommes = options.filter(({ key }) => cles.has(key)).map(({ key, label, detail }) => ({ key, label, ...(detail ? { detail } : {}) }));
   return { ...projection, fenetre: { ...fenetre, choixNommes } };
 }
 
@@ -156,7 +159,7 @@ const ligneDeFenetre = (f: FenetreTexte): string => {
   return `fenêtre ${f.cle} (à ${quiTientLaFenetre(f.proprietaire)})${etape}`;
 };
 
-const ligneDOption = ({ key, label }: { key: string; label: string }): string => `${key} = ${label.replace(/\s+/g, ' ').trim()}`;
+const ligneDOption = ({ key, label, detail }: OptionTexte): string => `${key} = ${[label, ...(detail ? [detail] : [])].join(' · ').replace(/\s+/g, ' ').trim()}`;
 
 /** Un texte replié à la largeur, au mot, jamais coupé : une ligne de plus (en retrait) quand la largeur est atteinte ;
  *  un saut de ligne interne commence une ligne. Un mot plus large que la ligne reste entier, `borner` le coupe. */
@@ -202,7 +205,7 @@ function lignesDeFenetre(f: FenetreTexte): string[] {
   const lignes = [ligneDeFenetre(f), ...ligneDeVerbes(f), ...(f.selection ? lignesDeSelection(f.selection) : [])];
   if (f.choixNommes?.length) {
     lignes.push(`${f.choixNommes.length} choix · ${appelEcrit('lire', { quoi: 'choix' })}`);
-    lignes.push(...f.choixNommes.slice(0, 2).map(ligneDOption));
+    lignes.push(...f.choixNommes.slice(0, 2).map(ligneDOption).flatMap(replier));
   }
   return lignes;
 }
@@ -322,7 +325,7 @@ export function rendreLesChoix(p: ProjectionTexte, depuis?: number): string[] {
   const choix = p.fenetre?.choixNommes ?? [];
   if (!choix.length) return ['aucun choix nommé dans la fenêtre courante'];
   const { elements, suite } = page(choix, depuis, 'debut', (k) => appelEcrit('lire', { quoi: 'choix', depuis: k }));
-  return borner([...elements.map(ligneDOption), ...suite], 'choix');
+  return borner([...elements.map(ligneDOption).flatMap(replier), ...suite], 'choix');
 }
 
 /** Le journal : une page de ce qu'il donne à lire, les dernières lignes, ou celles depuis le rang `depuis`. */
@@ -446,6 +449,15 @@ export function rendreLesGestes(gestes: readonly GesteDExploration[], depuis?: n
   return borner([...elements.flatMap(ligneDeGeste), ...suite], 'offres');
 }
 
+/** La foi de la fiche (`elementsDeLaFoi`) : une ligne par rubrique, ses puces à la suite. */
+const lignesDeLaFoi = (foi: Parameters<typeof elementsDeLaFoi>[0]): string[] =>
+  elementsDeLaFoi(foi).reduce<string[]>((lignes, e) => {
+    if (e.type === 'ligne') return [...lignes, `${e.texte} : `];
+    const dite = [e.libelle, e.valeur].filter((x) => x !== null).join(' ');
+    const rubrique = lignes[lignes.length - 1] as string | undefined;
+    return rubrique !== undefined && !e.id.startsWith('foi/semaine') ? [...lignes.slice(0, -1), `${rubrique}${rubrique.endsWith(' : ') ? '' : ' · '}${dite}`] : [...lignes, dite];
+  }, []);
+
 /** La fiche d'un combattant (ou d'un héros hors combat) : ses champs de l'état, ses Caractéristiques et son
  *  Mouvement effectifs (`effectiveChar`, `effectiveMovement`), l'armure en PA par localisation (`effectiveArmourAt`). */
 export function rendreLaFiche(etat: EtatPourLaProjection, id: string): string[] | null {
@@ -453,6 +465,7 @@ export function rendreLaFiche(etat: EtatPourLaProjection, id: string): string[] 
   if (!c) return null;
   const { resilience, determination } = reservesPropres(c);
   const cat = catalogueDu(etat);
+  const foi = foiDe(c, etat.gameTime, cat);
   const ch = CHAR_KEYS.map((k) => `${k} ${effectiveChar(c, k, cat)}`).join(' · ');
   return borner([
     `${c.id} ${c.label} · ${c.kind}${c.species ? ` · ${c.species}` : ''}${c.career ? ` · ${c.career}` : ''}`,
@@ -463,6 +476,7 @@ export function rendreLaFiche(etat: EtatPourLaProjection, id: string): string[] 
     `États : ${c.conditions.map((e) => etatEcrit(e.id, e.value)).join(', ') || 'aucun'}`,
     `compétences : ${c.skills.map((s) => s.id).join(', ') || 'aucune'}`,
     `talents : ${effectiveTalents(c, cat).map((t) => t.talentId).join(', ') || 'aucun'}`,
+    ...(foi ? lignesDeLaFoi(foi).flatMap(replier) : []),
   ], 'fiche');
 }
 

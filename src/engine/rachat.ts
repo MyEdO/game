@@ -2,7 +2,12 @@
  * RACHAT d'un effet : le Flow que son porteur joue à son gré pour se remettre de ce que sa source lui a posé
  * (`ActiveEffect.rachat`, op `rachat`), offert par source. MSRC 04 l.211
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { dataLabel } from '../data/schemas/dataLabel';
 import type { RaisonDuRefus } from './journal';
+import { castBlockedBy } from './magic';
+import { nomDe } from './nom';
 import type { CodexTarget } from './ruleRefs';
 import { memeSource } from './suspension';
 import { effectRef, type ActiveEffect, type Combatant } from './types';
@@ -32,9 +37,13 @@ export function fermerLeRachat(c: Pick<Combatant, 'activeEffects'>, ref: CodexTa
   for (const e of c.activeEffects ?? []) if (e.rachat && memeSource(effectRef(e), ref)) e.rachat = { ...e.rachat, rouvre };
 }
 
-/** Pourquoi `c` ne peut pas jouer à la minute `now` le rachat de la source `id`, `undefined` s'il le peut. MSRC 04 l.211 */
-export function refusDeRachat(c: Pick<Combatant, 'activeEffects'>, id: string | undefined, now: number): RaisonDuRefus | undefined {
+/** Pourquoi `c` ne peut pas jouer à la minute `now` le rachat de la source `id`, `undefined` s'il le peut. MSRC 04 l.211 ;
+ *  LDB 40 l.60-65 */
+export function refusDeRachat(c: Combatant, id: string | undefined, now: number, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | undefined {
   const porte = rachatsPortes(c).find((r) => r.id === id);
   if (!porte) return { motif: 'effetSansRachat' };
-  return porte.rouvre !== undefined && porte.rouvre > now ? { motif: 'rachatFerme', rouvre: porte.rouvre } : undefined;
+  if (porte.rouvre !== undefined && porte.rouvre > now) return { motif: 'rachatFerme', rouvre: porte.rouvre };
+  const { flow } = porte.effet.rachat;
+  const interdit = flow.kind === 'test' && flow.test.skill?.id === 'priere' ? castBlockedBy(c, 'priere', cat) : null;
+  return interdit === null ? undefined : { motif: 'priereBloquee', qui: nomDe(c), par: dataLabel(interdit) };
 }

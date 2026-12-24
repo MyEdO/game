@@ -64,7 +64,7 @@ function castMissile(caster: Combatant, target: Combatant): string[] {
 
 /** Aura de Dôme portée par `warden`, d'Indice `indice` (la DONNÉE du sort, op `domeWard`). */
 const dome = (indice: number): Combatant['activeEffects'] =>
-  ([{ label: 'Dôme', bonus: 0, domeWard: { radiusMeters: 4, ward: { id: 'protection', value: indice } } }] as unknown as Combatant['activeEffects']);
+  ([{ label: 'Dôme', bonus: 0, duration: { scale: 'permanent' }, domeWard: { radiusMeters: 4, ward: { id: 'protection', value: indice } } }] as unknown as Combatant['activeEffects']);
 
 describe('LDB 85 l.98 — « après chaque coup reçu » : le Projectile magique EST un coup reçu', () => {
   it('Démoniaque d’Indice 1 : la sauvegarde tombe toujours, le Dard ne retire AUCUNE Blessure', () => {

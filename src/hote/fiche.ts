@@ -54,7 +54,9 @@ import {
   refKey,
   refusDeSupprimerSet,
   humanizeOp,
+  jourImperial,
   jusquAuxPenitences,
+  toDate,
   humanizeRefus,
   ligneDuHeros,
   setADeuxMains,
@@ -87,7 +89,7 @@ import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { NOM_DE_VERBE } from './verbes.generated';
 import { apercuDuRenvoyable, termeDuCodex } from './ficheDePnj';
 import { parLibelle } from '../lib/ordre.mjs';
-import { listeEt, pluriel, t, type MsgKey } from '../i18n';
+import { elision, listeEt, pluriel, t, type MsgKey } from '../i18n';
 import { avecSigne } from '../lib/avecSigne';
 import { RESERVES } from './journal';
 import {
@@ -108,6 +110,7 @@ import {
   type Icone,
   type Jeu as JeuDeLHote,
   type Puce,
+  type Ligne,
 } from './elements';
 
 /**
@@ -241,19 +244,20 @@ export const ICONE_DE_SORT = 'navigation/compendium';
 const ICONE_DE_LOCALISATION = 'objet/armure';
 
 /** Le volet de la chose `id` que nomme `r` sous le catalogue `cat` : sa page, son dessin `icone`, ce qu'elle est
- *  (`sous`, la nature de son terme au Compendium sans lui), ses `faits` (`fait/<k>`), le texte du livre (`texte`) et sa
+ *  (`sous`, la nature de son terme au Compendium sans lui), ses `faits` (`fait/<k>`), le texte du livre, ou `texte` à sa place, et sa
  *  `source` (`termeDuCodex`), puis ses `parts` (les listes à choisir) ; ses `gestes`, puis son renvoi au Compendium
  *  (`boutonDuRenvoi`). */
-export function voletDuTerme(id: string, r: Renvoyable, icone: string, cat: Catalogue, o: { sous?: string; faits?: [string, string | null][]; gestes?: Element[]; parts?: Element[] } = {}): Entite {
+export function voletDuTerme(id: string, r: Renvoyable, icone: string, cat: Catalogue, o: { sous?: string; texte?: string; faits?: [string, string | null][]; gestes?: Element[]; parts?: Element[] } = {}): Entite {
   const lu = termeDuCodex(r.renvoi, cat);
   const sous = o.sous ?? lu?.nature;
+  const texte = o.texte ?? lu?.texte;
   return {
     ...entite(id, r.libelle, [...(o.gestes ?? []), ...boutonDuRenvoi(r)]),
     page: entite(id, r.libelle, [
       iconeDe(icone),
       ...(sous ? [ligne('sous', sous)] : []),
       ...(o.faits ?? []).map(([libelle, valeur], k) => puce(`fait/${k}`, libelle, valeur)),
-      ...(lu?.texte ? [ligne('texte', lu.texte)] : []),
+      ...(texte ? [ligne('texte', texte)] : []),
       ...(lu?.source ? [ligne('source', lu.source)] : []),
       ...(o.parts ?? []),
     ]),
@@ -436,7 +440,10 @@ function teteDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorte
       ...(etat.party.some((h) => h.id === f.id) ? [puce('bourse', t('ecran.bourse'), formatMoney(f.bourse))] : []),
       ...(achats ? [puce('experience', t('ecran.experience'), String(achats.vue.xp))] : []),
       ...etatsEnPuces(f.etats, cat).map((p, i) => ouvrir(p, () => voletDuTerme(p.id, renvoyable('etats', f.etats[i].id, p.libelle, cat), ICONE_DE_REGLE, cat))),
-      ...f.gardes.map((g, i) => ouvrir(terme(puce(`garde/${i}`, g.libelle, g.dieu, g.detail), g, cat), () => voletDuTerme(`garde/${i}`, g, ICONE_DE_REGLE, cat, { sous: g.dieu, parts: [ligne('garde', g.detail)] }))),
+      ...f.gardes.map((g, i) => {
+        const p = terme(puce(`garde/${i}`, g.libelle, g.dieu, g.detail), g, cat);
+        return ouvrir({ ...p, ...(p.apercu ? { apercu: { ...p.apercu, texte: g.detail } } : {}) }, () => voletDuTerme(p.id, g, ICONE_DE_REGLE, cat, { sous: g.dieu, texte: g.detail }));
+      }),
       ...f.jauges.map((j) => {
         const r = renvoyable('jauges', j.id, j.libelle, cat);
         return ouvrir(terme(puce(`jauge/${j.id}`, j.libelle, String(j.score), j.palier), r, cat), () => voletDuTerme(`jauge/${j.id}`, r, ICONE_DE_REGLE, cat, { parts: j.effets.map((op, k) => ligne(`effet/${k}`, humanizeOp(op, cat))) }));
@@ -620,12 +627,11 @@ function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuP
       })),
     ],
     prieres: [
-      ...(f.foi ? [ouvrir(terme(puce('foi/culte', t('ecran.fiche.culte'), f.foi.culte.libelle), f.foi.culte, cat), () => voletDuTerme('foi/culte', f.foi!.culte, ICONE_DE_REGLE, cat)),
-        puce('foi/peche', t('ecran.fiche.pointsDePeche'), String(f.foi.peche)),
-        ...(f.foi.commandements.length ? [ligne('groupe/commandements', t('codex.fiche.commandements')), ...f.foi.commandements.map((k) => puce(`foi/commandement/${k.id}`, k.libelle, t('codex.fiche.peche', { n: k.peche })))] : []),
-        ...(f.foi.penitences.length ? [ligne('groupe/penitences', t('codex.fiche.penitences')), ...f.foi.penitences.map((p) => puce(`foi/penitence/${p.id}`, p.libelle, null))] : []),
-        ...(f.foi.penitenceFaite ? [puce('foi/semaine', t('ecran.fiche.penitenceDeLaSemaine'), t('ecran.fiche.penitenceDeLaSemaine.faite'))] : []),
-        ...(f.foi.dues.length ? [ligne('groupe/dues', t('ecran.fiche.penitenceDue')), ...f.foi.dues.map((d, i) => puce(`foi/due/${i}`, d.leve, jusquAuxPenitences(d.reste)))] : []),
+      ...(f.foi ? [...elementsDeLaFoi(f.foi).map((e) => {
+        if (e.type !== 'puce') return e;
+        const r = e.id === 'foi/peche' ? renvoyable('characteristics', 'peche', e.libelle, cat) : f.foi!.culte;
+        return ouvrir(terme(e, r, cat), () => voletDuTerme(e.id, r, ICONE_DE_REGLE, cat));
+      }),
         ...(f.prieres.length ? [ligne('groupe/prieres', t('ecran.statbloc.prieres'))] : [])] : []),
       ...entrees('priere', f.prieres, ICONE_DE_SORT),
     ],
@@ -649,10 +655,26 @@ function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuP
   };
 }
 
-/** « Trahit <dieu> : N Péché », ce que `faits` coûteraient à `c` (`avertissementDInfraction`), `null` sans infraction. LDB 40 l.31 */
+/** La foi `foi` d'un porteur : son culte, ses Points de Péché et ce qu'ils risquent, chaque commandement et son prix, chaque acte
+ *  de pénitence, la minute où le prochain comptera, et ce que lève chaque Pénitence due. LDB 40 l.25-36, l.78-88, l.100 */
+export function elementsDeLaFoi(foi: NonNullable<FicheDuPorteur['foi']>): (Ligne | Puce)[] {
+  const { peche, penitenceRouverteLe } = foi;
+  const date = penitenceRouverteLe === null ? null : jourImperial(toDate(penitenceRouverteLe));
+  const groupe = (id: string, titre: string, puces: Puce[]): (Ligne | Puce)[] => (puces.length ? [ligne(`groupe/${id}`, titre), ...puces] : []);
+  return [
+    puce('foi/culte', t('ecran.fiche.culte'), foi.culte.libelle),
+    puce('foi/peche', t('ecran.fiche.pointsDePeche'), String(peche), peche ? t('offre.colere', { n: peche, s: pluriel(peche) }) : null),
+    ...groupe('commandements', t('codex.fiche.commandements'), foi.commandements.map((k) => puce(`foi/commandement/${k.id}`, k.libelle, t('codex.fiche.peche', { n: k.peche, s: pluriel(k.peche) })))),
+    ...groupe('penitences', t('codex.fiche.penitences'), foi.penitences.map((p) => puce(`foi/penitence/${p.id}`, p.libelle, null))),
+    ...(date === null ? [] : [puce('foi/semaine', t('ecran.fiche.penitenceDeLaSemaine'), t('ecran.fiche.penitenceDeLaSemaine.faite', { le: elision('le', date), date }))]),
+    ...groupe('dues', t('ecran.fiche.penitenceDue'), foi.dues.map((d, i) => puce(`foi/due/${i}`, d.leve, jusquAuxPenitences(d.reste)))),
+  ];
+}
+
+/** « Infraction (<dieu>) : N Points de Péché », ce que `faits` coûteraient à `c` (`avertissementDInfraction`), `null` sans infraction. LDB 40 l.31 */
 export function trahison(etat: Jeu & Partial<CatalogueDeLaPartie>, c: Combatant | undefined, faits: readonly FaitAccompli[]): string | null {
   const a = c && avertissementDInfraction(c, faits, etat.gameTime, catalogueDu(etat));
-  return a ? t('infraction.trahit', { dieu: a.dieu, n: a.peche }) : null;
+  return a ? t('infraction.trahit', { dieu: a.dieu, n: a.peche, s: pluriel(a.peche) }) : null;
 }
 
 /** Les Atouts et Défauts de l'arme `a`, la `i`-ième de la fiche, chacun en puce (`qualite/<j>`) qui s'ouvre au volet

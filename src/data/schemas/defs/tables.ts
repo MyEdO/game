@@ -22,8 +22,8 @@ import { conditionCondCtxSchema, remplacementDeTableSchema } from '../grammaire/
 export const file = 'tables.json';
 export const famille = 'entite';
 
-/** La poussée d'une rangée se joue sur la grille du combat (`crochetDePoussee`), tirée d'un conteneur qui l'admet (`tablesJoueesSans`). #5698 */
-const opsDeRangee = executeesDe(mecaniqueDe({ 'grantTrait.choix': 'admis', ...REGIMES_DU_MONDE, poussees: 'admis' }).gameOp);
+/** La poussée et l'invocation d'une rangée se jouent au combat (`crochetDePoussee`, `applySummon`), tirées d'un conteneur qui l'admet (`tablesJoueesSans`). #5698 */
+const opsDeRangee = executeesDe(mecaniqueDe({ 'grantTrait.choix': 'admis', ...REGIMES_DU_MONDE, poussees: 'admis', opsDuWalkerDeCombat: 'admis' }).gameOp);
 
 /** La conséquence d'une rangée d'une table de RENCONTRE (`nature: 'rencontre'`), une scène du groupe : la famille de scène.
  *  Celle de toute autre table se restreint à la famille du monde (`conseqDuMonde`, `formeDeLaNature`). */

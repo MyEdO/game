@@ -337,7 +337,7 @@ export function assertSeparabilite(surLaCible: ModLine[], combine: number, circC
 export function rollLine(declaree: RollLineSpec, cat: Catalogue = catalogueDuProcessus()): RollLineParts {
   const t = declaree.test ?? {};
   // LDB 40 l.86, l.88
-  const imposee = declaree.actor && difficulteEnversLesFideles(declaree.actor, t.vsGroups, cat);
+  const imposee = declaree.actor && difficulteEnversLesFideles(declaree.actor, t, cat);
   const spec = imposee ? { ...declaree, difficulty: imposee.difficulty } : declaree;
   const dansLaValeur = spec.dansLaValeur ?? [];
   const fusedSum = dansLaValeur.reduce((s, m) => s + m.value, 0);

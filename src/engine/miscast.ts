@@ -26,7 +26,7 @@ import {
 } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import type { GameOp } from './ops';
-import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
+import { opDeFiascoSchema } from '../data/schemas/grammaire/mecanique';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { CATEGORY_BY_SOURCE_KIND, type EffectSource } from './types';
 import { conditionCtx, poserEnjeu, tableQuiRemplace, type Flow } from './flowCore';
@@ -75,7 +75,7 @@ type Row = JsonRow & { min: number; max: number };
 type NestedTest = NonNullable<JsonRow['test']>;
 
 /** Une op de rangée telle que la donnée la porte, ses formules au dialecte du Péché (`opsAuPecheSchema`). */
-type OpAuPeche = NonNullable<JsonRow['ops']>[number];
+export type OpAuPeche = NonNullable<JsonRow['ops']>[number];
 
 /** `valeur` où chaque terme `{sinPoints:true}` est remplacé par `sin`, à toute profondeur. */
 function lierLePeche(valeur: unknown, sin: number): unknown {
@@ -86,14 +86,14 @@ function lierLePeche(valeur: unknown, sin: number): unknown {
 }
 
 /**
- * Les ops d'une rangée, le Péché lié à `sin`, lues par le vocabulaire canonique (`gameOpSchema`) sous `cat`. C'est le SEUL
+ * Les ops d'une rangée, le Péché lié à `sin`, lues par le vocabulaire canonique (`opDeFiascoSchema`) sous `cat`. C'est le SEUL
  * endroit où le Péché entre dans la chaîne des ops : la liaison se fait à l'EXPANSION de la rangée
  * (`rollMiscast`), et non à l'application de l'op, car `noyau/combatFlow.ts` expie le Péché avant `applyOps`.
  * LDB 40 l.46
  */
 function lierLesOps(ops: readonly OpAuPeche[], sin: number, cat: Catalogue): GameOp[] {
   return ops.map((op) => {
-    const lu = parserSousCatalogue(gameOpSchema, lierLePeche(op, sin), cat);
+    const lu = parserSousCatalogue(opDeFiascoSchema, lierLePeche(op, sin), cat);
     if (!lu.success) throw lu.error;
     return lu.data;
   });

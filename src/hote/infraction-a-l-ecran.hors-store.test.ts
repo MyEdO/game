@@ -15,11 +15,15 @@ import { auContact, heroDuDuel } from '../noyau/combatDeTest.testkit';
 import { attackPlan } from '../noyau/combatFlow';
 import { bancDeLInterlude } from '../noyau/interlude.testkit';
 import { testScene } from '../scenes/test-fixture';
+import { choiceStep, openSequence, ouiOuNon } from '../noyau/rollSeam';
 import { zonesDeLEcran } from './ecran';
 import type { Bouton, Element, Entite } from './elements';
 import { zonesDeLaFiche } from './fiche';
 import { fenetreADessiner } from './gestes';
 import { projeter } from './projection';
+import { dataLabel } from '../data/schemas/dataLabel';
+import { EMPTY_FLOW } from '../engine/flowCore';
+import { texteAuJournal } from './journal';
 
 const zones = (etat: Jeu) => zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 9, offres: 99, cibles: 9, gestes: 9, entites: 9 }), fenetreADessiner(etat), null, null, []);
 const beni = (dieu: string): Combatant['talents'] => [{ talentId: 'beni', spec: dieu, times: 1 }];
@@ -50,8 +54,8 @@ describe('l’aperçu d’une attaque', () => {
   };
 
   it('au contact comme au bout d’un déplacement, il dit le dieu trahi et le Péché', () => {
-    expect(apercu('ranald', false)).toMatchObject({ genre: 'attaque', prix: { texte: 'Trahit Ranald : 3 Péché', ton: 'alerte' }, detail: 'Trahit Ranald : 3 Péché', armes: true });
-    expect(apercu('ranald', true)).toMatchObject({ genre: 'deplacementEtAttaque', prix: { texte: 'Trahit Ranald : 3 Péché' }, armes: true });
+    expect(apercu('ranald', false)).toMatchObject({ genre: 'attaque', prix: { texte: 'Infraction (Ranald) : 3 Points de Péché', ton: 'alerte' }, detail: 'Infraction (Ranald) : 3 Points de Péché', armes: true });
+    expect(apercu('ranald', true)).toMatchObject({ genre: 'deplacementEtAttaque', prix: { texte: 'Infraction (Ranald) : 3 Points de Péché' }, armes: true });
   });
   it('un geste que le dieu admet n’en dit rien', () => {
     expect(apercu('ulric', false)).toMatchObject({ prix: undefined, detail: null });
@@ -70,11 +74,16 @@ describe('la fiche', () => {
     const foi = fiche('taal')['fiche.sections'].find((s) => s.id === 'section/prieres')!.elements.filter((e) => e.id.startsWith('foi/'));
     expect(foi.map((e) => e.type === 'puce' && [e.id, e.libelle, e.valeur])).toEqual([
       ['foi/culte', 'Culte', 'Taal'], ['foi/peche', 'Points de Péché', '2'],
-      ['foi/commandement/bete', 'Blesser une bête hors légitime défense', '2 Péché'],
-      ['foi/commandement/armure-de-metal', 'Porter une armure de métal', '1 Péché'],
-      ['foi/commandement/poudre', 'Prendre une arme à poudre ou technologique', '1 Péché'],
+      ['foi/commandement/bete', 'Blesser une bête hors légitime défense', '2 Points de Péché'],
+      ['foi/commandement/armure-de-metal', 'Porter une armure de métal', '1 Point de Péché'],
+      ['foi/commandement/poudre', 'Prendre une arme à poudre ou technologique', '1 Point de Péché'],
       ['foi/penitence/mutants', 'Tuer un mutant', null], ['foi/penitence/escalade', 'Gravir une hauteur', null],
     ]);
+    const puces = foi.flatMap((e) => (e.type === 'puce' ? [e] : []));
+    expect(puces.every((p) => p.apercu && p.jeu), 'chaque puce de la foi se survole et s’ouvre').toBe(true);
+    expect(puces[0].apercu!.faits).toContain('Commandements reconnus : Blesser une bête hors légitime défense (2 Points de Péché) ; ');
+    expect(puces[0].apercu!.faits).toContain('Tuer un mutant ; Gravir une hauteur');
+    expect(boutons(fiche('taal', 'foi/peche')['fiche.objet']).map((b) => b.jeu)).toContainEqual({ compendium: { geste: 'suivre', categorie: 'characteristics', id: 'peche' } });
     expect(boutons(fiche('taal', 'foi/culte')['fiche.objet']).map((b) => b.jeu)).toContainEqual({ compendium: { geste: 'suivre', categorie: 'gods', id: 'taal' } });
   });
 
@@ -88,13 +97,13 @@ describe('la fiche', () => {
         .flatMap((e) => (e.type === 'puce' && /^foi\/(semaine|due)/.test(e.id) ? [[e.libelle, e.valeur]] : []));
     };
     const dues = [['Béni', 'jusqu’à la prochaine Pénitence achevée'], ['Invocation', 'jusqu’à 2 Pénitences achevées']];
-    expect(dits(1)).toEqual([['Pénitence de la semaine', 'Faite'], ...dues]);
+    expect(dits(1)).toEqual([['Pénitence de la semaine', 'Faite, la prochaine comptera dès le 8 Nachhexen 2512 CI'], ...dues]);
     expect(dits(30 * MINUTES_PER_DAY)).toEqual(dues);
   });
 
   it('« Porter » dit au détail ce que l’objet coûterait', () => {
     const porter = (dieu: string) => boutons(fiche(dieu, 'mailles')['fiche.objet']).find((b) => b.id === 'porter')!.detail;
-    expect([porter('taal'), porter('sigmar')]).toEqual(['Trahit Taal : 1 Péché', null]);
+    expect([porter('taal'), porter('sigmar')]).toEqual(['Infraction (Taal) : 1 Point de Péché', null]);
   });
 });
 
@@ -103,6 +112,34 @@ it('l’Activité que le dieu réprouve le dit au détail, à son choix et à sa
   banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, talents: beni('shallya') })) }));
   banc.getState().fenetreChoisir('interlude', 'activite', 'tripot', id);
   const heros = Object.values(zones(banc.getState())).flat().find((e): e is Entite => 'type' in e && e.type === 'entite' && e.id === `repit/${id}`)!;
-  const dits = boutons(heros.elements).filter((b) => b.detail === 'Trahit Shallya : 1 Péché');
+  const dits = boutons(heros.elements).filter((b) => b.detail === 'Infraction (Shallya) : 1 Point de Péché');
   expect(dits.map((b) => (b.id === 'pratiquer' ? b.id : b.libelle))).toHaveLength(2);
+});
+
+it('l’offre qu’un effet pousse dans la séquence d’un autre geste titre la fenêtre', () => {
+  const banc = ouvrirLeBanc();
+  const h = pretre('sigmar');
+  banc.setState({ party: [h], battle: null });
+  const offre = (kind: 'choixDeclenche' | 'volontaireDeFlux') => {
+    banc.setState({ pendingCascade: null });
+    openSequence(banc.getState, banc.setState, { title: 'Attaque', icon: 'action/attaquer', purpose: 'test',
+      steps: [choiceStep({ id: 'offre', kind, actorId: h.id, label: dataLabel('Pénitence'), options: ouiOuNon(), defaultChoice: 'non' })!] });
+    return fenetreADessiner(banc.getState())!.titre;
+  };
+  expect([offre('choixDeclenche'), offre('volontaireDeFlux')]).toEqual(['Pénitence', 'Attaque']);
+});
+
+it('la garde de Conscience dit sa règle une fois, au survol comme au volet, et le journal nomme le dieu', () => {
+  const banc = ouvrirLeBanc();
+  const h = heroDuDuel();
+  const flow = { kind: 'test' as const, test: { characteristic: 'force-mentale' as const, difficulty: 'accessible' as const }, reussite: EMPTY_FLOW, echec: EMPTY_FLOW };
+  const lignes = applyOps(h, [{ op: 'gardeDesCommandements', flow }], { auteurId: null, idNeuf: idsDeTest, caster: pretre('sigmar'), rng: makeRNG(1), label: 'Bénédiction de Conscience', source: { kind: 'sort', id: 'benediction-de-conscience' }, defaultDurationRounds: 6 });
+  banc.setState({ party: [h], battle: null });
+  const regle = 'Avant tout geste qui enfreint un commandement (Sigmar), Test de Force Mentale Accessible (+20) ; raté, le geste n’a pas lieu';
+  const f = zonesDeLaFiche(banc.getState(), { porteur: h.id, objet: 'garde/0' });
+  const garde = Object.values(f).flat().flatMap((e) => ('elements' in e ? e.elements : [e])).find((e) => e.id === 'garde/0' && e.type === 'puce')!;
+  expect(garde).toMatchObject({ valeur: 'Sigmar', detail: regle, apercu: { texte: regle } });
+  const volet = (f['fiche.objet'][0].page!.elements).flatMap((e) => (e.type === 'ligne' ? [e.texte] : []));
+  expect(volet.filter((l) => l.includes('Force Mentale'))).toEqual([regle]);
+  expect(lignes.map((l) => texteAuJournal(l))).toEqual([expect.stringMatching(/ est sous .*Conscience pendant 6 Rounds : avant tout geste qui enfreint un commandement \(Sigmar\), Test/)]);
 });

@@ -634,7 +634,10 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
   // maneuver/tentacle mappent sur leur option).
   const option = selectedAttackOption(scene, active, battle, cat);
   if (!option || !scene) return;
-  if (!cibleDAttaque(battle, active, target, cat)) return;
+  if (!cibleDAttaque(battle, active, target, cat)) {
+    refuserGesteDuSiege(get, set, { motif: 'cibleDeSonCamp', qui: nomDe(target) });
+    return;
+  }
   const plan = planDuGeste(get, active, target, option);
   const refus = refusDAttaque(get, active, target, option, plan, { approche: chargeArmee(opts?.intentionId ?? null) });
   if (refus) {

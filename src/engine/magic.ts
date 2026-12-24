@@ -730,22 +730,26 @@ export function culteDe(c: Pick<Combatant, 'talents'>, cat: Catalogue = catalogu
   })?.spec;
 }
 
+/** Le dieu `dieu`, ou celui dont il est un aspect. DSLF 005 l.3 */
+const souche = (dieu: string | undefined, cat: Catalogue): string | undefined => entreeDe('gods', dieu, cat)?.aspectDe?.id ?? dieu;
+
 /** Les Groupes qui disent un fidèle du dieu `dieu`, ou du dieu dont il est un aspect : ceux qu'aucun autre dieu n'accorde.
  *  LDB 40 l.86 */
 export function groupesDesFideles(dieu: string | undefined, cat: Catalogue = catalogueDuProcessus()): string[] {
-  const ancetre = (d: EntreeDuDataset<'gods'> | undefined): string | undefined => d?.aspectDe?.id ?? d?.id;
-  const souche = ancetre(entreeDe('gods', dieu, cat));
-  const [siens, autres] = [true, false].map((sien) => collectionDuCatalogue('gods', cat).filter((d) => (ancetre(d) === souche) === sien).flatMap((d) => d.grantGroups ?? []));
+  const [siens, autres] = [true, false].map((sien) => collectionDuCatalogue('gods', cat).filter((d) => (souche(d.id, cat) === souche(dieu, cat)) === sien).flatMap((d) => d.grantGroups ?? []));
   return [...new Set(siens)].filter((g) => !autres.includes(g));
 }
 
-/** La Difficulté qu'un passif de `c` impose à son Test face à un interlocuteur des Groupes `interlocuteur`, fidèle de son
- *  dieu, et ce qui la porte ; `undefined` sans l'un ni l'autre. LDB 40 l.86, l.88 */
-export function difficulteEnversLesFideles(c: Combatant, interlocuteur: readonly string[] | undefined, cat: Catalogue): { difficulty: Difficulty; source: ReturnType<typeof passivePartLine> } | undefined {
-  if (!interlocuteur?.length) return undefined;
+/** La Difficulté qu'un passif de `c` impose à son Test face à un interlocuteur fidèle de son dieu, par ses Groupes
+ *  `vsGroups` ou par le dieu `vsCulte` qu'il sert (`culteDe`), et ce qui la porte ; `undefined` sans l'un ni l'autre.
+ *  LDB 40 l.86, l.88 */
+export function difficulteEnversLesFideles(c: Combatant, { vsGroups = [], vsCulte }: { vsGroups?: readonly string[]; vsCulte?: string }, cat: Catalogue): { difficulty: Difficulty; source: ReturnType<typeof passivePartLine> } | undefined {
+  if (!vsGroups.length && vsCulte === undefined) return undefined;
   for (const mod of passiveMods(c, cat)) {
     if (mod.op.op !== 'difficulteEnversLesFideles') continue;
-    if (!groupesDesFideles(culteDe(c, cat), cat).some((g) => groupMatch(g, interlocuteur, cat))) return undefined;
+    const sien = culteDe(c, cat);
+    const duMemeCulte = vsCulte !== undefined && souche(vsCulte, cat) === souche(sien, cat);
+    if (!duMemeCulte && !groupesDesFideles(sien, cat).some((g) => groupMatch(g, vsGroups, cat))) return undefined;
     return { difficulty: mod.op.difficulty, source: passivePartLine(mod, 0, cat) };
   }
   return undefined;
@@ -754,11 +758,12 @@ export function difficulteEnversLesFideles(c: Combatant, interlocuteur: readonly
 /** Un commandement que le jeu reconnaît au dieu `dieu`, sa clé de paiement et la période où il ne pèse qu'une fois. */
 export type CommandementReconnu = NonNullable<EntreeDuDataset<'gods'>['commandements']>[number] & { dieu: string; cle: string; uneFoisPar: PeriodeDHorloge };
 
-/** Une infraction pèse une fois par jour et par commandement : `docs/plans/2026-12-23-vivre-sa-foi.md` § A. LDB 40 l.29 */
-const UNE_FOIS_PAR_JOUR: PeriodeDHorloge = { jours: 1 };
+/** La période où l'acte de foi `acte` ne compte qu'une fois (règle `actes-de-foi`). LDB 40 l.29, l.100 */
+const cadenceDeLActeDeFoi = (acte: 'commandement' | 'penitence', cat: Catalogue): PeriodeDHorloge =>
+  garanti(entreeDe('regles', 'actes-de-foi', cat)?.actesDeFoi, 'actes-de-foi', 'cadence des actes de foi')[acte];
 
-/** Le dieu dont `dieu` tient ses actes `champ` : lui-même, ou celui dont il est un aspect. DSLF 005 l.3 */
-function dieuQuiPorte(champ: 'commandements' | 'penitences', dieu: string | undefined, cat: Catalogue): EntreeDuDataset<'gods'> | undefined {
+/** Le dieu dont `dieu` tient ses actes ou son Serviteur `champ` : lui-même, ou celui dont il est un aspect. DSLF 005 l.3 */
+function dieuQuiPorte(champ: 'commandements' | 'penitences' | 'serviteur', dieu: string | undefined, cat: Catalogue): EntreeDuDataset<'gods'> | undefined {
   const culte = entreeDe('gods', dieu, cat);
   return culte?.[champ] ? culte : entreeDe('gods', culte?.aspectDe?.id, cat);
 }
@@ -767,20 +772,24 @@ function dieuQuiPorte(champ: 'commandements' | 'penitences', dieu: string | unde
  *  DSLF 005 l.3 */
 export function commandementsDe(dieu: string | undefined, cat: Catalogue = catalogueDuProcessus()): CommandementReconnu[] {
   const porteur = dieuQuiPorte('commandements', dieu, cat);
-  return (porteur?.commandements ?? []).map((c) => ({ ...c, dieu: porteur!.id, cle: `gods/${porteur!.id}/${c.id}`, uneFoisPar: UNE_FOIS_PAR_JOUR }));
+  if (!porteur?.commandements) return [];
+  const uneFoisPar = cadenceDeLActeDeFoi('commandement', cat);
+  return porteur.commandements.map((c) => ({ ...c, dieu: porteur.id, cle: `gods/${porteur.id}/${c.id}`, uneFoisPar }));
 }
+
+/** La créature dont le Serviteur du dieu `dieu` prend l'apparence, `undefined` s'il n'en a pas ; un aspect a celui de son dieu.
+ *  LDB 40 l.87, l.96 ; DSLF 005 l.3 */
+export const serviteurDe = (dieu: string | undefined, cat: Catalogue): string | undefined => dieuQuiPorte('serviteur', dieu, cat)?.serviteur?.id;
 
 /** Un acte de pénitence du dieu `dieu`, sa clé de paiement et la période où il ne vaut qu'une fois. */
 export type PenitenceReconnue = NonNullable<EntreeDuDataset<'gods'>['penitences']>[number] & { dieu: string; cle: string; uneFoisPar: PeriodeDHorloge };
 
-/** Un acte de pénitence vaut une fois par semaine, tous actes du culte confondus : `docs/plans/2026-12-23-vivre-sa-foi.md` § B.
- *  LDB 40 l.100 */
-const UNE_FOIS_PAR_SEMAINE: PeriodeDHorloge = { semaines: 1 };
-
 /** Les actes de pénitence du dieu `dieu` ; un aspect a ceux de son dieu (`aspectDe`). LDB 40 l.100 ; DSLF 005 l.3 */
 export function penitencesDe(dieu: string | undefined, cat: Catalogue = catalogueDuProcessus()): PenitenceReconnue[] {
   const porteur = dieuQuiPorte('penitences', dieu, cat);
-  return (porteur?.penitences ?? []).map((p) => ({ ...p, dieu: porteur!.id, cle: `gods/${porteur!.id}/penitence`, uneFoisPar: UNE_FOIS_PAR_SEMAINE }));
+  if (!porteur?.penitences) return [];
+  const uneFoisPar = cadenceDeLActeDeFoi('penitence', cat);
+  return porteur.penitences.map((p) => ({ ...p, dieu: porteur.id, cle: `gods/${porteur.id}/penitence`, uneFoisPar }));
 }
 
 /** Les commandements de `dieu` que le geste `fait` de `c` trahirait. LDB 40 l.25-31 ; CRB 065 l.27 */

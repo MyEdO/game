@@ -180,6 +180,7 @@ import {
   jetPourToucherDe,
 } from '../engine/combat';
 import { ligneDeRegle, ligneParSeuil, rangeeDeRegle, testDeRegle } from '../engine/reglesChiffrees';
+import { rachatsPortes, refusDeRachat } from '../engine/rachat';
 import {
   cibleDeMeleeOuverte,
   engage,
@@ -993,6 +994,7 @@ import {
   cloturer,
   comptePorteursDeSuite,
   confierLaSuite,
+  crochetDuChoixDOp,
   ctxRepris,
   revealPurpose,
   nePeutPasDifferer,
@@ -7030,7 +7032,7 @@ function faimALIncantation(get: Get, set: SetFn, caster: Combatant, spell: Spell
 // LDB 40 l.52-89 ; les relances prescrites (l.54-55) sont des étapes INSÉRÉES.
 // ---------------------------------------------------------------------------
 
-/** DÉCLARATION du tirage d'une Imparfaite/Colère : la table de la sévérité EN VIGUEUR (LDB ou VDM),
+/** DÉCLARATION du tirage d'une Imparfaite/Colère, le Péché d'avant son Test (`ctx.peche`) figé quand elle le tient : la table de la sévérité EN VIGUEUR (LDB ou VDM),
  *  d100, et — pour la COLÈRE SEULE — le +10 par Point de Péché, déclaré en modificateur VIVANT
  *  (`modPerActor`, résolu au moment du jet par `liveTableDecl`) : LDB 40 l.46, « Lorsque vous
  *  effectuez un lancer sur le tableau de la Colère des dieux, ajoutez-y +10 pour chaque Point de
@@ -7042,7 +7044,7 @@ function faimALIncantation(get: Get, set: SetFn, caster: Combatant, spell: Spell
 export function miscastTableDecl(ctx: PendingMiscastStep, cat: Catalogue): CascadeTableDecl {
   return {
     tableId: miscastTableId(ctx.severity, cat, ctx.sansRemplacement),
-    ...(ctx.severity === 'colere' ? { modPerActor: { counter: 'sinPoints' as const, factor: 10 } } : {}),
+    ...(ctx.severity !== 'colere' ? {} : ctx.peche !== undefined ? { mod: ctx.peche * 10 } : { modPerActor: { counter: 'sinPoints' as const, factor: 10 } }),
   };
 }
 
@@ -7065,11 +7067,11 @@ function miscastTableSpec(caster: Combatant, ctx: PendingMiscastStep, id: string
   };
 }
 
-/** Points de Péché VIVANTS pesant sur CE tirage : ceux de la Colère du lanceur, 0 partout ailleurs
- *  (le moteur ne les ajoute qu'à la Colère). SOURCE UNIQUE lue par la déclaration (via `modPerActor`,
- *  au moment du jet) ET par le moteur (à l'application) — jamais un instantané pris à l'ouverture. */
-function liveSinPoints(caster: Combatant, severity: MiscastSeverity): number {
-  return severity === 'colere' ? caster.sinPoints ?? 0 : 0;
+/** Points de Péché pesant sur CE tirage : ceux d'avant le Test qui l'appelle (`peche`), sinon ceux du lanceur, à la Colère ;
+ *  0 partout ailleurs (le moteur ne les ajoute qu'à la Colère). SOURCE UNIQUE lue par la déclaration
+ *  (`miscastTableDecl`) ET par le moteur (à l'application). LDB 40 l.46 */
+function pecheDuTirage(caster: Combatant, { severity, peche }: PendingMiscastStep): number {
+  return severity === 'colere' ? peche ?? caster.sinPoints ?? 0 : 0;
 }
 
 /**
@@ -7081,17 +7083,17 @@ function liveSinPoints(caster: Combatant, severity: MiscastSeverity): number {
 export const applyMiscast = (get: Get, set: SetFn, caster: Combatant, severity: MiscastSeverity, opts?: OptionsDeLImparfaite): EntreeDuJournal[] =>
   declencherLImparfaite(get, set, caster, severity, opts).lignes;
 
-type OptionsDeLImparfaite = { suppressReveal?: boolean; componentDowngrade?: boolean; sorceryCorruption?: boolean; domainId?: string; targetIds?: string[]; divinite?: string; horsDuTest?: boolean } & Pick<PendingMiscastStep, 'inscription'>;
+type OptionsDeLImparfaite = { suppressReveal?: boolean; componentDowngrade?: boolean; sorceryCorruption?: boolean; domainId?: string; targetIds?: string[]; divinite?: string; horsDuTest?: boolean } & Pick<PendingMiscastStep, 'inscription' | 'peche'>;
 
 /** LECTEUR UNIQUE de la Colère qu'appelle un Test de Prière de `c`, réussi ou non : sa Maladresse (`maladresse`), ou le dé des
- *  unités de son dé naturel `de` (`null` : aucun dé) sous ses Points de Péché. LDB 40 l.36, l.46 */
-function jouerLaColereDuTest(get: Get, set: SetFn, c: Combatant, { de, maladresse }: { de: number | null; maladresse: boolean }, opts?: OptionsDeLImparfaite): EntreeDuJournal[] {
-  const peche = c.sinPoints ?? 0;
+ *  unités de son dé naturel `de` (`null` : aucun dé) sous ses Points de Péché, ou ceux d'avant le Test (`peche`), que son tirage ajoute alors aussi. LDB 40 l.36, l.46 */
+function jouerLaColereDuTest(get: Get, set: SetFn, c: Combatant, { de, maladresse, peche: avant }: { de: number | null; maladresse: boolean; peche?: number }, opts?: OptionsDeLImparfaite): EntreeDuJournal[] {
+  const peche = avant ?? c.sinPoints ?? 0;
   const unites = maladresse || !de ? null : uniteDeLaColere(de, peche);
   if (!maladresse && unites === null) return [];
   return [
     ...(unites === null ? [] : [entreeDEtapeDuSort({ etape: 'colere', lanceur: { id: c.id, nom: nomDe(c) }, unites, peche })]),
-    ...applyMiscast(get, set, c, 'colere', opts),
+    ...applyMiscast(get, set, c, 'colere', { ...opts, ...(avant !== undefined ? { peche: avant } : {}) }),
   ];
 }
 
@@ -7113,6 +7115,7 @@ function declencherLImparfaite(get: Get, set: SetFn, caster: Combatant, severity
     ...(opts?.suppressReveal ? { suppressReveal: true } : {}),
     ...(opts?.targetIds?.length ? { targetIds: opts.targetIds } : {}),
     ...(opts?.divinite ? { divinite: opts.divinite } : {}),
+    ...(opts?.peche !== undefined ? { peche: opts.peche } : {}),
     ...(opts?.inscription ? { inscription: opts.inscription } : {}),
   };
   const objet = severity === 'mineure' && !opts?.horsDuTest
@@ -7183,6 +7186,7 @@ function finishMiscast(get: Get, set: SetFn, caster: Combatant, ctx: PendingMisc
     catalogue: cat,
     ...(ctx.divinite ? { divinite: ctx.divinite } : {}),
     ...crochetsDeCorruption(get, set), ...crochetsDeBlessure(get, set), ...campAdvantageHooks(get), ...crochetDuSol(get, set),
+    ...crochetsDInvocation(get, set), onChoixDOp: crochetDuChoixDOp(get, set),
   };
   // LDB 40 l.46
   absorber([...sansObjetDeLaRangee(caster, m.ops, opsCtx), ...applyOps(caster, severity === 'colere' ? [...m.ops, { op: 'sinMod', amount: -1 }] : m.ops, opsCtx)]);
@@ -8071,6 +8075,7 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
   const poussee = cibles.length && enemy.mannedPoste?.item.kind === 'melee' ? preparerPoussee(battle, scene, enemy) : null;
   const armesDeMelee = cibles.length ? enemy.weapons.filter((arme) => arme.type === 'melee' && !refusDeLArmeSansCible(get, enemy, arme)) : [];
   const smoke = smokeOf(battle);
+  const rachat = rachatsPortes(enemy).find(({ id }) => !refusDeRachat(enemy, id, get().gameTime, get().catalogue));
   const paire = attackModesFor(enemy, get().catalogue).includes('dual-wield') ? paireDesDeuxArmes(get, enemy) : undefined; // LDB 10 l.767-773
   return {
     enemy, heroes, resolveTrapping, catalogue: get().catalogue, ...(paire ? { paireDesDeuxArmes: paire } : {}), ...(pulsion.length ? { ciblesDePulsion: pulsion } : {}), scene, env: moveEnv(scene, battle, geom, get().catalogue), movement, spells,
@@ -8085,6 +8090,7 @@ export function buildAiInput(enemy: Combatant, get: Get): EnemyTurnInput & { res
     attaqueRefusee: (w, cible) => !!firedAttackBlock(get, enemy, cible, offreDuGeste(get, enemy, w.uid)?.weaponUid) || !!firedAttackBlock(get, enemy, cible, w.uid),
     cibleDeFrenesie,
     sansAction: !!refusActionIndisponible(battle, enemy, get().catalogue),
+    ...(rachat ? { rachatOuvert: rachat.id } : {}),
     smoke, flying: mouvementDeVol(geom) != null, perceived, facing: get().facing, squad,
     combatants: battle.combatants,
     // Mémo de Ligne de Vue de CETTE décision : posé ici parce que c'est ici que la scène et les fumées de
@@ -9493,6 +9499,7 @@ export function crochetDeZone(get: Get): Required<Pick<OpsCtx, 'onZone'>> {
 export function crochetsDInvocation(get: Get, set: SetFn): Required<Pick<OpsCtx, 'onInvocation' | 'onReconstitution'>> {
   return {
     onInvocation: (op, cible, ctx) => applySummon(get, set, ctx.caster ?? cible, op, {
+      divinite: ctx.divinite,
       issue: ctx.issue, drDIncantation: ctx.drDIncantation, drDOption: ctx.drDOption, rounds: ctx.defaultDurationRounds ?? null, rng: battleRng(),
       ...(ctx.sourceSpellId ? { label: ctx.label, spellId: ctx.sourceSpellId } : {}),
     }),
@@ -12765,7 +12772,7 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant): void {
       return;
     }
     case 'liberation': {
-      // Se remettre de l'État (LDB 16 l.66, l.84), par le geste du joueur : son Test prend l'Action ; une fenêtre ouverte
+      // Se remettre de l'État ou de l'effet porté (LDB 16 l.66, l.84 ; LDB 40 l.59, l.71), par le geste du joueur : son Test prend l'Action ; une fenêtre ouverte
       // reprend le tour à sa clôture.
       if (!canAct) return advanceTurn(get, set);
       const avant = etatDuGeste(get, enemy);
@@ -13347,7 +13354,7 @@ export const TABLES = {
       const rolled = table?.result;
       if (!ctx || !table || !rolled || !caster) return;
       const catalogue = get().catalogue;
-      const m = rollMiscast(ctx.severity, liveSinPoints(caster, ctx.severity), ctx.domainId, { tableId: table.tableId, roll: rolled.roll }, catalogue);
+      const m = rollMiscast(ctx.severity, pecheDuTirage(caster, ctx), ctx.domainId, { tableId: table.tableId, roll: rolled.roll }, catalogue);
       // GARDE DE LIGNE : le moteur doit retomber sur la ligne AFFICHÉE par le résolveur d'étape. Les deux
       // lisent le même compteur vivant ; s'il bougeait entre le dé et la validation, on appliquerait une
       // autre ligne que celle montrée — ça s'arrête ici, ça ne se subit pas en silence.

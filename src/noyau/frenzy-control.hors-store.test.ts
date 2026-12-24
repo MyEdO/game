@@ -53,6 +53,10 @@ describe('Contrôle de la Frénésie (LDB 10 l.251-255) — fin de Round, opt-in
     expect(steps[0].kind).toBe('choixDeclenche');
     expect(steps[0].defaultChoice).toBe('non');
     expect(steps[0].label).toContain('Contrôle de la Frénésie');
+    expect(steps[0].options?.map((o) => [o.key, o.detail]), 'le Oui dit son Test, le Renoncer n’engage rien').toEqual([
+      ['oui', "Test de Calme Intermédiaire (+0). Réussi : n'est plus sous l'effet de Frénésie ; gagne l'État *Exténué*. Raté : rien."],
+      ['non', undefined],
+    ]);
   });
 
   it('héros SANS le talent → aucune étape (la mécanique vient de la donnée du talent)', () => {

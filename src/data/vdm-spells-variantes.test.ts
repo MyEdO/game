@@ -32,8 +32,8 @@ const RULE = 'magie-vdm-incantation';
 afterEach(() => resetRule(RULE));
 
 /** Porteurs de variante du catalogue — DÉRIVÉS de la donnée (une curation de plus entre seule). */
-const CARRIERS = (spells as unknown as { id: string; variants?: unknown[] }[])
-  .filter((s) => s.variants?.length).map((s) => s.id).sort();
+const CARRIERS = (spells as unknown as { id: string; variants?: { when: { rule?: string } }[] }[])
+  .filter((s) => s.variants?.some((v) => v.when.rule === RULE)).map((s) => s.id).sort();
 
 /** Sorcier de Shyish : Langue (Magick) + Focalisation, de quoi faire un vrai Test d'Incantation. */
 const sorcier = (): Combatant =>

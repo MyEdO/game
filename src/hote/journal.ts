@@ -12,6 +12,7 @@ import {
   formatMoney,
   fromBrass,
   jourImperial,
+  gardeDite,
   LIBELLE_DE_GRAVITE,
   libelleDuStatut,
   locationLabel,
@@ -1483,6 +1484,7 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
       }
       const effet = f.valeur === -1 ? humanizeLevee(f.op) : humanizeOp(f.envers && f.op.op === 'grantPsychTrait' ? { ...f.op, cible: undefined } : f.op);
       const src = nomDeSource({ label: source });
+      if (f.op.op === 'gardeDesCommandements') return t('journal.effet.garde', { name, src, duree, effet: gardeDite(f.op.flow, f.envers?.nom ?? null, catalogueDu({})) });
       const envers = f.envers ? t('journal.effet.envers', { envers: f.envers.nom }) : '';
       const lieu = f.lieu ? t('journal.effet.lieu', { lieu: f.lieu.nom }) : '';
       return f.arme ? t('journal.effet.arme', { name, effet, arme: f.arme.nom, duree, src }) : t('journal.effet', { name, effet, envers, lieu, duree, src });

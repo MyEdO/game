@@ -24,15 +24,18 @@ import { inBattleId } from './monde/combatants';
 import { sortirDeLOrdre } from './combatFlow';
 import { spawnEnemy, traitsDeLIndividu } from './monde/spawn';
 import { grantTrait } from '../engine/grantedTraits';
-import { resolveFormula, type GameOp } from '../engine/ops';
+import { resolveFormula, SERVITEUR_DIVIN, type Formula, type GameOp } from '../engine/ops';
+import { culteDe, serviteurDe } from '../engine/magic';
+import { ciblePsy } from '../engine/psych/ciblage';
 import { entreeEnPresence, sourceDuLot, type Applique } from '../engine/faits';
 import { indiceSurLeProfil, slBonus, type DrsDuCtx } from '../engine/formule';
 import { isOutOfAction, sortirDeLaRencontre } from '../engine/conditions';
 import { RNG } from '../engine/dice';
-import { chebyshev } from '../engine/grid';
-import { echelleDuFait, sceneMetresPerTile } from '../geometry/grid';
+import { chebyshev, distanceEntre, porteeEnCases } from '../engine/grid';
+import { echelleDe, echelleDuFait, sceneMetresPerTile } from '../geometry/grid';
 import { mirrorPools } from '../engine/advantagePool';
 import { nomDe } from '../engine/nom';
+import { t } from '../i18n';
 import { entreeDeSansObjet, type EntreeDuJournal } from '../engine/journal';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
@@ -70,6 +73,24 @@ export function freeTilesNear(scene: Scene, battle: Pick<BattleState, 'combatant
   return out;
 }
 
+/** Le point où tenir debout, à l'étage de `centre` et à pied depuis lui, dont la distance approche le plus `metres` : celui
+ *  que `auSort` tire parmi les ex æquo, le plus loin où la scène s'arrête avant. LDB 40 l.76, l.87 */
+function pointADistance(scene: Scene, battle: Pick<BattleState, 'combatants' | 'zones'>, centre: Pt, metres: number, auSort: (n: number) => number, cat: Catalogue): Pt {
+  const echelle = echelleDe(scene), voulue = porteeEnCases(metres, echelle), z = centre.z ?? 0;
+  const debout = tientDebout(scene, centre, occupied(scene, battle, '__summon-placement__', cat), cat);
+  let retenus: Pt[] = [];
+  let ecart = Infinity;
+  for (let y = 0; y < scene.dimensions.h; y++) {
+    for (let x = 0; x < scene.dimensions.w; x++) {
+      const e = Math.abs(distanceEntre(echelle, centre, { x, y }) - voulue);
+      if (e > ecart || !debout(x, y)) continue;
+      if (e < ecart) { ecart = e; retenus = []; }
+      retenus.push(pointDeCase(x, y, z));
+    }
+  }
+  return retenus.length ? retenus[auSort(retenus.length)] : centre;
+}
+
 function insertAfter(order: string[], afterId: string | undefined, id: string): void {
   const i = afterId === undefined ? -1 : order.indexOf(afterId);
   if (i >= 0) order.splice(i + 1, 0, id);
@@ -92,6 +113,8 @@ export function inscrireEnBataille(battle: BattleState, c: Combatant, apresId?: 
 export interface SummonOpts extends DrsDuCtx {
   /** Durée du Sort en Rounds (null = pas d'expiration par Round — « Jusqu'à l'aube », etc.). */
   rounds?: number | null;
+  /** La divinité de la Prière qui appelle l'invocation ; absente : le culte du lanceur. LDB 40 l.87 */
+  divinite?: string;
   /** Libellé du Sort (journal de dissipation). */
   label?: string;
   rng: RNG;
@@ -100,15 +123,19 @@ export interface SummonOpts extends DrsDuCtx {
 }
 
 /**
- * Invoque la/les créature(s) de `summon` près du lanceur : mute la bataille (combattants et ordre) et rend l'entrée en
+ * Invoque la/les créature(s) de `summon` près du lanceur, ou à sa distance (`aDistance`) : mute la bataille (combattants et ordre) et rend l'entrée en
  * rencontre de chacune, sous le sort qui l'invoque. Hors rencontre, ou sans case libre, rien n'est posé et l'entrée le dit.
  */
 export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Invocation, opts: SummonOpts): EntreeDuJournal[] {
-  const porteur: PorteurDeFiche = 'porteur' in summon ? summon.porteur : { ref: summon.creature.id };
   const rng = opts.rng;
   const { battle, scene, catalogue: cat } = get();
-  const invoque = 'porteur' in summon ? nomDe(caster) : refLabel('creatures', summon.creature, undefined, cat);
-  const count = Math.max(0, resolveFormula(summon.count, caster, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat) + slBonus(opts, summon.countPerSL));
+  const creature = 'porteur' in summon ? undefined
+    : summon.creature.id === SERVITEUR_DIVIN ? serviteurDe(opts.divinite ?? culteDe(caster, cat), cat) : summon.creature.id;
+  const porteur: PorteurDeFiche | undefined = 'porteur' in summon ? summon.porteur : creature === undefined ? undefined : { ref: creature };
+  if (!porteur) return [entreeDeSansObjet(nomDe(caster), { motif: 'invocationSansRenfort', invoque: t('codex.op.invocation.serviteur') })];
+  const invoque = creature === undefined ? nomDe(caster) : refLabel('creatures', { id: creature }, undefined, cat);
+  const tirer = (f: Formula): number => resolveFormula(f, caster, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat);
+  const count = Math.max(0, tirer(summon.count) + slBonus(opts, summon.countPerSL));
   if (count === 0) return [entreeDeSansObjet(nomDe(caster), { motif: 'invocationSansRenfort', invoque })];
   const hostile = summon.allyOfCaster === false;
   if (!battle || !scene || !caster.pos) {
@@ -123,10 +150,13 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
     c.kind = kind;
     if (summon.size) c.size = summon.size;
     for (const t of traitsDeLIndividu(summon.addTraits ?? [], { id, indice: indiceSurLeProfil(c, cat) }, { dejaPortes: c.traits })) grantTrait(c, t, undefined, cat);
+    if (summon.envers) c.psychState = [...(c.psychState ?? []), { type: summon.envers.id, cible: ciblePsy.individu(caster.id), active: true }];
     return c;
   };
   const premier = invoquer(0);
-  const tiles = freeTilesNear(scene, battle, caster.pos, count, premier, cat);
+  const centre = summon.aDistance === undefined ? caster.pos
+    : pointADistance(scene, battle, caster.pos, tirer(summon.aDistance), (sides) => tirer({ dice: { n: 1, sides } }) - 1, cat);
+  const tiles = freeTilesNear(scene, battle, centre, count, premier, cat);
   const placed: Combatant[] = [];
   tiles.forEach((pos, i) => {
     const c = i === 0 ? premier : invoquer(i);

@@ -40,6 +40,7 @@ import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { auteurDeLEffet, cleDeDe, type DemandeDe, type GameOp, type OpsCtx } from '../engine/ops';
 import { nomDeSource } from '../engine/faits';
 import { garanti } from '../lib/garanti';
+import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
 import { libelleDeLEntite } from './codex/humanize';
 import { onLabel } from './codex/triggerLabels';
 import type { EntreeDuJournal } from '../engine/journal';
@@ -273,8 +274,11 @@ function sourceDeLaFoi(actor: Combatant, cat: Catalogue): TriggerSource[] {
 function flowDAbsolution(cat: Catalogue): TriggeredEffect['flow'] {
   const activite = garanti(entreeDe('activities', 'penitence', cat), 'penitence', 'Activité');
   const { paliers } = getTestPolicy(cat);
-  const issue = (sl: number): TriggeredEffect['flow'] => flowFromEffects<EffectOp>([{ type: 'ops', ops: matchOutcomes(activite, { issue: issueDeMarge(sl), roll: null }, cat).flatMap((b) => b.ops ?? []) }]);
-  const reussite = [paliers.normal, paliers.impressionnant, paliers.stupefiant].reduce<TriggeredEffect['flow']>(
+  // Sans Pénitence due, rien à achever.
+  const ops = (sl: number) => matchOutcomes(activite, { issue: issueDeMarge(sl), roll: null }, cat).flatMap((b) => b.ops ?? []).filter(({ op }) => op !== 'penitenceAchevee');
+  const issue = (sl: number): TriggeredEffect['flow'] => flowFromEffects<EffectOp>([{ type: 'ops', ops: ops(sl) }]);
+  const seuils = [0, paliers.normal, paliers.impressionnant, paliers.stupefiant];
+  const reussite = seuils.slice(1).filter((sl, i) => !memeJsonCanonique(ops(sl), ops(seuils[i]))).reduce<TriggeredEffect['flow']>(
     (dessous, value) => ({ kind: 'si', condition: { kind: 'slThreshold', op: '>=', value }, alors: issue(value), sinon: dessous }), issue(0));
   return { kind: 'test', test: { ...garanti(activite.tests?.[0], activite.id, 'Test'), label: activite.label }, reussite, echec: EMPTY_FLOW };
 }
@@ -299,6 +303,10 @@ const cleDeLActe = (s: Jeu, { cle, parLieu }: ActeReconnu): string => (parLieu ?
 
 /** L'acte `acte` a-t-il déjà payé `c` de la période, au lieu où il compte ? LDB 17 l.83 */
 const dejaPaye = (s: Jeu, c: Combatant, acte: ActeReconnu, cat: Catalogue): boolean => acteDejaPaye(c, { ...acte, cle: cleDeLActe(s, acte) }, s.gameTime, cat);
+
+/** Une offre de l'acte `acte` attend-elle la réponse de `c`, à la fenêtre ou dans la pile ? LDB 40 l.100 */
+const offreSansReponse = (s: Jeu, c: Combatant, { cle }: ActeReconnu): boolean =>
+  [s.pendingCascade, ...s.suspendedCascades].some((k) => k?.participants.some((e, i) => i >= k.cursor && e.actorId === c.id && e.meta?.acteOffert?.cle === cle));
 
 /** `c` accepte ce qu'offre l'acte `acte` : il le paie, et le rend `true`, sauf s'il a déjà payé de la période. LDB 40 l.100 */
 export function prendreLActe(get: Get, c: Combatant, acte: ActeReconnu): boolean {
@@ -633,11 +641,12 @@ function resolveInlineFlowTest(c: Combatant, porteur: Combatant, flow: Flow, ctx
   const issue = issueDeTest(res, { requis: ft.requireSL ?? 0 }, cat);
   const branch = issue.reussi ? flow.reussite : flow.echec;
   // Une branche que seul le walker de combat joue (op à crochet, op à dé) y passe dès qu'un store est là. #5676
+  const peche = c.sinPoints ?? 0; // LDB 40 l.36, l.46
   const lines = [entreeDuTestDeclenche(c, teste, ft, difficulty, res, ctx.source), ...(get && set && brancheDuWalkerDeCombat(branch, cat)
     ? applyTriggeredTestBranch(c, issue, { onSuccess: flow.reussite, onFail: flow.echec }, { get, set, opsCtx: { ...ctx, caster: porteur } })
     : runPureFlowLines(c, porteur, branch, { ...ctx, rng, caster: porteur, issue }, get && (() => conditionCtxDe(get()).monde)))];
   // `get` absent (appelant sans store) ⇒ inerte. MSRC 16 l.152 ; LDB 17 l.81
-  if (get) lines.push(...jouerLIssueDuTest(get, c, { reussi: res.success, sl: res.sl, de: res.roll, jet, rng, set, enLigne: true, tue: ctx.issueTue }));
+  if (get) lines.push(...jouerLIssueDuTest(get, c, { reussi: res.success, sl: res.sl, de: res.roll, jet, peche, rng, set, enLigne: true, tue: ctx.issueTue }));
   return lines;
 }
 
@@ -873,7 +882,7 @@ export function applyTriggeredEffects(
   for (const declare of effects) {
     if (declare.trigger !== trigger || flowHasFreeAttack(declare.flow)) continue;
     const eff = figerLEvenement(get(), actor, declare);
-    if (!eff) continue;
+    if (!eff || (eff.acte && estOffert(eff) && offreSansReponse(get(), actor, eff.acte))) continue;
     // Le contexte de la touche (`woundsDealt`/`margin→sl`/`location`/`attackKind`) voyage dans l'opsCtx pour les Conditions `si`.
     const contexte = (): OpsCtx => {
       const auteurId = auteurDeLEffet(actor, eff.source);
@@ -974,12 +983,14 @@ const TEST_DE_PRIERE = { skill: { id: 'priere' } } as const;
 export function resetIssueDuTest(): void { issueEnCours = false; }
 
 /** L'issue d'un Test joué : réussi ou non, son DR, son dé naturel (`null` : aucun dé, ou un dé dont la Colère s'est jouée au
- *  corps du geste), le Test, et `tue` : elle naît d'une issue de Test, seule sa Colère se joue. */
-export interface IssueDuTest { reussi: boolean; sl: number; de: number | null; jet: JetDeTest; tue?: boolean }
+ *  corps du geste), le Test, `tue` : elle naît d'une issue de Test, seule sa Colère se joue, comme à l'égalité d'un Test
+ *  opposé (`statuQuo`) ; `peche` : les Points de Péché d'avant le Test, absents quand rien n'a pu les changer depuis.
+ *  LDB 40 l.36, l.46 */
+export interface IssueDuTest { reussi: boolean; sl: number; de: number | null; jet: JetDeTest; tue?: boolean; peche?: number; statuQuo?: true }
 
 /**
  * ÉMETTEUR UNIQUE de l'issue d'un Test du porteur (`DECLENCHEURS_DE_L_ISSUE_D_UN_TEST`) : `onOwnTestPassed` s'il est
- * réussi, `onOwnTestFailed` sinon ; un statu quo n'est ni l'un ni l'autre, et n'appelle pas. `sl`, le DR du Test, alimente
+ * réussi, `onOwnTestFailed` sinon ; un statu quo n'est ni l'un ni l'autre. `sl`, le DR du Test, alimente
  * `ctx.margin`→`ctx.issue` des paliers `slThreshold` ; `jet`, le Test joué. Les jets que `rollSansPilote` ou le moteur pur
  * (repos, marche forcée) résolvent sans fenêtre ne l'appellent pas : MyEdO/game#7606. Garde-fous : (a) EARLY-OUT si
  * l'acteur ne porte aucune source de ce déclencheur ; (b) RÉ-ENTRANCE : inerte si déjà en cours d'émission. La Colère d'un
@@ -993,8 +1004,8 @@ export function jouerLIssueDuTest(
   const a = typeof actor === 'string' ? porteurParId(get(), actor) : actor;
   if (!a) return [];
   const colere = opts.set && viseLeTest(TEST_DE_PRIERE, opts.jet.teste)
-    ? tablesPosees().jouerLaColereDuTest(get, opts.set, a, { de: opts.de, maladresse: opts.de !== null && isFumble(opts.de, opts.reussi) }) : [];
-  if (issueEnCours || opts.tue) return colere;
+    ? tablesPosees().jouerLaColereDuTest(get, opts.set, a, { de: opts.de, maladresse: opts.de !== null && isFumble(opts.de, opts.reussi), peche: opts.peche }) : [];
+  if (issueEnCours || opts.tue || opts.statuQuo) return colere;
   const etat = get();
   const cat = catalogueDu(etat);
   const trigger = opts.reussi ? 'onOwnTestPassed' : 'onOwnTestFailed';

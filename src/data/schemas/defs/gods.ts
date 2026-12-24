@@ -36,6 +36,8 @@ const doc = document(
     commandements: listeCle(commandementSchema, 'id').optional(),
     /** LDB 40 l.100 */
     penitences: listeCle(acteReconnuSchema, 'id').optional(),
+    /** LDB 40 l.87, l.96 */
+    serviteur: ref('creature').optional(),
     /** Le symbole sacré du culte (`emblemeDe`). LDB 26-35 */
     embleme: emblemeSchema.optional(),
   },
@@ -61,8 +63,9 @@ const doc = document(
     },
     penitences: {
       label: 'Pénitences reconnues',
-      hint: 'Les actes du fidèle qui valent pénitence, un par semaine pour tout le culte ; les autres pénitences se lisent au texte du dieu',
+      hint: 'Les actes du fidèle qui valent pénitence, au rythme de la règle « Actes de foi » pour tout le culte ; les autres pénitences se lisent au texte du dieu',
     },
+    serviteur: { label: 'Serviteur divin', hint: 'La créature du bestiaire dont le Serviteur que la Colère du dieu envoie prend l’apparence (choix maison)' },
     embleme: { label: 'Emblème', hint: 'Symbole sacré du culte, emblème de la garde-robe que portent ses fidèles' },
   },
   {

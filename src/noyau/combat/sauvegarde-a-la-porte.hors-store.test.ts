@@ -76,7 +76,7 @@ const touche = (): AttackResult => ({
 
 /** Aura de Dôme portée par `gardien`, d'Indice `indice` (la DONNÉE du sort, op `domeWard`). */
 const dome = (indice: number): Combatant['activeEffects'] =>
-  ([{ label: 'Dôme', bonus: 0, domeWard: { radiusMeters: 4, ward: { id: 'protection', value: indice } } }] as unknown as Combatant['activeEffects']);
+  ([{ label: 'Dôme', bonus: 0, duration: { scale: 'permanent' }, domeWard: { radiusMeters: 4, ward: { id: 'protection', value: indice } } }] as unknown as Combatant['activeEffects']);
 
 /** L'étape COURANTE de la séquence en vol (celle que la fenêtre servirait). */
 const etapeCourante = (): CascadeStep | undefined => {
@@ -301,7 +301,7 @@ describe('un dé déclaré ARRÊTE la chaîne des modifiers', () => {
     const pretre = mk('heros', 'pretre', { pos: { x: 4, y: 5 } });
     const cible = mk('heros', 'couvert', {
       pos: { x: 6, y: 5 },
-      activeEffects: ([{ label: 'Martyr', bonus: 0, martyrGuard: 'pretre' }] as unknown as Combatant['activeEffects']),
+      activeEffects: ([{ label: 'Martyr', bonus: 0, duration: { scale: 'permanent' }, martyrGuard: 'pretre' }] as unknown as Combatant['activeEffects']),
     });
     const archer = mk('ennemi', 'archer', { pos: { x: 20, y: 5 } });
     setBattle([gardien, pretre, cible, archer]);
