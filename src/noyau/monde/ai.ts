@@ -393,9 +393,9 @@ function targetThreat(resolveTrapping: TrappingResolver, enemy: Combatant, hero:
 
 /** Les cases de la ZdE `forme` visée sur `visee` par un lanceur en `origine`, et ce qu'elles couvrent, quel que soit
  *  l'étage (`casesDeLaZdE`, comme `castCommitZone`). */
-const couvertureDeLaZdE = (forme: FormeDeZdE, origine: Pt, visee: Pt): ((p: Pt) => boolean) => {
+const couvertureDeLaZdE = (forme: FormeDeZdE, origine: Pt, visee: Pt): ((c: Combatant) => boolean) => {
   const cases = casesDeLaZdE(forme, origine, visee);
-  return (p) => casesCouvrent(cases, { x: p.x, y: p.y });
+  return (c) => casesCouvrent(cases, { ...c, pos: c.pos && { x: c.pos.x, y: c.pos.y } });
 };
 
 /**
@@ -419,7 +419,7 @@ function bestAreaCenter(
     if (range != null && chebyshev(enemyPos, center) > range) continue;
     if (!losAt(center)) continue;
     const couvre = couvertureDeLaZdE(forme, enemyPos, center);
-    const covered = heroes.filter((o) => couvre(o.pos!)).length;
+    const covered = heroes.filter(couvre).length;
     if (
       !best || covered > best.covered ||
       (covered === best.covered && (center.x < best.center.x || (center.x === best.center.x && center.y < best.center.y)))
@@ -1156,7 +1156,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
           if (sp.range != null && chebyshev(pos, center) > sp.range) continue;
           if (!losAt(center)) continue;
           const dansLaZone = couvertureDeLaZdE(forme, pos, center);
-          const net = valeurNetteDeZone(enemy, sp.data, shootableHeroes.filter((e) => dansLaZone(e.pos!)), allies.filter((f) => dansLaZone(f.pos!)), sansCible);
+          const net = valeurNetteDeZone(enemy, sp.data, shootableHeroes.filter(dansLaZone), allies.filter(dansLaZone), sansCible);
           if (!best || net > best.net) best = { center, net };
         }
         if (best && best.net > 0) candidates.push({ action: { kind: 'incantationDeZone', spell: sp.id, center: best.center }, kind: 'incantationDeZone', utility: best.net, targetId: '', coord: best.center });

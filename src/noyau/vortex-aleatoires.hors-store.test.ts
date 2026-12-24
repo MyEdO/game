@@ -5,7 +5,11 @@ import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.te
 import type { Combatant } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineEtapes, type ChoisitCle, type PoseDe } from './cascade.testkit';
-import { advanceTurn, applyCast, castZoneSpell, runEnemyAI } from './combatFlow';
+import { advanceTurn, applyCast, castZoneSpell, crochetDePoussee, runEnemyAI, toucherLesCouverts } from './combatFlow';
+import { applyZoneCrossings } from './combatPlacement';
+import { runHitModifiers } from './combat/hitModifiers';
+import { catalogueDuDestin } from './destin.testkit';
+import { idDeFixture } from '../data/idDeFixture.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { netDuTest } from './contre-sort.testkit';
 import { appliquerLInstantane, instantaneDeLaCoop } from './coop';
@@ -80,6 +84,11 @@ const passer = (banc: Banc): void => advanceTurn(banc.getState, banc.setState);
 const auRound = (banc: Banc, round: number): void => banc.setState({ battle: { ...banc.getState().battle!, round, turn: 0 } });
 const perdu = (c: Combatant): number => c.wounds.max - c.wounds.current;
 
+/** Trait de sauvegarde de fixture « 1d10 ≥ Indice ». LDB 85 l.98 */
+const SAUVEGARDE = idDeFixture('trait', 'sauvegarde-du-vortex');
+poserLeDataset('traits', (livre) => [...livre,
+  { id: SAUVEGARDE, type: 'traits', label: 'Sauvegarde de fixture', desc: '', indice: { label: 'Indice' }, source: { book: 'livre-de-base', page: 1 }, capabilities: { wardSave: true } },
+] as never);
 poserLeDataset('spells', (livre) => livre.map((s) => (SORTS.includes(s.id) ? { ...s, cn: 2 } : s)));
 
 describe('Vortex aléatoires : la pose et le premier déplacement', () => {
@@ -444,5 +453,193 @@ describe('Vortex aléatoires : les cinq Sorts', () => {
     };
     expect(joues([12, 2], [22, 12], [2, 12], [12, 22])).toBe('groupes');
     expect(joues([14, 12], [15, 12], [16, 12], [17, 12], [18, 12], [19, 12], [20, 12])).toBe('vortex');
+  });
+});
+
+describe('Vortex aléatoires : le cœur suit le sort de la touche (CRB 025 l.25)', () => {
+  /** Au cœur 5e, un héros à Destin au centre du nuage, le Soleil violet invoqué ; rend la main à sa fenêtre de Destin. */
+  function sousLeSoleil() {
+    const c = ouvrirLeCombat({ ...heros('h2', 15, 10), fate: 2, wounds: blessuresDeBase(60) } as Combatant, ennemi('loin', 2, 22));
+    c.banc.setState({ catalogue: catalogueDuDestin('5e') });
+    lancer(c.banc, CENDRE, 4);
+    const etapes = jouer(c.banc).map((e) => e.kind);
+    expect(c.banc.getState().pendingFateSave).toMatchObject({ heroId: 'h2', source: 'avantLesDegats' });
+    return { ...c, etapes };
+  }
+
+  it('la fenêtre de Destin ouverte, le cœur attend : ni Test ni mort', () => {
+    const { banc, lu, etapes } = sousLeSoleil();
+    expect(etapes).toEqual(['vortexCap', 'vortexTrajectoire', 'vortexDistance']);
+    expect([banc.getState().pendingCascade, banc.getState().fateSaveQueue, lu('h2').dead ?? false, perdu(lu('h2'))]).toEqual([null, [], false, 0]);
+  });
+
+  it('le Sort nié, le cœur ne frappe pas', () => {
+    const { banc, lu } = sousLeSoleil();
+    banc.getState().fenetreChoisir('destin', 'issue', 'eviter');
+    jouer(banc);
+    expect([lu('h2').dead ?? false, perdu(lu('h2')), lu('h2').fate, lu('h2').psychState ?? []]).toEqual([false, 0, 1, []]);
+  });
+
+  it('le Destin gardé, le cœur frappe une fois après les Dégâts, et le Destin sauve de la mort', () => {
+    const { banc, lu } = sousLeSoleil();
+    banc.getState().fenetreChoisir('destin', 'issue', 'accepter');
+    const etapes = jouer(banc);
+    expect(perdu(lu('h2'))).toBe(6);
+    expect(etapes.filter((e) => e.kind === 'testDeclenche')).toHaveLength(1);
+    expect([lu('h2').exitReason, lu('h2').fate]).toEqual(['destin', 1]);
+  });
+
+  /** Le Projectile d'un vortex à cœur, qui aveugle, touche `cible` hors de toute pose. */
+  function projectileACoeur(cible: Combatant, critWound = false) {
+    const c = ouvrirLeCombat(cible, ennemi('loin', 2, 22));
+    lancer(c.banc, TORNADE);
+    jouer(c.banc, des({ metres: 4 }), 'O');
+    const { lancer: lance } = c.vortex()[0].vortex!;
+    const coeur = { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'aveugle' } }] } } as never;
+    toucherLesCouverts(c.banc.getState, c.banc.setState, c.lu('lanceur'), { ...lance, critWound, spell: { ...lance.spell, effects: undefined } as never }, [c.lu(cible.id)], { effets: coeur, cibles: [c.lu(cible.id)] });
+    return { ...c, aveugle: () => c.lu(cible.id).conditions.some((e) => e.id === 'aveugle') };
+  }
+
+  it.each([[1, false], [11, true]])('un Projectile attend la sauvegarde d’Indice %i, puis son cœur frappe : %s (LDB 85 l.98)', (indice, frappe) => {
+    const { banc, aveugle } = projectileACoeur(ennemi('sauf', 18, 10, { wounds: blessuresDeBase(90), traits: [{ id: SAUVEGARDE, value: indice }] as never }));
+    expect(banc.getState().pendingCascade?.participants.map((e) => e.kind)).toContain('sauvegarde');
+    expect(aveugle()).toBe(false);
+    jouer(banc);
+    expect(aveugle()).toBe(frappe);
+  });
+
+  it('un Projectile critique attend les fenêtres du Critique, puis son cœur frappe une fois (LDB 63 l.30)', () => {
+    const { banc, lu, aveugle } = projectileACoeur(ennemi('blesse', 18, 10, { wounds: blessuresDeBase(90) }), true);
+    expect(banc.getState().pendingCascade?.participants.map((e) => e.kind)).toContain('localisationDuCoup');
+    expect(aveugle()).toBe(false);
+    jouer(banc);
+    expect(aveugle()).toBe(true);
+    expect(lu('blesse').conditions.find((c) => c.id === 'aveugle')?.value).toBe(1);
+  });
+});
+
+describe('Vortex aléatoires : qui y entre est touché (VDM 07 l.491 ; VDM 09 l.301)', () => {
+  /** Un vortex de `sort` centré en (18,10), de (16,8) à (20,12). */
+  function pose(sort: string, drDOption: number, ...autres: Combatant[]) {
+    const c = ouvrirLeCombat(...autres);
+    lancer(c.banc, sort, drDOption);
+    jouer(c.banc);
+    expect(c.vortex()[0].vortex?.centre).toMatchObject({ x: 18, y: 10 });
+    const marcher = (id: string, ...cases: [number, number][]) => {
+      const path = cases.map(([x, y]) => ({ x, y }));
+      c.lu(id).pos = path[path.length - 1];
+      applyZoneCrossings(c.banc.getState, c.banc.setState, c.lu(id), path);
+    };
+    return { ...c, marcher };
+  }
+
+  it('à pied, une fois par déplacement du vortex, puis de nouveau au suivant', () => {
+    const { banc, lu, marcher } = pose(CENDRE, 0, ennemi('marcheur', 18, 15, { wounds: blessuresDeBase(60) }), ennemi('loin', 2, 22));
+    marcher('marcheur', [18, 14], [18, 13]);
+    expect(perdu(lu('marcheur'))).toBe(0);
+    marcher('marcheur', [18, 12], [18, 13], [18, 14]);
+    expect(perdu(lu('marcheur'))).toBe(6);
+    marcher('marcheur', [18, 13], [18, 12]);
+    expect(perdu(lu('marcheur'))).toBe(6);
+    auRound(banc, 2);
+    passer(banc);
+    avanceEtapeCascade(banc.getState, des({ direction: 5 }));
+    expect(perdu(lu('marcheur'))).toBe(12);
+    marcher('marcheur', [18, 13], [18, 12]);
+    expect(perdu(lu('marcheur'))).toBe(12);
+  });
+
+  it('le geste de déplacement du joueur touche, et le journal garde la touche', () => {
+    const { banc, lu } = pose(CENDRE, 0, { ...heros('marcheur', 18, 15), wounds: blessuresDeBase(60) } as Combatant, ennemi('loin', 2, 22));
+    const { getState: jeu } = banc;
+    banc.setState({ battle: { ...jeu().battle!, turn: 1, acted: false, movementUsed: 0 } });
+    jeu().cliquerLaCaseDuCombat({ x: 18, y: 12 }, { confirm: true });
+    expect(lu('marcheur').pos).toMatchObject({ x: 18, y: 12 });
+    expect(perdu(lu('marcheur'))).toBe(6);
+    expect(jeu().battle!.log.some((e) => e.entree.sorte === 'fait' && e.entree.fait.cible === 'marcheur')).toBe(true);
+  });
+
+  it('celui que le vortex a balayé en se déplaçant n’est pas touché de nouveau en y marchant', () => {
+    const { lu, marcher } = pose(CENDRE, 0, ennemi('balaye', 18, 11, { wounds: blessuresDeBase(60) }), ennemi('loin', 2, 22));
+    expect(perdu(lu('balaye'))).toBe(6);
+    marcher('balaye', [18, 12], [18, 13], [18, 12]);
+    expect(perdu(lu('balaye'))).toBe(6);
+  });
+
+  it('poussé dedans, il est touché (LDB 47 l.479)', () => {
+    const { banc, lu } = pose(CENDRE, 0, ennemi('pousse', 18, 14, { wounds: blessuresDeBase(60) }), ennemi('loin', 2, 22));
+    crochetDePoussee(banc.getState, banc.setState).onPoussee({ op: 'push', direction: 'N' } as never, 6, lu('pousse'), {} as never);
+    expect(lu('pousse').pos).toMatchObject({ x: 18, y: 11 });
+    expect(perdu(lu('pousse'))).toBe(6);
+  });
+
+  it('à la Course, il est touché (LDB 15 l.41)', () => {
+    const { banc, lu } = pose(CENDRE, 0, { ...heros('coureur', 18, 17), wounds: blessuresDeBase(60) } as Combatant, ennemi('loin', 2, 22));
+    const { getState: jeu } = banc;
+    banc.setState({ battle: { ...jeu().battle!, turn: 1, acted: false, movementUsed: 0 } });
+    jeu().ouvrirLaCourse({ x: 18, y: 12 });
+    expect(avanceEtapeCascade(jeu, () => 5)).toBe('course');
+    expect(lu('coureur').pos).toMatchObject({ x: 18, y: 12 });
+    expect(perdu(lu('coureur'))).toBe(6);
+  });
+
+  it('au recul d’une arme Perturbante, il est touché (LDB 62 l.272-274)', () => {
+    const { banc, lu } = pose(CENDRE, 0, ennemi('recule', 18, 14, { wounds: blessuresDeBase(60) }), { ...heros('frappeur', 18, 15), modeDeTouche: 'repousse' } as Combatant, ennemi('loin', 2, 22));
+    runHitModifiers({
+      get: banc.getState, set: banc.setState, attacker: lu('frappeur'), target: lu('recule'), attaque: 'melee', differe: false,
+      weapon: { id: 'fleau', label: 'Fléau', type: 'melee', damage: 0, qualities: [{ id: 'perturbante' }] } as never,
+      res: { hit: true, attackerRoll: 1, netSL: 6, critical: false, advantageTo: null, defenderDefeated: false, woundsLost: 3, damage: 3, issue: { id: 'touche' } } as never,
+      encaisse: () => {}, ouvrirSauvegarde: () => {}, ouvrirLeDestin: () => {},
+    });
+    expect(lu('recule').pos).toMatchObject({ x: 18, y: 11 });
+    expect(perdu(lu('recule'))).toBe(6);
+  });
+
+  it.each([[12, false], [10, true]])('jusqu’à la rangée %i, le Soleil violet le tue : %s (VDM 09 l.303)', (y, meurt) => {
+    const { banc, lu, marcher } = pose(CENDRE, 4, ennemi('marcheur', 18, 15, { wounds: blessuresDeBase(60) }), ennemi('loin', 2, 22));
+    marcher('marcheur', ...[14, 13, 12, 11, 10].filter((r) => r >= y).map((r): [number, number] => [18, r]));
+    jouer(banc);
+    expect([perdu(lu('marcheur')) >= 6, lu('marcheur').dead ?? false]).toEqual([true, meurt]);
+  });
+
+  it('la Tornade projette hors d’elle ou dans elle sans retoucher ce qu’elle vient de balayer (VDM 07 l.491)', () => {
+    const { lu } = pose(TORNADE, 0, ennemi('balaye', 18, 10, { wounds: blessuresDeBase(90) }), ennemi('loin', 2, 22));
+    expect(perdu(lu('balaye'))).toBe(17);
+  });
+});
+
+describe('Vortex aléatoires : une grande créature se touche par toute son empreinte (VDM 02 l.81 ; LDB 47 l.28)', () => {
+  const grand = (x: number, y: number) => ennemi('grand', x, y, { size: 'monstrueuse', wounds: blessuresDeBase(90) } as never);
+
+  it('le vortex la balaie par un bord, son ancre hors du chemin, et la frappe une fois', () => {
+    const { banc, lu } = ouvrirLeCombat(grand(15, 5), ennemi('loin', 2, 22));
+    lancer(banc, CENDRE);
+    jouer(banc);
+    expect(perdu(lu('grand'))).toBe(6);
+  });
+
+  it('elle étouffe au Round quand un bord est dans le nuage (VDM 09 l.301)', () => {
+    const { banc, lu } = ouvrirLeCombat(grand(17, 5), ennemi('loin', 2, 22));
+    lancer(banc, CENDRE);
+    jouer(banc);
+    const avant = perdu(lu('grand'));
+    runCombatHooks('onRoundEnd', { get: banc.getState, set: banc.setState, battle: banc.getState().battle!, sink: () => {} } as never);
+    expect(perdu(lu('grand'))).toBeGreaterThan(avant);
+  });
+
+  it('Que soufflent les Quatre Vents ! : le groupe d’un voisin la couvre par un bord (LDB 47 l.28)', () => {
+    const { banc, lu } = ouvrirLeCombat(grand(9, 1), ennemi('n', 10, 5));
+    lancer(banc, VENTS, 0, 'groupes');
+    draineEtapes(banc.getState, 60, des(), (e) => (e.kind === 'cibleRepartie' ? 'n' : undefined));
+    expect(lu('grand').conditions.map((c) => c.id)).toContain('a-terre');
+  });
+});
+
+describe('Tempête de magma : un vortex resté sur place ne produit rien (VDM 10 l.542)', () => {
+  it('le Tableau à 5, aucun petit vortex, 4 DR à l’option', () => {
+    const { banc, vortex } = ouvrirLeCombat(ennemi('loin', 2, 22));
+    lancer(banc, MAGMA, 4);
+    expect(jouer(banc, des({ test: 95, direction: 5 })).filter((e) => e.kind === 'vortexDirection')).toHaveLength(1);
+    expect(vortex()).toHaveLength(1);
   });
 });

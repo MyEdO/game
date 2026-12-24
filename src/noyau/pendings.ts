@@ -821,6 +821,9 @@ export interface ToucheDeProjectile {
   sauvegarde?: AttackResult['sauvegarde'];
   /** Le Destin de la cible déjà décidé à sa fenêtre, jumeau d'`AttackResult.destin`. CRB 025 l.25 ; CRB 070 l.31 */
   destin?: AttackResult['destin'];
+  /** Les effets du cœur du vortex qui touche la cible, joués après ceux du Sort, une fois la touche non ignorée. VDM 09 l.303 ;
+   *  CRB 025 l.25 */
+  coeur?: Flow;
   /** IDENTITÉ du Sort source pour la dissipation (LDB 46 l.158-160), composée à l'ouverture du
    *  lancement (`applyCast`) : donnée pure, elle voyage telle quelle plutôt que d'être recomposée à la
    *  reprise — une 2ᵉ composition serait une 2ᵉ vérité. */
@@ -970,11 +973,13 @@ export interface SortSurLaCible {
   critWound: boolean;
   /** Le Destin de la cible déjà décidé à sa fenêtre, jumeau d'`AttackResult.destin`. CRB 025 l.25 */
   destin?: AttackResult['destin'];
+  /** Les effets du cœur du vortex qui touche la cible, jumeaux de `ToucheDeProjectile.coeur`. VDM 09 l.303 ; CRB 025 l.25 */
+  coeur?: Flow;
 }
 
 /** UN LANCER DE SORT ABOUTI, en DONNÉE : ce qu'il fixe pour chaque cible qu'il touche, Projectile (`ToucheDeProjectile`) ou non
  *  (`SortSurLaCible`), au lancement et à chaque déplacement du vortex qu'il pose. LDB 47 l.28 ; VDM 02 l.81-83 */
-export interface LancerDuSort extends Pick<SortSurLaCible, 'casterId' | 'spell' | 'duree' | 'overcastDurationSteps' | 'drDOption' | 'chosenTableRolls' | 'conjureForm' | 'sourceSpell' | 'critWound'>,
+export interface LancerDuSort extends Pick<SortSurLaCible, 'casterId' | 'spell' | 'duree' | 'overcastDurationSteps' | 'drDOption' | 'chosenTableRolls' | 'conjureForm' | 'sourceSpell' | 'critWound' | 'coeur'>,
   Pick<ToucheDeProjectile, 'overcastDamageSteps'> {
   res: CastResult & Partial<MissileResult>;
 }

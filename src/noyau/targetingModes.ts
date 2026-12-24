@@ -733,7 +733,7 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
       applyZoneCrossings(get, set, active, approachPath); // Mur de feu & co (L11)
       journaliserLEscalade(get, active, approachPath);
       noteApproachMove(active, moveFrom); // LDB 21 l.27 — événement EN ATTENTE, scellé par l'attaque qui suit
-      set({ battle: { ...b, moveSnapshot: snapshot, movementUsed: (b.movementUsed ?? 0) + plan.cost, movedPreAction: b.movedPreAction || !b.acted, action: null, reachable: new Map(), preview: null } });
+      set({ battle: { ...get().battle!, moveSnapshot: snapshot, movementUsed: (b.movementUsed ?? 0) + plan.cost, movedPreAction: b.movedPreAction || !b.acted, action: null, reachable: new Map(), preview: null } });
       bus.emit(EVT.SCENE_DIRTY);
     }
     if (option.freeKind) {

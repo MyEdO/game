@@ -11,7 +11,7 @@ import type { FabriqueDId } from '../../engine/fabriqueDId';
 import type { VortexDeclare } from '../../engine/spellRange';
 import { DIR8_DELTA, type Dir8 } from '../../geometry/dir8';
 import type { LancerDuSort } from '../pendings';
-import { footprintChebyshev, footprintN, type Corps } from './footprint';
+import { footprintChebyshev, footprintN, occupiesTile, type Corps } from './footprint';
 import type { Pt } from './path';
 import { spellSLFor, zoneTalentSpellDRMod, type FormeDeZdE } from '../../engine/magic';
 import { chebyshev } from '../../engine/grid';
@@ -86,13 +86,15 @@ export interface BattleZone {
 }
 
 /** Un vortex posé : son centre et son rayon en cases, le Round de son dernier déplacement, le mouvement que son op déclare et le
- *  lancer qui touche ce qu'il balaie ; `ephemere` : il disparaît après un déplacement. VDM 02 l.70-97 ; VDM 10 l.542 */
+ *  lancer qui touche ce qu'il balaie ; `touches` : ceux que son dernier déplacement a touchés, absent tant qu'il n'en a fait
+ *  aucun ; `ephemere` : il disparaît après un déplacement. VDM 02 l.70-97 ; VDM 10 l.542 */
 export interface VortexDeZone {
   centre: Pt;
   rayon: number;
   deplaceAu: number;
   mouvement: VortexDeclare;
   lancer: LancerDuSort;
+  touches?: string[];
   ephemere?: true;
 }
 
@@ -113,16 +115,17 @@ export const trajetDuVortex = (centre: Pt, cap: Dir8 | null, cases: number): Pt[
 
 /** Ceux de `presents` qu'un disque de `rayon` cases touche le long de `trajet`, une fois chacun, dans l'ordre où il les atteint.
  *  VDM 02 l.81 */
-export function balayes<C extends Pick<Combatant, 'pos'>>(presents: readonly C[], trajet: readonly Pt[], rayon: number): C[] {
-  const rang = (c: C): number => (c.pos ? trajet.findIndex((p) => (p.z ?? 0) === (c.pos!.z ?? 0) && chebyshev(p, c.pos!) <= rayon) : -1);
+export function balayes<C extends CorpsDeZone>(presents: readonly C[], trajet: readonly Pt[], rayon: number, cat: Catalogue): C[] {
+  const disques = trajet.map((p) => discTiles(p, rayon, p.z));
+  const rang = (c: C): number => disques.findIndex((cases) => casesCouvrent(cases, c, cat));
   return presents.map((c) => ({ c, n: rang(c) })).filter(({ n }) => n >= 0).sort((a, b) => a.n - b.n).map(({ c }) => c);
 }
 
 /** Ceux de `presents` que touche le cœur d'un vortex le long de `trajet` : les balayés, et les structures dont il longe ou
  *  franchit l'arête. VDM 09 l.301 */
-export function auCoeur(presents: readonly Combatant[], trajet: readonly Pt[], rayon: number): Combatant[] {
+export function auCoeur(presents: readonly Combatant[], trajet: readonly Pt[], rayon: number, cat: Catalogue): Combatant[] {
   const [structures, autres] = [presents.filter(isStructure), presents.filter((c) => !isStructure(c))];
-  return [...balayes(autres, trajet, rayon), ...structures.filter((s) =>
+  return [...balayes(autres, trajet, rayon, cat), ...structures.filter((s) =>
     trajet.some((p) => (p.z ?? 0) === (s.structureEdge?.z ?? 0) && structureFaceCells(s).some((f) => chebyshev(p, f) <= rayon)))];
 }
 
@@ -137,11 +140,23 @@ export const zoneSansEffetSur = (z: BattleZone, c: Combatant, cat: Catalogue = c
   z.source?.kind === 'sort' && immuneToSpellDomain(c.traits, z.domainId?.id, cat)
     ? { motif: 'immuniteAuDomaine', sort: z.source.id } : null;
 
-/** `tiles` couvrent-elles la case `p`, à son étage ? */
-export const casesCouvrent = (tiles: readonly Pt[], p: Pt): boolean =>
-  tiles.some((t) => t.x === p.x && t.y === p.y && (t.z ?? 0) === (p.z ?? 0));
+/** Ce dont l'appartenance d'un corps à une zone se lit : son ancre et son empreinte. */
+type CorpsDeZone = Pick<Combatant, 'pos' | 'size' | 'footprint'>;
 
-export const zoneCovers = (z: BattleZone, p: Pt): boolean => casesCouvrent(z.tiles, p);
+/** `tiles` couvrent-elles une case au moins de l'empreinte de `c`, à son étage ? SEULE appartenance d'un corps à des cases.
+ *  LDB 47 l.28 ; VDM 02 l.81 */
+export function casesCouvrent(tiles: readonly Pt[], c: CorpsDeZone, cat: Catalogue = catalogueDuProcessus()): boolean {
+  const { pos } = c;
+  if (!pos) return false;
+  const cote = footprintN(c, cat);
+  return tiles.some((t) => (t.z ?? 0) === (pos.z ?? 0) && occupiesTile(pos, cote, t.x, t.y));
+}
+
+export const zoneCovers = (z: BattleZone, c: CorpsDeZone, cat: Catalogue = catalogueDuProcessus()): boolean => casesCouvrent(z.tiles, c, cat);
+
+/** Le corps `c`, qui parcourt `path`, passe-t-il dans la zone `z` ? */
+export const zoneTraversee = (z: BattleZone, c: CorpsDeZone, path: readonly Pt[], cat: Catalogue): boolean =>
+  path.some((pos) => zoneCovers(z, { ...c, pos }, cat));
 
 /** Cases bloquant la Ligne de Vue (toutes zones opaques confondues). */
 export const losBlockingTiles = (zones: BattleZone[] | undefined): Pt[] =>
@@ -306,7 +321,7 @@ export const ctxDuPoseur = (z: BattleZone, vise: Combatant, presents: Combatant[
   ...(z.drDIncantation === undefined ? {} : { drDIncantation: spellSLFor(z.drDIncantation, vise, zoneTalentSpellDRMod(presents, cat), cat) }),
 });
 
-/** Traversée : applique l'`onCross` de chaque zone dont une case du CHEMIN fait partie —
+/** Traversée : applique l'`onCross` de chaque zone où le corps passe le long du CHEMIN (`zoneTraversee`) —
  *  UNE application par zone et par déplacement (« quiconque traverse le mur »). Zones GATÉES par
  *  un `crossTest` (Forêt d'épines) sont SAUTÉES ici (fonction PURE, sans accès get/set) — résolues
  *  cadence-aware par `applyZoneCrossings` (combatPlacement.ts), seule couture qui les traite. */
@@ -325,7 +340,7 @@ export function crossZones(
   if (mover.dead || isOutOfAction(mover)) return lines;
   for (const z of zones ?? []) {
     if (!z.onCross?.length || z.crossTest) continue;
-    if (!path.some((p) => zoneCovers(z, p))) continue;
+    if (!zoneTraversee(z, mover, path, cat)) continue;
     const sansEffet = zoneSansEffetSur(z, mover, cat);
     if (sansEffet) { lines.push(entreeDeSansObjet(nomDe(mover), sansEffet)); continue; }
     lines.push(...applyOps(mover, z.onCross, { idNeuf, caster: resolveCaster(z.casterId), auteurId: z.casterId ?? null, rng, ...ctxDuPoseur(z, mover, [mover], cat), resolveTrapping, catalogue: cat, now }));
@@ -347,7 +362,7 @@ export function zonesRoundTick(
     if (!perRound) continue;
     const caster = z.casterId ? combatants.find((c) => c.id === z.casterId) : undefined;
     const occupants = combatants.filter((c) =>
-      c.pos && !c.dead && !isOutOfAction(c) && zoneCovers(z, c.pos) && zoneTargets(z, c, cat) && !zoneSansEffetSur(z, c, cat));
+      !c.dead && !isOutOfAction(c) && zoneCovers(z, c, cat) && zoneTargets(z, c, cat) && !zoneSansEffetSur(z, c, cat));
     const contextes = occupants.map((c) => ({ ...(caster ? { caster } : {}), auteurId: z.casterId ?? null, ...ctxDuPoseur(z, c, occupants, cat) }));
     occupants.forEach((combatant, i) => {
       for (const entree of jouer(combatant, perRound, contextes[i])) out.push({ entree, combatant });

@@ -166,7 +166,7 @@ export function gainDeLExposition(pc: PendingCorruption, cat: Catalogue): number
 export function faitDuGainDeCorruption(s: Pick<Jeu, 'battle'>, hero: Combatant, n: number, cat: Catalogue = catalogueDuProcessus()): FaitDeCorruption | null {
   if (!recoitLaCorruption(hero, cat)) return null;
   const pos = inBattleId(s.battle, hero.id)?.pos ?? hero.pos;
-  if (n > 0 && pos && (s.battle?.zones ?? []).some((z) => z.noCorruption && zoneCovers(z, pos))) {
+  if (n > 0 && (s.battle?.zones ?? []).some((z) => z.noCorruption && zoneCovers(z, { ...hero, pos }, cat))) {
     return { genre: 'corruption', cible: hero.id, camp: campOf(hero), valeur: 0, contre: 'protection' };
   }
   return { genre: 'corruption', cible: hero.id, camp: campOf(hero), valeur: n, total: (hero.corruption ?? 0) + n };

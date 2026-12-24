@@ -25,6 +25,7 @@ import { bus, EVT } from '../bus';
 import { battleRng } from '../battleRng';
 import { revealPurpose } from '../combatEffects';
 import { toucherLesCouverts } from '../combatFlow';
+import { journaliser } from '../combatLog';
 import { touchActors } from '../combatOrParty';
 import { designeGaranti } from '../ligneDeJet';
 import { pushStep } from '../cascade';
@@ -34,7 +35,8 @@ import type { BuiltCascadeStep } from '../stepBrand';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { CascadeStep, EtapeDeVortex } from '../pendings';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
-import { inBattleId } from '../monde/combatants';
+import { corpsDuCouple, inBattleId } from '../monde/combatants';
+import type { Pt } from '../monde/path';
 import {
   auCoeur,
   balayes,
@@ -138,6 +140,33 @@ function ouvrirLaDistance(get: Get, set: SetFn, zoneId: string, cap: Dir8): void
   }, revealPurpose('combat', false));
 }
 
+/** Ceux de `presents` que le vortex `zone` de `lanceur` touche le long de `trajet`, et ceux qu'y touche son cœur. */
+function prisLeLongDe(get: Get, { vortex: { rayon, mouvement: { coeur } } }: ZoneVortex, lanceur: Combatant, presents: readonly Combatant[], trajet: readonly Pt[]) {
+  const { catalogue: cat, scene } = get();
+  return {
+    couverts: balayes(presents, trajet, rayon, cat),
+    coeur: coeur && { effets: coeur.effets, cibles: auCoeur(presents, trajet, rayonDuDisque('diameter', valeurSansTirage(coeur.diametre, lanceur, cat), sceneMetresPerTile(scene)), cat) },
+  };
+}
+
+/** Touche `mover` et l'autre corps de son couple, qui parcourent `path`, par chaque vortex où ils entrent et dont le dernier
+ *  déplacement ne les a pas touchés. VDM 07 l.491 ; VDM 09 l.301 */
+export function toucherQuiEntre(get: Get, set: SetFn, mover: Combatant, path: readonly Pt[]): void {
+  const { battle, catalogue: cat } = get();
+  for (const zone of battle?.zones?.filter(estVortex) ?? []) {
+    const { touches, centre, lancer } = zone.vortex;
+    const lanceur = vortexDe(get, zone.id)?.lanceur;
+    if (!touches || !lanceur) continue;
+    for (const c of corpsDuCouple(battle, mover)) {
+      if (touches.includes(c.id) || isOutOfAction(c, cat)) continue;
+      const { couverts, coeur } = prisLeLongDe(get, zone, lanceur, path.map((pos) => ({ ...c, pos })), [centre]);
+      if (!couverts.length) continue;
+      touches.push(c.id);
+      journaliser(get, set, toucherLesCouverts(get, set, lanceur, lancer, [c], coeur && { ...coeur, cibles: coeur.cibles.length ? [c] : [] }), 'etat', { actorId: c.id });
+    }
+  }
+}
+
 /** Déplace le vortex `zoneId` de `metres` vers `cap`, ou le laisse sur place, puis touche une fois chacun de ceux qu'il balaie ;
  *  hors de la carte, ou éphémère, il disparaît. VDM 02 l.81-97 ; VDM 10 l.542 */
 function deplacer(get: Get, set: SetFn, zoneId: string, cap: Dir8 | null, metres: number): EntreeDuJournal[] {
@@ -151,14 +180,12 @@ function deplacer(get: Get, set: SetFn, zoneId: string, cap: Dir8 | null, metres
   const centre = trajet[trajet.length - 1];
   const surLaCarte = (r: number, centres = trajet) => clampZoneTiles(centres.flatMap((p) => discTiles(p, r, p.z)), scene?.dimensions);
   const tiles = surLaCarte(rayon, [centre]);
-  const arrivee: ZoneVortex = { ...zone, tiles, vortex: { ...zone.vortex, centre, deplaceAu: garanti(battle, zoneId, 'combat du vortex').round } };
+  const { combatants, round } = garanti(battle, zoneId, 'combat du vortex');
+  const { couverts, coeur } = prisLeLongDe(get, zone, lanceur, combatants.filter((c) => !isOutOfAction(c, cat)), trajet);
+  const arrivee: ZoneVortex = { ...zone, tiles, vortex: { ...zone.vortex, centre, deplaceAu: round, touches: couverts.map((c) => c.id) } };
   const lignes = [entreeDeDeplacement(zone, cap, metres), ...changer(get, set, zone, tiles.length && !ephemere ? arrivee : null)];
   bus.emit(EVT.ANIM_AOE, { de: lanceur.id, centre, tiles: surLaCarte(rayon), sort: lancer.spell.id });
-  const presents = garanti(get().battle, zoneId, 'combat du vortex').combatants.filter((c) => !isOutOfAction(c, cat));
-  const coeur = mouvement.coeur;
-  lignes.push(...toucherLesCouverts(get, set, lanceur, lancer, balayes(presents, trajet, rayon), coeur && {
-    effets: coeur.effets, cibles: auCoeur(presents, trajet, rayonDuDisque('diameter', valeurSansTirage(coeur.diametre, lanceur, cat), mpt)),
-  }));
+  lignes.push(...toucherLesCouverts(get, set, lanceur, lancer, couverts, coeur));
   const petits = mouvement.petits;
   if (petits && cap && metres <= petits.jusquA && tiles.length) {
     const nombre = Math.min(petits.max, quantiteParDR(petits.nombre, { drDIncantation: lancer.res.sl, drDOption: lancer.drDOption }, lanceur, cat));
@@ -170,12 +197,12 @@ function deplacer(get: Get, set: SetFn, zoneId: string, cap: Dir8 | null, metres
 
 /** Produit au centre de `parent` un vortex plus petit, qui se déplace une fois aussitôt. VDM 10 l.542 */
 function produireUnPetit(get: Get, set: SetFn, parent: ZoneVortex, petits: NonNullable<VortexDeZone['mouvement']['petits']>, rayon: number): void {
-  const { mouvements } = parent.vortex.mouvement;
-  const { lancer } = parent.vortex;
+  const { touches: _touches, ...mobile } = parent.vortex;
+  const { lancer, mouvement: { mouvements } } = mobile;
   const { perRound: _perRound, onCross: _onCross, ...zone } = parent;
   const petit: ZoneVortex = {
     ...structuredClone(zone), id: get().forgerUnId('zone'), tiles: clampZoneTiles(discTiles(parent.vortex.centre, rayon, parent.vortex.centre.z), get().scene?.dimensions), // #2097
-    vortex: structuredClone({ ...parent.vortex, rayon, ephemere: true as const, mouvement: { mouvements }, lancer: { ...lancer, spell: { ...lancer.spell, damage: petits.degats, effects: petits.effets as SpellData['effects'] } } }), // #2097
+    vortex: structuredClone({ ...mobile, rayon, ephemere: true as const, mouvement: { mouvements }, lancer: { ...lancer, spell: { ...lancer.spell, damage: petits.degats, effects: petits.effets as SpellData['effects'] } } }), // #2097
   };
   const battle = garanti(get().battle, petit.id, 'combat du vortex');
   battle.zones = [...(battle.zones ?? []), petit];

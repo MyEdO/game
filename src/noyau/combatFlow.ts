@@ -7357,7 +7357,7 @@ function occupantsVises(
   // LDB 85 l.302 / LDB 10 l.1026). C'est ce filtre qui CONSTITUE la zone : chaque candidat est donc sa zone.
   const affected = (c: Combatant): boolean =>
     affects == null || evalCondition(affects, combatConditionCtx(c, { caster, now: ctx.now, issue: issueDeMarge(spellSLFor(ctx.sl, c, undefined, cat)), catalogue: cat }), cat);
-  return pool.filter((c) => !isOutOfAction(c, cat) && c.pos && casesCouvrent(cases, c.pos) && (!excludesCaster || c.id !== caster.id) && affected(c));
+  return pool.filter((c) => !isOutOfAction(c, cat) && casesCouvrent(cases, c, cat) && (!excludesCaster || c.id !== caster.id) && affected(c));
 }
 
 /** La pose d'une ZdE : sa visée et, quand sa forme est chiffrée, ses cases (`casesDeLaZdE`). */
@@ -8187,18 +8187,19 @@ function appliquerToucheDeProjectile(get: Get, set: SetFn, ch: ToucheDeProjectil
   // Effets ADDITIONNELS d'un Projectile sur la cible (« Grands feux d'U'Zhul » : +2 En flammes, À
   // Terre ; « Drain » : soigne le lanceur) — lus depuis `spell.effects` (Flow éditable, feuilles
   // `on:'target'`).
-  if (spellOps(spell.effects, 'target').length) {
+  const jouerLesEffets = (flow: Flow): EntreeDuJournal[] => {
     // Surincantation de DURÉE sur un PROJECTILE (#1695) : la touche transporte les pas alloués
     // (`ch.overcastDurationSteps`) — la règle se relit à sa SOURCE UNIQUE (`overcastDurationParts`),
     // appliquée par `dureeDuLancer` comme dans la branche non-projectile. Sans elle, les effets
     // durables d'un Projectile (dont ses États PORTÉS) ignoraient les DR dépensés sur la Durée.
     const { mult: ocMult, bonusRounds: ocBonus } = overcastDurationParts(overcastSourceOf(spell), ch.overcastDurationSteps ?? 0, get().catalogue);
-    lignes.push(...runCastFlow(get, set, cible, caster, spellFlowFor(spell.effects, 'target'), ctxDuLancer(get, set, caster, spell, {
+    return runCastFlow(get, set, cible, caster, flow, ctxDuLancer(get, set, caster, spell, {
       sl: spellSLFor(mres.sl, cible, ch.zoneTalentMod, get().catalogue), duree: dureeDuLancer(get, caster, spell, mres.sl, ocMult, ocBonus),
       overcastDurationSteps: ch.overcastDurationSteps, drDOption: ch.drDOption, chosenTableRolls: ch.chosenTableRolls,
       sourceSpell: ch.sourceSpell, conjureForm: ch.conjureForm, location: loc,
-    })));
-  }
+    }));
+  };
+  if (spellOps(spell.effects, 'target').length) lignes.push(...jouerLesEffets(spellFlowFor(spell.effects, 'target')));
   // Vol de vie (LDB 48 — Mort : Caresse de Laniph, Vol de vie) : op `lifeSteal` du Flow (on:'caster')
   // — le lanceur récupère une fraction des Blessures RÉELLEMENT infligées (`ctx.woundsDealt`, jamais
   // plus que les PB perdus par la cible). Le missile ne joue pas le sous-Flow `caster`, on applique
@@ -8211,6 +8212,7 @@ function appliquerToucheDeProjectile(get: Get, set: SetFn, ch: ToucheDeProjectil
   // Interruption de Focalisation : un Projectile magique blesse aussi un focaliseur (LDB 46 l.144).
   checkFocusInterruption(get, set, cible);
   lignes.push(...riderDuDomaine(get, set, caster, spell, cible, { drDIncantation: mres.sl, location: loc }));
+  if (ch.coeur) lignes.push(...jouerLesEffets(ch.coeur));
   return clore(get, ch, avecLaLigne({ ...coup, location: loc, woundsLost: blessures, critiques: infligees }), { ...mres, location: loc, woundsLost: blessures }, infligees);
 }
 
@@ -8274,7 +8276,7 @@ function riderDuDomaine(get: Get, set: SetFn, caster: Combatant, spell: SpellDat
  * UN SORT NON PROJECTILE APPLIQUÉ À UNE CIBLE qu'il atteint (`atteinteDuSort`), jumeau d'`appliquerToucheDeProjectile` :
  * RÉ-ENTRANT, la reprise du Destin le rappelle avec la décision (`SortSurLaCible.destin`). Un sort offensif
  * (`spellIsOffensive`) est une attaque contre la cible : son Destin s'offre avant les effets, et nié le sort n'en a aucun
- * sur elle. Puis les effets `target`, le Coup Critique d'une Incantation critique et le rider de Domaine.
+ * sur elle. Puis les effets `target`, le Coup Critique d'une Incantation critique, le rider de Domaine et le cœur du vortex.
  * CRB 025 l.25 ; CRB 071 l.153 ; CRB 067 l.13 ; LDB 46 l.30 ; LDB 18 l.21 ; #6166
  */
 function appliquerLeSortSurCible(get: Get, set: SetFn, caster: Combatant, cible: Combatant, s: SortSurLaCible): EntreeDuJournal[] {
@@ -8288,13 +8290,14 @@ function appliquerLeSortSurCible(get: Get, set: SetFn, caster: Combatant, cible:
     if (destin === 'nie') return [{ sorte: 'coup', issue: issueNiee(caster, cible, { id: spell.id }) }];
   }
   const avantLeCoup = s.critWound ? instantaneAvantLeCoup(cible) : null; // LDB 17 l.32
-  const lignes = runCastFlow(get, set, cible, caster, spellFlowFor(spell.effects, 'target'), ctxDuLancer(get, set, caster, spell, {
+  const jouerLesEffets = (flow: Flow): EntreeDuJournal[] => runCastFlow(get, set, cible, caster, flow, ctxDuLancer(get, set, caster, spell, {
     sl: s.sl, ...(s.marge != null ? { marge: s.marge } : {}), duree: s.duree, overcastDurationSteps: s.overcastDurationSteps, drDOption: s.drDOption,
     chosenTableRolls: s.chosenTableRolls, sourceSpell: s.sourceSpell, conjureForm: s.conjureForm,
   }));
+  const lignes = jouerLesEffets(spellFlowFor(spell.effects, 'target'));
   // LDB 46 l.30 ; LDB 18 l.21
   if (avantLeCoup && cible.wounds.current < avantLeCoup.wounds.current) applyCoupCritiqueSec(get, set, cible, s.roll, 'incantation-critique', { attackerId: caster.id, weapon: spell.label, source: sourceDuLancer(caster.id, spell, s.sl) }, lignes, caster, avantLeCoup);
-  return [...lignes, ...riderDuDomaine(get, set, caster, spell, cible, { drDIncantation: s.sl, location: hitLocationByShape(reverseRoll(s.roll), cible.bodyShape, get().catalogue) })];
+  return [...lignes, ...riderDuDomaine(get, set, caster, spell, cible, { drDIncantation: s.sl, location: hitLocationByShape(reverseRoll(s.roll), cible.bodyShape, get().catalogue) }), ...(s.coeur ? jouerLesEffets(s.coeur) : [])];
 }
 
 /**
@@ -8371,18 +8374,21 @@ function appliquerLeLancerSurCible(
 }
 
 /** Ce que le lancer `lancer` fait à `cibles`, qu'un vortex balaie en un déplacement ou qu'un groupe désigné couvre : les Dégâts et
- *  les effets du Sort, puis ceux du cœur du vortex à celles de `coeur`. LDB 47 l.28 ; VDM 02 l.81 ; VDM 07 l.465 ; VDM 09 l.301 */
+ *  les effets du Sort, et avec eux ceux du cœur du vortex à celles de `coeur` ; une structure du seul cœur n'en subit que les
+ *  effets. LDB 47 l.28 ; VDM 02 l.81 ; VDM 07 l.465 ; VDM 09 l.301-303 */
 export function toucherLesCouverts(get: Get, set: SetFn, caster: Combatant, lancer: LancerDuSort, cibles: readonly Combatant[], coeur?: { effets: Flow; cibles: readonly Combatant[] }): EntreeDuJournal[] {
   const { spell, res } = lancer;
   const portee: PorteeDuSort = { sl: res.sl, niRequired: res.niRequired, zoneTalentMod: zoneTalentSpellDRMod([...cibles], get().catalogue), cibles: cibles.map((c) => c.id) };
   const projectile = isMagicMissile(spell);
   const lignes: EntreeDuJournal[] = [];
-  for (const c of new Set([...cibles, ...(coeur?.cibles ?? [])])) {
-    const couvert = cibles.includes(c);
-    if (projectile && couvert) markAttacked(caster, c);
-    if (couvert) lignes.push(...(projectile ? toucherParLeLancer : appliquerLeLancerSurCible)(get, set, caster, c, lancer, portee));
-    if (projectile && couvert && !isOutOfAction(c, get().catalogue)) emitCombatEvent('onStartled', { get, set, battle: get().battle, self: c, sink: (e) => lignes.push(e), triggerCtx: { rng: battleRng(), startleCause: 'magic' } });
-    if (coeur?.cibles.includes(c) && atteinteDuSort(get, caster, spell, c, { mres: res, zoneTalentMod: portee.zoneTalentMod }).atteint)
+  for (const c of cibles) {
+    if (projectile) markAttacked(caster, c);
+    const touche: LancerDuSort = coeur?.cibles.includes(c) ? { ...lancer, coeur: structuredClone(coeur.effets) } : lancer; // #2097
+    lignes.push(...(projectile ? toucherParLeLancer : appliquerLeLancerSurCible)(get, set, caster, c, touche, portee));
+    if (projectile && !isOutOfAction(c, get().catalogue)) emitCombatEvent('onStartled', { get, set, battle: get().battle, self: c, sink: (e) => lignes.push(e), triggerCtx: { rng: battleRng(), startleCause: 'magic' } });
+  }
+  if (coeur) for (const c of coeur.cibles.filter((x) => !cibles.includes(x))) {
+    if (atteinteDuSort(get, caster, spell, c, { mres: res, zoneTalentMod: portee.zoneTalentMod }).atteint)
       lignes.push(...runCastFlow(get, set, c, caster, coeur.effets, ctxDuLancer(get, set, caster, spell, { sl: drDuSortContre(portee, c, get().catalogue), drDOption: lancer.drDOption, duree: lancer.duree, sourceSpell: lancer.sourceSpell })));
   }
   return lignes;
@@ -11251,6 +11257,7 @@ function appliquerLaCourse(get: Get, set: SetFn, step: CascadeStep & { result: C
   const b = markActed(get, set);
   set({ battle: { ...b, action: null, runBudget, movementUsed: (battle.movementUsed ?? 0) + cost, reachable: new Map(), preview: null } });
   journaliser(get, set, lignes, 'deplacement', { actorId: c.id, entite: entiteDAction('course') });
+  if (cost) applyZoneCrossings(get, set, c, chemin.slice(0, stopIdx + 1));
   return lignes;
 }
 

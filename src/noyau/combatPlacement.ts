@@ -15,7 +15,7 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { sizeGap } from '../engine/size';
 import { catalogueDu } from '../engine/catalogueDu';
 import { isOutOfAction } from '../engine/conditions';
-import { crossZones, ctxDuPoseur, zoneCovers, zoneSansEffetSur } from './monde/zones';
+import { crossZones, ctxDuPoseur, zoneSansEffetSur, zoneTraversee } from './monde/zones';
 import { battleRng } from './battleRng';
 import { ev, prolonger } from './combatLog';
 import { bus, EVT } from './bus';
@@ -24,6 +24,7 @@ import { occupied, premiereCaseEnAnneaux } from './monde/combatGeometry';
 import type { Flow as CoreFlow, EffectOp } from '../engine/flowCore';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { testerLaTraverseeDeZone } from './combat/triggeredTest';
+import { toucherQuiEntre } from './combat/vortex';
 import { normaliserLesAppuis } from './monde/poseDuDecor';
 import { placerLeCouple } from './monde/spawn';
 import { mountOf } from './mount';
@@ -184,7 +185,8 @@ export function removeEntity(get: Get, set: SetFn, id: string) {
 /** Traversée de zones persistantes (Mur de feu, LDB 47 — L11) au terme d'un déplacement :
  *  applique l'`onCross` des zones SANS `crossTest` et journalise (comportement inchangé) ; pour les
  *  zones GATÉES (Forêt d'épines, LDB 48 l.749 : « doit réussir un Test… sans posséder le Talent… »),
- *  route un `test` cadence-aware par le hook — succès → `onCross` sauté, échec → identique à `onCross`.
+ *  route un `test` cadence-aware par le hook — succès → `onCross` sauté, échec → identique à `onCross` ; un vortex touche
+ *  qui y entre (`toucherQuiEntre`).
  *  (La Téléportation ne « traverse » pas — apparition — et n'appelle pas ce helper.)
  *  `resolveCaster` résout via la primitive PARTAGÉE `actorIn` (docs/primitives.md, table des primitives — combat
  *  OU groupe) plutôt qu'une fermeture `inBattleId` ad hoc : un lanceur mort/inconscient (`dead`/États)
@@ -202,9 +204,10 @@ export function applyZoneCrossings(get: Get, set: SetFn, mover: Combatant, path:
   const lines = crossZones(battle.zones, mover, path, resolveCaster, battleRng(), forgerUnId, objetDuNarratif(campaignNarratif), catalogue, get().gameTime);
   battle.log = prolonger(get(), battle.log, lines.map((l) => ev('etat', l, mover.id)));
   if (lines.length) bus.emit(EVT.SCENE_DIRTY);
+  toucherQuiEntre(get, set, mover, path);
   if (mover.dead || isOutOfAction(mover, catalogue)) return;
   for (const z of battle.zones) {
-    if (!z.crossTest || !path.some((p) => zoneCovers(z, p))) continue;
+    if (!z.crossTest || !zoneTraversee(z, mover, path, catalogue)) continue;
     const sansEffet = zoneSansEffetSur(z, mover, catalogue);
     if (sansEffet) {
       const b = get().battle;

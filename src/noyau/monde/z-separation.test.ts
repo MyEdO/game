@@ -105,8 +105,8 @@ describe('z-blindness #807 — zoneCovers / onCross / perRound / barrière', () 
   };
 
   it('zoneCovers — POSITIF même étage, NÉGATIF autre étage même (x,y)', () => {
-    expect(zoneCovers(zoneOnZ1, { x: 4, y: 4, z: 1 })).toBe(true);
-    expect(zoneCovers(zoneOnZ1, { x: 4, y: 4, z: 0 })).toBe(false);
+    expect(zoneCovers(zoneOnZ1, { pos: { x: 4, y: 4, z: 1 } })).toBe(true);
+    expect(zoneCovers(zoneOnZ1, { pos: { x: 4, y: 4, z: 0 } })).toBe(false);
   });
 
   it("onCross (crossZones) — NÉGATIF : mover z0 traverse le même (x,y) que la zone z1, inerte", () => {
@@ -154,7 +154,7 @@ describe('z-blindness #807 — zoneCovers / onCross / perRound / barrière', () 
     const authored: SceneEffectZone = { id: 'z', label: 'brasier', area: { kind: 'rect', x: 4, y: 4, w: 1, h: 1 }, z: 1, onCross: [{ op: 'wounds', amount: 1 }] };
     const [battleZone] = sceneZonesToBattle([authored]);
     expect(battleZone.tiles).toEqual([{ x: 4, y: 4, z: 1 }]);
-    expect(zoneCovers(battleZone, { x: 4, y: 4, z: 0 })).toBe(false);
+    expect(zoneCovers(battleZone, { pos: { x: 4, y: 4, z: 0 } })).toBe(false);
   });
 });
 

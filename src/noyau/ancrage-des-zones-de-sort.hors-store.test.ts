@@ -112,9 +112,9 @@ describe('ancrage des zones persistantes (LDB 47 l.28 ; LDB 48 l.252, l.389, l.7
     expect(zones()).toHaveLength(1);
     expect(zones()[0]).toMatchObject({ casterId: lanceur.id, source: { kind: 'sort', id: cible.id }, rounds: 4 });
     expect(zones()[0].tiles).toHaveLength(25);
-    expect(zoneCovers(zones()[0], centre)).toBe(true);
-    expect(zoneCovers(zones()[0], { x: 10, y: 5, z: 1 })).toBe(true);
-    expect(zoneCovers(zones()[0], { x: 11, y: 5, z: 1 })).toBe(false);
+    expect(zoneCovers(zones()[0], { pos: centre })).toBe(true);
+    expect(zoneCovers(zones()[0], { pos: { x: 10, y: 5, z: 1 } })).toBe(true);
+    expect(zoneCovers(zones()[0], { pos: { x: 11, y: 5, z: 1 } })).toBe(false);
   });
 
   it('la ZdE utilise le point validé, le rayon surincanté et l’étage malgré l’occupant en bordure', () => {
@@ -128,10 +128,10 @@ describe('ancrage des zones persistantes (LDB 47 l.28 ; LDB 48 l.252, l.389, l.7
     expect(jeu().pendingCast).toBeNull();
     expect(zones()).toHaveLength(1);
     expect(zones()[0].tiles).toHaveLength(25);
-    expect(zoneCovers(zones()[0], { ...centre, x: 4 })).toBe(true);
-    expect(zoneCovers(zones()[0], bord)).toBe(true);
-    expect(zoneCovers(zones()[0], { ...bord, x: 9 })).toBe(false);
-    expect(zoneCovers(zones()[0], { ...bord, z: 0 })).toBe(false);
+    expect(zoneCovers(zones()[0], { pos: { ...centre, x: 4 } })).toBe(true);
+    expect(zoneCovers(zones()[0], { pos: bord })).toBe(true);
+    expect(zoneCovers(zones()[0], { pos: { ...bord, x: 9 } })).toBe(false);
+    expect(zoneCovers(zones()[0], { pos: { ...bord, z: 0 } })).toBe(false);
   });
 
   it('le disque existe à vide, survit un round puis disparaît au terme de sa durée', () => {
@@ -144,7 +144,7 @@ describe('ancrage des zones persistantes (LDB 47 l.28 ; LDB 48 l.252, l.389, l.7
     expect(zones()).toHaveLength(1);
     expect(zones()[0]).toMatchObject({ casterId: lanceur.id, source: { kind: 'sort', id: point.id }, rounds: 2 });
     expect(zones()[0].tiles).toHaveLength(9);
-    expect(zoneCovers(zones()[0], dansLeVide)).toBe(true);
+    expect(zoneCovers(zones()[0], { pos: dansLeVide })).toBe(true);
     resolveRoundBoundary(jeu, banc.setState);
     expect(zones().map((zone) => zone.rounds)).toEqual([1]);
     resolveRoundBoundary(jeu, banc.setState);
@@ -168,9 +168,9 @@ describe('ancrage des zones persistantes (LDB 47 l.28 ; LDB 48 l.252, l.389, l.7
 
     expect(jeu().pendingCast).toBeNull();
     expect(zones()).toHaveLength(1);
-    expect(zoneCovers(zones()[0], lanceur.pos!)).toBe(true);
-    expect(zoneCovers(zones()[0], { ...lanceur.pos!, z: 0 })).toBe(false);
-    expect(zoneCovers(zones()[0], { x: 2, y: 5, z: 1 })).toBe(true);
+    expect(zoneCovers(zones()[0], { pos: lanceur.pos! })).toBe(true);
+    expect(zoneCovers(zones()[0], { pos: { ...lanceur.pos!, z: 0 } })).toBe(false);
+    expect(zoneCovers(zones()[0], { pos: { x: 2, y: 5, z: 1 } })).toBe(true);
   });
 
   it('hors combat, la persistance du sort paraît dans le journal', () => {

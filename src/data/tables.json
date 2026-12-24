@@ -3276,7 +3276,7 @@
         "label": "Diriger le vortex"
       }
     },
-    "maison": "Un vortex franchit les murs et disparaît hors de la carte. Au Test de trajectoire raté, la direction se tire au Tableau de mouvements, 1 et 5 compris. Sur 5, il touche ceux qu’il couvre. Il ne touche un combattant qu’une fois par déplacement. Un lanceur qui n’a pas eu de tour déplace son vortex à la fin du Round. Il ne touche que l’étage où il se déplace. Il se dissipe quand son lanceur a quitté la rencontre.",
+    "maison": "Un vortex franchit les murs et disparaît hors de la carte. Au Test de trajectoire raté, la direction se tire au Tableau de mouvements, 1 et 5 compris. Sur 5, il touche ceux qu’il couvre. Il ne touche un combattant qu’une fois par déplacement, qu’il le balaie ou que ce combattant y entre ensuite, à pied ou poussé. Un lanceur qui n’a pas eu de tour déplace son vortex à la fin du Round. Il ne touche que l’étage où il se déplace. Il se dissipe quand son lanceur a quitté la rencontre.",
     "entries": [
       {
         "id": "disparition",

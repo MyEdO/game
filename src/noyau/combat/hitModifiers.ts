@@ -47,7 +47,8 @@ import { isUnarmed } from '../../engine/items';
 import { woundsFromHit } from '../../engine/woundsCalc';
 import { distanceDeCombat } from '../monde/footprint';
 import { casesDansLaPorteeSansPlancher, porteeEnCases } from '../../engine/grid';
-import { reculPerturbant, poserLeRecul } from '../combatPlacement';
+import { applyZoneCrossings, reculPerturbant, poserLeRecul } from '../combatPlacement';
+import { tilesBetween } from '../monde/lineOfSight';
 import { type Scene } from '../monde/scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { actorIn } from '../monde/combatants';
@@ -197,7 +198,7 @@ export function organicProjectile(w: Weapon): boolean {
 
 /** Ce que fait la touche réussie d'un mode : son issue, et ce qu'elle écrit ; `null` quand le mode ne joue pas sur elle
  *  et que la touche garde ses Dégâts. */
-type EffetDuMode = () => { issue: AttackResult['issue']; ecrire: () => Applique; suite?: SuiteDuMode } | null;
+type EffetDuMode = () => { issue: AttackResult['issue']; ecrire: (ctx: Pick<HitModifierCtx, 'get' | 'set'>) => Applique; suite?: SuiteDuMode } | null;
 
 /** L'effet du mode de touche armé de l'attaquant `l.attacker` quand cette attaque le porte (elle le consomme alors),
  *  `null` sinon, comme pour une frappe passive. LDB 62 l.272-274 ; CRB 021 l.63 ; CRB 021 l.191 ; CRB 021 l.592 ; CRB 037 l.11 ; LDB 10 l.1037 */
@@ -220,7 +221,13 @@ function repoussePerturbante({ etat, attacker, target, res }: LectureDeTouche): 
   const recul = reculPerturbant(etat, attacker, target, wanted, catalogueDu(etat));
   return {
     issue: { id: 'repoussement', attaquant: nomDe(attacker), cible: nomDe(target), metres: meters, bloque: (recul?.moved ?? 0) < wanted },
-    ecrire: () => { if (recul && etat.scene && etat.battle) poserLeRecul(etat.battle, etat.scene, target, recul.pos); return []; },
+    ecrire: ({ get, set }) => {
+      if (!recul || !target.pos || !etat.scene || !etat.battle) return [];
+      const depart = { ...target.pos };
+      poserLeRecul(etat.battle, etat.scene, target, recul.pos);
+      applyZoneCrossings(get, set, target, [...tilesBetween(depart, recul.pos), { ...recul.pos }]);
+      return [];
+    },
   };
 }
 
@@ -506,7 +513,7 @@ export const TABLES = {
         if (!joue) return { res: l.res, ecrire: () => { consommer(); return []; } };
         return {
           res: { ...l.res, woundsLost: 0, damage: 0, issue: joue.issue, ...(joue.suite ? { suiteDuMode: joue.suite } : {}) },
-          ecrire: () => { consommer(); return joue.ecrire(); },
+          ecrire: (ctx) => { consommer(); return joue.ecrire(ctx); },
         };
       },
     },

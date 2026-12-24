@@ -32,7 +32,7 @@ export function meilleurCap(
   const { distance, trajectoire } = deplacementDuVortex(v.mouvements, cat);
   const cases = porteeEnCases(formulaExpectation({ dice: distance }, caster, cat), metresPerTile);
   const trajet = (depart: Dir8, cap: Dir8): Pt[] => trajetDuVortex(centreAuContact(caster, rayon, depart, cat), cap, cases);
-  const vers = (depart: Dir8, cap: Dir8): number => nette(caster, spell, balayes(presents, trajet(depart, cap), rayon), ctx);
+  const vers = (depart: Dir8, cap: Dir8): number => nette(caster, spell, balayes(presents, trajet(depart, cap), rayon, cat), ctx);
   const p = probabiliteDeReussite(cibleDuTest(testValue(caster, trajectoire, undefined, cat), trajectoire.difficulty, 0, getTestPolicy(cat)), undefined, cat);
   const valeur = (cap: Dir8): number => p * vers(cap, cap) + (1 - p) * DIR8_ORDER.reduce((n, tire) => n + vers(cap, tire), 0) / DIR8_ORDER.length;
   const mieux = maxBy(DIR8_ORDER, valeur)!;
@@ -64,7 +64,7 @@ export function meilleurePose(
     const zone = (c: Combatant): Pt[] => (c.pos ? discTiles(c.pos, rayon, c.pos.z) : []);
     let groupes: Groupe[] = presents
       .filter((c) => aPortee(c) && (!noeud.parmi || evalCondition(noeud.parmi, combatConditionCtx(c, { ...drsAttendus(ctx), caster, catalogue: cat }), cat)))
-      .map((centre) => ({ centre, couverts: presents.filter((c) => c.pos && casesCouvrent(zone(centre), c.pos)) }));
+      .map((centre) => ({ centre, couverts: presents.filter((c) => casesCouvrent(zone(centre), c, cat)) }));
     const total = { valeur: 0, cases: [] as Pt[] };
     for (let n = nombreDeDesignations(noeud, drsAttendus(ctx), caster, cat); n > 0; n--) {
       const mieux = meilleurGroupe(caster, sort, groupes, ctx);

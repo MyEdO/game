@@ -9,7 +9,7 @@ import type { Combatant, EffectSource } from '../../engine/types';
 import { DIR8_DELTA, DIR8_ORDER, type Dir8 } from '../../geometry/dir8';
 import { Scene, isWalkable, rectJouable } from './scene';
 import { Pt, MoveEnv, tileKey, climbTraverseFor, walkComponentsFrom, walkComponentAt } from './path';
-import { footprintTiles, footprintN, occupiesTile, distanceDeContact, porteParLaScene } from './footprint';
+import { footprintChebyshev, footprintTiles, footprintN, occupiesTile, distanceDeContact, porteParLaScene } from './footprint';
 import { inBattleId } from './combatants';
 import { sizeGap } from '../../engine/size';
 import { requiredTerrains } from '../../engine/ops';
@@ -266,9 +266,9 @@ export function inRect(p: Pt, r: { x: number; y: number; w: number; h: number })
  *  - effets DÉCLENCHÉS d'aire (`TriggeredEffect.on = {near, radiusMeters}`, triggeredEffects : tout
  *    Trait/Talent/Atout/État qui pose une zone SOURCE-AGNOSTIQUE → `GameOp[]` à chaque cible).
  * Le tri par distance sert le plafond « N plus proches » (Tir de zone) ; les autres applicateurs sont
- * insensibles à l'ordre (effet indépendant par cible). `dist` (défaut : Chebyshev centre-à-centre,
- * Z-AWARE #798) est surchargeable pour une distance d'EMPREINTE (footprint-aware, `distanceDeCombat`)
- * quand la Taille des combattants compte (effets déclenchés d'aire centrés sur un combattant).
+ * insensibles à l'ordre (effet indépendant par cible). `dist` (défaut : Chebyshev du centre à l'EMPREINTE du combattant,
+ * Z-AWARE #798) est surchargeable pour une distance entre deux empreintes (`distanceDeCombat`), celle des effets déclenchés
+ * d'aire centrés sur un combattant.
  * CHOIX z du défaut : une aire de zone (souffle, munition, zone déclenchée) est HORIZONTALE — elle ne
  * porte qu'un centre `Pt` (jamais de portée verticale à mesurer) ; le défaut ne compte donc QUE les
  * combattants du MÊME étage que `center` (`center.z ?? 0`), les autres valant `Infinity` (hors rayon,
@@ -279,7 +279,7 @@ export function inRect(p: Pt, r: { x: number; y: number; w: number; h: number })
 export function combatantsWithinRadius(
   center: Pt, radiusTiles: number, combatants: Combatant[], filter?: (c: Combatant) => boolean,
   dist: (center: Pt, c: Combatant) => number = (ctr, c) =>
-    (ctr.z ?? 0) === (c.pos!.z ?? 0) ? chebyshev(ctr, c.pos!) : Infinity,
+    (ctr.z ?? 0) === (c.pos!.z ?? 0) ? footprintChebyshev(ctr, 1, c.pos!, footprintN(c)) : Infinity,
 ): Combatant[] {
   return combatants
     .filter((c) => c.pos && dist(center, c) <= radiusTiles && (!filter || filter(c)))
