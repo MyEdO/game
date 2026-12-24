@@ -472,7 +472,11 @@ export type RaisonDuRefus =
   | { motif: 'manoeuvreEnDelai'; manoeuvre: NomDeDonnee; minute: number }
   | { motif: 'attelageIncomplet' | 'vehiculeALArret' | 'vehiculeDejaAvance' }
   | { motif: 'stationDejaServie'; station: NomDeDonnee }
-  /** Le véhicule n'a que `reserve` points de `jauge`, la manœuvre en coûte `cout`. */
+  | { motif: 'bordFerme' }
+  | { motif: 'pieceDejaTiree'; arme: NomDeDonnee }
+  | { motif: 'tropGrandPourLaPlace'; qui: NomDeDonnee; vehicule: NomDeDonnee }
+  | { motif: 'allieRetenu'; qui: NomDeDonnee }
+  /** Le véhicule n'a que `reserve` points de `jauge`, le geste en coûte `cout`. */
   | { motif: 'reserveDuVehicule'; jauge: NomDeDonnee; cout: number; reserve: number }
   | { motif: 'horsDeLaRoute'; qui: NomDeDonnee }
   | { motif: 'bourseInsuffisante'; cout: Money }

@@ -26,6 +26,7 @@ import { pointDeCase, tileKey } from './path';
 import { estAbsent } from './terrain';
 import { casesTenues, corpsEnPlace, findFreeTile } from './combatGeometry';
 import { placeCombatant, placerLeCouple } from './spawn';
+import { campOf } from '../../engine/relations';
 import type { CarteDeCases } from '../translationDeLaScene';
 import { bus, EVT } from '../bus';
 import type { Combatant, ShipPoste, FireArc, Weapon } from '../../engine/types';
@@ -149,6 +150,25 @@ export function bordDe(combatants: readonly Combatant[], c: Combatant, cat: Cata
   const vehicule = vehiculeDeBord(combatants, c, cat);
   const corps = vehicule && combatants.filter((x) => vehiculeDeBord(combatants, x, cat)?.id === vehicule.id);
   return corps && { vehicule, corps, gens: corps.filter((x) => !tireLaCoque(x, cat)) };
+}
+
+/** Le véhicule de `c` parmi `combatants`, et son bord fermé (`vehicles.json › bords`) quand la station qu'il y tient y est. */
+function bordFermeDe(combatants: readonly Combatant[], c: Combatant, cat: Catalogue): { vehicule: Combatant; bord: string } | undefined {
+  const station = stationTenue(combatants, c, cat);
+  const vehicule = station && shipOfCrew(combatants, c.id);
+  const fiche = vehicule && entreeDe('vehicles', vehicule.creatureId, cat);
+  const bord = fiche?.stations?.find((s) => s.station.id === station!.id)?.bord?.id;
+  return vehicule && bord !== undefined && fiche!.bords!.some((b) => b.id === bord && b.ferme) ? { vehicule, bord } : undefined;
+}
+
+/** Le véhicule dont un bord fermé (`bordFermeDe`) sépare `auteur` et `cible` parmi `combatants`, `undefined` quand rien ne les
+ *  sépare : ils y sont ensemble, l'un est ce véhicule même, ou `auteur` tire dehors de l'arme `arme` de la pièce qu'il sert.
+ *  `auteur` absent : dehors. EW 16 l.11-15 ; EW 19 l.11-15 */
+export function bordQuiSepare(combatants: readonly Combatant[], auteur: Combatant | undefined, cible: Combatant, cat: Catalogue, arme?: string): Combatant | undefined {
+  const chezLAuteur = auteur && bordFermeDe(combatants, auteur, cat);
+  const chezLaCible = bordFermeDe(combatants, cible, cat);
+  if (chezLaCible) return chezLaCible.vehicule.id === auteur?.id || (chezLAuteur?.vehicule.id === chezLaCible.vehicule.id && chezLAuteur.bord === chezLaCible.bord) ? undefined : chezLaCible.vehicule;
+  return !chezLAuteur || chezLAuteur.vehicule.id === cible.id || (arme !== undefined && auteur!.mannedPoste?.item.uid === arme) ? undefined : chezLAuteur.vehicule;
 }
 
 /** `c` est-il un PASSAGER au combat — un membre d'ÉQUIPAGE d'une coque présente, à l'échelle MER ? Le NAVIRE agit
@@ -484,9 +504,10 @@ export function dechargerApresUsage(
 }
 
 /** L'arme que recharge le Tour de `active` (`weaponUid`, à défaut la première à recharger) et son PORTEUR, qui y dépense
- *  son Action : `active` lui-même, son Action du Tour (`acted`) ; le chef d'une pièce de `active` sans Tour propre
+ *  son Action : `active` lui-même, son Action du Tour (`acted`), la pièce qu'il aide à servir comprise ; le chef d'une pièce de `active` sans Tour propre
  *  (`order`), son engagement du Round (`crewActed`). Lu par le gate `arme-a-recharger`, `rechargerLArme` et l'IA.
- *  LDB 62 l.335 ; CRB 086 l.296 ; LDB 13 l.106 (arbitrage #3595, 2026-11-07) ; MDG 14 l.37 */
+ *  LDB 62 l.335 ; CRB 086 l.296 ; LDB 13 l.106 (arbitrage #3595, 2026-11-07) ; MDG 14 l.37 ;
+ *  EW 16 l.29 */
 export function rechargeDuTour(
   active: Combatant,
   battle: { combatants: Combatant[]; order: string[]; acted?: boolean; crewActed?: Record<string, string[]> },
@@ -499,7 +520,8 @@ export function rechargeDuTour(
   const porteurs = [...(battle.acted ? [] : [active]), ...chefs].filter((c) => !isOutOfAction(c, cat) && canTakeAction(c, cat));
   const parTest = entreeDe('regles', 'rechargement', cat)?.rechargeParTestEtendu;
   for (const porteur of porteurs) {
-    const arme = porteur.weapons.find((w) => {
+    const servie = porteur.mannedPoste && mannedPosteWeapon(porteur, porteur.mannedPoste, cat);
+    const arme = [...porteur.weapons, ...(servie && !porteur.weapons.some((w) => w.uid === servie.uid) ? [servie] : [])].find((w) => {
       if (weaponUid != null && w.uid !== weaponUid) return false;
       if (aRecharger(porteur, w)) return true;
       const coups = coupsRestants(porteur, w, cat);
@@ -511,16 +533,18 @@ export function rechargeDuTour(
 }
 
 /** Postes qu'un `actor` peut REJOINDRE maintenant : ceux d'un emplacement/coque ADJACENT (empreinte, ≤ 1 case)
- *  dont il ne fait PAS DÉJÀ partie de l'équipage. Une pièce déjà servie reste « rejoignable » en SUPPORT (Arme
+ *  dont il ne fait PAS DÉJÀ partie de l'équipage ; une pièce qui nomme sa `station`, de son camp seul, s'il est à pied et
+ *  libre de la sienne (`posee`). Une pièce déjà servie reste « rejoignable » en SUPPORT (Arme
  *  d'équipe : on peut être plusieurs à servir) — `serveAtPoste` décide ensuite chef-vs-support. KIND-AGNOSTIQUE
  *  (héros/PNJ/ennemi) — SOURCE UNIQUE de la disponibilité « Servir cette pièce », consommée par l'affordance
  *  JOUEUR ET l'énumération IA. PUR. */
-export function servablePostes(scene: Scene | null, actor: Combatant, combatants: Combatant[]): { hull: Combatant; poste: ShipPoste }[] {
+export function servablePostes(scene: Scene | null, actor: Combatant, combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): { hull: Combatant; poste: ShipPoste }[] {
   if (!actor.pos || isOutOfAction(actor)) return [];
   const out: { hull: Combatant; poste: ShipPoste }[] = [];
   for (const hull of combatants) {
     if (!hull.postes?.length || !hull.pos || !auContact(scene, actor, hull)) continue;
-    for (const poste of hull.postes) if (!(poste.crewIds ?? []).includes(actor.id)) out.push({ hull, poste });
+    const aBord = campOf(hull) === campOf(actor) && !actor.mountId && !actor.riderId && !stationTenue(combatants, actor, cat)?.posee;
+    for (const poste of hull.postes) if (!(poste.crewIds ?? []).includes(actor.id) && (!poste.station || aBord)) out.push({ hull, poste });
   }
   return out;
 }

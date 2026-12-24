@@ -16,7 +16,8 @@ import { t as tr } from '../i18n';
 import { elanDe } from '../engine/elan';
 import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { bordDe, vehiculeDeBord } from './monde/shipPostes';
+import { bordDe, bordQuiSepare, vehiculeDeBord } from './monde/shipPostes';
+import { isVehicle } from '../engine/coque';
 import { collectionDuCatalogue, entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { groupeDeLArme } from '../data/schemas/catalogue/objets';
 import { qualityRefLabel, refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
@@ -419,7 +420,7 @@ function targetsFor(get: Get, actor: Combatant, { on, source }: TriggeredEffect,
     // de GameOps à TOUTES les cibles du rayon — MÊME collecte que munitions/zoneBlast/manœuvres.
     const { parmi } = on;
     const candidats = combatantsWithinRadius(get().scene, center.pos, radius, battle.combatants,
-      (c) => (c.id === inclus || (c.id !== center.id && c.id !== actor.id)) && !isOutOfAction(c, cat)
+      (c) => (c.id === inclus || (c.id !== center.id && c.id !== actor.id)) && !isOutOfAction(c, cat) && !bordQuiSepare(battle.combatants, center.id !== actor.id && isVehicle(center) ? undefined : center, c, cat)
         && (inner === undefined || dist(c) > inner)
         && (!parmi || evalCondition(parmi, combatConditionCtx(c, { caster: actor, catalogue: cat }), cat)),
       (_ctr, c) => dist(c));

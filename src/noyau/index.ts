@@ -164,7 +164,8 @@ export { spellCost, talentOuvre } from '../engine/grimoire';
 export { spellSupportOf } from '../engine/spellspec';
 export { castingKindOf } from '../engine/combatFeatures/dispatch';
 export { reloadProgressOf } from '../engine/weaponLoad';
-export { armeDeLaRecharge, rechargeDuTour, seuilDeRecharge } from './monde/shipPostes';
+export { armeDeLaRecharge, rechargeDuTour, seuilDeRecharge, vehiculeDeBord } from './monde/shipPostes';
+export { refusDeLaPiece } from './combatManeuvers';
 export { armesDuCombattant } from './equipementDessine';
 export { peutTenter, testValue, type TestDesigne } from '../engine/skills';
 export {

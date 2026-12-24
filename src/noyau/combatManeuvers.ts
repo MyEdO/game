@@ -14,13 +14,13 @@ import { traitsPortes } from '../engine/talentsPossedes';
 import { campOf, type Camp } from '../engine/relations';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { BattleState, Jeu } from './etat';
-import { Combatant, DIFFICULTE_PAR_DEFAUT, type Difficulty, type Weapon, CHAR_LABELS } from '../engine/types';
+import { Combatant, DIFFICULTE_PAR_DEFAUT, type Difficulty, type ShipPoste, type Weapon, CHAR_LABELS } from '../engine/types';
 import { elanDe, poserLElan, regleDElanJoue } from '../engine/elan';
 import { sansEsquive } from '../engine/jambes';
 import { nomDe } from '../engine/nom';
 import { battleRng } from './battleRng';
 import { attelageComplet, routeVers } from './conduiteDeCoque';
-import { stationTenue, vehiculeDeBord } from './monde/shipPostes';
+import { bordQuiSepare, posteDeLaBataille, stationTenue, vehiculeDeBord } from './monde/shipPostes';
 import { etatDeLaJauge, jaugeDuCatalogue, tientLaJauge } from '../engine/jauges';
 import { rollFrozenOpposedAttacker } from './combat/triggeredTest';
 import { gacherLaVisee } from './visee';
@@ -301,6 +301,23 @@ function stationAUnGeste(battle: BattleState, c: Combatant, def: Pick<ManeuverDe
   return coque && station && donnee && entreeDe('vehicles', coque.creatureId, cat)?.stations?.some((s) => s.unParRound && s.station.id === station.id) ? { coque, station } : undefined;
 }
 
+/** Pourquoi la réserve de `coque` ne paie pas `cout` : elle y passerait sous 0. Lu par l'offre, le geste, le tir et l'IA.
+ *  EW 16 l.17-31 ; EW 19 l.7 */
+function refusDuPrix(coque: Combatant | undefined, { en, points }: NonNullable<ShipPoste['cout']>, cat: Catalogue): RaisonDuRefus & { motif: 'reserveDuVehicule' } | null {
+  const jauge = jaugeDuCatalogue(en.id, cat);
+  const reserve = coque && tientLaJauge(coque, jauge, cat) ? etatDeLaJauge(coque.jauges, jauge).score : 0;
+  return reserve < points ? { motif: 'reserveDuVehicule', jauge: dataLabel(jauge.label), cout: points, reserve } : null;
+}
+
+/** Pourquoi la pièce d'uid `uid` ne tire pas : elle a tiré ce Round (`unParRound`), ou la réserve de son porteur est sous son
+ *  prix (`refusDuPrix`) ; `null` hors d'une pièce. EW 16 l.29 ; EW 19 l.5-7 */
+export function refusDeLaPiece(combatants: Combatant[], uid: string | undefined, cat: Catalogue): RaisonDuRefus & { motif: 'pieceDejaTiree' | 'reserveDuVehicule' } | null {
+  const { porteur, poste } = (uid !== undefined && posteDeLaBataille(uid, combatants)) || {};
+  if (!poste) return null;
+  if (poste.unParRound && porteur!.servisCeRound?.includes(poste.item.uid)) return { motif: 'pieceDejaTiree', arme: dataLabel(poste.item.label) };
+  return poste.cout ? refusDuPrix(porteur, poste.cout, cat) : null;
+}
+
 /** Suspend chez `c` la manœuvre `def` qu'il joue, le temps de son délai (`delaiHeures`), et compte servie pour ce Round la station
  *  qui la lui donne (`stationAUnGeste`). CRB 115 l.374 ; EW 16 l.17-31 */
 export function poserLeDelai(get: Get, c: Combatant, def: ManeuverDef): void {
@@ -312,7 +329,7 @@ export function poserLeDelai(get: Get, c: Combatant, def: ManeuverDef): void {
 
 /** Pourquoi la manœuvre `def` est fermée à `c` : sa Condition d'ouverture (`ouverte`), jugée sur la vue de `c`
  *  (`conditionLockCtx`) et l'Engagement où son Tour l'a trouvé (`engageAuDebutDuTour`), est fausse ; son délai court
- *  (`poserLeDelai`) ; la station qui la donne a servi ce Round (`stationAUnGeste`) ; la réserve du véhicule est sous son prix (`cout`) ; elle suit la route d'un véhicule sans attelage en ligne, à l'arrêt ou déjà avancé (`routeVers`) ; ou elle prend le Mouvement, qui n'est pas intact. Prédicat UNIQUE du gate `manoeuvre-ouverte`, du
+ *  (`poserLeDelai`) ; la station qui la donne a servi ce Round (`stationAUnGeste`) ; la réserve du véhicule est sous son prix (`refusDuPrix`) ; elle suit la route d'un véhicule sans attelage en ligne, à l'arrêt ou déjà avancé (`routeVers`) ; ou elle prend le Mouvement, qui n'est pas intact. Prédicat UNIQUE du gate `manoeuvre-ouverte`, du
  *  verbe, d'`availableAttacks` et de la file des gratuites. #7491 ; CRB 115 l.374 ; SWC 05 l.141 */
 export function refusDeLaManoeuvre(scene: Scene | null, battle: BattleState, c: Combatant, def: ManeuverDef, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   if (def.ouverte && !evalCondition(def.ouverte, { ...conditionLockCtx(c, cat), engaged: battle.engageAuDebutDuTour === c.id }, cat))
@@ -321,13 +338,8 @@ export function refusDeLaManoeuvre(scene: Scene | null, battle: BattleState, c: 
   if (delai?.scale === 'clock') return { motif: 'manoeuvreEnDelai', manoeuvre: dataLabel(def.label), minute: delai.until };
   const servie = stationAUnGeste(battle, c, def, cat);
   if (servie?.coque.servisCeRound?.includes(servie.station.id)) return { motif: 'stationDejaServie', station: dataLabel(servie.station.label) };
-  if (def.cout) {
-    const { en, points } = def.cout;
-    const coque = vehiculeDeBord(battle.combatants, c, cat);
-    const jauge = jaugeDuCatalogue(en.id, cat);
-    const reserve = coque && tientLaJauge(coque, jauge, cat) ? etatDeLaJauge(coque.jauges, jauge).score : 0;
-    if (reserve < points) return { motif: 'reserveDuVehicule', jauge: dataLabel(jauge.label), cout: points, reserve };
-  }
+  const cher = def.cout && refusDuPrix(vehiculeDeBord(battle.combatants, c, cat), def.cout, cat);
+  if (cher) return cher;
   if (def.ciblage === 'surLaRoute') {
     const coque = vehiculeDeBord(battle.combatants, c, cat);
     if (!coque || !attelageComplet(battle, coque, cat)) return { motif: 'attelageIncomplet' };
@@ -550,7 +562,9 @@ export function availableAttacks(scene: Scene | null, active: Combatant, battle:
     const w = active.weapons.find((x) => x.uid === active.mannedPoste!.item.uid);
     // Pièce INDIRECTE (mortier/catapulte, `w.indirect`) : vise une CASE (placeur de zone), pas un combattant
     // (AA 10 l.169/171). DIRECTE (canon/baliste) : ciblage de combattant classique. Flag DONNÉE, zéro liste en dur.
-    if (w) out.push({ id: 'poste', label: `Servir ${w.label}`, icon: 'action/servir-l-engin', targeting: 'melee', weaponUid: w.uid, cost: { action: true, advantage: 0 }, ...(w.indirect ? { indirect: true } : {}) });
+    const { cout } = active.mannedPoste;
+    const refus = w && refusDeLaPiece(battle.combatants, w.uid, cat);
+    if (w) out.push({ id: 'poste', label: `Servir ${w.label}${cout ? ` (${cout.points} ${jaugeDuCatalogue(cout.en.id, cat).label})` : ''}`, icon: 'action/servir-l-engin', targeting: 'melee', weaponUid: w.uid, ...(refus ? { refus } : {}), cost: { action: true, advantage: 0 }, ...(w.indirect ? { indirect: true } : {}) });
   }
   // (3) « Au Contact » (LDB 62 l.176, Option « Longueur d'arme », règle optionnelle `combat-longueur-arme`) :
   //     Test opposé de Corps à corps pour entrer dans la longueur d'arme. Dispo si la règle est ON, l'Action
@@ -651,9 +665,10 @@ function routeDeLaManoeuvre(scene: Scene | null, battle: BattleState, attacker: 
 
 /** Ce qui écarte `c` de la manœuvre `def` de `attacker` : une cible non vivante quand elle n'en vise que de vivantes
  *  (`cibleVivante`) ; en mêlée, hors de contact (`distanceDeContact`) ; à distance, hors de sa Portée (`range`, en mètres depuis l'attaquant), ou hors de sa Ligne de Vue
- *  dégagée, fumée comprise ; hors de la route de son véhicule (`routeVers`).
+ *  dégagée, fumée et bord fermé (`bordQuiSepare`) compris ; hors de la route de son véhicule (`routeVers`).
  *  LDB 85 l.138 ; LDB 85 l.170 ; LDB 85 l.213 ; CRB 115 l.198 ; CRB 115 l.328 */
 export function refusDeCibleDeManoeuvre(scene: Scene | null, battle: BattleState, attacker: Combatant, def: ManeuverDef, c: Combatant, cat: Catalogue): 'interdite' | 'range' | 'los' | 'horsDeLaRoute' | null {
+  if (bordQuiSepare(battle.combatants, attacker, c, cat)) return 'los';
   if (def.cibleVivante && !vivante(c, cat)) return 'interdite';
   if (def.ciblage === 'surLaRoute') return routeDeLaManoeuvre(scene, battle, attacker, def, c, cat) ? null : 'horsDeLaRoute';
   if (def.ciblage === 'melee') return auContact(scene, attacker, c, cat) ? null : 'range';
@@ -690,8 +705,9 @@ function emitAoe(get: Get, de: string, center: Pt, radius: number, rendu: string
 interface CiblesDeManoeuvre { affected: Combatant[]; center: Combatant | null; blast?: number; radius?: number; route?: ReturnType<typeof routeVers> }
 export function ciblesDeManoeuvre(scene: Scene | null, battle: BattleState, attacker: Combatant, def: ManoeuvreComposee, chosenTarget: Combatant | undefined, cat: Catalogue): CiblesDeManoeuvre {
   const echelle = echelleDe(scene);
-  const alive = (c: Combatant) => campOf(c) !== campOf(attacker) && !isOutOfAction(c, cat) && !!c.pos;
-  const inPlay = (c: Combatant) => c.id !== attacker.id && !isOutOfAction(c, cat) && !!c.pos; // population SANS camp (`zone`, `toutAutour`)
+  const atteignable = (c: Combatant) => !isOutOfAction(c, cat) && !!c.pos && !bordQuiSepare(battle.combatants, attacker, c, cat);
+  const alive = (c: Combatant) => campOf(c) !== campOf(attacker) && atteignable(c);
+  const inPlay = (c: Combatant) => c.id !== attacker.id && atteignable(c); // population SANS camp (`zone`, `toutAutour`)
   const nearest = (cands: Combatant[]) => cands.reduce((p, c) => (distanceEntre(echelle, attacker.pos!, p.pos!) <= distanceEntre(echelle, attacker.pos!, c.pos!) ? p : c));
   if (def.ciblage === 'soi') return { affected: [], center: null };
   if (def.ciblage === 'zone') {

@@ -7,7 +7,8 @@ import { nommerChamps, nommerNoeud } from '../grammaire/meta';
 import { z } from 'zod';
 import { availabilitySchema, couvertDifficultySchema, enumNomme, moneySchema, profilDePropulsionSchema, profilDeTractionSchema } from '../grammaire/valeurs';
 import { document } from '../grammaire/document';
-import { stationDuVehiculeSchema, voieDuVehiculeSchema } from '../grammaire/deplacement';
+import { BORDS_DU_VEHICULE, bordDuVehiculeSchema, stationDuVehiculeSchema, voieDuVehiculeSchema } from '../grammaire/deplacement';
+import { listeCle, ouvrirPortees } from '../grammaire/collection-cle';
 import { affinerAvecCatalogues, ref } from '../grammaire/ref';
 import { entreeDe } from '../catalogue/catalogue';
 import { tractionSchema } from '../grammaire/route';
@@ -109,6 +110,8 @@ const doc = document(
     /** MDG 13 l.568-582, l.656-756 ; MSRC 07 l.48-94 */
     tableDeCoque: ref('tableDeCoque').optional(),
     stations: z.array(stationDuVehiculeSchema).min(1).optional(),
+    /** EW 16 l.11-15 */
+    bords: listeCle(bordDuVehiculeSchema, 'id', { min: { taille: 1, message: 'au moins un bord' } }).optional(),
     /** EW 18 l.7-15 */
     reserve: ref('jauge', undefined, 'vehicule').optional(),
     /** MDG 12 l.50 ; SWC 05 l.45 */
@@ -166,6 +169,7 @@ const doc = document(
     propulsions: { label: 'Propulsions', hint: 'Ce qui le meut, de la préférée à la dernière : Mouvement et équipage minimum, ou nombre de bêtes, et Spécialisation', inverseCodex: true },
     tableDeCoque: { label: 'Table de coque', hint: 'Où porte un coup sur sa coque, et ses Blessures critiques ; vide : celle de sa voie' },
     stations: { label: 'Stations', hint: 'Où l’on se tient à son bord, et combien y tiennent ; vide : sans limite', inverseCodex: true },
+    bords: { label: 'Places à bord', hint: 'Combien de personnes de Taille Moyenne ou moins tiennent à l’intérieur et à l’extérieur ; vide : sans limite' },
     reserve: { label: 'Réserve', hint: 'La jauge que ses servants montent et descendent, et dont ses gestes se paient', inverseCodex: true },
     manoeuvre: { label: 'Manœuvrabilité', hint: 'Le DR du véhicule aux Tests de qui le manœuvre ; exigé d’un navire' },
     hull: {
@@ -192,7 +196,7 @@ const doc = document(
     espace: { marqueurs: ['ship'] },
     /** MDG 12 l.131, l.195-199, l.311 */
     affinerEntree: (entree) =>
-      affinerAvecCatalogues(entree.superRefine((v, ctx) => {
+      ouvrirPortees(affinerAvecCatalogues(entree.superRefine((v, ctx) => {
         const { id, ship: navire, manoeuvre, propulsions, voies, stations, ponts, dessins, vues, sommetDesVues, hull, amenagement } = v as { id: string; ship?: unknown; manoeuvre?: number; propulsions?: unknown; voies: { voie: { id: string } }[]; stations?: { station: { id: string } }[]; ponts?: [string[], Record<string, number>]; dessins?: Partial<Record<'S' | 'N', string>>; vues?: Partial<Record<'S' | 'N', string>>; sommetDesVues?: number; hull?: { footprint?: number }; amenagement?: Amenagement };
         if (amenagement && !ponts) ctx.addIssue({ code: 'custom', path: ['amenagement'], message: `${id} : un aménagement sans ponts` });
         else if (amenagement && ponts)
@@ -237,7 +241,7 @@ const doc = document(
               ctx.addIssue({ code: 'custom', path: ['propulsions', i, 'spec'], message: `${id} : la propulsion « ${propulsion.id} » exige la Spécialisation de sa Compétence` });
           });
         };
-      }),
+      }), [BORDS_DU_VEHICULE]),
   },
 );
 

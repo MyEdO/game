@@ -66,6 +66,7 @@ import {
   itemLabel,
   loadoutLabel,
   isUnarmed,
+  mannedPosteWeapon,
 } from '../engine/items';
 import { canPushback } from '../engine/qualities/dispatch';
 import { armeLeModeDeTouche, hasBattement, hasDesarmer } from '../engine/combatFeatures/dispatch';
@@ -93,7 +94,7 @@ import { parcheminsDe, type ParcheminPorte } from '../engine/lecture';
 import { refusDeLireAuGrimoire, sortsDuGrimoire } from '../engine/grimoire';
 import { combatAdvantageSkills } from '../engine/skillCombatApps';
 import { activeCombatant, placingZoneOf, STANCE_BLOCK } from './combatFlow';
-import { stationsAPrendre, type StationAPrendre } from './stationABord';
+import { placeAPrendre, stationsAPrendre, type StationAPrendre } from './stationABord';
 import {
   corpsQuiPorte,
   mountablesNear,
@@ -120,7 +121,7 @@ import {
 } from './refusDuTour';
 import { refusDeSaut, sautsDuTour } from './saut';
 import { actionDePlusOfferte } from './endTurnGuard';
-import { servablePostes, crewPosteOf, shipOfCrew, stationTenue, rechargeDuTour } from './monde/shipPostes';
+import { servablePostes, posteDeLaBataille, crewPosteOf, shipOfCrew, stationTenue, rechargeDuTour } from './monde/shipPostes';
 import { chanteurDuNavire, quartChante } from './shipCrew';
 import { type ItemInstance, type ShipPoste, type Weapon, type WeaponLoadout } from '../engine/types';
 import { pushSlot } from './siegePush';
@@ -537,7 +538,19 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
     const monture = garanti(mountOf(ctx.battle, ctx.active), ctx.active.id, 'monture à diriger');
     return dirigeLibrement(ctx.active, monture, cat) === (ctx.def?.coutAction === 'gratuit') ? ok : no({ motif: 'offreAbsente', action: { id: garanti(ctx.def, ctx.active.id, 'entrée de la monture dirigée').id } });
   },
-  'poste-servi': ({ active }) => (active.mannedPoste ? ok : no({ motif: 'noPosteManned' })),
+  'poste-servi': ({ active }) => (active.mannedPoste && !active.mannedPoste.station ? ok : no({ motif: 'noPosteManned' })),
+  /** La pièce servie nomme sa station : la quitter prend le Mouvement. EW 16 l.17-31 */
+  'poste-a-bord-servi': ({ active }) => (active.mannedPoste?.station ? ok : no({ motif: 'noPosteManned' })),
+  /** La place de la case, station ou pièce, s'ouvre ou s'échange (`placeAPrendre`). EW 16 l.11-15, l.31 */
+  'place-a-bord': (ctx) => {
+    const cat = catalogueDu(ctx);
+    const { posteUid, shipId, stationId } = ctx.args ?? {};
+    const piece = posteUid === undefined ? undefined : posteDeLaBataille(posteUid, ctx.battle.combatants);
+    const vehicule = piece?.porteur ?? inBattleId(ctx.battle, shipId);
+    const station = entreeDe('stations', piece ? piece.poste.station?.id : stationId, cat);
+    const place = vehicule && station && placeAPrendre(ctx.battle, ctx.scene, ctx.active, { vehicule, station }, cat, piece?.poste);
+    return place && 'refus' in place ? no(place.refus) : ok;
+  },
   /** La barre d'un navire : le BARREUR la tient (`shipOfCrew`), et la COQUE elle-même (`manoeuvrerLeNavire` accepte l'un ou l'autre). */
   'a-la-barre': (ctx) => {
     const { active, battle } = ctx;
@@ -569,7 +582,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
  *  `offresDeLActif` ne l'offre pas ; tout autre refus FERME l'offre en gardant sa raison. */
 export const GATES_DE_PERTINENCE: ReadonlySet<GateDAction> = new Set<GateDAction>([
   'fantassin', 'set-de-melee', 'tireur', 'casque-a-visiere', 'arme-de-repousse', 'engage', 'battement-connu', 'distraire-connu', 'battement-de-lame-connu', 'desarmement-connu', 'coup-bas-connu', 'desarmer-connu', 'porte-bouclier-du-crb', 'rang-a-transmettre',
-  'dressage-en-combat', 'frenesie-possible', 'equipe-a-aider', 'monte', 'monture-dans-l-etat', 'monture-a-diriger', 'pas-deja-en-joue', 'poste-servi', 'a-la-barre', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', GATE_ETAT_PORTE, 'depense-offerte', 'sous-l-ivresse', 'plateau-a-quitter', 'passage-a-ramper', 'gouffre-a-sauter',
+  'dressage-en-combat', 'frenesie-possible', 'equipe-a-aider', 'monte', 'monture-dans-l-etat', 'monture-a-diriger', 'pas-deja-en-joue', 'poste-servi', 'poste-a-bord-servi', 'a-la-barre', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', GATE_ETAT_PORTE, 'depense-offerte', 'sous-l-ivresse', 'plateau-a-quitter', 'passage-a-ramper', 'gouffre-a-sauter',
 ]);
 
 /** L'arme à distance que prend `approvisionnerLArme` sans arme désignée : la première du porteur. */
@@ -580,6 +593,13 @@ export function armeADistanceParDefaut(active: Combatant) {
 /** Les armes à distance du porteur — population du sélecteur `armes-a-distance` et du gate `tireur`. */
 function armesADistance(active: Combatant) {
   return active.weapons.filter((w) => w.type === 'distance');
+}
+
+/** Les armes à distance qui ont un cycle de charge, la pièce que `active` aide à servir comprise. EW 16 l.29 */
+function armesARecharge(active: Combatant, cat: Catalogue): Weapon[] {
+  const armes = armesADistance(active);
+  const servie = active.mannedPoste && mannedPosteWeapon(active, active.mannedPoste, cat);
+  return [...armes, ...(servie?.type === 'distance' && !armes.some((w) => w.uid === servie.uid) ? [servie] : [])].filter((w) => (w.reload ?? 0) > 0);
 }
 
 /** Le set au poing ouvre-t-il un corps à corps ? Arme de mêlée DU set, ou set MAINS NUES (`LDB 15 l.35-37`,
@@ -639,7 +659,9 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
   'montures-adjacentes': ({ active, battle, scene, state }) => mountablesNear(state, battle, scene, active),
   /** Les stations que l'actif peut demander, à bord ou au contact d'un véhicule de son camp (`stationsAPrendre`). */
   'stations-a-prendre': (ctx) => stationsAPrendre(ctx.battle, ctx.scene, ctx.active, catalogueDuSelecteur(ctx)),
-  'pieces-servables': ({ active, battle, scene }) => servablePostes(scene, active, battle.combatants),
+  'pieces-servables': (ctx) => servablePostes(ctx.scene, ctx.active, ctx.battle.combatants, catalogueDuSelecteur(ctx)).filter(({ poste }) => !poste.station),
+  /** Celles qui nomment leur station. EW 16 l.17-31 */
+  'pieces-a-bord': (ctx) => servablePostes(ctx.scene, ctx.active, ctx.battle.combatants, catalogueDuSelecteur(ctx)).filter(({ poste }) => poste.station),
   /** La pièce POUSSABLE que l'actif sert — l'entité qui porte le geste de Pousser (spec zone 4 : le
    *  geste vit sur ce qui l'offre). Le verdict d'AFFORDANCE est celui de la source unique déjà écrite
    *  (`pushSlot.show` : chef d'un engin à roues résolu, arme + affût présents, ADE II 8 l.258) — une
@@ -701,7 +723,7 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
   'objets-portes': ({ active }) => active.items ?? [],
   'armes-a-distance': ({ active }) => armesADistance(active),
   /** Les armes à distance qui ont un cycle de charge (`reload`) : c'est l'arme que `rechargerLArme` recharge. */
-  'armes-a-recharge': ({ active }) => armesADistance(active).filter((w) => (w.reload ?? 0) > 0),
+  'armes-a-recharge': (ctx) => armesARecharge(ctx.active, catalogueDuSelecteur(ctx)),
   /** Les armes de l'actif qui tiennent un pion (`armeTientUnPion`) : celles dont `mettreFinALEntrave` lève l'entrave. */
   'armes-qui-entravent': ({ active, battle }) => active.weapons.filter((w) => !!w.uid && armeTientUnPion(battle.combatants, w.uid)),
   /** Les munitions compatibles de l'arme visée, ou de chaque arme à distance quand aucune n'est visée : la paire de
@@ -774,6 +796,12 @@ const porteurDeManoeuvreSurSoi = declarerPorteur(['maneuverId'], (c) => {
   return { porteurId: m.id, args: { maneuverId: m.id }, label: m.label };
 });
 
+/** Le porteur d'une pièce à servir : sa coque, la pièce désignée par son uid. */
+const porteurDePiece = declarerPorteur(['posteUid'], (c) => {
+  const sp = c as { hull: Combatant; poste: ShipPoste };
+  return { porteurId: sp.hull.id, args: { posteUid: sp.poste.item.uid }, label: sp.poste.item.label };
+});
+
 /** Les PORTEURS, par id de SÉLECTEUR (`candidates`) : une enveloppe NOMMÉE par sélecteur, qui traduit
  *  SON candidat en identité + arguments de son geste. Même patron qu'`ENTREES_PAR_RUN` (une entrée = une
  *  forme, jamais un aiguillage par type de candidat écrit dans une surface). Aucune
@@ -789,10 +817,8 @@ export const ACTION_PORTEURS: Partial<Record<SelecteurDAction, PorteurDeclare>> 
     const { vehicule, station } = c as StationAPrendre;
     return { porteurId: vehicule.id, args: { shipId: vehicule.id, stationId: station.id }, label: station.label };
   }),
-  'pieces-servables': declarerPorteur(['posteUid'], (c) => {
-    const sp = c as { hull: Combatant; poste: ShipPoste };
-    return { porteurId: sp.hull.id, args: { posteUid: sp.poste.item.uid }, label: sp.poste.item.label };
-  }),
+  'pieces-servables': porteurDePiece,
+  'pieces-a-bord': porteurDePiece,
   'piece-poussable': declarerPorteur([], (c) => {
     const sp = c as { hull: Combatant; poste: ShipPoste };
     return { porteurId: sp.hull.id, args: {}, label: sp.poste.item.label };
@@ -1035,7 +1061,7 @@ const ARGUMENTS_DE_LA_BARRE: { readonly [V in keyof VerbesDeLaBarre]: LectureDuV
   calmerLaMonture: { args: [{ entree: etatDeclare }] },
   dirigerLaMonture: { args: [{ cle: 'targetId' }], requis: ['targetId'] },
   prendreLaStation: { args: [{ cle: 'shipId' }, { cle: 'stationId' }], requis: ['shipId', 'stationId'] },
-  servirLePoste: { args: [{ cle: 'posteUid', defaut: ({ active, battle, scene }) => servablePostes(scene, active, battle.combatants)[0]?.poste.item.uid, omissible: true }] },
+  servirLePoste: { args: [{ cle: 'posteUid', defaut: (ctx) => servablePostes(ctx.scene, ctx.active, ctx.battle.combatants, catalogueDuSelecteur(ctx))[0]?.poste.item.uid, omissible: true }] },
   quitterLePoste: {},
   pousserLEngin: {},
   aiderLEquipe: {},
@@ -1225,6 +1251,7 @@ function designe(candidat: ContexteDOffre, poses: ContexteDOffre): boolean {
 /** Les clés de case que lit chaque PRÉALABLE DE VERBE : un argument qu'il lit est jugé par lui. */
 const CLES_DES_PREALABLES: Readonly<Record<string, readonly (keyof ContexteDOffre)[]>> = {
   'arme-a-recharger': ['weaponUid'],
+  'place-a-bord': ['posteUid', 'shipId', 'stationId'],
   'arme-qui-entrave': ['weaponUid'],
   'battement-cible-eligible': ['targetId'],
   'distraire-cible-eligible': ['targetId'],

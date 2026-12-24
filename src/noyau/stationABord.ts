@@ -4,21 +4,25 @@
  */
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { StationData } from '../data';
-import { isOutOfAction, removeActiveEffects } from '../engine/conditions';
+import { isOutOfAction, refusVerrouDAction, removeActiveEffects } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
+import type { RaisonDuRefus } from '../engine/journal';
 import { recomputeLoadout } from '../engine/items';
 import { hullNavalTraits } from '../engine/navalTraits';
+import { nomDe } from '../engine/nom';
 import { applyOps, type OpsCtx } from '../engine/ops';
 import { isVehicle } from '../engine/coque';
 import { campOf } from '../engine/relations';
 import { exposedCrew, stationOuverte } from '../engine/shipCritical';
-import type { Combatant } from '../engine/types';
+import { sizeGap } from '../engine/size';
+import type { Combatant, ShipPoste } from '../engine/types';
+import { echelleDe } from '../geometry/grid';
 import { pointeurDeplace, type BattleState } from './etat';
 import { distanceDeContact } from './monde/footprint';
 import type { Scene } from './monde/scene';
-import { leaveChef, shipOfCrew, stationTenue, vehiculeDeBord } from './monde/shipPostes';
+import { leaveChef, serveAtPoste, shipOfCrew, stationTenue, vehiculeDeBord } from './monde/shipPostes';
 import { placeCombatant } from './monde/spawn';
-import { insertByInitiative, nearestFreeFoot, sansTourPropre } from './mount';
+import { insertByInitiative, mountMovement, nearestFreeFoot, sansTourPropre } from './mount';
 
 type CtxDeStation = Pick<OpsCtx, 'idNeuf'> & { catalogue: Catalogue };
 
@@ -38,23 +42,47 @@ export function accorderLaStation(combatants: readonly Combatant[], c: Combatant
 export interface StationAPrendre { vehicule: Combatant; station: StationData }
 
 /** Les stations que `c`, à pied, peut demander : celles qu'ouvre chaque véhicule de son camp où il est à bord ou qu'il
- *  touche, sauf celle qu'il tient et les stations `posee` ; aucune pour qui en tient une. */
+ *  touche, sauf celle qu'il tient, les stations `posee` et celle d'une pièce, qui se prend en la servant ; aucune pour qui en tient une. */
 export function stationsAPrendre(battle: Pick<BattleState, 'combatants'>, scene: Scene | null, c: Combatant, cat: Catalogue): StationAPrendre[] {
   if (isVehicle(c) || c.mountId || c.riderId || !c.pos || stationTenue(battle.combatants, c, cat)?.posee) return [];
   const sien = shipOfCrew(battle.combatants, c.id);
   return battle.combatants
     .filter((v) => isVehicle(v) && campOf(v) === campOf(c) && !isOutOfAction(v, cat) && (v === sien || distanceDeContact(scene, c, v, cat) <= 1))
     .flatMap((vehicule) => collectionDuCatalogue('stations', cat)
-      .filter((s) => !s.posee && stationOuverte(vehicule.creatureId, hullNavalTraits(vehicule, cat), s.id, cat) && !(vehicule === sien && c.station === s.id))
+      .filter((s) => !s.posee && !vehicule.postes?.some((p) => p.station?.id === s.id) && stationOuverte(vehicule.creatureId, hullNavalTraits(vehicule, cat), s.id, cat) && !(vehicule === sien && c.station === s.id))
       .map((station) => ({ vehicule, station })));
 }
 
-/** Reste-t-il de la place à `station` à bord de `vehicule` pour un autre que ceux qui la tiennent en état ? */
-export function stationLibre(combatants: readonly Combatant[], { vehicule, station }: StationAPrendre, cat: Catalogue): boolean {
-  const nombre = entreeDe('vehicles', vehicule.creatureId, cat)?.stations?.find((s) => s.station.id === station.id)?.nombre;
-  if (nombre === undefined) return true;
-  const aBord = combatants.filter((c) => vehicule.crewIds?.includes(c.id) && c.station === station.id);
-  return exposedCrew(aBord).filter((c) => !isOutOfAction(c, cat)).length < nombre;
+/** La place que `c` prend à `station` à bord de `vehicule`, pour y servir `piece` si elle est dite : libre, ou `avec` l'allié
+ *  qui la tient et prend la sienne ; sinon ce qui la ferme. Seuls comptent ceux qui se tiennent à bord en état ; un bord compte ses
+ *  places pour la Taille Moyenne au plus. EW 16 l.11-15, l.31 */
+export function placeAPrendre(battle: BattleState, scene: Scene | null, c: Combatant, { vehicule, station }: StationAPrendre, cat: Catalogue, piece?: ShipPoste): { refus: RaisonDuRefus } | { avec?: Combatant } {
+  const fiche = entreeDe('vehicles', vehicule.creatureId, cat);
+  const ligneDe = (id: string | undefined) => fiche?.stations?.find((s) => s.station.id === id);
+  const bordDeLa = (id: string | undefined) => fiche?.bords?.find((b) => b.id === ligneDe(id)?.bord?.id);
+  const inadaptee = (x: Combatant, id: string | undefined): RaisonDuRefus | null => (bordDeLa(id) && sizeGap(x.size, undefined, cat) > 0
+    ? { motif: 'tropGrandPourLaPlace', qui: nomDe(x), vehicule: nomDe(vehicule) } : null);
+  const refus = inadaptee(c, station.id);
+  if (refus) return { refus };
+  const autres = exposedCrew(battle.combatants.filter((x) => x.id !== c.id && vehicule.crewIds?.includes(x.id) && !isOutOfAction(x, cat)));
+  const [ligne, bord] = [ligneDe(station.id), bordDeLa(station.id)];
+  const tenants = autres.filter((x) => x.station === station.id);
+  if (tenants.length < (ligne?.nombre ?? Infinity)) return bord && autres.filter((x) => bordDeLa(x.station) === bord).length >= bord.places ? { refus: { motif: 'sansPlaceLibre' } } : {};
+  if (shipOfCrew(battle.combatants, c.id) !== vehicule || !c.station) return { refus: { motif: 'sansPlaceLibre' } };
+  const allies = tenants.filter((x) => campOf(x) === campOf(c) && (!piece || x.mannedPoste?.item.uid === piece.item.uid));
+  const retenu = (x: Combatant): RaisonDuRefus | null => refusVerrouDAction(x, cat) || mountMovement(battle, x, echelleDe(scene), cat) <= 0
+    ? { motif: 'allieRetenu', qui: nomDe(x) } : inadaptee(x, c.station);
+  const avec = allies.find((x) => !retenu(x));
+  return avec ? { avec } : { refus: (allies[0] && retenu(allies[0])) ?? { motif: 'sansPlaceLibre' } };
+}
+
+/** `c` lâche la pièce de `vehicule` qu'il sert, `stationnee` : seulement si elle nomme sa `station` ; la rend. */
+function lacherSaPiece(combatants: Combatant[], c: Combatant, vehicule: Combatant, stationnee: boolean, cat: Catalogue): ShipPoste | undefined {
+  const poste = vehicule.postes?.find((p) => p.item.uid === c.mannedPoste?.item.uid);
+  if (!poste || (stationnee && !poste.station)) return undefined;
+  leaveChef(c, poste, combatants, cat);
+  recomputeLoadout(c, cat);
+  return poste;
 }
 
 /** `c` n'est plus à bord : il quitte l'équipage, la pièce qu'il y sert, sa station et l'effet qu'elle lui donnait ; une bête
@@ -63,11 +91,7 @@ function quitterLeBord(battle: BattleState, c: Combatant, ctx: CtxDeStation): Ap
   const { combatants } = battle;
   const vehicule = shipOfCrew(combatants, c.id);
   if (!vehicule) return [];
-  const poste = c.mannedPoste;
-  if (poste && vehicule.postes?.some((p) => p.item.uid === poste.item.uid)) {
-    leaveChef(c, poste, combatants, ctx.catalogue);
-    recomputeLoadout(c, ctx.catalogue);
-  }
+  lacherSaPiece(combatants, c, vehicule, false, ctx.catalogue);
   const muette = sansTourPropre(combatants, c, ctx.catalogue);
   vehicule.crewIds = vehicule.crewIds!.filter((id) => id !== c.id);
   delete c.station;
@@ -84,13 +108,19 @@ function quitterLeBord(battle: BattleState, c: Combatant, ctx: CtxDeStation): Ap
 export const emporterHorsDuBord = (battle: BattleState, c: Combatant, ctx: CtxDeStation): Applique =>
   vehiculeDeBord(battle.combatants, c, ctx.catalogue) ? quitterLeBord(battle, c, ctx) : [];
 
-/** `c` prend `station` à bord de `vehicule` : il en rejoint l'équipage et, sur un véhicule sans ponts, sa case. */
-export function prendreStation(battle: BattleState, scene: Scene | null, c: Combatant, { vehicule, station }: StationAPrendre, ctx: CtxDeStation): Applique {
+/** `c` prend `station` à bord de `vehicule` : il en rejoint l'équipage et, sur un véhicule sans ponts, sa case ; il lâche la
+ *  pièce qui l'attachait à sa station, et l'échange, station et pièce, `avec` l'allié qui tient la place (`placeAPrendre`).
+ *  EW 16 l.31 */
+export function prendreStation(battle: BattleState, scene: Scene | null, c: Combatant, { vehicule, station }: StationAPrendre, ctx: CtxDeStation, avec?: Combatant): Applique {
+  const { combatants } = battle;
   const a = vehicule.crewIds?.includes(c.id) ? [] : quitterLeBord(battle, c, ctx);
+  const [sienne, autre] = [c, avec].map((x) => x && lacherSaPiece(combatants, x, vehicule, true, ctx.catalogue));
+  if (avec) avec.station = c.station;
+  for (const [x, piece] of [[avec, sienne], [avec && c, autre]] as const) if (x && piece) serveAtPoste(x, piece, combatants, ctx.catalogue);
   vehicule.crewIds = [...new Set([...(vehicule.crewIds ?? []), c.id])];
   c.station = station.id;
   if (vehicule.pos && vehiculeDeBord(battle.combatants, c, ctx.catalogue)) placeCombatant(c, scene, vehicule.pos, ctx.catalogue);
-  a.push(...accorderLaStation(battle.combatants, c, ctx));
+  for (const x of avec ? [c, avec] : [c]) a.push(...accorderLaStation(combatants, x, ctx));
   return a;
 }
 
