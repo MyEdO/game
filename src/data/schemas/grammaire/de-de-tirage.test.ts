@@ -29,7 +29,7 @@ describe('les rangées en ligne d’un `rollTable` couvrent leur dé', () => {
   it.each<[string, object, [number, number][]]>([
     ['de la première à la dernière face', {}, [[1, 7], [8, 10]]],
     ['sous un modificateur, le dé décalé', { mod: 5 }, [[6, 10], [11, 15]]],
-    ['les DR négatifs ajoutés portent la dernière au-delà des faces', { addNegativeSL: true }, [[1, 10], [11, 99]]],
+    ['les DR négatifs ajoutés portent la dernière au-delà des faces', { drAjoute: 'negatif' }, [[1, 10], [11, 99]]],
   ])('%s : admis', (_, champs, bornes) => expect(fautes(champs, ...bornes)).toEqual([]));
   it.each<[string, object, [number, number][]]>([
     ['des faces hautes sans rangée', {}, [[1, 7]]],

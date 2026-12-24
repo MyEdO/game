@@ -8,7 +8,6 @@ import { jouerPurifierLaChair } from './purifierLaChair.testkit';
 import { createHero } from '../../engine/character';
 import { hasCondition } from '../../engine/conditions';
 import { applyOps } from '../../engine/ops';
-import { makeRNG } from '../../engine/dice';
 import { nomDe } from '../../engine/nom';
 
 import { testScene } from '../../scenes/test-fixture';
@@ -108,7 +107,7 @@ describe('Maladresse — Test imbriqué routé cadence-aware (Lot 4d)', () => {
 
   it('Incantation imparfaite mineure ignorée pendant la prochaine aventure (CRB 047 l.21) : la première seulement, l’effet consommé', () => {
     const { H } = setup();
-    applyOps(H, [{ op: 'maladresseIgnoree', pourLaProchaineAventure: 'pendant' }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), label: 'Semaine calme' });
+    applyOps(H, [{ op: 'maladresseIgnoree', pourLaProchaineAventure: 'pendant' }], { auteurId: null, idNeuf: idsDeTest, label: 'Semaine calme' });
     seedBattleRng(1);
     const lignes = applyMiscast(banc.getState, banc.setState, H, 'mineure');
     expect(lignes).toEqual([

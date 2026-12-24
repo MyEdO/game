@@ -3037,7 +3037,7 @@
                       "value": 1
                     }
                   ],
-                  "allyOfCaster": true
+                  "camp": "lanceur"
                 }
               ]
             }
@@ -4081,7 +4081,7 @@
                         "id": "nuee"
                       }
                     ],
-                    "allyOfCaster": true
+                    "camp": "lanceur"
                   }
                 ]
               }
@@ -4107,7 +4107,7 @@
                           "id": "nuee"
                         }
                       ],
-                      "allyOfCaster": true
+                      "camp": "lanceur"
                     }
                   ]
                 }
@@ -4129,7 +4129,7 @@
                           "id": "nuee"
                         }
                       ],
-                      "allyOfCaster": true
+                      "camp": "lanceur"
                     }
                   ]
                 }
@@ -4476,7 +4476,7 @@
                     "id": "sanguinaire-de-khorne"
                   },
                   "count": 1,
-                  "allyOfCaster": true,
+                  "camp": "lanceur",
                   "despawnIfCasterDown": true
                 }
               ]
@@ -4652,7 +4652,7 @@
                     "every": 1,
                     "amount": 1
                   },
-                  "allyOfCaster": true,
+                  "camp": "lanceur",
                   "despawnIfCasterDown": true
                 }
               ]
@@ -4703,7 +4703,7 @@
                     "every": 1,
                     "amount": 1
                   },
-                  "allyOfCaster": true,
+                  "camp": "lanceur",
                   "despawnIfCasterDown": true
                 }
               ]
@@ -7047,7 +7047,7 @@
                     "id": "loup"
                   },
                   "count": 1,
-                  "allyOfCaster": true
+                  "camp": "lanceur"
                 }
               ]
             }
@@ -7155,7 +7155,7 @@
                     }
                   ],
                   "size": "grande",
-                  "allyOfCaster": true
+                  "camp": "lanceur"
                 }
               ]
             }
@@ -11688,7 +11688,7 @@
                       "every": 1,
                       "amount": 1
                     },
-                    "allyOfCaster": false
+                    "camp": "adverse"
                   },
                   {
                     "op": "narrative",
@@ -13169,7 +13169,7 @@
                     "id": "sanglier"
                   },
                   "count": 1,
-                  "allyOfCaster": true
+                  "camp": "lanceur"
                 },
                 {
                   "op": "narrative",

@@ -4,7 +4,6 @@ import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testk
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
 import { idDe } from '../data/schemas/grammaire/ref';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { makeRNG } from './dice';
 import { idsDeTest } from './idsDeTest.testkit';
 import { cataloguesDApparenceDObjetDeTest } from './items-apparences-sous-catalogue.testkit';
 import { apparencesCandidates } from './items';
@@ -33,7 +32,7 @@ describe('naissance d’un objet sous le catalogue reçu', () => {
 
     const porteur = combattantDeTest({ items: [] });
     const donner = (catalogue: Catalogue) =>
-      applyOps(porteur, [op], { auteurId: null, catalogue, idNeuf: idsDeTest, rng: makeRNG(1) });
+      applyOps(porteur, [op], { auteurId: null, catalogue, idNeuf: idsDeTest });
 
     donner(a);
     const etatAvantRefus = structuredClone(porteur);

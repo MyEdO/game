@@ -48,10 +48,10 @@ import type { EffectOp } from '../engine/flowCore';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import type { InterruptionDePeril } from './tablesPosees';
 import { tablesDuJeu } from './tablesDuJeu';
-import { desDuTest } from '../engine/dice.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { jetsEnVue } from './jetsEnVue';
+import { opsAuxDes } from '../engine/opsAuxDes.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -93,7 +93,7 @@ describe('(i) le moteur DEMANDE ses dés — `demandesDeDes` sur les ops RÉELLE
   const ops = opsDeChute();
 
   it('un gabier sur une coque MOYENNE : DEUX dés — la hauteur (2d10 m) puis les Dégâts (1d10)', () => {
-    const d = demandesDeDes(ops, marin('gabier', { station: 'greement' } as Partial<Combatant>), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, hull: coque() });
+    const d = demandesDeDes(ops, marin('gabier', { station: 'greement' } as Partial<Combatant>), { auteurId: null, idNeuf: idsDeTest, hull: coque() });
     expect(d.map((x) => x.cle)).toEqual([cleDeDe(0, 'hauteur'), cleDeDe(0, 'degats')]);
     expect(d[0].spec, 'MDG 13 l.687 : Moyenne à Grande → 2d10 mètres').toEqual({ n: 2, sides: 10 });
     expect(d[0].unite).toBe('m');
@@ -102,13 +102,13 @@ describe('(i) le moteur DEMANDE ses dés — `demandesDeDes` sur les ops RÉELLE
   });
 
   it('depuis le NID-DE-PIE la hauteur est un ENTIER (25 m) : UN seul dé, celui des Dégâts', () => {
-    const d = demandesDeDes(ops, marin('vigie', { station: 'nid-de-pie' } as Partial<Combatant>), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, hull: coque() });
+    const d = demandesDeDes(ops, marin('vigie', { station: 'nid-de-pie' } as Partial<Combatant>), { auteurId: null, idNeuf: idsDeTest, hull: coque() });
     expect(d.map((x) => x.cle)).toEqual([cleDeDe(0, 'degats')]);
   });
 
   it('ÉNUMÉRATION PURE : aucune Blessure posée, aucun État — rien n’est joué en la demandant', () => {
     const gabier = marin('gabier', { station: 'greement' } as Partial<Combatant>);
-    demandesDeDes(ops, gabier, { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, hull: coque() });
+    demandesDeDes(ops, gabier, { auteurId: null, idNeuf: idsDeTest, hull: coque() });
     expect(gabier.wounds.current).toBe(200);
     expect(gabier.conditions).toEqual([]);
   });
@@ -118,13 +118,13 @@ describe('(ii) le dé POSÉ remplace le tirage — `OpsCtx.des` lu par l’op `f
   it('hauteur 13 + Dégâts 7 posés → 3×13 + 7 − BE, et AUCUN dé n’est retiré', () => {
     const gabier = marin('gabier', { station: 'greement' } as Partial<Combatant>);
     const des = new Map([[cleDeDe(0, 'hauteur'), 13], [cleDeDe(0, 'degats'), 7]]);
-    applyOps(gabier, opsDeChute(), { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(99), hull: coque(), des });
+    applyOps(gabier, opsDeChute(), { auteurId: null, idNeuf: idsDeTest, hull: coque(), des });
     expect(200 - gabier.wounds.current).toBe(3 * 13 + 7 - BE);
   });
 
   it('SANS pose, l’op tire elle-même à la MÊME position du rng (pilote headless inchangé)', () => {
     const gabier = marin('gabier', { station: 'greement' } as Partial<Combatant>);
-    applyOps(gabier, opsDeChute(), { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(5), hull: coque() });
+    opsAuxDes(gabier, opsDeChute(), { auteurId: null, idNeuf: idsDeTest, hull: coque() }, makeRNG(5));
     // Le rng est consommé dans l'ORDRE de l'op : hauteur (2d10) puis Dégâts (1d10).
     const oracle = makeRNG(5);
     const metres = rollDes(2, 10, oracle);
@@ -136,8 +136,8 @@ describe('(ii) le dé POSÉ remplace le tirage — `OpsCtx.des` lu par l’op `f
     const parLOp = marin('op', { station: 'greement' } as Partial<Combatant>);
     const connue = marin('connue');
     const des = new Map([[cleDeDe(0, 'hauteur'), 6], [cleDeDe(0, 'degats'), 9]]);
-    applyOps(parLOp, opsDeChute(), { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), hull: coque(), des });
-    applyOps(connue, [{ op: 'fall', hauteur: { metres: 6 } }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), des: new Map([[cleDeDe(0, 'degats'), 9]]) });
+    applyOps(parLOp, opsDeChute(), { auteurId: null, idNeuf: idsDeTest, hull: coque(), des });
+    applyOps(connue, [{ op: 'fall', hauteur: { metres: 6 } }], { auteurId: null, idNeuf: idsDeTest, des: new Map([[cleDeDe(0, 'degats'), 9]]) });
     expect(parLOp.wounds.current).toBe(connue.wounds.current);
     expect(hasCondition(parLOp, 'a-terre')).toBe(hasCondition(connue, 'a-terre'));
   });
@@ -153,7 +153,7 @@ describe('(iii) l’applier OUVRE : deux étapes à dé nu, possédées par la v
     });
   });
 
-  const ouvrir = () => applyLeafOps(banc.getState, banc.setState, gabier(), feuille(opsDeChute()), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, hull: coque() });
+  const ouvrir = () => applyLeafOps(banc.getState, banc.setState, gabier(), feuille(opsDeChute()), { auteurId: null, idNeuf: idsDeTest, hull: coque() });
 
   it('rien n’est encaissé à l’application : la porte ouvre la HAUTEUR d’abord', () => {
     expect(ouvrir(), 'la feuille est DIFFÉRÉE : elle n’a pas de journal, elle n’est pas encore jouée').toBe(MAIN_RENDUE);
@@ -200,7 +200,7 @@ describe('(iii) l’applier OUVRE : deux étapes à dé nu, possédées par la v
   it('depuis le NID-DE-PIE (hauteur entière), UNE seule étape suffit', () => {
     banc.setState({ party: [marin('vigie', { kind: 'heros', station: 'nid-de-pie' } as Partial<Combatant>), coque()] });
     const vigie = banc.getState().party[0];
-    applyLeafOps(banc.getState, banc.setState, vigie, feuille(opsDeChute()), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, hull: coque() });
+    applyLeafOps(banc.getState, banc.setState, vigie, feuille(opsDeChute()), { auteurId: null, idNeuf: idsDeTest, hull: coque() });
     const st = banc.getState().pendingCascade!.participants[0];
     expect(st.de!.spec).toEqual({ n: 1, sides: 10 });
     banc.getState().jetImposerLeResultat('cascadeTirage', 6, st.id);
@@ -227,7 +227,7 @@ describe('(iii) l’applier OUVRE : deux étapes à dé nu, possédées par la v
     });
     banc.getState().ensemencerLeTirage(21);
     const matelot = banc.getState().party[0];
-    applyLeafOps(banc.getState, banc.setState, matelot, feuille(opsDeChute()), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, hull: coque() });
+    applyLeafOps(banc.getState, banc.setState, matelot, feuille(opsDeChute()), { auteurId: null, idNeuf: idsDeTest, hull: coque() });
     const st = banc.getState().pendingCascade!.participants[0];
     expect(st.de!.result, 'aucun siège ne le tient : le socle le tire à l’ouverture').not.toBeNull();
     expect(draineCascade(banc.getState)).toContain('operationsDe');
@@ -247,7 +247,7 @@ describe('(iii) l’applier OUVRE : deux étapes à dé nu, possédées par la v
         marin('B', { kind: 'heros', station: 'greement' } as Partial<Combatant>), coque()],
     });
     const par = (id: string) => banc.getState().party.find((c) => c.id === id)!;
-    const CTX = { idNeuf: idsDeTest, rng: desDuTest, auteurId: null, hull: coque(), now: 1000 }; // MÊME instant de jeu pour les deux feuilles
+    const CTX = { idNeuf: idsDeTest, auteurId: null, hull: coque(), now: 1000 }; // MÊME instant de jeu pour les deux feuilles
     applyLeafOps(banc.getState, banc.setState, par('A'), feuille(opsDeChute()), CTX);
     applyLeafOps(banc.getState, banc.setState, par('B'), feuille(opsDeChute()), CTX);
     expect(banc.getState().pendingCascade!.participants.map((s) => s.actorId)).toEqual(['A', 'B']);
@@ -483,12 +483,12 @@ describe('(vi) CONTEXTE de la feuille : la reprise applique le MÊME contexte qu
 
   it('`{woundsDealt}` (EDO 11 l.222) survit à la porte : même perte des deux côtés', () => {
     const direct = marin('direct', { station: 'nid-de-pie' } as Partial<Combatant>);
-    applyOps(direct, ops(), { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(4), ...CTX(), des: new Map([[cleDeDe(0, 'degats'), 5]]) });
+    applyOps(direct, ops(), { auteurId: null, idNeuf: idsDeTest, ...CTX(), des: new Map([[cleDeDe(0, 'degats'), 5]]) });
 
     banc.setState({ battle: null, pendingCascade: null, suspendedCascades: [], journal: [],
       party: [marin('porte', { kind: 'heros', station: 'nid-de-pie' } as Partial<Combatant>), coque()] });
     const parLaPorte = banc.getState().party[0];
-    applyLeafOps(banc.getState, banc.setState, parLaPorte, feuille(ops()), { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(4), ...CTX() });
+    applyLeafOps(banc.getState, banc.setState, parLaPorte, feuille(ops()), { auteurId: null, idNeuf: idsDeTest, ...CTX() });
     const st = banc.getState().pendingCascade!.participants[0];
     banc.getState().jetImposerLeResultat('cascadeTirage', 5, st.id);
     banc.getState().jetValider('cascade');
@@ -512,7 +512,7 @@ describe('(vii) les dés d’une op IMBRIQUÉE passent par la porte (#7587)', ()
   const jouer = (rangee: number) => {
     banc.setState({ battle: null, pendingCascade: null, suspendedCascades: [], journal: [],
       party: [marin('gabier', { kind: 'heros', station: 'greement' } as Partial<Combatant>), coque()] });
-    applyLeafOps(banc.getState, banc.setState, banc.getState().party[0], feuille(imbriquee()), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, hull: coque() });
+    applyLeafOps(banc.getState, banc.setState, banc.getState().party[0], feuille(imbriquee()), { auteurId: null, idNeuf: idsDeTest, hull: coque() });
     const poses = [rangee, 11, 4];
     return draineEtapes(banc.getState, 9, () => poses.shift()).length;
   };
@@ -533,14 +533,14 @@ describe('(viii) un contexte que la reprise ne saurait pas rebâtir REFUSE de se
     banc.setState({ battle: null, pendingCascade: null, suspendedCascades: [], journal: [],
       party: [marin('gabier', { kind: 'heros' } as Partial<Combatant>)] });
     const gabier = banc.getState().party[0];
-    expect(ctxRepris(banc.getState, banc.setState, porterOpsCtx({ auteurId: gabier.id, idNeuf: idsDeTest, rng: desDuTest, caster: gabier }))?.onOpposingAdvantage).toBeUndefined();
-    expect(() => porterOpsCtx({ auteurId: null, idNeuf: idsDeTest, rng: desDuTest, onOpposingAdvantage: () => [] })).toThrow(/onOpposingAdvantage/);
+    expect(ctxRepris(banc.getState, banc.setState, porterOpsCtx({ auteurId: gabier.id, idNeuf: idsDeTest, caster: gabier }))?.onOpposingAdvantage).toBeUndefined();
+    expect(() => porterOpsCtx({ auteurId: null, idNeuf: idsDeTest, onOpposingAdvantage: () => [] })).toThrow(/onOpposingAdvantage/);
   });
 
   it('`onCorruptionExposure` se porte et se rebâtit après un aller-retour JSON : le Test d’Exposition s’ouvre chez sa cible (LDB 19 l.29)', () => {
     banc.setState({ battle: null, pendingCascade: null, pendingCorruption: null, suspendedCascades: [], journal: [],
       party: [marin('h1', { kind: 'heros' } as Partial<Combatant>)] });
-    const porte = JSON.parse(JSON.stringify(porterOpsCtx({ auteurId: null, idNeuf: idsDeTest, rng: desDuTest, onCorruptionExposure: () => [] })));
+    const porte = JSON.parse(JSON.stringify(porterOpsCtx({ auteurId: null, idNeuf: idsDeTest, onCorruptionExposure: () => [] })));
     ctxRepris(banc.getState, banc.setState, porte)!.onCorruptionExposure!(banc.getState().party[0], { niveau: 'mineure', auteurId: null }, 'physique');
     expect(banc.getState().pendingCorruption).toMatchObject({ heroId: 'h1', level: 'mineure', nature: 'physique' });
   });
@@ -552,7 +552,7 @@ describe('(viii) un contexte que la reprise ne saurait pas rebâtir REFUSE de se
       const porteur = marin('e1', { kind: 'ennemi' } as Partial<Combatant>);
       banc.setState({ battle: { combatants: [heros, porteur], advantagePools: { allies: 0, adversaires: 0 } } as unknown as BattleState,
         pendingCascade: null, suspendedCascades: [], journal: [], party: [heros] });
-      const porte = JSON.parse(JSON.stringify(porterOpsCtx({ auteurId: porteur.id, idNeuf: idsDeTest, rng: desDuTest, caster: porteur, onOpposingAdvantage: () => [] })));
+      const porte = JSON.parse(JSON.stringify(porterOpsCtx({ auteurId: porteur.id, idNeuf: idsDeTest, caster: porteur, onOpposingAdvantage: () => [] })));
       const lignes = ctxRepris(banc.getState, banc.setState, porte)!.onOpposingAdvantage!(2);
       expect(banc.getState().battle!.advantagePools, 'les alliés, camp adverse du porteur, gagnent +2').toEqual({ allies: 2, adversaires: 0 });
       expect([heros.advantage, porteur.advantage]).toEqual([2, 0]);
@@ -1026,7 +1026,7 @@ describe('(xii) ROUTE RÉELLE : la chute d’un Test RATÉ passe par la porte, d
   const ouvrirLaBande = (victimes: Combatant[], purpose: 'combat' | 'travelDay'): void => {
     const { test, label } = noeudCrewHit();
     const bande = (index: number) => bandeTriggeredTest(
-      banc.getState, banc.setState, victimes, test, `crew-hit-${index}`, { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label, hull: coqueMoyenne() },
+      banc.getState, banc.setState, victimes, test, `crew-hit-${index}`, { auteurId: null, idNeuf: idsDeTest, label, hull: coqueMoyenne() },
     );
     if (purpose === 'combat') pushCombatStep(banc.setState, bande);
     else pushStep(banc.setState, bande, revealPurpose('travelDay', false));
@@ -1196,13 +1196,13 @@ describe('(xiv) OP `fall` SANS TABLE : le refus est NOMMÉ, jamais un silence', 
   const victime = (): Combatant => marin('ott', { station: 'greement' } as Partial<Combatant>);
 
   it('`demandesDeDes` LÈVE en nommant la table et son fichier', () => {
-    expect(() => demandesDeDes(sansTable(), victime(), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest })).toThrow(/table de hauteur inconnue/);
-    expect(() => demandesDeDes(sansTable(), victime(), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest })).toThrow(/tables-de-coque\.json/);
+    expect(() => demandesDeDes(sansTable(), victime(), { auteurId: null, idNeuf: idsDeTest })).toThrow(/table de hauteur inconnue/);
+    expect(() => demandesDeDes(sansTable(), victime(), { auteurId: null, idNeuf: idsDeTest })).toThrow(/tables-de-coque\.json/);
   });
 
   it('`applyOps` LÈVE de la même façon — aucune Blessure posée à moitié', () => {
     const c = victime();
-    expect(() => applyOps(c, sansTable(), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest })).toThrow(/table de hauteur inconnue/);
+    expect(() => applyOps(c, sansTable(), { auteurId: null, idNeuf: idsDeTest })).toThrow(/table de hauteur inconnue/);
     expect(c.wounds.current, 'rien n’a été appliqué avant le refus').toBe(200);
   });
 });
@@ -1219,14 +1219,14 @@ describe('(xv) WALKER PUR : une op à DÉ y LÈVE — aucune magnitude tirée en
 
   it('`runPureFlowLines` LÈVE en nommant la porte', () => {
     const c = victime();
-    expect(() => runPureFlowLines(c, c, flowFall(), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, hull: coque() })).toThrow(/op à DÉ|porte/);
+    expect(() => runPureFlowLines(c, c, flowFall(), { auteurId: null, idNeuf: idsDeTest, hull: coque() })).toThrow(/op à DÉ|porte/);
     expect(c.wounds.current, 'rien n’a été appliqué avant le refus').toBe(200);
   });
 
   it('un `fall` ENFOUI dans une `seq` lève aussi — le walker inspecte tout l’arbre', () => {
     const c = victime();
     const seq = { kind: 'sequence', etapes: [{ kind: 'sequence', etapes: [flowFall()] }] } as unknown as Flow;
-    expect(() => runPureFlowLines(c, c, seq, { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, hull: coque() })).toThrow(/op à DÉ|porte/);
+    expect(() => runPureFlowLines(c, c, seq, { auteurId: null, idNeuf: idsDeTest, hull: coque() })).toThrow(/op à DÉ|porte/);
   });
 });
 

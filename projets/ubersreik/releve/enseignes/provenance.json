@@ -262,5 +262,11 @@
     "licence": "dessin fait pour l'utilisateur (#7264)",
     "traitement": "aucun : SVG écrit à la main",
     "sha256": "335c0b7336e3e893e2deced84fd7b202961c35a8f5719669c31c139d12b45fe6"
+  },
+  "soleil-de-metal.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-24 ; enseigne de maison de Morgenseite",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "6324d1b013c82597f06c636acfe11531667cf2c36d7c80f95f5e4832f106c04a"
   }
 }

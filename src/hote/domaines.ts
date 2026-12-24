@@ -13,9 +13,9 @@ type MarqueEnVue = ReturnType<typeof domainesEnVue>[number]['etablissements'][nu
 const UNITES: Record<NonNullable<MarqueEnVue['borne']>, readonly [string, string]> = {
   cloture: ['interlude', 'interludes'], aventure: ['aventure', 'aventures'], semaine: ['semaine', 'semaines'], mois: ['mois', 'mois'],
 };
-const etatDeLaMarque = ({ nom, conscience, compte, reste, borne }: MarqueEnVue): FaitDuDomaine => fait(nom, [
+const etatDeLaMarque = ({ nom, conscience, compte, reste, borne, absents }: MarqueEnVue): FaitDuDomaine => fait(nom, [
   ...(conscience === undefined ? [] : [conscience]),
-  ...(compte === undefined ? [] : [compte]),
+  ...(absents ? [`${compte ?? 1} en absence`] : compte === undefined ? [] : [compte]),
   ...(reste === undefined || !borne ? [] : [`encore ${reste} ${UNITES[borne][reste > 1 ? 1 : 0]}`]),
 ].join(', ') || 'Oui');
 const occupation = ({ tenant, factions }: { tenant: string | null; factions: string[] }): FaitDuDomaine[] => [

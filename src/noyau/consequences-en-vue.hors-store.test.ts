@@ -17,8 +17,8 @@ import { projeter, rendreLaVue } from '../../hotes/texte/vue';
 import type { CascadeStep } from './pendings';
 import { evaluateTest, cibleDuTest } from '../engine/tests';
 import { fixtureText } from '../i18n/fixtureText';
-import { buildWeatherResistanceSteps } from './travelPostes';
-import { cascadeDeTest } from './cascade.testkit';
+import { buildStageSteps } from './travelPostes';
+import { startCascade } from './cascade';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { MINUTES_PER_DAY } from '../engine/clock';
 
@@ -74,13 +74,14 @@ describe('une étape de cascade garde ses faits appliqués', () => {
 });
 
 describe('une rangée de bande garde ses faits appliqués', () => {
-  it('la Résistance de traversée ratée (EDOC 8 l.86) : le fait sur sa rangée, publié par la ligne de la rangée', () => {
+  it('l’Activité d’Étape ratée (EDOC 8 l.133) : le fait sur sa rangée, publié par la ligne de la rangée', () => {
     seedBattleRng(42);
     get().fixerLeGroupe([createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'marchand', label: 'Artur', seed: 11, id: 'h-artur' })]);
-    banc.setState({ pendingCascade: cascadeDeTest(buildWeatherResistanceSteps(get, 'groupe', 'neige', 0), { title: 'Traversée', icon: 'repos/froid' }) });
+    banc.setState({ travelPlan: { routeId: 'r', km: 24, etapes: 1, postes: { 'h-artur': { activityId: 'plein-air' } } } } as never);
+    startCascade(get, banc.setState, { title: 'Étape', purpose: 'travelDay', steps: buildStageSteps(get, banc.setState, 'groupe', 'beau', 'ete', 0).filter((s) => s.kind === 'etapePosteEnBande') });
     imposerLesD100(100);
     get().jetLancer('cascade');
-    const [rangee] = get().pendingCascade!.participants[0].participants!;
+    const [rangee] = get().pendingCascade!.participants.find((s) => s.kind === 'etapePosteEnBande')!.participants!;
     expect(rangee.faits).toEqual([{ genre: 'etat', cible: 'h-artur', camp: 'groupe', id: 'extenue', valeur: 1 }]);
     const [jet] = jetsEnVue(get());
     expect(jet.lignes[0].consequences).toEqual([{ genre: 'etat', valeur: 1, qui: 'h-artur', ton: 'echec', detail: { id: 'extenue' } }]);

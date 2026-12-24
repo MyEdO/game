@@ -42,7 +42,7 @@ import { elanDe } from './elan';
 import { featuresOf, talentFearIndice } from './combatFeatures/dispatch';
 import { diseasePsychTraits } from './disease';
 import { traitsPortes, varierLaReserve } from './talentEffects';
-import { passiveMods } from './trauma';
+import { opsDuPorteur, passiveMods } from './trauma';
 import { parsePsychTraits, psychologieOfferte, PSY } from './psych/registry';
 import { applyActiveEffect, type GameOp } from './ops';
 import type { Flow } from './flowCore';
@@ -464,6 +464,17 @@ export function restoreSuppressedPsych(c: Combatant, expired: { suppressedPsych?
   }
 }
 
+/** Les afflictions ciblées ouvertes de `c` suivent le Trait changé : chacune du Trait `de`, que `c` ne porte plus pour la
+ *  même Cible (`effectivePsychTraits`), devient de `vers`. RM 48 l.19 */
+export function changerLesAfflictions(c: Combatant, changements: readonly { de: string; vers: string }[], cat: Catalogue): void {
+  if (!changements.length || !c.psychState) return;
+  const portes = effectivePsychTraits(c, cat);
+  for (const { de, vers } of changements) {
+    const portee = (cible: CiblePsy): boolean => portes.some((t) => t.type === de && t.cible && identiteDeCiblage(de, t.cible) === identiteDeCiblage(de, cible));
+    c.psychState = c.psychState.map((p) => (p.type === de && p.cible && !portee(p.cible) ? { ...p, type: vers } : p));
+  }
+}
+
 /** La Psychologie inspirée par la Taille, du point de vue de `self` face à `foe` : la règle de la capacité
  *  `psychParTaille` des Traits du catalogue au plus grand écart minimal que l'écart atteint. `foe` plus petit ou égal →
  *  rien. LDB 85 l.381-383 ; CRB 115 l.234 */
@@ -630,11 +641,17 @@ const horsDe = (traits: PsychTrait[], deja: readonly PsychTrait[]): PsychTrait[]
 /** Traits psy EFFECTIFS de `c`, seul point de lecture : ceux de sa fiche (`c.psychTraits`), plus ceux DÉRIVÉS à
  *  la lecture des maladies actives (`diseasePsychTraits`) et des Talents (`traitsPortes`), que masque un effet
  *  de suppression actif ; sans Animosité ni Préjugé sous `ignoreAnimosity`, ni Trait hors de l'édition de la partie
- *  (`psychologieOfferte`). LDB 43 l.70 ; LDB 09 l.480 ; LDB 10 l.548 ; #1816 */
+ *  (`psychologieOfferte`) ; un Trait qu'un effet change (`psychDevient`) y est celui qu'il devient. LDB 43 l.70 ; LDB 09 l.480 ; LDB 10 l.548 ; #1816 ; RM 48 l.19 */
 export function effectivePsychTraits(c: Combatant, cat: Catalogue = catalogueDuProcessus()): PsychTrait[] {
   const propres = psySuspendue(c) ? [] : [...diseasePsychTraits(c, cat), ...(parsePsychTraits(traitsPortes(c, cat).filter((t) => !c.traits?.includes(t)), cat).psychTraits ?? [])];
   const derived = psySuspendue(c) ? [] : [...propres, ...horsDe(psychReciproques(c, cat), [...(c.psychTraits ?? []), ...propres])];
-  const all = (derived.length ? [...(c.psychTraits ?? []), ...derived] : (c.psychTraits ?? [])).filter((p) => psychologieOfferte(p.type, cat));
+  const devenus = opsDuPorteur(c, 'psychDevient', cat);
+  const joue = (p: PsychTrait): PsychTrait => {
+    const devenu = devenus.find((o) => o.de.id === p.type);
+    return devenu ? { ...p, type: devenu.vers.id } : p;
+  };
+  const portes = derived.length ? [...(c.psychTraits ?? []), ...derived] : (c.psychTraits ?? []);
+  const all = (devenus.length ? portes.map(joue) : portes).filter((p) => psychologieOfferte(p.type, cat));
   if (effetsAgissants(c).some((e) => e.ignoreAnimosity)) {
     return all.filter((p) => p.type !== PSY.animosite && p.type !== PSY.prejuge);
   }

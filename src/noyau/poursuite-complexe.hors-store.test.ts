@@ -7,7 +7,6 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import type { RoleDansLaPoursuite } from '../data/schemas/grammaire/valeurs';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { COND, hasCondition, poserLEtat, resserrerLEtreinte } from '../engine/conditions';
-import { makeRNG } from '../engine/dice';
 import { spellOps } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyOps } from '../engine/ops';
@@ -227,7 +226,7 @@ describe('les Obstacles (AA 10 l.355-406)', () => {
     rater();
     const souille = () => (acteur('a').activeEffects ?? []).filter((e) => e.effectId === 'souille').length;
     expect(souille()).toBe(1);
-    applyOps(acteur('a'), spellOps(garanti(entreeDe('spells', 'toilette', catalogue), 'toilette', 'sort').effects, 'target'), { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), catalogue });
+    applyOps(acteur('a'), spellOps(garanti(entreeDe('spells', 'toilette', catalogue), 'toilette', 'sort').effects, 'target'), { auteurId: null, idNeuf: idsDeTest, catalogue });
     expect(souille()).toBe(0);
     vers('nid-de-poule');
     rater();

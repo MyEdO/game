@@ -9,7 +9,7 @@ import type { MaisonMarchande } from './maison';
 
 const BOIS = 0x875b3e, SOMBRE = 0x523726, FER = 0x55493e, BARDEAU = 0x6d5e50;
 const COTES = [-1, 1];
-const { PI, sin, cos, hypot, max, round } = Math;
+const { PI, sin, cos, hypot, max, min, round } = Math;
 
 /** Un petit toit de bardeaux de largeur `w`, du mur en (`y`, `z`) à `portee` devant et `chute` plus bas. */
 export function poseDesBardeaux({ box, face, rod }: AtelierDeBati) {
@@ -158,8 +158,42 @@ export function poseDesEnseignesPeintes(atelier: AtelierDeBati) {
 type Faitages = ReturnType<Comble['lignes']>;
 type OrnementDeFaitage = NonNullable<MaisonMarchande['faitage']>;
 
-/** Les fers d'un faîtage : des piques droites, une haute à chaque bout, ou une crête de pointes tordues sur leur lisse. */
-export function ornerLeFaitage({ cyl, rod }: AtelierDeBati, ornement: OrnementDeFaitage, lignes: Faitages, graine: number) {
+/** L'ornement d'un faîtage : des piques droites, une haute à chaque bout, une crête de pointes tordues sur leur lisse, une
+ *  croix à chaque bout, ou un moulinet au bout du plus long. */
+export function ornerLeFaitage({ box, cyl, face, rod }: AtelierDeBati, ornement: OrnementDeFaitage, lignes: Faitages, graine: number) {
+  if (ornement === 'moulinet') {
+    const [l] = [...lignes].sort((p, q) => hypot(q.b[0] - q.a[0], q.b[2] - q.a[2]) - hypot(p.b[0] - p.a[0], p.b[2] - p.a[2]));
+    if (!l) return;
+    const longueur = hypot(l.b[0] - l.a[0], l.b[2] - l.a[2]), t = min(0.45, 0.5 / max(longueur, 1)), bois = 0x5d4632;
+    const [x, y, z] = [l.a[0] + (l.b[0] - l.a[0]) * t, l.a[1], l.a[2] + (l.b[2] - l.a[2]) * t], haut = y + 1.75;
+    cyl(x, y - 0.1, z, 0.06, 1.95, 'oak', bois, 0.045, 8);
+    for (const s of COTES) rod([x + s * 0.5, y - 0.1, z], [x, y + 0.9, z], 0.05, 0.05, bois, 'oak');
+    box(x, haut, z + 0.02, 0.12, 0.14, 0.34, 'oak', bois);
+    for (let i = 0; i < 6; i++) {
+      const a = (i * PI) / 3 + graine, d = z + 0.17, au = (r: number, o: number, e: number): PointDeBati => [x + r * cos(a) - o * sin(a), haut + r * sin(a) + o * cos(a), d + e];
+      rod(au(0, 0, 0), au(0.85, 0, 0), 0.03, 0.03, bois, 'oak');
+      const pale = [au(0.22, 0.02, 0.02), au(0.84, 0.02, 0.02), au(0.84, 0.27, -0.08), au(0.22, 0.2, -0.08)];
+      face('lime', 0xa3957c, pale, 0.4, 0.15);
+      face('lime', 0x857860, [...pale].reverse(), 0.4, 0.15);
+    }
+    return;
+  }
+  if (ornement === 'epis') {
+    const plomb = 0x4b4a48;
+    for (const { a, b } of lignes) for (const [p, q] of [[a, b], [b, a]]) {
+      const l = hypot(q[0] - p[0], q[2] - p[2]);
+      if (l < 0.9) continue;
+      const [x, y, z] = [p[0] + ((q[0] - p[0]) * 0.14) / l, p[1] + 0.02, p[2] + ((q[2] - p[2]) * 0.14) / l], h = 1.25;
+      cyl(x, y, z, 0.09, 0.22, 'iron', plomb, 0.05, 8);
+      cyl(x, y + 0.2, z, 0.035, h, 'iron', plomb, 0.016, 8);
+      cyl(x, y + 0.42, z, 0.03, 0.09, 'iron', plomb, 0.095, 8);
+      cyl(x, y + 0.51, z, 0.095, 0.09, 'iron', plomb, 0.03, 8);
+      const [ux, uz] = [(q[0] - p[0]) / l, (q[2] - p[2]) / l], bras = 0.23, c = y + 0.2 + h * 0.72;
+      rod([x - ux * bras, c, z - uz * bras], [x + ux * bras, c, z + uz * bras], 0.045, 0.045, plomb, 'iron');
+      for (const s of COTES) box(x + s * ux * bras, c, z + s * uz * bras, 0.08, 0.1, 0.08, 'iron', plomb);
+    }
+    return;
+  }
   const fer = 0x2f2a27, pas = ornement === 'piques' ? 1.35 : 0.62;
   for (const { a, b } of lignes) {
     const longueur = hypot(b[0] - a[0], b[2] - a[2]);

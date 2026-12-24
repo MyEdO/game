@@ -41,7 +41,6 @@ import { avanceEtapeCascade } from '../noyau/cascade.testkit';
 import { auContact, combatReduit, heroDuDuel, reluDans } from '../noyau/combatDeTest.testkit';
 import { setEngaged } from '../engine/engagement';
 import { applyOps } from '../engine/ops';
-import { desDuTest } from '../engine/dice.testkit';
 
 import type { CampaignVessel } from '../noyau/etat';
 import type { TravelRecapDay } from '../noyau/travelFlow';
@@ -855,7 +854,7 @@ describe('les sources d’Avantage dans l’écran de jet (CRB 024 l.50-54)', ()
     setEngaged(reluDans(jouer, H), reluDans(jouer, E));
     const b = jouer().battle!;
     banc.setState({ battle: { ...b, order: [H.id, E.id], baseOrder: [H.id, E.id], turn: 0 } });
-    applyOps(reluDans(jouer, E), [{ op: 'effetDurable', effet: 'battue', jusquALaFinDuProchainTour: true }], { auteurId: H.id, idNeuf: idsDeTest, rng: desDuTest, label: 'Battement' });
+    applyOps(reluDans(jouer, E), [{ op: 'effetDurable', effet: 'battue', jusquALaFinDuProchainTour: true }], { auteurId: H.id, idNeuf: idsDeTest, label: 'Battement' });
     jouer().cliquerLaCase(reluDans(jouer, E).pos!, E.id, { confirm: true });
     const battue = { type: 'puce', libelle: t('ecran.jet.battue'), valeur: t('ecran.jet.avantage') };
     const zones = () => zonesDeLEcran(jouer(), projeter(jouer(), 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(jouer()), null, null, []);

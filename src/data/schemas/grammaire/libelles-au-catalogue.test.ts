@@ -29,7 +29,7 @@ const meteoDeTest = (label: (id: keyof typeof NOMS_DE_TEST) => string) => ({
     entries: [{ min: 1, max: null, weather: { id: 'sec' as const } }],
   })),
   physicalTestChars: [],
-  conditions: [{ id: 'sec', label: 'Météo sec de test' }],
+  conditions: [{ id: 'sec', label: 'Météo sec de test', icon: 'meteo/sec' as const }],
   temperatures: [],
 });
 

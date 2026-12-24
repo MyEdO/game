@@ -107,6 +107,20 @@ describe('Effondrement de passerelle quand la structure portante est abattue', (
     expect(isWalkable(after.scene!, 10, 5, 1)).toBe(true);
   });
 
+  it.each([['se pose sans Dégâts', [], false], ['tombe, Empêtré', [{ id: 'empetre', value: 1 }], true]] as const)('qui vole %s quand sa passerelle cède (LDB 85 l.433-435)', (_nom, etats, tombe) => {
+    const { S, foes } = start();
+    foes[0].pos = { x: EDGE.x, y: EDGE.y, z: 1 };
+    Object.assign(foes[0], { traits: [{ id: 'vol', value: 80 }], conditions: structuredClone(etats) });
+    const avant = foes[0].wounds.current;
+    seedBattleRng(7);
+    collapseStructure(banc.getState, banc.setState, S);
+    draineCascade(banc.getState);
+    const apres = banc.getState().battle!.combatants.find((c) => c.id === foes[0].id)!;
+    expect([apres.pos, apres.wounds.current < avant]).toEqual([{ x: EDGE.x, y: EDGE.y }, tombe]);
+    expect(banc.getState().battle!.log.filter((l) => l.entree.sorte === 'chuteDeLaPasserelle').map((l) => [l.kind, l.entree]))
+      .toEqual([[tombe ? 'degats' : 'detail', expect.objectContaining({ sansSurface: false, enVol: !tombe })]]);
+  });
+
   it("le sol (z=0) reste marchable inchangé après l'effondrement de la passerelle", () => {
     const { S, foes } = start();
     foes[0].pos = { x: EDGE.x, y: EDGE.y, z: 1 };
@@ -139,7 +153,7 @@ describe('Effondrement de passerelle quand la structure portante est abattue', (
     draineCascade(banc.getState);
     const b = banc.getState().battle!;
     expect(b.combatants.find((c) => c.id === foes[0].id)!.pos?.z ?? 0).toBe(0);
-    expect(b.log.map((e) => e.entree)).toContainEqual({ sorte: 'chuteDeLaPasserelle', nom: expect.anything(), sansSurface: true });
+    expect(b.log.map((e) => e.entree)).toContainEqual({ sorte: 'chuteDeLaPasserelle', nom: expect.anything(), sansSurface: true, enVol: false });
   });
 
   it('la chute dit le nom que le groupe connaît du tombant quand la passerelle cède, gelé dans l’entrée (#4574)', () => {
@@ -155,7 +169,7 @@ describe('Effondrement de passerelle quand la structure portante est abattue', (
     const b = banc.getState().battle!;
     expect(nomDe(b.combatants.find((c) => c.id === tombant.id)!), 'au sol, le groupe le connaît autrement').not.toBe(vu);
     expect(b.log.filter((e) => e.entree.sorte === 'chuteDeLaPasserelle').map((e) => [e.kind, e.targetId ?? e.actorId, e.entree]))
-      .toEqual([['degats', tombant.id, { sorte: 'chuteDeLaPasserelle', nom: vu, sansSurface: false }]]);
+      .toEqual([['degats', tombant.id, { sorte: 'chuteDeLaPasserelle', nom: vu, sansSurface: false, enVol: false }]]);
   });
 
   it('l’Effondrement dit le nom que le groupe connaît de la Structure, hors de vue comprise, gelé dans l’entrée (#4574)', () => {

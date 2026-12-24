@@ -24,7 +24,6 @@ import {
 import { ARG_TEMPLATE } from '../../../engine/flowCore';
 import { champsDOpASlot } from '../../../../scripts/docs/lib/slots-registre.mjs';
 import type { Combatant } from '../../../engine/types';
-import { desDuTest } from '../../../engine/dice.testkit';
 import { conditionIds } from '../../index';
 import { validateDataset } from '../validate';
 import type { Catalogue } from '../catalogue/catalogue';
@@ -114,7 +113,7 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
     expect(() => applyOps(
       blessuresSurLeProfil({ id: 'c', label: 'Cobaye', kind: 'heros', characteristics: {}, wounds: blessuresDeBase(5), advantage: elanFixe(0), conditions: [], movement: 4, weapons: [], armour: {}, skills: [], talents: [] }) as unknown as Combatant,
       [{ op: 'condition', id: { id: 'inconscient' }, perRound: true, durationHours: 1 }],
-      { auteurId: null, idNeuf: idsDeTest, rng: desDuTest },
+      { auteurId: null, idNeuf: idsDeTest },
     ), 'le PARSE et l’APPLICATION disent le même refus').toThrow(messageRecurrenceHorloge('inconscient'));
   });
 
@@ -312,7 +311,7 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
     expect(parserSousCatalogue(gameOpSchema, { op: 'testMod', amount: -10, exceptSkills: [{ id: 'langue', spec: 'bretonnien' }] }, catalogueDuProcessus()).success).toBe(false);
   });
 
-  it('`testMod` : `domains` et `saufContexte` se bornent à un modificateur en DR, l’un sous le contexte `incantation`, l’autre sans contexte (HEPG 16 l.42)', () => {
+  it('`testMod` : `domains` se borne au contexte `incantation`, `saufContexte` à un modificateur en DR sans contexte (HEPG 16 l.42 ; TNP 23 l.27)', () => {
     const admis = (champs: object) => parserSousCatalogue(gameOpSchema, { op: 'testMod', amount: -1, ...champs }, catalogueDuProcessus()).success;
     expect(admis({ unite: 'dr', contexte: 'incantation', domains: ['feu'] })).toBe(true);
     expect(admis({ unite: 'dr', saufContexte: 'incantation' })).toBe(true);
@@ -320,7 +319,7 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
     expect(admis({ unite: 'dr', domains: ['feu'] }), 'Domaines sans contexte').toBe(false);
     expect(admis({ unite: 'dr', contexte: 'course', domains: ['feu'] }), 'Domaines d’un autre contexte').toBe(false);
     expect(admis({ unite: 'dr', contexte: 'course', saufContexte: 'incantation' }), 'les deux contextes').toBe(false);
-    expect(admis({ contexte: 'incantation' }), 'Incantation en pourcentage').toBe(false);
+    expect(admis({ contexte: 'incantation', domains: ['necromancie'] }), 'Incantation en pourcentage').toBe(true);
     expect(admis({ saufContexte: 'incantation' }), 'hors Incantation en pourcentage').toBe(false);
   });
 
