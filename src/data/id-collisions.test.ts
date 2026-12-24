@@ -64,6 +64,8 @@
  *       • sort↔trapping : malveillance — le Sort *Badwill* (RM 48 l.9) vs l'arme nommée du ZI (folio 109).
  *       • caractéristique↔trait : corruption — le compteur de Points de Corruption (LDB 19 l.7 folio
  *           182) vs le Trait de créature « Corruption (Degré) » (LDB 85 l.85 folio 338).
+ *       • talent↔trait↔manœuvre : les techniques de la danse de l'épée (HEPG 30) et les Dons de Khaine (TOS 29) — le
+ *           Talent acheté, le Trait qu'il octroie et la manœuvre que ce Trait porte.
  */
 import { describe, it, expect } from 'vitest';
 import { traits, talents, qualities, maneuvers, spells, trappings, skills, creatures, props, vehicles, structures, regles, characteristics } from './index';
@@ -84,6 +86,8 @@ const KNOWN_CROSS = [
   'protection', 'rapide', 'rebouteux', 'regard-petrifiant', 'regeneration', 'resistance', 'resistance-a-la-magie',
   'rocher', 'sang-corrosif', 'siege', 'silence', 'souffle', 'taille', 'telepathie', 'tente', 'tentacules', 'toile', 'tonneau', 'vers',
   'vision-nocturne', 'vomi-bileux', 'vomissement',
+  'coup-final-du-maitre', 'envol-du-phenix', 'ombres-de-loec', 'voie-de-la-pluie', 'voie-de-la-tempete', 'voie-des-eaux-vives', 'voie-du-faucon', 'voie-du-givre', 'voie-du-soleil',
+  'cri-de-guerre-de-khaine', 'dague-de-khaine', 'danse-funeste-de-khaine', 'dard-de-khaine', 'lame-cachee-de-khaine', 'main-de-khaine', 'toucher-de-khaine', 'tourment-eternel-de-khaine',
 ].sort();
 
 describe('intégrité des ids de données', () => {

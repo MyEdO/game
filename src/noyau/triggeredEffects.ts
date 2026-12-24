@@ -472,7 +472,7 @@ export interface TriggerCtx { victim?: Combatant; weapon?: Weapon; margin?: numb
   /** Où tombe l'objet que lâche la victime (`onDesarmement`) — alimente `OpsCtx.onLacher`. CRB 021 l.195 */
   onLacher?: OpsCtx['onLacher'];
   /** TYPE de l'attaque courante (`weapon.type` : 'melee'/'distance') — filtre les effets `onHit`/`onWoundLoss`
-   *  dont `attackType` ne le matche pas. Posé par les émetteurs onHit/onHitTaken/onAttacked/onWoundLoss. */
+   *  dont `attackType` ne le matche pas. Posé par les émetteurs onHit/onHitTaken/onAttacked/onWoundLoss/onKill. */
   attackType?: 'melee' | 'distance';
   /** D'où naît la Blessure critique (`onCrit`) — filtre les effets `coupCritique` par `estUnCoupCritique`. */
   origine?: OrigineCritique;
@@ -551,7 +551,8 @@ function resolveInlineFlowTest(c: Combatant, porteur: Combatant, flow: Flow, ctx
   // géométrie d'arène déjà injectée dans `ctx` par le dispatcher (Brisé : caché/Engagé/proximité). Gate
   // fermée ⇒ no-op (ni jet ni branche, comme `onlyGroups` — un Test top-level n'a pas d'`after`).
   const cat = catalogueDu(ctx);
-  const decision = resoudreFlowTest(ft, { cc: combatConditionCtx(c, ctx, get && (() => conditionCtxDe(get()).monde)), sujet: c, catalogue: cat });
+  const cc = combatConditionCtx(c, ctx, get && (() => conditionCtxDe(get()).monde));
+  const decision = resoudreFlowTest(ft, { cc, sujet: c, catalogue: cat });
   if (!decision.joue) return [];
   // `base` BRUT (sans pénalité d'État) + `combatTestPenalty` une SEULE fois (RAW : −10 d'Empoisonné/Sonné/
   // Brisé compté une fois, LDB 16) — MÊME convention que `simpleTriggeredTestStep` (héros) → récupération identique.
@@ -561,7 +562,7 @@ function resolveInlineFlowTest(c: Combatant, porteur: Combatant, flow: Flow, ctx
   const teste = designeGaranti(ft, skillLabel);
   const crans = cransDuJetBrut(c, ft, difficulty, cat);
   const jet: JetDeTest = { porteur: c.id, teste, ...contexteDuJet(ft) };
-  const res = rollTest(jet, base, difficulty, battleRng(), combatTestPenalty(c, { ...contexteDesEtats(c, ft, undefined, cat), skill: ft.skill?.id }, cat) + crans.value, getTestPolicy(cat), cat, [], sommeDesModificateursDR(surLeDRDuJeteur(ft).surLeDR) + crans.dr);
+  const res = rollTest(jet, base, difficulty, battleRng(), combatTestPenalty(c, { ...contexteDesEtats(c, ft, undefined, cat), skill: ft.skill?.id }, cat) + crans.value, getTestPolicy(cat), cat, [], sommeDesModificateursDR(surLeDRDuJeteur(ft, cc, cat).surLeDR) + crans.dr);
   // La branche suit le verdict au DR exigé (`issueDeTest`). LDB 12 l.92-94
   const issue = issueDeTest(res, { requis: ft.requireSL ?? 0 }, cat);
   const branch = issue.reussi ? flow.reussite : flow.echec;

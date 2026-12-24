@@ -342,6 +342,9 @@ export interface Weapon extends ProprietesIntrinsequesDArme {
    *  par `subType`) restent NET-IDENTIQUES. Posé par les profils EXHAUSTIFS (improvisée, Retenir ses coups) qui remplacent la liste de qualités par un ensemble volontairement
    *  clos — sans ce drapeau, une qualité de FAMILLE réapparaîtrait (absente de la liste propre). */
   noFamilyQualities?: boolean;
+  /** Sévérité que ses altérations ajoutent aux Blessures critiques qu'elle inflige (`WeaponEnchant.severiteDesCritiques`,
+   *  lue par `severiteDesCritiquesDe`). HEPG 30 l.45 */
+  severiteDesCritiques?: number;
   /** La frappe portée avec cette arme compte comme en Charge, elle seule (`grantFreeAttack.enCharge`). SWC 05 */
   enCharge?: true;
   /** Passifs d'ARME conférés par une ALTÉRATION (op `augmentWeapon.passive`, repliés par `applyEnchants`) —
@@ -463,6 +466,8 @@ export interface WeaponEnchant {
   addQualities?: string[];
   /** Dégâts supplémentaires (Marteau ardent : +BSoc ; Épée ardente : +6) — déjà résolu. */
   damageBonus?: number;
+  /** Ce que le jet du Tableau des Critiques ajoute aux Blessures critiques de l'arme, déjà résolu. HEPG 30 l.45 */
+  severiteDesCritiques?: number;
   /** Ignorance de PA conférée (Épée de justice → 'all') — descripteur général ArmourBypass. */
   bypass?: ArmourBypass;
   /** Effets DÉCLENCHÉS « à la touche » — forme `TriggeredEffect` (Marteau ardent → En flammes/À Terre). */
@@ -1016,6 +1021,9 @@ export interface ActiveEffect {
    *  que l'État À Terre/Empêtré (engine/conditions `isMovementSkill`). Lu par `testValue`/`defenseValue`
    *  (Esquive). Absent = tous les Tests de la carac visée. */
   testModMovementOnly?: boolean;
+  /** RESTREINT `testMod`/`testModDR` aux Tests de ces Compétences (op `testMod.skills`, `porteeDuTestMod`). HEPG 30 l.57 ;
+   *  TOS 29 l.21, l.49 */
+  testModSkills?: readonly RefDesignee[];
   /** RESTREINT `testMod` aux Tests de ce contexte (op `testMod.contexte`), lu par `effectGlobalTestLines` contre le contexte
    *  du Test (`EtatTestCtx.contexte`). LDB 09 l.126 */
   testModContexte?: ContexteDeTest;
@@ -2057,6 +2065,9 @@ export interface Combatant {
   /** L'auteur de la dernière mise hors de combat (`isOutOfAction`), écrit par la primitive de bascule
    *  (`basculerHorsDeCombat`) ; `null` quand le chemin n'en a pas. #5347 */
   misHorsDeCombatPar?: string | null;
+  /** Le dernier coup d'arme encaissé (`marquerLeCoup`, `noyau/combatFlow.ts`) : son auteur et son type d'attaque, jusqu'au
+   *  balayage des mises hors de combat, qui le lit pour `onKill`. TOS 29 l.9 ; #7492 */
+  dernierCoup?: { par: string; attaque: Weapon['type'] };
   /** Les ids des adversaires que ce combattant a mis hors de combat dans la rencontre (`onKill`). #5347 */
   misHorsDeCombat?: string[];
   /** Les ids des cadavres récents que ce combattant a rencontrés dans la rencontre (`onCorpseFound`). LDB 85 l.17 ; #5576 */

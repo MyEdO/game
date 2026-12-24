@@ -273,6 +273,8 @@ function jouerParSaPorte(n: Noeud, sujet: Combatant, issue: boolean, branchesVid
   const { opsCtx, poses } = preparerPorte(n);
   // Un Test d'équipage se jette par les marins, jamais par le sujet : hors de la classe (`ouvrirLeTestDEquipage`, `reparation-temporaire.hors-store.test.ts`).
   if (n.node.test.crewTestType) return { jouee: false, poses };
+  // Le Test que l'auteur d'une manœuvre jette, et ce qui s'y tient, se jouent en combat : hors de la classe (`combat/danse-de-l-epee.hors-store.test.ts`).
+  if ([...descenteVers(n)].some(({ o }) => (o as Partial<Noeud['node']>).test?.jeteur) || n.node.test.jeteur) return { jouee: false, poses };
   switch (porteDe(n)) {
     case 'maladie': {
       // L'ENTRETIEN réel de la nuit : l'étape `maladie-test-quotidien` reçoit l'issue imposée par un dé POSÉ. Le témoin

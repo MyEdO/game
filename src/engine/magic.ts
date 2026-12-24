@@ -180,6 +180,7 @@ export interface SpellLike {
   damage?: number;
   ignorePA?: boolean;
   ignoreBE?: boolean;
+  severiteDesCritiques?: number;
   /** Sort Souffle — cf. SpellData. LDB 47 l.509 ; LDB 51 l.17 */
   breathAttack?: true;
   /** LDB 51 l.17 */
@@ -1068,7 +1069,7 @@ export function castTestTarget(
   const info = castInfo(spell);
   if (info.sansTest || !knowsCastingSkill(caster, info.skill, cat)) return null;
   const lancement = testDuLancement(caster, spell, cat);
-  const dr = sommeDesModificateursDR(drDesEffets(caster, lancement, cat));
+  const dr = sommeDesModificateursDR(drDesEffets(caster, { ...lancement, skill: lancement.teste.skill.id }, cat));
   return sources.reduce(avecSource, cibleDuTest(castingValue(caster, { ...info, ...lancement }, cat), difficulty, extraMod, getTestPolicy(cat), dr));
 }
 

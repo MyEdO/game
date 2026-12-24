@@ -419,7 +419,7 @@ describe('une étape de cascade qui LANCE dit son ENJEU (#1117)', () => {
     // Difficulté portée par une EXPRESSION (Escalade, `climbMove`).
     `flow: testFlow({ skill: 'Escalade', difficulty: c.difficulty ?? DIFFICULTE_PAR_DEFAUT, label: 'Escalade' }, EMPTY_FLOW, chute),`,
     // Descripteur multi-lignes avec opposition (Surprise d'embuscade, `combatFlow`).
-    `const flow = testFlow(\n  { skill: 'perception', difficulty: 'intermediaire', label: 'Surprise',\n    opposed: { attacker: 'agilite', attackerSkill: 'discretion' } },\n  EMPTY_FLOW,\n  onLose,\n);`,
+    `const flow = testFlow(\n  { skill: 'perception', difficulty: 'intermediaire', label: 'Surprise',\n    opposed: { attacker: 'agilite', attackerSkill: { id: 'discretion' } } },\n  EMPTY_FLOW,\n  onLose,\n);`,
   ];
 
   it('REJEU : sur l’ancien périmètre (`testFlow`), la mesure par la FORME rend les MÊMES lignes', () => {

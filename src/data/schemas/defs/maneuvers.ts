@@ -44,8 +44,8 @@ export const VARIANT_RESOLVED_FIELDS = ['source', 'activation', 'coutEnAvantage'
  *  frappe que contre chaque adversaire Engagé (`flowHasFreeAttack`). #7491 */
 const CIBLAGES_A_PLUSIEURS: readonly unknown[] = ['zone', 'adversairesAutour', 'toutAutour'];
 
-/** Les sujets que `ouverte` lit en plus de la vue de l'acteur : l'Engagement où son Tour l'a trouvé
- *  (`refusDeLaManoeuvre`, `noyau/combatManeuvers.ts`). CRB 115 l.374 */
+/** Les sujets que `ouverte` lit en plus de la vue de l'acteur : son Engagement, du moment ou du début de son Tour
+ *  (`refusDeLaManoeuvre`, `noyau/combatManeuvers.ts`). HEPG 30 l.33 ; CRB 115 l.374 */
 const SUJETS_DE_L_OUVERTURE: ReadonlySet<string> = new Set(['engaged']);
 
 const doc = document(
@@ -88,7 +88,7 @@ const doc = document(
   },
   {
     kind: { label: 'Type d’attaque', hint: 'Anime et illustre la manœuvre, et range la file des attaques gratuites de l’IA' },
-    ouverte: { label: 'Ouverture', hint: 'Condition sur le porteur, « Engagé » jugé au début de son tour ; tant qu’elle est fausse, la manœuvre se montre fermée avec sa raison' },
+    ouverte: { label: 'Ouverture', hint: 'Condition sur le porteur, « Engagé » jugé au moment de la jouer, ou au début de son tour si elle le dit ; tant qu’elle est fausse, la manœuvre se montre fermée avec sa raison' },
     activation: { label: 'Activation', hint: 'Action / gratuite / charge' },
     coutEnAvantage: { label: 'Coût en Avantage' },
     mouvement: { label: 'Mouvement', hint: 'Le Mouvement que la manœuvre prend en plus de son activation' },

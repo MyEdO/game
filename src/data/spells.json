@@ -6636,23 +6636,10 @@
     "missile": true,
     "damage": 4,
     "ignorePA": true,
+    "severiteDesCritiques": 20,
     "effects": {
       "kind": "sequence",
-      "etapes": [
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Broyeur d'os : De plus, si votre attaque inflige une Blessure Critique, ajoutez +20 au lancer sur le Tableau des Blessures Critiques approprié, pour en déterminer la gravité."
-              }
-            ]
-          }
-        }
-      ]
+      "etapes": []
     },
     "source": {
       "book": "archives-de-l-empire-2",
@@ -37674,7 +37661,9 @@
             },
             "opposed": {
               "attacker": "initiative",
-              "attackerSkill": "intuition"
+              "attackerSkill": {
+                "id": "intuition"
+              }
             },
             "menace": "magie"
           },
@@ -40231,8 +40220,8 @@
             "on": "target",
             "ops": [
               {
-                "op": "narrative",
-                "text": "à chaque Blessure que vous infligez, ajoutez +20 au lancer sur le Tableau des Critique."
+                "op": "augmentWeapon",
+                "severiteDesCritiques": 20
               }
             ]
           }
@@ -48191,11 +48180,14 @@
                 }
               },
               {
-                "op": "skillDRBonus",
-                "skill": {
-                  "id": "corps-a-corps"
-                },
-                "bonus": 2
+                "op": "testMod",
+                "amount": 2,
+                "unite": "dr",
+                "skills": [
+                  {
+                    "id": "corps-a-corps"
+                  }
+                ]
               },
               {
                 "op": "charDRBonus",
@@ -50368,7 +50360,9 @@
                     },
                     "opposed": {
                       "attacker": "force-mentale",
-                      "attackerSkill": "calme"
+                      "attackerSkill": {
+                        "id": "calme"
+                      }
                     },
                     "menace": "magie"
                   },

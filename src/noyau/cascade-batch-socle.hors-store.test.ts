@@ -166,7 +166,7 @@ describe('bande d’un Test tagué MENACE — la construction n’est plus refus
     const attaquant = bandHero('e1'); const d1 = bandHero('h1'); const d2 = bandHero('h2');
     const ft: FlowTest = {
       skill: { id: 'resistance' }, menace: 'maladie',
-      opposed: { attacker: 'endurance', attackerSkill: 'resistance' },
+      opposed: { attacker: 'endurance', attackerSkill: { id: 'resistance' } },
     };
     const step = frozenOpposedBatchStep(
       [d1, d2], ft, { onSuccess: EMPTY_FLOW, onFail: EMPTY_FLOW }, EMPTY_FLOW, attaquant,
