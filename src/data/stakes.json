@@ -3035,7 +3035,7 @@
     }
   },
   {
-    "id": "reaction-au-statut",
+    "id": "reaction-de-l-interlocuteur",
     "type": "stakes",
     "label": "Réaction au Statut",
     "cascade": "flux",
