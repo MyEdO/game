@@ -260,6 +260,11 @@ export type GesteDuRoster = { recruter: string } | { retirer: string } | { expor
  *  rejoindre, le combat d'un scénario de test, l'atelier, l'éditeur de carte, le Compendium. */
 export type EntreeDeLAccueil = 'jouer' | 'observer' | 'reprendre' | 'salon' | 'combat' | 'atelier' | 'editeur' | 'compendium';
 
+/** Ce qu'un joueur fait à la table d'une partie en ligne (`table.ts`) : choisir sa faction, ouvrir la fondation des bandes,
+ *  revenir à la partie qu'il joue, retoucher sa bande fondée, entrer dans la cité, revoir la carte ou sa bande une fois ses
+ *  ordres donnés, ou confier la bande d'un siège à l'ordinateur. */
+export type GesteDeLaTable = 'factions' | 'fonder' | 'reprendre' | 'retoucher' | 'entrer' | 'carte' | 'bande' | 'confier';
+
 /** L'intention qu'un geste joue : un verbe de la partie et ses arguments, celui d'une offre de l'actif compris
  *  (`Offre.geste`), une suite de verbes
  *  joués l'un après l'autre (un geste d'exploration : marcher jusqu'à une case, puis y agir), la fiche que l'hôte
@@ -270,9 +275,10 @@ export type EntreeDeLAccueil = 'jouer' | 'observer' | 'reprendre' | 'salon' | 'c
  *  roster de l'hôte, le cœur de règles sous lequel rouvrir la partie neuve (`groupe.ts`), la faction pour
  *  laquelle la rouvrir (`groupe.ts`), le panneau des sauvegardes à ouvrir ou à fermer, l'emplacement à charger ou celui
  *  où sauvegarder (`sauvegardes.ts`), le panneau des réglages à ouvrir ou à fermer (`reglages.ts`), l'entrée de
- *  l'accueil à suivre (`accueil.ts`), le panneau du salon à ouvrir ou à fermer, le salon à quitter (`salon.ts`), le combat
+ *  l'accueil à suivre (`accueil.ts`), le panneau du salon à ouvrir ou à fermer, le salon à quitter (`salon.ts`), un geste à la
+ *  table d'une partie en ligne et le siège qu'il vise, le combat
  *  rejoué hors de la partie à fermer, que l'hôte qui le rejoue ferme (`recitDeLIssue`). */
-export type Jeu = Appel | { suite: Appel[] } | { fiche: FicheOuverte | null } | { creation: GesteDeLaCreation | null } | { edition: GesteDEdition } | { compendium: GesteDuCompendium | null } | { scenario: string } | { lancer: string } | { quitter: true } | { roster: GesteDuRoster } | { coeur: Coeur } | { faction: string } | { sauvegardes: boolean } | { charger: AnySlot } | { sauvegarder: SaveSlot } | { reglages: boolean } | { accueil: EntreeDeLAccueil } | { salon: boolean | 'quitter' } | { finDuCombat: true };
+export type Jeu = Appel | { suite: Appel[] } | { fiche: FicheOuverte | null } | { creation: GesteDeLaCreation | null } | { edition: GesteDEdition } | { compendium: GesteDuCompendium | null } | { scenario: string } | { lancer: string } | { quitter: true } | { roster: GesteDuRoster } | { coeur: Coeur } | { faction: string } | { sauvegardes: boolean } | { charger: AnySlot } | { sauvegarder: SaveSlot } | { reglages: boolean } | { accueil: EntreeDeLAccueil } | { salon: boolean | 'quitter' } | { table: GesteDeLaTable; siege?: number } | { finDuCombat: true };
 
 /**
  * @contrat Vue

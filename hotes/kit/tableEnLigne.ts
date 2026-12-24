@@ -3,7 +3,7 @@
 import type { Entite, Ton } from '../../src/hote/elements';
 import type { ZonesDeLaTable } from '../../src/hote/table';
 import { CADRES, ecran, place } from './ecran';
-import { gesteDuBouton, type DessinsDeLHote } from './elements';
+import { gesteDuBouton, type DessinsDeLHote, type GesteDePage } from './elements';
 import { ecu } from './ecu';
 import { figureEnScene, figuresDe, siLong, teteDeBande, texteDeLaLigne, type PoseDeFigure } from './figuresEnScene';
 import type { Gabarit } from './gabarits';
@@ -33,14 +33,14 @@ function siege(e: Entite, x: number, d: DessinsDeLHote): string {
   return `<li class="siege ${etatDuSiege(etat?.type === 'ligne' ? etat.ton : undefined)}" style="left:${x}px"${vous ? ' aria-current="true"' : ''}><div class="fanion">${ecu(e.blason, d)}</div>${figures.slice(0, POSES.length).map((id, i) => figureEnScene(id, { ...POSES[i], versLaGauche: x > 640 }, d)).join('')}<div class="pied"><b class="${siLong(e.nom, 18)}">${esc(e.nom)}</b><i class="${siLong(texteDeLaLigne(e, 'faction'), 32)}">${texteDeLaLigne(e, 'faction')}</i><span class="etat">${texteDeLaLigne(e, 'etat')}</span></div></li>`;
 }
 
-/** L'écran de la table. */
-export function tableEnLigne(z: Partial<ZonesDeLaTable>, d: DessinsDeLHote, { decor }: { decor?: string } = {}): string {
+/** L'écran de la table ; `retour` : le geste local qui la quitte. */
+export function tableEnLigne(z: Partial<ZonesDeLaTable>, d: DessinsDeLHote, { decor, retour }: { decor?: string; retour?: GesteDePage } = {}): string {
   const titre = z['table.titre']?.[0];
   if (!titre) return '';
   const joueurs = z['table.joueurs'] ?? [], code = z['table.code']?.[0]?.texte;
   const pas = Math.min(308, 1232 / Math.max(1, joueurs.length));
   const cadres = [
-    teteDeBande(titre, texteDeLaLigne(titre, 'attend'), d),
+    teteDeBande(titre, texteDeLaLigne(titre, 'attend'), d, retour),
     code ? `<div class="comptes code" ${place(CADRES['code-de-la-table'])}>Code de la table<span role="img" aria-label="${esc(code)}">${[...code].map((c) => `<u>${esc(c)}</u>`).join('')}</span></div>` : '',
     `<ul class="joueurs" ${place(CADRES.joueurs)}>${joueurs.map((e, i) => siege(e, Math.round(640 + (i - (joueurs.length - 1) / 2) * pas), d)).join('')}</ul>`,
     `<div class="gestes-de-la-table" ${place(CADRES['gestes-de-la-table'])}>${(z['table.gestes'] ?? []).map((b) => plaque(esc(b.libelle), gesteDuBouton(b), { armee: b.focus, fermee: b.refus !== null, titre: esc(b.refus ?? '') })).join('')}</div>`,

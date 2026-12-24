@@ -7,7 +7,7 @@
  *
  * Une campagne à bandes ne diffuse pas d'instantané : l'hôte envoie à un siège sa partie (`partie`), le siège la rend
  * (`rendue`) et l'hôte la clôt (`partie-close`) ou dit son refus (`intent-refused`) ; `choix` demande une faction,
- * `table` dit à tous les places. Le contenu d'une `save` se juge chez qui l'ouvre (`lireSave`). MyEdO/game#5325
+ * `table` dit à tous les places, les règles et le moment. Le contenu d'une `save` se juge chez qui l'ouvre (`lireSave`). MyEdO/game#5325
  *
  * `hello.build` : le format de l'état et l'empreinte des registres que nomme un snapshot
  * (`buildDeLaCoop`, `noyau/coop.ts`), comparée par l'hôte au hello.
@@ -16,7 +16,8 @@
  * pour distinguer une fermeture VOLONTAIRE d'une coupure réseau banale côté invité, qui en affiche
  * le motif précis.
  */
-import type { SaveGame } from '../../noyau/index';
+import type { Coeur, SaveGame } from '../../noyau/index';
+import { coeurSchema } from '../../data/schemas/grammaire/valeurs';
 import type { IssueDuCombat } from '../combat';
 import { estObjet } from '../../lib/objet.mjs';
 
@@ -26,9 +27,10 @@ const SORTES_DE_PARTIE = ['fondation', 'semaine', 'affaire'] as const;
 /** Ce que joue un siège dans la partie qu'il reçoit : la fondation de sa bande, sa semaine, ou une affaire du tour. */
 export type SorteDePartie = (typeof SORTES_DE_PARTIE)[number];
 
-const ETATS_DE_PLACE = ['choisit', 'fonde', 'joue', 'pret', 'absent'] as const;
+const ETATS_DE_PLACE = ['choisit', 'fonde', 'joue', 'pret', 'absent', 'parti'] as const;
 
-/** Une place de la table : le siège, son joueur, la faction qu'il tient et où il en est. */
+/** Une place de la table : le siège, son joueur, la faction qu'il tient et où il en est ; `absent`, elle attend son retour,
+ *  `parti`, sa faction est à qui la prend. */
 export interface PlaceDeLaTable {
   siege: number;
   nom: string;
@@ -52,10 +54,15 @@ export interface PartieRendue {
 
 const ISSUES = Object.keys({ victoire: true, defaite: true, fuite: true, impasse: true } satisfies Record<IssueDuCombat['issue'], true>) as IssueDuCombat['issue'][];
 
+/** Où en est la table : ses joueurs choisissent leur faction, fondent leur bande, ou jouent la semaine de ce numéro. */
+export type MomentDeLaTable = 'factions' | 'fondation' | number;
+/** Ce que la table dit à tous : ses places, le cœur de règles de la partie et son moment. */
+export interface EtatDeLaTable { places: PlaceDeLaTable[]; coeur: Coeur; moment: MomentDeLaTable }
+
 /** Ce qu'un siège dit à la table. */
 export type MessageDUnSiege = { kind: 'choix'; faction: string } | ({ kind: 'rendue' } & PartieRendue);
 /** Ce que la table dit à un siège. */
-export type MessageDeLaTable = ({ kind: 'partie' } & PartieEnvoyee) | { kind: 'partie-close'; id: string } | { kind: 'table'; places: PlaceDeLaTable[] };
+export type MessageDeLaTable = ({ kind: 'partie' } & PartieEnvoyee) | { kind: 'partie-close'; id: string } | ({ kind: 'table' } & EtatDeLaTable);
 
 export type NetMessage =
   | { kind: 'hello'; protocol: number; build: string; label: string }
@@ -126,7 +133,10 @@ export function parseMessage(raw: string): NetMessage | null {
     case 'table': {
       if (!Array.isArray(m.places)) return null;
       const places = m.places.map(lirePlace);
-      return places.every((p) => p !== null) ? { kind: 'table', places } : null;
+      const coeur = coeurSchema.options.find((c) => c === m.coeur);
+      const { moment } = m;
+      return coeur !== undefined && places.every((p) => p !== null) && (moment === 'factions' || moment === 'fondation' || typeof moment === 'number')
+        ? { kind: 'table', places, coeur, moment } : null;
     }
     case 'error':
       if (m.reason === 'protocol-mismatch' && typeof m.expected === 'number' && typeof m.got === 'number')

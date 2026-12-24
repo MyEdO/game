@@ -230,7 +230,7 @@ describe('une campagne entière (MyEdO/game#5215)', () => {
   sousLaCadence('auto');
 
   it('la bande fondée par son joueur tient son campement puis marche sur la ville, sept semaines contre deux rivales qui progressent, sauvée et rouverte en route, jusqu’à Mittherbst', () => {
-    const joueur = ouvrirLaPartieJoueur(partie, { graine: 1, faction: BANDE });
+    const joueur = ouvrirLaPartieJoueur(partie, { graine: 1, factions: [BANDE] });
     parties.push(joueur.o);
     const sansRefus = (coup: CoupJoue) => expect(coup.resultats.flatMap((r) => r.refus ?? [])).toEqual([]);
     const poser = (jeu: Jeu) => { sansRefus(jouerLeJeu(joueur.o, jeu, null)); joueur.suivre(jeu, null, sansRefus); };

@@ -108,23 +108,23 @@
 
 /* la table : un joueur par place, sa bande derrière lui */
 .table-en-ligne .tete-de-bande{align-items:flex-start}
-.siege{position:absolute;bottom:0;width:300px;height:720px;transform:translateX(-50%)}
-.siege .fanion{position:absolute;left:50%;top:200px;transform:translateX(-50%);width:62px;height:72px;z-index:0}
-.siege .ecu{width:62px;height:72px;--bord:#c9a356;filter:drop-shadow(0 4px 6px #000)}
-.siege .pied{position:absolute;left:0;right:0;bottom:92px;z-index:4;text-align:center;text-shadow:0 1px 5px #000,0 0 9px #000}
-.siege .pied b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 34px/34px "Grenze Gotisch";color:#f7ead0}
-.siege .pied b.long{font-size:22px}
-.siege .pied i{display:block;margin-top:2px;font:15px "Fell SC";letter-spacing:1px;color:#d8c9a8;white-space:nowrap}
-.siege .pied i.long{font-size:12px;letter-spacing:.4px}
-.siege .etat{display:inline-flex;align-items:center;gap:8px;margin-top:9px;padding:4px 14px 5px;border-radius:3px;background:rgba(12,8,8,.8);border:1px solid rgba(184,146,76,.55);font:italic 17px "Fell";color:#eaddc2}
-.siege .etat::before{content:"";width:9px;height:9px;border-radius:50%;background:#8d7c5c}
-.siege.pret .etat{border-color:#f2cf74;color:#ffe9b0}
-.siege.pret .etat::before{background:#f2cf74;box-shadow:0 0 8px #f2cf74}
-.siege.absent .etat{color:#e9a08c;border-color:#8c3a28}
-.siege.absent .etat::before{background:#c2482f}
-.siege.pense .fig{filter:brightness(.62) saturate(.7) drop-shadow(0 4px 5px rgba(0,0,0,.6))}
-.siege.absent .fig{filter:brightness(.3) saturate(.3)}
-.siege .neuf{position:absolute;left:50%;transform:translateX(-50%);bottom:208px;width:170px;height:280px;margin:0;box-sizing:border-box;padding:0 14px;font:italic 18px/23px "Fell";color:#eaddc2;text-align:center}
+.joueurs .siege{position:absolute;bottom:0;width:300px;height:720px;transform:translateX(-50%)}
+.joueurs .siege .fanion{position:absolute;left:50%;top:200px;transform:translateX(-50%);width:62px;height:72px;z-index:0}
+.joueurs .siege .ecu{width:62px;height:72px;--bord:#c9a356;filter:drop-shadow(0 4px 6px #000)}
+.joueurs .siege .pied{position:absolute;left:0;right:0;bottom:92px;z-index:4;text-align:center;text-shadow:0 1px 5px #000,0 0 9px #000}
+.joueurs .siege .pied b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 34px/34px "Grenze Gotisch";color:#f7ead0}
+.joueurs .siege .pied b.long{font-size:22px}
+.joueurs .siege .pied i{display:block;margin-top:2px;font:15px "Fell SC";letter-spacing:1px;color:#d8c9a8;white-space:nowrap}
+.joueurs .siege .pied i.long{font-size:12px;letter-spacing:.4px}
+.joueurs .siege .etat{display:inline-flex;align-items:center;gap:8px;margin-top:9px;padding:4px 14px 5px;border-radius:3px;background:rgba(12,8,8,.8);border:1px solid rgba(184,146,76,.55);font:italic 17px "Fell";color:#eaddc2}
+.joueurs .siege .etat::before{content:"";width:9px;height:9px;border-radius:50%;background:#8d7c5c}
+.joueurs .siege.pret .etat{border-color:#f2cf74;color:#ffe9b0}
+.joueurs .siege.pret .etat::before{background:#f2cf74;box-shadow:0 0 8px #f2cf74}
+.joueurs .siege.absent .etat{color:#e9a08c;border-color:#8c3a28}
+.joueurs .siege.absent .etat::before{background:#c2482f}
+.joueurs .siege.pense .fig{filter:brightness(.62) saturate(.7) drop-shadow(0 4px 5px rgba(0,0,0,.6))}
+.joueurs .siege.absent .fig{filter:brightness(.3) saturate(.3)}
+.joueurs .siege .neuf{position:absolute;left:50%;transform:translateX(-50%);bottom:208px;width:170px;height:280px;margin:0;box-sizing:border-box;padding:0 14px;font:italic 18px/23px "Fell";color:#eaddc2;text-align:center}
 .comptes.code{align-items:center;gap:14px;font:14px "Fell SC";letter-spacing:1.4px;color:var(--creme-2)}
 .comptes.code span{display:flex;gap:4px}
 .comptes.code u{width:30px;height:36px;display:grid;place-items:center;text-decoration:none;background:linear-gradient(180deg,#e9dcc0,#cdb98d);border:1px solid #4a361c;border-radius:3px;color:#2a1807;font:600 23px "Chiffres","Grenze Gotisch"}

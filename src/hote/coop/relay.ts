@@ -189,9 +189,9 @@ export class RelayClient {
   }
 }
 
-/** Un message que le relay n'accepte pas : plus de `WS_MAX` octets une fois compressé. */
+/** Un message que le relay n'accepte pas : plus de `WS_MAX` octets une fois compressé ; `siege` : son destinataire chez l'hôte. */
 export class MessageTropVolumineux extends Error {
-  constructor(octets: number) {
+  constructor(octets: number, readonly siege: number | null) {
     super(`[coop] message trop volumineux, non envoyé : ${octets} o compressés > ${WS_MAX} o`);
   }
 }
@@ -201,7 +201,7 @@ async function packed(compression: Compression, to: number | null, data: string)
   const env: Record<string, unknown> = to == null ? {} : { to };
   if (data.length < COMPRESS_MIN) return { ...env, data };
   const z = await compression.comprimer(data);
-  if (z.length > WS_MAX) throw new MessageTropVolumineux(z.length);
+  if (z.length > WS_MAX) throw new MessageTropVolumineux(z.length, to);
   return { ...env, z };
 }
 

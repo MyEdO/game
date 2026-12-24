@@ -838,7 +838,8 @@ hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : 
                             (`themes/uni.css`), posée à la racine du document par `installerLaPage` et
                             choisie aux options de chaque page (`choisirLeTheme`, `hotes/pions/page.ts`).
                             La vue de gestion (`hotes/pions/pageDeGestion.ts`) monte le gabarit de gestion ou le panneau et
-                            transmet les gestes à la partie du groupe d'une campagne (`joueurDeCampagne.ts`) ou à la colonie.
+                            transmet les gestes à la partie du groupe d'une campagne (`joueurDeCampagne.ts`), à la table d'une
+                            partie en ligne (`enLigne.ts`, #5325) ou à la colonie.
                             `hotes/pions/editeurDuPlateau.ts` monte le gabarit d'édition sur une scène ou une carte.
                             En campagne, le kit compose la barre, les volets, les couches du plan et l'inspecteur.
                             La vue de dessus (`planDeScene.ts`) montre la couche active, la carte (`carteDEdition.ts`)

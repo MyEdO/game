@@ -20,8 +20,8 @@ import { bandesDesJoueurs } from '../../noyau/sieges';
 import { B, C, CONQUERANTS, D, E, ENTREES, JEU, LIEUX, carte, jouerLesOps, poserSous, sceneDu } from '../../noyau/tourDeCampagne.testkit';
 import { bibliothequeDeLHote, composerLeJeu, remplacerLaBibliotheque } from '../catalogue';
 import { ouvrirAuGroupe, ouvrirLeLancement, rouvrirLaSauvegarde, type PartieAuGroupe } from '../partie';
-import { parseMessage, serializeMessage, type NetMessage, type PartieEnvoyee, type PlaceDeLaTable } from './protocol';
-import { FakeSocket, compressionFactice, portsDuTest, roomOuverte, stockageEnMap } from './relay.testkit';
+import { parseMessage, serializeMessage, type NetMessage, type PartieEnvoyee, type PlaceDeLaTable, type SorteDePartie } from './protocol';
+import { compressionFactice, portsDuTest, relaisFactice, roomOuverte, stockageEnMap } from './relay.testkit';
 import { GRACE_MS, creerLeSalon, type PortsDuSalon, type RappelsDesBandes, type Salon } from './salon';
 
 let bibliotheque: ReturnType<typeof bibliothequeDeLHote>;
@@ -67,52 +67,11 @@ function monde() {
   return { o, anna, carl };
 }
 
-/** Le relay factice : une socket par joueur, routée comme la room ; `recu` : le texte clair de tout ce qu'un siège a reçu. */
-function relaisFactice() {
-  let hote: FakeSocket;
-  const sieges = new Map<number, FakeSocket>();
-  const recu: Record<number, string[]> = { 1: [], 2: [], 3: [] };
-  return {
-    recu,
-    socketDeLHote: (url: string): FakeSocket => {
-      hote = new FakeSocket(url);
-      hote.onSend = (brut) => {
-        if (brut === 'ping') return hote.receive('pong');
-        const { to, ...env } = JSON.parse(brut) as { to?: number; data?: string; z?: string };
-        const socket = to === undefined ? undefined : sieges.get(to);
-        if (to === undefined || !socket) return;
-        recu[to].push(env.data ?? env.z!.slice(2));
-        socket.receive(JSON.stringify(env));
-      };
-      return hote;
-    },
-    socketDuSiege: (siege: number) => (url: string): FakeSocket => {
-      const socket = new FakeSocket(url);
-      socket.onSend = (brut) => {
-        if (brut === 'ping') socket.receive('pong');
-        else if (!('ctl' in JSON.parse(brut))) hote.receive(JSON.stringify({ ...JSON.parse(brut), from: siege }));
-      };
-      return socket;
-    },
-    ouvrirLHote: () => hote.open(),
-    asseoir: (siege: number, name: string, evt: 'join' | 'resume' = 'join') => {
-      const socket = FakeSocket.last!;
-      sieges.set(siege, socket);
-      socket.open();
-      hote.receive(JSON.stringify({ evt, seat: siege, name }));
-      socket.receive(JSON.stringify({ evt: 'seated', seat: siege, token: `T${siege}` }));
-    },
-    couper: (siege: number) => {
-      const socket = sieges.get(siege)!;
-      sieges.delete(siege);
-      hote.receive(JSON.stringify({ evt: 'gone', seat: siege }));
-      socket.dropFromServer();
-    },
-  };
-}
-
-const HORS_MONDE: Pick<RappelsDesBandes, 'refusDeLaFaction' | 'envoyer' | 'rendre'> = {
-  refusDeLaFaction: () => { throw new Error('un invité ne tient pas le monde'); },
+const HORS_MONDE: Pick<RappelsDesBandes, 'choisir' | 'attendu' | 'dit' | 'envoyer' | 'rendre' | 'partieTropGrosse'> = {
+  choisir: () => { throw new Error('un invité ne tient pas le monde'); },
+  attendu: () => { throw new Error('un invité ne tient pas le monde'); },
+  dit: () => { throw new Error('un invité ne tient pas le monde'); },
+  partieTropGrosse: () => { throw new Error('un invité ne tient pas le monde'); },
   envoyer: () => { throw new Error('un invité ne tient pas le monde'); },
   rendre: () => { throw new Error('un invité ne tient pas le monde'); },
 };
@@ -123,6 +82,8 @@ async function heberger(comprimer = compressionFactice.comprimer) {
   const relais = relaisFactice();
   const avis: string[] = [];
   let table: PlaceDeLaTable[] = [];
+  const attendues = new Map<number, SorteDePartie>();
+  const tropGrosses: number[] = [];
   const rendre = vi.fn<RappelsDesBandes['rendre']>((_siege, _sorte, { save }) => {
     const { refus } = o.partie.rendreLaBande(save);
     return refus ? humanizeRefus(refus) : null;
@@ -132,13 +93,16 @@ async function heberger(comprimer = compressionFactice.comprimer) {
   });
   const salon = creerLeSalon({
     ...commun(relais.socketDeLHote, (ecouteur) => o.partie.abonner(ecouteur), {
-      refusDeLaFaction: (_siege, faction) => ([GUILDE, LIGUE, JALOUSE] as string[]).includes(faction) ? null : 'faction inconnue',
+      choisir: (_siege, faction) => ([GUILDE, LIGUE, JALOUSE] as string[]).includes(faction) ? null : 'faction inconnue',
       envoyer: (siege) => {
         const { partie, refus } = o.partie.envoyerLaBande(bandesDesJoueurs(o.partie.etat()).find((b) => b.siege === siege)!.compagnie);
         return partie ?? { refus: humanizeRefus(refus!) };
       },
       rendre,
-      recevoirLaTable: (places) => { table = places; },
+      attendu: (siege) => attendues.get(siege) ?? null,
+      dit: () => ({ coeur: '5e', moment: o.partie.etat().tourDeCampagne!.numero }),
+      partieTropGrosse: (siege) => { tropGrosses.push(siege); },
+      recevoirLaTable: ({ places }) => { table = places; },
       recevoirLaPartie: () => { throw new Error('l’hôte ne reçoit pas de partie'); },
       cloreLaPartie: () => { throw new Error('l’hôte ne rend pas de partie'); },
     }),
@@ -155,7 +119,7 @@ async function heberger(comprimer = compressionFactice.comprimer) {
     const dit = { parties: [] as PartieEnvoyee[], closes: [] as string[], refus: [] as string[], avis: [] as string[], table: [] as PlaceDeLaTable[], instantanes: 0 };
     const sien: Salon = creerLeSalon(commun(relais.socketDuSiege(siege), () => () => {}, {
       ...HORS_MONDE,
-      recevoirLaTable: (places) => { dit.table = places; },
+      recevoirLaTable: ({ places }) => { dit.table = places; },
       recevoirLaPartie: (partie) => { dit.parties.push(partie); },
       cloreLaPartie: (id) => { dit.closes.push(id); },
     }));
@@ -166,7 +130,7 @@ async function heberger(comprimer = compressionFactice.comprimer) {
     await livrer();
     return { salon: sien, neutre, dit };
   };
-  return { o, anna, carl, relais, salon, avis, intentions, rendre, inviter, table: () => table };
+  return { o, anna, carl, relais, salon, avis, intentions, rendre, inviter, attendues, tropGrosses, table: () => table };
 }
 
 /** Marc, Anna et Carl à la table, la bande de chacun affectée à son siège. */
@@ -295,7 +259,7 @@ describe('une campagne à bandes en ligne', () => {
     expect([anna.dit.closes, anna.dit.refus]).toEqual([[id], []]);
   });
 
-  it('le délai passé, le siège est absent et sa partie caduque : revenu, son joueur garde sa faction, et son rendu tardif se refuse', async () => {
+  it('le délai passé, le siège est parti et sa partie caduque : revenu, son joueur garde sa faction, et son rendu tardif se refuse', async () => {
     const { salon, relais, joueurs: { anna }, bandes, o, table } = await aTrois();
     anna.salon.choisirLaFaction(GUILDE);
     await livrer();
@@ -305,7 +269,7 @@ describe('une campagne à bandes en ligne', () => {
     const jouee = jouer(save, bandes.anna, 'tardif');
     relais.couper(1);
     await livrer(GRACE_MS);
-    expect(table()[1]).toEqual({ siege: 1, nom: 'Anna', faction: GUILDE, etat: 'absent' });
+    expect(table()[1]).toEqual({ siege: 1, nom: 'Anna', faction: GUILDE, etat: 'parti' });
     expect(salon.envoyerLaPartie(1, 'semaine')).toBe(t('coop.table.siegeFerme'));
     relais.asseoir(1, 'Anna', 'resume');
     await livrer();
@@ -356,16 +320,71 @@ describe('une campagne à bandes en ligne', () => {
     expect([carl.dit.refus.slice(1), table()[2].faction]).toEqual([['faction inconnue'], GUILDE]);
   });
 
+  it('la place dit ce que le monde attend encore d’elle, celle de l’hôte comprise ; la table ne se redit que changée', async () => {
+    const { salon, attendues, table, relais } = await aTrois();
+    salon.choisirLaFaction(LIGUE);
+    attendues.set(0, 'semaine');
+    salon.direLaTable();
+    await livrer();
+    expect(etats(table())[0]).toEqual(['Marc', 'joue']);
+    const dites = relais.recu[1].length;
+    salon.direLaTable();
+    await livrer();
+    expect(relais.recu[1].length).toBe(dites);
+    attendues.set(0, 'fondation');
+    salon.direLaTable();
+    expect(etats(table())[0]).toEqual(['Marc', 'fonde']);
+  });
+
+  it('un joueur coupé se dit absent aussitôt, sa partie gardée ; l’hôte ferme son siège sans attendre le délai', async () => {
+    const { salon, relais, table, avis, o, joueurs: { anna } } = await aTrois();
+    anna.salon.choisirLaFaction(GUILDE);
+    salon.envoyerLaPartie(1, 'semaine');
+    await livrer();
+    relais.couper(1);
+    expect(etats(table())[1]).toEqual(['Anna', 'absent']);
+    salon.fermerLeSiege(1);
+    expect([o.partie.etat().net.seatNames[1], avis]).toEqual([undefined, [t('coop.table.siegeQuitte', { nom: 'Anna' })]]);
+    await livrer(GRACE_MS);
+    expect(avis).toHaveLength(1);
+    relais.asseoir(1, 'Anna', 'resume');
+    await livrer();
+    expect([table()[1], anna.dit.parties.length], 'sa partie caduque, sa faction gardée').toEqual([{ siege: 1, nom: 'Anna', faction: GUILDE, etat: 'pret' }, 1]);
+  });
+
+  it('un joueur encore assis dont l’hôte ferme le siège se lit parti', async () => {
+    const { salon, joueurs: { carl } } = await aTrois();
+    salon.fermerLeSiege(2);
+    await livrer();
+    expect(etats(carl.dit.table)[2]).toEqual(['Carl', 'parti']);
+  });
+
+  it('la faction d’un siège fermé est à qui la prend ; celui qui revient en choisit une autre', async () => {
+    const { salon, relais, table, joueurs: { anna, carl } } = await aTrois();
+    anna.salon.choisirLaFaction(GUILDE);
+    await livrer();
+    relais.couper(1);
+    carl.salon.choisirLaFaction(GUILDE);
+    await livrer();
+    expect(carl.dit.refus, 'Anna peut revenir').toEqual([t('coop.table.factionPrise', { nom: 'Anna' })]);
+    salon.fermerLeSiege(1);
+    carl.salon.choisirLaFaction(GUILDE);
+    await livrer();
+    relais.asseoir(1, 'Anna', 'resume');
+    await livrer();
+    expect(table().slice(1)).toEqual([{ siege: 1, nom: 'Anna', etat: 'choisit' }, { siege: 2, nom: 'Carl', faction: GUILDE, etat: 'pret' }]);
+  });
+
   it('une partie trop grosse pour le relay se dit à l’hôte, et la session continue', async () => {
     let trop = true;
-    const { salon, avis, joueurs: { anna, carl } } = await aTrois(async (texte) => (trop && texte.includes('"kind":"partie"') ? 'z'.repeat(1_000_001) : `z:${texte}`));
+    const { salon, avis, tropGrosses, joueurs: { anna, carl } } = await aTrois(async (texte) => (trop && texte.includes('"kind":"partie"') ? 'z'.repeat(1_000_001) : `z:${texte}`));
     expect(salon.envoyerLaPartie(1, 'semaine')).toBeNull();
     await livrer();
-    expect([avis, anna.dit.parties]).toEqual([[t('coop.messageTropVolumineux')], []]);
+    expect([avis, tropGrosses, anna.dit.parties]).toEqual([[], [1], []]);
     trop = false;
     expect(salon.envoyerLaPartie(2, 'semaine')).toBeNull();
     await livrer();
-    expect([carl.dit.parties.length, avis.length]).toEqual([1, 1]);
+    expect([carl.dit.parties.length, tropGrosses]).toEqual([1, [1]]);
   });
 });
 
@@ -377,7 +396,8 @@ describe('les messages de la table sur le fil', () => {
     { kind: 'rendue', id: 'R/1', save },
     { kind: 'rendue', id: 'R/1', save, issue: 'impasse' },
     { kind: 'partie-close', id: 'R/1' },
-    { kind: 'table', places: [{ siege: 0, nom: 'Marc', etat: 'choisit' }, { siege: 1, nom: 'Anna', faction: 'f', etat: 'absent' }] },
+    { kind: 'table', coeur: '4e', moment: 'factions', places: [{ siege: 0, nom: 'Marc', etat: 'choisit' }, { siege: 1, nom: 'Anna', faction: 'f', etat: 'absent' }] },
+    { kind: 'table', coeur: '5e', moment: 6, places: [] },
   ])('$kind : aller-retour', (m) => expect(parseMessage(serializeMessage(m))).toEqual(m));
 
   it.each([
@@ -385,7 +405,7 @@ describe('les messages de la table sur le fil', () => {
     { kind: 'partie', id: 'R/1', sorte: 'bataille', save }, { kind: 'partie', id: 1, sorte: 'semaine', save }, { kind: 'partie', id: 'R/1', sorte: 'semaine', save: 'x' },
     { kind: 'rendue', id: 'R/1' }, { kind: 'rendue', save }, { kind: 'rendue', id: 'R/1', save, issue: 'nulle' },
     { kind: 'partie-close' },
-    { kind: 'table' }, { kind: 'table', places: [null] }, { kind: 'table', places: [{ siege: 0, nom: 'Marc', etat: 'dort' }] },
-    { kind: 'table', places: [{ siege: '0', nom: 'Marc', etat: 'pret' }] }, { kind: 'table', places: [{ siege: 0, nom: 'Marc', etat: 'pret', faction: 3 }] },
+    { kind: 'table', coeur: '5e', moment: 1 }, { kind: 'table', moment: 1, places: [] }, { kind: 'table', coeur: '6e', moment: 1, places: [] }, { kind: 'table', coeur: '5e', moment: '6', places: [] }, { kind: 'table', coeur: '5e', moment: 1, places: [null] }, { kind: 'table', coeur: '5e', moment: 1, places: [{ siege: 0, nom: 'Marc', etat: 'dort' }] },
+    { kind: 'table', coeur: '5e', moment: 1, places: [{ siege: '0', nom: 'Marc', etat: 'pret' }] }, { kind: 'table', coeur: '5e', moment: 1, places: [{ siege: 0, nom: 'Marc', etat: 'pret', faction: 3 }] },
   ])('malformé : %j', (m) => expect(parseMessage(JSON.stringify(m))).toBeNull());
 });

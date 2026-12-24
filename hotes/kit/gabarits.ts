@@ -127,7 +127,7 @@ export interface Gabarit {
  *  `panneaux` : les zones l'une sous l'autre (`panneaux`), quand aucun autre gabarit ne les montre. `etape` : une étape du jeu sous le comptoir d'une colonie (`etapeDuComptoir`).
  *  `escale` : le lieu où l'on arrive (`escale`), qui s'y tient, sa carte et ses départs. `trajet` : la journée de route, de descente ou en mer (`trajet`), son récit, sa carte, son navire, sa frise, et ce qui l'arrête. `carteDuMonde` : la carte ouverte (`carteDuMonde`), où aller, par quel moyen et à quel prix. `nuit` : la halte, l'auberge et les jeux de sa salle (`nuit`), qui dort où et ce que la nuit coûte. `bord` : les postes de bord et la semaine en mer (`bord`), qui l'on y affecte. `bataille` : la bataille de masse (`bataille`), ses Scènes, la Puissance de ses armées et le carton de son Test ou de son issue.
  *  `exploration` : le lieu où le groupe se tient (`exploration`), ce qu'il y a à portée, et ce qui tient la main : la conversation, un document, une fouille, un jet ou un choix. `accueil` : l'écran titre (`ecranTitre`), devant toute partie. `menu` : le menu de la partie (`menuDeLaPartie`), la pause sur le jeu. `options` : les options (`ecranDesOptions`), les
- *  préférences et le registre des règles maison. `faction` : la faction à choisir (`factionAChoisir`), `fondation` : la bande à lever, son chef puis ses membres (`bandeALever`), `table` : la table d'une partie en ligne (`tableEnLigne`), qu'aucune page ne monte.
+ *  préférences et le registre des règles maison. `faction` : la faction à choisir (`factionAChoisir`), `fondation` : la bande à lever, son chef puis ses membres (`bandeALever`), `table` : la table d'une partie en ligne (`tableEnLigne`), ses joueurs et ce qu'elle attend.
  *  `edition` : l'outil d'édition (`ZonesDeLEditeur`), posé sur la surface qu'il édite (MyEdO/game#6789).
  *  `atelier` : un outil qui range des choses et en ouvre une (`atelierDuKit`). */
 const GABARITS_PAR_ZONES = {
@@ -331,7 +331,7 @@ export type EcranMonte = string & { readonly [monte]: true };
 
 /** Ce que la page tient d'un écran, hors de ses zones ; `dessus`, ce qu'elle pose au-dessus de lui (le rond du menu, le
  *  refus du dernier geste). */
-type Options = { page?: ReglageDePage; depart?: DepartDeLaCompagnie; salle?: true; geste?: GesteDePage; retour?: GesteDePage; raccourcis?: readonly GesteDePage[]; fermer?: true; plan?: PlanDEdition; selection?: ChoixDuLieu; avis?: string; pressee?: string; rang?: number; survol?: string; disposition?: string; coin?: string; decor?: string; enSaisie?: true; auJet?: boolean; duJet?: Partial<ZonesDeLEcran> | null; regard?: RegardSurLaScene } & TenueDuCompendium & TenueDuCommerce & TenueDeLaNuit & TenueDuBord & TenueDeLaBataille & TenueDeLaCarte & TenueDeLaCompagnie & { carte?: CarteDeLEscale; postes?: boolean; surLaCarte?: boolean; repit?: RepitEnVue; sortie?: GesteEnRond; dessus?: string; etape?: TenueDeLEtape } & TenueDeLEchoppe & PagesDuLieu;
+type Options = { page?: ReglageDePage; depart?: DepartDeLaCompagnie; salle?: true; geste?: GesteDePage; retour?: GesteDePage; raccourcis?: readonly GesteDePage[]; fermer?: true; plan?: PlanDEdition; selection?: ChoixDuLieu; avis?: string; aide?: string; pressee?: string; rang?: number; survol?: string; disposition?: string; coin?: string; decor?: string; enSaisie?: true; auJet?: boolean; duJet?: Partial<ZonesDeLEcran> | null; regard?: RegardSurLaScene } & TenueDuCompendium & TenueDuCommerce & TenueDeLaNuit & TenueDuBord & TenueDeLaBataille & TenueDeLaCarte & TenueDeLaCompagnie & { carte?: CarteDeLEscale; postes?: boolean; surLaCarte?: boolean; repit?: RepitEnVue; sortie?: GesteEnRond; dessus?: string; etape?: TenueDeLEtape } & TenueDeLEchoppe & PagesDuLieu;
 
 type Montage<N extends keyof Gabarits> = N extends keyof VuesDuVoyage
   ? [nom: N, vue: VuesDuVoyage[N], d: DessinsDuVoyage]
@@ -369,7 +369,7 @@ function parZones(nom: keyof typeof GABARITS_PAR_ZONES, lues: Partial<Zones>, d:
   if (nom === 'compendium') return compendiumDuKit(lues, d, o);
   if (nom === 'carnet') return carnet(lues, d, o);
   if (nom === 'sauvegardes') return sauvegardes(lues, d, o.avis);
-  if (nom === 'salon') return salon(lues, d, o.enSaisie);
+  if (nom === 'salon') return salon(lues, d, o.enSaisie, o.aide);
   if (nom === 'chapitre') return chapitre(lues, d, o);
   if (nom === 'exploration') return exploration(lues, d, o);
   if (nom === 'soins') return soins(lues, d, o);

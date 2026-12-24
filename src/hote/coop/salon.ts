@@ -22,14 +22,14 @@
  * Une ouverture à la fois (`heberger` avant sa session posée, `rejoindre` avant `seated`), que `quitter` achève.
  */
 import {
-  buildDeLaCoop, fermerLeSiege, GUEST_INTENTS, initialNet, instantaneDeLaCoop, sansParticipantDuSiege, withActingSeat,
+  buildDeLaCoop, fermerLeSiege, GUEST_INTENTS, initialNet, instantaneDeLaCoop, nomDuSiege, sansParticipantDuSiege, withActingSeat,
   type Get,
 } from '../../noyau/index';
 import { t } from '../../i18n';
 import { garanti } from '../../lib/garanti';
 import { gesteDuVerbe, SANS_PISTE, type Geste } from '../geste';
 import { ErreurDeGeste } from '../partie';
-import type { MessageDeLaTable, PartieEnvoyee, PartieRendue, PlaceDeLaTable, SorteDePartie } from './protocol';
+import type { EtatDeLaTable, MessageDeLaTable, PartieEnvoyee, PartieRendue, SorteDePartie } from './protocol';
 import { MessageTropVolumineux, RoomGuest, RoomHost, type PortsDuRelais } from './relay';
 import { GuestSession, HostSession } from './session';
 import { tenirLaTable, type MondeDeLaTable, type Table } from './table';
@@ -62,11 +62,13 @@ export interface StockageDuJeton {
 /** Ce qu'un jeu à bandes branche au salon : son monde, quand il héberge, et ce que la table lui dit. */
 export interface RappelsDesBandes extends MondeDeLaTable {
   /** La table a changé, chez l'hôte comme chez l'invité. */
-  recevoirLaTable(places: PlaceDeLaTable[]): void;
+  recevoirLaTable(table: EtatDeLaTable): void;
   /** INVITÉ : sa partie à jouer ; la même, au même id, à chaque reprise du lien. */
   recevoirLaPartie(partie: PartieEnvoyee): void;
   /** INVITÉ : la partie `id` qu'il a rendue est au monde. Un refus va à `refuserLIntention`. */
   cloreLaPartie(id: string): void;
+  /** HÔTE : la partie du siège `siege`, trop grosse pour le relay, n'est pas partie. */
+  partieTropGrosse(siege: number): void;
 }
 
 /** La plateforme du salon, injectée par l'hôte. */
@@ -84,8 +86,9 @@ export interface PortsDuSalon extends PortsDuRelais {
 
 /** HÔTE : siège FERMÉ (départ définitif, fin de grâce) — `fermerLeSiege` (spec §6), dit à `aviser`. */
 function siegeFerme(get: Get, seat: number, aviser: (texte: string) => void): void {
-  get().poserLeReseau(fermerLeSiege(get().net, seat));
-  aviser(t('coop.seatClosed'));
+  const { net, reglageDuTour } = get();
+  get().poserLeReseau(fermerLeSiege(net, seat));
+  aviser(reglageDuTour === null ? t('coop.seatClosed') : t('coop.table.siegeQuitte', { nom: nomDuSiege(net, seat) }));
 }
 
 /** L'intention d'un invité, chez l'hôte : `action(...args)` au nom de `siege`, dont le refus éventuel lui revient. */
@@ -119,6 +122,10 @@ export interface Salon {
   choisirLaFaction(faction: string): string | null;
   /** HÔTE : envoie au siège `siege` sa partie `sorte` (`MondeDeLaTable.envoyer`) ; rend le refus de la table ou du monde. */
   envoyerLaPartie(siege: number, sorte: SorteDePartie): string | null;
+  /** HÔTE : redit la table à tous quand le monde l'a changée. */
+  direLaTable(): void;
+  /** HÔTE : ferme le siège `siege` sans attendre la fin de son délai de reprise ; un joueur encore assis se lit absent. */
+  fermerLeSiege(siege: number): void;
   /** INVITÉ : rend à l'hôte la partie reçue, jouée. */
   rendreLaPartie(rendue: PartieRendue): void;
 }
@@ -138,7 +145,10 @@ export function creerLeSalon(ports: PortsDuSalon): Salon {
   const portsDeLaSession = (aviser: (texte: string) => void): PortsDuRelais => ({
     ...ports,
     panne: (erreur) => {
-      if (erreur instanceof MessageTropVolumineux) aviser(t('coop.messageTropVolumineux'));
+      if (erreur instanceof MessageTropVolumineux) {
+        if (table && erreur.siege !== null) ports.bandes?.partieTropGrosse(erreur.siege);
+        else aviser(t('coop.messageTropVolumineux'));
+      }
       else ports.panne(erreur);
     },
   });
@@ -292,6 +302,7 @@ export function creerLeSalon(ports: PortsDuSalon): Salon {
       presente(get, seat, gname);
     };
     rh.onGone = (seat) => {
+      table?.couper(seat);
       get().poserLeReseau({ ...get().net, presence: { ...get().net.presence, [seat]: 'absent' } });
       graces.set(seat, ports.minuterie.programmer(() => {
         graces.delete(seat);
@@ -303,7 +314,7 @@ export function creerLeSalon(ports: PortsDuSalon): Salon {
     if (bandes) {
       table = tenirLaTable(room.code, bandes, (m, siege) => {
         host?.envoyer(m, siege);
-        if (m.kind === 'table' && siege === undefined) bandes.recevoirLaTable(m.places);
+        if (m.kind === 'table' && siege === undefined) bandes.recevoirLaTable(m);
       });
       table.asseoir(0, name, true);
     }
@@ -312,7 +323,7 @@ export function creerLeSalon(ports: PortsDuSalon): Salon {
 
   /** Ce que la table de l'hôte dit à cet invité. */
   function recevoirDeLaTable(m: MessageDeLaTable): void {
-    if (m.kind === 'table') ports.bandes?.recevoirLaTable(m.places);
+    if (m.kind === 'table') ports.bandes?.recevoirLaTable(m);
     else if (m.kind === 'partie') ports.bandes?.recevoirLaPartie({ id: m.id, sorte: m.sorte, save: m.save });
     else ports.bandes?.cloreLaPartie(m.id);
   }
@@ -383,6 +394,13 @@ export function creerLeSalon(ports: PortsDuSalon): Salon {
       return null;
     },
     envoyerLaPartie: (siege, sorte) => garanti(table, 'table', 'table du salon hôte').envoyer(siege, sorte),
+    direLaTable: () => table?.redire(),
+    fermerLeSiege: (siege) => {
+      graces.get(siege)?.();
+      graces.delete(siege);
+      table?.fermer(siege);
+      roomHost?.closeSeat(siege);
+    },
     rendreLaPartie: (rendue) => guest?.envoyer({ kind: 'rendue', ...rendue }),
   };
 }

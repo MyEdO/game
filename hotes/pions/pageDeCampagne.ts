@@ -4,13 +4,15 @@
  *  dit la date impériale, l'heure et le tour, que « Tour suivant » joue, les pions glissant vers leur nouvelle place ; ses
  *  panneaux, la chronique de chaque tour joué (`dansLaChronique`), ses faits rédigés (`redigerLEntree`),
  *  et les rencontres jouées. Devant elle, l'écran titre du jeu : « Continuer » et « Jouer »
- *  mènent à la partie du groupe (`joueurDeCampagne`), « Observer le monde » à cette carte, dont chaque tour et chaque geste
+ *  mènent à la partie du groupe (`joueurDeCampagne`), « Jouer en ligne » à la table des joueurs (`partieEnLigne`), « Observer le monde » à cette carte, dont chaque tour et chaque geste
  *  écrit la sauvegarde automatique avec son suivi (`SuiviDeLaCampagne`). Feuille : `pageDeCampagne.css`. MyEdO/game#7160 */
 import { domainesDeLaPartie } from '../../src/hote/domaines';
 import { ICONES_DE_LA_CARTE, ouvrirLEcranDeLaCarte, type EcranDeLaCarte, type EcranDeLaCarteOuvert, type RencontreDeLaCarte } from './ecranDeLaCarte';
 import { ouvrirLeCombat } from './ecranDeCombat';
 import type { Visite } from './immersion';
+import { partieEnLigne, type ReseauDeLaPage } from './enLigne';
 import { joueurDeCampagne } from './joueurDeCampagne';
+import { portsDeLaPage } from '../../src/hote/coop/page';
 import { AUTO_SLOT, avisDeRemplacement, ecrireLaSauvegarde, lireLaSauvegarde, type JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
 import { jouerUnReglage } from '../../src/hote/reglages';
 import { reglesDuStockage } from '../../src/hote/reglesMaison';
@@ -176,11 +178,14 @@ interface Campagne {
   survol?: { accueil: Visite; vues: readonly string[] };
 }
 
+/** Le réseau du navigateur ; la panne d'un message de l'autre bout se dit à la console. */
+const RESEAU_DE_LA_PAGE: ReseauDeLaPage = { ...portsDeLaPage(), panne: (erreur) => console.error('Salon coop :', erreur) };
+
 /** Le module de la campagne se charge dans les deux fils. Le même lancement monte la page dans le navigateur
  *  et sert les demandes de la partie dans le fil de fond. Importer la configuration ne lance aucun des deux. */
 export function pageDeCampagne(config: Campagne) {
-  return (page?: HTMLElement, stockage: Stockage | null = STOCKAGE_DE_LA_PAGE, graine: () => number = graineDEntropie) => {
-    if (typeof document !== 'undefined') return demarrerLaPageDeCampagne(page ?? racineDeLaPage(), config, stockage, graine);
+  return (page?: HTMLElement, stockage: Stockage | null = STOCKAGE_DE_LA_PAGE, graine: () => number = graineDEntropie, reseau: ReseauDeLaPage = RESEAU_DE_LA_PAGE) => {
+    if (typeof document !== 'undefined') return demarrerLaPageDeCampagne(page ?? racineDeLaPage(), config, stockage, graine, reseau);
     const servir = servirLaPartie(config.partie);
     addEventListener('message', ({ data }: MessageEvent<DemandeALaPartie>) => postMessage(servir(data)));
   };
@@ -191,7 +196,7 @@ export function pageDeCampagne(config: Campagne) {
  *  rechargement. La partie se joue hors du fil de l'image, dans un fil de
  *  fond lancé depuis le module `adresse` (`pageDeCampagne`), l'appel du coin fermé pendant le tour ; sans
  *  `Worker`, sur-le-champ. MyEdO/game#6757 */
-function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, joueur, depart, decor = PAYSAGE_DU_SOIR, visites, survol }: Campagne, stockage: Stockage | null, graine: () => number): void {
+function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, joueur, depart, decor = PAYSAGE_DU_SOIR, visites, survol }: Campagne, stockage: Stockage | null, graine: () => number, reseau: ReseauDeLaPage): void {
   page.classList.add('page-de-campagne');
   const { monde: racine, combat, seuil } = poserLesCouches(page, { monde: { classes: 'monde', cachee: true }, combat: { classes: 'combat', cachee: true }, seuil: { classes: 'accueil-de-campagne' } });
   const poser = installerLaPage();
@@ -287,9 +292,11 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
     seuil.hidden = true;
     seuil.querySelector('.vue')!.replaceChildren();
   };
+  // La partie en ligne est d'une campagne à bandes dont chaque joueur choisit la sienne. MyEdO/game#5325
+  const enLigne = partie.contenu.reglageDuTour !== null && depart === undefined;
   const titrer = () => {
     page.dataset.theme = 'gestion';
-    const vue = vueDeLAccueil(duGroupe.garde, duGroupe.jeu, { sur: 'Warhammer Fantasy', nom: titre, campagne: 'La campagne', decor: [...decor] }, ['jouer', 'observer']);
+    const vue = vueDeLAccueil(duGroupe.garde, duGroupe.jeu, { sur: 'Warhammer Fantasy', nom: titre, campagne: 'La campagne', decor: [...decor] }, ['jouer', ...(enLigne ? ['salon' as const] : []), 'observer']);
     afficher({ ...vue, zones: { ...vue.zones, 'partie.gestes': [] }, refus: null });
   };
   /** Ce que l'écran titre demande avant d'ouvrir : `texte`, ses `gestes`, et « Annuler ». */
@@ -310,6 +317,12 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
     quitterLeTitre();
     duGroupe.lancer(section, depart, reprise, () => { fermer(); titrer(); });
   };
+  /** La partie en ligne depuis l'écran titre, chaque écran de ce joueur sous sa section. MyEdO/game#5325 */
+  const menerEnLigne = () => {
+    const { section, fermer } = sectionDuGroupe(seuil);
+    quitterLeTitre();
+    partieEnLigne({ campagne: partie, jeu: duGroupe.jeu, duGroupe, reseau, poser, graine, decor, salle: section, nouvelleSection: () => sectionDuGroupe(section).section, retour: () => { fermer(); titrer(); } });
+  };
   /** Le monde observé, repris de sa sauvegarde `save`. */
   const reprendreLObservation = (save: Sauvegarde) => ouvrir({ ouvrir: titre, reprise: { save, suivi: lireLeSuivi(stockage, joueur, save.savedAt) } });
   brancher((jeu) => {
@@ -319,6 +332,7 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
           { nom: t('ecran.accueil.observer.reprendre'), attrs: 'data-observation="reprendre"' }, { nom: t('ecran.accueil.observer.nouvelle'), attrs: 'data-observation="nouvelle"' },
         ]) : ouvrir({ ouvrir: titre });
       }
+      if (jeu.accueil === 'salon') return menerEnLigne();
       const avis = avisDeRemplacement(duGroupe.garde, duGroupe.jeu);
       return avis ? demanderAuTitre(avis.texte, [{ nom: avis.remplacer, attrs: 'data-remplacer' }]) : mener(null);
     }

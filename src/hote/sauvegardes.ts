@@ -95,6 +95,12 @@ export function lireLaSauvegarde(stockage: Stockage | null, jeu: JeuQuiRelitSesS
   return null;
 }
 
+/** La partie `save` reçue d'un autre joueur du jeu `jeu`, à la forme et sous la composition du jeu ; `null` : illisible. */
+export function relireLaPartie(save: SaveGame, jeu: JeuQuiRelitSesSauvegardes): SaveGame | null {
+  const lue = lireSave(JSON.stringify(save), jeu.formatDuContenu, composerLeJeu(jeu.composition));
+  return typeof lue === 'string' ? null : lue;
+}
+
 /** Ce qu'une partie neuve du jeu `jeu` annonce avant son premier geste : la sauvegarde automatique de `stockage` qu'il
  *  remplacera (`texte`) et le geste qui l'accepte (`remplacer`), `null` sans elle. */
 export const avisDeRemplacement = (stockage: Stockage | null, jeu: JeuQuiRelitSesSauvegardes) => (lireLaSauvegarde(stockage, jeu, AUTO_SLOT)

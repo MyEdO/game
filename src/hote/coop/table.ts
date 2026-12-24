@@ -5,12 +5,17 @@
  */
 import type { SaveGame } from '../../noyau/index';
 import { t } from '../../i18n';
-import type { MessageDeLaTable, PartieEnvoyee, PartieRendue, PlaceDeLaTable, SorteDePartie } from './protocol';
+import type { EtatDeLaTable, MessageDeLaTable, PartieEnvoyee, PartieRendue, PlaceDeLaTable, SorteDePartie } from './protocol';
 
 /** Le monde que l'hôte tient, vu de la table. */
 export interface MondeDeLaTable {
-  /** Le refus du monde de donner la faction `faction` au siège `siege`. */
-  refusDeLaFaction(siege: number, faction: string): string | null;
+  /** Donne la faction `faction` au siège `siege`, ou dit son refus ; celle qu'il tient déjà se redemande : sa bande à
+   *  retoucher. */
+  choisir(siege: number, faction: string): string | null;
+  /** Ce que le monde attend encore du siège `siege` qui tient la faction `faction` ; `null` : rien. */
+  attendu(siege: number, faction: string): SorteDePartie | null;
+  /** Ce que la table dit à tous du monde. */
+  dit(): Omit<EtatDeLaTable, 'places'>;
   /** La partie `sorte` que le monde donne au siège `siege`, ou son refus. */
   envoyer(siege: number, sorte: SorteDePartie): SaveGame | { refus: string };
   /** Rend au monde la partie `sorte` jouée par le siège `siege`, ou dit son refus. */
@@ -23,19 +28,25 @@ export interface Table {
   asseoir(siege: number, nom: string, nouveau: boolean): void;
   /** Dit au siège `siege`, qui vient de se connecter, la table et la partie qu'il joue encore. */
   saluer(siege: number): void;
-  /** Ferme le siège `siege` : absent, sa partie caduque, sa faction gardée. */
+  /** Le siège `siege` a perdu son lien : absent, sa partie gardée jusqu'à son retour ou sa fermeture. */
+  couper(siege: number): void;
+  /** Ferme le siège `siege` : parti, sa partie caduque, sa faction gardée tant qu'un autre ne la prend pas ;
+   *  tant que les factions se choisissent, sa place se libère. */
   fermer(siege: number): void;
   choisir(siege: number, faction: string): string | null;
   envoyer(siege: number, sorte: SorteDePartie): string | null;
   rendre(siege: number, rendue: PartieRendue): string | null;
+  /** Redit la table à tous quand le monde l'a changée. */
+  redire(): void;
 }
 
-interface Place { nom: string; faction?: string; absent: boolean; partie: PartieEnvoyee | null }
+interface Place { nom: string; faction?: string; lien: 'present' | 'absent' | 'parti'; partie: PartieEnvoyee | null }
 
-/** Où en est la place : absente, à sa partie, prête une fois sa faction choisie, sinon à son choix. */
-function etatDeLaPlace({ absent, partie, faction }: Place): PlaceDeLaTable['etat'] {
-  if (absent) return 'absent';
-  if (partie) return partie.sorte === 'fondation' ? 'fonde' : 'joue';
+/** Où en est la place : absente ou partie, à son choix, à la partie qu'elle joue ou que le monde attend d'elle (`attendu`), sinon prête. */
+function etatDeLaPlace({ lien, partie, faction }: Place, attendu: (faction: string) => SorteDePartie | null): PlaceDeLaTable['etat'] {
+  if (lien !== 'present') return lien;
+  const sorte = partie?.sorte ?? (faction === undefined ? null : attendu(faction));
+  if (sorte) return sorte === 'fondation' ? 'fonde' : 'joue';
   return faction === undefined ? 'choisit' : 'pret';
 }
 
@@ -43,42 +54,58 @@ function etatDeLaPlace({ absent, partie, faction }: Place): PlaceDeLaTable['etat
 export function tenirLaTable(room: string, monde: MondeDeLaTable, dire: (m: MessageDeLaTable, siege?: number) => void): Table {
   const places = new Map<number, Place>();
   let envoyees = 0;
+  let dite = '';
 
   const laTable = (): MessageDeLaTable => ({
     kind: 'table',
-    places: [...places].sort(([a], [b]) => a - b).map(([siege, p]) => ({ siege, nom: p.nom, ...(p.faction === undefined ? {} : { faction: p.faction }), etat: etatDeLaPlace(p) })),
+    places: [...places].sort(([a], [b]) => a - b).map(([siege, p]) => ({ siege, nom: p.nom, ...(p.faction === undefined ? {} : { faction: p.faction }), etat: etatDeLaPlace(p, (faction) => monde.attendu(siege, faction)) })),
+    ...monde.dit(),
   });
+  const redire = (): void => {
+    const table = laTable(), texte = JSON.stringify(table);
+    if (texte === dite) return;
+    dite = texte;
+    dire(table);
+  };
   const poser = (siege: number, place: Place): void => {
     places.set(siege, place);
-    dire(laTable());
+    redire();
   };
   /** La place assise du siège `siege` ; absente ou inconnue, aucune. */
   const assise = (siege: number): Place | undefined => {
     const place = places.get(siege);
-    return place?.absent ? undefined : place;
+    return place?.lien === 'present' ? place : undefined;
   };
 
   return {
     asseoir: (siege, nom, nouveau) => {
       const connue = nouveau ? undefined : places.get(siege);
-      poser(siege, { ...(connue ?? { partie: null }), nom, absent: false });
+      poser(siege, { ...(connue ?? { partie: null }), nom, lien: 'present' });
     },
     saluer: (siege) => {
       dire(laTable(), siege);
       const partie = places.get(siege)?.partie;
       if (partie) dire({ kind: 'partie', ...partie }, siege);
     },
+    redire,
+    couper: (siege) => {
+      const place = places.get(siege);
+      if (place) poser(siege, { ...place, lien: 'absent' });
+    },
     fermer: (siege) => {
       const place = places.get(siege);
-      if (place) poser(siege, { ...place, absent: true, partie: null });
+      if (place && monde.dit().moment !== 'factions') return poser(siege, { ...place, lien: 'parti', partie: null });
+      places.delete(siege);
+      redire();
     },
     choisir: (siege, faction) => {
       const place = assise(siege);
       if (!place) return t('coop.table.siegeFerme');
-      const tenant = [...places].find(([autre, p]) => autre !== siege && p.faction === faction)?.[1];
-      if (tenant) return t('coop.table.factionPrise', { nom: tenant.nom });
-      const refus = monde.refusDeLaFaction(siege, faction);
+      const [autre, tenant] = [...places].find(([s, p]) => s !== siege && p.faction === faction) ?? [];
+      if (tenant && tenant.lien !== 'parti') return t('coop.table.factionPrise', { nom: tenant.nom });
+      const refus = monde.choisir(siege, faction);
       if (refus !== null) return refus;
+      if (tenant) places.set(autre!, { ...tenant, faction: undefined });
       poser(siege, { ...place, faction });
       return null;
     },

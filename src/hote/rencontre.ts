@@ -70,6 +70,8 @@ export interface EcouteDeLaRencontre {
   ecouter?: (r: ResultatDeLAppel) => void;
   choisir?: (fenetre: FenetreDuJeu, etat: Jeu) => Intention | null;
   surVidage?: (reprises: number) => void;
+  /** Le siège au nom duquel chaque geste se joue ; absent, celui de l'hôte. MyEdO/game#5325 */
+  siege?: number;
 }
 
 /** L'intention qui joue le geste `g` d'une fenêtre : son verbe, sur le flux ou la fenêtre qu'il vise. */
@@ -188,7 +190,7 @@ export function jouerLesGestesAttendus<R>(...args: Parameters<typeof gestesAtten
 /** `jouerLesGestesAttendus`, qui cède après chaque reprise de l'horloge virtuelle. MyEdO/game#7689 */
 function* gestesAttendus<R>(o: PartieAuGroupe, recus: readonly ResultatDeLAppel[], ecoute: EcouteDeLaRencontre, juger: (e: Jeu) => R | null, cesser: (e: Jeu) => boolean = () => false): Generator<void, ArretDesGestes<R>> {
   const { partie, jetons } = o;
-  const { ecouter, choisir, surVidage } = ecoute;
+  const { ecouter, choisir, surVidage, siege } = ecoute;
   const recevoir = (r: ResultatDeLAppel) => {
     ecouter?.(r);
     return jetons.programmes(r);
@@ -210,7 +212,7 @@ function* gestesAttendus<R>(o: PartieAuGroupe, recus: readonly ResultatDeLAppel[
     const tenue = fenetreDuJeu(e);
     const choix = !attendu && tenue && choisir ? choisir(tenue, e) : null;
     if (!(attendu || choix) || n === PLAFOND_DE_GESTES) return { fenetre: tenue?.cle ?? null };
-    horloge.armer(recevoir(envoyerLIntention(partie, choix ?? (appelDuGeste(attendu!) as Intention))));
+    horloge.armer(recevoir(envoyerLIntention(partie, { ...(choix ?? (appelDuGeste(attendu!) as Intention)), ...(siege === undefined ? {} : { siege }) })));
   }
 }
 

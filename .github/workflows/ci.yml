@@ -356,8 +356,8 @@ jobs:
   # servie par interception, sans serveur, sans Godot. `chroniques:construire` (#5584) :
   # la page d'observation du projet chroniques sous `dist/chroniques/`, par la même construction commune ;
   # `malepierre:construire` (#5205) puis `malepierre:recette` : la page du projet malepierre sous `dist/malepierre/`, de
-  # même, et sa campagne jouée à la souris (`scripts/recette/malepierre.mjs`), qui construit la page de ses états, avant les
-  # constructions qui écrivent les textures épinglées ;
+  # même, sa campagne et sa partie en ligne jouées à la souris (`scripts/recette/malepierre.mjs`), qui construit la page de ses
+  # états et ouvre le relay local (`server/` installé pour lui), avant les constructions qui écrivent les textures épinglées ;
   # `atelier-pnj:construire` (#5705) : la page de l'Atelier des PNJ sous `dist/atelier-pnj/`, de même ;
   # `atelier-des-villes:construire` (#7142) : la page de l'Atelier des villes sous `dist/atelier-des-villes/`, de même,
   # avec ses villes, leurs textures et les GLB épinglés qu'elles posent : `caches-3d` puis `recuperer-modeles.mjs` les
@@ -387,6 +387,8 @@ jobs:
       - name: Roguelite — recettes
         if: ${{ !contains(steps.prologue.outputs.sautees, ' roguelite:recette ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run roguelite:recette
+      - if: ${{ !contains(steps.prologue.outputs.sautees, ' malepierre:recette ') && !cancelled() && steps.prologue.outcome == 'success' }}
+        run: npm --prefix server ci
       - name: Malepierre — recette
         if: ${{ !contains(steps.prologue.outputs.sautees, ' malepierre:recette ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run malepierre:recette

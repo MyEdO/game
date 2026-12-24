@@ -463,6 +463,7 @@ export {
   type ObjetDeSiege,
   type TableDesSieges,
   estLeMJ,
+  nomDuSiege,
 } from './sieges';
 export { PARTICIPANT_LOCAL, sansParticipantDuSiege } from './participantsDeCampagne';
 export { buildDeLaCoop, instantaneDeLaCoop } from './coop';
@@ -1053,6 +1054,8 @@ export { engagementDeLaRecrue, estFrancTireur } from './piloteDesCompagnies';
 export type { Livre } from '../data/schemas/catalogue/composition';
 export {
   gesteDeResoudreLeTour,
+  ordresDuSiege,
+  siegesEnAttente,
   ouDeLaRencontre,
   plateauDeLaRencontre,
   premierTour,

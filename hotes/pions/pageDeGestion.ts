@@ -58,6 +58,8 @@ type Vue = { refus: string | null; menu?: Menu } & (
   | { type: 'accueil'; zones: Parameters<typeof monterLeGabarit<'accueil'>>[1] }
   | { type: 'gestion'; zones: ZonesDeLEcran; depart: DepartDeLaCompagnie }
   | ({ type: 'fondation'; decor: readonly string[]; pressee?: string; geste?: GesteDePage; retour: GesteDePage; zones: Parameters<typeof monterLeGabarit<'faction'>>[1] & Parameters<typeof monterLeGabarit<'fondation'>>[1]; gabarit: 'faction' | 'fondation' })
+  | { type: 'salon'; zones: Parameters<typeof monterLeGabarit<'salon'>>[1]; aide: string }
+  | { type: 'table'; decor: readonly string[]; retour: GesteDePage; zones: Parameters<typeof monterLeGabarit<'table'>>[1] }
   | { type: 'sauvegardes'; zones: ZonesDesSauvegardes & Pick<ZonesDeLEcran, 'partie.menu'>; confirmation: string }
   | { type: 'lieu'; zones: ZonesDuPanneau; consigne?: Consigne; sortie?: PagesDuLieu['sortie']; avis?: string; colonie?: import('../../src/hote/domaines').DomaineEnVue }
   | { type: 'panneau'; disposition?: string; monde: MondeAMontrer | null; surLaCarte?: true; auLieu?: Omit<PagesDuLieu, 'volet'>; commerce?: (tenue: TenueAuCommerce) => Partial<ZonesDeLEcran> | null; duJet?: Partial<ZonesDeLEcran> | null; zones: ZonesDuPanneau; etape?: Consigne & { fond?: import('../../src/hote/domaines').DomaineEnVue } }
@@ -424,6 +426,8 @@ export function monterLaGestion(racine: HTMLElement, dessins: DessinsDeLHote, po
     }
     if (v.type === 'repos') { vue.replaceChildren(); return; }
     if (v.type === 'accueil') return sansRonds(monterLeGabarit('accueil', v.zones, dessins, { dessus: message }));
+    if (v.type === 'salon') return sansRonds(monterLeGabarit('salon', v.zones, dessins, { dessus: message, aide: v.aide }));
+    if (v.type === 'table') return sansRonds(monterLeGabarit('table', v.zones, dessins, { dessus: message, decor: dessins.paysage(v.decor), retour: v.retour }));
     if (v.type === 'fondation') {
       // Le geste joué au clavier garde sa place : le même bouton, sinon la recrue du même rang.
       const tenu = document.activeElement?.closest<HTMLElement>('[data-id]')?.dataset.id;

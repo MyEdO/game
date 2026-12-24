@@ -19,7 +19,7 @@ afterEach(() => { for (const j of ouvertes.splice(0)) j.o.partie.fermer(); });
 
 /** La partie neuve de la bande `faction` à la graine `graine`, et ce que sa page joue : chaque geste, sans refus, puis sa suite. */
 function fonder(faction: Bande, graine = 1) {
-  const joueur = ouvrirLaPartieJoueur(partie, { graine, faction });
+  const joueur = ouvrirLaPartieJoueur(partie, { graine, factions: [faction] });
   ouvertes.push(joueur);
   const etat = () => joueur.o.partie.etat();
   const poser = (coup: ReturnType<typeof jouerLeJeu>) => expect(coup.resultats.flatMap((r) => r.refus ?? [])).toEqual([]);
@@ -86,6 +86,16 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
     const reste = (r: Entite) => Number(/\d+/.exec((r.elements.find((e) => e.id === 'reste') as { texte: string }).texte)![0]);
     expect(z['fondation.recrues'].reduce((n, r) => n + reste(r), 0)).toBe(candidatsOfferts(joueur.o.partie.etat()).length);
     expect(noms.some((n) => / (nain|halfling|elfe)$/.test(n)), 'la race dite quand ce n’est pas celle de la faction').toBe(true);
+  });
+
+  it('une recrue qui disparaît avec son avance ne rejoint pas la bande, et l’offre continue', () => {
+    const { joueur, etat, jouer, chef } = fonder('soeurs-de-sigmar', 1024);
+    chef();
+    const engager = () => jouer((joueur.fondation()['fondation.recrues'][0]!.elements.find((e) => e.type === 'bouton') as Bouton).jeu);
+    engager();
+    expect(etat().party.length, 'partie avec l’argent').toBe(1);
+    engager();
+    expect(etat().party.length).toBe(2);
   });
 
   it('sans chef, l’offre des recrues se refuse et ne lève personne', () => {

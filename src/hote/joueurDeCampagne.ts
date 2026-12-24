@@ -34,7 +34,10 @@ import {
   fenetreDuJeu,
   gesteDeResoudreLeTour,
   rencontreAuxDesDuMonde,
+  ordresDuSiege,
+  siegeDe,
   surfaceDesEtapes,
+  withActingSeat,
   employeurDuGroupe,
   humanizeRefus,
 } from '../noyau/index';
@@ -102,19 +105,28 @@ function chefsPrets(o: PartieDeLHote, recrues: OffreDuRepaire): ChefPret[] {
 const VERBES_DE_L_EFFECTIF: ReadonlySet<string> = new Set([NOM_DE_VERBE.renvoyerLeHeros, NOM_DE_VERBE.changerDeCompagnie, NOM_DE_VERBE.recruterLeHeros]);
 
 /** Le début d'une partie joueur : le lieu d'où elle part (`depart`, absent : celui de la compagnie de sa faction), et la
- *  sauvegarde qu'elle reprend, ou la graine, le cœur de règles et la faction d'une partie neuve. */
+ *  sauvegarde qu'elle reprend, ou la graine, le cœur de règles et les factions à des joueurs d'une partie neuve, la sienne
+ *  en tête. */
 export type DebutDePartie = { depart?: string } & (
   | { reprise: ReturnType<PartieDeCampagne['sauver']> }
-  | { reprise?: undefined; graine: number; coeur?: Coeur; faction?: string }
+  | { reprise?: undefined; graine: number; coeur?: Coeur; factions?: readonly string[] }
 );
 
 export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, debut: DebutDePartie) {
-  const ouverte = debut.reprise ? campagne.recharger(debut.reprise) : campagne.ouvrir(debut.graine, debut.coeur, debut.faction === undefined ? undefined : [debut.faction]);
+  const ouverte = debut.reprise ? campagne.recharger(debut.reprise) : campagne.ouvrir(debut.graine, debut.coeur, debut.factions);
   const o: PartieDeLHote = { ...ouverte, lignes: 0, jour: null };
   // Comme au premier tour de la carte, solder les jets des compagnies initiales avant tout recrutement.
   if (!debut.reprise) jouerLesGestesAttendus(o, [], {}, () => null);
   const etat = o.partie.etat;
   const { depart } = debut;
+  /** Entre dans la scène du lieu de départ ; rend l'entrée. */
+  const entrer = (poser: (coup: CoupJoue) => void): CoupJoue => {
+    const { scene: { id: entreeDuLieu } } = origine();
+    const scene = etat().campaignDoc!.scenes.find((x) => x.id === entreeDuLieu)!;
+    const entree = jouerLeResultat(o, o.partie.entrer({ scene }), null);
+    poser(entree);
+    return entree;
+  };
   const origine = () => garanti(depart === undefined ? lieuDuGroupe(etat()) : etat().worldMap!.places.find((x) => x.id === depart), depart ?? 'groupe', 'lieu de départ');
   const aUnPatron = () => etat().successionDuPatron !== null;
   let prets: ChefPret[] | undefined;
@@ -197,14 +209,15 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, debut: DebutDeP
       return parti ? redigerLEntree(parti) : null;
     },
     sauvegardable: () => sauvegardable(etat()),
+    entrer,
     commencer(poser: (coup: CoupJoue) => void) {
-      const { id, scene: { id: entreeDuLieu } } = origine();
-      const scene = etat().campaignDoc!.scenes.find((x) => x.id === entreeDuLieu)!;
-      const entree = jouerLeResultat(o, o.partie.entrer({ scene }), null);
-      poser(entree);
+      const entree = entrer(poser);
       campagne.jouerLOuverture(o);
-      if (depart !== undefined) poser(jouer([{ type: 'ops', on: 'groupe', ops: [{ op: 'deplacerCompagnie', vers: { lieu: { id } } }] }], entree.panneau));
+      if (depart !== undefined) poser(jouer([{ type: 'ops', on: 'groupe', ops: [{ op: 'deplacerCompagnie', vers: { lieu: { id: origine().id } } }] }], entree.panneau));
     },
+    /** Donne l'ordre de tenir à chaque compagnie de ce joueur qui en attend un. MyEdO/game#5325 */
+    tenirLesAutres: (panneau: PanneauDeLHote): CoupJoue[] => ordresDuSiege(etat(), etat().net.mySeat).filter((x) => !x.ordre && x.offre.length)
+      .map(({ compagnie }) => jouerLeJeu(o, { type: NOM_DE_VERBE.ordonner, args: [compagnie, { verbe: 'tenir' }] }, panneau)),
     semaine: (panneau: PanneauDeLHote) => jouer([{ type: 'interlude', weeks: 1 }], panneau),
     /** Résout le tour de campagne (`gesteDeResoudreLeTour`), ses fenêtres laissées au joueur ; lève son refus. MyEdO/game#7024 */
     tourSuivant(panneau: PanneauDeLHote): CoupJoue {
@@ -212,16 +225,34 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, debut: DebutDeP
       if (refus) throw new Error(humanizeRefus(refus, etat().catalogue));
       return jouerLeJeu(o, { type: geste.verbe, args: [...geste.args] }, panneau);
     },
-    /** Joue les fenêtres de cascade qu'aucun siège humain ne tient à la table `t`, le monde ou une visite (`surfaceDesEtapes` :
-     *  l'étape au curseur, au bilan toutes), jusqu'à la première autre fenêtre ou au repos, jamais en combat ; un coup vide
-     *  quand aucune n'attend. MyEdO/game#7392 */
+    /** Pourquoi les ordres de la semaine ne se donnent pas encore, hors l'attente des autres sièges ; `null` : ils le sont. */
+    refusDOrdonner(): string | null {
+      const { refus } = gesteDeResoudreLeTour(etat());
+      return refus?.motif === 'ordresAttendus' ? null : humanizeRefus(refus, etat().catalogue);
+    },
+    /** Joue les fenêtres de cascade qu'aucun joueur ne tient devant cet écran à la table `t`, le monde ou une visite : celles
+     *  d'aucun siège humain (`surfaceDesEtapes` : l'étape au curseur, au bilan toutes), et celles d'un autre siège, dont le
+     *  joueur est à sa propre partie, chacune au nom de son siège ; jusqu'à la première autre fenêtre ou au repos, jamais en
+     *  combat ; un coup vide quand aucune n'attend. MyEdO/game#7392 ; MyEdO/game#5325 */
     sansJoueur(panneau: PanneauDeLHote, t = o): CoupJoue {
       const resultats: CoupJoue['resultats'] = [];
-      jouerLesGestesAttendus(t, [], { ecouter: (r) => { resultats.push(r); }, choisir: choisirSansJoueur }, (s) => {
+      const ecouter = (r: CoupJoue['resultats'][number]) => { resultats.push(r); };
+      /** Le siège autre que celui de cet écran qui tient la fenêtre de cascade ouverte, `null` sinon. */
+      const autreSiege = (s: Partie): number | null => {
         const f = s.battle ? null : fenetreDuJeu(s);
-        if (f?.cle !== 'cascade') return true;
-        return surfaceDesEtapes(t.partie.etat, f.etape ? [f.etape] : s.pendingCascade!.participants) === 'I' ? null : true;
-      });
+        const siege = f?.cle === 'cascade' ? siegeDe(s, f.proprietaire) : s.net.mySeat;
+        return siege === s.net.mySeat ? null : siege;
+      };
+      for (;;) {
+        jouerLesGestesAttendus(t, [], { ecouter, choisir: choisirSansJoueur }, (s) => {
+          const f = s.battle ? null : fenetreDuJeu(s);
+          if (f?.cle !== 'cascade') return true;
+          return surfaceDesEtapes(t.partie.etat, f.etape ? [f.etape] : s.pendingCascade!.participants) === 'I' ? null : true;
+        });
+        const siege = autreSiege(t.partie.etat());
+        if (siege === null) break;
+        if (!('fin' in withActingSeat(siege, () => jouerLesGestesAttendus(t, [], { ecouter, choisir: choisirSansJoueur, siege }, (s) => (autreSiege(s) === siege ? null : true))))) break;
+      }
       return { panneau, journal: lignesSuivantes(t, resultats.flatMap((r) => r.journal)), resultats };
     },
     /** Joue la première affaire du tour en attente (`affaireEnAttente`) : une rencontre aux dés du monde

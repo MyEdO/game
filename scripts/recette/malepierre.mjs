@@ -1,20 +1,27 @@
 // Exécuter npm run malepierre:construire puis npm run malepierre:recette. MyEdO/game#5742, MyEdO/game#5215
 // Une campagne jouée à la souris sur la page construite, sans serveur : la faction, le chef et ses recrues, l'entrée dans
-// la cité, la reprise, une bataille et le tour suivant ; puis le monde observé, un tour ; enfin les écrans d'ouverture et
-// la table en ligne à chaque taille de fenêtre, bandes de un à vingt et noms les plus longs (`etats-de-malepierre.ts`).
+// la cité, la reprise, une bataille et le tour suivant ; puis le monde observé, un tour ; les écrans d'ouverture et
+// la table en ligne à chaque taille de fenêtre, bandes de un à vingt et noms les plus longs (`etats-de-malepierre.ts`) ;
+// enfin la partie en ligne de deux joueurs, chacun son navigateur, sur le relay local (`server/` installé) : deux
+// fondations de front, une semaine chacun, un rechargement au milieu, la semaine suivante ; ses écrans sont photographiés
+// sous `dist/recette-malepierre/`. MyEdO/game#5325
 import assert from 'node:assert/strict'
 import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { construireUnePage } from '../web/construire-une-page.mjs'
 import { lancerSousLesPolices, pageServie } from './navigateur.mjs'
+import { leRelayLocal } from './relayLocal.mjs'
 
 const racine = dirname(fileURLToPath(new URL('../../dist/malepierre/index.html', import.meta.url)))
+/** La page des états montrés, et les écrans photographiés. */
+const ETATS = fileURLToPath(new URL('../../dist/recette-malepierre', import.meta.url))
 const origine = 'http://malepierre.recette'
 /** La faction jouée, et le quartier gardé voisin de son départ. */
 const FACTION = 'clan-eshin'
 const QUARTIER = 'La Fosse'
 
-const JOUEUR = '.joueur-de-campagne'
+/** L'écran du joueur que la page montre. */
+const JOUEUR = '.joueur-de-campagne:not([hidden])'
 const LANCER = `${JOUEUR} [data-geste="commencer"]`
 const TOUR = `${JOUEUR} [data-tour]:enabled:visible`
 /** Le geste mis en avant de la fenêtre qui tient la main au combat, sa fin, et les cartes d'un choix qu'elle laisse à trancher. */
@@ -25,6 +32,9 @@ const PASSER = `${JOUEUR} .combat :is(.chrome-du-combat, .attente-du-tour) #fin 
 /** Les gestes qui mènent une fenêtre du groupe hors combat. */
 const SUITE = [`${JOUEUR} .vue :is([data-zone], [data-place]) .plaque.armee[data-jeu]:enabled:visible`,
   ...['jetValider', 'jetLancer', 'fenetreValider'].map((v) => `${JOUEUR} .vue [data-jeu*="${v}"]:enabled:visible`)].join(', ')
+
+/** Le geste qui joue d'un coup toute la bande de Tests ouverte. */
+const TOUT_RESOUDRE = `${JOUEUR} .vue [data-jeu*='"jetLancer","args":["cascade"]']:enabled:visible`
 
 /** Les vues où les écrans d'ouverture tiennent entiers : celle de référence, les deux d'un téléphone, une large. */
 const VUES = [[1280, 720], [1920, 1080], [390, 820], [568, 320], [320, 568]]
@@ -116,7 +126,7 @@ async function menerAuTourSuivant(page, clic) {
       }
       assert.equal(await combat.isVisible(), false, 'la bataille reste ouverte')
     } else if (await page.locator(TOUR).count()) return batailles
-    else await clic(SUITE)
+    else await clic(await page.locator(TOUT_RESOUDRE).count() ? TOUT_RESOUDRE : SUITE)
   }
   throw new Error('le tour ne se clôt pas')
 }
@@ -173,15 +183,127 @@ async function observation(page, clic) {
   await tour.filter({ hasText: 'Tour 2' }).waitFor()
 }
 
+/** Mène au relay local `url` ce que la page demande au relay du jeu en ligne : une room, et sa socket. */
+async function brancherLeRelay(contexte, url) {
+  const local = (demandee) => { const { pathname, search } = new URL(demandee); return url + pathname + search }
+  await contexte.route(/\/rooms$/, async (r) => {
+    const reponse = await fetch(local(r.request().url()), { method: r.request().method() })
+    await r.fulfill({ status: reponse.status, headers: Object.fromEntries(reponse.headers), body: await reponse.text() })
+  })
+  await contexte.routeWebSocket(/\/room\//, (dePage) => {
+    const duRelay = new WebSocket(local(dePage.url()).replace(/^http/, 'ws'))
+    const ouvert = new Promise((pret) => { duRelay.onopen = pret })
+    dePage.onMessage((m) => { void ouvert.then(() => duRelay.send(m)) })
+    dePage.onClose((code, reason) => duRelay.close(code === 1005 || code === 1001 ? 1000 : code, reason))
+    duRelay.onmessage = ({ data }) => dePage.send(data)
+    duRelay.onclose = ({ code, reason }) => { void dePage.close({ code: code === 1006 || code === 1005 ? 1000 : code, reason }) }
+  })
+}
+
+/** Marc héberge, Anna le rejoint ; chacun sa page, son contexte et sa bande. */
+async function enLigne() {
+  const relay = await leRelayLocal()
+  const erreurs = []
+  const joueurs = []
+  try {
+    assert.deepEqual(relay.erreurs, [])
+    const ouvrir = async (nom) => {
+      const page = await pageServie(navigateur, { sortie: racine, origine, erreurs }, [1280, 720], {}, '[data-piece="entrees"]')
+      page.setDefaultTimeout(60_000)
+      await brancherLeRelay(page.context(), relay.url)
+      const clic = async (selecteur) => {
+        await page.locator(selecteur).first().click()
+        assert.deepEqual(await page.locator(`${JOUEUR} .refus`).allTextContents(), [], `${nom} : un geste a été refusé : ${selecteur}`)
+      }
+      const j = {
+        nom, page, clic,
+        salon: () => clic('[data-piece="entrees"] [data-id="salon"]'),
+        ecrire: (id, texte) => page.locator(`[data-id="${id}"] input`).fill(texte),
+        presser: (libelle) => page.locator(`${JOUEUR} .gestes-de-la-table`).getByRole('button', { name: libelle, exact: true }).click(),
+        choisir: async (faction) => {
+          await clic(`${JOUEUR} .rang-des-ecus [data-id="faction/${faction}"]`)
+          await clic(`${JOUEUR} .fonder [data-id="choisir/${faction}"]:enabled`)
+        },
+        fonder: async () => {
+          await clic(`${JOUEUR} [data-id^="recruter/chef-pret/"]:enabled`)
+          await engagerJusqua(page, 5)
+          return page.locator(`${JOUEUR} .nom-du-membre`).allTextContents()
+        },
+        attendre: (texte) => page.locator(`${JOUEUR} .table-en-ligne`).filter({ hasText: texte }).waitFor({ state: 'attached' }),
+        photo: async (ecran) => {
+          await page.evaluate(() => document.fonts.ready)
+          assert.deepEqual(await debordements(page), [], `${nom} : ${ecran}`)
+          await page.screenshot({ path: `${ETATS}/en-ligne-${ecran}.png`, animations: 'disabled' })
+        },
+      }
+      joueurs.push(j)
+      return j
+    }
+    const [marc, anna] = [await ouvrir('Marc'), await ouvrir('Anna')]
+    await marc.salon()
+    await marc.page.screenshot({ path: `${ETATS}/en-ligne-salon.png` })
+    await marc.ecrire('heberger/nom', 'Marc')
+    await marc.clic('[data-verbe="heberger"] [data-a="formulaire"]')
+    const code = await marc.page.locator('.comptes.code [role="img"]').getAttribute('aria-label')
+    await anna.salon()
+    await anna.ecrire('rejoindre/code', code)
+    await anna.ecrire('rejoindre/nom', 'Anna')
+    await anna.clic('[data-verbe="rejoindre"] [data-a="formulaire"]')
+    await marc.presser('Choisir ma faction')
+    await marc.choisir('repurgateurs')
+    await anna.page.locator(`${JOUEUR} .rang-des-ecus .prise`).filter({ hasText: 'Marc' }).waitFor()
+    await anna.clic(`${JOUEUR} .rang-des-ecus [data-id="faction/soeurs-de-sigmar"]`)
+    await anna.photo('faction')
+    await anna.choisir('soeurs-de-sigmar')
+    await marc.page.locator(`${JOUEUR} .siege.pret`).nth(1).waitFor()
+    await marc.photo('table')
+    await marc.presser('Fonder les bandes')
+    const [deMarc, dAnna] = await Promise.all([marc.fonder(), anna.fonder()])
+    await anna.photo('fondation')
+    await marc.clic(`${JOUEUR} [data-geste="commencer"]:enabled`)
+    await marc.attendre('Fonde sa bande')
+    await marc.photo('fondations')
+    await anna.clic(`${JOUEUR} [data-geste="commencer"]:enabled`)
+    await marc.page.locator(`${JOUEUR} .siege.pret`).nth(1).waitFor()
+    await marc.presser('Entrer dans la cité')
+
+    // Anna recharge au milieu de sa semaine : la table revient, sa partie avec elle.
+    await menerAuTourSuivant(anna.page, anna.clic)
+    await anna.page.screenshot({ path: `${ETATS}/en-ligne-semaine.png` })
+    await anna.page.reload()
+    await anna.salon()
+    await anna.clic('[data-verbe="rejoindre"] [data-a="formulaire"]')
+    await menerAuTourSuivant(anna.page, anna.clic)
+    await anna.clic(TOUR)
+    await anna.attendre('A donné ses ordres')
+    await anna.photo('attente')
+    await menerAuTourSuivant(marc.page, marc.clic)
+    await marc.clic(TOUR)
+    // Le tour se joue chez Marc, puis la semaine suivante s'ouvre à chacun.
+    await menerAuTourSuivant(marc.page, marc.clic)
+    await menerAuTourSuivant(anna.page, anna.clic)
+    await marc.clic(TOUR)
+    await marc.attendre('Semaine 2')
+    await marc.photo('attente-de-l-hote')
+    for (const [j, autres] of [[marc, dAnna], [anna, deMarc]]) {
+      const dit = await j.page.locator('body').textContent()
+      assert.deepEqual(autres.filter((nom) => dit.includes(nom)), [], `${j.nom} lit la bande de l’autre`)
+    }
+    assert.deepEqual(erreurs, [])
+  } finally {
+    for (const { page } of joueurs) await page.context().close()
+    assert.deepEqual(await relay.arreter(), [])
+  }
+}
+
 /** Les états que la campagne n'atteint pas, montrés par la page `etats-de-malepierre.ts`. */
 async function etats() {
-  const sortie = fileURLToPath(new URL('../../dist/recette-malepierre', import.meta.url))
   await construireUnePage({
-    racine: dirname(fileURLToPath(import.meta.url)), sortie, facade: '../../projets/malepierre/partie.ts',
+    racine: dirname(fileURLToPath(import.meta.url)), sortie: ETATS, facade: '../../projets/malepierre/partie.ts',
     entree: 'etats-de-malepierre.ts', titre: 'Malepierre', theme: 'campagne',
   })
   const erreurs = []
-  const page = await pageServie(navigateur, { sortie, origine, erreurs }, [1280, 720], {}, '.vue')
+  const page = await pageServie(navigateur, { sortie: ETATS, origine, erreurs }, [1280, 720], {}, '.vue')
   await page.waitForFunction(() => window.montrer)
   const cas = [
     ...[1, 5, 9, 15, 20].flatMap((n) => [4, 7, 10].map((offres) => ['bande', { n, offres }])),
@@ -202,6 +324,9 @@ try {
   console.log('Faction choisie, bande fondée et reprise, cité ouverte, bataille rendue au monde et tour clos vérifiés.')
   await partie(observation)
   console.log('Monde observé, un tour joué.')
+  const debut = performance.now()
+  await enLigne()
+  console.log(`Partie en ligne de deux joueurs, deux semaines et un rechargement vérifiés en ${Math.round((performance.now() - debut) / 1000)} s.`)
 } finally {
   await navigateur.close()
 }
