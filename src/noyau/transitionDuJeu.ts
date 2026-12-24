@@ -106,7 +106,7 @@ function passifsProjetesSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<Catalogue
   let change = false;
   if (battle) {
     const auras = aurasDuCombat(s.scene, battle.combatants, possessions, cat);
-    const desPassages = passifsDesPassages(s.scene, battle.combatants);
+    const desPassages = passifsDesPassages(s.scene, battle.combatants, cat);
     for (const c of battle.combatants) {
       const voulus = voulusPour(c, auras, desPassages);
       if (memes(c, voulus)) continue;

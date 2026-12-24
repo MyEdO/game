@@ -2291,7 +2291,9 @@
           "skill": {
             "id": "esquive"
           },
-          "manual": true
+          "when": {
+            "kind": "enEspaceClos"
+          }
         }
       ]
     },

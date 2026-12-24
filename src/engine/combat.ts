@@ -738,7 +738,7 @@ export interface AttackResult {
 }
 
 /** Les conséquences qu'un mode de touche laisse à l'après-coup du coup qui l'a consommé. CRB 021 l.191, l.195, l.592 */
-export type SuiteDuMode = 'repousseAuBouclier' | 'desarmement' | 'battement' | 'coupBas';
+export type SuiteDuMode = 'repousseAuBouclier' | 'repoussePerturbante' | 'desarmement' | 'battement' | 'coupBas';
 
 /** Reprend un jet de combat (attaque ou défense) avant ses modificateurs de DR pour une nouvelle résolution. */
 export function hydrateAttackTR(d: RollBreakdown, cat: Catalogue): TestResult {

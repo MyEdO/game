@@ -742,12 +742,14 @@ describe('le journal rédige un Critique de Structure (#4574)', () => {
 describe('le journal rédige l’Effondrement d’une Structure et la chute de sa passerelle (#4574)', () => {
   it('chaque forme se dit comme le noyau la rédigeait, sur le nom gelé de l’entrée (AA 10 l.125-127)', () => {
     const effondrement: EntreeDuJournal = { sorte: 'effondrementDeStructure', structure: fixtureText('La palissade') };
-    const chute: EntreeDuJournal = { sorte: 'chuteDeLaPasserelle', nom: fixtureText('Gustav'), sansSurface: false };
-    const chuteSansSurface: EntreeDuJournal = { sorte: 'chuteDeLaPasserelle', nom: fixtureText('Gustav'), sansSurface: true };
+    const chute: EntreeDuJournal = { sorte: 'chuteDeLaPasserelle', nom: fixtureText('Gustav'), sansSurface: false, enVol: false };
+    const chuteSansSurface: EntreeDuJournal = { sorte: 'chuteDeLaPasserelle', nom: fixtureText('Gustav'), sansSurface: true, enVol: false };
+    const pose: EntreeDuJournal = { sorte: 'chuteDeLaPasserelle', nom: fixtureText('Gustav'), sansSurface: false, enVol: true };
     expect(redigerLEntree(effondrement)).toBe("La palissade s'effondre — une brèche s'ouvre.");
     expect(redigerLEntree(chute)).toBe("Gustav chute de la passerelle qui s'effondre.");
     expect(redigerLEntree(chuteSansSurface)).toBe("Gustav chute de la passerelle qui s'effondre : rien de praticable dessous où se recevoir.");
-    expect([effondrement, chute, chuteSansSurface].map(tonDeLEntree)).toEqual(['neutre', 'neutre', 'neutre']);
+    expect(redigerLEntree(pose)).toBe("La passerelle s'effondre sous Gustav, qui la quitte en volant.");
+    expect([effondrement, chute, chuteSansSurface, pose].map(tonDeLEntree)).toEqual(['neutre', 'neutre', 'neutre', 'neutre']);
   });
 
   it('la forme refuse une phrase à la place du nom et une chute qui tait sa surface', () => {

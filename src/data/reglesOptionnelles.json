@@ -716,16 +716,16 @@
   {
     "id": "couvert-silhouette-seuil",
     "type": "reglesOptionnelles",
-    "label": "Seuil du couvert sans cases",
+    "label": "Seuil du couvert par la silhouette",
     "ref": "LDB 14 l.72-86",
-    "maison": "Le livre dit derrière quoi l’on est à couvert (LDB 14 l.72-86) sans dire quelle part du corps doit être cachée. Sur une carte sans cases, le regard vise neuf points de la silhouette ; par défaut, la cible est à couvert quand au moins 5 d’entre eux sont cachés, la moitié du corps.",
+    "maison": "Le livre dit derrière quoi l’on est à couvert (LDB 14 l.72-86) sans dire quelle part du corps doit être cachée. Le regard vise neuf points de la silhouette ; par défaut, la cible est à couvert quand au moins 5 d’entre eux sont cachés, la moitié du corps. Sur une carte à cases, il vise trois hauteurs, qui comptent chacune pour trois points : par défaut, deux hauteurs cachées mettent à couvert.",
     "group": "Combat",
     "kind": "param",
     "default": 5,
     "min": 1,
     "max": 9,
     "step": 1,
-    "hint": "Nombre de points de la silhouette (sur 9) à cacher pour qu’une cible soit à couvert, sur une carte sans cases."
+    "hint": "Nombre de points de la silhouette (sur 9) à cacher pour qu’une cible soit à couvert ; sur une carte à cases, chacune des trois hauteurs visées en vaut trois."
   },
   {
     "id": "encercle-seuil",
@@ -2251,6 +2251,17 @@
     "kind": "flag",
     "default": true,
     "hint": "Au recalcul hebdomadaire du Moral, le facteur « La maladie fait rage au sein de l'équipage » (–2d10) compte quand au moins un Personnage vivant porte une maladie contagieuse déclarée (toux et éternuements), incubation exclue. Désactiver : ce facteur ne compte jamais de lui-même."
+  },
+  {
+    "id": "mer-moral-heros-officiers",
+    "type": "reglesOptionnelles",
+    "label": "Les Personnages comptent parmi les officiers du bord",
+    "ref": "MDG 14 l.143",
+    "maison": "MDG 14 l.143 laisse la question ouverte (« Les Personnages Joueurs peuvent être considérés comme des officiers en ce qui concerne le Moral s'ils ont tendance à soutenir le capitaine haut et fort et physiquement ») : défaut maison = chaque Personnage vivant du groupe en est un, le navire étant le leur.",
+    "group": "Voyage",
+    "kind": "flag",
+    "default": true,
+    "hint": "Au recalcul hebdomadaire du Moral, chaque Personnage vivant du groupe compte comme un officier, à côté des officiers embauchés : un pour 10 membres d'équipage au moins donne +1d10, moins d'un pour 30 donne –2d10, moins d'un pour 50 donne –3d10. Désactiver : seuls comptent les officiers embauchés."
   },
   {
     "id": "mer-moral-deplaisir-de-manann-au-tribut",
