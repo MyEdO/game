@@ -149,8 +149,8 @@ export function noterLeCout(get: Get, set: Set, ref: RefDeLieu, brass: number): 
 
 /** Pourquoi la sorte `sorte` ne se bâtit pas au lieu du groupe : elle n'a pas de niveau 1 (`niveaux`), le groupe ne se tient
  *  en aucun lieu de la carte de l'état, ou le prérequis de ce niveau y est faux, jugé pour une Entreprise sur ses seuls
- *  `fondateurs` ; `null` : elle se bâtit. Son coût se juge à part (`prixDeLaComposition`). PUR. Lustria 88 l.39-41 ; ADE3 17
- *  l.49 */
+ *  `fondateurs` ; `null` : elle se bâtit. Son coût se juge à part (`prixDeLaComposition`). PUR. Lustria 88 l.39-41 ;
+ *  ADE3 17 l.49 */
 export function refusDeBatir(s: Jeu & Partial<CatalogueDeLaPartie>, sorte: string, fondateurs?: readonly string[]): RaisonDuRefus | null {
   const premier = niveauQuiSuit({}, entreeDe('lieuxServices', sorte, catalogueDu(s))?.niveaux);
   if (!premier) return { motif: 'sansNiveau', sorte: { id: sorte } };

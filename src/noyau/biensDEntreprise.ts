@@ -1,8 +1,8 @@
 /**
  * LES BIENS D'UNE ENTREPRISE (MyEdO/game#5481, `docs/plans/2026-12-24-regles-des-entreprises.md`) : les bêtes, véhicules et
  * objets que ses aménagements livrent, que ses Événements volent, abîment ou améliorent, et qui partent avec elle. Une
- * pièce est une Possession ou un objet de sac marqué de son établissement (`BienDEntreprise`). ADE3 06 l.40-42 ; ADE3 09
- * l.19, l.27, l.91, l.131
+ * pièce est une Possession ou un objet de sac marqué de son établissement (`BienDEntreprise`). ADE3 06 l.40-42 ;
+ * ADE3 09 l.19, l.27, l.91, l.131
  */
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -175,8 +175,8 @@ function tirer<T>(parmi: readonly T[], role: string, des: ReadonlyMap<string, nu
   return jet === undefined ? { demande: { cle, spec: { n: 1, sides: parmi.length }, libelle: t('op.bienDeLEntreprise.de') } } : { tire: parmi[jet - 1] };
 }
 
-/** Le bien le plus cher parmi les objets et les bêtes de l'établissement `ref`, volé ; aucun sous garde (`sousGarde`). ADE3 09
- *  l.19 ; ADE3 10 l.25 ; ADE3 16 l.25 ; MyEdO/game#5481 (maison) */
+/** Le bien le plus cher parmi les objets et les bêtes de l'établissement `ref`, volé ; aucun sous garde (`sousGarde`).
+ *  ADE3 09 l.19 ; ADE3 10 l.25 ; ADE3 16 l.25 ; MyEdO/game#5481 (maison) */
 function voler(get: Get, set: Set, ref: RefDeLieu, source: SourceDuFait): EntreeDuJournal[] {
   if (apportsEffectifs(get(), ref).some(({ apporte }) => apporte.sousGarde)) return [];
   const cat = catalogueDu(get());

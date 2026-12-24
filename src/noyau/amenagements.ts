@@ -1,8 +1,8 @@
 /**
  * LES AMÉNAGEMENTS D'UNE ENTREPRISE (MyEdO/game#5481, `docs/plans/2026-12-24-regles-des-entreprises.md`) : ce que ses
  * investisseurs choisissent à chaque niveau (`NiveauDEtablissement.amenagements`), posé en marque sur l'établissement avec le
- * choix qui l'a ouvert, les pièces qu'il livre et les gens qu'il emploie ; et ce que consacre un lieu de culte. ADE3 06
- * l.42 ; ADE3 10 à 19
+ * choix qui l'a ouvert, les pièces qu'il livre et les gens qu'il emploie ; et ce que consacre un lieu de culte.
+ * ADE3 06 l.42 ; ADE3 10 à 19
  */
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { rangeesNommees } from '../data/schemas/catalogue/effectTables';
@@ -99,8 +99,8 @@ function choixSuivant(get: Get, ref: RefDeLieu, marque?: string): ChoixAFaire | 
 }
 
 /** Retire de l'établissement `ref` ce que ses niveaux n'offrent plus : ses aménagements, sa consécration et ses pièces, celles
- *  d'un niveau que la dette suspend à livrer de nouveau quand elle est soldée ; rend les entrées du journal qui le disent. ADE3
- *  09 l.11, l.79 */
+ *  d'un niveau que la dette suspend à livrer de nouveau quand elle est soldée ; rend les entrées du journal qui le disent.
+ *  ADE3 09 l.11, l.79 */
 function retirerLesPerdus(get: Get, set: Set, ref: RefDeLieu): EntreeDuJournal[] {
   const cat = catalogueDu(get());
   const avant = etablissementDe(get().worldMap, ref);
@@ -156,8 +156,8 @@ function faireLeChoix(get: Get, set: Set, ref: RefDeLieu, c: ChoixAFaire, cle: s
 }
 
 /** Livre les pièces dues des aménagements de l'établissement `ref` : celles de l'Entreprise au héros `heroId`, et les siennes à
- *  chacun de ses investisseurs du groupe qui ne les a pas (`servis`) ; rend les entrées du journal qui les disent. ADE3 10
- *  l.19-23 */
+ *  chacun de ses investisseurs du groupe qui ne les a pas (`servis`) ; rend les entrées du journal qui les disent.
+ *  ADE3 10 l.19-23 */
 function livrerLesDus(get: Get, set: Set, ref: RefDeLieu, heroId: string): EntreeDuJournal[] {
   const cat = catalogueDu(get());
   const service = etablissementDe(get().worldMap, ref);

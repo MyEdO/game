@@ -359,8 +359,8 @@ function dansLeTerritoire(s: EtatDesAvantages, ref: RefDeLieu, etendue: EtendueD
 }
 
 /** Les avantages en vigueur du héros `h` (`Avantage`), chacun avec l'établissement qui le donne : ceux du niveau effectif de
- *  son Entreprise et de ses aménagements, et ceux qu'une autre donne à tous ceux de son enceinte. PUR. ADE3 10 l.21 ; ADE3 13
- *  l.19 ; ADE3 14 l.19-21 ; ADE3 16 l.19 ; ADE3 17 l.19 ; ADE3 19 l.19 */
+ *  son Entreprise et de ses aménagements, et ceux qu'une autre donne à tous ceux de son enceinte. PUR. ADE3 10 l.21 ;
+ *  ADE3 13 l.19 ; ADE3 14 l.19-21 ; ADE3 16 l.19 ; ADE3 17 l.19 ; ADE3 19 l.19 */
 function avantagesDe(s: EtatDesAvantages, h: Combatant): { avantage: Avantage; service: PlaceService }[] {
   const cat = catalogueDu(s);
   return etablissementsDEntreprise(s).flatMap((ref) => {
