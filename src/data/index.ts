@@ -473,6 +473,8 @@ const STAKE_ENTRY_POOLS = {
   imparfaiteRows: (id) => catalogueDuProcessus()['miscast.json'].some((table) => table.entries.some((r) => r.id === id)),
   // Le profil de voyage qui porte le Test au départ (`orientation`) : le foyer de son enjeu. EDOC 08 l.27
   profilsDeVoyage: (id) => profilsDeVoyage.some((p) => p.id === id),
+  // Le temps d'Étape qui porte l'épreuve de traversée (`epreuve`) : le foyer de son enjeu. EDOC 08 l.86 ; LSS 35 l.65
+  weatherConditions: (id) => entreeDe('weatherConditions', id, catalogueDuProcessus()) !== undefined,
   // La règle optionnelle qui inflige l'effet (source `regleOptionnelle`) : sa fiche porte la règle.
   reglesOptionnelles: (id) => OPTIONAL_RULES.some((r) => r.id === id),
   // La sorte d'établissement dont l'offre porte le Test : le foyer de son enjeu. MyEdO/game#7472
@@ -517,8 +519,8 @@ function stakeEntry(key: StakeKey): { text?: string; rule?: { category: string; 
   const lu = texteDeLEnjeu(key, catalogueDuProcessus());
   if (!lu) return undefined;
   const text = lu.texte !== undefined ? { text: lu.texte } : {};
-  // MÉTÉO : la condition ne nomme aucun foyer.
-  if (key.dataset === 'meteo') return text;
+  // MÉTÉO : la condition `key.kind` est le foyer de la règle.
+  if (key.dataset === 'meteo') return { ...text, rule: { category: 'weatherConditions', id: key.kind } };
   // RÉCUPÉRATION d'un État : l'État `key.kind` est le foyer de la règle.
   if (key.dataset === 'etat') return { ...text, rule: { category: 'etats', id: key.kind } };
   if (key.dataset === 'activite') {

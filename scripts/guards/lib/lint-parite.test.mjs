@@ -10,6 +10,8 @@ import { configPourFichier, directivesLint, lintFixtures, selectionnerMessages }
 import { lancerLint } from './lintStage.mjs'
 
 const RACINE = fileURLToPath(new URL('../../../', import.meta.url))
+const PAGES_EXEMPTEES = config.overrides.filter(({ files, rules }) => files.includes('hotes/pions/**') && 'murs/dom-projet' in rules)
+  .flatMap(({ excludeFiles }) => excludeFiles.filter((motif) => !motif.includes('*')))
 const COEUR = {
   'constructor-super': 'class C extends B {constructor(){console.log(1);}} console.log(C);',
   'for-direction': 'for(let i=0;i<10;i--){ console.log(i); }',
@@ -176,7 +178,7 @@ test('les murs mordent dans leur portée et passent leurs témoins neutres ou ex
     ['hotes/pions/parite-dom.ts','el.innerHTML = html;','murs/dom-projet',1],
     ['hotes/pions/parite-dom-voisins.ts','el.outerHTML = html; el.insertAdjacentHTML("beforeend", html); el.textContent = t;','murs/dom-projet',2],
     ['hotes/pions/parite-dom.test.ts','el.innerHTML = html;','murs/dom-projet',0],
-    ['hotes/pions/pageDeGestion.ts','el.innerHTML = html;','murs/dom-projet',0],
+    ...PAGES_EXEMPTEES.map((page) => [page,'el.innerHTML = html;','murs/dom-projet',0]),
     ['hotes/kit/parite-dom.ts','el.innerHTML = html;','murs/dom-projet',0],
     ['src/ui/parite-marques.ts','export const a=x as PlayerText;','murs/marques',1],
     ['src/ui/parite-neutre.ts','export const a=x as Combatant;','murs/marques',0],

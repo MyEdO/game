@@ -96,12 +96,12 @@ describe('la fiche de héros du brouillon', () => {
   });
 
   it.each([
-    ['le sceau', () => withOption(brouillon(), SCEAU, SCEAU, cat)],
-    ['le sceau sans Destin', () => withOption(brouillon(PEUPLE_SANS_POINT), SCEAU, SCEAU, cat)],
+    ['le sceau', () => withOption(brouillon(), SCEAU, RECENT, cat)],
+    ['le sceau sans Destin', () => withOption(brouillon(PEUPLE_SANS_POINT), SCEAU, RECENT, cat)],
     ['le don et sa mutation', () => auDon(AUTRE_DON)],
     ['les âges cumulés', () => avecLesVecues(age(MOYEN))],
     ['l’âge au plafond', () => avecLesVecues(age(VIEUX))],
-    ['le sceau et le don', () => auDon(AUTRE_DON, withOption(brouillon(), SCEAU, SCEAU, cat))],
+    ['le sceau et le don', () => auDon(AUTRE_DON, withOption(brouillon(), SCEAU, RECENT, cat))],
   ])('rend le héros que le brouillon bâtit : %s', (_nom, d) => {
     expect(mecanique(heroDeFiche({ ...fiche(d()), id: 'h', label: 'h' }, fabriqueLocale('h'), cat))).toEqual(mecanique(heros(d())));
   });
@@ -113,7 +113,7 @@ describe('la fiche de héros du brouillon', () => {
     expect(faute(base.options!)).toBeUndefined();
     expect(faute(base.options!, fermees)).toEqual(refusee);
     expect([{ rangee: 'absente', mutation: FOLIE }, { rangee: DON }, { rangee: DON, mutation: 'absente' }].map((r) => faute([{ id: DON, ...r }]))).toEqual([refusee, refusee, refusee]);
-    expect(faute([{ id: SCEAU, rangee: SCEAU, mutation: FOLIE }])).toEqual({ ...refusee, option: SCEAU });
+    expect(faute([{ id: SCEAU, rangee: RECENT, mutation: FOLIE }])).toEqual({ ...refusee, option: SCEAU });
   });
 });
 
@@ -163,10 +163,10 @@ describe('les âges qui se cumulent (HEPG 20 l.9-26)', () => {
 });
 
 describe('le sceau à la création (DPG 19 l.95-105)', () => {
-  const au = (fate: number) => ({ ...withOption(brouillon(), SCEAU, SCEAU, cat), fateSplit: { fate, resilience: 2 - fate } });
+  const au = (fate: number) => ({ ...withOption(brouillon(), SCEAU, RECENT, cat), fateSplit: { fate, resilience: 2 - fate } });
 
   it('l’âge part de 120 ans et se saisit au-delà, jamais en deçà', () => {
-    const d = withOption(brouillon(), SCEAU, SCEAU, cat);
+    const d = withOption(brouillon(), SCEAU, RECENT, cat);
     expect([d.age, ...[119, 120, 121].map((n) => withAge(d, n, cat).age)]).toEqual([120, 120, 120, 121]);
     expect(desDuPhysique(physiqueATirer(d, cat), cat).map((x) => x.trait)).not.toContain('age');
   });

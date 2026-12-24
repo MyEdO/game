@@ -22,7 +22,6 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { depense, remplacerLesEntrees, reserve, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import { composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { desDuTest } from '../engine/dice.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { emptyScene } from './monde/scene';
 import type { BattleState } from './etat';
@@ -183,13 +182,13 @@ describe('le retrait payé d’un État porté (LDB 17 l.61 ; CRB 025 l.11 ; CRB
 
   it.each(COEURS)('au cœur %s, la fenêtre `none` refuse au 4e seul, et le 5e rend l’État en fin de Round', (coeur) => {
     const { c, cat } = porteur(coeur, 'none');
-    expect({ refus: !!raisonRefusDetermination(c, 'extenue', cat), fenetre: fenetreDetermination(c, 'extenue', 0, desDuTest, cat) })
+    expect({ refus: !!raisonRefusDetermination(c, 'extenue', cat), fenetre: fenetreDetermination(c, 'extenue', 0, cat) })
       .toEqual(coeur === '5e' ? { refus: false, fenetre: { scale: 'rounds', left: 1 } } : { refus: true, fenetre: undefined });
   });
 
   it.each(COEURS)('au cœur %s, la fenêtre authorée en minutes ne vaut qu’au 4e', (coeur) => {
     const { c, cat } = porteur(coeur, { scale: 'clock', minutes: 5 });
-    expect(fenetreDetermination(c, 'extenue', 100, desDuTest, cat))
+    expect(fenetreDetermination(c, 'extenue', 100, cat))
       .toEqual(coeur === '5e' ? { scale: 'rounds', left: 1 } : { scale: 'clock', until: 105 });
   });
 });

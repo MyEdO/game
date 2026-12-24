@@ -798,11 +798,6 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
     // dès la création. `source` ne l'est pas au def : c'est déjà l'enveloppe qui refuse une entrée sans
     // `source` NI `maison`.
     'ship-stations.json · desc',
-    // #1690 — `terrains` naît adopté : le document est SANS LIVRE (aucun folio n'imprime de catalogue
-    // de sols), mais chacune de ses entrées porte quatre champs de RÈGLE (`walkable`, `priority`,
-    // `opaque`, `built`) que l'exemption de document ne couvre pas — `maison` est donc exigée à
-    // l'entrée, même patron que les 41 règles de `props.json` (#1680).
-    'terrains.json · maison',
     // #1715 — les 7 types de bâtiment naissent en donnée : aucun folio n'imprime de catalogue de
     // bâtiments, chaque entrée dit ce qu'elle arbitre (empreinte, couverture, ornement).
     'buildings.json · maison',

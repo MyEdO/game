@@ -39,7 +39,6 @@ import { fateSaveOrDie } from '../engine/fortune';
 import { severiteDExposition } from '../engine/travelStages';
 import { isIndoor } from './monde/scene';
 import { meteoDuLieu } from './meteoDuLieu';
-import { battleRng } from './battleRng';
 import { engagerLesRecueillis, porteursABord, tickCampaignVesselWeek } from './shipCrew';
 import { jugerLesTrainsDeVie } from './trainDeVie';
 import { reglerLesGages } from './gages';
@@ -56,6 +55,7 @@ import { avancerLesMaladies, tempsALEntretien, infectionsActives, aggravationDeL
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { aubeApresNuits, dawnMinute, dayIndex, MINUTES_PER_DAY, semainesCompletes, toDate } from '../engine/clock';
 import { faitsDuRecalcul } from '../engine/faitsDeJauge';
+import { desDuRecalcul, type DeDuRecalcul } from './jaugesALaPorte';
 import { jaugesTenues, reglerLesJauges, type Jauge } from '../engine/jauges';
 import {
   dailyFoodUpkeep,
@@ -69,6 +69,7 @@ import {
   rationsDuSac,
   testDeFaimHorsDesJours,
   vivresAssuresParmi,
+  eauAssureeParmi,
   vivresDuGroupe,
   type GardeManger,
 } from '../engine/provisions';
@@ -105,7 +106,7 @@ import type { CycleDeFiche } from '../engine/disease';
 import { incubationPendantLeVoyage } from './expositionAMaladie';
 import { t } from '../i18n';
 import { tickTraumaRecovery } from '../engine/trauma';
-import { appliquerLesOps } from '../engine/ops';
+import { applyOps } from '../engine/ops';
 import { traitCapability } from '../engine/traits/dispatch';
 import { fireWakeTriggers } from './clockHooks';
 import { fichesGardees, veilleursDeLaScene } from './monde/sceneNpc';
@@ -147,8 +148,8 @@ import { compteOuvert, compterLaDepense, coutDUnJour, trainDeVieCompte } from '.
 import { garanti } from '../lib/garanti';
 import type { EntreeDuJournal } from '../engine/journal';
 import { nomDe } from '../engine/nom';
-import { aDessouler } from '../engine/drunkenness';
-import { nourrirLesObjets } from '../engine/magieDesObjets';
+import { aDessouler, modificateursDuDessoulage } from '../engine/drunkenness';
+import { matinDe, nourrirLesObjets } from '../engine/magieDesObjets';
 
 /** Un membre de la réserve soumis à l'entretien et ce que lui sert chacun de ses logements ; `membre` se relit après une
  *  note impayée (`sejourClos`). */
@@ -324,13 +325,16 @@ export function purgeSurAvanceDHorloge(get: Get, set: Set, minutes: number): voi
   );
 }
 
-/** Au changement de jour, le premier État ou la première Blessure Critique du jour s'évite de nouveau (`eviterLePremier`).
- *  ADE II 04 l.485, l.503 */
+/** Au changement de jour, puis à l'aube, ce qui s'évite une fois par période s'évite de nouveau (`eviterLePremier`).
+ *  ADE II 04 l.485, l.503 ; RM 48 l.153 */
 function rouvrirLesPremiersDuJour(get: Get, set: Set, minutes: number): void {
-  const { gameTime: now } = get();
-  const porteurs = herosPlaces(get()).filter((h) => h.premiersDuJour);
-  if (dayIndex(now) === dayIndex(now - minutes) || !porteurs.length) return;
-  for (const h of porteurs) delete h.premiersDuJour;
+  const { gameTime: now, catalogue: cat } = get();
+  const periodes = [['premiersDuJour', dayIndex], ['premiersDeLAube', (minute: number) => matinDe(minute, cat)]] as const;
+  const heros = herosPlaces(get());
+  const echus = periodes.flatMap(([champ, periodeDe]) => (heros.some((h) => h[champ]) && periodeDe(now) !== periodeDe(now - minutes) ? [champ] : []));
+  const porteurs = heros.filter((h) => echus.some((champ) => h[champ]));
+  if (!porteurs.length) return;
+  for (const h of porteurs) for (const champ of echus) delete h[champ];
   set(touchActors(get()));
 }
 
@@ -478,6 +482,7 @@ export function nourrisDuJour(s: Jeu & CatalogueDeLaPartie, compagnie: IdDeCompa
 export function testDEntretien(h: Combatant, d: number, spec: Parameters<UpkeepDeferTest>[0], cat: Catalogue): DeferredUpkeepTest {
   const commun = { heroId: h.id, label: spec.label, day: d, meta: spec.meta };
   if (spec.kind === 'temps-de-maladie') return { ...commun, kind: spec.kind, de: spec.de };
+  if (spec.kind === 'echeance-de-jauge') return { ...commun, kind: spec.kind, de: spec.de };
   if (spec.kind === 'epreuve-de-maladie') return { ...commun, kind: spec.kind, tirage: spec.tirage };
   // MSRC 16 l.140 ; LDB 20 l.176
   if (spec.tirage) return { ...commun, kind: spec.kind, tirage: spec.tirage };
@@ -594,7 +599,8 @@ function journeeDuHeros(
   // LDB 09 l.485
   if (aDessouler(h)) {
     const alcool = { skill: { id: 'resistance-a-l-alcool' }, characteristic: 'endurance' } as const;
-    defer({ kind: 'dessoulage', label: t('upkeep.sobering'), base: testValue(h, alcool, undefined, cat), test: alcool, difficulty: 'intermediaire' });
+    const mods = modificateursDuDessoulage(h, cat);
+    defer({ kind: 'dessoulage', label: t('upkeep.sobering'), base: testValue(h, alcool, undefined, cat), test: alcool, difficulty: 'intermediaire', ...(mods.length ? { mods } : {}) });
   }
   lignes.push(...journeeDuCorps(h, d, defer, service.soigne, service.peutDeclarer, cat));
   return [...r.vivres.map((entree) => ({ entree, actorId: h.id, repas: true as const })), ...lignesDEntretien(lignes, h.id)];
@@ -611,17 +617,18 @@ function journeeDuCorps(
     ...(regle('maladie-mode', cat) !== 'off' ? dailyDiseaseUpkeep(c, tempsALEntretien(defer, cat), defer, soin, peutDeclarer, cat) : []),
     ...tickTraumaRecovery(c, 1, defer, cat),
   ];
-  return [...lignes, ...reglerLesJaugesDe(c, d * MINUTES_PER_DAY, cat)];
+  return [...lignes, ...reglerLesJaugesDe(c, d * MINUTES_PER_DAY, defer, cat)];
 }
 
-/** Recalcule les jauges posées que tient `c` à leurs échéances franchies jusqu'à `now`, ou, à la borne `borne`, une fois à
- *  `now` celles qui s'y revoient (`revueA`) ; rend leurs faits. HEPG 16 l.15 */
-export function reglerLesJaugesDe(c: Combatant, now: number, cat: Catalogue, borne?: Jauge['revueA']): EntreeDuJournal[] {
+/** Ouvre le recalcul des jauges posées que tient `c` à leurs échéances franchies jusqu'à `now`, ou, à la borne `borne`, une
+ *  fois à `now` celles qui s'y revoient (`revueA`), leurs dés à `defer` ; rend leurs faits. HEPG 16 l.15 */
+export function reglerLesJaugesDe(c: Combatant, now: number, defer: (de: DeDuRecalcul) => void, cat: Catalogue, borne?: Jauge['revueA']): EntreeDuJournal[] {
   if (!c.jauges) return [];
   const tenues = jaugesTenues(c, cat).filter((j) => !borne || j.revueA === borne);
-  const { portees, recalculs } = reglerLesJauges(tenues, c.jauges, now, battleRng(), cat, borne && (() => [now]));
+  const { portees, recalculs } = reglerLesJauges(tenues, c.jauges, now, cat, borne && (() => [now]));
   c.jauges = portees;
-  return recalculs.flatMap((r) => faitsDuRecalcul(c, r.jauge, r.avant, r));
+  recalculs.flatMap(desDuRecalcul).forEach(defer);
+  return recalculs.flatMap((r) => faitsDuRecalcul(c, r));
 }
 
 /** Traite les journées écoulées depuis le dernier entretien (rations/faim, maladies, convalescence)
@@ -723,13 +730,12 @@ export function runDailyUpkeep(
   const aBord = get().travelPlan?.sea != null;
   const waterLitres = aBord ? get().vessel?.waterLitres : undefined;
   const eauDuPays = regle('penurie-d-eau', cat) !== true;
-  // Lustria 88 l.68
+  // Lustria 88 l.68 ; LSS 36 l.15
   const assures = vivresAssuresParmi(party);
-  const hasWater = assures || (waterLitres != null ? waterLitres > 0 : eauDuPays);
+  const hasWater = assures || eauAssureeParmi(party) || (waterLitres != null ? waterLitres > 0 : eauDuPays);
   const provisions = aBord ? get().vessel?.provisions : undefined;
   const cale = provisions && { lots: provisions };
   const incubation = incubationPendantLeVoyage(get);
-  const rng = battleRng();
   const contagion = contracte(get, set, opts.onContagion);
   // LDB 66 l.12-16 ; MyEdO/game#5906
   const notes: Carnet = new Map();
@@ -911,7 +917,7 @@ export function runDailyUpkeep(
         recuperer(h, d, defer, undefined);
         lines.push(...lignesDuJour);
       }
-      if (!quotidien && d === etat.lastNightDay) lines.push(...fireWakeTriggers(get, { rng }, party));
+      if (!quotidien && d === etat.lastNightDay) lines.push(...fireWakeTriggers(get, party));
     }
     if (minuteDAube === null || d <= derniereAube || d > jourDeLaDerniereAube) continue;
     const aube = d * MINUTES_PER_DAY + minuteDAube;
@@ -941,7 +947,7 @@ export function runDailyUpkeep(
         derniereNuitDuGroupe = d;
       }
     }
-    lines.push(...fireWakeTriggers(get, { rng }, dormeurs));
+    lines.push(...fireWakeTriggers(get, dormeurs));
     // LDB 09 l.554 ; plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.17
     for (const compagnie of compagniesQuiCampent) {
       const campeurs = servicesDeLaReserve.flatMap(({ membre }) =>
@@ -957,7 +963,7 @@ export function runDailyUpkeep(
       for (const membre of party) {
         const h = quotidien ? inBattleId(bataille, membre.id) ?? membre : membre;
         if (h.dead) continue;
-        const applique = appliquerLesOps(h, [{ op: 'condition', id: { id: 'extenue' }, value: missed }], {
+        const applique = applyOps(h, [{ op: 'condition', id: { id: 'extenue' }, value: missed }], {
           idNeuf: get().forgerUnId, auteurId: null, catalogue: cat, source: { kind: 'regleOptionnelle', id: privation },
         });
         lines.push(...lignesDEntretien(applique, h.id));
@@ -987,7 +993,7 @@ export function runDailyUpkeep(
     if (fiche.dead) continue;
     for (let d = last + 1; d <= today; d++) {
       const defer: UpkeepDeferTest = (spec) => {
-        if (!horsBataille && !quotidien && spec.kind !== 'temps-de-maladie') return;
+        if (!horsBataille && !quotidien && spec.kind !== 'temps-de-maladie' && spec.kind !== 'echeance-de-jauge') return;
         differe(get, set, porteurDe(fiche), d, opts.onDeferTest, cat)(spec);
       };
       if (horsBataille || quotidien) entretienDesPlaies(fiche, d, defer);
@@ -1043,7 +1049,7 @@ export function runDailyUpkeep(
     for (const [id, part] of Object.entries(nuitPayee ?? {})) dater(id, today, toBrass(part));
     garderSousLeursScenes(get, set, gardees);
     if (reposDesGardes.length) get().ecrireAuJournal(reposDesGardes);
-    lines.push(...lignesDEntretien(tickCampaignVesselWeek(get, set, today, battleRng())));
+    lines.push(...lignesDEntretien(tickCampaignVesselWeek(get, set, today, (de) => opts.onDeferTest({ ...de, heroId: WORLD_STEP_OWNER, day: today }))));
     lines.push(...lignesDEntretien(reglerLesGages(get, set, today)));
     noterLesExploitations(get, set, last, today);
     payerLeTravail(get, set);

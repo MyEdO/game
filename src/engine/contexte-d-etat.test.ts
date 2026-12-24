@@ -6,7 +6,6 @@ import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { combatTestPenalty } from './conditions';
-import { RNG_FERME } from './dice';
 import { avecLeContexteDEtat } from './flowCore';
 import { idsDeTest } from './idsDeTest.testkit';
 import { applyOps } from './ops';
@@ -42,7 +41,7 @@ describe('le contexte `etat` (DPG 19 l.103)', () => {
 
   it('le +10 pèse sous ce contexte, et sous celui d’un poison à éliminer, rien ailleurs', () => {
     const c = combattantDeTest({ id: 'h', kind: 'heros' });
-    applyOps(c, [{ op: 'grantTrait', trait: { id: 'garde-d-etat' } }], { auteurId: null, rng: RNG_FERME, idNeuf: idsDeTest, catalogue: cat });
+    applyOps(c, [{ op: 'grantTrait', trait: { id: 'garde-d-etat' } }], { auteurId: null, idNeuf: idsDeTest, catalogue: cat });
     expect([{ contexte: 'etat' as const }, {}, { contexte: 'poison' as const }].map((q) => combatTestPenalty(c, { skill: 'resistance', ...q }, cat))).toEqual([10, 0, 10]);
   });
 });

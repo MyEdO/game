@@ -8,6 +8,7 @@ import type { TirageDuGenerateur } from '../data/schemas/grammaire/generateur';
 import type { Geole, Gravite } from '../data/schemas/grammaire/justice';
 import type { GameOp } from '../engine/ops';
 import type { PlayerText } from '../i18n/playerText';
+import type { Abattu } from '../engine/abattus';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { CauseDuDeces, Combatant, ItemInstance } from '../engine/types';
 import type { IssueDuGroupe } from '../engine/combat';
@@ -77,7 +78,7 @@ import type {
 } from './pendings';
 import type { MedicState } from './acteDeSoin';
 import type { PendingRest } from './restFlow';
-import type { PendingCouncil, PosteDuBord } from './shipCrew';
+import type { PendingCouncil } from './shipCrew';
 import type { Scene, VictoryCondition } from './monde/scene';
 import type { DialogueTurn } from './monde/dialogueHistory';
 import type { Pt } from './monde/path';
@@ -89,8 +90,8 @@ import type { ChapitreDepuis, ChapterRecap } from './chapitreRecap';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { EtatDeContagion } from './expositionAMaladie';
 import type { EtatDuSite } from './sites';
-import type { EffectifDuLieu } from '../data/schemas/grammaire/effectif';
-import type { HommeDuLieu } from '../engine/effectifs';
+import type { ChefsDuLieu, EffectifDuLieu } from '../data/schemas/grammaire/effectif';
+import type { HommeDuLieu, PosteDuLieu } from '../engine/effectifs';
 
 /** Source unique des écrans valides — `Ecran` en dérive (`typeof SCREENS[number]`) : un id absent
  *  ici échoue à la garde DEV `__wfrp.screen` (state/devtools.ts) au lieu de router silencieusement
@@ -166,6 +167,12 @@ export function pointeurDeplace(battle: BattleState, id: string, turn: number): 
  *  `membre` de l'équipage tiré à son `poste` (`MembreDuBord`). MDG 15 l.161-164, l.176-178 */
 export type SerieSubie = { assaillant: Combatant; cibleId: string; restantes: number; apresSuite?: Suite }
   & ({ avant: Combatant; membre?: never } | { membre: MembreDuBord; avant?: never });
+
+/** Le poste d'un inscrit : son rôle, le registre qui l'y compte, et le terme de son service sans solde (`jusqua`).
+ *  MDG 14 l.293-302 ; MDG 15 l.204 */
+export interface PosteDInscrit extends Omit<import('../engine/crewMorale').CrewHireATerme, 'count'> { registre: RegistreDuBord }
+/** Ce qu'est un membre du bord sans fiche : un inscrit à son poste, ou un homme de la troupe du groupe. MyEdO/game#7672 */
+export type PosteDuBord = PosteDInscrit | { homme: import('../engine/effectifs').HommeDuLieu };
 
 /** Un membre de l'équipage que la série d'attaques subies héberge : son combattant, au profil de son rôle, et son poste. */
 export interface MembreDuBord { combattant: Combatant; poste: PosteDuBord }
@@ -582,6 +589,14 @@ export interface Logement {
 /** Le logement quitté à `jusqua`, gardé jusqu'au règlement de ses bornes d'entretien. MyEdO/game#5302 */
 export type SejourDeLaReserve = Logement & { jusqua: number };
 
+/** Le chef d'un poste d'un lieu : son profil et son nom (`chefDePosteSchema`) ; `heros`, le héros qui a pris sa place ;
+ *  `vacantDepuis`, la minute depuis laquelle nul ne tient le poste. MyEdO/game#7672 */
+export type ChefDePoste = Readonly<NonNullable<ChefsDuLieu['garnison']>> & { readonly heros?: { readonly id: string }; readonly vacantDepuis?: number };
+
+/** Les postes d'un lieu tels que la partie les a changés : leurs chefs (absent à un poste : celui de la carte), et les hommes morts
+ *  au service du lieu, encore à remplacer (`remplacerLesMorts`). MyEdO/game#7672 */
+export interface EtatDesPostes { readonly chefs?: Readonly<Partial<Record<PosteDuLieu, ChefDePoste>>>; readonly manquants?: EffectifDuLieu }
+
 /** Un membre de la réserve : le héros, et son logement (`null` : sans logement, il est à la position de sa compagnie, et
  *  le temps lui joue l'entretien de son sac, et sa nuit si sa compagnie se tient au monde, `compagnieAuMonde`).
  *  MyEdO/game#5302 ; MyEdO/game#5474 ; MyEdO/game#5585 */
@@ -592,6 +607,9 @@ export interface MembreDeLaReserve {
   /** Absent : il ne vient pas de l'effectif d'un lieu. Son poste et son profil dans l'effectif du lieu où sa compagnie l'a pris
    *  (`noyau/garde.ts`), qu'il y retrouve quand elle se dissout. MyEdO/game#7672 */
   readonly homme?: HommeDuLieu;
+  /** Absent : il n'est chef d'aucun poste. Le poste dont il est le chef (`chefDuPoste`), dans la garde d'un lieu mise sur
+   *  pied (`mettreSurPied`). MyEdO/game#7672 */
+  readonly chef?: PosteDuLieu;
 }
 
 /** Une compagnie : son nom, sa réserve, ses membres hors du groupe engagé, le lieu de la carte où elle se tient
@@ -640,6 +658,10 @@ export interface Compagnie {
   /** Absent : une bande. Les hommes d'un lieu, mis sur pied le temps d'une rencontre (`mettreSurPied`), que son issue lui rend
    *  (`rendreLaGarde`). MyEdO/game#7672 */
   readonly garde?: true;
+  /** Absent : la solde des hommes en nombre est payée entière. `demie` : la compagnie n'en paie que la moitié
+   *  (`fixerLaSolde`) ; `impayee` : les jours qu'elle ne leur a pas payés, et le dernier jour où leur commandant les retient
+   *  (`solderLesTroupes`, `noyau/soldeDesTroupes.ts`). ADE II 08 l.55-56 ; MyEdO/game#7672 */
+  readonly solde?: { readonly demie?: true; readonly impayee?: { readonly jours: number; readonly tenueJusquA?: number } };
   /** Absent : aucun drapeau, et toujours sur la compagnie du groupe, dont les drapeaux sont ceux de la partie
    *  (`EtatDeJeu.flags`). Posés par l'Effet `setFlag` d'un porteur de la compagnie, lus par `conditionCtxDe`.
    *  MyEdO/game#7012 */
@@ -803,6 +825,18 @@ export interface EtatDeJeu {
    *  retire (`terminerLaSeance`), et la minute de cette fin (`fin` ; absente : prise depuis). DPG 22 l.33-45 ;
    *  MyEdO/game#7318 */
   ambitionsPrises: { ambition: string; porteur?: PorteurDObjectif; chance?: number; fin?: number }[];
+  /** Les places d'Ambition reçues en jeu en plus de celles de leur sorte (`places`), à prendre : les sortes
+   *  qu'elle admet, à son porteur. Op `accorderUneAmbition`. LSS 41 l.73 ; LSS 42 l.118 */
+  placesDAmbition: { sortes: string[]; porteur?: PorteurDObjectif }[];
+  /** Les ids des adversaires que le camp du groupe a abattus depuis le début de la partie (`abattusParLeGroupe`,
+   *  `consignerLesAbattus`), que lit la Condition `abattu` d'un personnage. DPG 22 l.11, l.53 */
+  abattus: string[];
+  /** Les abattus, avec leurs Groupes, de chaque combat d'une partie dérivée du tour (`partieDeLaRencontre`), que lit
+   *  la Condition `abattu` d'un Groupe à la prochaine relecture (`relireLesConditionsDEtat`), qui les vide. DPG 22 l.53 */
+  combatsRapportes: Abattu[][];
+  /** Les Ambitions soldées depuis la clôture du dernier interlude, hors de tout interlude : accomplies par un porteur, ou
+   *  perdues (`perdue`) par un porteur vivant ; que lit le dé d'une table du groupe (`tirageDuGroupe`). LSS 48 l.39 */
+  ambitionsSoldees: { ambition: string; perdue?: true }[];
   /** Les contrats ouverts au groupe à la dernière relecture (`relireLesConditionsDEtat`, `contratsOuverts`), à leur clé
    *  (lieu, établissement, offre) : un contrat qui y entre sous un tour de campagne ouvert se dit en fait du tour
    *  (`contrat-offert`), un contrat refermé en sort. MyEdO/game#7018 */
@@ -1022,7 +1056,7 @@ export interface EtatDeJeu {
   pendingFateSave: ({ heroId: string } & (
     | { source: 'hit'; avantLeCoup: Combatant; cause: Extract<CauseDuDeces, { genre: 'coup' }> }
     | { source: 'avantLesDegats'; suite: SauvegardeSuite; cause: Required<Extract<CauseDuDeces, { genre: 'coup' }>> }
-    | { source: 'immediate'; cause: Extract<CauseDuDeces, { genre: 'hemorragie' }> }
+    | { source: 'immediate'; cause: Extract<CauseDuDeces, { genre: 'hemorragie' | 'suffocation' }> }
     | { source: 'slow'; cause: Extract<CauseDuDeces, { genre: 'agonie' | 'hemorragie' | 'suffocation' }> }
   )) | null;
   /** Les fenêtres de Destin qui suivent `pendingFateSave` dans une même résolution, dans l'ordre où elles sont dues : la
@@ -1111,6 +1145,9 @@ export interface EtatDeJeu {
   /** Les lieux dont le Guet est renforcé, posés par l'op `renforcerLeGuet`, lus au tirage de sa présence dans toute la ville
    *  (`auTraitDuLieu`) ; purgés à l'ouverture de l'interlude suivant (`purgeAdventureEffects`). DSLF 084 l.18 */
   guetRenforce: Record<import('../lib/idDeLieu').IdDeLieu, true>;
+  /** Les chefs que la partie a perdus ou remplacés et les morts à remplacer des lieux de la carte, par id de lieu
+   *  (`noyau/garde.ts`, `noyau/chefsDePoste.ts`). MyEdO/game#7672 */
+  postesDesLieux: Record<import('../lib/idDeLieu').IdDeLieu, EtatDesPostes>;
   /** Le dernier jour de campagne (`dayIndex`) où le groupe a cherché la contrebande, par id de lieu
    *  (`chercherLaContrebande`). MyEdO/game#7473 */
   recherchesDuMilieu: Record<import('../lib/idDeLieu').IdDeLieu, number>;
@@ -1220,6 +1257,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     ruinesAnnoncees: {},
     blocus: {},
     guetRenforce: {},
+    postesDesLieux: {},
     recherchesDuMilieu: {},
     jungle: {},
     worldMapOpen: false,
@@ -1270,6 +1308,10 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     objectifsSoldes: [],
     etapesFranchies: [],
     ambitionsPrises: [],
+    placesDAmbition: [],
+    abattus: [],
+    combatsRapportes: [],
+    ambitionsSoldees: [],
     contratsOffertsAuGroupe: [],
     chapitreDepuis: null,
     clotureConsommee: false,

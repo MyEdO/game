@@ -170,7 +170,7 @@ describe('G4 — VOIE MONO : cascade opposée influençable et jet INLINE', () =
     for (let seed = 1; seed <= 300 && !joue; seed += 1) {
       banc.setState({ pendingCascade: null, pendingLogQueue: [] });
       seedBattleRng(seed);
-      fireTriggers(banc.getState, wielder, 'onHit', { victim: H, weapon: assommante(), location: 'tete', rng: makeRNG(1), set: banc.setState });
+      fireTriggers(banc.getState, wielder, 'onHit', { victim: H, weapon: assommante(), location: 'tete', set: banc.setState });
       const step = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'testDeclenche')!;
       const aT = step.meta!.opposed!.aT;
       expect(aT.base, 'le pré-jet de l’attaquant porte sa Force NUE').toBe(skillBaseValue(wielder, { characteristic: 'force' }));
@@ -195,7 +195,7 @@ describe('G4 — VOIE MONO : cascade opposée influençable et jet INLINE', () =
     for (let seed = 1; seed <= 40; seed += 1) {
       seedBattleRng(seed);
       banc.setState({ pendingLogQueue: [] });
-      fireTriggers(banc.getState, wielder, 'onHit', { victim: prey, weapon: assommante(), location: 'tete', rng: makeRNG(1), set: banc.setState });
+      fireTriggers(banc.getState, wielder, 'onHit', { victim: prey, weapon: assommante(), location: 'tete', set: banc.setState });
       const live = banc.getState().battle!.combatants.find((c) => c.id === prey.id)!;
       projeterLesEtats(live, live.conditions.filter((x) => x.id !== 'sonne'));
       expect(hasCondition(live, 'sonne'), 'la conséquence est bien rejouable germe après germe').toBe(false);

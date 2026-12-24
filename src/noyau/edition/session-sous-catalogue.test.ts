@@ -48,7 +48,7 @@ import {
   AUTRE_MUTATION_PHYSIQUE, catalogueAVariantes, ESPECE, ESPECE_SANS_OFFRE, MUTATION, MUTATION_DE_LA_SOUS_TABLE, MUTATION_PHYSIQUE, ORDINAIRE, PRETIRE_A_VARIANTES, TAILLE, TAILLE_DU_TALENT,
 } from '../../hote/varianteDEspece.testkit';
 import { CARRIERE_DE_LA_RECRUE, ESPECE_DE_LA_RECRUE } from '../../hote/catalogue.testkit';
-import { AGES, catalogueAOptions, DON, FOLIE, MOYEN, PEUPLE, RECENT, SCEAU, VIEUX } from '../../hote/optionDeCreation.testkit';
+import { AGES, AUTRE_FOLIE, catalogueAOptions, DON, FOLIE, MOYEN, PEUPLE, RECENT, SCEAU, VIEUX } from '../../hote/optionDeCreation.testkit';
 
 /** Le navire du seul catalogue de la suite, sur la base vivante, qui porte le terrain et les matières de la scène que
  *  juge la porte du projet. */
@@ -588,17 +588,24 @@ describe('les options de création de la fiche de héros se choisissent parmi ce
   };
   const choix = (s: SessionDEdition, rang: number) => choixDuChamp('entite', entite(s), ['heros', 'options', rang], cadreDeLaSession(s))!;
   const age = (rangee: string) => ({ id: AGES, rangee });
-  const [sceau, don, ages] = [{ id: SCEAU, rangee: SCEAU }, { id: DON, rangee: DON, mutation: FOLIE }, [RECENT, MOYEN, VIEUX].map(age)];
+  const [sceau, dons, ages] = [{ id: SCEAU, rangee: RECENT }, [FOLIE, AUTRE_FOLIE].map((mutation) => ({ id: DON, rangee: DON, mutation })), [RECENT, MOYEN, VIEUX].map(age)];
 
   it('à un rang libre, chaque rangée offerte, celle qui tire une mutation à chaque feuille de son Tableau, et l’écrit', () => {
     const s = sous(ouvertes);
-    expect(choix(s, 0).map((c) => [c.valeur, c.refus])).toEqual([sceau, don, ...ages].map((v) => [v, null]));
-    expect(entite(editer(s, valeur('h', ['heros', 'options', 0], don))).heros?.options).toEqual([don]);
+    expect(choix(s, 0).map((c) => [c.valeur, c.refus])).toEqual([sceau, ...dons, ...ages].map((v) => [v, null]));
+    expect(entite(editer(s, valeur('h', ['heros', 'options', 0], dons[0]))).heros?.options).toEqual([dons[0]]);
   });
 
   it('une option prise ne s’offre qu’à son rang', () => {
     const s = sous(ouvertes, [ages[0]]);
-    expect([choix(s, 0), choix(s, 1)].map((cs) => cs.map((c) => c.valeur))).toEqual([[sceau, don, ...ages], [sceau, don]]);
+    expect([choix(s, 0), choix(s, 1)].map((cs) => cs.map((c) => c.valeur))).toEqual([[sceau, ...dons, ...ages], [sceau, ...dons]]);
+  });
+
+  it('d’une option prise, chaque clé s’offre aux valeurs que ses autres clés admettent', () => {
+    const s = sous(ouvertes, [ages[0], dons[0]]);
+    const sousCle = (rang: number, cle: string) => choixDuChamp('entite', entite(s), ['heros', 'options', rang, cle], cadreDeLaSession(s))!.map((c) => [c.valeur, c.refus]);
+    expect([sousCle(0, 'id'), sousCle(0, 'rangee'), sousCle(0, 'mutation'), sousCle(1, 'mutation')])
+      .toEqual([[[SCEAU, null], [AGES, null]], [RECENT, MOYEN, VIEUX].map((r) => [r, null]), [], [[FOLIE, null], [AUTRE_FOLIE, null]]]);
   });
 
   it('sans offre, d’une autre espèce ou sans la règle, aucune ne s’offre', () => {

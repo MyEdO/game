@@ -21,7 +21,6 @@ import { easeExposure, corruptionEaseSteps } from './corruption';
 import { findSpellById } from '../data';
 import { durationClockMinutes } from './magic';
 import type { Combatant, ItemInstance } from './types';
-import { desDuTest } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 
 const dummy = (p: Partial<Combatant> = {}): Combatant =>
@@ -48,14 +47,14 @@ describe('1 — op `ap` à montant NÉGATIF : Armure de fer blanc (VDM 05)', () 
 
   it('−2 PA à CHAQUE Localisation, lus par effectiveArmourAt (le clamp à la pose rendrait l’op inerte)', () => {
     const c = dummy({ armour: { tete: 3, brasG: 3, brasD: 3, corps: 3, jambeG: 3, jambeD: 3 } });
-    applyOps(c, opsOf('armure-de-fer-blanc'), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Armure de fer blanc', defaultDurationRounds: 3 });
+    applyOps(c, opsOf('armure-de-fer-blanc'), { auteurId: null, idNeuf: idsDeTest, label: 'Armure de fer blanc', defaultDurationRounds: 3 });
     expect(effectiveArmourAt(c, 'corps')).toBe(1);
     expect(effectiveArmourAt(c, 'tete')).toBe(1);
   });
 
   it('le PLANCHER est celui du TOTAL : une armure de 1 PA tombe à 0, jamais sous', () => {
     const c = dummy({ armour: { tete: 1, brasG: 1, brasD: 1, corps: 1, jambeG: 1, jambeD: 1 } });
-    applyOps(c, opsOf('armure-de-fer-blanc'), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Armure de fer blanc', defaultDurationRounds: 3 });
+    applyOps(c, opsOf('armure-de-fer-blanc'), { auteurId: null, idNeuf: idsDeTest, label: 'Armure de fer blanc', defaultDurationRounds: 3 });
     expect(effectiveArmourAt(c, 'corps')).toBe(0);
   });
 });
@@ -63,14 +62,14 @@ describe('1 — op `ap` à montant NÉGATIF : Armure de fer blanc (VDM 05)', () 
 describe('1 bis — `ap` `atHitLocation` : Inscription, volet acide (VDM 05)', () => {
   it('le PA est détruit à la Localisation TOUCHÉE, et nulle part ailleurs', () => {
     const c = dummy({ armour: { tete: 2, brasG: 2, brasD: 2, corps: 2, jambeG: 2, jambeD: 2 } });
-    applyOps(c, opsOf('inscription'), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Inscription', location: 'tete' });
+    applyOps(c, opsOf('inscription'), { auteurId: null, idNeuf: idsDeTest, label: 'Inscription', location: 'tete' });
     expect(effectiveArmourAt(c, 'tete')).toBe(1);
     expect(effectiveArmourAt(c, 'corps')).toBe(2);
   });
 
   it('hors contexte de touche, RIEN n’est posé (jamais un repli sur « toutes les Localisations »)', () => {
     const c = dummy({ armour: { tete: 2, brasG: 2, brasD: 2, corps: 2, jambeG: 2, jambeD: 2 } });
-    applyOps(c, opsOf('inscription'), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Inscription' });
+    applyOps(c, opsOf('inscription'), { auteurId: null, idNeuf: idsDeTest, label: 'Inscription' });
     expect(effectiveArmourAt(c, 'tete')).toBe(2);
     expect(effectiveArmourAt(c, 'corps')).toBe(2);
   });
@@ -94,7 +93,7 @@ describe('2 — `augmentWeapon` DÉGRADANT : Défaut (VDM 05)', () => {
   it('« Tous les Atouts de l’arme disparaissent » — le TYPE est lu au registre, pas listé en dur', () => {
     const c = wielder();
     expect(hasQuality(c.weapons[0], 'precise')).toBe(true);
-    applyOps(c, opsOf('defaut-metal'), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Défaut', defaultDurationRounds: 3 });
+    applyOps(c, opsOf('defaut-metal'), { auteurId: null, idNeuf: idsDeTest, label: 'Défaut', defaultDurationRounds: 3 });
     expect(hasQuality(c.weapons[0], 'precise')).toBe(false);
     // Aucun Atout ne subsiste (les Défauts, eux, ne sont pas visés).
     expect(resolveQualities(c.weapons[0]).filter((r) => r.data?.polarite === 'atout')).toEqual([]);
@@ -103,14 +102,14 @@ describe('2 — `augmentWeapon` DÉGRADANT : Défaut (VDM 05)', () => {
   it('« −1 DR à tous les Tests pour attaquer avec elle » — passif d’arme conféré, lu par attackDRAdjust', () => {
     const c = wielder();
     const before = attackDRAdjust(c.weapons[0], true);
-    applyOps(c, opsOf('defaut-metal'), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Défaut', defaultDurationRounds: 3 });
+    applyOps(c, opsOf('defaut-metal'), { auteurId: null, idNeuf: idsDeTest, label: 'Défaut', defaultDurationRounds: 3 });
     expect(attackDRAdjust(c.weapons[0], true)).toBe(before - 1);
   });
 });
 
 /** Les niveaux des Tests d'Exposition que l'op, sans crochet, dit dus par `c`. */
 const niveauxDus = (c: Combatant, level: 'moderee' | 'majeure') =>
-  applyOps(c, [{ op: 'corruptionExposure', level }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest }).flatMap((e) => (e.sorte === 'jalon' && e.jalon.flux === 'corruption' && e.jalon.test === 'exposition' ? [e.jalon.niveau] : []));
+  applyOps(c, [{ op: 'corruptionExposure', level }], { auteurId: null, idNeuf: idsDeTest }).flatMap((e) => (e.sorte === 'jalon' && e.jalon.flux === 'corruption' && e.jalon.test === 'exposition' ? [e.jalon.niveau] : []));
 
 describe('3 — `corruptionExposure` `easeSteps` : Bouclier en acier doré (VDM 05)', () => {
   it('la donnée porte l’abri de 2 crans', () => {
@@ -120,14 +119,14 @@ describe('3 — `corruptionExposure` `easeSteps` : Bouclier en acier doré (VDM 
 
   it('« une Exposition Majeure en devient une Mineure » — l’abri atténue le niveau POSÉ', () => {
     const c = dummy();
-    applyOps(c, opsOf('bouclier-en-acier-dore'), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Bouclier en acier doré', defaultDurationRounds: 10 });
+    applyOps(c, opsOf('bouclier-en-acier-dore'), { auteurId: null, idNeuf: idsDeTest, label: 'Bouclier en acier doré', defaultDurationRounds: 10 });
     expect(corruptionEaseSteps(c)).toBe(2);
     expect(niveauxDus(c, 'majeure')).toEqual(['mineure']);
   });
 
   it('sous le premier cran, aucune exposition n’est posée', () => {
     const c = dummy();
-    applyOps(c, opsOf('bouclier-en-acier-dore'), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Bouclier en acier doré', defaultDurationRounds: 10 });
+    applyOps(c, opsOf('bouclier-en-acier-dore'), { auteurId: null, idNeuf: idsDeTest, label: 'Bouclier en acier doré', defaultDurationRounds: 10 });
     expect(niveauxDus(c, 'moderee')).toEqual([]);
   });
 

@@ -2,7 +2,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/ref';
 import type { Disease } from './disease';
-import { usagesDeSeancePris, type PorteurDUsages } from './usagesDeSeance';
+import { usagesDeSeancePris } from './usagesDeSeance';
 import type { PassiveMod } from './ops';
 import type { TraitInstance } from './statEntry';
 import { diseasePassiveOps } from './passifsDeMaladie';
@@ -156,24 +156,24 @@ export function viseLeTest(m: TestVise, q: SujetDeLaLigneTests, cat: Catalogue, 
 }
 
 /** Le `match` de la ligne « Tests » d'un Talent porté à la spécialisation `spec` vise-t-il le Test `q` ? Seul juge :
- *  `talentTestSLBonus`, `sourcesDAvantage` et `talentQuiDispense` le lisent. `whenHolds` évalue la Condition `when`, que le moteur ne résout
- *  pas (règle 3 d'AGENTS.md). `c` porte le Talent `t`, dont il compte l'usage de séance (`apresLUsage`).
+ *  `talentTestSLBonus`, `sourcesDAvantage` et `talentQuiDispense` le lisent. `whenHolds` évalue la Condition `when` pour le porteur `c`, que le moteur
+ *  ne résout pas (règle 3 d'AGENTS.md). `c` porte le Talent `t`, dont il compte l'usage de séance (`apresLUsage`).
  *  LDB 10 l.19 ; CRB 021 l.105, l.366, l.514, l.612 */
 export function matchApplies(
-  m: NonNullable<EntreeDuDataset<'talents'>['test']>['matches'][number], c: PorteurDUsages, t: Pick<TalentInstance, 'talentId' | 'spec'>,
-  q: SujetDeLaLigneTests, whenHolds: (cond: Condition) => boolean, cat: Catalogue,
+  m: NonNullable<EntreeDuDataset<'talents'>['test']>['matches'][number], c: Combatant, t: Pick<TalentInstance, 'talentId' | 'spec'>,
+  q: SujetDeLaLigneTests, whenHolds: (cond: Condition, porteur: Combatant) => boolean, cat: Catalogue,
 ): boolean {
   if (m.manual) return false;
   if (m.apresLUsage && usagesDeSeancePris(c, { id: t.talentId, spec: t.spec }) === 0) return false;
   if (m.menaceDeLInstance && (q.menace === undefined || t.spec !== q.menace)) return false;
   if (!viseLeTest(m, q, cat, m.specFromInstance ? t.spec : m.skill?.spec)) return false;
-  return m.when ? whenHolds(m.when) : true;
+  return m.when ? whenHolds(m.when, c) : true;
 }
 
 /** Le Talent de `c` qui le dispense du Test `q` de Difficulté `difficulty` (`donne: 'dispense'`, jusqu'à `jusqua`
  *  comprise), par son id. CRB 021 l.530, l.562 */
 export function talentQuiDispense(
-  c: PorteurDeTalents & PorteurDUsages, q: SujetDeLaLigneTests, difficulty: Difficulty, whenHolds: (cond: Condition) => boolean, cat: Catalogue,
+  c: Combatant, q: SujetDeLaLigneTests, difficulty: Difficulty, whenHolds: (cond: Condition, porteur: Combatant) => boolean, cat: Catalogue,
 ): string | undefined {
   return effectiveTalents(c, cat).find((t) => entreeDe('talents', t.talentId, cat)?.test?.matches.some((m) => m.donne === 'dispense'
     && (!m.jusqua || DIFFICULTY_LADDER.indexOf(difficulty) <= DIFFICULTY_LADDER.indexOf(m.jusqua)) && matchApplies(m, c, t, q, whenHolds, cat)))?.talentId;

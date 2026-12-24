@@ -2,9 +2,9 @@
  * COUVERT DE DÉCOR — le couvert RENDU par le moteur égale le couvert DÉCLARÉ par la donnée
  * (#1680 ligne 14).
  *
- * `lineOfSightCover` (`noyau/monde/lineOfSight.ts`) lit `PropData.opaque` par `tileBlocksSight` AVANT de lire
- * `PropData.cover` : une case opaque rend « bloqué » à distance, ou force « totale » quand la cible y
- * est collée, et `continue` — la classe de `cover` n'est jamais consultée. Un décor qui déclare
+ * `lineOfSightCover` (`noyau/monde/lineOfSight.ts`) lit `PropData.opaque` par la grille d'opacité (`regardSurLaGrille`) AVANT
+ * de lire `PropData.cover` : une case opaque rend « bloqué » à distance, ou « totale » quand la cible y
+ * est collée — `decorCover` ne lit pas la classe de `cover` d'un décor opaque. Un décor qui déclare
  * `opaque` ET une classe autre que « totale » énonce donc une règle que le moteur n'applique nulle
  * part. Ce contrat le mesure SUR LE MOTEUR, jamais sur la donnée seule : c'est le rendu qui décide.
  *

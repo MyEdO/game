@@ -61,7 +61,7 @@ describe('les dés d’une option passent par la porte des jets', () => {
 
   it('la Carrière d’une rangée vécue se tire à sa colonne, sans toucher celle du héros', () => {
     const banc = ouverte();
-    jouer(banc, (g) => g.geste === 'option' && g.args[1] === RECENT);
+    jouer(banc, (g) => g.geste === 'option' && g.args[0] === AGES && g.args[1] === RECENT);
     jouer(banc, (g) => g.geste === 'tirerLaCarriereVecue');
     expect([poser(banc, 1), etat(banc)?.[AGES]?.vecues?.[RECENT]?.careerId, banc.getState().creation!.brouillon.careerRolls]).toEqual([[['carriereVecue', true]], CARRIERE_DE_LA_RECRUE, []]);
   });

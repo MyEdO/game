@@ -16,7 +16,7 @@ describe('Suffocation en Rounds au cœur 5e', () => {
     const h = blesseDeTest(3, { kind: 'heros', progression: '5e' });
     applyOps(h, [{ op: 'suffocate', durationRounds: 1 }], { ...contexte, defaultDurationRounds: 5 });
     expect(h.wounds.current).toBe(3);
-    const fin = () => endOfRound(h, desDuTest, idsDeTest, undefined, catalogue);
+    const fin = () => endOfRound(h, idsDeTest, undefined, catalogue);
     expect(fin().echus).toMatchObject([{ suffocates: true }]);
     expect(h.wounds.current).toBe(2);
     fin();
@@ -26,7 +26,7 @@ describe('Suffocation en Rounds au cœur 5e', () => {
   it('les sources simultanées causent une seule perte par Round et zéro PB fait perdre connaissance', () => {
     const h = blesseDeTest(2, { kind: 'heros', progression: '5e', characteristics: { endurance: 30 } });
     applyOps(h, [{ op: 'suffocate', durationRounds: 1 }, { op: 'suffocate' }], { ...contexte, defaultDurationRounds: 2 });
-    const fin = () => endOfRound(h, desDuTest, idsDeTest, undefined, catalogue);
+    const fin = () => endOfRound(h, idsDeTest, undefined, catalogue);
     fin();
     expect(h.wounds.current).toBe(1);
     fin();

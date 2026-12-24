@@ -9,7 +9,7 @@ import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
 import { conditionLockCtx } from './actorView';
 import { blessuresPosees } from './characteristics';
-import { RNG_FERME, totalDuDe } from './dice';
+import { totalDuDe } from './dice';
 import { ELAN_NUL } from './elan';
 import type { FabriqueDId } from './fabriqueDId';
 import { evalCondition } from './flowCore';
@@ -94,7 +94,7 @@ export const referenceDeLaPrise = ({ option, rangee, mutation }: PriseDOption): 
 /** Applique `ops` de `option` à `hero` ; un `rollMutation` y attache la mutation tombée `mutation`, rien sans elle. */
 function poser(hero: Combatant, option: OptionDeCreation, ops: readonly GameOp[], mutation: string | undefined, idNeuf: FabriqueDId, cat: Catalogue): Applique {
   return ops.flatMap((op) => {
-    if (op.op !== 'rollMutation') return applyOps(hero, [op], { rng: RNG_FERME, idNeuf, auteurId: null, catalogue: cat, label: option.label });
+    if (op.op !== 'rollMutation') return applyOps(hero, [op], { idNeuf, auteurId: null, catalogue: cat, label: option.label, source: { kind: 'optionDeCreation', id: option.id } });
     if (!mutation) return [];
     const a: Applique = [];
     const m = garanti(mutationById(mutation, cat), mutation, 'mutation de l’option');

@@ -11,13 +11,13 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { jouerLeTourDeLIA, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
 import { draineCascade } from './cascade.testkit';
 import { seedBattleRng } from './battleRng';
-import { crochetDePoussee, mobileDuTour, sacrifierLAvantagePourPartir, startDisengage } from './combatFlow';
+import { crochetDePoussee, mobileDuTour, poserLeRecul, sacrifierLAvantagePourPartir, startDisengage } from './combatFlow';
 import { combatAdvanceBlocked } from './combatGate';
 import { ACTION_GATES } from './actionRegistry';
 import { refusDeLaMontureEmportee, refusEngage } from './refusDuTour';
 import { nomDe } from '../engine/nom';
 import { applyEffects } from './combatEffects';
-import { poserLeRecul, reculPerturbant } from './combatPlacement';
+import { reculPerturbant } from './combatPlacement';
 import { planifierTranslationFormation } from './monde/shipPostes';
 import { tablesPosees } from './tablesPosees';
 import { decalage } from './translationDeLaScene';
@@ -249,7 +249,7 @@ describe('#6793 — un seul couple : chaque geste qui déplace ou désengage un 
     crochetDePoussee(g, banc.setState).onPoussee({ op: 'push' } as never, 4, ici('C'), { caster: ici('E') } as never);
     expect([ici('C').pos, ici('coque').pos], 'poussée').toEqual([{ x: 8, y: 10 }, { x: 20, y: 4 }]);
     scene();
-    expect(reculPerturbant(g(), ici('E'), ici('C'), 2, g().catalogue), 'recul').toEqual({ pos: { x: 8, y: 10 }, moved: 2 });
+    expect(reculPerturbant(g(), ici('E'), ici('C'), 4, g().catalogue), 'recul').toMatchObject({ dest: { x: 8, y: 10 }, pushed: 2 });
     scene();
     Object.assign(ici('E'), { size: 'grande' });
     poserLEtat(ici('C'), 'empetre', 1, catalogueDuProcessus());
@@ -264,7 +264,7 @@ describe('#6793 — un seul couple : chaque geste qui déplace ou désengage un 
     expect(ici('M').pos, 'la monture suit').toEqual(ici('H').pos);
 
     poser('heros', () => {});
-    poserLeRecul(g().battle!, g().scene!, ici('M'), { x: 7, y: 10 });
+    poserLeRecul(g, banc.setState, ici('M'), { dest: { x: 7, y: 10 }, chemin: [{ x: 7, y: 10 }] });
     expect(ici('M').pos, 'recul de la monture').toMatchObject({ x: 7, y: 10 });
     expect(ici('H').pos, 'le cavalier suit').toEqual(ici('M').pos);
   });

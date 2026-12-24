@@ -35,11 +35,16 @@ export function verifierLeVoyage(demarrer: Demarrer, lieu: string, voisin: strin
       clic('[data-jeu*="recruterLeHeros"]:enabled');
       clic('[data-geste=commencer]:enabled');
       const images: FrameRequestCallback[] = [];
+      let aCoups = 0;
       vi.stubGlobal('Worker', class {});
       vi.stubGlobal('requestAnimationFrame', (f: FrameRequestCallback) => images.push(f));
       const peindre = async () => {
         images.splice(0).forEach((f) => f(0));
-        await new Promise((suite) => { setTimeout(suite, 0); });
+        for (;;) {
+          await new Promise((suite) => { setTimeout(suite, 0); });
+          if (images.length || $('.carte-du-tour')!.hidden || JSON.stringify(carte()) !== JSON.stringify(enCalcul)) return;
+          aCoups++;
+        }
       };
       const depart = () => Array.from(page.querySelectorAll<HTMLElement>('.lieu-ouvert [data-id^="trajet/"]')).find((e) => e.textContent!.includes(voisin))!.querySelector<HTMLElement>('button:enabled')!;
       depart().click();
@@ -65,6 +70,7 @@ export function verifierLeVoyage(demarrer: Demarrer, lieu: string, voisin: strin
       }
       expect($('.lieu-ouvert .de-titre')?.textContent, 'arrivé').toContain(voisin);
       expect(calculs, 'témoin : le tour, puis une rencontre aux dés du monde').toBeGreaterThan(1);
+      expect(aCoups, 'la page reprend la main pendant la rencontre de l’IA (#7689)').toBeGreaterThan(0);
       clic('.joueur-de-campagne [data-tour]');
       expect(carte()[1], 'le tour joué une fois').toBe('Tour 2');
       await peindre();

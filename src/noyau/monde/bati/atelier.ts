@@ -23,8 +23,8 @@ export interface FaceDeBati {
   uv: UvDeBati[];
 }
 
-/** L'usure d'une façade ou d'un toit, de 0 à 1, sous l'égout `h` (m). */
-export interface UsureDuBati { suie: number; mousse: number; h: number }
+/** L'usure d'une façade ou d'un toit, de 0 à 1, de son pied (zéro à défaut) à l'égout, `h` mètres plus haut. */
+export interface UsureDuBati { suie: number; mousse: number; h: number; pied?: number }
 
 /** Une pièce : son origine (emprise, côté ou aucun, rôle), la primitive qui l'a émise, sa forme, la tranche de 56 m de
  *  sa `base` et ses faces ; `versant`, une pièce du toit sous laquelle la masse de l'emprise s'étend (`massesDe`). */
@@ -209,7 +209,7 @@ export function atelierDeBati(): AtelierDeBati {
 }
 
 /** Les triangles d'une face, en rangs de ses sommets : `face` de `city.js` jusqu'à 4 sommets, `trianglesDuPolygone` au-delà. */
-function trianglesDeLaFace(pts: readonly PointDeBati[]): [number, number, number][] {
+export function trianglesDeLaFace(pts: readonly PointDeBati[]): [number, number, number][] {
   if (pts.length === 3) return [[0, 1, 2]];
   if (pts.length === 4) return [[0, 1, 2], [0, 2, 3]];
   const poly: Vec3[] = pts.map(([x, y, z]) => ({ x, y, z }));
@@ -249,7 +249,7 @@ export function flush(pieces: readonly PieceDeBati[], origine: { x: number; z: n
         couleurs[j + 2] = b;
         if (usures && usure) {
           // la suie s'épaissit du pied à l'égout
-          usures[k] = Math.round(255 * usure.suie * (0.3 + 0.7 * Math.min(1, Math.max(0, y / usure.h))));
+          usures[k] = Math.round(255 * usure.suie * (0.3 + 0.7 * Math.min(1, Math.max(0, (y - (usure.pied ?? 0)) / usure.h))));
           usures[k + 1] = Math.round(255 * usure.mousse);
         }
         uv[k] = auSol ? x - origine.x : f.uv[i][0];

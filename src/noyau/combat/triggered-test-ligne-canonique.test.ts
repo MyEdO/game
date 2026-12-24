@@ -155,20 +155,14 @@ describe('G1 — non-dérive de cible : chaque producteur rend la cible des jume
   });
 });
 
-describe('G2 — anti-piège de canal : la voie OPPOSÉE n’emprunte pas `combat:{kind:test}`', () => {
-  it('porteur sous AURA seule : la cible opposée reste celle de `testValue`, pas celle du canal combat', () => {
+describe('G2 — l’aura pèse sur tout Test : voie opposée comprise', () => {
+  it('porteur sous AURA seule : la cible opposée est la Compétence diminuée de l’aura (LDB 85 l.262)', () => {
+    const skill = { id: 'resistance' } as const;
     const c = actor({ id: 'aura-seule', passifsProjetes: [{ op: { op: 'testMod', amount: -20 } }] } as never);
-    // L'aura de combat (LDB 85 l.262) PÈSE dans le canal combat et PAS dans `testValue` — c'est ce qui
-    // rend les deux conventions distinguables sur ce porteur, et donc la garde capable de mordre.
-    const combat = rawCombatTestBase(c, { skill: { id: 'resistance' } }, undefined, cat) + combatTestPenalty(c, {}, cat);
-    const horsCombat = testValue(c, { skill: { id: 'resistance' } }, undefined, cat);
-    expect(horsCombat, 'sonde inerte : sans écart mesurable, la garde ne prouverait rien').toBeGreaterThan(combat);
-
-    const att = actor({ id: 'att-aveugle' });
+    const att = actor({ id: 'att' });
     const aT = rollFrozenOpposedAttacker(att, { characteristic: 'force' }, 'intermediaire', SANS_CONDITION, cat);
     const row = frozenOpposedBatchStep([c], FT_OPP, BRANCHES, EMPTY_FLOW, att, aT, SANS_CONDITION, cat)!.participants![0];
-    expect(row.target, 'la rangée opposée jette sur `testValue` (l’aura n’y pèse pas)').toBe(horsCombat);
-    expect(row.target).not.toBe(combat);
+    expect(row.target).toBe(skillBaseValue(c, { skill }, cat) - 20);
   });
 });
 
@@ -296,11 +290,12 @@ describe('SONDE PROMUE — la matrice complète des postures × crans de Difficu
 });
 
 describe('SONDE — le monteur canonique rend bien ce que les producteurs en attendent', () => {
-  it('`rollStep` canal combat/test et `rollStep` hors canal diffèrent sur un porteur sous aura de combat', () => {
+  it('l’aura pèse autant au canal combat/test que hors canal, sur la même nue (LDB 85 l.262)', () => {
     const c = actor({ id: 'sonde', passifsProjetes: [{ op: { op: 'testMod', amount: -20 } }] } as never);
-    const combat = rollStep({ actor: c, test: { skill: { id: 'resistance' } }, difficulty: 'intermediaire', combat: { kind: 'test' } }, cat);
-    const hors = rollStep({ actor: c, test: { skill: { id: 'resistance' } }, difficulty: 'intermediaire' }, cat);
-    expect(combat.base, 'les deux canaux partent de la MÊME nue').toBe(hors.base);
-    expect(combat.target).not.toBe(hors.target);
+    const test = { skill: { id: 'resistance' } } as const;
+    const combat = rollStep({ actor: c, test, difficulty: 'intermediaire', combat: { kind: 'test' } }, cat);
+    const hors = rollStep({ actor: c, test, difficulty: 'intermediaire' }, cat);
+    expect(combat.base).toBe(hors.base);
+    expect([combat.target, hors.target]).toEqual([combat.base! - 20, hors.base! - 20]);
   });
 });

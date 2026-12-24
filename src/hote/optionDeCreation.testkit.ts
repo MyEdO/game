@@ -6,7 +6,10 @@
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { composerLaComposition, texteDuRefus, type Livre } from '../data/schemas/catalogue/composition';
-import { LIVRE_D_UNE_RECRUE } from './catalogue.testkit';
+import { tableTotale } from '../lib/tableTotale';
+import { adresseDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { FICHE_DE_HEROS_DE_TEST } from '../data/schemas/grammaire/ficheDeHeros.testkit';
+import { CARRIERE_DE_LA_RECRUE, LIVRE_D_UNE_RECRUE } from './catalogue.testkit';
 
 const SOURCE = { book: 'livre-de-base', page: 1 };
 export const PEUPLE = 'peuple-a-options-de-test';
@@ -18,7 +21,9 @@ export const SCEAU = 'sceau-de-test';
 export const DON = 'don-de-test';
 export const [RECENT, MOYEN, VIEUX] = ['recent-de-test', 'moyen-de-test', 'vieux-de-test'] as const;
 export const [DON_DE_REMISE, AUTRE_DON] = ['don-de-remise-de-test', 'autre-don-de-test'] as const;
+const PRETIRE_A_OPTIONS = 'pretire-a-options-de-test';
 export const FOLIE = 'folie-de-test';
+export const AUTRE_FOLIE = 'autre-folie-de-test';
 export const TABLE_DE_FOLIE = 'table-de-folie-de-test';
 /** La sorte d'Ambition de groupe qui vaut un Point de Destin, sous chaque cœur. */
 export const AMBITION_AU_DESTIN = 'ambition-au-destin-de-test';
@@ -44,7 +49,7 @@ const LIVRE: Livre = {
   ...LIVRE_D_UNE_RECRUE,
   'sortesDAmbition.json': [{
     id: AMBITION_AU_DESTIN, type: 'sortesDAmbition', label: AMBITION_AU_DESTIN, source: SOURCE, portee: 'groupe',
-    coeurs: Object.fromEntries(['4e', '5e'].map((coeur) => [coeur, { auSolde: [{ op: 'gainResource', resource: 'fate', amount: 1 }] }])),
+    coeurs: tableTotale(['4e', '5e'], () => ({ auSolde: [{ op: 'gainResource', resource: 'fate', amount: 1 }] })),
   }],
   'groups.json': [GROUPE, GROUPE_DE_CARRIERE].map((id) => ({ id, type: 'groups', label: id })),
   'careers.json': LIVRE_D_UNE_RECRUE['careers.json'].map((c) => ({ ...c, grantGroups: [GROUPE_DE_CARRIERE] })),
@@ -59,11 +64,17 @@ const LIVRE: Livre = {
     { id: DON, type: 'talents', label: DON, max: 1, test: null, source: SOURCE, specs: [DON_DE_REMISE, AUTRE_DON].map((id) => ({ id, label: id })),
       passiveParSpec: [{ specs: [DON_DE_REMISE], passive: [{ op: 'remiseEnPx', pct: 50, talents: [TALENT_REMISE] }] }], effects: semaine('>', -1, -1, 'Test du don'), rendu: null },
   ],
-  'mutations.json': [{ id: FOLIE, type: 'mutations', label: FOLIE, desc: 'Mutation de test.', kind: 'mentale', source: SOURCE }],
-  'mutationTables.json': [{ id: TABLE_DE_FOLIE, type: 'mutationTables', label: TABLE_DE_FOLIE, die: { n: 1, sides: 100 }, source: SOURCE, entries: [{ id: FOLIE, min: 1, max: 100 }] }],
+  'mutations.json': [FOLIE, AUTRE_FOLIE].map((id) => ({ id, type: 'mutations', label: id, desc: 'Mutation de test.', kind: 'mentale', source: SOURCE })),
+  'mutationTables.json': [{ id: TABLE_DE_FOLIE, type: 'mutationTables', label: TABLE_DE_FOLIE, die: { n: 1, sides: 100 }, source: SOURCE, entries: [{ id: FOLIE, min: 1, max: 50 }, { id: AUTRE_FOLIE, min: 51, max: 100 }] }],
+  'pregens.json': [{
+    id: PRETIRE_A_OPTIONS, type: 'pregens', label: PRETIRE_A_OPTIONS, descRef: adresseDeTest(SOURCE.book), source: SOURCE,
+    species: { id: PEUPLE }, carrieres: { [CARRIERE_DE_LA_RECRUE]: 1 }, initiales: FICHE_DE_HEROS_DE_TEST.initiales, charAdvances: {},
+    skills: [], talents: [], trappings: [], spells: [], fate: 0, resilience: 0,
+    xp: 0, motivation: 'curieux', age: 29, sex: 'M', richesse: { monnaie: 'brass', count: { fixed: 1 } },
+  }],
   'options-de-creation.json': [
     { id: SCEAU, type: 'options-de-creation', label: SCEAU, source: SOURCE, gatedByRule: { id: REGLE }, when: duGroupe(GROUPE), enJeu: true,
-      rangees: [{ id: SCEAU, label: SCEAU, age: { min: 120, max: null }, ops: [{ op: 'grantTrait', trait: { id: SCEAU } }], aLaCreation: [
+      rangees: [{ id: RECENT, label: SCEAU, age: { min: 120, max: null }, ops: [{ op: 'grantTrait', trait: { id: SCEAU } }], aLaCreation: [
         { when: { kind: 'compare', subject: { who: 'target', field: 'destin' }, op: '>=', value: 1 }, ops: [{ op: 'gainResource', resource: 'fate', amount: -1 }, { op: 'gainResource', resource: 'fortune', amount: -1 }] },
         { ops: [{ op: 'gainResource', resource: 'perteDeResilience', amount: -1 }, { op: 'gainResource', resource: 'determination', amount: -1 }] },
       ] }] },

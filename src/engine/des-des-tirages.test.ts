@@ -1,7 +1,7 @@
 /** #7587 : une op qui tire un objet, une Cible, une Mutation, une Compétence ou une jauge déclare chacun de ses dés,
  *  et se joue sur ceux qui sont tombés. */
 import { describe, expect, it } from 'vitest';
-import { appliquerLesOps, type GameOp } from './ops';
+import { applyOps, type GameOp } from './ops';
 import { demandesDeDes, tablesDepliees } from './faitsDOp';
 import { itemFromTrappingById, objetsAPrix } from './items';
 import { deitySkills } from './magic';
@@ -62,7 +62,7 @@ describe('les dés d’un tirage d’op', () => {
     const ctx = { ...CONTEXTE, divinite: 'sigmar' };
     const op = { op: 'deitySkillMod', pick: 'random', mod: -10, durationDays: 1 } as GameOp;
     expect(demandesDeDes([op], c, ctx as never).map((d) => d.spec)).toEqual([{ n: 1, sides: associees.length }]);
-    appliquerLesOps(c, [op], { ...ctx, des: new Map([['#0.competence', 2]]) } as never);
+    applyOps(c, [op], { ...ctx, des: new Map([['#0.competence', 2]]) } as never);
     expect(c.activeEffects![0].passive).toEqual([{ op: 'skillMod', skill: { id: associees[1] }, mod: -10 }]);
   });
 
