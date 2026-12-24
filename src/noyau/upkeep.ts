@@ -328,11 +328,10 @@ export function purgeSurAvanceDHorloge(get: Get, set: Set, minutes: number): voi
  *  ADE II 04 l.485, l.503 ; RM 48 l.153 */
 function rouvrirLesPremiersDuJour(get: Get, set: Set, minutes: number): void {
   const { gameTime: now, catalogue: cat } = get();
-  const echus = [
-    ...(dayIndex(now) === dayIndex(now - minutes) ? [] : ['premiersDuJour'] as const),
-    ...(matinDe(now, cat) === matinDe(now - minutes, cat) ? [] : ['premiersDeLAube'] as const),
-  ];
-  const porteurs = herosPlaces(get()).filter((h) => echus.some((champ) => h[champ]));
+  const periodes = [['premiersDuJour', dayIndex], ['premiersDeLAube', (minute: number) => matinDe(minute, cat)]] as const;
+  const heros = herosPlaces(get());
+  const echus = periodes.flatMap(([champ, periodeDe]) => (heros.some((h) => h[champ]) && periodeDe(now) !== periodeDe(now - minutes) ? [champ] : []));
+  const porteurs = heros.filter((h) => echus.some((champ) => h[champ]));
   if (!porteurs.length) return;
   for (const h of porteurs) for (const champ of echus) delete h[champ];
   set(touchActors(get()));
