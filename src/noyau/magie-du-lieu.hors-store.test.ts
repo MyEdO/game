@@ -48,9 +48,6 @@ const HAUSSE = 20;
 const PUITS: MagicEnvironment = { phenomena: [{ id: 'puits-de-test' }] };
 /** Le NI de tout sort y baisse d'un point. */
 const SOURCE_VIVE: MagicEnvironment = { phenomena: [{ id: 'source-vive-de-test' }] };
-/** Tout Test de Dissipation réussi y gagne `ELAN_DE_DISSIPATION`. */
-const ELAN_DE_DISSIPATION = 2;
-const ETEIGNOIR: MagicEnvironment = { phenomena: [{ id: 'eteignoir-de-test' }] };
 
 /** Le catalogue vivant, plus trois lieux de fixture aux clauses qu'aucun lieu livré ne porte seules. */
 function catalogueDuLieu(coeur: '4e' | '5e' = '4e'): Catalogue {
@@ -63,7 +60,6 @@ function catalogueDuLieu(coeur: '4e' | '5e' = '4e'): Catalogue {
       ...document.phenomena,
       lieu('puits-de-test', { niMods: [{ delta: HAUSSE, source, desc: '' }] }),
       lieu('source-vive-de-test', { niMods: [{ delta: -1, source, desc: '' }] }),
-      lieu('eteignoir-de-test', { testMods: [{ tests: ['dissipation'], dr: ELAN_DE_DISSIPATION, surReussite: true, source, desc: '' }] }),
     ] },
   }, { regles: {}, coeur });
 }
@@ -376,11 +372,6 @@ describe('Contre-sort (LDB 46 l.156)', () => {
     expect(contrer(CHATEAU, DE).rangee.modsDR).toEqual([
       expect.objectContaining({ label: 'Château Reiksguard', dr: -3, ref: { category: 'arcanePhenomena', id: 'chateau-reiksguard' } }),
     ]);
-  });
-
-  it('un DR du lieu que la réussite demande ne compte que sur un Contre-sort réussi', () => {
-    expect(contrer(ETEIGNOIR, DE).dr).toBe(contrer(NUE, DE).dr + ELAN_DE_DISSIPATION);
-    expect(contrer(ETEIGNOIR, 95).dr).toBe(contrer(NUE, 95).dr);
   });
 
   it('manqué, l’incantation contrée se confronte au NI du lieu', () => {

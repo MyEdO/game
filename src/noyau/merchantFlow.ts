@@ -106,7 +106,7 @@ import {
   worldStep,
 } from './rollSeam';
 import { tenuParUnHumain } from './sieges';
-import { piloteIAAgit } from './netOwnership';
+import { tirageVisible } from './netOwnership';
 import { ecrireActeur, porteurParId } from './monde/combatants';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
@@ -781,11 +781,6 @@ function openStockRevealCascade(
   startCascade(get, set, { title: t('mf.titreDeReassort'), purpose: 'test', steps: [step] });
 }
 
-/** Le tirage de stock se montre-t-il en cascade (`openStockRevealCascade`) plutôt que de se tirer en ligne
- *  (`rollFreshStock`) ? Un siège MJ est présent et le pilote IA ne joue pas le geste (`piloteIAAgit`). #273 ;
- *  MyEdO/game#5214 */
-const tirageVisible = (get: Get): boolean => get().net.gmSeat != null && !piloteIAAgit();
-
 /** Ouverture PARTAGÉE d'une visite marchande (#369) — `ent` est l'override d'ENTITÉ de scène (PNJ posé
  *  dans une scène) quand il existe ; un marchand de LIEU (`ouvrirLaBoutique`, catalogue `lieux-services.json`)
  *  n'en porte aucun et joue les défauts d'archétype nus. `lieu` est le lieu où il se tient, d'où se dérive sa
@@ -798,7 +793,7 @@ function openMerchantByArchetype(get: Get, set: Set, entityId: string, compagnie
   const arch = garanti(entreeDe('merchants', archetype, etat.catalogue), archetype, 'archétype du marchand');
   const { settlement, resaleRate, buyMarkup, restockPeriod, now, prev } = stockDeLEchoppe(etat, entityId, arch, lieu, ent);
   if (!prev) {
-    if (tirageVisible(get)) {
+    if (tirageVisible(get())) {
       openStockRevealCascade(get, set, entityId, compagnie, archetype, settlement, now, restockPeriod, false, resaleRate, buyMarkup, backdrop);
       return;
     }
@@ -957,7 +952,7 @@ function finalizeSearchAvailability(get: Get, set: Set, entityId: string, restoc
   const ent = get().scene?.entities.find((e) => e.id === entityId);
   const arch = entreeDe('merchants', m.archetype, get().catalogue);
   if (!arch) return;
-  if (tirageVisible(get)) {
+  if (tirageVisible(get())) {
     openStockRevealCascade(get, set, entityId, m.compagnie, m.archetype, m.settlement, now, restockPeriod, gossipDay, m.resaleRate, m.buyMarkup ?? 1, m.backdrop);
     return;
   }
@@ -1422,7 +1417,7 @@ export function devisDeTroc(
   const recu = ficheDeLArticle(opts.getStockId, cat);
   const specs = { donne: cede.spec, recu: parseRefKey(opts.getStockId).spec };
   const refused = refusDuBienDeTroc(donne, { s, m }, cat) ?? refusDuBienDeTroc(recu, { s, m }, cat);
-  const hero = membreParId(s, opts.giveHeroId);
+  const hero = placeDuHeros(s, opts.giveHeroId) && membreParId(s, opts.giveHeroId);
   const cedables = hero ? exemplairesCedables(hero, opts.giveArticle) : [];
   const tailles = { donne: cedables[0] ? facteurDePrixDeLObjet(cedables[0], cat) : 1, recu: recu ? facteurDePrixALaNaissance(recu, hero?.size, cat) : 1 };
   const quote = refused ? null : barterQuote(donne, recu, getCount, { s, m }, cat, tailles, specs);
@@ -1485,7 +1480,7 @@ function troquerLesObjets(get: Get, set: Set): void {
  *  `undefined` hors des héros. */
 function objetDUnMembre(s: Jeu, uid: string): { heros: Combatant; item: ItemInstance } | undefined {
   const id = porteurDeLObjet(s, uid);
-  const heros = id === undefined ? undefined : membreParId(s, id);
+  const heros = id !== undefined && placeDuHeros(s, id) ? membreParId(s, id) : undefined;
   const item = heros?.items?.find((i) => i.uid === uid);
   return heros && item ? { heros, item } : undefined;
 }

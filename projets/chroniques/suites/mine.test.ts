@@ -2,7 +2,13 @@
 import { describe, expect, it } from 'vitest';
 import { composerLeJeu } from '../../../src/hote/catalogue';
 import { domainesDeLaPartie } from '../../../src/hote/domaines';
+import { zonesDeLEcran } from '../../../src/hote/ecran';
+import { fenetreADessiner } from '../../../src/hote/gestes';
+import { texteAuJournal } from '../../../src/hote/journal';
+import { projeter } from '../../../src/hote/projection';
 import { CO, mineDuMonde, type DesDeLaMine } from '../../../src/noyau/mine.testkit';
+import { entreeDe } from '../../../src/data/schemas/catalogue/catalogue';
+import { conscienceDe } from '../../../src/engine/gages';
 import { parseProject } from '../../../src/noyau/worldMap';
 import projet from '../chroniques-projet.json';
 
@@ -30,6 +36,7 @@ describe('le filon', () => {
 
   it.each([[-6, 'Ungor'], [-7, 'Gobelin'], [-8, 'Nain']] as const)('à %i DR, le groupe fuit : %s aux trousses, 1d10 Blessures à qui est rejoint', (dr, bande) => {
     const [rejoint, seme] = [terrain(), terrain()];
+    for (const mine of [rejoint, seme]) mine.sansMJ();
     const fuite = rejoint.prospecter(dr, 1, 1, 99);
     expect(fuite.blessures).toBeGreaterThan(0);
     expect(seme.prospecter(dr, 1, 1, 1).blessures).toBe(0);
@@ -65,11 +72,12 @@ describe('le personnel et l’équipement', () => {
   });
 });
 
-describe('la Conscience professionnelle des mineurs (AA 09 l.454-471)', () => {
+describe('la Conscience professionnelle des mineurs (AA 09 l.450-471)', () => {
   /** Une mine de cinq mineurs tirés à `conscience`, après les offres `offres`, au DR `dr`. */
   const equipe = (conscience: number, dr = 1, ...offres: string[]) => {
     const mine = ouverte();
-    for (const offre of [...offres, 'embaucher-cinq-mineurs']) mine.prendreAux({ de: conscience, dr }, offre);
+    for (const offre of offres) mine.prendreAux({ de: 1, dr }, offre);
+    mine.prendreAux({ de: conscience, dr }, 'embaucher-cinq-mineurs');
     return mine;
   };
   /** Ce que rapporte la semaine de `mine`, chaque mineur à l'œuvre au minerai moyen. */
@@ -87,6 +95,14 @@ describe('la Conscience professionnelle des mineurs (AA 09 l.454-471)', () => {
     expect(equipe(conscience).marques()).toEqual(marques);
   });
 
+  it('les gages des marques suivent la paie des rangées qu’elles reçoivent', () => {
+    const { marques } = entreeDe('lieuxServices', 'mine', catalogue)!;
+    const salaire = (id: string) => marques!.find((m) => m.id === id)?.exploitation?.find((l) => l.id === 'salaire')?.montant;
+    const paies = marques!.flatMap((m) => (m.consciences ?? []).flatMap(({ rangees, marque }) => rangees.map((id) => [salaire(marque), -360 * (conscienceDe(id, catalogue)?.paiePct ?? 100) / 100])));
+    expect(paies).toHaveLength(5);
+    for (const [ecrit, attendu] of paies) expect(ecrit).toBe(attendu);
+  });
+
   it('les gages suivent les exigences', () => {
     expect([1, 41, 61].map((d100) => semaine(equipe(d100)))).toEqual([360, 450, 396].map((gages) => 20 * CO - 5 * gages));
   });
@@ -102,15 +118,52 @@ describe('la Conscience professionnelle des mineurs (AA 09 l.454-471)', () => {
     expect([57, 73, 96].map((d100) => semaine(equipe(d100, 1, 'embaucher-contremaitre')))).toEqual(Array(3).fill(20 * CO - 5 * 360 - 12 * CO));
   });
 
+  it('chaque spécialiste tire la sienne : l’escroc s’en va, l’exigeant se paie 10 % de plus', () => {
+    const seul = (offre: string, de: number) => { const mine = ouverte(); mine.prendreAux({ de }, offre); return [Object.keys(mine.marques()), semaine(mine)]; };
+    for (const [marque, gages] of [['contremaitre', 12 * CO], ['ingenieur', 6 * CO], ['alchimiste', 6 * CO], ['avocat', 864]] as const)
+      expect([1, 61, 56].map((de) => seul(`embaucher-${marque}`, de)), marque).toEqual([[[marque], -gages], [[marque], -Math.round(gages * 1.1)], [[], 0]]);
+  });
+
+  it('le caractère est au MJ : au joueur, la fiche et le journal ne comptent que des mineurs, ses offres ne trahissent personne', () => {
+    const mine = equipe(73);
+    const fiche = () => domainesDeLaPartie(mine.etat()).find((d) => d.id === 'ubersreik')!.etablissements.find((e) => e.id === 'mine')!.faits;
+    const faits = () => fiche().map((f) => `${f.libelle} ${f.valeur}`);
+    const lignes = () => mine.etat().journal.flatMap((e) => texteAuJournal(e, mine.etat()) ?? []);
+    expect([faits(), lignes().some((l) => l.includes('Tire-au-flanc'))]).toEqual([expect.arrayContaining(['Mineurs tire-au-flanc 5']), true]);
+    mine.sansMJ();
+    expect(faits()).toContain('Mineurs 5');
+    expect([...faits(), ...lignes()].filter((l) => /tire-au-flanc|surveiller|payés|Conscience/i.test(l))).toEqual([]);
+    for (const conscience of [1, 73]) expect(['mettre-au-travail', 'congedier-les-improductifs'].map((o) => equipe(conscience).refus(o))).toEqual([null, null]);
+  });
+
+  it('l’écran du lieu montre l’état de la mine, ses offres en gestes seulement', () => {
+    const mine = equipe(1);
+    mine.etat().ouvrirLeLieu();
+    const s = mine.etat();
+    const corps = zonesDeLEcran(s, projeter(s, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(s), null, null, [])['fenetre.corps'];
+    const domaine = JSON.stringify(corps.find((e) => e.id === 'domaine/ubersreik'));
+    expect(domaine).toContain('"Mineurs"');
+    expect(domaine).not.toContain('Embaucher');
+    expect(JSON.stringify(corps)).toContain('Embaucher un mineur');
+  });
+
+  it('sans MJ, aucun dé ne s’ouvre', () => {
+    const mine = ouverte();
+    mine.sansMJ();
+    mine.etat().prendreLOffre('mine' as never, 'embaucher-cinq-mineurs' as never);
+    expect(mine.etat().pendingCascade).toBeNull();
+  });
+
   it('les improductifs se congédient sans les autres', () => {
     const mine = equipe(73);
     mine.prendre('embaucher-cinq-mineurs', 'congedier-les-improductifs');
     expect(mine.marques()).toEqual({ mineurs: 5 });
+    mine.prendre('congedier-les-mineurs');
     expect(mine.refus('congedier-les-improductifs')).toMatchObject({ motif: 'accesReserve' });
   });
 
   it('règle éteinte, aucun mineur ne la tire', () => {
-    const mine = mineDuMonde(worldMap, composerLeJeu({ regles: { 'conscience-des-mineurs': false } }), 'ubersreik');
+    const mine = mineDuMonde(worldMap, composerLeJeu({ regles: { 'conscience-professionnelle': false } }), 'ubersreik');
     mine.prospecter();
     mine.prendreAux({ de: 73 }, 'embaucher-un-mineur');
     expect(mine.marques()).toEqual({ mineurs: 1 });

@@ -233,7 +233,7 @@ describe('Pré-jet d’Apprentissage — l’acharnement est un modificateur du 
     b.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 99, success: verdictFixe(false), sl: drFixe(-2) } }));
     b.actions.jetValider('activite');
     const talentId = cleDuTalentAApprendre(learnableTalents(h)[0]);
-    expect(b.getState().interlude!.perHero[h.id].learnFails?.[talentId], 'témoin : une tentative ratée').toBe(1);
+    expect(b.getState().party[0].echecsDApprentissage?.[talentId], 'témoin : une tentative ratée').toBe(1);
     const preJet = preJetDActivite(b.getState(), h.id, activityById('learn')!, { talentId })!;
     pratiquer(b.getState, h.id, 'learn', { talentId, tuteur: 2 });
     const pa = b.getState().pendingActivity!;

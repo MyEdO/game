@@ -26,6 +26,7 @@ import { effectiveTalents } from './talentEffects';
 import type { CastingKind } from './combatFeatures/types';
 import { itemCapability } from './capabilities';
 import type { CastingNumberMod } from './castingNumber';
+import { flowPorteUneOp } from './flowCore';
 import { groupesDe, groupMatch } from './groups';
 import { sortsDisponibles } from './sortsDuPnj';
 import { activeLoadout, canauxDuDomaine, deuxMainsUtilisables } from './items';
@@ -162,11 +163,11 @@ function estArcaneDuChaos(spell: SpellData, cat: Catalogue): boolean {
   return spell.family === 'chaos' && !collectionDuCatalogue('gods', cat).some((g) => g.chaosSpells?.includes(spell.id));
 }
 
-/** LDB 10 ; LDB 46 l.12-14 ; EDOC 13 l.262 */
+/** LDB 10 ; LDB 46 l.12-14 ; EDOC 13 l.262 ; VDM 02 l.381, l.499 */
 export function talentOuvre(t: Pick<CasterTalent, 'kind' | 'spec'>, spell: SpellData, cat: Catalogue = catalogueDuProcessus()): boolean {
   const fam = familyOf(spell);
   if (t.kind === 'chaos') {
-    if (fam === 'arcane') return spell.commun === true;
+    if (fam === 'arcane') return arcaneDomainsOf(spell, cat) === null;
     return fam === 'chaos' && (t.spec == null || estArcaneDuChaos(spell, cat) || entreeDe('gods', t.spec, cat)?.chaosSpells?.includes(spell.id) === true);
   }
   if (fam !== t.kind) return false;
@@ -248,6 +249,10 @@ export function auDomaineDuLancement<S extends SortAuDomaine>(c: Combatant, spel
   return id === spell.domainId?.id ? spell : { ...spell, domainId: id ? { id } : undefined };
 }
 
+/** `spell` s'apprend-il par une prise de la Magie du Chaos `t`, un Point de Corruption compris ? Un Rituel ne coûte que ses
+ *  PX imprimés. LDB 10 l.706-708 ; VDM 02 l.381-383 */
+export const vautUnePrise = (t: Pick<CasterTalent, 'kind'>, spell: SpellData): boolean => t.kind === 'chaos' && !spell.ritual;
+
 /** Le Domaine que porte la famille d'incantation `famille`, dont les Sorts n'en nomment aucun (`domains.json › famille`). */
 export const domaineDeLaFamille = (famille: CastingKind | undefined, cat: Catalogue): string | undefined =>
   famille && collectionDuCatalogue('domains', cat).find((d) => d.famille === famille)?.id;
@@ -260,7 +265,7 @@ export const domaineAssocie = (spell: SortAuDomaine & { family?: CastingKind }, 
 function sortsDesPrises(c: Combatant, cat: Catalogue): number {
   const talents = casterTalents(c, cat);
   return (c.spells ?? []).map((id) => entreeDe('spells', id, cat)).filter((sp): sp is SpellData =>
-    sp !== undefined && talents.some((t) => t.kind === 'chaos' && talentOuvre(t, sp, cat))
+    sp !== undefined && talents.some((t) => vautUnePrise(t, sp) && talentOuvre(t, sp, cat))
     && !talents.some((t) => t.kind !== 'chaos' && talentOuvre(t, sp, cat))).length;
 }
 
@@ -268,6 +273,12 @@ function sortsDesPrises(c: Combatant, cat: Catalogue): number {
 export function eligibleTalent(c: Combatant, spell: SpellData, cat: Catalogue = catalogueDuProcessus()): CasterTalent | undefined {
   if (!ouvertAuxGroupes(groupesDe(c, cat), spell, cat) || !canaliseSesVents(c, spell, cat)) return undefined;
   return casterTalents(c, cat).find((t) => talentOuvre(t, spell, cat));
+}
+
+/** Le Rituel `spell` se joue-t-il : il déclare ses effets et ses conséquences (`ritual.echec`, séquence vide quand le
+ *  livre n'en imprime aucune). Sinon sa dette est au manifeste. VDM 02 l.391-393 */
+export function rituelJouable(spell: SpellData): boolean {
+  return spell.ritual?.echec !== undefined && spell.effects !== undefined && flowPorteUneOp(spell.effects, () => true);
 }
 
 /** Valeur réduite d'un Rituel (`SpellData['ritual']['reduced']`) et la clause qui l'ouvre. */
@@ -289,15 +300,31 @@ export function ritualReduction(c: Combatant, spell: { ritual?: { reduced?: Ritu
   return null;
 }
 
-/** Verdict d'apprentissage de `spell` par `c`, sous `domaine` ou, absent, sous le premier où il peut le retenir
- *  (`domainesOuRetenir`) (LDB 46 l.14-20, LDB 10, #2312 ; HEPG 35 l.27). */
-export type VerdictApprentissage = 'dejaConnu' | 'nonEligible' | 'eligible';
+/** Ce qu'un élève lit de son maître : les sorts qu'il lui enseigne et le Niveau de Carrière qui en borne le nombre. */
+export type MaitreDesSorts = Pick<Combatant, 'spells' | 'careerLevel'>;
 
-export function verdictApprentissage(c: Combatant, spell: SpellData, cat: Catalogue = catalogueDuProcessus(), domaine?: string): VerdictApprentissage {
+/** Ce qui borne un apprentissage : le Domaine sous lequel retenir le sort, le maître de qui le tenir. */
+export interface ApprentissageDuSort { domaine?: string; maitre?: MaitreDesSorts }
+
+/** Verdict d'apprentissage de `spell` par `c`, sous `domaine` ou, absent, sous le premier où il peut le retenir
+ *  (`domainesOuRetenir`) (LDB 46 l.14-20, LDB 10, #2312 ; HEPG 35 l.27) ; l'élève d'une espèce à `sortsDuMaitre`
+ *  n'apprend que de son `maitre`, ou rien quand elle est à zéro. VDM 13 l.284, l.290 */
+export type VerdictApprentissage = 'dejaConnu' | 'nonEligible' | 'horsDuMaitre' | 'eligible';
+
+export function verdictApprentissage(c: Combatant, spell: SpellData, cat: Catalogue = catalogueDuProcessus(), { domaine, maitre }: ApprentissageDuSort = {}): VerdictApprentissage {
   const offerts = domainesOuRetenir(c, spell, cat);
   if (c.spells?.includes(spell.id) && (domaine === undefined || !offerts.length || domainesRetenus(c, spell.id).includes(domaine))) return 'dejaConnu';
-  if (domaine !== undefined && !offerts.includes(domaine)) return 'nonEligible';
-  return eligibleTalent(c, spell, cat) ? 'eligible' : 'nonEligible';
+  const max = entreeDe('species', c.species, cat)?.sortsDuMaitre;
+  if (max === 0 || (domaine !== undefined && !offerts.includes(domaine)) || !eligibleTalent(c, spell, cat)) return 'nonEligible';
+  if (max !== undefined && !maitre?.spells?.includes(spell.id)) return 'horsDuMaitre';
+  return 'eligible';
+}
+
+/** Le nombre de sorts, Rituels compris, que `c` tient de son `maitre` : un par Niveau de Carrière de celui-ci, au plus
+ *  `SpeciesData.sortsDuMaitre` ; `null` pour une espèce sans cette borne. VDM 13 l.284 */
+export function plafondDesSorts(c: Pick<Combatant, 'species'>, maitre: MaitreDesSorts | undefined, cat: Catalogue = catalogueDuProcessus()): number | null {
+  const max = entreeDe('species', c.species, cat)?.sortsDuMaitre;
+  return max === undefined ? null : Math.min(max, maitre?.careerLevel ?? 1);
 }
 
 /**
@@ -316,8 +343,8 @@ export function verdictApprentissage(c: Combatant, spell: SpellData, cat: Catalo
  *  - Chaos : le Sort de chaque prise du Talent est inclus (0, `sortsDesPrises`) ; au-delà, 100 PX, une prise
  *    de plus (LDB 10 l.706-708), et +1 Point de Corruption dans les deux cas — appliqués par l'acheteur.
  */
-export function spellCost(c: Combatant, spell: SpellData, cat: Catalogue = catalogueDuProcessus(), domaine?: string): number | null {
-  if (verdictApprentissage(c, spell, cat, domaine) !== 'eligible') return null;
+export function spellCost(c: Combatant, spell: SpellData, cat: Catalogue = catalogueDuProcessus(), conditions: ApprentissageDuSort = {}): number | null {
+  if (verdictApprentissage(c, spell, cat, conditions) !== 'eligible') return null;
   return prixDuSort(c, spell, sortsRetenus(c), cat);
 }
 
@@ -347,12 +374,13 @@ export function prixDuSort(c: Combatant, spell: SpellData, connus: readonly stri
 /** Un sort apprenable, le Domaine sous lequel le retenir (absent : il ne se retient sous aucun), et son coût. */
 export interface SortApprenable { spell: SpellData; domaine?: string; cost: number }
 
-/** Tous les sorts apprenables MAINTENANT par le héros, une fois par Domaine où il peut les retenir, avec leur coût. */
-export function learnableSpells(c: Combatant, cat: Catalogue = catalogueDuProcessus()): SortApprenable[] {
+/** Tous les sorts apprenables MAINTENANT par le héros, une fois par Domaine où il peut les retenir, de son `maitre` s'il
+ *  les tient de lui, avec leur coût. */
+export function learnableSpells(c: Combatant, cat: Catalogue = catalogueDuProcessus(), maitre?: MaitreDesSorts): SortApprenable[] {
   return collectionDuCatalogue('spells', cat).flatMap((spell) => {
     const domaines = domainesOuRetenir(c, spell, cat);
     return (domaines.length ? domaines : [undefined]).flatMap((domaine) => {
-      const cost = spellCost(c, spell, cat, domaine);
+      const cost = spellCost(c, spell, cat, { domaine, maitre });
       return cost === null ? [] : [{ spell, cost, ...(domaine ? { domaine } : {}) }];
     });
   });
@@ -403,12 +431,20 @@ export const GRIMOIRE_NI_MODS: CastingNumberMod[] = [
     multiply: 2,
     scope: { kinds: ['sort'] },
     source: { book: 'vents-de-la-magie', page: 164 },
-    desc: 'Lors du lancement de Sort son NI est doublé.',
   },
   {
     multiply: 4,
     scope: { kinds: ['rituel'] },
     source: { book: 'vents-de-la-magie', page: 164 },
-    desc: "Dans le cas d'un Rituel, son NI est quadruplé.",
+  },
+];
+
+/** NI d'un Rituel accompli entre deux aventures. VDM 02 l.777 */
+export const ACTIVITE_NI_MODS: CastingNumberMod[] = [
+  {
+    divide: 2,
+    round: 'superieur',
+    scope: { kinds: ['rituel'] },
+    source: { book: 'vents-de-la-magie', page: 34 },
   },
 ];

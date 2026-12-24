@@ -5,7 +5,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
 import type { EntreeDuJournal } from '../engine/journal';
-import { activeCombatant, buildAiInput, castSpell, checkFocusInterruption, franchirLeTour } from './combatFlow';
+import { activeCombatant, buildAiInput, castSpell, checkFocusInterruption, etapeDeFocalisation, franchirLeTour } from './combatFlow';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
 import { TIME_COST } from '../engine/timeCost';
 import type { BattleState } from './etat';
@@ -16,6 +16,8 @@ import type { CastableSpell } from './monde/ai';
 import { canCastFromGrimoire } from '../engine/grimoire';
 import { focaliserJusquA } from './sortDeTest.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
+import { roulerDeEtape } from './cascade';
+import { deFixe } from '../engine/dice.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { donnerUnTourNeuf, MELEE } from './combatDeTest.testkit';
 import { offresDeLActif } from './actionRegistry';
@@ -70,6 +72,18 @@ describe('réserve de Focalisation — focaliser puis lancer un autre sort du m�
     banc.setState({ pendingCast: { casterId: w.id, targetId: w.id, spellId: GRAND.id, missile: false, result: null } });
     banc.getState().jetLancer('incantation');
     expect(banc.getState().pendingCast!.result!.niRequired).toBe(6);
+  });
+});
+
+describe('DR de réussite borné à un Domaine, à l’étape de Focalisation (LDB 10 l.19)', () => {
+  it('compte quand le Sort se lance sous ce Domaine, et pas sous un autre', () => {
+    const dr = (domaine?: string): number => {
+      const w = sorciere();
+      if (domaine) w.activeEffects = [{ label: 'Affinité', bonus: 0, duration: { scale: 'adventure' }, drBonus: [{ skill: { id: 'focalisation' }, domaine, bonus: 2 }] }] as never;
+      banc.setState({ party: [w] });
+      return roulerDeEtape(garanti(etapeDeFocalisation(banc.getState, w, grand()), w.id, 'étape de Focalisation') as Parameters<typeof roulerDeEtape>[0], deFixe(5)).sl;
+    };
+    expect([dr(DOMAINE_A.id) - dr(), dr('autre-domaine') - dr()]).toEqual([2, 0]);
   });
 });
 

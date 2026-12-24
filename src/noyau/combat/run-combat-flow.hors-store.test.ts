@@ -257,10 +257,10 @@ it('la table privée ouvre la porte au dé et exclut le chemin pur', () => {
   const branche: Flow = { kind: 'si', condition: { kind: 'regle', regle: { id: 'test-critiques-doubles' }, valeur: true },
     alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'rollTable', table }] } },
   };
-  expect([avecTable, catalogue, avecTable].map((cat) => brancheDuWalkerDeCombat(branche, cat))).toEqual([true, false, true]);
+  expect(brancheDuWalkerDeCombat(branche)).toBe(true);
   const pur = (cat: typeof catalogue) => runPureFlowLines(combattantDeTest(), undefined, branche, {
     catalogue: cat, auteurId: null, idNeuf: idsDeTest, rng: deFixe(1),
   });
   expect(() => pur(avecTable)).toThrow(/une op à DÉ ouvre sa magnitude à la porte/);
-  expect(pur(catalogue)).toEqual([]);
+  expect(() => pur(catalogue)).toThrow(/une op à DÉ ouvre sa magnitude à la porte/);
 });

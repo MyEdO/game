@@ -7,14 +7,14 @@ import { catalogueDuBanc } from '../noyau/banc.testkit';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import {
-  armourCastDRPenalty, castingNumberOf, castTestDRModsInconditionnels, castTestDRModsSurReussite, focalisationPour, focusSkillFor,
+  armourCastDRPenalty, castingNumberOf, castTestDRModsInconditionnels, focalisationPour, focusSkillFor,
 } from './magic';
 import {
   auDomaineDuLancement, domaineDuLancement, domainesDuLancement, domainSpellsKnown, retenirLeSort, spellCost, verdictApprentissage,
 } from './grimoire';
 import { arcaneDomainGate } from './careerSlots';
 import type { Combatant } from './types';
-import { DOMAINE_A, DOMAINE_B, SORT_A, SORT_COMMUN } from './ventsDeTest.testkit';
+import { DOMAINE_A, DOMAINE_B, SORT_A, SORT_B, SORT_COMMUN } from './ventsDeTest.testkit';
 import {
   arcanes, BATON, catalogueAPlusieursDomaines, DOMAINE_DE_METAL, DOMAINE_NOIR, focalisation, mageDeDeuxDomaines, objetDuVent, ROBE, SORT_A_B, SORT_A_C, SORT_NOIR,
 } from './plusieursDomaines.testkit';
@@ -37,11 +37,11 @@ describe('un Sort commun se retient sous un Domaine (HEPG 35 l.25-29)', () => {
     const w = mageDeDeuxDomaines({ characteristics: { intelligence: 10, 'force-mentale': 40 } });
     retenant(w, SORT_A.id);
     retenirLeSort(w, sort(SORT_A.id), undefined, cat);
-    expect(spellCost(w, sort(SORT_COMMUN.id), cat, A)).toBe(100);
+    expect(spellCost(w, sort(SORT_COMMUN.id), cat, { domaine: A })).toBe(100);
     retenant(w, SORT_COMMUN.id, A);
-    expect(verdictApprentissage(w, sort(SORT_COMMUN.id), cat, A)).toBe('dejaConnu');
-    expect(verdictApprentissage(w, sort(SORT_COMMUN.id), cat, B)).toBe('eligible');
-    expect(spellCost(w, sort(SORT_COMMUN.id), cat, B)).toBe(200);
+    expect(verdictApprentissage(w, sort(SORT_COMMUN.id), cat, { domaine: A })).toBe('dejaConnu');
+    expect(verdictApprentissage(w, sort(SORT_COMMUN.id), cat, { domaine: B })).toBe('eligible');
+    expect(spellCost(w, sort(SORT_COMMUN.id), cat, { domaine: B })).toBe(200);
     retenant(w, SORT_COMMUN.id, B);
     expect(w.spells).toEqual([SORT_A.id, SORT_COMMUN.id]);
     expect(spellCost(w, sort(SORT_A_B.id), cat), 'le Sort commun retenu deux fois compte deux fois au prix du suivant').toBe(300);
@@ -118,7 +118,7 @@ describe('un Sort à deux Vents (HEPG 37 l.5-11)', () => {
     expect(comptes()).toEqual([0, 1, 0]);
     w.talents = arcanes(METAL, A, B);
     expect(comptes()).toEqual([0, 1, 0]);
-    expect(verdictApprentissage(w, sort(SORT_A_B.id), cat, A), 'il ne se rachète pas sous son autre Vent').toBe('dejaConnu');
+    expect(verdictApprentissage(w, sort(SORT_A_B.id), cat, { domaine: A }), 'il ne se rachète pas sous son autre Vent').toBe('dejaConnu');
   });
 });
 
@@ -133,7 +133,7 @@ describe('l’armure ignorée est celle du Domaine lancé (HEPG 41 l.13)', () =>
 });
 
 describe('un objet lié à un Domaine (VDM 12 l.23-50 ; HEPG 41 l.29)', () => {
-  const dr = (w: Combatant, domaine: string) => castTestDRModsSurReussite(w, 'focalisation', { spell: lanceEn(SORT_COMMUN.id, domaine), env: {} }, cat);
+  const dr = (w: Combatant, domaine: string) => castTestDRModsInconditionnels(w, 'focalisation', { spell: lanceEn(SORT_COMMUN.id, domaine), env: {} }, cat);
   it('la robe ne sert que son Domaine ; deux robes de Domaines différents servent chacune le leur ; sans Domaine, aucune', () => {
     const une = mageDeDeuxDomaines({ items: [objetDuVent(ROBE.id, A, cat)] });
     expect([dr(une, A), dr(une, B)]).toEqual([1, 0]);
@@ -154,6 +154,7 @@ describe('un objet lié à un Domaine (VDM 12 l.23-50 ; HEPG 41 l.29)', () => {
     const ni = (spec: string | undefined, spell: ReturnType<typeof sort>) =>
       castingNumberOf(spell, {}, [], mageDeDeuxDomaines({ items: [objetDuVent(BATON.id, spec, cat)] }), cat);
     expect([ni(A, sort(SORT_A.id)), ni(B, sort(SORT_A.id)), ni(B, lanceEn(SORT_COMMUN.id, A)), ni(undefined, sort(SORT_A.id))]).toEqual([1, 2, 1, 1]);
+    expect(ni(undefined, sort(SORT_B.id)), 'sans Domaine nommé, il sert celui du lancement, pas le premier').toBe(1);
     expect(ni(A, { ...sort(SORT_A.id), cn: 0 })).toBe(0);
     expect(ni(B, auDomaineDuLancement(mageDeDeuxDomaines({ talents: arcanes(NOIR) }), sort(SORT_NOIR.id), cat)), 'le bâton du Vent B sert le Domaine noir').toBe(1);
   });

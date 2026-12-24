@@ -1,17 +1,12 @@
 /** LDB 48 l.11, l.106, l.203, l.302, l.399, l.501, l.588, l.690 */
-import type { FabriqueDId } from './fabriqueDId';
-import type { Combatant, HitLocation } from './types';
-import { lierLesTirages, type TriggeredEffect } from './flowCore';
-import { RNG } from './dice';
+import type { Combatant, EffectSource, HitLocation } from './types';
+import type { EffectOp, Flow, TriggeredEffect } from './flowCore';
 import { bypassedAP } from './armourBypass';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
 import { arcaneDomainOf } from './combatFeatures/dispatch';
-import { applyOps } from './ops';
 import type { EnvironnementDeScene } from '../data/schemas/grammaire/valeurs';
-import { resolveFormula } from './formule';
-import type { EntreeDuJournal } from './journal';
 
 /** Forme MINIMALE d'un sort pour la résolution de son Domaine : le RUNTIME lit le seul `domainId` ;
  *  absent = Sort sans Domaine (Magie Mineure, Prière…). `vents` : les Vents d'un Sort qui en réunit plusieurs. */
@@ -71,16 +66,12 @@ export function isSorceryDomain(spell: SpellDomainRef, cat: Catalogue = catalogu
   return entreeDe('domains', spell.domainId?.id, cat)?.sorcery === true;
 }
 
-/** Ops post-incantation appliquées AU LANCEUR après un Sort de Domaine réussi — PARAMÈTRE en données
- *  (`DomainData.casterOps` : `GameOp[]`). Ex. Bête (Ghur) : `grantTrait` Peur 1 pendant 1d10 Rounds.
- *  Une valeur liée (`{tire, de}`) se tire UNE fois pour toutes les ops (Ruine, LRCC 23 l.183 ; MyEdO/game#5888).
- *  Exécutées via `applyOps` — source unique, pas de réimplémentation de grantTrait ici. */
-export function domainCasterOps(caster: Combatant, spell: SpellDomainRef, rng: RNG, idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus()): EntreeDuJournal[] {
+/** Le Flow que le Domaine d'un Sort réussi joue AU LANCEUR (`DomainData.casterOps`) et l'entité qui le pose, ou `null`. Une
+ *  valeur liée (`{tire, de}`) y vaut pour toutes les ops. LDB 48 l.9 ; LRCC 23 l.183 ; MyEdO/game#5888 */
+export function flowDuDomaine(spell: SpellDomainRef, cat: Catalogue = catalogueDuProcessus()): { flow: Flow<EffectOp>; label: string; source: EffectSource } | null {
   const domaine = entreeDe('domains', spell.domainId?.id, cat);
-  const ops = domaine?.casterOps;
-  if (!domaine || !ops?.length) return [];
-  const lies = lierLesTirages(ops, (de) => resolveFormula(de, caster, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat));
-  return applyOps(caster, lies, { rng, idNeuf, auteurId: null, label: 'Attribut de domaine', source: { kind: 'domaine', id: domaine.id }, catalogue: cat });
+  if (!domaine?.casterOps?.length) return null;
+  return { flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: domaine.casterOps } }, label: domaine.label, source: { kind: 'domaine', id: domaine.id } };
 }
 
 // Magie des mers (MDG 02 l.178-186 : « Les modificateurs suivants s'appliquent aux tentatives de
@@ -91,7 +82,7 @@ const VENT = { tempete: 'violente-tempete', calme: 'calme-plat' } as const satis
 
 /** Feu (Aqshy, l.182) : « Les Tests de Focalisation pour ce Domaine subissent -1 DR. »
  *  Omission ASSUMÉE (#337) : l'exception « +1 DR si le sort cible un vaisseau EN FLAMMES » (même
- *  ligne) n'est pas modélisée — `resolveFocus` n'a pas de cible physique (pas de `target: Combatant`),
+ *  ligne) n'est pas modélisée — le Test de Focalisation n'a pas de cible physique,
  *  donc rien à tester pour l'État *En flammes* d'une COQUE. Nécessiterait de faire porter une cible
  *  au Test de Focalisation (chantier hors périmètre #337). */
 export function domainSeaFocalisationDR(spell: SpellDomainRef, atSea: boolean, cat: Catalogue = catalogueDuProcessus()): number {
@@ -133,8 +124,8 @@ export function domainSeaWidensCritFumble(spell: SpellDomainRef, atSea: boolean,
  * `VDM 07 l.42-48` (Azyr, 91) · `VDM 08 l.36-40` (Ulgu, 103) · `VDM 09 l.38-42` (Shyish, 115)
  * `VDM 10 l.38-42` (Aqshy, 127) · `VDM 11 l.38-44` (Ghur, 139).
  *
- * POINT DE LECTURE UNIQUE de la donnée : `resolveCasting`/`resolveFocus`/`castLandProbability`
- * (`engine/magic`) n'appellent que cette fonction, et aucun Domaine n'y est nommé.
+ * POINT DE LECTURE UNIQUE de la donnée : `castTestDRModsInconditionnels` (`engine/magic`)
+ * n'appelle que cette fonction, et aucun Domaine n'y est nommé.
  */
 export type WindTest = 'incantation' | 'focalisation' | 'seconde-vue';
 

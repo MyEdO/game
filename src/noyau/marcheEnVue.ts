@@ -12,7 +12,7 @@ import type { RaisonDuRefus } from '../engine/journal';
 import type { Jeu } from './etat';
 import type { GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
 import { bourseOf } from '../engine/bourse';
-import { fromBrass, PA_PER_CO, toBrass, type Money } from '../engine/money';
+import { enCo, fromBrass, PA_PER_CO, toBrass, type Money } from '../engine/money';
 import { carrierFreeEnc, findCargoById, type CargoCarrier, type CargoLot } from '../engine/cargo';
 import { nomDe } from '../engine/nom';
 import { marchandeurDuGroupe } from './negoceDeCargaison';
@@ -97,9 +97,6 @@ export interface MarcheEnVue {
   achat: CompteDeLAchat | null;
   cargaison: (PorteurEnVue & { lots: LotEnVue[] })[];
 }
-
-/** Un prix noté en CO. */
-const enCo = (gold: number): Money => fromBrass(gold * PA_PER_CO);
 
 /** Le choix `axe` du marché `fenetre`, à la valeur `valeur`. */
 const choix = (fenetre: FenetreDuMarche, axe: AxeDe<FenetreDuMarche>, valeur: string): GesteDuNoyau => ({ verbe: VERBE_DE_CHOIX, args: [fenetre, axe, valeur] });

@@ -23,7 +23,7 @@ describe('une distance de règle en mots', () => {
 
   it.each([
     ['le sort hors de portée', (p): RaisonDuRefus => ({ motif: 'sortHorsDePortee', sort: { id: 'dard' }, portee: 12, ...p }), '(24 m)', '(12 cases)'],
-    ['la zone hors de portée', (p): RaisonDuRefus => ({ motif: 'zoneHorsDePortee', sort: { id: 'dard' }, portee: 2.25, ...p }), '(4,5 m)', '(2.25 cases)'],
+    ['la zone hors de portée', (p): RaisonDuRefus => ({ motif: 'zoneHorsDePortee', sort: { id: 'dard' }, portee: 2.25, ...p }), '(4,5 m)', '(2,25 cases)'],
     ['le Mouvement qui manque', (p): RaisonDuRefus => ({ motif: 'mouvementInsuffisant', qui, cout: 2, geste: 'grimper', ...p }), '(4 m)', '(2 cases)'],
   ] satisfies [string, (p: typeof VILLE) => RaisonDuRefus, string, string][])('%s', (_, refus, enVille, surGrille) => {
     expect(humanizeRefus(refus(VILLE))).toContain(enVille);

@@ -12,11 +12,27 @@ import {
 } from '../engine/advancement';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import { carriereOuverteA } from '../data/schemas/catalogue/carrieresAleatoires';
+import { carriereOuverteA, careersForSpecies } from '../data/schemas/catalogue/carrieresAleatoires';
 import { ligneDuHeros, niveauVise, premierNiveau, type NiveauDeCarriere } from '../data/schemas/catalogue/porteurs';
 import { catalogueDu } from '../engine/catalogueDu';
-import { talentMaxReached, arcaneDomainGate, parseRefKey, refKey } from '../engine/careerSlots';
-import { eligibleTalent, spellCost, verdictApprentissage, type SortApprenable } from '../engine/grimoire';
+import {
+  talentMaxReached,
+  arcaneDomainGate,
+  parseRefKey,
+  refKey,
+  interditALEspece,
+} from '../engine/careerSlots';
+import {
+  eligibleTalent,
+  spellCost,
+  verdictApprentissage,
+  type SortApprenable,
+  plafondDesSorts,
+  vautUnePrise,
+  type ApprentissageDuSort,
+  type MaitreDesSorts,
+  type VerdictApprentissage,
+} from '../engine/grimoire';
 import { modeleDe } from '../engine/modeleDeProgression';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
@@ -49,11 +65,12 @@ function refusDeCompetenceHorsCarriere(hero: Combatant, competence: RefDesignee,
   return fermee ? { motif: 'advancedSkillOutOfCareer', qui: nomDe(hero), competence } : null;
 }
 
-/** Refus d'acquérir le Talent (id, spec) propre au Talent : Maxi atteint (LDB 10), puis Domaine
+/** Refus d'acquérir le Talent (id, spec) propre au Talent : interdit à l'espèce (`interditALEspece`), Maxi atteint (LDB 10), puis Domaine
  *  arcanique refusé (`arcaneDomainGate`, LDB 46 l.177). Verdict UNIQUE d'`acheterLeTalent` et de la vue
  *  d'avancement ; le combat et les PX se refusent à part (`refusDepensePx`). */
 export function refusDAcquerirLeTalent(hero: Combatant, talentId: string, spec: string | undefined, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const quoi = { talent: { id: talentId, spec } };
+  if (interditALEspece(hero, 'talent', quoi.talent, cat)) return { motif: 'progressionRefusee', qui: nomDe(hero), quoi, raison: { motif: 'interditALEspece' } };
   if (talentMaxReached(hero, talentId, spec, cat)) return { motif: 'progressionRefusee', qui: nomDe(hero), quoi, raison: { motif: 'talentMax' } };
   if (spec == null || !entreeDe('talents', talentId, cat)?.grantsArcaneDomain) return null;
   const gate = arcaneDomainGate(hero, spec, cat);
@@ -102,38 +119,47 @@ export function sortDeLaCle(cle: string, cat: Catalogue): { sp: EntreeDuDataset<
 }
 
 /** Le prix d'apprendre `sp` (`spellCost`, `full`) et le prix de CET achat (`cout`) sous la remise `discountXp`
- *  (ACE 12 l.55) ; `null` : le sort est déjà connu ou inapprenable. */
-export function prixDuSort(hero: Combatant, sp: EntreeDuDataset<'spells'>, opts: { discountXp?: number; domaine?: string }, cat: Catalogue = catalogueDuProcessus()): { full: number; cout: number } | null {
-  const full = spellCost(hero, sp, cat, opts.domaine);
+ *  (ACE 12 l.55) ; `null` : le sort est déjà connu, inapprenable ou ignoré du `maitre`. */
+export function prixDuSort(hero: Combatant, sp: EntreeDuDataset<'spells'>, opts: { discountXp?: number } & ApprentissageDuSort, cat: Catalogue = catalogueDuProcessus()): { full: number; cout: number } | null {
+  const full = spellCost(hero, sp, cat, opts);
   if (full == null) return null;
   return { full, cout: opts.discountXp && full > 0 ? Math.min(full, Math.max(100, full - opts.discountXp)) : full };
 }
 
-/** Refus d'apprendre le sort de clé `cle` (`cleDuSortAApprendre`) : sort introuvable, déjà connu ou inapprenable, PX (remise `opts` comprise,
+const MOTIF_DU_VERDICT = { dejaConnu: 'sortDejaConnu', nonEligible: 'sortInapprenable', horsDuMaitre: 'sortInconnuDuMaitre' } as const satisfies Record<Exclude<VerdictApprentissage, 'eligible'>, string>;
+
+/** Refus d'apprendre le sort de clé `cle` (`cleDuSortAApprendre`) : sort introuvable, déjà connu, inapprenable ou ignoré du
+ *  `maitre`, nombre de sorts tenus de lui atteint (`plafondDesSorts`, un sort retenu sous plusieurs Domaines compté une
+ *  fois), PX (remise `opts` comprise,
  *  `prixDuSort`), puis Maxi du Talent de Magie du Chaos qui le paie (LDB 10 l.704-708) — ou `null`. Verdict UNIQUE
  *  d'`acheterLeSort` et de son offre (`gesteDAchatDuSort`) ; le combat se refuse à part (`refusDepensePx`). */
-export function refusDAchatDuSort(hero: Combatant, cle: string, opts: { discountXp?: number } = {}, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
+export function refusDAchatDuSort(hero: Combatant, cle: string, opts: { discountXp?: number; maitre?: MaitreDesSorts } = {}, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const { sp, id, domaine } = sortDeLaCle(cle, cat);
   if (!sp) return { motif: 'sortAbsent', id };
-  const prix = prixDuSort(hero, sp, { ...opts, ...(domaine ? { domaine } : {}) }, cat);
-  if (!prix) return { motif: verdictApprentissage(hero, sp, cat, domaine) === 'dejaConnu' ? 'sortDejaConnu' : 'sortInapprenable', qui: nomDe(hero), sort: { id: sp.id } };
+  const verdict = verdictApprentissage(hero, sp, cat, { domaine, maitre: opts.maitre });
+  if (verdict !== 'eligible') return { motif: MOTIF_DU_VERDICT[verdict], qui: nomDe(hero), sort: { id: sp.id } };
+  const plafond = plafondDesSorts(hero, opts.maitre, cat);
+  const connus = hero.spells ?? [];
+  if (plafond !== null && !connus.includes(sp.id) && connus.length >= plafond) return { motif: 'sortsDuMaitreAtteints', qui: nomDe(hero), n: plafond };
+  const prix = prixDuSort(hero, sp, { ...opts, domaine }, cat)!;
   const manque = refusDePx(hero, prix.cout);
   if (manque) return manque;
   const talent = eligibleTalent(hero, sp, cat)!;
-  return talent.kind === 'chaos' && prix.full > 0 && talentMaxReached(hero, talent.talentId, talent.spec, cat) ? { motif: 'talentMax' } : null;
+  return vautUnePrise(talent, sp) && prix.full > 0 && talentMaxReached(hero, talent.talentId, talent.spec, cat) ? { motif: 'talentMax' } : null;
 }
 
-/** La Carrière `careerId` est-elle fermée à l'Espèce de `hero` (`carriereOuverteA`) ? LDB 05 l.275, l.310 ; CRB 048 l.72 */
+/** La Carrière `careerId` est-elle fermée à l'Espèce de `hero` (`carriereOuverteA`), ou, sans Espèce (une recrue de fiche),
+ *  absente des carrières offertes à tous (`careersForSpecies`) ? LDB 05 l.275, l.310 ; CRB 048 l.72 */
 function especeFermee(hero: Combatant, careerId: string, cat: Catalogue): boolean {
   const carriere = entreeDe('careers', careerId, cat);
   const espece = entreeDe('species', hero.species, cat);
-  return carriere !== undefined && espece !== undefined && !carriereOuverteA(carriere, espece, cat);
+  return carriere !== undefined && !(espece ? carriereOuverteA(carriere, espece, cat) : careersForSpecies(undefined, true, cat).some((c) => c.id === careerId));
 }
 
 /** Le Niveau `niveau` est-il réservé (`races`) à d'autres peuples que celui de `hero` ? #7492 */
 export function niveauFerme(hero: Combatant, niveau: NiveauDeCarriere, cat: Catalogue = catalogueDuProcessus()): boolean {
   const espece = entreeDe('species', hero.species, cat);
-  return niveau.races !== undefined && !(espece && niveau.races.includes(espece.refChar));
+  return niveau.races !== undefined && !(espece && niveau.races.some((race) => race === espece.refChar));
 }
 
 /** Contexte d'un changement de Carrière de `hero` vers (`newCareer`, `newLevel`) : niveau courant validé (fourni par

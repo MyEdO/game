@@ -991,11 +991,21 @@ Nouveauté VDM : certains sorts portent *« Vortex aléatoire »* dans leur desc
 
 ## Sorts de Contact — bâton enchanté (ajout VDM)
 
-**Sources RAW :** `VDM 02 l.103`
+**Sources RAW :** `VDM 02 l.103`, `VDM 12 l.48`, `VDM 12 l.50`
 
 Ajout VDM aux [Sorts de Contact en Combat (LDB)](#sorts-de-contact-en-combat). Le socle reste : Test d'Incantation réussi, puis **Test opposé de Corps à corps (Bagarre)** contre Corps à corps ou Esquive (localisation d'un *Projectile magique* déterminée par ce test). VDM ajoute que certains objets magiques (ex. bâtons enchantés) permettent de profiter de leur **allonge** : on remplace alors le Test de Corps à corps (Bagarre) par un Test de **Corps à corps plus approprié** (ex. *Corps à corps (Arme d'hast)* pour un bâton enchanté). Ce test sert **uniquement** à toucher la cible avec l'objet — ce n'est **pas** une attaque infligeant des Dégâts en plus des effets du Sort.
 
 > **Verbatim** (l.103) : « Certains objets magiques, comme des bâtons enchantés, permettent à un lanceur de sorts de profiter de leur allonge quand ils lancent des Sorts de contact. »
+
+**NI :** un bâton enchanté **porté** réduit de 1 le NI des Sorts de son Domaine associé (minimum 0), et de tout Sort d'Arcane.
+
+> **Verbatim** (`VDM 12 l.48`) : « Tant qu'un lanceur de sorts porte un bâton enchanté, il réduit de 1 le NI des Sorts du Domaine associé, jusqu'à un minimum de 0. Ceci s'applique également à n'importe quel Sort d'Arcane qu'il lance. »
+
+**Bâton qui attire *Dhar* :** tant qu'il est porté, un Test contre la Corruption par jour, Exposition Mineure.
+
+> **Verbatim** (`VDM 12 l.50`) : « Autrement dit, les sorciers qui manipulent plus d'un vent doivent utiliser un bâton qui est propre à chaque vent, ou bien qui attire Dhar. Ce dernier est source d'Exposition Mineure à la Corruption (**WFJDR**, page 182) et tant que le lanceur de sorts le porte, il doit effectuer un Test contre la Corruption une fois par jour. »
+
+**Implémente :** [État calculé](../implemente.generated.md#4emagiesorts-de-contact-baton-enchante-ajout-vdm)
 
 **Voir aussi :** [Sorts de Contact en Combat](#sorts-de-contact-en-combat)
 
@@ -1341,6 +1351,8 @@ Liste des Rituels VDM (NI / Type / PX d'apprentissage lus dans chaque bloc de r�
 
 > **Verbatim NI variable** (l.718) : « **NI :** égal aux Points de Blessure de la Bête **Type :** Domaine de la Bête »
 > **Verbatim NI variable** (l.567) : « **NI :** Force Mentale de l'entité **Type :** Domaine de la Mort **PX d'apprentissage :** 400 »
+
+**Implémente :** [État calculé](../implemente.generated.md#4emagierituels-liste-vdm)
 
 **Voir aussi :** [La Magie Rituelle (VDM)](#la-magie-rituelle-nouveau--vdm), [Créer un Fabriqué (VDM)](#créer-un-fabriqué--profil--traits-de-fabriqué-vdm), [Créer un familier (VDM)](#créer-un-familier--traits-de-familier-vdm)
 

@@ -77,9 +77,10 @@ function liensReciproques(banc: ReturnType<typeof ouvrirLeBanc>, h: Combatant): 
 
 describe('« Comment ça a pu rater ? » rend au porteur son état d’avant le coup : LDB 17 l.32', () => {
   it('mort-auto d’un Inconscient qui portait déjà un Critique (LDB 16 l.113) : son Critique et ses séquelles d’avant restent', () => {
-    const { banc, H, E } = horsBataille(testScene(), catalogueDeCibleInconsciente('mort-auto'));
-    frapper(banc, E, H, [22, 12, 1, 53]);
+    const { banc, H: blesse, E } = horsBataille(testScene(), catalogueDeCibleInconsciente('mort-auto'));
+    frapper(banc, E, blesse, [22, 12, 1, 53]);
     draineCascade(banc.getState);
+    const [H] = banc.getState().party;
     expect(banc.getState().pendingFateSave).toBeNull();
     expect([H.criticalWounds, H.critEntriesSuffered], 'chemin : un Critique antérieur porté').toEqual([1, ['machoire-fracturee']]);
     expect(H.traumas?.length, 'chemin : sa séquelle portée').toBeGreaterThan(0);
@@ -437,7 +438,7 @@ describe('« Comment ça a pu rater ? » emporte la Corruption que le coup doit 
   type LeBanc = ReturnType<typeof ouvrirLeBanc>;
   /** Le niveau de chaque Exposition due, le slot puis la file ; `seuil` pour un Test de seuil. */
   const dues = ({ getState }: LeBanc) => [getState().pendingCorruption, ...getState().corruptionQueue].flatMap((p) => (p ? [[p.heroId, p.level ?? 'seuil']] : []));
-  const exposer = (banc: LeBanc, h: Combatant, level: 'moderee' | 'majeure') => crochetsDeCorruption(banc.getState, banc.setState).onCorruptionExposure(h, level, 'physique', undefined);
+  const exposer = (banc: LeBanc, h: Combatant, level: 'moderee' | 'majeure') => crochetsDeCorruption(banc.getState, banc.setState).onCorruptionExposure(h, { niveau: level, auteurId: null }, 'physique', undefined);
   /** Le coup létal de E, la mort suspendue au Destin. */
   const coupLetal = (banc: LeBanc, H: Combatant, E: Combatant, arme: Weapon = MALEPIERRE) => {
     frapper(banc, E, H, [10, 90], arme);
