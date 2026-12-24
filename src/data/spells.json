@@ -36112,9 +36112,7 @@
             "ops": [
               {
                 "op": "aura",
-                "portee": {
-                  "bonusOf": "force-mentale"
-                },
+                "rangeChar": "force-mentale",
                 "affects": "tous",
                 "passive": [
                   {
