@@ -7,16 +7,19 @@
 import type { OpsCtx } from '../../engine/ops';
 import { battleRng } from '../battleRng';
 import type { Get, Set } from '../flowTypes';
-import { instantaneAvantLeCoup, perdreDesBlessures, subirUneBlessureCritique } from '../combatFlow';
+import { instantaneAvantLeCoup, perdreDesBlessures, porterUneTouche, subirUneBlessureCritique } from '../combatFlow';
 import { ouvrirLUsure } from '../usureDArmure';
 import { rattraperLaChute } from '../combatEffects';
 import { crochetDeMaladie } from '../maladiesALaPorte';
 import { routeTriggeredTest } from './triggeredTest';
 
-/** La perte hors coup est `perdreDesBlessures` sur le porteur tel qu'avant elle. LDB 18 l.17 ; CRB 038 l.9 */
+/** La perte hors coup est `perdreDesBlessures` sur le porteur tel qu'avant elle ; celle d'une touche, `porterUneTouche`.
+ *  LDB 18 l.17 ; CRB 038 l.9 ; AA 07 l.36 */
 export function crochetsDeBlessure(get: Get, set: Set): Required<Pick<OpsCtx, 'onPerteHorsCoup' | 'onBlessureCritique' | 'onTestImpose' | 'onPieceMenacee' | 'onChute' | 'onTempsDeMaladie'>> {
   return {
-    onPerteHorsCoup: (cible, perte, sortie) => perdreDesBlessures(get, set, cible, perte, sortie, instantaneAvantLeCoup(cible)),
+    onPerteHorsCoup: (cible, perte, sortie) => (perte.touche
+      ? porterUneTouche(get, set, cible, perte, perte.touche, sortie)
+      : perdreDesBlessures(get, set, cible, perte, sortie, instantaneAvantLeCoup(cible))),
     onBlessureCritique: (cible, blessure, sortie) => subirUneBlessureCritique(get, set, cible, blessure, sortie),
     onTestImpose: (cible, epreuve, source) => routeTriggeredTest(get, set, cible, cible, epreuve, { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, source }),
     onPieceMenacee: (cible, fait) => ouvrirLUsure(get, set, cible, fait),
