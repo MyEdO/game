@@ -2339,6 +2339,8 @@ export type UpkeepDeferTest = (spec: {
   | SansTest & { kind: 'temps-de-maladie'; de: { spec: DiceSpec; unite: string }; tirage?: never }
   /** Aucun Test encore : l'épreuve que la maladie `epreuve` tire. Lustria 79 l.111-126 */
   | SansTest & { kind: 'epreuve-de-maladie'; tirage: { epreuve: string }; de?: never }
+  /** Aucun Test : le d100 de la maladie `meta.diseaseName`, contractée à `pourcent` ou dessous. SYL 16 l.72 */
+  | SansTest & { kind: 'risque-de-maladie'; pourcent: number; tirage?: never; de?: never }
 )) => void;
 
 /** Ce qu'un dé d'entretien n'est pas : un Test. */

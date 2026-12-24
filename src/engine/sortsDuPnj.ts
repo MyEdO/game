@@ -23,6 +23,7 @@ import type { RaisonDuRefus } from './journal';
 import { quotasDesGabarits, sortsConnusDesGabarits } from './gabaritsDeCreature';
 import type { GabaritApplique } from '../data/schemas/grammaire/gabaritDeCreature';
 import { effetsAgissants } from './suspension';
+import { opsDuPorteur } from './trauma';
 
 type SpellData = EntreeDuDataset<'spells'>;
 
@@ -113,15 +114,18 @@ export function sortsConnus(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   return [...new Set([...connus, ...offerts])];
 }
 
-/** Les sorts que les effets `sortOuvert` de `c` lui ouvrent, avec leur modificateur s'il les connaît et la divinité sous
- *  laquelle il les prie. Lustria 86 l.82 ; #6733 */
-export function sortsOuverts(c: Combatant): NonNullable<ActiveEffect['sortOuvert']>[] {
-  return effetsAgissants(c).flatMap((e) => (e.sortOuvert ? [e.sortOuvert] : []));
+/** Les sorts que les effets et les passifs `sortOuvert` de `c` lui ouvrent, avec leur modificateur s'il les connaît et la
+ *  divinité sous laquelle il les prie. Lustria 86 l.82 ; Salzenmund 59 l.95 ; #6733 */
+export function sortsOuverts(c: Combatant, cat: Catalogue = catalogueDuProcessus()): NonNullable<ActiveEffect['sortOuvert']>[] {
+  return [
+    ...effetsAgissants(c).flatMap((e) => (e.sortOuvert ? [e.sortOuvert] : [])),
+    ...opsDuPorteur(c, 'sortOuvert', cat).flatMap((o) => (o.spell ? [{ spell: o.spell.id, ...(o.mod === undefined ? {} : { mod: o.mod }), ...(o.dieu ? { dieu: o.dieu.id } : {}) }] : [])),
+  ];
 }
 
 /** Les sorts que `c` lance : ceux qu'il connaît (`sortsConnus`) et ceux qu'un effet lui ouvre (`sortsOuverts`). */
 export function sortsDisponibles(c: Combatant, cat: Catalogue = catalogueDuProcessus()): string[] {
-  return [...new Set([...sortsConnus(c, cat), ...sortsOuverts(c).map((o) => o.spell)])];
+  return [...new Set([...sortsConnus(c, cat), ...sortsOuverts(c, cat).map((o) => o.spell)])];
 }
 
 /** Les listes de sorts que les Talents de lanceur (`casterTalents`) et les Traits Lanceur de Sorts (`spellcaster`) ou

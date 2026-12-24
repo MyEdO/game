@@ -723,7 +723,8 @@
     "capabilities": {
       "grantGroups": [
         "religion"
-      ]
+      ],
+      "castingKind": "beni"
     }
   },
   {
@@ -7119,6 +7120,10 @@
       "encumbranceFactor": 2,
       "consumptionFactor": 2,
       "castingChar": "endurance",
+      "castingSkill": {
+        "id": "langue",
+        "spec": "magick"
+      },
       "castingHunger": true
     }
   },
@@ -10042,6 +10047,47 @@
           }
         }
       ]
+    }
+  },
+  {
+    "id": "condamnation",
+    "type": "traits",
+    "label": "Condamnation",
+    "descRef": {
+      "book": "salzenmund",
+      "ch": "59",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "despair-template",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "baa15190196f5b85"
+        }
+      ]
+    },
+    "source": {
+      "book": "salzenmund",
+      "page": 116,
+      "note": "Salzenmund 59 l.95"
+    },
+    "passive": [
+      {
+        "op": "sortOuvert",
+        "spell": {
+          "id": "condamne"
+        },
+        "dieu": {
+          "id": "morr"
+        }
+      }
+    ],
+    "capabilities": {
+      "castingChar": "force-mentale",
+      "castingSkill": {
+        "id": "priere"
+      }
     }
   }
 ]

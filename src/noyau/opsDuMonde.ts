@@ -133,6 +133,7 @@ import { t } from '../i18n';
 import { gaterLesVivres, ouvrirLActiviteSupplementaire, ouvrirLeTestDExposition } from './travelPostes';
 import { rangeeDeRencontreDuJour } from './rencontresDeVoyage';
 import { changerLesEtapes, trajetDEtape, voyageursDuHeros, type TrajetDEtape } from './voyageursDuTrajet';
+import { aCoule, subirLePeril } from './riverVoyageFlow';
 import { prendreUnJourDeRetard, tomberDansLEmbuscade } from './travelFlow';
 import { garanti } from '../lib/garanti';
 
@@ -180,8 +181,8 @@ const reecrireLeTrajet = (get: Get, set: Set, op: NomDOpDuTrajet, f: (plan: NonN
 const sansLaBeteEnFuite = (get: Get, set: Set, op: NomDOpDuTrajet): void =>
   reecrireLeTrajet(get, set, op, ({ montureEnFuite: _effacee, ...plan }) => plan);
 
-/** Les ops du trajet terrestre en cours (`estOpDuTrajet`), chacune refusée hors de lui. EDOC 08 l.27, l.195, l.227, l.230,
- *  l.233 ; LDB 51 l.215 ; Lustria 83 l.119 */
+/** Les ops du trajet en cours (`estOpDuTrajet`), chacune refusée hors de lui. EDOC 08 l.27, l.195, l.227, l.230,
+ *  l.233 ; LDB 51 l.215 ; Lustria 83 l.119 ; SYL 09 l.137-139 */
 const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
   meteoDuProchainJet: {
     refus: (s) => (trajetTerrestre(s) ? null : { motif: 'horsDuTrajet' }),
@@ -238,6 +239,10 @@ const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
       }, fuyards);
       return [];
     },
+  },
+  perilDuBateau: {
+    refus: (s) => (s.travelPlan?.river && !aCoule(s) ? null : { motif: 'horsDeLaDescente' }),
+    jouer: (get, set, o) => subirLePeril(get, set, o.peril.id),
   },
   jourDeRetard: {
     refus: (s) => (trajetTerrestre(s)?.land ? null : { motif: 'horsDeLaJournee' }),

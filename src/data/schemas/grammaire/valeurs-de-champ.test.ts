@@ -96,6 +96,7 @@ const NOMMES = [
   'dense|ouvert',
   // `graviteDeFractureSchema`. LDB 18 l.192-224 ; RM 48 l.273
   'mineur|majeur',
+  'navigation|obstacle|perception|certain',
   // `rollTable.drAjoute`. RM 48 l.437
   'negatif|signe',
   // `magieDeLArmeSchema`. RM 48 l.105
@@ -113,7 +114,7 @@ const NOMMES = [
   'S|N',
   'aRejoindre|enDette|membre',
   // `effetDurableSchema` : les effets durables d'une op et d'une Condition `effetDurable`.
-  'accuse-de-sorcellerie|agonie-du-poison|apparence-embellie|bande-du-recherche|battue|camp-menace|chasseur-aux-trousses|demangeaison-attenuee|distrait|endolori|marque-du-mutin|travail-bacle|sang-frais|gros-bras|venin-qui-endort|vents-defavorables-ignores|mauvaise-humeur|menace-sur-la-route|poudre-de-veine|souille|membre-de-guilde|indice-geologie|indice-savoir-local|indice-ragot|indice-seconde-vue|indice-temps|parmi-les-esprits',
+  'accuse-de-sorcellerie|agonie-du-poison|apparence-embellie|bande-du-recherche|battue|camp-menace|chasseur-aux-trousses|demangeaison-attenuee|distrait|endolori|marque-du-mutin|travail-bacle|sang-frais|gros-bras|venin-qui-endort|vents-defavorables-ignores|mauvaise-humeur|menace-sur-la-route|poudre-de-veine|souille|membre-de-guilde|indice-geologie|indice-savoir-local|indice-ragot|indice-seconde-vue|indice-temps|parmi-les-esprits|masque-enchante|sceptre-qui-se-recharge',
   // `offreDEtablissementSchema.negoce` (#5480) : le sens du Marchandage d'une offre.
   'achat|vente',
   // `incidentDeBete.cible` (#5277) : animal du héros ou monture qu'il sait monter.
@@ -666,7 +667,6 @@ const VOCABULAIRES_SANS_LIBELLES: string[] = [
   'min|max|sum|first',
   'movement|all',
   'm|km',
-  'navigation|obstacle|perception',
   'navire|navire-fluvial',
   'nuit|voyage|meteo|flux|activite|combat',
   'none|half|crawl',

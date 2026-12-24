@@ -64,7 +64,7 @@ export type ChaosAlign = 'toute' | 'khorne' | 'nurgle' | 'slaanesh' | 'tzeentch'
 /** L'ÉTAT d'exécution d'une mutation SUBIE, que l'instance porte en plus de son entrée de catalogue. */
 export interface EtatDeMutation {
   /** Jet d100 sur le tableau (traçabilité). */
-  roll: number;
+  roll?: number;
   /** PA de mutation perdus par Localisation (Dégâts subis), compteur d'état à part du `passive` authoré, comme
    *  `usure` d'une pièce d'armure. Lu par `mutationArmourBonus`. LDB 63 l.19 */
   usure?: Partial<Record<HitLocation, number>>;
@@ -90,10 +90,11 @@ export function recoitLaCorruption(c: Combatant, cat: Catalogue = catalogueDuPro
 }
 
 /** Points de Corruption gagnés à l'issue d'un Test d'Exposition, lus à `gains` de la règle : le premier palier qui couvre
- *  le DR d'une réussite, aucun au-delà. LDB 19 l.35, l.48, l.58 ; CRB 043 l.26, l.33, l.40 */
-export function corruptionGain(level: ExposureLevel, success: boolean, dr: number, cat: Catalogue): number {
+ *  le DR d'une réussite, aucun au-delà ; `surEchec`, ceux que la source ajoute à un échec. LDB 19 l.35, l.48, l.58 ;
+ *  CRB 043 l.26, l.33, l.40 ; Salzenmund 24 l.28 */
+export function corruptionGain(level: ExposureLevel, success: boolean, dr: number, cat: Catalogue, surEchec = 0): number {
   const gain = garanti(entreeDe('regles', 'influences-corruptrices', cat)?.gains, 'influences-corruptrices', 'gains de Corruption')[level];
-  return success ? gain.reussite.find((palier) => dr <= palier.drMax)?.points ?? 0 : gain.echec;
+  return success ? gain.reussite.find((palier) => dr <= palier.drMax)?.points ?? 0 : gain.echec + surEchec;
 }
 
 /** Seuil de Corruption de `c`, Talents compris. SOURCE UNIQUE de la valeur (jauge de fiche + `corruptionThresholdExceeded`).

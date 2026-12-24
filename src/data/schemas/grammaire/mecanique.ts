@@ -1176,7 +1176,11 @@ const DECLARATIONS_D_OPS = {
     nature: natureDInfluenceSchema.optional(),
     difficulty: difficultySchema.optional(),
     easeSteps: z.number().optional(),
-  }), { op: { label: "opération"  }, level: { label: "niveau"  }, nature: { label: "nature de l’Influence" }, difficulty: { label: "difficulté" }, easeSteps: { label: "crans de facilité" } }),
+    /** Salzenmund 24 l.28 */
+    surEchec: z.number().int().positive().optional(),
+    /** La mutation que l'échec du Test de seuil impose, à la place des tables. SYL 35 l.97 */
+    mutation: ref('mutation').optional(),
+  }), { op: { label: "opération"  }, level: { label: "niveau"  }, nature: { label: "nature de l’Influence" }, difficulty: { label: "difficulté" }, easeSteps: { label: "crans de facilité" }, surEchec: { label: "Points de Corruption en plus sur un échec" }, mutation: { label: "mutation imposée au seuil" } }),
   /** Sans `disease`, le symptôme est octroyé le temps de sa durée (`ActiveEffect.grantedSymptom`) : son entrée ne porte rien
    *  que seule une maladie compte (capacité de maladie, passif visible, cycle à jours actifs). CRB 040 l.7 ; CRB 031 l.92-94 */
   grantSymptom: declarerPayload({
@@ -1647,6 +1651,8 @@ const DECLARATIONS_D_OPS = {
    *  LSS 35 l.65 ; LSS 38 l.98-118 */
   perilDuLieu: nommerChamps(z.strictObject({ op: z.literal('perilDuLieu'), acte: acteDeRisqueSchema, plus: z.number().int().min(1).optional() }),
     { op: { label: "opération" }, acte: { label: "acte" }, plus: { label: "score ajouté" } }),
+  /** Le bateau de la descente en cours subit ce péril, survenu. SYL 09 l.137-139 */
+  perilDuBateau: nommerChamps(z.strictObject({ op: z.literal('perilDuBateau'), peril: ref('riverPeril') }), { op: { label: "opération" }, peril: { label: "péril", texte: { regime: "technique" } } }),
   /** Le trajet terrestre en cours prend un jour de retard : l'horloge, l'Exposition et la contagion d'un jour de route.
    *  LDB 51 l.215 */
   jourDeRetard: nommerChamps(z.strictObject({ op: z.literal('jourDeRetard') }), { op: { label: "opération" } }),
@@ -4519,6 +4525,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   activiteDeVoyageSupplementaire: 'Activité de voyage supplémentaire (voyage)',
   embuscadeDeRoute: 'Embuscade de la route (voyage)',
   perilDuLieu: 'Mise en jeu de l’Intégrité du lieu',
+  perilDuBateau: 'Péril du bateau (descente fluviale)',
   jourDeRetard: 'Jour de retard du trajet (voyage)',
   montureEnFuite: 'Monture en fuite (voyage)',
   montureRetrouvee: 'Monture retrouvée (voyage)',

@@ -5444,5 +5444,303 @@
         ]
       }
     ]
+  },
+  {
+    "id": "esprit-pie-grieche",
+    "type": "creatureTemplates",
+    "label": "Pie-grièche",
+    "source": {
+      "book": "salzenmund",
+      "page": 115,
+      "note": "Salzenmund 59 l.39-41"
+    },
+    "caracteristiques": {
+      "capacite-de-combat": 10,
+      "capacite-de-tir": 5,
+      "endurance": 5,
+      "initiative": 10,
+      "dexterite": 6,
+      "intelligence": -5,
+      "sociabilite": 10
+    },
+    "competences": [
+      {
+        "plus": 8,
+        "emplacements": [
+          {
+            "id": "corps-a-corps",
+            "spec": "base"
+          }
+        ]
+      },
+      {
+        "plus": 7,
+        "emplacements": [
+          {
+            "id": "pistage"
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "charge-berserk"
+      },
+      {
+        "id": "frappe-precise"
+      },
+      {
+        "id": "frappe-blessante"
+      }
+    ],
+    "ajouteTraits": [
+      {
+        "id": "vol",
+        "value": 8
+      },
+      {
+        "id": "rage"
+      },
+      {
+        "id": "nuee"
+      },
+      {
+        "id": "pisteur"
+      }
+    ],
+    "exclusif": "nature-d-esprit",
+    "seulement": [
+      "esprit-des-bois"
+    ]
+  },
+  {
+    "id": "esprit-malicieux",
+    "type": "creatureTemplates",
+    "label": "Malicieux",
+    "source": {
+      "book": "salzenmund",
+      "page": 115,
+      "note": "Salzenmund 59 l.51-59 ; Focalisation 56 imprimée sous la Force Mentale : l’Avance au plus bas"
+    },
+    "caracteristiques": {
+      "capacite-de-combat": 10,
+      "initiative": 10,
+      "intelligence": 20,
+      "force-mentale": 10,
+      "sociabilite": 15
+    },
+    "competences": [
+      {
+        "plus": 6,
+        "emplacements": [
+          {
+            "id": "charme"
+          }
+        ]
+      },
+      {
+        "plus": 3,
+        "emplacements": [
+          {
+            "id": "representation",
+            "spec": "danser"
+          }
+        ]
+      },
+      {
+        "plus": 1,
+        "emplacements": [
+          {
+            "id": "focalisation"
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "attirant"
+      },
+      {
+        "id": "distraire"
+      },
+      {
+        "id": "imitation"
+      }
+    ],
+    "ajouteTraits": [
+      {
+        "id": "perturbant"
+      },
+      {
+        "id": "vol",
+        "value": 6
+      },
+      {
+        "id": "lanceur-de-sorts",
+        "arg": "Magie mineure"
+      }
+    ],
+    "sortsConnus": [
+      "feux-follets",
+      "sommeil"
+    ],
+    "exclusif": "nature-d-esprit",
+    "seulement": [
+      "esprit-des-bois"
+    ]
+  },
+  {
+    "id": "esprit-terrifiant",
+    "type": "creatureTemplates",
+    "label": "Terreur",
+    "source": {
+      "book": "salzenmund",
+      "page": 115,
+      "note": "Salzenmund 59 l.69-75"
+    },
+    "caracteristiques": {
+      "capacite-de-combat": 5,
+      "force": -15,
+      "initiative": 20,
+      "intelligence": 5,
+      "force-mentale": 10,
+      "sociabilite": 10
+    },
+    "competences": [
+      {
+        "plus": 60,
+        "emplacements": [
+          {
+            "id": "intimidation"
+          }
+        ]
+      },
+      {
+        "plus": 7,
+        "emplacements": [
+          {
+            "id": "charme"
+          },
+          {
+            "id": "corps-a-corps",
+            "spec": "base"
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "menacant"
+      },
+      {
+        "id": "discret"
+      }
+    ],
+    "ajouteTraits": [
+      {
+        "id": "perturbant"
+      },
+      {
+        "id": "terreur",
+        "value": 2
+      }
+    ],
+    "exclusif": "nature-d-esprit",
+    "seulement": [
+      "esprit-des-bois"
+    ]
+  },
+  {
+    "id": "esprit-de-desespoir",
+    "type": "creatureTemplates",
+    "label": "Désespoir",
+    "source": {
+      "book": "salzenmund",
+      "page": 116,
+      "note": "Salzenmund 59 l.85-95 ; Charme 47 et Focalisation 60 imprimés sous leur Caractéristique : l’Avance au plus bas ; Protection sans Indice imprimé : 9"
+    },
+    "caracteristiques": {
+      "capacite-de-combat": -10,
+      "capacite-de-tir": -10,
+      "endurance": 15,
+      "initiative": 15,
+      "agilite": -20,
+      "intelligence": 20,
+      "force-mentale": 10,
+      "sociabilite": 10
+    },
+    "competences": [
+      {
+        "plus": 20,
+        "emplacements": [
+          {
+            "id": "divertissement",
+            "spec": "prophetie"
+          }
+        ]
+      },
+      {
+        "plus": 10,
+        "emplacements": [
+          {
+            "id": "intuition"
+          }
+        ]
+      },
+      {
+        "plus": 1,
+        "emplacements": [
+          {
+            "id": "charme"
+          },
+          {
+            "id": "focalisation",
+            "spec": "vie"
+          }
+        ]
+      }
+    ],
+    "talents": [
+      {
+        "id": "detection-d-artefact"
+      },
+      {
+        "id": "menacant"
+      },
+      {
+        "id": "sixieme-sens"
+      }
+    ],
+    "ajouteTraits": [
+      {
+        "id": "beni",
+        "arg": "morr"
+      },
+      {
+        "id": "condamnation"
+      },
+      {
+        "id": "lanceur-de-sorts",
+        "arg": "vie"
+      },
+      {
+        "id": "protection",
+        "value": 9
+      }
+    ],
+    "sortsConnus": [
+      "foret-d-epines",
+      "condamne",
+      "benediction-de-chance",
+      "benediction-de-courage",
+      "benediction-de-droiture",
+      "benediction-de-sagesse",
+      "benediction-de-souffle",
+      "benediction-de-tenacite"
+    ],
+    "exclusif": "nature-d-esprit",
+    "seulement": [
+      "esprit-des-bois"
+    ]
   }
 ]

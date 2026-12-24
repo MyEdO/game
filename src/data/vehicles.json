@@ -4406,5 +4406,134 @@
         }
       ]
     }
+  },
+  {
+    "id": "barque-a-fond-plat",
+    "type": "vehicles",
+    "label": "Barque à fond plat",
+    "icon": "voyage/barque",
+    "source": {
+      "book": "sylvania",
+      "page": 21,
+      "note": "SYL 09 l.104"
+    },
+    "descRef": {
+      "book": "sylvania",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "sylvanian-riverboats",
+          "secOcc": 1,
+          "row": "4 GC",
+          "col": "Boat",
+          "sum": "b3ac992f65c227d0"
+        }
+      ]
+    },
+    "hull": {
+      "char": {
+        "endurance": 30,
+        "B": 10
+      },
+      "bodyShape": "vehicule",
+      "propulsion": "fluvial",
+      "footprint": 1,
+      "locationTable": "navire-fluvial",
+      "criticalTable": "river-criticals",
+      "couvertPenalty": "intermediaire"
+    },
+    "ship": {
+      "crew": 2,
+      "manoeuvre": 0,
+      "lengthM": 12,
+      "fluvialLengthM": 6,
+      "fluvialMovement": 4,
+      "fluvialEnc": 25,
+      "capacity": 40,
+      "oars": {
+        "m": 3,
+        "crew": 1
+      },
+      "traits": []
+    },
+    "purchase": {
+      "price": {
+        "gold": 4,
+        "silver": 0,
+        "brass": 0
+      },
+      "availability": "limitee"
+    },
+    "maison": "Disponibilité, longueur, Encombrement et Mouvement à l’échelle fluviale non imprimés : ceux de la Barque (LDB 70), la longueur au prorata."
+  },
+  {
+    "id": "peniche-strigani",
+    "type": "vehicles",
+    "label": "Péniche strigani",
+    "icon": "voyage/barge",
+    "source": {
+      "book": "sylvania",
+      "page": 21,
+      "note": "SYL 09 l.106"
+    },
+    "descRef": {
+      "book": "sylvania",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "sylvanian-riverboats",
+          "secOcc": 1,
+          "row": "825 GC",
+          "col": "Boat",
+          "sum": "64514c1eca1d26f7"
+        }
+      ]
+    },
+    "hull": {
+      "char": {
+        "endurance": 45,
+        "B": 90
+      },
+      "bodyShape": "vehicule",
+      "propulsion": "fluvial",
+      "footprint": 3,
+      "locationTable": "navire-fluvial",
+      "criticalTable": "river-criticals",
+      "couvertPenalty": "complexe"
+    },
+    "ship": {
+      "crew": 4,
+      "manoeuvre": 2,
+      "lengthM": 30,
+      "fluvialLengthM": 25,
+      "fluvialMovement": 8,
+      "fluvialEnc": 180,
+      "capacity": 500,
+      "sail": {
+        "m": 4,
+        "crew": 3,
+        "spec": "chaland"
+      },
+      "oars": {
+        "m": 4,
+        "crew": 4
+      },
+      "traits": [
+        {
+          "id": "lissage"
+        }
+      ]
+    },
+    "purchase": {
+      "price": {
+        "gold": 825,
+        "silver": 0,
+        "brass": 0
+      },
+      "availability": "rare"
+    },
+    "maison": "Disponibilité, longueur, Encombrement et Mouvement à l’échelle fluviale non imprimés : ceux de la Grande barge (MSRC 07), le Mouvement un cran au-dessus."
   }
 ]

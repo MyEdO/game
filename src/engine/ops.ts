@@ -85,7 +85,7 @@ import {
 } from './types';
 import type { TermeDeBareme } from './modeleDeProgression';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
-import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
+import { refCouvre, type Id, type RefDesignee } from '../data/schemas/grammaire/ref';
 import {
   effetDurableSchema,
   type EnvironnementDeScene,
@@ -921,6 +921,10 @@ export interface PerteHorsCoup {
  *  l'impose. ADE3 70 l.47 */
 export interface SourceDExposition {
   niveau: ExposureLevel;
+  /** Les Points en plus que coûte un échec. Salzenmund 24 l.28 */
+  surEchec?: number;
+  /** La mutation qu'impose l'échec du Test de seuil. SYL 35 l.97 */
+  mutation?: Id<'mutation'>;
   entite?: EffectSource;
   auteurId: string | null;
 }
@@ -2238,7 +2242,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // LDB 19 l.29 ; VDM 05 l.269
         const niveau = o.level ?? 'mineure';
         if (ctx.onCorruptionExposure) {
-          lines.push(...ctx.onCorruptionExposure(target, { niveau, entite: ctx.source, auteurId: ctx.auteurId }, o.nature, o.difficulty));
+          lines.push(...ctx.onCorruptionExposure(target, { niveau, ...(o.surEchec === undefined ? {} : { surEchec: o.surEchec }), ...(o.mutation && { mutation: o.mutation.id }), entite: ctx.source, auteurId: ctx.auteurId }, o.nature, o.difficulty));
           break;
         }
         const level = easeExposure(niveau, corruptionEaseSteps(target));
@@ -3225,6 +3229,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'embuscadeDeRoute':
       case 'poursuiteDeRoute':
       case 'perilDuLieu':
+      case 'perilDuBateau':
       case 'jourDeRetard':
       case 'montureEnFuite':
       case 'montureRetrouvee':

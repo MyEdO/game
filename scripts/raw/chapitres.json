@@ -2009,6 +2009,46 @@
       "catalogue": "divers"
     },
     {
+      "book": "salzenmund",
+      "ch": 24,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "salzenmund",
+      "ch": 56,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "salzenmund",
+      "ch": 57,
+      "catalogue": "divers"
+    },
+    {
+      "book": "salzenmund",
+      "ch": 59,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "salzenmund",
+      "ch": 63,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "salzenmund",
+      "ch": 67,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "salzenmund",
+      "ch": 72,
+      "catalogue": "carrieres"
+    },
+    {
+      "book": "salzenmund",
+      "ch": 73,
+      "catalogue": "divers"
+    },
+    {
       "book": "reikland-miscellanea",
       "ch": 4,
       "catalogue": "equipement"
@@ -2420,6 +2460,76 @@
       "book": "deft-steps-light-fingers",
       "ch": 132,
       "catalogue": "carrieres"
+    },
+    {
+      "book": "sylvania",
+      "ch": 6,
+      "catalogue": "divers"
+    },
+    {
+      "book": "sylvania",
+      "ch": 7,
+      "catalogue": "divers"
+    },
+    {
+      "book": "sylvania",
+      "ch": 9,
+      "catalogue": "divers"
+    },
+    {
+      "book": "sylvania",
+      "ch": 10,
+      "catalogue": "divers"
+    },
+    {
+      "book": "sylvania",
+      "ch": 11,
+      "catalogue": "divers"
+    },
+    {
+      "book": "sylvania",
+      "ch": 16,
+      "catalogue": "equipement"
+    },
+    {
+      "book": "sylvania",
+      "ch": 19,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "sylvania",
+      "ch": 26,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "sylvania",
+      "ch": 35,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "sylvania",
+      "ch": 37,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "sylvania",
+      "ch": 40,
+      "catalogue": "divers"
+    },
+    {
+      "book": "sylvania",
+      "ch": 42,
+      "catalogue": "divers"
+    },
+    {
+      "book": "sylvania",
+      "ch": 44,
+      "catalogue": "divers"
+    },
+    {
+      "book": "sylvania",
+      "ch": 46,
+      "catalogue": "divin"
     },
     {
       "book": "night-parade",

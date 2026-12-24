@@ -12,6 +12,7 @@ import { catalogueDuProcessus } from './catalogueDuProcessus';
 /** Sorts qu'aucune liste vérifiable au Source autorisé n'ouvre : seuls les profils qui les impriment les connaissent. */
 const SANS_LISTE_VERIFIABLE: Readonly<Record<string, string>> = {
   'algues-cruelles': 'HCVM p.503, livre fan sans texte au dépôt : aucun Domaine imprimé',
+  'carreau-de-la-mort-ardente': 'Salzenmund 56 l.71 : le Carreau que lance un sceptre, qui ne s’apprend pas',
   'vague-scelerate': 'HCVM p.503, livre fan sans texte au dépôt : aucun Domaine imprimé',
 };
 

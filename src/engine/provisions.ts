@@ -37,6 +37,7 @@ import { dayIndex, MINUTES_PER_DAY } from './clock';
 import { ligneDeRegle } from './reglesChiffrees';
 import { momentDeLaRecuperation } from './regimeDesBlessures';
 import type { Id } from '../data/schemas/grammaire/ref';
+import type { TrappingData } from '../data/schemas/trappings.types';
 import type { PorteurDeMaladies } from './disease';
 import { t } from '../i18n';
 import type { EntreeDuJournal, SourceDuFait } from './journal';
@@ -513,7 +514,16 @@ export function noterLeRepas(
     joursSansVivreFrais: frais ? 0 : (r?.joursSansVivreFrais ?? 0) + 1,
     joursDeSoupe: frais ? 0 : (r?.joursDeSoupe ?? 0) + (soupe ? 1 : 0),
     ...(auFrais ? { minutesAuFrais: auFrais } : {}),
+    ...(repas !== undefined && repas !== 'repas' && entreeDe('trappings', repas, cat)?.lassitude
+      ? { vivreSeul: { vivre: repas, jours: r?.vivreSeul?.vivre === repas ? r.vivreSeul.jours + 1 : 1 } } : {}),
   };
+}
+
+/** La lassitude du vivre dont `c` se nourrit seul, le jour où elle le menace ; `undefined` les autres jours. SYL 16 l.72 */
+export function lassitudeDuJour(c: Pick<Combatant, 'regimeDeBord'>, cat: Catalogue): TrappingData['lassitude'] {
+  const seul = c.regimeDeBord?.vivreSeul;
+  const lassitude = seul && entreeDe('trappings', seul.vivre, cat)?.lassitude;
+  return lassitude && seul.jours === lassitude.apresJours + 1 ? lassitude : undefined;
 }
 
 /** MDG 14 l.166, l.171, l.238, l.263 */

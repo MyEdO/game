@@ -105,7 +105,7 @@ import type { AuthoredEnemy } from './monde/encounterAuthoring';
 import { sceneDuRegistre } from './monde/registreDesScenes';
 import { vehicleCombatant } from '../engine/vehicle';
 import type { StakeRef, VoyageStakeId, SteamBreakdownEntry } from '../data';
-import { hullShipSize, profilNavalDe } from '../engine/coque';
+import { hullShipSize, navigationSousSesEtats, profilNavalDe } from '../engine/coque';
 import { cargoTotalEnc, findCargoById, removeCargo, spoilCargoByPct, type CargoLot } from '../engine/cargo';
 import {
   installAmount,
@@ -725,7 +725,7 @@ function effectiveSeaM(get: Get): { m: number | null; sail: boolean; mode: Propu
   const entangleM = empetrementDuNavire(hull, get().catalogue)?.penalite.mMod ?? 0;
   // Modificateurs d'événement posés sur le navire (op `navireMod`) : MDG 15 l.184-185, l.187-188, l.228
   const modsM = sommeDesModificateurs(vessel?.modificateurs, get().gameTime, 'm');
-  const baseM = croisiere + fouling.mMod + modsM + pace + overloadM + entangleM;
+  const baseM = croisiere + fouling.mMod + modsM + pace + overloadM + entangleM + navigationSousSesEtats(hull, get().catalogue).mMod;
   const { weather, windFrom } = meteoDuJour(sea);
   const aspect = windAspect(sea.heading, windFrom);
   // MSRC 12 l.137
@@ -811,7 +811,7 @@ export function etapeDEquipage(get: Get, testTypeId: string, kind: GenreDEtape, 
   // + Manque de bras, et son plafond) et l'ID de son prédicat de succès (`crew-test` →
   // `crewTestSuccess`, MDG 14 l.13) : l'agrégat générique ne connaît aucun seuil naval.
   const flatDR = drPlats + navDirDR + undercrew.dr;
-  const modsDR = [...(opts.surLeDR ?? []), ...(opts.distanceVueM === undefined ? [] : visibilityTestDRMods(plan.sea?.weather?.visibilite, opts.distanceVueM, catalogue))];
+  const modsDR = [...(opts.surLeDR ?? []), ...(participants.some((p) => p.teste?.skill?.id === navigation.id) ? navigationSousSesEtats(ship, catalogue).surLeDR : []), ...(opts.distanceVueM === undefined ? [] : visibilityTestDRMods(plan.sea?.weather?.visibilite, opts.distanceVueM, catalogue))];
   // La POSSESSION de la bande est posée par le socle (`bandStep`) : N contributeurs ⇒ `groupOwner`, un
   // seul ⇒ son porteur. Déclarée nulle part ici — c'est ce qui laissait la fenêtre à l'hôte seul (#1268).
   const st = bandStep({

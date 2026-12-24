@@ -453,6 +453,23 @@
     }
   },
   {
+    "id": "risque-de-maladie",
+    "type": "stakes",
+    "label": "Risque de maladie",
+    "cascade": "nuit",
+    "template": "Au pourcentage annoncé ou moins, le Personnage contracte la maladie. Au-dessus, il n’a rien.",
+    "form": "descripteur",
+    "source": {
+      "book": "sylvania",
+      "page": 32,
+      "note": "SYL 16 l.72"
+    },
+    "rule": {
+      "id": "symptomes-des-maladies",
+      "type": "regle"
+    }
+  },
+  {
     "id": "dessoulage",
     "type": "stakes",
     "label": "Dessoûlage",
@@ -4680,6 +4697,142 @@
       "book": "reikland-miscellanea",
       "page": 130,
       "note": "RM 48 l.433"
+    }
+  },
+  {
+    "id": "etape-rencontre-sylvanie-terre-corrompue",
+    "type": "stakes",
+    "label": "Terre corrompue — résister à la malepierre",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage emporte la malepierre sans dommage. Échec : il gagne 1 point de Corruption.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "sylvania",
+      "page": 20,
+      "note": "SYL 09 l.71"
+    }
+  },
+  {
+    "id": "etape-rencontre-sylvanie-observateur",
+    "type": "stakes",
+    "label": "Observateur — surprendre le rôdeur",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage prend le voleur sur le fait. Échec : un petit objet a quitté son paquetage.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "sylvania",
+      "page": 23,
+      "note": "SYL 09 l.143"
+    }
+  },
+  {
+    "id": "etape-rencontre-sylvanie-le-gibet",
+    "type": "stakes",
+    "label": "La victime du gibet — la morsure",
+    "cascade": "voyage",
+    "template": "Réussi : la morsure reste sans suite. Échec : la plaie s’infecte, une Blessure purulente.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "sylvania",
+      "page": 25,
+      "note": "SYL 10 l.36"
+    }
+  },
+  {
+    "id": "etape-rencontre-sylvanie-esprits-maudits",
+    "type": "stakes",
+    "label": "Esprits maudits — surveiller son paquetage",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage prend le voleur sur le fait. Échec : un petit objet a quitté son paquetage.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "sylvania",
+      "page": 27,
+      "note": "SYL 11 l.39"
+    }
+  },
+  {
+    "id": "etape-rencontre-sylvanie-tapis-de-tritons",
+    "type": "stakes",
+    "label": "Créatures des marais — passer sans les toucher",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage traverse sans frôler les tritons. Échec : il gagne 1 point de Corruption.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "sylvania",
+      "page": 27,
+      "note": "SYL 11 l.41"
+    }
+  },
+  {
+    "id": "etape-rencontre-sylvanie-ils-voient",
+    "type": "stakes",
+    "label": "Ils voient — soutenir le regard",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage détourne les yeux à temps. Échec : il subit une exposition mineure à la Corruption.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "sylvania",
+      "page": 27,
+      "note": "SYL 11 l.42"
+    }
+  },
+  {
+    "id": "etape-rencontre-mains-spectrales",
+    "type": "stakes",
+    "label": "Lumière des profondeurs — se dégager",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage s’arrache à l’étreinte et remonte à bord. Échec : il reste sous l’eau, un Round de souffle en moins.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "sylvania",
+      "page": 23,
+      "note": "SYL 09 l.145"
+    }
+  },
+  {
+    "id": "etape-rencontre-sylvanie-lumiere-des-profondeurs",
+    "type": "stakes",
+    "label": "Lumière des profondeurs — rester à bord",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage repousse les mains spectrales. Échec : elles l’entraînent par-dessus bord.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "sylvania",
+      "page": 23,
+      "note": "SYL 09 l.145"
     }
   }
 ]

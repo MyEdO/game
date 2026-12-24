@@ -1,4 +1,4 @@
-import type { Combatant, VehicleData } from './types';
+import type { Combatant, LigneDeDR, VehicleData } from './types';
 import type { MilieuDeNavigation } from './shipBuild';
 import type { CombatantAvecMilieuNaval } from './vehicle';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -6,6 +6,8 @@ import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset }
 import type { FamilleDEngin } from '../data/schemas/grammaire/valeurs';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { findTableEntryIndex, tableOuverte } from './tables';
+import { passiveMods } from './trauma';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 
 type ShipSize = EntreeDuDataset<'shipHullSizes'>['size'];
 
@@ -28,6 +30,17 @@ export function milieuDeLaCoque(
   const declare = milieuNavalDeclare(coque, trajet);
   if (declare) return declare;
   return entreeDe('vehicles', coque.creatureId, cat)?.hull?.propulsion === 'fluvial' ? 'fluvial' : 'maritime';
+}
+
+/** Ce que les États de la coque `c` lui font porter en navigation : le Mouvement et, au Test de Navigation, leurs DR nommés.
+ *  MDG 13 l.392 ; SYL 09 l.137 */
+export function navigationSousSesEtats(c: Combatant, cat: Catalogue): { mMod: number; surLeDR: LigneDeDR[] } {
+  const passifs = passiveMods(c, cat).filter((m) => m.kind === 'etat');
+  return {
+    mMod: passifs.reduce((n, { op }) => (op.op === 'moveMod' ? n + op.mod : n), 0),
+    surLeDR: passifs.flatMap(({ op, src }) => (op.op === 'testMod' && op.unite === 'dr' && src
+      ? [{ label: refLabel(src.category, { id: src.id }, undefined, cat), famille: 'jet' as const, dr: op.amount, ref: src }] : [])),
+  };
 }
 
 /** EDOC 07 l.332-334 ; MDG 13 l.568-582 */

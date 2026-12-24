@@ -105,7 +105,7 @@ import {
 import { rangerLesEvenements } from './evenementDuJour';
 import { jouerLaJournee, pushStep, purposeDeLaCascadeEnCours, type TableStepDef, type TableStepRow } from './cascade';
 import { monoStep, coutureStep, displayStep, tableStep, pousseSi, testeurDOffice } from './rollSeam';
-import { deDeRencontreDuJour } from './rencontresDeVoyage';
+import { rencontresDuJour } from './rencontresDeVoyage';
 import { t } from '../i18n';
 import { avecLaRouteFinie, effectifDeLaCompagnie, effectifDesVoyageurs, enPartance, positionDuGroupe, type VoyageursDuTrajet } from './compagnies';
 import {
@@ -1032,7 +1032,7 @@ function meteoQuiTient(plan: TravelPlan): Pick<TravelRecapDay, 'weather'> {
  * Construit les ÉTAPES influençables du JOUR terrestre (cascade `purpose:'travelDay'`) — la MISE EN
  * SCÈNE des jets du jour, dans l'ORDRE de résolution RAW (l.10) : les Étapes EDOC que le jour ouvre ou clôt
  * (`etapesDuJour`, jusqu'à `kmFin`, les km parcourus au soir ; `undefined` quand la chaîne de Conduite d'attelage les
- * ouvrira, `finalizeForcedPace`) ; puis les péripéties d'auteur et le dé de la rencontre du jour (`deDeRencontreDuJour`).
+ * ouvrira, `finalizeForcedPace`) ; puis les péripéties d'auteur et les rencontres du jour (`rencontresDuJour`).
  * LDB 51 l.208 ; CRB 076 l.183. Le build ne consomme pas d'aléa (les jets vivent dans les étapes / appliers). Renvoie `[]`
  * s'il n'y a AUCUN jet : l'appelant finalise alors directement.
  */
@@ -1041,10 +1041,10 @@ function buildTravelDayCascade(
 ): CascadeStep[] {
   const steps = kmFin === undefined ? [] : ordreDuTrajet(get, etapesDuJour(get, 'groupe', kmFin), sante);
 
-  // Les péripéties d'AUTEUR (une étape de MONDE par péril), puis le dé de la rencontre du jour (`deDeRencontreDuJour`) :
+  // Les péripéties d'AUTEUR (une étape de MONDE par péril), puis les rencontres du jour (`rencontresDuJour`) :
   // un dé de MONDE à table, que le siège qui possède l'environnement POSE ou voit passer. LDB 51 l.208 ; CRB 076 l.183
   steps.push(...buildAuthorPerilSteps(route, LAND_PERIL_INTERRUPT, get().scene?.id));
-  pousseSi(steps, deDeRencontreDuJour(get, route, 'route-peripetie'));
+  steps.push(...rencontresDuJour(get, route, 'route-peripetie'));
 
   // Contexte du jour relu par la clôture (arrivée/halte, recalculée depuis `plan.kmDone` — posé avant
   // le build sur le chemin synchrone, ou par la chaîne `rythmeForceATerre` sur le chemin différé).

@@ -70,7 +70,7 @@ const catalogueDeLaSuite = () => catalogueAvec({
   ],
   'traits.json': [
     { id: INCANTATION_PAR_L_ENDURANCE, type: 'traits', label: 'Incantation par l’Endurance de test',
-      source: { book: 'archives-de-l-empire-2', page: 31 }, capabilities: { castingChar: 'endurance' } },
+      source: { book: 'archives-de-l-empire-2', page: 31 }, capabilities: { castingChar: 'endurance', castingSkill: { id: 'langue', spec: 'magick' } } },
     { id: LANCEUR_DE_SORTS, type: 'traits', label: 'Lanceur de Sorts de test', source: { book: 'livre-de-base', page: 340 },
       capabilities: { spellcaster: true } },
   ],

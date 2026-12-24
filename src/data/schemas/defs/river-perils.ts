@@ -1,8 +1,9 @@
 import { nommerChamps } from '../grammaire/meta';
-/** MSRC 7 l.119-166 */
+/** MSRC 7 l.119-166 ; SYL 09 l.137-139 */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { sourceRefSchema, tirageSchema } from '../grammaire/valeurs';
+import { difficultySchema, enumNomme, sourceRefSchema, tirageSchema } from '../grammaire/valeurs';
+import { ref } from '../grammaire/ref';
 import { marquerCollection, marqueDeListe } from '../grammaire/collection-cle';
 
 export const file = 'river-perils.json';
@@ -17,9 +18,22 @@ const doc = document(
       nommerChamps(z.strictObject({
         id: z.string(),
         label: z.string(),
-        kind: z.enum(['navigation', 'obstacle', 'perception']),
-        /** Débris (l.125) : Test de Navigation raté → `hullHits` coups à la coque. */
-        onFail: nommerChamps(z.strictObject({ hullHits: z.number(), damagePerHit: z.number() }), { hullHits: { label: 'Coups à la coque' }, damagePerHit: { label: 'Dégâts par coup' } }).optional(),
+        kind: enumNomme({ navigation: 'Évité par la navigation', obstacle: 'Barre le passage', perception: 'Connu ou repéré par le timonier', certain: 'Subi sans Test' }),
+        /** La Difficulté du Test d'évitement, celle de la navigation sinon ; `manoeuvre` y ajoute les DR de Manœuvre du bateau.
+         *  SYL 09 l.138 */
+        difficulty: difficultySchema.optional(),
+        manoeuvre: z.literal(true).optional(),
+        /** Test de Navigation raté : `hullHits` coups à la coque, chacun de `damagePerHit` Dégâts, plus les DR de l'échec sous
+         *  `plusDR`, puis le risque d'échouage. MSRC 7 l.125 ; SYL 09 l.138 */
+        onFail: nommerChamps(z.strictObject({ hullHits: z.number(), damagePerHit: z.number(), plusDR: z.literal(true).optional(), echouageChancePct: z.number().optional() }), {
+          hullHits: { label: 'Coups à la coque' },
+          damagePerHit: { label: 'Dégâts par coup' },
+          plusDR: { label: 'Dégâts augmentés des DR de l’échec' },
+          echouageChancePct: { label: 'Risque d’échouage (%)' },
+        }).optional(),
+        /** Ce que cause un péril certain, sans aucun Test : le bateau s'échoue, ou sa coque prend un État. SYL 09 l.137, l.139 */
+        echouage: z.literal(true).optional(),
+        etat: ref('etat').optional(),
         /** Barrage (l.128) : Endurance/Blessures tirées, bélier +`ramDamage`. */
         obstacle: nommerChamps(z
           .strictObject({ endurance: tirageSchema, enduranceMult: z.number(), wounds: tirageSchema, ramDamage: z.number() }), {
@@ -51,6 +65,10 @@ const doc = document(
         id: { label: 'Identifiant' },
         label: { label: 'Libellé' },
         kind: { label: 'Type' },
+        difficulty: { label: 'Difficulté de l’évitement' },
+        manoeuvre: { label: 'Manœuvre du bateau comptée' },
+        echouage: { label: 'Échoue le bateau', hint: 'Sans aucun Test' },
+        etat: { label: 'État de la coque', hint: 'Pris sans aucun Test' },
         onFail: { label: 'À l’échec' },
         obstacle: { label: 'Obstacle' },
         clear: { label: 'Dégagement' },
@@ -65,12 +83,15 @@ const doc = document(
         if (p.kind === 'navigation' && !p.onFail) {
           ctx.addIssue({ code: 'custom', message: `${p.id} : péril à Test d'évitement sans onFail — le jet ne pourrait pas dire son enjeu` });
         }
+        if (Number(p.echouage !== undefined) + Number(p.etat !== undefined) !== (p.kind === 'certain' ? 1 : 0)) {
+          ctx.addIssue({ code: 'custom', message: `${p.id} : un péril « certain » cause un échouage ou un État de la coque, l'un des deux, et lui seul` });
+        }
       }
     }),
-    marqueDeListe<{ id: string }>('id'),
+    marqueDeListe<{ id: string }>('id', {}),
   ),
   },
-  { perils: { label: 'Dangers fluviaux', hint: 'Catalogue des dangers (Débris/Barrage/Rochers/Eaux peu profondes)' } },
+  { perils: { label: 'Dangers fluviaux', hint: 'Catalogue des dangers de la navigation fluviale' } },
   {
     edit: { niche: { categories: { riverPerils: 'perils' } } },
   },

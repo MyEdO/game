@@ -47361,5 +47361,2088 @@
         ]
       }
     ]
+  },
+  {
+    "id": "masque-enchante",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Masques enchantés",
+    "source": {
+      "book": "salzenmund",
+      "page": 57,
+      "note": "Salzenmund 24 l.23-29"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "entries": [
+      {
+        "id": "tirage-masque-de-kharnath",
+        "min": 1,
+        "max": 2,
+        "label": "Masque de Kharnath",
+        "descRef": {
+          "book": "salzenmund",
+          "ch": "24",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "enchanted-masks",
+              "secOcc": 1,
+              "row": "Angry, Warlike, Proud",
+              "col": "Effects",
+              "sum": "68d85310cc9b1e55"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "masque-de-kharnath"
+            }
+          }
+        ]
+      },
+      {
+        "id": "tirage-masque-de-neiglen",
+        "min": 3,
+        "max": 4,
+        "label": "Masque de Neiglen",
+        "descRef": {
+          "book": "salzenmund",
+          "ch": "24",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "enchanted-masks",
+              "secOcc": 1,
+              "row": "Humorous, Pessimistic, Kindly",
+              "col": "Effects",
+              "sum": "cec65c5909c58bd4"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "masque-de-neiglen"
+            }
+          }
+        ]
+      },
+      {
+        "id": "tirage-masque-de-shornaal",
+        "min": 5,
+        "max": 6,
+        "label": "Masque de Shornaal",
+        "descRef": {
+          "book": "salzenmund",
+          "ch": "24",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "enchanted-masks",
+              "secOcc": 1,
+              "row": "Greedy, Lustful, Friendly",
+              "col": "Effects",
+              "sum": "811402bd07c7b346"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "masque-de-shornaal"
+            }
+          }
+        ]
+      },
+      {
+        "id": "tirage-masque-de-tchar",
+        "min": 7,
+        "max": 8,
+        "label": "Masque de Tchar",
+        "descRef": {
+          "book": "salzenmund",
+          "ch": "24",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "enchanted-masks",
+              "secOcc": 1,
+              "row": "Cautious, Cunning, Patient",
+              "col": "Effects",
+              "sum": "17024391383087ea"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "masque-de-tchar"
+            }
+          }
+        ]
+      },
+      {
+        "id": "tirage-masque-de-mermedus",
+        "min": 9,
+        "max": 10,
+        "label": "Masque de Mermedus",
+        "descRef": {
+          "book": "salzenmund",
+          "ch": "24",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "enchanted-masks",
+              "secOcc": 1,
+              "row": "Moody, Acquisitive, Flexible",
+              "col": "Effects",
+              "sum": "de80c5ee07cbd7d1"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "giveTrapping",
+            "objet": {
+              "id": "masque-de-mermedus"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pieges-gobelins",
+    "type": "tables",
+    "kind": "parValeur",
+    "label": "Pièges de gobelins",
+    "source": {
+      "book": "salzenmund",
+      "page": 130,
+      "note": "Salzenmund 67 l.87-91"
+    },
+    "entries": [
+      {
+        "id": "piege-assommoir",
+        "min": 1,
+        "max": 1,
+        "label": "Assommoir",
+        "descRef": {
+          "book": "salzenmund",
+          "ch": "67",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "all-da-trappings",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "ebcab921b5b62712"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "perception"
+            },
+            "difficulty": "intermediaire"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "esquive"
+              },
+              "difficulty": "complexe"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "wounds",
+                    "amount": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10,
+                        "plus": 3
+                      }
+                    },
+                    "ignoreTB": false,
+                    "ignoreAP": false
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "piege-assommoir-au-filet",
+        "min": 2,
+        "max": 2,
+        "label": "Assommoir au filet",
+        "descRef": {
+          "book": "salzenmund",
+          "ch": "67",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "all-da-trappings",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "ebcab921b5b62712"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "perception"
+            },
+            "difficulty": "intermediaire"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "esquive"
+              },
+              "difficulty": "complexe"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "empetre"
+                    },
+                    "escapeStrength": 40
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "piege-fosse-a-pieux",
+        "min": 3,
+        "max": 3,
+        "label": "Fosse à pieux",
+        "descRef": {
+          "book": "salzenmund",
+          "ch": "67",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "all-da-trappings",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "6961b417ec96c23a"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "perception"
+            },
+            "difficulty": "complexe"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "athletisme"
+              },
+              "difficulty": "complexe"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "wounds",
+                    "amount": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10,
+                        "plus": 6
+                      }
+                    },
+                    "ignoreTB": false,
+                    "ignoreAP": false
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "piege-collet",
+        "min": 4,
+        "max": 4,
+        "label": "Collet",
+        "descRef": {
+          "book": "salzenmund",
+          "ch": "67",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "all-da-trappings",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "6961b417ec96c23a"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "perception"
+            },
+            "difficulty": "tresDifficile"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "a-terre"
+                  }
+                },
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "empetre"
+                  },
+                  "escapeStrength": 25
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "maison": "La valeur nomme le piège tendu ; le filet a la Force 40 de l’arme (Salzenmund 67 l.63-65)."
+  },
+  {
+    "id": "rencontres-de-route-de-sylvanie",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Rencontres de route (Sylvanie)",
+    "source": {
+      "book": "sylvania",
+      "page": 20,
+      "note": "SYL 09 l.65-76"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "enjeu": {
+      "key": {
+        "dataset": "voyage",
+        "kind": "rencontre-du-jour"
+      }
+    },
+    "nature": "rencontre",
+    "lieu": {
+      "id": "route"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 1,
+        "id": "sylvanie-carcasse",
+        "label": "Carcasse",
+        "descRef": {
+          "book": "sylvania",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sylvania-roads-events-table",
+              "secOcc": 1,
+              "row": "1",
+              "col": "Result",
+              "sum": "f6e353888dcf6267"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 2,
+        "max": 2,
+        "id": "sylvanie-negociants",
+        "label": "Négociants",
+        "descRef": {
+          "book": "sylvania",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sylvania-roads-events-table",
+              "secOcc": 1,
+              "row": "2",
+              "col": "Result",
+              "sum": "b4aec0e7313d7a4a"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 3,
+        "max": 3,
+        "id": "sylvanie-nains-en-voyage",
+        "label": "Nains en voyage",
+        "descRef": {
+          "book": "sylvania",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sylvania-roads-events-table",
+              "secOcc": 1,
+              "row": "3",
+              "col": "Result",
+              "sum": "82fe93cd7e254f2e"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 4,
+        "max": 4,
+        "id": "sylvanie-masure",
+        "label": "Ruines",
+        "descRef": {
+          "book": "sylvania",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sylvania-roads-events-table",
+              "secOcc": 1,
+              "row": "4",
+              "col": "Result",
+              "sum": "357c38ad4bd1db06"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "money",
+                "montant": {
+                  "brass": {
+                    "times": {
+                      "of": {
+                        "dice": {
+                          "n": 2,
+                          "sides": 10
+                        }
+                      },
+                      "factor": 12
+                    }
+                  }
+                },
+                "groupe": true
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 5,
+        "max": 5,
+        "id": "sylvanie-terre-corrompue",
+        "label": "Terre corrompue",
+        "descRef": {
+          "book": "sylvania",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sylvania-roads-events-table",
+              "secOcc": 1,
+              "row": "5",
+              "col": "Result",
+              "sum": "ebd542ad9f1eeba8"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Déterrer la malepierre dont luisent les fissures ?",
+          "oui": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "giveTrapping",
+                      "objet": {
+                        "id": "malepierre-brute"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "resistance"
+                  },
+                  "difficulty": "intermediaire",
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-sylvanie-terre-corrompue",
+                      "entryId": "sylvanie-terre-corrompue",
+                      "entryCategory": "effectTableRows"
+                    }
+                  }
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "corruption",
+                        "amount": 1
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "maison": "Le livre ne dit pas ce que rapporte la fouille : un morceau de malepierre brute."
+      },
+      {
+        "min": 6,
+        "max": 6,
+        "id": "sylvanie-carrosse",
+        "label": "Carrosse",
+        "descRef": {
+          "book": "sylvania",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sylvania-roads-events-table",
+              "secOcc": 1,
+              "row": "6",
+              "col": "Result",
+              "sum": "372b012079128f07"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 7,
+        "max": 7,
+        "id": "sylvanie-funerailles",
+        "label": "Funérailles",
+        "descRef": {
+          "book": "sylvania",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sylvania-roads-events-table",
+              "secOcc": 1,
+              "row": "7",
+              "col": "Result",
+              "sum": "38141d6da16dea12"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 8,
+        "max": 8,
+        "id": "sylvanie-pelerins",
+        "label": "Pèlerins",
+        "descRef": {
+          "book": "sylvania",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sylvania-roads-events-table",
+              "secOcc": 1,
+              "row": "8",
+              "col": "Result",
+              "sum": "253bcae9715bbb04"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 9,
+        "max": 9,
+        "id": "sylvanie-autel",
+        "label": "Autel",
+        "descRef": {
+          "book": "sylvania",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sylvania-roads-events-table",
+              "secOcc": 1,
+              "row": "9",
+              "col": "Result",
+              "sum": "5f8127c2082fa5db"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "rangeeDeTable",
+                "table": {
+                  "id": "autel-profane-de-sylvanie"
+                },
+                "valeur": 1
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 10,
+        "max": 10,
+        "id": "sylvanie-la-charite",
+        "label": "La charité, messire",
+        "descRef": {
+          "book": "sylvania",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sylvania-roads-events-table",
+              "secOcc": 1,
+              "row": "10",
+              "col": "Result",
+              "sum": "b267b13050ae4c19"
+            }
+          ]
+        },
+        "ops": []
+      }
+    ]
+  },
+  {
+    "id": "autel-profane-de-sylvanie",
+    "type": "tables",
+    "kind": "parValeur",
+    "label": "Autel profané",
+    "source": {
+      "book": "sylvania",
+      "page": 20,
+      "note": "SYL 09 l.75"
+    },
+    "entries": [
+      {
+        "id": "priere-a-l-autel",
+        "min": 1,
+        "max": 1,
+        "label": "Prière à l’autel",
+        "descRef": {
+          "book": "sylvania",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sylvania-roads-events-table",
+              "secOcc": 1,
+              "row": "9",
+              "col": "Result",
+              "sum": "5f8127c2082fa5db"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "any",
+            "of": [
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "talent",
+                "ref": {
+                  "id": "beni",
+                  "spec": "taal"
+                }
+              },
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "talent",
+                "ref": {
+                  "id": "invocation",
+                  "spec": "taal"
+                }
+              },
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "talent",
+                "ref": {
+                  "id": "beni",
+                  "spec": "ulric"
+                }
+              },
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "talent",
+                "ref": {
+                  "id": "invocation",
+                  "spec": "ulric"
+                }
+              },
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "talent",
+                "ref": {
+                  "id": "beni",
+                  "spec": "sigmar"
+                }
+              },
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "talent",
+                "ref": {
+                  "id": "invocation",
+                  "spec": "sigmar"
+                }
+              }
+            ]
+          },
+          "alors": {
+            "kind": "choix",
+            "invite": "S’arrêter prier à l’autel ?",
+            "oui": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "sinMod",
+                    "amount": -1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "rencontres-de-riviere-de-sylvanie",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Rencontres de rivière (Sylvanie)",
+    "source": {
+      "book": "sylvania",
+      "page": 23,
+      "note": "SYL 09 l.134-145"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "enjeu": {
+      "key": {
+        "dataset": "voyage",
+        "kind": "rencontre-du-jour"
+      }
+    },
+    "nature": "rencontre",
+    "lieu": {
+      "id": "riviere"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 1,
+        "id": "sylvanie-plaine-inondee",
+        "label": "Marécages",
+        "descRef": {
+          "book": "sylvania",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sylvania-river-travel-events-table",
+              "secOcc": 1,
+              "row": "1",
+              "col": "Result",
+              "sum": "68a16ec19e1d44f2"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "tirageCommun",
+                "table": {
+                  "id": "rencontres-des-marais-de-sylvanie"
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 2,
+        "max": 2,
+        "id": "sylvanie-encrassement",
+        "label": "Coque encrassée",
+        "descRef": {
+          "book": "sylvania",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sylvania-river-travel-events-table",
+              "secOcc": 1,
+              "row": "2",
+              "col": "Result",
+              "sum": "65e64827b9b716bc"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "perilDuBateau",
+                "peril": {
+                  "id": "encrassement"
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 3,
+        "max": 3,
+        "id": "sylvanie-collision",
+        "label": "Collision",
+        "descRef": {
+          "book": "sylvania",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sylvania-river-travel-events-table",
+              "secOcc": 1,
+              "row": "3",
+              "col": "Result",
+              "sum": "e30f32353f8d2b34"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "perilDuBateau",
+                "peril": {
+                  "id": "collision"
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 4,
+        "max": 4,
+        "id": "sylvanie-echouement",
+        "label": "Échouage",
+        "descRef": {
+          "book": "sylvania",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sylvania-river-travel-events-table",
+              "secOcc": 1,
+              "row": "4",
+              "col": "Result",
+              "sum": "bf146eaff3aa6774"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "perilDuBateau",
+                "peril": {
+                  "id": "echouement"
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 5,
+        "max": 5,
+        "id": "sylvanie-caisses-a-la-derive",
+        "label": "Caisses à la dérive",
+        "descRef": {
+          "book": "sylvania",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sylvania-river-travel-events-table",
+              "secOcc": 1,
+              "row": "5",
+              "col": "Result",
+              "sum": "93b08269c453b922"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Repêcher les caisses prises dans les roseaux ?",
+          "oui": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+                {
+                  "op": "money",
+                  "montant": {
+                    "brass": {
+                      "times": {
+                        "of": {
+                          "dice": {
+                            "n": 1,
+                            "sides": 10
+                          }
+                        },
+                        "factor": 240
+                      }
+                    }
+                  },
+                  "groupe": true
+                }
+              ]
+            }
+          }
+        },
+        "maison": "La cargaison repêchée vaut aussitôt son prix du livre, 1 CO par point d’Encombrement."
+      },
+      {
+        "min": 6,
+        "max": 6,
+        "id": "sylvanie-monstres-de-riviere",
+        "label": "Monstres de rivière",
+        "descRef": {
+          "book": "sylvania",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sylvania-river-travel-events-table",
+              "secOcc": 1,
+              "row": "6",
+              "col": "Result",
+              "sum": "c88d6b6fc5f520bc"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 7,
+        "max": 7,
+        "id": "sylvanie-querelle-de-bateliers",
+        "label": "Querelle de bateliers",
+        "descRef": {
+          "book": "sylvania",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sylvania-river-travel-events-table",
+              "secOcc": 1,
+              "row": "7",
+              "col": "Result",
+              "sum": "649c4688d01c6bff"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 8,
+        "max": 8,
+        "id": "sylvanie-observateur",
+        "label": "Observateur",
+        "descRef": {
+          "book": "sylvania",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sylvania-river-travel-events-table",
+              "secOcc": 1,
+              "row": "8",
+              "col": "Result",
+              "sum": "80ddb6f5bdafa774"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "perception"
+            },
+            "difficulty": "intermediaire",
+            "opposed": {
+              "attacker": "dexterite",
+              "attackerSkill": "escamotage",
+              "attackerLabel": "Le voleur invisible",
+              "adversaire": {
+                "id": "voleur"
+              },
+              "modificateurs": [
+                {
+                  "label": "Adresse des esprits",
+                  "mod": 5
+                }
+              ]
+            },
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-sylvanie-observateur",
+                "entryId": "sylvanie-observateur",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "objetPerdu",
+                  "tirage": "auHasard"
+                }
+              ]
+            }
+          }
+        },
+        "maison": "Le livre ne chiffre pas le larcin : le Test opposé des esprits des marais (SYL 11 l.39)."
+      },
+      {
+        "min": 9,
+        "max": 9,
+        "id": "sylvanie-filet-d-herbes",
+        "label": "Filet d’herbes",
+        "descRef": {
+          "book": "sylvania",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sylvania-river-travel-events-table",
+              "secOcc": 1,
+              "row": "9",
+              "col": "Result",
+              "sum": "f4eaf6899d9c6968"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Fouiller les restes pris dans les herbes ?",
+          "oui": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+                {
+                  "op": "money",
+                  "montant": {
+                    "brass": {
+                      "times": {
+                        "of": {
+                          "dice": {
+                            "n": 4,
+                            "sides": 10
+                          }
+                        },
+                        "factor": 240
+                      }
+                    }
+                  },
+                  "groupe": true
+                }
+              ]
+            }
+          }
+        },
+        "maison": "Le livre fait monter 1d10 zombies à bord une fois sur dix : aucune rencontre de rivière du jeu n’ouvre encore de combat à bord."
+      },
+      {
+        "min": 10,
+        "max": 10,
+        "id": "sylvanie-lumiere-des-profondeurs",
+        "label": "Lumière des profondeurs",
+        "descRef": {
+          "book": "sylvania",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sylvania-river-travel-events-table",
+              "secOcc": 1,
+              "row": "10",
+              "col": "Result",
+              "sum": "9622fecfd0f71e3e"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Se pencher sur la lueur ?",
+          "oui": {
+            "kind": "test",
+            "test": {
+              "characteristic": "force",
+              "difficulty": "intermediaire",
+              "stake": {
+                "key": {
+                  "dataset": "voyage",
+                  "kind": "etape-rencontre-sylvanie-lumiere-des-profondeurs",
+                  "entryId": "sylvanie-lumiere-des-profondeurs",
+                  "entryCategory": "effectTableRows"
+                }
+              }
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "test",
+              "test": {
+                "characteristic": "force",
+                "difficulty": "intermediaire",
+                "opposed": {
+                  "attacker": "force",
+                  "attackerLabel": "Les mains spectrales",
+                  "adversaire": {
+                    "id": "chevalier-mort-vivant-revenant"
+                  }
+                },
+                "stake": {
+                  "key": {
+                    "dataset": "voyage",
+                    "kind": "etape-rencontre-mains-spectrales",
+                    "entryId": "sylvanie-lumiere-des-profondeurs",
+                    "entryCategory": "effectTableRows"
+                  }
+                }
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "test",
+                "test": {
+                  "characteristic": "force",
+                  "difficulty": "intermediaire",
+                  "opposed": {
+                    "attacker": "force",
+                    "attackerLabel": "Les mains spectrales",
+                    "adversaire": {
+                      "id": "chevalier-mort-vivant-revenant"
+                    }
+                  },
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-mains-spectrales",
+                      "entryId": "sylvanie-lumiere-des-profondeurs",
+                      "entryCategory": "effectTableRows"
+                    }
+                  }
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "test",
+                  "test": {
+                    "characteristic": "force",
+                    "difficulty": "intermediaire",
+                    "opposed": {
+                      "attacker": "force",
+                      "attackerLabel": "Les mains spectrales",
+                      "adversaire": {
+                        "id": "chevalier-mort-vivant-revenant"
+                      }
+                    },
+                    "stake": {
+                      "key": {
+                        "dataset": "voyage",
+                        "kind": "etape-rencontre-mains-spectrales",
+                        "entryId": "sylvanie-lumiere-des-profondeurs",
+                        "entryCategory": "effectTableRows"
+                      }
+                    }
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "reduceToZero"
+                        },
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "inconscient"
+                          },
+                          "value": 1
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "maison": "La noyade se joue en trois Rounds de souffle, un Test opposé de Force chacun ; à bout, le Personnage est repêché par les siens, Inconscient et à 0 Blessure."
+      }
+    ]
+  },
+  {
+    "id": "rencontres-des-forets-de-sylvanie",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Rencontres des forêts et des vallées (Sylvanie)",
+    "source": {
+      "book": "sylvania",
+      "page": 25,
+      "note": "SYL 10 l.29-40"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "enjeu": {
+      "key": {
+        "dataset": "voyage",
+        "kind": "rencontre-du-jour"
+      }
+    },
+    "nature": "rencontre",
+    "entries": [
+      {
+        "min": 1,
+        "max": 1,
+        "id": "sylvanie-tumulus",
+        "label": "Tumulus",
+        "descRef": {
+          "book": "sylvania",
+          "ch": "10",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sylvania-forests-and-valleys-events-table",
+              "secOcc": 1,
+              "row": "1",
+              "col": "Result",
+              "sum": "5f083cadb987055a"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 2,
+        "max": 2,
+        "id": "sylvanie-pierres-levees",
+        "label": "Pierres levées",
+        "descRef": {
+          "book": "sylvania",
+          "ch": "10",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sylvania-forests-and-valleys-events-table",
+              "secOcc": 1,
+              "row": "2",
+              "col": "Result",
+              "sum": "c138716fb09eeb56"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 3,
+        "max": 3,
+        "id": "sylvanie-fortification-en-ruine",
+        "label": "Fortification en ruine",
+        "descRef": {
+          "book": "sylvania",
+          "ch": "10",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sylvania-forests-and-valleys-events-table",
+              "secOcc": 1,
+              "row": "3",
+              "col": "Result",
+              "sum": "721ea049c156ea94"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 4,
+        "max": 4,
+        "id": "sylvanie-camp-strigani",
+        "label": "Camp strigani",
+        "descRef": {
+          "book": "sylvania",
+          "ch": "10",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sylvania-forests-and-valleys-events-table",
+              "secOcc": 1,
+              "row": "4",
+              "col": "Result",
+              "sum": "857855079e4d85f8"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 5,
+        "max": 5,
+        "id": "sylvanie-betes-sombres",
+        "label": "Bêtes sombres",
+        "descRef": {
+          "book": "sylvania",
+          "ch": "10",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sylvania-forests-and-valleys-events-table",
+              "secOcc": 1,
+              "row": "5",
+              "col": "Result",
+              "sum": "a14696df23b46ed2"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 6,
+        "max": 6,
+        "id": "sylvanie-le-gibet",
+        "label": "La victime du gibet",
+        "descRef": {
+          "book": "sylvania",
+          "ch": "10",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sylvania-forests-and-valleys-events-table",
+              "secOcc": 1,
+              "row": "6",
+              "col": "Result",
+              "sum": "869aed4f48a99420"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Emmener l’homme du gibet jusqu’au prochain lieu ?",
+          "oui": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "resistance"
+              },
+              "difficulty": "intermediaire",
+              "stake": {
+                "key": {
+                  "dataset": "voyage",
+                  "kind": "etape-rencontre-sylvanie-le-gibet",
+                  "entryId": "sylvanie-le-gibet",
+                  "entryCategory": "effectTableRows"
+                }
+              }
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "contractDisease",
+                    "disease": {
+                      "id": "blessure-purulente"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "maison": "Le livre laisse à la garde, attentive ou non, le soin d’éviter la morsure : qui emmène l’homme se fait mordre."
+      },
+      {
+        "min": 7,
+        "max": 7,
+        "id": "sylvanie-perdu-dans-le-noir",
+        "label": "Perdu dans le noir",
+        "descRef": {
+          "book": "sylvania",
+          "ch": "10",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sylvania-forests-and-valleys-events-table",
+              "secOcc": 1,
+              "row": "7",
+              "col": "Result",
+              "sum": "99bc80c7237cd52e"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 8,
+        "max": 8,
+        "id": "sylvanie-effigies-maudites",
+        "label": "Effigies maudites",
+        "descRef": {
+          "book": "sylvania",
+          "ch": "10",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sylvania-forests-and-valleys-events-table",
+              "secOcc": 1,
+              "row": "8",
+              "col": "Result",
+              "sum": "a29c066f4c965e5c"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 9,
+        "max": 9,
+        "id": "sylvanie-source-souillee",
+        "label": "Source souillée",
+        "descRef": {
+          "book": "sylvania",
+          "ch": "10",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sylvania-forests-and-valleys-events-table",
+              "secOcc": 1,
+              "row": "9",
+              "col": "Result",
+              "sum": "ded3b0f8f7873097"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 10,
+        "max": 10,
+        "id": "sylvanie-formes-dans-la-brume",
+        "label": "Formes dans la brume",
+        "descRef": {
+          "book": "sylvania",
+          "ch": "10",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sylvania-forests-and-valleys-events-table",
+              "secOcc": 1,
+              "row": "10",
+              "col": "Result",
+              "sum": "77adf2c12115612a"
+            }
+          ]
+        },
+        "ops": []
+      }
+    ]
+  },
+  {
+    "id": "rencontres-des-marais-de-sylvanie",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Rencontres des marais (Sylvanie)",
+    "source": {
+      "book": "sylvania",
+      "page": 27,
+      "note": "SYL 11 l.33-44"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "enjeu": {
+      "key": {
+        "dataset": "voyage",
+        "kind": "rencontre-du-jour"
+      }
+    },
+    "nature": "rencontre",
+    "lieu": {
+      "id": "marais"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 1,
+        "id": "sylvanie-bagages-perdus",
+        "label": "Bagages perdus",
+        "descRef": {
+          "book": "sylvania",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sylvania-marshes-and-fens-events-table",
+              "secOcc": 2,
+              "row": "1",
+              "col": "Result",
+              "sum": "81db98971315c5c2"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 2,
+        "max": 2,
+        "id": "sylvanie-chevalier-errant",
+        "label": "Chevalier errant",
+        "descRef": {
+          "book": "sylvania",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sylvania-marshes-and-fens-events-table",
+              "secOcc": 2,
+              "row": "2",
+              "col": "Result",
+              "sum": "d2be05da8253ce3d"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "giveTrapping",
+                "objet": {
+                  "id": "plastron"
+                },
+                "qualities": [
+                  "partielle"
+                ]
+              },
+              {
+                "op": "giveTrapping",
+                "objet": {
+                  "id": "brassards"
+                },
+                "qualities": [
+                  "partielle"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 3,
+        "max": 3,
+        "id": "sylvanie-flore-mortelle",
+        "label": "Flore mortelle",
+        "descRef": {
+          "book": "sylvania",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sylvania-marshes-and-fens-events-table",
+              "secOcc": 2,
+              "row": "3",
+              "col": "Result",
+              "sum": "6101f1f326ee3978"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Cueillir une de ces fleurs jaunes ?",
+          "oui": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "wounds",
+                  "amount": 1,
+                  "ignoreTB": true,
+                  "ignoreAP": true
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "min": 4,
+        "max": 4,
+        "id": "sylvanie-ceux-d-avant",
+        "label": "Ceux d’avant",
+        "descRef": {
+          "book": "sylvania",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sylvania-marshes-and-fens-events-table",
+              "secOcc": 2,
+              "row": "4",
+              "col": "Result",
+              "sum": "435df78ea598b7e7"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 5,
+        "max": 5,
+        "id": "sylvanie-esprits-maudits",
+        "label": "Esprits maudits",
+        "descRef": {
+          "book": "sylvania",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sylvania-marshes-and-fens-events-table",
+              "secOcc": 2,
+              "row": "5",
+              "col": "Result",
+              "sum": "afae740544986d42"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "perception"
+            },
+            "difficulty": "intermediaire",
+            "opposed": {
+              "attacker": "dexterite",
+              "attackerSkill": "escamotage",
+              "attackerLabel": "Le voleur invisible",
+              "adversaire": {
+                "id": "voleur"
+              },
+              "modificateurs": [
+                {
+                  "label": "Adresse des esprits",
+                  "mod": 5
+                }
+              ]
+            },
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-sylvanie-esprits-maudits",
+                "entryId": "sylvanie-esprits-maudits",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "objetPerdu",
+                  "tirage": "auHasard"
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "min": 6,
+        "max": 6,
+        "id": "sylvanie-les-morts-tombes",
+        "label": "Les morts au combat",
+        "descRef": {
+          "book": "sylvania",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sylvania-marshes-and-fens-events-table",
+              "secOcc": 2,
+              "row": "6",
+              "col": "Result",
+              "sum": "d7120077b455b702"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 7,
+        "max": 7,
+        "id": "sylvanie-tapis-de-tritons",
+        "label": "Créatures des marais",
+        "descRef": {
+          "book": "sylvania",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sylvania-marshes-and-fens-events-table",
+              "secOcc": 2,
+              "row": "7",
+              "col": "Result",
+              "sum": "725bdfdc453a1f21"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "esquive"
+            },
+            "difficulty": "intermediaire",
+            "chacun": "pourSoi",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-sylvanie-tapis-de-tritons",
+                "entryId": "sylvanie-tapis-de-tritons",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "corruption",
+                  "amount": 1
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "min": 8,
+        "max": 8,
+        "id": "sylvanie-ils-voient",
+        "label": "Ils voient",
+        "descRef": {
+          "book": "sylvania",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sylvania-marshes-and-fens-events-table",
+              "secOcc": 2,
+              "row": "8",
+              "col": "Result",
+              "sum": "369834faedffd6d7"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "calme"
+            },
+            "difficulty": "intermediaire",
+            "chacun": "pourSoi",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-sylvanie-ils-voient",
+                "entryId": "sylvanie-ils-voient",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "corruptionExposure",
+                  "level": "mineure"
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "min": 9,
+        "max": 9,
+        "id": "sylvanie-tout-passe",
+        "label": "Tout passe",
+        "descRef": {
+          "book": "sylvania",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sylvania-marshes-and-fens-events-table",
+              "secOcc": 2,
+              "row": "9",
+              "col": "Result",
+              "sum": "ba6d437b34d33486"
+            }
+          ]
+        },
+        "ops": [],
+        "maison": "Le Test d’Orientation du livre indique un lieu voisin : la carte du groupe les montre déjà."
+      },
+      {
+        "min": 10,
+        "max": 10,
+        "id": "sylvanie-devot-de-la-mort",
+        "label": "Dévot de la mort",
+        "descRef": {
+          "book": "sylvania",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "sylvania-marshes-and-fens-events-table",
+              "secOcc": 2,
+              "row": "10",
+              "col": "Result",
+              "sum": "4b0866437f6934fc"
+            }
+          ]
+        },
+        "ops": []
+      }
+    ]
   }
 ]

@@ -1927,5 +1927,42 @@
       "page": 119,
       "note": "Lustria 50 l.98"
     }
+  },
+  {
+    "id": "bylorak",
+    "type": "gods",
+    "label": "Bylorak",
+    "grantGroups": [
+      "religion"
+    ],
+    "title": "Dieu des marais",
+    "blessings": [
+      "benediction-de-convalescence",
+      "benediction-de-protection",
+      "benediction-de-sagesse",
+      "benediction-de-souffle",
+      "benediction-de-tenacite",
+      "benediction-de-vigueur"
+    ],
+    "miracles": [],
+    "descRef": {
+      "book": "sylvania",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "god-of-marshes-o-blessed-be",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "2dd7df30bb0b900d"
+        }
+      ]
+    },
+    "source": {
+      "book": "sylvania",
+      "page": 26,
+      "note": "SYL 11 l.13-19 ; SYL 46 l.11"
+    }
   }
 ]

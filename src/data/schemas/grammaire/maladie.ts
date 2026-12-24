@@ -108,3 +108,14 @@ export const prolongationSchema = structureDuDomaine(nommerChamps(z.strictObject
 }), {
   raison: 'ce que coûte la prolongation d’une maladie, que seul le document des maladies compose', ticket: 7495,
 });
+
+/** La lassitude d'un vivre : mangé seul plus de `apresJours` jours de suite, sa chance de rendre malade. SYL 16 l.72 */
+export const lassitudeDuVivreSchema = nommerChamps(z.strictObject({
+  apresJours: z.number().int().min(1),
+  chance: z.number().int().min(1).max(100),
+  maladie: ref('maladie'),
+}), {
+  apresJours: { label: 'Jours de suite sans risque' },
+  chance: { label: 'Chance (%)', hint: 'Tirée le jour suivant' },
+  maladie: { label: 'Maladie' },
+});

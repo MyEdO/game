@@ -6187,7 +6187,8 @@
     "kind": "tenue",
     "carrieres": [
       "contrebandier",
-      "contrebandier-5e"
+      "contrebandier-5e",
+      "contrebandier-terrestre"
     ],
     "couleurs": {
       "vet1": {

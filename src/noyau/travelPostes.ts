@@ -826,7 +826,7 @@ export const TABLES = {
       const plan = garanti(trajetDEtape(get(), voyageurs), step.id, 'trajet en cours');
       const route = garanti(worldMap?.routes.find((r) => r.id === plan.routeId), plan.routeId, 'route du trajet');
       const profil = profilDeVoyageDeLaRoute(worldMap, plan.routeId, catalogue);
-      const tables = tablesDEtape(profil.tablesDEtape, lieuDeLaRoute(route), stageEncounterCategory(plan.stage?.results ?? []), catalogue);
+      const tables = tablesDEtape(profil.tablesDEtape ?? [], lieuDeLaRoute(route), stageEncounterCategory(plan.stage?.results ?? []), catalogue);
       const id = `etape-rencontre${suffixeDEtape(plan.stage?.index)}`;
       pousseSi(solde.insert, profil.cadence ? deDeRencontreDeLEtape(profil, voyageurs, tables, id, catalogue) : etapeDeRencontre(get, voyageurs, tables, id));
       return solde;

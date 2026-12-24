@@ -1,7 +1,7 @@
 /**
  * LES DÉS D'UNE MALADIE À LA PORTE : l'incubation, la Durée et ce qui l'allonge, une étape par temps dû
- * (`engine/disease.TempsDu`), et l'épreuve que certaines maladies tirent avant leur Test. LDB 20 l.10-14, l.200 ;
- * EDOC 08 l.92 ; Lustria 79 l.111-126 ; #6539
+ * (`engine/disease.TempsDu`), l'épreuve que certaines maladies tirent avant leur Test, et le d100 d'un vivre qui lasse.
+ * LDB 20 l.10-14, l.200 ; EDOC 08 l.92 ; Lustria 79 l.111-126 ; SYL 16 l.72 ; #6539
  */
 import { combatStakeRef, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -9,7 +9,7 @@ import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { dayIndex } from '../engine/clock';
 import {
-  differerLeTestDeFinTire, epreuveAuDe, poserLeTemps, tempsALEntretien, type OuvreurDeTemps,
+  contractDiseaseOnce, differerLeTestDeFinTire, epreuveAuDe, poserLeTemps, tempsALEntretien, type OuvreurDeTemps,
 } from '../engine/disease';
 import type { Applique } from '../engine/faits';
 import type { OpsCtx } from '../engine/ops';
@@ -31,14 +31,14 @@ import type { Get, Set } from './flowTypes';
 import { nightBands } from './nightBands';
 import { WORLD_STEP_OWNER, type CascadeStep } from './pendings';
 import { deferredUpkeepSteps } from './restFlow';
-import { buildBand, dieStep, openSequence, stepPrecision, tableStep, type BandPorteur, type BandRowsSpec } from './rollSeam';
+import { buildBand, dieStep, openSequence, stepPrecision, tableStep, worldStep, type BandPorteur, type BandRowsSpec } from './rollSeam';
 import { porteursABord, type PorteurABord } from './shipCrew';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { differe, type DeferredUpkeepTest } from './upkeep';
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['temps-de-maladie', 'epreuve-de-maladie'] as const;
+export const GENRES_D_ETAPE = ['temps-de-maladie', 'epreuve-de-maladie', 'risque-de-maladie'] as const;
 
 type DeDuTemps = Extract<Parameters<UpkeepDeferTest>[0], { kind: 'temps-de-maladie' }>;
 
@@ -49,6 +49,13 @@ export const etapeDuTemps = (id: string, porteurId: string, temps: Pick<DeDuTemp
   dieStep({
     id, kind: 'temps-de-maladie', ...porteurDeLEtape(porteurId), icon: 'medical/infection', label: dataLabel(temps.label),
     spec: temps.de.spec, unite: temps.de.unite, meta: { ...temps.meta, ...meta },
+  });
+
+/** L'étape du d100 `risque`, qui dit si `porteurId` contracte la maladie qu'il nomme. SYL 16 l.72 */
+export const etapeDuRisque = (id: string, porteurId: string, risque: Pick<Extract<DeferredUpkeepTest, { kind: 'risque-de-maladie' }>, 'label' | 'pourcent' | 'meta' | 'day'>, cat: Catalogue): BuiltCascadeStep =>
+  worldStep({
+    id, kind: 'risque-de-maladie', actorId: porteurId, icon: 'medical/infection', label: stepPrecision(t('step.risqueDeMaladie', { pourcent: String(risque.pourcent) }), dataLabel(risque.label)),
+    cible: risque.pourcent, verdict: { reussite: t('seuil.contractee'), echec: t('seuil.nonContractee') }, stake: stakeRef('nuit', 'risque-de-maladie', undefined, cat), meta: { ...risque.meta, day: risque.day },
   });
 
 /** Joue `geste`, puis ouvre à la porte, dans l'ordre, chaque temps de maladie qu'il s'est mis à devoir : l'état du porteur
@@ -190,6 +197,17 @@ export const TABLES = {
         return { insert: bande ? [bande] : [] };
       }
       return hero && { insert: testsDus(get, set, step, hero, ctx.steps.length, (defer) => differerLeTestDeFinTire(hero, maladieId, total, defer, get().catalogue)) };
+    },
+    // SYL 16 l.72
+    'risque-de-maladie': (get, set, step, hero, ctx) => {
+      if (!step.result?.success || !hero || hero.dead) return;
+      const { catalogue: cat } = get();
+      let applique: Applique = [];
+      const insert = testsDus(get, set, step, hero, ctx.steps.length, (defer) => {
+        applique = contractDiseaseOnce(hero, String(step.meta?.diseaseName), tempsALEntretien(defer, cat), undefined, cat);
+      });
+      set(touchActors(get()));
+      return { applique, insert };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   famillesTirables: [tablesDesEpreuves],
