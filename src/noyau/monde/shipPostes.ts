@@ -69,7 +69,7 @@ type TranslationDeFormation = { mobile: Combatant; depart: NonNullable<Combatant
  *  arrive au coin nord-ouest de ses cases portées, un cavalier sur sa monture (`mountId`) ; un corps que la scène
  *  porte (`porteParLaScene`) ne se porte pas. ADE II 08 l.258 ; MDG 13. */
 export function planifierTranslationFormation(combatants: Combatant[], scene: Scene | null | undefined, ids: Iterable<string>): (carte: CarteDeCases) => TranslationDeFormation[] | null {
-  // Les corps qu'un mobile emmène partent avec lui (`corpsEntraines`). LDB 14 l.179 ; VDM 04 l.306
+  // Les corps qu'un mobile emmène partent avec lui (`corpsEntraines`). LDB 14 l.179 ; VDM 04 l.316
   const corps = [...new Set(ids)].flatMap((id) => {
     const c = combatants.find((x) => x.id === id);
     return c ? corpsEntraines({ combatants }, c) : [];

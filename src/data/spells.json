@@ -30748,7 +30748,8 @@
                 "ops": [
                   {
                     "op": "soulever",
-                    "metres": 2
+                    "metres": 2,
+                    "max": 10
                   }
                 ]
               }
@@ -35797,7 +35798,8 @@
     "domainId": {
       "id": "cieux"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "plusieursExemplaires": true
   },
   {
     "id": "miroir-mystique",

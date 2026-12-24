@@ -2,7 +2,7 @@
  * Les clauses de Sorts qui se jouent : la colonne durable de Tempête de flammes, le portail de Déchirer l'Aethyr, le Coup Critique
  * à « 00 » de Malédiction du Destin, la chute de Collet d'Abulla, le profil entier de Transformation de Kadon, les murs d'Appel
  * fissurant et les comportements de Bête indomptée.
- * VDM 10 l.520 ; EDOC 13 l.319-327 ; VDM 07 l.368 ; VDM 04 l.306 ; VDM 11 l.259-277, l.451-467 ; LRCC 23 l.187-197
+ * VDM 10 l.520 ; EDOC 13 l.319-327 ; VDM 07 l.368 ; VDM 04 l.316 ; VDM 11 l.259-277, l.451-467 ; LRCC 23 l.187-197
  */
 import { describe, expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -23,12 +23,23 @@ import type { Combatant } from '../engine/types';
 import type { Flow } from '../engine/flowCore';
 import { catalogueDuJeu5e } from './banc.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
-import { applyCriticalToTarget, castCommitZone, checkBattleOver, crochetDePoussee, crochetDuCavalier, defenseEnCours, finalizeBattle, resolveCritSeverity } from './combatFlow';
+import {
+  applyCriticalToTarget,
+  castCommitZone,
+  castTargetBlock,
+  checkBattleOver,
+  crochetDePoussee,
+  crochetDuCavalier,
+  defenseEnCours,
+  finalizeBattle,
+  openRoundEndCascade,
+  resolveCritSeverity,
+} from './combatFlow';
 import { jouerLesFinsDEffet } from './combat/triggeredTest';
 import { runCombatHooks } from './combatHooks';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { betesHorsRencontre } from './monde/combatants';
-import { barrierTilesFor, zoneCovers } from './monde/zones';
+import { barrierTilesFor, decayZones, zoneCovers } from './monde/zones';
 import { placerLeCouple } from './monde/spawn';
 import { structureIsDown, type Scene } from './monde/scene';
 import { auCombat, CAT, incanter, prendre, prendreLaForme, repondre, sort, valider } from './optionsDeSurincantation.testkit';
@@ -136,6 +147,12 @@ describe('Malédiction du Destin', () => {
     applyCriticalToTarget(combat.qui('c'), 'corps', 0, [], combat.banc.setState, { get: combat.banc.getState });
     expect(marquee()).toBe(false);
   });
+  /** Le Sort s'ouvre-t-il sur `cible` ? */
+  const viser = ({ banc: { getState } }: Combat, cible = 'c') => {
+    getState().incanterLeSort('l', 'malediction-du-destin');
+    if (getState().battle!.selectedSpellId) cliquerSurLeCombattant(getState, cible, { confirm: true });
+    return !!getState().pendingCast;
+  };
   it.each([['4e', CAT], ['5e', catalogueDuJeu5e()]] as const)('au cœur %s, une seule par cible, et la cible est en Ligne de Vue', (_coeur, catalogue) => {
     const ouvrir = (scene = (s: Scene) => s) => {
       const combat = auCombat({ id: 'c', x: 5 });
@@ -144,18 +161,26 @@ describe('Malédiction du Destin', () => {
       combat.banc.setState({ scene: scene(combat.banc.getState().scene!) });
       return combat;
     };
-    /** Le Sort s'ouvre-t-il sur la cible ? */
-    const viser = ({ banc: { getState } }: Combat) => {
-      getState().incanterLeSort('l', 'malediction-du-destin');
-      if (getState().battle!.selectedSpellId) cliquerSurLeCombattant(getState, 'c', { confirm: true });
-      return !!getState().pendingCast;
-    };
     const combat = ouvrir();
     incanter(combat, 'malediction-du-destin', 'c');
     valider(combat.banc);
     combat.banc.setState({ battle: { ...combat.banc.getState().battle!, acted: false } });
     const portees = () => combat.qui('c').activeEffects!.filter((e) => e.sourceSpellId === 'malediction-du-destin').length;
     expect([portees(), viser(combat), viser(ouvrir()), viser(ouvrir((s) => avecMur(s, 4)))]).toEqual([1, false, true, false]);
+  });
+  it('au cœur 4e, une seconde cible se maudit tant que la première l’est ; la première est refusée', () => {
+    const combat = auCombat({ id: 'c', x: 4 }, { id: 'd', x: 5 });
+    const { getState, setState } = combat.banc;
+    const maudits = () => ['c', 'd'].map((id) => (combat.qui(id).activeEffects ?? []).filter((e) => e.sourceSpellId === 'malediction-du-destin').length);
+    incanter(combat, 'malediction-du-destin', 'c');
+    valider(combat.banc);
+    setState({ battle: { ...getState().battle!, acted: false } });
+    combat.qui('l').focus = { spell: 'malediction-du-destin', dr: sort('malediction-du-destin').cn! } as Combatant['focus'];
+    expect([viser(combat, 'c'), maudits(), viser(combat, 'd')]).toEqual([false, [1, 0], true]);
+    getState().jetLancer('incantation');
+    getState().jetImposerLeResultat('incantation', 13);
+    valider(combat.banc);
+    expect(maudits()).toEqual([1, 1]);
   });
 });
 
@@ -193,6 +218,73 @@ describe('Collet d’Abulla', () => {
     jeterTout(combat, 9);
     expect([c().activeEffects!.some((e) => e.souleveDe), c().wounds.current < avant]).toEqual([false, true]);
     expect(c().pos).not.toEqual(l().pos);
+  });
+  it.each([[0, 2, 5], [1, 4, 7], [4, 10, 10]])('%i prise(s) de hauteur : %i mètres au lancer, %i au Round suivant, et la chute de cette hauteur', (prises, auLancer, ensuite) => {
+    const perdues = (combat: Combat) => {
+      const avant = combat.qui('c').wounds.current;
+      retirerLEtat(combat.qui('c'), 'empetre', stacks(combat.qui('c'), 'empetre'), CAT);
+      checkBattleOver(combat.banc.getState, combat.banc.setState);
+      jeterTout(combat, 9);
+      return avant - combat.qui('c').wounds.current;
+    };
+    const hauteur = (combat: Combat) => combat.qui('c').activeEffects!.flatMap((e) => e.souleveDe ?? []);
+    const lever = () => soulevee(...Array.from({ length: prises }, () => 'lever'));
+    const [relachee, tenue] = [lever(), lever()];
+    finDuRound(tenue);
+    expect([hauteur(relachee), hauteur(tenue)]).toEqual([[auLancer], [ensuite]]);
+    expect(perdues(tenue) - perdues(relachee)).toBe(3 * (ensuite - auLancer)); // LDB 15 l.80
+  });
+  /** `c` tenue au-dessus du lanceur, à qui l'Action revient. */
+  const tenue = () => {
+    const combat = auCombat({ id: 'c', x: 6 });
+    incanter(combat, 'collet-d-abulla', 'c');
+    valider(combat.banc);
+    finDuRound(combat);
+    combat.banc.setState({ battle: { ...combat.banc.getState().battle!, acted: false } });
+    return combat;
+  };
+  it('le lanceur court : elle court avec lui', () => {
+    const combat = tenue();
+    const { getState } = combat.banc;
+    getState().armerLIntention('course');
+    getState().cliquerLaCase({ x: 9, y: 4 }, undefined, { confirm: true });
+    jeterTout(combat, 10);
+    expect(combat.qui('l').pos!.x).toBeGreaterThan(2);
+    expect(combat.qui('c').pos).toEqual(combat.qui('l').pos);
+  });
+  describe('le lanceur disparaît jusqu’au Round suivant (Eau de la terre)', () => {
+    const disparus = () => {
+      const combat = tenue();
+      incanter(combat, 'eau-de-la-terre');
+      valider(combat.banc);
+      combat.banc.getState().cliquerLaCase({ x: 9, y: 4 });
+      expect(combat.qui('l').pos).toBeUndefined();
+      return combat;
+    };
+    const resurgir = (combat: Combat) => {
+      const { getState, setState } = combat.banc;
+      setState({ battle: { ...getState().battle!, zones: decayZones(getState().battle!.zones).zones } });
+      openRoundEndCascade(getState, setState);
+      jeterTout(combat, 9);
+    };
+    it('elle disparaît avec lui, nul ne la vise, puis elle resurgit au-dessus de lui', () => {
+      const combat = disparus();
+      expect(combat.qui('c').pos).toBeUndefined();
+      expect(castTargetBlock(combat.banc.getState, combat.qui('l'), sort('malediction-du-destin'), combat.qui('c'))).toMatchObject({ reason: 'los' });
+      resurgir(combat);
+      expect([combat.qui('l').pos, combat.qui('c').pos]).toMatchObject([{ x: 9, y: 4 }, { x: 9, y: 4 }]);
+    });
+    it('relâchée entre-temps, elle tombe à côté de la case où il resurgit', () => {
+      const combat = disparus();
+      const { getState, setState } = combat.banc;
+      const avant = combat.qui('c').wounds.current;
+      retirerLEtat(combat.qui('c'), 'empetre', stacks(combat.qui('c'), 'empetre'), CAT);
+      checkBattleOver(getState, setState);
+      jeterTout(combat, 9);
+      expect(combat.qui('c').wounds.current).toBeLessThan(avant);
+      resurgir(combat);
+      expect([combat.qui('l').pos, chebyshev(combat.qui('c').pos!, { x: 9, y: 4 })]).toMatchObject([{ x: 9, y: 4 }, 1]);
+    });
   });
 });
 

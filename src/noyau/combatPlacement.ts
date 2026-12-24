@@ -106,7 +106,7 @@ export function caseLibreAutourDe(scene: Scene, battle: BattleState, c: Combatan
 }
 
 /** Attire au-dessus de lui (`ActiveEffect.suspendu`) chaque combattant que l'un de `battle` retient depuis le Round précédent.
- *  VDM 04 l.306 */
+ *  VDM 04 l.316 */
 export function attirerLesSuspendus(battle: BattleState, scene: Scene | null, cat: Catalogue): void {
   for (const c of battle.combatants) {
     c.activeEffects = c.activeEffects?.map((e) => {
@@ -121,11 +121,11 @@ export function attirerLesSuspendus(battle: BattleState, scene: Scene | null, ca
   }
 }
 
-/** Pose `c`, que `porteur` ne tient plus au-dessus de lui, à la case libre la plus proche. VDM 04 l.306 */
+/** Pose `c`, que `porteur` ne tient plus au-dessus de lui, à la case libre la plus proche de lui, ou de celle où il resurgira. VDM 04 l.316 */
 export function reposerLeSuspendu(battle: BattleState, scene: Scene, c: Combatant, porteur: Combatant, cat: Catalogue): void {
-  if (!c.pos || !porteur.pos) return;
-  const libre = caseLibreAutourDe(scene, battle, c, porteur.pos, cat);
-  if (libre) placerLeCouple(battle, scene, c, libre, cat);
+  const centre = porteur.pos ?? battle.zones?.find(({ arrivee }) => arrivee && corpsDuCouple(battle, porteur).some((k) => k.id === arrivee.id))?.tiles[0];
+  if (!centre) return;
+  placerLeCouple(battle, scene, c, caseLibreAutourDe(scene, battle, c, centre, cat) ?? c.pos ?? centre, cat);
 }
 
 /** L'ancre (coin NO) la plus proche de `corps` d'où son empreinte entière tient (`footFits`, sous `moveEnv`) en couvrant

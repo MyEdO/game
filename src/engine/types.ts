@@ -899,13 +899,13 @@ export interface ActiveEffect {
   formeEntiere?: { competences: SkillInstance[] };
   /** La prochaine Blessure critique subie est la rangée du « 00 » (op `critiqueFatal`), consommée par elle. VDM 07 l.368 */
   critiqueFatal?: boolean;
-  /** Les mètres dont le porteur est tenu au-dessus du sol (op `soulever`). VDM 04 l.306 */
+  /** Les mètres dont le porteur est tenu au-dessus du sol (op `soulever`). VDM 04 l.316 */
   souleveDe?: number;
   /** Le porteur est attiré au début du Round suivant (`attirerLesSuspendus`), puis tenu à `metres` au-dessus du combattant `parId`, qu'il suit
-   *  (`corpsEntraines`). VDM 04 l.306 */
+   *  (`corpsEntraines`). VDM 04 l.316 */
   suspendu?: { parId: string; metres: number; attire?: true };
   /** L'effet s'achève quand son porteur n'a plus cet État : à sa sortie, ou par `acheverLesEffetsSansEtat` s'il a une fin à jouer
-   *  (`flowAtExpiry`). VDM 04 l.306 ; CRB 070 l.448 */
+   *  (`flowAtExpiry`). VDM 04 l.316 ; CRB 070 l.448 */
   tantQueEtat?: Id<'etat'>;
   /** Arme INVOQUÉE temporaire (op `grantWeapon` — Arme aethyrique, Faux de Shyish, Épée ardente) :
    *  l'objet `conjured` est posé dans un SET d'armes DÉDIÉ (réutilise le système de loadouts) rendu

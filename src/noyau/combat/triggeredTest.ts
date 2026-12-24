@@ -675,7 +675,7 @@ export function jouerLesFinsDEffet(get: Get, set: SetFn, c: Combatant, echus: re
 }
 
 /** Achève chaque effet dont le porteur a perdu l'État qui le tenait (`ActiveEffect.tantQueEtat`), et joue sa fin
- *  (`jouerLesFinsDEffet`). L'invité n'a pas l'autorité du jeu. VDM 04 l.306 */
+ *  (`jouerLesFinsDEffet`). L'invité n'a pas l'autorité du jeu. VDM 04 l.316 */
 export function acheverLesEffetsSansEtat(get: Get, set: SetFn): void {
   if (get().net.mode === 'invite') return;
   for (const c of acteursEnJeu(get())) {

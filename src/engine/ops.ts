@@ -1363,7 +1363,7 @@ const traceDuLancement = (ctx: OpsCtx): Pick<ActiveEffect, 'spell' | 'sourceSpel
 /** `e` est-il l'œuvre du lancement de `ctx` ? Une option de Surincantation s'y ajoute. LDB 47 l.17 */
 const duMemeLancement = (e: ActiveEffect, ctx: OpsCtx): boolean => e.lancement === ctx.lancement && e.sourceSpellId === ctx.sourceSpellId;
 
-/** La chute de `metres` que joue la fin de l'effet qui soulève. VDM 04 l.306 */
+/** La chute de `metres` que joue la fin de l'effet qui soulève. VDM 04 l.316 */
 export const chuteDe = (metres: number): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'fall', hauteur: { metres } }] } });
 
 /** Pose un effet actif PORTEUR : ops RÉCURRENTES (`opsPerRound`, re-jouées chaque fin de Round par `endOfRound`),
@@ -2869,8 +2869,10 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'soulever': {
         const deja = (target.activeEffects ?? []).find((e) => e.souleveDe !== undefined && duMemeLancement(e, ctx));
         const duree = deja?.duration ?? durationFromCtx(ctx);
-        const metres = (deja?.souleveDe ?? 0) + o.metres;
-        const suspendu = o.attireA !== undefined && ctx.caster ? { parId: ctx.caster.id, metres: o.attireA } : deja?.suspendu;
+        const leve = (m: number) => Math.min(m + o.metres, o.max ?? Infinity);
+        const metres = leve(deja?.souleveDe ?? 0);
+        const suspendu = o.attireA !== undefined && ctx.caster ? { parId: ctx.caster.id, metres: o.attireA }
+          : deja?.suspendu && { ...deja.suspendu, metres: leve(deja.suspendu.metres) }; // VDM 04 l.316
         const tantQueEtat = o.tantQueEtat?.id ?? deja?.tantQueEtat;
         target.activeEffects = [...(target.activeEffects ?? []).filter((e) => e !== deja), {
           label: nomDeSource(ctx), bonus: 0, duration: duree, souleveDe: metres, ...traceDuLancement(ctx),

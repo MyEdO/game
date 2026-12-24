@@ -153,7 +153,7 @@ export function placeCombatant(c: { id: string; pos?: Combatant['pos']; traits?:
 }
 
 /** Pose `c` sur `p` (`placeCombatant`) et les corps qu'il emmène avec lui (`corpsEntraines`) ; rend la pose de
- *  `c`. LDB 14 l.179 ; VDM 04 l.306 */
+ *  `c`. LDB 14 l.179 ; VDM 04 l.316 */
 export function placerLeCouple(battle: Pick<BattleState, 'combatants'> | null, scene: Scene | null | undefined, c: Combatant, p: { x: number; y: number; z?: number }, cat: Catalogue = catalogueDuProcessus()): boolean {
   return corpsEntraines(battle, c).map((corps) => placeCombatant(corps, scene, p, cat))[0];
 }
