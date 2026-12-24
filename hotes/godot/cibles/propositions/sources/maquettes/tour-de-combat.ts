@@ -75,8 +75,8 @@ const AU_SOL: Record<string, Combattant> = {
 const SE_DEFEND = 'Ilyanwe la Voilée se met en Défensive.';
 /** Le tour de Berta à la pièce, dont le journal finit par `fin`. */
 const A_LA_PIECE = (fin: string): ChromeDuCombat => TOUR_DE_BERTA([DIT.orc, SE_DEFEND, fin]);
-/** L'aperçu de l'Orc, cible survolée : ses Blessures, l'arme et le jet d'attaque qu'il prépare, ses Dégâts ; la
- *  Compétence qu'il oppose et la note de la Charge, que l'hôte ne porte pas encore. */
+/** L'aperçu de l'Orc, cible survolée : ses Blessures, l'arme et le jet d'attaque qu'il prépare, ses Dégâts, la
+ *  Compétence qu'il oppose et la note de la Charge. */
 const CIBLE_ORC = { ...ligne('apercu', 'Orc'), page: entite('orc', 'Orc', [
   jauge('blessures', 'Blessures', COMBATTANTS.orc.blessures, COMBATTANTS.orc.max), ligne('arme', 'Bâton de combat'),
   jet('jet', { libelle: 'Corps à corps (Armes d’hast)', cible: '≤ 48', modificateurs: [puce('avantage', 'dont Avantage', '+10')] }),

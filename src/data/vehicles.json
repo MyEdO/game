@@ -21,6 +21,11 @@
     ],
     "enc": 100,
     "chargement": 80,
+    "traction": {
+      "par": "animaux",
+      "min": 2,
+      "max": 4
+    },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "ch": "07",
@@ -103,6 +108,11 @@
     },
     "enc": 5,
     "chargement": 10,
+    "traction": {
+      "par": "porteurs",
+      "min": 2,
+      "max": 2
+    },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "ch": "07",
@@ -167,6 +177,11 @@
     },
     "enc": 10,
     "chargement": 10,
+    "traction": {
+      "par": "porteurs",
+      "min": 2,
+      "max": 2
+    },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "ch": "07",
@@ -231,6 +246,11 @@
     },
     "enc": 20,
     "chargement": 20,
+    "traction": {
+      "par": "porteurs",
+      "min": 2,
+      "max": 4
+    },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "ch": "07",
@@ -785,6 +805,11 @@
     ],
     "enc": 10,
     "chargement": 25,
+    "traction": {
+      "par": "animaux",
+      "min": 1,
+      "max": 1
+    },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "ch": "07",
@@ -843,6 +868,11 @@
     },
     "enc": 5,
     "chargement": 50,
+    "traction": {
+      "par": "porteurs",
+      "min": 1,
+      "max": 2
+    },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "ch": "07",
@@ -911,6 +941,11 @@
     ],
     "enc": 30,
     "chargement": 30,
+    "traction": {
+      "par": "animaux",
+      "min": 2,
+      "max": 4
+    },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "ch": "07",
@@ -973,6 +1008,11 @@
     ],
     "enc": 50,
     "chargement": 60,
+    "traction": {
+      "par": "animaux",
+      "min": 2,
+      "max": 6
+    },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "ch": "07",
@@ -1035,6 +1075,11 @@
     ],
     "enc": 75,
     "chargement": 100,
+    "traction": {
+      "par": "animaux",
+      "min": 2,
+      "max": 8
+    },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "ch": "07",

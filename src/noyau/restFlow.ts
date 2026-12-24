@@ -45,7 +45,7 @@ import { entreeDeFait, type Applique } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import {
   restRecovery,
-  journeeDeRepos,
+  journeesDeRepos,
   applyRecoveryDay,
   solderLaRecuperation,
   testDeRecuperation,
@@ -410,17 +410,17 @@ function dormirDOffice(get: Get, set: Set, n: number, reposDepuis: number | unde
     if (h.dead) continue;
     const jets: RestRoll[] = [];
     const constats: EntreeDuJournal[] = [];
-    const journees = Array.from({ length: n }, (_, k) => journeeDeRepos(h, { jour: dayIndex(s.gameTime) - n + k, reposDepuis }, s.catalogue));
+    const journees = Array.from({ length: n }, (_, k) => ({ jour: dayIndex(s.gameTime) - n + k, reposDepuis }));
     const log = restRecovery(h, rng, issueSansFenetre(get), journees, { jets, constats }, s.catalogue);
-    const recuperation = testDeRecuperation();
+    const recuperation = testDeRecuperation(h, dayIndex(s.gameTime));
     jets.forEach((r, ri) => {
       entries.push({
         id: `${h.id}-${r.kind}-${ri}`,
         actorId: h.id,
-        icon: r.kind === 'recuperation' ? UPKEEP_STEP_ICON[recuperation.kind] : 'creature/hurlement',
+        icon: r.kind === 'recuperation' ? UPKEEP_STEP_ICON[r.kind] : 'creature/hurlement',
         label: r.kind === 'recuperation' ? recuperation.label : t('rf.nightmaresLabel'),
         // Mêmes Difficultés que les étapes de la cascade de nuit (chemin influençable) — la ligne les DIT.
-        d: { label: r.kind === 'recuperation' ? testSkillLabel(recuperation.test, s.catalogue) ?? SKILL_RESISTANCE(s.catalogue) : SKILL_CALME(s.catalogue), base: r.base, difficulty: r.kind === 'recuperation' ? recuperation.difficulty : 'facile', modifier: r.target - r.base, target: r.target, roll: r.roll, success: r.success, sl: r.sl },
+        d: { label: r.kind === 'recuperation' ? testSkillLabel(recuperation.test, s.catalogue) ?? SKILL_RESISTANCE(s.catalogue) : SKILL_CALME(s.catalogue), base: r.base, difficulty: r.difficulty, modifier: r.target - r.base, target: r.target, roll: r.roll, success: r.success, sl: r.sl },
         tone: r.success ? 'reussite' : 'echec',
         reKind: r.kind,
       });
@@ -552,7 +552,7 @@ const extenueSurEchec = bandeDeNuit((get, _set, _band, row, hero) => (row.result
 export function etapeDeMarcheForcee(h: Combatant, cat: Catalogue): BuiltCascadeStep | undefined {
   const test = testDeRegle('temps-de-voyage', 'marche-forcee', cat);
   return monoStep({ id: `march-${h.id}`, kind: 'marche-forcee', actor: h, label: dataLabel(test.label), icon: 'voyage/a-pied',
-    difficulty: test.difficulty, stake: stakeRef('nuit', 'marche-forcee', undefined, cat), ligne: { test: { skill: test.skill } } }, cat);
+    difficulty: test.difficulty, stake: stakeRef('nuit', 'marche-forcee', undefined, cat), ligne: { test: { skill: test.skill, contexte: 'etat' } } }, cat);
 }
 
 /** CRB 038 l.31, CRB 039 l.173-175. Les avances sans repos peuvent franchir plusieurs
@@ -1397,7 +1397,7 @@ export const TABLES = {
       const sortie: Applique = [];
       const { catalogue } = get();
       const jour = {
-        journeeDeRepos: journeeDeRepos(hero, garanti(row.meta?.journee, row.id, 'journée de la récupération'), catalogue),
+        journeesDeRepos: journeesDeRepos(hero, garanti(row.meta?.journee, row.id, 'journée de la récupération'), catalogue),
         ...(momentDeLaRecuperation(catalogue) === 'finDuJour' ? { blessuresARecuperer: solderLaRecuperation(hero, Number(row.meta?.day ?? band.meta?.day)) } : {}),
       };
       applyRecoveryDay(hero, { sl: row.result!.sl, success: row.result!.success }, sortie, catalogue, jour);
@@ -1459,7 +1459,7 @@ export const TABLES = {
         const resistance = monoStep({ id: `campement-resistance-${hero.id}`, kind: 'campement-resistance', actor: hero, label: t('step.campementResistance'),
           icon: 'repos/campement', rollLabel: SKILL_RESISTANCE(catalogue), difficulty: 'intermediaire',
           stake: stakeRef('nuit', 'abri-de-fortune', undefined, catalogue),
-          ligne: { test: { skill: { id: 'resistance' }, characteristic: 'endurance' } },
+          ligne: { test: { skill: { id: 'resistance' }, characteristic: 'endurance', contexte: 'etat' } },
           meta: { day: Number(band.meta?.day) } }, catalogue);
         if (resistance) insert.push(resistance);
       }

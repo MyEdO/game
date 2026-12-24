@@ -11699,8 +11699,7 @@
                 },
                 "factor": 24
               }
-            },
-            "pionDistinct": true
+            }
           },
           {
             "op": "wounds",
@@ -13982,8 +13981,7 @@
                     "id": "sonne"
                   },
                   "value": 1,
-                  "durationRounds": 1,
-                  "pionDistinct": true
+                  "durationRounds": 1
                 },
                 {
                   "op": "condition",

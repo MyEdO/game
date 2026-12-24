@@ -62,12 +62,12 @@ describe('Filet (Zoo Impérial p.29) — Empêtrement à la touche + libération
     const get = mountBattle([atk, tgt]);
     fireTriggers(get, atk, 'onHit', { victim: tgt, weapon: FILET_W, woundsDealt: 0, margin: 2 } as never);
     const cond = empetreOf(tgt);
-    expect(cond?.escapeThreshold).toBe(3);
-    expect(cond?.escapeStrength).toBeUndefined();
+    expect(cond?.pionsLies?.[0].entrave?.escapeThreshold).toBe(3);
+    expect(cond?.pionsLies?.[0].entrave?.escapeStrength).toBeUndefined();
   });
 
   it('résolution : Test NON opposé, DR ≥ 3 exigé (≠ opposé contre une Force)', () => {
-    const c = foe('cible', { conditions: [{ id: 'empetre', value: 1, escapeThreshold: 3, sourceId: 'gobelin' }] });
+    const c = foe('cible', { conditions: [{ id: 'empetre', value: 1, pionsLies: [{ rang: 1, entrave: { escapeThreshold: 3, sourceId: 'gobelin' } }] }] });
     const r = resolveRecoverTest(c, 'empetre')!;
     expect(r.opposition).toBeUndefined();
     expect(r.requireSL).toBe(3);
@@ -75,10 +75,10 @@ describe('Filet (Zoo Impérial p.29) — Empêtrement à la touche + libération
 
   it('un 2ᵉ coup de filet ajoute un État Empêtré, sous le même seuil d’évasion (ZI 02 l.176 ; LDB 16 l.11)', () => {
     const atk = foe('gobelin');
-    const tgt = foe('cible', { conditions: [{ id: 'empetre', value: 1, escapeThreshold: 3 }] });
+    const tgt = foe('cible', { conditions: [{ id: 'empetre', value: 1, pionsLies: [{ rang: 1, entrave: { escapeThreshold: 3 } }] }] });
     const get = mountBattle([atk, tgt]);
     fireTriggers(get, atk, 'onHit', { victim: tgt, weapon: FILET_W, woundsDealt: 0, margin: 1 } as never);
-    expect([empetreOf(tgt)?.value, empetreOf(tgt)?.escapeThreshold]).toEqual([2, 3]);
+    expect([empetreOf(tgt)?.value, empetreOf(tgt)?.pionsLies?.[0].entrave?.escapeThreshold]).toEqual([2, 3]);
   });
 
   it('« si la cible ne parvient pas à se dépêtrer, elle gagne un État Empêtré supplémentaire » (ZI 2 l.176) : la qualité pose entangleOnFail', () => {
@@ -86,7 +86,7 @@ describe('Filet (Zoo Impérial p.29) — Empêtrement à la touche + libération
     const tgt = foe('cible');
     const get = mountBattle([atk, tgt]);
     fireTriggers(get, atk, 'onHit', { victim: tgt, weapon: FILET_W, woundsDealt: 0, margin: 1 } as never);
-    expect(empetreOf(tgt)?.entangleOnFail).toBe(true);
+    expect(empetreOf(tgt)?.pionsLies?.[0].entrave?.entangleOnFail).toBe(true);
   });
 });
 
@@ -97,7 +97,7 @@ describe('Filets BARBELÉS (Zoo Impérial p.29) — Dégâts ignorant l’armure
     const get = mountBattle([atk, tgt]);
     const w = arme('Filet barbelé', 'distance', FILET_BARBELE);
     fireTriggers(get, atk, 'onHit', { victim: tgt, weapon: w, woundsDealt: 0, margin: 1 } as never);
-    expect(empetreOf(tgt)?.struggleDamage).toBe(1);
+    expect(empetreOf(tgt)?.pionsLies?.[0].entrave?.struggleDamage).toBe(1);
   });
 });
 
@@ -120,19 +120,19 @@ describe('Non-régression — Immobilisante GÉNÉRIQUE (LDB 62 l.258, fouet/las
     const get = mountBattle([atk, tgt]);
     const w = arme('Fouet', 'distance', IMMOBILISANTE);
     fireTriggers(get, atk, 'onHit', { victim: tgt, weapon: w, woundsDealt: 0, margin: 1 } as never);
-    expect(empetreOf(tgt)?.escapeStrength).toBe(47);
-    expect(empetreOf(tgt)?.escapeThreshold).toBeUndefined();
-    expect(empetreOf(tgt)?.entangleOnFail).toBeUndefined(); // la LDB générique n'aggrave pas sur échec
-    expect(empetreOf(tgt)?.struggleDamage).toBeUndefined();
+    expect(empetreOf(tgt)?.pionsLies?.[0].entrave?.escapeStrength).toBe(47);
+    expect(empetreOf(tgt)?.pionsLies?.[0].entrave?.escapeThreshold).toBeUndefined();
+    expect(empetreOf(tgt)?.pionsLies?.[0].entrave?.entangleOnFail).toBeUndefined(); // la LDB générique n'aggrave pas sur échec
+    expect(empetreOf(tgt)?.pionsLies?.[0].entrave?.struggleDamage).toBeUndefined();
   });
 
   it('Test opposé de Force (recover) reste inchangé pour l’Immobilisante générique', () => {
-    const c = foe('cible', { conditions: [{ id: 'empetre', value: 1, escapeStrength: 47 }] });
+    const c = foe('cible', { conditions: [{ id: 'empetre', value: 1, pionsLies: [{ rang: 1, entrave: { escapeStrength: 47 } }] }] });
     const r = resolveRecoverTest(c, 'empetre')!;
     expect(r.opposition).toBeDefined();
     expect(r.opposition?.value).toBe(47);
     expect(r.requireSL).toBeUndefined();
-    expect(r.entangleOnFail).toBeUndefined();
+    expect(r.entrave?.entangleOnFail).toBeUndefined();
     expect(r.struggleDamage).toBeUndefined();
   });
 });

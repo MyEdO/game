@@ -253,27 +253,41 @@
             "trigger": "onKill",
             "on": "soi",
             "flow": {
-              "kind": "test",
-              "test": {
-                "skill": {
-                  "id": "calme"
+              "kind": "si",
+              "condition": {
+                "kind": "not",
+                "of": {
+                  "kind": "has",
+                  "who": "victime",
+                  "what": "trait",
+                  "ref": {
+                    "id": "mort-vivant"
+                  }
+                }
+              },
+              "alors": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "calme"
+                  },
+                  "difficulty": "accessible"
                 },
-                "difficulty": "accessible"
-              },
-              "reussite": {
-                "kind": "sequence",
-                "etapes": []
-              },
-              "echec": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "loseTurn"
-                    }
-                  ]
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "loseTurn"
+                      }
+                    ]
+                  }
                 }
               }
             }
@@ -348,6 +362,56 @@
         "bonus": {
           "bonusOf": "agilite"
         }
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "amphibious",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "c04feb7e36cb1ebd"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 356,
+          "note": "CRB 115 l.11"
+        },
+        "passive": [
+          {
+            "op": "offTerrainMod",
+            "terrain": {
+              "id": "eau"
+            }
+          },
+          {
+            "op": "competenceDeBase",
+            "skill": {
+              "id": "natation"
+            }
+          },
+          {
+            "op": "testMod",
+            "skills": [
+              {
+                "id": "natation"
+              }
+            ],
+            "amount": 1,
+            "unite": "dr"
+          }
+        ]
       }
     ]
   },
@@ -453,6 +517,32 @@
         ],
         "bonus": {
           "bonusOf": "agilite"
+        }
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "116",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "creature-traits",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "06448f935f3ecf5c"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 364,
+          "note": "CRB 116 l.11"
         }
       }
     ]
@@ -630,7 +720,33 @@
     },
     "provenanceDeLaValeur": {
       "maison": "équivalence : Coup puissant, +1 Dégât par prise, première prise (LDB 07 l.105), par point d’Indice au-delà du BF ; valeur maison par équivalence, MyEdO/game#6609"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "tail",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "b5fe2ac20c0a4801"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 362,
+          "note": "CRB 115 l.312"
+        }
+      }
+    ]
   },
   {
     "id": "belliqueux",
@@ -724,7 +840,42 @@
       "grantGroups": [
         "religion"
       ]
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "blessed-deity",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "a6a58103392b21ca"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 356,
+          "note": "CRB 115 l.33"
+        },
+        "passive": [
+          {
+            "op": "competenceDeBase",
+            "skill": {
+              "id": "priere"
+            },
+            "augmentations": 10
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "bestial",
@@ -732,7 +883,6 @@
     "label": "Bestial",
     "icon": "scenario/bestiaire",
     "desc": "La créature ne possède ni pensée, ni langage rationnel. Elle a peur du feu et gagne l'État Brisé si elle est touchée par ce dernier. En défense, elle peut seulement utiliser la Compétence Esquive. Si elle perd plus de la moitié de ses Blessures, elle tente de fuir à moins qu'elle ne protège son petit ou qu'elle soit acculée ou encore qu'elle possède le Trait de créature Territorial. Dans ce cas, elle entre en Frénésie (voir Psychologie dans le Chapitre 5 : Règles à la page 190). Pas de caractéristique de Social.",
-    "nonTransferable": true,
     "source": {
       "book": "livre-de-base",
       "page": 338
@@ -1110,7 +1260,45 @@
     },
     "provenanceDeLaValeur": {
       "maison": "équivalence : Coup puissant, +1 Dégât par prise, première prise (LDB 07 l.105), par point d’Indice au-delà du BF ; valeur maison par équivalence, MyEdO/game#6609"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "horns",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "22f2e95862fe8801"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 358,
+          "note": "CRB 115 l.130"
+        },
+        "passive": [
+          {
+            "op": "grantNaturalWeapon",
+            "label": "Cornes",
+            "attackKind": "cornes",
+            "subType": {
+              "id": "bagarre"
+            },
+            "damage": 4,
+            "plusBF": true
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "corruption",
@@ -1756,11 +1944,16 @@
         }
       ]
     },
+    "disciplineDeDressage": true,
+    "prerequisDeDressage": {
+      "id": "dresse-guerre"
+    },
     "source": {
       "book": "aux-armes",
       "page": 107
     },
     "capabilities": {
+      "chargeDeChoc": true,
       "grantGroups": [
         "animaux-domestiques"
       ]
@@ -2351,6 +2544,42 @@
         "bonus": {
           "bonusOf": "agilite"
         }
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "stealthy",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "fad43034876cab41"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 361,
+          "note": "CRB 115 l.288"
+        },
+        "passive": [
+          {
+            "op": "competenceDeBase",
+            "skill": {
+              "id": "discretion",
+              "spec": "rurale"
+            },
+            "augmentations": 10
+          }
+        ]
       }
     ]
   },
@@ -3166,7 +3395,51 @@
     },
     "provenanceDeLaValeur": {
       "maison": "équivalence : Talent de Magie, première prise (LDB 07 l.105) ; valeur maison par équivalence, MyEdO/game#6609"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "spellcaster-various",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "e563e4066c97e441"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 361,
+          "note": "CRB 115 l.280"
+        },
+        "passive": [
+          {
+            "op": "competenceDeBase",
+            "skill": {
+              "id": "langue",
+              "spec": "magick"
+            },
+            "augmentations": 10
+          },
+          {
+            "op": "competenceDeBase",
+            "skill": {
+              "id": "focalisation",
+              "choix": true
+            },
+            "augmentations": 10
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "langue-prehensile",
@@ -3248,7 +3521,33 @@
     "source": {
       "book": "livre-de-base",
       "page": 340
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "116",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "creature-traits",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "06448f935f3ecf5c"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 364,
+          "note": "CRB 116 l.11"
+        }
+      }
+    ]
   },
   {
     "id": "magique",
@@ -3457,6 +3756,41 @@
         "book": "zoo-imperial",
         "page": 137
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "miracles-deity",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "de06ed32ae63e415"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 359,
+          "note": "CRB 115 l.182"
+        },
+        "passive": [
+          {
+            "op": "competenceDeBase",
+            "skill": {
+              "id": "priere"
+            },
+            "augmentations": 10
+          }
+        ]
+      }
     ]
   },
   {
@@ -3501,7 +3835,45 @@
     },
     "provenanceDeLaValeur": {
       "maison": "équivalence : Coup puissant, +1 Dégât par prise, première prise (LDB 07 l.105), par point d’Indice au-delà du BF ; valeur maison par équivalence, MyEdO/game#6609"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "bite",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "ca94b494b4bcb5e1"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 356,
+          "note": "CRB 115 l.27"
+        },
+        "passive": [
+          {
+            "op": "grantNaturalWeapon",
+            "label": "Morsure",
+            "attackKind": "morsure",
+            "subType": {
+              "id": "bagarre"
+            },
+            "damage": 0,
+            "plusBF": true
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "mort-vivant",
@@ -3786,6 +4158,40 @@
         "mode": "distance",
         "amount": 40
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "swarm",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "6db3db3a684e8345"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 362,
+          "note": "CRB 115 l.308"
+        },
+        "passive": [
+          {
+            "op": "incomingAttackMod",
+            "mode": "distance",
+            "amount": 4,
+            "unite": "dr"
+          }
+        ]
+      }
     ]
   },
   {
@@ -3890,7 +4296,45 @@
     },
     "provenanceDeLaValeur": {
       "maison": "équivalence : deux Talents, première prise (LDB 07 l.105) ; valeur maison par équivalence, MyEdO/game#6609"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "distracting",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "b092fa5fea953e9c"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 358,
+          "note": "CRB 115 l.96"
+        },
+        "aura": {
+          "rangeChar": "endurance",
+          "affects": "tous",
+          "cibleVivante": true,
+          "passive": [
+            {
+              "op": "testMod",
+              "amount": -2,
+              "unite": "dr"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "peur",
@@ -3990,6 +4434,41 @@
         "bonus": {
           "bonusOf": "initiative"
         }
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "tracker",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "a0af8042755b1bf9"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 363,
+          "note": "CRB 115 l.332"
+        },
+        "passive": [
+          {
+            "op": "competenceDeBase",
+            "skill": {
+              "id": "pistage"
+            },
+            "augmentations": 10
+          }
+        ]
       }
     ]
   },
@@ -4521,7 +5000,63 @@
         }
       }
     ],
-    "rendu": null
+    "rendu": null,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "corrosive-blood",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "b605ae508ecf5247"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 357,
+          "note": "CRB 115 l.74"
+        },
+        "effects": [
+          {
+            "trigger": "onWoundLoss",
+            "on": "engages",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "wounds",
+                    "amount": {
+                      "tire": "sang-corrosif",
+                      "de": {
+                        "dice": {
+                          "n": 1,
+                          "sides": 10
+                        }
+                      }
+                    },
+                    "ignoreTB": false,
+                    "ignoreAP": false,
+                    "min": 0
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "se-cabrer",
@@ -4858,7 +5393,46 @@
     },
     "provenanceDeLaValeur": {
       "maison": "équivalence : Coup puissant, +1 Dégât par prise, première prise (LDB 07 l.105), par point d’Indice au-delà du BF ; valeur maison par équivalence, MyEdO/game#6609"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "tentacles",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "53bc337ba2cd1912"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 362,
+          "note": "CRB 115 l.316"
+        },
+        "passive": [
+          {
+            "op": "grantNaturalWeapon",
+            "label": "Tentacule",
+            "attackKind": "tentacules",
+            "subType": {
+              "id": "bagarre"
+            },
+            "damage": 0,
+            "plusBF": true,
+            "bare": true
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "terreur",
@@ -9818,6 +10392,91 @@
     ],
     "maison": "« Should a Gorger wish to employ their jaws in this way » (LSS 53 l.35) : la créature, toujours affamée, le veut à chaque Morsure.",
     "rendu": null
+  },
+  {
+    "id": "demarche-assuree",
+    "type": "traits",
+    "label": "Démarche assurée",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "115",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "striding-gait-terrain",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "e071344cb177db9d"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 361,
+      "note": "CRB 115 l.292"
+    },
+    "specsSource": "terrainsDElection",
+    "passive": [
+      {
+        "op": "testMod",
+        "skills": [
+          {
+            "id": "athletisme"
+          },
+          {
+            "id": "discretion"
+          }
+        ],
+        "amount": 1,
+        "unite": "dr",
+        "terrain": {
+          "choix": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "longue-barbe",
+    "type": "traits",
+    "label": "Longue Barbe",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 50,
+      "note": "DPG 19 l.101-103"
+    },
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "longbeards",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "c3a51eb7ea726fe0"
+        }
+      ]
+    },
+    "passive": [
+      {
+        "op": "statusMod",
+        "amount": 1,
+        "groupes": [
+          "nain"
+        ],
+        "plancher": {
+          "tier": "or",
+          "standing": 1
+        }
+      },
+      {
+        "op": "testMod",
+        "amount": 10,
+        "contexte": "etat"
+      }
+    ]
   },
   {
     "id": "vigueur-mortuaire",

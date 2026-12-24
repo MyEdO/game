@@ -1125,14 +1125,14 @@ describe('garde SŒUR « dés hors porte » (#1508) — un dé qui tombe hors de
       ['d100', "import { d100 } from '../engine/dice';\nexport function f(rng) { return d100(rng); }\n"],
       ['d10', "import { d10 } from '../engine/dice';\nexport function f(rng) { return d10(rng); }\n"],
       ['rollDice', "import { rollDice } from '../engine/dice';\nexport function f(rng) { return rollDice({ n: 2, sides: 10 }, rng); }\n"],
-      ['tirer', "import { tirer } from '../engine/dice';\nexport function f(rng) { return tirer({ dice: { n: 2, sides: 10, plus: 3 } }, rng); }\n"],
+      ['tirerUn', "import { tirerUn } from '../engine/dice';\nexport function f(rng) { return tirerUn(['a', 'b'], rng); }\n"],
     ];
     const vus = cas.map(([nom, src]) => [nom, scanDesHorsPorte('src/state/faux.ts', src, desRollers()).length] as const);
-    expect(vus, 'chaque primitive de dé compte pour UN site').toEqual([['d100', 1], ['d10', 1], ['rollDice', 1], ['tirer', 1]]);
+    expect(vus, 'chaque primitive de dé compte pour UN site').toEqual([['d100', 1], ['d10', 1], ['rollDice', 1], ['tirerUn', 1]]);
     // Le garde d'exclusivité, lui, est aveugle à trois des quatre (et blanchit même le `d100` nu, qui
     // n'est ni consommé en seuil ni en table ici : il le compte comme forgeage de Test).
     const exclusivite = cas.map(([nom, src]) => [nom, scanRollSeamExclusivity('src/state/faux.ts', src).length] as const);
-    expect(exclusivite).toEqual([['d100', 1], ['d10', 0], ['rollDice', 0], ['tirer', 0]]);
+    expect(exclusivite).toEqual([['d100', 1], ['d10', 0], ['rollDice', 0], ['tirerUn', 0]]);
   });
 
   it('AMORCE COMPLÈTE : tout export de `src/engine/dice.ts` qui tire un dé est une primitive de `AMORCE_DES`', () => {
@@ -1164,9 +1164,7 @@ describe('garde SŒUR « dés hors porte » (#1508) — un dé qui tombe hors de
 
   /**
    * MORSURE DE LA COMPOSITION — le dé ne tombe pas dans le corps de l'export appelé, mais derrière un
-   * helper MODULE-LOCAL (`merchantFlow.rollStock` → `fullStock` → `rollDice`) ou derrière un AUTRE
-   * export du moteur (`creation.tirerLesDetails` → `rollAge`, `pnjDeCarriere.argentDuPnj` →
-   * `statusIncome`, d'un module à l'autre). Le moteur n'est pas scanné : l'appel consommateur de
+   * helper MODULE-LOCAL ou derrière un AUTRE export du moteur (`creation.tirerLesDetails` → `rollAge`). Le moteur n'est pas scanné : l'appel consommateur de
    * l'export composé est le seul site où ce dé se voit (#3725).
    */
   it('MORSURE : un export qui compose un export tireur entre dans la clôture, et son appelant consommateur est compté', () => {
@@ -1212,9 +1210,8 @@ describe('garde SŒUR « dés hors porte » (#1508) — un dé qui tombe hors de
 
   /**
    * CRITÈRE DU `.int(` — un dé porte SA PLAGE (`RNG.int(min, max)`, `src/engine/dice.ts`), un
-   * `.int()` de schéma zod ne porte rien et ne tire rien. Les deux formes réelles du dépôt sont
-   * reprises à l'octet : `rollInitiative` (`src/noyau/combatSetup.ts`, `rng.int(1, 10)` d'Initiative) et
-   * `lotEnregistreur` (`src/noyau/monde/etalLot.ts`, `base.int(min, max)` de peuplement d'étal) restent VUS ;
+   * `.int()` de schéma zod ne porte rien et ne tire rien. `rollInitiative` (`src/noyau/combatSetup.ts`,
+   * `rng.int(1, 10)` d'Initiative) et un RNG sous un autre nom restent VUS ;
    * la forme zod de `sourceRefSchema` (`src/data/schemas/grammaire/valeurs.ts`) ne compte pas.
    */
   it('CRITÈRE : un `.int()` de schéma zod n’est pas un dé, un `.int(min, max)` de RNG en est un', () => {
@@ -1223,7 +1220,7 @@ describe('garde SŒUR « dés hors porte » (#1508) — un dé qui tombe hors de
     const initiative = 'export function ordre(c, rng) { return rng.int(1, 10) + bonus(c); }\n';
     expect(scanDesHorsPorte('src/state/x.ts', initiative, desRollers()).map((s) => s.name), 'forme de `rollInitiative` (combatSetup.ts)').toEqual(['rng.int']);
     const etal = 'export function lot(base, min, max) { return base.int(min, max); }\n';
-    expect(scanDesHorsPorte('src/state/x.ts', etal, desRollers()).map((s) => s.name), 'forme d’etalLot.ts:60').toEqual(['rng.int']);
+    expect(scanDesHorsPorte('src/state/x.ts', etal, desRollers()).map((s) => s.name), 'un RNG sous un autre nom').toEqual(['rng.int']);
     const battle = 'export function victime(crowd) { return crowd[battleRng().int(0, crowd.length - 1)]; }\n';
     expect(scanDesHorsPorte('src/state/x.ts', battle, desRollers()).map((s) => s.name), 'forme de combatFlow.ts:797').toEqual(['rng.int']);
   });

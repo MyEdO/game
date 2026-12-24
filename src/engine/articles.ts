@@ -17,7 +17,7 @@ import type { Availability } from './types';
 
 /** Ligne de catalogue GÉNÉRALISÉE (#619 Lot A) — trapping OU UNITÉ vendue par archétype (`unitKinds`,
  *  véhicule `vehicles.json` / créature-monture `creatures.json`, facette `purchase`).
- *  SOURCE UNIQUE du triplet label/prix/Disponibilité, réutilisée par le STOCK (`computeFreshStockLines`),
+ *  SOURCE UNIQUE du triplet label/prix/Disponibilité, réutilisée par le STOCK (`tirerLeReassort`),
  *  le PAIEMENT (`payerLesAchats`) et la COMMANDE (`orderCatalog`) — jamais un lookup de prix dupliqué par site.
  *  `unit` absent = trapping ordinaire (achat → objet de sac) ; présent = achat → POSSESSION (`kind`/id du catalogue). */
 export interface CatalogEntry {

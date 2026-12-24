@@ -526,6 +526,10 @@ export function lignee(carte: Pick<WorldMap, 'regions'> | null | undefined, regi
   return ligneeDeRegion(carte?.regions ?? [], region);
 }
 
+/** Les ids des régions où se tient `ou` sur la carte `carte`, de la plus interne à la plus large (`regionDe`, `lignee`). */
+export const regionsDe = (carte: WorldMap | null | undefined, ou: OuSurLaCarte | undefined): IdDeRegion[] =>
+  lignee(carte, regionDe(carte, ou)).map((r) => r.id);
+
 /** Le cadre où se pose `ou` sur la carte `carte`, un lieu, une route ou le symbole d'une ville (`ville`) : l'id de la
  *  plus proche ville commune aux villes de chacun de ses bouts, celles de la région d'un lieu (`villesDe`), des deux
  *  lieux d'une route, ou les villes parentes d'une ville (`villesParentesDe`) ; `null` au monde. MyEdO/game#4277 */

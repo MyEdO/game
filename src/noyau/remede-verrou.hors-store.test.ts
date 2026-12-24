@@ -11,6 +11,7 @@ import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { ACTION_GATES, actionGate, type ActionCtx } from './actionRegistry';
 import { hasCondition, projeterLesEtats } from '../engine/conditions';
+import { carryOverState } from '../engine/persistence';
 import { findConditionById, type ActionDef } from '../data/index';
 import type { ConditionInstance } from '../engine/types';
 
@@ -47,6 +48,22 @@ describe('remède d’État — un État VERROUILLÉ refuse le Test, et le dit',
     banc.getState().seRemettre(H.id, 'en-flammes');
     expect(banc.getState().pendingCascade, 'le Test s’est ouvert sur un État verrouillé').toBeNull();
     expect(hasCondition(banc.getState().battle!.combatants.find((c) => c.id === H.id)!, 'en-flammes')).toBe(true);
+  });
+
+  it('À Terre tenu par la Prière : se relever est refusé, le refus nomme la Prière, et le Mouvement reste (LDB 40 l.59 ; CRB 065 l.46)', () => {
+    const { H } = setup();
+    projeterLesEtats(H, [{ id: 'a-terre', value: 1, unlockBy: 'priere' }] as ConditionInstance[]);
+    banc.setState({ battle: { ...banc.getState().battle! } });
+    expect(actionGate('relevement', ctxDe())).toMatchObject({ ok: false, reason: { motif: 'verrouParActe', acte: 'priere' } });
+    const avant = banc.getState().battle;
+    banc.getState().seRelever();
+    expect(banc.getState().battle, 'le geste refusé ne change rien').toBe(avant);
+    const vivant = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
+    expect(hasCondition(vivant, 'a-terre')).toBe(true);
+    expect(carryOverState(vivant, [], banc.getState().catalogue).conditions, 'la fin de rencontre ne le lève pas').toMatchObject([{ id: 'a-terre', unlockBy: 'priere' }]);
+    projeterLesEtats(H, [{ id: 'a-terre', value: 1 }] as ConditionInstance[]);
+    banc.getState().seRelever();
+    expect(hasCondition(banc.getState().battle!.combatants.find((c) => c.id === H.id)!, 'a-terre'), 'témoin : sans verrou, il se relève').toBe(false);
   });
 
   it('TÉMOIN — sans verrou, la même case est offerte et le Test s’ouvre', () => {

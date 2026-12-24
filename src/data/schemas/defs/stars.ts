@@ -22,7 +22,7 @@ export const rangee = nommerChamps(z.strictObject({
   /** Effet du signe aux ATTRIBUTS DE DÉPART (ADE II 3 l.38) — `GameOp[]`, jamais de la prose : la
    *  clé porte le nom du CONCEPT qu'elle contient (`ops`, comme `drunkenness`/`traumas`/les
    *  Critiques), et la langue unique `applyOps`/`GameOpEditor` la lit sans exception d'atelier.
-   *  Désignateur : `createHero` (`engine/character.ts`), via `applyStarOps` (`engine/creation.ts`). */
+   *  Désignateur : `createHero` (`engine/character.ts`), via `appliquerLesOpsDeNaissance` (`engine/creation.ts`). */
   ops: executeesDe(mecaniqueDe({ 'grantTalent.talent': 'specOuChoixFacultatifs' }).gameOp).optional(),
   /** ADE II 03 l.63. */
   sub: plageDeSousTirageSchema.optional(),

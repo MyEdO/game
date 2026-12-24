@@ -82,7 +82,8 @@ describe('chaque voie du dé d’une étape', () => {
       const [nu, verdictNu] = issue(VOIES[voie], true);
       const [avec, verdict] = issue(VOIES[voie], false);
       expect([verdictNu, verdict], 'prémisse : l’issue de la voie').toEqual([reussi, reussi]);
-      expect(avec - nu).toBe(reussi ? 1 : -1);
+      // CRB 024 l.61-63 ; LDB 10 l.19
+      expect(avec - nu).toBe(reussi || coeur === '5e' ? 1 : -1);
     });
   }
 

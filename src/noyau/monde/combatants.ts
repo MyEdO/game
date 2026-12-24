@@ -171,6 +171,12 @@ export function inBattleId(battle: Pick<BattleState, 'combatants'> | null, id: s
 export const tientLeTour = (battle: Pick<BattleState, 'order' | 'turn'> | null | undefined, id: string | null | undefined): battle is BattleState =>
   !!battle && battle.order[battle.turn] === id;
 
+/** `id` a-t-il déjà eu son tour ce Round : rangé avant l'actif dans l'ordre d'Initiative. LDB 13 l.23 */
+export const aAgiCeRound = (battle: Pick<BattleState, 'order' | 'turn'>, id: string): boolean => {
+  const rang = battle.order.indexOf(id);
+  return rang >= 0 && rang < battle.turn;
+};
+
 /** Les corps du couple de `c` en combat, `c` en tête : lui seul, ou avec sa monture s'il est cavalier, son cavalier s'il
  *  est monture chevauchée. LDB 14 l.179 ; CRB 032 l.53 */
 export function corpsDuCouple(battle: Pick<BattleState, 'combatants'> | null, c: Combatant): Combatant[] {

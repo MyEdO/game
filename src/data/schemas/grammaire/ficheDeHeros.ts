@@ -50,7 +50,14 @@ export const ficheDeHerosSchema = structureDuDomaine(nommerChamps(z.strictObject
     facultatif: { label: 'Facultatif', hint: 'La clé du Facultatif offert par le profil standard de l’espèce' },
     mutation: { label: 'Mutation', hint: 'La mutation tirée pour un Trait de mutation' },
   }).optional(),
+  /** `ReferenceDOption` (`engine/optionsDeCreation.ts`), seule source de ce que l'option donne et qu'aucun autre champ
+   *  n'écrit. #7492 */
+  options: listeCle(ref('optionDeCreation', {
+    rangee: nommerNoeud(z.string().min(1), { nom: 'rangée' }),
+    mutation: nommerNoeud(idDe('mutation').optional(), { nom: 'mutation' }),
+  }), 'id').optional(),
 }), {
+  options: { label: 'Options de création', hint: 'Chaque option prise, à sa rangée et à la mutation tombée' },
   species: { label: 'Espèce', hint: 'Espèce imprimée sur la fiche' },
   carrieres: { label: 'Parcours de carrière', hint: 'Chaque carrière au Niveau atteint ; la dernière est la carrière actuelle' },
   initiales: { label: 'Caractéristiques initiales', hint: 'La ligne « Initiales » de la fiche' },
@@ -77,7 +84,7 @@ export const quantiteImprimee = (count: CountSpec | undefined): number => (count
 
 /** Ce qu'une fiche de héros porte hors de sa part mécanique : son identité. */
 export type IdentiteDeLaFiche = Omit<FicheDeHeros, keyof PartDeLaFiche>;
-type PartDeLaFiche = Pick<FicheDeHeros, 'speciesId' | 'parcours' | 'initiales' | 'charAdvances' | 'skills' | 'talents' | 'trappings' | 'spells' | 'fate' | 'resilience' | 'variante'>;
+type PartDeLaFiche = Pick<FicheDeHeros, 'speciesId' | 'parcours' | 'initiales' | 'charAdvances' | 'skills' | 'talents' | 'trappings' | 'spells' | 'fate' | 'resilience' | 'variante' | 'options'>;
 
 /** La part mécanique de la fiche de héros `d` (`ficheDeHerosSchema`) : ses possessions à compte fixe ou texte, sans dé
  *  (`possessionsAuxDes` porte les autres). */
@@ -94,6 +101,7 @@ export function partDeLaFiche(d: FicheDeHerosEcrite): PartDeLaFiche {
     fate: d.fate,
     resilience: d.resilience,
     ...(d.variante ? { variante: d.variante } : {}),
+    ...(d.options ? { options: d.options } : {}),
   };
 }
 

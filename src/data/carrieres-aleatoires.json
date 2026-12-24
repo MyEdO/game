@@ -1399,6 +1399,200 @@
         "min": 99,
         "max": 100
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 36,
+          "note": "Random Class and Career Table, CRB 013 l.21-100"
+        },
+        "entries": [
+          {
+            "id": "artisan",
+            "min": 1,
+            "max": 3
+          },
+          {
+            "id": "bourgeois",
+            "min": 4,
+            "max": 5
+          },
+          {
+            "id": "enqueteur",
+            "min": 6,
+            "max": 7
+          },
+          {
+            "id": "marchand",
+            "min": 8,
+            "max": 12
+          },
+          {
+            "id": "milicien",
+            "min": 13,
+            "max": 13
+          },
+          {
+            "id": "artiste",
+            "min": 14,
+            "max": 14
+          },
+          {
+            "id": "conseiller",
+            "min": 15,
+            "max": 16
+          },
+          {
+            "id": "duelliste",
+            "min": 17,
+            "max": 18
+          },
+          {
+            "id": "emissaire",
+            "min": 19,
+            "max": 21
+          },
+          {
+            "id": "espion",
+            "min": 22,
+            "max": 24
+          },
+          {
+            "id": "intendant",
+            "min": 25,
+            "max": 26
+          },
+          {
+            "id": "noble",
+            "min": 27,
+            "max": 29
+          },
+          {
+            "id": "cavalier",
+            "min": 30,
+            "max": 33
+          },
+          {
+            "id": "chevalier",
+            "min": 34,
+            "max": 34
+          },
+          {
+            "id": "garde",
+            "min": 35,
+            "max": 36
+          },
+          {
+            "id": "gladiateur",
+            "min": 37,
+            "max": 38
+          },
+          {
+            "id": "soldat",
+            "min": 39,
+            "max": 40
+          },
+          {
+            "id": "spadassin",
+            "min": 41,
+            "max": 41
+          },
+          {
+            "id": "chasseur-de-primes",
+            "min": 42,
+            "max": 44
+          },
+          {
+            "id": "messager",
+            "min": 45,
+            "max": 45
+          },
+          {
+            "id": "saltimbanque",
+            "min": 46,
+            "max": 48
+          },
+          {
+            "id": "apothicaire",
+            "min": 49,
+            "max": 50
+          },
+          {
+            "id": "erudit",
+            "min": 51,
+            "max": 54
+          },
+          {
+            "id": "juriste",
+            "min": 55,
+            "max": 58
+          },
+          {
+            "id": "medecin",
+            "min": 59,
+            "max": 60
+          },
+          {
+            "id": "sorcier",
+            "min": 61,
+            "max": 64
+          },
+          {
+            "id": "batelier",
+            "min": 65,
+            "max": 65
+          },
+          {
+            "id": "contrebandier",
+            "min": 66,
+            "max": 66
+          },
+          {
+            "id": "marin",
+            "min": 67,
+            "max": 81
+          },
+          {
+            "id": "charlatan",
+            "min": 82,
+            "max": 84
+          },
+          {
+            "id": "entremetteur",
+            "min": 85,
+            "max": 86
+          },
+          {
+            "id": "hors-la-loi",
+            "min": 87,
+            "max": 89
+          },
+          {
+            "id": "chasseur",
+            "min": 90,
+            "max": 92
+          },
+          {
+            "id": "eclaireur",
+            "min": 93,
+            "max": 97
+          },
+          {
+            "id": "herboriste",
+            "min": 98,
+            "max": 99
+          },
+          {
+            "id": "mystique",
+            "min": 100,
+            "max": 100
+          }
+        ]
+      }
     ]
   },
   {

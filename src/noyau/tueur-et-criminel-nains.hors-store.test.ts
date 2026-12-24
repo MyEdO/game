@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { poserLaCarriere } from '../engine/advancement';
 import { createHero } from '../engine/character';
-import { makeRNG } from '../engine/dice';
+import { makeRNG, rollDice } from '../engine/dice';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById, recevoirLObjet } from '../engine/items';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -12,7 +12,7 @@ import type { Combatant } from '../engine/types';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { avecLaPosition } from './compagnies';
 import { gestesDeLObjet } from './gestesDeLObjet';
-import { gainDesRevenus } from './verdictsDInterlude';
+import { deDuGain, gainAuTotal, revenusAPrendre } from './verdictsDInterlude';
 
 const cat = catalogueDuBanc();
 const heros = (careerId: string, speciesId = 'nains'): Combatant => createHero({ idNeuf: idsDeTest, speciesId, careerId, label: 'H', seed: 5, id: 'h' }, cat);
@@ -74,7 +74,9 @@ describe('Le Talent Criminel (LDB 10 l.287-300 ; DPG 20 l.53)', () => {
       worldMap: { id: 'w', label: 'W', routes: [], places: [{ id: KARAK, label: 'Karak', pos: { x: 0, y: 0 }, scene: { id: KARAK }, services: [], tenant: { faction: { id: 'royaumes-nains' } } }] },
       ...avecLaPosition(s, { lieu: KARAK }),
     }));
-    return gainDesRevenus(banc.getState(), h, part, makeRNG(3)).brass;
+    const { gain: duStatut, illegaux } = revenusAPrendre(banc.getState(), h, part);
+    const rng = makeRNG(3);
+    return [duStatut, ...illegaux].reduce((n, g) => { const de = deDuGain(g); return n + gainAuTotal(g, de && rollDice(de, rng)); }, 0);
   };
 
   it('au quatrième Niveau, une couronne de plus par fois où il est pris, à la part du Test', () => {

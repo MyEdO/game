@@ -3,6 +3,20 @@
     "id": "nachhexen",
     "type": "calendarMonths",
     "label": "Nachhexen",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mois",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "ba5e8e4607595449"
+        }
+      ]
+    },
     "days": 32,
     "source": {
       "book": "ennemi-dans-l-ombre",
@@ -22,6 +36,20 @@
     "id": "jahrdrung",
     "type": "calendarMonths",
     "label": "Jahrdrung",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mois",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "ba5e8e4607595449"
+        }
+      ]
+    },
     "days": 33,
     "source": {
       "book": "ennemi-dans-l-ombre",
@@ -41,6 +69,20 @@
     "id": "pflugzeit",
     "type": "calendarMonths",
     "label": "Pflugzeit",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mois",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "ba5e8e4607595449"
+        }
+      ]
+    },
     "days": 33,
     "source": {
       "book": "ennemi-dans-l-ombre",
@@ -60,6 +102,20 @@
     "id": "sigmarzeit",
     "type": "calendarMonths",
     "label": "Sigmarzeit",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mois",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "ba5e8e4607595449"
+        }
+      ]
+    },
     "days": 33,
     "source": {
       "book": "ennemi-dans-l-ombre",
@@ -79,6 +135,20 @@
     "id": "sommerzeit",
     "type": "calendarMonths",
     "label": "Sommerzeit",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mois",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "ba5e8e4607595449"
+        }
+      ]
+    },
     "days": 33,
     "source": {
       "book": "ennemi-dans-l-ombre",
@@ -98,6 +168,20 @@
     "id": "vorgeheim",
     "type": "calendarMonths",
     "label": "Vorgeheim",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mois",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "ba5e8e4607595449"
+        }
+      ]
+    },
     "days": 33,
     "source": {
       "book": "ennemi-dans-l-ombre",
@@ -117,6 +201,20 @@
     "id": "nachgeheim",
     "type": "calendarMonths",
     "label": "Nachgeheim",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mois",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "ba5e8e4607595449"
+        }
+      ]
+    },
     "days": 32,
     "source": {
       "book": "ennemi-dans-l-ombre",
@@ -136,6 +234,20 @@
     "id": "erntezeit",
     "type": "calendarMonths",
     "label": "Erntezeit",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mois",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "ba5e8e4607595449"
+        }
+      ]
+    },
     "days": 33,
     "source": {
       "book": "ennemi-dans-l-ombre",
@@ -155,6 +267,20 @@
     "id": "brauzeit",
     "type": "calendarMonths",
     "label": "Brauzeit",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mois",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "ba5e8e4607595449"
+        }
+      ]
+    },
     "days": 33,
     "source": {
       "book": "ennemi-dans-l-ombre",
@@ -174,6 +300,20 @@
     "id": "kaldezeit",
     "type": "calendarMonths",
     "label": "Kaldezeit",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mois",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "ba5e8e4607595449"
+        }
+      ]
+    },
     "days": 33,
     "source": {
       "book": "ennemi-dans-l-ombre",
@@ -193,6 +333,20 @@
     "id": "ulriczeit",
     "type": "calendarMonths",
     "label": "Ulriczeit",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mois",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "ba5e8e4607595449"
+        }
+      ]
+    },
     "days": 33,
     "source": {
       "book": "ennemi-dans-l-ombre",
@@ -212,6 +366,20 @@
     "id": "vorhexen",
     "type": "calendarMonths",
     "label": "Vorhexen",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mois",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "ba5e8e4607595449"
+        }
+      ]
+    },
     "days": 33,
     "source": {
       "book": "ennemi-dans-l-ombre",

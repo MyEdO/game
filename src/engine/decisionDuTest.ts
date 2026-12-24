@@ -8,7 +8,7 @@ import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty } from './types'
 import { evalCondition, type ConditionCtx, type FlowTest } from './flowCore';
 import { groupMatch, groupesDe } from './groups';
 import { actorHasSkill } from './skills';
-import { hasTalent } from './magic';
+import { hasTalent, testInterdit } from './magic';
 import { contexteDuJet, easeDifficulty } from './tests';
 import type { SujetDeLaLigneTests } from './talentsPossedes';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
@@ -98,7 +98,7 @@ export function resoudreFlowTest(ft: TestAResoudre, ctx: ContexteDuTest): Decisi
   const dynamique = doses > 1 ? easeDifficulty(parLigne, 1 - doses) : parLigne;
   const allegePar = causeDAllegement(ft, ctx, cat);
   return {
-    joue: doses >= 1 && (ft.gate == null || evalCondition(ft.gate, ctx.cc, cat)) && groupesOuvrent(ft, ctx.sujet, cat) && (!ctx.sujet || peutLancerLeTest(ctx.sujet, ft)),
+    joue: doses >= 1 && (ft.gate == null || evalCondition(ft.gate, ctx.cc, cat)) && groupesOuvrent(ft, ctx.sujet, cat) && (!ctx.sujet || (peutLancerLeTest(ctx.sujet, ft) && !testInterdit(ctx.sujet, ft.skill, cat))),
     difficulty: allegePar ? easeDifficulty(dynamique, ft.easierIf?.steps ?? 1) : dynamique,
     declaree,
     ...(allegePar ? { allegePar } : {}),

@@ -62,7 +62,6 @@ import {
 import { possessionRequiseManquante } from '../engine/casesDeCarriere';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
-import type { RNG } from '../engine/dice';
 import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { facesDuDe, findTableEntry } from '../engine/tables';
 import {
@@ -80,11 +79,10 @@ import { DIFFICULTY_LADDER, reverseRoll } from '../engine/tests';
 import type { ConfierUneActivite, Flow as FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import {
   activityStakeRef,
-  type Somme,
   type SpellData,
 } from '../data';
 import { valeurAuxDes, valeurSansActeur, valeurSansTirage } from '../engine/formule';
-import { totalDuDe } from '../engine/dice';
+import { totalDuDe, type DiceSpec } from '../engine/dice';
 import type { Prix, PrixSansTirage } from '../data/schemas/grammaire/mecanique';
 import { refusDAccesDuPreneur, refusDeLOffre } from './interactionsDExploration';
 import { coutDesMateriaux, type EtatDuMarche, type ModificateurDIntermede } from './opsDIntermede';
@@ -207,6 +205,7 @@ import {
   toMoney,
   priceToMoney,
   enPieces,
+  desReunis,
   gainDeStatut,
   type Status,
   statusBudgetBrass,
@@ -231,7 +230,7 @@ import {
   ouvrageDArtisanat,
   orderBlockOf,
   sertLeMetier,
-  statusIncome,
+  partDuGain,
   statusIncomeMax,
   objetsIntrouvables,
   testsDeLActivite,
@@ -683,32 +682,47 @@ export function standingDesRevenus(s: EtatDInterlude, h: Combatant, sourceId?: I
   return revenusDeLaPeriode(s, h, sourceId).effets.reduce((n, e) => n + (e.standing ?? 0), 0);
 }
 
-/** Les sommes que les métiers illégaux de `h` ajoutent au tirage de ses Revenus, au rang de son Niveau de carrière et
- *  une par niveau de Talent, sauf là où il s'en garde (`reserveChezLesSiens`). LDB 10 l.291-298 ; DPG 20 l.53 */
-function gainsIllegaux(s: EtatDInterlude, h: Combatant): Somme[] {
+/** Les gains que les métiers illégaux de `h` ajoutent à ses Revenus : la somme de son Niveau de carrière, une par niveau de
+ *  Talent, sauf là où il s'en garde (`reserveChezLesSiens`). LDB 10 l.291-298 ; DPG 20 l.53 */
+function gainsIllegaux(s: EtatDInterlude, h: Combatant): Pick<GainDeRevenus, 'de' | 'unite'>[] {
   const cat = catalogueDu(s);
   return metiersIllegaux(h, cat).flatMap(({ metier, niveau }) => {
     const reserve = reserveChezLesSiens(h, metier, cat);
     if (reserve && evalCondition(reserve.quand, { ...conditionCtxDe(s), party: [h] }, cat)) return [];
-    return Array.from({ length: niveau }, () => metier.revenus[Math.min(h.careerLevel ?? 1, metier.revenus.length) - 1]);
+    const { monnaie, count } = metier.revenus[Math.min(h.careerLevel ?? 1, metier.revenus.length) - 1];
+    return [{ de: desReunis('fixed' in count ? { n: 0, sides: 1, plus: count.fixed } : count.roll, niveau), unite: monnaie }];
   });
 }
 
-/** Le gain des Revenus de `h` à `payoutPct` pour cent du gain de son Statut, ou du Statut `statut` quand il passe le sien
- *  (`statutDesGains`), au Standing accru par la période (`standingDesRevenus`), tiré à `rng`, deux fois et le plus haut
- *  gardé sous `meilleurDeDeux`, puis ajusté du pourcentage
- *  cumulé des modificateurs de la période (`revenusDeLaPeriode`), grossi de ses gains illégaux (`gainsIllegaux`) à la même
- *  part : le gain en sous de cuivre et ces modificateurs. Calcul
- *  UNIQUE des Revenus de l'interlude (`gagnerLesRevenus`) et de la paie d'une compagnie au travail (`revenusDuTravail`).
- *  PUR. LDB 08 l.110-118 ; LDB 23 l.191 ; CRB 047 l.25 ; CRB 048 l.143-155 ; Lustria 88 l.52 ; ADE3 09 l.31 ;
- *  Salzenmund 71 l.95 */
-export function gainDesRevenus(s: EtatDInterlude & Partial<EtatDesEntreprises>, h: Combatant, payoutPct: number, rng: RNG, statut?: StatutDesGains, sourceId?: IdDeSource): { brass: number; effets: ReturnType<typeof revenusDeLaPeriode>['effets'] } {
+/** Un gain de Revenus : `payoutPct` pour cent des dés `de` de pièces de `unite`, ajustés de `pct` pour cent. LDB 08 l.110-118 ;
+ *  LDB 23 l.191 */
+export interface GainDeRevenus extends ReturnType<typeof gainDeStatut> { payoutPct: number; pct: number }
+/** Les Revenus à prendre : le gain du Statut, s'il se tire deux fois, ceux des métiers illégaux (`gainsIllegaux`), tirés une
+ *  fois, et les modificateurs de la période qui y pèsent. */
+export interface RevenusAPrendre { gain: GainDeRevenus; deuxFois: boolean; illegaux: GainDeRevenus[]; effets: ReturnType<typeof revenusDeLaPeriode>['effets'] }
+
+/** Les Revenus de `h` à `payoutPct` pour cent du gain de son Statut, ou du Statut `statut` quand il passe le sien
+ *  (`statutDesGains`), au Standing accru par la période (`standingDesRevenus`), sous ses modificateurs (`revenusDeLaPeriode`) :
+ *  ceux de l'interlude comme ceux d'une compagnie au travail (`gainDesRevenus.ts`). PUR. LDB 08 l.110-118 ; LDB 10 l.291-298 ; LDB 23 l.191 ;
+ *  CRB 047 l.25 ; CRB 048 l.143-155 ; Lustria 88 l.52 ; ADE3 09 l.31 ; Salzenmund 71 l.95 */
+export function revenusAPrendre(s: EtatDInterlude & Partial<EtatDesEntreprises>, h: Combatant, payoutPct: number, statut?: StatutDesGains, sourceId?: IdDeSource): RevenusAPrendre {
   const { tier, standing } = statutDesGains(actorStatus(h, catalogueDu(s)), statut);
   const { effets, pct } = revenusDeLaPeriode(s, h, sourceId);
-  const tirer = () => toBrass(statusIncome(tier, standing + standingDesRevenus(s, h, sourceId), rng, payoutPct, gainsIllegaux(s, h)));
-  const brass = effets.some((e) => e.meilleurDeDeux) ? Math.max(tirer(), tirer()) : tirer();
-  return { brass: effets.length ? Math.max(0, Math.floor((brass * (100 + pct)) / 100)) : brass, effets };
+  const part = { payoutPct, pct };
+  return {
+    gain: { ...gainDeStatut(tier, standing + standingDesRevenus(s, h, sourceId)), ...part }, deuxFois: effets.some((e) => e.meilleurDeDeux),
+    illegaux: gainsIllegaux(s, h).map((g) => ({ ...g, ...part })), effets,
+  };
 }
+
+/** Le dé du gain `gain` ; `undefined` pour un gain certain : celui d'un Statut Or, ou un gain nul. PUR. LDB 08 l.114-118 */
+export function deDuGain({ de, payoutPct, pct }: GainDeRevenus): DiceSpec | undefined {
+  return de.n > 0 && payoutPct > 0 && pct > -100 ? de : undefined;
+}
+
+/** Le gain `gain` en sous de cuivre au `total` de son dé (`deDuGain`), absent d'un gain certain. PUR. */
+export const gainAuTotal = ({ payoutPct, pct, ...gain }: GainDeRevenus, total = 0): number =>
+  Math.max(0, Math.floor((toBrass(partDuGain(gain, () => total, payoutPct)) * (100 + pct)) / 100));
 
 /** Les modificateurs de la période sur l'Activité `activiteId` du héros pour sa Classe, celui qui n'ôte que le malus de
  *  Classe seulement où il le subit. CRB 046 l.13, l.29 ; LDB 22 l.16, l.99, l.111, l.135 ; DSLF 060 l.35-39 */
@@ -2106,7 +2120,7 @@ export function testConfie(flow: FlowDeScene): Extract<FlowDeScene, { kind: 'tes
 }
 
 /** Ce qui empêche l'Effet `e` de se jouer quel que soit l'employeur : son Activité sans Flow, d'un Flow qui n'est pas un
- *  Test simple, à son propre prix, ou dont la composition demande un choix ; un `revers` qui porte un Test. MyEdO/game#7489 */
+ *  Test simple, à son propre prix, ou dont la composition demande un choix ; un `revers` qui porte un Test, ou qui suit un Test secret. LDB 23 l.118 ; MyEdO/game#7489 */
 export function fautesDeLActiviteConfiee({ activite, revers }: Pick<ConfierUneActivite, 'activite' | 'revers'>, cat: Catalogue): string[] {
   const def = activityById(activite.id, cat);
   const flow = def?.flow;
@@ -2117,6 +2131,7 @@ export function fautesDeLActiviteConfiee({ activite, revers }: Pick<ConfierUneAc
       : def.prix ? ['cette Activité a son propre prix, que l’offre ne prend pas']
       : demandeUnChoix({ ...def, flow }, cat) ? ['la composition de cette Activité demande un choix à son preneur'] : []),
     ...(revers && porteUnTest(revers) ? ['le `revers` porte un Test, que l’employeur jetterait'] : []),
+    ...(revers && confie?.test.secret ? ['le `revers` suit le Test secret de cette Activité, dont il trahirait l’issue'] : []),
   ];
 }
 
@@ -2717,7 +2732,7 @@ export function activitesNettes(s: Partial<Pick<Jeu, 'interlude'>>, heroId: stri
   const st = interlude?.perHero[heroId];
   if (!interlude || !st) return 0;
   const enAttente = interlude.phase === 'tirage' ? activitesDeLaPeriode({ interlude }, heroId).reduce((n, m) => n + m.delta, 0) : 0;
-  return Math.max(0, st.left + enAttente);
+  return Math.min(st.plafond ?? Infinity, Math.max(0, st.left + enAttente));
 }
 
 /** Un modificateur de la période exige-t-il que les dépôts en banque réputée vérifient leur faillite ? LDB 22 l.111 */
