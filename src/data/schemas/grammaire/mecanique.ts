@@ -2423,10 +2423,18 @@ const DECLARATIONS_D_OPS = {
   /** Le lanceur d'un Sort échoué perd jusqu'à `plafond` Blessures, une par DR ajouté à son Test (réglage d'incantation du même nom).
    *  ADE II 04 l.452 */
   blessuresContreDR: nommerChamps(z.strictObject({ op: z.literal('blessuresContreDR'), plafond: z.number().int().min(1) }), { op: { label: "opération" }, plafond: { label: "Blessures au plus" } }),
-  incomingSpellDRMod: nommerChamps(z.strictObject({ op: z.literal('incomingSpellDRMod'), amount: formuleSansTirageSchema, sorts: nommerChamps(z.strictObject({
+  /** `domaines` et `familles` nomment les Sorts affaiblis ; sans eux, tous. HEPG 09 l.184 */
+  incomingSpellDRMod: nommerChamps(z.strictObject({
+    op: z.literal('incomingSpellDRMod'),
+    amount: formuleSansTirageSchema,
     domaines: refs('domain', { min: 1 }).optional(),
     familles: z.array(castingKindSchema).min(1).optional(),
-  }), { domaines: { label: 'Domaines', texte: { regime: "technique" } }, familles: { label: 'familles de sorts' } }).optional() }), { sorts: { label: 'sorts affaiblis', hint: 'Absent : tous' }, op: { label: "opération"  }, amount: { label: "quantité" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }),
+  }), {
+    op: { label: "opération" },
+    amount: { label: "quantité", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } },
+    domaines: { label: 'Domaines affaiblis', texte: { regime: "technique" } },
+    familles: { label: 'familles de sorts affaiblies' },
+  }),
   castPenalty: nommerChamps(z.strictObject({
     op: z.literal('castPenalty'),
     skill: refOuSpec('skill').optional(),

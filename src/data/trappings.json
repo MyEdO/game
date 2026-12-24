@@ -44167,17 +44167,15 @@
       {
         "op": "incomingSpellDRMod",
         "amount": -3,
-        "sorts": {
-          "domaines": [
-            "sorcellerie",
-            "demonologie",
-            "necromancie",
-            "dhar"
-          ],
-          "familles": [
-            "chaos"
-          ]
-        }
+        "domaines": [
+          "sorcellerie",
+          "demonologie",
+          "necromancie",
+          "dhar"
+        ],
+        "familles": [
+          "chaos"
+        ]
       }
     ]
   },

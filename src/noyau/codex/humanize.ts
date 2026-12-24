@@ -1198,9 +1198,8 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       const effet = typeof o.amount === 'number' && o.amount < 0
         ? t('codex.op.modificateurDeDRDeSortSubi.reduit', { n: -o.amount })
         : t('codex.op.modificateurDeDRDeSortSubi', { quantite: deFormule(o.amount, cat) });
-      if (!o.sorts) return effet;
-      const sorts = [...(o.sorts.domaines ?? []).map((id) => refLabel('domaines', { id }, undefined, cat)), ...(o.sorts.familles ?? []).map((f) => libelleDeValeur(castingKindSchema, f))];
-      return t('codex.op.modificateurDeDRDeSortSubi.contre', { effet, sorts: sorts.join(', ') });
+      const sorts = [...(o.domaines ?? []).map((id) => refLabel('domaines', { id }, undefined, cat)), ...(o.familles ?? []).map((f) => libelleDeValeur(castingKindSchema, f))];
+      return sorts.length ? t('codex.op.modificateurDeDRDeSortSubi.contre', { effet, sorts: sorts.join(', ') }) : effet;
     }
     case 'sbBonus': {
       const { perte, n } = gainOuPerte(o.amount, cat);

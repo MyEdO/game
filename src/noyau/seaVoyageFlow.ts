@@ -3964,15 +3964,15 @@ export const TABLES = {
       const repere = repereDeLaZone(zone, issue);
       const j = [entreeDeDonnee({ category: 'seaNavigation', id: 'seaNavigation' }, { nature: 'zoneDeMer', dr: issue.sl, zone: dataLabel(zone.label), repere: dataLabel(repere.label) })];
       noteSeaLine(get, set, j);
-      switch (repere.outcome) {
+      switch (repere.issue.outcome) {
         case 'avance': {
           const reste = Math.max(0, plan.km - plan.kmDone - sea.milesToday);
-          patchSea(get, set, { milesToday: sea.milesToday + Math.round(reste * (1 - 1 / repere.diviseur)), zone: undefined });
+          patchSea(get, set, { milesToday: sea.milesToday + Math.round(reste * (1 - 1 / repere.issue.diviseur)), zone: undefined });
           return { applique: j };
         }
         case 'demi-tour': patchSea(get, set, { milesToday: bande.de - plan.kmDone }); return { applique: j };
-        case 'attente': return { applique: j, insert: [deDeLaZone(get, ATTENTE_DANS_LA_ZONE, repere.heures.dice, repere.label)] };
-        case 'derive': return { applique: j, insert: [deDeLaZone(get, ECART_DE_LA_ZONE, repere.milles.dice, repere.label)] };
+        case 'attente': return { applique: j, insert: [deDeLaZone(get, ATTENTE_DANS_LA_ZONE, repere.issue.heures.dice, repere.label)] };
+        case 'derive': return { applique: j, insert: [deDeLaZone(get, ECART_DE_LA_ZONE, repere.issue.milles.dice, repere.label)] };
         case 'traverse': return { applique: j };
       }
     },

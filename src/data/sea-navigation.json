@@ -368,8 +368,10 @@
           "min": 4,
           "max": null,
           "label": "Un vent mystérieux se lève",
-          "outcome": "avance",
-          "diviseur": 7,
+          "issue": {
+            "outcome": "avance",
+            "diviseur": 7
+          },
           "source": {
             "book": "sea-wardens-of-cothique",
             "page": 6,
@@ -380,7 +382,9 @@
           "min": 0,
           "max": 3,
           "label": "Le passage est tenu",
-          "outcome": "traverse",
+          "issue": {
+            "outcome": "traverse"
+          },
           "source": {
             "book": "sea-wardens-of-cothique",
             "page": 6,
@@ -391,11 +395,13 @@
           "min": -1,
           "max": -1,
           "label": "Le navire est immobilisé",
-          "outcome": "attente",
-          "heures": {
-            "dice": {
-              "n": 2,
-              "sides": 10
+          "issue": {
+            "outcome": "attente",
+            "heures": {
+              "dice": {
+                "n": 2,
+                "sides": 10
+              }
             }
           },
           "source": {
@@ -408,12 +414,14 @@
           "min": -4,
           "max": -2,
           "label": "Le navire ressort de la zone, égaré",
-          "outcome": "derive",
-          "milles": {
-            "dice": {
-              "n": 1,
-              "sides": 100,
-              "plus": 100
+          "issue": {
+            "outcome": "derive",
+            "milles": {
+              "dice": {
+                "n": 1,
+                "sides": 100,
+                "plus": 100
+              }
             }
           },
           "source": {
@@ -426,7 +434,9 @@
           "min": null,
           "max": -5,
           "label": "Le navire ressort par où il est entré",
-          "outcome": "demi-tour",
+          "issue": {
+            "outcome": "demi-tour"
+          },
           "source": {
             "book": "sea-wardens-of-cothique",
             "page": 6,

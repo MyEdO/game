@@ -382,6 +382,14 @@ function preparerNoeudDAmputation(n: Noeud, sujet: Combatant): Noeud {
 const composerLAdhesion = (n: Noeud): Noeud => ({ ...n, node: reecrireFlow(n.node, (f) => (f.kind !== 'effet' || f.effet.type !== 'ops' ? f
   : { ...f, effet: { ...f.effet, ops: f.effet.ops.map((o): GameOp => (o.op === 'adherer' ? { ...o, etablissement: { lieu: { id: lieuDeTest('decor') }, etablissement: { id: etablissementDeTest('decor') } } } : o)) } })) as Noeud['node'] });
 
+/** Le Groupe adverse, que l'événement fige (`figerLEvenement`), est nommé avant de passer à la porte. HEPG 49 l.45 */
+const figerLeGroupeAdverse = (n: Noeud): Noeud => ({ ...n, node: reecrireFlow(n.node, (f) => (f.kind !== 'effet' || f.effet.type !== 'ops' ? f
+  : { ...f, effet: { ...f.effet, ops: f.effet.ops.map((o): GameOp => {
+    if (o.op !== 'grantPsychTrait' || !o.groupeAdverse) return o;
+    const { groupeAdverse: _fige, ...op } = o;
+    return { ...op, cible: { id: 'humain' } };
+  }) } })) as Noeud['node'] });
+
 /** Ce qu'un site produit quand on le joue d'un bout à l'autre. `branchesVides` rejoue le MÊME site
  *  avec des branches neutralisées : c'est le TÉMOIN auquel la course réelle se compare. */
 function jouerUnSite(n: Noeud, issue: boolean, opts?: { branchesVides?: boolean }):
@@ -435,7 +443,7 @@ describe('#1874 C0 — CLASSE : aucun nœud `test` de la donnée ne déborde sur
       for (const issue of [true, false]) {
         const site = `${brut.fichier} ${brut.entryId}${brut.chemin} [${issue ? 'reussite' : 'echec'}]`;
         try {
-          const n = noeudDeLaPrise(composerLAdhesion(preparerNoeudDAmputation(brut, combattantDeTest({ id: 'h3' }))));
+          const n = noeudDeLaPrise(figerLeGroupeAdverse(composerLAdhesion(preparerNoeudDAmputation(brut, combattantDeTest({ id: 'h3' })))));
           const reel = jouerUnSite(n, issue);
           if (!reel.jouee) { gatesFermees.push(site); continue; }
           ouvertsParFichier.set(n.fichier, (ouvertsParFichier.get(n.fichier) ?? 0) + 1);

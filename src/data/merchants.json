@@ -289,25 +289,23 @@
           "id": "raffine"
         }
       ],
-      "sauf": {
-        "categories": [
-          "ammunition"
-        ],
-        "subTypes": [
-          "herbes-et-potions",
-          "drogues-et-poisons",
-          "nourriture-boisson-et-hebergement"
-        ],
-        "objets": [
-          "aethyrolabe",
-          "plume-de-phenix-flamboyant",
-          "plume-de-phenix-coeur-de-givre",
-          "baton-de-nightelm",
-          "baton-du-bosquet-eternel",
-          "eclat-de-voie",
-          "cape-de-lion-blanc"
-        ]
-      }
+      "saufCategories": [
+        "ammunition"
+      ],
+      "saufSubTypes": [
+        "herbes-et-potions",
+        "drogues-et-poisons",
+        "nourriture-boisson-et-hebergement"
+      ],
+      "saufObjets": [
+        "aethyrolabe",
+        "plume-de-phenix-flamboyant",
+        "plume-de-phenix-coeur-de-givre",
+        "baton-de-nightelm",
+        "baton-du-bosquet-eternel",
+        "eclat-de-voie",
+        "cape-de-lion-blanc"
+      ]
     },
     "tarifs": [
       {

@@ -185,6 +185,21 @@ describe('Bâton de nightelm (HEPG 09 l.184)', () => {
     expect(contre(porteur(), { domainId: { id: 'feu' }, family: 'arcane' })).toBe(0);
   });
 
+  it('un Talent porte le même filtre : hors des sorts qu’il nomme, il ne réduit rien', () => {
+    const cat = catalogueDeTest({
+      ...LIVRE_D_INCANTATION,
+      'talents.json': [{
+        id: 'resistance-au-chaos-de-test', label: 'Résistance au Chaos', type: 'talents', max: 1, test: null,
+        source: { book: 'livre-de-base', page: 144 },
+        passive: [{ op: 'incomingSpellDRMod', amount: -2, familles: ['chaos'] }],
+      }],
+    });
+    const c = mk({ id: 't', talents: [{ talentId: 'resistance-au-chaos-de-test', times: 1 }] });
+    expect(spellDRModFor(c, undefined, cat, { family: 'chaos' })).toBe(-2);
+    expect(spellDRModFor(c, undefined, cat, { family: 'arcane' })).toBe(0);
+    expect(zoneTalentSpellDRMod([c], cat, { family: 'arcane' })).toBe(0);
+  });
+
   it('se compare au Trait du porteur sans s’y ajouter (LDB 10 l.1026)', () => {
     expect(contre(porteur({ traits: [{ id: 'resistance-a-la-magie', value: 2 }] }), { family: 'chaos' })).toBe(-3);
   });

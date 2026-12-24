@@ -1158,16 +1158,16 @@ function jugeDeLIncantation(
 /** Ce qu'une Résistance à la Magie lit du Sort qu'elle affaiblit : son Domaine au lancement et sa famille. */
 export interface SortSubi { domainId?: { id: string }; family?: SpellLike['family'] }
 
-/** Le filtre `sorts` d'`incomingSpellDRMod` couvre-t-il le Sort subi ? Sans filtre, tout Sort. HEPG 09 l.184 */
-function viseLeSort(sorts: Extract<GameOp, { op: 'incomingSpellDRMod' }>['sorts'], sort: SortSubi | undefined): boolean {
-  if (!sorts) return true;
-  return !!sorts.domaines?.some((id) => id === sort?.domainId?.id) || (sort?.family !== undefined && !!sorts.familles?.some((f) => f === sort.family));
+/** Les `domaines` et `familles` d'`incomingSpellDRMod` couvrent-ils le Sort subi ? Sans eux, tout Sort. HEPG 09 l.184 */
+function viseLeSort({ domaines, familles }: Extract<GameOp, { op: 'incomingSpellDRMod' }>, sort: SortSubi | undefined): boolean {
+  if (!domaines && !familles) return true;
+  return !!domaines?.some((id) => id === sort?.domainId?.id) || (sort?.family !== undefined && !!familles?.some((f) => f === sort.family));
 }
 
 /** Le modificateur de DR le plus fort parmi les objets qui servent `c`. HEPG 09 l.184 */
 function objetSpellDRMod(c: Combatant, cat: Catalogue, sort: SortSubi | undefined): number {
   return (c.items ?? []).filter((it) => sertAuPorteur(c, it, cat)).flatMap((it) => it.passive ?? []).reduce((fort, op) =>
-    (op.op === 'incomingSpellDRMod' && viseLeSort(op.sorts, sort) ? Math.min(fort, valeurSansTirage(op.amount, c, cat)) : fort), 0);
+    (op.op === 'incomingSpellDRMod' && viseLeSort(op, sort) ? Math.min(fort, valeurSansTirage(op.amount, c, cat)) : fort), 0);
 }
 
 /** Σ des modificateurs de DR portés par les TRAITS de `c` (op passive `incomingSpellDRMod`, lue PAR ID
@@ -1176,7 +1176,7 @@ export function traitSpellDRMod(c: Combatant, cat: Catalogue = catalogueDuProces
   let n = 0;
   for (const t of c.traits ?? []) {
     for (const op of entreeDe('traits', t.id, cat)?.passive ?? []) {
-      if (op.op === 'incomingSpellDRMod' && viseLeSort(op.sorts, sort)) n += valeurSansTirage(op.amount, c, cat) * Math.max(1, t.value ?? 1);
+      if (op.op === 'incomingSpellDRMod' && viseLeSort(op, sort)) n += valeurSansTirage(op.amount, c, cat) * Math.max(1, t.value ?? 1);
     }
   }
   return n;
@@ -1184,17 +1184,17 @@ export function traitSpellDRMod(c: Combatant, cat: Catalogue = catalogueDuProces
 
 /** Σ des modificateurs de DR portés par les TALENTS de `c` — collecteur canonique `talentPassiveMods`
  *  (op répétée par niveau, `LDB 10 l.1026` : « réduit de 2 par point »). Négatif = réduction. PUR. */
-export function talentSpellDRMod(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+export function talentSpellDRMod(c: Combatant, cat: Catalogue = catalogueDuProcessus(), sort?: SortSubi): number {
   let n = 0;
-  for (const m of talentPassiveMods(c, cat)) if (m.op.op === 'incomingSpellDRMod') n += valeurSansTirage(m.op.amount, c, cat);
+  for (const m of talentPassiveMods(c, cat)) if (m.op.op === 'incomingSpellDRMod' && viseLeSort(m.op, sort)) n += valeurSansTirage(m.op.amount, c, cat);
   return n;
 }
 
 /** Modificateur de DR du TALENT le plus fort parmi `targets` — « le plus haut score du Talent Résistance
  *  à la Magie dans la zone de sa cible » (`LDB 10 l.1026`) : UN seul modificateur pour tout le lancement,
  *  jamais un par cible. Le TRAIT, lui, reste per-cible (`LDB 85 l.302` ne parle que de la créature). */
-export function zoneTalentSpellDRMod(targets: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): number {
-  return targets.reduce((best, t) => Math.min(best, talentSpellDRMod(t, cat)), 0);
+export function zoneTalentSpellDRMod(targets: readonly Combatant[], cat: Catalogue = catalogueDuProcessus(), sort?: SortSubi): number {
+  return targets.reduce((best, t) => Math.min(best, talentSpellDRMod(t, cat, sort)), 0);
 }
 
 /** Modificateur de DR d'un Sort CONTRE `target` : le TRAIT de la cible, l'OBJET qui la sert et le TALENT de la zone
@@ -1203,7 +1203,7 @@ export function zoneTalentSpellDRMod(targets: readonly Combatant[], cat: Catalog
  *  #1040 ; lecture littérale du Talent — `LDB 10 l.1026` ; divergence d'origine #1007) ;
  *  entre talents : le plus haut seul (même passage). PUR. */
 export function spellDRModFor(target: Combatant, zoneTalentMod: number | undefined = undefined, cat: Catalogue = catalogueDuProcessus(), sort?: SortSubi): number {
-  return Math.min(traitSpellDRMod(target, cat, sort), objetSpellDRMod(target, cat, sort), zoneTalentMod ?? talentSpellDRMod(target, cat));
+  return Math.min(traitSpellDRMod(target, cat, sort), objetSpellDRMod(target, cat, sort), zoneTalentMod ?? talentSpellDRMod(target, cat, sort));
 }
 
 /** DR d'un Sort tel que le subit `target` : `max(0, sl + spellDRModFor(target))`. SITE UNIQUE de la
@@ -1242,7 +1242,7 @@ export interface PorteeDuSort {
 /** Le modificateur de Résistance à la Magie du Talent que `target` oppose au Sort `p` : celui de la zone pour une cible du
  *  lancement, le sien sinon. LDB 10 l.1026 */
 export function modDeZoneContre(p: PorteeDuSort, target: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return p.cibles.includes(target.id) ? p.zoneTalentMod : talentSpellDRMod(target, cat);
+  return p.cibles.includes(target.id) ? p.zoneTalentMod : talentSpellDRMod(target, cat, p.subi);
 }
 
 /** DR du Sort `p` tel que le subit `target` (`spellSLFor`). LDB 85 l.302 ; LDB 10 l.1026 */

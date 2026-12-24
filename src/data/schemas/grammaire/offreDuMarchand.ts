@@ -10,18 +10,19 @@ import { INSTANCIABLE_PAR_ID } from './sousListes';
 import { availabilitySchema, moneySchema } from './valeurs';
 import { trappingCategorieSchema } from '../defs/trappings';
 
-/** Les objets vendus tels quels : une catégorie, un groupe ou un objet suffit. */
-export const objetsVendusTelsQuelsSchema = nommerChamps(z.strictObject({
-  categories: z.array(trappingCategorieSchema).min(1).optional(),
-  subTypes: refs('weaponGroup', { min: 1 }).optional(),
-  objets: refs('trapping', { min: 1, sousListe: INSTANCIABLE_PAR_ID }).optional(),
-}), { categories: { label: 'catégories' }, subTypes: { label: 'groupes d’objets' }, objets: { label: 'objets' } });
-
-/** Qualités de Fabrication que porte au moins tout objet vendu, hors des objets de `sauf`. HEPG 09 l.5 */
+/** Qualités de Fabrication que porte au moins tout objet vendu, hors des catégories, des groupes et des objets que les
+ *  `sauf…` nomment. HEPG 09 l.5 */
 export const qualitesMinimalesSchema = nommerChamps(z.strictObject({
   qualites: listeSansCle(z.array(qualityRefSchema).min(1)),
-  sauf: objetsVendusTelsQuelsSchema.optional(),
-}), { qualites: { label: 'qualités' }, sauf: { label: 'sauf', hint: 'Les catégories, les groupes et les objets vendus tels quels' } });
+  saufCategories: z.array(trappingCategorieSchema).min(1).optional(),
+  saufSubTypes: refs('weaponGroup', { min: 1 }).optional(),
+  saufObjets: refs('trapping', { min: 1, sousListe: INSTANCIABLE_PAR_ID }).optional(),
+}), {
+  qualites: { label: 'qualités' },
+  saufCategories: { label: 'sauf ces catégories' },
+  saufSubTypes: { label: 'sauf ces groupes d’objets' },
+  saufObjets: { label: 'sauf ces objets' },
+});
 
 /** Prix et Disponibilité d'un objet chez ce marchand, à la place de ceux de sa fiche. HEPG 09 l.103-120 */
 export const tarifSchema = nommerChamps(z.strictObject({

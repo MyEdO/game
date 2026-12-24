@@ -240,16 +240,24 @@ describe('#5676 — l’attaque gratuite passive d’un État psychologique ne s
   });
 });
 
-describe('#5676 — l’attaque gratuite d’un effet déclenché ne se joue qu’à `onHit`, `onCharged` ou `onGainCondition`', () => {
+describe('#5676 — l’attaque gratuite d’un effet déclenché ne se joue qu’à `onHit`, `onCharged`, `onGainCondition` ou `onCombatEnd`', () => {
   const effets = champ('traits.json', 'effects');
 
   it.each(['onHit', 'onCharged', 'onGainCondition'])('%s : admise', (trigger) => {
     expect(fautes(effets, declenche([GRATUITE], trigger))).toEqual([]);
   });
 
+  it('onCombatEnd : admise vers le plus proche, et à lui seul', () => {
+    const versLePlusProche = { ...GRATUITE, versLePlusProche: { id: 'vivant' } };
+    const faute = '0.trigger une attaque gratuite va « versLePlusProche » à « onCombatEnd », qui n’a pas de victime, et à lui seul.';
+    expect(fautes(effets, declenche([versLePlusProche], 'onCombatEnd'))).toEqual([]);
+    expect(fautes(effets, declenche([GRATUITE], 'onCombatEnd'))).toEqual([faute]);
+    expect(fautes(effets, declenche([versLePlusProche], 'onHit'))).toEqual([faute]);
+  });
+
   it.each(['onTurnStart', 'onCrit', 'onRoundStart'])('%s : refusée à son déclencheur', (trigger) => {
     expect(fautes(effets, declenche([GRATUITE], trigger))).toEqual([
-      `0.trigger attaque gratuite au déclencheur « ${trigger} » : « grantFreeAttack » ne se joue qu’à « onHit » ou « onCharged » ou « onGainCondition ».`,
+      `0.trigger attaque gratuite au déclencheur « ${trigger} » : « grantFreeAttack » ne se joue qu’à « onHit » ou « onCharged » ou « onGainCondition » ou « onCombatEnd ».`,
     ]);
   });
 });

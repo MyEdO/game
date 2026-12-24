@@ -2,19 +2,11 @@ import { z } from 'zod';
 import { listeCle } from './collection-cle';
 import { structureDuDomaine } from './interne/domaine';
 import { conditionSchema, porteurDeTestFixe, testFixeSchema } from './mecanique';
-import { metaDesChamps, nommerChamps } from './meta';
+import { metaDesChamps, nommerChamps, nommerNoeud } from './meta';
 import { ref, refs } from './ref';
 import { maisonSchema, plageOuverteSchema, sourceRefSchema, tirageSchema } from './valeurs';
 
 const ADMISSION = { raison: 'une zone de mer : seule la navigation maritime la compose', ticket: 7494 };
-
-const repere = { ...plageOuverteSchema.shape, label: z.string().min(1), source: sourceRefSchema };
-const META_DU_REPERE = {
-  ...metaDesChamps(plageOuverteSchema, { exigees: true }),
-  label: { label: 'Libellé' },
-  source: { label: 'Source' },
-  outcome: { label: 'Issue' },
-};
 
 /** Un Test combiné que joue le navigateur avant de toucher un modificateur. SWC 02 l.43 */
 const prealableSchema = structureDuDomaine(nommerChamps(porteurDeTestFixe(z.strictObject({ test: testFixeSchema, second: ref('skill') }), 'skill', 'difficulty'), {
@@ -37,14 +29,28 @@ const modificateurSchema = structureDuDomaine(nommerChamps(z.strictObject({
   prealable: { label: 'Test combiné préalable' },
 }), ADMISSION);
 
+const META_DE_L_ISSUE = { outcome: { label: 'Issue' } };
+
 /** SWC 02 l.63-67 */
-const repereSchema = z.discriminatedUnion('outcome', [
-  structureDuDomaine(nommerChamps(z.strictObject({ ...repere, outcome: z.literal('avance'), diviseur: z.number().min(1) }), { ...META_DU_REPERE, diviseur: { label: 'Diviseur du trajet restant' } }), ADMISSION),
-  structureDuDomaine(nommerChamps(z.strictObject({ ...repere, outcome: z.literal('traverse') }), META_DU_REPERE), ADMISSION),
-  structureDuDomaine(nommerChamps(z.strictObject({ ...repere, outcome: z.literal('attente'), heures: tirageSchema }), { ...META_DU_REPERE, heures: { label: 'Heures d’attente avant un nouveau Test' } }), ADMISSION),
-  structureDuDomaine(nommerChamps(z.strictObject({ ...repere, outcome: z.literal('derive'), milles: tirageSchema }), { ...META_DU_REPERE, milles: { label: 'Milles d’écart à la sortie de la zone' } }), ADMISSION),
-  structureDuDomaine(nommerChamps(z.strictObject({ ...repere, outcome: z.literal('demi-tour') }), META_DU_REPERE), ADMISSION),
+const issueSchema = z.discriminatedUnion('outcome', [
+  structureDuDomaine(nommerNoeud(nommerChamps(z.strictObject({ outcome: z.literal('avance'), diviseur: z.number().min(1) }), { ...META_DE_L_ISSUE, diviseur: { label: 'Diviseur du trajet restant' } }), { label: 'Avance' }), ADMISSION),
+  structureDuDomaine(nommerNoeud(nommerChamps(z.strictObject({ outcome: z.literal('traverse') }), META_DE_L_ISSUE), { label: 'Traversée' }), ADMISSION),
+  structureDuDomaine(nommerNoeud(nommerChamps(z.strictObject({ outcome: z.literal('attente'), heures: tirageSchema }), { ...META_DE_L_ISSUE, heures: { label: 'Heures d’attente avant un nouveau Test' } }), { label: 'Attente' }), ADMISSION),
+  structureDuDomaine(nommerNoeud(nommerChamps(z.strictObject({ outcome: z.literal('derive'), milles: tirageSchema }), { ...META_DE_L_ISSUE, milles: { label: 'Milles d’écart à la sortie de la zone' } }), { label: 'Dérive' }), ADMISSION),
+  structureDuDomaine(nommerNoeud(nommerChamps(z.strictObject({ outcome: z.literal('demi-tour') }), META_DE_L_ISSUE), { label: 'Demi-tour' }), ADMISSION),
 ]);
+
+const repereSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  ...plageOuverteSchema.shape,
+  label: z.string().min(1),
+  issue: issueSchema,
+  source: sourceRefSchema,
+}), {
+  ...metaDesChamps(plageOuverteSchema, { exigees: true }),
+  label: { label: 'Libellé' },
+  issue: { label: 'Issue' },
+  source: { label: 'Source' },
+}), ADMISSION);
 
 /** Une zone de mer à sa propre table de Repères. SWC 02 l.35-67 */
 export const zoneDeMerSchema = structureDuDomaine(nommerChamps(z.strictObject({

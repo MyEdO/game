@@ -202,7 +202,7 @@ const offreDuMarchand = (ent: SceneEntity | undefined, arch: MerchantArchetypeDe
 const qualitesDeLOffre = (t: TrappingData | undefined, offre: OffreDuMarchand | undefined, cat: Catalogue): QualityRef[] => {
   const q = offre?.qualitesMinimales;
   if (!t || !q || t.service) return [];
-  if (q.sauf?.categories?.includes(t.categorie) || q.sauf?.subTypes?.some((id) => id === t.subType?.id) || q.sauf?.objets?.some((id) => id === t.id)) return [];
+  if (q.saufCategories?.includes(t.categorie) || q.saufSubTypes?.some((id) => id === t.subType?.id) || q.saufObjets?.some((id) => id === t.id)) return [];
   return q.qualites.flatMap((m) => {
     const id = entreeDe('qualities', m.id, cat)?.id;
     return id === undefined || t.qualities?.some((x) => x.id === id) ? [] : [{ ...m, id }];
