@@ -25,6 +25,7 @@ import { findConditionById, resolveStake } from '../data';
 
 import { draineCascade } from './cascade.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -129,7 +130,7 @@ describe('Défense de manœuvre de zone — cascade influençable (héros) vs si
     const a = creatureAttacks(h1.traits).find((x) => x.kind === 'souffle')!;
     const before = enemy.wounds.current;
     const jet = { roll: 10, target: 85, success: verdictFixe(true), sl: drFixe(7), isDouble: false };
-    const suspended = resolveManeuver(banc.getState, banc.setState, h1, a.def, a.indice, jet, a.avantage);
+    const suspended = resolveManeuver(banc.getState, banc.setState, PASSE, h1, a.def, a.indice, jet, a.avantage);
     expect(suspended).toBe(false); // défenseur IA → jamais de cascade
     expect(banc.getState().pendingCascade).toBeNull();
     // Résolution SILENCIEUSE immédiate : l'ennemi a subi le Souffle au feed.

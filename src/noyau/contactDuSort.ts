@@ -49,7 +49,7 @@ import type { Get, Set } from './flowTypes';
 import { designeGaranti, rollLine, type RollLineParts } from './ligneDeJet';
 import { actorIn } from './monde/combatants';
 import { distanceDeCombat } from './monde/footprint';
-import type { CascadeStepMeta, OpposedFreeze, PendingCast } from './pendings';
+import type { CascadeStepMeta, LancerRetenu, OpposedFreeze } from './pendings';
 import { pushMono, type BandLigne, type MonoSpec } from './rollSeam';
 import { tenuParUnHumain } from './sieges';
 import { chancesDuJet, conditionsTenues } from './soldeDuJet';
@@ -103,7 +103,7 @@ function voiesDuContact(get: Get, lanceur: Combatant, cible: Combatant, spell: S
  *  cible sans la toucher (LDB 41 l.27). La voie est celle qui a le plus de chances de réussir. Opposé, le lanceur le jette
  *  contre la défense figée de la cible ; tenue par un joueur contre un lanceur qui ne l'est pas, elle le jette contre le
  *  contact figé du lanceur. LDB 46 l.105 ; LDB 12 l.160 ; CRB 070 l.35-37 */
-function contactDu(get: Get, pc: PendingCast, lanceur: Combatant, cible: Combatant, spell: SortEffectif): ((index: number) => MonoSpec) | undefined {
+function contactDu(get: Get, pc: LancerRetenu, lanceur: Combatant, cible: Combatant, spell: SortEffectif): ((index: number) => MonoSpec) | undefined {
   const { catalogue: cat } = get();
   const genre = testDuContact(lanceur, cible, spell, cat);
   if (!genre) return undefined;
@@ -141,7 +141,7 @@ function contactDu(get: Get, pc: PendingCast, lanceur: Combatant, cible: Combata
 
 /** JOUE l'incantation figée `pc`, son hôte clos : le contact de chaque cible qu'elle doit toucher, l'un après l'autre, puis
  *  son application (`applyCast`). LDB 46 l.105 ; LDB 47 l.28-31 */
-export function jouerLeLancer(get: Get, set: Set, pc: PendingCast): void {
+export function jouerLeLancer(get: Get, set: Set, pc: LancerRetenu): void {
   const { catalogue: cat, battle } = get();
   const lance = garanti(pc.result, pc.casterId, 'jet d’incantation');
   const lanceur = garanti(actorIn(get(), pc.casterId), pc.casterId, 'lanceur');
@@ -153,7 +153,7 @@ export function jouerLeLancer(get: Get, set: Set, pc: PendingCast): void {
     if (contact) return pushMono(set, contact, cat);
   }
   const duree = overcastDurationParts(overcastSourceOf(spell), pc.overcast?.duration ?? 0, cat);
-  applyCast(get, set, lanceur, cibles, spell, lance, pc.missile, pc.critChoice, {
+  applyCast(get, set, pc.passe, lanceur, cibles, spell, lance, pc.missile, pc.critChoice, {
     durationMult: duree.mult,
     durationBonusRounds: duree.bonusRounds,
     overcastDurationSteps: pc.overcast?.duration ?? 0,

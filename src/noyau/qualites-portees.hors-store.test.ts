@@ -14,6 +14,7 @@ import { emitCombatEvent } from './combatEvents';
 import { applyAttackResult } from './combatFlow';
 import { emptyScene } from './monde/scene';
 import { effectSourcesOf } from './triggeredEffects';
+import { PASSE } from './laissezPasser.testkit';
 
 const effet = (trigger: string, on: string, ...etats: string[]) => ({
   trigger, on, flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: etats.map((id) => ({ op: 'condition', id: { id } })) } },
@@ -52,7 +53,7 @@ const touche: AttackResult = {
   hit: true, attackerRoll: 31, netSL: 2, location: 'corps', damage: 6, woundsLost: 1, critical: false,
   advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
 };
-const frapper = (H: Combatant, E: Combatant, uid: string) => applyAttackResult(banc.getState, banc.setState, H, E, arme(H, uid), touche);
+const frapper = (H: Combatant, E: Combatant, uid: string) => applyAttackResult(banc.getState, banc.setState, H, E, arme(H, uid), touche, { suite: { passe: PASSE } });
 const debutDuRound = (H: Combatant) => emitCombatEvent('onRoundStart', {
   get: banc.getState, set: banc.setState, battle: banc.getState().battle, audience: [H], sink: () => {}, triggerCtx: { rng: battleRng() },
 });

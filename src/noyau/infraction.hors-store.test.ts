@@ -450,12 +450,26 @@ describe('ceux que le geste atteint (LDB 40 l.29-31)', () => {
     expect(tirer({ conditions: SURPRIS })).toEqual([1, true, 20, 2]);
   });
 
-  it('en coop, la bordée se rejoue sous le siège du tireur (MDG 14 l.39)', () => {
+  /** Le navire dont `h`, prêtre de Shallya, sert le canon, face à `e` surpris. */
+  function batterie(conditions = SURPRIS): void {
     const canon = { side: 'tribord', item: { uid: 'canon', label: 'Canon moyen', kind: 'distance', subType: 'armes-de-siege', damage: { flat: 14, plusBF: false }, range: 75, qualities: [{ id: 'recharge', value: 6 }] }, crewIds: ['h'] };
     const navire = combattant({ id: 'ship', kind: 'pnj', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille', crewIds: ['h'], postes: [canon], pos: { x: 5, y: 5 }, weapons: [] } as never);
     const h = pretre('shallya', { pos: { x: 5, y: 5 }, skills: [{ id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 30 }] } as never);
-    melee(h, ennemi({ pos: { x: 9, y: 5 }, conditions: SURPRIS }), navire);
-    banc.setState({ facing: { ship: 'N' }, pendingShipBattery: null, net: { ...initialNet(), mode: 'hote', mySeat: 0, slots: [0, 1, 0, 0], ownership: { h: 1 }, seatNames: { 0: 'Hôte', 1: 'Invité' } } } as never);
+    melee(h, ennemi({ pos: { x: 9, y: 5 }, conditions }), navire);
+    banc.setState({ facing: { ship: 'N' }, pendingShipBattery: null });
+  }
+
+  it('l’IA de coque ne lâche pas la bordée d’un servant que son dieu retient (MDG 14 l.128 ; LDB 40 l.25-31)', () => {
+    const tirer = (conditions: Combatant['conditions']) => {
+      batterie(conditions);
+      return [g().tirerLaBordee('ship', 'e'), vif('ship').postes![0].loaded ?? true, vif().sinPoints ?? 0];
+    };
+    expect([tirer([]), tirer(SURPRIS)]).toEqual([[true, false, 0], [false, true, 0]]);
+  });
+
+  it('en coop, la bordée se rejoue sous le siège du tireur (MDG 14 l.39)', () => {
+    batterie();
+    banc.setState({ net: { ...initialNet(), mode: 'hote', mySeat: 0, slots: [0, 1, 0, 0], ownership: { h: 1 }, seatNames: { 0: 'Hôte', 1: 'Invité' } } } as never);
     withActingSeat(1, () => g().ouvrirLaBordee('ship', 'e'));
     expect([infractions(), g().pendingShipBattery, siegeDe(g(), modalOwnerOf(g())!)]).toEqual([1, null, 1]);
     withActingSeat(1, () => { g().jetRegler('cascade', 'choix', 'persister', porte()!.id); g().jetValider('cascade'); });

@@ -20,6 +20,7 @@ import { applySummon } from './summonFlow';
 import { campGain } from './combat/advantagePool';
 import { desDuTest } from '../engine/dice.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -50,7 +51,7 @@ describe('Talents d’attaque déclenchée (grantFreeAttack en donnée)', () => 
     const { H, E } = setup();
     H.talents = [...(H.talents ?? []), { talentId: 'assaut-feroce', times: 1 }];
     poserLElan(H, 3); // de quoi payer l'attaque supplémentaire (coût Avantage)
-    banc.setState({ battle: { ...banc.getState().battle!, acted: false }, pendingAttack: { attackerId: H.id, targetId: E.id, location: null, result: HIT, defenseEnv: { parade: [], esquive: [] } } });
+    banc.setState({ battle: { ...banc.getState().battle!, acted: false }, pendingAttack: { passe: PASSE, attackerId: H.id, targetId: E.id, location: null, result: HIT, defenseEnv: { parade: [], esquive: [] } } });
     banc.getState().jetValider('attaque');
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
     expect(h.freeAttacksThisRound?.['assaut-feroce']).toBe(1); // le talent a tiré son attaque supplémentaire, 1× ce Round
@@ -77,7 +78,7 @@ describe('Talents d’attaque déclenchée (grantFreeAttack en donnée)', () => 
     banc.getState().ensemencerLeTirage(2);
     const { H, E } = setup();
     poserLElan(H, 3);
-    banc.setState({ battle: { ...banc.getState().battle!, acted: false }, pendingAttack: { attackerId: H.id, targetId: E.id, location: null, result: HIT, defenseEnv: { parade: [], esquive: [] } } });
+    banc.setState({ battle: { ...banc.getState().battle!, acted: false }, pendingAttack: { passe: PASSE, attackerId: H.id, targetId: E.id, location: null, result: HIT, defenseEnv: { parade: [], esquive: [] } } });
     banc.getState().jetValider('attaque');
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
     expect(h.freeAttacksThisRound?.['assaut-feroce']).toBeUndefined();

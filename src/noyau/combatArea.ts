@@ -36,6 +36,7 @@ import type { EntreeDuJournal } from '../engine/journal';
 import { exposedCrew } from '../engine/shipCritical';
 import { combatantsWithinRadius, smokeOf } from './monde/combatGeometry';
 import { emitCombatEvent } from './combatEvents';
+import type { LaissezPasser } from '../engine/actesReconnus';
 import { faitsDeLArmeAdverse, jouerLAgression } from './triggeredEffects';
 import { RNG } from '../engine/dice';
 import type { Pt } from './monde/path';
@@ -59,6 +60,8 @@ export interface TirEnAire {
 
 /** Sa touche. */
 export interface AreaHit extends TirEnAire {
+  /** Ce qui a admis le tir. LDB 40 l.25-31 */
+  passe: LaissezPasser;
   /** Dégâts BRUTS du tir (`qualityDamageStep` compris) déjà subis par la cible primaire. */
   damage: number;
   /** Le jet pour toucher, commun à toutes les cibles de l'aire. LDB 62 l.254 ; AA 08 l.93 ; MDG 12 l.471 */
@@ -120,7 +123,7 @@ function hitSecondary(
     emitCombatEvent('onHit', { get, set, battle: get().battle, self: hit.attacker, sink: (entree) => lines.push(entree), triggerCtx: { victim, weapon: hit.weapon, jet: hit.jet, woundsDealt: wl, blessuresRecues: wl, margin: hit.margin, location: hit.location, attackType: hit.weapon.type, rng } });
     emitCombatEvent('onHitTaken', { get, set, battle: get().battle, self: victim, audience: [victim], location: hit.location, sink: (entree) => lines.push(entree), triggerCtx: { victim: hit.attacker, woundsDealt: wl, margin: hit.margin, location: hit.location, ...faitsDeLArmeAdverse(hit.weapon, get().catalogue), rng } });
   }
-  if (victim.id !== hit.attacker.id) lines.push(...jouerLAgression(get, set, hit.attacker, victim));
+  if (victim.id !== hit.attacker.id) lines.push(...jouerLAgression(get, set, hit.passe, hit.attacker, victim));
   return lines;
 }
 

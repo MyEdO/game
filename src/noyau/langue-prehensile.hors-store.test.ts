@@ -23,6 +23,7 @@ import { refusDAttaque } from './targetingModes';
 import { distanceDeContact } from './monde/footprint';
 import type { Combatant } from '../engine/types';
 import type { ManeuverDef } from '../data';
+import { PASSE } from './laissezPasser.testkit';
 
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 const LANGUE: ManeuverDef = {
@@ -171,7 +172,7 @@ describe('Cibles d’une manœuvre : vivantes seulement, rayon mesuré sur une c
       mode: 'battle', party: [dedans, dehors, mort], scene: emptyScene('hurlement', 20, 10), pendingCascade: null,
       battle: { combatants: [porteur, dedans, dehors, mort], order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, acted: false, log: [], zones: [], over: null } as never,
     });
-    resolveManeuver(banc.getState, banc.setState, vif('e'), HURLEMENT, 0, null, 0);
+    resolveManeuver(banc.getState, banc.setState, PASSE, vif('e'), HURLEMENT, 0, null, 0);
     expect([assourdi('h'), assourdi('l'), assourdi('m')]).toEqual([true, false, false]);
   });
 });

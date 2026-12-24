@@ -33,6 +33,7 @@ import { tirDOrigine } from '../engine/tests.testkit';
 import { deDeLaLocalisation } from '../engine/critical.testkit';
 import { bus, EVT } from './bus';
 import { t } from '../i18n';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -81,7 +82,7 @@ function apercuPuisApplication(jet: Jet, lieu: HitLocation) {
   const touche = { woundsLost: res.woundsLost ?? 0, location: res.location };
   let appliquee = res;
   const lache = bus.on(EVT.ANIM_ATTACK, (p) => { if (p.kind === 'melee' && p.to === cible.id) appliquee = p.result; });
-  applyAttackResult(banc.getState, banc.setState, H, cible, epee, res);
+  applyAttackResult(banc.getState, banc.setState, H, cible, epee, res, { suite: { passe: PASSE } });
   draineCascade(banc.getState, 200, (e) => (e.kind === 'localisationDuCoup' ? deDeLaLocalisation(lieu, cible.bodyShape) : 1), (etape) => {
     if (!etape.options?.some((o) => o.key === 'subir')) return undefined;
     offertes.push(etape.id);
@@ -229,7 +230,7 @@ function devieePuisApplication(cas: 'tas' | 'melee') {
   e2.important = false;
   const [cible, victime] = cas === 'tas' ? [e1, e2] : [e1, A];
   const res = resolveStrayRangedHit(H, victime, arc, evaluateTest(44, cibleDuJetDeCombat(90)), { deFace: false }, tirDOrigine(44, 90));
-  banc.setState({ pendingAttack: { attackerId: H.id, targetId: cible.id, location: null, result: res, defenseEnv: { parade: [], esquive: [] }, victimId: victime.id, weapon: arc } });
+  banc.setState({ pendingAttack: { passe: PASSE, attackerId: H.id, targetId: cible.id, location: null, result: res, defenseEnv: { parade: [], esquive: [] }, victimId: victime.id, weapon: arc } });
   const apercu = fenetreDAttaque(banc.getState())?.issue;
   const debutDuJournal = banc.getState().battle!.log.length;
   const avant = structuredClone(victime);

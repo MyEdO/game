@@ -26,6 +26,7 @@ import type { AttackResult } from '../engine/combat';
 import { MAIN_RENDUE } from './combatEffects';
 import { LOCALISATIONS_DE_COUP } from '../engine/types';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -134,7 +135,7 @@ describe('Sévérité d’un Critique — la table LDB en étape (#942 L4)', () 
     });
     banc.recomposer(catalogue);
     setDesFixes(true);
-    expect(applyAttackResult(banc.getState, banc.setState, E, H, hache, critHit('corps'))).toBe(MAIN_RENDUE);
+    expect(applyAttackResult(banc.getState, banc.setState, E, H, hache, critHit('corps'), { suite: { passe: PASSE } })).toBe(MAIN_RENDUE);
     const step = banc.getState().pendingCascade!.participants[0];
     expect(tableSpec(step.table!, catalogue)).toEqual(die);
     expect(tableSpec(step.table!, base)).toEqual({ n: 1, sides: 100 });
@@ -169,7 +170,7 @@ describe('Sévérité d’un Critique — la table LDB en étape (#942 L4)', () 
     // #1426 : aucune gate de possession sur la poussée. La table est déclarée pour TOUT porteur ;
     // l'option « Dés fixés » n'ajoute que la POSE du dé, jamais l'existence de l'étape.
     const { H, E } = startFight();
-    const suspended = applyAttackResult(banc.getState, banc.setState, E, H, hache, critHit('corps'));
+    const suspended = applyAttackResult(banc.getState, banc.setState, E, H, hache, critHit('corps'), { suite: { passe: PASSE } });
     expect(suspended).toBe(MAIN_RENDUE);
     const etapes = banc.getState().pendingCascade!.participants.filter((s) => s.kind === 'deviation');
     expect(etapes).toHaveLength(1);
@@ -189,7 +190,7 @@ describe('Sévérité d’un Critique — la table LDB en étape (#942 L4)', () 
     const { H, E } = startFight();
     setDesFixes(true);
     const avant = { pb: H.wounds.current, crits: H.criticalWounds ?? 0 };
-    const suspended = applyAttackResult(banc.getState, banc.setState, E, H, hache, critHit('corps'));
+    const suspended = applyAttackResult(banc.getState, banc.setState, E, H, hache, critHit('corps'), { suite: { passe: PASSE } });
     expect(suspended).toBe(MAIN_RENDUE);
     const step = banc.getState().pendingCascade!.participants[0];
     expect(step.kind).toBe('deviation');
@@ -207,7 +208,7 @@ describe('Sévérité d’un Critique — la table LDB en étape (#942 L4)', () 
     // Ligne CHOISIE dans la donnée : une entrée à État (op `condition`), ni létale ni amputante.
     const entry = critiqueTable('ldb', 'corps').find((e) => !e.lethal && !e.amputation && (e.ops ?? []).some((o) => o.op === 'condition'))!;
     const cond = (entry.ops ?? []).find((o) => o.op === 'condition') as { op: 'condition'; id: { id: string } };
-    applyAttackResult(banc.getState, banc.setState, E, H, hache, critHit('corps'));
+    applyAttackResult(banc.getState, banc.setState, E, H, hache, critHit('corps'), { suite: { passe: PASSE } });
     const step = banc.getState().pendingCascade!.participants[0];
     expect(step.kind).toBe('deviation');
     if (entry.min === null) throw new Error('Borne basse manquante dans le tableau du LDB');
@@ -234,7 +235,7 @@ describe('Sévérité d’un Critique — la table LDB en étape (#942 L4)', () 
   it('PLI IMPUR : re-poser un dé DÉJÀ VU rend LE MÊME Critique, sans re-consommer d’aléa (76 → 20 → 76)', () => {
     const { H, E } = startFight();
     setDesFixes(true);
-    applyAttackResult(banc.getState, banc.setState, E, H, hache, critHit('corps'));
+    applyAttackResult(banc.getState, banc.setState, E, H, hache, critHit('corps'), { suite: { passe: PASSE } });
     const step = banc.getState().pendingCascade!.participants[0];
     expect(step.kind).toBe('deviation');
     /** Pose le dé et rend { critique dérivé, dés consommés par le pli }. */
@@ -267,7 +268,7 @@ describe('Sévérité d’un Critique — la table LDB en étape (#942 L4)', () 
     const { H, E } = startFight();
     E.important = true; // LDB 18 l.44 : hors Mort subite
     setDesFixes(true);
-    const suspended = applyAttackResult(banc.getState, banc.setState, H, E, hache, critHit('corps'));
+    const suspended = applyAttackResult(banc.getState, banc.setState, H, E, hache, critHit('corps'), { suite: { passe: PASSE } });
     expect(suspended).toBe(MAIN_RENDUE);
     const etapes = banc.getState().pendingCascade!.participants.filter((s) => s.kind === 'deviation');
     expect(etapes).toHaveLength(1);
@@ -289,7 +290,7 @@ describe('Sévérité d’un Critique — la table LDB en étape (#942 L4)', () 
     // Défense en profondeur : fabriquer une déclaration LDB sous AA promettrait une ligne que
     // le résolveur AA n'appliquerait pas → levée, jamais un dé posé silencieusement ignoré.
     expect(() => critSeverityDecl(H, 'corps', 0, false)).toThrow(/combat-aa-blessures/);
-    const suspended = applyAttackResult(banc.getState, banc.setState, E, H, hache, critHit('corps'));
+    const suspended = applyAttackResult(banc.getState, banc.setState, E, H, hache, critHit('corps'), { suite: { passe: PASSE } });
     expect(suspended, 'fenêtre LDB ouverte sous la variante AA').toBeUndefined();
     expect(banc.getState().pendingCascade!.participants.some((s) => s.table?.tableId === CRIT_TABLE_IDS.corps && s.kind === 'deviation')).toBe(false);
     // Le Critique appliqué vient bien des tables AA (id absent des tables LDB de la localisation).
@@ -332,8 +333,8 @@ describe('Sévérité d’un Critique — la table LDB en étape (#942 L4)', () 
   it('deux Critiques MÊME cible / MÊME localisation dans une séquence = DEUX ids d’étape', () => {
     const { H, E } = startFight();
     setDesFixes(true);
-    applyAttackResult(banc.getState, banc.setState, E, H, hache, critHit('corps'));
-    applyAttackResult(banc.getState, banc.setState, E, H, hache, critHit('corps'));
+    applyAttackResult(banc.getState, banc.setState, E, H, hache, critHit('corps'), { suite: { passe: PASSE } });
+    applyAttackResult(banc.getState, banc.setState, E, H, hache, critHit('corps'), { suite: { passe: PASSE } });
     const etapes = banc.getState().pendingCascade!.participants.filter((s) => s.kind === 'deviation');
     expect(etapes, 'les deux Critiques doivent porter DEUX étapes').toHaveLength(2);
     expect(new Set(etapes.map((s) => s.id)).size, `id partagé : ${etapes[0].id}`).toBe(2);
@@ -356,7 +357,7 @@ describe('Sévérité d’un Critique — la table LDB en étape (#942 L4)', () 
   it('le dé exploré puis ABANDONNÉ ne voyage pas : ni sauvegarde, ni snapshot coop, ni étape committée', () => {
     const { H, E } = startFight();
     setDesFixes(true);
-    applyAttackResult(banc.getState, banc.setState, E, H, hache, critHit('corps'));
+    applyAttackResult(banc.getState, banc.setState, E, H, hache, critHit('corps'), { suite: { passe: PASSE } });
     const step = banc.getState().pendingCascade!.participants[0];
     banc.getState().jetImposerLeResultat('cascadeTirage', 76, step.id); // exploré…
     banc.getState().jetImposerLeResultat('cascadeTirage', 20, step.id); // …puis ABANDONNÉ

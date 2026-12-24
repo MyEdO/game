@@ -24,6 +24,7 @@ import { mecaniqueDe, REGIMES_DES_EFFETS_DECLENCHES } from '../data/schemas/gram
 import { jetDe } from '../engine/journal.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
+import { PASSE } from './laissezPasser.testkit';
 
 type TraitDeTest = NonNullable<LivreDeTest['traits.json']>[number];
 type EffetDuTrait = NonNullable<TraitDeTest['effects']>[number];
@@ -303,7 +304,7 @@ describe('#3159 — enveloppe et arme', () => {
     tiers.wounds = { ...tiers.wounds, current: 99 };
     if (enAtout) poser(porteur, ATOUT, true);
     else porteur.talents = [...(porteur.talents ?? []), { talentId: 'assaut-feroce', times: 1 }];
-    doAttack(banc.getState, banc.setState, porteur, tiers);
+    doAttack(banc.getState, banc.setState, PASSE, porteur, tiers);
     fermerLaSequence();
     expect(banc.getState().battle!.log.some((l) => l.actorId === porteur.id && l.kind === 'attaque'), 'la touche principale a eu lieu').toBe(true);
     const E = vif(porteur.id);

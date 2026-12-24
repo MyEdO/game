@@ -26,6 +26,7 @@ import { catalogueDeCibleInconsciente, frapper } from './coupHorsBataille.testki
 import { heroDuDuel, heroFaceAUnEnnemi, INCANTATION_CRITIQUE, ouvrirLeDuel, SORT_A_DEGATS } from './combatDeTest.testkit';
 import { COND, isOutOfAction, poserLEtat } from '../engine/conditions';
 import { applyEffects } from './combatEffects';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 const g = () => banc.getState();
@@ -282,7 +283,7 @@ describe('#4860 — l’issue du combat attend le Destin en suspens', () => {
     expect(fate, 'chemin : un Point de Destin à dépenser').toBeGreaterThan(0);
     const posDuGroupe = structuredClone(g().party.find((h) => h.id === T!.id)!.pos);
     imposerLesD100(1, 100);
-    applyCast(g, banc.setState, H, [T!, E], SORT_A_DEGATS, INCANTATION_CRITIQUE, false, 'critique');
+    applyCast(g, banc.setState, PASSE, H, [T!, E], SORT_A_DEGATS, INCANTATION_CRITIQUE, false, 'critique');
     draineCascade(g);
     expect(g().pendingFateSave, 'chemin : la mort de l’allié suspendue au Destin').toMatchObject({ heroId: T!.id, source: 'hit' });
     expect(isOutOfAction(actorIn(g(), E.id)!), 'chemin : le dernier ennemi hors de combat').toBe(true);

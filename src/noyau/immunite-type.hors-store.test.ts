@@ -33,6 +33,7 @@ import type { Combatant } from '../engine/types';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { drFixe } from '../engine/tests.testkit';
 import { texteRedige } from '../hote/journal.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 type Sort = EntreeDuDataset<'spells'>;
 const SOURCE = { book: 'livre-de-test', page: 1 };
@@ -109,7 +110,7 @@ const lance: CastResult = { cast: true, roll: 21, target: 70, sl: drFixe(2), isC
 
 /** Le Projectile `spell` par le chemin du jeu (`applyCast` en Projectile), ses étapes de dé jouées. */
 function projeter(H: Combatant, E: Combatant, spell: Sort): string[] {
-  applyCast(banc.getState, banc.setState, H, [E], spell, evaluateMissile(H, E, spell, lance), true);
+  applyCast(banc.getState, banc.setState, PASSE, H, [E], spell, evaluateMissile(H, E, spell, lance), true);
   return draineEtLit(banc.getState, texteRedige);
 }
 
@@ -168,7 +169,7 @@ describe('Immunité (Froid) — le bestiaire et les Sorts livrés (EERC 077 l.17
       const { H, E } = setup();
       E.traits = traits;
       const avant = E.wounds.current;
-      applyCast(banc.getState, banc.setState, H, [E], livre(entreeDe('spells', id, catalogueDuBanc())), lance, false);
+      applyCast(banc.getState, banc.setState, PASSE, H, [E], livre(entreeDe('spells', id, catalogueDuBanc())), lance, false);
       draineCascade(banc.getState);
       return avant - vivant(E.id).wounds.current;
     };
@@ -179,7 +180,7 @@ describe('Immunité (Froid) — le bestiaire et les Sorts livrés (EERC 077 l.17
 
   it('Force du givre accorde l’Immunité (Froid) (PDTC 35 l.41)', () => {
     const { H } = setup();
-    applyCast(banc.getState, banc.setState, H, [H], livre(entreeDe('spells', 'force-du-givre', catalogueDuBanc())), lance, false);
+    applyCast(banc.getState, banc.setState, PASSE, H, [H], livre(entreeDe('spells', 'force-du-givre', catalogueDuBanc())), lance, false);
     draineCascade(banc.getState);
     expect(immunityTypes(vivant(H.id).traits, catalogueDuBanc())).toEqual(['froid']);
   });

@@ -27,6 +27,7 @@ import { tousLesHerosDeScenario } from '../../../src/scenes/test-scenarios/_hero
 import { etablissementDeTest, lieuDeTest } from '../../../src/engine/lieuDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../../../src/engine/journal.testkit';
 import { drFixe, verdictFixe } from '../../../src/engine/tests.testkit';
+import { PASSE } from '../../../src/noyau/laissezPasser.testkit';
 
 let ouvert: Pont | null = null;
 afterEach(() => { ouvert?.appeler('quitter'); ouvert = null; vi.restoreAllMocks(); });
@@ -68,7 +69,7 @@ describe('projection.jets[].consequences : la prévision d’attaque', () => {
       const ennemi = g().battle!.combatants.find((c) => c.kind !== 'heros')!;
       heros.weapons = [{ label: 'Hache', type: 'melee', hand: 'main', damage: { plusBF: true, flat: 0, bare: true }, qualities: [{ id: 'taille' }] } as Weapon];
       banc.setState({
-        pendingAttack: { attackerId: heros.id, targetId: ennemi.id, location: null, defenseEnv: { parade: [], esquive: [] }, result: {
+        pendingAttack: { passe: PASSE, attackerId: heros.id, targetId: ennemi.id, location: null, defenseEnv: { parade: [], esquive: [] }, result: {
           hit: true, attackerRoll: 23, netSL: 2, location: 'corps', damage: 5, woundsLost: 1, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
           attackerDetail: { label: 'Corps à corps', target: 45, roll: 23, sl: drFixe(2), success: verdictFixe(true) } as never,
         } },

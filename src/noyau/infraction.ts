@@ -5,10 +5,18 @@
  */
 import type { Catalogue, EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import { cleDeConscience, cleDuConsentement, gesteAccompliEnConscience, oublierLesGestesEnConscience, type FaitAccompli } from '../engine/actesReconnus';
+import {
+  cleDeConscience,
+  cleDuConsentement,
+  gesteAccompliEnConscience,
+  oublierLesGestesEnConscience,
+  type FaitAccompli,
+  type LaissezPasser,
+  type SansChoix,
+} from '../engine/actesReconnus';
 import { commandementsTrahis, culteDe, gardesDesCommandements, gesteFerme, infractionsDuGeste, type CommandementReconnu } from '../engine/magic';
 import { cadenceAuto } from '../engine/cadence';
-import { conjureFormOptions } from '../engine/conjuredWeapons';
+import { conjureFormOptions, type ConjureForm } from '../engine/conjuredWeapons';
 import { nomDe } from '../engine/nom';
 import { opIsDamage, opIsHostileControl } from '../engine/polariteDesOps';
 import { spellOpsVisees } from '../engine/flowCore';
@@ -30,6 +38,12 @@ import { choiceStep, idDansLaSequence, openSequence, ouvrirLEtape, surfaceDeLEta
 import { siegeDe, tenuParUnHumain } from './sieges';
 import { spellAffinity } from './targetingModes';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
+
+// eslint-disable-next-line murs/marques -- #7680 : l'unique cast de la marque — délivrer le laissez-passer EST le corps de métier de la porte (cf. JSDoc de `LaissezPasser`).
+const delivrer = (motif: 'porte' | SansChoix): LaissezPasser => motif as LaissezPasser;
+
+/** Le laissez-passer d'un geste qui n'est pas un choix, pour la raison `raison`. */
+export const sansChoix = (raison: SansChoix): LaissezPasser => delivrer(raison);
 
 /** Le geste rejoué est-il en train de se jouer (`rejouer`) ? */
 let auRejeu = false;
@@ -99,18 +113,18 @@ function ouvrirLaPorte(get: Get, set: SetFn, reprise: Reprise | undefined, etape
   else ouvrir();
 }
 
-/** Le geste de `c` attend-il son choix : `faits`, ce qu'il accomplirait, enfreint un commandement auquel il n'a pas
- *  consenti, et un joueur choisit pour lui (`choisitLuiMeme`) ? Sinon, un Test de Conscience le retient-il
- *  (`retenuParLaConscience`), `enchaine` la frappe qui suit celle d'un même geste ? `reprise` part ou se perd au choix. Hors
- *  combat, un consentement ne vaut que pour le geste rejoué. LDB 40 l.25-31 ; LDB 41 l.76 */
-export function retenuParLInfraction(get: Get, set: SetFn, c: Combatant, faits: readonly FaitAccompli[], reprise: Reprise, { enchaine }: { enchaine?: true } = {}): boolean {
+/** Le laissez-passer du geste de `c` qui accomplirait `faits` ; `null` s'il attend son choix, quand ils enfreignent un
+ *  commandement auquel il n'a pas consenti et qu'un joueur choisit pour lui (`choisitLuiMeme`), ou un Test de Conscience
+ *  (`franchirLaConscience`). `reprise` part ou se perd au choix ; `enchaine` : la suite d'un même geste. Hors combat, un
+ *  consentement ne vaut que pour le geste rejoué et sa suite. LDB 40 l.25-31 ; LDB 41 l.76 */
+export function franchirLaPorte(get: Get, set: SetFn, c: Combatant, faits: readonly FaitAccompli[], reprise: Reprise, { enchaine }: { enchaine?: true } = {}): LaissezPasser | null {
   const s = get();
   const { catalogue: cat, battle } = s;
-  if (refuseParLaConscience(get, set, c, faits, reprise)) return true;
-  const vaut = battle || auRejeu;
+  if (refuseParLaConscience(get, set, c, faits, reprise)) return null;
+  const vaut = battle || auRejeu || enchaine;
   if (!vaut) retirerLesConsentements(get, set, c.id);
   const infractions = (vaut ? infractionsAConsentir : infractionsDesFaits)(c, faits, s.gameTime, cat);
-  if (!infractions.length || !choisitLuiMeme(s, c)) return retenuParLaConscience(get, set, c, faits, { ...repriseDe(reprise), enchaine });
+  if (!infractions.length || !choisitLuiMeme(s, c)) return franchirLaConscience(get, set, c, faits, { ...repriseDe(reprise), enchaine });
   const commandements = distincts(infractions);
   const step = choiceStep({
     id: idDansLaSequence(get, 'infraction'), kind: 'infraction', label: t('fenetre.infraction'), actorId: c.id,
@@ -124,7 +138,7 @@ export function retenuParLInfraction(get: Get, set: SetFn, c: Combatant, faits: 
     meta: { ...repriseDe(reprise), consentements: infractions.map((i) => i.consentement) },
   });
   if (step) ouvrirLaPorte(get, set, reprise, step, () => void openSequence(get, set, { title: t('fenetre.infraction'), purpose: 'test', steps: [step] }));
-  return true;
+  return null;
 }
 
 /** Le geste de `c` est-il fermé (`gesteFerme`) : le Test d'une garde qu'il porte a déjà échoué contre ce que `faits`
@@ -143,14 +157,14 @@ function refuseParLaConscience(get: Get, set: SetFn, c: Combatant, faits: readon
 const gestesTrahis = (c: Combatant, dieu: string, faits: readonly FaitAccompli[], cat: Catalogue): string[] =>
   faits.flatMap((fait) => commandementsTrahis(c, dieu, fait, cat).map((k) => cleDuConsentement(k.cle, fait.victime)));
 
-/** Le geste de `c` attend-il un Test de Conscience, ou l'a-t-il perdu : `faits`, ce qu'il accomplirait, trahit un commandement
- *  d'un dieu qui le garde (`gardesDesCommandements`), prêtre ou non, et le Test n'est pas passé pour ce geste ? Une fenêtre
+/** Le laissez-passer du geste de `c` qui accomplirait `faits` ; `null` s'il attend un Test de Conscience, ou l'a perdu : ils
+ *  trahissent un commandement d'un dieu qui le garde (`gardesDesCommandements`), prêtre ou non. Une fenêtre
  *  rejoue `geste` une fois réussie ; `coupRetenu` part ou se perd à l'issue du Test ; sans fenêtre, le geste suit son cours.
  *  LDB 41 l.76 ; CRB 066 l.77 */
-export function retenuParLaConscience(get: Get, set: SetFn, c: Combatant, faits: readonly FaitAccompli[], { geste, coupRetenu, enchaine }: { geste?: GesteRetenu; coupRetenu?: CoupRetenu; enchaine?: true } = {}): boolean {
+export function franchirLaConscience(get: Get, set: SetFn, c: Combatant, faits: readonly FaitAccompli[], { geste, coupRetenu, enchaine }: { geste?: GesteRetenu; coupRetenu?: CoupRetenu; enchaine?: true } = {}): LaissezPasser | null {
   const { catalogue: cat } = get();
   const auteur = porteurParId(get(), c.id) ?? c;
-  if (refuseParLaConscience(get, set, auteur, faits, coupRetenu)) return true;
+  if (refuseParLaConscience(get, set, auteur, faits, coupRetenu)) return null;
   if (!enchaine) oublierLesGestesEnConscience(auteur);
   for (const garde of gardesDesCommandements(auteur)) {
     if (enchaine && gesteAccompliEnConscience(auteur, garde.dieu)) continue;
@@ -163,12 +177,12 @@ export function retenuParLaConscience(get: Get, set: SetFn, c: Combatant, faits:
     if (enFenetre) {
       const retenue = geste ? { ...etape, meta: { ...etape.meta, geste } } : etape;
       ouvrirLaPorte(get, set, coupRetenu, retenue, () => void ouvrirLEtape(get, set, retenue, t('fenetre.conscience')));
-      return true;
+      return null;
     }
     const jouee = ouvrirLEtape(get, set, etape, t('fenetre.conscience'))?.find((s) => s.id === etape.id);
-    if (coupRetenu || !jouee || !estJete(jouee.result) || !jouee.result.success) return true;
+    if (coupRetenu || !jouee || !estJete(jouee.result) || !jouee.result.success) return null;
   }
-  return false;
+  return delivrer('porte');
 }
 
 /** Le sort `spell` de `lanceur` s'en prend-il à `cible` : `spellAffinity`, et, quand il vise tout le monde, une opposition ou une
@@ -181,17 +195,24 @@ export function sortSEnPrendA(lanceur: Combatant, cible: Combatant, spell: Entre
 }
 
 /** Ce que `spell`, lancé par `lanceur` sur `cibles`, accomplirait : s'en prendre à celles qu'il attaque (`sortSEnPrendA`), et
- *  prendre l'arme qu'il se donne (`grantWeapon`). LDB 40 l.25-31 ; LDB 41 l.76 */
-export function faitsDuSort(lanceur: Combatant, cibles: readonly Combatant[], spell: EntreeDuDataset<'spells'>, cat: Catalogue): FaitAccompli[] {
-  const armes = cibles.some((c) => c.id === lanceur.id) ? spellOpsVisees(spell.effects, 'target').filter((o) => o.op === 'grantWeapon') : [];
+ *  prendre l'arme qu'il se donne (`grantWeapon`), à la forme `choisie` ; tant qu'il a le choix, seulement si toutes celles
+ *  qui lui sont offertes sont réprouvées. LDB 40 l.25-31 ; LDB 41 l.76 */
+export function faitsDuSort(lanceur: Combatant, cibles: readonly Combatant[], spell: EntreeDuDataset<'spells'>, cat: Catalogue, choisie?: ConjureForm): FaitAccompli[] {
+  const ops = [...(cibles.some((c) => c.id === lanceur.id) ? spellOpsVisees(spell.effects, 'target') : []), ...spellOpsVisees(spell.effects, 'caster')];
   return [
     ...cibles.filter((c) => sortSEnPrendA(lanceur, c, spell, cat)).map(agressionDe),
-    ...armes.map((o) => {
-      const forme = 'chooseForm' in o && o.chooseForm ? conjureFormOptions(lanceur, cat)[0] : undefined;
-      return portDe([{ trappingId: forme?.weapon ?? o.form?.id, subType: forme?.group ?? o.subType?.id }]);
+    ...ops.flatMap((o) => {
+      if (o.op !== 'grantWeapon') return [];
+      if (!('chooseForm' in o && o.chooseForm)) return [portDe([{ trappingId: o.form?.id, subType: o.subType?.id }])];
+      const [premiere, ...autres] = (choisie ? [choisie] : conjureFormOptions(lanceur, cat)).map(({ weapon, group }) => portDe([{ trappingId: weapon, subType: group }]));
+      return premiere && autres.every((port) => reprouve(lanceur, port, cat)) ? [premiere] : [];
     }),
   ];
 }
+
+/** `fait` trahirait-il un commandement du dieu de `c`, ou d'un dieu qui le garde ? LDB 40 l.25-31 ; LDB 41 l.76 */
+const reprouve = (c: Combatant, fait: FaitAccompli, cat: Catalogue): boolean =>
+  [culteDe(c, cat), ...gardesDesCommandements(c).map(({ dieu }) => dieu)].some((dieu) => commandementsTrahis(c, dieu, fait, cat).length > 0);
 
 /** Prendre `objets` en main ou les mettre en usage. */
 export const portDe = (objets: FaitAccompli['objets']): FaitAccompli => ({ trigger: 'onPort', objets });

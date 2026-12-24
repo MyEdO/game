@@ -26,6 +26,7 @@ import { drFixe, issue } from '../engine/tests.testkit';
 import type { TestResult } from '../engine/tests';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
+import { PASSE } from './laissezPasser.testkit';
 
 /** Une coque de véhicule (E 45, B 60), par le builder des objets inanimés que `vehicleCombatant` paramètre. */
 const coque = (id: string, kind: Combatant['kind'], pos: Combatant['pos']): Combatant =>
@@ -152,7 +153,7 @@ describe('un objet inanimé ne lance que le Test de sa Caractéristique d’obje
       const livre = livreDe(banc.getState().catalogue);
       banc.recomposer(catalogueDeTest({ ...livre, 'maneuvers.json': [...(livre['maneuvers.json'] ?? []).filter((m) => !MANOEUVRES.some((d) => d.kind === m.kind)), ...MANOEUVRES] }));
       const def = collectionDuCatalogue('maneuvers', banc.getState().catalogue).find((m) => m.id === id)!;
-      resolveManeuver(banc.getState, banc.setState, attaquant, def, 0, JET_D_ATTAQUANT, 0, cible);
+      resolveManeuver(banc.getState, banc.setState, PASSE, attaquant, def, 0, JET_D_ATTAQUANT, 0, cible);
     };
     /** Les défenseurs nommés des oppositions que le journal du combat porte. */
     const defenseursOpposes = () => banc.getState().battle!.log.flatMap((l) => (l.entree.sorte === 'opposition' ? [l.entree.defenseur.nom] : []));

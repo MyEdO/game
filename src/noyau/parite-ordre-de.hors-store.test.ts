@@ -28,6 +28,7 @@ import type { Weapon, Combatant, ArmourPoints, HitLocation } from '../engine/typ
 import type { AttackResult } from '../engine/combat';
 import { MAIN_RENDUE } from './combatEffects';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -110,7 +111,7 @@ describe('#1426 — parité du coup : l’ordre du dé change, jamais son issue'
       const { H, E } = startFight(seed);
       const avant = H.wounds.current;
       journalDes(seed, () => {
-        const suspendu = applyAttackResult(banc.getState, banc.setState, E, H, hache, critHit());
+        const suspendu = applyAttackResult(banc.getState, banc.setState, E, H, hache, critHit(), { suite: { passe: PASSE } });
         expect(suspendu, `graine ${seed} : la fenêtre de Blessure critique doit s’ouvrir`).toBe(MAIN_RENDUE);
         const etapes = banc.getState().pendingCascade!.participants.filter((s) => s.kind === 'deviation');
         expect(etapes[0].options, `graine ${seed} : rien à sacrifier → aucune voie`).toBeUndefined();
@@ -126,7 +127,7 @@ describe('#1426 — parité du coup : l’ordre du dé change, jamais son issue'
   it('HÉROS BLINDÉ (siège humain) : 25 graines — les voies Dévier/Subir sont OFFERTES, « Dévier » sacrifie 1 PA et le Critique est ignoré', () => {
     for (let seed = 1; seed <= 25; seed++) {
       const { H, E } = startFight(seed, { pa: AVEC_PA });
-      const suspendu = applyAttackResult(banc.getState, banc.setState, E, H, hache, critHit());
+      const suspendu = applyAttackResult(banc.getState, banc.setState, E, H, hache, critHit(), { suite: { passe: PASSE } });
       expect(suspendu, `graine ${seed}`).toBe(MAIN_RENDUE);
       const etapes = banc.getState().pendingCascade!.participants.filter((s) => s.kind === 'deviation');
       expect(etapes, `graine ${seed} : une seule fenêtre`).toHaveLength(1);
@@ -142,7 +143,7 @@ describe('#1426 — parité du coup : l’ordre du dé change, jamais son issue'
     for (let seed = 1; seed <= 25; seed++) {
       const { H, E } = startFight(seed);
       expect(tenuParUnHumain(banc.getState(), E.id), `graine ${seed}`).toBe(false);
-      const suspendu = applyAttackResult(banc.getState, banc.setState, H, E, hache, critHit());
+      const suspendu = applyAttackResult(banc.getState, banc.setState, H, E, hache, critHit(), { suite: { passe: PASSE } });
       expect(suspendu, `graine ${seed}`).toBe(MAIN_RENDUE);
       const etapes = banc.getState().pendingCascade!.participants.filter((s) => s.kind === 'deviation');
       expect(etapes, `graine ${seed} : une seule étape pour la Blessure critique`).toHaveLength(1);
@@ -157,7 +158,7 @@ describe('#1426 — parité du coup : l’ordre du dé change, jamais son issue'
     for (let seed = 1; seed <= 25; seed++) {
       const { H, E } = startFight(seed, { pa: AVEC_PA });
       const journal = journalDes(seed, () => {
-        const suspendu = applyAttackResult(banc.getState, banc.setState, H, E, hache, critHit());
+        const suspendu = applyAttackResult(banc.getState, banc.setState, H, E, hache, critHit(), { suite: { passe: PASSE } });
         expect(suspendu, `graine ${seed} : rien à suspendre, l’automate a tranché`).toBeUndefined();
       });
       expect(banc.getState().pendingCascade?.participants.some((s) => s.kind === 'deviation') ?? false,
@@ -173,7 +174,7 @@ describe('#1426 — parité du coup : l’ordre du dé change, jamais son issue'
     for (let seed = 1; seed <= 25; seed++) {
       const { H, E } = startFight(seed, { pa: AVEC_PA, gmSeat: 1 });
       expect(tenuParUnHumain(banc.getState(), E.id), `graine ${seed} : le MJ tient ses ennemis`).toBe(true);
-      const suspendu = applyAttackResult(banc.getState, banc.setState, H, E, hache, critHit());
+      const suspendu = applyAttackResult(banc.getState, banc.setState, H, E, hache, critHit(), { suite: { passe: PASSE } });
       expect(suspendu, `graine ${seed} : la fenêtre doit s’ouvrir pour le porteur tenu`).toBe(MAIN_RENDUE);
       const etapes = banc.getState().pendingCascade!.participants.filter((s) => s.kind === 'deviation');
       expect(etapes, `graine ${seed} : une seule fenêtre`).toHaveLength(1);
@@ -186,7 +187,7 @@ describe('#1426 — parité du coup : l’ordre du dé change, jamais son issue'
     const mesure = (label: string, monte: () => { attaquant: Combatant; cible: Combatant }) => {
       const { attaquant, cible } = monte();
       const journal = journalDes(7, () => {
-        applyAttackResult(banc.getState, banc.setState, attaquant, cible, hache, critHit());
+        applyAttackResult(banc.getState, banc.setState, attaquant, cible, hache, critHit(), { suite: { passe: PASSE } });
         draineCascade(banc.getState);
       });
       expect(journal, label).toEqual(SNAPSHOT_GRAINE_7[label]);

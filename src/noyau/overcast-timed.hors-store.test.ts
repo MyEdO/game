@@ -22,6 +22,7 @@ import { drFixe } from '../engine/tests.testkit';
 import { sortDeTest } from './sortDeTest.testkit';
 import { faitsDe } from '../engine/faits';
 import { campOf } from '../engine/relations';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -177,7 +178,7 @@ describe('Surincantation (LDB 47 l.28-31)', () => {
     const wiz = herosDeScenario(idsDeTest, 'sorcier');
     banc.setState({ party: [wiz, priest, ally] as Combatant[] });
     const sort = { ...findSpellById('benediction-de-bataille')!, family: 'arcane' as const, cn: 0 }; // gabarit +10 CC 6 rounds en SORT
-    applyCast(banc.getState, banc.setState, wiz, [priest, ally], sort, okRes(4), false, undefined, { durationMult: 2 });
+    applyCast(banc.getState, banc.setState, PASSE, wiz, [priest, ally], sort, okRes(4), false, undefined, { durationMult: 2 });
     const p = banc.getState().party.find((h) => h.id === priest.id)!;
     const a = banc.getState().party.find((h) => h.id === ally.id)!;
     expect(p.activeEffects?.[0]).toMatchObject({ characteristic: 'capacite-de-combat', bonus: 10, duration: { scale: 'rounds', left: 12 } }); // 6 ×2
@@ -194,8 +195,8 @@ describe('Surincantation (LDB 47 l.28-31)', () => {
     const wiz = herosDeScenario(idsDeTest, 'sorcier');
     banc.setState({ party: [wiz, priest] as Combatant[] });
     const effects = { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'charMod', characteristic: 'force', mod: 10 }] } } as SpellData['effects'];
-    const sort = { ...sortDeTest('duree-changee', { effects }), duration: { kind: 'rounds', value: 10 }, initiales: { range: null, target: null, duration } } as Parameters<typeof applyCast>[4];
-    applyCast(banc.getState, banc.setState, wiz, [priest], sort, okRes(4), false, undefined, { durationMult: 3 });
+    const sort = { ...sortDeTest('duree-changee', { effects }), duration: { kind: 'rounds', value: 10 }, initiales: { range: null, target: null, duration } } as Parameters<typeof applyCast>[5];
+    applyCast(banc.getState, banc.setState, PASSE, wiz, [priest], sort, okRes(4), false, undefined, { durationMult: 3 });
     expect(banc.getState().party.find((h) => h.id === priest.id)!.activeEffects?.[0]).toMatchObject({ duration: { scale: 'rounds', left: rounds } });
   });
 });

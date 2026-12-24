@@ -41,6 +41,7 @@ import { TESTE_DE_TEST } from './cascade.testkit';
 import { composerLeJeu } from '../hote/catalogue';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: {} }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
@@ -68,12 +69,12 @@ const COUP: AttackResult = {
 const cascade = (step: CascadeStep): PendingCascade => ({ title: 'Témoin', cursor: 0, seq: 1, purpose: 'combat', participants: [step] });
 const etape = (jet: HostJet): CascadeStep => ({ id: `hote-${jet}`, kind: 'testDeclenche', actorId: H.id, jet, label: fixtureText(`hote-${jet}`) });
 
-const attaque = (result: AttackResult | null = null): PendingAttack => (result ? { attackerId: H.id, targetId: E.id, location: null, result, defenseEnv: { parade: [], esquive: [] } } : { attackerId: H.id, targetId: E.id, location: null, result });
+const attaque = (result: AttackResult | null = null): PendingAttack => (result ? { passe: PASSE, attackerId: H.id, targetId: E.id, location: null, result, defenseEnv: { parade: [], esquive: [] } } : { attackerId: H.id, targetId: E.id, location: null, result: null });
 const defense = (jete: boolean, def = tr(60, 40)): PendingDefense => ({
   attackerId: E.id, defenderId: H.id, weapon: E.weapons[0], location: null, defenseEnv: { parade: [], esquive: [] }, atk: tr(21, 45), mode: 'esquive',
   def: jete ? def : null,
   result: jete ? COUP : null,
-  suite: { mode: 'pilotee', pa: { attackerId: E.id, targetId: H.id, location: null, result: null } },
+  suite: { mode: 'pilotee', pa: { passe: PASSE, attackerId: E.id, targetId: H.id, location: null, result: COUP, defenseEnv: { parade: [], esquive: [] } } },
 });
 const test = (jete: boolean, cancellable = true): PendingTest => ({
   sujet: TESTE_DE_TEST, actorId: H.id, label: 'Escalade', skillValue: 40, difficulty: 'intermediaire', requireSL: 0, target: 40, cancellable,

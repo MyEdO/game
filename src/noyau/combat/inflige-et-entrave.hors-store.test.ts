@@ -22,6 +22,7 @@ import { chooseEnemyAction } from '../monde/ai';
 import { pickAttackWeaponList } from '../mount';
 import { emptyScene } from '../monde/scene';
 import { appliquerLaRecuperation } from './recover';
+import { PASSE } from '../laissezPasser.testkit';
 
 type Coeur = '4e' | '5e';
 const COEURS: Coeur[] = ['4e', '5e'];
@@ -87,7 +88,7 @@ function frapper(banc: Banc, w: Weapon, hit = true, location: HitLocation = 'cor
     hit, attackerRoll: 30, netSL: 2, critical: false, advantageTo: 'attaquant', defenderDefeated: false, woundsLost: 0, location,
     attackerDetail: { roll: 30, target: 50, success: hit, sl: 2 }, issue: issueDuCoupDeTest(hit),
   } as unknown as AttackResult;
-  applyAttackResult(banc.getState, banc.setState, vivant(banc, 'porteur'), vivant(banc, 'victime'), w, res);
+  applyAttackResult(banc.getState, banc.setState, vivant(banc, 'porteur'), vivant(banc, 'victime'), w, res, { suite: { passe: PASSE } });
 }
 const empetre = (banc: Banc) => vivant(banc, 'victime').conditions.find((x) => x.id === 'empetre');
 
@@ -129,7 +130,7 @@ describe('Inflict (Condition) : l’État à la touche, rien à l’échec (CRB 
     const voisin = combattant('voisin', 2);
     banc.setState({ battle: { ...banc.getState().battle!, combatants: [...banc.getState().battle!.combatants, voisin] } as never });
     const b = banc.getState().battle!;
-    resolveWeaponArea(banc.getState, banc.setState, { attacker: b.combatants[0], primaryTarget: b.combatants[1], weapon: w, damage: 8, jet: { roll: 31, critical: false }, location: 'corps', distanceTiles: 1 },
+    resolveWeaponArea(banc.getState, banc.setState, { passe: PASSE, attacker: b.combatants[0], primaryTarget: b.combatants[1], weapon: w, damage: 8, jet: { roll: 31, critical: false }, location: 'corps', distanceTiles: 1 },
       areaTargets(null, b.combatants, 2), battleRng());
     expect(hasCondition(vivant(banc, 'voisin'), 'assourdi', CAT['5e'])).toBe(true);
   });

@@ -27,6 +27,7 @@ import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { nomDe } from '../engine/nom';
 import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { fuirSousLeCoup, PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -128,7 +129,7 @@ describe('#1262 lot 5b — CHOIX : la charge de l’applier voyage par la décla
       defenderDetail: { roll: 22, target: 45, success: true, sl: 2, isDouble: true },
       parryWeapon: parade,
     } as unknown as AttackResult;
-    applyAttackResult(banc.getState, banc.setState, attaquant, defenseur, lame, res);
+    applyAttackResult(banc.getState, banc.setState, attaquant, defenseur, lame, res, { suite: { passe: PASSE } });
 
     const st = parKind('piegeALame')!;
     expect(st, 'le choix Piéger/Critique est une étape de la séquence').toBeTruthy();
@@ -155,7 +156,7 @@ describe('#1262 lot 5b — TABLES : le dé reste À POSER, la charge dit de quoi
     const hero = H[0];
     hero.items = (hero.items ?? []).filter((i) => i.kind !== 'armor'); hero.armour = { ...SANS_PA }; // aucune PA → aucune voie de Déviation : on isole le seul tirage
     setDesFixes(true);
-    const suspendu = applyAttackResult(banc.getState, banc.setState, E[0], hero, hache, critHit('corps'));
+    const suspendu = applyAttackResult(banc.getState, banc.setState, E[0], hero, hache, critHit('corps'), { suite: { passe: PASSE } });
     expect(suspendu).toBe(MAIN_RENDUE);
 
     const st = parKind('deviation')!;
@@ -253,7 +254,7 @@ describe('#1262 lot 5b — AFFICHAGES : une conséquence sans dé ne se rend pas
     banc.setState({
       battle: { ...banc.getState().battle! },
       pendingDisengage: {
-        moverId: fuyard.id, foeId: frappeur.id, canSacrifice: false, phase: 'fuir', atk: null, def: null, result: null,
+        moverId: fuyard.id, foeId: frappeur.id, canSacrifice: false, phase: 'fuir', coup: PASSE, atk: null, def: null, result: null,
         fuir: {
           participants: [
             { id: frappeur.id, kind: 'backstab', interactive: false, result: { hit: true, attackerRoll: 33, netSL: 2, location: 'corps', critLocation: 'corps', damage: 6, woundsLost: 6, critical: true, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST } },
@@ -381,7 +382,7 @@ describe('#1262 lot 5b — HÔTES du store : le pending d’abord, le mint ensui
     expect(avant.groupOwner, 'à l’ouverture, la fenêtre est celle du seul fuyard').toBeUndefined();
     expect(modalOwnerOf(banc.getState())).toBe(fuyard.id);
 
-    banc.getState().jetRegler('desengagement', 'fuir', true);
+    fuirSousLeCoup(banc.getState);
 
     const apres = steps()[banc.getState().pendingCascade!.cursor] as unknown as Record<string, unknown>;
     expect(apres.groupOwner, 'deux acteurs JOUÉS → moment partagé, posé par le mint').toBe(true);

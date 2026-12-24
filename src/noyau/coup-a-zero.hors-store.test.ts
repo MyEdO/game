@@ -19,6 +19,7 @@ import { nomDe } from '../engine/nom';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
 import { issue } from '../engine/tests.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -77,7 +78,7 @@ describe('coup sur une coque à 0 Blessure', () => {
     expect(res.hit).toBe(true);
     expect(res.critical, 'le Coup Critique seul').toBe(false);
     const avant = nav.criticalWounds ?? 0;
-    applyAttackResult(banc.getState, banc.setState, h, nav, canon, res);
+    applyAttackResult(banc.getState, banc.setState, h, nav, canon, res, { suite: { passe: PASSE } });
     jouerLaFile(banc.getState);
     expect(enJeu('nav'), 'la coque à 0 reste au combat').toBeTruthy();
     expect(enJeu('nav')!.criticalWounds ?? 0, 'le Critique de navire est appliqué à la coque').toBe(avant + 1);
@@ -100,7 +101,7 @@ describe('coup sur une coque à 0 Blessure', () => {
     expect(aZero(coque('cogue', 'nav', 0)), 'contrôle : le navire à 0').toBe(1);
     expect(rederivePassiveAttack(h, dil, canon, sansDouble, 'distance', { deFace: false }).critical).toBe(false);
     const avant = dil.criticalWounds;
-    applyAttackResult(banc.getState, banc.setState, h, dil, canon, touche(3, { critical: true, attackerRoll: 22 }));
+    applyAttackResult(banc.getState, banc.setState, h, dil, canon, touche(3, { critical: true, attackerRoll: 22 }), { suite: { passe: PASSE } });
     const apres = enJeu('dil')!;
     expect(apres.criticalWounds).toBe(avant);
     expect(entrees()).toContainEqual(critiqueEcartee(dil));
@@ -111,7 +112,7 @@ describe('coup sur une coque à 0 Blessure', () => {
     const barge = coque('barge-fluviale', 'barge', 5);
     poser([h, barge]);
     expect(barge.wounds.max).toBe(60);
-    applyAttackResult(banc.getState, banc.setState, h, barge, canon, touche(56));
+    applyAttackResult(banc.getState, banc.setState, h, barge, canon, touche(56), { suite: { passe: PASSE } });
     const apres = enJeu('barge')!;
     expect(apres.wounds.current).toBe(0);
     expect(apres.criticalWounds ?? 0).toBe(0);
@@ -136,7 +137,7 @@ describe('Personnage : Critique par les Blessures et Mort subite selon combat-aa
     banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa' }));
     const h = tireur(); const f = figurant(5);
     poser([h, f]);
-    applyAttackResult(banc.getState, banc.setState, h, f, hache, touche(5));
+    applyAttackResult(banc.getState, banc.setState, h, f, hache, touche(5), { suite: { passe: PASSE } });
     vider();
     const apres = enJeu('fig')!;
     expect(apres.wounds.current).toBe(0);
@@ -147,7 +148,7 @@ describe('Personnage : Critique par les Blessures et Mort subite selon combat-aa
   it("'ldb' : à 0 exact, pas de dépassement (LDB 18 l.17, l.46) → À Terre, en jeu", () => {
     const h = tireur(); const f = figurant(5);
     poser([h, f]);
-    applyAttackResult(banc.getState, banc.setState, h, f, hache, touche(5));
+    applyAttackResult(banc.getState, banc.setState, h, f, hache, touche(5), { suite: { passe: PASSE } });
     vider();
     const apres = enJeu('fig')!;
     expect(apres.wounds.current).toBe(0);
@@ -158,7 +159,7 @@ describe('Personnage : Critique par les Blessures et Mort subite selon combat-aa
   it("'ldb' : le dépassement ouvre la Mort subite du figurant (contrôle)", () => {
     const h = tireur(); const f = figurant(5);
     poser([h, f]);
-    applyAttackResult(banc.getState, banc.setState, h, f, hache, touche(6));
+    applyAttackResult(banc.getState, banc.setState, h, f, hache, touche(6), { suite: { passe: PASSE } });
     vider();
     expect(isOutOfAction(enJeu('fig')!)).toBe(true);
   });

@@ -25,6 +25,7 @@ import type { AttackResult } from '../engine/combat';
 import type { FaitApplique } from '../engine/faits';
 import type { Combatant, HitLocation, Weapon } from '../engine/types';
 import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -67,7 +68,7 @@ function poserLAttaque(attaquant: Combatant, cible: Combatant, res: AttackResult
   } as unknown as BattleState;
   banc.setState({
     battle, mode: 'battle', pendingDefense: null,
-    pendingAttack: { attackerId: attaquant.id, targetId: cible.id, location: null, result: res, defenseEnv: { parade: [], esquive: [] } },
+    pendingAttack: { passe: PASSE, attackerId: attaquant.id, targetId: cible.id, location: null, result: res, defenseEnv: { parade: [], esquive: [] } },
     pendingCascade: cascadeDeTest([{ id: 'attack-jet', kind: 'jetDAttaque', jet: 'attaque', actorId: attaquant.id }], { title: 'Attaque', icon: 'action/attaquer', purpose: 'combat' }),
   });
 }

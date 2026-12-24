@@ -24,6 +24,7 @@ import type { BattleState } from './etat';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { AttackResult } from '../engine/combat';
 import type { Combatant, HitLocation, Weapon } from '../engine/types';
+import { PASSE } from './laissezPasser.testkit';
 
 const AU_CHOIX = 'talent-critique-au-choix-de-fixture';
 const AU_PLUS_BAS = 'qualite-critique-au-plus-bas-de-fixture';
@@ -66,7 +67,7 @@ function frapper(cat: Catalogue, opts: { talents?: string[]; qualites?: string[]
   } as unknown as BattleState;
   banc.setState({ battle, mode: 'battle', scene: emptyScene('scene-test', 20, 15, cat), party: [a], pendingCascade: null, suspendedCascades: [] });
   poserBattleRng(deDeLaPartie(desEnSuite(faces, { ensuite: 50 })));
-  applyAttackResult(banc.getState, banc.setState, a as Combatant, c as Combatant, arme(opts.qualites ?? []), { ...coupCritique, ...(opts.lieu ? { location: opts.lieu, critLocation: opts.lieu } : {}) });
+  applyAttackResult(banc.getState, banc.setState, a as Combatant, c as Combatant, arme(opts.qualites ?? []), { ...coupCritique, ...(opts.lieu ? { location: opts.lieu, critLocation: opts.lieu } : {}) }, { suite: { passe: PASSE } });
   return banc;
 }
 

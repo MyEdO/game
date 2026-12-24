@@ -51,6 +51,17 @@ export function acteVise(acte: Omit<ActeReconnu, 'cle' | 'uneFoisPar'>, c: Comba
 /** Ce qu'un porteur consent en persistant : le commandement de clé `cle`, contre `victime` s'il s'en prend à quelqu'un. */
 export const cleDuConsentement = (cle: string, victime: Pick<Combatant, 'id'> | undefined): string => (victime ? `${cle}@${victime.id}` : cle);
 
+/** Pourquoi un coup, ou une arme prise en main, n'attend pas la porte d'infraction (`sansChoix`) : la frappe passive que la règle
+ *  porte sans offrir d'y renoncer (LDB 85 l.71), ou l'attaque d'un événement subi (MDG 15 l.163-164). */
+export type SansChoix = 'frappePassive' | 'attaqueSubie';
+
+declare const franchie: unique symbol;
+
+/** Ce qui admet un coup à sa résolution, ou une arme dans une main : la porte d'infraction franchie (`noyau/infraction.ts`, qui
+ *  seul en délivre), ou la raison de s'en passer. Sérialisable : il suit le geste jusqu'à son accomplissement. LDB 40 l.25-31 ;
+ *  LDB 41 l.76 */
+export type LaissezPasser = ('porte' | SansChoix) & { readonly [franchie]: true };
+
 const CONSCIENCE = 'conscience/';
 
 /** Ce qu'un porteur tient du Test de la garde de `dieu` réussi, tant que son geste contre `victime` n'est pas accompli

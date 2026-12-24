@@ -21,6 +21,7 @@ import { applyOps, opSansObjet, type GameOp } from '../engine/ops';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
+import { PASSE } from './laissezPasser.testkit';
 
 const source = { book: 'livre-de-test', page: 1 };
 const objet = { type: 'trappings', accord: 'masculin', categorie: 'trapping', subType: { id: 'possessions-diverses' }, availability: null, price: null, qualities: [], source };
@@ -78,7 +79,7 @@ describe('un objet possédé immunise son porteur à l’État qu’il nomme (EE
     cible.items = items;
     const lance: CastResult = { cast: true, roll: 21, target: 70, sl: drFixe(2), isCritical: false, isFumble: false };
     const sort = entreeDe('spells', TRAIT_DE_FEU.id, CAT)!;
-    applyCast(banc.getState, banc.setState, lanceur, [cible], sort, evaluateMissile(lanceur, cible, sort, lance), true);
+    applyCast(banc.getState, banc.setState, PASSE, lanceur, [cible], sort, evaluateMissile(lanceur, cible, sort, lance), true);
     draineCascade(banc.getState);
     return banc.getState().battle!.combatants.find((c) => c.id === cible.id)!;
   }

@@ -26,6 +26,7 @@ import { casesTenues, corpsEnPlace, findFreeTile } from './combatGeometry';
 import { placeCombatant, placerLeCouple } from './spawn';
 import type { CarteDeCases } from '../translationDeLaScene';
 import { bus, EVT } from '../bus';
+import type { LaissezPasser } from '../../engine/actesReconnus';
 import type { Combatant, ShipPoste, FireArc, Weapon } from '../../engine/types';
 import { corpsDuCouple } from './combatants';
 
@@ -371,16 +372,20 @@ export function leaveChef(actor: Combatant, poste: ShipPoste, combatants: Combat
   }
 }
 
-/** Un combattant REJOINT l'équipage d'une pièce (runtime « Servir cette pièce »). Pièce NON servie → il en
+/** `actor` se joint en renfort à l'équipage de `poste`, sans arme en main. AA 10 l.232 */
+export function renforcerLaPiece(actor: Combatant, poste: ShipPoste): void {
+  poste.crewIds = [...(poste.crewIds ?? []).filter((id) => id !== actor.id), actor.id];
+  actor.mannedPoste = poste;
+}
+
+/** Un combattant, admis (`passe`), REJOINT l'équipage d'une pièce (runtime « Servir cette pièce »). Pièce NON servie → il en
  *  devient le CHEF (`crewIds[0]`), seul à TIRER : lien + arme dérivée via `serveChef`. Pièce DÉJÀ servie (chef
  *  vivant) → il REJOINT en SUPPORT (Arme d'équipe, AA 10 l.232) — appendu en queue de `crewIds`, occupe la pièce
  *  (`mannedPoste` posé, compte dans l'Indice pour compenser le sous-effectif) mais NE tire PAS (aucune arme).
  *  KIND-AGNOSTIQUE. Mute en place. */
-export function serveAtPoste(actor: Combatant, poste: ShipPoste, combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): void {
-  if (isPosteManned(poste, combatants)) {
-    poste.crewIds = [...(poste.crewIds ?? []).filter((id) => id !== actor.id), actor.id];
-    actor.mannedPoste = poste;
-  } else {
+export function serveAtPoste(_passe: LaissezPasser, actor: Combatant, poste: ShipPoste, combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): void {
+  if (isPosteManned(poste, combatants)) renforcerLaPiece(actor, poste);
+  else {
     poste.crewIds = [actor.id, ...(poste.crewIds ?? []).filter((id) => id !== actor.id)];
     serveChef(actor, poste, cat);
   }

@@ -25,6 +25,7 @@ import { applyAttackResult, firedWeapon } from './combatFlow';
 import type { AttackResult } from '../engine/combat';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -221,7 +222,7 @@ describe('Taillade (XA) — l’Indice de l’arme est le COÛT en Avantages du 
   it('Avantage 0 + Critique au cimeterre : le coup crédite 1 Avantage, l’offre est PAYABLE, oui → Avantage 0, 2 Hémorragiques', () => {
     const { H, E } = setup();
     poserLElan(H, 0);
-    applyAttackResult(banc.getState, banc.setState, H, E, armeDuCatalogue('cimeterre'), coupCritique());
+    applyAttackResult(banc.getState, banc.setState, H, E, armeDuCatalogue('cimeterre'), coupCritique(), { suite: { passe: PASSE } });
     const etape = offreDeTaillade()!;
     // Les Hémorragiques DÉJÀ posés par la Blessure critique (table LDB 18) + l'État automatique de
     // Taillade : le 2ᵉ État acheté se mesure en DELTA de ce socle, jamais en absolu.
@@ -239,7 +240,7 @@ describe('Taillade (XA) — l’Indice de l’arme est le COÛT en Avantages du 
   it('Avantage 0 + Critique à la pertuisane (2A) : le coup n’en crédite qu’1 — refus « 2 requis, 1 disponible(s) »', () => {
     const { H, E } = setup();
     poserLElan(H, 0);
-    applyAttackResult(banc.getState, banc.setState, H, E, armeDuCatalogue('pertuisane-fauchard'), coupCritique());
+    applyAttackResult(banc.getState, banc.setState, H, E, armeDuCatalogue('pertuisane-fauchard'), coupCritique(), { suite: { passe: PASSE } });
     const etape = offreDeTaillade()!;
     const hemoAvant = hemorragies(cible(E.id));
     expect(cible(H.id)!.advantage).toBe(1);

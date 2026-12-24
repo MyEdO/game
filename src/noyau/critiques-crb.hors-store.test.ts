@@ -20,6 +20,7 @@ import { catalogueDuJeu5e, ouvrirLeBanc } from './banc.testkit';
 import { avanceEtapeCascade, draineEtapes, poseSurDeNonTombe } from './cascade.testkit';
 import { applyAttackResult, applyCriticalToTarget, openCombatEndCascade, faitsPrevusDuCritique, previewCritEntry, resolveCritSeverity } from './combatFlow';
 import { emptyScene } from './monde/scene';
+import { PASSE } from './laissezPasser.testkit';
 
 const source = { book: 'core-rulebook-5e', page: 173 };
 const tables = (['corps', 'tete', 'bras', 'jambe'] as const).map((localisation) => ({
@@ -61,7 +62,7 @@ it('le dépassement du corps puis le double à la tête gardent chacun leur lieu
     hit: true, attackerRoll: 44, netSL: 1, location: 'corps', critLocation: 'tete', damage: 8, woundsLost: 5,
     critical: true, advantageTo: 'attaquant', defenderDefeated: true, issue: TOUCHE_DE_TEST,
   };
-  applyAttackResult(banc.getState, banc.setState, attaquant, cible, arme, res);
+  applyAttackResult(banc.getState, banc.setState, attaquant, cible, arme, res, { suite: { passe: PASSE } });
   const etapes = draineEtapes(banc.getState, 30, poseSurDeNonTombe(5));
   expect(etapes.filter((e) => e.critSeverity).map((e) => [e.table?.tableId, e.table?.mod])).toEqual([
     ['criticals-crb-corps', 20], ['criticals-crb-tete', 0],
@@ -137,7 +138,7 @@ it.each(['melee', 'distance'] as const)('le double réussi du perdant et celui d
     attackerDetail: tirDOrigine(44, 60), defenderDetail: { ...tirDOrigine(22, 60), mode: 'parade' },
     advantageTo: 'defenseur', defenderDefeated: false, issue: MANQUE_DE_TEST,
   };
-  applyAttackResult(banc.getState, banc.setState, attaquant, cible, { ...arme, type }, res);
+  applyAttackResult(banc.getState, banc.setState, attaquant, cible, { ...arme, type }, res, { suite: { passe: PASSE } });
   draineEtapes(banc.getState, 30, poseSurDeNonTombe(5));
   for (const c of banc.getState().battle!.combatants) expect(c.critEntriesSuffered).toHaveLength(1);
 });
@@ -213,11 +214,11 @@ it.each(['corps', 'jambeG'] as const)('le dépassement au corps puis le double �
   const { crit } = resolveCritSeverity(cible, lieu, 0, undefined, 50, { get });
   const premier = resolveCritSeverity(cible, 'corps', 2, undefined, 50, { get }).crit;
   const prevus = faitsPrevusDuCritique(get(), {
-    mode: 'melee', weapon: arme, res, attackerId: attaquant.id, targetId: cible.id, crit,
+    mode: 'melee', suite: { passe: PASSE }, weapon: arme, res, attackerId: attaquant.id, targetId: cible.id, crit,
     decides: [{ crit: premier }], reveal: previewCritEntry(cible, crit, 'coup-critique'), resumeAfter: true,
   });
   expect(prevus.filter((f) => f.genre === 'etat')).toMatchObject(lieu === 'corps' ? [] : [{ id: 'hemorragique', valeur: 1 }]);
-  applyAttackResult(get, banc.setState, attaquant, cible, arme, res);
+  applyAttackResult(get, banc.setState, attaquant, cible, arme, res, { suite: { passe: PASSE } });
   draineEtapes(get, 30, poseSurDeNonTombe(50));
   const victime = get().battle!.combatants.find((c) => c.id === cible.id)!;
   expect(victime.wounds.current).toBe(0);

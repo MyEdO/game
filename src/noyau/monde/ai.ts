@@ -168,6 +168,7 @@ export type EnemyAction =
   | { kind: 'empoignade'; targetId: string; resolution: 'briser' | 'test' } // Empoigné à son tour (LDB 14 l.161) : son Action EST le Test opposé de Force, OU « Briser » (Avantage supérieur) pour regagner sa liberté d'action puis re-décider
   | { kind: 'servirLePoste'; hullId: string; posteUid: string } // « Servir cette pièce » (MDG 12) : devenir chef d'un poste de siège NON servi adjacent (l'arme de siège est octroyée) — Action gratuite, LDB 13 l.106
   | { kind: 'manoeuvreSurSoi'; maneuverId: string } // capacité SUR SOI (`ciblage: 'soi'`), jouée par le verbe `manoeuvrerSurSoi`
+  | { kind: 'defensive' } // l'Action « Sur la défensive » (`prendreLaDefensive`), au contact d'une cible interdite. LDB 13 l.118
   | { kind: 'sortieDuCombat' } // le fuyard acculé à une issue du plateau quitte la rencontre (`quitterLeCombat`)
   | { kind: 'fin' }; // rien à faire, passe la main
 
@@ -197,6 +198,9 @@ export interface EnemyTurnInput {
   /** La cible dont le dieu de l'acteur le détourne, une autre lui restant : ni attaque, ni sort, ni approche. Posé par
    *  l'appelant ; ABSENT = aucune. LDB 40 l.25-31 */
   cibleInterdite?: (cibleId: string) => boolean;
+  /** L'acteur, au contact d'une cible interdite, peut-il se mettre sur la défensive ? Posé par l'appelant ; ABSENT = non.
+   *  LDB 13 l.118 */
+  defensiveOuverte?: boolean;
   /** L'attaque de l'arme `w` sur `cible` que la porte d'attaque du joueur refuse (`firedAttackBlock` : munition, portée
    *  minimale, arc, effectif, arme qui entrave, attaque interdite). Posé par l'appelant ; ABSENT = aucun refus. */
   attaqueRefusee?: (w: Weapon, cible: Combatant) => boolean;
@@ -1416,5 +1420,6 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   // passe la main.
   if (hasCondition(enemy, 'empetre', cat) && !priereImposee && !input.sansAction) return { action: { kind: 'liberation', state: 'empetre' }, utilite: 0 };
   if (input.rachatOuvert !== undefined && !priereImposee && !input.sansAction) return { action: { kind: 'liberation', state: input.rachatOuvert }, utilite: 0 };
+  if (input.defensiveOuverte && !frenzied && !priereImposee && !input.sansAction) return { action: { kind: 'defensive' }, utilite: 0 };
   return { action: { kind: 'fin' }, utilite: 0 };
 }

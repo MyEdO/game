@@ -18,6 +18,7 @@ import { campOf } from '../engine/relations';
 import { nomDe } from '../engine/nom';
 import type { TriggeredEffect } from '../engine/flowCore';
 import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 const EXPLOSION = 'explosion-de-test';
 const TIR_DE_ZONE = 'tir-de-zone-de-test';
@@ -68,7 +69,7 @@ function mountBattle(combatants: Combatant[], metresPerTile = 2) {
 }
 
 const mkHit = (attacker: Combatant, primaryTarget: Combatant, weapon: Weapon, damage: number, distanceTiles: number): AreaHit =>
-  ({ attacker, primaryTarget, weapon, damage, jet: { roll: 31, critical: false }, location: 'corps', distanceTiles });
+  ({ passe: PASSE, attacker, primaryTarget, weapon, damage, jet: { roll: 31, critical: false }, location: 'corps', distanceTiles });
 
 describe('le catalogue de la partie sur un banc 4e (LDB 62 l.254 ; CRB 038 l.96-98)', () => {
   it.each([false, true])('à zéro exact le figurant secondaire subit la Mort Subite du CRB, décès choisi %s', (deces) => {
@@ -306,7 +307,7 @@ describe('l’aire d’un tir qui abat sa cible (LDB 62 l.254 ; AA 08 l.93)', ()
     ['Explosion, la cible à 0 Blessure', EXPLOSION, {}], ['Tir de zone, la cible à 0 Blessure', TIR_DE_ZONE, {}], ['Explosion, la cible tuée d’office (CRB 036 l.185)', EXPLOSION, { autoKill: true }],
   ] as const)('%s : le voisin est frappé, au-delà du rayon personne', (_nom, id, o) => {
     const { get, set, atk, cible, voisin, loin } = devantLaCible();
-    applyAttackResult(get, set, atk, cible, rangedWeapon([{ id, value: 3 }]), touche(o));
+    applyAttackResult(get, set, atk, cible, rangedWeapon([{ id, value: 3 }]), touche(o), { suite: { passe: PASSE } });
     draineEtapes(get, 20);
     expect([isOutOfAction(cible, get().catalogue), voisin.wounds.current, loin.wounds.current]).toEqual([true, 11, 20]);
   });
@@ -315,11 +316,11 @@ describe('l’aire d’un tir qui abat sa cible (LDB 62 l.254 ; AA 08 l.93)', ()
     const { get, set, atk, cible, voisin } = devantLaCible();
     const jet = { piece: true, label: 'Tir de batterie', base: 0, modifier: 0, target: 0, roll: 31, sl: 1, success: true } as never;
     const tir = { tireurId: atk.id, weapon: rangedWeapon([{ id: EXPLOSION, value: 3 }], 60, 8), jet };
-    jouerLesTirsDeBordee(get, set, { targetId: cible.id, actedAvant: false, tirs: [tir] });
+    jouerLesTirsDeBordee(get, set, { passe: PASSE, targetId: cible.id, actedAvant: false, tirs: [tir] });
     draineEtapes(get, 20);
     const apresUne = 20 - voisin.wounds.current;
     expect([isOutOfAction(cible, get().catalogue), apresUne > 0]).toEqual([true, true]);
-    jouerLesTirsDeBordee(get, set, { targetId: cible.id, actedAvant: false, tirs: [tir] });
+    jouerLesTirsDeBordee(get, set, { passe: PASSE, targetId: cible.id, actedAvant: false, tirs: [tir] });
     expect(20 - voisin.wounds.current).toBe(2 * apresUne);
   });
 });

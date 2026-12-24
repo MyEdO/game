@@ -60,8 +60,9 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { attaqueDeCle } from '../engine/creatureAttacks';
 import type { BuiltCascadeStep } from './stepBrand';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
+import type { LaissezPasser } from '../engine/actesReconnus';
 import type { GesteRetenu } from './pendings';
-import { agressionDe, faitsDuSort, retenuParLInfraction } from './infraction';
+import { agressionDe, faitsDuSort, franchirLaPorte } from './infraction';
 import { chargeArmee, intentionLocale } from './localIntent';
 import { t, type MsgKey } from '../i18n';
 import type { RaisonDuRefus } from '../engine/journal';
@@ -603,7 +604,7 @@ function dualAffordance(get: Get, _active: Combatant, target: Combatant): HoverT
 
 /** L'étape du Test de CC ou de CT, non opposé, de l'attaquant `attacker` qui active la manœuvre de créature `option` sur
  *  `cible`, `avantage` dépensé. LDB 85 l.290, l.318, l.445 */
-function etapeDeManoeuvre(get: Get, attacker: Combatant, option: AttackOption, cible: Combatant, avantage: number): BuiltCascadeStep | undefined {
+function etapeDeManoeuvre(get: Get, attacker: Combatant, option: AttackOption, cible: Combatant, avantage: number, passe: LaissezPasser): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
   const a = garanti(attaqueDeCle(attacker.traits ?? [], option.id, cat), attacker.id, 'manœuvre armée');
   const kind = (a.stat ?? 'capacite-de-tir') === 'capacite-de-combat' ? 'melee' : 'distance';
@@ -612,7 +613,7 @@ function etapeDeManoeuvre(get: Get, attacker: Combatant, option: AttackOption, c
     id: idDansLaSequence(get, 'manoeuvre'), kind: 'manoeuvre', label: dataLabel(a.def.label), actor: attacker,
     ligne: { combat: { kind } }, teste: attackTestOf(attacker, undefined, kind, { cat }), difficulty: maneuverAttackerDifficulty(a.kind),
     stake: derivedStake(source, cat),
-    meta: { source, attaque: option.id, cible: cible.id, avantage },
+    meta: { source, attaque: option.id, cible: cible.id, avantage, passe },
     annulable: {},
   }, cat);
 }
@@ -646,18 +647,18 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
     bus.emit(EVT.SCENE_DIRTY);
     return;
   }
-  // L'intention voyage avec le clic rejoué (`retenuParLInfraction`), et la cible du couple monté y reste choisie.
-  const infractionRetenue = (victimes: readonly Combatant[] = [target]): boolean => retenuParLInfraction(get, set, active, victimes.map(agressionDe),
+  // L'intention voyage avec le clic rejoué (`franchirLaPorte`), et la cible du couple monté y reste choisie.
+  const franchir = (victimes: readonly Combatant[]): LaissezPasser | null => franchirLaPorte(get, set, active, victimes.map(agressionDe),
     { verbe: 'cliquerLeCombattant', args: [id, { confirm: true, ...(opts?.skipMountChoice ? { skipMountChoice: true } : {}), ...(opts?.intentionId ? { intentionId: opts.intentionId } : {}) }] });
-  if ((option.targeting === 'aucontact' || option.targeting === 'grapple') && infractionRetenue()) return;
   // « Au Contact » (LDB 62 l.176) : action de Test opposé (pas une frappe) → flux dédié, jamais l'approche-puis-frappe.
   if (option.targeting === 'aucontact') return get().ouvrirLAuContact(target.id);
   // Empoignade (LDB 14 l.161) : action de Test opposé de Force entre deux Empoignés → flux dédié.
   if (option.targeting === 'grapple') return get().ouvrirLEmpoignade(target.id, option.kind);
   if (option.targeting === 'zone') {
-    if (option.def && infractionRetenue(ciblesDeManoeuvre(scene, battle, active, option.def, target, cat).affected)) return;
+    const passe = franchir(option.def ? ciblesDeManoeuvre(scene, battle, active, option.def, target, cat).affected : []);
+    if (!passe) return;
     set({ battle: { ...battle, action: null, selectedAttack: undefined } });
-    const etape = etapeDeManoeuvre(get, active, option, target, option.modeDAvantage === 'variable' ? spendableAdvantage(battle, active) : option.cost.advantage);
+    const etape = etapeDeManoeuvre(get, active, option, target, option.modeDAvantage === 'variable' ? spendableAdvantage(battle, active) : option.cost.advantage, passe);
     if (etape) ouvrirLEtape(get, set, etape, t('fenetre.manoeuvre'));
     return;
   }
@@ -686,7 +687,7 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
   const atteints = plan.kind === 'attaque'
     ? atteintsDeLAttaque(get, withArmedStance(get, { attackerId: active.id, targetId: target.id, location: null, result: null, freeKind: option.freeKind, weaponUid: option.weaponUid }))
     : [target];
-  if (infractionRetenue(atteints)) return;
+  if (!franchir(atteints)) return;
   // Peur (LDB 21 l.27) : charger / rejoindre une source de Peur = s'en RAPPROCHER (`retenuParLaPeur`).
   if ((plan.kind === 'charge' || plan.kind === 'deplacementEtAttaque') && retenuParLaPeur(get, set, active, plan.dest, { kind: 'entity', id, intentionId: opts?.intentionId })) return;
   if (battle.preview) set({ battle: { ...get().battle!, preview: null } });
@@ -784,7 +785,7 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
 
 /** Le sort `spell` que `active` lancerait sur `cibles` attend-il la porte d'infraction ? LDB 40 l.25-31 */
 const incantationRetenue = (get: Get, set: Set, active: Combatant, spell: EntreeDuDataset<'spells'>, cibles: readonly Combatant[], geste: GesteRetenu): boolean =>
-  retenuParLInfraction(get, set, active, faitsDuSort(active, cibles, spell, get().catalogue), geste);
+  !franchirLaPorte(get, set, active, faitsDuSort(active, cibles, spell, get().catalogue), geste);
 
 /** Ceux que `spell`, lancé d'un clic sur `cible`, viserait : elle, ceux du Souffle qu'il délivre, ou les occupants de la zone ancrée au lanceur ; personne
  *  encore pour la zone d'un point, que sa pose juge (`castCommitZone`). LDB 47 l.28 */

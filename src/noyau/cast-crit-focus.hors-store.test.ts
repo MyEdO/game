@@ -21,6 +21,7 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { reluDans } from './combatDeTest.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { drFixe } from '../engine/tests.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 /** Un Sort de NI 8 du Domaine A, et une Prière. */
 const GRAND = { ...SORT_A, id: 'grand-sort-de-critique', label: 'Grand sort de critique', cn: 8 };
@@ -64,7 +65,7 @@ describe('Incantation CRITIQUE (LDB 46 l.26-32)', () => {
   it('double réussi sur un SORT → Imparfaite Mineure automatique (le prix de la puissance)', () => {
     const w = wiz();
     banc.setState({ party: [w] as Combatant[] });
-    applyCast(banc.getState, banc.setState, w, [w], sortDe(SORT_COMMUN.id), critRes(true, 4), false);
+    applyCast(banc.getState, banc.setState, PASSE, w, [w], sortDe(SORT_COMMUN.id), critRes(true, 4), false);
     // Le contrecoup est une ÉTAPE : il se dit quand elle se joue, sur elle autant qu'au journal.
     expect(draineEtLit(banc.getState, texteRedige).join('\n')).toMatch(/Incantation Imparfaite/);
   });
@@ -72,7 +73,7 @@ describe('Incantation CRITIQUE (LDB 46 l.26-32)', () => {
   it('« Puissance totale » repêche un Critique dont le DR < NI (sort lancé quand même)', () => {
     const w = wiz();
     banc.setState({ party: [w] as Combatant[] });
-    applyCast(banc.getState, banc.setState, w, [w], sortDe(SORT_COMMUN.id), critRes(false, 0), false, 'puissance');
+    applyCast(banc.getState, banc.setState, PASSE, w, [w], sortDe(SORT_COMMUN.id), critRes(false, 0), false, 'puissance');
     const incantations = banc.getState().journal.filter((e) => e.sorte === 'incantation');
     expect(incantations.map((e) => texteRedige(e)), 'la ligne du Sort dit la Puissance totale').toEqual([expect.stringMatching(/Puissance totale — Critique/)]);
   });
@@ -80,7 +81,7 @@ describe('Incantation CRITIQUE (LDB 46 l.26-32)', () => {
   it('une PRIÈRE critique ne déclenche pas la mécanique (règle du ch.46, Tests de Langue)', () => {
     const priest = combattantDeTest({ id: 'p', label: 'P', kind: 'heros', skills: [{ id: 'priere', characteristic: 'sociabilite', advances: 10 } as never] });
     banc.setState({ party: [priest] as Combatant[] });
-    applyCast(banc.getState, banc.setState, priest, [priest], sortDe(PRIERE.id), critRes(true, 2), false);
+    applyCast(banc.getState, banc.setState, PASSE, priest, [priest], sortDe(PRIERE.id), critRes(true, 2), false);
     expect(draineEtLit(banc.getState, texteRedige).join('\n')).not.toMatch(/Incantation Imparfaite/);
   });
 
@@ -301,9 +302,9 @@ describe('Convergence de Domaine (+1 Avantage, LDB 46 l.125)', () => {
     } as never;
     banc.setState({ battle, party: [] });
     const ok: CastResult = { cast: true, roll: 21, target: 60, sl: drFixe(2), isCritical: false, isFumble: false };
-    applyCast(banc.getState, banc.setState, w, [target], sortDe(SORT_A.id), ok, false);
+    applyCast(banc.getState, banc.setState, PASSE, w, [target], sortDe(SORT_A.id), ok, false);
     expect(w.advantage).toBe(0); // premier sort : pas de convergence
-    applyCast(banc.getState, banc.setState, w2, [target], sortDe(SORT_A.id), ok, false);
+    applyCast(banc.getState, banc.setState, PASSE, w2, [target], sortDe(SORT_A.id), ok, false);
     expect(w2.advantage).toBe(1); // le Vent converge
   });
 });

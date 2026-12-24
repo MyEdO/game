@@ -4,6 +4,7 @@ import { engage } from '../engine/engagement';
 import type { Combatant } from '../engine/types';
 import { fenetreADessiner } from '../hote/gestes';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { fuirSousLeCoup } from './laissezPasser.testkit';
 import { campGain } from './combat/advantagePool';
 import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
@@ -174,7 +175,7 @@ describe('Embrasser son destin (VDM 09 l.342-354)', () => {
     engage(rate, allie);
     jeu().rompreLEngagement();
     expect(gesteOffert(banc, FUIR)).toMatchObject({ ouvert: true, raison: null });
-    jeu().jetRegler('desengagement', 'fuir', true);
+    fuirSousLeCoup(jeu);
     expect(jeu().pendingDisengage?.phase).toBe('fuir');
   });
 

@@ -30,6 +30,7 @@ import { seedBattleRng, battleRng } from './battleRng';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant, Weapon } from '../engine/types';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -223,7 +224,7 @@ describe('Famille défense, telle qu’avant #1463 : fin à la chute (LDB 21 l.7
     applyOps(live(H.id), psychBranchOps({ kind: declenche!.type, cible: declenche!.cible, sourceId: declenche!.sourceId, indice: 0 }, { success: false }), { auteurId: null, idNeuf: idsDeTest, rng: battleRng() });
     expect(isAfflictionActive(etat(H, 'camaraderie')!)).toBe(true);
 
-    applyAttackResult(banc.getState, banc.setState, live(menace.id), live(A.id), hache, coupMortel(live(A.id).wounds.current + 30));
+    applyAttackResult(banc.getState, banc.setState, live(menace.id), live(A.id), hache, coupMortel(live(A.id).wounds.current + 30), { suite: { passe: PASSE } });
     if (banc.getState().pendingCascade) { banc.getState().jetLancer('cascade'); banc.getState().fenetreFermer('cascade'); }
     expect(isOutOfAction(live(A.id))).toBe(true);
     expect([B, C].map((o) => isOutOfAction(live(o.id)))).toEqual([false, false]);
@@ -233,7 +234,7 @@ describe('Famille défense, telle qu’avant #1463 : fin à la chute (LDB 21 l.7
   it('Amour : le seul aimé tombe sous un coup, l’Amour se désactive sur-le-champ (LDB 21 l.75)', () => {
     const { H, E: aime, F: menace } = setup();
     H.psychState = [{ type: 'amour', cible: ciblePsy.individu(aime.id), sourceId: aime.id, active: true }];
-    applyAttackResult(banc.getState, banc.setState, live(menace.id), live(aime.id), hache, coupMortel(live(aime.id).wounds.current + 30));
+    applyAttackResult(banc.getState, banc.setState, live(menace.id), live(aime.id), hache, coupMortel(live(aime.id).wounds.current + 30), { suite: { passe: PASSE } });
     if (banc.getState().pendingCascade) { banc.getState().jetLancer('cascade'); banc.getState().fenetreFermer('cascade'); }
     expect(isOutOfAction(live(aime.id))).toBe(true);
     expect(etat(H, 'amour'), 'désactivée, pas levée').toMatchObject({ type: 'amour', active: false });

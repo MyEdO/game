@@ -25,6 +25,7 @@ import { initialNet } from './etat';
 import { testScene } from '../scenes/test-fixture';
 import { drFixe } from '../engine/tests.testkit';
 import { PROJECTILE_DE_ZONE, poserLesSorts } from './sortDeTest.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 poserLesSorts(PROJECTILE_DE_ZONE);
 
@@ -101,7 +102,7 @@ describe('Placement de zone — z-blindness (#798)', () => {
     const battle = { combatants: [c], order: [c.id], baseOrder: [c.id], turn: 0, round: 1, acted: false, log: [], over: null, zones: [] } as never;
     banc.setState({ battle, scene: undefined, party: [] });
     const ok = okCast();
-    applyCast(banc.getState, banc.setState, c, [c], findSpellById('sang-de-la-terre')!, ok, false);
+    applyCast(banc.getState, banc.setState, PASSE, c, [c], findSpellById('sang-de-la-terre')!, ok, false);
     const zone = (banc.getState().battle!.zones ?? []).find((z) => z.label === findSpellById('sang-de-la-terre')!.label)!;
     expect(zone).toBeTruthy();
     expect(zone.tiles.length).toBeGreaterThan(0);
@@ -118,7 +119,7 @@ describe('Placement de zone — z-blindness (#798)', () => {
     c.pos = { x: 0, y: 0 };
     const battle = { combatants: [c], order: [c.id], baseOrder: [c.id], turn: 0, round: 1, acted: false, log: [], over: null, zones: [] } as never;
     banc.setState({ battle, scene: emptyScene('scene-test', 6, 6), party: [] });
-    applyCast(banc.getState, banc.setState, c, [c], findSpellById('sang-de-la-terre')!, okCast(), false);
+    applyCast(banc.getState, banc.setState, PASSE, c, [c], findSpellById('sang-de-la-terre')!, okCast(), false);
     const zone = (banc.getState().battle!.zones ?? []).find((z) => z.label === findSpellById('sang-de-la-terre')!.label)!;
     expect(zone).toBeTruthy();
     expect(zone.tiles.length).toBeGreaterThan(0);

@@ -27,6 +27,7 @@ import type { BattleState } from '../../noyau/etat';
 import type { Scene } from '../../noyau/monde/scene';
 import { buildScene } from '../../noyau/mapSpec';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { PASSE } from '../laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -94,7 +95,7 @@ function abattre(id: string, cible: string): number {
     const [a, c] = [byId(banc.getState().battle!, id), byId(banc.getState().battle!, cible)];
     const arme = (a.weapons.find((w) => w.type === 'melee') ?? a.weapons[0]) as Weapon;
     const r = garanti(resolveAttack(banc.getState, a, c, arme), id, 'attaque résolue');
-    applyAttackResult(banc.getState, banc.setState, a, c, arme, r.res);
+    applyAttackResult(banc.getState, banc.setState, a, c, arme, r.res, { suite: { passe: PASSE } });
     draineCascade(banc.getState);
   }
   return coups;

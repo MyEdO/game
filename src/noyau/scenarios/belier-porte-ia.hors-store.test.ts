@@ -12,6 +12,7 @@ import { distanceDeContact } from '../monde/footprint';
 import { leaveChef, serveAtPoste, translaterFormation } from '../monde/shipPostes';
 import { decalage } from '../translationDeLaScene';
 import { placeCombatant } from '../monde/spawn';
+import { PASSE } from '../laissezPasser.testkit';
 
 const CAT = catalogueDuBanc();
 
@@ -151,7 +152,7 @@ describe('Bélier — porte (#4226)', () => {
     const { banc, chef, poste, porte, equipage, battle } = ouvrirLeSiege(true);
     const renfort = equipage()[1];
     leaveChef(renfort, poste, battle.combatants);
-    serveAtPoste(renfort, poste, battle.combatants);
+    serveAtPoste(PASSE, renfort, poste, battle.combatants);
     expect(renfort.mannedPoste?.item.uid).toBe(poste.item.uid);
     expect(poste.crewIds![0]).toBe(chef.id);
 

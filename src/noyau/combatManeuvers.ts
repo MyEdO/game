@@ -91,6 +91,7 @@ import { combatantsWithinRadius, smokeOf } from './monde/combatGeometry';
 import { alliesAuContactParmi } from './combat/surnombre';
 import { cibleDegagee, makeLosMemo, smokeZone } from './monde/lineOfSight';
 import { clampZoneTiles, discTiles, entreeDeZone, type BattleZone } from './monde/zones';
+import type { LaissezPasser } from '../engine/actesReconnus';
 import { applyTriggeredEffects, effetsDesTraits, jouerLAgression, maneuverEffects } from './triggeredEffects';
 import { emitCombatEvent } from './combatEvents';
 import {
@@ -584,7 +585,7 @@ function defenseursSurfacesDeManoeuvre(s: Jeu, def: ManeuverDef, atk: TestResult
  * (`{indiceOf}`) et la marge (`ctx.issue` : slThreshold/valuePerSL). N'appelle pas `checkBattleOver`.
  */
 export function resolveManeuver(
-  get: Get, set: SetFn, attacker: Combatant, def: ManoeuvreComposee, indice: number, atk: TestResult | null, spent: number, chosenTarget?: Combatant,
+  get: Get, set: SetFn, passe: LaissezPasser, attacker: Combatant, def: ManoeuvreComposee, indice: number, atk: TestResult | null, spent: number, chosenTarget?: Combatant,
   projectile?: IncantationDuProjectile,
 ): boolean {
   const { battle, catalogue: cat } = get();
@@ -669,7 +670,7 @@ export function resolveManeuver(
   // Trace orientée du Round (LDB 85 l.383, `agressifEnvers`) — MÊME garde qu'aux deux sites de `applyAttackResult` :
   // jamais contre un objet INANIMÉ (il n'a ni psychologie ni Engagement).
   for (const t of affected) if (!isInanimate(t)) markAttacked(attacker, t);
-  for (const t of affected) lines.push(...jouerLAgression(get, set, attacker, t));
+  for (const t of affected) lines.push(...jouerLAgression(get, set, passe, attacker, t));
   // LDB 46 l.24 ; LDB 85 l.302. Une cible du lancement a sa ligne à l'Incantation (`applyCast`).
   const atteintes = projectile ? affected.filter((tgt) => {
     const sous = sousLeNiContre(projectile, tgt, cat);

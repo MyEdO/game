@@ -18,6 +18,7 @@ import { heroFaceAUnEnnemi } from '../combatDeTest.testkit';
 import { imposerLesD100 } from '../battleRng.testkit';
 import { doAttack } from '../combatFlow';
 import { armeDeTest } from '../../engine/objetsDeTest.testkit';
+import { PASSE } from '../laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -190,7 +191,7 @@ describe('Assommante à la Tête d’un héros : le coup attend le Test de l’A
     H.wounds = blessuresDeBase(200, 200, H);
     banc.setState({ battle: { ...g().battle! } });
     imposerLesD100(20, 23, 20, 23, 20, 23, 20, 23);
-    doAttack(g, banc.setState, E, H);
+    doAttack(g, banc.setState, PASSE, E, H);
     g().jetLancer('defense');
     g().jetImposerLeResultat('defense', 97);
     expect(g().pendingDefense!.result).toMatchObject({ hit: true, location: 'tete' });

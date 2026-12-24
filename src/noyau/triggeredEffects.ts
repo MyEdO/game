@@ -82,7 +82,16 @@ import { isOutOfAction, combatTestPenalty, pionsRetirables, effetsAPenitence } f
 import { passiveMods } from '../engine/trauma';
 import { valeurAuxDes, valeurSansTirage } from '../engine/formule';
 import { estPeriodeDHorloge } from '../engine/clock';
-import { accomplirEnConscience, acteDejaPaye, acteVise, cleDuConsentement, estUnGesteFerme, periodeEcoulee, type FaitAccompli } from '../engine/actesReconnus';
+import {
+  accomplirEnConscience,
+  acteDejaPaye,
+  acteVise,
+  cleDuConsentement,
+  estUnGesteFerme,
+  periodeEcoulee,
+  type FaitAccompli,
+  type LaissezPasser,
+} from '../engine/actesReconnus';
 import { actesDeFoiDe, aUneFauteARacheter, commandementsDe, penitencesDe, culteDe, TEST_DE_PRIERE } from '../engine/magic';
 import { modeleDe } from '../engine/modeleDeProgression';
 import { lieuDuGroupe } from './worldMap';
@@ -318,7 +327,7 @@ export function prendreLActe(get: Get, c: Combatant, acte: ActeReconnu): boolean
 }
 
 /** L'acte `acte` de `c` paie-t-il : il n'a pas payé de la période, et le fait accompli est celui qu'il vise ; un acte à
- *  consentir, celui auquel `c` a consenti, sa victime jugée à la porte (`retenuParLInfraction`), car le coup la change.
+ *  consentir, celui auquel `c` a consenti, sa victime jugée à la porte (`franchirLaPorte`), car le coup la change.
  *  LDB 17 l.81-83 ; LDB 40 l.25-31 */
 function acteAPayer(s: Jeu, c: Combatant, acte: ActeReconnu, fait: FaitAccompli, cat: Catalogue): boolean {
   if (dejaPaye(s, c, acte, cat)) return false;
@@ -1028,14 +1037,14 @@ export function accomplirLActe(get: Get, set: SetFn, heroId: string, emettre: (h
   if (lignes.length) get().ecrireAuJournal(lignes);
 }
 
-/** ÉMETTEUR UNIQUE d'un acte par lequel `c` s'en prend à `victime`, à sa résolution. LDB 40 l.25-31 */
-export const jouerLAgression = (get: Get, set: SetFn, c: Combatant, victime: Combatant): EntreeDuJournal[] => {
+/** ÉMETTEUR UNIQUE d'un acte admis (`passe`) par lequel `c` s'en prend à `victime`, à sa résolution. LDB 40 l.25-31 */
+export const jouerLAgression = (get: Get, set: SetFn, _passe: LaissezPasser, c: Combatant, victime: Combatant): EntreeDuJournal[] => {
   accomplirEnConscience(c, victime);
   return fireTriggers(get, c, 'onAgression', { victim: victime, rng: battleRng(), set });
 };
 
-/** ÉMETTEUR UNIQUE des objets `objets` que `c` vient de porter ou de prendre en main. LDB 40 l.25-31 */
-export const jouerLePort = (get: Get, set: SetFn, c: Combatant, objets: readonly ItemInstance[]): EntreeDuJournal[] => {
+/** ÉMETTEUR UNIQUE des objets `objets` que `c`, admis (`passe`), vient de porter ou de prendre en main. LDB 40 l.25-31 */
+export const jouerLePort = (get: Get, set: SetFn, _passe: LaissezPasser, c: Combatant, objets: readonly ItemInstance[]): EntreeDuJournal[] => {
   accomplirEnConscience(c, undefined);
   return fireTriggers(get, c, 'onPort', { objets, rng: battleRng(), set });
 };

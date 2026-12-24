@@ -19,6 +19,7 @@ import { profilDeTest } from '../engine/combattantDeTest.testkit';
 import type { AttackResult } from '../engine/combat';
 import type { Condition } from '../engine/flowCore';
 import type { Combatant, Weapon } from '../engine/types';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -59,7 +60,7 @@ const TOUCHE: AttackResult = {
   critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
 };
 const enCombat = (c: Combatant) => banc.getState().battle!.combatants.find((x) => x.id === c.id)!;
-const frappe = (E: Combatant, H: Combatant, weapon: Weapon, res: AttackResult = TOUCHE) => applyAttackResult(banc.getState, banc.setState, E, H, weapon, res);
+const frappe = (E: Combatant, H: Combatant, weapon: Weapon, res: AttackResult = TOUCHE) => applyAttackResult(banc.getState, banc.setState, E, H, weapon, res, { suite: { passe: PASSE } });
 
 const epee = (over: Partial<Weapon> = {}): Weapon => ({ label: 'Lame de fixture', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], ...over } as Weapon);
 
@@ -148,7 +149,7 @@ describe('#6026 — une cible secondaire d’une aire est touchée', () => {
   it('l’Explosion qui touche le porteur déclenche son effet, sur l’attaquant', () => {
     const { H, E } = combatAvecPorteur();
     const arme = epee({ label: 'Grenade de fixture', type: 'distance', qualities: [{ id: 'a-explosion', value: 4 }] } as Partial<Weapon>);
-    resolveWeaponArea(banc.getState, banc.setState, { attacker: E, weapon: arme, damage: 1, jet: { roll: 31, critical: false }, location: 'corps', distanceTiles: 3, center: H.pos }, areaTargets(null, [E, H], 2), makeRNG(1));
+    resolveWeaponArea(banc.getState, banc.setState, { passe: PASSE, attacker: E, weapon: arme, damage: 1, jet: { roll: 31, critical: false }, location: 'corps', distanceTiles: 3, center: H.pos }, areaTargets(null, [E, H], 2), makeRNG(1));
     expect(hasCondition(enCombat(E), COND.empetre)).toBe(true);
   });
 });

@@ -23,6 +23,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
 import type { SizeCategory } from '../engine/size';
 import type { CascadeStep } from './pendings';
+import { PASSE } from './laissezPasser.testkit';
 
 const PIEGE = 'piege-lame-du-duel';
 const INCASSABLE = 'incassable-du-duel';
@@ -70,7 +71,7 @@ describe('Piège-lame au cœur 5e (CRB 086 l.270-272)', () => {
       attackerDetail: jet(false, 87, -1), defenderDetail: jet(true, 22, DR_DE_PARADE),
       parryWeapon: vif(D).weapons.find((w) => w.uid !== 'lame-a' && w.qualities?.some((q) => q.id === PIEGE))!,
     };
-    applyAttackResult(banc.getState, banc.setState, vif(A), vif(D), arme, res);
+    applyAttackResult(banc.getState, banc.setState, vif(A), vif(D), arme, res, { suite: { passe: PASSE } });
   }
   const etapeDuPiege = (): CascadeStep | undefined => banc.getState().pendingCascade?.participants.find((s) => s.kind === 'piegeALame');
   const optionsDuPiege = () => etapeDuPiege()?.options?.map((o) => o.key);

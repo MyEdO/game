@@ -23,12 +23,13 @@ import { inBattleId } from './monde/combatants';
 import { mouvementDeCourse, mouvementPar } from './coureurs';
 import { adversaireDeCourse } from './pursuit.testkit';
 import { distanceDeCombat } from './monde/footprint';
-import type { CascadeStep } from './pendings';
-import { offrirDeRenoncerAuCoup } from './poursuiteDuCombat';
+import type { CascadeStep, IssueDuCoupDeFuite } from './pendings';
+import { trancherLeCoupDeLaFuite } from './poursuiteDuCombat';
 import { courseEnPointsOf } from './poursuiteComplexe';
 import { courseDObstaclesOf } from './poursuiteParObstacles';
 import { pursuitOf } from './pursuitFlow';
 import { spawnEnemy } from './monde/spawn';
+import { PASSE } from './laissezPasser.testkit';
 
 const combattant = (banc: Banc, id: string): Combatant => inBattleId(banc.getState().battle, id)!;
 const ennemis = (banc: Banc): Combatant[] => banc.getState().battle!.combatants.filter((c) => c.kind === 'ennemi');
@@ -168,7 +169,7 @@ describe('partir debout n’est ni une perte ni une défaite (MyEdO/game#511)', 
 });
 
 describe('la Fuite du dernier adversaire laisse choisir le coup ou la course (AA 10 l.434)', () => {
-  const fuite = (choix: 'frapper' | 'poursuivre'): Banc => {
+  const fuite = (choix: IssueDuCoupDeFuite): Banc => {
     const banc = rencontre(['h1']);
     const [mutant, ...autres] = ennemis(banc);
     for (const e of autres) e.dead = true;
@@ -177,7 +178,7 @@ describe('la Fuite du dernier adversaire laisse choisir le coup ou la course (AA
     engager(combattant(banc, 'h1'), mutant);
     donnerUnTourNeuf(banc, mutant.id);
     banc.setState({ pendingCascade: null, suspendedCascades: [], pendingRoundStart: false } as never);
-    expect(offrirDeRenoncerAuCoup(banc.getState, banc.setState, mutant, combattant(banc, 'h1'))).toBe(true);
+    expect(trancherLeCoupDeLaFuite(banc.getState, banc.setState, mutant, combattant(banc, 'h1'))).toBe(true);
     draineEtapes(banc.getState, 1, undefined, () => choix);
     return banc;
   };
@@ -189,22 +190,30 @@ describe('la Fuite du dernier adversaire laisse choisir le coup ou la course (AA
   });
 
   it('frapper ouvre le coup dans le dos', () => {
-    expect(fuite('frapper').getState().pendingDisengage).toMatchObject({ phase: 'fuir', coupChoisi: true });
+    expect(fuite('frapper').getState().pendingDisengage).toMatchObject({ phase: 'fuir', coup: PASSE });
   });
 
-  it('une issue que la Marche ne laisse pas quitter à ce Tour ne l’offre pas', () => {
+  it('le laisser filer ne lui prend pas son avance (LDB 15 l.63)', () => {
+    const banc = fuite('laisser');
+    expect(banc.getState().battle!.rupture).toEqual({ voie: 'fuite', sansCoup: false });
+    expect(banc.getState().pendingDisengage).toBeNull();
+  });
+
+  it('une issue que la Marche ne laisse pas quitter à ce Tour n’offre pas la course', () => {
     const banc = rencontre(['h1']);
     const [mutant, ...autres] = ennemis(banc);
     for (const e of autres) e.dead = true;
     combattant(banc, 'h1').pos = { x: 8, y: 8 };
     mutant.pos = { x: 7, y: 8 };
-    expect(offrirDeRenoncerAuCoup(banc.getState, banc.setState, mutant, combattant(banc, 'h1'))).toBe(false);
+    expect(trancherLeCoupDeLaFuite(banc.getState, banc.setState, mutant, combattant(banc, 'h1'))).toBe(true);
+    expect(banc.getState().pendingCascade?.participants.find((e) => e.kind === 'frapperLesFuyards')?.options?.map((o) => o.key)).toEqual(['frapper', 'laisser']);
   });
 
-  it('un compagnon encore debout ne l’offre pas', () => {
+  it('un compagnon encore debout n’offre pas la course', () => {
     const banc = rencontre(['h1']);
     const [mutant] = ennemis(banc);
-    expect(offrirDeRenoncerAuCoup(banc.getState, banc.setState, mutant, combattant(banc, 'h1'))).toBe(false);
+    expect(trancherLeCoupDeLaFuite(banc.getState, banc.setState, mutant, combattant(banc, 'h1'))).toBe(true);
+    expect(banc.getState().pendingCascade?.participants.find((e) => e.kind === 'frapperLesFuyards')?.options?.map((o) => o.key)).toEqual(['frapper', 'laisser']);
   });
 });
 

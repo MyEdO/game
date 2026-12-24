@@ -24,6 +24,7 @@ import { findSpellById } from '../../data';
 import type { Combatant } from '../../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../../engine/combattantDeTest.testkit';
 import { drFixe } from '../../engine/tests.testkit';
+import { PASSE } from '../laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -56,7 +57,7 @@ const cr = (sl: number): CastResult =>
 function lancerLaChaine(caster: Combatant, cible: Combatant, sl = 4): void {
   const spell = findSpellById('attaques-en-chaine')!;
   const res = evaluateMissile(caster, cible, spell, cr(sl));
-  applyCast(banc.getState, banc.setState, caster, [cible], spell, res, true);
+  applyCast(banc.getState, banc.setState, PASSE, caster, [cible], spell, res, true);
 }
 
 /** Cible mourante à 1 PB : toute touche la « réduit à 0 Blessure ». */

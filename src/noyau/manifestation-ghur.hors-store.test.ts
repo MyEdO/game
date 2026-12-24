@@ -23,6 +23,7 @@ import type { CastResult } from '../engine/magic';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { drFixe } from '../engine/tests.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -52,7 +53,7 @@ const spell = (domainId: string) =>
       }],
     },
     family: 'arcane',
-  }) as unknown as Parameters<typeof applyCast>[4];
+  }) as unknown as Parameters<typeof applyCast>[5];
 
 const ok: CastResult = { cast: true, roll: 21, target: 70, sl: drFixe(2), isCritical: false, isFumble: false };
 
@@ -70,7 +71,7 @@ describe('Manifestation de Ghur — immunité aux Sorts du Domaine de la Bête (
     const immune = mob('ghur', { traits: [{ id: 'manifestation-de-ghur' }] });
     const caster = mob('mage', { kind: 'heros' });
     banc.setState({ party: [immune] as Combatant[] });
-    applyCast(banc.getState, banc.setState, caster, [immune], spell('bete'), ok, false);
+    applyCast(banc.getState, banc.setState, PASSE, caster, [immune], spell('bete'), ok, false);
     expect(hasCondition(immune, 'aveugle')).toBe(false);
     expect(effectiveChar(immune, 'capacite-de-combat')).toBe(40); // charMod -10 NON appliqué
     expect(immune.activeEffects ?? []).toHaveLength(0);
@@ -80,7 +81,7 @@ describe('Manifestation de Ghur — immunité aux Sorts du Domaine de la Bête (
     const normal = mob('orc');
     const caster = mob('mage', { kind: 'heros' });
     banc.setState({ party: [normal] as Combatant[] });
-    applyCast(banc.getState, banc.setState, caster, [normal], spell('bete'), ok, false);
+    applyCast(banc.getState, banc.setState, PASSE, caster, [normal], spell('bete'), ok, false);
     expect(hasCondition(normal, 'aveugle')).toBe(true);
     expect(effectiveChar(normal, 'capacite-de-combat')).toBe(30); // 40 - 10
   });
@@ -89,7 +90,7 @@ describe('Manifestation de Ghur — immunité aux Sorts du Domaine de la Bête (
     const immune = mob('ghur', { traits: [{ id: 'manifestation-de-ghur' }] });
     const caster = mob('mage', { kind: 'heros' });
     banc.setState({ party: [immune] as Combatant[] });
-    applyCast(banc.getState, banc.setState, caster, [immune], spell('feu'), ok, false);
+    applyCast(banc.getState, banc.setState, PASSE, caster, [immune], spell('feu'), ok, false);
     expect(hasCondition(immune, 'aveugle')).toBe(true);
     expect(effectiveChar(immune, 'capacite-de-combat')).toBe(30);
   });

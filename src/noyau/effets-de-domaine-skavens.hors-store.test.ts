@@ -10,6 +10,7 @@ import { charDRBonusOf } from '../engine/ops';
 import type { CastResult } from '../engine/magic';
 import type { Combatant } from '../engine/types';
 import { drFixe } from '../engine/tests.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => {
@@ -22,7 +23,7 @@ const jet = (cast: boolean): CastResult => ({ cast, roll: cast ? 21 : 95, target
 function lancer(domaine: string, sortId: string, cast: boolean): Combatant {
   const w = { ...herosDeScenario(idsDeTest, 'sorcier'), groups: ['skaven'], talents: [{ talentId: 'magie-des-arcanes', spec: domaine, times: 1 }] } as Combatant;
   banc.setState({ party: [w] });
-  applyCast(banc.getState, banc.setState, w, [w], findSpellById(sortId)!, jet(cast), false);
+  applyCast(banc.getState, banc.setState, PASSE, w, [w], findSpellById(sortId)!, jet(cast), false);
   return banc.getState().party.find((h) => h.id === w.id)!;
 }
 

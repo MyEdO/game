@@ -20,6 +20,7 @@ import { composer, type Catalogue, type Composition } from '../data/schemas/cata
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { talentMaxById } from '../engine/acquisitionTalents';
 import type { Combatant, LigneDeModificateur, Weapon } from '../engine/types';
+import { PASSE } from './laissezPasser.testkit';
 
 /**
  * L'éclairage de la case (`eclairageDeLaCase`) : la primitive, sur le catalogue de fixture de l'ambiance, puis l'attaque
@@ -257,7 +258,7 @@ describe('la défense dans le noir, de `defenseEnv` au jet, aux deux cœurs', ()
     const orque = mk('o', 5, { weapons: [EPEE] });
     banc.setState({ party: [heros], mode: 'battle', scene: scene('tenebres'), gameTime: MIDI, battle: { combatants: [orque, heros], order: [orque.id, heros.id], turn: 0, round: 1, movementUsed: 0, log: [] } as never });
     seedBattleRng(4);
-    expect(maybeOpenDefense(banc.getState, banc.setState, orque, heros, EPEE), 'la fenêtre s’ouvre').toBe(true);
+    expect(maybeOpenDefense(banc.getState, banc.setState, orque, heros, EPEE, { passe: PASSE }), 'la fenêtre s’ouvre').toBe(true);
     expect(montants(banc.getState().pendingDefense!.defenseEnv.parade)).toEqual([-20]);
     banc.setState({ scene: scene('jour') });
     const noir = (d: RollBreakdown | undefined) => [...(d?.mods ?? []), ...(d?.difficultyParts ?? [])].filter((l) => l.ref?.id === 'cible-dissimulee').map((l) => l.value);
@@ -274,7 +275,7 @@ describe('la défense dans le noir, de `defenseEnv` au jet, aux deux cœurs', ()
     const orque = mk('o', 5, { weapons: [EPEE] });
     banc.setState({ party: [heros], mode: 'battle', scene: scene('tenebres'), gameTime: MIDI, battle: { combatants: [orque, heros], order: [orque.id, heros.id], turn: 0, round: 1, movementUsed: 0, log: [] } as never });
     seedBattleRng(4);
-    maybeOpenDefense(banc.getState, banc.setState, orque, heros, EPEE);
+    maybeOpenDefense(banc.getState, banc.setState, orque, heros, EPEE, { passe: PASSE });
     banc.getState().jetRegler('defense', 'reaction', 'parade');
     const ligne = jetsEnVue(banc.getState()).find((v) => v.flux === 'defense')?.lignes.find((l) => l.genre === 'test' && l.qui === heros.id);
     expect(ligne && 'sources' in ligne ? ligne.sources?.map((l) => l.cause) : null).toEqual(['regles/cible-dissimulee/obscurite']);

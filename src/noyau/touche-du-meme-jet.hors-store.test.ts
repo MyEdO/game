@@ -19,6 +19,7 @@ import { jetPourToucherDe } from '../engine/combat';
 import type { Combatant, HitLocation, Weapon } from '../engine/types';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { testScene } from '../scenes/test-fixture';
+import { PASSE } from './laissezPasser.testkit';
 
 const ARC = { label: 'Arc', type: 'distance', range: 60, damage: { flat: 6, plusBF: false }, qualities: [] } as unknown as Weapon;
 const QUATRE = catalogueDuBanc(SANS_DEROUTE);
@@ -52,7 +53,7 @@ function aire(qualite: 'a-explosion' | 'tir-de-zone', jet: AreaHit['jet'], casqu
   banc.recomposer(cat);
   monter(tireur, cible, nu, coiffee);
   const weapon = { ...ARC, qualities: [{ id: qualite, value: 4 }, ...qualites] } as Weapon;
-  resolveWeaponArea(banc.getState, banc.setState, { attacker: tireur, primaryTarget: cible, weapon, damage: 12, jet, location: 'tete', distanceTiles: 10 }, () => () => [nu, coiffee], battleRng());
+  resolveWeaponArea(banc.getState, banc.setState, { passe: PASSE, attacker: tireur, primaryTarget: cible, weapon, damage: 12, jet, location: 'tete', distanceTiles: 10 }, () => () => [nu, coiffee], battleRng());
   expect(perdues('nu'), 'chemin : la cible nue est prise').toBe(9);
   return comptes('nu', 'coiffee');
 }
@@ -74,7 +75,7 @@ describe('Explosion et Tir de zone : chaque cible se lit au jet du tir', () => {
       const [tireur, cible] = [coiffe('tireur', 5, null, QUATRE), coiffe('cible', 5, 'coiffe-de-mailles', QUATRE)];
       monter(tireur, cible);
       const weapon = { ...ARC, qualities: [{ id: 'tir-de-zone', value: 2 }] } as Weapon;
-      resolveWeaponArea(banc.getState, banc.setState, { attacker: tireur, primaryTarget: cible, weapon, damage: 4, jet: { roll, critical: false }, location: 'tete', distanceTiles: 0 }, () => () => [], battleRng());
+      resolveWeaponArea(banc.getState, banc.setState, { passe: PASSE, attacker: tireur, primaryTarget: cible, weapon, damage: 4, jet: { roll, critical: false }, location: 'tete', distanceTiles: 0 }, () => () => [], battleRng());
       return perdues('cible');
     };
     expect([surcroit(33), surcroit(32)]).toEqual([1, 2]);

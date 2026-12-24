@@ -15,6 +15,7 @@ import { jouerLaFile } from './critiqueDeNavire.testkit';
 import { emptyScene } from './monde/scene';
 import { critiquesDeNavireDe, jetDe } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -66,7 +67,7 @@ const frapper = (cible: Combatant, roll: number, localisation: number, autres: C
   poser([t, cible, temoin(), ...autres]);
   seedBattleRng(SEED);
   const w = trident(t);
-  applyAttackResult(banc.getState, banc.setState, t, cible, w, toucheAuJetPose(t, cible, w, jet(roll), 2, { deFace: false }));
+  applyAttackResult(banc.getState, banc.setState, t, cible, w, toucheAuJetPose(t, cible, w, jet(roll), 2, { deFace: false }), { suite: { passe: PASSE } });
   jouerLaFile(banc.getState, { localisation, critique: 1 });
   return banc.getState().battle!.combatants.find((c) => c.id === cible.id)!;
 };

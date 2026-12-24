@@ -14,6 +14,7 @@ import type { CastResult } from '../engine/magic';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { drFixe } from '../engine/tests.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -98,7 +99,7 @@ describe('Protection de Phâ — incantation pose la Zone (intégration applyCas
     caster.characteristics['force-mentale'] = 40; // BFM 4
     caster.pos = { x: 7, y: 7 };
     const ok: CastResult = { cast: true, roll: 30, target: 70, sl: drFixe(0), isCritical: false, isFumble: false };
-    applyCast(banc.getState, banc.setState, caster, [caster], findSpellById('protection-de-pha')!, ok, false);
+    applyCast(banc.getState, banc.setState, PASSE, caster, [caster], findSpellById('protection-de-pha')!, ok, false);
 
     const z = (banc.getState().battle!.zones ?? []).find((x) => x.label === 'Protection de Phâ')!;
     expect(z).toBeTruthy();
