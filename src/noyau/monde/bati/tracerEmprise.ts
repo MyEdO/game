@@ -333,23 +333,23 @@ function profilDuFaite(c: PointTrace[], a: PointTrace, b: PointTrace) {
 const FORMES_DE_TOIT = ['pignon', 'croupes'] as const;
 type FormeDeToit = typeof FORMES_DE_TOIT[number];
 
-/** Les pans du faîte `a`-`b` sur le contour `c`, ou la raison qui les refuse. */
-function pansDuFaite(c: PointTrace[], a: PointTrace, b: PointTrace, forme: FormeDeToit): Sommet[][] | string {
+/** Les pans du faîte `a`-`b` sur le contour `c`. */
+function pansDuFaite(c: PointTrace[], a: PointTrace, b: PointTrace, forme: FormeDeToit): Sommet[][] {
   const profil = profilDuFaite(c, a, b);
-  if (!profil) return 'Le faîte doit traverser l’intérieur de la maison.';
+  if (!profil) throw new Error('Le faîte doit traverser l’intérieur de la maison.');
   const { hauteur, ecarts, ecart } = profil;
   if (forme === 'pignon') {
     const pans = coupeSelonLEcart(c, ecarts);
     if (pans.some((pan) => pan.filter((p) => Math.abs(ecart(p)) < EPS).length !== 2))
-      return 'Pour ce contour, tracez les pans séparément ou déplacez le faîte.';
+      throw new Error('Pour ce contour, tracez les pans séparément ou déplacez le faîte.');
     return pans.map((pan) => pan.map(hauteur));
   }
   const interieur = (p: PointTrace) => dansLeContour(p, c) && !c.some((q, i) => sur(p, q, suivant(c, i)));
-  if (!interieur(a) || !interieur(b)) return 'Placez les deux extrémités du faîte à l’intérieur des murs.';
+  if (!interieur(a) || !interieur(b)) throw new Error('Placez les deux extrémités du faîte à l’intérieur des murs.');
   const sens = Math.sign(aireOrientee(c));
   if (c.length !== 4 || c.some((p, i) => sens * aireOrientee([p, suivant(c, i), suivant(c, i + 1)]) < EPS)
     || ecarts.some((v) => Math.abs(v) < EPS) || ecarts.some((v, i) => v * suivant(ecarts, i + 1) >= 0))
-    return 'Une croupe demande quatre murs convexes et un axe coupant deux murs opposés.';
+    throw new Error('Une croupe demande quatre murs convexes et un axe coupant deux murs opposés.');
   // Les deux coins de chaque mur traversé rejoignent la même extrémité du faîte.
   const coins = c.map(hauteur);
   const bouts = c.map((_, i) => {
@@ -364,9 +364,7 @@ function pansDuFaite(c: PointTrace[], a: PointTrace, b: PointTrace, forme: Forme
 
 export function tracerToit(e: Emprise, a: PointTrace, b: PointTrace, rep: RepereTrace, forme: FormeDeToit): Emprise {
   verifierContour(e.contour);
-  const pans = pansDuFaite(e.contour, a, b, forme);
-  if (typeof pans === 'string') throw new Error(pans);
-  return tracerPans(e, pans, rep);
+  return tracerPans(e, pansDuFaite(e.contour, a, b, forme), rep);
 }
 
 type AjoutDeFacade = NonNullable<Emprise['ajouts']>[number];
