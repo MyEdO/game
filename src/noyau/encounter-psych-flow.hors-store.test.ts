@@ -460,7 +460,7 @@ describe('encounterPsychFlow — l’étiquette de la scène, source sans PNJ (#
     expect((banc.getState().party[0].psychState ?? []).filter((p) => p.type === 'haine').map((p) => [p.cible, p.active])).toEqual([[ciblePsy.groupe('richesse'), true]]);
   });
 
-  it('Effrayé (Feu) dans une scène qui porte le feu : la bande de Peur (Indice 0) de l’étiquette (LDB 21 l.87 ; EDOC 12 l.241)', () => {
+  it('Effrayé (Feu) dans une scène qui porte le feu : la bande de Peur (Indice 0) de l’étiquette (LDB 21 l.87 ; EDOC 12 l.234)', () => {
     const h = timoreux('H');
     h.psychTraits = parsePsychTraits([{ id: 'effraye', arg: 'feu' }], CAT).psychTraits;
     banc.setState({ party: [h] });

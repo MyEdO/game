@@ -251,7 +251,7 @@ export interface FaitDEquipage extends FaitSurUneCible {
   role?: Designe;
   /** Solde hebdomadaire de l'équipage après le fait, sous de cuivre (embauche, congé). */
   solde?: number;
-  /** Minute de `gameTime` où des recueillis sans solde rejoignent l'équipage payé ; absente, le prochain port. MDG 15 l.204 */
+  /** Minute de `gameTime` où des recueillis sans solde rejoignent l'équipage payé ; absente, le prochain port. MDG 15 l.161 */
   jusqua?: number;
 }
 
@@ -312,7 +312,7 @@ export interface FaitDePx extends FaitSurUneCible {
 type Resolue<O> = { [K in keyof O]: number extends O[K] ? (Exclude<O[K], number | string | undefined> extends never ? O[K] : number) : O[K] };
 /** Les champs qu'une pose consomme : sa durée et ses échelles de DR. */
 type ChampsConsommes<O> = Extract<keyof O, `duration${string}` | 'perSL' | `${string}PerSL`>;
-/** Le constructeur d'escale garde la formule de sa durée, tirée à chaque travail (MDG 15 l.255). */
+/** Le constructeur d'escale garde la formule de sa durée, tirée à chaque travail (MDG 15 l.254). */
 type Appliquee<O> = O extends { op: 'constructeurDEscale' } ? O : Resolue<Omit<O, ChampsConsommes<O>>> & { [K in ChampsConsommes<O>]?: never };
 
 /** Une op telle qu'`applyOps` l'a APPLIQUÉE : formules résolues en nombres, durée consommée (portée par le fait),
@@ -330,7 +330,7 @@ export type FaitDEffet = FaitSurUneCible & {
   duree?: DureeDuFait;
   /** L'arme que l'op vise : celle qu'elle enchante, ou celle qu'elle invoque. */
   arme?: ObjetTenu;
-  /** Le lieu que l'op vise : le port d'une commission. MDG 15 l.261 */
+  /** Le lieu que l'op vise : le port d'une commission. MDG 15 l.260 */
   lieu?: Designe;
   /** L'individu envers qui le Trait psychologique accordé est tenu (`enversDeLaCible`). ADE II 09 l.9, l.15 ; VDM 10 l.327 */
   envers?: Designe;

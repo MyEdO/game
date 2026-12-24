@@ -1571,11 +1571,11 @@ export type RaisonSansObjet =
   | { op: 'jauge'; jauge: string; cause: 'nonTenue' }
   /** La route n'a aucune rencontre d'embuscade. */
   | { op: 'embuscadeDeRoute' }
-  /** Le navire n'est à quai dans aucun port, ou la carte n'en montre aucun autre. MDG 15 l.253-263 */
+  /** Le navire n'est à quai dans aucun port, ou la carte n'en montre aucun autre. MDG 15 l.252-262 */
   | { op: 'marcheDuPort'; cause: 'horsPort' | 'sansAutrePort' }
-  /** Le péril `peril` évité par le modificateur du navire `evitePar` (sans id, `engine/seaVoyage.ts`). MDG 15 l.229 */
+  /** Le péril `peril` évité par le modificateur du navire `evitePar` (sans id, `engine/seaVoyage.ts`). MDG 15 l.172 */
   | { op: 'perilDeMer'; peril: string; evitePar: PlayerText }
-  /** Le navire hostile ne juge pas le navire de campagne vulnérable, et passe son chemin. MDG 15 l.150-151, l.171-173 */
+  /** Le navire hostile ne juge pas le navire de campagne vulnérable, et passe son chemin. MDG 15 l.142, l.148 */
   | { op: 'navireHostile' }
   /** Le Talent `talent` dispense du Test. CRB 021 l.530, l.562 */
   | { motif: 'dispenseDuTest'; talent: string }

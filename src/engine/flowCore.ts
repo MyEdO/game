@@ -152,16 +152,16 @@ export interface EffectOp {
   /** Entité SOURCE des ActiveEffect posés (le consommable, l'origine d'une op `delayed`), bakée avec `label` (même raison). */
   source?: EffectSource;
   /** DURÉE en jours des effets durables, TIRÉE une fois à l'application de la feuille puis bakée en
-   *  `untilTime` (exclusive de lui) par l'exécuteur qui la résout (handler de scène `ops`). MDG 15 l.211-212, l.233-234 */
+   *  `untilTime` (exclusive de lui) par l'exécuteur qui la résout (handler de scène `ops`). MDG 15 l.164, l.174 */
   pendantJours?: Formula;
 }
 
 /** Cible d'une feuille de SCÈNE : le ou les marins ÉPINGLÉS au rôle d'équipage `role` (`Combatant.shipRole`),
- *  forme de `crewTargetSchema`. MDG 15 l.233 */
+ *  forme de `crewTargetSchema`. MDG 15 l.174 */
 export interface CibleDeRole { role: { id: Id<'crewRole'> } }
 
 /** Cible d'une feuille de SCÈNE : les héros qui choisissent d'en être, chacun à son siège, sous `volontaires`
- *  (la question posée). MDG 15 l.196 */
+ *  (la question posée). MDG 15 l.155 */
 export interface CibleDeVolontaires { volontaires: string }
 
 /** OpsCtx d'une FEUILLE EffectOp : le contexte de l'appelant SURCHARGÉ par les champs bakés de la feuille

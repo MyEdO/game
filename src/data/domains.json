@@ -52,7 +52,20 @@
           "book": "vents-de-la-magie",
           "page": 127
         },
-        "desc": "Les sorciers Flamboyants gagnent +1 DR aux Tests de Focalisation (*Aqshy*) lorsqu'ils sont suffisamment proches de feux comme des feux de joie ou des bâtiments en flammes. S'ils sont à proximité d'un volcan actif ou d'une ville en proie aux flammes, ce bonus passe à +2 DR."
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "10",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "quand-souffle-le-sirocco",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "8f12bfbf2a1d41e2"
+            }
+          ]
+        }
       },
       {
         "tests": [
@@ -67,7 +80,20 @@
           "book": "vents-de-la-magie",
           "page": 127
         },
-        "desc": "Les sorciers Flamboyants gagnent +1 DR aux Tests de Focalisation (*Aqshy*) lorsqu'ils sont suffisamment proches de feux comme des feux de joie ou des bâtiments en flammes. S'ils sont à proximité d'un volcan actif ou d'une ville en proie aux flammes, ce bonus passe à +2 DR."
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "10",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "quand-souffle-le-sirocco",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "8f12bfbf2a1d41e2"
+            }
+          ]
+        }
       }
     ],
     "effects": [
@@ -314,13 +340,39 @@
             "book": "vents-de-la-magie",
             "page": 55
           },
-          "desc": "Vous pouvez contrebalancer ceci à l'aide d'un acolyte formé au Collège. Si un autre personnage à proximité d'un sorcier Lumineux a la Compétence Focalisation (*Hysh*) et réussit un Test de **Langue (Magick) Facile (+40)**, il peut annuler ces pénalités si sa voix peut être clairement entendue. Sous réserve que cet assistant réussisse le Test, l'effet dure jusqu'à ce qu'il s'arrête de chanter. S'il s'arrête pour une raison ou une autre, il doit recommencer à chanter et réussir un nouveau Test de Langue (Magick)."
+          "descRef": {
+            "book": "vents-de-la-magie",
+            "ch": "04",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "un-vent-difficile",
+                "secOcc": 1,
+                "b0": 1,
+                "b1": 1,
+                "sum": "88e3decef79b58f1"
+              }
+            ]
+          }
         },
         "source": {
           "book": "vents-de-la-magie",
           "page": 55
         },
-        "desc": "Les Tests d'Incantation et de Focalisation qui se servent du Domaine de la Lumière subissent un malus de −1 DR dans la plupart des cas."
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "un-vent-difficile",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "b9215ed8390b761b"
+            }
+          ]
+        }
       },
       {
         "tests": [
@@ -345,13 +397,39 @@
             "book": "vents-de-la-magie",
             "page": 55
           },
-          "desc": "Vous pouvez contrebalancer ceci à l'aide d'un acolyte formé au Collège. Si un autre personnage à proximité d'un sorcier Lumineux a la Compétence Focalisation (*Hysh*) et réussit un Test de **Langue (Magick) Facile (+40)**, il peut annuler ces pénalités si sa voix peut être clairement entendue. Sous réserve que cet assistant réussisse le Test, l'effet dure jusqu'à ce qu'il s'arrête de chanter. S'il s'arrête pour une raison ou une autre, il doit recommencer à chanter et réussir un nouveau Test de Langue (Magick)."
+          "descRef": {
+            "book": "vents-de-la-magie",
+            "ch": "04",
+            "parts": [
+              {
+                "kind": "blocs",
+                "sec": "un-vent-difficile",
+                "secOcc": 1,
+                "b0": 1,
+                "b1": 1,
+                "sum": "88e3decef79b58f1"
+              }
+            ]
+          }
         },
         "source": {
           "book": "vents-de-la-magie",
           "page": 55
         },
-        "desc": "Les Tests effectués pour percevoir *Hysh* avec le Talent *Seconde vue*, comme Perception, Intuition et Pistage, subissent un malus de −2 DR."
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "04",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "un-vent-difficile",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "b9215ed8390b761b"
+            }
+          ]
+        }
       }
     ],
     "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : la Lumière émet des rayons éclatants d’une lumière aveuglante (LDB 48 l.300) ; l’Électrique ignore les PA et Sonne, au plus près de l’Aveuglé du Domaine.",
@@ -511,7 +589,20 @@
           "book": "vents-de-la-magie",
           "page": 115
         },
-        "desc": "Les Tests de Focalisation (*Shyish*) bénéficient de +1 DR aux endroits où de nombreux corps sont enterrés et là où des massacres ont eu lieu. Dans les zones épargnées par la violence et la mort, les Tests de Focalisation (*Shyish*) ont une pénalité de −1 DR."
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "un-vent-mourant",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "75b6e9fc13f1dc23"
+            }
+          ]
+        }
       },
       {
         "tests": [
@@ -525,7 +616,20 @@
           "book": "vents-de-la-magie",
           "page": 115
         },
-        "desc": "Les Tests de Focalisation (*Shyish*) bénéficient de +1 DR aux endroits où de nombreux corps sont enterrés et là où des massacres ont eu lieu. Dans les zones épargnées par la violence et la mort, les Tests de Focalisation (*Shyish*) ont une pénalité de −1 DR."
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "09",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "un-vent-mourant",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "75b6e9fc13f1dc23"
+            }
+          ]
+        }
       }
     ],
     "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : les cibles de la Mort demeurent affaiblies et léthargiques (LDB 48 l.501) ; le Froid les Sonne.",
@@ -812,7 +916,20 @@
           "book": "vents-de-la-magie",
           "page": 79
         },
-        "desc": "Les Tests de Focalisation (*Ghyran*) ont un bonus de +1 DR là où l'eau est abondante (un ruisseau ne sera pas suffisant, contrairement aux fleuves, lacs et océans), mais subissent un malus de −1 DR dans les milieux secs."
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "06",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "variations-saisonnieres",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "8cb0d675ebf16f78"
+            }
+          ]
+        }
       },
       {
         "tests": [
@@ -826,7 +943,20 @@
           "book": "vents-de-la-magie",
           "page": 79
         },
-        "desc": "Les Tests de Focalisation (*Ghyran*) ont un bonus de +1 DR là où l'eau est abondante (un ruisseau ne sera pas suffisant, contrairement aux fleuves, lacs et océans), mais subissent un malus de −1 DR dans les milieux secs."
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "06",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "variations-saisonnieres",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "8cb0d675ebf16f78"
+            }
+          ]
+        }
       },
       {
         "tests": [
@@ -841,7 +971,20 @@
           "book": "vents-de-la-magie",
           "page": 79
         },
-        "desc": "Les Tests de Focalisation (*Ghyran*) bénéficient de +1 DR pendant les mois de Sommerzeit et de Vorgeheim, mais subissent un malus de −1 DR durant ceux de Ulriczeit et Vorhexen."
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "06",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "variations-saisonnieres",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "52e13096eca1e667"
+            }
+          ]
+        }
       },
       {
         "tests": [
@@ -856,7 +999,20 @@
           "book": "vents-de-la-magie",
           "page": 79
         },
-        "desc": "Les Tests de Focalisation (*Ghyran*) bénéficient de +1 DR pendant les mois de Sommerzeit et de Vorgeheim, mais subissent un malus de −1 DR durant ceux de Ulriczeit et Vorhexen."
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "06",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "variations-saisonnieres",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "52e13096eca1e667"
+            }
+          ]
+        }
       }
     ],
     "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : Ghyran se manifeste par des vignes, des sous-bois et des phénomènes naturels (LDB 48 l.688) ; le Poison est le seul Type végétal.",
@@ -1117,7 +1273,20 @@
           "book": "vents-de-la-magie",
           "page": 91
         },
-        "desc": "Les lanceurs de sorts qui se servent du Domaine des Cieux obtiennent un bonus de +1 DR aux Tests de Focalisation lorsqu'ils se trouvent dans des tours ou sur des collines élevées. S'ils sont au sommet de hautes montagnes ou à bord d'un appareil en plein vol, ce bonus passe à +2 DR."
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "un-vent-celeste",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "b80b91b629195b21"
+            }
+          ]
+        }
       },
       {
         "tests": [
@@ -1132,7 +1301,20 @@
           "book": "vents-de-la-magie",
           "page": 91
         },
-        "desc": "Les lanceurs de sorts qui se servent du Domaine des Cieux obtiennent un bonus de +1 DR aux Tests de Focalisation lorsqu'ils se trouvent dans des tours ou sur des collines élevées. S'ils sont au sommet de hautes montagnes ou à bord d'un appareil en plein vol, ce bonus passe à +2 DR."
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "07",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "un-vent-celeste",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "b80b91b629195b21"
+            }
+          ]
+        }
       }
     ],
     "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : les Sorts des Cieux s’accompagnent du craquement de la foudre (LDB 48 l.104).",
@@ -1218,7 +1400,20 @@
           "book": "vents-de-la-magie",
           "page": 67
         },
-        "desc": "Ainsi, les Personnages qui voyagent en direction de l'équateur subissent un malus de −1 DR aux Tests de Focalisation (*Chamon*)."
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "05",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "magnetisme-magique",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "8c4f5f161486ac3d"
+            }
+          ]
+        }
       },
       {
         "tests": [
@@ -1232,7 +1427,20 @@
           "book": "vents-de-la-magie",
           "page": 67
         },
-        "desc": "Dans les endroits où l'on trouve des métaux en grande quantité (comme les mines des régions riches en gisements, les salles du trésor, les navires à vapeur des nains…), les Personnages reçoivent un bonus de +1 DR aux Tests de Focalisation (*Chamon*)."
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "05",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "magnetisme-magique",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "16f1e06d7d4e1ff2"
+            }
+          ]
+        }
       }
     ],
     "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : Chamon s’attache aux substances métalliques et frappe ceux qui s’enveloppent de métal (LDB 48 l.397-399) ; le Corrosif endommage l’équipement porté.",
@@ -1309,7 +1517,20 @@
           "book": "vents-de-la-magie",
           "page": 103
         },
-        "desc": "Les Tests de Focalisation (*Ulgu*) bénéficient de +1 DR lorsque le temps est suffisamment orageux ou brumeux. Ils subissent un malus de −1 DR les jours ensoleillés ou lorsqu'une brise légère balaye les nuages."
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "08",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "courir-apres-son-ombre",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "823e0e8776efc046"
+            }
+          ]
+        }
       },
       {
         "tests": [
@@ -1324,7 +1545,20 @@
           "book": "vents-de-la-magie",
           "page": 103
         },
-        "desc": "Les Tests de Focalisation (*Ulgu*) bénéficient de +1 DR lorsque le temps est suffisamment orageux ou brumeux. Ils subissent un malus de −1 DR les jours ensoleillés ou lorsqu'une brise légère balaye les nuages."
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "08",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "courir-apres-son-ombre",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "823e0e8776efc046"
+            }
+          ]
+        }
       }
     ],
     "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : les Sorts des Ombres enveloppent le lanceur d’ombres et de volutes de fumée (LDB 48 l.588).",
@@ -1506,7 +1740,20 @@
           "book": "vents-de-la-magie",
           "page": 139
         },
-        "desc": "*Ghur* n'occupe pas facilement les environnements urbains, les Tests de Focalisation (*Ghur*) subissent donc −1 DR dans les villes et −2 DR dans les cités. Le Vent d'Ambre est plus facile à percevoir dans les régions sauvages du Vieux Monde où les Tests de Focalisation (*Ghur*) ont un bonus de +1 DR en pleine nature. Dans les régions vraiment reculées où de nombreuses bêtes chassent ou se rassemblent, il est de +2 DR."
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "car-sauvage-est-le-vent",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "0f47b416f510a84f"
+            }
+          ]
+        }
       },
       {
         "tests": [
@@ -1520,7 +1767,20 @@
           "book": "vents-de-la-magie",
           "page": 139
         },
-        "desc": "*Ghur* n'occupe pas facilement les environnements urbains, les Tests de Focalisation (*Ghur*) subissent donc −1 DR dans les villes et −2 DR dans les cités. Le Vent d'Ambre est plus facile à percevoir dans les régions sauvages du Vieux Monde où les Tests de Focalisation (*Ghur*) ont un bonus de +1 DR en pleine nature. Dans les régions vraiment reculées où de nombreuses bêtes chassent ou se rassemblent, il est de +2 DR."
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "car-sauvage-est-le-vent",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "0f47b416f510a84f"
+            }
+          ]
+        }
       },
       {
         "tests": [
@@ -1534,7 +1794,20 @@
           "book": "vents-de-la-magie",
           "page": 139
         },
-        "desc": "*Ghur* n'occupe pas facilement les environnements urbains, les Tests de Focalisation (*Ghur*) subissent donc −1 DR dans les villes et −2 DR dans les cités. Le Vent d'Ambre est plus facile à percevoir dans les régions sauvages du Vieux Monde où les Tests de Focalisation (*Ghur*) ont un bonus de +1 DR en pleine nature. Dans les régions vraiment reculées où de nombreuses bêtes chassent ou se rassemblent, il est de +2 DR."
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "car-sauvage-est-le-vent",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "0f47b416f510a84f"
+            }
+          ]
+        }
       },
       {
         "tests": [
@@ -1548,7 +1821,20 @@
           "book": "vents-de-la-magie",
           "page": 139
         },
-        "desc": "*Ghur* n'occupe pas facilement les environnements urbains, les Tests de Focalisation (*Ghur*) subissent donc −1 DR dans les villes et −2 DR dans les cités. Le Vent d'Ambre est plus facile à percevoir dans les régions sauvages du Vieux Monde où les Tests de Focalisation (*Ghur*) ont un bonus de +1 DR en pleine nature. Dans les régions vraiment reculées où de nombreuses bêtes chassent ou se rassemblent, il est de +2 DR."
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "car-sauvage-est-le-vent",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "0f47b416f510a84f"
+            }
+          ]
+        }
       },
       {
         "tests": [
@@ -1562,7 +1848,20 @@
           "book": "vents-de-la-magie",
           "page": 139
         },
-        "desc": "La cité de Middenheim est une exception notable puisqu'une puissante Source de *Ghur* émane des profondeurs du rocher du Fauschlag. Les Tests de Focalisation (*Ghur*) qui y sont effectués ont un bonus de +2 DR."
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "11",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "car-sauvage-est-le-vent",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "b1fd79105c365aaf"
+            }
+          ]
+        }
       }
     ],
     "maison": "Type de Souffle, lecture révisable de LDB 47 l.509 (#3060) : Ghur reflète une férocité primitive et glaciale (LDB 48 l.9).",
@@ -1631,7 +1930,20 @@
     "arcane": {
       "id": "poison"
     },
-    "desc": "Les Sorts de Sorcellerie se nourrissent de tous les Vents disponibles, sans se soucier des mélanges et d'éventuels résultats catastrophiques. À chaque fois qu'un pratiquant de la Sorcellerie fait un jet sur le Tableau des Incantations Imparfaites, il gagne 1 Point de Corruption. De plus, vous pouvez infliger un État *Hémorragique* à toute cible d'un Sort du Domaine de la Sorcellerie. Enfin, le fait de focaliser ou lancer des Sorts de ce Domaine nécessite systématiquement un lancer sur le Tableau des Incantations Imparfaites Mineures à moins d'être lancé avec un ingrédient, ou bien ce composant ne servira à rien si un jet sur le Tableau des Incantations Imparfaites doit malgré tout être effectué. Par chance, les ingrédients du Domaine de la Sorcellerie sont bon marché et facilement disponibles : la plupart du temps, ce sont des morceaux d'animaux de petite taille. Les composants coûtent le NI du Sort en sous de cuivre, à la place des pistoles d'argent habituelles.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "49",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-domaine-de-la-sorcellerie",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "849bad3c8e4105cd"
+        }
+      ]
+    },
     "familiers": [
       "familier-de-pouvoir"
     ],

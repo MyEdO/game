@@ -2034,7 +2034,7 @@ export function resolveAttack(
   // convergence UNIQUE joueur ET IA (tout tir passe par `resolveAttack`) : refus AVANT le jet, même
   // chemin de refus silencieux que la LdV bloquée ci-dessous (`blocked`). Défaut effectif : `banRangedActive`.
   if (banRangedActive(battle) && weapon.type === 'distance') return null;
-  // La série d'attaques subies déclare le contact de mêlée, sans case (MDG 15 l.163-164).
+  // La série d'attaques subies déclare le contact de mêlée, sans case (MDG 15 l.145).
   if (weapon.type === 'melee' && !auContactDeLaSerie(s, attacker, target)) {
     const grille = garanti(battle, attacker.id, 'combat de la mêlée');
     if (distanceDeLAttaque({ scene: s.scene, battle: grille }, attacker, target, weapon, cat) > reachTiles(weapon, echelleDe(s.scene))) return null;
@@ -6504,7 +6504,7 @@ export type CibleDeLaSerie = { heros: Combatant } | { poste: PosteDuBord };
 /** OUVRE à la porte le dé `nombre` de l'op `attaquesSubies` sur la `cible` (patron `ouvrirChute`) : l'op voyage dans le
  *  `meta` de l'étape ; le héros est son `actorId`, le poste du membre de l'équipage est porté par le monde
  *  (`worldOwner`) et voyage dans le `meta`. L'applier `nombreDAttaquesSubies` ouvre la série au dé tombé.
- *  MDG 15 l.163-164, l.177-178 */
+ *  MDG 15 l.145, l.149 */
 export function ouvrirLeNombreDAttaquesSubies(set: SetFn, op: Extract<GameOp, { op: 'attaquesSubies' }>, cible: CibleDeLaSerie): void {
   pushDie(set, {
     id: `nombreDAttaquesSubies-${'heros' in cible ? cible.heros.id : 'equipage'}`,
@@ -6522,7 +6522,7 @@ export function ouvrirLeNombreDAttaquesSubies(set: SetFn, op: Extract<GameOp, { 
  *  de l'équipage naît au profil de son rôle (`membreDuBord`) et la série l'héberge. `restantes` est le dé tombé
  *  à la porte, `apresSuite` la suite que ce dé faisait attendre (#1508), gardée par la série jusqu'à sa fermeture ;
  *  puis la première attaque part par `attaqueDeLaSerie`.
- *  MDG 15 l.161-164, l.176-178 */
+ *  MDG 15 l.145, l.149 */
 export function ouvrirLaSerieSubie(get: Get, set: SetFn, cible: CibleDeLaSerie, op: Extract<GameOp, { op: 'attaquesSubies' }>, restantes: number, apresSuite: Suite | undefined): SignalDeSuite {
   const assaillant = spawnEnemy({ statblock: op.assaillant.statblock }, get().forgerUnId('assaillant'), undefined, undefined, get().catalogue);
   const sortieALEntree: Applique = [];
@@ -6540,7 +6540,7 @@ export function ouvrirLaSerieSubie(get: Get, set: SetFn, cible: CibleDeLaSerie, 
 /** Une attaque de la série d'attaques subies : `doAttack`, sa suite déclarée `subie`, une fois franchis le Test de Force
  *  Mentale de la Bénédiction de Protection de la cible et le Test de main de l'assaillant ; `franchis`, ceux qui le sont
  *  déjà. Un coup refusé ou renoncé est achevé et décompté par `poursuivreLaSerie`.
- *  LDB 41 l.142 ; AA 07 l.117 ; MDG 15 l.163-164, l.177-178 */
+ *  LDB 41 l.142 ; AA 07 l.117 ; MDG 15 l.145, l.149 */
 function attaqueDeLaSerie(get: Get, set: SetFn, assaillant: Combatant, cible: Combatant, franchis: readonly ('protection' | 'main')[] = []): SignalDeSuite {
   if (!franchis.includes('protection') && difficulteDeLaGardeParFM(assaillant, cible, get().catalogue)) {
     const coup: CoupRetenu = { mode: 'serie', franchis: ['protection'] };
@@ -6562,7 +6562,7 @@ function attaqueDeLaSerie(get: Get, set: SetFn, assaillant: Combatant, cible: Co
  *  d'action, la série se ferme (`fermerLaSerieSubie`) ; sinon l'assaillant qui perd son Action (`loseNextAction`) la
  *  voit décomptée sans être jouée (LDB 14 l.28), et l'attaque suivante part par `attaqueDeLaSerie`. Rend un
  *  `SignalDeSuite` : `MAIN_RENDUE` quand une fenêtre ou le Destin tient la main, `undefined` quand la série s'est fermée.
- *  MDG 15 l.163-164, l.177-178 */
+ *  MDG 15 l.145, l.149 */
 export function poursuivreLaSerie(get: Get, set: SetFn): SignalDeSuite {
   if (get().pendingFateSave) return MAIN_RENDUE;
   const serie = garanti(get().serieSubie, 'serieSubie', 'série d’attaques subies');
@@ -6591,7 +6591,7 @@ export function poursuivreLaSerie(get: Get, set: SetFn): SignalDeSuite {
  *  membre revient à l'équipage (`rendreALEquipage`). Un Test ou un choix poussé par le dernier coup est déjà résolu : il
  *  portait l'après-coup qui ferme la série (`applyAttackResult`, #4011). Dans cet ordre : la décision lit les marqueurs
  *  de rencontre que la sortie efface, la suite s'applique à la cible rendue, que la sortie n'écrase plus, et hors de
- *  toute série, qu'elle peut rouvrir. LDB 18 l.171 ; LDB 20 l.25, l.90 ; MDG 15 l.161-164 */
+ *  toute série, qu'elle peut rouvrir. LDB 18 l.171 ; LDB 20 l.25, l.90 ; MDG 15 l.145 */
 export function fermerLaSerieSubie(get: Get, set: SetFn): void {
   constaterLesMisesHorsDeCombat(get, set);
   const serie = garanti(get().serieSubie, 'serieSubie', 'série d’attaques subies');
@@ -6893,7 +6893,7 @@ function jouerLaSuiteDuCoup(get: Get, set: SetFn, attacker: Combatant, target: C
     case 'tirRapide': suspendu = runPreemptShots(get, set, enchainement.faits); break; // la boucle des tireurs reprend (#997)
     case 'aucun': break; // le site d'origine a tranché : aucun balayage ne suit ce coup
     case 'apresCoup': suspendu = jouerLApresCoup(get, set, enchainement.queue); break; // LDB 10 l.1037 ; LDB 85 l.71
-    case 'subie': suspendu = poursuivreLaSerie(get, set) === MAIN_RENDUE; break; // MDG 15 l.163-164, l.177-178
+    case 'subie': suspendu = poursuivreLaSerie(get, set) === MAIN_RENDUE; break; // MDG 15 l.145, l.149
   }
   if (suspendu) return true;
   if (restitution && !portee) set({ battle: { ...get().battle!, acted: restitution.prevActed } });
@@ -11241,7 +11241,7 @@ function victoryConditionMet(s: Pick<Jeu, 'possessions'>, vc: VictoryCondition |
     }
     case 'woundsThreshold': {
       if (vc.targetId === undefined) return !enemiesAlive;
-      // MDG 15 l.143
+      // MDG 15 l.138
       const target = inBattleId(battle, vc.targetId.id);
       return !enemiesAlive || (!!target && auSeuilDeBlessures(target, vc.atOrBelowPercent));
     }
@@ -11254,7 +11254,7 @@ function victoryConditionMet(s: Pick<Jeu, 'possessions'>, vc: VictoryCondition |
   }
 }
 
-/** `c` est-il à `pct` % de ses Blessures de départ OU MOINS ? MDG 15 l.143, l.166-168 */
+/** `c` est-il à `pct` % de ses Blessures de départ OU MOINS ? MDG 15 l.138, l.146 */
 const auSeuilDeBlessures = (c: Combatant, pct: number): boolean => !!c.wounds && c.wounds.max > 0 && c.wounds.current * 100 <= c.wounds.max * pct;
 
 /** SORTIE À SEUIL (#215) — sweep de `checkBattleOver` pour un objectif `woundsThreshold` : dès qu'une
@@ -11262,7 +11262,7 @@ const auSeuilDeBlessures = (c: Combatant, pct: number): boolean => !!c.wounds &&
  *  même mécanisme que la coque PRISE de `resolveShipUnits` — aucun 2e flag de sortie de combat) : un
  *  navire amène son pavillon, une créature est repoussée. Idempotent (`outOfRencontre` déjà posé → no-op) ;
  *  muet sur une cible déjà hors d'action (mort/coulée) — `isOutOfAction` couvre alors seule la fin de
- *  rencontre. MDG 15 l.143, l.166-168 */
+ *  rencontre. MDG 15 l.138, l.146 */
 function resolveSurrenderThreshold(battle: BattleState, vc: VictoryCondition | undefined, cat: Catalogue): Applique {
   if (vc?.type !== 'woundsThreshold') return [];
   const cibles = vc.targetId === undefined
@@ -11313,7 +11313,7 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
   if (defaireLesCouples(get, set)) verser(drainPendingLog(get, set).map((e) => e.entree));
   if (scene) verser(evacuerLesVehicules(battle, scene, { idNeuf: get().forgerUnId, catalogue: get().catalogue }));
   // Navires comme UNITÉS (MDG 13-14) : une coque COULÉE emporte son équipage par-dessus bord, une coque sans équipage en
-  // état est PRISE et sort du combat. La réserve d'abordage d'une coque monte AVANT qu'elle soit déclarée prise. MDG 15 l.150, l.171
+  // état est PRISE et sort du combat. La réserve d'abordage d'une coque monte AVANT qu'elle soit déclarée prise. MDG 15 l.142, l.148
   const balayerLesNavires = (b: BattleState): EntreeDuJournal[] =>
     [...(scene ? monterLesVagues(b, scene, get().catalogue) : []), ...resolveShipUnits(b.combatants, get().catalogue)];
   verser(balayerLesNavires(battle));
@@ -11330,7 +11330,7 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
   const enFuite = peserLesBandes(get, set, battle);
   if (enFuite.length) {
     const b = get().battle!;
-    // MDG 13 l.420 ; MDG 15 l.150, l.171 ; MSRC 14 l.163-165
+    // MDG 13 l.420 ; MDG 15 l.142, l.148 ; MSRC 14 l.163-165
     const navires = balayerLesNavires(b);
     journaliser(get, set, [], 'information', { extra: [...evLines(enFuite, 'fuite'), ...evLines(navires, 'detail')] });
     bus.emit(EVT.SCENE_DIRTY);

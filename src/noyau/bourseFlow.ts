@@ -313,7 +313,7 @@ export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = 
   return { ...ctx, abattus, compagnie: { porteurs, bourse: totalDesBourses(porteurs) }, monde, ...(etape ? { enRoute: { etape: { saison: etape.season, auxAguets: guetVeille(etape.results) } } } : {}) };
 }
 
-/** Le contexte de Condition réduit à UN testeur : groupe, bourse et cible, lui seul. MDG 15 l.197 */
+/** Le contexte de Condition réduit à UN testeur : groupe, bourse et cible, lui seul. MDG 15 l.157 */
 export function ccDuTesteur(cc: ConditionCtx, h: Combatant, cat: Catalogue): ConditionCtx {
   return { ...cc, party: [h], money: totalDesBourses([h]), target: buildActorView(h, cat) };
 }

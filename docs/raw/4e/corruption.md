@@ -463,7 +463,7 @@ Utilisée quand la table physique étendue indique « Tête bestiale ». Lance s
 | 81–90 | 81–95 | 81–99 | — | 76–80 | Loup | +1 PA à la tête ; gagne le Trait de créature Morsure +6 ; gagne le Talent Sens aiguisé (Odorat) |
 | 91–00 | 96–00 | 00 | 96–00 | 81–00 | Serpent | +1 PA à la tête ; gagne les Traits de créature Morsure +3 et Venin (Accessible) |
 
-**Sources RAW** : `EDOC 12 l.150-168`
+**Sources RAW** : `EDOC 12 l.150-163`
 
 ### Table Mentale étendue (d100, par dieu)
 
@@ -506,7 +506,7 @@ Utilisée quand la table physique étendue indique « Tête bestiale ». Lance s
 
 ### Tableau des Obsessions
 
-Jet 2d10, pour Haine sporadique (`EDOC 12 l.217`) et Terribles phobies (`EDOC 12 l.241`) :
+Jet 2d10, pour Haine sporadique (`EDOC 12 l.217`) et Terribles phobies (`EDOC 12 l.234`) :
 
 | 2d10 | Obsession | 2d10 | Obsession |
 |---|---|---|---|
@@ -521,7 +521,7 @@ Jet 2d10, pour Haine sporadique (`EDOC 12 l.217`) et Terribles phobies (`EDOC 12
 | 10 | Halflings | 20 | Bonheur |
 | 11 | Humains | | |
 
-**Sources RAW** : `EDOC 12 l.170-246`
+**Sources RAW** : `EDOC 12 l.170-239`
 
 **Implémente :** [État calculé](../implemente.generated.md#4ecorruptiontableau-des-obsessions)
 

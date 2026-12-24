@@ -5174,7 +5174,7 @@ export const fr = {
   'sv.detailFuir': 'Course-poursuite : distancer la cogue.',
   'sv.detailCombattre': 'Refuser l’abordage et se défendre — abordage immédiat.',
   'sv.detailSoumettre': 'Laisser fouiller la cale ({pct} % de la cargaison pillée) puis livrer un tribut à Stromfels.',
-  // MDG 15 l.171-173
+  // MDG 15 l.148
   'sv.sourcePillage': 'Pillage des forbans',
   'sv.detailLivrer': 'Un marin est emmené — perte réelle d’équipage, l’équipage est ébranlé.',
   'sv.detailRefuser': 'Les forbans passent à l’abordage.',

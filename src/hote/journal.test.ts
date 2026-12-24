@@ -1045,7 +1045,7 @@ describe('le journal rédige l’entrée dans la rencontre, raison par raison, p
     expect(redigerLEntree(e)).toBe(texte);
   });
 
-  it('la réserve d’abordage se compte à part (MDG 15 l.150)', () => {
+  it('la réserve d’abordage se compte à part (MDG 15 l.142)', () => {
     expect(redigerLEntree(entreeDeCompte({ flux: 'combat', quoi: 'reserveDAbordage', navire: { id: 'n', nom: fixtureText('La Mouette') }, restant: 16 })))
       .toBe('La Mouette : 16 marin(s) encore en réserve pour l’abordage.');
   });
@@ -1121,7 +1121,7 @@ describe('le journal rédige un score du navire, l’effectif de son équipage e
   });
 });
 
-describe('le journal rédige l’eau et la cargaison d’un porteur, le reste d’un vivre de cale et le port d’une commission (MDG 14 l.242 ; MDG 15 l.33-36, l.250, l.261 ; #6869)', () => {
+describe('le journal rédige l’eau et la cargaison d’un porteur, le reste d’un vivre de cale et le port d’une commission (MDG 14 l.242 ; MDG 15 l.33-36, l.250, l.260 ; #6869)', () => {
   const coque = () => combattantDeTest({ id: 'n', label: 'La Sirène', kind: 'heros', items: [] });
   const VIN = { id: 'vin', nom: 'Vin' };
   const CHARRETTE = { id: 'pos-1', nom: 'Charrette' };
@@ -1149,7 +1149,7 @@ describe('le journal rédige l’eau et la cargaison d’un porteur, le reste d�
   });
 });
 
-describe('le journal rédige l’Amélioration installée, une réussite, et la commission livrée (MDG 12 l.197 ; MDG 15 l.261 ; #6869)', () => {
+describe('le journal rédige l’Amélioration installée, une réussite, et la commission livrée (MDG 12 l.197 ; MDG 15 l.260 ; #6869)', () => {
   const coque = () => combattantDeTest({ id: 'n', label: 'La Sirène', kind: 'heros', items: [] });
   const chantier = { libelle: fixtureText('Chantier') };
   it.each<[string, FaitApplique, string, string]>([

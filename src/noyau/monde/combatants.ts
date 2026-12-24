@@ -103,7 +103,7 @@ export function fichesDeLaCourse(s: Partial<Pick<Jeu, 'sequence'>>): Combatant[]
 }
 
 /** Les combattants qu'HÉBERGE la série d'attaques subies (`serieSubie`), hors du groupe : lus par `acteursEnJeu`.
- *  MDG 15 l.163-164 */
+ *  MDG 15 l.145 */
 export function combattantsDeLaSerie(s: Partial<Pick<Jeu, 'serieSubie'>>): Combatant[] {
   return s.serieSubie ? [s.serieSubie.assaillant, ...(s.serieSubie.membre ? [s.serieSubie.membre.combattant] : [])] : [];
 }
@@ -326,7 +326,7 @@ export function rencontreEngagee(s: Pick<Jeu, 'battle' | 'serieSubie'>): boolean
 }
 
 /** `a` et `b` sont-ils l'assaillant et la cible de la série d'attaques subies, que la série déclare au contact ?
- *  MDG 15 l.163-164 */
+ *  MDG 15 l.145 */
 export function auContactDeLaSerie(s: Pick<Jeu, 'serieSubie'>, a: Combatant, b: Combatant): boolean {
   const serie = s.serieSubie;
   if (!serie) return false;

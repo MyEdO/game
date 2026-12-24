@@ -1037,13 +1037,13 @@ type EffetsDeLaResolution =
 export type CompteDeFlux =
   /** Les points de Mouvement `m` que l'équipage gagne pour la journée. MDG 13 l.95-107 */
   | { flux: 'voyage'; quoi: 'rythmeForce'; m: number }
-  /** Les `minutes` de travaux qui passent. MDG 13 l.643 ; MDG 15 l.255 ; MSRC 7 l.128 */
+  /** Les `minutes` de travaux qui passent. MDG 13 l.643 ; MDG 15 l.254 ; MSRC 7 l.128 */
   | { flux: 'voyage'; quoi: 'travaux'; minutes: number }
   /** Le bonus au prochain Test que valent à `par` ses échecs à apprendre `talent`. LDB 23 l.72 */
   | { flux: 'interlude'; quoi: 'apprentissageRate'; par: Designe; talent: RefDesignee; bonus: number }
   /** Les points de pourcentage que la recherche de `par` ajoute aux Tests de Disponibilité. LDB 59 l.50 */
   | { flux: 'marche'; quoi: 'disponibilite'; par: Designe; pct: number }
-  /** L'altération du marché d'un port (`alterLeMarche`). MDG 15 l.253, l.256, l.259, l.263 */
+  /** L'altération du marché d'un port (`alterLeMarche`). MDG 15 l.252, l.255, l.258, l.262 */
   | { flux: 'marche'; quoi: 'penurie' | 'saturation'; port: Designe }
   | { flux: 'marche'; quoi: 'offre'; cargaison: CodexTarget; enc: number; remisePct: number }
   | { flux: 'marche'; quoi: 'demande'; cargaison: CodexTarget; port: Designe; delta: number; jours: number }
@@ -1052,7 +1052,7 @@ export type CompteDeFlux =
   /** L'Avantage de fin de Round du `camp` le plus nombreux, `pris` à l'autre réserve ou gagné ; `reserves`, après lui.
    *  AA 11 l.44 */
   | { flux: 'combat'; quoi: 'domination'; camp: AdvantageCamp; pris: boolean; reserves: Readonly<AdvantagePools> }
-  /** Les marins de `navire` encore en réserve après une vague d'abordage. MDG 15 l.150, l.171 */
+  /** Les marins de `navire` encore en réserve après une vague d'abordage. MDG 15 l.142, l.148 */
   | { flux: 'combat'; quoi: 'reserveDAbordage'; navire: Designe; restant: number }
   /** Le Round où le groupe inflige `degats` à `porte`, à qui il en reste `reste` ; 0, elle cède. EDO 11 l.89-95 */
   | { flux: 'enfoncement'; porte: PlayerText; degats: number; reste: number }

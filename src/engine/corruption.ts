@@ -73,7 +73,7 @@ export interface EtatDeMutation {
   talentsAcquis?: RefDesignee[];
   /** Elle n'est une Mutation pour aucune règle, ses effets joués (`mutationsComptees`). HEPG 19 l.27 */
   horsCompte?: true;
-  /** Les Cibles tirées à l'attache, dans l'ordre de `tablesDeCiblesDe`. EDOC 12 l.217, l.241 */
+  /** Les Cibles tirées à l'attache, dans l'ordre de `tablesDeCiblesDe`. EDOC 12 l.217, l.234 */
   cibles?: string[];
 }
 
@@ -158,7 +158,7 @@ function resoudrePlancher(c: Combatant, op: NonNullable<Mutation['passive']>[num
   return { ...fige, mod: malusAuPlancher(op.mod, min, base) };
 }
 
-/** Les tables de Cibles que tire l'attache de `m`, une par tirage, dans l'ordre de ses `grantTrait`. EDOC 12 l.217, l.241 */
+/** Les tables de Cibles que tire l'attache de `m`, une par tirage, dans l'ordre de ses `grantTrait`. EDOC 12 l.217, l.234 */
 export function tablesDeCiblesDe(m: Pick<Mutation, 'passive'>): TableDeCibles[] {
   return (m.passive ?? []).flatMap((op) => (op.op === 'grantTrait' ? tablesDuTirage(op) : []));
 }
@@ -183,7 +183,7 @@ export function poserLesTraitsDeLaMutation(c: Combatant, m: Mutation, cat: Catal
 }
 
 /** Attache une mutation au personnage : donnée + traits dérivés (créature/psychologie). Les Cibles
- *  (`grantTrait.cible`, EDOC 12 l.217, l.241), une par table de `tablesDeCiblesDe`, arrivent tirées (`cibles`).
+ *  (`grantTrait.cible`, EDOC 12 l.217, l.234), une par table de `tablesDeCiblesDe`, arrivent tirées (`cibles`).
  *  Un `charMod` à plancher (`min`) est FIGÉ sur l'instance en son delta (`resoudrePlancher`).
  *  Ses Traits : `poserLesTraitsDeLaMutation`. `grantTalent` : `acquerirTalent` (engine/acquisitionTalents.ts), les
  *  passifs d'une mutation ne passant pas par `applyOps`. Rend l'instance attachée. */

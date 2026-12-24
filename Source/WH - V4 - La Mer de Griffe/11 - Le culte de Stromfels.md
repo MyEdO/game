@@ -1,6 +1,6 @@
-*Folio 89+*
+*Folio 88+*
 
-# LE CULTE DE STROMFELS • **L'adoration proscrite et sanglante du dieu des prédateurs**
+# <span id="page-91-0" data-folio="88"></span>LE CULTE DE STROMFELS • **L'adoration proscrite et sanglante du dieu des prédateurs**
 
 **Siège du pouvoir :** Les suivants de Stromfels ne reconnaissent pas réellement de hiérarchie, mais Casa Squallo, un temple de Myrmidia reconverti à Sartosa, est le lieu de culte le plus vaste.
 
