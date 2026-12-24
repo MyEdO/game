@@ -187,6 +187,16 @@ describe('extended.ouvrage — forme de la donnée', () => {
     expect(visant({ vivier: 'atoutDObjet' }, { vivier: 'atoutDObjet', dr: 5 })).not.toEqual([]);
     expect(visant({ vivier: 'atoutDObjet', dr: 5, moitie: true })).not.toEqual([]);
   });
+  it('un objet possédé, et lui seul, se cote à la rune visée, aux DR de sa fiche', () => {
+    const possede = { objet: 'possede', cote: { par: 'entree', difficulte: { ordinaire: 'intermediaire', majeure: 'difficile' } }, qualites: [{ vivier: 'rune' }] };
+    const declarant = (patch: object) => refuses({ extended: { ouvrage: { ...possede, ...patch } } });
+    expect([declarant({}), declarant({ outilsDe: { id: 'metier' } })]).toEqual([[], []]);
+    for (const patch of [
+      { objet: 'catalogue' }, { cote: ouvrage.cote }, { cote: { ...possede.cote, bareme: ouvrage.cote.bareme } }, { cote: { par: 'entree' } },
+      { qualites: [] }, { qualites: [{ vivier: 'atoutDObjet' }] }, { qualites: [{ vivier: 'rune', dr: 5 }] }, { qualites: [{ vivier: 'rune', moitie: true }] },
+    ]) expect(declarant(patch), JSON.stringify(patch)).not.toEqual([]);
+    expect(visant({ vivier: 'rune' })).not.toEqual([]);
+  });
 });
 
 describe('qualitesDArtisanat — Atouts de Fabrication et Défauts d’Objet (LDB 60 l.9-62)', () => {

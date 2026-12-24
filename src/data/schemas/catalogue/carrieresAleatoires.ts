@@ -61,12 +61,12 @@ function sousLEdition(id: string, cat: Catalogue): string[] {
  *  carrière) : elle-même ou sa jumelle (`sousLEdition`), aucune sinon. CRB 013 l.9-13 ; #1816 */
 export const carriereSousLEdition = (id: string, cat: Catalogue): string | undefined => sousLEdition(id, cat)[0];
 
-type EntreeARaces = CareerData | EntreeDuDataset<'talents'> | EntreeDuDataset<'skills'>;
+type EntreeARaces = CareerData | EntreeDuDataset<'talents'> | EntreeDuDataset<'skills'> | NonNullable<EntreeDuDataset<'skills'>['specs']>[number] | NonNullable<EntreeDuDataset<'talents'>['specs']>[number];
 
 /** Les `races` de `e` nomment-elles celle de l'espèce `sp` ? */
 const nommeLaRace = (e: EntreeARaces, sp: SpeciesData): boolean => e.races?.some((race) => race === sp.refChar) ?? false;
 
-/** Le Talent ou la Compétence `e` est-il réservé à d'autres races que celle de l'espèce `speciesId` : sans `races`, ou
+/** Le Talent, la Compétence ou la Spécialisation `e` est-il réservé à d'autres races que celle de l'espèce `speciesId` : sans `races`, ou
  *  pour un porteur sans espèce au catalogue, jamais. DPG 21 l.5, l.37 */
 export function fermeeALaRace(e: EntreeARaces | undefined, speciesId: string | undefined, cat: Catalogue): boolean {
   const sp = entreeDe('species', speciesId, cat);

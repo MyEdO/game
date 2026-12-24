@@ -702,26 +702,35 @@ export const faitUnOuvrage = (def: Pick<ActivityDef, 'extended'>): boolean => !!
 export const ouvrageDeLActivite = (def: Pick<ActivityDef, 'id' | 'extended'>) =>
   garanti(def.extended && 'ouvrage' in def.extended ? def.extended.ouvrage : undefined, def.id, 'ouvrage de l’Activité');
 
+/** L'Activité `def` fait-elle son ouvrage sur un objet possédé (`objet` `possede`) ? DPG 33 l.7 */
+export const viseUnObjetPossede = (def: Pick<ActivityDef, 'id' | 'extended'>): boolean =>
+  faitUnOuvrage(def) && ouvrageDeLActivite(def).objet === 'possede';
+
 /** Le barème de prix de l'ouvrage que fait l'Activité `def` (`cote.bareme`). LDB 23 l.76-93 ; CRB 048 l.100-119 */
 const baremeDeLOuvrage = (def: Pick<ActivityDef, 'id' | 'extended'>, cat: Catalogue) => {
-  const { bareme } = ouvrageDeLActivite(def).cote;
+  const bareme = garanti(ouvrageDeLActivite(def).cote.bareme, def.id, 'barème de la cote');
   return garanti(entreeDe('regles', bareme.id, cat)?.baremeDOuvrage, bareme.id, 'barème d’un ouvrage');
 };
 
 /** Une réserve de Qualités d'un ouvrage. */
 export type VivierDOuvrage = ReturnType<typeof ouvrageDeLActivite>['qualites'][number]['vivier'];
 
+/** Un ouvrage composé : son objet du catalogue, ou celui, possédé, que vise l'`artisan`, et ses Atouts visés. */
+interface OuvrageCompose { ouvrage?: string; atouts: readonly string[]; artisan?: Pick<Combatant, 'talents' | 'ouvrages'>; objet?: ItemInstance }
+
 /** Les Qualités de chaque vivier : toutes, ou celles que peut encore recevoir l'ouvrage composé `pour`, dans l'ordre où elles
- *  s'offrent. LDB 23 l.95 ; ADE II 04 l.25-36 ; ZI 13 l.763-773, l.808-818 */
-const VIVIERS_D_OUVRAGE: Record<VivierDOuvrage, (cat: Catalogue, pour?: { ouvrage?: string; atouts: readonly string[] }) => readonly string[]> = {
+ *  s'offrent. LDB 23 l.95 ; ADE II 04 l.25-36 ; ZI 13 l.763-773, l.808-818 ; DPG 33 l.7, l.29 */
+const VIVIERS_D_OUVRAGE: Record<VivierDOuvrage, (cat: Catalogue, pour?: OuvrageCompose) => readonly string[]> = {
   atoutDObjet: (cat) => qualitesDArtisanat(cat).atouts,
   defautDObjet: (cat) => qualitesDArtisanat(cat).defauts,
   capaciteMagique: (cat, pour) => (pour ? capacitesDeLOuvrage(pour.ouvrage, cat, pour.atouts) : capacitesMagiques(cat)),
   matiere: (cat, pour) => (pour ? matieresDeLObjet(entreeDe('trappings', pour.ouvrage, cat), cat) : matieresDOuvrage(cat)),
+  rune: (cat, pour) => (!pour ? SOURCES_DE_RUNES.flatMap((specsSource) => poolDeSpecs({ specsSource }, cat))
+    : pour.artisan && pour.objet && !pour.atouts.length ? runesApprises(pour.artisan, cat) : []),
 };
 
 /** Les Qualités des `viviers` (`VIVIERS_D_OUVRAGE`), toutes ou celles que peut encore recevoir l'ouvrage composé `pour`. */
-export const qualitesDesViviers = (viviers: readonly VivierDOuvrage[], cat: Catalogue, pour?: { ouvrage?: string; atouts: readonly string[] }): string[] =>
+export const qualitesDesViviers = (viviers: readonly VivierDOuvrage[], cat: Catalogue, pour?: OuvrageCompose): string[] =>
   vivierDOuvrageSchema.options.filter((v) => viviers.includes(v)).flatMap((v) => VIVIERS_D_OUVRAGE[v](cat, pour));
 
 /** Les capacités magiques que peut encore recevoir l'ouvrage `ouvrage` aux Atouts `atouts` : celles de son genre d'artefact
@@ -731,20 +740,37 @@ export function capacitesDeLOuvrage(ouvrage: string | undefined, cat: Catalogue,
   const genre = t && genreDArtefactDe(t, cat);
   if (!genre) return [];
   const objet = { subType: groupeDeLArme(t, cat), qualities: [...t.qualities.map(qualityInstance), ...atouts.map((id) => ({ id }))] };
-  return capacitesMagiques(cat, genre.id).filter((id) => !qualiteSuperflue(objet, { id }, cat));
+  return capacitesMagiques(cat, genre.id).filter((id) => qualiteSuperflue(objet, { id }, cat) === null);
 }
 
-/** La cote de l'ouvrage que fait l'Activité `def` : la Difficulté de sa Disponibilité `avail`, et les DR requis, de `base` ou
- *  de l'échelon `tier` de son prix, puis d'un pas par Qualité de `visees`, vivier par vivier. SEUL calcul de la cible d'un
- *  ouvrage. LDB 23 l.78-95 ; CRB 048 l.102-127 ; ADE II 04 l.94 */
+/** Les sources des Talents qui enseignent une rune. DPG 21 l.147, l.163 */
+const SOURCES_DE_RUNES = ['runes', 'runesMajeures'] as const;
+
+/** Les runes que `artisan` a apprises et qui se gravent. DPG 33 l.7 */
+export const runesApprises = (artisan: Pick<Combatant, 'talents'>, cat: Catalogue): string[] => [...new Set(artisan.talents.flatMap(({ talentId, spec }) =>
+  (spec !== undefined && SOURCES_DE_RUNES.some((x) => x === entreeDe('talents', talentId, cat)?.specsSource) && entreeDe('qualities', spec, cat)?.rune?.dr !== undefined ? [spec] : [])))];
+
+/** La cote de l'ouvrage que fait l'Activité `def` : au prix, la Difficulté de sa Disponibilité `avail`, et les DR requis, de `base` ou
+ *  de l'échelon `tier` ; à la Qualité visée, la Difficulté et les DR de sa fiche (`rune`) ; puis un pas par Qualité de `visees`, vivier par vivier.
+ *  SEUL calcul de la cible d'un ouvrage. LDB 23 l.78-95 ; CRB 048 l.102-127 ; ADE II 04 l.94 ; DPG 33 l.7-13 */
 export function coteDeLOuvrage(
-  def: Pick<ActivityDef, 'id' | 'extended'>, { tier, avail }: { tier: StatusTier; avail: Availability }, visees: readonly string[], cat: Catalogue, base?: number,
+  def: Pick<ActivityDef, 'id' | 'extended'>, prix: { tier: StatusTier; avail: Availability } | undefined, visees: readonly string[], cat: Catalogue, base?: number,
 ): { dr: number; difficulty: Difficulty } {
-  const bareme = baremeDeLOuvrage(def, cat);
-  const dr = ouvrageDeLActivite(def).qualites.reduce((total, { vivier, dr: ajoutes = 0, moitie }) => visees
+  const { cote, qualites } = ouvrageDeLActivite(def);
+  const lue = () => {
+    if (cote.difficulte) {
+      const rune = garanti(entreeDe('qualities', visees[0], cat)?.rune, def.id, 'rune visée');
+      return { dr: rune.dr, difficulty: cote.difficulte[rune.majeure ? 'majeure' : 'ordinaire'] };
+    }
+    const bareme = baremeDeLOuvrage(def, cat);
+    const { tier, avail } = garanti(prix, def.id, 'prix de l’ouvrage');
+    return { dr: base ?? bareme.dr.find((e) => e.echelon === tier)?.dr, difficulty: bareme.difficulte[avail] };
+  };
+  const { dr: depart, difficulty } = lue();
+  const dr = qualites.reduce((total, { vivier, dr: ajoutes = 0, moitie }) => visees
     .filter((id) => VIVIERS_D_OUVRAGE[vivier](cat).includes(id))
-    .reduce((n) => (moitie ? Math.ceil(n / 2) : n + ajoutes), total), base ?? garanti(bareme.dr.find((e) => e.echelon === tier), tier, 'échelon du barème').dr);
-  return { dr: Math.max(1, dr), difficulty: bareme.difficulte[avail] };
+    .reduce((n) => (moitie ? Math.ceil(n / 2) : n + ajoutes), total), garanti(depart, def.id, 'DR de la cote'));
+  return { dr: Math.max(1, dr), difficulty };
 }
 
 /** Ce qu'enseigne un tuteur : un Talent à `talent` PX, ou une Augmentation d'Entraînement. */
@@ -868,7 +894,7 @@ export function metiersAppris(c: Combatant, def: Pick<ActivityDef, 'tests'>): Sk
   return c.skills.filter((s) => (s.advances ?? 0) > 0 && testsDeLActivite(def).some((t) => !!t.skill && refCouvre(t.skill, s)));
 }
 
-type FormesDeLObjet = Pick<TrappingData, 'preparation' | 'preparations' | 'subType'>;
+type FormesDeLObjet = Pick<TrappingData, 'preparation' | 'preparations' | 'subType' | 'weaponGroup'>;
 /** Une forme de préparation (`regles.json`, `preparations`), et l'un de ses Métiers. ZI 13 l.443-468 */
 type FormeDePreparation = NonNullable<NonNullable<EntreeDuDataset<'regles'>['preparations']>['potion']>;
 type VoieDePreparation = NonNullable<FormeDePreparation['voies']>[number];
@@ -881,11 +907,12 @@ export const formeDePreparation = (forme: PreparationId, cat: Catalogue): FormeD
 const formesDeLObjet = (t: FormesDeLObjet, cat: Catalogue): FormeDePreparation[] =>
   [...(t.preparation ? [t.preparation] : []), ...(t.preparations ?? []).map((p) => p.id)].flatMap((id) => formeDePreparation(id, cat) ?? []);
 
-/** Les Métiers qui font l'ouvrage `t` et le modificateur de leur Test, ceux de ses formes de préparation ; `undefined` d'un
- *  ouvrage dont aucune forme n'en nomme : tout Métier. ZI 13 l.447, l.457, l.468 */
-export function metiersDeLaPreparation(t: FormesDeLObjet | undefined, cat: Catalogue): VoieDePreparation[] | undefined {
-  const voies = t ? formesDeLObjet(t, cat).flatMap((f) => f.voies ?? []).filter((v) => !v.subType || v.subType.id === t.subType?.id) : [];
-  return voies.length ? voies : undefined;
+/** Les Métiers qui font l'ouvrage `t` et le modificateur de leur Test : ceux de ses formes de préparation, sinon ceux de son
+ *  Groupe ; `undefined` : tout Métier. LDB 23 l.76 ; ZI 13 l.447, l.457, l.468 */
+export function metiersDeLOuvrage(t: FormesDeLObjet | undefined, cat: Catalogue): VoieDePreparation[] | undefined {
+  if (!t) return undefined;
+  const voies = formesDeLObjet(t, cat).flatMap((f) => f.voies ?? []).filter((v) => !v.subType || v.subType.id === t.subType?.id);
+  return voies.length ? voies : entreeDe('weaponGroups', groupeDeLArme(t, cat), cat)?.metiers?.map((metier) => ({ metier }));
 }
 
 /** Le composant essentiel d'un ouvrage, en pièces de créature, aux seuls états `etats` quand il en exige. ZI 13 l.447-466, l.761 */
@@ -1039,9 +1066,7 @@ export interface CraftOption {
 
 /** Catalogue de l'Artisanat `def` : « créer de l'équipement du Chapitre 11 » (LDB 23 l.76) = tout
  *  équipement de la base à prix chiffré ET dans le commerce ordinaire (`craftSpecOf` → null sinon).
- *  La source exige seulement « les Compétences Métier appropriées » (LDB 23 l.76), sans table
- *  d'adéquation Métier→objet — jeu sans MJ : catalogue non restreint (le Métier reste requis), point
- *  ouvert tranché en donnée. Trié par famille puis prix croissant. Lit `trappingsEnVente`. Chaque ouvrage est coté à la
+ *  Le Métier que demande chacun est jugé à l'engagement (`metiersDeLOuvrage`). Trié par famille puis prix croissant. Lit `trappingsEnVente`. Chaque ouvrage est coté à la
  *  version de Taille où il naît chez l'artisan de Taille `artisan`, aux Atouts et Défauts visés, ses matériaux `offerts`
  *  ou non (`ouvrageDArtisanat`). ADE II 02 l.751 ; ADE II 04 l.94 ; ADE3 11 l.19 */
 export function craftCatalog(def: Pick<ActivityDef, 'id' | 'extended'>, cat: Catalogue = catalogueDuProcessus(), artisan?: SizeCategory, vise: Omit<OuvrageVise, 'offerts'> = { atouts: [], defauts: [] }, offerts: (id: string) => boolean = () => false): CraftOption[] {

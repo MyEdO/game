@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { structureDuDomaine } from './interne/domaine';
 import { nommerChamps } from './meta';
 import { ref, refs, specDe } from './ref';
-import { conservationSchema, genreDArmeSchema, matiereDArmureSchema, moneySchema, preparationSchema } from './valeurs';
+import { conservationSchema, enumNomme, genreDArmeSchema, matiereDArmureSchema, moneySchema, preparationSchema } from './valeurs';
 
 /** Le composant essentiel : des unités de pièces d'une des créatures, ou d'une créature de leur genre. ZI 13 l.761 */
 const composantSchema = nommerChamps(z.strictObject({
@@ -65,6 +65,27 @@ export const runeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   majeure: { label: 'Rune maîtresse' },
   exempteDOrgueil: { label: 'Exempte de la Règle de l’Orgueil' },
 }), admissionRunique('la rune naine : seule une Qualité la déclare'));
+
+/** Ce qu'un objet ajoute aux Tests étendus des ouvrages d'une Compétence. DPG 26 l.43 */
+export const modDOuvrageSchema = nommerChamps(z.strictObject({
+  competence: ref('skill'),
+  valeur: z.number().int(),
+}), {
+  competence: { label: 'Compétence' },
+  valeur: { label: 'Modificateur' },
+});
+
+/** Le défaut d'une rune, tu tant qu'elle n'a pas servi. DPG 33 l.49-51 */
+export const defautDeRuneSchema = enumNomme({ latent: 'Défaut caché' });
+
+/** Combien de runes tient un objet. DPG 33 l.17, l.43 */
+export const runesNainesSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  parObjet: z.number().int().positive(),
+  majeuresParObjet: z.number().int().positive(),
+}), {
+  parObjet: { label: 'Runes au plus' },
+  majeuresParObjet: { label: 'Runes maîtresses au plus' },
+}), admissionRunique('le nombre de runes d’un objet : seule sa fiche de `regles.json` le déclare'));
 
 /** Une forme de rune naine : ses supports, et la portée de son bienfait. DPG 33 l.29-33, 34 l.265 */
 export const formeRuniqueSchema = structureDuDomaine(nommerChamps(z.strictObject({

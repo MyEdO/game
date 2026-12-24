@@ -2343,7 +2343,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const jusquA = o.jours === undefined ? ctx.defaultUntilTime : garanti(ctx.now, o.op, 'heure de jeu') + formuleDuCtx(o.jours, sujets, ctx) * MINUTES_PER_DAY;
         for (const objet of munitions ? [munitions] : enJeu) {
           const posees = tirees.filter((q) => {
-            const instance: QualityInstance = Object.assign(qualityInstance(q), jusquA === undefined ? {} : { jusquA });
+            const gravee = ctx.now !== undefined && entreeDe('qualities', q.id, cat)?.rune !== undefined;
+            const instance: QualityInstance = Object.assign(qualityInstance(q), jusquA === undefined ? {} : { jusquA }, gravee ? { rune: { le: ctx.now, ...(o.defaut ? { defaut: o.defaut } : {}) } } : {});
             if (qualiteSuperflue(objet, instance, cat)) return false;
             objet.qualities = fondreLesQualites(objet.qualities, [instance], cat);
             return true;

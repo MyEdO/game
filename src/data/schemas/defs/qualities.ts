@@ -169,6 +169,8 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   magic: z.boolean().optional(),
   /** Objet magique, lu par `estQualiteMagique` ; ses attaques sont magiques. ADE II 04 l.214 ; VDM 12 l.788 */
   objetMagique: z.boolean().optional(),
+  /** DPG 33 l.31, 34 l.119 */
+  matiereSeule: z.literal(true).optional(),
   /** LDB 60 l.26 ; LDB 60 l.30 */
   repetable: z.boolean().optional(),
   /** Sa Cible (`specsSource: ciblesPsy`) se renomme à la fin de l'aventure. DPG 34 l.53 */
@@ -239,8 +241,9 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   paIrreductibles: { label: 'PA irréductibles', hint: 'Ni un Talent ni un Atout de l’attaquant ne réduisent les PA de la pièce ; ce qui ignore toute l’armure les ignore' },
   magic: { label: 'Attaques magiques' },
   objetMagique: { label: 'Objet magique' },
+  matiereSeule: { label: 'Matière, non enchantement', hint: 'L’objet que sa seule matière rend magique reçoit encore une rune naine' },
   repetable: { label: 'Peut être pris plusieurs fois' },
-  cibleRenommable: { label: 'Cible renommée en fin d’aventure' },
+  cibleRenommable: { label: 'Cible parmi les Rancunes de sang', hint: 'Choisie par le graveur, elle se renomme en fin d’aventure' },
   withheldOnRestraint: { label: 'Neutralisé pendant la retenue' },
   beats: { label: 'Qualités supplantées' },
 });

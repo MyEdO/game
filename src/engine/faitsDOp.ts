@@ -422,7 +422,7 @@ export const deDuTirage = (o: OpDeTirage, cat: Catalogue): DiceSpec => (o.table 
 
 /** La rangée `ops` pose-t-elle à l'un des `objets` une Qualité qu'il ne peut pas recevoir (`qualiteRefusee`) ? ADE II 04 l.351, l.371 */
 const rangeeRefusee = (ops: readonly GameOp[], objets: readonly ItemInstance[], cat: Catalogue): boolean =>
-  ops.some((o) => o.op === 'poserDesQualites' && o.qualites?.some((q) => objets.some((objet) => qualiteRefusee(objet, q.id, cat))));
+  ops.some((o) => o.op === 'poserDesQualites' && o.qualites?.some((q) => objets.some((objet) => qualiteRefusee(objet, q.id, cat) !== null)));
 
 /** Un dé d'une op `rollTable`, à son modificateur ; `rangee` et la face qui la donne (`rolled`) quand l'op la joue. */
 type DeDuTirage = { champ: string; mod: number } & ({ rolled: number; rangee: RangeeDeTirage } | { rolled?: undefined; rangee?: undefined });
@@ -519,7 +519,7 @@ function jouerSurLesObjets(ops: readonly GameOp[], ctx: OpsCtx, objets: ItemInst
       if (!don) objets.length = 0;
       objets.push(itemFromGive({ ...o, trappingId: o.objet?.id, spec: o.objet?.spec, price: undefined }, () => `don-${rang}-${objets.length}`, undefined, ctx.resolveTrapping, undefined, cat));
     } else if (o.op === 'poserDesQualites' && o.qualites && !munitionDesQualites(o, objets[0], ctx.resolveTrapping, cat)) {
-      for (const objet of objets) objet.qualities = [...objet.qualities, ...o.qualites.map(qualityInstance).filter((q) => !qualiteSuperflue(objet, q, cat))];
+      for (const objet of objets) objet.qualities = [...objet.qualities, ...o.qualites.map(qualityInstance).filter((q) => qualiteSuperflue(objet, q, cat) === null)];
     } else if (o.op === 'rollTable') {
       for (const { champ, rolled, rangee } of desDuTirage(o, ctx, (c) => ctx.des?.get(cleDeDe(rang, c)), objets)) {
         if (rangee) jouerSurLesObjets(rangee.ops, { ...ctx, rolled, des: sousVueDesDes(ctx.des, cleDeDe(rang, champ)) }, objets);

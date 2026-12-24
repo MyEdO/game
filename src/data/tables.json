@@ -28834,7 +28834,24 @@
           ]
         },
         "ops": [],
-        "maison": "Auspicious Runes : aucune Activité Forger une rune n’est jouée, la rangée tient en une ligne de journal"
+        "pourTous": true,
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "grantReverseToken",
+                "activite": {
+                  "id": "graver-une-rune"
+                },
+                "illimite": true,
+                "entreDeuxAventures": true
+              }
+            ]
+          }
+        }
       },
       {
         "id": "karak-vieux-mentor",

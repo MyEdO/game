@@ -31,6 +31,7 @@ import {
 } from './valeurs';
 import { proseNommee } from './prose';
 import { geoleSchema, graviteSchema, issueDuDelitSchema } from './justice';
+import { defautDeRuneSchema } from './fabrication';
 import { departDuContactSchema, relationDuContactSchema, serviceDuContactSchema } from './contacts';
 import { relationSchema, tenantDeFactionSchema } from './faction';
 import { facteurDeLaJaugeSchema, refuserLeFacteurInconnu } from './jauge';
@@ -1573,6 +1574,8 @@ const DECLARATIONS_D_OPS = {
     qualites: listeSansCle(z.array(qualityRefSchema).min(1)).optional(),
     cible: tirageDeCibleSchema.optional(),
     auChoix: polariteSchema.optional(),
+    /** DPG 33 l.49 */
+    defaut: defautDeRuneSchema.optional(),
     jours: formulaSchema.optional(),
     enMunitions: nommerChamps(z.strictObject({ nombre: formulaSchema, objets: refs('trapping', { min: 1 }) }), { nombre: { label: "nombre", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, objets: { label: "munitions", texte: { regime: "technique" } } }).optional(),
   })
@@ -1589,7 +1592,7 @@ const DECLARATIONS_D_OPS = {
       const refuse = groupeTirableRefuse(cible.table.id, q.id, specAuCatalogue, cat());
       if (refuse) ctx.addIssue({ code: 'custom', path: ['cible'], message: `Qualité « ${q.id} » : la table de Cibles « ${cible.table.id} » tire un Groupe absent de sa source d’arguments (« ${refuse} »…).` });
     };
-  }), { op: { label: "opération" }, qualites: { label: "Qualités posées" }, cible: { label: "Cible tirée" }, auChoix: { label: "Qualité au choix" }, enMunitions: { label: "en munitions" }, jours: { label: "durée en jours", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
+  }), { op: { label: "opération" }, qualites: { label: "Qualités posées" }, cible: { label: "Cible tirée" }, auChoix: { label: "Qualité au choix" }, defaut: { label: "défaut de la rune posée" }, enMunitions: { label: "en munitions" }, jours: { label: "durée en jours", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
   /** `taillerLObjet` — la Taille pour laquelle est fait l'objet en jeu (`OpsCtx.objet`), ou chaque armure du porteur qui
    *  n'est pas à la sienne (`armures`). ADE II 04 l.306, l.322-337 */
   taillerLObjet: nommerChamps(z.strictObject({ op: z.literal('taillerLObjet'), pour: sizeCategorySchema.optional(), armures: z.literal(true).optional(), retire: refs('quality', { min: 1 }).optional() }), {

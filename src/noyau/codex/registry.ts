@@ -46,6 +46,7 @@ import {
   saisonSchema,
   symptomSeveritySchema,
   genreDArmeSchema,
+  matiereDArmureSchema,
 } from '../../data/schemas/grammaire/valeurs';
 import { file as fichierDisponibilite } from '../../data/schemas/defs/disponibilite';
 import { file as fichierRecolte } from '../../data/schemas/defs/recolte';
@@ -524,10 +525,29 @@ const advancementRow = (category: 'skills' | 'talents', brut: AdvancementRef, ca
 const chips = (title: string, rows: CodexRow[]): CodexSection | null =>
   rows.length ? { title, layout: 'chips', rows } : null;
 
+/** Les Métiers `specs`, chacun lié à sa fiche. LDB 23 l.76 */
+const metierRows = (specs: readonly string[], cat: Catalogue): CodexRow[] => specs.map((spec) => idRefRow('skills', 'metier', spec, undefined, cat));
+
+/** Les objets qu'admettent les `supports` d'une forme de rune : ses Groupes, à leur matière, ses objets et ses engins nommés.
+ *  DPG 33 l.29-33 */
+const rangeesDeSupports = (supports: NonNullable<EntreeDuDataset<'artefacts'>['runique']>['supports'] | undefined, cat: Catalogue): CodexRow[] => [
+  ...(supports?.groupes ?? []).map((id) => idRefRow('weaponGroups', id, undefined, supports?.matiere && tr('codex.fiche.groupeEn', { groupe: weaponGroupLabel(id, cat), matiere: libelleDeValeur(matiereDArmureSchema, supports.matiere) }), cat)),
+  ...(supports?.objets ?? []).map((id) => idRefRow('trappings', id, undefined, undefined, cat)),
+  ...(supports?.engins ?? []).map((id) => idRefRow('siegeEngines', id, undefined, undefined, cat)),
+];
+
+/** Ce que marque la forme de rune `a` : ses supports, ses voisins à leur malus, les pièces où son bienfait s'étend.
+ *  DPG 33 l.29-33, 34 l.119 */
+const supportsDeLaForme = (a: EntreeDuDataset<'artefacts'> | undefined, cat: Catalogue): (CodexSection | null)[] => (a?.runique ? [
+  chips(tr('codex.fiche.supportsDeRune', { forme: a.label }), rangeesDeSupports(a.runique.supports, cat)),
+  chips(tr('codex.fiche.supportsVoisins', { forme: a.label, malus: a.runique.malusDesVoisins ?? 0 }), rangeesDeSupports(a.runique.voisins, cat)),
+  chips(tr('codex.fiche.formeEtendue', { forme: a.label }), rangeesDeSupports({ objets: a.runique.etendueA }, cat)),
+] : []);
+
 /** Le rôle d'outillage d'une Possession (`outillage`) et les Métiers qu'elle sert, tous sans liste. LDB 23 l.76 */
 const outillageSection = (o: TrappingData['outillage'], cat: Catalogue): CodexSection | null => o ? chips(
   tr(o.role === 'outils' ? 'codex.fiche.outils' : 'codex.fiche.atelier'),
-  o.metiers ? o.metiers.map((spec) => idRefRow('skills', 'metier', spec, undefined, cat)) : [{ t: 'text', text: tr('codex.fiche.toutMetier') }],
+  o.metiers ? metierRows(o.metiers, cat) : [{ t: 'text', text: tr('codex.fiche.toutMetier') }],
 ) : null;
 /** Ligne cross-réf d'une `TrappingRef` STRUCTURÉE (#904) : la FORME de la référence désigne SON
  *  foyer — `id`→Possessions, `{id, type}`→Créatures, Véhicules ou Engins de siège selon `type` — jamais une
@@ -1919,6 +1939,7 @@ const CODEX_SPECS = {
           chips(tr('codex.fiche.atoutsAuChoix'), auChoix.map((id) =>
             idRefRow('qualities', id, undefined, qualityRefLabel(t.qualities.find((q) => q.id === id)!, cat), cat))),
           outillageSection(t.outillage, cat),
+          chips(tr('codex.fiche.modsDOuvrage'), (t.modsDOuvrage ?? []).map(({ competence: { id }, valeur }) => idRefRow('skills', id, undefined, `${refLabelAuCatalogue('skills', { id }, undefined, cat)} ${avecSigne(valeur)}`, cat))),
           props.length ? { title: tr('codex.fiche.proprietes'), layout: 'list', rows: [{ t: 'text', text: props.join(' · ') }] } : null,
           prixParSujetSection(t, cat),
           passiveSection([...(t.passive ?? []), ...(t.passifDArme ?? [])], undefined, cat),
@@ -1948,12 +1969,12 @@ const CODEX_SPECS = {
   },
   weaponGroups: {
     label: 'codex.fiche.groupesDObjet', genre: 'codex.genre.groupesDObjet', group: 'equipement',
-    // CRB 086 l.73-78 ; #6163
+    // CRB 086 l.73-78 ; LDB 23 l.76 ; #6163
     build: (bibliotheque, cat) => {
       const groupes = collectionDuCatalogue('weaponGroups', cat);
       return groupes.filter((g) => groupeLuSous(g.id, cat) === g.id).map((g) => depuisEnveloppe(g, {
         sub: valeurFR(fichierGroupesDArmes, 'kind', garanti(entreeDuCoeurDe('weaponGroups', g.id, cat), g.id, 'groupe d’armes').kind),
-        sections: sections(...reverseSections('weaponGroups', groupes.filter((h) => groupeLuSous(h.id, cat) === g.id).map((h) => h.id), bibliotheque, cat)),
+        sections: sections(chips(tr('codex.fiche.metiers'), metierRows(g.metiers ?? [], cat)), ...reverseSections('weaponGroups', groupes.filter((h) => groupeLuSous(h.id, cat) === g.id).map((h) => h.id), bibliotheque, cat)),
       }, cat));
     },
   },
@@ -1967,10 +1988,15 @@ const CODEX_SPECS = {
           : null),
         fact(tr('codex.fiche.tempsDeCreation'), a.semaines ? tr('codex.fiche.semainesDeCreation', { n: a.semaines, s: pluriel(a.semaines) }) : null),
         fact(tr('codex.fiche.unites'), a.unites),
+        fact(tr('codex.fiche.rayonDeRune'), a.runique?.rayonMeters ? tr('codex.fiche.rayonDeRune.valeur', { m: a.runique.rayonMeters }) : null),
         fact(tr('codex.fiche.disponibilite'), a.availability && libelleDeValeur(availabilitySchema, a.availability)),
         fact(tr('codex.fiche.possessionsCouvertes'), [...(a.categories ?? []).map((c) => libelleDeValeur(trappingCategorieSchema, c)), ...(a.shield ? [tr('codex.fiche.bouclier')] : [])].join(', ') || null),
       ),
-      sections: sections(...reverseSections('artefacts', a.id, bibliotheque, cat)),
+      sections: sections(
+        ...supportsDeLaForme(a, cat),
+        chips(tr('codex.fiche.supportsAuRayonDouble'), rangeesDeSupports({ objets: a.runique?.supportsAuRayonDouble }, cat)),
+        ...reverseSections('artefacts', a.id, bibliotheque, cat),
+      ),
     }, cat)),
   },
   astres: {
@@ -1992,6 +2018,8 @@ const CODEX_SPECS = {
           traitArgSkeleton({ specsSource: q.specsSource }) ?? '',
         ),
         meta: facts(
+          fact(tr('codex.fiche.drDeGravure'), q.rune ? q.rune.dr ?? tr('codex.fiche.drDeGravure.aucun') : null),
+          fact(tr('codex.fiche.runeMajeure'), q.rune?.majeure ? tr('codex.fiche.runeMajeure.une') : null),
           fact(tr('codex.fiche.agit'), q.agit ? libelleDeValeur(porteeDeLaQualiteSchema, q.agit) : null),
           fact(tr('codex.fiche.magieSi'), q.magieSi ? humanizeCondition(q.magieSi, [], false, cat) : null),
           fact(tr('codex.fiche.matiereDOuvrage'), q.matiere ? tr('codex.fiche.matiereDOuvrage.valeur', {
@@ -2002,6 +2030,7 @@ const CODEX_SPECS = {
           fact(tr('codex.fiche.grief'), q.grief ? tr(q.grief.sauf ? 'codex.fiche.grief.sauf' : 'codex.fiche.grief.peuple', { peuple: refLabelAuCatalogue('groups', q.grief.peuple, undefined, cat), visite: refLabelAuCatalogue('effectTables', q.grief.visite, undefined, cat), sauf: (q.grief.sauf ?? []).map((s) => refLabelAuCatalogue('qualities', { id: s }, undefined, cat)).join(', ') }) : null),
         ),
         sections: sections(
+          ...(q.rune ? (q.artefacts ?? []).flatMap((id) => supportsDeLaForme(entreeDe('artefacts', id, cat), cat)) : []),
           chips(tr('codex.fiche.qualitesConferees'), rangeesDeQualites(q.confere, cat)),
           passiveSection(q.passive, undefined, cat),
           degats ? { title: tr('codex.fiche.degats'), layout: 'list', rows: [{ t: 'text', text: degats }] } : null,
@@ -2534,7 +2563,7 @@ const CODEX_SPECS = {
         chips(tr('codex.fiche.competenceLibre'), (a.freeSkill ?? []).map((s) => idRefRow('skills', s.id, s.spec, undefined, cat))),
         passiveSection(a.onSuccess, tr('codex.fiche.effetDeReussite'), cat),
         outcomeBandsSection(a.outcomes, cat),
-        regleChips(a.rule ?? (a.extended && 'ouvrage' in a.extended ? { type: 'regle', id: a.extended.ouvrage.cote.bareme.id } : undefined), cat),
+        regleChips(a.rule ?? (a.extended && 'ouvrage' in a.extended && a.extended.ouvrage.cote.bareme ? { type: 'regle', id: a.extended.ouvrage.cote.bareme.id } : undefined), cat),
       ),
     }, cat)),
   },

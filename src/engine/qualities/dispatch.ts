@@ -18,8 +18,9 @@ import type { QualityCapabilities } from '../../data/schemas/defs/qualities';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { critTableKeyFor } from '../../data/schemas/catalogue/criticals';
-import { groupeDeLArme, qualityInstance } from '../../data/schemas/catalogue/objets';
+import { groupeDeLArme, qualityInstance, supportRunique } from '../../data/schemas/catalogue/objets';
 import type { QualityRef } from '../../data/schemas/grammaire/reference';
+import type { RaisonDuRefus } from '../journal';
 import type { GameOp, OpPassive } from '../ops';
 import { loadRegister, weaponLoaded } from '../weaponLoad';
 import { versionDeLInstance, type SizeCategory } from '../size';
@@ -46,7 +47,9 @@ export type QualityCarrier = { qualities: QualityInstance[]; weaponGroup?: strin
   /** La magie de l'objet dort (`ItemInstance.magieEndormie`) : ses Qualités propres d'objet magique n'agissent pas. */
   magieEndormie?: string
   /** Le type d'arme de l'objet : `type` d'une `Weapon`, `kind` d'un `ItemInstance`, lus par `selonLObjet`. */
-  type?: string; kind?: string };
+  type?: string; kind?: string;
+  /** L'id du catalogue de l'objet, dont se lit la forme d'une rune. */
+  trappingId?: string };
 
 /** Un objet qui nomme les lignes de DR de ses passifs : son libellé et son trapping de catalogue. */
 type ObjetALignes = QualityCarrier & { label: string; trappingId?: string };
@@ -222,11 +225,27 @@ function clausesALObjet(q: QualityData | undefined, w: QualityCarrier, cat: Cata
   return q.selonLObjet.filter((c) => (c.exemplaires === undefined || exemplaires >= c.exemplaires) && (c.exemplairesMax === undefined || exemplaires <= c.exemplairesMax) && (c.type === undefined || c.type === type) && (c.groupes === undefined || c.groupes.some((g) => g === groupe)));
 }
 
-/** L'objet `w` ne peut-il pas recevoir la Qualité `id` : son Groupe l'exclut, ou une de ses Qualités ? ADE II 04 l.351, l.371 */
-export function qualiteRefusee(w: QualityCarrier, id: string, cat: Catalogue): boolean {
-  const { groupesExclus = [], exclut = [] } = entreeDe('qualities', id, cat) ?? {};
+/** Ce qui empêche l'objet `w` de recevoir la Qualité `id`, ou `null` : son Groupe l'exclut, ou une de ses Qualités, ou les
+ *  règles des runes (`refusDeLaRune`). ADE II 04 l.351, l.371 ; DPG 33 l.17-43 */
+export function qualiteRefusee(w: QualityCarrier, id: string, cat: Catalogue): RaisonDuRefus | null {
+  const data = entreeDe('qualities', id, cat);
+  const { groupesExclus = [], exclut = [] } = data ?? {};
   const groupe = groupeDeLArme(w, cat);
-  return groupesExclus.some((g) => g === groupe) || (exclut.length > 0 && qualitesDeLObjet(w, cat).some((r) => exclut.some((e) => e === r.id)));
+  if (groupesExclus.some((g) => g === groupe) || (exclut.length > 0 && qualitesDeLObjet(w, cat).some((r) => exclut.some((e) => e === r.id)))) return { motif: 'qualiteInadmise', qualite: { id } };
+  return data?.rune ? refusDeLaRune(w, data, cat) : null;
+}
+
+/** Ce qui empêche l'objet `w` de recevoir la rune `q` : un support d'une autre forme, la magie d'un objet sans rune hors de
+ *  celle de sa seule matière, ou le nombre de ses runes et de ses runes maîtresses (fiche `runes-naines-regles`).
+ *  DPG 33 l.17, l.29-33, l.43 */
+function refusDeLaRune(w: QualityCarrier, q: QualityData, cat: Catalogue): RaisonDuRefus | null {
+  const { trappingId } = w;
+  if (trappingId !== undefined && !q.artefacts?.some((genre) => supportRunique(genre, { type: 'trapping', id: trappingId }, cat))) return { motif: 'runeHorsForme', qualite: { id: q.id } };
+  const { parObjet, majeuresParObjet } = garanti(entreeDe('regles', 'runes-naines-regles', cat)?.runesNaines, 'runes-naines-regles', 'nombre de runes d’un objet');
+  const runes = w.qualities.flatMap(({ id }) => entreeDe('qualities', id, cat)?.rune ?? []);
+  if (!runes.length && capacitesDeLObjet(w, cat).some(({ id }) => !entreeDe('qualities', id, cat)?.capabilities?.matiereSeule)) return { motif: 'dejaMagique' };
+  if (runes.length >= parObjet) return { motif: 'runesAuMaximum', max: parObjet };
+  return q.rune?.majeure && runes.filter((r) => r.majeure).length >= majeuresParObjet ? { motif: 'runesMajeuresAuMaximum', max: majeuresParObjet } : null;
 }
 
 /** Les capacités magiques de `w` : ses Qualités propres d'objet magique qu'aucune autre des siennes ne confère.
@@ -237,15 +256,17 @@ export function capacitesDeLObjet(w: QualityCarrier, cat: Catalogue): QualityIns
   return propres.filter((q) => entreeDe('qualities', q.id, cat)?.capabilities?.objetMagique && !conferees.has(refKey(q.id, q.arg)));
 }
 
-/** `w` ne peut-il plus recevoir la Qualité `q` : il la refuse (`qualiteRefusee`), il l'a déjà sans qu'elle se répète, ou elle
- *  ferait dépasser le nombre de ses capacités magiques (fiche `creation-d-artefact`) ? ADE II 04 l.216, l.251, l.351, l.371 */
-export function qualiteSuperflue(w: QualityCarrier, q: QualityInstance, cat: Catalogue): boolean {
+/** Ce qui empêche `w` de recevoir encore la Qualité `q`, ou `null` : il la refuse (`qualiteRefusee`), il l'a déjà sans qu'elle
+ *  se répète, ou elle ferait dépasser le nombre de ses capacités magiques (fiche `creation-d-artefact`).
+ *  ADE II 04 l.216, l.251, l.351, l.371 */
+export function qualiteSuperflue(w: QualityCarrier, q: QualityInstance, cat: Catalogue): RaisonDuRefus | null {
   const capacites = entreeDe('qualities', q.id, cat)?.capabilities;
-  if (qualiteRefusee(w, q.id, cat)) return true;
-  if (!capacites?.repetable && qualitesDeLObjet(w, cat).some((r) => refKey(r.id, r.instance.arg) === refKey(q.id, q.arg))) return true;
-  if (!capacites?.objetMagique) return false;
+  const refus = qualiteRefusee(w, q.id, cat);
+  if (refus) return refus;
+  if (!capacites?.repetable && qualitesDeLObjet(w, cat).some((r) => refKey(r.id, r.instance.arg) === refKey(q.id, q.arg))) return { motif: 'qualiteDejaLa', qualite: { id: q.id } };
+  if (!capacites?.objetMagique) return null;
   const { capacitesMax } = garanti(entreeDe('regles', 'creation-d-artefact', cat)?.creationDArtefact, 'creation-d-artefact', 'création d’un artefact');
-  return capacitesDeLObjet({ ...w, qualities: [...w.qualities, q] }, cat).length > capacitesMax;
+  return capacitesDeLObjet({ ...w, qualities: [...w.qualities, q] }, cat).length > capacitesMax ? { motif: 'capacitesAuMaximum', max: capacitesMax } : null;
 }
 
 /** Les Qualités `base` et celles qu'on y pose, `ajoutees` : la prise d'une Qualité à Indice qui se répète monte l'Indice de

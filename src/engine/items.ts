@@ -900,6 +900,15 @@ export function retirerLesUnites(
   for (const { it, n } of sorties.values()) a.push(entreeDeFait(c, faitDePossession(c, objetPossede(it, cat), -n), source));
 }
 
+/** L'objet `uid` de `c` seul de son lot : d'un paquet, une unité en sort, déposée, sous un `uid` neuf. Mute `c`. DPG 33 l.7 */
+export function isolerDuLot(c: Combatant, uid: string, idNeuf: FabriqueDId, cat: Catalogue): ItemInstance {
+  const lot = garanti(c.items?.find((i) => i.uid === uid), uid, 'objet du lot');
+  if (unitesDeLObjet(lot) <= 1) return lot;
+  const unite = { ...partDuLot(lot, 1), uid: idNeuf('it'), equipped: false };
+  retirerLesUnites(c, { [uid]: 1 }, [], undefined, cat);
+  return recevoirLObjet(c, unite, cat);
+}
+
 /** Objet « custom » minimal (trinket / objet de quête) quand le nom n'est PAS un vrai trapping de la
  *  base : permet de donner un objet au groupe via `giveTrapping` sans entrée de données (cf. retrait de
  *  l'inventaire de groupe — « donner un objet = un trapping custom OU réel »). kind `misc`, sans stats. */

@@ -19,7 +19,7 @@ import { withBourseMoney, bourseOf } from '../engine/bourse';
 import { toBrass } from '../engine/money';
 import { actorStatus } from '../engine/social';
 import { degatsSubis } from '../engine/repair';
-import { activityById } from '../engine/activities';
+import { activityById, viseUnObjetPossede } from '../engine/activities';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -60,8 +60,8 @@ const heros = (id: string, speciesId = 'nains', careerId = 'soldat'): Combatant 
   withBourseMoney(createHero({ idNeuf: idsDeTest, speciesId, careerId, label: id, seed: 5, id }), { gold: 20, silver: 0, brass: 0 }, idsDeTest);
 
 const ICI = lieuDeTest('karak');
-/** L'interlude de trois semaines ouvert au karak pour `party`, chaque héros tirant `r`. */
-function auKarak(r: Rangee, party: Combatant[], choisir?: ChoisitCle, de = 50, prepare: (banc: Banc) => void = () => undefined, catalogue = catalogueDuBanc()): Banc {
+/** L'interlude de trois semaines ouvert au karak pour `party`, chaque héros tirant `r`, ou la rangée que `r` lui donne. */
+function auKarak(r: Rangee | ((heros: string | undefined) => Rangee), party: Combatant[], choisir?: ChoisitCle, de = 50, prepare: (banc: Banc) => void = () => undefined, catalogue = catalogueDuBanc()): Banc {
   const banc = ouvrirLeBanc({ catalogue, graine: 11, desFixes: true, etat: { party, screen: 'interlude', bank: [] } });
   banc.setState((s) => ({
     worldMap: { id: 'w', label: 'W', routes: [], places: [{ id: ICI, label: 'Karak', pos: { x: 0, y: 0 }, scene: { id: ICI }, services: [], tenant: { faction: { id: FACTION.id } } }] },
@@ -69,7 +69,7 @@ function auKarak(r: Rangee, party: Combatant[], choisir?: ChoisitCle, de = 50, p
   }));
   prepare(banc);
   banc.actions.ouvrirLInterlude(3);
-  draineEtapes(banc.getState, 60, (e) => (e.table && !e.table.result ? (e.table.tableId === KARAK ? jetDe(r) : 1) : e.kind === 'testDeBete' || (e.de && !e.de.result) ? de : undefined), choisir);
+  draineEtapes(banc.getState, 60, (e) => (e.table && !e.table.result ? (e.table.tableId === KARAK ? jetDe(typeof r === 'function' ? r(e.actorId) : r) : 1) : e.kind === 'testDeBete' || (e.de && !e.de.result) ? de : undefined), choisir);
   return banc;
 }
 const h = (banc: Banc, id: string) => banc.getState().party.find((x) => x.id === id)!;
@@ -216,6 +216,14 @@ describe('l’impôt de chacun (LSS 41 l.41)', () => {
     expect(toBrass(bourseOf(party[0])) - toBrass(bourseOf(h(banc, 'A')))).toBe(du[st.tier] * st.standing);
     expect(toBrass(bourseOf(h(banc, 'B')))).toBe(toBrass(bourseOf(party[1])));
   });
+});
+
+it('des runes propices tirées par un seul héros offrent à chaque participant d’inverser ses Tests de gravure, sans limite (LSS 41 l.125)', () => {
+  const r = rangee((x) => !!x.pourTous && JSON.stringify(x.consequence).includes('"grantReverseToken"'));
+  const calme = rangee((x) => !x.ops.length && !x.consequence);
+  const banc = auKarak((id) => (id === 'A' ? r : calme), [heros('A'), heros('B')]);
+  const jetons = ['A', 'B'].map((id) => (h(banc, id).activeEffects ?? []).flatMap((e) => (e.reverseToken ? [e.reverseToken] : [])));
+  expect(jetons.map((x) => x.map((j) => [viseUnObjetPossede(activityById(j.activite!, catalogueDuProcessus())!), j.illimite]))).toEqual([[[true, true]], [[true, true]]]);
 });
 
 describe('la bête malade (LSS 41 l.45)', () => {

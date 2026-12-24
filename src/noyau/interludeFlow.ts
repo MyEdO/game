@@ -133,6 +133,7 @@ import {
   itemFromTrappingById,
   objetTenu,
   recevoirLObjet,
+  isolerDuLot,
   retirerLesUnites,
   revelerLObjet,
   unitesDeLObjet,
@@ -259,6 +260,7 @@ import {
   coteDeLOuvrage,
   craftSpecOf,
   faitUnOuvrage,
+  viseUnObjetPossede,
   articleACommander,
   composantsACommander,
   composantsDeLOuvrage,
@@ -1301,6 +1303,22 @@ function craftStart(get: Get, set: Set, heroId: string, def: ActivityDef, c: Com
   for (const e of [...verses, ...journaliserLOuvrage(get, h2, uid, lu.metier, debits, source)]) get().ecrireAuJournal(e);
 }
 
+/** Engage la gravure que compose `c`, que le choix `pratiquer` a jugée (`refusDeLaComposition`) : l'ouvrage vise l'objet
+ *  choisi, seul de son lot (`isolerDuLot`), à la cote de la rune ; l'engagement ne consomme aucune Activité. DPG 33 l.7-9 */
+function graver(get: Get, set: Set, heroId: string, def: ActivityDef, c: CompositionDActivite, source: SourceDuFait): void {
+  const { catalogue: cat, forgerUnId } = get();
+  const h = structuredClone(garanti(porteurParId(get(), heroId), heroId, 'héros qui grave'));
+  const lu = metierDeLOuvrage(get(), h, def, undefined);
+  if ('refus' in lu) throw new Error(`Gravure de ${heroId} engagée sans Compétence`);
+  const { uid: objetUid, trappingId } = isolerDuLot(h, garanti(c.cibles.itemUid, heroId, 'objet à graver'), forgerUnId, cat);
+  const { dr, difficulty } = coteDeLOuvrage(def, undefined, c.atouts, cat);
+  const { groupId } = c.cibles;
+  const uid = forgerUnId('ouvrage');
+  ecrireLOuvrage(h, uid, { activite: def.id, objet: { trappingId: garanti(idDObjet(garanti(trappingId, objetUid, 'Possession gravée'), cat), objetUid, 'Possession gravée'), ...(groupId === undefined ? {} : { spec: groupId }), uid: objetUid }, qualites: [...c.atouts], fait: 0, cible: dr, difficulte: difficulty });
+  set(ecrireActeur(get(), heroId, () => h));
+  for (const e of journaliserLOuvrage(get, h, uid, lu.metier, {}, source)) get().ecrireAuJournal(e);
+}
+
 /** Ce que l'ouvrage retient des `pieces` versées : l'état de la moins bien gardée, et si l'une vient d'une dépouille. Une
  *  pièce qu'aucune récolte ne date est conservée. ZI 13 l.388-400, l.447-466, l.804 */
 function composantVerse(pieces: readonly ItemInstance[]): Pick<OuvrageEnCours, 'composant'> {
@@ -1478,7 +1496,7 @@ function paireDeLArtefact(step: CascadeStep, { steps, index }: { steps: readonly
 }
 
 /** Verse à l'artefact le DR le plus faible des deux Tests de sa séance ; à sa cible, les deux Tests du produit fini la
- *  suivent, au Savoir et au Métier des mêmes créateurs. ADE II 04 l.94-104 */
+ *  suivent, au Savoir et au Métier des mêmes créateurs ; en deçà, la conséquence de la bande de l'Activité se joue. ADE II 04 l.94-104 ; DPG 33 l.49 */
 const appliquerLaSeance: CascadeApplier = (get, set, step, _hero, sctx) => {
   const paire = paireDeLArtefact(step, sctx);
   if (!paire) return {};
@@ -1486,11 +1504,20 @@ const appliquerLaSeance: CascadeApplier = (get, set, step, _hero, sctx) => {
   const ouvrageDe = garanti(step.meta?.ouvrageDe, step.id, 'héros de l’artefact');
   const h = garanti(herosDeLInterlude(get()).find((x) => x.id === ouvrageDe), ouvrageDe, 'héros de l’artefact');
   const ouvrageUid = garanti(step.meta?.ouvrageUid, step.id, 'artefact de la séance');
-  const { fait, cible } = garanti(ouvrageEnCours(h, ouvrageUid), ouvrageUid, 'artefact en cours');
-  const { total, done, echoue } = progresDeLaSeance(aggregateBatchRolls(paire.map(bandRowOfStep), 'tous'), paire.map(({ result }) => result), fait, cible, cat);
+  const { fait, cible, activite } = garanti(ouvrageEnCours(h, ouvrageUid), ouvrageUid, 'artefact en cours');
+  const jet = aggregateBatchRolls(paire.map(bandRowOfStep), 'tous');
+  const { total, done, echoue } = progresDeLaSeance(jet, paire.map(({ result }) => result), fait, cible, cat);
   const applique = [cumulerLOuvrage(h, ouvrageUid, total, echoue, cat)];
   set(touchActors(get()));
-  if (!done) return { applique };
+  if (!done) {
+    const def = garanti(activityById(activite, cat), activite, 'Activité de l’artefact');
+    const issue = issueDeTest(ECHEC_SANS_JET, { gagne: jet.success, net: jet.sl }, cat);
+    const etapes = matchOutcomes(def, { issue, roll: null }, cat).flatMap(({ consequence }) => (consequence ? [consequence] : []));
+    if (!etapes.length) return { applique };
+    get().ecrireAuJournal(applique);
+    jouerFlowEntier(runFlow(get, set, { kind: 'sequence', etapes }, def.label, { heroId: h.id, activite: def.id, ouvrage: ouvrageUid }, issue));
+    return { applique, dejaDites: true };
+  }
   const insert = etapesDuProduitFini({ ouvrageDe: h.id, ouvrageUid }, step.icon, (role, { label }) => {
     const jete = garanti(paire[role === 'savant' ? 0 : 1], role, 'Test du créateur');
     const actor = garanti(herosDeLInterlude(get()).find((x) => x.id === jete.actorId), role, 'créateur de l’artefact');
@@ -2144,7 +2171,7 @@ function appliquerLActivite(get: Get, set: Set): void {
   const issue = issueDeTest({ ...pa, roll }, { requis: 0 }, get().catalogue);
   // Sans bandes propres, l'Activité à résolveur lit celles de l'Activité du verbe (`activiteDuVerbe`). Lustria 88 l.49
   const outcomes = def.outcomes?.length || !def.resolver || !ownedByInterlude(def.resolver) ? def.outcomes : activiteDuVerbe(h, def.resolver, get().catalogue)?.outcomes;
-  if (faitUnOuvrage(def)) lines.push(...poursuivreLOuvrage(get, h, garanti(pa.ouvrageUid, h.id, 'ouvrage de l’Activité'), garanti(progresDActivite(pa, get().catalogue), h.id, 'cible de l’ouvrage'), source));
+  if (faitUnOuvrage(def)) lines.push(...poursuivreLOuvrage(get, set, h, garanti(pa.ouvrageUid, h.id, 'ouvrage de l’Activité'), garanti(progresDActivite(pa, get().catalogue), h.id, 'cible de l’ouvrage'), source));
   // Résolveur DIRECT (pas de table d'issues) : Revenus/Apprentissage/Identification —
   // ils agissent/consomment MÊME sur échec (RAW). Les résolveurs de BANDE restent dans la boucle.
   if (def.resolver && !outcomes?.length) {
@@ -2559,7 +2586,12 @@ function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDActivite):
     depenserDesActivites(get, set, heroId, def);
     payerLAmende(get, set, heroId);
   } else if (faitUnOuvrage(def) && !enCours) {
-    craftStart(get, set, heroId, def, c, { entite: { kind: 'activite', id: def.id } });
+    const source: SourceDuFait = { entite: { kind: 'activite', id: def.id } };
+    if (viseUnObjetPossede(def)) {
+      graver(get, set, heroId, def, c, source);
+      return composer(get, set, heroId, brouillonDe(undefined, def.id));
+    }
+    craftStart(get, set, heroId, def, c, source);
     const { ouvrageUid: _, ...cibles } = c.cibles;
     composer(get, set, heroId, { ...c, cibles });
   } else if (enCours && !enCours.etape && creeUnArtefact(heros, def, c, get().catalogue)) {
@@ -2612,7 +2644,9 @@ export function choixDInterlude(get: Get, set: Set) {
       retirerLaQualite: (q, pid) => {
         const c = composee(pid);
         const sansUnePrise = (prises: typeof c.atouts) => prises.filter((_, i) => i !== prises.indexOf(q));
-        composer(get, set, pid, { ...c, atouts: sansUnePrise(c.atouts), defauts: sansUnePrise(c.defauts) });
+        const { groupId, ...cibles } = c.cibles;
+        const garde = groupId !== undefined && !entreeDe('qualities', q, get().catalogue)?.specsSource ? { groupId } : {};
+        composer(get, set, pid, { ...c, cibles: { ...cibles, ...garde }, atouts: sansUnePrise(c.atouts), defauts: sansUnePrise(c.defauts) });
       },
       objet: poser('objet'),
       sort: poser('sort'),

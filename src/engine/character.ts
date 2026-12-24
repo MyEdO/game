@@ -266,7 +266,7 @@ export function competencesDeCarriere(level: NiveauDeCarriere | undefined, hero:
   const designerA = (adresse: AdresseDeCreation, ref: RefASpecialisation, ajout: boolean, libre: (spec: string) => boolean): CompetenceDeCarriere => {
     const choisie = specChoices[adresse];
     const designee = ref.choix == null || choisie ? designer('skill', ref, choisie, undefined, undefined, cat) : null;
-    return { adresse, ref, designee, cle: designee ? cleDeCompetence(designee) : ref.id, ajout, libre };
+    return { adresse, ref, designee, cle: designee ? cleDeCompetence(designee) : ref.id, ajout, libre: (spec) => libre(spec) && !interditALEspece(hero, 'skill', { id: ref.id, spec }, cat) };
   };
   refs.forEach((ref, i) => {
     if (!('id' in ref) || interditALEspece(hero, 'skill', ref, cat)) return;
@@ -281,11 +281,11 @@ export function competencesDeCarriere(level: NiveauDeCarriere | undefined, hero:
 }
 
 /** Spécialisation libre pour le joker `ref` de la liste d'espèce (LDB 05 l.484) : ni une entrée fixe de
- *  la liste, ni l'une des `autres` Compétences retenues (celle du joker lui-même exclue par l'appelant). */
-export function libreDEspece(sp: SpeciesData, ref: RefASpecialisation, autres: RefDesignee[] = []): (spec: string) => boolean {
+ *  la liste, ni interdite à l'espèce (`interditALEspece`), ni l'une des `autres` Compétences retenues (celle du joker lui-même exclue par l'appelant). */
+export function libreDEspece(sp: SpeciesData, ref: RefASpecialisation, autres: RefDesignee[] = [], cat: Catalogue = catalogueDuProcessus()): (spec: string) => boolean {
   const pris = new Set(sp.skills.flatMap((a) => ('id' in a && a.choix == null ? [refKey(a.id, a.spec)] : [])));
   for (const r of autres) if (r.spec != null) pris.add(refKey(r.id, r.spec));
-  return (spec) => !pris.has(refKey(ref.id, spec));
+  return (spec) => !pris.has(refKey(ref.id, spec)) && !interditALEspece({ species: sp.id }, 'skill', { id: ref.id, spec }, cat);
 }
 
 /** Barème des Augmentations de carrière de la création : points à répartir, plafond par Compétence, pas d'une
@@ -323,7 +323,7 @@ export function speciesSkillDefaults(sp: SpeciesData, prendre: Prendre = proposi
   const designees: RefDesignee[] = [];
   while (designees.length < quotas.plus5 + quotas.plus3 && reste.length) {
     const [a] = reste.splice(prendre(reste.length), 1);
-    designees.push(designer('skill', a, undefined, libreDEspece(sp, a, designees), prendre, cat));
+    designees.push(designer('skill', a, undefined, libreDEspece(sp, a, designees, cat), prendre, cat));
   }
   return { plus5: designees.slice(0, quotas.plus5), plus3: designees.slice(quotas.plus5) };
 }
@@ -484,7 +484,7 @@ function completerCompetenceDEspece(sp: SpeciesData, r: RefDesignee, autres: Ref
   if (r.spec != null) return r;
   const slot = sp.skills.find((a): a is Extract<typeof a, { id: string }> => 'id' in a && a.id === r.id && a.choix != null);
   if (!slot) return r;
-  return prendre ? designer('skill', slot, undefined, libreDEspece(sp, slot, autres), prendre, cat) : null;
+  return prendre ? designer('skill', slot, undefined, libreDEspece(sp, slot, autres, cat), prendre, cat) : null;
 }
 
 /** Le flux du tirage `quoi` du Niveau `niveau` d'une recrue sans choix. */

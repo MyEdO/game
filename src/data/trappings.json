@@ -41656,6 +41656,14 @@
       "silver": 0,
       "brass": 0
     },
+    "modsDOuvrage": [
+      {
+        "competence": {
+          "id": "forgeage-de-runes"
+        },
+        "valeur": 20
+      }
+    ],
     "lecture": {
       "famille": "runique",
       "talent": {

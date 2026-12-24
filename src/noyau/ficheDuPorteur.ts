@@ -126,6 +126,9 @@ export interface PossessionDeLaFiche extends Renvoyable {
   contenant: { uid: string; nom: string } | null;
   /** Sa magie dort (`magieEndormie`), et la Particularité connue qui l'endort (`particularite`) ; `null` : éveillée. ADE II 04 l.159-172 */
   dort: { particularite: string | null } | null;
+  /** Ses runes naines, une entrée par exemplaire, et la minute où chacune fut gravée (`null` : plus ancienne que la partie) ;
+   *  aucune d'un objet non identifié. DPG 33 l.9, l.37 */
+  runes: (Renvoyable & { le: number | null })[];
 }
 
 /** La possession `p` est équipée : tenue par le set actif ou portée. */
@@ -276,6 +279,10 @@ export function enTeteDuPorteur(s: Jeu & Partial<CatalogueDeLaPartie>, id: strin
   return aUneFiche(c) ? enTeteDuCombattant(c, nomEnVue(s, id) ?? nomObserve(c), catalogueDu(s)) : null;
 }
 
+/** Les runes de l'objet `it` (`PossessionDeLaFiche.runes`). */
+const runesDeLObjet = (it: ItemInstance, cat: Catalogue): PossessionDeLaFiche['runes'] =>
+  (it.identified === false ? [] : it.qualities.filter((q) => entreeDe('qualities', q.id, cat)?.rune).map((q) => ({ ...instance('qualities', q.id, qualityRefLabel(q, cat), cat), le: q.rune?.le ?? null })));
+
 /** Le nom de la Particularité connue qui endort l'objet `it`, `null` sans elle. */
 const nomDuSommeil = (it: ItemInstance, cat: Catalogue): string | null => {
   const raison = raisonDuSommeil(it);
@@ -333,6 +340,7 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
       icone: iconeDeLObjet(it, cat), etat, nombre: unitesDeLObjet(it),
       argent: it.money ?? null, contenant: sac ? { uid: sac.uid, nom: itemLabel(sac, cat) } : null,
       dort: it.magieEndormie === undefined ? null : { particularite: nomDuSommeil(it, cat) },
+      runes: runesDeLObjet(it, cat),
     };
     possessions.push(possession);
     if (cle !== null) empilables.set(cle, possession);

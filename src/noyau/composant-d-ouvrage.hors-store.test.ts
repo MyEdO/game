@@ -67,13 +67,13 @@ afterEach(() => setDesFixes(false));
 
 describe('fabriquer un objet magique du Zoo impérial (ZI 13 l.864-884)', () => {
   it.each([
-    ['vision-de-vie', 'chevalier-mort-vivant-revenant', 2, 14],
-    ['silence', 'sirene', 1, 15],
-    ['cape-du-loup', 'chimere', 2, 15],
-    ['broyeur-d-os', 'stegadon', 3, 18],
-    ['gants-de-l-etrangleur', 'geant', 1, 19],
-  ])('%s : les pièces de %s dépecées en paient %i, et %i DR l’achèvent', (ouvrage, creature, n, dr) => {
-    const banc = interludeApres([artisan('A', ['forgeron'])], [[creature, 'A']]);
+    ['vision-de-vie', 'chevalier-mort-vivant-revenant', 2, 14, 'forgeron'],
+    ['silence', 'sirene', 1, 15, 'forgeron'],
+    ['cape-du-loup', 'chimere', 2, 15, 'tailleur'],
+    ['broyeur-d-os', 'stegadon', 3, 18, 'forgeron'],
+    ['gants-de-l-etrangleur', 'geant', 1, 19, 'tailleur'],
+  ])('%s : les pièces de %s dépecées en paient %i, et %i DR l’achèvent', (ouvrage, creature, n, dr, metier) => {
+    const banc = interludeApres([artisan('A', [metier])], [[creature, 'A']]);
     const avant = unites(banc);
     const ecrites = capterLesEntrees(banc);
     engager(banc, ouvrage);
@@ -88,7 +88,7 @@ describe('fabriquer un objet magique du Zoo impérial (ZI 13 l.864-884)', () => 
   });
 
   it('la sauvegarde rend l’ouvrage engagé à l’identique, son composant compris', () => {
-    const banc = interludeApres([artisan('A', ['forgeron'])], [['chimere', 'A']]);
+    const banc = interludeApres([artisan('A', ['tailleur'])], [['chimere', 'A']]);
     engager(banc, 'cape-du-loup');
     const lue = lireSave(exporterLaSauvegarde(snapshotSave(banc.getState(), 'x')), null, banc.getState().catalogue);
     if (typeof lue === 'string') throw new Error(lue);
@@ -97,16 +97,16 @@ describe('fabriquer un objet magique du Zoo impérial (ZI 13 l.864-884)', () => 
     expect(chargerLaSave(lue, banc.getState().catalogue).etat.party[0].ouvrages).toEqual(ouvrages);
   });
 
-  it.each([['silence', 'sirene', prixDe('arme-simple') * 50], ['gants-de-l-etrangleur', 'geant', toBrass(priceToMoney({ gold: 1000, silver: 0, brass: 0 }))]])(
-    '%s : ses matériaux se paient cinquante fois le prix de son arme ordinaire, ou le coût maison de l’objet insolite (ADE II 04 l.27, l.36, l.71)', (ouvrage, creature, cout) => {
-      const banc = interludeApres([artisan('A', ['forgeron'])], [[creature, 'A']]);
+  it.each([['silence', 'sirene', prixDe('arme-simple') * 50, 'forgeron'], ['gants-de-l-etrangleur', 'geant', toBrass(priceToMoney({ gold: 1000, silver: 0, brass: 0 })), 'tailleur']])(
+    '%s : ses matériaux se paient cinquante fois le prix de son arme ordinaire, ou le coût maison de l’objet insolite (ADE II 04 l.27, l.36, l.71)', (ouvrage, creature, cout, metier) => {
+      const banc = interludeApres([artisan('A', [metier])], [[creature, 'A']]);
       const avant = bourse(banc);
       engager(banc, ouvrage);
       expect(avant - bourse(banc)).toBe(cout / 4);
     });
 
   it('les pièces qui restent allègent encore ses séances', () => {
-    const banc = interludeApres([artisan('A', ['forgeron'])], [['chimere', 'A']]);
+    const banc = interludeApres([artisan('A', ['tailleur'])], [['chimere', 'A']]);
     engager(banc, 'cape-du-loup');
     const [{ uid }] = piecesDe(banc.getState, 'A');
     const reste = unites(banc);
@@ -121,7 +121,7 @@ describe('le composant exigé (ZI 13 l.761)', () => {
     ['aux pièces d’une autre créature', [['griffon', 'A']]],
     ['aux pièces que porte un compagnon', [['geant', 'B']]],
   ])('%s, l’ouvrage ne s’engage pas, et rien ne se paie', (_cas, butin) => {
-    const banc = interludeApres([artisan('A', ['forgeron']), artisan('B', ['forgeron'])], butin);
+    const banc = interludeApres([artisan('A', ['tailleur']), artisan('B', ['tailleur'])], butin);
     const avant = [bourse(banc), unites(banc), unites(banc, 'B')];
     expect(refusDeLOuvrage(banc, ARTISANAT, 'gants-de-l-etrangleur')).toEqual(manque('gants-de-l-etrangleur', ['geant'], 1));
     engager(banc, 'gants-de-l-etrangleur');
@@ -152,7 +152,7 @@ describe('le composant exigé (ZI 13 l.761)', () => {
 describe('fabriquer un lot de munitions (ZI 13 l.761)', () => {
   it.each([['empennage-de-griffon', 'griffon', 12], ['pointes-barbelees', 'dragon-barbele', 12], ['seve-de-tregara', 'tregara', 6]])(
     '%s : une unité de %s pour %i munitions', (ouvrage, creature, lot) => {
-      const banc = interludeApres([artisan('A', ['fleches'])], [[creature, 'A']]);
+      const banc = interludeApres([artisan('A', ['fabricant-d-arcs'])], [[creature, 'A']]);
       const avant = unites(banc);
       engager(banc, ouvrage);
       expect(avant - unites(banc)).toBe(1);
