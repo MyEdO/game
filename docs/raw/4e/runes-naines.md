@@ -635,4 +635,6 @@ Le livre de base du cœur 5e a le même silence : son Talent ne donne qu'une bai
 - La rune dont le défaut se révèle agit jusqu'à la fin de l'Action en cours, au plus tard celle du Tour ; révélée à l'ouverture du combat, jusqu'au premier Tour. L'usage qui révèle le défaut ne coûte rien.
 - L'Orgueil et la Jalousie priment : une rune qu'ils endorment ne se réveille pas à la Chance. « Only the oldest runic item continues to function » (DPG 33 l.37) : une rune capricieuse qui dort n'agit pas, et n'endort donc pas ses voisines (point 36). Réveillée, elle compte de nouveau.
 
+**46. L'apprenti du métier** (*maison*). « Runesmiths do not share the knowledge of their craft even between other Dwarfs, with the only exception being their apprentices of the craft » (DPG 32 l.17), sans dire qui est apprenti. L'est qui porte ou a porté une Carrière dont un Niveau, quel qu'il soit, ouvre l'entrée. Un tuteur n'enseigne *Runesmithing*, *Rune Magic* et *Master Rune Magic* qu'à lui, runes hors de sa forme ou de son Niveau comprises.
+
 **Implémente :** [État calculé](../implemente.generated.md#4erunes-naineslectures-maison)

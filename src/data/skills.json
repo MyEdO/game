@@ -3351,6 +3351,7 @@
     },
     "races": [
       "nain"
-    ]
+    ],
+    "secretDuMetier": true
   }
 ]

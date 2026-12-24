@@ -46,7 +46,7 @@ import {
 } from '../data/schemas/catalogue/objets';
 import { levelsForCareer, ligneDuHeros, niveauVise, premierNiveau, type NiveauDeCarriere } from '../data/schemas/catalogue/porteurs';
 import { cleDeProgression, modeleDe, MODELES_DE_PROGRESSION } from '../engine/modeleDeProgression';
-import { niveauNeuf } from '../engine/advancement';
+import { niveauNeuf, secretFerme } from '../engine/advancement';
 import { qualityRefLabel } from '../data/schemas/catalogue/libelles';
 import { genreDArtefactDe, prixDeLaFiche } from '../engine/qualities/craftEconomy';
 import { demasqueLeFaux } from '../engine/fauxEtMorts';
@@ -1274,7 +1274,11 @@ function refusDeConstruction(s: EtatDInterlude, heroId: string, def: DefDeLOuvra
 function refusDuTalentAApprendre(h: Combatant, cle: IdDeTalentAApprendre, cat: Catalogue): RaisonDuRefus | null {
   const talent = parseRefKey(cle);
   if (!entreeDe('talents', talent.id, cat)) return { motif: 'talentInconnu' };
-  return learnOptionOf(h, cle, cat) ? null : refusDAcquerirLeTalent(h, talent.id, talent.spec, cat) ?? { motif: 'talentNonApprenable', qui: nomDe(h), talent };
+  if (learnOptionOf(h, cle, cat)) return null;
+  const ferme = refusDAcquerirLeTalent(h, talent.id, talent.spec, cat);
+  if (ferme) return ferme;
+  if (secretFerme(h, 'talent', talent.id, cat)) return { motif: 'progressionRefusee', qui: nomDe(h), quoi: { talent }, raison: { motif: 'secretDuMetier' } };
+  return { motif: 'talentNonApprenable', qui: nomDe(h), talent };
 }
 
 /** Refus de l'Apprentissage particulier `activiteId`, ouvert (`refusDeLActivite`), AVANT le tirage du tuteur : Talent à apprendre, PX, puis

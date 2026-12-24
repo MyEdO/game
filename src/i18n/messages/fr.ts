@@ -2813,6 +2813,7 @@ export const fr = {
   'refus.jetFerme.horsSiege': 'Action refusée : elle ne revient pas au joueur qui l’a demandée.',
   'refus.caracteristiqueInexistante': 'son espèce n’a pas cette Caractéristique',
   'refus.interditALEspece': 'son espèce ne l’apprend jamais',
+  'refus.secretDuMetier': 'le secret ne s’en transmet qu’aux apprentis du métier',
   'refus.tableEpuisee': 'au-delà de la table des coûts d’Augmentation',
   'refus.pxInsuffisants': 'PX insuffisants',
   'refus.talentMax': 'Maxi du Talent atteint',
