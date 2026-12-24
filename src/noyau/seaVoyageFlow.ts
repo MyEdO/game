@@ -173,7 +173,8 @@ import {
   vesselNavalTraits,
   contenanceDuNavire,
 } from '../engine/navalTraits';
-import { dejaCompte, etatDeLaJauge, facteurDeLaJauge, jaugesDuPorteur, noterLeFacteur, oublierLesFacteurs } from '../engine/jauges';
+import { faitDuDeplacement } from '../engine/faitsDeJauge';
+import { decompterLeFacteur, dejaCompte, etatDeLaJauge, facteurDeLaJauge, jaugesDuPorteur, noterLeFacteur, oublierLesFacteurs } from '../engine/jauges';
 import { navigationFluviale } from '../engine/riverNavigation';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import type { SignalDuPort } from '../data/schemas/defs/naval-ports';
@@ -1512,13 +1513,23 @@ function meteoTiree(get: Get, steps: readonly CascadeStep[]): { weather: SeaWeat
   };
 }
 
-/** Compte au départ les facteurs des jauges du navire que remplit l'effectif d'un Groupe à bord. SWC 03 l.418 */
-export function compterLesFacteursDuBord(get: Get, set: Set): void {
+/** Règle les facteurs des jauges du navire sur l'effectif d'un Groupe à bord : compte celui qu'il remplit, retire celui qu'il
+ *  ne remplit plus. SWC 03 l.418 */
+export function reglerLesFacteursDuBord(get: Get, set: Set): void {
   const { catalogue: cat } = get();
   for (const jauge of jaugesDuPorteur('navire', cat)) for (const f of jauge.facteurs) {
     const { vessel } = get();
-    if (!f.aBord || !vessel || dejaCompte(etatDeLaJauge(vessel.jauges, jauge), jauge, f.id)) continue;
-    if (effectifDuGroupeABord(get(), f.aBord.groupe.id, cat) < f.aBord.min) continue;
+    if (!f.aBord || !vessel) continue;
+    const avant = etatDeLaJauge(vessel.jauges, jauge);
+    const compte = dejaCompte(avant, jauge, f.id);
+    if (compte === effectifDuGroupeABord(get(), f.aBord.groupe.id, cat) >= f.aBord.min) continue;
+    if (compte) {
+      const { etat, delta } = decompterLeFacteur(avant, jauge, f);
+      set({ vessel: { ...vessel, jauges: { ...vessel.jauges, [jauge.id]: etat } } });
+      const visee = navireVise(get());
+      if (visee) noteSeaLine(get, set, faitDuDeplacement(visee.coque, jauge, delta, avant.score, etat.score, { facteur: { id: f.id, nom: f.label } }));
+      continue;
+    }
     appliquerAuNavire(get, set, { type: 'ops', on: 'navire', ops: [{ op: 'jauge', jauge: { id: jauge.id }, facteur: { id: f.id } }] }, {
       idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, label: dataLabel(f.label),
     });
@@ -1613,7 +1624,7 @@ export function startFastVoyage(
     flux: 'voyage', moment: 'depart', vers: designeLeLieu(get().worldMap, toPlaceId), distance: distanceDeRoute(plan.km, plan.mode === 'mer'),
     moyen: { navire: { id: plan.vehicle!.id, nom: nomDe(plan.vehicle!) }, eaux: 'mer', jours: days },
   })]);
-  compterLesFacteursDuBord(get, set);
+  reglerLesFacteursDuBord(get, set);
   const st = buildVoyageCrewStep(get, TEST_DU_VOYAGE_RAPIDE, 'equipage-voyage-rapide');
   // Sans équipage apte au Test, le palier se tire sans DR.
   startCascade(get, set, { title: t('sv.fastTitle'), icon: 'voyage/vague', purpose: 'test', steps: [st ?? etapeDuPalierRapide(get, 0)] });
@@ -1981,6 +1992,7 @@ function ouvrirLaJournee(get: Get, set: Set): BuiltCascadeStep[] {
   log(get, set, [entreeDeDonnee({ category: 'seaWeather', id: 'seaWeather' }, { nature: 'meteoEnMer', meteo: weather, ventDe: windFrom, cap: sea.heading })]);
   patchSea(get, set, { debutDuJour: get().gameTime });
   decompterLEvenementDeBord(get, set);
+  reglerLesFacteursDuBord(get, set);
   return buildSeaDayCascade(get, set);
 }
 

@@ -2786,7 +2786,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         const cible = inBattleId(battle, pa.targetId);
         if (!attaquant || !cible) return;
         const arme = attackWeaponOf(objetDuNarratif(get().campaignNarratif, get().catalogue), scene, battle, attaquant, cible, pa, get().catalogue);
-        if (!arme.uid || !atoutsAChoisir(arme, get().catalogue).some((q) => q.id === id)) return;
+        if (!arme.uid || !atoutsAChoisir(attaquant, arme, get().catalogue).some((q) => q.id === id)) return;
         set({ pendingAttack: { ...pa, atoutChoisi: { weaponUid: arme.uid, id } } });
       },
       deuxArmes: (on) => {

@@ -92,6 +92,16 @@ describe('l’aura de gel', () => {
 describe('le sillage de feu', () => {
   beforeEach(() => ouvrir(2));
 
+  it.each([
+    ['sans protection', 'cavalier', [], 1], ['protégé par magie', 'cavalier', [{ op: 'conditionWard', etats: ['en-flammes'] }], 0], ['à côté', 'voisin', [], 0],
+  ] as const)('en fin de Round, le contact enflamme qui le monte : %s, un %s', (_cas, role, passive, attendu) => {
+    devenir(H[0], 'phenix-de-flamme');
+    if (role === 'cavalier') { reluDans(g, H[0]).riderId = H[1].id; reluDans(g, H[1]).mountId = H[0].id; }
+    if (passive.length) reluDans(g, H[1]).activeEffects = [{ label: 'Protection', bonus: 0, duration: { scale: 'permanent' }, passive: structuredClone(passive) as never }];
+    runCombatHooks('onRoundEnd', { get: banc.getState, set: banc.setState, battle: g().battle!, sink: () => undefined } as never);
+    expect([H[1], H[0], E[0]].map((c) => pions(c, 'en-flammes'))).toEqual([attendu, 0, 0]);
+  });
+
   it('enflamme qui passe sous le Mouvement et rate son Esquive, jamais qui n’y est pas', () => {
     devenir(H[0], 'phenix-de-flamme');
     H[1].pos = { x: 1, y: 1 };

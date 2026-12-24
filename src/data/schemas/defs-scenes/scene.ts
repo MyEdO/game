@@ -24,6 +24,7 @@ import {
   ambianceSchema,
   OBJETS_DU_PROJET,
   ouReserve,
+  posteSideSchema,
   qualiteDeReposSchema,
   rectDeCasesSchema,
   roleAmbiantSchema,
@@ -134,9 +135,6 @@ export { dir8Schema };
 export const rectSchema = nommerChamps(z.strictObject({ x: z.number(), y: z.number(), w: z.number(), h: z.number(), z: z.number().optional() }), { x: { label: "abscisse" }, y: { label: "ordonnée" }, w: { label: "largeur" }, h: { label: "hauteur" }, z: { label: "étage" } });
 /** Offre de couchage d'une scène/zone (`RestPlaces` sans `bord`, réservé au navire de campagne). */
 export const restPlacesSchema = nommerChamps(z.strictObject({ auberge: z.boolean().optional(), maison: z.boolean().optional(), camp: z.boolean().optional() }), { auberge: { label: "auberge" }, maison: { label: "chez soi" }, camp: { label: "camp" } });
-
-/** BORD du pont où siège un poste d'équipage (MDG 12) — affiché par la fiche de navire. */
-export const posteSideSchema = enumNomme({ proue: 'Proue', tribord: 'Tribord', poupe: 'Poupe', babord: 'Bâbord' });
 
 /** `AuthoredShipPoste` (`engine/types.ts`) — pièce d'artillerie MONTÉE, hydratée au spawn (`hydratePoste`, #222). MDG 12-13 */
 export const authoredShipPosteSchema = nommerChamps(z.strictObject({

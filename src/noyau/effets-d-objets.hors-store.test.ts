@@ -17,6 +17,7 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { hasTrait } from '../engine/traits/dispatch';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { catalogueDuJeu5e, ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { rollLine } from './ligneDeJet';
 import { draineCascade, TESTE_DE_TEST } from './cascade.testkit';
 import { fermeturesDuFlux } from './verbesOuverts';
 import { outiller, pratiquer, tirerSansEffet } from './interlude.testkit';
@@ -77,6 +78,26 @@ describe('l’effet durable d’un exemplaire (TOS 20 l.9)', () => {
     expect(usures(banc, ['b', 'c1'], ['b', 'c2'])).toEqual([1, 2]);
   });
 
+  it.each([
+    [CAPE, 'vrasha', 'enduit' as const, '4e', 0], [CAPE, 'vrasha', 'enduit' as const, '5e', 1],
+    [MANTEAU, 'suif-de-fixture', undefined, '5e', 1], ['veste-de-cuir', 'suif-de-fixture-de-veste', undefined, '5e', 0],
+  ])('%s, %s %s au cœur %s : l’enduit frais laisse %i PA perdu', (id, enduit, preparation, coeur, reste) => {
+    const suif = (idDuSuif: string, vise: string) => ({ ...FICHE, id: idDuSuif, label: 'Suif', consumable: ops({ op: 'effetDurable', effet: 'souille', objet: { id: vise }, remetEnEtat: true }) });
+    const c = coeur === '4e' ? QUATRE : avec({ 'trappings.json': [{ ...FICHE, id: MANTEAU, label: 'Manteau', categorie: 'armor', subType: { id: 'cuir-souple' }, loc: 'Corps', pa: 2, enc: 1, capabilities: { irreparable: true } }, suif('suif-de-fixture', MANTEAU), suif('suif-de-fixture-de-veste', 'veste-de-cuir')] });
+    const banc = banc5e([objet(id, 'c', { equipped: true, usure: { corps: 1 } }, c), objet(enduit, 'e', {}, c)], {}, c);
+    user(banc, 'e', preparation);
+    expect([piece(banc, 'a', 'c')!.effetsDurables?.length, piece(banc, 'a', 'c')!.usure?.corps ?? 0]).toEqual([1, reste]);
+  });
+
+  it.each([[CAPE, '4e', [2, 2]], [CAPE, '5e', [1, 2]], ['tunique-de-fixture', '5e', [3, 3]]])('%s au cœur %s : une semaine puis deux sans enduit ôtent %j PA', (id, coeur, perdus) => {
+    const c = coeur === '4e' ? QUATRE : avec({ 'trappings.json': [{
+      ...FICHE, id: 'tunique-de-fixture', label: 'Tunique', categorie: 'armor', subType: { id: 'cuir-souple' }, loc: 'Corps', pa: 3, enc: 1,
+      effects: [{ trigger: 'onHorloge', tousLes: { semaines: 1 }, on: 'soi', memeRange: true, flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'damageArmour', objet: { id: 'tunique-de-fixture' }, entiere: true }] } } }],
+    }] });
+    const banc = banc5e([objet(id, 'c', { equipped: true }, c)], {}, c);
+    expect([1, 2].map(() => { semaine(banc); return piece(banc, 'a', 'c')!.usure?.corps ?? 0; })).toEqual(perdus);
+  });
+
   it('les PA perdus ne se réparent pas, ceux d’une armure ordinaire si', () => {
     const uses = [objet(CAPE, 'c', { usure: { corps: 1 } }, cat), objet(MANTEAU, 'm', { usure: { corps: 1 } }, cat), objet('veste-de-cuir', 'v', { usure: { corps: 1 } }, cat)];
     expect(uses.map((i) => isRepairable(i, cat))).toEqual([false, false, true]);
@@ -115,6 +136,22 @@ describe('les effets permanents au n-ième usage (TOS 21 l.23)', () => {
     user(banc, 'w');
     passer(banc, 11 * 60);
     expect(garde('b'), 'un autre buveur ne compte que ses usages').toBe(false);
+  });
+});
+
+describe('un sens perdu en entier (TOS 21 l.23 ; CRB 038 l.264-268)', () => {
+  const cat = avec({ 'trappings.json': [{ ...FICHE, id: 'collyre-de-fixture', label: 'Collyre', permanentAuNiemeUsage: 2, consumableDuration: { hours: 10 }, consumable: ops({ op: 'senseLoss', sense: 'vue', entier: true }) }] });
+  const TOUS = ['vue', 'ouie', 'odorat', 'gout', 'toucher'] as const;
+  it.each([['vrasha', 10, ['odorat', 'gout', 'toucher']], ['collyre-de-fixture', 2, ['vue']]])('%s : Désavantage aux Tests de ces sens tant que dure l’effet, à jamais au %i-ième usage', (id, n, perdus) => {
+    const banc = banc5e(Array.from({ length: n }, (_, i) => objet(id, `v${i}`, {}, cat)), {}, cat);
+    const genes = () => TOUS.filter((sense) => rollLine({ actor: de(banc, 'a'), test: { skill: { id: 'perception' }, sense }, difficulty: 'intermediaire' } as never, cat).sources?.some((l) => l.sens === 'desavantage'));
+    expect(genes()).toEqual([]);
+    for (let i = 0; i < n; i++) {
+      user(banc, `v${i}`);
+      expect(genes(), `usage ${i + 1}`).toEqual(perdus);
+      passer(banc, 11 * 60);
+      expect(genes(), `après l’usage ${i + 1}`).toEqual(i + 1 === n ? perdus : []);
+    }
   });
 });
 

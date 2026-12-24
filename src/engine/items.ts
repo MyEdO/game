@@ -2473,7 +2473,11 @@ export function userLArmure(c: Combatant, visee: Extract<GameOp, { op: 'damageAr
     userLePADuTrait(c, loc, cat);
     return faitDObjet(c, { armure: loc }, 'usee');
   }
-  const fait = subirLeDommage(c, piece, () => endommagerLaPieceA(c, piece, loc, cat), cat);
+  const fait = subirLeDommage(c, piece, () => {
+    if (!visee.entiere) return endommagerLaPieceA(c, piece, loc, cat);
+    piece.usure = tableTotale(piece.locs ?? [], () => paDeLaPiece(piece, cat)); // CCF 06 l.21
+    return faitDObjet(c, { armure: loc }, 'usee');
+  }, cat);
   recomputeLoadout(c, cat);
   return fait;
 }
@@ -2875,6 +2879,7 @@ export function loadWeapon(
   reg.loaded = true;
   reg.reloadProgress = 0;
   reg.degagement = undefined;
+  reg.atoutEntame = undefined;
   reg.loadedAmmoUid = captured;
   if (weapon) reg.chambered = magazineSize(weapon, cat); // LDB 62 l.229, l.231
 }
@@ -2927,6 +2932,7 @@ export function unloadWeapon(c?: Combatant, weapon?: Weapon, poste?: ShipPoste, 
     reg.degagement = degagement;
     reg.loadedAmmoUid = undefined;
     reg.chambered = undefined; // LDB 62 l.229, l.231
+    reg.atoutEntame = undefined;
   }
 }
 
@@ -2963,7 +2969,9 @@ export function spendChamberedRound(c: Combatant, weapon: Weapon, cat: Catalogue
   if (mag == null) return false; // pas de chargeur : un coup = l'arme est vide
   const reg = loadRegister(c, weapon, 'ecriture');
   reg.chambered = (reg.chambered ?? mag) - 1;
-  return (reg.chambered ?? 0) > 0;
+  const entame = reg.chambered > 0;
+  reg.atoutEntame = entame && !weapon.atoutsPayants ? weapon.atoutOptionnel : undefined;
+  return entame;
 }
 
 /** CONSOMME les `unites` tirées d'une munition LÀ OÙ ELLE VIT : le stock du poste servi (`mannedPoste.ammo`), décrémenté et vidé à 0, ou

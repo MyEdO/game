@@ -9,6 +9,7 @@ import { traitsPortes } from '../engine/talentsPossedes';
 import { estDistrait } from '../engine/effetsActifs';
 import { nomDe } from '../engine/nom';
 import { maxBy } from '../engine/pick';
+import { groupesDe, groupMatch } from '../engine/groups';
 import { armeDuTraitArme } from '../engine/creatureEquip';
 import type { IconId } from '../data/schemas/icons';
 import type { FabriqueDId } from '../engine/fabriqueDId';
@@ -1353,7 +1354,7 @@ export function firedWeapon(
   // monture choisit la mêlée (LDB 14), un chef de bélier via l'empreinte de LA PIÈCE, mais une arme
   // personnelle (épée du chef) ne bénéficie JAMAIS de l'allonge de la coque servie.
   const arme = pickAttackWeaponList(scene, combatants, attacker, target, weaponUid);
-  const base = appliquerAtoutOptionnel(arme, atoutChoisi && arme.uid === atoutChoisi.weaponUid ? atoutChoisi.id : undefined, cat);
+  const base = appliquerAtoutOptionnel(arme, loadRegister(attacker, arme).atoutEntame ?? (atoutChoisi && arme.uid === atoutChoisi.weaponUid ? atoutChoisi.id : undefined), cat);
   const ammo = base.type === 'distance' && tireSesMunitions(attacker) ? loadedAmmo(resolveTrapping, attacker, base, cat) : undefined;
   let w = ammo ? weaponWithAmmo(base, ammo, cat, atoutChoisi && arme.uid === atoutChoisi.weaponUid ? atoutChoisi.id : undefined) : base;
   // Pièce SERVIE en sous-effectif (poste) : bake les Défauts d'Arme d'équipe selon les servants APTES présents
@@ -2663,7 +2664,7 @@ export function poursuivreLesFrappes(get: Get, set: SetFn, file: FileDeFrappes):
     } else {
       const fa: FreeAttackFreeze = { targetId: corps[0].id, cap: (frappeur.freeAttacksThisRound?.[f.cle] ?? 0) + 1, key: f.cle };
       if (!flowOffreUneAttaqueGratuite(get, frappeur, f.flow, fa)) continue;
-      runCombatFlow({ get, set, target: frappeur, caster: frappeur, label: f.label, freeAttack: fa, ...(f.jetDeLAuteur ? { opsCtx: { jetDeLAuteur: f.jetDeLAuteur } } : {}) }, f.flow);
+      runCombatFlow({ get, set, target: frappeur, caster: frappeur, label: f.label, freeAttack: fa, ...(f.jetDeLAuteur || f.source ? { opsCtx: { ...(f.jetDeLAuteur ? { jetDeLAuteur: f.jetDeLAuteur } : {}), ...(f.source ? { source: f.source } : {}) } } : {}) }, f.flow);
     }
     if (defenseEnCours(get()) || comptePorteursDeSuite(get()) > avant) { confier(file.frappes.slice(i + 1)); return; }
   }
@@ -6822,6 +6823,19 @@ function armeDeLaFrappeAccordee(get: Get, actor: Combatant, target: Combatant, o
   return op.bonusDegats === undefined ? arme : armeSousLaConsequence(arme, { damageBonus: valeurSansTirage(op.bonusDegats, actor, cat) });
 }
 
+/** Pose `mover` à la case la moins chère d'où il est au contact de `target`, sans borne de Mouvement ; déjà au contact, ou sans
+ *  chemin, il ne bouge pas. TOS 21 l.25 */
+function rejoindreAuContact(get: Get, set: SetFn, mover: Combatant, target: Combatant): void {
+  const { battle, scene, catalogue: cat } = get();
+  if (!battle || !scene || !mover.pos || auContact(scene, mover, target, cat)) return;
+  const geom = mountOf(battle, mover) ?? mover;
+  const dest = bestAdjacentReachable(moveReachFor(geom, scene, mover.pos, scene.dimensions.w * scene.dimensions.h, moveEnv(scene, battle, geom, cat), cat), scene, geom, target, cat);
+  if (!dest) return;
+  placerLeCouple(battle, scene, mover, dest, cat);
+  set({ battle: { ...battle } });
+  bus.emit(EVT.SCENE_DIRTY);
+}
+
 /** Résout UNE attaque gratuite de talent contre la cible `fa.targetId` (un TIERS : le chargeur pour Frappe
  *  réactive, la victime touchée pour Assaut féroce) : l'offre (`attaqueGratuiteOffrable`), l'achat
  *  (`acheterUneAttaque`), l'usage compté au Round ; puis frappe INSTANTANÉE à l'arme
@@ -6839,6 +6853,7 @@ function applyTalentFreeAttack(get: Get, set: SetFn, actor: Combatant, op: Extra
   // LDB 85 l.213 ; CRB 115 l.328
   const duTrait = op.weapon === 'traitArme' ? armeDuTraitArme(actor, cat) : undefined;
   if (op.weapon === 'traitArme' && !duTrait?.uid) return undefined;
+  if (op.versLePlusProche) rejoindreAuContact(get, set, actor, target);
   const arme = armeDeLaFrappeAccordee(get, actor, target, op, autreMain?.uid ?? duTrait?.uid);
   if (!arme) return undefined;
   // CRB 036 l.209 : le Pistolet de l'autre main.
@@ -10591,6 +10606,27 @@ function resolveFirstBlood(target: Combatant, auteur: string, vc: VictoryConditi
   sortirDeLaRencontre(target, 'firstBlood', auteur, sink, cat);
 }
 
+/** Les adversaires tombés ou partis, joue l'attaque de fin de rencontre (`onCombatEnd`) de chaque combattant debout, une fois :
+ *  sa cible est le plus proche du Groupe que l'attaque vise. Vrai quand l'une s'est jouée ou tient la main. TOS 21 l.25 */
+function jouerLesAttaquesDeFin(get: Get, set: SetFn): boolean {
+  const { battle, scene, catalogue: cat } = get();
+  if (!battle) return false;
+  const debout = battle.combatants.flatMap((c) => (!isOutOfAction(c, cat) && c.pos ? [{ ...c, pos: c.pos }] : []));
+  const frappes = debout.flatMap((c): FileDeFrappes['frappes'] => {
+    if (campOf(c) === 'hostile' || battle.attaquesDeFin?.includes(c.id)) return [];
+    return freeAttackSourcesOf(c, objetDuNarratif(get().campaignNarratif, cat), undefined, cat).flatMap((src) => src.effects.flatMap((eff) => {
+      const groupe = eff.trigger === 'onCombatEnd' ? opDeLaFrappe(eff.flow)?.versLePlusProche : undefined;
+      const corps = groupe ? debout.filter((x) => x.id !== c.id && x.id !== c.mountId && !isInanimate(x) && groupMatch(groupe.id, groupesDe(x, cat), cat)) : [];
+      const proche = maxBy(corps, (x) => -distanceAuSol(scene, c, x, cat))?.item;
+      return proche ? [{ frappeurId: c.id, cibles: [proche.id], cle: src.key, label: src.label, flow: eff.flow, ...(eff.source ? { source: eff.source } : {}) }] : [];
+    }));
+  });
+  if (!frappes.length) return false;
+  battle.attaquesDeFin = [...(battle.attaquesDeFin ?? []), ...frappes.map((f) => f.frappeurId)];
+  poursuivreLesFrappes(get, set, { frappes, fin: [] });
+  return true;
+}
+
 export function checkBattleOver(get: Get, set: SetFn): boolean {
   if (!get().battle || get().battle!.over) return true;
   // LDB 17 l.29-32 ; #4860 : un Destin en suspens peut retourner l'issue, le report attend son choix ; les autres
@@ -10678,6 +10714,8 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
     // cette cascade 'combat', `dispatchCascadeDone` (combatSlice) RE-VÉRIFIE `checkBattleOver` — slot LIBRE
     // → il OUVRE alors la cascade de fin (#345). C'est ce re-check déterministe (PAS `resumeSuspendedAI`, qui
     // est un no-op pour la Surprise hors-tour) qui porte la continuation, sans dépendre d'un clic joueur.
+    if (!enemiesAlive && !get().pendingCascade && !defenseEnCours(get()) && jouerLesAttaquesDeFin(get, set))
+      return !!get().pendingCascade || defenseEnCours(get()) || checkBattleOver(get, set);
     if (!get().pendingCascade) openCombatEndCascade(get, set);
     // On DIFFÈRE la victoire tant qu'une cascade est ouverte — la cascade de fin de combat
     // (`combatEndBoundary`, dont la fermeture enchaîne `finishCombatEnd`→`finishVictory`) MAIS aussi

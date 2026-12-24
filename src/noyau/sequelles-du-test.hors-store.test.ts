@@ -69,14 +69,14 @@ it('la perte de la langue empêche même une réussite automatique en Langue par
 
 it('les deux oreilles, les deux yeux et le nez portent chacun sur leur sens', () => {
   const { h, jet } = bancDe(lesion('oeil-perdu', 'tete', { count: 2 }), lesion('nez-ampute'), lesion('oreille-perdue'), lesion('surdite'));
-  expect(atteinteDuSens(h, perception, 'ouie')).toHaveLength(0);
-  expect(atteinteDuSens(h, perception, 'vue')).toHaveLength(1);
-  expect(atteinteDuSens(h, perception, 'odorat')).toHaveLength(1);
+  expect(atteinteDuSens(h, perception, 'ouie', cat)).toHaveLength(0);
+  expect(atteinteDuSens(h, perception, 'vue', cat)).toHaveLength(1);
+  expect(atteinteDuSens(h, perception, 'odorat', cat)).toHaveLength(1);
   expect(cibleSansVue(h)[0].sens).toBe('avantage');
   expect(jet({ skill: { id: 'esquive' } }, 16).roll).toBe(61);
   h.traumas = avecSequelles([], [lesion('oreille-perdue', 'tete', { count: 2 })]);
-  expect(atteinteDuSens(h, perception, 'ouie')).toHaveLength(1);
-  expect(atteinteDuSens(h, perception, 'vue')).toHaveLength(0);
+  expect(atteinteDuSens(h, perception, 'ouie', cat)).toHaveLength(1);
+  expect(atteinteDuSens(h, perception, 'vue', cat)).toHaveLength(0);
 });
 
 it('le nez l’emporte sur le bonus de cicatrice, sans double compte', () => {

@@ -81,7 +81,7 @@ import { libelleDeValeur, metaDesChamps } from '../../data/schemas/grammaire/met
 import { attitudeSchema } from '../../data/schemas/grammaire/faction';
 import { issueDuRisqueSchema, type Integrite } from '../../data/schemas/grammaire/integrite';
 import type { Passage } from '../../data/schemas/grammaire/passage';
-import { familleDEnginSchema, shipSizeSchema } from '../../data/schemas/grammaire/valeurs';
+import { familleDEnginSchema, posteSideSchema, shipSizeSchema } from '../../data/schemas/grammaire/valeurs';
 import {
   file as fichierActivites,
   outcomeOnSchema,
@@ -2807,6 +2807,7 @@ const CODEX_SPECS = {
         fact(tr('codex.fiche.prix'), priceLabel(v.purchase?.price)), fact(tr('codex.fiche.disponibilite'), v.purchase?.availability ? libelleDeValeur(availabilitySchema, v.purchase.availability) : null),
         fact(tr('codex.fiche.enc2'), v.enc), fact(tr('codex.fiche.mouvementVoyage'), v.travel?.movement),
         fact(tr('codex.fiche.endurance'), v.hull?.char.endurance), fact(tr('codex.fiche.blessures'), v.hull?.char.B),
+        fact(tr('codex.fiche.artillerieDeSerie'), v.postes?.map((x) => `${libelleDeValeur(posteSideSchema, x.side)} : ${x.nombre} × ${refLabelAuCatalogue('siegeEngines', x.engin, undefined, cat)}`).join(' ; ')),
         fact(tr('codex.fiche.effetDuCoupCritique'), v.hull?.critique && refLabelAuCatalogue('etats', v.hull.critique, undefined, cat)),
       ),
     }, cat)),

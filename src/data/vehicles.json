@@ -5556,7 +5556,7 @@
         }
       ]
     },
-    "maison": "Prix que le livre n’imprime pas ; le Blindage, de matière non dite, est de bronze (1 PA). Batteries de balistes Serre d’Aigle : chaque coque porte une batterie de proue, une à bâbord et une à tribord.",
+    "maison": "Prix que le livre n’imprime pas ; le Blindage, de matière non dite, est de bronze (1 PA). Une batterie de Serre d’Aigle, dont le livre tait le nombre, compte une pièce (Lustria 38 l.48) ; douze carreaux par pièce.",
     "voies": [
       {
         "voie": {
@@ -5610,7 +5610,39 @@
           "id": "eperon-lame-dragon"
         }
       ]
-    }
+    },
+    "postes": [
+      {
+        "engin": {
+          "id": "serre-d-aigle"
+        },
+        "side": "proue",
+        "nombre": 2,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      },
+      {
+        "engin": {
+          "id": "serre-d-aigle"
+        },
+        "side": "babord",
+        "nombre": 2,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      },
+      {
+        "engin": {
+          "id": "serre-d-aigle"
+        },
+        "side": "tribord",
+        "nombre": 2,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      }
+    ]
   },
   {
     "id": "navire-aigle",
@@ -5636,7 +5668,7 @@
         }
       ]
     },
-    "maison": "Prix que le livre n’imprime pas ; le Blindage, de matière non dite, est de bronze (1 PA). Batteries de balistes Serre d’Aigle : trois batteries à chaque bord.",
+    "maison": "Prix que le livre n’imprime pas ; le Blindage, de matière non dite, est de bronze (1 PA). Une batterie de Serre d’Aigle, dont le livre tait le nombre, compte une pièce (Lustria 38 l.48) ; douze carreaux par pièce.",
     "voies": [
       {
         "voie": {
@@ -5687,7 +5719,29 @@
           "id": "clinfoc"
         }
       ]
-    }
+    },
+    "postes": [
+      {
+        "engin": {
+          "id": "serre-d-aigle"
+        },
+        "side": "babord",
+        "nombre": 3,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      },
+      {
+        "engin": {
+          "id": "serre-d-aigle"
+        },
+        "side": "tribord",
+        "nombre": 3,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      }
+    ]
   },
   {
     "id": "navire-epervier",
@@ -5713,7 +5767,7 @@
         }
       ]
     },
-    "maison": "Prix que le livre n’imprime pas ; le Blindage, de matière non dite, est de bronze (1 PA). Batteries de balistes Serre d’Aigle : deux batteries en proue.",
+    "maison": "Prix que le livre n’imprime pas ; le Blindage, de matière non dite, est de bronze (1 PA). Une batterie de Serre d’Aigle, dont le livre tait le nombre, compte une pièce (Lustria 38 l.48) ; douze carreaux par pièce.",
     "voies": [
       {
         "voie": {
@@ -5764,7 +5818,19 @@
           "id": "clinfoc"
         }
       ]
-    }
+    },
+    "postes": [
+      {
+        "engin": {
+          "id": "serre-d-aigle"
+        },
+        "side": "proue",
+        "nombre": 2,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      }
+    ]
   },
   {
     "id": "faucon-sanglant",
@@ -5864,7 +5930,7 @@
         }
       ]
     },
-    "maison": "Prix que le livre n’imprime pas. Batteries de balistes Serre d’Aigle : une batterie en proue.",
+    "maison": "Prix que le livre n’imprime pas. Une batterie de Serre d’Aigle, dont le livre tait le nombre, compte une pièce (Lustria 38 l.48) ; douze carreaux par pièce.",
     "voies": [
       {
         "voie": {
@@ -5912,7 +5978,19 @@
           "id": "clinfoc"
         }
       ]
-    }
+    },
+    "postes": [
+      {
+        "engin": {
+          "id": "serre-d-aigle"
+        },
+        "side": "proue",
+        "nombre": 1,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      }
+    ]
   },
   {
     "id": "albatros",
@@ -5938,7 +6016,7 @@
         }
       ]
     },
-    "maison": "Prix que le livre n’imprime pas. Batteries de balistes Serre d’Aigle : une batterie en proue et deux à chaque flotteur.",
+    "maison": "Prix que le livre n’imprime pas. Une batterie de Serre d’Aigle, dont le livre tait le nombre, compte une pièce (Lustria 38 l.48) ; douze carreaux par pièce.",
     "voies": [
       {
         "voie": {
@@ -5982,7 +6060,39 @@
       "lengthM": 50,
       "capacity": 700,
       "traits": []
-    }
+    },
+    "postes": [
+      {
+        "engin": {
+          "id": "serre-d-aigle"
+        },
+        "side": "proue",
+        "nombre": 1,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      },
+      {
+        "engin": {
+          "id": "serre-d-aigle"
+        },
+        "side": "babord",
+        "nombre": 2,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      },
+      {
+        "engin": {
+          "id": "serre-d-aigle"
+        },
+        "side": "tribord",
+        "nombre": 2,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      }
+    ]
   },
   {
     "id": "aigle-royal",
@@ -6008,7 +6118,7 @@
         }
       ]
     },
-    "maison": "Prix que le livre n’imprime pas. Batteries de balistes Serre d’Aigle : une batterie à chaque bord.",
+    "maison": "Prix que le livre n’imprime pas. Une batterie de Serre d’Aigle, dont le livre tait le nombre, compte une pièce (Lustria 38 l.48) ; douze carreaux par pièce.",
     "voies": [
       {
         "voie": {
@@ -6052,7 +6162,29 @@
       "lengthM": 40,
       "capacity": 450,
       "traits": []
-    }
+    },
+    "postes": [
+      {
+        "engin": {
+          "id": "serre-d-aigle"
+        },
+        "side": "babord",
+        "nombre": 1,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      },
+      {
+        "engin": {
+          "id": "serre-d-aigle"
+        },
+        "side": "tribord",
+        "nombre": 1,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      }
+    ]
   },
   {
     "id": "torda",
@@ -6148,7 +6280,7 @@
         }
       ]
     },
-    "maison": "Allure, équipage, taille, coque et contenance du tableau (TOS 24 l.34-39) ; prix et Disponibilité que le livre n’imprime pas. Le Blindage, de matière non dite, est de bronze (1 PA). Il porte deux batteries de six balistes faucheuses à chaque bord, soit douze (TOS 23 l.9). Le livre n’imprime aucun plan : deux mâts et un château arrière (CCF 16 l.7), 25 cases pour ses 50 m, la cale et le pont de la Galère de guerre.",
+    "maison": "Allure, équipage, taille, coque et contenance du tableau (TOS 24 l.34-39) ; prix et Disponibilité que le livre n’imprime pas. Le Blindage, de matière non dite, est de bronze (1 PA). Le livre n’imprime aucun plan : deux mâts et un château arrière (CCF 16 l.7), 25 cases pour ses 50 m, la cale et le pont de la Galère de guerre. Douze carreaux par pièce.",
     "voies": [
       {
         "voie": {
@@ -6390,7 +6522,29 @@
           "facing": "E"
         }
       ]
-    }
+    },
+    "postes": [
+      {
+        "engin": {
+          "id": "baliste-faucheuse"
+        },
+        "side": "babord",
+        "nombre": 6,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      },
+      {
+        "engin": {
+          "id": "baliste-faucheuse"
+        },
+        "side": "tribord",
+        "nombre": 6,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      }
+    ]
   },
   {
     "id": "barque-tempete",
@@ -6416,7 +6570,7 @@
         }
       ]
     },
-    "maison": "Allure, équipage, taille, coque et contenance du tableau (TOS 24 l.34-39) ; prix et Disponibilité que le livre n’imprime pas. Le Blindage, de matière non dite, est de bronze (1 PA). Elle porte trois batteries de balistes faucheuses à chaque bord, neuf par bord, soit dix-huit (TOS 23 l.13).",
+    "maison": "Allure, équipage, taille, coque et contenance du tableau (TOS 24 l.34-39) ; prix et Disponibilité que le livre n’imprime pas. Le Blindage, de matière non dite, est de bronze (1 PA). Douze carreaux par pièce.",
     "voies": [
       {
         "voie": {
@@ -6467,7 +6621,29 @@
           "id": "clinfoc"
         }
       ]
-    }
+    },
+    "postes": [
+      {
+        "engin": {
+          "id": "baliste-faucheuse"
+        },
+        "side": "babord",
+        "nombre": 9,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      },
+      {
+        "engin": {
+          "id": "baliste-faucheuse"
+        },
+        "side": "tribord",
+        "nombre": 9,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      }
+    ]
   },
   {
     "id": "soute-epave",
@@ -6493,7 +6669,7 @@
         }
       ]
     },
-    "maison": "Allure, équipage, taille, coque et contenance du tableau (TOS 24 l.34-39) ; prix et Disponibilité que le livre n’imprime pas. Elle porte une baliste faucheuse en proue et une en poupe (TOS 23 l.17).",
+    "maison": "Allure, équipage, taille, coque et contenance du tableau (TOS 24 l.34-39) ; prix et Disponibilité que le livre n’imprime pas. Douze carreaux par pièce.",
     "voies": [
       {
         "voie": {
@@ -6549,7 +6725,29 @@
       "lengthM": 40,
       "capacity": 450,
       "traits": []
-    }
+    },
+    "postes": [
+      {
+        "engin": {
+          "id": "baliste-faucheuse"
+        },
+        "side": "proue",
+        "nombre": 1,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      },
+      {
+        "engin": {
+          "id": "baliste-faucheuse"
+        },
+        "side": "poupe",
+        "nombre": 1,
+        "ammo": {
+          "carreau-de-baliste": 12
+        }
+      }
+    ]
   },
   {
     "id": "fleau-des-marees",

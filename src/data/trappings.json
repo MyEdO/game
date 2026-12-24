@@ -44791,10 +44791,36 @@
         },
         "capabilities": {
           "irreparable": true
-        }
+        },
+        "effects": [
+          {
+            "trigger": "onHorloge",
+            "tousLes": {
+              "semaines": 1
+            },
+            "on": "soi",
+            "memeRange": true,
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "damageArmour",
+                    "objet": {
+                      "id": "cape-de-dragon-des-mers"
+                    },
+                    "epargne": "cape-enduite"
+                  }
+                ]
+              }
+            }
+          }
+        ]
       }
     ],
-    "maison": "Du cuir souple, qui s’ajoute à toute autre armure (« an additional 2 AP », CCF 06 l.21). Encombrement d’une veste de cuir et Disponibilité Exotique, que nul livre n’imprime. Sans vrasha, elle perd 1 PA par semaine (TOS 20 l.9), cadence reprise au cœur 4e, où le livre ne dit que sa ruine en une semaine.",
+    "maison": "Du cuir souple, qui s’ajoute à toute autre armure (« an additional 2 AP », CCF 06 l.21). Encombrement d’une veste de cuir et Disponibilité Exotique, que nul livre n’imprime.",
     "effects": [
       {
         "trigger": "onHorloge",
@@ -44814,7 +44840,8 @@
                 "objet": {
                   "id": "cape-de-dragon-des-mers"
                 },
-                "epargne": "cape-enduite"
+                "epargne": "cape-enduite",
+                "entiere": true
               }
             ]
           }
@@ -45610,8 +45637,19 @@
             }
           },
           {
-            "op": "narrative",
-            "text": "Odorat, goût et toucher perdus."
+            "op": "senseLoss",
+            "sense": "odorat",
+            "entier": true
+          },
+          {
+            "op": "senseLoss",
+            "sense": "gout",
+            "entier": true
+          },
+          {
+            "op": "senseLoss",
+            "sense": "toucher",
+            "entier": true
           }
         ]
       }
@@ -45658,7 +45696,8 @@
                 "effet": "cape-enduite",
                 "objet": {
                   "id": "cape-de-dragon-des-mers"
-                }
+                },
+                "remetEnEtat": true
               }
             ]
           }
@@ -45756,8 +45795,12 @@
                       "on": "target",
                       "ops": [
                         {
-                          "op": "narrative",
-                          "text": "La créature vivante la plus proche est attaquée."
+                          "op": "grantFreeAttack",
+                          "weapon": "held",
+                          "when": "immediate",
+                          "versLePlusProche": {
+                            "id": "vivant"
+                          }
                         }
                       ]
                     }

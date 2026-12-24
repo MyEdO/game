@@ -230,6 +230,8 @@ import {
   valeurDeLObjet,
   maintenirLesPieces,
 } from './items';
+import { itemCapability } from './capabilities';
+import { remettreEnEtat } from './repair';
 import { degatsAttenues, etatEcarteParLArmure, paContreLesTypes, typeAttenueA, typesDuSort } from './typesDeDegats';
 import { bourseBrass, setBourseBrass } from './bourse';
 import { isWeaponActive } from './weaponLoad';
@@ -3469,7 +3471,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         if (o.objet) {
           const it = garanti(exemplaireSansEffet(target, o.objet.id, o.effet), o.objet.id, 'exemplaire'); // `opSansObjet`
           it.effetsDurables = [...(it.effetsDurables ?? []), o.effet];
-          appliquer({ op: 'effetDurable', effet: o.effet, objet: o.objet });
+          if (o.remetEnEtat && !itemCapability(it, 'irreparable')) remettreEnEtat(it, cat);
+          appliquer({ op: 'effetDurable', effet: o.effet, objet: o.objet, ...(o.remetEnEtat ? { remetEnEtat: true } : {}) });
           break;
         }
         const duration = dureeDeclaree(o, ctx, sujets, { scale: 'permanent' });
@@ -3682,7 +3685,10 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'senseLoss': {
-        appliquer(o);
+        if (!o.entier) { appliquer(o); break; }
+        const duree = durationFromCtx(ctx);
+        (target.activeEffects ??= []).push({ label: nomDeSource(ctx), bonus: 0, duration: duree, passive: [o], ...(source ? { source } : {}) });
+        appliquer(o, duree);
         break;
       }
       case 'loseTurn': {
