@@ -18,6 +18,7 @@ source = "fenetre.corps"
 ids = PackedStringArray("carte/plan")
 
 [node name="Trajets" type="VBoxContainer" parent="Cadre/Marges/Colonne/Contenu/Carte"]
+custom_minimum_size = Vector2(386, 0)
 theme_type_variation = &"PileSerree"
 
 [node name="Zone" type="Node" parent="Cadre/Marges/Colonne/Contenu/Carte/Trajets" node_paths=PackedStringArray("masque")]

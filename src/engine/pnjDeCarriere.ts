@@ -9,7 +9,7 @@ import type { Combatant } from './types';
 import type { RefASpecialisation, RefDesignee } from '../data/schemas/grammaire/ref';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { levelsForCareer, premierNiveau } from '../data/schemas/catalogue/porteurs';
+import { levelsForCareer, premierNiveau, type NiveauDeCarriere } from '../data/schemas/catalogue/porteurs';
 import {
   acquerirTalent,
   availableChars,
@@ -92,12 +92,12 @@ export function talentsDuParcours(p: ParcoursDeCarriere, cat: Catalogue = catalo
   return { niveaux, refuses };
 }
 
-/** Les désignations des emplacements de Compétence à choix de `carriere` au Niveau `niveau` (slotKey → `refKey`) :
+/** Les désignations des emplacements de Compétence à choix des Niveaux `levels` d'une carrière jusqu'au Niveau `niveau` (slotKey → `refKey`) :
  *  chaque Compétence de `refs` sur le premier emplacement libre qui la couvre (`freeSlotFor`), sauf celle qu'une entrée
  *  sans choix des Niveaux atteints couvre déjà (`inCareerStatus` `explicit`) ; `refusees`, celles qu'aucun ne prend.
  *  LDB 07 l.124. */
-export function designationsDeCarriere(carriere: string, niveau: number, refs: readonly RefDesignee[], cat: Catalogue = catalogueDuProcessus()): { designations: Record<string, string>; refusees: RefDesignee[] } {
-  const slots = skillSlots(levelsForCareer(carriere, cat), niveau, cat);
+export function designationsDeCarriere(levels: readonly NiveauDeCarriere[], niveau: number, refs: readonly RefDesignee[], cat: Catalogue = catalogueDuProcessus()): { designations: Record<string, string>; refusees: RefDesignee[] } {
+  const slots = skillSlots(levels, niveau, cat);
   const designations: Record<string, string> = {};
   const refusees: RefDesignee[] = [];
   for (const r of refs) {
@@ -143,7 +143,7 @@ export function refusDuParcours(p: ParcoursDeCarriere, porteur: PorteurDArme, ca
   if (refuse) return { motif: 'parcoursTalentNonOffert', ref: refKey(refuse.ref.id, refuse.ref.spec), carriere: refuse.carriere };
   for (const [id, refs] of Object.entries(p.competencesDeCarriere ?? {})) {
     if (!ids.includes(id)) return { motif: 'parcoursCompetencesHorsParcours', carriere: id };
-    const [r] = designationsDeCarriere(id, p.carrieres[id], refs, cat).refusees;
+    const [r] = designationsDeCarriere(levelsForCareer(id, cat), p.carrieres[id], refs, cat).refusees;
     if (r) return { motif: 'parcoursCompetenceSansEmplacement', competence: refKey(r.id, r.spec), carriere: id };
   }
   const actuelle = carriereActuelle(p)!;
@@ -179,7 +179,7 @@ export function parcoursRetouche(p: ParcoursDeCarriere, porteur: PorteurDArme, c
     carrieres: p.carrieres,
     talentsDeCarriere: garder(p.talentsDeCarriere, (id, refs) => refs.filter((t) => !refuses.some((r) => r.carriere === id && r.ref === t))),
     competencesDeCarriere: garder(p.competencesDeCarriere, (id, refs) => {
-      const refusees = new Set(designationsDeCarriere(id, p.carrieres[id], refs, cat).refusees);
+      const refusees = new Set(designationsDeCarriere(levelsForCareer(id, cat), p.carrieres[id], refs, cat).refusees);
       return refs.filter((r) => !refusees.has(r));
     }),
     dotationsDeCarriere: Object.keys(dotations).length ? dotations : undefined,
@@ -228,7 +228,7 @@ export function porterAuParcours(c: Combatant, p: ParcoursDeCarriere, cat: Catal
   for (const [rang, [id, niveau]] of carrieres.entries()) {
     const levels = levelsForCareer(id, cat);
     const slots = skillSlots(levels, niveau, cat);
-    const { designations } = designationsDeCarriere(id, niveau, p.competencesDeCarriere?.[id] ?? [], cat);
+    const { designations } = designationsDeCarriere(levels, niveau, p.competencesDeCarriere?.[id] ?? [], cat);
     const rngCompetences = fluxDuPnj(c.id, id, 'competences');
     for (const s of slots) {
       if (!s.needsChoice || designations[s.key]) continue;

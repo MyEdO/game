@@ -136,11 +136,15 @@ describe('#1318 E4/C4-δ3 — parité des champs déclarés de la couche activit
     expect(porteuses[0].difficultyFrom).toEqual({ gap: 'armyMight', roundTo: 10 });
   });
 
-  it('SERVICES DE LIEU — chaque offre de sorte ouvre l’écran de son établissement, ne se prend qu’à l’interlude, ou sert le héros dont il est le bien ; le chantier naval ouvre celui du port (#369, #5476, Lustria 86 l.34-40)', () => {
-    const ecrans = (s: (typeof lieuxServices)[number]) => (s.offres ?? []).flatMap((o) => (o.flow.kind === 'effet' && o.flow.effet.type === 'ouvrirLEtablissement' ? [`${o.id}:${o.flow.effet.ecran}`] : []));
-    const dInterlude = (s: (typeof lieuxServices)[number]) => (s.offres ?? []).filter((o) => o.when !== undefined && exigeLInterlude(o.when)).length;
-    expect(ecrans(lieuxServices.find((s) => s.id === 'chantier')!)).toEqual(['entrer:port']);
-    expect(lieuxServices.filter((s) => !s.bienDeHeros && (s.offres ?? []).length > ecrans(s).length + dInterlude(s)).map((s) => s.id), 'une offre de sorte ouvre son écran, attend l’interlude ou sert le tenant').toEqual([]);
+  it('SERVICES DE LIEU — chaque offre de sorte ouvre l’écran de son établissement, ne se prend qu’à l’interlude, ou sert le héros dont il est le bien ou l’Entreprise ; le chantier naval ouvre celui du port (#369, #5476, Lustria 86 l.34-40 ; ADE3 12 l.19 ; ADE3 18 l.19)', () => {
+    type Sorte = (typeof lieuxServices)[number];
+    type Offre = NonNullable<Sorte['offres']>[number];
+    const ecran = (o: Offre) => (o.flow.kind === 'effet' && o.flow.effet.type === 'ouvrirLEtablissement' ? o.flow.effet.ecran : undefined);
+    const exigeSonEntreprise = (c: Offre['when'], sorte: string): boolean =>
+      c?.kind === 'gereUneEntreprise' ? c.sorte?.id === sorte : c?.kind === 'all' && c.of.some((x) => exigeSonEntreprise(x, sorte));
+    const sansPreneur = (s: Sorte) => !s.bienDeHeros && (s.offres ?? []).some((o) => !ecran(o) && !(o.when && exigeLInterlude(o.when)) && !exigeSonEntreprise(o.when, s.id));
+    expect(lieuxServices.find((s) => s.id === 'chantier')!.offres!.flatMap((o) => (ecran(o) ? [`${o.id}:${ecran(o)}`] : []))).toEqual(['entrer:port']);
+    expect(lieuxServices.filter(sansPreneur).map((s) => s.id), 'une offre de sorte ouvre son écran, attend l’interlude ou sert le tenant').toEqual([]);
   });
 
   it('toute entrée du catalogue lieux-services.json porte une icône (source unique des icônes de service)', () => {

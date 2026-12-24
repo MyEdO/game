@@ -125,6 +125,7 @@ import {
 } from './merchantFlow';
 import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { NiveauDeCarriere } from '../data/schemas/catalogue/porteurs';
+import { cleDuSortAApprendre } from './depenseDePx';
 import { couchagesDeLaNuit, dormeurDuRepos, foodOptions, nourrituresDeTroupe } from './restFlow';
 import { itemLabel, unitesDeLObjet, type TrappingResolver } from '../engine/items';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
@@ -485,7 +486,7 @@ const entrepriseEndettee = (s: Jeu, pid: IdDeHeros | undefined) => {
   const e = ref && entrepriseDe(s, ref);
   return e?.dette ? e : undefined;
 };
-const SORT = aCout({ lue: duCatalogue, liste: (h: Combatant, def: ActivityDef, s, _c, cat) => ciblesDActivite({ ...s, catalogue: cat }, h, def).sorts, valeur: (x) => x.spell.id, libelle: (x) => x.spell.label, cout: (x) => (x.cost === undefined ? null : { px: x.cost }) });
+const SORT = aCout({ lue: duCatalogue, liste: (h: Combatant, def: ActivityDef, s, _c, cat) => ciblesDActivite({ ...s, catalogue: cat }, h, def).sorts, valeur: cleDuSortAApprendre, libelle: (x, cat) => refLabel('spells', { id: x.spell.id, ...(x.domaine ? { spec: x.domaine } : {}) }, undefined, cat), cout: (x) => (x.cost === undefined ? null : { px: x.cost }) });
 /** Les Sorts que lie l'ouvrage composé (`sortsALier`), ou l'artisan qui le fait (`sortsEnCommande`). ADE II 04 l.400 ; VDM 12 l.73 */
 const SORT_LIE: CibleDeLaComposition<EntreeDuDataset<'spells'>> = {
   lue: aLier, liste: (h, def, s, c, cat) => (commandeDOuvrage(def) ? sortsEnCommande(cat) : sortsALier(h, s.party.find((x) => x.id === c.associe), cat)), valeur: (x) => x.id, libelle: (x) => x.label,

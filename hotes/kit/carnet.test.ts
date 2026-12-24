@@ -132,3 +132,13 @@ it('une Ambition tenue qui se change ouvre son choix, le rail restant sur elle ;
   expect([page.querySelector('.plaque')!.classList.contains('fermee'), page.querySelector('.glose')!.textContent]).toEqual([true, 'Elle a avancé.']);
   expect(monter('ambition/carte/a1', tenue(puce('accomplie', 'Accomplie', null))).querySelector('#affaire .tete .etiquette')!.textContent).toBe('Accomplie');
 });
+
+it('une Ambition offerte se prend aussi comme une autre sorte, et l’étape que le joueur déclare porte son geste à la place de l’étiquette', () => {
+  const geste = (id: string, libelle: string, type: string, args: string[]): Element => ({ type: 'bouton', id, libelle, jeu: { type, args }, presse: false, focus: false, detail: null, touche: null, refus: null } as Element);
+  const deux = entite('choix/a1', 'Choisir', [entite('ambition/or/a1', 'Faire fortune', [ligne('recit', 'Riche.'), geste('choisir', 'Choisir', 'fixerLAmbition', ['or', 'a1']), geste('choisir/fixe', 'Prendre comme fixe', 'fixerLAmbition', ['or', 'a1', 'fixe'])])]);
+  expect([...monter('choix/a1', seules(deux)).querySelectorAll('#affaire [data-id^="choisir"]')].map((b) => [b.textContent, JSON.parse(b.getAttribute('data-jeu')!).args])).toEqual([['Choisir', ['or', 'a1']], ['Prendre comme fixe', ['or', 'a1', 'fixe']]]);
+
+  const page = monter('ambition/songe/a1', seules(entite('ambition/songe/a1', 'Le songe', [entite('etape/vu', 'Le rêve se réalise.', [geste('declarer', 'C’est arrivé', 'declarerLEtape', ['vu', 'a1'])])]))).querySelector('#affaire')!;
+  expect(JSON.parse(page.querySelector('.etapes [data-id="declarer"]')!.getAttribute('data-jeu')!)).toEqual({ type: 'declarerLEtape', args: ['vu', 'a1'] });
+  expect(page.querySelector('.etapes .etiquette')).toBeNull();
+});

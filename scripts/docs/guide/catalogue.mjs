@@ -2,6 +2,7 @@
 // `catalogue.json` dit quelles catégories servent et où elles se rangent ; `vf.json` porte en français la règle d'une entrée que
 // le dépôt n'a qu'en VO, ou que le livre de base de la 5e réécrit sans que le dépôt ait sa prose. Une page seule dit que ce livre
 // garde l'entrée de la 4e telle quelle ; une entrée de la 4e que `vf.json` ne place à aucune page n'existe pas en 5e.
+import { alternationDe } from '../../../src/lib/regex.ts'
 import { tableTotale } from '../../../src/lib/tableTotale.ts'
 import { livreDuSigle, REGISTRE_LIVRES } from '../../raw/_lib.mjs'
 import { echappe, enPistoles, jetDe, phrase, tableATirer, tableHtml } from './html.mjs'
@@ -43,7 +44,8 @@ const TROP_DE_NOMS = 40
 
 const cleDe = (categorie, id) => `${categorie}/${id}`
 /** Un texte sans ses renvois de livre ni la note de l'atelier. */
-export const nu = (texte) => texte.replace(/ — arbitrage maison.*/s, '').replace(/\s*\((?:5e|AA|ADE ?\w*|EDOC|VDM|MDG|LDB|CRB|Lustrie)[^)]*\)/g, '').trim()
+const RENVOI_AU_LIVRE = new RegExp(`\\s*\\((?:5e|ADE|Lustrie|${alternationDe(REGISTRE_LIVRES.flatMap((l) => l.abbr ?? []))})\\b[^)]*\\)`, 'g')
+export const nu = (texte) => texte.replace(/ — arbitrage maison.*/s, '').replace(RENVOI_AU_LIVRE, '').trim()
 /** Une quantité comme on la dit à la table : « +le Bonus d’Agilité DR » donne autant de DR, une « ZdE » est une zone d'effet. */
 const quantiteEnClair = (texte) => texte
   .replace(/\+(l[ae] (?:Bonus|Capacité|Force|Endurance|Initiative|Agilité|Dextérité|Intelligence|Sociabilité)\b.*?) (DR|PA)\b/g, (_, mesure, quoi) => `autant de ${quoi} que ${mesure}`)
@@ -123,12 +125,26 @@ const sansSesNoms = (e, perdu) => (e.sections ? { ...e, sections: e.sections.map
 
 const elide = (md) => md.replace(/\bde (?=[AEIOUÉ])/g, "d'")
 
+/** Un texte dont une table range plusieurs entrées ne garde, dans la fiche de l'une, que sa rangée : ses colonnes en faits, en tête.
+ *  `ailleurs` : les titres que la fiche dit déjà. PURE. */
+export function saRangee(md, nom, ailleurs = []) {
+  const faits = []
+  const reste = md.replace(/(?:^\|.*(?:\n|$))+/gm, (table) => {
+    const [titres, , ...corps] = table.trim().split('\n').map((l) => l.split(/(?<!\\)\|/).slice(1, -1).map((c) => c.trim()))
+    const sienne = corps.length > 1 && corps.find(([premiere]) => plat(nu(premiere)) === plat(nom))
+    if (!sienne) return table
+    faits.push(...titres.slice(1).flatMap((t, i) => (sienne[i + 1] && !ailleurs.includes(nu(t)) ? [`**${nu(t)} :** ${sienne[i + 1]}`] : [])))
+    return ''
+  })
+  return faits.length ? [...faits, reste.replace(/ ?Le tableau (?:suivant|ci-dessous)[^.]*\./g, '')].join('\n\n') : md
+}
+
 /** La fiche d'une entrée sous une édition, en HTML. */
 function ficheHtml(cle, e, edition, { lien, vf, titreDe, enFrancais }) {
   const { texte: enVF, faits: faitsEnVF } = vf(cle, e, edition)
   const recrite = Boolean(enVF) && estDuCoeur(livreDe(vf, cle, e, edition))
   const dire = recrite ? (md) => md : enEdition(edition)
-  const prose = enVF ?? e.desc ?? ''
+  const prose = saRangee(enVF ?? e.desc ?? '', e.label, e.sections?.map((s) => s.title))
   const anglais = !enVF && EN_VO.has(e.source?.book) && motsAnglais(prose) > 0
   const lue = anglais ? '' : prose
   const sections = [...(e.sections ?? []), ...(e.tabs ?? []).flatMap((o) => o.sections)]
@@ -159,7 +175,7 @@ export function sansSonTitre(html, titre) {
 }
 /** Les Blessures qu'une rangée retire dans une colonne à part, que son texte ne redit pas. */
 function blessuresDe(e, corps) {
-  const perte = e.desc && (e.sections ?? []).flatMap((s) => s.rows).find((r) => r.category === 'characteristics' && r.id === 'blessure')
+  const perte = e.desc && (e.sections ?? []).flatMap((s) => s.rows).find((r) => r.category === 'characteristics' && /Blessure/.test(r.show))
   return perte && !/Blessures? (?:de moins|en moins)|(?:perd|perds|perdez|subi[ts]?|subissez) [^.]*Blessure/i.test(corps) ? ` <small>${echappe(perte.show)}</small>` : ''
 }
 export const plat = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()

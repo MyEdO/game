@@ -22,7 +22,6 @@
  * ÉVITEMENT du DANGER (`dangerAt` : danger-map des héros, l'ennemi fuit les cases exposées) et COHÉSION
  * légère (ne pas s'isoler de l'escouade). Aucun nouveau MODIFICATEUR de combat n'est inventé.
  */
-import { traitsPortes } from '../../engine/talentsPossedes';
 import { campOf } from '../../engine/relations';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -1241,7 +1240,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   // `transform` mesure le gain de combat réel du clone transformé). Seules les manœuvres que la barre du joueur
   // offre ouvertes et qui prennent l'Action concourent (`manoeuvresSurSoiOffertes`) ; l'argmax décide vs frapper. Une
   // gratuite ne remplace aucune Action : la boucle de dépense de `deciderLeTour` la joue.
-  for (const def of selfManeuversOf(traitsPortes(enemy, input.catalogue), input.catalogue)) {
+  for (const def of selfManeuversOf(enemy, input.catalogue)) {
     if (def.activation !== 'action' || !input.manoeuvresSurSoiOffertes.includes(def.id)) continue;
     const v = valeurDeLaManoeuvre(def, enemy, [enemy], { elan: elanDe(enemy), refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue, combatants: input.combatants });
     if (v > 0) candidates.push({ action: { kind: 'manoeuvreSurSoi', maneuverId: def.id }, kind: 'manoeuvreSurSoi', utility: v, targetId: enemy.id, coord: pos });

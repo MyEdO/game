@@ -41,6 +41,13 @@ describe('statusCharmMod — inter-Échelon (RAW de base, LDB 08 l.57)', () => {
   });
 });
 
+describe('statutDouble (ADE3 17 l.19)', () => {
+  it('double la ligne du Statut, bonus comme malus', () => {
+    const double: Combatant = { ...auStatut(S('argent', 3), sansOption), passifsProjetes: [{ op: { op: 'statutDouble' }, src: { category: 'lieuxServices', id: 'domaine' } }] };
+    expect([S('bronze', 1), S('or', 1)].map((face) => duStatut('charme', double, face).mods[0]?.value)).toEqual([20, -20]);
+  });
+});
+
 describe('statusCharmMod — intra-Échelon (option social-statut-meme-echelon, l.57)', () => {
   it('gaté par la règle : sans elle, 0', () => {
     expect(statusCharmMod(S('argent', 5), S('argent', 1))).toBe(0);

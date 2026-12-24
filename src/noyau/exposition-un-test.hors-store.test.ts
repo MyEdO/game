@@ -20,7 +20,7 @@ import { nomDe } from '../engine/nom';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Combatant, Difficulty } from '../engine/types';
-import { MINUTES_PER_DAY } from '../engine/clock';
+import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { entreeDe, regle } from '../data/schemas/catalogue/catalogue';
 import { currentSeason } from '../engine/travelStages';
 import { contractDisease } from '../engine/disease';
@@ -207,7 +207,7 @@ describe('hors d’une Étape de voyage, la nuit ratée ne contracte pas la mala
     reglerLaPartie('voyage-attraper-froid', true);
     let jour = 0;
     while (!!entreeDe('weather', currentSeason(jour * MINUTES_PER_DAY, get().catalogue), get().catalogue)?.froide !== froide) jour++;
-    banc.setState({ gameTime: jour * MINUTES_PER_DAY + 8 * 60, travelPlan: null });
+    banc.setState({ gameTime: jour * MINUTES_PER_DAY + 8 * 60, lastUpkeepDay: jour, travelPlan: null });
   }
   const maladies = () => (get().party[0].diseases ?? []).map((d) => [d.id, d.durationMinutes / MINUTES_PER_DAY]);
 
@@ -423,7 +423,7 @@ describe('la nuit pendant une Étape lit la saison de l’Étape : la maladie de
     banc.recomposer(catalogueSousLesTempsDeTest(get().catalogue));
     reglerLaPartie('voyage-attraper-froid', true);
     banc.setState({ party: [heros('a')] });
-    banc.setState({ gameTime: jourChaud(), travelPlan: plan() as never });
+    banc.setState({ gameTime: jourChaud(), lastUpkeepDay: dayIndex(jourChaud()), travelPlan: plan() as never });
     nuitDehors('pluie', (n) => n > 0);
     expect(effetsDe('a', 'froid'), 'prémisse : l’échec s’applique').toEqual(FROID_1);
     expect((get().party[0].diseases ?? []).map((d) => d.id)).toEqual(maladie);

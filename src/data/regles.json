@@ -555,6 +555,107 @@
     ]
   },
   {
+    "id": "tir-en-vol",
+    "type": "regles",
+    "label": "Tirer en vol",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "vol-indice",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "6441fe8705951df2"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 343,
+      "note": "LDB 85 l.439"
+    },
+    "maison": "Le jeu ne suit pas l’altitude : est en vol, à son tir, la créature ailée qui a volé ou garde son Mouvement pour voler à ce Tour ; immobile, elle est posée.",
+    "rangees": [
+      {
+        "id": "tir-en-vol",
+        "label": "Tir en vol",
+        "valeur": -20,
+        "famille": "circonstance"
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "115",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "fly-rating",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "433c12fc8e1758c9"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 358,
+          "note": "CRB 115 l.110"
+        },
+        "rangees": [
+          {
+            "id": "tir-en-vol",
+            "label": "Tir en vol",
+            "dr": -2,
+            "famille": "circonstance"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tir-indirect",
+    "type": "regles",
+    "label": "Tir indirect",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "27",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "misfires",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "3c6c37cca95dfad7"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 99,
+      "note": "DPG 27 l.38"
+    },
+    "maison": "Le livre l’écrit pour les pièces naines (DPG 27 l.38) : la règle vaut pour toute arme à tir indirect, qu’Aux Armes fait tirer par-dessus les murs sans chiffrer le tir (AA 10 l.169, l.171). Un observateur est un allié en état d’agir qui voit la cible, hors des servants ; il n’y dépense pas d’Action. Le terrain ne donne pas de Couvert à la cible hors de vue.",
+    "rangees": [
+      {
+        "id": "cible-hors-de-vue",
+        "label": "Cible hors de vue",
+        "valeur": -30,
+        "famille": "circonstance",
+        "canal": "distance"
+      }
+    ]
+  },
+  {
     "id": "empoignade",
     "type": "regles",
     "label": "Empoignade",
@@ -3842,6 +3943,63 @@
     ]
   },
   {
+    "id": "peser-sur-un-conseil",
+    "type": "regles",
+    "label": "Peser sur un conseil",
+    "descRef": {
+      "book": "empire-en-ruine-compagnon",
+      "ch": "100",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "une-offre-que-vous-ne-pouvez-pas-refuser",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "524f1ff67168ea15"
+        }
+      ]
+    },
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 87,
+      "note": "EERC 100 l.63"
+    },
+    "maison": "Un héros gagne une voix du conseil d’une ville, ou celle de son seigneur, par un Test réussi : elle soutient alors l’issue qu’il défend. Chaque tentative rend la suivante plus dure d’un cran ; à la quatrième, la voix est hostile et n’écoute plus. Elle oublie une tentative par tour de campagne.",
+    "tests": [
+      {
+        "id": "charme",
+        "label": "Convaincre une voix",
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 87,
+          "note": "EERC 100 l.63"
+        },
+        "test": {
+          "skill": {
+            "id": "charme"
+          },
+          "difficulty": "accessible"
+        }
+      },
+      {
+        "id": "intimidation",
+        "label": "Faire pression sur une voix",
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 87,
+          "note": "EERC 100 l.63"
+        },
+        "test": {
+          "skill": {
+            "id": "intimidation"
+          },
+          "difficulty": "accessible"
+        }
+      }
+    ]
+  },
+  {
     "id": "bras-de-fer-en-ville",
     "type": "regles",
     "label": "Bras de fer en ville",
@@ -4575,6 +4733,24 @@
     "soinDesAnimauxParSoinAuxAnimaux": false,
     "maladresseDuSoin": false,
     "plaiesOuvertes": false,
+    "tests": [
+      {
+        "id": "aide-medicale",
+        "label": "Aide Médicale",
+        "source": {
+          "book": "livre-de-base",
+          "page": 181,
+          "note": "LDB 18 l.306-312"
+        },
+        "maison": "LDB 18 l.306-312 et CRB 038 l.82 ouvrent l’Aide Médicale à la Guérison sans nommer de Difficulté : Intermédiaire (+0), celle des Blessures (LDB 09 l.269). Révisable.",
+        "test": {
+          "skill": {
+            "id": "guerison"
+          },
+          "difficulty": "intermediaire"
+        }
+      }
+    ],
     "variants": [
       {
         "when": {
@@ -7293,7 +7469,8 @@
           "note": "AA 07 l.32-42"
         }
       }
-    ]
+    ],
+    "maison": "La Blessure critique d’une perte de Blessures sans touche, au-delà de 0, va au Corps, faute de jet pour toucher à inverser (LDB 18 l.17, l.53 ; AA 07 l.25)."
   },
   {
     "id": "incantation-imparfaite",
@@ -7493,6 +7670,65 @@
           },
           "difficulty": "accessible"
         }
+      }
+    ]
+  },
+  {
+    "id": "objet-d-un-autre-domaine",
+    "type": "regles",
+    "label": "Objet lié à un autre Domaine",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "robes-de-sorcier",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "a255226479436f81"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 151,
+      "note": "VDM 12 l.23"
+    },
+    "rangees": [
+      {
+        "id": "domaine-non-pratique",
+        "label": "Objet lié à un Domaine non pratiqué",
+        "dr": -1,
+        "famille": "jet"
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "099",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "magical-items",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "8044634cc9d3aa6f"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 315,
+          "note": "CRB 099 l.9"
+        },
+        "rangees": []
       }
     ]
   },
@@ -13258,6 +13494,82 @@
       "book": "core-rulebook-5e",
       "page": 196,
       "note": "CRB 048 l.33-37"
+    }
+  },
+  {
+    "id": "dieux-de-l-empire",
+    "type": "regles",
+    "label": "Les dieux de l'Empire",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "24",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-dieux",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "les-dieux-du-chaos",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "ff0db34e43bdfa9d"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 202,
+      "note": "LDB 24 l.3-55"
+    }
+  },
+  {
+    "id": "principaux-cultes-de-l-empire",
+    "type": "regles",
+    "label": "Les principaux cultes de l'Empire",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "25",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-principaux-cultes-de-l-empire",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "principaux-dieux-de-l-empire",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "58e1d066b76fb8bd"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 204,
+      "note": "LDB 25 l.26-51"
+    }
+  },
+  {
+    "id": "dieux-du-chaos",
+    "type": "regles",
+    "label": "Les dieux du Chaos",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "39",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "les-dieux-du-chaos",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "12d9eddb37f84178"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 217,
+      "note": "LDB 39 l.3-11"
     }
   }
 ]

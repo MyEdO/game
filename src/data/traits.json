@@ -1445,30 +1445,18 @@
     ],
     "effects": [
       {
-        "trigger": "onSlain",
+        "trigger": "onZeroWounds",
         "on": "soi",
         "flow": {
-          "kind": "si",
-          "condition": {
-            "kind": "compare",
-            "subject": {
-              "who": "target",
-              "field": "woundsCurrent"
-            },
-            "op": "<=",
-            "value": 0
-          },
-          "alors": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "banish"
-                }
-              ]
-            }
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "banish"
+              }
+            ]
           }
         }
       }
@@ -1958,6 +1946,63 @@
         "animaux-domestiques"
       ]
     }
+  },
+  {
+    "id": "pavois-porte",
+    "type": "traits",
+    "label": "Pavois porté",
+    "icon": "voyage/en-selle",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "26",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "shield-platform",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 3,
+          "sum": "1cc268aa82cf1ec1"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 96,
+      "note": "DPG 26 l.19-23"
+    },
+    "capabilities": {
+      "monture": true,
+      "montureDeGuerre": true,
+      "monturePasPressee": true
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "prestige-du-pavois"
+        },
+        "aura": {
+          "rangeMeters": 0,
+          "affects": "allies",
+          "passive": [
+            {
+              "op": "skillMod",
+              "skill": {
+                "id": "perception"
+              },
+              "mod": 10
+            },
+            {
+              "op": "skillMod",
+              "skill": {
+                "id": "commandement"
+              },
+              "mod": 10
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "effraye",
@@ -10660,6 +10705,269 @@
                 "id": {
                   "id": "hemorragique"
                 }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "rendu": null
+  },
+  {
+    "id": "coeur-cloue",
+    "type": "traits",
+    "label": "Cœur cloué",
+    "descRef": {
+      "book": "feast-of-blood",
+      "ch": "15",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "the-scarecrows",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "910760f437fa296b"
+        }
+      ]
+    },
+    "source": {
+      "book": "feast-of-blood",
+      "page": 9,
+      "note": "FOB 15 l.9"
+    },
+    "rendu": null,
+    "effects": [
+      {
+        "trigger": "onCritSubi",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "location",
+            "is": "corps"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "banish"
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "neant",
+    "type": "traits",
+    "label": "Néant",
+    "descRef": {
+      "book": "reikland-miscellanea",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "new-creature-trait-null",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "99ddf7a63c66e025"
+        }
+      ]
+    },
+    "source": {
+      "book": "reikland-miscellanea",
+      "page": 20,
+      "note": "RM 06 l.119-121"
+    },
+    "passive": [
+      {
+        "op": "castPenalty",
+        "skill": {
+          "id": "langue"
+        },
+        "blocked": true
+      },
+      {
+        "op": "castPenalty",
+        "skill": {
+          "id": "focalisation"
+        },
+        "blocked": true
+      }
+    ],
+    "capabilities": {
+      "spellImmunity": true
+    },
+    "aura": {
+      "rangeMeters": 10,
+      "affects": "chacun",
+      "passive": [
+        {
+          "op": "castingNumberMod",
+          "modificateur": {
+            "multiply": 2,
+            "min": 4,
+            "source": {
+              "book": "reikland-miscellanea",
+              "page": 20,
+              "note": "RM 06 l.121"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "obsession",
+    "type": "traits",
+    "label": "Obsession",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "17",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "the-rules-of-obsession",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "benefits-of-obsession",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "9c86a93d2d0479dc"
+        },
+        {
+          "kind": "blocs",
+          "sec": "negative-effects-of-obsession",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "95f43c461ff6afd3"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 48,
+      "note": "HEPG 17 l.11-21, l.40-42"
+    },
+    "maison": "Le livre laisse au meneur le choix du Test que l’Obsession compromet (HEPG 17 l.42) : ici, le prochain Test du porteur après en avoir tiré bénéfice, quand son yenlui n’est pas clair. En yenlui sombre, il en subit un de plus par semaine, même sans en tirer bénéfice (HEPG 17 l.17). Valeur maison révisable.",
+    "passive": [
+      {
+        "op": "issueDeSeance",
+        "issues": [
+          "reussite",
+          "echec"
+        ],
+        "contexte": "psych",
+        "moment": "toutMoment"
+      }
+    ],
+    "effects": [
+      {
+        "trigger": "onIssueChoisie",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "jauge": {
+                "id": "yenlui"
+              }
+            },
+            "op": "<=",
+            "value": 0
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "testMod",
+                  "amount": -2,
+                  "unite": "dr",
+                  "effet": "test-compromis"
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "trigger": "onHorloge",
+        "tousLes": {
+          "semaines": 1
+        },
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "jauge": {
+                "id": "yenlui"
+              }
+            },
+            "op": "==",
+            "value": -1
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "testMod",
+                  "amount": -2,
+                  "unite": "dr",
+                  "effet": "test-compromis"
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "trigger": "onOwnTestPassed",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "leverLEffetDurable",
+                "effet": "test-compromis"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "trigger": "onOwnTestFailed",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "leverLEffetDurable",
+                "effet": "test-compromis"
               }
             ]
           }

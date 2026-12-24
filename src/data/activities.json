@@ -11539,6 +11539,52 @@
     }
   },
   {
+    "id": "nouveau-numero",
+    "type": "activities",
+    "label": "Créer un nouveau numéro",
+    "icon": "scenario/opera",
+    "contexts": [
+      "interlude"
+    ],
+    "source": {
+      "book": "archives-de-l-empire-3",
+      "page": 27,
+      "note": "ADE3 18 l.19"
+    },
+    "flow": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "heros",
+        "ops": [
+          {
+            "op": "revenusDIntermede",
+            "pct": 50,
+            "fois": 3,
+            "parLEntreprise": true,
+            "investisseurs": true
+          }
+        ]
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "gereUneEntreprise",
+      "sorte": {
+        "id": "entreprise-troupe"
+      }
+    },
+    "refus": {
+      "texte": "Seul un héros d’une Troupe de spectacle lui crée un numéro.",
+      "adapteDe": {
+        "book": "archives-de-l-empire-3",
+        "page": 27
+      }
+    }
+  },
+  {
     "id": "debaucher-chez-un-concurrent",
     "type": "activities",
     "label": "Débaucher chez un concurrent",
@@ -17704,6 +17750,97 @@
       }
     },
     "maison": "Le joueur choisit la conduite de son elfe là où le livre laisse la juger (HEPG 16 l.15) : une Activité, sans Test ni prix, notée jusqu’à la prochaine revue de son yenlui. Valeur maison révisable."
+  },
+  {
+    "id": "se-defaire-de-son-obsession",
+    "type": "activities",
+    "label": "Se défaire de son Obsession",
+    "icon": "ressource/determination",
+    "contexts": [
+      "interlude"
+    ],
+    "gatedByRule": {
+      "id": "yenlui"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "17",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "resolving-obsessions",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "4008443fb2333ae0"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 49,
+      "note": "HEPG 17 l.46-48"
+    },
+    "flow": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "calme"
+        },
+        "difficulty": "complexe"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "heros",
+          "ops": [
+            {
+              "op": "abandonnerLAmbition",
+              "sorte": {
+                "id": "obsession"
+              }
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "sequence",
+        "etapes": []
+      }
+    },
+    "temps": {
+      "activites": 1
+    },
+    "when": {
+      "kind": "has",
+      "who": "target",
+      "what": "trait",
+      "ref": {
+        "id": "obsession"
+      }
+    },
+    "refus": {
+      "texte": "Seul un elfe en proie à une Obsession peut s’en défaire.",
+      "adapteDe": {
+        "book": "guide-des-hauts-elfes",
+        "page": 49
+      }
+    },
+    "stake": [
+      {
+        "genre": "reussite",
+        "titre": "Réussite",
+        "effet": "votre Obsession est abandonnée."
+      },
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "votre Obsession demeure."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "maison": "Le livre laisse le meneur dire ce qu’il en coûte d’abandonner une Obsession (HEPG 17 l.48) : ici, une Activité et un Test de Calme Complexe (-10). Valeur maison révisable."
   },
   {
     "id": "cueillir-pour-la-magie-naturelle",

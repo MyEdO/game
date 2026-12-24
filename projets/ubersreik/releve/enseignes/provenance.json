@@ -268,5 +268,17 @@
     "licence": "dessin fait pour l'utilisateur (#7264)",
     "traitement": "aucun : SVG écrit à la main",
     "sha256": "6324d1b013c82597f06c636acfe11531667cf2c36d7c80f95f5e4832f106c04a"
+  },
+  "metier-cle.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-24 ; enseigne de métier du quartier des Artisans",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "c80399bb4295c977643fc08484b0db3db13fe6fed137f16646099ea0df92099d"
+  },
+  "metier-saucisse.svg": {
+    "source": "dessin vectoriel original écrit par Claude pour l'utilisateur, 2026-12-24 ; enseigne de métier du quartier des Artisans",
+    "licence": "dessin fait pour l'utilisateur (#7264)",
+    "traitement": "aucun : SVG écrit à la main",
+    "sha256": "2e932aea3351c959dd69a3a540e1a215d1cb3557bdcbb57aa63b739d0704fe09"
   }
 }

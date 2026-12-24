@@ -8,15 +8,15 @@
 
 **Festivités majeures :** le Solstice d'été et les équinoxes
 
-**Livres sacrés populaires :** aucun, mais beaucoup de traditions
+**Livres sacrés populaires :** aucun, mais beaucoup de traditions orales existent
 
-orales existent
+
 
 **Symboles sacrés courants :** gerbes de blé, fruit, spirales
 
 Rhya la généreuse est la déesse de la Fertilité et de l'Été, souvent reconnue comme la Terre Mère et Celle qui maintient la Vie. Bien que généralement décrite comme la femme de Taal, les mythes la lie à beaucoup de dieux, et ses enfants sont issus de nombre de ces relations. Elle est le plus souvent représentée comme une très belle femme de haute taille, couronnée de feuilles et parée de fruits, et en principe nue, enceinte et entourée de ses enfants. Beaucoup de théologiens associent Rhya à l'Ancienne Foi, un culte préhistorique de fermiers et chasseurs de jadis, qui vivaient de la terre avant la naissance de l'Empire, vivant encore à ce jour dans les communautés isolées.
 
-**Adorateurs**
+# **Adorateurs**
 
 La population rurale à travers le Vieux Monde vénère Rhya, comptant sur elle pour fournir les récoltes dont dépendent leurs vies. Les femmes forment le gros du culte, et la plupart des sages-femmes approuvent au moins du bout des lèvres la Sagesse de Rhya, un ensemble de traditions orales entourant la naissance. Bien qu'elle ne soit pas explicitement vénérée dans les villes – les citadins se tournent plus souvent vers Shallya – son nom est fréquemment associé à celui de Taal, et y reste donc populaire.
 
@@ -33,7 +33,7 @@ Les sanctuaires de Rhya consistent généralement en de simples statues de la d�
 # **Pénitences**
 
 Les pénitences de Rhya peuvent impliquer de replanter des zones dévastées, d'aider les ménages brisés et d'entretenir les clairières sacrées. Des rhyens se chargent souvent de protéger des familles sans défense, ce qui crée généralement des conflits avec les forces de l'ordre et les huissiers locaux.
-
+# COMMANDEMENTS
 - Défendre les familles, les enfants et les cultures contre tous les maux.
 - Ne jamais avoir honte de la chair que Rhya vous a donnée.
 - La vie est sacrée, ne jamais faire de mal à moins qu'une autre vie soit en danger.

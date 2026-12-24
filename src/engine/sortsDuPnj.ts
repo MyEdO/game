@@ -14,6 +14,7 @@ import {
   type CasterTalent,
   sortAccessible,
   sortDeLEdition,
+  canaliseSesVents,
 } from './grimoire';
 import { groupesDe } from './groups';
 import { pettySpellQuotaFor } from './creation';
@@ -86,7 +87,7 @@ function ouvertureDuDomaine(tr: TraitInstance, cat: Catalogue): ListeDeSorts['ad
 }
 
 function domainesDuSort(sp: SpellData, cat: Catalogue): readonly string[] {
-  if (sp.family === 'arcane') return arcaneDomainsOf(sp, cat) ?? [];
+  if (sp.family === 'arcane') return sp.vents ? [] : arcaneDomainsOf(sp, cat) ?? [];
   if (sp.family !== 'chaos') return [];
   return collectionDuCatalogue('gods', cat).flatMap((dieu) => dieu.chaosSpells?.includes(sp.id) ? [dieu.id] : []);
 }
@@ -123,7 +124,11 @@ export function sortsConnus(c: Combatant, cat: Catalogue = catalogueDuProcessus(
 /** Les sorts que les effets `sortOuvert` de `c` lui ouvrent, avec leur modificateur s'il les connaît et la divinité sous
  *  laquelle il les prie. Lustria 86 l.82 ; #6733 */
 export function sortsOuverts(c: Combatant): NonNullable<ActiveEffect['sortOuvert']>[] {
-  return effetsAgissants(c).flatMap((e) => (e.sortOuvert ? [e.sortOuvert] : []));
+  return [
+    ...effetsAgissants(c).flatMap((e) => (e.sortOuvert ? [e.sortOuvert] : [])),
+    ...(c.passifsProjetes ?? []).flatMap(({ op }) => (op.op === 'sortOuvert' && op.spell
+      ? [{ spell: op.spell.id, ...(op.mod !== undefined ? { mod: op.mod } : {}), ...(op.dieu ? { dieu: op.dieu.id } : {}) }] : [])),
+  ];
 }
 
 /** Les sorts que `c` lance : ceux qu'il connaît (`sortsConnus`) et ceux qu'un effet lui ouvre (`sortsOuverts`). */
@@ -158,7 +163,7 @@ export function listesDeSorts(c: Combatant, cat: Catalogue = catalogueDuProcessu
     return admet ? [{ libelle, cle: `${tr.id}:${tr.arg ?? ''}`, admet }] : [];
   });
   const groupes = groupesDe(c, cat);
-  return [...parTalent, ...parTrait].map((l) => ({ ...l, admet: (sp) => sortAccessible(groupes, sp, cat) && l.admet(sp) }));
+  return [...parTalent, ...parTrait].map((l) => ({ ...l, admet: (sp) => sortAccessible(groupes, sp, cat) && canaliseSesVents(c, sp, cat) && l.admet(sp) }));
 }
 
 /** Les choix `choisis` répartis sur les listes `listes` : chacun sur une liste sans quota qui l'admet, sinon sur la

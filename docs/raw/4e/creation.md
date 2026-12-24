@@ -3010,15 +3010,14 @@ Swim : `HEPG 22 l.21`.
 
 #### Origines › Quelle table lancer
 
-- **Celle de ta forteresse**, avec les Carrières propres aux Nains : Prêtre de la forge, Prêtre du foyer, Scribe des runes, Maître des runes, Brasseur, Thane, Ranger de karak, Prêtre de la mort, Marteleur et Brise-fer. (DPG 19 l.174)
+- **Celle de ta forteresse**, avec les Carrières propres aux Nains : Prêtre de la forge, Prêtre du foyer, Scribe des runes, Maître des runes, Brasseur, Thane, Ranger de karak, Prêtre de la mort, Martelier et Brise-fer. (DPG 19 l.174)
 - **Certaines Carrières du livre de base ont des niveaux nains.** Choisis l'un ou l'autre à chaque montée, ou paie les deux. Sauf mention contraire, le niveau nain ouvre la même Caractéristique. (DPG 20 l.15)
 - **Pour une aventure en Lustrie** : Interprète au lieu de Juriste, Défricheur au lieu de Cocher, Survivaliste au lieu de Colporteur. (DPG 19 l.182)
 - **Pour une aventure en mer, avec *La Mer des Griffes***, prends une Carrière Côtière à la place : Nautonier et Naufrageur ont la leur, Batelier devient Officier, Femme du fleuve et Marin deviennent *Marin (Côtier)*, Contrebandier et Débardeur deviennent Artilleur de navire. (DPG 19 l.188-191)
 
 #### Origines › Karaz-a-Karak
 
-- **Compétences** : Résistance à l’alcool, Calme, Résistance, Divertissement (Narration), Évaluation, Langue (Khazalid), Commandement, Savoir (Nains), Savoir (Géologie), Savoir (Métallurgie), Corps à corps (Base), Métier (une au choix). (DPG 19 l.11)
-- **Talents** : *Rancune ancestrale* ou *Déterminé*, *Résistance à la Magie*, *Vision nocturne*, *Lire/Écrire* ou *Impitoyable*, *Costaud*. (DPG 19 l.13)
+Table : especes/nains-karaz-a-karak
 
 | 1d100 | Carrière |
 |---|---|
@@ -3071,7 +3070,7 @@ Swim : `HEPG 22 l.21`.
 | 81 | Voleur |
 | 82–83 | Prêtre de la mort |
 | 84–85 | Garde |
-| 86–88 | Marteleur |
+| 86–88 | Martelier |
 | 89–90 | Brise-fer |
 | 91 | Gladiateur |
 | 92 | Spadassin |
@@ -3082,8 +3081,7 @@ Swim : `HEPG 22 l.21`.
 
 #### Origines › Barak Varr
 
-- **Compétences** : Résistance à l’alcool, Calme, Résistance, Divertissement (Narration), Évaluation, Marchandage, Langue (Khazalid), Savoir (Nains), Corps à corps (Base), Orientation, Voile, Métier (une au choix). (DPG 19 l.19)
-- **Talents** : *Négociateur* ou *Obstiné*, *Résistance à la Magie*, *Vision nocturne*, *Lire/Écrire* ou *Déterminé*, *Costaud*. (DPG 19 l.21)
+Table : especes/nains-barak-varr
 
 | 1d100 | Carrière |
 |---|---|
@@ -3136,7 +3134,7 @@ Swim : `HEPG 22 l.21`.
 | 83 | Voleur |
 | 84–85 | Prêtre de la mort |
 | 86–87 | Garde |
-| 88–89 | Marteleur |
+| 88–89 | Martelier |
 | 90–91 | Brise-fer |
 | 92 | Gladiateur |
 | 93 | Spadassin |
@@ -3147,8 +3145,7 @@ Swim : `HEPG 22 l.21`.
 
 #### Origines › Karak Azul
 
-- **Compétences** : Escalade, Résistance à l’alcool, Calme, Résistance, Évaluation, Marchandage, Intimidation, Langue (Khazalid), Savoir (Nains), Savoir (Métallurgie), Corps à corps (Base), Métier (une au choix). (DPG 19 l.27)
-- **Talents** : *Haine* (Orques et Gobelins) ou *Déterminé*, *Résistance à la Magie*, *Vision nocturne*, *Lire/Écrire* ou *Impitoyable*, *Costaud*. (DPG 19 l.29)
+Table : especes/nains-karak-azul
 
 | 1d100 | Carrière |
 |---|---|
@@ -3201,7 +3198,7 @@ Swim : `HEPG 22 l.21`.
 | 82 | Voleur |
 | 83–84 | Prêtre de la mort |
 | 85–87 | Garde |
-| 88–89 | Marteleur |
+| 88–89 | Martelier |
 | 90–91 | Brise-fer |
 | 92 | Gladiateur |
 | 93 | Spadassin |
@@ -3212,8 +3209,7 @@ Swim : `HEPG 22 l.21`.
 
 #### Origines › Karak aux Huit Pics
 
-- **Compétences** : Résistance à l’alcool, Calme, Résistance, Évaluation, Intuition, Langue (Khazalid), Savoir (Nains), Savoir (Géologie), Savoir (Guerre), Corps à corps (Base), Piégeage, Métier (une au choix). (DPG 19 l.35)
-- **Talents** : *Résistance à la Magie*, *Vision nocturne*, *Lire/Écrire* ou *Déterminé*, *Obstiné* ou *Persévérant*, *Costaud*. (DPG 19 l.37)
+Table : especes/nains-karak-aux-huit-pics
 
 | 1d100 | Carrière |
 |---|---|
@@ -3266,7 +3262,7 @@ Swim : `HEPG 22 l.21`.
 | 77 | Voleur |
 | 78–79 | Prêtre de la mort |
 | 80–83 | Garde |
-| 84–85 | Marteleur |
+| 84–85 | Martelier |
 | 86–87 | Brise-fer |
 | 88 | Gladiateur |
 | 89 | Spadassin |
@@ -3277,8 +3273,7 @@ Swim : `HEPG 22 l.21`.
 
 #### Origines › Karak Kadrin
 
-- **Compétences** : Résistance à l’alcool, Calme, Résistance, Divertissement (Narration), Évaluation, Pari, Intimidation, Langue (Khazalid), Savoir (Nains), Savoir (Métallurgie), Corps à corps (Base), Métier (une au choix). (DPG 19 l.43)
-- **Talents** : *Mâchoires d'acier* ou *Lire/Écrire*, *Résistance à la Magie*, *Vision nocturne*, *Déterminé* ou *Obstiné*, *Costaud*. (DPG 19 l.45)
+Table : especes/nains-karak-kadrin
 
 | 1d100 | Carrière |
 |---|---|
@@ -3331,7 +3326,7 @@ Swim : `HEPG 22 l.21`.
 | 78 | Voleur |
 | 79–82 | Prêtre de la mort |
 | 83–84 | Garde |
-| 85–86 | Marteleur |
+| 85–86 | Martelier |
 | 87–88 | Brise-fer |
 | 89–90 | Gladiateur |
 | 91 | Spadassin |
@@ -3342,8 +3337,7 @@ Swim : `HEPG 22 l.21`.
 
 #### Origines › Zhufbar
 
-- **Compétences** : Résistance à l’alcool, Calme, Résistance, Divertissement (Narration), Évaluation, Langue (Khazalid), Savoir (Nains), Savoir (Ingénierie), Savoir (Géologie), Savoir (Métallurgie), Corps à corps (Base), Métier (une au choix). (DPG 19 l.51)
-- **Talents** : *Résistance à la Magie*, *Vision nocturne*, *Lire/Écrire* ou *Impitoyable*, *Obstiné* ou *Bricoleur*, *Costaud*. (DPG 19 l.53)
+Table : especes/nains-zhufbar
 
 | 1d100 | Carrière |
 |---|---|
@@ -3396,7 +3390,7 @@ Swim : `HEPG 22 l.21`.
 | 83 | Voleur |
 | 84–85 | Prêtre de la mort |
 | 86–87 | Garde |
-| 88–89 | Marteleur |
+| 88–89 | Martelier |
 | 90–91 | Brise-fer |
 | 92 | Gladiateur |
 | 93 | Spadassin |
@@ -3407,8 +3401,7 @@ Swim : `HEPG 22 l.21`.
 
 #### Origines › Karak Hirn, montagnes Noires
 
-- **Compétences** : Résistance à l’alcool, Escalade, Calme, Résistance, Divertissement (Narration), Évaluation, Marchandage, Langue (Khazalid), Savoir (Nains), Corps à corps (Base), Musicien (Cor), Métier (une au choix). (DPG 19 l.59)
-- **Talents** : *Résistance à la Magie*, *Vision nocturne*, *Lire/Écrire* ou *Impitoyable*, *Grimpeur* ou *Obstiné*, *Costaud*. (DPG 19 l.61)
+Table : especes/nains-karak-hirn
 
 | 1d100 | Carrière |
 |---|---|
@@ -3461,7 +3454,7 @@ Swim : `HEPG 22 l.21`.
 | 83 | Voleur |
 | 84–85 | Prêtre de la mort |
 | 86–87 | Garde |
-| 88–89 | Marteleur |
+| 88–89 | Martelier |
 | 90–91 | Brise-fer |
 | 92 | Gladiateur |
 | 93 | Spadassin |
@@ -3472,8 +3465,7 @@ Swim : `HEPG 22 l.21`.
 
 #### Origines › Karak Izor, les Voûtes
 
-- **Compétences** : Résistance à l’alcool, Escalade, Calme, Résistance, Divertissement (Narration), Évaluation, Langue (Khazalid), Savoir (Nains), Savoir (Géologie), Corps à corps (Base), Survie en extérieur, Métier (une au choix). (DPG 19 l.67)
-- **Talents** : *Combattant en espace clos* ou *Déterminé*, *Résistance à la Magie*, *Vision nocturne*, *Lire/Écrire* ou *Impitoyable*, *Costaud*. (DPG 19 l.69)
+Table : especes/nains-karak-izor
 
 | 1d100 | Carrière |
 |---|---|
@@ -3526,7 +3518,7 @@ Swim : `HEPG 22 l.21`.
 | 83 | Voleur |
 | 84–85 | Prêtre de la mort |
 | 86–87 | Garde |
-| 88–89 | Marteleur |
+| 88–89 | Martelier |
 | 90–91 | Brise-fer |
 | 92 | Gladiateur |
 | 93 | Spadassin |
@@ -3537,8 +3529,7 @@ Swim : `HEPG 22 l.21`.
 
 #### Origines › Karak Norn, montagnes Grises
 
-- **Compétences** : Résistance à l’alcool, Escalade, Calme, Résistance, Divertissement (Narration), Évaluation, Langue (Khazalid), Savoir (Nains), Corps à corps (Base), Perception, Projectiles (Arbalète), Métier (une au choix). (DPG 19 l.75)
-- **Talents** : *Résistance à la Magie*, *Vision nocturne*, *Lire/Écrire* ou *Impitoyable*, *Déterminé* ou *Brouet*, *Costaud*. (DPG 19 l.77)
+Table : especes/nains-karak-norn
 
 | 1d100 | Carrière |
 |---|---|
@@ -3591,7 +3582,7 @@ Swim : `HEPG 22 l.21`.
 | 82 | Voleur |
 | 83–84 | Prêtre de la mort |
 | 85–87 | Garde |
-| 88–89 | Marteleur |
+| 88–89 | Martelier |
 | 90–91 | Brise-fer |
 | 92 | Gladiateur |
 | 93 | Spadassin |
@@ -3656,7 +3647,7 @@ Swim : `HEPG 22 l.21`.
 | 80 | Voleur |
 | 81–82 | Prêtre de la mort |
 | 83–84 | Garde |
-| 85–86 | Marteleur |
+| 85–86 | Martelier |
 | 87–88 | Brise-fer |
 | 89–91 | Gladiateur |
 | 92 | Spadassin |
@@ -3725,7 +3716,7 @@ Table : especes/nains-norse
 | 84 | Voleur |
 | 85 | Prêtre de la mort |
 | 86–87 | Garde |
-| 88 | Marteleur |
+| 88 | Martelier |
 | 89 | Brise-fer |
 | 90–91 | Gladiateur |
 | 92–93 | Spadassin |

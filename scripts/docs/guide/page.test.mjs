@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import PROFILS from './profils.json' with { type: 'json' }
 import SOMMAIRE from './sommaire.json' with { type: 'json' }
 import { chapitresDe, pageDuGuide } from './page.mjs'
-import { faitEnClair, listesDuCatalogue, sansSonTitre } from './catalogue.mjs'
+import { faitEnClair, listesDuCatalogue, sansSonTitre, saRangee } from './catalogue.mjs'
 import { lecteurDesDonnees } from './donnees.mjs'
 import { sectionsDe, sectionsDeLAtlas } from './fiches.mjs'
 import { jetDe, phrase, tableATirer } from './html.mjs'
@@ -15,8 +15,8 @@ import { violationsDuLecteur } from '../../source/porteDuSource.mjs'
 import { livreDuSigle } from '../../raw/_lib.mjs'
 
 /** Trois chapitres forgés, réduits à l'ancre de leur page. */
-const CHAPITRES = Object.entries({ LDB: ['14 - X.md', 163], CRB: ['036 - X.md', 168], AA: ['09 - X.md', 128] })
-  .map(([sigle, [fichier, folio]]) => [livreDuSigle(sigle).id, [{ fichier, texte: `<span data-folio="${folio}"></span>` }]])
+const chapitre = (sigle, fichier, folio) => [livreDuSigle(sigle).id, [{ fichier, texte: `<span data-folio="${folio}"></span>` }]]
+const CHAPITRES = [chapitre('LDB', '14 - X.md', 163), chapitre('CRB', '036 - X.md', 168), chapitre('AA', '09 - X.md', 128)]
 const LIVRES = { textes: (id) => new Map(CHAPITRES).get(id) ?? [] }
 const DONNEES = { table: (rangees) => rangees, noms: (texte) => texte }
 const blocsLus = (sections, phrase, donnees = DONNEES) => blocsDuSujet(sections, phrase, LIVRES, donnees)
@@ -86,7 +86,8 @@ test("la 5e lit la règle réécrite et son livre, la 4e garde les siens", () =>
   const compendium = { '4e': { traits: [morsure] }, '5e': { traits: [morsure] } }
   const declaration = [{ titre: 'Traits', de: ['traits'], nom: 'Trait' }]
   const [[, , [fiche]]] = listesDuCatalogue(compendium, declaration, { traits: { morsure: ['', "Perd l'Élan.", 356] } })
-  assert.deepEqual([fiche[3], fiche[4], fiche[8], fiche[9]], ['LDB', 341, 'CRB', 356])
+  assert.deepEqual([fiche[3], fiche[4]], ['LDB', 341])
+  assert.deepEqual([fiche[8], fiche[9]], ['CRB', 356])
   assert.match(fiche[5], /Avantage/)
   assert.match(fiche[6], /Élan/)
   assert.throws(() => listesDuCatalogue(compendium, declaration, { traits: { absent: 'X' } }), /traits\/absent/)
@@ -310,11 +311,18 @@ test('une chose a une seule ligne : ni son prix à part, ni deux tables des mêm
 
 test('un passage qui demande un autre livre le nomme', () => {
   const [{ r: [passage] }] = blocsLus([{ id: '4e/a', regle: '#### Tirer\n\nVoir plus haut. (AA 09 l.1) <!-- avec: MDG -->' }], (t) => t)
-  assert.deepEqual([passage.l, passage.a], ['AA', 'MDG'])
+  assert.equal(passage.l, 'AA')
+  assert.equal(passage.a, 'MDG')
 })
 
 test('deux italiques collés n’ouvrent pas un gras', () => {
   assert.equal(phrase('une *Infection du Sang**.* Voir **Traumatisme**.'), 'une <i>Infection du Sang.</i> Voir <b>Traumatisme</b>.')
   assert.equal(phrase('**\\* Rune de Feu :** toute cible'), '<b>&#42; Rune de Feu :</b> toute cible')
   assert.equal(phrase('*a **b** c*'), '<i>a <b>b</b> c</i>')
+})
+
+test('une fiche ne garde que sa rangée d’une table commune, sans ce qu’elle dit déjà', () => {
+  const table = '| Dieu | Sphère | Miracles |\n|---|---|---|\n| Clio | Histoire | Un |\n| Katya | Beauté | Deux |\n'
+  assert.equal(saRangee(`Des dieux. Le tableau suivant en donne.\n\n${table}`, 'Clio', ['Miracles']).trim(), '**Sphère :** Histoire\n\nDes dieux.')
+  assert.equal(saRangee(table, 'Dyrath'), table)
 })

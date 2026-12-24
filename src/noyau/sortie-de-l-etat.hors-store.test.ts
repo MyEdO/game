@@ -51,7 +51,7 @@ describe('la Détermination au Test de sortie', () => {
     expect(lu(banc, 'h').resolve).toBe(0);
     expect(banc.getState().pendingCascade).toBeNull();
     expect(lu(banc, 'h').wounds.current, 'le premier Round seul a blessé').toBe(19);
-    expect(banc.getState().gameTime).toBe(minute);
+    expect(banc.getState().gameTime, 'l’horloge suit les Rounds').toBe(minute + 3 * TIME_COST.combatRound);
   });
 
   it('sans point, l’offre dit son refus et le Test reste dû', () => {

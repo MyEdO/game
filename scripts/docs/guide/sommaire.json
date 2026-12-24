@@ -1063,7 +1063,11 @@
       {
         "titre": "Haute Magie",
         "sections": [
-          "4e/magie#haute-magie--hepg-35-38-à-41"
+          "4e/magie#haute-magie--hepg-35-37-à-41"
+        ],
+        "dites": [
+          "4e/magie#plusieurs-domaines-hepg",
+          "4e/magie#sorts-à-deux-vents-hepg"
         ]
       },
       {
@@ -1294,6 +1298,9 @@
           "4e/objets-magiques#robes-de-sorcier--vdm-12",
           "5e/equipement#magical-items--bâton-enchanté-et-robes-de-sorcier",
           "4e/objets-magiques#baguettes--ade-ii-04"
+        ],
+        "dites": [
+          "4e/magie#robes-de-sorcier-et-bâtons-enchantés"
         ]
       },
       {
@@ -1570,12 +1577,30 @@
         "titre": "Machines à vapeur naines",
         "sections": [
           "4e/deplacement#véhicules-à-vapeur-nains--dpg-21-28-à-30"
+        ],
+        "dites": [
+          "4e/aeronefs#profils-des-aéronefs",
+          "4e/aeronefs#gyrocoptères--pointe-de-vitesse-et-variantes",
+          "4e/aeronefs#bombes-aériennes"
         ]
       },
       {
         "titre": "Piloter un dirigeable",
         "sections": [
           "4e/deplacement#piloter-un-dirigeable--eer-014"
+        ],
+        "dites": [
+          "4e/aeronefs#piloter-un-aéronef",
+          "4e/aeronefs#surcharge-dun-aéronef",
+          "4e/aeronefs#le-vent-en-vol",
+          "4e/aeronefs#vent-très-fort-de-côté-ou-de-face",
+          "4e/aeronefs#propulsions-et-charbon",
+          "4e/aeronefs#altitude",
+          "4e/aeronefs#localisations-dun-dirigeable",
+          "4e/aeronefs#critiques-dun-dirigeable",
+          "4e/aeronefs#incendie-à-bord-dun-dirigeable",
+          "4e/aeronefs#sécraser",
+          "4e/aeronefs#réparer-un-aéronef"
         ]
       },
       {
@@ -1868,7 +1893,8 @@
           "4e/justice#crimes-par-carrière-crimes-by-career"
         ],
         "dites": [
-          "4e/justice#qui-fait-la-loi-who-makes-the-law"
+          "4e/justice#qui-fait-la-loi-who-makes-the-law",
+          "4e/justice#gouverner-une-ville--conseils-seigneurs-impôts"
         ]
       },
       {

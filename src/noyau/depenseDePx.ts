@@ -20,13 +20,17 @@ import {
   talentMaxReached,
   arcaneDomainGate,
   refusDeLaPrise,
+  parseRefKey,
+  refKey,
 } from '../engine/careerSlots';
 import {
   eligibleTalent,
-  plafondDesSorts,
   spellCost,
-  vautUnePrise,
   verdictApprentissage,
+  type SortApprenable,
+  plafondDesSorts,
+  vautUnePrise,
+  type ApprentissageDuSort,
   type MaitreDesSorts,
   type VerdictApprentissage,
 } from '../engine/grimoire';
@@ -36,10 +40,9 @@ import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { refusDepensePx } from './verrousDeFiche';
-import { estLigneDeDR, type Combatant } from '../engine/types';
+import type { Combatant } from '../engine/types';
 import { perteDeLaMainPrincipale } from '../engine/bras';
 import { penaliteDeMainSecondaire } from '../engine/combat';
-import { regimeDesBlessures } from '../engine/regimeDesBlessures';
 import { nomDe } from '../engine/nom';
 import { carriereDeSaClasse, parcoursManquant } from '../engine/combatFeatures/dispatch';
 
@@ -88,15 +91,13 @@ export const talentsAQuitter = (hero: Combatant, cat: Catalogue): { talent: { id
     return cout === undefined ? [] : [{ talent: { id: talentId, ...(spec === undefined ? {} : { spec }) }, cout, refus: refusDePx(hero, cout) }];
   });
 
-/** Le prochain DR que le héros peut racheter en mêlée. Le talent peut déjà
- * avoir entièrement levé la pénalité. CRB 021 l.25 ; CRB 038 l.260+280 */
+/** Le prochain rang que le héros peut racheter. Le talent peut déjà avoir entièrement
+ * levé la pénalité. LDB 10 l.50 ; LDB 18 l.263 ; CRB 021 l.25 ; CRB 038 l.260+280 */
 export function entrainementDeLaMain(heros: Combatant, cat: Catalogue) {
-  const perte = perteDeLaMainPrincipale(heros);
-  if (!perte || heros.kind !== 'heros' || perte.reeducationMainSecondaire === 2 || regimeDesBlessures(cat).regime !== 'crb') return null;
-  const malus = penaliteDeMainSecondaire(heros, cat);
-  if (!malus || !estLigneDeDR(malus) || malus.dr >= 0) return null;
+  const perte = perteDeLaMainPrincipale(heros, cat);
+  if (!perte || heros.kind !== 'heros' || perte.reeducationMainSecondaire === 4 || !penaliteDeMainSecondaire(heros, cat)) return null;
   const cout = 100;
-  const rang: 1 | 2 = perte.reeducationMainSecondaire ? 2 : 1;
+  const rang = ([1, 2, 3, 4] as const)[perte.reeducationMainSecondaire ?? 0];
   return { perte, rang, cout, refus: refusDePx(heros, cout) };
 }
 
@@ -115,28 +116,38 @@ export function refusDAugmentation(
     ?? (c.ok ? refusDePx(hero, c.cout) : { motif: 'progressionRefusee', qui: nomDe(hero), quoi: cible, raison: c.raison });
 }
 
+/** La clé d'achat du sort `spellId` retenu sous `domaine` (`SortApprenable`), et son inverse : un sort sans Domaine s'achète
+ *  sous le premier que le héros peut lui donner (`retenirLeSort`). HEPG 35 l.27 */
+export const cleDuSortAApprendre = ({ spell, domaine }: Pick<SortApprenable, 'spell' | 'domaine'>): string => refKey(spell.id, domaine);
+export function sortDeLaCle(cle: string, cat: Catalogue): { sp: EntreeDuDataset<'spells'> | undefined; id: string; domaine?: string } {
+  const { id, spec } = parseRefKey(cle);
+  return { sp: entreeDe('spells', id, cat), id, ...(spec ? { domaine: spec } : {}) };
+}
+
 /** Le prix d'apprendre `sp` (`spellCost`, `full`) et le prix de CET achat (`cout`) sous la remise `discountXp`
  *  (ACE 12 l.55) ; `null` : le sort est déjà connu, inapprenable ou ignoré du `maitre`. */
-export function prixDuSort(hero: Combatant, sp: EntreeDuDataset<'spells'>, opts: { discountXp?: number }, cat: Catalogue = catalogueDuProcessus(), maitre?: MaitreDesSorts): { full: number; cout: number } | null {
-  const full = spellCost(hero, sp, cat, maitre);
+export function prixDuSort(hero: Combatant, sp: EntreeDuDataset<'spells'>, opts: { discountXp?: number } & ApprentissageDuSort, cat: Catalogue = catalogueDuProcessus()): { full: number; cout: number } | null {
+  const full = spellCost(hero, sp, cat, opts);
   if (full == null) return null;
   return { full, cout: opts.discountXp && full > 0 ? Math.min(full, Math.max(100, full - opts.discountXp)) : full };
 }
 
 const MOTIF_DU_VERDICT = { dejaConnu: 'sortDejaConnu', nonEligible: 'sortInapprenable', horsDuMaitre: 'sortInconnuDuMaitre' } as const satisfies Record<Exclude<VerdictApprentissage, 'eligible'>, string>;
 
-/** Refus d'apprendre le sort `spellId` : sort introuvable, déjà connu, inapprenable ou ignoré du `maitre`, nombre de sorts
- *  tenus de lui atteint (`plafondDesSorts`), PX (remise `opts` comprise,
+/** Refus d'apprendre le sort de clé `cle` (`cleDuSortAApprendre`) : sort introuvable, déjà connu, inapprenable ou ignoré du
+ *  `maitre`, nombre de sorts tenus de lui atteint (`plafondDesSorts`, un sort retenu sous plusieurs Domaines compté une
+ *  fois), PX (remise `opts` comprise,
  *  `prixDuSort`), puis Maxi du Talent de Magie du Chaos qui le paie (LDB 10 l.704-708) — ou `null`. Verdict UNIQUE
  *  d'`acheterLeSort` et de son offre (`gesteDAchatDuSort`) ; le combat se refuse à part (`refusDepensePx`). */
-export function refusDAchatDuSort(hero: Combatant, spellId: string, opts: { discountXp?: number } = {}, cat: Catalogue = catalogueDuProcessus(), maitre?: MaitreDesSorts): RaisonDuRefus | null {
-  const sp = entreeDe('spells', spellId, cat);
-  if (!sp) return { motif: 'sortAbsent', id: spellId };
-  const verdict = verdictApprentissage(hero, sp, cat, maitre);
+export function refusDAchatDuSort(hero: Combatant, cle: string, opts: { discountXp?: number; maitre?: MaitreDesSorts } = {}, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
+  const { sp, id, domaine } = sortDeLaCle(cle, cat);
+  if (!sp) return { motif: 'sortAbsent', id };
+  const verdict = verdictApprentissage(hero, sp, cat, { domaine, maitre: opts.maitre });
   if (verdict !== 'eligible') return { motif: MOTIF_DU_VERDICT[verdict], qui: nomDe(hero), sort: { id: sp.id } };
-  const plafond = plafondDesSorts(hero, maitre, cat);
-  if (plafond !== null && (hero.spells ?? []).length >= plafond) return { motif: 'sortsDuMaitreAtteints', qui: nomDe(hero), n: plafond };
-  const prix = prixDuSort(hero, sp, opts, cat, maitre)!;
+  const plafond = plafondDesSorts(hero, opts.maitre, cat);
+  const connus = hero.spells ?? [];
+  if (plafond !== null && !connus.includes(sp.id) && connus.length >= plafond) return { motif: 'sortsDuMaitreAtteints', qui: nomDe(hero), n: plafond };
+  const prix = prixDuSort(hero, sp, { ...opts, domaine }, cat)!;
   const manque = refusDePx(hero, prix.cout);
   if (manque) return manque;
   const talent = eligibleTalent(hero, sp, cat)!;

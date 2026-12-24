@@ -111,6 +111,8 @@ const champs = {
   domainId: ref('domain').optional(),
   /** LDB 47 l.309 ; VDM 02 l.268-270. MyEdO/game#5868 */
   commun: z.literal(true).optional(),
+  /** HEPG 37 l.5 */
+  vents: refs('domain', { min: 2 }).optional(),
   /** VDM 02 l.363 ; VDM 12 l.646-647 ; VDM 14 l.489 */
   isRitual: z.boolean().optional(),
   /** VDM 02 l.377-393 */
@@ -175,6 +177,7 @@ const doc = document(
     subType: { label: 'Sous-type' },
     domainId: { label: 'Domaine', inverseCodex: true, hint: 'Domaine arcanique ou de culte auquel le sort appartient' },
     commun: { label: 'Sort d’Arcane commun', hint: 'Ouvert au Talent Magie des Arcanes de tout Domaine' },
+    vents: { label: 'Vents réunis', inverseCodex: true, hint: 'Les Domaines que le lanceur doit tous pratiquer et canaliser ; exclut le Domaine et le Sort d’Arcane commun' },
     isRitual: { label: 'Est un Rituel' },
     ritual: {
       label: 'Rubriques de Rituel',
@@ -237,7 +240,10 @@ const doc = document(
           ctx.addIssue({ code: 'custom', path: ['ritual', 'familier'], message: 'les choix d’un familier (« familier ») et l’op « naitreLeFamilier » vont ensemble.' });
         }
         // MyEdO/game#5868
-        const s = v as { commun?: true; family?: string; domainId?: unknown; ritual?: unknown };
+        const s = v as { commun?: true; family?: string; domainId?: unknown; ritual?: unknown; vents?: unknown };
+        if (s.vents && (s.family !== 'arcane' || s.domainId !== undefined || s.commun || s.ritual !== undefined)) {
+          ctx.addIssue({ code: 'custom', path: ['vents'], message: 'un Sort à plusieurs Vents est de la famille « arcane », sans Domaine propre, ni commun, ni rubriques de Rituel.' });
+        }
         if (s.commun && (s.family !== 'arcane' || s.domainId !== undefined || s.ritual !== undefined)) {
           ctx.addIssue({ code: 'custom', path: ['commun'], message: 'un Sort d’Arcane commun est de la famille « arcane », sans Domaine ni rubriques de Rituel.' });
         }

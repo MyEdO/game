@@ -6,17 +6,17 @@
 
 **Chef du Culte :** le Hiérarque
 
-**Principaux ordres :** Ordre de la Ramure, Les Coureurs des
+**Principaux ordres :** Ordre de la Ramure, Les Coureurs des bois
 
-bois
 
-**Festivités majeures :** Équinoxe de printemps (on fête
 
-également l'équinoxe d'automne et les solstices)
+**Festivités majeures :** Équinoxe de printemps (on fête également l'équinoxe d'automne et les solstices)
 
-**Livres sacrés populaires :** *Le Livre des verts feuillages, Les Rites* 
 
-*de l'ancien bosquet, Les sentiers de l'Été*
+
+**Livres sacrés populaires :** *Le Livre des verts feuillages, Les Rites de l'ancien bosquet, Les sentiers de l'Été*
+
+
 
 **Symboles sacrés courants :** ramures, chênes, haches de pierre
 
@@ -39,7 +39,7 @@ Officiellement, le Hiérarque dirige le culte depuis ce temple, bien qu'il passe
 # **Pénitences**
 
 Les pénitences de Taal impliquent en général l'élimination des monstres malades ou mutants des régions sauvages, la plantation des arbres sacrés et l'entretien des clairières importantes pour le culte. Un adepte peut aussi se voir ordonner d'escalader une haute montagne pour y laisser une pierre au sommet d'un cairn, ou de se rendre en amont d'une chute d'eau pour ôter ce qui l'obstrue. Quelle que soit la tâche spécifique entreprise, les pénitences de Taal mettent presque toujours les adeptes au défi de survivre dans la nature.
-
+# COMMANDEMENTS
 - Offrir une Prière de remerciements pour chaque animal tué.
 - Passer une semaine une fois par an, tout seul à communier avec la nature.
 - Éviter les armures en métal ; se revêtir des peaux de Taal.

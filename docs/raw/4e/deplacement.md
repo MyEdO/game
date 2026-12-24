@@ -3904,29 +3904,29 @@ Les Trolls sont-ils chez eux ? (DSLF 114 l.29)
 
 #### Sous terre › Foreuse et draisine
 
-| Machine | CO | Éq. | Chg | Mvt | E | B |
+| Machine | Prix | Éq. | Chg | Mvt | E | B |
 |---|---|---|---|---|---|---|
-| Foreuse | 200 | 4 | 120 | 3 | 50 | 50 |
-| Sa mèche | 40 | – | – | – | 80 | 10 |
+| Foreuse naine | = | 4 | 120 | 3 | = | = |
+| Tête de forage | = | – | – | – | = | = |
 | Draisine de mine | 150 | 1 | 200 | 6 | 55 | 60 |
 
 (DPG 28 l.31-33)
 
-- **La foreuse avec sa mèche** perce le roc, avec un Mouvement de 1. Un Critique la bloque sur place, et sa chaudière surchauffe tant qu'on ne la dégage pas. (DPG 28 l.49)
+- **La foreuse avec sa tête de forage** perce le roc, avec un Mouvement de 1. Un Critique la bloque sur place, et sa chaudière surchauffe tant qu'on ne la dégage pas. (DPG 28 l.49)
 - **La draisine roule sur des rails.** Un Critique la fait dérailler, jusqu'à ce qu'on la remette en place. (DPG 28 l.61)
 - **Ajouter des wagons** : chacun donne +100 de charge, et −1 en Mouvement. (DPG 28 l.61)
 - **En voyage sous terre**, sur une Étape où passent des rails : Test de Conduite d'attelage Intermédiaire (+0) pour échapper à la rencontre. (DPG 28 l.63)
 
 #### Dans le ciel › Les engins
 
-| Engin | CO | Éq. | Chg | Mvt | E | B |
+| Engin | Prix | Éq. | Chg | Mvt | E | B |
 |---|---|---|---|---|---|---|
-| Gyrocoptère | 250 | 1 | 10 | 20 | 40 | 10 |
-| Gyrobombardier | 350 | 1 | 20 | 15 | 45 | 10 |
-| Ballon de guerre | 800 | 2 | 60 | 4 | 45 | 15 |
-| Petit dirigeable | 1 000 | 2 | 60 | 6 | 35 | 15 |
-| Dirigeable moyen | 2 000 | 3 | 120 | 6 | 40 | 20 |
-| Grand dirigeable | 5 000 | 10 | 180 | 6 | 50 | 30 |
+| Gyrocoptère | = | 1 | 10 | 20 | = | = |
+| Gyrobombardier | = | 1 | 20 | 15 | = | = |
+| Ballon de guerre | = | 2 | 60 | 4 | = | = |
+| Petit dirigeable | = | 2 | 60 | 6 | = | = |
+| Dirigeable moyen | = | 3 | 120 | 6 | = | = |
+| Grand dirigeable | = | 10 | 180 | 6 | = | = |
 
 (DPG 29 l.31-36)
 
@@ -3961,11 +3961,11 @@ Les Trolls sont-ils chez eux ? (DSLF 114 l.29)
 | Bateau | Prix | Éq. | Charge | Mvt | End. | Bless. | Mètres | Dispo. | Armes | PA |
 |---|---|---|---|---|---|---|---|---|---|---|
 | Drakkar | 250 CO | 32 | 100 | 4 | 50 | 60 | 25 | Rare | 1 Briseur | – |
-| Barge à vapeur | 500 CO | 4 | 600 | 3 | 55 | 90 | 30 | Rare | Aucune | – |
-| Canonnière | 750 CO | 8 | 80 | 4 | 60 | 120 | 25 | Rare | Éperon, et 2 tourelles à couleuvrine ou canon à salves | 2, éperon 5 |
-| Monitor | 1 000 CO | 20 | 150 | 6 | 65 | 150 | 35 | Exotique | Éperon, 1 tourelle à 2 Briseurs, et jusqu'à 5 Briseurs par bord | 2 |
-| Cuirassé | 2 000 CO | 75 | 500 | 6 | 70 | 200 | 50 | Exotique | 2 tourelles, chacune à 2 Tempêtes avec 1 Briseur derrière, et 4 Briseurs par bord | 2 |
-| Dreadnought | 5 000 CO | 120 | 1 500 | 6 | 80 | 300 | 70 | Exotique | 4 tourelles à 2 Tonnerres, 2 à 1 Tempête, et 5 Briseurs par bord | 2 |
+| Barge à vapeur | = | 4 | 600 | 3 | = | = | 30 | = | Aucune | – |
+| Canonnière | = | 8 | 80 | 4 | = | = | 25 | = | Éperon, et 2 tourelles à couleuvrine ou canon à répétition | 2, éperon 5 |
+| Monitor | = | 20 | 150 | 6 | = | = | 35 | = | Éperon, 1 tourelle à 2 Briseurs, et jusqu'à 5 Briseurs par bord | 2 |
+| Cuirassé | = | 75 | 500 | 6 | = | = | 50 | = | 2 tourelles, chacune à 2 Tempêtes avec 1 Briseur derrière, et 4 Briseurs par bord | 2 |
+| Dreadnought | = | 120 | 1 500 | 6 | = | = | 70 | = | 4 tourelles à 2 Tonnerres, 2 à 1 Tempête, et 5 Briseurs par bord | 2 |
 | Submersible Nautilus | 2 500 CO | 20 | 150 | 4 | 60 | 120 | 40 | Exotique | 2 tourelles à 1 Briseur, et 2 tubes à torpille | – |
 
 (DPG 30 l.43-49, DPG 30 l.53, DPG 30 l.65, DPG 30 l.75, DPG 30 l.85, DPG 30 l.95, DPG 30 l.103, DPG 30 l.113)
@@ -3977,7 +3977,7 @@ Les Trolls sont-ils chez eux ? (DSLF 114 l.29)
 
 - **Canonnière** : la tourelle avant couvre 180° et protège ses servants des tirs à −30. L'arrière couvre 360° et les protège à −20. (DPG 30 l.65)
 - **Monitor** : un canon à flammes remplace souvent un Briseur, contre les navires en bois. (DPG 30 l.85)
-- **Cuirassé et Dreadnought** : à l'abordage, l'équipage tire par de petits sabords, à la couleuvrine, au canon à salves ou à l'arbalète. (DPG 30 l.95, DPG 30 l.103)
+- **Cuirassé et Dreadnought** : à l'abordage, l'équipage tire par de petits sabords, à la couleuvrine, au canon à répétition ou à l'arbalète. (DPG 30 l.95, DPG 30 l.103)
 
 #### Sur l'eau › Les torpilles
 

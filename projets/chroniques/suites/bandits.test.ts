@@ -30,6 +30,7 @@ const BANDIT = 'hors-la-loi';
 function ouvrir(graine = 7): Banc {
   const banc = ouvrirLeBanc({ graine, desFixes: true, etat: { profilsDeCompagnie: contenu.profilsDeCompagnie as never } });
   const h = { ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: BANDIT, label: 'Bandit', seed: 1, careerLevel: 4 }), careerLevel: 2, xp: 5000 };
+  Object.assign(h, withBourseMoney(h, fromBrass(4800), idsDeTest)); // de quoi payer son gîte jusqu'au dernier interlude
   banc.actions.fixerLeGroupe([h]);
   expect(poserLaCampagne(banc.getState, campagneDuJeu(chroniques))).toBeNull();
   banc.setState((s) => ({ compagnies: s.compagnies.filter((c) => c.id === s.compagnieDuGroupe) }));

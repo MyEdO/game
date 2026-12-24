@@ -33,7 +33,7 @@ import type { ButDeCampagne } from '../../../engine/journal';
 export const CONDITION_KINDS_CARTE: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>([
   'always', 'flag', 'etat', 'time', 'hasItem', 'money', 'partyDead',
   'skill', 'talent', 'sorts', 'career', 'classeDeCarriere', 'species', 'race', 'motivation', 'status', 'effetDurable', 'casier', 'contact', 'expertConnu', 'soutien',
-  'tenant', 'dirigeant', 'presente', 'attitude', 'position', 'etablissements', 'croissance', 'ravitaillement', 'contenanceAFlot', 'interlude', 'mecene', 'blocus', 'jungle', 'presenceDuGuet', 'agglomeration', 'lotsIllicites', 'grief', 'lieuxTenus', 'membresVivants', 'abattu', 'faveurDue', 'gereUneEntreprise', 'intrigue', 'regle',
+  'tenant', 'dirigeant', 'presente', 'attitude', 'position', 'etablissements', 'croissance', 'ravitaillement', 'contenanceAFlot', 'interlude', 'mecene', 'blocus', 'terreTenue', 'jungle', 'presenceDuGuet', 'agglomeration', 'lotsIllicites', 'grief', 'lieuxTenus', 'membresVivants', 'abattu', 'faveurDue', 'gereUneEntreprise', 'intrigue', 'regle',
   'all', 'any', 'not',
 ]);
 
@@ -114,31 +114,43 @@ export const tirageDuGroupeSchema = structureDuDomaine(nommerChamps(z.strictObje
 /** Ce qu'un acteur conduit fait d'une étape : le but de campagne qu'il y poursuit (`but`, `BUTS_DE_CAMPAGNE` hors `replier`)
  *  et le lieu de la carte qu'il vise (`lieu`, absent : tout lieu candidat du but), lus par l'ordre de l'IA (`ordreDeLIA`),
  *  qui, sans elle, la dérive de la Condition de l'objectif (`conduiteDuQuand`). MyEdO/game#7020 ; MyEdO/game#7113 */
-export const conduiteSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const conduiteSchema = nommerChamps(z.strictObject({
   but: enumNomme({
     conquerir: 'conquérir', defendre: 'défendre', chasser: 'chasser', explorer: 'explorer', commercer: 'commercer', servir: 'servir', sevir: 'sévir', detrousser: 'détrousser',
   } satisfies Record<Exclude<ButDeCampagne, 'replier'>, string>),
   lieu: ref(LIEUX_DU_PROJET).optional(),
-}), { but: { label: 'but' }, lieu: { label: 'lieu visé', texte: { regime: 'technique' } } }), {
-  raison: 'ce qu’un acteur conduit fait d’une étape d’Ambition, que seule l’étape compose', ticket: 7020,
-});
+}), { but: { label: 'but' }, lieu: { label: 'lieu visé', texte: { regime: 'technique' } } });
 
-/** Une étape d'une Ambition (`ambitionSchema`) : son id, unique parmi les étapes de toutes les Ambitions du narratif
+/** Une étape d'une Ambition (`ambitionSchema`) : son id, unique parmi les étapes de toutes les Ambitions de la partie
  *  (`raffineNarratif`), sa prose, la Condition qui la solde, relue au contexte de son porteur
- *  (`solderLesObjectifsAtteints`), et ce qu'en fait un acteur conduit (`conduite`). MyEdO/game#7019 ; MyEdO/game#7020 */
-export const etapeDAmbitionSchema = structureDuDomaine(proseNommee(nommerChamps(z.strictObject({
+ *  (`solderLesObjectifsAtteints`), ou la parole du joueur (`declaree`, `declarerLEtape`) ; sans l'une ni l'autre, un Effet
+ *  seul la ferme ; et ce qu'en fait un acteur conduit (`conduite`). MyEdO/game#7019 ; MyEdO/game#7020 ; HEPG 18 l.11 */
+export const etapeDAmbitionSchema = proseNommee(nommerChamps(z.strictObject({
   id: z.string().min(1, 'id vide.'),
-  quand: conditionCondCtxSchema,
+  quand: conditionCondCtxSchema.optional(),
+  declaree: z.literal(true).optional(),
   conduite: conduiteSchema.optional(),
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, quand: { label: "condition de solde" }, conduite: { label: 'conduite' } }), 'narratif.ambitions[].etapes[].desc'), {
-  raison: 'l’étape d’une Ambition, que seul le narratif du paquet compose', ticket: 7019,
-});
+}).refine((e) => !e.declaree || e.quand === undefined, { path: ['declaree'], message: 'Une étape se solde par sa condition ou par la parole du joueur, jamais les deux.' }), { id: { label: "identifiant" , texte: { regime: "technique"} }, quand: { label: "condition de solde", hint: 'Absente, le joueur la déclare ou un effet la ferme' }, declaree: { label: 'déclarée par le joueur' }, conduite: { label: 'conduite' } }), 'narratif.ambitions[].etapes[].desc');
 
 /** Celui qui répond d'une Ambition à la place de sa Cible (`ambitionSchema`, `cible`) dès que `quand` est vraie. DPG 22 l.53 */
-const heritierDeLaCibleSchema = structureDuDomaine(nommerChamps(z.strictObject({
+const heritierDeLaCibleSchema = nommerChamps(z.strictObject({
   quand: conditionCondCtxSchema,
   cible: ciblePsyExecutee,
-}), { quand: { label: 'Dès que' }, cible: { label: 'Cible' } }), { raison: 'l’héritier de la Cible d’une Ambition, que seul le narratif du paquet compose', ticket: 7490 });
+}), { quand: { label: 'Dès que' }, cible: { label: 'Cible' } });
+
+const champsDAmbition = {
+  id: z.string().min(1, 'id vide.'),
+  titre: z.string().min(1, 'titre vide.'),
+  cible: ciblePsyExecutee.optional(),
+  heritiers: listeSansCle(z.array(heritierDeLaCibleSchema).min(1)).optional(),
+  etapes: listeCle(etapeDAmbitionSchema, 'id'),
+};
+const metaDAmbition = {
+  id: { label: "identifiant", texte: { regime: "technique" } }, titre: { label: "titre", texte: { regime: "designation" } },
+  cible: { label: 'Cible', hint: 'Envers qui sa sorte fait tenir un Trait psychologique tant qu’elle court ; absente, un inconnu ou une chose, et aucun Trait' },
+  heritiers: { label: 'Héritiers de la Cible', hint: 'Chacun prend sa place dès que sa condition est vraie ; le dernier l’emporte' },
+  etapes: { label: "étapes" },
+} as const;
 
 /** Une Ambition du paquet : son titre, sa prose, sa sorte (`sortesDAmbition.json`), qui dit qui la porte et ce qu'elle
  *  rapporte, la Cible envers qui sa sorte fait tenir un Trait tant qu'elle court, s'il la connaît (`raffineNarratif`), ceux qui héritent tour à tour de ce qu'elle lui
@@ -147,14 +159,16 @@ const heritierDeLaCibleSchema = structureDuDomaine(nommerChamps(z.strictObject({
  *  CRB 017 l.23, l.25, l.68 ; LDB 05 l.795-841 ; MyEdO/game#7019 ; MyEdO/game#7020 ; MyEdO/game#7315 ;
  *  MyEdO/game#7318 ; DPG 22 l.13, l.49, l.53 */
 export const ambitionSchema = structureDuDomaine(proseNommee(nommerChamps(z.strictObject({
-  id: z.string().min(1, 'id vide.'),
-  titre: z.string().min(1, 'titre vide.'),
+  ...champsDAmbition,
   sorte: ref('sorteDAmbition'),
-  cible: ciblePsyExecutee.optional(),
-  heritiers: listeSansCle(z.array(heritierDeLaCibleSchema).min(1)).optional(),
-  etapes: listeCle(etapeDAmbitionSchema, 'id'),
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, titre: { label: "titre" , texte: { regime: "designation"} }, sorte: { label: 'sorte' }, cible: { label: 'Cible', hint: 'Envers qui sa sorte fait tenir un Trait tant qu’elle court ; absente, un inconnu ou une chose, et aucun Trait' }, heritiers: { label: 'Héritiers de la Cible', hint: 'Chacun prend sa place dès que sa condition est vraie ; le dernier l’emporte' }, etapes: { label: "étapes" } }), 'narratif.ambitions[].desc'), {
+}), { ...metaDAmbition, sorte: { label: 'sorte' } }), 'narratif.ambitions[].desc'), {
   raison: 'l’Ambition en étapes, personnelle ou de groupe, que seul le narratif du paquet compose', ticket: 7019,
+});
+
+/** Une Ambition toute faite d'une sorte (`sortesDAmbition.json`, `exemples`) : celle d'un paquet, sans sa sorte.
+ *  HEPG 17 l.23-36 ; HEPG 18 l.19-28 */
+export const exempleDAmbitionSchema = structureDuDomaine(proseNommee(nommerChamps(z.strictObject(champsDAmbition), metaDAmbition), 'narratif.ambitions[].desc'), {
+  raison: 'l’Ambition toute faite d’une sorte, que seul leur catalogue compose', ticket: 7492,
 });
 
 /** Métacaractères Markdown refusés dans un texte d'identité : il est substitué dans une prose AVANT son parse. */

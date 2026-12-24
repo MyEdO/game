@@ -464,7 +464,7 @@ const RECOUVRES: readonly (readonly [string, string, string])[] = [
   ['FlowTest', 'opposed', 'src/noyau/combat/triggeredTest.ts @opp'],
   ['CountSpec', 'fixed', 'src/data/schemas/catalogue/libelles.ts @count'],
   ['CountSpec', 'roll', 'src/data/schemas/catalogue/libelles.ts @count'],
-  ['TrappingRef', 'label', 'src/engine/possessionGrants.ts @commun'],
+  ['TrappingRef', 'label', 'src/engine/possessionGrants.ts @neuve'],
   ['FlowTest', 'argDifficulty', 'src/engine/flowCore.ts @parDifficulte'],
   ['FlowTest', 'argGroup', 'src/engine/flowCore.ts @parGroupe'],
   ['TraitInstance', 'hidden', 'src/engine/groups.ts @hiddenGroupsOf'],
@@ -480,7 +480,7 @@ const RECOUVRES: readonly (readonly [string, string, string])[] = [
  * hors du type de l'entrée le dit par sa raison (`RAISONS_DES_ZEROS`) ; il reste au rapport.
  */
 const ZEROS: Readonly<Record<string, readonly string[]>> = {
-  ActivityDef: ['coeur', 'rounds', 'stakeForm'],
+  ActivityDef: ['coeur', 'rounds', 'stakeForm', 'when'],
   BookData: ['dir', 'language', 'niveauDeSection', 'pdf', 'teneur', 'titresCites'],
   CareerData: ['coeur'],
   CreatureData: ['provenanceDeLAjustement', 'provenanceDesMilieux'],
@@ -513,6 +513,7 @@ const ZEROS: Readonly<Record<string, readonly string[]>> = {
  *  rapport (`CLES_ENVELOPPE`). */
 const RAISONS_DES_ZEROS: Readonly<Record<string, string>> = {
   'ActivityDef.coeur': 'lu sous la vue structurelle `{ source, coeur }` par `coeurDeLEntree` (`src/data/schemas/catalogue/catalogue.ts`), qui sert `offertASonEdition` (ADE3 24 l.26-30)',
+  'ActivityDef.when': 'lu sous la vue structurelle `Pick<Offre, \'when\' | \'refus\'>` par `refusDAcces` (`src/engine/flowCore.ts`)',
   'BookData.dir': 'lu sous la vue `EntreeDeLivre` par `estLivreExtrait` (`src/data/schemas/source/livre-extrait.ts`) et `scripts/raw/_lib.mjs`',
   'BookData.language': 'lu par `scripts/docs/build-ajouter-donnee.mjs`, sur le registre JSON',
   'BookData.niveauDeSection': 'lu sous la vue `EntreeDeLivre` par `scripts/raw/_lib.mjs#niveauxDeSectionDe`',

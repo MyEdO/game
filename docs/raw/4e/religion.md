@@ -552,18 +552,18 @@ Les dix cultes siégeant au Grand Conclave : Manann, Morr, Myrmidia, Ranald, Rhy
 
 #### Les dix cultes de l'Empire › Les dix dieux
 
-| Dieu | Sphères | Offrandes |
-|---|---|---|
-| Manann | = | = |
-| Morr | = | = |
-| Myrmidia | = | = |
-| Ranald | = | = |
-| Rhya | = | = |
-| Shallya | = | = |
-| Sigmar | = | = |
-| Taal | = | = |
-| Ulric | = | = |
-| Verena | = | = |
+| Dieu | Sphères | Adorateurs | Offrandes |
+|---|---|---|---|
+| *Manann* | Mers, océans, Wasteland | Marins, pêcheurs, marchands | Poisson, gemmes, or |
+| *Morr* | Mort et rêves, Ostermark | Fossoyeurs, endeuillés, chasseurs de morts-vivants, mystiques | Pièces d'argent, encens, bougies |
+| *Myrmidia* | Stratégie martiale, Tilée, Estalie | Estaliens, stratèges, Tiléens | Lances, boucliers, vœu de devoir, trophées |
+| *Ranald* | Duperie, voleurs, chance, pauvres | Voleurs, parieurs, pauvres | Cartes, pièces, dés, nourriture |
+| *Rhya* | Fertilité, vie, été | Fermiers, herboristes, sages-femmes | Premières récoltes, froment, fruit |
+| *Shallya* | Miséricorde et guérison | Pauvres, médecins, malades, femmes battues | Nourriture, remèdes, pièces |
+| *Sigmar* | L'Empire, Reikland | Le peuple de l'Empire | Marteaux, pièces, nourriture |
+| *Taal* | Régions sauvages, printemps, Talabecland | Bergers, forestiers, et autre population rurale | Les régions sauvages, premier gibier tué lors d'une chasse, animaux |
+| *Ulric* | Guerre, hiver, loups, Middenland | Guerriers, Middenlanders | Armes, trophées, bière, peaux de loups |
+| *Verena* | Apprentissage, justice, sagesse | Scribes, juristes, érudits | Livres, connaissances, actions justes |
 
 (LDB 25 l.40-51)
 

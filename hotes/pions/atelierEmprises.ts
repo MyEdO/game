@@ -6,6 +6,7 @@ import type { FormulaireDuTrace, OperationsDuTrace } from '../../src/hote/traceD
 import { brancherLesElements, dessinerLesElements } from '../kit/elements';
 import { esc, plaque } from '../kit/kit';
 import { CONSIGNES_D_INTERIEUR, estDInterieur, monterLInterieur, VOLET_DE_L_INTERIEUR, type OutilDInterieur } from './atelierInterieur';
+import { ouvrirLeCatalogue } from './catalogueDuTrace';
 import { elementsDuTrace, gesteDuTrace } from './formulaireDuTrace';
 import { dessinsDeLaPage } from './page';
 import type {
@@ -236,7 +237,7 @@ function planTourelle({ x, y }: Point, rayon: number, coiffe: TourelleDeToit['co
 export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAtelier): void {
   const {
     axeDuPortail, batimentsDeLEmpriseRenommee, batimentsSansLEmprise, completerParallelogramme, couperEmprise, creerEmprise, encombrementDHabillage, estHabillageDeMur, fichierEnseigneSchema, guiderPoint, hauteurAuxNiveaux, verifierLesTraces, lireEmprises, modifierContour, modifierTourelle,
-    MODELES_DE_PORTAIL, MODELES_DE_PORTE, segmentsDeToit, toitAutomatique, tracerPans, tracerToit, trajetDeVis, verifierLargeurDesPortes,
+    MODELES_DE_PORTAIL, MODELES_DE_PORTE, segmentsDeToit, enMonument, toitAPenteEgale, toitAutomatique, tracerPans, tracerToit, trajetDeVis, verifierLargeurDesPortes,
   } = options.trace;
   const { repere, fond } = options;
   const { fortifications } = fond;
@@ -288,7 +289,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
         <h3 data-total></h3>
         <select data-choix aria-label="Bâtiment ou clôture à sélectionner"></select>
         <div data-mesures></div>
-        <details data-valeurs open><summary>Valeurs</summary><fieldset class="ae-formulaire" data-formulaire><div data-formulaire-valeurs></div><ol class="ae-ajouts" data-ajouts></ol><div data-formulaire-ajout></div></fieldset></details>
+        <details data-valeurs open><summary>Valeurs</summary><fieldset class="ae-formulaire" data-formulaire><button type="button" data-catalogue>Choisir en images</button><div data-formulaire-valeurs></div><ol class="ae-ajouts" data-ajouts></ol><div data-formulaire-ajout></div></fieldset></details>
         <details data-identite><summary>Façades</summary>
           <div class="ae-acces" data-acces-facade hidden>
             ${outil('porte', 'Porte')}
@@ -438,7 +439,9 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
           <div class="ae-ligne" data-editer-vis><button data-appliquer-vis>Appliquer</button><button data-retirer-vis>Retirer</button></div>
           <small data-aide-vis></small>
         </div>
+        <div class="ae-ligne" data-pente-egale><button data-egale-pignon title="Tous les pans à la même pente, deux pignons au bout.">Pignons égaux</button><button data-egale-croupes title="Tous les pans à la même pente, un par mur.">Croupes égales</button></div>
         <button data-auto>Toit automatique</button>
+        <button data-monument title="Un monument se compose de volumes : corps, tours, grands toits, arcades, galeries. Ils se règlent dans les valeurs de l’emprise.">Changer en monument</button>
         <details data-avance><summary>Pans libres</summary>
           ${outil('pans', 'Tracer les pans')}
           <div data-hauteurs class="ae-ligne">
@@ -1119,7 +1122,8 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
       if (dernier.disabled && dernier.selected) niveau.selectedIndex = 0;
     }
     const perimetre = e?.contour.reduce((s, p, i, mur) => s + distance(p, mur[(i + 1) % mur.length]) * repere.metresPerTile, 0);
-    const description = cloture ? `${cloture.nature} · hauteur ${cloture.h.toLocaleString('fr-FR')} m` : `${e?.contour.length} murs`;
+    const description = cloture ? `${cloture.nature} · hauteur ${cloture.h.toLocaleString('fr-FR')} m`
+      : e?.batisseur?.type === 'monument' ? `${e.batisseur.volumes.length} volumes` : `${e?.contour.length} murs`;
     chercher('[data-mesures]').textContent = e ? `${description} · ${perimetre?.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} m de périmètre` : 'Aucune emprise sélectionnée';
     for (const b of cadre.querySelectorAll<HTMLButtonElement>('[data-outil]')) {
       b.setAttribute('aria-pressed', String(mode === b.dataset.outil));
@@ -1156,6 +1160,8 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     bouton('fermer').textContent = mode === 'pans' ? 'Fermer le pan' : mode === 'volee' ? 'Terminer l’escalier' : mode === 'vide' ? 'Fermer le trou' : mode === 'piece' ? 'Fermer la pièce' : estDuTerrain(mode) ? `Fermer ${volets[mode].nom}` : 'Fermer les murs';
     bouton('stop').disabled = mode === 'choisir' && !prise;
     bouton('diagonale').disabled = mode === 'caler' || !!prise;
+    chercher('[data-pente-egale]').hidden = bouton('monument').hidden = !maison;
+    for (const b of ['egale-pignon', 'egale-croupes', 'monument']) bouton(b).disabled = figee;
     bouton('auto').hidden = !(e?.batisseur?.type === 'maisonMarchande' && e.batisseur.toit);
     bouton('rectangle').hidden = mode !== 'murs' || points.length < 3;
     bouton('rectangle').textContent = points.length === 3 ? 'Compléter le 4ᵉ angle · B' : 'Fermer à angle droit · B';
@@ -1385,20 +1391,46 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     if (('valeur' in geste && geste.valeur !== undefined) || ouvert === undefined) return ouvert;
     return ouvert === rang ? undefined : ouvert > rang ? ouvert - 1 : ouvert;
   }
-  /** Joue le geste du formulaire `jeu` sur l'emprise choisie : la valeur écrite à son chemin, la hauteur suivant ses
-   *  niveaux (`hauteurAuxNiveaux`), ou l'élément de liste monté. */
-  function jouerLeFormulaire(jeu: Jeu) {
+  /** Ce qu'écrit le geste du formulaire `jeu` sur l'emprise choisie : la valeur à son chemin, la hauteur suivant ses
+   *  niveaux (`hauteurAuxNiveaux`), ou l'élément de liste monté ; ou son refus. */
+  function ecritureDuJeu(jeu: Jeu): { geste: GesteDuFormulaire<unknown>; emprise: Emprise } | string | undefined {
     const e = selection(), montre = formulaireMontre;
-    if (!e || !montre || montre.emprise !== e || conteneurDuFormulaire.disabled) return;
+    if (!e || !montre || montre.emprise !== e || conteneurDuFormulaire.disabled) return undefined;
     const geste = gesteDuTrace(jeu, [...montre.valeurs, ...montre.ajout]);
-    if (!geste || geste.porteur !== e.id) return;
+    if (!geste || geste.porteur !== e.id) return undefined;
     const ecrite = geste.geste === 'valeur' ? options.formulaire.ecritureDEmprise(e, geste.chemin, geste.valeur, options.catalogue)
       : options.formulaire.monteeDEmprise(e, geste.chemin, options.catalogue);
-    if (!ecrite.ok) return message(refusDeValeurDit(ecrite.refus, geste.chemin), true);
+    if (!ecrite.ok) return refusDeValeurDit(ecrite.refus, geste.chemin);
     const [tete, cle] = geste.chemin;
-    if (tete === 'id') return renommer(e, ecrite.valeur.id);
-    if (tete === 'ajouts' && typeof cle === 'number') montre.ouvert = ouvertApres(montre.ouvert, geste, e.ajouts?.length ?? 0);
-    remplacer(tete === 'batisseur' && (cle === 'floors' || cle === 'story') ? hauteurAuxNiveaux(e, ecrite.valeur) : ecrite.valeur);
+    return { geste, emprise: tete === 'batisseur' && (cle === 'floors' || cle === 'story') ? hauteurAuxNiveaux(e, ecrite.valeur) : ecrite.valeur };
+  }
+  /** Joue le geste du formulaire `jeu` sur l'emprise choisie (`ecritureDuJeu`). */
+  function jouerLeFormulaire(jeu: Jeu) {
+    const ecrite = ecritureDuJeu(jeu), e = selection(), montre = formulaireMontre;
+    if (typeof ecrite === 'string') return message(ecrite, true);
+    if (!ecrite || !e || !montre) return;
+    const [tete, cle] = ecrite.geste.chemin;
+    if (tete === 'id') return renommer(e, ecrite.emprise.id);
+    if (tete === 'ajouts' && typeof cle === 'number') montre.ouvert = ouvertApres(montre.ouvert, ecrite.geste, e.ajouts?.length ?? 0);
+    remplacer(ecrite.emprise);
+  }
+  /** Le catalogue en images des choix du formulaire montré, ceux de l'ajout ouvert en tête. */
+  function montrerLeCatalogue() {
+    const montre = formulaireMontre;
+    if (!montre) return;
+    ouvrirLeCatalogue(cadre, {
+      elements: [...montre.ajout, ...montre.valeurs],
+      peindre(jeu, taille) {
+        const ecrite = ecritureDuJeu(jeu);
+        if (!ecrite) return '';
+        if (typeof ecrite === 'string') return ecrite;
+        const [tete, rang] = ecrite.geste.chemin;
+        try {
+          return options.trace.vignetteDuTrace(ecrite.emprise, repere, options.catalogue, taille, tete === 'ajouts' && typeof rang === 'number' ? rang : undefined);
+        } catch (refus) { return texteDErreur(refus); }
+      },
+      jouer: (jeu) => tenter(() => jouerLeFormulaire(jeu)),
+    });
   }
   function choisir(id?: string) {
     etat = { ...etat, selection: id };
@@ -1477,12 +1509,13 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     appliquer(emprisesDe(etat).map((a) => parId.get(a.id) ?? a), choisie.id);
   }
   /** Renomme l'emprise `e` en `id` à son rang dans son secteur, et les liaisons suivies qui la citent
-   *  (`portailVers.pilier`, `courtineVers`), chacune dans le sien. */
+   *  (`portailVers.pilier`, `courtines`), chacune dans le sien. */
   function renommer(e: Emprise, id: string) {
     const suivre = (a: Emprise): Emprise => {
       const b = a.batisseur;
       if (b?.type === 'cloture' && b.portailVers?.pilier === e.id) return { ...a, batisseur: { ...b, portailVers: { ...b.portailVers, pilier: id } } };
-      if (b?.type === 'maisonMarchande' && b.courtineVers === e.id) return { ...a, batisseur: { ...b, courtineVers: id } };
+      if (b?.type === 'maisonMarchande' && b.courtines?.some((c) => c.vers === e.id))
+        return { ...a, batisseur: { ...b, courtines: b.courtines.map((c) => (c.vers === e.id ? { ...c, vers: id } : c)) } };
       return a;
     };
     const renommee = { ...suivre(e), id };
@@ -1935,6 +1968,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
   });
   clic('fermer', terminer);
   clic('rectangle', completerLesMurs);
+  clic('catalogue', montrerLeCatalogue);
   for (const part of [conteneurDuFormulaire, choixDeLEscalier]) brancherLesElements(part, (jeu) => tenter(() => jouerLeFormulaire(jeu)));
   listeDesAjouts.addEventListener('click', (ev) => {
     const ligne = ev.target instanceof Element ? ev.target.closest<HTMLElement>('[data-ajout]') : null;
@@ -2014,6 +2048,8 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     delete batisseur.visExterieure;
     remplacer({ ...e, batisseur });
   });
+  for (const forme of ['pignon', 'croupes'] as const) clic('egale-' + forme, () => { if (accord()) remplacer(toitAPenteEgale(selection()!, repere, forme)); });
+  clic('monument', () => { if (accord()) remplacer(enMonument(selection()!)); });
   clic('auto', () => { if (accord()) remplacer(toitAutomatique(selection()!)); });
   clic('oublier', () => { reference = undefined; menu(); });
   clic('diagonale', () => {

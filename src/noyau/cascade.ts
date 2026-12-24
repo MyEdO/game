@@ -82,6 +82,7 @@ import { getTestPolicy } from '../engine/testPolicy';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { aiDriven, canFixDie, decidingSeat, influencesLocally, intentAllowedFor, withActingSeat } from './netOwnership';
 import { WORLD_STEP_OWNER } from './pendings';
+import type { PendingBase } from './rollFlowFactory';
 import { hoteOrphelin, hoteEnAttente, PENDING_BY_JET, slotHote } from './slotsDeJet';
 import { modaleActive } from './modalArbiter';
 import { recapDe, type RecapLine } from './recapLine';
@@ -103,7 +104,6 @@ import {
   resolveOpposed,
   opposedBranchSuccess,
   estJete,
-  forcedTR,
   hydrateTR,
   refusSansJet,
   cibleMesuree,
@@ -116,6 +116,10 @@ import {
   type TestResult,
   contexteDuJet,
   drCompte,
+  forcedTR,
+  deciderLeTest,
+  jetPose,
+  type IssueDecidee,
 } from '../engine/tests';
 import { trancherParLaTaille } from '../engine/size';
 import { battleRng } from './battleRng';
@@ -589,21 +593,26 @@ export function secondReadOf(second: CascadeSecondRead | undefined, result: Casc
   };
 }
 
+/** Le jet `jet` de l'étape `step`, tel qu'une opposition le lit : une issue décidée l'y tranche (`dOffice`). LDB 12 l.160 ;
+ *  HEPG 17 l.21 */
+export const jetDeLOpposition = (step: Pick<CascadeStep, 'base' | 'decidee'>, jet: CascadeRoll, cat: Catalogue): TestResult =>
+  ({ ...hydrateTR({ ...jet, base: step.base }, cat), ...(step.decidee ? { dOffice: true as const } : {}) });
+
 /** Le Test opposé de deux étapes jetées, `attaque` contre `defense`, chacune son issue entière (`issueEntiere`) : le juge
  *  (`resolveOpposed`) et les deux Tests qu'il a lus. LDB 12 l.160 ; CRB 024 l.83 */
 export function issueOpposee(attaque: CascadeStep, defense: CascadeStep, cat: Catalogue) {
   const [a, d] = [attaque, defense].map((etape) => {
     const r = issueEntiere(etape);
-    return hydrateTR({ ...garanti(estJete(r) ? r : undefined, etape.id, 'Test opposé jeté'), base: etape.base }, cat);
+    return jetDeLOpposition(etape, garanti(estJete(r) ? r : undefined, etape.id, 'Test opposé jeté'), cat);
   });
   return { ...resolveOpposed(a, d, getTestPolicy(cat), 'attaquant'), a, d };
 }
 
 /** L'issue ENTIÈRE du jet d'une étape ou d'une rangée `p` : un Test combiné (`second`) n'est réussi que si ses deux
- *  lectures le sont, au DR de la plus faible. LDB 12 l.206 */
-export function issueEntiere<P extends { second?: CascadeSecondRead; result?: CascadeRoll | EchecSansJet | null }>(p: P): P['result'] {
+ *  lectures le sont, au DR de la plus faible ; une issue décidée vaut pour les deux. LDB 12 l.206 */
+export function issueEntiere<P extends Pick<PendingBase, 'decidee'> & { second?: CascadeSecondRead; result?: CascadeRoll | EchecSansJet | null }>(p: P): P['result'] {
   const r = p.result;
-  const b = estJete(r) ? secondReadOf(p.second, r) : undefined;
+  const b = estJete(r) && !p.decidee ? secondReadOf(p.second, r) : undefined;
   return (b && estJete(r) ? { ...r, success: r.success && b.success, sl: Math.min(r.sl, b.sl) } : r) as P['result'];
 }
 
@@ -683,10 +692,10 @@ export function jetDeLaRangee(p: BatchParticipant): JetDeTest {
 const jetDuSecond = ({ malus: _malus, ...jet }: JetDeTest, second: CascadeSecondRead): JetDeTest => ({ ...jet, teste: second.teste, ...malusNomme(second) });
 
 /** Le dé `roll` jeté pour `jet`, celui d'une étape ou d'une rangée `p` : un Test combiné (`second`) jette sa seconde
- *  lecture sur le même dé (`jeterLeCombine`), chacune observée. `force` : la réussite forcée (Résilience, Résistance ;
+ *  lecture sur le même dé (`jeterLeCombine`), chacune observée. `force` : la réussite forcée (Résilience ;
  *  `forcedTR`), que la seconde lecture suit à son propre DR. LDB 12 l.206 ; LDB 17 l.68 */
 export function jeterLEtape(
-  jet: JetDeTest, p: CibleMesuree & { second?: CascadeSecondRead }, roll: number, force?: { plancher: number } | { impose: number },
+  jet: JetDeTest, p: CibleMesuree & { second?: CascadeSecondRead }, roll: number, force?: { plancher: number },
   cat: Catalogue = catalogueDuProcessus(),
 ): TestResult {
   const cible = cibleDe(p);
@@ -704,6 +713,14 @@ export function avecLaSeconde(jet: JetDeTest, p: { second?: CascadeSecondRead },
  *  mesurée. LDB 12 l.42, l.206 */
 export function avecLaSecondeInversee(t: TestResult, avant: JetPose): TestResult {
   return avant.secondeLecture ? combinerLesTests(t, evaluateTest(t.roll, cibleBrute(avant.secondeLecture))) : t;
+}
+
+/** Le jet d'une étape ou d'une rangée `p` à l'issue décidée d'office, sans ré-opposition : la réussite prend le DR de
+ *  l'étape (`drDuJetDeCascade`) ; un Test combiné suit la décision à ses deux lectures. LDB 10 l.1016-1020 ; CRB 021 l.514 ; HEPG 17 l.21 */
+export function deciderLEtape(jet: JetDeTest, p: Parameters<typeof drDuJetDeCascade>[0] & CibleMesuree & { second?: CascadeSecondRead }, decidee: IssueDecidee): CascadeRoll {
+  const t = deciderLeTest(jet, cibleDe(p), decidee);
+  if (p.second) deciderLeTest(jetDuSecond(jet, p.second), cibleDe(p.second), decidee);
+  return t.success ? drDuJetDeCascade(p, t) : { ...jetPose(t), target: p.target };
 }
 
 /**
@@ -977,7 +994,7 @@ export function refusDuJetDEtape(s: Pick<Jeu, 'pendingCascade'>, stepId: string)
 }
 
 /** Remplace l'étape COURANTE de la séquence. */
-function poserLaCourante(get: Get, set: Set, etape: CascadeStep): void {
+export function poserLaCourante(get: Get, set: Set, etape: CascadeStep): void {
   const p = get().pendingCascade!;
   set({ pendingCascade: { ...p, participants: p.participants.map((x, k) => (k === p.cursor ? etape : x)) } });
 }
@@ -1493,6 +1510,14 @@ export function denouerLaRangee(row: BatchParticipant, a: Applique): RecapLine[]
   return lignes;
 }
 
+/** La clôture `issueChoisie` du jet `jet` de `actorId` dont il a décidé l'issue par un usage de séance. HEPG 17 l.21 */
+export const issueDecideeDe = (actorId: string, { decidee }: Pick<PendingBase, 'decidee'>): Cloture[] =>
+  (decidee?.de ? [{ verbe: 'issueChoisie', actorId, de: decidee.de }] : []);
+
+/** Les issues décidées des jets de l'étape `step`. HEPG 17 l.21 */
+const issuesDecideesDeLEtape = (step: CascadeStep): Cloture[] =>
+  [...(step.actorId ? issueDecideeDe(step.actorId, step) : []), ...(step.participants ?? []).flatMap((r) => issueDecideeDe(r.id, r))];
+
 /**
  * CE QUE LE PILOTE DIT AU GOULOT (#1508) — `commitStep` ne devine rien de la séquence qu'il
  * valide : le pilote la tient, il la nomme.
@@ -1595,7 +1620,7 @@ function commitStep(get: Get, set: Set, steps: CascadeStep[], i: number, pilote:
     // ferait avant ce journal, et toute grandeur lue par différence après coup (les Blessures d'une
     // chute) serait faussée par ce que la suite a déjà changé. Un applier qui a poussé une étape qui attend
     // (`differeLaSuite`) la lui CONFIE (`cloturer`) : elle se joue à sa fermeture (#4011).
-    cloturer(get, set, differe, [...issuesDeLEtape(step), ...(out?.suite ?? step.meta?.apresSuite ?? [])]);
+    cloturer(get, set, differe, [...issuesDeLEtape(step), ...issuesDecideesDeLEtape(step), ...(out?.suite ?? step.meta?.apresSuite ?? [])]);
   } finally {
     quittee = !fenetreInsertion;
     insereesParLApplier = fenetreInsertion?.inseres ?? [];
@@ -1777,12 +1802,13 @@ export function conduireLaSequenceSansSiege(get: Get, set: Set): void {
   reprendreLePilote(get, set, { ...p, piloteImmediat: { arret: 'tenues' } });
 }
 
-/** Pousse des étapes par `pousser` ; la séquence qu'elles OUVRENT, hors combat et hors de toute application, et qu'aucun
+/** Pousse des étapes par `pousser`, dont le rendu est le sien ; la séquence qu'elles OUVRENT, hors combat et hors de toute application, et qu'aucun
  *  siège ne tient se joue d'office (`conduireLaSequenceSansSiege`). MyEdO/game#6612 */
-export function ouvrirAuSlotLibre(get: Get, set: Set, pousser: () => void): void {
+export function ouvrirAuSlotLibre<T>(get: Get, set: Set, pousser: () => T): T {
   const ouvre = !get().battle && !get().pendingCascade && idDeLEtapeEnValidation() === null;
-  pousser();
+  const rendu = pousser();
   if (ouvre) conduireLaSequenceSansSiege(get, set);
+  return rendu;
 }
 
 /** LA REPRISE PARTAGÉE de la pile (#942 L1, #4006) : hors combat et slot libre, la tête de `suspendedCascades`
@@ -2500,8 +2526,9 @@ export function finalizeCascade(get: Get, set: Set): PendingCascade | null {
  * par-dessus la séquence ouverte ou étendue ; hors combat, la reprise partagée (`reprendreLaPile`) rend ensuite le
  * slot à la tête de pile s'il est libre. À la clôture de cette séquence, CE pilote reprend depuis le curseur
  * (`resumeSuspendedCascade`) et le dénouement de la séquence (`dispatchCascadeDone`) joue la clôture de
- * l'appelant. Sans `ctx`, rien n'est parqué : un combat ouvert arrête la boucle, une ouverture ou un append ne
- * l'arrête pas. Lancé en combat, ni l'un ni l'autre ne l'arrête. Un geste hors cascade qu'une étape ouvre l'arrête,
+ * l'appelant. `finSurArret` seul, sans `ctx`, la fait parquer de même devant une séquence ouverte ou étendue. Sans
+ * l'un ni l'autre, rien n'est parqué : une ouverture ou un append n'arrête pas la boucle. Sans `ctx`, un combat ouvert
+ * l'arrête. Lancé en combat, ni l'un ni l'autre ne l'arrête. Un geste hors cascade qu'une étape ouvre l'arrête,
  * avec ou sans `ctx`, en combat comme hors combat : la séquence se confie à sa fermeture, qui la rend à CE pilote
  * (`reprendreLePilote`).
  *
@@ -2684,8 +2711,8 @@ function piloteImmediat(
     }
     // La séquence ouverte ou étendue par l'applier passe avant la suite du pilote. La reprise partagée
     // lui rend le slot s'il est libre ; à sa clôture, le pilote reprend au curseur qu'il a parqué.
-    if (ctx && !combatALEntree && r.aOuvertOuEtendu) {
-      parquerAuRang(r.rangDeParcage, parquee(i + 1, ctx.title));
+    if ((ctx || finSurArret) && !combatALEntree && r.aOuvertOuEtendu) {
+      parquerAuRang(r.rangDeParcage, parquee(i + 1, ctx?.title ?? ''));
       conduireLaSequenceSansSiege(get, set);
       reprendreLaPile(get, set);
       return undefined;

@@ -31,6 +31,7 @@ import type {
   IdDeTalent,
   IdDeTalentAApprendre,
   IdDeSort,
+  IdDeSortAApprendre,
   IdDeTireurRapide,
   IdDeTraitPsyPorte,
   IdDeTravail,
@@ -201,7 +202,7 @@ export interface ChoixDesFenetres {
     /** L'arme à maîtriser ou l'artefact à étudier. */
     objet: IdDObjet | IdDeTravail;
     /** Le sort à mémoriser. */
-    sort: IdDeSort;
+    sort: IdDeSortAApprendre;
     /** ADE II 04 l.468 : le Groupe que vise l'artefact à créer. */
     groupe: IdDeGroupe;
     /** Le Trait psychologique à éliminer. */

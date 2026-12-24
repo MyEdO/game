@@ -672,18 +672,18 @@ Règle optionnelle : dans un lieu saint, le GM peut lancer 1d100 en secret ; sur
 
 #### Les dix cultes de l'Empire › Les dix dieux
 
-| Dieu | Domaine | Offrandes |
-|---|---|---|
-| Manann | Mers et océans, Wasteland | = |
-| Morr | Mort et rêves, Ostermark | = |
-| Myrmidia | Stratégie, Tilée, Estalie | = |
-| Ranald | Ruse, voleurs, chance, pauvres | = |
-| Rhya | Fertilité, vie, été, amour | = |
-| Shallya | Miséricorde, guérison, compassion | = |
-| Sigmar | Empire, Reikland | = |
-| Taal | Nature sauvage, printemps, Talabecland | = |
-| Ulric | Guerre, hiver, loups, Middenland | = |
-| Verena | Savoir, justice, sagesse | = |
+| Dieu | Sphères | Adorateurs | Offrandes |
+|---|---|---|---|
+| *Manann* | Mers et océans, Wasteland | Marins, pêcheurs, marchands | Poisson, gemmes, or |
+| *Morr* | Mort et rêves, Ostermark, Luccini | Fossoyeurs, endeuillés, chasseurs de morts-vivants, mystiques | Pièces d'argent, encens, bougies |
+| *Myrmidia* | Stratégie, Tilée, Estalie | Estaliens, stratèges, Tiléens, soldats | Lances, boucliers, vœu de devoir, trophées |
+| *Ranald* | Ruse, voleurs, chance, pauvres | Voleurs, parieurs, pauvres | Cartes, pièces, dés, nourriture |
+| *Rhya* | Fertilité, vie, été, amour | Fermiers, herboristes, sages-femmes | Premières récoltes, froment, fruit |
+| *Shallya* | Miséricorde, guérison, compassion | Pauvres, médecins, malades, femmes battues | Nourriture, remèdes, pièces |
+| *Sigmar* | Empire, Reikland | Le peuple de l'Empire | Marteaux, pièces, nourriture |
+| *Taal* | Nature sauvage, printemps, Talabecland | Bergers, forestiers, et autre population rurale | Les régions sauvages, premier gibier tué lors d'une chasse, animaux |
+| *Ulric* | Guerre, hiver, loups, Middenland | Guerriers, Middenlanders | Armes, trophées, bière, peaux de loups |
+| *Verena* | Savoir, justice, sagesse | Scribes, juristes, érudits | Livres, connaissances, actions justes |
 
 (CRB 051 l.29-40)
 
