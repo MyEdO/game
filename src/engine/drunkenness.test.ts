@@ -9,7 +9,7 @@ import { idsDeTest } from './idsDeTest.testkit';
 import type { Combatant } from './types';
 import type { RNG } from './dice';
 import {
-  aDessouler, alcoholFailures, dessouler, drunkCharPenalties, drunkPenalty, DRUNK_CARACS, EFFET_D_IVRESSE, isDrunk, porteurDIvresse,
+  aDessouler, alcoholFailures, dessouler, modificateursDuDessoulage, drunkCharPenalties, DRUNK_CARACS, EFFET_D_IVRESSE, isDrunk, porteurDIvresse,
 } from './drunkenness';
 import { SOURCE_DE_L_IVRESSE } from './passifsDIvresse';
 import { suspendSource } from './suspension';
@@ -22,7 +22,13 @@ import { ciblePsy } from './psych/ciblage';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { faitsDe } from './faits';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { tableTotale } from '../lib/tableTotale';
 import { issueDeMarge } from './issueDeTest';
+
+/** Le même malus à chaque Caractéristique de l'ivresse. */
+const malusDIvresseEgal = (n: number) => tableTotale(DRUNK_CARACS, () => n);
+/** Le malus d'ivresse à l'Intelligence, 0 sans lui. */
+const malusDIntelligence = (c: Combatant): number => drunkCharPenalties(c, 'intelligence')[0] ?? 0;
 
 const source = { book: 'livre-de-base' };
 /** Une gueule de bois telle que le document la déclare. */
@@ -35,6 +41,10 @@ const VERTIGE: Rangee = { id: 'vertige', label: 'Vertige', outcome: 'staggering'
 const HARGNE: Rangee = { id: 'hargne', label: 'Hargne', outcome: 'belligerent', min: 7, max: 10, ops: [{ op: 'grantPsychTrait', psychType: { id: 'animosite' }, cible: { id: 'tout' } }] };
 const hardiesse = (mod: number): Rangee => ({ id: 'hardiesse', label: 'Hardiesse', outcome: 'bravoure', min: 1, max: 4, ops: [{ op: 'skillMod', skill: { id: 'calme' }, mod }] });
 
+/** Une Qualité de boisson du témoin. */
+type Qualite = NonNullable<LivreDeTest['qualities.json']>[number];
+const boisson = (id: string, particularite: Qualite['boisson']): Qualite => ({ id, type: 'qualities', label: `Bière ${id}`, polarite: 'atout', subType: 'boisson', source, boisson: particularite });
+
 /** Le Tableau d'Ivresse du témoin sur 1d10, sa gueule de bois, et sa variante du cœur 5e qui republie rangées et gueule. */
 const LIVRE: LivreDeTest = {
   'drunkenness.json': {
@@ -42,6 +52,12 @@ const LIVRE: LivreDeTest = {
     entries: [hardiesse(15), VERTIGE, HARGNE],
     variants: [{ when: { coeur: '5e' }, source: { book: 'core-rulebook-5e' }, gueuleDeBois: GUEULE_5E, entries: [hardiesse(25), VERTIGE, HARGNE] }],
   },
+  'qualities.json': [
+    boisson('leste', { epargne: ['capacite-de-combat', 'agilite'], issuesIgnorees: ['bravoure'] }),
+    boisson('clemente', { auDessoulage: 20 }),
+    boisson('punitive', { malusDoubles: true, demiEndurance: true }),
+    boisson('ruineuse', { gueuleDeBoisEnJours: true }),
+  ],
   'etats.json': [{ id: 'extenue', type: 'etats', label: 'Exténué', marqueCouleur: '#6a6a90', source }],
 };
 const CAT_4E = catalogueDeTest(LIVRE);
@@ -69,9 +85,9 @@ const echeances = (c: Combatant) => effetsDIvresse(c).map((e) => e.duration);
 describe('cœur 4e — l’échec compté jusqu’au Bonus d’Endurance (LDB 09 l.475)', () => {
   it('chaque Test raté se compte ; au BE, la rangée tirée tient sous l’effet ivre, sans échéance avant le dessoûlage', () => {
     const c = hero(20);
-    expect(faitsDe(boit(c, CAT_4E, deFixe(1)))).toEqual([{ genre: 'ivresse', cible: 'h', camp: 'groupe', valeur: 1, total: 1 }]);
+    expect(faitsDe(boit(c, CAT_4E, deFixe(1)))).toEqual([{ genre: 'ivresse', cible: 'h', camp: 'groupe', valeur: 1, total: 1, malus: malusDIvresseEgal(-10) }]);
     expect(isDrunk(c)).toBe(false);
-    expect(faitsDe(boit(c, CAT_4E, deFixe(1)))[0]).toEqual({ genre: 'ivresse', cible: 'h', camp: 'groupe', valeur: 1, total: 2, ivre: 'hardiesse' });
+    expect(faitsDe(boit(c, CAT_4E, deFixe(1)))[0]).toEqual({ genre: 'ivresse', cible: 'h', camp: 'groupe', valeur: 1, total: 2, malus: malusDIvresseEgal(-20), ivre: 'hardiesse' });
     expect(porteurDIvresse(c)?.ivre).toEqual({ echecs: 2, rangee: 'hardiesse' });
     expect(effetsDIvresse(c).flatMap((e) => e.passive ?? [])).toEqual([{ op: 'skillMod', skill: { id: 'calme' }, mod: 15 }]);
     expect(echeances(c)).toEqual([{ scale: 'permanent' }, { scale: 'permanent' }]);
@@ -92,13 +108,13 @@ describe('cœur 4e — l’échec compté jusqu’au Bonus d’Endurance (LDB 09
   it('−10 par échec aux CC, CT, Ag, Dex et Int, plafond −30, dans effectiveChar', () => {
     const c = hero(50);
     boit(c, CAT_4E, deFixe(1));
-    expect(drunkPenalty(c)).toBe(-10);
+    expect(malusDIntelligence(c)).toBe(-10);
     for (const k of DRUNK_CARACS) expect(drunkCharPenalties(c, k)).toEqual([-10]);
     expect(drunkCharPenalties(c, 'force')).toEqual([]);
     expect(effectiveChar(c, 'capacite-de-combat', CAT_4E)).toBe(30);
     for (let i = 0; i < 3; i++) boit(c, CAT_4E, deFixe(1));
     expect(alcoholFailures(c)).toBe(4);
-    expect(drunkPenalty(c)).toBe(-30);
+    expect(malusDIntelligence(c)).toBe(-30);
   });
 
   it('un verre au Test réussi ne compte pas, et n’annonce aucun dé', () => {
@@ -126,9 +142,9 @@ describe('dessoûlage — le DR du 1ᵉʳ Test fixe l’échéance, la gueule de
     expect(echeances(c)).toEqual([{ scale: 'clock', until: 1420 }, { scale: 'clock', until: 1420 }]);
     expect(porteurDIvresse(c)?.flowAtExpiry).toEqual(GUEULE_4E);
     echoirLesEffets(c, echuAHorloge(1419), [], CAT_4E);
-    expect([isDrunk(c), drunkPenalty(c)]).toEqual([true, -20]);
+    expect([isDrunk(c), malusDIntelligence(c)]).toEqual([true, -20]);
     echoirLesEffets(c, echuAHorloge(1420), [], CAT_4E);
-    expect([isDrunk(c), drunkPenalty(c), c.activeEffects]).toEqual([false, 0, []]);
+    expect([isDrunk(c), malusDIntelligence(c), c.activeEffects]).toEqual([false, 0, []]);
   });
 
   it('un sobre n’a rien à dessoûler', () => {
@@ -143,7 +159,7 @@ describe('Ivre d’emblée, à durée (CRB 031 l.89, l.98)', () => {
     expect(porteurDIvresse(c)?.ivre).toEqual({ echecs: 0, rangee: 'vertige' });
     expect(effetsDIvresse(c).some((e) => e.mouvementOuAction)).toBe(true);
     expect(echeances(c)).toEqual([{ scale: 'clock', until: 720 }, { scale: 'clock', until: 720 }]);
-    expect(drunkPenalty(c)).toBe(0);
+    expect(malusDIntelligence(c)).toBe(0);
     echoirLesEffets(c, echuAHorloge(720), [], CAT_4E);
     expect([isDrunk(c), c.activeEffects]).toEqual([false, []]);
   });
@@ -170,7 +186,7 @@ describe('cœur 5e — Carousing (CRB 028 l.212-214)', () => {
     const c = hero();
     boit(c, CAT_5E, deFixe(1), { issue: issueDeMarge(-1), now: 600 });
     expect(stacks(c, 'extenue', CAT_5E)).toBe(1);
-    expect([alcoholFailures(c), drunkPenalty(c), isDrunk(c)]).toEqual([0, 0, false]);
+    expect([alcoholFailures(c), malusDIntelligence(c), isDrunk(c)]).toEqual([0, 0, false]);
     expect(echeances(c)).toEqual([{ scale: 'clock', until: 720 }]);
     expect(porteurDIvresse(c)?.flowAtExpiry).toBeUndefined();
   });
@@ -227,5 +243,58 @@ describe('cœur 5e — Carousing (CRB 028 l.212-214)', () => {
     const b = hero();
     boit(b, CAT_5E, deFixe(1), { issue: issueDeMarge(-5), now: 600 });
     expect(porteurDIvresse(b)?.ivre).toEqual({ echecs: 0, rangee: 'hardiesse' });
+  });
+});
+
+describe('particularités de la boisson (LSS 42 l.52-73)', () => {
+  /** Le Test d'alcool raté d'une boisson aux Qualités `ids`. */
+  const rate = (c: Combatant, ...ids: string[]) => applyOps(c, [{ op: 'intoxicate', ...(ids.length ? { boissons: ids as never } : {}) }], ctxDe(CAT_4E, deFixe(1)));
+  const malus = (c: Combatant) => DRUNK_CARACS.map((k) => drunkCharPenalties(c, k)[0] ?? 0);
+
+  it('des Caractéristiques épargnées ne perdent rien, une boisson sans Qualité leur compte ensuite son échec', () => {
+    const c = hero(50);
+    rate(c, 'leste');
+    expect(malus(c)).toEqual([0, -10, 0, -10, -10]);
+    rate(c);
+    expect(malus(c)).toEqual([-10, -20, -10, -20, -20]);
+    expect(alcoholFailures(c)).toBe(2);
+  });
+
+  it('les malus doublés tiennent au plafond de −30, et une Caractéristique épargnée le reste', () => {
+    const c = hero(80);
+    rate(c, 'punitive', 'leste');
+    expect(malus(c)).toEqual([0, -20, 0, -20, -20]);
+    rate(c, 'punitive', 'leste');
+    expect(malus(c)).toEqual([0, -30, 0, -30, -30]);
+  });
+
+  it('la moitié du Bonus d’Endurance, au supérieur, rend Ivre au verre qui la porte', () => {
+    const c = hero(50);
+    rate(c, 'punitive');
+    rate(c, 'punitive');
+    expect(isDrunk(c)).toBe(false);
+    rate(c, 'punitive');
+    expect(isDrunk(c)).toBe(true);
+  });
+
+  it('une issue ignorée rend Ivre sans son effet', () => {
+    const c = hero(10);
+    rate(c, 'leste');
+    expect(porteurDIvresse(c)?.ivre?.rangee).toBe('hardiesse');
+    expect(effetsDIvresse(c).flatMap((e) => e.passive ?? [])).toEqual([]);
+  });
+
+  it('le bonus au dessoûlage vaut au Test du réveil et à celui de la gueule de bois, dont les heures se comptent en jours', () => {
+    const c = hero(50);
+    rate(c, 'clemente', 'ruineuse');
+    rate(c, 'clemente');
+    expect(modificateursDuDessoulage(c, CAT_4E)).toEqual([{ label: 'Bière clemente', value: 20, famille: 'jet', ref: { category: 'qualities', id: 'clemente' } }]);
+    const gueule = (test?: object, heures: unknown = 3) => ({
+      kind: 'test', test: { skill: { id: 'resistance-a-l-alcool' }, difficulty: 'intermediaire', ...test }, reussite: { kind: 'sequence', etapes: [] },
+      echec: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'condition', id: { id: 'extenue' }, value: 1, durationHours: heures }] } },
+    });
+    const cat = catalogueDeTest({ ...LIVRE, 'drunkenness.json': { ...LIVRE['drunkenness.json']!, gueuleDeBois: gueule() as GueuleDeBois } });
+    dessouler(c, 1000, 3, cat);
+    expect(porteurDIvresse(c)?.flowAtExpiry).toEqual(gueule({ modificateurs: [{ mod: 20, label: 'Bière clemente' }] }, { times: { of: 3, factor: 24 } }));
   });
 });

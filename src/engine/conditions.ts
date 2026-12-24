@@ -40,13 +40,14 @@ import { tickRound, tickTurn, type Duration } from './duration';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { lecturesDuProcessus } from '../data/lecturesDuProcessus';
 import {
-  coeurDeLaPartie,
   collectionDuCatalogue,
   depenseOfferteDe,
   entreeDe,
   entreeOfferteDe,
   regle,
   type Catalogue,
+  type EntreeDuDataset,
+  coeurDeLaPartie,
 } from '../data/schemas/catalogue/catalogue';
 import { refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
 import type { GatingDeStatut, PorteeDAssaut } from '../data/schemas/grammaire/valeurs';
@@ -303,7 +304,8 @@ export type PoseDEtat = Pick<ConditionInstance, 'escapeStrength' | 'escapeThresh
   enRencontre?: boolean;
   /** Origine de la pose, distincte de l'identité de son auteur. CRB 038 l.92 */
   causeDInconscience?: ActiveEffect['origineDuCoup'] | 'sort' | 'hemorragie';
-  /** L'objet qui pose, ou celui de l'État qui pose (`poserLEtat`, de la `source` du fait). CRB 040 l.5-7 ; CRB 042 l.135 */
+  /** L'objet ou la règle qui pose, ou l'objet de l'État qui pose (`poserLEtat`, de la `source` du fait). CRB 040 l.5-7 ;
+   *  CRB 042 l.135 ; LSS 38 l.15 */
   source?: EffectSource;
   /** Un Sort, un objet magique ou une créature magique pose (`sourceMagique`, `engine/ops.ts`). VDM 13 l.514 */
   magique?: true;
@@ -475,7 +477,8 @@ export function differerReveilDuDormeur(c: Combatant, echu: (x: ConditionInstanc
   return true;
 }
 
-/** Un État est-il VERROUILLÉ ? Trois formes, d'un même verdict :
+/** Un État est-il VERROUILLÉ ? Quatre formes, d'un même verdict :
+ *  - le passif projeté qui le verrouille (op `etatTenace { verrou }`, LSS 38 l.15) ;
  *  - `unlockBy` (acte de soin, LDB 18) : l'acte NOMMÉ le lève, via `releaseConditionLocks` ;
  *  - `lockedUntil` de l'INSTANCE (LDB 18) : prédicat posé par le Critique qui a posé l'État ;
  *  - `lockedUntil` du TYPE (`etats.json`) : prédicat vrai de TOUTE instance de cet État, quelle que soit
@@ -487,8 +490,8 @@ export function isConditionLocked(inst: ConditionInstance, c: Combatant, cat: Ca
 }
 
 /** POURQUOI cet État ne se lève pas maintenant — la raison DU VERROU QUI TIENT, `undefined` si aucun.
- *  Les trois formes sont évaluées séparément, chacune avec SA raison : l'acte de soin attendu
- *  (`unlockBy`), le prédicat posé par le Critique (`lockedUntil` d'instance), puis celui du TYPE
+ *  Les formes sont évaluées séparément, chacune avec SA raison : l'acte de soin attendu
+ *  (`unlockBy`), le passif projeté qui le verrouille (op `etatTenace`, LSS 38 l.15), le prédicat posé par le Critique (`lockedUntil` d'instance), puis celui du TYPE
  *  (`EtatData.lockedUntil`, dont la raison est la donnée `lockedReason`). `isConditionLocked` lit ce
  *  même verdict : une seule évaluation, jamais deux copies du OU. */
 export function raisonVerrouEtat(inst: ConditionInstance, c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | undefined {
@@ -496,6 +499,8 @@ export function raisonVerrouEtat(inst: ConditionInstance, c: Combatant, cat: Cat
   if (inst.id === COND.inconscient && saignementRetientLeReveil(c, cat)) return { motif: 'etatVerrouille' };
   const acte = acteQuiLeve(inst);
   if (acte != null) return { motif: inst.unlockBy == null ? 'verrouJusquALaFinDeLaRencontre' : 'verrouParActe', acte };
+  const passage = c.passifsProjetes?.find((m) => m.op.op === 'etatTenace' && m.op.verrou && m.op.etat.id === inst.id)?.src;
+  if (passage) return { motif: 'verrouDUnPassif', etat: { id: inst.id }, par: passage };
   if (effetsAgissants(c).some((e) => e.etatRetenu === inst.id)) return { motif: 'etatVerrouille' }; // ZI 13 l.972
   const type = entreeDe('etats', inst.id, cat);
   if (inst.pionsLies && natifs(inst) > 0 && nombreProtege(inst, c, cat) >= natifs(inst)) return { motif: 'etatVerrouille' };
@@ -594,13 +599,14 @@ export function hasSurgeryLockedCondition(c: Combatant): boolean {
  * non (#1695) — sinon il survivrait au fait qui le porte.
  *
  * Pions de l'État `name` qu'un retrait peut ôter à `c` : aucun si l'État est absent ou verrouillé (LDB 18),
- * hors pions qu'un canal passif porte ; tous par sa source (`parSaSource`) ; sans ceux qui portent leur propre échéance
- * au repos (`parLeRepos`).
+ * hors pions qu'un canal passif porte ; tous par sa source (`parSaSource`) ; au repos (`parLeRepos`), sans ceux qui portent
+ * leur propre échéance, et aucun d'un État qu'un passif projeté rend tenace (op `etatTenace`). LSS 36 l.9
  */
 export function pionsRetirables(c: Combatant, name: string, parSaSource = false, cat: Catalogue = catalogueDuProcessus(), parLeRepos = false): number {
   etatExige(name, cat);
   const existing = c.conditions.find((x) => x.id === name);
   if (!existing || (!parSaSource && isConditionLocked(existing, c, cat))) return 0;
+  if (parLeRepos && c.passifsProjetes?.some((m) => m.op.op === 'etatTenace' && m.op.etat.id === name)) return 0;
   return parSaSource ? existing.value : Math.max(0, natifs(existing) - nombreProtege(existing, c, cat, parLeRepos));
 }
 
@@ -638,6 +644,12 @@ function objetDeLEtat(c: Combatant, id: string): EffectSource | undefined {
   const preparation = causes[0]?.source?.preparation;
   return premiere?.category === 'trappings' && refs.every((r) => memeSource(r, premiere)) && causes.every((p) => p?.source?.preparation === preparation)
     ? { kind: 'objet', id: premiere.id, ...(preparation ? { preparation } : {}) } : undefined;
+}
+
+/** La règle qui a posé seule l'État non cumulable `inst`, `undefined` s'il a une autre cause. LSS 38 l.15 */
+export function regleDeLaPose(inst: ConditionInstance | undefined, cat: Catalogue): EntreeDuDataset<'regles'> | undefined {
+  const source = inst?.pionsLies?.[0]?.source;
+  return source?.kind === 'regle' ? entreeDe('regles', source.id, cat) : undefined;
 }
 
 /** Le pion d'un État non cumulable n'est dû à l'objet `source` que s'il l'a posé seul : une autre cause qui le `partage`
@@ -830,7 +842,7 @@ export function poserLEtat(c: Combatant, id: string, n: number, cat: Catalogue, 
   let perte: FaitDAvantage | null = null;
   const entite = m.source?.entite;
   if (etatReserveALaMagie(c, id, cat) && !m.pose?.magique && !suiteDUnMalMagique(c, entite, cat)) return [entreeDeSansObjet(nomDe(c), { op: 'condition', etat: id, magieSeule: true })];
-  const objet = entite?.kind === 'etat' ? objetDeLEtat(c, entite.id) : entite?.kind === 'objet' ? entite : undefined;
+  const objet = entite?.kind === 'etat' ? objetDeLEtat(c, entite.id) : entite?.kind === 'objet' || entite?.kind === 'regle' ? entite : undefined;
   const faits = faitsDesPoses(c, [id], () => { perte = poserEtat(c, id, n, m.auteur ?? null, { ...m.pose, ...(objet && { source: objet }) }, m.duree, cat, suites); });
   const duree = m.duree && dureeDuFait(m.duree);
   return [
@@ -1176,6 +1188,14 @@ export function drDesEtats(c: Combatant, ctx: EtatTestCtx, cat: Catalogue): Lign
   return g?.amount ? [{ label: srcLabel(g.src, g.nature, cat), dr: g.amount, famille: 'jet', ref: g.src }] : [];
 }
 
+/** Les gagnants du pool des passifs PROJETÉS (`passifsProjetes`) au Test `ctx`, la pire pénalité et le meilleur bonus : ni
+ *  États ni gate `ignoreStatePenalties` (LDB 42), leur propre pool. LDB 85 l.262 ; LSS 38 l.23 */
+function gagnantsDesProjetes(c: Combatant, ctx: EtatTestCtx, cat: Catalogue): PoolCandidate[] {
+  return extremesDuPoolDAuras((c.passifsProjetes ?? []).flatMap((m): PoolCandidate[] =>
+    (m.op.op === 'testMod' && m.op.unite == null && m.op.characteristic == null && (!m.op.movementOnly || impliqueDeplacement(ctx, cat)) && etatScopeApplies(m.op, ctx, cat)
+      ? [{ amount: m.op.amount, nature: t('cond.natureAura'), src: m.src }] : [])), (x) => x.amount);
+}
+
 /** La source de Désavantage que les États de `c` imposent au Test `ctx`, une au plus, au nom de l'État gagnant.
  *  CRB 042 l.13 ; CRB 024 l.54 */
 export function desavantageDesEtats(c: Combatant, ctx: EtatTestCtx, cat: Catalogue): LigneDeSource[] {
@@ -1272,22 +1292,19 @@ function passiveGlobalTestLines(c: Combatant, ctx: EtatTestCtx, cat: Catalogue):
 }
 
 /**
- * Pénalité des États et des effets aux Tests (LDB 16), DÉCOMPOSÉE en lignes nommées — SOURCE UNIQUE du calcul ET
- * de son affichage. Trois familles, jamais fondues sous un même intitulé :
+ * Pénalité des États et des effets aux Tests, en combat et hors combat (LDB 16), DÉCOMPOSÉE en lignes nommées — SOURCE
+ * UNIQUE du calcul ET de son affichage. Trois familles, jamais fondues sous un même intitulé :
  *  1. le POOL des États (LDB 16 l.13) — États et états psychologiques : UNE ligne, celle du gagnant,
  *     au nom de SON entité (« −30 Brisé ») avec son renvoi Codex ;
- *  2. le POOL des auras de trait (LDB 85 l.262, « une seule fois ») : la pire pénalité et le meilleur bonus ;
+ *  2. le POOL des passifs projetés (`gagnantsDesProjetes`) : aura de trait (LDB 85 l.262, « une seule fois »), passage
+ *     étroit (LSS 38 l.23) : la pire pénalité et le meilleur bonus ;
  *  3. les effets ACTIFS à `testMod` global (`effectGlobalTestLines`) ;
  *  4. les `testMod` globaux de symptôme (Crampes abdominales, MSRC 16 l.152) : une ligne PAR symptôme.
  * Les familles se SOMMENT entre elles (LDB 14 l.95).
  */
 export function combatTestPenaltyParts(c: Combatant, ctx: EtatTestCtx = {}, cat: Catalogue = catalogueDuProcessus()): ModLine[] {
-  // Auras de combat (`passifsProjetes`, `aurasDuCombat`) : un trait ou un effet, pas un État — hors du gate
-  // `ignoreStatePenalties` (LDB 42) et dans leur PROPRE pool (LDB 85 l.262).
-  const auras: PoolCandidate[] = [];
-  for (const m of c.passifsProjetes ?? []) if (m.op.op === 'testMod' && m.op.unite == null && m.op.characteristic == null && etatScopeApplies(m.op, ctx, cat)) auras.push({ amount: m.op.amount, nature: t('cond.natureAura'), src: m.src });
   const out: ModLine[] = [];
-  for (const best of [gagnantsDesEtats(c, ctx, cat).pourcent, ...extremesDuPoolDAuras(auras, (x) => x.amount)]) {
+  for (const best of [gagnantsDesEtats(c, ctx, cat).pourcent, ...gagnantsDesProjetes(c, ctx, cat)]) {
     if (best?.amount) out.push({ label: srcLabel(best.src, best.nature, cat), value: best.amount, famille: 'jet', ref: best.src });
   }
   out.push(...effectGlobalTestLines(c, ctx, cat));
@@ -1344,18 +1361,21 @@ function etatScopeApplies(op: Extract<GameOp, { op: 'testMod' }>, ctx: EtatTestC
   return !op.diseases || op.diseases.some((id) => id === ctx.disease);
 }
 
+/** Ce qu'un effet actif qualifié par Caractéristique lit du Test : la main et le déplacement, que filtrent `testModHand` et
+ *  `testModMovementOnly`, et sa portée (`porteeDuTestMod`). */
+type ContexteDuTestDeCarac = { deuxMains?: boolean; weaponHand?: Main; movement?: boolean } & PorteeDuTest;
+
 /** Les `testMod` actifs qualifiés par la Caractéristique `ck` (#193), lus par `testValue`, `combatValue` et
- *  `defenseValue` ; `weaponHand` et `movement` sont le contexte du Test, que filtrent `testModHand` et
- *  `testModMovementOnly` de l'effet. */
-export function activeCharTestModParts(c: Combatant, ck: import('./types').CharKey, ctx: { weaponHand?: Main; movement?: boolean } = {}): ModLine[] {
-  return effetsDuTestDeCarac(c, ck, ctx).flatMap((e) => (e.testMod ? [{ label: e.label, value: e.testMod, famille: 'jet' as const, ref: effectRef(e) }] : []));
+ *  `defenseValue`, sous le contexte `ctx` du Test. */
+export function activeCharTestModParts(c: Combatant, ck: import('./types').CharKey, ctx: ContexteDuTestDeCarac = {}, cat: Catalogue = catalogueDuProcessus()): ModLine[] {
+  return effetsDuTestDeCarac(c, ck, ctx, cat).flatMap((e) => (e.testMod ? [{ label: e.label, value: e.testMod, famille: 'jet' as const, ref: effectRef(e) }] : []));
 }
 
 /** Les effets ACTIFS qualifiés par Caractéristique qui pèsent sur le Test de `ck` dans le contexte `ctx`. */
-function effetsDuTestDeCarac(c: Combatant, ck: import('./types').CharKey, ctx: { deuxMains?: boolean; weaponHand?: Main; movement?: boolean }): ActiveEffect[] {
+function effetsDuTestDeCarac(c: Combatant, ck: import('./types').CharKey, ctx: ContexteDuTestDeCarac, cat: Catalogue): ActiveEffect[] {
   return effetsAgissants(c).filter((e) => (e.testModChar === ck || (e.testModChar == null && e.testModHand != null && e.testModDR != null))
     && (e.testModHand == null || e.testModHand === ctx.weaponHand || (ctx.deuxMains && e.testModChar == null))
-    && (!e.testModMovementOnly || !!ctx.movement));
+    && (!e.testModMovementOnly || !!ctx.movement) && effetDuTest(e, ctx, cat));
 }
 
 /**
@@ -1378,19 +1398,18 @@ export function drDesTestsBruts(c: Combatant, q: ReverseQuery): number {
 }
 
 /** Le pendant de DR de `activeCharTestModParts` : les `testModDR` des mêmes effets. CRB 024 l.58-75 */
-export function activeCharTestDRParts(c: Combatant, ck: import('./types').CharKey, ctx: { deuxMains?: boolean; weaponHand?: Main; movement?: boolean } = {}): LigneDeDR[] {
-  return effetsDuTestDeCarac(c, ck, ctx).flatMap((e) => (e.testModDR ? [{ label: e.label, dr: e.testModDR, famille: 'jet' as const, ref: effectRef(e) }] : []));
+export function activeCharTestDRParts(c: Combatant, ck: import('./types').CharKey, ctx: ContexteDuTestDeCarac = {}, cat: Catalogue = catalogueDuProcessus()): LigneDeDR[] {
+  return effetsDuTestDeCarac(c, ck, ctx, cat).flatMap((e) => (e.testModDR ? [{ label: e.label, dr: e.testModDR, famille: 'jet' as const, ref: effectRef(e) }] : []));
 }
 
 /** Σ de `activeCharTestModParts` — SOURCE UNIQUE (l'affichage et le jet lisent les mêmes composantes). */
-export function activeCharTestMod(c: Combatant, ck: import('./types').CharKey, ctx: { weaponHand?: Main; movement?: boolean } = {}): number {
-  return activeCharTestModParts(c, ck, ctx).reduce((s, p) => s + p.value, 0);
+export function activeCharTestMod(c: Combatant, ck: import('./types').CharKey, ctx: ContexteDuTestDeCarac = {}, cat: Catalogue = catalogueDuProcessus()): number {
+  return activeCharTestModParts(c, ck, ctx, cat).reduce((s, p) => s + p.value, 0);
 }
-/** `combatTestPenaltyParts` au Test de Compétence `skill` : le même calcul, dans le monde comme au combat. LDB 16 l.13 ;
- *  LDB 85 l.262 */
-export function testStatePenaltyParts(c: Combatant, skill: string | undefined = undefined, ctx: Omit<EtatTestCtx, 'skill'> = {}, cat: Catalogue = catalogueDuProcessus()): ModLine[] {
-  return combatTestPenaltyParts(c, { ...ctx, skill }, cat);
-}
+/** Pénalité aux Tests HORS COMBAT de la Compétence `skill`, en lignes nommées : celles de `combatTestPenaltyParts`, lues au
+ *  contexte de ce Test. `testStatePenalty` en est la somme. */
+export const testStatePenaltyParts = (c: Combatant, skill: string | undefined = undefined, ctx: Omit<EtatTestCtx, 'skill'> = {}, cat: Catalogue = catalogueDuProcessus()): ModLine[] =>
+  combatTestPenaltyParts(c, { ...ctx, skill }, cat);
 
 /** Σ de `testStatePenaltyParts` — la VALEUR que roule `testValue` (l'affichage et le jet ne peuvent
  *  pas diverger : ils lisent les mêmes composantes), miroir de `combatTestPenalty`. */
@@ -1419,10 +1438,10 @@ export function incomingMeleeAdvantage(target: Combatant, cat: Catalogue = catal
  *  `sansCouvertDeStructure` et les portées `interdit` sont des OU (un seul statut bloquant suffit) ; `cannotDefend` : `true` d'un
  *  seul statut l'emporte, sinon les Compétences de chacun s'ajoutent ; le Mouvement prend le PIRE
  *  (`none` > `crawl` > `half` > normal). `crawl` (LDB 16 l.35) est une moitié de Mouvement (`effectiveMovement`)
- *  qui ferme en plus la Course (`refusDeCourse`). */
+ *  qui ferme en plus la Course (`refusDeCourse`). `sauf` : les États que le lecteur écarte. */
 export type MouvementDuStatut = 'normal' | NonNullable<GatingDeStatut['movement']>;
 const RANG_DU_MOUVEMENT: Record<MouvementDuStatut, number> = { normal: 0, half: 1, crawl: 2, none: 3 };
-export function conditionGating(c: Combatant, cat: Catalogue): { noAction: boolean; cannotDefend: boolean | readonly RefDesignee[]; sansCouvertDeStructure: boolean; movement: MouvementDuStatut; interdit: Set<Exclude<PorteeDAssaut, 'all'>> } {
+export function conditionGating(c: Combatant, cat: Catalogue, sauf?: (etat: ConditionInstance) => boolean): { noAction: boolean; cannotDefend: boolean | readonly RefDesignee[]; sansCouvertDeStructure: boolean; movement: MouvementDuStatut; interdit: Set<Exclude<PorteeDAssaut, 'all'>> } {
   let noAction = false; let cannotDefend: boolean | readonly RefDesignee[] = false; let sansCouvertDeStructure = false; let movement: MouvementDuStatut = 'normal';
   const interdit = new Set<Exclude<PorteeDAssaut, 'all'>>();
   const apply = (g?: GatingDeStatut): void => {
@@ -1433,7 +1452,7 @@ export function conditionGating(c: Combatant, cat: Catalogue): { noAction: boole
     if (g.movement && RANG_DU_MOUVEMENT[g.movement] > RANG_DU_MOUVEMENT[movement]) movement = g.movement;
     for (const p of g.interdit ?? []) for (const x of p === 'all' ? ['melee', 'distance'] as const : [p]) interdit.add(x);
   };
-  for (const cond of c.conditions ?? []) apply(entreeDe('etats', cond.id, cat)?.gating);
+  for (const cond of c.conditions ?? []) if (!sauf?.(cond)) apply(entreeDe('etats', cond.id, cat)?.gating);
   for (const p of c.psychState ?? []) apply(entreeDe('psychologies', p.type, cat)?.gating);
   return { noAction, cannotDefend, sansCouvertDeStructure, movement, interdit };
 }
@@ -1950,7 +1969,9 @@ export function applyZeroWounds(c: Combatant, auteur: string | null, a: Applique
     }
     return;
   }
-  if (!porteEtat(c, COND.aTerre)) a.push(...poserLEtat(c, COND.aTerre, 1, cat));
+  const aTerre = c.conditions.find((x) => x.id === COND.aTerre);
+  if (aTerre) lierLePionUnique(aTerre, undefined, true);
+  else a.push(...poserLEtat(c, COND.aTerre, 1, cat));
   if (pionsPortes(c, COND.hemorragique) > 0 && regime === 'ldb') a.push(...poserInconscientDeSaignement(c, auteur, cat));
 }
 
