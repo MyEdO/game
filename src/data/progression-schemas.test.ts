@@ -266,6 +266,7 @@ describe('schémas de progression (Source/ -> careerLevels.json)', () => {
     // (son ancre `source`, ou un `alsoIn` : une Carrière CRB ancre sa prose dans le livre de sa jumelle).
     const parId = new Map(careers.map((c) => [c.id, c]));
     const desaccords = careerLevels.flatMap((l) => {
+      if (!l.career) return [];
       const c = parId.get(l.career.id);
       if (!c) return [`${l.id} : aucune Carrière « ${l.career.id} » dans careers.json`];
       const emplacements = [c.source, ...('alsoIn' in c ? (c.alsoIn ?? []) : [])];

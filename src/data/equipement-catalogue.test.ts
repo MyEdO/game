@@ -508,9 +508,11 @@ describe('Munitions & rechargement', () => {
     ])('%s : sa munition représentative est %s', (armeId, munitionId) => {
       expect(objet(armeId).defaultAmmo).toBe(munitionId);
     });
-    it('une arme qui nomme ses munitions charge exactement sa liste, siège compris (AA 10 l.150 ; MDG 12 l.410-424)', () => {
-      for (const a of distances.filter((t) => t.munitions))
-        expect(munitions.filter((m) => charge(a.id, m.id)).map((m) => m.id).sort(), a.id).toEqual([...a.munitions!].sort());
+    /** Les munitions de la famille de l’arme qui se chargent hors des armes qui les nomment. ADE I 08 l.99 */
+    const horsDeLeursArmes = (a: (typeof distances)[number]) => munitions.filter((m) => m.qualitesHorsArme && ammoFamily(m.subType?.id, catalogueDuProcessus()) === ammoFamily(a.subType?.id, catalogueDuProcessus())).map((m) => m.id);
+    it('une arme qui nomme ses munitions charge sa liste, siège compris, et celles qui se chargent hors de leurs armes (AA 10 l.150 ; MDG 12 l.410-424 ; ADE I 08 l.99)', () => {
+      for (const a of distances.filter((t) => t.munitions?.length))
+        expect(munitions.filter((m) => charge(a.id, m.id)).map((m) => m.id).sort(), a.id).toEqual([...new Set([...a.munitions!, ...horsDeLeursArmes(a)])].sort());
     });
     it('aucune arme, siège compris, ne réclame une munition que nulle entrée ne lui fournit', () => {
       const cat = catalogueDuProcessus();
@@ -520,8 +522,8 @@ describe('Munitions & rechargement', () => {
         && !munitions.some((m) => chargeLArme(findTrappingById, { trappingId: m.id, subType: m.subType?.id }, a, cat)));
       expect(affamees.map((a) => a.trappingId)).toEqual([]);
     });
-    it('une arme sans liste charge sa famille moins les munitions qu’une arme nomme', () => {
-      const nommees = new Set(trappings.flatMap((t) => t.munitions ?? []));
+    it('une arme sans liste charge sa famille moins les munitions qu’une arme nomme, hors celles qui se chargent hors de leurs armes (ADE I 08 l.99)', () => {
+      const nommees = new Set(trappings.flatMap((t) => t.munitions ?? []).filter((id) => !findTrappingById(id)?.qualitesHorsArme));
       for (const a of distances.filter((t) => !t.munitions)) {
         const famille = ammoFamily(a.subType?.id, catalogueDuProcessus());
         const attendues = munitions.filter((m) => famille !== '' && ammoFamily(m.subType?.id, catalogueDuProcessus()) === famille && !nommees.has(m.id)).map((m) => m.id);

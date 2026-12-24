@@ -4,7 +4,7 @@ import { qualityInstance } from '../data/schemas/catalogue/objets';
 import type { QualityInstance, Weapon } from './types';
 
 /** AA 08 l.69-77 */
-export function atoutsOptionnelsDe(
+function atoutsOptionnelsDe(
   arme: Pick<Weapon, 'trappingId'>,
   cat: Catalogue = catalogueDuProcessus(),
 ): QualityInstance[] {
@@ -15,6 +15,21 @@ export function atoutsOptionnelsDe(
     return qualite ? [qualityInstance(qualite)] : [];
   });
 }
+
+/** Le choix de ne payer aucun Atout de la munition. ADE I 08 l.80 */
+export const SANS_ATOUT = 'aucun';
+
+/** Ce que le tireur choisit avant son Test : les Atouts optionnels du profil, ou de payer ceux de sa munition (`qualite`
+ *  absente : aucun). AA 08 l.69-77 ; ADE I 08 l.80 */
+export function atoutsAChoisir(arme: Weapon, cat: Catalogue): { id: string; qualite?: QualityInstance; payant?: true }[] {
+  if (arme.atoutOptionnel === undefined) return [];
+  if (arme.atoutsPayants) return [{ id: SANS_ATOUT }, ...arme.atoutsPayants.map((qualite) => ({ id: qualite.id, qualite, payant: true as const }))];
+  return atoutsOptionnelsDe(arme, cat).map((qualite) => ({ id: qualite.id, qualite }));
+}
+
+/** L'Atout que ce coup paie d'une munition par cible. ADE I 08 l.80 */
+export const atoutPayeDuCoup = (arme: Weapon): string | undefined =>
+  arme.atoutsPayants?.find((q) => q.id === arme.atoutOptionnel)?.id;
 
 /** AA 08 l.69-77 */
 export function appliquerAtoutOptionnel(arme: Weapon, choix: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): Weapon {

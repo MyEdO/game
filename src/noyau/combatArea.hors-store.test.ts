@@ -13,8 +13,8 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { resolveWeaponArea, areaTargets, blastRadiusTiles, type AreaHit } from './combatArea';
 import { resolveQualities } from '../engine/qualities/dispatch';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { draineCascade } from './cascade.testkit';
 import { poserBattleRng, seedBattleRng } from './battleRng';
+import { draineCascade } from './cascade.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import { campOf } from '../engine/relations';
 import { nomDe } from '../engine/nom';
@@ -108,19 +108,13 @@ describe('le catalogue de la partie sur un banc 4e (LDB 62 l.254 ; CRB 038 l.96-
 
 // ── Tir de zone (Aux Armes p.89 / MDG 12) ─────────────────────────────────────────────────────────────
 describe('resolveWeaponArea — Tir de zone (bandes RAW)', () => {
-  it('Bout portant → +Indice aux DÉGÂTS de la cible seule (pas +Indice Blessures brut)', () => {
+  it('Bout portant → la seule cible du tir, dont la touche porte déjà l’Indice : l’aire ne lui ôte rien et ne prend aucun voisin', () => {
     const atk = shooter('tireur', 0, 0);
-    const tgt = foe('cible', 0, 0, 20, 30); // distance 0 case → Bout portant ; BE 3
-    const { get, set } = mountBattle([atk, tgt], 2);
-    const w = rangedWeapon([{ id: TIR_DE_ZONE, value: 5 }], 60, 12);
-    // Sans aire : 12 dmg − BE3 = 9 Blessures déjà subies. Avec +5 dmg : 17 − 3 = 14 → surcroît attendu = 5.
-    tgt.wounds.current = 20 - 9; // état « après touche primaire »
-    const before = tgt.wounds.current;
-    const { lines } = resolveWeaponArea(get, set, mkHit(atk, tgt, w, 12, 0), areaTargets(null, [atk, tgt], 2));
-    expect(before - tgt.wounds.current).toBe(5); // EXACTEMENT +Indice aux Dégâts (5), pas un autre nombre
-    expect(lines, 'le surcroît dit par son seul fait, à la source du Tir de zone').toEqual([
-      { sorte: 'fait', fait: { genre: 'blessures', cible: tgt.id, camp: campOf(tgt), valeur: -5 }, nom: nomDe(tgt), source: { entite: { kind: 'qualite', id: TIR_DE_ZONE } } },
-    ]);
+    const tgt = foe('cible', 0, 0, 20, 30);
+    const voisin = foe('voisin', 1, 0);
+    const { get, set } = mountBattle([atk, tgt, voisin], 2);
+    const { lines } = resolveWeaponArea(get, set, mkHit(atk, tgt, rangedWeapon([{ id: TIR_DE_ZONE, value: 5 }], 60, 12), 12, 0), areaTargets(null, [atk, tgt, voisin], 2));
+    expect([tgt.wounds.current, voisin.wounds.current, lines]).toEqual([20, voisin.wounds.max, []]);
   });
 
   it('Courte-Longue → cible + Indice plus proches, dans Indice mètres (échelle 2 m/case)', () => {
@@ -136,22 +130,14 @@ describe('resolveWeaponArea — Tir de zone (bandes RAW)', () => {
     expect(b.wounds.current).toBe(wb); // b (3 cases > rayon) hors de la gerbe, indemne
   });
 
-  it('Extrême → comme Courte-Longue mais −Indice aux Dégâts (cible secondaire encaisse moins)', () => {
-    // Deux scènes identiques sauf la bande : Moyenne vs Extrême, même cible secondaire adjacente.
-    const run = (distTiles: number) => {
-      const atk = shooter('tireur', 0, 0);
-      const tgt = foe('cible', distTiles, 0);
-      const sec = foe('sec', distTiles + 1, 0, 50, 0); // BE 0 → lit le Dégât brut
-      const { get, set } = mountBattle([atk, tgt, sec], 2);
-      const w = rangedWeapon([{ id: TIR_DE_ZONE, value: 3 }], 20, 14); // portée 20 m
-      const before = sec.wounds.current;
-      resolveWeaponArea(get, set, mkHit(atk, tgt, w, 14, distTiles), areaTargets(null, [atk, tgt, sec], 2));
-      return before - sec.wounds.current;
-    };
-    const moyenne = run(8); // 16 m ≤ 20 → Moyenne (Dégât plein 14)
-    const extreme = run(28); // 56 m ≤ 60 (×3) → Extrême (Dégât 14 − 3 = 11)
-    expect(moyenne).toBe(14);
-    expect(extreme).toBe(11); // −Indice (3) aux Dégâts
+  it.each([['sur une cible, les Dégâts de la touche, déjà réduits par l’arme', true, 14], ['sur une case, −Indice', false, 11]] as const)('Extrême → %s (AA 08 l.95)', (_n, surCible, attendu) => {
+    const atk = shooter('tireur', 0, 0);
+    const tgt = foe('cible', 28, 0); // 56 m ≤ 60 (×3) → Extrême
+    const sec = foe('sec', 29, 0, 50, 0); // BE 0 → lit le Dégât brut
+    const { get, set } = mountBattle([atk, tgt, sec], 2);
+    const { primaryTarget, ...hit } = mkHit(atk, tgt, rangedWeapon([{ id: TIR_DE_ZONE, value: 3 }], 20, 14), 14, 28);
+    resolveWeaponArea(get, set, { ...hit, ...(surCible ? { primaryTarget } : { center: tgt.pos! }) }, areaTargets(null, [atk, tgt, sec], 2));
+    expect(50 - sec.wounds.current).toBe(attendu);
   });
 
   it('Courte-Longue → seules les créatures VISIBLES du tireur sont prises (AA 08 l.93 ; MDG 12 l.471)', () => {
@@ -277,6 +263,7 @@ describe('resolveWeaponArea — cible NAVIRE → équipage exposé (Éclats-like
     const w = rangedWeapon([{ id: TIR_DE_ZONE, value: 2 }], 200, 12);
     // distance 15 cases → 30 m ≤ 100 (200/2) = Courte (≠ Bout portant) → la bande à cibles secondaires.
     resolveWeaponArea(get, set, mkHit(atk, hull, w, 12, 15), areaTargets(null, [atk, hull, ...crew], 10, () => crew));
+    draineCascade(get);
     const touched = crew.filter((m) => m.wounds.current < 8).length;
     expect(touched).toBe(2); // EXACTEMENT Indice (2) marins balayés
   });
@@ -289,6 +276,7 @@ describe('resolveWeaponArea — cible NAVIRE → équipage exposé (Éclats-like
     const { get, set } = mountBattle([atk, hull, ...crew], 10);
     const w = rangedWeapon([{ id: EXPLOSION, value: 5 }], 200, 12);
     resolveWeaponArea(get, set, mkHit(atk, hull, w, 12, 4), areaTargets(null, [atk, hull, ...crew], 10, () => crew));
+    draineCascade(get);
     expect(crew.every((m) => m.wounds.current < 8)).toBe(true); // tous les marins exposés touchés
   });
 });

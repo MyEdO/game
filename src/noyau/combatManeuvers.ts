@@ -66,11 +66,17 @@ import {
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { attackKindSchema } from '../data/schemas/grammaire/valeurs';
 import { entreeDe, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import { degatsDuProjectileContre, sousLeNiContre, type IncantationDuProjectile } from '../engine/magic';
+import {
+  degatsDuProjectileContre,
+  sousLeNiContre,
+  type IncantationDuProjectile,
+  sousLaResistance,
+} from '../engine/magic';
 import { combatStakeRef, derivedStake, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { oppositionDeLEtape, startCascade } from './cascade';
+import { jetDeLOpposition, oppositionDeLEtape, startCascade } from './cascade';
+import { tenuParUnHumain } from './sieges';
 import { choiceStep, entreeDOppositionFigee, idDansLaSequence, monoStep, ouvrirLEtape } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import { garanti } from '../lib/garanti';
@@ -723,6 +729,7 @@ export function resolveManeuver(
   // CRB 037 l.21
   if (def.activation === 'free' && def.ciblage !== 'soi') { if (!acheterUneAttaque(get, attacker, spent)) return false; }
   else campSpend(get, attacker, spent);
+  let incantation = projectile;
   // Le geste s'écrit avant ses touches : sa ligne nomme la manœuvre, d'où naît sa vignette (`entiteDeLaLigne`).
   journaliser(get, set, [], 'information', { extra: [evDuGeste('attaque', { id: attacker.id, nom: nomDe(attacker) }, { verbe: 'joue', entite: { kind: 'manoeuvre', id: def.id } })] });
   const lines: EntreeDuJournal[] = [];
@@ -759,7 +766,7 @@ export function resolveManeuver(
       emitCoupDeManoeuvre(attacker, def, tgt, true);
       if (accordeDesFrappes) flushLog();
       const margin = netSL === undefined ? undefined : netSL + (def.modeDAvantage === 'variable' ? spent : 0);
-      return appliquerLaManoeuvreSurCible(get, set, toucheDeManoeuvre(attacker, def, tgt, indiceContre(attacker, indice, projectile, tgt, cat), margin));
+      return appliquerLaManoeuvreSurCible(get, set, toucheDeManoeuvre(attacker, def, tgt, indiceContre(attacker, indice, incantation, tgt, cat), margin));
     };
     if (!atk || !def.defense || def.defense === 'resist') { lines.push(...toucher()); return; }
     const reaction = reactionDe(tgt, def.defense, cat);
@@ -812,10 +819,15 @@ export function resolveManeuver(
   // jamais contre un objet INANIMÉ (il n'a ni psychologie ni Engagement).
   for (const t of affected) if (!isInanimate(t)) markAttacked(attacker, t);
   // LDB 46 l.24 ; LDB 85 l.302. Une cible du lancement a sa ligne à l'Incantation (`applyCast`).
-  const atteintes = projectile ? affected.filter((tgt) => {
-    const sous = sousLeNiContre(projectile, tgt, cat);
+  if (projectile) {
+    const resistance = sousLaResistance(projectile, affected, garanti(entreeDe('spells', projectile.sort.id, cat), projectile.sort.id, 'Sort du Souffle'), cat);
+    incantation = resistance.res;
+    lines.push(...resistance.lignes);
+  }
+  const atteintes = incantation ? affected.filter((tgt) => {
+    const sous = sousLeNiContre(incantation, tgt, cat);
     if (!sous) return true;
-    if (!projectile.cibles.includes(tgt.id)) lines.push(entreeDeSansObjet(nomDe(tgt), { motif: 'sortSousLeNi', sort: projectile.sort.id, ...sous }));
+    if (!projectile?.cibles.includes(tgt.id)) lines.push(entreeDeSansObjet(nomDe(tgt), { motif: 'sortSousLeNi', sort: incantation.sort.id, ...sous }));
     return false;
   }) : affected;
 
@@ -827,7 +839,7 @@ export function resolveManeuver(
   for (const tgt of atteintes) if (!heroDefenders.includes(tgt)) hitOne(tgt);
   flushLog();
   if (heroDefenders.length) {
-    openManeuverDefenseCascade(get, set, attacker, def, indice, atk!, spent, heroDefenders, projectile);
+    openManeuverDefenseCascade(get, set, attacker, def, indice, atk!, spent, heroDefenders, incantation);
     return true; // tour SUSPENDU : reprise via `resumeManeuverDefense` à la fermeture de la cascade
   }
   // Un nœud Flow `test` DANS les effets (Hurlement : « Test de Résistance/Calme ou Brisé », LDB 85) a pu
@@ -1137,24 +1149,48 @@ function opposantDuGroupe(get: Get, camp: Camp, cibles: readonly Combatant[]): {
   return { opposant: garanti(membreAuTest(cibles, CALME, 'plusFaible', cat), camp, 'groupe d’Intimider'), test: CALME };
 }
 
-/** L'étape du Test `test` de l'action d'intimidation `action` de `mover` contre `cibles`, à la Difficulté `difficulty`, opposé
- *  par `opposition` ; `parBonusDeForce` : la Peur ne touche que Bonus de Force + DR d'entre elles. LDB 09 l.204, l.273 ;
- *  CRB 037 l.33-37 */
-function etapeDIntimider(get: Get, mover: Combatant, action: IdDIntimidation, cibles: readonly Combatant[], opposition: { opposant: Combatant; test: TestDesigne }, test: TestDesigne, difficulty: Difficulty, parBonusDeForce = false): BuiltCascadeStep | undefined {
+/** L'intimidation que l'opposant tenu par un siège doit encore opposer (genre `defenseDIntimidation`), portée par son étape : son
+ *  meneur, son action, ses cibles, son Test et la Difficulté de celui-ci. */
+export interface IntimidationEngagee {
+  mover: string;
+  action: IdDIntimidation;
+  cibles: string[];
+  test: TestDesigne;
+  difficulty: Difficulty;
+  /** La Peur ne touche que Bonus de Force + DR des cibles. LDB 09 l.273 */
+  parBonusDeForce?: true;
+}
+
+/** L'étape qui ouvre l'intimidation `engagee` de `mover`, opposée par `opposition` : le Test de l'opposant dans sa fenêtre
+ *  quand un siège le tient, sinon celui de l'intimidateur contre le jet figé de l'opposant. LDB 09 l.204, l.273 ;
+ *  CRB 037 l.33-37 ; HEPG 17 l.21, l.38 */
+function etapeDIntimider(get: Get, mover: Combatant, engagee: Omit<IntimidationEngagee, 'mover'>, opposition: { opposant: Combatant; test: TestDesigne }): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
-  const { opposant, test: oppose } = opposition;
+  const { opposant } = opposition;
+  const oppose = { ...opposition.test, contexte: 'psych' as const, psych: PSY.peur };
   // La valeur du Chef de guerre de l'opposant y est fondue : l'effet d'Intimider est la Peur. CRB 021 l.720 ; A55 de #6165
   const ligne = valeurDuChefDeGuerre(get().scene, get().battle?.combatants ?? [], { actor: opposant, test: oppose, difficulty: DIFFICULTE_PAR_DEFAUT }, PSY.peur, cat);
-  const aT = rollFrozenOpposedAttacker(opposant, oppose, DIFFICULTE_PAR_DEFAUT, conditionsTenues(get()), cat, ligne);
+  if (!tenuParUnHumain(get(), opposant.id)) return etapeDeLIntimidateur(get, mover, engagee, opposition, rollFrozenOpposedAttacker(opposant, oppose, DIFFICULTE_PAR_DEFAUT, conditionsTenues(get()), cat, ligne));
+  return monoStep({
+    id: idDansLaSequence(get, 'defenseDIntimidation'), kind: 'defenseDIntimidation', label: t('fenetre.intimider'), actor: opposant,
+    ligne: { ...ligne, test: oppose, whenHolds: conditionsTenues(get()) }, difficulty: DIFFICULTE_PAR_DEFAUT, contexte: 'psych',
+    stake: stakeRef('flux', 'intimider-test', undefined, cat),
+    meta: { source: entiteDAction(engagee.action), intimidation: { ...engagee, mover: mover.id } },
+  }, cat);
+}
+
+/** L'étape du Test de l'intimidateur `mover` contre le jet posé `aT` de l'opposant. */
+function etapeDeLIntimidateur(get: Get, mover: Combatant, { action, cibles, test, difficulty, parBonusDeForce }: Omit<IntimidationEngagee, 'mover'>, { opposant, test: oppose }: { opposant: Combatant; test: TestDesigne }, aT: TestResult): BuiltCascadeStep | undefined {
+  const cat = get().catalogue;
   return monoStep({
     id: idDansLaSequence(get, 'intimider'), kind: 'intimider', label: t('fenetre.intimider'), actor: mover,
     ligne: { test }, difficulty,
     stake: stakeRef('flux', 'intimider-test', undefined, cat),
     meta: {
-      source: entiteDAction(action), cibles: cibles.map((c) => c.id), ...(parBonusDeForce ? { parBonusDeForce } : {}),
+      source: entiteDAction(action), cibles, ...(parBonusDeForce ? { parBonusDeForce } : {}),
       opposed: { aT, attackerId: opposant.id, attackerName: nomDe(opposant), test: oppose, difficulty: DIFFICULTE_PAR_DEFAUT, defenderMustWin: true },
     },
-    annulable: {},
+    ...(tenuParUnHumain(get(), opposant.id) ? {} : { annulable: {} }),
   }, cat);
 }
 
@@ -1173,14 +1209,14 @@ function etapeDeLaCle(get: Get, mover: Combatant, cle: string): BuiltCascadeStep
   if (!cle.startsWith(CLE_DE_BANDE)) {
     const foe = foes.find((c) => c.id === cle);
     if (!foe) return undefined;
-    if (!regleDElanJoue('commandementDuLDB', cat)) return etapeDIntimider(get, mover, 'intimider', [foe], { opposant: foe, test: CALME }, INTIMIDATION, DIFFICULTE_PAR_DEFAUT);
+    if (!regleDElanJoue('commandementDuLDB', cat)) return etapeDIntimider(get, mover, { action: 'intimider', cibles: [foe.id], test: INTIMIDATION, difficulty: DIFFICULTE_PAR_DEFAUT }, { opposant: foe, test: CALME });
     const depuis = garanti(mover.pos, mover.id, 'case de l’intimidateur');
     const cibles = [foe, ...foes.filter((c) => c !== foe && c.pos).sort((a, b) => distanceEntre(echelleDe(get().scene), depuis, a.pos!) - distanceEntre(echelleDe(get().scene), depuis, b.pos!))];
-    return etapeDIntimider(get, mover, 'intimider', cibles, { opposant: garanti(membreAuTest(cibles, CALME, 'meilleur', cat), mover.id, 'cibles d’Intimider'), test: CALME }, INTIMIDATION, DIFFICULTE_PAR_DEFAUT, true);
+    return etapeDIntimider(get, mover, { action: 'intimider', cibles: cibles.map((c) => c.id), test: INTIMIDATION, difficulty: DIFFICULTE_PAR_DEFAUT, parBonusDeForce: true }, { opposant: garanti(membreAuTest(cibles, CALME, 'meilleur', cat), mover.id, 'cibles d’Intimider'), test: CALME });
   }
   const camp = cle.slice(CLE_DE_BANDE.length) as Camp;
   const bande = foes.filter((c) => campOf(c) === camp);
-  return etapeDIntimider(get, mover, 'intimider', bande, opposantDuGroupe(get, camp, bande), INTIMIDATION, 'difficile');
+  return etapeDIntimider(get, mover, { action: 'intimider', cibles: bande.map((c) => c.id), test: INTIMIDATION, difficulty: 'difficile' }, opposantDuGroupe(get, camp, bande));
 }
 
 /** La Spécialisation de Dressage de l'animal `c` que `mover` possède, absente sinon. LDB 09 l.200-204 */
@@ -1218,7 +1254,7 @@ const INTIMIDATIONS: Readonly<Partial<Record<IdDIntimidation, Intimidation>>> = 
       const cat = get().catalogue;
       const animal = (get().battle ? animauxADresser(get().battle!, get().scene, mover, cat) : []).find((c) => c.id === cle);
       if (!animal) return undefined;
-      return etapeDIntimider(get, mover, 'dresser', [animal], { opposant: animal, test: FORCE_MENTALE }, { skill: { id: DRESSAGE, spec: dressageContre(mover, animal, cat) } }, DIFFICULTE_PAR_DEFAUT);
+      return etapeDIntimider(get, mover, { action: 'dresser', cibles: [animal.id], test: { skill: { id: DRESSAGE, spec: dressageContre(mover, animal, cat) } }, difficulty: DIFFICULTE_PAR_DEFAUT }, { opposant: animal, test: FORCE_MENTALE });
     },
   },
 };
@@ -1238,7 +1274,7 @@ export function startIntimider(get: Get, set: SetFn, mover: Combatant, action: I
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['defenseDeManoeuvre', 'adversaireADistraire', 'adversaireDuBattement', 'adversaireADesarmer', 'cibleDIntimidation'] as const;
+export const GENRES_D_ETAPE = ['defenseDeManoeuvre', 'adversaireADistraire', 'adversaireDuBattement', 'adversaireADesarmer', 'cibleDIntimidation', 'defenseDIntimidation'] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
@@ -1259,6 +1295,14 @@ export const TABLES = {
     cibleDIntimidation: (get, _set, step, mover) => {
       const action = garanti(entreeDe('actions', garanti(step.meta?.source, step.id, 'action d’intimidation').id, get().catalogue), step.id, 'action d’intimidation').id;
       const test = mover && step.chosen !== undefined && garanti(INTIMIDATIONS[action], action, 'action d’intimidation').etape(get, mover, String(step.chosen));
+      if (test) return { insert: [test] };
+    },
+    // LDB 09 l.204, l.273 ; CRB 037 l.33-37 ; HEPG 17 l.38
+    defenseDIntimidation: (get, _set, step, opposant) => {
+      const engagee = garanti(step.meta?.intimidation, step.id, 'intimidation engagée');
+      const mover = inBattleId(get().battle, engagee.mover);
+      if (!opposant || !mover || !estJete(step.result) || !('teste' in step) || !step.teste || 'puissance' in step.teste) return;
+      const test = etapeDeLIntimidateur(get, mover, engagee, { opposant, test: step.teste }, jetDeLOpposition(step, step.result, get().catalogue));
       if (test) return { insert: [test] };
     },
     // LDB 10 l.103 ; AA 13 l.17

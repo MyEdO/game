@@ -31,6 +31,8 @@ import type { Season } from './travelStages';
 import type { SignalDuPort } from '../data/schemas/defs/naval-ports';
 import { type CargoDef, type Voie, findCargoById, isTradeHubColumn, rollSeasonalCargo } from './cargo';
 import { tableTotale } from '../lib/tableTotale';
+import { navigationAerienne } from './airNavigation';
+import type { ProcedureDeVoie } from './coque';
 
 /** La voie du catalogue que porte la table de ce livre (MDG 15 l.406-418). */
 export const VOIE_MARITIME: Voie = 'mer';
@@ -39,10 +41,10 @@ export const VOIE_MARITIME: Voie = 'mer';
 
 /** Modificateur du navire posé par l'op `navireMod` : levé au carénage (`carenage`), au prochain événement de
  *  bord (`evenementDeBord`) ou à son échéance d'horloge (minute `gameTime`). `evite` : les périls que le navire
- *  ne heurte pas. MDG 15 l.184-185, l.187-188, l.228, l.229 */
+ *  ne heurte pas. MDG 15 l.152, l.154, l.171, l.172 */
 export interface ModificateurDuNavire { label: string; m?: number; manDR?: number; evite?: string[]; jusqua: 'carenage' | 'evenementDeBord' | number }
 /** Météo imposée au navire par l'op `meteoImposee`, jusqu'à son échéance d'horloge (minute `gameTime`).
- *  MDG 15 l.189, l.196-197, l.199, l.219, l.226-227, l.248, l.257 */
+ *  MDG 15 l.153, l.156, l.158, l.166, l.170, l.248, l.256 */
 export interface MeteoImposeeDuNavire { label: string; jusqua: number; meteo?: MeteoImposee; ventInverse?: true; aggravation?: AggravationMeteo }
 
 /** Les modificateurs encore actifs à la minute `now`. PUR. */
@@ -54,7 +56,7 @@ export const modificateursApresUnEvenement = (mods: readonly ModificateurDuNavir
 /** Le modificateur actif à la minute `now` qui fait éviter le péril `perilId`, s'il y en a un. PUR. */
 export const evitementDuPeril = (mods: readonly ModificateurDuNavire[] | undefined, now: number, perilId: string): ModificateurDuNavire | undefined =>
   modificateursActifs(mods, now).find((m) => m.evite?.includes(perilId));
-/** Les modificateurs levés au carénage (« jusqu'à ce que la coque soit raclée », MDG 15 l.185). PUR. */
+/** Les modificateurs levés au carénage (« jusqu'à ce que la coque soit raclée », MDG 15 l.152). PUR. */
 export const modificateursAuCarenage = (mods: readonly ModificateurDuNavire[] | undefined): ModificateurDuNavire[] =>
   (mods ?? []).filter((m) => m.jusqua === 'carenage');
 /** Somme d'un axe (`m`, `manDR`) des modificateurs actifs à la minute `now`. PUR. */
@@ -67,9 +69,10 @@ export const meteosActives = (meteos: readonly MeteoImposeeDuNavire[] | undefine
 /** Un Événement de bord ou d'escale (MDG 15 l.134, l.243), joué par `runFlow` (`consequence`). */
 export type SeaEventDef = SeaEventsData['boardEvents']['entries'][number];
 
-/** Palier de SURCHARGE de la cale (MDG 12 l.70-75) : `pctDepuis` = seuil strict (>) en % de la Contenance,
+/** Palier de SURCHARGE de la cale (MDG 12 l.70-75 ; EER 014 l.37) : `pctDepuis` = seuil en % de la Contenance, strict sauf `seuilInclus`,
  *  `mMod`/`drDeManoeuvre` = −M et −DR Manœuvre appliqués au navire. */
-type OverloadPalier = SeaCargoData['surcharge']['paliers'][number];
+type BaremeDeSurcharge = SeaCargoData['surcharge'];
+type OverloadPalier = BaremeDeSurcharge['paliers'][number];
 
 const cargaisonsMaritimes = (cat: Catalogue): SeaCargoData =>
   garanti(cat['sea-cargo.json'], 'sea-cargo.json', 'document du commerce maritime');
@@ -79,17 +82,17 @@ const evenementsMaritimes = (cat: Catalogue): SeaEventsData => {
   return garanti(document, 'sea-events.json', 'document des événements maritimes');
 };
 
-/** MDG 15 l.89-129/132-263 */
+/** MDG 15 l.89-129/132-262 */
 const tableDesEvenementsDeBord = memoParIdentite((cat: Catalogue) => tableOuverte(evenementsMaritimes(cat).boardEvents.entries));
 export const evenementsDeBord = (cat: Catalogue = catalogueDuProcessus()) => tableDesEvenementsDeBord(cat);
 
-/** MDG 15 l.89/132-234 */
+/** MDG 15 l.89/132-174 */
 export const deDesEvenementsDeBord = (cat: Catalogue): DeDeTable => deDeLaTableTiree(evenementsMaritimes(cat).boardEvents);
 
-/** MDG 15 l.127-129/239-263 */
+/** MDG 15 l.127-129/239-262 */
 export const evenementsDePort = memoParIdentite((cat: Catalogue) => tableOuverte(evenementsMaritimes(cat).portEvents.entries));
 
-/** MDG 15 l.127-129/239-263 */
+/** MDG 15 l.127-129/239-262 */
 export const deDesEvenementsDePort = (cat: Catalogue): DeDeTable => deDeLaTableTiree(evenementsMaritimes(cat).portEvents);
 
 /** MDG 15 l.30-37 */
@@ -102,10 +105,20 @@ export const commerceDOpportunite = (cat: Catalogue): SeaCargoData['opportunite'
  *  dernière bande est OUVERTE, MDG 15 l.383 « 4 ou plus »). */
 const bandesDuPrixDOffre = memoParIdentite((cat: Catalogue) => tableOuverte(cargaisonsMaritimes(cat).vente.prixDOffre));
 
-// ── Surcharge de la cale (MDG 12 l.70-75) ──────────────────────────────────────────────────────
+// ── Surcharge de la cale (MDG 12 l.70-75 ; EER 014 l.37) ───────────────────────────────────────────
 
-/** Plafond DUR de charge (% de la Contenance) : au-delà « Impossible de prendre la mer » (MDG 12 l.75). */
-export const overloadHardCapPct = (cat: Catalogue = catalogueDuProcessus()): number => cargaisonsMaritimes(cat).surcharge.pctPlafond;
+const surchargeDesBateaux = (cat: Catalogue): BaremeDeSurcharge => cargaisonsMaritimes(cat).surcharge;
+
+/** Le barème de surcharge de chaque procédure de voie. MDG 12 l.70-75 ; EER 014 l.37 */
+const BAREMES_DE_SURCHARGE: Record<ProcedureDeVoie, (cat: Catalogue) => BaremeDeSurcharge> = {
+  route: surchargeDesBateaux,
+  fleuve: surchargeDesBateaux,
+  mer: surchargeDesBateaux,
+  air: (cat) => navigationAerienne(cat).surcharge,
+};
+
+/** Plafond DUR de charge (% de la Contenance) du barème de la `procedure`. MDG 12 l.75 */
+export const overloadHardCapPct = (procedure: ProcedureDeVoie, cat: Catalogue = catalogueDuProcessus()): number => BAREMES_DE_SURCHARGE[procedure](cat).pctPlafond;
 
 /** État de SURCHARGE d'une cale : palier RAW atteint + effets, et `canSail` = false au-delà du plafond dur. */
 export interface CargoOverload {
@@ -122,32 +135,36 @@ export interface CargoOverload {
   canSail: boolean;
 }
 
-/** Palier de surcharge d'une cale chargée à `enc` Enc pour une Contenance `capacity` (MDG 12 l.70-75).
- *  Seuils STRICTS (fraction non arrondie pour éviter le faux palier aux bornes). PUR. */
-export function cargoOverload(enc: number, capacity: number, cat: Catalogue = catalogueDuProcessus()): CargoOverload {
+/** Palier de surcharge d'une cale chargée à `enc` Enc pour une Contenance `capacity`, au barème de la `procedure` de sa
+ *  voie. Seuils STRICTS, ou inclus où le barème le dit (fraction non arrondie pour éviter le faux palier aux bornes).
+ *  MDG 12 l.70-75 ; EER 014 l.37. PUR. */
+export function cargoOverload(enc: number, capacity: number, procedure: ProcedureDeVoie, cat: Catalogue = catalogueDuProcessus()): CargoOverload {
   const ratio = capacity > 0 ? enc / capacity : 0;
+  const { paliers, seuilInclus, pctPlafond } = BAREMES_DE_SURCHARGE[procedure](cat);
   let chosen: OverloadPalier | null = null;
-  for (const p of cargaisonsMaritimes(cat).surcharge.paliers) if (ratio > p.pctDepuis / 100) chosen = p; // paliers croissants → dernier franchi
+  for (const p of paliers) if (seuilInclus ? ratio >= p.pctDepuis / 100 : ratio > p.pctDepuis / 100) chosen = p; // paliers croissants → dernier franchi
   return {
     ratioPct: Math.round(ratio * 100),
     palierId: chosen?.id ?? null,
     label: chosen ? chosen.label : t('cargo.chargeNominale'),
     mMod: chosen?.mMod ?? 0,
     drDeManoeuvre: chosen?.drDeManoeuvre ?? 0,
-    canSail: ratio <= overloadHardCapPct(cat) / 100,
+    canSail: ratio <= pctPlafond / 100,
   };
 }
 
-/** Enc maximum SANS surcharge : Contenance × le seuil du premier palier (`cargoOverload`), au plus le plafond dur.
- *  MDG 12 l.70-75. PUR. */
-export function overloadNominalMaxEnc(capacity: number, cat: Catalogue = catalogueDuProcessus()): number {
-  const { pctPlafond, paliers } = cargaisonsMaritimes(cat).surcharge;
-  return Math.floor(capacity * Math.min(pctPlafond, ...paliers.map((p) => p.pctDepuis)) / 100);
+/** Enc entier maximum SANS surcharge : sous le premier palier du barème de la `procedure` (`cargoOverload`), au plus le
+ *  plafond dur. MDG 12 l.70-75 ; EER 014 l.37. PUR. */
+export function overloadNominalMaxEnc(capacity: number, procedure: ProcedureDeVoie, cat: Catalogue = catalogueDuProcessus()): number {
+  const { pctPlafond, paliers, seuilInclus } = BAREMES_DE_SURCHARGE[procedure](cat);
+  const seuil = Math.min(pctPlafond, ...paliers.map((p) => p.pctDepuis));
+  const enc = capacity * seuil / 100;
+  return seuilInclus && seuil < pctPlafond ? Math.max(0, Math.ceil(enc) - 1) : Math.floor(enc);
 }
 
-/** Enc maximum EMBARQUABLE avant le plafond dur (MDG 12 l.75) — Contenance × 150 %. PUR. */
-export function overloadMaxEnc(capacity: number, cat: Catalogue = catalogueDuProcessus()): number {
-  return Math.floor(capacity * overloadHardCapPct(cat) / 100);
+/** Enc maximum EMBARQUABLE sous le plafond dur du barème de la `procedure`. MDG 12 l.75. PUR. */
+export function overloadMaxEnc(capacity: number, procedure: ProcedureDeVoie, cat: Catalogue = catalogueDuProcessus()): number {
+  return Math.floor(capacity * overloadHardCapPct(procedure, cat) / 100);
 }
 
 // ── Humeur de Manann (l.83-125) ──────────────────────────────────────────────────────────────────
@@ -201,7 +218,7 @@ export interface PortProfile {
 /** ALTÉRATION du marché du port `placeId` posée par l'op `marcheDuPort`, jusqu'au départ du navire (`escale`)
  *  ou à son échéance d'horloge (minute `gameTime`) : bascule des colonnes de l'Index (`colonnes`),
  *  Demande accrue d'une cargaison (`demande`), ou lot offert à l'achat sous son prix de base (`offre`).
- *  MDG 15 l.253, l.256, l.259, l.263 */
+ *  MDG 15 l.252, l.255, l.258, l.262 */
 export type AlterationDuMarche = { placeId: IdDeLieu; jusqua: 'escale' | number } & (
   | { colonnes: 'penurie' | 'saturation'; demande?: never; offre?: never }
   | { demande: { cargoId: string; delta: number }; colonnes?: never; offre?: never }

@@ -4,6 +4,7 @@ import type { Bouton, Choix, Curseur, Element, Entite, Jauge, Jet, Ligne, Puce }
 import { aLaPlace, auxPlaces, CADRES, fenetreDuBas, place, PLACES, rondDeFin, type AuxPlaces } from './ecran';
 import {
   eprouve,
+  quiJette,
   seuilDuJet,
   bouton,
   designe,
@@ -51,7 +52,7 @@ import {
 import { BUSTES } from './bustes';
 import { carte, rang } from './figures';
 import { clouer, d10, disque, rangDePas, reserves, sceau } from './marques';
-import { etiquette, glose, ligne as regle, nom, rubrique, sousTitre, titre as titreDuPanneau } from './textes';
+import { etiquette, glose, ligne as regle, nom, plusLongMot, rubrique, sousTitre, titre as titreDuPanneau } from './textes';
 import { filet, ligneDeListe, mention, separateur } from './listes';
 import { cartesPaginees, defile, enLigne, tableDApercu } from './pages';
 
@@ -114,8 +115,7 @@ function rangDuTour(e: Entite, classe: '' | 'actif' | 'lu' | 'fantome' | 'fantom
   const portes = fantome ? [] : e.etats ?? [];
   const etats = portes.map((p) => (actif ? etatDeLActif(p, portes.length === 1, d, pressee) : etatEnSceau(p, d, pressee))).join('');
   const blessures = fantome || !pv ? '' : `<div class="ligne">${jauge(pv.courant / pv.max)}<span class="pv ombre">${pv.courant} / ${pv.max}</span></div>`;
-  const lettres = Math.max(...e.nom.split(/\s+/).map((mot) => mot.length));
-  return `<div ${designe('entite', e.id, e.ton)} data-entite style="--lettres:${lettres}">${rang({
+  return `<div ${designe('entite', e.id, e.ton)} data-entite style="--lettres:${plusLongMot(e.nom)}">${rang({
     portrait: visage ? d.portrait(visage.combattant, actif ? 'grand' : fantome ? 'petit' : 'moyen', actif || classe === 'lu') : '',
     nom: esc(e.nom), cle: `rang ${esc(e.nom)}`, ennemi: e.ton === 'echec', classe, gothique: actif ? 'petit' : '',
     corps: `${blessures}${etats ? `<div class="etats">${etats}</div>` : ''}`,
@@ -398,7 +398,7 @@ export const FENETRE_DE_COMBAT = {
         issue: { zone: 'fenetre.corps', ids: ['issue'] },
         choix: { zone: 'fenetre.reglages', ids: CHOIX_EN_CARTES },
         localisation: { zone: 'fenetre.reglages', ids: [REGLAGE_D_ATTAQUE('localisation'), REGLAGE_D_ATTAQUE('localisationDuCritique')] },
-        bascules: { zone: 'fenetre.reglages', ids: ['deuxArmes', 'retenirSesCoups', 'feinte', 'empoigner', 'sansLaCorde'].map(REGLAGE_D_ATTAQUE) },
+        bascules: { zone: 'fenetre.reglages', ids: ['deuxArmes', 'retenirSesCoups', 'feinte', 'empoigner', 'tourbillon', 'sansLaCorde'].map(REGLAGE_D_ATTAQUE) },
       },
     },
 
@@ -436,7 +436,7 @@ const testeur = (j: Jet, d: DessinsDeLHote, cote: CoteDuCamp = ''): string => {
   const des = facesDuD100(j.resultat);
   const impose = j.page?.elements.find((e) => e.type === 'curseur');
   return campDuTesteur({
-    cote, portrait: j.combattant ? d.portrait(j.combattant, 'grand') : j.qui ? portraitDuKit(BUSTES.drapier, 'pnj', { taille: 'grand' }) : '', nom: esc(j.qui ?? ''),
+    cote, portrait: j.combattant ? d.portrait(j.combattant, 'grand') : j.qui && !j.porteur ? portraitDuKit(BUSTES.drapier, 'pnj', { taille: 'grand' }) : '', nom: esc(quiJette(j)),
     ligne: eprouve(j).map(esc).join(separateur()), seuil: seuilDuJet(j),
     des: cote ? des.reverse() : des, reglages: impose?.type === 'curseur' ? reglagesDuD100(impose, d) : undefined, total: j.verdict === null ? null : esc(j.resultat ?? ''),
     sens: sensDuJet(j), mot: esc(j.verdict ?? ''), dr: esc(j.dr ?? ''), attrs: designe('jet', j.id, null, j.detail),
@@ -580,11 +580,11 @@ function basculeDuChoix(c: Choix): string {
 const carteDuChoix = (detail: 'sous' | 'titre') => (b: Bouton): string =>
   carte({ nom: esc(b.libelle), sous: '', [detail]: esc(b.detail ?? ''), attrs: gesteDuBouton(b), courte: true, armee: b.presse, fermee: b.refus !== null });
 
-/** Un jet parmi d'autres, en ligne de liste : son portrait, qui jette, son poste et son Test (sans personne, son Test seul), son
+/** Un jet parmi d'autres, en ligne de liste : son portrait, qui jette, son poste et son Test (que rien ne porte, son Test seul), son
  *  seuil, son résultat. */
 const jetEnLigne = (e: Jet, d: DessinsDeLHote): string => ligneDeListe({
-  marque: e.combattant ? d.portrait(e.combattant, 'menu') : '', nom: nom({ texte: esc(e.qui ?? e.libelle), taille: 'petit' }), apercu: e.apercu,
-  precision: eprouve(e).filter((t) => e.qui !== null || t !== e.libelle).map(esc).join(separateur()),
+  marque: e.combattant ? d.portrait(e.combattant, 'menu') : '', nom: nom({ texte: esc(quiJette(e) || e.libelle), taille: 'petit' }), apercu: e.apercu,
+  precision: eprouve(e).filter((t) => quiJette(e) || t !== e.libelle).map(esc).join(separateur()),
   fin: `${e.cible === null ? '' : `<span class="seuil">${esc(e.cible)}</span>`}${e.resultat === null ? '' : e.cible === null ? d10(esc(e.resultat)) : sceau(esc(e.resultat), 'menu', { etat: e.ton === 'reussite' ? 'reussite' : '' })}`,
 });
 
@@ -605,10 +605,10 @@ const bande = (e: Entite, d: DessinsDeLHote): string => {
     const fiche = l.elements.find((x): x is Bouton => x.type === 'bouton' && 'fiche' in x.jeu);
     const courant = l.ton === 'alerte', balise = fiche ? 'button' : 'div';
     const attend = j.dr ?? (j.resultat === null ? (courant ? MOTS.aLancer : MOTS.aVenir) : j.verdict ?? j.resultat);
-    const visage = j.combattant ? d.portrait(j.combattant, 'menu') : l.nom ? portraitDuKit(BUSTES.drapier, 'pnj', { taille: 'menu' }) : '';
+    const visage = j.combattant ? d.portrait(j.combattant, 'menu') : l.nom && !j.porteur ? portraitDuKit(BUSTES.drapier, 'pnj', { taille: 'menu' }) : '';
     const seuil = `<b class="gothique">${esc(j.cible ?? '')}</b>`;
     const dits = [l.nom, j.objet, [eprouve(j).join(' · '), j.cible].filter(Boolean).join(' '), j.resultat && `dé ${j.resultat}`, j.verdict].flatMap((x) => (x ? [esc(x)] : [])).join(' · ');
-    return [`<${balise}${fiche ? ` type="button" ${gesteDuBouton(fiche)}` : ''} class="lanceur${courant ? ' courant' : ''}" data-ton="${j.ton}" data-bulle="${dits}">${visage}<span>${j.combattant && !divers ? `${seuil}<i>${esc(attend)}</i>` : `<span>${seuil} <i>${esc(attend)}</i></span><i>${nomEtSuite(j.combattant ? teste(j) : esc(l.nom || j.libelle))}</i>`}</span></${balise}>`];
+    return [`<${balise}${fiche ? ` type="button" ${gesteDuBouton(fiche)}` : ''} class="lanceur${courant ? ' courant' : ''}" data-ton="${j.ton}" data-bulle="${dits}">${visage}<span>${j.combattant && !divers ? `${seuil}<i>${esc(attend)}</i>` : `<span>${seuil} <i>${esc(attend)}</i></span><i>${nomEtSuite(j.combattant ? teste(j) : esc([l.nom, ...(j.porteur || !l.nom ? eprouve(j) : [])].filter(Boolean).join(' · ')))}</i>`}</span></${balise}>`];
   });
   const lignes = e.elements.map((x) => (x.type === 'ligne' && x !== sous ? regle({ libelle: esc(x.texte), valeur: '', variante: 'tabulaire' })
     : x.type === 'puce' ? regle({ libelle: esc(x.libelle), valeur: esc(x.valeur ?? ''), variante: 'tabulaire' }) : ''));

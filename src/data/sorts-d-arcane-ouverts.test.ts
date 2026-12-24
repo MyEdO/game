@@ -1,6 +1,6 @@
 /**
  * Garde de donnée : tout Sort d'Arcane ordinaire déclare ce qui l'ouvre — son Domaine (`domainId`), un Domaine qui le
- * liste (`extraSpells`) ou `commun` (LDB 47 l.309 ; VDM 02 l.268-270 ; LRCC 23 l.105) ; un Sort commun n'a ni Domaine
+ * liste (`extraSpells`), ses Vents (`vents`) ou `commun` (LDB 47 l.309 ; VDM 02 l.268-270 ; LRCC 23 l.105, l.283) ; un Sort commun n'a ni Domaine
  * ni rubriques de Rituel, refusé au schéma. MyEdO/game#5868
  */
 import { describe, expect, it } from 'vitest';
@@ -18,10 +18,10 @@ const SANS_LISTE_VERIFIABLE: Readonly<Record<string, string>> = {
 
 describe('Sorts d’Arcane : ce qui les ouvre se déclare', () => {
   const cat = catalogueDuProcessus();
-  it('tout Sort d’Arcane ordinaire a un Domaine, est listé par un Domaine, est commun, ou est nommé sans liste vérifiable', () => {
+  it('tout Sort d’Arcane ordinaire a un Domaine, est listé par un Domaine, est commun, a plusieurs Vents, ou est nommé sans liste vérifiable', () => {
     const listes = new Set(collectionDuCatalogue('domains', cat).flatMap((d) => d.extraSpells ?? []));
     const muets = collectionDuCatalogue('spells', cat)
-      .filter((s) => s.family === 'arcane' && !s.ritual && !s.domainId && !s.commun && !listes.has(s.id) && !(s.id in SANS_LISTE_VERIFIABLE))
+      .filter((s) => s.family === 'arcane' && !s.ritual && !s.domainId && !s.commun && !s.vents && !listes.has(s.id) && !(s.id in SANS_LISTE_VERIFIABLE))
       .map((s) => s.id);
     expect(muets).toEqual([]);
   });

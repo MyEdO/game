@@ -145,15 +145,16 @@ export function voileImproviseeDuNavire(cles: readonly string[] | undefined, cat
 /** Ce que les Critiques d'un navire retirent à une propulsion ; `arret` : le nom de la première avarie qui l'arrête. */
 interface AvarieDePropulsion { bloque: boolean; arret: string | null; mMod: number; facteur: number; facteurDeVitesse: number }
 
-/** L'avarie de `propulsion` sous les Critiques `cles` : ceux qui frappent une de ses Localisations.
+/** Ceux des Critiques `cles` qui frappent une Localisation de `propulsion`. */
+const critiquesDeLaPropulsion = (propulsion: PropulsionDuNavire['propulsion'], cles: readonly string[] | undefined, cat: Catalogue): string[] =>
+  (cles ?? []).filter((cle) => propulsion.localisations.some((l) => l === entreeDuCritiqueDeNavire(cle, cat).localisation));
+
+/** L'avarie de `propulsion` sous les Critiques `cles` (`critiquesDeLaPropulsion`).
  *  MDG 13 l.710-718, l.751-756 */
 export function avarieDeLaPropulsion(
   propulsion: PropulsionDuNavire['propulsion'], cles: readonly string[] | undefined, cat: Catalogue = catalogueDuProcessus(),
 ): AvarieDePropulsion {
-  const siennes = (cles ?? []).filter((cle) => {
-    const { localisation } = entreeDuCritiqueDeNavire(cle, cat);
-    return propulsion.localisations.some((l) => l === localisation);
-  });
+  const siennes = critiquesDeLaPropulsion(propulsion, cles, cat);
   let mMod = 0;
   let facteur = 1;
   let arret: string | null = null;
@@ -266,7 +267,7 @@ export function exposedCrew(crew: Combatant[]): Combatant[] {
 }
 
 /** Les marins ÉPINGLÉS au rôle `roleId` (`Combatant.shipRole`, jamais une inférence par Compétence) : la cible
- *  `{ role }` d'un coup d'équipage et d'une feuille de scène. MSRC 07 l.86 ; MDG 15 l.233 */
+ *  `{ role }` d'un coup d'équipage et d'une feuille de scène. MSRC 07 l.86 ; MDG 15 l.174 */
 export function marinsDuRole(crew: readonly Combatant[], roleId: string): Combatant[] {
   return crew.filter((c) => c.shipRole === roleId);
 }
@@ -358,11 +359,11 @@ export function applyCrewHit(
 }
 
 /** APPLIQUE la rangée `crit` à la coque et à son équipage : ses ops, le coup à l'équipage, puis les Éclats sur autant de
- *  marins exposés que l'Indice, à l'effet `shrapnelHit` de la table de coque. `des` : les dés tombés de `demandesDuCritique`. PUR (mute la coque et les marins).
+ *  marins exposés que l'Indice, à l'effet `shrapnelHit` de la table de coque. `des` : les dés tombés de `demandesDuCritique` ; `crochets` : ce que le noyau branche sur les ops des marins. PUR (mute la coque et les marins).
  *  MDG 13 l.664-668 ; MDG 15 l.49-51 ; MSRC 07 l.72-94 */
 export function appliquerCritiqueDeNavire(
   hull: Combatant, crew: Combatant[], crit: ShipCriticalResolved, idNeuf: FabriqueDId, auteur: string | null,
-  { shrapnelHit, equipageEpargne, repliSansExpose, des }: { shrapnelHit?: GameOp[]; equipageEpargne?: boolean; repliSansExpose?: true; des?: DesDuCritique } = {},
+  { shrapnelHit, equipageEpargne, repliSansExpose, des, crochets }: { shrapnelHit?: GameOp[]; equipageEpargne?: boolean; repliSansExpose?: true; des?: DesDuCritique; crochets?: Pick<OpsCtx, 'onPerteHorsCoup'> } = {},
   cat: Catalogue = catalogueDuProcessus(),
 ): HullCriticalOutcome {
   const exposed = equipageEpargne ? [] : exposedCrew(crew);
@@ -370,7 +371,7 @@ export function appliquerCritiqueDeNavire(
   const tete: CritiqueDeCoque = { ...crit.critique, ...(crit.shrapnel ? { eclats: crit.shrapnel } : {}), ...(repliSansExpose ? { repliSansExpose } : {}) };
   const surLaCoque = applyOps(hull, crit.ops, { idNeuf, crew, auteurId: auteur, catalogue: cat, ...(des ? { des } : {}) });
   const crewHit = crit.crewHit && !equipageEpargne ? applyCrewHit(hull, crew, crit.crewHit, des, cat) : undefined;
-  const eclats = exposed.slice(0, crit.shrapnel).flatMap((marin) => applyOps(marin, garanti(shrapnelHit, crit.critique.rangee.id, 'effet d’Éclats de la table de coque'), { idNeuf, auteurId: auteur, catalogue: cat }));
+  const eclats = exposed.slice(0, crit.shrapnel).flatMap((marin) => applyOps(marin, garanti(shrapnelHit, crit.critique.rangee.id, 'effet d’Éclats de la table de coque'), { idNeuf, auteurId: auteur, catalogue: cat, ...crochets }));
   const critique: CritiqueDeCoque = { ...tete, ...(crewHit?.stationsFermees.length ? { stationsFermees: crewHit.stationsFermees } : {}) };
   return {
     lines: [{ sorte: 'critiqueDeNavire', critique }, ...surLaCoque, ...eclats],

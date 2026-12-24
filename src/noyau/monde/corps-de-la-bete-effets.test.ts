@@ -41,7 +41,7 @@ describe('effets actifs d’une bête possédée : son corps les garde avec l’
     // CRB 038 l.31+92, CRB 039 l.175, CRB 042 l.55
     const p = bete();
     const c = projeterLaBete(p, undefined, cat);
-    const suivi = { plaieOuverte: true, infectionsDePlaie: 1, roundsAvantMortParCritiques, hemorragieFatale: { auteur: null } };
+    const suivi = { plaieOuverte: true, infectionsDePlaie: 1, roundsAvantMortParCritiques, mortEnSuspens: { cause: { genre: 'hemorragie' }, auteur: null } as const };
     Object.assign(c, suivi);
     const sauvegarde = structuredClone(ecrireLeCorpsDeLaBete(p, c));
     const relue = projeterLaBete(sauvegarde, undefined, cat);
@@ -49,7 +49,7 @@ describe('effets actifs d’une bête possédée : son corps les garde avec l’
     delete relue.plaieOuverte;
     delete relue.infectionsDePlaie;
     delete relue.roundsAvantMortParCritiques;
-    delete relue.hemorragieFatale;
+    delete relue.mortEnSuspens;
     const sortie = ecrireLeCorpsDeLaBete(sauvegarde, relue);
     for (const champ of Object.keys(suivi)) expect(sortie.corps ?? {}).not.toHaveProperty(champ);
   });

@@ -134,10 +134,10 @@ describe.each(['4e', '5e'] as const)('Empoisonné à 0 Blessure, cœur %s (LDB 1
   it('Inconscient dès la pose, il meurt au Bonus d’Endurance de Rounds ; le venin qui endort l’endort sans le tuer', () => {
     expect([cinqRounds(false, [1]).mort, cinqRounds(true)]).toEqual([3, { mort: undefined, inconscient: true }]);
   });
-  it('tombé Inconscient au 2ᵉ Round : au 4e les Rounds se comptent de la chute, au 5e de l’empoisonnement', () => {
-    expect(cinqRounds(false, [2]).mort).toBe(coeur === '4e' ? 4 : 3);
+  it('tombé Inconscient au 2ᵉ Round, les Rounds se comptent de la chute', () => {
+    expect(cinqRounds(false, [2]).mort).toBe(4);
   });
-  it('réveillé puis retombé : au 4e les Rounds se comptent de la dernière chute', () => {
-    expect(cinqRounds(false, [1, 3], 2).mort).toBe(coeur === '4e' ? 5 : 3);
+  it('réveillé puis retombé, les Rounds se comptent de la dernière chute', () => {
+    expect(cinqRounds(false, [1, 3], 2).mort).toBe(5);
   });
 });

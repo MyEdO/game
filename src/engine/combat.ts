@@ -59,6 +59,7 @@ import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import {
   Combatant,
   HitLocation,
+  type ItemInstance,
   Weapon,
   BodyShape,
   RangeBandId,
@@ -749,6 +750,9 @@ export interface AttackResult {
    *  est tuée automatiquement. Le store applique la mise hors de combat MORTELLE par le chemin des morts
    *  normales (finalizeHeroDeath → Destin possible). Absent/false = comportement « critique » (RAW). */
   autoKill?: boolean;
+  /** La munition que ce coup a tirée, une unité, relevée avant son décompte (`consumeAmmo`) ; un long feu la rend
+   *  (`garderLeCoup`). DPG 27 l.17 */
+  munition?: ItemInstance;
   /** Ce que le coup a fait, que l'hôte rédige (`coupAuJet`, `coupApplique`) ; le gain de la cible d'un coup manqué
    *  revient au noyau (`coupDApresLElan`). */
   issue: Exclude<IssueDuCoup, { id: 'rateEtAvantage' }>;
@@ -1038,7 +1042,7 @@ export function attackModifiers(
   // Amputation (LDB 18 l.251/263) : pénalité CONTEXTUELLE à l'arme — s'applique ssi l'arme implique la main blessée.
   out.modsDR.push(...drDePrise(attacker, weapon));
   if (target && opts.kind === 'melee') out.sources.push(...cibleSansVue(target));
-  const amp = amputationCombatPenalty(attacker, weapon);
+  const amp = amputationCombatPenalty(attacker, weapon, cat);
   if (amp) out.mods.push({ label: 'Amputation', value: amp, famille: 'jet', ref: RULE_REF.amputation });
   // LDB 21 l.21, l.27, l.41 : `psychDRAdjust`.
   if (opts.kind === 'distance') {
@@ -1052,6 +1056,8 @@ export function attackModifiers(
       if (l && montantDe(l)) verser(out, l);
     }
     if (viseLaCible(attacker, target)) verser(out, ligneDeRegle('viser', 'viser', undefined, cat));
+    const pointage = attacker.pointage?.arme === weapon.uid ? qualiteACapacite(weapon, 'pointage', cat) : undefined;
+    if (pointage && attacker.pointage) out.mods.push({ label: pointage.qualite.def.key, value: attacker.pointage.mod, famille: 'jet', ref: { category: 'qualities', id: pointage.qualite.id } });
     // Salve (Aux Armes p.126) : la pénalité par tir SUPPLÉMENTAIRE du Round est celle de la qualité.
     const salve = resolveQualities(weapon, cat).find((q) => q.caps?.salvo !== undefined);
     const salvoShots = salve ? (attacker.shotsThisTurn ?? 0) : 0;
@@ -1127,16 +1133,17 @@ export function crowdMod(group: number, cat: Catalogue = catalogueDuProcessus())
 }
 
 /** Pénalité de main secondaire aux attaques de `c`, Ambidextre comprise : celle que l'attaque applique et
- *  que la fiche affiche ; `null` sans pénalité. LDB 14 l.78 ; LDB 10 ; CRB 036 l.170 ; CRB 021 l.25 */
+ *  que la fiche affiche, déduction faite des rangs rachetés ; `null` sans pénalité. LDB 14 l.78 ; LDB 10 ; LDB 18 l.263 ;
+ *  CRB 036 l.170 ; CRB 021 l.25 ; CRB 038 l.280 */
 export function penaliteDeMainSecondaire(c: Combatant, cat: Catalogue = catalogueDuProcessus(), mode: Weapon['type'] | 'parade' = 'melee'): LigneDeModificateur | null {
   const cle = mode === 'parade' ? 'parade-main-secondaire' : 'main-secondaire';
   const l = ligneDeRegle('main-secondaire', cle, { ajuste: (mod) => offHandPenalty(c, mod, cat) }, cat);
   if (!l || !montantDe(l)) return null;
-  // CRB 038 l.280. Le rachat ne porte que sur le malus en DR des Tests de mêlée.
-  if (mode === 'distance' || !estLigneDeDR(l) || l.dr >= 0) return l;
-  const rang = perteDeLaMainPrincipale(c)?.reeducationMainSecondaire;
-  if (!rang || regimeDesBlessures(cat).regime !== 'crb') return l;
-  return l.dr + rang < 0 ? { ...l, dr: l.dr + rang } : null;
+  const perte = perteDeLaMainPrincipale(c, cat);
+  if (!perte?.reeducationMainSecondaire || (perte.crb && mode === 'distance')) return l;
+  const reste = montantDe(l) + perte.reeducationMainSecondaire * (estLigneDeDR(l) ? 1 : 5);
+  if (reste >= 0) return null;
+  return estLigneDeDR(l) ? { ...l, dr: reste } : { ...l, value: reste };
 }
 
 /** Pénalité de main secondaire d'une Parade, Ambidextre comprise ; `null` sans pénalité. LDB 62 l.151 ; LDB 14 l.78 */
@@ -1226,7 +1233,7 @@ export function defenseModifiers(
     const parante = weapon ?? defaultParryWeapon(defender, cat);
     if (parante) verser(out, ligneDArmeHorsDeSaTaille(defender, parante, cat));
     // LDB 18 l.251 l.263
-    const amp = weapon ? amputationCombatPenalty(defender, weapon) : 0;
+    const amp = weapon ? amputationCombatPenalty(defender, weapon, cat) : 0;
     if (amp) out.mods.push({ label: 'Amputation', value: amp, famille: 'jet', ref: RULE_REF.amputation });
     // AA 08 l.236
     if (parante) out.modsDR.push(...drDePrise(defender, parante));
@@ -1438,7 +1445,7 @@ export const GRAPPLE_TEST_CTX: EtatTestCtx = { movement: true };
  *  d'arme (c'est une lutte au corps à corps, pas une frappe portée) : celui de l'opposant, partagé flux joueur + IA. */
 export function rollGrappleForce(c: Combatant, rng: RNG, cat: Catalogue = catalogueDuProcessus()): TestResult {
   const force = effectiveChar(c, 'force', cat); // valeur NUE : `baseTestMods` voyage dans le modificateur (LDB 12 l.160)
-  return { ...rollTest({ porteur: c.id, teste: { characteristic: 'force' }, enDefense: true }, force, 'intermediaire', rng, baseTestMods(c, 'force', GRAPPLE_TEST_CTX, cat)), base: force };
+  return { ...rollTest({ porteur: c.id, teste: { characteristic: 'force' }, contexte: 'oppose', enDefense: true }, force, 'intermediaire', rng, baseTestMods(c, 'force', GRAPPLE_TEST_CTX, cat)), base: force };
 }
 
 /** Ce que la Taille impose au Test opposé de Force de `attaquant` contre `defenseur`, chacun compté de ses crans
@@ -1899,6 +1906,20 @@ export function porteeDuTir(
   return distanceTiles != null && rangeMeters != null && rangeBandId(distanceTiles, rangeMeters, metresPerTile, cat, ignorees) === 'bout-portant' ? 'bout-portant' : 'distance';
 }
 
+/** `arme` au tir `tir`, ses Dégâts ajustés de l'Indice de son Tir de zone : plus à Bout portant, moins à Portée Extrême ; une
+ *  arme sans Portée tire à Bout portant. Sans `tir`, l'arme hors de toute bande. AA 08 l.91, l.95 ; MDG 12 l.470-472 */
+export function armeALaBandeDuTir(
+  arme: Weapon, tir: { distanceTiles: number | undefined; rangeMeters: number | null; metresPerTile: number; ignorees: ReturnType<typeof reglesIgnorees> } | null, cat: Catalogue,
+): Weapon {
+  const { degatsDeBande = 0, ...reste } = arme;
+  const nue = degatsDeBande ? armeSousLaConsequence(reste, { damageBonus: -degatsDeBande }) : arme;
+  const deZone = tir && tir.distanceTiles != null && nue.type === 'distance' ? resolveQualities(nue, cat).find((q) => q.caps?.areaFire) : undefined;
+  if (!tir || tir.distanceTiles == null || !deZone) return nue;
+  const bande = tir.rangeMeters == null ? 'bout-portant' : rangeBandId(tir.distanceTiles, tir.rangeMeters, tir.metresPerTile, cat, tir.ignorees);
+  const damageBonus = (deZone.indice ?? 1) * (bande === 'bout-portant' ? 1 : bande === 'extreme' ? -1 : 0);
+  return damageBonus ? { ...armeSousLaConsequence(nue, { damageBonus }), degatsDeBande: damageBonus } : nue;
+}
+
 /** Jet d'attaque FIGÉ d'un TIR (Test de Projectiles, mods de portée/Taille/État inclus) — mirror de
  *  `rollMeleeAttacker` pour la défense réactive : l'IA fige son tir, le héros oppose ensuite sa défense. */
 export function rollRangedAttacker(
@@ -1981,12 +2002,13 @@ export function resolveStrayRangedHit(
 
 /**
  * Touche dont le jet pour toucher est DÉJÀ POSÉ (`atkBd`) : tir dévié (LDB 14 l.136), pièce d'une bordée
- * (MDG 14 l.128). Réussi → `applyHit` ; Critique : LDB 13 l.183, MDG 13 l.656.
+ * (MDG 14 l.128), tourbillon (DPG 21 l.203). Réussi → `applyHit` à la Localisation `lieu`, celle du dé par défaut ;
+ * Critique : LDB 13 l.183, MDG 13 l.656.
  */
-export function toucheAuJetPose(attacker: Combatant, defender: Combatant, weapon: Weapon, atkBd: RollBreakdown | JetDePiece, dr: number, derivation: DerivationDeTir, withhold = false, dmgProxy?: AttackOptions['dmgProxy']): AttackResult {
+export function toucheAuJetPose(attacker: Combatant, defender: Combatant, weapon: Weapon, atkBd: RollBreakdown | JetDePiece, dr: number, derivation: DerivationDeTir, withhold = false, dmgProxy?: AttackOptions['dmgProxy'], lieu?: HitLocation): AttackResult {
   // Arbitrage A6 du 2026-10-13 (#1765, commentaire 6142721431).
   if (!atkBd.success) return { hit: false, attackerRoll: atkBd.roll, ...detailDuJet(atkBd), netSL: dr, critical: false, advantageTo: null, defenderDefeated: false, issue: { id: 'manque', attaquant: nomDe(attacker), cible: nomDe(defender) } };
-  return applyHit(attacker, defender, weapon, atkBd, dr, isDoubleRoll(atkBd.roll), derivation, undefined, dmgProxy, undefined, withhold);
+  return applyHit(attacker, defender, weapon, atkBd, dr, isDoubleRoll(atkBd.roll), derivation, lieu, dmgProxy, undefined, withhold);
 }
 
 /** Touche d'une frappe passive, portée par le Test de défense GAGNÉ (`defBd`) au DR du Test opposé. Le
@@ -2083,7 +2105,7 @@ export const blessuresApresAbsorption = (blessures: number, { absorption = 0, am
  *  LDB 18 l.44, l.53, l.55 ; LDB 63 l.19, l.21, l.30, l.32, l.78 ; LDB 60 l.50 ; AA 07 l.65 ;
  *  #1595 c.6221792068 Q3, c.6228496170 Q1. */
 export function compteDuCoup(
-  res: AttackResult, arme: Weapon, attaquant: Combatant, cible: Combatant, n: number, cat: Catalogue = catalogueDuProcessus(), usee = false,
+  res: AttackResult, arme: Weapon, attaquant: Combatant | undefined, cible: Combatant, n: number, cat: Catalogue = catalogueDuProcessus(), usee = false,
 ): CompteDuCoup {
   const coup = { coupCritique: causeDuCoupCritique(res), prise: toucheAvecPrise(res), current: cible.wounds.current };
   const relancee = localisationRelanceeDe(res);
@@ -2273,7 +2295,7 @@ function applyHit(
   // Coup Critique (LDB 13 l.183 ; LDB 62 l.248). Le compte des Blessures critiques, dépassement compris,
   // vit dans `critiquesDuCoup` (#1595 c.6220635824).
   const empale = atkBd.success && testDArmeOuDeCorpsACorps(atkBd) && qualityCritTriggered(weapon, atkBd.roll, cat);
-  const isCritical = (critical || empale) && !withholding; // LDB 18 l.30 ; AA 07 l.59
+  const isCritical = (critical || empale) && !withholding && !weapon.sansCritique; // LDB 18 l.30 ; AA 07 l.59 ; DPG 21 l.203
   // Éthéré (LDB 85 l.134) : « ne peut être blessée que par les Attaques magiques » — une attaque
   // non magique (créature non Magique/Démoniaque, arme non magique) passe au travers : 0 Blessure.
   const dmgSize = dmgProxy?.size ?? attacker.size; // Taille servant aux règles de DÉGÂTS (Atouts conférés + ×N)

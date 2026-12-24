@@ -85,7 +85,7 @@ export const TABLES = {
       const etat = String(step.meta?.etat);
       const noye = porteurParId(get(), garanti(step.meta?.choiceTargetId, step.id, 'noyé'));
       if (!estJete(result) || !noye) return;
-      const applique = issueDeLaRecuperation(get, noye, { ...step, result });
+      const applique = issueDeLaRecuperation(get, set, noye, { ...step, result });
       if (hasCondition(noye, etat, get().catalogue)) finirLeRound(noye, etat, applique, get().catalogue);
       const suite = roundSuivant(get, noye, etat, applique, `${step.id}-suivant`);
       set(touchActors(get()));

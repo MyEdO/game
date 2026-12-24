@@ -444,7 +444,7 @@ describe('#30 Écran Port — commerce maritime (MDG 15 l.309-399)', () => {
     cale(301);
     const vue = escaleEnVue(get())!;
     expect(vue.equipage.sansSurcharge).toBe(7);
-    expect(vue.cale).toEqual(cargoOverload(301, 300, get().catalogue));
+    expect(vue.cale).toEqual(cargoOverload(301, 300, 'mer', get().catalogue));
     expect(vue.cale.palierId).not.toBeNull();
     expect(enSurcharge()).toMatchObject({ texte: t('port.overloaded', { pct: vue.cale.ratioPct, label: vue.cale.label, m: vue.cale.mMod, dr: vue.cale.drDeManoeuvre }) });
   });

@@ -8,6 +8,8 @@ import {
   type OptionsDuGroupe,
   skillBaseValue,
   possesses,
+  actorHasSkill,
+  hasSkillAdvance,
 } from './skills';
 import { candidatsDuGroupe } from './testDeGroupe';
 import { Combatant, SkillInstance } from './types';
@@ -203,6 +205,26 @@ describe('Spécialisation de Voile du navire (LDB 09 l.30, l.571 ; MDG 13 l.18)'
     expect(possesses(caravelle, { id: 'voile', spec: 'chaland' }, cat)).toBe(true);
     expect(possesses(sansVoile, { id: 'voile', spec: 'chaland' }, cat)).toBe(false);
     expect(possesses(sansAugmentation, { id: 'voile', spec: 'chaland' }, cat)).toBe(false);
+  });
+
+  it('une Spécialisation isolée n’ouvre pas ses sœurs, qui ne l’ouvrent pas (DPG 21 l.31-33)', () => {
+    const AERONEF = { id: 'voile', spec: 'aeronef' };
+    const CHALAND = { id: 'voile', spec: 'chaland' };
+    const aeronaute = marin([{ ...AERONEF, advances: 20 }]);
+    const tenues = (c: Combatant) => [AERONEF, CHALAND, { id: 'voile' }].map((ref) => possesses(c, ref, cat));
+    expect(tenues(aeronaute)).toEqual([true, false, false]);
+    expect(tenues(caravelle)).toEqual([false, true, true]);
+    expect(tenues(marin([{ ...AERONEF, advances: 20 }, { id: 'voile', spec: 'caravelle', advances: 5 }]))).toEqual([true, true, true]);
+    const deBase = { ...marin([]), activeEffects: [{ label: 'effet', bonus: 0, duration: { scale: 'permanent' }, passive: [{ op: 'competenceDeBase', skill: { id: 'voile' } }] }] } as unknown as Combatant;
+    expect(tenues(deBase)).toEqual([false, true, true]);
+  });
+
+  it('une référence sans Spécialisation ne lit ni les Augmentations ni la présence d’une isolée (DPG 21 l.31-33)', () => {
+    const aeronaute = marin([{ id: 'voile', spec: 'aeronef', advances: 20 }]);
+    const VOILE = { id: 'voile' };
+    expect([skillBaseValue(aeronaute, { skill: VOILE }, cat), testValue(aeronaute, { skill: VOILE }, undefined, cat)]).toEqual([40, 40]);
+    expect([actorHasSkill(aeronaute, VOILE, cat), hasSkillAdvance(aeronaute, VOILE, cat)]).toEqual([false, false]);
+    expect([actorHasSkill(caravelle, VOILE, cat), hasSkillAdvance(caravelle, VOILE, cat)]).toEqual([true, true]);
   });
 
   it('le barreur se choisit sur la Spécialisation du navire, sans Soutien de la sœur (LDB 12 l.195)', () => {

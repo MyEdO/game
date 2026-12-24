@@ -23,6 +23,7 @@ import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { accueilDuMonde, compteurDeSequence, ouvrirAuSlotLibre, pushStep, type TableStepDef } from './cascade';
+import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import type { ContractionEntry } from './combatFlow';
 import { touchActors } from './combatOrParty';
 import { ligneDeContraction } from './contraction';
@@ -182,7 +183,7 @@ export const TABLES = {
       const incubation = incubationPendantLeVoyage(get);
       let applique: Applique = [];
       const insert = testsDus(get, set, step, hero, ctx.steps.length, (defer) => {
-        applique = poserLeTempsDeLaFiche(hero, maladieId, sur, total, tempsALEntretien(defer, cat), defer, incubation && ((id) => incubation(hero.id, id)), cat);
+        applique = poserLeTempsDeLaFiche(hero, maladieId, sur, total, tempsALEntretien(defer, cat), defer, incubation && ((id) => incubation(hero.id, id)), cat, crochetsDeBlessure(get, set).onPerteHorsCoup);
       });
       set(touchActors(get()));
       return { applique, insert };

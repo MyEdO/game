@@ -70,7 +70,7 @@ function jouerUnJourDUsure(current: number) {
   return { get, set };
 }
 
-describe('Usure du voyage (MDG 15 l.200)', () => {
+describe('Usure du voyage (MDG 15 l.159)', () => {
   it('ne compte que les Blessures effectivement perdues, même si le dé dépasse la coque restante', () => {
     const { get } = jouerUnJourDUsure(1);
     expect(get().vessel).toMatchObject({ usure: 1, wounds: { current: 0, max: 50 } });

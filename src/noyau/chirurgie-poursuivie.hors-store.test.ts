@@ -19,7 +19,7 @@ import { texteRedige } from '../hote/journal.testkit';
 import { faitsDe } from '../engine/faits';
 import { nomDe } from '../engine/nom';
 import { testScene } from '../scenes/test-fixture';
-import { finalizeBattle } from './combatFlow';
+import { constaterLesMisesHorsDeCombat, finalizeBattle } from './combatFlow';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
 import { applyEffects } from './combatEffects';
 import { collectionDuCatalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -59,6 +59,12 @@ beforeEach(() => {
 afterEach(() => seedBattleRng(1));
 
 const s = () => banc.getState();
+/** La mort en suspens s'offre à la fin du verbe (`partie.ts`), et le joueur survit. LDB 17 l.29-31 */
+const survivreAuDestin = () => {
+  constaterLesMisesHorsDeCombat(banc.getState, banc.setState);
+  expect(s().pendingFateSave).toMatchObject({ source: 'immediate' });
+  s().fenetreChoisir('destin', 'issue', 'survivre');
+};
 const lePatient = () => s().party.find((c) => c.id === 'p')!;
 const leChirurgien = () => s().party.find((c) => c.id === 'doc')!;
 
@@ -270,6 +276,8 @@ describe('#5173 — Destin et mort lente hors combat (LDB 17 l.31 ; LDB 18 l.34)
     const p = heros({ id: 'p', label: 'Mourant', fate: 1, wounds: blessuresDeBase(12, 0), criticalWounds: 4, conditions: [{ id: 'inconscient', value: 1 }] });
     banc.setState({ mode: 'exploration', battle: null, party: [p], pendingCascade: null, journal: [] });
     s().laisserPasserLeTemps(TIME_COST.combatRound);
+    expect([lePatient().dead ?? false, lePatient().fate]).toEqual([false, 1]);
+    survivreAuDestin();
     expect(lePatient().dead).toBeFalsy();
     expect(lePatient().fate).toBe(0);
     expect(lePatient().wounds.current).toBe(1);
@@ -291,6 +299,8 @@ describe('#5693 — « Meurs un autre jour » sort du danger : LDB 17 l.31 ; LDB
     banc.setState({ mode: 'exploration', battle: null, party: [H], pendingCascade: null, journal: [] });
     seedBattleRng(15);
     jouerLEntretienDesRoundsEcoules(banc.getState, banc.setState, 60, s().gameTime + 60);
+    survivreAuDestin();
+    jouerLEntretienDesRoundsEcoules(banc.getState, banc.setState, 60, s().gameTime + 60);
     const apres = s().party.find((c) => c.id === H.id)!;
     expect(etatDe(apres)).toMatchObject({ dead: false, fate: 4, hemo: false, extenue: true });
     expect(apres.wounds.current).toBeGreaterThanOrEqual(1);
@@ -310,6 +320,8 @@ describe('#5693 — « Meurs un autre jour » sort du danger : LDB 17 l.31 ; LDB
     projeterLesEtats(H, [{ id: COND.hemorragique, value: 1, unlockBy: 'surgery' }, { id: COND.inconscient, value: 1 }]);
     banc.setState({ mode: 'exploration', battle: null, party: [H], pendingCascade: null, journal: [] });
     seedBattleRng(15);
+    jouerLEntretienDesRoundsEcoules(banc.getState, banc.setState, 60, s().gameTime + 60);
+    survivreAuDestin();
     jouerLEntretienDesRoundsEcoules(banc.getState, banc.setState, 60, s().gameTime + 60);
     const apres = s().party.find((c) => c.id === H.id)!;
     expect(etatDe(apres)).toMatchObject({ dead: false, fate: 4, hemo: false, extenue: true });
@@ -361,6 +373,7 @@ describe('#5693 — « Meurs un autre jour » sort du danger : LDB 17 l.31 ; LDB
       const E = s().battle!.combatants.find((c) => c.kind === 'ennemi')!;
       W.fate = 3;
       applyEffects(banc.getState, banc.setState, [{ type: 'castSpell', casterId: E.id, sort: { id: sort.id }, targetId: W.id, mode: 'forcerLaReussite' }]);
+      survivreAuDestin();
       const apres = s().battle!.combatants.find((c) => c.id === W.id)!;
       expect(apres.dead).toBeFalsy();
       expect(apres).toMatchObject({ fate: 2, outOfRencontre: true, exitReason: 'destin' });

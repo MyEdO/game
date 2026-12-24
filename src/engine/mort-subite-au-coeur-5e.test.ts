@@ -54,12 +54,12 @@ describe.each([
     expect([h.wounds.current, hasCondition(h, 'inconscient', cat)]).toEqual([0, saignement]);
   });
 
-  it('le figurant sort dès zéro sous le CRB ou Aux Armes, le LDB attend le dépassement', () => {
+  it('le figurant sort dès zéro sous le CRB ou Aux Armes, le LDB attend le dépassement ; l’auteur de la perte est retenu dès zéro (#5578)', () => {
     const cat = catalogue(coeur, aa);
     const e = adversaire();
     expect(usesSuddenDeath(e, cat)).toBe(true);
     loseWounds(e, 3, 'h', [], null, cat);
-    expect([isOutOfAction(e, cat), e.misHorsDeCombatPar]).toEqual([figurantHorsCombat, figurantHorsCombat ? 'h' : undefined]);
+    expect([isOutOfAction(e, cat), e.misHorsDeCombatPar]).toEqual([figurantHorsCombat, 'h']);
     expect(hasCondition(e, 'inconscient', cat)).toBe(coeur === '5e' && !aa);
   });
 });

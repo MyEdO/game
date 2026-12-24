@@ -43,6 +43,7 @@ import {
   VOIE_D_EAU,
   rechargerLesAvariesDuNavire,
 } from './seaVoyageFlow';
+import { estUnAeronef } from '../engine/airNavigation';
 import { avancerLeTrajet, baseHoursPerDay, finishRecap, segmentDuVoyage, stepRecapLines } from './travelFlow';
 import type { TravelPlan, TravelRecapDay } from './travelFlow';
 import type { TravelMode } from '../engine/travel';
@@ -50,7 +51,8 @@ import { vehicleCombatant, type CombatantEnVoie } from '../engine/vehicle';
 import { propulsionsDuNavire } from '../engine/shipBuild';
 import { premiereVoie, procedureDeLaVoie } from '../engine/coque';
 import { hullNavalTraits, navalMoveMod } from '../engine/navalTraits';
-import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
+import type { RefDesignee } from '../data/schemas/grammaire/ref';
+import { competenceCouverte } from '../data/schemas/catalogue/ids';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import type { StakeRef } from '../data';
@@ -220,7 +222,7 @@ export function hasBatelier(party: Combatant[], competence: RefDesignee, cat: Ca
 
 /** `c` a-t-il augmenté `competence` (LDB 09 l.30, l.571) ? PUR. */
 export function aAugmente(c: Combatant, competence: RefDesignee, cat: Catalogue): boolean {
-  return possesses(c, competence, cat) && (c.skills ?? []).some((s) => refCouvre({ id: competence.id }, s) && s.advances > 0);
+  return possesses(c, competence, cat) && (c.skills ?? []).some((s) => (competenceCouverte(competence, s, cat) || competenceCouverte({ id: competence.id }, s, cat)) && s.advances > 0);
 }
 
 /** Coque de la descente jouable avec le pilote de sa Compétence (MSRC 07 l.11-17, l.74, l.90). */
@@ -232,7 +234,7 @@ export function coqueDeDescente(
   const fiche = entreeDe('vehicles', mode, cat);
   if (!fiche?.ship || !fiche.hull) return null;
   const { vessel } = s;
-  const coque = riverHull(vessel && navireAmarreAilleurs(s) && estBateauFluvial(vessel, cat) ? null : vessel, fiche, route.voie?.id, cat);
+  const coque = riverHull((vessel && navireAmarreAilleurs(s) && estBateauFluvial(vessel, cat)) || estUnAeronef(vessel?.vehicleId, cat) ? null : vessel, fiche, route.voie?.id, cat);
   return coque && hasBatelier(s.party, riverNavSkill(coque, cat), cat) ? coque : null;
 }
 
@@ -267,26 +269,34 @@ export function buildRiverPlan(get: Get, routeId: string, fromPlaceId: IdDeLieu,
 export function runRiverDays(get: Get, set: Set): void {
   const plan = get().travelPlan;
   if (!plan?.river || plan.interrupted || get().pendingRest || get().pendingCascade) return;
-  const worldMap = get().worldMap as WorldMap;
-  const route = worldMap?.routes.find((r) => r.id === plan.routeId);
-  const to = worldMap ? placeById(worldMap, plan.toPlaceId) : undefined;
-  if (!route || !to) { set({ travelPlan: null }); return; }
-  if (plan.km - plan.kmDone < 1e-9) { arriveRiver(get, set, to, []); return; }
+  const trajet = trajetDuPlan(get);
+  if (!trajet) { set({ travelPlan: null }); return; }
+  const { route, to } = trajet;
+  if (plan.km - plan.kmDone < 1e-9) { accosterLeTrajet(get, set, to, [], 'fleuve'); return; }
   resolveRiverDay(get, set, route);
 }
 
-/** L'accostage à `to` : le récit du segment (`finishRecap`) porte ses journées `jours`, comme une arrivée à terre. */
-function arriveRiver(get: Get, set: Set, to: MapPlace, jours: TravelRecapDay[]): void {
+/** La route du trajet en cours et le lieu où elle mène ; `undefined` quand la carte ne les porte plus. */
+export function trajetDuPlan(get: Get): { route: MapRoute; to: MapPlace } | undefined {
+  const { worldMap, travelPlan } = get();
+  const route = worldMap?.routes.find((r) => r.id === travelPlan?.routeId);
+  const to = worldMap && travelPlan ? placeById(worldMap, travelPlan.toPlaceId) : undefined;
+  return route && to && { route, to };
+}
+
+/** L'accostage à `to` sur la voie de procédure `eaux`, le navire de campagne de cette voie à quai : le récit du segment
+ *  (`finishRecap`) porte ses journées `jours`, comme une arrivée à terre. */
+export function accosterLeTrajet(get: Get, set: Set, to: MapPlace, jours: TravelRecapDay[], eaux: 'fleuve' | 'air'): void {
   const { travelPlan, vessel, catalogue } = get();
-  const plan = garanti(travelPlan, to.id, 'descente qui accoste');
-  const accoste = vessel && estBateauFluvial(vessel, catalogue) && estLeNavireDeCampagne(plan.vehicle, vessel);
+  const plan = garanti(travelPlan, to.id, 'trajet qui accoste');
+  const accoste = vessel && procedureDeLaVoie(premiereVoie(vessel.vehicleId, catalogue), catalogue) === eaux && estLeNavireDeCampagne(plan.vehicle, vessel);
   const nettoyes = accoste && to.amarrage ? vessel.etatsJusquAuNettoyage ?? [] : [];
   const nettoyage = nettoyes.flatMap((etat) => retirerLEtat(plan.vehicle!, etat, 'tous', catalogue, { libelle: t('fleuve.nettoyageDeLaCoque') }));
   set({
     travelPlan: null, ...avecLaRouteFinie(get(), get().compagnieDuGroupe, plan.routeId, get().gameTime),
     ...(accoste ? { vessel: { ...vessel, escale: to.id, ...(nettoyes.length ? { etatsJusquAuNettoyage: undefined } : {}) } } : {}),
   });
-  log(get, set, [entreeDeJalon({ flux: 'voyage', moment: 'arrivee', lieu: designeLeLieu(get().worldMap, to.id), eaux: 'fleuve' }), ...nettoyage]);
+  log(get, set, [entreeDeJalon({ flux: 'voyage', moment: 'arrivee', lieu: designeLeLieu(get().worldMap, to.id), eaux }), ...nettoyage]);
   finishRecap(get, set, segmentDuVoyage(plan, jours), 'arrived');
   arriverAuLieu(get, set, to);
 }
@@ -406,7 +416,7 @@ function etapeDeBarre(
   const { test, groupe } = barreDuJour(get);
   const { catalogue, travelPlan } = get();
   const desEtats = navigationSousSesEtats(garanti(travelPlan?.vehicle, spec.id, 'bateau de la descente'), catalogue).surLeDR;
-  return monoStep({ ...etape, groupe, test, ligne: { surLaCible, surLeDR: (barreur) => [...drDuSavoirFluvial(barreur, catalogue), ...desEtats, ...surLeDR] } }, catalogue);
+  return monoStep({ ...etape, groupe, test, ligne: { surLaCible, surLeDR: (barreur) => [...drDuSavoirFluvial(barreur, catalogue), ...desEtats, ...surLeDR], whenHolds: conditionsTenues(get()) } }, catalogue);
 }
 
 /** Compétence de Navigation de la coque `hull`, celle de sa propulsion en vigueur (MSRC 7 l.11-13 ; MDG 12 l.131). PUR. */
@@ -535,7 +545,7 @@ const perdreLeControle = (get: Get, set: Set): Applique =>
   etatDuBateau(get, set, (coque, cat) => poserLEtat(coque, HORS_DE_CONTROLE, 1, cat, { source: { libelle: t('step.fleuveGreement') } }));
 
 /** Les lignes de la cascade close `done` (`stepRecapLines`) ; aucune sans elle. */
-const lignesDuJour = (done: PendingCascade | undefined) => done?.participants.flatMap(stepRecapLines) ?? [];
+export const lignesDuJour = (done: PendingCascade | undefined) => done?.participants.flatMap(stepRecapLines) ?? [];
 
 /**
  * Clôture de la CASCADE du jour (finalisation `purpose:'travelDay'`, appelée par le store) : recalcule
@@ -550,10 +560,9 @@ export function continueRiverDayAfterCascade(get: Get, set: Set, done?: PendingC
   if (!plan?.river) return;
   const river = plan.river;
   const ctx = river.day;
-  const worldMap = get().worldMap as WorldMap;
-  const route = worldMap?.routes.find((r) => r.id === plan.routeId);
-  const to = worldMap ? placeById(worldMap, plan.toPlaceId) : undefined;
-  if (!route || !to) { set({ travelPlan: null }); return; }
+  const trajet = trajetDuPlan(get);
+  if (!trajet) { set({ travelPlan: null }); return; }
+  const { route } = trajet;
 
   const sunk = aCoule(get());
   const echoue = hasCondition(plan.vehicle!, ECHOUE, catalogue);
@@ -584,10 +593,9 @@ export function continueRiverDayAfterExposure(get: Get, set: Set, done?: Pending
   const river = plan?.river;
   const fin = river?.pendingFinish;
   if (!plan || !river || !fin) return;
-  const worldMap = get().worldMap as WorldMap;
-  const route = worldMap?.routes.find((r) => r.id === plan.routeId);
-  const to = worldMap ? placeById(worldMap, plan.toPlaceId) : undefined;
-  if (!route || !to) { set({ travelPlan: null }); return; }
+  const trajet = trajetDuPlan(get);
+  if (!trajet) { set({ travelPlan: null }); return; }
+  const { route, to } = trajet;
   const jour: TravelRecapDay = { ...fin.jour, lines: [...fin.jour.lines, ...lignesDuJour(done)] };
   if (fin.etape === 'exposition') {
     finishRiverDay(get, set, jour);
@@ -596,7 +604,7 @@ export function continueRiverDayAfterExposure(get: Get, set: Set, done?: Pending
 
   set({ travelPlan: { ...plan, river: { ...river, pendingFinish: undefined } } });
   if (aCoule(get())) return cloreLeNaufrage(get, set);
-  if (plan.km - plan.kmDone < 1e-9) { arriveRiver(get, set, to, [jour]); return; }
+  if (plan.km - plan.kmDone < 1e-9) { accosterLeTrajet(get, set, to, [jour], 'fleuve'); return; }
 
   // MDG 03 l.71
   const places = { ...placesOfKind(route.inns ? 'auberge' : 'camp'), ...(get().vessel ? { bord: true } : {}) };
@@ -847,8 +855,7 @@ function finishRiverDay(get: Get, set: Set, jour: TravelRecapDay): void {
 
   // Naufrage : voyage perdu.
   if (aCoule(get())) {
-    const steps = avancerLeTrajet(get, set, MINUTES_PER_DAY, 'naufrage');
-    if (!steps.length) return cloreLeNaufrage(get, set);
+    const steps = avancerLeTrajet(get, MINUTES_PER_DAY, 'naufrage');
     set({ travelPlan: { ...get().travelPlan!, river: { ...river, pendingFinish: { etape: 'contagion', jour } } } });
     jouerLaJournee(get, set, steps, { title: t('fleuve.titreDeLaJournee'), purpose: 'riverExposure' }, traverseeCommandee(get()));
     return;
@@ -859,7 +866,7 @@ function finishRiverDay(get: Get, set: Set, jour: TravelRecapDay): void {
   // Arrivée après une journée complète, sinon halte au crépuscule. La nuit de halte garde
   // son repas avant l’entretien. Un minuit déjà franchi en navigation se joue à bord en 5e.
   const minutes = arrived ? MINUTES_PER_DAY : minutesUntilNext(get().gameTime, duskMinute(get().catalogue));
-  const steps = avancerLeTrajet(get, set, minutes, 'fleuve');
+  const steps = avancerLeTrajet(get, minutes, 'fleuve');
   set({
     travelPlan: {
       ...get().travelPlan!, kmDone,

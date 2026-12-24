@@ -5,7 +5,10 @@ import { document } from '../grammaire/document';
 import { passifsDe } from '../grammaire/mecanique';
 import { propulsionApporteeSchema } from '../grammaire/deplacement';
 import { ref, refs } from '../grammaire/ref';
-import { dureeEnJoursSchema, maisonSchema } from '../grammaire/valeurs';
+import {
+  dureeEnJoursSchema,
+  maisonSchema,
+} from '../grammaire/valeurs';
 import { sauvegardeSchema } from '../grammaire/objetMagique';
 import { MOTS_DES_PONTS } from '../grammaire/carte-ascii';
 

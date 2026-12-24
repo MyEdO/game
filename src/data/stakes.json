@@ -1167,7 +1167,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 131,
-      "note": "MDG 15 l.144-145"
+      "note": "MDG 15 l.139"
     }
   },
   {
@@ -1762,7 +1762,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 132,
-      "note": "MDG 15 l.197-198 (albatros, −2d10/−1d10) et l.230-232 (feu bleu, +2d10/+1d10)"
+      "note": "MDG 15 l.157 (albatros, −2d10/−1d10) et l.173 (feu bleu, +2d10/+1d10)"
     }
   },
   {
@@ -1779,7 +1779,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 133,
-      "note": "MDG 15 l.258"
+      "note": "MDG 15 l.257"
     }
   },
   {
@@ -1796,7 +1796,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 133,
-      "note": "MDG 15 l.259"
+      "note": "MDG 15 l.258"
     }
   },
   {
@@ -1898,7 +1898,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 130,
-      "note": "MDG 15 l.89 (règle) ; tableau l.132-189"
+      "note": "MDG 15 l.89 (règle) ; tableau l.132-154"
     }
   },
   {
@@ -1915,7 +1915,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 130,
-      "note": "MDG 15 l.129 (règle) ; tableau l.239-263"
+      "note": "MDG 15 l.129 (règle) ; tableau l.239-262"
     }
   },
   {
@@ -2259,6 +2259,23 @@
     }
   },
   {
+    "id": "pointage-test",
+    "type": "stakes",
+    "label": "Pointage",
+    "cascade": "flux",
+    "template": "Réussi : le tir part sans pénalité. Raté : il part, avec −10 par DR d’échec.",
+    "form": "descripteur",
+    "rule": {
+      "id": "visee-mecanique",
+      "type": "quality"
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 104,
+      "note": "DPG 27 l.133"
+    }
+  },
+  {
     "id": "mer-panne-de-vapeur",
     "type": "stakes",
     "label": "Panne de Vapeur",
@@ -2340,7 +2357,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 116,
-      "note": "MDG 13 l.641-643 ; MDG 15 l.255"
+      "note": "MDG 13 l.641-643 ; MDG 15 l.254"
     }
   },
   {
@@ -2358,6 +2375,159 @@
       "book": "mer-des-griffes",
       "page": 99,
       "note": "Panne de Vapeur, MDG 12 l.324-349"
+    }
+  },
+  {
+    "id": "vol-vent-force",
+    "type": "stakes",
+    "label": "Force du vent",
+    "cascade": "voyage",
+    "template": "Fixe la vitesse de l’appareil et décide s’il peut décoller.",
+    "form": "descripteur",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 37,
+      "note": "EER 014 l.13"
+    },
+    "rule": {
+      "id": "vent-fluvial",
+      "type": "regle"
+    }
+  },
+  {
+    "id": "vol-vent-direction",
+    "type": "stakes",
+    "label": "Direction du vent",
+    "cascade": "voyage",
+    "template": "Arrière, le vent pousse ; contraire, il freine ; de côté, il demande un louvoyage.",
+    "form": "descripteur",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 37,
+      "note": "EER 014 l.13"
+    },
+    "rule": {
+      "id": "vent-fluvial",
+      "type": "regle"
+    }
+  },
+  {
+    "id": "vol-revue-du-vent",
+    "type": "stakes",
+    "label": "Revue du vent",
+    "cascade": "voyage",
+    "template": "Le vent tient, ou change d’un cran.",
+    "form": "descripteur",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 28,
+      "note": "MSRC 07 l.21"
+    },
+    "rule": {
+      "id": "vent-fluvial",
+      "type": "regle"
+    }
+  },
+  {
+    "id": "vol-guet",
+    "type": "stakes",
+    "label": "Guet du ciel",
+    "cascade": "voyage",
+    "template": "Réussi : si la tempête se lève, l’appareil peut se poser avant qu’elle ne le touche.",
+    "form": "descripteur",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 37,
+      "note": "EER 014 l.13"
+    },
+    "rule": {
+      "id": "perception",
+      "type": "skill"
+    }
+  },
+  {
+    "id": "vol-decollage",
+    "type": "stakes",
+    "label": "Décollage",
+    "cascade": "voyage",
+    "template": "Échec ou DR négatif : une heure perdue par DR d’échec ; Échec stupéfiant : la coque est abîmée.",
+    "form": "descripteur",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 80,
+      "note": "DPG 21 l.31"
+    },
+    "rule": {
+      "id": "voile",
+      "type": "skill"
+    }
+  },
+  {
+    "id": "vol-atterrissage",
+    "type": "stakes",
+    "label": "Atterrissage",
+    "cascade": "voyage",
+    "template": "Échec ou DR négatif : une heure perdue par DR d’échec ; Échec stupéfiant : la coque est abîmée.",
+    "form": "descripteur",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 80,
+      "note": "DPG 21 l.31"
+    },
+    "rule": {
+      "id": "voile",
+      "type": "skill"
+    }
+  },
+  {
+    "id": "vol-atterrissage-dans-la-tempete",
+    "type": "stakes",
+    "label": "Atterrissage dans la tempête",
+    "cascade": "voyage",
+    "template": "Échec ou DR négatif : l’appareil reste en vol et doit tenir l’air.",
+    "form": "descripteur",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 37,
+      "note": "EER 014 l.29"
+    },
+    "rule": {
+      "id": "voile",
+      "type": "skill"
+    }
+  },
+  {
+    "id": "vol-louvoyage",
+    "type": "stakes",
+    "label": "Louvoyage en vol",
+    "cascade": "voyage",
+    "template": "Réussi : +{pourcentageDuVent} % de vitesse ; échec ou DR négatif : +0 %.",
+    "form": "descripteur",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 37,
+      "note": "EER 014 l.28"
+    },
+    "rule": {
+      "id": "navigation-louvoyage",
+      "type": "regle"
+    }
+  },
+  {
+    "id": "vol-tenir-l-air",
+    "type": "stakes",
+    "label": "Tenir l’air",
+    "cascade": "voyage",
+    "template": "Échec ou DR négatif : l’appareil perd de l’altitude.",
+    "form": "descripteur",
+    "source": {
+      "book": "empire-en-ruine",
+      "page": 37,
+      "note": "EER 014 l.29"
+    },
+    "rule": {
+      "id": "voile",
+      "type": "skill"
     }
   },
   {

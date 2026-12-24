@@ -94,6 +94,7 @@ const COUVERT_AILLEURS = new Map<string, string>([
   // Porteurs de Groupe (#3045) : le Trait octroie son Groupe, le reste de la discipline reste narratif.
   ['beni', 'Groupe `religion` (capabilities.grantGroups, lu par groupesDe) ; Bénédictions de PNJ sans liste de prières dans la donnée'],
   ['dresse-monture', 'Groupe `animaux-domestiques` (groupesDe) ; capacité `monture` (LDB 85 l.112 ; AA 09 l.23), lue par `accepteUnCavalier` : possession, `canMount`, `ridesEntityId`'],
+  ['pavois-porte', 'capacités `monture`, `montureDeGuerre` et `monturePasPressee`, lues par `accepteUnCavalier`, `montureNonDressee` et `refusSansCourse` ; aura de la règle `prestige-du-pavois`'],
   ['dresse-cavalerie-de-choc', 'Groupe `animaux-domestiques` (groupesDe) ; capacité `chargeDeChoc` (AA 09 l.86-90), lue par `ouvrirLaChargeDeChoc` : renverse les plus petits sur le passage de la Charge'],
   ['dresse-rapporteur', 'Groupe `animaux-domestiques` (groupesDe) ; discipline narrative (rapport)'],
   ['dresse-revenir-a-la-maison', 'Groupe `animaux-domestiques` (groupesDe) ; discipline narrative (retour au bercail)'],
@@ -278,6 +279,8 @@ const DISPATCH = new Set<string>([
   'sans-bras', 'sans-parole',
   // Mâchoires distensibles (LSS 53 l.35) : `effects` onHit (Empêtré à la Force de la créature). Dispatché comme tout `effects`.
   'machoires-distensibles',
+  // Obsession (HEPG 17 l.40-42) : `passive` issueDeSeance, `effects` au choix de l'issue et à l'horloge.
+  'obsession',
 ]);
 
 /** Livres fan dont un Trait propre sans champ de mécanique reste au catalogue par son seul texte : fiche

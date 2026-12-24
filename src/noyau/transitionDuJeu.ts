@@ -93,6 +93,7 @@ function objetsSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaParti
 function passifsProjetesSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaPartie>): Partial<EtatDeJeu> {
   if (ENTREES_DES_PASSIFS.every((k) => s[k] === prev[k])) return {};
   const { battle, possessions } = s;
+  const cat = catalogueDu(s);
   const portes = [passifsDesRolesABord(s), passifsDuVoyage(s), passifsDuSeulPorteur(s)];
   const voulusPour = (c: Combatant, ...places: readonly ReadonlyMap<string, PassiveMod[]>[]): Combatant['passifsProjetes'] => {
     const projetes = [...places, ...portes].flatMap((x) => x.get(c.id) ?? []);
@@ -101,8 +102,8 @@ function passifsProjetesSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<Catalogue
   const memes = (c: Combatant, voulus: Combatant['passifsProjetes']): boolean => JSON.stringify(voulus) === JSON.stringify(c.passifsProjetes);
   let change = false;
   if (battle) {
-    const auras = aurasDuCombat(s.scene, battle.combatants, possessions);
-    const desPassages = passifsDesPassages(s.scene, battle.combatants);
+    const auras = aurasDuCombat(s.scene, battle.combatants, possessions, cat);
+    const desPassages = passifsDesPassages(s.scene, battle.combatants, cat);
     for (const c of battle.combatants) {
       const voulus = voulusPour(c, auras, desPassages);
       if (memes(c, voulus)) continue;
@@ -110,7 +111,6 @@ function passifsProjetesSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<Catalogue
       change = true;
     }
   }
-  const cat = catalogueDu(s);
   const enFile = new Set(apresLeReport(s) ? [] : battle?.combatants.map((c) => c.id));
   const libres = new Set(herosPlaces(s).filter((h) => !enFile.has(h.id)).map((h) => h.id));
   // Hors rencontre, une aura n'unit qu'un maître et ses bêtes liées (`aurasDuCombat`) : un héros se projette sans les autres.
@@ -118,7 +118,7 @@ function passifsProjetesSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<Catalogue
     const siennes = possessions.filter((p) => p.ownerId === c.id);
     const betes = siennes.flatMap((p) =>
       (!enFile.has(p.uid) && !p.destroyed && p.location.kind === 'avec-son-proprietaire' && estLieeAuMaitre(p, cat) ? [tablesPosees().projeterLaBeteHorsRencontre(p, cat)] : []));
-    return aurasDuCombat(null, [c, ...betes].map((x) => ({ ...x, pos: undefined })), siennes);
+    return aurasDuCombat(null, [c, ...betes].map((x) => ({ ...x, pos: undefined })), siennes, cat);
   };
   const duPersonnel = passifsDuPersonnel(s);
   const memeAide = JSON.stringify([...duPersonnel]) === JSON.stringify([...passifsDuPersonnel(prev)]);

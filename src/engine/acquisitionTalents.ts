@@ -1,6 +1,6 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/ref';
+import { memeSpecialisation, type RefDesignee, type RefTypee } from '../data/schemas/grammaire/ref';
 import { bonus, caracDeProfil } from './characteristics';
 import type { Combatant, Destinee, TalentInstance } from './types';
 
@@ -64,18 +64,46 @@ export function talentMaxReached(
 }
 
 /** Ce que l'acquisition d'un Talent lit et écrit sur son porteur. */
-export type PorteurDeTalents = Pick<Combatant, 'characteristics'> & { talents?: TalentInstance[] };
+export type PorteurDeTalents = Pick<Combatant, 'characteristics'> & { talents?: TalentInstance[] } & Partial<Pick<Combatant, 'skills' | 'traits'>>;
+
+/** Ce que porte un combattant et qui peut lui fermer une acquisition. */
+export type TenuParLePorteur = RefTypee<'talent' | 'trait' | 'skill'>;
+
+/** Ce que `r` déclare incompatible (`incompatible`), rien pour une Compétence. */
+const exclusDe = (r: TenuParLePorteur, cat: Catalogue): readonly TenuParLePorteur[] =>
+  (r.type === 'skill' ? undefined : entreeDe(r.type === 'talent' ? 'talents' : 'traits', r.id, cat)?.incompatible) ?? [];
+
+/** Le Talent, le Trait ou la Compétence que tient `porteur` et qui lui ferme l'acquisition de `vise`, que l'un ou l'autre le
+ *  déclare (`incompatible`) ; `null` sans lui. CRB 021 l.394 ; CRB 115 l.174 */
+export function incompatibiliteDe(porteur: Pick<PorteurDeTalents, 'talents' | 'skills' | 'traits'>, vise: RefTypee<'talent' | 'skill'>, cat: Catalogue = catalogueDuProcessus()): TenuParLePorteur | null {
+  const tenus: TenuParLePorteur[] = [
+    ...(porteur.talents ?? []).map((x) => ({ type: 'talent' as const, id: x.talentId })),
+    ...(porteur.traits ?? []).map((x) => ({ type: 'trait' as const, id: x.id })),
+    ...(porteur.skills ?? []).filter((x) => x.advances > 0).map((x) => ({ type: 'skill' as const, id: x.id })),
+  ];
+  const meme = (a: TenuParLePorteur) => (b: TenuParLePorteur): boolean => a.type === b.type && a.id === b.id;
+  return tenus.find((tenu) => exclusDe(tenu, cat).some(meme(vise)) || exclusDe(vise, cat).some(meme(tenu))) ?? null;
+}
+
+/** Ce qui ferme à `porteur` une prise de plus du Talent `ref` : son Maxi (`talentMaxReached`), ou ce qu'il tient
+ *  d'incompatible (`incompatibiliteDe`) ; `null` s'il peut la prendre. Verdict unique de l'offre, du refus et de
+ *  l'acquisition (`acquerirTalent`). LDB 10 l.18 ; CRB 021 l.394 */
+export function refusDeLaPrise(porteur: PorteurDeTalents, ref: RefDesignee, cat: Catalogue = catalogueDuProcessus()): { motif: 'talentMax' } | { motif: 'incompatible'; avec: TenuParLePorteur } | null {
+  if (talentMaxReached(porteur, ref.id, ref.spec, cat)) return { motif: 'talentMax' };
+  const avec = incompatibiliteDe(porteur, { type: 'talent', id: ref.id }, cat);
+  return avec && { motif: 'incompatible', avec };
+}
 
 /** L'instance `x` est-elle le Talent `ref` (id et spécialisation) ? */
 const estLInstanceDe = (ref: RefDesignee) => (x: TalentInstance): boolean => x.talentId === ref.id && memeSpecialisation(x.spec, ref.spec);
 
 /**
- * ACQUISITION d'une instance de Talent — seule couture qui écrit `talents` : le Maxi borne
- * (`LDB 10 l.18`, `talentMaxReached`), puis l'instance existante gagne un `times`, ou une instance neuve est
- * posée. Rend `false`, sans rien écrire, quand le Maxi est atteint.
+ * ACQUISITION d'une instance de Talent — seule couture qui écrit `talents` : le Maxi et les incompatibilités bornent
+ * (`refusDeLaPrise`), puis l'instance existante gagne un `times`, ou une instance neuve est
+ * posée. Rend `false`, sans rien écrire, quand la prise est refusée.
  */
 export function acquerirTalent(porteur: PorteurDeTalents, ref: RefDesignee, cat: Catalogue = catalogueDuProcessus()): boolean {
-  if (talentMaxReached(porteur, ref.id, ref.spec, cat)) return false;
+  if (refusDeLaPrise(porteur, ref, cat)) return false;
   const talents = porteur.talents ?? [];
   const meme = estLInstanceDe(ref);
   porteur.talents = talents.some(meme)

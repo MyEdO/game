@@ -101,7 +101,7 @@ export function nourrirLesObjets(c: Combatant, depuis: number, a: number, sortie
   for (let matin = matinDe(depuis, cat) + 1; matin <= matinDe(a, cat); matin++) for (const { it, qualite, du } of affames) {
     const cout = it.nourriLe === matin - 1 ? du.blessures : du.reprise;
     if (c.wounds.current <= cout) continue;
-    loseWounds(c, cout, null, sortie, 'sans', cat, undefined, { entite: { kind: 'qualite', id: qualite } });
+    loseWounds(c, cout, null, sortie, 'sans', cat, undefined, { entite: { kind: 'qualite', id: qualite } }); // ADE II 04 l.172
     it.nourriLe = matin;
     nourri = true;
   }

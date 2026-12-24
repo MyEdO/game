@@ -39,7 +39,7 @@ import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { defuntsDesJoueurs } from './instructionDeDestinee';
 import { ecrireActeur } from './monde/combatants';
-import { ambitionDuNarratif } from './monde/resolveursDuNarratif';
+import { ambitionsDeLaPartie } from './monde/resolveursDuNarratif';
 import { ambitionAccomplie, ambitionsDuPorteur, duPorteur, recoitEnPropre, sorteDe, sorteOuverte, sousLeCoeurDe } from './partyFlow';
 import type { CascadeStep } from './pendings';
 import { choiceStep } from './rollSeam';
@@ -91,7 +91,7 @@ function proposerLesOptions(get: Get, set: Set, heroId: string): void {
 function payesEnCommun(s: Jeu & CatalogueDeLaPartie, ambition: Ambition, porteur: PorteurDObjectif | undefined): Combatant[] {
   const cat = catalogueDu(s);
   const coeur = coeurDeLaPartie(cat);
-  const sorte = sorteDe(ambition, cat);
+  const sorte = sorteDe(ambition, s, porteur);
   if (!sorte.coeurs[coeur]?.commune || !porteur || !('heros' in porteur)) return [];
   const compagnie = porteurDuFlow(s, porteur.heros)?.compagnie ?? s.compagnieDuGroupe;
   const vivants = effectifDeLaCompagnie(s, compagnie).filter((h) => h.kind === 'heros' && recoitEnPropre(h) && !h.dead);
@@ -106,7 +106,7 @@ function payesEnCommun(s: Jeu & CatalogueDeLaPartie, ambition: Ambition, porteur
  *  part de ses PX (`crediterLesPx`), et un Point de Destin reçu peut s'échanger (`proposerLesOptions`). LDB 75 l.11 ; CRB 101 l.17 ; MyEdO/game#7318 */
 function recompenserLeHeros(get: Get, set: Set, ambition: Ambition, h: Combatant, moment: 'auProgres' | 'auSolde'): void {
   const cat = catalogueDu(get());
-  const ops = sousLeCoeurDe(sorteDe(ambition, cat), h, cat)?.[moment];
+  const ops = sousLeCoeurDe(sorteDe(ambition, get(), { heros: h.id }), h, cat)?.[moment];
   if (!ops) return;
   jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'heros', heroId: h.id, ops, label: t(`ambition.${moment}`, { titre: ambition.titre }) }], undefined, undefined, { heroId: h.id }));
   if (ops.some((o) => o.op === 'gainResource' && o.resource === 'fate' && o.amount > 0)) proposerLesOptions(get, set, h.id);
@@ -121,7 +121,7 @@ export const GENRES_D_ETAPE = ['choixDeRetraite'] as const;
  *  retraite. LDB 05 l.797-800, l.839-842 */
 function proposerLaRetraite(get: Get, set: Set, h: Combatant, ambitions: readonly Ambition[]): void {
   const cat = catalogueDu(get());
-  const gains = ambitions.flatMap((a) => recompensesDeLAmbition(h, sorteDe(a, cat), cat).accomplissement).map(texteDuGain).join(' · ');
+  const gains = ambitions.flatMap((a) => recompensesDeLAmbition(h, sorteDe(a, get(), { heros: h.id }), cat).accomplissement).map(texteDuGain).join(' · ');
   pushStep(set, () => choiceStep({
     id: `retraite-${h.id}-${ambitions.map((a) => a.id).join('-')}`,
     kind: GENRES_D_ETAPE[0],
@@ -149,7 +149,7 @@ function trancherLaRetraite(get: Get, set: Set, step: CascadeStep): void {
     return;
   }
   for (const id of garanti(step.meta?.ambitionIds, step.id, 'Ambitions du choix de retraite'))
-    recompenserLeHeros(get, set, garanti(ambitionDuNarratif(s.campaignNarratif)(id), id, 'Ambition du narratif'), h, 'auSolde');
+    recompenserLeHeros(get, set, garanti(ambitionsDeLaPartie(s.campaignNarratif, catalogueDu(s)).get(id), id, 'Ambition de la partie'), h, 'auSolde');
 }
 
 /** Les achats du Talent `id` par `h`, un par spécialisation. */
@@ -169,12 +169,11 @@ export function transmettreDesDefunts(get: Get, set: Set): void {
     const cc = contexteDuPorteur(deSonVivant, { heros: h.id });
     const siennes = collectionDuCatalogue('sortesDAmbition', cat).filter((x) => x.portee === 'heros' && x.coeurs[coeur]?.retenueAuDeces !== undefined && sorteOuverte(x, coeur, cc, cat));
     if (!siennes.length) continue;
-    const regles = (ambition: Ambition) => sorteDe(ambition, cat).coeurs[coeur];
-    const enCours = [{ heros: h.id }, undefined].flatMap((p) => ambitionsDuPorteur(s, p)).filter(({ enPile }) => enPile.length > 0).map(({ ambition }) => ambition);
+    const enCours = [{ heros: h.id }, undefined].flatMap((p) => ambitionsDuPorteur(s, p)).filter(({ enPile }) => enPile.length > 0);
     const desTalents = siennes.flatMap(({ coeurs }) => (coeurs[coeur]?.talents ?? []).map(({ talent }) => (coeurs[coeur]?.retenueAuDeces ?? 0) * achatsDuTalent(h, talent.id).reduce((n, x) => n + x.times, 0)));
-    const retenu = [...enCours.map((a) => regles(a)?.retenueAuDeces ?? 0), ...desTalents].reduce((n, x) => n + x, 0);
+    const retenu = [...enCours.map(({ sorte }) => sorte.coeurs[coeur]?.retenueAuDeces ?? 0), ...desTalents].reduce((n, x) => n + x, 0);
     transmettre(get, set, { id: h.id, nom: nomDe(h) }, 'mort', Math.max(0, partDuSuccesseur(h) - retenu));
-    const reprises = ambitionsDuPorteur(s, { heros: h.id }).filter(({ ambition, enPile }) => enPile.length > 0 && regles(ambition)?.repriseParUnParent).map(({ ambition }) => ambition.id);
+    const reprises = ambitionsDuPorteur(s, { heros: h.id }).filter(({ sorte, enPile }) => enPile.length > 0 && sorte.coeurs[coeur]?.repriseParUnParent).map(({ ambition }) => ambition.id);
     if (reprises.length) set((etat) => ({ succession: ouvrirLeDroit(etat.succession, h.id, { don: 'ambitions', nom: nomDe(h), ambitions: reprises }) }));
   }
 }
@@ -191,7 +190,7 @@ export function proposerLesReprises(get: Get, set: Set): void {
     if (!heros) continue;
     set({ succession: { ...s.succession, droits: s.succession.droits.map((d) => (d === droit ? { ...droit, offerte: true as const } : d)) } });
     const cc = contexteDuPorteur(s, { heros: heros.id });
-    const ambitions = droit.ambitions.map((id) => garanti(ambitionDuNarratif(s.campaignNarratif)(id), id, 'Ambition du narratif')).filter((a) => sorteOuverte(sorteDe(a, cat), coeur, cc, cat) && !!cc && !a.etapes.every((e) => evalCondition(e.quand, cc, cat)));
+    const ambitions = droit.ambitions.map((id) => garanti(ambitionsDeLaPartie(s.campaignNarratif, cat).get(id), id, 'Ambition de la partie')).filter((a) => sorteOuverte(sorteDe(a, s, { heros: heros.id }), coeur, cc, cat) && !!cc && !a.etapes.every((e) => e.quand && evalCondition(e.quand, cc, cat)));
     if (!ambitions.length) continue;
     const heritage = flowFromEffects(ambitions.map((a) => ({ type: 'poserAmbition' as const, ambitionId: a.id })));
     jouerFlowEntier(runFlow(get, set, {
@@ -227,9 +226,9 @@ export const TABLES = {
   appliers: { choixDeRetraite: trancherLaRetraite } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
 } satisfies FragmentDeTables;
 
-/** Consigne hors interlude l'Ambition `ambition`, accomplie ou perdue (`Jeu.ambitionsSoldees`). LSS 48 l.39 */
-export function consignerLeSolde(get: Get, set: Set, ambition: Ambition, perdue?: true): void {
-  if (!get().interlude) set((s) => ({ ambitionsSoldees: [...s.ambitionsSoldees, { ambition: ambition.id, ...(perdue ? { perdue } : {}) }] }));
+/** Consigne hors interlude l'Ambition `ambition` de `porteur`, à sa sorte (`sorteDe`), accomplie ou perdue (`Jeu.ambitionsSoldees`). LSS 48 l.39 */
+export function consignerLeSolde(get: Get, set: Set, ambition: Ambition, porteur: PorteurDObjectif | undefined, perdue?: true): void {
+  if (!get().interlude) set((s) => ({ ambitionsSoldees: [...s.ambitionsSoldees, { ambition: ambition.id, sorte: sorteDe(ambition, s, porteur).id, ...(perdue ? { perdue } : {}) }] }));
 }
 
 /** Consigne chaque objectif atteint de `soldes` qui est l'étape d'une Ambition que son porteur n'a pas franchie
@@ -241,14 +240,14 @@ export function franchirLesEtapes(get: Get, set: Set, soldes: readonly Pick<Obje
   const auChoix = new Map<string, Ambition[]>();
   for (const { id, porteur } of soldes) {
     const s = get();
-    const ambition = s.campaignNarratif?.ambitions.find((a) => a.etapes.some((e) => e.id === id));
+    const cat = catalogueDu(s);
+    const ambition = [...ambitionsDeLaPartie(s.campaignNarratif, cat).values()].find((a) => a.etapes.some((e) => e.id === id));
     if (!ambition || s.etapesFranchies.some((f) => memeCleDObjectif(f, { id, porteur }))) continue;
     set({ etapesFranchies: [...s.etapesFranchies, { id, ...(porteur ? { porteur } : {}) }] });
     if (!ambitionAccomplie(get(), ambition, porteur)) continue;
-    consignerLeSolde(get, set, ambition);
-    const cat = catalogueDu(s);
+    consignerLeSolde(get, set, ambition, porteur);
     for (const h of [...herosPayes(s, porteur), ...payesEnCommun(get(), ambition, porteur)]) {
-      if (sousLeCoeurDe(sorteDe(ambition, cat), h, cat)?.retraite && peutTransmettre(s, h)) auChoix.set(h.id, [...(auChoix.get(h.id) ?? []), ambition]);
+      if (sousLeCoeurDe(sorteDe(ambition, s, { heros: h.id }), h, cat)?.retraite && peutTransmettre(s, h)) auChoix.set(h.id, [...(auChoix.get(h.id) ?? []), ambition]);
       else recompenserLeHeros(get, set, ambition, h, 'auSolde');
     }
   }

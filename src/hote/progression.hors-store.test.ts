@@ -24,12 +24,13 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { malusDAgiliteDEncombrement } from '../engine/characteristics';
 import { chargeSurLeMouvement, effectiveMovement, mouvementSansCharge } from '../engine/encumbrance';
 import type { Combatant, ItemInstance } from '../engine/types';
+import { avecSequelles, permanentAmputations } from '../engine/trauma';
 import { avecSigne } from '../lib/avecSigne';
 import { t } from '../i18n';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { composerLeJeu } from './catalogue';
 import { zonesDeLEtat } from './ecran.testkit';
-import type { Bouton, Choix, Element, Entite, FicheOuverte, Puce } from './elements';
+import { avecCout, type Bouton, type Choix, type Element, type Entite, type FicheOuverte, type Puce } from './elements';
 import { jouerLeJeu, type PartieDeLHote } from './jouerLeJeu';
 import { tenueDesJetons } from './partie';
 import type { RaisonDuRefus } from '../engine/journal';
@@ -240,6 +241,19 @@ describe('le volet de la carrière : le niveau suivant et le changement de carri
       expect(devenir(2), 'il tient déjà ce niveau').toBeUndefined();
       expect(devenir(4)?.refus).toBe(humanizeRefus(changementVers(o.partie.etat(), o.partie.etat().party[0], buildAdvancementView(o.partie.etat(), o.partie.etat().party[0]), 'sorcier', 4).refus));
       expect(devenir(4)?.refus?.includes(t('refus.jumpNeedsGm')) ?? false).toBe(!saut);
+    } finally { o.partie.fermer(); }
+  });
+
+  it('la main principale perdue s’y rachète par rang de 100 PX, au malus que la fiche dit, jusqu’à le lever (LDB 18 l.263)', () => {
+    const o = partie({ ...sorcier(), xp: 500, traumas: avecSequelles([], permanentAmputations(['main-bras-ampute'], 'brasD')) });
+    try {
+      const bouton = () => boutonDe(volet(o.partie.etat(), 'carriere').elements, 'main-secondaire');
+      for (const [i, malus] of [-20, -15, -10, -5].entries()) {
+        expect(bouton()).toMatchObject({ libelle: avecCout(t('ecran.progression.mainSecondaire', { rang: i + 1, malus: avecSigne(malus) }), { px: 100 }), refus: null });
+        jouerLeJeu(o, bouton()!.jeu!, fiche('carriere'));
+      }
+      expect(bouton()).toBeUndefined();
+      expect(o.partie.etat().party[0].xp).toBe(100);
     } finally { o.partie.fermer(); }
   });
 

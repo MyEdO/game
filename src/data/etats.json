@@ -133,7 +133,6 @@
         "severity": 30,
         "aiThreat": 2,
         "perStack": true,
-        "stacksReducedBy": null,
         "restrictsAction": null,
         "nonCumulable": null,
         "recover": null,
@@ -239,7 +238,6 @@
         "severity": 75,
         "aiThreat": 3,
         "perStack": null,
-        "stacksReducedBy": null,
         "restrictsAction": null,
         "nonCumulable": true,
         "recover": null,
@@ -310,7 +308,6 @@
         "severity": 75,
         "aiThreat": 3,
         "perStack": null,
-        "stacksReducedBy": null,
         "restrictsAction": null,
         "nonCumulable": true,
         "recover": null,
@@ -483,7 +480,6 @@
         "severity": 65,
         "aiThreat": 4,
         "perStack": true,
-        "stacksReducedBy": null,
         "restrictsAction": null,
         "nonCumulable": null,
         "recover": null,
@@ -797,7 +793,6 @@
         "severity": 70,
         "aiThreat": null,
         "perStack": true,
-        "stacksReducedBy": null,
         "restrictsAction": true,
         "nonCumulable": null,
         "recover": null,
@@ -907,7 +902,6 @@
         "severity": 60,
         "aiThreat": 5,
         "perStack": true,
-        "stacksReducedBy": null,
         "restrictsAction": null,
         "nonCumulable": null,
         "recover": {
@@ -959,6 +953,7 @@
       "book": "livre-de-base",
       "page": 168
     },
+    "maison": "Inconscient et empoisonné : le Bonus d’Endurance en Rounds se compte depuis que les deux États sont réunis, et le Test de Résistance revient à chaque échéance tant qu’ils durent (LDB 16 l.74 ; même lecture que CRB 042 l.103).",
     "persistsAfterCombat": true,
     "aLaSortie": [
       {
@@ -1058,7 +1053,8 @@
             "difficulty": "intermediaire",
             "label": "Résistance à l’Empoisonné",
             "contexte": "poison",
-            "argDifficulty": true
+            "argDifficulty": true,
+            "menace": "poison"
           },
           "reussite": {
             "kind": "effet",
@@ -1087,80 +1083,55 @@
         }
       },
       {
-        "trigger": "onGainCondition",
+        "trigger": "onRoundEnd",
         "on": "soi",
-        "condition": "inconscient",
+        "tousLes": {
+          "bonusOf": "endurance"
+        },
         "flow": {
-          "kind": "si",
-          "condition": {
-            "kind": "not",
-            "of": {
-              "kind": "effetDurable",
-              "id": "venin-qui-endort"
-            }
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "intermediaire",
+            "label": "Empoisonné et Inconscient",
+            "argDifficulty": true,
+            "gate": {
+              "kind": "all",
+              "of": [
+                {
+                  "kind": "compare",
+                  "subject": {
+                    "who": "target",
+                    "condition": "inconscient"
+                  },
+                  "op": ">",
+                  "value": 0
+                },
+                {
+                  "kind": "not",
+                  "of": {
+                    "kind": "effetDurable",
+                    "id": "venin-qui-endort"
+                  }
+                }
+              ]
+            },
+            "menace": "poison"
           },
-          "alors": {
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
             "kind": "effet",
             "effet": {
               "type": "ops",
               "on": "target",
               "ops": [
                 {
-                  "op": "atExpiry",
-                  "durationRounds": {
-                    "bonusOf": "endurance"
-                  },
-                  "flow": {
-                    "kind": "test",
-                    "test": {
-                      "skill": {
-                        "id": "resistance"
-                      },
-                      "difficulty": "intermediaire",
-                      "label": "Empoisonné et Inconscient",
-                      "gate": {
-                        "kind": "all",
-                        "of": [
-                          {
-                            "kind": "compare",
-                            "subject": {
-                              "who": "target",
-                              "condition": "inconscient"
-                            },
-                            "op": ">",
-                            "value": 0
-                          },
-                          {
-                            "kind": "compare",
-                            "subject": {
-                              "who": "target",
-                              "condition": "empoisonne"
-                            },
-                            "op": ">",
-                            "value": 0
-                          }
-                        ]
-                      },
-                      "menace": "poison"
-                    },
-                    "reussite": {
-                      "kind": "sequence",
-                      "etapes": []
-                    },
-                    "echec": {
-                      "kind": "effet",
-                      "effet": {
-                        "type": "ops",
-                        "on": "target",
-                        "ops": [
-                          {
-                            "op": "kill"
-                          }
-                        ]
-                      }
-                    }
-                  },
-                  "effet": "agonie-du-poison"
+                  "op": "kill"
                 }
               ]
             }
@@ -1197,7 +1168,7 @@
           "page": 186,
           "note": "CRB 042 l.99-105"
         },
-        "maison": "Difficulté des Tests d’Endurance et de Guérison : celle du poison quand il en porte une, sinon Intermédiaire (+0 DR) (CRB 042 l.105 ; lecture A17 de #6165). Inconscient : le Test d’Endurance revient tous les Bonus d’Endurance Rounds comptés depuis la pose, son échec tue (CRB 042 l.103 ; lecture A18). La Blessure critique d’une perte au-delà de 0 Blessure va au Corps (CRB 038 l.9 ; par analogie avec CRB 042 l.41 ; lecture A19).",
+        "maison": "Difficulté des Tests d’Endurance et de Guérison : celle du poison quand il en porte une, sinon Intermédiaire (+0 DR) (CRB 042 l.105 ; lecture A17 de #6165). Inconscient : le Test d’Endurance revient tous les Bonus d’Endurance Rounds comptés depuis que les deux États sont réunis, son échec tue (CRB 042 l.103 ; lecture A18). La Blessure critique d’une perte au-delà de 0 Blessure va au Corps (CRB 038 l.9 ; par analogie avec CRB 042 l.41 ; lecture A19).",
         "passive": [
           {
             "op": "testMod",
@@ -1371,7 +1342,6 @@
         "severity": 55,
         "aiThreat": 4,
         "perStack": true,
-        "stacksReducedBy": null,
         "restrictsAction": null,
         "nonCumulable": null,
         "recover": null,
@@ -1557,7 +1527,6 @@
         "severity": 58,
         "aiThreat": 5,
         "perStack": true,
-        "stacksReducedBy": null,
         "restrictsAction": null,
         "nonCumulable": null,
         "recover": {
@@ -1664,7 +1633,6 @@
         "severity": 20,
         "aiThreat": null,
         "perStack": true,
-        "stacksReducedBy": null,
         "restrictsAction": null,
         "nonCumulable": null,
         "recover": null,
@@ -1749,14 +1717,14 @@
                   "stacks": "self"
                 },
                 "ignoreTB": true,
-                "ignoreAP": true
+                "ignoreAP": true,
+                "jusquAZero": true
               }
             ]
           }
         }
       }
     ],
-    "stacksReducedBy": "bleedIgnore",
     "icon": "etat/hemorragique",
     "severity": 52,
     "aiThreat": 4,
@@ -1820,7 +1788,6 @@
         "severity": 52,
         "aiThreat": 4,
         "perStack": true,
-        "stacksReducedBy": "bleedIgnore",
         "restrictsAction": null,
         "nonCumulable": null,
         "recover": null,
@@ -1887,7 +1854,8 @@
                       "stacks": "self"
                     },
                     "ignoreTB": true,
-                    "ignoreAP": true
+                    "ignoreAP": true,
+                    "jusquAZero": true
                   }
                 ]
               }
@@ -1898,7 +1866,6 @@
         "severity": 52,
         "aiThreat": 4,
         "perStack": true,
-        "stacksReducedBy": "bleedIgnore",
         "restrictsAction": null,
         "nonCumulable": null,
         "recover": null,
@@ -1943,10 +1910,6 @@
         "id": {
           "id": "extenue"
         }
-      },
-      {
-        "op": "leverLEffetDurable",
-        "effet": "agonie-du-poison"
       }
     ],
     "gating": {
@@ -2018,7 +1981,6 @@
         "severity": 100,
         "aiThreat": 8,
         "perStack": null,
-        "stacksReducedBy": null,
         "restrictsAction": null,
         "nonCumulable": true,
         "recover": null,
@@ -2308,7 +2270,6 @@
         "severity": 80,
         "aiThreat": 6,
         "perStack": true,
-        "stacksReducedBy": null,
         "restrictsAction": null,
         "nonCumulable": null,
         "recover": null,
@@ -2492,7 +2453,6 @@
         "severity": 40,
         "aiThreat": 4,
         "perStack": null,
-        "stacksReducedBy": null,
         "restrictsAction": null,
         "nonCumulable": true,
         "recover": null,
@@ -3000,6 +2960,9 @@
         }
       ]
     },
+    "gating": {
+      "movement": "none"
+    },
     "marqueCouleur": "#6a4a3a",
     "nonCumulable": true
   },
@@ -3093,7 +3056,6 @@
         "severity": null,
         "aiThreat": null,
         "perStack": null,
-        "stacksReducedBy": null,
         "restrictsAction": null,
         "nonCumulable": null,
         "recover": null,
@@ -3117,6 +3079,49 @@
         "retireAvec": null,
         "grantGroups": null,
         "typeDeDegats": null
+      }
+    ]
+  },
+  {
+    "id": "carreau-de-harponneur",
+    "type": "etats",
+    "label": "Carreau de Harponneur logé",
+    "source": {
+      "book": "guide-des-nains",
+      "page": 81,
+      "note": "DPG 21 l.109"
+    },
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "max-ballistic-skill-bonus",
+          "secOcc": 2,
+          "b0": 1,
+          "b1": 1,
+          "sum": "a1b23a2b3b249fea"
+        }
+      ]
+    },
+    "persistsAfterCombat": true,
+    "retireParSoins": {
+      "libelle": "Retirer une munition",
+      "difficulty": "intermediaire",
+      "perSL": {
+        "every": 1,
+        "amount": 0
+      }
+    },
+    "marqueCouleur": "#909090",
+    "blessureRetenueParPion": true,
+    "perStack": true,
+    "passive": [
+      {
+        "op": "moveMod",
+        "mod": -1,
+        "plancher": 1
       }
     ]
   },

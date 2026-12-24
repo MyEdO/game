@@ -7,6 +7,7 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { composerLeJeu } from '../hote/catalogue';
 import { checkPartyWiped } from './partyWipe';
 import { refusDEntree } from './partyFlow';
 import { premierTour, type TourDeCampagne } from './tourDeCampagne';
@@ -68,6 +69,21 @@ describe('checkPartyWiped — invariant global hors combat', () => {
       sansTour: juger(inconscient, null),
       enVisite: juger(inconscient, { ...premierTour(0, 7743), rencontres: [{ visite: banc.getState().compagnieDuGroupe, lieu: { lieu: 'site' as never }, fait: 0 }] }),
     }).toEqual({ sauveParLeDestin: false, aZero: false, aZeroAffameDebout: false, aZeroAffame: true, mort: true, damne: true, sansTour: true, enVisite: true });
+  });
+
+  it('à l’interlude et sous la règle `groupe-evanoui-se-reveille`, l’évanoui tient le groupe ; privé à 0 Blessure, il est perdu (CRB 042 l.135 ; MyEdO/game#7160)', () => {
+    const inconscient = { conditions: [{ id: 'inconscient', value: 1 }] } as Partial<Combatant>;
+    const juger = (b: Banc, p: Partial<Combatant>, interlude: unknown = null) => {
+      b.setState({ scene: emptyScene('scene-test', 10, 10), partyWiped: false, party: [hero({ dead: true }), hero({ id: 'h2', label: 'Bruno', ...inconscient, ...p })], interlude: interlude as never });
+      return checkPartyWiped(b.getState, b.setState);
+    };
+    const interlude = { weeks: 1, phase: 'tirage', perHero: {} };
+    const sousLaRegle = ouvrirLeBanc({ catalogue: composerLeJeu({ regles: { 'groupe-evanoui-se-reveille': true } }) });
+    const prive = { wounds: blessuresDeBase(12, 0), hunger: { days: 1 } } as Partial<Combatant>;
+    expect({
+      interlude: juger(banc, {}, interlude), interludePrive: juger(banc, prive, interlude), sansRien: juger(banc, {}),
+      regle: juger(sousLaRegle, {}), reglePrive: juger(sousLaRegle, prive), regleMort: juger(sousLaRegle, { dead: true }),
+    }).toEqual({ interlude: false, interludePrive: true, sansRien: true, regle: false, reglePrive: true, regleMort: true });
   });
 
   it('UN survivant debout → aucune défaite', () => {

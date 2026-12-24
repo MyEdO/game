@@ -80,7 +80,7 @@ export function mutationSubTableFor(table: string, m: Pick<EntreeDuDataset<'muta
 }
 
 /** Les mutations FEUILLES de la table `table`, dans l'ordre de ses lignes : une ligne à sous-table (`mutationSubTableFor`)
- *  y est remplacée par les feuilles de sa sous-table, comme `tirerLaMutation` la suit. EDOC 12 l.71 ; EDOC 12 l.152 */
+ *  y est remplacée par les feuilles de sa sous-table, comme `tirerLaMutation` la suit. EDOC 12 l.70 ; EDOC 12 l.152 */
 export function mutationsFeuillesDeLaTable(table: string, cat: Catalogue): string[] {
   return mutationTableRows(table, cat).flatMap((r) => {
     const sub = mutationSubTableFor(table, garanti(entreeDe('mutations', r.id, cat), r.id, 'mutation de la ligne'), cat);

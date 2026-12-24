@@ -193,7 +193,7 @@ function jouerLesRivaux(get: Get, set: Set, { rivaux = 0, source: _source, tirag
   if (!rivaux) return ouvrirLActe(get, set, jeu);
   const { valeur, test } = lue.methode.rival;
   ouvrir(get, set, lue, [garanti(monoStep({
-    id: idDe(get, RIVAL), kind: RIVAL, label: t('intrigue.rival', { cible: nomDe(cibleDe(s, lue)) }), monde: true, difficulty: 'intermediaire', contexte: 'intrigue',
+    id: idDe(get, RIVAL), kind: RIVAL, label: t('intrigue.rival', { cible: nomDe(cibleDe(s, lue)) }), monde: t('intrigue.leRival'), difficulty: 'intermediaire', contexte: 'intrigue',
     ligne: { valeur, test }, stake: enjeu(lue, s.catalogue), meta: metaDe({ ...jeu, rivaux: rivaux - 1 }),
   }, s.catalogue), lue.o.id, 'Test du rival')]);
   return [];

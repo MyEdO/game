@@ -1,4 +1,5 @@
-import { fortuneMax, varierLaReserve } from './talentEffects';
+import { fortuneMax, valeurDeLaReserve, varierLaReserve } from './talentEffects';
+import { chanceInterdite } from './skills';
 import { effetsAgissants } from './suspension';
 import { hasActiveFlag } from './activeFlags';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -60,7 +61,7 @@ export const entiteDeLaCause = (cause: CauseDuDeces): EffectSource | undefined =
 export function constaterDeces(c: Combatant, cause: CauseDuDeces, auteur: string | null, a: Applique, cat: Catalogue = catalogueDuProcessus()): void {
   if (c.dead) return;
   basculerHorsDeCombat(c, auteur, () => { c.dead = true; }, cat);
-  delete c.hemorragieFatale;
+  delete c.mortEnSuspens;
   c.deces = cause;
   const entite = entiteDeLaCause(cause);
   a.push(entreeDeFait(c, { genre: 'mort', cible: c.id, camp: campOf(c), cause: cause.genre, valeur: -1 }, entite && { entite }));
@@ -69,7 +70,7 @@ export function constaterDeces(c: Combatant, cause: CauseDuDeces, auteur: string
 /** L'auteur que la cause d'une mort nomme : l'assaillant d'un coup. #5347 */
 export const auteurDeLaCause = (cause: CauseDuDeces): string | null => (cause.genre === 'coup' ? cause.assaillantId ?? null : null);
 
-/** `survivre` : LDB 17 l.31 ; LDB 16 l.105, l.109 ; LDB 18 l.34-36 ; arbitrage #5693. `enRencontre` : résolu par
+/** `survivre` : LDB 17 l.31 ; LDB 16 l.74, l.105, l.109 ; LDB 18 l.34-36 ; arbitrage #5693. `enRencontre` : résolu par
  *  l'appelant ; `auteur` : celui de l'Inconscient et de la sortie ; émis dans `a`, dans l'ordre : le Point de Destin
  *  sacrifié, la sortie des États, les Blessures rendues, l'Inconscient posé, le retrait de la rencontre. */
 export function survivreParLeDestin(
@@ -78,10 +79,12 @@ export function survivreParLeDestin(
   if (c.dead) return false;
   const sacrifice = varierLaReserve(c, 'fate', -1);
   if (!sacrifice) return false;
-  delete c.hemorragieFatale;
+  delete c.mortEnSuspens;
   delete c.roundsAvantMortParCritiques;
+  delete c.suffocationCountdown;
+  delete c.thirst?.joursAvantMort;
   a.push(entreeDeFait(c, sacrifice));
-  a.push(...purgerLesEtats(c, (x) => x.id === COND.hemorragique, cat));
+  a.push(...purgerLesEtats(c, (x) => x.id === COND.hemorragique || x.id === COND.empoisonne, cat));
   if (c.wounds.current < 1) applyHealWounds(c, 1 - c.wounds.current, a, { wake: false }, cat);
   a.push(...poserInconscientSiAbsent(c, auteur, cat));
   if (enRencontre) sortirDeLaRencontre(c, 'destin', auteur, a, cat);
@@ -90,11 +93,12 @@ export function survivreParLeDestin(
 
 /** La cause du décès que provoque l'entité `source` : la maladie qu'elle est, sinon l'effet qu'elle applique. */
 export function causeDuDecesDe(source: EffectSource | undefined): CauseDuDeces {
-  return source?.kind === 'maladie' && source.id ? { genre: 'maladie', maladieId: source.id } : { genre: 'effet', ...(source?.id ? { source } : {}) };
+  return source?.kind === 'maladie' && source.id ? { genre: 'maladie', maladieId: source.id } : { genre: 'effet', ...(source?.id ? { source: { ...source } } : {}) };
 }
 
-/** LDB 17 l.29-37 ; ISS 14 l.31 ; les faits de la mort suspendue, de la survie, ou celui de la mort, sont émis dans `a`.
- *  Rend `true` si `c` reste en vie. */
+/** La mort de `c` : suspendue par un effet porté (`mortSuspendue`), en suspens jusqu'au choix d'un héros à Destin
+ *  (`mortEnSuspens`, que le balayage `constaterLesMisesHorsDeCombat` offre), évitée d'office par un autre porteur à Destin,
+ *  sinon constatée ; les faits en sont émis dans `a`. Rend `true` si `c` reste en vie. LDB 17 l.29-37 ; ISS 14 l.31 */
 export function fateSaveOrDie(
   c: Combatant, cause: CauseDuDeces, auteur: string | null, enRencontre: boolean, a: Applique, cat: Catalogue = catalogueDuProcessus(),
 ): boolean {
@@ -103,7 +107,16 @@ export function fateSaveOrDie(
     a.push(entreeDeFait(c, { genre: 'mortSuspendue', cible: c.id, camp: campOf(c), cause: cause.genre, valeur: 0 }, entite && { entite }));
     return true;
   }
+  if (!c.dead && c.kind === 'heros' && (c.fate ?? 0) > 0) {
+    basculerHorsDeCombat(c, auteur, () => { c.mortEnSuspens ??= { cause, auteur }; }, cat);
+    return true;
+  }
   if (survivreParLeDestin(c, auteur, enRencontre, a, cat)) return true;
   constaterDeces(c, cause, auteur, a, cat);
   return false;
 }
+
+/** `c` peut-il dépenser `n` Points de Chance hors d'un Test : sa réserve les tient et rien ne l'interdit. LDB 10 ;
+ *  CRB 021 l.740 ; DPG 21 l.99, l.203 */
+export const peutDepenserLaChance = (c: Combatant, n: number, cat: Catalogue): boolean =>
+  !chanceInterdite(c, undefined, cat) && valeurDeLaReserve(c, 'fortune') >= n;

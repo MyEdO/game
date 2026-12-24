@@ -10,7 +10,6 @@ import {
   hasArcaneTalent,
   metalAPAt,
   domainMissileMods,
-  domainOnHitEffects,
   flowDuDomaine,
   domainSeaFocalisationDR,
   domainSeaFocalisationDoubled,
@@ -18,6 +17,7 @@ import {
   domainSeaIncantationDR,
   domainSeaWidensCritFumble,
   domainWindDR,
+  effetsDesAttributs,
 } from './domainAttributes';
 import { castTestDRModsInconditionnels, resolveCasting, castLandProbability } from './magic';
 import { resolveFocus } from './focalisation.testkit';
@@ -132,7 +132,7 @@ const CATALOGUE = catalogueDeTest({
  *  les vues d'acteur du lanceur/cible). `caster` adverse = camp ≠ (hero vs enemy). `domainId` = id STABLE. */
 const applyDomain = (caster: Combatant, target: Combatant, domainId: string): Applique => {
   const lines: Applique = [];
-  for (const eff of domainOnHitEffects({ domainId: { id: domainId } }, CATALOGUE)) lines.push(...runPureFlowLines(target, caster, eff.flow, { auteurId: caster.id, idNeuf: idsDeTest, caster, catalogue: CATALOGUE }));
+  for (const eff of effetsDesAttributs(caster, { domainId: { id: domainId } }, CATALOGUE)) lines.push(...runPureFlowLines(target, caster, eff.flow, { auteurId: caster.id, idNeuf: idsDeTest, caster, catalogue: CATALOGUE }));
   return lines;
 };
 
@@ -297,7 +297,7 @@ describe('Cieux — arc d’Azyr (LDB 48 l.106) : géométrie on:{near} + bypass
       'sizes.json': { id: 'sizes', type: 'sizes', valeur: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles de test', cranCRB: parTaille, compteAuSurnombre: parTaille, shipboardEnc: parTaille, footprintSide: parTaille },
     });
     const get = (() => ({ battle: { combatants: all }, catalogue: cat })) as unknown as Get;
-    applyTriggeredEffects(get, caster, domainOnHitEffects({ domainId: { id: 'cieux' } }, cat), 'onHit', { victim });
+    applyTriggeredEffects(get, caster, effetsDesAttributs(caster, { domainId: { id: 'cieux' } }, cat), 'onHit', { victim });
 
     expect(nearMail.wounds.current).toBe(10);   // 12 − 2 : métal percé
     expect(nearLeather.wounds.current).toBe(12); // armure non-métal intacte

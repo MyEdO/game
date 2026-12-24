@@ -50,19 +50,24 @@ export function traitSuspendu(c: Pick<Combatant, 'passifsProjetes' | 'activeEffe
 }
 
 /** Ce qu'un effet actif dit de sa source et de celle qu'il suspend. */
-export type EffetSuspendable = Partial<Pick<ActiveEffect, 'suppressedSource' | 'suppressedCondition' | 'source' | 'spell' | 'sourceSpellId'>>;
+export type EffetSuspendable = Partial<Pick<ActiveEffect, 'suppressedSource' | 'suppressedCondition' | 'source' | 'spell' | 'sourceSpellId' | 'surPlace'>>;
 
-/** Les effets actifs de `c` qui agissent : tous, hors ceux dont la source est suspendue (`sourceSuspended`) ; l'effet qui
- *  porte la suspension agit. Porte UNIQUE de ce qu'un effet donne au porteur, chiffre, État ou capacité ; seuls les lecteurs de
+/** L'effet `e` agit-il où se tient `c` : partout, ou sur la seule case où il fut posé (`surPlace`). DPG 26 l.31 */
+export const effetEnPlace = (c: { readonly pos?: ActiveEffect['surPlace'] }, e: Pick<ActiveEffect, 'surPlace'>): boolean =>
+  !e.surPlace || (!!c.pos && c.pos.x === e.surPlace.x && c.pos.y === e.surPlace.y && (c.pos.z ?? 0) === (e.surPlace.z ?? 0));
+
+/** Les effets actifs de `c` qui agissent : tous, hors ceux qui ne sont plus en place (`effetEnPlace`) et ceux dont la
+ *  source est suspendue (`sourceSuspended`) ; l'effet qui porte la suspension agit. Porte UNIQUE de ce qu'un effet donne au porteur, chiffre, État ou capacité ; seuls les lecteurs de
  *  sa vie (échéance, retrait, identité, pastille) lisent `activeEffects`. MSRC 04 l.211 ; LDB 40 l.80 */
-export function effetsAgissants<E extends EffetSuspendable>(c: { readonly activeEffects?: readonly E[] }): readonly E[] {
-  const effets = c.activeEffects ?? [];
+export function effetsAgissants<E extends EffetSuspendable>(c: { readonly activeEffects?: readonly E[]; readonly pos?: ActiveEffect['surPlace'] }): readonly E[] {
+  const poses = c.activeEffects ?? [];
+  const effets = poses.some((e) => e.surPlace) ? poses.filter((e) => effetEnPlace(c, e)) : poses;
   if (!effets.some((e) => e.suppressedSource)) return effets;
   return effets.filter((e) => e.suppressedSource || !sourceSuspended(c, effectRef(e)));
 }
 
 /** L'effet d'id `effectId` qui agit chez `c` (`effetsAgissants`). */
-export const effetAgissant = <E extends EffetSuspendable & Pick<ActiveEffect, 'effectId'>>(c: { readonly activeEffects?: readonly E[] }, effectId: string): E | undefined =>
+export const effetAgissant = <E extends EffetSuspendable & Pick<ActiveEffect, 'effectId'>>(c: { readonly activeEffects?: readonly E[]; readonly pos?: ActiveEffect['surPlace'] }, effectId: string): E | undefined =>
   effetsAgissants(c).find((e) => e.effectId === effectId);
 
 /** Un effet d'id `effectId` agit-il chez `c` (`effetAgissant`) ? */

@@ -14,9 +14,11 @@ import { applyOps, type GameOp } from '../../engine/ops';
 import type { Applique } from '../../engine/faits';
 import type { PlayerText } from '../../i18n/playerText';
 import { dataLabel } from '../../data/schemas/dataLabel';
+import { t } from '../../i18n';
 import { battleRng } from '../battleRng';
+import { entiteDAction } from '../combatLog';
 import { oppositionDeLEtape } from '../cascade';
-import type { Get } from '../flowTypes';
+import type { Get, Set } from '../flowTypes';
 import { inBattleId } from '../monde/combatants';
 import type { CascadeRoll, CascadeStep } from '../pendings';
 import { corpsQuiForce } from '../mount';
@@ -24,11 +26,12 @@ import { monoStep } from '../rollSeam';
 import { jetSansPorteur } from '../testSansFenetre';
 import { conditionsTenues } from '../soldeDuJet';
 import type { BuiltCascadeStep } from '../stepBrand';
+import { crochetsDeBlessure } from './perteHorsCoup';
 import { rollFrozenOpposedAttacker } from './triggeredTest';
 import { garanti } from '../../lib/garanti';
 import { derivedStake } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { actionDuVerbe, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /** Le Test de l'entrave : Force contre Force. LDB 16 l.66 */
 const FORCE = { characteristic: 'force' } as const satisfies TestDesigne;
@@ -119,7 +122,7 @@ type TentativeDeRecuperation = Pick<RecoverResolution, 'entrave' | 'struggleDama
 
 /** La tentative `tentative` de `porteur` sur l'État `etat`, au nom du geste `geste` : les pions
  *  de l'entrave affrontée partent d'abord, et un échec qui aggrave ajoute un pion de cette entrave. LDB 16 l.66, l.84 ; ZI 02 l.176, l.178 */
-export function appliquerLaRecuperation(get: Get, porteur: Combatant, etat: string, tentative: TentativeDeRecuperation, geste: EffectSource | undefined): Applique {
+export function appliquerLaRecuperation(get: Get, set: Set, porteur: Combatant, etat: string, tentative: TentativeDeRecuperation, geste: EffectSource | undefined): Applique {
   const { catalogue, forgerUnId } = get();
   const { entrave } = tentative;
   const retires = recoveredStacks(tentative.netSL, stacks(porteur, etat, catalogue), tentative.success, entreeDe('etats', etat, catalogue)?.recover?.perSL);
@@ -130,7 +133,7 @@ export function appliquerLaRecuperation(get: Get, porteur: Combatant, etat: stri
     ...(retires > 0 ? [{ op: 'removeCondition' as const, id: { id: etat }, value: retires }] : []),
     ...(!tentative.success && entrave?.entangleOnFail ? [{ op: 'condition' as const, id: { id: etat }, value: 1, ...imposee }] : []),
   ];
-  return ops.length ? applyOps(porteur, ops, { idNeuf: forgerUnId, caster: porteur, auteurId: sourceId, catalogue, source: geste }) : [];
+  return ops.length ? applyOps(porteur, ops, { idNeuf: forgerUnId, caster: porteur, auteurId: sourceId, catalogue, source: geste, ...crochetsDeBlessure(get, set) }) : [];
 }
 
 /** L'étape du Test d'`acteur` qui retire l'État `etat` de `porteur`, lu de la donnée (`resolveRecoverTest`), sur la carte `carte`. Le jet
@@ -155,11 +158,19 @@ export function etapeDeRecuperation(
   }, cat);
 }
 
+/** L'étape de l'Action par laquelle `porteur` retire son État `etat` (`etapeDeRecuperation`), d'id `id`, au combat comme aux
+ *  Rounds hors combat. LDB 16 l.66, l.84 */
+export const etapeDeLiberation = (get: Get, porteur: Combatant, etat: string, carte: Pick<Parameters<typeof monoStep>[0], 'id' | 'meta' | 'annulable'>): BuiltCascadeStep | undefined =>
+  etapeDeRecuperation(get, porteur, etat, {
+    ...carte, kind: 'liberation', label: t('fenetre.recuperation'),
+    meta: { ...carte.meta, source: entiteDAction(actionDuVerbe(get().catalogue, 'seRemettre', etat)) },
+  });
+
 /** Ce que l'étape jetée `step` (`etapeDeRecuperation`) retire à `porteur`, au verdict du DR requis (`auDRRequis`) et aux DR
  *  nets de l'opposition (`oppositionDeLEtape`). LDB 16 l.66, l.84 ; ZI 02 l.176 */
-export function issueDeLaRecuperation(get: Get, porteur: Combatant, step: CascadeStep & { result: CascadeRoll }): Applique {
+export function issueDeLaRecuperation(get: Get, set: Set, porteur: Combatant, step: CascadeStep & { result: CascadeRoll }): Applique {
   const etat = String(step.meta?.etat);
   const fige = resolveRecoverTest(porteur, etat, get().battle ?? undefined, get().catalogue);
   const netSL = oppositionDeLEtape(step, step.result)?.netSL ?? Math.max(0, step.result.sl);
-  return appliquerLaRecuperation(get, porteur, etat, { entrave: fige?.entrave, struggleDamage: fige?.struggleDamage, success: auDRRequis(step.result, step.requireSL ?? 0), netSL }, step.meta?.source);
+  return appliquerLaRecuperation(get, set, porteur, etat, { entrave: fige?.entrave, struggleDamage: fige?.struggleDamage, success: auDRRequis(step.result, step.requireSL ?? 0), netSL }, step.meta?.source);
 }

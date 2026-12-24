@@ -670,6 +670,12 @@
             "river-perils.json"
           ],
           "desc": "Navigation · périls fluviaux"
+        },
+        {
+          "files": [
+            "air-navigation.json"
+          ],
+          "desc": "Navigation aérienne"
         }
       ]
     },

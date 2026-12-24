@@ -41,7 +41,7 @@ export const cleDeMaladieDeVoyage = (porteurId: string, maladieId: string): stri
 /** EDOC 09 l.21 */
 export function incubationPendantLeVoyage(get: Get): InclureIncubation | undefined {
   const { travelPlan: plan, catalogue } = get();
-  if (!plan?.diseasesAtStart || plan.river || plan.sea || !regle('voyage-etapes', catalogue)) return undefined;
+  if (!plan?.diseasesAtStart || plan.river || plan.sea || plan.air || !regle('voyage-etapes', catalogue)) return undefined;
   const auDepart = new Set(plan.diseasesAtStart);
   return (porteurId, maladieId) => auDepart.has(cleDeMaladieDeVoyage(porteurId, maladieId));
 }

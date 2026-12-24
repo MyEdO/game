@@ -20,6 +20,11 @@ export const titre = ({ texte, cle = '', ecran = false }: { texte: string; cle?:
 export const nom = ({ texte, taille = 'moyen', cle = '' }: { texte: string; taille?: 'grand' | 'moyen' | 'petit'; cle?: string }) =>
   `<div class="nom-propre ${taille} gothique" data-primitive="nom"${releve(cle)}>${texte}</div>`;
 
+/** Les lettres du plus long mot de `texte`, un nom composé comptant entier, ou par ses parts là où le nom a toute sa hauteur
+ *  (`parParts`) : une feuille y mesure le corps qui le tient (`--lettres`). */
+export const plusLongMot = (texte: string, { parParts = false }: { parParts?: boolean } = {}): number =>
+  Math.max(...texte.split(parParts ? /\s+|(?<=-)/ : /\s+/).map((mot) => mot.length));
+
 /** Ce qu'est ce que nomme le titre ou le nom au-dessus de lui ; `cle` : son rôle au relevé. */
 export const sousTitre = ({ texte, cle = '' }: { texte: string; cle?: string }) =>
   `<div class="sous-titre" data-primitive="sousTitre"${releve(cle)}>${texte}</div>`;

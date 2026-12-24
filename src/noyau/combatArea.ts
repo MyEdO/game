@@ -14,7 +14,7 @@
  *  - cible = navire (`estNavire`) : son ÉQUIPAGE EXPOSÉ (`exposedCrew`, même précédent que les Éclats d'un Critique de
  *    coque), car à l'échelle Mer (10 m/case) le disque n'attraperait personne. MDG 13 l.584 ; MDG 12 l.466-472.
  *
- * APPLIQUE les effets (mute via `loseWounds` + `fireTriggers`) et renvoie les lignes de journal.
+ * APPLIQUE chaque touche secondaire par la porte des Blessures (`crochetsDeBlessure`) et renvoie les lignes de journal.
  */
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
@@ -48,12 +48,11 @@ import { resolveQualities, type ResolvedQuality } from '../engine/qualities/disp
 import { porteeEnCases, rayonDuDisque } from '../engine/grid';
 import type { Scene } from './monde/scene';
 import { cibleDegagee, makeLosMemo } from './monde/lineOfSight';
-import { loseWounds, isOutOfAction } from '../engine/conditions';
+import { isOutOfAction } from '../engine/conditions';
+import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import type { EntreeDuJournal } from '../engine/journal';
 import { exposedCrew } from '../engine/shipCritical';
 import { combatantsWithinRadius, smokeOf } from './monde/combatGeometry';
-import { emitCombatEvent } from './combatEvents';
-import { faitsDeLArmeAdverse } from './triggeredEffects';
 import type { Pt } from './monde/path';
 
 /** Contexte d'une touche à résoudre en aire — commun au tir individuel, à la bordée ET au pilonnage
@@ -77,6 +76,8 @@ export interface AreaHit {
   /** Point d'impact CHOISI (pilonnage indirect) : l'aire se centre ICI. Absent → centre = `primaryTarget.pos`
    *  (tir direct/bordée — STRICTEMENT inchangé). Présent : l'Explosion frappe tout le rayon autour de la case. */
   center?: Pt;
+  /** Cibles de l'Explosion que le tireur a payées d'une munition chacune ; absent, l'Atout ne se paie pas. ADE I 08 l.80 */
+  ciblesPayees?: number;
   /** DR (Degrés de Réussite) du jet de tir — propagé aux effets `onHit` des cibles de zone (`ctx.issue`) pour
    *  les échelles `valuePerSL` (Canon à flammes nain : « 2 + DR En flammes », ADE II 8 l.243). Absent → 0. */
   margin?: number;
@@ -89,7 +90,7 @@ export interface AreaHit {
  * « proches »/prioritaires aux moins, les cibles candidates EXCLUANT la primaire. `resolveWeaponArea`
  * applique ensuite le plafond d'Indice (Tir de zone) ou prend toute la liste (Explosion).
  */
-export type AreaTargets = (hit: AreaHit, cat: Catalogue) => Combatant[];
+export type AreaTargets = (hit: Pick<AreaHit, 'primaryTarget' | 'center'>, cat: Catalogue) => Combatant[];
 
 /** Rayon (dans l'unité du plan) de l'aire d'une qualité d'aire à l'échelle de la scène, converti comme le disque d'une ZdE
  *  (`formeDeLaZdE`) : l'Indice chiffre le rayon, ou le diamètre que l'Explosion déclare ; le Tir de zone chiffre un rayon.
@@ -159,23 +160,19 @@ function prendreDansLeJet(get: Get, set: SetFn, hit: AreaHit, cibles: readonly C
   });
 }
 
-/** Applique les Dégâts `damage` à une cible SECONDAIRE, au nom de la qualité `qualite` qui la prend, et propage les États
- *  « infligés par l'arme » (chemin générique `onHit`). Renvoie les faits de la touche + ceux des effets déclenchés. */
+/** Porte à une cible SECONDAIRE la touche de Dégâts `damage`, au nom de la qualité `qualite` qui la prend, et les effets de
+ *  touche de l'arme, dus à 0 Blessure compris (ADE II 08 l.243) ; rend leurs faits. LDB 62 l.254 ; AA 08 l.93 */
 function hitSecondary(
   get: Get, set: SetFn, hit: Pick<AreaHit, 'attacker' | 'weapon' | 'location' | 'jet' | 'margin'>, victim: Combatant, damage: number, qualite: string,
 ): EntreeDuJournal[] {
+  const { attacker, weapon, location, jet, margin } = hit;
   const cat = get().catalogue;
-  const wl = woundsFromHit(hit.weapon, victim, hit.location, damage, -paIgnoresParLaTouche(victim, hit.location, hit.weapon, hit.jet, cat), 0, hit.attacker, cat); // plancher 0 (navire/ricochet)
+  const blessures = woundsFromHit(weapon, victim, location, damage, -paIgnoresParLaTouche(victim, location, weapon, jet, cat), 'aucun' in weapon.damage || estNavire(victim, cat) ? 0 : 1, attacker, cat); // LDB 13 l.159 ; LDB 62 l.76 ; MDG 13 l.605
   const lines: EntreeDuJournal[] = [];
-  loseWounds(victim, wl, hit.attacker.id, lines, null, cat, undefined, { entite: { kind: 'qualite', id: qualite } });
-  // États « infligés par l'arme » via le MÊME dispatcher que le tir individuel (Empêtré, En flammes, Venin…),
-  // déclenchés dès la touche, comme pour la cible PRIMAIRE (`toucheNonIgnoree`).
-  // Une arme à Dégâts « Spéciaux » (Canon à flammes nain, ADE II 8 l.243) applique donc son État à 0 Blessure ;
-  // les effets qui EXIGENT une Blessure se gardent EUX-MÊMES (Condition Flow `woundsDealt > 0` : Venin/Empoisonnement).
-  if (!isOutOfAction(victim, cat)) {
-    emitCombatEvent('onHit', { get, set, battle: get().battle, self: hit.attacker, sink: (entree) => lines.push(entree), triggerCtx: { victim, weapon: hit.weapon, jet: hit.jet, woundsDealt: wl, blessuresRecues: wl, margin: hit.margin, location: hit.location, attackType: hit.weapon.type} });
-    emitCombatEvent('onHitTaken', { get, set, battle: get().battle, self: victim, audience: [victim], location: hit.location, sink: (entree) => lines.push(entree), triggerCtx: { victim: hit.attacker, woundsDealt: wl, margin: hit.margin, location: hit.location, ...faitsDeLArmeAdverse(hit.weapon, get().catalogue)} });
-  }
+  crochetsDeBlessure(get, set).onPerteHorsCoup(victim, {
+    blessures, lieu: location, auteur: attacker.id, mitigation: null, source: { entite: { kind: 'qualite', id: qualite } },
+    touche: { arme: weapon, degats: damage, jet, onHit: { margin } },
+  }, lines);
   return lines;
 }
 
@@ -198,18 +195,10 @@ export function resolveWeaponArea(
     const indice = tz.indice ?? 1;
     const rangeM = porteeDeTir(objetDuNarratif(campaignNarratif, cat), hit.attacker, weapon, cat); // Portée résolue (BF) + modificateur de munition
     const band = rangeM != null ? rangeBandId(hit.distanceTiles, rangeM, sceneMetresPerTile(scene), cat, reglesIgnorees(hit.attacker, weapon, cat)) : 'bout-portant';
-    if (band === 'bout-portant' && target) {
-      // +Indice aux DÉGÂTS sur la cible seule (≠ +Indice Blessures brut). La cible a déjà encaissé `damage` ;
-      // on applique le SURCROÎT de Blessures dû à `damage + indice` (woundsFromHit est monotone). Sans primaire
-      // (pilonnage indirect d'une case) il n'y a PAS de « cible seule » de Bout portant → on retombe sur la branche
-      // d'aire (les N plus proches autour de la case), via la condition `&& target`.
-      const ignores = paIgnoresParLaTouche(target, hit.location, weapon, hit.jet, cat);
-      const blessures = (degats: number): number => woundsFromHit(weapon, target, hit.location, degats, -ignores, 0, hit.attacker, cat);
-      const extra = blessures(hit.damage + indice) - blessures(hit.damage);
-      if (!isOutOfAction(target, cat)) loseWounds(target, extra, hit.attacker.id, lines, null, cat, undefined, { entite: { kind: 'qualite', id: tz.id } });
-    } else {
-      // Courte-Longue : cible + Indice plus proches VISIBLES du tireur. Extrême : idem mais −Indice aux Dégâts. AA 08 l.93 ; MDG 12 l.471
-      const dmg = band === 'extreme' ? hit.damage - indice : hit.damage;
+    // Bout portant : la cible seule. AA 08 l.91 ; MDG 12 l.470
+    if (band !== 'bout-portant' || !target) {
+      // Les Indice plus proches VISIBLES du tireur ; sur une cible, l'arme porte déjà sa bande (`armeALaBandeDuTir`). AA 08 l.93-95 ; MDG 12 l.471-472
+      const dmg = band === 'extreme' && !target ? hit.damage - indice : hit.damage;
       const depuis = hit.attacker.pos;
       const voit = scene && depuis ? makeLosMemo(scene, battle ? smokeOf(battle) : [], cat).clear : undefined;
       const visibles = targetsFor(tz)(hit, cat).filter((c) => !voit || !scene || !depuis || cibleDegagee(scene, depuis, c, voit, cat));
@@ -221,7 +210,7 @@ export function resolveWeaponArea(
   // ── Explosion : toutes les cibles candidates, sans plafond d'Indice. LDB 62 l.254 ; CRB 086 l.212 ──
   const expl = quals.find((r) => r.caps?.explosion);
   if (expl) {
-    const aire = targetsFor(expl)(hit, cat);
+    const aire = targetsFor(expl)(hit, cat).slice(0, hit.ciblesPayees);
     if (hit.attaque && enJet(weapon, cat)) {
       lines.push(...prendreDansLeJet(get, set, hit, [...aire, ...(scene ? surLeTrajet(scene, battle?.combatants ?? [], hit, aire, cat) : [])], hit.attaque, expl.id));
       return { lines };

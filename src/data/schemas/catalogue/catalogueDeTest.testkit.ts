@@ -81,6 +81,8 @@ export const REGLES_DES_FLUX: NonNullable<LivreDeTest['reglesOptionnelles.json']
     group: 'Combat', kind: 'mode', default: 'figurants', options: ['figurants', 'tous', 'off'] },
   { type: 'reglesOptionnelles', id: 'combat-mort-subite-deces', label: 'Décès en cas de Mort Subite', ref: 'CRB 038 l.96-98',
     group: 'Combat', kind: 'flag', default: false, coeur: '5e' },
+  { type: 'reglesOptionnelles', id: 'groupe-evanoui-se-reveille', label: 'Groupe évanoui', ref: 'LDB 16 l.117 / CRB 042 l.135',
+    group: 'Combat', kind: 'flag', default: false },
   { type: 'reglesOptionnelles', id: 'combat-aa-avantage-groupe', label: 'Avantage de groupe (Aux Armes)', ref: 'AA 11 l.3-100',
     group: 'Combat', kind: 'flag', default: false },
   { type: 'reglesOptionnelles', id: 'couvert-silhouette-seuil', label: 'Seuil du couvert par la silhouette', ref: 'LDB 14 l.72-86',

@@ -1,7 +1,7 @@
 /**
  * La course-poursuite en mer (#4411) : une cogue pirate en chasse pendant la traversée. La manche du jour, le Test
  * d'équipage poste après poste, la sommation et le tribut à Stromfels (MDG 13 l.354-403, l.420 ; MDG 14 l.19-39,
- * l.67-71 ; MDG 15 l.171-173 ; le pillage, valeur maison `pirate-pillage-pct`) (`../../combat-suite.md`, sections
+ * l.67-71 ; MDG 15 l.148 ; le pillage, valeur maison `pirate-pillage-pct`) (`../../combat-suite.md`, sections
  * `course-poursuite-en-mer*`).
  */
 import type { Element } from '../../../../../../src/hote/elements.ts';

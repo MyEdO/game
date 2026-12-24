@@ -8524,7 +8524,7 @@
     "label": "Nain",
     "individu": "Nain",
     "groupe": "Nains",
-    "maison": "Listes de prénoms choisies par l’application, dont ceux de l’écran du meneur (GMI 01 l.5), le livre n’en imprimant que des exemples (LDB 05 l.613-619) ; suffixes patronymiques du livre (LDB 05 l.621-631) ; noms de clan du livre (LDB 05 l.643-645) et de l’écran du meneur, ceux qui veulent dire quelque chose traduits (GMI 01 l.10).",
+    "maison": "Listes de prénoms choisies par l’application, augmentées des tables du Dwarf Player’s Guide (DPG 17 l.31-72) et de l’écran du meneur (GMI 01 l.5), le Livre de Base n’en imprimant que des exemples (LDB 05 l.613-619) ; suffixes patronymiques du livre (LDB 05 l.621-631) ; noms de clan du livre (LDB 05 l.643-645) et de l’écran du meneur, ceux qui veulent dire quelque chose traduits (GMI 01 l.10).",
     "maleFirstNames": [
       "Abrak",
       "Abrath",
@@ -8702,6 +8702,7 @@
       "Borgin",
       "Borgor",
       "Borgu",
+      "Borin",
       "Borlu",
       "Borm",
       "Boru",
@@ -8950,6 +8951,7 @@
       "Eldarig",
       "Elgrom",
       "Elgroth",
+      "Elmador",
       "Embar",
       "Endri",
       "Enlag",
@@ -8980,7 +8982,7 @@
       "Fekz",
       "Fengast",
       "Feni",
-      "fenni",
+      "Fenni",
       "Ferh",
       "Feth",
       "Fex",
@@ -8995,7 +8997,7 @@
       "Fimarin",
       "Fimbur",
       "Fimki",
-      "fin",
+      "Fin",
       "Finarin",
       "Finbar",
       "Finbur",
@@ -9117,6 +9119,7 @@
       "Gotgad",
       "Gotgud",
       "Gothrom",
+      "Gotrek",
       "Gotri",
       "Gotru",
       "Gottri",
@@ -9190,6 +9193,7 @@
       "Gunrof",
       "Guril",
       "Guthorm",
+      "Guttri",
       "GuttriGotrek",
       "Gymir",
       "Haakon",
@@ -9198,6 +9202,7 @@
       "Hadig",
       "Hadoghar",
       "Hadozhar",
+      "Hadra",
       "Hadrin",
       "Hagni",
       "Hakerak",
@@ -9230,6 +9235,7 @@
       "Hathoth",
       "Hegadrin",
       "Hegakin",
+      "Heganbor",
       "Hegandor",
       "Helga",
       "Helgandor",
@@ -9466,7 +9472,7 @@
       "Kozrugh",
       "Krag",
       "Kragdin",
-      "kragg",
+      "Kragg",
       "Kraggi",
       "Kranden",
       "Krelar",
@@ -9849,6 +9855,7 @@
       "Thorgil",
       "Thorgin",
       "Thorgrim",
+      "Thori",
       "Thoril",
       "Thorki",
       "Thormir",
@@ -9863,6 +9870,7 @@
       "Thungni",
       "Thurabrak",
       "Thurabrath",
+      "Thurgrom",
       "Thurgrum",
       "Thurmu",
       "Thurn",
@@ -10116,6 +10124,7 @@
     "femaleFirstNames": [
       "Abrak",
       "Abrath",
+      "Adalni",
       "Adi",
       "Agath",
       "Agbrim",
@@ -10126,6 +10135,7 @@
       "Agheth",
       "Agrak",
       "Agrath",
+      "Akilinda",
       "Aleagol",
       "Algrim",
       "Alrik",
@@ -10138,6 +10148,7 @@
       "Argrim",
       "Arick",
       "Arikth",
+      "Arin",
       "Arn",
       "Arol",
       "Aruni",
@@ -10201,10 +10212,13 @@
       "Bendath",
       "Bendok",
       "Bendoth",
+      "Beodinga",
+      "Beothilt",
       "Berdak",
       "Berdath",
       "Berdok",
       "Berdoth",
+      "Berit",
       "Berog",
       "Berta",
       "Bilgol",
@@ -10259,6 +10273,8 @@
       "Brazz",
       "Breda",
       "Bridu",
+      "Brita",
+      "Britta",
       "Brodag",
       "Brodhaz",
       "Brodug",
@@ -10276,6 +10292,8 @@
       "Brotz",
       "Brudni",
       "Brug",
+      "Bruna",
+      "Brunna",
       "Bugath",
       "Bugatin",
       "Bugdur",
@@ -10299,6 +10317,7 @@
       "Bundoz",
       "Bundug",
       "Bunduz",
+      "Bunna",
       "Burdak",
       "Burdath",
       "Burdek",
@@ -10323,6 +10342,7 @@
       "Buzatin",
       "Buzug",
       "Buzur",
+      "Daedbet",
       "Dagmar",
       "Dak",
       "Dakz",
@@ -10331,6 +10351,8 @@
       "Dargag",
       "Dargaz",
       "Dargo",
+      "Daril",
+      "Darna",
       "Darnak",
       "Darnath",
       "Darnek",
@@ -10346,6 +10368,7 @@
       "Dernok",
       "Dernoth",
       "Dertha",
+      "Devoni",
       "Dhuhr",
       "Dimgad",
       "Dimghor",
@@ -10405,6 +10428,7 @@
       "Dunuz",
       "Durak",
       "Durath",
+      "Duree",
       "Durghrol",
       "Durgo",
       "Durgug",
@@ -10440,17 +10464,23 @@
       "Dworak",
       "Dworath",
       "Dworuz",
+      "Edlyn",
       "Egbar",
       "Egrun",
+      "Eilianhilt",
       "Ekald",
       "Ekalf",
       "Ekeli",
       "Ekern",
+      "Eldrida",
       "Elsa",
       "Embar",
       "Endri",
+      "Engilfrit",
       "Enrig",
+      "Eonhilt",
       "Erika",
+      "Esma",
       "Ethald",
       "Ethalf",
       "Etheli",
@@ -10497,11 +10527,14 @@
       "Fix",
       "Fiz",
       "Fogi",
+      "Fonsa",
       "Fozi",
       "Franziska",
       "Freda",
+      "Frenchin",
       "Friga",
       "Frigu",
+      "Fronika",
       "Fudgbiz",
       "Fudigur",
       "Fudiz",
@@ -10513,10 +10546,16 @@
       "Furbeth",
       "Furbiz",
       "Furgil",
+      "Galan",
+      "Galea",
+      "Gamila",
+      "Gamona",
       "Ganrof",
       "Garil",
+      "Gemmon",
       "Gendag",
       "Gendhagz",
+      "Gennadea",
       "Gerdag",
       "Gerdhagz",
       "Gerek",
@@ -10525,6 +10564,7 @@
       "Gert",
       "Gerta",
       "Gerti",
+      "Gertra",
       "Gerutin",
       "Gimgar",
       "Gimgur",
@@ -10535,6 +10575,7 @@
       "Girti",
       "Girtu",
       "Girutin",
+      "Gloren",
       "Godri",
       "Gogri",
       "Gomrund",
@@ -10576,7 +10617,8 @@
       "Grannt",
       "Grath",
       "Grax",
-      "Gréta",
+      "Grida",
+      "Grizal",
       "Grodin",
       "Grom",
       "Grond",
@@ -10602,6 +10644,7 @@
       "Grux",
       "Gruz",
       "Gruzhdrin",
+      "Gréta",
       "Gunrof",
       "Guril",
       "Haakon",
@@ -10627,7 +10670,9 @@
       "Hatherath",
       "Hathok",
       "Hathoth",
+      "Heldin",
       "Helga",
+      "Helgar",
       "Helgi",
       "Hergad",
       "Hergar",
@@ -10639,6 +10684,7 @@
       "Hirgur",
       "Hiril",
       "Hokni",
+      "Holda",
       "Hud",
       "Hudoghur",
       "Hummir",
@@ -10652,6 +10698,7 @@
       "Hurgu",
       "Huruz",
       "Hurz",
+      "Husina",
       "Huziruz",
       "Huzon",
       "Huzoz",
@@ -10692,10 +10739,15 @@
       "Imruz",
       "Indri",
       "Indrim",
+      "Inga",
       "Ingag",
+      "Ingardas",
+      "Ingeida",
+      "Ingina",
       "Ingrid",
       "Ingrim",
       "Ingug",
+      "Ingundas",
       "Inrig",
       "Inzag",
       "Iodi",
@@ -10706,6 +10758,7 @@
       "Irikth",
       "Irikz",
       "Iril",
+      "Irmina",
       "Irna",
       "Irnak",
       "Irnath",
@@ -10774,6 +10827,7 @@
       "Kadzakh",
       "Kadzaz",
       "Kagar",
+      "Kalea",
       "Kali",
       "Kalia",
       "Karakin",
@@ -10801,6 +10855,7 @@
       "Ked",
       "Kedh",
       "Keduron",
+      "Kemma",
       "Keterbrim",
       "Ketil",
       "Ketra",
@@ -10824,6 +10879,8 @@
       "Kittru",
       "Kituron",
       "Korri",
+      "Kotafrit",
+      "Kotahilt",
       "Kothik",
       "Kothith",
       "Kothragh",
@@ -10865,17 +10922,22 @@
       "Kurzug",
       "Kutrin",
       "Kutru",
+      "Laka",
       "Lakin",
       "Lanki",
       "Lathi",
       "Lathin",
+      "Leena",
       "Lenka",
       "Lenki",
       "Letha",
       "Lethi",
       "Lizi",
       "Lizu",
+      "Loera",
       "Logh",
+      "Lora",
+      "Lorata",
       "Lunn",
       "Luzi",
       "Luzin",
@@ -10886,10 +10948,14 @@
       "Marath",
       "Marg",
       "Marz",
+      "Mehthilt",
+      "Melanna",
       "Meni",
       "Menni",
       "Mini",
+      "Minna",
       "Minni",
+      "Mistila",
       "Modra",
       "Modru",
       "Mondokh",
@@ -10910,8 +10976,10 @@
       "Nagdin",
       "Naharg",
       "Naharz",
+      "Nanda",
       "Nandak",
       "Nandath",
+      "Nanna",
       "Nardak",
       "Nardath",
       "Nargond",
@@ -10947,6 +11015,7 @@
       "Orug",
       "Orz",
       "Orzak",
+      "Osanna",
       "Oterbrim",
       "Oth",
       "Othag",
@@ -10972,9 +11041,11 @@
       "Ranzkin",
       "Rathin",
       "Razin",
+      "Reiarin",
       "Rhodkerz",
       "Rhodtherg",
       "Rhodzirg",
+      "Rihilt",
       "Rimik",
       "Rimith",
       "Rimiz",
@@ -11017,8 +11088,11 @@
       "Runur",
       "Ruzin",
       "Sambar",
+      "Sanne",
       "Sifna",
       "Sifnu",
+      "Sigifrit",
+      "Sigifrith",
       "Sigrid",
       "Sigrun",
       "Silma",
@@ -11051,6 +11125,7 @@
       "Sundrim",
       "Suni",
       "Sunni",
+      "Svenrina",
       "Szorinu",
       "Szorni",
       "Szornu",
@@ -11074,6 +11149,7 @@
       "Taril",
       "Tarma",
       "Tarmi",
+      "Tarni",
       "Tarril",
       "Tengag",
       "Tengaz",
@@ -11092,6 +11168,7 @@
       "Thax",
       "Thaz",
       "Theda",
+      "Theodfirt",
       "Thidi",
       "Thidu",
       "Thindra",
@@ -11116,6 +11193,7 @@
       "Thoknu",
       "Thoknur",
       "Thokruz",
+      "Thora",
       "Thorgrim",
       "Thoril",
       "Thorri",
@@ -11125,6 +11203,7 @@
       "Thubruz",
       "Thurabrak",
       "Thurabrath",
+      "Thurma",
       "Thurmu",
       "Thurrick",
       "Thurrikth",
@@ -11199,6 +11278,7 @@
       "Unrig",
       "Unvil",
       "Unvul",
+      "Uote",
       "Urg",
       "Urgdath",
       "Urgduz",
@@ -11241,6 +11321,8 @@
       "Vanyra",
       "Vuli",
       "Vulli",
+      "Winnifer",
+      "Woda",
       "Zagnag",
       "Zagnaz",
       "Zak",
@@ -11592,6 +11674,122 @@
           },
           "min": 20,
           "max": 20
+        }
+      ]
+    },
+    "alsoIn": [
+      {
+        "book": "guide-des-nains",
+        "page": 39,
+        "quote": "Alaric"
+      }
+    ],
+    "echanges": {
+      "gatedByRule": {
+        "id": "carrieres-naines-dpg"
+      },
+      "source": {
+        "book": "guide-des-nains",
+        "page": 55,
+        "note": "DPG 20 l.31-45"
+      },
+      "maison": "Le livre ne donne ni la quantité de munitions ni les pièces de l’armure de plates : douze munitions, le compte des balles du Duelliste et du Cavalier léger, et le plastron, les brassards et les jambières avec le heaume.",
+      "lignes": [
+        {
+          "objets": [
+            "arme-simple"
+          ],
+          "contre": [
+            {
+              "id": "hache-naine"
+            },
+            {
+              "id": "marteau-nain"
+            }
+          ]
+        },
+        {
+          "groupes": [
+            "cavalerie",
+            "escrime",
+            "parade"
+          ],
+          "contre": [
+            {
+              "id": "bouclier"
+            },
+            {
+              "lot": [
+                {
+                  "id": "pistolet"
+                },
+                {
+                  "id": "balle-et-poudre",
+                  "count": {
+                    "fixed": 12
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "groupes": [
+            "arc"
+          ],
+          "contre": [
+            {
+              "lot": [
+                {
+                  "id": "arbalete-naine"
+                },
+                {
+                  "id": "carreau",
+                  "count": {
+                    "fixed": 12
+                  }
+                }
+              ]
+            },
+            {
+              "lot": [
+                {
+                  "id": "arquebuse-naine"
+                },
+                {
+                  "id": "balle-et-poudre",
+                  "count": {
+                    "fixed": 12
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "betes": [
+            "cheval-de-monte",
+            "cheval-de-guerre-leger",
+            "destrier-cheval-de-guerre-lourd"
+          ],
+          "contre": [
+            {
+              "lot": [
+                {
+                  "id": "plastron"
+                },
+                {
+                  "id": "brassards"
+                },
+                {
+                  "id": "jambieres-d-acier"
+                },
+                {
+                  "id": "heaume"
+                }
+              ]
+            }
+          ]
         }
       ]
     }

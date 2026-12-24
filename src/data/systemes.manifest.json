@@ -87,6 +87,18 @@
     "notes": "—"
   },
   {
+    "id": "voyage-aerien",
+    "type": "systemes.manifest",
+    "label": "Voyage aérien",
+    "modules": [
+      "src/noyau/airVoyageFlow.ts",
+      "src/engine/airNavigation.ts"
+    ],
+    "etat": "partiel",
+    "ticket": "#7421 (le Critique de l’enveloppe et de la nacelle vient au lot A4)",
+    "notes": "—"
+  },
+  {
     "id": "voyage-maritime",
     "type": "systemes.manifest",
     "label": "Voyage maritime",

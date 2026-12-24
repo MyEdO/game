@@ -689,7 +689,7 @@ describe('buildHero — bout en bout', () => {
 });
 
 describe('Possessions — emplacement `{wildcard:\'arme\'}` (LDB 05 l.542-583, construct de choix d\'équipement)', () => {
-  const WEAPON_SLOT = emplacementsDeDotation(dotationsDuHeros('pretre-guerrier', undefined, cat)).find((e) => e.sorte === 'joker')!.adresse;
+  const WEAPON_SLOT = emplacementsDeDotation(dotationsDuHeros({}, 'pretre-guerrier', undefined, cat)).find((e) => e.sorte === 'joker')!.adresse;
 
   it('trappingChoices (id STABLE) résout l\'emplacement en l\'objet catalogue choisi', () => {
     // Prêtre Guerrier (Novice) : seule carrière du LDB à porter { wildcard: 'arme' } (l.1).
