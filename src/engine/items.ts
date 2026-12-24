@@ -121,7 +121,7 @@ import { type TraitInstance, type TraitsDesignes } from './statEntry';
 import { armesDuProfil, profilDArmeDuTrait, uidDeLArmeDuTrait } from './creatureEquip';
 import { armourPhysiqueAt, sourceDuTraitA, userLePADuTrait } from './armourBypass';
 import { removeGrantedTrait, sameInstance } from './grantedTraits';
-import { synchroniserLesTraitsDesObjets } from './traitsDesObjets';
+import { synchroniserLesTraitsConferes } from './traitsConferes';
 import { passifsDesObjetsPortes } from './passifsDObjet';
 import { finDEffet, reconcilierLesBlessures, removeActiveEffects } from './conditions';
 import type { RaisonDuRefus, SourceDuFait } from './journal';
@@ -1857,7 +1857,7 @@ export function recomputeLoadout(c: Combatant, cat: Catalogue = catalogueDuProce
 
   c.weapons = weapons;
   c.armour = armour;
-  synchroniserLesTraitsDesObjets(c, cat);
+  synchroniserLesTraitsConferes(c, cat);
   c.encumbrance = totalEncumbrance(c, cat);
 }
 
@@ -1874,9 +1874,9 @@ export function armementDuPorteurVariable(c: Combatant, cat: Catalogue = catalog
   });
 }
 
-/** Le porteur reprojeté `c`, ses Traits d'objet rapprochés de ce qu'il porte et tient. Mute et rend `c`. */
-function avecLesTraitsDesObjets(c: Combatant, cat: Catalogue): Combatant {
-  synchroniserLesTraitsDesObjets(c, cat);
+/** Le porteur reprojeté `c`, ses Traits conférés rapprochés de ce qu'il porte et tient. Mute et rend `c`. */
+function avecLesTraitsConferes(c: Combatant, cat: Catalogue): Combatant {
+  synchroniserLesTraitsConferes(c, cat);
   return c;
 }
 
@@ -1889,7 +1889,7 @@ export function porteurAvecArmementEffectif(c: Combatant, cat: Catalogue = catal
   const enMain = calcul.weapons.filter((w) => w.uid != null && objetsPortes.has(w.uid));
   const synthetiques = c.weapons.filter((w) => (w.uid == null || !objetsPortes.has(w.uid)) && !isUnarmed(w));
   const mainsNues = calcul.weapons.find(isUnarmed);
-  return avecLesTraitsDesObjets({
+  return avecLesTraitsConferes({
     ...c,
     weapons: [...enMain, ...synthetiques, ...(mainsNues ? [c.weapons.find(isUnarmed) ?? mainsNues] : [])],
     ...(!c.loadouts?.length ? { loadouts: calcul.loadouts, activeLoadoutId: calcul.activeLoadoutId } : {}),
@@ -1904,7 +1904,7 @@ export function porteurALEquipementEffectif(c: Combatant, cat: Catalogue = catal
   if (items === avant) return porteurAvecArmementEffectif(c, cat);
   const calcul: Combatant = { ...c, items, loadouts: c.loadouts?.map((set) => ({ ...set })) };
   recomputeLoadout(calcul, cat);
-  return porteurAvecArmementEffectif(avecLesTraitsDesObjets({ ...c, items, armour: calcul.armour, encumbrance: calcul.encumbrance }, cat), cat);
+  return porteurAvecArmementEffectif(avecLesTraitsConferes({ ...c, items, armour: calcul.armour, encumbrance: calcul.encumbrance }, cat), cat);
 }
 
 /**

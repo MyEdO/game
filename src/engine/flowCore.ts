@@ -282,6 +282,24 @@ export interface MagieEnLecture {
  *  se joue. DSLF 118 l.17 ; DSLF 121 l.13-15 */
 export interface ActiviteDuTest { id: string; gibier?: string; milieux: readonly string[] }
 
+/** Ce qu'un corps trouve là où il se tient, lu par les Conditions du lieu et de l'arène, chacune son fait. */
+export interface FaitsDuLieu {
+  /** L'éclairage de sa case, quel que soit le regard, et l'id de son terrain (`terrains.json`) : aucun sans scène ni case. */
+  readonly eclairage: Extract<Condition, { kind: 'eclairage' }>['est'][number] | undefined;
+  readonly terrain: string | undefined;
+  /** Aucun intérieur ne l'abrite du ciel. */
+  readonly pleinAir: boolean;
+  /** Les milieux du site (`milieux.json`). */
+  readonly milieux: readonly string[];
+  readonly enEspaceClos: boolean;
+  /** Un adversaire vivant est dans sa Ligne de Vue ; aucun ne le voit, d'un au moins ; il est Engagé. */
+  readonly foeInLoS: boolean;
+  readonly hiddenFromFoes: boolean;
+  readonly engaged: boolean;
+  /** Distance (cases) à l'adversaire vivant le plus proche, +∞ sans aucun. */
+  readonly nearestFoeDist: number;
+}
+
 /** Contexte d'évaluation d'une Condition (lecture seule) — ensemble CLOS : drapeaux, horloge, et état
  *  VIVANT du groupe (mort/inventaire/bourse). `party`/`money` absents → les conditions d'état sont false. */
 export interface ConditionCtx {
@@ -345,26 +363,16 @@ export interface ConditionCtx {
   groupeAdverse?: string;
   /** CAUSE de l'effarouchement courant ('noise'/'magic') — lue par la Condition `startleCause` (exemption Dressé). */
   startleCause?: 'noise' | 'magic';
-  /** Un adversaire vivant est-il dans la Ligne de Vue du porteur — lu par la Condition `foeInLoS`
-   *  (sortie de Frénésie, fuite/récupération du Brisé). Précalculé sur la `battle` par l'appelant. */
-  foeInLoS?: boolean;
   /** Verdict de l'affliction qui porte l'effet sur sa Cible en vue — lu par `cibleEnVue`. Absent = rien en vue. */
   cibleEnVue?: CibleEnVue;
-  /** Aucun adversaire vivant ne voit l'acteur (sens foe→acteur) — lu par `hiddenFromFoes` (Brisé caché). */
-  hiddenFromFoes?: boolean;
-  /** Le porteur se tient-il sur une case en pleine lumière — lu par `enPleineLumiere`. Précalculé par l'appelant. */
-  enPleineLumiere?: boolean;
-  /** Le porteur du Test se tient-il sur une case d'espace clos — lu par `enEspaceClos`. */
-  readonly enEspaceClos?: boolean;
-  /** L'acteur est-il Engagé avec un adversaire — lu par `engaged` (gate de récupération du Brisé). */
-  engaged?: boolean;
+  /** Les faits du lieu de la cible ou du lanceur (`faitsDuLieu`, `src/noyau/faitsDuLieu.ts`), `undefined` sans cet acteur.
+   *  Absent → la Condition qui les lit lève. */
+  faitsDuLieu?: (qui: ActorRef) => FaitsDuLieu | undefined;
   /** L'acteur, actif, a-t-il bougé ou agi pendant son tour — lu par `aBougeOuAgi`. */
   aBougeOuAgi?: boolean;
   /** L'événement met-il en jeu l'élan du porteur : la pose de l'État qu'il gagne (`FaitsDeLaPose`), la touche malgré sa
    *  défense réussie — lu par `elanEnJeu`. */
   elanEnJeu?: boolean;
-  /** Distance (cases) à l'adversaire vivant le plus proche — lue par `nearestFoe`. +∞ si aucun. */
-  nearestFoeDist?: number;
   /** Les alliés au contact du porteur — lus par `allieAuContact`, dont `tel` s'évalue avec l'allié pour `target`.
    *  Précalculés sur la `battle` par l'appelant. */
   alliesAuContact?: ActorView[];
@@ -472,7 +480,13 @@ function valeurComparee(v: number | (CompareSubject & { factor?: number }), ctx:
 }
 
 /** L'id que désigne `r` : l'argument de l'objet jugé, ou le sien. */
-const designation = (r: { readonly id: string }, magie: MagieEnLecture): string | undefined => (designeLArgument(r) ? magie.arg : r.id);
+const designation = (r: { readonly id: string }, magie: MagieEnLecture | undefined): string | undefined => (designeLArgument(r) ? magie?.arg : r.id);
+
+/** Les faits du lieu de `qui` pour la Condition `kind`. Un contexte sans eux LÈVE : la Condition y serait fausse en silence. */
+function faitsLus(ctx: ConditionCtx, kind: Condition['kind'], qui: ActorRef = 'target'): FaitsDuLieu | undefined {
+  if (!ctx.faitsDuLieu) throw new Error(`Condition « ${kind} » : aucun fait du lieu dans le contexte — seuls les contextes du combat, des sorts, des consommables et des Tests (\`faitsDuLieu\`, src/noyau/faitsDuLieu.ts) la résolvent.`);
+  return ctx.faitsDuLieu(qui);
+}
 
 export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue = catalogueDuProcessus()): boolean {
   switch (cond.kind) {
@@ -642,17 +656,26 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'woundsDealt': return applyCompareOp(ctx.woundsDealt ?? 0, cond.op, cond.value);
     case 'engagedAdvantageGap': return applyCompareOp(ctx.engagedAdvantageGap ?? 0, cond.op, cond.value);
     case 'engagedAdvantageLead': return applyCompareOp(ctx.engagedAdvantageLead ?? 0, cond.op, cond.value);
-    case 'foeInLoS': return !!ctx.foeInLoS;
+    case 'foeInLoS': return !!faitsLus(ctx, cond.kind)?.foeInLoS;
     case 'cibleEnVue': return !!(cond.hostiles ? ctx.cibleEnVue?.hostile : ctx.cibleEnVue?.present);
-    case 'hiddenFromFoes': return !!ctx.hiddenFromFoes;
-    case 'enPleineLumiere': return !!ctx.enPleineLumiere;
-    case 'enEspaceClos': return !!ctx.enEspaceClos;
-    case 'engaged': return !!ctx.engaged;
+    case 'hiddenFromFoes': return !!faitsLus(ctx, cond.kind)?.hiddenFromFoes;
+    case 'enEspaceClos': return !!faitsLus(ctx, cond.kind)?.enEspaceClos;
+    case 'engaged': return !!faitsLus(ctx, cond.kind)?.engaged;
+    case 'eclairage': {
+      const eclairage = faitsLus(ctx, cond.kind, cond.who)?.eclairage;
+      return eclairage !== undefined && cond.est.includes(eclairage);
+    }
+    case 'terrain': {
+      const terrain = faitsLus(ctx, cond.kind, cond.who)?.terrain;
+      return cond.est.some((t) => t === terrain);
+    }
+    case 'pleinAir': return !!faitsLus(ctx, cond.kind)?.pleinAir;
+    case 'milieu': return trouveDans(faitsLus(ctx, cond.kind)?.milieux ?? [], cond.est, cat);
     case 'aBougeOuAgi': return !!ctx.aBougeOuAgi;
     case 'elanEnJeu': return !!ctx.elanEnJeu;
     case 'astreVisible': {
-      const astre = ctx.magie && entreeDe('astres', designation(cond.astre, ctx.magie), cat);
-      return !!astre && ctx.magie!.pleinAir && astre.deNuit === isNight(ctx.gameTime);
+      const astre = entreeDe('astres', designation(cond.astre, ctx.magie), cat);
+      return !!(ctx.magie ?? faitsLus(ctx, cond.kind))?.pleinAir && !!astre && astre.deNuit === isNight(ctx.gameTime);
     }
     case 'objetIdentifie': return ctx.magie?.motPrononce === true;
     case 'respectDesExigences': {
@@ -676,7 +699,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       && (cond.milieux === undefined || trouveDans(ctx.activiteDuTest.milieux, cond.milieux, cat));
     case 'crewTest': return !!ctx.crewTest;
     case 'roundDeCombat': return !!ctx.roundDeCombat;
-    case 'nearestFoe': return applyCompareOp(ctx.nearestFoeDist ?? Infinity, cond.op, cond.value);
+    case 'nearestFoe': return applyCompareOp(faitsLus(ctx, cond.kind)?.nearestFoeDist ?? Infinity, cond.op, cond.value);
     case 'capability': {
       const a = cond.who === 'caster' ? ctx.caster : ctx.target;
       return a ? applyCompareOp(a.capabilities?.[cond.id] ?? 0, cond.op ?? '>=', cond.value ?? 1) : false;

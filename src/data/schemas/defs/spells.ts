@@ -10,7 +10,7 @@ import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { castingNumberModSchema } from '../grammaire/valeurs';
 import {
-  conditionSchema,
+  conditionSurLaVue,
   mecaniqueDe,
   objetsDuPrixSchema,
   perSLSchema,
@@ -128,7 +128,7 @@ const champs = {
   opposed: nommerChamps(z.strictObject({
     ...sujetDuJetSchema.shape,
     /** Évaluée par cible, lanceur et cible : fermée, la cible ne s'oppose pas (`openCastOpposition`). #6035 */
-    garde: conditionSchema.optional(),
+    garde: conditionSurLaVue('Cibles qui s’opposent').optional(),
   }), { skill: { label: 'Compétence' }, characteristic: { label: 'Caractéristique' }, garde: { label: 'Cibles qui s’opposent' } }).optional(),
   /** CRB 071 l.87 */
   contactALaMain: z.literal(true).optional(),

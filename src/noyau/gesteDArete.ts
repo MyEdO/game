@@ -39,6 +39,7 @@ import { estJete } from '../engine/tests';
 import { ouvrirLesDegatsDeChute, effectTargets, openSkillTest } from './combatEffects';
 import { condCtx } from './bourseFlow';
 import { combatConditionCtx } from './combat/flowEval';
+import { faitsDuLieu } from './faitsDuLieu';
 import { placeCombatant } from './monde/spawn';
 import { t } from '../i18n';
 import { touchActors } from './combatOrParty';
@@ -324,7 +325,7 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
       poserLeGroupe(get, set, to);
     }
     if (plan.kind === 'test') {
-      const contexte = battle ? combatConditionCtx(mover, {}) : condCtx(get);
+      const contexte = battle ? combatConditionCtx(mover, {}, faitsDuLieu(get)) : condCtx(get);
       const { flow, escalade } = plan;
       openSkillTest(get, set, flow.test, contexte, flow.reussite, flow.echec, { ...(battle ? { actorId: mover.id } : {}), escalade });
     }

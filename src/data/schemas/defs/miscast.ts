@@ -5,11 +5,11 @@ import { document } from '../grammaire/document';
 import { couvertureDeclareeDuDe, type TableTiree } from '../grammaire/couverture-table';
 import { ref, refs } from '../grammaire/ref';
 import { plageOuverteSchema, sourceRefSchema } from '../grammaire/valeurs';
-import { conditionAuxKinds, graviteSchema, relanceSchema, remplacementDeTableSchema } from '../grammaire/campagne';
+import { graviteSchema, relanceSchema, remplacementDeTableSchema } from '../grammaire/campagne';
 import type { Condition } from '../../../engine/flowCore';
 import type { MiscastSeverity } from '../../../engine/miscast';
 import { cleDeTableDuDomaineSchema } from './domains';
-import { executeesDe, gameOpSchema, opsAuPecheSchema, testFixeSchema, porteurDeTestFixe } from '../grammaire/mecanique';
+import { conditionAuxKinds, executeesDe, gameOpSchema, opsAuPecheSchema, testFixeSchema, porteurDeTestFixe } from '../grammaire/mecanique';
 
 export const file = 'miscast.json';
 export const famille = 'entite';

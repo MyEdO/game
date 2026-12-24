@@ -195,6 +195,7 @@ import {
   runFlow,
 } from './combatEffects';
 import { combatConditionCtx } from './combat/flowEval';
+import { faitsDuLieu } from './faitsDuLieu';
 import type { MovementBlockReason } from './combatFlow';
 import { entrerParLaPoursuite, mettreAuContactDeLaProie, offrirDeRenoncerAuCoup } from './poursuiteDuCombat';
 import { t } from '../i18n';
@@ -1688,7 +1689,7 @@ export function createCombatSlice(get: Get, set: Set) {
       set({ battle: { ...b, action: null, log: prolonger(get(), b.log, [evDuGeste('information', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'direction-equipe' } })]) } }); // le Test EST l'Action (réussite ou non)
       openSkillTest(get, set,
         { skill: { id: 'commandement' }, difficulty: 'intermediaire', label: t('cs.teamCommandTest'), stake: combatStakeRef('equipe-direction', undefined, get().catalogue) },
-        combatConditionCtx(active, {}), onSuccess, EMPTY_FLOW, { actorId: active.id });
+        combatConditionCtx(active, {}, faitsDuLieu(get)), onSuccess, EMPTY_FLOW, { actorId: active.id });
       bus.emit(EVT.SCENE_DIRTY);
     },
     // Sous `commandementDuLDB`, le Test est l'Action, et la réussite transfère 1 Avantage, plus 1 par DR (LDB 09 l.128 ;
@@ -1708,7 +1709,7 @@ export function createCombatSlice(get: Get, set: Set) {
       if (duLDB) set({ battle: { ...markActed(get, set), action: null } }); // le Test EST l'Action
       journaliser(get, set, [], 'information', { extra: [evDuGeste('information', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'transmettre-le-momentum' } })] });
       openSkillTest(get, set, { skill: { id: 'commandement' }, difficulty: DIFFICULTE_PAR_DEFAUT, label: garanti(entreeDe('actions', 'transmettre-le-momentum', cat), 'transmettre-le-momentum', 'action').label, stake: combatStakeRef('momentum-transmis', undefined, cat) },
-        combatConditionCtx(active, {}), onSuccess, EMPTY_FLOW, { actorId: active.id });
+        combatConditionCtx(active, {}, faitsDuLieu(get)), onSuccess, EMPTY_FLOW, { actorId: active.id });
       bus.emit(EVT.SCENE_DIRTY);
     },
     // Sous `commandementDuLDB` : LDB 09 l.124-126 ; LDB 13 l.106, l.118. Sinon : CRB 037 l.27 ; A51 de #6165.
@@ -1756,7 +1757,7 @@ export function createCombatSlice(get: Get, set: Set) {
       }
       journaliser(get, set, [], 'information', { extra: [evDuGeste('information', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'encourager' } })] });
       openSkillTest(get, set, { skill: { id: 'commandement' }, difficulty: DIFFICULTE_PAR_DEFAUT, label: t('cs.encouragerTest'), stake: combatStakeRef('encouragement', undefined, cat) },
-        combatConditionCtx(active, {}), onSuccess, EMPTY_FLOW, { actorId: active.id });
+        combatConditionCtx(active, {}, faitsDuLieu(get)), onSuccess, EMPTY_FLOW, { actorId: active.id });
       bus.emit(EVT.SCENE_DIRTY);
     },
     // LDB 09 l.204, l.273 ; CRB 037 l.31-37
@@ -2602,7 +2603,7 @@ export function createCombatSlice(get: Get, set: Set) {
       // Test est PERSONNEL — `noSupport` (LDB 09 l.308, LDB 12 l.197).
       openSkillTest(get, set,
         { skill: { id: skillId }, difficulty: 'intermediaire', label: libelleDElan('testDeCompetence', undefined, cat), noSupport: true, stake: combatStakeRef('competence-avantage', { entryId: skillId, values: { capChar } }, cat) },
-        combatConditionCtx(active, {}), EMPTY_FLOW, EMPTY_FLOW,
+        combatConditionCtx(active, {}, faitsDuLieu(get)), EMPTY_FLOW, EMPTY_FLOW,
         { actorId: active.id, combatAdvantage: { combatantId: active.id, cap }, cancellable: true });
     },
   };

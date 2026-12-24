@@ -4,7 +4,7 @@
 import { CharKey, Characteristics, Combatant, effectRef, type ActiveEffect, type MaximumDesBlessures, type Weapon } from './types';
 import { isPrayerFamily } from './combatFeatures/types';
 import type { CodexTarget } from './ruleRefs';
-import { penalitesDeCarac, passiveCharLines, sommeCharModsAdditifs, passiveMods, sommeAttrMods } from './trauma';
+import { volatilsDeCarac, passiveCharLines, sommeCharModsAdditifs, passiveMods, sommeAttrMods } from './trauma';
 import type { PassiveMod } from './ops';
 import { traitCharMods, traitCapability, isSwarm } from './traits/dispatch';
 import { apportsDesTalents } from './talentsPossedes';
@@ -61,8 +61,8 @@ interface VolatileEntry { label: string; value: number; ref?: CodexTarget; pool?
 
 /** Contributions VOLATILES étiquetées RETENUES pour une Caractéristique — source UNIQUE de
  *  `effectiveChar` (leur Σ) et de `volatileCharLines` (leur affichage, issue #202). Un pool ne garde que
- *  son meilleur bonus et sa pire pénalité (`effectPool`) ; le reste — effets hors pool, réductions
- *  passives (traumatisme, faim…, `traumaCharPenaltiesLabeled`) — est retenu en entier. Sépare la BASE
+ *  son meilleur bonus et sa pire pénalité (`effectPool`) ; le reste — effets hors pool, passifs
+ *  volatils (traumatisme, faim, effet…, `traumaCharPenaltiesLabeled`) — est retenu en entier. Sépare la BASE
  *  (permanente : `characteristics` + `passiveCharSum`) des contributions volatiles ; l'Agilité y ajoute son malus
  *  d'Encombrement, hors pool (`chargeSurLAgilite`). `mods` : `passiveMods(c, cat)`. */
 function volatileCharEntries(c: Combatant, key: CharKey, retenu: (e: ActiveEffect) => boolean, cat: Catalogue, mods: readonly PassiveMod[]): VolatileEntry[] {
@@ -79,7 +79,7 @@ function volatilesHorsCharge(c: Combatant, key: CharKey, retenu: (e: ActiveEffec
   // Effet actif : son `label` propre + son renvoi (`effectRef`) — MÊME règle que les passifs (#1153).
   const entries: VolatileEntry[] = effetsAgissants(c).filter((e) => e.characteristic === key && retenu(e))
     .map((e) => ({ label: e.label, value: e.bonus, ref: effectRef(e), pool: effectPool(e, cat) }));
-  entries.push(...penalitesDeCarac(mods, key, cat).map((p) => ({ label: p.label, value: p.mod, ref: p.ref, pool: poolDeNonCumul(p.src, cat) })));
+  entries.push(...volatilsDeCarac(mods, key, cat).map((p) => ({ label: p.label, value: p.mod, ref: p.ref, pool: poolDeNonCumul(p.src, cat) })));
   return retenirParPool(entries);
 }
 

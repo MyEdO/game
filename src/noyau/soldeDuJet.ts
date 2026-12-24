@@ -3,7 +3,6 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { activeDRDuBras, drDesTestsBruts, sourcesDAvantage } from '../engine/conditions';
 import { evalCondition, type Condition } from '../engine/flowCore';
 import { talentTestSLBonus } from '../engine/magic';
-import { isEngaged } from '../engine/engagement';
 import { charDRBonusOf, skillDRBonus } from '../engine/ops';
 import { soldeDuTest } from '../engine/reverseToken';
 import { sequellesDuTest } from '../engine/sequellesDuTest';
@@ -24,26 +23,23 @@ import {
 import { sommeDesModificateursDR, type Combatant, type ReverseQuery } from '../engine/types';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { EtatDeJeu } from './etat';
+import { faitsDuLieu, type EtatDuLieu } from './faitsDuLieu';
 import { drDeTouteIssue } from './ligneDeJet';
 import { milieuxDuTest } from './milieuxDeLaCarte';
 import { drDuChefDeGuerreEnVue } from './monde/commandTeam';
 import { porteurParId } from './monde/combatants';
-import { estUnEspaceClos } from './monde/path';
 import { sourcesDeMonture } from './mount';
 
 export type PartieLue = EtatDeJeu & Partial<CatalogueDeLaPartie>;
 
-/** Les Conditions `when` de la ligne « Tests » d'un Talent, jugées sur la partie `s`, le cadre `cadre` du Test et son porteur :
- *  engagé ou non (`isEngaged`), et sa case (`estUnEspaceClos`), lus aux seules Conditions qui les demandent. LDB 10 l.19 */
-export function conditionsTenues(
-  s: Pick<EtatDeJeu, 'flags' | 'gameTime' | 'battle' | 'scene' | 'partyPos'> & Partial<CatalogueDeLaPartie>, cadre?: CadreDuTest,
-): (cond: Condition, porteur: Combatant) => boolean {
-  const cat = catalogueDu(s);
+/** Les Conditions `when` de la ligne « Tests » d'un Talent, jugées sur la partie `s`, le cadre `cadre` du Test et le lieu de son
+ *  porteur (`faitsDuLieu`). LDB 10 l.19 */
+export function conditionsTenues(s: EtatDuLieu, cadre?: CadreDuTest): (cond: Condition, porteur: Combatant) => boolean {
+  const lieu = faitsDuLieu(() => s);
   return (cond, porteur) => evalCondition(cond, {
     flags: s.flags, gameTime: s.gameTime, roundDeCombat: !!s.battle, activiteDuTest: cadre?.activite, actionDuTest: cadre?.action, crewTest: cadre?.equipage,
-    get engaged() { return !!s.battle && isEngaged(porteur, s.battle.combatants, cat); },
-    get enEspaceClos() { return !!s.scene && estUnEspaceClos(s.scene, porteur.pos ?? s.partyPos, cat); },
-  }, cat);
+    faitsDuLieu: () => lieu.duCorps(porteur),
+  }, catalogueDu(s));
 }
 
 /** Le DR que `actor` n'ajoute qu'au Test `test` réussi, sous le cadre `cadre` : ses Talents liés (`talentTestSLBonus`,

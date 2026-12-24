@@ -300,7 +300,7 @@ export function lineOfSightCover(
 
 /** Ligne de Vue DÉGAGÉE de `from` vers `to` (fumées comprises) ? Wrapper bas-niveau UNIQUE du
  *  `!lineOfSightCover(...).blocked` — la directionnalité EST le couple `from→to` (le couvert d'adjacence
- *  rend `blocked` non symétrique). Toutes les itérations de LdV (visibilité, `tileSeenByFoe`, `hasFoeInLoS`)
+ *  rend `blocked` non symétrique). Toutes les itérations de LdV (visibilité, `tileSeenByFoe`)
  *  s'y branchent au lieu de recopier le `!...blocked`. */
 export const losClear = (scene: Scene, from: PiedPose, to: CorpsVise, smoke: readonly PartDeZone[] = [], cat: Catalogue = catalogueDuProcessus()): boolean =>
   !lineOfSightCover(scene, from, to, [], smoke, cat).blocked;

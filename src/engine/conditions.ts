@@ -68,6 +68,8 @@ import {
   passifsDuPorteur,
   passiveMods,
   passiveGlobalTestParts,
+  montantDuTestMod,
+  sousLesPools,
   settleHealedCriticals,
 } from './trauma';
 import { effetsAgissants, memeSource } from './suspension';
@@ -1221,12 +1223,13 @@ export function sourcesDAvantage(c: Combatant, sujet: SujetDAvantage, whenHolds:
   return sources.map(({ ref, sens }) => ({ label: srcLabel(ref, '', cat), famille: 'jet', ref, sens, cause: `${ref.category}/${ref.id}` }));
 }
 
-/** Les modificateurs de DR que les passifs de `c` hors du pool des États et des Sorts (`testMod { unite: 'dr' }` : objet
- *  porté, mutation, séquelle, maladie, passif projeté par un autre porteur) donnent au Test `ctx`, un par passif, au nom de ce qui l'octroie. Ils cumulent.
- *  CRB 087 l.15, l.79, l.85 ; CRB 084 l.47 */
+/** Les modificateurs de DR que les passifs de `c` hors du pool des États (`testMod { unite: 'dr' }` : objet
+ *  porté, mutation, séquelle, maladie, passif projeté par un autre porteur) donnent au Test `ctx`, un par passif, au nom de ce qui l'octroie. Ils cumulent,
+ *  les Sorts sous leur pool (`sousLesPools`). CRB 087 l.15, l.79, l.85 ; CRB 084 l.47 */
 export function drPassifs(c: Combatant, ctx: EtatTestCtx, cat: Catalogue): LigneDeDR[] {
-  return [...passiveMods(c, cat), ...(c.passifsProjetes ?? [])].flatMap((m) => {
-    if (m.op.op !== 'testMod' || m.op.unite !== 'dr' || m.kind === 'etat' || m.kind === 'magique' || !etatScopeApplies(m.op, ctx, cat)) return [];
+  const siens = sousLesPools(passiveMods(c, cat).filter((m) => m.op.op === 'testMod' && m.op.unite === 'dr' && etatScopeApplies(m.op, ctx, cat)), montantDuTestMod, cat);
+  return [...siens, ...(c.passifsProjetes ?? [])].flatMap((m) => {
+    if (m.op.op !== 'testMod' || m.op.unite !== 'dr' || m.kind === 'etat' || !etatScopeApplies(m.op, ctx, cat)) return [];
     const { label, ref } = passivePartLine(m, m.op.amount, cat);
     return [{ label, dr: m.op.amount, famille: 'jet' as const, ref }];
   });
@@ -1282,10 +1285,11 @@ export { passivePartLine };
 // Ré-exportée ici pour ses consommateurs historiques — UNE définition, deux chemins d'import.
 export { effectRef } from './types';
 
-/** Les `testMod` globaux du corps, de l'équipement et des maladies (`passiveGlobalTestParts`) qui portent sur le Test `ctx`,
+/** Les `testMod` globaux du corps, de l'équipement, des maladies et des passifs d'effet (`passiveGlobalTestParts`) qui portent sur le Test `ctx`,
  *  un par émetteur, à son nom. MSRC 16 l.152 ; ADE II 02 l.753 ; ADE II 04 l.483 */
 function passiveGlobalTestLines(c: Combatant, ctx: EtatTestCtx, cat: Catalogue): ModLine[] {
-  return passiveGlobalTestParts(c, cat).flatMap((m) => (m.op.op === 'testMod' && m.op.amount && etatScopeApplies(m.op, ctx, cat) ? [passivePartLine(m, m.op.amount, cat)] : []));
+  const portent = passiveGlobalTestParts(c, cat).filter((m) => m.op.op === 'testMod' && etatScopeApplies(m.op, ctx, cat));
+  return sousLesPools(portent, montantDuTestMod, cat).map((m) => passivePartLine(m, montantDuTestMod(m), cat));
 }
 
 /**
