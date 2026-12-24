@@ -2433,6 +2433,8 @@ export interface BatchParticipant extends RollParticipant {
    *  propriétaire — naval : `crewRoleValue().used`) : son jet le nomme (#4848), la ligne de jet NOMME la
    *  Compétence (Z5), le rôle tenu n'étant que la PROVENANCE. */
   teste: TestDesigne;
+  /** Le nom de ce qui jette sans fiche (`CascadeStep.porteurDuMonde`) : l'équipage. */
+  porteurDuMonde?: string;
   /** Difficulté du Test de la rangée : elle est dans `target`, la ligne la dit (`RollParticipant.difficulty`). */
   difficulty: Difficulty;
   /** Le Soutien que reçoit la rangée, déjà compris dans sa cible (`CascadeStep.support`). LDB 12 l.187-200 */
@@ -2620,6 +2622,8 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
    *  d'un navire ; posée par `worldStep`, `monoStep` porteur `monde`, `displayStep`, `tableStep`) : aucun `actorId`, l'arbitre route l'owner au siège du monde
    *  (`sieges.seatOwns` via le sentinel `WORLD_STEP_OWNER`). */
   worldOwner?: boolean;
+  /** Le nom de ce qui jette au siège MONDE sans fiche : un navire (MDG 12 l.58), une armée (ADE II 08 l.120), un artisan. */
+  porteurDuMonde?: string;
   /** Étape de COUTURE (`rollSeam.coutureStep`) : aucun appel de la partie ne rend la main dessus
    *  (`cascade.franchirLesCoutures`). MyEdO/game#7557 */
   couture?: true;

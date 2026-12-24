@@ -7596,7 +7596,9 @@
               },
               "when": {
                 "kind": "surLesEaux",
-                "milieu": "maritime"
+                "voie": {
+                  "id": "maritime"
+                }
               },
               "donne": "unites"
             },
@@ -7606,14 +7608,18 @@
               },
               "when": {
                 "kind": "surLesEaux",
-                "milieu": "maritime"
+                "voie": {
+                  "id": "maritime"
+                }
               },
               "donne": "unites"
             }
           ]
         },
         "combat": {
-          "compteDoubleDansLEquipage": "maritime"
+          "compteDoubleDansLEquipage": {
+            "id": "maritime"
+          }
         }
       }
     ]
@@ -8691,7 +8697,9 @@
               },
               "when": {
                 "kind": "surLesEaux",
-                "milieu": "fluvial"
+                "voie": {
+                  "id": "fluvial"
+                }
               },
               "donne": "unites"
             },
@@ -8701,14 +8709,18 @@
               },
               "when": {
                 "kind": "surLesEaux",
-                "milieu": "fluvial"
+                "voie": {
+                  "id": "fluvial"
+                }
               },
               "donne": "unites"
             }
           ]
         },
         "combat": {
-          "compteDoubleDansLEquipage": "fluvial"
+          "compteDoubleDansLEquipage": {
+            "id": "fluvial"
+          }
         }
       }
     ]

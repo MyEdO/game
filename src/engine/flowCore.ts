@@ -73,7 +73,6 @@ import { refCouvre, type Id } from '../data/schemas/grammaire/ref';
 // zone d'enjeu, et la redéclarer ici serait la 2ᵉ source du même vocabulaire que #1117 combat.
 import type { StakeRef } from '../data';
 import { actorStatus, ecartDeStatuts, statusMeets, statutTenu } from './social';
-import type { MilieuDeNavigation } from './shipBuild';
 import { gelerLaConstante } from '../lib/gelerProfond';
 import { estObjet } from '../lib/objet.mjs';
 import { unitesDuTrapping } from './items';
@@ -396,9 +395,9 @@ export interface ConditionCtx {
   activiteDuTest?: ActiviteDuTest;
   /** Le Test courant se joue-t-il pendant un Round de combat — lu par la Condition `roundDeCombat`. */
   roundDeCombat?: boolean;
-  /** Les eaux où navigue le porteur du Test, et s'il en a le Savoir — lues par la Condition `surLesEaux` ; `undefined` :
+  /** La voie d'eau où navigue le porteur du Test, et s'il en a le Savoir — lues par la Condition `surLesEaux` ; `undefined` :
    *  il n'est sur aucune. */
-  eaux?: () => { milieu: MilieuDeNavigation; connues: boolean } | undefined;
+  eaux?: () => { voie: string; connues: boolean } | undefined;
 }
 
 /** Évalue une Condition — SOURCE UNIQUE de l'évaluation des conditions (triggers, choix de dialogue,
@@ -700,7 +699,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
     case 'roundDeCombat': return !!ctx.roundDeCombat;
     case 'surLesEaux': {
       const eaux = ctx.eaux?.();
-      return !!eaux && (!cond.milieu || eaux.milieu === cond.milieu) && (!cond.connues || eaux.connues);
+      return !!eaux && (!cond.voie || eaux.voie === cond.voie.id) && (!cond.connues || eaux.connues);
     }
     case 'nearestFoe': return applyCompareOp(ctx.nearestFoeDist ?? Infinity, cond.op, cond.value);
     case 'capability': {

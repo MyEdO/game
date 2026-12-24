@@ -26,8 +26,7 @@ import { estUnEspaceClos } from './monde/path';
 import { sourcesDeMonture } from './mount';
 import { savoirsDuLieu } from './worldMap';
 import { shipOfCrew } from './monde/shipPostes';
-import { milieuDeLaCoque, milieuNavalDeclare } from '../engine/coque';
-import type { MilieuDeNavigation } from '../engine/shipBuild';
+import { estVoieTerrestre, voieEnVigueur } from '../engine/coque';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 export type PartieLue = EtatDeJeu & Partial<CatalogueDeLaPartie>;
@@ -38,12 +37,12 @@ type EtatDuJuge = Pick<EtatDeJeu, 'flags' | 'gameTime' | 'battle' | 'compagnies'
 
 /** Les eaux où navigue `porteur` : celles de la coque dont il est de l'équipage au combat, sinon de son voyage, et s'il a
  *  le Savoir d'une région de son lieu ou de sa route (`savoirsDuLieu`) ; `undefined` : aucune. CRB 021 l.452, l.530, l.732 */
-function eauxDuPorteur(s: EtatDuJuge, porteur: Combatant, cat: Catalogue): { milieu: MilieuDeNavigation; connues: boolean } | undefined {
+function eauxDuPorteur(s: EtatDuJuge, porteur: Combatant, cat: Catalogue): { voie: string; connues: boolean } | undefined {
   const coque = shipOfCrew(s.battle?.combatants ?? [], porteur.id);
-  const milieu = coque ? milieuDeLaCoque(coque, s.travelPlan, cat) : milieuNavalDeclare({}, s.travelPlan);
-  if (!milieu) return undefined;
+  const voie = coque ? voieEnVigueur(coque, s.travelPlan, cat) : s.travelPlan?.vehicle?.voie;
+  if (!voie || estVoieTerrestre(voie, cat)) return undefined;
   const savoirs = savoirsDuLieu(s);
-  return { milieu, connues: savoirs.some((spec) => possesses(porteur, { id: 'savoir', spec }, cat)) };
+  return { voie, connues: savoirs.some((spec) => possesses(porteur, { id: 'savoir', spec }, cat)) };
 }
 
 /** Les Conditions `when` de la ligne « Tests » d'un Talent, jugées sur la partie `s`, le cadre `cadre` du Test et son porteur :

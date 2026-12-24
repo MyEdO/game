@@ -1228,8 +1228,8 @@ describe('barre fluviale — qui jette le Test de Navigation (MSRC 7 l.13)', () 
     const check = garanti(buildRiverDayCascade(get, set, get().worldMap!.routes[0]).steps.find((s) => s.kind === 'fleuveTestDePeril'), 'debris', 'péril');
     expect(survenir(check).ouvertes.map((s) => s.kind)).toEqual(tests);
   });
-  it.each([['fluvial', 1], ['maritime', 0]])('les unités du dé d’un Talent des eaux « %s » au Test de Navigation du fleuve (CRB 021 l.452, l.732)', (milieu, sources) => {
-    auReikland({ when: { kind: 'surLesEaux', milieu }, donne: 'unites' }, 'reikland');
+  it.each([['fluvial', 1], ['maritime', 0]])('les unités du dé d’un Talent des eaux « %s » au Test de Navigation du fleuve (CRB 021 l.452, l.732)', (voie, sources) => {
+    auReikland({ when: { kind: 'surLesEaux', voie: { id: voie } }, donne: 'unites' }, 'reikland');
     const nav = garanti(buildRiverDayCascade(get, set, get().worldMap!.routes[0]).steps.find((s) => s.kind === 'fleuveNavigation'), 'r-reik', 'navigation');
     const lignes = [nav, ...(nav.candidats ?? []).flatMap((c) => c.lignes)].flatMap((l) => ('sources' in l && l.sources) || []);
     expect(new Set(lignes.filter((l) => l.sens === 'unites').map((l) => l.cause)).size).toBe(sources);

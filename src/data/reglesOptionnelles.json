@@ -488,6 +488,17 @@
     ]
   },
   {
+    "id": "groupe-evanoui-se-reveille",
+    "type": "reglesOptionnelles",
+    "label": "Le groupe évanoui se réveille (maison)",
+    "ref": "LDB 16 l.117 / CRB 042 l.135",
+    "maison": "« In most cases, you wake up after a few hours of sleep » (CRB 042 l.135) : aucun livre ne dit perdu un groupe dont plus personne ne tient debout. Par défaut, il l’est hors d’un combat comme au combat, l’exploration demandant un héros debout ; un jeu qui mène le temps sans exploration active cette règle (MyEdO/game#7160).",
+    "group": "Combat",
+    "kind": "flag",
+    "default": false,
+    "hint": "Hors d’un combat, la partie continue tant qu’un héros évanoui peut se réveiller. Elle finit quand chacun est mort, damné, ou à 0 Blessure et privé de vivres."
+  },
+  {
     "id": "combat-mort-subite-deces",
     "type": "reglesOptionnelles",
     "label": "Décès en cas de Mort Subite",

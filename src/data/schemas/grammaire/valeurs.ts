@@ -9,7 +9,6 @@ import { tableTotale } from '../../../lib/tableTotale';
 import type { Dir8 } from '../../../geometry/dir8';
 import type { Formula, FormuleAuDR, FormuleLiee, FormuleSansTirage } from '../../../engine/ops';
 import type { Equipe } from '../../../engine/relations';
-import type { MilieuDeNavigation } from '../../../engine/shipBuild';
 import { texteDeLaFaute } from '../../../engine/fauteDeDonnee';
 import { refusDuTermeDeBareme, type PosteDeRecompense } from '../../../engine/modeleDeProgression';
 import { z } from 'zod';
@@ -727,9 +726,6 @@ export const castingKindSchema = z.enum(['mineure', 'arcane', 'invocation', 'ben
  *  LDB 41 l.170 ; AA 13 l.57 */
 export const genreDeDeuxJetsSchema = z.enum(['mutation', 'initiative', 'critique']);
 
-/** Les eaux d'une coque. MDG 12 l.311 ; MSRC 12 l.255 */
-export const milieuDeNavigationSchema = enumNomme({ maritime: 'Maritime', fluvial: 'Fluvial' } satisfies Record<MilieuDeNavigation, string>);
-
 /** Les rôles d'un camp dans une poursuite. LDB 15 l.90 ; CRB 032 l.81 */
 export const roleDansLaPoursuiteSchema = enumNomme({ fleeing: 'Poursuivi', pursuing: 'Poursuivant' });
 export type RoleDansLaPoursuite = z.infer<typeof roleDansLaPoursuiteSchema>;
@@ -1136,8 +1132,8 @@ const capacitesDeCombatSchema = z.lazy(() =>
     /** Les ouvrages dont une Activité est gratuite par séance, sans atelier, et qui se perdent à l'intermède suivant.
      *  CRB 021 l.149 */
     concoction: concoctionSchema.optional(),
-    /** Les eaux où le porteur compte pour deux dans l'équipage minimum. CRB 021 l.452, l.732 */
-    compteDoubleDansLEquipage: milieuDeNavigationSchema.optional(),
+    /** La voie où le porteur compte pour deux dans l'équipage minimum. CRB 021 l.452, l.732 */
+    compteDoubleDansLEquipage: ref('voieDeDeplacement').optional(),
     /** Points de Corruption ajoutés au seuil, par niveau (`corruptionThreshold`). LDB 10 ; CRB 021 l.494 */
     corruptionThreshold: z.lazy(() => formuleSansTirageSchema).optional(),
     /** LDB 10 l.1016-1020 ; CRB 021 l.514 */

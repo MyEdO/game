@@ -27,7 +27,6 @@ import { groupMatch } from '../groups';
 import { toBrass } from '../money';
 import { viseLeTest } from '../talentsPossedes';
 import { parcoursDonne } from '../careerSlots';
-import type { MilieuDeNavigation } from '../shipBuild';
 
 export { featuresOf } from './talents';
 
@@ -479,7 +478,7 @@ export const carriereDeSaClasse = (c: Combatant, careerId: string, cat: Catalogu
 
 /** Les PX que coûte toute Augmentation de la Compétence `skill` de `c`, si un de ses Talents en fixe le prix. CRB 021 l.382 */
 export const prixFixeDUneAugmentation = (c: Combatant, skill: RefDesignee, cat: Catalogue = catalogueDuProcessus()): number | undefined =>
-  featuresOf(c, cat).find(({ def }) => def.augmentationsA && viseLeTest(def.augmentationsA, { skill }))?.def.augmentationsA?.px;
+  featuresOf(c, cat).find(({ def }) => def.augmentationsA && viseLeTest(def.augmentationsA, { skill }, cat))?.def.augmentationsA?.px;
 
 /** Le Test qui rapporte un gain de Carrière : la Carrière qui le vaut, son issue, et le Talent dont `c` a pris la voie. */
 export interface GainDeCarriere { carriere: string | undefined; reussi: boolean; parTalent?: string }
@@ -515,9 +514,9 @@ export const dosesEnPlusDeLOuvrage = (c: Combatant, metier: RefDesignee, ouvrage
 export const concoctionsDe = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): { talent: string; ouvrages: OuvragesDUnTalent }[] =>
   featuresOf(c, cat).flatMap(({ def, ctx }) => (def.concoction ? [{ talent: ctx.source.id, ouvrages: def.concoction }] : []));
 
-/** Les marins que valent `equipage` à l'équipage minimum d'une coque sur les eaux `milieu`. CRB 021 l.452, l.732 */
-export const brasDeLEquipage = (equipage: readonly Combatant[], milieu: MilieuDeNavigation, cat: Catalogue = catalogueDuProcessus()): number =>
-  equipage.reduce((n, c) => n + (featuresOf(c, cat).some(({ def }) => def.compteDoubleDansLEquipage === milieu) ? 2 : 1), 0);
+/** Les marins que valent `equipage` à l'équipage minimum d'une coque sur sa voie `voie`. CRB 021 l.452, l.732 */
+export const brasDeLEquipage = (equipage: readonly Combatant[], voie: string | undefined, cat: Catalogue = catalogueDuProcessus()): number =>
+  equipage.reduce((n, c) => n + (featuresOf(c, cat).some(({ def }) => def.compteDoubleDansLEquipage && def.compteDoubleDansLEquipage.id === voie) ? 2 : 1), 0);
 
 /** Négociateur : LDB 10 l.818 ; appliqué par `engine/bargain`. */
 export function hasBargainBonus(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {

@@ -206,13 +206,13 @@ describe('les ouvrages d’un Talent', () => {
 
 describe('les eaux', () => {
   it('compteDoubleDansLEquipage : deux marins sur ses eaux, un ailleurs', () => {
-    const cat = livre({ compteDoubleDansLEquipage: 'fluvial' });
+    const cat = livre({ compteDoubleDansLEquipage: { id: 'fluvial' } });
     expect([brasDeLEquipage([porteur(1), porteur(0)], 'fluvial', cat), brasDeLEquipage([porteur(1), porteur(0)], 'maritime', cat)]).toEqual([3, 2]);
   });
-  it('surLesEaux : le milieu et le Savoir demandés, jamais à terre', () => {
+  it('surLesEaux : la voie et le Savoir demandés, jamais à terre', () => {
     const tenue = (cond: object, eaux?: ReturnType<NonNullable<ConditionCtx['eaux']>>) => evalCondition({ kind: 'surLesEaux', ...cond }, { flags: {}, gameTime: 0, party: [], eaux: () => eaux } as unknown as ConditionCtx, livre({}));
-    const [connues, inconnues] = [{ milieu: 'fluvial', connues: true }, { milieu: 'fluvial', connues: false }] as const;
-    expect([tenue({}, inconnues), tenue({ milieu: 'fluvial' }, inconnues), tenue({ connues: true }, connues)]).toEqual([true, true, true]);
-    expect([tenue({}), tenue({ milieu: 'maritime' }, connues), tenue({ connues: true }, inconnues)]).toEqual([false, false, false]);
+    const [connues, inconnues] = [{ voie: 'fluvial', connues: true }, { voie: 'fluvial', connues: false }] as const;
+    expect([tenue({}, inconnues), tenue({ voie: { id: 'fluvial' } }, inconnues), tenue({ connues: true }, connues)]).toEqual([true, true, true]);
+    expect([tenue({}), tenue({ voie: { id: 'maritime' } }, connues), tenue({ connues: true }, inconnues)]).toEqual([false, false, false]);
   });
 });
