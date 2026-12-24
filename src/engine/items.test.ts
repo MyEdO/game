@@ -794,3 +794,11 @@ describe('un contenant quitte le sac (LDB 64 l.5)', () => {
     expect(c.items!.map((i) => i.uid)).toEqual(['gourde']);
   });
 });
+
+describe('Ithilmar : Encombrement 1 au moins hors du port (HEPG 09 l.74)', () => {
+  it('le heaume en ithilmar compte 1 transporté, 0 porté', () => {
+    const heaume = itemFromTrappingById('heaume-en-ithilmar', idsDeTest)!;
+    expect(totalEncumbrance({ items: [heaume] } as unknown as Combatant)).toBe(1);
+    expect(totalEncumbrance({ items: [{ ...heaume, equipped: true }] } as unknown as Combatant)).toBe(0);
+  });
+});

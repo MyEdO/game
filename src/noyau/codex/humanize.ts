@@ -44,6 +44,7 @@ import {
   environnementDeSceneSchema,
   periodeDuPremierEviteSchema,
   familleDuSortTireSchema,
+  castingKindSchema,
 } from '../../data/schemas/grammaire/valeurs';
 import {
   armourBypassCategorieSchema,
@@ -874,7 +875,9 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       milieux: ouLesLibelles('milieux', o.milieux, cat),
       outils: ouLesLibelles('trappings', o.outils, cat),
     });
-    case 'ignoreAnimosity': return t('codex.op.ignorerLAnimosite');
+    case 'ignoreAnimosity': return o.psychologies
+      ? t('codex.op.ignorerLaPsychologie', { psychologies: o.psychologies.map((id) => refLabel('psychologies', { id }, undefined, cat)).join(', ') })
+      : t('codex.op.ignorerLAnimosite');
     case 'testMod': {
       if (o.duBras) return t('codex.op.modificateurDeTest.bras', { mod: avecSigne(o.amount) });
       if (o.unite === 'cran') {
@@ -1117,9 +1120,14 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'blessuresContreDR': return t('codex.op.blessuresContreDR', { n: o.plafond });
     case 'castingNumberMod': return t('codex.op.modificateurDeNiveauDIncantation', { mod: humanizeNiMod(o.modificateur, cat) });
     // LDB 10 l.1026 ; LDB 85 l.302
-    case 'incomingSpellDRMod': return typeof o.amount === 'number' && o.amount < 0
-      ? t('codex.op.modificateurDeDRDeSortSubi.reduit', { n: -o.amount })
-      : t('codex.op.modificateurDeDRDeSortSubi', { quantite: deFormule(o.amount, cat) });
+    case 'incomingSpellDRMod': {
+      const effet = typeof o.amount === 'number' && o.amount < 0
+        ? t('codex.op.modificateurDeDRDeSortSubi.reduit', { n: -o.amount })
+        : t('codex.op.modificateurDeDRDeSortSubi', { quantite: deFormule(o.amount, cat) });
+      if (!o.sorts) return effet;
+      const sorts = [...(o.sorts.domaines ?? []).map((id) => refLabel('domaines', { id }, undefined, cat)), ...(o.sorts.familles ?? []).map((f) => libelleDeValeur(castingKindSchema, f))];
+      return t('codex.op.modificateurDeDRDeSortSubi.contre', { effet, sorts: sorts.join(', ') });
+    }
     case 'sbBonus': return t('codex.op.bonusDeBF', { n: o.amount });
     case 'attackKeyword': return t('codex.op.motCleDAttaque');
     case 'mitigateIncoming': return o.mode === 'degats' ? t('codex.op.attenuationSubie.degats', { n: o.amount })

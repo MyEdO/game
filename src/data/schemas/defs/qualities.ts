@@ -133,6 +133,12 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   vuParLeTalent: ref('talent').optional(),
   /** LDB 60 l.62 ; CRB 084 l.39 */
   encPorteeUn: z.boolean().optional(),
+  /** HEPG 09 l.74 */
+  encTransporteMin: z.number().int().min(0).optional(),
+  /** HEPG 09 l.76, l.89 */
+  facteurDePrix: z.number().positive().optional(),
+  /** HEPG 09 l.80-85 */
+  resisteAuxDegats: refs('damageType', { min: 1 }).optional(),
   /** LDB 60 l.62 ; LDB 61 l.38-39 */
   fatigueDuVoyageDoublee: z.boolean().optional(),
   /** Flexible : superposition sous une couche non Flexible. LDB 63 */
@@ -215,6 +221,9 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   consumptionFactor: { label: 'Facteur de consommation', hint: 'Se multiplie à celui des Traits du porteur ; la part manquante retombe à celle de ses Traits' },
   vuParLeTalent: { label: 'Vu par le Talent', hint: 'Qui a ce Talent voit le porteur : ni sa Discrétion contre lui, ni surprise de sa part' },
   encPorteeUn: { label: 'Encombrement 1 même portée' },
+  encTransporteMin: { label: 'Encombrement transporté minimal', hint: 'Encombrement au moins compté quand la pièce n’est pas portée' },
+  facteurDePrix: { label: 'Facteur de prix', hint: 'Multiplie le prix de l’objet, en plus de ses Atouts et Défauts de Fabrication' },
+  resisteAuxDegats: { label: 'Résiste aux Dégâts de type', hint: 'Contre ces Types, la pièce n’est jamais ignorée, ses PA sont doublés et l’État de ce Type n’est pas infligé à la Localisation couverte' },
   fatigueDuVoyageDoublee: { label: 'Fatigue du voyage doublée', hint: 'Portée, la pièce double les États Exténué de la Fatigue du voyage due à l’Encombrement' },
   layerable: { label: 'Superposable' },
   pardessus: { label: 'Se porte par-dessus', hint: 'La pièce se porte sur toute couche inférieure, malgré les couches admises de son type' },

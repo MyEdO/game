@@ -184,7 +184,7 @@ function applyManeuverEffects(get: Get, set: SetFn, attacker: Combatant, touche:
   const empetre = stacks(tgt, COND.empetre, cat);
   const avant = { pb: tgt.wounds.current, empetre };
   const porteurs = comptePorteursDeSuite(get());
-  const lines = applyTriggeredEffects(get, attacker, effetsDeLaTouche(def, cat), 'onHit', { victim: tgt, margin, indice, rng: battleRng(), set, attackKind: def.kind });
+  const lines = applyTriggeredEffects(get, attacker, effetsDeLaTouche(def, cat), 'onHit', { victim: tgt, margin, indice, rng: battleRng(), set, location: 'corps', attackKind: def.kind });
   if (comptePorteursDeSuite(get()) > porteurs) {
     confierLaSuite(set, [{ verbe: 'acheverLaManoeuvre', touche, avant }]);
     return lines;
@@ -212,7 +212,7 @@ function acheverLaManoeuvre(
   const accordent = effetsDeLaTouche(def, cat).filter((e) => flowHasFreeAttack(e.flow));
   if (!accordent.length) return lines;
   enfilerAuJournal(get, set, lines, tgt.id);
-  return applyTriggeredEffects(get, attacker, accordent, 'onHit', { victim: tgt, margin, indice, rng: battleRng(), set, attackKind: def.kind, frappes });
+  return applyTriggeredEffects(get, attacker, accordent, 'onHit', { victim: tgt, margin, indice, rng: battleRng(), set, location: 'corps', attackKind: def.kind, frappes });
 }
 
 /** La clé d'imputation (`freeAttacksThisRound`) des frappes qu'accorde la manœuvre `def`. */

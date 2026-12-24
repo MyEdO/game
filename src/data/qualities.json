@@ -7910,5 +7910,69 @@
         ]
       }
     ]
+  },
+  {
+    "id": "ithilmar",
+    "type": "qualities",
+    "label": "Ithilmar",
+    "polarite": "atout",
+    "subType": "armure",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "armour",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 5,
+          "sum": "8f604cde31ff4913"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 34,
+      "note": "HEPG 09 l.68-76"
+    },
+    "capabilities": {
+      "encDelta": -2,
+      "encTransporteMin": 1,
+      "facteurDePrix": 8
+    }
+  },
+  {
+    "id": "armure-draconique",
+    "type": "qualities",
+    "label": "Armure draconique",
+    "polarite": "atout",
+    "subType": "armure",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "armour",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 11,
+          "sum": "71150b31d324f97a"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 35,
+      "note": "HEPG 09 l.68, l.78-89"
+    },
+    "capabilities": {
+      "facteurDePrix": 32,
+      "resisteAuxDegats": [
+        "feu",
+        "magie-flamboyante"
+      ]
+    }
   }
 ]

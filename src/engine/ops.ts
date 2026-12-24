@@ -184,7 +184,7 @@ import {
   damageLeatherArmour,
   cuirAUser,
   endommagerLEquipementPorte,
-  isWearable,
+  sertAuPorteur,
   itemFromGive,
   giveTrappingLabel,
   recomputeLoadout,
@@ -218,9 +218,9 @@ import {
   type TrappingResolver,
   chargeLArme,
 } from './items';
-import { degatsAttenues, typeAttenueA, typesDuSort } from './typesDeDegats';
+import { degatsAttenues, etatEcarteParLArmure, paContreLesTypes, typeAttenueA, typesDuSort } from './typesDeDegats';
 import { bourseBrass, setBourseBrass } from './bourse';
-import { isHeld, isWeaponActive } from './weaponLoad';
+import { isWeaponActive } from './weaponLoad';
 import { trouveDans } from './milieux';
 import { psychologieOfferte } from './psych/registry';
 import { effectivePsychTraits, isFrenzyCapable, isPsychAfflictionActive, suppressPsychTraits, type CibleEnVue, type PsychAffliction } from './psychology';
@@ -582,11 +582,10 @@ export function skillDRBonusLines(c: Combatant, skill: RefDesignee, contexte: Co
   const matches = (s?: RefDesignee, domaine?: string, milieux?: readonly string[]) => s != null && refCouvre(s, skill)
     && (domaine === undefined || domaine === contexte.domaine)
     && (milieux === undefined || trouveDans(contexte.milieux ?? [], milieux, cat));
-  // Objets POSSÉDÉS (Boussole, MDG 14 l.275), hors du port comme `lockpicks`/`isRations` ; un objet qui se porte
-  // (`isWearable`) ne vaut que porté (`isHeld`, DSLF 125 l.16) ; un seul exemplaire de chaque fiche compte.
+  // Un seul exemplaire de chaque fiche compte.
   const comptes = new Set<string>();
   const objets = (c.items ?? []).filter((it) => {
-    if (!passifsDeLaFiche(it).length || (isWearable(it, cat) && !isHeld(c, it))) return false;
+    if (!passifsDeLaFiche(it).length || !sertAuPorteur(c, it, cat)) return false;
     if (it.trappingId !== undefined && comptes.has(it.trappingId)) return false;
     if (it.trappingId !== undefined) comptes.add(it.trappingId);
     return true;
@@ -1410,7 +1409,7 @@ const dansLaForme = (c: Combatant, tag: string): boolean => !!effetActif(c, tag)
 
 /** Le contexte où se juge une op de retrait : DR et source de l'application ; `avantLeJet` juge l'op avant le
  *  Test qui l'échelonne, un compte qui croît avec le DR restant alors possible. */
-export type ContexteDeRetrait = Pick<OpsCtx, 'issue' | 'drDIncantation' | 'jetDeLAuteur' | 'drDOption' | 'source' | 'affliction' | 'sourceSpellId' | 'divinite' | 'catalogue'> & { avantLeJet?: boolean };
+export type ContexteDeRetrait = Pick<OpsCtx, 'issue' | 'location' | 'drDIncantation' | 'jetDeLAuteur' | 'drDOption' | 'source' | 'affliction' | 'sourceSpellId' | 'divinite' | 'catalogue'> & { avantLeJet?: boolean };
 
 /** Les afflictions de `c` auxquelles `o` met fin : l'instance du contexte (`instance`, par son identité de
  *  ciblage), celles du type qu'une action de la source a causées (`sourceId` et `cause`), ou celles du type ; une
@@ -1623,7 +1622,7 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
   const cat = catalogueDu(ctx);
   switch (o.op) {
     // Une pose récurrente (`perRound`) est jugée à chaque Round, par l'op littérale qu'elle rejoue.
-    case 'condition': return !o.perRound && immuniseALEtat(c, o.id.id, cat) ? { op: 'condition', etat: o.id.id } : null;
+    case 'condition': return !o.perRound && (immuniseALEtat(c, o.id.id, cat) || (!!ctx.location && etatEcarteParLArmure(c, o.id.id, ctx.location, cat))) ? { op: 'condition', etat: o.id.id } : null;
     case 'removeCondition': {
       const id = o.id?.id ?? c.conditions[0]?.id;
       if (!id) return { op: 'removeCondition' };
@@ -1866,8 +1865,10 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const totalAP = effectiveArmourAt(target, locDesPA, cat);
         const bypass = o.bypassArmour ? bypassedAP(target, locDesPA, o.bypassArmour, totalAP, cat) : 0; // attribut de Domaine : perce le métal/non-magique
         // PA de la Localisation (si non ignorés) + PA situationnels du coup (`extraAP` : poupe/Bélier de collision…).
-        const ap = (o.ignoreAP === false ? Math.max(0, totalAP - bypass) : 0) + (o.extraAP ?? 0);
-        const degats = degatsAttenues(target, locDesPA, [...(o.typeDeDegats ? [o.typeDeDegats.id] : []), ...typesDuSort(ctx.sourceSpellId, undefined, cat)], raw, cat);
+        const restants = o.ignoreAP === false ? Math.max(0, totalAP - bypass) : 0;
+        const types = [...(o.typeDeDegats ? [o.typeDeDegats.id] : []), ...typesDuSort(ctx.sourceSpellId, undefined, cat)];
+        const ap = paContreLesTypes(target, locDesPA, { bruts: totalAP, restants }, types, cat) + (o.extraAP ?? 0); // HEPG 09 l.82-85
+        const degats = degatsAttenues(target, locDesPA, types, raw, cat);
         // CRB 042 l.53
         const brut = Math.min(o.jusquAZero ? target.wounds.current : Infinity, blessuresInfligeesPar(ctx.caster, target, Math.max(o.min ?? 0, degats - tb - ap), cat));
         const subie = ctx.pertesDeFinDeRound ? target.perteDeFinDeRound ?? 0 : 0;
@@ -3567,7 +3568,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         target.activeEffects.push({
           label: nomDeSource(ctx), bonus: 0,
           duration: durationFromCtx(ctx),
-          ignoreAnimosity: true,
+          ignoreAnimosity: o.psychologies ?? true,
         });
         break;
       }

@@ -544,10 +544,15 @@ export function cibleEnVue(porteur: Combatant, affliction: PsychAffliction, sour
   return { present: membres.length > 0, hostile: membres.some((s) => hostile(s, porteur, cat)) };
 }
 
+/** Les psychologies que taisent les effets `ignoreAnimosity` de `c`. LDB 09 l.480 ; HEPG 09 l.154-160 */
+function psychologiesIgnorees(c: Combatant): readonly string[] {
+  return effetsAgissants(c).flatMap((e) => (e.ignoreAnimosity === true ? [PSY.animosite, PSY.prejuge] : (e.ignoreAnimosity ?? [])));
+}
+
 /** Le combattant peut-il entrer en Frénésie : Trait porté (`traitsPortes`), ou Trait psy effectif ; jamais
  *  sous un effet de suppression des Traits psy. LDB 21 l.31 ; LDB 10 l.506 ; LDB 43 l.70 */
 export function isFrenzyCapable(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  if (psySuspendue(c)) return false;
+  if (psySuspendue(c) || psychologiesIgnorees(c).includes(PSY.frenesie)) return false;
   return traitCapability(traitsPortes(c, cat), 'frenzyCapable', cat)
     || effectivePsychTraits(c, cat).some((p) => p.type === PSY.frenesie);
 }
@@ -629,16 +634,14 @@ const horsDe = (traits: PsychTrait[], deja: readonly PsychTrait[]): PsychTrait[]
 
 /** Traits psy EFFECTIFS de `c`, seul point de lecture : ceux de sa fiche (`c.psychTraits`), plus ceux DÉRIVÉS à
  *  la lecture des maladies actives (`diseasePsychTraits`), des Talents et des objets tenus (`traitsPortes`), que masque un effet
- *  de suppression actif ; sans Animosité ni Préjugé sous `ignoreAnimosity`, ni Trait hors de l'édition de la partie
+ *  de suppression actif ; sans les psychologies que tait `ignoreAnimosity`, ni Trait hors de l'édition de la partie
  *  (`psychologieOfferte`). LDB 43 l.70 ; LDB 09 l.480 ; LDB 10 l.548 ; #1816 */
 export function effectivePsychTraits(c: Combatant, cat: Catalogue = catalogueDuProcessus()): PsychTrait[] {
   const propres = psySuspendue(c) ? [] : [...diseasePsychTraits(c, cat), ...(parsePsychTraits(traitsPortes(c, cat).filter((t) => !c.traits?.includes(t)), cat).psychTraits ?? [])];
   const derived = psySuspendue(c) ? [] : [...propres, ...horsDe(psychReciproques(c, cat), [...(c.psychTraits ?? []), ...propres])];
   const all = (derived.length ? [...(c.psychTraits ?? []), ...derived] : (c.psychTraits ?? [])).filter((p) => psychologieOfferte(p.type, cat));
-  if (effetsAgissants(c).some((e) => e.ignoreAnimosity)) {
-    return all.filter((p) => p.type !== PSY.animosite && p.type !== PSY.prejuge);
-  }
-  return all;
+  const ignores = psychologiesIgnorees(c);
+  return ignores.length ? all.filter((p) => !ignores.includes(p.type)) : all;
 }
 
 /** Un combattant `v` qu'un TIERS de `visible` (ni `self`, ni une étiquette) menace ; une étiquette n'est jamais

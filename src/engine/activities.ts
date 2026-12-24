@@ -70,7 +70,7 @@ import { pieceDUneDesCreatures, rareteDeLaPiece, type EtatDeRecolte } from './ha
 import type { FabriqueDId } from './fabriqueDId';
 import { contexteDeNaissanceDObjet, itemFromTrappingRef, prisesDesObjets, unitesDeLObjet } from './items';
 import type { TrappingRef } from '../data/schemas/grammaire/reference';
-import { genreDArtefactDe, matieresEmployees, prixDeLaFiche } from './qualities/craftEconomy';
+import { craftAtoutCount, genreDArtefactDe, matieresEmployees, prixDeLaFiche } from './qualities/craftEconomy';
 import { catalogEntryOf, unitIdsOfKind } from './articles';
 import { facteurDePrixALaNaissance, type SizeCategory } from './size';
 import type { EntreeDe, EntreeVivante } from '../data/schemas/datasets';
@@ -901,21 +901,22 @@ const listedBrass = (p: TrappingData['price']): number => toBrass(priceToMoney(p
 
 /** Dérivation Artisanat d'un équipement : gamme de prix, Disponibilité jouable et matériaux
  *  (« un quart du prix de l'équipement », LDB 23 l.76), au prix de la version de Taille où il naît (facteur `facteurDePrix`,
- *  ADE II 02 l.751). `null` = objet NON FABRICABLE : sans
+ *  ADE II 02 l.751), et les Atouts de Fabrication que porte la fiche (`atouts`, LDB 23 l.94). `null` = objet NON FABRICABLE : sans
  *  Disponibilité, `craftTarget` n'a pas de Difficulté à dériver et le RAW ne fournit aucune classe de
  *  repli (LDB 59 l.15, `isTradable`) — l'appelant refuse en le disant, il ne devine pas. */
-export function craftSpecOf(t: Pick<TrappingData, 'price' | 'availability'>, facteurDePrix = 1, cat: Catalogue = catalogueDuProcessus()): {
-  tier: StatusTier; avail: Availability; priceBrass: number; materialsBrass: number;
+export function craftSpecOf(t: Pick<TrappingData, 'price' | 'availability'> & Partial<Pick<TrappingData, 'qualities'>>, facteurDePrix = 1, cat: Catalogue = catalogueDuProcessus()): {
+  tier: StatusTier; avail: Availability; priceBrass: number; materialsBrass: number; atouts: number;
 } | null {
   const avail = t.availability;
   if (!isTradable(avail)) return null;
-  const price = priceToMoney(t.price);
-  const priceBrass = toBrass(prixDeLaFiche({ price: t.price }, facteurDePrix, cat) ?? fromBrass(0));
+  const price = prixDeLaFiche(t, 1, cat) ?? fromBrass(0);
+  const priceBrass = toBrass(prixDeLaFiche(t, facteurDePrix, cat) ?? fromBrass(0));
   return {
     tier: price.gold > 0 ? 'or' : price.silver > 0 ? 'argent' : 'bronze',
     avail,
     priceBrass,
     materialsBrass: Math.max(1, Math.floor(priceBrass / 4)),
+    atouts: craftAtoutCount({ qualities: t.qualities ?? [] }, cat),
   };
 }
 
@@ -955,7 +956,7 @@ export function objetDeLOuvrage(ref: Extract<TrappingRef, { id: string; type?: n
  *  Le Sort est celui de sa fiche (`sortDeLaFiche`), ou celui que choisit son créateur (`porteUnSort`), sans lequel il n'a pas encore de prix (`null`).
  *  Des matériaux offerts (`offerts`) ne coûtent rien, sauf ceux d'un artefact. LDB 23 l.76-95 ; ADE II 04 l.25-36, l.94 ; ADE3 11 l.19 ; ZI 13 l.808-818, l.855, l.884 */
 export function ouvrageDArtisanat(
-  t: ObjetDOuvrage & Pick<TrappingData, 'price' | 'availability' | 'shield' | 'sizeFor' | 'artefact' | 'specsSource' | 'lecture' | 'fabrication'>, { atouts, defauts, sort, offerts }: OuvrageVise,
+  t: ObjetDOuvrage & Partial<Pick<TrappingData, 'qualities'>> & Pick<TrappingData, 'price' | 'availability' | 'shield' | 'sizeFor' | 'artefact' | 'specsSource' | 'lecture' | 'fabrication'>, { atouts, defauts, sort, offerts }: OuvrageVise,
   artisan?: SizeCategory, cat: Catalogue = catalogueDuProcessus(),
 ) {
   const genre = genreDArtefactDe(t, cat);
@@ -969,6 +970,7 @@ export function ouvrageDArtisanat(
   const modele = entreeDe('trappings', t.fabrication?.modele?.id, cat);
   const fiche = {
     price: parNI ? { gold: ni ?? 0, silver: 0, brass: 0 } : t.price ?? modele?.price ?? null,
+    qualities: t.qualities,
     availability: t.availability ?? modele?.availability ?? (artefact ? genre?.availability : undefined) ?? null,
   };
   const facteur = (parNI ? 1 : facteurDePrixALaNaissance(t, artisan, cat)) * (cout ? cout.facteur * (cout.parCapacite ? Math.max(1, capacites.length) : 1) : 1);
@@ -980,7 +982,7 @@ export function ouvrageDArtisanat(
     ...spec,
     ...(parNI && ni === null ? { priceBrass: null, materialsBrass: null } : {}),
     ...(offerts && !artefact ? { materialsBrass: 0 } : {}),
-    ...craftTarget(spec.tier, spec.avail, atouts.filter((id) => !horsDesDR.some((x) => x === id)).length, defauts.length, artefact ? t.fabrication?.dr ?? creationDArtefact(cat).dr : undefined),
+    ...craftTarget(spec.tier, spec.avail, spec.atouts + atouts.filter((id) => !horsDesDR.some((x) => x === id)).length, defauts.length, artefact ? t.fabrication?.dr ?? creationDArtefact(cat).dr : undefined),
   };
 }
 
@@ -1086,6 +1088,7 @@ function learnOptionWith(hero: Combatant, cat: Catalogue): (t: EntreeDuDataset<'
  *  d'entrée = la MARCHANDISE CHIFFRÉE que le commerce ordinaire ne tient pas : l'Activité sert à
  *  « acquérir des objets peu communs ou hautement spécialisés qui ne sont jamais simplement “en
  *  stock” dans les boutiques de l'Empire » (LDB 23 l.180).
+ *  - `'hors-commerce'` : un objet qui ne se vend pas (`horsCommerce`, HEPG 09 l.17-21) ;
  *  - `'sans-prix'` : rien à payer à la commande, donc rien à commander (« Les licences de Guilde ne
  *    s'achètent pas », LDB 68 l.25), prix qui n'est qu'une revente (`valeurDeRevente`) compris ;
  *  - `'stock-ordinaire'` : Commune/Limitée/Rare — celles-là se tiennent en stock (LDB 59 l.17-19),
@@ -1094,7 +1097,8 @@ function learnOptionWith(hero: Combatant, cat: Catalogue): (t: EntreeDuDataset<'
  *  LDB 59 l.21) ET les objets chiffrés hors des quatre classes, que `isTradable` exclut justement du
  *  stock ordinaire — cas imprimé : le bâton enchanté, qui « nécessite l'Activité Passer commande et
  *  coûte 15 CO » (VDM 12 l.42) sans porter de Disponibilité. */
-export function orderBlockOf(t: Pick<TrappingData, 'price' | 'availability' | 'valeurDeRevente' | 'fabrication' | 'preparation'>): 'sans-prix' | 'stock-ordinaire' | null {
+export function orderBlockOf(t: Pick<TrappingData, 'price' | 'availability' | 'valeurDeRevente' | 'fabrication' | 'preparation' | 'horsCommerce'>): 'hors-commerce' | 'sans-prix' | 'stock-ordinaire' | null {
+  if (t.horsCommerce) return 'hors-commerce';
   if (t.valeurDeRevente || listedBrass(t.price) <= 0) return 'sans-prix';
   if (isTradable(t.availability) && t.availability !== 'exotique' && !composantsACommander(t).length) return 'stock-ordinaire';
   return null;
@@ -1102,11 +1106,11 @@ export function orderBlockOf(t: Pick<TrappingData, 'price' | 'availability' | 'v
 
 /** L'article `cle` (`refKey`) que « Passer commande » juge : un objet en vente (`trappingsEnVente`) ou une unité vendue,
  *  bête, véhicule ou engin de siège (`catalogEntryOf`) ; `undefined` hors du commerce. LDB 23 l.178-184 ; ADE3 69 l.13 */
-export function articleACommander(cle: string, cat: Catalogue = catalogueDuProcessus()): Pick<TrappingData, 'label' | 'price' | 'availability' | 'fabrication' | 'preparation'> | undefined {
+export function articleACommander(cle: string, cat: Catalogue = catalogueDuProcessus()): Pick<TrappingData, 'label' | 'price' | 'availability' | 'fabrication' | 'preparation' | 'horsCommerce' | 'qualities'> | undefined {
   const objet = findTrappingEnVente(cle, cat);
   if (objet) return objet;
   const entree = catalogEntryOf(cle, cat);
-  return entree?.unit && { label: entree.label, price: priceToMoney(entree.price), availability: entree.availability };
+  return entree?.unit && { label: entree.label, price: priceToMoney(entree.price), availability: entree.availability, qualities: [] };
 }
 
 /** Catalogue de « Passer commande » (LDB 23 l.178-184), payé à la commande — porte d'entrée `orderBlockOf` (partagée avec
@@ -1115,7 +1119,7 @@ export function orderCatalog(cat: Catalogue = catalogueDuProcessus()): { id: str
   return [...trappingsEnVente(cat).map((t) => t.id), ...unitIdsOfKind('bete', cat), ...unitIdsOfKind('vehicule-terrestre', cat), ...unitIdsOfKind('engin', cat)]
     .flatMap((id) => {
       const a = articleACommander(id, cat);
-      return a && orderBlockOf(a) === null ? [{ id, label: a.label, priceBrass: listedBrass(a.price) }] : [];
+      return a && orderBlockOf(a) === null ? [{ id, label: a.label, priceBrass: toBrass(prixDeLaFiche(a, 1, cat) ?? fromBrass(0)) }] : [];
     })
     .sort((a, b) => a.priceBrass - b.priceBrass);
 }

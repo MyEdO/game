@@ -1053,7 +1053,8 @@ export function prixDeLaCommande(h: Combatant, cle: IdDArticle, cat: Catalogue =
   const inv = inventionPlanifiee(h, cat);
   if (inv?.resultat === cle) return inv.commande;
   const objet = entreeDe('trappings', cle, cat);
-  return toBrass(priceToMoney(articleACommander(cle, cat)?.price ?? null)) * (objet ? facteurDePrixALaNaissance(objet, h.size, cat) : 1);
+  const article = articleACommander(cle, cat);
+  return toBrass((article && prixDeLaFiche(article, 1, cat)) ?? fromBrass(0)) * (objet ? facteurDePrixALaNaissance(objet, h.size, cat) : 1);
 }
 
 /** Les articles que `h` peut commander, à leur prix (`prixDeLaCommande`) : l'invention qu'il a planifiée d'abord, puis le
@@ -1152,7 +1153,7 @@ export function refusDeCommande(s: EtatDInterlude, heroId: string, articleId: Id
     const article = articleACommander(articleId, cat);
     if (!article) return { motif: 'equipementInconnu', objet: { id: articleId } };
     const block = orderBlockOf(article);
-    if (block === 'sans-prix') return { motif: 'orderRefused', raison: outOfTradeReason(article.label) };
+    if (block === 'sans-prix' || block === 'hors-commerce') return { motif: 'orderRefused', raison: outOfTradeReason(article.label) };
     if (block === 'stock-ordinaire' && isTradable(article.availability)) return { motif: 'orderInShops', objet: dataLabel(article.label), disponibilite: article.availability };
     const manque = refusDesComposants(h, articleId, composantsACommander(article), cat);
     if (manque) return manque;
@@ -1430,7 +1431,7 @@ export const objetsAuNoir = (aComposer: ReturnType<typeof objetAComposer>, cat: 
 export function objetCompose(h: Combatant, ouvrage: string, atouts: readonly IdDeQualiteDArtisanat[], cat: Catalogue): ObjetCompose | undefined {
   const t = findTrappingEnVente(ouvrage, cat);
   const facteur = t && facteurDePrixALaNaissance(t, h.size, cat);
-  const prix = t && craftSpecOf(t, facteur) && prixDeLaFiche({ price: t.price, qualities: [...(t.qualities ?? []), ...atouts.map((id) => ({ id }))] }, facteur, cat);
+  const prix = t && craftSpecOf(t, facteur, cat) && prixDeLaFiche({ price: t.price, qualities: [...(t.qualities ?? []), ...atouts.map((id) => ({ id }))] }, facteur, cat);
   return prix ? { id: ouvrage, atouts: qualitesDArtisanat(cat).atouts.filter((a) => atouts.includes(a)), prix: Math.round(toBrass(prix) / PA_PER_CO) } : undefined;
 }
 

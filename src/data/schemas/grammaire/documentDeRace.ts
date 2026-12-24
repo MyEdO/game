@@ -11,6 +11,7 @@ import { listeCle } from './collection-cle';
 import { refuserSansProvenance } from './document';
 import { maisonSchema, plageEntiereSchema, sourceRefSchema, tirageSchema } from './valeurs';
 import { structureDuDomaine } from './interne/domaine';
+import { marquerProduit } from './interne/produits';
 import { avancement } from './avancement';
 import { ref, refs } from './ref';
 import { echangeDeDotationSchema, trappingRefSchema } from './reference';
@@ -91,9 +92,9 @@ export const echangesDeRaceSchema = structureDuDomaine(nommerChamps(z.strictObje
 
 const DES_ADAPTATIONS = { raison: 'les adaptations de Carrières d’une origine, que seule la race déclare', ticket: 7494 } as const;
 /** Un emplacement de `careerLevels.json`, et celui qui le tient à son rang. */
-const remplacementDe = <T extends z.ZodType>(emplacement: T) => structureDuDomaine(nommerChamps(z.strictObject({
+const remplacementDe = <T extends z.ZodType>(emplacement: T) => structureDuDomaine(marquerProduit(nommerChamps(z.strictObject({
   de: emplacement, par: emplacement,
-}), { de: { label: 'remplacé' }, par: { label: 'remplaçant' } }), DES_ADAPTATIONS);
+}), { de: { label: 'remplacé' }, par: { label: 'remplaçant' } }), 'remplacementDe', 'remplacement', { de: emplacement, par: emplacement }), DES_ADAPTATIONS);
 
 /** Les adaptations de Niveaux de Carrière pour des espèces d'une race, sous une règle et une source. HEPG 26 */
 export const adaptationDeCarriereSchema = structureDuDomaine(nommerChamps(z.strictObject({

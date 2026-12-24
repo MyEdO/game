@@ -21,9 +21,9 @@ export function craftDefautCount(c: QualityCarrier | undefined, cat: Catalogue =
   return craftDefs(c, cat).filter((r) => r.data?.polarite === 'defaut').length;
 }
 
-/** LDB 60 l.11, l.42 */
+/** LDB 60 l.11, l.42 ; HEPG 09 l.76, l.89 */
 export function craftPriceFactor(c: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): number {
-  return 2 ** craftAtoutCount(c, cat) * 0.5 ** craftDefautCount(c, cat);
+  return qualitesDeLObjet(c, cat).reduce((f, r) => f * (r.caps?.facteurDePrix ?? 1), 1) * 2 ** craftAtoutCount(c, cat) * 0.5 ** craftDefautCount(c, cat);
 }
 
 /** Prix de la fiche `t` (son prix × sa qualité d'artisanat, `craftPriceFactor`) × le facteur `facteur`, arrondi au sou

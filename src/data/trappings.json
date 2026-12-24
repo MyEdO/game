@@ -42840,5 +42840,1219 @@
         }
       ]
     }
+  },
+  {
+    "id": "plastron-en-ithilmar",
+    "type": "trappings",
+    "label": "Plastron en ithilmar",
+    "accord": "masculin",
+    "categorie": "armor",
+    "subType": {
+      "id": "plate"
+    },
+    "enc": 3,
+    "availability": "exotique",
+    "reach": null,
+    "loc": "Corps",
+    "pa": 2,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "impenetrable"
+      },
+      {
+        "id": "points-faibles"
+      },
+      {
+        "id": "solide",
+        "value": 2
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "ithilmar"
+      }
+    ],
+    "price": {
+      "gold": 10,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 34,
+      "note": "HEPG 09 l.50"
+    },
+    "shape": {
+      "id": "plastron"
+    },
+    "horsCommerce": true
+  },
+  {
+    "id": "plastron-draconique",
+    "type": "trappings",
+    "label": "Plastron draconique",
+    "accord": "masculin",
+    "categorie": "armor",
+    "subType": {
+      "id": "plate"
+    },
+    "enc": 3,
+    "availability": "exotique",
+    "reach": null,
+    "loc": "Corps",
+    "pa": 2,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "impenetrable"
+      },
+      {
+        "id": "points-faibles"
+      },
+      {
+        "id": "solide",
+        "value": 3
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "armure-draconique"
+      }
+    ],
+    "price": {
+      "gold": 10,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 34,
+      "note": "HEPG 09 l.60"
+    },
+    "shape": {
+      "id": "plastron"
+    },
+    "horsCommerce": true
+  },
+  {
+    "id": "heaume-ouvert-en-ithilmar",
+    "type": "trappings",
+    "label": "Heaume ouvert en ithilmar",
+    "accord": "masculin",
+    "categorie": "armor",
+    "subType": {
+      "id": "plate"
+    },
+    "enc": 1,
+    "availability": "exotique",
+    "reach": null,
+    "loc": "Tête",
+    "pa": 2,
+    "penalitesDePort": [
+      {
+        "competence": {
+          "id": "perception"
+        },
+        "valeur": -10
+      }
+    ],
+    "damage": null,
+    "qualities": [
+      {
+        "id": "partielle"
+      },
+      {
+        "id": "solide",
+        "value": 2
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "ithilmar"
+      }
+    ],
+    "price": {
+      "gold": 2,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 34,
+      "note": "HEPG 09 l.51"
+    },
+    "shape": {
+      "id": "heaume-ouvert"
+    },
+    "horsCommerce": true
+  },
+  {
+    "id": "heaume-ouvert-draconique",
+    "type": "trappings",
+    "label": "Heaume ouvert draconique",
+    "accord": "masculin",
+    "categorie": "armor",
+    "subType": {
+      "id": "plate"
+    },
+    "enc": 1,
+    "availability": "exotique",
+    "reach": null,
+    "loc": "Tête",
+    "pa": 2,
+    "penalitesDePort": [
+      {
+        "competence": {
+          "id": "perception"
+        },
+        "valeur": -10
+      }
+    ],
+    "damage": null,
+    "qualities": [
+      {
+        "id": "partielle"
+      },
+      {
+        "id": "solide",
+        "value": 3
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "armure-draconique"
+      }
+    ],
+    "price": {
+      "gold": 2,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 34,
+      "note": "HEPG 09 l.61"
+    },
+    "shape": {
+      "id": "heaume-ouvert"
+    },
+    "horsCommerce": true
+  },
+  {
+    "id": "brassards-en-ithilmar",
+    "type": "trappings",
+    "label": "Brassards en ithilmar",
+    "accord": "masculinPluriel",
+    "categorie": "armor",
+    "subType": {
+      "id": "plate"
+    },
+    "enc": 3,
+    "availability": "exotique",
+    "reach": null,
+    "loc": "Bras",
+    "pa": 2,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "impenetrable"
+      },
+      {
+        "id": "points-faibles"
+      },
+      {
+        "id": "solide",
+        "value": 2
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "ithilmar"
+      }
+    ],
+    "price": {
+      "gold": 8,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 34,
+      "note": "HEPG 09 l.52"
+    },
+    "shape": {
+      "id": "brassards"
+    },
+    "horsCommerce": true
+  },
+  {
+    "id": "brassards-draconiques",
+    "type": "trappings",
+    "label": "Brassards draconiques",
+    "accord": "masculinPluriel",
+    "categorie": "armor",
+    "subType": {
+      "id": "plate"
+    },
+    "enc": 3,
+    "availability": "exotique",
+    "reach": null,
+    "loc": "Bras",
+    "pa": 2,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "impenetrable"
+      },
+      {
+        "id": "points-faibles"
+      },
+      {
+        "id": "solide",
+        "value": 3
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "armure-draconique"
+      }
+    ],
+    "price": {
+      "gold": 8,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 34,
+      "note": "HEPG 09 l.62"
+    },
+    "shape": {
+      "id": "brassards"
+    },
+    "horsCommerce": true
+  },
+  {
+    "id": "jambieres-en-ithilmar",
+    "type": "trappings",
+    "label": "Jambières en ithilmar",
+    "accord": "femininPluriel",
+    "categorie": "armor",
+    "subType": {
+      "id": "plate"
+    },
+    "enc": 3,
+    "availability": "exotique",
+    "reach": null,
+    "loc": "Jambes",
+    "pa": 2,
+    "penalitesDePort": [
+      {
+        "competence": {
+          "id": "discretion"
+        },
+        "valeur": -10
+      }
+    ],
+    "damage": null,
+    "qualities": [
+      {
+        "id": "impenetrable"
+      },
+      {
+        "id": "points-faibles"
+      },
+      {
+        "id": "solide",
+        "value": 2
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "ithilmar"
+      }
+    ],
+    "price": {
+      "gold": 10,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 34,
+      "note": "HEPG 09 l.53"
+    },
+    "shape": {
+      "id": "jambieres"
+    },
+    "horsCommerce": true
+  },
+  {
+    "id": "jambieres-draconiques",
+    "type": "trappings",
+    "label": "Jambières draconiques",
+    "accord": "femininPluriel",
+    "categorie": "armor",
+    "subType": {
+      "id": "plate"
+    },
+    "enc": 3,
+    "availability": "exotique",
+    "reach": null,
+    "loc": "Jambes",
+    "pa": 2,
+    "penalitesDePort": [
+      {
+        "competence": {
+          "id": "discretion"
+        },
+        "valeur": -10
+      }
+    ],
+    "damage": null,
+    "qualities": [
+      {
+        "id": "impenetrable"
+      },
+      {
+        "id": "points-faibles"
+      },
+      {
+        "id": "solide",
+        "value": 3
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "armure-draconique"
+      }
+    ],
+    "price": {
+      "gold": 10,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 34,
+      "note": "HEPG 09 l.63"
+    },
+    "shape": {
+      "id": "jambieres"
+    },
+    "horsCommerce": true
+  },
+  {
+    "id": "heaume-en-ithilmar",
+    "type": "trappings",
+    "label": "Heaume en ithilmar",
+    "accord": "masculin",
+    "categorie": "armor",
+    "subType": {
+      "id": "plate"
+    },
+    "enc": 2,
+    "availability": "exotique",
+    "reach": null,
+    "loc": "Tête",
+    "pa": 2,
+    "penalitesDePort": [
+      {
+        "competence": {
+          "id": "perception"
+        },
+        "valeur": -20
+      }
+    ],
+    "damage": null,
+    "qualities": [
+      {
+        "id": "impenetrable"
+      },
+      {
+        "id": "points-faibles"
+      },
+      {
+        "id": "solide",
+        "value": 2
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "ithilmar"
+      }
+    ],
+    "price": {
+      "gold": 3,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 34,
+      "note": "HEPG 09 l.54"
+    },
+    "shape": {
+      "id": "heaume"
+    },
+    "horsCommerce": true
+  },
+  {
+    "id": "heaume-draconique",
+    "type": "trappings",
+    "label": "Heaume draconique",
+    "accord": "masculin",
+    "categorie": "armor",
+    "subType": {
+      "id": "plate"
+    },
+    "enc": 2,
+    "availability": "exotique",
+    "reach": null,
+    "loc": "Tête",
+    "pa": 2,
+    "penalitesDePort": [
+      {
+        "competence": {
+          "id": "perception"
+        },
+        "valeur": -20
+      }
+    ],
+    "damage": null,
+    "qualities": [
+      {
+        "id": "impenetrable"
+      },
+      {
+        "id": "points-faibles"
+      },
+      {
+        "id": "solide",
+        "value": 3
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "armure-draconique"
+      }
+    ],
+    "price": {
+      "gold": 3,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 34,
+      "note": "HEPG 09 l.64"
+    },
+    "shape": {
+      "id": "heaume"
+    },
+    "horsCommerce": true
+  },
+  {
+    "id": "heaume-ithiltaen",
+    "type": "trappings",
+    "label": "Heaume ithiltaen",
+    "accord": "masculin",
+    "categorie": "armor",
+    "subType": {
+      "id": "plate"
+    },
+    "enc": 2,
+    "availability": "exotique",
+    "reach": null,
+    "loc": "Tête",
+    "pa": 2,
+    "penalitesDePort": [
+      {
+        "competence": {
+          "id": "perception"
+        },
+        "valeur": -20
+      }
+    ],
+    "damage": null,
+    "qualities": [
+      {
+        "id": "impenetrable"
+      },
+      {
+        "id": "points-faibles"
+      },
+      {
+        "id": "solide",
+        "value": 2
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "ithilmar"
+      }
+    ],
+    "price": {
+      "gold": 3,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 34,
+      "note": "HEPG 09 l.55"
+    },
+    "shape": {
+      "id": "heaume"
+    },
+    "horsCommerce": true,
+    "maison": "PA 2 : la table laisse la case vide ; valeur de tout heaume de plates (HEPG 09 l.54-55, l.68)."
+  },
+  {
+    "id": "cape-de-lion-blanc",
+    "type": "trappings",
+    "label": "Cape de lion blanc",
+    "accord": "feminin",
+    "categorie": "armor",
+    "subType": {
+      "id": "cuir-bouilli"
+    },
+    "enc": 2,
+    "availability": "exotique",
+    "reach": null,
+    "loc": "Corps",
+    "pa": 2,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "raffine"
+      },
+      {
+        "id": "partielle"
+      }
+    ],
+    "price": {
+      "gold": 5,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 35,
+      "note": "HEPG 09 l.66, l.91"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "armour",
+          "secOcc": 1,
+          "b0": 12,
+          "b1": 12,
+          "sum": "f27614441acfffb9"
+        }
+      ]
+    },
+    "shape": {
+      "id": "cape"
+    },
+    "maison": "Rangée au Cuir bouilli : le livre lui donne un groupe à elle seule, sans règle de superposition (HEPG 09 l.65-66)."
+  },
+  {
+    "id": "feuillecoeur",
+    "type": "trappings",
+    "label": "Feuillecœur",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": "exotique",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 1,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 36,
+      "note": "HEPG 09 l.128, l.133-135"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "herbs-and-elven-markets",
+          "secOcc": 1,
+          "b0": 7,
+          "b1": 8,
+          "sum": "ec7682ddc1439d70"
+        }
+      ]
+    },
+    "shape": {
+      "id": "herbes"
+    }
+  },
+  {
+    "id": "vin-de-narinocha",
+    "type": "trappings",
+    "label": "Vin de narinocha, bouteille",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "nourriture-boisson-et-hebergement"
+    },
+    "enc": 0,
+    "availability": "limitee",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 0,
+      "silver": 6,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 36,
+      "note": "HEPG 09 l.129, l.137-150"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "herbs-and-elven-markets",
+          "secOcc": 1,
+          "b0": 9,
+          "finSec": "narinocha-wine",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "b41977a2a1ab0e23"
+        }
+      ]
+    },
+    "consumable": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "resistance-a-l-alcool"
+        },
+        "label": "Vin de narinocha — Résistance à l'alcool",
+        "difficulty": "intermediaire"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "intoxicate",
+              "reussi": true
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "intoxicate"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "extrait-de-racine-soleil",
+    "type": "trappings",
+    "label": "Extrait de racine-soleil, fiole",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": "limitee",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 2,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 37,
+      "note": "HEPG 09 l.130, l.152"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "narinocha-wine",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "8b18c9953b73e90e"
+        }
+      ]
+    },
+    "consumable": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "diseaseTestMod",
+            "amount": 20
+          }
+        ]
+      }
+    },
+    "consumableDuration": {
+      "days": 7
+    }
+  },
+  {
+    "id": "palliatif-viridescent",
+    "type": "trappings",
+    "label": "Palliatif viridescent, fiole",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": "rare",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 1,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 37,
+      "note": "HEPG 09 l.131, l.154-160"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "narinocha-wine",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "f09e6abfe2f57af8"
+        }
+      ]
+    },
+    "consumable": {
+      "kind": "si",
+      "condition": {
+        "kind": "has",
+        "who": "target",
+        "what": "group",
+        "ref": {
+          "id": "elfe"
+        }
+      },
+      "alors": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "ignoreAnimosity",
+              "psychologies": [
+                "frenesie",
+                "prejuge",
+                "animosite",
+                "haine"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "consumableDuration": {
+      "hours": 12
+    }
+  },
+  {
+    "id": "plume-de-phenix-flamboyant",
+    "type": "trappings",
+    "label": "Plume de phénix flamboyant",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": "exotique",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 300,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 37,
+      "note": "HEPG 09 l.170, l.178"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "enchanted-items",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "21652a118bbe092e"
+        }
+      ]
+    },
+    "passive": [
+      {
+        "op": "light",
+        "radiusM": 20,
+        "tone": {
+          "id": "lanterne"
+        }
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 37,
+          "note": "HEPG 09 l.178"
+        },
+        "passive": [
+          {
+            "op": "light",
+            "radiusM": 10,
+            "tone": {
+              "id": "lanterne"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "plume-de-phenix-coeur-de-givre",
+    "type": "trappings",
+    "label": "Plume de phénix cœur-de-givre",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": "exotique",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 400,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 37,
+      "note": "HEPG 09 l.171, l.180"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "enchanted-items",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "9fbb60f2649e3169"
+        }
+      ]
+    },
+    "passive": [
+      {
+        "op": "light",
+        "radiusM": 10,
+        "tone": {
+          "id": "chandelle"
+        }
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "guide-des-hauts-elfes",
+          "page": 37,
+          "note": "HEPG 09 l.180"
+        },
+        "passive": [
+          {
+            "op": "light",
+            "radiusM": 2,
+            "tone": {
+              "id": "chandelle"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "baton-de-nightelm",
+    "type": "trappings",
+    "label": "Bâton de nightelm",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 1,
+    "availability": "exotique",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 500,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 37,
+      "note": "HEPG 09 l.172, l.184"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "enchanted-items",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 6,
+          "sum": "9b6c053122dd1b0c"
+        }
+      ]
+    },
+    "shape": {
+      "id": "baton"
+    },
+    "passive": [
+      {
+        "op": "incomingSpellDRMod",
+        "amount": -3,
+        "sorts": {
+          "domaines": [
+            "sorcellerie",
+            "demonologie",
+            "necromancie",
+            "dhar"
+          ],
+          "familles": [
+            "chaos"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "baton-du-bosquet-eternel",
+    "type": "trappings",
+    "label": "Bâton du Bosquet éternel",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 1,
+    "availability": "rare",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [
+      {
+        "id": "solide",
+        "value": 4
+      }
+    ],
+    "price": {
+      "gold": 21,
+      "silver": 17,
+      "brass": 6
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 37,
+      "note": "HEPG 09 l.173, l.186"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "enchanted-items",
+          "secOcc": 1,
+          "b0": 7,
+          "b1": 7,
+          "sum": "ed74ca75554c56a6"
+        }
+      ]
+    },
+    "shape": {
+      "id": "baton"
+    }
+  },
+  {
+    "id": "eclat-de-voie",
+    "type": "trappings",
+    "label": "Éclat de voie",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": "rare",
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 700,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 37,
+      "note": "HEPG 09 l.174, l.188"
+    },
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "enchanted-items",
+          "secOcc": 1,
+          "b0": 8,
+          "b1": 8,
+          "sum": "b4fd3cbf74eab6a2"
+        }
+      ]
+    }
   }
 ]

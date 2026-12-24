@@ -61,7 +61,7 @@ describe('refusDeRevenus — la possession que le niveau de carrière exige (DPG
     return refusDeRevenus(banc.getState(), h.id)?.motif ?? null;
   };
   it('absente ou détruite : les Revenus sont fermés ; portée en état : ouverts', () => {
-    expect([refus(null), refus('hache'), refus('grande-hache-naine', true), refus('grande-hache-naine')])
+    expect([refus(null), refus('hache-d-armes'), refus('grande-hache-naine', true), refus('grande-hache-naine')])
       .toEqual(['possessionRequiseManquante', 'possessionRequiseManquante', 'possessionRequiseManquante', null]);
   });
   it('règle désactivée : aucune possession n’est exigée', () => {
