@@ -456,9 +456,9 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  L'objet est porté (`IdDObjet`) ou une ligne d'un butin encore en fenêtre (`IdDeLigneDeButin`) ; chaque refus est
    *  dit (`refusDEvaluation`, `merchantFlow.ts`). */
   evaluerLObjet: (aEvaluer: IdDObjet | IdDeLigneDeButin, mode?: ModeDEvaluation) => void;
-  /** Un héros du groupe répare lui-même l'armure `uid` d'un membre ou d'une possession de sa compagnie : en entier, à ses
-   *  heures, ou par un Test étendu d'une heure par Round sous la règle `armures-ade3` ; `ajuster` : il ajuste au héros qui la
-   *  porte l'armure qui lui va mal. LDB 63 l.66 ; ADE3 22 l.27 ; ADE3 24 l.11-24 */
+  /** Un héros du groupe répare lui-même l'arme ou l'armure `uid` d'un membre ou d'une possession de sa compagnie : en entier, à
+   *  ses heures, ou par un Test étendu d'une heure par Round (`reparationParUnHeros`) ; `ajuster` : il ajuste au héros qui la
+   *  porte l'armure qui lui va mal. LDB 62 l.135 ; LDB 63 l.66 ; ADE3 22 l.27 ; ADE3 24 l.11-24 ; CRB 031 l.17, l.21 */
   reparerParLeMetier: (uid: IdDObjet, ajuster?: boolean) => void;
   /** Un héros du groupe répare en une heure le mécanisme bloqué de la pièce `uid`, d'un Test de Métier. ADE3 27 l.28 */
   reparerLeMecanisme: (uid: IdDObjet) => void;

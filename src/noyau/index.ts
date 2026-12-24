@@ -1106,7 +1106,8 @@ export { catalogueDu } from '../engine/catalogueDu';
 export { cleDuContact } from './contacts';
 export { contactPresent, type Contact } from '../engine/contacts';
 export { tailleEcrite } from '../engine/croissances';
-export { coeurDeLaPartie, entreeDe, regleDuPanneau, regleOffertePour, type Catalogue } from '../data/schemas/catalogue/catalogue';
+export { refLabel as refLabelSousCatalogue } from '../data/schemas/catalogue/libelles';
+export { coeurDeLaPartie, collectionDuCatalogue, entreeDe, regleDuPanneau, regleOffertePour, type Catalogue } from '../data/schemas/catalogue/catalogue';
 export { blessuresAuxArmesOffertes, regimeDesBlessures } from '../engine/regimeDesBlessures';
 export {
   isNamed,

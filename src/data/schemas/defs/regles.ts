@@ -40,6 +40,7 @@ import { ref, refs } from '../grammaire/ref';
 import { listeCle } from '../grammaire/collection-cle';
 import { creationDArtefactSchema } from '../grammaire/creationDArtefact';
 import { preparationsSchema } from '../grammaire/fabrication';
+import { reparationParUnHerosSchema } from '../grammaire/reparation';
 import { recuperationDeMunitionSchema } from '../grammaire/objetMagique';
 import {
   conditionDuTestSchema,
@@ -140,7 +141,7 @@ export const VARIANT_RESOLVED_FIELDS = ['descRef', 'source', 'rangees', 'tests',
   'momentDeLaRecuperation', 'soinDesAnimauxParSoinAuxAnimaux', 'maladresseDuSoin', 'plaiesOuvertes', 'augmentationExigee',
   'penaliteDEchec', 'chuteSansCritique', 'reductionDeChute', 'degatsDeChute', 'sautAuMouvement', 'calmeDeLaMonture', 'plancherDuSoin', 'protegesDuSoin', 'soinAuRepos', 'opinionsExtremes', 'fourrage', 'obstaclesDePoursuite', 'courseComplexe', 'epreuvesDePoursuite', 'gains', 'allure', 'avantLeTir', 'perdueATout', 'cibleRetenue', 'defenseRenoncable',
   'puissanceTotale', 'forceIneluctableExigeLeNi', 'magieMineureSimple', 'composant', 'malepierreEpuisable', 'sansMalepierre', 'drApresContreSort',
-  'niDuGrimoire', 'grimoireSurincante', 'influenceCorruptrice', 'contactDeLAllie', 'contactPar', 'table', 'plafond', 'reserve', 'perteDeFocalisation', 'etatInterrompt', 'drDeSonPropreSort'] as const;
+  'niDuGrimoire', 'grimoireSurincante', 'influenceCorruptrice', 'contactDeLAllie', 'contactPar', 'table', 'plafond', 'reserve', 'perteDeFocalisation', 'etatInterrompt', 'drDeSonPropreSort', 'reparation'] as const;
 
 const doc = document(
   'regles',
@@ -269,6 +270,8 @@ const doc = document(
     cibleRetenue: z.literal(true).optional(),
     /** CRB 036 l.187 */
     defenseRenoncable: z.literal(true).optional(),
+    /** LDB 62 l.135 ; CRB 031 l.17 */
+    reparation: reparationParUnHerosSchema.optional(),
     /** LDB 46 l.105 */
     contactDeLAllie: z.boolean().optional(),
     /** CRB 070 l.35 */
@@ -332,6 +335,7 @@ const doc = document(
     tenebres: { label: 'Ténèbres', hint: 'Ce qu’il en coûte de courir sans voir et de porter la seule lumière' },
     passage: { label: 'Passage étroit', hint: 'Les Tailles qui y tiennent et ce qu’y subit chaque occupant, lus sur les cases des terrains qui désignent la règle' },
     acteReconnu: { label: 'Acte reconnu', hint: 'Ce que rend un acte où le héros suit sa Motivation' },
+    reparation: { label: 'Réparation par un héros (arme)', hint: 'Ce qu’il faut à un héros pour réparer lui-même une arme ; vide : aucun héros ne la répare' },
     contactDeLAllie: { label: 'Contact de l’allié', hint: 'Toucher un allié en combat demande le Test, sans opposition' },
     contactPar: { label: 'Contact par', hint: 'Les autres Compétences avec lesquelles toucher la cible d’un Sort' },
     gains: { label: 'Points de Corruption gagnés', hint: 'Par influence, à l’échec du Test d’Exposition et selon le DR de sa réussite' },

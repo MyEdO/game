@@ -202,7 +202,7 @@ export const voieDe = (carriere: string | undefined, c: Combatant, cat: Catalogu
   const p = profil(carriere, cat);
   const dieu = p?.dieux ? dieuDe(c) : undefined;
   const v = dieu ? { talent: 'invocation' as const, spec: dieu } : p?.voie;
-  return p && v && carriere ? { ...v, nom: nomDeTalent({ id: v.talent, spec: v.spec }), sorts: sortsDuPlan({ career: carriere, planDeCarriere: p.id }, v.talent, v.spec, cat) } : undefined;
+  return p && v && carriere ? { ...v, nom: nomDeTalent({ id: v.talent, spec: v.spec }, cat), sorts: sortsDuPlan({ career: carriere, planDeCarriere: p.id }, v.talent, v.spec, cat) } : undefined;
 };
 /** L'identité et la devise du profil `p` sous le cœur de `cat` (`Profil.parCoeur`). */
 export const identiteDuProfil = (p: Profil, cat: Catalogue): { identite: Identite; devise: string } => {

@@ -522,7 +522,7 @@
         "id": "metier",
         "spec": "forgeron"
       },
-      "drParPA": 10,
+      "drParPoint": 10,
       "when": {
         "kind": "any",
         "of": [
@@ -595,6 +595,46 @@
           "note": "ADE3 25 l.58"
         },
         "rangDePort": "flexible"
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 153,
+          "note": "CRB 031 l.21"
+        },
+        "reparation": {
+          "metier": {
+            "id": "metier",
+            "spec": "forgeron"
+          },
+          "drParPoint": 5,
+          "difficulte": "accessible",
+          "when": {
+            "kind": "any",
+            "of": [
+              {
+                "kind": "hasItem",
+                "objet": {
+                  "id": "outils-professionnels"
+                },
+                "portee": "compagnie"
+              },
+              {
+                "kind": "hasItem",
+                "objet": {
+                  "id": "outils-professionnels-forgeron"
+                },
+                "portee": "compagnie"
+              }
+            ]
+          },
+          "refus": {
+            "texte": "Réparer cette armure demande des Outils professionnels de forgeron, que personne ne porte dans la compagnie."
+          }
+        }
       }
     ],
     "rangDePort": "souple",
@@ -603,7 +643,7 @@
         "id": "metier",
         "spec": "tailleur"
       },
-      "drParPA": 5,
+      "drParPoint": 5,
       "when": {
         "kind": "hasItem",
         "objet": {
@@ -651,6 +691,46 @@
           "note": "ADE3 25 l.58"
         },
         "rangDePort": "flexible"
+      },
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 153,
+          "note": "CRB 031 l.21"
+        },
+        "reparation": {
+          "metier": {
+            "id": "metier",
+            "spec": "forgeron"
+          },
+          "drParPoint": 5,
+          "difficulte": "accessible",
+          "when": {
+            "kind": "any",
+            "of": [
+              {
+                "kind": "hasItem",
+                "objet": {
+                  "id": "outils-professionnels"
+                },
+                "portee": "compagnie"
+              },
+              {
+                "kind": "hasItem",
+                "objet": {
+                  "id": "outils-professionnels-forgeron"
+                },
+                "portee": "compagnie"
+              }
+            ]
+          },
+          "refus": {
+            "texte": "Réparer cette armure demande des Outils professionnels de forgeron, que personne ne porte dans la compagnie."
+          }
+        }
       }
     ],
     "reparation": {
@@ -658,7 +738,7 @@
         "id": "metier",
         "spec": "tailleur"
       },
-      "drParPA": 5,
+      "drParPoint": 5,
       "when": {
         "kind": "hasItem",
         "objet": {
@@ -726,7 +806,7 @@
         "source": {
           "book": "core-rulebook-5e",
           "page": 307,
-          "note": "CRB 087 l.85"
+          "note": "CRB 087 l.85 ; CRB 031 l.21"
         },
         "penalitesDePort": [
           {
@@ -736,7 +816,37 @@
             "dr": -1,
             "parType": true
           }
-        ]
+        ],
+        "reparation": {
+          "metier": {
+            "id": "metier",
+            "spec": "forgeron"
+          },
+          "drParPoint": 5,
+          "difficulte": "accessible",
+          "when": {
+            "kind": "any",
+            "of": [
+              {
+                "kind": "hasItem",
+                "objet": {
+                  "id": "outils-professionnels"
+                },
+                "portee": "compagnie"
+              },
+              {
+                "kind": "hasItem",
+                "objet": {
+                  "id": "outils-professionnels-forgeron"
+                },
+                "portee": "compagnie"
+              }
+            ]
+          },
+          "refus": {
+            "texte": "Réparer cette armure demande des Outils professionnels de forgeron, que personne ne porte dans la compagnie."
+          }
+        }
       }
     ],
     "reparation": {
@@ -744,7 +854,7 @@
         "id": "metier",
         "spec": "forgeron"
       },
-      "drParPA": 10,
+      "drParPoint": 10,
       "when": {
         "kind": "any",
         "of": [
@@ -799,7 +909,7 @@
         "id": "metier",
         "spec": "tailleur"
       },
-      "drParPA": 7,
+      "drParPoint": 7,
       "when": {
         "kind": "hasItem",
         "objet": {
@@ -869,7 +979,7 @@
         "source": {
           "book": "core-rulebook-5e",
           "page": 307,
-          "note": "CRB 087 l.85"
+          "note": "CRB 087 l.85 ; CRB 031 l.21"
         },
         "penalitesDePort": [
           {
@@ -879,7 +989,68 @@
             "dr": -1,
             "parType": true
           }
-        ]
+        ],
+        "reparation": {
+          "metier": {
+            "id": "metier",
+            "spec": "forgeron"
+          },
+          "drParPoint": 5,
+          "difficulte": "accessible",
+          "when": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "hasItem",
+                    "objet": {
+                      "id": "outils-professionnels"
+                    },
+                    "portee": "compagnie"
+                  },
+                  {
+                    "kind": "hasItem",
+                    "objet": {
+                      "id": "outils-professionnels-forgeron"
+                    },
+                    "portee": "compagnie"
+                  }
+                ]
+              },
+              {
+                "kind": "any",
+                "of": [
+                  {
+                    "kind": "hasItem",
+                    "objet": {
+                      "id": "atelier"
+                    },
+                    "portee": "compagnie"
+                  },
+                  {
+                    "kind": "hasItem",
+                    "objet": {
+                      "id": "atelier-forgeron"
+                    },
+                    "portee": "compagnie"
+                  },
+                  {
+                    "kind": "etablissements",
+                    "sortes": [
+                      "forgeron"
+                    ],
+                    "min": 1
+                  }
+                ]
+              }
+            ]
+          },
+          "refus": {
+            "texte": "Réparer une armure de plate demande des Outils professionnels de forgeron et un atelier : celui que porte la compagnie, ou un forgeron au lieu."
+          }
+        }
       }
     ],
     "reparation": {
@@ -887,7 +1058,7 @@
         "id": "metier",
         "spec": "forgeron"
       },
-      "drParPA": 15,
+      "drParPoint": 15,
       "when": {
         "kind": "all",
         "of": [

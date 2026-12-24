@@ -23,8 +23,11 @@ export function recrue5e(xp: number): { e: PartieDuRoguelite; h: Heros } {
   return { e, h };
 }
 
+/** Le jeu du roguelite sous le cœur 4e. */
+export const JEU_4E = composerLeJeu({ ...JEU_DU_ROGUELITE.composition, coeur: '4e' });
+
 function optionsDuHeros4e(carriere: string, graine: number) {
-  const { identite } = identiteDuProfil(PROFILS.find((x) => x.id === carriere)!, composerLeJeu({ ...JEU_DU_ROGUELITE.composition, coeur: '4e' }));
+  const { identite } = identiteDuProfil(PROFILS.find((x) => x.id === carriere)!, JEU_4E);
   return {
     idNeuf: fabriqueLocale(`v${graine}`), speciesId: 'humains-reiklander', careerId: carriere, label: carriere, seed: graine, careerTalent: identite.talent,
     ...(identite.sortsMineurs ? { pettySpells: [...identite.sortsMineurs] } : {}),
@@ -47,7 +50,7 @@ export function alchimiste4eAvecMetiers(pointsDesMetiers: number, createHero: Cr
   c.careerLevel = 2;
   c.careerSlotChoices = {};
   c.talents = [{ talentId: 'detection-d-artefact', times: 1 }];
-  c.charAdvances = Object.fromEntries(progression(c).caracs.map((k) => [k.id, 10]));
+  c.charAdvances = Object.fromEntries(progression(c, JEU_4E).caracs.map((k) => [k.id, 10]));
   const explicites = [
     { id: 'evaluation' }, { id: 'intuition' }, { id: 'perception' }, { id: 'marchandage' },
     { id: 'savoir', spec: 'magie' }, { id: 'langue', spec: 'magick' },

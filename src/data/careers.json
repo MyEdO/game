@@ -4879,6 +4879,19 @@
         "quote": "Mystic"
       }
     ],
+    "talentBorne": {
+      "talent": {
+        "id": "magie-des-arcanes",
+        "spec": "cieux"
+      },
+      "sorts": [
+        "ironie-du-destin",
+        "maudit",
+        "le-premier-signe-d-amul",
+        "le-second-signe-d-amul",
+        "le-troisieme-signe-d-amul"
+      ]
+    },
     "coeur": "5e"
   },
   {

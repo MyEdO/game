@@ -59,7 +59,7 @@ export function objetsDuPlanAuHameau(e: PartieDuRoguelite, h: Heros): { id: stri
   const retenu = selectionDuRoguelite(e, h);
   let c = h.c;
   const objets: { id: string; label: string; prix: Money; refus: string | null }[] = [];
-  for (const ref of objetsManquants(() => c)) {
+  for (const ref of objetsManquants(() => c, e.etat.catalogue)) {
     if (!retenu({ genre: 'objet', ref })) continue;
     objets.push({ id: ref.id, label: articleDuCatalogue(ref.id).label, ...devisDeLObjet(e, h, ref.id) });
     c = { ...c, items: [...(c.items ?? []), { ...gabaritDObjet(objetDuHameau(ref.id)!.id)!, uid: `devis-${objets.length}` }] };
@@ -70,7 +70,7 @@ export function objetsDuPlanAuHameau(e: PartieDuRoguelite, h: Heros): { id: stri
 /** Les offres de carrière avec leurs usages dans le roguelite : les Talents que sa sélection retient, celui de la voie
  *  sous le nom de la voie. */
 export function offresDeCarriere(e: PartieDuRoguelite, h: Heros): Omit<Progression, 'competences'> & { competences: (OffreDeCompetence & { utile: boolean })[] } {
-  const p = progression(h.c);
+  const p = progression(h.c, e.etat.catalogue);
   const retenu = retenuALaSalle(e, h);
   const voie = voieDe(h.c.career, h.c, e.etat.catalogue);
   return {
@@ -85,14 +85,14 @@ export function offresDeCarriere(e: PartieDuRoguelite, h: Heros): Omit<Progressi
  *  dieu (`dieuDe`). MyEdO/game#6622 */
 export function sortsProposes(e: PartieDuRoguelite, h: Heros): string[] {
   const niveau = h.c.careerLevel ?? 1;
-  return (voieDe(h.c.career, h.c, e.etat.catalogue)?.sorts ?? []).filter((s) => s.niveau <= niveau && prixDuSort(h.c, s.id) !== null).map((s) => s.id);
+  return (voieDe(h.c.career, h.c, e.etat.catalogue)?.sorts ?? []).filter((s) => s.niveau <= niveau && prixDuSort(h.c, s.id, e.etat.catalogue) !== null).map((s) => s.id);
 }
 
 /** Le héros peut-il acheter un avancement maintenant (au hameau, salle d'armes ouverte, assez de PX pour la moins
  *  chère de ses Caractéristiques, de ses Compétences de carrière, ou son niveau suivant) ? */
 export function peutProgresser(e: PartieDuRoguelite, h: Heros): boolean {
   if (!niveauMaximal(e) || e.expedition && e.etat.party.some((c) => c.id === h.c.id)) return false;
-  const p = progression(h.c);
+  const p = progression(h.c, e.etat.catalogue);
   const couts = [...p.caracs.map((x) => x.cout), ...p.competences.map((x) => x.cout), ...(p.complet && p.suivant && p.suivant.niveau <= niveauMaximal(e) ? [p.suivant.cout] : [])].filter((x) => x !== null);
   return couts.length > 0 && (h.c.xp ?? 0) >= Math.min(...couts);
 }
@@ -101,7 +101,7 @@ export type Achat = Exclude<AchatAuNoyau, { genre: 'niveau' | 'objet' }> | { gen
 
 /** Le niveau suivant de la carrière du héros, à acheter, si la salle d'armes l'enseigne ; sinon pourquoi pas. */
 function niveauEnseigne(e: PartieDuRoguelite, h: Heros): Extract<AchatAuNoyau, { genre: 'niveau' }> | string {
-  const suivant = progression(h.c).suivant;
+  const suivant = progression(h.c, e.etat.catalogue).suivant;
   if (!suivant) return 'Sommet de la carrière.';
   return suivant.niveau > niveauMaximal(e) ? 'La salle d’armes n’enseigne pas encore ce niveau.' : { genre: 'niveau', niveau: suivant.niveau };
 }
@@ -137,19 +137,19 @@ function repeter(e: PartieDuRoguelite, h: Heros, a: Achat, fois: number): Achete
 }
 
 /** Le pas de `cible` et le prix de ses Augmentations. */
-export function pasDe(h: Heros, cible: CibleDuPas): { fois: number; points: number; but: number; prix: number } | null {
-  const pas = prochainPas(h.c, cible);
+export function pasDe(e: PartieDuRoguelite, h: Heros, cible: CibleDuPas): { fois: number; points: number; but: number; prix: number } | null {
+  const pas = prochainPas(h.c, cible, e.etat.catalogue);
   return pas && { fois: pas.fois, points: pas.points, but: pas.but, prix: pas.cout };
 }
 
 /** Ce que coûte un pas de `cible` au héros (`pasDe`), `null` sans pas (`pasDe`). */
-export const prixDuPas = (h: Heros, cible: CibleDuPas): number | null => pasDe(h, cible)?.prix ?? null;
+export const prixDuPas = (e: PartieDuRoguelite, h: Heros, cible: CibleDuPas): number | null => pasDe(e, h, cible)?.prix ?? null;
 
 /** Un pas : les Augmentations de `cible` jusqu'au prochain multiple de cinq points (`pasDe`), achetées une par une ;
  *  s'arrête net quand le noyau refuse. */
 export function acheterUnPas(e: PartieDuRoguelite, heroId: string, cible: CibleDuPas): Achete {
   const h = heros(e, heroId);
-  const pas = h && pasDe(h, cible);
+  const pas = h && pasDe(e, h, cible);
   if (!h) return { fois: 0, cout: 0, refus: 'Héros introuvable.' };
   return pas ? repeter(e, h, cible, pas.fois) : { fois: 0, cout: 0, refus: 'Sa carrière ne l’offre pas.' };
 }
@@ -169,7 +169,7 @@ export function effetDeLAvancement(e: PartieDuRoguelite, h: Heros, a: Avancement
 /** Les Compétences que la Salle d'armes montre : les utiles de la carrière, puis les autres que le plan conseillé
  *  prend pour compléter le niveau (`pourLeNiveau`). */
 export function competencesMontrees(e: PartieDuRoguelite, h: Heros): (ReturnType<typeof offresDeCarriere>['competences'][number] & { pourLeNiveau: boolean })[] {
-  const plan = planDuNiveau(h.c, selectionDuRoguelite(e, h));
+  const plan = planDuNiveau(h.c, selectionDuRoguelite(e, h), e.etat.catalogue);
   const prise = (ref: { id: string; spec?: string }) => plan.some((x) => x.genre === 'competence' && x.ref.id === ref.id && memeSpecialisation(x.ref.spec, ref.spec));
   return offresDeCarriere(e, h).competences.filter((k) => k.utile || prise(k.ref)).map((k) => ({ ...k, pourLeNiveau: !k.utile }));
 }

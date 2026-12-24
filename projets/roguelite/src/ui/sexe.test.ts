@@ -24,8 +24,8 @@ describe('le libellé de carrière et le portrait suivent le sexe du héros', ()
   });
 
   it('son niveau suivant se lit « Soldate » à sa progression', () => {
-    const { h } = soldate();
-    expect(progression(h.c).suivant?.titre).toBe('Soldate');
+    const { e, h } = soldate();
+    expect(progression(h.c, e.etat.catalogue).suivant?.titre).toBe('Soldate');
   });
 
   it('une naine n’a pas de barbe ; un nain la garde', () => {

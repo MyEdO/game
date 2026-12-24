@@ -2874,7 +2874,17 @@
     "source": {
       "book": "aux-armes",
       "page": 140
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "max": 1,
+        "test": null,
+        "maison": "CRB 021 l.5 : au cœur 5e, un Talent ne donne que ce que son texte décrit et ne se reprend que si ce texte le dit. La ligne « Tests » et son DR par Niveau (LDB 10 l.19) n’y jouent donc pas, et il se prend une fois."
+      }
+    ]
   },
   {
     "id": "costaud",
@@ -4431,6 +4441,15 @@
           }
         ]
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "test": null,
+        "maison": "CRB 021 l.5 : au cœur 5e, un Talent ne donne que ce que son texte décrit et ne se reprend que si ce texte le dit. La ligne « Tests » et son DR par Niveau (LDB 10 l.19) n’y jouent donc pas."
+      }
     ]
   },
   {
@@ -4509,6 +4528,15 @@
           }
         ]
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "test": null,
+        "maison": "CRB 021 l.5 : au cœur 5e, un Talent ne donne que ce que son texte décrit et ne se reprend que si ce texte le dit. La ligne « Tests » et son DR par Niveau (LDB 10 l.19) n’y jouent donc pas."
+      }
     ]
   },
   {
@@ -4585,6 +4613,15 @@
             }
           }
         ]
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "test": null,
+        "maison": "CRB 021 l.5 : au cœur 5e, un Talent ne donne que ce que son texte décrit et ne se reprend que si ce texte le dit. La ligne « Tests » et son DR par Niveau (LDB 10 l.19) n’y jouent donc pas."
       }
     ]
   },
@@ -4663,6 +4700,15 @@
             }
           }
         ]
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "test": null,
+        "maison": "CRB 021 l.5 : au cœur 5e, un Talent ne donne que ce que son texte décrit et ne se reprend que si ce texte le dit. La ligne « Tests » et son DR par Niveau (LDB 10 l.19) n’y jouent donc pas."
       }
     ]
   },
@@ -4753,6 +4799,15 @@
             }
           }
         ]
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "test": null,
+        "maison": "CRB 021 l.5 : au cœur 5e, un Talent ne donne que ce que son texte décrit et ne se reprend que si ce texte le dit. La ligne « Tests » et son DR par Niveau (LDB 10 l.19) n’y jouent donc pas."
       }
     ]
   },
@@ -4868,6 +4923,15 @@
           }
         ]
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "test": null,
+        "maison": "CRB 021 l.5 : au cœur 5e, un Talent ne donne que ce que son texte décrit et ne se reprend que si ce texte le dit. La ligne « Tests » et son DR par Niveau (LDB 10 l.19) n’y jouent donc pas."
+      }
     ]
   },
   {
@@ -4946,6 +5010,15 @@
           }
         ]
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "test": null,
+        "maison": "CRB 021 l.5 : au cœur 5e, un Talent ne donne que ce que son texte décrit et ne se reprend que si ce texte le dit. La ligne « Tests » et son DR par Niveau (LDB 10 l.19) n’y jouent donc pas."
+      }
     ]
   },
   {
@@ -5023,6 +5096,15 @@
             }
           }
         ]
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "test": null,
+        "maison": "CRB 021 l.5 : au cœur 5e, un Talent ne donne que ce que son texte décrit et ne se reprend que si ce texte le dit. La ligne « Tests » et son DR par Niveau (LDB 10 l.19) n’y jouent donc pas."
       }
     ]
   },
@@ -15416,7 +15498,16 @@
       "book": "archives-de-l-empire-2",
       "page": 20
     },
-    "specsOpen": true
+    "specsOpen": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "test": null,
+        "maison": "CRB 021 l.5 : au cœur 5e, un Talent ne donne que ce que son texte décrit et ne se reprend que si ce texte le dit. La ligne « Tests » et son DR par Niveau (LDB 10 l.19) n’y jouent donc pas."
+      }
+    ]
   },
   {
     "id": "sang-neuf",
@@ -15484,7 +15575,16 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 63
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "test": null,
+        "maison": "CRB 021 l.5 : au cœur 5e, un Talent ne donne que ce que son texte décrit et ne se reprend que si ce texte le dit. La ligne « Tests » et son DR par Niveau (LDB 10 l.19) n’y jouent donc pas."
+      }
+    ]
   },
   {
     "id": "commandant-emerite",
@@ -15560,7 +15660,16 @@
       "page": 32,
       "note": "LRCC 21 l.39"
     },
-    "codexOnly": true
+    "codexOnly": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "test": null,
+        "maison": "CRB 021 l.5 : au cœur 5e, un Talent ne donne que ce que son texte décrit et ne se reprend que si ce texte le dit. La ligne « Tests » et son DR par Niveau (LDB 10 l.19) n’y jouent donc pas."
+      }
+    ]
   },
   {
     "id": "corruption-controlee",
@@ -15598,7 +15707,16 @@
       "page": 34,
       "note": "PDTC 25 l.21"
     },
-    "codexOnly": true
+    "codexOnly": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "test": null,
+        "maison": "CRB 021 l.5 : au cœur 5e, un Talent ne donne que ce que son texte décrit et ne se reprend que si ce texte le dit. La ligne « Tests » et son DR par Niveau (LDB 10 l.19) n’y jouent donc pas."
+      }
+    ]
   },
   {
     "id": "sort-supplementaire",
@@ -15694,7 +15812,16 @@
       "page": 127,
       "note": "Lustria 53 l.33"
     },
-    "codexOnly": true
+    "codexOnly": true,
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "test": null,
+        "maison": "CRB 021 l.5 : au cœur 5e, un Talent ne donne que ce que son texte décrit et ne se reprend que si ce texte le dit. La ligne « Tests » et son DR par Niveau (LDB 10 l.19) n’y jouent donc pas."
+      }
+    ]
   },
   {
     "id": "assistant-animal",

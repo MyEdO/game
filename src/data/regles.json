@@ -9476,6 +9476,180 @@
     }
   },
   {
+    "id": "reparer-une-arme-par-le-metier",
+    "type": "regles",
+    "label": "Réparer une arme par la Compétence Métier",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "62",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "degats-d-arme",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "4282f7ef22b20636"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 296,
+      "note": "LDB 62 l.135"
+    },
+    "reparation": {
+      "metier": {
+        "id": "metier",
+        "spec": "forgeron"
+      },
+      "drParPoint": 5,
+      "when": {
+        "kind": "any",
+        "of": [
+          {
+            "kind": "hasItem",
+            "objet": {
+              "id": "outils-professionnels"
+            },
+            "portee": "compagnie"
+          },
+          {
+            "kind": "hasItem",
+            "objet": {
+              "id": "outils-professionnels-forgeron"
+            },
+            "portee": "compagnie"
+          }
+        ]
+      },
+      "refus": {
+        "texte": "Réparer cette arme demande des Outils professionnels de forgeron, que personne ne porte dans la compagnie."
+      },
+      "atelier": {
+        "auDela": 1,
+        "when": {
+          "kind": "any",
+          "of": [
+            {
+              "kind": "hasItem",
+              "objet": {
+                "id": "atelier"
+              },
+              "portee": "compagnie"
+            },
+            {
+              "kind": "hasItem",
+              "objet": {
+                "id": "atelier-forgeron"
+              },
+              "portee": "compagnie"
+            },
+            {
+              "kind": "etablissements",
+              "sortes": [
+                "forgeron"
+              ],
+              "min": 1
+            }
+          ]
+        },
+        "refus": {
+          "texte": "Réparer une arme qui a subi plus d’un point de Dégâts demande un atelier : celui que porte la compagnie, ou un forgeron au lieu."
+        }
+      },
+      "maison": "LDB 62 l.135 laisse un héros rafistoler ses armes sans dire quel Métier ni en combien de temps : le Métier (Forgeron), et 5 DR de travail par point de Dégâts, ceux de CRB 031 l.17, changés en heures par le réglage « Réparer soi-même : DR de travail par heure »."
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "031",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "repairing-weapons",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "df10415f0f317890"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 153,
+          "note": "CRB 031 l.17"
+        },
+        "reparation": {
+          "metier": {
+            "id": "metier",
+            "spec": "forgeron"
+          },
+          "drParPoint": 5,
+          "difficulte": "accessible",
+          "when": {
+            "kind": "any",
+            "of": [
+              {
+                "kind": "hasItem",
+                "objet": {
+                  "id": "outils-professionnels"
+                },
+                "portee": "compagnie"
+              },
+              {
+                "kind": "hasItem",
+                "objet": {
+                  "id": "outils-professionnels-forgeron"
+                },
+                "portee": "compagnie"
+              }
+            ]
+          },
+          "refus": {
+            "texte": "Réparer cette arme demande des Outils professionnels de forgeron, que personne ne porte dans la compagnie."
+          },
+          "atelier": {
+            "auDela": 1,
+            "when": {
+              "kind": "any",
+              "of": [
+                {
+                  "kind": "hasItem",
+                  "objet": {
+                    "id": "atelier"
+                  },
+                  "portee": "compagnie"
+                },
+                {
+                  "kind": "hasItem",
+                  "objet": {
+                    "id": "atelier-forgeron"
+                  },
+                  "portee": "compagnie"
+                },
+                {
+                  "kind": "etablissements",
+                  "sortes": [
+                    "forgeron"
+                  ],
+                  "min": 1
+                }
+              ]
+            },
+            "refus": {
+              "texte": "Réparer une arme qui a subi plus d’un point de Dégâts demande un atelier : celui que porte la compagnie, ou un forgeron au lieu."
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
     "id": "reparer-une-armure-par-le-metier",
     "type": "regles",
     "label": "Réparer une armure par la Compétence Métier",
@@ -9497,7 +9671,33 @@
       "book": "archives-de-l-empire-3",
       "page": 35,
       "note": "ADE3 24 l.9"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "descRef": {
+          "book": "core-rulebook-5e",
+          "ch": "031",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "repairing-armour",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "d088c005824089e8"
+            }
+          ]
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 153,
+          "note": "CRB 031 l.21"
+        }
+      }
+    ]
   },
   {
     "id": "reparer-une-armure-en-activite",

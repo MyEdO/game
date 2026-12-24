@@ -8,14 +8,14 @@ import { document } from '../grammaire/document';
 import { coucheDArmureSchema, enumNomme, essaiDArmureSchema, genreDArmeSchema, matiereDArmureSchema, palierSchema } from '../grammaire/valeurs';
 import { consequenceDeManiementSchema, manieAussiSchema, penaliteDePortSchema, qualityRefSchema } from '../grammaire/reference';
 import { affinerAvecCatalogues, ref, refs } from '../grammaire/ref';
-import { reparationDArmureSchema } from '../grammaire/reparation';
+import { reparationParUnHerosSchema } from '../grammaire/reparation';
 import { variantesPiecesSchema, varierSesPieces } from './garde-robe';
 import { entreeDe } from '../catalogue/catalogue';
 import { varianteDePiece } from '../catalogue/garde-robe';
 
 export const file = 'weaponGroups.json';
 export const famille = 'entite';
-export const VARIANT_RESOLVED_FIELDS = ['source', 'qualities', 'manieAussi', 'sansAugmentation', 'luComme', 'improviseeAPied', 'reglesIgnorees', 'penalitesDePort', 'couvertSansSpecialisation', 'rangDePort', 'dessousAdmis'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['source', 'qualities', 'manieAussi', 'sansAugmentation', 'luComme', 'improviseeAPied', 'reglesIgnorees', 'penalitesDePort', 'couvertSansSpecialisation', 'rangDePort', 'dessousAdmis', 'reparation'] as const;
 
 const KINDS = { weapon: 'Groupe d’arme', ammo: 'Munitions', armour: 'Armure', inventory: 'Inventaire' } as const;
 
@@ -63,8 +63,8 @@ const doc = document(
     variantesPieces: variantesPiecesSchema.optional(),
     /** LDB 63 l.92 ; CRB 087 l.85 */
     penalitesDePort: z.array(penaliteDePortSchema).optional(),
-    /** LDB 63 l.66 ; ADE3 24 l.11-24 */
-    reparation: reparationDArmureSchema.optional(),
+    /** LDB 63 l.66 ; ADE3 24 l.11-24 ; CRB 031 l.21 */
+    reparation: reparationParUnHerosSchema.optional(),
     /** ADE3 22 l.11-19 */
     essayage: ref('table', undefined, 'tiree').optional(),
     /** #3771 */
