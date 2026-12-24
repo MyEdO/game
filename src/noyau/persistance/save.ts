@@ -53,8 +53,9 @@ import {
 import { listeCle } from '../../data/schemas/grammaire/collection-cle';
 import { cleDuNoeud, idDeLieuSchema, refDeLieuEtatSchema, type RefDeLieu } from '../../data/schemas/grammaire/lieu';
 import { compagnieDeDepartSchema, tenantDeFactionSchema } from '../../data/schemas/grammaire/faction';
+import { nommerNoeud } from '../../data/schemas/grammaire/meta';
 import { ref, refCouvre, refOuSpec, refs } from '../../data/schemas/grammaire/ref';
-import { chefDePosteSchema, chefsDuLieuSchema, effectifDuLieuSchema, guetDuLieuSchema, posteDuLieuSchema } from '../../data/schemas/grammaire/effectif';
+import { chefsDuLieuSchema, effectifDuLieuSchema, guetDuLieuSchema, posteDuLieuSchema } from '../../data/schemas/grammaire/effectif';
 import { coeurSchema, essaiDArmureSchema, sizeCategorySchema, statutSchema } from '../../data/schemas/grammaire/valeurs';
 import { champsDeSourceNeuve } from '../../data/schemas/grammaire/mecanique';
 import { marqueDeLaSorte } from '../../engine/croissances';
@@ -360,7 +361,11 @@ const tenueDuNoeudSchema = z.object({ tenant: tenantDeFactionSchema.optional(), 
 
 /** Les postes d'un lieu (`EtatDeJeu.postesDesLieux`) à la frontière de la save : leurs chefs, ses morts à remplacer. MyEdO/game#7672 */
 const etatDesPostesSchema = z.strictObject({
-  chefs: z.partialRecord(posteDuLieuSchema, chefDePosteSchema.extend({ heros: z.strictObject({ id: z.string().min(1) }).optional(), vacantDepuis: z.number().optional() })).optional(),
+  chefs: z.partialRecord(posteDuLieuSchema, ref('creature', {
+    nom: nommerNoeud(z.string().min(1).optional(), { nom: 'nom du chef' }),
+    heros: nommerNoeud(z.strictObject({ id: z.string().min(1) }).optional(), { nom: 'héros à ce poste' }),
+    vacantDepuis: nommerNoeud(z.number().optional(), { nom: 'vacant depuis' }),
+  })).optional(),
   manquants: effectifDuLieuSchema.optional(),
 });
 

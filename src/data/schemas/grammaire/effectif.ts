@@ -39,7 +39,7 @@ export const guetDuLieuSchema = structureDuDomaine(nommerChamps(z.strictObject({
 });
 
 /** Le chef d'un poste : son profil au bestiaire, et son nom s'il en a un. */
-export const chefDePosteSchema = structureDuDomaine(ref('creature', { nom: nommerNoeud(z.string().min(1).optional(), { nom: 'nom du chef' }) }), {
+const chefDePosteSchema = structureDuDomaine(ref('creature', { nom: nommerNoeud(z.string().min(1).optional(), { nom: 'nom du chef' }) }), {
   raison: 'Seule la carte nomme le chef d’un poste ; la sauvegarde du lieu le reprend.',
   ticket: 7672,
 });
