@@ -929,6 +929,13 @@ const DECLARATIONS_D_OPS = {
   actionSupplementaire: nommerChamps(z.strictObject({ op: z.literal('actionSupplementaire'), round: z.number().int().positive() }), { op: { label: "opération" }, round: { label: 'Round du combat' } }),
   breakBlade: nommerChamps(z.strictObject({ op: z.literal('breakBlade') }), { op: { label: "opération" } }),
   critTwice: nommerChamps(z.strictObject({ op: z.literal('critTwice') }), { op: { label: "opération" } }),
+  /** L'objet de l'événement est détruit : l'arme adverse du Test, `magique` pour la seule arme magique, ou l'objet que le porteur
+   *  utilise. DPG 34 l.85, l.431 */
+  detruireLObjet: nommerChamps(z.strictObject({
+    op: z.literal('detruireLObjet'),
+    vise: enumNomme({ armeVisee: 'l’arme employée au Test', objetUtilise: 'l’objet utilisé' }),
+    magique: z.literal(true).optional(),
+  }), { op: { label: "opération" }, vise: { label: "objet détruit" }, magique: { label: "seulement s’il est magique" } }),
   /** CRB 021 l.195 : `saisie`, l’auteur saisit au vol l’arme perdue, dans sa main libre sinon son inventaire. */
   disarm: nommerChamps(z.strictObject({ op: z.literal('disarm'), saisie: z.literal(true).optional() }), { op: { label: "opération" }, saisie: { label: "saisie au vol par l’auteur" } }),
   /** CRB 048 l.76, l.96 : `competences`, la relance ne vaut que pour un Test de ces Compétences.
@@ -1355,7 +1362,7 @@ const DECLARATIONS_D_OPS = {
     meters: formulaSchema,
     perSL: distanceParDRSchema.optional(),
   }), { op: { label: "opération"  }, meters: { label: "distance (m)" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, perSL: { label: "par DR" } }),
-  armourPierce: nommerChamps(z.strictObject({ op: z.literal('armourPierce'), amount: z.number().min(0), bypass: z.union([armourBypassSchema, paNonMetalliquesSchema]).optional() }), { op: { label: "opération"  }, amount: { label: "PA retirés" }, bypass: { label: "armure ignorée" } }),
+  armourPierce: nommerChamps(z.strictObject({ op: z.literal('armourPierce'), amount: z.number().min(0), bypass: z.union([armourBypassSchema, paNonMetalliquesSchema]).optional(), /** ACE 05 l.708 */ ignoreBE: z.literal(true).optional() }), { op: { label: "opération"  }, amount: { label: "PA retirés" }, bypass: { label: "armure ignorée" }, ignoreBE: { label: "Bonus d’Endurance ignoré" } }),
   condition: nommerChamps(z.strictObject({
     op: z.literal('condition'),
     id: refDEtatSchema,
@@ -2302,7 +2309,7 @@ const DECLARATIONS_D_OPS = {
   /** Le lanceur d'un Sort échoué perd jusqu'à `plafond` Blessures, une par DR ajouté à son Test (réglage d'incantation du même nom).
    *  ADE II 04 l.452 */
   blessuresContreDR: nommerChamps(z.strictObject({ op: z.literal('blessuresContreDR'), plafond: z.number().int().min(1) }), { op: { label: "opération" }, plafond: { label: "Blessures au plus" } }),
-  incomingSpellDRMod: nommerChamps(z.strictObject({ op: z.literal('incomingSpellDRMod'), amount: formuleSansTirageSchema }), { op: { label: "opération"  }, amount: { label: "quantité" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }),
+  incomingSpellDRMod: nommerChamps(z.strictObject({ op: z.literal('incomingSpellDRMod'), amount: formuleSansTirageSchema, /** EER 084 l.453 */ auTestNuisible: z.literal(true).optional() }), { auTestNuisible: { label: "au Test d’Incantation du Sort nuisible", hint: "Absent : au DR du Sort contre le porteur" }, op: { label: "opération"  }, amount: { label: "quantité" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }),
   castPenalty: nommerChamps(z.strictObject({
     op: z.literal('castPenalty'),
     skill: refOuSpec('skill').optional(),
@@ -2464,8 +2471,10 @@ const DECLARATIONS_D_OPS = {
     saufAttaquant: refDEtatSchema.optional(),
     /** CRB 041 l.25 */
     vs: enumNomme({ source: 'la source de l’affliction' }).optional(),
+    /** DPG 34 l.231 */
+    incantation: z.literal(true).optional(),
     ...champsDuMilieu,
-  }), { ...META_DU_MILIEU, op: { label: "opération" }, mode: { label: "portée de l’assaut" }, amount: { label: "quantité" }, unite: { label: "unité", hint: "Absente : en pourcentage" }, flankRear: { label: "par le flanc ou par derrière" }, rangee: { label: "rangée de la table d’attaque", hint: "Comptée une fois avec la même rangée du Test" }, saufAttaquant: { label: "sauf contre un attaquant qui porte" }, vs: { label: "attaquant admis", hint: "Absent : tout attaquant" } }),
+  }), { ...META_DU_MILIEU, incantation: { label: "au Test d’Incantation aussi", hint: "Celui d’un Sort qui vise le porteur" }, op: { label: "opération" }, mode: { label: "portée de l’assaut" }, amount: { label: "quantité" }, unite: { label: "unité", hint: "Absente : en pourcentage" }, flankRear: { label: "par le flanc ou par derrière" }, rangee: { label: "rangée de la table d’attaque", hint: "Comptée une fois avec la même rangée du Test" }, saufAttaquant: { label: "sauf contre un attaquant qui porte" }, vs: { label: "attaquant admis", hint: "Absent : tout attaquant" } }),
   incomingTestMod: nommerChamps(z.strictObject({
     op: z.literal('incomingTestMod'),
     skills: listeSansCle(z.array(refOuSpec('skill')).min(1)),
@@ -4251,6 +4260,8 @@ export const effectTriggerSchema = enumNomme({
   onWake: 'Au réveil',
   /** Le PORTEUR, endormi d'un Inconscient à durée, vient d'être réveillé par une attaque (`wake-sleeper`). MSRC 04 l.258 */
   onReveilDuDormeur: 'Réveillé de force',
+  /** L'arme du PORTEUR gagne un Test opposé de Corps à corps, en attaque ou en parade, contre `armeVisee`, celle de la victime. DPG 34 l.85 */
+  onTestDArmeGagne: 'En gagnant avec l’arme un Test opposé de Corps à corps',
   onAttackResolved: 'Après une attaque résolue',
   onCastResolved: 'Après une incantation résolue',
   onMiscast: 'Sur une Imparfaite',
@@ -4597,6 +4608,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   moveScale: 'Échelle de Mouvement (×n/d)',
   moveMod: 'Modif. de Mouvement (±N)',
   maxWeaponHands: 'Plafond de mains d’arme',
+  detruireLObjet: 'Détruire l’objet de l’événement',
   disarm: 'Lâcher l’objet tenu (main)',
   handGate: 'Main ensanglantée (Test par Action)',
   senseLoss: 'Perte sensorielle (œil/oreille)',

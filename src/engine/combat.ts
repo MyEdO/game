@@ -144,6 +144,7 @@ import {
   isUnarmed,
   type TrappingResolver,
 } from './items';
+import { talentTestSLBonus } from './talentsPossedes';
 import { incomingAttackLines, incomingDamageNullified, skillDRBonus, offTerrainTestDR } from './ops';
 import { isPsychImmune, PSY, psychImmuneToFrom, sourceCombattant, sousPeur, traitsToujoursEnvers, vise } from './psychology';
 import {
@@ -1636,7 +1637,8 @@ export function resolveMeleePassive(
  *  MDG 09 l.232 ; MDG 16 l.17 */
 function attackTestDR(attacker: Combatant, defender: Combatant, weapon: Weapon, atk: RollBreakdown, kind: 'melee' | 'distance', cat: Catalogue): number {
   return atk.sl + craftTestDRAdjust(weapon, atk.success, cat) + attackDRAdjust(weapon, atk.success, cat) + psychDRAdjust(attacker, defender, cat)
-    + (atk.success ? skillDRBonus(attacker, { id: kind === 'distance' ? 'projectiles' : 'corps-a-corps' }, undefined, cat) : 0)
+    + (atk.success ? skillDRBonus(attacker, { id: kind === 'distance' ? 'projectiles' : 'corps-a-corps' }, undefined, cat)
+      + talentTestSLBonus(attacker, { ...attackTestOf(attacker, weapon, kind, { cat }), ...(weapon.desDeuxArmes ? { contexte: 'desDeuxArmes' as const } : {}) }, undefined, cat) : 0)
     + offTerrainTestDR(attacker, cat);
 }
 

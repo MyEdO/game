@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { talentTestSLBonus } from './magic';
+import { talentTestSLBonus } from './talentsPossedes';
 import { talents, skills } from '../data';
 import type { Combatant } from './types';
 

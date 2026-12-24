@@ -182,7 +182,20 @@ export function resolveQualities(w: QualityCarrier | undefined, cat: Catalogue =
   merged.forEach(retenir);
   for (const q of out.flatMap((r) => qualitesConferees(r.data, r.clauses))) if (!lues.has(refKey(q.id, q.arg))) retenir(q); // ADE II 04 l.216
   const ecartees = new Set<string>(out.flatMap((r) => [...(r.caps?.beats ?? []), ...r.clauses.flatMap((c) => c.retire ?? [])]));
-  return out.filter((r) => !ecartees.has(r.id)).map(({ clauses: _clauses, ...r }) => r);
+  return indicesBaisses(out.filter((r) => !ecartees.has(r.id)).map(({ clauses: _clauses, ...r }) => r));
+}
+
+/** Les Qualités `qualites` d'un objet, l'Indice de chacune baissé par les autres (`baisseDIndice`), sans celle qu'il quitte. DPG 34 l.395 */
+function indicesBaisses(qualites: ResolvedQuality[]): ResolvedQuality[] {
+  const baisses = qualites.flatMap((r) => r.caps?.baisseDIndice ?? []);
+  if (!baisses.length) return qualites;
+  return qualites.flatMap((r) => {
+    const siennes = baisses.filter((b) => b.qualite.id === r.id);
+    if (!siennes.length || r.indice === undefined) return [r];
+    const plancher = siennes.some((b) => b.jamaisAZeroAvec && qualites.some((q) => q.id === b.jamaisAZeroAvec!.id)) ? 1 : 0;
+    const indice = Math.min(r.indice, Math.max(r.indice - siennes.reduce((n, b) => n + b.de, 0), plancher));
+    return indice > 0 ? [{ ...r, indice }] : [];
+  });
 }
 
 /** La fiche de l'instance `q`, ses passifs et ceux de ses clauses paramétrés par son argument. ADE II 04 l.118-133 */

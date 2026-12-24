@@ -8046,13 +8046,13 @@
           "skill": {
             "id": "corps-a-corps"
           },
-          "manual": true
+          "contexte": "desDeuxArmes"
         },
         {
           "skill": {
             "id": "projectiles"
           },
-          "manual": true
+          "contexte": "desDeuxArmes"
         }
       ]
     },

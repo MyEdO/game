@@ -10,9 +10,11 @@ import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.test
 import { acquerirTalent, talentFerme } from './acquisitionTalents';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { sourcesDAvantage, type SujetDAvantage } from './conditions';
-import { talentTestSLBonus } from './magic';
 import { caracDeProfil } from './characteristics';
-import { effectiveTalents } from './talentsPossedes';
+import {
+  effectiveTalents,
+  talentTestSLBonus,
+} from './talentsPossedes';
 import { avecSource, cibleDuTest, jeterLeDe, probabiliteDeReussite } from './tests';
 import type { Combatant, LigneDeSource } from './types';
 

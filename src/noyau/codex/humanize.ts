@@ -1132,7 +1132,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     }
     case 'crewTestMod': return t(o.mod >= 0 ? 'codex.op.modificateurDeTestDEquipage.gagne' : 'codex.op.modificateurDeTestDEquipage.subit', { mod: avecSigne(o.mod) });
     case 'fall': return 'table' in o.hauteur ? humanizeFall(o.hauteur.table.id, cat) : t('codex.chute.metres', { m: humanizeFormula(o.hauteur.metres, cat) });
-    case 'incomingAttackMod': return t('codex.op.modificateurDAttaqueSubie', { mod: montantAffiche(o.unite === 'avantage' || o.unite === 'desavantage' ? { sens: o.unite } : o.unite === 'dr' ? { dr: o.amount } : { value: o.amount }) }) + milieuDit(o);
+    case 'incomingAttackMod': return t('codex.op.modificateurDAttaqueSubie', { mod: montantAffiche(o.unite === 'avantage' || o.unite === 'desavantage' ? { sens: o.unite } : o.unite === 'dr' ? { dr: o.amount } : { value: o.amount }) }) + (o.incantation ? t('codex.op.modificateurDAttaqueSubie.incantation') : '') + milieuDit(o);
     case 'incomingTestMod': return t('codex.op.modificateurDeTestSubi', {
       mod: avecSigne(o.amount), noms: o.skills.map((s) => refLabel('skills', s, undefined, cat)).join(', '),
       contexte: o.contexte ? ` ${libelleDeValeur(contexteDeTestSchema, o.contexte)}` : '',
@@ -1152,7 +1152,8 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'blessuresContreDR': return t('codex.op.blessuresContreDR', { n: o.plafond });
     case 'castingNumberMod': return t('codex.op.modificateurDeNiveauDIncantation', { mod: humanizeNiMod(o.modificateur, cat) });
     // LDB 10 l.1026 ; LDB 85 l.302
-    case 'incomingSpellDRMod': return typeof o.amount === 'number' && o.amount < 0
+    case 'incomingSpellDRMod': if (o.auTestNuisible) return t('codex.op.modificateurDeDRDeSortSubi.auTest', { quantite: humanizeFormula(o.amount, cat) });
+      return typeof o.amount === 'number' && o.amount < 0
       ? t('codex.op.modificateurDeDRDeSortSubi.reduit', { n: -o.amount })
       : t('codex.op.modificateurDeDRDeSortSubi', { quantite: deFormule(o.amount, cat) });
     case 'sbBonus': {
@@ -1189,6 +1190,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
       return t(perte ? 'codex.op.modificateurDAttribut.perd' : 'codex.op.modificateurDAttribut', { n, attr }) + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
     }
     case 'maxWeaponHands': return `${t('codex.op.mainsDArmeMax', { n: o.hands, s: pluriel(o.hands) })}${pendant(o, cat)}`;
+    case 'detruireLObjet': return t(o.vise === 'objetUtilise' ? 'codex.op.objetDetruit.objetUtilise' : o.magique ? 'codex.op.objetDetruit.armeVisee.magique' : 'codex.op.objetDetruit.armeVisee');
     case 'disarm': return t(o.saisie ? 'codex.op.desarmement.saisie' : 'codex.op.desarmement');
     case 'handGate': return t('codex.op.mainRequise');
     case 'senseLoss': return t('codex.op.perd', { quoi: t(`codex.sens.${o.sense}`) });
@@ -1217,7 +1219,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'weaponDamageMod': return o.plusPA ? t(o.chargeGated ? 'codex.op.modificateurDeDegatsDArme.plusPA.charge' : 'codex.op.modificateurDeDegatsDArme.plusPA', { genre: libelleDeValeur(genreDArmeSchema, o.plusPA) }) : `${t('codex.op.modificateurDeDegatsDArme')}${enversLisible(o.envers, cat)}`;
     case 'armourPierce': {
       const categorie = armourBypassCatLabel(o.bypass);
-      return categorie ? t('codex.op.perceArmure.categorie', { n: o.amount, cat: categorie }) : t('codex.op.perceArmure', { n: o.amount });
+      return (categorie ? t('codex.op.perceArmure.categorie', { n: o.amount, cat: categorie }) : t('codex.op.perceArmure', { n: o.amount })) + (o.ignoreBE ? t('codex.op.perceArmure.sansBE') : '');
     }
     case 'critOnRoll': return t('codex.op.critiqueSurJet');
     case 'spendAdvantage': return o.amount == null ? libelleDElan('depenseTotale', undefined, cat) : libelleDElan('depense', { n: o.amount, s: plural(o.amount, '', 's') }, cat);

@@ -531,9 +531,9 @@ Les runes de Ghal-Maraz et leur régénération sont aussi dans [`equipement.md`
 
 ## Lectures maison
 
-**Source :** DPG 21 l.145, DPG 26 l.43, DPG 34 l.109, DPG 34 l.167, DPG 34 l.219, DPG 34 l.265, DPG 34 l.271, DPG 34 l.295, DPG 34 l.361, DPG 34 l.407, DPG 34 l.419, DPG 33 l.17, DPG 33 l.33, EER 084 l.450, LDB 10 l.1026, LDB 46 l.156, LSS 25 l.37
+**Source :** DPG 21 l.145, DPG 26 l.43, DPG 34 l.109, DPG 34 l.167, DPG 34 l.219, DPG 34 l.265, DPG 34 l.271, DPG 34 l.295, DPG 34 l.361, DPG 34 l.407, DPG 34 l.419, DPG 34 l.39, DPG 34 l.45-47, DPG 34 l.85, DPG 34 l.91, DPG 34 l.231, DPG 34 l.431, DPG 33 l.17, DPG 33 l.33, EER 084 l.450, EER 084 l.453, LDB 10 l.765, LDB 10 l.1026, LDB 60 l.30, LDB 46 l.156, LSS 25 l.37, CRB 021 l.232, CRB 036 l.214-215
 
-Dix points que les livres ne règlent pas, décidés pour le jeu le 2026-12-23 (#7464), chacun révisable.
+Seize points que les livres ne règlent pas, décidés pour le jeu le 2026-12-23 (#7464), chacun révisable.
 
 **1. Dissiper par Résistance à la Magie** (*maison*). Le Talent ouvre la voie « Force Mentale » du Contre-sort commun : même portée, même usage, avec un Test de Force Mentale à la place de Langue (Magick). La baisse de DR du Talent reste.
 
@@ -565,5 +565,17 @@ Le livre de base du cœur 5e a le même silence : son Talent ne donne qu'une bai
 **9. Le double d'un Test sauvé** (*maison*). Avec la *Master Rune of Snorri Spangelhelm*, un Test de Corps à corps raté sur un double est une réussite à 0 DR sur un double : un Coup Critique, et plus une Maladresse (DPG 34 l.109).
 
 **10. L'équipage d'une pièce** (*maison*). Les servants d'une pièce gravée sont ceux qui la tiennent, le chef compris, tant que le chef est en état. La couverture de la *Master Rune of Defence* complète un couvert plus léger jusqu'à -30 sans s'y ajouter (DPG 34 l.407, l.419).
+
+**11. L'arme magique que l'on brise** (*maison*). La *Master Rune of Breaking* laisse à une arme Solide son jet de sauvegarde, comme toute destruction (LDB 60 l.30), et ne brise pas une arme Incassable. Une arme naturelle n'est pas une arme dont on se sert. Une parade est réussie quand elle emporte le Test opposé (DPG 34 l.85).
+
+**12. L'arme qui revient** (*maison*). La *Master Rune of Flight* ne rend l'arme qu'après une touche : elle revient *after inflicting Damage* (DPG 34 l.91). Un lancer manqué la laisse où elle tombe, comme toute arme lancée.
+
+**13. Le tir de feu** (*maison*). L'attaque à distance de la *Rune of Fire* se joue à la Capacité de Tir seule, sans Compétence de Projectiles, et ne se recharge pas. Un coup au Corps à corps ne pose qu'un État *En flammes*, quel que soit le nombre de runes (DPG 34 l.39).
+
+**14. Une arme qui en vaut deux** (*maison*). La vraie paire d'un porteur passe avant l'arme de la *Rune of Fury*. Seule, cette arme donne les deux frappes, la seconde avec la pénalité de main secondaire. Elle n'ouvre que le Talent, et sa ligne « Tests » compte à ces deux frappes. Au cœur 5e, le Talent offre une fois, après un coup de cette arme, l'attaque de la seconde arme sans Momentum, contre la même cible et à -2 DR (DPG 34 l.45-47, LDB 10 l.765, CRB 021 l.232, CRB 036 l.214-215).
+
+**15. Le Sort gêné** (*maison*). La *Rune of Warding* pèse sur l'incantation d'un Sort nuisible qui vise le porteur, ni sur une Prière ni sur une Zone d'Effet : le livre nomme la magie qui le prend pour cible (DPG 34 l.231). La Rune de Brise-Sort compte aussi les Zones d'Effet qui l'incluent (EER 084 l.453) : son malus s'applique à la pose, quand on sait qui s'y trouve, et ceux de plusieurs porteurs s'ajoutent.
+
+**16. L'engin immolé** (*maison*). La *Master Rune of Immolation* se déclenche au Tour du nain qui sert la pièce, et sans Test. Ses Dégâts touchent aussi l'équipage, le déclencheur compris (DPG 34 l.431).
 
 **Implémente :** [État calculé](../implemente.generated.md#4erunes-naineslectures-maison)

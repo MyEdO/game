@@ -18,7 +18,8 @@ import { isOutOfAction } from '../engine/conditions';
 import { armesDuContact, testDuContact } from '../engine/sortDeContact';
 import { reachTiles } from '../engine/engagement';
 import { unarmedWeapon } from '../engine/items';
-import { castAfterCrit, talentTestSLBonus } from '../engine/magic';
+import { castAfterCrit } from '../engine/magic';
+import { talentTestSLBonus } from '../engine/talentsPossedes';
 import { nomDe } from '../engine/nom';
 import { incomingAttackLines } from '../engine/ops';
 import { overcastDurationParts, overcastSourceOf } from '../engine/overcast';
@@ -41,6 +42,7 @@ import {
   departagerLElan,
   ecrireLaMaladresse,
   effectiveSpellOf,
+  incantationContre,
   ligneDeDefense,
   testMaladroit,
 } from './combatFlow';
@@ -143,11 +145,12 @@ function contactDu(get: Get, pc: PendingCast, lanceur: Combatant, cible: Combata
  *  son application (`applyCast`). LDB 46 l.105 ; LDB 47 l.28-31 */
 export function jouerLeLancer(get: Get, set: Set, pc: PendingCast): void {
   const { catalogue: cat, battle } = get();
-  const lance = garanti(pc.result, pc.casterId, 'jet d’incantation');
   const enIncantation = { ...get(), pendingCast: pc };
   const lanceur = garanti(actorIn(enIncantation, pc.casterId), pc.casterId, 'lanceur');
-  const cibles = [garanti(actorIn(enIncantation, pc.targetId), pc.targetId, 'cible du sort'), ...castExtraTargets(get, pc)];
+  const extras = castExtraTargets(get, pc);
+  const cibles = [garanti(actorIn(enIncantation, pc.targetId), pc.targetId, 'cible du sort'), ...extras];
   const spell = garanti(effectiveSpellOf(pc, lanceur, cat), pc.spellId, 'sort'); // LDB 47 l.21
+  const lance = incantationContre(enIncantation, pc, lanceur, extras, spell, cat);
   for (const cible of battle && castAfterCrit(lance, pc.critChoice) && !isOutOfAction(lanceur, cat) ? cibles : []) {
     if (pc.contacts?.[cible.id] || pc.opposedOutcome?.[cible.id]?.resisted) continue;
     const contact = contactDu(get, pc, lanceur, cible, spell);

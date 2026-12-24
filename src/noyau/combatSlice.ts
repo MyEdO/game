@@ -85,7 +85,7 @@ import {
   attackerFumbled,
   ciblesDuBalayage,
   frapperDeLaSeconde,
-  paireDesDeuxArmes,
+  paireDeLaDoubleFrappe,
   overcastTargetCandidates,
   overcastReset,
   attackWeaponOf,
@@ -297,6 +297,7 @@ import {
   leaveChef,
   rechargeDuTour,
   dechargerApresUsage,
+  posteDeLaBataille,
 } from './monde/shipPostes';
 import { preparerPoussee } from './pousseeDeCombat';
 import { applyShipManeuver, maneuverCrewTotal, deriveManeuverFromCrew, viragesAdmis } from './shipManeuver';
@@ -357,7 +358,7 @@ import { autresDuLien, capDuGroupe, acteursEnJeu, actorIn, corpsDuCouple, inBatt
 import { effectifDeLaCompagnie, membreParId, type CampsDeLaRencontre } from './compagnies';
 import { quitterLeTravail } from './travailDesCompagnies';
 import { etapesQuiAttendent, refusDeDepenserLaDetermination } from './determinationDuJet';
-import { ecrireLesPorteurs, objetsDuPorteur, porteurDeLObjet, resolveCarrier } from './monde/carrier';
+import { ecrireLesPorteurs, objetsDuPorteur, porteurDeLObjet, resolveCarrier, utilisateurDeLObjet } from './monde/carrier';
 import { garanti } from '../lib/garanti';
 import { aPorteeDe } from './monde/exploreNav';
 import { aiDriven, controlsCombatant, decidingSeat } from './netOwnership';
@@ -1060,7 +1061,7 @@ function resoudreLeCoup(get: Get, set: Set, pa: PendingAttack, lance: AttackResu
     // Maladresse de l'attaquant (LDB 14 l.19) : ÉCRITE par le temps `oupsAttaquant` de l'après-coup ;
     // mesurée ICI parce qu'elle exclut le balayage que ce site déclare ci-dessous.
     const fumbled = attackerFumbled(lance, weapon, attacker, get().catalogue);
-    const off = isDualMain ? paireDesDeuxArmes(get, attacker)?.secondaire : undefined;
+    const off = isDualMain ? paireDeLaDoubleFrappe(get, attacker)?.secondaire : undefined;
     // L'enchaînement se déclare par le conducteur du frappeur, partition de `aiDriven` (#5042) : la machine joue
     // son balayage et sa 2ᵉ frappe, le siège humain les choisit à la fenêtre.
     const machine = aiDriven(get(), attacker);
@@ -2426,18 +2427,18 @@ export function createCombatSlice(get: Get, set: Set) {
       castSpell(get, set, lanceur, cible, spellId, supportUid); // pose `pendingCast` (missile:false)
     },
 
-    /** Le porteur de l'objet `uid` (`porteurDeLObjet`) l'utilise (potion, drogue, bandage, outil), dans son usage
+    /** Qui se sert de l'objet `uid` (`utilisateurDeLObjet`) l'utilise (potion, drogue, bandage, outil, pièce servie), dans son usage
      *  `vise`, celui par défaut sans lui (`usageDeLObjet`), Action gratuite
      *  (LDB 13 l.106) : consommé AVANT l'effet (dose unique) sauf s'il est réutilisable (`usageConsommeLObjet`), son Flow joué par la voie du contexte (`runConsumable` : un
      *  Test « au boire » devient en combat une étape de cascade influençable, hors combat il ouvre sa modale). En combat,
      *  l'actif à sa barre ; hors combat, un héros du groupe depuis sa fiche. */
     utiliserLObjet: (uid: string, vise?: UsageVise) => {
-      const porteurId = porteurDeLObjet(get(), uid);
+      const porteurId = utilisateurDeLObjet(get(), uid);
       if (!porteurId) return void refuserGesteDuSiege(get, set, { motif: 'objetSansPorteur' });
       const s = get();
       const battle = s.battle;
       const porteur = membreParId(s, porteurId);
-      const it = porteur?.items?.find((i) => i.uid === uid);
+      const it = porteur?.items?.find((i) => i.uid === uid) ?? posteDeLaBataille(uid, battle?.combatants ?? [])?.poste.item;
       if (!porteur || !it) return void refuserGesteDuSiege(get, set, { motif: 'objetHorsDesHeros' });
       if (refuseSi(get, set, (s) => refusHorsDuJeu(s, porteur))) return;
       if (battle) {
@@ -2732,7 +2733,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         if (!pa) return;
         // LDB 10 l.767-773 : l'Action frappe de la main principale, la 2ᵉ frappe suit.
         const a = inBattleId(get().battle, pa.attackerId);
-        const paire = a && attackModesFor(a, get().catalogue).includes('dual-wield') ? paireDesDeuxArmes(get, a) : undefined;
+        const paire = a && attackModesFor(a, get().catalogue).includes('dual-wield') ? paireDeLaDoubleFrappe(get, a) : undefined;
         if (on && !paire) return;
         const weaponUid = paire && on ? paire.principale.uid : pa.weaponUid;
         set({ pendingAttack: { ...pa, dualMode: on, weaponUid, ...(weaponUid === pa.weaponUid ? {} : { atoutChoisi: undefined, deImpose: undefined }) } });

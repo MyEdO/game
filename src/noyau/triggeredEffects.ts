@@ -9,6 +9,7 @@
  * place et renvoie le journal. Le référent des formules « (X) » est le PORTEUR (`caster` = la créature
  * qui frappe) — donc « Force de la source » = sa Force.
  */
+import { posteDeLaBataille } from './monde/shipPostes';
 import { campOf, effectivelyHostile, estPersonnageJoueur } from '../engine/relations';
 import { groupesPercus } from '../engine/groups';
 import { nomDe } from '../engine/nom';
@@ -160,7 +161,7 @@ const paramettre = (effects: TriggeredEffect[], instance: ArgumentDInstance): Tr
   effects.map((eff) => ({ ...eff, flow: avecLArgument(eff.flow, instance) }));
 
 /** Les déclencheurs qui reçoivent leur arme (`TriggerCtx.weapon`) : celle du coup, ou celle qui sort du fourreau. */
-const DECLENCHEURS_D_UNE_ARME: ReadonlySet<EffectTrigger> = new Set(['onHit', 'onCrit', 'onAttackResolved', 'onDegaine']);
+const DECLENCHEURS_D_UNE_ARME: ReadonlySet<EffectTrigger> = new Set(['onHit', 'onCrit', 'onAttackResolved', 'onDegaine', 'onTestDArmeGagne']);
 
 /** La source d'effet déclenché de la Qualité `q`, réduite à `effects`, paramétrée par son argument et son Indice (`withArg`). */
 const sourceDeQualite = ({ id, indice, instance: { arg }, def }: ResolvedQuality, effects: TriggeredEffect[], cat: Catalogue): TriggerSource =>
@@ -302,7 +303,7 @@ export function effetsDesTraits(traits: readonly TraitInstance[], cat: Catalogue
 
 /** `porteur` vient d'utiliser l'objet `it`, qu'il le garde ou non : SEUL émetteur d'`onObjetUtilise`, aux effets de cet objet seul,
  *  sa fiche puis ses Qualités en vigueur, une Qualité à `recharge` pour le seul pouvoir `depense` ; rien quand sa magie dort. Rend le
- *  journal de ces effets. ADE II 04 l.162, l.169, l.212 ; LSS 09 l.59 */
+ *  journal de ces effets. L'engin dont l'objet est une pièce en est la victime. ADE II 04 l.162, l.169, l.212 ; LSS 09 l.59 ; DPG 34 l.431 */
 export function utiliserLObjetPorte(get: Get, set: SetFn, porteur: Combatant, it: ItemInstance, depense?: PouvoirRechargeable | null): EntreeDuJournal[] {
   if (it.magieEndormie !== undefined) return [];
   const etat = get();
@@ -312,7 +313,8 @@ export function utiliserLObjetPorte(get: Get, set: SetFn, porteur: Combatant, it
   const payee = depense?.src.kind === 'qualite' ? toutes.find((q) => q.id === depense.src.id) : undefined;
   const qualites = toutes.filter((q) => q === payee || !q.data?.recharge).map((q) => sourceDeQualite(q, q.effects, cat));
   const effets = [...(fiche ? [fiche] : []), ...qualites].flatMap((s) => s.effects);
-  const lignes = applyTriggeredEffects(get, porteur, effets, 'onObjetUtilise', { set, rng: battleRng() });
+  const engin = posteDeLaBataille(it.uid, etat.battle?.combatants ?? [])?.porteur;
+  const lignes = applyTriggeredEffects(get, porteur, effets, 'onObjetUtilise', { set, rng: battleRng(), victim: engin, objetUtilise: it.uid });
   return [...lignes, ...drainPendingLog(get, set).map((e) => e.entree)];
 }
 
@@ -484,8 +486,10 @@ export interface TriggerCtx { victim?: Combatant; weapon?: Weapon; rng: RNG; mar
   /** La pose de l'État `conditionName` met-elle l'élan du porteur en jeu (`FaitsDeLaPose`, `onGainCondition`) — alimente
    *  la Condition `elanEnJeu`. CRB 021 l.518 */
   elanEnJeu?: boolean;
-  /** L'arme tenue que vise l'événement (`onDesarmement`, `onSaisieEnLAir`) — alimente `OpsCtx.armeVisee`. CRB 021 l.195 */
+  /** L'arme tenue que vise l'événement (`onDesarmement`, `onSaisieEnLAir`, `onTestDArmeGagne`) — alimente `OpsCtx.armeVisee`. CRB 021 l.195 ; DPG 34 l.85 */
   armeVisee?: Weapon;
+  /** Uid de l'objet utilisé (`onObjetUtilise`) — alimente `OpsCtx.objetUtilise`. DPG 34 l.431 */
+  objetUtilise?: string;
   /** Qui recueille les Expositions à la Corruption, à la place des crochets de `set` (`jouerLEcheance`). */
   onCorruptionExposure?: OpsCtx['onCorruptionExposure'];
   /** Où tombe l'objet que lâche la victime (`onDesarmement`) — alimente `OpsCtx.onLacher`. CRB 021 l.195 */
@@ -826,7 +830,7 @@ export function applyTriggeredEffects(
       const battle = get().battle;
       // L'échéance « fin du prochain Tour de l'auteur » se lit au Tour courant, pour les seuls effets qui la posent. CRB 021 l.63 ; CRB 021 l.199
       const tourDeLAuteur = flowPorteUneOp(eff.flow, (o) => 'jusquALaFinDuProchainTour' in o && !!o.jusquALaFinDuProchainTour) && tientLeTour(battle, auteurId);
-      return { rng, catalogue: cat, idNeuf: get().forgerUnId, resolveTrapping, caster: actor, auteurId, round: battle?.round, now: ctx.now ?? get().gameTime, tourDeLAuteur, issue: ctx.margin === undefined ? undefined : issueDeMarge(ctx.margin), source: eff.source, woundsDealt: ctx.woundsDealt, blessuresRecues: ctx.blessuresRecues, indice: ctx.indice, stacks: ctx.stacks, pertesDeFinDeRound: ctx.pertesDeFinDeRound, engagedAdvantageGap: gap, engagedAdvantageLead: lead, foeInLoS, affliction: ctx.affliction, cibleEnVue: cibleEnVueDeLInstance(), location: ctx.location, jet: ctx.jet, attackKind: ctx.attackKind, matiereAdverse: ctx.matiereAdverse, contactDuCorps: ctx.contactDuCorps, groupeAdverse: ctx.groupeAdverse, mainAdverse: ctx.mainAdverse, weapon: ctx.weapon, startleCause: ctx.startleCause, hiddenFromFoes: geom?.hiddenFromFoes, enPleineLumiere, engaged: geom?.engaged, nearestFoeDist: geom?.nearestFoeDist, aBougeOuAgi, elanEnJeu: ctx.elanEnJeu, armeVisee: ctx.armeVisee, sortDissipe: ctx.sortDissipe, ...(ctx.onLacher ? { onLacher: ctx.onLacher } : {}), alliesAuContact: geom?.alliesAuContact, onOpposingAdvantage: ctx.onOpposingAdvantage, ...campAdvantageHooks(get),
+      return { rng, catalogue: cat, idNeuf: get().forgerUnId, resolveTrapping, caster: actor, auteurId, round: battle?.round, now: ctx.now ?? get().gameTime, tourDeLAuteur, issue: ctx.margin === undefined ? undefined : issueDeMarge(ctx.margin), source: eff.source, woundsDealt: ctx.woundsDealt, blessuresRecues: ctx.blessuresRecues, indice: ctx.indice, stacks: ctx.stacks, pertesDeFinDeRound: ctx.pertesDeFinDeRound, engagedAdvantageGap: gap, engagedAdvantageLead: lead, foeInLoS, affliction: ctx.affliction, cibleEnVue: cibleEnVueDeLInstance(), location: ctx.location, jet: ctx.jet, attackKind: ctx.attackKind, matiereAdverse: ctx.matiereAdverse, contactDuCorps: ctx.contactDuCorps, groupeAdverse: ctx.groupeAdverse, mainAdverse: ctx.mainAdverse, weapon: ctx.weapon, startleCause: ctx.startleCause, hiddenFromFoes: geom?.hiddenFromFoes, enPleineLumiere, engaged: geom?.engaged, nearestFoeDist: geom?.nearestFoeDist, aBougeOuAgi, elanEnJeu: ctx.elanEnJeu, armeVisee: ctx.armeVisee, ...(ctx.objetUtilise === undefined ? {} : { objetUtilise: ctx.objetUtilise, crew: battle?.combatants }), sortDissipe: ctx.sortDissipe, ...(ctx.onLacher ? { onLacher: ctx.onLacher } : {}), alliesAuContact: geom?.alliesAuContact, onOpposingAdvantage: ctx.onOpposingAdvantage, ...campAdvantageHooks(get),
         origineDuCoup: trigger === 'onCrit' ? 'critique'
           : ctx.attackType || trigger === 'onHit' || trigger === 'onHitTaken' || trigger === 'onToucheMalgreLaDefense' ? 'attaque' : undefined,
         ...(ctx.set ? { ...crochetsDeCorruption(get, ctx.set), ...crochetsDeBlessure(get, ctx.set), ...crochetDeLOccupant(get, ctx.set) } : {}),

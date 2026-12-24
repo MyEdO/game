@@ -5,6 +5,7 @@
  * Tests au boire (LDB 71 ; LDB 72 ; CRB 031 l.87-98), résolus CADENCE-AWARE par le runner state (`noyau/consumableFlow.runConsumable`) — jamais un jet
  * silencieux de héros. Ce module ne porte que le PUR : prédicat, durée, bake.
  */
+import { groupMatch, groupesDe } from './groups';
 import type { RaisonDuRefus } from './journal';
 import { Combatant, ItemInstance, type EffectSource } from './types';
 import { avecLArgument, type Flow, type EffectOp, walkFlow } from './flowCore';
@@ -261,13 +262,15 @@ export function pouvoirDeLObjet(item: ObjetAUsage, resolveTrapping: TrappingReso
 }
 
 /** Refus d'user de `item` par `c` à l'heure `maintenant` : l'objet qui se porte ne l'est pas (ADE II 04 l.467), celui qui exige la
- *  main principale n'y est pas (ADE II 04 l.442), son pouvoir se recharge (`rechargeA`, ADE II 04 l.465-468), ou sa magie
+ *  main principale n'y est pas (ADE II 04 l.442), son pouvoir est réservé à d'autres (DPG 34 l.431), son pouvoir se recharge (`rechargeA`, ADE II 04 l.465-468), ou sa magie
  *  dort (`magieDeFicheEndormie`, ADE II 04 l.159-172). */
 export function refusDUsage(c: Combatant, item: ItemInstance, maintenant: number, resoudre: TrappingResolver, cat: Catalogue): RaisonDuRefus | null {
   const objet = dataLabel(item.label);
   if (isWearable(item, cat) && !item.equipped) return { motif: 'objetNonPorte', qui: nomDe(c), objet };
   if (item.enMainPrincipale && !objetAgissant(c, item)) return { motif: 'objetHorsDeLaMainPrincipale', qui: nomDe(c), objet };
   const pouvoir = pouvoirDeLObjet(item, resoudre, cat);
+  const utilisateurs = pouvoir?.src.kind === 'qualite' ? entreeDe('qualities', pouvoir.src.id, cat)?.utilisateurs : undefined;
+  if (utilisateurs && !utilisateurs.some((g) => groupMatch(g, groupesDe(c, cat), cat))) return { motif: 'objetReserveAuxGroupes', objet, groupes: utilisateurs };
   const prete = pouvoir && rechargeA(item, pouvoir, maintenant);
   if (prete === Infinity) return { motif: 'objetDepensePourLAventure', objet };
   if (prete !== null) return { motif: 'objetEnRecharge', objet, heures: Math.ceil((prete - maintenant) / 60) };

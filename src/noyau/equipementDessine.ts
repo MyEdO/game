@@ -18,6 +18,7 @@ import {
   type ContexteDeManiement,
   type TrappingResolver,
   isShieldItem,
+  estUnProfilAjoute,
 } from '../engine/items';
 import { factionDe } from '../engine/groups';
 import { priestCult } from '../engine/magic';
@@ -90,10 +91,11 @@ export function emblemeDe(porteur: Combatant, cat: Catalogue = catalogueDuProces
 }
 
 /** Les armes d'un combattant : tenues, chacune à sa main (`mainsDesArmes`), puis rangées (`armesRangees`, puis le
- *  surplus des mains). */
+ *  surplus des mains) ; le second profil d'une arme tenue (`profilsAjoutes`) n'est pas une arme de plus. */
 export function armesDuCombattant(c: Combatant, cat: Catalogue = catalogueDuProcessus()): { tenues: ArmeTenue[]; rangees: Weapon[] } {
   const maniement: ContexteDeManiement = { mounted: !!c.mountId };
-  const { tenues, surplus } = mainsDesArmes(c.weapons ?? [], maniement, cat);
+  const armes = c.weapons ?? [];
+  const { tenues, surplus } = mainsDesArmes(armes.filter((w) => !estUnProfilAjoute(w, armes)), maniement, cat);
   return { tenues, rangees: [...armesRangees(c, cat), ...surplus] };
 }
 

@@ -30,7 +30,12 @@ import {
   type MentionDuPorteur,
   montantDe,
 } from './types';
-import { bonus, bonusDeForce, caracDeProfil } from './characteristics';
+import {
+  bonus,
+  bonusDeForce,
+  caracDeProfil,
+  effectiveChar,
+} from './characteristics';
 import { talentEncumbranceBonus, traitEncumbranceFactor } from './combatFeatures/dispatch';
 import { applyEnchants, damageWeapon, isImprovised, effectiveWeaponRange } from './weaponDamage';
 import { groupeAPoudre, groupeLance, maniementRetenu, type ManiementRetenu } from './weaponGroup';
@@ -1460,6 +1465,25 @@ export function rederiverLArmeTenue(c: Combatant, weapon: Weapon, cat: Catalogue
   c.weapons = c.weapons.map((x) => (x.uid === w.uid ? w : x));
 }
 
+/** L'arme tenue `weapon` de `c` est détruite, avec l'objet dont elle se projette. LDB 62 l.135 ; DPG 34 l.85 */
+export function detruireLArmeTenue(c: Combatant, weapon: Weapon, cat: Catalogue = catalogueDuProcessus()): void {
+  const it = objetSourceDeLArme(c, weapon);
+  if (it) it.destroyed = true;
+  lacherLArme(c, weapon, cat);
+}
+
+/** La coque `coque` perd le poste `poste` : ses servants, parmi `equipage`, ne servent plus rien ; un engin sans autre poste
+ *  sort du combat. MDG 13 l.765 ; DPG 34 l.431 */
+export function retirerLePoste(coque: Combatant, poste: ShipPoste, equipage: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): void {
+  coque.postes = coque.postes?.filter((p) => p !== poste);
+  for (const servant of equipage.filter((c) => c.mannedPoste?.item.uid === poste.item.uid)) {
+    servant.mannedPoste = undefined;
+    const piece = (servant.weapons ?? []).find((w) => w.uid === poste.item.uid);
+    if (piece) lacherLArme(servant, piece, cat);
+  }
+  if (coque.inert && !coque.postes?.length) coque.dead = true;
+}
+
 /** LDB 60 l.50 ; LDB 14 l.34 ; LDB 62 l.280 ; AA 10 l.274-276 */
 export function lacherLArme(c: Combatant, weapon: Weapon, cat: Catalogue = catalogueDuProcessus()): void {
   if (weapon.natural) return;
@@ -1808,6 +1832,28 @@ export function setCompatibleAvecSangle(
   return maniementAvecSangle({ ...porteur, weapons: armesDuSet(porteur, futur, cat) }, sangle, cat);
 }
 
+/** `w` est-elle le second profil d'une arme de `armes` (`profilsAjoutes`) ? */
+export const estUnProfilAjoute = (w: Weapon, armes: readonly Weapon[]): boolean =>
+  w.derivedFromItem !== undefined && armes.some((a) => a.uid === w.derivedFromItem);
+
+/** Les profils que les Qualités de l'arme tenue `w` lui ajoutent : l'arme lancée, puis le tir sans Dégâts. DPG 34 l.39, l.91 */
+function profilsAjoutes(w: Weapon, cat: Catalogue): Weapon[] {
+  return resolveQualities(w, cat).flatMap(({ id, def, caps }): Weapon[] => {
+    const { armeDeJet, projection } = caps ?? {};
+    const commun = { type: 'distance' as const, reload: 0, derivedFromItem: w.uid, source: { kind: 'qualite' as const, id } };
+    return [
+      ...(armeDeJet ? [{
+        ...w, ...commun, uid: `${w.uid}-${id}-lancee`, label: `${w.label} (${def.key})`, subType: armeDeJet.groupe.id, weaponGroup: undefined, manieAussi: undefined, reach: undefined, range: structuredClone(armeDeJet.portee),
+        qualities: [...w.qualities, ...armeDeJet.qualites.map(qualityInstance)], ...(armeDeJet.revient ? { revientEnMain: true as const } : {}),
+      }] : []),
+      ...(projection ? [{
+        ...commun, uid: `${w.uid}-${id}-tir`, label: `${w.label} (${def.key})`, hands: w.hands, hand: w.hand, damage: { aucun: true as const }, resolveChar: projection.jet, porteeDuBonus: projection.porteeDuBonus,
+        qualities: projection.qualites.map(qualityInstance), onHitEffects: structuredClone(projection.effects),
+      }] : []),
+    ];
+  });
+}
+
 /** Recalcule armes actives, PA des pièces et des mutations, et encombrement depuis leurs sources. #3684, #3693 */
 export function recomputeLoadout(c: Combatant, cat: Catalogue = catalogueDuProcessus()): void {
   const items = c.items ?? [];
@@ -1840,6 +1886,7 @@ export function recomputeLoadout(c: Combatant, cat: Catalogue = catalogueDuProce
   // Le SET ACTIF tient-il une arme ? (mesuré ICI : seules les armes issues des slots main/secondaire comptent —
   // les armes naturelles/dérivées/de poste ajoutées plus bas ne « désarment » ni n'« arment » un set.)
   const setHoldsWeapon = tientUneArme(weapons);
+  for (const w of [...weapons]) weapons.push(...profilsAjoutes(w, cat));
 
   // LDB 73 l.19
   for (const i of items) {
@@ -1895,8 +1942,8 @@ export function porteurAvecArmementEffectif(c: Combatant, cat: Catalogue = catal
   const calcul = { ...c, loadouts: c.loadouts?.map((set) => ({ ...set })) };
   recomputeLoadout(calcul, cat);
   const objetsPortes = new Set((c.items ?? []).map((it) => it.uid));
-  const enMain = calcul.weapons.filter((w) => w.uid != null && objetsPortes.has(w.uid));
-  const synthetiques = c.weapons.filter((w) => (w.uid == null || !objetsPortes.has(w.uid)) && !isUnarmed(w));
+  const enMain = calcul.weapons.filter((w) => (w.uid != null && objetsPortes.has(w.uid)) || estUnProfilAjoute(w, calcul.weapons));
+  const synthetiques = c.weapons.filter((w) => (w.uid == null || !objetsPortes.has(w.uid)) && !isUnarmed(w) && !estUnProfilAjoute(w, c.weapons));
   const mainsNues = calcul.weapons.find(isUnarmed);
   return avecLesTraitsDesObjets({
     ...c,
@@ -2787,6 +2834,7 @@ export function loadedAmmo(
 /** Portée de TIR de l'arme `w` aux mains de `c` (mètres) : sa munition chargée (`loadedAmmo`) et le BF
  *  courant du tireur (paresseux). SOURCE UNIQUE des sites de combat (bandes, gates, IA, rendu). LDB 62. */
 export function porteeDeTir(resolveTrapping: TrappingResolver, c: Combatant, w: Weapon, cat: Catalogue = catalogueDuProcessus()): number | null {
+  if (w.porteeDuBonus) return bonus(effectiveChar(c, w.porteeDuBonus, cat));
   return effectiveWeaponRange(w, loadedAmmo(resolveTrapping, c, w, cat)?.ammoRangeMod, () => bonusDeForce(c, cat));
 }
 

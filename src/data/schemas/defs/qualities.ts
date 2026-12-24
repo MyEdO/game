@@ -19,10 +19,13 @@ import {
 } from '../grammaire/valeurs';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
 import {
+  armeDeJetSchema,
+  baisseDIndiceSchema,
   entretienDObjetSchema,
   griefDeQualiteSchema,
   protectriceMajoreeSchema,
   porteeDeLaQualiteSchema,
+  projectionSchema,
   sauvegardeDObjetSchema,
   clauseDObjetDe,
   donsDeLaQualite,
@@ -75,6 +78,14 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   volee: voleeSchema.optional(),
   /** ADE II 04 l.269 */
   echelonAuDessus: refs('skill', { min: 1 }).optional(),
+  /** DPG 34 l.45 */
+  compteDouble: z.boolean().optional(),
+  /** DPG 34 l.91 */
+  armeDeJet: armeDeJetSchema.optional(),
+  /** DPG 34 l.39 */
+  projection: projectionSchema.optional(),
+  /** DPG 34 l.395 */
+  baisseDIndice: baisseDIndiceSchema.optional(),
   /** À Répétition : chargeur (Indice). */
   magazine: z.boolean().optional(),
   /** Salve : chargeur (Indice), pénalité de chaque tir suivant du Round. */
@@ -180,6 +191,10 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   critiqueAuPlusBas: { label: 'Critique au plus bas', hint: 'La Blessure critique infligée par l’arme, ou subie où l’armure est portée, se tire deux fois, le résultat le plus bas gardé' },
   volee: { label: 'Volée', hint: 'Le projectile tiré se divise en vol ; chacun a son jet d’attaque et de dégâts' },
   echelonAuDessus: { label: 'Un Échelon de Statut au-dessus', hint: 'Aux Tests de ces Compétences, l’interlocuteur traite le porteur comme s’il était d’un Échelon au-dessus du sien' },
+  compteDouble: { label: 'Compte pour deux armes', hint: 'Une dans chaque main, pour le Talent qui frappe des deux armes' },
+  armeDeJet: { label: 'Se lance', hint: 'L’arme tenue offre aussi ce profil d’arme lancée' },
+  projection: { label: 'Tir sans Dégâts', hint: 'L’arme tenue offre aussi ce tir' },
+  baisseDIndice: { label: 'Baisse d’un Indice', hint: 'Chaque exemplaire baisse l’Indice d’une autre Qualité de l’objet' },
   magazine: { label: 'Chargeur' },
   salvo: { label: 'Salve', hint: 'Pénalité de chaque tir suivant du Round' },
   areaFire: { label: 'Tir de zone' },
@@ -265,6 +280,8 @@ const doc = document(
     magieSi: conditionDeMagieSchema.optional(),
     /** `Recharge` (`src/engine/recharge.ts`), multipliée par les exemplaires de la Qualité sur l'objet. DPG 34 l.219, l.383, l.437 ; LSS 09 l.59 */
     recharge: rechargeSchema.optional(),
+    /** Les groupes dont un membre use du pouvoir (`refusDUsage`). DPG 34 l.431 */
+    utilisateurs: refs('groupe', { min: 1 }).optional(),
     /** ADE II 04 l.172 */
     entretien: entretienDObjetSchema.optional(),
     /** Lu par `griefsDeLObjet`. ADE II 04 l.160, l.361 */
@@ -294,6 +311,7 @@ const doc = document(
     agit: { label: 'Agit', hint: 'Vide : l’objet porté ou tenu ; au fourreau : l’arme rangée comprise ; au sac : où que le porteur l’ait' },
     magieSi: { label: 'Magie éveillée si', hint: 'Sans elle, la magie de l’objet dort' },
     recharge: { label: 'Recharge', hint: 'Usages du pouvoir de la Qualité par période ou par aventure, pour chacun de ses exemplaires sur l’objet' },
+    utilisateurs: { label: 'Utilisateurs', hint: 'Les seuls groupes dont un membre peut user du pouvoir de la Qualité' },
     entretien: { label: 'Entretien', hint: 'Ce que l’objet prend chaque matin pour que sa magie persiste' },
     grief: { label: 'Grief', hint: 'Le peuple qui tient le porteur de l’objet pour un voleur, et sa visite' },
     liberation: { label: 'Libération', hint: 'La table tirée quand le porteur libère ce que l’objet retient ; la Qualité quitte l’objet' },

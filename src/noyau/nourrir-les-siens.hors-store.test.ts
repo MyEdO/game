@@ -33,7 +33,7 @@ import { heuresDuJour } from './voyageursDuTrajet';
 import type { Jeu } from './etat';
 import type { TrajetDuTour } from './tourDeCampagne';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { talentTestSLBonus } from '../engine/magic';
+import { talentTestSLBonus } from '../engine/talentsPossedes';
 import { evalCondition } from '../engine/flowCore';
 import { defricheurs, jeuAccompagne, lancer, poserLeBancDeLExpedition, resoudreLeTour, rouverte } from '../bancDeLExpedition.testkit';
 import { REGLAGE } from './tourDeCampagne.testkit';

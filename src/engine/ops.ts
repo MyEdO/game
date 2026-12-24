@@ -24,7 +24,8 @@ import { bonus, caracDeProfil, effectiveChar, effectiveArmourAt } from './charac
 import { hitLocationByShape } from './localisationDuCoup';
 import { LOCALISATIONS_DE_COUP, mainDuBras, membreDeLAttaque } from './localisations';
 import { DIFFICULTY_LADDER } from './tests';
-import { hasTrait } from './traits/dispatch';
+import { D10_AU_MOINS, hasTrait, seuilAtteint } from './traits/dispatch';
+import { sauvegardeImperdable, solideSaveThreshold } from './weaponDamage';
 import {
   type PoseDEtat,
   lierMainAuSaignement,
@@ -197,7 +198,8 @@ import {
   weaponItem,
   activeLoadout,
   recevoirLObjet,
-  lacherLArme,
+  detruireLArmeTenue,
+  retirerLePoste,
   lacherLaTenue,
   recevoirEnMainLibre,
   armeNaturelleAccordee,
@@ -283,6 +285,7 @@ import type { ChaosAlign, ExposureLevel } from './corruption';
 import { t } from '../i18n';
 import { applyActiveEffect, EFFET_DU_RABAIS_D_INTERMEDE } from './effetsActifs';
 import {
+  armeADetruire,
   champDuTirage,
   cleDeDe,
   desDeclaresDe,
@@ -1167,6 +1170,8 @@ export interface OpsCtx {
   /** L'arme TENUE que vise le coup courant (l'arme de parade du désarmé, CRB 021 l.195) : l'op `disarm` la fait perdre au
    *  lieu de résoudre la main depuis `location`. */
   armeVisee?: Weapon;
+  /** Uid de l'objet que `caster` vient d'utiliser (`onObjetUtilise`), porté par la cible ou pièce d'un de ses postes. DPG 34 l.431 */
+  objetUtilise?: string;
 }
 
 /**
@@ -1354,7 +1359,7 @@ export const OPS_CTX_GELES = [
   'defaultDurationRounds', 'defaultUntilTime', 'now', 'round', 'issue', 'drDIncantation', 'drDOption', 'overcastDurationSteps', 'chosenTableRolls',
   'issueTue', 'woundsDealt', 'blessuresRecues', 'rolled', 'indice', 'stacks', 'engagedAdvantageGap',
   'engagedAdvantageLead', 'location', 'attackKind', 'origineDuCoup', 'magique', 'critiqueId', 'matiereAdverse', 'contactDuCorps', 'groupeAdverse', 'mainAdverse', 'startleCause', 'foeInLoS', 'affliction', 'cibleEnVue',
-  'hiddenFromFoes', 'enPleineLumiere', 'engaged', 'nearestFoeDist', 'aBougeOuAgi', 'elanEnJeu', 'alliesAuContact', 'weapon', 'jet', 'centreDeZone', 'tourDeLAuteur', 'armeVisee', 'trajet', 'pertesDeFinDeRound',
+  'hiddenFromFoes', 'enPleineLumiere', 'engaged', 'nearestFoeDist', 'aBougeOuAgi', 'elanEnJeu', 'alliesAuContact', 'weapon', 'jet', 'centreDeZone', 'tourDeLAuteur', 'armeVisee', 'objetUtilise', 'trajet', 'pertesDeFinDeRound',
 ] as const;
 /** PAR RÉFÉRENCE : des Combattants — leur ID voyage, l'état les redonne (`actorIn`/`coqueParId`). */
 export const OPS_CTX_PAR_REFERENCE = ['caster', 'hull', 'crew'] as const;
@@ -2608,13 +2613,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const candidats = postesDeLaFamille(target, o.familles, cat);
         if (candidats.length) {
           const lost = candidats[candidats.length > 1 ? lecteurDe(iOp, desDeclaresDe(o, target, ctx))('poste') - 1 : 0];
-          target.postes = target.postes?.filter((p) => p !== lost);
-          const chef = lost.crewIds?.[0] ? ctx.crew?.find((c) => c.id === lost.crewIds![0]) : undefined;
-          if (chef?.mannedPoste === lost) { // il ne sert plus rien
-            chef.mannedPoste = undefined;
-            const piece = (chef.weapons ?? []).find((w) => w.uid === lost.item.uid);
-            if (piece) lacherLArme(chef, piece, cat);
-          }
+          retirerLePoste(target, lost, ctx.crew ?? [], cat);
           emettre(target, faitDObjet(target, objetTenu(lost.item), 'perdue'));
         }
         break;
@@ -3518,6 +3517,27 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         });
         if (main && o.membreInutilisable && target.loadouts?.length) recomputeLoadout(target, cat);
         appliquer(sansDuree(o), duree);
+        break;
+      }
+      case 'detruireLObjet': {
+        if (o.vise === 'armeVisee') {
+          const arme = ctx.armeVisee;
+          if (!arme || !armeADetruire(o, arme, cat)) break;
+          const seuil = solideSaveThreshold(arme, cat); // LDB 60 l.30
+          const issue = seuil === null ? 'brisee' : sauvegardeImperdable(seuil) ? 'imperdable'
+            : seuilAtteint({ ...D10_AU_MOINS, indice: seuil }, lecteurDe(iOp, desDeclaresDe(o, target, ctx))('sauvegarde')) ? 'sauvee' : 'brisee';
+          if (issue === 'brisee') detruireLArmeTenue(target, arme, cat);
+          emettre(target, faitDObjet(target, objetTenu(arme), issue));
+          break;
+        }
+        const objet = target.items?.find((i) => i.uid === ctx.objetUtilise);
+        const poste = target.postes?.find((p) => p.item.uid === ctx.objetUtilise);
+        const detruit = objet ?? poste?.item;
+        if (!detruit) break;
+        detruit.destroyed = true;
+        if (poste) retirerLePoste(target, poste, ctx.crew ?? [], cat);
+        else recomputeLoadout(target, cat);
+        emettre(target, faitDObjet(target, objetTenu(detruit), 'brisee'));
         break;
       }
       case 'disarm': {

@@ -7,7 +7,7 @@ import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { sourcesDAvantage } from './conditions';
-import { talentTestSLBonus } from './magic';
+import { talentTestSLBonus } from './talentsPossedes';
 import { talentQuiDispense } from './talentsPossedes';
 import {
   avecSource, bumpSL, cibleBrute, cibleDuTest, evaluateTest, jetPose, moduleParLeSolde, probabiliteDeReussite, reussiteForcee, type Cible,

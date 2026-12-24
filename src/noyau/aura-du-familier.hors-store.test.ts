@@ -11,7 +11,7 @@ import { COND, poserLEtat, retirerLEtat } from '../engine/conditions';
 import { desDuTest } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { talentTestSLBonus } from '../engine/magic';
+import { talentTestSLBonus } from '../engine/talentsPossedes';
 import { choixParDefaut, naitreEnPersonnage } from '../engine/naissanceDuFamilier';
 import { applyOps } from '../engine/ops';
 import type { Possession } from '../engine/possession';

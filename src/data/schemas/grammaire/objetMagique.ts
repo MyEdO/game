@@ -7,7 +7,7 @@ import { listeSansCle } from './liste-sans-cle';
 import { mecaniqueDe, passifsDe, REGIMES_DES_EFFETS_DECLENCHES } from './mecanique';
 import { ref, refs } from './ref';
 import { qualityRefSchema } from './reference';
-import { critTableSchema, diceSpecSchema, enumNomme, genreDArmeSchema } from './valeurs';
+import { charKeySchema, critTableSchema, diceSpecSchema, enumNomme, genreDArmeSchema, weaponRangeSpecSchema } from './valeurs';
 
 const admission = (raison: string, ticket = 740) => ({ raison, ticket });
 
@@ -42,6 +42,50 @@ export const severiteDesCritiquesSchema = structureDuDomaine(nommerChamps(z.stri
   localisations: { label: 'Localisations' },
 }), admission('ce qu’une arme ajoute au jet du Tableau des Critiques : seule la capacité d’une Qualité le déclare', 738));
 
+/** DPG 34 l.395 */
+export const baisseDIndiceSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  qualite: ref('quality'),
+  de: z.number().int().positive(),
+  jamaisAZeroAvec: ref('quality').optional(),
+}), {
+  qualite: { label: 'Qualité indicée' },
+  de: { label: 'Baisse', hint: 'À 0 ou moins, l’objet perd la Qualité' },
+  jamaisAZeroAvec: { label: 'Jamais sous 1 avec', hint: 'L’objet qui a cette autre Qualité garde un Indice d’au moins 1' },
+}), admission('ce qu’une Qualité retire à l’Indice d’une autre : seule la capacité d’une Qualité le déclare', 7464));
+
+/** Ce qu'une Qualité donne à son objet, sans condition ou selon l'objet. ADE II 04 l.216, l.224, l.239, l.266-270 ; DPG 34 l.33, l.45 */
+export const donsDeLaQualite = () => ({
+  effects: z.array(mecaniqueDe({ 'grantPsychTrait.envers': 'admis', ...REGIMES_DES_EFFETS_DECLENCHES }).triggeredEffect).optional(),
+  passive: passifsDe(mecaniqueDe({ suspensionsPassives: 'admis', 'grantTrait.sAjoute': 'admis', 'grantTalent.sAjoute': 'admis', 'aura.rayonRunique': 'admis' }).gameOp).optional(),
+  confere: listeSansCle(z.array(qualityRefSchema).min(1)).optional(),
+});
+
+/** DPG 34 l.91 */
+export const armeDeJetSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  groupe: ref('weaponGroup'),
+  portee: weaponRangeSpecSchema,
+  qualites: listeSansCle(z.array(qualityRefSchema).min(1)),
+  revient: z.literal(true).optional(),
+}), {
+  groupe: { label: 'Groupe', hint: 'Celui de l’arme lancée' },
+  portee: { label: 'Portée' },
+  qualites: { label: 'Qualités de l’arme lancée' },
+  revient: { label: 'Revient en main', hint: 'Après une touche' },
+}), admission('l’arme tenue qui se lance aussi : seule la capacité d’une Qualité la déclare', 7464));
+
+/** DPG 34 l.39 */
+export const projectionSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  jet: charKeySchema,
+  porteeDuBonus: charKeySchema,
+  qualites: listeSansCle(z.array(qualityRefSchema).min(1)),
+  effects: donsDeLaQualite().effects.unwrap(),
+}), {
+  jet: { label: 'Caractéristique du Test' },
+  porteeDuBonus: { label: 'Portée (Bonus de)' },
+  qualites: { label: 'Qualités du tir' },
+  effects: { label: 'Effets déclenchés' },
+}), admission('le tir sans Dégâts que projette l’arme tenue : seule la capacité d’une Qualité le déclare', 7464));
+
 /** ADE II 04 l.287 */
 export const voleeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   nombre: diceSpecSchema,
@@ -61,13 +105,6 @@ export const recuperationDeMunitionSchema = structureDuDomaine(nommerChamps(z.st
   chanceSurSolDefavorable: { label: 'Chance sur un sol défavorable (%)' },
   solsDefavorables: { label: 'Sols défavorables' },
 }), admission('la chance de retrouver intacte une munition magique qui a manqué sa cible : seule sa fiche de `regles.json` la déclare', 739));
-
-/** Ce qu'une Qualité donne à son objet, sans condition ou selon l'objet. ADE II 04 l.216, l.224, l.239, l.266-270 ; DPG 34 l.33, l.45 */
-export const donsDeLaQualite = () => ({
-  effects: z.array(mecaniqueDe({ 'grantPsychTrait.envers': 'admis', ...REGIMES_DES_EFFETS_DECLENCHES }).triggeredEffect).optional(),
-  passive: passifsDe(mecaniqueDe({ suspensionsPassives: 'admis', 'grantTrait.sAjoute': 'admis', 'grantTalent.sAjoute': 'admis', 'aura.rayonRunique': 'admis' }).gameOp).optional(),
-  confere: listeSansCle(z.array(qualityRefSchema).min(1)).optional(),
-});
 
 export const LIBELLES_DES_DONS = {
   effects: { label: 'Effets déclenchés' },

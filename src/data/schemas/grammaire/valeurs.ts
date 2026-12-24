@@ -177,6 +177,8 @@ export const contexteDeTestSchema = enumNomme({
   contact: 'pour toucher un adversaire',
   /** DPG 34 l.143 */
   oppositionDeMelee: 'pour opposer une attaque de Corps à corps',
+  /** LDB 10 l.765 */
+  desDeuxArmes: 'en frappant des deux armes',
 } satisfies Record<ContexteDeTest, string>);
 
 /** Contrepartie d'un Test de Sociabilité déclarée par une fiche de PNJ (`Amateur`, ACE 12 l.60-62). */
