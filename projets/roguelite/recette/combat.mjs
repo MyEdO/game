@@ -16,11 +16,11 @@ import {
   membres,
   page,
   passer,
+  presserSilEst,
   recharger,
   surLaPartieFixe,
   contenu,
 } from './commun.mjs';
-import { presserSilEst } from '../../../scripts/recette/navigateur.mjs';
 
 const fixe = surLaPartieFixe();
 const b = await lancer();
