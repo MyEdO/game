@@ -242,6 +242,24 @@ describe("IA — départ où l'empreinte ne tient pas (`walkReachableFrom`)", ()
   }
 });
 
+describe('IA — contact plein : celui qui n’a pas de place attend derrière les siens (MyEdO/game#7721)', () => {
+  it('il avance au plus près, puis se tient à sa place', () => {
+    const h = mk('h', 'heros', { x: 5, y: 0 });
+    const siens = [4, 5, 6].map((x) => mk(`a${x}`, 'ennemi', { x, y: 1 }));
+    const blocked = new Set(['4,0', '5,0', '6,0', ...siens.map((c) => `${c.pos!.x},${c.pos!.y}`)]);
+    let pos = { x: 5, y: 9 };
+    const places: number[][] = [];
+    for (let tour = 0; tour < 12; tour++) {
+      const e = mk('e', 'ennemi', pos);
+      const a = chooseEnemyAction(input(e, [h], { squad: siens, combatants: [e, h, ...siens], env: { blocked } }));
+      if (a.kind === 'deplacement') pos = { x: a.to.x, y: a.to.y };
+      places.push([pos.x, pos.y]);
+    }
+    expect(Math.max(Math.abs(pos.x - 5), pos.y), 'au second rang').toBe(2);
+    expect(new Set(places.slice(2).map(String)).size, places.join(' ')).toBe(1);
+  });
+});
+
 describe('IA — chaque arme de tir tenue a sa charge (#4835)', () => {
   // LDB 62 l.335 ; LDB 14 l.78
   const CHARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 45, force: 35, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 } as Combatant['characteristics'];

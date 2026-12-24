@@ -152,13 +152,14 @@
         ]
       },
       "who": "any",
+      "part": 10,
       "example": "Armure Lourde (Armure 3), Armes à Poudre noire, Arme +10 ou plus",
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 82,
         "note": "ch.8 « Théâtre de guerre » — Modificateurs de Puissance (l.36-46)."
       },
-      "maison": "Lecture maison : Armure portée au corps de 3 ou plus, OU une arme à poudre, OU une arme +10 ou plus, chez un membre au moins : à l'exemple de l.48, les Chevaliers seuls rendent Bien équipée l'armée qu'ils partagent avec une milice."
+      "maison": "Lecture maison : Armure portée au corps de 3 ou plus, OU une arme à poudre, OU une arme +10 ou plus, chez un membre au moins : à l'exemple de l.48, les Chevaliers seuls rendent Bien équipée l'armée qu'ils partagent avec une milice. Un dixième du camp au moins y fait une unité : un chef seul ne donne pas à mille hommes la valeur d’une troupe d’élite."
     },
     {
       "id": "lanceurs-de-sorts",
@@ -266,13 +267,14 @@
         ]
       },
       "who": "any",
+      "part": 10,
       "example": "Compétence Corps à corps ou Projectiles de 45 ou plus",
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 82,
         "note": "ch.8 « Théâtre de guerre » — Modificateurs de Puissance (l.36-46)."
       },
-      "maison": "Lecture maison : Corps à corps ou Projectiles de 45 à 59, et non « de 45 ou plus » : Vétérans et Élites sont deux paliers, cumulables dans une armée qui a les deux. Une Compétence vaut sa meilleure spécialisation possédée."
+      "maison": "Lecture maison : Corps à corps ou Projectiles de 45 à 59, et non « de 45 ou plus » : Vétérans et Élites sont deux paliers, cumulables dans une armée qui a les deux. Une Compétence vaut sa meilleure spécialisation possédée. Un dixième du camp au moins y fait une unité : un chef seul ne donne pas à mille hommes la valeur d’une troupe d’élite."
     },
     {
       "id": "unites-elites",
@@ -306,13 +308,14 @@
         ]
       },
       "who": "any",
+      "part": 10,
       "example": "Compétence Corps à corps ou Projectiles de 60 ou plus",
       "source": {
         "book": "archives-de-l-empire-2",
         "page": 82,
         "note": "ch.8 « Théâtre de guerre » — Modificateurs de Puissance (l.36-46)."
       },
-      "maison": "Lecture maison : une Compétence vaut sa meilleure spécialisation possédée."
+      "maison": "Lecture maison : une Compétence vaut sa meilleure spécialisation possédée. Un dixième du camp au moins y fait une unité : un chef seul ne donne pas à mille hommes la valeur d’une troupe d’élite."
     },
     {
       "id": "taille-petite",

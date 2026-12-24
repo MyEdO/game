@@ -192,7 +192,7 @@ describe('Talent déjà acquis, plusieurs familiers', () => {
   /** Donne aux bêtes en combat l'aura au maître de `talent`, par l'op `aura`. */
   const auraDe = (talent: string, ...uids: string[]) => {
     for (const uid of uids) {
-      applyOps(lu(uid), [{ op: 'aura', rangeMeters: 4, affects: 'maitre', passive: [{ op: 'grantTalent', talent: { id: talent } }] }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Aura' });
+      applyOps(lu(uid), [{ op: 'aura', rangeMeters: 4, affects: 'maitre', passive: [{ op: 'grantTalent', talent: { id: talent } }] }], { auteurId: null, idNeuf: idsDeTest, label: 'Aura' });
     }
     banc.setState(touchActors(g()));
   };

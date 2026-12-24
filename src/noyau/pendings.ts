@@ -50,7 +50,7 @@ import type { CauseCoupCritique, CriticalResolved, OrigineCritique } from '../en
 import type { Maladresse } from '../engine/oups';
 import type { IssueDeTest } from '../engine/issueDeTest';
 import type { SeuilDeSauvegarde } from '../engine/traits/dispatch';
-import type { StakeRef, SpellData } from '../data';
+import type { ManeuverDef, StakeRef, SpellData } from '../data';
 import type { AuxValeursInitiales, OvercastAxis } from '../engine/overcast';
 import type { CleDOption } from '../engine/optionsDuLancement';
 import type { CastResult, CritChoice, MissileResult, IncantationDuProjectile, SpellLike } from '../engine/magic';
@@ -73,7 +73,7 @@ import type { GenreDeCascade, IssueDeTestEtendu, RegleDeSucces } from './tablesP
 import type { MenaceId } from '../engine/menace';
 import type { Bande } from './bandeDeRencontre';
 import type { ChoixDeNaissance, CreationDuFamilier } from '../engine/naissanceDuFamilier';
-import type { CampaignVessel, RegistreDuBord } from './etat';
+import type { CampaignVessel, PosteDuBord, RegistreDuBord } from './etat';
 import type { WindsRoll } from '../engine/windsOfMagic';
 import type {
   IdDActivite,
@@ -1720,6 +1720,8 @@ export type Cloture =
   | { verbe: 'finirLeTrajet'; compagnie: string }
   /** La clôture du tour de campagne après ses bras de fer (`tourDeCampagne.ts`). MyEdO/game#7191 */
   | { verbe: 'cloreLeTour' }
+  /** La solde des troupes du tour, avant sa clôture (`noyau/soldeDesTroupes.ts`). ADE II 08 l.55-56 ; MyEdO/game#7672 */
+  | { verbe: 'solderLesTroupes' }
   /** `nombre` compagnies de la faction `faction` à lever, l'une après l'autre (`tourDeCampagne.ts`) ; `entour` : une levée
    *  cachée s'y tient à l'entour de ce lieu, sans lui partout. MyEdO/game#7467 */
   | { verbe: 'leverDesCompagnies'; faction: Id<'faction'>; nombre: number; entour?: IdDeLieu }
@@ -1757,6 +1759,9 @@ export type Cloture =
   | { verbe: 'jugerLaTraque'; chasseur: IdDeCompagnie; objectif: string; verdict: VerdictDePoursuite }
   /** La Fuite du CRB poursuivie après le créneau d'un frappeur qui a tenu la main (`combatFlow.poursuivreLaFuite`). CRB 035 l.57 */
   | { verbe: 'poursuivreLaFuite'; fuite: FuiteDuCRB }
+  /** Ce que la Langue de `attackerId` fait de `cibleId` une fois la traction jouée (`combatFlow.acheverLaTraction`). LDB 85 l.213 ;
+   *  CRB 115 l.328 */
+  | { verbe: 'acheverLaTraction'; attackerId: string; cibleId: string; def: ManeuverDef }
   /** La poursuite des adversaires en fuite, que le groupe a choisie (`poursuiteDuCombat.ts`). LDB 15 l.88 */
   | { verbe: 'poursuivreLesFuyards' }
   /** La Fuite de `moverId` devant `foeId`, qui a choisi de le frapper ou d'y renoncer (`poursuiteDuCombat.ts`). AA 10 l.434 */
@@ -1771,6 +1776,8 @@ export type Cloture =
   | { verbe: 'cloreLaPanne'; panneId: string }
   /** L'eau, l'horloge et l'accostage de la traversée rapide, après son palier (`seaVoyageFlow.ts`). MDG 15 l.21-37 */
   | { verbe: 'acheverLeVoyageRapide' }
+  /** La nuit en mer après les dés de l'infestation (`seaVoyageFlow.ts`). MDG 15 l.160-161 */
+  | { verbe: 'passerLaNuitEnMer' }
   /** Suite du pas maritime déjà écoulé. */
   | { verbe: 'reprendreLeTempsEnMer'; borneDuPas: number; minutes: number; apresLesRounds?: true }
   /** Écran de victoire (`finalizeBattle`), POSÉ après le dé : il ne doit pas s'ouvrir devant lui, et
@@ -1798,6 +1805,9 @@ export type Cloture =
   /** La peine que garde le membre rééduqué de `heroId`, posée une fois sa durée `duree`, en minutes, liée (`medicFlow.ts`).
    *  LDB 18 l.120, l.179 */
   | { verbe: 'poserLaPeineDeReeducation'; heroId: string; ops: GameOp[]; critiqueId?: string; duree: FormuleLiee; label: string }
+  /** Les jours `duree` d'un travail fini au chantier, au moins un, passés une fois liés (`seaVoyageFlow.ts`).
+   *  MDG 15 l.255 ; MDG 12 l.230, l.293 */
+  | { verbe: 'passerLesTravaux'; duree: FormuleLiee; label: string }
   /** La suite de la chaîne de Conduite d'attelage du jour, après les dés d'un Problème de véhicule (`travelFlow.ts`).
    *  EDOC 07 l.266-286 */
   | { verbe: 'cloreLePasDeCourse'; journee: { km: number; hours: number } }
@@ -1832,7 +1842,7 @@ export type Cloture =
 export interface SoupconDObjet { objet: string; activite?: EffectSource; nombre: number; soupcons: string[] }
 
 /** Une clôture dont les valeurs se lient à la porte avant qu'elle se joue (`combatEffects.lierLaSuite`), libellée. */
-export type ClotureALier = Extract<Cloture, { verbe: 'reprendreFlow' | 'reprendreFlowDeCombat' | 'reprendreAvecLeTuteur' | 'jouerLUsage' | 'poserLaPeineDeReeducation' }> & { label: string };
+export type ClotureALier = Extract<Cloture, { verbe: 'reprendreFlow' | 'reprendreFlowDeCombat' | 'reprendreAvecLeTuteur' | 'jouerLUsage' | 'poserLaPeineDeReeducation' | 'passerLesTravaux' }> & { label: string };
 
 /**
  * CONTEXTE d'une feuille d'ops PORTÉ jusqu'à sa reprise (#1508, #2689) — la partition TOTALE d'`OpsCtx`
@@ -1950,6 +1960,7 @@ export interface CascadeStepMeta {
     | IllusionDeCritique
     | PendingSurgery
     | PorteurDuFlow
+    | PosteDuBord
     | QueueDuCoup
     | Readonly<Record<string, number>>
     | import('../engine/contacts').RefDeContact
@@ -1965,6 +1976,12 @@ export interface CascadeStepMeta {
     | undefined;
   /** Le lancer garanti qui attend le dé de la durée de son Sort. */
   sortGaranti?: SortGaranti;
+  /** La jauge (id) et son facteur (id) que tire l'étape `echeance-de-jauge`. MDG 14 l.143 */
+  jaugeRecalculee?: string;
+  facteurDeJauge?: string;
+  /** L'échéance de ce recalcul, et la somme de ses facteurs sans dé. MDG 14 l.143 */
+  echeanceDuRecalcul?: number;
+  acquisDuRecalcul?: number;
   /** Le temps d'une maladie que tire l'étape `temps-de-maladie`. LDB 20 l.10-14 */
   tempsDe?: import('../engine/disease').TempsDu['sur'];
   /** Ce que la règle qui impose la Blessure critique ajoute au jet de son tableau. AA 12 l.57 */
@@ -2141,10 +2158,8 @@ export interface CascadeStepMeta {
   /** L'op `attaquesSubies` dont l'étape `nombreDAttaquesSubies` tire le dé `nombre` (`combatFlow.ouvrirLeNombreDAttaquesSubies`),
    *  relue par son applier pour ouvrir la série. */
   attaquesSubies?: [Extract<GameOp, { op: 'attaquesSubies' }>];
-  /** Le poste du membre de l'équipage que vise l'étape (`shipCrew.metaDuPoste`, `shipCrew.posteDeLEtape`). */
-  roleDuMembre?: string;
-  registreDuMembre?: RegistreDuBord;
-  jusquaDuMembre?: number;
+  /** Le membre du bord sans fiche que vise l'étape (`shipCrew.posteDuMembre`). */
+  posteDuMembre?: PosteDuBord;
   /** SUITE confiée à cette étape (#2689, `combatEffects.confierLaSuite`), rejouée APRÈS sa conséquence
    *  à la DERNIÈRE étape de la grappe : si un maillon rouvre un dé, les maillons restants repartent avec
    *  lui. */

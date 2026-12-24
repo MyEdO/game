@@ -82,7 +82,7 @@ describe('Soin d’un sort (op heal) : réveil et Hémorragie', () => {
     c.wounds.current = 0;
     poserLEtat(c, COND.hemorragique, 1, catalogue(), { auteur: null });
     poserInconscientDeSaignement(c, null, catalogue());
-    const lignes = applyOps(c, [{ op: 'heal', amount: 2 }], { auteurId: null, idNeuf: idsDeTest, rng: { int: () => 1 }, sourceSpellId: SOIN.id, catalogue: catalogue() });
+    const lignes = applyOps(c, [{ op: 'heal', amount: 2 }], { auteurId: null, idNeuf: idsDeTest, sourceSpellId: SOIN.id, catalogue: catalogue() });
     const faits = faitsDe(lignes);
     expect(faits.map((f) => (f.genre === 'etat' ? `${f.id} ${f.valeur}` : `${f.genre} ${f.valeur}`))).toEqual(['blessures 2', 'hemorragique -1', 'surpris 1', 'inconscient -1', 'a-terre 1', 'extenue 1']);
     expect(lignes).toHaveLength(6);
@@ -92,7 +92,7 @@ describe('Soin d’un sort (op heal) : réveil et Hémorragie', () => {
     const c = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'B', seed: 13 }, catalogue());
     c.wounds.current = 2;
     poserLEtat(c, COND.hemorragique, 1, catalogue(), { auteur: null });
-    applyOps(c, [{ op: 'heal', amount: 2 }], { auteurId: null, idNeuf: idsDeTest, rng: { int: () => 1 }, catalogue: catalogue() });
+    applyOps(c, [{ op: 'heal', amount: 2 }], { auteurId: null, idNeuf: idsDeTest, catalogue: catalogue() });
     expect(stacks(c, COND.hemorragique, catalogue())).toBe(1);
   });
 });

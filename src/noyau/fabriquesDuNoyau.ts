@@ -77,6 +77,8 @@ import { creerActionsDuContenuDuProjet } from './contenuDuProjet';
 import { creerActionsDAvanceeDHorloge, creerActionsDHorloge } from './horloge';
 import { creerActionsDuTourDeCampagne } from './tourDeCampagne';
 import { creerActionsDeLaGarde } from './garde';
+import { creerActionsDesChefsDePoste } from './chefsDePoste';
+import { creerActionsDeLaSolde } from './soldeDesTroupes';
 import { creerActionsDesSites } from './sites';
 import { creerFabriqueDIds } from './idsDuMonde';
 import { creerActionsDuVoyage, sortiesDuVoyage, validationsDuVoyage } from './travelFlow';
@@ -205,6 +207,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'abri'
   | 'absence'
   | 'absent'
+  | 'absents'
   | 'absorption'
   | 'accepter'
   | 'accomplir'
@@ -451,6 +454,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'd'
   | 'dans'
   | 'de'
+  | 'debaucher'
   | 'deblocage'
   | 'debout'
   | 'debris'
@@ -556,6 +560,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'embusquer'
   | 'empetrer'
   | 'emplacement'
+  | 'employe'
   | 'empoignade'
   | 'empoigne'
   | 'empoigner'
@@ -826,6 +831,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'meilleur'
   | 'melee'
   | 'membre'
+  | 'menacer'
   | 'menu'
   | 'mer'
   | 'mes'
@@ -893,6 +899,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'offert'
   | 'offerte'
   | 'offre'
+  | 'oisifs'
   | 'op'
   | 'operations'
   | 'oppose'
@@ -951,6 +958,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'persistance'
   | 'persistante'
   | 'personne'
+  | 'personnel'
   | 'personnelle'
   | 'perte'
   | 'peur'
@@ -1097,6 +1105,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'rendu'
   | 'renier'
   | 'renoncement'
+  | 'renvoi'
   | 'reparation'
   | 'repartition'
   | 'repas'
@@ -1133,6 +1142,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'riposte'
   | 'risque'
   | 'rituel'
+  | 'rivalite'
   | 'role'
   | 'roulade'
   | 'round'
@@ -1202,6 +1212,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'subi'
   | 'subie'
   | 'subies'
+  | 'subir'
   | 'subit'
   | 'subjectif'
   | 'suite'
@@ -1559,6 +1570,8 @@ export function creerActionsDuNoyau(get: Get<JeuDuNoyau>, set: SetDesClesReserve
     ...creerActionsDHorloge(get, set),
     ...creerActionsDuTourDeCampagne(get, set),
     ...creerActionsDeLaGarde(get, set),
+    ...creerActionsDesChefsDePoste(get, set),
+    ...creerActionsDeLaSolde(get, set),
     ...creerActionsDesSites(get, set),
     ...creerActionsDuVoyage(get, set),
     ...creerActionsDuLieu(get, set),

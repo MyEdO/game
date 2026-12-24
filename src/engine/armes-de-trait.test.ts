@@ -121,6 +121,13 @@ describe('état des armes de Trait', () => {
     expect(laisserTomber(retrouve, arme, idsDeTest, [])).toBeUndefined();
   });
 
+  it('les mains nues ne subissent aucun Dégât d’arme (LDB 14 l.155)', () => {
+    const c = statblockToCombatant({ type: 'statblock', label: 'Pugiliste', char: { force: 39, endurance: 32 } }, 'pugiliste');
+    const mains = c.weapons.find((w) => w.builtinId === 'mains-nues')!;
+    expect(endommagerLArmeTenue(c, mains)).toBe('intacte');
+    expect(mains.damageTaken).toBeUndefined();
+  });
+
   it('deux octrois de même source expirent chacun avec leur instance après relecture', () => {
     const c = statblockToCombatant({ type: 'statblock', label: 'Tireur', char: { force: 39, endurance: 32 } }, 'tireur');
     const ctx = { ...contexte(), source: { kind: 'sort' as const, id: 'fixture' } };

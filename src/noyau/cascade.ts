@@ -17,6 +17,7 @@
  */
 import { campDuJet, entreeDeRefus, type AttenteDEtape, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
 import { nomDe, nomOuAbsence } from '../engine/nom';
+import { nomDeLAidant } from './entreprises';
 import type { PlayerText } from '../i18n/playerText';
 import type { IconId } from '../data/schemas/icons';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -2225,7 +2226,7 @@ export function fenetreDesParticipants(s: Jeu & Partial<CatalogueDeLaPartie>): {
     ...voie,
     participants: {
       geste: gesteDuReglage(flux, 'participants'), libelle: libelleDuReglage(flux, 'participants', catalogueDu(s)), choisies,
-      options: membres.map((x) => ({ ...optionDe(x), libelle: nomOuAbsence(porteurParId(s, x), 'heros', x) })),
+      options: membres.map((x) => ({ ...optionDe(x), libelle: nomDeLAidant(s, x) ?? nomOuAbsence(porteurParId(s, x), 'heros', x) })),
     },
   };
 }

@@ -29,7 +29,6 @@ import { formatMoney, fromBrass } from '../engine/money';
 import { perdreUnPointDeResilience, varierLaReserve } from '../engine/talentEffects';
 import { faitsDe } from '../engine/faits';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { desDuTest } from '../engine/dice.testkit';
 import { rollMiscast, type TirageDeFiasco } from '../engine/miscast';
 import { tirerAuDe } from '../engine/miscast.testkit';
 import { critEntryCodexCategory, critTableRows, resolveCritique, type CritiqueDuCombattant } from '../engine/critical';
@@ -78,12 +77,14 @@ import type { VainqueurOppose } from '../engine/tests';
 import { RESERVES, redigerLEntree, texteDeLaPiste, texteDuCompte, texteDuJalon, tonDeLEntree } from './journal';
 import type { TavernGameResult } from '../engine/tavernGame';
 import type { CodexTarget } from '../engine/ruleRefs';
+import { opsAuxDes } from '../engine/opsAuxDes.testkit';
+import { desDuTest } from '../engine/dice.testkit';
 
 const heros = () => combattantDeTest({ id: 'h', label: 'Cobaye', kind: 'heros', items: [] });
 
 describe('le journal rédige la possession et la donnée désignée', () => {
   it('l’objet reçu par `giveTrapping` se dit par son libellé au catalogue, son nombre et sa source', () => {
-    const [entree] = applyOps(heros(), [{ op: 'giveTrapping', objet: { id: 'ration' }, count: 3 }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Générosité' });
+    const [entree] = applyOps(heros(), [{ op: 'giveTrapping', objet: { id: 'ration' }, count: 3 }], { auteurId: null, idNeuf: idsDeTest, label: 'Générosité' });
     expect(redigerLEntree(entree!)).toBe(`Cobaye obtient 3× ${refLabel('trappings', { id: 'ration' })} (Générosité).`);
   });
 
@@ -103,14 +104,14 @@ describe('le journal rédige la possession et la donnée désignée', () => {
   });
 
   it('le profil personnalisé reçu se dit par son nom', () => {
-    const [entree] = applyOps(heros(), [{ op: 'giveTrapping', custom: 'Babiole' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Songe' });
+    const [entree] = applyOps(heros(), [{ op: 'giveTrapping', custom: 'Babiole' }], { auteurId: null, idNeuf: idsDeTest, label: 'Songe' });
     expect(redigerLEntree(entree!)).toBe('Cobaye obtient Babiole (Songe).');
   });
 
   it('le bien sorti se dit « perd », son nombre d’unités et sa source, au ton de l’échec chez un allié', () => {
     const c = heros();
-    applyOps(c, [{ op: 'giveTrapping', objet: { id: 'ration' }, count: 3 }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
-    const [entree] = applyOps(c, [{ op: 'objetPerdu', tirage: 'auHasard' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Impayés' });
+    applyOps(c, [{ op: 'giveTrapping', objet: { id: 'ration' }, count: 3 }], { auteurId: null, idNeuf: idsDeTest });
+    const [entree] = opsAuxDes(c, [{ op: 'objetPerdu', tirage: 'auHasard' }], { auteurId: null, idNeuf: idsDeTest, label: 'Impayés' }, desDuTest);
     expect(redigerLEntree(entree!)).toBe(`Cobaye perd ${refLabel('trappings', { id: 'ration' })} (Impayés).`);
     expect(tonDeLEntree(entree!)).toBe('echec');
   });
@@ -676,7 +677,7 @@ describe('le journal rédige un Critique de coque (#4574)', () => {
     const marin = combattantDeTest({ id: 'marin', label: 'Marin' });
     for (const [cas, equipage, equipageEpargne] of [['équipage vide', [], undefined], ['équipage épargné', [marin], true]] as const) {
       const tire = lireCritiqueDeNavire(loc, rangee.min);
-      const out = appliquerCritiqueDeNavire(coque(), [...equipage], tire, makeRNG(1), idsDeTest, null, { ...(equipageEpargne ? { equipageEpargne } : {}) });
+      const out = appliquerCritiqueDeNavire(coque(), [...equipage], tire, idsDeTest, null, { ...(equipageEpargne ? { equipageEpargne } : {}) });
       expect(faitsDe(out.lines).filter((f) => f.genre === 'blessures'), `${cas} : personne n’est touché`).toEqual([]);
       expect(critiquesDeNavireDe(out.lines), cas).toEqual([{ ...tire.critique, eclats: rangee.shrapnel }]);
       expect(lignes(out.lines), cas).toContain(`Critique navire (${shipLocationLabel(loc)}) : ${rangee.label} — Éclats ${rangee.shrapnel}.`);
@@ -745,12 +746,14 @@ describe('le journal rédige un Critique de Structure (#4574)', () => {
 describe('le journal rédige l’Effondrement d’une Structure et la chute de sa passerelle (#4574)', () => {
   it('chaque forme se dit comme le noyau la rédigeait, sur le nom gelé de l’entrée (AA 10 l.125-127)', () => {
     const effondrement: EntreeDuJournal = { sorte: 'effondrementDeStructure', structure: fixtureText('La palissade') };
-    const chute: EntreeDuJournal = { sorte: 'chuteDeLaPasserelle', nom: fixtureText('Gustav'), sansSurface: false };
-    const chuteSansSurface: EntreeDuJournal = { sorte: 'chuteDeLaPasserelle', nom: fixtureText('Gustav'), sansSurface: true };
+    const chute: EntreeDuJournal = { sorte: 'chuteDeLaPasserelle', nom: fixtureText('Gustav'), sansSurface: false, enVol: false };
+    const chuteSansSurface: EntreeDuJournal = { sorte: 'chuteDeLaPasserelle', nom: fixtureText('Gustav'), sansSurface: true, enVol: false };
+    const pose: EntreeDuJournal = { sorte: 'chuteDeLaPasserelle', nom: fixtureText('Gustav'), sansSurface: false, enVol: true };
     expect(redigerLEntree(effondrement)).toBe("La palissade s'effondre — une brèche s'ouvre.");
     expect(redigerLEntree(chute)).toBe("Gustav chute de la passerelle qui s'effondre.");
     expect(redigerLEntree(chuteSansSurface)).toBe("Gustav chute de la passerelle qui s'effondre : rien de praticable dessous où se recevoir.");
-    expect([effondrement, chute, chuteSansSurface].map(tonDeLEntree)).toEqual(['neutre', 'neutre', 'neutre']);
+    expect(redigerLEntree(pose)).toBe("La passerelle s'effondre sous Gustav, qui la quitte en volant.");
+    expect([effondrement, chute, chuteSansSurface, pose].map(tonDeLEntree)).toEqual(['neutre', 'neutre', 'neutre', 'neutre']);
   });
 
   it('la forme refuse une phrase à la place du nom et une chute qui tait sa surface', () => {

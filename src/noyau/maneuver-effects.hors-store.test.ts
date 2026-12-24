@@ -15,7 +15,6 @@ import { seedBattleRng } from './battleRng';
 
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
-import { makeRNG } from '../engine/dice';
 import type { Combatant } from '../engine/types';
 import type { AttackResult } from '../engine/combat';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
@@ -79,7 +78,7 @@ describe('effets onHit de manœuvre (data) appliqués par applyFreeAttackEffects
 describe('effets onHit des manœuvres de zone/action (data) — appliqués par leur résolution moteur', () => {
   // Manœuvres SANS nœud `test` dans leur Flow → résolues inline par `applyTriggeredEffects` (string[]).
   const fire = (kind: string, attacker: Combatant, victim: Combatant, margin?: number) =>
-    applyTriggeredEffects((() => ({ battle: undefined })) as never, attacker, maneuverEffectsOf(attacker, kind), 'onHit', { victim, margin, rng: makeRNG(2) });
+    applyTriggeredEffects((() => ({ battle: undefined })) as never, attacker, maneuverEffectsOf(attacker, kind), 'onHit', { victim, margin});
 
   it('Langue préhensile → Empêtré (Force d’évasion = Force de l’attaquant)', () => {
     const jab = mk({ traits: [{ id: 'langue-prehensile', value: 6 }] }); const foe = mk({ id: 'f' });

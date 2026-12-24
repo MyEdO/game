@@ -48,7 +48,7 @@ import { bestDefenseMode } from './combatManeuvers';
 import type { Get, Set } from './flowTypes';
 import { designeGaranti, rollLine, type RollLineParts } from './ligneDeJet';
 import { actorIn } from './monde/combatants';
-import { distanceDeCombat } from './monde/footprint';
+import { distanceDeCombat } from './monde/lineOfSight';
 import type { CascadeStepMeta, OpposedFreeze, PendingCast } from './pendings';
 import { pushMono, type BandLigne, type MonoSpec } from './rollSeam';
 import { tenuParUnHumain } from './sieges';
