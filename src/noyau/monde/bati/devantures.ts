@@ -12,6 +12,7 @@ import type { AtelierDeBati, PointDeBati } from './atelier';
 import { couleur, F, G, lotDe, N, type Plan, W } from './lot';
 import { joinery, type Menuiserie, type Onglet } from './menuiserie';
 import { poserMascaron } from './mascaron';
+import { fenetreDuRez } from './modelesDeFenetre';
 import { porteAPoser } from './modelesDePorte';
 import { poserBanniere } from './bannieres';
 import { poserPortail } from './portail';
@@ -545,7 +546,7 @@ export function devantures(atelier: AtelierDeBati): Devantures {
               else box(b, 1.61 + t * 0.107, 0.119, largeur - 0.081, 0.068, 0.109, 'ash', chene);
             }
             for (const s of [-1, 1]) box(b, 1.61 + s * 0.458, 0.119, largeur + 0.179, 0.118, 0.218, mat, nain ? pierre : bois);
-          } else if (pas > 1.4) windowAt(b, 1.59, 0, Math.min(pas - 0.79, 1.29), riche ? 1.36 : 0.97, teinte, id + k, false, maison.fenetres);
+          } else if (pas > 1.4) windowAt(b, 1.59, 0, Math.min(pas - 0.79, 1.29), riche ? 1.36 : 0.97, teinte, id + k, false, fenetreDuRez(maison.fenetres));
         }
         if (maison.sansFenetres || maison.fenetresManuelles) continue;
         for (let f = 1; f < floors; f++) {

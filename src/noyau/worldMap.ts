@@ -65,6 +65,7 @@ import { apportAtteint, croissanceDuLieu, niveauEnVue, richesseEcrite, tailleEcr
 import type { Settlement } from '../data/schemas/grammaire/valeurs';
 import type { compagnieDeDepartSchema, TenantDAuteur } from '../data/schemas/grammaire/faction';
 import type { Id } from '../data/schemas/grammaire/ref';
+import type { EffectifDuLieu } from '../data/schemas/grammaire/effectif';
 
 /** Le marché qu'un auteur pose sur un lieu : le profil du moteur sans sa Taille ni sa Richesse, que porte le lieu
  *  (`tailleEcrite`, `richesseEcrite`). */
@@ -149,6 +150,11 @@ export interface MapPlace extends ChampsDAmarrage {
   site?: z.output<typeof mapPlaceSchema>['site'];
   /** Ce que le lieu ajoute à la présence du Guet. DSLF 084 l.13-22 */
   presenceDuGuet?: number;
+  /** Le Guet compté du lieu : sa faction, et combien d'hommes le mettent au complet (`presenceDuGuet`). MyEdO/game#7672 */
+  guet?: z.output<typeof mapPlaceSchema>['guet'];
+  /** Les hommes en armes du lieu, qui le défendent au nom de son tenant (`noyau/garde.ts`) ; absent : ils ne sont pas comptés.
+   *  MSRC 13 l.276-282 ; MyEdO/game#7672 */
+  effectif?: EffectifDuLieu;
   /** La table du contrôle des cargaisons à l'entrée du lieu (`controleDeCargaison.ts`). Salzenmund 69 l.31 */
   controle?: z.output<typeof mapPlaceSchema>['controle'];
   /** Ce que le lieu rapporte à la bande qui le tient, à chaque clôture du tour (`rapporterLeLieu`). MyEdO/game#7431 */

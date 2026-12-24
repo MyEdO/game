@@ -3,9 +3,11 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { idsDeTest } from './idsDeTest.testkit';
+import { opsAuxFaces } from './opsAuxDes.testkit';
+import { garanti } from '../lib/garanti';
 import { sortsAuNi } from './lecture';
-import { applyOps } from './ops';
+import { appliquerLesOps, applyOps } from './ops';
+import { demandesDeDes } from './faitsDOp';
 import { DOMAINE_A, DOMAINE_B, SORT_A, SORT_COMMUN } from './ventsDeTest.testkit';
 
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
@@ -40,10 +42,22 @@ describe('le Sort d’un parchemin trouvé', () => {
     const tirer = (des: number[]) => {
       const c = combattantDeTest({ id: 'h', label: 'Hans', kind: 'heros' });
       const suite = [...des];
-      applyOps(c, [{ op: 'rollTable', table: { id: TABLE } }] as never, { idNeuf: () => 'neuf', rng: { int: () => suite.shift()!, next: () => 0 } as never, auteurId: null, resolveTrapping: idsDeTest as never, catalogue: CAT });
+      opsAuxFaces(c, [{ op: 'rollTable', table: { id: TABLE } }] as never, { idNeuf: () => 'neuf', auteurId: null, catalogue: CAT }, () => garanti(suite.shift(), 'dé', 'dé de trop'));
       return c.items?.map((i) => i.spec);
     };
-    expect([tirer([10, 20, 1]), tirer([10, 90, 0]), tirer([90, 20, 0])]).toEqual([['ni-5-bis'], ['ni-3'], ['autre-domaine']]);
+    expect([tirer([10, 20, 2]), tirer([10, 90]), tirer([90, 20])]).toEqual([['ni-5-bis'], ['ni-3'], ['autre-domaine']]);
+  });
+  it('chaque jet se demande une fois le précédent tombé, puis le parchemin naît du Sort désigné', () => {
+    const c = combattantDeTest({ id: 'h', label: 'Hans', kind: 'heros' });
+    const op = { op: 'giveTrapping', objet: { id: 'parchemin-de-test' }, sortTire: { table: { id: TABLE } } } as never;
+    const contexte = (des: Record<string, number>) => ({ idNeuf: () => 'neuf', auteurId: null, catalogue: CAT, des: new Map(Object.entries(des)) }) as never;
+    const demandes = (des: Record<string, number>) => demandesDeDes([op], c, contexte(des)).map((d) => [d.cle, d.spec.sides]);
+    const famille: [string, number] = ['#0.famille', 100];
+    const niveau: [string, number] = ['#0.niveau', 100];
+    expect([demandes({}), demandes({ '#0.famille': 10 }), demandes({ '#0.famille': 10, '#0.niveau': 20 })])
+      .toEqual([[famille], [famille, niveau], [famille, niveau, ['#0.sort', 2]]]);
+    appliquerLesOps(c, [op], contexte({ '#0.famille': 10, '#0.niveau': 20, '#0.sort': 2 }));
+    expect(c.items?.map((i) => i.spec)).toEqual([sortsAuNi(A, 5, CAT)[1].id]);
   });
 });
 

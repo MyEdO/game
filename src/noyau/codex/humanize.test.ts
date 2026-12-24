@@ -268,8 +268,8 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
     ]);
     expect(dit({ op: 'wounds', amount: 1, ignoreAP: false })).toBe('subit 1 Blessure');
     expect(dit({ op: 'wounds', amount: { bonusOf: 'endurance' }, ignoreAP: false })).toBe('subit le Bonus d’Endurance Blessures');
-    expect(dit({ op: 'money', montant: { brass: 1 } })).toBe('gagne 1 sou de cuivre dans sa bourse');
-    expect(dit({ op: 'mandat', vivant: { brass: 1 } } as GameOp)).toBe('est recherché, vivant, contre une prime de 1 sou de cuivre');
+    expect(dit({ op: 'money', montant: { brass: 1 } })).toBe('gagne 1 sc dans sa bourse');
+    expect(dit({ op: 'mandat', vivant: { brass: 1 } } as GameOp)).toBe('est recherché, vivant, contre une prime de 1 sc');
     expect(dit({ op: 'etapes', n: -1 })).toBe('−1 Étape au trajet, au minimum 1');
   });
 
@@ -319,6 +319,8 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
       .toBe('projette une aura à 8 mètres à la ronde sur chacun, lui compris, une seule fois quel que soit le nombre de sources : gagne +10 aux Tests');
     expect(dit({ op: 'aura', rangeMeters: 1, passive: [{ op: 'testMod', amount: 10 }] }))
       .toBe('projette une aura à 1 mètre à la ronde sur les autres : gagne +10 aux Tests');
+    expect(dit({ op: 'aura', rangeMeters: 8, groupes: ['mort-vivant'], passive: [{ op: 'testMod', amount: 10 }] }))
+      .toBe('projette une aura à 8 mètres à la ronde sur les autres (Groupes : mort-vivant) : gagne +10 aux Tests');
     expect(dit({ op: 'effetDurable', effet: 'accuse-de-sorcellerie' })).toBe('est sous l’effet durable « Accusé de sorcellerie », jusqu’à ce qu’il soit levé');
     expect(dit({ op: 'freeReroll', competences: ['calme', 'athletisme'], pourLaProchaineAventure: 'pendant' })).toBe('peut relancer un Test (Calme, Athlétisme) pour la prochaine aventure');
     expect(dit({ op: 'freeReroll', surEchecSeulement: true })).toBe('peut relancer son prochain Test raté');

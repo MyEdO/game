@@ -8,6 +8,7 @@ import type { TirageDuGenerateur } from '../data/schemas/grammaire/generateur';
 import type { Geole, Gravite } from '../data/schemas/grammaire/justice';
 import type { GameOp } from '../engine/ops';
 import type { PlayerText } from '../i18n/playerText';
+import type { Abattu } from '../engine/abattus';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { CauseDuDeces, Combatant, ItemInstance } from '../engine/types';
 import type { IssueDuGroupe } from '../engine/combat';
@@ -89,6 +90,8 @@ import type { ChapitreDepuis, ChapterRecap } from './chapitreRecap';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { EtatDeContagion } from './expositionAMaladie';
 import type { EtatDuSite } from './sites';
+import type { EffectifDuLieu } from '../data/schemas/grammaire/effectif';
+import type { HommeDuLieu } from '../engine/effectifs';
 
 /** Source unique des écrans valides — `Ecran` en dérive (`typeof SCREENS[number]`) : un id absent
  *  ici échoue à la garde DEV `__wfrp.screen` (state/devtools.ts) au lieu de router silencieusement
@@ -587,6 +590,9 @@ export interface MembreDeLaReserve {
   readonly heros: Combatant;
   readonly lieu: Logement | null;
   readonly sejoursPasses?: readonly SejourDeLaReserve[];
+  /** Absent : il ne vient pas de l'effectif d'un lieu. Son poste et son profil dans l'effectif du lieu où sa compagnie l'a pris
+   *  (`noyau/garde.ts`), qu'il y retrouve quand elle se dissout. MyEdO/game#7672 */
+  readonly homme?: HommeDuLieu;
 }
 
 /** Une compagnie : son nom, sa réserve, ses membres hors du groupe engagé, le lieu de la carte où elle se tient
@@ -628,6 +634,13 @@ export interface Compagnie {
    *  l'y voit ; posé par sa levée (`LeveeDeFaction.cachee`), retiré par qui la débusque (`noyau/chasse.ts`) ou par
    *  `avecLaPosition`. DSLF 104 l.7 ; MyEdO/game#7467 */
   readonly cachee?: true;
+  /** Absent : aucun homme en nombre. Les hommes de la compagnie qui n'ont pas de fiche, comptés comme ceux d'un lieu
+   *  (`MapPlace.effectif`) : ils la mettent en lice (`enLice`) et se battent en Puissance (`resumerLaRencontre`).
+   *  MyEdO/game#7672 */
+  readonly effectif?: EffectifDuLieu;
+  /** Absent : une bande. Les hommes d'un lieu, mis sur pied le temps d'une rencontre (`mettreSurPied`), que son issue lui rend
+   *  (`rendreLaGarde`). MyEdO/game#7672 */
+  readonly garde?: true;
   /** Absent : aucun drapeau, et toujours sur la compagnie du groupe, dont les drapeaux sont ceux de la partie
    *  (`EtatDeJeu.flags`). Posés par l'Effet `setFlag` d'un porteur de la compagnie, lus par `conditionCtxDe`.
    *  MyEdO/game#7012 */
@@ -791,6 +804,18 @@ export interface EtatDeJeu {
    *  retire (`terminerLaSeance`), et la minute de cette fin (`fin` ; absente : prise depuis). DPG 22 l.33-45 ;
    *  MyEdO/game#7318 */
   ambitionsPrises: { ambition: string; porteur?: PorteurDObjectif; chance?: number; fin?: number }[];
+  /** Les places d'Ambition reçues en jeu en plus de celles de leur sorte (`places`), à prendre : les sortes
+   *  qu'elle admet, à son porteur. Op `accorderUneAmbition`. LSS 41 l.73 ; LSS 42 l.118 */
+  placesDAmbition: { sortes: string[]; porteur?: PorteurDObjectif }[];
+  /** Les ids des adversaires que le camp du groupe a abattus depuis le début de la partie (`abattusParLeGroupe`,
+   *  `consignerLesAbattus`), que lit la Condition `abattu` d'un personnage. DPG 22 l.11, l.53 */
+  abattus: string[];
+  /** Les abattus, avec leurs Groupes, de chaque combat d'une partie dérivée du tour (`partieDeLaRencontre`), que lit
+   *  la Condition `abattu` d'un Groupe à la prochaine relecture (`relireLesConditionsDEtat`), qui les vide. DPG 22 l.53 */
+  combatsRapportes: Abattu[][];
+  /** Les Ambitions soldées depuis la clôture du dernier interlude, hors de tout interlude : accomplies par un porteur, ou
+   *  perdues (`perdue`) par un porteur vivant ; que lit le dé d'une table du groupe (`tirageDuGroupe`). LSS 48 l.39 */
+  ambitionsSoldees: { ambition: string; perdue?: true }[];
   /** Les contrats ouverts au groupe à la dernière relecture (`relireLesConditionsDEtat`, `contratsOuverts`), à leur clé
    *  (lieu, établissement, offre) : un contrat qui y entre sous un tour de campagne ouvert se dit en fait du tour
    *  (`contrat-offert`), un contrat refermé en sort. MyEdO/game#7018 */
@@ -828,11 +853,15 @@ export interface EtatDeJeu {
   explored: Record<string, string[]>;
   /** Derniers noms vus par le groupe, par scène puis par id de personne (#4017). */
   personnesVues: Record<string, Record<string, PlayerText>>;
-  /** Journal d'événements RÉCENTS (fenêtre glissante de 40, `ecrireAuJournal`) — CAMPAGNE-scopé : survit aux
+  /** Journal des événements : les 40 derniers, et avant eux les 160 dernières nouvelles du monde et les 160 derniers du groupe (sans la marque
+   *  `ailleurs`, `ecrireAuJournal`) — CAMPAGNE-scopé : survit aux
    *  transitions de scène (comme `clues`/`explored`), vidé en nouvelle partie (`lancerLaScene`). Verbatim
-   *  des dialogues (non borné à 40) : `dialogueHistory` ; faits du tour de campagne, au-delà de la fenêtre :
+   *  des dialogues (non borné) : `dialogueHistory` ; faits du tour de campagne, au-delà de la fenêtre :
    *  `faitsDuTour`. */
   journal: EntreeDuJournal[];
+  /** Le rang (`lignesAuJournal` à son écriture) et l'heure de jeu de chaque entrée du `journal`, dans le même ordre : clé
+   *  réservée, écrite avec lui. MyEdO/game#7160 */
+  reperesDuJournal: { rang: number; heure: number }[];
   /** Lignes écrites au `journal` depuis l'ouverture de la partie : clé réservée, augmentée par `ecrireAuJournal`
    *  (`journal.ts`) et par `lancerLaScene` (`entreeEnScene.ts`), jamais remise. Un invité compte par elle ce qu'un
    *  instantané lui apporte (`Partie.recevoir`). Le rang d'une entrée est la valeur de ce compte à son écriture. #3009 */
@@ -1006,7 +1035,7 @@ export interface EtatDeJeu {
   pendingFateSave: ({ heroId: string } & (
     | { source: 'hit'; avantLeCoup: Combatant; cause: Extract<CauseDuDeces, { genre: 'coup' }> }
     | { source: 'avantLesDegats'; suite: SauvegardeSuite; cause: Required<Extract<CauseDuDeces, { genre: 'coup' }>> }
-    | { source: 'immediate'; cause: Extract<CauseDuDeces, { genre: 'hemorragie' }> }
+    | { source: 'immediate'; cause: Extract<CauseDuDeces, { genre: 'hemorragie' | 'suffocation' }> }
     | { source: 'slow'; cause: Extract<CauseDuDeces, { genre: 'agonie' | 'hemorragie' | 'suffocation' }> }
   )) | null;
   /** Les fenêtres de Destin qui suivent `pendingFateSave` dans une même résolution, dans l'ordre où elles sont dues : la
@@ -1164,6 +1193,8 @@ export interface EtatDeJeu {
   /** Écran MARCHÉ TERRESTRE ouvert (commerce de cargaison à un Lieu `market` de la carte — MSRC 13 l.3) :
    *  offres d'achat générées à l'arrivée. `null` = fermé. */
   landMarket: import('./landMarketFlow').LandMarketState | null;
+  /** Les étals (halle, port) déjà ouverts ce jour, tels que la compagnie les a laissés (`rangerLEtal`). MSRC 13 l.26 */
+  etalsDuJour: import('./etalLotFlow').EtalDuJour[];
   /** MDG 15 l.268 */
   pendingSeaActivities: import('./seaActivities').PendingSeaActivities | null;
   /** Permission de RELÂCHE À TERRE en attente de CHOIX, posée à l'accostage AVANT l'événement de
@@ -1191,6 +1222,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     tradeRumours: [],
     alterationsDuMarche: [],
     landMarket: null,
+    etalsDuJour: [],
     worldMap: null,
     tenants: {},
     entreprises: {},
@@ -1251,6 +1283,10 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     objectifsSoldes: [],
     etapesFranchies: [],
     ambitionsPrises: [],
+    placesDAmbition: [],
+    abattus: [],
+    combatsRapportes: [],
+    ambitionsSoldees: [],
     contratsOffertsAuGroupe: [],
     chapitreDepuis: null,
     clotureConsommee: false,
@@ -1261,6 +1297,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     explored: {},
     personnesVues: {},
     journal: [],
+    reperesDuJournal: [],
     lignesAuJournal: 0,
     faitsDuTour: [],
     combatsOuverts: 0,

@@ -139,6 +139,8 @@ export interface VerbesDeLaBarre {
   quitterLeCombat: () => void;
   /** Se relever d'À Terre (LDB 16 l.37) : consomme le Mouvement (pas l'Action) ; impossible à 0 PB (LDB 18 l.15). */
   seRelever: () => void;
+  /** L'actif se met À Terre au bord du passage où il ne tient pas debout. LSS 38 l.15, l.25 */
+  seMettreATerre: () => void;
   /** Battement `foeId` (`startBattement`) ; absent, l'adversaire se choisit parmi les éligibles (`battementFoes`).
    *  LDB 10 l.103 ; AA 13 l.17 */
   faireUnBattement: (foeId?: IdDeCombattant) => void;
@@ -471,6 +473,9 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  révélation. Une marche dans sa ville se fait sur-le-champ, sans prendre le tour (MyEdO/game#7024). Le siège qui la tient le donne (`siegeDeLaCompagnie`). Refus DIT (`refusDOrdonner`). MyEdO/game#5753 ;
    *  MyEdO/game#5221 */
   ordonner: (compagnie: IdDeCompagnie, ordre: import('./tourDeCampagne').OrdreDeCampagne) => void;
+  /** Affecte des hommes d'un lieu que la compagnie `compagnie` tient en propre, d'un poste à un autre, à un autre lieu de la
+   *  même ville, dans ses rangs ou de ses rangs (`Affectation`, noyau/garde). Refus DIT (`refusDAffecter`). MyEdO/game#7672 */
+  affecterDesHommes: (compagnie: IdDeCompagnie, affectation: import('./garde').Affectation) => void;
   /** Révèle et résout le tour de campagne (noyau/tourDeCampagne) : ordres de l'IA, départs, temps du tour, arrivées,
    *  rencontres, clôture. Refus DIT (`refusDeResoudreLeTour`) ; l'offre : `gesteDeResoudreLeTour`. MyEdO/game#5753 */
   resoudreLeTour: () => void;

@@ -8,7 +8,11 @@
  */
 import { describe, it, expect, afterEach } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
-import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
+import {
+  avanceEtapeCascade,
+  draineCascade,
+  tomberLesDes,
+} from './cascade.testkit';
 import { franchirLeTour, openRoundEndCascade } from './combatFlow';
 import { testScene } from '../scenes/test-fixture';
 import { imposerLesD100 } from './battleRng.testkit';
@@ -132,6 +136,7 @@ describe('C1-e — la passe de soin dit son cumul, et sa rupture ferme l’opér
     g().jetLancer('soins');
     g().jetImposerLeResultat('chirurgie', de(garanti(g().pendingSurgery?.target, mode, 'cible de la passe')));
     g().jetValider('chirurgie');
+    tomberLesDes(g);
   }
 
   it('cœur 4e, passe à −2 DR, cible 7 : l’entrée de la passe, sans le DR que la rangée montre', () => {
@@ -479,6 +484,7 @@ describe('C3-d — le bilan de carte dit son cumul, son achèvement sauf quand u
         tests: [{ skill: { id: 'metier', spec: 'cartographe' }, difficulty: 'intermediaire' }],
         extended: { drPerStage: 2, ...(acheve ? { acheve: [{ op: 'giveTrapping', objet: { id: CARTE_DE_FIXTURE } }] } : {}) }, stageOutcome: 'mapMade',
       }],
+      'profils-de-voyage.json': fond['profils-de-voyage.json'].map((p) => ({ ...p, activites: undefined })),
     }));
     const cartographe = (id: string) => combattantDeTest({ id, label: id, kind: 'heros', skills: [{ id: 'metier', spec: 'cartographe', characteristic: 'dexterite', advances: 20 }] });
     banc.setState({

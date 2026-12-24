@@ -1998,7 +1998,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 161,
-      "note": "LDB 14 l.75 ; LDB 14 l.79 ; LDB 14 l.85"
+      "note": "LDB 14 l.75 ; LDB 14 l.79 ; LDB 14 l.85 ; LSS 38 l.43"
     },
     "rangees": [
       {
@@ -2021,6 +2021,12 @@
         "palier": "difficile",
         "famille": "circonstance",
         "canal": "melee"
+      },
+      {
+        "id": "regard-dans-le-noir",
+        "label": "Regarder dans le noir",
+        "palier": "tresDifficile",
+        "famille": "circonstance"
       }
     ],
     "variants": [
@@ -2991,7 +2997,7 @@
       "page": 85,
       "note": "ADE II 8 « La Bataille »"
     },
-    "maison": "Une rencontre du tour de campagne qu’aucun joueur ne tient se résume en un seul Round de bataille, sans Scène cinématique ni Rassemblement : chaque camp prend pour Puissance de départ celle de ses membres debout, le camp de la rencontre qui la révèle en premier en allié ; une issue déjà décidée se passe de dé. Chaque Test spectaculaire de Puissance est Intermédiaire (+0). La part de sa Puissance de départ qu’un camp perd tue la même part de ses membres debout, arrondie au plus proche, en commençant par le dernier membre de sa réserve, chacun par le Destin. À égalité de Puissance, la rencontre reste sans issue."
+    "maison": "Une rencontre du tour de campagne qu’aucun joueur ne tient, ou qu’un camp livre avec des hommes en nombre, se résume en un seul Round de bataille, sans Scène cinématique ni Rassemblement ; l’assaut d’une enceinte en compte cinq au plus. Chaque camp prend pour Puissance de départ celle de ses hommes debout, le camp de la rencontre qui la révèle en premier en allié, augmentée de ses machines de guerre ; derrière une enceinte que l’assaillant n’a pas de quoi forcer, chaque défenseur compte pour deux ; une issue déjà décidée se passe de dé. Chaque Test spectaculaire de Puissance est Intermédiaire (+0). La part de sa Puissance qu’un camp perd à un Round tue la même part de ses hommes debout, arrondie au plus proche, et au plus un par homme debout de l’autre camp : chaque troupe en nombre et les membres de sa réserve en perdent leur part, ceux-ci en commençant par le dernier, chacun par le Destin ; un personnage que tient un joueur n’en meurt pas. À égalité de Puissance, la rencontre reste sans issue."
   },
   {
     "id": "bras-de-fer-en-ville",
@@ -9374,6 +9380,30 @@
     }
   },
   {
+    "id": "humeur-des-nains",
+    "type": "regles",
+    "label": "Humeur des Nains",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "community",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "c3da46b12b813286"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 74,
+      "note": "LSS 48 l.33-48"
+    }
+  },
+  {
     "id": "etoffer-un-contact",
     "type": "regles",
     "label": "Étoffer un Contact",
@@ -11325,6 +11355,614 @@
         }
       }
     ]
+  },
+  {
+    "id": "boyau",
+    "type": "regles",
+    "label": "Boyau",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "38",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ratholes",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "7bffd21d49e1a2bc"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 57,
+      "note": "LSS 38 l.13-17"
+    },
+    "passage": {
+      "debout": "petite",
+      "rampant": "moyenne",
+      "occupants": [
+        {
+          "si": {
+            "kind": "any",
+            "of": [
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "group",
+                "ref": {
+                  "id": "skaven"
+                }
+              },
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "group",
+                "ref": {
+                  "id": "gobelins-et-snotlings"
+                }
+              },
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "group",
+                "ref": {
+                  "id": "goules"
+                }
+              },
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "talent",
+                "ref": {
+                  "id": "contorsionniste"
+                }
+              },
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "talent",
+                "ref": {
+                  "id": "bon-marcheur",
+                  "spec": "rocailleux"
+                }
+              }
+            ]
+          },
+          "passive": [
+            {
+              "op": "marcheSousEtat",
+              "etat": {
+                "id": "a-terre"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "passage-bas",
+    "type": "regles",
+    "label": "Passage bas",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "38",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "underpass",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "d44a3618c059bdb5"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 57,
+      "note": "LSS 38 l.21-27"
+    },
+    "passage": {
+      "debout": "moyenne",
+      "occupants": [
+        {
+          "si": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "field": "size"
+                },
+                "op": "==",
+                "value": 3
+              },
+              {
+                "kind": "not",
+                "of": {
+                  "kind": "any",
+                  "of": [
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "group",
+                      "ref": {
+                        "id": "skaven"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "group",
+                      "ref": {
+                        "id": "gobelins-et-snotlings"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "group",
+                      "ref": {
+                        "id": "goules"
+                      }
+                    },
+                    {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "bon-marcheur",
+                        "spec": "rocailleux"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "passive": [
+            {
+              "op": "testMod",
+              "amount": -10,
+              "movementOnly": true
+            }
+          ],
+          "maladresse": [
+            {
+              "op": "wounds",
+              "amount": 8,
+              "ignoreTB": false,
+              "ignoreAP": false,
+              "min": 1,
+              "localisation": "tete"
+            },
+            {
+              "op": "condition",
+              "id": {
+                "id": "sonne"
+              },
+              "value": 1
+            }
+          ]
+        },
+        {
+          "si": {
+            "kind": "any",
+            "of": [
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "group",
+                "ref": {
+                  "id": "trolls"
+                }
+              },
+              {
+                "kind": "has",
+                "who": "target",
+                "what": "group",
+                "ref": {
+                  "id": "rats-ogres"
+                }
+              },
+              {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "compare",
+                    "subject": {
+                      "who": "target",
+                      "field": "size"
+                    },
+                    "op": "==",
+                    "value": 4
+                  },
+                  {
+                    "kind": "any",
+                    "of": [
+                      {
+                        "kind": "has",
+                        "who": "target",
+                        "what": "talent",
+                        "ref": {
+                          "id": "contorsionniste"
+                        }
+                      },
+                      {
+                        "kind": "has",
+                        "who": "target",
+                        "what": "talent",
+                        "ref": {
+                          "id": "bon-marcheur",
+                          "spec": "rocailleux"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "passive": [
+            {
+              "op": "marcheSousEtat",
+              "etat": {
+                "id": "a-terre"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "souterrain",
+    "type": "regles",
+    "label": "Souterrain",
+    "descRef": {
+      "book": "lords-of-stone-and-steel",
+      "ch": "38",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "visibility",
+          "secOcc": 1,
+          "b0": 0,
+          "finSec": "actions-that-risk-instability",
+          "finSecOcc": 1,
+          "b1": 0,
+          "sum": "01ce9d42d7302f1f"
+        }
+      ]
+    },
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 58,
+      "note": "LSS 38 l.39-118"
+    },
+    "integrite": {
+      "paliers": [
+        {
+          "id": "solide",
+          "label": "Solide",
+          "seuil": 0
+        },
+        {
+          "id": "erode",
+          "label": "Érodé",
+          "seuil": 10
+        },
+        {
+          "id": "fragile",
+          "label": "Fragile",
+          "seuil": 20
+        }
+      ],
+      "colonnes": [
+        50,
+        75,
+        99,
+        115
+      ],
+      "risques": [
+        {
+          "id": "seisme",
+          "label": "Tremblement de terre",
+          "actes": [
+            "seisme"
+          ],
+          "issues": [
+            "degradation",
+            "eboulement",
+            "effondrement",
+            "effondrement",
+            "effondrement"
+          ]
+        },
+        {
+          "id": "secousse",
+          "label": "Secousse mineure",
+          "actes": [
+            "secousse"
+          ],
+          "issues": [
+            "degradation",
+            "degradation",
+            "eboulement",
+            "effondrement",
+            "effondrement"
+          ]
+        },
+        {
+          "id": "arme-d-equipe",
+          "label": "Arme d’équipe",
+          "actes": [
+            "attaque"
+          ],
+          "qualites": [
+            "arme-d-equipe"
+          ],
+          "issues": [
+            "degradation",
+            "degradation",
+            "eboulement",
+            "eboulement",
+            "effondrement"
+          ]
+        },
+        {
+          "id": "geant",
+          "label": "Geste d’une créature énorme",
+          "actes": [
+            "maladresse",
+            "course",
+            "renversement",
+            "traversee"
+          ],
+          "tailles": [
+            "enorme",
+            "monstrueuse"
+          ],
+          "issues": [
+            "aucune",
+            "degradation",
+            "degradation",
+            "eboulement",
+            "effondrement"
+          ]
+        },
+        {
+          "id": "explosion",
+          "label": "Arme à explosion ou de zone",
+          "actes": [
+            "attaque"
+          ],
+          "qualites": [
+            "a-explosion",
+            "tir-de-zone"
+          ],
+          "issues": [
+            "aucune",
+            "degradation",
+            "degradation",
+            "eboulement",
+            "eboulement"
+          ]
+        },
+        {
+          "id": "magie-de-zone",
+          "label": "Magie de zone",
+          "actes": [
+            "sortDeZone"
+          ],
+          "issues": [
+            "aucune",
+            "degradation",
+            "degradation",
+            "eboulement",
+            "eboulement"
+          ]
+        },
+        {
+          "id": "poudre",
+          "label": "Arme à poudre noire",
+          "actes": [
+            "attaque"
+          ],
+          "qualites": [
+            "a-poudre-noire"
+          ],
+          "issues": [
+            "aucune",
+            "aucune",
+            "degradation",
+            "degradation",
+            "eboulement"
+          ]
+        },
+        {
+          "id": "geste",
+          "label": "Geste brusque",
+          "actes": [
+            "maladresse",
+            "course",
+            "renversement",
+            "traversee"
+          ],
+          "tailles": [
+            "moyenne",
+            "grande"
+          ],
+          "issues": [
+            "aucune",
+            "aucune",
+            "aucune",
+            "degradation",
+            "eboulement"
+          ]
+        }
+      ],
+      "eboulement": {
+        "rayonM": 3,
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "esquive"
+            },
+            "difficulty": "complexe"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "wounds",
+                  "amount": {
+                    "dice": {
+                      "n": 1,
+                      "sides": 10,
+                      "plus": -1
+                    }
+                  },
+                  "perSL": {
+                    "every": 1,
+                    "amount": -1
+                  },
+                  "ignoreTB": false,
+                  "ignoreAP": false,
+                  "min": 1,
+                  "localisation": "tete"
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "wounds",
+                  "amount": {
+                    "dice": {
+                      "n": 1,
+                      "sides": 10
+                    }
+                  },
+                  "ignoreTB": false,
+                  "ignoreAP": false,
+                  "min": 1,
+                  "localisation": "tete"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "effondrement": {
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "wounds",
+                "amount": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10,
+                    "plus": 10
+                  }
+                },
+                "ignoreTB": false,
+                "ignoreAP": false,
+                "min": 1,
+                "localisation": "tete"
+              },
+              {
+                "op": "condition",
+                "id": {
+                  "id": "a-terre"
+                },
+                "value": 1
+              }
+            ]
+          }
+        },
+        "degagement": {
+          "voies": [
+            {
+              "skill": {
+                "id": "resistance"
+              },
+              "difficulty": "accessible"
+            },
+            {
+              "skill": {
+                "id": "savoir",
+                "spec": "geologie"
+              },
+              "difficulty": "accessible"
+            }
+          ],
+          "drCible": 10
+        }
+      }
+    },
+    "tenebres": {
+      "course": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "athletisme"
+          },
+          "difficulty": "intermediaire",
+          "requireSL": 3,
+          "noSupport": true
+        },
+        "reussite": {
+          "kind": "sequence",
+          "etapes": []
+        },
+        "echec": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "a-terre"
+                },
+                "value": 1
+              }
+            ]
+          }
+        }
+      },
+      "seulPorteur": [
+        {
+          "op": "testMod",
+          "amount": -10,
+          "sense": "vue"
+        },
+        {
+          "op": "incomingAttackMod",
+          "mode": "distance",
+          "amount": 20
+        }
+      ]
+    }
   },
   {
     "id": "devoir-de-yenlui-5e",

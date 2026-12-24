@@ -495,7 +495,8 @@ export interface ConditionInstance {
     rang: number; jusquA?: number; roundsLeft?: number; main?: Main; critiqueId?: string; deverrouillerSeulement?: true;
     /** Uid de l'arme qui tient ce pion : elle ne frappe pas tant qu'il dure (`refusDeLArmeSansCible`). LDB 62 l.258 ; CRB 086 l.238 ; CRB 042 l.79 */
     armeQuiEntrave?: string;
-    /** L'objet qui a posé ce pion, que son antidote retire (`leverLEffetDurable`) ; sans suite propre. CRB 040 l.5-7 */
+    /** L'objet qui a posé ce pion, que son antidote retire (`leverLEffetDurable`), ou la règle qui l'a posé ; sans suite
+     *  propre. CRB 040 l.5-7 ; LSS 38 l.15 */
     source?: EffectSource;
     /** Ce pion inflige ses Dégâts au porteur que l'État ne blesse pas (`etatSansDegats`) : sa source est magique, hors du
      *  Domaine admis. VDM 13 l.510 */
@@ -564,7 +565,7 @@ export interface ConditionInstance {
    *  émettrice en ids stables — elle NOMME la ligne de journal). Écrit et lu par `syncDerivedConditions`
    *  (engine/conditions), SEUL propriétaire : ces pions-là partent quand le fait source cesse, et une
    *  instance SANS ce champ (KO natif à 0 PB, Sonné d'un coup) n'est jamais touchée par la réconciliation. */
-  derivedFrom?: { stacks: number; src?: CodexTarget };
+  derivedFrom?: { stacks: number; src?: CodexTarget; sansSuite?: true };
 }
 
 /** Les DEUX verrous de retrait d'un `ConditionInstance`, groupés — champ `pose` de `poserLEtat`
@@ -867,6 +868,10 @@ export interface ActiveEffect {
    *  (`dropExpiredGrantedMutations`, engine/corruption). Une mutation de CORRUPTION (permanente) n'a pas
    *  d'effet porteur — elle vit seule dans `c.mutations`, jamais détachée. */
   grantedMutation?: import('./corruption').Mutation;
+  /** Les séquelles (`Trauma.uid`) que l'effet porte, retirées avec lui (`leverLesSequellesPassageres`). RM 48 l.405 */
+  sequelles?: string[];
+  /** Le combattant sur qui s'est reportée une créature détournée du lanceur (op `detourneDuLanceur`). RM 48 l.259 */
+  detourneVers?: string;
   /** Forme de REMPLACEMENT le temps de l'effet (op `polymorph`/`transform`) : id de créature, lu par
    *  `liveMorphRef` ; auto-restitué à l'expiration (effet retiré → plus de morphRef). */
   morphRef?: string;
@@ -914,15 +919,18 @@ export interface ActiveEffect {
   ignoreStatesCount?: number;
   /** +DR temporisés (ops `skillDRBonus`/`charDRBonus` exécutées — chansons de marin, MDG 09) : par
    *  Compétence (`skill`, Spécialisation comprise) OU par Caractéristique (`characteristic`), `bonus` déjà résolu numérique.
-   *  Lus par `skillDRBonus`/`charDRBonusOf` (engine/ops) sur un Test RÉUSSI, sauf `testBrut`
-   *  (`drDesTestsBruts`, quelle que soit l'issue). CRB 038 l.159 */
-  drBonus?: ({ skill?: RefDesignee; domaine?: string; milieux?: readonly string[]; bonus: number } | { characteristic: CharKey; bonus: number; testBrut?: true })[];
+   *  Lus par `skillDRBonusLines`/`charDRBonusOf` (engine/ops), `surReussite` sur un Test réussi ; `testBrut` par
+   *  `drDesTestsBruts`. MDG 09 l.232, l.236 ; CRB 038 l.159 */
+  drBonus?: ({ skill?: RefDesignee; domaine?: string; milieux?: readonly string[]; bonus: number; surReussite?: true } | { characteristic: CharKey; bonus: number; testBrut?: true; surReussite?: true })[];
   /** Aucun point de Chance (`toute`), ou aucun aux Tests de cette Caractéristique, sa Compétence comprise (op
    *  `chanceInterdite`). Lu par `chanceInterdite` (engine/skills). Lustria 83 l.126 ; CRB 047 l.77 */
   chanceInterdite?: CharKey | 'toute';
   /** La première Maladresse du porteur est ignorée, et l'effet consommé (op `maladresseIgnoree`). Consommé à la
    *  Maladresse d'arme et à l'Incantation imparfaite mineure (`maladresseIgnoree`, noyau/combatFlow). CRB 047 l.21 */
   maladresseIgnoree?: true;
+  /** Le premier coup qui touche le porteur compte deux fois son Bonus d'Endurance, et l'effet est consommé (op
+   *  `premierCoupAmorti`). LSS 42 l.65 */
+  premierCoupAmorti?: true;
   /** Compétence (id) dont le porteur use comme d'une Compétence de base (op `competenceDeBase`), lue par `possesses`
    *  (engine/skills). Lustria 86 l.82 */
   competenceDeBase?: string;
@@ -944,6 +952,9 @@ export interface ActiveEffect {
   /** Le groupe du porteur se nourrit et s'abreuve sans entamer ses vivres (op `vivresAssures`), lu par l'entretien
    *  quotidien (`noyau/upkeep.ts`). Lustria 88 l.68 */
   vivresAssures?: true;
+  /** Le groupe du porteur s'abreuve (op `vivresAssures`, `eauSeule`), lu par l'entretien quotidien (`noyau/upkeep.ts`).
+   *  LSS 36 l.15 */
+  eauAssuree?: true;
   /** Une ligne de Statut négative d'un Test du porteur tombe à 0 (op `penalitesDeStatutIgnorees`), lue par `modificateursDeStatut`
    *  (engine/skills). ADE3 17 l.33 */
   penalitesDeStatutIgnorees?: true;
@@ -976,8 +987,10 @@ export interface ActiveEffect {
    *  existants tant que l'effet dure. */
   ignoreAnimosity?: boolean;
   /** L'effet d'ivresse (`effectId` `ivresse`, op `intoxicate`) : les Tests d'alcool ratés (`echecs`, LDB 09 l.475) et la
-   *  rangée du Tableau d'Ivresse tirée (`rangee`), dont les ops vivent sous la même échéance. CRB 028 l.212-214 */
-  ivre?: { echecs: number; rangee?: string };
+   *  rangée du Tableau d'Ivresse tirée (`rangee`), dont les ops vivent sous la même échéance ; les échecs qu'une boisson à
+   *  particularité compte en plus ou en moins à une Caractéristique (`ecarts`), et les Qualités de ces boissons bues
+   *  (`boissons`). CRB 028 l.212-214 ; LSS 42 l.52-73 */
+  ivre?: { echecs: number; rangee?: string; ecarts?: Partial<Record<CharKey, number>>; boissons?: Id<'quality'>[] };
   /** Le tour du porteur n'admet qu'un Mouvement ou une Action (op `mouvementOuAction`), lu par `resolveActGates`.
    *  LDB 09 l.481 ; CRB 028 l.222 */
   mouvementOuAction?: true;
@@ -1014,6 +1027,8 @@ export interface ActiveEffect {
   testModDomains?: readonly string[];
   /** EXCLUT de `testModDR` les Tests de ce contexte (op `testMod.saufContexte`). HEPG 16 l.42 */
   testModSaufContexte?: ContexteDeTest;
+  /** RESTREINT `testMod`/`testModDR` aux Tests qui résistent à cette menace (op `testMod.menace`). RM 48 l.183 */
+  testModMenace?: string;
   /** Modif. d'ATTRIBUT SECONDAIRE posé par l'op `attrMod` exécutée (Bonnet de fou « +4 Blessures »,
    *  LDB 71 l.20) — résolu numérique à l'application. `wounds` lu par `effectiveMaxWounds` ;
    *  `fortune`/`resolve` par `fortuneMax`/`resolveMax` (talentEffects). */
@@ -1116,6 +1131,9 @@ export interface Trauma {
   /** Jours de convalescence restants (LDB 18 : déchirure 30−BE, fracture 30+1d10…). Décompté au repos ;
    *  à 0 le trauma (et ses pénalités) disparaît. Absent = trauma permanent (pas de décompte). */
   recoveryDays?: number;
+  /** Le dé de jours que la porte doit à la séquelle, et l'échéance qu'il écrit (`echeanceTombee`) : sa convalescence, ou la
+   *  perte de son membre. LDB 18 l.180, l.202 */
+  joursDus?: { echeance: 'convalescence' | 'perteDuMembre'; de: import('./dice').DiceSpec };
   /** Durée totale de convalescence (à la création) — seuils : mi-durée d'une déchirure majeure (downgrade
    *  −20→−10, l.231), fenêtre de pose d'une semaine d'une fracture (l.204). */
   recoveryTotal?: number;
@@ -1125,6 +1143,10 @@ export interface Trauma {
   /** La Compétence Guérison a déjà été EMPLOYÉE sur ce trauma — succès (l.222 : −1 j −1/DR, une
    *  seule fois) comme échec : le jet est consommé, on ne relance pas jusqu'au succès. */
   healAccelerated?: boolean;
+  /** Séquelle que porte un effet actif (`ActiveEffect.sequelles`) : elle part avec lui. RM 48 l.405 */
+  passagere?: true;
+  /** Fracture dont un Sort a déjà abrégé la convalescence. RM 48 l.35 */
+  abregee?: boolean;
   /** Fracture « réduite » : bandée par un Test de Guérison dans la semaine (l.204) → pas de Test de Résistance de fin. */
   fractureSet?: boolean;
   /** Trauma exigeant de la CHIRURGIE pour guérir (amputation, fracture majeure « fort peu probable qu'il se soigne correctement sans
@@ -1280,7 +1302,7 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   equipped: boolean;
   desc?: string;
   /** Durée d'HORLOGE des effets durables du consommable (LDB 71/72 « Durée : … ») — copiée du trapping,
-   *  résolue AU BOIRE (`consumableUntilTime`) → `ctx.defaultUntilTime` des ops appliquées. */
+   *  liée à la prise (`dureeDeLUsage`) → `ctx.defaultUntilTime` des ops appliquées. */
   consumableDuration?: ConsumableDuration;
   /** `id` du Groupe/famille (`WeaponGroupData.id`) — munition : famille compatible (arc/arbalete/
    *  poudre-noire) ; armure : type (plate/mailles/cuir-souple…). Correspond à `Weapon.subType`. */
@@ -1634,9 +1656,12 @@ export interface Combatant {
   patron?: string;
   /** Le contrat d'un membre engagé à gages : la dernière semaine payée (`semainesCompletes`), la marque de la semaine
    *  en cours devenue dangereuse, dont la paie double, et, pour un héros qui l'a pris en quittant la réserve de la
-   *  compagnie du groupe sans être à gages, cette compagnie, d'où il est détaché (`transfert`, `src/noyau/partyFlow.ts`). LDB 75 l.5, l.7 ; CRB 101 l.13 ;
-   *  MyEdO/game#7018 */
+   *  compagnie du groupe sans être à gages, cette compagnie, d'où il est détaché (`transfert`, `src/noyau/partyFlow.ts`).
+   *  LDB 75 l.5, l.7 ; CRB 101 l.13 ; MyEdO/game#7018 */
   gages?: { payeeJusqua: number; dangereuse?: true; detacheDe?: string };
+  /** La rangée de la Conscience professionnelle d'un employé (`conscienceDe`), tirée une fois à son premier emploi, qu'il garde
+   *  chez tout employeur. AA 09 l.450-471 */
+  conscience?: string;
   species?: string;
   career?: string;
   /** La faction dont un PNJ est membre (`factions.json`), posée au spawn depuis son entité de scène
@@ -1658,7 +1683,7 @@ export interface Combatant {
   offrandeAuNiveau?: true;
   /** Drapeau POSITIONNEL dérivé « hors de son terrain d'élection » (op passive `offTerrainMod` — Créature
    *  marine/Aquatique : la case occupée n'est pas `eau`) : posé par `placeCombatant` à CHAQUE placement,
-   *  lu par les consommateurs purs `offTerrainMoveCap`/`offTerrainTestDR` (trauma.ts). Re-dérivé au
+   *  lu par les consommateurs purs `offTerrainMoveCap`/`offTerrainTestDRLines` (`ops.ts`). Re-dérivé au
    *  placement suivant (jamais une vérité à maintenir à la main). */
   offTerrain?: boolean;
   /** Drapeau POSITIONNEL dérivé « navire dont la scène pose les ponts » (#3686) : ses ponts portent son corps, il ne
@@ -1816,9 +1841,6 @@ export interface Combatant {
   /** Tentatives ratées d'« Apprentissage particulier », par clé de Talent (`cleDuTalentAApprendre`) : chacune vaut +10 à la
    *  suivante ; le Talent appris les efface (maison). LDB 23 l.72 */
   echecsDApprentissage?: Record<string, number>;
-  /** Les Ambitions qu'il peut encore ajouter à celle que tient une place : posées par l'op `ambitionDePlus`, dépensées par
-   *  `fixerLAmbition`. LDB 22 l.60 */
-  ambitionsDePlus?: number;
   /** Le héros connaît un expert : posé par l'op `expertTrouve`, lu par la Condition `expertConnu` et par ce qui l'exige
    *  (`ActivityDef.expert`). CRB 048 l.80, l.88 */
   expertConnu?: true;
@@ -2008,6 +2030,8 @@ export interface Combatant {
   premiersDeRencontre?: string[];
   /** Ce dont le premier du jour a déjà été évité (`eviterLePremier`), vidé au changement de jour. ADE II 04 l.485, l.503 */
   premiersDuJour?: string[];
+  /** Ce que le porteur a évité depuis l'aube (op `premierEvite`). RM 48 l.153 */
+  premiersDeLAube?: string[];
   /** Par objet (clé de Dose, `cleDeDose`) à Dose datée, la marque de la période où sa dernière dose fut prise : jour de jeu,
    *  ou compte des Blessures Critiques subies (`prendreLaDose`). LDB 72 l.22, l.28 */
   marquesDeDose?: Record<string, number>;
@@ -2045,8 +2069,9 @@ export interface Combatant {
   /** Combattant INVOQUÉ par un Sort (champ `SpellSpec.summon` — Nécromancie, Hurlement du loup,
    *  Manifestation de démon…) : `byId` = le lanceur ; `expiresAtRound` = la créature se dissipe au
    *  franchissement de Round une fois ce numéro dépassé ; `despawnIfSummonerDown` = elle s'effondre
-   *  si le lanceur est hors de combat (minions de Nécromancie liés au sorcier). Géré par noyau/summonFlow. */
-  summon?: { byId: string; expiresAtRound?: number; despawnIfSummonerDown?: boolean; label?: string; spellId?: string };
+   *  si le lanceur est hors de combat (minions de Nécromancie liés au sorcier) ; `cercle` = la place qu'elle ne quitte que
+   *  pour repartir, `sursis` Rounds après (RM 48 l.435). Géré par noyau/summonFlow. */
+  summon?: { byId: string; expiresAtRound?: number; cercle?: { centre: { x: number; y: number }; rayonM: number; sursis: number }; despawnIfSummonerDown?: boolean; label?: string; spellId?: string };
   // L'ÉTAT DE CHARGE (munition choisie/capturée, `loaded`, progression, chargeur) vit sur l'INSTANCE
   // D'ARME (`Weapon`) : chaque arme à distance possédée gère son propre rechargement et sa propre
   // munition (arbitrage utilisateur 2026-08-16 : « si j ai 2 armes à distance elles gèrent chacune leur
@@ -2232,8 +2257,8 @@ export type Amateur = 'amateurDArt' | 'amateurDeTheatre';
  *  `perilDesEaux` LDB 10 l.966 ; `bandages` LDB 10 l.899 ; `course`, `saut` CRB 021 l.612 ; `premierJourEnMer`,
  *  `tempeteEnMer` CRB 021 l.562 ; `incantation` LDB 46 l.22-24, HEPG 16 l.42 ; amateurs ACE 12 l.60-62 ;
  *  `dissipation` ADE II 04 l.479 ; `poison` ADE II 04 l.483 ; `contraction` ADE II 04 l.494 ; `document` ADE II 04 l.498 ;
- *  `contact` LDB 10 l.741, CRB 021 l.250. */
-export type ContexteDeTest = 'psych' | 'perilDesEaux' | 'bandages' | 'course' | 'saut' | 'chute' | 'premierJourEnMer' | 'tempeteEnMer' | 'incantation' | 'dissipation' | 'poison' | 'contraction' | 'document' | 'contact' | Amateur;
+ *  `contact` LDB 10 l.741, CRB 021 l.250 ; `froid` RM 48 l.121. */
+export type ContexteDeTest = 'psych' | 'perilDesEaux' | 'bandages' | 'course' | 'saut' | 'chute' | 'premierJourEnMer' | 'tempeteEnMer' | 'incantation' | 'dissipation' | 'poison' | 'contraction' | 'document' | 'contact' | 'froid' | Amateur;
 
 /** Le Test que lisent l'inversion et l'Avantage d'un jet : Compétence (`skill` absent = Test de Caractéristique
  *  `characteristic`, ou jeton « tout Test »), Caractéristique et contexte. `horsAventure` : Test joué entre deux

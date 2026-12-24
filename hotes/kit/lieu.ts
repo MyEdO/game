@@ -11,7 +11,7 @@ import { bouton, dessinerLesElements, gesteDuBouton, type DessinsDeLHote } from 
 import { rang } from './figures';
 import type { Gabarit } from './gabarits';
 import { rangDePas, sceau } from './marques';
-import { cadre, coins, esc, medaillon, retour, rond } from './kit';
+import { cadre, coins, esc, gesteEnRond, medaillon, retour, rond, type GesteEnRond } from './kit';
 import { auxSeparateurs, separateur } from './listes';
 import { nom, sousTitre, titre } from './textes';
 import type { DomaineEnVue } from '../../src/hote/domaines';
@@ -77,8 +77,9 @@ const enMedaillons = (as: readonly Bouton[], d: DessinsDeLHote) => {
 const enRangs = (as: readonly Bouton[], d: DessinsDeLHote) =>
   as.map((b) => `<button type="button" class="activite" ${aMener(b)}>${activite(d, b.dessin ?? SANS_LIEU.icone, b.libelle, b.apercu?.faits, undefined)}</button>`).join('');
 
-/** La sélection est locale à la page. Les choix d'une Activité viennent de la partie, même après rechargement. */
-export function lieu(z: Zones, d: DessinsDeLHote, selection: ChoixDuLieu = {}, avis = ''): string {
+/** La sélection est locale à la page. Les choix d'une Activité viennent de la partie, même après rechargement. `sortie`, ce
+ *  qui quitte la partie, au coin de l'écran ; `jet`, la fenêtre qui tient la main, prend le bas de la scène. */
+export function lieu(z: Zones, d: DessinsDeLHote, selection: ChoixDuLieu = {}, { avis = '', sortie, jet = '' }: { avis?: string; sortie?: GesteEnRond; jet?: string } = {}): string {
   const [gauche, plan, droite, note] = LIEU.cadres;
   const elements = (es: readonly Element[]) => dessinerLesElements([...es], d);
   const corps = z[droite.zones[0]] ?? [];
@@ -119,6 +120,7 @@ export function lieu(z: Zones, d: DessinsDeLHote, selection: ChoixDuLieu = {}, a
 
   // Les Activités restantes : un rang par héros, l'Événement de sa période, ses losanges.
   const restantes = (m: Entite): Jauge | undefined => parmi(m.elements, 'jauge', 'restantes');
+  const aEnvoyer = (m: Entite) => m.elements.some((x) => x.id === 'activite') && restantes(m)?.courant !== 0;
   const rangs = membres.map((m) => {
     const r = restantes(m);
     const e: Puce | undefined = parmi(m.elements, 'puce', 'evenement');
@@ -145,7 +147,7 @@ export function lieu(z: Zones, d: DessinsDeLHote, selection: ChoixDuLieu = {}, a
     return tout.length === 1 && 'libelle' in seule ? seule.libelle : `${tout.length} ${MOTS.activites}`;
   };
   const envoyes = (e: Enseigne) => membres.filter((m) => composee(m) && lieuDe(composee(m)?.lieu).id === e.lieu.id && !(m === actif && e === ouverte)).map((m) => portrait(m, 'menu')).join('')
-    + (actif && e === ouverte && e.activites.length ? `<div class="fantome">${portrait(actif, 'menu')}</div>` : '');
+    + (actif && e === ouverte && e.activites.length && aEnvoyer(actif) ? `<div class="fantome">${portrait(actif, 'menu')}</div>` : '');
   const enseigne = (e: Enseigne): string => {
     const { x, y } = ancreDe(e);
     return `<button type="button" class="enseigne bois${x < PLAN.largeur / 4 ? ' gauche' : x > (3 * PLAN.largeur) / 4 ? ' droite' : ''}" data-service="${esc(e.lieu.id)}" aria-pressed="${e === ouverte}" style="left:${part(x, PLAN.largeur)};top:${part(y, PLAN.hauteur)}">${
@@ -189,7 +191,7 @@ export function lieu(z: Zones, d: DessinsDeLHote, selection: ChoixDuLieu = {}, a
     const m = membres.find((x) => idAuGroupe(x) === h.id), menee = composee(m);
     if (!m) return { choisi: false };
     if (m !== actif) return { choisi: false, attrs: choix(m), ...(menee ? { dit: { icone: d.icone(icone(menee)), texte: esc(menee.nom) } } : {}) };
-    return { choisi: true, ...(m.elements.some((x) => x.id === 'activite') ? { attend: ouverte?.lieu.attend ?? MOTS.attend } : {}) };
+    return { choisi: true, ...(aEnvoyer(m) ? { attend: ouverte?.lieu.attend ?? MOTS.attend } : {}) };
   });
 
   const fenetre = z[LIEU.titre.zone]?.[0]?.texte ?? '';
@@ -200,7 +202,7 @@ export function lieu(z: Zones, d: DessinsDeLHote, selection: ChoixDuLieu = {}, a
     + suite
     + (nouvelles ? `<div id="avis" class="nouvelles" data-piece="${note.role}" ${place(CADRES[note.role])}>${nouvelles}</div>` : '')
     + ville + (ouverte ? panneau(ouverte) : '')
-    + (journal ? coins(rond(d.icone(JOURNAL.icone), JOURNAL.nom, `data-service="${JOURNAL.id}" aria-pressed="${ouverte === journal}"`, 'grand', { arme: ouverte === journal }), place(CADRES.coins)) : '')
-    + (groupe.length ? bandeau : '') + `<div data-zone="${LIEU.geste}">${fin}</div>`;
+    + ((journal || sortie) && !jet ? coins((journal ? rond(d.icone(JOURNAL.icone), JOURNAL.nom, `data-service="${JOURNAL.id}" aria-pressed="${ouverte === journal}"`, 'grand', { arme: ouverte === journal }) : '') + (sortie ? gesteEnRond(sortie) : ''), place(CADRES.coins)) : '')
+    + (jet || (groupe.length ? bandeau : '') + `<div data-zone="${LIEU.geste}">${fin}</div>`);
   return `<div class="interlude">${ecran({ nom: fenetre, classe: LIEU.classe, cadres })}</div>`;
 }

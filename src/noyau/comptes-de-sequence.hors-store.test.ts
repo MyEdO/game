@@ -199,7 +199,8 @@ const SANCTION = (lanceur: { id: string; nom: string }): EntreeDuJournal =>
   C({ flux: 'jeuDeTaverne', quoi: 'sanction', jeu: { category: 'tavernGames', id: TORCHON_DE_FIXTURE.id }, lanceur });
 /** Le premier Test d'alcool raté de `lanceur`, compté par l'op `intoxicate` de la sanction. */
 const IVRESSE = (lanceur: { id: string; nom: string }): EntreeDuJournal =>
-  ({ sorte: 'fait', nom: fixtureText(lanceur.nom), fait: { genre: 'ivresse', camp: 'groupe', cible: lanceur.id, valeur: 1, total: 1 } });
+  ({ sorte: 'fait', nom: fixtureText(lanceur.nom), fait: { genre: 'ivresse', camp: 'groupe', cible: lanceur.id, valeur: 1, total: 1,
+    malus: { 'capacite-de-combat': -10, 'capacite-de-tir': -10, agilite: -10, dexterite: -10, intelligence: -10 } } });
 /** Ce que le journal reçoit avant la première entrée du lanceur suivant `s0`. */
 function avantLeSuivant(): () => EntreeDuJournal[] {
   const suivant = (get().sequence!.chargeUtile as { throwers: { id: string; label: string }[] }).throwers[1];

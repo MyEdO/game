@@ -12,6 +12,7 @@
 /* ceux de la salle : chacun à sa place, ses gestes au pied de celui qu'on vise */
 .salle-des-recrues,.salle-des-recrues .recrue{position:absolute}
 .salle-des-recrues .poste .et{width:148px}
+.salle-des-recrues .poste .et :is(.nom-propre,span){margin-inline:-7px;overflow:hidden;text-overflow:ellipsis}
 .salle-des-recrues .gestes-de-la-recrue{position:absolute;left:-75px;top:105px;width:150px}
 .salle-des-recrues .gestes-de-la-recrue>.plaque{width:100%}
 .salle-des-recrues .autres{display:flex;justify-content:center;margin-top:9px}
@@ -25,7 +26,8 @@
 .affiche-de-campagne>.chapitre{font-size:12.5px;color:var(--encre-5);white-space:nowrap}
 .affiche-de-campagne>.filet{margin:7px 30px 6px}
 .affiche-de-campagne>p{margin:0 0 10px;font-style:italic;font-size:13px;line-height:17px;color:var(--encre);text-align:left}
-.affiche-de-campagne>.plaque{width:150px;margin:0 auto}
+.affiche-de-campagne>.plaque{width:max-content;min-width:150px;max-width:100%;margin:0 auto}
+.affiche-de-campagne>.plaque+.plaque{margin-top:8px}
 .affiche-de-campagne>.cachet{position:absolute;right:10px;bottom:8px}
 .avis-cloues{display:flex;flex-direction:column;gap:6px;margin-top:14px}
 .avis-cloues>.avis{position:relative;display:flex;align-items:center;gap:10px;height:40px;padding:0 14px 0 28px;border:0;text-align:left;cursor:pointer;box-shadow:0 4px 9px rgba(0,0,0,.55),0 0 0 1px rgba(40,25,10,.9),inset 0 0 14px rgba(90,60,20,.4)}
@@ -36,6 +38,7 @@
 .avis-cloues .nom-propre{white-space:nowrap}
 
 /* au bandeau : les gestes d'un héros, le siège d'une place libre */
+.cases-du-bandeau .gestes-de-la-case{margin-top:2px}
 .gestes-de-la-case{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:11px}
 .gestes-de-la-case>button{display:flex;align-items:center;gap:6px;padding:0;border:0;background:none;color:var(--creme-2);cursor:pointer}
 .gestes-de-la-case>button:is(:hover,:focus-visible):enabled,.gestes-de-la-case>button:is(:hover,:focus-visible):enabled .rubrique{color:var(--or)}
@@ -50,5 +53,6 @@
 @media (max-width:899px){
   .salle-des-recrues{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:14px 10px;padding:12px 0}
   .salle-des-recrues .recrue,.salle-des-recrues .poste{position:relative;left:auto!important;top:auto!important;translate:none}
+  .salle-des-recrues .poste .et :is(.nom-propre,span){white-space:normal}
   .salle-des-recrues .gestes-de-la-recrue{position:static;width:auto;margin-top:8px}
 }

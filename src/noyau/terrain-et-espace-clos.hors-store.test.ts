@@ -2,16 +2,16 @@ import { describe, it, expect } from 'vitest';
 import { attackEnv, defenseEnv, maybeOpenDefense, previewAttack, previewDefense, resolveAttack } from './combatFlow';
 import { battleRng, poserBattleRng, seedBattleRng } from './battleRng';
 import { runFlow } from './combatEffects';
-import { drDeReussiteDuTest } from './rollFlowSpecs';
+import { drDeReussiteDuTest } from './soldeDuJet';
 import { initialNet } from './etat';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
 import type { Get } from './flowTypes';
 import type { Scene } from './monde/scene';
 import { ouvrirLeBanc } from './banc.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { desEnSuite } from '../engine/dice.testkit';
+import { deFixe, desEnSuite } from '../engine/dice.testkit';
 import { EMPTY_FLOW } from '../engine/flowCore';
-import { attackModifiers, type RollBreakdown } from '../engine/combat';
+import { attackModifiers, resolveMelee, type RollBreakdown } from '../engine/combat';
 import type { Catalogue, Composition } from '../data/schemas/catalogue/catalogue';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { terrainDeTest } from './monde/sceneCatalogue.testkit';
@@ -53,7 +53,7 @@ const plan = (...lignes: string[]): Scene => {
     layers: [{ z: 0, tiles: lignes.join('').split('').map((c) => sol[c]) }], entities: [], dialogues: [], triggers: [], encounters: [] }) as unknown as Scene;
 };
 const etat = (cat: Catalogue, combattants: Combatant[], sc: Scene) =>
-  (() => ({ scene: sc, battle: { combatants: combattants, movementUsed: 0 }, facing: {}, gameTime: MIDI, catalogue: cat, net: initialNet(), ecrireAuJournal: () => {} })) as unknown as Get & (() => JeuDuNoyau);
+  (() => ({ scene: sc, battle: { combatants: combattants, movementUsed: 0 }, party: [], compagnies: [], detenus: [], facing: {}, gameTime: MIDI, catalogue: cat, net: initialNet(), ecrireAuJournal: () => {} })) as unknown as Get & (() => JeuDuNoyau);
 const montants = (l: LigneDeModificateur[]) => l.map((x) => ('value' in x ? x.value : 'dr' in x ? `DR ${x.dr}` : x.sens));
 /** Les lignes de la règle `regle` de l'attaque d'`attaquant` sur `cible`, de l'environnement au Test (`attackModifiers`). */
 const lignes = (regle: string, cat: Catalogue, sc: Scene, attaquant: Combatant, cible: Combatant, w: Weapon): LigneDeModificateur[] => {
@@ -291,6 +291,16 @@ describe('l’Esquive réussie du Talent Combattant en espace clos (LDB 10 l.19 
       return [clos.success, clos.sl - ouvert.sl];
     };
     expect([gain(CAT_4E, 20), gain(CAT_4E, 80), gain(CAT_5E, 20)]).toEqual([[true, 2], [false, 0], [true, 0]]);
+  });
+
+  it('l’Esquive opposée à un coup : +1 DR par niveau à sa réussite sur une case close, rien à son échec ni ailleurs', () => {
+    const esquive = (cat: Catalogue, scene: Scene, de: number) => {
+      const [a, d] = [mk('a', 3, 1), agile({ kind: 'heros', characteristics: { agilite: 50 } })];
+      ouvrirLeBanc({ catalogue: cat, etat: { scene, party: [d], mode: 'battle', battle: { combatants: [a, d], order: [a.id, d.id], turn: 0, round: 1, movementUsed: 0, log: [] } as never } });
+      return resolveMelee(a, d, EPEE, deFixe(de), { defense: 'esquive' }, cat).defenderDetail!.sl;
+    };
+    const gain = (cat: Catalogue, de: number) => esquive(cat, COULOIR, de) - esquive(cat, PLACE, de);
+    expect([gain(CAT_4E, 20), gain(CAT_4E, 80), gain(CAT_5E, 20)]).toEqual([2, 0, 0]);
   });
 
   it('hors du combat, le porteur est jugé sur la case du groupe', () => {

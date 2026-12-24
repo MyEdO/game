@@ -19,7 +19,6 @@ import { armourCastDRPenalty, knowsCastingSkill, castingValue, incantationArcane
 import { armourPhysiqueAt, sourcesDArmureA } from '../../engine/armourBypass';
 import { effectiveArmourAt } from '../../engine/characteristics';
 import { domainMissileMods } from '../../engine/domainAttributes';
-import { makeRNG } from '../../engine/dice';
 import { deFixe } from '../../engine/dice.testkit';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { applyOps } from '../../engine/ops';
@@ -206,11 +205,10 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
   });
 
   it('VDM 02 l.169 : les 6 PA du Chaos pénalisent l’incantation sauf avec Magie du Chaos', () => {
-    const vdm = catalogueDeTest({ ...documents, regles: { 'magie-vdm-incantation': true } });
-    const c = spawnEnemy({ ref: 'guerrier-du-chaos-chef-de-guerre' }, 'chef', undefined, undefined, vdm);
-    expect(armourCastDRPenalty(c, undefined, vdm)).toBe(6);
+    const c = spawnEnemy({ ref: 'guerrier-du-chaos-chef-de-guerre' }, 'chef', undefined, undefined, cat);
+    expect(armourCastDRPenalty(c, undefined, cat)).toBe(6);
     c.talents.push({ talentId: 'magie-du-chaos', spec: 'nurgle', times: 1 });
-    expect(armourCastDRPenalty(c, undefined, vdm)).toBe(0);
+    expect(armourCastDRPenalty(c, undefined, cat)).toBe(0);
   });
 
   it.each([
@@ -1105,7 +1103,7 @@ describe('spawnEnemy — le PNJ créé façon PJ (`heros`) et les mutations choi
     const choisie = spawnEnemy({ statblock: sb([]) }, 'choisie', at, { mutations: ['griffes'] }, cat);
     expect([choisie.items ?? [], deMutation(choisie)]).toEqual([[], ['griffes']]);
     const gagnee = spawnEnemy({ statblock: sb([]) }, 'gagnee', at, undefined, cat);
-    attacherLaMutation(gagnee, mutationById('griffes', cat)!, makeRNG(1), [], cat);
+    attacherLaMutation(gagnee, mutationById('griffes', cat)!, [], [], cat);
     expect([gagnee.items ?? [], deMutation(gagnee)]).toEqual([[], ['griffes']]);
   });
 

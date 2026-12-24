@@ -68,6 +68,7 @@ import {
   entiteConnue,
   nomEnVue,
   porteurEnVue,
+  pnjDeSceneEnVue,
   porteurParId,
   placeDuHeros,
   voyageEnVue,
@@ -373,8 +374,6 @@ export type AppareilEnVue = NonNullable<DetailRecipe['courses']> & { face: strin
 
 /** Le motif d'un terrain (`TerrainDef.motif`) : sa tuile par face qu'elle habille. */
 type MotifDeTerrain = NonNullable<Catalogue['terrains.json'][number]['motif']>;
-/** Une face qu'une tuile de motif habille : le dessus, le flanc, le sommet du flanc. */
-export type FaceDuMotif = keyof MotifDeTerrain;
 
 /** Une case montrée : sa couche `z`, son terrain, son sol (`solDuTerrain` : ses deux tons et s'il est bâti), sa hauteur
  *  d'affichage en mètres (`displayHeightAt`, le bloc plein d'un mur compris), 1 explorée ou 2 vue (`visionDuMonde`, au
@@ -694,13 +693,14 @@ const pretireDuCatalogue = (cat: Catalogue, id: string): Combatant | undefined =
   return d && pretiresRetenus(d, [cat], () => heroDuPretire(d, fabriqueLocale(ID_D_APERCU), cat));
 };
 
-/** Le combattant `id` qu'une zone de l'écran peut montrer : un porteur de la partie (`porteurParId`), sinon un héros
+/** Le combattant `id` qu'une zone de l'écran peut montrer : un porteur de la partie (`porteurParId`), sinon un PNJ de la
+ *  scène en vue (`pnjDeSceneEnVue`), sinon un héros
  *  placé dans une réserve (`placeDuHeros`), un candidat (`candidatsOfferts`) compris, sinon, à l'id de son aperçu
  *  (`ID_D_APERCU`), le héros que crée le siège, sa carrière choisie (`apercuDuHeros`), sinon un pré-tiré du catalogue
  *  de la partie (`pretireDuCatalogue`). MyEdO/game#5236, MyEdO/game#6916, MyEdO/game#7160 */
 export const combattantDeLEcran = (etat: EtatPourLaProjection, id: string): Combatant | undefined => {
   const brouillon = id === ID_D_APERCU ? creationDuSiege(etat)?.brouillon : undefined;
-  return porteurParId(etat, id) ?? placeDuHeros(etat, id)?.heros ?? (brouillon?.careerId ? apercuDuHeros(brouillon) : undefined)
+  return porteurParId(etat, id) ?? pnjDeSceneEnVue(etat, id) ?? placeDuHeros(etat, id)?.heros ?? (brouillon?.careerId ? apercuDuHeros(brouillon) : undefined)
     ?? pretireDuCatalogue(catalogueDu(etat), id);
 };
 

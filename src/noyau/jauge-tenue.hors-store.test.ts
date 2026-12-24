@@ -12,7 +12,7 @@ import { desDuTest } from '../engine/dice.testkit';
 import { evalCondition } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyOps, charDRBonusOf, entreeSansObjet, opSansObjet, type GameOp } from '../engine/ops';
-import type { Combatant } from '../engine/types';
+import { sommeDesModificateursDR, type Combatant } from '../engine/types';
 import { zonesDeLEcran } from '../hote/ecran';
 import { fenetreADessiner } from '../hote/gestes';
 import { redigerLEntree } from '../hote/journal';
@@ -57,7 +57,7 @@ const noter = (facteur: string): GameOp => ({ op: 'jauge', jauge: { id: HUMEUR }
 const jouer = (c: Combatant, ...ops: GameOp[]) => applyOps(c, ops, { idNeuf: idsDeTest, rng: desDuTest, auteurId: null, catalogue: cat() });
 const poser = (c: Combatant, score: number, notes?: string[]): void => { c.jauges = { [HUMEUR]: { score, depuis: banc.getState().gameTime, ...(notes ? { notes } : {}) } }; };
 const regler = (active: boolean): void => banc.recomposer(catalogueDuBanc({ [REGLE]: active }));
-const forceDe = (c: Combatant) => charDRBonusOf(c, 'force', cat());
+const forceDe = (c: Combatant) => sommeDesModificateursDR(charDRBonusOf(c, 'force', cat()));
 beforeEach(() => {
   banc = ouvrirLeBanc();
   const debut = fromDate({ year: 2512, mois: 2, day: 10, hour: 12, minute: 0 });

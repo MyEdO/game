@@ -2,7 +2,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/ref';
 import type { Disease } from './disease';
-import { usagesDeSeancePris, type PorteurDUsages } from './usagesDeSeance';
+import { usagesDeSeancePris } from './usagesDeSeance';
 import type { PassiveMod } from './ops';
 import type { TraitInstance } from './statEntry';
 import { diseasePassiveOps } from './passifsDeMaladie';
@@ -160,8 +160,8 @@ export function viseLeTest(m: TestVise, q: SujetDeLaLigneTests, voulue: string |
  *  ne résout pas (règle 3 d'AGENTS.md). `c` porte le Talent `t`, dont il compte l'usage de séance (`apresLUsage`).
  *  LDB 10 l.19 ; CRB 021 l.105, l.366, l.514, l.612 */
 export function matchApplies(
-  m: NonNullable<EntreeDuDataset<'talents'>['test']>['matches'][number], c: PorteurDUsages & Pick<Combatant, 'pos'>, t: Pick<TalentInstance, 'talentId' | 'spec'>,
-  q: SujetDeLaLigneTests, whenHolds: (cond: Condition, porteur: Pick<Combatant, 'pos'>) => boolean,
+  m: NonNullable<EntreeDuDataset<'talents'>['test']>['matches'][number], c: Combatant, t: Pick<TalentInstance, 'talentId' | 'spec'>,
+  q: SujetDeLaLigneTests, whenHolds: (cond: Condition, porteur: Combatant) => boolean,
 ): boolean {
   if (m.manual) return false;
   if (m.apresLUsage && usagesDeSeancePris(c, { id: t.talentId, spec: t.spec }) === 0) return false;
@@ -173,7 +173,7 @@ export function matchApplies(
 /** Le Talent de `c` qui le dispense du Test `q` de Difficulté `difficulty` (`donne: 'dispense'`, jusqu'à `jusqua`
  *  comprise), par son id. CRB 021 l.530, l.562 */
 export function talentQuiDispense(
-  c: PorteurDeTalents & PorteurDUsages & Pick<Combatant, 'pos'>, q: SujetDeLaLigneTests, difficulty: Difficulty, whenHolds: (cond: Condition, porteur: Pick<Combatant, 'pos'>) => boolean, cat: Catalogue,
+  c: Combatant, q: SujetDeLaLigneTests, difficulty: Difficulty, whenHolds: (cond: Condition, porteur: Combatant) => boolean, cat: Catalogue,
 ): string | undefined {
   return effectiveTalents(c, cat).find((t) => entreeDe('talents', t.talentId, cat)?.test?.matches.some((m) => m.donne === 'dispense'
     && (!m.jusqua || DIFFICULTY_LADDER.indexOf(difficulty) <= DIFFICULTY_LADDER.indexOf(m.jusqua)) && matchApplies(m, c, t, q, whenHolds)))?.talentId;

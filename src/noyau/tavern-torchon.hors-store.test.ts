@@ -26,6 +26,7 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { garanti } from '../lib/garanti';
+import { draineCascade } from './cascade.testkit';
 import { catalogueDeTaverne, TORCHON_DE_FIXTURE } from './torchonDeFixture.testkit';
 
 const catalogue = catalogueDeTaverne();
@@ -280,6 +281,7 @@ describe('Le torchon trempé (NADJ 16 l.109-111)', () => {
     // Bonus d'Endurance de 1 : le premier échec de Résistance suffit à franchir le seuil d'Ivresse.
     partie(1, { characteristics: { endurance: 19 } });
     poseLancer(0, 5, -2);
+    expect(draineCascade(get), 'le dé du Tableau Ivre, avant le balayage').toContain('operationsDe');
 
     expect(get().sequence, 'tous ont lancé : la partie est finie').toBeNull();
     expect(sobresAuBalayage(), 'le balayage se compte').toEqual({ joueur: 11, adversaire: 12 });

@@ -7,12 +7,11 @@
  * et NÉGATIF (autre étage, même (x,y) → inerte).
  */
 import { elanFixe } from '../../engine/elan.testkit';
-import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { entityBlockedAt } from './sceneRules';
 import { distanceDeCombat } from './lineOfSight';
 import { combatantsWithinRadius, combatantAtTile, occupied } from './combatGeometry';
-import { zoneCovers, crossZones, zonesRoundTick, sceneZonesToBattle, type BattleZone } from './zones';
+import { zoneCovers, sceneZonesToBattle, type BattleZone } from './zones';
 import { applyTriggeredEffects } from '../triggeredEffects';
 import { makeRNG } from '../../engine/dice';
 import type { Combatant } from '../../engine/types';
@@ -20,6 +19,7 @@ import type { Scene, SceneEntity, SceneEffectZone } from './scene';
 import type { Pt } from './path';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { passerUnRoundDansLesZones, traverserLesZones } from './zones.testkit';
 
 const CAT = catalogueDeTest({});
 
@@ -108,30 +108,30 @@ describe('z-blindness #807 — zoneCovers / onCross / perRound / barrière', () 
     expect(zoneCovers(zoneOnZ1, { x: 4, y: 4, z: 0 })).toBe(false);
   });
 
-  it("onCross (crossZones) — NÉGATIF : mover z0 traverse le même (x,y) que la zone z1, inerte", () => {
+  it("onCross (priseDeLaTraversee) — NÉGATIF : mover z0 traverse le même (x,y) que la zone z1, inerte", () => {
     const mover = mk('m', 3, 4, 0);
     const path: Pt[] = [{ x: 3, y: 4, z: 0 }, { x: 4, y: 4, z: 0 }, { x: 5, y: 4, z: 0 }];
-    const lines = crossZones([zoneOnZ1], mover, path, noCaster, rng, idsDeTest, undefined, CAT);
+    const lines = traverserLesZones([zoneOnZ1], mover, path, noCaster, rng, CAT);
     expect(lines).toEqual([]);
     expect(mover.wounds.current).toBe(20);
   });
-  it('onCross (crossZones) — POSITIF : mover z1 traverse la case couverte, subit onCross', () => {
+  it('onCross (priseDeLaTraversee) — POSITIF : mover z1 traverse la case couverte, subit onCross', () => {
     const mover = mk('m', 3, 4, 1);
     const path: Pt[] = [{ x: 3, y: 4, z: 1 }, { x: 4, y: 4, z: 1 }, { x: 5, y: 4, z: 1 }];
-    const lines = crossZones([zoneOnZ1], mover, path, noCaster, rng, idsDeTest, undefined, CAT);
+    const lines = traverserLesZones([zoneOnZ1], mover, path, noCaster, rng, CAT);
     expect(lines.length).toBeGreaterThan(0);
     expect(mover.wounds.current).toBe(15);
   });
 
-  it("perRound (zonesRoundTick) — NÉGATIF : combattant z0 stationné au même (x,y), inerte", () => {
+  it("perRound (prisesDuRound) — NÉGATIF : combattant z0 stationné au même (x,y), inerte", () => {
     const c = mk('c', 4, 4, 0);
-    const out = zonesRoundTick([zoneOnZ1], [c], rng, idsDeTest, undefined, CAT);
+    const out = passerUnRoundDansLesZones([zoneOnZ1], [c], rng, CAT);
     expect(out).toEqual([]);
     expect(c.wounds.current).toBe(20);
   });
-  it('perRound (zonesRoundTick) — POSITIF : combattant z1 stationné dedans, subit perRound', () => {
+  it('perRound (prisesDuRound) — POSITIF : combattant z1 stationné dedans, subit perRound', () => {
     const c = mk('c', 4, 4, 1);
-    const out = zonesRoundTick([zoneOnZ1], [c], rng, idsDeTest, undefined, CAT);
+    const out = passerUnRoundDansLesZones([zoneOnZ1], [c], rng, CAT);
     expect(out.length).toBe(1);
     expect(c.wounds.current).toBe(15);
   });

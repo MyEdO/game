@@ -16,7 +16,7 @@ function porteur(pertes: number, cat: Catalogue) {
     versTraumaId: 'doigt-ampute', aPartirDuRoundSuivant: true,
     testAuCumul: { kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'complexe' },
       reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] } },
-  } }, 'brasG', c, rng, [], undefined, cat);
+  } }, 'brasG', c, [], undefined, cat);
   c.traumas = avecSequelles([], poses);
   applyOps(c, [{ op: 'amputer', sequels: ['doigt-ampute'], unites: pertes, loc: 'brasG' }], { rng, catalogue: cat, auteurId: null, idNeuf: idsDeTest });
   return c;

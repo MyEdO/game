@@ -133,7 +133,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 134,
-      "note": "EDO 10 l.498, l.670, l.672 ; EDO 09 l.723, l.731"
+      "note": "EDO 10 l.498, l.670, l.672 ; EDO 09 l.723, l.731 ; AU2 53 l.94 ; MSRC 14 l.98"
     },
     "relations": [
       {
@@ -151,6 +151,18 @@
       {
         "faction": {
           "id": "mutants-hors-la-loi"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "bandits"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "pirates-des-rivieres"
         },
         "attitude": "hostile"
       }
@@ -597,6 +609,166 @@
       {
         "faction": {
           "id": "hommes-betes"
+        },
+        "attitude": "hostile"
+      }
+    ],
+    "justice": {
+      "id": "pris-par-la-patrouille"
+    }
+  },
+  {
+    "id": "maison-hardenburg",
+    "type": "factions",
+    "label": "La maison von Hardenburg",
+    "couleur": "#3f8f86",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 75,
+      "note": "MSRC 13 l.216, Eilhart"
+    },
+    "relations": [
+      {
+        "faction": {
+          "id": "bandits"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "gobelins-des-forets"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "hommes-betes"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "mutants-hors-la-loi"
+        },
+        "attitude": "hostile"
+      }
+    ],
+    "justice": {
+      "id": "pris-par-la-patrouille"
+    }
+  },
+  {
+    "id": "conseil-de-kemperbad",
+    "type": "factions",
+    "label": "Le conseil municipal de Kemperbad",
+    "couleur": "#a0527a",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 76,
+      "note": "MSRC 13 l.227, Kemperbad"
+    },
+    "relations": [
+      {
+        "faction": {
+          "id": "bandits"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "gobelins-des-forets"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "hommes-betes"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "mutants-hors-la-loi"
+        },
+        "attitude": "hostile"
+      }
+    ],
+    "justice": {
+      "id": "pris-par-la-patrouille"
+    }
+  },
+  {
+    "id": "maison-saponatheim",
+    "type": "factions",
+    "label": "La maison von Saponatheim",
+    "couleur": "#4a5fb0",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 77,
+      "note": "MSRC 13 l.253, l.258, Bögenhafen et Château Grauenburg"
+    },
+    "relations": [
+      {
+        "faction": {
+          "id": "bandits"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "gobelins-des-forets"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "hommes-betes"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "mutants-hors-la-loi"
+        },
+        "attitude": "hostile"
+      }
+    ],
+    "justice": {
+      "id": "pris-par-la-patrouille"
+    }
+  },
+  {
+    "id": "maison-wallenstein",
+    "type": "factions",
+    "label": "La maison von Wallenstein",
+    "couleur": "#94702c",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 77,
+      "note": "MSRC 13 l.264, Auerswald"
+    },
+    "relations": [
+      {
+        "faction": {
+          "id": "bandits"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "gobelins-des-forets"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "hommes-betes"
+        },
+        "attitude": "hostile"
+      },
+      {
+        "faction": {
+          "id": "mutants-hors-la-loi"
         },
         "attitude": "hostile"
       }

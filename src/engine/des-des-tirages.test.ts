@@ -1,0 +1,80 @@
+/** #7587 : une op qui tire un objet, une Cible, une Mutation, une Compétence ou une jauge déclare chacun de ses dés,
+ *  et se joue sur ceux qui sont tombés. */
+import { describe, expect, it } from 'vitest';
+import { appliquerLesOps, type GameOp } from './ops';
+import { demandesDeDes, tablesDepliees } from './faitsDOp';
+import { itemFromTrappingById, objetsAPrix } from './items';
+import { deitySkills } from './magic';
+import { idsDeTest } from './idsDeTest.testkit';
+import { combattantDeTest } from './combattantDeTest.testkit';
+import type { DiceSpec } from './dice';
+import { cibleTiree, deDeCible } from '../data/schemas/catalogue/obsessions';
+import { mutationTableRows } from '../data/schemas/catalogue/mutations';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
+import { garanti } from '../lib/garanti';
+import { opsAuxFaces } from './opsAuxDes.testkit';
+import type { Combatant } from './types';
+
+const cat = catalogueDuProcessus();
+const CONTEXTE = { auteurId: null, idNeuf: idsDeTest, catalogue: cat };
+const D100 = { n: 1, sides: 100 };
+
+/** Joue `op` sur `c`, chaque dé qu'elle demande tour à tour posé aux `faces` ; rend les dés demandés. */
+function jouer(c: Combatant, op: GameOp, ...faces: number[]): DiceSpec[] {
+  const demandes: DiceSpec[] = [];
+  opsAuxFaces(c, [op], CONTEXTE, (spec) => garanti(faces[demandes.push(spec) - 1], op.op, 'dé de trop'));
+  expect(demandes).toHaveLength(faces.length);
+  return demandes;
+}
+const avecObjets = (...ids: string[]) => combattantDeTest({ id: 'h', kind: 'heros', items: ids.map((id) => itemFromTrappingById(id, idsDeTest)!) });
+
+describe('les dés d’un tirage d’op', () => {
+  it('`objetPerdu` au hasard : un dé sur les objets à prix ; seul, l’objet part sans dé (CRB 047 l.69)', () => {
+    const c = avecObjets('dague', 'lance', 'hallebarde');
+    const [, deuxieme] = objetsAPrix(c, cat);
+    expect(jouer(c, { op: 'objetPerdu', tirage: 'auHasard' }, 2)).toEqual([{ n: 1, sides: 3 }]);
+    expect([c.items!.length, c.items!.includes(deuxieme)]).toEqual([2, false]);
+    const seul = avecObjets('dague');
+    jouer(seul, { op: 'objetPerdu', tirage: 'auHasard' });
+    expect(seul.items).toEqual([]);
+  });
+
+  it('`grantTrait` à Cible tirée : le dé de la table des Cibles (EDOC 12 l.217)', () => {
+    const c = combattantDeTest({ id: 'h', kind: 'heros' });
+    const op = { op: 'grantTrait', trait: { id: 'haine' }, cible: { pick: 1, table: { id: 'obsessions' } } } as GameOp;
+    expect(jouer(c, op, 3)).toEqual([deDeCible('obsessions', cat)]);
+    expect(c.traits?.map((x) => [x.id, x.arg])).toEqual([['haine', cibleTiree('obsessions', 3, cat)]]);
+  });
+
+  it('`rollMutation` : le d100 de sa table, puis la Cible de la mutation tirée (EDOC 12 l.217)', () => {
+    const c = combattantDeTest({ id: 'h', kind: 'heros' });
+    const rang = mutationTableRows('edoc-mental-toute', cat).find((r) => r.id === 'haine-sporadique')!;
+    const demandes = jouer(c, { op: 'rollMutation', table: { id: 'edoc-mental-toute' } }, rang.min, 2);
+    expect(demandes).toEqual([D100, deDeCible('obsessions', cat)]);
+    expect(c.mutations?.map((m) => m.id)).toEqual(['haine-sporadique']);
+    expect(c.traits?.map((x) => x.arg)).toEqual([cibleTiree('obsessions', 2, cat)]);
+  });
+
+  it('`deitySkillMod` au hasard : un dé sur les Compétences du dieu', () => {
+    const c = combattantDeTest({ id: 'h', kind: 'heros' });
+    const associees = deitySkills('sigmar', cat);
+    const ctx = { ...CONTEXTE, divinite: 'sigmar' };
+    const op = { op: 'deitySkillMod', pick: 'random', mod: -10, durationDays: 1 } as GameOp;
+    expect(demandesDeDes([op], c, ctx as never).map((d) => d.spec)).toEqual([{ n: 1, sides: associees.length }]);
+    appliquerLesOps(c, [op], { ...ctx, des: new Map([['#0.competence', 2]]) } as never);
+    expect(c.activeEffects![0].passive).toEqual([{ op: 'skillMod', skill: { id: associees[1] }, mod: -10 }]);
+  });
+
+  it('`tablesDepliees` : la rangée à relancer demande son second dé, puis laisse place à celle qu’il désigne (ADE II 04 l.112)', () => {
+    const table = 'particularites-et-maledictions';
+    const op: GameOp = { op: 'rollTable', table: { id: table }, relance: { rangees: ['particularite-aucune'], mod: 40 } };
+    const { entries } = findEffectTableById(table, cat);
+    const aucune = entries.find((e) => e.id === 'particularite-aucune')!;
+    const seconde = entries.find((e) => e.min <= 50 + 40 && e.max >= 50 + 40)!;
+    const depliees = (des: [string, number][]) => tablesDepliees([op], { catalogue: cat }, new Map(des));
+    expect(depliees([]).manque?.cle).toBe('#0.tirage0');
+    expect(depliees([['#0.tirage0', aucune.min]]).manque?.cle).toBe('#0.relance0');
+    expect(depliees([['#0.tirage0', aucune.min], ['#0.relance0', 50]])).toEqual({ ops: seconde.ops });
+  });
+});

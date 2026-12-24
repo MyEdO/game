@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { bourseDeLaCompagnie, idDeLieuSchema, PA_PER_CO, placeDuHeros, toBrass } from '../../../src/noyau';
 import { contratsOuverts } from '../../../src/noyau/lieuFlow';
 import { mandatsOuverts } from '../../../src/noyau/mandats';
+import { drainerCeQuiArrete } from '../../../src/noyau/cascade.testkit';
 import { poserLesDes } from '../../../src/engine/desDesTests.testkit';
 import { partie } from '../skeggi';
 import { avecLaCompagnieSauvee, deLaFaction, rechargerAvec, type Ouverte } from './skeggi.testkit';
@@ -15,11 +16,14 @@ const [TOUR, CAST_AWAY] = ['tour-d-eriksson', 'cast-away'].map((l) => idDeLieuSc
 const auJoueurEn = (x: Ouverte, id: string, lieu: typeof TOUR): Ouverte =>
   rechargerAvec(x, (data) => avecLaCompagnieSauvee(data, id, ({ pilotage: _ia, ...c }) => ({ ...c, position: { lieu } })));
 
+/** Un tour de `x`, la séquence qui l'arrête drainée (`drainerCeQuiArrete`). MyEdO/game#7221 */
+const jouerUnTour = (x: Ouverte): void => drainerCeQuiArrete(x.partie.etat, () => partie.jouerLeTour(x));
+
 describe('la prime du déserteur, au tableau de la tour d’Eriksson (MyEdO/game#7467)', () => {
   it('levé au Cast Away, affiché à la tour ; pris par le joueur, il est remis à la Bande, qui paie cinq couronnes', () => {
     let x = partie.ouvrir(1);
     try {
-      partie.jouerLeTour(x);
+      jouerUnTour(x);
       const [mandat] = mandatsOuverts(x.partie.etat());
       expect(mandat, 'le déserteur de la semaine').toMatchObject({ mandat: { lieu: TOUR, vivant: 5 * PA_PER_CO, poseur: 'bande-du-sterk' } });
       const cible = mandat.cible.id;
@@ -30,13 +34,13 @@ describe('la prime du déserteur, au tableau de la tour d’Eriksson (MyEdO/game
       expect(x.partie.etat().objectives.filter((o) => o.mandat)).toMatchObject([{ mandat: { cible, lieu: TOUR } }]);
       x = auJoueurEn(x, preneur, CAST_AWAY);
       poserLesDes({ intimidation: 1, calme: 99 });
-      partie.jouerLeTour(x);
+      jouerUnTour(x);
       expect(x.partie.etat().faitsDuTour.flatMap(({ fait }) => (fait.genre === 'chasse' ? [fait] : []))).toMatchObject([{ issue: 'pris', chasseur: { id: preneur }, cible: { id: cible } }]);
       const place = placeDuHeros(x.partie.etat(), cible)!;
       expect(x.partie.etat().compagnies.find((c) => 'compagnie' in place && c.id === place.compagnie)?.faction, 'remis à qui paie').toBe('bande-du-sterk');
       x = auJoueurEn(x, preneur, TOUR);
       const avant = toBrass(bourseDeLaCompagnie(x.partie.etat(), preneur));
-      partie.jouerLeTour(x);
+      jouerUnTour(x);
       expect(x.partie.etat().objectives.filter((o) => o.montantAuSolde === 5 * PA_PER_CO && o.id.startsWith('mandat-'))).toEqual([]);
       expect(x.partie.etat().faitsDuTour.some(({ fait }) => fait.genre === 'objectif-rempli' && fait.porteur?.id === preneur && fait.paye === 5 * PA_PER_CO), 'la prime touchée').toBe(true);
       expect(toBrass(bourseDeLaCompagnie(x.partie.etat(), preneur))).toBeGreaterThan(avant);

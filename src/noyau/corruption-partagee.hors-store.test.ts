@@ -3,6 +3,7 @@
  * Test, une seule fois par source ; la bête la subit comme un humain et la garde. Joué par la porte d'une feuille
  * (`applyLeafOps`) et par la fin de rencontre (`openCombatEndCascade`). ADE3 70 l.47
  */
+import { ciblesAuxDes } from '../engine/mutationsDeTest.testkit';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { mutationById, mutationTableRows, natureDeMutationDe } from '../data/schemas/catalogue/mutations';
@@ -211,7 +212,7 @@ describe('la bête subit la Corruption comme un humain (ADE3 70 l.47)', () => {
     for (const m of accordent) {
       const nee = familier('pos-a', maitre.id);
       const c = projeterLaBete(nee, undefined, cat());
-      attacherLaMutation(c, m, desDuTest, [], cat());
+      attacherLaMutation(c, m, ciblesAuxDes(m, desDuTest, cat()), [], cat());
       const mutee = ecrireLeCorpsDeLaBete(nee, c);
       const reprise = projeterLaBete(mutee, undefined, cat());
       const etat = (x: Combatant) => ({ traits: x.traits, psy: x.psychTraits, armes: x.weapons.map((w) => w.label), armure: x.armour, mutations: x.mutations });
@@ -222,7 +223,7 @@ describe('la bête subit la Corruption comme un humain (ADE3 70 l.47)', () => {
     }
     const nee = familier('pos-a', maitre.id);
     const c = projeterLaBete(nee, undefined, cat());
-    attacherLaMutation(c, accordent[0], desDuTest, [], cat());
+    attacherLaMutation(c, accordent[0], ciblesAuxDes(accordent[0], desDuTest, cat()), [], cat());
     const mutee = ecrireLeCorpsDeLaBete(nee, c);
     poser(mutee);
     chargerSurLeBanc(banc, sauverLeBanc(banc));

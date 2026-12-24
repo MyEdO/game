@@ -61,3 +61,10 @@ describe.each(fichiers)('%s', (fichier) => {
       ...genants.map(({ contour: [{ x, y }] }) => `${id} : le meuble en ${x.toFixed(1)}, ${y.toFixed(1)} est dans un conduit ou devant une porte`)]).toEqual([]);
   });
 });
+
+it('une ville dont deux courbes de niveau se croisent d’un secteur à l’autre ne se lit pas', () => {
+  const brut = JSON.parse(readFileSync(`${import.meta.dirname}/${fichiers[0]}`, 'utf8'));
+  const avec = (x: number) => [0, 1].map((i) => ({ ...brut.secteurs[0], id: `s${i}`, emprises: [], batiments: [], decors: [], courbesDeNiveau: [{ id: `c${i}`, altitudeM: 2, contour: [[0, 0], [10, 0], [10, 10], [0, 10]].map(([u, v]) => ({ x: u + i * x, y: v + i * x })) }] }));
+  expect(() => lireVille({ ...brut, secteurs: avec(5) }, cat)).toThrow('Deux courbes de niveau se croisent : c0 et c1.');
+  expect(lireVille({ ...brut, secteurs: avec(20) }, cat).secteurs[1].courbesDeNiveau).toHaveLength(1);
+});

@@ -94,7 +94,7 @@ describe('Poste de voyage : la meilleure compétence TENTABLE, sinon un échec s
         party: [heros(INCONSCIENT)],
         journal: [],
         pendingCascade: null,
-        travelPlan: { routeId: 'r', km: 24, etapes: 1, postes: { h: { activityId: 'rester-aux-aguets' } }, stage: { results: [] } } as never,
+        travelPlan: { routeId: 'r', km: 24, etapes: 1, postes: { h: { activityId: 'rester-aux-aguets' } }, stage: { weather: 'beau', results: [] } } as never,
       });
     });
 
