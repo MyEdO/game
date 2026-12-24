@@ -195,6 +195,14 @@ describe('leur aide (ADE3 11 l.21-23)', () => {
     expect([soutien(monter({ niveau: 2, marques: PLEINE })), soutien(monter({ niveau: 3, marques: maitres })), soutien(monter({ niveau: 3, marques: maitres, ici: AILLEURS })), soutien(monter())])
       .toEqual([[20, 2], [40, 3], [10, 1], [10, 1]]);
   });
+  it('le groupe qui part les laisse, celui qui revient les retrouve', () => {
+    const banc = monter({ niveau: 2, marques: PLEINE });
+    const aller = (lieu: typeof VILLE) => { banc.setState((s) => avecLaPosition(s, { lieu })); };
+    const aides = () => banc.getState().party.find((h) => h.id === PATRON)?.passifsProjetes?.length ?? 0;
+    const releve = [aides()];
+    for (const lieu of [AILLEURS, VILLE]) { aller(lieu); releve.push(aides()); }
+    expect(releve).toEqual([1, 0, 1]);
+  });
   it('un par personne à l’œuvre, sous le Bonus de qui jette le dé, ou autant qu’en dit le niveau (LDB 12 l.198 ; ADE3 14 l.27)', () => {
     const groupe = (n: number) => soutien(monter({ niveau: 2, marques: [honnetes('arpetes', n), { id: 'veilleurs', compte: 2 }] }));
     expect([groupe(1), groupe(2), groupe(9), soutien(monter({ sorte: CLAN, niveau: 2, marques: [{ id: 'novices', compte: 6 }, { id: 'freres', compte: 6 }] }))]).toEqual([[20, 2], [30, 3], [30, 3], [20, 2]]);
