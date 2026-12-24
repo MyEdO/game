@@ -110,7 +110,7 @@ it.each([
   const [suspendu] = get().suspendedCascades;
   expect(get().suspendedCascades.map((c) => c.purpose)).toEqual(['travelDay']);
   expect(suspendu.participants.find((etape) => etape.kind === 'equipage-embuscade')?.worldOwner).toBe(true);
-  if (!vapeur) expect(suspendu.participants.map((etape) => etape.kind)).toEqual(['equipage-embuscade']);
+  if (!vapeur) expect(suspendu.participants.map((etape) => etape.kind)).toEqual(['equipage-embuscade', 'liberation']);
   const interrompu = get().travelPlan!;
   expect(interrompu.log ?? []).toEqual([]);
   expect(get().vessel?.daysToEvent).toBe(compteur - 1);

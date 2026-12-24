@@ -3,13 +3,13 @@
  * noyau. MDG 13 l.651, l.670-676, l.700-756 ; MSRC 07 l.38, l.72-105
  */
 import { beforeEach, describe, expect, it } from 'vitest';
-import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { avecLeCalendrierDeFixture } from '../engine/profilsDeVoyageDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
-import { verdictFixe } from '../engine/tests.testkit';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { makeRNG } from '../engine/dice';
 import type { ConditionInstance, Combatant } from '../engine/types';
 import type { GameOp } from '../engine/ops';
@@ -19,6 +19,8 @@ import { TIME_COST } from '../engine/timeCost';
 import { garanti } from '../lib/garanti';
 import { reliefEtToitureDeTest } from '../scenes/test-fixture';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
+import { fixtureText } from '../i18n/fixtureText';
+import { applierDe } from './cascade';
 import { finalizeBattle } from './combatFlow';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { avecLaPosition } from './compagnies';
@@ -36,6 +38,7 @@ const NEF = 'nef-de-fixture';
 const VOILES_LACHES = 'voiles-laches-de-fixture';
 const LOURD = 'lourd-de-fixture';
 const ENLISE = 'enlise-de-fixture';
+const GRIPPE = 'grippe-de-fixture';
 const BRASIER = 'brasier-de-fixture';
 const INFILTRE = 'infiltre-de-fixture';
 const EPHEMERE = 'ephemere-de-fixture';
@@ -49,6 +52,7 @@ const CAT = (() => {
     'etats.json': [...base['etats.json']!,
       etat(VOILES_LACHES, { persistsAfterCombat: true, localisation: { id: 'greement' }, passive: [{ op: 'moveScale', num: 0, den: 1 }] }),
       etat(LOURD, { persistsAfterCombat: true, passive: [{ op: 'moveMod', mod: -1 }, { op: 'skillDRBonus', skill: { id: 'voile' }, bonus: -1 }] }),
+      etat(GRIPPE, { persistsAfterCombat: true, passive: [{ op: 'skillDRBonus', skill: { id: 'metier', spec: 'ingenieur' }, bonus: -1 }] }),
       etat(ENLISE, { persistsAfterCombat: true, passive: [{ op: 'moveScale', num: 0, den: 1 }] }),
       etat(BRASIER, { persistsAfterCombat: true, effects: [{ trigger: 'onRoundEnd', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: { stacks: 'self' }, ignoreTB: true, ignoreAP: true }] } } }] }),
       etat(INFILTRE, { persistsAfterCombat: true, effects: [{ trigger: 'onRoundEnd', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: LOURD }, value: 1 }] } } }] }),
@@ -141,7 +145,9 @@ describe('un État de coque pèse sur le Mouvement par la lecture des Critiques 
 
   it('son DR de Compétence frappe les Tests de cette seule Compétence (MDG 13 l.672)', () => {
     const navire = { conditions: [pion(LOURD)] };
-    expect([drDuCritiqueDeNavire(navire, 'voile', CAT), drDuCritiqueDeNavire(navire, 'ramer', CAT)]).toEqual([-1, 0]);
+    expect([drDuCritiqueDeNavire(navire, { id: 'voile' }, CAT), drDuCritiqueDeNavire(navire, { id: 'ramer' }, CAT)]).toEqual([-1, 0]);
+    const machine = { conditions: [pion(GRIPPE)] };
+    expect(['ingenieur', 'charpentier'].map((spec) => drDuCritiqueDeNavire(machine, { id: 'metier', spec }, CAT))).toEqual([-1, 0]);
   });
 });
 
@@ -184,6 +190,31 @@ describe('au gré du courant (MSRC 07 l.38, l.78-82)', () => {
   });
 });
 
+describe('sans propulsion, au fleuve (MSRC 07 l.38, l.78-82)', () => {
+  const descendre = () => {
+    const [barreur, ...autres] = get().party;
+    set({ party: [{ ...barreur, skills: [...barreur.skills.filter((s) => s.id !== 'voile'), { id: 'voile', spec: 'chaland', characteristic: 'agilite', advances: 40 }] }, ...autres] });
+    set({ travelPlan: garanti(planDeDescente(get, FLEUVE.id, lieuDeTest('A'), lieuDeTest('B'), FLEUVE, 'barge-fluviale'), FLEUVE.id, 'descente') });
+  };
+
+  it('la barre dit au joueur que la nef ne vire pas ; mue, elle vire sans un mot', () => {
+    descendre();
+    const engagee = combattre();
+    const virer = () => ditParLeGeste(banc, () => applyShipManeuver(get, set, 'coque-campagne', deriveManeuver(engagee, { sl: 3, success: verdictFixe(true) }, 'fluvial', CAT), 2)).refus;
+    expect(virer()).toBeNull();
+    projeterLesEtats(engagee, [pion(ENLISE)]);
+    expect(virer()).toEqual({ motif: 'virageSansPropulsion' });
+  });
+
+  it('la réparation du gréement lève tout État qui bloque la propulsion, quel que soit son livre', () => {
+    descendre();
+    poser(ENLISE);
+    poser(LOURD);
+    applierDe('fleuveReparationDeCommande')!(get, set, { id: 'r', kind: 'fleuveReparationDeCommande', label: fixtureText('Réparation'), result: { roll: 1, target: 50, sl: drFixe(4), success: verdictFixe(true) } }, undefined, { steps: [], index: 0 });
+    expect([ids(coque()), ids(get().vessel!)]).toEqual([[LOURD], [LOURD]]);
+  });
+});
+
 describe('un État borné expire à son heure (LDB 72 l.18)', () => {
   it('à l’horloge, sur la coque du trajet et sur le navire de campagne', () => {
     appareiller();
@@ -218,9 +249,13 @@ describe('un État borné expire à son heure (LDB 72 l.18)', () => {
     expect([coque().wounds.current, get().vessel!.wounds!.current]).toEqual([37, 37]);
     get().avancerLeTemps(60);
     expect(coque()).toMatchObject({ wounds: { current: 0 }, conditions: [expect.objectContaining({ id: BRASIER })] });
+  });
+
+  it('un État qui en pose un autre avance à chaque Round, en route aussi (MDG 13 l.672-674)', () => {
+    appareiller();
     poser(INFILTRE);
-    get().avancerLeTemps(30);
-    expect(ids(coque())).toEqual([BRASIER, INFILTRE]);
+    get().avancerLeTemps(2 * TIME_COST.combatRound);
+    expect(coque().conditions).toEqual([expect.objectContaining({ id: INFILTRE, value: 1 }), expect.objectContaining({ id: LOURD, value: 2 })]);
   });
 });
 

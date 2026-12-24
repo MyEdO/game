@@ -46,8 +46,9 @@ import type {
 import { refuserGesteDuSiege } from './refusVisible';
 import { entityPickables } from './combatEffects';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
+import { designeGaranti } from './ligneDeJet';
 import { currentTargetingMode, teleporteDe } from './targetingModes';
-import { armeTientUnPion, isOutOfAction, refusDeDetermination, raisonVerrouEtat, refusVerrouDAction } from '../engine/conditions';
+import { armeTientUnPion, isOutOfAction, refusDeDetermination, raisonVerrouDe, raisonVerrouEtat, refusVerrouDAction } from '../engine/conditions';
 import { engagesDe } from '../engine/engagement';
 import { sizeGap } from '../engine/size';
 import { armeDeMainPrincipale } from '../engine/combat';
@@ -75,7 +76,7 @@ import {
   adversairesADesarmer, adversairesAIntimider, animauxADresser, battementFoes, distraireFoes, meilleurTestDuDistraire, alliesDuRang, availableAttacks, attaqueImmediate, manoeuvreSurSoiJouable, refusDeLaManoeuvre, type AttackOption,
 } from './combatManeuvers';
 import { selfManeuversOf } from '../engine/creatureAttacks';
-import { possesses } from '../engine/skills';
+import { peutTenter, possesses, refusPersonneNePeutTenter } from '../engine/skills';
 import { estUneOuverture, ouvertureDuSoin } from './soin';
 import { campAuContact } from './monde/combatGeometry';
 import { hasWaterContainer, waterSprayCandidates } from '../engine/suffocation';
@@ -185,6 +186,20 @@ function etatDeclare(def?: ActionDef): string {
 /** L'instance de l'État que l'entrée traite, si le porteur l'a. */
 const instanceDeLEtat = ({ active, def }: ActionCtx) =>
   active.conditions?.find((c) => c.id === etatDeclare(def));
+
+/** Un État récupérable (`EtatData.recover`) du véhicule `coque`, et le membre d'équipage `marin` qui le combattrait. */
+interface SecoursALaCoque { marin: Combatant; coque: Combatant; etat: string }
+
+/** Les secours que l'actif offre à son véhicule : les siens, s'il est de l'équipage (`shipOfCrew`) ; ceux de son équipage sans
+ *  tour propre, s'il est le véhicule. Qui n'est pas en état d'agir n'en offre aucun. MDG 13 l.491, l.588, l.676 ; MDG 14 l.39 */
+function secoursALaCoque({ active, battle, catalogue }: Pick<ActionSelectorCtx, 'active' | 'battle' | 'catalogue'>): SecoursALaCoque[] {
+  const cat = catalogueDu({ catalogue });
+  const coque = isVehicle(active) ? active : shipOfCrew(battle.combatants, active.id);
+  if (!coque) return [];
+  const marins = coque === active ? battle.combatants.filter((c) => coque.crewIds?.includes(c.id) && !battle.order.includes(c.id)) : [active];
+  const etats = coque.conditions.filter(({ id }) => entreeDe('etats', id, cat)?.recover);
+  return marins.filter((m) => !refusHorsDEtatDAgir(m, cat)).flatMap((marin) => etats.map(({ id }) => ({ marin, coque, etat: id })));
+}
 
 /** Le porteur est-il libre de tout État qui VERROUILLE son Action et son Mouvement (`restrictsAction`,
  *  `refusVerrouDAction`) ? `LDB 16 l.52`. Ce qui sert la fuite ne le compose pas (course,
@@ -345,6 +360,20 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
     entreeDe('etats', etatDeclare(ctx.def), catalogueDu(ctx))?.recover ? ok : no({ motif: 'stateNoRecoverTest' }),
   /** Verdict `refusDeRachat` de la source que sa case désigne, que lit aussi `seRemettre`. MSRC 04 l.211 */
   'rachat-ouvert': ({ active, args, gameTime }) => verdict(refusDeRachat(active, args?.afflictionId, gameTime) ?? null),
+  /** Le secours que sa case désigne (`secoursALaCoque`) : l'Action du marin, par son tour ou par son engagement du Round
+   *  (`crewActed`), l'État sans verrou et la Compétence de son Test. LDB 09 l.30 ; MDG 14 l.53 */
+  'secours-ouvert': (ctx) => {
+    const cat = catalogueDu(ctx);
+    const { crewId, shipId, afflictionId } = ctx.args ?? {};
+    const secours = secoursALaCoque({ ...ctx, catalogue: cat }).find((s) => s.marin.id === crewId && s.coque.id === shipId && s.etat === afflictionId);
+    if (!secours) return no({ motif: 'unableToAct' });
+    const { marin, coque, etat } = secours;
+    if (marin === ctx.active) { const libre = actionLibre(ctx); if (!libre.ok) return libre; }
+    else if (Object.values(ctx.battle.crewActed ?? {}).some((ids) => ids.includes(marin.id))) return no({ motif: 'actionSpent' });
+    else { const verrou = refusVerrouDAction(marin, cat); if (verrou) return no(verrou); }
+    const recover = entreeDe('etats', etat, cat)?.recover;
+    return verdict(raisonVerrouDe(coque, etat, cat) ?? (recover && !peutTenter(marin, recover, cat) ? refusPersonneNePeutTenter(designeGaranti(recover, etat)) : null));
+  },
   /** PERTINENCE de la dépense contre l'ivresse. LDB 09 l.487 */
   'sous-l-ivresse': ({ active }) => (subitLIvresse(active) ? ok : no({ motif: 'sansMalusDIvresse' })),
   /** Cumuler l'Avantage (LDB 09 l.305-308) : chaque méthode a SON plafond (`skillAdvantageCap`), et
@@ -625,6 +654,8 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
   'etats-retirables': (ctx) => ctx.active.conditions.filter((c) => entreeDe('etats', c.id, catalogueDuSelecteur(ctx))),
   /** Les effets dont l'actif peut se remettre par un Test, un par source. MSRC 04 l.211 */
   'rachats-portes': ({ active }) => rachatsPortes(active),
+  /** Les secours offerts au véhicule de l'actif (`secoursALaCoque`). MDG 13 l.491, l.588, l.676 */
+  'etats-de-la-coque': (ctx) => secoursALaCoque({ ...ctx, catalogue: catalogueDuSelecteur(ctx) }),
   consommables: (ctx) => {
     const resolveTrapping = objetDuNarratif(ctx.state?.campaignNarratif, catalogueDuSelecteur(ctx));
     return (ctx.active.items ?? []).filter((item) => isConsumable(item, resolveTrapping, catalogueDuSelecteur(ctx))).flatMap((objet): UsageOffert[] => {
@@ -816,6 +847,16 @@ export const ACTION_PORTEURS: Partial<Record<SelecteurDAction, PorteurDeclare>> 
   'rachats-portes': declarerPorteur(['afflictionId'], (c) => {
     const { id, effet } = c as RachatPorte;
     return { porteurId: id, args: { afflictionId: id }, label: effet.label };
+  }),
+  /** Le secours d'un marin à un État de son véhicule (`seRemettre`), et les Rounds qu'il y a déjà consacrés. */
+  'etats-de-la-coque': declarerPorteur(['crewId', 'afflictionId', 'shipId'], (c, cat) => {
+    const { marin, coque, etat } = c as SecoursALaCoque;
+    const def = entreeDe('etats', etat, cat);
+    const rounds = def?.recover?.rounds;
+    return {
+      porteurId: `${etat}@${marin.id}`, args: { crewId: marin.id, afflictionId: etat, shipId: coque.id },
+      label: t('offre.secours', { etat: def?.label ?? etat, marin: nomDe(marin), effort: rounds ? t('offre.secours.rounds', { faits: marin.tache?.etat === etat ? marin.tache.rounds : 0, rounds }) : '' }),
+    };
   }),
   /** Une attaque de ZONE : `lancerLAttaqueDeZone` la résout par son `id`. */
   'attaques-de-zone': declarerPorteur(['attackId'], (c) => {
@@ -1048,8 +1089,10 @@ const ENTREES_HORS_DES_VERBES_DE_LA_BARRE: Readonly<Record<Exclude<RunDAction, k
     : geste('incanterLeSort', idDeLActif(o), sort, idDeLActif(o), o.args.itemUid)))),
   focaliserLeSort: duTour((o) => avec(o.args.spellId, (sort) => geste('focaliserLeSort', idDeLActif(o), sort))),
   quitterLaFocalisation: duTour((o) => geste('quitterLaFocalisation', idDeLActif(o))),
-  /** L'affliction est l'État que l'ENTRÉE déclare, ou l'effet porté que sa case désigne (`candidates`). */
-  seRemettre: duTour((o) => avec(o.def.candidates ? o.args.afflictionId : etatDeclare(o.def), (a) => geste('seRemettre', idDeLActif(o), a))),
+  /** L'affliction est l'État que l'ENTRÉE déclare, l'effet porté que sa case désigne (`candidates`), ou l'État du véhicule
+   *  `shipId` que combat `crewId`. */
+  seRemettre: duTour((o) => avec(o.def.candidates ? o.args.afflictionId : etatDeclare(o.def), (a) => (o.args.shipId && o.args.crewId
+    ? geste('seRemettre', o.args.crewId, a, o.args.shipId) : geste('seRemettre', idDeLActif(o), a)))),
   dissiperLeSort: duTour((o) => (o.args.spellId && o.args.casterId ? geste('dissiperLeSort', idDeLActif(o), o.args.spellId, o.args.casterId) : null)),
   prendreLaPanoplie: duTour((o) => avec(o.args.loadoutId, (id) => geste('prendreLaPanoplie', idDeLActif(o), id))),
   basculerLaVisiere: duTour((o) => avec(o.active && casqueAVisiere(o.active, catalogueDu(o.etat))?.uid, (uid) => geste('basculerLaVisiere', uid))),

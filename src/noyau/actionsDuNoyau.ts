@@ -213,8 +213,9 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Évacue la réserve de Focalisation de `lanceurId`, pour son Action, sans Test ni Incantation Imparfaite (VDM 02 l.141). */
   quitterLaFocalisation: (lanceurId: IdDeCombattant) => void;
   /** `porteurId` tente de se remettre de `affliction` par un Test : un État qu'il porte, en combat (LDB 16 l.66, l.84), ou
-   *  un effet qui le permet (`rachatsPortes`), en combat pour son Action comme hors combat (MSRC 04 l.211). */
-  seRemettre: (porteurId: IdDeCombattant, affliction: IdDAffliction) => void;
+   *  un effet qui le permet (`rachatsPortes`), en combat pour son Action comme hors combat (MSRC 04 l.211) ; ou combat un
+   *  État du véhicule `coqueId` dont il est l'équipage (MDG 13 l.491, l.588, l.676). */
+  seRemettre: (porteurId: IdDeCombattant, affliction: IdDAffliction, coqueId?: IdDeCombattant) => void;
   /** Dissipe le Sort permanent `spellId` que porte `porteurId`, pour l'Action de `lanceurId` (LDB 46 l.158-162). */
   dissiperLeSort: (lanceurId: IdDeCombattant, spellId: IdDeSort, porteurId: IdDeCombattant) => void;
   /** Le porteur du consommable `uid` (`porteurDeLObjet`) l'utilise, sous sa préparation `preparation` ou celle par défaut,

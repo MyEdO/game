@@ -64,7 +64,7 @@ import { easeDifficulty } from './tests';
 import { POLITIQUES_DU_COEUR } from './politiqueDuCoeur';
 import { eviterLePremier } from './premierEvite';
 import { featuresOf } from './combatFeatures/talents';
-import type { GameOp, PairedSense, PerSL, ResolveWindow } from './ops';
+import type { GameOp, OpsCtx, PairedSense, PerSL, ResolveWindow } from './ops';
 import { slBonus } from './formule';
 import type { CodexTarget } from './ruleRefs';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
@@ -85,7 +85,7 @@ import { applyActiveEffect } from './effetsActifs';
 import { isFromSpell } from './dispel';
 import { isVehicle } from './coque';
 import { groupMatch } from './groups';
-import { applyOps, resolveWindowDuration } from './ops';
+import { applyOps, appliquerLesOps, resolveWindowDuration } from './ops';
  // cycle runtime (ops→conditions) : appelés au tick/à la dépense, jamais à l'init du module
 import { cappedHealAmount } from './healing';
  // cycle runtime (healing→conditions) : appelé à la dépense, jamais à l'init
@@ -227,11 +227,11 @@ export function resserrerLEtreinte(c: Combatant, etat: string, force: number): v
   if (prise) prise.escapeStrength = (prise.escapeStrength ?? 0) + force;
 }
 
-/** Pions retirés par un Test réussi au DR `dr`, un plus l'échelle `parDR` (`slBonus`), bornés aux `stacks` présents ; aucun sur
- *  un échec. LDB 16 l.66, l.76, l.84, l.107, l.127 ; CRB 042 l.43 */
-export function recoveredStacks(dr: number, stacks: number, success: boolean, parDR: PerSL = UN_PAR_DR): number {
+/** Pions retirés par un Test réussi au DR `dr`, `aLaReussite` plus l'échelle `parDR` (`slBonus`), bornés aux `stacks` présents ;
+ *  aucun sur un échec. LDB 16 l.66, l.76, l.84, l.107, l.127 ; CRB 042 l.43 ; MDG 13 l.676 */
+export function recoveredStacks(dr: number, stacks: number, success: boolean, parDR: PerSL = UN_PAR_DR, aLaReussite = 1): number {
   if (!success || stacks <= 0) return 0;
-  return Math.min(stacks, 1 + slBonus({ issue: issueDeMarge(dr) }, parDR));
+  return Math.min(stacks, aLaReussite + slBonus({ issue: issueDeMarge(dr) }, parDR));
 }
 
 /** EMPILEMENT d'une pose sur un pion DÉJÀ PORTÉ — SOURCE UNIQUE des poseurs (`poserEtat`, cœur de la porte
@@ -702,7 +702,7 @@ export function echoirPionsLies(c: Combatant, a: number, journal: Applique, cat:
  *  verrou compris, ou tous ceux de sa source. CRB 042 l.33, l.93-95 */
 type PorteeDuRetrait = 'natifs' | 'parLeRepos' | 'verrouCompris' | 'parSaSource';
 
-function retireEtat(c: Combatant, name: string, value: number, portee: PorteeDuRetrait, a: Applique, cat: Catalogue): void {
+function retireEtat(c: Combatant, name: string, value: number, portee: PorteeDuRetrait, a: Applique, cat: Catalogue, ctx?: OpsCtx): void {
   const existing = inscriptible(c).conditions.find((x) => x.id === name);
   const libres = Math.min(value, pionsRetirables(c, name, portee === 'parSaSource', cat, portee === 'parLeRepos'));
   if (!existing) return;
@@ -713,23 +713,26 @@ function retireEtat(c: Combatant, name: string, value: number, portee: PorteeDuR
   if (existing.value <= 0) {
     const avant = new Set(c.conditions.map((x) => x.id));
     inscriptible(c).conditions = c.conditions.filter((x) => x.id !== name);
-    sortirEtats(c, [name], avant, () => true, a, cat);
+    sortirEtats(c, [name], avant, () => true, a, cat, ctx);
   }
   // POINT UNIQUE de retrait d'État → une Blessure critique dont tous les États associés sont tombés
   // est GUÉRIE (LDB 18 l.304) : octroie la cicatrice post-guérison (Blessure spectaculaire / Nez cassé, l.61/72).
   a.push(...settleHealedCriticals(c, cat), ...solderLesCritiques(c, cat));
 }
 
-/** Les États que la sortie de `id` pose à un porteur qui portait `portes` juste avant : `EtatData.aLaSortie`, hors
+/** Les ops que joue la sortie de `id` sur un porteur qui portait `portes` juste avant : `EtatData.aLaSortie`, hors
  *  la pose dont l'`unlessCondition` est portée. #4993 */
-function posesDeSortie(id: string, portes: ReadonlySet<string>, cat: Catalogue): string[] {
-  return (entreeDe('etats', id, cat)?.aLaSortie ?? []).flatMap((o) => (o.op === 'condition' && !(o.unlessCondition && portes.has(o.unlessCondition.id)) ? [o.id.id] : []));
+function opsDeSortie(id: string, portes: ReadonlySet<string>, cat: Catalogue): GameOp[] {
+  return (entreeDe('etats', id, cat)?.aLaSortie ?? []).filter((o) => !(o.op === 'condition' && o.unlessCondition && portes.has(o.unlessCondition.id)));
 }
 
+/** Aucun objet ne naît d'une sortie jouée hors de tout contexte d'op. */
+const SANS_FABRIQUE: FabriqueDId = () => { throw new Error('sortie d’État : une op qui crée un objet exige le contexte de son retrait'); };
+
 /** LA SORTIE des États `ids`, dont la dernière instance vient de quitter `c`, qui portait `portesAvant` : la
- *  conséquence que chacun déclare (`posesDeSortie`) est posée, chaque pose émise dans `a`, hors celle que `garde`
- *  refuse au porteur. LDB 16 l.58, l.78, l.109, l.119, l.129 ; AA 07 l.11. */
-function sortirEtats(c: Combatant, ids: readonly string[], portesAvant: ReadonlySet<string>, garde: (x: ConditionInstance) => boolean, a: Applique, cat: Catalogue): void {
+ *  conséquence que chacun déclare (`opsDeSortie`) est jouée sans tirer de dé (`appliquerLesOps`), ses faits émis dans `a`, hors la pose que `garde`
+ *  refuse au porteur ; `ctx` : l'op qui retire, son issue et son heure, sans laquelle une pose reste sans échéance. LDB 16 l.58, l.78, l.109, l.119, l.129 ; AA 07 l.11. */
+function sortirEtats(c: Combatant, ids: readonly string[], portesAvant: ReadonlySet<string>, garde: (x: ConditionInstance) => boolean, a: Applique, cat: Catalogue, ctx?: OpsCtx): void {
   for (const id of ids) {
     // Main ensanglantée (AA 07 l.117) : les gates de main (op `handGate`) durent « tant que vous êtes sous
     // l'effet de cet État ».
@@ -738,9 +741,14 @@ function sortirEtats(c: Combatant, ids: readonly string[], portesAvant: Readonly
       if (c.conditions.some((x) => x.reveilALArretDuSaignement)) reprendreConnaissance(c, a, undefined, cat);
     }
     if (id === COND.inconscient) delete c.roundsAvantMortParCritiques; // CRB 038 l.92
-    for (const pose of posesDeSortie(id, portesAvant, cat)) {
-      if (!garde({ id: pose, value: 1 })) continue;
-      a.push(...poserLEtat(c, pose, 1, cat, { auteur: null }));
+    for (const op of opsDeSortie(id, portesAvant, cat)) {
+      if (op.op === 'condition') {
+        if (!garde({ id: op.id.id, value: 1 })) continue;
+        if (ctx?.now === undefined) { a.push(...poserLEtat(c, op.id.id, 1, cat, { auteur: null })); continue; }
+      }
+      a.push(...appliquerLesOps(c, [op], {
+        idNeuf: ctx?.idNeuf ?? SANS_FABRIQUE, resolveTrapping: ctx?.resolveTrapping, issue: ctx?.issue, now: ctx?.now, auteurId: null, source: { kind: 'etat', id }, catalogue: cat,
+      }));
     }
   }
 }
@@ -800,10 +808,11 @@ export function poserLEtat(c: Combatant, id: string, n: number, cat: Catalogue, 
 /** Le retrait de `n` pions de l'État `id` de `c`, ou de tous (`'tous'`), à la `portee` du retrait : son fait, à la
  *  `source` qui le cause, puis les suites de sortie. Le fait porte `tous` quand `c` ne porte plus l'État. Le premier
  *  retrait d'un État au retrait différé (`retraitDiffere`) n'ôte rien et consomme le différé. Les États de `c` déclarés
- *  retirés avec `id` (`EtatData.retireAvec`) partent tout entiers au même geste, que `c` porte `id` ou non.
+ *  retirés avec `id` (`EtatData.retireAvec`) partent tout entiers au même geste, que `c` porte `id` ou non. `ctx` : le contexte
+ *  de l'op qui retire, que joue la sortie (`aLaSortie`).
  *  CRB 115 l.62 ; CRB 042 l.33 ; EER 084 l.77-85 */
 export function retirerLEtat(
-  c: Combatant, id: ConditionId, n: number | 'tous', cat: Catalogue, source?: SourceDuFait, portee: Exclude<PorteeDuRetrait, 'parSaSource'> = 'natifs',
+  c: Combatant, id: ConditionId, n: number | 'tous', cat: Catalogue, source?: SourceDuFait, portee: Exclude<PorteeDuRetrait, 'parSaSource'> = 'natifs', ctx?: OpsCtx,
 ): Applique {
   const avec = c.conditions.filter((x) => entreeDe('etats', x.id, cat)?.retireAvec?.some((e) => e === id)).map((x) => x.id);
   const vises = [id, ...avec].filter((vise) => {
@@ -816,7 +825,7 @@ export function retirerLEtat(
   const faits = faitsDesPoses(c, vises, () => {
     for (const vise of vises) {
       const pions = ote(vise);
-      retireEtat(c, vise, pions === 'tous' ? pionsPortes(c, vise) : pions, portee, suites, cat);
+      retireEtat(c, vise, pions === 'tous' ? pionsPortes(c, vise) : pions, portee, suites, cat, ctx);
     }
   });
   return [...faits.map((f) => entreeDeFait(c, ote(f.id) === 'tous' && !porteEtat(c, f.id) ? { ...f, tous: true } : f, source)), ...suites];
@@ -829,11 +838,11 @@ export function projeterLesEtats(c: Pick<Combatant, 'conditions'>, etats: readon
 }
 
 /** Vérifie un état déjà porté, y compris pendant une partie composée sans sa déclaration. */
-function porteEtat(c: Combatant, id: ConditionId): boolean {
+function porteEtat(c: Pick<Combatant, 'conditions'>, id: ConditionId): boolean {
   return c.conditions.some((etat) => etat.id === id);
 }
 
-export function hasCondition(c: Combatant, name: string, cat: Catalogue = catalogueDuProcessus()): boolean {
+export function hasCondition(c: Pick<Combatant, 'conditions'>, name: string, cat: Catalogue = catalogueDuProcessus()): boolean {
   exigerUnEtatCompte(name, cat);
   return porteEtat(c, name);
 }

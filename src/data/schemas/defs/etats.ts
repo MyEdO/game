@@ -8,7 +8,7 @@ import { metaDesChamps, nommerChamps } from '../grammaire/meta';
 import { z } from 'zod';
 import type { Coeur } from '../../../engine/modeleDeProgression';
 import { POLITIQUES_DU_COEUR } from '../../../engine/politiqueDuCoeur';
-import { difficultySchema, formulaSchema, gatingDeStatutSchema, stakeFormSchema } from '../grammaire/valeurs';
+import { cibleEtendueSchema, difficultySchema, formulaSchema, gatingDeStatutSchema, stakeFormSchema } from '../grammaire/valeurs';
 import { document } from '../grammaire/document';
 import {
   conditionSurLaVue,
@@ -36,6 +36,12 @@ const recoverSchema = nommerChamps(z.strictObject({
   form: stakeFormSchema,
   /** Pions retirés en plus du premier. Absent : un par DR. CRB 042 l.43 */
   perSL: perSLSchema.optional(),
+  /** Pions retirés dès la réussite, avant ceux du DR. Absent : un. MDG 13 l.676 */
+  aLaReussite: z.number().int().min(0).optional(),
+  /** Le total de DR du Test étendu qui retire l'État entier. MDG 13 l.491 */
+  ...cibleEtendueSchema.partial().shape,
+  /** Rounds consacrés avant chaque Test. Absent : le Test se joue aussitôt. MDG 13 l.676 */
+  rounds: z.number().int().min(1).optional(),
 }), {
   ...metaDesChamps(jetSchema, { exigees: true }),
   opposedBy: { label: 'opposition' },
@@ -43,6 +49,9 @@ const recoverSchema = nommerChamps(z.strictObject({
   enjeu: { label: 'enjeu' },
   form: { label: 'forme' },
   perSL: { label: 'pions en plus, par DR', hint: 'Absent : un pion de plus par DR' },
+  aLaReussite: { label: 'pions retirés à la réussite', hint: 'Absent : un pion' },
+  ...metaDesChamps(cibleEtendueSchema, { exigees: true }),
+  rounds: { label: 'Rounds consacrés avant le Test', hint: 'Absent : aucun' },
 });
 
 const doc = document(
@@ -121,7 +130,7 @@ const doc = document(
     retireParSoins: { label: 'Retiré par un Test de soin', hint: 'L’acte de soin qui retire l’État, de soi ou d’autrui' },
     persistsAfterCombat: { label: 'Persiste hors combat' },
     heuresParDefaut: { label: 'Durée par défaut (heures)', hint: 'Un pion posé sans durée, sans verrou et hors d’un Critique tombe après ce nombre d’heures', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
-    aLaSortie: { label: 'À la sortie', hint: 'États gagnés quand le dernier pion de cet État quitte son porteur, quelle que soit la voie' },
+    aLaSortie: { label: 'À la sortie', hint: 'Effets joués quand le dernier pion de cet État quitte son porteur, quelle que soit la voie, sans tirer de dé ; les DR du Test qui le retire y comptent' },
     revientSiSaCauseTient: { label: 'Revient si sa cause tient', hint: 'Retiré par une dépense de réserve à fenêtre, l’État revient à la fin de la fenêtre si son verrou tient encore' },
     retireAvec: { label: 'Retiré avec', hint: 'Ce qui retire l’un de ces États retire aussi celui-ci, que le porteur ait l’autre ou non' },
     grantGroups: { label: 'Groupes accordés', hint: 'Groupes du porteur tant qu’il porte l’État' },

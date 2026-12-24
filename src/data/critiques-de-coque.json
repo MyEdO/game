@@ -602,6 +602,14 @@
               "id": "ramer"
             },
             "bonus": -1
+          },
+          {
+            "op": "skillDRBonus",
+            "skill": {
+              "id": "metier",
+              "spec": "ingenieur"
+            },
+            "bonus": -1
           }
         ],
         "note": "La quille est trouée, ce qui rend le vaisseau globalement moins stable. Tous les Tests de Navigation subissent –1 DR jusqu'à ce qu'elle soit réparée. Si un Personnage se trouve sur le pont, il doit réussir un Test d'Athlétisme Accessible (+20) sous peine de subir l'État À Terre. Réparation : le bateau va devoir être amené en cale sèche ou à un quai sec, puis il faudra réussir un Test étendu de Métier (Charpentier) Intermédiaire (+0) pour un total de 20 DR afin de remettre en état la quille.",

@@ -713,6 +713,23 @@
     "rendu": null
   },
   {
+    "id": "secours-a-la-coque",
+    "type": "actions",
+    "label": "Porter secours au véhicule",
+    "icon": "voyage/reparer",
+    "surface": "gestes",
+    "gate": "secours-ouvert",
+    "run": "seRemettre",
+    "candidates": "etats-de-la-coque",
+    "coutAction": "action",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 115,
+      "note": "MDG 13 l.491, l.588, l.676"
+    },
+    "rendu": null
+  },
+  {
     "id": "battement",
     "type": "actions",
     "label": "Battement",

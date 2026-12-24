@@ -109,7 +109,9 @@ import {
   resolveMovement,
   retenuParLaPeur,
   etapeDeCourse,
+  gacherLaVisee,
   markActed,
+  payerLesActions,
   noteApproachMove,
   journaliserLEscalade,
   clearApproachMoves,
@@ -522,8 +524,9 @@ function refusDuSortIndisponible(lanceur: Combatant, sort: SpellData, cat: Catal
 
 /** Refus de `porteur` de se remettre de `affliction`, un État ou l'effet d'une source (`rachatsPortes`) : en combat, le
  *  tour (`refusDuTourDe`), puis l'entrée du registre qui l'offre ; hors combat, un effet seulement, son porteur en état
- *  d'agir. Verdict UNIQUE de `seRemettre` et de son offre (`gestesDeRachat`). LDB 16 l.66, l.84 ; MSRC 04 l.211 */
-function refusDeSeRemettre(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Combatant, affliction: string): RaisonDuRefus | null {
+ *  d'agir. `coqueId` : le véhicule qui porte l'État, au tour de `porteur` ou à celui du véhicule quand il n'en a pas. Verdict
+ *  UNIQUE de `seRemettre` et de son offre (`gestesDeRachat`). LDB 16 l.66, l.84 ; MSRC 04 l.211 ; MDG 13 l.491, l.588, l.676 */
+function refusDeSeRemettre(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Combatant, affliction: string, coqueId?: string): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   const etat = entreeDe('etats', affliction, cat) !== undefined;
   const { battle } = s;
@@ -531,11 +534,13 @@ function refusDeSeRemettre(s: Jeu & Partial<CatalogueDeLaPartie>, porteur: Comba
     if (etat) return { motif: 'personneNAgit' };
     return refusHorsDEtatDAgir(porteur, cat) ?? refusDeRachat(porteur, affliction, s.gameTime) ?? null;
   }
-  const horsDuTour = refusDuTourDe(s, porteur.id, { motif: 'horsDuTour', qui: nomDe(porteur) });
+  const auTour = coqueId !== undefined && !battle.order.includes(porteur.id) ? coqueId : porteur.id;
+  const horsDuTour = refusDuTourDe(s, auTour, { motif: 'horsDuTour', qui: nomDe(porteur) });
   if (horsDuTour) return horsDuTour;
-  const entree = collectionDuCatalogue('actions', cat).find((a) => a.run === 'seRemettre' && (etat ? a.rule?.id === affliction : a.candidates !== undefined));
+  const cases = coqueId !== undefined ? 'etats-de-la-coque' : etat ? undefined : 'rachats-portes';
+  const entree = collectionDuCatalogue('actions', cat).find((a) => a.run === 'seRemettre' && a.candidates === cases && (cases !== undefined || a.rule?.id === affliction));
   if (!entree) return { motif: 'sansEntree' };
-  const verdict = actionGate(entree.id, { active: porteur, battle, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime, catalogue: cat, campaignNarratif: s.campaignNarratif, args: etat ? {} : { afflictionId: affliction } });
+  const verdict = actionGate(entree.id, { active: garanti(actorIn(s, auTour), auTour, 'actif du geste'), battle, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime, catalogue: cat, campaignNarratif: s.campaignNarratif, args: coqueId !== undefined ? { crewId: porteur.id, afflictionId: affliction, shipId: coqueId } : etat ? {} : { afflictionId: affliction } });
   return verdict.ok ? null : garanti(verdict.reason, entree.id, 'raison du refus de se remettre');
 }
 
@@ -553,6 +558,25 @@ function ouvrirLaRecuperation(get: Get, set: Set, active: Combatant, etat: strin
     id: idDansLaSequence(get, 'liberation'), kind: 'liberation', label: t('fenetre.recuperation'),
     meta: { source: entiteDAction(actionDuVerbe(get().catalogue, 'seRemettre', etat)) }, annulable: {},
   });
+  if (step) ouvrirLEtape(get, set, step, t('fenetre.recuperation'));
+}
+
+/** `marin` combat l'État `etat` du véhicule `coque` : une Action de plus au compte des Rounds que l'État demande (`tache`), le
+ *  dernier ouvrant son Test (`etapeDeRecuperation`). MDG 13 l.491, l.588, l.676 */
+function secourirLaCoque(get: Get, set: Set, marin: Combatant, etat: string, coque: Combatant): void {
+  const { catalogue } = get();
+  const entite = garanti(entiteDAction(collectionDuCatalogue('actions', catalogue).find((a) => a.candidates === 'etats-de-la-coque')?.id), etat, 'action de secours');
+  const rounds = (marin.tache?.etat === etat ? marin.tache.rounds : 0) + 1;
+  if (rounds < (entreeDe('etats', etat, catalogue)?.recover?.rounds ?? 1)) {
+    const faits = payerLesActions(get, set, [marin.id], entite);
+    garanti(inBattleId(get().battle, marin.id), marin.id, 'marin à la tâche').tache = { etat, rounds };
+    set(touchActors(get()));
+    journaliser(get, set, [entreeDeGeste({ id: marin.id, nom: nomDe(marin) }, { verbe: 'joue', entite }), ...faits], 'detail', { actorId: marin.id, entite });
+    return;
+  }
+  const step = etapeDeRecuperation(get, coque, etat, {
+    id: idDansLaSequence(get, 'liberation'), kind: 'liberation', label: t('fenetre.recuperation'), meta: { source: entite }, annulable: {},
+  }, { membres: [marin] });
   if (step) ouvrirLEtape(get, set, step, t('fenetre.recuperation'));
 }
 
@@ -1528,12 +1552,13 @@ export function createCombatSlice(get: Get, set: Set) {
       // Manque de bras (−2/tranche) + DR plats du navire ; plafonné à un Succès Minime dès qu'une tranche manque (l.55).
       const crewTest = resolveCrewTestByRoles(assignments, 'batterie', 'intermediaire', navigation, battleRng(), {
         extraDR: undercrew.dr + extraDR,
-        drParCompetence: (id) => drDuCritiqueDeNavire(ship, id, get().catalogue),
+        drParCompetence: (skill) => drDuCritiqueDeNavire(ship, skill, get().catalogue),
       }, get().catalogue);
       const dr = undercrew.capSuccesMinime ? capToSuccesMinime(crewTest.total) : crewTest.total;
       const gunners = assignments.map((a) => a.crew.id);
       const bA = markActed(get, set); // AVANT la volée : `actedAvant` le capture, chaque reprise de coup le rend (#1852 ; #1595)
       set({ battle: { ...bA, crewActed: withCrewActed(bA.crewActed, shipId, gunners) } }); // équipage engagé ce Round (Manque de bras / cumul, l.53)
+      assignments.forEach((a) => gacherLaVisee(a.crew));
       const reussi = crewTestSuccess(dr, get().catalogue);
       journaliser(get, set, [{ sorte: 'testDEquipage', libelle: refLabel('crewTestTypes', { id: 'batterie' }, undefined, get().catalogue), dr, reussi }], 'information', { actorId: ship.id });
       const suspendu = applyBatteryVolley(get, set, ship, target, side, dr, reussi);
@@ -2494,15 +2519,16 @@ export function createCombatSlice(get: Get, set: Set) {
       finishPlayerAction(get, set, { auteur: lanceur.id, action: 'evacuation-de-l-energie' }, [ligne], 'focalisation');
     },
 
-    seRemettre: (porteurId: string, affliction: string) => {
+    seRemettre: (porteurId: string, affliction: string, coqueId?: string) => {
       const s = get();
       const porteur = actorIn(s, porteurId);
       if (!porteur) return;
-      const refus = refusDeSeRemettre(s, porteur, affliction);
+      const refus = refusDeSeRemettre(s, porteur, affliction, coqueId);
       if (refus) {
         if (controlsCombatant(s, porteur)) refuserGesteDuSiege(get, set, refus);
         return;
       }
+      if (coqueId !== undefined) return secourirLaCoque(get, set, porteur, affliction, garanti(inBattleId(s.battle, coqueId), coqueId, 'véhicule secouru'));
       const rachat = rachatsPortes(porteur).find((r) => r.id === affliction);
       if (!rachat) return ouvrirLaRecuperation(get, set, porteur, affliction);
       if (s.battle) set({ battle: { ...markActed(get, set), action: null } });
@@ -3175,6 +3201,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
       applyShipManeuver(get, set, p.shipId, result, p.turnSteps);
       const bM = get().battle!;
       set({ battle: { ...markActed(get, set), action: null, preview: null, crewActed: withCrewActed(bM.crewActed, p.shipId, p.participants.map((x) => x.id)) } }); // un jet = une Action ; marins engagés ce Round
+      p.participants.forEach((x) => gacherLaVisee(inBattleId(get().battle, x.id)));
       bus.emit(EVT.SCENE_DIRTY);
     },
     tirDeBatterie: () => {
@@ -3188,6 +3215,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
       const suspendu = applyBatteryVolley(get, set, ship, target, p.side, dr, crewTestSuccess(dr, get().catalogue)); // corps de bordée PARTAGÉ — cf. tirerLaBordee
       const bB = get().battle!;
       set({ battle: { ...bB, action: null, preview: null, crewActed: withCrewActed(bB.crewActed, p.shipId, p.participants.map((x) => x.id)) } }); // Artilleurs engagés ce Round
+      p.participants.forEach((x) => gacherLaVisee(inBattleId(get().battle, x.id)));
       if (!suspendu) checkBattleOver(get, set);
       bus.emit(EVT.SCENE_DIRTY);
     },

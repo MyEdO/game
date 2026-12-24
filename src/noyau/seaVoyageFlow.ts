@@ -248,6 +248,7 @@ import {
   openSequence,
   ouvrirLEtape,
   rollStep,
+  coutureStep,
   monoStep,
   tableStep,
   displayStep,
@@ -375,8 +376,6 @@ export interface SeaVoyageState {
   causeDuJour?: CauseDuJourEnMer;
   /** Panne de machine du jour (`SeaRecapChrome.panne`), vidée au jour suivant. MDG 12 l.313 */
   panneDuJour?: { minutes: number; perdus: number };
-  /** DR cumulés du Test étendu de dégagement des Débris marins. MDG 13 l.491 */
-  degagement?: number;
   crisis?: SeaCrisis;
   /** Navire hostile en présence (op `navireHostile`) — source de l'abordage dérivé. */
   boarding?: SeaBoarding;
@@ -607,6 +606,19 @@ export function persistHullWounds(get: Get, set: Set, coque: CombattantDeRencont
   set({ vessel: { ...avecBlessuresDeCoque(vessel, coque.wounds.current, coque.wounds.max), conditions: etats.conditions.length ? etats.conditions : undefined } });
 }
 
+const NAUFRAGE = 'naufrage';
+
+/** La coque du trajet a coulé. MDG 13 l.674 ; MSRC 07 l.40, l.103 */
+export const aCoule = (get: Get): boolean => !!get().travelPlan?.vehicle && hasCondition(get().travelPlan!.vehicle!, NAUFRAGE, get().catalogue);
+
+/** Le naufrage clôt le trajet, en mer comme au fleuve : voyage perdu. MDG 13 l.674 ; MSRC 07 l.40, l.103 */
+export function cloreLeNaufrage(get: Get, set: Set): void {
+  retirerLEtat(garanti(get().travelPlan?.vehicle, NAUFRAGE, 'coque naufragée'), NAUFRAGE, 'tous', get().catalogue);
+  persistHullWounds(get, set);
+  set({ travelPlan: null });
+  get().ecrireAuJournal([entreeDeJalon({ flux: 'voyage', moment: 'naufrage' })]);
+}
+
 /** Fixe ABSOLUMENT les Blessures de coque du navire de campagne (effet d'auteur `adjustVessel`, #308) —
  *  écrit `vessel.wounds` PUIS resynchronise la copie de travail `travelPlan.vehicle` si un voyage est
  *  actif dessus (sinon la prochaine `persistHullWounds` l'écraserait avec la valeur pré-effet périmée,
@@ -750,7 +762,7 @@ export function etapeDEquipage(get: Get, testTypeId: string, kind: GenreDEtape, 
   const participants: BatchParticipant[] = contributors.map((a) => {
     const role = entreeDe('crewRoles', a.roleId, catalogue);
     const rv = role ? crewRoleValue(a.crew, role, navigation, opts.sense, catalogue) : undefined;
-    const modificateurDR = rv?.used ? drDuCritiqueDeNavire(ship, rv.used.id, catalogue) : 0;
+    const modificateurDR = rv?.used ? drDuCritiqueDeNavire(ship, rv.used, catalogue) : 0;
     return {
       id: a.crew.id,
       label: role?.label ?? a.roleId, // PROVENANCE affichée (rôle tenu) — jamais le libellé de LIGNE
@@ -849,7 +861,7 @@ function buildForcePaceStep(get: Get, set: Set): BuiltCascadeStep | undefined {
   const refus = forcePaceRefus(get().party, propulsion.competence, get().catalogue);
   if (refus) { tell(get, set, [entreeDeRefus(refus)]); return undefined; }
   const skill = propulsion.competence;
-  const modificateurDR = drDuCritiqueDeNavire(plan.vehicle, skill.id, get().catalogue);
+  const modificateurDR = drDuCritiqueDeNavire(plan.vehicle, skill, get().catalogue);
   return monoStep({
     id: 'mer-forcer-le-rythme', kind: 'mer-forcer-le-rythme', icon: 'voyage/navire-a-voile',
     label: composeRollLabel(undefined, t('sv.forcePace'), { skill }, get().catalogue),
@@ -870,7 +882,7 @@ function helmSkill(get: Get): RefDesignee {
  *  `applySeaProgress`. `undefined` = aucun PJ éligible. */
 function buildNavProgressionStep(get: Get): BuiltCascadeStep | undefined {
   const skill = helmSkill(get);
-  const modificateurDR = drDuCritiqueDeNavire(get().travelPlan?.vehicle, skill.id, get().catalogue);
+  const modificateurDR = drDuCritiqueDeNavire(get().travelPlan?.vehicle, skill, get().catalogue);
   return monoStep({
     id: 'merProgressionNavigation', kind: 'merProgressionNavigation', icon: 'voyage/ancre',
     label: composeRollLabel(undefined, t('sv.progression'), { skill }, get().catalogue),
@@ -914,18 +926,16 @@ function seaStrandingPenalty(get: Get): ModLine[] {
   return line ? [line] : [];
 }
 
-/** Étape MONO « Dégagement » (Test de Force, #444) — partagée par l'Échouage (`mer-degagement`,
- *  MDG 13 l.471-473) et l'empêtrement dans des Débris marins (`mer-degagement-debris`, l.491, Test
- *  étendu). `penalite` = les malus sur la cible (l.473). `undefined` = aucun PJ éligible à la Force. */
-function buildStrandedOrEntangledStep(get: Get, difficulty: Difficulty, kind: Extract<GenreDEtape, VoyageStakeId>, { penalite = [], extendedDrTarget }: { penalite?: ModLine[]; extendedDrTarget?: number } = {}): BuiltCascadeStep | undefined {
+/** Étape MONO « Dégagement » (Test de Force, #444) d'un Échouage, aux malus `seaStrandingPenalty`. `undefined` = aucun PJ
+ *  éligible à la Force. MDG 13 l.471-473 */
+function etapeDeDegagement(get: Get): BuiltCascadeStep | undefined {
   const test = { characteristic: 'force' as const };
   return monoStep({
-    id: kind, kind, icon: 'voyage/reparer',
+    id: 'mer-degagement', kind: 'mer-degagement', icon: 'voyage/reparer',
     label: composeRollLabel(undefined, t('sv.degagement'), test, get().catalogue),
-    difficulty,
-    groupe: { membres: get().party }, test, ligne: { surLaCible: penalite, pont: activeSeaPrecipitation(get) },
-    stake: stakeRef('voyage', kind, extendedDrTarget != null ? { values: { drCible: extendedDrTarget } } : undefined, get().catalogue),
-    ...(extendedDrTarget != null ? { extendedDrTarget } : {}),
+    difficulty: 'intermediaire',
+    groupe: { membres: get().party }, test, ligne: { surLaCible: seaStrandingPenalty(get), pont: activeSeaPrecipitation(get) },
+    stake: stakeRef('voyage', 'mer-degagement', undefined, get().catalogue),
   }, get().catalogue);
 }
 
@@ -1000,7 +1010,7 @@ function buildFoulingStep(get: Get): BuiltCascadeStep | undefined {
 
 /** La coque de `navire` est tenue par une réparation temporaire. MDG 13 l.651 ; MSRC 7 l.117 */
 export function reparationTemporaireTient(navire: Pick<CampaignVessel, 'conditions'>): boolean {
-  return !!navire.conditions?.some((etat) => etat.id === REPARATION_TEMPORAIRE);
+  return hasCondition({ conditions: navire.conditions ?? [] }, REPARATION_TEMPORAIRE);
 }
 
 /** Pose la réparation temporaire sur la coque de trajet sous la `source`, et sur le navire de campagne qu'elle porte.
@@ -1148,12 +1158,6 @@ function buildPostProgressionSteps(get: Get): BuiltCascadeStep[] {
     // MDG 13 l.651
     if (aLaBarre) pousseSi(out, reparationTemporaireDuNavire(get, get().travelPlan?.vehicle, st.id));
   }
-  // MDG 13 l.491
-  const empetrement = empetrementDuNavire(plan.vehicle!, get().catalogue);
-  if (empetrement) {
-    const { freeTest } = empetrement.peril;
-    pousseSi(out, buildStrandedOrEntangledStep(get, freeTest?.test.difficulty ?? 'accessible', 'mer-degagement-debris', { extendedDrTarget: freeTest?.drCible ?? 10 }));
-  }
   // « ÇA VA LÂCHER, CAPITAINE ! » (MDG 13 l.121-142, #443) : la Progression du jour a dépassé M+4
   // (M de conception) → `mer-survitesse`.
   out.push(...buildOverspeedSteps(get));
@@ -1209,12 +1213,19 @@ function buildPostProgressionSteps(get: Get): BuiltCascadeStep[] {
     });
     pousseSi(out, st);
   }
+  // MDG 13 l.491, l.588, l.672-676
+  out.push(coutureStep({ id: 'mer-equipage-au-secours', kind: 'liberation', icon: 'voyage/reparer', label: t('fenetre.recuperation'), meta: { hullId: hull.id } }));
   return out;
 }
 
-/** En présence d'incidents, la Progression est construite sur la coque qu'ils laissent. MDG 15 l.89, l.152-153 */
+/** En présence d'incidents, ou d'un État que l'équipage combat d'abord, la Progression est construite sur la coque qu'ils
+ *  laissent. MDG 13 l.588 ; MDG 15 l.89, l.152-153 */
 function buildSeaDayCascade(get: Get, set: Set): BuiltCascadeStep[] {
   const steps: BuiltCascadeStep[] = [];
+  const { vehicle } = get().travelPlan!;
+  if (vehicle?.conditions.some(({ id }) => entreeDe('etats', id, get().catalogue)?.recover)) {
+    steps.push(coutureStep({ id: 'mer-equipage-d-urgence', kind: 'liberation', icon: 'voyage/reparer', label: t('fenetre.recuperation'), meta: { hullId: vehicle.id, urgence: true } }));
+  }
   // Périls d'AUTEUR de la route (MÊME source que le terrestre) : une étape de MONDE par péril, EN TÊTE
   // du jour — leurs dés tombent donc avant tout autre dé de la journée, comme dans la boucle qu'elles
   // remplacent. Un péril qui interrompt TRONQUE la séquence (`stopSequence`) : les suivants ne tirent pas.
@@ -1270,8 +1281,7 @@ function construireLaProgressionDuJour(get: Get, set: Set, proposerLeTravail = t
   const echouage = perilDeLEtat(get().travelPlan!.vehicle!, ECHOUE, get().catalogue);
   if (echouage) {
     patchSea(get, set, { milesToday: 0, causeDuJour: { cause: 'echoue' } });
-    const st = buildStrandedOrEntangledStep(get, 'intermediaire', 'mer-degagement', { penalite: seaStrandingPenalty(get) });
-    pousseSi(steps, st);
+    pousseSi(steps, etapeDeDegagement(get));
     steps.push(...buildPostProgressionSteps(get));
     return steps;
   }
@@ -1847,6 +1857,7 @@ export function runSeaDay(get: Get, set: Set): void {
   // séquence qu'un de ses appliers a ouverte) : l'arbitre la montre, sa clôture la reprend, rien à faire —
   // `reprendreLeVoyage` (couture d'événement) ne ré-entre dans AUCUNE FSM (#275 Ronde 2 cran 3, Décision c ; #4006).
   if (!plan?.sea || plan.interrupted || get().pendingCascade || sequenceDeMerParquee(get())) return;
+  if (aCoule(get)) return cloreLeNaufrage(get, set);
   const sea = plan.sea;
   if (sea.tempsEnMer) { continuerLeTempsEnMer(get, set); return; }
   // VOYAGE RAPIDE (MDG 15 l.21-37) : ce plan ne déroule JAMAIS la journée par étape — le palier
@@ -2030,6 +2041,7 @@ function lignesResolues(steps: readonly CascadeStep[]): EntreeDuJournal[] {
 export function continueSeaDayAfterCascade(get: Get, set: Set): void {
   const plan = get().travelPlan;
   if (!plan?.sea) return;
+  if (aCoule(get)) return cloreLeNaufrage(get, set);
   const sea = plan.sea;
 
   // MDG 15 l.160-161, l.175-176
@@ -2159,6 +2171,7 @@ export function continueSeaDayAfterExhaustion(get: Get, set: Set, doneSteps?: Ca
   const plan = get().travelPlan;
   if (!plan?.sea) return;
   if (doneSteps) noteSeaLine(get, set, lignesResolues(doneSteps));
+  if (aCoule(get)) return cloreLeNaufrage(get, set);
   // RELU APRÈS la reprise ci-dessus : `plan` a été capturé AVANT, et son `sea.lines` n'aurait pas
   // porté les conclusions de la fenêtre qui vient de se clore — le recap du jour les perdait.
   const sea = get().travelPlan!.sea!;
@@ -2732,13 +2745,6 @@ function perilDeLEtat(coque: Combatant, id: typeof ECHOUE | typeof EMPETRE_NAVIR
 function empetrementDuNavire(coque: Combatant, cat: Catalogue): { peril: SeaHazardDef; penalite: { manDR: number; mMod: number } } | undefined {
   const peril = perilDeLEtat(coque, EMPETRE_NAVIRE, cat);
   return peril && { peril, penalite: penaliteDEmpetrement(peril, garanti(hullShipSize(coque, cat), coque.creatureId, 'Taille du navire empêtré')) };
-}
-
-/** Lève l'État `id` du péril de la coque de trajet. MDG 13 l.473, l.491 */
-function leverLePerilDeLaCoque(get: Get, set: Set, id: typeof ECHOUE | typeof EMPETRE_NAVIRE, source: SourceDuFait): Applique {
-  const a = retirerLEtat(get().travelPlan!.vehicle!, id, 'tous', get().catalogue, source);
-  persistHullWounds(get, set);
-  return a;
 }
 
 /** Un TOURBILLON aspire le navire à la périphérie de sa zone (op `perilDeMer`) : la crise d'évasion s'ouvre,
@@ -3360,7 +3366,7 @@ export const GENRES_D_ETAPE = [
   'mer-tonneau-expose', 'mer-tonneau-contamine', 'mer-epuisement', 'equipage-progression', PANNE_DE_VAPEUR, DUREE_DE_LA_PANNE, REDEMARRAGE, 'mer-fuite-de-vapeur', 'mer-fuite-de-vapeur-degats', 'mer-survitesse',
   'mer-salissures', REPARATION_AU_PORT, BLESSURES_REPAREES_AU_PORT, DUREE_DE_LA_REPARATION_AU_PORT, 'mer-reparation-du-groupe', 'mer-reparation-du-groupe-blessures', 'mer-reparation-du-groupe-duree', 'mer-reparation-temporaire', 'reparation-temporaire-degats', 'equipage-affaler', 'testDEquipage', 'equipage-orientation', 'equipage-phare', 'equipage-embuscade',
   'merProgressionChoix', 'merProgressionNavigation', 'equipage-poursuite', 'equipage-tourbillon', 'equipage-extermination',
-  'mer-degagement', 'mer-degagement-debris', 'equipage-voyage-rapide', 'equipage-entretien', 'merPiratesSommation',
+  'mer-degagement', 'equipage-voyage-rapide', 'equipage-entretien', 'merPiratesSommation',
   'merPiratesTribut', 'merDesertion',
 ] as const;
 /** Les règles de succès que ce module déclare (table `reglesDeSucces`). */
@@ -3441,11 +3447,7 @@ export const TABLES = {
       const evenementDePort = { id: String(step.meta?.evenementId), placeId: vessel.escale, relache: step.meta?.relache === true };
       set({ scheduledEffects: [...scheduledEffects.filter((e) => !e.evenementDePort), { executeAt: gameTime + step.de.result.total * 60, evenementDePort }] });
     },
-    [CHANCE_D_EMPETREMENT]: (get, set, step) => {
-      const empetre = subirLePeril(get, set, step, EMPETRE_NAVIRE);
-      if (empetre) patchSea(get, set, { degagement: 0 });
-      return empetre;
-    },
+    [CHANCE_D_EMPETREMENT]: (get, set, step) => subirLePeril(get, set, step, EMPETRE_NAVIRE),
     [CHANCE_D_ECHOUAGE]: (get, set, step) => subirLePeril(get, set, step, ECHOUE),
     /** Forcer le rythme (MDG 13 l.95-107) : pose `paceToday`, le +M du jour se lit ensuite par
      *  `effectiveSeaM`. Étape du TRONC de la cascade du jour (`buildForcePaceStep`, avant Progression) —
@@ -3822,29 +3824,8 @@ export const TABLES = {
       const coque = get().travelPlan?.vehicle;
       // MDG 13 l.473
       if (!step.result?.success || !coque || !hasCondition(coque, ECHOUE, get().catalogue)) return;
-      const j = leverLePerilDeLaCoque(get, set, ECHOUE, { libelle: t('sv.degagement') });
-      noteSeaLine(get, set, j);
-      return { applique: j };
-    },
-    /** Dégagement des Débris marins (`hazard.freeTest`, cible posée à la collision). MDG 13 l.491 ; #444 */
-    'mer-degagement-debris': (get, set, step) => {
-      const plan = get().travelPlan;
-      const peril = plan?.vehicle && perilDeLEtat(plan.vehicle, EMPETRE_NAVIRE, get().catalogue);
-      if (!step.result || !peril) return;
-      const need = garanti(step.extendedDrTarget, step.id, 'total DR du dégagement');
-      const { total: progress, done, echoue } = progresDeLEtape(step.result, plan.sea?.degagement ?? 0, need, get().catalogue);
-      const degagement = { sorte: 'etendu', test: 'degagement', objet: dataLabel(peril.label), cible: need } as const;
-      let j: EntreeDuJournal[];
-      if (done) {
-        patchSea(get, set, { degagement: undefined });
-        j = leverLePerilDeLaCoque(get, set, EMPETRE_NAVIRE, { libelle: t('sv.degagement') });
-      } else if (echoue) { // CRB 076 l.113
-        patchSea(get, set, { degagement: 0 });
-        j = [{ ...degagement, cumul: 0, echoue: true }];
-      } else {
-        patchSea(get, set, { degagement: progress });
-        j = [{ ...degagement, cumul: progress }];
-      }
+      const j = retirerLEtat(coque, ECHOUE, 'tous', get().catalogue, { libelle: t('sv.degagement') });
+      persistHullWounds(get, set);
       noteSeaLine(get, set, j);
       return { applique: j };
     },

@@ -534,6 +534,8 @@ import {
   acteursEnJeu,
   betesHorsRencontre,
   corpsDuCouple,
+  coqueParId,
+  equipageApte,
 } from './monde/combatants';
 import { ecrireLeCorpsDeLaBete } from '../engine/possession';
 import { checkPartyWiped } from './partyWipe';
@@ -1020,7 +1022,7 @@ import { alliesAEncourager, alliesAPorteeDeVoix, teamCommandMod, valeurDuChefDeG
 import { collectHeroRoundEndUpkeep, tirerLesVents } from './combat/roundHooks';
 import { aiDriven, controlsCombatant, defenseSurfaced, detientLAutoriteDuJeu, withActingSeat } from './netOwnership';
 import { jetSurfaced, siegeDe, tenuParUnHumain } from './sieges';
-import { issueDeLaRecuperation } from './combat/recover';
+import { appliquerLaRecuperation, etapeDeRecuperation, issueDeLaRecuperation } from './combat/recover';
 // effets de bord de tour (onTurnStart/onTurnEnd, dont la sortie de Frénésie en données) + gate d'action (Mandragore)
 import {
   fireTurnStartTriggers,
@@ -1151,6 +1153,7 @@ import {
   rollStep,
   surfaceOf,
   surfaceRow,
+  coutureStep,
   monoStep,
   pousseSi,
   hostStep,
@@ -11404,9 +11407,11 @@ function applyAuContact(get: Get, set: SetFn, mover: Combatant, foe: Combatant, 
   return entreeDeGeste({ id: mover.id, nom: nomDe(mover) }, { verbe: 'auContact', cible: { id: foe.id, nom: nomDe(foe) }, choix });
 }
 
-/** `c` prend une Action : la visée de sa dernière Action est perdue. Mute `c`. LDB 14 l.61 ; CRB 036 l.175 */
+/** `c` prend une Action : la visée de sa dernière Action est perdue, et la tâche de plusieurs Rounds qu'il menait. Mute `c`.
+ *  LDB 14 l.61 ; CRB 036 l.175 ; MDG 13 l.676 */
 export function gacherLaVisee(c: Combatant | undefined): void {
   if (c?.aiming) c.aiming = false;
+  if (c?.tache) delete c.tache;
 }
 
 /** Pose `acted` (Action du Tour consommée, ou tour d'une coque IA joué : MDG 14 l.37 ; #1852 ; #1595)
@@ -11448,7 +11453,7 @@ function aUneActionADonner(battle: BattleState, c: Combatant): boolean {
  *  `source` coûte le Mouvement (`coutAction`) ; un combattant sans tour propre, par son engagement du Round sur sa coque
  *  (`crewActed`) ; un autre, par l'Action de son tour à venir (op `loseTurn`). Rend les faits du journal.
  *  LDB 13 l.23, l.106 ; LDB 12 l.189 ; MDG 14 l.37, l.53 ; VDM 02 l.139 ; LDB 10 l.364 */
-function payerLesActions(get: Get, set: SetFn, aPayer: readonly string[], source: EffectSource | undefined): Applique {
+export function payerLesActions(get: Get, set: SetFn, aPayer: readonly string[], source: EffectSource | undefined): Applique {
   const battle = get().battle;
   if (!battle) {
     set(touchActors(get()));
@@ -11461,7 +11466,7 @@ function payerLesActions(get: Get, set: SetFn, aPayer: readonly string[], source
     const c = inBattleId(battle, id);
     if (!c || id === activeCombatant(battle)?.id) continue;
     gacherLaVisee(c);
-    const coque = battle.order.includes(id) ? undefined : crewPosteOf(id, battle.combatants)?.hull;
+    const coque = battle.order.includes(id) ? undefined : (crewPosteOf(id, battle.combatants)?.hull ?? shipOfCrew(battle.combatants, id));
     if (coque) crewActed = withCrewActed(crewActed, coque.id, [id]);
     else faits.push(...appliquerLesOps(c, [{ op: 'loseTurn', what: 'action', cause: 'prise' }], { idNeuf: get().forgerUnId, auteurId: null, catalogue: get().catalogue, source }));
   }
@@ -12285,6 +12290,12 @@ function endShipTurn(get: Get, set: SetFn, ship: Combatant, delay?: number): voi
 function runShipAI(get: Get, set: SetFn, ship: Combatant): void {
   const battle = get().battle!;
   const scene = get().scene!;
+  // 0) Chaque État qui presse occupe un marin, engagé pour le Round (`crewActed`). MDG 13 l.588, l.672-676 ; MDG 14 l.53
+  for (let s = secoursVoulu(get, ship), n = 0; s && n < ship.conditions.length; s = secoursVoulu(get, ship), n++) {
+    const { marin, etat, coque } = s;
+    jouerSousLePiloteIA(get, ship, (a) => a.seRemettre(marin, etat, coque));
+    if (combatAdvanceBlocked(get())) return endShipTurn(get, set, ship);
+  }
   const campAdverse = campOf(ship) === 'hostile' ? 'groupe' : 'hostile';
   const targets = battle.combatants.filter((c) => campOf(c) === campAdverse && isVehicle(c) && !isOutOfAction(c, get().catalogue) && c.pos);
   if (!ship.pos || !targets.length) return endShipTurn(get, set, ship);
@@ -12345,6 +12356,14 @@ export function runEnemyAI(get: Get, set: SetFn, enemyId: string) {
   if (heroes.length === 0) {
     if (checkBattleOver(get, set)) return;
     if (!ciblesDeStructureIA(get().battle!, enemy, get().catalogue).length) return advanceTurn(get, set);
+  }
+  // Son véhicule brûle ou coule : il le secourt, par le geste du joueur. MDG 13 l.588, l.672-676
+  const secours = secoursVoulu(get, enemy);
+  if (secours) {
+    const avant = etatDuGeste(get, enemy);
+    jouerSousLePiloteIA(get, enemy, (a) => a.seRemettre(secours.marin, secours.etat, secours.coque));
+    if (combatAdvanceBlocked(get())) return;
+    if (!rienNaBouge(get, enemy, avant)) return armerLaSuite(get, set, enemy, { kind: 'poursuivre' }, beatHold(get, 'afterMove'));
   }
   // Combat monté (LDB 14 l.175-187) : un PNJ à pied, non Engagé, au Mouvement encore entier, adjacent à une monture
   // libre de son camp, l'enfourche par le geste du joueur (`monterEnSelle`), qui consomme son Mouvement. Le groupe
@@ -12856,6 +12875,45 @@ export const CRITIQUES = [FOCALISATION_KIND] as const satisfies readonly (typeof
 /** Les genres d'étape que ce module produit SANS applier : l'hôte ou le jet les traite (`GenreHote`). */
 export const GENRES_HOTES = ['jetDAttaque', 'jetDeDefense', 'desengagement', 'incantation'] as const;
 
+/** L'État `etat` s'aggrave-t-il à chaque fin de Round : son équipage le combat sans attendre. MDG 13 l.588, l.672 */
+const presse = (etat: string, cat: Catalogue): boolean => !!entreeDe('etats', etat, cat)?.effects?.some((e) => e.trigger === 'onRoundEnd');
+
+/** La manche suivante de l'équipage en voyage (`mancheDeLEquipage`), sous `meta`. */
+const coutureDeLEquipage = (get: Get, meta: CascadeStepMeta): BuiltCascadeStep =>
+  coutureStep({ id: idDansLaSequence(get, 'liberation', 'travelDay'), kind: 'liberation', label: tr('fenetre.recuperation'), icon: 'voyage/reparer', meta });
+
+/** Une manche de l'équipage apte contre les États récupérables de `coque`, en voyage : les Rounds écoulés (`rounds`) passent,
+ *  puis se joue le Test de l'État `etat` retenu, sinon celui de l'État qui presse le moins long à combattre, après les Rounds
+ *  qu'il demande ; aucun ne presse : un Test de chaque autre, sauf en `urgence`. Une coque perdue clôt la journée.
+ *  MDG 13 l.491, l.588, l.672-676 ; MSRC 07 l.103 */
+function mancheDeLEquipage(get: Get, coque: Combatant, meta: CascadeStepMeta): { insert?: BuiltCascadeStep[]; stopSequence?: true } {
+  const { rounds, etat, ...suite } = meta;
+  if (rounds) get().avancerLeTemps(Number(rounds) * TIME_COST.combatRound);
+  const { catalogue, party } = get();
+  if (isOutOfAction(coque, catalogue)) return { stopSequence: true };
+  const equipage = { membres: equipageApte(party), pont: activeSeaPrecipitation(get) };
+  const test = (id: string) => etapeDeRecuperation(get, coque, id, {
+    id: idDansLaSequence(get, 'liberation', 'travelDay'), kind: 'liberation', label: tr('fenetre.recuperation'), icon: 'voyage/reparer', meta: suite,
+  }, equipage);
+  const portes = coque.conditions.flatMap(({ id }) => { const recover = entreeDe('etats', id, catalogue)?.recover; return recover ? [{ id, attente: (recover.rounds ?? 1) - 1 }] : []; });
+  const retenu = portes.find(({ id }) => id === etat);
+  if (retenu) { const step = test(retenu.id); if (step) return { insert: [step] }; }
+  for (const { id, attente } of portes.filter((p) => presse(p.id, catalogue)).sort((a, b) => a.attente - b.attente)) {
+    const step = test(id);
+    if (step) return { insert: [attente ? coutureDeLEquipage(get, { ...suite, etat: id, rounds: attente }) : step] };
+  }
+  return suite.urgence ? {} : { insert: portes.flatMap(({ id }) => (presse(id, catalogue) ? [] : test(id) ?? [])) };
+}
+
+/** Le secours que l'IA joue pour l'actif `active` à son véhicule : le premier offert contre un État qui presse, du marin qui y
+ *  travaille déjà d'abord. MDG 13 l.588, l.672-676 */
+function secoursVoulu(get: Get, active: Combatant): { marin: string; etat: string; coque: string } | undefined {
+  const s = get();
+  const offerts = offresDeLActif({ active, battle: s.battle!, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime, state: s })
+    .flatMap(({ gate, args: { crewId, afflictionId, shipId } }) => (gate.ok && crewId && afflictionId && shipId && presse(afflictionId, s.catalogue) ? [{ marin: crewId, etat: afflictionId, coque: shipId }] : []));
+  return offerts.find((o) => inBattleId(s.battle, o.marin)?.tache?.etat === o.etat) ?? offerts[0];
+}
+
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
@@ -12868,11 +12926,19 @@ export const TABLES = {
       return {};
     },
     [COURSE_KIND]: (get, set, step) => (estJete(step.result) ? { applique: appliquerLaCourse(get, set, { ...step, result: step.result }), dejaDites: true } : {}),
-    // L'État `meta.etat` retiré (`issueDeLaRecuperation`), puis l'Action du porteur (`payerLesActions`). LDB 16 l.66, l.84 ; ZI 02 l.176
+    // L'État `meta.etat` retiré (`issueDeLaRecuperation`), puis l'Action du testeur (`payerLesActions`). LDB 16 l.66, l.84 ;
+    // ZI 02 l.176. L'État d'un véhicule (`meta.hullId`) est levé par son équipage ; en voyage, une manche suit l'autre.
     liberation: (get, set, step) => {
-      if (!estJete(step.result)) return {};
-      const porteur = garanti(inBattleId(get().battle, step.actorId ?? ''), step.id, 'porteur de la récupération');
-      return { applique: [...issueDeLaRecuperation(get, porteur, { ...step, result: step.result }), ...payerLesActions(get, set, [porteur.id, ...participantsDuJet(step)], step.meta?.source)] };
+      const coqueId = step.meta?.hullId;
+      const porteur = garanti(coqueId === undefined ? inBattleId(get().battle, step.actorId ?? '') : coqueParId(get(), String(coqueId)), step.id, 'porteur de la récupération');
+      if (step.couture) return mancheDeLEquipage(get, porteur, step.meta ?? {});
+      const etat = String(step.meta?.etat);
+      const bande = step.participants?.flatMap((p) => (p.result ? appliquerLaRecuperation(get, porteur, etat, { success: p.result.success, netSL: Math.max(0, p.result.sl) }, step.meta?.source) : []));
+      if (!bande && !estJete(step.result)) return {};
+      const applique = bande ?? issueDeLaRecuperation(get, porteur, { ...step, result: garanti(estJete(step.result) ? step.result : undefined, step.id, 'jet de la récupération') });
+      if (get().battle) return { applique: [...applique, ...payerLesActions(get, set, [garanti(step.actorId, step.id, 'testeur'), ...participantsDuJet(step)], step.meta?.source)] };
+      persistHullWounds(get, set);
+      return { applique, ...(presse(etat, get().catalogue) ? { insert: [coutureDeLEquipage(get, { ...step.meta, etat: undefined, rounds: 1 })] } : {}) };
     },
     // `resolveDistraire` sur le verdict de l'opposition figée (`meta.opposed`), puis le coût de l'action (`payerLesActions`).
     // LDB 10 l.364 ; CRB 021 l.199

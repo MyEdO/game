@@ -32,10 +32,6 @@ const seaHazardDef = nommerChamps(z.strictObject({
       }),
     )
     .optional(),
-  freeTest: nommerChamps(porteurDeTestFixe(z.strictObject({ test: testFixeSchema, ...cibleEtendueSchema.shape }), 'difficulty'), {
-    test: { label: 'Test' },
-    ...metaDesChamps(cibleEtendueSchema, { exigees: true }),
-  }).optional(),
   desc: z.string(),
   source: sourceRefSchema,
 }), {
@@ -46,7 +42,6 @@ const seaHazardDef = nommerChamps(z.strictObject({
   strandChancePct: { label: 'Risque d’échouage (%)' },
   entangleChancePct: { label: 'Risque d’enchevêtrement (%)' },
   entanglePenalties: { label: 'Pénalités d’enchevêtrement' },
-  freeTest: { label: 'Test de libération' },
   desc: { label: 'Description' },
   source: { label: 'Source' },
 });

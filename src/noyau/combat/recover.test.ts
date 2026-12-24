@@ -141,3 +141,18 @@ it('retire les pions de l’État privé et applique la sortie déclarée dans l
   courant = sansSortie;
   expect(jouer()).toEqual(premier);
 });
+
+it('la sortie d’un État joue ses effets entiers, au DR du Test qui le retire (LDB 16 l.58, l.84)', () => {
+  const [id, suite, emportee] = ['etat-sorti-du-temoin', 'trace-au-dr-du-temoin', 'etat-emporte-du-temoin'];
+  const catalogue = catalogueDeTest({
+    'reglesOptionnelles.json': REGLES_DES_FLUX,
+    'etats.json': [
+      { ...etat, id, label: 'Sorti', aLaSortie: [{ op: 'condition', id: { id: suite }, value: 1, valuePerSL: { every: 1, amount: 1 } }, { op: 'removeCondition', id: { id: emportee }, all: true }] },
+      { ...etat, id: suite, label: 'Trace' }, { ...etat, id: emportee, label: 'Emporté' },
+    ],
+  });
+  const get: Get = () => ({ catalogue, forgerUnId: idsDeTest, gameTime: 0 }) as ReturnType<Get>;
+  const porteur = combattantDeTest({ id: 'c', kind: 'heros', conditions: [{ id, value: 2 }, { id: emportee, value: 3 }] });
+  appliquerLaRecuperation(get, porteur, id, { success: true, netSL: 3 }, { kind: 'action', id: 'liberation' });
+  expect(porteur.conditions.map(({ id: e, value }) => [e, value])).toEqual([[suite, 4]]);
+});

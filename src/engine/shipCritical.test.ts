@@ -83,14 +83,14 @@ describe('lireCritiqueDeNavire (MDG 13) — code générique sur critiques-de-co
   ])('gréement %i : Mouvement et DR des Tests de Voile (MDG 13 l.710-718)', (jet, mMod, facteur, dr) => {
     const cle = critiqueLu('navire', 'greement', jet).critique.rangee.id;
     expect(avarieDesVoiles([cle])).toMatchObject({ mMod, facteur, bloque: facteur === 0 });
-    expect(drDuCritiqueDeNavire({ critEntriesSuffered: [cle], conditions: [] }, 'voile')).toBe(dr);
-    expect(drDuCritiqueDeNavire({ critEntriesSuffered: [cle], conditions: [] }, 'ramer')).toBe(0);
+    expect(drDuCritiqueDeNavire({ critEntriesSuffered: [cle], conditions: [] }, { id: 'voile' })).toBe(dr);
+    expect(drDuCritiqueDeNavire({ critEntriesSuffered: [cle], conditions: [] }, { id: 'ramer' })).toBe(0);
   });
 
   it('la Quille déchiquetée retire 1 DR à tous les Tests de Navigation, à la voile comme aux rames (MDG 13 l.736)', () => {
     const cle = critiqueLu('navire', 'coque', 6).critique.rangee.id;
     expect(cle).toBe('quille-dechiquetee');
-    expect([drDuCritiqueDeNavire({ critEntriesSuffered: [cle], conditions: [] }, 'voile'), drDuCritiqueDeNavire({ critEntriesSuffered: [cle], conditions: [] }, 'ramer')]).toEqual([-1, -1]);
+    expect([drDuCritiqueDeNavire({ critEntriesSuffered: [cle], conditions: [] }, { id: 'voile' }), drDuCritiqueDeNavire({ critEntriesSuffered: [cle], conditions: [] }, { id: 'ramer' })]).toEqual([-1, -1]);
   });
 
   it('lit la note et la voile improvisée par la rangée', () => {

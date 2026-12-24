@@ -571,7 +571,7 @@ function crewRoleFlowSpec<P extends import('./rollFlowFactory').PendingBase & { 
       write: (s, r, actor, get, tr, p) => {
         const { catalogue: cat } = get();
         const sujet = testeDuRole(r, actor, cat);
-        const dr = sujet && 'skill' in sujet && sujet.skill ? drDuCritiqueDeNavire(navireDuTest(s, p), sujet.skill.id, cat) : 0;
+        const dr = sujet && 'skill' in sujet && sujet.skill ? drDuCritiqueDeNavire(navireDuTest(s, p), sujet.skill, cat) : 0;
         return die.write(s, r, actor, get, bumpSL(tr, drCompte(tr, dr)), p);
       },
     },

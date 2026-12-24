@@ -523,6 +523,8 @@ export interface ConditionInstance {
    *  le moteur ne fixe AUCUNE valeur — c'est un champ de DONNÉE éditable (qualité `filet-barbele`,
    *  `qualities.json`), à régler par qui autorise le contenu, jamais codé en dur ici. */
   struggleDamage?: number;
+  /** DR déjà réunis du Test étendu qui retire l'État (`EtatData.recover.drCible`). MDG 13 l.491 */
+  drCumule?: number;
   /** Difficulté FIGÉE des Tests qui éliminent l'État, dictée par sa source (LDB 16 l.70 ; MDG 16 l.226) :
    *  posée par l'op `condition.difficulte`, substituée au Test `argDifficulty` de l'État. */
   difficulte?: Difficulty;
@@ -2117,6 +2119,8 @@ export interface Combatant {
   /** Action Viser engagée : la rangée `viser` s'applique au PROCHAIN tir tant que la dernière action reste
    *  « viser » (LDB 14 l.61). */
   aiming?: boolean;
+  /** Rounds déjà consacrés de suite à l'État `etat` d'un véhicule (`EtatData.recover.rounds`). MDG 13 l.676 */
+  tache?: { etat: string; rounds: number };
   /** Temps du lieu sous lequel ce combattant agit (EDOC 8 l.82, #341) : posé à l'ouverture du combat
    *  (`meteoDuLieu`, `stampEnvWeatherAtCombatStart`). SEULE source du canal « Tests physiques » (`weatherTestMods`,
    *  lu par attack/defenseModifiers) — jamais recâblée par surface. Transitoire (non persistée hors combat). */

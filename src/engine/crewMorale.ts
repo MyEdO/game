@@ -339,7 +339,7 @@ export function resolveCrewTestByRoles(
   difficulty: Difficulty,
   navigation: RefDesignee,
   rng: RNG,
-  opts: { understaffed?: boolean; extraDR?: number; drParCompetence?: (id: string) => number } = {},
+  opts: { understaffed?: boolean; extraDR?: number; drParCompetence?: (skill: RefDesignee) => number } = {},
   cat: Catalogue = catalogueDuProcessus(),
 ): CrewTestResult {
   const essentialRole = entreeDe('crewTestTypes', testTypeId, cat)?.essential.id;
@@ -353,7 +353,7 @@ export function resolveCrewTestByRoles(
       essential: a.roleId === essentialRole,
       label: role.label,
       difficulty: a.doubleRole ? easeDifficulty(difficulty, -2) : undefined,
-      drDeCompetence: rv.used && opts.drParCompetence?.(rv.used.id),
+      drDeCompetence: rv.used && opts.drParCompetence?.(rv.used),
       successDR: crewTalentDR(a.crew, role, navigation, cat), // Commandant émérite (MDG 09 l.54)
     };
   });

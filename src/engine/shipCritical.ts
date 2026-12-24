@@ -48,6 +48,7 @@ import { garanti } from '../lib/garanti';
 import type { CodexTarget } from './ruleRefs';
 import type { PlayerText } from '../i18n/playerText';
 import type { FamilleDEngin } from '../data/schemas/grammaire/valeurs';
+import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 
 /** Catégorie Codex des rangées de Critique de coque. */
 const CATEGORIE_DES_RANGEES = 'rangeesDeCritiqueDeCoque';
@@ -197,9 +198,9 @@ export function propulsionAvarieeDuNavire(
     ?? mobiles[0] ?? toutes[0] ?? null;
 }
 
-/** Le DR que les Critiques et les États de `navire` retirent aux Tests de la Compétence `skillId`. MDG 13 l.672, l.710-714, l.751-756 */
-export function drDuCritiqueDeNavire(navire: PorteurDAvaries | undefined, skillId: string, cat: Catalogue = catalogueDuProcessus()): number {
-  return passifsDesAvaries(navire, cat).reduce((dr, op) => (op.op === 'skillDRBonus' && typeof op.bonus === 'number' && op.skill?.id === skillId ? dr + op.bonus : dr), 0);
+/** Le DR que les Critiques et les États de `navire` retirent aux Tests de `skill`, Spécialisation comprise. MDG 13 l.672, l.710-714, l.751-756 */
+export function drDuCritiqueDeNavire(navire: PorteurDAvaries | undefined, skill: RefDesignee, cat: Catalogue = catalogueDuProcessus()): number {
+  return passifsDesAvaries(navire, cat).reduce((dr, op) => (op.op === 'skillDRBonus' && typeof op.bonus === 'number' && op.skill && refCouvre(op.skill, skill) ? dr + op.bonus : dr), 0);
 }
 
 /** Le DR que les Critiques et les États de `navire` retirent au Test d'équipage `testTypeId`. MDG 13 l.754 */

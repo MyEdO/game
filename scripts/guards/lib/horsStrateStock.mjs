@@ -175,7 +175,6 @@ export const STRUCTURES_LOCALES = [
   { fichier: 'src/data#sea-perils', ref: '.gestionDesPerils[]', occurrence: 1 },
   { fichier: 'src/data#sea-perils', ref: '.hazards[]', occurrence: 1 },
   { fichier: 'src/data#sea-perils', ref: '.hazards[].entanglePenalties[]', occurrence: 1 },
-  { fichier: 'src/data#sea-perils', ref: '.hazards[].freeTest', occurrence: 1 },
   { fichier: 'src/data#sea-perils', ref: '.tourbillonSwim', occurrence: 1 },
   { fichier: 'src/data#sea-perils', ref: '.tourbillons[]', occurrence: 1 },
   { fichier: 'src/data#sea-perils', ref: '.tourbillons[].evasion', occurrence: 1 },

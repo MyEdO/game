@@ -25,6 +25,7 @@ import {
 } from '../engine/tests';
 import { rollLine, type RollLineParts } from './ligneDeJet';
 import { refusPersonneNePeutTenter } from '../engine/skills';
+import { controlsCombatant } from './netOwnership';
 import { resolveShipManeuver, type ShipManeuverOutcome } from '../engine/shipNavigation';
 import { navalMoveMod, navalMoveMult, navalSkillTestDR, navalTestTypeDR, navalNavTestDR, hullNavalTraits } from '../engine/navalTraits';
 import { cargoOverload } from '../engine/seaVoyage';
@@ -95,7 +96,7 @@ export function rollCrewRole(
   if (rv.refus != null) return ligneSansJet(rv.refus);
   const surCible = crewRoleTestMods(crew, role, navigation, sense, cat).reduce((s, m) => s + m.value, 0);
   const t = rollTest({ porteur: crew.id, teste: { skill: rv.used } }, rv.value, difficulteDuRole(cumul), rng, surCible);
-  const b = bumpSL(t, drCompte(t, drDuCritiqueDeNavire(navire, rv.used.id, cat)) + (t.success ? crewTalentDR(crew, role, navigation, cat) : 0));
+  const b = bumpSL(t, drCompte(t, drDuCritiqueDeNavire(navire, rv.used, cat)) + (t.success ? crewTalentDR(crew, role, navigation, cat) : 0));
   return { result: { roll: b.roll, sl: b.sl, ...cibleMesuree(b) } };
 }
 
@@ -129,7 +130,7 @@ export function forceCrewRole(
   const { target } = ligne;
   const cible = cibleDe(ligne);
   const die = bestForcedRoll(target);
-  const t = forcedTR({ porteur: crew.id, teste: { skill: rv.used } }, die, cible, evaluateTest(die, cible).sl + crewTalentDR(crew, role, navigation, cat) + drDuCritiqueDeNavire(navire, rv.used.id, cat));
+  const t = forcedTR({ porteur: crew.id, teste: { skill: rv.used } }, die, cible, evaluateTest(die, cible).sl + crewTalentDR(crew, role, navigation, cat) + drDuCritiqueDeNavire(navire, rv.used, cat));
   return { roll: die, target, sl: t.sl };
 }
 
@@ -245,7 +246,7 @@ function progressionDeLaManoeuvre(params: ManeuverParams, navDR: number, extraDR
  *  la Progression. PUR. LDB 12 l.11 ; MDG 13 l.68-75, l.119 ; MDG 12 l.50 */
 export function deriveManeuver(ship: Combatant, jet: { sl: number; success: boolean }, voie: string | undefined, cat: Catalogue = catalogueDuProcessus(), retenue?: string): ManeuverResult {
   const params = shipManeuverParams(ship, voie, cat, retenue);
-  const navDR = jet.sl + drDuCritiqueDeNavire(ship, params.competence.id, cat);
+  const navDR = jet.sl + drDuCritiqueDeNavire(ship, params.competence, cat);
   const out = progressionDeLaManoeuvre(params, navDR, params.extraDR + navalTestTypeDR(hullNavalTraits(ship, cat), 'manoeuvre', cat));
   return { ...out, success: jet.success && !auGreDuCourant(params.propulsionBloquee, voie, cat) };
 }
@@ -258,10 +259,13 @@ export function maneuverSansJet(ship: Combatant, voie: string | undefined, cat: 
 }
 
 /** Applique une manœuvre : la réussite vire de `turnSteps` crans (`virerLeNavire`), et le navire avance le long de son cap
- *  dans tous les cas (`avancerLeNavire`). MDG 13 l.49-75, l.651 ; MSRC 7 l.117 */
+ *  dans tous les cas (`avancerLeNavire`) ; sans propulsion, le virage demandé est refusé. MDG 13 l.49-75, l.651 ; MSRC 07 l.38, l.117 */
 export function applyShipManeuver(get: Get, set: Set, shipId: string, result: ManeuverResult, turnSteps: number): void {
   const ship = garanti(inBattleId(get().battle, shipId), shipId, 'applyShipManeuver');
+  const { travelPlan, catalogue } = get();
+  const voie = voieEnVigueur(ship, travelPlan, catalogue);
   if (result.success) get().virerLeNavire(shipId, turnSteps);
+  else if (turnSteps && controlsCombatant(get(), ship) && auGreDuCourant(shipManeuverParams(ship, voie, catalogue).propulsionBloquee, voie, catalogue)) refuserGeste(get, set, { motif: 'virageSansPropulsion' });
   get().avancerLeNavire(shipId, casesDansLaPortee(METRES_PAR_POINT_DE_MOUVEMENT * result.movement, sceneMetresPerTile(get().scene)));
   reparationTemporaireApresLaManoeuvre(get, set, ship);
 }

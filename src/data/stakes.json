@@ -1001,23 +1001,6 @@
     }
   },
   {
-    "id": "mer-degagement-debris",
-    "type": "stakes",
-    "label": "Dégagement des Débris marins",
-    "cascade": "voyage",
-    "template": "Test étendu : tant que le total de {drCible} DR n'est pas atteint, le navire reste empêtré.",
-    "form": "descripteur",
-    "rule": {
-      "id": "degagement-debris-marins",
-      "type": "regle"
-    },
-    "source": {
-      "book": "mer-des-griffes",
-      "page": 112,
-      "note": "MDG 13 l.487-491"
-    }
-  },
-  {
     "id": "equipage-progression",
     "type": "stakes",
     "label": "Progression du bateau",

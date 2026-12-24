@@ -1,17 +1,20 @@
 /**
  * Test de RÉCUPÉRATION par ACTION d'un État et son application (LDB 16 l.66, l.84) — SOURCE UNIQUE lue de la
  * DONNÉE (`EtatData.recover`), lue par l'étape `liberation` (`seRemettre`, combatSlice), son applier
- * (combatFlow) et l'entrave d'un coureur (`poursuiteComplexe.ts`).
+ * (combatFlow) et l'entrave d'un coureur (`poursuiteComplexe.ts`). Le porteur de l'État teste, ou, pour un véhicule, son
+ * équipage. MDG 13 l.491, l.588, l.676
  */
 import { nomDe } from '../../engine/nom';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty, type EffectSource } from '../../engine/types';
-import type { TestDesigne } from '../../engine/skills';
+import { peutTenter, type TestDesigne } from '../../engine/skills';
 import { auDRRequis, type JetDeTest } from '../../engine/tests';
 import { designeGaranti } from '../ligneDeJet';
 import { issuesSelonLaTaille } from '../../engine/combat';
-import { isOutOfAction, recoveredStacks, sourceDeLEtat, stacks } from '../../engine/conditions';
+import { isOutOfAction, projeterLesEtats, recoveredStacks, sourceDeLEtat, stacks } from '../../engine/conditions';
+import { issueDeMarge } from '../../engine/issueDeTest';
 import { appliquerLesOps, type GameOp } from '../../engine/ops';
 import type { Applique } from '../../engine/faits';
+import type { EntreeDuJournal } from '../../engine/journal';
 import type { PlayerText } from '../../i18n/playerText';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { battleRng } from '../battleRng';
@@ -19,7 +22,8 @@ import { oppositionDeLEtape } from '../cascade';
 import type { Get } from '../flowTypes';
 import { inBattleId } from '../monde/combatants';
 import type { CascadeRoll, CascadeStep } from '../pendings';
-import { monoStep, rollSansPilote } from '../rollSeam';
+import { progresDeLEtape } from '../progresEtendu';
+import { buildBand, monoStep, rollSansPilote } from '../rollSeam';
 import { conditionsTenues } from '../soldeDuJet';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { rollFrozenOpposedAttacker } from './triggeredTest';
@@ -100,24 +104,59 @@ type TentativeDeRecuperation = Pick<RecoverResolution, 'entangleOnFail' | 'strug
 /** La tentative `tentative` de `porteur` sur l'État `etat`, au nom du geste `geste`. LDB 16 l.66, l.84 ; ZI 02 l.176, l.178 */
 export function appliquerLaRecuperation(get: Get, porteur: Combatant, etat: string, tentative: TentativeDeRecuperation, geste: EffectSource | undefined): Applique {
   const { catalogue, forgerUnId } = get();
-  const retires = recoveredStacks(tentative.netSL, stacks(porteur, etat, catalogue), tentative.success, entreeDe('etats', etat, catalogue)?.recover?.perSL);
+  const recover = entreeDe('etats', etat, catalogue)?.recover;
+  const retires = recoveredStacks(tentative.netSL, stacks(porteur, etat, catalogue), tentative.success, recover?.perSL, recover?.aLaReussite);
   const ops: GameOp[] = [
     ...(tentative.struggleDamage != null ? [{ op: 'wounds' as const, amount: tentative.struggleDamage, ignoreTB: false }] : []),
     ...(retires > 0 ? [{ op: 'removeCondition' as const, id: { id: etat }, value: retires }] : []),
     ...(!tentative.success && tentative.entangleOnFail ? [{ op: 'condition' as const, id: { id: etat }, value: 1 }] : []),
   ];
-  return ops.length ? appliquerLesOps(porteur, ops, { idNeuf: forgerUnId, caster: porteur, auteurId: sourceDeLEtat(porteur, etat), catalogue, source: geste }) : [];
+  return ops.length ? appliquerLesOps(porteur, ops, {
+    idNeuf: forgerUnId, caster: porteur, auteurId: sourceDeLEtat(porteur, etat), catalogue, source: geste, now: get().gameTime,
+    ...(tentative.success ? { issue: issueDeMarge(Math.max(0, tentative.netSL)) } : {}),
+  }) : [];
+}
+
+/** Le Test étendu qui retire l'État `etat` de `porteur`, au jet `step` : le total atteint l'ôte tout entier, sinon l'État en
+ *  porte le cumul (`drCumule`). MDG 13 l.491 ; LDB 12 l.170-185 ; CRB 076 l.111-113 */
+function reunirLesDR(get: Get, porteur: Combatant, etat: string, step: CascadeStep & { result: CascadeRoll }, cible: number): Applique {
+  const { catalogue, forgerUnId } = get();
+  const avant = porteur.conditions.find((x) => x.id === etat)?.drCumule ?? 0;
+  const { total, done, echoue } = progresDeLEtape(step.result, avant, cible, catalogue);
+  if (done) {
+    return appliquerLesOps(porteur, [{ op: 'removeCondition', id: { id: etat }, all: true }], {
+      idNeuf: forgerUnId, auteurId: null, catalogue, source: step.meta?.source, now: get().gameTime, issue: issueDeMarge(Math.max(0, step.result.sl)),
+    });
+  }
+  const cumul = echoue ? 0 : total;
+  projeterLesEtats(porteur, porteur.conditions.map((x) => (x.id === etat ? { ...x, drCumule: cumul } : x)));
+  const entree: EntreeDuJournal = { sorte: 'etendu', test: 'degagement', objet: dataLabel(entreeDe('etats', etat, catalogue)?.label ?? etat), cumul, cible, ...(echoue ? { echoue: true } : {}) };
+  return [entree];
 }
 
 /** L'étape du Test qui retire l'État `etat` de `porteur`, lu de la donnée (`resolveRecoverTest`), sur la carte `carte`. Le jet
- *  de l'entrave s'y fige à l'ouverture : sa valeur figée sans porteur, sinon celui de sa source vivante. LDB 16 l.66, l.84 ;
- *  LDB 12 l.160, l.166 */
+ *  de l'entrave s'y fige à l'ouverture : sa valeur figée sans porteur, sinon celui de sa source vivante. `equipage` : qui teste
+ *  pour un véhicule, sous les Précipitations `pont`, un Test chacun, ou un seul Test du groupe quand il est étendu ; `undefined` si nul ne peut le tenter.
+ *  LDB 16 l.66, l.84 ; LDB 12 l.160, l.166 ; MDG 13 l.185, l.491, l.676 ; LDB 09 l.30 */
 export function etapeDeRecuperation(
   get: Get, porteur: Combatant, etat: string, carte: Pick<Parameters<typeof monoStep>[0], 'id' | 'kind' | 'label' | 'icon' | 'meta' | 'annulable'>,
+  equipage?: { membres: readonly Combatant[]; pont?: string },
 ): BuiltCascadeStep | undefined {
   const { battle } = get();
   const cat = get().catalogue;
   const rt = garanti(resolveRecoverTest(porteur, etat, battle ?? undefined, cat), etat, 'Test de récupération admis');
+  if (equipage) {
+    const testeurs = equipage.membres.filter((c) => peutTenter(c, rt.teste, cat));
+    if (!testeurs.length) return undefined;
+    const { pont } = equipage;
+    const commun = { ...carte, difficulty: rt.difficulty, stake: derivedStake({ kind: 'etat', id: etat }, cat), meta: { ...carte.meta, etat, hullId: porteur.id } };
+    const cible = entreeDe('etats', etat, cat)?.recover?.drCible;
+    const etendu = cible === undefined ? {} : { extendedDrTarget: cible };
+    if (testeurs.length === 1) return monoStep({ ...commun, ...etendu, actor: testeurs[0], ligne: { test: rt.teste, pont } }, cat);
+    return cible === undefined
+      ? buildBand(get, { ...commun, porteurs: testeurs.map((actor) => ({ actor, ligne: { test: rt.teste, pont } })) })
+      : monoStep({ ...commun, ...etendu, groupe: { membres: testeurs }, test: rt.teste, ligne: { pont } }, cat);
+  }
   const entrave = rt.opposition;
   const source = entrave?.jet.porteur ? garanti(inBattleId(battle, entrave.jet.porteur), entrave.jet.porteur, 'source de l’entrave') : undefined;
   const selonLaTaille = source && issuesSelonLaTaille(source, porteur, cat);
@@ -135,6 +174,7 @@ export function etapeDeRecuperation(
  *  nets de l'opposition (`oppositionDeLEtape`). LDB 16 l.66, l.84 ; ZI 02 l.176 */
 export function issueDeLaRecuperation(get: Get, porteur: Combatant, step: CascadeStep & { result: CascadeRoll }): Applique {
   const etat = String(step.meta?.etat);
+  if (step.extendedDrTarget != null) return reunirLesDR(get, porteur, etat, step, step.extendedDrTarget);
   const fige = resolveRecoverTest(porteur, etat, get().battle ?? undefined, get().catalogue);
   const netSL = oppositionDeLEtape(step, step.result)?.netSL ?? Math.max(0, step.result.sl);
   return appliquerLaRecuperation(get, porteur, etat, { entangleOnFail: fige?.entangleOnFail, struggleDamage: fige?.struggleDamage, success: auDRRequis(step.result, step.requireSL ?? 0), netSL }, step.meta?.source);

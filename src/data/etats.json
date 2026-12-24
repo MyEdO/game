@@ -2392,7 +2392,14 @@
     "marqueSon": {
       "id": "crepitement"
     },
-    "persistsAfterCombat": true
+    "persistsAfterCombat": true,
+    "recover": {
+      "skill": {
+        "id": "athletisme"
+      },
+      "enjeu": "Test d’Athlétisme — réussi : 1 pion En flammes retiré du navire, et 1 de plus par DR.",
+      "form": "descripteur"
+    }
   },
   {
     "id": "voie-d-eau",
@@ -2428,7 +2435,18 @@
       }
     ],
     "marqueCouleur": "#4a8ad0",
-    "persistsAfterCombat": true
+    "persistsAfterCombat": true,
+    "recover": {
+      "skill": {
+        "id": "metier",
+        "spec": "charpentier"
+      },
+      "difficulty": "intermediaire",
+      "drCible": 20,
+      "enjeu": "Test étendu de Métier (Charpentier) Intermédiaire (+0) — au total de 20 DR, le trou est rebouché.",
+      "form": "descripteur"
+    },
+    "maison": "MDG 13 l.700-756 : la réparation d’une voie d’eau demande 20 ou 30 DR et une Difficulté selon son Indice ; l’État, qui cumule les brèches, prend le barème de l’Indice 1."
   },
   {
     "id": "inondation",
@@ -2534,13 +2552,76 @@
                   ]
                 }
               }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "compare",
+                    "subject": {
+                      "who": "target",
+                      "condition": "inondation"
+                    },
+                    "op": "<",
+                    "value": {
+                      "who": "target",
+                      "characteristic": "endurance",
+                      "factor": 0.5
+                    }
+                  },
+                  {
+                    "kind": "compare",
+                    "subject": {
+                      "who": "target",
+                      "condition": "alourdi"
+                    },
+                    "op": ">",
+                    "value": 0
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "removeCondition",
+                      "id": {
+                        "id": "alourdi"
+                      },
+                      "all": true
+                    }
+                  ]
+                }
+              }
             }
           ]
         }
       }
     ],
     "marqueCouleur": "#3a6ab0",
-    "persistsAfterCombat": true
+    "persistsAfterCombat": true,
+    "recover": {
+      "characteristic": "force",
+      "difficulty": "intermediaire",
+      "aLaReussite": 0,
+      "rounds": 10,
+      "enjeu": "Dix Rounds à écoper, puis Test de Force Intermédiaire (+0) — 1 pion Inondation retiré par DR positif.",
+      "form": "descripteur"
+    },
+    "aLaSortie": [
+      {
+        "op": "removeCondition",
+        "id": {
+          "id": "alourdi"
+        },
+        "all": true
+      }
+    ]
   },
   {
     "id": "alourdi",
@@ -2571,6 +2652,14 @@
           "id": "ramer"
         },
         "bonus": -1
+      },
+      {
+        "op": "skillDRBonus",
+        "skill": {
+          "id": "metier",
+          "spec": "ingenieur"
+        },
+        "bonus": -1
       }
     ]
   },
@@ -2596,7 +2685,14 @@
     },
     "desc": "Le gréement ou les rames sont hors d'usage (Critique de bateau fluvial, MSRC 7) : tant qu'ils ne sont pas réparés ou remplacés, le bateau ne peut que se laisser dériver.",
     "marqueCouleur": "#6aa0c0",
-    "persistsAfterCombat": true
+    "persistsAfterCombat": true,
+    "passive": [
+      {
+        "op": "moveScale",
+        "num": 0,
+        "den": 1
+      }
+    ]
   },
   {
     "id": "gouvernail-brise",
@@ -2669,7 +2765,14 @@
     },
     "marqueCouleur": "#5a7a4a",
     "nonCumulable": true,
-    "persistsAfterCombat": true
+    "persistsAfterCombat": true,
+    "recover": {
+      "characteristic": "force",
+      "difficulty": "accessible",
+      "drCible": 10,
+      "enjeu": "Test étendu de Force Accessible (+20) — au total de 10 DR, le navire est dégagé des débris.",
+      "form": "descripteur"
+    }
   },
   {
     "id": "hors-de-controle",

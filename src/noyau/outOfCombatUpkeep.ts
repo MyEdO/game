@@ -19,7 +19,9 @@ import {
   saigneAuRound,
   inconscientAuSeuil,
   limiteDeCritiques,
+  isOutOfAction,
 } from '../engine/conditions';
+import { isPersistentCondition } from '../engine/persistence';
 import { suffocationAuRound } from '../engine/suffocation';
 import { escaladeEnCours } from '../engine/trauma';
 import { regimeDesBlessures } from '../engine/regimeDesBlessures';
@@ -97,11 +99,15 @@ function subitDesDegats(c: Readonly<Combatant>, effets: readonly EffetDEtatEnFin
 /** À 0 Blessure, un porteur agonise, pas un objet inanimé. LDB 18 l.15 ; MDG 13 l.656 */
 const agonise = (c: Readonly<Combatant>): boolean => c.wounds.current <= 0 && !isInanimate(c);
 
-/** Sans péril (agonie ou dégâts), un effet ne joue hors combat que s'il porte un Test ou dit sa conduite hors des Rounds
- *  de combat (Condition `roundDeCombat`). #1877 ; #6156 */
-function joueSansPeril({ effet }: EffetDEtatEnFinDeRound): boolean {
-  return flowHasTest(effet.flow) || flowLitLaCondition(effet.flow, 'roundDeCombat');
+/** Sans péril (agonie ou dégâts), un effet ne joue hors combat que s'il porte un Test, dit sa conduite hors des Rounds
+ *  de combat (Condition `roundDeCombat`), ou pose un État qui survit au combat. #1877 ; #6156 ; MDG 13 l.672-674 */
+function joueSansPeril({ effet }: EffetDEtatEnFinDeRound, cat: Catalogue): boolean {
+  return flowHasTest(effet.flow) || flowLitLaCondition(effet.flow, 'roundDeCombat')
+    || spellOps(effet.flow, 'target').some((op) => op.op === 'condition' && isPersistentCondition(op.id.id, cat));
 }
+
+/** Le porteur ne vit plus les Rounds : mort, ou objet inanimé hors de combat. MDG 13 l.674 */
+const neVitPlus = (c: Readonly<Combatant>, cat: Catalogue): boolean => !!c.dead || (isInanimate(c) && isOutOfAction(c, cat));
 
 /** `c` porte-t-il une durée en Rounds que `tickDurations` décompte, ou un compte de Rounds depuis la pose qu'il avance ? */
 function porteUneDureeEnRounds(c: Combatant): boolean {
@@ -142,7 +148,7 @@ function traiterLAgonie(c: Combatant, catalogue: Catalogue): EntreeDuJournal[] {
  *  LDB 18 l.15 ; LDB 16 l.115 ; CRB 038 l.9 */
 function roundsMuetsDevant(c: Readonly<Combatant>, fin: number, catalogue: Catalogue): number {
   const effets = effetsDEtatEnFinDeRound(c, catalogue);
-  if (subitDesDegats(c, effets) || effets.some(joueSansPeril) || faitPasserUnRound(c, fin, catalogue) || c.roundsAvantMortParCritiques != null) return 0;
+  if (subitDesDegats(c, effets) || effets.some((e) => joueSansPeril(e, catalogue)) || faitPasserUnRound(c, fin, catalogue) || c.roundsAvantMortParCritiques != null) return 0;
   if (!agonise(c)) return Infinity;
   if (effets.length || pendingPlusExtensions(c).some((o) => prolongationDue(o, fin)) || purgeDHorlogeDue(c, fin)
     || hemorragieImmediate(c, catalogue) || saigneAuRound(c) || inDeathCondition(c, catalogue) || suffocationAuRound(c, catalogue)) return 0;
@@ -206,12 +212,12 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
       for (const p of porteurs) {
         if (muets < 2) break;
         const lu = porteurDesRounds(get, p);
-        if (lu && !lu.dead) muets = Math.min(muets, roundsMuetsDevant(lu, finDesRounds, catalogue));
+        if (lu && !neVitPlus(lu, catalogue)) muets = Math.min(muets, roundsMuetsDevant(lu, finDesRounds, catalogue));
       }
       if (muets >= 2) {
         for (const p of porteurs) {
           const lu = porteurDesRounds(get, p);
-          if (!lu || lu.dead || !agonise(lu)) continue;
+          if (!lu || neVitPlus(lu, catalogue) || !agonise(lu)) continue;
           const c = p.sceneId === undefined ? lu as Combatant : hebergerLePnjGarde(get, set, p.sceneId, lu);
           mute = true;
           const sortie: Applique = [];
@@ -227,12 +233,12 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
     for (; index < porteurs.length; index++, entretien = undefined) {
       const p = porteurs[index];
       const lu = porteurDesRounds(get, p);
-      if (!lu || lu.dead) continue;
+      if (!lu || neVitPlus(lu, get().catalogue)) continue;
       const neuf = !entretien;
       if (!entretien) {
         const effets = effetsDEtatEnFinDeRound(lu, get().catalogue);
         const avecAgonie = agonise(lu) || lu.roundsAvantMortParCritiques != null || subitDesDegats(lu, effets);
-        if (!avecAgonie && !effets.some(joueSansPeril) && !faitPasserUnRound(lu, finDesRounds, get().catalogue)) continue;
+        if (!avecAgonie && !effets.some((e) => joueSansPeril(e, get().catalogue)) && !faitPasserUnRound(lu, finDesRounds, get().catalogue)) continue;
         entretien = { avecAgonie };
       }
       // Le PNJ qui vit ce Round entre parmi les acteurs en jeu, comme un héros. #5350
@@ -258,7 +264,7 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
 
       const { avecAgonie } = entretien;
       const effets = entretien.effetsRestants ?? effetsDEtatEnFinDeRound(c, get().catalogue)
-        .filter((e) => avecAgonie || joueSansPeril(e));
+        .filter((e) => avecAgonie || joueSansPeril(e, get().catalogue));
       for (const [position, { effet, stacks, condition }] of effets.entries()) {
         const avant = comptePorteursDeSuite(get());
         const lignes = applyTriggeredEffects(get, c, [effet], 'onRoundEnd', { set, rng: battleRng(), stacks, ...(condition ? { pertesDeFinDeRound: true } : {}) });
