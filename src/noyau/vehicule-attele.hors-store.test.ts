@@ -4,6 +4,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { schema as vehiculesSchema } from '../data/schemas/defs/vehicles';
 import vehiculesJson from '../data/vehicles.json';
@@ -17,7 +18,7 @@ import { fenetreADessiner } from '../hote/gestes';
 import { projeter } from '../hote/projection';
 import { actionGate, offresDeLActif } from './actionRegistry';
 import { lesDesA } from './battleRng.testkit';
-import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
+import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { heroDuDuel, donnerUnTourNeuf, MELEE } from './combatDeTest.testkit';
 import { bus, EVT } from './bus';
@@ -35,9 +36,12 @@ import { intentAllowedFor } from './netOwnership';
 import { franchirLeRound, jouerLeTourDeLIA, lancerLeRoundDu, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { chebyshev } from '../engine/grid';
+import { armeDeChoc } from './conduiteDeCoque';
 import { capEnCombat } from './planDeNavire';
 import { tableDesProblemes } from './problemeDeVehicule';
 import type { SceneEntity } from './monde/scene';
+import { HORIZON_DE_BENEFICE, valeurDeLaManoeuvre } from './monde/aiSpellValue';
+import { fermeturesDuFlux } from './verbesOuverts';
 
 const SOURCE = { book: 'LDB', page: 0 };
 const feuille = (...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: liste } });
@@ -69,7 +73,8 @@ poserLeDataset('propulsions', (l) => [...l, { ...l.find((p) => p.id === 'attelag
 poserLeDataset('vehicles', (l) => [...l, {
   ...l.find((v) => v.id === 'charrette')!, id: 'traineau-de-test', label: 'Traîneau', manoeuvre: undefined,
   propulsions: [{ propulsion: { id: 'joug-de-test' }, betes: { min: 1, max: 1 } }], stations: [{ station: { id: 'nacelle-de-test' } }, { station: { id: 'joug-de-test' } }],
-}, ((v) => ({ ...v, id: 'patache-de-test', label: 'Patache', stations: [...v.stations!, { station: { id: 'banc-de-test' } }] }))(l.find((v) => v.id === 'diligence')!)] as never);
+}, ...((v) => [{ ...v, id: 'patache-de-test', label: 'Patache' }, { ...v, id: 'coche-de-test', label: 'Coche', choc: undefined }, { ...v, id: 'tombereau-de-test', label: 'Tombereau', choc: 7 }, { ...v, id: 'carriole-de-test', label: 'Carriole', choc: l.find((x) => x.id === 'charrette')!.choc }]
+  .map((x) => ({ ...x, stations: [...v.stations!, { station: { id: 'banc-de-test' } }] })))(l.find((v) => v.id === 'diligence')!)] as never);
 
 let banc: Banc;
 const g = () => banc.getState();
@@ -82,15 +87,15 @@ const homme = (id: string, x: number, y: number, station?: string): SceneEntity 
 const bete = (id: string, creature = 'cheval-de-trait', station = 'attelage'): SceneEntity =>
   ({ id, kind: 'personnage', creature: { id: creature }, label: id, pos: { x: 5, y: 10 }, station: { id: station } }) as unknown as SceneEntity;
 const BETES = ['b1', 'b2', 'b3', 'b4'];
-const voiture = (equipage: string[], type = 'diligence'): SceneEntity =>
-  ({ id: 'char', kind: 'personnage', vehicule: { id: type }, pos: { x: 5, y: 10 }, facing: 'E', crewIds: equipage }) as SceneEntity;
+const voiture = (equipage: string[], type = 'diligence', ameliorations: string[] = []): SceneEntity =>
+  ({ id: 'char', kind: 'personnage', vehicule: { id: type }, pos: { x: 5, y: 10 }, facing: 'E', crewIds: equipage, upgrades: ameliorations.map((id) => ({ id })) }) as SceneEntity;
 
-interface Mise { conducteur?: 'heros' | 'cocher'; betes?: SceneEntity[]; type?: string; allies?: boolean; autres?: SceneEntity[]; plus?: object; station?: string }
+interface Mise { conducteur?: 'heros' | 'cocher'; betes?: SceneEntity[]; type?: string; allies?: boolean; autres?: SceneEntity[]; plus?: object; station?: string; ameliorations?: string[] }
 /** Le combat lancé par le geste du jeu : la voiture, ses bêtes, son conducteur (le héros, ou `cocher` que l'IA joue). */
-function lancer({ conducteur = 'heros', betes = BETES.map((id) => bete(id)), type = 'diligence', allies = true, autres = [], plus = {}, station = 'conduite' }: Mise = {}): void {
+function lancer({ conducteur = 'heros', betes = BETES.map((id) => bete(id)), type = 'diligence', allies = true, autres = [], plus = {}, station = 'conduite', ameliorations = [] }: Mise = {}): void {
   const h: Combatant = { ...heroDuDuel(), ...(conducteur === 'heros' ? { station } : {}) };
   banc.setState({ party: [h] });
-  const siens = [voiture([conducteur === 'heros' ? h.id : 'cocher', ...betes.map((b) => b.id)], type), ...betes, ...(conducteur === 'cocher' ? [homme('cocher', 5, 10, station)] : [])];
+  const siens = [voiture([conducteur === 'heros' ? h.id : 'cocher', ...betes.map((b) => b.id)], type, ameliorations), ...betes, ...(conducteur === 'cocher' ? [homme('cocher', 5, 10, station)] : [])];
   g().lancerLaScene(buildScene({
     id: 's', label: 'S', size: [40, 24], terrain: 'herbe', heroStart: { x: 3, y: 20 }, entities: [...siens, homme('adversaire', 38, 22), ...autres],
     encounters: [{ id: 'e', members: [...siens.map((e) => ({ entityId: { id: e.id }, ...(allies ? { side: 'allie' as const } : {}) })), { entityId: { id: 'adversaire' } }, ...autres.filter((e) => e.kind === 'personnage').map((e) => ({ entityId: { id: e.id } }))] }],
@@ -531,7 +536,7 @@ describe('tirer sur les rênes', () => {
   });
 });
 
-describe('l’Attaque de passage', () => {
+describe('les manœuvres de combat', () => {
   const PASSAGE = 'attaque-de-passage';
   const armer = (c: Combatant): void => { c.weapons = [{ ...MELEE, uid: `arme-${c.id}`, hand: 'main' }]; c.wounds = blessuresDeBase(200); };
   /** La patache au cap E, à l'allure 4, deux voyageurs à bord, un passant ennemi en `x`, `y`, son Initiative à `initiative`. */
@@ -566,6 +571,7 @@ describe('l’Attaque de passage', () => {
       if (etape()!.jet === 'defense') { g().jetLancer('defense'); g().jetValider('defense'); } else avanceEtapeCascade(g);
     }
   });
+  const jouees = (): string[] => g().battle!.log.flatMap(({ entree }) => (entree.sorte === 'geste' && entree.geste.verbe === 'joue' && entree.geste.entite.kind === 'manoeuvre' ? [entree.geste.entite.id] : []));
   const course = () => [ou(), entite().facing, lu('char').conduite];
   const engages = (): string[] => g().battle!.combatants.filter((c) => c.engagedWith?.length).map((c) => c.id);
   const refusDit = (): unknown => {
@@ -703,9 +709,190 @@ describe('l’Attaque de passage', () => {
     });
   });
 
+  describe('Piétiner et écraser', () => {
+    const PIETINER = 'pietiner-et-ecraser', TOUS = (): string[] => [hero(), 'v1', 'v2'];
+    /** Le conducteur, à l'Agilité `agilite`, mène son véhicule sur le passant, qui esquive à `esquive` : leurs d100 à `des`. */
+    const heurter = (agilite: number, esquive: number, { des = [12, 12], allure = 8, mise = {} as Mise, avant = (): void => undefined } = {}): void => {
+      passer(9, 10, { allure, mise });
+      lu('passant').characteristics = { ...lu('passant').characteristics, agilite: esquive };
+      avant();
+      coups = [];
+      essayer(PIETINER, () => { lu(hero()).characteristics = { ...lu(hero()).characteristics, agilite: agilite - 10 }; viser(true, PIETINER); });
+      lesDesA(5, des[0], () => g().jetLancer('cascade', etape()!.id));
+      lesDesA(5, des[1], () => g().jetValider('cascade'));
+    };
+    const oppositions = () => g().battle!.log.flatMap(({ entree }) => (entree.sorte === 'opposition' ? [entree] : []));
+    const net = (): number[] => oppositions().map((o) => o.attaquant.dr - o.defenseur.dr);
+    const degatsDuChoc = (): number[] => g().battle!.log.flatMap(({ entree }) => (entree.sorte === 'coup' && entree.issue.attaquant === lu('char').label && 'chiffres' in entree ? [entree.chiffres!.degats!] : []));
+    const chocHorsDR = (): number[] => degatsDuChoc().map((d) => d - net()[0]);
+    const perdu = () => [!!lu('passant').loseNextMovement, !!lu('passant').loseNextAction];
+
+    it.each<[string, number, number, number, () => string[], object]>([
+      ['+6 : le choc, À Terre, les bêtes et tous ceux à bord', 100, 1, 12, () => ['char', ...BETES, ...TOUS()], { net: 6, aTerre: true }],
+      ['+5 : le choc et ceux à bord, les bêtes non', 100, 10, 12, () => ['char', ...TOUS()], { net: 5 }],
+      ['+3', 100, 30, 12, () => ['char', ...TOUS()], { net: 3 }],
+      ['+2 : elle s’écarte, Mouvement et Action perdus', 100, 40, 12, TOUS, { net: 2, perdu: [true, true] }],
+      ['+0, à DR égal, le conducteur l’emporte', 100, 60, 12, TOUS, { net: 0, perdu: [true, true] }],
+      ['−0, à DR égal, l’esquive l’emporte : le Mouvement perdu, et la riposte', 70, 80, 52, TOUS, { net: 0, perdu: [true, false], riposte: true }],
+      ['−2', 70, 100, 42, TOUS, { net: -2, perdu: [true, false], riposte: true }],
+      ['−3 : le véhicule se renverse, nul ne frappe', 70, 100, 32, () => [], { net: -3, renverse: true }],
+    ])('%s', (_nom, agilite, esquive, de, frappent, attendu) => {
+      heurter(agilite, esquive, { des: [12, de] });
+      jouerLeReste();
+      const riposte = coups.some(([d]) => d === 'passant'), renverse = horsDUsage();
+      expect([coups.map(([d]) => d).filter((d) => d !== 'passant'), { net: net()[0], aTerre: lu('passant').conditions.some((e) => e.id === 'a-terre'), perdu: perdu(), riposte, renverse }])
+        .toEqual([frappent(), { aTerre: false, perdu: [false, false], riposte: false, renverse: false, ...attendu }]);
+      expect(course()).toEqual(renverse ? [{ x: 7, y: 10 }, 'E', { allure: 0, avanceAuRound: 1 }] : [{ x: 13, y: 10 }, 'E', { allure: 8, avanceAuRound: 1 }]);
+    });
+
+    it('le Test manqué : tout droit, sans opposition ni frappe ; à −6 DR, il se renverse', () => {
+      heurter(40, 1, { des: [60, 60] });
+      expect([oppositions(), coups, ou().x, horsDUsage()]).toEqual([[], [], 7, false]);
+      heurter(20, 1, { des: [95, 95] });
+      jouerLeReste();
+      expect([oppositions(), coups, horsDUsage()]).toEqual([[], [], true]);
+    });
+
+    it.each<[string, number, object]>([
+      ['son Tour entier, au-delà de la cible', 8, { allure: 8 }],
+      ['ce qu’un mur lui laisse', 5, { allure: 8, mise: { plus: { walls: MUR_EN(12) } } }],
+      ['la moitié, arrondie en dessous', 3, { allure: 7, mise: { type: 'carriole-de-test' } }],
+      ['celui que déclare un autre véhicule', 7, { allure: 8, mise: { type: 'tombereau-de-test' } }],
+      ['sans multiplicateur de Taille contre plus petit', 8, { allure: 8, avant: () => { lu('passant').size = 'tresPetite'; } }],
+      ['sans les faux', 8, { allure: 8, mise: { ameliorations: [] } }],
+      ['les faux : Percutant', 10, { allure: 8, mise: { ameliorations: ['faux-de-roues'] } }],
+    ])('le choc : %s', (_nom, degats, options) => {
+      heurter(100, 20, options);
+      expect(chocHorsDR()).toEqual([degats]);
+    });
+    it('les faux : +2 DR au jet gardé, qui heurte au lieu d’écarter ; rien à un Test manqué, à −6 DR juste', () => {
+      const FAUX = { mise: { ameliorations: ['faux-de-roues'] } };
+      heurter(100, 40, FAUX);
+      expect([net(), coups[0]]).toEqual([[4], ['char', 'passant']]);
+      heurter(40, 1, { des: [75, 75], ...FAUX });
+      jouerLeReste();
+      expect([oppositions(), coups, horsDUsage()]).toEqual([[], [], true]);
+    });
+
+    it('au cœur 5e, où Percutante n’est pas : les faux n’apportent que leurs DR', () => {
+      banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e() });
+      const [nus, armes] = [[], ['faux-de-roues']].map((ameliorations) => {
+        heurter(90, 20, { mise: { ameliorations } });
+        return [net()[0], chocHorsDR()];
+      });
+      expect(armes).toEqual([(nus[0] as number) + 2, nus[1]]);
+      expect(nus[1]).toEqual([8]);
+    });
+
+    it('qui ne peut se déplacer vaut 100, sans dé', () => {
+      heurter(100, 90, { des: [12, 2], avant: () => { poserLEtat(lu('passant'), 'empetre', 1, cat()); } });
+      expect([oppositions()[0].defenseur.roll, net(), coups[0]]).toEqual([100, [7], ['char', 'passant']]);
+    });
+
+    it('un véhicule sans choc n’a pas l’offre, et dit pourquoi', () => {
+      passer(9, 10, { allure: 8, mise: { type: 'coche-de-test' } });
+      const { refus } = availableAttacks(g().scene, lu(hero()), g().battle!, cat()).find((o) => o.id === PIETINER)!;
+      expect(humanizeRefus(refus!, cat())).toBe('le véhicule n’a pas de choc : il ne peut pas piétiner');
+      viser(true, PIETINER);
+      expect([g().pendingCascade, coups, ou()]).toEqual([null, [], { x: 5, y: 10 }]);
+    });
+
+    describe('contre un héros, un conducteur que l’IA joue', () => {
+      /** Le passant, du camp du cocher, se tient en (`x`, 10), le héros en (9, 10). */
+      const mener = (esquive: number, { ameliorations = [] as string[], x = 30, avant = (): void => undefined } = {}): void => {
+        lancer({ conducteur: 'cocher', allies: false, type: 'patache-de-test', ameliorations, betes: [...BETES.map((id) => bete(id)), homme('v1', 5, 10, 'banc-de-test')], autres: [homme('passant', x, 10)] });
+        lance(8);
+        lu(hero()).pos = { x: 9, y: 10 };
+        for (const id of ['v1', hero()]) armer(lu(id));
+        lu('cocher').characteristics = { ...lu('cocher').characteristics, agilite: 90 };
+        lu(hero()).characteristics = { ...lu(hero()).characteristics, agilite: esquive };
+        ordonner([hero(), 'cocher', 'v1']);
+        avant();
+        lesDesA(5, 12, () => { jouerLeTourDeLIA(banc, hero(), 'cocher'); });
+      };
+      const dansLaFenetre = (): string => JSON.stringify(zonesDeLEcran(g(), projeter(g(), 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(g()), null, null, [])['fenetre.corps']);
+      const esquiver = (d100: number): void => lesDesA(5, d100, () => g().jetLancer('cascade', etape()!.id));
+      const recharger = (): void => {
+        const relu = ouvrirLeBanc({ catalogue: cat() });
+        chargerSurLeBanc(relu, sauverLeBanc(banc));
+        banc = relu;
+      };
+
+      it('l’opposition se joue au siège du héros : son DR propre n’est pas le DR net, que lit le choc', () => {
+        mener(20);
+        esquiver(12);
+        lesDesA(5, 12, () => g().jetValider('cascade'));
+        jouerLeReste();
+        expect([degatsDuChoc(), coups]).toEqual([[8 + 3], [['char', hero()], ['v1', hero()], ['cocher', hero()]]]);
+      });
+
+      it('les faux se lisent dans la fenêtre, au jet du conducteur', () => {
+        mener(20, { ameliorations: ['faux-de-roues'] });
+        esquiver(12);
+        expect(dansLaFenetre()).toMatch(/Faux de roues.{0,80}\+2/);
+        mener(20);
+        esquiver(12);
+        expect(dansLaFenetre()).not.toContain('Faux de roues');
+      });
+
+      it('qui ne peut se déplacer vaut 100, et ne se relance pas', () => {
+        mener(80, { avant: () => { poserLEtat(lu(hero()), 'empetre', 1, cat()); } });
+        esquiver(12);
+        const { result } = etape()!;
+        expect(result).toMatchObject({ roll: 100, success: false });
+        const fermes = fermeturesDuFlux(g(), 'cascade');
+        expect([fermes.relancer, fermes.pactiser, fermes.inverser]).toEqual(['jetImpose', 'jetImpose', 'jetImpose']);
+        g().jetRelancer('cascade', etape()!.id);
+        expect(etape()!.result).toEqual(result);
+      });
+
+      it('relue d’une sauvegarde avant l’opposition, puis avant la fin de la course, la manœuvre se joue à l’identique', () => {
+        const piloter = (couper: () => void): unknown => {
+          mener(70);
+          expect(etape()!.kind).toBe('testDeclenche');
+          couper();
+          coups = [];
+          esquiver(12);
+          lesDesA(5, 12, () => g().jetValider('cascade'));
+          jouerLeReste('corpsAFrapper');
+          expect(lu('char').conduite!.parcouru).toBe(2);
+          couper();
+          choisir('v1');
+          jouerLeReste();
+          return [coups.map((c) => c.map((id) => (id === hero() ? 'heros' : id))), course(), g().pendingCascade];
+        };
+        const suivie = piloter(() => undefined);
+        expect(suivie).toEqual([[['v1', 'heros'], ['cocher', 'heros'], ['heros', 'v1']], [{ x: 13, y: 10 }, 'E', { allure: 8, avanceAuRound: 1 }], null]);
+        expect(piloter(recharger)).toEqual(suivie);
+      });
+
+      it('son estimation compte le choc, et croît quand la cible esquive mal ou ne peut se déplacer', () => {
+        mener(70);
+        const def = entreeDe('maneuvers', PIETINER, cat())!;
+        const estime = (agilite: number, sansChoc = false): number => {
+          const cible = { ...lu(hero()), characteristics: { ...lu(hero()).characteristics, agilite } };
+          const choc = sansChoc ? undefined : armeDeChoc(g(), lu('char'), lu(hero()), cat());
+          return valeurDeLaManoeuvre(def, lu('cocher'), [cible], { refEnemy: cible, horizon: HORIZON_DE_BENEFICE, catalogue: cat(), combatants: g().battle!.combatants, elan: 0, choc });
+        };
+        const vif = estime(60), lent = estime(20);
+        expect([estime(20, true) < lent, vif < lent]).toEqual([true, true]);
+        poserLEtat(lu(hero()), 'empetre', 1, cat());
+        expect(estime(60)).toBeGreaterThan(lent);
+      });
+
+      it('un allié sur la route : l’IA ne piétine pas', () => {
+        mener(20, { x: 7 });
+        jouerLeReste();
+        expect([jouees().includes(PIETINER), lu('passant').wounds.current]).toEqual([false, 40]);
+        mener(20);
+        expect(jouees()).toEqual([PIETINER]);
+      });
+    });
+  });
+
   describe('un conducteur que l’IA joue', () => {
     const mener = (x: number, y: number, gens: string[], avant = (): void => undefined, jusquAuBout = true): void => {
-      lancer({ conducteur: 'cocher', allies: false, type: 'patache-de-test', betes: [...BETES.map((id) => bete(id)), ...gens.map((id) => homme(id, 5, 10, 'banc-de-test'))], autres: [homme('passant', 8, 9)] });
+      lancer({ conducteur: 'cocher', allies: false, type: 'coche-de-test', betes: [...BETES.map((id) => bete(id)), ...gens.map((id) => homme(id, 5, 10, 'banc-de-test'))], autres: [homme('passant', 8, 9)] });
       lance(4);
       lu(hero()).pos = { x, y };
       for (const id of [...gens, hero()]) armer(lu(id));
@@ -714,7 +901,6 @@ describe('l’Attaque de passage', () => {
       lesDesA(5, 2, () => { jouerLeTourDeLIA(banc, hero(), 'cocher'); });
       if (jusquAuBout) jouerLeReste();
     };
-    const jouees = (): string[] => g().battle!.log.flatMap(({ entree }) => (entree.sorte === 'geste' && entree.geste.verbe === 'joue' && entree.geste.entite.kind === 'manoeuvre' ? [entree.geste.entite.id] : []));
     it('mène ses gens au flanc d’un adversaire de sa route', () => {
       mener(8, 12, ['v1']);
       expect([jouees(), coups[0], course()]).toEqual([[PASSAGE], ['v1', hero()], [{ x: 9, y: 10 }, 'E', { allure: 4, avanceAuRound: 1 }]]);

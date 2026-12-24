@@ -48,7 +48,7 @@
         }
       ]
     },
-    "maison": "SWC 05 l.45 chiffre la charrette et le chariot ; la diligence, qu’aucun livre ne chiffre, prend la même Manœuvrabilité.",
+    "maison": "SWC 05 l.45 chiffre la charrette et le chariot ; la diligence, qu’aucun livre ne chiffre, prend la même Manœuvrabilité, et le choc du chariot lourd (SWC 05 l.24), le plus proche d’elle par la masse.",
     "purchase": {
       "price": {
         "gold": 150,
@@ -121,7 +121,10 @@
         }
       }
     ],
-    "manoeuvre": -2
+    "manoeuvre": -2,
+    "choc": {
+      "mouvement": true
+    }
   },
   {
     "id": "chaise",
@@ -906,7 +909,13 @@
         }
       }
     ],
-    "manoeuvre": -2
+    "manoeuvre": -2,
+    "choc": {
+      "parTranche": 2,
+      "of": {
+        "mouvement": true
+      }
+    }
   },
   {
     "id": "charrette-a-bras",
@@ -1064,7 +1073,13 @@
         }
       }
     ],
-    "manoeuvre": -2
+    "manoeuvre": -2,
+    "choc": {
+      "parTranche": 2,
+      "of": {
+        "mouvement": true
+      }
+    }
   },
   {
     "id": "chariot-moyen",
@@ -1156,7 +1171,10 @@
         }
       }
     ],
-    "manoeuvre": -2
+    "manoeuvre": -2,
+    "choc": {
+      "mouvement": true
+    }
   },
   {
     "id": "chariot-lourd",
@@ -1248,7 +1266,10 @@
         }
       }
     ],
-    "manoeuvre": -2
+    "manoeuvre": -2,
+    "choc": {
+      "mouvement": true
+    }
   },
   {
     "id": "coracle",

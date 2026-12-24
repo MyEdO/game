@@ -1264,7 +1264,7 @@ function opposeDEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, 
   const auteur = opp.attackerId && !porteurEnVue(s, opp.attackerId)
     ? { ...opp, attackerName: nomEnVue(s, opp.attackerId) ?? '' }
     : opp;
-  const adversaire = ligne(opp.attackerId, libelleDuJetFige(auteur, cat), opp.aT, undefined, { id: 'adversaire', masque: revele ? opp.masque : 'roll', reference: referenceDuSujet(opp.test) }, cat);
+  const adversaire = ligne(opp.attackerId, libelleDuJetFige(auteur, cat), opp.aT, undefined, { id: 'adversaire', masque: revele ? opp.masque : 'roll', reference: referenceDuSujet(opp.test), modsDR: opp.modsDR }, cat);
   const jetDeReponse = reponse.genre === 'test' && reponse.jet;
   const naturel = r && jetDeReponse && jetPropre(r, true, jetDeReponse.forcee, cat);
   const test = naturel && hydrateTR({ ...naturel, base });

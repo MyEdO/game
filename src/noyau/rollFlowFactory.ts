@@ -466,7 +466,7 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
   premierJet?: (get: Get, set: Set, p: P) => boolean;
   /** Patch de re-rendu après mutation en place de l'acteur. Défaut : `touchActors` (combat ⇄ groupe). */
   touch?: (s: Jeu) => PatchDeFlux;
-  /** Le jet du slot est IMPOSÉ (2ᵉ frappe du Maniement de deux armes, LDB 10 l.767-773) : ni relance, ni Pacte, ni
+  /** Le jet du slot est IMPOSÉ (2ᵉ frappe du Maniement de deux armes, LDB 10 l.767-773 ; dé que l'étape vaut, SWC 05 l.125) : ni relance, ni Pacte, ni
    *  inversion, ni annulation. Absent : aucun jet imposé. */
   jetImpose?: (slot: Slot) => boolean;
   /** Le jet du pending est FIGÉ par une réaction déjà jouée contre lui : ce qui le change (relance, +1 DR, Pacte,

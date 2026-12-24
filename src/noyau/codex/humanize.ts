@@ -379,7 +379,7 @@ function subjectNoun(s: CompareSubject, cat: Catalogue, auteur?: PlayerText): st
   if ('ecart' in s) return t('codex.sujet.ecart', { ecart: libelleDeLEcart(s.ecart), qui: who, autre: whoLabel(s.who === 'caster' ? 'target' : 'caster') });
   const FIELD: Record<typeof s.field, string> = {
     woundsCurrent: 'les PB', woundsMax: 'les PB maximum', size: 'la Taille', cranDeTaille: 'le cran de Taille', advantage: "l'Avantage", blessuresRecues: 'les Blessures reçues de la touche',
-    armureDuCorps: "l'Armure portée au corps", meilleureArme: 'les Dégâts de la meilleure arme', armesAPoudre: 'les armes à poudre portées', initiativeDeCombat: "l'Initiative de combat", joursSansManger: 'les jours sans manger', age: "l'âge", blessuresCritiques: 'les Blessures critiques portées', destin: 'les Points de Destin',
+    armureDuCorps: "l'Armure portée au corps", meilleureArme: 'les Dégâts de la meilleure arme', armesAPoudre: 'les armes à poudre portées', initiativeDeCombat: "l'Initiative de combat", joursSansManger: 'les jours sans manger', age: "l'âge", blessuresCritiques: 'les Blessures critiques portées', destin: 'les Points de Destin', mouvement: 'le Mouvement',
   };
   return t('codex.sujet.champ', { champ: FIELD[s.field], qui: who });
 }
@@ -1049,7 +1049,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'grantWeapon': return o.profilDeLaForme ? t('codex.op.octroiDArme.profil', { nom: o.label }) : t('codex.op.octroiDArme', { nom: o.label, bf: o.plusBF ? 'BF+' : '', degats: humanizeFormula(o.damage, cat) });
     case 'grantNaturalWeapon': return t('codex.op.octroiDArmeNaturelle', { nom: o.label, bf: o.plusBF !== false ? 'BF+' : '', degats: humanizeFormula(o.damage, cat) });
     case 'grantFreeAttack': return [
-      t(o.frappeurs ? `codex.op.attaqueGratuite.${o.frappeurs}${o.sansAction ? '.sansAction' : ''}` as const : 'codex.op.attaqueGratuite'),
+      t(o.weapon === 'choc' ? 'codex.op.attaqueGratuite.choc' : o.frappeurs ? `codex.op.attaqueGratuite.${o.frappeurs}${o.sansAction ? '.sansAction' : ''}` as const : 'codex.op.attaqueGratuite'),
       typeof o.weapon === 'object' ? t('codex.op.attaqueGratuite.arme', { arme: refLabel('trappings', o.weapon.objet, undefined, cat) }) : '',
       o.contre ? t(`codex.op.attaqueGratuite.contre.${o.contre}`) : '',
       o.sansAction && !o.frappeurs ? t('codex.op.attaqueGratuite.sansAction') : '',
@@ -1526,9 +1526,10 @@ const porteeDIntermede = (o: { groupe?: true; parLEntreprise?: true; investisseu
 export const dureeDeLaFeuille = (e: EffectOp, cat: Catalogue = catalogueDuProcessus()): string =>
   (e.pendantJours === undefined ? '' : ` (${t('codex.op.pendantJours', { n: humanizeFormula(e.pendantJours, cat), s: plural(e.pendantJours, '', 's') })})`);
 
-/** Ce qu'un nœud `test` ajoute au nom de son Test : l'auteur qui le jette (`jeteur`) et le DR exigé (`requireSL`). #7491 */
-export const precisionsDuJet = ({ jeteur, requireSL }: Pick<FlowTest, 'jeteur' | 'requireSL'>): string =>
-  `${jeteur ? t('codex.flow.jetDeLAuteur') : ''}${requireSL ? t('codex.flow.jetAuDR', { n: requireSL }) : ''}`;
+/** Ce qu'un nœud `test` ajoute au nom de son Test : l'auteur qui le jette (`jeteur`), le DR exigé (`requireSL`) et le dé qu'il
+ *  vaut sans jet (`deImpose`). #7491 */
+export const precisionsDuJet = ({ jeteur, requireSL, deImpose }: Pick<FlowTest, 'jeteur' | 'requireSL' | 'deImpose'>, etats: readonly EtatDeclare[], cat: Catalogue): string =>
+  `${jeteur ? t('codex.flow.jetDeLAuteur') : ''}${requireSL ? t('codex.flow.jetAuDR', { n: requireSL }) : ''}${deImpose ? t('codex.flow.deImpose', { de: deImpose.de, cond: humanizeCondition(deImpose.when, etats, false, cat) }) : ''}`;
 
 /** Effet MÉCANIQUE d'un Flow en prose JOUEUR — « Si {condition}, {conséquence}. » / « Jet de … : en cas
  *  de réussite … ». Switch EXHAUSTIF sur les 5 kinds de Flow (never en default). SOURCE UNIQUE joueur. */
@@ -1548,7 +1549,7 @@ export function humanizeFlow(f: Flow, etats: readonly EtatDeclare[], cat: Catalo
       const who = testSkillLabel(f.test, cat) ?? t('codex.flow.unTest');
       // lecture déclarée : la fiche Codex dit la Condition d'accès authorée
       const { gate } = f.test;
-      const sujet = `${deElide(who)}${precisionsDuJet(f.test)}${gate ? t('codex.flow.jetGate', { cond: humanizeCondition(gate, etats, false, cat) }) : ''}`;
+      const sujet = `${deElide(who)}${precisionsDuJet(f.test, etats, cat)}${gate ? t('codex.flow.jetGate', { cond: humanizeCondition(gate, etats, false, cat) }) : ''}`;
       return t(f.test.opposed ? 'codex.flow.jetOppose' : f.test.interlocuteur ? 'codex.flow.jetDeLInterlocuteur' : f.test.chacun ? `codex.flow.jetChacun.${f.test.chacun}` as const : 'codex.flow.jet', { sujet, ok: humanizeFlow(f.reussite, etats, cat) || t('codex.flow.rien'), ko: humanizeFlow(f.echec, etats, cat) || t('codex.flow.rien') });
     }
     case 'choix': {

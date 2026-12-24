@@ -1645,6 +1645,8 @@ export interface OpposedFreeze {
   /** Bonus de DR ajouté au jet du DÉFENSEUR avant l'opposition (Piège-lame, LDB 62 l.280) — `FlowTest.
    *  opposed.bonusSL` figé : chaque (re)résolution oppose `def.sl + bonusSL` à `aT`. Absent/0 = Assommante. */
   bonusSL?: number;
+  /** Les lignes de DR ajoutées au jet figé de l'attaquant, déjà comptées dans `aT` (`FlowTest.opposed.attackerBonusSL`). SWC 05 l.125 */
+  modsDR?: LigneDeDR[];
   /** Difficulté DÉCLARÉE de l'opposition (LDB 12 l.166) — celle du pré-jet de l'attaquant, que sa ligne
    *  LIT ; le défenseur jette la sienne, résolue (`resoudreFlowTest`). Absente pour un freeze réhydraté
    *  sans elle. */
@@ -2335,6 +2337,8 @@ export interface CascadeStepMeta {
    *  sérialisable, restauré en `ctx.target` par l'applier. Absent ⇒ la cible = le porteur (Frappe réactive : Test sur
    *  soi, le tiers voyage dans `freeAttack`). */
   choiceTargetId?: string;
+  /** Le dé que vaut l'étape, sans jet (`FlowTest.deImpose`). SWC 05 l.125 */
+  deImpose?: 100;
   /** CONTINUATION reprise APRÈS la branche d'un `testDeclenche`/`choixDeclenche` enfoui dans un Flow (le
    *  reste du `seq` qui suivait le nœud). Pur-donnée (voyage en coop) ; rejouée par l'applier via
    *  `runCombatFlow`. Absent (= EMPTY_FLOW) pour un nœud top-level (Mâchoires) → aucune suite. */

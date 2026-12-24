@@ -470,7 +470,7 @@ export type RaisonDuRefus =
   | { motif: 'manoeuvreFermee'; manoeuvre: NomDeDonnee; condition: Condition }
   /** `minute` : celle de `gameTime` où elle rouvre. */
   | { motif: 'manoeuvreEnDelai'; manoeuvre: NomDeDonnee; minute: number }
-  | { motif: 'attelageIncomplet' | 'vehiculeHorsDUsage' | 'vehiculeALArret' | 'vehiculeDejaAvance' }
+  | { motif: 'attelageIncomplet' | 'vehiculeHorsDUsage' | 'vehiculeALArret' | 'vehiculeDejaAvance' | 'vehiculeSansChoc' }
   | { motif: 'stationDejaServie'; station: NomDeDonnee }
   /** Le véhicule n'a que `reserve` points de `jauge`, la manœuvre en coûte `cout`. */
   | { motif: 'reserveDuVehicule'; jauge: NomDeDonnee; cout: number; reserve: number }

@@ -34,6 +34,7 @@ import { effectiveWeaponDamage } from './weaponDamage';
 import { armeAPoudre } from './oups';
 import { weaponIdentity } from './items';
 import { effetsAgissants } from './suspension';
+import { effectiveMovement } from './encumbrance';
 
 /** Pose le champ `cle` de la vue en PARESSEUX : `calcul` ne tourne qu'au premier accès, puis se mémoïse.
  *  La vue se rebâtit à CHAQUE évaluation de Condition, et ces champs ne sont lus que par une famille.
@@ -89,6 +90,7 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
   if (c.initiative !== undefined) vue.initiativeDeCombat = c.initiative;
   if (c.details?.age !== undefined) vue.age = c.details.age;
   if (c.fate !== undefined) vue.destin = c.fate;
+  paresseux(vue, 'mouvement', () => effectiveMovement(c, cat));
   if (c.career) vue.statut = (devant) => actorStatus(c, cat, devant);
   return vue;
 }

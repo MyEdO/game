@@ -10675,7 +10675,7 @@
     "source": {
       "book": "sea-wardens-of-cothique",
       "page": 78,
-      "note": "SWC 05 l.101-111, l.137-141"
+      "note": "SWC 05 l.101-111, l.121-141"
     },
     "descRef": {
       "book": "sea-wardens-of-cothique",
@@ -10688,6 +10688,14 @@
           "b0": 1,
           "b1": 6,
           "sum": "fb07b9aab7af6171"
+        },
+        {
+          "kind": "blocs",
+          "sec": "trample-and-crush",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "47c2bbaccee7454d"
         },
         {
           "kind": "blocs",
@@ -10717,6 +10725,9 @@
       },
       {
         "id": "attaque-de-passage"
+      },
+      {
+        "id": "pietiner-et-ecraser"
       }
     ],
     "rendu": null

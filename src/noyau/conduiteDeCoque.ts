@@ -8,13 +8,17 @@
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { isOutOfAction } from '../engine/conditions';
 import { isVehicle } from '../engine/coque';
+import { caracDuCombattant, valeurSansTirage } from '../engine/formule';
+import { buildWeapon } from '../engine/items';
+import { hullNavalTraits } from '../engine/navalTraits';
 import { nomDe } from '../engine/nom';
 import { effectiveMovement } from '../engine/encumbrance';
 import { casesDansLaPortee } from '../engine/grid';
 import type { GameOp } from '../engine/ops';
 import { rangeesDeRegle } from '../engine/reglesChiffrees';
 import { METRES_PAR_POINT_DE_MOUVEMENT } from '../engine/seaNavigation';
-import type { Combatant } from '../engine/types';
+import type { Combatant, Weapon } from '../engine/types';
+import { armeSousLaConsequence } from '../engine/weaponDamage';
 import { echelleDe, echelleDuFait, sceneMetresPerTile } from '../geometry/grid';
 import { DIR8_DELTA, DIR8_ORDER, rotateDir8, type Dir8 } from '../geometry/dir8';
 import { t } from '../i18n';
@@ -84,25 +88,31 @@ function avancer(get: Get, set: Set, coque: Combatant): void {
 
 type Visee = NonNullable<Extract<GameOp, { op: 'avancerLaCoque' }>['vers']>;
 
+/** La course de `coque` au cap `cap` ce Round, `cases` au plus, `cible` ne la gênant pas : ses ancres praticables depuis la case où
+ *  elle est, chacune à son rang. SWC 05 l.101, l.141 */
+function courseAuCap(scene: Scene, battle: BattleState, coque: Combatant, cible: Combatant, cap: Dir8, cases: number, cat: Catalogue): { rang: number; pos: Pt }[] {
+  const depart = garanti(coque.pos, coque.id, 'case de la coque'), { gx, gy } = DIR8_DELTA[cap];
+  const pas = scene.deplacement === 'libre' ? 1 / Math.hypot(gx, gy) : 1;
+  const porteur = corpsQuiPorte(battle.combatants, cible);
+  const sansCible = { combatants: battle.combatants.filter((c) => corpsQuiPorte(battle.combatants, c) !== porteur) };
+  const a = (rang: number) => ({ rang, pos: { ...depart, x: depart.x + gx * pas * rang, y: depart.y + gy * pas * rang } });
+  const course = [a(0)];
+  for (let ici = course[0]; ici.rang < cases; ici = course[course.length - 1]) {
+    const suivante = a(Math.min(cases, ici.rang + 1));
+    if (!laCoqueTient(scene, sansCible, coque, ici.pos, suivante.pos, cat)) break;
+    course.push(suivante);
+  }
+  return course;
+}
+
 /** La route de `coque` au virage `virage`, jusqu'où `cible` ne la gêne pas : ses ancres, le rang où elle est au contact de `cible`
  *  sur le point de la couvrir (`contact`), ou la jouxte et passe sans jamais la couvrir (`flanc`). SWC 05 l.141 */
 function routeAuCap(scene: Scene, battle: BattleState, coque: Combatant, cible: Combatant, cap: Dir8, cases: number, vers: Visee, cat: Catalogue): { rang: number; chemin: Pt[] } | null {
-  const depart = garanti(coque.pos, coque.id, 'case de la coque'), { gx, gy } = DIR8_DELTA[cap];
-  const pas = scene.deplacement === 'libre' ? 1 / Math.hypot(gx, gy) : 1;
-  const a = (n: number): Pt => ({ ...depart, x: depart.x + gx * pas * n, y: depart.y + gy * pas * n });
   const porteur = corpsQuiPorte(battle.combatants, cible);
-  const sansCible = { combatants: battle.combatants.filter((c) => corpsQuiPorte(battle.combatants, c) !== porteur) };
-  const chemin = [a(0)];
-  let jouxte: number | undefined, couvre: number | undefined;
-  for (let n = 0; n < cases; n = Math.min(cases, n + 1)) {
-    const suivant = a(Math.min(cases, n + 1));
-    if (!laCoqueTient(scene, sansCible, coque, a(n), suivant, cat)) break;
-    if (auContact(scene, { ...coque, pos: a(n) }, porteur, cat)) jouxte ??= n;
-    if (!laCoqueTient(scene, battle, coque, a(n), suivant, cat)) couvre ??= n;
-    chemin.push(suivant);
-  }
-  const rang = vers === 'contact' ? couvre : couvre === undefined ? jouxte : undefined;
-  return rang === undefined ? null : { rang, chemin };
+  const course = courseAuCap(scene, battle, coque, cible, cap, cases, cat), pas = course.slice(1);
+  const couvre = pas.findIndex(({ pos }, i) => !laCoqueTient(scene, battle, coque, course[i].pos, pos, cat));
+  const arrivee = vers === 'contact' ? couvre : couvre < 0 ? pas.findIndex((_, i) => auContact(scene, { ...coque, pos: course[i].pos }, porteur, cat)) : -1;
+  return arrivee < 0 ? null : { rang: course[arrivee].rang, chemin: course.map(({ pos }) => pos) };
 }
 
 /** Comment `coque` mène à `cible` ce Round (`routeAuCap`) : le plus petit virage, en crans d'octant signés jusqu'à 90°, dont la route
@@ -118,6 +128,30 @@ export function routeVers(scene: Scene | null, battle: BattleState, coque: Comba
     if (route) return { virage, cases: route.rang, chemin: route.chemin };
   }
   return null;
+}
+
+/** L'arme de choc de `coque` contre `cible` (`vehicles.json › choc`), sous ce que ses Améliorations y changent
+ *  (`naval-traits.json › choc`) : de mêlée, sans Bonus de Force, Inoffensive, ses Dégâts lus sur le Mouvement parcouru du Tour
+ *  entier, la course en cours finie ou celle qui y mène ; `undefined` sans choc ou sans course. SWC 05 l.73, l.83, l.125-132 */
+export function armeDeChoc({ scene, battle }: { scene: Scene | null; battle: BattleState | null }, coque: Combatant, cible: Combatant, cat: Catalogue): Weapon | undefined {
+  const choc = entreeDe('vehicles', coque.creatureId, cat)?.choc, cap = capEnCombat({ scene, catalogue: cat }, coque.id);
+  if (!choc || !scene || !battle || !cap) return undefined;
+  const cases = casesDeLAllure(scene, allureTenue(battle, coque, cat)), parcouru = coque.conduite?.parcouru;
+  let courues: number;
+  if (parcouru === undefined) {
+    const route = routeVers(scene, battle, coque, cible, 'contact', cat);
+    if (!route) return undefined;
+    courues = Math.min(cases, route.chemin.length - 1);
+  } else {
+    const reste = courseAuCap(scene, battle, coque, cible, cap, cases - parcouru, cat);
+    courues = parcouru + reste[reste.length - 1].rang;
+  }
+  const mouvement = Math.floor(courues * sceneMetresPerTile(scene) / METRES_PAR_POINT_DE_MOUVEMENT);
+  const arme = buildWeapon({
+    label: t('arme.choc'), type: 'melee', uid: `choc:${coque.id}`, qualities: [{ id: 'inoffensive' }],
+    damage: { plusBF: false, flat: valeurSansTirage(choc, { ...caracDuCombattant(coque, cat), mouvement: () => mouvement }, cat) },
+  });
+  return hullNavalTraits(coque, cat).reduce((w, { id }) => armeSousLaConsequence(w, entreeDe('navalTraits', id, cat)?.choc), arme);
 }
 
 /** `coque` vire et avance jusqu'à `cible` (`routeVers`), son allure gardée. SWC 05 l.141 */

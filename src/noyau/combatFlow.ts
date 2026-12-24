@@ -946,7 +946,7 @@ import { capEnCombat, provenanceDesNavires, vientDeFace } from './planDeNavire';
 import { ouvrirLUsure } from './usureDArmure';
 import { bearingPostes, mostArmedSide } from './monde/shipBattery';
 import { manoeuvrerParLeBarreur, viragesAdmis } from './shipManeuver';
-import { avancerLesCoquesLancees } from './conduiteDeCoque';
+import { armeDeChoc, avancerLesCoquesLancees } from './conduiteDeCoque';
 import { crewedFireWeapon } from '../engine/crewedWeapon';
 import { warMachineFireWeapon, warMachineCrewRequired } from '../engine/warMachineCrew';
 import { machineEnMarche, machineSansEmploi, pushCrewOk } from './siegePush';
@@ -7011,9 +7011,11 @@ const flowOffreUneAttaqueGratuite = (get: Get, actor: Combatant, flow: Flow, fa:
 
 /** L'arme employée par `actor` contre `target` dans l'attaque gratuite `op`, sous son contexte (`weaponContextOf`) : celle que
  *  `op.weapon` désigne, `uid` d'abord, ou celle du catalogue qu'il nomme, tenue ou non ; la frappe `enCharge` la porte
- *  comme en Charge, et `bonusDegats` s'y ajoute. LDB 10 l.500 ; SWC 05 ; TOS 29 ; HEP 30 */
+ *  comme en Charge, et `bonusDegats` s'y ajoute ; `choc`, celle du véhicule `actor` (`armeDeChoc`). LDB 10 l.500 ; SWC 05 ;
+ *  TOS 29 ; HEP 30 */
 function armeDeLaFrappeAccordee(get: Get, actor: Combatant, target: Combatant, op: Extract<GameOp, { op: 'grantFreeAttack' }>, uid?: string): Weapon | undefined {
   const { battle, scene, campaignNarratif, catalogue: cat } = get();
+  if (op.weapon === 'choc') return armeDeChoc(get(), actor, target, cat);
   const resolveTrapping = objetDuNarratif(campaignNarratif, cat);
   const duCatalogue = typeof op.weapon === 'object' ? gabaritDObjet(op.weapon.objet.id, resolveTrapping, contexteDeNaissanceDObjet(actor, cat), cat) : undefined;
   if (duCatalogue === null) return undefined;
@@ -7029,7 +7031,7 @@ function armeDeLaFrappeAccordee(get: Get, actor: Combatant, target: Combatant, o
 /** Résout UNE attaque gratuite de talent contre la cible `fa.targetId` (un TIERS : le chargeur pour Frappe
  *  réactive, la victime touchée pour Assaut féroce) : l'offre (`attaqueGratuiteOffrable`), l'achat
  *  (`acheterUneAttaque`), l'usage compté au Round ; puis frappe INSTANTANÉE à l'arme
- *  que désigne `op.weapon` (`armeDeLaFrappeAccordee`), ou sur le jet de l'auteur qui vaut jet d'attaque, sans défense (`surLeJetDeLAuteur`, HEP 30), Action préservée. Le plafond borne aussi la récursion (un onHit qui touche → +1 attaque, recomptée
+ *  que désigne `op.weapon` (`armeDeLaFrappeAccordee`), ou sur le jet de l'auteur qui vaut jet d'attaque, sans défense (`surLeJetDeLAuteur`, HEP 30 ; `choc`, SWC 05 l.125), Action préservée. Le plafond borne aussi la récursion (un onHit qui touche → +1 attaque, recomptée
  *  → s'arrête au niveau). Appelée par `accorderLAttaqueGratuite` quand `runCombatFlow` exécute le `effet`/`grantFreeAttack`
  *  (le Test préalable a déjà réussi en amont, c'est un nœud Flow). L'attaque accordée, la ligne du geste de `source`, l'entité
  *  qui l'accorde, s'écrit avant la frappe. */
@@ -7047,6 +7049,7 @@ function applyTalentFreeAttack(get: Get, set: SetFn, actor: Combatant, op: Extra
   if (!arme) return undefined;
   // CRB 036 l.209 : le Pistolet de l'autre main.
   if (arme.type !== 'melee' && !(autreMain && canFireWhileEngaged(arme, cat))) return undefined;
+  if (op.weapon === 'choc' && !jetDeLAuteur?.success) return undefined;
   if (op.surLeJetDeLAuteur && (!jetDeLAuteur?.success || distanceDeLAttaque({ scene: get().scene, battle: garanti(get().battle, actor.id, 'combat de la frappe') }, actor, target, arme, cat) > reachTiles(arme, sceneMetresPerTile(get().scene)))) return undefined;
   // CRB 086 l.246
   const sansOpposition = !!autreMain && !!fa.apresLeCoup?.touche && porteLaParade(actor, arme, cat);
@@ -7061,6 +7064,10 @@ function applyTalentFreeAttack(get: Get, set: SetFn, actor: Combatant, op: Extra
   // (`jetValider('attaque')` → `hero`) ou à l'automate (`aiAttack` → `auto`), partition de `aiDriven`.
   const enchainement: EnchainementDuCoup = aiDriven(get(), actor) ? { mode: 'auto' } : { mode: 'heros', wasChain: false };
   const suite: SuiteDeCoup = { restitution: { prevActed }, manoeuvre: { id: fa.key }, enchainement, ...(fa.lacherLaCible ? { lacherLaCible: true } : {}) };
+  // SWC 05 l.73, l.125-132
+  if (op.weapon === 'choc' && jetDeLAuteur)
+    return applyAttackResult(get, set, actor, target, arme, toucheAuJetPose(actor, target, arme, { ...jetDeLAuteur, piece: true, label: arme.label, base: jetDeLAuteur.target, modifier: 0 }, jetDeLAuteur.sl,
+      { deFace: vientDeFace(get(), actor, target), catalogue: cat }, false, { sb: 0, size: target.size }), { suite });
   // HEP 30
   if (op.surLeJetDeLAuteur && jetDeLAuteur)
     return applyAttackResult(get, set, actor, target, arme, resolveMeleePassive(actor, target, arme, jetDeLAuteur, { catalogue: cat }), { suite });
@@ -12289,8 +12296,9 @@ function techniqueVoulue(get: Get, enemy: Combatant, cible: Combatant, offres: r
 /** La valeur attendue de l'offre d'Action `id`, manœuvre `def` d'`enemy` contre `cible`, sur les `affected` qu'elle atteint, le tort
  *  fait aux siens retranché. #7491 ; CRB 115 l.374 */
 function valeurDeLOffre(get: Get, enemy: Combatant, id: string, def: ManeuverDef, cible: Combatant, affected: readonly Combatant[]): number {
-  const { catalogue: cat } = get(), battle = get().battle!;
+  const { catalogue: cat } = get(), battle = get().battle!, coque = vehiculeDeBord(battle.combatants, enemy, cat);
   const ctx = {
+    choc: coque && armeDeChoc(get(), coque, cible, cat),
     elan: spendableAdvantage(battle, enemy), refEnemy: cible, horizon: HORIZON_DE_BENEFICE, catalogue: cat, combatants: battle.combatants,
     aSonAction: (c: Combatant) => c.id !== enemy.id && aUneActionADonner(battle, c), indice: attaqueDeCle(traitsPortes(enemy, cat), id, cat)?.indice,
   };

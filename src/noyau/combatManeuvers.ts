@@ -324,7 +324,7 @@ const issuesDesEffets = (effets: ReturnType<typeof maneuverEffects>): GameOp[][]
 
 /** Pourquoi la manœuvre `def` est fermée à `c` : sa Condition d'ouverture (`ouverte`), jugée sur la vue de `c`
  *  (`conditionLockCtx`) et l'Engagement où son Tour l'a trouvé (`engageAuDebutDuTour`), est fausse ; son délai court
- *  (`poserLeDelai`) ; la station qui la donne a servi ce Round (`stationAUnGeste`) ; la réserve du véhicule est sous son prix (`cout`) ; elle conduit un véhicule hors d'usage (`vehiculeHorsDUsage`) ; elle suit la route d'un véhicule sans attelage en ligne, à l'arrêt ou déjà avancé (`routeVers`) ; ou elle prend le Mouvement, qui n'est pas intact. Prédicat UNIQUE du gate `manoeuvre-ouverte`, du
+ *  (`poserLeDelai`) ; la station qui la donne a servi ce Round (`stationAUnGeste`) ; la réserve du véhicule est sous son prix (`cout`) ; elle conduit un véhicule hors d'usage (`vehiculeHorsDUsage`) ; elle suit la route d'un véhicule sans attelage en ligne, à l'arrêt ou déjà avancé (`routeVers`), ou frappe du choc d'un véhicule qui n'en a pas (`vehicles.json › choc`) ; ou elle prend le Mouvement, qui n'est pas intact. Prédicat UNIQUE du gate `manoeuvre-ouverte`, du
  *  verbe, d'`availableAttacks` et de la file des gratuites. #7491 ; CRB 115 l.374 ; SWC 05 l.141 */
 export function refusDeLaManoeuvre(scene: Scene | null, battle: BattleState, c: Combatant, def: ManeuverDef, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   if (def.ouverte && !evalCondition(def.ouverte, { ...conditionLockCtx(c, cat), engaged: battle.engageAuDebutDuTour === c.id }, cat))
@@ -343,6 +343,7 @@ export function refusDeLaManoeuvre(scene: Scene | null, battle: BattleState, c: 
   }
   if (def.ciblage === 'surLaRoute') {
     if (!coque || !attelageComplet(battle, coque, cat)) return { motif: 'attelageIncomplet' };
+    if (!entreeDe('vehicles', coque.creatureId, cat)?.choc && issuesDesEffets(maneuverEffects(def)).some((ops) => ops.some((o) => o.op === 'grantFreeAttack' && o.weapon === 'choc'))) return { motif: 'vehiculeSansChoc' };
     if (!coque.conduite?.allure) return { motif: 'vehiculeALArret' };
     if (coque.conduite.avanceAuRound === battle.round) return { motif: 'vehiculeDejaAvance' };
   }

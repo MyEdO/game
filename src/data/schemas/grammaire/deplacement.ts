@@ -5,6 +5,7 @@ import { COUCHES_DE_PAYSAGE } from '../paysages';
 import { structureDuDomaine } from './interne/domaine';
 import { nommerChamps } from './meta';
 import { recordDIds, ref } from './ref';
+import { consequenceDeManiementSchema } from './reference';
 import { difficultySchema, enumNomme } from './valeurs';
 
 /** Une voie d'un véhicule, et le Mouvement et la longueur qu'elle lui fixe. MSRC 07 l.172-182 ; MDG 13 l.9 */
@@ -27,6 +28,17 @@ export const propulsionApporteeSchema = structureDuDomaine(nommerChamps(z.strict
   propulsion: ref('propulsion'),
   m: recordDIds('voieDeDeplacement', z.number().positive()).optional(),
 }), { propulsion: { label: 'Propulsion' }, m: { label: 'Mouvement par voie' } }), { raison: 'la propulsion qu’une Amélioration de navire ajoute', ticket: 7491 });
+
+/** Ce qu'une Amélioration change à l'arme de choc du véhicule (`armeDeChoc`), au vocabulaire de `ConsequenceDeManiement` ;
+ *  `drDuConducteur` : ce que gagne le jet gardé du conducteur (`attackerBonusSL`). SWC 05 l.81-83 */
+export const chocAmelioreSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  ...consequenceDeManiementSchema.pick({ qualites: true, removeQualities: true }).shape,
+  drDuConducteur: z.number().int().optional(),
+}), {
+  qualites: { label: 'Atouts et Défauts', hint: 'Remplacent ceux de même id du choc' },
+  removeQualities: { label: 'Atouts et Défauts ôtés' },
+  drDuConducteur: { label: 'DR du conducteur', hint: 'Ajoutés au jet gardé du conducteur qui piétine' },
+}), { raison: 'ce qu’une Amélioration change au choc d’un véhicule', ticket: 7491 });
 
 /** Un palier du rythme forcé. MDG 13 l.95-107 */
 export const rythmeForceSchema = structureDuDomaine(nommerChamps(z.strictObject({ bonusM: z.number().int().positive(), difficulty: difficultySchema }), {

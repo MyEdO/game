@@ -81,7 +81,7 @@ import {
 import { TestOutcome } from '../engine/testOutcome';
 import type { RollBreakdown } from '../engine/combat';
 import { battleRng } from './battleRng';
-import { d100, plageNaturelle } from '../engine/dice';
+import { plageNaturelle } from '../engine/dice';
 import { touchActors } from './combatOrParty';
 import { actorIn, inBattleId, porteurParId } from './monde/combatants';
 import { arreterLeTestEtendu } from './testsDeScene';
@@ -1516,13 +1516,9 @@ export const FLOWS = paresseux({
         // Une étape à DR exigé rend au moins `requireSL` DR. LDB 17 l.68 ; LDB 12 l.92-94
         return { result: drDuJetDeCascade(st, jeterLEtape(jetDeLEtape(st), st, die, { plancher: plancherDeCascade(st, stepOpposedFreeze(st), st.requireSL) })) };
       }
-      if (st.evaluation === 'seuil') return { result: roulerDeEtape(st, battleRng()) };
-      const t = jeterLEtape(jetDeLEtape(st), st, d100(battleRng()));
-      // Test OPPOSÉ : l'issue success/sl du défenseur vient de `resolveOpposed(jetDéfenseur, aT figé)`
-      // (l'attaquant garde son jet — calque `recover`/`disengage`), PAS de `roll ≤ target`. Le défenseur
-      // RÉSISTE si l'attaquant ne l'emporte PAS (défenseur OU égalité). Simple sinon (réussite ≤ cible).
-      return { result: drDuJetDeCascade(st, t, stepOpposedFreeze(st)) };
+      return { result: roulerDeEtape(st, battleRng()) };
     },
+    jetImpose: (st) => st.meta?.deImpose !== undefined,
     // Étape OPPOSÉE : l'issue est le jet propre, la perte de l'opposition est `perdu` (`RollInfluenceView`). LDB 12 l.13, l.160 ; LDB 17 l.68
     outcome: (st) => (stepOpposedFreeze(st) ? cleanRollOutcome(st.result) : testOutcome(issueEntiere(st))),
     perdu: (st) => estJete(st.result) && (!st.result.success || !!st.result.statuQuo),

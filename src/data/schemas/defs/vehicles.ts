@@ -5,7 +5,15 @@ import { nommerChamps, nommerNoeud } from '../grammaire/meta';
  * clé d'ENVELOPPE, posée par la fabrique.
  */
 import { z } from 'zod';
-import { availabilitySchema, couvertDifficultySchema, enumNomme, moneySchema, profilDePropulsionSchema, profilDeTractionSchema } from '../grammaire/valeurs';
+import {
+  availabilitySchema,
+  couvertDifficultySchema,
+  enumNomme,
+  formuleSansTirageSchema,
+  moneySchema,
+  profilDePropulsionSchema,
+  profilDeTractionSchema,
+} from '../grammaire/valeurs';
 import { document } from '../grammaire/document';
 import { stationDuVehiculeSchema, voieDuVehiculeSchema } from '../grammaire/deplacement';
 import { affinerAvecCatalogues, ref } from '../grammaire/ref';
@@ -113,6 +121,8 @@ const doc = document(
     reserve: ref('jauge', undefined, 'vehicule').optional(),
     /** MDG 12 l.50 ; SWC 05 l.45 */
     manoeuvre: z.number().int().optional(),
+    /** SWC 05 l.19-29, l.73-77 */
+    choc: formuleSansTirageSchema.optional(),
     /** Facette COQUE (entité à PV, `bodyShape` toujours `'vehicule'` dans les 22 entrées observées). */
     hull: nommerChamps(z.strictObject({
       char: nommerChamps(z.strictObject({ endurance: z.number(), B: z.number() }), { endurance: { label: "Endurance" }, B: { label: "Blessures" } }),
@@ -168,6 +178,7 @@ const doc = document(
     stations: { label: 'Stations', hint: 'Où l’on se tient à son bord, et combien y tiennent ; vide : sans limite', inverseCodex: true },
     reserve: { label: 'Réserve', hint: 'La jauge que ses servants montent et descendent, et dont ses gestes se paient', inverseCodex: true },
     manoeuvre: { label: 'Manœuvrabilité', hint: 'Le DR du véhicule aux Tests de qui le manœuvre ; exigé d’un navire' },
+    choc: { label: 'Choc', hint: 'Les Dégâts qu’il inflige à ce qu’il heurte ; le Mouvement y est celui de son Tour, 2 mètres pour 1', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
     hull: {
       label: 'Facette Coque',
       hint: 'Profil à PV de la coque : Endurance et Blessures, emprise et couvert',

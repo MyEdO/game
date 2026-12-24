@@ -336,7 +336,7 @@
     "type": "raw.manifest",
     "label": "Véhicules et profil d’un char",
     "ticket": "#7491",
-    "bloque": "Restent au catalogue les cinq chars de la table (SWC 05 l.25-29) et la colonne du Choc (*Strike*, l.21-29) ; charrette et chariots y sont, au profil d’EDOC."
+    "bloque": "Restent au catalogue les cinq chars de la table (SWC 05 l.25-29) ; charrette et chariots y sont, au profil d’EDOC et au Choc de la table."
   },
   {
     "id": "4e/chars#attaques-contre-un-char-et-lieux-touches",
@@ -346,32 +346,11 @@
     "bloque": "Restent la touche d’office à l’arrêt et l’attaque ciblée à −20 (SWC 05 l.49), la défense du conducteur à la Conduite d’attelage (l.49), le Test de contrôle au Critique (l.55) et le −4 DR du harnais (l.63) ; les Critiques d’un véhicule terrestre suivent les tables d’EDOC."
   },
   {
-    "id": "4e/chars#choc-d-un-char",
-    "type": "raw.manifest",
-    "label": "Choc d’un char",
-    "ticket": "#7491",
-    "bloque": "Reste tout le topic : aucune arme de choc portée par un véhicule."
-  },
-  {
-    "id": "4e/chars#faux-de-roue",
-    "type": "raw.manifest",
-    "label": "Faux de roue",
-    "ticket": "#7491",
-    "bloque": "Reste tout le topic : aucun équipement de véhicule ne change sa frappe."
-  },
-  {
     "id": "4e/chars#test-de-man-uvre",
     "type": "raw.manifest",
     "label": "Test de manœuvre",
     "ticket": "#7491",
     "bloque": "Reste la plate-forme de combat que perd un char renversé (SWC 05 l.95) : aucun véhicule n’en porte l’état."
-  },
-  {
-    "id": "4e/chars#pietiner-et-ecraser",
-    "type": "raw.manifest",
-    "label": "Piétiner et écraser",
-    "ticket": "#7491",
-    "bloque": "Reste tout le topic : la manœuvre, son opposition au DR gardé et sa table (SWC 05 l.125, l.131-135)."
   },
   {
     "id": "4e/chars#chars-volants-et-chars-de-mer",

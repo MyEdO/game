@@ -1005,6 +1005,7 @@ function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
     caseDuProfil('Enc', t('ecran.bien.encombrement'), v.enc ?? undefined);
     if (forme === 'vehicule') caseDuProfil('Ch', t('ecran.bien.chargement'), b.capacite);
     else caseDuProfil('Cap', t('ecran.bien.capacite'), b.capacite);
+    if (b.choc) profil.push(puce('profil/Choc', t('arme.choc'), b.choc, t('ecran.bien.choc')));
     if (traction) profil.push(puce('profil/Att', t(`ecran.bien.traction.${traction.par}.ab`), traction.n, t(`ecran.bien.traction.${traction.par}.dit`, traction)));
   }
   const compteurs: Puce[] = [

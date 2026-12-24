@@ -284,6 +284,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'attaque'
   | 'attaques'
   | 'atteints'
+  | 'attelage'
   | 'attenuation'
   | 'attenue'
   | 'attitude'
