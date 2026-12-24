@@ -2259,9 +2259,9 @@ const DECLARATIONS_D_OPS = {
   /** Lève du porteur l'effet durable `effet`, ou tout effet et tout État que l'objet `origine` lui a posés, hors les États
    *  `sauf`, ou tout effet que le Sort `sort` lui a posé. CRB 047 l.89 ; ZI 13 l.519 ; CRB 042 l.95 ; RM 48 l.261, l.273 */
   leverLEffetDurable: z.union([
-    nommerChamps(z.strictObject({ ...nomDOpLeverLEffetDurable, sort: ref('spell') }), { op: { label: "opération" }, sort: { label: "Sort d’origine", texte: { regime: "technique" } } }),
     nommerChamps(z.strictObject({ ...nomDOpLeverLEffetDurable, effet: effetDurableSchema }), { op: { label: "opération" }, effet: { label: "effet durable" } }),
     nommerChamps(z.strictObject({ ...nomDOpLeverLEffetDurable, origine: ref(ouReserve(idDe('trapping', undefined, { nue: true }), ARG_TEMPLATE)), sauf: listeSansCle(z.array(ref('etat')).min(1)).optional() }), { op: { label: "opération" }, origine: { label: "objet d’origine", texte: { regime: "technique" } }, sauf: { label: "États qui restent", texte: { regime: "technique" } } }),
+    nommerChamps(z.strictObject({ ...nomDOpLeverLEffetDurable, sort: ref('spell') }), { op: { label: "opération" }, sort: { label: "Sort d’origine", texte: { regime: "technique" } } }),
   ], {
     error: (iss) => {
       const v = (iss.input ?? {}) as { effet?: unknown; origine?: unknown; sort?: unknown };
