@@ -81,7 +81,7 @@ export function vivante(c: Pick<Combatant, 'bodyShape' | 'inert' | 'traits'>, ca
 }
 
 /** Ce porteur peut-il lancer un Test de ce sujet ? Un objet inanimé ne lance que le Test de sa Caractéristique
- *  d'objet, sans Compétence. MDG 12 l.85 ; MDG 13 l.125, l.651 ; MDG 16 l.327 */
+ *  d'objet, sans Compétence. MDG 12 l.85 ; MDG 13 l.125, l.651 ; MDG 16 l.329 */
 export function peutLancerLeTest(c: Pick<Combatant, 'bodyShape' | 'inert'>, sujet: SujetDuJet): boolean {
   return !isInanimate(c) || (!sujet.skill && sujet.characteristic === CARACTERISTIQUE_D_OBJET);
 }

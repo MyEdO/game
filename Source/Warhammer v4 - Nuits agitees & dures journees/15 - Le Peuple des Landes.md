@@ -115,6 +115,7 @@ Les gnomes mesurent en moyenne 1,15 m, ce qui les rend à peine plus grands que 
 
 Les gnomes croient que leurs dieux ont créé leur race à une époque de grand besoin, confiant à chaque clan un but spécifique. Même si la plupart de ces tâches légendaires se perdent dans le mythe, les gnomes entretiennent généralement une relation très étroite avec leurs dieux. La plupart prient avant de mener la moindre activité associée à l'une de leurs divinités, et il est courant que les gnomes fassent des offrandes pour éviter de tomber en disgrâce devant elles. Aucun dieu n'est considéré comme supérieur aux autres ; néanmoins, chaque clan privilégie généralement l'un d'entre eux, pour des raisons traditionnelles.
 
+Lorsqu'ils quittent leurs terres, les gnomes n'ont aucun désir d'offenser les autres dieux. De ce fait, ils visitent souvent les temples et les oratoires locaux pour y faire des offrandes appropriées, ce qui, selon eux, favorisera leur sécurité tout au long de leur traversée des terres étrangères.
 
 ### DIEUX DES GNOMES
 

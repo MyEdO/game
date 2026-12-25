@@ -271,7 +271,7 @@ describe('le produit fini (ADE II 04 l.102-115)', () => {
   });
 });
 
-describe('l’ingrédient exotique d’une séance (ADE II 04 l.98 ; ZI 13 l.276-310)', () => {
+describe('l’ingrédient exotique d’une séance (ADE II 04 l.98 ; ZI 13 l.275-310)', () => {
   const PIECES = 'pieces-de-creature';
   const CHASSEUR = { id: 'savoir', spec: 'betes-sauvages', characteristic: 'intelligence' as const, advances: 90 };
   const chasseur = (id: string, dons: Dons = MAITRE): Combatant => { const h = createur(id, dons); return { ...h, skills: [...h.skills, CHASSEUR] }; };

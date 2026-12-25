@@ -37,7 +37,7 @@ export interface StatEntry {
   indice?: number;
   /** Parenthèse NUMÉRIQUE : « À distance +8 (50) » → 50 (portée en mètres). */
   range?: number;
-  /** Fourchette, en fin ou en parenthèse : « Peur 1-2 » (ZI 13 l.31), « Protection (7-9) » (ZI 04 l.228). */
+  /** Fourchette, en fin ou en parenthèse : « Peur 1-2 » (ZI 13 l.31), « Protection (7-9) » (ZI 04 l.233). */
   plage?: Plage;
   /** Chaîne d'origine, telle qu'affichée. */
   raw: string;
@@ -183,7 +183,7 @@ export interface TraitInstance extends SansFourchette {
 
 /**
  * Valeur d'une fourchette pour son porteur, tirée entre ses bornes incluses sur une graine stable (le porteur,
- * l'id du Trait, son rang parmi ses homonymes). LDB 76 l.45 ; LDB 77 l.108 ; ZI 13 l.31 ; ZI 04 l.228 ; #1463.
+ * l'id du Trait, son rang parmi ses homonymes). LDB 76 l.45 ; LDB 77 l.108 ; ZI 13 l.31 ; ZI 04 l.233 ; #1463.
  */
 export function tirerLaFourchette(plage: Plage, graine: string): number {
   return makeRNG(hashSeed(`fourchette:${graine}`)).int(plage.min, plage.max);
@@ -263,7 +263,7 @@ export type TraitsDesignes = readonly Pick<TraitInstance, 'id' | 'arg'>[];
 
 /** Élément de la liste `optionals` (LDB 76, `optionalEntrySchema`, `data/schemas/defs/creatures.ts`) : Trait
  *  facultatif posé, ou NOTE composée discriminée par `note` — joker « tous les Traits » (Mutant, LDB 83 l.91) ou
- *  « swap » (Grand Loup ZI 1 l.229, Griffon ZI), dont le `label` est le texte source verbatim. */
+ *  « swap » (Grand Loup ZI 1 l.251, Griffon ZI), dont le `label` est le texte source verbatim. */
 export type OptionalEntry = z.output<typeof optionalEntrySchema>;
 /** La note composée d'`optionals`, jamais un Trait posé. */
 export type OptionalNote = Extract<OptionalEntry, { note: string }>;

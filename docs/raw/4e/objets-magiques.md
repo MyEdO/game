@@ -296,7 +296,7 @@ Table : effectTables/histoires-d-arme-magique
 
 > « Si vous avez besoin de générer une arme magique aléatoirement, effectuez un lancer sur le tableau ci-contre pour déterminer le type d'arme. » — `ADE II 04 l.191`
 
-Tableau des armes magiques (`ADE II 04 l.193-203`). La page source a perdu ses plages au découpage : elles se lisent au tableau de la VO (`Archives of the Empire - Vol II/06 - A Touch of Magic- Magical Items and Artifice.md` l.204-212).
+Tableau des armes magiques (`ADE II 04 l.193-202`).
 
 | d100 | Résultat |
 |---|---|
@@ -337,9 +337,7 @@ Tableau de l'histoire des armes magiques (`ADE II 04 l.260-273`) :
 
 > « Certaines capacités magiques accordent des Atouts supplémentaires à l'arme. Ces Atouts ne sont pas cumulables. Par exemple, si une arme avec l'Atout Rapide obtient à nouveau cet Atout de manière différente, elle n'inflige pas de pénalité de –20 pour se défendre contre l'attaque. » — `ADE II 04 l.216`
 
-Tables et profils : `ADE II 04 l.193-203`, `ADE II 04 l.218-251`, `ADE II 04 l.260-273`.
-
-Le tableau des armes a perdu ses bandes 01–75 à la conversion de la VF (`ADE II 04 l.197-203`) ; elles viennent de la VO, `Source/Archives of the Empire - Vol II/06 - A Touch of Magic- Magical Items and Artifice.md`, lignes 207 à 212.
+Tables et profils : `ADE II 04 l.193-202`, `ADE II 04 l.218-251`, `ADE II 04 l.260-273`.
 
 **Implémente :** [État calculé](../implemente.generated.md#4eobjets-magiquesarmes-magiques-ade-ii-04)
 
@@ -1183,7 +1181,7 @@ Tables et profils : `VDM 12 l.170-181`.
 | 97–98 | Lance sur l'Instabilité Modérée |
 | 99–00 | Lance deux fois |
 
-(VDM 12 l.220-272)
+(VDM 12 l.220-273)
 
 #### Boire une potion avariée › Instabilité Modérée
 
@@ -1235,7 +1233,7 @@ Tables et profils : `VDM 12 l.170-181`.
 | 95–98 | Lance deux fois |
 | 99–00 | Lance trois fois |
 
-(VDM 12 l.220-272)
+(VDM 12 l.220-273)
 
 #### Boire une potion avariée › Instabilité Majeure
 
@@ -1272,7 +1270,7 @@ Tables et profils : `VDM 12 l.170-181`.
 | 97–98 | Lance trois fois |
 | 99–00 | Mortel ! |
 
-(VDM 12 l.220-272)
+(VDM 12 l.220-273)
 
 #### Boire une potion avariée › Instabilité Extrême
 
@@ -1316,7 +1314,7 @@ Tables et profils : `VDM 12 l.170-181`.
 | 95–96 | Lance trois fois |
 | 97–00 | Mortel ! |
 
-(VDM 12 l.220-272)
+(VDM 12 l.220-273)
 
 #### Boire une potion avariée › Les effets, de A à E
 
@@ -1457,7 +1455,7 @@ Tables et profils : `VDM 12 l.170-181`.
 
 > « **Voracité :** La potion submerge le buveur d'un besoin irrésistible de manger. Avec un effet Mineur, il doit réussir un Test de **Calme Accessible (+20)** à chaque Round durant les prochains 1d10 Rounds. S'il échoue, il doit essayer de manger la matière organique la plus proche, qu'il s'agisse d'une assiette de nourriture, d'un ami, d'un ennemi ou de fumier. Avec un effet Modéré, le buveur doit réussir un Test de **Calme Intermédiaire (+0)**. » — `VDM 12 l.336`
 
-Tables et profils : `VDM 12 l.220-272`, `VDM 12 l.322-330`.
+Tables et profils : `VDM 12 l.220-273`, `VDM 12 l.322-330`.
 
 ---
 

@@ -376,6 +376,18 @@ offensé.
 
 **Exemple de dialogue :** « *Je ne voudrais pas voyager autrement* » et « *Vous ne vous souvenez probablement pas de la crise de 85* ».
 
+#### COURTIER EXPÉRIMENTÉ - MAÎTRE MARCHAND HUMAIN (OR 1)
+
+| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+|---|----|----|----|----|----|----|-----|-----|----|-----|----|
+| 4 | 24 | 29 | 35 | 25 | 47 | 39 | 38  | 46  | 39 | 43  | 10 |
+
+**Compétences :** Charme 63, Conduite d'attelage 44, Évaluation 73, Intimidation 45, Langue (Bretonnien 60, Estalien 56, Guilde 60), Marchandage 71, Pari 65, Ragot 63, Résistance à l'alcool 35, Soin aux animaux 56, Subornation 63
+
+**Talents :** Intrigant, Lire/Ecrire, Nanti, Négociateur, Numismate, Savoir-vivre (Guilde, Noblesse)
+
+**Possessions :** suite d'employés, vêtements exquis, d10 × 30 Couronnes d'or
+
 #### **Nobles**
 
 L'*Empereur Luitpold* transporte la classe la plus élevée de passagers, ce qui inclut souvent des membres de la noblesse. En voici un échantillon :

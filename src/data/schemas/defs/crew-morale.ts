@@ -1,4 +1,4 @@
-/** Ce que le bord fait à la jauge du Moral d'équipage. MDG 14 l.133-179 */
+/** Ce que le bord fait à la jauge du Moral d'équipage. MDG 14 l.133-178 */
 import { z } from 'zod';
 import { entreeDe } from '../catalogue/catalogue';
 import { document } from '../grammaire/document';
