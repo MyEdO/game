@@ -60,8 +60,8 @@ import {
   type EngagementDeLOffre,
   type IntrigueEnVue,
   ficheDuPorteur,
+  refLabelSousCatalogue,
 } from '../../src/noyau/index';
-import { refLabel } from '../../src/data/schemas/catalogue/libelles';
 import type { LigneNumerotee } from './partieTexte';
 import { t } from '../../src/i18n';
 import { formeEcrite, signature, type ParametreDeVerbe } from '../../src/hote/formes';
@@ -560,7 +560,7 @@ export function rendreLaFiche(etat: EtatPourLaProjection, id: string): string[] 
     `armure (PA) : ${LOCALISATIONS_DE_COUP.map((loc) => `${loc} ${effectiveArmourAt(c, loc, cat)}`).join(' · ')}`,
     `États : ${c.conditions.map((e) => etatEcrit(e.id, e.value)).join(', ') || 'aucun'}`,
     `compétences : ${c.skills.map((s) => s.id).join(', ') || 'aucune'}`,
-    ...replier(`talents : ${effectiveTalents(c, cat).map((x) => refLabel('talents', { id: x.talentId, spec: x.spec }, undefined, cat)).join(', ') || 'aucun'}`),
+    ...replier(`talents : ${effectiveTalents(c, cat).map((x) => refLabelSousCatalogue('talents', { id: x.talentId, spec: x.spec }, undefined, cat)).join(', ') || 'aucun'}`),
     ...replier(`objets : ${(ficheDuPorteur(etat, id)?.possessions ?? []).map((o) => `${o.uid} ${o.libelle}${o.nombre > 1 ? ` ×${o.nombre}` : ''}${o.etat ? '*' : ''}${
       o.runes.length ? ` [${o.runes.map((q) => `${q.libelle}${q.defaut ? `, défaut : ${t(`rune.defaut.${q.defaut}`)}` : ''}`).join(' ; ')}]` : ''}${o.dort ? ` (dort${o.dort.cause ? ` · ${o.dort.cause}` : ''})` : ''}`).join(' · ') || 'aucun'}`),
   ], 'fiche');
