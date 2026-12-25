@@ -7,7 +7,15 @@
  */
 import type { RaisonDuRefus } from './journal';
 import { Combatant, ItemInstance, type EffectSource } from './types';
-import { avecLArgument, reecrireFlow, reecrireLesOps, type Flow, type EffectOp, walkFlow } from './flowCore';
+import {
+  avecLArgument,
+  parOption,
+  type Flow,
+  type EffectOp,
+  walkFlow,
+  reecrireFlow,
+  reecrireLesOps,
+} from './flowCore';
 import type { Formula, GameOp } from './ops';
 import { type OpPassive } from './ops';
 import { ficheDObjetPorte, isWearable, type TrappingResolver } from './items';
@@ -344,8 +352,9 @@ export function bakeConsumableFlow(flow: Flow, heroId: string, untilTime: number
       case 'sequence': return { kind: 'sequence', etapes: f.etapes.map(bake) };
       case 'si': return { kind: 'si', condition: f.condition, alors: bake(f.alors), ...(f.sinon ? { sinon: bake(f.sinon) } : {}) };
       case 'test': return { kind: 'test', test: structuredClone(f.test), reussite: bake(f.reussite), echec: bake(f.echec) };
-      case 'choix': return { ...f, oui: bake(f.oui), ...(f.non ? { non: bake(f.non) } : {}) };
+      case 'choix': return parOption(f, bake);
       case 'pourChaque': return { ...f, faire: bake(f.faire) };
+      case 'repartition': return f.effets ? { ...f, effets: bake(f.effets) } : f;
     }
   };
   return bake(flow);

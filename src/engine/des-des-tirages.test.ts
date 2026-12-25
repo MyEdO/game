@@ -1,7 +1,7 @@
 /** #7587 : une op qui tire un objet, une Cible, une Mutation, une Compétence ou une jauge déclare chacun de ses dés,
  *  et se joue sur ceux qui sont tombés. */
 import { describe, expect, it } from 'vitest';
-import { applyOps, type GameOp } from './ops';
+import { applyOps, type GameOp, type OpsCtx } from './ops';
 import { demandesDeDes, tablesDepliees } from './faitsDOp';
 import { itemFromTrappingById, objetsAPrix } from './items';
 import { deitySkills } from './magic';
@@ -13,6 +13,7 @@ import { mutationTableRows } from '../data/schemas/catalogue/mutations';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { garanti } from '../lib/garanti';
+import { DIR8_ORDER } from '../geometry/dir8';
 import { opsAuxFaces } from './opsAuxDes.testkit';
 import type { Combatant } from './types';
 
@@ -64,6 +65,16 @@ describe('les dés d’un tirage d’op', () => {
     expect(demandesDeDes([op], c, ctx as never).map((d) => d.spec)).toEqual([{ n: 1, sides: associees.length }]);
     applyOps(c, [op], { ...ctx, des: new Map([['#0.competence', 2]]) } as never);
     expect(c.activeEffects![0].passive).toEqual([{ op: 'skillMod', skill: { id: associees[1] }, mod: -10 }]);
+  });
+
+  it('`push` au hasard : un dé sur les huit caps, et la poussée part au cap tombé (VDM 11 l.273)', () => {
+    const c = combattantDeTest({ id: 'h', kind: 'heros' });
+    const caps: unknown[] = [];
+    const ctx: Omit<OpsCtx, 'des'> = { ...CONTEXTE, onPoussee: (op, metres) => { caps.push(op.direction); return { parcourus: metres, heurte: null }; } };
+    const demandes: DiceSpec[] = [];
+    opsAuxFaces(c, [{ op: 'push', meters: 2, direction: 'auHasard' }], ctx, (spec) => { demandes.push(spec); return 3; });
+    expect(demandes).toEqual([{ n: 1, sides: DIR8_ORDER.length }]);
+    expect(caps).toEqual([DIR8_ORDER[2]]);
   });
 
   it('`tablesDepliees` : la rangée à relancer demande son second dé, puis laisse place à celle qu’il désigne (ADE II 04 l.112)', () => {

@@ -78,17 +78,17 @@ function decorCover(ref: string | undefined, cat: Catalogue): CoverClass | undef
   return prop?.opaque ? undefined : prop?.cover;
 }
 
-/** Cases STRICTEMENT entre `a` et `b` (supercover simple sur grille carrée). */
+/** Cases STRICTEMENT entre `a` et `b` (supercover simple sur grille carrée), à l'étage de `a`. */
 export function tilesBetween(a: Pt, b: Pt): Pt[] {
   const steps = chebyshev(a, b);
   const out: Pt[] = [];
   for (let i = 1; i < steps; i++) {
-    out.push({ x: pasDuTrajet(a.x, b.x, i, steps), y: pasDuTrajet(a.y, b.y, i, steps) });
+    out.push(pointDeCase(pasDuTrajet(a.x, b.x, i, steps), pasDuTrajet(a.y, b.y, i, steps), a.z));
   }
   return out;
 }
 
-/** Le trajet droit de `de` à `a`, bouts compris, tel que le lisent les zones traversées (`crossZones`). */
+/** Le trajet droit de `de` à `a`, bouts compris, tel que le lisent les zones traversées (`priseDeLaTraversee`). */
 export const trajetDroit = (scene: Scene, de: Pt, a: Pt): Pt[] =>
   scene.deplacement === 'libre' ? [{ ...de }, { ...a }] : [{ ...de }, ...tilesBetween(de, a), { ...a }];
 
@@ -220,7 +220,7 @@ function couvertDesAretes(scene: Scene, de: Corps, vers: Corps, valeur: (seg: Wa
   if ((de.pos.z ?? 0) !== z) return 'none';
   let cover: CoverClass = 'none';
   for (const [a, b] of pairesEnRegard(de, vers, cat)) for (const e of aretesAbritantes(a, b)) for (const seg of aretesA(scene, e.x, e.y, e.side, z)) {
-    if (seg.structure && structureIsDown(scene, seg)) continue;
+    if (structureIsDown(scene, seg)) continue;
     const pen = entreeDe('structures', seg.structure, cat)?.couvertPenalty;
     cover = worst(cover, valeur(seg, pen ? couvertDepuisDifficulte(pen) : 'none'));
   }

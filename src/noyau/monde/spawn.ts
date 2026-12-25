@@ -56,7 +56,7 @@ import { requiredTerrains } from '../../engine/ops';
 import { type Scene, hauteurDe, layerTiles, tileAt } from './scene';
 import { espaceDeLaScene } from './espaceDeLaScene';
 import { porteParLaScene } from './footprint';
-import { corpsDuCouple } from './combatants';
+import { corpsEntraines } from './combatants';
 import type { BattleState } from '../etat';
 import type { InventaireDAuteur, ObjetsLibres } from '../../data/schemas/defs-scenes/scene';
 import { terrainAbsent } from './terrain';
@@ -89,6 +89,7 @@ import { doterLePorteur } from '../../engine/bourse';
 import { itemCapability } from '../../engine/capabilities';
 import { estUnTraitDArmure } from '../../engine/armourBypass';
 import { lierLesComposants } from '../../engine/magic';
+import { ecrireLesGrimoires } from '../../engine/grimoire';
 import { sortsDuPnj } from '../../engine/sortsDuPnj';
 import { bonus, blessuresReconciliees, blessuresPosees, blessuresDUneCreatureType } from '../../engine/characteristics';
 import { indiceSurLeProfil } from '../../engine/formule';
@@ -163,10 +164,10 @@ export function placeCombatant(c: { id: string; pos?: Combatant['pos']; traits?:
   return pose.x === p.x && pose.y === p.y && z === (p.z ?? 0);
 }
 
-/** Pose `c` sur `p` (`placeCombatant`) et l'autre corps de son couple avec lui (`corpsDuCouple`) ; rend la pose de
- *  `c`. LDB 14 l.179 */
+/** Pose `c` sur `p` (`placeCombatant`) et les corps qu'il emmène avec lui (`corpsEntraines`) ; rend la pose de
+ *  `c`. LDB 14 l.179 ; VDM 04 l.316 */
 export function placerLeCouple(battle: Pick<BattleState, 'combatants'> | null, scene: Scene | null | undefined, c: Combatant, p: { x: number; y: number; z?: number }, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return corpsDuCouple(battle, c).map((corps) => placeCombatant(corps, scene, p, cat))[0];
+  return corpsEntraines(battle, c).map((corps) => placeCombatant(corps, scene, p, cat))[0];
 }
 
 /** Terrain sous un corps posé en `p` : celui de sa case, le seul de la ville au déplacement libre. PAS de scène = pas de tuile, donc le terrain que le
@@ -960,6 +961,7 @@ export function spawnEnemy(
   if (libres.length) c.items = [...(c.items ?? []), ...objetsLibresDe(libres, id)];
   if ((porteur.parcours || porteur.heros) && !opts?.sansBourse) argentDuPnj(c, des, cat);
   lierLesComposants(c, cat);
+  ecrireLesGrimoires(c, cat);
   deciderApparencesDesArmes(resolveTrapping, c.weapons, c.appearanceOverride, c.creatureId, c.items, cat);
   chargerLesArmesDuCombattant(resolveTrapping, c, cat);
   return structuredClone(c); // #2097

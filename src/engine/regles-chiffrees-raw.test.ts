@@ -33,6 +33,9 @@ const LIVRE: Required<TableDuCoeur> = {
     'plus-nombreux': { mod: 1, echelle: 'dr', ref: 'DSLF 060 l.51' },
     'deux-fois-plus-nombreux': { mod: 2, echelle: 'dr', ref: 'DSLF 060 l.51' },
   },
+  'repousser-les-vents': {
+    'tenue-inappropriee': { mod: -1, echelle: 'dr', ref: 'LDB 46 l.150' },
+  },
   viser: { viser: { mod: 20, ref: 'LDB 14 l.52-86' } },
   'viser-une-localisation': { localisation: { mod: -20, ref: 'LDB 14 l.52-86' } },
   'superiorite-numerique': {

@@ -59,7 +59,7 @@ describe('displaceSmaller — un grand dégage les plus petits de son empreinte 
     const small = mk('small', 6, 6, 'moyenne'); // SOUS l’empreinte du grand
     const b = battle([big, small]);
     const get = (() => ({ battle: b, scene: flatScene(12, 12) })) as unknown as () => GameStateLike;
-    expect(displaceSmaller(get as never, big)).toBe(true);
+    expect(displaceSmaller(get as never, (() => {}) as never, big)).toBe(true);
     expect(occupiesTile(big.pos!, footprintN(big, CAT), small.pos!.x, small.pos!.y)).toBe(false); // plus sous le grand
   });
   it('ne touche pas une créature de Taille égale/supérieure', () => {
@@ -67,7 +67,7 @@ describe('displaceSmaller — un grand dégage les plus petits de son empreinte 
     const peer = mk('peer', 6, 6, 'grande');
     const b = battle([big, peer]);
     const get = (() => ({ battle: b, scene: flatScene(12, 12) })) as unknown as () => GameStateLike;
-    displaceSmaller(get as never, big);
+    displaceSmaller(get as never, (() => {}) as never, big);
     expect(peer.pos).toEqual({ x: 6, y: 6 }); // inchangé
   });
 });

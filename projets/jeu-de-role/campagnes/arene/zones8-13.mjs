@@ -385,7 +385,7 @@ export function makeZone11() {
       P(28, 14, 'coffre', {
         label: 'Coffre du célébrant',
         ...fouille([
-          { type: 'giveTrapping', objet: { id: 'grimoire' } },
+          { type: 'giveTrapping', objet: { id: 'grimoire' }, sortsEcrits: ['eblouissant', 'la-lance-d-ambre', 'serres-d-ambre'] },
           { type: 'learnSpell', sort: { id: 'eblouissant' } },
           { type: 'journal', desc: 'Le grimoire du célébrant — votre sorcier en déchiffre déjà un charme (Éblouissant) ; le reste se lira au calme.' },
         ]),
