@@ -105,8 +105,9 @@ describe('surmenage magique (HEPG 39 l.13-17)', () => {
   it('le moteur borne ses dépenses à la franchise', () => {
     const lanceur = (groups: string[]) => hallor({ groups, species: undefined, kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, pos: { x: 0, y: 0 }, characteristics: { 'force-mentale': 20, intelligence: 40 } });
     const cibles = [1, 2, 3, 4].map((x) => combattantDeTest({ id: `h${x}`, label: `H${x}`, kind: 'heros', pos: { x, y: 0 }, armour: { tete: 6, brasG: 6, brasD: 6, corps: 6, jambeG: 6, jambeD: 6 } }));
+    const { surincantation: _s, ...sansOption } = sort(DEFORGEAGE);
     const res: CastResult = { cast: true, sl: drFixe(17), niRequired: 9, roll: 1, target: 95, isCritical: false, isFumble: false };
-    const cible = (groups: string[]) => aiOvercastPlan(null, lanceur(groups), { targetId: 'h1' }, sort(DEFORGEAGE), res, cibles, undefined, undefined, cat()).overcast?.targets;
+    const cible = (groups: string[]) => aiOvercastPlan(null, lanceur(groups), { targetId: 'h1' }, sansOption, res, cibles, undefined, undefined, cat()).overcast?.targets;
     expect([cible(['hommes-lezards']), cible(['elfe'])]).toEqual([3, 1]);
   });
 });

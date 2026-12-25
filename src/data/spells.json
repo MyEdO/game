@@ -11447,8 +11447,19 @@
                 }
               },
               {
-                "op": "narrative",
-                "text": "Bouf 'crâne : Ceux qui connaissaient l'ancien propriétaire de la tête dévorée doivent se soumettre à tous les Tests de Calme avec une pénalité de -20 pour résister à la Peur."
+                "op": "aura",
+                "rangeMeters": 1000,
+                "affects": "ennemis",
+                "passive": [
+                  {
+                    "op": "testMod",
+                    "amount": -20,
+                    "contexte": "psych",
+                    "psych": [
+                      "peur"
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -11459,7 +11470,8 @@
       "book": "archives-de-l-empire-2",
       "page": 32
     },
-    "family": "arcane"
+    "family": "arcane",
+    "maison": "Valeur maison : la tête est celle d’un adversaire tombé, que ses compagnons connaissaient (ADE2 02 l.780), #6255."
   },
   {
     "id": "broyeur-d-os",
@@ -11569,37 +11581,372 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
+      "kind": "choix",
+      "par": "cible",
+      "invite": "Accepter la soif de sang ?",
+      "options": [
         {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "grantTrait",
-                "trait": {
-                  "id": "vampirique"
+          "id": "accepter",
+          "label": "L’accepter",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "effetsDeclenches",
+                  "effects": [
+                    {
+                      "trigger": "onHit",
+                      "on": "soi",
+                      "attackType": "melee",
+                      "flow": {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "woundsDealt",
+                          "op": ">",
+                          "value": 0
+                        },
+                        "alors": {
+                          "kind": "sequence",
+                          "etapes": [
+                            {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "caster",
+                                "ops": [
+                                  {
+                                    "op": "lifeSteal",
+                                    "num": 1,
+                                    "den": 1
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "kind": "si",
+                              "condition": {
+                                "kind": "not",
+                                "of": {
+                                  "kind": "has",
+                                  "who": "target",
+                                  "what": "group",
+                                  "ref": {
+                                    "id": "ogre"
+                                  }
+                                }
+                              },
+                              "alors": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "target",
+                                  "ops": [
+                                    {
+                                      "op": "atExpiry",
+                                      "effet": "sang-bouillant",
+                                      "flow": {
+                                        "kind": "test",
+                                        "test": {
+                                          "skill": {
+                                            "id": "calme"
+                                          },
+                                          "difficulty": "intermediaire"
+                                        },
+                                        "reussite": {
+                                          "kind": "sequence",
+                                          "etapes": []
+                                        },
+                                        "echec": {
+                                          "kind": "effet",
+                                          "effet": {
+                                            "type": "ops",
+                                            "on": "target",
+                                            "ops": [
+                                              {
+                                                "op": "condition",
+                                                "id": {
+                                                  "id": "sonne"
+                                                }
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "trigger": "onHit",
+                      "on": "victime",
+                      "attackType": "melee",
+                      "flow": {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "all",
+                          "of": [
+                            {
+                              "kind": "woundsDealt",
+                              "op": ">",
+                              "value": 0
+                            },
+                            {
+                              "kind": "any",
+                              "of": [
+                                {
+                                  "kind": "has",
+                                  "who": "target",
+                                  "what": "trait",
+                                  "ref": {
+                                    "id": "infecte"
+                                  }
+                                },
+                                {
+                                  "kind": "has",
+                                  "who": "target",
+                                  "what": "trait",
+                                  "ref": {
+                                    "id": "maladie"
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "kind": "not",
+                              "of": {
+                                "kind": "has",
+                                "who": "caster",
+                                "what": "group",
+                                "ref": {
+                                  "id": "ogre"
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        "alors": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "caster",
+                            "ops": [
+                              {
+                                "op": "effetDurable",
+                                "effet": "purulence",
+                                "passive": [
+                                  {
+                                    "op": "testMod",
+                                    "amount": -30,
+                                    "menace": "maladie"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  ]
                 }
+              ]
+            }
+          }
+        },
+        {
+          "id": "resister",
+          "label": "Y résister",
+          "flow": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "resistance"
               },
-              {
-                "op": "narrative",
-                "text": "Festin des Damnés : La cible n'a pas besoin de mordre ses adversaires pour bénéficier des avantages de ce Trait, il lui suffit de les blesser au corps à corps. Elle peut également bénéficier de soins provenant d'autres sources."
-              },
-              {
-                "op": "narrative",
-                "text": "Festin des Damnés : Si une créature souhaite résister à ce sort, elle peut tenter un Test de **Résistance Difficile (-20)** pour en ignorer les effets."
-              },
-              {
-                "op": "narrative",
-                "text": "Festin des Damnés : Lorsque le sort prend fin, les non-ogres qui ont blessé au moins un adversaire au corps à corps tandis qu'ils étaient sous l'effet du sort doivent réussir un Test de **Calme Intermédiaire (+0)** ou gagner l'État *Assommé*."
-              },
-              {
-                "op": "narrative",
-                "text": "Festin des Damnés : De plus, s'ils blessent un adversaire qui possède les Traits de créature Infecté ou Maladie, tout Test effectué pour en éviter les effets négatifs subit une pénalité de -30."
+              "difficulty": "difficile",
+              "menace": "magie"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "effetsDeclenches",
+                    "effects": [
+                      {
+                        "trigger": "onHit",
+                        "on": "soi",
+                        "attackType": "melee",
+                        "flow": {
+                          "kind": "si",
+                          "condition": {
+                            "kind": "woundsDealt",
+                            "op": ">",
+                            "value": 0
+                          },
+                          "alors": {
+                            "kind": "sequence",
+                            "etapes": [
+                              {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "caster",
+                                  "ops": [
+                                    {
+                                      "op": "lifeSteal",
+                                      "num": 1,
+                                      "den": 1
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "kind": "si",
+                                "condition": {
+                                  "kind": "not",
+                                  "of": {
+                                    "kind": "has",
+                                    "who": "target",
+                                    "what": "group",
+                                    "ref": {
+                                      "id": "ogre"
+                                    }
+                                  }
+                                },
+                                "alors": {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "atExpiry",
+                                        "effet": "sang-bouillant",
+                                        "flow": {
+                                          "kind": "test",
+                                          "test": {
+                                            "skill": {
+                                              "id": "calme"
+                                            },
+                                            "difficulty": "intermediaire"
+                                          },
+                                          "reussite": {
+                                            "kind": "sequence",
+                                            "etapes": []
+                                          },
+                                          "echec": {
+                                            "kind": "effet",
+                                            "effet": {
+                                              "type": "ops",
+                                              "on": "target",
+                                              "ops": [
+                                                {
+                                                  "op": "condition",
+                                                  "id": {
+                                                    "id": "sonne"
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "trigger": "onHit",
+                        "on": "victime",
+                        "attackType": "melee",
+                        "flow": {
+                          "kind": "si",
+                          "condition": {
+                            "kind": "all",
+                            "of": [
+                              {
+                                "kind": "woundsDealt",
+                                "op": ">",
+                                "value": 0
+                              },
+                              {
+                                "kind": "any",
+                                "of": [
+                                  {
+                                    "kind": "has",
+                                    "who": "target",
+                                    "what": "trait",
+                                    "ref": {
+                                      "id": "infecte"
+                                    }
+                                  },
+                                  {
+                                    "kind": "has",
+                                    "who": "target",
+                                    "what": "trait",
+                                    "ref": {
+                                      "id": "maladie"
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "kind": "not",
+                                "of": {
+                                  "kind": "has",
+                                  "who": "caster",
+                                  "what": "group",
+                                  "ref": {
+                                    "id": "ogre"
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          "alors": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "caster",
+                              "ops": [
+                                {
+                                  "op": "effetDurable",
+                                  "effet": "purulence",
+                                  "passive": [
+                                    {
+                                      "op": "testMod",
+                                      "amount": -30,
+                                      "menace": "maladie"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
               }
-            ]
+            }
           }
         }
       ]
@@ -11609,7 +11956,7 @@
       "page": 32
     },
     "family": "arcane",
-    "maison": "Valeur maison : les créatures choisies dans la Zone d'Effet sont le lanceur et ses alliés ; aucune ne souhaite résister (ADE2 02 l.808), #5332."
+    "maison": "Valeur maison : les créatures choisies dans la Zone d’Effet sont le lanceur et ses alliés (ADE2 02 l.808), #5332."
   },
   {
     "id": "goinfre-costaud",
@@ -11837,10 +12184,12 @@
     },
     "cn": 2,
     "range": {
-      "kind": "self"
+      "kind": "touch"
     },
     "target": {
-      "kind": "self"
+      "kind": "count",
+      "n": 1,
+      "morts": true
     },
     "duration": {
       "kind": "instant"
@@ -11860,22 +12209,21 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "caster",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Goûtemort : En consommant une partie d'un cadavre, vous apprenez quand et comment la créature est morte."
-              }
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "reveler",
+            "quoi": "mort",
+            "champs": [
+              "cause",
+              "date"
             ]
           }
-        }
-      ]
+        ]
+      }
     },
     "source": {
       "book": "archives-de-l-empire-2",
@@ -11954,7 +12302,8 @@
                   "perSL": {
                     "every": 1,
                     "amount": -1
-                  }
+                  },
+                  "localisationAuHasard": true
                 }
               ]
             }
@@ -11969,7 +12318,8 @@
                   "op": "wounds",
                   "amount": 10,
                   "ignoreTB": false,
-                  "ignoreAP": false
+                  "ignoreAP": false,
+                  "localisationAuHasard": true
                 },
                 {
                   "op": "condition",
@@ -12009,7 +12359,8 @@
                                 "op": "wounds",
                                 "amount": 10,
                                 "ignoreTB": false,
-                                "ignoreAP": false
+                                "ignoreAP": false,
+                                "localisationAuHasard": true
                               }
                             ]
                           }
@@ -12019,8 +12370,32 @@
                   ]
                 },
                 {
-                  "op": "narrative",
-                  "text": "La Gueule : Si une créature se trouve à l'intérieur de la Gueule à ce moment précis, elle subit immédiatement une Blessure Critique à un emplacement choisi au hasard."
+                  "op": "atExpiry",
+                  "flow": {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "compare",
+                      "subject": {
+                        "who": "target",
+                        "condition": "empetre"
+                      },
+                      "op": ">=",
+                      "value": 1
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "blessureCritique",
+                            "lieu": "aleatoire"
+                          }
+                        ]
+                      }
+                    }
+                  }
                 }
               ]
             }
@@ -25110,28 +25485,56 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "grantTrait",
-                "trait": {
-                  "id": "vision-nocturne"
-                }
-              },
-              {
-                "op": "narrative",
-                "text": "Si vous disposez déjà de la Vision nocturne, la portée de votre vision est doublée."
-              }
-            ]
+      "kind": "si",
+      "condition": {
+        "kind": "any",
+        "of": [
+          {
+            "kind": "has",
+            "who": "target",
+            "what": "trait",
+            "ref": {
+              "id": "vision-nocturne"
+            }
+          },
+          {
+            "kind": "has",
+            "who": "target",
+            "what": "talent",
+            "ref": {
+              "id": "vision-nocturne"
+            }
           }
+        ]
+      },
+      "alors": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "visionNocturne",
+              "facteur": 2
+            }
+          ]
         }
-      ]
+      },
+      "sinon": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "grantTrait",
+              "trait": {
+                "id": "vision-nocturne"
+              }
+            }
+          ]
+        }
+      }
     },
     "source": {
       "book": "mort-sur-le-reik-compagnon",
@@ -27463,26 +27866,27 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "caster",
-            "ops": [
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "testMod",
+            "amount": 10,
+            "skills": [
               {
-                "op": "narrative",
-                "text": "Commander la Légion : Vous pouvez donner un ordre à n'importe quel allié dans votre ligne de vue."
-              },
-              {
-                "op": "narrative",
-                "text": "Commander la Légion : Tout Test de Commandement que vous effectuez en conséquence bénéficie d'un bonus de +10."
+                "id": "commandement"
               }
-            ]
+            ],
+            "usage": "prochain"
+          },
+          {
+            "op": "narrative",
+            "text": "Commander la Légion : Vous pouvez donner un ordre à n'importe quel allié dans votre ligne de vue."
           }
-        }
-      ]
+        ]
+      }
     },
     "source": {
       "book": "aux-armes",
@@ -27591,22 +27995,16 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "En Bon Ordre : Tant que le Miracle est actif, n'importe lequel de vos alliés peut rompre le combat sans permettre à l'ennemi de gagner 1 Avantage et de porter une attaque gratuite (voir Fuite en page 165 de **WFJDR**)."
-              }
-            ]
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "fuiteSansRiposte"
           }
-        }
-      ]
+        ]
+      }
     },
     "source": {
       "book": "aux-armes",
@@ -27813,9 +28211,22 @@
         "charOf": "force-mentale"
       },
       "affects": {
-        "kind": "relation",
-        "who": "target",
-        "is": "allie"
+        "kind": "all",
+        "of": [
+          {
+            "kind": "relation",
+            "who": "target",
+            "is": "allie"
+          },
+          {
+            "kind": "has",
+            "who": "target",
+            "what": "group",
+            "ref": {
+              "id": "myrmidien"
+            }
+          }
+        ]
       }
     },
     "duration": {
@@ -27850,30 +28261,25 @@
             }
           },
           "flow": {
-            "kind": "sequence",
-            "etapes": [
-              {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "grantTalent",
-                      "talent": {
-                        "id": "sans-peur",
-                        "choix": true
-                      },
-                      "enPlus": 1
-                    },
-                    {
-                      "op": "narrative",
-                      "text": "Dévotion de la Vierge Guerrière : Cet ennemi peut être soit un individu en particulier, soit une espèce en particulier."
-                    }
-                  ]
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "grantTalent",
+                  "talent": {
+                    "id": "sans-peur",
+                    "choix": true
+                  },
+                  "enPlus": 1
+                },
+                {
+                  "op": "narrative",
+                  "text": "Dévotion de la Vierge Guerrière : un individu en particulier"
                 }
-              }
-            ]
+              ]
+            }
           }
         }
       ]
@@ -27986,26 +28392,25 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Fureur Vengeresse : Tant que le Miracle est actif, vous devez Charger et attaquer l'ennemi impénitent le plus proche."
-              },
-              {
-                "op": "narrative",
-                "text": "Fureur Vengeresse : Vous pouvez relancer tous les jets de Compétence Corps à Corps que vous effectuez tant que le Miracle est actif."
-              }
-            ]
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "tourImpose",
+            "geste": "attaquer",
+            "parmi": "adversaires"
+          },
+          {
+            "op": "freeReroll",
+            "competences": [
+              "corps-a-corps"
+            ],
+            "cadence": "illimitee"
           }
-        }
-      ]
+        ]
+      }
     },
     "source": {
       "book": "aux-armes",
@@ -60693,7 +61098,9 @@
     },
     "duration": {
       "kind": "clock",
-      "value": 5,
+      "value": {
+        "bonusOf": "sociabilite"
+      },
       "unit": "hours"
     },
     "desc": "Après avoir commis un crime (cambriolage…), les personnes que croise le PJ l’ignorent, y compris les autorités ou le Guet. Le miracle prend fin si le prêtre commet un nouveau crime. Tant que le miracle est actif, le prêtre a un Malus de -3 DR pour les Tests de Sociabilité car ses interlocuteurs ne parviennent pas à se concentrer sur ce que le prêtre dit.",
@@ -60712,8 +61119,36 @@
                 "bonus": -3
               },
               {
+                "op": "inapercu",
+                "forme": "leurre"
+              },
+              {
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onDelit",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "leverLEffetDurable",
+                            "sort": {
+                              "id": "piste-froide"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              {
                 "op": "narrative",
-                "text": "Après avoir commis un crime (cambriolage…), les personnes que croise le PJ l’ignorent, y compris les autorités ou le Guet. Le miracle prend fin si le prêtre commet un nouveau crime."
+                "text": "Après avoir commis un crime (cambriolage…)"
               }
             ]
           }
@@ -61159,17 +61594,23 @@
     "cn": 8,
     "range": {
       "kind": "distance",
-      "value": 6,
+      "value": {
+        "bonusOf": "force-mentale"
+      },
       "unit": "m"
     },
     "target": {
       "kind": "area",
       "span": "diameter",
-      "meters": 6
+      "meters": {
+        "bonusOf": "force-mentale"
+      }
     },
     "duration": {
       "kind": "rounds",
-      "value": 6
+      "value": {
+        "bonusOf": "force-mentale"
+      }
     },
     "desc": "Le shaman invoque une lune grimaçante qui flotte dans les airs. Les personnes ou créatures dans la zone sont maudites : elles subissent 1 État « Fatigue » et elles ne peuvent pas utiliser de Points de détermination pendant la durée du sort.",
     "effects": {
@@ -61188,8 +61629,10 @@
                 }
               },
               {
-                "op": "narrative",
-                "text": "elles ne peuvent pas utiliser de Points de détermination pendant la durée du sort."
+                "op": "restriction",
+                "gating": {
+                  "determination": "interdite"
+                }
               }
             ]
           }
@@ -61218,7 +61661,9 @@
     "cn": 4,
     "range": {
       "kind": "distance",
-      "value": 5,
+      "value": {
+        "bonusOf": "force-mentale"
+      },
       "unit": "m"
     },
     "target": {
@@ -61325,12 +61770,42 @@
     "cn": 4,
     "range": {
       "kind": "distance",
-      "value": 55,
+      "value": {
+        "charOf": "force-mentale"
+      },
       "unit": "m"
     },
     "target": {
-      "kind": "special",
-      "text": "Spécial"
+      "kind": "area",
+      "span": "ligne-largeur",
+      "meters": 1,
+      "structures": {
+        "kind": "si",
+        "condition": {
+          "kind": "compare",
+          "subject": {
+            "who": "target",
+            "characteristic": "endurance"
+          },
+          "op": "<",
+          "value": 65
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "wounds",
+                "amount": 4,
+                "ignoreTB": true,
+                "ignoreAP": true
+              }
+            ]
+          }
+        }
+      }
     },
     "duration": {
       "kind": "instant"
@@ -61350,10 +61825,6 @@
                 "amount": 4,
                 "ignoreTB": true,
                 "ignoreAP": true
-              },
-              {
-                "op": "narrative",
-                "text": "Les structures dont l’Endurance est inférieure à 65 peuvent également être endommagées."
               }
             ]
           }
@@ -61367,7 +61838,8 @@
     "titreVO": "Gaze of Mork",
     "livreVO": {
       "id": "tribes-and-tribulations"
-    }
+    },
+    "maison": "Valeur maison : le rayon a 1 mètre de large (HCVM p. 473), #6255."
   },
   {
     "id": "coup-d-boule",
@@ -61382,7 +61854,9 @@
     "cn": 5,
     "range": {
       "kind": "distance",
-      "value": 5,
+      "value": {
+        "bonusOf": "force-mentale"
+      },
       "unit": "m"
     },
     "target": {
@@ -61392,30 +61866,64 @@
     "duration": {
       "kind": "instant"
     },
-    "missile": true,
-    "damage": 1,
     "desc": "Projectile magique qui touche _TOUJOURS_ la tête de la cible en infligeant +1 PB. Si la cible est un mage, les Dégâts montent à +6 !",
     "effects": {
-      "kind": "sequence",
-      "etapes": [
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Projectile magique qui touche _TOUJOURS_ la tête de la cible"
-              },
-              {
-                "op": "narrative",
-                "text": "Si la cible est un mage, les Dégâts montent à +6 !"
-              }
-            ]
+      "kind": "si",
+      "condition": {
+        "kind": "any",
+        "of": [
+          {
+            "kind": "has",
+            "who": "target",
+            "what": "talent",
+            "ref": {
+              "id": "harmonisation-aethyrique"
+            }
+          },
+          {
+            "kind": "has",
+            "who": "target",
+            "what": "talent",
+            "ref": {
+              "id": "seconde-vue"
+            }
           }
+        ]
+      },
+      "alors": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "wounds",
+              "amount": 6,
+              "projectile": true,
+              "localisation": "tete",
+              "ignoreTB": false,
+              "ignoreAP": false
+            }
+          ]
         }
-      ]
+      },
+      "sinon": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "wounds",
+              "amount": 1,
+              "projectile": true,
+              "localisation": "tete",
+              "ignoreTB": false,
+              "ignoreAP": false
+            }
+          ]
+        }
+      }
     },
     "source": {
       "book": "guide-frenchy",
@@ -61439,17 +61947,23 @@
     "cn": 11,
     "range": {
       "kind": "distance",
-      "value": 8,
+      "value": {
+        "bonusOf": "force-mentale"
+      },
       "unit": "m"
     },
     "target": {
       "kind": "area",
       "span": "diameter",
-      "meters": 8
+      "meters": {
+        "charOf": "force-mentale"
+      }
     },
     "duration": {
       "kind": "rounds",
-      "value": 8
+      "value": {
+        "bonusOf": "force-mentale"
+      }
     },
     "desc": "Un soleil grimaçant apparaît. Les cibles dans la zone encaisse 8 Points de Dégâts à chaque Tour (armure OK). Les cibles effectue également, à chaque Tour, un Test Résistance (+0) VS 1 État « En Feu ».",
     "effects": {
@@ -61465,36 +61979,64 @@
                 "op": "zone",
                 "shape": "disc",
                 "perRound": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "target",
-                    "ops": [
-                      {
-                        "op": "wounds",
-                        "amount": 8,
-                        "ignoreTB": false,
-                        "ignoreAP": false,
-                        "typeDeDegats": {
-                          "id": "feu"
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "wounds",
+                            "amount": {
+                              "sum": [
+                                8,
+                                {
+                                  "sl": "incantation"
+                                }
+                              ]
+                            },
+                            "ignoreTB": false,
+                            "ignoreAP": false,
+                            "typeDeDegats": {
+                              "id": "feu"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "kind": "test",
+                      "test": {
+                        "skill": {
+                          "id": "resistance"
+                        },
+                        "difficulty": "intermediaire",
+                        "menace": "magie"
+                      },
+                      "reussite": {
+                        "kind": "sequence",
+                        "etapes": []
+                      },
+                      "echec": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "en-flammes"
+                              }
+                            }
+                          ]
                         }
                       }
-                    ]
-                  }
+                    }
+                  ]
                 }
-              }
-            ]
-          }
-        },
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Les cibles effectue également, à chaque Tour, un Test Résistance (+0) VS 1 État « En Feu »."
               }
             ]
           }
@@ -61634,8 +62176,54 @@
                 }
               },
               {
-                "op": "narrative",
-                "text": "Au Tour suivant, les algues attirent les cibles sous l’eau (appliquer les règles de noyade)."
+                "op": "effetsDeclenches",
+                "sansEcheance": true,
+                "effects": [
+                  {
+                    "trigger": "onRoundStart",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "compare",
+                        "subject": {
+                          "who": "target",
+                          "condition": "empetre"
+                        },
+                        "op": ">=",
+                        "value": 1
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "suffocate",
+                              "durationRounds": 1
+                            }
+                          ]
+                        }
+                      },
+                      "sinon": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "leverLEffetDurable",
+                              "sort": {
+                                "id": "algues-cruelles"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
               }
             ]
           }
@@ -61657,12 +62245,21 @@
     "subType": null,
     "cn": 11,
     "range": {
-      "kind": "special",
-      "text": "Spécial"
+      "kind": "distance",
+      "value": {
+        "times": {
+          "of": {
+            "bonusOf": "force-mentale"
+          },
+          "factor": 2
+        }
+      },
+      "unit": "m"
     },
     "target": {
-      "kind": "special",
-      "text": "Zone Diamètre 9 mètres +"
+      "kind": "area",
+      "span": "diameter",
+      "meters": 9
     },
     "duration": {
       "kind": "rounds",
@@ -61683,10 +62280,6 @@
                 "amount": 10,
                 "ignoreTB": false,
                 "ignoreAP": false
-              },
-              {
-                "op": "narrative",
-                "text": "Il faut que le mage soit à proximité immédiate d’un fleuve ou d’un lac."
               },
               {
                 "op": "narrative",
@@ -61728,7 +62321,27 @@
       "book": "guide-frenchy",
       "page": 503
     },
-    "titreVO": "Angry Wave"
+    "titreVO": "Angry Wave",
+    "conditionDeLancement": {
+      "kind": "any",
+      "of": [
+        {
+          "kind": "terrain",
+          "who": "caster",
+          "est": [
+            "eau"
+          ]
+        },
+        {
+          "kind": "milieu",
+          "est": [
+            "lac",
+            "riviere"
+          ]
+        }
+      ]
+    },
+    "maison": "Valeur maison : « à proximité immédiate d’un fleuve ou d’un lac » est un site de lac ou de rivière, ou une case d’eau (HCVM p. 503), #6255."
   },
   {
     "id": "forme-spectrale",
@@ -65133,6 +65746,41 @@
           },
           "factor": 100
         }
+      },
+      "morts": true,
+      "affects": {
+        "kind": "all",
+        "of": [
+          {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "field": "woundsCurrent"
+            },
+            "op": "==",
+            "value": 0
+          },
+          {
+            "kind": "has",
+            "who": "target",
+            "what": "group",
+            "ref": {
+              "id": "vivant"
+            }
+          },
+          {
+            "kind": "not",
+            "of": {
+              "kind": "compare",
+              "subject": {
+                "who": "target",
+                "condition": "inconscient"
+              },
+              "op": ">=",
+              "value": 1
+            }
+          }
+        ]
       }
     },
     "duration": {
@@ -65162,10 +65810,6 @@
             "on": "caster",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Tous les cadavres situés dans un rayon égal à votre Bonus de Force Mentale x 100 mètres sont ressuscités sous forme de squelettes ou de zombies, selon votre préférence."
-              },
-              {
                 "op": "corruption",
                 "amount": {
                   "bonusOf": "force-mentale"
@@ -65173,6 +65817,58 @@
               }
             ]
           }
+        },
+        {
+          "kind": "choix",
+          "invite": "Squelettes ou zombies ?",
+          "options": [
+            {
+              "id": "squelette",
+              "label": "Des squelettes",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "summon",
+                      "creature": {
+                        "id": "squelette"
+                      },
+                      "count": 1,
+                      "camp": "lanceur",
+                      "despawnIfCasterDown": true,
+                      "surLaCible": true
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "zombie",
+              "label": "Des zombies",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "summon",
+                      "creature": {
+                        "id": "zombie"
+                      },
+                      "count": 1,
+                      "camp": "lanceur",
+                      "despawnIfCasterDown": true,
+                      "surLaCible": true
+                    }
+                  ]
+                }
+              }
+            }
+          ]
         }
       ]
     },
@@ -69299,17 +69995,90 @@
       "kind": "sequence",
       "etapes": [
         {
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "terrain",
+              "who": "target",
+              "est": [
+                "eau"
+              ]
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "suffocate",
+                  "durationRounds": 1
+                }
+              ]
+            }
+          }
+        },
+        {
           "kind": "effet",
           "effet": {
             "type": "ops",
             "on": "target",
             "ops": [
               {
-                "op": "noBreath"
+                "op": "tantQue",
+                "si": {
+                  "kind": "terrain",
+                  "who": "target",
+                  "est": [
+                    "eau"
+                  ]
+                },
+                "passive": [
+                  {
+                    "op": "noBreath"
+                  }
+                ]
+              },
+              {
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onRoundStart",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "not",
+                        "of": {
+                          "kind": "terrain",
+                          "who": "target",
+                          "est": [
+                            "eau"
+                          ]
+                        }
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "suffocate",
+                              "durationRounds": 1
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
               },
               {
                 "op": "narrative",
-                "text": "but in air they're subject to Suffocation and Drowning (**WFRP** page 181). Affected targets feel drawn to water and require only a bucketful for breathing."
+                "text": "require only a bucketful for breathing."
               }
             ]
           }
@@ -69320,7 +70089,22 @@
       "book": "lustria",
       "page": 81,
       "note": "Lustria 35 l.105"
-    }
+    },
+    "surincantation": [
+      {
+        "options": [
+          {
+            "id": "cible",
+            "label": "Une cible supplémentaire",
+            "dr": 2,
+            "chaque": true,
+            "ajoute": {
+              "cibles": 1
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "manteau-de-mathlann",
@@ -69338,8 +70122,7 @@
       "unit": "m"
     },
     "target": {
-      "kind": "special",
-      "text": "1 bateau ou navire"
+      "kind": "navire"
     },
     "duration": {
       "kind": "clock",
@@ -69363,22 +70146,44 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "inapercu",
+            "forme": "invisible",
+            "reperage": {
+              "skill": {
+                "id": "perception"
+              },
+              "difficulty": "intermediaire"
+            }
+          },
+          {
+            "op": "aura",
+            "rangeMeters": 0,
+            "affects": "allies",
+            "passive": [
               {
-                "op": "narrative",
-                "text": "You turn a ship invisible, along with its crew."
+                "op": "inapercu",
+                "forme": "invisible",
+                "reperage": {
+                  "skill": {
+                    "id": "perception"
+                  },
+                  "difficulty": "intermediaire"
+                }
               }
             ]
+          },
+          {
+            "op": "narrative",
+            "text": "Ships with more than a single mast require +2 SL per extra mast to cloak."
           }
-        }
-      ]
+        ]
+      }
     },
     "source": {
       "book": "lustria",
@@ -69401,8 +70206,16 @@
       "kind": "self"
     },
     "target": {
-      "kind": "special",
-      "text": "ZdE (Bonus de Force Mentale) kilomètres"
+      "kind": "area",
+      "span": "diameter",
+      "meters": {
+        "times": {
+          "of": {
+            "bonusOf": "force-mentale"
+          },
+          "factor": 1609
+        }
+      }
     },
     "duration": {
       "kind": "clock",
@@ -69426,22 +70239,23 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "Visibility is reduced to 10 yards. The fog is non-magical and cannot be Dispelled."
-              }
-            ]
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "zone",
+            "shape": "disc",
+            "vueMaxM": 10,
+            "vapeur": true
+          },
+          {
+            "op": "narrative",
+            "text": "cannot be Dispelled."
           }
-        }
-      ]
+        ]
+      }
     },
     "source": {
       "book": "lustria",
@@ -69590,14 +70404,37 @@
                     }
                   }
                 },
+                "localisation": "corps",
                 "ignoreTB": false,
                 "ignoreAP": true
-              },
-              {
-                "op": "narrative",
-                "text": "In addition, one of the target's magic items (randomly determined) is destroyed if you pass a **Challenging (+0) Willpower** Test."
               }
             ]
+          }
+        },
+        {
+          "kind": "test",
+          "test": {
+            "characteristic": "force-mentale",
+            "difficulty": "intermediaire",
+            "jeteur": "auteur"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "objetPerdu",
+                  "tirage": "auHasard",
+                  "parmi": "magiques"
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
           }
         }
       ]
@@ -69606,7 +70443,228 @@
       "book": "lustria",
       "page": 128,
       "note": "Lustria 53 l.63"
-    }
+    },
+    "surincantation": [
+      {
+        "options": [
+          {
+            "id": "armure",
+            "label": "Détruire 1 Point d’Armure",
+            "dr": 1,
+            "chaque": true,
+            "effects": {
+              "kind": "choix",
+              "invite": "Quelle Localisation perd 1 Point d’Armure ?",
+              "options": [
+                {
+                  "id": "tete",
+                  "label": "La tête",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "damageArmour",
+                          "loc": "tete"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "corps",
+                  "label": "Le corps",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "damageArmour",
+                          "loc": "corps"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "brasg",
+                  "label": "Le bras gauche",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "damageArmour",
+                          "loc": "brasG"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "brasd",
+                  "label": "Le bras droit",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "damageArmour",
+                          "loc": "brasD"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "jambeg",
+                  "label": "La jambe gauche",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "damageArmour",
+                          "loc": "jambeG"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "jambed",
+                  "label": "La jambe droite",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "damageArmour",
+                          "loc": "jambeD"
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "degats",
+            "label": "1 Dégât par Point d’Armure",
+            "dr": 8,
+            "remplace": true,
+            "effects": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "wounds",
+                        "amount": {
+                          "surLaCible": {
+                            "paPortes": true
+                          }
+                        },
+                        "localisation": "corps",
+                        "ignoreTB": false,
+                        "ignoreAP": true
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "test",
+                  "test": {
+                    "characteristic": "force-mentale",
+                    "difficulty": "intermediaire",
+                    "jeteur": "auteur"
+                  },
+                  "reussite": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "objetPerdu",
+                          "tirage": "auHasard",
+                          "parmi": "magiques"
+                        }
+                      ]
+                    }
+                  },
+                  "echec": {
+                    "kind": "sequence",
+                    "etapes": []
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "condition": {
+          "kind": "has",
+          "who": "caster",
+          "what": "group",
+          "ref": {
+            "id": "hommes-lezards"
+          }
+        },
+        "options": [
+          {
+            "id": "objet",
+            "label": "Tenter de détruire un autre objet magique",
+            "dr": 5,
+            "chaque": true,
+            "effects": {
+              "kind": "test",
+              "test": {
+                "characteristic": "force-mentale",
+                "difficulty": "intermediaire",
+                "jeteur": "auteur"
+              },
+              "reussite": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "objetPerdu",
+                      "tirage": "auHasard",
+                      "parmi": "magiques"
+                    }
+                  ]
+                }
+              },
+              "echec": {
+                "kind": "sequence",
+                "etapes": []
+              }
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "drain-de-magie",
@@ -69658,28 +70716,43 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "All persistent spells within the AoE are immediately dispelled without an Extended Test. Magic items and innate magical auras are unaffected."
-              }
-            ]
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "dissiperLesMalefices",
+            "portee": "tous"
           }
-        }
-      ]
+        ]
+      }
     },
     "source": {
       "book": "lustria",
       "page": 128,
       "note": "Lustria 53 l.81"
-    }
+    },
+    "surincantation": [
+      {
+        "options": [
+          {
+            "id": "zone",
+            "label": "Étendre la Zone d’Effet à (Force Mentale) mètres",
+            "dr": 5,
+            "sort": {
+              "target": {
+                "kind": "area",
+                "span": "diameter",
+                "meters": {
+                  "charOf": "force-mentale"
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "deraciner-les-montagnes",
@@ -69875,8 +70948,18 @@
       "text": "Ligne de vue"
     },
     "target": {
-      "kind": "special",
-      "text": "Spécial"
+      "kind": "area",
+      "span": "ligne-longueur",
+      "meters": {
+        "times": {
+          "of": {
+            "bonusOf": "force-mentale"
+          },
+          "factor": 1609
+        }
+      },
+      "largeur": 8,
+      "maison": "Le livre ne dit ni la largeur de la ligne ni la distance du nexus : 8 mètres, ceux du pont et du chemin, et (Bonus de Force Mentale) milles (Lustria 53 l.134-146). Valeur maison révisable (#6255)."
     },
     "duration": {
       "kind": "instant"
@@ -69898,51 +70981,34 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
-        {
-          "kind": "test",
-          "test": {
-            "skill": {
-              "id": "resistance"
-            },
-            "difficulty": "difficile",
-            "menace": "magie"
-          },
-          "reussite": {
-            "kind": "sequence",
-            "etapes": []
-          },
-          "echec": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "wounds",
-                  "amount": 15,
-                  "ignoreTB": false,
-                  "ignoreAP": true
-                }
-              ]
-            }
-          }
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "resistance"
         },
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "The energy surge can be sent any direction the Slann chooses, and it continues until it reaches the next geomantic nexus."
-              }
-            ]
-          }
+        "difficulty": "difficile",
+        "menace": "magie"
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": []
+      },
+      "echec": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "wounds",
+              "amount": 15,
+              "localisation": "corps",
+              "ignoreTB": false,
+              "ignoreAP": true
+            }
+          ]
         }
-      ]
+      }
     },
     "source": {
       "book": "lustria",
@@ -69969,8 +71035,11 @@
       "text": "Ligne de vue"
     },
     "target": {
-      "kind": "special",
-      "text": "1 bâtiment"
+      "kind": "decor",
+      "quoi": [
+        "structure",
+        "batiment"
+      ]
     },
     "duration": {
       "kind": "instant"
@@ -69992,60 +71061,128 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
-        {
+      "kind": "si",
+      "condition": {
+        "kind": "structure",
+        "who": "target"
+      },
+      "alors": {
+        "kind": "si",
+        "condition": {
+          "kind": "not",
+          "of": {
+            "kind": "has",
+            "who": "target",
+            "what": "trait",
+            "ref": {
+              "id": "impenetrable-structure"
+            }
+          }
+        },
+        "alors": {
           "kind": "effet",
           "effet": {
             "type": "ops",
             "on": "target",
             "ops": [
               {
+                "op": "reduceToZero"
+              },
+              {
                 "op": "narrative",
-                "text": "The target is reduced to rubble, counting as Difficult terrain."
+                "text": "counting as Difficult terrain."
               }
             ]
           }
+        }
+      },
+      "sinon": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "esquive"
+          },
+          "difficulty": "difficile",
+          "menace": "magie"
         },
-        {
-          "kind": "test",
-          "test": {
-            "skill": {
-              "id": "esquive"
-            },
-            "difficulty": "difficile",
-            "menace": "magie"
-          },
-          "reussite": {
-            "kind": "sequence",
-            "etapes": []
-          },
-          "echec": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "wounds",
-                  "amount": 20,
-                  "ignoreTB": false,
-                  "ignoreAP": false
-                },
-                {
-                  "op": "suffocate"
-                }
-              ]
-            }
+        "reussite": {
+          "kind": "sequence",
+          "etapes": []
+        },
+        "echec": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "wounds",
+                "amount": 20,
+                "localisation": "corps",
+                "ignoreTB": false,
+                "ignoreAP": false
+              },
+              {
+                "op": "suffocate"
+              }
+            ]
           }
         }
-      ]
+      }
     },
     "source": {
       "book": "lustria",
       "page": 129,
       "note": "Lustria 53 l.151"
-    }
+    },
+    "surincantation": [
+      {
+        "options": [
+          {
+            "id": "fortifiee",
+            "label": "Viser une structure fortifiée",
+            "dr": 6,
+            "effects": {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "structure",
+                    "who": "target"
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "trait",
+                    "ref": {
+                      "id": "impenetrable-structure"
+                    }
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "reduceToZero"
+                    },
+                    {
+                      "op": "narrative",
+                      "text": "counting as Difficult terrain."
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "maison": "Valeur maison : une structure fortifiée porte l’Atout Impénétrable (Lustria 53 l.151-164), #6255."
   },
   {
     "id": "deflagration-mentale",
@@ -74246,7 +75383,8 @@
     },
     "target": {
       "kind": "count",
-      "n": 1
+      "n": 2,
+      "maximum": true
     },
     "duration": {
       "kind": "clock",
@@ -74270,19 +75408,32 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
+      "kind": "choix",
+      "par": "cible",
+      "invite": "Consentir à l’union ?",
+      "options": [
         {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "While the Spell is active, if biologically possible, they will conceive a child. The Spell ends when used."
-              }
-            ]
+          "id": "oui",
+          "label": "Consentir",
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "concevoir"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "non",
+          "label": "Refuser",
+          "flow": {
+            "kind": "sequence",
+            "etapes": []
           }
         }
       ]
@@ -74296,7 +75447,8 @@
     "domainId": {
       "id": "magie-naturelle"
     },
-    "editionExclusive": true
+    "editionExclusive": true,
+    "maison": "Valeur maison : les deux parents touchés, une grossesse de 280 jours, un enfant (CRB 072 l.29), #6255."
   },
   {
     "id": "shepherd-s-eye",
@@ -74310,8 +75462,8 @@
       "text": "Special"
     },
     "target": {
-      "kind": "special",
-      "text": "Special"
+      "kind": "count",
+      "n": 1
     },
     "duration": {
       "kind": "instant"
@@ -74331,22 +75483,22 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "caster",
-            "ops": [
-              {
-                "op": "narrative",
-                "text": "After scrying into the bowl for 10 - IB minutes, secret symbols appear to your sight: the GM will describe the creature's location. If you are familiar with the location, you know where they are."
-              }
-            ]
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "reveler",
+            "quoi": "direction",
+            "vers": "cible"
+          },
+          {
+            "op": "narrative",
+            "text": "After scrying into the bowl for 10 - IB minutes"
           }
-        }
-      ]
+        ]
+      }
     },
     "source": {
       "book": "core-rulebook-5e",
@@ -77808,7 +78960,7 @@
               },
               {
                 "op": "narrative",
-                "text": "This bonus may be lost against listeners who are disposed against you if they pass a **Difficult (–10) Perception** Test to notice the unnatural cadences in your voice. This spell does not affect whispered speech."
+                "text": "This bonus may be lost against listeners who are disposed against you if they pass a **Difficult (–10) Perception** Test to notice the unnatural cadences in your voice."
               }
             ]
           }
@@ -77873,12 +79025,115 @@
                 "op": "weatherWard"
               },
               {
-                "op": "narrative",
-                "text": "Creatures with the *Size* (*Tiny*  or *Little*) Trait and the *Swarm* Trait cannot attack you."
+                "op": "aura",
+                "rangeMeters": 0,
+                "affects": "tous",
+                "porteurCompris": true,
+                "passive": [
+                  {
+                    "op": "mitigateIncoming",
+                    "mode": "degats",
+                    "amount": 1,
+                    "typeDeDegats": {
+                      "id": "froid"
+                    }
+                  },
+                  {
+                    "op": "mitigateIncoming",
+                    "mode": "degats",
+                    "amount": 1,
+                    "typeDeDegats": {
+                      "id": "feu"
+                    }
+                  }
+                ]
               },
               {
-                "op": "narrative",
-                "text": "suffer –1 Damage from cold-based or heat-based attacks."
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onCombatStart",
+                    "on": {
+                      "near": "soi",
+                      "radiusMeters": 1000,
+                      "parmi": {
+                        "kind": "any",
+                        "of": [
+                          {
+                            "kind": "has",
+                            "who": "target",
+                            "what": "trait",
+                            "ref": {
+                              "id": "nuee"
+                            }
+                          },
+                          {
+                            "kind": "compare",
+                            "subject": {
+                              "who": "target",
+                              "field": "size"
+                            },
+                            "op": "<=",
+                            "value": 1
+                          }
+                        ]
+                      }
+                    },
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "detourneDeLAuteur"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "trigger": "onRoundStart",
+                    "on": {
+                      "near": "soi",
+                      "radiusMeters": 1000,
+                      "parmi": {
+                        "kind": "any",
+                        "of": [
+                          {
+                            "kind": "has",
+                            "who": "target",
+                            "what": "trait",
+                            "ref": {
+                              "id": "nuee"
+                            }
+                          },
+                          {
+                            "kind": "compare",
+                            "subject": {
+                              "who": "target",
+                              "field": "size"
+                            },
+                            "op": "<=",
+                            "value": 1
+                          }
+                        ]
+                      }
+                    },
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "detourneDeLAuteur"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
               }
             ]
           }
@@ -77990,10 +79245,6 @@
               {
                 "op": "leverLEffetDurable",
                 "effet": "souille"
-              },
-              {
-                "op": "narrative",
-                "text": "If cast on a surface, you clean an area equal to your Willpower Bonus yards in diameter."
               }
             ]
           }
@@ -78032,7 +79283,40 @@
       "kind": "self"
     },
     "target": {
-      "kind": "self"
+      "kind": "area",
+      "span": "diameter",
+      "meters": {
+        "bonusOf": "force-mentale"
+      },
+      "affects": {
+        "kind": "any",
+        "of": [
+          {
+            "kind": "has",
+            "who": "target",
+            "what": "trait",
+            "ref": {
+              "id": "magique"
+            }
+          },
+          {
+            "kind": "has",
+            "who": "target",
+            "what": "trait",
+            "ref": {
+              "id": "demoniaque"
+            }
+          },
+          {
+            "kind": "has",
+            "who": "target",
+            "what": "trait",
+            "ref": {
+              "id": "ethere"
+            }
+          }
+        ]
+      }
     },
     "duration": {
       "kind": "rounds",
@@ -78057,7 +79341,19 @@
               },
               {
                 "op": "narrative",
-                "text": "Magical objects and creatures within range glow brightly enough to be seen, even if they're hidden."
+                "text": "Magical objects"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "revele"
               }
             ]
           }
@@ -78082,7 +79378,8 @@
       "book": "guide-des-hauts-elfes",
       "page": 81,
       "note": "HEPG 36 l.67"
-    }
+    },
+    "maison": "Valeur maison : les créatures magiques portent le Trait Magique, Démoniaque ou Éthéré (HEPG 36 l.75), #6255."
   },
   {
     "id": "masquer-l-esprit",
@@ -78366,76 +79663,102 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
+      "kind": "choix",
+      "invite": "Que purger ?",
+      "options": [
         {
-          "kind": "test",
-          "test": {
-            "skill": {
-              "id": "resistance"
-            },
-            "difficulty": "intermediaire",
-            "jeteur": "auteur"
-          },
-          "reussite": {
-            "kind": "choix",
-            "invite": "Que purger ?",
-            "options": [
-              {
-                "id": "poison",
-                "label": "Un poison",
-                "flow": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "target",
-                    "ops": [
-                      {
-                        "op": "removeCondition",
-                        "id": {
-                          "id": "empoisonne"
-                        },
-                        "all": true
-                      }
-                    ]
-                  }
-                }
+          "id": "poison",
+          "label": "Un poison",
+          "flow": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "resistance"
               },
-              {
-                "id": "maladie",
-                "label": "Une maladie",
-                "flow": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "target",
-                    "ops": [
-                      {
-                        "op": "cureDisease",
-                        "count": 1
-                      }
-                    ]
-                  }
-                }
-              }
-            ]
-          },
-          "echec": {
-            "kind": "si",
-            "condition": {
-              "kind": "maladresse"
+              "difficulty": "intermediaire",
+              "jeteur": "auteur"
             },
-            "alors": {
+            "reussite": {
               "kind": "effet",
               "effet": {
                 "type": "ops",
-                "on": "caster",
+                "on": "target",
                 "ops": [
                   {
-                    "op": "narrative",
-                    "text": "If you Fumble the Test, you contract the disease or poison yourself."
+                    "op": "removeCondition",
+                    "id": {
+                      "id": "empoisonne"
+                    },
+                    "all": true
                   }
                 ]
+              }
+            },
+            "echec": {
+              "kind": "si",
+              "condition": {
+                "kind": "maladresse"
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "empoisonne"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "maladie",
+          "label": "Une maladie",
+          "flow": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "resistance"
+              },
+              "difficulty": "intermediaire",
+              "jeteur": "auteur"
+            },
+            "reussite": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "cureDisease",
+                    "count": 1
+                  }
+                ]
+              }
+            },
+            "echec": {
+              "kind": "si",
+              "condition": {
+                "kind": "maladresse"
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "narrative",
+                      "text": "If you Fumble the Test, you contract the disease"
+                    }
+                  ]
+                }
               }
             }
           }

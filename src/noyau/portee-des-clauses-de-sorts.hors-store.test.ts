@@ -227,7 +227,7 @@ describe('« +1 Talent » ajoute un niveau à qui l’a déjà', () => {
     ['devotion-de-la-vierge-guerriere', 'sans-peur', 'bete', undefined, 'c', 'ennemi/bete'],
   ])('%s : %s %s', (id, talentId, spec, reponse, porteur = 'l', effet) => {
     const niveau = (deja: boolean) => {
-      const combat = auCombat({ id: 'c', x: 3, kind: 'heros' });
+      const combat = auCombat({ id: 'c', x: 3, kind: 'heros', plus: { groups: ['humain', 'myrmidien'] } });
       if (deja) (combat.qui(porteur).talents ??= []).push({ talentId, ...(spec ? { spec } : {}), times: 1 });
       lancer(combat, id, porteur, undefined, combat.qui(porteur).pos!.x, effet);
       if (reponse) repondre(combat.banc, reponse);
@@ -242,7 +242,7 @@ describe('« +1 Talent » ajoute un niveau à qui l’a déjà', () => {
     ['instincts-animaux', 'sens-aiguise', 3, 'odorat', 'sens/odorat'],
   ])('%s, de deux lanceurs : %s ne se cumule pas (LDB 40 l.19 ; LDB 46 l.119)', (id, talentId, x, spec, reponse, effet) => {
     const deuxFois = (deja: boolean) => {
-      const combat = auCombat({ id: 'c', x: 3, kind: 'heros' }, { id: 'm', x: 2, kind: 'heros' }, { id: 'e', x: 15 });
+      const combat = auCombat({ id: 'c', x: 3, kind: 'heros', plus: { groups: ['humain', 'myrmidien'] } }, { id: 'm', x: 2, kind: 'heros' }, { id: 'e', x: 15 });
       const { qui, banc: { getState, setState } } = combat;
       const { characteristics, skills, talents, spells } = structuredClone(qui('l'));
       Object.assign(qui('m'), { characteristics, skills, talents, spells, pos: { x: 2, y: 5 } });
