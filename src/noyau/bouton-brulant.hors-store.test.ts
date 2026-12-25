@@ -12,6 +12,7 @@ import type { Combatant, SkillInstance } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { applyAttackResult, resolveAttack } from './combatFlow';
+import { PASSE } from './laissezPasser.testkit';
 import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
 
@@ -39,7 +40,7 @@ describe('le Bouton Brûlant (ACE 11 l.100)', () => {
     let res = resolveAttack(banc.getState, h, cible(), arme)!.res;
     for (let i = 0; i < 30 && (!res.hit || res.critical); i++) res = resolveAttack(banc.getState, h, cible(), arme)!.res;
     expect(res.hit, 'une touche sans Coup Critique').toBe(true);
-    applyAttackResult(banc.getState, banc.setState, h, cible(), arme, res);
+    applyAttackResult(banc.getState, banc.setState, h, cible(), arme, res, { suite: { passe: PASSE } });
     draineCascade(banc.getState);
     expect([cible().wounds.current, cible().conditions?.find((c) => c.id === 'en-flammes')?.value]).toEqual([20, 1]);
   });

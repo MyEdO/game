@@ -2,9 +2,14 @@
  * RACHAT d'un effet : le Flow que son porteur joue à son gré pour se remettre de ce que sa source lui a posé
  * (`ActiveEffect.rachat`, op `rachat`), offert par source. MSRC 04 l.211
  */
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { dataLabel } from '../data/schemas/dataLabel';
 import type { RaisonDuRefus } from './journal';
+import { castBlockedBy, TEST_DE_PRIERE } from './magic';
+import { nomDe } from './nom';
 import type { CodexTarget } from './ruleRefs';
 import { memeSource } from './suspension';
+import { viseLeTest } from './talentsPossedes';
 import { effectRef, type ActiveEffect, type Combatant } from './types';
 
 /** Un rachat porté : sa source (`ref`), l'id qui la désigne (`<catégorie>/<id>`), l'effet qui le porte jusqu'à son échéance
@@ -32,9 +37,13 @@ export function fermerLeRachat(c: Pick<Combatant, 'activeEffects'>, ref: CodexTa
   for (const e of c.activeEffects ?? []) if (e.rachat && memeSource(effectRef(e), ref)) e.rachat = { ...e.rachat, rouvre };
 }
 
-/** Pourquoi `c` ne peut pas jouer à la minute `now` le rachat de la source `id`, `undefined` s'il le peut. MSRC 04 l.211 */
-export function refusDeRachat(c: Pick<Combatant, 'activeEffects'>, id: string | undefined, now: number): RaisonDuRefus | undefined {
+/** Pourquoi `c` ne peut pas jouer à la minute `now` le rachat de la source `id`, `undefined` s'il le peut. MSRC 04 l.211 ;
+ *  LDB 40 l.60-65 */
+export function refusDeRachat(c: Combatant, id: string | undefined, now: number, cat: Catalogue): RaisonDuRefus | undefined {
   const porte = rachatsPortes(c).find((r) => r.id === id);
   if (!porte) return { motif: 'effetSansRachat' };
-  return porte.rouvre !== undefined && porte.rouvre > now ? { motif: 'rachatFerme', rouvre: porte.rouvre } : undefined;
+  if (porte.rouvre !== undefined && porte.rouvre > now) return { motif: 'rachatFerme', rouvre: porte.rouvre };
+  const { flow } = porte.effet.rachat;
+  const interdit = flow.kind === 'test' && viseLeTest(TEST_DE_PRIERE, flow.test, cat) ? castBlockedBy(c, TEST_DE_PRIERE.skill.id, cat) : null;
+  return interdit === null ? undefined : { motif: 'priereBloquee', qui: nomDe(c), par: dataLabel(interdit) };
 }

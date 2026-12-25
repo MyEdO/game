@@ -1,0 +1,36 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "chaire-a-precher"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "brun",
+      "palette": "bois",
+      "matiere": "prop--noyer"
+    },
+    {
+      "nom": "or",
+      "palette": "metal2",
+      "matiere": "prop--or-fin"
+    },
+    {
+      "nom": "papier",
+      "palette": "vet2",
+      "matiere": "prop--papier"
+    }
+  ],
+  "glb": {
+    "sha256": "dc6c757a2b04f7161707c813ef7758eb452cba50fc357a5070c847be8c15ed0a",
+    "octets": 84700
+  }
+}

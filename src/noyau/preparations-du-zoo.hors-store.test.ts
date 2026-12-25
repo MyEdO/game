@@ -19,6 +19,7 @@ import { catalogueDuJeu5e, ditParLeGeste, ouvrirLeBanc, type Banc } from './banc
 import { battleRng, poserBattleRng } from './battleRng';
 import { draineEtapes, type ChoisitCle } from './cascade.testkit';
 import { applyAttackResult } from './combatFlow';
+import { PASSE } from './laissezPasser.testkit';
 import { freeAttackCost } from './combatManeuvers';
 import type { BattleState } from './etat';
 import { cliquerSurLeCombattant } from './combatOrParty';
@@ -108,7 +109,7 @@ describe('Dernier souffle (l.595)', () => {
   });
   it('hors rencontre, elle en ouvre une, et ses mutations se tirent', () => {
     const banc = enPaix(['dernier-souffle']);
-    banc.setState({ scene: emptyScene('scene-des-preparations', 40, 3), partyPos: { x: 5, y: 1 } });
+    banc.setState({ scene: emptyScene('scene-des-preparations', 40, 3), enSceneDepuis: 720, partyPos: { x: 5, y: 1 } });
     prendre(banc, 'dernier-souffle-0', 1, { voie: () => 'quatre' });
     const { battle, party } = banc.getState();
     expect(battle!.combatants.map((c) => [c.creatureId ?? c.id, c.kind])).toEqual([['h', 'heros'], ['choses-du-bois-mort', 'ennemi']]);
@@ -154,7 +155,7 @@ describe('les flasques qui se lancent', () => {
     h.weapons = [arme];
     const res = resolveRanged((t) => entreeDe('trappings', t, catalogue), h, lu(banc, 'e'), arme, deMin, 1, undefined, [], undefined, 1, false, undefined, undefined, false, catalogue);
     expect(res.hit).toBe(true);
-    applyAttackResult(banc.getState, banc.setState, h, lu(banc, 'e'), arme, { ...res, netSL: 3 });
+    applyAttackResult(banc.getState, banc.setState, h, lu(banc, 'e'), arme, { ...res, netSL: 3 }, { suite: { passe: PASSE } });
     draineEtapes(banc.getState, 60, () => 1);
     return banc;
   }

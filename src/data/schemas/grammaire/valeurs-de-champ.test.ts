@@ -86,6 +86,14 @@ const jumeauxMuets = (vocabulaires: Map<string, CompteDeNoeuds>): string[] =>
 
 /** Les vocabulaires NOMMÉS, par leurs options — un par `enumNomme` atteint depuis le registre. */
 const NOMMES = [
+  // `surLAttaqueSchema.apres` : ce qui ouvre une manœuvre déclarée sur une attaque d'arme. AA 12 l.9, l.28
+  'visee|engagement',
+  // `natureDeCibleSchema` : ce qu'une Activité fait désigner. LDB 23 l.218, l.238 ; CRB 048 l.129, l.212
+  'personne|lieu|faction',
+  // `offreSchema.parCible.autres` : les autres cibles du lieu. LDB 23 l.248
+  'personne|faction',
+  // op `renseignerSurLaCible` : ce que l'observateur apprend. LDB 23 l.218 ; CRB 048 l.212
+  'identite|force|faiblesse',
   // `combatSubstitute.gate` : ce qui ouvre une Compétence sociale à la place de la Compétence de combat. LDB 09 l.103, l.287
   'peur|sensible',
   // `directionDePousseeSchema` : le cap que l'op `push` ne fixe pas. LDB 47 l.479 ; VDM 11 l.273-274 ; TOS 19 l.60
@@ -133,7 +141,7 @@ const NOMMES = [
   'S|N',
   'aRejoindre|enDette|membre',
   // `effetDurableSchema` : les effets durables d'une op et d'une Condition `effetDurable`.
-  'acide-sur-l-armure|accuse-de-sorcellerie|apparence-embellie|cri-bestial|bande-du-recherche|bete-en-fuite|battue|cape-enduite|bourbier-d-abattement|camp-menace|debout-sur-sa-pierre-de-serment|chasseur-aux-trousses|demangeaison-attenuee|distrait|cecite-divine|devotion-a-prouver|frenesie-tenace|endolori|marque-du-mutin|travail-bacle|sang-frais|gros-bras|venin-qui-endort|vents-defavorables-ignores|mauvaise-humeur|menace-sur-la-route|poison-persistant|paleur-cadaverique|poudre-de-veine|reputation-entachee|reputation-redoree|souille|membre-de-guilde|sang-bouillant|indice-geologie|indice-savoir-local|indice-ragot|indice-seconde-vue|indice-temps|parmi-les-esprits|style-de-combat|ferveur-rituelle|fureur-rituelle|songes-corrupteurs|purulence|sens-exacerbes|voile-d-ombre|masque-enchante|sceptre-qui-se-recharge|test-compromis|vie-de-crime|art-de-la-troupe|depart-ivre-mort|marchandage-d-office|lettre-de-l-edition',
+  'foule-acquise|oreille-d-une-foule|acide-sur-l-armure|accuse-de-sorcellerie|apparence-embellie|cri-bestial|bande-du-recherche|bete-en-fuite|battue|cape-enduite|bourbier-d-abattement|camp-menace|debout-sur-sa-pierre-de-serment|chasseur-aux-trousses|demangeaison-attenuee|distrait|cecite-divine|devotion-a-prouver|frenesie-tenace|endolori|marque-du-mutin|travail-bacle|sang-frais|gros-bras|venin-qui-endort|vents-defavorables-ignores|mauvaise-humeur|menace-sur-la-route|poison-persistant|paleur-cadaverique|poudre-de-veine|reputation-entachee|reputation-redoree|souille|membre-de-guilde|sang-bouillant|indice-geologie|indice-savoir-local|indice-ragot|indice-seconde-vue|indice-temps|parmi-les-esprits|style-de-combat|ferveur-rituelle|fureur-rituelle|songes-corrupteurs|purulence|sens-exacerbes|voile-d-ombre|masque-enchante|sceptre-qui-se-recharge|test-compromis|vie-de-crime|art-de-la-troupe|depart-ivre-mort|marchandage-d-office|lettre-de-l-edition|penitence-due|excommunie|chasse-par-son-dieu',
   // `offreDEtablissementSchema.negoce` (#5480) : le sens du Marchandage d'une offre.
   'accords|mariages',
   'achat|vente',
@@ -378,7 +386,6 @@ const NOMMES = [
   'tous|un',
   'tous|unSuffit|pourSoi|compter',
   'intermedeOuTrahison|prochainRegain',
-  'toutes|longues|flancs|devant',
   'intermediaire|complexe|difficile|tresDifficile',
   'lame1m|escrime|lourde2m|hampe|lance_cav|fleau|parade|poings|arc|arbalete|arme_feu|fronde|jet|entraves|explosif|cornes',
   // `depuisSchema` (`dispersion.ts`) : l'origine du décalage d'une rangée de Dispersion, LDB 14 l.142-151.
@@ -397,6 +404,7 @@ const NOMMES = [
   // `posteDeRecompenseSchema` (#5223) : le poste du barème de récompense en PX d'un terme `bareme`.
   'seance/insuffisante|seance/bonne|seance/exceptionnelle|finDAventure/insuffisante|finDAventure/bonne|finDAventure/exceptionnelle|finDeCampagne/insuffisante|finDeCampagne/bonne|finDeCampagne/exceptionnelle|bonus|survie|pnjSauve|information|antagoniste|objectifMineur|objectifPrincipal|serieDAventures|ambition/courte|ambition/longue|ambition/progres|ambition/accomplie',
   'selfWound|weaponDamageActLast|actionPenalty|loseMovement|loseAction|trauma|hitAlly|misfire',
+  'serviteur-divin',
   'weapon|ammo|armour|inventory',
   'arme|morsure|caudale|cornes|souffle|vomi|tentacules|etreinte|regard|langue|hurlement|pietinement|technique',
   'animaux|porteurs',
@@ -540,7 +548,7 @@ const NOMMES = [
   'target|caster|victime',
   'weaponGroupsMelee|weaponGroupsRanged|winds|cultBlessings|cultMiracles|cultChaos|seaShanties|careers|ciblesPsy|diseases|sizes|mutations|breathTypes|damageTypes|weaponsMelee|weaponsRanged|exposureLevels|terrainsDElection|astres|runes|runesMajeures|arcaneDomains|sorts|potions|remedes|poisons|metiers|lieuxDeLaCarte|groupesDAppartenance|creatures|difficulties',
   'woundsCurrent|woundsMax|size|cranDeTaille|advantage|blessuresRecues|armureDuCorps|armureDeMetal|enCourse|meilleureArme|armesAPoudre|joursSansManger|initiativeDeCombat|age|blessuresCritiques|destin',
-  'onHit|onCrit|onCritSubi|onWoundLoss|onSlain|onDeath|onZeroWounds|onMutation|onMortDuMaitre|onRoundStart|onStartled|onKill|onCorpseFound|onCharged|onHitTaken|onAttacked|onGainCondition|onEtatPsychologique|onCombatStart|onDegaine|onCombatEnd|onRoundEnd|onTurnStart|onTurnEnd|onEntreeDansLAura|onHorloge|onWake|onReveilDuDormeur|onTestDArmeGagne|onAttackResolved|onCastResolved|onMiscast|onSortDissipe|onDistraction|onBattement|onProtectionPretee|onDesarmement|onSaisieEnLAir|onToucheMalgreLaDefense|onOwnTestFailed|onOwnTestPassed|onObjetUtilise|onGainDeCorruption|onBoisson|onIssueChoisie',
+  'onHit|onCrit|onCritSubi|onWoundLoss|onSlain|onDeath|onZeroWounds|onMutation|onMortDuMaitre|onRoundStart|onStartled|onKill|onCorpseFound|onCharged|onHitTaken|onAttacked|onGainCondition|onEtatPsychologique|onCombatStart|onDegaine|onCombatEnd|onRoundEnd|onTurnStart|onTurnEnd|onEntreeDansLAura|onHorloge|onWake|onReveilDuDormeur|onTestDArmeGagne|onAttackResolved|onAttaquePerdue|onCastResolved|onMiscast|onSortDissipe|onDistraction|onBattement|onProtectionPretee|onDesarmement|onSaisieEnLAir|onToucheMalgreLaDefense|onOwnTestFailed|onOwnTestPassed|onObjetUtilise|onGainDeCorruption|onAgression|onPort|onActivite|onAugmentation|onBoisson|onIssueChoisie',
   'soi|victime|engages|empoigne|maitre|cavalier|temoins|invocation',
   // `surchargeDeGabaritSchema` (#2972) : les facteurs de carrure qu'une race surcharge (`raceAppearance › gabaritOverride`).
   'sl|st|legs|arms|head',
@@ -687,7 +695,7 @@ const NOMMES = [
   // des fenêtres et des auvents, l'ornement du faîtage, les rives, les cheminées, les appuis des étages, le degré d'usure et la tête de tour d'une maison marchande.
   'roc|bastion|taudis|quais|artisan|dawi|villas|place|marchand',
   'planchesARecouvrement|tuiles',
-  'cometeDoree|cometeBrunie',
+  'cometeDoree|cometeBrunie|marteauDore',
   'mortar|fieldstone|clay|worn',
   'croixDeSaintAndre',
   'hautesPointues|rampantes',
@@ -698,22 +706,23 @@ const NOMMES = [
   'coudees',
   'solives|consoles',
   'legere|forte',
-  'machicoulis|hourd',
+  'machicoulis|hourd|poivriere|parapet',
+  'lisse',
+  'gauche|droite',
   // `batimentSchema` (#7260) : la matière d'une cloison, et le battant d'une porte au départ.
   'mortar|worn|stone|platre|lambris',
   'ferme|ouvert',
   // `tourelleDeToitSchema.coiffe` : la forme de la coiffe d'une tourelle de toit.
   'poivriere|coupole|cheminee',
-  // `monument.ts` (MyEdO/game#7264) : la coiffe d'une tour, les faces percées d'un corps.
-  'poivriere|creneaux',
   // `batisseurSchema` : la nature d'une clôture.
   'mur|muret|pilierDeCloture',
-  // `variantesDAjout` : la matière d'une boîte et l'escalier de son accès, les volets d'une fenêtre, l'expression d'un mascaron, le modèle d'une applique et d'une traverse, le montage d'une
+  // `variantesDAjout` : la matière d'une boîte et l'escalier de son accès, les volets et le vitrail d'une fenêtre, l'expression d'un mascaron, le modèle d'une applique et d'une traverse, le montage d'une
   // enseigne suspendue, le modèle d'une lanterne et du cadre d'une enseigne peinte, la découpe et l'orle d'une bannière murale, les parties d'un chantier.
   'stone|ashlar|oak|worn',
   'ouverts|clos',
+  'lancette|rose',
   'comedie|tragedie',
-  'ancre|crane|toile|cordage|barreaux|planches|vitreBrisee|lierre|breche|fissure|levage|feuillage|tronc|guirlande|contrefort|colonne|arcature|fronton|comete',
+  'ancre|crane|toile|cordage|barreaux|planches|vitreBrisee|lierre|breche|fissure|levage|feuillage|tronc|guirlande|contrefort|colonne|arcature|arcade|fronton|comete|ailes|voile|corne|echauguette|meurtriere',
   'poutre|corde|linge',
   'potence|applique',
   'ronde|cage|fleuron',

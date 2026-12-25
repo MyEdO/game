@@ -14,6 +14,7 @@ import { libelleDeValeur, nommerChamps, nommerNoeud, nomDeNoeud } from '../gramm
  * (transition/dialogue/combat…) et sur `conditionSchema` : aucune structure n'est recopiée. Sa feuille `ops` est
  * celle de la famille `REGIMES_DE_SCENE`, que le handler `ops` du noyau joue. #5650 #5663
  */
+import { champsDeCible, cibleDesigneeSchema, cibleUnique, CIBLE_UNIQUE, META_DE_CIBLE, type CibleDesignee } from '../grammaire/cibleDesignee';
 import { z } from 'zod';
 import { tableTotale } from '../../../lib/tableTotale';
 import { AVAILABILITIES } from '../../../engine/types';
@@ -178,7 +179,7 @@ export const scheduleShape = {
 
 // ── Les variantes ───────────────────────────────────────────────────────────────────────────────
 
-export const setFlagSchema = nommerChamps(z.strictObject({ type: z.literal('setFlag'), flag: z.string(), value: z.boolean().optional() }), { type: { label: "type"  }, flag: { label: "drapeau" , texte: { regime: "technique"} }, value: { label: "valeur" } });
+export const setFlagSchema = nommerChamps(z.strictObject({ type: z.literal('setFlag'), flag: z.string(), value: z.boolean().optional(), ...champsDeCible }).refine(cibleUnique, CIBLE_UNIQUE), { type: { label: "type"  }, flag: { label: "drapeau" , hint: 'Suivi de « : » et de la clé de la cible désignée, quand il en porte une', texte: { regime: "technique"} }, value: { label: "valeur" }, ...META_DE_CIBLE });
 
 /** Pose les étapes que son porteur n'a pas franchies de l'Ambition `ambitionId` du catalogue du paquet
  *  (`narratif.ambitions`), chacune un objectif de la pile : une Ambition personnelle au héros `heroId`, par défaut le porteur du Flow, sinon le premier ; une Ambition
@@ -817,6 +818,8 @@ export const confierUneActiviteSchema = z.strictObject({
   type: z.literal('confierUneActivite'),
   activite: ref('activity'),
   executant: executantSchema,
+  /** La cible que l'exécutant observe ou monte contre elle, pour une Activité qui en `designe` une. */
+  cible: cibleDesigneeSchema.optional(),
   get revers() {
     return sceneFlowSchema.optional();
   },
@@ -858,7 +861,7 @@ export type SetObjective = {
 } & ScheduleSpec & z.output<z.ZodObject<ReturnType<typeof champsProse> & ReturnType<typeof champAdapteDe>>>;
 
 /** Activité confiée — quatrième variante récursive (son `revers` est un `Flow`) ; ANNOTE `confierUneActiviteSchema`. */
-export type ConfierUneActivite = { type: 'confierUneActivite'; activite: { id: string }; executant: z.output<typeof executantSchema>; revers?: FlowDeScene };
+export type ConfierUneActivite = { type: 'confierUneActivite'; activite: { id: string }; executant: z.output<typeof executantSchema>; cible?: CibleDesignee; revers?: FlowDeScene };
 
 /** Aide payée — cinquième variante récursive (son `aide` est un `Flow`) ; ANNOTE `seFaireAiderSchema`. */
 export type SeFaireAider = { type: 'seFaireAider'; carriere: { id: string }; aide: FlowDeScene };
@@ -1162,7 +1165,7 @@ export function libelleEffet(type: Effect['type']): PlayerText {
   return dataLabel(noms[0]);
 }
 
-nommerChamps(confierUneActiviteSchema, { type: { label: "type" }, activite: { label: "Activité" }, executant: { label: "exécutant" }, revers: { label: "revers" } });
+nommerChamps(confierUneActiviteSchema, { type: { label: "type" }, activite: { label: "Activité" }, executant: { label: "exécutant" }, cible: { label: "cible désignée" }, revers: { label: "revers" } });
 nommerChamps(seFaireAiderSchema, { type: { label: "type" }, carriere: { label: "carrière" }, aide: { label: "aide" } });
 nommerChamps(delayedEffectSchema, { type: { label: "type"  }, flow: { label: "enchaînement", transparent: true }, cancelFlag: { label: "drapeau d’annulation" , texte: { regime: "technique"} }, auProchainInterlude: { label: "à l’ouverture de l’interlude suivant" }, ...scheduleMeta });
 nommerChamps(petitePriereSchema, { type: { label: "type"  }, heroId: { label: "héros" , texte: { regime: "technique"} }, reward: { label: "récompense" } });

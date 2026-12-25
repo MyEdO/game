@@ -16,7 +16,7 @@ import { applyReverse } from '../engine/reverseToken';
 import { cibleDuTest } from '../engine/tests';
 import { easeDifficulty } from '../engine/tests';
 import { testValue } from '../engine/skills';
-import { pratiquer } from './interlude.testkit';
+import { faireConnaitreUnLieu, pratiquer } from './interlude.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { pointsDesEffets } from '../engine/auStatut.testkit';
 
@@ -40,13 +40,13 @@ function setup(careerId: string) {
 describe('Gate de Classe (LDB 23 l.197 / AA 12 l.5) — appliqué au chemin réel', () => {
   it("Observer une cible (Roublards) : un Roublard garde la Difficulté déclarée, un Guerrier la subit +1 Niveau", () => {
     const roublardId = setup('charlatan'); // classe roublards
-    pratiquer(banc.getState, roublardId, 'observer-une-cible');
+    pratiquer(banc.getState, roublardId, 'observer-une-cible', { cible: faireConnaitreUnLieu(banc) });
     expect(banc.getState().pendingTest?.difficulty).toBe('intermediaire');
   });
 
   it('hors Classe : la Difficulté durcit d’un Niveau (Intermédiaire → Complexe)', () => {
     const guerrierId = setup('soldat'); // classe guerriers, PAS roublards
-    pratiquer(banc.getState, guerrierId, 'observer-une-cible');
+    pratiquer(banc.getState, guerrierId, 'observer-une-cible', { cible: faireConnaitreUnLieu(banc) });
     expect(banc.getState().pendingTest?.difficulty).toBe('complexe');
   });
 
@@ -142,7 +142,8 @@ describe('Réputation (LDB 23 l.228-234) — coût dépensé DANS TOUS LES CAS, 
 describe('Semer la dissension (LDB 23 l.236-248) — DEUX Activités, la 2ᵉ gatée par le succès de la 1ʳᵉ', () => {
   it('Émeute refusée avant le succès du Repérage ; débloquée après, sans redire le Repérage réussi', () => {
     const heroId = setup('agitateur');
-    pratiquer(banc.getState, heroId, 'semer-dissension-emeute');
+    const cible = faireConnaitreUnLieu(banc);
+    pratiquer(banc.getState, heroId, 'semer-dissension-emeute', { cible });
     expect(banc.getState().pendingActivity).toBeNull(); // gate : Repérage non encore réussi
 
     pratiquer(banc.getState, heroId, 'semer-dissension-reperage');
@@ -154,13 +155,13 @@ describe('Semer la dissension (LDB 23 l.236-248) — DEUX Activités, la 2ᵉ ga
     const itl = banc.getState().interlude!;
     expect(itl.perHero[heroId].dissensionReady).toBe(true);
 
-    pratiquer(banc.getState, heroId, 'semer-dissension-emeute');
+    pratiquer(banc.getState, heroId, 'semer-dissension-emeute', { cible });
     expect(banc.getState().pendingActivity?.activityId).toBe('semer-dissension-emeute');
     banc.getState().jetLancer('activite');
     banc.setState({ pendingActivity: { ...banc.getState().pendingActivity!, roll: 1, success: verdictFixe(true), sl: drFixe(2) } });
     const emeute = capterLesEntrees(banc);
     banc.getState().jetValider('activite');
-    expect(emeute, 'la fenêtre a montré le verdict, et la carrière ne la compte pas aux Revenus : rien au journal (LDB 23 l.242-248)').toEqual([]);
+    expect(emeute.map((e) => e.sorte === 'fait' && [e.fait.genre, e.fait.cible]), 'la fenêtre a montré le verdict : le journal ne dit que la foule acquise et son oreille (LDB 23 l.246-248)').toEqual([['effet', heroId], ['effet', heroId]]);
     expect(banc.getState().interlude!.perHero[heroId].dissensionReady).toBe(false); // consommé
   });
 });

@@ -12,6 +12,7 @@ import { armeDePosteDeTest, armeDeTest } from '../engine/objetsDeTest.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { MANQUE_DE_TEST } from '../engine/journal.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); seedBattleRng(20261116); });
@@ -35,7 +36,7 @@ function brisesApresLeTir(arme: Weapon): number {
   } as unknown as BattleState;
   banc.setState({ battle, mode: 'battle', scene: { ...emptyScene('scene-test'), metresPerTile: 1 }, gameTime: 12 * 60, pendingCascade: null, pendingFateSave: null });
   const [a, e] = banc.getState().battle!.combatants;
-  applyAttackResult(banc.getState, banc.setState, a, e, arme, RATE);
+  applyAttackResult(banc.getState, banc.setState, a, e, arme, RATE, { suite: { passe: PASSE } });
   draineCascade(banc.getState, 20, () => 4);
   return stacks(banc.getState().battle!.combatants.find((c) => c.id === 'n1')!, COND.brise);
 }

@@ -76,6 +76,6 @@ describe('le document de la version 2', () => {
     input.dispatchEvent(new Event('change', { bubbles: true }));
     await expect.poll(() => racine.querySelector('.message[role="status"]')!.textContent).toBe('4 personnages et 1 rencontre importés.');
     const [embuscade, ...autres] = rencontresGardees();
-    expect([embuscade.nom, autres, [...membres(embuscade)].sort(), JSON.parse(localStorage.getItem(CLE_DU_STOCKAGE)!).version]).toEqual(['Embuscade', [], [...ATTENDUS].sort(), 5]);
+    expect([embuscade.nom, autres, [...membres(embuscade)].sort(), JSON.parse(localStorage.getItem(CLE_DU_STOCKAGE)!).version]).toEqual(['Embuscade', [], [...ATTENDUS].sort(), 6]);
   }, 60_000);
 });

@@ -23,6 +23,7 @@ import { refusDAttaque } from './targetingModes';
 import { distanceDeContact } from './monde/footprint';
 import type { Combatant } from '../engine/types';
 import type { ManeuverDef } from '../data';
+import { PASSE } from './laissezPasser.testkit';
 import { voileDuLieu } from './meteoDuLieu';
 
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
@@ -105,6 +106,14 @@ describe('Langue préhensile : la suite que la créature choisit après la touch
     expect([etape(), empetre('h'), areGrappling(vif('e'), vif('h'))]).toEqual([undefined, 1, true]);
   });
 
+  it.each([[['nain'], [30, 1, true]], [['humain'], [expect.any(Number), 0, false]]])('l’IA prêtre de Sigmar, devant %j : elle garde la cible que son dieu protège, sans la frapper (LDB 40 l.25-31)', (groups, attendu) => {
+    const cible = combattant('h', 'heros', 5, { groups } as never);
+    projeterLesEtats(cible, [{ id: 'surpris', value: 1 }]);
+    toucher(combattant('e', 'ennemi', 4, { talents: [{ talentId: 'beni', spec: 'sigmar', times: 1 }] as never }), cible, true);
+    draineCascade(banc.getState);
+    expect([vif('h').wounds.current, empetre('h'), areGrappling(vif('e'), vif('h'))]).toEqual(attendu);
+  });
+
   it('l’IA au contact frappe de son Arme la cible encore Empêtrée, puis la langue la relâche', () => {
     const cible = combattant('h', 'heros', 5);
     projeterLesEtats(cible, [{ id: 'surpris', value: 1 }]);
@@ -172,7 +181,7 @@ describe('Cibles d’une manœuvre : vivantes seulement, rayon mesuré sur une c
       mode: 'battle', party: [dedans, dehors, mort], scene: emptyScene('hurlement', 20, 10), pendingCascade: null,
       battle: { combatants: [porteur, dedans, dehors, mort], order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, acted: false, log: [], zones: [], over: null } as never,
     });
-    resolveManeuver(banc.getState, banc.setState, vif('e'), HURLEMENT, 0, null, 0);
+    resolveManeuver(banc.getState, banc.setState, PASSE, vif('e'), HURLEMENT, 0, null, 0);
     expect([assourdi('h'), assourdi('l'), assourdi('m')]).toEqual([true, false, false]);
   });
 });

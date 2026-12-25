@@ -4927,7 +4927,7 @@
           "secOcc": 1,
           "b0": 1,
           "b1": 3,
-          "sum": "87b2d871a948da80"
+          "sum": "960dfbffdd7fbb08"
         }
       ]
     },
@@ -6868,7 +6868,7 @@
               "secOcc": 1,
               "b0": 0,
               "b1": 12,
-              "sum": "3708e8d77d3bd9c4"
+              "sum": "f723ee7d9ae4cfb4"
             },
             {
               "kind": "blocs",
@@ -13418,6 +13418,111 @@
       "determination": 1,
       "corruption": 1
     }
+  },
+  {
+    "id": "actes-de-foi",
+    "type": "regles",
+    "label": "Actes de foi",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "40",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "penitence",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "d8b355661535a797"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 220,
+      "note": "LDB 40 l.100, l.29, l.50"
+    },
+    "actesDeFoi": {
+      "commandement": {
+        "jours": 1
+      },
+      "penitence": {
+        "semaines": 1
+      },
+      "penitencesDeTousLesCultes": [
+        {
+          "id": "don-au-culte",
+          "label": "Faire une donation importante à un temple de son dieu",
+          "trigger": "onActivite",
+          "activites": [
+            "don-au-culte"
+          ]
+        }
+      ],
+      "gesteFerme": {
+        "jours": 1
+      }
+    },
+    "maison": "Le livre laisse au MJ la cadence des actes d’un culte (LDB 40 l.29, l.100). Valeurs maison : un même commandement enfreint ne pèse qu’une fois par jour ; les actes de pénitence d’un culte ne valent, tous ensemble, qu’une Pénitence par semaine ; la donation importante à son culte (LDB 40 l.50) en est un pour tout dieu ; et une Pénitence fait avancer tous les châtiments dus à la fois (LDB 40 l.85-86). Hors combat, le geste qu’un Test de Conscience raté refuse reste fermé un jour (LDB 41 l.76)."
+  },
+  {
+    "id": "legitime-defense",
+    "type": "regles",
+    "label": "Légitime défense",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "40",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "c-est-un-peche",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "732909d851855861"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 217,
+      "note": "LDB 40 l.29"
+    },
+    "condition": {
+      "kind": "all",
+      "of": [
+        {
+          "kind": "relation",
+          "who": "target",
+          "is": "hostile"
+        },
+        {
+          "kind": "not",
+          "of": {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "condition": "inconscient"
+            },
+            "op": ">",
+            "value": 0
+          }
+        },
+        {
+          "kind": "not",
+          "of": {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "condition": "surpris"
+            },
+            "op": ">",
+            "value": 0
+          }
+        }
+      ]
+    },
+    "maison": "Plusieurs dieux admettent la violence en légitime défense (LDB 29 l.41 ; LDB 31 l.36 ; LDB 33 l.47) sans que le livre la définisse : le prêtre se défend quand sa victime est du camp hostile, consciente et sur ses gardes. S’en prendre à un allié, à un neutre, à un Inconscient ou à un Surpris n’est jamais se défendre."
   },
   {
     "id": "chasse-a-l-homme",

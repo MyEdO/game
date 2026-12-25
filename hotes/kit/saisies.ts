@@ -7,8 +7,8 @@ import { ligneDeListe, puce } from './listes';
 
 /** Un choix parmi quelques valeurs nommées (`[clé, nom, refus]`) : chacune un bouton qui porte `attrs` (communs ou par clé) et sa clé
  *  (`data-k`), la valeur tenue (`la`) dorée, une valeur refusée fermée, son refus en bulle ; `egaux` : cases de 46. */
-export const segments = (options: (readonly [string, string, (string | null)?])[], la: string, attrs: string | ((cle: string) => string), { egaux = false } = {}) =>
-  `<span class="segments${egaux ? ' egaux' : ''}" role="group" data-primitive="segments">${options.map(([k, n, refus]) => `<button type="button"${k === la ? ' class="la"' : ''} ${typeof attrs === 'string' ? attrs : attrs(k)} data-k="${esc(k)}" aria-pressed="${k === la}"${refus ? ` disabled data-bulle="${esc(refus)}"` : ''}>${n}</button>`).join('')}</span>`;
+export const segments = (options: (readonly [string, string, (string | null)?, string?])[], la: string, attrs: string | ((cle: string) => string), { egaux = false } = {}) =>
+  `<span class="segments${egaux ? ' egaux' : ''}" role="group" data-primitive="segments">${options.map(([k, n, refus, detail]) => `<button type="button"${k === la ? ' class="la"' : ''} ${typeof attrs === 'string' ? attrs : attrs(k)} data-k="${esc(k)}" aria-pressed="${k === la}"${refus ? ' disabled' : ''}${refus || detail ? ` data-bulle="${esc([detail, refus].filter(Boolean).join('\n'))}"` : ''}>${n}</button>`).join('')}</span>`;
 
 /** Un choix parmi des valeurs trop nombreuses pour des segments, sur une ligne : la valeur tenue (`lue`) entre les pas
  *  vers celles d'`avant` et d'`apres`, chacun ses attributs, fermé sans eux ; `attrs`, ceux du choix. */

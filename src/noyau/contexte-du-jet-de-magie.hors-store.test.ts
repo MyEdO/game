@@ -412,7 +412,7 @@ describe('un Sort sans NI chiffré se refuse, une Prière jamais (LDB 46 l.24 ; 
     const { w, h } = auCombat(lanceur({ spells: [SANS_NI.id, SORT_COMMUN.id] }));
     expect(refusDuLancer(g(), w, h, sort(SANS_NI.id))).toEqual(REFUS);
     expect(refusDeFocalisation(w, sort(SANS_NI.id), g().catalogue)).toEqual(REFUS);
-    castSpell(g, banc.setState, w, h, SANS_NI.id);
+    castSpell(g, banc.setState, w, h, SANS_NI.id, null);
     expect(g().pendingCast).toBeNull();
     expect(buildAiInput(w, g).spells.map((s) => s.id)).toEqual([SORT_COMMUN.id]);
   });
@@ -441,7 +441,7 @@ for (const [edition, fond] of [['4e', undefined], ['5e', catalogueDuJeu5e]] as c
       expect(resolveCasting(muet(), facile, deFixe(3), undefined, 0, undefined, undefined, {}, undefined, g().catalogue).cast, 'prémisse : le 03 réussit').toBe(true);
       const { w, h } = auCombat(muet());
       expect(refusDuLancer(g(), w, h, sortDe(SORT_A.id))).toMatchObject({ motif: 'incantationBloquee', par: 'Langue amputée' });
-      castSpell(g, banc.setState, w, h, SORT_A.id);
+      castSpell(g, banc.setState, w, h, SORT_A.id, null);
       expect(g().pendingCast).toBeNull();
     });
 

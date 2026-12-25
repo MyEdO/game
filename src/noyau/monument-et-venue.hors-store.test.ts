@@ -56,8 +56,8 @@ const LIVRE = {
     { id: VENUE, type: 'lieux-services', label: 'Venue de fixture', niveaux: [niveau([{ op: 'retraitParDetermination', etat: { id: 'extenue' }, pourLaProchaineAventure: 'pendant' }])] },
   ],
   'gods.json': [
-    { id: DIEU, type: 'gods', label: 'Dieu de fixture', blessings: [BENI, AUTRE], miracles: [] },
-    { id: AILLEURS, type: 'gods', label: 'Autre dieu de fixture', blessings: [BENI], miracles: [] },
+    { id: DIEU, type: 'gods', label: 'Dieu de fixture', blessings: [BENI, AUTRE], miracles: [], associatedSkills: ['priere'] },
+    { id: AILLEURS, type: 'gods', label: 'Autre dieu de fixture', blessings: [BENI], miracles: [], associatedSkills: ['priere'] },
   ],
   'activities.json': [
     {

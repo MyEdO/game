@@ -100,6 +100,7 @@ import type * as gainDesRevenus from './gainDesRevenus';
 import type * as rumeursDeCommerce from './rumeursDeCommerce';
 import type * as travailDesCompagnies from './travailDesCompagnies';
 import type * as deroute from './deroute';
+import type * as infraction from './infraction';
 import type * as integrite from './integrite';
 import type * as travelFlow from './travelFlow';
 import type * as journeeEnSelle from './journeeEnSelle';
@@ -120,6 +121,10 @@ export type LanceurGaranti = (get: Get, set: Set, caster: Combatant, target: Com
 
 /** Joue une op de l'occupant des objets de `porteur` qui portent la Qualité `qualite`, à la minute `now` ; rend ses lignes de journal. ADE II 04 l.179 */
 export type JoueurDeLOccupant = (get: Get, set: Set, porteur: Combatant, op: OpDeLOccupant, qualite: string, now: number) => EntreeDuJournal[];
+
+/** Joue la Colère des dieux qu'appelle un Test de Prière de `c` : son dé naturel `de` (`null` : aucun dé), et sa Maladresse ; rend ses
+ *  lignes de journal. LDB 40 l.36, l.46 */
+export type JoueurDeLaColere = (get: Get, set: Set, c: Combatant, test: { de: number | null; maladresse: boolean; peche?: number }) => EntreeDuJournal[];
 
 /** Un départage d'égalité déclaré, et la valeur qu'il compare pour un camp quand il en lit une : `departage` la
  *  compare, l'hôte la dit. */
@@ -200,6 +205,7 @@ export type GenreDEtape =
   | (typeof rumeursDeCommerce.GENRES_D_ETAPE)[number]
   | (typeof travailDesCompagnies.GENRES_D_ETAPE)[number]
   | (typeof deroute.GENRES_D_ETAPE)[number]
+  | (typeof infraction.GENRES_D_ETAPE)[number]
   | (typeof integrite.GENRES_D_ETAPE)[number]
   | (typeof travelFlow.GENRES_D_ETAPE)[number]
   | (typeof journeeEnSelle.GENRES_D_ETAPE)[number]
@@ -293,6 +299,7 @@ export interface TablesDuJeu {
   readonly lancerLeSort: LanceurDeSort;
   readonly lancerLeSortGaranti: LanceurGaranti;
   readonly jouerLOccupant: JoueurDeLOccupant;
+  readonly jouerLaColereDuTest: JoueurDeLaColere;
   /** La projection hors rencontre d'une bête possédée (`laBeteHorsRencontre`, `monde/spawn`), lue par `betesHorsRencontre`. #4804 */
   readonly projeterLaBeteHorsRencontre: (p: Possession & { nature: 'bete' }, cat?: Catalogue, ecrite?: Combatant) => Combatant;
   /** Conséquence post-touche d'une manœuvre (LDB 85 l.213). */

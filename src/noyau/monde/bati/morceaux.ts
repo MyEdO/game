@@ -7,7 +7,7 @@ import { sceneMetresPerTile } from '../../../geometry/grid';
 import { boiteDe, indexDeBoites } from '../../../geometry/indexDeBoites';
 import type { Emprise, Scene } from '../scene';
 import { ECART_MITOYEN_M } from './portesDuBati';
-import { contourAuRez, type DecorsDuBati } from '../volume/partsDesCases';
+import { contourAuNiveau, type DecorsDuBati } from '../volume/partsDesCases';
 
 /** Un morceau de scène, les décors du sol qui l'approchent, les tours d'autres morceaux que ses courtines rejoignent, et ses
  *  emprises qui ne sont là que pour leurs voisines, bâties par un autre morceau : ce que bâtit `atelierDuMorceau`. */
@@ -77,7 +77,7 @@ export function morceauxDuBati(scene: Scene, decors: DecorsDuBati): MorceauDeBat
   const nommeesDe = (i: number) => nommees(emprises[i]).flatMap((id) => (id === undefined ? undefined : rang.get(id)) ?? []);
   emprises.forEach((_, i) => { for (const j of nommeesDe(i)) ouvrages.lier(i, j); });
   for (const { emprises: ids } of scene.batiments ?? []) for (const id of ids) ouvrages.lier(rang.get(ids[0])!, rang.get(id));
-  const proches = indexDeBoites(emprises.map((e, i) => [boiteDe(e.contour), i] as const), pas);
+  const proches = indexDeBoites(emprises.map((e, i) => [boiteDe([...e.contour, ...contourAuNiveau(e, 0, mpc)]), i] as const), pas);
   const approchees = (i: number, si: (j: number) => boolean, jusqua = jour) => {
     const { x0, y0, x1, y1 } = boiteDe(emprises[i].contour, jusqua), trouvees: number[] = [];
     proches({ x: x0, y: y0 }, { x: x1, y: y1 }, (j) => {
@@ -124,7 +124,7 @@ export function morceauxDuBati(scene: Scene, decors: DecorsDuBati): MorceauDeBat
     const voisines = voisinesDe(g, m), idsVoisins = new Set(voisines.map((i) => emprises[i].id));
     const ici = new Set([...g, ...voisines]), emprisesIci = [...ici].sort((a, b) => a - b).map((i) => emprises[i]);
     /** Le reste de l'îlot ferme ses cours. */
-    const auLoin = ilot.filter((i) => !ici.has(i)).map((i) => contourAuRez(emprises[i], mpc));
+    const auLoin = ilot.filter((i) => !ici.has(i)).map((i) => contourAuNiveau(emprises[i], 0, mpc));
     return [
       { ...scene, emprises: emprisesIci, batiments: siens[m].batiments, ...(m > 0 && { quais: undefined, pontons: undefined, fleuve: undefined }) },
       { auSol: [...siens[m].auSol, ...auLoin], foyers: siens[m].foyers },

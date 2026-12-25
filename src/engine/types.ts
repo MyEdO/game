@@ -1,4 +1,5 @@
 /** Types partagés du moteur de règles WFRP v4. */
+import type { CibleDesignee, CibleNommee } from '../data/schemas/grammaire/cibleDesignee';
 import type { IdDeHerosDuRoster } from '../lib/idDeHerosDuRoster';
 import type { IdDeLieu, IdDeRegion } from '../lib/idDeLieu';
 import type { HitLocation } from './localisations';
@@ -37,6 +38,7 @@ import type { MenaceId } from './menace';
 import type { Coeur } from './modeleDeProgression';
 import { POLITIQUES_DU_COEUR, type PolitiqueDuCoeur } from './politiqueDuCoeur';
 import type { Elan } from './elan';
+import type { DrsDuCtx } from './formule';
 import type { Conservation, EtatDeRecolte } from './harvest';
 
 declare const MAXIMUM_DES_BLESSURES: unique symbol;
@@ -387,6 +389,8 @@ export interface Weapon extends ProprietesIntrinsequesDArme {
   atoutsPayants?: QualityInstance[];
   /** Le coup que porte cette arme n'est jamais un Coup Critique (`attackWeaponOf`). DPG 21 l.203 */
   sansCritique?: true;
+  /** La manœuvre que déclare le coup de cette arme (`attackWeaponOf`). AA 12 l.7-30 */
+  manoeuvre?: import('./manoeuvreDuCoup').ManoeuvreDuCoup;
   /** `id` du Groupe d'arme/famille de munition (`WeaponGroupData.id`) — réf, ≠ libellé. Pilote la
    *  Spécialisation de combat (`combatValue`), la famille de munition (`ammoFamily`). */
   subType?: string;
@@ -870,6 +874,8 @@ export interface ActiveEffect {
   /** id STABLE de l'effet (langue-indépendant) pour les effets que le moteur reconnaît par identité
    *  (« Exposition (froid) » → 'exposition-froid') plutôt que par libellé. Le `label` reste l'affichage. */
   effectId?: string;
+  /** La cible contre qui vaut l'effet durable `effectId`. LDB 23 l.244 ; CRB 048 l.133 */
+  cible?: CibleNommee;
   /** L'effet échu en Rounds reste porté, Round après Round, tant que dure l'une de ces causes (`causeDure`) : une séquelle
    *  encore à soigner (`Trauma.uid`), ou le Test de Main ensanglantée de la main `mainGatee` (`handGates`). AA 08 l.236 */
   tantQue?: { sequelles: readonly string[] } | { mainGatee: Main };
@@ -932,6 +938,9 @@ export interface ActiveEffect {
   /** La manœuvre que le porteur joue une fois sans dépenser d'Avantage, et le Flow qui la suit (op `manoeuvreOfferte`), lus
    *  par `freeAttackCost` et `jouerLaManoeuvre`. ZI 13 l.621 */
   manoeuvreOfferte?: { manoeuvre: string; flow: import('./flowCore').Flow };
+  /** Le Test que le porteur passe avant tout geste qui trahit un commandement de `dieu` (op `gardeDesCommandements`), lu par
+   *  `gardesDesCommandements`. LDB 41 l.76 ; CRB 066 l.77 */
+  gardeDesCommandements?: { dieu: string; flow: import('./flowCore').Flow };
   /** Effets déclenchés que le porteur porte tant que CET effet dure (op `effetsDeclenches`), énumérés par `effectSourcesOf`
    *  comme ceux d'un Trait. LRCC 23 l.245 */
   effects?: import('./flowCore').TriggeredEffect[];
@@ -962,9 +971,9 @@ export interface ActiveEffect {
   /** Jeton d'INVERSION de Test CONSOMMABLE « pour votre prochaine aventure » (op `grantReverseToken` —
    *  LDB 23 l.209 « Entraînement au Combat »/l.218 « Observer une cible ») : une UTILISATION, retirée à
    *  la consommation (`applyReverse`) — sinon expire à l'interlude suivant comme `statusMod`
-   *  (MÊME canal `duration:{scale:'adventure'}`, `purgeAdventureEffects`). `skill` absent = tout Test
-   *  (scope « concernant votre cible », l.218 — le lot données/UI arbitre le filtrage par cible). `contexte`
-   *  présent : le jeton ne vaut que sur un Test de ce contexte (ADE II 09 l.33). */
+   *  (MÊME canal `duration:{scale:'adventure'}`, `purgeAdventureEffects`). `skill` absent = tout Test. `contexte`
+   *  présent : le jeton ne vaut que sur un Test de ce contexte (ADE II 09 l.33) ; `cible` présente, que sur un Test qui la
+   *  concerne (LDB 23 l.218). */
   reverseToken?: JetonDInversion;
   /** Ce PA (apAll/apAt) ne peut pas servir à la Déviation Critique (op ap avec noDeviation — LDB 63 l.30 + EDO App.2 l.196). Le PA de sort (couche magique) n'entre de toute façon pas dans le PA déviatable. */
   noDeviation?: boolean;
@@ -1190,10 +1199,14 @@ export interface ActiveEffect {
    *  porte de possession `effectiveTalents`. Porteurs : ops `suppressSymptom` (Racine de terre,
    *  LDB 72 l.28) et `suppressTalents` (LDB 40 l.80, l.82), fenêtre de Détermination (LDB 17 l.61). */
   suppressedSource?: CodexTarget;
+  /** Les objets magiques que retient l'effet (op `confisquer`), rendus un par un à chaque Pénitence achevée. LDB 40 l.81 */
+  objetsRetenus?: ItemInstance[];
   /** RESTREINT la suspension ci-dessus au SEUL État nommé (#1695) : « Retirez un État » (LDB 17 l.61)
    *  n'écarte qu'UN pion, même quand la source en porte plusieurs (Transmutation de Chamon : Aveuglé,
    *  Assourdi, Sonné). Absent = la source entière est suspendue (Racine de terre, LDB 72 l.28). */
   suppressedCondition?: string;
+  /** Le porteur n'use ni de ses Talents ni de ses Augmentations de Compétence (`acquisSuspendus`). AA 12 l.30 */
+  acquisSuspendus?: true;
   /** Symptôme ATTÉNUÉ d'un échelon (op `attenuateSymptom` — LDB 20 l.159, « pendant une journée ») :
    *  sa sévérité EFFECTIVE redescend tant que l'effet dure (`severiteEffective`), l'instance de
    *  symptôme n'est jamais mutée. Miroir de `suppressedSource`, nommé par instance de MALADIE. */
@@ -1750,6 +1763,15 @@ export type RaisonDuRetrait =
   /** LDB 15 l.94 */
   | 'poursuite';
 
+/** Ce que l'incantation donne à son op `summon` : sa durée en Rounds (`null` : aucune échéance par Round), la divinité de la
+ *  Prière (absente : le culte du lanceur), le libellé du sort et son id (absent pour un trait). LDB 40 l.87 */
+export interface PorteeDInvocation extends DrsDuCtx {
+  rounds?: number | null;
+  divinite?: string;
+  label?: string;
+  spellId?: string;
+}
+
 /** La raison d'une entrée dans une rencontre ouverte (`entreeEnPresence`). */
 export type RaisonDeLEntree =
   /** LDB 50 l.43 */
@@ -2159,9 +2181,18 @@ export interface Combatant {
    *  premier pas d'horloge qui la voit (`releverLesCadences`, `noyau/clockHooks.ts`) ; un effet actif porte la sienne
    *  (`ActiveEffect.cadenceDepuis`). */
   cadences?: Record<string, number>;
-  /** La minute où chaque acte de sa Motivation a payé pour la dernière fois, par clé (`ActeReconnu`), tant que sa période
-   *  court (`payerLActe`, `noyau/triggeredEffects.ts`). LDB 17 l.83 */
+  /** La minute où chaque acte reconnu a payé pour la dernière fois, par clé (`ActeReconnu`), tant que sa période court
+   *  (`payerLActe`, `noyau/triggeredEffects.ts`) ; et celle où un Test raté lui a fermé un geste (`fermerLesGestes`).
+   *  LDB 17 l.83 ; LDB 40 l.25-31 ; LDB 41 l.76 */
   actesReconnus?: Record<string, number>;
+  /** Les appels hostiles que le porteur a subis hors de toute scène ou sans place pour la créature, joués dès que le groupe
+   *  se tient avec lui dans une scène où elle tient (`jouerLesAppelsEnAttente`, `noyau/summonFlow.ts`) ; `sansPlace`,
+   *  l'id de la dernière scène où elle ne tenait pas. LDB 40 l.76, l.87 */
+  appelsEnAttente?: { op: Omit<Extract<import('./ops').GameOp, { op: 'summon' }>, 'op'>; opts: PorteeDInvocation; sansPlace?: string }[];
+  /** Les commandements que le porteur, averti, a choisi d'enfreindre, par clé et par victime
+   *  (`cleDuConsentement`), jusqu'à l'acte accompli ou abandonné, et ce que le Test d'une garde lui ouvre ou lui ferme
+   *  (`cleDeConscience`, `cleDuGesteFerme`). LDB 40 l.25-31 ; LDB 41 l.76 */
+  infractionsConsenties?: string[];
   /** Faim (LDB 18 l.337-343) : jours sans manger, Tests tentés (−10 cumulatif), échecs (malus de
    *  caracs lus par `hungerCharPenalties`). Absent = nourri. Entretien quotidien : `dailyFoodUpkeep`. */
   hunger?: import('./provisions').HungerState;
@@ -2377,6 +2408,8 @@ export interface Combatant {
   /** Adversaires avec qui ce combattant est Engagé en mêlée (LDB 13 l.169-171).
    *  Relationnel et symétrique ; purgé par paire en fin de Round si aucune attaque échangée. */
   engagedWith?: string[];
+  /** Ceux avec qui ce combattant était encore Engagé à la fin du Round passé (`decayEngagement`). AA 12 l.28 */
+  engagesDuRoundPasse?: string[];
   /** IDs avec qui une attaque de mêlée a été échangée CE Round (upkeep de fin de Round,
    *  parallèle à gainedAdvThisRound) → sert à purger l'Engagement périmé (l.175). */
   meleeThisRound?: string[];
@@ -2488,8 +2521,9 @@ export type ContexteDeTest = 'psych' | 'tenirSaPlace' | 'etatBrise' | 'perilDesE
  *  `characteristic`, ou jeton « tout Test »), Caractéristique et contexte. `horsAventure` : Test joué entre deux
  *  aventures, où aucun jeton « pour votre prochaine aventure » ne vaut (LDB 23 l.209/218). `sort` : le sort dont c'est
  *  le Test de lancement. `allies` : ceux dont un jeton `cessible` sert aussi ce Test (Lustria 88 l.60). `menace`, `vsGroups` : la menace
- *  résistée, les Groupes de l'interlocuteur. `parLArme` : l'arme du jet l'inverse (`inversionsDeLArme`). */
-export interface ReverseQuery extends SujetDuJet { contexte?: ContexteDeTest; psych?: string; suiteDeRencontre?: true; horsAventure?: true; activite?: string; sort?: string; domaine?: string; menace?: MenaceId; vsGroups?: readonly string[]; parLArme?: boolean; allies?: () => readonly Combatant[];
+ *  résistée, les Groupes de l'interlocuteur. `parLArme` : l'arme du jet l'inverse (`inversionsDeLArme`). `concerne` : ce
+ *  Test concerne-t-il cette cible désignée (LDB 23 l.218 ; CRB 048 l.212). */
+export interface ReverseQuery extends SujetDuJet { concerne?: (cible: CibleDesignee) => boolean; contexte?: ContexteDeTest; psych?: string; suiteDeRencontre?: true; horsAventure?: true; activite?: string; sort?: string; domaine?: string; menace?: MenaceId; vsGroups?: readonly string[]; parLArme?: boolean; allies?: () => readonly Combatant[];
   /** L'Avantage que le geste de ce Test dépense, déjà perdu à son dé. CRB 115 l.58 */
   elanEngage?: number }
 
@@ -2523,6 +2557,8 @@ export interface JetonDInversion extends SujetDuJet {
   entame?: true;
   cessible?: true;
   coutEnChance?: number;
+  /** Il ne vaut qu'aux Tests qui concernent cette cible (`ReverseQuery.concerne`). LDB 23 l.218 ; CRB 048 l.212 */
+  cible?: CibleNommee;
 }
 
 /** FORME DÉCLARÉE d'un texte d'ENJEU (#1117) : `verbatim` = contigu au Source, bloc par bloc ;

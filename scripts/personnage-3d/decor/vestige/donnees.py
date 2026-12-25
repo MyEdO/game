@@ -1,7 +1,7 @@
-"""Données des vestiges (#7460) : un GLB par décor `stele-glyphee`, `pilier-glyphe`, `serpent-de-pierre` et
-`pierre-runique` de `src/data/props.json`, bâti dans l'enveloppe convexe des primitives de sa recette (`gabarit.py`), dont
-chaque pièce reprend le milieu et les cotes. Aucune illustration au corpus : proportions d'adaptation, en fractions de la
-primitive de la recette que nomme le rang.
+"""Données des vestiges (#7460) : un GLB par décor `stele-glyphee`, `pilier-glyphe`, `serpent-de-pierre`,
+`pierre-runique` et `tour-en-ruine` de `src/data/props.json`, bâti dans l'enveloppe convexe des primitives de sa recette (`gabarit.py`), dont
+chaque pièce reprend le milieu et les cotes. Aucune illustration au corpus, la tour exceptée : proportions d'adaptation, en fractions
+de la primitive de la recette que nomme le rang.
 
 - `stele-glyphee` : un emmarchement à deux degrés, une dalle dressée, coiffée d'un couronnement à redans ; à son front,
   sous le panneau du disque solaire, un damier de glyphes en relief, chacun dans son cadre.
@@ -11,6 +11,8 @@ primitive de la recette que nomme le rang.
   rangée de dents, deux crocs, le mufle relevé, les arcades, l'œil d'or, l'éventail de plumes d'écaille.
 - `pierre-runique` : une pierre levée au contour brut, son serpent de runes en ruban le long du bord, une croix de
   bateliers au milieu, des pierres de calage au pied.
+- `tour-en-ruine` : la tour ronde éventrée du fleuve d'Ubersreik, d'après l'illustration du pont vu des quais : un mur rond
+  en talus, sa crête rompue en deux cornes, des pierres en saillie, des meurtrières, un éboulis au pied, sous l'eau.
 
 Matières : celles des recettes. Aucun emplacement de palette ne nomme la pierre ni l'écaille : elles prennent `corps`, la
 rune et l'ombre `accent`, l'or `metal2`."""
@@ -22,9 +24,10 @@ MATERIAUX = {
     "pilier-glyphe": PIERRE,
     "serpent-de-pierre": {**PIERRE, "ombre": ("accent", "ombre"), "or": ("metal2", "or-fin"), "plume": ("corps", "ecaille")},
     "pierre-runique": {**PIERRE, "rune": ("accent", "rune-chaos")},
+    "tour-en-ruine": {**PIERRE, "ombre": ("accent", "ombre")},
 }
 
-BUDGET_TRIANGLES = {"stele-glyphee": 3400, "pilier-glyphe": 4000, "serpent-de-pierre": 2400, "pierre-runique": 1800}
+BUDGET_TRIANGLES = {"stele-glyphee": 3400, "pilier-glyphe": 4000, "serpent-de-pierre": 2400, "pierre-runique": 1800, "tour-en-ruine": 10500}
 
 ANGLE_LISSE = {"pierre": 25, "glyphe": 25, "ombre": 30, "or": 40, "plume": 30, "rune": 30}
 """Angle (degrés) sous lequel deux faces voisines se lissent (`maille.objet`) : une pierre taillée garde ses arêtes."""
@@ -113,4 +116,19 @@ RUNIQUE = {
                ((-0.4, -1, -0.4, 1), (0.4, -1, 0.4, 1), (-0.4, 0.3, 0.4, -0.3)), ((0, -1, 0, 1), (0, 0.3, 0.6, 1), (0, 0.3, -0.6, 1))),
     "croix": (0.0, 0.50, 0.36, 0.085), "pans": 10, "calage": ((0.62, 0.80, 0.26), (-0.70, 0.74, 0.22), (0.05, 0.90, 0.17), (0.85, -0.70, 0.22), (-0.50, -0.85, 0.24)),
     "caillou": {"cotes": 7, "bosse": (0.72, 1.0), "profil": ((0.0, 0.92), (0.45, 1.0), (0.85, 0.62))},
+}
+
+# Tour, en mètres : `fond` ; `dehors` : le rayon de son parement (hauteur, rayon) ; `mur` : son épaisseur ; `pans` ;
+# `crete` : sa hauteur par azimut (degrés) ; `assise` : la hauteur d'une assise ; `pierres` : leur nombre par tour, la part de
+# celles qui saillent, leur saillie ; `couronne` : leur nombre sur la crête, demi-côtés, demi-hauteur ; `taille` d'une pierre
+# (`geometrie.moellon`) ; `fentes` : azimut, hauteur, demi-largeur, demi-hauteur ; `eboulis` : azimut, rayon, taille.
+RUINE = {
+    "fond": -4.0, "dehors": ((-4.0, 4.05), (-1.6, 3.85), (0.6, 3.6), (9.0, 3.42)), "mur": 0.95, "pans": 32,
+    "crete": ((0, 8.3), (22, 7.9), (40, 6.4), (62, 6.0), (85, 4.3), (120, 3.4), (150, 3.9), (172, 5.6), (195, 5.9), (210, 7.6), (236, 7.9), (255, 6.7),
+              (285, 5.3), (315, 5.9), (338, 7.8), (360, 8.3)),
+    "assise": 0.48, "pierres": (17, 0.5, (0.03, 0.11)), "couronne": (30, (0.28, 0.4), 0.2),
+    "taille": {"joint": 0.05, "arete": 0.14, "parement": (0.0, 0.05)},
+    "fentes": ((25, 3.1, 0.11, 0.62), (250, 4.0, 0.11, 0.62), (190, 1.6, 0.11, 0.55)),
+    "eboulis": ((95, 4.3, 0.9), (118, 4.9, 0.7), (140, 4.2, 0.85), (160, 4.8, 0.5), (75, 4.7, 0.5), (300, 4.2, 0.6), (320, 4.6, 0.45)),
+    "caillou": {"cotes": 7, "bosse": (0.7, 1.0), "profil": ((0.0, 0.9), (0.4, 1.0), (0.8, 0.6))},
 }

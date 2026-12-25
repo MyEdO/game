@@ -68,6 +68,7 @@ source = "fenetre.corps"
 [node name="Zone" type="Node" parent="Colonne/Reglages"]
 script = ExtResource("1_zone")
 source = "fenetre.reglages"
+formes = PackedStringArray("choix:choixDetaille")
 
 [node name="Pied" type="HSeparator" parent="Colonne"]
 

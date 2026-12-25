@@ -201,18 +201,19 @@ function apercuDuSort(p: Entite, nature: string, vers: 'droite' | 'bas'): string
 }
 
 /** L'aperçu de la cible survolée (`combat.apercu`) : son nom, ses Blessures en jauge, l'arme et le jet d'attaque qu'il
- *  prépare (son seuil, chacun de ses modificateurs), chaque autre fait en ligne, sa note au pied. */
+ *  prépare (son seuil, chacun de ses modificateurs), chaque autre fait en ligne, ce qu'il coûte à la foi de l'attaquant, sa note au pied. */
 function apercuDeLaCible(p: Entite): string {
   const pv = p.elements.find((e) => e.type === 'jauge');
   const arme = p.elements.find((e) => e.type === 'ligne' && e.id === 'arme');
   const note = p.elements.find((e) => e.type === 'ligne' && e.id === 'note');
+  const infraction = p.elements.find((e) => e.type === 'ligne' && e.id === 'infraction');
   const lignes = p.elements.map((e) => {
     if (e.type === 'jet') {
       return regle({ libelle: esc(e.libelle), valeur: esc(e.cible ?? ''), variante: 'tabulaire', etat: 'seuil' })
         + e.modificateurs.map((m) => regle({ libelle: esc(m.libelle), valeur: esc(m.valeur ?? ''), variante: 'tabulaire', format: enNombre(m.valeur ?? '') })).join('');
     }
     return e.type === 'puce' ? regle({ libelle: esc(e.libelle), valeur: esc(e.valeur ?? ''), variante: 'tabulaire', format: enNombre(e.valeur ?? '') }) : '';
-  }).join('');
+  }).join('') + (infraction?.type === 'ligne' ? glose({ texte: esc(infraction.texte), variante: 'avertissement' }) : '');
   return `<div id="apercu-cible">${apercuDuTour({ nom: esc(p.nom), nature: MOTS.cible, corps: corpsDuTour({
     pv: pv?.type === 'jauge' ? `${jauge(pv.courant / pv.max, { taille: 'forte' })}<b>${pv.courant} / ${pv.max}</b>` : '',
     titre: `${MOTS.attaque}${arme?.type === 'ligne' ? `${separateur()}${esc(arme.texte)}` : ''}`, lignes, pied: note?.type === 'ligne' ? `${esc(note.texte)}. ${MOTS.confirmer}` : '',
@@ -412,7 +413,7 @@ export const FENETRE_DE_COMBAT = {
         axes: { zone: 'fenetre.reglages', ids: ['surincantationCibles', 'surincantationPortee', 'surincantationZone', 'surincantationDuree', 'surincantationDegats', 'surincantationOption'].map(REGLAGE('incantation')) },
         ciblesDuSort: { zone: 'fenetre.corps', ids: ['cible/'] },
         sorte: { zone: 'fenetre.corps', ids: ['sorte'] },
-        figure: { zone: 'fenetre.reglages', ids: [REGLAGE_D_ATTAQUE('localisation'), REGLAGE_D_ATTAQUE('localisationDuCritique')] },
+        figure: { zone: 'fenetre.reglages', ids: [REGLAGE_D_ATTAQUE('localisation'), REGLAGE_D_ATTAQUE('localisationDuCritique'), REGLAGE_D_ATTAQUE('localisationAuPalier')] },
         termes: { zone: 'fenetre.corps', ids: ['terme/'] },
         cartes: { zone: 'fenetre.reglages', ids: [REGLAGE_DE_DEFENSE('reaction'), REGLAGE('corruption')('nature')] },
         cartesAuSurvol: { zone: 'fenetre.reglages', ids: [REGLAGE('chansonDeMarin')('chanson')] },
@@ -433,8 +434,8 @@ export const FENETRE_DE_COMBAT = {
         verdict: { zone: 'fenetre.corps', ids: ['verdict'] },
         issue: { zone: 'fenetre.corps', ids: ['issue'] },
         choix: { zone: 'fenetre.reglages', ids: CHOIX_EN_CARTES },
-        localisation: { zone: 'fenetre.reglages', ids: [REGLAGE_D_ATTAQUE('localisation'), REGLAGE_D_ATTAQUE('localisationDuCritique')] },
-        bascules: { zone: 'fenetre.reglages', ids: ['deuxArmes', 'retenirSesCoups', 'feinte', 'imposerLeDe', 'empoigner', 'tourbillon', 'sansLaCorde'].map(REGLAGE_D_ATTAQUE) },
+        localisation: { zone: 'fenetre.reglages', ids: [REGLAGE_D_ATTAQUE('localisation'), REGLAGE_D_ATTAQUE('localisationDuCritique'), REGLAGE_D_ATTAQUE('localisationAuPalier')] },
+        bascules: { zone: 'fenetre.reglages', ids: ['deuxArmes', 'retenirSesCoups', 'feinte', 'imposerLeDe', 'empoigner', 'tourbillon', 'manoeuvre', 'sansLaCorde'].map(REGLAGE_D_ATTAQUE) },
       },
     },
 
@@ -706,14 +707,14 @@ const note = (e: Element, d: DessinsDeLHote): string =>
 
 /** Une valeur d'un choix sans dé en carte, armée quand elle est retenue, fermée de son refus : son nom, ce qu'elle
  *  désigne ouvert (`page`) : le portrait du combattant qu'elle nomme, ses lignes l'une sous l'autre (une puce, son
- *  libellé et sa valeur), sa `marque` ; funeste quand ce qu'elle désigne alerte. */
+ *  libellé et sa valeur), sa `marque` ; son détail entier en bulle ; funeste quand ce qu'elle désigne alerte. */
 export function carteDeLaValeur(b: Bouton, d: DessinsDeLHote): string {
   const els = b.page?.elements ?? [];
   const visage = els.find((x) => x.type === 'portrait');
   const marque = els.find((x) => x.type === 'puce' && x.id === 'marque');
   const lignes = els.flatMap((x) => (x.type === 'ligne' ? [esc(x.texte)] : x.type === 'puce' && x !== marque ? [`${esc(x.libelle)}${separateur()}${esc(x.valeur ?? '')}`] : []));
   return carte({
-    nom: esc(b.libelle), sous: lignes.join(`${separateur()}<br>`) || enLigne(b.detail ?? ''), attrs: gesteDuBouton(b),
+    nom: esc(b.libelle), sous: lignes.join(`${separateur()}<br>`) || enLigne(b.detail ?? ''), titre: esc(b.detail ?? ''), attrs: gesteDuBouton(b),
     portrait: visage?.type === 'portrait' ? d.portrait(visage.combattant, 'moyen') : '', marque: marque?.type === 'puce' ? esc([marque.valeur, marque.libelle].filter(Boolean).join(' ')) : '',
     armee: b.presse, fermee: b.refus !== null, funeste: b.page?.ton === 'alerte',
   });

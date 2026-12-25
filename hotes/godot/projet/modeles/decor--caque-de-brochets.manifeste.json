@@ -1,0 +1,41 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "caque-de-brochets"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "fer",
+      "palette": "metal",
+      "matiere": "prop--fer-noirci"
+    },
+    {
+      "nom": "ecaille",
+      "palette": "metal",
+      "matiere": "prop--toile-peinte"
+    },
+    {
+      "nom": "sel",
+      "palette": "vet2",
+      "matiere": "prop--soie"
+    },
+    {
+      "nom": "corde",
+      "palette": "cuir",
+      "matiere": "prop--corde"
+    }
+  ],
+  "glb": {
+    "sha256": "6ee814b2eaeb3e1430d41c0077892649f12210a3fcdaf28128b48dd96e49c9e2",
+    "octets": 62284
+  }
+}

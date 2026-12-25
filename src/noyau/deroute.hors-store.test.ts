@@ -32,6 +32,7 @@ import type { CascadeStep } from './pendings';
 import { drFixe } from '../engine/tests.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { qualiteDeFixture } from '../engine/bouclierDuCrb.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 const GRIFFES = { label: 'Griffes', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] } as unknown as Weapon;
 const EXPLOSION = 'explosion-de-test';
@@ -63,7 +64,7 @@ function abattre(banc: Banc, id: string): void {
   const n = cible.wounds!.current;
   applyAttackResult(banc.getState, banc.setState, adversaireDebout(banc, cible), cible, GRIFFES, {
     hit: true, attackerRoll: 30, netSL: 0, location: 'corps', damage: n, woundsLost: n, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
-  });
+  }, { suite: { passe: PASSE } });
 }
 
 /** Une touche réelle sur `id` qui ne lui ôte aucune Blessure : la résolution franchit `checkBattleOver`. */
@@ -71,13 +72,13 @@ function frolerSansPerte(banc: Banc, id: string): void {
   const cible = combattant(banc, id);
   applyAttackResult(banc.getState, banc.setState, adversaireDebout(banc, cible), cible, GRIFFES, {
     hit: true, attackerRoll: 30, netSL: 0, location: 'corps', damage: 0, woundsLost: 0, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
-  });
+  }, { suite: { passe: PASSE } });
 }
 
 /** Un sort lancé par un adversaire de `id` sur lui, réussi ou raté selon `lance`. */
 function ensorceler(banc: Banc, id: string, lance = true): void {
   const cible = combattant(banc, id);
-  applyCast(banc.getState, banc.setState, adversaireDebout(banc, cible), [cible], SORT, { cast: lance, roll: lance ? 44 : 87, target: 60, sl: drFixe(lance ? 0 : -4), isCritical: false, isFumble: false }, false);
+  applyCast(banc.getState, banc.setState, PASSE, adversaireDebout(banc, cible), [cible], SORT, { cast: lance, roll: lance ? 44 : 87, target: 60, sl: drFixe(lance ? 0 : -4), isCritical: false, isFumble: false }, false);
 }
 
 /** L'étape de déroute qui attend sa validation, ouverte ou suspendue. */
@@ -145,7 +146,7 @@ describe('la déroute d’une bande adverse (MSRC 14 l.163-165 ; AU1 10 l.387)',
     const [m0] = ids;
     applyAttackResult(banc.getState, banc.setState, combattant(banc, 'b1'), combattant(banc, m0!), BOMBE, {
       hit: true, attackerRoll: 30, netSL: 0, location: 'corps', damage: 40, woundsLost: 1, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
-    });
+    }, { suite: { passe: PASSE } });
     expect(combattant(banc, m0!).wounds!.current).toBeGreaterThan(0);
     const bandes = draineEtapes(banc.getState, 200, (e) => (e.kind === 'deroute' ? 1 : poseSurDeNonTombe(1)(e))).filter((e) => e.kind === 'deroute').map((e) => e.meta?.bande);
     expect([...new Set(bandes)]).toEqual(['groupe']);
@@ -202,7 +203,7 @@ describe('la bande du groupe', () => {
       const lanceur = adversaireDebout(banc, cibles[0]!);
       lanceur.talents = [...lanceur.talents, { talentId: 'diction-instinctive', times: 1 }];
       imposerLesD100(...ids.map(() => 100));
-      applyCast(banc.getState, banc.setState, lanceur, cibles, sort, INCANTATION_CRITIQUE, false, 'critique');
+      applyCast(banc.getState, banc.setState, PASSE, lanceur, cibles, sort, INCANTATION_CRITIQUE, false, 'critique');
       tirerLesLocalisations(banc.getState, 1);
       expect(banc.getState().pendingFateSave, 'chemin : la mort suspendue au Destin').toMatchObject({ heroId: ids[0], source: 'hit' });
       expect(cibles.map((c) => c.wounds.current), 'chemin : des pertes, le Destin mis à part').toEqual(ids.map(() => 0));
@@ -247,7 +248,7 @@ describe('la bande du groupe', () => {
       const lanceur = adversaireDebout(banc, cible);
       lanceur.talents = [...lanceur.talents, { talentId: 'diction-instinctive', times: 1 }];
       imposerLesD100(1);
-      applyCast(banc.getState, banc.setState, lanceur, [cible], SORT_A_DEGATS, INCANTATION_CRITIQUE, false, 'critique');
+      applyCast(banc.getState, banc.setState, PASSE, lanceur, [cible], SORT_A_DEGATS, INCANTATION_CRITIQUE, false, 'critique');
       expect([cible.wounds.current, deroutes(banc)], 'chemin : à 0 Blessure, le Critique à venir').toEqual([0, 0]);
       tirerLesLocalisations(banc.getState, 1);
       expect([banc.getState().pendingFateSave, deroutes(banc)]).toEqual([null, 1]);

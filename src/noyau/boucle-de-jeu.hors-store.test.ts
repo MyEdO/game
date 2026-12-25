@@ -72,6 +72,7 @@ import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { etapeDuGenre, marchanderChezLeMarchand, validerLeMarchandage } from './cargaison.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 /** Une entrée du journal telle que l'hôte la rédige. */
 
@@ -212,7 +213,7 @@ describe('Boucle de jeu (store)', () => {
       critLocation: 'corps',
       critical: true, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
     };
-    const suspended = applyAttackResult(banc.getState, banc.setState, enemy, hero, weapon, res);
+    const suspended = applyAttackResult(banc.getState, banc.setState, enemy, hero, weapon, res, { suite: { passe: PASSE } });
     return { enemy, hero, weapon, res, suspended };
   }
 
@@ -286,7 +287,7 @@ describe('Boucle de jeu (store)', () => {
     };
     banc.setState({
       battle, mode: 'battle',
-      pendingAttack: { attackerId: 'h1', targetId: 'e1', location: null, result: res, defenseEnv: { parade: [], esquive: [] } },
+      pendingAttack: { passe: PASSE, attackerId: 'h1', targetId: 'e1', location: null, result: res, defenseEnv: { parade: [], esquive: [] } },
       pendingCascade: cascadeDeTest([{ id: 'attack-jet', kind: 'jetDAttaque', jet: 'attaque', actorId: 'h1' }], { title: 'Attaque', icon: 'action/attaquer', purpose: 'combat' }),
     });
   }
@@ -481,7 +482,7 @@ describe('Boucle de jeu (store)', () => {
         mode: 'parade',
         def: { roll: 33, target: 40, success: verdictFixe(false), sl: drFixe(0), isDouble: true },
         result,
-        suite: { mode: 'machine', coup: {} },
+        suite: { mode: 'machine', coup: { passe: PASSE } },
       },
       // La défense est une étape de cascade combat (Lot 1) → on la pose comme en jeu (maybeOpenDefense).
       pendingCascade: cascadeDeTest([{ id: 'defense-jet', kind: 'jetDeDefense', jet: 'defense', actorId: h.id }], { title: 'Défense', icon: 'action/se-defendre', purpose: 'combat' }),
@@ -523,7 +524,7 @@ describe('Boucle de jeu (store)', () => {
         attackerId: e.id, defenderId: h.id, weapon: e.weapons[0], location: 'corps', defenseEnv: { parade: [], esquive: [] },
         atk: { roll: 12, target: 40, success: verdictFixe(true), sl: drFixe(4), isDouble: false }, mode: 'parade',
         def: { roll: 60, target: 40, success: verdictFixe(false), sl: drFixe(0), isDouble: false }, result,
-        suite: { mode: 'machine', coup: {} },
+        suite: { mode: 'machine', coup: { passe: PASSE } },
       },
       pendingCascade: cascadeDeTest([{ id: 'defense-jet', kind: 'jetDeDefense', jet: 'defense', actorId: h.id }], { title: 'Défense', icon: 'action/se-defendre', purpose: 'combat' }),
     });
@@ -757,7 +758,7 @@ describe('Boucle de jeu (store)', () => {
         mode: 'parade',
         def: null,
         result: null,
-        suite: { mode: 'machine', coup: {} },
+        suite: { mode: 'machine', coup: { passe: PASSE } },
       },
       pendingCascade: cascadeDeTest([{ id: 'defense-jet', kind: 'jetDeDefense', jet: 'defense', actorId: H.id }], { title: 'Défense', purpose: 'combat' }),
     });
@@ -2615,7 +2616,7 @@ describe('Blessures critiques & mort en combat (LDB 18-Traumatisme)', () => {
     // résolution non opposée, DR d'attaque plein → overkill car 2 PB < dégâts.
     const atk = { roll: 5, target: 80, success: verdictFixe(true), sl: drFixe(7), isDouble: false };
     const res = resolveMeleePassive(E, H, E.weapons[0], atk, {});
-    applyAttackResult(banc.getState, banc.setState, E, H, E.weapons[0], res);
+    applyAttackResult(banc.getState, banc.setState, E, H, E.weapons[0], res, { suite: { passe: PASSE } });
     draineCascade(banc.getState); // la sévérité du Critique se tire DANS la fenêtre (#1426)
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
     expect(h.criticalWounds).toBe(1); // une Blessure critique encaissée
@@ -3147,7 +3148,7 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     const weapon: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as Weapon;
     // Touche subie SANS défense opposable (cas imposé RAW) → doit interrompre le rechargement.
     const res = resolveMeleePassive(E, H, weapon, atk, {}, 'corps');
-    applyAttackResult(banc.getState, banc.setState, E, H, weapon, res);
+    applyAttackResult(banc.getState, banc.setState, E, H, weapon, res, { suite: { passe: PASSE } });
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
     expect(h.wounds.current).toBeLessThan(h.wounds.max); // a bien encaissé une touche
     expect(reloadProgressOf(h, rangedOf(h))).toBe(0); // rechargement interrompu, DANS le registre

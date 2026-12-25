@@ -135,8 +135,8 @@ export const TABLES = {
   clotures: {
     /** L'issue d'un Test — verbe de CLÔTURE (#1508) : elle APPLIQUE des ops (Crampes abdominales → Sonné/À Terre par
      *  paliers de DR, MSRC 16 l.152), donc elle attend le dé comme le reste. */
-    issueDuTest: (get, set, { actorId, reussi, sl, jet }) => {
-      const fired = jouerLIssueDuTest(get, actorId, { reussi, sl, jet, set });
+    issueDuTest: (get, set, { actorId, verbe: _verbe, ...issue }) => {
+      const fired = jouerLIssueDuTest(get, actorId, { ...issue, set });
       journaliser(get, set, fired, 'etat', { actorId, extra: drainPendingLog(get, set) });
       set(touchActors(get(), [actorId]));
     },
@@ -240,16 +240,16 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
             if (chute) branch = flowFromEffects([chute]);
           }
         }
+        const peche = actorIn(get(), pt.actorId)?.sinPoints ?? 0;
         const signal = pt.subi
           ? reprendreTestSubi(get, set, pt, issue)
           : runFlow(get, set, avecLesParticipants(branch ?? EMPTY_FLOW, participantsDuJet(pt)), pt.label, pt.porteur, issue);
         // CLÔTURES du Test (#1508) — elles suivent la branche, et attendent son dé s'il y en a un :
         //  · l'issue du Test (chemin modal JOUEUR — convergence des Tests de scène/compétence/combat) : Crampes
         //    abdominales → Sonné/À Terre/Inconscient par paliers de DR. Elle suit l'issue même, avant ce qui suit le
-        //    Test ; celle d'un sous-Test d'issue (`issueTue`) se tait. MSRC 16 l.152 ; LDB 17 l.81
+        //    Test ; celle d'un sous-Test d'issue (`issueTue`) ne joue que sa Colère. MSRC 16 l.152 ; LDB 17 l.81
         const jet: JetDeTest = { porteur: pt.actorId, teste: designeGaranti(pt.sujet, pt.label), ...contexteDuJet(pt) };
-        const clotures: Cloture[] = pt.issueTue ? [] : [{ verbe: 'issueDuTest', actorId: pt.actorId, reussi: pt.success, sl: pt.sl, jet }];
-        clotures.push(...issueDecideeDe(pt.actorId, pt));
+        const clotures: Cloture[] = [{ verbe: 'issueDuTest', actorId: pt.actorId, reussi: pt.success, sl: pt.sl, de: lance, jet, peche, ...(pt.issueTue ? { tue: true } : {}) }, ...issueDecideeDe(pt.actorId, pt)];
         cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : signal, clotures);
       });
     },

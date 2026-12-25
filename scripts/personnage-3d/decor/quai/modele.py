@@ -3,13 +3,16 @@
 en sortirait. Chaque pièce est une coque close : une pièce tournée, une pièce profilée, une planche rampante, un fil,
 une coque bosselée, ceux de `geometrie`. Chaque matériau du décor est un nœud à son nom. L'aléa est semé des codes de
 caractères de l'id du décor : deux constructions rendent les mêmes octets."""
+import math
+
 from mathutils import Vector
 
 import geometrie
-from geometrie import (AXES, COTES, CYLINDRE, HAUT, MAT, POTEAU, X, Y, bosselee, bossue, fil, pave, planche, profile,
-                       rampante, rond, tourne, tournee)
+from geometrie import (COTES, CYLINDRE, HAUT, MAT, POTEAU, X, Y, bosselee, bossue, coque, fil, lisse, normales, pave,
+                       planche, profile, rampante, rond, tourne, tournee)
+from maille import tore
 
-DECORS = ("bitte-d-amarrage", "grue-de-quai", "pilotis")
+DECORS = ("bitte-d-amarrage", "grue-de-quai", "pilotis", "pieux-d-amarrage", "epave-engloutie", "garde-corps-a-chaines")
 
 
 def spires(tours, creux):
@@ -86,7 +89,59 @@ def pilotis(D, G, pieces, a):
     tourne(pieces["fer"], G.primitives[P["frette"]], P["cercle"], P["cotes"], "fer")
 
 
-BATIR = {"bitte-d-amarrage": bitte, "grue-de-quai": grue, "pilotis": pilotis}
+def pieux(D, G, pieces, a):
+    """Des pieux d'amarrage d'après `PIEUX`."""
+    P = D["PIEUX"]
+    for x0, y0, x1, y1, haut in P["pieux"]:
+        pied, tete = Vector((x0, y0, P["fond"])), Vector((x1, y1, haut))
+        tournee(pieces[MAT], pied, tete, *normales((tete - pied).normalized()), P["rayon"], P["fut"], P["cotes"])
+    z, long, rayon = P["glene"]
+    tournee(pieces["corde"], HAUT * z, HAUT * (z + long), X, Y, rayon, spires(*P["tours"]), 12, "corde")
+
+
+def epave(D, G, pieces, a):
+    """L'épave d'une barge d'après `EPAVE`."""
+    E, m = D["EPAVE"], pieces[MAT]
+    for nom in ("mat", "vergue"):
+        p, q, rayon = E[nom]
+        p, q = Vector(p), Vector(q)
+        tournee(m, p, q, *normales((q - p).normalized()), rayon, ((0.0, 1.0), (0.7, 0.85), (1.0, 0.55)), 8)
+    p, q, _ = E["vergue"]
+    p, q = Vector(p), Vector(q)
+    travers = (q - p).cross(HAUT).normalized() * E["epais"]
+    haut = [p.lerp(q, t) for t, _ in E["lambeau"]]
+    bas = [h - HAUT * chute for h, (_, chute) in zip(haut, E["lambeau"])]
+    for i in range(len(haut) - 1):
+        pan = [haut[i], haut[i + 1], bas[i + 1], bas[i]]
+        coque(pieces["toile"], [[s + travers for s in pan], [s - travers for s in pan]], "toile")
+    p, q, rayon = E["etai"]
+    fil(pieces["corde"], Vector(p), Vector(q), rayon, 5, "corde")
+    du, dv = E["bois"]
+    for x, sortie in E["membrures"]:
+        for cote in COTES:
+            pied, tete = (Vector((x, cote * E["demi"] * part, z)) for part, z in ((0.72, E["fond"]), (1.0, sortie + cote * a.uniform(0.0, 0.3))))
+            planche(m, pied, tete, X, Y, du, dv, D["ARETE"] * du)
+    chemin = lisse([Vector((x, -E["demi"] - dv, z)) for x, z in E["lisse"]], 3)
+    coque(m, [[c + Y * (y * du / 2) + HAUT * (z * dv) for y, z in ((1, 1), (-1, 1), (-1, -1), (1, -1))] for c in chemin], MAT)
+
+
+def garde_corps(D, G, pieces, a):
+    """Un garde-corps d'après `GARDE` : ses poteaux tournés et leur chaîne en chaînette."""
+    K, fer = D["GARDE"], pieces["fer"]
+    bouts = []
+    for rang in K["poteaux"]:
+        poteau = G.primitives[rang]
+        tourne(fer, poteau, K["poteau"], K["cotes"], "fer")
+        bouts.append(rond(poteau)[0].x)
+    haut, fleche, nombre, grand, petit, segments = K["chaine"]
+    for k in range(nombre):
+        t = (k + 0.5) / nombre
+        z = haut - fleche * math.sin(math.pi * t) ** 0.9
+        tore(fer, "yz"[k % 2], (bouts[0] + (bouts[1] - bouts[0]) * t, 0.0, z), grand, petit, *segments, "fer")
+
+
+BATIR = {"bitte-d-amarrage": bitte, "grue-de-quai": grue, "pilotis": pilotis, "pieux-d-amarrage": pieux, "epave-engloutie": epave,
+         "garde-corps-a-chaines": garde_corps}
 
 
 def construire(D, id_):

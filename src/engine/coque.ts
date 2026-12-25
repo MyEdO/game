@@ -1,4 +1,5 @@
-import type { Combatant, VehicleData } from './types';
+import type { CargoOverload } from './seaVoyage';
+import type { Combatant, LigneDeDR, VehicleData } from './types';
 import type { CombatantEnVoie } from './vehicle';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -39,6 +40,10 @@ export const estVoieTerrestre = (voie: string | undefined, cat: Catalogue = cata
 /** La voie d'un trajet sans véhicule : la première que joue la route. LDB 51 l.178-189 */
 export const voieSansVehicule = (cat: Catalogue = catalogueDuProcessus()): EntreeDuDataset<'voiesDeDeplacement'> | undefined =>
   collectionDuCatalogue('voiesDeDeplacement', cat).find((v) => v.procedure === 'route');
+
+/** La ligne de DR que la `surcharge` donne à qui tient la barre, liée à sa table `ref` ; aucune sans palier. MSRC 07 l.182 ; EER 014 l.37. PUR. */
+export const ligneDeSurcharge = (surcharge: CargoOverload, ref: LigneDeDR['ref']): LigneDeDR[] =>
+  (surcharge.drDeManoeuvre !== 0 ? [{ label: surcharge.label, dr: surcharge.drDeManoeuvre, famille: 'circonstance', ref }] : []);
 
 /** EDOC 07 l.332-334 ; MDG 13 l.568-582 */
 export function isVehicle(c: Pick<Combatant, 'bodyShape'>): boolean {

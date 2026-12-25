@@ -1,13 +1,13 @@
-/** LA PIERRE DE TAILLE des monuments du Reikland, au repère d'un côté, la rue en +z : contreforts, colonnes, arcatures, frontons et
- *  comète de Sigmar (temple de Wallen, Bâtiments du Reikland 09 l.13-15). MyEdO/game#7264 */
+/** LA PIERRE DE TAILLE des grands bâtiments du Reikland, au repère d'un côté, la rue en +z : contreforts, colonnes, arcatures, grandes arcades,
+ *  frontons, échauguettes et comète de Sigmar (temple de Wallen, Bâtiments du Reikland 09 l.13-15). MyEdO/game#7264 */
 import { patine, type AtelierDeBati, type PointDeBati } from './atelier';
 
 const { PI, sin, cos, max, round } = Math, DEUX = [-1, 1] as const;
-const OR = 0xc89849, OR_CLAIR = 0xe6c06e, OR_SOMBRE = 0x7a5122;
+const OR = 0xc89849, OR_CLAIR = 0xe6c06e, OR_SOMBRE = 0x7a5122, JOUR = 0x17130f;
 /** Où se pose un ouvrage : son centre, son nu, sa largeur et sa hauteur. */
 export interface PlaceAuMur { x: number; y: number; z: number; w: number; h: number }
-/** Un ouvrage et la teinte de sa pierre. */
-export interface OuvrageDePierre extends PlaceAuMur { pierre: number }
+/** Un ouvrage, la teinte de sa pierre et celle du toit de la maison. */
+export interface OuvrageDePierre extends PlaceAuMur { pierre: number; toit: number }
 type Coin = readonly [number, number];
 
 export function tailleDePierre({ box, cyl, face, rod, sculpture }: AtelierDeBati) {
@@ -99,6 +99,51 @@ export function tailleDePierre({ box, cyl, face, rod, sculpture }: AtelierDeBati
         const c = Math.min(x + w / 2 - 0.1 * pas, max(x - w / 2 + 0.1 * pas, x - w / 2 + i * pas)), bas = haut - h;
         box(c, (naissance + bas) / 2 + 0.04, z + 0.08, 0.2 * pas, naissance - bas - 0.08, 0.16, 'ashlar', patine(pierre, 0.85));
       }
+    },
+    /** Une grande arcade en ogive devant le mur, haute de plusieurs étages : ses deux piles, son arc et sa corniche ; le mur se voit dessous. */
+    arcade({ x, y, z, w, h, pierre }: OuvrageDePierre) {
+      const bas = y - h / 2, p = Math.min(1.4, 0.2 * w), pile = Math.min(1.5, 0.22 * w), r = w / 2 - pile, corniche = Math.min(0.45, 0.05 * h), haut = bas + h - corniche;
+      const naissance = max(bas + 0.35 * h, haut - 1.35 * r - 0.6), f = haut - 0.6 - naissance, moulure = 0.16 * r, sombre = patine(pierre, 0.7), claire = patine(pierre, 1.15), K = 7;
+      for (const s of DEUX) {
+        const c = x + s * (w / 2 - pile / 2), arc = (t: number, m: number, d: number): PointDeBati => [x + s * (r + m) * (1 - t ** 1.84), naissance + (f + m) * t, d], ecoincon = (t: number): PointDeBati => [arc(t, moulure, 0)[0], haut, z + p];
+        const face2 = (mat: string, teinte: number, pts: PointDeBati[], u: number, v: number) => face(mat, teinte, s > 0 ? pts : [...pts].reverse(), u, v);
+        box(c, (bas + haut) / 2, z + p / 2, pile, haut - bas, p, 'ashlar', pierre);
+        box(c, bas + 0.42 * h, z + p + 0.06, 0.44 * pile, 0.84 * h, 0.24, 'ashlar', claire);
+        for (const [v, e] of [[bas + 0.5, 1], [bas + 0.2 * h, 0.35], [naissance, 0.4]]) box(c, v, z + p / 2 + 0.07, pile + 0.12, e, p + 0.18, 'ashlar', claire);
+        for (let k = 0; k < K; k++) {
+          const [t, u] = [k / K, (k + 1) / K];
+          face2('ashlar', sombre, [arc(t, 0, z), arc(u, 0, z), arc(u, 0, z + p), arc(t, 0, z + p)], 0.4, p / 3);
+          face2('ashlar', pierre, [arc(t, moulure, z + p), arc(u, moulure, z + p), ecoincon(u), ecoincon(t)].reverse(), 0.3, 0.8);
+          face2('ashlar', claire, [arc(t, 0, z + p + 0.1), arc(u, 0, z + p + 0.1), arc(u, moulure, z + p + 0.1), arc(t, moulure, z + p + 0.1)].reverse(), 0.5, 0.2);
+          face2('ashlar', sombre, [arc(t, 0, z + p), arc(u, 0, z + p), arc(u, 0, z + p + 0.1), arc(t, 0, z + p + 0.1)], 0.4, 0.05);
+        }
+      }
+      box(x, haut + corniche / 2, z + p / 2 + 0.1, w, corniche, p + 0.2, 'ashlar', claire);
+    },
+    /** Une meurtrière, une fente noire à fleur de mur. */
+    meurtriere({ x, y, z, w, h }: OuvrageDePierre) {
+      face('flat', JOUR, [[x - w / 2, y - h / 2, z + 0.02], [x + w / 2, y - h / 2, z + 0.02], [x + w / 2, y + h / 2, z + 0.02], [x - w / 2, y + h / 2, z + 0.02]]);
+    },
+    /** Une échauguette : son cul-de-lampe, son fût percé de fentes, ses corbeaux et sa flèche. */
+    echauguette({ x, y, z, w, h, pierre, toit }: OuvrageDePierre) {
+      const bas = y - h / 2, r = w / 2.4, axe = z + 0.35 * r, pied = bas + 0.17 * h, tete = bas + 0.56 * h, claire = patine(pierre, 1.15), N = 8;
+      const coin = (i: number, rayon: number, v: number): PointDeBati => [x + rayon * sin(((2 * i + 1) * PI) / N), v, max(z, axe + rayon * cos(((2 * i + 1) * PI) / N))];
+      /** Un tronçon à pans, du rayon `a` en `v` au rayon `b` en `V`, et son dessus. */
+      const pans = (v: number, a: number, V: number, b: number, mat: string, teinte: number) => {
+        for (let i = -3; i < 2; i++) face(mat, teinte, [coin(i, a, v), coin(i + 1, a, v), coin(i + 1, b, V), coin(i, b, V)], (0.77 * r) / 3, (V - v) / 3);
+        if (mat === 'ashlar') face(mat, teinte, [-3, -2, -1, 0, 1, 2].map((i) => coin(i, b, V)), r / 3, r / 3);
+      };
+      pans(bas, 0.12 * r, bas + 0.09 * h, 0.62 * r, 'ashlar', patine(pierre, 0.7));
+      pans(bas + 0.09 * h, 0.62 * r, pied, r, 'ashlar', patine(pierre, 0.85));
+      pans(pied, r, tete, r, 'ashlar', pierre);
+      for (const v of [pied, tete - 0.02 * h]) pans(v, 1.08 * r, v + 0.025 * h, 1.08 * r, 'ashlar', claire);
+      for (const a of [-PI / 4, 0, PI / 4]) {
+        const [u, v] = [sin(a), cos(a)], c = r * cos(PI / N) + 0.01;
+        face('flat', 0x15120f, ([[-1, 0.35], [1, 0.35], [1, 0.8], [-1, 0.8]] as const).map(([s, k]): PointDeBati => [x + u * c + s * 0.09 * r * v, pied + k * (tete - pied), axe + v * c - s * 0.09 * r * u]));
+      }
+      pans(tete, 1.2 * r, tete + 0.09 * h, 0.72 * r, 'roof', toit);
+      pans(tete + 0.09 * h, 0.72 * r, bas + 0.95 * h, 0.05 * r, 'roof', toit);
+      cyl(x, bas + 0.94 * h, axe, 0.05 * r, 0.06 * h, 'iron', 0x343336, 0.02 * r, N);
     },
     /** Un fronton sculpté : ses corniches, son tympan à la comète et ses pinacles. */
     fronton({ x, y, z, w, h, pierre }: OuvrageDePierre) {

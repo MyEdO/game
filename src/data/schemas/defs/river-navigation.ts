@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { document, tableTiree } from '../grammaire/document';
 import { difficultySchema, maisonSchema, plageSchema, sourceRefSchema, tirageSchema } from '../grammaire/valeurs';
 
+import { baremeDeSurchargeSchema } from '../grammaire/deplacement';
 import { ref } from '../grammaire/ref';
 
 export const file = 'river-navigation.json';
@@ -45,6 +46,8 @@ const champs = {
   navBaseDifficulty: difficultySchema,
   tackDifficulty: difficultySchema,
   savoirVoiesFluvialesDR: z.number(),
+  /** MSRC 07 l.182 */
+  surcharge: baremeDeSurchargeSchema,
   capsize: nommerChamps(z.strictObject({
     removeSailDifficulty: difficultySchema,
     rightDifficulty: difficultySchema,
@@ -100,6 +103,7 @@ const doc = document(
     navBaseDifficulty: { label: 'Difficulté de base', hint: 'Difficulté de base du Test de Navigation fluviale' },
     tackDifficulty: { label: 'Difficulté du louvoyage', hint: 'Difficulté du Test pour louvoyer contre le vent' },
     savoirVoiesFluvialesDR: { label: 'DR Savoir (Voies fluviales)', hint: 'Bonus de DR apporté par cette spécialisation' },
+    surcharge: { label: 'Surcharge de la cale', hint: 'DR perdus aux Tests de Navigation par tranche au-delà du Chargement' },
     capsize: { label: 'Chavirage', hint: 'Difficultés d’amener la voile et de redresser, pénalité cumulative' },
     horsDeControle: { label: 'Hors de contrôle', hint: 'Malus au Test de Navigation quand le bateau est hors de contrôle' },
     echouage: { label: 'Échouage', hint: 'Dégâts de coque infligés par un échouage' },

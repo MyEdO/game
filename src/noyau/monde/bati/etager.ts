@@ -11,16 +11,16 @@ import { parement } from './ouvragesFluviaux';
 const TRONCON_M = 2;
 /** La marche (m) sous laquelle une maison pose à même la rue. */
 const MARCHE_M = 0.01;
-/** Ce que s'enfonce (m) sous la rue le pied d'un ouvrage. */
+/** Ce que s'enfonce (m) sous la rue le pied d'un ouvrage qui s'y dresse. */
 const ENFOUI_M = 0.6;
 
 /** Les points `m` sont-ils de part et d'autre d'un mur de terrasse : deux d'entre eux plus écartés en altitude qu'en plan ? */
 const aCheval = (m: readonly (readonly number[])[], hauteurs: readonly number[]) =>
   m.some((p, i) => m.some((q, j) => Math.abs(hauteurs[i] - hauteurs[j]) > MARCHE_M + Math.hypot(p[0] - q[0], p[2] - q[2])));
 
-/** La face `f` coupée en tronçons, chaque sommet levé de l'altitude `a` de son point, son pied enfoui ; d'une `cloture`, le
- *  tronçon à cheval sur un mur de terrasse se lève d'un bloc. */
-function epouser(f: FaceDeBati, a: AltitudeDeLaScene['a'], cloture: boolean): FaceDeBati[] {
+/** La face `f` coupée en tronçons, chaque sommet levé de l'altitude `a` de son point, son pied `enfoui` (m) ; d'une
+ *  `cloture`, le tronçon à cheval sur un mur de terrasse se lève d'un bloc. */
+function epouser(f: FaceDeBati, a: AltitudeDeLaScene['a'], cloture: boolean, enfoui: number): FaceDeBati[] {
   let morceaux: (readonly number[])[][] = [f.pts.map((p, i) => [...p, ...f.uv[i]])];
   for (const axe of [0, 2]) morceaux = morceaux.flatMap((m) => {
     const v = m.map((p) => p[axe]), fin = Math.max(...v), tranches: (readonly number[])[][] = [];
@@ -39,7 +39,7 @@ function epouser(f: FaceDeBati, a: AltitudeDeLaScene['a'], cloture: boolean): Fa
     if (cloture && aCheval(m, hauteurs)) hauteurs = m.map(() => a(milieu(0), milieu(2)));
     return {
       ...f,
-      pts: m.map(([x, y, z], i): PointDeBati => [x, (y > MARCHE_M ? y : y - ENFOUI_M) + hauteurs[i], z]),
+      pts: m.map(([x, y, z], i): PointDeBati => [x, (y > MARCHE_M ? y : y - enfoui) + hauteurs[i], z]),
       uv: m.map((p): UvDeBati => [p[3], p[4]]),
     };
   });
@@ -83,8 +83,8 @@ export function leverLesPieces(pieces: readonly PieceDeBati[], altitude: Altitud
   return [...pieces, ...soubassements.pieces].map((p) => {
     const niveau = altitude.deLEmprise(p.emprise);
     // Une clôture suit la rue sur toute sa hauteur.
-    const cloture = clotures.has(p.emprise);
-    if (niveau === undefined) return p.faces.some((f) => f.pts.some(dedans)) ? { ...p, faces: p.faces.flatMap((f) => epouser(f, cloture ? altitude.rue : courtineDe(p.emprise), cloture)) } : p;
+    const cloture = clotures.has(p.emprise), sommets = p.faces.flatMap((f) => f.pts), enfoui = sommets.some(([, y]) => y > MARCHE_M) ? ENFOUI_M : 0;
+    if (niveau === undefined) return sommets.some(dedans) ? { ...p, faces: p.faces.flatMap((f) => epouser(f, cloture ? altitude.rue : courtineDe(p.emprise), cloture, enfoui)) } : p;
     return niveau ? { ...p, ...(p.usure && { usure: { ...p.usure, pied: niveau } }), faces: p.faces.map((f) => ({ ...f, pts: f.pts.map(([x, y, z]): PointDeBati => [x, y + niveau, z]) })) } : p;
   });
 }

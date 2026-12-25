@@ -10,8 +10,9 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { t } from '../../i18n';
 import type { PlayerText } from '../../i18n/playerText';
 import type { EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
-import { PSY } from './registry';
-import { cibleDeRef, libelleDePsy, refDeCible, type CiblePsy } from './ciblage';
+import { garanti } from '../../lib/garanti';
+import { PSY, psychologieOfferte } from './registry';
+import { cibleDeRef, identiteDeCiblage, libelleDePsy, refDeCible, type CiblePsy } from './ciblage';
 
 type PeurInfligee = NonNullable<EntreeDuDataset<'regles'>['peurInfligee']>;
 
@@ -57,7 +58,20 @@ export const opPsy = {
 
 /** Le Trait psychologique qu'accorde un `grantPsychTrait` : SEUL lecteur de ses références. */
 export function traitOctroye(op: OpDe<'grantPsychTrait'>): Pick<PsychTrait, 'type' | 'cible'> {
-  return { type: op.psychType.id, ...(op.cible !== undefined ? { cible: cibleDeRef(op.cible) } : {}) };
+  return { type: garanti(op.psychType, op.op, 'Trait psychologique octroyé').id, ...(op.cible !== undefined ? { cible: cibleDeRef(op.cible) } : {}) };
+}
+
+/** Un Trait offert au choix d'un octroi : sa clé, son nom et l'octroi qu'il tranche. */
+export interface TraitPsyAuChoix { key: string; label: PlayerText; octroi: OpDe<'grantPsychTrait'> }
+
+/** Les Traits qu'offre au choix l'octroi `op`, hors ceux des `portes` et ceux que l'édition n'offre pas. LDB 40 l.83 */
+export function traitsPsyAuChoix(op: OpDe<'grantPsychTrait'>, portes: readonly Pick<PsychTrait, 'type' | 'cible'>[] | undefined, cat: Catalogue): TraitPsyAuChoix[] {
+  const deja = new Set((portes ?? []).map((p) => identiteDeCiblage(p.type, p.cible)));
+  return (op.auChoix ?? []).flatMap(({ psychType, cible }) => {
+    const visee = cible && cibleDeRef(cible);
+    if (!psychologieOfferte(psychType.id, cat) || deja.has(identiteDeCiblage(psychType.id, visee))) return [];
+    return [{ key: `${psychType.id}/${cible && 'id' in cible ? cible.id : ''}`, label: libelleDePsy(psychType.id, visee, undefined, cat), octroi: opPsy.octroi(psychType.id, visee) }];
+  });
 }
 
 /** VDM 10 l.327 */

@@ -103,7 +103,7 @@ const CLES: Record<string, string> = {
   "psychologie": 'bbc92b778bdff0c9',
   "domains": 'c49614e773f75bc9',
   "spells": '5837eb6693a3d9e3',
-  "gods": 'e4610b46055d1cf2',
+  "gods": '3cfcbcc97343fd44',
   "ventsTourbillonnants": 'cc7975018f78a439',
   "creatures": '8e0b815c42656405',
   "traits": '5837eb6693a3d9e3',
@@ -271,7 +271,7 @@ const FORME: Record<string, string> = {
   "psychologie": 'desc group id label meta sections source sub',
   "domains": 'desc id label maison meta sections source',
   "spells": 'desc id label maison meta sections source sub',
-  "gods": 'desc id label maison sections source sub',
+  "gods": 'desc id label maison meta sections source sub',
   "ventsTourbillonnants": 'id label meta sub',
   "creatures": 'desc group id label maison meta sections source statblock sub',
   "traits": 'desc id label maison meta sections source sub',
@@ -439,6 +439,8 @@ const ORPHELINS: string[] = [
   // carnet relit ; une table nichée, même angle mort que celles de `sea-navigation.json`.
   "land-cargo.json#0",
   "river-navigation.json#1",
+  // La surcharge du bateau de rivière, exposée par la fiche unique de la navigation fluviale. MSRC 07 l.182
+  "river-navigation.json#2",
   "sea-cargo.json#0",
   // Les zones de mer, identifiées pour que le trajet désigne la sienne : même angle mort.
   "sea-navigation.json#0",

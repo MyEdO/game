@@ -23,6 +23,7 @@ import type { BattleState } from '../etat';
 import type { CascadeStep } from '../pendings';
 import type { AttackResult } from '../../engine/combat';
 import type { Combatant, Weapon } from '../../engine/types';
+import { PASSE } from '../laissezPasser.testkit';
 import { ouvrirLaPhaseDe, pnj } from './initiativeDeCombat.testkit';
 
 const REFLEXES = 'talent-reflexes-de-fixture';
@@ -200,7 +201,7 @@ describe('Riposte : toute défense de mêlée gagnée frappe, sans déclaration 
       defenderDetail: { target: 50, roll: 25, dr: 2 } as never,
     };
     const avant = attaquant.wounds.current;
-    applyAttackResult(g, banc.setState, attaquant, defenseur, attaquant.weapons[0], esquiveGagnee);
+    applyAttackResult(g, banc.setState, attaquant, defenseur, attaquant.weapons[0], esquiveGagnee, { suite: { passe: PASSE } });
     expect(g().battle!.combatants.find((c) => c.id === 'attaquant')!.wounds.current).toBeLessThan(avant);
   });
 });

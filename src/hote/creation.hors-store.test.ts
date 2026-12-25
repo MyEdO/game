@@ -29,7 +29,7 @@ import {
   especesOffertes,
   languesDEspece,
   newDraft,
-  pettySpellQuota,
+  choixDeSortsDuBrouillon,
   avecLeJetDeCarriere,
   avecLeJetDEspece,
   avecLeJetDuSigne,
@@ -39,7 +39,7 @@ import {
   withEvenCareerSkillAdvances,
   tiragesDeTalentAFaire,
   speciesTalentRandomDrawn,
-  withPettySpellToggled,
+  withSortChoisi,
   avecLeSecondLancer,
   withCareer,
   withCareerTalent,
@@ -237,7 +237,7 @@ describe('l’hôte compose la création depuis ses données', () => {
     expect(augmentation.libelle).toMatch(/^Augmenter /);
     expect(de<Choix>(soldat(), 'chars', 'destin').libelle).toBe('Destin');
     const sorcier = withCareerTalent(withCareer(humain(7), 'sorcier'), { id: 'magie-mineure' });
-    expect(de<Choix>(sorcier, 'skills.talents', 'sorts').libelle).toBe(`Magie mineure (${pettySpellQuota(sorcier)} sorts)`);
+    expect(de<Choix>(sorcier, 'skills.talents', 'sorts').libelle).toBe(`Magie mineure (${choixDeSortsDuBrouillon(sorcier)[0].quota} sorts)`);
   });
 
   it('les Compétences de race : chacune sa Caractéristique, son Test, l’espèce en note, ce qui est pris de chaque palier (LDB 05 l.484)', () => {
@@ -288,9 +288,9 @@ describe('l’hôte compose la création depuis ses données', () => {
 
   it('les sorts de Magie mineure : ce qu’il reste à répartir de leur quota (LDB 10 l.715)', () => {
     const sorcier = withCareerTalent(withCareer(humain(7), 'sorcier'), { id: 'magie-mineure' });
-    const quota = pettySpellQuota(sorcier);
+    const quota = choixDeSortsDuBrouillon(sorcier)[0].quota;
     const premier = de<Choix>(sorcier, 'skills.talents', 'sorts').valeurs[0];
-    const un = withPettySpellToggled(sorcier, (premier.jeu as { creation: { args: [string] } }).creation.args[0]);
+    const un = withSortChoisi(sorcier, (premier.jeu as { creation: { args: [string] } }).creation.args[0]);
     const reste = de<Choix>(un, 'skills.talents', 'sorts').page!.elements.find((e): e is Jauge => e.id === 'reste')!;
     expect([reste.libelle, reste.courant, reste.max]).toEqual([t('crea.vue.aRepartir'), quota - 1, quota]);
   });

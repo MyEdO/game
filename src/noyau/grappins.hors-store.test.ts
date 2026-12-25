@@ -32,6 +32,7 @@ import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
 import { draineCascade, draineEtapes } from './cascade.testkit';
 import { capterLeJournal } from '../hote/journal.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 const CAT = catalogueAvec({ 'vehicles.json': [bargeDuLivreDeTest()] });
 const PONT = 1;
@@ -98,7 +99,7 @@ function frapper(cible: Combatant, pos = { x: cible.pos!.x, y: cible.pos!.y + 1,
   const h = heros();
   h.pos = pos;
   const r = resolveAttack(banc.getState, h, cible, arme)!;
-  applyAttackResult(banc.getState, banc.setState, h, cible, arme, r.res);
+  applyAttackResult(banc.getState, banc.setState, h, cible, arme, r.res, { suite: { passe: PASSE } });
   draineCascade(banc.getState);
   return r.res;
 }
@@ -291,7 +292,7 @@ describe('la morale de l’attaque pirate (MSRC 14 l.163-165)', () => {
     const n = cible.wounds.current;
     applyAttackResult(banc.getState, banc.setState, par, cible, GRIFFES, {
       hit: true, attackerRoll: 30, netSL: 0, location: 'corps', damage: n, woundsLost: n, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
-    });
+    }, { suite: { passe: PASSE } });
   }
   const deroutes = () => [banc.getState().pendingCascade, ...banc.getState().suspendedCascades].flatMap((c) => c?.participants ?? []).filter((e) => e.kind === 'deroute');
   const difficulteDeLaDeroute = () => deroutes()[0]?.difficulty;

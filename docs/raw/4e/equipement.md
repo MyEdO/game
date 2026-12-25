@@ -370,7 +370,7 @@ Vendus déjà préparés (`ZI 13 l.722-729`) : leur emploi n'exige pas la Compé
 
 Non modélisés : le Test de Corps à corps Intermédiaire (+0) pour enduire une lame en combat (`ZI 13 l.456`), la pénalité de détection (`l.497`), le doublement des *Exténué* d'autres causes sous sibilance (`l.514`).
 
-**Implémente :** [État calculé](../implemente.generated.md#4eequipementpoisons-du-zoo-imperial-zi-13-l-470-515)
+**Implémente :** [État calculé](../implemente.generated.md#4eequipementpoisons-du-zoo-imperial-zi-13-l-471-516)
 
 ### État Empoisonné — mécanique (rappel, LDB 16)
 
@@ -1387,13 +1387,15 @@ Les chapitres suivants contiennent essentiellement des **listes de prix** sans r
 
 (MSRC 07 l.172-178, MSRC 07 l.182)
 
+**Trop chargé** : −1 DR aux Tests de Navigation par tranche de 10 % au-dessus de ce que le bateau porte. (MSRC 07 l.182)
+
 **Le bateau de patrouille** a 1 PA et un bélier, déjà comptés. (MSRC 07 l.180)
 
 ### Preuves
 
 > « \*Les bateaux de patrouille sont renforcés par un placage en bronze qui leur offre 1 Point d'Armure. Ils sont également équipés d'un bélier. Les malus à la vitesse de mouvement et au Chargement sont déjà calculés dans le profil. » — `MSRC 07 l.180`
 
-> « \*\*Ici, Encombrement veut dire le poids et le volume du bateau. Le Chargement est le nombre de Points d'Encombrement que le bateau peut » — `MSRC 07 l.182`
+> « \*\*Ici, Encombrement veut dire le poids et le volume du bateau. Le Chargement est le nombre de Points d'Encombrement que le bateau peut accueillir sans difficulté. Tous les Tests de Navigation subissent un malus de –1 au DR par tranche de 10 % au-delà de cette capacité. » — `MSRC 07 l.182`
 
 Table des embarcations : `MSRC 07 l.172-178`.
 
@@ -1594,7 +1596,7 @@ Prix et poids : `MSRC 12 l.11-13`, `l.23-25`, `l.42-44`, `l.54-56`, `l.62-64`, `
 
 #### Le navire › Lire sa fiche
 
-- **Équipage (Éq.)** : ceux qu'il porte sans problème. Une Petite créature compte pour la moitié d'une place, une Grande pour 3, une Énorme pour 9, une Monstrueuse pour 27. (MDG 12 l.21, MDG 12 l.25-33)
+- **Équipage (Éq.)** : ceux qu'il porte sans problème. Une Petite créature compte pour la moitié d'une place, une Grande pour 3, une Énorme pour 9, une Monstrueuse pour 27. (MDG 12 l.21, MDG 12 l.27-35)
 - **Voiles et Avirons** : son Mouvement, puis l'équipage minimum entre parenthèses. (MDG 12 l.41, MDG 12 l.43, MDG 12 l.47)
 - **Man** : le bonus ou le malus à la Manœuvre. (MDG 12 l.52)
 - **Taille** : sa longueur en mètres. (MDG 12 l.56)
@@ -1768,7 +1770,7 @@ Procédure pour qu'un Personnage construise (ou fasse construire) son vaisseau, 
 | Très rapide | +2 | –50 % de Contenance | – | +10 % |
 | Foudroyant | +3 | –75 % de Contenance | – | +10 % |
 
-**Sources RAW :** `MDG 12 l.110-166` (intro l.110-114, Étape 1 l.114-129, Étape 2 l.131-133, Étape 3 + table l.135-143, Étape 4 + table l.145-164).
+**Sources RAW :** `MDG 12 l.110-166` (intro l.110-114, Étape 1 l.116-131, Étape 2 l.133-135, Étape 3 + table l.137-145, Étape 4 + table l.147-166).
 
 **Voir aussi :** [`catalogue-equipement.md`](catalogue-equipement.md) § [MDG 12] (table *Caractéristiques de bateau standard*) · § Navires — profil et Caractéristiques (MDG) · § Traits de navire (MDG) · § Améliorations de navire (MDG).
 

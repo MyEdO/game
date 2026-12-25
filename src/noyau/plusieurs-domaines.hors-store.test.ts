@@ -66,7 +66,7 @@ function combat(sorts: string[], champs: Parameters<typeof mageDeDeuxDomaines>[0
   return g().battle!.combatants.find((c) => c.id === 'cible')!;
 }
 
-const incanter = (sort: string) => castSpell(banc.getState, banc.setState, w(), g().battle!.combatants.find((c) => c.id === 'cible')!, sort);
+const incanter = (sort: string) => castSpell(banc.getState, banc.setState, w(), g().battle!.combatants.find((c) => c.id === 'cible')!, sort, null);
 
 describe('le réglage `domaine` de l’Incantation (HEPG 35 l.29 ; HEPG 37 l.11)', () => {
   const domaineLance = () => effectiveSpellOf(g().pendingCast!, w(), g().catalogue)?.domainId?.id;
@@ -94,7 +94,7 @@ describe('le réglage `domaine` de l’Incantation (HEPG 35 l.29 ; HEPG 37 l.11)
       const mage = mageDeDeuxDomaines({ kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, spells: [SORT_COMMUN.id], pos: { x: 3, y: 3 } });
       poser(banc, [mage, heros], 'w');
       banc.setState({ pendingCast: null });
-      castSpell(banc.getState, banc.setState, w(), g().battle!.combatants.find((c) => c.id === 'cible')!, SORT_COMMUN.id);
+      castSpell(banc.getState, banc.setState, w(), g().battle!.combatants.find((c) => c.id === 'cible')!, SORT_COMMUN.id, null);
       return g().pendingCast?.domaine;
     };
     expect([lancer([]), lancer([IMMUNISE_AU_DOMAINE_A])]).toEqual([A, B]);

@@ -21,6 +21,7 @@ import { fenetreDAttaque } from './fenetreDAttaque';
 import { emptyScene } from './monde/scene';
 import { combatantLights } from './monde/vision';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 const FLECHE = sortDeTest('fleche-d-ombre-7464', { label: 'Flèche d’ombre', cn: 0, range: { kind: 'distance', value: 40, unit: 'm' },
   effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'a-terre' }, value: 1 }] } } });
@@ -82,7 +83,7 @@ describe('Bris (DPG 34 l.85)', () => {
     const cible = corps('e', 1, [grave('epee', c, 'adverse')], { skills });
     const res = resolveMelee(attaquant, cible, attaquant.weapons[0], desEnSuite([atk, def], { ensuite: 50 }), { defense, location: 'corps' }, catalogueDuBanc());
     const banc = auCombat([attaquant, cible]);
-    applyAttackResult(banc.getState, banc.setState, attaquant, cible, attaquant.weapons[0], res);
+    applyAttackResult(banc.getState, banc.setState, attaquant, cible, attaquant.weapons[0], res, { suite: { passe: PASSE } });
     draineCascade(banc.getState, 30, () => 5);
     return [!!enJeu(banc, 'h').items![0].destroyed, !!enJeu(banc, 'e').items![0].destroyed];
   };
