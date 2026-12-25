@@ -1,6 +1,8 @@
 # La diplomatie entre factions
 
-Tickets : #7712, et #7194 qu'il demande d'abord. S'appuie sur #7711. Jugé une ronde (AMENDER) ; les amendements sont dans le texte.
+Ticket: #7712, #7194
+
+#7194 vient d'abord. S'appuie sur #7711. Jugé une ronde (AMENDER) ; les amendements sont dans le texte.
 
 ## Sources
 
