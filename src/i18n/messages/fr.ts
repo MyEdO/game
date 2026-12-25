@@ -325,6 +325,7 @@ export const fr = {
   'verbe.imposerLeResultat': 'Fixer le dé',
   'verbe.deciderLIssue.reussite': 'Réussir d’office',
   'verbe.deciderLIssue.echec': 'Échouer d’office',
+  'verbe.corruption.deciderLIssue.reussite': 'Résistance',
   'verbe.annuler': 'Annuler',
   'verbe.inverser': 'Inverser',
   'verbe.valider': 'Appliquer',
