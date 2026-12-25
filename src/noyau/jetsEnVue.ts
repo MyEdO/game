@@ -844,6 +844,12 @@ export function lectureDuTotal(de: { unite?: string; seuil?: SeuilDeSauvegarde }
   return de.unite ? accorder(`${total} ${de.unite}`) : String(total);
 }
 
+/** Le nom de la rencontre que lit l'étape à table `s`, une fois son dé tombé : celui de sa rangée. MyEdO/game#7827 */
+function rencontreTiree({ table }: CascadeStep, cat: Catalogue): string | undefined {
+  const tiree = table?.result && entreeDe('effectTables', table.tableId, cat);
+  return tiree && tiree.nature === 'rencontre' ? tiree.entries.find(({ id }) => id === table.result!.id)?.label : undefined;
+}
+
 /** Le nom de la table d'une étape à table, celui que sa définition porte. */
 export const libelleDeTable = (s: CascadeStep, cat: Catalogue = catalogueDuProcessus()): string | undefined => (s.table ? tableStepDef(s.table.tableId, cat)?.label : undefined);
 
@@ -1323,7 +1329,7 @@ function lireEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, cou
   if (step.table) {
     const r = step.table.auMJ && !estLeMJ(s) ? null : step.table.result;
     const reference = { genre: 'table', id: step.table.tableId } as const;
-    return [vue('cascadeTirage', [{ genre: 'table', qui: step.actorId ?? null, table: libelleDeTable(step, cat) ?? step.label ?? step.id,
+    return [vue('cascadeTirage', [{ genre: 'table', qui: step.actorId ?? null, table: rencontreTiree(step, cat) ?? libelleDeTable(step, cat) ?? step.label ?? step.id,
       reference, jet: r ? { d100: r.roll, effectif: r.die, ligne: r.lines[0] ?? '' } : null, ...faitsPublies(s, step, faitsDeLEtape(s, step)) }])];
   }
   if (step.de) {

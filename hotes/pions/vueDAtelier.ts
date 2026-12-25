@@ -10,6 +10,7 @@ import { filet, ligneDeListe } from '../kit/listes';
 import { caseACocher, champ, segments, type ReglageDePage } from '../kit/saisies';
 import { glose, rubrique } from '../kit/textes';
 import { ficheDuCatalogue, ficheEnHtml, type FicheDuCatalogue } from './ficheDePnj';
+import { entreeDuSignalement } from './signalement';
 import {
   baseDeCreation, bloc, choix, choixDuDieu, COCHE, entreesDuStatbloc, fautesDeSaisie, identiteDeCreation,
   optionsDeLaFiche, profilDeCreation, variation, type BaseDuPersonnage, type ListeDAtelier,
@@ -217,7 +218,7 @@ export function vueDAtelier({ personnages, rencontres }: DonneesDAtelier, lieu: 
       { id: 'personnages', nom: 'Personnages', compte: personnages, ouvert: lieu === 'personnages' },
       { id: 'rencontres', nom: 'Rencontres', compte: rencontres, ouvert: lieu === 'rencontres' },
     ],
-    fichiers: { nom: 'Fichiers et thème', reglage: theme, gestes: [
+    fichiers: { nom: 'Fichiers et thème', reglage: theme, aide: entreeDuSignalement(), gestes: [
       { a: 'importerFichier', libelle: 'Importer un fichier', titre: 'Ajoute les personnages et les rencontres d’un export de l’atelier' },
       { a: 'exporterTout', libelle: 'Exporter tout', fermee: !personnages && !rencontres, titre: 'Tout est gardé dans ce navigateur seulement : un export le retrouve ailleurs' },
       { a: 'convertirFichier', libelle: 'Convertir un export v1', titre: 'Un fichier de l’ancien atelier' },

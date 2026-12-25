@@ -85,3 +85,7 @@ export const decorsEnCaseEtage = (scene: Scene, x: number, y: number, z: number,
  *  sans empreinte authorée (PNJ, conteneur, déclencheur) n'en a pas d'autre. */
 export const entitesEnCaseEtage = (scene: Scene, x: number, y: number, z: number, cat: Catalogue = catalogueDuProcessus()): readonly SceneEntity[] =>
   indexDe(scene, cat).ancrees.get(`${x},${y},${z}`) ?? AUCUNE;
+
+/** Les cases de l'empreinte du décor `e` (`propFootTiles`), en clés `x,y`. */
+export const casesDuDecor = (scene: Scene, e: SceneEntity, cat: Catalogue = catalogueDuProcessus()): ReadonlySet<string> =>
+  new Set(propFootTiles(e.decor?.id, e.pos, e, sceneMetresPerTile(scene), cat).map((t) => `${t.x},${t.y}`));

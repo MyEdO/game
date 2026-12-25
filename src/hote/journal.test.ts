@@ -832,6 +832,12 @@ describe('les faits du tour au journal (MyEdO/game#5585)', () => {
     expect(redigerLEntree(tour(ordre))).toBe('Tour 2 : Couronne rouge de Grünburg marche sur Walfen.');
   });
 
+  it('la rumeur d’une compagnie se rédige sous son nom, et nomme qui la lui a dite (MyEdO/game#7128)', () => {
+    const fait = { numero: 3, genre: 'rumeur', compagnie: camp, sujet: { site: { id: 'r', nom: 'Ruines' } } } as const;
+    expect(redigerLEntree(tour(fait))).toBe('Couronne rouge de Grünburg entend dire : des ruines que nul n’aurait encore vidées : Ruines.');
+    expect(redigerLEntree(tour({ ...fait, de: { id: 'd', nom: 'Défricheurs' } }))).toBe('Couronne rouge de Grünburg apprend de Défricheurs : des ruines que nul n’aurait encore vidées : Ruines.');
+  });
+
   it('la mort d’un membre nomme le mort et sa compagnie (MyEdO/game#5959)', () => {
     expect(redigerLEntree(tour({ numero: 3, genre: 'mort', compagnie: camp, heros: { id: 'h', nom: 'Hanna Vogt' } }))).toBe('Hanna Vogt, de Couronne rouge de Grünburg, meurt.');
   });
@@ -967,6 +973,7 @@ describe('le journal rédige une progression acquise, chose par chose, et la dé
     ['la main secondaire', acquis({ quoi: 'main' }), 'Cobaye entraîne sa main secondaire et réduit son malus de mêlée de 1 DR.'],
     ['la maîtrise d’une arme', acquis({ quoi: 'maitrise', objet: { id: 'arme-du-banc', nom: fixtureText('Arme du banc') } }), 'Cobaye a maîtrisé Arme du banc.'],
     ['la carrière', acquis({ quoi: 'carriere', carriere: { id: 'carriere-du-banc', nom: 'Carrière du banc' }, niveau: 2 }), 'Cobaye : carrière → Carrière du banc (niv. 2).'],
+    ['le passage reconnu', acquis({ quoi: 'passage', carriere: { id: 'carriere-du-banc', nom: 'Carrière du banc' }, niveau: 2 }), 'On reconnaît ce que Cobaye a fait : Carrière du banc (niv. 2), à prendre sur sa fiche.'],
     ['le palier de prothèse', acquis({ quoi: 'palier', objet: { id: 'prothese-du-banc', nom: fixtureText('Crochet du banc') }, palier: fixtureText('Palier du banc') }),
       "Cobaye s'entraîne à Crochet du banc — Palier du banc."],
     ['les PX dépensés', { genre: 'px', ...sur, valeur: -100 }, 'Cobaye perd 100 PX (Source du banc).'],
@@ -1256,6 +1263,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
       [{ op: 'equipage' }, 'Cobaye : plus aucune place à bord, ni dans la cale avant son plafond de surcharge.'],
     ],
     entrerEnCarriere: [[{ op: 'entrerEnCarriere' }, t('op.carriereDejaSuivie', { name: 'Cobaye' })]],
+    ouvrirLePassage: [[{ op: 'ouvrirLePassage' }, 'Cobaye n’a pas de Niveau de plus à se voir reconnaître ici.']],
     jauge: [
       [{ op: 'jauge', jauge: 'jauge-du-banc', facteur: 'facteur-du-banc', cause: 'dejaCompte' }, `Cobaye, ${refLabel('jauges', { id: 'jauge-du-banc' })} : « facteur-du-banc » ne joue qu’une fois, sans effet.`],
       [{ op: 'jauge', jauge: 'jauge-du-banc', facteur: 'facteur-du-banc', cause: 'depasse' }, `Cobaye, ${refLabel('jauges', { id: 'jauge-du-banc' })} : « facteur-du-banc » n’ajoute rien, un effet au moins aussi fort compte déjà.`],
@@ -1532,7 +1540,7 @@ describe('C18 — l’hôte rédige chaque compte de flux (#7064)', () => {
     ['touche de deux points', { flux: 'jeuDeTaverne', quoi: 'touche', lanceur: nom('Anna'), rangee: fixtureText('au corps'), points: 2, dr: 3 }, 'Anna touche au corps : 2 points (3 DR).'],
     ['tour sans but', tour, 'Équipe de fixture — tour 1 : 1 DR contre 4'],
     ['but du groupe', { ...tour, but: 'joueur' }, 'Équipe de fixture — tour 1 : 1 DR contre 4 — BUT pour votre équipe !'],
-    ['but adverse', { ...tour, but: 'adversaire', adversaire: nom('Les Rouges') }, 'Équipe de fixture — tour 1 : 1 DR contre 4 — BUT pour Les Rouges !'],
+    ['but adverse', { ...tour, but: 'adversaire', adversaire: nom('Les Rouges') }, 'Équipe de fixture — tour 1 : 1 DR contre 4 — BUT pour les Rouges !'],
     ['lancer qui marque', { flux: 'jeuDeTaverne', quoi: 'lancer', lanceur: nom('Anna'), gain: 2 }, 'Anna marque 2.'],
     ['lancer qui dépasse', { flux: 'jeuDeTaverne', quoi: 'lancer', lanceur: nom('Anna'), depasse: 501 }, 'Anna dépasse 501 : son tour est terminé, ce dernier lancer ne compte pas.'],
     ['prises, l’unité du jeu au pluriel', prises('cotes-de-fixture', 3), 'Défenseurs : 3 pièces prises — Assaillants : 1.'],
@@ -1592,6 +1600,7 @@ describe('C18 — l’hôte rédige chaque compte de flux (#7064)', () => {
 });
 
 describe('le journal rédige une piste (#7082)', () => {
+  const designe = (id: string, nom: string) => ({ id, nom: fixtureText(nom) });
   const indice = (issue: 'revele' | 'precise' | 'reactive' | 'ecarte'): Piste => ({ genre: 'indice', issue, indice: { id: 'indice-de-fixture', nom: fixtureText('Le sceau brisé') } });
   const objectif = (issue: 'pose' | 'accompli' | 'echoue'): Extract<Piste, { genre: 'objectif' }> => ({ genre: 'objectif', issue, objectif: { id: 'gue-fixture', nom: fixtureText('Tenir le gué.') } });
   it.each<[string, Piste, string]>([
@@ -1605,6 +1614,11 @@ describe('le journal rédige une piste (#7082)', () => {
     ['objectif manqué', objectif('echoue'), 'Objectif manqué : Tenir le gué.'],
     ['rumeur à deux biens', { genre: 'rumeur', biens: [{ category: 'cargoes', id: 'vin-fixture' }, { category: 'cargoes', id: 'laine-fixture' }], lieu: { id: 'bourg-fixture', nom: fixtureText('Bourg (fixture)') } },
       'Rumeur au marché : Vin (fixture), Laine (fixture) se vendraient le double à Bourg (fixture).'],
+    ['rumeur d’un site, entendue à un lieu', { genre: 'oui-dire', sujet: { site: designe('ruines-fixture', 'Ruines (fixture)') }, neeA: designe('bourg-fixture', 'Bourg (fixture)') },
+      'On raconte à Bourg (fixture) : des ruines que nul n’aurait encore vidées : Ruines (fixture).'],
+    ['rumeur d’un détenteur, entendue en chemin', { genre: 'oui-dire', sujet: { objet: designe('or-fixture', 'Idole (fixture)'), detenteur: designe('bande-fixture', 'Bande'), lieu: designe('bourg-fixture', 'Bourg (fixture)') } },
+      'On raconte en chemin : Bande détiendrait Idole (fixture), à Bourg (fixture).'],
+    ['rumeur démentie', { genre: 'rumeur-dementie', site: designe('ruines-fixture', 'Ruines (fixture)') }, 'Ruines (fixture) : la rumeur mentait, il ne reste rien à y trouver.'],
   ])('%s', (_cas, piste, texte) => {
     const source = { book: 'livre-de-base', page: 1 };
     const bien = (id: string, label: string) => ({ id, type: 'cargoes' as const, label, voie: 'terre' as const, price: { printemps: 1, ete: 1, automne: 1, hiver: 1 }, source });

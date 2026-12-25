@@ -17,19 +17,21 @@ export interface AccordConclu {
   /** Celle qui doit, quand l'accord porte un dû, puis l'autre. */
   readonly entre: readonly [PartieDAccord, PartieDAccord];
   readonly depuis: number;
-  /** Ce que doit la première : la minute de l'échéance, `regle` une fois versé pour elle, les versements faits et ceux qui ont manqué de suite. */
-  readonly du?: { readonly echeance: number; readonly regle?: true; readonly versements: number; readonly manques: number };
+  /** Ce que doit la première : la minute de l'échéance, `regle` une fois versé pour elle, `servi` si la seconde, qu'elle loue, l'a gagné depuis la dernière, et les versements qui ont manqué de suite. */
+  readonly du?: { readonly echeance: number; readonly regle?: true; readonly servi?: true; readonly manques: number };
   /** Le héros marié. */
   readonly epoux?: string;
-  /** Le lieu remis au vassal. */
+  /** La Faveur promise qui l'a emporté. LDB 23 l.139-151 */
+  readonly faveur?: string;
+  /** Le lieu remis à la première. */
   readonly fief?: { readonly id: IdDeLieu };
 }
 
-/** Une proposition d'accord faite il y a peu : ses parties dans l'ordre de `AccordConclu.entre`, le rang de celle qui propose, la minute, et si on l'a refusée, ou trahi l'accord. */
+/** Une proposition d'accord faite il y a peu : ses parties dans l'ordre de `AccordConclu.entre`, le rang de celle qui propose, la minute, et si on l'a refusée, ou si l'accord a été trahi. */
 export interface Pourparler extends Pick<AccordConclu, 'nature' | 'entre'> {
   readonly de: 0 | 1;
   readonly le: number;
-  readonly refuse?: true;
+  readonly refuse?: 'refuse' | 'trahi';
 }
 
 /** Les semaines d'une échéance à l'autre. Valeur maison. EDOC 05 l.240 */

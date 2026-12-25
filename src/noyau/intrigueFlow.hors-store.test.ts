@@ -19,6 +19,7 @@ import { draineEtapes, parLaVoie } from './cascade.testkit';
 import { carnetEnVue } from './campagne';
 import { refusDuChoix } from './choixDeFenetre';
 import { applyEffects, relireLesConditionsDEtat } from './combatEffects';
+import { reponsesDuNoeud } from './dialogue';
 import { clore, confirmerLeTestDuFlow, pratiquer, tirerSansEffet } from './interlude.testkit';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { flowFromEffects } from './monde/flow';
@@ -95,7 +96,8 @@ const objectif = (id = 'pacte') => [...s().objectives, ...s().objectifsSoldes].f
 const etatDe = (id = 'pacte') => carnetEnVue(s()).objectifs.flatMap((o) => (o.nature === 'objectif' && o.objectif.id === id ? [o.etat] : []))[0];
 const intrigue = (id = 'pacte') => objectif(id)?.intrigue;
 const narrations = (): string[] => s().journal.flatMap((e) => (e.sorte === 'narration' ? [String(e.texte)] : []));
-const refus = () => s().journal.flatMap((e) => (e.sorte === 'refus' ? [e.raison] : [])).slice(-1)[0];
+/** Le refus que le dialogue ouvert dit de l'acte. */
+const refus = (acte: string) => reponsesDuNoeud(s()).find((r) => r.id === acte)?.refus;
 const entache = (id: string) => garanti(s().party.find((h) => h.id === id), id, 'héros du banc').activeEffects?.filter((e) => e.effectId === 'reputation-entachee').length ?? 0;
 const enVue = (id = 'pacte') => carnetEnVue(s()).objectifs.flatMap((o) => (o.nature === 'objectif' && o.objectif.id === id ? [o.intrigue] : []))[0];
 
@@ -144,7 +146,7 @@ describe('en cours de jeu', () => {
     expect([intrigue()?.reponse?.devinee, intrigue()?.adhesion]).toEqual(['tout', undefined]);
     expect(narrations().slice(-1)[0]).toContain('La cible adopte l’idée, par intérêt passager.');
     jouer('sonder');
-    expect(refus()).toEqual({ motif: 'intrigueRienASonder' });
+    expect(refus('sonder')).toEqual({ motif: 'intrigueRienASonder' });
   });
 
   it('chargée avec une réponse en attente, l’intrigue se dénoue à la même minute', () => {
@@ -396,7 +398,7 @@ describe('les refus dits et le carnet', () => {
     preparer();
     const { fait, ...motif } = { fait: undefined, ...attendu };
     jouer(acte);
-    expect(refus()).toEqual(fait ? { ...motif, a: intrigue()!.faits[fait] + 24 * HEURE } : motif);
+    expect(refus(acte)).toEqual(fait ? { ...motif, a: intrigue()!.faits[fait] + 24 * HEURE } : motif);
   });
 
   it('le carnet ne dit d’un levier que ce que sa précision laisse voir', () => {

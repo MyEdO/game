@@ -23,7 +23,7 @@ function auComptoir(heros: readonly string[], jeu = jeuAccompagne()): { o: Parti
   o.partie.etat().ouvrirLeLieu();
   return { o, c };
 }
-const auLieu = (o: PartieAuGroupe) => lieuEnVue(o.partie.etat())!.compagnies.map((x) => [x.id, x.geste.id, x.geste.refus]);
+const auLieu = (o: PartieAuGroupe) => lieuEnVue(o.partie.etat())!.compagnies.flatMap((x) => x.gestes.map((g) => [x.id, g.id, g.refus]));
 const surLaCarte = (o: PartieAuGroupe) => mondeEnVue(o.partie.etat())!.compagnies.map((x) => x.id);
 const choisir = (o: PartieAuGroupe, axe: 'rejoindre' | 'quitter', c: string) => auSiege(o, 'fenetreChoisir', ['ecranDuLieu', axe, c]);
 
@@ -66,6 +66,21 @@ describe('la compagnie rejointe à l’écran du lieu', () => {
       expect({ groupe: o.partie.etat().party.map((h) => h.id), lieu: lieuDe(o.partie.etat().compagnieDuGroupe) }).toEqual({ groupe: ['r1'], lieu: arret });
     } finally {
       o.partie.fermer();
+    }
+  });
+
+  it('une compagnie qui n’a d’autre but que de défendre son lieu n’offre pas de la rejoindre ; elle garde sa place dès qu’un autre but l’emmène (MyEdO/game#7827)', () => {
+    const jeu = (buts: object) => {
+      const base = jeuAccompagne();
+      return { ...base, profilsDeCompagnie: { explorateurs: { ...base.profilsDeCompagnie.explorateurs, ordres: { buts, portee: 10 } } } } as typeof base;
+    };
+    for (const [buts, offre] of [[{ defendre: 1 }, false], [{ defendre: 1, explorer: 1 }, true]] as const) {
+      const { o, c } = auComptoir(['r1'], jeu(buts));
+      try {
+        expect(auLieu(o)).toEqual(offre ? [[c, 'rejoindre', null]] : []);
+      } finally {
+        o.partie.fermer();
+      }
     }
   });
 

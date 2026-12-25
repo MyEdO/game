@@ -1333,6 +1333,9 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'rembourser': return o.montant === undefined ? t('codex.op.rembourser.bornes') : t('codex.op.rembourser', { montant: formatMoney(fromBrass(o.montant)) });
     case 'entrerEnCarriere': return t('codex.op.entrerEnCarriere', { carriere: refLabel('careers', { id: o.carrieres[0] }, undefined, cat) })
       + (o.plusHaut ? t('codex.op.entrerEnCarriere.plusHaut', { niveau: humanizeFormula(o.plusHaut.niveau, cat), px: o.plusHaut.px }) : '');
+    case 'ouvrirLePassage': return o.carrieres ? t('codex.op.ouvrirLePassage.carriere', { carriere: refLabel('careers', { id: o.carrieres[0] }, undefined, cat) })
+      : o.classes ? t('codex.op.ouvrirLePassage.classes', { classes: o.classes.map((id) => refLabel('classes', { id }, undefined, cat)).join(t('codex.ou')) })
+        : t('codex.op.ouvrirLePassage');
     case 'vivresAssures': return t(o.eauSeule ? 'codex.op.eauAssuree' : 'codex.op.vivresAssures')
       + (o.durationDays === undefined ? '' : pendant(o, cat))
       + (o.etapes ? t('codex.op.vivresAssures.etapes', { n: o.etapes }) : '') + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : '');
@@ -1931,6 +1934,7 @@ function sansObjetDeLOp(r: Extract<RaisonSansObjet, { op: string }>, name: Playe
     case 'augmentWeapon': return t('op.sansArmeAEnchanter', { name });
     case 'grantTalent': return t('op.talentAccorde.maximum', { name, talent: refLabel('talents', r.talent, undefined, cat) });
     case 'entrerEnCarriere': return t('op.carriereDejaSuivie', { name });
+    case 'ouvrirLePassage': return t('op.sansPassageAOuvrir', { name });
     case 'effetDurable': return t('op.sansObjetAEnduire', { name, objet: refLabel('trappings', { id: r.objet }, undefined, cat) });
     case 'echecDExposition': return t('op.sansEchecDExposition', { name, volet: t(`step.${r.volet}`) });
     case 'damageArmour': return r.loc ? t('op.sansArmureAUser.localisation', { name, loc: HIT_LOCATION_LABELS[r.loc] }) : t(r.loc === null ? 'op.paSansLocalisation' : 'op.sansArmureAUser', { name });

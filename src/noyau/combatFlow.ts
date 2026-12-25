@@ -729,6 +729,7 @@ import { itemCapability } from '../engine/capabilities';
 import { mouvementDeVol } from '../engine/encumbrance';
 import { lignesDeLaVisee } from './combat/tirIndirect';
 import {
+  estTerrasse,
   isOutOfAction,
   appliquerMortSubite,
   retirerLEtat,
@@ -12773,12 +12774,14 @@ export function finalizeBattle(get: Get, set: SetFn): void {
     const c = inBattleId(battle, h.id);
     return c ? sortieDeRencontre(h, c, sortieDuReport, cat) : h;
   };
+  /** Le vaincu d'un duel au premier sang, vivant, garde sa place dans la scène. NADJ 06 l.175-177 */
+  const vaincuEnVie = (c: Combatant): boolean => battle.victoryCondition?.type === 'firstBlood' && !c.dead && !c.mortEnSuspens;
   // Les PNJ de la scène qui tiennent encore sortent de même, sur leur fiche d'avant (`ficheDuPnjDeScene`) dont ils
   // gardent le camp et la monture, que la déclaration du membre posait pour cette rencontre. #2333
   const scene = get().scene;
   const entIds = new Set(scene?.entities.map((e) => e.id));
   const fichesDesPnj = battle.combatants.flatMap((c) => {
-    const avant = entIds.has(c.id) && !isOutOfAction(c, cat) && !party.some((h) => h.id === c.id) ? ficheDuPnjDeScene(get(), c.id, null) : undefined;
+    const avant = entIds.has(c.id) && (vaincuEnVie(c) ? !estTerrasse(c, cat) : !isOutOfAction(c, cat)) && !party.some((h) => h.id === c.id) ? ficheDuPnjDeScene(get(), c.id, null) : undefined;
     return avant ? [{ ...sortieDeRencontre(avant, c, sortieDuReport, cat), kind: avant.kind, mountable: avant.mountable }] : [];
   });
   set({ party: party.map(reporte), compagnies: compagnies.map((c) => ({ ...c, reserve: c.reserve.map((m) => ({ ...m, heros: reporte(m.heros) })) })) });
@@ -12843,7 +12846,7 @@ export function finalizeBattle(get: Get, set: SetFn): void {
   // rendu, il reste à flot avec ses ponts (MDG 13 l.674 ; #6523). Les héros du groupe ne sont jamais des entités de
   // scène (jamais touchés).
   const quitteLaScene = (c: Combatant) =>
-    estNavire(c, cat) ? c.dead === true || hasCondition(c, ETATS_HORS_DE_COMBAT.vehicule, cat) : isOutOfAction(c, cat) || !!enFuite(c);
+    estNavire(c, cat) ? c.dead === true || hasCondition(c, ETATS_HORS_DE_COMBAT.vehicule, cat) : (isOutOfAction(c, cat) && !vaincuEnVie(c)) || !!enFuite(c);
   const fallen = battle.combatants.filter((c) => entIds.has(c.id) && quitteLaScene(c)).map((c) => c.id);
   if (fallen.length) removeEntities(get, set, fallen);
 }
@@ -12854,6 +12857,14 @@ export function finalizeBattle(get: Get, set: SetFn): void {
 export function tientSonCamp(s: Pick<Jeu, 'possessions'>, c: Combatant, camp: Camp, cat: Catalogue): boolean {
   return campOf(c) === camp && !isInanimate(c) && !possessionEnJeu(s, c.id) && !isOutOfAction(c, cat);
 }
+
+/** Le camp `camp` a-t-il perdu un duel au premier sang ? NADJ 06 l.175-177 */
+const premierSangDe = (battle: BattleState, camp: ReturnType<typeof campOf>): boolean =>
+  battle.victoryCondition?.type === 'firstBlood' && battle.combatants.some((c) => campOf(c) === camp && c.exitReason === 'firstBlood');
+
+/** Le groupe tient-il encore le combat : ni en fuite (`campEnFuite`), ni vaincu au premier sang, un des siens debout ? */
+const groupeTient = (s: Jeu, battle: BattleState, cat: Catalogue): boolean =>
+  !campEnFuite(s, battle, cat) && !premierSangDe(battle, 'groupe') && battle.combatants.some((c) => tientSonCamp(s, c, 'groupe', cat));
 
 /** L'OBJECTIF de victoire de la rencontre en cours est-il rempli ? (#197) Absent = `allEnemiesDead`
  *  (équivalent à `!enemiesAlive`). `enemiesAlive` est passé par l'appelant (déjà calculé par `checkBattleOver`,
@@ -12882,7 +12893,7 @@ function victoryConditionMet(s: Pick<Jeu, 'possessions'>, vc: VictoryCondition |
       // PAR-COUP par `resolveFirstBlood` (applyAttackResult, au moment où les Blessures d'UN coup sont
       // connues), sweep déclaratif ici — OU incapacité standard à 0 Blessure (`!enemiesAlive`, MÊME
       // prédicat que `allEnemiesDead`, déjà porté par `isOutOfAction`).
-      return !enemiesAlive || battle.combatants.some((c) => c.exitReason === 'firstBlood');
+      return !enemiesAlive || premierSangDe(battle, 'hostile');
   }
 }
 
@@ -13014,7 +13025,7 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
   }
   // LDB 13 l.19 ; CRB 033 l.19 ; MDG 13 l.119 ; MDG 14 l.128
   const rompu = campEnFuite(get(), battle, get().catalogue);
-  const heroesAlive = !rompu && battle.combatants.some((c) => tientSonCamp(get(), c, 'groupe', get().catalogue));
+  const heroesAlive = groupeTient(get(), battle, get().catalogue);
   // SWC 06 l.85
   const enemiesAlive = battle.combatants.some((c) => tientSonCamp(get(), c, 'hostile', get().catalogue))
     || !!battle.reconstitutions?.some(({ respawn, cancelFlag }) => respawn && campOf({ kind: kindDeLInvoque(respawn.caster, respawn.summon.camp) }) === 'hostile' && !(cancelFlag && get().flags[cancelFlag]));
@@ -13170,8 +13181,7 @@ export function finishVictory(get: Get, set: SetFn): void {
 export function finishCombatEnd(get: Get, set: SetFn): void {
   const battle = get().battle;
   if (!battle || battle.over) return;
-  const heroesAlive = !campEnFuite(get(), battle, get().catalogue) && battle.combatants.some((c) => tientSonCamp(get(), c, 'groupe', get().catalogue));
-  if (heroesAlive) { finishVictory(get, set); return; }
+  if (groupeTient(get(), battle, get().catalogue)) { finishVictory(get, set); return; }
   cloreSansHeros(get, set);
 }
 

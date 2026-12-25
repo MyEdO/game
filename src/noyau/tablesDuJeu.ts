@@ -66,6 +66,7 @@ import { TABLES as paieDesAmbitions } from './paieDesAmbitions';
 import { TABLES as portFlow } from './portFlow';
 import { TABLES as landMarketFlow } from './landMarketFlow';
 import { TABLES as innFlow } from './innFlow';
+import { TABLES as rumeursFlow } from './rumeursFlow';
 import { TABLES as trainDeVie } from './trainDeVie';
 import { TABLES as conscience } from './conscience';
 import { TABLES as defautsDeRune } from './defautsDeRune';
@@ -165,6 +166,7 @@ function assembler() {
     infraction.appliers,
     initiativeDeCombat.appliers,
     innFlow.appliers,
+    rumeursFlow.appliers,
     instructionDeDestinee.appliers,
     integrite.appliers,
     interludeFlow.appliers,

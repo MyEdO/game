@@ -16,6 +16,7 @@ import { coqueDesPonts } from '../data/schemas/grammaire/carte-ascii';
 import { depuisBase64 } from '../lib/base64';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
+import type { PlayerText } from '../i18n/playerText';
 import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import {
   activeCombatant,
@@ -29,6 +30,7 @@ import {
   CLIC_DU_CHAMP,
   coupe,
   enTeteDuPorteur,
+  interlocuteursEnScene,
   isEngagedWith,
   offreArmee,
   mouvementDuTour,
@@ -58,6 +60,7 @@ import {
   jetsEnVue,
   consequencesDeLEtape,
   capDuGroupe,
+  tientDebout,
   meneurDuMonde,
   stepInteraction,
   casesDeLaPose,
@@ -70,6 +73,7 @@ import {
   nomEnVue,
   porteurEnVue,
   pnjDeSceneEnVue,
+  porteParoleAuLieu,
   porteurParId,
   voyageEnVue,
   carteEnVue,
@@ -82,6 +86,10 @@ import {
   marcheEnVue,
   siteEnVue,
   catalogueDu,
+  libreAuTerme,
+  fromBrass,
+  formatMoney,
+  formatJourImperial,
   conversationEnVue,
   toDate,
   formatImperial,
@@ -709,12 +717,12 @@ const pretireDuCatalogue = (cat: Catalogue, id: string): Combatant | undefined =
 };
 
 /** Le combattant `id` qu'une zone de l'écran peut montrer : un porteur de la partie (`porteurParId`), un candidat
- *  (`candidatsOfferts`) compris, sinon un PNJ de la scène en vue (`pnjDeSceneEnVue`), sinon, à l'id de son aperçu
+ *  (`candidatsOfferts`) compris, sinon un PNJ de la scène en vue (`pnjDeSceneEnVue`) ou un porte-parole du lieu (`porteParoleAuLieu`), sinon, à l'id de son aperçu
  *  (`ID_D_APERCU`), le héros que crée le siège, sa carrière choisie (`apercuDuHeros`), sinon un pré-tiré du catalogue
  *  de la partie (`pretireDuCatalogue`). MyEdO/game#5236, MyEdO/game#6916, MyEdO/game#7160 */
 export const combattantDeLEcran = (etat: EtatPourLaProjection, id: string): Combatant | undefined => {
   const brouillon = id === ID_D_APERCU ? creationDuSiege(etat)?.brouillon : undefined;
-  return porteurParId(etat, id) ?? pnjDeSceneEnVue(etat, id) ?? (brouillon?.careerId ? apercuDuHeros(brouillon) : undefined)
+  return porteurParId(etat, id) ?? pnjDeSceneEnVue(etat, id) ?? porteParoleAuLieu({ ...etat, catalogue: catalogueDu(etat) }).find((p) => p.heros.id === id)?.heros ?? (brouillon?.careerId ? apercuDuHeros(brouillon) : undefined)
     ?? pretireDuCatalogue(catalogueDu(etat), id);
 };
 
@@ -755,21 +763,21 @@ export function piecesDessineesPortees(portee: PorteeDeComposition | null | unde
   return [...pieces, ...deRace].map(({ cle }) => dessinDeLaPiece(cle));
 }
 
-/** Les données d’apparence d’un combattant pour les hôtes, sous le catalogue `cat`. */
-export function apparenceDuCombattant(c: Combatant, cat: Catalogue = catalogueDuProcessus()): Pick<CombattantProjete, 'portee' | 'forme'> {
-  return { portee: porteeDuCombattant(c, cat), forme: formeDuCombattant(c, cat) };
+/** Les données d’apparence d’un combattant pour les hôtes, sous le catalogue `cat`, ses armes au poing (`auPoing`) ou rangées. */
+export function apparenceDuCombattant(c: Combatant, cat: Catalogue = catalogueDuProcessus(), auPoing = true): Pick<CombattantProjete, 'portee' | 'forme'> {
+  return { portee: porteeDuCombattant(c, cat, auPoing), forme: formeDuCombattant(c, cat) };
 }
 
 /** Le combattant `c` de la file, projeté : sa place et ses engagements y sont lus, son corps (Blessures, États, apparence) sur
- *  l'acteur que rend l'état (`actorIn`), qui n'est plus sa copie après le report de fin de rencontre. #4860 ; #7465 */
-function combattant(etat: EtatPourLaProjection, c: Combatant, actif: Combatant | undefined): CombattantProjete {
+ *  l'acteur que rend l'état (`actorIn`), qui n'est plus sa copie après le report de fin de rencontre ; `nom` : celui que le groupe lui connaît. #4860 ; #7465 */
+function combattant(etat: EtatPourLaProjection, c: Combatant, actif: Combatant | undefined, nom: string = garanti(nomEnVue(etat, c.id), c.id, 'nom du combattant projeté')): CombattantProjete {
   const cat = catalogueDu(etat);
   const d = actif ? distanceDeCombat(etat.scene, actif, c, cat) : Infinity;
-  const corps = garanti(actorIn(etat, c.id), c.id, 'corps du combattant projeté');
+  const corps = etat.battle ? garanti(actorIn(etat, c.id), c.id, 'corps du combattant projeté') : c;
   const vehicule = vehiculeDuCombattant(c, capEnCombat(etat, c.id), cat);
   return {
     id: c.id,
-    nom: garanti(nomEnVue(etat, c.id), c.id, 'nom du combattant projeté'),
+    nom,
     camp: c.kind,
     pb: [corps.wounds.current, corps.wounds.max],
     avantage: elanDe(c),
@@ -781,7 +789,7 @@ function combattant(etat: EtatPourLaProjection, c: Combatant, actif: Combatant |
     horsCombat: horsCombat(c) || horsCombat(corps),
     horsDAction: isOutOfAction(c, cat) || isOutOfAction(corps, cat),
     sorti: !!c.outOfRencontre && !corps.dead,
-    ...apparenceDuCombattant(corps, cat),
+    ...apparenceDuCombattant(corps, cat, !!etat.battle),
     vehicule,
     vue: vehicule && vueDuVehicule(vehicule, cat),
     empreinte: footprintN(c, cat),
@@ -808,10 +816,36 @@ export function combattantsTries(etat: EtatPourLaProjection): CombattantProjete[
   return b.combatants.filter((c) => combattantEnVue(etat, c)).map((c) => combattant(etat, c, actif)).sort((x, y) => rangDe(x) - rangDe(y));
 }
 
-/** Le plateau du combat : les combattants en vue (`combattantEnVue`) dans l'ordre de la bataille, projetés sans actif
- *  (ni distance ni engagement). */
+/** Le plateau, projeté sans actif (ni distance ni engagement) : en combat, les combattants en vue (`combattantEnVue`) dans
+ *  l'ordre de la bataille ; en exploration, le meneur (`meneurDuMonde`) à la case du groupe, puis chaque personnage connu
+ *  de la scène (`entitesConnues`) à la sienne, ceux à qui il y parle (`interlocuteursEnScene`), puis le reste du groupe
+ *  autour de lui (`compagnonsEnVue`). MyEdO/game#7827 */
 export function plateauEnVue(etat: EtatPourLaProjection): CombattantProjete[] {
-  return (etat.battle?.combatants ?? []).filter((c) => combattantEnVue(etat, c)).map((c) => combattant(etat, c, undefined));
+  if (etat.battle) return etat.battle.combatants.filter((c) => combattantEnVue(etat, c)).map((c) => combattant(etat, c, undefined));
+  const meneur = etat.scene && meneurDuMonde(etat);
+  const gens = entitesConnues(etat).flatMap(({ genre, id, pos }) => {
+    const c = genre === 'personnage' ? pnjDeSceneEnVue(etat, id) : undefined;
+    return c ? [{ ...combattant(etat, c, undefined), pos }] : [];
+  });
+  const { x, y, z = 0 } = etat.partyPos;
+  const passants = interlocuteursEnScene(etat).map(({ heros: chef, nom, pos }): CombattantProjete => ({ ...combattant(etat, chef, undefined, nomEnVue(etat, chef.id) ?? nom), pos: [pos.x, pos.y, pos.z ?? 0] }));
+  return [...(meneur ? [{ ...combattant(etat, meneur, undefined), pos: [x, y, z] as [number, number, number] }] : []), ...gens, ...passants, ...(meneur ? compagnonsEnVue(etat, meneur) : [])];
+}
+
+/** Où se tient chaque compagnon autour du meneur, du premier choix au dernier : de part et d'autre, derrière lui à la vue. */
+const PLACES_DES_COMPAGNONS = [[-1, 0], [0, -1], [-1, 1], [1, -1], [-2, 0], [0, -2]] as const;
+
+/** Les héros vivants qui suivent `meneur`, projetés aux premières places libres (`PLACES_DES_COMPAGNONS`, `tientDebout`) à
+ *  l'écart des personnages de la scène, aucun sans place : à l'écran seul, le groupe tenant une case (`partyPos`).
+ *  MyEdO/game#7827 */
+function compagnonsEnVue(etat: EtatPourLaProjection, meneur: Combatant): CombattantProjete[] {
+  const { scene, partyPos: { x, y, z = 0 } } = etat;
+  const autres = etat.party.filter((h) => h.id !== meneur.id && !h.dead);
+  if (!scene || !autres.length) return [];
+  const tenues = new Set(scene.entities.flatMap((e) => (e.kind === 'personnage' ? [tileKey(e.pos.x, e.pos.y, e.z ?? 0)] : [])));
+  const tient = tientDebout(scene, { x, y, z }, tenues, catalogueDu(etat));
+  const places = PLACES_DES_COMPAGNONS.map(([dx, dy]) => [x + dx, y + dy] as const).filter(([a, b]) => tient(a, b, z));
+  return autres.slice(0, places.length).map((h, i) => ({ ...combattant(etat, h, undefined), pos: [places[i][0], places[i][1], z] }));
 }
 
 /** Les entités de la scène que le groupe connaît (`entiteConnue`), chacune à sa case, hors des corps que le plateau
@@ -1358,4 +1392,14 @@ export function projeter(etat: EtatPourLaProjection, pas: number, journal: numbe
 /** Le décor de la scène, dans l’ordre des plans sélectionnés par le voyage ou la halte. */
 export function dessinDuPaysage(couches: readonly string[]): string {
   return couches.map((id) => COUCHES_DE_PAYSAGE[id]?.svg ?? '').join('');
+}
+
+/** Où le détenu `d` est gardé, et ce qui l'en sort : le montant à payer, la rançon d'un captif de guerre, ou son
+ *  terme au jour impérial, qui le libère (`libreAuTerme`) ou décide de son sort. MyEdO/game#7658 */
+export function texteDeLaGeole(etat: Jeu & { readonly catalogue?: Catalogue }, d: Jeu['detenus'][number]): PlayerText {
+  const { lieu, terme, amende, captif } = d;
+  const place = etat.worldMap?.places.find((p) => p.id === lieu.lieu);
+  const ou = [place?.services?.find((sv) => sv.id === lieu.etablissement)?.label, place?.label].filter(Boolean).join(', ');
+  return amende !== undefined ? t(captif ? 'ecran.geole.rancon' : 'ecran.geole.amende', { ou, montant: formatMoney(fromBrass(amende)) })
+    : terme !== undefined ? t(libreAuTerme(etat, d) ? 'ecran.geole.terme' : 'ecran.geole.sort', { ou, jour: formatJourImperial(terme, catalogueDu(etat)) }) : t(captif ? 'ecran.geole.guerre' : 'ecran.geole', { ou });
 }
