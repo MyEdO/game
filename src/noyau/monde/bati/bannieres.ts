@@ -3,7 +3,7 @@ import type { Emprise } from '../scene';
 import type { AtelierDeBati, PointDeBati, UvDeBati } from './atelier';
 import { couleur } from './lot';
 
-type Banniere = Extract<NonNullable<Emprise['ajouts']>[number], { type: 'banniereMurale' }>;
+type Banniere = Omit<Extract<NonNullable<Emprise['ajouts']>[number], { type: 'banniereMurale' }>, 'type' | 'cote'>;
 type Point = [number, number];
 
 const or = 0xe9bb59, ombre = 0x261e28;
@@ -105,7 +105,7 @@ export function poserBanniere(atelier: AtelierDeBati, b: Banniere) {
       continue;
     }
     bande('flat', or, zero, orle);
-    bande('flat', couleur(b.couleur), orle, fond);
+    bande('flat', couleur(m > 50 && b.parti || b.couleur), orle, fond);
     const section = ombres.map((o) => sectionDeLOmbre(o, m)).find((s) => s !== null);
     if (section) {
       const [o1, o2] = section;

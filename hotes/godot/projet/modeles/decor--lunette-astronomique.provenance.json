@@ -1,0 +1,13 @@
+{
+  "model": "decor--lunette-astronomique.glb",
+  "model_sha256": "6612d33811f1d5231b9dbde76c31ef523e0b1b219faa61cd460dce93c87a7a39",
+  "importe_le": "2026-12-25",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

@@ -18,7 +18,7 @@ import {
   type OpDAngle,
   type PlanDeCoupe,
 } from './angles';
-import type { AtelierDeBati, PieceDeBati, PointDeBati } from './atelier';
+import { parer, type AtelierDeBati, type PieceDeBati, type PointDeBati } from './atelier';
 import type { EscalierDeTour } from './escaliersDuBati';
 import { appareilDe, couleur, G, N, type Plan, W } from './lot';
 import type { Menuiserie } from './menuiserie';
@@ -370,7 +370,7 @@ export function poserLesTourelles(scene: Scene, pieces: PieceDeBati[], atelier: 
   const versants = versantsParEmprise(pieces);
   const coupes = new Map<string, Troncon[]>(), ajouts: PieceDeBati[] = [];
   const ajouter = (posees: readonly PieceDeBati[]) => { for (const p of posees) ajouts.push(p); };
-  const { base, face, rod, cyl } = atelier;
+  const { base, rod } = atelier;
   for (const e of maisons) {
     const b = e.batisseur;
     if (b?.type !== 'maisonMarchande' || !b.tourelles) continue;
@@ -379,6 +379,7 @@ export function poserLesTourelles(scene: Scene, pieces: PieceDeBati[], atelier: 
     const combles = massesDe({ ...contour, h: h - 0.01 }, versants.get(e.id) ?? []).slice(murs.length);
     const ops: Troncon[] = [];
     coupes.set(e.id, ops);
+    const { face, cyl } = parer(atelier, b.parement);
     const pierre = couleur(b.pierre), appareil = b.ossatureBois ? undefined : appareilDe(b.genre);
     const mur: MurDuFut = appareil ? { garni: appareil, teinte: pierre, taille: couleur(shade(b.pierre, 1.08)) } : { garni: 'mortar', teinte: couleur(b.enduit) };
     for (const [indice, tour] of b.tourelles.entries()) {
@@ -457,7 +458,7 @@ export function poserLesTourelles(scene: Scene, pieces: PieceDeBati[], atelier: 
       const retrait = Math.min(0.24, largeurPan * 0.34), ratio = 1 - retrait / (r * apotheme);
       const pans = axes.flatMap(([u, v], j) => {
         base(x + r * apotheme * u, z + r * apotheme * v, Math.atan2(-u, v));
-        return panDuFut(atelier, menuiserie, h, futM, largeurPan, mur, e.graine + j, combles, retrait, ratio, sol, b.sansFenetres);
+        return panDuFut(parer(atelier, b.parement), menuiserie, h, futM, largeurPan, mur, e.graine + j, combles, retrait, ratio, sol, b.sansFenetres);
       });
       const visibles = horsDuLogis(pans, passage).filter((p) => {
         if (p.forme === 'lame') return true;

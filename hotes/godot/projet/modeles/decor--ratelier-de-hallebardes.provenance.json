@@ -1,0 +1,13 @@
+{
+  "model": "decor--ratelier-de-hallebardes.glb",
+  "model_sha256": "aa0c2d80895918aa704108debb4e4291598e9e8caaf41aaaaf4da79671be0a51",
+  "importe_le": "2026-12-25",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}
