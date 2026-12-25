@@ -652,7 +652,8 @@ export type NouvelleLocalisation = HitLocation | 'aTirer';
 export interface DerivationDeTouche {
   fige?: NouvelleLocalisation;
   deFace?: boolean;
-  emplacement?: string;
+  /** Sa localisation, et la pièce que l'attaquant y a choisie (`ItemInstance.uid`). EW 19 l.126-131 */
+  emplacement?: { readonly id: string; readonly piece?: string };
   catalogue?: Catalogue;
 }
 
@@ -683,7 +684,7 @@ export interface AttackResult {
   netSL: number;
   location?: HitLocation;
   /** L'emplacement de coque visé et touché (`localisations-de-coque.json`), où porte le Critique. EDOC 07 l.334 */
-  emplacement?: string;
+  emplacement?: DerivationDeTouche['emplacement'];
   /** La nouvelle Localisation du coup, due dès sa naissance (`applyHit`, Projectile) : `aTirer`, choisie, ou tirée ; lue
    *  par `localisationRelanceeDe` et `localisationATirer` seuls ; absente = Localisation de touche.
    *  LDB 18 l.53, l.55 ; AA 07 l.25, l.32 ; LDB 17 l.68 ; #1595 c.6226467544. */
@@ -984,7 +985,7 @@ const SANS_ETAT_DE_PARTIE = (): boolean => false;
 
 /** Contexte d'une attaque pour `attackModifiers` : une distance mesurée (`distanceTiles`, en cases) voyage avec
  *  l'échelle de sa scène (`metresPerTile`, `sceneMetresPerTile`), LDB 15 l.12. */
-export type AttackModOpts = { kind: 'melee' | 'distance'; location?: HitLocation | null; emplacement?: string; env?: LigneDeModificateur[]; flankRear?: boolean;
+export type AttackModOpts = { kind: 'melee' | 'distance'; location?: HitLocation | null; emplacement?: DerivationDeTouche['emplacement']; env?: LigneDeModificateur[]; flankRear?: boolean;
   /** Le solde d'Avantage du jet, tombé ou attendu (`soldeDuTest`), que lit la Localisation visée ; absent avant lui. */
   solde?: number }
   & ({ distanceTiles?: undefined } | { distanceTiles: number; metresPerTile: number; resolveTrapping: TrappingResolver });
@@ -1082,7 +1083,7 @@ export function attackModifiers(
   if (weapon.crewedTohitPenalty) out.mods.push({ label: 'Sous-effectif (Défaut redoublé)', value: weapon.crewedTohitPenalty, famille: 'jet', ref: { category: 'qualities', id: 'arme-d-equipe' } });
   // Machine de guerre en Équipe incomplète (ADE II 8 l.233), baké par `warMachineFireWeapon`.
   if (weapon.crewTeamIncomplete) verser(out, ligneDeRegle('equipe-incomplete-machine-de-guerre', 'equipe-incomplete', undefined, cat));
-  const visee = opts.emplacement ?? localisationDuCoup(attacker, weapon, opts.location);
+  const visee = opts.emplacement?.id ?? localisationDuCoup(attacker, weapon, opts.location);
   // SWC 05 l.49-51 ; EDOC 07 l.314 ; AA 10 l.96
   if (visee || (opts.kind === 'melee' && target && seDeplace(target) && !defenseDuVehicule(target, cat))) verser(out, ligneDeLocalisationVisee(attacker, target, weapon, visee, opts.solde, cat));
   verser(out, ligneDArmeHorsDeSaTaille(attacker, weapon, cat));
@@ -1301,7 +1302,7 @@ export interface AttackOptions {
   /** Localisation visée (Difficile −20 au Test, LDB 14 l.73 ; sinon localisation = jet inversé). */
   location?: HitLocation;
   /** Emplacement de coque visé (`localisations-de-coque.json`), au même malus. EDOC 07 l.314 */
-  emplacement?: string;
+  emplacement?: DerivationDeTouche['emplacement'];
   /** Modificateurs dérivés de la scène (couvert/obscurité/météo/mouvement/tir-mêlée), injectés par combatFlow. */
   env?: LigneDeModificateur[];
   /** Lignes de contexte de la défense, par mode (`defenseEnv`), injectées par combatFlow. */
@@ -1361,7 +1362,7 @@ export function rollMeleeAttacker(
   env: LigneDeModificateur[] = [],
   flankRear: boolean | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
-  emplacement: string | undefined = undefined,
+  emplacement: DerivationDeTouche['emplacement'] = undefined,
 ): TestResult {
   const atkVal = combatValue(attacker, 'melee', weapon, cat);
   const m = attackModifiers(attacker, defender, weapon, { kind: 'melee', location, emplacement, env, flankRear }, cat);
@@ -1862,7 +1863,7 @@ export function resolveRanged(
   jetImpose: number | undefined, // LDB 10 l.773
   deFace: boolean, // ADE3 27 l.15
   cat: Catalogue = catalogueDuProcessus(),
-  emplacement: string | undefined = undefined, // EDOC 07 l.314
+  emplacement: DerivationDeTouche['emplacement'] = undefined, // EDOC 07 l.314
 ): AttackResult {
   weapon = appliquerAtoutOptionnel(weapon, undefined, cat);
   const atkVal = combatValue(attacker, 'distance', weapon, cat);

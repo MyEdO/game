@@ -18,14 +18,15 @@ export const voieDuVehiculeSchema = structureDuDomaine(nommerChamps(z.strictObje
 /** Les bords d'un véhicule, que ses stations nomment. */
 export const BORDS_DU_VEHICULE = { collection: 'bords', catalogue: 'bords du véhicule' } as const satisfies PorteeLocale;
 
-/** Un bord d'un véhicule : ses places, s'il enferme ceux qui s'y tiennent, et la station par où il s'ouvre.
- *  EW 16 l.11-15 ; EW 19 l.11-15 */
+/** Un bord d'un véhicule : ses places, s'il enferme ceux qui s'y tiennent, la station par où il s'ouvre, et l'État du véhicule
+ *  qui l'ouvre. EW 16 l.11-15 ; EW 19 l.11-15, l.131 */
 export const bordDuVehiculeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   id: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
   places: z.number().int().positive(),
   ferme: z.literal(true).optional(),
   trappe: ref('station').optional(),
-}), { id: { label: 'identifiant', texte: { regime: 'technique' } }, places: { label: 'places' }, ferme: { label: 'fermé' }, trappe: { label: 'trappe', hint: 'La station par où il s’ouvre : personne pour la garder, et qui est monté dessus frappe dedans' } }), { raison: 'les places à bord d’un véhicule du catalogue', ticket: 7491 });
+  ouvertPar: ref('etat').optional(),
+}).refine((b) => b.ferme || !b.ouvertPar, { path: ['ouvertPar'], message: 'seul un bord fermé dit l’État qui l’ouvre.' }), { id: { label: 'identifiant', texte: { regime: 'technique' } }, places: { label: 'places' }, ferme: { label: 'fermé' }, trappe: { label: 'trappe', hint: 'La station par où il s’ouvre : personne pour la garder, et qui est monté dessus frappe dedans' }, ouvertPar: { label: 'État qui l’ouvre' } }), { raison: 'les places à bord d’un véhicule du catalogue', ticket: 7491 });
 
 /** Ce que chaque point de sa réserve fait parcourir à un véhicule. EW 18 l.31-35 */
 export const marcheDuVehiculeSchema = structureDuDomaine(nommerChamps(z.strictObject({

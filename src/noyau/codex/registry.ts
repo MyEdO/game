@@ -1037,6 +1037,10 @@ function shipCritEntryItem(document: EntreeDuDataset<'critiquesDeCoque'>, e: Shi
     sub: bandeDuCritique(document, e),
     desc: e.note ?? e.desc,
     meta: facts(
+      fact(tr('codex.fiche.siVise'), e.siVise?.map(({ localisation, par }) => {
+        const lieu = refLabelAuCatalogue('localisationsDeCoque', localisation, undefined, cat);
+        return par === undefined ? tr('codex.fiche.siVise.fois', { lieu }) : tr('codex.fiche.siVise.par', { lieu, rangee: garanti(document.entries.find((r) => r.id === par), par, 'rangée jouée à la place').label });
+      }).join(' · ')),
       e.relanceSi ? fact(tr('codex.fiche.relanceSi'), humanizeCondition(e.relanceSi, ETATS_DU_CODEX, false, cat)) : null,
       typeof e.shrapnel === 'number' ? fact(tr('codex.fiche.eclatsIndice'), e.shrapnel) : null,
       e.hullCrits ? fact(tr('codex.fiche.critiquesCoqueSuppl'), formatDice(e.hullCrits.dice)) : null,
@@ -2005,6 +2009,7 @@ const CODEX_SPECS = {
       ),
       sections: sections(
         chips(tr('codex.fiche.qualites'), rangeesDeQualites(t.qualities, cat)),
+        chips(tr('codex.fiche.manoeuvres'), t.manoeuvre ? [idRefRow('maneuvers', t.manoeuvre.id, undefined, undefined, cat)] : []),
         ...reverseSections('siegeEngines', t.id, bibliotheque, cat),
       ),
     }, cat)),
@@ -2209,7 +2214,10 @@ const CODEX_SPECS = {
           fact(nom('blast'), m.blast && m.ciblage === 'zone' ? formatManeuverMeasure(m.blast) : null),
           fact(nom('ouverte'), m.ouverte ? humanizeCondition(m.ouverte, ETATS_DU_CODEX, false, cat, tr('codex.qui.porteur')) : null),
           fact(nom('difficulty'), m.difficulty && m.difficulty !== DIFFICULTE_PAR_DEFAUT ? libelleDeDifficulte(m.difficulty, coeurDeLaPartie(cat)) : null),
-          ...(['mouvement', 'modeDAvantage', 'stat', 'defense', 'entraine'] as const).map((cle) => fact(nom(cle), m[cle] ? valeurFR(fichierManoeuvres, cle, m[cle]) : null)),
+          ...(['mouvement', 'modeDAvantage', 'stat', 'defense', 'entraine'] as const).map((cle) => {
+            const valeur = m[cle];
+            return fact(nom(cle), !valeur ? null : typeof valeur === 'object' ? refLabelAuCatalogue('skills', valeur, undefined, cat) : valeurFR(fichierManoeuvres, cle, valeur));
+          }),
           ...(['delaiHeures', 'ecartDeTailleMin', 'cibleVivante', 'magic', 'fumee'] as const).map((cle) => fact(nom(cle), valeurDeCharge(m[cle]))),
         ),
         sections: sections(effectsSection(m.effects, ETATS_DU_CODEX, undefined, cat), ...reverseSections('maneuvers', m.id, bibliotheque, cat)),
@@ -3626,7 +3634,7 @@ const CODEX_SPECS = {
           fact(tr('codex.fiche.localisation'), e.location === 'brasPrincipal' ? tr('codex.fiche.brasPrincipal') : tr('codex.fiche.aleatoire')),
           e.perSalveIndex ? fact(tr('codex.fiche.repetition'), tr('codex.fiche.parIndiceDeSalveRestant')) : null,
           e.destroyed ? fact(tr('codex.fiche.pieceDetruite'), tr('codex.fiche.oui')) : null,
-          e.strayFire ? fact(tr('codex.fiche.tirPerdu'), tr('codex.fiche.oui')) : null,
+          e.strayFire ? fact(tr('codex.fiche.tirPerdu'), tr('codex.fiche.tirPerdu.ligne', { distance: formatDice(e.strayFire.distance), difficulte: libelleDeDifficulte(e.strayFire.esquive, coeurDeLaPartie(cat)) })) : null,
         ),
       }));
     },

@@ -131,5 +131,35 @@
       "note": "EW 19 l.120-124"
     },
     "nonVisable": true
+  },
+  {
+    "id": "piece",
+    "type": "localisations-de-coque",
+    "label": "pièce",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 27,
+      "note": "EW 19 l.129"
+    }
+  },
+  {
+    "id": "chaudiere",
+    "type": "localisations-de-coque",
+    "label": "chaudière",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 27,
+      "note": "EW 19 l.130"
+    }
+  },
+  {
+    "id": "acces",
+    "type": "localisations-de-coque",
+    "label": "accès",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 27,
+      "note": "EW 19 l.131"
+    }
   }
 ]

@@ -256,7 +256,7 @@ export interface ActorView {
   meilleureArme?: number;
   /** Nombre d'armes à poudre portées (`armeAPoudre`). LDB 14 l.34 */
   armesAPoudre?: number;
-  /** Pièces du véhicule qui ne sont pas hors service (`ShipPoste.horsService`), 0 sans pièce. EW 17 l.32 */
+  /** Pièces du véhicule qui ne sont ni hors service (`ShipPoste.horsService`) ni détruites, 0 sans pièce. EW 17 l.32 */
   piecesEnEtat?: number;
   /** Valeur d'Initiative qui range l'acteur dans le combat (`Combatant.initiative`). SWC 05 */
   initiativeDeCombat?: number;

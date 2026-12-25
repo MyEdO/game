@@ -101,6 +101,12 @@ export interface ShipCriticalResolved {
   problemeEnMarche?: ShipCritEntry['problemeEnMarche'];
   /** Ce qui, vrai de la coque, relance le dé. EW 17 l.32, l.36 */
   relanceSi?: ShipCritEntry['relanceSi'];
+  /** La rangée que le dé a lue, et que la visée du coup remplace. EW 19 l.128-129 */
+  remplacee?: string;
+  /** La visée du coup joue la rangée deux fois. EW 19 l.130 */
+  deuxFois?: true;
+  /** La pièce visée (`ItemInstance.uid`). EW 19 l.129 */
+  pieceVisee?: string;
 }
 
 /** La marque d'un Critique de voilure sous voile improvisée, après l'id de sa rangée. MDG 13 l.718 */
@@ -228,12 +234,14 @@ const passifsDesAvaries = (navire: PorteurDAvaries | undefined, cat: Catalogue):
   ...etatsAuCatalogue(navire, cat).flatMap(({ passive }) => passive ?? []),
 ];
 
-/** La rangée que le dé `de` lit dans la table `table` ; `null` : l'effet certain d'une table sans dé.
- *  MDG 13 l.664, l.696 ; MSRC 07 l.72-94 */
+/** La rangée que le dé `de` lit dans la table `table`, celle que `lieu` lui substitue s'il est visé (`siVise`) ; `null` :
+ *  l'effet certain d'une table sans dé. MDG 13 l.664, l.696 ; MSRC 07 l.72-94 ; EW 19 l.126-130 */
 export function lireCritiqueDeNavire(
-  { document, tirage }: ShipCritTable, de: number | null, cat: Catalogue = catalogueDuProcessus(),
+  { document, tirage }: ShipCritTable, de: number | null, cat: Catalogue = catalogueDuProcessus(), lieu?: { readonly id: string; readonly piece?: string },
 ): ShipCriticalResolved {
-  const entry = structuredClone(tirage ? findTableEntry(tirage.rows, garanti(de, document.id, 'dé du Critique de coque')) : document.entries[0]); // #2097
+  const lue = tirage ? findTableEntry(tirage.rows, garanti(de, document.id, 'dé du Critique de coque')) : document.entries[0];
+  const visee = lue.siVise?.find((v) => v.localisation.id === lieu?.id);
+  const entry = structuredClone(visee?.par === undefined ? lue : garanti(document.entries.find((r) => r.id === visee.par), visee.par, 'rangée de la visée')); // #2097
   const rangee: CodexTarget = { category: CATEGORIE_DES_RANGEES, id: entry.id };
   return {
     critique: { localisation: document.localisation.id, rangee },
@@ -245,6 +253,9 @@ export function lireCritiqueDeNavire(
     ...(entry.detruitLeMoteur ? { detruitLeMoteur: entry.detruitLeMoteur } : {}),
     ...(entry.problemeEnMarche ? { problemeEnMarche: entry.problemeEnMarche } : {}),
     ...(entry.relanceSi ? { relanceSi: entry.relanceSi } : {}),
+    ...(entry.id === lue.id ? {} : { remplacee: lue.id }),
+    ...(visee?.fois ? { deuxFois: true } : {}),
+    ...(lieu?.piece === undefined ? {} : { pieceVisee: lieu.piece }),
     crewHit: entry.crewHit && coupDeRangee(entry.crewHit, rangee, 'bateau-coup-equipage', cat),
   };
 }
@@ -263,7 +274,7 @@ type DesDuCritique = ReadonlyMap<string, number>;
  *  MDG 13 l.702, l.763, l.765 ; EDOC 07 l.347 */
 export function demandesDuCritique(crit: ShipCriticalResolved, hull: Combatant, equipageEpargne: boolean | undefined, ctx: OpsCtx): DemandeDe[] {
   const cible = crit.crewHit?.crewTarget;
-  const postes = cible && 'poste' in cible && (!equipageEpargne || cible.poste.horsService) ? postesVises(hull, cible.poste, catalogueDu(ctx)).length : 0;
+  const postes = cible && 'poste' in cible && (!equipageEpargne || cible.poste.horsService) ? postesVises(hull, cible.poste, catalogueDu(ctx), crit.pieceVisee).length : 0;
   const occupants = cible && 'occupants' in cible && cible.occupants === 'un' && !equipageEpargne ? occupantsDuBord(hull, exposedCrew(ctx.crew ?? []), cible.bord, catalogueDu(ctx)).length : 0;
   return [
     ...demandesDeDes(crit.ops, hull, ctx),
@@ -316,13 +327,16 @@ export interface HullCriticalOutcome {
 type PosteVise = Extract<CrewTarget, { poste: unknown }>['poste'];
 
 /** Les pièces de `hull` parmi lesquelles la rangée frappe : de la première de ses `familles`, toutes sans elles ; en état
- *  seulement quand elle en met une hors service. MDG 13 l.763 ; EW 17 l.32 */
-const postesVises = (hull: Combatant, { familles, horsService }: PosteVise, cat: Catalogue): ShipPoste[] =>
-  (familles ? postesDeLaFamille(hull, familles, cat) : hull.postes ?? []).filter((p) => !horsService || !p.horsService);
+ *  seulement quand elle en met une hors service ; la seule `visee` tant qu'elle en est. MDG 13 l.763 ; EW 17 l.32 ; EW 19 l.129 */
+export function postesVises(hull: Combatant, { familles, horsService }: PosteVise, cat: Catalogue, visee?: string): ShipPoste[] {
+  const postes = (familles ? postesDeLaFamille(hull, familles, cat) : hull.postes ?? []).filter((p) => !horsService || !(p.horsService || p.item.destroyed));
+  const choisie = postes.filter((p) => p.item.uid === visee);
+  return choisie.length ? choisie : postes;
+}
 
 /** La pièce de `hull` que la rangée frappe : celle que le dé désigne parmi plusieurs, l'unique sinon. PUR. MDG 13 l.763 */
-function posteVise(hull: Combatant, vise: PosteVise, des: DesDuCritique | undefined, cat: Catalogue): ShipPoste | undefined {
-  const postes = postesVises(hull, vise, cat);
+function posteVise(hull: Combatant, vise: PosteVise, des: DesDuCritique | undefined, cat: Catalogue, visee: string | undefined): ShipPoste | undefined {
+  const postes = postesVises(hull, vise, cat, visee);
   return postes[postes.length > 1 ? garanti(des?.get(DE_DU_POSTE), DE_DU_POSTE, 'dé du poste touché') - 1 : 0];
 }
 
@@ -366,8 +380,8 @@ export function stationOuverte(vehicleId: string | undefined, traits: NavalTrait
  *    ou tous et ceux qui la tirent (`SWC 05 l.165`).
  * PUR.
  */
-function crewHitVictims(hull: Combatant, exposes: Combatant[], crewTarget: CrewTarget, des: DesDuCritique | undefined, cat: Catalogue): { victims: Combatant[]; fermees: string[] } {
-  if ('poste' in crewTarget) return { victims: (posteVise(hull, crewTarget.poste, des, cat)?.crewIds ?? []).flatMap((id) => exposes.find((c) => c.id === id) ?? []), fermees: [] };
+function crewHitVictims(hull: Combatant, exposes: Combatant[], crewTarget: CrewTarget, des: DesDuCritique | undefined, cat: Catalogue, visee: string | undefined): { victims: Combatant[]; fermees: string[] } {
+  if ('poste' in crewTarget) return { victims: (posteVise(hull, crewTarget.poste, des, cat, visee)?.crewIds ?? []).flatMap((id) => exposes.find((c) => c.id === id) ?? []), fermees: [] };
   if ('role' in crewTarget) return { victims: marinsDuRole(exposes, crewTarget.role.id), fermees: [] };
   if ('occupants' in crewTarget) {
     if (crewTarget.occupants === 'attelageCompris') return { victims: exposes, fermees: [] };
@@ -392,9 +406,9 @@ function crewHitVictims(hull: Combatant, exposes: Combatant[], crewTarget: CrewT
  * parmi plusieurs (MDG 13 l.763 ; EDOC 07 l.347).
  */
 export function applyCrewHit(
-  hull: Combatant, exposes: Combatant[], crewHit: ShipCrewHit, des: DesDuCritique | undefined, cat: Catalogue = catalogueDuProcessus(),
+  hull: Combatant, exposes: Combatant[], crewHit: ShipCrewHit, des: DesDuCritique | undefined, cat: Catalogue = catalogueDuProcessus(), visee?: string,
 ): CrewHitOutcome {
-  const { victims, fermees } = crewHitVictims(hull, exposes, crewHit.crewTarget, des, cat);
+  const { victims, fermees } = crewHitVictims(hull, exposes, crewHit.crewTarget, des, cat, visee);
   return { victims: victims.map((c) => c.id), ...(crewHit.test ? { testFlow: crewHit.test } : {}), ops: crewHit.ops ?? [], stationsFermees: fermees };
 }
 
@@ -413,9 +427,9 @@ export function appliquerCritiqueDeNavire(
   const perdues = crit.detruitLeMoteur ? ameliorationsDuMoteur(hull, crit.critique.localisation, cat) : [];
   if (perdues.length) hull.upgrades = (hull.upgrades ?? []).filter((u) => !perdues.includes(u));
   const duMoteur = crit.detruitLeMoteur ? purgerLesEtats(hull, ({ id }) => entreeDe('etats', id, cat)?.localisation?.id === crit.critique.localisation, cat) : [];
-  const crewHit = crit.crewHit && !equipageEpargne ? applyCrewHit(hull, exposed, crit.crewHit, des, cat) : undefined;
+  const crewHit = crit.crewHit && !equipageEpargne ? applyCrewHit(hull, exposed, crit.crewHit, des, cat, crit.pieceVisee) : undefined;
   const cible = crit.crewHit?.crewTarget;
-  const piece = cible && 'poste' in cible && cible.poste.horsService ? posteVise(hull, cible.poste, des, cat) : undefined;
+  const piece = cible && 'poste' in cible && cible.poste.horsService ? posteVise(hull, cible.poste, des, cat, crit.pieceVisee) : undefined;
   if (piece) piece.horsService = true;
   const eclats = exposed.slice(0, crit.shrapnel).flatMap((marin) => applyOps(marin, garanti(shrapnelHit, crit.critique.rangee.id, 'effet d’Éclats de la table de coque'), { idNeuf, auteurId: auteur, catalogue: cat }));
   const critique: CritiqueDeCoque = { ...tete, ...(crewHit?.stationsFermees.length ? { stationsFermees: crewHit.stationsFermees } : {}), ...(piece ? { piece: objetTenu(piece.item) } : {}) };

@@ -13,7 +13,12 @@ import { defenseDuVehicule, isVehicle } from '../../engine/coque';
 import { isInanimate } from '../../engine/structures';
 import { hullNavalTraits } from '../../engine/navalTraits';
 import { exposedCrew, stationOuverte, tireLaCoque } from '../../engine/shipCritical';
-import { canTakeAction, cannotDefend, isOutOfAction } from '../../engine/conditions';
+import {
+  canTakeAction,
+  cannotDefend,
+  isOutOfAction,
+  hasCondition,
+} from '../../engine/conditions';
 import { aRecharger } from '../../engine/weaponLoad';
 import { actionsDeRecharge } from '../../engine/combatFeatures/dispatch';
 import { indiceDeRecharge } from '../../engine/crewedWeapon';
@@ -169,13 +174,15 @@ export function quiConduit(combatants: readonly Combatant[], vehicule: Combatant
   return station && combatants.find((c) => c.station === station && vehiculeDeBord(combatants, c, cat)?.id === vehicule.id && !isOutOfAction(c, cat) && !cannotDefend(c, cat));
 }
 
-/** Le véhicule de `c` parmi `combatants`, et son bord fermé (`vehicles.json › bords`) quand la station qu'il y tient y est. */
+/** Le véhicule de `c` parmi `combatants`, et son bord fermé (`vehicles.json › bords`) quand la station qu'il y tient y est ;
+ *  aucun sous l'État qui l'ouvre (`ouvertPar`). EW 19 l.131 */
 function bordFermeDe(combatants: readonly Combatant[], c: Combatant, cat: Catalogue): { vehicule: Combatant; bord: string } | undefined {
   const station = stationTenue(combatants, c, cat);
   const vehicule = station && shipOfCrew(combatants, c.id);
   const fiche = vehicule && entreeDe('vehicles', vehicule.creatureId, cat);
-  const bord = fiche?.stations?.find((s) => s.station.id === station!.id)?.bord?.id;
-  return vehicule && bord !== undefined && fiche!.bords!.some((b) => b.id === bord && b.ferme) ? { vehicule, bord } : undefined;
+  const id = fiche?.stations?.find((s) => s.station.id === station!.id)?.bord?.id;
+  const bord = fiche?.bords?.find((b) => b.id === id);
+  return vehicule && bord?.ferme && !(bord.ouvertPar && hasCondition(vehicule, bord.ouvertPar.id, cat)) ? { vehicule, bord: bord.id } : undefined;
 }
 
 /** Le bord fermé de `c` (`bordFermeDe`) s'ouvre-t-il à `autre`, monté sur le même véhicule ? Par la trappe, tant que qui s'y tenait y gît
@@ -480,6 +487,16 @@ export function posteDeLaBataille(uid: string, combatants: Combatant[]): { porte
     if (poste) return { porteur, poste };
   }
   return undefined;
+}
+
+/** `bataille`, lue d'une copie JSON, où le poste que sert chacun redevient l'objet même de son porteur (`Combatant.postes`) :
+ *  la charge et le coffre d'une pièce n'ont qu'un exemplaire (`serveAtPoste`). */
+export function servantsALeurPiece<B extends { combatants: Combatant[] }>(bataille: B): B {
+  const { combatants } = bataille;
+  return { ...bataille, combatants: combatants.map((c) => {
+    const servi = c.mannedPoste && posteDeLaBataille(c.mannedPoste.item.uid, combatants)?.poste;
+    return servi ? { ...c, mannedPoste: servi } : c;
+  }) };
 }
 
 /** Le poste (et sa coque/emplacement) que `id` sert comme membre d'ÉQUIPAGE d'un poste ACTIF (coque encore en

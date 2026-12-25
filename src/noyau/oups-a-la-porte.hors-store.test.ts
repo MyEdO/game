@@ -598,8 +598,8 @@ describe('Incident de tir + Salve — la table est une ÉTAPE, servie après LA 
     expect(desLus, 'UNE seule Sauvegarde Solide').toEqual(['1 < Solide (9+)']);
   });
 
-  it('ligne 10 (tir perdu) : la pièce n’est pas détruite → AUCUNE sauvegarde de plus', () => {
-    const arme = piece();
+  it('ligne 10 (tir perdu), aucun point de Salve restant : la pièce n’est pas détruite → AUCUNE sauvegarde de plus', () => {
+    const arme = { ...piece(), chambered: 0 };
     const hero = mk('heros', 'canonnier', { weapons: [arme] });
     setBattle([hero], [hero]);
     applyOups(banc.getState, banc.setState, hero, arme, INCIDENT);

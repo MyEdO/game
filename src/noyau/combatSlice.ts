@@ -17,6 +17,7 @@ import type { Get, Set } from './flowTypes';
 import type { FragmentDeTables } from './tablesPosees';
 import type { CatalogueDeLaPartie, MachinerieDuNoyau } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
+import { incidentDeTir } from '../engine/oups';
 import { tickCombatAuto } from './combatAuto';
 import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs';
 import { type Jeu, type BattleState, type ShootingStanceKey } from './etat';
@@ -91,6 +92,8 @@ import {
   resumeSuspendedAI,
   resumeManeuverDefense,
   attackerFumbled,
+  ecrireLaMaladresse,
+  servirLeTir,
   ciblesDuBalayage,
   frapperDeLaSeconde,
   paireDesDeuxArmes,
@@ -1172,8 +1175,13 @@ function resoudreLeCoup(get: Get, set: Set, pa: PendingAttack, lance: AttackResu
           { attacker, weapon, damage: lance.damage, jet: jetPourToucherDe(lance), location: lance.location ?? 'corps', distanceTiles: distanceDeCombat(get().scene, attacker, target, get().catalogue), center: pa.center },
           battleAreaTargets(get)).lines
         : [];
+      servirLeTir(get, set, attacker, weapon, lines);
       set({ battle: { ...markActed(get, set), action: null, preview: null, log: prolonger(get(), get().battle!.log, evLines(lines, 'tir', attacker.id)) } });
       bus.emit(EVT.SCENE_DIRTY);
+      if (attackerFumbled(lance, weapon, attacker, get().catalogue)) {
+        const jetDuTest = lance.attackerDetail!.roll;
+        ecrireLaMaladresse(get, set, attacker, weapon, incidentDeTir(weapon, jetDuTest, get().catalogue) ?? { tableau: 'oups', jetDuTest }); // LDB 14 l.19, l.34 ; EW 19 l.106
+      }
       checkBattleOver(get, set);
       return;
     }
@@ -2943,12 +2951,12 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         const cible = pa && inBattleId(battle, pa.targetId);
         if (!pa || !cible) return;
         const lieux = lieuxVisables(cible, cat);
-        const vise = lieux.find((l) => (l.location ?? l.emplacement) === valeur);
+        const vise = lieux.find((l) => (l.location ?? l.piece?.uid ?? l.emplacement) === valeur);
         if (valeur !== null && !vise) {
-          refuserGeste(get, set, { motif: 'choixInconnu', cle: valeur, etape: t('step.localisation'), voies: lieux.map((l) => l.location ?? l.emplacement) });
+          refuserGeste(get, set, { motif: 'choixInconnu', cle: valeur, etape: t('step.localisation'), voies: lieux.map((l) => l.location ?? l.piece?.uid ?? l.emplacement) });
           return;
         }
-        set({ pendingAttack: { ...pa, location: vise?.location ?? null, emplacement: vise?.emplacement } });
+        set({ pendingAttack: { ...pa, location: vise?.location ?? null, emplacement: vise?.emplacement && { id: vise.emplacement, ...(vise.piece ? { piece: vise.piece.uid } : {}) } } });
       },
       arme: (uid) => {
         const pa = get().pendingAttack;

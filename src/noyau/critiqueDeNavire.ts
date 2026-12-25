@@ -12,6 +12,7 @@ import { refLabel } from '../data/schemas/catalogue/libelles';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { conditionLockCtx } from '../engine/actorView';
 import { stacks } from '../engine/conditions';
+import type { DerivationDeTouche } from '../engine/combat';
 import type { Applique } from '../engine/faits';
 import { evalCondition } from '../engine/flowCore';
 import { entreeDeConsequencePerdue, entreeDeSansObjet } from '../engine/journal';
@@ -64,7 +65,7 @@ export interface FileDeCritiques {
   coqueId?: string;
   auteurId?: string;
   /** `parDefaut` : la localisation par défaut de la table de la coque, celle de tout Critique `aTirer` sans tirage. */
-  file: readonly ({ readonly id: string } | 'aTirer' | 'parDefaut')[];
+  file: readonly (NonNullable<DerivationDeTouche['emplacement']> | 'aTirer' | 'parDefaut')[];
   /** L'équipage n'encaisse rien de cette file. MDG 15 l.49-51 */
   equipageEpargne?: true;
   coup?: CoupSurLaCoque;
@@ -106,7 +107,7 @@ const enScene = (etat: Jeu, coqueId: string | undefined): coqueId is string => c
 const porteurDeLEtape = (etat: Jeu, { coqueId }: FileDeCritiques) => (enScene(etat, coqueId) ? { actorId: coqueId } : { worldOwner: true });
 
 function pousser(get: Get, set: Set, f: FileDeCritiques, etape: (commun: { meta: CascadeStepMeta; actorId?: string; worldOwner?: boolean }, index: number) => BuiltCascadeStep | undefined): void {
-  const critiquesDeNavire = { ...f, file: f.file.map((tete) => (typeof tete === 'string' ? tete : { id: tete.id })) };
+  const critiquesDeNavire = { ...f, file: f.file.map((tete) => (typeof tete === 'string' ? tete : { id: tete.id, ...(tete.piece === undefined ? {} : { piece: tete.piece }) })) };
   pushStep(set, (index) => etape({ ...porteurDeLEtape(get(), f), meta: { differeLaSuite: true, critiquesDeNavire } }, index), accueilDuMonde);
 }
 
@@ -138,7 +139,10 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
   }
   if (tete === 'parDefaut') return table?.parDefaut ? ouvrirLesCritiques(get, set, { ...f, file: [table.parDefaut, ...reste] }) : sansTable();
   if (entreeDe('localisationsDeCoque', tete.id, cat)?.frappeEquipage) return critiqueSurLEquipage(get, set, f, tete.id);
-  const critiques = table && critiquesDeLaTable(table.id, tete.id, cat);
+  // EW 19 l.126-130
+  const parDefaut = table?.parDefaut && critiquesDeLaTable(table.id, table.parDefaut.id, cat);
+  const critiques = table && (critiquesDeLaTable(table.id, tete.id, cat)
+    ?? (parDefaut?.document.entries.some((r) => r.siVise?.some((v) => v.localisation.id === tete.id)) ? parDefaut : undefined));
   if (!table || !critiques) return sansTable();
   if (critiques.tirage && f.de === undefined) {
     const { document } = critiques;
@@ -150,10 +154,11 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
     }));
     return [];
   }
-  const lu = lireCritiqueDeNavire(critiques, f.de ?? null, cat);
+  const lu = lireCritiqueDeNavire(critiques, f.de ?? null, cat, tete);
+  const remplacee: Applique = f.des || !lu.remplacee ? [] : [entreeDeSansObjet(nomDe(coque), { motif: 'critiqueEcartee', cause: 'visee', rangee: lu.remplacee })];
   if (!f.des && lu.relanceSi && evalCondition(lu.relanceSi, conditionLockCtx(coque, cat), cat)) {
     const { de: _, ...relance } = f;
-    return [entreeDeSansObjet(nomDe(coque), { motif: 'critiqueEcartee', cause: 'relance', rangee: lu.critique.rangee.id }), ...ouvrirLesCritiques(get, set, relance)];
+    return [...remplacee, entreeDeSansObjet(nomDe(coque), { motif: 'critiqueEcartee', cause: 'relance', rangee: lu.critique.rangee.id }), ...ouvrirLesCritiques(get, set, relance)];
   }
   const probleme = seDeplace(coque) ? lu.problemeEnMarche : undefined;
   const crit = probleme ? { ...lu, ops: [], crewHit: undefined } : lu;
@@ -168,7 +173,7 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
       stake: combatStakeRef('navire-critique', { entryId: crit.critique.rangee.id, entryCategory: crit.critique.rangee.category }, cat),
       meta: { ...meta, opsDeCle: manque.cle },
     }));
-    return [];
+    return remplacee;
   }
   const { vessel, travelPlan, battle } = get();
   const moteurAtteint = moteursDuNavire(coque, cat).some(({ moteur }) => moteur.id === tete.id);
@@ -180,7 +185,7 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
   const auMoteur = mecanicienDOffice(coque, equipage, tete.id, cat);
   const { conditions, jauges } = structuredClone({ conditions: coque.conditions, jauges: coque.jauges });
   const issue = appliquerCritiqueDeNavire(coque, equipage, crit, ctx.idNeuf, auteurId, { shrapnelHit: table.shrapnelHit, des, equipageEpargne: f.equipageEpargne, repliSansExpose: f.repliSansExpose, now: get().gameTime }, cat);
-  const applique: Applique = [...issue.lines];
+  const applique: Applique = [...remplacee, ...issue.lines];
   const neufs = coque.critEntriesSuffered?.slice(dejaSubis) ?? [];
   if (vessel && deCampagne && (neufs.length || issue.perdues.length)) {
     set({ vessel: {
@@ -211,7 +216,8 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
   const enPlus = Array.from({ length: des.get(DE_DES_CRITIQUES_DE_COQUE) ?? 0 }, () => 'parDefaut' as const);
   const ebranles = entreeDe('localisationsDeCoque', tete.id, cat)?.ebranleLeMoteur
     ? moteursDuNavire(coque, cat).map(({ moteur }) => ({ id: moteur.id })) : [];
-  applique.push(...ouvrirLesCritiques(get, set, suiteDeLaFile(f, [...ebranles, ...(crit.critiquesA ?? []).map((id) => ({ id })), ...enPlus, ...reste])));
+  const suite = suiteDeLaFile(f, [...(crit.deuxFois ? [{ id: critiques.document.localisation.id }] : []), ...ebranles, ...(crit.critiquesA ?? []).map((id) => ({ id })), ...enPlus, ...reste]);
+  applique.push(...ouvrirLesCritiques(get, set, crit.deuxFois ? { ...suite, de: f.de } : suite));
   // La panne passe avant le reste du jour : l'équipage du bord y répond dès sa rangée appliquée. MDG 12 l.329-348
   if (!battle && travelPlan?.vehicle === coque && moteurAtteint) cloturer(get, set, undefined, [{ verbe: 'secourirLaCoque', meta: { hullId: coque.id, urgence: true } }]);
   return applique;

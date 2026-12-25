@@ -3879,6 +3879,33 @@
     "persistsAfterCombat": true
   },
   {
+    "id": "acces-detruit",
+    "type": "etats",
+    "label": "Accès détruit",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 27,
+      "note": "EW 19 l.131"
+    },
+    "descRef": {
+      "book": "emperors-wrath",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "battling-against-a-steam-tank",
+          "secOcc": 1,
+          "b0": 7,
+          "b1": 7,
+          "sum": "9e62b5ffac49e7ea"
+        }
+      ]
+    },
+    "marqueCouleur": "#8a5a3a",
+    "nonCumulable": true,
+    "persistsAfterCombat": true
+  },
+  {
     "id": "digere",
     "type": "etats",
     "label": "Digéré",

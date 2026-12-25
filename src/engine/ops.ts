@@ -1595,6 +1595,8 @@ export type RaisonSansObjet =
   | { motif: 'critiqueEcartee'; cause: 'equipageEpargne' }
   /** La rangée `rangee` d'une coque qui la relance (`relanceSi`). EW 17 l.32, l.36 */
   | { motif: 'critiqueEcartee'; cause: 'relance'; rangee: string }
+  /** La rangée `rangee` qu'une visée remplace (`siVise`). EW 19 l.128-129 */
+  | { motif: 'critiqueEcartee'; cause: 'visee'; rangee: string }
   | { motif: 'critiqueEcartee'; cause: 'armure'; localisation: HitLocation; forme?: BodyShape }
   /** L'État `etat` qu'écarte l'armure de la `localisation` (`attenue`). ADE II 04 l.366 */
   | { motif: 'etatEcarte'; etat: string; localisation: HitLocation; forme?: BodyShape }

@@ -1949,6 +1949,14 @@
             }
           ]
         },
+        "siVise": [
+          {
+            "localisation": {
+              "id": "piece"
+            },
+            "par": "engin-piece-hors-service"
+          }
+        ],
         "relanceSi": {
           "kind": "any",
           "of": [
@@ -2002,6 +2010,14 @@
             }
           ]
         },
+        "siVise": [
+          {
+            "localisation": {
+              "id": "chaudiere"
+            },
+            "fois": 2
+          }
+        ],
         "ops": [
           {
             "op": "condition",
@@ -2051,6 +2067,14 @@
             }
           ]
         },
+        "siVise": [
+          {
+            "localisation": {
+              "id": "chaudiere"
+            },
+            "fois": 2
+          }
+        ],
         "ops": [
           {
             "op": "condition",
@@ -2099,6 +2123,14 @@
             }
           ]
         },
+        "siVise": [
+          {
+            "localisation": {
+              "id": "roues"
+            },
+            "par": "engin-immobilise"
+          }
+        ],
         "relanceSi": {
           "kind": "compare",
           "subject": {
@@ -2149,6 +2181,14 @@
             }
           ]
         },
+        "siVise": [
+          {
+            "localisation": {
+              "id": "piece"
+            },
+            "par": "engin-piece-hors-service"
+          }
+        ],
         "relanceSi": {
           "kind": "compare",
           "subject": {
@@ -2250,6 +2290,52 @@
             }
           ]
         },
+        "sansAvarie": true
+      }
+    ]
+  },
+  {
+    "id": "engin-a-vapeur-acces",
+    "type": "critiques-de-coque",
+    "label": "Accès d’un engin à vapeur",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 27,
+      "note": "EW 19 l.131"
+    },
+    "localisation": {
+      "id": "acces"
+    },
+    "tables": [
+      "engin-a-vapeur"
+    ],
+    "entries": [
+      {
+        "id": "engin-acces-detruit",
+        "label": "Accès détruit",
+        "descRef": {
+          "book": "emperors-wrath",
+          "ch": "19",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "battling-against-a-steam-tank",
+              "secOcc": 1,
+              "b0": 7,
+              "b1": 7,
+              "sum": "9e62b5ffac49e7ea"
+            }
+          ]
+        },
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "acces-detruit"
+            },
+            "value": 1
+          }
+        ],
         "sansAvarie": true
       }
     ]

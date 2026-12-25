@@ -192,9 +192,9 @@ describe('ce qu’une attaque ouvre (EW 19 l.124)', () => {
     applyOps(char, [{ op: 'wounds', amount: 30, ignoreTB: true, ignoreAP: true }], { catalogue: cat(), idNeuf: g().forgerUnId } as never);
     expect([pertes('char'), g().pendingCascade, tombes()]).toEqual([30, null, []]);
   });
-  it('la localisation de l’incident ne se vise pas', () => {
+  it('la localisation de l’incident ne se vise pas ; les lieux que ses rangées nomment, si (EW 19 l.126-131)', () => {
     lancer(5);
-    expect(lieuxVisables(lu('char'), cat())).toEqual([]);
+    expect(lieuxVisables(lu('char'), cat())).toEqual(['roues', 'chaudiere', 'acces'].map((emplacement) => ({ emplacement })));
     lancer(5, { type: 'manege-de-test' });
     expect(lieuxVisables(lu('char'), cat())).toEqual([{ emplacement: 'toile-de-test' }]);
   });
