@@ -33,7 +33,7 @@ import { candidatsDuMilieu, valeurDUnGroupeNeuf } from '../tirage';
 const GOBELIN = personnageDuProfil('gobelin');
 const OTTO = nomme(GOBELIN, 'Otto le Borgne');
 const LIEU = 'foret';
-const scenes = plateauxDesProjets(await lireLesPaquets()).flatMap((p) => p.plateaux.map((x) => x.scene));
+const scenes = plateauxDesProjets(lireLesPaquets()).flatMap((p) => p.plateaux.map((x) => x.scene));
 /** Trois plateaux de trois tailles. */
 const plateaux = ['ruines', 'plateau-auberge', 'cote-arche-des-fougeres'].map((id) => scenes.find((s) => s.id === id)!);
 const vide = () => rencontreNeuve('Essai');

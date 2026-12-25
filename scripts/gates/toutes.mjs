@@ -737,7 +737,7 @@ export const ECRIT_LU = {
     raison: RETRAIT_WORKTREE_FERME +
       'vite (scripts/web/construire-une-page.mjs, lu par projets/atelier-pnj/construire.mjs, #5582, #5705) empaquette la façade du noyau de l’Atelier des PNJ (`atelier.ts`) et sa page, ' +
       'qui tirent les zones du dépôt, et recopie la page et ses feuilles sous dist/atelier-pnj/ (`ecritFerme`) ; ' +
-      '`deposerLesPaquets` (scripts/web/construire-une-page.mjs, #6549) liste projets/ entier par la porte de tous les projets ' +
+      '`lireLesPaquets` (scripts/source/projetLivre.mjs, #6549) liste projets/ entier par la porte de tous les projets ' +
       '(`listerProjetsLivres`), lit chaque paquet direct `projets/<projet>/<x>-projet.json` et le matérialise ' +
       '(`materialiserLeDocument`) : LIT Source/ par sa porte (scripts/source/porteDuSource.mjs) pour une adresse de prose ' +
       'qu’un paquet porte ; `writeFileSync` y pose `paquets.json` sous dist/atelier-pnj/ (`ecritFerme`). ' +

@@ -23,12 +23,11 @@ import { defDe, descendre, enfantsDe, declarationDEnfants } from '../../../src/d
 import { OP_DEFS } from '../../../src/data/schemas/grammaire/mecanique';
 import { nomDeDocument, RACINE_DES_PAQUETS, type OccurrenceDeReference, type ReferencesParPorteur } from './structures-scan.mjs';
 import { parUnitesDeCode } from '../../guards/lib/lister.mjs';
-import { dossierDesProjetsLivres, listerProjetsLivres } from '../../guards/lib/projetsLivres.mjs';
-import { lireLeLivre } from '../../source/projetLivre.mjs';
+import { dossierDesProjetsLivres, lireLeLivre, listerProjetsLivres } from '../../guards/lib/projetsLivres.mjs';
 
 /** Le livre de chaque projet livré (`lireLeLivre`), keyé par le nom de document de son paquet. */
-const LIVRES = new Map(await Promise.all(listerProjetsLivres().map(async (rel) =>
-  [path.basename(rel), await lireLeLivre(path.join(dossierDesProjetsLivres(), rel))] as const)));
+const LIVRES = new Map(listerProjetsLivres().map((rel) =>
+  [path.basename(rel), lireLeLivre(path.join(dossierDesProjetsLivres(), rel))] as const));
 
 /** Le catalogue sous lequel le document `file` se juge : la base et, pour un paquet livré, le livre de son projet.
  *  MyEdO/game#5215 */

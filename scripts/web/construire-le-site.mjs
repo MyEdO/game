@@ -13,6 +13,7 @@ import { construireUnePlanche, deposerLesEpingles } from './construire-une-page.
 import { PAGES } from './accueil/accueil.ts';
 import { chargerAssets } from '../../hotes/godot/asset/charger.mjs';
 import { lancerSousLesPolices } from '../recette/navigateur.mjs';
+import { lireLesPaquets } from '../source/projetLivre.mjs';
 
 const ICI = dirname(fileURLToPath(import.meta.url));
 const DEPOT = join(ICI, '../..');
@@ -41,12 +42,11 @@ const PAGES_DE_FRONT = 4;
  * @param {string} site
  */
 export async function deposerLesPlateaux(site) {
-  const { imagesDesPlateaux, DOSSIER_DES_IMAGES, plateauxDesProjets, PAQUETS_LUS } = await chargerAssets([
+  const { imagesDesPlateaux, DOSSIER_DES_IMAGES, plateauxDesProjets } = await chargerAssets([
     "export { imagesDesPlateaux, DOSSIER_DES_IMAGES } from '/hotes/pions/plateaux.ts';",
     "export { plateauxDesProjets } from '/src/hote/plateauxDesProjets.ts';",
-    "export { PAQUETS_LUS } from '/scripts/source/paquetsLus.mjs';",
   ]);
-  const images = imagesDesPlateaux(plateauxDesProjets(PAQUETS_LUS)).values();
+  const images = imagesDesPlateaux(plateauxDesProjets(lireLesPaquets())).values();
   const sortie = join(site, DOSSIER_DES_IMAGES);
   mkdirSync(sortie, { recursive: true });
   const navigateur = await lancerSousLesPolices();

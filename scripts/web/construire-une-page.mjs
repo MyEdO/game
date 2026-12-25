@@ -8,7 +8,7 @@
 // `construireLePaquetDuKit` construit le paquet du kit d'une page chargée par `<script>` hors module (`file://`), qui
 // publie les exports de son entrée sous `globalThis.Kit`. #5236
 // `deposerLesEpingles` dépose à côté d'une page des fichiers d'un dossier épinglé du projet Godot ; `deposerLesTextures`,
-// les textures et leur `provenance.json` ; `deposerLesPaquets`, les paquets de projet.
+// les textures et leur `provenance.json`.
 import { execFileSync } from 'node:child_process';
 import { build } from 'vite';
 import { copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
@@ -111,12 +111,6 @@ export async function deposerLesTextures(sortie) {
   ]);
   const fichiers = ['provenance.json', ...fichiersEpingles(dossier).map((e) => e.fichier)];
   await deposerLesEpingles({ dossier, fichiers, sortie, recupererEpingles });
-}
-
-/** Dépose sous `sortie` les paquets de projet lus sur disque (`PAQUETS_LUS`, `scripts/source/paquetsLus.mjs`), en `paquets.json`. */
-export async function deposerLesPaquets(sortie) {
-  const { PAQUETS_LUS } = await chargerAssets(["export { PAQUETS_LUS } from '/scripts/source/paquetsLus.mjs';"]);
-  writeFileSync(join(sortie, 'paquets.json'), JSON.stringify(PAQUETS_LUS));
 }
 
 export function villesDImmersion(projet) {

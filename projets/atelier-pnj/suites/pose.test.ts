@@ -14,7 +14,7 @@ const profils = milieuxATirer().flatMap((m) => candidatsDuMilieu(m.id)).map((c) 
 const auCote = (n: number) => profils.find((e) => coteDeLEmpreinte(e, cat) === n)!;
 const [petit, grand] = [auCote(1), auCote(2)];
 const arene = rencontreNeuve('Essai').scene;
-const plateaux = [arene, ...plateauxDesProjets(await lireLesPaquets()).flatMap((p) => p.plateaux.map((x) => x.scene))];
+const plateaux = [arene, ...plateauxDesProjets(lireLesPaquets()).flatMap((p) => p.plateaux.map((x) => x.scene))];
 /** Les plateaux dont le départ est sur la couche du placement, le rez. */
 const auRez = plateaux.filter((scene) => !startOf(scene)!.z);
 

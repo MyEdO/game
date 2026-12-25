@@ -6,7 +6,7 @@ import { plateauxDesProjets } from '../../src/hote/plateauxDesProjets';
 import { DOSSIER_DES_IMAGES, imagesDesPlateaux, monterLesPlateaux } from './plateaux';
 import { lireLesPaquets } from '../../scripts/source/projetLivre.mjs';
 
-const paquets = await lireLesPaquets();
+const paquets = lireLesPaquets();
 const projets = plateauxDesProjets(paquets);
 
 const { window } = new JSDOM();
