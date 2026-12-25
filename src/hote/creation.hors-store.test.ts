@@ -287,12 +287,12 @@ describe('l’hôte compose la création depuis ses données', () => {
     expect(page.elements.find((e): e is Ligne => e.id === 'note')!.texte).toBe(displayLabelForSex(d.apparence.sex, draftLevel(d, 1)!.label, draftLevel(d, 1)!.labelF));
   });
 
-  it('l’échange d’un Talent tiré dit la Compétence, ses points et « Aucun échange » ; le Talent cédé se dit abandonné (VDM 03 l.600)', () => {
+  it('l’échange d’un Talent tiré s’intitule de son abandon, « Le garder » pressé, puis la Compétence et ses points ; le Talent cédé se dit abandonné (VDM 03 l.600)', () => {
     const d = avecLesTalents(soldat());
     const [x] = speciesTalentRandomDrawn(d);
-    const echange = de<Choix>(d, 'skills.talents', 'echange/psychometrie');
-    expect(echange.libelle).toBe('Psychométrie (+5) à la place d’un Talent tiré');
-    expect(echange.valeurs[0]).toMatchObject({ libelle: 'Aucun échange', presse: true });
+    const echange = de<Choix>(d, 'skills.talents', `echange/${x.adresse}`);
+    expect(echange.libelle).toBe('Abandonner ce Talent');
+    expect(echange.valeurs.map((v) => [v.libelle, v.presse])).toEqual([['Le garder', true], ['Psychométrie (+5)', false]]);
     const cede = apresLeGeste(d, (echange.valeurs[1].jeu as { creation: GesteDuBrouillon }).creation);
     expect(de<Puce>(cede, 'skills.talents', `tire/${x.adresse}`).valeur).toBe('Abandonné');
   });

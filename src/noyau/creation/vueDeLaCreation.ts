@@ -238,7 +238,7 @@ const GESTES_DU_BROUILLON = {
     return libres.length === 1 ? avecLaSpecialisation(d, cible, libres[0], cat) : d;
   },
   utilisation: (d: CreatorDraft, _cat: Catalogue, adresse: AdresseDeCreation, spec: string) => withRandomTalentSpec(d, adresse, spec),
-  echangerUnTalent: (d: CreatorDraft, cat: Catalogue, competence: string, adresse: AdresseDeCreation | null) => withTalentAbandonne(d, competence, adresse, cat),
+  echangerUnTalent: (d: CreatorDraft, cat: Catalogue, competence: string | null, adresse: AdresseDeCreation | null) => (competence === null ? d : withTalentAbandonne(d, competence, adresse, cat)),
   utilisationOctroyee: (d: CreatorDraft, _cat: Catalogue, adresse: AdresseDeCreation, spec: string) => withGrantedTalentSpec(d, adresse, spec),
   talentDeCarriere: (d: CreatorDraft, _cat: Catalogue, talent: RefDesignee) => withCareerTalent(d, talent),
   sortMineur: (d: CreatorDraft, cat: Catalogue, id: string) => withPettySpellToggled(d, id, cat),
@@ -355,7 +355,7 @@ type SujetDuChoix =
   | { genre: 'specialite'; competence: Nomme }
   | { genre: 'talent'; nom: PlayerText }
   | { genre: 'utilisation'; talent: Nomme }
-  | { genre: 'echange'; competence: Nomme; points: number }
+  | { genre: 'echange' }
   | { genre: 'sorts'; quota: number }
   | { genre: 'dotationsDuNiveauSuivant'; quota: number }
   | { genre: 'branche' }
@@ -1007,10 +1007,11 @@ function talentEnVue(ref: RefDesignee, note: PlayerText | null, cat: Catalogue):
 }
 
 /** 4c) Les Talents (LDB 05 l.484, l.535 ; LDB 10 l.714) : ceux de race (acquis, « A ou B », tirés, leur
- *  relance et leur utilisation), la Compétence qui se prend à la place d'un tiré (VDM 03 l.600), le Talent de carrière, les sorts de Magie mineure qu'un Talent inclut. */
+ *  relance, leur utilisation et la Compétence qui se prend à la place de chacun, VDM 03 l.600), le Talent de carrière, les sorts de Magie mineure qu'un Talent inclut. */
 function pageDesTalents(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   const aTirer = tiragesDeTalentAFaire(d, cat);
   const tires = speciesTalentRandomDrawn(d, cat);
+  const echanges = echangesOfferts(d, cat);
   const relanceOfferte = procedureDe(d).talentEnDoublon === 'relanceOfferte';
   const probe = probeHero(d, false, undefined, cat);
   const quota = pettySpellQuota(d, cat);
@@ -1030,19 +1031,17 @@ function pageDesTalents(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
       : []),
     ...tires.flatMap((x) => {
       const talent = { id: x.ref.id, nom: refLabel('talents', { id: x.ref.id }, undefined, cat) };
+      const tenu = x.abandonne ? echanges.find(({ id }) => d.talentsAbandonnes?.[id]?.adresse === x.adresse) : undefined;
       return [
         valeur(`tire/${x.adresse}`, { genre: 'talent', id: x.ref.id, ...specDe(x.ref.spec), nom: refLabel('talents', x.ref, undefined, cat), etat: x.abandonne ? 'abandonne' : !x.doublon ? null : x.auMaxi ? 'auMaxi' : 'dejaPossede', talent: talentEnVue(x.ref, espece, cat), jet: { de: x.de, n: x.jet } }, descDuTalent(x.ref.id, cat)),
         ...(x.doublon && relanceOfferte ? [gesteDe(`relance/${x.adresse}`, geste('relancerLeTalent', x.adresse), { genre: 'relanceDeTalent', talent })] : []),
         ...(x.utilisations.length && !x.abandonne ? [choixDUtilisation(x.adresse, x.ref.id, x.utilisations, x.ref.spec, 'utilisation', cat)] : []),
+        ...(echanges.length ? [choix(`echange/${x.adresse}`, { genre: 'echange' }, [
+          nomme(t('crea.vue.garderLeTalent'), geste('echangerUnTalent', tenu?.id ?? null, null), !tenu),
+          ...echanges.map((e) => nomme(t('crea.vue.echangeContre', { nom: refLabel('skills', { id: e.id }, undefined, cat), n: e.points }), geste('echangerUnTalent', e.id, x.adresse), e === tenu, refusDeLEchange(d, e.id, x.adresse, cat), renvoyable('skills', e.id, e.id, cat).renvoi)),
+        ])] : []),
       ];
     }),
-    ...(tires.length ? echangesOfferts(d, cat).map(({ id, points }) => {
-      const tenu = tires.find((x) => x.abandonne && x.adresse === d.talentsAbandonnes?.[id]?.adresse);
-      return choix(`echange/${id}`, { genre: 'echange', competence: { id, nom: refLabel('skills', { id }, undefined, cat) }, points }, [
-        nomme(t('crea.vue.aucunEchange'), geste('echangerUnTalent', id, null), !tenu),
-        ...tires.map((x) => nomme(refLabel('talents', x.ref, undefined, cat), geste('echangerUnTalent', id, x.adresse), x === tenu, refusDeLEchange(d, id, x.adresse, cat), renvoyable('talents', x.ref.id, x.ref.id, cat).renvoi)),
-      ]);
-    }) : []),
     choix('talentDeCarriere', null, careerTalentOptions(d, cat).flatMap((o) => o.choices ?? [o.selected!]).map((r): OptionDeCreation => {
       const nom = refLabel('talents', r, undefined, cat);
       return { genre: 'talent', nom, talent: talentEnVue(r, duNiveau, cat), geste: geste('talentDeCarriere', r), choisie: memeRef(d.careerTalent, r), refus: refusDuTalentVise(probe, r, cat) };

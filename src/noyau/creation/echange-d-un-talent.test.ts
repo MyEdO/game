@@ -7,6 +7,7 @@ import { tableDeTalents } from '../../data/schemas/catalogue/creation';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { poolDeSpecs } from '../../data/schemas/catalogue/ids';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { catalogueDuBanc } from '../banc.testkit';
 import {
   avecLeJetDuTalent, buildHero, newDraft, refusDuBrouillon, speciesTalentChoiceEntries, speciesTalentRandomDrawn, speciesTalentsAcquis, tiragesDeTalentAFaire, tiragesSansUtilisation, validateStep,
@@ -23,10 +24,20 @@ const CAT_5E = catalogueDeTest({ ...livre, regles: { 'creation-5e': true } });
 
 type Choix = Extract<RubriqueDeCreation, { genre: 'choix' }>;
 const page = (d: CreatorDraft, cat: Catalogue) => rubriquesDeLaPage(d, 'skills.talents', undefined, cat);
-const echange = (d: CreatorDraft, cat: Catalogue) => page(d, cat).find((r): r is Choix => r.genre === 'choix' && r.id === `echange/${DON}`);
+/** L'échange de chaque Talent tiré, dans l'ordre des tirés. */
+const echanges = (d: CreatorDraft, cat: Catalogue) => page(d, cat).filter((r): r is Choix => r.genre === 'choix' && r.id.startsWith('echange/'));
+/** Le refus de prendre le Don contre chaque Talent tiré. */
+const refusDuDon = (d: CreatorDraft, cat: Catalogue) => echanges(d, cat).map((r) => r.options[1].refus);
+/** Pour chaque Talent tiré, s'il est cédé contre le Don ; « Le garder » est choisi quand il ne l'est pas. */
+const cedes = (d: CreatorDraft, cat: Catalogue) => echanges(d, cat).map((r) => {
+  expect(r.options.map((o) => o.choisie)).toEqual(r.options[1].choisie ? [false, true] : [true, false]);
+  return r.options[1].choisie;
+});
 const etats = (d: CreatorDraft, cat: Catalogue) => page(d, cat).flatMap((r) => (r.id.startsWith('tire/') && r.genre === 'valeur' && r.donnee.genre === 'talent' ? [r.donnee.etat] : []));
-/** Joue l'option de rang `rang` de l'échange : 0 le rend, `n` cède le `n`-ième Talent tiré. */
-const ceder = (d: CreatorDraft, rang: number, cat: Catalogue) => apresLeGeste(d, echange(d, cat)!.options[rang].geste, cat);
+/** Cède le `n`-ième Talent tiré contre le Don. */
+const ceder = (d: CreatorDraft, n: number, cat: Catalogue) => apresLeGeste(d, echanges(d, cat)[n - 1].options[1].geste, cat);
+/** Garde le `n`-ième Talent tiré. */
+const garder = (d: CreatorDraft, n: number, cat: Catalogue) => apresLeGeste(d, echanges(d, cat)[n - 1].options[0].geste, cat);
 
 /** Le brouillon d'un humain, ses Talents tirés aux rangées sans utilisation de rangs `rangs` de leur table (0, 1, 2… par défaut). */
 function tire(cat: Catalogue, { carriere = 'erudit', espece = HUMAIN, rangs = [0, 1, 2, 3, 4] }: { carriere?: string; espece?: string; rangs?: readonly number[] } = {}): CreatorDraft {
@@ -45,30 +56,37 @@ describe.each([['4e', CAT_4E], ['5e', CAT_5E]] as const)('la Psychométrie contr
     const d = brouillonAuxJets(tire(cat), 'presentation', cat);
     const tires = speciesTalentRandomDrawn(d, cat).map((x) => x.ref.id);
     expect(tires.length).toBeGreaterThan(1);
-    const offre = echange(d, cat)!;
-    expect(offre.sujet).toMatchObject({ genre: 'echange', competence: { id: DON }, points: 5 });
-    expect(offre.options.map((o) => [o.genre === 'nom' && o.nom, o.choisie, o.refus])[0]).toEqual([t('crea.vue.aucunEchange'), true, null]);
-    expect(offre.options).toHaveLength(tires.length + 1);
+    expect(echanges(d, cat).map((r) => r.id)).toEqual(speciesTalentRandomDrawn(d, cat).map((x) => `echange/${x.adresse}`));
+    for (const { sujet, options } of echanges(d, cat)) {
+      expect(sujet).toEqual({ genre: 'echange' });
+      expect(options.map((o) => o.genre === 'nom' && [o.nom, o.choisie, o.refus, o.renvoi?.id])).toEqual([
+        [t('crea.vue.garderLeTalent'), true, null, undefined],
+        [t('crea.vue.echangeContre', { nom: refLabel('skills', { id: DON }, undefined, cat), n: 5 }), false, null, DON],
+      ]);
+    }
+    expect(garder(d, 1, cat), 'garder un Talent que rien ne cède').toBe(d);
 
     const cede = ceder(d, 2, cat);
     expect(etats(cede, cat)).toEqual(tires.map((_, i) => (i === 1 ? 'abandonne' : null)));
-    expect(echange(cede, cat)!.options.map((o) => o.choisie)).toEqual(offre.options.map((_, i) => i === 2));
+    expect(cedes(cede, cat)).toEqual(tires.map((_, i) => i === 1));
+    expect(garder(cede, 1, cat), 'garder un autre laisse l’échange').toBe(cede);
+    expect(cedes(ceder(cede, 1, cat), cat), 'un autre cédé déplace l’échange').toEqual(tires.map((_, i) => i === 0));
     expect(refusDuBrouillon(cede, cat)).toBeNull();
     const heros = (x: CreatorDraft) => { const h = buildHero(x, idsDeTest, 'don', cat); return { talents: h.talents.map((y) => y.talentId), don: h.skills.find((s) => s.id === DON)?.advances }; };
     const avant = heros(d);
     expect(avant.don).toBeUndefined();
     expect(heros(cede)).toEqual({ talents: avant.talents.filter((id) => id !== tires[1]), don: 5 });
 
-    const rendu = ceder(cede, 0, cat);
+    const rendu = garder(cede, 2, cat);
     expect(heros(rendu)).toEqual(avant);
     expect(etats(rendu, cat)).toEqual(tires.map(() => null));
   });
 
   it('elle ne s’offre qu’une fois un Talent tombé, à un humain, hors du Devin qui l’a de sa carrière', () => {
-    expect(echange(withCareer(withSpecies(newDraft(3, cat), HUMAIN), 'erudit'), cat), 'aucun Talent tombé').toBeUndefined();
-    expect(echange(tire(cat, { carriere: 'devin' }), cat), 'le Devin').toBeUndefined();
+    expect(echanges(withCareer(withSpecies(newDraft(3, cat), HUMAIN), 'erudit'), cat), 'aucun Talent tombé').toEqual([]);
+    expect(echanges(tire(cat, { carriere: 'devin' }), cat), 'le Devin').toEqual([]);
     const autre = tire(cat, { espece: 'halflings' });
-    expect([speciesTalentRandomDrawn(autre, cat).length > 0, echange(autre, cat)], 'une autre race qui tire des Talents').toEqual([true, undefined]);
+    expect([speciesTalentRandomDrawn(autre, cat).length > 0, echanges(autre, cat)], 'une autre race qui tire des Talents').toEqual([true, []]);
     const devenuDevin = withCareer(ceder(tire(cat), 1, cat), 'devin');
     expect(etats(devenuDevin, cat), 'l’offre cessée, le Talent revient').not.toContain('abandonne');
   });
@@ -85,7 +103,8 @@ describe.each([['4e', CAT_4E], ['5e', CAT_5E]] as const)('la Psychométrie contr
     const augure = (d: CreatorDraft): CreatorDraft => ({ ...d, speciesPlus5: [{ id: 'augure' }, ...d.speciesPlus5.slice(1)] });
     const d = brouillonAuxJets(tire(cat), 'presentation', cat);
     const incompatible = { motif: 'incompatible', avec: { type: 'skill', id: 'augure' } };
-    expect(echange(augure(d), cat)!.options.map((o) => o.refus)).toEqual(echange(d, cat)!.options.map((_, i) => (i ? incompatible : null)));
+    expect(refusDuDon(augure(d), cat)).toEqual(echanges(d, cat).map(() => incompatible));
+    expect(echanges(augure(d), cat).map((r) => r.options[0].refus), 'le garder reste libre').toEqual(echanges(d, cat).map(() => null));
     const tenu = augure(ceder(d, 1, cat));
     for (const refus of [validateStep(tenu, 'skills', cat), refusDeLaPage(tenu, 'skills.talents', cat)]) expect(refus).toEqual({ motif: 'competencePrise', competence: { id: DON }, raison: incompatible });
   });
@@ -112,7 +131,7 @@ describe('les tirages voisins d’un Talent cédé, création 4e (LDB 05 l.484)'
     const d = avecLeJetDuTalent(base, adresse, jet);
     const cede = ceder(d, 1, cat);
     expect([tiragesSansUtilisation(cede, cat), page(cede, cat).some((r) => r.id === `utilisation/${adresse}`)]).toEqual([[], false]);
-    expect(page(ceder(cede, 0, cat), cat).some((r) => r.id === `utilisation/${adresse}`)).toBe(true);
+    expect(page(garder(cede, 1, cat), cat).some((r) => r.id === `utilisation/${adresse}`)).toBe(true);
   });
 
   it('changer l’option « A ou B » qui portait le tirage cédé efface l’échange', () => {
@@ -141,7 +160,7 @@ describe('les tirages voisins d’un Talent cédé, création 4e (LDB 05 l.484)'
 
     const change = option(cede, 1);
     expect(speciesTalentRandomDrawn(change, cat).map((x) => [x.ref.id, x.rang, x.abandonne])).toEqual([[dansLOption.id, 0, false]]);
-    expect(echange(change, cat)!.options.map((o) => o.choisie)).toEqual([true, false]);
+    expect(cedes(change, cat)).toEqual([false]);
     const heros = buildHero(brouillonAuxJets(change, 'presentation', cat), idsDeTest, 'don', cat);
     expect([heros.talents.some((x) => x.talentId === dansLOption.id), heros.skills.some((x) => x.id === DON)]).toEqual([true, false]);
   });
@@ -156,11 +175,11 @@ describe('les tirages voisins d’un Talent cédé, création 4e (LDB 05 l.484)'
     const plein = brouillonAuxJets(avecLeJetDuTalent(deux, b.adresse, jet('guerrier-ne')), 'presentation', cat);
     const max = { motif: 'talentMax' };
     expect(etats(plein, cat)).toEqual([null, 'auMaxi', null]);
-    for (const rang of [0, 1, 2, 3]) expect(echange(ceder(plein, rang, cat), cat)!.options.map((o) => o.refus), `échange ${rang} pris`).toEqual([null, max, max, null]);
+    for (const [pris, x] of [plein, ...[1, 2, 3].map((n) => ceder(plein, n, cat))].entries()) expect(refusDuDon(x, cat), `échange ${pris} pris`).toEqual([max, max, null]);
     expect(refusDuBrouillon(ceder(plein, 3, cat), cat)).toBeNull();
 
     const avant = ceder(deux, 1, cat);
-    expect(echange(avant, cat)!.options.map((o) => o.refus), 'avant le double').toEqual([null, null, null]);
+    expect(refusDuDon(avant, cat), 'avant le double').toEqual([null, null]);
     const tenu = brouillonAuxJets(avecLeJetDuTalent(avant, b.adresse, jet('guerrier-ne')), 'presentation', cat);
     for (const refus of [validateStep(tenu, 'skills', cat), refusDeLaPage(tenu, 'skills.talents', cat)]) expect(refus).toEqual({ motif: 'competencePrise', competence: { id: DON }, raison: max });
   });

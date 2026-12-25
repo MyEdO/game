@@ -293,16 +293,23 @@ describe('la création d’un héros au gabarit du kit', () => {
       .toEqual([['utilisation/9/0', { type: 'utilisation/9/0', args: [] }], ['utilisation/9/1', { type: 'utilisation/9/1', args: [] }]]);
   });
 
-  it('l’échange d’un Talent tiré se dessine à la suite des tirés, son libellé et chaque Talent à céder à son geste, l’abandonné à son état (VDM 03 l.600)', () => {
+  it('l’échange d’un Talent tiré s’ouvre à son détail, sous son utilisation quand il en a une : rubrique, options et gestes ; la place des tirés n’en porte que l’état (VDM 03 l.600)', () => {
     const tire = (i: number, nom: string, etat: string | null = null): Puce => ({ ...puce(`tire/${i}`, nom, etat), page: entite(`tire/${i}`, nom, [puce('de', 'd100', '15')]) });
-    const echange = { ...choix('echange/don', [bouton('echange/don/0', 'Aucun échange'), bouton('echange/don/1', 'Chanceux', { presse: true })]), libelle: 'Don (+5) à la place d’un Talent tiré' };
-    const z = zones('skills.talents', [tire(0, 'Chanceux', 'Abandonné'), echange]);
+    const echange = (i: number, pris: boolean) => ({ ...choix(`echange/${i}`, [bouton(`echange/${i}/0`, 'Le garder', { presse: !pris }), bouton(`echange/${i}/1`, 'Don (+5)', { presse: pris })]), libelle: 'Abandonner ce Talent' });
+    const utilisation = { ...choix('utilisation/1', [bouton('utilisation/1/0', 'Peinture')]), libelle: 'Utilisation de Artiste' };
+    const z = zones('skills.talents', [tire(0, 'Chanceux', 'Abandonné'), echange(0, true), tire(1, 'Artiste'), utilisation, echange(1, false)]);
     z['creation.titre'] = [{ ...ligne('page', 'titre'), etapes: [bouton('skills.talents', 'Talents', { presse: true })] }];
-    const rangee = place(poser(z, 'tire/0'), 'rangee-3')!;
-    expect(rangee.querySelector('.tire .precision')!.textContent).toBe('Abandonné');
-    expect(rangee.textContent).toContain('Don (+5) à la place d’un Talent tiré');
-    expect([...rangee.querySelectorAll<HTMLElement>('[data-jeu]')].map((e) => [e.dataset.id, JSON.parse(e.dataset.jeu!), e.textContent]))
-      .toEqual([['echange/don/0', { type: 'echange/don/0', args: [] }, 'Aucun échange'], ['echange/don/1', { type: 'echange/don/1', args: [] }, 'Chanceux']]);
+    const lu = (presse: string) => {
+      const page = poser(z, presse);
+      const detail = page.querySelector<HTMLElement>('#detail')!;
+      expect([page.querySelectorAll('#choix [data-id^="echange/"]').length, page.querySelector('.restes')], 'hors de la place des tirés').toEqual([0, null]);
+      expect(place(page, 'rangee-3')!.querySelector('.tire .precision')!.textContent).toBe('Abandonné');
+      return [[...detail.querySelectorAll('[data-primitive="rubrique"]')].map((r) => r.textContent),
+        [...detail.querySelectorAll<HTMLElement>('.mineurs .etiquette')].map((e) => [e.dataset.id, JSON.parse(e.dataset.jeu!).type, e.textContent, e.className.includes('or')])];
+    };
+    expect(lu('tire/0')).toEqual([['Abandonner ce Talent'], [['echange/0/0', 'echange/0/0', 'Le garder', false], ['echange/0/1', 'echange/0/1', 'Don (+5)', true]]]);
+    expect(lu('tire/1')).toEqual([['Utilisation de Artiste', 'Abandonner ce Talent'],
+      [['utilisation/1/0', 'utilisation/1/0', 'Peinture', false], ['echange/1/0', 'echange/1/0', 'Le garder', true], ['echange/1/1', 'echange/1/1', 'Don (+5)', false]]]);
   });
 
   for (const [type, n] of [['choix', 2], ['liste', 12]] as const) {

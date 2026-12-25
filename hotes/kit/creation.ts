@@ -89,16 +89,16 @@ export const CREATION: Parcours<PageDeCreation> = {
         corps: { zone: CORPS, piece: 'competences', rubrique: 'Compétences de carrière' },
         pied: { zone: CORPS, ids: ['competence/'], piece: 'bareme', lit: true },
       },
-      detail: { ruban: { ligne: 'note' }, ids: ['competence/'], piece: 'competence', avec: { 'competence/': 'specialite/' } },
+      detail: { ruban: { ligne: 'note' }, ids: ['competence/'], piece: 'competence', avec: { 'competence/': ['specialite/'] } },
     },
     'skills.talents': {
       choix: {
         'rangee-1': { zone: CORPS, ids: ['acquis/'], piece: 'acquis', rubrique: 'Talents de race' },
         'rangee-2': { zone: CORPS, ids: ['option/'], piece: 'options', rubrique: 'Au choix', classe: 'deux' },
-        'rangee-3': { zone: CORPS, ids: ['tirage', 'tire/', 'relance/', 'utilisation/', 'echange/'], piece: 'tires', filet: true },
+        'rangee-3': { zone: CORPS, ids: ['tirage', 'tire/', 'relance/', 'utilisation/'], piece: 'tires', filet: true },
         'rangee-4': { zone: CORPS, ids: ['talentDeCarriere'], piece: 'options', rubrique: 'Talent de carrière', note: 'un seul', classe: 'deux', filet: true },
       },
-      detail: { ruban: { selon: { talentDeCarriere: 'Talent de carrière', 'tire/': 'Talent tiré' } }, ids: ['talentDeCarriere', 'tire/'], piece: 'talent', avec: { talentDeCarriere: 'sorts', 'tire/': 'utilisation/' } },
+      detail: { ruban: { selon: { talentDeCarriere: 'Talent de carrière', 'tire/': 'Talent tiré' } }, ids: ['talentDeCarriere', 'tire/'], piece: 'talent', avec: { talentDeCarriere: ['sorts'], 'tire/': ['utilisation/', 'echange/'] } },
     },
     trappings: {
       choix: {
