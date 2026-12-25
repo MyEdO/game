@@ -832,7 +832,7 @@ L'Arche de l'Unité est un grand monument qui sert à glorifier les deux traditi
 
 Chaque jambe de l'arche contient une alcôve à tout moment occupée par un chevalier, au garde-à-vous et en armure de cérémonie complète. Un Chevalier du Loup Blanc occupe l'une de ces niches, et un Chevalier Panthère occupe l'autre. Les gardes sont relevés toutes les quatre heures, mais tenir ce poste demeure une tâche ennuyeuse et pénible, généralement confiée aux membres les plus jeunes des ordres, ou comme punition en réponse à une infraction mineure.
 
-## **LE GRAND PARC**
+### **LE GRAND PARC**
 
 Il s'agit du plus grand parc de Middenheim, et il est ouvert au public en permanence. De larges allées de gravier y serpentent à travers des étendues de gazon constellées d'arbres. Il se trouve approximativement au centre de la Cité. Le parc est entouré par une avenue bordée d'arbres appelée le Garten Ring.
 
