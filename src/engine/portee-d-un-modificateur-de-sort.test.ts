@@ -98,7 +98,7 @@ describe('le contexte d’un Test', () => {
     expect([tenu('etat', 'entrave'), tenu('oppose', 'influence'), tenu('entrave', 'etat'), tenu('influence', 'oppose')]).toEqual([true, true, false, false]);
   });
 
-  it.each(['influence', 'localiser', 'entrave', 'frenesie', 'secondeVue'] as const)('un bonus borné à `%s` ne pèse que là', (vise) => {
+  it.each(['influence', 'localiser', 'entrave', 'frenesie', 'secondeVue', 'magieLocalisee', 'pisteDeBlesse', 'veracite'] as const)('un bonus borné à `%s` ne pèse que là', (vise) => {
     const c = poser(hero(), { op: 'testMod', amount: 10, contexte: vise });
     expect([{ contexte: vise }, {}].map((q) => combatTestPenalty(c, { skill: 'perception', ...q }, cat))).toEqual([10, 0]);
   });

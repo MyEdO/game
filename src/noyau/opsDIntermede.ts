@@ -58,7 +58,10 @@ import {
   type EtatDesEntreprises, type IdDeSource,
 } from './entreprises';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
-import type { IdDeRegion } from '../lib/idDeLieu';
+import type { IdDeLieu, IdDeRegion } from '../lib/idDeLieu';
+import { estUneRecoltePerdue, recolteDuLieu, recoltePerdue } from './terreDesLieux';
+import { catalogueDu } from '../engine/catalogueDu';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { leverLesMarques } from './marques';
 import { amenager } from './amenagements';
 import { t } from '../i18n';
@@ -77,10 +80,10 @@ export type ModificateurDuMarcheDIntermede = Pick<OpDuMarcheDIntermede, 'prixDes
 };
 
 /** L'état que lisent les modificateurs du marché. */
-export type EtatDuMarche = Parameters<typeof ouSeTient>[0] & Pick<Jeu, 'worldMap' | 'modificateursDuMarcheDIntermede'>;
+export type EtatDuMarche = Parameters<typeof ouSeTient>[0] & Pick<Jeu, 'worldMap' | 'modificateursDuMarcheDIntermede' | 'terre' | 'gameTime'> & Partial<CatalogueDeLaPartie>;
 
-/** Où se lit un prix du marché : la région où il se tient, `undefined` hors de toute région. */
-type PositionDuMarche = { region: Region | undefined };
+/** Où se lit un prix du marché : la région où il se tient, `undefined` hors de toute région, et son lieu, absent en route. */
+type PositionDuMarche = { region: Region | undefined; lieu?: IdDeLieu | undefined };
 
 /** La région où se tient le groupe (`ouSeTient`, `regionDe`). MyEdO/game#5490 */
 export const regionOuSeTientLeGroupe = (s: EtatDuMarche): Region | undefined => regionDe(s.worldMap, ouSeTient(s));
@@ -315,10 +318,16 @@ function poserLeModificateurDuMarche(get: Get, set: Set, o: OpDuMarcheDIntermede
 }
 
 /** Les modificateurs du marché qui touchent `position`, par défaut la région du groupe : sans région, ou tirés dans sa
- *  région ou l'une de ses régions parentes (`dansLaRegion`). LDB 22 l.64 ; MyEdO/game#5490 */
+ *  région ou l'une de ses régions parentes (`dansLaRegion`) ; à un lieu dont la terre dit la récolte (`recolteDuLieu`), c'est elle qui
+ *  compte. LDB 22 l.64 ; RM 48 l.67 ; MyEdO/game#5490 */
 export function modificateursDuMarche(s: EtatDuMarche, position?: PositionDuMarche): ModificateurDuMarcheDIntermede[] {
-  const region = position ? position.region : regionOuSeTientLeGroupe(s);
-  return s.modificateursDuMarcheDIntermede.filter((effet) => effet.region === undefined || dansLaRegion(s.worldMap, effet.region, region));
+  const { region, lieu }: PositionDuMarche = position ?? { region: regionOuSeTientLeGroupe(s), lieu: lieuDuGroupe(s)?.id };
+  const deLaRegion = s.modificateursDuMarcheDIntermede.filter((effet) => effet.region === undefined || dansLaRegion(s.worldMap, effet.region, region));
+  const recolte = lieu && recolteDuLieu(s, lieu);
+  if (!recolte) return deLaRegion;
+  const cat = catalogueDu(s);
+  const perdue = recoltePerdue(cat);
+  return [...deLaRegion.filter((effet) => !estUneRecoltePerdue(effet.source, cat)), ...(recolte === 'perdue' ? perdue.ops.flatMap((o) => (o.op === 'modificateurDuMarche' ? [{ ...o, source: perdue.id }] : [])) : [])];
 }
 
 export function motifDuRefusDuPrixDesAliments(s: Jeu, position?: PositionDuMarche): { raison: RaisonDuRefus; entree: EntreeDuJournal } | null {

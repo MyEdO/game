@@ -738,6 +738,8 @@ export interface AttackResult {
   absorption?: number;
   /** Le Bonus d'Endurance que la cible compte une seconde fois contre CE coup, son amorti consommé. LSS 42 l.65 */
   amorti?: number;
+  /** Les Blessures que l'attaquant rend à la cible par CE coup, son report consommé. DSLF 024 l.11 */
+  report?: number;
   /** +1 Avantage gagné par l'attaquant (true) ou le défenseur (false), null = aucun. */
   advantageTo: Exclude<VainqueurOppose, 'egalite'> | null;
   defenderDefeated: boolean;
@@ -2118,9 +2120,12 @@ export function lieuxDuCoup(location: HitLocation | undefined, relancee: HitLoca
 }
 
 /** Les `blessures` d'un coup, moins le Bonus d'Endurance qu'un amorti compte une seconde fois, jusqu'à une, puis celles que
- *  l'objet de la cible en retranche. ADE II 04 l.481 ; LSS 42 l.65 */
-export const blessuresApresAbsorption = (blessures: number, { absorption = 0, amorti = 0 }: Pick<AttackResult, 'absorption' | 'amorti'>): number =>
-  Math.max(0, Math.max(Math.min(1, blessures), blessures - amorti) - absorption);
+ *  l'objet de la cible en retranche ; celles que l'attaquant rend s'y ajoutent s'il en reste. ADE II 04 l.481 ; LSS 42 l.65 ;
+ *  DSLF 024 l.11 */
+export const blessuresApresAbsorption = (blessures: number, { absorption = 0, amorti = 0, report = 0 }: Pick<AttackResult, 'absorption' | 'amorti' | 'report'>): number => {
+  const reste = Math.max(0, Math.max(Math.min(1, blessures), blessures - amorti) - absorption);
+  return reste && reste + report;
+};
 
 /** Le compte d'une touche d'arme après `n` Déviations (`usee` : `apresDeviations`), au jet comme à l'application ; ne tire rien.
  *  LDB 18 l.44, l.53, l.55 ; LDB 63 l.19, l.21, l.30, l.32, l.78 ; LDB 60 l.50 ; AA 07 l.65 ;

@@ -7,6 +7,7 @@ import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
 import { traitsPortes } from '../engine/talentsPossedes';
 import { EFFET_BETE_EN_FUITE, estDistrait } from '../engine/effetsActifs';
 import { gestesDesEffets } from '../engine/gesteOffert';
+import { garderLesBlessures } from '../engine/reportDesBlessures';
 import { nomDe } from '../engine/nom';
 import { maxBy } from '../engine/pick';
 import { armeDuTraitArme } from '../engine/creatureEquip';
@@ -875,6 +876,7 @@ import {
   maxFingersLostForWeapon,
   plaiesDuCoup,
   reinjuryBleed,
+  opsDuPorteur,
 } from '../engine/trauma';
 import {
   effectiveWeaponDamage,
@@ -2962,26 +2964,32 @@ export function poursuivreLesFrappes(get: Get, set: SetFn, file: FileDeFrappes):
   jouerLesClotures(get, set, file.fin);
 }
 
+/** `c` fuit-il sans rien donner à ses adversaires (op `fuiteSansRiposte`) ? AA 06 l.507 */
+export const fuitSansRiposte = (c: Combatant, cat: Catalogue): boolean => opsDuPorteur(c, 'fuiteSansRiposte', cat).length > 0;
+
 /**
  * LA FUITE de `mover` devant `foe`, choisie au Désengagement (`desengagement.fuir`) ou imposée
  * (`fuiteDeLaMontureNonDressee`) : le bouclier du binôme lâché sous un État qui force la fuite, l'élan des adversaires
- * Engagés (`adversairesEngages`), puis, sous `fuiteDuCRB`, la poursuite que `sortie` joue : chaque adversaire Engagé
+ * Engagés (`adversairesEngages`), sauf d'un fuyard qui part sans riposte (`fuitSansRiposte`), puis, sous `fuiteDuCRB`, la poursuite que `sortie` joue : chaque adversaire Engagé
  * qui a le Momentum joue son créneau (`creneauDeFuite`), le joueur choisit pour le sien, l'IA frappe, puis le fuyard gagne
  * ses États Brisés et part (`completeFlee`) ; le fuyard tombé, tout s'arrête. Rend
- * `false` hors de la Fuite du CRB. LDB 15 l.63 ; CRB 035 l.57 ; ZI 13 l.193
+ * `false` hors de la Fuite du CRB. LDB 15 l.63 ; CRB 035 l.57 ; ZI 13 l.193 ; AA 06 l.507
  */
 export function fuirDevant(get: Get, set: SetFn, mover: Combatant, foe: Combatant, sortie: (suite: () => void) => void): boolean {
   const cat = get().catalogue;
   if (isActionLocked(mover, cat)) lacherLeBouclierDuBinome(get, set, mover);
-  campGain(get, foe, 1, 'fuiteAdverse');
-  foe.gainedAdvThisRound = true;
   const engages = adversairesEngages({ active: mover, battle: get().battle! }, cat);
-  for (const f of engages) campGain(get, f, 1, 'fuiteAdversesEngages');
+  const riposte = !fuitSansRiposte(mover, cat);
+  if (riposte) {
+    campGain(get, foe, 1, 'fuiteAdverse');
+    foe.gainedAdvThisRound = true;
+    for (const f of engages) campGain(get, f, 1, 'fuiteAdversesEngages');
+  }
   if (!regleDElanJoue('fuiteDuCRB', cat)) return false;
   sortie(() => {
     journaliser(get, set, [], 'fuite', { extra: [evDuGeste('fuite', { id: mover.id, nom: nomDe(mover) }, { verbe: 'joue', entite: { kind: 'regle', id: 'fuite' } })] });
     poursuivreLesFrappes(get, set, {
-      frappes: engages.map((f) => ({ frappeurId: f.id, cibles: [mover.id], cle: 'fuite', label: tr('cs.fuiteCreneau'), flow: creneauDeFuite(), arretSansCible: true })),
+      frappes: (riposte ? engages : []).map((f) => ({ frappeurId: f.id, cibles: [mover.id], cle: 'fuite', label: tr('cs.fuiteCreneau'), flow: creneauDeFuite(), arretSansCible: true })),
       fin: [{ verbe: 'completerLaFuite', moverId: mover.id, foeId: foe.id, brises: fuitSansBrise(mover, cat) ? 0 : engages.length }],
     });
   });
@@ -5138,7 +5146,7 @@ function appliquerLaTouche(
   clearActorAim(get, set, attacker.id);
   // Sauvegardes SYNCHRONES « après la touche » en registre ordonné (noyau/combat/hitModifiers) :
   // 5 réveil d'un dormeur → 8 Bouclier anti-flèches → 10 sauvegarde « 1d10 ≥ Indice », UNIQUE (traits
-  // propres ET Trait octroyé par un Dôme, RNG) → 20 Destin avant les Dégâts → 30 absorption d'un objet → 35 premier coup amorti → 40 Martyr → 50 mode de touche.
+  // propres ET Trait octroyé par un Dôme, RNG) → 20 Destin avant les Dégâts → 30 absorption d'un objet → 35 premier coup amorti → 40 Martyr → 50 mode de touche → 60 Blessures rendues.
   // Chaque modifier RE-TESTE l'état courant de `res` et le TRANSFORME — ordre encodé par `order`.
   // Un modifier ne suspend RIEN lui-même : il DÉCLARE (`ouvrirSauvegarde`, `ouvrirLeDestin`), c'est ICI que la
   // fenêtre s'ouvre et la résolution se suspend, AUCUNE mutation de la cible avant (ni Empoignade, ni mort-auto, ni
@@ -5350,6 +5358,7 @@ function appliquerLaTouche(
   // sur PB) alimentent les Conditions Flow de gating. LDB 85 l.98, l.278 ; LDB 14 l.159
   const auJournal = (id: string) => (entree: EntreeDuJournal): void => { log.push(ev('etat', entree, id)); };
   if (toucheNonIgnoree(res)) emitCombatEvent('onHit', { get, set, battle, self: attacker, sink: auJournal(target.id), triggerCtx: { victim: target, weapon, jet: jetPourToucherDe(res), woundsDealt: res.woundsLost, blessuresRecues: res.woundsLost, margin: res.netSL, location: res.location, attackKind: creatureAttackKind(weapon), attackType: weapon.type } });
+  garderLesBlessures(target, attacker, res.woundsLost ?? 0, get().catalogue);
   // Le touché réagit à la touche, l'attaquant en `victim`, les faits de son arme à plat. LRCC 23 l.245
   if (toucheNonIgnoree(res)) emitCombatEvent('onHitTaken', { get, set, battle, self: target, audience: [target], location: res.location, sink: auJournal(attacker.id), triggerCtx: { victim: attacker, woundsDealt: res.woundsLost, margin: res.netSL, location: res.location, ...faitsDeLArmeAdverse(weapon, get().catalogue) } });
   // Combat de masse (ADE II 08 l.139/145) : une Scène de COMBAT compte les touches des PJ sur l'ennemi
@@ -10165,7 +10174,7 @@ function appliquerToucheDeProjectile(get: Get, set: SetFn, ch: ToucheDeProjectil
   let infligees = 0;
   // LDB 43 l.107 ; LDB 14 l.3.
   if (toucheAvecPrise(coup) && (mres.woundsLost || mres.degatsTransferes || plaieSurDegats(cible, loc, coup))) {
-    const touche: ToucheDeProjectile = { ...ch, mres };
+    const touche: ToucheDeProjectile = { ...ch, mres, ...(coup.amorti !== undefined ? { amorti: coup.amorti } : {}), ...(coup.report !== undefined ? { report: coup.report } : {}) };
     const suspendu: CoupSuspendu = { mode: 'projectile', touche };
     const planifie = planifierLesCritiques(get, set, {
       attacker: caster, target: cible, coup: suspendu, decides: ch.critiques ?? [],
@@ -10185,6 +10194,7 @@ function appliquerToucheDeProjectile(get: Get, set: SetFn, ch: ToucheDeProjectil
     lignes.push(...consequences);
   }
   const infligeesALaCible = Math.min(blessures, currentBefore);
+  garderLesBlessures(cible, caster, infligeesALaCible, get().catalogue);
   // Effets ADDITIONNELS d'un Projectile sur la cible (« Grands feux d'U'Zhul » : +2 En flammes, À
   // Terre ; « Drain » : soigne le lanceur) — lus depuis `spell.effects` (Flow éditable, feuilles
   // `on:'target'`).

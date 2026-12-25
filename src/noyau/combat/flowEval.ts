@@ -33,6 +33,7 @@ import {
 import { deployerLesOptions } from '../../engine/optionsDuChoix';
 import { effectivelyHostile } from '../../engine/relations';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
+import { deSaReserve } from '../../data/schemas/grammaire/mecanique';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import type { faitsDuLieu } from '../faitsDuLieu';
 
@@ -64,9 +65,9 @@ export const optionsAdmises = <E>(options: readonly OptionDeChoix<E>[], lanceur:
   deployerLesOptions(options, cible, cat).filter((o) => !o.quand || evalCondition(o.quand, combatConditionCtx(cible, { caster: lanceur, catalogue: cat }), cat));
 
 /** L'option que `cible` prend d'elle-même d'un choix que `lanceur` lui laisse (`choix.par`) : un adversaire, la première qui lui ouvre
- *  un Test, tout autre la première qui n'en ouvre pas ; la dernière quand aucune ne l'emporte. LDB 43 l.70 ; ADE2 02 l.808 */
+ *  un Test ou qu'il paie de sa Détermination, tout autre la première qui n'en ouvre pas ; la dernière quand aucune ne l'emporte. LDB 43 l.70 ; ADE2 02 l.808 ; EDOC 13 l.430 */
 export function reponseDeLaCible<E>(options: readonly OptionDeChoix<E>[], lanceur: Combatant | undefined, cible: Combatant): OptionDeChoix<E> {
-  const resiste = (o: OptionDeChoix<E>): boolean => !!o.flow && flowHasTest(o.flow);
+  const resiste = (o: OptionDeChoix<E>): boolean => deSaReserve(o.cout) || (!!o.flow && flowHasTest(o.flow));
   const derniere = optionDOffice(options);
   if (options.every(resiste) || !options.some(resiste)) return derniere;
   const veutResister = !!lanceur && effectivelyHostile(lanceur, cible);

@@ -16,6 +16,7 @@ import type {
   EffectSource,
   ContexteDeTest,
   Main,
+  Enfant,
   ItemInstance,
   LigneDeDR,
   LigneDeModificateur,
@@ -158,10 +159,12 @@ export interface ScheduledRespawn {
 /** L'événement de port `id` de l'escale à `placeId`, sous la permission `relache` de faire relâche à terre.
  *  MDG 15 l.129, l.245 */
 export interface EvenementDePort { id: string; placeId: IdDeLieu; relache: boolean }
+/** Une naissance à venir : la mère et le père, leur id et leur nom au jour de la conception. LDB 43 l.50 */
+export interface NaissanceAVenir { mere: Enfant['avec']; pere: Enfant['avec'] }
 /** Entrée de la file d'effets PROGRAMMÉS (runtime, Lot 0), déclenchée quand l'horloge atteint `executeAt`
- *  (minute absolue `gameTime`), sauf si `cancelFlag` a été posé entre-temps. Trois charges possibles : un
+ *  (minute absolue `gameTime`), sauf si `cancelFlag` a été posé entre-temps. Quatre charges possibles : un
  *  `flow` (minuterie `delayedEffect` : exécuté via runFlow → branches/Test possibles) OU un `respawn`
- *  (reconstitution d'une créature à la mort — résolu par `applySummon`) OU un `evenementDePort`. */
+ *  (reconstitution d'une créature à la mort — résolu par `applySummon`) OU un `evenementDePort` OU une `naissance`. */
 export interface ScheduledEffect {
   executeAt: number;
   flow?: Flow;
@@ -169,6 +172,8 @@ export interface ScheduledEffect {
   respawn?: ScheduledRespawn;
   /** L'événement de port tiré à l'accostage, qui survient à son heure. MDG 15 l.129 */
   evenementDePort?: EvenementDePort;
+  /** La naissance à son terme, éteinte si la mère n'y vit plus (`noyau/enfants.ts`). LDB 43 l.50 */
+  naissance?: NaissanceAVenir;
   /** Le détenu dont l'effet est le terme : retiré avec sa détention (`noyau/justiceFlow.ts`). MyEdO/game#7420 */
   detenu?: string;
 }
@@ -920,6 +925,10 @@ export interface ToucheDeProjectile {
   destin?: AttackResult['destin'];
   /** Les Blessures que l'objet porté a retranchées de la touche, jumelles d'`AttackResult.absorption`. ADE II 04 l.481 */
   absorption?: AttackResult['absorption'];
+  /** Le Bonus d'Endurance compté une seconde fois et les Blessures rendues par la touche déjà passée par les modificateurs,
+   *  jumeaux d'`AttackResult.amorti` et d'`AttackResult.report`. LSS 42 l.65 ; DSLF 024 l.11 */
+  amorti?: AttackResult['amorti'];
+  report?: AttackResult['report'];
   /** Les effets du cœur du vortex qui touche la cible, joués après ceux du Sort, une fois la touche non ignorée. VDM 09 l.303 ;
    *  CRB 025 l.25 */
   coeur?: Flow;
@@ -1970,6 +1979,9 @@ export type Cloture =
   /** La peine que garde le membre rééduqué de `heroId`, posée une fois sa durée `duree`, en minutes, liée (`medicFlow.ts`).
    *  LDB 18 l.120, l.179 */
   | { verbe: 'poserLaPeineDeReeducation'; heroId: string; ops: GameOp[]; critiqueId?: string; duree: FormuleLiee; label: string }
+  /** L'enfant de `mere` et `pere` naît, conçu pour le terme `terme`, une fois sa pièce tombée : `sexe` 1, fille ; 2, fils
+   *  (`noyau/enfants.ts`). LDB 43 l.50 */
+  | { verbe: 'naitre'; naissance: NaissanceAVenir; terme: number; sexe: FormuleLiee; label: string }
   /** Les jours `duree` d'un travail fini au chantier, au moins un, passés une fois liés (`seaVoyageFlow.ts`).
    *  MDG 15 l.254 ; MDG 12 l.230, l.293 */
   | { verbe: 'passerLesTravaux'; duree: FormuleLiee; label: string }
@@ -2010,7 +2022,7 @@ export type Cloture =
 export interface SoupconDObjet { objet: string; activite?: EffectSource; nombre: number; soupcons: string[] }
 
 /** Une clôture dont les valeurs se lient à la porte avant qu'elle se joue (`combatEffects.lierLaSuite`), libellée. */
-export type ClotureALier = Extract<Cloture, { verbe: 'reprendreFlow' | 'reprendreFlowDeCombat' | 'reprendreAvecLeTuteur' | 'jouerLUsage' | 'poserLaPeineDeReeducation' | 'denouerLeContrecoup' | 'passerLesTravaux' }> & { label: string };
+export type ClotureALier = Extract<Cloture, { verbe: 'reprendreFlow' | 'reprendreFlowDeCombat' | 'reprendreAvecLeTuteur' | 'jouerLUsage' | 'poserLaPeineDeReeducation' | 'denouerLeContrecoup' | 'passerLesTravaux' | 'naitre' }> & { label: string };
 
 /**
  * CONTEXTE d'une feuille d'ops PORTÉ jusqu'à sa reprise (#1508, #2689) — la partition TOTALE d'`OpsCtx`

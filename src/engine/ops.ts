@@ -140,7 +140,7 @@ import {
   mutationById,
   tirerLaMutation,
 } from '../data/schemas/catalogue/mutations';
-import { easeExposure, corruptionEaseSteps, recoitLaCorruption, tablesDeCiblesDe } from './corruption';
+import { easeExposure, corruptionEaseSteps, recoitLaCorruption, tableDeMutationTiree, tablesDeCiblesDe } from './corruption';
 import { jouerLOpDeJauge } from './faitsDeJauge';
 import { dejaCompte, etatDeLaJauge, jaugeDuCatalogue, passifsDesJaugesDuPersonnage, tientLaJauge } from './jauges';
 import { etatsSansEffetSurLAttaque } from './combatFeatures/dispatch';
@@ -278,7 +278,7 @@ import { norm } from '../lib/normalize';
 import { armeAuProfilDeLaForme, conjureFormOptions, equipConjuredWeapon, specDArmeInvoquee } from './conjuredWeapons';
 import { competencesDeLaForme, formeDeLaMetamorphose, polymorphOps } from './polymorph';
 import { jusquALaFinDuProchainTourDe, jusquALaFinDuTourDe, jusquAuDebutDuProchainTourDe, type Duration } from './duration';
-import { fermerLeGesteOffert } from './gesteOffert';
+import { cumulerLeGesteOffert, fermerLeGesteOffert } from './gesteOffert';
 import { effetsAgissants, memeSource, passifsSousCondition, suspendSource } from './suspension';
 import { eligibleTalent, oublierLeSort } from './grimoire';
 import { tirerLeSort } from './lecture'; // cycle runtime (lecture→items→ops) : appelé à l'application, jamais à l'init du module
@@ -1275,6 +1275,12 @@ export interface OpsCtx {
   /** Branché par la couche state (`noyau/revelation.crochetDeRevelation`) : rend ce que `op` révèle de `cible` au lanceur, `quantite`
    *  étant son rayon en mètres ou son nombre d'indices. Sans crochet (moteur pur), l'op ne dit rien. #6255 */
   onRevelation?: (cible: Combatant, op: Extract<GameOp, { op: 'reveler' }>, quantite: number, ctx: OpsCtx) => EntreeDuJournal[];
+  /** Branché par la couche state (`noyau/terreDesLieux.crochetDeLaTerre`) : pose au lieu du groupe la terre de `op`, pour `n` saisons ou
+   *  années, et rend ce qui s'écrit au journal. Sans crochet (moteur pur), l'op reste inerte. #6255 */
+  onTerre?: (op: Extract<GameOp, { op: 'poserLaTerre' }>, n: number) => EntreeDuJournal[];
+  /** Branché par la couche state (`noyau/enfants.crochetDeLaConception`) : l'enfant que conçoit `parent`, qui vient de consentir, avec
+   *  qui a consenti au même lancer. Sans crochet (moteur pur), le consentement tient sans effet. LDB 43 l.50 */
+  onConception?: (parent: Combatant) => EntreeDuJournal[];
   /** Branché par la couche state (`noyau/combatFlow.crochetDuCavalier`) : joue le Flow d'`auCavalier` sur le cavalier de `cible`, ou
    *  jette `cible` de sa monture. Sans crochet (moteur pur), l'op reste inerte. VDM 11 l.263 */
   onCavalier?: (op: Extract<GameOp, { op: 'auCavalier' | 'desarconner' }>, cible: Combatant, ctx: OpsCtx) => EntreeDuJournal[];
@@ -1537,7 +1543,7 @@ export const OPS_CTX_PAR_REFERENCE = ['caster', 'victime', 'hull', 'crew'] as co
  *  le nom des individus, le résolveur d'objets et les hooks de Corruption (`noyau/corruptionFlow.crochetsDeCorruption`), de perte hors coup, d'Avantage
  *  et du sol, qui reçoivent leur cible en argument (`onOpposingAdvantage` sur le porteur `caster`), et les dés eux-mêmes (relus sur les étapes
  *  sœurs — jamais recopiés). */
-export const OPS_CTX_REBATIS = ['idNeuf', 'catalogue', 'resolveTrapping', 'onCorruption', 'onCorruptionExposure', 'onProjectile', 'onPerteHorsCoup', 'onBlessureCritique', 'onDissiperLesMalefices', 'onRevelation', 'onTestImpose', 'onPieceMenacee', 'onChute', 'onTempsDeMaladie', 'onGainAdvantage', 'onSpendAdvantage', 'onOpposingAdvantage', 'onLacher', 'onZone', 'onInvocation', 'onReconstitution', 'onImparfaite', 'onOups', 'onTerreur', 'onPoussee', 'onTeleportation', 'onChoixDOp', 'onBetePossedee', 'onCavalier', 'onDon', 'nomDIndividu', 'des', 'onOccupant'] as const;
+export const OPS_CTX_REBATIS = ['idNeuf', 'catalogue', 'resolveTrapping', 'onCorruption', 'onCorruptionExposure', 'onProjectile', 'onPerteHorsCoup', 'onBlessureCritique', 'onDissiperLesMalefices', 'onRevelation', 'onTerre', 'onConception', 'onTestImpose', 'onPieceMenacee', 'onChute', 'onTempsDeMaladie', 'onGainAdvantage', 'onSpendAdvantage', 'onOpposingAdvantage', 'onLacher', 'onZone', 'onInvocation', 'onReconstitution', 'onImparfaite', 'onOups', 'onTerreur', 'onPoussee', 'onTeleportation', 'onChoixDOp', 'onBetePossedee', 'onCavalier', 'onDon', 'nomDIndividu', 'des', 'onOccupant'] as const;
 
 type CleClassee =
   | (typeof OPS_CTX_GELES)[number] | (typeof OPS_CTX_PAR_REFERENCE)[number]
@@ -1650,7 +1656,7 @@ export type RaisonSansObjet =
   | { op: 'transform' | 'endTransform' }
   /** La journée déjà couverte, ou le Bonus d'Endurance atteint en journées d'en-cas de suite. TAV 16 l.89 */
   | { op: 'nourrir'; cause: 'journeeCouverte' | 'enCasDeSuite' }
-  | { op: 'removePsychTrait' | 'sinMod' | 'retirerLIvresse' | 'consacrerLeCorps' | 'ranimer' | 'cureDisease' | 'cureCriticalWound' | 'abregerLaFracture' | 'aideMedicale' | 'preventInfection' | 'convalescenceAbregee' | 'suppressSymptom' }
+  | { op: 'rollMutation' | 'removePsychTrait' | 'sinMod' | 'retirerLIvresse' | 'consacrerLeCorps' | 'ranimer' | 'cureDisease' | 'cureCriticalWound' | 'abregerLaFracture' | 'aideMedicale' | 'preventInfection' | 'convalescenceAbregee' | 'suppressSymptom' }
   /** `perdues` : le genre d'Exposition dont l'op ne rend que les Blessures. MSRC 04 l.213 */
   | { op: 'heal'; perdues?: ExposureKind }
   /** Aucune maladie active à raccourcir, `ciblee` par l'op, ou toutes `benie`s déjà. */
@@ -1858,6 +1864,7 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
       const retirable = c.conditions.some((x) => (x.id === id || entreeDe('etats', x.id, cat)?.retireAvec?.some((e) => e === id)) && (verrouille || pionsRetirables(c, x.id, false, cat) > 0));
       return retirable ? null : { op: 'removeCondition', etat: id };
     }
+    case 'rollMutation': return o.table || c.species !== undefined ? null : { op: 'rollMutation' };
     case 'removeTrait':
       return traitsAccordesPar(c, o.trait.id, ctx.source).length ? null : { op: 'removeTrait', trait: o.trait };
     case 'indiceMod':
@@ -3055,6 +3062,18 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         appliquer(o, duree);
         break;
       }
+      case 'disponibiliteAuTroc': {
+        const duree = durationFromCtx(ctx);
+        (target.activeEffects ??= []).push({ label: nomDeSource(ctx), bonus: 0, duration: duree, disponibiliteAuTroc: { crans: o.crans } });
+        appliquer(o, duree);
+        break;
+      }
+      case 'reportDesBlessures': {
+        const duree = durationFromCtx(ctx);
+        (target.activeEffects ??= []).push({ label: nomDeSource(ctx), bonus: 0, duration: duree, reportDesBlessures: {} });
+        appliquer(o, duree);
+        break;
+      }
       case 'critiqueFatal': {
         const duree = durationFromCtx(ctx);
         target.activeEffects = target.activeEffects ?? [];
@@ -3281,15 +3300,16 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'gesteOffert': {
-        const { op: _op, sansEcheance, durationRounds: _rounds, effet, ...geste } = o;
+        const { op: _op, sansEcheance, durationRounds: _rounds, effet, cumul, ...geste } = o;
         const duree: Duration = sansEcheance ? { scale: 'permanent' } : dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx));
-        poserUnPorteur(target, { gesteOffert: geste, ...(effet ? { effectId: effet } : {}) }, ctx, garanti(sansEcheance || duree.scale !== 'permanent' ? duree : undefined, 'gesteOffert', 'échéance de l’op ou durée de la source'));
+        poserUnPorteur(target, { gesteOffert: { ...geste, ...(cumul ? { cumul: { cible: Math.max(1, formuleDuCtx(cumul.cible, sujets, ctx)), total: 0, atteint: cumul.atteint } } : {}) }, ...(effet ? { effectId: effet } : {}) }, ctx, garanti(sansEcheance || duree.scale !== 'permanent' ? duree : undefined, 'gesteOffert', 'échéance de l’op ou durée de la source'));
         break;
       }
       case 'fermerLeGesteOffert': {
         const duree = durationFromCtx(ctx);
         const ref = effectRef(ctx);
         if (ref && duree.scale === 'clock') fermerLeGesteOffert(target, ref, duree.until);
+        if (ref && ctx.issue) cumulerLeGesteOffert(target, ref, ctx.issue, cat);
         break;
       }
       case 'effetsDeclenches': {
@@ -3326,7 +3346,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // permanente (`duration:'permanent'` ou ctx sans durée) : aucun porteur.
         const dur = o.duration === 'permanent' ? { scale: 'permanent' as const } : durationFromCtx(ctx);
         const lire = (champ: string): number => lecteurDe(iOp, desDeclaresDe(o, target, ctx))(champ);
-        const tiree = garanti(tirerLaMutation(o.table.id, lire, cat), o.table.id, 'mutation tirée');
+        const table = garanti(tableDeMutationTiree(target, o.table?.id, lire, cat), o.op, 'table de la mutation');
+        const tiree = garanti(tirerLaMutation(table, lire, cat), table, 'mutation tirée');
         const m = attacherLaMutation(target, { ...tiree, ...(o.horsCompte && { horsCompte: o.horsCompte }) }, ciblesTombees(tablesDeCiblesDe(tiree), lire, cat), sortie, cat,
           dur.scale === 'permanent' ? undefined : dureeDuFait(dur).duree);
         if (dur.scale !== 'permanent') {
@@ -3341,6 +3362,13 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'copierCaracteristique': {
+        if (o.contre) {
+          const cible = garanti(ctx.victime, o.op, 'cible du Sort (`OpsCtx.victime`)');
+          absorber(applyOps(target, o.caracteristiques.map((characteristic): GameOp => ({
+            op: 'testMod', characteristic, amount: effectiveChar(cible, characteristic, cat) - effectiveChar(target, characteristic, cat), quand: { kind: 'interlocuteur', cibleDuSort: true },
+          })), imbrique({})));
+          break;
+        }
         for (const c of o.caracteristiques) target.characteristics[c] = ref.characteristics[c];
         appliquer(o);
         break;
@@ -3505,6 +3533,13 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'naitreLeFamilier':
       case 'desapprendreLeTrait':
         lines.push(...(ctx.onBetePossedee?.(target, o, ctx) ?? []));
+        break;
+      case 'concevoir':
+        target.activeEffects = [...(target.activeEffects ?? []), { label: nomDeSource(ctx), bonus: 0, duration: durationFromCtx(ctx), passive: [{ op: 'concevoir' }], ...(source ? { source } : {}), ...traceDuLancement(ctx) }];
+        lines.push(...(ctx.onConception?.(target) ?? []));
+        break;
+      case 'poserLaTerre':
+        lines.push(...(ctx.onTerre?.(o, Math.max(0, formuleDuCtx(o.duree.n, sujets, ctx))) ?? []));
         break;
       case 'reveler': {
         const quantite = Math.max(0, formuleDuCtx(o.radiusMeters ?? o.nombre ?? 1, sujets, ctx));
@@ -3696,6 +3731,9 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'deuxJets':
       case 'psychDevient':
       case 'gainMultiplie':
+      case 'visionNocturne':
+      case 'grantCareerTalent':
+      case 'fuiteSansRiposte':
       case 'reserveFermee':
       case 'reserveDeChance':
       case 'restriction':
@@ -4119,7 +4157,6 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'reussiteDOffice':
       case 'desertionALaRelache':
       case 'refusDeServir':
-      case 'visionNocturne':
       case 'assistance':
       case 'echecDuSortHostile':
       case 'briseALaPlaceDeLArmure':
@@ -4140,7 +4177,6 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // `traitSuspendu` : lu par `traitSuspendu` (`engine/suspension.ts`).
         // `desertionALaRelache` : passif de palier de jauge, lu à la relâche accordée (`seuilDeDesertion`, `noyau/shipCrew.ts`).
         // `refusDeServir` : passif de palier de jauge de lieu, lu par la garde du lieu (`postesRefuses`, `noyau/garde.ts`).
-        // `visionNocturne` : passif de Talent, lu par `spectateurDe` (`noyau/visionState.ts`).
         // `assistance` : passif d'aura, lu par `assistantsDe` (`engine/skills.ts`).
         // `echecDuSortHostile` : lu par `seuilsContreLeSort` (`noyau/combat/hitModifiers.ts`).
         // `briseALaPlaceDeLArmure` : lu par `subirLeDommage` (`engine/items.ts`).

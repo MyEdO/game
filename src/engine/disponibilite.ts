@@ -98,12 +98,13 @@ export function availabilitySearchBonus(opts: { diligent?: boolean; coherentCare
   return Math.min(2, n) * 10;
 }
 
+/** La Disponibilité `av` décalée de `crans` dans l'échelle, bornée à ses extrêmes ; négatif, plus courante. */
+export const disponibiliteDecalee = (av: Availability, crans: number): Availability =>
+  AVAILABILITIES[Math.max(0, Math.min(AVAILABILITIES.length - 1, AVAILABILITIES.indexOf(av) + crans))];
+
 /** LDB 59 l.60-62 */
-export function availabilityAfterHalvings(av: Availability, halvings: number): Availability {
-  const i = AVAILABILITIES.indexOf(av);
-  if (i < 0) return av;
-  return AVAILABILITIES[Math.max(0, i - Math.max(0, Math.floor(halvings)))];
-}
+export const availabilityAfterHalvings = (av: Availability, halvings: number): Availability =>
+  disponibiliteDecalee(av, -Math.max(0, Math.floor(halvings)));
 
 /** LDB 59 l.60 */
 export function priceAfterHalvings(baseBrass: number, halvings: number): number {

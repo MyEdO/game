@@ -79,7 +79,7 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
     case 'incantation': case 'focalisation': return e.lanceur;
     case 'fiasco': return e.tirage.rangee.id;
     case 'plaie': return e.nom;
-    case 'revelation': return 'noms' in e.revele ? e.revele.noms.join(' ') : 'nom' in e.revele ? e.revele.nom : e.revele.quoi;
+    case 'revelation': return 'noms' in e.revele ? e.revele.noms.join(' ') : ('nom' in e.revele ? e.revele.nom : undefined) ?? e.revele.quoi;
     case 'critique': case 'critiqueDeStructure': return e.critique.rangee.id;
     case 'critiqueDeNavire': return e.critique.marin !== undefined ? e.critique.marin : e.critique.rangee.id;
     case 'tour': return 'compagnie' in e.fait ? e.fait.compagnie.nom : 'lieu' in e.fait ? e.fait.lieu.nom : 'route' in e.fait ? e.fait.route.map((l) => l.nom).join(' ') : '';
@@ -87,6 +87,7 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
     case 'chuteDeLaPasserelle': return e.nom;
     case 'grappin': return 'nom' in e.fait ? e.fait.nom : 'coque' in e.fait ? e.fait.coque : '';
     case 'ravitaillementEchange': case 'etatDuLieu': return e.lieu;
+    case 'enfant': return `${e.mere} ${e.pere}`;
     case 'faveur': return `${e.nom} ${e.owedTo}`;
     case 'etendu': return 'porteur' in e ? `${e.porteur} ${e.objet}` : e.objet;
     case 'mefiance': return e.marchand;

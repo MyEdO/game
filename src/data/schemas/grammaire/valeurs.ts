@@ -203,6 +203,9 @@ export const contexteDeTestSchema = enumNomme({
   entrave: 'pour éviter une entrave',
   frenesie: 'pour entrer en Frénésie',
   secondeVue: 'pour percevoir la magie par la Seconde vue',
+  magieLocalisee: 'pour localiser un lieu ou un phénomène magique',
+  pisteDeBlesse: 'pour pister quelqu’un qui a été blessé',
+  veracite: 'pour convaincre en ne disant que la vérité',
 } satisfies Record<ContexteDeTest, string>);
 
 /** L'issue d'un Test. LDB 12 l.11 ; MDG 15 l.274-286 ; HEPG 51 l.197-208 */
@@ -333,7 +336,7 @@ export const attaqueAIssueSchema = enumNomme({ ...PORTEES_D_ASSAUT, empoignade: 
 /** Ce qu'un Statut (`gating` de `etats.json` et de `psychology.json`) ou un effet (op `restriction`) ôte à son porteur, lu
  *  par `conditionGating` (`engine/conditions.ts`). LDB 16 ; LDB 21 ; CRB 042 l.61 ; AA 10 l.23. `cannotDefend` : `true`
  *  ferme toute défense, une liste celles qui se testent par ces Compétences (LDB 16 l.125). `competences` : LDB 48 l.35 ;
- *  VDM 04 l.495. `augmentations` : LDB 51 l.49. `determination` : HCVM p.456. `vol` : LRCC 23 l.279. */
+ *  VDM 04 l.495. `augmentations` : LDB 51 l.49. `determination` : HCVM p.456. `vol` : LRCC 23 l.279. `ambitions` : EDOC 13 l.541. */
 export const gatingDeStatutSchema = nommerChamps(z.strictObject({
   action: z.literal('none').optional(),
   movement: z.enum(['none', 'half', 'crawl']).optional(),
@@ -344,6 +347,7 @@ export const gatingDeStatutSchema = nommerChamps(z.strictObject({
   augmentations: z.literal('ignorees').optional(),
   determination: z.literal('interdite').optional(),
   vol: z.literal('interdit').optional(),
+  ambitions: refs('sorteDAmbition', { min: 1 }).optional(),
 }), {
   action: { label: 'Action' },
   movement: { label: 'Déplacement' },
@@ -354,6 +358,7 @@ export const gatingDeStatutSchema = nommerChamps(z.strictObject({
   augmentations: { label: 'Augmentations de Compétence' },
   determination: { label: 'Dépense de Détermination' },
   vol: { label: 'Vol' },
+  ambitions: { label: 'Ambitions à ne pas choisir', texte: { regime: 'technique' } },
 });
 export type GatingDeStatut = z.output<typeof gatingDeStatutSchema>;
 
@@ -433,6 +438,11 @@ export const dispoPctAvailabilitySchema = enumNomme({ limitee: LIBELLES_DE_DISPO
  *  CRB 047 l.89 ; VDM 15 l.315 ; DSLF 059 l.29 ; ADE II 04 l.451 ; DSLF 099 l.21, l.34, l.38 ; DSLF 104 l.89-90 ; LDB 22 l.56 ; MSRC 04 l.211 ; ZI 13 l.673, l.960 ; Salzenmund 65 l.41-51, l.90 ; SWC 07 l.189 ;
  *  DPG 26 l.29-35 ; CRB 071 l.507 ; CRB 074 l.11, l.39 ; HEPG 17 l.42 */
 export const effetDurableSchema = enumNomme({ 'acide-sur-l-armure': 'Acide sur l’armure', 'accuse-de-sorcellerie': 'Accusé de sorcellerie', 'apparence-embellie': 'Apparence embellie', 'cri-bestial': 'Cri bestial', 'bande-du-recherche': 'Sa bande avec lui', 'bete-en-fuite': 'Bête en fuite', battue: 'Battu', 'bourbier-d-abattement': 'Bourbier d’abattement', 'camp-menace': 'Camp menacé', 'debout-sur-sa-pierre-de-serment': 'Debout sur sa pierre de serment', 'chasseur-aux-trousses': 'Un chasseur de primes aux trousses', 'demangeaison-attenuee': 'Démangeaison atténuée', distrait: 'Distrait', 'cecite-divine': 'Frappé de cécité', 'devotion-a-prouver': 'Dévotion à prouver', endolori: 'Endolori', 'marque-du-mutin': 'Marque du mutin', 'travail-bacle': 'Travail bâclé', 'sang-frais': 'Sang frais d’un ennemi vaincu', 'gros-bras': 'Gros bras à appeler', 'venin-qui-endort': 'Venin qui endort sans tuer', 'vents-defavorables-ignores': 'Vents défavorables ignorés', 'mauvaise-humeur': 'Mauvaise humeur générale', 'menace-sur-la-route': 'Menacé sur la route', 'paleur-cadaverique': 'Pâleur cadavérique', 'poudre-de-veine': 'Poudre de veine', 'reputation-entachee': 'Réputation entachée', 'reputation-redoree': 'Réputation redorée', souille: 'Souillé', 'membre-de-guilde': 'Membre d’une guilde', 'indice-geologie': 'Indice de prospection : la roche', 'indice-savoir-local': 'Indice de prospection : le pays', 'indice-ragot': 'Indice de prospection : les ragots', 'indice-seconde-vue': 'Indice de prospection : la seconde vue', 'indice-temps': 'Indice de prospection : deux semaines de plus', 'parmi-les-esprits': 'Perçoit les esprits et leur parle', purulence: 'Plaies prêtes à s’infecter', 'sens-exacerbes': 'Sens et tentations exacerbés', 'voile-d-ombre': 'Voilé d’ombres', 'test-compromis': 'Test compromis', 'vie-de-crime': 'Une vie de crime', 'art-de-la-troupe': 'Art de la Troupe', 'depart-ivre-mort': 'Part ivre mort', 'marchandage-d-office': 'Le Marchandage contre une Faveur', 'lettre-de-l-edition': 'Lettré de l’Édition' });
+/** L'état de la terre d'un lieu (`EtatDeJeu.terre`). RM 48 l.67 ; LDB 49 l.20 ; ADE3 64 l.21 */
+export const LIBELLES_DE_LA_TERRE = { garantie: 'Récolte garantie', pourrie: 'Cultures pourries', sterile: 'Terre stérile' } as const;
+export const etatDeLaTerreSchema = enumNomme(LIBELLES_DE_LA_TERRE);
+/** Un état de la terre d'un lieu (`etatDeLaTerreSchema`). */
+export type EtatDeLaTerre = z.infer<typeof etatDeLaTerreSchema>;
 /** Les 5 issues du Tableau d'Ivresse, affichées par la fiche de la rangée. */
 export const drunkennessOutcomeSchema = enumNomme({
   bravoure: 'Bravoure du Marienburgher',

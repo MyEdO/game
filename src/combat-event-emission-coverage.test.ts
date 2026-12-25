@@ -26,6 +26,7 @@ const BUS_OWNED = ['src/noyau/combat/roundHooks.ts', 'src/noyau/combat/turnHooks
 //  - `utiliserLObjetPorte` (triggeredEffects) : l'usage d'un objet, aux effets de cet objet seul
 //    (`applyTriggeredEffects(…, 'onObjetUtilise'`) ;
 //  - `jouerLeGainDeCorruption` (triggeredEffects) : le gain de Corruption, en combat comme hors combat ;
+//  - `jouerLeDelit` (triggeredEffects) : le délit qu'un héros commet ;
 //  - `fireWakeTriggers` (clockHooks, bus-owned) émet `onWake` pour chaque dormeur au réveil ;
 //  - `jouerLEcheance` (clockHooks) joue une échéance `onHorloge` par `applyTriggeredEffects`.
 const DEDICATED_EMITTERS = ['src/noyau/triggeredEffects.ts'];

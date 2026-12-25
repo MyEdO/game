@@ -1190,6 +1190,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     ],
     transform: [[{ op: 'transform' }, t('op.dejaDansLaForme', { name: 'Cobaye' })]],
     endTransform: [[{ op: 'endTransform' }, t('op.horsDeLaForme', { name: 'Cobaye' })]],
+    rollMutation: [[{ op: 'rollMutation' }, t('op.sansTableauDeMutation', { name: 'Cobaye' })]],
     removePsychTrait: [[{ op: 'removePsychTrait' }, t('op.sansPsychologieARetirer', { name: 'Cobaye' })]],
     sinMod: [[{ op: 'sinMod' }, t('op.sansPecheARetirer', { name: 'Cobaye' })]],
     convalescenceAbregee: [[{ op: 'convalescenceAbregee' }, t('op.sansLesionAAbreger', { name: 'Cobaye' })]],

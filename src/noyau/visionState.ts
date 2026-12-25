@@ -23,7 +23,6 @@ import {
   type LightField,
 } from './monde/vision';
 import { traitSeesInDark } from '../engine/traits/dispatch';
-import { talentPassiveMods } from '../engine/talentsPossedes';
 import { memoByRef, memoByRefDeps } from './monde/sceneMemo';
 import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import { versionDesDatasets } from '../data/versionDataset';
@@ -144,9 +143,9 @@ function casesDuCampDuGroupe(s: VisionInput, cat: Catalogue): string[] {
 /**
  * Le spectateur que forment `porteurs`, posés à `pos` : le rayon de vue du niveau de lumière de la scène, celui du
  * niveau `jour` pour qui voit dans l'obscurité (`traitSeesInDark`), la portée claire et l'extension des sources de la
- * Vision nocturne (op `visionNocturne` des Talents possédés, répétée par Niveau, `talentPassiveMods`) converties à
+ * Vision nocturne (op `visionNocturne` de ses passifs, celle d'un Talent répétée par Niveau) converties à
  * l'échelle de la scène. Plusieurs porteurs (le groupe en exploration) gardent le meilleur de chacun. SOURCE UNIQUE du
- * regard : vue du groupe, perception de l'IA, éclairage du combat. PUR. `LDB 11 l.176` ; `LDB 85 l.191` ; `LDB 85 l.429`
+ * regard : vue du groupe, perception de l'IA, éclairage du combat. PUR. `LDB 11 l.176` ; `LDB 85 l.191` ; `LDB 85 l.429` ; MSRC 17 l.149
  */
 export function spectateurDe(scene: Scene, gameTime: number, porteurs: readonly Combatant[], pos: Pt, cat: Catalogue): Viewer {
   const mpt = sceneMetresPerTile(scene);
@@ -154,10 +153,10 @@ export function spectateurDe(scene: Scene, gameTime: number, porteurs: readonly 
   let porteeM = 0;
   let extensionM = 0;
   for (const c of porteurs) {
-    let p = 0, e = 0;
-    for (const { op } of talentPassiveMods(c, cat)) if (op.op === 'visionNocturne') { p += op.porteeM; e += op.extensionM; }
-    porteeM = Math.max(porteeM, p);
-    extensionM = Math.max(extensionM, e);
+    let p = 0, e = 0, facteur = 1;
+    for (const o of opsDuPorteur(c, 'visionNocturne', cat)) { p += o.porteeM ?? 0; e += o.extensionM ?? 0; facteur *= o.facteur ?? 1; }
+    porteeM = Math.max(porteeM, p * facteur);
+    extensionM = Math.max(extensionM, e * facteur);
   }
   const base = baseSightTiles(scene, gameTime, cat);
   return {

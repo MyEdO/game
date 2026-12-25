@@ -1,10 +1,14 @@
 /**
  * GESTE qu'un effet offre à son porteur tant qu'il dure : un Flow joué à son gré pour une Action, un Mouvement ou un geste
- * gratuit (`ActiveEffect.gesteOffert`, op `gesteOffert`), offert par source. MSRC 04 l.211 ; LDB 47 l.192 ; LDB 48 l.100 ; VDM 10 l.398
+ * gratuit (`ActiveEffect.gesteOffert`, op `gesteOffert`), offert par source. MSRC 04 l.211 ; LDB 47 l.192 ; LDB 48 l.100 ; VDM 10 l.398 ; RM 48 l.83
  */
 import type { RaisonDuRefus } from './journal';
 import type { CodexTarget } from './ruleRefs';
 import { memeSource } from './suspension';
+import type { IssueDeTest } from './issueDeTest';
+import { getTestPolicy } from './testPolicy';
+import { extendedTestStep } from './tests';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { effectRef, type ActiveEffect, type Combatant } from './types';
 
 /** Un geste porté : sa source (`ref`), l'id qui la désigne (`<catégorie>/<id>`), l'effet qui le porte et la minute de jeu où un
@@ -37,6 +41,20 @@ export function gestesDesEffets(c: Pick<Combatant, 'activeEffects'>): GesteOffer
 /** Consigne sur `c` que le geste de `ref` est résolu : aucun autre avant la minute `rouvre`. MSRC 04 l.211 */
 export function fermerLeGesteOffert(c: Pick<Combatant, 'activeEffects'>, ref: CodexTarget, rouvre: number): void {
   for (const e of c.activeEffects ?? []) if (e.gesteOffert && memeSource(effectRef(e), ref)) e.gesteOffert = { ...e.gesteOffert, rouvre };
+}
+
+/** Ajoute au total des gestes à cumul de `ref` le pas du Test étendu d'issue `issue` (`extendedTestStep`), sans échec sous 0 ; un geste
+ *  dont le total atteint sa cible quitte `c`, son effet gardant à jouer ce qu'il déclenche (`flowAtExpiry`). RM 48 l.83 ; LDB 12 l.170-185 */
+export function cumulerLeGesteOffert(c: Pick<Combatant, 'activeEffects'>, ref: CodexTarget, issue: Pick<IssueDeTest, 'reussi' | 'sl'>, cat: Catalogue): void {
+  const { etendu, ...policy } = getTestPolicy(cat);
+  c.activeEffects = c.activeEffects?.filter((e) => {
+    const cumul = e.gesteOffert?.cumul;
+    if (!e.gesteOffert || !cumul || !memeSource(effectRef(e), ref)) return true;
+    const { total, done } = extendedTestStep(cumul.total, { success: issue.reussi, sl: issue.sl, isDouble: false }, cumul.cible, { ...policy, etendu: { ...etendu, sousZero: 'repart' } });
+    e.gesteOffert = { ...e.gesteOffert, cumul: { ...cumul, total } };
+    if (done) e.flowAtExpiry = cumul.atteint;
+    return !done;
+  });
 }
 
 /** Consigne sur `c` que le geste gratuit de `ref` est joué au Round `round` : un par Round. LDB 13 l.106 */

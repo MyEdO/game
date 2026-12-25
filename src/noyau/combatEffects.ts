@@ -447,6 +447,8 @@ import { humanizeFlowSentence } from './codex/humanize';
 import { humanizeRefus } from './codex/refus';
 import { crochetDuLien } from './lienDeLaBete';
 import { crochetDeRevelation } from './revelation';
+import { crochetDeLaTerre } from './terreDesLieux';
+import { crochetDeLaConception, naissanceAuTerme } from './enfants';
 import { ajouterLaPossession } from './possessionsFlow';
 import { ouvrirLesNaissancesPuis } from './naissances';
 import { possessionNeuve } from '../engine/possessionGrants';
@@ -902,7 +904,7 @@ export function fireScheduledEffects(get: Get, set: SetFn) {
  * JOUE des entrées programmées DUES, dans leur ordre. REPRENABLE par construction : si l'une d'elles
  * ouvre un dé (#1508), celles qui restent partent en CLÔTURE avec ce dé (`effetsProgrammes`) au lieu de
  * se jouer devant lui. Elles voyagent telles quelles, `respawn` compris — la file `scheduledEffects`
- * porte trois charges, et une seule est un `Flow` : d'où une clôture qui les transporte, et non un Flow.
+ * porte quatre charges, et une seule est un `Flow` : d'où une clôture qui les transporte, et non un Flow.
  */
 function jouerEffetsProgrammes(get: Get, set: SetFn, entrees: ScheduledEffect[]): void {
   const flags = get().flags;
@@ -918,8 +920,10 @@ function jouerEffetsProgrammes(get: Get, set: SetFn, entrees: ScheduledEffect[])
       jouerLesClotures(get, set, [{ verbe: 'evenementDePort', ...s.evenementDePort }, ...(restants.length ? [{ verbe: 'effetsProgrammes' as const, restants }] : [])]);
       return;
     }
-    if (!s.flow) continue;
-    const issue = runFlow(get, set, s.flow, t('eff.titreDEvenement'), s.detenu === undefined ? undefined : { heroId: s.detenu });
+    const naissance = s.naissance && naissanceAuTerme(get, set, s.naissance, s.executeAt);
+    const lie = naissance && lierLaSuite(get, set, naissance);
+    if (lie && lie !== MAIN_RENDUE) jouerLesClotures(get, set, [lie]);
+    const issue = lie === MAIN_RENDUE ? lie : s.flow && runFlow(get, set, s.flow, t('eff.titreDEvenement'), s.detenu === undefined ? undefined : { heroId: s.detenu });
     if (issue === MAIN_RENDUE) {
       const restants = entrees.slice(i + 1);
       if (restants.length) confierLaSuite(set, [{ verbe: 'effetsProgrammes', restants }]);
@@ -1037,7 +1041,7 @@ export function applyLeafOps(get: Get, set: SetFn, visee: Combatant, feuille: Ef
   const ctx = leafOpsCtx({
     ...base, ...(lanceur ? { caster: lanceur } : {}), now, catalogue, resolveTrapping: objetDuNarratif(etat.campaignNarratif, catalogue),
     ...crochetsDeCorruption(get, set), ...crochetsDeBlessure(get, set), ...crochetDeZone(get, set), ...crochetsDInvocation(get, set), ...crochetDImparfaite(get, set), ...crochetDeLOups(get, set), ...crochetDeLaTerreur(get, set), ...crochetDeLOccupant(get, set), ...crochetDePoussee(get, set),
-    ...crochetDeTeleportation(get, set), ...crochetDuLien(get, set), ...crochetDuCavalier(get, set), ...crochetDeRevelation(get, set),
+    ...crochetDeTeleportation(get, set), ...crochetDuLien(get, set), ...crochetDuCavalier(get, set), ...crochetDeRevelation(get, set), ...crochetDeLaTerre(get, set), ...crochetDeLaConception(get, set),
     onChoixDOp: crochetDuChoixDOp(get, set),
   }, e);
   const maintenant = reporterALaProchaineAventure(get, set, visee.id, e.ops, ctx);
@@ -1059,8 +1063,8 @@ export function applyLeafOps(get: Get, set: SetFn, visee: Combatant, feuille: Ef
   const immediates = rest.filter((o) => o.op !== 'delayed');
   const portes = c.activeEffects;
   if (immediates.length) lignes.push(...appliquerJusquAuSol(get, set, c, immediates, ctx));
-  // LDB 46 l.160
-  if (portes && immediates.some((o) => o.op === 'leverLEffetDurable')) lignes.push(...jouerLesFinsDEffet(get, set, c, portes.filter((e) => !c.activeEffects?.includes(e))));
+  // LDB 46 l.160 ; RM 48 l.83
+  if (portes && immediates.some((o) => o.op === 'leverLEffetDurable' || o.op === 'fermerLeGesteOffert')) lignes.push(...jouerLesFinsDEffet(get, set, c, portes.filter((e) => !c.activeEffects?.includes(e))));
   // La touche de la feuille se lit aux nœuds suivants du Flow, comme au marcheur pur (`runPureFlowLines`).
   base.woundsDealt = ctx.woundsDealt;
   base.blessuresRecues = ctx.blessuresRecues;
@@ -1213,7 +1217,7 @@ function referentDuPorteur(s: Jeu & Partial<CatalogueDeLaPartie>, porteurId: str
 
 /** Le héros qui porte la suite `reprise` hors du combat ; `undefined` sans porteur, ou pour une suite de combat. */
 const porteurDeLaReprise = (reprise: ClotureALier): string | undefined =>
-  (reprise.verbe === 'reprendreFlow' ? reprise.porteur?.heroId : reprise.verbe === 'reprendreFlowDeCombat' || reprise.verbe === 'denouerLeContrecoup' || reprise.verbe === 'passerLesTravaux' ? undefined : reprise.heroId);
+  (reprise.verbe === 'reprendreFlow' ? reprise.porteur?.heroId : reprise.verbe === 'reprendreFlowDeCombat' || reprise.verbe === 'denouerLeContrecoup' || reprise.verbe === 'passerLesTravaux' || reprise.verbe === 'naitre' ? undefined : reprise.heroId);
 
 type DonDePossession = Extract<Effect, { type: 'givePossession' }>;
 
@@ -1366,7 +1370,7 @@ export function ctxRepris(get: Get, set: SetFn, porte: OpsCtxPorte): OpsCtx | nu
     ...crochetDeLOccupant(get, set),
     ...crochetDePoussee(get, set),
     ...crochetDeTeleportation(get, set),
-    ...crochetDuLien(get, set), ...crochetDuCavalier(get, set), ...crochetDeRevelation(get, set),
+    ...crochetDuLien(get, set), ...crochetDuCavalier(get, set), ...crochetDeRevelation(get, set), ...crochetDeLaTerre(get, set), ...crochetDeLaConception(get, set),
     onChoixDOp: crochetDuChoixDOp(get, set),
     ...(porte.creditAdverse && caster ? { onOpposingAdvantage: (n: number) => creditOpposingAdvantage(get, caster, n) } : {}),
     ...(hull ? { hull } : {}),

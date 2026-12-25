@@ -30,7 +30,7 @@ import { armeDeLaMain, chargeLArme, itemFromGive, objetsAuTirage } from './items
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import type { TrappingResolver } from '../data/schemas/trappings.types';
 import type { GenreDeDeuxJets } from './combatFeatures/types';
-import { tablesDeCiblesDe } from './corruption';
+import { tableDeMutationTiree, tablesDeCiblesDe } from './corruption';
 import { deitySkills, priestCult } from './magic';
 import { tirerLeSort } from './lecture';
 import { ecrireLeGrimoire, type ChampDuGrimoire } from './grimoire';
@@ -265,8 +265,10 @@ export const estNomDeMarqueurDeCombat = (op: string): boolean => (MARQUEURS_DE_C
  *  - `lierLaBete`, `desapprendreLeTrait` : `onBetePossedee` (`crochetDuLien`), sur la bête possédée qu'elles visent ;
  *  - `auCavalier`, `desarconner` : `onCavalier` (`crochetDuCavalier`), sur la monture ou le cavalier qu'elles visent ;
  *  - `reveler` : `onRevelation` (`crochetDeRevelation`), au siège du lanceur ;
+ *  - `poserLaTerre` : `onTerre` (`crochetDeLaTerre`), au lieu du groupe ;
+ *  - `concevoir` : `onConception` (`crochetDeLaConception`), sur chaque parent ;
  *  - `naitreLeFamilier` : le même qu'à la bête, sur le créateur du familier. #5698 #7465 ; ADE II 04 l.162 */
-const OPS_DU_WALKER_DE_COMBAT = ['summon', 'scheduleRespawn', 'interruptFocus', 'incantationImparfaite', 'lierLaBete', 'naitreLeFamilier', 'desapprendreLeTrait', 'auCavalier', 'desarconner', 'reveler'] as const satisfies readonly GameOp['op'][];
+const OPS_DU_WALKER_DE_COMBAT = ['summon', 'scheduleRespawn', 'interruptFocus', 'incantationImparfaite', 'lierLaBete', 'naitreLeFamilier', 'desapprendreLeTrait', 'auCavalier', 'desarconner', 'reveler', 'poserLaTerre', 'concevoir'] as const satisfies readonly GameOp['op'][];
 export type NomDOpDuWalkerDeCombat = (typeof OPS_DU_WALKER_DE_COMBAT)[number];
 export const estNomDOpDuWalkerDeCombat = (op: string): boolean => (OPS_DU_WALKER_DE_COMBAT as readonly string[]).includes(op);
 /** `oups` : tirée par `onOups` (`crochetDeLOups`), sur le jet manqué de l'auteur. HEPG 30 l.17 */
@@ -662,11 +664,15 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
     }, cat);
     return des;
   },
-  // EDOC 13 l.276 ; EDOC 12 l.217, l.234
-  rollMutation: (o, _target, ctx, _avant, rang) => {
+  // EDOC 13 l.276 ; EDOC 12 l.217, l.234 ; LDB 19 l.76-81
+  rollMutation: (o, target, ctx, _avant, rang) => {
     const cat = catalogueDu(ctx);
     const des: DeDeclare[] = [];
-    const m = tirerLaMutation(o.table.id, (table, spec) => {
+    const nommee = tableDeMutationTiree(target, o.table?.id, (table, spec) => {
+      des.push({ champ: table, spec, libelle: t('step.dissolution'), table: { tableId: table, mod: 0, enjeu: combatStakeRef('mutation-nature', undefined, cat) } });
+      return ctx.des?.get(cleDeDe(rang, table));
+    }, cat);
+    const m = nommee === undefined ? undefined : tirerLaMutation(nommee, (table, spec) => {
       des.push({ champ: table, spec, libelle: mutationTablePlayerLabel(table, cat), table: { tableId: table, mod: 0, enjeu: combatStakeRef('mutation-tableau', undefined, cat) } });
       return ctx.des?.get(cleDeDe(rang, table));
     }, cat);

@@ -10,7 +10,7 @@ import { methodeDeFourrageSchema, saisonSchema } from '../data/schemas/grammaire
 import type { Id } from '../data/schemas/grammaire/ref';
 import { deDeLaTableTiree, findTableEntry, tableOuverte, type DeDeTable } from './tables';
 import type { ExposureSeverity } from './exposure';
-import { periodeALaDate } from './clock';
+import { fromDate, periodeALaDate, toDate } from './clock';
 import { garanti } from '../lib/garanti';
 import { ligneDeRegle } from './reglesChiffrees';
 import { estRegleAUneRangee, RANGEES_DE_REGLE, type CodexTarget } from './ruleRefs';
@@ -30,6 +30,17 @@ export type SaisonDeMeteo = EntreeDuDataset<'weather'>;
 export function currentSeason(gameTime: number, cat: Catalogue = catalogueDuProcessus()): Season {
   const saisons = saisonSchema.options.map((id) => ({ id, debut: garanti(entreeDe('weather', id, cat)?.debut, id, 'début de la saison du calendrier') }));
   return periodeALaDate(gameTime, saisons, cat).id;
+}
+
+/** La minute où finit la `n`-ième saison qui suit celle de `gameTime`, celle-ci à 0. EDOC 08 l.52-59 */
+export function finDeSaison(gameTime: number, n: number, cat: Catalogue = catalogueDuProcessus()): number {
+  const { year } = toDate(gameTime, cat);
+  const annees = Array.from({ length: Math.ceil((n + 1) / saisonSchema.options.length) + 1 }, (_, i) => year + i);
+  const debuts = annees.flatMap((an) => saisonSchema.options.map((id) => {
+    const { month, day } = garanti(entreeDe('weather', id, cat)?.debut, id, 'début de la saison du calendrier');
+    return fromDate({ year: an, mois: month, day, hour: 0, minute: 0 }, cat);
+  }));
+  return garanti(debuts.filter((d) => d > gameTime).sort((a, b) => a - b)[n], String(n), 'saison à venir');
 }
 
 /** La saison d'Étape à la minute `gameTime` sous le profil `profil` : parmi ses `saisons`, celles d'un lieu où passe la

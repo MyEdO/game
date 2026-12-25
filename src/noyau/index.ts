@@ -895,6 +895,7 @@ export {
   type TenantEnVue,
   type TrajetEnVue,
 } from './carteEnVue';
+export { terreDuLieu } from './terreDesLieux';
 export { DECOR_DU_PLAN_VIDE, decorDuPlan, surligneDeLaRegion, surligneDuDecor, type DecorDuPlan } from './decorDeCarte';
 export type { DecorDeCarte } from '../data/schemas/grammaire/decor';
 export { visiteursEnVue, type VisiteurEnVue } from './accueil';

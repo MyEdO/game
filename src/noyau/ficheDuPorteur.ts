@@ -10,6 +10,7 @@
 import { accueilDuGroupe } from './accueil';
 import type { Jeu } from './etat';
 import { estLeMJ } from './sieges';
+import { enfantsEnVue } from './enfants';
 import { gestesDeLaDestinee, type GestesDeLaDestinee } from './partyFlow';
 import { rangeesNommees } from '../data/schemas/catalogue/effectTables';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -41,6 +42,7 @@ import {
   type CharKey,
   type Combatant,
   type Destinee,
+  type Enfant,
   type HitLocation,
   type ItemInstance,
   type Weapon,
@@ -154,6 +156,8 @@ interface DestineeDeLaFiche extends GestesDeLaDestinee {
 /** La fiche d'un porteur. */
 export interface FicheDuPorteur {
   destinee?: DestineeDeLaFiche;
+  /** Ses enfants nés, et ceux dont le terme court (`enfantsEnVue`). LDB 43 l.50 */
+  enfants?: Enfant[];
   id: string;
   nom: PlayerText;
   espece: Renvoyable | null;
@@ -265,8 +269,10 @@ export function ficheDuPorteur(s: Jeu & Partial<CatalogueDeLaPartie>, id: string
   if (!c || !fiche) return null;
   const gestes = gestesDeLaDestinee(s, id);
   const conscience = conscienceDuPorteur(s, c);
+  const enfants = enfantsEnVue(s, c);
   return {
     ...fiche,
+    ...(enfants.length ? { enfants } : {}),
     ...(conscience ? { conscience } : {}),
     ...(c.destinee || gestes ? {
       destinee: {

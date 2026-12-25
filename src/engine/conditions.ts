@@ -417,7 +417,7 @@ function poserEtatSansBascule(
 function pionsDuGain(c: Combatant, id: string, value: number, pose: PoseDEtat, cat: Catalogue): number {
   if (value <= 0 || pose.derivedFrom) return value;
   const reduit = featuresOf(c, cat).some(({ def }) => def.gainReduit?.etats.some((r) => r === id)) || eviterLePremier(c, { quoi: 'etat', id }, cat);
-  const facteur = opsDuPorteur(c, 'gainMultiplie', cat).reduce((n, o) => (o.etat.id === id ? n * o.facteur : n), 1);
+  const facteur = opsDuPorteur(c, 'gainMultiplie', cat).reduce((n, o) => (o.etat?.id === id ? n * o.facteur : n), 1);
   return (reduit ? value - 1 : value) * facteur;
 }
 
@@ -1651,7 +1651,7 @@ export function incomingMeleeAdvantage(target: Combatant, cat: Catalogue = catal
 
 /** Ce que les STATUTS portés (États, Psychologie) et les effets portés ou projetés (op `restriction`) ôtent à `c` — lu
  *  en DONNÉES (`gatingDeStatutSchema`), jamais par-nom. Seule lecture. Agrégation : `sansCouvertDeStructure`, `rampe`,
- *  `augmentations`, `vol` et les portées `interdit` sont des OU ; `cannotDefend` : `true` d'un seul l'emporte, sinon les
+ *  `augmentations`, `vol`, les `ambitions` et les portées `interdit` sont des OU ; `cannotDefend` : `true` d'un seul l'emporte, sinon les
  *  Compétences de chacun s'ajoutent ; `noAction`, `interdit`, `competences` et `determination` nomment qui les
  *  impose ; le Mouvement prend le PIRE
  *  (`none` > `crawl` > `half` > normal). `crawl` (LDB 16 l.35) est une moitié de Mouvement (`effectiveMovement`)
@@ -1661,12 +1661,13 @@ const RANG_DU_MOUVEMENT: Record<MouvementDuStatut, number> = { normal: 0, half: 
 export function conditionGating(c: Combatant, cat: Catalogue, sauf?: (etat: ConditionInstance) => boolean): {
   noAction: NomDeDonnee | undefined; cannotDefend: boolean | readonly RefDesignee[]; sansCouvertDeStructure: boolean; movement: MouvementDuStatut; rampe: boolean;
   interdit: ReadonlyMap<Exclude<PorteeDAssaut, 'all'>, NomDeDonnee>; competences: readonly { skill: RefDesignee; source: NomDeDonnee }[];
-  augmentationsIgnorees: boolean; determination: NomDeDonnee | undefined; volInterdit: boolean;
+  augmentationsIgnorees: boolean; determination: NomDeDonnee | undefined; volInterdit: boolean; ambitions: ReadonlySet<string>;
 } {
   let noAction: NomDeDonnee | undefined; let rampe = false; let cannotDefend: boolean | readonly RefDesignee[] = false; let sansCouvertDeStructure = false; let movement: MouvementDuStatut = 'normal';
   const interdit = new Map<Exclude<PorteeDAssaut, 'all'>, NomDeDonnee>();
   const competences: { skill: RefDesignee; source: NomDeDonnee }[] = [];
   let augmentationsIgnorees = false; let determination: NomDeDonnee | undefined; let volInterdit = false;
+  const ambitions = new Set<string>();
   const apply = (g: GatingDeStatut | undefined, nom: string): void => {
     if (!g) return;
     const source = dataLabel(nom);
@@ -1680,11 +1681,12 @@ export function conditionGating(c: Combatant, cat: Catalogue, sauf?: (etat: Cond
     if (g.augmentations) augmentationsIgnorees = true;
     if (g.determination) determination ??= source;
     if (g.vol) volInterdit = true;
+    for (const id of g.ambitions ?? []) ambitions.add(id);
   };
   for (const cond of c.conditions ?? []) if (!sauf?.(cond)) apply(entreeDe('etats', cond.id, cat)?.gating, libelleDeRef('etats', { id: cond.id }, undefined, cat));
   for (const p of afflictionsDe(c, cat)) apply(entreeDe('psychologies', p.type, cat)?.gating, libelleDeRef('psychologies', { id: p.type }, undefined, cat));
   for (const m of passifsSubis(c, cat)) if (m.op.op === 'restriction') apply(m.op.gating, passivePartLine(m, 0, cat).label);
-  return { noAction, cannotDefend, sansCouvertDeStructure, movement, rampe, interdit, competences, augmentationsIgnorees, determination, volInterdit };
+  return { noAction, cannotDefend, sansCouvertDeStructure, movement, rampe, interdit, competences, augmentationsIgnorees, determination, volInterdit, ambitions };
 }
 
 /** Ce que les effets portés ou projetés imposent au tour de `c` (op `tourImpose`), chacun nommé, avec le lanceur du Sort qui

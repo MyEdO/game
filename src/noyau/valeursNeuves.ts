@@ -321,6 +321,10 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'weatherWard': return { op: 'weatherWard' };
     case 'assiseFerme': return { op: 'assiseFerme' };
     case 'deathWard': return { op: 'deathWard' };
+    case 'disponibiliteAuTroc': return { op: 'disponibiliteAuTroc', crans: -1 };
+    case 'poserLaTerre': return { op: 'poserLaTerre', etat: 'garantie', duree: { n: 1, unite: 'saisons' } };
+    case 'concevoir': return { op: 'concevoir' };
+    case 'reportDesBlessures': return { op: 'reportDesBlessures' };
     case 'auCavalier': return { op: 'auCavalier', flow: { kind: 'sequence', etapes: [] } };
     case 'desarconner': return { op: 'desarconner' };
     case 'critiqueFatal': return { op: 'critiqueFatal' };
@@ -375,6 +379,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'deuxJets': return { op: 'deuxJets' };
     case 'severiteSubie': return { op: 'severiteSubie', amount: 10 };
     case 'psychDevient': return { op: 'psychDevient', de: { id: '' }, vers: { id: '' } };
+    case 'fuiteSansRiposte': return { op: 'fuiteSansRiposte' };
     case 'gainMultiplie': return { op: 'gainMultiplie', etat: { id: '' }, facteur: 2 };
     case 'reserveDeChance': return { op: 'reserveDeChance', partage: 'commune' };
     case 'reserveFermee': return { op: 'reserveFermee', reserve: 'fortune' };

@@ -119,7 +119,7 @@ describe('conditions — un id d’État hors du registre lève', () => {
     const c = porteur([{ id: connu, value: 1 }]);
     expect([hasCondition(c, connu, catalogue), stacks(c, connu, catalogue), derivedStacks(c, connu, catalogue)]).toEqual([true, 1, 0]);
     expect(soinDeDetermination(c, connu, catalogue)).toBe(0);
-    expect(conditionGating(c, catalogue)).toEqual({ noAction: undefined, cannotDefend: false, sansCouvertDeStructure: false, movement: 'normal', rampe: false, interdit: new Map(), competences: [], augmentationsIgnorees: false, determination: undefined, volInterdit: false });
+    expect(conditionGating(c, catalogue)).toEqual({ noAction: undefined, cannotDefend: false, sansCouvertDeStructure: false, movement: 'normal', rampe: false, interdit: new Map(), competences: [], augmentationsIgnorees: false, determination: undefined, volInterdit: false, ambitions: new Set() });
     expect(restrictingConditions(c, catalogue)).toEqual([]);
     expect(() => hasCondition(c, INCONNU, catalogue)).toThrow(ETAT_INCONNU);
     expect(() => stacks(c, INCONNU, catalogue)).toThrow(ETAT_INCONNU);

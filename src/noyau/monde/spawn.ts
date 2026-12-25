@@ -106,10 +106,10 @@ import {
 } from '../../data/schemas/catalogue/mutations';
 import { cibleTiree, deDeCible } from '../../data/schemas/catalogue/obsessions';
 import { totalDuDe, type FluxDeDes, type SourceDeDes } from '../../engine/dice';
-import { alignementDesTablesEdoc, mutationTableIdFor } from '../corruptionFlow';
 import { DeSansPorte, sourceAuxFaces, sourceSansDe } from '../rollSeam';
 import { refLabel, trappingRefLabel } from '../../data/schemas/catalogue/libelles';
 import { t as tr } from '../../i18n';
+import { alignementDesTablesEdoc, mutationTableIdFor } from '../../engine/corruption';
 import {
   detachMutation,
   poserLesTraitsDeLaMutation,

@@ -42,7 +42,7 @@ export const marchandeurDuGroupe = (membres: readonly Combatant[], cat: Catalogu
 /** LDB 22 l.64 ; CRB 046 l.89 ; MSRC 13 l.127, l.148-160 ; MDG 15 l.335, l.383-399 */
 export function prixDeCargaisonLocale(s: Jeu, placeId: IdDeLieu | undefined, cargoId: string, cat: Catalogue = catalogueDuProcessus()) {
   if (!findCargoById(cargoId, cat)?.aliment) return { facteur: 1, refus: null };
-  const position = { region: regionDe(s.worldMap, placeId === undefined ? undefined : { lieu: placeId }) };
+  const position = { region: regionDe(s.worldMap, placeId === undefined ? undefined : { lieu: placeId }), lieu: placeId };
   return { facteur: facteurDuPrixDesAliments(s, position), refus: motifDuRefusDuPrixDesAliments(s, position) };
 }
 

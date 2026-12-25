@@ -150,6 +150,12 @@ export function offrirDeRenoncerAuCoup(get: Get, set: Set, mover: Combatant, foe
   return true;
 }
 
+/** `mover` part devant `foe` qui ne le frappe pas : le journal le dit, puis la Fuite s'accomplit. AA 10 l.434 ; AA 06 l.507 */
+export function partirSansCoup(get: Get, set: Set, mover: Combatant, foe: Combatant): void {
+  journaliser(get, set, [], 'fuite', { extra: [evDuGeste('fuite', { id: mover.id, nom: nomDe(mover) }, { verbe: 'seDesengager', voie: 'fuite', cible: { id: foe.id, nom: nomDe(foe) } }, entiteDAction('desengagement'))] });
+  completeFlee(get, set, mover.id, foe.id, 0, true);
+}
+
 /** Joue la Fuite de `moverId` devant `foeId` au choix de celui-ci : le coup dans le dos (`desengagement.fuir`), ou la
  *  Fuite sans lui et son avance moindre. AA 10 l.434 */
 function jouerLaFuite(get: Get, set: Set, { moverId, foeId, frappe }: Extract<Cloture, { verbe: 'jouerLaFuite' }>): void {
@@ -158,8 +164,7 @@ function jouerLaFuite(get: Get, set: Set, { moverId, foeId, frappe }: Extract<Cl
   const foe = garanti(inBattleId(battle, foeId), foeId, 'adversaire de la Fuite');
   if (!frappe) {
     fuirDevant(get, set, mover, foe, (suite) => suite());
-    journaliser(get, set, [], 'fuite', { extra: [evDuGeste('fuite', { id: mover.id, nom: nomDe(mover) }, { verbe: 'seDesengager', voie: 'fuite', cible: { id: foe.id, nom: nomDe(foe) } }, entiteDAction('desengagement'))] });
-    completeFlee(get, set, moverId, foeId, 0, true);
+    partirSansCoup(get, set, mover, foe);
     return;
   }
   set({ pendingDisengage: { moverId, foeId, canSacrifice: false, coupChoisi: true, phase: 'choix', atk: null, def: null, result: null } });
