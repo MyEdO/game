@@ -716,6 +716,22 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
       for (let i = 0; i < 5 && g().battle!.turn === 0; i++) { banc.jusquA((s) => !!s.pendingDefense || !!s.pendingCascade || s.battle?.turn !== 0); terme(5); }
       expect([g().battle!.log.some((l) => l.kind === 'attaque' && l.actorId === 'h'), vif('nain').wounds.current, refus()]).toEqual([true, 90, []]);
     });
+
+    it('frénétique, les deux coups de son tour vont à l’autre, à égale distance du protégé plus blessé (LDB 21 l.33)', () => {
+      const autre = combattant({ id: 'autre', pos: { x: 2, y: 3 }, wounds: blessuresDeBase(90) });
+      bataille({ ...pretre(), psychState: [{ type: 'frenesie' }] } as never, cible(true, true, { wounds: blessuresDeBase(90, 80) }), autre);
+      glacis();
+      for (const id of ['nain', 'autre']) engage(vif(), vif(id));
+      deDeCombat(5);
+      runEnemyAI(banc.getState, banc.setState, 'h');
+      const vises: string[] = [];
+      for (let i = 0; i < 5 && g().battle!.turn === 0; i++) {
+        banc.jusquA((s) => !!s.pendingDefense || s.battle!.turn !== 0);
+        if (g().pendingDefense) vises.push(g().pendingDefense!.defenderId);
+        terme(5);
+      }
+      expect([vises, vif('nain').wounds.current, refus(), reste()]).toEqual([['autre', 'autre'], 80, [], VIDE]);
+    });
   });
 
   describe.each([['4e', catalogueDuBanc()], ['5e', catalogueDuJeu5e()]])('la porte d’un geste joué au milieu d’une séquence de combat s’y insère, cœur %s (LDB 40 l.25-31 ; LDB 41 l.76)', (_coeur, cat) => {
@@ -859,9 +875,9 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
     });
 
     it('l’attaque gratuite de la Frénésie (LDB 21 l.33)', () => {
-      poser(pretre({ psychState: [{ type: 'frenesie' }] as never }), cible(true, true), permis({ wounds: blessuresDeBase(80) }));
+      poser(pretre({ psychState: [{ type: 'frenesie' }] as never }), cible(true, true, { wounds: blessuresDeBase(90, 80) }));
       const parti = aiAvailableFreeAttack(banc.getState, vif());
-      expect([parti, vise(), vif('nain').wounds.current, refus()]).toEqual([autre, autre ? 'autre' : undefined, 90, []]);
+      expect([parti, vise(), vif('nain').wounds.current, refus()]).toEqual([autre, autre ? 'autre' : undefined, 80, []]);
     });
 
     it('l’attaque gratuite de créature (LDB 85 l.387)', () => {

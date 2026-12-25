@@ -2870,8 +2870,8 @@ export function aiApproachPlan(
 }
 
 /** Cible IMPOSÉE d'un combattant en Frénésie (LDB 21 l.33) : l'ennemi le plus proche dans sa Ligne
- *  de Vue (à distance égale, le plus blessé — même critère que l'IA). Null si pas frénétique ou
- *  aucun ennemi visible (alors pas de contrainte). */
+ *  de Vue ; à distance égale, celui que son dieu ne protège pas (`enfreint`, LDB 40 l.25-31), puis le plus blessé,
+ *  même critère que l'IA. Null si pas frénétique ou aucun ennemi visible (alors pas de contrainte). */
 export function frenzyTarget(get: Get, c: Combatant): Combatant | null {
   const { battle, scene } = get();
   if (!battle || !scene || !isFrenzied(c) || !c.pos) return null;
@@ -2880,6 +2880,8 @@ export function frenzyTarget(get: Get, c: Combatant): Combatant | null {
   return visible.sort((a, b) => {
     const da = distanceDeCombat(scene, c, a, get().catalogue), db = distanceDeCombat(scene, c, b, get().catalogue);
     if (da !== db) return da - db;
+    const [ea, eb] = [a, b].map((e) => Number(enfreint(c, [agressionDe(e)], get().gameTime, get().catalogue)));
+    if (ea !== eb) return ea - eb;
     return a.wounds.current - b.wounds.current;
   })[0];
 }
@@ -6623,7 +6625,7 @@ function jouerLaSuiteDuCoup(get: Get, set: SetFn, attacker: Combatant, target: C
 /** L'attaque d'Arme GRATUITE « disponible » (`grantFreeAttack {when:'available'}`, la Frénésie, LDB 21 l.33) d'un
  *  combattant que l'IA conduit (`aiDriven`), par le GESTE du joueur (#5042) : l'offre de l'arme tenue, sans coût
  *  d'Action (`availableAttacks`), cliquée sur un adversaire au contact que son dieu ne protège pas (`enfreint`,
- *  LDB 40 l.25-31) ; le joueur la joue lui-même.
+ *  LDB 40 l.25-31), celui que la Frénésie impose s'il y en a un (`frenzyTarget`) ; le joueur la joue lui-même.
  *
  *  REND SA SUSPENSION (#1852) : une frappe qui ouvre une fenêtre ARRÊTE la file — une attaque gratuite est un
  *  Test d'attaque COMPLET (LDB 85 l.41-43), résolu entièrement avant que la suivante soit déclarée. */
@@ -6631,8 +6633,9 @@ export function aiAvailableFreeAttack(get: Get, actor: Combatant): boolean {
   if (!aiDriven(get(), actor) || isOutOfAction(actor, get().catalogue) || !hasFreeWeaponAttack(actor, get().catalogue)) return false;
   const battle = get().battle;
   if (!battle || battle.over || !actor.pos) return false;
+  const imposee = frenzyTarget(get, actor);
   const target = battle.combatants.find(
-    (t) => campOf(t) !== campOf(actor) && !isOutOfAction(t, get().catalogue) && !!t.pos && auContact(get().scene, actor, t, get().catalogue)
+    (t) => (!imposee || t.id === imposee.id) && campOf(t) !== campOf(actor) && !isOutOfAction(t, get().catalogue) && !!t.pos && auContact(get().scene, actor, t, get().catalogue)
       && !enfreint(actor, [agressionDe(t)], get().gameTime, get().catalogue),
   );
   if (!target) return false;
