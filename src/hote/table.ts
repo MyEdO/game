@@ -41,7 +41,7 @@ export interface TableVue extends EtatDeLaTable { siege: number; code: string; c
 /** Où en est la place `p` au moment `moment` de la table, et son ton. */
 function etatDuSiege({ etat }: PlaceDeLaTable, moment: EtatDeLaTable['moment']): Ligne {
   const [cle, ton] = ({
-    absent: ['ecran.table.absent', 'alerte'], parti: ['ecran.table.absent', 'alerte'], choisit: ['ecran.table.choisit', 'neutre'], fonde: ['ecran.table.fonde', 'neutre'], joue: ['ecran.table.joue', 'neutre'],
+    absent: ['ecran.table.absent', 'alerte'], parti: ['ecran.table.absent', 'alerte'], choisit: ['ecran.table.choisit', 'neutre'], fonde: ['ecran.table.fonde', 'neutre'], ensuite: ['ecran.table.ensuite', 'neutre'], joue: ['ecran.table.joue', 'neutre'],
     affaire: ['ecran.table.affaire', 'neutre'], fini: ['ecran.table.fini', 'neutre'], bataille: ['ecran.table.seBat', 'neutre'], attendu: ['ecran.table.attendu', 'alerte'],
     pret: [moment === 'factions' ? 'ecran.table.choisie' : moment === 'fondation' ? 'ecran.table.prete' : 'ecran.table.ordres', 'reussite'],
   } as const satisfies Record<PlaceDeLaTable['etat'], readonly [string, Ton]>)[etat];
@@ -60,10 +60,11 @@ export function etatDeLaBataille(places: readonly PlaceDeLaTable[]): string | nu
   return presents.length ? t(presents.length > 1 ? 'ecran.table.seBattent' : 'ecran.table.seBat.seul', { noms: enListe(presents) }) : null;
 }
 
-/** Où en est la semaine de la table `v` : les autres joueurs qui ont fini leur campagne, puis ceux qu'elle attend ; la
+/** Où en est la semaine de la table `v` : ce qui retient celle du siège qui la regarde, sinon les autres joueurs qui ont fini leur campagne, puis ceux qu'elle attend ; la
  *  campagne finie pour tous. */
 function semaineEnLigne({ places, siege }: TableVue): string {
   if (places.every((p) => p.etat === 'fini')) return t('ecran.table.campagneFinie');
+  if (places.some((p) => p.etat === 'ensuite' && p.siege === siege)) return t('ecran.table.ensuite.vous');
   const finis = enListe(places.filter((p) => p.etat === 'fini' && p.siege !== siege).map((p) => p.nom)), attente = attendus(places);
   return [...(finis ? [t('ecran.table.finiePour', { noms: finis })] : []), attente ? t('ecran.table.attend', { noms: attente }) : t('ecran.table.seJoue')].join(' · ');
 }

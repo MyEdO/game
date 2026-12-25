@@ -167,6 +167,19 @@ describe('la bataille entre joueurs, chacun à son écran (MyEdO/game#6358)', ()
     await livrer(1_000);
     expect(tous.map((j) => j.seBat())).toEqual([false, false, false]);
     await semaineSuivante(relais, tous, sieges);
+    // Les deux bandes sont encore au même lieu : la semaine du second s'ouvre d'elle-même quand le premier a donné ses ordres.
+    const [premier, second] = battus;
+    const saSemaine = (j: Joueur): boolean => j.tous('[data-tour]:enabled').length > 0;
+    await mener(tous, () => [premier, ...autres].every(saSemaine));
+    expect([saSemaine(second), !!second.geste(t('ecran.table.jouerMaSemaine')), second.sieges()[second.siege][2]]).toEqual([false, false, t('ecran.table.ensuite')]);
+    expect(second.table()).toContain(t('ecran.table.ensuite.vous'));
+    // Il fouille puis quitte le site gagné, qui retient ses ordres.
+    for (let n = 0; n < 30 && !saSemaine(second); n++) {
+      if (premier.tous('.lieu-ouvert [data-jeu*="quitterLeSite"]:enabled').length || !saSemaine(premier)) await premier.pas();
+      else await premier.ordonner();
+      await livrer(500);
+    }
+    expect(saSemaine(second), second.table()).toBe(true);
   }, 600_000);
 
   it('Anna coupée, la bataille attend et Carl le lit ; revenue d’une page neuve, elle la retrouve où elle en est ; confiée, l’ordinateur joue la sienne', async () => {

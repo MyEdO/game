@@ -2862,6 +2862,8 @@ export const fr = {
   'ecran.table.choisie': 'Faction choisie',
   'ecran.table.fonde': 'Fonde sa bande',
   'ecran.table.prete': 'Bande prête',
+  'ecran.table.ensuite': 'Attend son tour',
+  'ecran.table.ensuite.vous': 'Une autre bande joue là où est la vôtre : votre semaine s’ouvrira dès qu’elle aura fini la sienne.',
   'ecran.table.joue': 'Joue sa semaine',
   'ecran.table.affaire': 'Règle une affaire de la semaine',
   'ecran.table.seBat': 'Se bat',
