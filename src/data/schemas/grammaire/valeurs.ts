@@ -744,9 +744,9 @@ export const genreDeDeuxJetsSchema = enumNomme({
 const nombreOuBonus = z.lazy(() => z.union([nommerNoeud(z.number().int().min(0), { label: 'nombre' }), termeBonusDe]));
 
 /** Ce que le dernier Domaine tenu exige avant un Domaine de plus. LDB 46 l.177 ; CRB 070 l.159 ; HEPG 35 l.23 */
-export const seuilsDesDomainesSchema = structureDuDomaine(nommerChamps(z.strictObject({ sorts: z.number().int().min(1), augmentations: z.number().int().min(1).optional() }), {
+export const seuilsDesDomainesSchema = nommerChamps(z.strictObject({ sorts: z.number().int().min(1), augmentations: z.number().int().min(1).optional() }), {
   sorts: { label: 'Sorts connus du Domaine précédent' }, augmentations: { label: 'Augmentations de sa Focalisation' },
-}), { raison: 'ce qu’un Domaine de plus exige du précédent : le barème d’un Talent ou une carrière le compose', ticket: 7376 });
+});
 
 /** Ce que coûtent les Sorts qu'un Talent de lanceur ouvre : `offerts` sans PX par instance du Talent, puis `cout`, plus `pas`
  *  à chaque tranche de `tranche` Sorts connus, au plus `plafond` tranches. `domaines` : les seuls Domaines où le Talent

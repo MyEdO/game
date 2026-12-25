@@ -142,7 +142,7 @@ it('lit le prix, l’Encombrement et la Disponibilité sous le catalogue reçu',
   expect(lire(catA)).toEqual({ prix: 2, encombrement: -1, disponibilite: 'rare' });
 });
 
-describe('Pièces d’ithilmar et d’armure draconique au prix imprimé (HEPG 09 l.50-66, l.173)', () => {
+describe('Pièces elfiques ouvragées au prix imprimé (HEPG 09 l.50-66, l.173 ; TOS 19 l.13-16, l.44-45)', () => {
   it.each([
     ['plastron-en-ithilmar', 1280, 1], ['heaume-ouvert-en-ithilmar', 256, 0], ['brassards-en-ithilmar', 1024, 1], ['jambieres-en-ithilmar', 1280, 1],
     ['heaume-en-ithilmar', 384, 0], ['heaume-ithiltaen', 1536, 0],
@@ -152,5 +152,11 @@ describe('Pièces d’ithilmar et d’armure draconique au prix imprimé (HEPG 0
     const t = entreeDe('trappings', id, catalogueDuProcessus())!;
     expect(prixDeLaFiche(t)).toEqual({ gold: co, silver: 0, brass: 0 });
     expect(Math.max(0, encDeLObjet({ ...t, subType: t.subType?.id, enc: t.enc as number }))).toBe(enc);
+  });
+
+  it.each([
+    ['lame-epineuse', 42], ['faucheuse-d-ames', 126], ['lames-de-brassard', 212], ['filet-a-une-main', 12], ['arbalete-a-repetition', 12], ['arbalete-de-poing-a-repetition', 14],
+  ])('%s : %i CO', (id, co) => {
+    expect(prixDeLaFiche(entreeDe('trappings', id, catalogueDuProcessus())!)).toEqual({ gold: co, silver: 0, brass: 0 });
   });
 });

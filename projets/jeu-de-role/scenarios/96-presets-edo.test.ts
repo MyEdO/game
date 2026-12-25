@@ -5,6 +5,7 @@ import { creatureToCombatant } from '../../../src/noyau/monde/spawn';
 import { testValue, type Combatant } from '../../../src/noyau/index';
 import { scenario } from './96-presets-edo';
 import { catalogueDuBanc } from '../../../src/noyau/banc.testkit';
+import { sourceDeLaGraine } from '../../../src/noyau/rollSeam';
 
 const CAT = catalogueDuBanc();
 const scenarioConstruit = scenario.construire(idsDeTest, CAT);
@@ -15,7 +16,7 @@ const presetPnjById = presetDuNarratif(scenarioConstruit.narratif ?? null);
 function spawnPreset(presetId: string): Combatant {
   const r = resolvePresetCreature(presetId, presetPnjById);
   expect(r, `preset ${presetId} introuvable`).toBeDefined();
-  return creatureToCombatant(r!.creature, presetId, { x: 0, y: 0 });
+  return creatureToCombatant(r!.creature, presetId, sourceDeLaGraine, { x: 0, y: 0 });
 }
 
 describe('Presets EDO — specs de Compétence keyées par ID (MSRC 7 l.13)', () => {

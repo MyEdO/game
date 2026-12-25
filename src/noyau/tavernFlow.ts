@@ -80,6 +80,7 @@ import {
   tableStep,
   dieStep,
   displayStep,
+  sourceDeLaGraine,
   asTest,
 } from './rollSeam';
 import { secondeLecture } from './testCombine';
@@ -219,7 +220,7 @@ export function tavernNpcOffers(
   return (scene?.entities ?? [])
     .filter((e) => e.kind === 'personnage' && e.tavernGame)
     .flatMap((e) => {
-      const fiche = sceneNpc(scene, e.id, presetDe, resolveTrapping, cat);
+      const fiche = sceneNpc(scene, e.id, presetDe, sourceDeLaGraine, resolveTrapping, cat);
       return fiche ? [{
         id: e.id,
         label: nomDe(fiche),

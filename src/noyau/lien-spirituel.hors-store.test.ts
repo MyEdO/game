@@ -18,7 +18,7 @@ import { garanti } from '../lib/garanti';
 import { testScene } from '../scenes/test-fixture';
 import { nourri } from '../engine/privation.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { avanceEtapeCascade, draineCascade, poseSansEffet } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade, poseSansEffet, naitreDOffice } from './cascade.testkit';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { applyLeafOps } from './combatEffects';
 import { avecLaPosition } from './compagnies';
@@ -62,6 +62,7 @@ function ouvrir(o: { betes?: (id: string) => Bete[]; jours?: number; interlude?:
     party: heros.map(nourri),
   } });
   banc.actions.lancerLaScene(testScene());
+  naitreDOffice(banc.getState);
   banc.setState((s) => ({ possessions: (o.betes ?? ((id) => [animal('pos-chat', id)]))(h.id), ...avecLaPosition(s, { lieu: lieuDeTest('altdorf') }) }));
   passer(banc, o.jours ?? semaine(banc));
   if (o.interlude) {
@@ -199,12 +200,13 @@ describe('le lien, réussi (ADE3 70 l.11-23)', () => {
     expect(lie(banc)).toBe(true);
   });
 
-  it('un maître sans joueur garde les choix proposés, sans étape', () => {
+  it('un maître sans joueur garde les choix proposés, ses seuls dés au siège du monde', () => {
     const { banc, id } = ouvrir();
     mage(banc).aiControlled = true;
     applyLeafOps(banc.getState, banc.setState, garantiBete(banc), { type: 'ops', on: 'target', ops: [{ op: 'lierLaBete', trait: { id: 'familier-lie' } }] },
       { idNeuf: idsDeTest, auteurId: id });
-    expect(etape(banc)).toBeUndefined();
+    expect(banc.getState().pendingCascade!.participants.every((x) => x.kind === 'naissance' && x.worldOwner)).toBe(true);
+    naitreDOffice(banc.getState);
     expect(lie(banc)).toBe(true);
   });
 

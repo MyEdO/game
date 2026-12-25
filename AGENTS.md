@@ -29,6 +29,7 @@ script au nom différent du doc est entre parenthèses.
 | « Quelle couture fait X ? » (exports de `src/engine`) | `docs/index-moteur.md` |
 | « Par où passe CE jet ? » | `docs/registre-jets.md` |
 | Question RAW | `docs/raw/00-index.md`, puis `Source/` pour **citer** |
+| Guide des règles pour la table | `scripts/docs/guide/` (`guide:construire`) |
 | Détail d'un livre source | `docs/sources-vf.md` |
 | Valider un écran Godot | `.claude/rules/ecrans-godot.md` et `.claude/rules/hote-godot.md` |
 | Jouer le noyau sans navigateur | `docs/hote-texte.md` (`docs:hote-texte`) |
@@ -102,15 +103,15 @@ Compendium Godot, chaque entrée taguée à sa `source`.
 les scénarios et la coop avec un RNG à graine. **Vitest** en joue les suites.
 
 ```bash
-npm install            # pose les hooks git et les pilotes de fusion
-echo '{}' | node scripts/hooks/bootstrap-conteneur.mjs  # fil de projet claude.ai (hooks absents) : avant le 1er commit
+npm install # pose les hooks git et les pilotes de fusion
+echo '{}' | node scripts/hooks/bootstrap-conteneur.mjs # fil de projet claude.ai (hooks absents) : avant le 1er commit
 timeout <N> npm run jeu-de-role:ouvrir # Godot local
-npm test               # tests Vitest
-npm run typecheck      # tsc --noEmit
+npm test # tests Vitest
+npm run typecheck # tsc --noEmit
 npm run typecheck:fast # typecheck incrémental (~7-10 s)
-npm run gates          # rejeu local de gates de ci.yml (--gates a,b, --serie)
-npm run ops:chantier -- <N> · ops:publier -- --detache · ops:worktrees · ops:board [-- --liste|--creer] · ops:suivi -- <N>   # .wt-<N>, train détaché, inventaire, Project GitHub, .git/suivi/<N>.json
-npm run relay:dev      # relay coop local ; relay:deploy pour publier
+npm run gates # rejeu local de gates de ci.yml (--gates a,b, --serie)
+npm run ops:chantier -- <N> · ops:publier -- --detache · ops:worktrees · ops:board [-- --liste|--creer] · ops:suivi -- <N> # .wt-<N>, train détaché, inventaire, Project GitHub, .git/suivi/<N>.json
+npm run relay:dev # relay coop local ; relay:deploy pour publier
 # Export Web Godot et cibles /dev/ et /jeu/ : skill deployer
 ```
 
@@ -128,8 +129,6 @@ src/data/     base APP-OWNED (JSON commité, rien à régénérer après un clon
 src/scenes/   scénarios et fixtures du commun
 server/       Worker Cloudflare du relay
 ```
-
-Détail : `docs/architecture.md`.
 
 ## Pièges connus
 

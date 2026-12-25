@@ -16,6 +16,7 @@ import { scenario } from './17-metamorphose-ulric';
 import type { Combatant } from '../../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { catalogueDuBanc } from '../../noyau/banc.testkit';
+import { sourceDeLaGraine } from '../../noyau/rollSeam';
 
 const CAT = catalogueDuBanc();
 const scenarioConstruit = scenario.construire(idsDeTest, CAT);
@@ -33,14 +34,14 @@ const inputFor = (e: Combatant, manoeuvresSurSoiOffertes: readonly string[]): En
 
 describe('Scénario 17 — Métamorphose Enfant d’Ulric (records réels)', () => {
   it("la forme HUMAINE (enfant-d-ulric-humain) choisit de se métamorphoser", () => {
-    const e = creatureToCombatant(entreeDe('creatures', 'enfant-d-ulric-humain', CAT)!, 'e', { x: 5, y: 5 });
+    const e = creatureToCombatant(entreeDe('creatures', 'enfant-d-ulric-humain', CAT)!, 'e', sourceDeLaGraine, { x: 5, y: 5 });
     expect(chooseEnemyAction(inputFor(e, ['forme-hybride-ulric']))).toEqual({ kind: 'manoeuvreSurSoi', maneuverId: 'forme-hybride-ulric' });
   });
 
   it("la forme HYBRIDE (enfant-d-ulric, bête prête) ne se re-transforme pas — pas de trait Métamorphose", () => {
     const cr = entreeDe('creatures', 'enfant-d-ulric', CAT)!;
     expect(cr.traits.some((t) => t.id === 'metamorphose')).toBe(false); // conception : la bête ne porte pas le trait
-    const e = creatureToCombatant(cr, 'e', { x: 5, y: 5 });
+    const e = creatureToCombatant(cr, 'e', sourceDeLaGraine, { x: 5, y: 5 });
     expect(chooseEnemyAction(inputFor(e, [])).kind).not.toBe('manoeuvreSurSoi');
   });
 

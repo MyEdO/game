@@ -9,6 +9,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { ARTICLE, DECLARES, ETAL, ouvrirLeBancDuPlan } from './delegationDuPlan.testkit';
+import { bus, EVT } from './bus';
 import { avecLaPosition, effectifDeLaCompagnie } from './compagnies';
 import { planDe } from './monde/planDuNiveau';
 import { jouerPourLIA } from './cascade';
@@ -66,7 +67,10 @@ describe('une compagnie de l’IA sur trois périodes (MyEdO/game#5214)', () => 
       for (const h of effectifDeLaCompagnie(s, id)) if (!bourseAvantLAchat.has(h.id)) bourseAvantLAchat.set(h.id, toBrass(bourseOf(h)));
     });
 
+    const tirages: unknown[] = [];
+    const sansEcoute = bus.on(EVT.LIGNE_AU_JOURNAL, ({ entree: e }) => { if (e.sorte === 'tirages') tirages.push([e.qui, e.entrees.length >= 20, e.ailleurs]); });
     g().avancerLeTemps(PERIODE);
+    sansEcoute();
     const [a] = membres();
     expect([membres().map((h) => [h.career, h.planDeCarriere, planDe(h)?.id])], 'A engagé sous la variante, qu’il suit').toEqual([[['soldat', VARIANTE, VARIANTE]]]);
     expect([unites(a), g().merchant], 'l’article acheté à l’étal, refermé ; l’objet hors de prix sauté').toEqual([1, null]);
@@ -74,6 +78,7 @@ describe('une compagnie de l’IA sur trois périodes (MyEdO/game#5214)', () => 
     expect(enStock(), 'le stock de l’étal s’épuise de 1').toBe(tire! - 1);
     expect(toBrass(bourseOf(a)), 'la bourse de A paie').toBeLessThan(bourseAvantLAchat.get(a.id)!);
     const enduranceDeA = endurance(a);
+    expect(tirages, 'les levées de A, une seule entrée, loin du groupe (MyEdO/game#7529)').toEqual([[a.label, true, true]]);
 
     g().avancerLeTemps(2 * PERIODE);
     stop();

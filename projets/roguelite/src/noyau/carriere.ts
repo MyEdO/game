@@ -67,6 +67,7 @@ export {
   planDuNiveau,
   porterAuNiveau,
   porterParLeBudget,
+  sourceDeLaGraine,
   suivreLePlan,
   type AchatAuNoyau,
   type CanalDAchat,

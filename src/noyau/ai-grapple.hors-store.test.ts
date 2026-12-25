@@ -12,6 +12,7 @@ import { areGrappling } from '../engine/grapple';
 import { stacks, projeterLesEtats } from '../engine/conditions';
 import type { Combatant, Weapon } from '../engine/types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -88,7 +89,7 @@ describe('IA Empoignade — dispatch (runEnemyAI) : l’Empoigné LUTTE, le tire
 
   /** Arène à 2 combattants adjacents (e Engagé/Empoigné avec h), tour sur `e`. */
   function arena(): { e: Combatant; h: Combatant } {
-    const e = spawnEnemy({ ref: 'humain' }, 'e', { x: 5, y: 5 });
+    const e = spawnEnemy({ ref: 'humain' }, 'e', { x: 5, y: 5 }, sourceDeLaGraine);
     e.kind = 'ennemi'; e.movement = 4; e.engagedWith = ['h'];
     e.grapplingWith = ['h'];
     projeterLesEtats(e, [{ id: 'empetre', value: 1, pionsLies: [{ rang: 1, entrave: { sourceId: 'h' } }] }]);

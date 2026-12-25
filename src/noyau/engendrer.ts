@@ -1,9 +1,9 @@
 /**
  * LE GÉNÉRATEUR JOUÉ EN PARTIE (Effet `engendrer`) : une étape de table par étape du générateur qu'il tire et que l'Effet
  * n'impose pas (`etapesSansDe`), à la porte des jets, chacune ouverte par la précédente, ses dés relus de ses sœurs
- * (`desDeLaGrappe`) ; la dernière écrit la sortie, un personnage de la scène réécrit (`avecLePnj`), une affaire posée en
- * objectif, un tirage gardé sur la fiche du porteur (`Combatant.tirages`) ou un établissement de la carte
- * (`etablissementTire`), chacun gardant son tirage.
+ * (`desDeLaGrappe`) ; la dernière écrit la sortie, un personnage de la scène réécrit (`avecLePnj`), dont les dés de fiche
+ * tombent alors (`faireNaitre`), une affaire posée en objectif, un tirage gardé sur la fiche du porteur
+ * (`Combatant.tirages`) ou un établissement de la carte (`etablissementTire`), chacun gardant son tirage.
  * MyEdO/game#7489
  */
 import type { Effect } from '../data/schemas/defs-scenes/effets';
@@ -29,6 +29,7 @@ import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import { avecLePnj, desGardes, etablissementTire, etapesSansDe, tirageDeLEtape, tirer } from './generateur';
 import { ecrireActeur, rencontreEngagee } from './monde/combatants';
+import { faireNaitre } from './naissances';
 import type { CascadeStepMeta, PendingCascade } from './pendings';
 import { persisterLeHeros } from './plateforme';
 import { deEnSilence, idDansLaSequence, openSequence, tableStep } from './rollSeam';
@@ -218,6 +219,7 @@ function ecrireLaSortie(get: Get, set: Set, gen: Generateur, lus: Des, effet: En
   if (!scene || !pnj || 'fautes' in pnj) return perdue;
   set((s: Jeu) => ({ scene: { ...scene, entities: scene.entities.map((e) => (e === ent ? pnj.ent : e)) }, ...sansLesFichesGardees(s, scene.id, [ent.id]) }));
   bus.emit(EVT.SCENE_DIRTY);
+  faireNaitre(get, set, scene.id, [ent.id]);
   return [];
 }
 

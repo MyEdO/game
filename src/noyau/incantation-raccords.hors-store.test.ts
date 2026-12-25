@@ -7,7 +7,7 @@
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { draineCascade } from './cascade.testkit';
+import { draineCascade, naitreDOffice } from './cascade.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { fenetreDIncantation, refusDuChoixCritique, refusDeLaForme, refusDuPasDeSurincantation, refusDeLaPose, refusDuReglage } from './fenetreDIncantation';
@@ -204,6 +204,7 @@ function enCombat(banc: Banc) {
   h.spells = ['explosion', 'carreau'];
   banc.setState({ party: [h] });
   banc.getState().lancerLaScene(testScene());
+  naitreDOffice(banc.getState);
   banc.getState().lancerLeCombat('enc-mutants');
   banc.getState().fenetreValider('debutDuRound');
   const b = banc.getState().battle!;

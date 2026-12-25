@@ -17,6 +17,7 @@ import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { drFixe, verdictFixe } from '../../engine/tests.testkit';
 import { CHAR_KEYS, type Combatant, type Weapon } from '../../engine/types';
 import { tableTotale } from '../../lib/tableTotale';
+import { sourceDeLaGraine } from '../rollSeam';
 
 const COGNEUR = 'cogneur-de-test';
 const TIREUR = 'tireur-de-test';
@@ -42,8 +43,8 @@ const profil = (force: number, talents: object[], ...traits: object[]): Creature
   id: 'profil-de-test', type: 'creatures', label: 'Profil de test', source, char: { M: 4, ...tableTotale(CHAR_KEYS, () => 40), force, B: 20 },
   traits, optionals: [], skills: [], talents, trappings: [], spells: [],
 }) as never;
-const engage = (p: CreatureData, extras?: SpawnExtras) => creatureToCombatant(p, 'e1', undefined, extras, cat);
-const copie = (p: CreatureData, extras?: SpawnExtras) => statblockToCombatant(statblockDeLaCreature(p, 'e1', cat), 'e1', undefined, undefined, extras, cat);
+const engage = (p: CreatureData, extras?: SpawnExtras) => creatureToCombatant(p, 'e1', sourceDeLaGraine, undefined, extras, cat);
+const copie = (p: CreatureData, extras?: SpawnExtras) => statblockToCombatant(statblockDeLaCreature(p, 'e1', sourceDeLaGraine, cat), 'e1', sourceDeLaGraine, undefined, undefined, extras, cat);
 
 const cible = combattantDeTest({ id: 'c', size: 'moyenne' });
 /** Les Dégâts d'un coup de `weapon` porté au DR 0. LDB 13 l.149-163 */
@@ -102,7 +103,7 @@ describe.each([['la créature', engage], ['le bloc de scène', copie]] as const)
 
 it('l’arme de la dotation que le Trait décrit compte de même', () => {
   const { char, traits, talents } = profil(56, [cogneur(1)], lame(10));
-  const c = spawnEnemy({ statblock: { type: 'statblock', label: 'Garde', char, traits, talents, trappings: [{ id: 'epee-de-test' }] } as never }, 'e1', undefined, undefined, cat);
+  const c = spawnEnemy({ statblock: { type: 'statblock', label: 'Garde', char, traits, talents, trappings: [{ id: 'epee-de-test' }] } as never }, 'e1', undefined, sourceDeLaGraine, undefined, cat);
   expect([c.weapons[0].trappingId, coup(c)]).toEqual(['epee-de-test', 10]);
 });
 

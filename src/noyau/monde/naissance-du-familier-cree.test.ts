@@ -6,7 +6,8 @@ import { describe, expect, it } from 'vitest';
 import { collectionDuCatalogue, entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { parseRefKey, refKey } from '../../engine/careerSlots';
 import { bonus } from '../../engine/characteristics';
-import { deMax, deMin, desDuTest } from '../../engine/dice.testkit';
+import { neAuxFaces } from '../naissances.testkit';
+import { sourceDeLaGraine } from '../rollSeam';
 import { choixDesEmplacements, choixProposes, emplacementDeNaissance, naitreEnPersonnage, type ChoixDeNaissance } from '../../engine/naissanceDuFamilier';
 import type { Possession } from '../../engine/possession';
 import { catalogueDuBanc } from '../banc.testkit';
@@ -22,8 +23,8 @@ const FEU = { domaine: 'feu' };
 const AQSHY = { id: 'focalisation', spec: FEU.domaine };
 const beteDe = (id: string): Bete => ({ uid: 'pos-cree', nature: 'bete', ownerId: 'maitre', location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id } });
 const especeDe = (id: string) => entreeDe('species', entreeDe('creatures', id, cat)!.especeDeNaissance!.id, cat)!;
-const naitre = (id: string, choix: Partial<ChoixDeNaissance> = {}, rng = desDuTest) =>
-  naitreEnPersonnage(beteDe(id), { ...choixProposes(beteDe(id), cat, FEU), ...choix }, rng, cat, FEU);
+const naitre = (id: string, choix: Partial<ChoixDeNaissance> = {}, des = sourceDeLaGraine) =>
+  naitreEnPersonnage(beteDe(id), { ...choixProposes(beteDe(id), cat, FEU), ...choix }, des, cat, FEU);
 const talentsDe = (b: Bete) => b.corps!.talents!.map((t) => refKey(t.talentId, t.spec));
 
 /** Variations du livre, dans l'ordre CC, CT, F, E, I, Ag, Dex, Int, FM, Soc : `[d10, part fixe]`. VDM 13 l.401-415 */
@@ -50,8 +51,8 @@ const CARS = ['capacite-de-combat', 'capacite-de-tir', 'force', 'endurance', 'in
 
 describe.each(Object.entries(LIVRE))('%s : naissance en Personnage', (id, livre) => {
   it('tire les Caractéristiques, le Destin et la Résilience du livre (l.401-418)', () => {
-    for (const [rng, face] of [[deMin, 1], [deMax, 10]] as const)
-      expect(naitre(id, {}, rng).charsRolled).toEqual(tableTotale(CARS, (_, i) => livre.variations[i][0] * face + livre.variations[i][1]));
+    for (const face of [1, 10])
+      expect(neAuxFaces(() => face, (des) => naitre(id, {}, des)).charsRolled).toEqual(tableTotale(CARS, (_, i) => livre.variations[i][0] * face + livre.variations[i][1]));
     const nee = naitre(id);
     expect(nee.corps).toMatchObject({ fate: livre.fate, resilience: livre.resilience, careerLevel: 1 });
     expect(projeterLaBete(nee, undefined, cat).characteristics).toEqual(nee.charsRolled);

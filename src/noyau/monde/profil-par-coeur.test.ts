@@ -14,6 +14,7 @@ import { facultatifsOfferts } from '../../engine/statEntry';
 import { profilDuPorteur } from '../../engine/statblock';
 import { sortsImprimes } from '../../engine/sortsDuPnj';
 import type { Combatant } from '../../engine/types';
+import { sourceDeLaGraine } from '../rollSeam';
 
 const ID = 'profil-republie-de-test';
 const CHAR = {
@@ -50,8 +51,8 @@ describe.each(['4e', '5e'] as const)('un profil republié par le cœur 5e, joué
   const { page, facultatifs, sorts, ...profil } = attendu;
 
   it('la créature et sa copie en statbloc jouent la fiche de ce cœur', () => {
-    expect(joue(creatureToCombatant(fiche, 'e1', undefined, undefined, cat))).toEqual(profil);
-    expect(joue(statblockToCombatant(statblockDeLaCreature(fiche, 'e1', cat), 'e1', undefined, undefined, undefined, cat))).toEqual(profil);
+    expect(joue(creatureToCombatant(fiche, 'e1', sourceDeLaGraine, undefined, undefined, cat))).toEqual(profil);
+    expect(joue(statblockToCombatant(statblockDeLaCreature(fiche, 'e1', sourceDeLaGraine, cat), 'e1', sourceDeLaGraine, undefined, undefined, undefined, cat))).toEqual(profil);
   });
 
   it('la fiche cite le livre de ce cœur et offre ses Facultatifs', () => {
@@ -60,7 +61,7 @@ describe.each(['4e', '5e'] as const)('un profil republié par le cœur 5e, joué
   });
 
   it('un figé qui ne garde que son porteur relit le profil et les sorts de ce cœur', () => {
-    const { porteurDeFiche } = JSON.parse(JSON.stringify(spawnEnemy({ ref: ID }, 'e1', undefined, undefined, cat))) as Combatant;
+    const { porteurDeFiche } = JSON.parse(JSON.stringify(spawnEnemy({ ref: ID }, 'e1', undefined, sourceDeLaGraine, undefined, cat))) as Combatant;
     expect(profilDuPorteur(porteurDeFiche, cat)).toMatchObject({ char: { 'capacite-de-combat': attendu.cc }, source: { page } });
     expect(sortsImprimes(porteurDeFiche, cat)).toEqual(sorts);
   });

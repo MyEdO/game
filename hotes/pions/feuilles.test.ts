@@ -32,7 +32,7 @@ const couper = (s: string, ici: RegExp): string[] => {
 };
 /** Le bout du sélecteur `s` désigne-t-il n'importe quel élément : ni balise, ni classe, ni id, ni attribut. */
 const viseTout = (s: string): boolean => {
-  const bout = couper(s, /[\s>+~]/).at(-1)!;
+  const bout = couper(s, /[\s>+~]/).pop()!;
   const choix = /:(?:is|where)\((.*)\)/.exec(bout);
   if (choix) return couper(choix[1], /,/).some(viseTout);
   return !/[\w.#[]/.test(bout.replace(/:[\w-]+(\(.*\))?/g, ''));

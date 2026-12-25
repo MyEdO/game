@@ -283,8 +283,8 @@ export function trajetsDepuis(s: Jeu & Partial<CatalogueDeLaPartie>, map: WorldM
       const ordre = s.tourDeCampagne && gesteDeMarcher(s, s.compagnieDuGroupe, route, ici.id, mode);
       const voyageurs = ordre ? { compagnie: s.compagnieDuGroupe } : 'groupe';
       const { plan, passage, hours } = devisDeTrajet(s, voyageurs, route, ici.id, mode);
-      const vivres = vivresDuTrajet(s, voyageurs, route, mode, hours);
       const jours = ordre?.surLeChamp ? null : plan?.days ?? null;
+      const vivres = jours === null ? null : vivresDuTrajet(s, voyageurs, route, mode, hours);
       return {
         mode: modeEnVue(mode),
         geste: ordre ? ordre.geste : { verbe: 'partirEnVoyage', args: [route.id, mode] },

@@ -48103,8 +48103,8 @@
       ]
     },
     "price": {
-      "gold": 42,
-      "silver": 0,
+      "gold": 10,
+      "silver": 10,
       "brass": 0
     },
     "source": {
@@ -48170,8 +48170,8 @@
       ]
     },
     "price": {
-      "gold": 126,
-      "silver": 0,
+      "gold": 31,
+      "silver": 10,
       "brass": 0
     },
     "source": {
@@ -48237,7 +48237,7 @@
       ]
     },
     "price": {
-      "gold": 212,
+      "gold": 53,
       "silver": 0,
       "brass": 0
     },
@@ -48306,7 +48306,7 @@
       ]
     },
     "price": {
-      "gold": 12,
+      "gold": 6,
       "silver": 0,
       "brass": 0
     },
@@ -48371,7 +48371,7 @@
       ]
     },
     "price": {
-      "gold": 12,
+      "gold": 6,
       "silver": 0,
       "brass": 0
     },
@@ -48439,7 +48439,7 @@
       ]
     },
     "price": {
-      "gold": 14,
+      "gold": 7,
       "silver": 0,
       "brass": 0
     },
