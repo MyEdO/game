@@ -58,7 +58,7 @@ import { WORLD_STEP_OWNER } from './pendings';
 import { ecrireActeur } from './monde/combatants';
 import { spawnEnemy } from './monde/spawn';
 import { designeLeLieu, ecrireLaCarte, lieuxParDistance, placeById } from './worldMap';
-import { ecrireAuLieu } from './etatsDesLieux';
+import { ecrireAuLieu, estEnferme } from './etatsDesLieux';
 import { applyVesselCrewLoss } from './shipCrew';
 import { postesRecrutables } from './carriers';
 
@@ -236,9 +236,9 @@ export const compteLesSiens = (s: EtatDesGardes, faction: Id<'faction'> | undefi
   !!s.worldMap?.places.some((p) => postesDeLaFaction(s, faction, p.id).length > 0);
 
 /** Le lieu où la faction `faction` compte les siens (`postesDeLaFaction`), le plus proche de `depuis` par les routes, lui
- *  compris (`lieuxParDistance`), hors de `sauf` ; `undefined` : aucun. PUR. */
+ *  compris (`lieuxParDistance`), hors de `sauf` et d'un autre qu'un siège enferme (`estEnferme`) ; `undefined` : aucun. PUR. */
 const refugeDe = (s: EtatDesGardes, faction: Id<'faction'> | undefined, depuis: IdDeLieu, sauf?: IdDeLieu): IdDeLieu | undefined =>
-  (faction === undefined || !s.worldMap ? undefined : lieuxParDistance(s.worldMap, depuis).find((l) => l !== sauf && postesDeLaFaction(s, faction, l).length > 0));
+  (faction === undefined || !s.worldMap ? undefined : lieuxParDistance(s.worldMap, depuis).find((l) => l !== sauf && (l === depuis || !estEnferme(s, l)) && postesDeLaFaction(s, faction, l).length > 0));
 
 /** Les hommes `hommes` de la faction `faction`, chacun à son poste au lieu `lieu` si elle l'y compte, sinon au premier des
  *  siens. PUR. */
@@ -324,12 +324,12 @@ export function reprendreSonPoste(get: Get, set: Set, faction: Id<'faction'>, { 
 }
 
 /** Les hommes de la compagnie `c`, qui se dissout, rentrent à un lieu de sa faction (`rejoindreUnLieu`), de sa position ou
- *  du bout `vers` de sa route. */
+ *  du bout `vers` de sa route ; vaincue, à un autre que celui de sa défaite. */
 export function rentrerAuLieu(get: Get, set: Set, c: Compagnie, vers: IdDeLieu | undefined): void {
   compterLesMorts(get, set, c, mortsEnFiches(c));
   const hommes = hommesDuLieu(c);
   const depuis = c.position?.lieu ?? vers;
-  if (depuis !== undefined && nombreDHommes(hommes) > 0) rejoindreUnLieu(get, set, c.faction, depuis, hommes);
+  if (depuis !== undefined && nombreDHommes(hommes) > 0) rejoindreUnLieu(get, set, c.faction, depuis, hommes, c.vaincue ? depuis : undefined);
 }
 
 /** Les hommes où la compagnie `c` prend les siens : ceux de sa faction au lieu où elle se tient (`postesDeLaFaction`), hors

@@ -45,6 +45,13 @@ const GARDIEN = { defendre: 1 } as const;
 const CHASSEUR = { chasser: 1, defendre: 0.6 } as const;
 const BRIGAND = { detrousser: 1 } as const;
 
+/** Le profil d'une armée du duché, de `n` soldats en fiches : elle défend ses places à une journée de route, et prend celles de qui est en guerre avec les siens. Valeur d'adaptation
+ *  MyEdO/game#7708 */
+const armee = (n: number): ProfilsDeCompagnie[string] => {
+  const base = profil({ ...GARDIEN, conquerir: 0.5 }, recrues(n, 'soldat'), PORTEE.route);
+  return { ...base, ordres: { ...base.ordres!, conquetesDeGuerre: true } };
+};
+
 /** Les profils de la ville, un par puissance, chacun des membres que le livre d'Ubersreik de la Boîte d'initiation lui
  *  donne : la patrouille du Guet d'un sergent et de trois hommes, les gangs du Baron de voyous et d'un voleur, les
  *  rançonneurs Havrebas halflings, les Doigts Crochus, voleurs et prêtre de Ranald. Le Guet chasse et défend, les gangs
@@ -72,8 +79,8 @@ const PROFILS_DE_LA_VILLE: ProfilsDeCompagnie = {
 const PROFILS_DU_DUCHE: ProfilsDeCompagnie = {
   'patrouille-routiere': profil(GARDIEN, recrues(4, 'patrouilleur-routier'), PORTEE.route),
   troupe: { ...profil(GARDIEN, recrues(6, 'soldat'), PORTEE.fief), troupe: 30 },
-  'forte-troupe': { ...profil(GARDIEN, recrues(8, 'soldat'), PORTEE.fief), troupe: 100, engins: ['belier-ade2'] },
-  regiment: { ...profil(GARDIEN, recrues(12, 'soldat'), PORTEE.fief), troupe: 200, engins: ['belier-ade2'] },
+  'forte-troupe': { ...armee(8), troupe: 100, engins: ['belier-ade2'] },
+  regiment: { ...armee(12), troupe: 200, engins: ['belier-ade2'] },
   veneurs: profil(CHASSEUR, [...recrues(3, 'garde-chasse'), ...recrues(2, 'soldat')], PORTEE.route),
   brigands: profil(BRIGAND, [...recrues(2, 'hors-la-loi'), ...creatures(3, 'brigand')], PORTEE.route),
   gobelins: profil(CHASSEUR, creatures(6, 'gobelin-des-forets'), PORTEE.route),

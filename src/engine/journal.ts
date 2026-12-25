@@ -26,6 +26,7 @@ import type { CritiqueDuCombattant } from './critical';
 import type { CritiqueDuNavire } from './shipCritical';
 import type { CritiqueDeStructure } from './structureCritical';
 import type { FavorLevel } from './favor';
+import type { ConditionDeReddition } from './siegeDUnePlace';
 import type { Money, Status } from './money';
 import type { RaisonSansObjet } from './ops';
 import type { PeriodeDeDose } from './consumables';
@@ -315,6 +316,10 @@ export const BUTS_DE_CAMPAGNE = ['conquerir', 'defendre', 'chasser', 'explorer',
 /** Un but de campagne (`BUTS_DE_CAMPAGNE`). */
 export type ButDeCampagne = (typeof BUTS_DE_CAMPAGNE)[number];
 
+/** Ce qui arrive à une place assiégée (`noyau/siegesDuTour.ts`) : ses routes fermées, ou rouvertes ; ses vivres épuisés ; sa garnison retenue `jours` jours, ou dispersée ; prête à se rendre ;
+ *  rendue ; la sommation de `par` refusée ; la maladie au camp de `par`, qui y perd `hommes`. AA 04 l.318-320 ; MyEdO/game#7708 */
+export type SuiteDUnSiege = { suite: 'liberee' | 'affamee' } | { suite: 'enfermee' | 'dispersee'; par: Designe } | { suite: 'retenue'; jours: number } | { suite: 'consent'; condition: ConditionDeReddition }
+  | { suite: 'rendue' | 'refus'; condition: ConditionDeReddition; par: Designe } | { suite: 'maladie'; par: Designe; hommes: number };
 /** Ce qu'il advient d'un accord, ou de sa proposition. MyEdO/game#7712 */
 export type SuiteDUnAccord = { suite: 'propose' | 'refuse' | 'conclu' | 'verse' | 'manque' | 'echu' | 'denonce' | 'trahi' } | { suite: 'fief'; lieu: Designe };
 
@@ -341,7 +346,7 @@ type OuCommande = { lieu: Designe; poste: PosteDuLieu } | { compagnie: Designe }
  *  `acte` (sa rangée de table) commis au lieu `lieu`, par la compagnie `auteur`, nommée s'il l'est au grand jour. MyEdO/game#7420.
  *  Le lieu `lieu` tenu qui rapporte à la compagnie `compagnie`. MyEdO/game#7431 */
 export type FaitDuTour = { numero: number } & (
-  | { genre: 'ordre'; compagnie: Designe; vers: Designe | null; travail?: true; guet?: readonly [Designe, Designe]; but?: ButDeCampagne; cible?: Designe }
+  | { genre: 'ordre'; compagnie: Designe; vers: Designe | null; travail?: true; assaut?: true; guet?: readonly [Designe, Designe]; but?: ButDeCampagne; cible?: Designe }
   | { genre: 'depart'; compagnie: Designe; vers: Designe; mode: Designe; arrivee: number; origine: number }
   | { genre: 'arrivee'; compagnie: Designe; lieu: Designe; origine: number }
   | ({ genre: 'rencontre'; rixe?: true; camps: readonly [readonly Designe[], readonly Designe[]] } & (Extract<OuDuFait, { lieu: Designe }> | (Extract<OuDuFait, { route: unknown }> & { minute: number })))
@@ -419,6 +424,8 @@ export type FaitDuTour = { numero: number } & (
   /** Ce qui arrive au lieu `lieu` à des prisonniers de guerre : `nom`, absent : des hommes en nombre ; `par` : la compagnie qui les garde, absente : le
    *  lieu ; `montant` : leur rançon, en sous de cuivre (`noyau/prisonniers.ts`). MyEdO/game#7707 */
   | { genre: 'prisonniers'; sort: SortDesPrisonniers; lieu: Designe; hommes: number; nom?: string; par?: Designe; montant?: number }
+  /** Ce que le siège fait du lieu `lieu` (`SuiteDUnSiege`). MyEdO/game#7708 */
+  | ({ genre: 'siege-d-une-place'; lieu: Designe } & SuiteDUnSiege)
 );
 
 /** Ce qui arrive à des prisonniers de guerre : pris ; leur rançon demandée ; rachetés ; échangés ; enrôlés ; fidèles aux leurs ; relâchés ; évadés, faute de gardes ou de pain ;
@@ -820,7 +827,7 @@ export type RaisonDuRefus =
   | { motif: 'aucunTour' | 'campagneFinie' | 'tourRevele' | 'ordreNonOffert' | 'tourApresLeCombat' | 'groupeEnScene' | 'sansRencontre'
       | 'autreRencontre' | 'autresCompagnies' | 'autresMembres' | 'autrePossession' }
   | { motif: 'compagnieEnRoute' | 'compagnieOccupee' | 'compagnieSansVivant' | 'compagnieHorsCarte' | 'compagnieHorsDesLieux' | 'horsAgglomeration'
-      | 'compagnieVaincue' | 'retenueAuTravail' | 'lieuNonCommande' | 'chefAbsent' | 'sansTroupe' | 'navireLoinDeLaCompagnie'; compagnie: NomDeDonnee }
+      | 'compagnieVaincue' | 'retenueAuTravail' | 'lieuNonCommande' | 'chefAbsent' | 'sansTroupe' | 'devantLaPlace' | 'enfermee' | 'nAssiegePas' | 'navireLoinDeLaCompagnie'; compagnie: NomDeDonnee }
   /** Ce qui ferme un geste d'un héros au conseil d'une ville (`noyau/siegerEnVille.ts`). MyEdO/game#7769 */
   | { motif: 'sansConseil' | 'sansAffaire' | 'voixSansPrise' | 'voixAcquise' | 'voixHostile' | 'voixIncorruptible' | 'salleAcquise' | 'sansVoixAuConseil' | 'dejaAuConseil' | 'siegeFerme' | 'electionOuverte' | 'propositionRecente' }
   /** Ce qui ferme un geste sur un captif de guerre (`noyau/sortDesCaptifs.ts`). MyEdO/game#7707 */
@@ -830,6 +837,9 @@ export type RaisonDuRefus =
   /** Ce qui ferme un accord entre factions (`noyau/accords.ts`). MyEdO/game#7712 */
   | { motif: 'neTraitePas' | 'horsLaLoi' | 'dejaLies' | 'sertUnAutre' | 'tropFaible' | 'nulAMarier' | 'dejaEnPaix' | 'refusRecent' | 'dejaPropose' | 'sansProposition' | 'dejaBienVu' | 'sansAccord' | 'rienADevoir'
       | 'dejaVerse' | 'pasSonVassal' | 'tientDejaUnLieu' | 'vassalTropNeuf' | 'sansFiefARemettre' | 'mariageIndissoluble' | 'accordTropNeuf' | 'duEnRetard' | 'cadeauRecent' | 'ententeTropBasse' | 'dejaDesSiens' }
+  /** Ce qui ferme un geste du siège d'une place (`noyau/siegesDuTour.ts`). MyEdO/game#7708 */
+  | { motif: 'sansFactionQuiPrenne' | 'garnisonCommandee' | 'neFaitPasDePrisonniers' | 'sommationRecente' | 'placeLibre' | 'conditionRefusee' | 'placeAffamee' }
+  | { motif: 'placeFermee'; lieu: NomDeDonnee }
   | { motif: 'statutTropBas'; statut: Status }
   | { motif: 'siegeDUneAutreClasse'; classes: readonly string[] }
   | { motif: 'affectationVide' | 'miliceAuLieu' | 'guetNonCommande' | 'posteTenu' | 'sansPoste' | 'travailAuLieu' | 'lieuOuvert' | 'habitantsCalmes' | 'dejaIndemnises' }

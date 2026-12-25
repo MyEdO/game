@@ -26,6 +26,7 @@ import { refusDuService } from './lieuFlow';
 import { estUneAgglomeration } from '../engine/croissances';
 import { couchagesDeLaNuit, partsDuRepos, pitancesDuLieu, toitDuCouchage } from './restFlow';
 import { compagnieParId, effectifDeLaCompagnie, reserveDuHeros, type EtatDesCompagniesEtPlaces } from './compagnies';
+import { lieuAffame } from './etatsDesLieux';
 import { refuserGeste } from './refusVisible';
 import { refusDuMontant } from './bourseFlow';
 import { fromBrass, toBrass, type Money } from '../engine/money';
@@ -177,12 +178,12 @@ export function installerLeReserviste(get: Get, set: Set, membreIds: readonly st
 
 /** Le logement de la compagnie `id` au lieu `lieu` : le premier établissement d'hébergement déclaré du lieu
  *  (`placeServices`, sans la scène du lieu) ouvert à elle (`refusDuService`), sinon, à un lieu habité (`estUneAgglomeration`), le
- *  lieu lui-même, son gîte et son couvert (`nuitDuLogement`) ; `undefined` : aucun. LDB 57 l.36 ; MyEdO/game#6083 */
+ *  lieu lui-même, son gîte et son couvert (`nuitDuLogement`), hors de qui l'assiège (`Compagnie.assiege`) et d'un lieu affamé (`lieuAffame`) ; `undefined` : aucun. LDB 57 l.36 ; MyEdO/game#6083 */
 export function logementDuLieu(s: Jeu & CatalogueDeLaPartie, lieu: MapPlace, id: IdDeCompagnie): RefDeLieu | undefined {
   const hebergement = placeServices(lieu, undefined, s.catalogue)
     .find((svc): svc is ServiceDHebergement & { id: IdDEtablissement } => svc.category === 'auberge' && refusDuService(s, svc, id) === null);
   if (hebergement) return { lieu: lieu.id, etablissement: hebergement.id };
-  return estUneAgglomeration(lieu) ? { lieu: lieu.id } : undefined;
+  return estUneAgglomeration(lieu) && compagnieParId(s, id)?.assiege === undefined && !lieuAffame(s, lieu.id) ? { lieu: lieu.id } : undefined;
 }
 
 /** La compagnie pilotée `id` loge chacun de ses membres vivants nommés par `membres` (absent : tous) au logement du lieu

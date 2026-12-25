@@ -55,9 +55,9 @@ export interface ProfilDeCompagnie<out L extends Livre = LivreVide> {
    *  en heures de route par jour (absente : la base de la carte), et la fraction de son effectif sous laquelle ses vivants
    *  la font se replier (`seuilDeRepli`, absente : jamais), et le solde, en sous de cuivre, sous lequel elle laisse un
    *  contrat (`contratMin`, absent : elle les prend tous), et le rapport de forces sous lequel elle ne chasse ni ne conquiert
-   *  un lieu (`rapportMin`, absent : jamais elle ne renonce). MyEdO/game#5695, MyEdO/game#5803, MyEdO/game#5956,
+   *  un lieu (`rapportMin`, absent : jamais elle ne renonce) ; `conquetesDeGuerre` : elle ne conquiert que les lieux d'une faction en guerre avec la sienne (MyEdO/game#7708). MyEdO/game#5695, MyEdO/game#5803, MyEdO/game#5956,
    *  MyEdO/game#5959, MyEdO/game#7467, MyEdO/game#7566 */
-  ordres?: { buts: Partial<Record<Exclude<ButDeCampagne, 'replier'>, number>>; portee: number; heuresParJour?: number; seuilDeRepli?: number; contratMin?: number; rapportMin?: number };
+  ordres?: { buts: Partial<Record<Exclude<ButDeCampagne, 'replier'>, number>>; portee: number; heuresParJour?: number; seuilDeRepli?: number; contratMin?: number; rapportMin?: number; conquetesDeGuerre?: true };
 }
 
 /** Les profils de compagnie que le jeu déclare, par id, sous la base et son livre `L`. */

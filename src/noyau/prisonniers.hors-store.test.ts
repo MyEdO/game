@@ -16,6 +16,7 @@ import {
   SOLDAT,
   auLieu,
   deJours,
+  donnerLAssaut,
   faits,
   fermer,
   garnison,
@@ -69,7 +70,8 @@ describe('pris à l’issue d’une rencontre (MyEdO/game#7707)', () => {
   it('la garnison d’une enceinte forcée se rend avec son chef ; d’un lieu ouvert, elle se replie', () => {
     const [clos, ouvert] = [[A], []].map((enceintes) => partie({ [A]: garnison(4), [B]: garnison(3) }, { sous: JOUR, enceintes, chefs: enceintes.length ? { [A]: KURT } : {} }));
     fermer(ouvert, () => {
-      for (const o of [clos, ouvert]) tour(o, poserSous(o, 'Ligue', noms(24, 'l'), A, LIGUE, undefined));
+      donnerLAssaut(clos, poserSous(clos, 'Ligue', noms(24, 'l'), A, LIGUE, undefined));
+      tour(ouvert, poserSous(ouvert, 'Ligue', noms(24, 'l'), A, LIGUE, undefined));
       const [chef, hommes] = etat(clos).postesDesLieux[A]!.prisonniers!;
       expect([chef.chef, chef.faction.id, nombreDHommes(chef.hommes)]).toEqual([{ lieu: A, poste: 'garnison', nom: 'Kurt', vie: expect.any(Object) }, GUILDE, 1]);
       const n = nombreDHommes(hommes.hommes);
@@ -98,6 +100,22 @@ describe('pris à l’issue d’une rencontre (MyEdO/game#7707)', () => {
       expect([l0, l1].map((h) => epargneAuxPertes(s2, h, [garde]))).toEqual([true, false]);
       expect(epargneAuxPertes(s2, l0, [libre]), 'des bandits ne font pas de prisonniers').toBe(false);
       expect(epargneAuxPertes({ ...s2, compagnies: s2.compagnies.map((c) => (c.id === libre ? { ...c, reserve: c.reserve.map((m) => ({ ...m, chef: 'garnison' as const })) } : c)) }, x, [garde])).toBe(false);
+    });
+  });
+});
+
+describe('une troupe dont le chef est pris', () => {
+  it('ses hommes rentrent chez les leurs ; elle l’attend', () => {
+    const o = partie({ [D]: garnison(5) }, { sous: JOUR, tenants: { [D]: LIGUE } });
+    const ligue = poserSous(o, 'Ligue', ['l'], D, LIGUE, 'conquerants');
+    const p = rouverteAuLieu(o, (s) => {
+      const captif = pris(s, ligue, 'l', A);
+      return { ...captif, compagnies: captif.compagnies.map((c) => (c.id === ligue ? { ...c, effectif: garnison(3) as typeof c.effectif } : c)) };
+    }, JOUR);
+    fermer(p, () => {
+      tour(p);
+      expect([compagnieParId(etat(p), ligue)?.effectif, auLieu(p, D)]).toEqual([undefined, 8]);
+      expect(compagnieParId(etat(p), ligue)).toBeDefined();
     });
   });
 });

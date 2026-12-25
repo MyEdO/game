@@ -1702,6 +1702,22 @@
         }
       },
       {
+        "id": "lieu-pille",
+        "label": "Le lieu est pillé",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 3,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 98,
+          "note": "EERC 108 l.5"
+        }
+      },
+      {
         "id": "bienfait-de-la-ville",
         "label": "La ville donne à ses habitants",
         "effect": {
@@ -1797,6 +1813,12 @@
         "fait": "ruesLaissees",
         "facteur": {
           "id": "rues-laissees"
+        }
+      },
+      {
+        "fait": "pille",
+        "facteur": {
+          "id": "lieu-pille"
         }
       }
     ],
@@ -1919,7 +1941,7 @@
         }
       }
     ],
-    "maison": "Le livre dit ce qui fâche les habitants et ce qui les apaise, sans le chiffrer (EERC 108 l.5-39) : le score, ses dés, ses paliers et la semaine de son recalcul suivent le Moral d’équipage (MDG 14 l.141-202). Un lieu tient sa popularité tant que ses habitants sont mécontents : revenue à sa base, elle ne se compte plus. Aux émeutes, la milice ne contraint plus ses voisins ; aux pillages, le Guet garde les entrepôts et ne marche plus. Valeurs maison révisables.",
+    "maison": "Le livre dit ce qui fâche les habitants et ce qui les apaise, sans le chiffrer (EERC 108 l.5-39) : le score, ses dés, ses paliers et la semaine de son recalcul suivent le Moral d’équipage (MDG 14 l.141-202). Un lieu tient sa popularité tant que ses habitants sont mécontents : revenue à sa base, elle ne se compte plus. Aux émeutes, la milice ne contraint plus ses voisins ; aux pillages, le Guet garde les entrepôts et ne marche plus. Le sac d’un lieu qui s’est rendu vaut un dé de plus que l’impôt trop lourd. Valeurs maison révisables.",
     "source": {
       "book": "empire-en-ruine-compagnon",
       "page": 98,

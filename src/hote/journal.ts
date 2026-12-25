@@ -619,6 +619,7 @@ function texteDuTour(f: FaitDuTour): string {
   switch (f.genre) {
     case 'ordre':
       if (f.travail) return t('tour.journal.travaille', { numero: f.numero, compagnie: f.compagnie.nom });
+      if (f.assaut) return t('tour.journal.assaille', { numero: f.numero, compagnie: f.compagnie.nom });
       if (f.but && f.cible) return t(`tour.journal.but.${f.but}`, { numero: f.numero, compagnie: f.compagnie.nom, cible: f.cible.nom });
       if (f.guet) return t('tour.journal.guette', { numero: f.numero, compagnie: f.compagnie.nom, de: deElide(f.guet[0].nom), a: f.guet[1].nom });
       return f.vers ? t('tour.journal.marche', { numero: f.numero, compagnie: f.compagnie.nom, lieu: f.vers.nom }) : t('tour.journal.tient', { numero: f.numero, compagnie: f.compagnie.nom });
@@ -705,6 +706,18 @@ function texteDuTour(f: FaitDuTour): string {
       const sujet = { lieu: f.lieu.nom, qui: f.nom ?? t('tour.journal.prisonniers.hommes', { n: f.hommes }) };
       if (f.montant !== undefined && (f.sort === 'rancon' || f.sort === 'rachetes')) return t(`tour.journal.prisonniers.${f.sort}`, { ...sujet, montant: formatMoney(fromBrass(f.montant)) });
       return t(`tour.journal.prisonniers.${f.sort}`, sujet);
+    }
+    case 'siege-d-une-place': {
+      const { suite } = f, lieu = f.lieu.nom;
+      switch (suite) {
+        case 'retenue': return t('tour.journal.siege.retenue', { lieu, n: f.jours });
+        case 'maladie': return t('tour.journal.siege.maladie', { lieu, par: f.par.nom, n: f.hommes });
+        case 'consent': return t(`tour.journal.siege.consent.${f.condition}`, { lieu });
+        case 'rendue': return t(`tour.journal.siege.rendue.${f.condition}`, { lieu, par: f.par.nom });
+        case 'refus': return t(`tour.journal.siege.refus.${f.condition}`, { lieu, par: f.par.nom });
+        case 'enfermee': case 'dispersee': return t(`tour.journal.siege.${suite}`, { lieu, par: f.par.nom });
+        default: return t(`tour.journal.siege.${suite}`, { lieu });
+      }
     }
     case 'rapport': return t('tour.journal.rapport', { lieu: f.lieu.nom, compagnie: f.compagnie.nom });
     case 'bras-de-fer': {

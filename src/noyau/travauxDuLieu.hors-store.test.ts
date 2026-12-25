@@ -22,6 +22,7 @@ import {
   SOLDAT,
   auLieu,
   deJours,
+  donnerLAssaut,
   enSaison,
   faits,
   fermer,
@@ -102,7 +103,8 @@ describe('les travaux de défense d’un lieu clos (EERC 103 l.13)', () => {
       const r = rouvrirLaSauvegarde(lue, RESUMEES, () => {});
       expect(r.partie.etat().postesDesLieux).toEqual(o.partie.etat().postesDesLieux);
       r.partie.fermer();
-      tour(o, l, groupeDe(o));
+      expect(ordonnerAuSiege(o, groupeDe(o), { verbe: 'tenir' }).issue).toBe('appliquee');
+      donnerLAssaut(o, l);
       expect(equipe(o, D, DOUVES)).toBe(0);
       expect(auLieu(o, D, 'milice') + auLieu(o, D, 'garnison')).toBeGreaterThan(20);
     });
@@ -117,7 +119,7 @@ describe('les travaux de défense d’un lieu clos (EERC 103 l.13)', () => {
         precedent?.(jet, resultat, origine);
       });
       try {
-        tour(o, poserSous(o, 'Ligue', noms(15, 'l'), D, LIGUE, undefined));
+        donnerLAssaut(o, poserSous(o, 'Ligue', noms(15, 'l'), D, LIGUE, undefined));
         return cibles.slice(0, 2);
       } finally {
         poserLObservateurDesJets(precedent);

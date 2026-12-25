@@ -6248,6 +6248,46 @@ Le siège de Diesdorf (*L'Empire en Ruine — Compagnon*) fait décider un conse
 
 ---
 
+## AA, EER et EERC : affamer une place assiégée
+
+Aucun livre ne chiffre la durée d'un blocus. Ils disent ce que l'assiégeant risque à attendre, ce que l'assaut lui coûte, comment une ville vit sur ses réserves, et qu'elle peut traiter.
+
+**Attendre ou donner l'assaut** [AA 04 l.318-320] :
+
+- Camper dehors jusqu'à ce que les défenseurs meurent de faim ou se rendent expose à une force de secours, en terrain découvert, et aux épidémies [AA 04 l.318].
+- L'assaut « implique presque toujours de lourdes pertes parmi les assiégeants » [AA 04 l.320].
+- Une armée de secours peut surprendre l'assiégeante pendant qu'elle creuse ses tranchées [EER 071 l.13-19].
+
+**Les réserves d'une ville** se comptent en jours, et se prolongent :
+
+- Des silos mal entretenus : sans réapprovisionnement, deux jours [EERC 103 l.29].
+- Réserves presque vides : on ouvre les celliers des guildes [EERC 107 l.9], on abat les chevaux de trait [EERC 107 l.17], on rachète le bétail à ses propriétaires [EERC 107 l.61].
+
+**Se rendre** :
+
+- Un héraut de l'assiégeant propose un accord, au prix d'un habitant sur trois, sous menace de raser la ville ; le conseil en décide au vote, et des termes plus favorables se négocient [EERC 102 l.45].
+- Des citoyens demandent la capitulation au conseil [EERC 103 l.7].
+- Une ville affaiblie par la famine cède ses libertés à sa suzeraine contre du secours [EER 071 l.33].
+
+**L'armée qu'on ne nourrit plus** : le Coût de la Guerre d'ADE II, combat de masse [ADE II 08 l.56].
+
+> « Si les attaquants se contentaient de camper à l'extérieur jusqu'à ce que les défenseurs meurent de faim ou se rendent, ils risquaient d'être surpris en terrain découvert par une force de secours ou de voir leur armée décimée par les épidémies. » — `AA 04 l.318`
+
+> « Sans réapprovisionnement, les stocks ne vont durer que deux jours. » — `EERC 103 l.29`
+
+**Sources RAW** :
+- `AA 04 l.318-320` — le blocus, ses risques, le coût de l'assaut.
+- `EER 071 l.13-19, l.33` — l'armée de secours devant Streissen ; la ville que la famine fait céder.
+- `EERC 102 l.45` — le héraut et ses conditions.
+- `EERC 103 l.7, l.29` — la demande de capitulation, les silos.
+- `EERC 107 l.9, l.17, l.61` — prolonger les réserves.
+
+**Voir aussi** : ADE II, combat de masse (Coût de la Guerre, structures de siège) ; EERC, préparer une ville à un siège.
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombataa-eer-et-eerc-affamer-une-place-assiegee)
+
+---
+
 ## Armes et armures des ogres (ADE II)
 
 Les ogres forgent et utilisent leurs **propres armes et armures**, distinctes des versions « taille ogre » des possessions ordinaires. Ces créations — immenses massues, lance-harpons, canons crache-plomb, pansières — sont **réservées aux ogres** ([ADE II 02 l.651]). Trois conséquences mécaniques majeures les distinguent de l'équipement standard de cette entrée du domaine Combat :

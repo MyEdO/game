@@ -31,6 +31,7 @@ export const constatDeJaugeSchema = enumNomme({
   impotHaut: 'L’impôt est haut',
   impotBas: 'L’impôt est bas',
   ruesLaissees: 'Les rues ne sont plus entretenues',
+  pille: 'Le lieu est pillé',
   victoire: 'Ses hommes ont vaincu',
   defaite: 'Ses hommes sont battus',
   abandonne: 'Ses hommes sont battus sans que nul des siens ne les secoure',
@@ -64,7 +65,7 @@ export const constatDeJaugeSchema = enumNomme({
 export type ConstatDeJauge = z.output<typeof constatDeJaugeSchema>;
 
 /** Les constats faits à un lieu. */
-const DU_LIEU = ['corvee', 'sansCorvee', 'guetAuComplet', 'guetDegarni', 'indemnise', 'impotHaut', 'impotBas', 'ruesLaissees'] as const satisfies readonly ConstatDeJauge[];
+const DU_LIEU = ['corvee', 'sansCorvee', 'guetAuComplet', 'guetDegarni', 'indemnise', 'impotHaut', 'impotBas', 'ruesLaissees', 'pille'] as const satisfies readonly ConstatDeJauge[];
 export type ConstatDuLieu = (typeof DU_LIEU)[number];
 /** Les constats qu'une faction fait d'une autre (`noyau/ententes.ts`). MyEdO/game#7194 */
 const DE_RELATION = ['hommesCombattus', 'lieuPris', 'aCede', 'combatCommun', 'captifsRendus', 'chefPerdu', 'cadeau', 'duRegle', 'duManque', 'parjure', 'rancuneOubliee', 'amitieRefroidie'] as const satisfies readonly ConstatDeJauge[];
