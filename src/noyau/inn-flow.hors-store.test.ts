@@ -8,6 +8,7 @@ import { LIVRE_DES_COMPETENCES } from '../engine/competencesDeTest.testkit';
 import { draineCascade } from './cascade.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { recueillirLesRumeurs } from './innFlow';
+import { rumeursDePrix } from './rumeurs';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import type { Offre } from '../data/schemas/grammaire/offre';
 import type { FormuleSansTirage } from '../engine/ops';
@@ -60,7 +61,7 @@ function launch(advances: number, seed: number, minutes: FormuleSansTirage = { r
   const g = get();
   g.fixerLeGroupe([hero(advances)]);
   g.chargerLeProjet({ scenes: [scene()], entryId: 'auberge-a', worldMap: tavernMap(minutes, difficulty), projet: null });
-  set({ tradeRumours: [], journal: [] });
+  set({ rumeurs: [], journal: [] });
   g.ouvrirLeLieu();
 }
 
@@ -78,13 +79,13 @@ describe('#352 — Recueillir des informations à l’auberge, par l’offre `in
     expect(jet()).toBe('tresDifficile');
   });
 
-  it('succès (Ragot élevé) : une rumeur ajoutée au board tradeRumours, aucun Exténué, l’horloge avance du temps de la règle', () => {
+  it('succès (Ragot élevé) : une rumeur ajoutée au board rumeurs, aucun Exténué, l’horloge avance du temps de la règle', () => {
     launch(60, 7);
     const before = get().gameTime;
     get().prendreLOffre('cerf', 'informations');
     draineCascade(get);
-    expect(get().tradeRumours.length).toBe(1);
-    expect(get().tradeRumours[0].placeId).toBe('B'); // AUTRE Lieu à `market`
+    expect(get().rumeurs.length).toBe(1);
+    expect(rumeursDePrix(get())[0].placeId).toBe('B'); // AUTRE Lieu à `market`
     expect(stacks(get().party[0], 'extenue')).toBe(0);
     expect(get().gameTime).toBe(before + 90);
   });
@@ -94,7 +95,7 @@ describe('#352 — Recueillir des informations à l’auberge, par l’offre `in
     const before = get().gameTime;
     get().prendreLOffre('cerf', 'informations');
     draineCascade(get);
-    expect(get().tradeRumours.length).toBe(0);
+    expect(get().rumeurs.length).toBe(0);
     expect(stacks(get().party[0], 'extenue')).toBeGreaterThan(0);
     expect(get().gameTime).toBe(before + 90);
   });
@@ -104,7 +105,7 @@ describe('#352 — Recueillir des informations à l’auberge, par l’offre `in
     const before = get().gameTime;
     get().prendreLOffre('cerf', 'informations');
     draineCascade(get);
-    expect(get().tradeRumours.length).toBe(1);
+    expect(get().rumeurs.length).toBe(1);
     expect(get().gameTime).toBe(before);
   });
 

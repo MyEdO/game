@@ -16,6 +16,7 @@ import { coqueDesPonts } from '../data/schemas/grammaire/carte-ascii';
 import { depuisBase64 } from '../lib/base64';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
+import type { PlayerText } from '../i18n/playerText';
 import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import {
   activeCombatant,
@@ -29,6 +30,7 @@ import {
   CLIC_DU_CHAMP,
   coupe,
   enTeteDuPorteur,
+  interlocuteursEnScene,
   isEngagedWith,
   offreArmee,
   mouvementDuTour,
@@ -58,8 +60,10 @@ import {
   jetsEnVue,
   consequencesDeLEtape,
   capDuGroupe,
+  tientDebout,
   meneurDuMonde,
   stepInteraction,
+  casesDeLaPose,
   porteesDuTour,
   tileFromKey,
   capEnCombat,
@@ -69,6 +73,7 @@ import {
   nomEnVue,
   porteurEnVue,
   pnjDeSceneEnVue,
+  porteParoleAuLieu,
   porteurParId,
   voyageEnVue,
   carteEnVue,
@@ -81,6 +86,10 @@ import {
   marcheEnVue,
   siteEnVue,
   catalogueDu,
+  libreAuTerme,
+  fromBrass,
+  formatMoney,
+  formatJourImperial,
   conversationEnVue,
   toDate,
   formatImperial,
@@ -645,7 +654,7 @@ export interface Projection {
     intention: string | null;
     finDeTourArmee: boolean;
     cibles: { liste: string[]; enPlus: number };
-    /** Les offres ouvertes de l'actif ; `null` : la barre n'est pas ouverte. */
+    /** Les offres de l'actif, `null` sans offre (`offresDuTour`). */
     offres: { liste: OffreEnVue[]; enPlus: number } | null;
     /** Les gestes d'arête du mobile du tour (`gestesDuMobileDuTour`), chacun prêt à jouer. */
     gestes: { liste: GesteDExploration[]; enPlus: number };
@@ -708,12 +717,12 @@ const pretireDuCatalogue = (cat: Catalogue, id: string): Combatant | undefined =
 };
 
 /** Le combattant `id` qu'une zone de l'écran peut montrer : un porteur de la partie (`porteurParId`), un candidat
- *  (`candidatsOfferts`) compris, sinon un PNJ de la scène en vue (`pnjDeSceneEnVue`), sinon, à l'id de son aperçu
+ *  (`candidatsOfferts`) compris, sinon un PNJ de la scène en vue (`pnjDeSceneEnVue`) ou un porte-parole du lieu (`porteParoleAuLieu`), sinon, à l'id de son aperçu
  *  (`ID_D_APERCU`), le héros que crée le siège, sa carrière choisie (`apercuDuHeros`), sinon un pré-tiré du catalogue
  *  de la partie (`pretireDuCatalogue`). MyEdO/game#5236, MyEdO/game#6916, MyEdO/game#7160 */
 export const combattantDeLEcran = (etat: EtatPourLaProjection, id: string): Combatant | undefined => {
   const brouillon = id === ID_D_APERCU ? creationDuSiege(etat)?.brouillon : undefined;
-  return porteurParId(etat, id) ?? pnjDeSceneEnVue(etat, id) ?? (brouillon?.careerId ? apercuDuHeros(brouillon) : undefined)
+  return porteurParId(etat, id) ?? pnjDeSceneEnVue(etat, id) ?? porteParoleAuLieu({ ...etat, catalogue: catalogueDu(etat) }).find((p) => p.heros.id === id)?.heros ?? (brouillon?.careerId ? apercuDuHeros(brouillon) : undefined)
     ?? pretireDuCatalogue(catalogueDu(etat), id);
 };
 
@@ -754,21 +763,21 @@ export function piecesDessineesPortees(portee: PorteeDeComposition | null | unde
   return [...pieces, ...deRace].map(({ cle }) => dessinDeLaPiece(cle));
 }
 
-/** Les données d’apparence d’un combattant pour les hôtes, sous le catalogue `cat`. */
-export function apparenceDuCombattant(c: Combatant, cat: Catalogue = catalogueDuProcessus()): Pick<CombattantProjete, 'portee' | 'forme'> {
-  return { portee: porteeDuCombattant(c, cat), forme: formeDuCombattant(c, cat) };
+/** Les données d’apparence d’un combattant pour les hôtes, sous le catalogue `cat`, ses armes au poing (`auPoing`) ou rangées. */
+export function apparenceDuCombattant(c: Combatant, cat: Catalogue = catalogueDuProcessus(), auPoing = true): Pick<CombattantProjete, 'portee' | 'forme'> {
+  return { portee: porteeDuCombattant(c, cat, auPoing), forme: formeDuCombattant(c, cat) };
 }
 
 /** Le combattant `c` de la file, projeté : sa place et ses engagements y sont lus, son corps (Blessures, États, apparence) sur
- *  l'acteur que rend l'état (`actorIn`), qui n'est plus sa copie après le report de fin de rencontre. #4860 ; #7465 */
-function combattant(etat: EtatPourLaProjection, c: Combatant, actif: Combatant | undefined): CombattantProjete {
+ *  l'acteur que rend l'état (`actorIn`), qui n'est plus sa copie après le report de fin de rencontre ; `nom` : celui que le groupe lui connaît. #4860 ; #7465 */
+function combattant(etat: EtatPourLaProjection, c: Combatant, actif: Combatant | undefined, nom: string = garanti(nomEnVue(etat, c.id), c.id, 'nom du combattant projeté')): CombattantProjete {
   const cat = catalogueDu(etat);
   const d = actif ? distanceDeCombat(etat.scene, actif, c, cat) : Infinity;
-  const corps = garanti(actorIn(etat, c.id), c.id, 'corps du combattant projeté');
+  const corps = etat.battle ? garanti(actorIn(etat, c.id), c.id, 'corps du combattant projeté') : c;
   const vehicule = vehiculeDuCombattant(c, capEnCombat(etat, c.id), cat);
   return {
     id: c.id,
-    nom: garanti(nomEnVue(etat, c.id), c.id, 'nom du combattant projeté'),
+    nom,
     camp: c.kind,
     pb: [corps.wounds.current, corps.wounds.max],
     avantage: elanDe(c),
@@ -780,7 +789,7 @@ function combattant(etat: EtatPourLaProjection, c: Combatant, actif: Combatant |
     horsCombat: horsCombat(c) || horsCombat(corps),
     horsDAction: isOutOfAction(c, cat) || isOutOfAction(corps, cat),
     sorti: !!c.outOfRencontre && !corps.dead,
-    ...apparenceDuCombattant(corps, cat),
+    ...apparenceDuCombattant(corps, cat, !!etat.battle),
     vehicule,
     vue: vehicule && vueDuVehicule(vehicule, cat),
     empreinte: footprintN(c, cat),
@@ -807,10 +816,36 @@ export function combattantsTries(etat: EtatPourLaProjection): CombattantProjete[
   return b.combatants.filter((c) => combattantEnVue(etat, c)).map((c) => combattant(etat, c, actif)).sort((x, y) => rangDe(x) - rangDe(y));
 }
 
-/** Le plateau du combat : les combattants en vue (`combattantEnVue`) dans l'ordre de la bataille, projetés sans actif
- *  (ni distance ni engagement). */
+/** Le plateau, projeté sans actif (ni distance ni engagement) : en combat, les combattants en vue (`combattantEnVue`) dans
+ *  l'ordre de la bataille ; en exploration, le meneur (`meneurDuMonde`) à la case du groupe, puis chaque personnage connu
+ *  de la scène (`entitesConnues`) à la sienne, ceux à qui il y parle (`interlocuteursEnScene`), puis le reste du groupe
+ *  autour de lui (`compagnonsEnVue`). MyEdO/game#7827 */
 export function plateauEnVue(etat: EtatPourLaProjection): CombattantProjete[] {
-  return (etat.battle?.combatants ?? []).filter((c) => combattantEnVue(etat, c)).map((c) => combattant(etat, c, undefined));
+  if (etat.battle) return etat.battle.combatants.filter((c) => combattantEnVue(etat, c)).map((c) => combattant(etat, c, undefined));
+  const meneur = etat.scene && meneurDuMonde(etat);
+  const gens = entitesConnues(etat).flatMap(({ genre, id, pos }) => {
+    const c = genre === 'personnage' ? pnjDeSceneEnVue(etat, id) : undefined;
+    return c ? [{ ...combattant(etat, c, undefined), pos }] : [];
+  });
+  const { x, y, z = 0 } = etat.partyPos;
+  const passants = interlocuteursEnScene(etat).map(({ heros: chef, nom, pos }): CombattantProjete => ({ ...combattant(etat, chef, undefined, nomEnVue(etat, chef.id) ?? nom), pos: [pos.x, pos.y, pos.z ?? 0] }));
+  return [...(meneur ? [{ ...combattant(etat, meneur, undefined), pos: [x, y, z] as [number, number, number] }] : []), ...gens, ...passants, ...(meneur ? compagnonsEnVue(etat, meneur) : [])];
+}
+
+/** Où se tient chaque compagnon autour du meneur, du premier choix au dernier : de part et d'autre, derrière lui à la vue. */
+const PLACES_DES_COMPAGNONS = [[-1, 0], [0, -1], [-1, 1], [1, -1], [-2, 0], [0, -2]] as const;
+
+/** Les héros vivants qui suivent `meneur`, projetés aux premières places libres (`PLACES_DES_COMPAGNONS`, `tientDebout`) à
+ *  l'écart des personnages de la scène, aucun sans place : à l'écran seul, le groupe tenant une case (`partyPos`).
+ *  MyEdO/game#7827 */
+function compagnonsEnVue(etat: EtatPourLaProjection, meneur: Combatant): CombattantProjete[] {
+  const { scene, partyPos: { x, y, z = 0 } } = etat;
+  const autres = etat.party.filter((h) => h.id !== meneur.id && !h.dead);
+  if (!scene || !autres.length) return [];
+  const tenues = new Set(scene.entities.flatMap((e) => (e.kind === 'personnage' ? [tileKey(e.pos.x, e.pos.y, e.z ?? 0)] : [])));
+  const tient = tientDebout(scene, { x, y, z }, tenues, catalogueDu(etat));
+  const places = PLACES_DES_COMPAGNONS.map(([dx, dy]) => [x + dx, y + dy] as const).filter(([a, b]) => tient(a, b, z));
+  return autres.slice(0, places.length).map((h, i) => ({ ...combattant(etat, h, undefined), pos: [places[i][0], places[i][1], z] }));
 }
 
 /** Les entités de la scène que le groupe connaît (`entiteConnue`), chacune à sa case, hors des corps que le plateau
@@ -1103,9 +1138,18 @@ function etapeDe(etat: Jeu, f: NonNullable<ReturnType<typeof fenetreDuJeu>>): { 
   return { etape: { id: f.etape.id, genre: f.etape.kind, interaction: stepInteraction(f.etape), choix: (f.etape.options ?? []).map((o) => o.key), ...(consequences.length ? { consequences } : {}) } };
 }
 
-/** Les offres de l'actif d'une barre ouverte (`offresDeLActif`, l'énumération que lit la console). */
-export const offresDeLaBarreOuverte = (etat: Jeu, barre: Extract<EtatDeLaBarre, { forme: 'ouverte' }>): Offre[] =>
-  offresDeLActif({ active: barre.active, battle: barre.battle, scene: etat.scene, netMode: etat.net.mode, gameTime: etat.gameTime, state: etat });
+/** Les offres de l'actif (`offresDeLActif`, l'énumération que lit la console) : toutes, sa barre ouverte ; les sorties du
+ *  ciblage, quand la carte tient la barre sans fenêtre (`fenetreDuJeu`) ; `null` sinon. */
+export function offresDuTour(etat: Jeu): Offre[] | null {
+  const { forme } = etatDeLaBarre(etat);
+  const { battle } = etat;
+  const active = battle && activeCombatant(battle);
+  if (!active || forme === 'spectatrice' || (forme === 'tenue' && fenetreDuJeu(etat))) return null;
+  const offres = offresDeLActif({ active, battle, scene: etat.scene, netMode: etat.net.mode, gameTime: etat.gameTime, state: etat });
+  if (forme === 'ouverte') return offres;
+  const sorties = offres.filter((o) => o.def.surface === 'interlude' && o.geste);
+  return sorties.length ? sorties : null;
+}
 
 /** Les offres, une par action, dans l'ordre du registre : ses candidats ouverts comptés ; fermée quand aucun ne
  *  l'ouvre, avec la raison de son premier candidat (loi du refus visible, `offresDeLActif`). */
@@ -1150,19 +1194,19 @@ export function apercuDe(etat: Jeu): Apercu | null {
   return { genre: a.kind, cible: null, case: [a.tile.x, a.tile.y, a.tile.z ?? 0], cout: 'cost' in a ? a.cost : null, couvert: null };
 }
 
-/** Une case que le champ peint au tour de l'actif : sa zone (`porteesDuTour`), la case, son coût. */
+/** Une case que le champ peint au tour de l'actif : sa zone (`porteesDuTour`, `pose` sous une zone en pose), la case, son coût. */
 export interface CaseAtteignable {
   zone: string;
   case: Pt;
   cout: number;
 }
 
-/** Les cases que le champ peint au tour de l'actif (`porteesDuTour`, le lecteur de sa surbrillance), par zone, puis par
- *  coût et par case. Hors combat, ou hors du tour du joueur (par défaut : la barre n'est pas ouverte, `etatDeLaBarre`) :
- *  aucune. */
+/** Les cases que le champ peint au tour de l'actif (`porteesDuTour`, le lecteur de sa surbrillance) ou celles où se pose sa zone
+ *  (`casesDeLaPose`), par zone, puis par coût et par case. Hors combat, ou hors du tour du joueur (`laCarteAttend` ; `monTour`, par
+ *  défaut : la barre ouverte, `etatDeLaBarre`) : aucune. */
 export function casesAtteignables(etat: Jeu, monTour = etatDeLaBarre(etat).forme === 'ouverte'): CaseAtteignable[] {
   if (!etat.battle) return [];
-  const portees = porteesDuTour(() => etat, monTour);
+  const portees = { ...porteesDuTour(() => etat, monTour), pose: laCarteAttend(etat) ? casesDeLaPose(() => etat) : new Map<string, number>() };
   return (Object.entries(portees) as [string, Map<string, number>][]).flatMap(([zone, cases]) =>
     [...cases].map(([cle, cout]) => ({ zone, case: tileFromKey(cle), cout })).sort((a, b) => a.cout - b.cout || a.case.y - b.case.y || a.case.x - b.case.x));
 }
@@ -1184,10 +1228,10 @@ export function motsDeLaCase({ zone, cout }: CaseAtteignable): string {
 }
 
 /** La carte attend-elle un geste de l'actif du joueur : sa barre est ouverte (`etatDeLaBarre`), ou tenue par la zone qu'il
- *  pose (`zoneEnPose`) ? */
+ *  pose (`zoneEnPose`), sans fenêtre devant elle (`fenetreDuJeu`) ? */
 function laCarteAttend(etat: EtatPourLaProjection): boolean {
   const { forme } = etatDeLaBarre(etat);
-  return forme === 'ouverte' || (forme === 'tenue' && !!zoneEnPose(etat));
+  return forme === 'ouverte' || (forme === 'tenue' && !!zoneEnPose(etat) && !fenetreDuJeu(etat));
 }
 
 /** Ce que l'actif peut faire du sol de la scène au déplacement libre (`solDuTour`) ; `null` hors du tour du joueur (par
@@ -1219,10 +1263,10 @@ export const portesDuTour = (etat: EtatPourLaProjection): PorteDuTour[] =>
 
 export type EtatPourLaProjection = Jeu & { readonly catalogue?: Catalogue };
 
-/** Le verbe du clic du champ (`CLIC_DU_CHAMP`) : en combat, la barre de l'actif ouverte ; hors combat, sans fenêtre
- *  (`fenetreDuJeu`) ; `null` sinon. */
+/** Le verbe du clic du champ (`CLIC_DU_CHAMP`) : en combat, quand la carte attend l'actif (`laCarteAttend`) ; hors combat, sans
+ *  fenêtre (`fenetreDuJeu`) ; `null` sinon. */
 export const champDuClic = (etat: EtatPourLaProjection, projection: Pick<Projection, 'combat' | 'exploration'>): typeof CLIC_DU_CHAMP | null =>
-  (projection.combat ? projection.combat.barre.forme === 'ouverte' : projection.exploration && !fenetreDuJeu(etat)) ? CLIC_DU_CHAMP : null;
+  (projection.combat ? laCarteAttend(etat) : projection.exploration && !fenetreDuJeu(etat)) ? CLIC_DU_CHAMP : null;
 
 /** Par case et couche `"x,y,z"`, l'id de l'occupant que le clic du champ désigne : en combat, tout combattant posé, hors
  *  de combat exclus (`horsCombat`), seuls ceux en vue pendant la désignation d'une personne (`personneChoisie`,
@@ -1281,7 +1325,7 @@ export function projeter(etat: EtatPourLaProjection, pas: number, journal: numbe
   const tour = tourEnVue(etat);
   const fenetre = fenetreDuJeu(etat);
   const barre = etatDeLaBarre(etat);
-  const offres = barre.forme === 'ouverte' ? offresDeLaBarreOuverte(etat, barre) : null;
+  const offres = offresDuTour(etat);
   const tous = combattantsTries(etat);
   const engages = tous.filter((c) => c.id === actif?.id || c.engage);
   const autres = tous.filter((c) => c.id !== actif?.id && !c.engage);
@@ -1324,7 +1368,7 @@ export function projeter(etat: EtatPourLaProjection, pas: number, journal: numbe
           barre: { forme: barre.forme, raison: barre.forme === 'ouverte' ? null : barre.raison },
           intention: etat.localIntent?.actionId ?? null,
           finDeTourArmee: endTurnArmed(b),
-          cibles: tranche(offres ? validTargets(() => etat).map((c) => c.id) : [], bornes.cibles),
+          cibles: tranche(barre.forme === 'ouverte' ? validTargets(() => etat).map((c) => c.id) : [], bornes.cibles),
           offres: offres ? tranche(offresEnVue(etat, offres), bornes.offres) : null,
           gestes: tranche(gestesDuMobileDuTour(etat), bornes.gestes),
           voisins: { liste: [...engages, ...autres.slice(0, bornes.autres)], enPlus: Math.max(0, autres.length - bornes.autres) },
@@ -1348,4 +1392,14 @@ export function projeter(etat: EtatPourLaProjection, pas: number, journal: numbe
 /** Le décor de la scène, dans l’ordre des plans sélectionnés par le voyage ou la halte. */
 export function dessinDuPaysage(couches: readonly string[]): string {
   return couches.map((id) => COUCHES_DE_PAYSAGE[id]?.svg ?? '').join('');
+}
+
+/** Où le détenu `d` est gardé, et ce qui l'en sort : le montant à payer, la rançon d'un captif de guerre, ou son
+ *  terme au jour impérial, qui le libère (`libreAuTerme`) ou décide de son sort. MyEdO/game#7658 */
+export function texteDeLaGeole(etat: Jeu & { readonly catalogue?: Catalogue }, d: Jeu['detenus'][number]): PlayerText {
+  const { lieu, terme, amende, captif } = d;
+  const place = etat.worldMap?.places.find((p) => p.id === lieu.lieu);
+  const ou = [place?.services?.find((sv) => sv.id === lieu.etablissement)?.label, place?.label].filter(Boolean).join(', ');
+  return amende !== undefined ? t(captif ? 'ecran.geole.rancon' : 'ecran.geole.amende', { ou, montant: formatMoney(fromBrass(amende)) })
+    : terme !== undefined ? t(libreAuTerme(etat, d) ? 'ecran.geole.terme' : 'ecran.geole.sort', { ou, jour: formatJourImperial(terme, catalogueDu(etat)) }) : t(captif ? 'ecran.geole.guerre' : 'ecran.geole', { ou });
 }

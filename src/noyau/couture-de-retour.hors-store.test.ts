@@ -361,6 +361,7 @@ describe('dépenses de PX refusées en combat (LDB 05 l.907)', () => {
     'src/engine/naissanceDuFamilier.ts | xp: 0,': 'creation',
     'src/scenes/test-scenarios/magie.ts | sorc.xp = 300;': 'fixture',
     'src/scenes/test-scenarios/voyage.ts | aldric.xp = 300;': 'fixture',
+    'src/scenes/test-scenarios/pretre-et-commandements.ts | }), { xp: 100 }),': 'fixture',
     'src/scenes/test-scenarios/familiers.ts | h.xp = 2000;': 'fixture',
     'src/scenes/test-scenarios/entre-deux-aventures.ts | xp: 200,': 'fixture',
     'src/engine/advancement.ts | hero.xp = (hero.xp ?? 0) - cost;': 'moteur',

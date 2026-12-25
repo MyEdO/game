@@ -435,7 +435,7 @@ describe('createHero — applique compétences et talents raciaux', () => {
 });
 
 describe('createHero — sorts de Magie mineure par id (LDB 10 l.715)', () => {
-  const sorcier = (pettySpells: string[]) => createHero({ idNeuf: idsDeTest, speciesId: REIK, careerId: 'sorcier', label: 'S', seed: 3, careerTalent: { id: 'magie-mineure' }, pettySpells }, cat);
+  const sorcier = (sortsChoisis: string[]) => createHero({ idNeuf: idsDeTest, speciesId: REIK, careerId: 'sorcier', label: 'S', seed: 3, careerTalent: { id: 'magie-mineure' }, sortsChoisis }, cat);
   it('un sort mineur choisi est appris par son id', () => {
     expect(sorcier(['alerte']).spells).toContain('alerte');
   });
@@ -619,6 +619,12 @@ describe('createHero — recrue de Niveau N : chaque Niveau en dessous achevé p
     const n1 = recrue(1);
     const n2 = recrue(2);
     for (const k of availableChars(levels, 1)) expect(n2.characteristics[k] - n1.characteristics[k]).toBe((n2.charAdvances?.[k] ?? 0) - (n1.charAdvances?.[k] ?? 0));
+  });
+
+  it.each([['sigmar', 'dague'], ['shallya', undefined]] as const)('bénite de %s, la nonne tient %s ; la dague de sa Classe est à elle (LDB 31 l.39 ; LDB 40 l.25-31)', (spec, tenue) => {
+    const h = createHero({ idNeuf: idsDeTest, speciesId: REIK, careerId: 'nonne', label: 'Nonne', seed: 11, careerTalent: { id: 'beni', spec } }, cat);
+    const enMain = h.loadouts!.flatMap((lo) => [lo.main, lo.secondaire]).map((uid) => h.items!.find((i) => i.uid === uid)?.trappingId).filter(Boolean);
+    expect([h.items!.some((i) => i.trappingId === 'dague'), enMain[0], h.weapons.some((w) => w.trappingId === 'dague')]).toEqual([true, tenue, !!tenue]);
   });
 
   it('les Possessions de Classe et des Niveaux 1 à N, chacune dans la panoplie sans uid orphelin (LDB 05 l.572)', () => {

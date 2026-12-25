@@ -16,6 +16,7 @@ import type { Scene } from './monde/scene';
 import { initialNet } from './etat'; // `resolveAttack` lit `net` (surfaçage de la défense, #989) — l'état forgé le porte
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { etapeDuGenre } from './cargaison.testkit';
+import { PASSE } from './laissezPasser.testkit';
 import { sourceDeLaGraine } from './rollSeam';
 
 let banc: Banc;
@@ -190,8 +191,8 @@ describe('(D) Recharge — Test étendu du chef rechargeant l’emplacement au s
     s1.skills = [{ id: 'projectiles', spec: 'arbalete', characteristic: 'capacite-de-tir', advances: 10 }] as never;
     const emplacement = mkEmplacement(poste);
     const all = [emplacement, chef, s1];
-    serveAtPoste(chef, poste, all); // chef : l'arme de la pièce
-    serveAtPoste(s1, poste, all); // renfort
+    serveAtPoste(PASSE, chef, poste, all); // chef : l'arme de la pièce
+    serveAtPoste(PASSE, s1, poste, all); // renfort
     banc.setState({
       battle: { combatants: all, order, turn: 0, round: 1, acted: false, log: [], crewActed: {} } as never,
       party: [chef], facing: {}, scene: null as never,
@@ -246,7 +247,7 @@ describe('(E) AoE — mortier + bombe explosion frappe un groupe au sol (branche
     banc.setState({ battle: { combatants, order: combatants.map((c) => c.id), turn: 0, round: 1, acted: false, log: [], zones: [] } as never, scene: groundScene() as never, party: [], facing: {}, pendingShipBattery: null });
     const get = () => banc.getState();
     const set = ((p: never) => banc.setState(p)) as never;
-    const hit: AreaHit = { attacker: chef, primaryTarget: cible, weapon: w, damage: 12, jet: { roll: 31, critical: false }, location: 'corps', distanceTiles: 10 };
+    const hit: AreaHit = { passe: PASSE, attacker: chef, primaryTarget: cible, weapon: w, damage: 12, jet: { roll: 31, critical: false }, location: 'corps', distanceTiles: 10 };
 
     const wa = a.wounds.current, wb = b.wounds.current, wf = far.wounds.current;
     const { lines } = resolveWeaponArea(get, set, hit, areaTargets(null, combatants, 2));

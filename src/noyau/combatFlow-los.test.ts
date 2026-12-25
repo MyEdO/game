@@ -142,25 +142,25 @@ describe('strayShotVictim — tir dévié vers l’un des engagés de la cible (
   const miss = (roll: number, t: number) => ({ hit: false, attackerRoll: roll, attackerDetail: { roll, target: t } }) as any;
 
   it('le -20 a fait rater (jet ≤ cible+20) → l’engagé est la victime', () => {
-    expect(strayShotVictim(miss(40, 30), PENALITE, [ally], makeRNG(1))?.id).toBe('ALLY'); // 40 ≤ 30+20
+    expect(strayShotVictim(miss(40, 30), PENALITE, [ally], undefined, makeRNG(1))?.id).toBe('ALLY'); // 40 ≤ 30+20
   });
   it('trois engagés : la victime est tirée au hasard, deux graines, deux victimes', () => {
     const allie = (id: string) => ({ id, kind: 'heros', wounds: { current: 10, max: 10 }, conditions: [] }) as unknown as Combatant;
     const trois = [allie('A1'), allie('A2'), allie('A3')];
-    const victimes = [1, 2, 3, 4, 5, 6].map((graine) => strayShotVictim(miss(40, 30), PENALITE, trois, makeRNG(graine))?.id);
+    const victimes = [1, 2, 3, 4, 5, 6].map((graine) => strayShotVictim(miss(40, 30), PENALITE, trois, undefined, makeRNG(graine))?.id);
     expect(victimes.every((id) => ['A1', 'A2', 'A3'].includes(id!))).toBe(true);
     expect(new Set(victimes).size).toBeGreaterThan(1);
   });
   it('97 contre une cible+20 au-delà de 99 : raté de toute façon (bande 96-00, LDB 12 l.25-28) → pas de redirection', () => {
-    expect(strayShotVictim(miss(97, 85), PENALITE, [ally], makeRNG(1))).toBeNull();
+    expect(strayShotVictim(miss(97, 85), PENALITE, [ally], undefined, makeRNG(1))).toBeNull();
   });
   it('jet > cible+20 (aurait raté de toute façon) → pas de redirection', () => {
-    expect(strayShotVictim(miss(60, 30), PENALITE, [ally], makeRNG(1))).toBeNull();
+    expect(strayShotVictim(miss(60, 30), PENALITE, [ally], undefined, makeRNG(1))).toBeNull();
   });
   it('le tir a touché → pas de redirection', () => {
-    expect(strayShotVictim({ hit: true } as any, PENALITE, [ally], makeRNG(1))).toBeNull();
+    expect(strayShotVictim({ hit: true } as any, PENALITE, [ally], undefined, makeRNG(1))).toBeNull();
   });
   it('aucun engagé de la cible → pas de redirection', () => {
-    expect(strayShotVictim(miss(40, 30), PENALITE, [], makeRNG(1))).toBeNull();
+    expect(strayShotVictim(miss(40, 30), PENALITE, [], undefined, makeRNG(1))).toBeNull();
   });
 });

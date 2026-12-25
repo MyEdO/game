@@ -1,0 +1,13 @@
+{
+  "model": "decor--rayonnage-a-linge.glb",
+  "model_sha256": "49ad98f69d03809aff51c8643a5f4ea894abfc14cab0a54e1afde9c16e1f6479",
+  "importe_le": "2026-12-25",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

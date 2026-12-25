@@ -770,7 +770,8 @@ function effectuerLEntretienDeLaNuitReglee(
   const contagion = [...exposition];
   const deferred: DeferredUpkeepTest[] = [];
   const camps: BuiltCascadeStep[] = [];
-  runDailyUpkeep(get, set, { ...couvert, reposDepuis: pas.debut, perHero: p.perHero, onDeferTest: (t) => deferred.push(t), onContagion: (c) => contagion.push(c),
+  const jeuneurs = new Set(get().party.filter((h) => p.perHero[h.id]?.food === 'rien').map((h) => h.id));
+  runDailyUpkeep(get, set, { ...couvert, jeuneurs, reposDepuis: pas.debut, onDeferTest: (t) => deferred.push(t), onContagion: (c) => contagion.push(c),
     // Le camp de cette aube se joue après le sommeil (`construireLesEtapesDeLaNuitReglee`).
     onCamp: (campeurs, day) => { if (day !== dayIndex(pas.fin)) camps.push(...etapesDuCampDuGroupe(get, campeurs, day)); } });
   const s = get();
@@ -955,10 +956,10 @@ export const pitancesDuLieu = (p: Pick<PendingRest, 'places' | 'couchages'>): Ex
 
 /** Pitances proposées à un héros (orthogonales au couchage : manger à l'auberge et dormir dehors est permis).
  *  « ration » si le garde-manger de l'état `s` en a une au prochain minuit : la cale à bord en mer (`caleDuGroupe`), sinon
- *  le sac du héros. MDG 14 l.238 ; LDB 66 l.20 ; #4770 */
-export function foodOptions(s: Pick<Jeu, 'travelPlan' | 'vessel' | 'gameTime'>, p: Pick<PendingRest, 'places' | 'couchages'>, hero: Combatant, cat: Catalogue): RestFood[] {
+ *  le sac de l'un de ceux de sa table (`table`, lui compris). MDG 14 l.238 ; LDB 18 l.338 ; LDB 66 l.20 ; #4770 */
+export function foodOptions(s: Pick<Jeu, 'travelPlan' | 'vessel' | 'gameTime'>, p: Pick<PendingRest, 'places' | 'couchages'>, table: readonly Combatant[], cat: Catalogue): RestFood[] {
   const cale = caleDuGroupe(s);
-  const servie = cale ? rationsDeLaCale(cale, (dayIndex(s.gameTime) + 1) * MINUTES_PER_DAY, cat)(1, []) !== null : (hero.items ?? []).some(isRation);
+  const servie = cale ? rationsDeLaCale(cale, (dayIndex(s.gameTime) + 1) * MINUTES_PER_DAY, cat)(1, []) !== null : table.some((h) => (h.items ?? []).some(isRation));
   return [...pitancesDuLieu(p), ...(servie ? ['ration' as const] : []), 'rien'];
 }
 
@@ -1076,7 +1077,7 @@ function nuitParDefaut(s: Jeu & CatalogueDeLaPartie, nuit: Omit<PartsDeLaNuit, '
   const toits: ((h: Combatant) => RestLodging)[] = [
     ...(chambres ? [(h: Combatant) => chambres[h.id]] : []), ...sansChambre.filter((c) => c !== 'dehors').map((c) => () => c),
   ];
-  const pitances = vivants.map((h): RestFood[] => (nuit.days === 1 && h.hunger?.coveredDay === true ? ['rien'] : foodOptions(s, nuit, h, cat)));
+  const pitances = vivants.map((h): RestFood[] => (nuit.days === 1 && h.hunger?.coveredDay === true ? ['rien'] : foodOptions(s, nuit, vivants, cat)));
   const rangs = [...Array(Math.max(1, ...pitances.map((p) => p.length))).keys()];
   const nuits = [toits, sansChambre.filter((c) => c === 'dehors').map((c) => () => c)].flatMap((couchages) => rangs.flatMap((k) => couchages.map((couchage) =>
     Object.fromEntries(vivants.map((h, i) => [h.id, { lodging: couchage(h), food: pitances[i][Math.min(k, pitances[i].length - 1)] }])))));
@@ -1185,11 +1186,8 @@ function dormir(get: Get, set: Set): void {
   const reglee = s.pendingRest!;
   // « rien » ne refuse que la ration offerte (`foodOptions`) : à qui n'en a pas, le garde-manger du jour reste ouvert à ce
   // que le camp ou un des siens y apporte. LDB 09 l.554 ; LDB 10 l.864, l.915 ; #4770
-  const p: PendingRest = { ...reglee, perHero: { ...reglee.perHero } };
-  for (const h of s.party) {
-    const cfg = p.perHero[h.id];
-    if (cfg?.food === 'rien' && !foodOptions(s, reglee, h, s.catalogue).includes('ration')) p.perHero[h.id] = { ...cfg, food: 'ration' };
-  }
+  const offerte = foodOptions(s, reglee, s.party, s.catalogue).includes('ration');
+  const p: PendingRest = offerte ? reglee : { ...reglee, perHero: Object.fromEntries(Object.entries(reglee.perHero).map(([id, cfg]) => [id, cfg.food === 'rien' ? { ...cfg, food: 'ration' as const } : cfg])) };
 
   // 1. La note d'auberge (LDB 66) — dépense de BANDE tirée gloutonnement des bourses, au profit de chaque dormeur
   //    pour sa part (`partsDuRepos`), couverte par la validation (`FERMETURES_DE_LA_VALIDATION.rest`) ; la part de
@@ -1210,7 +1208,7 @@ function dormir(get: Get, set: Set): void {
     const cfg = p.perHero[h.id];
     if (!cfg || h.dead) continue;
     repas.push(...servirLaPitance(h, cfg.food));
-    // 'ration' et 'rien' : le garde-manger du jour franchi (`runDailyUpkeep`, `perHero`).
+    // La ration se consomme à l'entretien quotidien ; qui n'en veut pas y jeûne (`runDailyUpkeep`, `jeuneurs`).
     extraContagion.push(...contagionsDesCouchages(p, cfg, h, dayIndex(get().gameTime), s.catalogue));
   }
   if (repas.length) get().ecrireAuJournal(repas);

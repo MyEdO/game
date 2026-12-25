@@ -43,7 +43,7 @@ export function armerLeCarreau(banc: Banc, scene: Scene, creerSorcier: () => Com
   combattants.forEach((c, i) => { c.pos = { x: 10, y: 10 + i }; });
   ennemi.pos = { x: 12, y: 10 };
   set({ battle: { ...b } });
-  castSpell(get, set, ennemi, combattants[0], 'carreau');
+  castSpell(get, set, ennemi, combattants[0], 'carreau', null);
   return ids;
 }
 

@@ -15,6 +15,7 @@ import {
   formatMoney,
   fromBrass,
   jourImperial,
+  gardeDite,
   LIBELLE_DE_GRAVITE,
   libelleDuStatut,
   locationLabel,
@@ -43,6 +44,7 @@ import {
   type DureeDuFait,
   type EntreeDuCoup,
   type EntreeDuJournal,
+  type SujetDeRumeur,
   type EtenduAcheveParUnFait,
   type IncidentDuCoup,
   type ToucheDuCoup,
@@ -64,7 +66,7 @@ import {
   humanizeRefus,
   distanceEnMots,
   humanizeSansObjet,
-  humanizeSommeil,
+  jusquAuxPenitences,
   libelleDeLEntite,
   MINUTES_PER_DAY,
   type CritiqueDuCombattant,
@@ -104,6 +106,7 @@ import {
   type WindDirection,
   estLeMJ,
   type Jeu,
+  humanizeSommeil,
 } from '../noyau/index';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { graviteSchema } from '../data/schemas/grammaire/justice';
@@ -227,7 +230,7 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
     case 'etendu': return texteDeLEtendu(e);
     case 'sansObjet': return humanizeSansObjet(e.raison, e.nom);
     case 'differe': {
-      const fait = texteDuFait(e.fait, e.nom);
+      const fait = texteDuFait(e.fait, e.nom, e.source);
       if (fait === null) return null;
       if (typeof e.echeance === 'object') {
         return 'rounds' in e.echeance ? t('journal.differe.rounds', { n: e.echeance.rounds, s: pluriel(e.echeance.rounds), fait })
@@ -495,6 +498,8 @@ export function texteDeLaPiste(p: Piste): string {
     }
     case 'succession': return t(p.sortie === 'retraite' ? 'retraite.depart' : 'retraite.legs', { nom: p.heros.nom, px: p.px });
     case 'rumeur': return t(p.milieu ? `lm.rumeurDuMilieu.${p.milieu}` : 'lm.rumeur', { biens: p.biens.map((b) => refLabel(b.category, { id: b.id })).join(', '), lieu: p.lieu.nom });
+    case 'oui-dire': return t(p.neeA ? 'rumeur.piste' : 'rumeur.piste.enChemin', { ...(p.neeA ? { lieu: p.neeA.nom } : {}), sujet: texteDuSujetDeRumeur(p.sujet) });
+    case 'rumeur-dementie': return t('rumeur.dementie', { site: p.site.nom });
     default: { const jamais: never = p; return jamais; }
   }
 }
@@ -627,6 +632,10 @@ function texteDuGrappin(f: FaitDuGrappin): string {
   }
 }
 
+/** Ce que dit une rumeur qui voyage. MyEdO/game#7128 */
+export const texteDuSujetDeRumeur = (sujet: SujetDeRumeur): string => ('site' in sujet
+  ? t('rumeur.site', { site: sujet.site.nom })
+  : t('rumeur.detenteur', { objet: sujet.objet.nom, compagnie: sujet.detenteur.nom, lieu: sujet.lieu.nom }));
 /** Un chef et où il commande : « {chef}, qui commande le Guet de {lieu} ». MyEdO/game#7711 */
 const chefDit = (f: Extract<FaitDuTour, { genre: 'loyaute-d-un-chef' | 'defection' }>): string =>
   ('compagnie' in f ? t('tour.journal.chef.deCompagnie', { chef: f.chef, compagnie: f.compagnie.nom }) : t('tour.journal.chef.aLieu', { chef: f.chef, lieu: f.lieu.nom, poste: t(`tour.poste.${f.poste}`) }));
@@ -727,6 +736,10 @@ function texteDuTour(f: FaitDuTour): string {
     case 'troupe-partie':
       return f.refuge ? t('tour.journal.troupePartieA', { compagnie: f.compagnie.nom, n: f.hommes, refuge: f.refuge.nom })
         : t('tour.journal.troupePartie', { compagnie: f.compagnie.nom, n: f.hommes });
+    case 'rumeur': {
+      const sujet = { compagnie: f.compagnie.nom, sujet: texteDuSujetDeRumeur(f.sujet) };
+      return f.de ? t(f.contre ? `tour.journal.rumeurAchetee.${f.contre}` : 'tour.journal.rumeurPassee', { ...sujet, de: f.de.nom }) : t('tour.journal.rumeur', sujet);
+    }
     case 'prisonniers': {
       const sujet = { lieu: f.lieu.nom, qui: f.nom ?? t('tour.journal.prisonniers.hommes', { n: f.hommes }) };
       if (f.montant !== undefined && (f.sort === 'rancon' || f.sort === 'rachetes')) return t(`tour.journal.prisonniers.${f.sort}`, { ...sujet, montant: formatMoney(fromBrass(f.montant)) });
@@ -1047,6 +1060,17 @@ function texteDeLIncident(i: IncidentDuCoup, attaquant: PlayerText, cible: Playe
 const caracteristiquesTirees = (tirees: Record<(typeof CHAR_KEYS)[number], number>): string =>
   CHAR_KEYS.filter((k) => tirees[k] > 0).map((k) => `${CHAR_LABELS[k]} ${tirees[k]}`).join(', ');
 
+/** Le texte de ce que devient le facteur environnemental `label` d'une bataille de masse. ADE II 08 l.309-322 */
+function texteDeLAlea(detail: Extract<Extract<EntreeDuJournal, { sorte: 'donnee' }>['detail'], { nature: 'aleaDeBataille' }>, label: string): string {
+  switch (detail.suite) {
+    case undefined: return t('mbf.hazard', { label });
+    case 'releve': return t('mbf.hazard.releve', { label, puissance: detail.puissance });
+    case 'finira': return t('mbf.hazard.finira', { label, rounds: detail.rounds });
+    case 'surLEnnemi': return t('mbf.hazard.surLEnnemi', { label });
+    case 'fini': return t(detail.puissance ? 'mbf.hazard.fini.puissance' : 'mbf.hazard.fini', { label, puissance: detail.puissance });
+  }
+}
+
 const OUVRAGE_AU_TRAVAIL = { commande: 'if.ouvrageCommande', recommence: 'if.ouvrageRecommence', enRetard: 'if.ouvrageEnRetard' } as const;
 function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string {
   const { cible, detail } = e;
@@ -1139,6 +1163,7 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
       nom: detail.nom, sorte: libelle(), lieu: detail.lieu,
       service: libelleDeValeur(serviceDuContactSchema, detail.service).toLowerCase(), relation: libelleDeValeur(relationDuContactSchema, detail.relation).toLowerCase(),
     });
+    case 'renseignement': return t(`renseignement.${detail.fait}`, { nom: detail.nom, cible: detail.cible, fait: libelle() });
     case 'expert': return t('journal.expert', { nom: detail.nom, expert: detail.expert, metier: detail.metier });
     case 'adhesion': return t(`adhesion.${detail.fait}`, { nom: detail.nom, sorte: libelle(), lieu: detail.lieu });
     case 'quota': return t(detail.paye ? 'adhesion.quotaPaye' : 'adhesion.quotaDu', { nom: detail.nom, sorte: libelle(), montant: formatMoney(fromBrass(detail.montant)) });
@@ -1160,7 +1185,7 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
     case 'changementDeCap': return detail.cote ? t('sv.courseChange', { side: t(`bord.${detail.cote}`), desc: detail.rangee }) : t(detail.dejaCompte ? 'sv.courseChangeDejaCompte' : 'sv.courseChangeSansDerive', { desc: detail.rangee });
     case 'maladresse': return t('journal.maladresse', { name: detail.nom, jet: detail.jet, effet: detail.libelle });
     case 'evenementDuHeros': return t('if.eventLine', { name: detail.nom, label: libelle() });
-    case 'aleaDeBataille': return t('mbf.hazard', { label: libelle() });
+    case 'aleaDeBataille': return texteDeLAlea(detail, libelle());
     case 'modDeLaPeriode': {
       const event = libelleDeLEvenement(detail.rangee);
       if (detail.meilleurDeDeux) return t('if.eventRevenueMeilleur', { event });
@@ -1203,11 +1228,12 @@ export function tonDeLEntree(e: EntreeDuJournal): RecapTone {
 }
 
 /** Le fragment « pendant <durée> » d'une durée bornée, vide sans durée ou pour une pose récurrente. */
-const fragmentPendant = (d?: DureeDuFait): string => (d && !('parRound' in d) ? t('op.frag.pendant', { dureeTxt: texteDeDuree(d) }) : '');
+const fragmentPendant = (d?: DureeDuFait): string => (!d || 'parRound' in d ? '' : t('penitences' in d ? 'op.frag.jusquALEcheance' : 'op.frag.pendant', { dureeTxt: texteDeDuree(d), echeance: texteDeDuree(d) }));
 
 /** Le fragment d'une durée bornée, en Rounds ou à l'horloge. */
 export function texteDeDuree(d: Exclude<DureeDuFait, { parRound: number }>): string {
   if ('rencontre' in d) return t('op.frag.finDeRencontre');
+  if ('penitences' in d) return jusquAuxPenitences(d.penitences);
   if ('minutes' in d) {
     const min = d.minutes;
     if (min >= MINUTES_PER_DAY) {
@@ -1435,13 +1461,14 @@ function texteDAcquis(f: Extract<FaitApplique, { genre: 'acquis' }>, name: strin
   switch (a.quoi) {
     case 'caracteristique': return t('journal.acquis.caracteristique', { name, what: CHAR_LABELS[a.caracteristique.id], hors });
     case 'competence': return t('journal.acquis.competence', { name, what: refLabel('skills', a.competence), hors });
-    case 'talent': return t('journal.acquis.talent', { name, label: refLabel('talents', a.talent), hors, mineurs: a.sortsMineurs ? t('pf.minorMagicIncluded', { n: a.sortsMineurs }) : '' });
+    case 'talent': return t('journal.acquis.talent', { name, label: refLabel('talents', a.talent), hors, offerts: a.sortsOfferts ? t('pf.sortsOfferts', { n: a.sortsOfferts, s: pluriel(a.sortsOfferts) }) : '' });
     case 'talentQuitte': return t('journal.acquis.talentQuitte', { name, label: refLabel('talents', a.talent), sorts: a.sortsPerdus ? t('journal.acquis.sortsPerdus', { n: a.sortsPerdus }) : '' });
     case 'sort': return a.inclus ? t('pf.spellGranted', { name, spell: refLabel('spells', a.sort) })
       : t('journal.acquis.sort', { name, spell: refLabel('spells', a.sort), remise: a.remise ? t('pf.fragSpellDiscount', { n: a.remise }) : '' });
     case 'main': return t('journal.acquis.main', { name });
     case 'maitrise': return t('journal.acquis.maitrise', { name, item: a.objet.nom });
     case 'carriere': return t('journal.acquis.carriere', { name, career: a.carriere.nom, level: a.niveau });
+    case 'passage': return t('journal.acquis.passage', { name, career: a.carriere.nom, level: a.niveau });
     case 'palier': return t('journal.acquis.palier', { name, item: a.objet.nom, tier: a.palier });
   }
 }
@@ -1588,6 +1615,7 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
         return t('journal.effet.qualites', { name, arme: f.arme.nom, qualites: f.op.qualites.map((q) => qualityRefLabel(q, catalogueDu({}))).join(', '), duree, src: nomDeSource({ label: source }) });
       const effet = f.valeur === -1 ? humanizeLevee(f.op) : humanizeOp(f.envers && f.op.op === 'grantPsychTrait' ? { ...f.op, cible: undefined } : f.op);
       const src = nomDeSource({ label: source });
+      if (f.op.op === 'gardeDesCommandements') return t('journal.effet.garde', { name, src, duree, effet: gardeDite(f.op.flow, f.envers?.nom ?? null, catalogueDu({})) });
       const envers = f.envers ? t('journal.effet.envers', { envers: f.envers.nom }) : '';
       const lieu = f.lieu ? t('journal.effet.lieu', { lieu: f.lieu.nom }) : '';
       return f.arme ? t('journal.effet.arme', { name, effet, arme: f.arme.nom, duree, src }) : t('journal.effet', { name, effet, envers, lieu, duree, src });

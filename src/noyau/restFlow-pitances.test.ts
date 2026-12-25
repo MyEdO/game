@@ -28,13 +28,13 @@ const LIEUX: [string, ReturnType<typeof nuit>][] = [['auberge', nuit({ auberge: 
 
 describe('pitances du repos : le choix de troupe et celui du héros ont une source (#3059)', () => {
   it('le choix « pour toute la troupe » est le choix d’un héros sans ration, partout', () => {
-    for (const [nom, lieu] of LIEUX) expect(nourrituresDeTroupe(lieu), nom).toEqual(foodOptions(A_TERRE, lieu, sansRation, catalogue));
+    for (const [nom, lieu] of LIEUX) expect(nourrituresDeTroupe(lieu), nom).toEqual(foodOptions(A_TERRE, lieu, [sansRation], catalogue));
   });
 
   it('la ration est personnelle : offerte au héros qui en porte une, jamais au choix de troupe', () => {
     for (const [nom, lieu] of LIEUX) {
-      expect(foodOptions(A_TERRE, lieu, avecRation, catalogue), nom).toContain('ration');
-      expect(foodOptions(A_TERRE, lieu, avecRation, catalogue).filter((f) => f !== 'ration'), nom).toEqual(nourrituresDeTroupe(lieu));
+      expect(foodOptions(A_TERRE, lieu, [sansRation, avecRation], catalogue), nom).toContain('ration');
+      expect(foodOptions(A_TERRE, lieu, [sansRation, avecRation], catalogue).filter((f) => f !== 'ration'), nom).toEqual(nourrituresDeTroupe(lieu));
     }
   });
 });

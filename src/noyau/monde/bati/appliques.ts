@@ -1,7 +1,7 @@
 /**
  * Ce que les façades du Reikland portent d'usé ou de cloué, au repère d'un côté, la rue en +z : ancres de fer, crânes,
  * barreaux, planches condamnant une ouverture, vitres brisées, toiles déchirées, cordages, lierre, enduit tombé, fissures, potences de levage,
- * volutes et piliers sculptés, guirlandes d'herbes ;
+ * volutes et piliers sculptés, guirlandes d'herbes, ailes de moulin et voiles de récupération, et la grande corne d'alarme d'une tour (`beffroi.js` du POC) ;
  * les étais qui épaulent un mur, et les cabanes qui s'y accrochent. MyEdO/game#7652
  */
 import type { ModeleDApplique, ModeleDeTraverse } from '../../../data/schemas/grammaire/bati';
@@ -11,6 +11,8 @@ import { poseDesBardeaux } from './garnitures';
 import { tailleDePierre, type OuvrageDePierre, type PlaceAuMur } from './pierreDeTaille';
 
 const { PI, sin, cos, max, min, round } = Math;
+/** Les anneaux de la grande corne, de l'embouchure au pavillon, au seizième de sa longueur : avancée, montée et rayon. */
+const ANNEAUX_DE_LA_CORNE = [[0, 0, 0.51], [2.3, -0.5, 0.76], [4.1, -0.57, 0.93], [5.62, 0.01, 1.07], [7.77, 1.46, 1.29], [10.81, 3.62, 1.54], [14, 5.92, 1.92], [15.97, 7.3, 2.42]] as const;
 const FER = 0x2f2a27, OS = 0xcfc3a4, NUIT = 0x15110f, PLANCHE = 0x8a7357, LIN = 0x9c8f78;
 type Coin = [number, number];
 interface Place extends PlaceAuMur { graine: number }
@@ -205,12 +207,73 @@ export function poseDesAppliques(atelier: AtelierDeBati) {
         for (let j = 0; j < 3; j++) for (let i = 0; i < 5; i++) face('lime', patine(j === 2 ? fleur : j && i % 2 ? fleur : herbe, 0.8 + 0.35 * de()), [q(i, j + 1), q(i, j), q(i + 1, j), q(i + 1, j + 1)].reverse(), 0.1, 0.1);
       }
     },
+    ailes({ x, y, z, w, h, graine }) {
+      // Quatre ailes de toile rapiécée, sur un arbre que deux jambes de force portent au mur.
+      const de = seedStream(graine), bois = 0x5d4632, R = min(w, h) / 2, bout = z + min(1.6, 0.5 + R / 2), depart = PI * 0.5 * de();
+      rod([x, y, z], [x, y, bout + 0.12], 0.05 + 0.05 * R, 0.05 + 0.05 * R, bois, 'oak');
+      box(x, y, z + 0.05, 0.3 * R + 0.1, 0.9 * R, 0.1, 'oak', 0x4a3728);
+      for (const s of [-1, 1]) rod([x + s * 0.4 * R, y - 0.75 * R, z + 0.06], [x, y - 0.04, z + (bout - z) * 0.7], 0.04 + 0.03 * R, 0.04 + 0.03 * R, bois, 'oak');
+      for (let k = 0; k < 4; k++) {
+        const a = depart + (k * PI) / 2, au = (r: number, o: number, e = 0): PointDeBati => [x + r * cos(a) - o * sin(a), y + r * sin(a) + o * cos(a), bout + e];
+        const long = R * (0.86 + 0.12 * de()), large = 0.3 * R, epais = 0.02 + 0.02 * R, barreaux = 6;
+        rod(au(0, 0), au(long, 0), epais * 1.8, epais * 1.8, bois, 'oak');
+        rod(au(0.2 * R, large), au(long, large), epais, epais, bois, 'oak');
+        for (let i = 0; i <= barreaux; i++) rod(au(0.2 * R + ((long - 0.2 * R) * i) / barreaux, 0), au(0.2 * R + ((long - 0.2 * R) * i) / barreaux, large), epais, epais, bois, 'oak');
+        for (let i = 0; i < barreaux; i++) {
+          if (de() < 0.22) continue;
+          const [r0, r1] = [i, i + 1].map((j) => 0.2 * R + ((long - 0.2 * R) * j) / barreaux), bas = large * (de() < 0.3 ? 0.35 + 0.4 * de() : 0.97);
+          const toile = [au(r0, 0.02 * R, epais), au(r1, 0.02 * R, epais), au(r1, bas, epais), au(r0, large * 0.97, epais)], ton = patine(LIN, 0.75 + 0.4 * de());
+          face('lime', ton, toile, 0.5, 0.4);
+          face('lime', patine(ton, 0.8), [...toile].reverse(), 0.5, 0.4);
+        }
+      }
+    },
+    voile({ x, y, z, w, h, graine }) {
+      // Une vergue plantée au mur, haubanée, et sa voile déchirée qui pend dessous.
+      const de = seedStream(graine), bois = 0x5d4632, haut = y + h / 2 - 0.12, n = max(4, round(w / 0.45));
+      rod([x, haut, z], [x, haut + 0.1, z + w], 0.13, 0.13, bois, 'oak');
+      box(x, haut, z + 0.05, 0.3, 0.42, 0.1, 'oak', 0x4a3728);
+      rod([x, haut - min(0.8, 0.4 * h), z + 0.06], [x, haut, z + 0.45 * w], 0.09, 0.09, bois, 'oak');
+      const lisiere = Array.from({ length: n + 1 }, () => 0.62 + 0.36 * de()), au = (i: number, v: number): PointDeBati => {
+        const chute = (h - 0.2) * lisiere[i] * v;
+        return [x + 0.09 * sin(i * 1.7 + graine) * v + 0.1 * sin(PI * v), haut - 0.05 - chute, z + 0.18 * w + (0.8 * w * i) / n];
+      };
+      for (let i = 0; i <= n; i += 2) rod([x, haut + 0.05, au(i, 0)[2]], au(i, 0.02), 0.035, 0.16, 0xa58c62, 'worn');
+      for (let i = 0; i < n; i++) for (const [b, t] of [[1, 0.5], [0.5, 0]]) {
+        const pan = [au(i, b), au(i + 1, b), au(i + 1, t), au(i, t)], ton = patine(LIN, 0.85 + 0.25 * de());
+        face('lime', ton, pan, w / n / 1.4, h / 2.8);
+        face('lime', patine(ton, 0.78), [...pan].reverse(), w / n / 1.4, h / 2.8);
+      }
+    },
+    corne({ x, y, z, w, h }) {
+      // Elle sort du mur, courbe et monte, couchée sur deux potences.
+      const e = min(w / 5.3, h / 19), bouche = y - h / 2 + 9.7 * e, bois = 0x66412c, N = 16, A = ANNEAUX_DE_LA_CORNE;
+      const point = (i: number, k: number, dr = 0, avance = 0): PointDeBati => {
+        const [d, v, r] = A[i], [d1, v1] = A[min(i + 1, A.length - 1)], [d0, v0] = A[max(i - 1, 0)];
+        const t = Math.atan2(v1 - v0, d1 - d0), b = (k * 2 * PI) / N, l = (r + dr) * cos(b);
+        return [x + (r + dr) * sin(b) * e, bouche + (v + cos(t) * l + avance * sin(t)) * e, z + 0.5 * e + (d - sin(t) * l + avance * cos(t)) * e];
+      };
+      for (let i = 1; i < A.length; i++) for (let k = 0; k < N; k++) {
+        const cercle = i === A.length - 1 ? 0xe0ac67 : 0x52382c;
+        face('iron', i % 2 ? 0x996643 : 0x824e35, [point(i - 1, k), point(i - 1, k + 1), point(i, k + 1), point(i, k)]);
+        face('iron', 0x251d1b, [point(i, k, -0.17), point(i, k + 1, -0.17), point(i - 1, k + 1, -0.17), point(i - 1, k, -0.17)]);
+        face('iron', cercle, [point(i, k, 0.17, -0.2), point(i, k + 1, 0.17, -0.2), point(i, k + 1, 0.17, 0.1), point(i, k, 0.17, 0.1)]);
+        face('iron', cercle, [point(i, k, 0.17, 0.1), point(i, k + 1, 0.17, 0.1), point(i, k + 1, -0.17, 0.11), point(i, k, -0.17, 0.11)]);
+      }
+      for (const s of [-1, 1]) {
+        const u = x + s * 1.45 * e;
+        rod([u, bouche - 9.4 * e, z], [u, bouche - 0.4 * e, z + 8 * e], 0.38 * e, 0.45 * e, bois, 'oak');
+        rod([u, bouche - 2.5 * e, z], [u, bouche - 2.5 * e, z + 8 * e], 0.38 * e, 0.45 * e, bois, 'oak');
+        rod([u, bouche - 2.6 * e, z + 7.9 * e], [u, bouche + 1.8 * e, z + 7.9 * e], 0.34 * e, 0.46 * e, bois, 'oak');
+      }
+      box(x, bouche - 0.15 * e, z + 7.9 * e, 3.7 * e, 0.43 * e, 0.54 * e, 'oak', patine(bois, 0.6));
+    },
   };
   /** Un étai du sol au mur, à `hauteur` d'appui et à `portee` devant : sa semelle, son bois et la planche qu'il épaule. */
   function etai({ x, z, hauteur, portee }: { x: number; z: number; hauteur: number; portee: number }) {
-    const bois = 0x6b5138;
-    box(x, 0.06, z + portee, 0.42, 0.12, 0.5, 'oak', 0x4a3728);
-    rod([x, 0.1, z + portee], [x, hauteur, z + 0.1], 0.22, 0.22, bois, 'oak');
+    const bois = 0x6b5138, gros = min(0.42, 0.22 * max(1, hauteur / 5));
+    box(x, 0.06, z + portee, gros + 0.2, 0.12, gros + 0.28, 'oak', 0x4a3728);
+    rod([x, 0.1, z + portee], [x, hauteur, z + 0.1], gros, gros, bois, 'oak');
     box(x, hauteur, z + 0.05, 0.3, 0.9, 0.1, 'oak', 0x543f2c);
     rod([x, 0.14, z + portee * 0.92], [x, hauteur * 0.42, z + 0.08], 0.15, 0.15, bois, 'oak');
     box(x, hauteur * 0.42, z + 0.04, 0.24, 0.5, 0.08, 'oak', 0x543f2c);

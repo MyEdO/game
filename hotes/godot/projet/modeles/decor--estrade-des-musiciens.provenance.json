@@ -1,0 +1,13 @@
+{
+  "model": "decor--estrade-des-musiciens.glb",
+  "model_sha256": "0d46d1a352011bb81fba65d1ad84191d946d35692745a1379ce10cfc5af41685",
+  "importe_le": "2026-12-25",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

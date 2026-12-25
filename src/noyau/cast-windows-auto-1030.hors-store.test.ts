@@ -63,7 +63,7 @@ function setup(spells: string[], n = 1, magick = true) {
 describe('#1030 — Contre-sort : politique d’auto-résolution de la cadence AUTO', () => {
   /** Le héros incante sur le 1ᵉʳ ennemi, candidat au Contre-sort tenu par le siège MJ. */
   function openWindow(H: Combatant, target: Combatant) {
-    castSpell(banc.getState, banc.setState, H, target, 'flechette');
+    castSpell(banc.getState, banc.setState, H, target, 'flechette', null);
     banc.getState().jetLancer('incantation');
   }
 

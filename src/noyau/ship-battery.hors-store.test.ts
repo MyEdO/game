@@ -19,6 +19,7 @@ import { draineCascade, poseSurDeNonTombe } from './cascade.testkit';
 import { redigerLEntree } from '../hote/journal';
 import { deFixe } from '../engine/dice.testkit';
 import { combattantDeTest, blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -53,6 +54,15 @@ describe('bordée — la portée se juge aux BANDES, jamais à la Portée moyenn
     seedBattleRng(7);
     banc.setState({ battle: { combatants: [firingShip(), gunnerPJ(), cible], order: ['ship'], turn: 0, round: 1, acted: false, log: [] } as never, party: [gunnerPJ()], facing: { ship: 'N' }, pendingShipBattery: null, refus: null, scene: null as never });
   };
+
+  it.each([['nul à bord', [], []], ['l’équipage loin des pièces', ['gunner'], []]])('%s ne sert les pièces du bord : le refus se dit, aucun Test ne s’ouvre (MDG 14 l.39)', (_cas, crewIds, servants) => {
+    monter(enemyHull());
+    const navire = { ...firingShip(), crewIds, postes: [{ ...battPoste(), crewIds: servants }] };
+    const { battle } = banc.getState();
+    banc.setState({ battle: { ...battle!, combatants: battle!.combatants.map((c) => (c.id === 'ship' ? navire : c)) } });
+    banc.getState().ouvrirLaBordee('ship', 'target');
+    expect([banc.getState().pendingShipBattery, banc.getState().refus?.raison]).toMatchObject([null, { motif: 'bordeeSansServant' }]);
+  });
 
   it('120 m (bande LONGUE) : le tir PART — la bande porte son malus, elle ne refuse pas', () => {
     monter(enemyHull({ x: 5 + 60, y: 5 })); // 60 cases × 2 m = 120 m
@@ -108,6 +118,21 @@ describe('flux tirDeBatterie (store) — bordée jouable bout-en-bout (MDG 14 l.
     expect(poste.reloadProgress).toBe(0); // recharge à zéro (RAW : pas d'auto-rechargement passif)
     banc.getState().ouvrirLaBordee('ship', 'target'); // 2e bordée même Round → pièce déchargée → aucune ne porte
     expect(banc.getState().pendingShipBattery).toBeNull();
+  });
+
+  it('l’Artilleur prêtre est averti avant de tirer sur un navire neutre, jamais sur l’ennemi (LDB 40 l.31)', () => {
+    const artilleur = () => ({ ...gunnerPJ(), talents: [{ talentId: 'beni', spec: 'shallya', times: 1 }] }) as Combatant;
+    const face = (cible: Combatant) => {
+      banc.setState({ battle: { combatants: [firingShip(), artilleur(), cible], order: ['ship'], turn: 0, round: 1, acted: false, log: [] } as never, party: [artilleur()], facing: { ship: 'N' }, pendingShipBattery: null, pendingCascade: null, scene: null as never });
+      banc.getState().ouvrirLaBordee('ship', 'target');
+      return [banc.getState().pendingCascade?.participants[0].kind ?? null, banc.getState().pendingShipBattery !== null];
+    };
+    expect(face(enemyHull()), 'contre l’ennemi').toEqual([null, true]);
+    expect(face({ ...firingShip(), id: 'target', crewIds: [], postes: [], pos: { x: 9, y: 5 } } as Combatant), 'contre un neutre').toEqual(['infraction', false]);
+    banc.getState().jetRegler('cascade', 'choix', 'persister', banc.getState().pendingCascade!.participants[0].id);
+    banc.getState().jetValider('cascade');
+    banc.avancer(1);
+    expect(banc.getState().pendingShipBattery).not.toBeNull();
   });
 
   it('équipage-ressource : après une bordée, les contributeurs sont marqués « engagés ce Round » (crewActed)', () => {
@@ -289,7 +314,7 @@ describe('bordée — chaque coup passe par la couture du coup, quelle que soit 
 
   it('chariot : un double inflige des Blessures, et son Critique se dit sans table', () => {
     const ship = monter(chariot());
-    expect(jouerLesTirsDeBordee(banc.getState, banc.setState, { targetId: 'target', actedAvant: false, tirs: tirs(ship, 33) })).toBe(false);
+    expect(jouerLesTirsDeBordee(banc.getState, banc.setState, { passe: PASSE, targetId: 'target', actedAvant: false, tirs: tirs(ship, 33) })).toBe(false);
     expect(cible().wounds.current).toBeLessThan(90);
     expect(critiquesDites()).toEqual(['Chariot n’a pas de table de Critiques : il ne subit pas de Blessure critique.']);
   });
@@ -299,7 +324,7 @@ describe('bordée — chaque coup passe par la couture du coup, quelle que soit 
     const ship = monter(p, deuxPieces());
     const coups = tirs(ship, 34);
     expect(coups).toHaveLength(2);
-    expect(jouerLesTirsDeBordee(banc.getState, banc.setState, { targetId: 'target', actedAvant: false, tirs: coups })).toBe(true);
+    expect(jouerLesTirsDeBordee(banc.getState, banc.setState, { passe: PASSE, targetId: 'target', actedAvant: false, tirs: coups })).toBe(true);
     expect(banc.getState().pendingCascade, 'la sauvegarde du 1er coup est ouverte').not.toBeNull();
     expect(cible().wounds.current, 'aucune Blessure avant la sauvegarde').toBe(30);
     const un = toucheAuJetPose(gunnerPJ(), pirate([{ id: 'demoniaque', value: 9 }]), coups[0].weapon, coups[0].jet, coups[0].jet.sl, { deFace: false }).woundsLost!;

@@ -88,7 +88,7 @@ const engager = (maitre: Combatant, metres: Record<string, number>) => {
 /** Le DR de l'incantation de `sort` par `lanceur`, au d100 `de`. */
 const drDe = (lanceur: string, de: number, sort = SORT): number => {
   imposerLesD100(de);
-  castSpell(g, banc.setState, lu(lanceur), lu(lanceur), sort);
+  castSpell(g, banc.setState, lu(lanceur), lu(lanceur), sort, null);
   expect(g().refus?.raison).toBeUndefined();
   if (!g().pendingCast!.result) g().jetLancer('incantation');
   return g().pendingCast!.result!.sl;

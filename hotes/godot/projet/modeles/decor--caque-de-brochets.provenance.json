@@ -1,0 +1,13 @@
+{
+  "model": "decor--caque-de-brochets.glb",
+  "model_sha256": "6ee814b2eaeb3e1430d41c0077892649f12210a3fcdaf28128b48dd96e49c9e2",
+  "importe_le": "2026-12-25",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

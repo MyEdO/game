@@ -130,9 +130,10 @@ import {
 } from './monde/lineOfSight';
 import { chanceDeLOppose, FRIENDLY_FIRE_AVERSION, malDeLaFumee, malDeLaManoeuvre } from './monde/aiSpellValue';
 import { casesCouvrent, clampZoneTiles, discTiles, entreeDeZone, type BattleZone } from './monde/zones';
+import type { LaissezPasser } from '../engine/actesReconnus';
 import { conditionLockCtx } from '../engine/actorView';
 import { reagirSansFenetre } from './testSansFenetre';
-import { applyTriggeredEffects, effetsDesTraits, maneuverEffects } from './triggeredEffects';
+import { applyTriggeredEffects, effetsDesTraits, jouerLAgression, maneuverEffects } from './triggeredEffects';
 import { emitCombatEvent } from './combatEvents';
 import {
   hasFreeWeaponAttack,
@@ -601,7 +602,7 @@ export function testDeLAttaquant(attacker: Combatant, a: CreatureAttack, avantag
 /** L'étape du Test d'attaquant de la manœuvre `attaque` (clé d'`attaqueDeCle`) de `attacker` sur `cible`, `avantage`
  *  dépensé ; `cible` absente d'une manœuvre immédiate. Reconstruite sous le même `id` quand l'Avantage dépensé se règle.
  *  LDB 85 l.290, l.318, l.445 ; CRB 115 l.374 */
-export function etapeDeManoeuvre(get: Get, attacker: Combatant, { attaque, cible, avantage }: { attaque: string; cible?: string; avantage: number }, id = idDansLaSequence(get, 'manoeuvre')): BuiltCascadeStep | undefined {
+export function etapeDeManoeuvre(get: Get, attacker: Combatant, { attaque, cible, avantage, passe }: { attaque: string; cible?: string; avantage: number; passe: LaissezPasser }, id = idDansLaSequence(get, 'manoeuvre')): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
   const a = garanti(attaqueDeCle(traitsPortes(attacker, cat), attaque, cat), attacker.id, 'manœuvre armée');
   const source = { kind: 'manoeuvre', id: a.def.id } as const;
@@ -609,7 +610,7 @@ export function etapeDeManoeuvre(get: Get, attacker: Combatant, { attaque, cible
     id, kind: 'manoeuvre', label: dataLabel(a.def.label), actor: attacker,
     ...testDeLAttaquant(attacker, a, avantage, cat), difficulty: a.def.difficulty ?? DIFFICULTE_PAR_DEFAUT,
     stake: derivedStake(source, cat),
-    meta: { source, attaque, ...(cible ? { cible } : {}), avantage },
+    meta: { source, attaque, ...(cible ? { cible } : {}), avantage, passe },
     annulable: {},
   }, cat);
 }
@@ -670,8 +671,8 @@ const casesDuTrajet = (battle: BattleState, attacker: Combatant, cat: Catalogue)
   new Map((battle.trajetDuTour ?? []).flatMap((p) => footprintTiles(p, footprintN(attacker, cat))).map((c) => [tileKey(c.x, c.y), c]));
 
 /** Ce que la GÉOMÉTRIE d'une manœuvre résout (cibles affectées, centre de zone ou cible unique, rayon
- *  d'impact ou de population) — pure, lue par la résolution (`resolveManeuver`). `chosenTarget` = clic joueur ; absent ou écarté → le plus proche. */
-interface CiblesDeManoeuvre { affected: Combatant[]; center: Combatant | null; blast?: number; radius?: number }
+ *  d'impact ou de population) — pure, lue par la résolution (`resolveManeuver`) et par la porte d'infraction. `chosenTarget` = clic joueur ; absent ou écarté → le plus proche. */
+export interface CiblesDeManoeuvre { affected: Combatant[]; center: Combatant | null; blast?: number; radius?: number }
 export function ciblesDeManoeuvre(scene: Scene | null, battle: BattleState, voile: VoileDeVue, attacker: Combatant, def: ManoeuvreComposee, chosenTarget: Combatant | undefined, cat: Catalogue): CiblesDeManoeuvre {
   const echelle = echelleDe(scene);
   const alive = (c: Combatant) => campOf(c) !== campOf(attacker) && !isOutOfAction(c, cat) && !!c.pos;
@@ -762,7 +763,7 @@ function defenseursSurfacesDeManoeuvre(s: Jeu, def: ManeuverDef, atk: TestResult
  * (`{indiceOf}`) et la marge (`ctx.issue` : slThreshold/valuePerSL). N'appelle pas `checkBattleOver`.
  */
 export function resolveManeuver(
-  get: Get, set: SetFn, attacker: Combatant, def: ManoeuvreComposee, indice: number, atk: TestResult | null, spent: number, chosenTarget?: Combatant,
+  get: Get, set: SetFn, passe: LaissezPasser, attacker: Combatant, def: ManoeuvreComposee, indice: number, atk: TestResult | null, spent: number, chosenTarget?: Combatant,
   projectile?: IncantationDuProjectile,
 ): boolean {
   const { battle, catalogue: cat } = get();
@@ -864,6 +865,7 @@ export function resolveManeuver(
   // Trace orientée du Round (LDB 85 l.383, `agressifEnvers`) — MÊME garde qu'aux deux sites de `applyAttackResult` :
   // jamais contre un objet INANIMÉ (il n'a ni psychologie ni Engagement).
   for (const t of affected) if (!isInanimate(t)) markAttacked(attacker, t);
+  for (const t of affected) lines.push(...jouerLAgression(get, set, passe, attacker, t));
   // LDB 46 l.24 ; LDB 85 l.302 ; CRB 115 l.174. Une cible du lancement a sa ligne à l'Incantation (`applyCast`).
   if (projectile) {
     const spell = garanti(entreeDe('spells', projectile.sort.id, cat), projectile.sort.id, 'Sort du Souffle');

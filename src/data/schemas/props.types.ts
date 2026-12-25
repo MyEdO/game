@@ -593,7 +593,7 @@ export function placesLocalesDuProp(prop: PropData | undefined, orientation: Ori
  *  sur la géométrie, aucun sommet SOUS LE SOL de la case (`hM < 0`) et la FERMETURE en coquille close.
  *  La géométrie n'est mesurée que déjà non ambiguë — des dimensions folles n'ajouteraient qu'un
  *  bruit d'arêtes par-dessus leur propre diagnostic. `mesurable` dit si cette géométrie existe. */
-function erreursDePrimitive(propId: string, primitive: PropPrimitive): { errors: string[]; mesurable: boolean } {
+function erreursDePrimitive({ id: propId, profondeurM = 0 }: Pick<PropData, 'id' | 'profondeurM'>, primitive: PropPrimitive): { errors: string[]; mesurable: boolean } {
   const errors: string[] = [];
   const centre = [primitive.center.xM, primitive.center.yM, primitive.center.hM];
   const dimensions = primitive.kind === 'cylinder'
@@ -610,8 +610,8 @@ function erreursDePrimitive(propId: string, primitive: PropPrimitive): { errors:
   if (!axeAdmis) errors.push(`${propId}: cylindre d’axe « ${(primitive as { axis: unknown }).axis} » (admis : ${PROP_CYLINDER_AXES.join(', ')})`);
   if (!(fini && positif && côtésAdmis && axeAdmis)) return { errors, mesurable: false };
   const { bas } = empriseLocaleM(primitive);
-  if (bas < -1e-9)
-    errors.push(`${propId}: primitive ${primitive.kind} « ${primitive.material} » — descend à ${bas} m, sous le sol de sa case`);
+  if (bas < -profondeurM - 1e-9)
+    errors.push(`${propId}: primitive ${primitive.kind} « ${primitive.material} » — descend à ${bas} m, ${profondeurM ? 'plus bas que la profondeur dite' : 'sous le sol de sa case'}`);
   for (const { arete, sens, contreSens } of aretesNonAppariees(polygonesDePrimitive(primitive).map((poly) => poly.map(sommetLocal))))
     errors.push(`${propId}: primitive ${primitive.kind} « ${primitive.material} » — arête non appariée ${arete} (${sens} dans le sens, ${contreSens} à contre-sens)`);
   return { errors, mesurable: true };
@@ -646,7 +646,7 @@ export function validatePropCatalog(entries: readonly PropData[], mpt: number): 
     // moteur n'applique jamais. Le catalogue ne peut donc pas la porter.
     if (prop.opaque && prop.cover !== 'totale')
       errors.push(`${prop.id}: opaque avec cover ${prop.cover ? `« ${prop.cover} »` : 'absent'} — un décor opaque ne rend que « totale » (lineOfSight)`);
-    const formes = prop.volume.primitives.map((primitive) => erreursDePrimitive(prop.id, primitive));
+    const formes = prop.volume.primitives.map((primitive) => erreursDePrimitive(prop, primitive));
     for (const forme of formes) errors.push(...forme.errors);
     // FOYER D'UNE SOURCE VOLUMIQUE (#1680 ligne 5) — les trois anomalies sont les trois façons dont
     // `emet` et `light` peuvent se contredire, et aucune n'est rattrapable au rendu : une lumière dont

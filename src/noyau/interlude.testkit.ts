@@ -52,6 +52,8 @@ import { emptyScene } from './monde/scene';
 import { runFlow } from './combatEffects';
 import { texteOuNomDe } from '../engine/journal.testkit';
 import { bourseOf } from '../engine/bourse';
+import { cleDeLaCible } from '../engine/cibleDesignee';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { fromBrass, toBrass } from '../engine/money';
 import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 
@@ -78,6 +80,7 @@ export function pratiquer(get: () => Jeu & Pick<ActionsDuNoyau, 'fenetreChoisir'
     ...(c.ouvrage === undefined ? [] : [['interlude', 'ouvrage', c.ouvrage, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.batiment === undefined ? [] : [['interlude', 'batiment', c.batiment, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.contact === undefined ? [] : [['interlude', 'contact', c.contact, heroId]] satisfies ArgumentsDuChoix[]),
+    ...(c.cible === undefined ? [] : [['interlude', 'cible', c.cible, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.vise === undefined ? [] : [['interlude', 'vise', c.vise, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.sens === undefined ? [] : [['interlude', 'sens', c.sens, heroId]] satisfies ArgumentsDuChoix[]),
     ...(c.identite === undefined ? [] : [['interlude', 'identite', c.identite, heroId]] satisfies ArgumentsDuChoix[]),
@@ -111,6 +114,13 @@ export function pratiquer(get: () => Jeu & Pick<ActionsDuNoyau, 'fenetreChoisir'
     const enAttente = () => { const p = get().pendingCascade; return p?.participants[p.cursor]?.kind === 'valeurLieeDe'; };
     while (enAttente()) avanceEtapeCascade(get, poseSurDeNonTombe(tuteur));
   });
+}
+
+/** Fait connaître un lieu à la partie du banc, et rend la clé qui le désigne à l'axe `cible`. LDB 23 l.215 */
+export function faireConnaitreUnLieu(banc: Pick<Banc, 'setState'>): string {
+  const lieu = lieuDeTest('altdorf');
+  banc.setState({ worldMap: { id: 'carte-de-test', label: 'Carte', places: [{ id: lieu, label: 'Altdorf', pos: { x: 0, y: 0 }, scene: { id: 'altdorf-centre' } }], routes: [] } });
+  return cleDeLaCible({ lieu: { id: lieu } });
 }
 
 /** L'ouvrage que mène `h`, le premier s'il en mène plusieurs. */

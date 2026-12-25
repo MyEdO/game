@@ -36,8 +36,8 @@ import type {
 } from './types';
 
 /** La durée d'un fait posé (État, effet) : Rounds, horloge (minutes), annonce d'une pose récurrente (pions par
- *  Round), ou la rencontre. */
-export type DureeDuFait = { rounds: number } | { minutes: number } | { parRound: number } | { rencontre: true };
+ *  Round), la rencontre, ou un nombre de Pénitences achevées. */
+export type DureeDuFait = { rounds: number } | { minutes: number } | { parRound: number } | { rencontre: true } | { penitences: number };
 
 /** Atténuation d'une perte de Blessures hors coup d'arme : `sans`, ou ce que la perte a déduit. */
 export type MitigationDesBlessures = 'sans' | { pa: 'touches' | 'ignores'; be: 'deduit' | 'ignore' };
@@ -286,12 +286,14 @@ export interface FaitDeDesignation extends FaitSurUneCible {
 export type Acquis =
   | { quoi: 'caracteristique'; caracteristique: { id: CharKey } }
   | { quoi: 'competence'; competence: RefDesignee }
-  | { quoi: 'talent'; talent: RefDesignee; sortsMineurs?: number }
+  | { quoi: 'talent'; talent: RefDesignee; sortsOfferts?: number }
   | { quoi: 'talentQuitte'; talent: RefDesignee; sortsPerdus?: number }
   | { quoi: 'sort'; sort: RefDesignee; remise?: number; inclus?: true }
   | { quoi: 'main' }
   | { quoi: 'maitrise'; objet: ObjetTenu }
   | { quoi: 'carriere'; carriere: Designe; niveau: number }
+  /** Le Niveau reconnu en jeu, à prendre (`passagesOuverts`). MyEdO/game#7827 */
+  | { quoi: 'passage'; carriere: Designe; niveau: number }
   | { quoi: 'palier'; objet: ObjetTenu; palier: PlayerText };
 
 /** Une progression acquise par la cible, hors de sa carrière quand `horsCarriere`. */

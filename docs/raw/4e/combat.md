@@ -7137,7 +7137,9 @@ Le Personnage consulte le manuel d'entraînement d'**Allavandrel Fanmaris** et s
 | +4 à +5 | Vous infligez automatiquement un Coup Critique. |
 | +6 | Votre arme gagne l'Atout *Dévastatrice* (page 298 de WFJDR) pour cette attaque. Si elle est déjà *Dévastatrice*, elle gagne l'Atout *Percutante* (page 298 de WFJDR). |
 
-*— `AA 12 l.12-18`*
+- **Vous pouvez entreprendre cette Activité plusieurs fois** si vous le désirez.
+
+*— `AA 12 l.9-18`*
 
 ---
 
@@ -7150,7 +7152,6 @@ Le Personnage consulte le fascicule de la **Défense de Leitdorf**, censé rédi
 - **L'adversaire ne peut ni utiliser ses Talents ni ajouter ses Augmentations de Compétence** quand il se défend contre cette attaque.
 - **Si vous remportez le Test :** après avoir résolu l'attaque, **vous subissez 1d10 Dégâts qui ignorent l'Armure** (le contrecoup de la manœuvre risquée).
 - **Si l'adversaire remporte le Test :** **il vous inflige un Coup Critique** (la manœuvre risquée vous expose et vous rend vulnérable).
-- **Vous pouvez entreprendre cette Activité plusieurs fois** si vous le désirez.
 
 > « Votre adversaire ne peut ni utiliser ses Talents ni ajouter ses Augmentations de Compétence quand il se défend contre cette attaque. Après avoir résolu l'attaque, si vous remportez le Test, vous subissez 1d10 Dégâts qui ignorent l'Armure. Si votre adversaire remporte le Test, il vous inflige un Coup Critique […]. » — `AA 12 l.30`
 
@@ -7166,7 +7167,7 @@ Mélange de cris, menaces, discours, alcool et subornation pour transformer rapi
 - Les Personnages possédant déjà Coude-à-coude peuvent **augmenter de 1 leur rang**, sans dépasser le rang de Coude-à-coude du Personnage qui entreprend l'Activité.
 - Les Personnages dotés du Talent **Exaltant** multiplient le nombre de Personnages qui reçoivent Coude-à-coude, comme indiqué dans le Livre de Règles (page 137 de WFJDR). *Exemple RAW :* DR +3 au Test de Commandement + 2 rangs d'Exaltant → accorder +1 rang de Coude-à-coude à **jusqu'à 30 personnes**.
 
-*— `AA 12 l.36-44`*
+*— `AA 12 l.33-43`*
 
 ---
 
@@ -7286,9 +7287,9 @@ Listée dans la même annexe (le Personnage raconte ses aventures à un imprimeu
 
 **Sources RAW** :
 - `AA 12 l.3-5` — Annexe II « Activités de guerrier » : cadre général + règle d'accès (non-Guerrier = Difficulté +1 Niveau, p. ex. Complexe –10 → Difficile –20).
-- `AA 12 l.8-18` — Tir Parfait de Fanmaris : Test Projectiles (Arc) Complexe (–10) à l'entreprise ; bénéfice après 1 Round de visée (Test Projectiles incluant +20 visée) ; table d'effets cumulatifs par DR.
-- `AA 12 l.21-32` — Défense de Leitdorf : Test Corps à Corps Complexe (–10) à l'entreprise ; attaque en Test opposé Corps à Corps –10, adversaire privé de Talents et d'Augmentations ; succès = 1d10 Dégâts ignorant l'Armure pour soi ; échec = Coup Critique reçu ; renouvelable.
-- `AA 12 l.36-44` — Méthode Alcatani : pré-requis 2 rangs de Coude-à-coude ; Test Commandement Complexe (–10) ; 1 rang temporaire de Coude-à-coude par DR (durée d'aventure), plafonné au rang de l'instructeur ; interaction avec Exaltant (exemple : 30 personnes).
+- `AA 12 l.7-18` — Tir Parfait de Fanmaris : Test Projectiles (Arc) Complexe (–10) à l'entreprise ; bénéfice après 1 Round de visée (Test Projectiles incluant +20 visée) ; table d'effets cumulatifs par DR ; renouvelable.
+- `AA 12 l.20-30` — Défense de Leitdorf : Test Corps à Corps Complexe (–10) à l'entreprise ; attaque en Test opposé Corps à Corps –10, adversaire privé de Talents et d'Augmentations ; succès = 1d10 Dégâts ignorant l'Armure pour soi ; échec = Coup Critique reçu.
+- `AA 12 l.33-43` — Méthode Alcatani : pré-requis 2 rangs de Coude-à-coude ; Test Commandement Complexe (–10) ; 1 rang temporaire de Coude-à-coude par DR (durée d'aventure), plafonné au rang de l'instructeur ; interaction avec Exaltant (exemple : 30 personnes).
 - `AA 12 l.46-49` — Fabuleuse Vente du Comte de Punchausen : Test Charme Complexe (–10) ou Divertissement (Narration) Intermédiaire (+0) ; gain 2d10 pistoles + inversion des dés sur 1 Test de Charme/Divertissement.
 - `AA 12 l.52-61` — Remaniement du Contremaître : objet (Atouts) à coût ≤20 CO (MJ peut lever) ; Test Ragot Intermédiaire (+0) pour le contact ; mission = Test Corps à Corps ou Projectiles Complexe (–10) ; Succès = objet + Critique avec –20 au jet ; Échec = objet + Critique avec +coût-en-CO au jet ; Critique non déviable par armure mais Destin possible.
 - `AA 12 l.61-145` — Générateur de Mission : règle d'usage des 3 tableaux (`l.66`) + Tableau de Lieu (`l.68-92`), Tableau d'Objectif (`l.94-120`) et Tableau de Personnalité (`l.122-145`), tous en 1d100.
@@ -7438,7 +7439,7 @@ Chaque jour, une armée coûte le Statut de chacun de ses soldats : 100 chevalie
 1. **Le MJ décrit le champ de bataille** et les scènes possibles. (ADE II 08 l.116)
 2. **Les Personnages jouent leurs scènes.** Chacun a la sienne ou en partage une. (ADE II 08 l.118)
 3. **Les deux armées s'attaquent en même temps.** Chacune fait un Test sur sa Puissance actuelle : l'autre perd **10 + DR** de Puissance, 5 au minimum. (ADE II 08 l.120)
-4. **Les Personnages soufflent.** Un Test de Résistance Intermédiaire (+0) réussi rend DR + Bonus d'Endurance Blessures. Un Test de Guérison Intermédiaire (+0) en soigne d'autres. (ADE II 08 l.122)
+4. **Les Personnages soufflent.** Un Test de Résistance Intermédiaire (+0) réussi rend DR + Bonus d'Endurance Blessures. Un Test de Guérison Intermédiaire (+0) en soigne d'autres, et chacun peut boire ses potions. (ADE II 08 l.122)
 
 **Un Round pour une escarmouche, 5 ou plus pour un siège.** À la fin, la plus forte Puissance gagne. Les vaincus fuient ou sont détruits. (ADE II 08 l.124)
 
@@ -7737,7 +7738,7 @@ Aucun livre ne chiffre la durée d'un blocus. Ils disent ce que l'assiégeant ri
 
 **L'armée qu'on ne nourrit plus** : le Coût de la Guerre d'ADE II, combat de masse [ADE II 08 l.56].
 
-> « Si les attaquants se contentaient de camper à l'extérieur jusqu'à ce que les défenseurs meurent de faim ou se rendent, ils risquaient d'être surpris en terrain découvert par une force de secours ou de voir leur armée décimée par les épidémies. » — `AA 04 l.318`
+> « Si les attaquants se contentaient de camper à l'extérieur jusqu'à ce que les défenseurs meurent de faim ou se rendent, ils risquaient d'être surpris en terrain découvert par une force de secours ou de voir leur armée décimée par les épidémies. » — `AA 04 l.319`
 
 > « Sans réapprovisionnement, les stocks ne vont durer que deux jours. » — `EERC 103 l.29`
 
@@ -7925,7 +7926,7 @@ Chaque bateau a un score d'**Endurance (E)** et un score de **Blessures (B)** (`
 - **Endurance (E)** : sert à savoir s'il peut résister à des Dégâts. **Le premier chiffre de l'Endurance est le Bonus d'Endurance (BE)** du bateau, qui est **déduit de tous les Dégâts qui lui sont infligés** avant de les appliquer aux Blessures (`MDG 12 l.60`).
 - **Blessures (B)** : comme pour un Personnage, indique quelle quantité de Dégâts le bateau peut subir. **Le nombre des dizaines des Blessures restantes est le Bonus de Blessures (BB)** ; ce Bonus est basé sur les Blessures **actuelles**, donc il peut **changer au cours d'une rencontre** (`MDG 12 l.62-66`).
 
-> « Le BE d'un bateau est déduit de tous les Dégâts qui lui sont infligés avant de les appliquer aux Blessures. » — `MDG 12 l.58`
+> « Le BE d'un bateau est déduit de tous les Dégâts qui lui sont infligés avant de les appliquer aux Blessures. » — `MDG 12 l.60`
 
 Le **Blindage** (Amélioration de coque) fonctionne comme une armure : les Dégâts des coups touchant la Coque sont réduits des PA **puis** du BE. Contrairement à une armure personnelle, **le Blindage d'un navire ne peut pas être sacrifié pour éviter les Blessures Critiques** (`MDG 12 l.234`). Bronze = 1 PA à la Coque ; Fer = 2 PA, mais si le vaisseau devient *Sali* les plaques de fer rouillent et les PA sont retirés (`MDG 12 l.236-238`). Un **Bélier** fixé à la proue fournit **5 PA** protégeant contre les Dégâts d'une collision ou d'une attaque venant de l'avant (`MDG 12 l.223`).
 
@@ -8148,7 +8149,7 @@ L'artillerie de bord (balistes, canons, mortiers, pierriers) est l'arme principa
 
 Les pièces d'artillerie suivent **les mêmes principes que les armes plus petites** : un tireur formé à l'arbalète peut charger et tirer une baliste, manier un canon n'est pas plus complexe qu'une arquebuse (`MDG 12 l.375`). **Il est impossible de manier une arme de siège sans la compétence du Groupe d'armes approprié** ; les armes du Groupe **Poudre noire** requièrent un équipage doté de **Projectiles (Ingénierie ou Poudre noire)** (`MDG 12 l.377`). Cas particulier des balistes : n'importe quel Personnage peut tenter un **Test de Projectiles (Arbalète)** avec sa CT, mais **l'arme perd alors tous ses Atouts tout en conservant ses Défauts** (`MDG 12 l.379`). Les pièces tirent obligatoirement des **munitions spéciales dédiées** : un canon ne tire pas de balle d'arquebuse, une baliste pas de carreau d'arbalète (`MDG 12 l.381`).
 
-> « Il est impossible de manier une arme de siège sans posséder la compétence du Groupe d'armes approprié. » — `MDG 12 l.375`
+> « Il est impossible de manier une arme de siège sans posséder la compétence du Groupe d'armes approprié. » — `MDG 12 l.377`
 
 ### Tableau des Pièces d'Artillerie (navales)
 
@@ -8199,7 +8200,7 @@ Un placement équilibré (ou compensé par du lest) n'impose aucune pénalité d
 - `MDG 12 l.432-437` — Placement des canons : >25 % Contenance d'un côté → −1 M/Man et −1 DR Navigation ; >50 % → −2 M/Man et −2 DR ; lest de compensation.
 - `MDG 12 l.358-366` — Sabords : tir à couvert (couverture totale) vs tir depuis le pont (aucun couvert) ; ouvrir/fermer = une action.
 
-> « Une bombe incendiaire fait subir à toutes les cibles affectées 1 +DR États En flammes. » — `MDG 12 l.426`
+> « Une bombe incendiaire fait subir à toutes les cibles affectées 1 +DR États En flammes. » — `MDG 12 l.428`
 
 **Voir aussi** : Atouts et Défauts d'arme (MDG : Arme d'équipe, Tir de zone) ; AA : Structures et armes de Siège (stats d'artillerie jumelles) ; Combat naval — Endurance, Blessures et Localisation (MDG) ; Coups Critiques sur un navire (MDG) ; Armes à distance et munitions (LDB) : groupes et tables ; Portée, Allonge et dégradation des armes ; Atouts et Défauts d'arme (Recharge, Dangereuse, Explosion, Percutante, Empaleuse, Perforante, Pointue).
 
@@ -8224,7 +8225,7 @@ Si l'arme est maniée **en sous-effectif**, elle subit des **pénalités cumulat
 
 — `MDG 12 l.450-458`. Les pénalités se **cumulent** : une Arme d'équipe 4 maniée par une seule personne voit son temps de recharge doublé **et** reçoit *Imprécise* **et** *Dangereuse* (`MDG 12 l.460`). Si l'arme **reçoit un Défaut qu'elle possède déjà**, imposer à la place une **pénalité de −10** sur tous les Tests de Projectiles pour tirer (`MDG 12 l.462`). Pour recharger, un membre peut apporter son **Soutien** sur les Tests de durée de rechargement (`MDG 12 l.464`). Si l'arme subit un **Incident de tir**, **tous les membres de l'équipage sont affectés** (`MDG 12 l.466`).
 
-> « Les pénalités infligées par un équipage réduit sont cumulatives, ce qui signifie qu'une arme dotée d'Arme d'équipe 4, mais qui n'est maniée que par une seule personne voit son temps de recharge doublé et reçoit les Défauts *Imprécise* et *Dangereuse*. » — `MDG 12 l.458`
+> « Les pénalités infligées par un équipage réduit sont cumulatives, ce qui signifie qu'une arme dotée d'Arme d'équipe 4, mais qui n'est maniée que par une seule personne voit son temps de recharge doublé et reçoit les Défauts *Imprécise* et *Dangereuse*. » — `MDG 12 l.460`
 
 ### Atout : *Tir de zone (Indice)*
 
@@ -8246,7 +8247,7 @@ Une arme à *Tir de zone* projette **un nuage de projectiles** qui se déploie e
 - `MDG 12 l.466` — Incident de tir d'une Arme d'équipe : tous les membres affectés.
 - `MDG 12 l.468-474` — *Tir de zone* : bout portant (+Indice aux Dégâts), Courte à Longue (Indice cibles proches, ≤ Indice mètres), Extrême (−Indice aux Dégâts).
 
-> « Les armes possédant l'Atout *Tir de zone* tirent un nuage de projectiles qui se déploie et peut frapper plusieurs cibles. » — `MDG 12 l.468`
+> « Les armes possédant l'Atout *Tir de zone* tirent un nuage de projectiles qui se déploie et peut frapper plusieurs cibles. » — `MDG 12 l.470`
 
 **Voir aussi** : Artillerie navale (MDG) ; AA : Structures et armes de Siège (définitions jumelles d'*Arme d'équipe* et de *Salve*) ; Atouts et Défauts d'arme (Recharge, Dangereuse, Imprécise, Tir de zone, Explosion) ; AA : armes à poudre à canon et munitions — tables ; Combat à Distance : restrictions et règles de tir (bandes de portée).
 

@@ -168,7 +168,7 @@ Ces Traits dits « standard » peuvent donc être ajoutés à **n'importe quelle
 
 ## Structure d'un profil de créature
 
-**Source RAW** : `LDB 76 l.44-46` (Schéma des Profils du Bestiaire)
+**Source RAW** : `LDB 76 l.44-46` (Schéma des Profils du Bestiaire), `EDO 11 l.15` (profil d'un PNJ)
 
 ### Règle
 
@@ -179,6 +179,8 @@ Ces Traits dits « standard » peuvent donc être ajoutés à **n'importe quelle
 - **Facultatif** : ce que tu peux ajouter pour faire ta propre version. (LDB 76 l.45)
 
 **Armure 2 (6)**, dans les livres récents : 2 Points d'Armure, et 6 à retirer des Dégâts en comptant le Bonus d'Endurance. (ZI 14 l.1019) <!-- 4e -->
+
+**Un Talent ou un Trait qui change une Caractéristique** : le chiffre imprimé le compte déjà. Ne l'ajoute pas une seconde fois. (EDO 11 l.15)
 
 **Compétence absente du profil** : teste la Caractéristique seule. Les bêtes n'ont que des Compétences simples, comme Corps à corps ou Discrétion, qui montrent leur instinct. (ZI 14 l.1027) <!-- 4e -->
 
@@ -197,6 +199,12 @@ Un profil de créature comprend les champs suivants :
 Les **12 Attributs** = les 10 Caractéristiques standard (CC, CT, F, E, I, Ag, Dex, Int, FM, Soc) + **M** (Mouvement) + **B** (Blessures). Un « **–** » dans le profil imprimé indique une caractéristique **inexistante** (→ 0 en runtime ; pas de valeur de repli inventée).
 
 > Le profil imprimé d'une créature inclut ses **Compétences** et **Talents** quand la créature a un comportement plus élaboré qu'une bête sauvage. Ces données sont traitées comme des données d'auteur (valeurs de Test imprimées → avances dérivées).
+
+**Le profil d'un PNJ compte déjà ses Talents et ses Traits** :
+
+> « Si un PNJ possède un Trait ou un Talent qui modifie des caractéristiques (comme le Trait Coriace, qui ajoute **+10 E** et **FM**), la modification est déjà incluse, et le Talent ou le Trait est indiqué en italique. » — `EDO 11 l.15`
+
+L'italique signale l'inclusion, il n'en est pas la condition : *Très fort* est imprimé droit chez Marie Schultz, F 56 (`EDO 01 l.470`), et ses 16 Blessures comme son Épée +9 (BF 5 + 4) se recalculent à F 56, pas à F 61. Lecture d'ingénierie, révisable (MyEdO/game#7806).
 
 **Traits de créature** (LDB 85) : voir [Index des Traits de créature](#index-des-traits-de-créature) et `combat.md` § traits — toutes les définitions sont dans `LDB 85` ; seules les règles *systémiques* (Taille, Blessures, Localisations) sont dupliquées ici.
 
@@ -450,11 +458,11 @@ Jeu sans MJ (règle 7) : l'auteur du PNJ choisit dans l'éditeur ses Talents, se
 
 **Sorts d'un PNJ lanceur de sorts** (#3715). Un PNJ, du Bestiaire comme de carrière, dont le profil n'imprime aucun sort reçoit d'office ce que ses Talents de lanceur chiffrent :
 
-> « Quand vous prenez ce Talent, vous pratiquez, et mémorisez de façon permanente, un nombre de Sorts égal à votre Bonus de Force Mentale. » — `LDB 10 l.714` (Magie mineure)
+> « Quand vous prenez ce Talent, vous pratiquez, et mémorisez de façon permanente, un nombre de Sorts égal à votre Bonus de Force Mentale. » — `LDB 10 l.715` (Magie mineure)
 
 > « Vous êtes béni par l'un des dieux, et pouvez donc effectuer l'un des Miracles de votre culte. » — `LDB 10 l.625` (Invocation)
 
-> « Votre chef de la Ruine vous confère immédiatement l'accès à un seul Sort du Domaine choisi » — `LDB 10 l.706` ; « Lorsque vous prenez ce Talent, qui coûte à chaque fois 100 PX, vous apprenez un autre Sort du Domaine choisi » — `LDB 10 l.709` (Magie du Chaos : un Sort par prise du Talent)
+> « Votre chef de la Ruine vous confère immédiatement l'accès à un seul Sort du Domaine choisi » — `LDB 10 l.707` ; « Lorsque vous prenez ce Talent, qui coûte à chaque fois 100 PX, vous apprenez un autre Sort du Domaine choisi » — `LDB 10 l.709` (Magie du Chaos : un Sort par prise du Talent)
 
 > « Un Personnage ayant Magie du Chaos (Tzeentch) peut sélectionner des Sorts dans la liste des Sorts d'Arcanes, la liste des Sorts d'Arcanes du Chaos et la liste des Sorts du Domaine de Tzeentch. » — `EDOC 13 l.262`
 

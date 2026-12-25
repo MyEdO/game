@@ -1855,9 +1855,11 @@ Détails et effets dans *Altdorf, la Couronne de l'Empire* p.185 (l.518). Règle
 
 #### Lire le passé › Qui a le don
 
-**Un humain, à la création**, à la place d'un de ses Talents tirés au hasard. Un Devin l'a sans cela. (VDM 03 l.600, VDM 03 l.611)
+**Un humain, à la création**, à la place d'un de ses Talents tirés au hasard : tu choisis lequel, et tu la reçois à 5 points. Un Devin l'a sans cela. (VDM 03 l.600, VDM 03 l.611)
 
-**Pour l'augmenter**, sois Mystique, Sorcier de village, Nonne, Prêtre, Devin, Prêtre guerrier, Sorcier dissident ou Sorcier. (VDM 03 l.600-609)
+**Jamais avec l'Augure** : c'est l'une ou l'autre. (VDM 03 l.523)
+
+**Pour l'augmenter**, sois ou aie été Mystique, Sorcier de village, Nonne, Prêtre, Devin, Prêtre guerrier, Sorcier dissident ou Sorcier. (VDM 03 l.600-609)
 
 ### Preuves
 
@@ -1882,6 +1884,8 @@ Carrières requises (l.560-567) : Mystique, Sorcier de village, Nonne, Prêtre, 
 
 > « Ces limites ne s'appliquent pas aux Personnages dont la Carrière de départ est Devin. Seuls les Personnages humains peuvent choisir cette Compétence. »
 > — VDM 03 l.611
+
+**Lecture du jeu**, maison et révisable (MyEdO/game#7842). Le livre ne chiffre pas l'échange : 5 points, le palier haut d'une Compétence d'espèce (LDB 05 l.484). « Devrait entamer » se joue comme une obligation. Une Carrière prise à la place de l'une des huit compte pour elle : les Sorciers des Vents, le Prêtre de Myrmidia, les Carrières de la 5e. Qui a entamé l'une d'elles peut acheter la Compétence plus tard, sans l'avoir prise à la création.
 
 ### Tableau du résultat de Psychométrie
 

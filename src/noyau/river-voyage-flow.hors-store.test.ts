@@ -49,6 +49,7 @@ import { refLabel } from '../data/schemas/catalogue/libelles';
 import { creditBourse, totalDesBourses } from './bourseFlow';
 import { fromBrass, toBrass } from '../engine/money';
 import { baseHoursPerDay, devisDeTrajet, refusDeDepart } from './travelFlow';
+import { profilNavalDe } from '../engine/coque';
 import { applyEffects } from './combatEffects';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { lotDeCargaison } from './carriers';
@@ -644,6 +645,25 @@ describe('cascade du JOUR fluvial — tous les jets sont influençables (purpose
     launch(true);
     get().partirEnVoyage('r-reik', 'barge-fluviale');
     expect(garanti(get().pendingCascade?.participants.find((s) => s.kind === 'fleuveNavigation'), 'r-reik', 'navigation').modsDR).toEqual([savoirFluvial(1)]);
+  });
+
+  it('le navire de campagne trop chargé perd 1 DR par tranche de 10 %, la barge louée non (MSRC 07 l.182)', () => {
+    const navigation = (enc?: number) => {
+      launch(false, 45);
+      if (enc !== undefined) {
+        applyEffects(get, set, [
+          { type: 'setVessel', navire: { id: 'barge-fluviale' }, hullMax: 60 },
+          { type: 'ops', on: 'navire', ops: [{ op: 'cargaison', enc }] },
+        ]);
+        draineCascade(get);
+      }
+      get().partirEnVoyage('r-reik', 'barge-fluviale');
+      return garanti(get().pendingCascade?.participants.find((s) => s.kind === 'fleuveNavigation'), 'r-reik', 'navigation').modsDR;
+    };
+    const contenance = garanti(profilNavalDe({ bodyShape: 'vehicule', creatureId: 'barge-fluviale' }, get().catalogue)?.capacity, 'barge-fluviale', 'contenance');
+    expect(navigation(contenance * 0.5)).toBeUndefined();
+    expect(navigation(contenance * 1.25)).toEqual([expect.objectContaining({ dr: -2, famille: 'circonstance', ref: { category: 'riverNavigation', id: 'riverNavigation' } })]);
+    expect(navigation()).toBeUndefined();
   });
 });
 

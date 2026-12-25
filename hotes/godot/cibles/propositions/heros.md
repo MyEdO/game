@@ -119,7 +119,7 @@ rangées 2 et 3 ; `corps` (352) et `pied` (53), la liste et son compte. Une plac
   « Déjà possédé ». Le tirage d'exemple remplace « Chanceux ».
 - État `sorts-mineurs` (`creation-talents-sorts-mineurs`) : autre héros d'exemple, une Sorcière novice dont le Talent de
   carrière retenu est « Magie mineure » ; la page du centre liste les Sorts de Magie mineure en pastilles, « Magie
-  mineure (3 sorts) » et son compte ; les trois retenus en laiton (`sortMineur(id)`, `vueDeLaCreation.ts:672-675`),
+  mineure (3 sorts) » et son compte ; les trois retenus en laiton (`sortChoisi(id)`, `vueDeLaCreation.ts:960`),
   les autres fermés, « Plus rien à répartir. » au survol. Quota = Bonus de Force Mentale (LDB 10 l.715 ; 3 est un
   exemple). Prose : extrait verbatim du Talent (`src/data/talents.json`, `magie-mineure`).
 - À valider : pastille « Utilisation » ; l'état `doublon` garde la page du Talent de carrière au centre ; vingt-cinq

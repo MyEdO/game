@@ -37,7 +37,16 @@ jobs:
     env:
       WFRP_TEST_PARTIE: ${{ matrix.partie }}/${{ strategy.job-total }}
     steps:
-      - uses: actions/checkout@v7
+      - id: depot
+        uses: actions/checkout@v7
+        timeout-minutes: 5
+        continue-on-error: true
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+      - if: ${{ steps.depot.outcome != 'success' }}
+        uses: actions/checkout@v7
+        timeout-minutes: 5
         with:
           fetch-depth: 0
           ref: ${{ github.event.pull_request.head.sha }}

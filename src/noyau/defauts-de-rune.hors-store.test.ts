@@ -27,6 +27,7 @@ import { payerLaCharge } from './consumableFlow';
 import { ficheDuPorteur } from './ficheDuPorteur';
 import { emptyScene, type Scene } from './monde/scene';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
+import { PASSE } from './laissezPasser.testkit';
 
 const cat = catalogueDuProcessus();
 const [DECOUPE, TRANCHANT, FER, CHANCE, BRAVOURE, PRECISION, RUPTURE] = ['rune-de-decoupe', 'rune-de-tranchant', 'rune-de-fer', 'rune-de-chance', 'rune-de-bravoure', 'rune-de-precision', 'rune-de-rupture-des-sorts'];
@@ -74,7 +75,7 @@ function attaquer(banc: Banc, a: string, c: string, de: number, location: HitLoc
     ? resolveRanged(() => undefined, attaquant, cible, arme, desEnSuite([touche], { ensuite: 50 }), 4, location, undefined, undefined, 2, false, undefined, undefined, false, cat)
     : resolveMelee(attaquant, cible, arme, desEnSuite([touche], { ensuite: 50 }), { defense: 'aucune', location }, cat);
   poserBattleRng(deDeLaPartie(deFixe(de)));
-  applyAttackResult(banc.getState, banc.setState, attaquant, cible, arme, res);
+  applyAttackResult(banc.getState, banc.setState, attaquant, cible, arme, res, { suite: { passe: PASSE } });
   draineEtapes(banc.getState, 50, () => de);
 }
 const commencer = (banc: Banc, de: number): void => {

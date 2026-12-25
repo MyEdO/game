@@ -176,26 +176,6 @@
     "bloque": "Maladie (Pourriture de Nurgle) du Tableau des effets de l'Allure démoniaque (EDOC 13 l.239) posée sans Type : la Pourriture de Nurgle (LRCC 65 l.55-84) n'entre pas dans `maladies.json`, dont le schéma n'exprime ni une Difficulté de Contraction par source d'infection (`contractDifficulty` unique), ni une Durée « jusqu'à la mort » (`duration` en dés), ni des symptômes acquis par paliers à un Test de Résistance hebdomadaire (`dailyTest` quotidien, symptômes fixes)"
   },
   {
-    "id": "4e/activites#semer-la-dissension-citadins-ruraux",
-    "type": "raw.manifest",
-    "label": "Semer la Dissension (Citadins, Ruraux)",
-    "bloque": "Mobiliser la foule pendant la prochaine aventure (LDB 23 l.244, l.246, l.248) : capacité non modélisée, #7084"
-  },
-  {
-    "id": "4e/activites#activites-de-guerrier-aa-annexe-ii",
-    "type": "raw.manifest",
-    "label": "Activités de Guerrier — AA Annexe II",
-    "ticket": "#7696",
-    "bloque": "Tir parfait de Fanmaris (AA 12 l.9), Défense de Leitdorf (AA 12 l.28-30) et Méthode Alcatani (AA 12 l.41-43) : leur bénéfice « pour la prochaine aventure » n'est pas appliqué — aucune manœuvre de combat déclarée une fois par aventure (Tir parfait, attaque opposée de Leitdorf) ni octroi temporaire de rangs de Coude-à-coude à d'autres Personnages ; l'Activité se joue et se consomme sans effet"
-  },
-  {
-    "id": "4e/combat#autres-options",
-    "type": "raw.manifest",
-    "label": "Autres options",
-    "ticket": "#7697",
-    "bloque": "Rassemblement : l'aide d'un Personnage à Guérison (Test de Guérison Intermédiaire (+0) qui soigne des Blessures supplémentaires aux autres) et les potions de guérison ou autres possessions (ADE II 08 l.122) : aucun site ne les résout, seul le Test de Résistance du Personnage se joue (`openMassBattleRally`)"
-  },
-  {
     "id": "4e/psychologie#vice-cible-talent-et-trait",
     "type": "raw.manifest",
     "label": "Vice (Cible) (talent et trait)",

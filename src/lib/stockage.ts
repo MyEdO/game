@@ -52,14 +52,21 @@ const TEXTE_LONG = 10_000;
 const COMPRIME = 'deflate:';
 
 /** Le stockage `stockage` qui garde comprimés ses textes longs et les rend tels qu'écrits : le quota d'un navigateur vaut
- *  pour toutes les pages du site, et une sauvegarde de campagne grossit à chaque tour. MyEdO/game#7716 */
+ *  pour toutes les pages du site, et une sauvegarde de campagne grossit à chaque tour. Le dernier texte long écrit se relit
+ *  sans se décomprimer, tant que le stockage le garde. MyEdO/game#7716 ; MyEdO/game#5982 */
 export function quiComprime(stockage: Stockage | null): Stockage | null {
+  let dernier: { comprime: string; texte: string } | undefined;
   return stockage && {
     getItem: (cle) => {
       const texte = stockage.getItem(cle);
+      if (texte !== null && texte === dernier?.comprime) return dernier.texte;
       return texte?.startsWith(COMPRIME) ? strFromU8(inflateSync(depuisBase64(texte.slice(COMPRIME.length)))) : texte;
     },
-    setItem: (cle, texte) => stockage.setItem(cle, texte.length < TEXTE_LONG ? texte : COMPRIME + enBase64(deflateSync(strToU8(texte)))),
+    setItem: (cle, texte) => {
+      if (texte.length < TEXTE_LONG) return stockage.setItem(cle, texte);
+      dernier = { comprime: COMPRIME + enBase64(deflateSync(strToU8(texte))), texte };
+      stockage.setItem(cle, dernier.comprime);
+    },
     removeItem: (cle) => stockage.removeItem(cle),
   };
 }

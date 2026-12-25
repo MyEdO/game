@@ -21,6 +21,7 @@ import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../engine/
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { currentTargetingMode } from './targetingModes';
 import { spawnEnemy } from './monde/spawn';
+import { PASSE } from './laissezPasser.testkit';
 import { sourceDeLaGraine } from './rollSeam';
 
 let banc: Banc;
@@ -194,7 +195,7 @@ describe('Balayage en combat (store)', () => {
     donnerUnTourNeuf(banc, cavalier.id);
     get().ensemencerLeTirage(2);
 
-    doAttack(get, banc.setState, reluDans(get, cavalier), reluDans(get, primaire));
+    doAttack(get, banc.setState, PASSE, reluDans(get, cavalier), reluDans(get, primaire));
 
     expect(isOutOfAction(reluDans(get, primaire))).toBe(true);
     expect(reluDans(get, monture).pos).toEqual(primaire.pos);
@@ -264,7 +265,7 @@ describe('Balayage en combat (store)', () => {
     banc.setState({ battle: { ...b } });
 
     // L'IA attaque H1 ; la Frappe Mortelle enchaîne sur H2 (adjacent).
-    doAttack(banc.getState, banc.setState, reluDans(banc.getState, E), reluDans(banc.getState, H1));
+    doAttack(banc.getState, banc.setState, PASSE, reluDans(banc.getState, E), reluDans(banc.getState, H1));
     // Porteurs tenus : chaque Blessure critique ouvre son étape, l'enchaînement attend sa fermeture (LDB 63 l.30).
     draineCascade(banc.getState);
 

@@ -182,8 +182,9 @@ describe('forme d’arme invoquée et ton de la Prière : le verbe refuse ce que
     const L = banc.getState().party[0];
     expect(vue.forme!.options.map((o) => o.valeur)).toEqual(conjureFormOptions(L, banc.getState().catalogue).map((f) => f.weapon));
     expect(refusDeLaForme(banc.getState(), 'corde')).toBeTruthy();
+    const posee = vue.forme!.choisie;
     banc.getState().jetRegler('incantation', 'formeConjuree', 'corde');
-    expect(banc.getState().pendingCast!.formeChoisie).toBeUndefined();
+    expect(banc.getState().pendingCast!.formeChoisie).toBe(posee);
     const offerte = vue.forme!.options[vue.forme!.options.length - 1].valeur as string;
     banc.getState().jetRegler('incantation', 'formeConjuree', offerte);
     expect(banc.getState().pendingCast!.formeChoisie).toBe(offerte);
@@ -293,7 +294,7 @@ describe('le lanceur que conduit le moteur écrit sa politique au jet ; le lance
     for (let seed = 1; seed <= 200 && !res; seed++) {
       banc.getState().ensemencerLeTirage(seed);
       banc.setState({ pendingCast: null, pendingCascade: null });
-      castSpell(banc.getState, banc.setState, E, H, FIXTURES.degats.id);
+      castSpell(banc.getState, banc.setState, E, H, FIXTURES.degats.id, null);
       const pc = banc.getState().pendingCast;
       if (pc?.result?.isCritical) res = pc;
     }

@@ -2,6 +2,8 @@
 import { pageDeCampagne } from '../../hotes/pions/pageDeCampagne';
 import { contenu, partie } from './skeggi';
 
-export const demarrer = pageDeCampagne({ partie, joueur: contenu, titre: 'Skeggi', depart: 'playa', adresse: import.meta.url });
+export const demarrer = pageDeCampagne({
+  partie, joueur: contenu, titre: 'Lustrie', depart: 'playa', theme: 'nuit', decor: ['halte-jungle', 'voile-coins'], adresse: import.meta.url,
+});
 
 if (import.meta.main) demarrer();

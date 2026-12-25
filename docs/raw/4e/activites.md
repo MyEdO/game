@@ -846,6 +846,8 @@ Test **Perception Intermédiaire (+0)** (Difficulté modifiée selon la cible).
 - Succès → peut **inverser** un Test concernant la cible **une fois** pendant la prochaine aventure.
 - DR supplémentaires → informations (ou désinformations !) sur la cible.
 
+**[au MJ]** Valeur maison (MyEdO/game#7649) : la cible est une personne ou un lieu que le groupe connaît, désignée en composant l'Activité. Un Succès dit qui elle est, un Succès Impressionnant sa force, un Succès Stupéfiant sa faiblesse, un Échec Impressionnant un mensonge ; la Difficulté reste Intermédiaire (+0).
+
 **Implémente :** [État calculé](../implemente.generated.md#4eactivitesobserver-une-cible-roublards)
 
 ---
@@ -901,6 +903,8 @@ Créer des troubles sociaux contre un individu, groupe ou institution. Requiert 
 - 1 succès → foule qui accoste, crie, lance des légumes.
 - Succès Impressionnant/Stupéfiant → lynchage ou incendie possible.
 - Échec → pas de révolte ; Échec de plusieurs DR → la cible apprend vos actions.
+
+**[au MJ]** Valeurs maison (MyEdO/game#7084) : la foule se rassemble sur une place, Test Intermédiaire (+0), ou dans une taverne, Test Accessible (+20), et cela prend une heure. Les deux Niveaux de plus contre une autre cible sont du livre (`LDB 23 l.248`).
 
 **Implémente :** [État calculé](../implemente.generated.md#4eactivitessemer-la-dissension-citadins-ruraux)
 
@@ -983,6 +987,8 @@ Table : effectTables/contremaitre-personnalite
 | **Méthode Alcatani** *(requiert Coude-à-coude ×2)* | Commandement Complexe (−10) | +1 rang Coude-à-coude à jusqu'à DR Personnages pour la durée de l'aventure |
 | **Fabuleuse Vente des Aventures du Comte de Punchausen** | Charme Complexe (−10) **ou** Divertissement (Narration) Intermédiaire (+0) | Reçoit 2d10 pistoles + 1× inversion Test Charme/Narration dans l'aventure |
 | **Remaniement du Contremaître** | Ragot (+0) pour localiser, puis Corps à Corps **ou** Projectiles Complexe (−10) | Reçoit l'objet désiré + Critique sur localisation aléatoire (gravité variable selon résultat) |
+
+**Lecture du jeu** (MyEdO/game#7696). Les deux manœuvres se déclarent à la fenêtre d'attaque, avant le dé ; le jet les use, réussi ou non, et deux Succès donnent deux usages. Un Round à viser vaut contre l'adversaire qui reçoit le bonus de visée. Contre la Défense de Leitdorf, seul le Test de défense perd les Talents et les Augmentations : la touche se compte ensuite sur l'adversaire entier, et un Test opposé à égalité ne blesse personne. La Méthode Alcatani n'est offerte qu'à deux rangs de *Coude-à-coude*, que la 5e ne laisse pas atteindre.
 
 **Implémente :** [État calculé](../implemente.generated.md#4eactivitesactivites-de-guerrier-aa-annexe-ii)
 

@@ -87,6 +87,7 @@ import { actorIn, inBattleId, porteurParId } from './monde/combatants';
 import { arreterLeTestEtendu } from './testsDeScene';
 import { paresseux } from '../lib/paresseux';
 import { garanti } from '../lib/garanti';
+import { zoneEnPose } from './targetingHolder';
 import { nomEnVue } from './visionDuGroupe';
 import {
   lancerLAttaque,
@@ -259,15 +260,15 @@ import {
 import type { EntreeDuJournal } from '../engine/journal';
 
 /** L'échange de `p` contre la cible visée, d'où part toute re-dérivation de l'attaque. LDB 14 l.116 */
-const echangeDe = (p: Pick<PendingAttack, 'result'>): AttackResult | null => p.result?.echangeVise ?? p.result;
+export const echangeDe = (p: Pick<PendingAttack, 'result'>): AttackResult | null => p.result?.echangeVise ?? p.result;
 
 /** Re-dérive une attaque FIGÉE avec un jet d'attaquant modifié (Chance +1 DR / Résilience / dé
  *  choisi) : Test opposé si un défenseur a joué, attaque passive sinon — partagé attaque/force.
  *  La Difficulté VOYAGE avec le résultat d'origine (`frozenDifficulty`) : ce re-jet n'a plus le
  *  contexte (distance, env, flanc/dos) qui l'a composée, et dépenser un point ne la change pas. Rend `vise`, l'échange
- *  contre la cible visée (`echangeDe`), sans dé, et `patch`, qui rejoue sa déviation au RNG de bataille : à n'appeler
+ *  contre la cible visée (`echangeDe`), sans dé, et `patch`, qui rend la victime de sa déviation, celle déjà désignée (`victimId`) ou une autre au RNG de bataille : à n'appeler
  *  que du geste joué. LDB 14 l.116 */
-export function rederiveAttack(resolveTrapping: TrappingResolver, s: Jeu & Partial<CatalogueDeLaPartie>, attacker: Combatant, target: Combatant, p: PendingAttack, atk2: TestResult, cat: Catalogue): { vise: AttackResult; patch: () => Pick<PendingAttack, 'result' | 'victimId'> } {
+export function rederiveAttack(resolveTrapping: TrappingResolver, s: Jeu & Partial<CatalogueDeLaPartie>, attacker: Combatant, target: Combatant, p: PendingAttack, atk2: TestResult, cat: Catalogue): { vise: AttackResult; patch: () => Pick<PendingAttack, 'victimId'> & { result: AttackResult } } {
   const { scene } = s;
   const combatants = s.battle?.combatants;
   const deFace = vientDeFace(s, attacker, target);
@@ -278,6 +279,7 @@ export function rederiveAttack(resolveTrapping: TrappingResolver, s: Jeu & Parti
   const compo = frozenDifficulty(r.attackerDetail);
   const { dmgProxy } = r;
   const retenu = p.withhold || s.battle?.coupsRetenus;
+  const lieu = p.localisationAuPalier ?? p.location ?? undefined;
   let vise: AttackResult;
   if (!compo) {
     // Symétrie avec `rederivePassiveAttack` : une re-dérivation qui recompose faute de Difficulté
@@ -299,13 +301,13 @@ export function rederiveAttack(resolveTrapping: TrappingResolver, s: Jeu & Parti
     const sub = dd.substituteSkillId ? { base: dd.base, label: dd.label, skillId: dd.substituteSkillId } : undefined;
     const binome = combatants ? bouclierDuBinomeEnDefense(scene, combatants, target, cat) : undefined;
     vise = weapon.type === 'distance'
-      ? finishRanged(resolveTrapping, attacker, target, weapon, atk2, def, mode, { fige: r.critLocation, deFace, emplacement: p.emplacement }, p.distanceTiles, p.location ?? undefined, [], r.parryWeapon, p.defenseEnv, sceneMetresPerTile(scene), compo, retenu, binome, cat)
-      : finishMelee(attacker, target, weapon, atk2, def, mode, { fige: r.critLocation, emplacement: p.emplacement }, p.location ?? undefined, [], p.defenseEnv, dmgProxy, r.parryWeapon, retenu, sub, compo, binome, cat);
+      ? finishRanged(resolveTrapping, attacker, target, weapon, atk2, def, mode, { fige: r.critLocation, deFace, emplacement: p.emplacement }, p.distanceTiles, lieu, [], r.parryWeapon, p.defenseEnv, sceneMetresPerTile(scene), compo, retenu, binome, cat)
+      : finishMelee(attacker, target, weapon, atk2, def, mode, { fige: r.critLocation, emplacement: p.emplacement }, lieu, [], p.defenseEnv, dmgProxy, r.parryWeapon, retenu, sub, compo, binome, cat);
   } else vise = rederivePassiveAttack(attacker, target, weapon, atk2, weapon.type === 'distance' ? 'distance' : 'melee',
-    { fige: r.critLocation, deFace, emplacement: p.emplacement, catalogue: cat }, p.location ?? undefined, retenu, compo, dmgProxy);
+    { fige: r.critLocation, deFace, emplacement: p.emplacement, catalogue: cat }, lieu, retenu, compo, dmgProxy);
   return { vise, patch: () => {
     if (weapon.type !== 'distance' || p.dansLeTas || !s.battle) return { result: vise };
-    const { res, victim } = tirDevieDansLaMelee(s, attacker, weapon, vise, engagesDuTirDansLaMelee(s.battle, attacker, target, cat), retenu);
+    const { res, victim } = tirDevieDansLaMelee(s, attacker, target, weapon, vise, engagesDuTirDansLaMelee(s.battle, attacker, target, cat), { withhold: retenu, lieu: p.localisationAuPalier, posee: p });
     return { result: res, victimId: victim?.id };
   } };
 }
@@ -427,7 +429,7 @@ function resoudreLAttaque(s: Jeu & Partial<CatalogueDeLaPartie>, p: PendingAttac
   // MÊME gel que `jetLancer('attaque')` : l'OBJET arme réellement tiré (jamais l'uid, qui porte le choix du
   // joueur et discrimine l'attaque naturelle) — sans lui, toute re-dérivation re-passe par
   // `pickAttackWeaponList`, qui reprend la MÊLÉE dès qu'elle est à portée (`mount.ts`).
-  return r ? { result: r.res, victimId: r.victim?.id, weapon: r.weapon, defenseEnv: r.defenseEnv } : null;
+  return r ? { result: r.res, victimId: r.victim?.id, weapon: r.weapon, defenseEnv: r.defenseEnv, localisationAuPalier: undefined } : null;
 }
 
 /** Ce que teste le soin `test` : Guérison, ou Dextérité. LDB 09 */
@@ -1056,7 +1058,7 @@ export const FLOWS = paresseux({
       const cat = catalogueDu(s);
       const pose = hydrateAttackTR(attackerDetail, cat);
       const atk2 = jeterLeTest({ porteur: actor.id, teste: testeDeLAttaque(s, p, actor, target) }, cibleDe(pose), battleRng(), pose.base, undefined, cat);
-      return rederiveAttack(objetDuNarratif(s.campaignNarratif, cat), s, actor, target, p, atk2, cat).patch();
+      return { ...rederiveAttack(objetDuNarratif(s.campaignNarratif, cat), s, actor, target, { ...p, victimId: undefined, localisationAuPalier: undefined }, atk2, cat).patch(), localisationAuPalier: undefined };
     },
     // 2ᵉ frappe du Maniement de deux armes : un jet IMPOSÉ (d100 inversé), engagé dès que la cible est choisie.
     // LDB 10 l.767-773
@@ -1253,6 +1255,9 @@ export const FLOWS = paresseux({
       blessuresDuMoteurContreDR(get, set);
     },
     onCancel: renoncerALIncantation,
+    // LDB 47 l.15, l.28
+    clotures: { annuler: (p) => !!zoneEnPose({ pendingCast: p, pendingSiegeAim: null }) },
+    colereAuCorps: true,
     // LDB 46 l.24 (#1031) ; ADE II 04 l.181
     refusDAnnuler: (s, p) => (p.rituel ? { motif: 'rituelEntame', qui: nomDuPorteurOuAbsence(s, p.casterId) } // VDM 02 l.391
       : p.vents || (p.result && (!sortSansJet(p) || p.counterspellRouted)) ? { motif: 'castCancelLocked', qui: nomDuPorteurOuAbsence(s, p.casterId) } : null),

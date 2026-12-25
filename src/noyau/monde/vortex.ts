@@ -26,10 +26,10 @@ import type { Pt } from './path';
 const nette = (caster: Combatant, spell: SpellData, touches: readonly Combatant[], ctx: SpellEvalCtx): number =>
   valeurNetteDeZone(caster, spell, touches.filter((c) => effectivelyHostile(caster, c)), touches.filter((c) => !effectivelyHostile(caster, c)), ctx);
 
-/** Le cap où le vortex `v` de `spell`, de `rayon`, vaut le plus pour `caster`, l'espérance de ce choix et les cases qu'il y
+/** Le cap, parmi `caps`, où le vortex `v` de `spell`, de `rayon`, vaut le plus pour `caster`, l'espérance de ce choix et les cases qu'il y
  *  balaie : son Test réussi, la direction choisie ; raté, l'un des huit caps. VDM 02 l.78-79 */
 export function meilleurCap(
-  caster: Combatant & Corps, spell: SpellData, v: VortexDeclare, rayon: number, presents: readonly Combatant[], scene: Scene | null, ctx: SpellEvalCtx, cat: Catalogue,
+  caster: Combatant & Corps, spell: SpellData, v: VortexDeclare, rayon: number, presents: readonly Combatant[], scene: Scene | null, ctx: SpellEvalCtx, cat: Catalogue, caps: readonly Dir8[] = DIR8_ORDER,
 ): { cap: Dir8; valeur: number; cases: PartDeZone[] } {
   const echelle = echelleDe(scene);
   const { distance, test } = deplacementDuVortex(v.mouvements, cat);
@@ -38,7 +38,7 @@ export function meilleurCap(
   const vers = (depart: Dir8, cap: Dir8): number => nette(caster, spell, balayes(scene, presents, trajet(depart, cap), rayon, cat), ctx);
   const p = probabiliteDeReussite(cibleDuTest(testValue(caster, test, undefined, cat), test.difficulty, 0, getTestPolicy(cat)), undefined, cat);
   const valeur = (cap: Dir8): number => p * vers(cap, cap) + (1 - p) * DIR8_ORDER.reduce((n, tire) => n + vers(cap, tire), 0) / DIR8_ORDER.length;
-  const mieux = maxBy(DIR8_ORDER, valeur)!;
+  const mieux = maxBy(caps, valeur)!;
   return { cap: mieux.item, valeur: mieux.value, cases: trajet(mieux.item, mieux.item).flatMap((c) => discTiles(c, rayon, c.z, echelle)) };
 }
 

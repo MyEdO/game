@@ -14,6 +14,7 @@ import { bonusDeForce } from '../engine/characteristics';
 import { imposerLesD100 } from './battleRng.testkit';
 import type { Combatant } from '../engine/types';
 import type { PendingAttack, SuiteDeCoup } from './pendings';
+import { PASSE } from './laissezPasser.testkit';
 
 const CAT = sousLesTaillesDuCoup(DUEL_5E);
 const GRATUITE = { gratuite: true };
@@ -50,16 +51,16 @@ describe('la marque de l’attaque gratuite ou supplémentaire', () => {
   });
 
   it('attaque de la machine : la fenêtre du défenseur la porte selon la suite du coup', () => {
-    const porte = (suite?: SuiteDeCoup) => {
+    const porte = (suite: SuiteDeCoup = { passe: PASSE }) => {
       const { H, E } = duel();
       expect(maybeOpenDefense(banc.getState, banc.setState, E, H, MELEE, suite), 'la fenêtre s’ouvre').toBe(true);
       return banc.getState().pendingDefense!.dmgProxy;
     };
     expect(porte()).toBeUndefined();
-    expect(porte({ gratuitesALaTouche: true, enchainement: { mode: 'auto' } })).toBeUndefined();
+    expect(porte({ passe: PASSE, gratuitesALaTouche: true, enchainement: { mode: 'auto' } })).toBeUndefined();
     expect([
-      porte({ restitution: { prevActed: true } }), porte({ secondeFrappe: true }),
-      porte({ enchainement: { mode: 'chaine', hitIds: [], n: 1, bcc: 1, fm: false } as never }),
+      porte({ passe: PASSE, restitution: { prevActed: true } }), porte({ passe: PASSE, secondeFrappe: true }),
+      porte({ passe: PASSE, enchainement: { mode: 'chaine', hitIds: [], n: 1, bcc: 1, fm: false } as never }),
     ]).toEqual([GRATUITE, GRATUITE, GRATUITE]);
   });
 

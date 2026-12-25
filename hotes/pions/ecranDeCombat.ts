@@ -55,6 +55,7 @@ import { ecarterLesNoms, poserLesMarques, voilerLesNomsCoupes } from '../kit/eta
 import { glose } from '../kit/textes';
 import { OUVRIR_LE_MENU, rondDuMenu } from '../kit/ouverture';
 import {
+  auxIdsPropres,
   CALQUES_DU_SOL,
   dessinerLePlateau,
   ECHELLE_DES_FIGURINES,
@@ -83,8 +84,11 @@ const sons = lecteurDeSons(gainDuSon);
 const dessines = new WeakMap<HTMLElement, SolDuCombat>();
 const sourcesDesFigurines = new WeakMap<HTMLElement, string>();
 
+/** Ce qu'un plateau posé montre, en combat (`Pas`) ou hors de lui (`ecranDeScene.ts`) : ses pions, leurs marques, son terrain et son actif. */
+export type PlateauDuPas = Pick<Pas, 'plateau' | 'marques' | 'terrain' | 'actif'>;
+
 /** Les pions d'un pas : chaque combattant posé, sauf la monture que son cavalier chevauche encore. */
-export const pionsDu = (p: Pas): CombattantProjete[] => p.plateau.filter((c) => c.pos && !p.plateau.some((r) => r.id === c.cavalier && !r.horsCombat));
+export const pionsDu = (p: Pick<Pas, 'plateau'>): CombattantProjete[] => p.plateau.filter((c) => c.pos && !p.plateau.some((r) => r.id === c.cavalier && !r.horsCombat));
 
 /** Un pion couché : sa figure tourne de `angle` degrés autour de son pied, vers l'arrière de son camp, puis recule de
  *  `recul` px et se lève de `levee` px (`.couche .corps`, `pions.css`). */
@@ -188,6 +192,15 @@ function glisserLesNavires(conteneur: HTMLElement, avant: SolDuCombat, apres: So
 const figuresDuCalque = (calque: HTMLElement): Map<string, HTMLElement> =>
   new Map([...calque.children].flatMap((el) => (el instanceof HTMLElement && el.classList.contains('pion') ? [[el.dataset.id!, el] as const] : [])));
 
+/** La clé des ids de chaque plateau de la page (`auxIdsPropres`), par conteneur. */
+const cles = new WeakMap<HTMLElement, string>();
+let plateaux = 0;
+const cleDuPlateau = (conteneur: HTMLElement): string => {
+  const cle = cles.get(conteneur) ?? `p${++plateaux}`;
+  cles.set(conteneur, cle);
+  return cle;
+};
+
 /** Pose dans `conteneur` ce qui porte les pions du `terrain`, à la place de ce que `avant` y montrait : la ville 3D vue de
  *  haut d'un terrain libre (`villeVueDeHaut`), sinon la carte à cases (`dessinerLePlateau`). */
 function poserLeSol(conteneur: HTMLElement, terrain: Pas['terrain'], avant: SolDuCombat | undefined): SolDuCombat {
@@ -198,8 +211,9 @@ function poserLeSol(conteneur: HTMLElement, terrain: Pas['terrain'], avant: SolD
   }
   const plateau = dessinerLePlateau(terrain);
   const sol = conteneur.querySelector<SVGSVGElement>(':scope > svg.plateau-sol');
-  if (sol) reposerLeSol(sol, plateau.svg);
-  else conteneur.innerHTML = `${plateau.svg}<div class="pions"></div>`;
+  const svg = auxIdsPropres(plateau.svg, cleDuPlateau(conteneur));
+  if (sol) reposerLeSol(sol, svg);
+  else conteneur.innerHTML = `${svg}<div class="pions"></div>`;
   if (avant) glisserLesNavires(conteneur, avant, plateau);
   return plateau;
 }
@@ -228,7 +242,7 @@ function poserAuPlan(sol: SolDuCombat, el: HTMLElement) {
  *  montre lui-même (`TerrainEnVue.parLeMonde`), sa corde tendue s'il est une ligne tenue (`poserLaCorde`), avec son nom en bulle, sa jauge de Blessures et sa marque
  *  d'actif, sans jauge pour un corps qui n'a pas de Blessures (`pb` à 0 au plus), estompé derrière les autres à un étage que
  *  la coupe ne montre pas (`SolDuCombat.auPlan`) ; rend le sol posé. */
-export function poserLePas(conteneur: HTMLElement, pas: Pas): SolDuCombat {
+export function poserLePas(conteneur: HTMLElement, pas: PlateauDuPas): SolDuCombat {
   let plateau = dessines.get(conteneur);
   if (plateau?.terrain !== pas.terrain && !plateau?.reprendre?.(pas.terrain)) {
     plateau = poserLeSol(conteneur, pas.terrain, plateau);

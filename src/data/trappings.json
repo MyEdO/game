@@ -35792,6 +35792,9 @@
     },
     "shape": {
       "id": "cape"
+    },
+    "artefact": {
+      "id": "objet-insolite"
     }
   },
   {
@@ -36333,6 +36336,9 @@
           "sum": "26475baf76dfd352"
         }
       ]
+    },
+    "artefact": {
+      "id": "objet-insolite"
     }
   },
   {
@@ -36477,6 +36483,9 @@
           "sum": "35cbf2eef7b630d3"
         }
       ]
+    },
+    "artefact": {
+      "id": "objet-insolite"
     }
   },
   {
@@ -36963,6 +36972,9 @@
           "sum": "af43ecccca2f55ab"
         }
       ]
+    },
+    "artefact": {
+      "id": "talisman"
     }
   },
   {
@@ -39185,6 +39197,9 @@
       "page": 27,
       "note": "EER 010 l.545"
     },
+    "artefact": {
+      "id": "talisman"
+    },
     "matiere": "metal"
   },
   {
@@ -39389,6 +39404,9 @@
     },
     "rangement": {
       "id": "ceinture_avant"
+    },
+    "artefact": {
+      "id": "talisman"
     }
   },
   {
@@ -39435,6 +39453,9 @@
       "book": "empire-en-ruine",
       "page": 67,
       "note": "EER 039 l.19"
+    },
+    "artefact": {
+      "id": "objet-insolite"
     }
   },
   {
@@ -39832,6 +39853,9 @@
       "book": "empire-en-ruine-compagnon",
       "page": 58,
       "note": "EERC 075 l.11"
+    },
+    "artefact": {
+      "id": "talisman"
     }
   },
   {

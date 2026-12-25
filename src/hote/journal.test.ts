@@ -413,7 +413,7 @@ describe('le journal rédige un coup (#4574)', () => {
     const tete = 'Brawn touche Gobelin (Corps) : 9 dégâts − 4 (BE+PA) = 5 Blessures.';
     expect(avec([{ id: 'tirDansLeTas', reussiteDueAuBonus: true }])).toBe(`${tete} Tir dans le tas : Gobelin est touché au hasard (succès dû au bonus → 0 DR).`);
     expect(avec([{ id: 'tirDansLeTas', reussiteDueAuBonus: false }])).toBe(`${tete} Tir dans le tas : Gobelin est touché au hasard.`);
-    expect(avec([{ id: 'tirDevieDansLaMelee' }])).toBe(`${tete} Le tir dévie dans la mêlée et touche Gobelin !`);
+    expect(avec([{ id: 'tirDevieDansLaMelee', visee: 'g' }])).toBe(`${tete} Le tir dévie dans la mêlée et touche Gobelin !`);
     expect(avec([{ id: 'riposte' }])).toBe(`${tete} Brawn contre-attaque en défendant.`);
     expect(avec([{ id: 'reactionDeBouclier' }])).toBe(`${tete} Brawn riposte du bouclier comme si c’était son Action.`);
     expect(avec([{ id: 'reveil' }, { id: 'riposte' }])).toBe(`${tete} Brawn réveille Gobelin en l’attaquant. Brawn contre-attaque en défendant.`);
@@ -832,6 +832,12 @@ describe('les faits du tour au journal (MyEdO/game#5585)', () => {
     expect(redigerLEntree(tour(ordre))).toBe('Tour 2 : Couronne rouge de Grünburg marche sur Walfen.');
   });
 
+  it('la rumeur d’une compagnie se rédige sous son nom, et nomme qui la lui a dite (MyEdO/game#7128)', () => {
+    const fait = { numero: 3, genre: 'rumeur', compagnie: camp, sujet: { site: { id: 'r', nom: 'Ruines' } } } as const;
+    expect(redigerLEntree(tour(fait))).toBe('Couronne rouge de Grünburg entend dire : des ruines que nul n’aurait encore vidées : Ruines.');
+    expect(redigerLEntree(tour({ ...fait, de: { id: 'd', nom: 'Défricheurs' } }))).toBe('Couronne rouge de Grünburg apprend de Défricheurs : des ruines que nul n’aurait encore vidées : Ruines.');
+  });
+
   it('la mort d’un membre nomme le mort et sa compagnie (MyEdO/game#5959)', () => {
     expect(redigerLEntree(tour({ numero: 3, genre: 'mort', compagnie: camp, heros: { id: 'h', nom: 'Hanna Vogt' } }))).toBe('Hanna Vogt, de Couronne rouge de Grünburg, meurt.');
   });
@@ -958,8 +964,8 @@ describe('le journal rédige une progression acquise, chose par chose, et la dé
   it.each<[string, FaitApplique, string]>([
     ['la Caractéristique hors carrière', acquis({ quoi: 'caracteristique', caracteristique: { id: 'intelligence' } }, true), 'Cobaye : Intelligence +1, hors carrière.'],
     ['la Compétence', acquis({ quoi: 'competence', competence: { id: 'competence-du-banc' } }), 'Cobaye : competence-du-banc +1.'],
-    ['le Talent et ses sorts de Magie mineure', acquis({ quoi: 'talent', talent: { id: 'talent-du-banc' }, sortsMineurs: 2 }),
-      'Cobaye : Talent talent-du-banc. 2 sorts de Magie mineure inclus — à mémoriser (Avancement).'],
+    ['le Talent et ses sorts au choix', acquis({ quoi: 'talent', talent: { id: 'talent-du-banc' }, sortsOfferts: 2 }),
+      'Cobaye : Talent talent-du-banc. 2 au choix inclus — à apprendre (Avancement).'],
     ['le Talent hors carrière', acquis({ quoi: 'talent', talent: { id: 'talent-du-banc' } }, true), 'Cobaye : Talent talent-du-banc, hors carrière.'],
     ['le Talent quitté', acquis({ quoi: 'talentQuitte', talent: { id: 'talent-du-banc' } }), 'Cobaye se défait du Talent talent-du-banc.'],
     ['le Sort et sa remise', acquis({ quoi: 'sort', sort: { id: 'sort-du-banc' }, remise: 100 }), 'Cobaye apprend sort-du-banc, remise de 100 PX — Recherche universitaire.'],
@@ -967,6 +973,7 @@ describe('le journal rédige une progression acquise, chose par chose, et la dé
     ['la main secondaire', acquis({ quoi: 'main' }), 'Cobaye entraîne sa main secondaire et réduit son malus de mêlée de 1 DR.'],
     ['la maîtrise d’une arme', acquis({ quoi: 'maitrise', objet: { id: 'arme-du-banc', nom: fixtureText('Arme du banc') } }), 'Cobaye a maîtrisé Arme du banc.'],
     ['la carrière', acquis({ quoi: 'carriere', carriere: { id: 'carriere-du-banc', nom: 'Carrière du banc' }, niveau: 2 }), 'Cobaye : carrière → Carrière du banc (niv. 2).'],
+    ['le passage reconnu', acquis({ quoi: 'passage', carriere: { id: 'carriere-du-banc', nom: 'Carrière du banc' }, niveau: 2 }), 'On reconnaît ce que Cobaye a fait : Carrière du banc (niv. 2), à prendre sur sa fiche.'],
     ['le palier de prothèse', acquis({ quoi: 'palier', objet: { id: 'prothese-du-banc', nom: fixtureText('Crochet du banc') }, palier: fixtureText('Palier du banc') }),
       "Cobaye s'entraîne à Crochet du banc — Palier du banc."],
     ['les PX dépensés', { genre: 'px', ...sur, valeur: -100 }, 'Cobaye perd 100 PX (Source du banc).'],
@@ -1005,6 +1012,8 @@ describe('le journal rédige l’ouvrage par son étape, le dépôt par son issu
       'Au prochain interlude : Cobaye obtient Épée du banc (Effet).'],
     ['reconstitution dans 3 jours', { sorte: 'differe', echeance: { jours: 3 }, fait: { genre: 'presence', ...sur, raison: 'reconstitution', valeur: 1 }, nom: fixtureText('Cobaye') },
       'Dans 3 jours : Cobaye se reconstitue (Effet).'],
+    ['appel qui attend la prochaine scène', { sorte: 'differe', echeance: 'prochaineScene', fait: { genre: 'presence', ...sur, raison: 'invocation', valeur: 1 }, nom: fixtureText('Démonette'), source: { libelle: fixtureText('Interférences') } },
+      'À la prochaine scène : Démonette entre dans la rencontre, par invocation (Interférences).'],
   ])('%s', (_cas, e, texte) => {
     expect(redigerLEntree(e)).toBe(texte);
   });
@@ -1197,6 +1206,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     endTransform: [[{ op: 'endTransform' }, t('op.horsDeLaForme', { name: 'Cobaye' })]],
     removePsychTrait: [[{ op: 'removePsychTrait' }, t('op.sansPsychologieARetirer', { name: 'Cobaye' })]],
     sinMod: [[{ op: 'sinMod' }, t('op.sansPecheARetirer', { name: 'Cobaye' })]],
+    penitenceAchevee: [[{ op: 'penitenceAchevee' }, t('op.sansPenitenceDue', { name: 'Cobaye' })]],
     convalescenceAbregee: [[{ op: 'convalescenceAbregee' }, t('op.sansLesionAAbreger', { name: 'Cobaye' })]],
     cureDisease: [[{ op: 'cureDisease' }, t('op.sansMaladieAGuerir', { name: 'Cobaye' })]],
     abregerLaFracture: [[{ op: 'abregerLaFracture' }, t('op.sansFractureAAbreger', { name: 'Cobaye' })]],
@@ -1239,6 +1249,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     oublierLeSort: [[{ op: 'oublierLeSort' }, t('op.sortNonOublie', { name: 'Cobaye' })]],
     suppressTalents: [[{ op: 'suppressTalents' }, t('op.talentDuSortAbsent', { name: 'Cobaye' })]],
     deityBan: [[{ op: 'deityBan' }, 'Cobaye : le lanceur n’a aucune divinité, sans effet.']],
+    gardeDesCommandements: [[{ op: 'gardeDesCommandements' }, 'Cobaye : le lanceur n’a aucune divinité, sans effet.']],
     martyr: [[{ op: 'martyr' }, t('op.martyrSansPretre', { name: 'Cobaye' })]],
     contractDisease: [
       [{ op: 'contractDisease', maladie: 'mal-du-banc', cause: 'porteur' }, `Cobaye est déjà porteur de ${refLabel('maladies', { id: 'mal-du-banc' })} : rien de nouveau.`],
@@ -1252,6 +1263,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
       [{ op: 'equipage' }, 'Cobaye : plus aucune place à bord, ni dans la cale avant son plafond de surcharge.'],
     ],
     entrerEnCarriere: [[{ op: 'entrerEnCarriere' }, t('op.carriereDejaSuivie', { name: 'Cobaye' })]],
+    ouvrirLePassage: [[{ op: 'ouvrirLePassage' }, 'Cobaye n’a pas de Niveau de plus à se voir reconnaître ici.']],
     jauge: [
       [{ op: 'jauge', jauge: 'jauge-du-banc', facteur: 'facteur-du-banc', cause: 'dejaCompte' }, `Cobaye, ${refLabel('jauges', { id: 'jauge-du-banc' })} : « facteur-du-banc » ne joue qu’une fois, sans effet.`],
       [{ op: 'jauge', jauge: 'jauge-du-banc', facteur: 'facteur-du-banc', cause: 'depasse' }, `Cobaye, ${refLabel('jauges', { id: 'jauge-du-banc' })} : « facteur-du-banc » n’ajoute rien, un effet au moins aussi fort compte déjà.`],
@@ -1442,8 +1454,8 @@ describe('C21 — l’hôte rédige chaque jalon de flux (#7051)', () => {
     ['Scène de bataille perdue', { flux: 'sceneDeBataille', moment: 'cloture', scene, issue: 'defaite', touches: 1 }, 'Combat « Duel de fixture » perdu : les Personnages sont repoussés (1 touche(s) portée(s)).'],
     ['bataille sans vainqueur', { flux: 'batailleDeMasse', moment: 'cloture', issue: 'egalite', allie, ennemi, detruite: false }, "La bataille s'achève sans vainqueur clair."],
     ['ennemi anéanti', { flux: 'batailleDeMasse', moment: 'cloture', issue: 'allie', allie, ennemi, detruite: true }, "La Horde est anéantie ! L’Ost l'emporte."],
-    ['allié supérieur', { flux: 'batailleDeMasse', moment: 'cloture', issue: 'allie', allie, ennemi, detruite: false }, "L’Ost l'emporte (Puissance supérieure). La Horde doit fuir sous peine d'être détruite."],
-    ['ennemi supérieur', { flux: 'batailleDeMasse', moment: 'cloture', issue: 'ennemi', allie, ennemi, detruite: false }, "La Horde l'emporte (Puissance supérieure). L’Ost doit fuir sous peine d'être détruite."],
+    ['allié supérieur', { flux: 'batailleDeMasse', moment: 'cloture', issue: 'allie', allie, ennemi, detruite: false }, "L’Ost l'emporte (Puissance supérieure). La Horde prend la fuite."],
+    ['ennemi supérieur', { flux: 'batailleDeMasse', moment: 'cloture', issue: 'ennemi', allie, ennemi, detruite: false }, "La Horde l'emporte (Puissance supérieure). L’Ost prend la fuite."],
     ['Test d’Exposition dû', { flux: 'corruption', moment: 'ouverture', porteur: lieu('Hilde'), test: 'exposition', niveau: 'moderee' }, "Hilde doit réaliser un Test d'Exposition Modérée à la Corruption."],
     ['Test de seuil de Corruption dû', { flux: 'corruption', moment: 'ouverture', porteur: lieu('Hilde'), test: 'seuil', sujet: { teste: { skill: { id: 'competence-de-fixture' } }, difficulte: 'difficile', precision: { entite: { kind: 'regle', id: 'corrompu' } } } }, 'Hilde : la Corruption déborde son seuil — Test de Compétence de fixture.'],
   ])('%s', (_cas, jalon, texte) => {
@@ -1528,7 +1540,7 @@ describe('C18 — l’hôte rédige chaque compte de flux (#7064)', () => {
     ['touche de deux points', { flux: 'jeuDeTaverne', quoi: 'touche', lanceur: nom('Anna'), rangee: fixtureText('au corps'), points: 2, dr: 3 }, 'Anna touche au corps : 2 points (3 DR).'],
     ['tour sans but', tour, 'Équipe de fixture — tour 1 : 1 DR contre 4'],
     ['but du groupe', { ...tour, but: 'joueur' }, 'Équipe de fixture — tour 1 : 1 DR contre 4 — BUT pour votre équipe !'],
-    ['but adverse', { ...tour, but: 'adversaire', adversaire: nom('Les Rouges') }, 'Équipe de fixture — tour 1 : 1 DR contre 4 — BUT pour Les Rouges !'],
+    ['but adverse', { ...tour, but: 'adversaire', adversaire: nom('Les Rouges') }, 'Équipe de fixture — tour 1 : 1 DR contre 4 — BUT pour les Rouges !'],
     ['lancer qui marque', { flux: 'jeuDeTaverne', quoi: 'lancer', lanceur: nom('Anna'), gain: 2 }, 'Anna marque 2.'],
     ['lancer qui dépasse', { flux: 'jeuDeTaverne', quoi: 'lancer', lanceur: nom('Anna'), depasse: 501 }, 'Anna dépasse 501 : son tour est terminé, ce dernier lancer ne compte pas.'],
     ['prises, l’unité du jeu au pluriel', prises('cotes-de-fixture', 3), 'Défenseurs : 3 pièces prises — Assaillants : 1.'],
@@ -1588,6 +1600,7 @@ describe('C18 — l’hôte rédige chaque compte de flux (#7064)', () => {
 });
 
 describe('le journal rédige une piste (#7082)', () => {
+  const designe = (id: string, nom: string) => ({ id, nom: fixtureText(nom) });
   const indice = (issue: 'revele' | 'precise' | 'reactive' | 'ecarte'): Piste => ({ genre: 'indice', issue, indice: { id: 'indice-de-fixture', nom: fixtureText('Le sceau brisé') } });
   const objectif = (issue: 'pose' | 'accompli' | 'echoue'): Extract<Piste, { genre: 'objectif' }> => ({ genre: 'objectif', issue, objectif: { id: 'gue-fixture', nom: fixtureText('Tenir le gué.') } });
   it.each<[string, Piste, string]>([
@@ -1601,6 +1614,11 @@ describe('le journal rédige une piste (#7082)', () => {
     ['objectif manqué', objectif('echoue'), 'Objectif manqué : Tenir le gué.'],
     ['rumeur à deux biens', { genre: 'rumeur', biens: [{ category: 'cargoes', id: 'vin-fixture' }, { category: 'cargoes', id: 'laine-fixture' }], lieu: { id: 'bourg-fixture', nom: fixtureText('Bourg (fixture)') } },
       'Rumeur au marché : Vin (fixture), Laine (fixture) se vendraient le double à Bourg (fixture).'],
+    ['rumeur d’un site, entendue à un lieu', { genre: 'oui-dire', sujet: { site: designe('ruines-fixture', 'Ruines (fixture)') }, neeA: designe('bourg-fixture', 'Bourg (fixture)') },
+      'On raconte à Bourg (fixture) : des ruines que nul n’aurait encore vidées : Ruines (fixture).'],
+    ['rumeur d’un détenteur, entendue en chemin', { genre: 'oui-dire', sujet: { objet: designe('or-fixture', 'Idole (fixture)'), detenteur: designe('bande-fixture', 'Bande'), lieu: designe('bourg-fixture', 'Bourg (fixture)') } },
+      'On raconte en chemin : Bande détiendrait Idole (fixture), à Bourg (fixture).'],
+    ['rumeur démentie', { genre: 'rumeur-dementie', site: designe('ruines-fixture', 'Ruines (fixture)') }, 'Ruines (fixture) : la rumeur mentait, il ne reste rien à y trouver.'],
   ])('%s', (_cas, piste, texte) => {
     const source = { book: 'livre-de-base', page: 1 };
     const bien = (id: string, label: string) => ({ id, type: 'cargoes' as const, label, voie: 'terre' as const, price: { printemps: 1, ete: 1, automne: 1, hiver: 1 }, source });

@@ -1,17 +1,27 @@
 /**
- * REJOUE UN SIGNALEMENT (MyEdO/game#7765) : `npm run signalement:rejouer -- <fichier> <module du jeu> <export>`, par exemple
- * `projets/lustrie/skeggi.ts contenu`, le jeu que la page du signalement ouvre (`Signalement.page`). Chaque partie retenue se
- * refait appel par appel (`refaireLaPartie`) ; la sortie dit le message, l'écran, les réglages, les derniers éléments
- * pressés, la console et les erreurs de la page, et pour chaque partie ses derniers appels, les lents, son premier écart et la
- * pile de l'erreur que son dernier appel lève. L'état atteint s'écrit à côté du fichier, en sauvegarde, une par partie, avec
- * l'image de l'écran et le document affiché. Code de sortie 1 sur un écart.
+ * REJOUE UN SIGNALEMENT (MyEdO/game#7765) : `npm run signalement:rejouer -- <fichier> [<jeu>]`, le nom d'un des `JEUX`,
+ * celui que la page du signalement ouvre (`Signalement.page`), attendu dès que le fichier porte une partie. Chaque partie retenue se refait appel par appel (`refaireLaPartie`) ; la sortie dit le message,
+ * l'écran, les réglages, les derniers éléments pressés, la console et les erreurs de la page, et pour chaque partie ses
+ * derniers appels, les lents, son premier écart et la pile de l'erreur que son dernier appel lève. L'état atteint s'écrit à
+ * côté du fichier, en sauvegarde, une par partie, avec l'image de l'écran, le document affiché et l'ouvrage d'un atelier
+ * (`Signalement.ouvrage`), que cet atelier rouvre. Code de sortie 1 sur un écart.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
-import { valider } from '../../src/hote/partie';
-import { lireLeSignalement, refaireLaPartie } from '../../src/hote/signalement';
+import { ErreurDeGeste, valider } from '../../src/hote/partie';
+import { lireLeSignalement, refaireLaPartie, type Signalement } from '../../src/hote/signalement';
 import { snapshotSave } from '../../src/noyau/index';
+
+/** Les jeux qui se rejouent, par le nom que la commande attend : le module et l'export de chacun. */
+const JEUX = Object.freeze([
+  { nom: 'skeggi', module: '../../projets/lustrie/skeggi.ts', jeu: 'contenu' },
+  { nom: 'lustrie', module: '../../projets/lustrie/partie.ts', jeu: 'JEU' },
+  { nom: 'ubersreik', module: '../../projets/ubersreik/contenu.ts', jeu: 'contenu' },
+  { nom: 'chroniques', module: '../../projets/chroniques/contenu.ts', jeu: 'contenu' },
+  { nom: 'malepierre', module: '../../projets/malepierre/partie.ts', jeu: 'JEU' },
+  { nom: 'roguelite', module: '../../projets/roguelite/src/noyau/partie.ts', jeu: 'JEU_DU_ROGUELITE' },
+  { nom: 'test', module: '../../src/noyau/banc.testkit.ts', jeu: 'JEU_DE_TEST' },
+].map<Readonly<{ nom: string; module: string; jeu: string }>>(Object.freeze));
+const NOMS_DES_JEUX = JEUX.map((j) => j.nom).join(', ');
 
 const DERNIERS = 5;
 const PRESSIONS = 12;
@@ -20,10 +30,8 @@ const LENT = 500;
 const dire = (ligne: string): void => { process.stdout.write(`${ligne}\n`); };
 const pileDe = (erreur: unknown): string => (erreur instanceof Error ? erreur.stack ?? erreur.message : String(erreur));
 
-const [fichier, module, nom] = process.argv.slice(2);
-valider(fichier && module && nom, 'usage : npm run signalement:rejouer -- <fichier> <module du jeu> <export>');
-const jeu = ((await import(pathToFileURL(resolve(module)).href)) as Record<string, Parameters<typeof refaireLaPartie>[1]>)[nom];
-valider(jeu, `aucun jeu ${nom} dans ${module}`);
+const [fichier, nom] = process.argv.slice(2);
+valider(fichier, 'usage : npm run signalement:rejouer -- <fichier> [<jeu>]');
 const s = lireLeSignalement(readFileSync(fichier, 'utf8'));
 
 dire(`${s.page}, version ${s.version ?? 'inconnue'}, le ${s.quand}, ${s.navigateur}\n« ${s.message} »`);
@@ -36,18 +44,30 @@ if (s.image) {
   const [, type, contenu] = /^data:image\/(\w+);base64,(.*)$/.exec(s.image) ?? [];
   if (contenu) writeFileSync(`${fichier}.${type}`, Buffer.from(contenu, 'base64'));
 }
-s.parties.forEach((retenue, i) => {
-  const { partie, erreur, ecart } = refaireLaPartie(retenue, jeu);
-  dire(`\npartie ${i + 1} : ${retenue.appels.length} appels depuis « ${retenue.depart.sceneLabel} »`);
-  for (const a of retenue.appels.slice(-DERNIERS)) dire(`  ${a.geste} ${JSON.stringify(a.args).slice(0, 200)}${a.erreur ? ` : ${a.erreur}` : ''}`);
-  for (const [rang, a] of retenue.appels.entries()) if (a.ms >= LENT) dire(`  lent : appel ${rang + 1}, ${a.geste}, ${a.ms} ms chez le joueur`);
-  if (ecart) {
-    dire(`  écart à l’appel ${ecart.rang + 1}, ${ecart.geste} : attendu ${ecart.attendu}, obtenu ${ecart.obtenu}`);
-    process.exitCode = 1;
-  }
-  if (erreur !== null) dire(`  ${pileDe(erreur)}`);
-  const atteint = `${fichier}.partie-${i + 1}.json`;
-  writeFileSync(atteint, JSON.stringify(snapshotSave(partie.etat(), retenue.arrivee.savedAt)));
-  dire(`  état atteint : ${atteint}`);
-  partie.fermer();
-});
+if (s.ouvrage) {
+  const ouvrage = `${fichier}.ouvrage.json`;
+  writeFileSync(ouvrage, s.ouvrage.contenu);
+  dire(`ouvrage « ${s.ouvrage.nom} » : ${ouvrage}`);
+}
+if (s.parties.length) await rejouer(s.parties);
+
+async function rejouer(parties: Signalement['parties']): Promise<void> {
+  const choisi = JEUX.find((j) => j.nom === nom);
+  if (!choisi) throw new ErreurDeGeste('validation', `ce signalement porte une partie : son jeu attendu, parmi ${NOMS_DES_JEUX}`);
+  const jeu = ((await import(choisi.module)) as Record<string, Parameters<typeof refaireLaPartie>[1]>)[choisi.jeu];
+  parties.forEach((retenue, i) => {
+    const { partie, erreur, ecart } = refaireLaPartie(retenue, jeu);
+    dire(`\npartie ${i + 1} : ${retenue.appels.length} appels depuis « ${retenue.depart.sceneLabel} »`);
+    for (const a of retenue.appels.slice(-DERNIERS)) dire(`  ${a.geste} ${JSON.stringify(a.args).slice(0, 200)}${a.erreur ? ` : ${a.erreur}` : ''}`);
+    for (const [rang, a] of retenue.appels.entries()) if (a.ms >= LENT) dire(`  lent : appel ${rang + 1}, ${a.geste}, ${a.ms} ms chez le joueur`);
+    if (ecart) {
+      dire(`  écart à l’appel ${ecart.rang + 1}, ${ecart.geste} : attendu ${ecart.attendu}, obtenu ${ecart.obtenu}`);
+      process.exitCode = 1;
+    }
+    if (erreur !== null) dire(`  ${pileDe(erreur)}`);
+    const atteint = `${fichier}.partie-${i + 1}.json`;
+    writeFileSync(atteint, JSON.stringify(snapshotSave(partie.etat(), retenue.arrivee.savedAt)));
+    dire(`  état atteint : ${atteint}`);
+    partie.fermer();
+  });
+}

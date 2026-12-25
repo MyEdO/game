@@ -16,9 +16,9 @@ import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import type { GameOp } from './ops';
 
 /** Un établissement d'un lieu, tel qu'une lecture de croissance le compte : son id, sa sorte, son niveau atteint et le
- *  ravitaillement qu'il apporte en plus de son niveau (`ravitaillementEnPlus`), ses marques et ses membres.
- *  Lustria 87 l.127 ; DSLF 060 ; DSLF 061 */
-export interface EtablissementCompte extends Pick<EtatDeLEtablissement, 'marques' | 'membres' | 'ordre'> { readonly id: IdDEtablissement; readonly kind: { readonly id: string }; readonly niveau?: number; readonly ravitaillementEnPlus?: 1 }
+ *  ravitaillement qu'il apporte en plus de son niveau (`ravitaillementEnPlus`), son dieu, ses marques et ses membres.
+ *  LDB 40 l.50 ; Lustria 87 l.127 ; DSLF 060 ; DSLF 061 */
+export interface EtablissementCompte extends Pick<EtatDeLEtablissement, 'marques' | 'membres' | 'ordre'> { readonly id: IdDEtablissement; readonly kind: { readonly id: string }; readonly niveau?: number; readonly ravitaillementEnPlus?: 1; readonly dieu?: { readonly id: string } }
 
 /** Ce que la partie seule écrit d'un établissement de sa carte (`PlaceService`), jamais le document d'auteur : ses
  *  `marques`, que ses Événements ont posées ; `dernierCout`, le dernier coût payé pour le bâtir ou le développer, en sous

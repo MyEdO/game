@@ -6,7 +6,7 @@ import { refLabel } from '../data/schemas/catalogue/libelles';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import { dawnMinute, duskMinute, minutesUntilNext, MINUTES_PER_DAY } from './clock';
-import { premiereVoie, procedureDeLaVoie } from './coque';
+import { ligneDeSurcharge, premiereVoie, procedureDeLaVoie } from './coque';
 import type { DiceSpec } from './dice';
 import { basculesDeForce } from './forceDuVent';
 import { riverForces } from './riverNavigation';
@@ -83,9 +83,7 @@ export function lignesDeDRDuPilote(pilote: Combatant, vehicleId: string, surchar
   const lignes: LigneDeDR[] = [];
   if (savoir && !possesses(pilote, savoir.competence, cat))
     lignes.push({ label: t('air.sansLaCompetence', { competence: refLabel('skills', savoir.competence, undefined, cat) }), dr: savoir.dr, famille: 'circonstance', ref: { category: 'skills', id: savoir.competence.id } });
-  if (surcharge.drDeManoeuvre !== 0)
-    lignes.push({ label: surcharge.label, dr: surcharge.drDeManoeuvre, famille: 'circonstance', ref: { category: 'airNavigation', id: 'airNavigation' } });
-  return lignes;
+  return [...lignes, ...ligneDeSurcharge(surcharge, { category: 'airNavigation', id: 'airNavigation' })];
 }
 
 /** Ce que coûte un décollage ou un atterrissage raté : les heures perdues, et à l'Échec stupéfiant le dé des Dégâts de
