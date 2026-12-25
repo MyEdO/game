@@ -22,7 +22,7 @@ import {
   varianteCourante,
   videDuNoeud,
 } from './noyau/codex/editFields';
-import { defDe, noeudsAuChemin, ouverts } from './data/schemas/grammaire/descente';
+import { defDe, noeudsAuChemin, ouverts, pasDeDonnee } from './data/schemas/grammaire/descente';
 import { estFeuilleDId } from './data/schemas/grammaire/ref';
 import { CH, LIVRE, SECTION_REPETEE } from './data/schemas/source/corpusForge.testkit';
 import type { EcritureJouee } from '../scripts/guards/lib/editabiliteDesChamps.mjs';
@@ -39,7 +39,7 @@ export const litteralFige = parNoeud((noeud: unknown): boolean => videDuNoeud(no
 function clesFigees(noeuds: readonly unknown[], valeur: unknown): string[] {
   if (!estObjet(valeur)) return [];
   const variantes = ouverts(noeuds, valeur);
-  return Object.keys(valeur).filter((cle) => variantes.some((n) => noeudsAuChemin(n, valeur, [cle]).some(litteralFige)));
+  return Object.keys(valeur).filter((cle) => ouverts(pasDeDonnee(variantes, cle), valeur[cle]).some(litteralFige));
 }
 
 /** Le pas abstrait de la variante `cle` d'une union au discriminant `discriminant`. */

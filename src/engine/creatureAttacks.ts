@@ -8,7 +8,7 @@
  * Le trait `Souffle` octroie la manœuvre `souffle`, que `souffleDuType` compose avec les règles de son
  * Type (`breath-types.json`).
  */
-import { libelleDesPAIgnores, type ArmourBypass } from './armourBypass';
+import { libelleDesPAIgnores } from './armourBypass';
 import { activeSymptoms } from './passifsDeMaladie';
 import { traitsPortes } from './talentsPossedes';
 import { traitLisible } from './traits/dispatch';
@@ -109,11 +109,11 @@ function opsDeLaRegle(r: BreathTypeData, difficulte: Difficulty | undefined): Op
 }
 
 /** Les PA que les règles `regles` ignorent ensemble : toute l'armure dès que l'une l'ignore. LDB 85 l.326-328 ; CRB 115 l.45 */
-const paIgnores = (regles: readonly BreathTypeData[]): ArmourBypass | undefined =>
+const paIgnores = (regles: readonly BreathTypeData[]): BreathTypeData['bypass'] =>
   regles.find((r) => r.bypass === 'all')?.bypass ?? regles.find((r) => r.bypass !== undefined)?.bypass;
 
 /** Les PA ignorés, en clair, dans l'enjeu du Souffle. */
-function enjeuDesPA(bypass: ArmourBypass | undefined): string {
+function enjeuDesPA(bypass: BreathTypeData['bypass']): string {
   if (bypass === undefined) return '';
   return bypass === 'all' ? t('souffle.enjeu.pa') : t('souffle.enjeu.paDe', { pa: libelleDesPAIgnores(bypass) });
 }

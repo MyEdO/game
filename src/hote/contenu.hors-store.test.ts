@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { catalogueDeLaPartie } from './contenu';
 import { contenu as contenuDuCommun } from '../scenes/fixtures/contenuDuCommun';
 import { nouvelEntete, ouvrirLaPartie, scenarioDeTest } from './partieDeTest';
-import { ouvrirLaPartieDuCommun } from './partieDuCommun';
+import { ouvrirLaPartieDuCommun } from './partieDeScenario';
 import { zonesDesScenarios } from './scenarios';
 import { ErreurDeGeste } from './partie';
 import { idsDeTest } from '../engine/idsDeTest.testkit';

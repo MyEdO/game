@@ -13,9 +13,7 @@ import type { FaitDuTour } from './engine/journal';
 import type { Combatant } from './engine/types';
 import { LIVRE_DES_FACTIONS, GUILDE } from './engine/factionsDeTest.testkit';
 import { ouvrirLeLancement, rouvrirLaSauvegarde, type JeuOuvert, type PartieAuGroupe } from './hote/partie';
-import { auSiege } from './hote/geste.testkit';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from './hote/catalogue';
-import { draineCascade } from './noyau/cascade.testkit';
 import type { CascadeApplier } from './noyau/cascade';
 import type { Jeu } from './noyau/etat';
 import { avecLesTables } from './noyau/noyau.testkit';
@@ -27,6 +25,7 @@ import { placesOffertes } from './noyau/creation/engagement';
 import { engage, metierDeLEngage } from './noyau/creation/engagement.testkit';
 import { COMPTOIR, FOUILLES, RANGEES, poserLaTableDesSites, rangeesDeFixture } from './noyau/sites.testkit';
 import { CONQUERANTS, ENTREES, REGLAGE, REGLES, jeu, poserSous, sceneDu } from './noyau/tourDeCampagne.testkit';
+import { draineLeTour, resoudreAuSiege } from './tourAuSiege.testkit';
 import type { ProfilDeCompagnie } from './noyau/profilsDeCompagnie';
 import type { ReglageDuTour } from './noyau/tourDeCampagne';
 import type { WorldMap } from './noyau/worldMap';
@@ -112,8 +111,8 @@ export function lancer(
 
 /** Le siège de l'hôte résout le tour par la porte des gestes, puis la séquence ouverte se draine. */
 export function resoudreLeTour(o: PartieAuGroupe): void {
-  auSiege(o, 'resoudreLeTour');
-  draineCascade(() => o.partie.etat());
+  resoudreAuSiege(o);
+  draineLeTour(o);
 }
 
 /** Les faits du tour archivés de genre `genre`, à leur rang (`EtatDeJeu.faitsDuTour`). */

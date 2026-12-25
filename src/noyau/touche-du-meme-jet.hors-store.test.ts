@@ -106,7 +106,7 @@ describe('Salve, Localisation tirée (AA 10 l.275) : le Test de l’Incident au 
     const aide = coiffe('aide', 5, 'coiffe-de-mailles', cat);
     monter(chef, aide);
     banc.setState({ scene: null });
-    chef.mannedPoste = { crewIds: ['chef', 'aide'] } as never;
+    chef.mannedPoste = { crewIds: ['chef', 'aide'], item: { uid: 'piece', kind: 'ranged', qualities: [] } } as never;
     const piece = { ...ARC, label: 'Pièce', subType: 'ingenierie', qualities: [{ id: 'salve', value: 9 }, { id: 'arme-d-equipe', value: 3 }], chambered: 5 } as unknown as Weapon;
     applyOups(banc.getState, banc.setState, chef, piece, cat === QUATRE
       ? { id: 'incident-de-tir-l-arme-explose-dans-votre-main-degats-au-bras-principal-arme-detruite', roll: jetDuTest, kind: 'misfire', label: 'Incident', explosion: { dr: jetDuTest % 10 } }

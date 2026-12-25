@@ -1615,37 +1615,28 @@ Prix et poids : `MSRC 12 l.11-13`, `l.23-25`, `l.42-44`, `l.54-56`, `l.62-64`, `
 
 #### Le navire › Quelques navires
 
-| Navire | CO | Voiles | Avir. | Cont. | Éq. | Man | Taille | E | B |
+| Navire | CO | Voiles | Avir. | Cont. | Éq. | Man | Long. | E | B |
 |---|---|---|---|---|---|---|---|---|---|
-| Coracle | 2 | – | 3 (1) | 10 | 1 | – | 3 | 25 | 10 |
-| Chaloupe | 6 | – | 3 (1) | 60 | 2 | +2 | 10 | 35 | 10 |
-| Esquif | = | 3 (2) | 3 (2) | 120 | 3 | +1 | 15 | = | = |
-| Knarr | = | 4 (2) | 3 (4) | 150 | 4 | −1 | 15 | = | = |
-| Barge | 225 | 3 (3) | 3 (4) | 300 | 4 | – | 20 | 45 | 60 |
-| Langskip | = | 4 (4) | 6 (30) | 100 | 32 | – | 25 | = | = |
-| Cogue | = | 5 (8) | – | 300 | 15 | −1 | 25 | = | = |
-| Boutre d'Inja | = | 5 (8) | – | 300 | 15 | – | 25 | = | = |
-| Grande barge | = | 3 (3) | 3 (4) | 500 | 4 | – | 30 | = | = |
-| Chébec arabien | = | 7 (15) | 4 (30) | 400 | 35 | – | 40 | = | = |
-| Caraque | = | 5 (10) | – | 600 | 20 | – | 35 | = | = |
-| Caravelle tiléenne | = | 7 (12) | – | 650 | 20 | – | 40 | = | = |
-| Galère de guerre | = | 6 (16) | 4 (30) | 150 | 35 | – | 35 | = | = |
-| Bateau de patrouille | = | 4 (4) | 4 (12) | 80 | 15 | – | 25 | = | = |
-| Loup impérial | = | 7 (30) | 4 (40) | 500 | 50 | – | 55 | = | = |
-| Galion bretonnien | = | 8 (60) | – | 600 | 90 | – | 60 | = | = |
-| Croiseur | = | 8 (80) | – | 1 400 | 90 | – | 60 | = | = |
-| Bateau-trésor cathayen | = | 9 (200) | – | 4 000 | 220 | – | 130 | = | = |
+| Coracle | 2 | – | 3 (1) | 10 | 1 | – | 3 m | 25 | 10 |
+| Chaloupe | 6 | – | 3 (1) | 60 | 2 | +2 DR | 10 m | 35 | 10 |
+| Esquif | = | = | = | = | = | = | = | = | = |
+| Knarr | = | = | = | = | = | = | = | = | = |
+| Barge | 225 | 3 (3) | 3 (4) | 300 | 4 | – | 20 m | 45 | 60 |
+| Langskip | = | = | = | = | = | – | = | = | = |
+| Cogue | = | = | – | = | = | = | = | = | = |
+| Boutre d'Inja | = | = | – | = | = | – | = | = | = |
+| Grande barge | = | = | = | = | = | – | = | = | = |
+| Chébec arabien | = | = | = | = | = | – | = | = | = |
+| Caraque | = | = | – | = | = | – | = | = | = |
+| Caravelle tiléenne | = | = | – | = | = | – | = | = | = |
+| Galère de guerre | = | = | = | = | = | – | = | = | = |
+| Bateau de patrouille | = | = | = | = | = | – | = | = | = |
+| Loup impérial | = | = | = | = | = | – | = | = | = |
+| Galion bretonnien | = | = | – | = | = | – | = | = | = |
+| Croiseur | = | = | – | = | = | – | = | = | = |
+| Bateau-trésor cathayen | = | = | – | = | = | – | = | = | = |
 
 (MDG 12 l.83-103)
-
-**Leurs Traits.** (MDG 12 l.83-103)
-
-- **Bélier, Renforcé 2, Solide 2** : bateau de patrouille. (MDG 12 l.83-103)
-- **Bélier, Renforcé, Solide** : galère de guerre, Loup impérial. (MDG 12 l.83-103)
-- **Renforcé, Solide** : galion bretonnien, croiseur. (MDG 12 l.83-103)
-- **Solide** : chébec arabien. (MDG 12 l.83-103)
-- **Robuste** : caraque, caravelle tiléenne, cogue. (MDG 12 l.83-103)
-- **Peu maniable** : cogue, knarr. (MDG 12 l.83-103)
 
 ### Preuves
 
@@ -1718,13 +1709,13 @@ Les objets personnels portés ne comptent pas, sauf très volumineux/lourds : ta
 
 | Taille | Prix | Voiles | Avir. | Cont. | Éq. | Longueur | E | B |
 |---|---|---|---|---|---|---|---|---|
-| Minuscule | 10 CO | 3 (1) | 3 (1) | = | = | = | = | = |
-| Très Petite | 50 CO | 4 (2) | 4 (2) | = | = | = | = | = |
-| Petite | 200 CO | 5 (4) | 5 (12) | = | = | = | = | = |
-| Moyenne | 500 CO | 6 (8) | 5 (20) | = | = | = | = | = |
-| Grande | 1 000 CO | 7 (15) | 4 (30) | = | = | = | = | = |
-| Énorme | 2 500 CO | 8 (30) | – | = | = | = | = | = |
-| Monstrueuse | 5 000 CO | 9 (80) | – | = | = | = | = | = |
+| Minuscule | 10 CO | = | = | = | = | = | = | = |
+| Très Petite | 50 CO | = | = | = | = | = | = | = |
+| Petite | 200 CO | = | = | = | = | = | = | = |
+| Moyenne | 500 CO | = | = | = | = | = | = | = |
+| Grande | 1 000 CO | = | = | = | = | = | = | = |
+| Énorme | 2 500 CO | = | – | = | = | = | = | = |
+| Monstrueuse | 5 000 CO | = | – | = | = | = | = | = |
 
 (MDG 12 l.120-129)
 
@@ -1740,8 +1731,8 @@ Les objets personnels portés ne comptent pas, sauf très volumineux/lourds : ta
 
 | Vitesse | Mouv. | Cont. | Man | Prix |
 | --- | --- | --- | --- | --- |
-| Escargot | = | = | −2 DR |  |
-| Très lent | = | = | −1 DR |  |
+| Escargot | = | = | = |  |
+| Très lent | = | = | = |  |
 | Lent | = | = |  |  |
 | Rapide | = | = |  |  |
 | Très rapide | = | = |  | +10 % |
@@ -2378,20 +2369,19 @@ Yenlui becomes Balanced : `HEPG 09 l.157`.
 
 #### Équipement des Elfes noirs › Navires
 
-| Navire | Équip. | Voile ou bête | Rames | Man. | Taille | End. | Bless. | Porte |
+| Navire | Équip. | Voile | Rames | Man. | Long. | End. | Bless. | Porte |
 |---|---|---|---|---|---|---|---|---|
-| Navire-corbeau | 65 | 10, 18 marins | 4, 30 rameurs | +1 DR | 50 | 75 | 180 | 350 |
-| Barque des tempêtes | 80 | 11, 35 marins | – | – | 60 | 75 | 210 | 450 |
-| Wrackhold | 35 | 8, 20 marins | 4, 20 rameurs | – | 40 | 65 | 150 | 450 |
-| Tidescourge | 3 | 4, 2 marins | 3, 2 rameurs | +1 DR | 15 | 35 | 25 | 120 |
-| Doomreaver | 10 | 6, tiré par une bête | – | +2 DR | 30 | 60 | 100 | 300 |
-| Forteresse de mort | 20 | 6, tiré par une bête | – | – | 50 | 60 | 200 | 600 |
-| Harbinger | 2 | 4, tiré par une bête | – | +2 DR | 15 | 30 | 40 | 80 |
+| Navire corbeau | = | = | = | = | = | = | = | = |
+| Barque-tempête | = | = | – | – | = | = | = | = |
+| Soute-épave | = | = | = | – | = | = | = | = |
+| Fléau des marées | = | = | = | = | = | = | = | = |
+| Doomreaver | 10 | 6, une bête | – | +2 DR | 30 m | 60 | 100 | 300 |
+| Forteresse de mort | 20 | 6, une bête | – | – | 50 m | 60 | 200 | 600 |
+| Harbinger | 2 | 4, une bête | – | +2 DR | 15 m | 30 | 40 | 80 |
 
 (TOS 24 l.36-39, TOS 24 l.45-47)
 
-- **Blindage** : navire-corbeau, barque des tempêtes, forteresse de mort. *Clinfoc* : les deux premiers. (TOS 24 l.36-37, TOS 24 l.46)
-- **Balistes faucheuses** : 12 sur le navire-corbeau, 18 sur la barque des tempêtes, 3 sur la forteresse de mort, 2 sur le wrackhold. (TOS 23 l.9, TOS 23 l.13, TOS 23 l.17, TOS 24 l.19)
+**La forteresse de mort** a un *Blindage* et 3 balistes faucheuses. (TOS 24 l.19, TOS 24 l.46)
 
 ***Bête captive*** : une bête marine tire ou porte le navire. Tous les Tests de manœuvre se font en Dressage, au lieu de Voile ou de Ramer. Si elle meurt, le navire ne bouge plus. (TOS 24 l.11)
 

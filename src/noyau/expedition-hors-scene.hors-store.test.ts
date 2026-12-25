@@ -29,10 +29,10 @@ import { visiterLeSite } from './sites';
 import { griefsDuMonde } from './griefs';
 import { ouvrirLeBanc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
-import { auSiege } from '../hote/geste.testkit';
 import { COMPTOIR, FOUILLES, OBJETS, RANGEES, RUINES, carteAuSite } from './sites.testkit';
 import { jeuAccompagne, jeuDeLExpedition, lancer, leFait, objets, poserLeBancDeLExpedition, resoudreLeTour, rouverte } from '../bancDeLExpedition.testkit';
 import { REGLAGE, jeu, jouerLesOps, poserSous } from './tourDeCampagne.testkit';
+import { resoudreAuSiege } from '../tourAuSiege.testkit';
 import type { WorldMap } from './worldMap';
 import type { GameOp } from '../engine/ops';
 import type { Ambition } from '../data/schemas/defs-scenes/narratif';
@@ -171,7 +171,7 @@ describe('une compagnie de l’IA en expédition (MyEdO/game#7014)', () => {
     try {
       const c1 = poserSous(o, 'Défricheurs', ['d1'], RUINES, GUILDE, 'explorateurs');
       const c2 = poserSous(o, 'Arpenteurs', ['d2'], RUINES, GUILDE, 'explorateurs');
-      lesDesA(1, 10, () => auSiege(o, 'resoudreLeTour'));
+      lesDesA(1, 10, () => resoudreAuSiege(o));
       const s = o.partie.etat();
       const rangees: readonly string[] = Object.values(RANGEES);
       const trouvailles: readonly (string | undefined)[] = Object.values(OBJETS);
@@ -203,7 +203,7 @@ describe('une compagnie de l’IA en expédition (MyEdO/game#7014)', () => {
       const x = poserSous(o, 'Défricheurs', ['d1'], RUINES, GUILDE, 'explorateurs');
       const y = poserSous(o, 'Arpenteurs', ['d2'], autre, GUILDE, 'explorateurs');
       const z = poserSous(o, 'Fouisseurs', ['d3'], autre, GUILDE, 'explorateurs');
-      lesDesA(1, 10, () => auSiege(o, 'resoudreLeTour'));
+      lesDesA(1, 10, () => resoudreAuSiege(o));
       const s = o.partie.etat();
       const rangees: readonly string[] = Object.values(RANGEES);
       const trouvailles: readonly (string | undefined)[] = Object.values(OBJETS);

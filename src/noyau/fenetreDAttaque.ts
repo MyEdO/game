@@ -18,8 +18,25 @@ import { oppositionDuCoup, type OppositionEnVue } from './jetsEnVue';
 import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
 import { inBattleId } from './monde/combatants';
 import {
-  attackWeaponOf, victimeDuCoup, crowdEligible, previewAttack, previewDefense, distanceDeLAttaque,
-  surfacedDefensePending, localisationAuPalierOuverte, manoeuvreOfferte, heldGroundStanceBlock, intoCrowdStanceBlock, tireSansEquipe, faitsAuJet, paireDesDeuxArmes, feinteDuCoupEnAttente, tourbillonOffert, defenseEnv, refusDeLApercu,
+  attackWeaponOf,
+  victimeDuCoup,
+  crowdEligible,
+  previewAttack,
+  previewDefense,
+  distanceDeLAttaque,
+  surfacedDefensePending,
+  localisationAuPalierOuverte,
+  manoeuvreOfferte,
+  heldGroundStanceBlock,
+  intoCrowdStanceBlock,
+  tireSansEquipe,
+  faitsAuJet,
+  feinteDuCoupEnAttente,
+  tourbillonOffert,
+  defenseEnv,
+  refusDeLApercu,
+  paireDeLaDoubleFrappe,
+  tirImposeEnAttente,
 } from './combatFlow';
 import { tenuParUnHumain } from './sieges';
 import { bouclierDuBinomeEnJeu } from './combat/surnombre';
@@ -155,6 +172,8 @@ export interface FenetreDAttaque {
   retenirSesCoups: BasculeNommee | null;
   /** La feinte, offerte avant le jet (`feinteDuCoupEnAttente`), `null` sinon. CRB 021 l.262 */
   feinte: BasculeNommee | null;
+  /** Le dé imposé au tir, offert avant le jet (`tirImposeEnAttente`), `null` sinon. DPG 34 l.437 */
+  imposerLeDe: BasculeNommee | null;
   empoigner: BasculeNommee | null;
   /** Le tourbillon, offert avant le jet (`tourbillonOffert`), `null` sinon. DPG 21 l.203 */
   tourbillon: BasculeNommee | null;
@@ -245,7 +264,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const faits = res && !(pa.siege && pa.center) ? faitsAuJet(s, res, arme, attaquant, victime, pa.grapple, avantageDiffere(pa)) : [];
   const heros = attaquant.kind === 'heros';
   // LDB 10 l.767-773
-  const deuxArmesPossibles = !res && armeTenue && tenuParUnHumain(s, attaquant.id) && attackModesFor(attaquant, cat).includes('dual-wield') && !!paireDesDeuxArmes(get, attaquant)
+  const deuxArmesPossibles = !res && armeTenue && tenuParUnHumain(s, attaquant.id) && attackModesFor(attaquant, cat).includes('dual-wield') && !!paireDeLaDoubleFrappe(get, attaquant)
     && !pa.cleave && !pa.dualSecond;
   // LDB 14 l.106
   const auContact = !res && tir ? crowdEligible(s.scene, battle, attaquant, cible, cat) : [];
@@ -268,6 +287,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const apercu = !res ? previewAttack(get, attaquant, cible, pa.location ?? undefined, { dansLeTas: pa.dansLeTas, tirImmobile: pa.tirImmobile, weaponUid: pa.weaponUid, harpoonRopeCut: pa.harpoonRopeCut, weapon: arme, tirIndirect: pa.siege, emplacement: pa.emplacement }) : null;
   // CRB 021 l.262
   const feinte = !res && heros ? feinteDuCoupEnAttente(s) : undefined;
+  const impose = !res && heros ? tirImposeEnAttente(s) : undefined;
   const tourbillon = !res && heros ? tourbillonOffert(s) : undefined;
   const manoeuvre = !res && heros ? manoeuvreOfferte(s) : undefined;
   const annonce = res ? undefined : defenseAttendueDe(s, attaquant, cible, arme, feinte && pa.feinte && !tir ? substitutionJetee(cible, feinte.id, cat) : undefined);
@@ -341,6 +361,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
       ? bascule('retenirSesCoups', !!pa.withhold, pa.withhold ? t(NOTE_DE_RETENUE[regimeDesBlessures(cat).regime]) : null)
       : null,
     feinte: feinte ? bascule('feinte', !!pa.feinte, null) : null,
+    imposerLeDe: impose ? bascule('imposerLeDe', pa.deImpose !== undefined, t('attaque.imposerLeDe.note', { de: String(impose.op.de).padStart(2, '0') })) : null,
     empoigner: empoigne ? bascule('empoigner', !!pa.grapple, pa.grapple ? t('attaque.empoigner.note') : null) : null,
     tourbillon: tourbillon === undefined ? null : bascule('tourbillon', !!pa.tourbillon, t('attaque.tourbillon.note', { prix: tourbillon })),
     manoeuvre: manoeuvre ? { ...bascule('manoeuvre', !!pa.manoeuvre, t(`attaque.manoeuvre.note.${manoeuvre.def.surLAttaque!.apres}`)), libelle: manoeuvre.def.label } : null,

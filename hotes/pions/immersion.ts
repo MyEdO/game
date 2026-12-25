@@ -5,10 +5,8 @@
  * la courbe de l'écran (`COURBES`), `?controle` la lumière neutre de contrôle. Sans scénario, la liste des scénarios
  * qui ont des vues.
  */
-import { catalogueDeLaPartie } from '../../src/hote/contenu';
-import { ouvrirLaPartieDuCommun, portesDuVisiteur, preparerVilleDuCommun } from '../../src/hote/partieDuCommun';
+import { portesDuVisiteur, preparerVilleDuCommun } from '../../src/hote/partieDuCommun';
 import type { TerrainEnVue } from '../../src/hote/projection';
-import { nouvelEntete } from '../../src/hote/partieDeTest';
 import type {
   AdresseDeVille, COURBES, ImmersionMontee, ModeleServi, Panorama, PresenceAuPoste, Reglages, Servis, ServiceDeVisite, VueDeLOeil,
 } from '../immersion/immersion';
@@ -93,10 +91,6 @@ async function lireLaVisite(base: string, signal: AbortSignal) {
   return { base: releve, panoramas, adresses, visiterLaVille, initial, climatDeVisite };
 }
 
-function partieDeLaVisite(id: string) {
-  return ouvrirLaPartieDuCommun(nouvelEntete(catalogueDeLaPartie([]), id, { graine: 1 }), () => {}).partie;
-}
-
 export async function lireLaVille(base: string, signal: AbortSignal) {
   return preparerVilleDuCommun(await lire<unknown>(base + '/ville.json', signal));
 }
@@ -106,10 +100,11 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
   const { scenario: id, vue: nom } = visite;
   const apercu = trace !== undefined;
   const autonome = !!visite.ville && visite.releve === false;
-  const [cadrages, ressources, { monterLImmersion, respiration }, ville, donnees] = await Promise.all([
+  const [cadrages, ressources, { monterLImmersion, respiration }, ville, donnees, scenarios] = await Promise.all([
     autonome || (apercu && visite.ville) ? undefined : lire<VueDeLOeil[]>(`vues/${id}.json`, signal), servis(signal), import('../immersion/immersion'),
     visite.ville && !autonome && !apercu ? lireLaVisite(visite.ville, signal) : undefined,
     visite.ville ? trace?.ville ?? lireLaVille(visite.ville, signal) : undefined,
+    visite.ville ? undefined : import('../../src/hote/partieDeScenario'),
   ]);
   signal.throwIfAborted();
   const respirer = respiration(signal);
@@ -119,7 +114,7 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
     rue.className = 'rue-de-la-ville';
     racine.append(rue);
   }
-  const partie = donnees ? donnees.ouvrir() : partieDeLaVisite(id);
+  const partie = donnees ? donnees.ouvrir() : scenarios!.partieDuScenario(id);
   let immersion: ImmersionMontee | undefined;
   function fermer() {
     immersion?.demonter();

@@ -61,6 +61,10 @@ export function apresLesPertes(e: EffectifDuLieu, pertes: number): EffectifDuLie
 export const manquantsEntre = (avant: EffectifDuLieu, apres: EffectifDuLieu): EffectifDuLieu =>
   troupesDe(apres).reduce((x, { nombre, ...homme }) => avecLesHommes(x, homme, -nombre), avant);
 
+/** Les hommes de l'effectif `e` que `borne` compte aussi, au même rôle. */
+export const communs = (e: EffectifDuLieu, borne: EffectifDuLieu | undefined): EffectifDuLieu =>
+  troupesDe(e).reduce<EffectifDuLieu>((x, { nombre, ...homme }) => avecLesHommes(x, homme, Math.min(nombre, borne?.[homme.poste]?.find((t) => t.id === homme.id)?.nombre ?? 0)), {});
+
 /** L'effectif `e` réduit à ses postes `postes`. */
 export const auxPostes = (e: EffectifDuLieu, postes: readonly PosteDuLieu[]): EffectifDuLieu =>
   tableTotale(POSTES_DU_LIEU.filter((p) => e[p] !== undefined && postes.includes(p)), (p) => e[p]);

@@ -37,6 +37,15 @@ describe('poserDesQualites par le tirage de la table (ADE II 04 l.150-183)', () 
     expect(faitsDe(tirer(c, 72))).toEqual([]);
     expect(qualitesDe(c)).toEqual([{ id: 'laid' }]);
   });
+  it('une Qualité à Indice qui se répète monte l’Indice de celle que l’objet a ; posée pour un temps, elle reste à part (LDB 60 l.30-32)', () => {
+    const solide: GameOp = { op: 'poserDesQualites', qualites: [{ id: 'solide', value: 1 }] };
+    const c = porteur({ id: 'solide', value: 2 });
+    const ctx = { auteurId: null, idNeuf: idsDeTest, rng: desEnSuite([]), objet: EPEE.uid };
+    applyOps(c, [solide], ctx);
+    expect(qualitesDe(c)).toEqual([{ id: 'solide', value: 3 }]);
+    applyOps(c, [solide], { ...ctx, defaultUntilTime: 60 });
+    expect(qualitesDe(c)).toEqual([{ id: 'solide', value: 3 }, { id: 'solide', value: 1, jusquA: 60 }]);
+  });
   it('20 : aucune Particularité, l’objet reste nu', () => {
     const c = porteur();
     expect(tirer(c, 20)).toEqual([]);

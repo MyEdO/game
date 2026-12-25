@@ -13,11 +13,19 @@ export function ouvrirLeTour(banc: Banc, reglage: ReglageDuTour): void {
   banc.setState((s) => ({ reglageDuTour: { ...reglage, levees: {}, rencontres: 'resumees' }, tourDeCampagne: premierTour(s.gameTime, 7728), lieuOuvert: true }));
 }
 
+/** Draine la séquence ouverte de `banc` (`draineCascade`), puis ce que la suite du tour rouvre, jusqu'au repos. */
+export function draineLeTourDuBanc(banc: Banc, max?: number, poser?: Parameters<typeof draineCascade>[2]): void {
+  do {
+    draineCascade(banc.getState, max, poser);
+    banc.reprendreTout();
+  } while (banc.getState().pendingCascade);
+}
+
 /** Joue le tour, ses dés posés sans effet, jusqu'au suivant. */
 export function passerLeTour(banc: Banc): void {
   const { numero } = banc.getState().tourDeCampagne!;
   banc.actions.resoudreLeTour();
-  draineCascade(banc.getState, 100, poseSansEffet);
+  draineLeTourDuBanc(banc, 100, poseSansEffet);
   expect([banc.getState().tourDeCampagne!.numero, banc.getState().refus]).toEqual([numero + 1, null]);
 }
 

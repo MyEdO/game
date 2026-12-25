@@ -295,6 +295,75 @@
     }
   },
   {
+    "id": "refugies-aux-portes",
+    "type": "affaires-de-ville",
+    "label": "Des réfugiés aux portes",
+    "quand": {
+      "refugies": true
+    },
+    "delai": 4,
+    "repos": 32,
+    "issues": [
+      {
+        "id": "les-nourrir",
+        "label": "Les nourrir",
+        "themes": {
+          "foi": 2,
+          "humbles": 2,
+          "impot": -1
+        },
+        "coute": 1,
+        "effets": {
+          "humeur": {
+            "jauge": {
+              "id": "popularite"
+            },
+            "facteur": {
+              "id": "bienfait-de-la-ville"
+            }
+          }
+        }
+      },
+      {
+        "id": "les-laisser",
+        "label": "Les laisser s’installer",
+        "themes": {
+          "defense": 1,
+          "commerce": 1
+        }
+      },
+      {
+        "id": "les-renvoyer",
+        "label": "Fermer les portes",
+        "themes": {
+          "ordre": 2,
+          "foi": -2,
+          "humbles": -1
+        },
+        "effets": {
+          "renvoi": true,
+          "humeur": {
+            "jauge": {
+              "id": "popularite"
+            },
+            "facteur": {
+              "id": "refugies-renvoyes"
+            }
+          }
+        }
+      }
+    ],
+    "sinon": {
+      "id": "les-laisser"
+    },
+    "maison": "Le livre laisse au conseil d’accueillir ou non les réfugiés, dit que les habitants attendent d’abord qu’on les aide, puis que la tension monte ; le coût, le délai et les thèmes sont des valeurs maison révisables.",
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 97,
+      "note": "EERC 107 l.19-27"
+    }
+  },
+  {
     "id": "prime-aux-rats",
     "type": "affaires-de-ville",
     "label": "Les rats pullulent",

@@ -165,7 +165,7 @@ describe('Apprentissage particulier — seul un Talent de la liste du volet s’
     const horsDuJet = () => JSON.stringify([banc.getState().interlude, banc.getState().party.map((h) => [h.xp, h.talents, bourseOf(h)])]);
     const avant = horsDuJet();
     expect(ditParLeGeste(banc, () => confirmerReussi(banc)))
-      .toEqual({ journal: [], refus: { motif: 'talentNonApprenable', qui: 'Vétéran', talent: { id: TALENT } } });
+      .toEqual({ journal: [], refus: { motif: 'progressionRefusee', qui: 'Vétéran', quoi: { talent: { id: TALENT } }, raison: { motif: 'talentMax' } } });
     expect(horsDuJet(), 'bourse, PX ou Activité dépensés').toBe(avant);
   });
 });

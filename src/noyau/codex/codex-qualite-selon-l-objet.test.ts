@@ -29,3 +29,35 @@ describe('la fiche d’une Qualité au Codex', () => {
     expect(texte(fiche('donnee-fx').sections)).toContain('double-fx');
   });
 });
+
+/** DPG 33 l.7, l.29-33, l.43 ; DPG 34 l.119 ; DPG 26 l.43 */
+describe('les runes et leurs formes au Codex', () => {
+  const source = { book: 'guide-des-nains', page: 1 };
+  const objet = (id: string, champs: object = {}) => ({ id, type: 'trappings', label: id, accord: 'féminin', categorie: 'trapping', subType: null, qualities: [], price: null, availability: null, source, ...champs });
+  const runique = catalogueAvec({
+    'trappings.json': [objet('support-fx'), objet('voisin-fx'), objet('etendu-fx'), objet('enclume-fx', { modsDOuvrage: [{ competence: { id: 'forgeage-de-runes' }, valeur: 20 }] })],
+    'artefacts.json': [{ id: 'forme-fx', type: 'artefacts', label: 'Forme fx', source, runique: {
+      supports: { groupes: ['escrime'], matiere: 'metal', objets: ['support-fx'] }, voisins: { objets: ['voisin-fx'] }, malusDesVoisins: -20, etendueA: ['etendu-fx'], rayonMeters: 6, supportsAuRayonDouble: ['support-fx'],
+    } }],
+    'qualities.json': [
+      qualite('rune-fx', { artefacts: ['forme-fx'], rune: { dr: 10 } }), qualite('reine-fx', { artefacts: ['forme-fx'], rune: { dr: 20, majeure: true } }), qualite('trouvee-fx', { artefacts: ['forme-fx'], rune: {} }),
+    ],
+  } as never, { regles: {}, coeur: '4e' }); // ids de fixture hors de l'index des ids (`catalogueAvec`)
+  const vue = (categorie: string, id: string) => categoryByKey(categorie, bibliothequeDe(runique), runique)!.items.find((i) => i.id === id)!;
+  const faits = (categorie: string, id: string) => Object.fromEntries((vue(categorie, id).meta ?? []).map((f) => [f.label, f.value]));
+  const montres = (categorie: string, id: string) => Object.fromEntries((vue(categorie, id).sections ?? []).map((s) => [s.title, s.rows.map((r) => ('show' in r ? r.show : texte(r)))]));
+
+  it('une rune dit ses DR, ou qu’elle ne se grave pas, et si elle est maîtresse', () => {
+    expect(['rune-fx', 'reine-fx', 'trouvee-fx'].map((id) => [faits('qualities', id)['DR pour la graver'], faits('qualities', id)['Rune maîtresse']]))
+      .toEqual([['10', undefined], ['20', 'une seule par objet'], ['ne se grave pas', undefined]]);
+  });
+  it.each([['qualities', 'rune-fx'], ['artefacts', 'forme-fx']])('%s : les supports, les voisins à leur malus et les pièces étendues', (categorie, id) => {
+    expect(montres(categorie, id)).toMatchObject({
+      'Supports : Forme fx': ['Escrime (métal)', 'support-fx'], 'Supports voisins (-20 au Test) : Forme fx': ['voisin-fx'], 'Bienfait étendu : Forme fx': ['etendu-fx'],
+    });
+  });
+  it('une forme dit son rayon et ce qui le double, un objet ce qu’il ajoute aux ouvrages', () => {
+    expect([faits('artefacts', 'forme-fx')['Rayon de la rune'], montres('artefacts', 'forme-fx')['Supports au rayon doublé'], montres('trappings', 'enclume-fx')['Tests étendus des ouvrages']])
+      .toEqual(['6 m', ['support-fx'], ['Forgeage de runes +20']]);
+  });
+});
