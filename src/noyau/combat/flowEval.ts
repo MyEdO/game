@@ -46,7 +46,7 @@ import type { faitsDuLieu } from '../faitsDuLieu';
 export function combatConditionCtx(c: Combatant | undefined, ctx: ContexteDOps, lieu?: ReturnType<typeof faitsDuLieu>): ConditionCtx {
   const cat = catalogueDu(ctx);
   return {
-    flags: {}, gameTime: ctx.now ?? 0, party: c ? [c] : [], issue: ctx.issue, incantationCritique: ctx.incantationCritique, drDIncantation: ctx.drDIncantation, drDOption: ctx.drDOption,
+    flags: {}, gameTime: ctx.now ?? 0, party: c ? [c] : [], issue: ctx.issue, incantationCritique: ctx.incantationCritique, touches: ctx.ciblesDuSort?.length, drDIncantation: ctx.drDIncantation, drDOption: ctx.drDOption,
     location: ctx.location, woundsDealt: ctx.woundsDealt, engagedAdvantageGap: ctx.engagedAdvantageGap, engagedAdvantageLead: ctx.engagedAdvantageLead,
     attackKind: ctx.attackKind, typesDesDegats: ctx.typesDesDegats, matiereAdverse: ctx.matiereAdverse, contactDuCorps: ctx.contactDuCorps, groupeAdverse: ctx.groupeAdverse, startleCause: ctx.startleCause,
     aBougeOuAgi: ctx.aBougeOuAgi, elanEnJeu: ctx.elanEnJeu,

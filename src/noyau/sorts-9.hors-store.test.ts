@@ -250,7 +250,7 @@ describe('Magie naturelle', () => {
     const b = ouvrir('4e', [mage()], {}, false);
     auSite(b, 'village');
     lancer(b, 'fertilite');
-    expect(b.getState().terresDesLieux[lieuDeTest('site')]).toMatchObject({ garantie: expect.any(Number) });
+    expect(b.getState().etatsPosesDesLieux[lieuDeTest('site')]).toMatchObject({ garantie: expect.any(Number) });
   });
 });
 

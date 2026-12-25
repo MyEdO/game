@@ -215,6 +215,18 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
     attendus: () => unique({ op: 'horsDuMonde' }, undefined, objetTenu(EPEE)),
   },
   {
+    nom: 'poserLEtatDeLObjet', porteur: { ...ARME, items: [{ ...EPEE }] }, ctx: { objet: EPEE.uid }, ops: [{ op: 'poserLEtatDeLObjet', etat: 'conserve', durationHours: 2 }],
+    attendus: () => unique({ op: 'poserLEtatDeLObjet', etat: 'conserve' }, { minutes: 120 }, objetTenu(EPEE)),
+  },
+  {
+    nom: 'transformerLObjet', porteur: { ...ARME, items: [{ ...EPEE }] }, ctx: { objet: EPEE.uid }, ops: [{ op: 'transformerLObjet', en: { memeObjet: true }, quantite: 2 }],
+    attendus: () => unique({ op: 'transformerLObjet', en: { memeObjet: true }, quantite: 2 }, undefined, objetTenu(EPEE)),
+  },
+  {
+    nom: 'prendreEnMain', porteur: { ...ARME, items: [{ ...EPEE }] }, ctx: { objet: EPEE.uid }, ops: [{ op: 'prendreEnMain' }],
+    attendus: () => unique({ op: 'prendreEnMain' }, undefined, objetTenu(EPEE)),
+  },
+  {
     nom: 'taillerLObjet', porteur: { ...ARME, items: [{ ...EPEE }] }, ctx: { objet: EPEE.uid }, ops: [{ op: 'taillerLObjet', pour: 'petite' }],
     attendus: () => unique({ op: 'taillerLObjet', pour: 'petite' }, undefined, objetTenu(EPEE)),
   },

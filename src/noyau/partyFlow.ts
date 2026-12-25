@@ -36,6 +36,7 @@ import {
   ficheDObjetPorte,
   porteurALEquipementEffectif,
   recomputeLoadout,
+  refusHorsDuMonde,
   resoudreLesDotations,
   loadoutCreate,
   loadoutDelete,
@@ -504,9 +505,11 @@ function applyStow(
   return { moved: true, msg: entreeDeGeste(acteur, { verbe: 'sortir', objet: objetTenu(it) }) };
 }
 
-/** Pourquoi `porteurId` ne retire pas un objet du hors du monde (`ItemInstance.horsDuMonde`), `null` s'il l'en retire : en
- *  combat, c'est l'Action de son tour (`etatDeLaBarre`, `action-libre`). VDM 08 l.482 */
-export function refusDeRetirerDuHorsDuMonde(s: Jeu & Partial<CatalogueDeLaPartie>, porteurId: string): RaisonDuRefus | null {
+/** Pourquoi `porteurId` ne retire pas l'objet `uid` du hors du monde (`ItemInstance.horsDuMonde`), `null` s'il l'en retire : le sort qui l'y a
+ *  rangé le rend seul (`parLeSort`) ; en combat, c'est l'Action de son tour (`etatDeLaBarre`, `action-libre`). VDM 08 l.482 ; ISS 11 l.31 */
+export function refusDeRetirerDuHorsDuMonde(s: Jeu & Partial<CatalogueDeLaPartie>, uid: string, porteurId: string): RaisonDuRefus | null {
+  const objet = actorIn(s, porteurId)?.items?.find((i) => i.uid === uid);
+  if (objet?.horsDuMonde?.parLeSort) return refusHorsDuMonde(objet, catalogueDu(s));
   if (!s.battle) return null;
   const barre = etatDeLaBarre(s);
   if (barre.forme !== 'ouverte') return barre.raison;
@@ -518,7 +521,7 @@ export function refusDeRetirerDuHorsDuMonde(s: Jeu & Partial<CatalogueDeLaPartie
 
 /** Retire du hors du monde l'objet `uid` de `porteurId`, avec ce qu'il contient. VDM 08 l.482 ; ISS 11 l.31 */
 function retirerDuHorsDuMonde(get: Get, set: Set, uid: string, porteurId: string): void {
-  if (refuseSi(get, set, (s) => refusDeRetirerDuHorsDuMonde(s, porteurId))) return;
+  if (refuseSi(get, set, (s) => refusDeRetirerDuHorsDuMonde(s, uid, porteurId))) return;
   let msg: EntreeDuJournal | null = null;
   set((s: Jeu & Partial<CatalogueDeLaPartie>) => ecrireActeur(s, porteurId, (h) => {
     const clone: Combatant = structuredClone(h);

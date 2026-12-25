@@ -10316,7 +10316,8 @@ function pousserLaBandeDuContreSort(get: Get, set: SetFn, candidats: readonly De
   const caster = garanti(porteurParId(s, pc.casterId), pc.casterId, 'lanceur du Sort contré');
   const spell = garanti(effectiveSpellOf(pc, caster, cat), pc.spellId, 'Sort contré');
   const env = magieDuLieu(s);
-  const jets = jetsDuContreSort(s, candidats, (c) => lignesDuTestDeMagie(c, 'dissipation', 'toujours', { env, dissipe: spell }, cat)).map((j) => ({
+  const cibles = new Set(ciblesDeLIncantation(s, pc, spell).map((c) => c.id));
+  const jets = jetsDuContreSort(s, candidats, (c) => lignesDuTestDeMagie(c, 'dissipation', 'toujours', { env, dissipe: spell, vise: cibles.has(c.id) }, cat)).map((j) => ({
     ...j,
     charge: j.choix === 'imposer' ? deImposeALaDissipation(s, j.membres[0]) : undefined,
     inversion: j.choix === 'inverser' ? inverses.find(({ c }) => c.id === j.membres[0].id)?.passif : undefined,

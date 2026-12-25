@@ -142,8 +142,13 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Conservation : Vous préservez jusqu'à une journée de vivres."
+                  "op": "poserLEtatDeLObjet",
+                  "etat": "conserve",
+                  "nombre": 1,
+                  "cibleObjet": {
+                    "dans": "possessions",
+                    "nature": "aliment"
+                  }
                 },
                 {
                   "op": "piecesMaintenues",
@@ -330,8 +335,11 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "En catimini : Vous téléportez un petit objet – pas plus gros que votre poing – proche de votre personne entre vos mains."
+                  "op": "prendreEnMain",
+                  "cibleObjet": {
+                    "dans": "possessions",
+                    "encMax": 0
+                  }
                 }
               ]
             }
@@ -703,8 +711,12 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Purification de l'eau : Vous purifiez toute l'eau à l'intérieur d'un réceptacle, un flacon d'eau, une chope ou une cruche."
+                  "op": "transformerLObjet",
+                  "en": {
+                    "objet": {
+                      "id": "eau"
+                    }
+                  }
                 }
               ]
             }
@@ -3633,12 +3645,12 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "objetPerdu",
-                  "tirage": "vise"
-                },
-                {
-                  "op": "narrative",
-                  "text": "Creuset de Chamon : le métal conserve sa valeur de base, et peut être utilisé ensuite par un forgeron comme matière première."
+                  "op": "transformerLObjet",
+                  "en": {
+                    "matierePremiere": {
+                      "id": "metal-fondu"
+                    }
+                  }
                 }
               ]
             }
@@ -5002,8 +5014,8 @@
                 "on": "caster",
                 "ops": [
                   {
-                    "op": "poserLaTerre",
-                    "terre": "garantie",
+                    "op": "poserLEtatDuLieu",
+                    "etat": "garantie",
                     "duree": {
                       "n": 0,
                       "unite": "saisons"
@@ -5061,15 +5073,15 @@
               "kind": "effet",
               "effet": {
                 "type": "ops",
-                "on": "target",
+                "on": "caster",
                 "ops": [
                   {
-                    "op": "narrative",
-                    "text": "Don de Vie : Une rivière asséchée recommence à couler"
-                  },
-                  {
-                    "op": "narrative",
-                    "text": "Don de Vie : Un puit asséché ou pollué devient potable et frais"
+                    "op": "poserLEtatDuLieu",
+                    "etat": "eau-saine",
+                    "duree": {
+                      "n": 0,
+                      "unite": "saisons"
+                    }
                   }
                 ]
               }
@@ -5500,8 +5512,8 @@
                 "on": "caster",
                 "ops": [
                   {
-                    "op": "poserLaTerre",
-                    "terre": "pourrie",
+                    "op": "poserLEtatDuLieu",
+                    "etat": "pourrie",
                     "duree": {
                       "n": 0,
                       "unite": "saisons"
@@ -5576,11 +5588,15 @@
               "kind": "effet",
               "effet": {
                 "type": "ops",
-                "on": "target",
+                "on": "caster",
                 "ops": [
                   {
-                    "op": "narrative",
-                    "text": "Dégradation : L'eau d'un puits devient immédiatement stagnante et saumâtre"
+                    "op": "poserLEtatDuLieu",
+                    "etat": "eau-croupie",
+                    "duree": {
+                      "n": 0,
+                      "unite": "saisons"
+                    }
                   }
                 ]
               }
@@ -9272,8 +9288,15 @@
                     "on": "target",
                     "ops": [
                       {
-                        "op": "narrative",
-                        "text": "Riche, pauvre, mendiant, voleur : La bourse de la cible semble vide."
+                        "op": "effetDurable",
+                        "effet": "bourse-vide"
+                      },
+                      {
+                        "op": "skillDRBonus",
+                        "skill": {
+                          "id": "marchandage"
+                        },
+                        "bonus": 1
                       }
                     ]
                   }
@@ -9289,8 +9312,15 @@
                     "on": "target",
                     "ops": [
                       {
-                        "op": "narrative",
-                        "text": "Riche, pauvre, mendiant, voleur : La bourse de la cible semble pleine."
+                        "op": "effetDurable",
+                        "effet": "bourse-pleine"
+                      },
+                      {
+                        "op": "skillDRBonus",
+                        "skill": {
+                          "id": "subornation"
+                        },
+                        "bonus": 1
                       }
                     ]
                   }
@@ -9344,8 +9374,12 @@
                     "on": "target",
                     "ops": [
                       {
-                        "op": "narrative",
-                        "text": "Riche, pauvre, mendiant, voleur : Le seul objet de valeur disponible est impossible à percevoir."
+                        "op": "inapercu",
+                        "forme": "invisible",
+                        "cibleObjet": {
+                          "dans": "possessions",
+                          "deValeur": true
+                        }
                       }
                     ]
                   }
@@ -12575,8 +12609,11 @@
               "text": "Bouclier en acier doré : Les surfaces protégées ne peuvent pas être endommagées par des phénomènes naturels comme du feu, des tremblements de terre ou des ouragans"
             },
             {
-              "op": "narrative",
-              "text": "Bouclier en acier doré : confère +1 DR aux Tests de Dissipation contre les Sorts qui vous ciblent."
+              "op": "testMod",
+              "amount": 1,
+              "unite": "dr",
+              "contexte": "dissipation",
+              "siVise": true
             }
           ]
         }
@@ -19152,8 +19189,13 @@
                 "on": "caster",
                 "ops": [
                   {
-                    "op": "narrative",
-                    "text": "Goût du feu : Une marmite de nourriture devient extrêmement épicée. La manger exige de réussir un Test de **Résistance Facile (+40)** afin d'éviter des problèmes de digestion."
+                    "op": "poserLEtatDeLObjet",
+                    "etat": "epice",
+                    "nombre": 1,
+                    "cibleObjet": {
+                      "dans": "possessions",
+                      "nature": "aliment"
+                    }
                   }
                 ]
               }
@@ -19169,11 +19211,17 @@
                 "on": "caster",
                 "ops": [
                   {
-                    "op": "giveTrapping",
-                    "objet": {
-                      "id": "alcool-rude-verre"
+                    "op": "transformerLObjet",
+                    "en": {
+                      "objet": {
+                        "id": "alcool-rude-verre"
+                      }
                     },
-                    "count": 10
+                    "quantite": 10,
+                    "cibleObjet": {
+                      "dans": "possessions",
+                      "nature": "liquide"
+                    }
                   }
                 ]
               }
@@ -19189,8 +19237,16 @@
                 "on": "caster",
                 "ops": [
                   {
-                    "op": "narrative",
-                    "text": "Goût du feu : Une flasque d'1 demi-litre de n'importe quel liquide se transforme en une huile hautement inflammable, utilisée pour les lanternes."
+                    "op": "transformerLObjet",
+                    "en": {
+                      "objet": {
+                        "id": "huile-de-lampe"
+                      }
+                    },
+                    "cibleObjet": {
+                      "dans": "possessions",
+                      "nature": "liquide"
+                    }
                   }
                 ]
               }

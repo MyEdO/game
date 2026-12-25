@@ -59,7 +59,7 @@ import {
   lieuEnVue,
   type EngagementDeLOffre,
   type IntrigueEnVue,
-  terreDuLieu,
+  etatsPosesDuLieu,
   formatImperial,
   ficheDuPorteur,
   refLabelSousCatalogue,
@@ -607,9 +607,9 @@ function lignesDeLaTenue(etat: Jeu, lieu: WorldMap['places'][number]): string[] 
   return [`Tenant de ${lieu.label} : ${ligneDuTenant(tenue.tenant)}`, `Factions présentes : ${presentes.length ? presentes.join(' · ') : 'aucune'}`];
 }
 
-/** Les états de la terre du lieu `lieu` en cours, chacun jusqu'à sa date. RM 48 l.67 ; LDB 49 l.20 ; ADE3 64 l.21 */
-const lignesDeLaTerre = (etat: EtatPourLaProjection, lieu: WorldMap['places'][number]): string[] =>
-  terreDuLieu(etat, lieu.id).map(({ nom, jusqua }) => `Terre de ${lieu.label} : ${nom} jusqu’au ${formatImperial(jusqua, catalogueDu(etat))}`);
+/** Les états posés au lieu `lieu` en cours, chacun jusqu'à sa date. RM 48 l.67 ; LDB 48 l.712 ; LDB 49 l.20 ; ADE3 64 l.21 */
+const lignesDesEtatsPoses = (etat: EtatPourLaProjection, lieu: WorldMap['places'][number]): string[] =>
+  etatsPosesDuLieu(etat, lieu.id).map(({ nom, jusqua }) => `État de ${lieu.label} : ${nom} jusqu’au ${formatImperial(jusqua, catalogueDu(etat))}`);
 
 /** L'accueil que chaque établissement du lieu `lieu` réserve aux héros du groupe selon leur Statut (`visiteursEnVue`). */
 const lignesDeLAccueil = (etat: EtatPourLaProjection, lieu: WorldMap['places'][number]): string[] =>
@@ -630,7 +630,7 @@ export function rendreLaCarte(etat: EtatPourLaProjection, p: Projection, depuis?
     const ici = lieuDuGroupe(etat);
     if (etat.worldMap && ici) {
       const trajets = trajetsDepuis(etat, etat.worldMap, ici);
-      const depart = [...lignesDeLaTenue(etat, ici), ...lignesDeLaTerre(etat, ici), ...lignesDeLAccueil(etat, ici), `Trajets depuis ${ici.label} (${ici.id}) · devis et refus aux réglages par défaut`];
+      const depart = [...lignesDeLaTenue(etat, ici), ...lignesDesEtatsPoses(etat, ici), ...lignesDeLAccueil(etat, ici), `Trajets depuis ${ici.label} (${ici.id}) · devis et refus aux réglages par défaut`];
       if (cadenceAUnEffet(etat)) {
         const cadences = CADENCES_AU_CHOIX.map((id) => `${t(`ecran.cadence.${id}`)} (${id}${id === DEFAULT_VOYAGE_ORDERS.cadence ? ', par défaut' : ''})`);
         depart.push(`Cadence de voyage (champ cadence du 3ᵉ argument) : ${cadences.join(' · ')}`);

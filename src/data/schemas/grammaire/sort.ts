@@ -205,6 +205,7 @@ export const effetsDeSortSchema = mecaniqueDe({
   choixDeLaCible: 'admis',
   dureeDeLaSource: 'admis',
   'condition.incantationCritique': 'admis',
+  'condition.touches': 'admis',
   'charMod.min': 'admis',
   'charMod.max': 'admis',
   opsDuNavire: 'admis',

@@ -133,6 +133,7 @@ import {
   qualiteSuperflue,
   hasQuality,
   resolveQualities,
+  estUnObjetMagique,
 } from './qualities/dispatch';
 import { traitCapability } from './traits/dispatch';
 import { isPrayerFamily } from './combatFeatures/types';
@@ -149,7 +150,7 @@ import {
   traitsAccordesPar,
 } from './grantedTraits';
 import { caracDuCombattant, evaluer, quantiteParDR, referentDuLancer, resolveFormula, slBonus, valeurSansTirage } from './formule';
-import { estOpAChoix, resoudreLeChoixDOp, type ChoixDOp, type OpAChoix } from './opAChoix';
+import { estOpAChoix, resoudreLeChoixDOp, type ChoixDOp, type OpAChoix, type OpSurUnObjet } from './opAChoix';
 import { choixDuTrait, tablesDuTirage, traitsOctroyes } from './traitOctroye';
 import { cibleTiree } from '../data/schemas/catalogue/obsessions';
 import {
@@ -276,6 +277,13 @@ import {
   maintenirLesPieces,
   objetEtContenu,
   quitterLePort,
+  isolerDuLot,
+  casesDeMain,
+  mainLibrePour,
+  prendreEnMain,
+  multiplierLeLot,
+  objetsVisables,
+  poserLEtatDeLObjet,
   sertLeDomaine,
   detruireLArmeTenue,
   retirerLePoste,
@@ -294,7 +302,8 @@ import {
   estDeFeu,
 } from './typesDeDegats';
 import { bourseBrass, setBourseBrass } from './bourse';
-import { isWeaponActive } from './weaponLoad';
+import { fromBrass } from './money';
+import { isWeaponActive, objetSourceDeLArme } from './weaponLoad';
 import { trouveDans } from './milieux';
 import { psychologieOfferte } from './psych/registry';
 import {
@@ -1352,9 +1361,9 @@ export interface OpsCtx {
   /** Branché par la couche state (`noyau/revelation.crochetDeRevelation`) : rend ce que `op` révèle de `cible` au lanceur, `quantite`
    *  étant son rayon en mètres ou son nombre d'indices. Sans crochet (moteur pur), l'op ne dit rien. #6255 */
   onRevelation?: (cible: Combatant, op: Extract<GameOp, { op: 'reveler' }>, quantite: number, ctx: OpsCtx) => EntreeDuJournal[];
-  /** Branché par la couche state (`noyau/terreDesLieux.crochetDeLaTerre`) : pose au lieu du groupe la terre de `op`, pour `n` saisons ou
+  /** Branché par la couche state (`noyau/etatsPosesDesLieux.crochetDeLEtatDuLieu`) : pose au lieu du groupe la terre de `op`, pour `n` saisons ou
    *  années, et rend ce qui s'écrit au journal. Sans crochet (moteur pur), l'op reste inerte. #6255 */
-  onTerre?: (op: Extract<GameOp, { op: 'poserLaTerre' }>, n: number) => EntreeDuJournal[];
+  onEtatDuLieu?: (op: Extract<GameOp, { op: 'poserLEtatDuLieu' }>, n: number) => EntreeDuJournal[];
   /** Branché par la couche state (`noyau/enfants.crochetDeLaConception`) : l'enfant que conçoit `parent`, qui vient de consentir, avec
    *  qui a consenti au même lancer. Sans crochet (moteur pur), le consentement tient sans effet. LDB 43 l.50 */
   onConception?: (parent: Combatant) => EntreeDuJournal[];
@@ -1382,7 +1391,8 @@ export interface OpsCtx {
   /** Ids des combattants que le lancer laisse désigner (nœud `repartition`) : ceux que le Sort touche ou, sans zone ni
    *  nombre de cibles, ceux à sa portée (`noyau/combatFlow.ciblesDesignables`). VDM 06 l.427 ; Lustria 78 l.77, l.105 */
   ciblesDesignables?: readonly string[];
-  /** Ids des combattants que le lancer a atteints, que garde un geste offert (`ActiveEffect.gesteOffert.cibles`). LDB 49 l.43 */
+  /** Ids des combattants que le lancer a atteints, que garde un geste offert (`ActiveEffect.gesteOffert.cibles`) et que compte
+   *  la Condition `touches`. LDB 49 l.43 ; ADE3 64 l.21 */
   ciblesDuSort?: readonly string[];
   /** Clause d'Avantage de groupe (AA) du Trait Redoutable (`MDG 16 l.13`) : branché par le store
    *  (`noyau/combat/advantagePool.ts` `creditOpposingAdvantage`, fourni par `turnHooks.fireTurnEdgeTriggers`
@@ -1638,7 +1648,7 @@ export const OPS_CTX_PAR_REFERENCE = ['caster', 'victime', 'hull', 'crew'] as co
  *  le nom des individus, le résolveur d'objets et les hooks de Corruption (`noyau/corruptionFlow.crochetsDeCorruption`), de perte hors coup, d'Avantage
  *  et du sol, qui reçoivent leur cible en argument (`onOpposingAdvantage` sur le porteur `caster`), et les dés eux-mêmes (relus sur les étapes
  *  sœurs — jamais recopiés). */
-export const OPS_CTX_REBATIS = ['idNeuf', 'catalogue', 'resolveTrapping', 'onCorruption', 'onCorruptionExposure', 'onProjectile', 'onPerteHorsCoup', 'onBlessureCritique', 'onDissiperLesMalefices', 'onRevelation', 'onZoneDeplacee', 'onRetraitDuJeu', 'onTerre', 'onConception', 'onFeuDuDecor', 'onPorteDuDecor', 'onTestImpose', 'onPieceMenacee', 'onChute', 'onTempsDeMaladie', 'onGainAdvantage', 'onSpendAdvantage', 'onOpposingAdvantage', 'onLacher', 'onZone', 'onInvocation', 'onReconstitution', 'onImparfaite', 'onOups', 'onTerreur', 'onPoussee', 'onTeleportation', 'onChoixDOp', 'onBetePossedee', 'onCavalier', 'onDon', 'nomDIndividu', 'des', 'onOccupant'] as const;
+export const OPS_CTX_REBATIS = ['idNeuf', 'catalogue', 'resolveTrapping', 'onCorruption', 'onCorruptionExposure', 'onProjectile', 'onPerteHorsCoup', 'onBlessureCritique', 'onDissiperLesMalefices', 'onRevelation', 'onZoneDeplacee', 'onRetraitDuJeu', 'onEtatDuLieu', 'onConception', 'onFeuDuDecor', 'onPorteDuDecor', 'onTestImpose', 'onPieceMenacee', 'onChute', 'onTempsDeMaladie', 'onGainAdvantage', 'onSpendAdvantage', 'onOpposingAdvantage', 'onLacher', 'onZone', 'onInvocation', 'onReconstitution', 'onImparfaite', 'onOups', 'onTerreur', 'onPoussee', 'onTeleportation', 'onChoixDOp', 'onBetePossedee', 'onCavalier', 'onDon', 'nomDIndividu', 'des', 'onOccupant'] as const;
 
 type CleClassee =
   | (typeof OPS_CTX_GELES)[number] | (typeof OPS_CTX_PAR_REFERENCE)[number]
@@ -1766,7 +1776,7 @@ export type RaisonSansObjet =
   | { op: 'echecDExposition'; volet: ExposureKind }
   /** Aucune armure de la matière ou de l'objet visés à user ; ou aucun Point d'Armure à perdre à `loc`, `null` sans touche. */
   | { op: 'damageArmour'; loc?: HitLocation | null }
-  | { op: 'objetPerdu' | 'reparerUnObjet' | 'prixFeint' | 'horsDuMonde' | 'augmentWeapon' | 'taillerLObjet' | 'suppressPsych' | 'deitySkillMod' | 'interruptFocus' }
+  | { op: 'objetPerdu' | 'reparerUnObjet' | 'prixFeint' | 'horsDuMonde' | 'poserLEtatDeLObjet' | 'transformerLObjet' | 'prendreEnMain' | 'inapercu' | 'augmentWeapon' | 'taillerLObjet' | 'suppressPsych' | 'deitySkillMod' | 'interruptFocus' }
   /** Aucun Sort lancé que la cible connaisse, ou dont elle ait le Talent. CRB 070 l.193, l.208 */
   | { op: 'oublierLeSort' | 'suppressTalents' }
   /** Aucun Sort à oublier. EDOC 13 l.507 */
@@ -2043,7 +2053,11 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
       const uids = ctx.objet === undefined ? undefined : [ctx.objet].flat();
       return !uids || c.items?.some((it) => uids.includes(it.uid) && (!!o.qualite || !!it.destroyed || degatsSubis(it) > 0)) ? null : { op: 'reparerUnObjet' };
     }
-    case 'prixFeint': case 'horsDuMonde': return [ctx.objet ?? []].flat().length ? null : { op: o.op };
+    case 'prixFeint': case 'horsDuMonde':
+      return (o.op === 'horsDuMonde' && o.reprendre ? c.items?.some((i) => i.horsDuMonde?.sort === ctx.sourceSpellId) : [ctx.objet ?? []].flat().length) ? null : { op: o.op };
+    case 'inapercu': case 'poserLEtatDeLObjet': case 'transformerLObjet': case 'prendreEnMain':
+      if (o.op === 'inapercu' && !o.cibleObjet && o.objet === undefined) return null;
+      return (o.cibleObjet ? objetsVisables(c, o.cibleObjet, cat) : [o.objet ?? ctx.objet ?? []].flat()).length ? null : { op: o.op };
     case 'taillerLObjet': return !o.armures || armuresARajuster(c, o).length ? null : { op: 'taillerLObjet' };
     case 'suppressPsych':
       return c.psychTraits?.length || effectivePsychTraits(c, cat).length || isFrenzyCapable(c, cat) ? null : { op: 'suppressPsych' };
@@ -2078,6 +2092,10 @@ export function reussiteSansObjet(c: Combatant, ops: readonly GameOp[], ctx: Con
  *  LDB 46 l.55-75 */
 export const sansObjetDeLaRangee = (c: Combatant, ops: readonly GameOp[], ctx: ContexteDeRetrait): EntreeDuJournal[] =>
   ops.flatMap((o) => { const raison = opSansObjet(c, o, ctx); return raison ? [entreeSansObjet(c, raison)] : []; });
+
+/** La minute de jeu où finit la durée `duree` d'une op sur un objet, comptée du contexte ; `undefined`, à demeure. */
+const minuteDeFin = (duree: Duration, { now = 0 }: Pick<OpsCtx, 'now'>): number | undefined =>
+  (duree.scale === 'clock' ? duree.until : duree.scale === 'rounds' ? now + duree.left * TIME_COST.combatRound : undefined);
 
 /** L'entité qui joue les ops du contexte `ctx` : sa `source`, sinon le sort `sourceSpellId` ; aucune sans l'une ni l'autre. */
 export const sourceDuCtx = (ctx: Pick<OpsCtx, 'source' | 'sourceSpellId'>): EffectSource | undefined =>
@@ -2185,6 +2203,17 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
     return deTombe(ctx, cleDeDe(rang, champ));
   };
   const objetsEnJeu = (): ItemInstance[] => (target.items ?? []).filter((it) => uidsEnJeu.includes(it.uid));
+  /** Les objets de la cible que joue l'op `o` : l'instance désignée, ceux de son `cibleObjet`, sinon ceux en jeu ; aucun quand la cible, à
+   *  qui le choix revient, doit encore le faire. */
+  const uidsRetenus = (o: OpSurUnObjet): readonly string[] => {
+    if (o.objet !== undefined) return [o.objet];
+    if (!o.cibleObjet) return uidsEnJeu;
+    const encMax = o.cibleObjet.encMax === undefined ? {} : { encMax: formuleDuCtx(o.cibleObjet.encMax, sujets, ctx) };
+    const objets = objetsVisables(target, o.cibleObjet, cat, encMax).filter(({ lieu }) => o.op !== 'prendreEnMain' || lieu !== 'tenu');
+    if (!estOpAChoix(o)) return objets.map(({ uid }) => uid);
+    if (objets.length > 1 && ctx.onChoixDOp?.(target, o, objets.map(({ uid, label }) => ({ key: uid, label })), { ...ctx, objet: uidsEnJeu })) return [];
+    return objets.slice(0, 1).map(({ uid }) => uid);
+  };
   const auMoinsUnObjetEnJeu = (op: string): [ItemInstance, ...ItemInstance[]] => {
     const [premier, ...autres] = objetsEnJeu();
     return [garanti(premier, uidsEnJeu[0] ?? op, 'objet en jeu'), ...autres];
@@ -2679,9 +2708,16 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       }
       case 'prixFeint':
       case 'horsDuMonde': {
+        if (o.op === 'horsDuMonde' && o.reprendre) {
+          for (const it of (target.items ?? []).filter((i) => i.horsDuMonde?.sort === ctx.sourceSpellId)) {
+            delete it.horsDuMonde;
+            if (!it.inside) appliquer({ op: o.op, reprendre: true }, undefined, objetTenu(it));
+          }
+          recomputeLoadout(target, cat);
+          break;
+        }
         const duree = durationFromOp(o, ctx, sujets);
-        const maintenant = ctx.now ?? 0;
-        const jusquA = duree.scale === 'clock' ? duree.until : duree.scale === 'rounds' ? maintenant + duree.left * TIME_COST.combatRound : undefined;
+        const jusquA = minuteDeFin(duree, ctx);
         const echeance = jusquA === undefined ? {} : { jusquA };
         for (const objet of objetsEnJeu()) {
           const dureeDuSort: Duration = jusquA === undefined ? duree : { scale: 'clock', until: jusquA };
@@ -2691,12 +2727,61 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
             appliquer({ op: o.op, facteur }, dureeDuSort, objetTenu(objet));
           } else {
             const sort = garanti(ctx.sourceSpellId, o.op, 'sort qui range l’objet');
-            for (const it of objetEtContenu(target, objet)) it.horsDuMonde = { sort, ...echeance };
+            for (const it of objetEtContenu(target, objet)) it.horsDuMonde = { sort, ...echeance, ...(o.fin ? { rendu: true } : {}), ...(o.reprise ? { parLeSort: true } : {}) };
             quitterLePort(target, objet);
             appliquer({ op: o.op }, dureeDuSort, objetTenu(objet));
           }
         }
         recomputeLoadout(target, cat);
+        break;
+      }
+      case 'poserLEtatDeLObjet': {
+        const duree = o.etat === 'conserve' ? durationFromOp(o, ctx, sujets) : undefined;
+        const jusquA = duree && minuteDeFin(duree, ctx);
+        const nombre = o.nombre === undefined ? Infinity : Math.round(formuleDuCtx(o.nombre, sujets, ctx));
+        for (const objet of poserLEtatDeLObjet(target, uidsRetenus(o), { id: o.etat, ...(jusquA === undefined ? {} : { jusquA }) }, nombre, ctx.idNeuf, cat)) {
+          appliquer({ op: o.op, etat: o.etat }, jusquA === undefined ? undefined : { scale: 'clock', until: jusquA }, objetTenu(objet));
+        }
+        break;
+      }
+      case 'prendreEnMain': {
+        for (const uid of uidsRetenus(o)) {
+          const objet = isolerDuLot(target, uid, ctx.idNeuf, cat);
+          objet.inside = undefined;
+          const arme = objet.kind === 'melee' || objet.kind === 'distance';
+          prendreEnMain(target, objet, arme ? mainLibrePour(target, objet, cat) ?? (casesDeMain(target, cat).main ? 'main' : undefined) : undefined, cat);
+          recomputeLoadout(target, cat);
+          appliquer({ op: o.op }, undefined, objetTenu(objet));
+        }
+        break;
+      }
+      case 'transformerLObjet': {
+        const { en } = o;
+        const quantite = o.quantite === undefined ? undefined : Math.max(1, Math.round(formuleDuCtx(o.quantite, sujets, ctx)));
+        for (const uid of uidsRetenus(o)) {
+          const arme = target.weapons.find((w) => w.uid === uid);
+          const objet = arme ? objetSourceDeLArme(target, arme) : target.items?.find((i) => i.uid === uid);
+          if ('memeObjet' in en) {
+            if (!objet || quantite === undefined) continue;
+            multiplierLeLot(target, uid, quantite, ctx.idNeuf, cat);
+            appliquer({ op: o.op, en, quantite }, undefined, objetTenu(objet));
+            continue;
+          }
+          if (!objet) {
+            const fait = detruireLObjetVise(target, uid, cat);
+            if (fait) emettre(target, fait);
+            continue;
+          }
+          const change = isolerDuLot(target, objet.uid, ctx.idNeuf, cat);
+          const neuf = itemFromGive({ trappingId: 'objet' in en ? en.objet.id : en.matierePremiere.id, qty: quantite }, ctx.idNeuf, source, ctx.resolveTrapping, contexteDeNaissanceDObjet(target, cat), cat);
+          neuf.uid = change.uid;
+          if ('matierePremiere' in en) Object.assign(neuf, { enc: change.enc, valeurDeMarche: fromBrass(valeurDeLObjet(change, cat)) });
+          retirerLesUnites(target, { [change.uid]: unitesDeLObjet(change) }, [], undefined, cat);
+          if ('matierePremiere' in en && ctx.onLacher && target.pos) ctx.onLacher(target, neuf);
+          else recevoirLObjet(target, neuf, cat);
+          mettreEnJeu([...uidsEnJeu.filter((u) => u !== uid), neuf.uid]);
+          appliquer({ op: o.op, en, ...(quantite === undefined ? {} : { quantite }) }, undefined, objetTenu(change));
+        }
         break;
       }
       case 'poserDesQualites': {
@@ -3306,6 +3391,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           ...(o.menace ? { testModMenace: o.menace } : {}),
           ...(o.domains ? { testModDomains: o.domains } : {}),
           ...(o.saufContexte ? { testModSaufContexte: o.saufContexte } : {}),
+          ...(o.siVise ? { testModSiVise: true as const } : {}),
           ...(o.skills ? { testModSkills: o.skills } : {}),
         });
         appliquer(charge, duree);
@@ -3712,8 +3798,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         target.activeEffects = [...(target.activeEffects ?? []), { label: nomDeSource(ctx), bonus: 0, duration: durationFromCtx(ctx), passive: [{ op: 'concevoir' }], ...(source ? { source } : {}), ...traceDuLancement(ctx) }];
         lines.push(...(ctx.onConception?.(target) ?? []));
         break;
-      case 'poserLaTerre':
-        lines.push(...(ctx.onTerre?.(o, Math.max(0, formuleDuCtx(o.duree.n, sujets, ctx))) ?? []));
+      case 'poserLEtatDuLieu':
+        lines.push(...(ctx.onEtatDuLieu?.(o, Math.max(0, formuleDuCtx(o.duree.n, sujets, ctx))) ?? []));
         break;
       case 'reveler': {
         const quantite = Math.max(0, formuleDuCtx(o.radiusMeters ?? o.nombre ?? 1, sujets, ctx)), nombre = o.radiusMeters === undefined || o.nombre === undefined ? quantite : Math.max(0, formuleDuCtx(o.nombre, sujets, ctx));
@@ -3986,6 +4072,14 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'peurInspiree':
       case 'tempsSuspendu': {
         const duree = durationFromCtx(ctx);
+        if (o.op === 'inapercu' && (o.cibleObjet || o.objet !== undefined)) {
+          const jusquA = minuteDeFin(duree, ctx);
+          for (const objet of uidsRetenus(o).flatMap((uid) => target.items?.find((i) => i.uid === uid) ?? [])) {
+            objet.inapercu = jusquA === undefined ? {} : { jusquA };
+            appliquer({ op: o.op, forme: o.forme }, duree, objetTenu(objet));
+          }
+          break;
+        }
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({
           label: nomDeSource(ctx), bonus: 0, duration: duree, passive: [structuredClone(o)], ...(source ? { source } : {}),
@@ -4131,8 +4225,10 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       // MSRC 04 l.211
       case 'suspendreLObjet': {
         const duree = durationFromCtx(ctx);
-        suspendSource(target, { category: 'trappings', id: o.origine.id }, duree, nomDeSource(ctx), `suspension/${o.origine.id}`);
-        appliquer(o, duree);
+        // ADE3 47 l.67
+        const origines = o.origine ? [o.origine.id] : [...new Set(objetsAuMonde(target).flatMap((i) => (i.trappingId && estUnObjetMagique(i, cat) ? [i.trappingId] : [])))];
+        for (const id of origines) suspendSource(target, { category: 'trappings', id }, duree, nomDeSource(ctx), `suspension/${id}`);
+        if (origines.length) appliquer(o, duree);
         break;
       }
       // CRB 070 l.206 ; CRB 065 l.67

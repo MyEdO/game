@@ -14,7 +14,7 @@ const porteLOp = (spell: SortAObjet, retenir: (o: Partial<GameOp>) => boolean): 
   !opsRetenues(spell.effects, (n) => retenir(n as Partial<GameOp>)).next().done;
 
 /** Le sort détruit-il l'objet qu'il vise ? CRB 071 l.444 */
-export const detruitSonObjet = (spell: SortAObjet): boolean => porteLOp(spell, (o) => o.op === 'objetPerdu' && o.tirage === 'vise');
+export const detruitSonObjet = (spell: SortAObjet): boolean => porteLOp(spell, (o) => (o.op === 'objetPerdu' && o.tirage === 'vise') || (o.op === 'transformerLObjet' && !!o.en && 'matierePremiere' in o.en));
 
 /** Les objets de `cible` que vise `spell` de `lanceur`, le choix d'office en tête : pour un sort qui répare, les objets
  *  brisés aussi, le détruit puis le plus endommagé d'abord. `drs` : ceux du lancer, absents avant lui, où rien ne borne encore

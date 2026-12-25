@@ -142,14 +142,15 @@ describe('Ranald, les rôdeurs et les joueurs (DSLF 018, DSLF 019)', () => {
     const entend = (de: string, a: string) => sonParvient(lu(b, de), lu(b, a));
     expect([entend('hors', 'e'), entend('e', 'hors'), entend('mage', 'hors')]).toEqual([false, true, true]);
   });
-  it('Visage du pauvre met l’objet choisi hors du monde, une heure par DR, une au moins', () => {
+  it('Visage du pauvre met hors du monde tout ce qui a de la valeur, une heure par DR, une au moins', () => {
     for (const [dr, heures] of [[0, 1], [3, 3]]) {
       const b = ouvrir('4e', [mage({ items: [objet('dague'), objet('sac-a-dos')] })], {}, false);
-      lancer(b, 'visage-du-pauvre', { objet: 'dague', dr });
+      lancer(b, 'visage-du-pauvre', { dr });
       const cache = () => lu(b, 'mage').items!.filter((i) => i.horsDuMonde).map((i) => i.uid);
       b.getState().avancerLHorloge(heures * 60 - 1);
-      expect(cache()).toEqual(['dague']);
+      expect(cache()).toEqual(['dague', 'sac-a-dos']);
       b.getState().avancerLHorloge(2);
+      draineCascade(b.getState, 40, () => 50);
       expect(cache()).toEqual([]);
     }
   });
