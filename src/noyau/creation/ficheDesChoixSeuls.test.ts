@@ -210,8 +210,11 @@ describe('garde sur tout le catalogue : le héros final du brouillon complet est
         jokersNonDesignes.push(...enSus.map((s) => `${ou} : ${cle(s)}`));
         for (const s of enSus) if (s.advances !== 0 || !jokers.has(s.id)) ecarts.push(`${ou} : ${cle(s)} à ${s.advances}`);
         // `buildHero` pose le signe et l'Entreprise de départ après `heroDesChoix`.
-        const { star: _signe, entrepriseDeDepart: _entreprise, ...construit } = heros;
-        const sansJokers = { ...tem, skills: tem.skills.filter((s) => tenues.has(cle(s))) };
+        const { star: _signe, entrepriseDeDepart: _entreprise, ...compose } = heros;
+        // Un joker de carrière que le dé désigne sur une Compétence d'espèce tenue la range au rang du joker.
+        const parCle = (skills: Combatant['skills']) => [...skills].sort((a, b) => cle(a).localeCompare(cle(b)));
+        const construit = { ...compose, skills: parCle(compose.skills) };
+        const sansJokers = { ...tem, skills: parCle(tem.skills.filter((s) => tenues.has(cle(s)))) };
         if (JSON.stringify(sansJokers) !== JSON.stringify(construit)) ecarts.push(`${ou} : héros différent`);
       }
     }

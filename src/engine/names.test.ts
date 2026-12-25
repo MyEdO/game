@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { cleDeDe } from './faitsDOp';
-import { generateName } from './names';
-import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { banqueDeNoms, generateName } from './names';
+import { catalogueDeTest, documentDeRaceDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
 import { sourceAuxFaces, sourceDeLaGraine } from '../noyau/rollSeam';
@@ -34,6 +34,15 @@ describe('generateName — banques de noms', () => {
       expect(startsWithOne(f, banque('nain').femaleFirstNames), f).toBe(true);
       expect(f).toMatch(/(sdottir|sniz)$/);
     }
+  });
+
+  it('Nain : le nom complet ajoute un nom de clan au nom d’usage, que le PNJ de scène dit seul (LDB 05 l.641-645)', () => {
+    const { reservoirs, nomAuxRangs } = banqueDeNoms('nain', 'M', cat)!;
+    const { maleFirstNames: [prenom], femaleFirstNames, lastNameSuffixes, clanNames } = banque('nain');
+    const parents = [...banque('nain').maleFirstNames, ...femaleFirstNames].filter((p) => !p.includes(' '));
+    expect(reservoirs[3]).toEqual(clanNames);
+    expect(nomAuxRangs([1, 2, 1, 3])).toBe(`${prenom} ${parents[1]}${lastNameSuffixes!.M[0]} ${clanNames![2]}`);
+    for (let s = 1; s <= 25; s++) expect(endsWithOne(tirer('nain', 'M', s)!, clanNames!)).toBe(false);
   });
 
   it('le parent du patronyme nain vient du pool de prénoms nains (mono-mot)', () => {
@@ -74,6 +83,26 @@ describe('generateName — banques de noms', () => {
   ] as const)('Ogre traditionnel : les faces %i et %i donnent %s', (racine, terminaison, attendu) => {
     const faces = new Map([racine, terminaison].map((face, rang) => [cleDeDe(rang, 'nom:ogre'), face]));
     expect(generateName('ogre', 'F', 'ogre', sourceAuxFaces(faces).des, cat)).toBe(attendu);
+  });
+
+  // TOS 41 l.9-28
+  it.each([
+    ['la composante médiane posée', [1, 2, 3, 4, 5], 'AbeC Rudevent'],
+    ['aucune composante médiane', [1, 4, 3, 4, 5], 'AC Rudevent'],
+  ] as const)('prénom à trois composantes et nom composé : %s', (_, faces, attendu) => {
+    const race = { ...documentDeRaceDeTest('race-composee', { book: 'livre-de-test' }), firstNamePrefixes: ['A', 'B'], firstNameMiddles: ['a', 'be'], firstNameSuffixes: ['a', 'b', 'C'],
+      lastNamePrefixes: ['Un', 'Deux', 'Trois', 'Rude'], lastNameEndings: ['a', 'b', 'c', 'd', 'vent'] };
+    expect(generateName('race-composee', 'F', 'composee', sourceAuxFaces(new Map(faces.map((face, rang) => [cleDeDe(rang, 'nom:composee'), face]))).des, catalogueDeTest({ 'races.json': [race] as never }))).toBe(attendu);
+  });
+
+  it('l’Elfe noir compose son prénom et son nom de guerre (TOS 41 l.9-28)', () => {
+    const elfe = banque('elfe-noir');
+    for (let s = 1; s <= 25; s++) {
+      const [prenom, guerre, ...reste] = tirer('elfe-noir', 'F', s)!.split(' ');
+      expect(reste).toEqual([]);
+      expect([elfe.firstNamePrefixes!.some((p) => prenom.startsWith(p)), elfe.firstNameSuffixes!.some((x) => prenom.endsWith(x)),
+        elfe.lastNamePrefixes!.some((p) => elfe.lastNameEndings!.some((e) => guerre === p + e))], `${prenom} ${guerre}`).toEqual([true, true, true]);
+    }
   });
 
   it('CHAQUE species de la création résout son pool (par refChar) et produit un nom (M et F)', () => {

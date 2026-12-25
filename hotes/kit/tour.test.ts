@@ -67,18 +67,20 @@ describe('la fenêtre de combat du kit', () => {
     const garniture = {
       type: 'entite', id: 'rapide/1', nom: 'Emplacement 2', ton: 'neutre', elements: [
         ligne('rapide/1/occupant', 'Sa fiche'), { ...geste, id: 'rapide/1/vider', libelle: 'Vider la case', jeu: garnir(0) },
-        choix('rapide/1/incantation', 'Lancer ce sort', [{ ...geste, id: 'a', libelle: 'Alerte', presse: true, jeu: garnir(1) }, { ...geste, id: 'b', libelle: 'Choc', detail: 'Déjà en 3', jeu: garnir(2) }]),
+        choix('rapide/1/incantation', 'Lancer ce sort', [{ ...geste, id: 'a', libelle: 'Alerte', presse: true, jeu: garnir(1) }, { ...geste, id: 'b', libelle: 'Choc', detail: 'Déjà en 3', refus: 'l’Action est prise', jeu: garnir(2) }]),
       ],
     } satisfies Entite;
     const page = poser(tourDeCombat({ 'combat.actif': [{ type: 'entite', id: 'mira', nom: 'Mira', ton: 'neutre', elements: [] }], 'combat.rapides': [plein, ligne('rapide/1', 'Libre')] }, dessins, { garniture }));
     expect([...page.querySelectorAll<HTMLElement>('#rapides [data-menu]')].map((c) => c.dataset.menu)).toEqual(['rapide/0', 'rapide/1']);
     const libre = page.querySelector<HTMLButtonElement>('#rapides [data-a="garnir"]')!;
-    expect([libre.dataset.id, libre.disabled]).toEqual(['rapide/1', false]);
+    expect([libre.dataset.id, libre.disabled, libre.getAttribute('aria-label'), libre.parentElement!.textContent], 'sans mot').toEqual(['rapide/1', false, 'Case 2, libre', '2']);
     expect([...page.querySelectorAll('#liste .rub')].map((r) => r.textContent)).toEqual(['Emplacement 2', 'Lancer ce sort']);
     expect(page.querySelector('#liste .glose')?.textContent).toBe('Sa fiche');
     expect([...page.querySelectorAll('#liste [data-jeu]')].map((b) => [b.textContent, b.classList.contains('armee'), jeuDuClic(b)])).toEqual([
       ['Vider la case', false, garnir(0)], ['Alerte', true, garnir(1)], ['Choc', false, garnir(2)],
     ]);
+    const refusee = [...page.querySelectorAll<HTMLButtonElement>('#liste [data-jeu]')][2];
+    expect([refusee.disabled, refusee.classList.contains('fermee'), refusee.dataset.bulle], 'refusé à cet instant, il se range').toEqual([false, true, 'l’Action est prise\nDéjà en 3']);
     expect(page.querySelector('#liste [data-a="garnir"]')?.getAttribute('data-id'), 'la croix le referme').toBe('rapide/1');
   });
 

@@ -2,7 +2,7 @@
  *  chaque siège mène la sienne et la voit par les yeux de son camp, et chaque bande rentre au monde. */
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import {
-  candidatsOfferts, combattantEnVue, compagnieParId, effectifDeLaCompagnie, exporterLaSauvegarde, fenetreDuJeu, flowFromEffects, lireSave, partieVueDuSiege,
+  candidatsOfferts, combattantEnVue, compagnieParId, effectifDeLaCompagnie, exporterLaSauvegarde, fenetreDuJeu, flowFromEffects, hasCondition, lireSave, partieVueDuSiege,
   type Combatant, type Intention, type ResultatDeLAppel, type SaveGame,
 } from '../../../src/noyau';
 import type { Effect } from '../../../src/data/schemas/defs-scenes/effets';
@@ -22,6 +22,7 @@ import type { OrdreDeCampagne } from '../../../src/noyau/tourDeCampagne';
 import { collectionDuCatalogue } from '../../../src/data/schemas/catalogue/catalogue';
 import { composerLeJeu } from '../../../src/hote/catalogue';
 import { resetDesFixes, setDesFixes } from '../../../src/engine/fixedDie';
+import { blessuresPosees } from '../../../src/engine/characteristics';
 import { campOf } from '../../../src/engine/relations';
 import { ouvrirLeBanc } from '../../../src/noyau/banc.testkit';
 import { appliquerLIntentionDUnSiege, intentionAuJeu } from '../../../src/noyau/intentionsDeSiege';
@@ -127,10 +128,13 @@ beforeAll(() => {
   o.partie.fermer();
 }, 240_000);
 
-/** `save`, où nulle bande de joueur ne rompt au Test de déroute, et où le premier de chacune connaît un Sort et sait le lancer. */
+/** `save`, où nulle bande de joueur ne rompt au Test de déroute, où chacun tient vingt Blessures de plus, et où le premier de chacune connaît un Sort et sait le lancer. */
 const avecUnSorcier = (save: SaveGame): SaveGame => {
   const { party, compagnies } = save.data;
-  const tenace = (h: Combatant): Combatant => ({ ...h, characteristics: { ...h.characteristics, sociabilite: 99 } });
+  const tenace = (h: Combatant): Combatant => {
+    const porteur = { ...h, characteristics: { ...h.characteristics, sociabilite: 99 } };
+    return { ...porteur, wounds: blessuresPosees(porteur, h.wounds.max + 20) };
+  };
   const sorcier = (h: Combatant): Combatant => tenace({
     ...h, spells: ['flechette'], characteristics: { ...h.characteristics, intelligence: 95 }, talents: [...h.talents, { talentId: 'magie-mineure', times: 1 }],
     skills: [...h.skills, { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 60 }],
@@ -230,21 +234,24 @@ function fidele(s: Jeu, vue: ReturnType<typeof etat>): void {
   expect([vue.battle!.stances, vue.actorMove?.id, vue.actorAim?.fromId, vue.actorAoe?.casterId].filter((x) => typeof x === 'string' && caches.has(x))).toEqual([]);
 }
 
-/** Les gestes d'un joueur à son tour, sur sa vue, chacun une fois : le Sort de son actif sur l'adversaire en vue le plus proche, un
- *  coup, une charge, un pas vers lui, un coup encore. */
+/** Les gestes d'un joueur à son tour, sur sa vue, chacun une fois, contre l'adversaire en vue le plus proche, qui n'a plus de
+ *  Blessures en dernier : son Sort à portée, que le clic suivant confirme, un coup, une charge, un pas vers lui, un coup encore. */
 const attaquerDeSaVue = (faits: Set<string>) => (vue: Jeu): Intention | null => {
   const b = vue.battle!;
   const a = b.combatants.find((c) => c.id === b.order[b.turn])!;
   const loin = (p: Pt, q: Pt) => Math.max(Math.abs(p.x - q.x), Math.abs(p.y - q.y));
-  const [cible] = b.combatants.filter((c) => campOf(c) !== campOf(a) && c.pos && a.pos && !c.outOfRencontre && !c.dead && c.wounds.current > 0).sort((x, y) => loin(x.pos!, a.pos!) - loin(y.pos!, a.pos!));
+  const cibles = b.combatants.filter((c) => campOf(c) !== campOf(a) && c.pos && a.pos && !c.outOfRencontre && !c.dead && !hasCondition(c, 'inconscient'))
+    .sort((x, y) => Number(y.wounds.current > 0) - Number(x.wounds.current > 0) || loin(x.pos!, a.pos!) - loin(y.pos!, a.pos!));
+  const [cible] = cibles;
   if (!cible) return null;
   const uneFois = (quoi: string, intention: { type: string; args: unknown[] } | null) => {
     const cle = `${b.round}/${a.id}/${quoi}`;
     return intention && !faits.has(cle) && faits.add(cle) ? intention as Intention : null;
   };
   const clic = (pos: Pt, id: string | null, plus = {}) => ({ type: 'cliquerLaCase', args: [pos, id, { confirm: true, ...plus }] });
-  const pas = (n: number) => uneFois(`pas ${n}`, loin(a.pos!, cible.pos!) > n ? clic({ x: a.pos!.x + n * Math.sign(cible.pos!.x - a.pos!.x), y: a.pos!.y }, null) : null);
-  return uneFois('sort', a.spells?.includes('flechette') && !b.acted && loin(cible.pos!, a.pos!) <= 8 ? { type: 'incanterLeSort', args: [a.id, 'flechette', cible.id] } : null)
+  const pas = (n: number) => uneFois(`pas ${n}`, loin(a.pos!, cible.pos!) > n ? clic({ x: a.pos!.x + n * Math.sign(cible.pos!.x - a.pos!.x), y: a.pos!.y + Math.max(-n, Math.min(n, cible.pos!.y - a.pos!.y)) }, null) : null);
+  const aPortee = a.spells?.includes('flechette') && !b.acted ? cibles.find((c) => loin(c.pos!, a.pos!) <= 8) : undefined;
+  return uneFois('sort', aPortee ? { type: 'incanterLeSort', args: [a.id, 'flechette', aPortee.id] } : null)
     ?? uneFois('coup', b.acted ? null : clic(cible.pos!, cible.id))
     ?? uneFois('charge', b.acted ? null : clic(cible.pos!, cible.id, { intentionId: 'charge' }))
     ?? pas(4) ?? pas(2)
@@ -480,7 +487,7 @@ describe('la bataille entre deux joueurs', () => {
     const banc = ouvrirLeBanc({ catalogue: CATALOGUE, etat: etat(d) });
     runFlow(banc.getState, banc.setState, flowFromEffects([{ type: 'setFlag', flag: 'terrain-connu', value: true } as Effect]));
     const mort = { ...effectifDeLaCompagnie(etat(d), bandes[1])[0], pos: { x: 1, y: 1 } };
-    crochetsDInvocation(banc.getState, banc.setState).onReconstitution({ op: 'scheduleRespawn', creature: { id: 'gobelin' }, delayDays: 3, cancelFlag: 'precautions' } as Extract<GameOp, { op: 'scheduleRespawn' }>, { jours: 3, nombre: 1 }, mort, {} as OpsCtx);
+    crochetsDInvocation(banc.getState, banc.setState).onReconstitution({ op: 'scheduleRespawn', creature: { id: 'gobelin' }, delayDays: 3, cancelFlag: 'precautions' } as Extract<GameOp, { op: 'scheduleRespawn' }>, { echeance: { jours: 3 }, nombre: 1 }, mort, {} as OpsCtx);
     const ecrites: EntreeDuJournal[] = [];
     const sourd = bus.on(EVT.LIGNE_AU_JOURNAL, ({ entree }) => { ecrites.push(entree); });
     const phrases = phrasesDe(s);
@@ -490,8 +497,12 @@ describe('la bataille entre deux joueurs', () => {
     const connu = (b: string) => (b === etat(o).compagnieDuGroupe ? etat(o).flags : compagnieParId(etat(o), b)!.flags)?.['terrain-connu'] ?? false;
     expect([...bandes, ...etat(o).compagnies.filter((c) => c.id === etat(o).compagnieDuGroupe).map((c) => c.id)].map(connu), 'le drapeau de la scène').toEqual([true, true, sieges.includes(MARC as never)]);
     for (const [rang, siege] of sieges.entries()) for (const autre of sieges.filter((x) => x !== siege)) expect(compagnieParId(etat(o), bandes[rang])!.flags?.[secretDe(autre)], 'le secret d’un autre').toBeUndefined();
-    expect(bandes.map((b) => membres(etat(o), b)), 'chaque bande rentre ; le soir a rendu une Blessure').toEqual(rendues.map((l) => l.map((h) => ({ ...h, blessures: h.mort ? h.blessures : expect.toSatisfy((n: number) => n >= h.blessures) }))));
-    const px = (b: string) => effectifDeLaCompagnie(etat(o), b).filter((h) => !h.dead).map((h) => h.xp ?? 0);
+    const captifs = etat(o).detenus.map((x) => x.heros.id);
+    const saignent = new Set(bandes.flatMap((b) => effectifDeLaCompagnie(etat(d), b)).filter((h) => hasCondition(h, 'hemorragique')).map((h) => h.id));
+    expect(rendues[vaincue].map((h) => h.id), 'les captifs sont des vaincus').toEqual(expect.arrayContaining(captifs));
+    expect(bandes.map((b) => membres(etat(o), b)), 'chaque bande rentre, sans ses captifs ; le soir a rendu une Blessure à qui ne saigne pas')
+      .toEqual(rendues.map((l) => l.filter((h) => !captifs.includes(h.id)).map((h) => ({ ...h, blessures: h.mort || saignent.has(h.id) ? expect.any(Number) : expect.toSatisfy((n: number) => n >= h.blessures) }))));
+    const px = (b: string) => effectifDeLaCompagnie(etat(o), b).filter((h) => !h.dead && !h.gages).map((h) => h.xp ?? 0);
     expect(Math.min(...px(bandes[gagnante])), 'les PX de la victoire au vainqueur, ceux de la survie aux deux : CRB 076 l.129, l.137').toBeGreaterThan(Math.max(0, ...px(bandes[vaincue])));
     expect(rendues[vaincue].filter((h) => depouilles.includes(h.id)).flatMap((h) => h.sac), 'le butin des vaincus').toEqual([]);
 
@@ -692,10 +703,10 @@ describe('la bataille entre deux joueurs', () => {
     const participant = compagnieParId(etat(d), bandes[1])!.participant!;
     const attenduDeCarl = () => { const id = fenetreDuJeu(etat(d))?.proprietaire; return !!id && effectifDeLaCompagnie(etat(d), bandes[1]).some((h) => h.id === id); };
     jouer(d, [ANNA, CARL], attenduDeCarl);
-    etat(d).poserLeReseau(PARTIR[cas](etat(d).net));
     const jet = etat(d).pendingCascade;
     for (const siege of [MARC, ANNA]) d.partie.envoyer({ type: 'jetLancer', args: ['cascade'], siege } as unknown as Intention);
     expect(etat(d).pendingCascade, 'nul autre siège ne lance le dé de Carl').toBe(jet);
+    etat(d).poserLeReseau(PARTIR[cas](etat(d).net));
     jouerLesGestesAttendus(d, [d.partie.relever()], {}, () => null);
     expect(attenduDeCarl()).toBe(false);
     revenir();

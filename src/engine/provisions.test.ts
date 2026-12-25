@@ -6,7 +6,7 @@ import { describe, it, expect } from 'vitest';
 import { catalogueDu } from './catalogueDu';
 import { fixtureText } from '../i18n/fixtureText';
 import {
-  catalogueDeTest, REGLES_DE_FAIM_ET_SOIF, REGLES_DE_GUERISON, REGLES_DES_FLUX, type LivreDeTest,
+  catalogueDeTest, REGLES_DE_FAIM_ET_SOIF, REGLES_DE_GUERISON, REGLES_DES_FLUX, livreDe, type LivreDeTest,
 } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { itemFromTrappingById } from './items';
 import { Characteristics, Combatant, ItemInstance, type UpkeepDeferTest } from './types';
@@ -25,6 +25,8 @@ import {
   feedFromMeal,
   lotPerime,
   mangerLaCale,
+  noterLeRepas,
+  lassitudeDuJour,
   vivrePerissable,
   donnerLesRations,
   joursDeVivres,
@@ -641,5 +643,28 @@ describe('régime de bord — écrit en mangeant (MDG 14 l.230-232)', () => {
     expect(mangerLaCale(cale, 1, 1, 3 * MINUTES_PER_DAY, a).repas).toEqual([BISCUITS]);
     expect(mangerLaCale(cale, 1, 1, 3 * MINUTES_PER_DAY, b)).toMatchObject({ repas: [undefined], manque: 1 });
     expect(mangerLaCale(cale, 1, 1, MINUTES_PER_DAY, a).repas).toEqual([BISCUITS]);
+  });
+});
+
+describe('la lassitude d’un vivre mangé seul (SYL 16 l.72)', () => {
+  const LASSITUDE = { apresJours: 3, chance: 20, maladie: { id: 'courante-galopante' as const } };
+  const cat = catalogueDeTest({ ...livreDe(catalogue), 'trappings.json': catalogue['trappings.json'].map((v) => (v.id === BISCUITS ? { ...v, lassitude: LASSITUDE } : v)) });
+  /** La lassitude de chacun des jours que nourrissent `repas`. */
+  const jourParJour = (repas: readonly Parameters<typeof noterLeRepas>[1][]) => {
+    const c = hero();
+    return repas.map((r) => { noterLeRepas(c, r, cat); return lassitudeDuJour(c, cat) !== undefined; });
+  };
+
+  it('menace au premier jour de trop, une fois', () => {
+    expect(jourParJour(Array(6).fill(BISCUITS))).toEqual([false, false, false, true, false, false]);
+  });
+
+  it('un autre repas remet le compte à zéro', () => {
+    expect(jourParJour([BISCUITS, BISCUITS, BISCUITS, FRAIS, BISCUITS, BISCUITS])).not.toContain(true);
+    expect(jourParJour([BISCUITS, BISCUITS, BISCUITS, 'repas', BISCUITS])).not.toContain(true);
+  });
+
+  it('un vivre sans lassitude ne menace jamais', () => {
+    expect(jourParJour(Array(6).fill(FRAIS))).not.toContain(true);
   });
 });

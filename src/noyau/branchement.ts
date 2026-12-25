@@ -1,6 +1,6 @@
 /**
  * LE BRANCHEMENT DU JEU (#2889, D7, #4862) — ce qui ferme sur le propriétaire de l'état branché (la partie, le
- * banc) : le hook `onGainCondition` du moteur, le nommeur du texte du moteur (#4017), le lecteur de faction des Groupes
+ * banc) : les hooks `onGainCondition` et `onEtatPsychologique` du moteur, le nommeur du texte du moteur (#4017), le lecteur de faction des Groupes
  * (#5474), le lecteur de l'élan en selle (#6388), l'observateur des jets (#4848), la lecture de leur porteur, la clôture de cascade et les tables du jeu. Un seul propriétaire branché par contexte JS : une seconde pose sans
  * retrait LÈVE. D'autres propriétaires peuvent être ouverts, suspendus : `suspendreLeJeuBranche` débranche celui qui
  * l'est, après qu'il a gardé ce qu'il pose (`Branchement.suspendre`).
@@ -9,7 +9,13 @@
  * qui garantit la pose, ici.
  */
 import type { Get, Set } from './flowTypes';
-import { setConditionGainedHook, setWoundsLostHook, finDEffet, removeActiveEffects } from '../engine/conditions';
+import {
+  poserLaReactionPsychologique,
+  setConditionGainedHook,
+  finDEffet,
+  removeActiveEffects,
+  setWoundsLostHook,
+} from '../engine/conditions';
 import type { Applique } from '../engine/faits';
 import { poserLeNommeur } from '../engine/nom';
 import { poserLeNommeurDeLieu } from '../engine/nomDeLieu';
@@ -35,7 +41,11 @@ import { nomEnVue, nomObserve } from './visionDuGroupe';
 import { factionDuMembre } from './compagnies';
 import { marquerLeChefDeGuerre, setClotureDeCascade } from './cascade';
 import { dispatchCascadeDone } from './combatSlice';
-import { handleConditionGained, handleWoundsLost } from './combat/triggeredTest';
+import {
+  handleConditionGained,
+  jouerLEtatPsychologique,
+  handleWoundsLost,
+} from './combat/triggeredTest';
 import { interrompreParUnePerte } from './combatFlow';
 import { apportsDuPorteur, lireLePorteur, porteurDuJet } from './soldeDuJet';
 import { engagerLUsage, usageDeLIA } from './usagesDeSeanceDuJet';
@@ -59,9 +69,10 @@ export function brancherLeJeu(b: Branchement, tables: TablesDuJeu): void {
   const { get, set } = b;
   poserLesTables(tables);
   setConditionGainedHook((c, name, faits) => handleConditionGained(get, set, c, name, faits));
-  setWoundsLostHook((c, perdues) => {
+  poserLaReactionPsychologique((c, type) => jouerLEtatPsychologique(get, set, c, type));
+  setWoundsLostHook((c, perdues, types) => {
     interrompreParUnePerte(get, set, c);
-    handleWoundsLost(get, set, c, perdues);
+    handleWoundsLost(get, set, c, perdues, types);
   });
   poserLeNommeur((id) => {
     const s = get();
@@ -120,6 +131,7 @@ export function debrancherLeJeu(): void {
   branche = null;
   retirerLesTables();
   setConditionGainedHook(undefined);
+  poserLaReactionPsychologique(undefined);
   setWoundsLostHook(undefined);
   poserLeNommeur(undefined);
   poserLeNommeurDeLieu(undefined);

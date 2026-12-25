@@ -1353,9 +1353,9 @@ describe('l’éditeur de carte par le pont, le combat et l’ameublement', () =
     for (const edition of [{ geste: 'relancer', etape: 'niveau' }, { geste: 'tirer', generateur: 'absent' }]) expect(erreurDe(appel('editer', { edition })).categorie, JSON.stringify(edition)).toBe('validation');
 
     const tire = presser(pose, 'tirage/tirer/pnj-de-l-empire');
-    expect(etapes(tire).map((l) => l.split(' : ')[0])).toEqual(['Espèce', 'Carrière', 'Niveau', 'Sexe']);
+    expect(etapes(tire).map((l) => l.split(' : ')[0])).toEqual(['Espèce', 'Carrière', 'Niveau', 'Sexe', 'Trait de caractère', 'Motivation', 'Ambition', 'Manie']);
     const relance = presser(tire, 'tirage/etape/niveau/relancer');
-    expect(etapes(relance).map((l, i) => l === etapes(tire)[i]), 'le Niveau seul change').toEqual([true, true, false, true]);
+    expect(etapes(relance).map((l, i) => l === etapes(tire)[i]), 'le Niveau seul change').toEqual([true, true, false, true, true, true, true, true]);
     const fige = presser(relance, 'tirage/figer');
     expect(etapes(fige)).toEqual([]);
     expect(erreurDe(appel('editer', { edition: { geste: 'relancer', etape: 'niveau' } })).categorie).toBe('validation');

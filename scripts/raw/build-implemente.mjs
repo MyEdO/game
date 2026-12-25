@@ -252,6 +252,19 @@ export function fieldBlockMask(lines) {
   return { isHeader, inFieldBlock, endIdxOf }
 }
 
+/** Les lignes écrites pour le lecteur du guide (`scripts/docs/guide/regles.mjs`), de `### Règle` à `### Preuves` compris :
+ *  elles n'ouvrent pas de sujet et n'en portent pas les réfs. */
+function lignesDuLecteur(lines) {
+  const lues = new Set()
+  let dedans = false
+  lines.forEach((ln, i) => {
+    dedans ||= ln === '### Règle'
+    if (dedans) lues.add(i)
+    if (ln === '### Preuves') dedans = false
+  })
+  return lues
+}
+
 /** Parse les champs Implémente et les anomalies de début de ligne. Une preuve d’implémentation
  *  peut désigner une référence ponctuelle de la section qui identifie sa règle. */
 export function parseFiche(relatif, content) {
@@ -270,7 +283,9 @@ export function parseFiche(relatif, content) {
   const exigerChampPourLaPreuve = () => {
     if (preuve) throw erreurDePreuve(preuve.row, 'sans champ « Implémente »')
   }
+  const lecteur = lignesDuLecteur(lines)
   for (let i = 0; i < lines.length; i++) {
+    if (lecteur.has(i)) continue
     const ln = lines[i]
     const h = HEADING_RE.exec(ln)
     if (h) {

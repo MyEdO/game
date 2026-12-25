@@ -105,7 +105,7 @@ export interface GestesDeLObjet {
   evaluer: GesteFermable | null;
   /** Un objet non identifié d'un héros, jamais détecté (LDB 10 l.336). */
   detecter: GesteFermable | null;
-  /** Une armure abîmée qu'un héros sait réparer (`reparationParUnHeros`). LDB 63 l.66 */
+  /** Une arme ou une armure abîmée qu'un héros sait réparer (`reparationParUnHeros`). LDB 62 l.135 ; LDB 63 l.66 ; CRB 031 l.17, l.21 */
   reparer: GesteFermable | null;
   /** Une armure qui va mal au héros qui la porte, qu'un héros sait lui ajuster (`reparationParUnHeros`). ADE3 22 l.27 */
   ajuster: GesteFermable | null;

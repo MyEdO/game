@@ -2197,26 +2197,27 @@ function rapidesDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }): (Bouto
 /** La garniture de l'emplacement rapide `id` (celui de sa case, `rapidesDuCombat`) d'une barre ouverte, que l'hôte ouvre sur
  *  lui : ce que la case tait (son refus, sinon son détail), le bouton qui la vide si elle est pleine, puis tout ce que
  *  l'actif peut y ranger (`garnituresDe`), les modèles d'abord, groupés par leur action, puis les actions par leur part de
- *  l'économie du tour ; pressé, ce qui l'occupe ; détaillé, ce qu'une autre case porte déjà. `null` hors de la barre
- *  ouverte. MyEdO/game#7778 */
+ *  l'économie du tour ; pressé, ce qui l'occupe ; détaillé, ce qu'une autre case porte déjà ; refusé, ce qui ne se joue pas
+ *  à cet instant, au bas de son groupe, et qui se range quand même. `null` hors de la barre ouverte. MyEdO/game#7778 */
 export function garnitureDuRapide(etat: Jeu & { readonly catalogue?: Catalogue }, id: string): Entite | null {
   const barre = etatDeLaBarre(etat);
   const cases = rapidesDuCombat(etat);
   const k = cases.findIndex((e) => e.id === id);
   if (barre.forme !== 'ouverte' || k < 0) return null;
   const occupant = cases[k];
+  const cat = catalogueDu(etat);
   const rang = RANGS_RAPIDES[k];
   const rangs = emplacementsRapides(etat, barre.active).map((r) => r && cleEntree(r.entree));
   const poser = (nom: string, libelle: string, garniture: string | null): Pick<Bouton, 'type' | 'id' | 'libelle' | 'jeu' | 'focus' | 'touche' | 'refus'> => ({
     type: 'bouton', id: `${id}/${nom}`, libelle, jeu: { type: NOM_DE_VERBE.garnirLEmplacement, args: [barre.active.id, rang, garniture] }, focus: false, touche: null, refus: null,
   });
   const groupes = new Map<string, Choix>();
-  const [modeles, uniques] = [false, true].map((unique) => garnituresDe(etat, barre.active).filter((g) => (g.entree.cle === g.entree.actionId) === unique).map((g) => ({ ...g, unique })));
+  const [modeles, uniques] = [false, true].map((unique) => garnituresDe(etat, barre.active).filter((g) => (g.entree.cle === g.entree.actionId) === unique).sort((x, y) => Number(!!x.refus) - Number(!!y.refus)).map((g) => ({ ...g, unique })));
   for (const { unique, ...g } of [...modeles, ...uniques]) {
     const cle = unique ? `economie/${g.def.coutAction}` : g.def.id;
     const groupe = groupes.get(cle) ?? { type: 'liste', id: `${id}/${cle}`, ton: 'neutre', libelle: unique ? t(`ecran.economie.${g.def.coutAction}`) : nomDePastille(g.def.id), focus: false, refus: null, valeurs: [] };
     const autre = rangs.indexOf(g.id);
-    groupe.valeurs.push({ ...poser(g.id, g.label, g.id), presse: autre === k, detail: autre < 0 || autre === k ? null : t('ecran.rapide.echange', { n: autre + 1 }), icone: g.def.icon });
+    groupe.valeurs.push({ ...poser(g.id, g.label, g.id), presse: autre === k, detail: autre < 0 || autre === k ? null : t('ecran.rapide.echange', { n: autre + 1 }), refus: humanizeRefus(g.refus, cat), icone: g.def.icon });
     groupes.set(cle, groupe);
   }
   return {
@@ -2331,14 +2332,14 @@ function influenceExpliquee<E extends Element>(e: E, verbes: ReadonlyMap<string,
   return { ...e, apercu: { nom: depense.label, ...(gratuite ? {} : { lignes: [{ nom: t('ecran.jet.cout'), valeur: t(`ecran.jet.cout.${reserve}`) }] }), ...(depense.desc ? { texte: depense.desc } : {}) } };
 }
 
-/** Où le détenu `d` est gardé, et ce qui l'en sort : le montant à payer, ou son terme au jour impérial, qui le libère
+/** Où le détenu `d` est gardé, et ce qui l'en sort : le montant à payer, la rançon d'un captif de guerre, ou son terme au jour impérial, qui le libère
  *  (`libreAuTerme`) ou décide de son sort. MyEdO/game#7658 */
 function ligneDeLaGeole(etat: Jeu & { readonly catalogue?: Catalogue }, d: Jeu['detenus'][number]): Element {
-  const { lieu, terme, amende } = d;
+  const { lieu, terme, amende, captif } = d;
   const place = etat.worldMap?.places.find((p) => p.id === lieu.lieu);
   const ou = [place?.services?.find((sv) => sv.id === lieu.etablissement)?.label, place?.label].filter(Boolean).join(', ');
-  return ligne('geole', amende !== undefined ? t('ecran.geole.amende', { ou, montant: formatMoney(fromBrass(amende)) })
-    : terme !== undefined ? t(libreAuTerme(etat, d) ? 'ecran.geole.terme' : 'ecran.geole.sort', { ou, jour: formatJourImperial(terme, catalogueDu(etat)) }) : t('ecran.geole', { ou }), 'alerte');
+  return ligne('geole', amende !== undefined ? t(captif ? 'ecran.geole.rancon' : 'ecran.geole.amende', { ou, montant: formatMoney(fromBrass(amende)) })
+    : terme !== undefined ? t(libreAuTerme(etat, d) ? 'ecran.geole.terme' : 'ecran.geole.sort', { ou, jour: formatJourImperial(terme, catalogueDu(etat)) }) : t(captif ? 'ecran.geole.guerre' : 'ecran.geole', { ou }), 'alerte');
 }
 
 /** Chaque héros du groupe, ou le temps qu'une compagnie l'emploie, chacun de ceux qu'elle emploie (`employeurDuGroupe`),

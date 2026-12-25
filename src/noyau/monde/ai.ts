@@ -51,6 +51,7 @@ import {
 import {
   casesDansLaPortee,
   distanceEntre,
+  chebyshev,
 } from '../../engine/grid';
 import { corpsDe, distanceAuSol, distanceDeContact, rayonDuCorps } from './footprint';
 import { casesTenues } from './combatGeometry';
@@ -200,6 +201,8 @@ export type EnemyAction =
   | { kind: 'empoignade'; targetId: string; resolution: 'briser' | 'test' } // Empoigné à son tour (LDB 14 l.161) : son Action EST le Test opposé de Force, OU « Briser » (Avantage supérieur) pour regagner sa liberté d'action puis re-décider
   | { kind: 'servirLePoste'; hullId: string; posteUid: string } // « Servir cette pièce » (MDG 12) : devenir chef d'un poste de siège NON servi adjacent (l'arme de siège est octroyée) — Action gratuite, LDB 13 l.106
   | { kind: 'manoeuvreSurSoi'; maneuverId: string } // capacité SUR SOI (`ciblage: 'soi'`), jouée par le verbe `manoeuvrerSurSoi`
+  | { kind: 'attaqueDeZone'; attaqueId: string } // attaque immédiate qui prend l'Action (`attaqueImmediate`), jouée par le verbe `lancerLAttaqueDeZone`
+  | { kind: 'survol'; to: Pt } // Mouvement au-dessus de ceux qu'une attaque `surLeTrajet` atteindra ; l'IA re-décide ensuite
   | { kind: 'sortieDuCombat' } // le fuyard acculé à une issue du plateau quitte la rencontre (`quitterLeCombat`)
   | { kind: 'fin' }; // rien à faire, passe la main
 
@@ -234,6 +237,8 @@ export interface EnemyTurnInput {
   /** L'Action de ce tour est prise ou hors d'atteinte (`refusActionDepensee`, `refusHorsDEtatDAgir`) : seuls les gestes
    *  qui ne la coûtent pas restent candidats (`SANS_L_ACTION`). LDB 13 l.14 ; LDB 16 l.125. ABSENT = libre. */
   sansAction?: boolean;
+  /** La décision ne porte que sur une incantation, celle qu'une Action gratuite offre. CRB 021 l.728. ABSENT = toute action. */
+  incantationSeule?: true;
   /** La cible que la Frénésie impose au joueur (`frenzyTarget`, LDB 21 l.33), posée par l'appelant ; `null` ou ABSENT :
    *  aucune contrainte. */
   cibleDeFrenesie?: Combatant | null;
@@ -281,6 +286,9 @@ export interface EnemyTurnInput {
   /** Les manœuvres sur soi que la barre du joueur OFFRE ouvertes au porteur (`offresDeLActif`), par id, posées par
    *  l'appelant : seules celles-là sont candidates. */
   manoeuvresSurSoiOffertes: readonly string[];
+  /** Les attaques immédiates qui prennent l'Action et que l'offre du joueur (`availableAttacks`) lui ouvre, chacune avec ceux
+   *  qu'elle atteint d'où il est, ou, `surLeTrajet`, une fois rendu en `vers`. SWC 06 l.83 */
+  attaquesDeZone?: readonly { id: string; def: Parameters<typeof valeurDeLaManoeuvre>[0]; indice: number; cibles: (vers?: Pt) => readonly Combatant[] }[];
   /** Structures destructibles encore debout (porte/mur, `isStructure`), surfacées par l'appelant impur.
    *  Une arme de SIÈGE les cible (`AA 10 l.138`) — l'Atout Siège (×2 aux structures, `woundsFromHit`) fait
    *  que la valeur d'une telle attaque est NATURELLEMENT élevée → une pièce de siège PRIORISE la porte.
@@ -555,22 +563,27 @@ const TIER = {
   incantationDeZone: 0, // ZdE couvrant ≥2 héros (LDB 47 l.28)
   focalisation: 1, // Focalisation d'un sort infaisable d'un jet (LDB 46)
   manoeuvreSurSoi: 2, // capacité SUR SOI (forme de combat lycanthrope) — self-buff, prioritaire comme une incantation
+  attaqueDeZone: 2, // attaque immédiate autour de soi ou sur son trajet
   incantation: 2, // sort offensif mono-cible
   rechargement: 3, // recharge d'une arme à Recharge
   tir: 4, // tir à distance
   melee: 5, // attaque de mêlée
   deplacement: 6, // approche / repositionnement
+  survol: 6,
   poussee: 6,
   servirLePoste: 7, // servir une pièce de siège (préparation) — faute de mieux
   ramassage: 8, // ramasser l'objet du but
   tenir: 9, // garder la case du but, sans autre geste
 } as const;
 
+/** Jusqu'à combien de cases d'un adversaire l'IA cherche où finir son survol. */
+const CASES_AU_DELA_DU_SURVOL = 3;
+
 /** Les candidats qui ne coûtent pas l’Action du tour : le Mouvement (LDB 13 l.14), servir une pièce (LDB 13 l.106). */
-const SANS_L_ACTION: ReadonlySet<keyof typeof TIER> = new Set(['deplacement', 'servirLePoste', 'tenir']);
+const SANS_L_ACTION: ReadonlySet<keyof typeof TIER> = new Set(['deplacement', 'survol', 'servirLePoste', 'tenir']);
 
 /** Les candidats qui quittent la case courante. */
-const QUITTENT_LA_CASE: ReadonlySet<keyof typeof TIER> = new Set(['deplacement', 'poussee']);
+const QUITTENT_LA_CASE: ReadonlySet<keyof typeof TIER> = new Set(['deplacement', 'survol', 'poussee']);
 
 /**
  * argmax déterministe (Lot 3) : meilleur candidat par UTILITÉ décroissante. Tie-break STABLE à utilité
@@ -773,7 +786,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   // sa pièce) → on ne passe pas la main s'il y en a une à portée.
   const hasAnyMagic = spells.some((sp) => !sp.active);
   const canServePoste = (input.servablePostes?.length ?? 0) > 0;
-  if (!hasAnyMagic && enemy.weapons.length === 0 && !canServePoste) return forced({ kind: 'fin' });
+  if (!hasAnyMagic && enemy.weapons.length === 0 && !canServePoste && !input.attaquesDeZone?.length) return forced({ kind: 'fin' });
 
   // Adversaires au Combat rapproché (au contact). Avec une arme de mêlée, on les frappe plutôt que
   // de tirer : une arme à distance sans Atout Pistolet ne tire pas en mêlée (LDB Armes l.297-298).
@@ -1307,6 +1320,27 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
     if (v > 0) candidates.push({ action: { kind: 'manoeuvreSurSoi', maneuverId: def.id }, kind: 'manoeuvreSurSoi', utility: Weff.damageDealt * v + (refEnemy ? Weff.threat * threatOf(refEnemy) : 0), targetId: enemy.id, coord: pos });
   }
 
+  // === ATTAQUES IMMÉDIATES (`attaquesDeZone`) : leur valeur sur ceux qu'elles atteignent d'ici, et, `surLeTrajet`, la
+  // meilleure place où se poser au-delà d'un adversaire. SWC 06 l.83
+  if (!frenzied && !input.sansAction) for (const { id, def, indice, cibles } of input.attaquesDeZone ?? []) {
+    const valeurSur = (atteints: readonly Combatant[]): number => (atteints.length
+      ? valeurDeLaManoeuvre(def, enemy, atteints, { elan: elanDe(enemy), refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue, combatants: input.combatants, scene: input.scene, indice }) : 0);
+    // Pesée comme une frappe (`attackUtility`) : le tort et la menace de chaque adversaire atteint.
+    const utiliteSur = (valeur: number, atteints: readonly Combatant[]): number =>
+      Weff.damageDealt * valeur + atteints.reduce((n, c) => n + (heroes.includes(c) ? Weff.threat * threatOf(c) : 0), 0);
+    const ici = valeurSur(cibles());
+    if (ici > 0) candidates.push({ action: { kind: 'attaqueDeZone', attaqueId: id }, kind: 'attaqueDeZone', utility: utiliteSur(ici, cibles()), targetId: '', coord: pos });
+    if (def.ciblage !== 'surLeTrajet') continue;
+    let meilleure: { to: Pt; valeur: number; pas: number } | undefined;
+    for (const [k, pas] of reach) {
+      const to = tileFromKey(k);
+      if (k === hereKey || !shootableHeroes.some((h) => chebyshev(h.pos!, to) <= CASES_AU_DELA_DU_SURVOL)) continue;
+      const valeur = valeurSur(cibles(to));
+      if (valeur > ici && (!meilleure || valeur > meilleure.valeur || (valeur === meilleure.valeur && pas < meilleure.pas))) meilleure = { to, valeur, pas };
+    }
+    if (meilleure) candidates.push({ action: { kind: 'survol', to: meilleure.to }, kind: 'survol', utility: utiliteSur(meilleure.valeur, cibles(meilleure.to)), targetId: '', coord: meilleure.to });
+  }
+
   // === SORTS (énumération UNIFIÉE, op-driven) — un évaluateur unique, aucun planner par-catégorie ====
   // Pour CHAQUE sort connu NON déjà actif (Unicité RAW, LDB 46 l.116-121 / 40 l.16-19), on dérive des
   // candidats `cast`/`castArea`/`focus` scorés par `spellActionValue` (Σ valeur des GameOp × fiabilité ×
@@ -1500,7 +1534,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   // lanceur tire son coup (même peu fiable : un Carreau à 29 % vaut mieux qu'un repli pour un cran de couvert).
   // C'est exactement le cas (e) du plan : « caster exposé SANS bon sort se replie ».
   const hasPlayableAttack = candidates.some(
-    (c) => (c.kind === 'incantation' || c.kind === 'incantationDeZone' || c.kind === 'tir' || c.kind === 'melee') && c.utility > 0,
+    (c) => (c.kind === 'incantation' || c.kind === 'incantationDeZone' || c.kind === 'attaqueDeZone' || c.kind === 'tir' || c.kind === 'melee') && c.utility > 0,
   );
   if ((canCast || canShoot) && !committingPrep && !frenzied && !hasPlayableAttack && refEnemy) {
     // AMÉLIORATION STRICTE vs rester sur place : `positionValue` mêle de l'absolu (portée préférée, flanc)
@@ -1536,7 +1570,7 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
   // TRACE (DEV gated) : classement des candidats (top 8 par utilité décroissante) = l'« intention » du tour.
   if (AI_TRACE) _lastRanking = [...candidates].sort((a, b) => b.utility - a.utility).slice(0, 8).map((c) => ({ kind: c.kind, spell: (c.action as { spell?: string }).spell, targetId: c.targetId || undefined, utility: Math.round(c.utility * 100) / 100 }));
   const jouables = candidates.filter((c) => !((c.kind === 'melee' || c.kind === 'tir') && input.attaqueRetenue?.(c.targetId))
-    && (!input.sansAction || SANS_L_ACTION.has(c.kind)));
+    && (!input.sansAction || SANS_L_ACTION.has(c.kind)) && (!input.incantationSeule || c.kind === 'incantation' || c.kind === 'incantationDeZone'));
   const chosen = argmax(priereImposee ? jouables.filter((c) => permisSousPriereImposee(c.action, spells, hasAutoClimb(enemy.traits, input.catalogue))) : jouables);
   if (chosen) return { action: chosen.action, utilite: chosen.utility };
 

@@ -4,7 +4,7 @@
  *  MyEdO/game#5705, MyEdO/game#5706, MyEdO/game#5814, MyEdO/game#5817, MyEdO/game#6541, MyEdO/game#6549 */
 import { memoParIdentite } from '../../src/lib/memoParIdentite';
 import {
-  pageDAtelier, type ProjetDAtelier, type BaseDuPersonnage, type DonneesDuCatalogue, type EncadreDAtelier,
+  motsDuFiltre, pageDAtelier, pourLeFiltre, type ProjetDAtelier, type BaseDuPersonnage, type DonneesDuCatalogue, type EncadreDAtelier,
   type OngletDAtelier, type SaisieDAtelier, type SourceDeListe,
   type BilanDeLaRencontre, type LieuDAtelier,
 } from '../../hotes/pions/pageDAtelier';
@@ -13,7 +13,6 @@ import { pluriel, t } from '../../src/i18n';
 import { makeRNG, newDraft, parseRefKey, recrueDeLaCarriere, refKey, type CreatorDraft } from '../../src/noyau';
 import { memeJsonCanonique } from '../../src/lib/jsonCanonique.mjs';
 import { numerote } from '../../src/lib/numerote';
-import { replier } from '../../src/lib/ordre.mjs';
 import type { Aide } from './aides';
 import {
   aidesDeCreation,
@@ -426,6 +425,11 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
   /** Le texte du document tel que cet onglet l'a lu ou écrit la dernière fois, et ce que sa lecture écarte. */
   let vu = texteDeMesPnj();
   let { ecartes } = lu;
+  /** Le personnage ouvert suit ce que Mes personnages en garde. MyEdO/game#7794, MyEdO/game#7796 */
+  function suivreLeGarde(): void {
+    const garde = e.mes[rangOuvert()];
+    if (garde && !memeJsonCanonique(garde, aGarder())) ouvrir(garde);
+  }
   /** Reprend ce qu'un autre onglet a gardé depuis (`reunir`) ; vrai s'il y en avait. Le personnage gardé qui est ouvert
    *  suit ; la sélection se défait. MyEdO/game#7794 */
   function reprendre(): boolean {
@@ -438,8 +442,7 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
     Object.assign(e, { mes: pnj.liste, rencontres: rencontres.liste, choisis: undefined });
     vu = texte;
     ecartes = autre.ecartes;
-    const garde = e.mes[rangOuvert()];
-    if (garde && !memeJsonCanonique(garde, aGarder())) ouvrir(garde);
+    suivreLeGarde();
     pageDesRencontres.verifier();
     return true;
   }
@@ -448,6 +451,7 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
    *  dit, si le stockage est indisponible. MyEdO/game#6549 */
   function enregistrer(): boolean {
     reprendre();
+    suivreLeGarde();
     const garde = garderMesPnj(e.mes, e.rencontres, ecartes);
     vu = texteDeMesPnj();
     if (garde) return true;
@@ -635,7 +639,10 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
 
   function traits(): DonneesDuCatalogue<'traits'> | undefined {
     if (e.ent.heros) return undefined;
-    return [traitsDAuteur(e.ent), arbre(traitsDuCatalogue()), traitsAProposer(e.ent)];
+    return [traitsDAuteur(e.ent).map((x) => {
+      const specs = specialisationsDe('traits', x.id);
+      return specs ? { ...x, precisions: { options: arbre(specs), libre: specialisationLibre('traits', x.id) } } : x;
+    }), arbre(traitsDuCatalogue()), traitsAProposer(e.ent)];
   }
 
   function talentsDeCarriere(): DonneesDuCatalogue<'talentsDeCarriere'> | undefined {
@@ -689,7 +696,7 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
       return {
         titre: categorie, colonnes: colonnes.map((c) => c === 'Enc' ? 'Enc.' : c),
         lignes: liste.map((p) => ({
-          cle: cleDePossession(p), libelle: p.libelle, cellules: colonnes.map((c) => cellule(p, c)), nombre: p.nombre, retirable: p.deLAuteur,
+          cle: cleDePossession(p), libelle: p.libelle, cellules: colonnes.map((c) => cellule(p, c)), nombre: p.nombre, retirable: !!p.id || p.deLAuteur,
         })),
       };
     });
@@ -748,9 +755,9 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
     const ouvert = rangOuvert();
     const lignes = e.mes.map((p, rang) => ({ ...presenter(p), rang, notes: p.notes, ouvert: rang === ouvert, choisi: !!e.choisis?.has(rang) }));
     if (e.mes.length < SEUIL_DU_FILTRE) return lignes;
-    const mots = replier(e.recherche).split(/\s+/).filter(Boolean);
+    const mots = motsDuFiltre(e.recherche);
     const montres = lignes.filter((l) => {
-      const texte = replier([l.nom, l.sousTitre, l.notes ?? ''].join(' '));
+      const texte = pourLeFiltre([l.nom, l.sousTitre, l.notes ?? ''].join(' '));
       return mots.every((m) => texte.includes(m));
     });
     if (e.tri === 'ajout') return montres;
@@ -951,6 +958,13 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
   /** Les personnages gardés que vise un geste (« Supprimer », « Dans une rencontre ») : les choisis, ou celui qui est ouvert. */
   const vises = (choisies: boolean): PnjGarde[] => (choisies ? selection() : e.mes.slice(rangOuvert(), rangOuvert() + 1));
 
+  /** Les Augmentations ou le rang que dit la saisie `valeur`, jamais sous 0, et le dit. */
+  function augmentation(valeur: string): number {
+    const n = Number(valeur) || 0;
+    if (n < 0) e.message = 'Une valeur sous 0 revient à 0.';
+    return Math.max(0, n);
+  }
+
   function geste(a: string, saisie: SaisieDAtelier): void {
     const { valeur, i } = saisie;
     e.message = '';
@@ -1118,10 +1132,16 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
       case 'ajouterTrait': if (valeur) e.ent = avecLeTrait(e.ent, { id: valeur }); break;
       case 'traitFacultatif': e.ent = avecLeTrait(e.ent, traitsAProposer(e.ent).facultatifs[i].pose); break;
       case 'traitStandard': e.ent = avecLeTrait(e.ent, { id: saisie.k! }); break;
-      case 'rangTalent': case 'retirerTalent': e.ent = auRangDuTalent(e.ent, parseRefKey(saisie.k!), a === 'retirerTalent' ? 0 : Math.max(0, Number(valeur) || 0)); break;
-      case 'augmCar': e.ent = aLAugmentationDeCaracteristique(e.ent, saisie.k as CharKey, Math.max(0, Number(valeur) || 0)); break;
+      case 'rangTalent': case 'retirerTalent': {
+        const rang = a === 'retirerTalent' ? 0 : augmentation(valeur);
+        e.ent = auRangDuTalent(e.ent, parseRefKey(saisie.k!), rang);
+        const reste = talentsDuPersonnage(e.ent).find((x) => refKey(x.id, x.spec) === saisie.k);
+        if (!rang) e.message = reste ? `${reste.libelle} vient de son profil : il y reste au rang ${reste.rang}.` : 'Talent retiré.';
+        break;
+      }
+      case 'augmCar': e.ent = aLAugmentationDeCaracteristique(e.ent, saisie.k as CharKey, augmentation(valeur)); break;
       case 'blessuresCalculees': e.ent = blessuresCalculees(e.ent, saisie.cochee); break;
-      case 'augmComp': e.ent = aLAugmentationDeCompetence(e.ent, parseRefKey(saisie.k!), Math.max(0, Number(valeur) || 0)); break;
+      case 'augmComp': e.ent = aLAugmentationDeCompetence(e.ent, parseRefKey(saisie.k!), augmentation(valeur)); break;
       case 'specialisation': e.ent = aLaSpecialisation(e.ent, saisie.sorte as 'skills' | 'talents', parseRefKey(saisie.ref!), valeur); break;
       case 'retirerComp': e.ent = sansLaCompetence(e.ent, parseRefKey(saisie.k!)); break;
       case 'varier': case 'revenir': e.ent = varie(e.ent, a === 'varier', tirerUneGraine()); break;
@@ -1142,8 +1162,11 @@ export const projetDeLAtelier = (tirerUneGraine: () => number): ProjetDAtelier =
         e.ent = avecLaPossession(e.ent, auCatalogue('trappings', texte) ? { id: texte } : { texte });
         break;
       }
-      case 'qte': e.ent = aLaQuantite(e.ent, possessionDeCle(saisie.k!), Number(valeur)); break;
-      case 'retirerPossession': e.ent = sansLaPossession(e.ent, possessionDeCle(saisie.k!)); break;
+      case 'qte': case 'retirerPossession': {
+        const p = possessionDeCle(saisie.k!);
+        e.ent = a === 'retirerPossession' || valeur.trim() === '0' ? sansLaPossession(e.ent, p) : aLaQuantite(e.ent, p, Number(valeur));
+        break;
+      }
       case 'bourse': {
         const lu = (k: keyof Money) => saisie.montants![k];
         const n = (k: keyof Money) => Math.max(0, Math.trunc(Number(lu(k))) || 0);

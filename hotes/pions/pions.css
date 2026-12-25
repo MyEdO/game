@@ -25,7 +25,6 @@
   position: absolute; inset: 0; z-index: 0; display: grid; place-items: safe center; overflow: auto;
   scrollbar-width: none; user-select: none; -webkit-user-select: none;
 }
-.champ-de-bataille.glisse { cursor: grabbing; }
 .champ-de-bataille .plateau-cadre { margin: 45vh 45vw; }
 .combat-ecran::before {
   content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
@@ -88,7 +87,7 @@
 .chemin .arret { fill: color-mix(in srgb, var(--zone) 35%, transparent); stroke: var(--zone); stroke-width: calc(3px / var(--k, 1)); }
 .mots-de-la-visee { position: absolute; z-index: 2000000; translate: -50% -100%; margin-top: calc(-18px / var(--k, 1)); padding: 0 .4em; pointer-events: none; white-space: nowrap; font: 600 calc(15px / var(--k, 1)) "Spectral", serif; color: var(--ivoire); background: color-mix(in srgb, var(--chene-nuit) 82%, transparent); }
 .mots-de-la-visee:empty { display: none; }
-.champ-de-bataille[data-jeu] { cursor: pointer; }
+.champ-de-bataille[data-jeu] { --repos: pointer; }
 .porte-du-tour {
   position: absolute; z-index: 1000000; translate: -50% -50%; padding: 0; cursor: pointer;
   background: color-mix(in srgb, var(--or-eclat) 22%, transparent); border: 3px solid var(--or-eclat); border-radius: 6px;
@@ -105,14 +104,12 @@
 .combat-ecran > .main > * { pointer-events: auto; }
 .combat-ecran > .main:not(:has(> .scene-fixe)):not(:empty) { max-height: 80%; overflow: auto; pointer-events: auto; }
 /* Le chrome du combat (`poserLeChrome`), les ronds du zoom et le tour de l'actif (`GABARITS.combat`), chacun dans sa
-   scène fixe du kit (`ajusterLaScene`) au-dessus du plateau : seules leurs pièces prennent le pointeur. */
+   scène fixe du kit (`ajusterLaScene`) au-dessus du plateau : seul ce qui s'y dessine (cadre, portrait, plaque, rond, rang) prend
+   le pointeur, le reste le laisse au plateau. */
 .chrome-du-combat, .zoom-du-combat { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
 .combat-ecran > :is(.main, .attente-du-tour):has(> .scene-fixe) { inset: 0; max-height: none; }
-.combat-ecran .scene-fixe { pointer-events: none; }
-.combat-ecran .scene-fixe > * { pointer-events: auto; }
-/* ce qui se lit à même le champ laisse passer le pointeur : ses rangs, ses boutons et ses survols le prennent */
-.combat-ecran .scene-fixe > :is(#ordre, #journal, #fin, #actif-nom) { pointer-events: none; }
-.combat-ecran :is(#ordre .rangs > *, #ordre > .place > *, :is(#journal, #fin, #actif-nom) :is(button, [data-bulle], [data-apercu])) { pointer-events: auto; }
+:is(.chrome-du-combat, .zoom-du-combat, .combat-ecran > .main, .attente-du-tour) > .scene-fixe { pointer-events: none; }
+:is(.chrome-du-combat, .zoom-du-combat, .main, .attente-du-tour) > .scene-fixe :is(.cadre, .apercu, .portrait, .plaque, .bouton-rond, button, [data-entite], [data-jeu], [data-bulle], [data-apercu]) { pointer-events: auto; }
 /* les ronds du zoom à leur place de la scène (`PLACE_DU_ZOOM`) */
 @media (min-width: 900px) { .zoom-du-combat > .scene-fixe > [data-rect] { position: absolute; } }
 @media (max-width: 899px) {
@@ -124,6 +121,8 @@
   .annonce-du-coup { top: 126px; }
   .zoom-du-combat .ronds-du-zoom { flex-direction: row; }
   .combat-ecran > :is(.main, .attente-du-tour):has(> .scene-fixe) { inset: auto 0 0; max-height: 52%; overflow-y: auto; }
+  /* l'arme de l'actif s'y lit entière : sa bulle ne dit rien de plus */
+  .combat-ecran #actif-nom [data-bulle] { pointer-events: none; }
   /* les ferrures d'un cadre débordent son bord : la main leur laisse la place */
   .combat-ecran > :is(.main, .attente-du-tour) { padding-inline: 4px; }
 }
@@ -196,8 +195,7 @@ g.trajet.choisie .sous-trait { stroke-width: 9; stroke: var(--or-eclat); opacity
 @keyframes rencontre { 50% { fill: #ff8a5c; } }
 /* l'écran de la carte, un écran à surface du kit (`ecran.css`) : la carte sous la scène du lieu, la mini-carte, le zoom,
    les ronds, le panneau */
-.fond-de-carte { cursor: grab; }
-.fond-de-carte.glisse { cursor: grabbing; }
+.fond-de-carte { --repos: grab; }
 .plan-de-la-carte { position: absolute; inset: 0; transform-origin: 0 0; will-change: transform; }
 .plan-de-la-carte > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .plan-de-la-carte > .sol-de-la-carte { pointer-events: none; }

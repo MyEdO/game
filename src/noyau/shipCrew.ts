@@ -101,7 +101,7 @@ import { finDEffet, removeActiveEffects, isOutOfAction, sortirDeLaRencontre } fr
 import { t } from '../i18n';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { CorpsDesChoix } from './choixDesFenetres';
-import { actorIn, betesHorsRencontre, equipageApte, ecrireActeur, inBattleId } from './monde/combatants';
+import { actorIn, betesALEntretien, betesEntretenues, equipageApte, ecrireActeur, inBattleId } from './monde/combatants';
 import { touchActors } from './combatOrParty';
 import { compagnieParId, navireAmarreAilleurs, reserveSoumiseALEntretien } from './compagnies';
 import { garanti } from '../lib/garanti';
@@ -116,7 +116,7 @@ import { freeTilesNear, inscrireEnBataille } from './summonFlow';
 import { faireEntrerLaReserve } from './entreeDesHeros';
 import { provenanceDesNavires } from './planDeNavire';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
-import { avecLesTemps } from './maladiesALaPorte';
+import { avecLesDus } from './maladiesALaPorte';
 import { applyContraction, expositionSansObjet, type PorteurDeMaladies } from '../engine/disease';
 import type { SujetContextualise } from '../engine/skills';
 import { ligneDeContraction } from './contraction';
@@ -350,25 +350,26 @@ const porteurAFiche = (h: Combatant, ecrire: () => void, cat: Catalogue): Porteu
   ecrire,
 });
 
-/** Les porteurs qu'une Contraction connaît : ceux à bord (`porteursABord`), les bêtes qui suivent le groupe
- *  (`porteursDesBetes`), puis les réservistes vivants suivis, que le repas de leur lieu expose (`runDailyUpkeep`).
+/** Les porteurs qu'une Contraction connaît : ceux à bord (`porteursABord`), les bêtes que l'entretien suit
+ *  (`betesEntretenues`), puis les réservistes vivants suivis, que le repas de leur lieu expose (`runDailyUpkeep`).
  *  LDB 66 l.5 ; MyEdO/game#5302 ; #6306 */
 export function porteursDeMaladies(get: Get, set: SetFn): PorteurABord[] {
   const s = get();
-  const reserve = reserveSoumiseALEntretien(s).filter((m) => !m.heros.dead)
-    .map((m) => porteurAFiche(m.heros, () => set(ecrireActeur(get(), m.heros.id, (h) => h)), s.catalogue));
-  return [...porteursABord(get, set), ...porteursDesBetes(get, set), ...reserve];
+  const reserve = reserveSoumiseALEntretien(s).map((m) => actorIn(s, m.heros.id) ?? m.heros).filter((h) => !h.dead)
+    .map((heros) => porteurAFiche(heros, () => set(ecrireActeur(get(), heros.id, (h) => h)), s.catalogue));
+  return [...porteursABord(get, set), ...betesEntretenues(s).filter(({ heros }) => !heros.dead).map(({ heros }) => porteurDeLaBete(get, set, heros)), ...reserve];
 }
 
-/** Les bêtes hors rencontre (`betesHorsRencontre`) en porteurs de maladies, chacune écrite dans sa possession par
- *  `touchActors`. LDB 20 l.206 ; #6306 */
-export function porteursDesBetes(get: Get, set: SetFn): PorteurABord[] {
-  const s = get();
-  return betesHorsRencontre(s).map((b) => porteurAFiche(b, () => set(touchActors(get())), s.catalogue));
-}
+/** La bête `b` en porteur de maladies ; hors de la bataille, `touchActors` l'écrit dans sa possession. #6306 */
+const porteurDeLaBete = (get: Get, set: SetFn, b: Combatant): PorteurABord => porteurAFiche(b, () => set(touchActors(get())), get().catalogue);
+
+/** Les bêtes vivantes qui suivent le groupe (`betesALEntretien`) en porteurs de maladies, chacune sur sa copie en bataille.
+ *  LDB 20 l.206 ; #6306 */
+export const porteursDesBetes = (get: Get, set: SetFn): PorteurABord[] =>
+  betesALEntretien(get()).filter((b) => !b.dead).map((b) => porteurDeLaBete(get, set, b));
 
 /**
- * Les PORTEURS DE MALADIES à bord du navire de campagne : les PJ vivants, puis l'équipage PNJ collectif
+ * Les PORTEURS DE MALADIES à bord du navire de campagne : les PJ vivants, chacun sur sa copie en jeu (`actorIn`), puis l'équipage PNJ collectif
  * (`CampaignVessel.porteurDeLEquipage`), troupe du groupe comprise, tant que son effectif présent (`shipboardSouls`) n'est pas nul. Chacun dit sa
  * rangée de Test et écrit son état : le collectif teste à la valeur maison `mer-resistance-de-l-equipage`, en rangée de
  * monde. MDG 14 l.172, l.208-209, l.230 ; #4243
@@ -379,7 +380,7 @@ export function porteursABord(get: Get, set: SetFn): PorteurABord[] {
     party: [...e.party],
     ...(equipage && e.vessel ? { vessel: avecLEquipage(e.vessel, equipage) } : {}),
   }));
-  const pjs = s.party.filter((h) => !h.dead).map((h) => porteurAFiche(h, ecrire(), s.catalogue));
+  const pjs = s.party.map((h) => actorIn(s, h.id) ?? h).filter((h) => !h.dead).map((h) => porteurAFiche(h, ecrire(), s.catalogue));
   const { crew, troupe } = shipboardSouls(s);
   if (!s.vessel || !(crew + troupe)) return pjs;
   const equipage: PorteurDeMaladies = { id: WORLD_STEP_OWNER, label: t('crew.lEquipage'), kind: 'heros', ...structuredClone(s.vessel.porteurDeLEquipage ?? {}) };
@@ -404,7 +405,7 @@ export function contracterABord(
   const sans = expositionSansObjet(aLui.porteur, diseaseId, jour, get().catalogue);
   if (sans) return [entreeDeSansObjet(nomDe(aLui.porteur), sans)];
   const { success } = row.result;
-  return avecLesTemps(get, set, (ouvrir) => {
+  return avecLesDus(get, set, (ouvrir) => {
     const contraction = applyContraction(aLui.porteur, diseaseId, success, ouvrir, jour, opts, get().catalogue);
     aLui.ecrire();
     return contraction;

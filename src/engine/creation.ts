@@ -261,12 +261,9 @@ export function appliquerLesOpsDeNaissance(ops: readonly GameOp[], chars: Charac
   });
 }
 
-/** Quota de Sorts de Magie mineure INCLUS AU TALENT (LDB 10 l.714 : « vous mémorisez… un nombre de
- *  Sorts égal à votre Bonus de Force Mentale ») — 0 sans un Talent de `castingKind:'mineure'`
- *  (Magie mineure/Béni…) parmi ceux du héros. Le BFM passe par `caracDeProfil` (source unique des
- *  +5 de Talent), jamais une relecture manuelle des Caractéristiques brutes. Fonction PURE partagée
- *  par `createHero`, les sorts d'un PNJ (`sortsDuPnj`) et le créateur joueur (`src/noyau/creation/brouillon.ts`). */
+/** Le nombre de Sorts de Magie mineure que le Talent de `hero` lui offre (`apprentissage.offerts`), son Bonus lu au profil
+ *  (`caracDeProfil`) ; 0 sans ce Talent. LDB 10 l.714 ; CRB 021 l.466 */
 export function pettySpellQuotaFor(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  if (!(hero.talents ?? []).some((t) => entreeDe('talents', t.talentId, cat)?.combat?.castingKind === 'mineure')) return 0;
-  return bonus(caracDeProfil(hero, 'force-mentale', cat));
+  const offerts = (hero.talents ?? []).map((t) => entreeDe('talents', t.talentId, cat)?.combat).find((k) => k?.castingKind === 'mineure')?.apprentissage?.offerts ?? 0;
+  return typeof offerts === 'number' ? offerts : bonus(caracDeProfil(hero, offerts.bonusOf, cat));
 }

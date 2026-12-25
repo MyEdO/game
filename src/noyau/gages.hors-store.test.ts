@@ -649,6 +649,11 @@ describe('la Conscience professionnelle dans une bande de l’IA (AA 09 l.450-47
 
   it('le membre attaché à sa région laisse la bande prendre la route sans lui', () => {
     const { banc, pillards } = bandeDeLIA(26);
+    const { reglageDuTour } = banc.getState();
+    banc.setState({ reglageDuTour: { ...reglageDuTour!, trajets: 'locaux' } });
+    laisserLesSedentaires(banc.getState, banc.setState, { compagnie: pillards });
+    expect(effectifDeLaCompagnie(banc.getState(), pillards).map((h) => h.id), 'sur la carte d’une seule région, il suit').toEqual(['chef', 'm']);
+    banc.setState({ reglageDuTour });
     laisserLesSedentaires(banc.getState, banc.setState, { compagnie: pillards });
     expect(effectifDeLaCompagnie(banc.getState(), pillards).map((h) => h.id)).toEqual(['chef']);
   });

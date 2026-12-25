@@ -138,13 +138,15 @@ export interface PendingLoot {
   gold?: Money;
   gear: LootGear[];
 }
-/** Reconstitution DIFFÉRÉE programmée à la mort (Gardien éternel) : à l'échéance d'un `ScheduledEffect`,
+/** Reconstitution DIFFÉRÉE programmée à la mort (Gardien éternel, Renaissance du phénix) : à l'échéance d'un `ScheduledEffect`,
  *  ré-invoque la fiche `summon.porteur` (celle du défunt pour `ref:'self'`, #1882) près de `caster.pos`,
  *  dans le camp de `caster.kind` (cf. `summonFlow.applySummon`). `caster` est un INSTANTANÉ minimal du
  *  défunt — les seuls champs lus par `applySummon` (id/name/kind/pos). */
 export interface ScheduledRespawn {
   caster: { id: string; label: string; kind: Combatant['kind']; pos: Pt };
-  summon: { porteur: PorteurDeFiche; count: number; camp?: Extract<GameOp, { op: 'summon' }>['camp'] };
+  summon: { porteur: PorteurDeFiche; count: number; camp?: Extract<GameOp, { op: 'summon' }>['camp']; blessures?: number };
+  /** L'effet qui la programme, dont le foyer s'éteint à l'échéance. SWC 06 l.89 */
+  source?: EffectSource;
 }
 /** L'événement de port `id` de l'escale à `placeId`, sous la permission `relache` de faire relâche à terre.
  *  MDG 15 l.129, l.245 */
@@ -189,13 +191,13 @@ export interface PendingVictory {
   readyBySeat?: Record<number, boolean>;
 }
 /** Une perte d'un membre au combat : sa mort, sa sortie (`exitReason`), sa mise hors de combat (`inconscient`), un
- *  critique subi (`critEntriesSuffered`), une séquelle (`traumas`). #5742 */
+ *  critique subi (`critEntriesSuffered`), une séquelle de fiche (`traumas.json`). #5742, #7160 */
 export type Perte =
   | { genre: 'mort' }
   | { genre: 'sortie'; raison: NonNullable<Combatant['exitReason']> }
   | { genre: 'horsDeCombat' }
   | { genre: 'critique'; critId: string }
-  | { genre: 'sequelle'; traumaUid: string };
+  | { genre: 'sequelle'; traumaId: string };
 /** Les pertes d'un membre, dans l'ordre : mort, sortie, hors de combat, critiques, séquelles. #5742 */
 export interface PertesDuMembre { heroId: string; pertes: Perte[] }
 /** CONVERSATION EN COURS : le dialogue ouvert, le nœud courant, l'interlocuteur de session, et la
@@ -355,7 +357,7 @@ export interface PendingTest extends CibleMesuree, Pick<PendingBase, 'decidee'> 
    *  franchissent pas la modale : leur porte est `bandeTriggeredTest`, qui les tient au site. Une
    *  branche qui les exige (op `fall` d'un Critique de coque) lève à la reprise plutôt que de tirer
    *  une hauteur sur une coque absente. */
-  subi?: Pick<OpsCtxGele, 'critiqueId' | 'origineDuCoup' | 'location'> & { casterId?: string; label?: string; source?: EffectSource; auteurId?: string | null; drDIncantation?: number; drDOption?: number };
+  subi?: Pick<OpsCtxGele, 'critiqueId' | 'regenerable' | 'origineDuCoup' | 'location'> & { casterId?: string; label?: string; source?: EffectSource; auteurId?: string | null; drDIncantation?: number; drDOption?: number };
   /** Branches du Test : des FLOWS (le nœud `test` du Flow ; `Effect.test` y est normalisé). */
   onSuccess?: Flow;
   onFailure?: Flow;
@@ -657,6 +659,10 @@ export interface PendingCorruption extends Partial<CibleMesuree>, Pick<PendingBa
   /** EXPOSITION : Difficulté imprimée par la source (op `corruptionExposure.difficulty`, ZI 13 l.197), qui
    *  survit au choix de la nature ; absente, celle du Test de `influences-corruptrices`. */
   difficulteFixee?: Difficulty;
+  /** EXPOSITION : les Points en plus que coûte un échec (op `corruptionExposure.surEchec`). Salzenmund 24 l.28 */
+  surEchec?: number;
+  /** La mutation qu'impose l'échec du Test de seuil (op `corruptionExposure.mutation`). SYL 35 l.97 */
+  mutation?: Id<'mutation'>;
   /** Alignement de la SOURCE (Puissance du Chaos) posé par l'éditeur de niveau → table EDOC à tirer
    *  si une mutation survient (sinon la règle globale décide). Voyage exposition → seuil → mutation. */
   align?: import('../engine/corruption').ChaosAlign;
@@ -701,6 +707,8 @@ export interface DeviationCtx {
   coup?: CoupDeTouche;
   /** Les Blessures du coup, que lit l'après d'un Critique. #316 */
   woundsDealt?: number;
+  /** Les Types des Dégâts de la perte hors d'un coup d'où naît la Blessure. LDB 85 l.298 ; CRB 115 l.202 */
+  typesDesDegats?: readonly string[];
 }
 
 /** La décision prise sur UNE Blessure critique d'un coup, au rang de son append (#1426 ; LDB 63 l.30) :
@@ -1187,6 +1195,8 @@ export interface PendingMiscastStep {
   sansRemplacement?: readonly string[];
   /** Le jet le plus haut que le composant du lancement réduit, le jet gardé sur la table suivante. CRB 072 l.81 */
   composantJusqua?: number;
+  /** La réduction du résultat est tranchée, ou sans prise sur ce jet : une relance, ou une majeure dégradée. CRB 021 l.342 */
+  reductionTranchee?: true;
   /** CIBLES de l'incantation qui a déclenché le tirage : elles reçoivent les `targetOps` de la ligne
    *  (« vos cibles », LDB 40 l.64). Absent : tirage sans incantation ciblée. */
   targetIds?: string[];
@@ -1206,6 +1216,8 @@ export interface PendingRenounce {
   testTarget: number;
   /** Alignement de la source (cf. PendingCorruption.align) — table EDOC si la mutation est subie. */
   align?: import('../engine/corruption').ChaosAlign;
+  /** Cf. `PendingCorruption.mutation`. */
+  mutation?: Id<'mutation'>;
 }
 /** Le choix d'un défenseur qui a obtenu un Critique en parant avec une arme Piège-lame face à une arme à lame : le Coup
  *  Critique, ou piéger la lame. LDB 62 l.278-280 ; LDB 14 l.3 ; CRB 086 l.270-272 */
@@ -1344,10 +1356,10 @@ export interface ChargeDeChoc {
 }
 /** Une file de frappes accordées en cours (`combatFlow.poursuivreLesFrappes`) : celles qui restent à jouer, dans l'ordre, et
  *  la suite que joue sa fin. Chaque frappe porte son frappeur, les corps entre lesquels il choisit, la clé d'imputation
- *  (`freeAttacksThisRound`), le Flow qui l'accorde et le Test de l'auteur qu'elle peut lire ; `arretSansCible` : sa cible
+ *  (`freeAttacksThisRound`), le Flow qui l'accorde, son entité `source` et le Test de l'auteur qu'elle peut lire ; `arretSansCible` : sa cible
  *  hors jeu, la file s'arrête là, sans sa fin. JSON-sérialisable : elle voyage dans sa clôture. CRB 035 l.57 ; #7491 */
 export interface FileDeFrappes {
-  frappes: { frappeurId: string; cibles: string[]; cle: string; label: string; flow: Flow; jetDeLAuteur?: OpsCtxGele['jetDeLAuteur']; arretSansCible?: true; designee?: true }[];
+  frappes: { frappeurId: string; cibles: string[]; cle: string; label: string; flow: Flow; jetDeLAuteur?: OpsCtxGele['jetDeLAuteur']; source?: OpsCtxGele['source']; arretSansCible?: true; designee?: true }[];
   fin: Suite;
 }
 
@@ -1382,6 +1394,8 @@ export interface PendingCast {
   /** Le Soutien du lanceur, de ceux qui l'assistent (`assiste`), que règle `participants` avant le jet. ADE3 71 l.11 ;
    *  LDB 12 l.189-198 */
   soutien?: SupportDetail;
+  /** Incantation en Action gratuite, contre 1 Momentum. CRB 021 l.728 */
+  libre?: true;
   /** Relance par Chance déjà effectuée (1 max/Test, LDB 12 l.40). */
   rerolled?: boolean;
   /** Incantation forcée par Résilience (LDB 17 l.68) → le joueur peut CHOISIR la valeur du dé. */
@@ -1505,6 +1519,9 @@ export type CounterDeclaration = 'solo' | 'soutenu' | 'passer';
  *  jeteur que cet aidant assiste (`assiste`), sans pouvoir contrer lui-même. LDB 46 l.156, l.162 ; ADE3 71 l.11 */
 export interface DeclarationDeContreSort { id: string; choix?: CounterDeclaration; soutient?: string }
 
+/** Un gain de Corruption en suspens de sa parade : ses Points, sa Puissance, la mutation qu'il impose ; `aggravee`, l'échec y ajoute ses DR. HEPG 48 l.33 */
+export interface GainPare { n: number; align?: import('../engine/corruption').ChaosAlign; mutation?: Id<'mutation'>; aggravee?: true }
+
 /** Une chute volontaire en cours de déclaration, posée par `franchirLArete` : la case `to` et la hauteur `metres` du
  *  saut (`planFranchissement`), la hauteur `suspendu` de qui se suspend d'abord, l'allège franchie, qui l'a ouverte, et
  *  chaque tombant avec sa déclaration, absente tant qu'il n'a pas déclaré. LDB 15 l.82 ; EDO 01 l.231 */
@@ -1617,6 +1634,8 @@ export interface PendingExtendedTest extends PendingBase, Omit<CibleMesuree, 'fo
    *  Test de la Caractéristique `characteristic`. LDB 12 l.42 */
   skill?: RefDesignee;
   characteristic?: CharKey;
+  /** Le contexte du Test. CRB 021 l.688 */
+  contexte?: ContexteDeTest;
   drCible: number; // DR CUMULÉ à atteindre (LDB 12 : « une valeur cible »)
   total: number; // DR cumulé courant (dépend des Rounds précédents → c'est ce qui rend le flux SÉQUENTIEL)
   rounds: ExtendedTestRound[];
@@ -1803,7 +1822,7 @@ export type Cloture =
    *  (`horloge.ts`, `jouerLesEcheances`). */
   | { verbe: 'echeancesDHorloge'; restantes: import('./clockHooks').EcheanceDHorloge[]; minutes: number; retenues: import('./clockHooks').ExpositionRetenue[] }
   | { verbe: 'reprendreEntretienDesRounds'; reprise: import('./outOfCombatUpkeep').RepriseEntretienDesRounds }
-  | { verbe: 'reprendreEntretienDeLHorloge'; minutes: number; apresLHorloge?: true; restantes?: number }
+  | { verbe: 'reprendreEntretienDeLHorloge'; minutes: number; apresLHorloge?: true; restantes?: number; contagion?: import('./contagion').ContagionSpec[] }
   /** CRB 037 l.55. Le Test à cette échéance suit l'entretien, puis le reste de l'attente suit le Test. */
   | { verbe: 'poursuivreLAttente'; minutes: number; echeance?: { heros: string[]; temperature: { id: Id<'temperature'>; volet: import('../engine/exposure').ExposureKind; difficulte: Difficulty } } }
   /** Suite du tour de campagne après l'entretien de son temps (`tourDeCampagne.ts`), `morts` : les membres des compagnies
@@ -1825,6 +1844,8 @@ export type Cloture =
   /** L'humeur des habitants des lieux au terme du tour, puis ce qu'elle y fait (`noyau/humeurDesLieux.ts`). EERC 108 l.5-39 ; MyEdO/game#7672 */
   | { verbe: 'compterLHumeur' }
   | { verbe: 'suivreLHumeur' }
+  /** Le captif de guerre `captif` livré à la justice, son jugement rendu (`noyau/sortDesCaptifs.ts`). MyEdO/game#7707 */
+  | { verbe: 'relacherLeCaptif'; captif: string }
   /** `nombre` compagnies de la faction `faction` à lever, l'une après l'autre (`tourDeCampagne.ts`) ; `entour` : une levée
    *  cachée s'y tient à l'entour de ce lieu, sans lui partout ; `lieu` : la cachette tirée de la première, elle seule.
    *  MyEdO/game#7467 ; #7589 */
@@ -1908,6 +1929,8 @@ export type Cloture =
   | { verbe: 'terminerLInterlude'; suite: import('./interludeFlow').SuiteDuReposDInterlude }
   /** La fin de la Panne de Vapeur `panneId` que seul un Critique de coque faisait attendre (`seaVoyageFlow.ts`). MDG 12 l.349-352 */
   | { verbe: 'cloreLaPanne'; panneId: string }
+  /** Le héros `heroId`, tel que la partie vient de l'écrire, porté au roster de l'hôte (`plateforme.persisterLeHeros`). */
+  | { verbe: 'persisterLeHeros'; heroId: string }
   /** L'eau, l'horloge et l'accostage de la traversée rapide, après son palier (`seaVoyageFlow.ts`). MDG 15 l.21-37 */
   | { verbe: 'acheverLeVoyageRapide' }
   /** La nuit en mer après les dés de l'infestation (`seaVoyageFlow.ts`). MDG 15 l.145 */
@@ -1938,7 +1961,7 @@ export type Cloture =
   | { verbe: 'jouerLUsage'; heroId: string; flow: import('../engine/flowCore').Flow; duree?: FormuleLiee; label: string; source?: EffectSource; issue?: IssueDeTest }
   /** La peine que garde le membre rééduqué de `heroId`, posée une fois sa durée `duree`, en minutes, liée (`medicFlow.ts`).
    *  LDB 18 l.120, l.179 */
-  | { verbe: 'poserLaPeineDeReeducation'; heroId: string; ops: GameOp[]; critiqueId?: string; duree: FormuleLiee; label: string }
+  | { verbe: 'poserLaPeineDeReeducation'; heroId: string; ops: GameOp[]; critiqueId?: string; regenerable?: string; duree: FormuleLiee; label: string }
   /** Les jours `duree` d'un travail fini au chantier, au moins un, passés une fois liés (`seaVoyageFlow.ts`).
    *  MDG 15 l.254 ; MDG 12 l.230, l.293 */
   | { verbe: 'passerLesTravaux'; duree: FormuleLiee; label: string }
@@ -1964,7 +1987,7 @@ export type Cloture =
   | { verbe: 'denouerLeContrecoup'; contrecoup: PendingMiscastStep; resultat: MiscastResult; label: string }
   /** CRB 038 l.72+76. Les PB supplémentaires et le solde de la Blessure suivent ses Tests ; `magique` : le coup l'est
    *  (`vientDeMagie`, VDM 13 l.514). */
-  | { verbe: 'cloreLeCritique'; cibleId: string; critiqueId: string; auteurId: string | null; label: string; location: HitLocation; pertes: GameOp[]; rechute?: number; magique?: true }
+  | { verbe: 'cloreLeCritique'; cibleId: string; critiqueId: string; regenerable?: string; auteurId: string | null; label: string; location: HitLocation; pertes: GameOp[]; rechute?: number; magique?: true; typesDesDegats?: readonly string[] }
   /** Après-coup d'un coup appliqué (`combatFlow.jouerLApresCoup`), confié à l'étape que son application a poussée
    *  et qui attend (`combatFlow.applyAttackResult`). */
   | { verbe: 'apresCoup'; queue: QueueDuCoup }
@@ -2116,6 +2139,7 @@ export interface CascadeStepMeta {
     | Flow
     | FileDeFrappes['frappes'][number]
     | FreeAttackFreeze
+    | GainPare
     | Pick<FreeAttackFreeze, 'key'>
     | import('./gainDesRevenus').GainATirer
     | readonly import('./etatsDesLieux').FretDuPrix[]
@@ -2161,7 +2185,7 @@ export interface CascadeStepMeta {
     | undefined;
   /** Le lancer garanti qui attend le dé de la durée de son Sort. */
   sortGaranti?: SortGaranti;
-  /** La jauge (id) et son facteur (id) que tire l'étape `echeance-de-jauge`. MDG 14 l.143 */
+  /** La jauge (id) et son facteur (id) que tire l'étape `echeance-de-jauge`, ou celle d'un facteur du bord. MDG 14 l.143 ; SWC 03 l.418 */
   jaugeRecalculee?: string;
   facteurDeJauge?: string;
   /** L'échéance de ce recalcul, et la somme de ses facteurs sans dé. MDG 14 l.143 */
@@ -2316,6 +2340,8 @@ export interface CascadeStepMeta {
   roundDeBataille?: number;
   /** L'acte de la chasse à l'homme que juge la paire de l'étape (`noyau/chasse.ts`). MyEdO/game#7467 */
   traque?: import('./chasse').ActeDeTraque;
+  /** Le captif de guerre que l'étape tente d'enrôler (`noyau/sortDesCaptifs.ts`). MyEdO/game#7707 */
+  captif?: string;
   /** L'acte de l'embuscade que juge la paire de l'étape (`noyau/embuscade.ts`). MyEdO/game#7467 */
   embuscade?: import('./embuscade').ActeDEmbuscade;
   /** La créature qui transmet la maladie que juge l'étape. MSRC 04 l.227 */
@@ -2419,6 +2445,10 @@ export interface CascadeStepMeta {
   /** Le vote d'une série `volontaireDeFlux` est unanime : sa dernière étape joue `choiceYes` si tous ont dit oui,
    *  `choiceNo` sinon ; absent, la feuille `choiceYes` se joue sur chacun de ceux qui ont dit oui. ADE3 09 l.139 */
   flowUnanime?: true;
+  /** Le gain que pare une étape `paradeDeLaCorruption`. HEPG 48 l.33 */
+  gainPare?: GainPare;
+  /** Chaque votant d'une série `volontaireDeFlux` décide pour lui seul et porte sa branche, `choiceYes` ou `choiceNo`. HEPG 49 l.45 */
+  flowDeChacun?: true;
   /** L'Effet dont l'étape `etapeDuTirage` tire une étape, celle que nomme `opsDeCle` (`engendrer.ts`). MyEdO/game#7489 */
   engendrer?: Extract<Effect, { type: 'engendrer' }>;
   /** L'acte d'intrigue que l'étape joue (`intrigueFlow.ts`). MyEdO/game#7489 */
@@ -2637,6 +2667,8 @@ export interface CascadeDeTirage {
   /** UNITÉ du total, pour la rangée qui le montre (« m », « jours », « Blessures ») — AFFICHAGE pur :
    *  aucune logique ne la lit. Absente = le total se lit nu. */
   unite?: string;
+  /** Seul le siège MJ voit ce que le dé a donné. MyEdO/game#7472 */
+  auMJ?: true;
 }
 
 /** LE DÉ NU comme déclaration d'ÉTAPE : le tirage, plus SA lecture — ici la plus pauvre, aucune (le
@@ -2656,8 +2688,6 @@ export interface CascadeDeDecl extends CascadeDeTirage {
   /** LECTURE DÉ PAR DÉ d'un lot (« lancez 1d100 pour chaque membre d'équipage », MDG 14 l.187-202) : chaque dé de `spec`
    *  se compare à ce nombre, et le total compte ceux qui ne le dépassent pas (`CascadeDeResult.rangs`). */
   chacunSous?: number;
-  /** Seul le siège MJ voit ce que le dé a donné. MyEdO/game#7472 */
-  auMJ?: true;
 }
 
 /** Issue d'un dé NU (posée par `roulerDe`) : le dé NATUREL (celui qu'un siège pose, celui que la

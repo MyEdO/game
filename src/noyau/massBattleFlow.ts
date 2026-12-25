@@ -167,7 +167,8 @@ export interface SuiteDeBataille {
   retour?: string;
   morts: readonly string[];
   valeurs: readonly number[];
-  debout: readonly (readonly string[])[];
+  debout: readonly number[];
+  idsDebout: readonly (readonly string[])[];
   chefs: readonly (readonly string[])[];
 }
 

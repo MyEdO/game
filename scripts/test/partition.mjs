@@ -2,6 +2,7 @@
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import os from 'node:os'
+import { SUFFIXE_SUITE } from '../guards/lib/fichierVitest.mjs'
 import { NAISSANCE_ABSENTE, estPidVivantDepuis } from '../guards/lib/pid.mjs'
 
 /** Le nom de l'atelier du lanceur `pid` né à `naissance` (ms epoch) : `<pid>-<naissance>`, la naissance écrite par le lanceur lui-même (#2603). PURE. */
@@ -366,6 +367,13 @@ export const SENTINELLES = [
 /** Tas utilisé d'un worker en fin de fichier, en Mo — fragment VERBATIM du reporter sous
  *  `logHeapUsage` (`BaseReporter.getModuleLog` de Vitest). */
 export const TAS_UTILISE = /(\d+) MB heap used/
+
+/** Le fichier dont Vitest rend le verdict, sur la ligne de module du même reporter. */
+export const FICHIER_RENDU = new RegExp(String.raw`[✓❯×↓] (\S+${SUFFIXE_SUITE}) \(`)
+
+/** Silence de Vitest, en ms, au-delà duquel une partie de la suite s'arrête en nommant ses fichiers sans verdict : le
+ *  double du fichier le plus long de `TETE_DE_LA_SUITE`. Paramètre maison (#5041). */
+export const SILENCE_MAX_MS = 600_000
 
 /** Part de `TAS_WORKER_MO` dont le bloc `[diag]` alerte. Paramètre maison. */
 const SEUIL_ALERTE_TAS = 0.85

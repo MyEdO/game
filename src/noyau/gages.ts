@@ -30,7 +30,6 @@ import {
   herosPlaces,
   membresDeLaCompagnieDuGroupe,
   placeDuHeros,
-  effectifDesVoyageurs,
   sedentairesParmi,
   type VoyageursDuTrajet,
 } from './compagnies';
@@ -77,7 +76,7 @@ const employeurDebout = ({ party, meneurChoisi }: Pick<Jeu, 'party' | 'meneurCho
 
 /** Les `voyageurs` prennent la route : leurs sédentaires (`sedentairesParmi`) quittent leur compagnie. AA 09 l.461 */
 export function laisserLesSedentaires(get: Get, set: Set, voyageurs: VoyageursDuTrajet): void {
-  const partis = sedentairesParmi(effectifDesVoyageurs(get(), voyageurs), get().catalogue).map((h) => laisserPartirLeSalarie(get, set, h, 'voyage'));
+  const partis = sedentairesParmi(get(), voyageurs).map((h) => laisserPartirLeSalarie(get, set, h, 'voyage'));
   if (partis.length) get().ecrireAuJournal(partis, voyageurs === 'groupe' ? get().compagnieDuGroupe : voyageurs.compagnie);
 }
 

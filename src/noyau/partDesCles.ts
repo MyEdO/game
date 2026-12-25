@@ -228,8 +228,8 @@ const entreesDe = (s: EtatDesPorteurs, portee: Portee, joue: (heros: string) => 
     return compagnie !== undefined && portee(compagnie) && !chasseUnAbsent(entree, joue);
   })) as unknown as Pick<EtatDeJeu, CleAPorteur>;
 
-const contagionDe = ({ etatDeContagion: { fenetres, sources } }: Pick<EtatDeJeu, 'etatDeContagion'>, sien: (heros: string) => boolean): EtatDeJeu['etatDeContagion'] =>
-  ({ fenetres: fenetres.filter((f) => sien(f.porteurId)), sources: sources.filter((f) => sien(f.porteurId)) });
+const contagionDe = ({ etatDeContagion: { fenetres } }: Pick<EtatDeJeu, 'etatDeContagion'>, sien: (heros: string) => boolean): EtatDeJeu['etatDeContagion'] =>
+  ({ fenetres: fenetres.filter((f) => sien(f.porteurId)) });
 
 /** La minuterie est-elle à la bande du participant `participant` de `s` : seule, toutes celles de la partie ; parmi
  *  plusieurs, celles à son nom (`avecLaMinuterie`). */
@@ -294,8 +294,8 @@ export function avecLaBande(s: Jeu, rendus: Pick<Jeu, 'party' | 'compagnies'>, r
   const sien = estUnDesSiens(s, participant, portee);
   const horsDesSiens = <V,>(par: Record<string, V> = {}) => Object.fromEntries(Object.entries(par).filter(([id]) => !sien(id)));
   const { succession: { titulaireParHeros, droits, retires }, dossiersDeDestinee } = destineeDe(rendue, () => true, participant);
-  const contagion = <K extends keyof EtatDeJeu['etatDeContagion']>(cle: K): EtatDeJeu['etatDeContagion'][K] =>
-    rangee([...s.etatDeContagion[cle].filter((f) => !sien(f.porteurId)), ...rendue.etatDeContagion[cle]].map((entree) => ({ entree, compagnie: compagnieDuPorteur(apres, { heros: entree.porteurId }) }))) as EtatDeJeu['etatDeContagion'][K];
+  const fenetres = rangee([...s.etatDeContagion.fenetres.filter((f) => !sien(f.porteurId)), ...rendue.etatDeContagion.fenetres]
+    .map((entree) => ({ entree, compagnie: compagnieDuPorteur(apres, { heros: entree.porteurId }) })));
 
   const plusieurs = bandesDesJoueurs(s).length > 1;
   const sienneAuMonde = estSaMinuterie(s, participant);
@@ -316,6 +316,6 @@ export function avecLaBande(s: Jeu, rendus: Pick<Jeu, 'party' | 'compagnies'>, r
       ...(s.succession.retires || retires ? { retires: { ...horsDesSiens(s.succession.retires), ...retires } } : {}),
     },
     dossiersDeDestinee: { ...horsDesSiens(s.dossiersDeDestinee), ...dossiersDeDestinee },
-    etatDeContagion: { fenetres: contagion('fenetres'), sources: contagion('sources') },
+    etatDeContagion: { fenetres },
   };
 }

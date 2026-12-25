@@ -14,6 +14,8 @@ export interface WeaponLoadState {
   reloadProgress?: number;
   degagement?: number;
   chambered?: number;
+  /** L'Atout au choix du chargeur entamé, que gardent ses coups restants. Lustria 38 l.23, l.33 ; HEPG 11 l.52 */
+  atoutEntame?: string;
 }
 
 const CHAMPS_DE_CHARGE = ['ammoUid', 'loadedAmmoUid', 'loaded', 'reloadProgress', 'chambered'] as const satisfies readonly (keyof WeaponLoadState)[];

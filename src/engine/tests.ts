@@ -448,10 +448,10 @@ export function cibleDuJetDeCombat(value: number, difficulty: Difficulty = DIFFI
 }
 
 /** La `cible` qui porte la source `s`, que la porte des jets compte (`avantageDuTest`), une fois par cause (`cause`), ce
- *  qu'elle lève (`leve`) rendu à sa valeur et à son DR. CRB 024 l.50-54, l.144 ; CRB 037 l.13 ; CRB 021 l.652 */
+ *  qu'elle lève (`leve`) rendu à sa valeur et à son DR, ce qu'elle apporte (`apport`) à son DR. CRB 024 l.50-54, l.144 ; CRB 037 l.13 ; CRB 021 l.652 ; HEPG 48 l.29 */
 export function avecSource(cible: Cible, s: LigneDeSource): Cible {
   return cible.sources.some((x) => x.cause === s.cause) ? cible
-    : fabriquerCible({ ...cible, valeur: cible.valeur - (s.leve?.valeur ?? 0), dr: cible.dr - (s.leve?.dr ?? 0), sources: [...cible.sources, s] });
+    : fabriquerCible({ ...cible, valeur: cible.valeur - (s.leve?.valeur ?? 0), dr: cible.dr - (s.leve?.dr ?? 0) + (s.apport ?? 0), sources: [...cible.sources, s] });
 }
 
 /** La `cible` dont une réussite ne dépasse pas `plafondDR`. LDB 40 l.57 ; CRB 065 l.44 */

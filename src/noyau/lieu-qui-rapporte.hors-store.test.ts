@@ -254,9 +254,9 @@ describe('un lieu tenu rapporte à la bande qui le tient (MyEdO/game#7431)', () 
       expect(rapports(o), 'rien avant l’issue').toEqual([]);
       jusquAuBout(rencontreDuMonde(o, JEU, (derivee, recus) => rencontreParReprise(derivee, recus, { choisir: choisirSansJoueur })));
       expect(tenantDe(o.partie.etat(), { lieu: D })).toEqual({ faction: { id: GUILDE } });
-      expect(faitsDuTour(o).map((f) => f.genre).slice(-4)).toEqual(['issue', 'prise', 'rapport', 'cloture']);
+      expect(faitsDuTour(o).map((f) => f.genre).slice(-5)).toEqual(['issue', 'prisonniers', 'prise', 'rapport', 'cloture']);
       expect([tour(o), rapports(o)]).toEqual([2, [[1, D, guilde]]]);
-      expect([gains(o, guilde, avant[0]).reduce((n, g) => n + g), gains(o, ligue, avant[1])]).toEqual([SOUS, [0]]);
+      expect([gains(o, guilde, avant[0]).reduce((n, g) => n + g), gains(o, ligue, avant[1])], 'la ligue, prise, ne gagne rien').toEqual([SOUS, []]);
     } finally {
       o.partie.fermer();
     }

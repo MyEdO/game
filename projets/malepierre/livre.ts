@@ -4,7 +4,6 @@ import type { JeuOuvert } from '../../src/hote/partie';
 import { composerLeJeu } from '../../src/hote/catalogue';
 import {
   entreeDe,
-  findCreatureById,
   type Id,
   type Money,
 } from '../../src/noyau';
@@ -57,9 +56,10 @@ const PLANS_DE_SIGMAR = ([['pretre-guerrier-de-sigmar', 'Prêtre guerrier de Sig
   return { ...plan, id, label, maison: `Plan de la recrue ${id} de la campagne de Mordheim, MyEdO/game#5215`, talents: { ...plan.talents, 1: [{ id: 'beni', spec: 'sigmar' }] } } as const;
 });
 
-/** Les factions de Mordheim, leur nom, leur couleur et leur source : les bandes hors les répurgateurs, de la base, puis les
- *  menaces et les camps. ACE 05 l.1712, l.1714 ; LRCC 14 l.5 ; valeurs d'adaptation MyEdO/game#5215 */
+/** Les factions de Mordheim, leur nom, leur couleur et leur source : les bandes et les menaces hors les répurgateurs
+ *  et les morts sans repos, de la base, et les camps. ACE 05 l.1712, l.1714 ; LRCC 14 l.5 ; valeurs d'adaptation MyEdO/game#5215 */
 const CAMP = { book: 'altdorf-couronne-de-l-empire', page: 114 } as const;
+const BRUN_DES_MENACES = '#8a5a2a';
 const FACTIONS = [
   ['bande-de-mordheim', 'La bande de Mordheim', '#d8a93a', CAMP],
   ['soeurs-de-sigmar', 'Les Sœurs de Sigmar', '#b03a3a', CAMP],
@@ -68,12 +68,11 @@ const FACTIONS = [
   ['mercenaires-de-marienburg', 'Les mercenaires de Marienburg', '#2f6f9f', { book: 'livre-de-base', page: 74 }],
   ['morts-vivants', 'Les Morts-Vivants', '#5a5a6a', { book: 'livre-de-base', page: 328 }],
   ['peaux-vertes', 'Les Peaux-vertes', '#7fb02e', { book: 'livre-de-base', page: 325 }],
-  ['choses-du-bois-mort', 'Les choses du Bois mort', '#8a5a2a', { book: 'zoo-imperial', page: 37 }],
-  ['morts-sans-repos', 'Les morts sans repos', '#8a5a2a', { book: 'livre-de-base', page: 329 }],
-  ['courtisans-mutes', 'Les courtisans mutés', '#8a5a2a', { book: 'livre-de-base', page: 333 }],
-  ['forcats-evades', 'Les forçats', '#8a5a2a', { book: 'livre-de-base', page: 103 }],
-  ['gladiateurs-mutes', 'Les gladiateurs mutés', '#8a5a2a', { book: 'livre-de-base', page: 72 }],
-  ['la-bete', 'La Bête', '#8a5a2a', { book: 'livre-de-base', page: 324 }],
+  ['choses-du-bois-mort', 'Les choses du Bois mort', BRUN_DES_MENACES, { book: 'zoo-imperial', page: 37 }],
+  ['courtisans-mutes', 'Les courtisans mutés', BRUN_DES_MENACES, { book: 'livre-de-base', page: 333 }],
+  ['forcats-evades', 'Les forçats', BRUN_DES_MENACES, { book: 'livre-de-base', page: 103 }],
+  ['gladiateurs-mutes', 'Les gladiateurs mutés', BRUN_DES_MENACES, { book: 'livre-de-base', page: 72 }],
+  ['la-bete', 'La Bête', BRUN_DES_MENACES, { book: 'livre-de-base', page: 324 }],
   ['camp-d-essen', 'Essen', '#9a9a8a', CAMP],
   ['camp-du-havre', 'Le Havre de Sigmar', '#9a9a8a', CAMP],
   ['camp-des-coupe-gorges', 'Le Bourg des Coupe-gorges', '#9a9a8a', CAMP],
@@ -170,7 +169,7 @@ const SEMAINES_DE_PRIME = 4, SEMAINES_D_UN_CELEBRE = 10;
 /** La fiche d'un franc-tireur : le profil `base` du bestiaire sous son nom et son embauche, sans monture, à la prime de
  *  `semaines` semaines de ses gages, sauf `sansPrime`. */
 const ficheDuFrancTireur = <I extends string>([id, label, base, refuse, { solde, sorts, sansRenouvellement, sansPrime, sexe }]: readonly [I, string, string, readonly string[], PropreAuFranc], semaines: number) => {
-  const { char, traits, optionals, skills, talents, trappings, spells, appearance, followsCharacterRules, grantGroups, title, folder, source } = findCreatureById(base)!;
+  const { char, traits, optionals, skills, talents, trappings, spells, appearance, followsCharacterRules, grantGroups, title, folder, source } = garanti(entreeDe('creatures', base, BASE), base, 'profil du bestiaire');
   return {
     id, type: 'creatures', label, title, folder, char, traits, optionals, skills, talents, grantGroups, source,
     maison: `Franc-tireur de la campagne de Mordheim, profil « ${base} », valeurs d’adaptation MyEdO/game#5215.`,
@@ -220,7 +219,7 @@ export const LIVRE = {
 const ECLAT_VENDU = { price: { gold: 3, silver: 0, brass: 0 }, valeurDeRevente: { cours: { marche: 'malepierre', parts: [100, 60, 45, 40] } } };
 
 const MODIFICATIONS: NonNullable<JeuOuvert['composition']['modifications']> = {
-  factions: { repurgateurs: deLaBande(REPURGATEURS) },
+  factions: { repurgateurs: deLaBande(REPURGATEURS), 'morts-sans-repos': { couleur: BRUN_DES_MENACES, relations: hostilesA('morts-sans-repos') } },
   trappings: { 'malepierre-brute': ECLAT_VENDU, 'malepierre-raffinee': ECLAT_VENDU },
 };
 

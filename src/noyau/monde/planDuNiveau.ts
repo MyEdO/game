@@ -398,21 +398,32 @@ export function divinitesDeLaCarriere(carriere: string, cat: Catalogue = catalog
 /** La divinité que nomme le Talent de Prière `id` d'un fidèle de `divinite` : au Talent des Bénédictions (`castingKind`
  *  `beni`), le dieu dont elle est un aspect (`aspectDe`) ; sinon elle-même. DSLF 016 l.31, l.37 ; MyEdO/game#7519 */
 export const diviniteDuTalentDePriere = (id: string, divinite: string, cat: Catalogue = catalogueDuProcessus()): string =>
-  (castingKindOf(id, cat) === 'beni' ? entreeDe('gods', divinite, cat)?.aspectDe?.id : undefined) ?? divinite;
+  castingKindOf(id, cat) === 'beni' ? dieuDe(divinite, cat) : divinite;
 
 /** La sélection qui ne retient, des Talents de Prière (`estUnTalentDePriere`), que ceux de la divinité `dieu`
  *  (`diviniteDuTalentDePriere`). */
 export const selectionDeLaDivinite = (dieu: string, cat: Catalogue = catalogueDuProcessus()): SelectionDuJeu =>
   (a) => a.genre !== 'talent' || !a.ref.spec || !estUnTalentDePriere(a.ref.id, cat) || memeSpecialisation(a.ref.spec, diviniteDuTalentDePriere(a.ref.id, dieu, cat));
 
+/** Le dieu de `divinite` : celui dont elle est un aspect (`aspectDe`), sinon elle-même. */
+const dieuDe = (divinite: string, cat: Catalogue): string => entreeDe('gods', divinite, cat)?.aspectDe?.id ?? divinite;
+
+/** Le Talent `ref` est-il un Talent de Prière d'un autre dieu (`dieuDe`) que celui du culte de `c` (`priestCult`) ?
+ *  LDB 10 l.109, l.625 ; SYL 46 l.11 */
+function dUnAutreCulte(c: Combatant, ref: RefDesignee, cat: Catalogue): boolean {
+  if (ref.spec === undefined || !estUnTalentDePriere(ref.id, cat)) return false;
+  const culte = priestCult(c, cat);
+  return culte !== undefined && dieuDe(ref.spec, cat) !== dieuDe(culte, cat);
+}
+
 /** Le flux de dés où le plan de `c` tire l'offre du pas de Talent `ref` à la cible `cible`. */
 const fluxDuPas = (c: Combatant, ref: RefDesignee, cible: number): string => `plan:${c.id}:talent:${refKey(ref.id, ref.spec)}:${cible}`;
 
 /** L'offre de Talent que le plan de `c` prend parmi `offres` au flux `flux` de `des` : parmi celles que `selection` retient,
- *  le Talent de Prière du culte de `c` (`priestCult`) s'il y en a, puis une tirée ;
+ *  hors d'un autre culte (`dUnAutreCulte`), le Talent de Prière du culte de `c` (`priestCult`) s'il y en a, puis une tirée ;
  *  `undefined` si `selection` n'en retient aucune. MyEdO/game#6622 */
 function choixDuPlan(c: Combatant, flux: string, offres: readonly OffreDeTalent[], des: SourceDeDes, selection: SelectionDuJeu, cat: Catalogue): OffreDeTalent | undefined {
-  const retenues = offres.filter((o) => selection({ genre: 'talent', ref: o.ref }));
+  const retenues = offres.filter((o) => selection({ genre: 'talent', ref: o.ref }) && !dUnAutreCulte(c, o.ref, cat));
   const culte = priestCult(c, cat);
   const duCulte = culte === undefined ? [] : retenues.filter((o) => estUnTalentDePriere(o.ref.id, cat) && memeSpecialisation(o.ref.spec, culte));
   return des(flux).parmi(duCulte.length ? duCulte : retenues, t('pnj.de.talent', { carriere: refLabel('careers', { id: c.career ?? '' }, undefined, cat) }));
@@ -528,7 +539,7 @@ function* etapesDuNiveau(c: Combatant, des: SourceDeDes, selection: SelectionDuJ
   const talentAcquis = completion ? vue.talentDuNiveauAcquis : talents.some((t) => t.possede > 0);
   if (!vue.completed && !talentAcquis) {
     for (const talent of talents) {
-      if (talent.auMaxi || (completion && !talent.duNiveau)) continue;
+      if (talent.auMaxi || (completion && !talent.duNiveau) || dUnAutreCulte(heros, talent.ref, cat)) continue;
       const r = yield* etapesDuPas(() => simulerLeTalent(heros, talent, [], des, selection, cat));
       if (!r) continue;
       heros = r.heros;

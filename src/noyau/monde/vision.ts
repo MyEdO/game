@@ -12,7 +12,7 @@
  * `CRB 021 l.432`) sont en mètres dans la DONNÉE, et `rayonEnCases` les convertit à l'échelle de la scène
  * (`Scene.metresPerTile`, défaut `LDB 15 l.12`).
  */
-import { Scene, type SceneDuVolume, type SceneEntity, heightAt, hauteurDe, tileAt } from './scene';
+import { Scene, type SceneDuVolume, type SceneEntity, hauteurDe, tileAt } from './scene';
 import { echelleDe, type Echelle, sceneMetresPerTile } from '../../geometry/grid';
 import { estAbsent } from './terrain';
 import { caseDansGrille, regardSurLaGrille, type Occ } from './opacite';
@@ -67,10 +67,10 @@ export interface LightSource {
    *  vacillement). Le champ de lumière mécanique l'IGNORE : il ne connaît que le rayon (LDB 74) ; seul
    *  le rendu le résout. Absent = `flamme`. */
   tone?: string;
-  /** FOYER de la source, RELATIF à `pos` : depuis l'ancre du décor (`ancreDuDecor`, calage compris), le centre de
+  /** FOYER de la source, `x` et `y` RELATIFS à `pos` : depuis l'ancre du décor (`ancreDuDecor`, calage compris), le centre de
    *  la primitive que sa recette déclare émettrice (`PropPrimitive.emet`, `data/schemas/props.types.ts`), sinon l'ancre à la
-   *  hauteur par défaut (`FLAME_LIFT_M`), surélevée de son appui (`piedDuDecor`). `x`/`y` en CASES, `h` en MÈTRES
-   *  au-dessus du sol de la case — les mêmes unités que le MONDE, et il subit ICI la MÊME transformation rigide
+   *  hauteur par défaut (`FLAME_LIFT_M`), depuis son pied (`piedDuDecor`). `x`/`y` en CASES, `h` en MÈTRES
+   *  dans la scène — les mêmes unités que le MONDE, et il subit ICI la MÊME transformation rigide
    *  que la géométrie (division du plan par le `metresPerTile` de la scène, puis `rotatePropLocal` au cap
    *  de l'instance) : la lampe et le volume qu'elle éclaire tournent donc ensemble, et un déplacement de
    *  l'ancre les déplace tous deux.
@@ -191,7 +191,7 @@ export const FLAME_LIFT_M = 1;
 
 /**
  * FOYER d'un décor qui éclaire : le centre de sa primitive émettrice (`emet`), sinon `FLAME_LIFT_M` au-dessus de son
- * ancre, exprimé RELATIVEMENT à `pos` et au sol de sa case comme le veut `LightSource.foyer`.
+ * ancre, en `x` et `y` RELATIFS à `pos`, et à sa hauteur dans la scène.
  *
  * Il se compose EXACTEMENT comme la géométrie, et depuis les MÊMES sources qu'elle :
  *  - l'ANCRE du décor (`ancreDuDecor`, `noyau/monde/footprint.ts`) — le centre de son empreinte EFFECTIVE
@@ -211,15 +211,13 @@ function foyerDe(scene: SceneDuVolume, ent: SceneEntity, prop: PropData | undefi
   const emettrice = prop.volume.primitives.find((p) => p.emet);
   const ancre = ancreDuDecor(ent, mpt, cat);
   const [x, y] = emettrice ? rotatePropLocal(emettrice.center.xM / mpt, emettrice.center.yM / mpt, ent) : [0, 0];
-  const surleve = piedDuDecor(scene, ent, cat) - heightAt(scene, ent.pos.x, ent.pos.y, ent.z ?? 0);
-  return { foyer: { x: ancre.x - ent.pos.x + x, y: ancre.y - ent.pos.y + y, h: surleve + (emettrice?.center.hM ?? FLAME_LIFT_M) } };
+  return { foyer: { x: ancre.x - ent.pos.x + x, y: ancre.y - ent.pos.y + y, h: piedDuDecor(scene, ent, cat) + (emettrice?.center.hM ?? FLAME_LIFT_M) } };
 }
 
-/** La hauteur (m) de la flamme de `s` : son foyer au-dessus du sol de sa case, là où son décor se dessine
- *  (`piedDuDecor`), sinon `FLAME_LIFT_M` au-dessus du pied de son porteur. PUR. */
+/** La hauteur (m) de la flamme de `s` : celle de son foyer, sinon `FLAME_LIFT_M` au-dessus du pied de son porteur. PUR. */
 export function hauteurDeLaFlamme(scene: Scene, s: Pick<LightSource, 'pos' | 'z' | 'foyer'>, cat: Catalogue): number {
+  if (s.foyer) return s.foyer.h;
   const pied = { ...s.pos, z: s.z };
-  if (s.foyer) return heightAt(scene, pied.x, pied.y, pied.z ?? 0) + s.foyer.h;
   return (scene.deplacement === 'libre' ? coteDuPied(scene, pied, cat) : hauteurDe(scene, pied)) + FLAME_LIFT_M;
 }
 

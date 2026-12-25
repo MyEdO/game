@@ -19,6 +19,7 @@ import {
   avecLesDrapeauxDeLaPartie,
   compagniesDuParticipant,
   participantDeLaCompagnie,
+  placeDuPorteur,
 } from './compagnies';
 import { WORLD_STEP_OWNER } from './pendings';
 import {
@@ -488,17 +489,16 @@ export function siegeDuCombattant(s: Jeu, c: Combatant): number | null {
 }
 
 /** Le siège qui possède ce combattant : une possession en jeu (`possessionEnJeu`) est au siège de son propriétaire
- *  (LDB 75 l.11) ; un héros placé (`placeDuHeros`) que tient la compagnie du groupe (`compagnieDeTenue`) au sien
+ *  (LDB 75 l.11) ; un héros placé (`placeDuPorteur`) que tient la compagnie du groupe (`compagnieDeTenue`) au sien
  *  (`siegeDuHeros`), que tient une autre compagnie au siège de celle-ci (`siegeDeLaCompagnie`, MyEdO/game#5221,
  *  MyEdO/game#7015) ; une invocation au siège de la compagnie de qui l'a invoquée ; personne, ou ce que personne ne possède (PNJ, équipage), au siège du monde (#5287). */
 export function siegeDe(s: TenueDesCombattants, combatantId: string | undefined): number {
   if (!combatantId || conduitParLeSiegeDuMonde(s, combatantId)) return worldSeat(s);
-  const proprietaire = possessionEnJeu(s, combatantId)?.ownerId ?? combatantId;
-  const place = placeDuHeros(s, proprietaire);
+  const place = placeDuPorteur(s, combatantId);
   if (!place) {
     const c = inBattleId(s.battle, combatantId);
     const invocatrice = c?.summon && compagnieDuCombattant(s, c);
-    return s.net.ownership[proprietaire] ?? (invocatrice ? siegeDeLaCompagnie(s, invocatrice.id) : worldSeat(s));
+    return s.net.ownership[possessionEnJeu(s, combatantId)?.ownerId ?? combatantId] ?? (invocatrice ? siegeDeLaCompagnie(s, invocatrice.id) : worldSeat(s));
   }
   const compagnie = compagnieDeTenue(s, place);
   return compagnie === s.compagnieDuGroupe ? siegeDuHeros(s.net, place.heros) : siegeDeLaCompagnie(s, compagnie);

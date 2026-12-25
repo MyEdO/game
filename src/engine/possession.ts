@@ -6,6 +6,7 @@
  * discriminée par `nature` (§4.1 « pas de God-object » — arbitrage user 2026-07-19).
  */
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
+import { contenanceDuNavire } from './navalTraits';
 import type {
   Characteristics,
   Combatant,
@@ -133,7 +134,7 @@ export function possessionCapacity(p: Possession, cat: Catalogue = catalogueDuPr
     case 'vehicule':
       return entreeDe('vehicles', p.vehicleId, cat)?.chargement;
     case 'navire':
-      return entreeDe('vehicles', p.vehicleId, cat)?.ship?.capacity;
+      return entreeDe('vehicles', p.vehicleId, cat)?.ship && contenanceDuNavire(p.vehicleId, p.upgrades, cat);
     case 'engin':
       return undefined;
   }

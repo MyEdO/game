@@ -154,7 +154,15 @@
         "trigger": "onCrit"
       }
     ],
-    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de la glose du livre."
+    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de la glose du livre.",
+    "alsoIn": [
+      {
+        "book": "gm-screen-booklet",
+        "page": 13,
+        "note": "GMB 30 l.85",
+        "quote": "Perfection"
+      }
+    ]
   },
   {
     "id": "protectrice",
@@ -593,7 +601,15 @@
         }
       }
     ],
-    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de ce que nomme la Motivation du prétiré."
+    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de ce que nomme la Motivation du prétiré.",
+    "alsoIn": [
+      {
+        "book": "gm-screen-booklet",
+        "page": 13,
+        "note": "GMB 30 l.101",
+        "quote": "Revenge"
+      }
+    ]
   },
   {
     "id": "excellence",
@@ -687,7 +703,15 @@
         }
       }
     ],
-    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de ce que nomme la Motivation du prétiré."
+    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de ce que nomme la Motivation du prétiré.",
+    "alsoIn": [
+      {
+        "book": "gm-screen-booklet",
+        "page": 12,
+        "note": "GMB 30 l.65",
+        "quote": "Knowledge"
+      }
+    ]
   },
   {
     "id": "trouver-l-espoir",
@@ -718,9 +742,23 @@
             "id": "divertissement"
           }
         }
+      },
+      {
+        "id": "tenter-malgre-tout",
+        "label": "Tenter malgré tout, et échouer",
+        "trigger": "onOwnTestFailed"
       }
     ],
-    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de ce que nomme la Motivation du prétiré."
+    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de ce que nomme la Motivation du prétiré et de la glose de l’écran du meneur, l’action vouée à l’échec étant celle qui échoue (GMB 30 l.53).",
+    "alsoIn": [
+      {
+        "book": "gm-screen-booklet",
+        "page": 12,
+        "note": "GMB 30 l.53",
+        "quote": "Hope"
+      }
+    ],
+    "ruineuse": true
   },
   {
     "id": "eduquer-mon-prochain",
@@ -776,7 +814,16 @@
         "trigger": "onKill"
       }
     ],
-    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de ce que nomme la Motivation du prétiré."
+    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de ce que nomme la Motivation du prétiré.",
+    "alsoIn": [
+      {
+        "book": "gm-screen-booklet",
+        "page": 13,
+        "note": "GMB 30 l.125",
+        "quote": "Violence"
+      }
+    ],
+    "ruineuse": true
   },
   {
     "id": "montrer-l-utilite-de-la-magie",
@@ -801,5 +848,1185 @@
       }
     ],
     "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de ce que nomme la Motivation du prétiré."
+  },
+  {
+    "id": "autorite",
+    "type": "motivations",
+    "label": "Autorité",
+    "descRef": {
+      "book": "gm-screen-booklet",
+      "ch": "30",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "authority",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "c6e1ef1725f8a01a"
+        }
+      ]
+    },
+    "source": {
+      "book": "gm-screen-booklet",
+      "page": 11,
+      "note": "GMB 30 l.9"
+    },
+    "reconnue": [
+      {
+        "id": "commander",
+        "label": "Commander",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "commandement"
+          }
+        }
+      },
+      {
+        "id": "transmettre-un-ordre-au-combat",
+        "label": "Transmettre un ordre au combat",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "langue",
+            "spec": "bataille"
+          }
+        }
+      }
+    ],
+    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de la glose du livre."
+  },
+  {
+    "id": "changement",
+    "type": "motivations",
+    "label": "Changement",
+    "descRef": {
+      "book": "gm-screen-booklet",
+      "ch": "30",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "change",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "245666d25eb2d053"
+        }
+      ]
+    },
+    "source": {
+      "book": "gm-screen-booklet",
+      "page": 11,
+      "note": "GMB 30 l.13"
+    },
+    "reconnue": [
+      {
+        "id": "suborner-quelqu-un",
+        "label": "Suborner quelqu’un",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "subornation"
+          }
+        }
+      },
+      {
+        "id": "crocheter-une-serrure",
+        "label": "Crocheter une serrure",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "crochetage"
+          }
+        }
+      }
+    ],
+    "ruineuse": true,
+    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de la glose du livre."
+  },
+  {
+    "id": "charite",
+    "type": "motivations",
+    "label": "Charité",
+    "descRef": {
+      "book": "gm-screen-booklet",
+      "ch": "30",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "charity",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "c27d5c9e3e9d2db9"
+        }
+      ]
+    },
+    "source": {
+      "book": "gm-screen-booklet",
+      "page": 12,
+      "note": "GMB 30 l.17"
+    },
+    "reconnue": [
+      {
+        "id": "soigner-un-blesse",
+        "label": "Soigner un blessé",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "guerison"
+          }
+        }
+      },
+      {
+        "id": "prendre-soin-d-un-animal",
+        "label": "Prendre soin d’un animal",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "soin-aux-animaux"
+          }
+        }
+      }
+    ],
+    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de la glose du livre."
+  },
+  {
+    "id": "controle",
+    "type": "motivations",
+    "label": "Contrôle",
+    "descRef": {
+      "book": "gm-screen-booklet",
+      "ch": "30",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "control",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "2c5cea75bcda398c"
+        }
+      ]
+    },
+    "source": {
+      "book": "gm-screen-booklet",
+      "page": 12,
+      "note": "GMB 30 l.21"
+    },
+    "reconnue": [
+      {
+        "id": "commander",
+        "label": "Commander",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "commandement"
+          }
+        }
+      },
+      {
+        "id": "intimider-quelqu-un",
+        "label": "Intimider quelqu’un",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "intimidation"
+          }
+        }
+      }
+    ],
+    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de la glose du livre."
+  },
+  {
+    "id": "debauche",
+    "type": "motivations",
+    "label": "Débauche",
+    "descRef": {
+      "book": "gm-screen-booklet",
+      "ch": "30",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "debauchery",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "b79d08d112e868b4"
+        }
+      ]
+    },
+    "source": {
+      "book": "gm-screen-booklet",
+      "page": 12,
+      "note": "GMB 30 l.25"
+    },
+    "reconnue": [
+      {
+        "id": "gagner-un-pari",
+        "label": "Gagner un pari",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "pari"
+          }
+        }
+      },
+      {
+        "id": "tenir-l-alcool",
+        "label": "Tenir l’alcool",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "resistance-a-l-alcool"
+          }
+        }
+      }
+    ],
+    "ruineuse": true,
+    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de la glose du livre."
+  },
+  {
+    "id": "envie",
+    "type": "motivations",
+    "label": "Envie",
+    "descRef": {
+      "book": "gm-screen-booklet",
+      "ch": "30",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "envy",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "14cf83ab13439682"
+        }
+      ]
+    },
+    "source": {
+      "book": "gm-screen-booklet",
+      "page": 12,
+      "note": "GMB 30 l.29"
+    },
+    "reconnue": [
+      {
+        "id": "escamoter-un-objet",
+        "label": "Escamoter un objet",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "escamotage"
+          }
+        }
+      },
+      {
+        "id": "crocheter-une-serrure",
+        "label": "Crocheter une serrure",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "crochetage"
+          }
+        }
+      }
+    ],
+    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de la glose du livre."
+  },
+  {
+    "id": "foi",
+    "type": "motivations",
+    "label": "Foi",
+    "descRef": {
+      "book": "gm-screen-booklet",
+      "ch": "30",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "faith-god",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "52b213a70d07a0f8"
+        }
+      ]
+    },
+    "source": {
+      "book": "gm-screen-booklet",
+      "page": 12,
+      "note": "GMB 30 l.33"
+    },
+    "reconnue": [
+      {
+        "id": "prier",
+        "label": "Prier",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "priere"
+          }
+        },
+        "parLieu": true
+      },
+      {
+        "id": "defendre-son-culte",
+        "label": "Faire valoir les préceptes de son culte",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "savoir",
+            "spec": "theologie"
+          }
+        }
+      }
+    ],
+    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de la glose du livre. Le dieu qu’il fait choisir reste au joueur : toute prière compte (GMB 30 l.33)."
+  },
+  {
+    "id": "renommee",
+    "type": "motivations",
+    "label": "Renommée",
+    "descRef": {
+      "book": "gm-screen-booklet",
+      "ch": "30",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fame",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "3b7b2f0bea59e84c"
+        }
+      ]
+    },
+    "source": {
+      "book": "gm-screen-booklet",
+      "page": 12,
+      "note": "GMB 30 l.37"
+    },
+    "reconnue": [
+      {
+        "id": "se-donner-en-representation",
+        "label": "Se donner en représentation",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "representation"
+          }
+        }
+      },
+      {
+        "id": "divertir-l-assistance",
+        "label": "Divertir l’assistance",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "divertissement"
+          }
+        }
+      }
+    ],
+    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de la glose du livre."
+  },
+  {
+    "id": "liberte",
+    "type": "motivations",
+    "label": "Liberté",
+    "descRef": {
+      "book": "gm-screen-booklet",
+      "ch": "30",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "freedom",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "751d271b1e8b5296"
+        }
+      ]
+    },
+    "source": {
+      "book": "gm-screen-booklet",
+      "page": 12,
+      "note": "GMB 30 l.41"
+    },
+    "reconnue": [
+      {
+        "id": "crocheter-une-serrure",
+        "label": "Crocheter une serrure",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "crochetage"
+          }
+        }
+      },
+      {
+        "id": "passer-inapercu",
+        "label": "Passer inaperçu",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "discretion"
+          }
+        }
+      }
+    ],
+    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de la glose du livre."
+  },
+  {
+    "id": "gloire",
+    "type": "motivations",
+    "label": "Gloire",
+    "descRef": {
+      "book": "gm-screen-booklet",
+      "ch": "30",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "glory",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "fc140b7ecf3d17f7"
+        }
+      ]
+    },
+    "source": {
+      "book": "gm-screen-booklet",
+      "page": 12,
+      "note": "GMB 30 l.45"
+    },
+    "reconnue": [
+      {
+        "id": "coup-parfait",
+        "label": "Porter un Coup critique",
+        "trigger": "onCrit"
+      },
+      {
+        "id": "reussir-un-exploit-physique",
+        "label": "Réussir un exploit physique",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "athletisme"
+          }
+        }
+      }
+    ],
+    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de la glose du livre."
+  },
+  {
+    "id": "gloutonnerie",
+    "type": "motivations",
+    "label": "Gloutonnerie",
+    "descRef": {
+      "book": "gm-screen-booklet",
+      "ch": "30",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "gluttony",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "780077945cb50af7"
+        }
+      ]
+    },
+    "source": {
+      "book": "gm-screen-booklet",
+      "page": 12,
+      "note": "GMB 30 l.49"
+    },
+    "reconnue": [
+      {
+        "id": "tenir-l-alcool",
+        "label": "Tenir l’alcool",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "resistance-a-l-alcool"
+          }
+        }
+      },
+      {
+        "id": "cuisiner",
+        "label": "Cuisiner",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "metier",
+            "spec": "cuisinier"
+          }
+        }
+      }
+    ],
+    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de la glose du livre."
+  },
+  {
+    "id": "infamie",
+    "type": "motivations",
+    "label": "Infamie",
+    "descRef": {
+      "book": "gm-screen-booklet",
+      "ch": "30",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "infamy",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "41083033f331d5aa"
+        }
+      ]
+    },
+    "source": {
+      "book": "gm-screen-booklet",
+      "page": 12,
+      "note": "GMB 30 l.57"
+    },
+    "reconnue": [
+      {
+        "id": "intimider-quelqu-un",
+        "label": "Intimider quelqu’un",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "intimidation"
+          }
+        }
+      },
+      {
+        "id": "repandre-une-rumeur",
+        "label": "Répandre une rumeur",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "ragot"
+          }
+        }
+      }
+    ],
+    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de la glose du livre."
+  },
+  {
+    "id": "justice",
+    "type": "motivations",
+    "label": "Justice",
+    "descRef": {
+      "book": "gm-screen-booklet",
+      "ch": "30",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "justice",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "23c502a6a36ddcd9"
+        }
+      ]
+    },
+    "source": {
+      "book": "gm-screen-booklet",
+      "page": 12,
+      "note": "GMB 30 l.61"
+    },
+    "reconnue": [
+      {
+        "id": "faire-parler-la-loi",
+        "label": "Faire parler la loi",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "savoir",
+            "spec": "loi"
+          }
+        }
+      },
+      {
+        "id": "suivre-une-piste",
+        "label": "Suivre une piste",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "pistage"
+          }
+        }
+      }
+    ],
+    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de la glose du livre."
+  },
+  {
+    "id": "amour",
+    "type": "motivations",
+    "label": "Amour",
+    "descRef": {
+      "book": "gm-screen-booklet",
+      "ch": "30",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "love",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "1195f8cc558f8583"
+        }
+      ]
+    },
+    "source": {
+      "book": "gm-screen-booklet",
+      "page": 13,
+      "note": "GMB 30 l.69"
+    },
+    "reconnue": [
+      {
+        "id": "preter-son-bouclier",
+        "label": "Prêter à un autre la protection de son bouclier",
+        "trigger": "onProtectionPretee"
+      },
+      {
+        "id": "convaincre-par-le-charme",
+        "label": "Convaincre par le Charme",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "charme"
+          }
+        }
+      }
+    ],
+    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de la glose du livre."
+  },
+  {
+    "id": "obligation",
+    "type": "motivations",
+    "label": "Obligation",
+    "descRef": {
+      "book": "gm-screen-booklet",
+      "ch": "30",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "obligation",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "3b527bdff250a06a"
+        }
+      ]
+    },
+    "source": {
+      "book": "gm-screen-booklet",
+      "page": 13,
+      "note": "GMB 30 l.73"
+    },
+    "reconnue": [
+      {
+        "id": "reussir-un-ouvrage-de-son-metier",
+        "label": "Réussir un ouvrage de son métier",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "metier"
+          }
+        }
+      },
+      {
+        "id": "preter-son-bouclier",
+        "label": "Prêter à un autre la protection de son bouclier",
+        "trigger": "onProtectionPretee"
+      }
+    ],
+    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de la glose du livre."
+  },
+  {
+    "id": "ordre",
+    "type": "motivations",
+    "label": "Ordre",
+    "descRef": {
+      "book": "gm-screen-booklet",
+      "ch": "30",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "order",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "4a0962b90d55961a"
+        }
+      ]
+    },
+    "source": {
+      "book": "gm-screen-booklet",
+      "page": 13,
+      "note": "GMB 30 l.77"
+    },
+    "reconnue": [
+      {
+        "id": "commander",
+        "label": "Commander",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "commandement"
+          }
+        }
+      },
+      {
+        "id": "faire-parler-la-loi",
+        "label": "Faire parler la loi",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "savoir",
+            "spec": "loi"
+          }
+        }
+      }
+    ],
+    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de la glose du livre."
+  },
+  {
+    "id": "patriotisme",
+    "type": "motivations",
+    "label": "Patriotisme",
+    "descRef": {
+      "book": "gm-screen-booklet",
+      "ch": "30",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "patriotism",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "40ba62a8fdbc4a67"
+        }
+      ]
+    },
+    "source": {
+      "book": "gm-screen-booklet",
+      "page": 13,
+      "note": "GMB 30 l.81"
+    },
+    "reconnue": [
+      {
+        "id": "raconter-l-histoire-de-son-peuple",
+        "label": "Raconter l’histoire de son peuple",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "savoir",
+            "spec": "histoire"
+          }
+        }
+      },
+      {
+        "id": "transmettre-un-ordre-au-combat",
+        "label": "Transmettre un ordre au combat",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "langue",
+            "spec": "bataille"
+          }
+        }
+      }
+    ],
+    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de la glose du livre."
+  },
+  {
+    "id": "plaisir",
+    "type": "motivations",
+    "label": "Plaisir",
+    "descRef": {
+      "book": "gm-screen-booklet",
+      "ch": "30",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pleasure",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "faff3556a4c234d5"
+        }
+      ]
+    },
+    "source": {
+      "book": "gm-screen-booklet",
+      "page": 13,
+      "note": "GMB 30 l.89"
+    },
+    "reconnue": [
+      {
+        "id": "divertir-l-assistance",
+        "label": "Divertir l’assistance",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "divertissement"
+          }
+        }
+      },
+      {
+        "id": "tenir-l-alcool",
+        "label": "Tenir l’alcool",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "resistance-a-l-alcool"
+          }
+        }
+      }
+    ],
+    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de la glose du livre."
+  },
+  {
+    "id": "pouvoir",
+    "type": "motivations",
+    "label": "Pouvoir",
+    "descRef": {
+      "book": "gm-screen-booklet",
+      "ch": "30",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "power",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "c7dfac1a61fef4fd"
+        }
+      ]
+    },
+    "source": {
+      "book": "gm-screen-booklet",
+      "page": 13,
+      "note": "GMB 30 l.93"
+    },
+    "reconnue": [
+      {
+        "id": "focaliser",
+        "label": "Focaliser",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "focalisation"
+          }
+        }
+      },
+      {
+        "id": "commander",
+        "label": "Commander",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "commandement"
+          }
+        }
+      },
+      {
+        "id": "intimider-quelqu-un",
+        "label": "Intimider quelqu’un",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "intimidation"
+          }
+        }
+      }
+    ],
+    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de la glose du livre."
+  },
+  {
+    "id": "respect",
+    "type": "motivations",
+    "label": "Respect",
+    "descRef": {
+      "book": "gm-screen-booklet",
+      "ch": "30",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "respect",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "55cabfdeae5c862b"
+        }
+      ]
+    },
+    "source": {
+      "book": "gm-screen-booklet",
+      "page": 13,
+      "note": "GMB 30 l.97"
+    },
+    "reconnue": [
+      {
+        "id": "reussir-un-ouvrage-de-son-metier",
+        "label": "Réussir un ouvrage de son métier",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "metier"
+          }
+        }
+      },
+      {
+        "id": "commander",
+        "label": "Commander",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "commandement"
+          }
+        }
+      }
+    ],
+    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de la glose du livre."
+  },
+  {
+    "id": "ruine",
+    "type": "motivations",
+    "label": "Ruine",
+    "descRef": {
+      "book": "gm-screen-booklet",
+      "ch": "30",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ruin",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "f6d4075a7e9b4ca3"
+        }
+      ]
+    },
+    "source": {
+      "book": "gm-screen-booklet",
+      "page": 13,
+      "note": "GMB 30 l.105"
+    },
+    "reconnue": [
+      {
+        "id": "vaincre",
+        "label": "Abattre un adversaire",
+        "trigger": "onKill"
+      },
+      {
+        "id": "intimider-quelqu-un",
+        "label": "Intimider quelqu’un",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "intimidation"
+          }
+        }
+      }
+    ],
+    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de la glose du livre."
+  },
+  {
+    "id": "servitude",
+    "type": "motivations",
+    "label": "Servitude",
+    "descRef": {
+      "book": "gm-screen-booklet",
+      "ch": "30",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "servitude",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "49399b0304038d46"
+        }
+      ]
+    },
+    "source": {
+      "book": "gm-screen-booklet",
+      "page": 13,
+      "note": "GMB 30 l.109"
+    },
+    "reconnue": [
+      {
+        "id": "preter-son-bouclier",
+        "label": "Prêter à un autre la protection de son bouclier",
+        "trigger": "onProtectionPretee"
+      },
+      {
+        "id": "endurer-une-epreuve",
+        "label": "Endurer une épreuve",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "resistance"
+          }
+        }
+      }
+    ],
+    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de la glose du livre."
+  },
+  {
+    "id": "survie",
+    "type": "motivations",
+    "label": "Survie",
+    "descRef": {
+      "book": "gm-screen-booklet",
+      "ch": "30",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "survival",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "8760cce54362ce4a"
+        }
+      ]
+    },
+    "source": {
+      "book": "gm-screen-booklet",
+      "page": 13,
+      "note": "GMB 30 l.113"
+    },
+    "reconnue": [
+      {
+        "id": "vivre-de-la-nature",
+        "label": "Vivre de la nature",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "survie-en-exterieur"
+          }
+        }
+      },
+      {
+        "id": "esquiver-un-coup",
+        "label": "Esquiver un coup",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "esquive"
+          }
+        }
+      },
+      {
+        "id": "endurer-une-epreuve",
+        "label": "Endurer une épreuve",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "resistance"
+          }
+        }
+      }
+    ],
+    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de la glose du livre."
+  },
+  {
+    "id": "unite",
+    "type": "motivations",
+    "label": "Unité",
+    "descRef": {
+      "book": "gm-screen-booklet",
+      "ch": "30",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "unity",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "151ba40241b066c1"
+        }
+      ]
+    },
+    "source": {
+      "book": "gm-screen-booklet",
+      "page": 13,
+      "note": "GMB 30 l.117"
+    },
+    "reconnue": [
+      {
+        "id": "convaincre-par-le-charme",
+        "label": "Convaincre par le Charme",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "charme"
+          }
+        }
+      },
+      {
+        "id": "commander",
+        "label": "Commander",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "commandement"
+          }
+        }
+      }
+    ],
+    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de la glose du livre."
+  },
+  {
+    "id": "richesse",
+    "type": "motivations",
+    "label": "Richesse",
+    "descRef": {
+      "book": "gm-screen-booklet",
+      "ch": "30",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "wealth",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "7aca6c1c8d277425"
+        }
+      ]
+    },
+    "source": {
+      "book": "gm-screen-booklet",
+      "page": 13,
+      "note": "GMB 30 l.121"
+    },
+    "reconnue": [
+      {
+        "id": "marchander",
+        "label": "Marchander",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "marchandage"
+          }
+        }
+      },
+      {
+        "id": "evaluer-un-bien-au-plus-juste",
+        "label": "Évaluer un bien au plus juste",
+        "trigger": "onOwnTestPassed",
+        "test": {
+          "skill": {
+            "id": "evaluation"
+          }
+        }
+      }
+    ],
+    "maison": "Le livre laisse au MJ de reconnaître l’acte (LDB 17 l.81) : les actes sont déduits de la glose du livre."
   }
 ]

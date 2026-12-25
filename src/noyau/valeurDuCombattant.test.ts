@@ -3,6 +3,7 @@
  *  Caractéristique à 25 PX et une Compétence à 10 PX le rang en 4e ; seules CC, CT, F et Ag et la Mêlée de test sont
  *  comptées. MyEdO/game#6609 */
 import { describe, expect, it } from 'vitest';
+import { BLESSURES_DU_BANC } from '../engine/tailles.testkit';
 import { ESPECE_DE_REFERENCE, valeurDuCombattant } from './valeurDuCombattant';
 import { spawnEnemy } from './monde/spawn';
 import { LIVRE_DES_ASSISES, LIVRE_DU_CONVIVE } from './monde/seatingCatalogue.testkit';
@@ -70,7 +71,7 @@ const cat = catalogueDeTest({
   'planDeBestiaire.json': LIVRE_DU_PERSONNAGE['planDeBestiaire.json'],
   'encumbranceTiers.json': LIVRE_DU_PERSONNAGE['encumbranceTiers.json'],
   'sizes.json': {
-    id: 'sizes', type: 'sizes', label: 'Tailles de test', source, cranCRB: PAR_TAILLE, compteAuSurnombre: PAR_TAILLE, shipboardEnc: PAR_TAILLE, footprintSide: PAR_TAILLE,
+    id: 'sizes', type: 'sizes', label: 'Tailles de test', source, blessures: BLESSURES_DU_BANC, cranCRB: PAR_TAILLE, compteAuSurnombre: PAR_TAILLE, shipboardEnc: PAR_TAILLE, footprintSide: PAR_TAILLE,
     valeur: { grande: 100, enorme: 200 }, provenanceDeLaValeur: maison,
   },
   'advancementCosts.json': [
@@ -226,12 +227,12 @@ describe('valeurDuCombattant — part par part', () => {
     expect(valeur({ traits: [{ id: BESTIAL }] })).toBe(0);
   });
 
-  it('Trait remplacé par un objet porté : l’objet se compte en couronnes, le Trait non', () => {
+  it('Trait remplacé par un objet porté : l’objet se compte en couronnes, le Trait non ; l’Armure garde ce que ses pièces lui laissent (#7798)', () => {
     expect(valeurDe({ ref: 'arme-nue-de-test' })).toBe((10 - 3) * 20);
     expect(valeurDe({ ref: 'arme-tenue-de-test' })).toBe(2);
     const plastron = { ...itemFromTrappingById(PLASTRON, idsDeTest, undefined, undefined, cat)!, equipped: true };
     expect(valeur({ traits: [{ id: 'armure', value: 3 }] })).toBe(3 * 30);
-    expect(valeur({ traits: [{ id: 'armure', value: 3 }], items: [plastron] })).toBe(5);
+    expect(valeur({ traits: [{ id: 'armure', value: 3 }], items: [plastron] })).toBe(5 + 3 * 30);
   });
 
   it('équipement : en couronnes', () => {

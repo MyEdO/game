@@ -90,6 +90,51 @@
         "page": 31,
         "note": "ch.5 « Navigation fluviale » — Rochers et eaux peu profondes, Eaux peu profondes (l.142-144)."
       }
+    },
+    {
+      "id": "encrassement",
+      "label": "Coque encrassée",
+      "kind": "certain",
+      "etat": {
+        "id": "encrasse"
+      },
+      "ref": "SYL 09 l.137",
+      "source": {
+        "book": "sylvania",
+        "page": 23,
+        "note": "SYL 09 l.137"
+      }
+    },
+    {
+      "id": "collision",
+      "label": "Collision",
+      "kind": "navigation",
+      "difficulty": "complexe",
+      "manoeuvre": true,
+      "onFail": {
+        "hullHits": 1,
+        "damagePerHit": 12,
+        "plusDR": true,
+        "echouageChancePct": 20
+      },
+      "ref": "SYL 09 l.138",
+      "source": {
+        "book": "sylvania",
+        "page": 23,
+        "note": "SYL 09 l.138"
+      }
+    },
+    {
+      "id": "echouement",
+      "label": "Échouage",
+      "kind": "certain",
+      "echouage": true,
+      "ref": "SYL 09 l.139",
+      "source": {
+        "book": "sylvania",
+        "page": 23,
+        "note": "SYL 09 l.139"
+      }
     }
   ]
 }

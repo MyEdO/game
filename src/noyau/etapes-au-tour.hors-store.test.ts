@@ -61,7 +61,7 @@ const REGION = regionDeTest('region-des-etapes-au-tour');
 const JOURS = { dice: { n: 1, sides: 10 }, unit: 'days' } as const;
 
 /** La feuille qui donne la maladie de fixture au héros qui porte sa branche. */
-const CONTAGION = { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'contractDisease', disease: { id: MALADIE }, incubation: 'raw' }] } };
+const CONTAGION = { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'contractDisease', disease: { id: MALADIE } }] } };
 
 /** Une table d'Étape de fixture, sans catégorie : elle vaut à chaque Étape. */
 const tableDEtape = (id: string, ops: readonly unknown[], consequence?: object) => ({
@@ -81,7 +81,7 @@ poserLeBancDeLExpedition({
       { kind: 'test', test: { characteristic: 'force', chacun: 'pourSoi' }, reussite: CONTAGION, echec: CONTAGION },
       { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'etapes', n: 1 }] } },
     ] }),
-    { type: 'tables', kind: 'tiree', id: MAUX, label: 'Maux', source, die: { n: 1, sides: 100 }, entries: [{ id: `${MAUX}-rangee`, label: 'Maux', min: 1, max: 100, ops: [{ op: 'contractDisease', disease: { id: MALADIE }, incubation: 'raw' }] }] },
+    { type: 'tables', kind: 'tiree', id: MAUX, label: 'Maux', source, die: { n: 1, sides: 100 }, entries: [{ id: `${MAUX}-rangee`, label: 'Maux', min: 1, max: 100, ops: [{ op: 'contractDisease', disease: { id: MALADIE } }] }] },
   ],
   'maladies.json': [{ id: MALADIE, type: 'maladies', label: 'Maladie d’Étape', source, contractDifficulty: 'intermediaire', incubation: JOURS, duration: JOURS, symptoms: [] }],
 }, { changer: (documents) => {

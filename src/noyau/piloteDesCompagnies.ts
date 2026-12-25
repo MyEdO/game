@@ -21,6 +21,7 @@ import { auxDesDuPlan, herosDeLEngagement, niveauDeLEngagement, type HerosEngage
 import { tirerLaBourse } from './creation/vueDeLaCreation';
 import type { Combatant } from '../engine/types';
 import { catalogueDu } from '../engine/catalogueDu';
+import type { PorteurDeFiche } from '../engine/statblock';
 import { hashSeed } from '../engine/dice';
 import { francTireur } from '../engine/gages';
 import { idDuGenre, type FabriqueDId } from '../engine/fabriqueDId';
@@ -74,10 +75,13 @@ type JouerPourLIA = (acteurId: string, geste: (actions: ActionsDuNoyau) => void)
  *  (`refusDuProfil`). #1816 */
 const carriereDeLaRecrue = (r: RecrueDeCarriere<Livre>, cat: Catalogue): string => carriereSousLEdition(r.carriere, cat) ?? r.carriere;
 
+/** Les ids des gabarits de créature de la fiche `f`, dans leur ordre. */
+const gabaritsDe = (f: Pick<PorteurDeFiche, 'gabarits'> | undefined): string => (f?.gabarits ?? []).map((g) => g.id).join(' ');
+
 /** Ce qui apparie un membre à la recrue `r` : la carrière d'une recrue de la création (`carriereDeLaRecrue`), la créature
- *  d'une recrue de la donnée (`Combatant.creatureId`). MyEdO/game#5958 */
+ *  d'une recrue de la donnée (`Combatant.creatureId`) et les gabarits de sa fiche, dans leur ordre. MyEdO/game#5958 ; CRB 113 ; MyEdO/game#7495 */
 const appariement = (r: RecrueDuProfil<Livre>, cat: Catalogue): ((h: Combatant) => boolean) =>
-  'fiche' in r ? (h) => h.creatureId === r.fiche.ref : (h) => h.career === carriereDeLaRecrue(r, cat);
+  'fiche' in r ? (h) => h.creatureId === r.fiche.ref && gabaritsDe(h.porteurDeFiche) === gabaritsDe(r.fiche) : (h) => h.career === carriereDeLaRecrue(r, cat);
 
 /** Les recrues de la liste du profil `p` qu'aucun des vivants `vivants` ne couvre, dans leur ordre, chaque vivant couvrant
  *  une recrue qui l'apparie (`appariement`). MyEdO/game#5958 ; MyEdO/game#5215 */

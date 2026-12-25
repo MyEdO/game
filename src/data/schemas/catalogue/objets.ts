@@ -137,6 +137,17 @@ export function stratesDeLaBande(trappingId: string, cat: Catalogue): readonly S
   return strates;
 }
 
+/** Les matières qu'une armure d'une pièce de matière `matiere` contient sous la sienne (`remplace`) : le cuir sous la maille
+ *  et la plate au cœur 5e, aucune au cœur 4e. CRB 087 l.89 ; LDB 63 l.97 */
+export const matieresDoublees = (matiere: MatiereDArmure, cat: Catalogue): ReadonlySet<MatiereDArmure> => new Set(bandes(cat)
+  .filter((b) => matiereDuGroupe(b.subType?.id, cat) === matiere)
+  .flatMap((b) => (b.remplace as readonly string[]).flatMap((t) => matiereDuGroupe(t, cat) ?? []))
+  .filter((m) => m !== matiere));
+
+/** La couche la plus extérieure des types d'armure de matière `matiere`, 0 sans type. LDB 63 l.60, l.74 */
+export const coucheDeLaMatiere = (matiere: MatiereDArmure, cat: Catalogue): number =>
+  Math.max(0, ...collectionDuCatalogue('weaponGroups', cat).flatMap((g) => (g.kind === 'armour' && g.matiere === matiere ? [g.couche] : [])));
+
 /** Les armures d'une pièce actives qui peuvent absorber l'objet `trappingId`, de la plus courte `remplace` à la plus
  *  longue : pour une pièce, celles qui remplacent son type ; pour une armure d'une pièce, elle-même et celles qui
  *  remplacent tous ses types. LDB 63 l.97 ; CRB 087 l.89 ; #4208 */

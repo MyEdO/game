@@ -153,6 +153,7 @@ const OUTILS = new Set([
   'mesureDuNom',
   'monterLeGabarit',
   'montrerLesCochees',
+  'motsDuFiltre',
   'mouvementReduit',
   'nomDeLaFiche',
   'nuit',

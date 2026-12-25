@@ -33,11 +33,13 @@ Cette fiche couvre la **création de personnage** en 5e, dans l'ordre des six é
 - [Mouvement (Movement)](#mouvement-movement)
 - [Encombrement maximal](#encombrement-maximal)
 - [Oh Fickle Fate — +1 Fate](#oh-fickle-fate--1-fate)
+- [6. Personnalité et histoire](#6-personnalité-et-histoire)
 - [Créer un magicien ou un prêtre](#créer-un-magicien-ou-un-prêtre)
 
 ---
 
 ## Les six étapes
+
 
 La création combine décisions et jets de dés ; l'histoire du personnage est laissée au joueur (`CRB 005 l.5-7`). Tout s'inscrit sur la feuille de personnage (`CRB 005 l.9`). Le résumé du livre fixe l'ordre (`CRB 005 l.11-18`) :
 
@@ -53,6 +55,27 @@ L'encadré *Fitting In* demande d'accorder le personnage aux autres PJ et au jeu
 > « Your Character needs to work well with the other PCs and fit into the game the GM has planned, so talk as a group about your Character plans. » — `CRB 005 l.22`
 
 ## 1. Espèce — choix ou tirage
+
+### Règle
+
+#### 1. Race › Choisir ou tirer sa Race
+
+Choisis ta Race, ou lance 1d100 sur la table. Garder le premier jet donne **1 Point de Chance** de plus. (CRB 006 l.5, CRB 006 l.7)
+
+| 1d100 | Race |
+|---|---|
+| 01–90 | Humain |
+| 91–94 | Halfling |
+| 95–98 | Nain |
+| 99 | Haut elfe |
+| 00 | Elfe sylvain |
+
+(CRB 006 l.11-17)
+
+### Preuves
+
+
+
 
 Deux voies : choisir parmi les cinq Espèces, **ou** tirer sur la *Species Table* ; accepter le **premier** résultat du tirage donne **un point de Fortune** supplémentaire (`CRB 006 l.5-7`).
 
@@ -90,6 +113,23 @@ L'étape B recopie sur la feuille les informations de la section de l'Espèce (`
 
 ## RANDOM TALENTS — table verbatim
 
+### Règle
+
+#### 4. Compétences et Talents › Talents aléatoires
+
+Si tu as déjà le Talent tiré, relance. (CRB 006 l.29)
+
+Table : talentsAleatoires/talents-aleatoires-crb
+
+#### 4. Compétences et Talents › Ta mort annoncée, si tu as le Talent Destinée
+
+Table : effectTables/tableau-des-destinees-5e
+
+### Preuves
+
+
+
+
 Table (`CRB 006 l.31-54`) :
 
 | Roll  | Description         | Roll  | Description         |
@@ -119,6 +159,98 @@ Deux Espèces reçoivent des *Random Talents* : les Humains (4) et les Halflings
 
 ## Humains (Reiklanders)
 
+### Règle
+
+#### Création › L'Humain
+
+Table : especesCrb/humains-reiklander
+
+#### Création › Carrière à tirer
+
+| 1d100 | Carrière | Classe |
+|---|---|---|
+| 01 | Apothicaire | Lettrés |
+| 02 | Ingénieur | Lettrés |
+| 03 | Juriste | Lettrés |
+| 04–05 | Nonne | Lettrés |
+| 06 | Médecin | Lettrés |
+| 07–11 | Prêtre | Lettrés |
+| 12–13 | Érudit | Lettrés |
+| 14 | Sorcier | Lettrés |
+| 15 | Agitateur | Citadins |
+| 16–17 | Artisan | Citadins |
+| 18–19 | Mendiant | Citadins |
+| 20 | Enquêteur | Citadins |
+| 21 | Marchand | Citadins |
+| 22–23 | Ratier | Citadins |
+| 24–26 | Bourgeois | Citadins |
+| 27 | Milicien | Citadins |
+| 28 | Conseiller | Courtisans |
+| 29 | Artiste | Courtisans |
+| 30 | Duelliste | Courtisans |
+| 31 | Émissaire | Courtisans |
+| 32 | Noble | Courtisans |
+| 33–35 | Serviteur | Courtisans |
+| 36 | Espion | Courtisans |
+| 37 | Intendant | Courtisans |
+| 38 | Bailli | Ruraux |
+| 39 | Sorcier de village | Ruraux |
+| 40 | Herboriste | Ruraux |
+| 41–42 | Chasseur | Ruraux |
+| 43 | Mineur | Ruraux |
+| 44 | Mystique | Ruraux |
+| 45 | Éclaireur | Ruraux |
+| 46–50 | Villageois | Ruraux |
+| 51 | Chasseur de primes | Itinérants |
+| 52 | Cocher | Itinérants |
+| 53–54 | Saltimbanque | Itinérants |
+| 55–56 | Flagellant | Itinérants |
+| 57 | Messager | Itinérants |
+| 58 | Colporteur | Itinérants |
+| 59 | Patrouilleur routier | Itinérants |
+| 60 | Répurgateur | Itinérants |
+| 61–62 | Batelier | Riverains |
+| 63 | Nautonier | Riverains |
+| 64–65 | Patrouilleur fluvial | Riverains |
+| 66–68 | Femme du fleuve | Riverains |
+| 69–70 | Marin | Riverains |
+| 71 | Contrebandier | Riverains |
+| 72–73 | Débardeur | Riverains |
+| 74 | Naufrageur | Riverains |
+| 75 | Charlatan | Roublards |
+| 76 | Receleur | Roublards |
+| 77 | Pilleur de tombes | Roublards |
+| 78–79 | Entremetteur | Roublards |
+| 80–83 | Hors-la-loi | Roublards |
+| 84 | Rançonneur | Roublards |
+| 85–87 | Voleur | Roublards |
+| 88 | Sorcier dissident | Roublards |
+| 89–90 | Cavalier | Guerriers |
+| 91–92 | Garde | Guerriers |
+| 93 | Chevalier | Guerriers |
+| 94 | Gladiateur | Guerriers |
+| 95 | Spadassin | Guerriers |
+| 96–99 | Soldat | Guerriers |
+| 00 | Prêtre guerrier | Guerriers |
+
+(CRB 013 l.23-56, CRB 013 l.67-100)
+
+#### Création › Nom
+
+Prénoms : Adhemar, Anders, Artur, Beatrijs, Clementia, Detlev, Erika, Frauke, Frederich, Gerner, Gertraud, Haletha, Heinrich, Helga, Henryk, Irmina, Jehanne, Karl, Kruger, Lorelay, Marieke, Sebastien, Sigfreda, Talther, Talunda, Ulrich, Ulrika, Viola, Walther, Werther, Willelma, Wilryn, Xaver. Noms : Augenlos (borgne), Bauer (fermier), Dunn (très maigre), Fleischer (boucher), Lang (grand), Laut (voix forte), Meyer (intendant), Müller (meunier), Schmidt (forgeron), Schuster (cordonnier), Stark (fort). (CRB 008 l.39, CRB 008 l.41)
+
+#### Création › Âge et apparence
+
+- **Âge** : 14 + 2d10 ans. (CRB 008 l.45)
+- **Taille** : 145 cm + 2d10 × 2,5 cm. (CRB 008 l.47)
+- **Yeux** : bleu glace, vert, bleu pâle, bleu, gris pâle, gris, marron, noisette, marron foncé, noir. (CRB 008 l.49)
+- **Cheveux** : blond blanc, blond doré, blond roux, brun doré, brun clair, brun foncé, noir, auburn, roux, gris. (CRB 008 l.51)
+
+### Preuves
+
+
+
+
 - **Age** : 14+2d10 (`CRB 008 l.45`)
 - **Height** : 4'9"+2d10" (`CRB 008 l.47`)
 - **Eye colour** : « Ice Blue, Green, Pale Blue, Blue, Pale Grey, Grey, Brown, Hazel, Dark Brown, Black » — `CRB 008 l.49`
@@ -139,6 +271,84 @@ Le livre ne donne pas de table de dés pour les couleurs d'yeux et de cheveux ; 
 > « Humans are neither fast nor slow, and have a Movement rating of 4. » — `CRB 008 l.75`
 
 ## Nains
+
+### Règle
+
+#### Création › Le Nain
+
+Table : especesCrb/nains
+
+Beaucoup de nains ont la Psychologie **Animosité (elfes)**. Le groupe peut s'en passer pour éviter les tensions entre joueurs. (CRB 009 l.39) <!-- option: Animosité (elfes) -->
+
+#### Création › Carrière à tirer
+
+| 1d100 | Carrière | Classe |
+|---|---|---|
+| 01 | Apothicaire | Lettrés |
+| 02–04 | Ingénieur | Lettrés |
+| 05–06 | Juriste | Lettrés |
+| 07 | Médecin | Lettrés |
+| 08–09 | Érudit | Lettrés |
+| 10–11 | Agitateur | Citadins |
+| 12–17 | Artisan | Citadins |
+| 18 | Mendiant | Citadins |
+| 19–20 | Enquêteur | Citadins |
+| 21–24 | Marchand | Citadins |
+| 25 | Ratier | Citadins |
+| 26–31 | Bourgeois | Citadins |
+| 32–34 | Milicien | Citadins |
+| 35–36 | Conseiller | Courtisans |
+| 37 | Artiste | Courtisans |
+| 38 | Duelliste | Courtisans |
+| 39–40 | Émissaire | Courtisans |
+| 41 | Noble | Courtisans |
+| 42 | Serviteur | Courtisans |
+| 43 | Espion | Courtisans |
+| 44–45 | Intendant | Courtisans |
+| 46–47 | Bailli | Ruraux |
+| 48–49 | Chasseur | Ruraux |
+| 50–54 | Mineur | Ruraux |
+| 55 | Éclaireur | Ruraux |
+| 56 | Villageois | Ruraux |
+| 57–60 | Chasseur de primes | Itinérants |
+| 61 | Cocher | Itinérants |
+| 62–63 | Saltimbanque | Itinérants |
+| 64–65 | Messager | Itinérants |
+| 66–67 | Colporteur | Itinérants |
+| 68–69 | Batelier | Riverains |
+| 70 | Nautonier | Riverains |
+| 71–72 | Femme du fleuve | Riverains |
+| 73 | Marin | Riverains |
+| 74–75 | Contrebandier | Riverains |
+| 76–77 | Débardeur | Riverains |
+| 78 | Naufrageur | Riverains |
+| 79 | Receleur | Roublards |
+| 80–82 | Hors-la-loi | Roublards |
+| 83 | Rançonneur | Roublards |
+| 84 | Voleur | Roublards |
+| 85–87 | Garde | Guerriers |
+| 88–90 | Gladiateur | Guerriers |
+| 91–93 | Spadassin | Guerriers |
+| 94–96 | Soldat | Guerriers |
+| 97–00 | Tueur | Guerriers |
+
+(CRB 013 l.23-56, CRB 013 l.67-100)
+
+#### Création › Nom
+
+Prénoms : Alaeric, Bori, Bardlin, Belorn, Ergrim, Fenna, Galazil, Gnoldok, Grufbad, Gottri, Gudrin, Kargrim, Okri, Thymbrin, Ulfar. Noms : celui d'un autre nain suivi de –sson (fils), –dottir (fille), –niz (nièce) ou –nev (neveu), ou un titre qui rappelle un exploit. Clans : Ardrungan, Gromheld, Harrazlings, Unboki (Reikland) ; Dokkintroll, Ganvalgger, Thrungtak, Wyrgrinti (Montagnes Grises). (CRB 009 l.45, CRB 009 l.43, CRB 009 l.49)
+
+#### Création › Âge et apparence
+
+- **Âge** : 15 + 10d10 ans. (CRB 009 l.53)
+- **Taille** : 130 cm + 1d10 × 2,5 cm. (CRB 009 l.55)
+- **Yeux** : houille, plomb, acier, bleu, brun terre, bronze, noisette, vert, cuivre, or. (CRB 009 l.57)
+- **Cheveux** : blanc, gris, blond pâle, doré, cuivre, bronze, brun, brun foncé, brun roux, noir. (CRB 009 l.59)
+
+### Preuves
+
+
+
 
 - **Age** : 15+10d10 (`CRB 009 l.53`)
 - **Height** : 4'3"+1d10" (`CRB 009 l.55`)
@@ -167,6 +377,83 @@ Le Talent *Sturdy* de l'Espèce (`CRB 009 l.71`) double le Bonus de Force dans l
 
 ## Halflings
 
+### Règle
+
+#### Création › Le Halfling
+
+Table : especesCrb/halflings
+
+#### Création › Carrière à tirer
+
+| 1d100 | Carrière | Classe |
+|---|---|---|
+| 01 | Apothicaire | Lettrés |
+| 02 | Ingénieur | Lettrés |
+| 03–04 | Juriste | Lettrés |
+| 05–06 | Médecin | Lettrés |
+| 07–08 | Érudit | Lettrés |
+| 09–10 | Agitateur | Citadins |
+| 11–15 | Artisan | Citadins |
+| 16–19 | Mendiant | Citadins |
+| 20–21 | Enquêteur | Citadins |
+| 22–25 | Marchand | Citadins |
+| 26–28 | Ratier | Citadins |
+| 29–31 | Bourgeois | Citadins |
+| 32–33 | Milicien | Citadins |
+| 34 | Conseiller | Courtisans |
+| 35–36 | Artiste | Courtisans |
+| 37 | Émissaire | Courtisans |
+| 38–43 | Serviteur | Courtisans |
+| 44 | Espion | Courtisans |
+| 45–46 | Intendant | Courtisans |
+| 47 | Bailli | Ruraux |
+| 48–50 | Herboriste | Ruraux |
+| 51–52 | Chasseur | Ruraux |
+| 53 | Mineur | Ruraux |
+| 54 | Éclaireur | Ruraux |
+| 55–57 | Villageois | Ruraux |
+| 58 | Chasseur de primes | Itinérants |
+| 59–60 | Cocher | Itinérants |
+| 61–63 | Saltimbanque | Itinérants |
+| 64–65 | Messager | Itinérants |
+| 66–67 | Colporteur | Itinérants |
+| 68 | Patrouilleur routier | Itinérants |
+| 69 | Batelier | Riverains |
+| 70 | Nautonier | Riverains |
+| 71 | Patrouilleur fluvial | Riverains |
+| 72–74 | Femme du fleuve | Riverains |
+| 75 | Marin | Riverains |
+| 76–79 | Contrebandier | Riverains |
+| 80–82 | Débardeur | Riverains |
+| 83 | Charlatan | Roublards |
+| 84 | Receleur | Roublards |
+| 85 | Pilleur de tombes | Roublards |
+| 86–88 | Entremetteur | Roublards |
+| 89 | Hors-la-loi | Roublards |
+| 90 | Rançonneur | Roublards |
+| 91–94 | Voleur | Roublards |
+| 95–96 | Garde | Guerriers |
+| 97 | Gladiateur | Guerriers |
+| 98–00 | Soldat | Guerriers |
+
+(CRB 013 l.23-56, CRB 013 l.67-100)
+
+#### Création › Nom
+
+Prénoms : Antinnerra (Anni), Augustus (Gus), Esmerelda (Esme), Ferdinand (Fred), Heironymus (Hiro), Maximilian (Max), Theodosius (Theo), Thomasina (Tina), Seralinadara (Lin), Valentina (Val). Clans : Brandysnap, Croop, Greenthistle, Fumbletoe, Hamfist, Lostpocket, Lowhaven, Rootbottom, Stoutbarrel, Thorncobble, Willowpot. (CRB 010 l.39, CRB 010 l.41)
+
+#### Création › Âge et apparence
+
+- **Âge** : 15 + 5d10 ans. (CRB 010 l.45)
+- **Taille** : 94 cm + 1d10 × 2,5 cm. (CRB 010 l.47)
+- **Yeux** : gris clair, gris, bleu pâle, bleu, vert, noisette, marron, cuivre, marron foncé. (CRB 010 l.49)
+- **Cheveux** : gris, paille, roussâtre, miel, châtaigne, gingembre, moutarde, amande, chocolat, réglisse. (CRB 010 l.51)
+
+### Preuves
+
+
+
+
 - **Age** : 15 + 5d10 (`CRB 010 l.45`)
 - **Height** : 3'1" + 1d10" (`CRB 010 l.47`)
 - **Eye colour** : « Light Grey, Grey, Pale Blue, Blue, Green, Hazel, Brown, Copper, Dark Brown » — `CRB 010 l.49`
@@ -186,6 +473,71 @@ Le Talent *Sturdy* de l'Espèce (`CRB 009 l.71`) double le Bonus de Force dans l
 
 ## Hauts Elfes
 
+### Règle
+
+#### Création › Le Haut Elfe
+
+Table : especesCrb/hauts-elfes
+
+#### Création › Carrière à tirer
+
+| 1d100 | Carrière | Classe |
+|---|---|---|
+| 01–02 | Apothicaire | Lettrés |
+| 03–06 | Juriste | Lettrés |
+| 07–08 | Médecin | Lettrés |
+| 09–12 | Érudit | Lettrés |
+| 13–16 | Sorcier | Lettrés |
+| 17–19 | Artisan | Citadins |
+| 20–21 | Enquêteur | Citadins |
+| 22–26 | Marchand | Citadins |
+| 27–28 | Bourgeois | Citadins |
+| 29 | Milicien | Citadins |
+| 30–31 | Conseiller | Courtisans |
+| 32 | Artiste | Courtisans |
+| 33–34 | Duelliste | Courtisans |
+| 35–37 | Émissaire | Courtisans |
+| 38–40 | Noble | Courtisans |
+| 41–43 | Espion | Courtisans |
+| 44–45 | Intendant | Courtisans |
+| 46–47 | Herboriste | Ruraux |
+| 48–50 | Chasseur | Ruraux |
+| 51 | Mystique | Ruraux |
+| 52–56 | Éclaireur | Ruraux |
+| 57–59 | Chasseur de primes | Itinérants |
+| 60–62 | Saltimbanque | Itinérants |
+| 63 | Messager | Itinérants |
+| 64 | Batelier | Riverains |
+| 65–79 | Marin | Riverains |
+| 80 | Contrebandier | Riverains |
+| 81–83 | Charlatan | Roublards |
+| 84–85 | Entremetteur | Roublards |
+| 86–88 | Hors-la-loi | Roublards |
+| 89–92 | Cavalier | Guerriers |
+| 93–94 | Garde | Guerriers |
+| 95 | Chevalier | Guerriers |
+| 96–97 | Gladiateur | Guerriers |
+| 98 | Spadassin | Guerriers |
+| 99–00 | Soldat | Guerriers |
+
+(CRB 013 l.23-56, CRB 013 l.67-100)
+
+#### Création › Nom
+
+Prénoms : Aesdiaric, Athsoranel, Dorolmor, Gilandiril, Gythael, Irandyl, Linmarfin, Milambir, Morolric, Toruviel. Épithètes : Main brillante, Marcheur d'échos, Cheveux fauves, Chanteur de faucons, Front de feu, Cheveux d'or, Lame de glace, Proue de lumière, Embrun d'argent, Signe de sort. (CRB 011 l.41, CRB 011 l.39, CRB 011 l.43)
+
+#### Création › Âge et apparence
+
+- **Âge** : 30 + 10d10 ans. (CRB 011 l.47)
+- **Taille** : 180 cm + 1d10 × 2,5 cm. (CRB 011 l.49)
+- **Yeux** : jais, améthyste, aigue-marine, saphir, turquoise, émeraude, ambre, cuivre, citrine, or. (CRB 011 l.51)
+- **Cheveux** : argent, blanc, blond pâle, blond, blond jaune, blond cuivré, blond roux, auburn, roux, noir. (CRB 011 l.53)
+
+### Preuves
+
+
+
+
 - **Age** : 30 + 10d10 (`CRB 011 l.47`)
 - **Height** : 5'11" + 1d10" (`CRB 011 l.49`)
 - **Eye colour** : « Jet, Amethyst, Aquamarine, Sapphire, Turquoise, Emerald, Amber, Copper, Citrine, Gold » — `CRB 011 l.51`
@@ -204,6 +556,57 @@ Le Talent *Sturdy* de l'Espèce (`CRB 009 l.71`) double le Bonus de Force dans l
 > « High elf Characters are especially fast, with a Movement rating of 5. » — `CRB 011 l.77`
 
 ## Elfes Sylvains
+
+### Règle
+
+#### Création › L'Elfe sylvain
+
+Table : especesCrb/elfes-sylvains
+
+#### Création › Carrière à tirer
+
+| 1d100 | Carrière | Classe |
+|---|---|---|
+| 01 | Érudit | Lettrés |
+| 02–05 | Sorcier | Lettrés |
+| 06–10 | Artisan | Citadins |
+| 11–14 | Conseiller | Courtisans |
+| 15–18 | Artiste | Courtisans |
+| 19–25 | Émissaire | Courtisans |
+| 26–31 | Noble | Courtisans |
+| 32–35 | Espion | Courtisans |
+| 36–42 | Herboriste | Ruraux |
+| 43–52 | Chasseur | Ruraux |
+| 53–57 | Mystique | Ruraux |
+| 58–68 | Éclaireur | Ruraux |
+| 69–70 | Chasseur de primes | Itinérants |
+| 71–75 | Saltimbanque | Itinérants |
+| 76–78 | Messager | Itinérants |
+| 79 | Naufrageur | Riverains |
+| 80–85 | Hors-la-loi | Roublards |
+| 86–90 | Cavalier | Guerriers |
+| 91–92 | Garde | Guerriers |
+| 93–94 | Chevalier | Guerriers |
+| 95–96 | Gladiateur | Guerriers |
+| 97–00 | Soldat | Guerriers |
+
+(CRB 013 l.23-56, CRB 013 l.67-100)
+
+#### Création › Nom
+
+Prénoms : Aesilanan, Aesinal, Dornilstra, Farsorhan, Gynferth, Imilanhu, Linthin, Malmarstra, Malriel, Ullifinarha. Épithètes : Habitant d'écorce, Secoueur de branches, Appeleur d'oiseaux, Bois-vert, Chant d'alouette, Chanteur de cerfs, Vol de dépit, Danseur de trames, Bras de saule, Fin de guêpe. (CRB 012 l.45, CRB 012 l.43, CRB 012 l.47)
+
+#### Création › Âge et apparence
+
+- **Âge** : 30 + 10d10 ans. (CRB 012 l.51)
+- **Taille** : 180 cm + 1d10 × 2,5 cm. (CRB 012 l.53)
+- **Yeux** : ivoire, anthracite, vert lierre, vert mousse, châtaigne, marron foncé, ocre, châtain clair, violet. (CRB 012 l.55)
+- **Cheveux** : bouleau argenté, blond cendré, or rose, blond miel, brun, brun acajou, brun foncé, terre de Sienne, ébène, noir bleuté. (CRB 012 l.57)
+
+### Preuves
+
+
+
 
 - **Age** : 30+10d10 (`CRB 012 l.51`)
 - **Height** : 5'11" + 1d10" (`CRB 012 l.53`)
@@ -231,6 +634,25 @@ L'encadré *Sylvan Cousins* distingue les Elfes Sylvains d'Athel Loren et de la 
 Une fois l'Espèce remplie, on passe à *Class and Career* (`CRB 009 l.85`, `CRB 010 l.77`, `CRB 011 l.79`, `CRB 012 l.85`).
 
 ## 2. Classe et Carrière
+
+### Règle
+
+#### 2. Carrière › Choisir ou tirer sa Carrière
+
+Choisis une Carrière ouverte à ta Race, ou lance 1d100 sur la table de ta Race : (CRB 013 l.7, CRB 013 l.9)
+
+1. Tu gardes le premier jet : prends **deux Possessions** du deuxième niveau de cette Carrière. (CRB 013 l.11)
+1. Sinon, lance deux fois de plus et garde l'un des trois résultats : prends **une Possession** du deuxième niveau. (CRB 013 l.13)
+1. Sinon, choisis, ou relance autant que tu veux, sans rien de plus. (CRB 013 l.13)
+
+Chaque Possession gagnée ainsi coche une case de ton suivi de Carrière. Rien d'autre n'en coche à la création. (CRB 013 l.15)
+
+Tu commences au premier niveau de ta Carrière. (CRB 013 l.19)
+
+### Preuves
+
+
+
 
 Chaque Carrière appartient à une Classe ; la Classe de départ fournit une partie des possessions (`CRB 013 l.5`). Le joueur **choisit** une Classe et une Carrière ouvertes à son Espèce, **ou** tire sur la table de son Espèce (`CRB 013 l.7-9`).
 
@@ -261,6 +683,9 @@ Chaque Carrière appartient à une Classe ; la Classe de départ fournit une par
 > « Your Career's Status (Brass/Silver/Gold) and Standing (the number after Status) » — `CRB 013 l.63`
 
 ## RANDOM CLASS AND CAREER TABLE — table verbatim
+
+
+
 
 Le livre ne nomme pas le dé de cette table ; ses plages vont de 01 à 100 (`CRB 013 l.25`, `CRB 013 l.100`). Un tiret « – » marque une Carrière que l'Espèce ne tire pas. Première partie (`CRB 013 l.21-56`) :
 
@@ -338,6 +763,40 @@ Seconde partie (`CRB 013 l.65-100`) :
 
 ## 3. Caractéristiques — méthodes A, B, C
 
+### Règle
+
+#### 3. Caractéristiques › Tirer ses Caractéristiques
+
+1. Lance 2d10 pour chacune des dix Caractéristiques. Garde les résultats dans l'ordre et ajoute le bonus de ta Race. Ajoute ensuite **6 points** en tout, répartis entre les trois Caractéristiques de ta Carrière. (CRB 014 l.5, CRB 014 l.11)
+1. Sinon, répartis tes dix résultats entre les Caractéristiques et ajoute les bonus. Tu n'as plus que **3 points** à répartir entre les trois Caractéristiques de ta Carrière. (CRB 014 l.15)
+1. Sinon, relance et répartis, ou oublie les dés et répartis **100 points**, de 4 à 16 par Caractéristique. Ajoute les bonus, et rien de plus. (CRB 014 l.17)
+
+#### 3. Caractéristiques › À quoi sert chaque Caractéristique
+
+| Caractéristique | Elle sert à |
+|---|---|
+| Capacité de Combat (CC) | se battre au Corps à corps, armé ou à mains nues |
+| Capacité de Tir (CT) | tirer et lancer |
+| Force (F) | faire des Dégâts au Corps à corps, soulever, nager, escalader |
+| Endurance (E) | encaisser les Dégâts, résister au poison et aux conditions difficiles |
+| Initiative (I) | penser et réagir vite, surtout au combat |
+| Agilité (Ag) | courir, monter à cheval, sauter, esquiver |
+| Dextérité (Dex) | les gestes délicats : jouer d'un instrument, fabriquer |
+| Intelligence (Int) | savoir, évaluer, soigner |
+| Force Mentale (FM) | tenir bon, rester concentré |
+| Sociabilité (Soc) | faire bonne impression, s'entendre avec les gens |
+
+(CRB 007 l.22-31)
+
+Le **Bonus** d'une Caractéristique est son chiffre des dizaines : Force 39 donne un Bonus de Force de 3. (CRB 014 l.25, CRB 014 l.27)
+
+La moyenne humaine est de 30. (CRB 014 l.9)
+
+### Preuves
+
+
+
+
 **A) Tirage dans l'ordre.** **2d10** pour chacune des dix Caractéristiques, dans l'ordre, ajoutés au modificateur d'Espèce de la *Characteristic Table* (`CRB 014 l.5`). En s'arrêtant là, les trois Caractéristiques marquées du premier niveau de carrière gagnent **jusqu'à six** points au total, répartis librement (`CRB 014 l.11`).
 
 > « **A)** Roll **2d10** for each of the ten Characteristics in order and make a note of the results. If you are happy with these results, add each value to the appropriate Species modifier from the Characteristic Table, and record the totals on your Character Sheet. » — `CRB 014 l.5`
@@ -366,6 +825,30 @@ Repères du livre : 30 est la moyenne humaine, 40 un individu doué, 60 ou plus 
 
 ## CHARACTERISTIC TABLE — table verbatim
 
+### Règle
+
+#### 3. Caractéristiques › Bonus de Race
+
+| À ajouter aux 2d10 | Humain | Nain | Halfling | Elfe |
+|---|---|---|---|---|
+| Capacité de Combat | 20 | 30 | 10 | 30 |
+| Capacité de Tir | 20 | 20 | 30 | 30 |
+| Force | 20 | 20 | 10 | 20 |
+| Endurance | 20 | 30 | 10 | 20 |
+| Initiative | 20 | 10 | 40 | 40 |
+| Agilité | 20 | 10 | 20 | 30 |
+| Dextérité | 20 | 30 | 30 | 30 |
+| Intelligence | 20 | 20 | 20 | 30 |
+| Force Mentale | 20 | 40 | 30 | 30 |
+| Sociabilité | 20 | 10 | 30 | 20 |
+
+(CRB 015 l.16-27)
+
+### Preuves
+
+
+
+
 La table vit au chapitre des Compétences, pas à celui des Caractéristiques qui y renvoie (`CRB 014 l.5`). Table (`CRB 015 l.14-27`) ; l'ordre des colonnes est celui du livre (*Wood Elf* avant *High Elf*) :
 
 |                      | Human   | Dwarf   | Halfling | Wood Elf | High Elf |
@@ -383,6 +866,17 @@ La table vit au chapitre des Compétences, pas à celui des Caractéristiques qu
 
 ## Caractéristiques d'une espèce du Bestiaire
 
+### Règle
+
+#### 1. Race › Une créature du Bestiaire
+
+- **Une créature du Bestiaire**, un soldat ogre ou un noble vampire par exemple : retire 10 à chacune de ses Caractéristiques, ajoute 2d10, et donne-lui une Carrière. (CRB 102 l.19)
+
+### Preuves
+
+
+
+
 Les Caractéristiques du **Bestiary** sont des moyennes arrondies au 0 ou au 5 le plus proche ; on les individualise en retranchant 10 et en ajoutant 2d10, et la même méthode sert à créer un Personnage joueur depuis une espèce prévue pour un PNJ, une Carrière lui étant attribuée (`CRB 102 l.19`).
 
 > « The Characteristics in the **Bestiary** are average values, rounded to the nearest 0 or 5. To individualise Characteristics, subtract 10 and add 2d10. For example, a Characteristic of 30 becomes 2d10 + 20. You can also use this method to create Player Characters from species normally intended as NPCs by assigning them an appropriate Career — an ogre Soldier, skaven Engineer, or vampire Noble, for example. » — `CRB 102 l.19`
@@ -393,6 +887,31 @@ Le texte reprend celui du cœur 4e ([`../4e/bestiaire.md`](../4e/bestiaire.md#ca
 - `CRB 102 l.19` — moyennes du Bestiaire, individualisation par 2d10, PJ d'une espèce de PNJ.
 
 ## 4. Compétences — Augmentations de départ
+
+### Règle
+
+#### 4. Compétences et Talents › Compétences et Talents de ta Race
+
+Dans la liste de ta Race, prends **cinq Compétences à +5** : une Augmentation chacune. (CRB 008 l.59, CRB 009 l.67, CRB 010 l.59, CRB 011 l.61, CRB 012 l.65)
+
+Prends tous ses Talents. Quand la liste donne un choix, prends-en un ; quand elle dit « aléatoire », tire-le. (CRB 006 l.29)
+
+Tu parles le reikspiel avec six Augmentations (+30). Un nain a aussi le khazalid, un halfling le haffennaff, un elfe l'elthárin, avec six Augmentations chacun. (CRB 008 l.55, CRB 009 l.63, CRB 010 l.55, CRB 011 l.57, CRB 012 l.61)
+
+#### 4. Compétences et Talents › Compétences et Talent de ta Carrière
+
+Répartis **8 Augmentations** (+5 chacune) entre les dix Compétences du premier niveau. (CRB 013 l.62, CRB 015 l.12)
+
+À la fin de la création, aucune Compétence n'a plus de **3 Augmentations** (+15). (CRB 015 l.29)
+
+#### 4. Compétences et Talents › Calculer une Compétence
+
+**Caractéristique + 5 par Augmentation.** Agilité 37 et 2 Augmentations d'Athlétisme donnent Athlétisme 47. (CRB 015 l.7, CRB 015 l.33)
+
+### Preuves
+
+
+
 
 Une Compétence part de la valeur de sa Caractéristique ; chaque Augmentation ajoute +5 (`CRB 015 l.7`). Les Augmentations de départ viennent de l'Espèce et de la Carrière (`CRB 015 l.9-12`) : celles de l'Espèce, puis **8 Augmentations** réparties entre les *Career Skills* choisies à l'étape 2.
 
@@ -410,6 +929,19 @@ La valeur finale = Caractéristique (avec ses Augmentations) + Augmentations de 
 
 ## Types de Compétences
 
+### Règle
+
+#### 4. Compétences et Talents › Calculer une Compétence
+
+- Une Compétence **de Base** s'utilise sans Augmentation. (CRB 015 l.39)
+- Une Compétence **Avancée** demande au moins une Augmentation. (CRB 015 l.40)
+- Une Compétence **Groupée** demande de choisir une spécialité : Savoir (Empire), Savoir (Tilée). (CRB 015 l.41)
+
+### Preuves
+
+
+
+
 Trois types (`CRB 015 l.35-41`) ; une Compétence absente de la feuille imprimée est avancée ou groupée et s'écrit à la main (`CRB 015 l.37`).
 
 > « ***Basic Skills*** can be used by any Character, even without Advances in the Skill » — `CRB 015 l.39`
@@ -419,6 +951,23 @@ Trois types (`CRB 015 l.35-41`) ; une Compétence absente de la feuille imprimé
 > « ***Group Skills*** cover broad areas, and you choose a specialization when you gain Advances, for example Lore (Empire) or Lore (Tilea) » — `CRB 015 l.41`
 
 ## 5. Talent de carrière et dotations
+
+### Règle
+
+#### 4. Compétences et Talents › Compétences et Talent de ta Carrière
+
+Prends **un seul** des Talents du premier niveau. (CRB 016 l.5)
+
+#### 5. Possessions et argent › Possessions de ta Carrière
+
+Tu as toutes les Possessions du premier niveau de ta Carrière. (CRB 016 l.10)
+
+Si tu as gardé un jet de Carrière, ajoute tes Possessions du deuxième niveau : deux au premier jet, une au troisième. (CRB 013 l.11, CRB 013 l.13)
+
+### Preuves
+
+
+
 
 **Talent.** Un Talent du **premier** niveau de la Carrière, au choix (`CRB 016 l.5`).
 
@@ -435,6 +984,30 @@ Trois types (`CRB 015 l.35-41`) ; une Compétence absente de la feuille imprimé
 > « If you end up with two of something, keep the spare! » — `CRB 016 l.23`
 
 ## BEGINNING TRAPPINGS — table verbatim
+
+### Règle
+
+#### 5. Possessions et argent › Possessions de ta Classe
+
+Tout le monde a des vêtements, une dague et une bourse. (CRB 015 l.45-47, CRB 016 l.9)
+
+| Classe | Tu as aussi |
+|---|---|
+| Lettrés | besace avec un nécessaire d'écriture et 1d10 feuilles de parchemin |
+| Citadins | cape, chapeau, besace avec un déjeuner |
+| Courtisans | costume luxueux, pince à épiler, cure-oreilles, peigne |
+| Ruraux | cape, besace avec des rations (1 jour) |
+| Itinérants | cape, sac à dos avec une boîte à amadou, une couverture et des rations (1 jour) |
+| Riverains | cape, besace avec une flasque d'alcool |
+| Roublards | besace avec 2 bougies, 1d10 allumettes et un capuchon ou un masque |
+| Guerriers | arme simple |
+
+(CRB 015 l.49-58)
+
+### Preuves
+
+
+
 
 Table (`CRB 015 l.43-58`) :
 
@@ -455,6 +1028,27 @@ Clothing, Dagger, and Pouch
 
 ## STARTING WEALTH — table verbatim
 
+### Règle
+
+#### 5. Possessions et argent › Argent de départ
+
+Il dépend du Statut du premier niveau de ta Carrière. Le chiffre à côté est le Standing. (CRB 013 l.63, CRB 016 l.13)
+
+| Statut | D'office | Et par point de Standing |
+|---|---|---|
+| Bronze | 20 sous de cuivre | 2d10 sous de cuivre |
+| Argent | 10 pistoles d'argent | 1d10 pistoles d'argent |
+| Or | 2 couronnes d'or | 1 couronne d'or |
+
+(CRB 016 l.17-21)
+
+Argent 3 donne 10 pistoles et 3d10 de plus. (CRB 016 l.25)
+
+### Preuves
+
+
+
+
 La somme de départ dépend du *Status* (`CRB 016 l.13`). Table (`CRB 016 l.15-21`) :
 
 | Status Tier | Wealth                                           |
@@ -473,6 +1067,19 @@ Le RAW ne dit pas comment un héros entre au-delà du niveau 1. Arbitrage du 202
 
 ## Blessures (Wounds)
 
+### Règle
+
+#### 3. Caractéristiques › Points de Blessure
+
+**Bonus de Force + 2 × Bonus d'Endurance + Bonus de Force Mentale.** (CRB 016 l.33)
+
+Avec le Talent Dur à cuire, ajoute encore une fois ton Bonus d'Endurance. (CRB 016 l.35)
+
+### Preuves
+
+
+
+
 > « Wounds = Strength Bonus (SB) + Willpower Bonus (WPB) + 2 × Toughness Bonus (TB) » — `CRB 016 l.33`
 
 Le Talent *Hardy* ajoute de nouveau le Bonus d'Endurance (`CRB 016 l.35`).
@@ -482,6 +1089,27 @@ Le Talent *Hardy* ajoute de nouveau le Bonus d'Endurance (`CRB 016 l.35`).
 Les Blessures sont la marge avant blessure grave (`CRB 016 l.31`).
 
 ## Mouvement (Movement)
+
+### Règle
+
+#### 3. Caractéristiques › Mouvement
+
+Humain 4, nain 3, halfling 3, elfe 5. (CRB 008 l.75, CRB 009 l.83, CRB 010 l.75, CRB 011 l.77, CRB 012 l.83)
+
+| Mouvement | Marche, en mètres | Course, en mètres |
+|---|---|---|
+| 3 | 6 | 12 |
+| 4 | 8 | 16 |
+| 5 | 10 | 20 |
+
+(CRB 016 l.49-53)
+
+Sur une grille, le Mouvement est le nombre de cases par Round, le double en courant. (CRB 016 l.41, CRB 016 l.43)
+
+### Preuves
+
+
+
 
 La valeur de Mouvement vient de l'Espèce (`CRB 006 l.27`, voir ses sections). Elle donne la Marche et la Course : sur grille, en cases par Round ; sans grille, en pouces ; la Course double (`CRB 016 l.41`). Sur la durée, elle donne des miles par heure à pied (`CRB 016 l.45`).
 
@@ -503,6 +1131,19 @@ Table (`CRB 016 l.47-53`) :
 
 ## Encombrement maximal
 
+### Règle
+
+#### 5. Possessions et argent › Encombrement maximal
+
+**Bonus de Force + Bonus d'Endurance.** Avec le Talent Costaud, double ton Bonus de Force. (CRB 016 l.61, CRB 016 l.63)
+
+Un objet porté sur toi compte pour 1 de moins. (CRB 016 l.65)
+
+### Preuves
+
+
+
+
 > « Maximum Encumbrance = Strength Bonus (SB) + Toughness Bonus (TB) » — `CRB 016 l.61`
 
 > « Characters with the Sturdy Talent double their Strength Bonus when calculating Maximum Encumbrance. » — `CRB 016 l.63`
@@ -515,13 +1156,92 @@ Un objet porté (*worn*) compte 1 de moins ; règles détaillées et surcharge p
 
 ## Oh Fickle Fate — +1 Fate
 
+### Règle
+
+#### 3. Caractéristiques › Destin et Chance
+
+| Race | Destin | Chance |
+|---|---|---|
+| Humain | 4 | 3 |
+| Nain | 2 | 2 |
+| Halfling | 2 | 3 |
+| Elfe | 1 | 2 |
+
+(CRB 008 l.67, CRB 008 l.71, CRB 009 l.75, CRB 009 l.79, CRB 010 l.67, CRB 010 l.71, CRB 011 l.69, CRB 011 l.73, CRB 012 l.75, CRB 012 l.79)
+
+- Tu as gardé ton premier jet de Race : **+1 Chance**. (CRB 006 l.7)
+- Tu as gardé ton premier jet de Race, de Carrière et de Caractéristiques : **+1 Destin**. (CRB 016 l.69)
+
+### Preuves
+
+
+
+
 Accepter le premier résultat aléatoire pour l'Espèce, la Carrière **et** les Caractéristiques donne **+1 Fate** (`CRB 016 l.67-69`). Distinct du **+1 Fortune** du seul tirage d'Espèce (`CRB 006 l.7`).
 
 > « If you chose to accept the first random result for each of your Species, Career, and Characteristics, increase your Fate by 1. » — `CRB 016 l.69`
 
 Le livre ne dit pas quelle méthode de Caractéristiques (A, B ou C, `CRB 014 l.5-17`) vaut *first random result* (`CRB 016 l.69`).
 
+## 6. Personnalité et histoire
+
+### Règle
+
+#### 6. Détails et histoire › Ambitions
+
+Choisis avec le MJ **une ambition à long terme**, l'affaire de mois ou d'années. Tu peux en changer entre deux séances. Exemple : posséder un relais de diligences. (CRB 017 l.11, CRB 017 l.13, CRB 017 l.17)
+
+- Une séance où tu t'en approches vraiment donne **+50 PX**. (CRB 017 l.23)
+- La réussir donne **+250 PX**. Ton Personnage peut alors prendre sa retraite, ou tu choisis une nouvelle ambition. (CRB 017 l.25)
+
+#### 6. Détails et histoire › Le groupe et ses ambitions
+
+Décidez ensemble comment vos Personnages se connaissent. (CRB 017 l.29-32)
+
+Choisissez avec le MJ une ambition de groupe à long terme. S'en approcher ne donne pas de PX ; la réussir donne **1 Point de Destin** à chaque Personnage. (CRB 017 l.68, CRB 017 l.70)
+
+#### 6. Détails et histoire › Sept questions sur ton Personnage
+
+1. D'où viens-tu ? (CRB 017 l.38)
+1. À quoi ressemble ta famille ? (CRB 017 l.42)
+1. Qui sont tes meilleurs amis ? (CRB 017 l.46)
+1. Quels sont tes meilleurs et tes pires souvenirs ? (CRB 017 l.50)
+1. Quelles sont tes croyances religieuses ? (CRB 017 l.54)
+1. Envers qui, ou quoi, es-tu loyal ? (CRB 017 l.58)
+1. Qu'as-tu fait ces derniers temps ? (CRB 017 l.62)
+
+### Preuves
+
+La sixième étape laisse libre l'histoire du Personnage et demande une seule Ambition, à long terme (`CRB 017 l.7-13`) ; ce qu'elle rapporte vit à [Ambition](avancement.md#ambitions--personnelle-et-de-groupe).
+
+> « Some players write detailed backstories for their Character, others prefer to just decide the basics at the start and improvise during the game » — `CRB 017 l.7`
+
+> « One useful technique for creating an interesting background for your Character is to answer a series of questions about them. » — `CRB 017 l.36`
+
+---
+
 ## Créer un magicien ou un prêtre
+
+### Règle
+
+#### 7. Avant de jouer › Créer un magicien ou un prêtre
+
+Pour lancer des Sorts dès le départ, il te faut : (CRB 016 l.73, CRB 016 l.75)
+
+- le Talent Seconde vue ; (CRB 016 l.77)
+- une Augmentation en Langue (Magick) ; (CRB 016 l.78)
+- une Augmentation en Focalisation, dans la spécialité de ton Vent, Ulgu pour les Ombres par exemple ; (CRB 016 l.79)
+- le Talent Magie mineure. (CRB 016 l.80)
+
+Pour prononcer des Bénédictions dès le départ, il te faut : (CRB 016 l.84)
+
+- le Talent Béni, dans la spécialité de ton dieu ; (CRB 016 l.86)
+- une Augmentation en Prière. (CRB 016 l.87)
+
+### Preuves
+
+
+
 
 Le livre parle d'une courte liste d'exigences minimales pour exercer sa magie dès le début de la carrière d'aventurier, puis d'un ensemble de départ *sensible* (`CRB 016 l.73-75`). Il note que c'est beaucoup à acquérir pour un personnage débutant (`CRB 016 l.82`).
 

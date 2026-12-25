@@ -10,11 +10,13 @@ import { drDePrise } from './sequellesDuTest';
 import { sansEsquive } from './jambes';
 import { effectiveMovement } from './encumbrance';
 import type { Combatant, HitLocation } from './types';
+import { TAILLES_DU_BANC } from './tailles.testkit';
 
 const source = { book: 'livre-de-base', page: 1 };
 type Fiche = NonNullable<LivreDeTest['traumas.json']>[number];
 const fiche = (id: string, effetCrb: Fiche['effetCrb'], cumul?: Fiche['cumul']): Fiche => ({ id, type: 'traumas', label: id, desc: 'Témoin', amputation: true, source, effetCrb, cumul });
 const livre: LivreDeTest = {
+  'sizes.json': TAILLES_DU_BANC,
   'reglesOptionnelles.json': REGLES_DES_FLUX,
   'skills.json': [
     { id: 'pas-du-temoin', type: 'skills', label: 'Pas du témoin', characteristic: 'agilite', acces: 'base', source,

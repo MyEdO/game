@@ -88,6 +88,8 @@ const doc = document(
     allegeDuPourtour: z.number().min(0).optional(),
     /** MSRC 12 l.66 */
     navTestMod: z.number().optional(),
+    /** SWC 03 l.1154 */
+    capacityPct: z.number().optional(),
     /** MDG 12 l.364 */
     ouvreLeMot: motOuvrableSchema.optional(),
     /** SKC 23 l.33 */
@@ -114,6 +116,10 @@ const doc = document(
     navTestMod: {
       label: 'Modificateur de manœuvre',
       hint: 'Points au Test de Navigation pour DIRIGER le navire (ex. Bouteur +20, Gréement de course −10)',
+    },
+    capacityPct: {
+      label: 'Contenance (%)',
+      hint: 'Part de la Contenance du navire que l’Amélioration lui ajoute',
     },
     ouvreLeMot: {
       label: 'Arêtes ouvertes à bord',
