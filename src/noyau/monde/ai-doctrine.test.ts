@@ -18,7 +18,7 @@ import { doctrineDeTest } from './doctrinesDeTest.testkit';
 import { elaguerLePersiste, nommerLesRetraits } from '../persistance/elagage';
 import { t } from '../../i18n';
 import { emptyScene } from './scene';
-import { facingToward } from '../../geometry/dir8';
+import { directionDesCorps } from './footprint';
 import { isFlankOrRear } from './combatGeometry';
 import type { Combatant, Weapon } from '../../engine/types';
 import { doctrines, type SpellData } from '../../data';
@@ -220,7 +220,7 @@ describe('Doctrines — les poids et le repli lus au catalogue changent le choix
       const a = chooseEnemyAction(input(e, [h], { combatants: [e, h, allie], facing: { h: cap } }));
       if (a.kind !== 'deplacement') throw new Error(`approche attendue, ${a.kind} rendu`);
       expect(chebyshev(a.to, h.pos!)).toBe(1);
-      return isFlankOrRear(cap, facingToward(h.pos!, a.to));
+      return isFlankOrRear(cap, directionDesCorps(null, { pos: h.pos! }, { pos: a.to }));
     };
     expect(aRevers('SO'), 'proie sans Engagement : son cap ne détourne pas l’approche, de face').toBe(false);
     engage(allie, h);

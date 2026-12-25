@@ -125,7 +125,7 @@ export interface MachinerieDuNoyau {
   enfoncerLaPorte: (opts: { label: string; doorBE: number; doorB: number; heroIds: IdDeHeros[]; flag?: string; suite?: Flow }) => void;
   orienterLesCombattants: () => void;
   orienterSelonLeChemin: (id: IdDeCombattant, path?: Pt[] | null) => void;
-  orienterVers: (id: IdDeCombattant, from?: Pt, to?: Pt) => void;
+  orienterVers: (qui: Combatant, autre: Combatant) => void;
   // ── Le clic du champ en combat : `cliquerLaCase` les joue, et un geste différé s'y relance ──
   /** Le clic d'un combattant, au mode de ciblage courant (`currentTargetingMode`), ou le tir du Tir rapide armé de la
    *  pause de Round (`preemptAiming`). */

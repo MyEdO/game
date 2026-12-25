@@ -26,6 +26,7 @@
  * échec inflige 1d10−4 Dégâts. Lissage : réparation +50 % sinon perte du bénéfice (ch.12 l.295).
  */
 import { findTableEntry } from './tables';
+import { reverseRoll } from './tests';
 import { reparationMaritime } from './seaNavigation';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { datasetDe } from '../data/schemas/datasets';
@@ -34,10 +35,10 @@ import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/
 import { garanti } from '../lib/garanti';
 import { getTestPolicy } from './testPolicy';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
-import type { NavalTraitRef, VehicleData } from './types';
-import type { ShipRig } from './combat';
+import type { Combatant, NavalTraitRef, VehicleData } from './types';
+import type { DerivationDeTouche, ShipRig } from './combat';
 import { navalTraitsDe } from './navalTraits';
-import { premiereVoie, type CoqueEnVoie } from './coque';
+import { isVehicle, premiereVoie, type CoqueEnVoie } from './coque';
 import { dureeEnJours } from './clock';
 
 export { hullShipSize, shipSizeOfLength } from './coque';
@@ -59,6 +60,8 @@ export interface PropulsionDuNavire {
   rig: ShipRig | null;
   /** MDG 12 l.43 ; apportée par un Trait : celui de la première de conception (#2853, lecture 2). */
   crew: number;
+  /** DPG 29 l.58 */
+  pointe?: number;
   /** EER 014 l.43 ; DPG 29 l.52, l.66 */
   carburant?: NonNullable<VehicleData['propulsions']>[number]['carburant'];
 }
@@ -71,17 +74,24 @@ export function rigDuNavire(vehicule: Pick<VehicleData, 'propulsions'>, cat: Cat
 }
 
 /** La table de coque d'un véhicule : la sienne, sinon celle de la voie qu'il fait quand il sait la lire, sinon celle de sa
- *  première voie. Une table sans tirage ne se lit qu'à une voie du véhicule. MSRC 07 l.48-94 ; MDG 13 l.568-582, l.656-756 ;
- *  EDOC 07 l.334. PUR. */
+ *  première voie. Une table sans colonne de gréement ne se lit qu'à une voie du véhicule. MSRC 07 l.48-94 ; MDG 13 l.568-582, l.656-756 ;
+ *  EDOC 07 l.334 ; EER 014 l.49-58. PUR. */
 export function tableDeLaCoque(coque: CoqueEnVoie, cat: Catalogue = catalogueDuProcessus()): EntreeDuDataset<'tablesDeCoque'> | undefined {
   const vehicule = entreeDe('vehicles', coque.creatureId, cat);
   if (vehicule?.tableDeCoque) return entreeDe('tablesDeCoque', vehicule.tableDeCoque.id, cat);
   const deLaVoie = (voie: string | undefined) => entreeDe('tablesDeCoque', entreeDe('voiesDeDeplacement', voie, cat)?.tableDeCoque?.id, cat);
   const enVoie = deLaVoie(coque.voie);
-  const lisible = enVoie?.tirage
-    ? enVoie.tirage.selon !== 'propulsion' || (!!vehicule && rigDuNavire(vehicule, cat) !== null)
+  const lisible = enVoie?.tirage?.selon === 'propulsion'
+    ? !!vehicule && rigDuNavire(vehicule, cat) !== null
     : !!vehicule?.voies.some((v) => v.voie.id === coque.voie);
   return (lisible ? enVoie : undefined) ?? deLaVoie(premiereVoie(coque.creatureId, cat));
+}
+
+/** La Localisation que lit sur `coque` le d100 `jet` inversé d'un coup venu du côté `cote`, à une table qui se tire selon le
+ *  côté ; `undefined` pour une autre table ou un autre corps. EDOC 07 l.334 ; EER 014 l.49-58. PUR. */
+export function localisationDeLaCoque(coque: Pick<Combatant, 'bodyShape'> & CoqueEnVoie, jet: number, cote: DerivationDeTouche['cote'], cat: Catalogue = catalogueDuProcessus()) {
+  const tirage = isVehicle(coque) ? tableDeLaCoque(coque, cat)?.tirage : undefined;
+  return tirage?.selon === 'cote' ? findTableEntry(tirage.entries, reverseRoll(jet))[cote ?? 'cote'].id : undefined;
 }
 
 /** Les propulsions d'un navire, désigné par son couple (id de véhicule, améliorations) comme `navalTraitsDe`, sur la voie
@@ -94,9 +104,9 @@ export function propulsionsDuNavire(
   if (!vehicule?.propulsions) return [];
   const rig = rigDuNavire(vehicule, cat);
   const mDeLaVoie = vehicule.voies.find((v) => v.voie.id === voie)?.m;
-  const conception = vehicule.propulsions.map(({ propulsion: { id }, m, crew, spec, carburant }): PropulsionDuNavire => {
+  const conception = vehicule.propulsions.map(({ propulsion: { id }, m, crew, spec, pointe, carburant }): PropulsionDuNavire => {
     const propulsion = garanti(entreeDe('propulsions', id, cat), id, 'propulsion');
-    return { propulsion, m: mDeLaVoie ?? m, competence: { ...propulsion.competence, ...(spec ? { spec } : {}) }, rig, crew, ...(carburant ? { carburant } : {}) };
+    return { propulsion, m: mDeLaVoie ?? m, competence: { ...propulsion.competence, ...(spec ? { spec } : {}) }, rig, crew, ...(pointe === undefined ? {} : { pointe }), ...(carburant ? { carburant } : {}) };
   });
   const apportees = navalTraitsDe(vehicleId, upgrades, cat).flatMap((ref): PropulsionDuNavire[] => {
     const apport = entreeDe('navalTraits', ref.id, cat)?.apporte;

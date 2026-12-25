@@ -89,6 +89,7 @@ import {
   type GardeManger,
 } from '../engine/provisions';
 import { faitsDesVivres, navireVise } from './navireOps';
+import { rendreLesAvaries } from './reparationEnRoute';
 import { peutTenter, testValue } from '../engine/skills';
 import { estUnAnimal, HEAL_SKILL, SOIN_AUX_ANIMAUX } from '../engine/healing';
 import {
@@ -472,11 +473,11 @@ const rechargee = (it: ItemInstance): ItemInstance => {
 /** Rend leurs usages par aventure aux objets de chaque héros placé (`herosPlaces`) et de chaque bête possédée, où qu'elle soit, à chaque engin possédé
  *  et aux pièces du navire de campagne (MyEdO/game#7464), mène à terme les défauts de rune (`cloreLAventureDesRunes`), et purge leurs effets « pour la prochaine aventure » (`ActiveEffect.duration.scale === 'adventure'` —
  *  LDB 23 l.209/218/234 : Entraînement au Combat, Observer une cible, Réputation ; l'échange de ravitaillement et le
- *  blocus et le Guet renforcé des lieux, Lustria 86 l.37, Lustria 87 l.75, DSLF 084 l.18) : la borne « fin d'aventure » n'a pas d'échéance chiffrable à la pose — elle est la PROCHAINE
+ *  blocus et le Guet renforcé des lieux, Lustria 86 l.37, Lustria 87 l.75, DSLF 084 l.18 ; les réparations de fortune du navire, DPG 28 l.25) : la borne « fin d'aventure » n'a pas d'échéance chiffrable à la pose — elle est la PROCHAINE
  *  ouverture d'interlude (`ouvrirLInterlude`, seul appelant). RENVOIE les dissipations, déjà au journal. */
 export function purgeAdventureEffects(get: Get, set: Set): EntreeDuJournal[] {
   const { catalogue: cat } = get();
-  const expiredLog: EntreeDuJournal[] = [];
+  const expiredLog = rendreLesAvaries(get, set);
   if (get().modificateursDuMarcheDIntermede.length || Object.keys(get().ravitaillementEchange).length || Object.keys(get().blocus).length
     || Object.keys(get().guetRenforce).length) {
     set({ modificateursDuMarcheDIntermede: [], ravitaillementEchange: {}, blocus: {}, guetRenforce: {} });

@@ -28,7 +28,7 @@ const C = (kind: 'heros' | 'ennemi', x: number, over: Partial<Combatant> = {}): 
 }) as Combatant;
 
 const decider = (enemy: Combatant, heroX: number, scene = pieceEtCour(), over: Partial<EnemyTurnInput> = {}) =>
-  chooseEnemyAction({ enemy, heroes: [C('heros', heroX)], scene, env: { blocked: new Set() }, movement: 4, manoeuvresSurSoiOffertes: [], spells: [], perceived: new Set(), ...over });
+  chooseEnemyAction({ enemy, heroes: [C('heros', heroX)], scene, env: { blocked: new Set() }, movement: 4, manoeuvresSurSoiOffertes: [], spells: [], perceived: () => new Set(), ...over });
 
 describe('une porte fermée barre seule la route', () => {
   it('il va à la case de la porte, du dedans comme du dehors', () => {

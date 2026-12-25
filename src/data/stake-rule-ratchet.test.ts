@@ -37,6 +37,7 @@ import {
   species,
   careers,
   lieuxServices,
+  massBattleHazards,
   methodesDIntrigue,
   stars,
   motivations,
@@ -82,7 +83,7 @@ const PROBE_ID: Record<string, string> = {
   mutations: mutations[0].id, etats: etats[0].id, psychologies: psychologies[0].id,
   maneuvers: maneuvers[0].id, creatures: creatures[0].id, activities: ACTIVITIES[0].id,
   regles: regles[0].id, actions: ACTIONS[0].id, tavernGames: 'cerevis', domains: domains[0].id, gods: gods[0].id, motivations: motivations[0].id, sortesDAmbition: sortesDAmbition[0].id, jauges: jauges[0].id, optionsDeCreation: optionsDeCreation[0].id,
-  imparfaiteRows: 'colere-purifier-la-chair', reglesOptionnelles: OPTIONAL_RULES[0].id, stations: stations[0].id,
+  imparfaiteRows: 'colere-purifier-la-chair', massBattleHazards: massBattleHazards[0].id, reglesOptionnelles: OPTIONAL_RULES[0].id, stations: stations[0].id,
 };
 
 describe('cliquet — un enjeu porte sa RÈGLE (#1117)', () => {
@@ -207,6 +208,7 @@ describe('cliquet — un enjeu porte sa RÈGLE (#1117)', () => {
       mutations, mutationTables,
       artilleryMisfire: ARTILLERY_MISFIRE,
       structureCriticals: STRUCTURE_CRITICALS,
+      massBattleHazards,
       imparfaiteRows: datasetArray('imparfaites').flatMap((t) => t.entries),
       effectTableRows: rangeesNommees().map((r) => r.rangee),
       lieuxServices,

@@ -2014,5 +2014,41 @@
     "source": "https://ambientcg.com/view?id=Rock030 (Rock030_1K-JPG.zip : Rock030_1K-JPG_NormalGL.jpg) ; dérivée de prop--pierre-atre.normale.jpg",
     "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
     "traitement": "ImageMagick : -resize 512x512! ( -size 512x512 xc:#8080ff ) -compose blend -define compose:args=70,30 -composite -strip -quality 90"
+  },
+  "prop--bronze-antique.jpg": {
+    "sha256": "33ea4a786cf4ba89b97659a9717bba07086d63b513628094d2bfe2e4b8825cc8",
+    "source": "https://ambientcg.com/view?id=Metal008 (Metal008_1K-JPG.zip : Metal008_1K-JPG_Color.jpg) ; dérivée de prop--bronze-antique.neutre.jpg",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+    "traitement": "ImageMagick : -colorspace sRGB -type TrueColor ( -size 1024x1024 xc:#938265 ) -compose Multiply -composite -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--bronze-antique.neutre.jpg": {
+    "sha256": "dc9739801efde28c7bb00342318163ff4cd31e8cc0fe274c62618511bb36379c",
+    "source": "https://ambientcg.com/view?id=Metal008 (Metal008_1K-JPG.zip : Metal008_1K-JPG_Color.jpg)",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+    "traitement": "ImageMagick : -resize 512x512! -colorspace Gray -auto-level +level 50%,100% -colorspace sRGB -write mpr:t +delete -size 1024x1024 tile:mpr:t -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--bronze-antique.normale.jpg": {
+    "sha256": "c955e62c6d201ef3d5cb99d259171f4e1e6c6d91609f5c238fa6c2a185875544",
+    "source": "https://ambientcg.com/view?id=Metal008 (Metal008_1K-JPG.zip : Metal008_1K-JPG_NormalGL.jpg)",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+    "traitement": "ImageMagick : -resize 256x256! -write mpr:t +delete -size 512x512 tile:mpr:t -strip -quality 90"
+  },
+  "prop--bronze-poli.jpg": {
+    "sha256": "0645a85bba1e505deb5f65330ce1708af3aa7dde11af41161b426a4c98a76430",
+    "source": "https://ambientcg.com/view?id=Metal008 (Metal008_1K-JPG.zip : Metal008_1K-JPG_Color.jpg) ; dérivée de prop--bronze-poli.neutre.jpg",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+    "traitement": "ImageMagick : -colorspace sRGB -type TrueColor ( -size 1024x1024 xc:#b8a478 ) -compose Multiply -composite -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--bronze-poli.neutre.jpg": {
+    "sha256": "dc9739801efde28c7bb00342318163ff4cd31e8cc0fe274c62618511bb36379c",
+    "source": "https://ambientcg.com/view?id=Metal008 (Metal008_1K-JPG.zip : Metal008_1K-JPG_Color.jpg)",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+    "traitement": "ImageMagick : -resize 512x512! -colorspace Gray -auto-level +level 50%,100% -colorspace sRGB -write mpr:t +delete -size 1024x1024 tile:mpr:t -strip -quality 85 -sampling-factor 4:2:0"
+  },
+  "prop--bronze-poli.normale.jpg": {
+    "sha256": "c955e62c6d201ef3d5cb99d259171f4e1e6c6d91609f5c238fa6c2a185875544",
+    "source": "https://ambientcg.com/view?id=Metal008 (Metal008_1K-JPG.zip : Metal008_1K-JPG_NormalGL.jpg)",
+    "licence": "CC0-1.0 (https://docs.ambientcg.com/license/)",
+    "traitement": "ImageMagick : -resize 256x256! -write mpr:t +delete -size 512x512 tile:mpr:t -strip -quality 90"
   }
 }

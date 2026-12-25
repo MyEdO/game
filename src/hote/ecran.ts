@@ -117,11 +117,13 @@ import {
   fenetreDIncantation,
   fenetreDeDefense,
   fenetreDuSoin,
+  fenetreDeManoeuvre,
   infirmerieEnVue,
   type HealMode,
   type Combatant,
   type RollVerb,
   enTeteDuPorteur,
+  porteurDeLaFiche,
   fenetreDesParticipants,
   libelleDuDepot,
   forcesAPreparer,
@@ -357,7 +359,8 @@ export interface ZonesDeLEcran extends ZonesDeLaFiche, ZonesDeLaCreation, ZonesD
   /**
    * l'actif en entité : son portrait, ses Blessures en jauge quand `combat.rapides` est vide (sinon l'ordre du tour
    * les dit sous son portrait), son Avantage en puce, son Action en puce, en `reussite`
-   * tant qu'elle reste à jouer, chacun de ses États en puce.
+   * tant qu'elle reste à jouer, chacun de ses États en puce ; d'une coque, sa hauteur en vol (`etat/altitude`) et ses
+   * Critiques (`etat/critique/<id>`) aussi, comme à son rang de l'ordre et à l'aperçu de la cible.
    * son Mouvement en entité `mouvement` : un jeton par case (`jeton/<n>`), en `reussite` tant qu'il reste, sauf sur un plan sans cases, puis ce qui
    * reste sur le total en ligne `reste`.
    * aucune quand une fenêtre de jet tient la main : la fenêtre prend sa place.
@@ -681,6 +684,14 @@ const estDuGroupe = (etat: Jeu, id: string): boolean => {
   return !!porteur && campOf(porteur) === campDuGroupe(etat);
 };
 
+/** Ce que la fenêtre de la manœuvre dit d'une pointe de vitesse : son Test, ce qu'elle donne, ce que coûte un échec. DPG 29 l.58 */
+function pointeAnnoncee(id: string, etat: Jeu): Ligne[] {
+  const pointe = fenetreDeManoeuvre(etat)?.pointe;
+  if (!pointe) return [];
+  const { difficulte, metres, auPlus, drDEchec, altitude } = pointe;
+  return [ligne(`${id}/pointe`, t('ecran.manoeuvre.pointe', { difficulte: difficultyText(difficulte), metres, auPlus, dr: avecSigne(-drDEchec), des: formatDice(altitude) }))];
+}
+
 /** Le groupe est normalement la réponse. Quand son jet est figé et l'autre camp répond,
  * sa place et le verdict restent ceux du groupe, sans permuter les rangées du noyau. */
 function elementsDuJet(etat: Jeu & { readonly catalogue?: Catalogue }, j: JetEnVue, i: number): Element[] {
@@ -692,7 +703,7 @@ function elementsDuJet(etat: Jeu & { readonly catalogue?: Catalogue }, j: JetEnV
     ? jetDuDuel(etat, 'defense/jet', l) : jetDeLaLigne(etat, `${id}/${duel ? k === 0 ? 'fige' : 'reponse' : k}`, l));
   if (duel && gauche === 1) jets.reverse();
   if (j.marchandage) jets[0].marchandage = true;
-  const elements: Element[] = [...puces(id, catalogueDu(etat), undefined, j.modsDR), ...jets, ...termesDuJet(id, j)];
+  const elements: Element[] = [...puces(id, catalogueDu(etat), undefined, j.modsDR), ...jets, ...termesDuJet(id, j), ...(j.flux === 'manoeuvreDuNavire' ? pointeAnnoncee(id, etat) : [])];
   if (j.oppose) {
     if (duel) {
       const gagne = j.oppose.gagnante === gauche;
@@ -2164,7 +2175,7 @@ function actifDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, actif: No
       mouvementEnJetons(actif.mouvement, echelleDe(etat.scene)),
       puce('avantage', libelleDeLUnite('nom', undefined, actif.uniteDElan), String(actif.avantage)),
       puce('action', t('ecran.action'), t(`ecran.action.${actif.action}`), null, actif.action === 'libre' ? 'reussite' : 'neutre'),
-      ...etatsEnPuces(actif.etats, cat),
+      ...etatsEnPuces(porteur, cat),
     ],
     ...(arme.length ? { arme } : {}),
     reserves: reservesDuPorteur(porteur, 'test'),
@@ -2175,7 +2186,7 @@ function actifDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, actif: No
 }
 
 /** La ligne de l'aperçu du premier clic : le Mouvement qu'il coûte, ou la cible qu'il vise (`nomEnVue`), ouverte sur
- *  les Blessures de la cible en vue (`porteurEnVue`) en jauge, l'arme et le jet d'attaque qu'il prépare (`apercuDuPreview`) : son Test, le
+ *  les Blessures de la cible en vue (`porteurEnVue`) en jauge et ses États en puces (`etatsEnPuces`), l'arme et le jet d'attaque qu'il prépare (`apercuDuPreview`) : son Test, le
  *  nombre à atteindre, ses modificateurs et la composition de sa cible (`jetDuDuel`), avant le dé, ses Dégâts
  *  (`AttackPreview.dmg`), ce que la cible y opposera (`defenseAttendueDe`), l'élan qu'une Charge gagne (`chargeAdvantage`, `libelleDElan`) en note, et
  *  ce que l'attaque coûterait à un prêtre qu'elle ferait pécher (`trahison`) ; `null` sans aperçu. */
@@ -2202,7 +2213,7 @@ function apercuDe(etat: Jeu & { readonly catalogue?: Catalogue }, c: Combat): Li
   return {
     ...ligne('apercu', cout ?? t('ecran.apercu.cible', { cible }), 'neutre', infraction),
     ...(page || infraction ? { page: { type: 'entite', id: 'apercu', ton: 'neutre', nom: cible, elements: [
-      ...(visee ? [jauge('blessures', t('ecran.jauge.blessures'), [visee.wounds.current, visee.wounds.max])] : []),
+      ...(visee ? [jauge('blessures', t('ecran.jauge.blessures'), [visee.wounds.current, visee.wounds.max]), ...etatsEnPuces(visee, catalogueDu(etat))] : []),
       ...(attaque && page ? [ligne('arme', attaque.weapon.label), page, puce('degats', t('ecran.degats'), avecSigne(attaque.dmg))] : []),
       ...(opposee ? [puce('oppose', t('ecran.apercu.oppose', { cible }), opposee.label)] : []),
       ...(charge ? [ligne('note', t('ecran.apercu.charge', { gain: libelleDElan('fragmentDeGain', { n: charge }, catalogueDu(etat)) }))] : []),
@@ -2394,7 +2405,7 @@ function ordreDuTour(etat: Jeu & { readonly catalogue?: Catalogue }, c: Pick<Com
         jauge('blessures', t('ecran.jauge.blessures'), [x.wounds.current, x.wounds.max]),
         boutonDeFiche(famille === 'ordre' ? `fiche/${id}` : `fiche/suite/${id}`, t('ecran.fiche.ouvrir'), presse ? null : { porteur: id }, presse),
       ],
-      etats: etatsEnPuces(enTeteDuPorteur(etat, id)?.etats ?? [], cat),
+      etats: etatsEnPuces(x, cat),
     }];
   }).reverse();
   const suite = ordreDuRoundSuivant(b);
@@ -2493,7 +2504,7 @@ function herosDuGroupe(etat: Jeu & { readonly catalogue?: Catalogue }, roster: R
         ...(f.carriere === null ? [] : [ligne('carriere', f.carriere.libelle)]),
         jauge('blessures', t('ecran.jauge.blessures'), f.blessures),
         boutonDeFiche(`fiche/${h.id}`, t('ecran.fiche.ouvrir'), presse ? null : { porteur: h.id }, presse),
-        ...(h.dead ? [puce('mort', t('ecran.mort'), null, null, 'alerte')] : etatsEnPuces(f.etats, catalogueDu(etat))),
+        ...(h.dead ? [puce('mort', t('ecran.mort'), null, null, 'alerte')] : etatsEnPuces(garanti(porteurDeLaFiche(etat, h.id), h.id, 'héros du groupe'), catalogueDu(etat))),
         ...(captifs.has(h.id) ? [ligne('geole', texteDeLaGeole(etat, captifs.get(h.id)!), 'alerte')] : []),
         ...(parHeros.get(h.id) ?? []),
         ...(gestes.get(h.id) ?? []),

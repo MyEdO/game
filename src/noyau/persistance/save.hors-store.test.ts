@@ -8,7 +8,7 @@ import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { effectiveArmourAt } from '../../engine/characteristics';
 import { tickDurations } from '../../engine/conditions';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
-import { damageArmour, emptyArmour, estUneVraieArme, itemFromTrappingById, lacherLArme, recomputeLoadout } from '../../engine/items';
+import { damageArmour, emptyArmour, estUneVraieArme, hydratePoste, itemFromTrappingById, lacherLArme, recomputeLoadout } from '../../engine/items';
 import { applyOps } from '../../engine/ops';
 import { describe, it, expect } from 'vitest';
 import {
@@ -42,6 +42,7 @@ import { scenario as conditionsEtendues } from '../../scenes/test-scenarios/98-c
 import { composerLeJeu } from '../../hote/catalogue';
 import { lieuDeTest } from '../../engine/lieuDeTest.testkit';
 import { moralDeTest } from '../../engine/moralDeTest.testkit';
+import { sauverLeBanc } from './save.testkit';
 
 const CAT = catalogueDuBanc();
 
@@ -392,4 +393,15 @@ describe('le point de reprise — l’arrivée dans une autre scène d’une cam
     expect(pointDeRepriseAGarder({ ...calme, campaignDoc: { ...campagne, projet: null } }), 'un scénario de test').toBe(false);
     expect(pointDeRepriseAGarder({ ...calme, campaignDoc: null }), 'aucun paquet').toBe(false);
   });
+});
+
+it('un engin, une munition ou un nombre inconnus aux pièces du navire refusent la save (MDG 12 l.412-426)', () => {
+  const lue = (trappingId: string, munition: object = {}) => {
+    const vessel = { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest() };
+    const { item, ammo } = hydratePoste({ engin: { id: 'canon-moyen' }, ammo: { 'boulet-et-poudre': 3 } }, 'navire-1-canon-moyen-0');
+    const banc = ouvrirLeBanc({ etat: { vessel: { ...vessel, pieces: [{ item: { ...item, trappingId }, ammo: ammo!.map((m) => ({ ...m, ...munition })) }] } as never } });
+    const save = lireSave(sauverLeBanc(banc), null, banc.getState().catalogue);
+    return typeof save === 'string' ? save : save.data.vessel!.pieces!.length;
+  };
+  expect([lue('canon-moyen'), lue('inconnu'), ...[{ trappingId: 'inconnu' }, { qty: 0 }, { qty: 1.5 }].map((m) => lue('canon-moyen', m))]).toEqual([1, ...Array(4).fill('sceneInvalide')]);
 });

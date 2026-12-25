@@ -1,3 +1,4 @@
+import type { UsageDuPrisme } from './prismeDePouvoir';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { CharKey, Difficulty, Main, RangRapide } from '../engine/types';
 import type { GenreDeDepot } from '../engine/activities';
@@ -209,6 +210,12 @@ export interface VerbesDeLaBarre {
   transmettreLaProtection: (allieId: IdDeCombattant) => void;
   /** Manœuvre navale (MDG 13) : ouvre la modale du Test de Navigation pour le navire que sert `crewId`. */
   manoeuvrerLeNavire: (crewId: IdDeCombattant) => void;
+  /** Le pilote actif fait prendre l'air à son aéronef, de son Mouvement (`changerDAltitude`). DPG 29 l.21, l.58 */
+  decoller: () => void;
+  /** Il le pose. DPG 29 l.21, l.58 */
+  sePoser: () => void;
+  /** L'actif choisit un foyer de la coque qui le porte et de quoi l'éteindre, puis joue son Test (`etapeDExtinction`). EER 014 l.79, l.105 */
+  eteindreLaCoque: () => void;
   /** Chanson de marin (Talent, MDG 09 l.32-40) : ouvre la modale du chanteur (choix de chanson + Test de Chant). */
   chanterLaChanson: (shipId: IdDeCombattant) => void;
   /** Annule TOUT le déplacement décomposé du Tour (R6) tant qu'aucune Action n'a été prise :
@@ -362,6 +369,8 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Écrit le Sort `spellId` sur le support vierge `uid` d'un héros : ouvre son Test étendu, dont la réussite en fait un
    *  écrit à achever par le lancement du Sort (`incanterLeSort`). VDM 12 l.71-79 */
   ecrireLeParchemin: (uid: IdDObjet, spellId: IdDeSort) => void;
+  /** Pose le prisme de pouvoir `uid` d'un héros au lieu, pour l'usage `voie` : ouvre son Test étendu. VDM 03 l.777-789 */
+  poserLePrisme: (uid: IdDObjet, voie: UsageDuPrisme['voie']) => void;
   creerLaPanoplie: (membreId: IdDeMembre) => void;
   supprimerLaPanoplie: (membreId: IdDeMembre, loadoutId: IdDePanoplie) => void;
   garnirLaPanoplie: (membreId: IdDeMembre, loadoutId: IdDePanoplie, slot: Main, uid: IdDObjet | null) => void;
@@ -621,10 +630,12 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   ouvrirLePort: () => void;
   /** MDG 15 l.302-306 */
   ouvrirEntretienDuNavire: () => void;
-  /** Répare la coque au chantier (1 CO/Blessure, MDG 13 l.643) — journalise le résultat. */
+  /** Confie la coque au chantier du lieu. MDG 13 l.643 ; MSRC 7 l.111 ; EDOC 07 l.351-355 */
   reparerLeNavire: () => void;
-  /** Le groupe répare lui-même la coque au chantier : un Test de Métier, des pièces détachées (MDG 13 l.641-643). */
+  /** Le groupe répare lui-même la coque au chantier du lieu, par un Test de Métier. MDG 13 l.641-643 ; MSRC 7 l.109-111 ; EDOC 07 l.351-355 */
   reparerParLeGroupe: () => void;
+  /** Le groupe répare son appareil avec les moyens du bord. EER 014 l.115 ; DPG 28 l.25 */
+  reparerEnRoute: () => void;
   /** Carène en cale sèche (Salissures, MDG 13 l.150-159). */
   carenerLeNavire: () => void;
   /** Installe une Amélioration navale (coût par bande de Taille, MDG 12). */

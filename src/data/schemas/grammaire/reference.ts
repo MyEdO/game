@@ -449,9 +449,9 @@ export const traitPoseDeSceneSchema = poseDeTrait('scene');
 export const navalTraitRefSchema = ref('navalTrait', { value: magnitude() });
 
 /** Qualité MAJORÉE d'une munition (« Explosion +1 », « Tir de zone +3 ») : `majoration` s'ajoute à l'Indice de la même
- *  qualité de l'arme, exclusive de `value`. Résolue par `weaponWithAmmo` (`engine/items.ts`). LDB 62 l.123 ; AA 08 l.496-497 ;
- *  #4346 */
-const qualiteMajoreeRefSchema = ref('quality', { majoration: nommerNoeud(z.number().int().positive(), { nom: 'majoration' }) });
+ *  qualité de l'arme, exclusive de `value` ; négative, elle le réduit. Résolue par `weaponWithAmmo` (`engine/items.ts`). LDB 62 l.123 ;
+ *  AA 08 l.496-497 ; VDM 03 l.718 ; #4346 */
+const qualiteMajoreeRefSchema = ref('quality', { majoration: nommerNoeud(z.number().int().refine((n) => n !== 0, { message: 'une majoration change l’Indice' }), { nom: 'majoration' }) });
 
 /** Qualité d'un objet du CATALOGUE (`TrappingData.qualities`) : la référence indicée, ou la qualité majorée d'une
  *  munition (admise sur la seule catégorie `ammunition`, `defs/trappings.ts`). */

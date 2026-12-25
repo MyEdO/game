@@ -220,7 +220,7 @@ describe('la Compétence à la place d’une autre (VDM 13 l.469-485)', () => {
     const c = porteur('empreint-de-shyish', 'mort');
     const effraye = { ...porteur('empreint-de-hysh', 'lumiere'), id: 'effraye', psychState: [{ type: 'peur', sourceId: c.id, cause: 'intimider' }] } as unknown as Combatant;
     expect(combatSubstitute(c, effraye, 'defense', cat())).toContainEqual({ skillId: 'intimidation', gate: 'peur' });
-    expect(substitutionJetee(c, 'intimidation', cat())).toMatchObject({ base: 50, label: 'Focalisation (Shyish)' });
+    expect(substitutionJetee(c, { id: 'intimidation' }, cat())).toMatchObject({ base: 50, label: 'Focalisation (Shyish)' });
   });
 
   it('une valeur propre meilleure reste, un autre Test aussi', () => {

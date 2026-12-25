@@ -12,7 +12,8 @@ import { createHero } from '../engine/character';
 import { toBrass, fromBrass, PA_PER_SC } from '../engine/money';
 import { partyMoneyTotal, creditBourse } from './bourseFlow';
 import { testScene } from '../scenes/test-fixture';
-import { consumeReverseToken } from '../engine/reverseToken';
+import { applyReverse } from '../engine/reverseToken';
+import { cibleDuTest } from '../engine/tests';
 import { easeDifficulty } from '../engine/tests';
 import { testValue } from '../engine/skills';
 import { faireConnaitreUnLieu, pratiquer } from './interlude.testkit';
@@ -116,8 +117,9 @@ describe('Entraînement au Combat (LDB 23 l.205-209) — jeton d’inversion SCO
     banc.getState().jetValider('activite');
     expect(banc.getState().pendingActivity).toBeNull();
     const hero = banc.getState().party[0];
-    expect(consumeReverseToken(hero, { skill: { id: pa.teste.skill!.id } }, [])).toBe(true);
-    expect(consumeReverseToken(hero, { skill: { id: pa.teste.skill!.id } }, [])).toBe(false); // épuisé, une seule utilisation
+    const inverse = () => applyReverse(hero, { skill: { id: pa.teste.skill!.id } }, 71, cibleDuTest(50), []);
+    expect(inverse()).toMatchObject({ roll: 17 });
+    expect(inverse()).toBeNull(); // épuisé, une seule utilisation
   });
 });
 

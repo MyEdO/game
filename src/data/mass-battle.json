@@ -562,7 +562,129 @@
           "book": "archives-de-l-empire-2",
           "page": 90,
           "note": "ch.8 « Théâtre de guerre » — Facteurs environnementaux (l.307-323)."
-        }
+        },
+        "occupants": [
+          {
+            "si": {
+              "kind": "all",
+              "of": [
+                {
+                  "kind": "compare",
+                  "subject": {
+                    "who": "target",
+                    "field": "size"
+                  },
+                  "op": "<",
+                  "value": 4
+                },
+                {
+                  "kind": "not",
+                  "of": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "trait",
+                    "ref": {
+                      "id": "vol"
+                    }
+                  }
+                }
+              ]
+            },
+            "passive": [
+              {
+                "op": "testMod",
+                "amount": -10,
+                "skills": [
+                  {
+                    "id": "corps-a-corps"
+                  },
+                  {
+                    "id": "esquive"
+                  }
+                ]
+              },
+              {
+                "op": "moveScale",
+                "num": 1,
+                "den": 2
+              }
+            ]
+          },
+          {
+            "si": {
+              "kind": "has",
+              "who": "target",
+              "what": "trait",
+              "ref": {
+                "id": "vol"
+              }
+            },
+            "passive": [
+              {
+                "op": "testMod",
+                "amount": -20,
+                "skills": [
+                  {
+                    "id": "corps-a-corps"
+                  },
+                  {
+                    "id": "esquive"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "passive": [
+              {
+                "op": "testMod",
+                "amount": -20,
+                "skills": [
+                  {
+                    "id": "projectiles"
+                  }
+                ]
+              },
+              {
+                "op": "testMod",
+                "amount": 20,
+                "skills": [
+                  {
+                    "id": "discretion"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "si": {
+              "kind": "has",
+              "who": "target",
+              "what": "talent",
+              "ref": {
+                "id": "magie-des-arcanes",
+                "spec": "cieux"
+              }
+            },
+            "passive": [
+              {
+                "op": "testMod",
+                "amount": 10,
+                "contexte": "incantation"
+              },
+              {
+                "op": "testMod",
+                "amount": 10,
+                "skills": [
+                  {
+                    "id": "focalisation"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "maison": "Une créature de Taille inférieure à Grande qui vole subit −20 aux Tests de Corps à corps et d’Esquive au lieu de −10, et garde son Mouvement : la boue ne la retient pas. Le facteur pèse jusqu’à la fin de la bataille."
       },
       {
         "id": "pieges",
@@ -587,7 +709,164 @@
           "book": "archives-de-l-empire-2",
           "page": 90,
           "note": "ch.8 « Théâtre de guerre » — Facteurs environnementaux (l.307-323)."
-        }
+        },
+        "occupants": [
+          {
+            "si": {
+              "kind": "personnageJoueur",
+              "who": "target"
+            },
+            "passive": [
+              {
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onDeplacement",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "not",
+                        "of": {
+                          "kind": "effetDurable",
+                          "id": "pieges-reperes"
+                        }
+                      },
+                      "alors": {
+                        "kind": "test",
+                        "test": {
+                          "skill": {
+                            "id": "perception"
+                          },
+                          "difficulty": "intermediaire"
+                        },
+                        "reussite": {
+                          "kind": "sequence",
+                          "etapes": []
+                        },
+                        "echec": {
+                          "kind": "sequence",
+                          "etapes": [
+                            {
+                              "kind": "test",
+                              "test": {
+                                "skill": {
+                                  "id": "esquive"
+                                },
+                                "difficulty": "intermediaire"
+                              },
+                              "reussite": {
+                                "kind": "sequence",
+                                "etapes": []
+                              },
+                              "echec": {
+                                "kind": "sequence",
+                                "etapes": [
+                                  {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "wounds",
+                                          "amount": 8,
+                                          "ignoreTB": false,
+                                          "ignoreAP": false,
+                                          "min": 1
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "rollTable",
+                                          "die": {
+                                            "n": 1,
+                                            "sides": 2
+                                          },
+                                          "entries": [
+                                            {
+                                              "min": 1,
+                                              "max": 1,
+                                              "ops": [
+                                                {
+                                                  "op": "condition",
+                                                  "id": {
+                                                    "id": "empetre"
+                                                  },
+                                                  "value": 1
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "min": 2,
+                                              "max": 2,
+                                              "ops": [
+                                                {
+                                                  "op": "condition",
+                                                  "id": {
+                                                    "id": "a-terre"
+                                                  },
+                                                  "value": 1
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "kind": "test",
+                              "test": {
+                                "skill": {
+                                  "id": "perception"
+                                },
+                                "difficulty": "difficile"
+                              },
+                              "reussite": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "target",
+                                  "ops": [
+                                    {
+                                      "op": "effetDurable",
+                                      "effet": "pieges-reperes"
+                                    }
+                                  ]
+                                }
+                              },
+                              "echec": {
+                                "kind": "sequence",
+                                "etapes": []
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "fin": {
+          "scene": {
+            "id": "plan-de-l-ingenieur"
+          }
+        },
+        "maison": "Le piège déclenché est une fois sur deux un piège à ours, une fois sur deux une fosse. Tenter une Scène cinématique, c’est se déplacer sur le champ de bataille. Un Personnage qui a repéré les pièges n’en craint plus jusqu’à la fin de la bataille."
       },
       {
         "id": "armes-de-siege",
@@ -612,7 +891,48 @@
           "book": "archives-de-l-empire-2",
           "page": 90,
           "note": "ch.8 « Théâtre de guerre » — Facteurs environnementaux (l.307-323)."
-        }
+        },
+        "finDeRound": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "esquive"
+            },
+            "difficulty": "facile",
+            "chacun": "pourSoi",
+            "stake": {
+              "key": {
+                "dataset": "combat",
+                "kind": "bataille-fin-de-round",
+                "entryId": "armes-de-siege",
+                "entryCategory": "massBattleHazards"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "blessureCritique",
+                  "lieu": "aleatoire"
+                }
+              ]
+            }
+          }
+        },
+        "fin": {
+          "scene": {
+            "id": "equipes-des-armes-de-siege"
+          }
+        },
+        "maison": "Les armes de siège prises à l’ennemi tirent une fois contre lui : son armée perd 5 de Puissance, comme sous une Scène réussie contre ses troupes."
       },
       {
         "id": "influence-corruptrice",
@@ -637,7 +957,85 @@
           "book": "archives-de-l-empire-2",
           "page": 90,
           "note": "ch.8 « Théâtre de guerre » — Facteurs environnementaux (l.307-323)."
-        }
+        },
+        "finDeRound": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "intermediaire",
+            "chacun": "pourSoi",
+            "stake": {
+              "key": {
+                "dataset": "combat",
+                "kind": "bataille-fin-de-round",
+                "entryId": "influence-corruptrice",
+                "entryCategory": "massBattleHazards"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "corruption",
+                  "amount": 1
+                }
+              ]
+            }
+          }
+        },
+        "troupe": {
+          "test": {
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "facile"
+          },
+          "valeur": 35,
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "membreAuHasard",
+              "ops": [
+                {
+                  "op": "attaquesSubies",
+                  "assaillant": {
+                    "statblock": {
+                      "type": "statblock",
+                      "label": "Allié mutant",
+                      "char": {
+                        "capacite-de-combat": 30
+                      },
+                      "traits": [
+                        {
+                          "id": "arme",
+                          "value": 7
+                        }
+                      ]
+                    }
+                  },
+                  "nombre": {
+                    "dice": {
+                      "n": 1,
+                      "sides": 3
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "maison": "L’allié qui mute se jette sur un Personnage au hasard et lui porte 1d3 attaques avant d’être abattu. L’influence pèse jusqu’à la fin de la bataille."
       },
       {
         "id": "nuage-toxique",
@@ -662,7 +1060,95 @@
           "book": "archives-de-l-empire-2",
           "page": 90,
           "note": "ch.8 « Théâtre de guerre » — Facteurs environnementaux (l.307-323)."
-        }
+        },
+        "visibilite": {
+          "id": "brouillard"
+        },
+        "occupants": [
+          {
+            "passive": [
+              {
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onRoundEnd",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "test",
+                      "test": {
+                        "skill": {
+                          "id": "resistance"
+                        },
+                        "difficulty": "intermediaire"
+                      },
+                      "reussite": {
+                        "kind": "sequence",
+                        "etapes": []
+                      },
+                      "echec": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "empoisonne"
+                              },
+                              "value": 1
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "trigger": "onGainCondition",
+                    "on": {
+                      "near": "soi",
+                      "radiusMeters": 1000,
+                      "centreCompris": true
+                    },
+                    "condition": "en-flammes",
+                    "flow": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "not",
+                        "of": {
+                          "kind": "effetDurable",
+                          "id": "nuage-embrase"
+                        }
+                      },
+                      "alors": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "effetDurable",
+                              "effet": "nuage-embrase",
+                              "finDeRencontre": true
+                            },
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "en-flammes"
+                              },
+                              "value": 3
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "maison": "Le nuage couvre tout le champ et touche tous ceux qui s’y battent. Il s’embrase quand l’un d’eux prend feu, une seule fois par combat. Il pèse jusqu’à la fin de la bataille."
       },
       {
         "id": "broussailles-genantes",
@@ -687,6 +1173,31 @@
           "book": "archives-de-l-empire-2",
           "page": 90,
           "note": "ch.8 « Théâtre de guerre » — Facteurs environnementaux (l.307-323)."
+        },
+        "occupants": [
+          {
+            "passive": [
+              {
+                "op": "moveScale",
+                "num": 1,
+                "den": 2
+              }
+            ],
+            "maladresse": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "empetre"
+                },
+                "value": 1
+              }
+            ]
+          }
+        ],
+        "fin": {
+          "scene": {
+            "id": "arracher-les-broussailles"
+          }
         }
       },
       {
@@ -712,7 +1223,88 @@
           "book": "archives-de-l-empire-2",
           "page": 90,
           "note": "ch.8 « Théâtre de guerre » — Facteurs environnementaux (l.307-323)."
-        }
+        },
+        "bande": {
+          "metres": 4,
+          "rendu": {
+            "id": "souffle-de-froid"
+          }
+        },
+        "occupants": [
+          {
+            "si": {
+              "kind": "compare",
+              "subject": {
+                "who": "target",
+                "field": "size"
+              },
+              "op": "<",
+              "value": 4
+            },
+            "passive": [
+              {
+                "op": "testMod",
+                "amount": -20,
+                "skills": [
+                  {
+                    "id": "corps-a-corps"
+                  },
+                  {
+                    "id": "projectiles"
+                  },
+                  {
+                    "id": "esquive"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "passive": [
+              {
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onTurnEnd",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "test",
+                      "test": {
+                        "characteristic": "force",
+                        "difficulty": "intermediaire"
+                      },
+                      "reussite": {
+                        "kind": "sequence",
+                        "etapes": []
+                      },
+                      "echec": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "push",
+                              "meters": 8,
+                              "direction": "courant"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "fin": {
+          "scene": {
+            "id": "controle-du-pont"
+          },
+          "resteALEnnemi": true
+        },
+        "maison": "La rivière est large de 4 mètres et coupe entre les deux camps le terrain des combats en plein air. Qui est emporté dérive de 8 mètres dans le sens du courant. Le pont pris, vos troupes le passent et l’ennemi seul traverse à gué."
       },
       {
         "id": "brasier",
@@ -737,7 +1329,62 @@
           "book": "archives-de-l-empire-2",
           "page": 90,
           "note": "ch.8 « Théâtre de guerre » — Facteurs environnementaux (l.307-323)."
-        }
+        },
+        "occupants": [
+          {
+            "si": {
+              "kind": "personnageJoueur",
+              "who": "target"
+            },
+            "passive": [
+              {
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onDeplacement",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "test",
+                      "test": {
+                        "skill": {
+                          "id": "athletisme"
+                        },
+                        "difficulty": "intermediaire"
+                      },
+                      "reussite": {
+                        "kind": "sequence",
+                        "etapes": []
+                      },
+                      "echec": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "en-flammes"
+                              },
+                              "value": 1
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "fin": {
+          "scene": {
+            "id": "source-de-l-incendie"
+          },
+          "rounds": 1
+        },
+        "maison": "Tenter une Scène cinématique, c’est se déplacer sur le champ de bataille."
       },
       {
         "id": "retour-a-la-vie",
@@ -762,7 +1409,14 @@
           "book": "archives-de-l-empire-2",
           "page": 90,
           "note": "ch.8 « Théâtre de guerre » — Facteurs environnementaux (l.307-323)."
-        }
+        },
+        "releve": true,
+        "fin": {
+          "scene": {
+            "id": "le-necromancien"
+          }
+        },
+        "maison": "L’armée ennemie gagne 1 de Puissance par point que perd l’armée alliée, quelle qu’en soit la cause."
       },
       {
         "id": "peur",
@@ -787,6 +1441,12 @@
           "book": "archives-de-l-empire-2",
           "page": 90,
           "note": "ch.8 « Théâtre de guerre » — Facteurs environnementaux (l.307-323)."
+        },
+        "puissance": -10,
+        "fin": {
+          "scene": {
+            "id": "la-structure-terrifiante"
+          }
         }
       }
     ]

@@ -41,6 +41,7 @@ import {
 } from './massBattleFlow';
 import { creerActionsDesFaveurs } from './favorFlow';
 import { creerActionsDeLEcriture } from './ecritureDeParchemin';
+import { creerActionsDuPrisme } from './prismeDePouvoir';
 import { creerActionsDeLObjetPrevu } from './objetPrevu';
 import { creerActionsDuGroupe } from './partyFlow';
 import {
@@ -159,10 +160,11 @@ import type { sequenceCumulsDeLaManche } from './sequenceCore';
 /** Les actions du lexique des verbes (#3371 §3.1) : un verbe manuscrit se nomme `<action>` ou `<action><Complément>`, ou
  *  à la forme pronominale (`seRelever`). */
 type ActionDuLexique = 'acheter' | 'actionner' | 'affecter' | 'affronter' | 'aider' | 'annuler' | 'approvisionner'
-  | 'armer' | 'asperger' | 'avancer' | 'avitailler' | 'basculer' | 'briguer' | 'calmer' | 'carener' | 'ceder' | 'changer' | 'chanter' | 'chercher' | 'cliquer'
-  | 'commander' | 'creer' | 'debarquer' | 'decider' | 'declarer' | 'depenser' | 'deplacer' | 'deposer' | 'desarmer' | 'designer' | 'diriger' | 'dissiper' | 'donner'
-  | 'echanger' | 'ecrire' | 'effacer' | 'embarquer' | 'encourager' | 'engager' | 'entrainer' | 'entrer' | 'epingler' | 'equiper'
-  | 'evaluer' | 'faire' | 'fixer' | 'focaliser' | 'forcer' | 'fouiller' | 'franchir' | 'gagner' | 'garnir'
+  | 'armer' | 'asperger' | 'avancer' | 'avitailler' | 'basculer' | 'briguer' | 'calmer' | 'carener' | 'ceder' | 'changer' | 'chanter' | 'chercher'
+  | 'cliquer' | 'commander' | 'creer' | 'debarquer' | 'decider' | 'declarer' | 'decoller' | 'depenser' | 'deplacer' | 'deposer' | 'desarmer'
+  | 'designer' | 'diriger' | 'dissiper' | 'donner' | 'echanger' | 'ecrire' | 'effacer' | 'embarquer' | 'encourager' | 'engager' | 'entrainer'
+  | 'entrer' | 'epingler' | 'equiper' | 'eteindre' | 'evaluer' | 'faire' | 'fixer' | 'focaliser' | 'forcer' | 'fouiller' | 'franchir' | 'gagner'
+  | 'garnir'
   | 'incanter' | 'indemniser' | 'installer' | 'intimider' | 'jouer' | 'juger' | 'laisser' | 'lancer' | 'lever' | 'leves' | 'liberer' | 'manoeuvrer' | 'marchander' | 'marquer'
   | 'mener' | 'mettre' | 'monter' | 'nourrir' | 'ordonner' | 'ouvrir' | 'parler' | 'partir' | 'passer' | 'peser' | 'pivoter' | 'poser' | 'pousser'
   | 'prendre' | 'proposer' | 'quitter' | 'racheter' | 'ramasser' | 'ranger' | 'recharger' | 'recruter' | 'recueillir' | 'recuperer'
@@ -255,7 +257,9 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'allie'
   | 'allies'
   | 'alors'
+  | 'alterer'
   | 'alternative'
+  | 'altitude'
   | 'ambition'
   | 'ameliorer'
   | 'amenagement'
@@ -272,6 +276,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'annulation'
   | 'annuler'
   | 'apercu'
+  | 'appareil'
   | 'appel'
   | 'apport'
   | 'approche'
@@ -306,6 +311,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'attenuation'
   | 'attenue'
   | 'atterrissage'
+  | 'attirer'
   | 'attitude'
   | 'attribut'
   | 'au'
@@ -360,6 +366,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'bornes'
   | 'bouclier'
   | 'bourse'
+  | 'branches'
   | 'bras'
   | 'breche'
   | 'brise'
@@ -425,6 +432,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'classe'
   | 'classes'
   | 'cle'
+  | 'clientele'
   | 'clore'
   | 'close'
   | 'cloture'
@@ -473,6 +481,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'controle'
   | 'convalescence'
   | 'copier'
+  | 'coque'
   | 'coques'
   | 'corde'
   | 'cornes'
@@ -485,6 +494,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'coup'
   | 'coupable'
   | 'coups'
+  | 'courant'
   | 'course'
   | 'courte'
   | 'cout'
@@ -613,6 +623,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'ecluse'
   | 'ecouler'
   | 'ecran'
+  | 'ecrasement'
   | 'editeur'
   | 'effacement'
   | 'effet'
@@ -701,6 +712,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'exposition'
   | 'expulse'
   | 'extermination'
+  | 'extinction'
   | 'f'
   | 'facade'
   | 'facteur'
@@ -1150,6 +1162,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'prevention'
   | 'priere'
   | 'prise'
+  | 'prisme'
   | 'prison'
   | 'prisonniers'
   | 'privation'
@@ -1165,6 +1178,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'progression'
   | 'prolongation'
   | 'prolonge'
+  | 'prolonger'
   | 'promettre'
   | 'promouvoir'
   | 'propulsion'
@@ -1189,6 +1203,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'raccourci'
   | 'rachat'
   | 'rachetee'
+  | 'rafistolees'
   | 'ragot'
   | 'ralentit'
   | 'ralentir'
@@ -1376,6 +1391,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'statut'
   | 'stock'
   | 'stupefiant'
+  | 'substituee'
   | 'subi'
   | 'subie'
   | 'subies'
@@ -1467,6 +1483,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'troc'
   | 'troquer'
   | 'trot'
+  | 'troupe'
   | 'trouve'
   | 'trouver'
   | 'tuteur'
@@ -1755,6 +1772,7 @@ export function creerActionsDuNoyau(get: Get<JeuDuNoyau>, set: SetDesClesReserve
     ...creerActionsDeLEquipage(get, set),
     ...creerActionsDesTestsDeScene(get, set),
     ...creerActionsDeLEcriture(get, set),
+    ...creerActionsDuPrisme(get, set),
     ...creerActionsDuJournal(get, set),
     ...creerActionsDuReseau(get, set),
     ...creerActionsDuContenuDuProjet(get, set),

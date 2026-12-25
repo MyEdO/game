@@ -16,6 +16,7 @@ import {
   candidatsDuSlot,
   freeSlotFor,
   inCareerStatus,
+  incompatibiliteDe,
   interditALEspece,
   parseRefKey,
   prisParLesAutres,
@@ -193,12 +194,14 @@ export function parcoursRetouche(p: ParcoursDeCarriere, porteur: PorteurDArme, c
  *  carrière, +5 à chaque Caractéristique (gardé à `charAdvances`) et Compétence disponible (R1, R2), celles que la carrière prolonge comprises, au moins un Talent du Niveau ; puis la
  *  carrière actuelle et son Niveau (Statut, LDB 08 l.9), les dotations de ses Niveaux atteints ajoutées à ce qu'il porte (R3,
  *  R4, `doterLePorteur`), et ses Blessures recalées sur le profil (`blessuresReconciliees`). Rien de ce que
- *  s'interdit l'espèce de naissance de sa fiche (`interditALEspece`, VDM 13 l.440, l.532 ; VDM 02 l.788). Les choix que
+ *  s'interdit l'espèce de naissance de sa fiche (`interditALEspece`, VDM 13 l.440, l.532 ; VDM 02 l.788), aucune Compétence
+ *  incompatible avec ce qu'il tient déjà (`incompatibiliteDe`, VDM 03 l.523). Les choix que
  *  l'auteur laisse se tirent sur les flux `carriere:<id>:…` de `des`. Mute `c`. */
 export function porterAuParcours(c: Combatant, p: ParcoursDeCarriere, des: SourceDeDes, cat: Catalogue = catalogueDuProcessus()): void {
   const carrieres = Object.entries(p.carrieres);
   const species = entreeDe('creatures', c.creatureId, cat)?.especeDeNaissance?.id ?? c.species;
   const permis = (quoi: 'skill' | 'talent') => (r: RefDesignee): boolean => !interditALEspece({ species }, quoi, r, cat);
+  const posable = (r: RefDesignee): boolean => permis('skill')(r) && !incompatibiliteDe(c, { type: 'skill', id: r.id }, cat);
   for (const [id, niveau] of carrieres) {
     const levels = levelsForCareer(id, cat);
     for (const { level: n } of levels.filter((l) => l.level <= niveau)) {
@@ -237,7 +240,7 @@ export function porterAuParcours(c: Combatant, p: ParcoursDeCarriere, des: Sourc
     for (const s of slots) {
       if (!s.needsChoice || designations[s.key]) continue;
       const pris = prisParLesAutres(s, slots, designations);
-      const k = fluxDesCompetences.parmi(candidatsDuSlot(s, cat).filter((x) => !pris.has(x) && permis('skill')(parseRefKey(x))), t('pnj.de.competence', { carriere: refLabel('careers', { id }, undefined, cat) }));
+      const k = fluxDesCompetences.parmi(candidatsDuSlot(s, cat).filter((x) => !pris.has(x) && posable(parseRefKey(x))), t('pnj.de.competence', { carriere: refLabel('careers', { id }, undefined, cat) }));
       if (k) designations[s.key] = k;
     }
     const premier = levels[0].level;
@@ -245,14 +248,17 @@ export function porterAuParcours(c: Combatant, p: ParcoursDeCarriere, des: Sourc
     const prolongees = prolongee ? tenues[prolongee].filter((x) => x.niveau < premier).map((x) => ({ ...x, niveau: premier })) : [];
     const siennes = slots.flatMap((s) => {
       const cle = s.needsChoice ? designations[s.key] : candidatsDuSlot(s, cat)[0];
-      return cle && permis('skill')(parseRefKey(cle)) ? [{ cle, niveau: s.level }] : [];
+      return cle ? [{ cle, niveau: s.level }] : [];
     });
     tenues[id] = [...prolongees, ...siennes];
     const depuisLeNiveau = new Map<string, number>();
     const poser = (k: string, depuis: number) => depuisLeNiveau.set(k, Math.min(depuis, depuisLeNiveau.get(k) ?? depuis));
     for (const x of tenues[id]) poser(x.cle, x.niveau);
     for (const a of ajouts) if (a.rang <= rang) poser(refKey(a.ref.id, a.ref.spec), a.rang === rang ? a.niveau : premier);
-    for (const [k, depuis] of depuisLeNiveau) augmenterLaCompetence(c.skills, parseRefKey(k), 5 * (niveau - depuis + 1), cat);
+    for (const [k, depuis] of depuisLeNiveau) {
+      const ref = parseRefKey(k);
+      if (posable(ref)) augmenterLaCompetence(c.skills, ref, 5 * (niveau - depuis + 1), cat);
+    }
   }
   const actuelle = carriereActuelle(p)!;
   c.career = actuelle.id;

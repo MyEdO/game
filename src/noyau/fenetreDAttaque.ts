@@ -25,8 +25,6 @@ import {
   previewDefense,
   distanceDeLAttaque,
   surfacedDefensePending,
-  localisationAuPalierOuverte,
-  manoeuvreOfferte,
   heldGroundStanceBlock,
   intoCrowdStanceBlock,
   tireSansEquipe,
@@ -35,9 +33,13 @@ import {
   tourbillonOffert,
   defenseEnv,
   refusDeLApercu,
+  opposantDuCoup,
   paireDeLaDoubleFrappe,
   tirImposeEnAttente,
+  localisationAuPalierOuverte,
+  manoeuvreOfferte,
 } from './combatFlow';
+import { defenseDuPilote, piloteQuiSOppose } from './airVoyageFlow';
 import { agitEnHeros, tenuParUnHumain } from './sieges';
 import { bouclierDuBinomeEnJeu } from './combat/surnombre';
 import { avantageDiffere, coupDApresLElan } from './combat/advantagePool';
@@ -52,7 +54,7 @@ import {
   type ModLine,
   type Weapon,
 } from '../engine/types';
-import type { RollBreakdown } from '../engine/combat';
+import type { AttackResult, RollBreakdown } from '../engine/combat';
 import type { CibleMesuree } from '../engine/tests';
 import {
   crowdMod,
@@ -77,6 +79,7 @@ import { isInanimate } from '../engine/structures';
 import { isVehicle } from '../engine/coque';
 import { rigDuNavire, tableDeLaCoque } from '../engine/shipBuild';
 import { documentsDeCritiques } from '../data/schemas/catalogue/shipCriticals';
+import { coteDeCoqueSchema } from '../data/schemas/grammaire/localisation';
 import { tableDeLocalisationDeNavire, tablesDeLocalisationDeNavire } from './tablesDeLocalisation';
 import { peutEtreEmpoigne } from '../engine/grapple';
 import { itemCapability } from '../engine/capabilities';
@@ -108,15 +111,18 @@ export const LOCALISATIONS_A_L_ECRAN: readonly HitLocation[] = [tete, corps, bra
 type LieuVisable = { location: HitLocation; emplacement?: undefined } | { location?: undefined; emplacement: EntreeDuDataset<'localisationsDeCoque'>['id'] };
 
 /** Les lieux qu'une attaque peut viser sur `cible` : les Localisations d'un corps, ou les emplacements dont la table de la
- *  coque écrit les Critiques, à la colonne de sa propulsion quand elle se tire ; aucun sur un autre objet inanimé ni sur
- *  l'équipage. LDB 14 l.73 ; EDOC 07 l.314, l.334-347 ; MDG 13 l.571-584 */
+ *  coque écrit les Critiques, à la colonne de sa propulsion ou à celles de tous ses côtés quand elle se tire ; aucun sur un autre objet inanimé ni sur
+ *  l'équipage. LDB 14 l.73 ; EDOC 07 l.314, l.334-347 ; MDG 13 l.571-584 ; EER 014 l.49-58 */
 export function lieuxVisables(cible: Combatant, cat: Catalogue): readonly LieuVisable[] {
   if (!isInanimate(cible)) return LOCALISATIONS_A_L_ECRAN.map((location) => ({ location }));
   const table = isVehicle(cible) ? tableDeLaCoque(cible, cat) : undefined;
   if (!table) return [];
   const vehicule = entreeDe('vehicles', cible.creatureId, cat);
-  const tirage = tableDeLocalisationDeNavire(table, vehicule ? rigDuNavire(vehicule, cat) : null);
-  const tirees = table.tirage && ((tirage && tablesDeLocalisationDeNavire(cat).get(tirage)?.rows) || []);
+  const greement = vehicule ? rigDuNavire(vehicule, cat) : null;
+  const tirees = table.tirage && coteDeCoqueSchema.options.flatMap((cote) => {
+    const tirage = tableDeLocalisationDeNavire(table, greement, cote);
+    return (tirage && tablesDeLocalisationDeNavire(cat).get(tirage)?.rows) || [];
+  });
   return documentsDeCritiques(cat).filter(({ document: { tables, localisation: { id } } }) =>
     tables.some((t) => t === table.id) && (!tirees || tirees.some((r) => r.id === id)) && !entreeDe('localisationsDeCoque', id, cat)?.frappeEquipage,
   ).map(({ document }) => ({ emplacement: document.localisation.id }));
@@ -144,7 +150,7 @@ interface AttaqueAJeter extends Pick<CibleMesuree, 'sources'> {
 
 /** La défense adverse annoncée avant le jet : la compétence probable et ses modificateurs, sans la valeur, et le texte
  *  de sa Difficulté (`difficultyText`). */
-type DefenseAnnoncee = ReturnType<typeof previewDefense> & { difficulte: string };
+type DefenseAnnoncee = NonNullable<ReturnType<typeof defenseAttendueDe>> & { difficulte: string };
 
 /** La vue désigne les combattants par id, comme `jetsEnVue` ; ses valeurs sont explicites (`null`, jamais une clé
  *  `undefined`) pour qu'elle traverse le JSON intacte. Chaque choix et chaque bascule nomme le verbe qui le règle
@@ -225,13 +231,15 @@ function refDuNomDuJet(attaquant: Combatant, arme: Weapon | undefined, kind: 'me
 
 /** La défense que `cible` opposera au coup de `arme` que `attaquant` prépare (`previewDefense`, ses lignes de contexte
  *  comprises), `sub` la Compétence qu'une feinte lui impose ; `undefined` quand rien ne s'y oppose. LDB 13 l.135 */
-export function defenseAttendueDe(s: Jeu & Partial<CatalogueDeLaPartie>, attaquant: Combatant, cible: Combatant, arme: Weapon, sub?: SubstitutionJetee): ReturnType<typeof previewDefense> | undefined {
+export function defenseAttendueDe(s: Jeu & Partial<CatalogueDeLaPartie>, attaquant: Combatant, cible: Combatant, arme: Weapon, sub?: SubstitutionJetee): (ReturnType<typeof previewDefense> & Pick<AttackResult, 'opposant'>) | undefined {
   const cat = catalogueDu(s);
   if (arme.manoeuvre?.acquisAdversesSuspendus) cible = sansSesAcquis(cible, arme.manoeuvre); // AA 12 l.30
   const auTir = arme.type === 'distance'
     ? bestRangedDefense(objetDuNarratif(s.campaignNarratif, cat), attaquant, cible, arme, distanceDeLAttaque(s, attaquant, cible, arme, cat),
       true, sceneMetresPerTile(s.scene), bouclierDuBinomeEnJeu(s, cible, cat), cat)
     : undefined;
+  const pilote = arme.type === 'melee' ? piloteQuiSOppose(s, attaquant, cible) : undefined;
+  if (pilote) return { ...previewDefense(pilote, { vsWeapon: arme, sub: defenseDuPilote(s, pilote, cible) }, cat), opposant: pilote.id };
   if (arme.type === 'distance' ? !auTir : isInanimate(cible)) return undefined;
   return previewDefense(cible, {
     ...(auTir && { mode: auTir.mode, parryWeapon: auTir.parryWeapon }), vsWeapon: arme, ...(sub && { sub }),
@@ -290,7 +298,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const impose = !res && heros ? tirImposeEnAttente(s) : undefined;
   const tourbillon = !res && heros ? tourbillonOffert(s) : undefined;
   const manoeuvre = !res && heros ? manoeuvreOfferte(s) : undefined;
-  const annonce = res ? undefined : defenseAttendueDe(s, attaquant, cible, arme, feinte && pa.feinte && !tir ? substitutionJetee(cible, feinte.id, cat) : undefined);
+  const annonce = res ? undefined : defenseAttendueDe(s, attaquant, cible, arme, feinte && pa.feinte && !tir ? substitutionJetee(cible, feinte, cat) : undefined);
   const defenseAnnoncee: DefenseAnnoncee | undefined = annonce && { ...annonce, difficulte: difficultyText(annonce.difficulty) };
   const inversion = FLOWS.attaque.reverseAvailable(get) ? { apercu: FLOWS.attaque.reversePreview(get) } : null;
   const bloque = apercu && refusDeLApercu(apercu);
@@ -397,7 +405,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
     },
     opposition: res ? oppositionDuCoup(res) : null,
     issue: res && coup && !defenseAttendue
-      ? { genre: coup.compte.critiques.length ? 'critique' : res.hit ? 'degats' : 'attaque', coup: coupDApresLElan(coup.entree, !res.hit, faits, victime), faits }
+      ? { genre: coup.compte.critiques.length ? 'critique' : res.hit ? 'degats' : 'attaque', coup: coupDApresLElan(coup.entree, !res.hit, faits, opposantDuCoup(s, victime, res)), faits }
       : null,
     defenseAttendue,
     attente: res && defenseAttendue ? t('defense.awaiting', { cible: garanti(nomEnVue(s, cible.id), cible.id, 'cible de l’attaque') }) : null,

@@ -1,8 +1,9 @@
 /** Tests de scène hors combat : Test simple, Test étendu (LDB 12), enfoncer une porte (EDO Appendice 2). */
+import { itemCapability } from '../engine/capabilities';
 import { elanDe } from '../engine/elan';
-import { entreeDeCompte } from '../engine/journal';
+import { entreeDeCompte, type EntreeDuJournal } from '../engine/journal';
 import { entreeDeFait, faitDObjet } from '../engine/faits';
-import { objetTenu } from '../engine/items';
+import { objetTenu, retirerLesUnites } from '../engine/items';
 import { runFlow, cloturer, comptePorteursDeSuite, drainPendingLog, MAIN_RENDUE } from './combatEffects';
 import { jouerLIssueChoisie, jouerLIssueDuTest } from './triggeredEffects';
 import { touchActors } from './combatOrParty';
@@ -77,7 +78,7 @@ export function reglagesDesTestsDeScene(get: Get, set: Set): Pick<CorpsDesReglag
         const p = get().pendingForceDoor;
         const part = p?.participants.find((x) => x.id === heroId);
         const actor = part ? porteurParId(get(), part.id) : undefined;
-        if (!p || !part || !actor || (armeUid && !armeDEnfoncement(actor, { armeUid }))) {
+        if (!p || !part || !actor || (armeUid && !armeDEnfoncement(actor, { armeUid }, get().catalogue))) {
           refuserGeste(get, set, { motif: 'armeDEnfoncementIndisponible' });
           return;
         }
@@ -170,6 +171,15 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
       const p = get().pendingForceDoor;
       if (!p) return;
       const { degats, reste: doorB, cede } = bilanDuRound(p);
+      for (const { id, armeUid } of p.participants) {
+        const porteur = porteurParId(get(), id);
+        const objet = armeUid && porteur?.items?.find((i) => i.uid === armeUid);
+        if (!porteur || !objet || !itemCapability(objet, 'dissoutLObstacle')) continue;
+        const pris: EntreeDuJournal[] = [];
+        retirerLesUnites(porteur, { [objet.uid]: 1 }, pris, { entite: { kind: 'objet', id: garanti(objet.trappingId, objet.uid, 'objet qui dissout l’obstacle') } }, get().catalogue);
+        for (const entree of pris) get().ecrireAuJournal(entree);
+        set(touchActors(get()));
+      }
       const compte = entreeDeCompte({ flux: 'enfoncement', porte: dataLabel(p.label), degats, reste: Math.max(0, doorB) });
       if (cede) {
         sortirDeLHote(get, set, { pendingForceDoor: null }, () => { // la porte cède → ferme la situation (data + cascade hôte)

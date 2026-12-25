@@ -114,6 +114,9 @@ export interface SceneEntity {
   /** PERSONNAGE : la station qu'il tient à bord du véhicule qui l'a dans ses `crewIds`, posée sur son combattant
    *  (`Combatant.station`). #7491 */
   station?: { id: Id<'station'> };
+  /** PERSONNAGE : la hauteur de vol de son véhicule, en pieds, recopiée sur son combattant (`Combatant.altitude`) et portée à
+   *  son équipage (`poserLAltitude`) ; absente ou 0 = au sol. #7421 */
+  altitude?: number;
   /** PERSONNAGE : PNJ important, recopié sur son combattant (`Combatant.important`). LDB 18 l.46 */
   important?: true;
   /** Profil personnalisé (sinon on utilise le corps). */

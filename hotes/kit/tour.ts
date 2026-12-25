@@ -420,7 +420,7 @@ export const FENETRE_DE_COMBAT = {
         termes: { zone: 'fenetre.corps', ids: ['terme/'] },
         cartes: { zone: 'fenetre.reglages', ids: [REGLAGE_DE_DEFENSE('reaction'), REGLAGE('corruption')('nature')] },
         cartesAuSurvol: { zone: 'fenetre.reglages', ids: [REGLAGE('chansonDeMarin')('chanson')] },
-        equipage: { zone: 'fenetre.reglages', ids: [REGLAGE('manoeuvreDuNavire')('virage'), REGLAGE('tirDeBatterie')('munition')] },
+        equipage: { zone: 'fenetre.reglages', ids: [REGLAGE('manoeuvreDuNavire')('virage'), REGLAGE('manoeuvreDuNavire')('distance'), REGLAGE('tirDeBatterie')('munition')] },
         reglages: { zone: 'fenetre.reglages', ids: [REGLAGE_D_ATTAQUE('arme'), REGLAGE_D_ATTAQUE('atoutOptionnel'), REGLAGE('cascade')('voie'), REGLAGE('test')('voie')] },
         testeurs: { zone: 'fenetre.reglages', ids: [REGLAGE('cascade')('participants'), REGLAGE('test')('participants'), REGLAGE('testEtendu')('participants')] },
         parade: { zone: 'fenetre.reglages', ids: [REGLAGE_DE_DEFENSE('armeDeParade')] },

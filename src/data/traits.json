@@ -123,12 +123,14 @@
           "page": 357,
           "note": "CRB 115 l.62"
         },
-        "capabilities": {
-          "premierRetraitDiffere": [
-            "surpris"
-          ]
-        },
+        "capabilities": {},
         "passive": [
+          {
+            "op": "retraitDiffere",
+            "etat": {
+              "id": "surpris"
+            }
+          },
           {
             "op": "testMod",
             "amount": 1,
@@ -6272,6 +6274,7 @@
     "type": "traits",
     "label": "Vol",
     "icon": "nautique/vent",
+    "marqueCouleur": "#8ab8e0",
     "indice": {
       "label": "Indice"
     },

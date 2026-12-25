@@ -440,8 +440,9 @@ export interface CreateHeroOptions extends ChoixDeCreation {
   /** Les options de création prises, dont les Talents et les Caractéristiques s'octroient avant les Compétences ; le reste
    *  se pose au héros assemblé (`appliquerLesOptions`). */
   options?: readonly PriseDOption[];
-  /** Les points de Compétence des Carrières vécues avant celle du héros. HEPG 20 l.9 */
-  augmentationsVecues?: readonly { ref: RefDesignee; n: number }[];
+  /** Les points donnés à une Compétence désignée : ceux des Carrières vécues avant celle du héros, ceux d'un Talent tiré abandonné.
+   *  HEPG 20 l.9 ; VDM 03 l.600 */
+  augmentationsDonnees?: readonly { ref: RefDesignee; n: number }[];
   /** Dotations du Niveau suivant acquises à la création, par rang dans la liste du Niveau, chacune cochée. CRB 013 l.11-15 */
   dotationsDuNiveauSuivant?: readonly number[];
   /** PX bonus gagnés pendant la création (choix aléatoires acceptés, LDB 04/05). */
@@ -735,7 +736,7 @@ function batirLeHeros(opts: ChoixDuHeros, source: SourceDeChoix | undefined, cat
     addSkill(designee, i < espece.plus5.length ? 5 : 3);
   });
   for (const ref of opts.langues?.refs ?? []) addSkill(ref, opts.langues!.points);
-  for (const { ref, n } of opts.augmentationsVecues ?? []) addSkill(ref, n);
+  for (const { ref, n } of opts.augmentationsDonnees ?? []) addSkill(ref, n);
 
   const id = opts.id ?? opts.idNeuf('hero');
 

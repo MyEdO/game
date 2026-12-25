@@ -62,7 +62,7 @@ describe('armement — la projection catalogue → arme est UNE, quel que soit l
   it('une Possession de tir : arme COMPLÈTE du catalogue (Dégâts, Portée, Groupe, identité, mains), la cible atteignable', () => {
     const w = parPossession('arc')!;
     expect([w.label, w.type, formeResolue(w, catalogueDuProcessus()), w.damage, w.range, w.subType, w.trappingId, w.hands]).toEqual(['Arc', 'distance', 'arc', { plusBF: true, flat: 3 }, 50, 'arc', 'arc', 2]);
-    expect(rangeBandId(10, effectiveWeaponRange(w, undefined, 3)!, 2)).not.toBeNull(); // 10 cases = 20 m ≤ 50 m
+    expect(rangeBandId(10, effectiveWeaponRange(w, undefined, 3)!, 2, {}, {})).not.toBeNull(); // 10 cases = 20 m ≤ 50 m
   });
 
   it('une Possession de mêlée : type, Dégâts, Allonge du catalogue, `range` null (profil projeté, aucune Portée) ; la Recharge d’une arbalète (LDB 62 l.333)', () => {

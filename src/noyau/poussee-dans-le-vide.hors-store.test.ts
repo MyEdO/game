@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { AttackResult, RollBreakdown } from '../engine/combat';
 import { bouclierDeFixture, qualiteDeFixture, TALENT_SHIELDSMAN_FX } from '../engine/bouclierDuCrb.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { advantageCampOf, emptyPools } from '../engine/advantagePool';
 import { poserLElan } from '../engine/elan';
 import { isEngagedWith, setEngaged } from '../engine/engagement';
 import { hasCondition, poserLEtat } from '../engine/conditions';
@@ -21,6 +22,7 @@ import { bus, EVT } from './bus';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
+import { spendableAdvantage } from './combat/advantagePool';
 import { runCombatFlow } from './combat/triggeredTest';
 import { MELEE, reluDans } from './combatDeTest.testkit';
 import { applyAttackResult } from './combatFlow';
@@ -58,6 +60,8 @@ const COEURS: [string, Catalogue, boolean][] = [
   ['4e', avecLesGestes(catalogueDuDuel({ regles: {} }, ajouts)), true],
   ['5e', avecLesGestes(avecLesConditions(catalogueDuDuel({ regles: {}, coeur: '5e' }, ajouts), ['empoisonne', 'sonne'])), false],
 ];
+/** Le cœur 4e sous l'Avantage de groupe. AA 13 l.84, l.92-98 */
+const AU_GROUPE = avecLesGestes(catalogueDuDuel({ regles: { 'combat-aa-avantage-groupe': true } }, ajouts));
 /** Le bord de la falaise : les cases d'abscisse inférieure ou égale sont à 4 m, les autres à 0. */
 const BORD = 11, HAUT_M = 4;
 const BE = 3;
@@ -78,8 +82,8 @@ describe.each(COEURS)('le corps projeté par-dessus un bord, au cœur %s', (_coe
   const perdues = (c: Combatant) => relu(c).wounds.max - relu(c).wounds.current;
 
   /** H en (10,10) et E en (11,10), Engagés, au bord d'une falaise que `terrain` peut border d'eau. */
-  function auBord({ ennemis = 1, enBas = 'herbe' }: { ennemis?: number; enBas?: string } = {}): { H: Combatant; E: Combatant; T: Combatant } {
-    banc = ouvrirLeBanc({ catalogue: cat, cadence: 'manuel', desFixes: true });
+  function auBord({ ennemis = 1, enBas = 'herbe', catalogue = cat }: { ennemis?: number; enBas?: string; catalogue?: Catalogue } = {}): { H: Combatant; E: Combatant; T: Combatant } {
+    banc = ouvrirLeBanc({ catalogue, cadence: 'manuel', desFixes: true });
     banc.getState().ensemencerLeTirage(3);
     const { H: [H], E: [E, T] } = combatDeLElan(banc, testScene(), [herosDeLElan()], ennemis);
     const s = banc.getState().scene!, { w, h } = s.dimensions, haut = (i: number) => i % w <= BORD;
@@ -268,21 +272,24 @@ describe.each(COEURS)('le corps projeté par-dessus un bord, au cœur %s', (_coe
     expect([relu(E).pos, perdues(E), perdues(T)]).toMatchObject([{ x: BORD, y: 10 }, 0, 0]);
   });
 
+  // L'opposé perdu ne coûte rien à la réserve du groupe. AA 13 l.84, l.92-98
   if (aUnDe) it('la réaction au bouclier qui fait tomber l’attaquant laisse jouer son arme Perturbante, une fois chacune', () => {
-    const { H, E } = auBord();
+    const { H, E } = auBord({ catalogue: AU_GROUPE });
     porteBouclier(H);
     relu(H).wounds = blessuresDeBase(40, 40, relu(H));
     relu(E).modeDeTouche = 'repousse';
-    const elan = JSON.stringify(relu(H).advantage), anims: string[] = [], cesser = bus.on(EVT.ANIM_MOVE, ({ id }) => anims.push(id));
+    banc.setState((s) => ({ battle: { ...s.battle!, advantagePools: { ...emptyPools(), [advantageCampOf(H)]: 4 } } }));
+    const reserve = () => spendableAdvantage(banc.getState().battle, relu(H));
+    const elan = reserve(), anims: string[] = [], cesser = bus.on(EVT.ANIM_MOVE, ({ id }) => anims.push(id));
     sousLesDes(() => applyAttackResult(banc.getState, banc.setState, relu(E), relu(H), { ...MELEE, qualities: [{ id: PERTURBANTE as never }] }, { ...coup(true, 6), parryWeapon: bouclierDeFixture(2) }, { suite: { passe: PASSE, reaction: 'repousser' } }));
     expect(banc.getState().pendingCascade?.participants.find((s) => s.kind === 'chuteDe')?.meta?.apresSuite, 'la suite reprend à la réaction').toMatchObject([{ verbe: 'apresCoup', queue: { depuis: 'reaction' } }]);
-    const paye = JSON.stringify(relu(H).advantage);
+    const paye = reserve();
     finir();
     cesser();
     expect([relu(E).pos!.x, perdues(E)], 'l’attaquant au pied').toEqual([BORD + 1, attendu]);
     expect(relu(H).pos!.x, 'le défenseur recule à son tour').toBeLessThan(BORD - 1);
     expect(anims).toEqual([E.id, H.id]);
-    expect([paye === elan, JSON.stringify(relu(H).advantage)], 'la réaction ne se paie qu’une fois').toEqual([false, paye]);
+    expect([paye, reserve()], 'la réaction ne se paie qu’une fois').toEqual([elan - 1, elan - 1]);
   });
 
   it.each(gestes)('%s : le bord d’une eau le retient, sans chute ni impact', (_nom, geste) => {

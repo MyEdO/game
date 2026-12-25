@@ -28,7 +28,7 @@ import type {
   IdDeChoixDeCibles,
   IdDOptionDuSort,
   IdDeCombattant,
-  IdDeDefenseSociale,
+  IdDeDefenseSubstituee,
   IdDeFormeConjuree,
   IdDeHeros,
   IdDeRangee,
@@ -88,7 +88,7 @@ export interface ReglagesDuJet {
   };
   defense: {
     /** `renoncement` : aucune défense, où la règle l'offre (`defenseRenoncable`). LDB 13 l.123 ; LDB 09 l.105, l.207, l.287 ; CRB 036 l.187 */
-    reaction: ModeDeDefenseArmee | IdDeDefenseSociale | 'renoncement';
+    reaction: ModeDeDefenseArmee | IdDeDefenseSubstituee | 'renoncement';
     /** `null` : la main principale. */
     armeDeParade: IdDObjet | null;
     /** AA 13 l.84 ; `null` : aucune. */
@@ -189,6 +189,8 @@ export interface ReglagesDuJet {
   manoeuvreDuNavire: {
     /** MDG 13 ; crans d'octant, un des `viragesAdmis`. */
     virage: number;
+    /** En mètres, de 0 à `distanceMaximaleEnVol`. DPG 28 l.19 ; DPG 29 l.54, l.58 */
+    distance: number;
   };
   enfoncerLaPorte: {
     /** EDO 11 l.93 ; `null` : à mains nues. */
@@ -308,7 +310,7 @@ export const REGLAGES_DU_JET = {
   chansonDeMarin: { chanson: avant },
   test: { participants: { ...avant, offre: offreDesParticipants }, voie: { ...avant, offre: offreDeLaVoie } },
   testEtendu: { participants: { ...avant, offre: offreDesParticipants } },
-  manoeuvreDuNavire: { virage: horsDuJet },
+  manoeuvreDuNavire: { virage: horsDuJet, distance: { ...avant, offre: (s) => (s.pendingShipManeuver?.distance === undefined ? 'nonOffert' : null) } },
   enfoncerLaPorte: { arme: { ...avant, portee: 'rangee' } },
 } as const satisfies { [F in FluxRegle]: { [K in ReglageDu<F>]: DeclarationDuReglage } };
 

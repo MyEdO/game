@@ -138,7 +138,7 @@ describe('Commandement et Intimidation en combat au cœur 4e', () => {
         atk: { roll: 35, target: 40, success: verdictFixe(true), sl: drFixe(0), isDouble: false },
         mode: 'parade', def: null, result: null, suite: { mode: 'machine', coup: {} },
       } as never });
-      banc.getState().jetRegler('defense', 'reaction', `social:${competence}`);
+      banc.getState().jetRegler('defense', 'reaction', `substituee:${competence}`);
       imposerLesD100(d100);
       banc.getState().jetLancer('defense');
       banc.getState().jetValider('defense');

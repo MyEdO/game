@@ -36097,7 +36097,7 @@
       "x": 7,
       "y": 7
      },
-     "label": "Un marin du Regret",
+     "label": "Marin du Regret",
      "facing": "E",
      "creature": {
       "id": "humain"
@@ -36120,7 +36120,7 @@
       "x": 7,
       "y": 8
      },
-     "label": "Une matelote du Regret",
+     "label": "Matelote du Regret",
      "facing": "E",
      "creature": {
       "id": "humain"
@@ -53262,7 +53262,7 @@
       "x": 16,
       "y": 15
      },
-     "label": "Un homme en capuche",
+     "label": "Homme en capuche",
      "facing": "O",
      "creature": {
       "id": "humain"
@@ -53285,7 +53285,7 @@
       "x": 14,
       "y": 15
      },
-     "label": "Une femme en capuche",
+     "label": "Femme en capuche",
      "facing": "E",
      "creature": {
       "id": "humain"

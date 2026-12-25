@@ -2,6 +2,7 @@ import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, beforeEach, expect, vi } from 'vitest';
 import { rotateDir8 } from '../geometry/dir8';
 import { inFireArc, targetArc } from './monde/fireArc';
+import { directionDesCorps } from './monde/footprint';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng, battleRng } from './battleRng';
 import { makeRNG } from '../engine/dice';
@@ -55,26 +56,25 @@ describe('rotateDir8 — rotation du cap', () => {
 });
 
 describe('Manœuvre → re-mapping des bordées (aligner / désaligner sa bordée)', () => {
-  const ship = { x: 5, y: 5 };
-  const east = { x: 9, y: 5 }; // cible plein EST du navire
+  const versEst = directionDesCorps(null, { pos: { x: 5, y: 5 } }, { pos: { x: 9, y: 5 } }); // cible plein EST du navire
 
   it('cap Nord : la cible plein est tombe dans la bordée TRIBORD', () => {
-    expect(targetArc('N', ship, east)).toBe('tribord');
-    expect(inFireArc('tribord', 'N', ship, east)).toBe(true);
+    expect(targetArc('N', versEst)).toBe('tribord');
+    expect(inFireArc('tribord', 'N', versEst)).toBe(true);
   });
 
   it('virer tribord (N → E) SORT la cible de la bordée tribord (elle passe en PROUE)', () => {
     const h = rotateDir8('N', 2); // 'E'
-    expect(targetArc(h, ship, east)).toBe('proue');
-    expect(inFireArc('tribord', h, ship, east)).toBe(false); // la bordée tribord ne porte plus
+    expect(targetArc(h, versEst)).toBe('proue');
+    expect(inFireArc('tribord', h, versEst)).toBe(false); // la bordée tribord ne porte plus
   });
 
   it('virer bâbord (N → O) met la cible plein est DERRIÈRE (poupe), hors des deux bordées', () => {
-    expect(targetArc(rotateDir8('N', -2), ship, east)).toBe('poupe'); // 'O' : on s'est détourné de la cible
+    expect(targetArc(rotateDir8('N', -2), versEst)).toBe('poupe'); // 'O' : on s'est détourné de la cible
   });
 
   it('demi-tour (N → S) fait passer la cible de tribord à BÂBORD (bordée opposée)', () => {
-    expect(targetArc(rotateDir8('N', 4), ship, east)).toBe('babord'); // 'S'
+    expect(targetArc(rotateDir8('N', 4), versEst)).toBe('babord'); // 'S'
   });
 });
 
@@ -109,7 +109,8 @@ it('la barge de l’embuscade garde le cap de ses ponts pendant un geste d’ori
   expect(capEnCombat(avant, id)).toBe('E');
   // Une orientation de combat d'une partie antérieure ne commande pas le plateau.
   banc.setState({ facing: { ...avant.facing, [id]: 'N' } });
-  banc.getState().orienterVers(id, { x: 4, y: 9 }, { x: 4, y: 12 });
+  const barge = avant.battle!.combatants.find((c) => c.id === id)!;
+  banc.getState().orienterVers(barge, combattantDeTest({ id: 'au-sud', pos: { x: 4, y: 12 } }));
   const apres = banc.getState();
   expect(capEnCombat(apres, id)).toBe('E');
   expect(apres.facing[id]).toBe('N');

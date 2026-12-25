@@ -32610,22 +32610,24 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "caster",
-            "ops": [
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "testMod",
+            "amount": 2,
+            "unite": "dr",
+            "skills": [
               {
-                "op": "narrative",
-                "text": "Boussole d'argent de Puchta : Pendant la Durée du Sort, celle-ci fonctionne comme une Boussole d'argent météorique (page 53)."
+                "id": "orientation"
               }
-            ]
+            ],
+            "contexte": "lieuxMagiques"
           }
-        }
-      ]
+        ]
+      }
     },
     "source": {
       "book": "vents-de-la-magie",

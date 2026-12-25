@@ -455,6 +455,7 @@ describe('ceux que le geste atteint (LDB 40 l.29-31)', () => {
     const navire = combattant({ id: 'ship', kind: 'pnj', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille', crewIds: ['h'], postes: [canon], pos: { x: 5, y: 5 }, weapons: [] } as never);
     const h = pretre('shallya', { pos: { x: 5, y: 5 }, skills: [{ id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 30 }] } as never);
     melee(h, ennemi({ pos: { x: 9, y: 5 }, conditions }), navire);
+    applyShipPostes(g().battle!.combatants, CAT);
     banc.setState({ facing: { ship: 'N' }, pendingShipBattery: null });
   }
 
@@ -479,6 +480,16 @@ describe('ceux que le geste atteint (LDB 40 l.29-31)', () => {
     g().jetValider('tirDeBatterie');
     resoudre();
     expect([charge(), vif().sinPoints, vif().infractionsConsenties?.length ?? 0, g().pendingShipBattery, g().pendingCascade]).toEqual([false, 2, 0, null, null]);
+  });
+
+  it('la bordée d’un servant de deux pièces : celle qu’il ne tient pas passe la porte avec son tir (LDB 40 l.25-31 ; DPG 29 l.40)', () => {
+    batterie([]);
+    const navire = vif('ship');
+    const [canon] = navire.postes!;
+    navire.postes = [canon, { ...structuredClone(canon), item: { ...structuredClone(canon.item), uid: 'canon-2' } }];
+    applyShipPostes(g().battle!.combatants, CAT);
+    g().ouvrirLaBordee('ship', 'e');
+    expect([infractions(), consentis()]).toEqual([1, ['gods/shallya/armes']]);
   });
 
   it('en coop, la bordée se rejoue sous le siège du tireur (MDG 14 l.39)', () => {

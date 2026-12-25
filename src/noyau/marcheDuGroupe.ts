@@ -143,7 +143,7 @@ export function refusDeLaPorte(s: Jeu): RaisonDuRefus | null {
 function corpsDuMonde(s: Jeu, scene: Scene, cat: Catalogue): CorpsEnPlace[] {
   const mpt = sceneMetresPerTile(scene);
   return [
-    ...(s.battle ? corpsEnPlace(scene, s.battle.combatants, () => true, cat) : [{ p: s.partyPos, rayonM: rayonDuCorps(meneurDuMonde(s) ?? {}, mpt, cat) }]),
+    ...(s.battle ? corpsEnPlace(scene, s.battle.combatants, undefined, () => true, cat) : [{ p: s.partyPos, rayonM: rayonDuCorps(meneurDuMonde(s) ?? {}, mpt, cat) }]),
     ...scene.entities.filter((e) => e.kind === 'personnage' && !inBattleId(s.battle, e.id))
       .map((e) => ({ p: { ...e.pos, z: e.z ?? 0 }, rayonM: rayonDeLEntite(e, mpt, cat) })),
   ];

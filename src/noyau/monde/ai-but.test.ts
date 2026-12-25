@@ -30,7 +30,7 @@ describe('le but au sol de l’IA (MyEdO/game#5215)', () => {
     const sur = (extra: Partial<EnemyTurnInput>) => chooseEnemyAction(decision(mk('e', 'ennemi', 10, 10), [mk('h', 'heros', 1, 1)], extra));
     expect(sur({}).kind, 'sans but : il approche').toBe('deplacement');
     expect(sur({ but: { cases: [ICI] } })).toEqual({ kind: 'fin' });
-    expect(sur({ but: { cases: [ICI] }, perceived: new Set(['10,10,0']) }), 'adversaire non perçu').toEqual({ kind: 'fin' });
+    expect(sur({ but: { cases: [ICI] }, perceived: () => new Set(['10,10,0']) }), 'adversaire non perçu').toEqual({ kind: 'fin' });
   });
 
   it('frappe depuis la case du but l’adversaire qui le touche', () => {
@@ -41,7 +41,7 @@ describe('le but au sol de l’IA (MyEdO/game#5215)', () => {
     const but = { cases: [ICI], ramasser: { entityId: 'sac', key: 'u1' } };
     const sur = (extra: Partial<EnemyTurnInput>) => chooseEnemyAction(decision(mk('e', 'ennemi', 10, 10), [mk('h', 'heros', 1, 1)], { but, ...extra }));
     const geste = { kind: 'ramassage', entityId: 'sac', key: 'u1' };
-    expect([sur({}), sur({ perceived: new Set(['10,10,0']) }), sur({ sansAction: true })]).toEqual([geste, geste, { kind: 'fin' }]);
+    expect([sur({}), sur({ perceived: () => new Set(['10,10,0']) }), sur({ sansAction: true })]).toEqual([geste, geste, { kind: 'fin' }]);
     expect(sur({ but: { ...but, cases: [LOIN] } }), 'loin de l’objet, il y va').toMatchObject({ kind: 'deplacement', versLeBut: true });
   });
 
@@ -49,7 +49,7 @@ describe('le but au sol de l’IA (MyEdO/game#5215)', () => {
     const e = decision(mk('e', 'ennemi', 10, 10), [mk('h', 'heros', 1, 1)], { but: { cases: [LOIN] } });
     const marche = chooseEnemyAction(e);
     expect(marche).toMatchObject({ kind: 'deplacement', to: { y: 14 }, versLeBut: true });
-    expect(chooseEnemyAction({ ...e, perceived: new Set(['10,10,0']) }), 'adversaire non perçu').toMatchObject({ to: { y: 14 }, versLeBut: true });
+    expect(chooseEnemyAction({ ...e, perceived: () => new Set(['10,10,0']) }), 'adversaire non perçu').toMatchObject({ to: { y: 14 }, versLeBut: true });
     expect(aiApproachPlan(e, marche, { charge: 8, course: 8 }, () => 8)).toMatchObject({ plan: { to: LOIN, versLeBut: true }, allure: 'course' });
   });
 

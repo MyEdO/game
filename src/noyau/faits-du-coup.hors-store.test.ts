@@ -248,7 +248,8 @@ describe('la touche se prévoit sur le plan des Blessures critiques que l’appl
 describe('la touche se prévoit après les modificateurs de touche que l’application joue', () => {
   it('Martyr (LDB 43 l.107) : le prêtre perd les Blessures, la cible garde les siennes et son Avantage', () => {
     const pretre = mk('p1', 'ennemi', { pos: { x: 2, y: 0 } });
-    poserLAttaque(hardi({ advantage: elanFixe(0)}), brute({ activeEffects: [{ label: 'Martyr', bonus: 0, duration: { scale: 'rounds', left: 3 }, martyrGuard: 'p1' }] }), TOUCHE, undefined, [pretre]);
+    const { defenderDetail: _sans, ...sansOpposition } = TOUCHE; // LDB 14 l.219
+    poserLAttaque(hardi({ advantage: elanFixe(0)}), brute({ activeEffects: [{ label: 'Martyr', bonus: 0, duration: { scale: 'rounds', left: 3 }, martyrGuard: 'p1' }] }), sansOpposition, undefined, [pretre]);
     const { faits, applique } = preverPuisValider();
     expect(faits.filter((f) => f.genre === 'blessures')).toEqual([{ genre: 'blessures', ...sur('p1', 'hostile'), valeur: -1 }]);
     expect(faits.some((f) => f.genre === 'avantage' && f.cible === 'e1'), 'la cible sans Blessure garde son Avantage').toBe(false);

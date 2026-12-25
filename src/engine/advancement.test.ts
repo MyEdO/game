@@ -350,3 +350,33 @@ describe('mentorBlocks — Augmentation hors carrière + mentor (LDB 07 l.89)', 
     expect(mentorBlocks(true, true, false)).toBe(false); // in-carrière : jamais bloqué
   });
 });
+
+describe('les Carrières préalables d’une Compétence, et ce qui l’exclut (VDM 03 l.523, l.600-611)', () => {
+  const psychometrie = { kind: 'competence', competence: { id: 'psychometrie' } } as const;
+  const augure = { kind: 'competence', competence: { id: 'augure' } } as const;
+  const humain = (carriere: Partial<Combatant>): Combatant => ({ ...hero(1000), species: 'humains-reiklander', ...carriere });
+  const avecPoints = (id: string): Partial<Combatant> => ({ career: 'mystique', skills: [{ id, characteristic: 'intelligence', advances: 5 }] });
+  const PREALABLES = ['mystique', 'sorcier-de-village', 'nonne', 'pretre', 'devin', 'pretre-guerrier', 'sorcier-dissident', 'sorcier'];
+
+  it.each([[true], [false]])('sans aucune des huit, l’Augmentation se refuse et ne coûte rien (en carrière : %s)', (enCarriere) => {
+    const soldat = humain({ career: 'soldat', skills: [{ id: 'psychometrie', characteristic: 'intelligence', advances: 5 }] });
+    expect(coutDeLAugmentation(soldat, psychometrie, enCarriere)).toEqual({ ok: false, raison: { motif: 'carrierePrealable', carrieres: PREALABLES } });
+    expect(raisonDe(buySkillAdvance(soldat, psychometrie.competence, enCarriere))).toMatchObject({ motif: 'carrierePrealable' });
+    expect([soldat.xp, soldat.skills[0].advances]).toEqual([1000, 5]);
+  });
+
+  it.each([
+    ['mystique', { career: 'mystique' }], ['sa jumelle de la 5e', { career: 'mystique-5e' }], ['un Sorcier des Vents', { career: 'hierophante' }],
+    ['le Prêtre de Myrmidia', { career: 'pretre-de-myrmidia' }], ['le Devin', { career: 'devin' }],
+    ['une Carrière quittée', { career: 'soldat', careerHistory: { nonne: 1, soldat: 1 } }],
+  ])('%s l’ouvre', (_nom, carriere: Partial<Combatant>) => {
+    expect(coutDeLAugmentation(humain(carriere), psychometrie, false)).toEqual({ ok: true, cout: 20 });
+  });
+
+  it('l’Augure et la Psychométrie s’excluent dans les deux sens ; une autre Compétence n’y perd rien', () => {
+    expect(coutDeLAugmentation(humain(avecPoints('augure')), psychometrie, false)).toEqual({ ok: false, raison: { motif: 'incompatible', avec: { type: 'skill', id: 'augure' } } });
+    expect(coutDeLAugmentation(humain(avecPoints('psychometrie')), augure, false)).toEqual({ ok: false, raison: { motif: 'incompatible', avec: { type: 'skill', id: 'psychometrie' } } });
+    expect(coutDeLAugmentation(humain(avecPoints('psychometrie')), { kind: 'competence', competence: { id: 'intuition' } }, false).ok).toBe(true);
+    expect(coutDeLAugmentation(humain({ career: 'soldat' }), augure, false).ok).toBe(true);
+  });
+});

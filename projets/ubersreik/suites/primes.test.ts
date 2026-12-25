@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { bourseDeLaCompagnie, exporterLaSauvegarde, lireSave, placeDuHeros, toBrass, type SaveGame } from '../../../src/noyau';
 import { poserLesDes, rendreLesDes } from '../../../src/engine/desDesTests.testkit';
+import { lignee } from '../../../src/noyau/worldMap';
 import { contratsOuverts, refusDeLOffreDuService } from '../../../src/noyau/lieuFlow';
 import type { PartieAuGroupe } from '../../../src/hote/partie';
 import type { Compagnie } from '../../../src/noyau/etat';
@@ -81,10 +82,10 @@ function enVille(): PartieAuGroupe {
   const save = JSON.parse(exporterLaSauvegarde(sauver(neuve, DATE))) as SaveGame;
   neuve.partie.fermer();
   const carte = save.data.worldMap!;
-  const ville = carte.regions!.find((r) => r.plan)!.id;
-  const places = carte.places.filter((p) => p.region?.id === ville);
+  const ville = carte.regions!.find((r) => r.plan)!;
+  const places = carte.places.filter((p) => p.region?.id === ville.id);
   const quartiers = new Set<string>(places.map((p) => p.id));
-  save.data.worldMap = { ...carte, places, routes: carte.routes.filter((r) => quartiers.has(r.a.id) && quartiers.has(r.b.id)), regions: carte.regions!.filter((r) => r.plan || !r.parent) };
+  save.data.worldMap = { ...carte, places, routes: carte.routes.filter((r) => quartiers.has(r.a.id) && quartiers.has(r.b.id)), regions: lignee(carte, ville) };
   save.data.compagnies = save.data.compagnies!.filter((c) => !c.position || quartiers.has(c.position.lieu));
   return recharger(save);
 }
