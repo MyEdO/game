@@ -770,6 +770,13 @@ it('le journal d’une bande reprise garde la date de chaque jour (MyEdO/game#71
 /** De quoi tuer chaque membre du groupe, à bout de Points de Destin. LDB 17 l.29-32 */
 const MORT_DU_GROUPE = { type: 'ops' as const, on: 'groupe' as const, ops: [{ op: 'kill' as const }] };
 
+describe('la bande qui ne s’ouvre pas (MyEdO/game#7810)', () => {
+  it('le démarrage échoue, que la page construite dit au joueur', async () => {
+    const ouvrirEnEchec = () => { throw new Error('coupure'); };
+    await expect(pageDeGestion({ ...gestion, ouvrir: ouvrirEnEchec })(document.createElement('main'), stockageEnMemoire(), 1)).rejects.toThrow('coupure');
+  });
+});
+
 describe('la bande anéantie hors combat (MyEdO/game#7160)', () => {
   it('la bannière « Le groupe a péri » tient l’écran ; « Retour au menu » rend l’écran titre, la sauvegarde reste celle d’avant la mort', () => {
     const stockage = stockageDUneBande(1, MEMBRES_POUR_LIVRER, (o) => {

@@ -54,6 +54,7 @@ import {
   postesDeLaFaction,
   postesRefuses,
   rappelerLesEquipes,
+  refugeDe,
   rejoindreUnLieu,
   tenantEnPersonne,
   viderLePoste,
@@ -168,7 +169,9 @@ function changerDeCamp(get: Get, set: Set, ref: RefDeChef, camp: Camp | undefine
     passerALaFaction(get, set, { lieu }, camp.faction, camp.compagnie === undefined ? [] : [camp.compagnie]);
     ecrireLEffectif(get, set, lieu, (e) => reunis(e, partis));
     nommerLeChef(get, set, lieu, poste, { id: chef.id, nom, ...(neuf ? { vie: neuf } : {}) });
-    if (nombreDHommes(fideles) > 0 && rejoindreUnLieu(get, set, servie, lieu, fideles) === undefined && servie !== undefined) {
+    if (nombreDHommes(fideles) === 0) return void dire(undefined, true);
+    if (servie === undefined || refugeDe(get(), servie, lieu) !== undefined) rejoindreUnLieu(get, set, servie, lieu, fideles);
+    else {
       ecrireLesPrisonniers(get, set, lieu, (lots) => [...lots, { id: s.forgerUnId('prisonniers'), faction: { id: servie }, depuis: s.gameTime, hommes: fideles }]);
     }
     return void dire(undefined, true);

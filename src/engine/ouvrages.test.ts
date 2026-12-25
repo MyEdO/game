@@ -1,12 +1,14 @@
 /** LDB 23 l.76-102 ; CRB 048 l.98-127 ; LSS 42 l.15-73 */
 import { describe, expect, it } from 'vitest';
 import { craftSpecOf, ouvrageDArtisanat } from './activities';
-import { coteDeLOuvrage, optionsPrises, ouvragesPoursuivis } from './ouvrages';
+import { coteDeLaRune, coteDeLOuvrage, ouvrageDeRuneDe, optionsPrises, ouvragesPoursuivis } from './ouvrages';
 import { BAREME_DE_TEST } from './ouvrages.testkit';
 import type { OuvrageEnCours } from './types';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import type { OuvrageFixe } from '../data/schemas/grammaire/ouvrage';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { ouvrageDActiviteSchema, type OuvrageFixe } from '../data/schemas/grammaire/ouvrage';
 
 const source = { book: 'livre-de-test', page: 1 };
 const cat = catalogueDeTest({
@@ -70,5 +72,21 @@ describe('ouvragesPoursuivis — ce que poursuit une Activité', () => {
   it('l’Artisanat, tout objet, une invention planifiée comprise ; un travail à DR fixe, les siens', () => {
     expect(suivis({ id: 'artisanat-5e', ouvrage: { cote: 'bareme' } })).toEqual(['a', 'b']);
     expect(suivis({ id: 'travail', ouvrage: { cote: 'fixe', dr: 5 } })).toEqual(['c']);
+  });
+});
+
+describe('coteDeLaRune — la gravure (DPG 33 l.7-19)', () => {
+  const rune = (id: string, champs: object) => ({ id, type: 'qualities', label: id, desc: id, polarite: 'atout', subType: 'arme', source, capabilities: { objetMagique: true }, rune: champs });
+  const activite = (ouvrage: object) => ({ id: 'graver', type: 'activities', label: 'Graver', icon: 'navigation/activite', contexts: ['interlude'], tests: [{ skill: { id: 'metier' }, difficulty: 'intermediaire' }], ouvrage, source });
+  const gravure = { cote: 'rune', difficultes: { ordinaire: 'accessible', majeure: 'complexe' }, outilsDe: { id: 'metier' } };
+  const lu = (ouvrage: object) => catalogueDeTest({ ...livreDe(cat), 'qualities.json': [rune('simple', { dr: 7 }), rune('reine', { dr: 9, majeure: true })], 'activities.json': [activite(ouvrage)] } as never); // ids de fixture hors de l'index des ids
+  it('les DR de la fiche de la rune, à la Difficulté de sa sorte', () => {
+    const c = lu(gravure);
+    const o = ouvrageDeRuneDe(entreeDe('activities', 'graver', c)!)!;
+    expect(['simple', 'reine'].map((id) => coteDeLaRune(o, id, c))).toEqual([{ dr: 7, difficulty: 'accessible' }, { dr: 9, difficulty: 'complexe' }]);
+  });
+  it('la donnée dit les deux Difficultés et le Métier des outils', () => {
+    const refuses = (ouvrage: object) => !parserSousCatalogue(ouvrageDActiviteSchema, ouvrage, catalogueDuProcessus()).success;
+    expect([gravure, { ...gravure, difficultes: { ordinaire: 'accessible' } }, { cote: 'rune', difficultes: gravure.difficultes }, { ...gravure, dr: 3 }].map(refuses)).toEqual([false, true, true, true]);
   });
 });

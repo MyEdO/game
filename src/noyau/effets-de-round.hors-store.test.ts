@@ -172,7 +172,7 @@ describe('Les Dégâts nés du DR du lancer', () => {
     banc.getState().jetImposerLeResultat('incantation', JET);
     castCommitZone(banc.getState, banc.setState, { x: 5, y: 4 });
     const [mur] = banc.getState().battle!.zones!;
-    expect(perte(banc, 'voisin', () => applyZoneCrossings(banc.getState, banc.setState, vivant(banc, 'voisin'), mur.tiles))).toBe(2 * BFM + DR - BE);
+    expect(perte(banc, 'voisin', () => applyZoneCrossings(banc.getState, banc.setState, vivant(banc, 'voisin'), vivant(banc, 'voisin').pos!, mur.tiles))).toBe(2 * BFM + DR - BE);
   });
 
   it.each([['Livre de base', {}, 2 * BFM + DR], ['Vents de la magie', { 'magie-vdm-incantation': true }, 2 * BFM]])('l’arc des Cieux (%s) frappe le voisin à la Localisation du lancer', (_livre, regles, total) => {

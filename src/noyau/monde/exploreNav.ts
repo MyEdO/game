@@ -56,7 +56,7 @@ export function adjacentWalkable(sc: Scene, target: Pt, from: Pt, cat: Catalogue
  *  Ce prédicat est le MÊME pour ce que la pastille montre, pour ce que le clic joue sur place, pour
  *  ce que `jouerAction` accepte, pour ce que l'abord décide et pour ce qu'un Round permet de
  *  ramasser : l'écrire deux fois, c'est promettre d'un côté ce que l'autre refuse. */
-export function aPorteeDe(scene: Scene | null, pos: Pt, ent: SceneEntity, cat: Catalogue = catalogueDuProcessus()): boolean {
+export function aPorteeDe(scene: Scene | null, pos: Pt, ent: Pick<SceneEntity, 'pos' | 'z'>, cat: Catalogue = catalogueDuProcessus()): boolean {
   return distanceEntre(echelleDe(scene), pos, ent.pos) <= porteeDuContact(scene) && memeNiveau(scene, pos, { ...ent.pos, z: ent.z }, cat);
 }
 

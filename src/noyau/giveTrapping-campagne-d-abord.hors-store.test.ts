@@ -278,7 +278,7 @@ describe('#4257 — références d’objet de campagne jouées par les GameOps',
     const objetsDeZone = () => porteur.items?.filter((it) => it.trappingId === LAME_CAMPAGNE);
     expect(porteur.pos).toBeDefined();
 
-    applyZoneCrossings(banc.getState, banc.setState, porteur, [porteur.pos!]);
+    applyZoneCrossings(banc.getState, banc.setState, porteur, porteur.pos!, [porteur.pos!]);
     expect(objetsDeZone()).toHaveLength(1);
     emitCombatEvent('onRoundEnd', {
       get: banc.getState, set: banc.setState, battle, sink: () => undefined,

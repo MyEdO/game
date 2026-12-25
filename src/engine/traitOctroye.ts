@@ -40,7 +40,7 @@ export function tablesDuTirage(o: Pick<OctroiDeTrait, 'cible'>): TableDeCibles[]
   return cible ? Array.from({ length: cible.pick }, () => cible.table.id) : [];
 }
 
-type OctroiPose = Pick<OctroiDeTrait, 'trait' | 'cible' | 'indicePerSL' | 'choix'>;
+type OctroiPose = Pick<OctroiDeTrait, 'trait' | 'cible' | 'indicePerSL' | 'choix' | 'sAjoute'>;
 
 /** Les Traits que pose un octroi à `porteur` : `indicePerSL` au DR (LDB 47 l.420) ajouté à l'Indice, le premier choix d'un
  *  Trait à choisir, une pose par Cible de `cibles` (EDOC 12 l.217, l.234). */
@@ -74,5 +74,6 @@ export function traitsOctroyes(
  *  (`traitsSansTirage`). ADE II 04 l.482 */
 export function traitsConferes(o: OctroiPose, porteur: Combatant, src: EffectSource, cat: Catalogue): TraitInstance[] {
   if (o.cible) throw new Error(`« ${src.id} » : le Trait d'un passif ne tire pas sa Cible.`);
-  return traitsSansTirage(posesOctroyees(o, porteur, [], {}, cat), { id: porteur.id, indice: indiceSurLeProfil(porteur, cat) }, cat, { src });
+  return traitsSansTirage(posesOctroyees(o, porteur, [], {}, cat), { id: porteur.id, indice: indiceSurLeProfil(porteur, cat) }, cat, { src })
+    .map((t) => (o.sAjoute ? { ...t, sAjoute: true } : t));
 }

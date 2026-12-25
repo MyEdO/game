@@ -18,7 +18,7 @@
     { "cle": "creation", "titre": "Création de Personnage" },
     { "cle": "avancement", "titre": "Avancement (Points d'Expérience)" },
     { "cle": "magie", "titre": "Magie (règles)" },
-    { "cle": "objets-magiques", "titre": "Objets magiques, potions et runes" },
+    { "cle": "objets-magiques", "titre": "Objets magiques et potions" },
     { "cle": "familiers", "titre": "Familiers (Vents de Magie, Archives of the Empire III)" },
     { "cle": "religion", "titre": "Religion (Prières, Bénédictions, Miracles)" },
     { "cle": "equipement", "titre": "Équipement, objets & encombrement" },
@@ -38,7 +38,8 @@
     { "cle": "batiments", "titre": "Bâtiments : murs, étages et usages" },
     { "cle": "forteresses-naines", "titre": "Forteresses naines (Lords of Stone and Steel)" },
     { "cle": "elfes", "titre": "Elfes : Ulthuan, Cothique et corsaires" },
-    { "cle": "aeronefs", "titre": "Aéronefs (L'Empire en Ruine, Dwarf Player's Guide)" }
+    { "cle": "aeronefs", "titre": "Aéronefs (L'Empire en Ruine, Dwarf Player's Guide)" },
+    { "cle": "runes-naines", "titre": "Runes naines (Dwarf Player's Guide, Lords of Stone and Steel)" }
   ],
   "5e": [
     { "cle": "creation", "titre": "Création de Personnage" },

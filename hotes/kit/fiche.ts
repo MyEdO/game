@@ -26,6 +26,7 @@ import { apercuDe, coins, croix, esc, jauge, moinsPlus, onglets, picto, plaque, 
 import { ligneDeListe, puce as puceDeListe, separateur } from './listes';
 import { reserves, sceau } from './marques';
 import { defile, prose } from './pages';
+import { rapidesDeLaFiche } from './tour';
 import { etiquette, glose, ligne, nom as nomme, rubrique } from './textes';
 
 /** Les Blessures `pv` sur `max`, en mesure du kit (`ligne`), et leur jauge, sous une racine sans boîte
@@ -86,7 +87,7 @@ export const figure = (pose: number): string => {
  *  des États, le profil à la sienne ; les sections, l'onglet de chacune à la place de son rang parmi celles du héros
  *  (`sections-du-heros/onglet-<k>`, sans trou pour une section absente), une place tenant l'onglet de son premier id
  *  et absorbant les autres sections qu'elle prend (l'armure portée, que la page des possessions montre), la chose
- *  ouverte (`fiche.objet`) dans le volet, à droite de toute page ; la croix de `fiche.gestes`, le groupe au socle. */
+ *  ouverte (`fiche.objet`) dans le volet, à droite de toute page, et les emplacements rapides (`fiche.rapides`) à son pied ; la croix de `fiche.gestes`, le groupe au socle. */
 export const FICHE = {
   cadres: [
     {
@@ -105,7 +106,7 @@ export const FICHE = {
         'onglet-4': { zone: 'fiche.sections', ids: ['section/sorts'] },
         'onglet-5': { zone: 'fiche.sections', ids: ['section/possessions', 'section/armure'] },
       },
-      zones: ['fiche.objet'],
+      zones: ['fiche.objet', 'fiche.rapides'],
     },
   ],
   socle: ['groupe.heros'],
@@ -118,6 +119,7 @@ export const FICHE = {
 const MOTS = {
   profil: 'Caractéristiques', panoplies: 'celle que le héros tient est cernée de laiton', vide: 'Vide', prise: 'Prise', sans: '—', lier: 'd’Arcane ou de Domaine, connu', acquis: 'acquis', biens: 'Animaux et autres biens',
   aide: 'Une panoplie dit ce que le héros tient dans chaque main. Presser une panoplie la prend en main ; le héros change ainsi d’armes d’un seul geste.',
+  raccourcis: 'Raccourcis',
   rien: 'Presser une chose de la fiche ouvre ici son détail.', caracteristique: 'Carac.', augmentations: 'Aug.',
 };
 
@@ -248,7 +250,7 @@ function ouvertDu(o: Entite, d: DessinsDeLHote): string {
   const enTete = `${passage ? passageDu(passage, d) : ''}${apports.map(apportDu).join('')}${choix(listes.filter((l) => l.id === 'parcours'))}`;
   return `<div class="chose-ouverte">${cartouche({ icone: d.icone(icone ?? 'objet/divers'), nom: esc(o.page?.nom ?? o.nom), sous: esc(ligneDe(els, 'sous')?.texte ?? ''), cle: 'objet ouvert' })}
     ${faits.length ? `<div class="faits trois">${faits.map((f) => ligne({ libelle: esc(f.libelle), valeur: esc(f.valeur ?? ''), variante: 'empilee', cle: esc(f.libelle) })).join('')}</div>` : ''}
-    ${texte || enTete ? defile(`${enTete}${texte ? prose([texte.texte], 'texte du livre', { table: d.table }) : ''}${source ? glose({ texte: esc(source.texte) }) : ''}${choisir}`, { classe: 'livre', cle: 'texte du livre', liste: !!enTete }) : choisir}
+    ${texte || enTete || listes.length > 1 ? defile(`${enTete}${texte ? prose([texte.texte], 'texte du livre', { table: d.table }) : ''}${source ? glose({ texte: esc(source.texte) }) : ''}${choisir}`, { classe: 'livre', cle: 'texte du livre', liste: !texte || !!enTete }) : choisir}
     ${entrainement ? `<div class="tete-l">${rubrique({ texte: esc(entrainement.nom) })}${etiquette({ texte: esc(puceDe(entrainement.elements, 'reste')?.libelle ?? ''), variante: 'compte', teinte: 'or' })}</div>${entrainement.elements.filter((e): e is Bouton => e.type === 'bouton').map((x) => ligneDeListe({
       marque: x.presse ? rond(coche, 'Fait', '', 'menu', { arme: true, marque: true }) : '<i class="trou"></i>', nom: esc(x.libelle), cle: esc(x.libelle),
       fin: x.presse ? rubrique({ texte: `${esc(x.detail ?? '')}${separateur()}${MOTS.acquis}` }) : plaque('', gesteOuRefus(x), { prix: esc(x.detail ?? ''), taille: 'petite', fermee: x.refus !== null }) })).join('')}` : ''}
@@ -259,8 +261,8 @@ function ouvertDu(o: Entite, d: DessinsDeLHote): string {
 /** Le volet, à droite de toute page : la chose ouverte, ou l'invite à en ouvrir une ; il tient sa place ouvert comme
  *  fermé. */
 const voletDu = (objet: Entite | undefined, d: DessinsDeLHote) => (objet ? ouvertDu(objet, d) : `<div class="chose-ouverte sans">${glose({ texte: MOTS.rien, variante: 'consigne' })}</div>`);
-/** Une page et son volet : la page à gauche, à droite ce que la page pose en `tete` de colonne puis le volet. */
-const feuillet = (page: string, objet: Entite | undefined, d: DessinsDeLHote, tete = '') => `<div class="page-a-volet"><div class="page-de-fiche">${page}</div><div class="colonne-du-volet">${tete}${voletDu(objet, d)}</div></div>`;
+/** Une page et son volet : la page à gauche, son `pied` dessous, à droite ce que la page pose en `tete` de colonne puis le volet. */
+const feuillet = (page: string, objet: Entite | undefined, d: DessinsDeLHote, tete = '', pied = '') => `<div class="page-a-volet"><div class="page-de-fiche">${page}${pied}</div><div class="colonne-du-volet">${tete}${voletDu(objet, d)}</div></div>`;
 
 /** Une arme de la page des Attaques en carte illustrée : son dessin, son nom, son Test, ses Dégâts (`degats`, leur
  *  total entre parenthèses), son Allonge ou sa Portée, ses Atouts et Défauts en pastilles qui ouvrent le Compendium, la
@@ -413,7 +415,7 @@ export function ficheDuHeros(z: Partial<ZonesDeLEcran>, d: DessinsDeLHote, o: { 
   const elements = ouverte?.elements ?? [];
   const { page, tete: enTete = '' } = ouverte?.page && rendu ? rendu(ouverte.page, d, elements)
     : { page: elements.length && elements.every(estUnTerme) ? pageDesTermes(elements) : defile(dessinerLesElements(elements, d), { liste: true }) };
-  const contenu = feuillet(page, objet, d, `${don.length ? `<div class="tenue">${dessinerLesElements(don, d)}</div>` : ''}${enTete}`);
+  const contenu = feuillet(page, objet, d, `${don.length ? `<div class="tenue">${dessinerLesElements(don, d)}</div>` : ''}${enTete}`, z['fiche.rapides']?.length ? `<div class="raccourcis">${rubrique({ texte: MOTS.raccourcis })}<div>${rapidesDeLaFiche(z['fiche.rapides'], d)}</div></div>` : '');
   const fermer = z['fiche.gestes']?.find((b) => b.id === 'fermer');
   const heros = z['groupe.heros'] ?? [];
   const cadres = [

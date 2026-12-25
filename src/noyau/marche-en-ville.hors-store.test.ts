@@ -20,6 +20,7 @@ import { lancementDuProjet } from './lancementDeScenario';
 import { emptyNarratif } from './monde/campaignNarratif';
 import type { OrdreDeCampagne } from './tourDeCampagne';
 import { B, C, D, E, ENTREES, JEU, LIEUX, carte, enVilleSur, faitsDuTour, jouerLesOps, ordonnerAuSiege, poser, sceneDu } from './tourDeCampagne.testkit';
+import { resoudreAuSiege } from '../tourAuSiege.testkit';
 import { placeById, type WorldMap } from './worldMap';
 
 let bibliotheque: ReturnType<typeof bibliothequeDeLHote>;
@@ -90,7 +91,7 @@ describe('la marche dans une ville, au tour de campagne (MyEdO/game#7024)', () =
 
   it('à l’IA : la compagnie traverse sa ville et en sort par la route dans le même tour', () => dansLaPartie((o) => {
     const id = poser(o, 'Ligue', 'l1', E, LIGUE);
-    auSiege(o, 'resoudreLeTour');
+    resoudreAuSiege(o);
     expect(faitsDuTour(o).flatMap((f) => (f.genre === 'arrivee' && f.compagnie.id === id ? [f.lieu.id] : []))).toEqual([D, C, B]);
     expect(ou(o, id)).toBe(B);
   }));

@@ -34,13 +34,14 @@ const ARTISANAT = 'craft';
 const FACONNER = 'faconner-de-fixture';
 const BATIR = 'elever-de-fixture';
 const REPRENDRE = 'reprendre-de-fixture';
+const RECOMPENSE = 'recompense-de-fixture';
 const STATUETTE = 'statuette-de-fixture';
 const TOUR = 'tour-de-fixture';
 const CARRIERE_DE_PIERRE = 'carriere-de-fixture';
 const POLIE = 'polie-de-fixture';
 const EPAISSE = 'epaisse-de-fixture';
 const OFFERTE = 'offerte-de-fixture';
-const OUVRAGE = 'ouvrage-de-fixture-7490';
+const [OUVRAGE, EPAIS] = ['ouvrage-de-fixture-7490', 'ouvrage-epais-de-fixture-7490'];
 
 const refus = (texte: string) => ({ texte });
 const sorteDeBien = (id: string, marques: string[]) => ({
@@ -59,9 +60,13 @@ const CAT = catalogueAvec({
     { id: EPAISSE, type: 'qualities', label: 'Épaisse', polarite: 'atout', subType: 'objet', indice: { label: 'Indice' }, capabilities: { repetable: true }, source },
     { id: OFFERTE, type: 'qualities', label: 'Offerte', polarite: 'atout', subType: 'armure', source },
   ],
-  'trappings.json': [possession(STATUETTE, { availability: null, price: null, specsSource: 'difficulties' }), possession(OUVRAGE, {})],
+  'trappings.json': [possession(STATUETTE, { availability: null, price: null, specsSource: 'difficulties' }), possession(OUVRAGE, {}), possession(EPAIS, { qualities: [{ id: EPAISSE, value: 3 }] })],
   'lieux-services.json': [sorteDeBien(TOUR, ['basse', 'haute', 'gardee']), sorteDeBien(CARRIERE_DE_PIERRE, ['carriers'])],
   'activities.json': [
+    {
+      id: RECOMPENSE, type: 'activities', label: RECOMPENSE, contexts: ['interlude'], source, tests: [{ skill: { id: 'resistance' }, difficulty: 'accessible' }],
+      outcomes: [{ on: 'reussite', ops: [{ op: 'money', montant: { brass: 1 } }], consequence: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'money', montant: { brass: 7 } }] } } }],
+    },
     activite(FACONNER, {
       dr: 4, materiaux: { brass: 10 }, outillage: true, donne: { objet: { id: STATUETTE }, unites: 2 },
       options: [
@@ -195,6 +200,13 @@ describe('plusieurs ouvrages à la fois (LDB 23 l.102)', () => {
     expect(lui(banc).items!.find((i) => i.trappingId === OUVRAGE)!.qualities).toEqual([{ id: EPAISSE, value: 2 }]);
   });
 
+  it('monte de ses prises l’Indice que l’objet porte déjà', () => {
+    const banc = monter([heros(A, FORGERON)]);
+    pratiquer(banc.getState, A, ARTISANAT, { ouvrage: EPAIS, qualites: [EPAISSE, EPAISSE] });
+    seance(banc, ARTISANAT, ouvrageDe(lui(banc))!.cible);
+    expect(lui(banc).items!.find((i) => i.trappingId === EPAIS)!.qualities).toEqual([{ id: EPAISSE, value: 5 }]);
+  });
+
   it('un ouvrage abandonné disparaît sans rendre ses matériaux, et le journal le dit', () => {
     const banc = monter([heros(A, FORGERON)]);
     seance(banc, FACONNER, 2);
@@ -219,6 +231,18 @@ describe('plusieurs ouvrages à la fois (LDB 23 l.102)', () => {
     expect(reglage(banc, 'abandonner').map((v) => v.refus)).toEqual(['deEnAttente']);
     banc.actions.jetAnnuler('activite');
     expect(reglage(banc, 'abandonner').map((v) => v.refus)).toEqual([null]);
+  });
+
+  it('celui qui attend s’abandonne pendant le Test d’un autre', () => {
+    const banc = monter([heros(A, FORGERON)]);
+    pratiquer(banc.getState, A, ARTISANAT, { ouvrage: OUVRAGE });
+    pratiquer(banc.getState, A, ARTISANAT, { chantier: NOUVEAU_CHANTIER, ouvrage: OUVRAGE });
+    const [premier, second] = lui(banc).ouvrages!;
+    pratiquer(banc.getState, A, ARTISANAT, { chantier: premier.uid });
+    expect(banc.getState().pendingActivity?.chantier?.uid).toBe(premier.uid);
+    expect(reglage(banc, 'abandonner')).toEqual([{ valeur: premier.uid, refus: 'deEnAttente' }, { valeur: second.uid, refus: null }]);
+    banc.actions.fenetreChoisir('interlude', 'abandonner', second.uid, A);
+    expect(lui(banc).ouvrages!.map((o) => o.uid)).toEqual([premier.uid]);
   });
 
   it('ils se retrouvent après l’interlude et une sauvegarde', () => {
@@ -305,5 +329,14 @@ describe('un travail mené sur place, à plusieurs (LSS 42 l.13-44)', () => {
     expect(tour(banc)).toEqual([['haute']]);
     composer(banc, REPRENDRE);
     expect(reglage(banc, 'ajouterLOption')).toEqual([{ valeur: 'gage|rehausser', refus: 'accesReserve' }]);
+  });
+});
+
+describe('la conséquence d’une bande d’Activité', () => {
+  it.each([['réussie', 2, 8], ['ratée', -2, 0]])('%s, elle se joue une fois, après ses ops', (_issue, dr, gain) => {
+    const banc = monter([heros(A, su('resistance', undefined, 'endurance'))]);
+    const avant = brass(banc);
+    seance(banc, RECOMPENSE, dr);
+    expect(brass(banc) - avant).toBe(gain);
   });
 });

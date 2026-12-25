@@ -377,15 +377,15 @@ export function pointVise(scene: Scene, depuis: PointDeVue, cible: CibleVisee, v
 }
 
 /**
- * Distance de COMBAT, dans l'unité du plan, entre deux combattants : `ecartDesCorps` au déplacement libre, sinon Chebyshev d'empreinte et séparation verticale
+ * Distance de COMBAT, dans l'unité du plan, entre deux corps, combattants ou objets posés : `ecartDesCorps` au déplacement libre, sinon Chebyshev d'empreinte et séparation verticale
  * (`verticalTiles` sur la hauteur du point que chacun vise de l'autre, `pointVise`, à l'échelle `sceneMetresPerTile` de
  * `scene`) ; `Infinity` si l'un n'est pas posé. Mesure de la PORTÉE. LDB 15 l.12.
  */
-export function distanceDeCombat(scene: Scene | null, a: Combatant, b: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+export function distanceDeCombat(scene: Scene | null, a: CibleVisee, b: CibleVisee, cat: Catalogue = catalogueDuProcessus()): number {
   if (!a.pos || !b.pos) return Infinity;
   if (scene?.deplacement === 'libre') return ecartDesCorps(scene, { ...a, pos: a.pos }, { ...b, pos: b.pos }, cat);
   const horizontal = footprintChebyshev(a.pos, footprintN(a, cat), b.pos, footprintN(b, cat));
-  const hauteurVisee = (de: Combatant, cible: Combatant) =>
+  const hauteurVisee = (de: CibleVisee, cible: CibleVisee) =>
     (scene ? pointVise(scene, pointDeVueDe(de, de.pos!), cible, (depuis, vers) => losClear(scene, depuis, vers, undefined, cat), cat) : cible.pos!).h ?? 0;
   const vertical = verticalTiles(hauteurVisee(b, a), hauteurVisee(a, b), sceneMetresPerTile(scene));
   return Math.max(horizontal, vertical);
@@ -397,9 +397,10 @@ export const cibleDegagee = (scene: Scene, depuis: PointDeVue, cible: CibleVisee
 
 /** La case `pos` est-elle DANS la Ligne de Vue d'au moins un `foe` (direction adversaire→case) ?
  *  Primitive géométrique du Brisé (LDB 16 l.52, « hors de vue de l'ennemi » = aucun adversaire ne te voit).
- *  `foes` = la liste d'adversaires PERTINENTS (l'appelant filtre camp/vivacité) ; on ignore les sans-position. */
-export function tileSeenByFoe(scene: Scene, foes: Combatant[], pos: PointDeVue, voile: VoileDeVue = SANS_VOILE, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return foes.some((e) => e.pos && losClear(scene, pointDeVueDe(e, e.pos), pos, voile, cat));
+ *  `foes` = la liste d'adversaires PERTINENTS (l'appelant filtre camp/vivacité) ; on ignore les sans-position. `voileDe` :
+ *  le voile de la vue de chacun. */
+export function tileSeenByFoe(scene: Scene, foes: Combatant[], pos: PointDeVue, voileDe: (foe: Combatant) => VoileDeVue | undefined = () => undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return foes.some((e) => e.pos && losClear(scene, pointDeVueDe(e, e.pos), pos, voileDe(e), cat));
 }
 
 /**

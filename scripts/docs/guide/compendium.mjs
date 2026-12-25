@@ -6,8 +6,12 @@ import { entreeDHote } from '../../entree-d-hote.mjs'
 
 const RACINE = fileURLToPath(new URL('../../..', import.meta.url))
 
-/** Une rangée au choix, écrite comme son écran l'écrit. */
-const ecrireLesChoix = (sections, libelle) => sections?.map((s) => ({ ...s, rows: s.rows.map((r) => (r.t === 'choice' ? { t: 'chip', label: libelle(r.category, r.advancement) } : r)) }))
+/** Une rangée au choix, écrite comme son écran l'écrit ; les spécialisations d'une seule Compétence n'en répètent pas le nom. */
+function choixEnClair({ category, advancement: { pick, of } }, libelle) {
+  const noms = of.map((x) => /^(.+?) \((.+)\)$/.exec(libelle(category, x)))
+  return new Set(noms.map((n) => n?.[1])).size === 1 && noms[0] ? `${noms[0][1]}, ${pick} parmi : ${[...new Set(noms.map((n) => n[2]))].join(', ')}` : libelle(category, { pick, of })
+}
+const ecrireLesChoix = (sections, libelle) => sections?.map((s) => ({ ...s, rows: s.rows.map((r) => (r.t === 'choice' ? { t: 'chip', label: choixEnClair(r, libelle) } : r)) }))
 
 /** `{ '4e': { spells: CodexItem[], … }, '5e': … }`, une clé par catégorie du Compendium. */
 export async function compendiumParEdition() {
