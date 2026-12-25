@@ -1,0 +1,56 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "gravure-6"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "papier",
+      "palette": "vet2",
+      "matiere": "prop--cire"
+    },
+    {
+      "nom": "ocre",
+      "palette": "bois",
+      "matiere": "prop--bois-blond"
+    },
+    {
+      "nom": "dore",
+      "palette": "vet2",
+      "matiere": "prop--toile-de-jute"
+    },
+    {
+      "nom": "gris",
+      "palette": "corne",
+      "matiere": "prop--drap-terne"
+    },
+    {
+      "nom": "brun",
+      "palette": "corne",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "rouille",
+      "palette": "accent",
+      "matiere": "prop--terre-cuite"
+    },
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "or",
+      "palette": "metal2",
+      "matiere": "prop--bronze-patine"
+    }
+  ],
+  "glb": {
+    "sha256": "71f5cfdcd57c346e4447757bd00c3a58b66ccc8d53b5ba673edafd3995dd2ab4",
+    "octets": 89972
+  }
+}

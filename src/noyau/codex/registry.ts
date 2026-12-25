@@ -542,6 +542,15 @@ const idRefRow = (category: string, id: string, spec: string | undefined, show: 
   return { t: 'ref', category, id, label, show: show ?? label };
 };
 
+/** Le barème de surcharge d'une cale : ses paliers, puis son plafond. MDG 12 l.72-77 ; MSRC 07 l.182 ; EER 014 l.37 */
+const sectionDeSurcharge = ({ paliers, seuilInclus, pctPlafond }: Catalogue['sea-cargo.json']['surcharge']): CodexSection => ({
+  title: tr('codex.fiche.surchargeDeLaCale'), layout: 'list',
+  rows: [
+    ...paliers.map((p): CodexRow => ({ t: 'kv', k: `${seuilInclus ? '≥' : '>'} ${p.pctDepuis} %`, v: tr('codex.fiche.palierDeSurcharge', { label: p.label, mMod: avecSigne(p.mMod), drDeManoeuvre: avecSigne(p.drDeManoeuvre) }) })),
+    { t: 'kv', k: tr('codex.fiche.limiteAbsolue'), v: `${pctPlafond} %` },
+  ],
+});
+
 type QualiteAuCodex = Parameters<typeof qualityRefLabel>[0];
 /** Rangées de référence des Qualités `qualites`, valeur d’Indice comprise. */
 const rangeesDeQualites = (qualites: readonly QualiteAuCodex[] | undefined, cat: Catalogue): CodexRow[] =>
@@ -1805,6 +1814,7 @@ const CODEX_SPECS = {
               t: 'kv', k: `${f.label} · ${d.label}`, v: effectText(f.effet[d.id]),
             } as CodexRow))),
           },
+          sectionDeSurcharge(n.surcharge),
           {
             title: tr('codex.fiche.chavirageTresFortDeCote'), layout: 'list',
             rows: [
@@ -1852,10 +1862,7 @@ const CODEX_SPECS = {
               t: 'kv', k: `${f.label} · ${d.label}`, v: effet(n.effets[f.id]?.[d.id] ?? {}),
             } as CodexRow))),
           },
-          {
-            title: tr('codex.fiche.surchargeDeLaCale'), layout: 'list',
-            rows: n.surcharge.paliers.map((p) => ({ t: 'kv', k: `≥ ${p.pctDepuis} %`, v: tr('codex.fiche.palierDeSurcharge', { label: p.label, mMod: avecSigne(p.mMod), drDeManoeuvre: avecSigne(p.drDeManoeuvre) }) } as CodexRow)),
-          },
+          sectionDeSurcharge(n.surcharge),
         ),
       }];
     },
@@ -3656,13 +3663,7 @@ const CODEX_SPECS = {
               { t: 'kv', k: tr('codex.fiche.prixDeLiquidation'), v: tr('codex.fiche.pctDuPrixDeBase', { pct: vente.pctDeBradage }) },
             ],
           },
-          {
-            title: tr('codex.fiche.surchargeDeLaCale'), layout: 'list',
-            rows: [
-              ...surcharge.paliers.map((p) => ({ t: 'kv', k: `> ${p.pctDepuis} %`, v: tr('codex.fiche.palierDeSurcharge', { label: p.label, mMod: avecSigne(p.mMod), drDeManoeuvre: avecSigne(p.drDeManoeuvre) }) } as CodexRow)),
-              { t: 'kv', k: tr('codex.fiche.limiteAbsolue'), v: `${surcharge.pctPlafond} %` },
-            ],
-          },
+          sectionDeSurcharge(surcharge),
           {
             title: tr('codex.fiche.commerceDOpportunite'), layout: 'list',
             rows: [

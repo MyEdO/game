@@ -450,11 +450,11 @@ Jeu sans MJ (règle 7) : l'auteur du PNJ choisit dans l'éditeur ses Talents, se
 
 **Sorts d'un PNJ lanceur de sorts** (#3715). Un PNJ, du Bestiaire comme de carrière, dont le profil n'imprime aucun sort reçoit d'office ce que ses Talents de lanceur chiffrent :
 
-> « Quand vous prenez ce Talent, vous pratiquez, et mémorisez de façon permanente, un nombre de Sorts égal à votre Bonus de Force Mentale. » — `LDB 10 l.714` (Magie mineure)
+> « Quand vous prenez ce Talent, vous pratiquez, et mémorisez de façon permanente, un nombre de Sorts égal à votre Bonus de Force Mentale. » — `LDB 10 l.715` (Magie mineure)
 
 > « Vous êtes béni par l'un des dieux, et pouvez donc effectuer l'un des Miracles de votre culte. » — `LDB 10 l.625` (Invocation)
 
-> « Votre chef de la Ruine vous confère immédiatement l'accès à un seul Sort du Domaine choisi » — `LDB 10 l.706` ; « Lorsque vous prenez ce Talent, qui coûte à chaque fois 100 PX, vous apprenez un autre Sort du Domaine choisi » — `LDB 10 l.709` (Magie du Chaos : un Sort par prise du Talent)
+> « Votre chef de la Ruine vous confère immédiatement l'accès à un seul Sort du Domaine choisi » — `LDB 10 l.707` ; « Lorsque vous prenez ce Talent, qui coûte à chaque fois 100 PX, vous apprenez un autre Sort du Domaine choisi » — `LDB 10 l.709` (Magie du Chaos : un Sort par prise du Talent)
 
 > « Un Personnage ayant Magie du Chaos (Tzeentch) peut sélectionner des Sorts dans la liste des Sorts d'Arcanes, la liste des Sorts d'Arcanes du Chaos et la liste des Sorts du Domaine de Tzeentch. » — `EDOC 13 l.262`
 

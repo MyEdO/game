@@ -811,7 +811,7 @@ Jet 2d10, pour Haine sporadique (`EDOC 12 l.217`) et Terribles phobies (`EDOC 12
 ## Magie du Chaos — gain de Corruption à l'apprentissage (LDB Talents)
 
 > « Par accident ou à dessein, vous avez cédé une partie de votre âme à l'un des Dieux Sombres, et pouvez à présent pratiquer les infâmes magies du Chaos. Votre chef de la Ruine vous confère immédiatement l'accès à un seul Sort du Domaine choisi et vous gagnez un Point de Corruption lorsque le Sort s'insinue dans votre esprit. Lorsque vous prenez ce Talent, vous apprenez un autre Sort du Domaine choisi et gagnez un Point de Corruption. »
-> — LDB 10 l.706-708
+> — LDB 10 l.707-709
 
 Le Talent **Magie du Chaos (Domaine)** coûte 100 PX par prise et confère **+1 Point de Corruption à chaque apprentissage**.
 

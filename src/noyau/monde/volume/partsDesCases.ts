@@ -38,9 +38,13 @@ export interface PartsDesCases {
 type EmpriseAuSol = Pick<Emprise, 'contour' | 'batisseur'>;
 type PlanDesEmprises = Pick<Scene, 'metresPerTile'> & { emprises?: readonly EmpriseAuSol[] };
 
-export function contourAuRez({ contour, batisseur: b }: EmpriseAuSol, mpc: number) {
-  return b?.type === 'maisonMarchande' && b.retraitsDeNiveau?.length
-    ? contourDuNiveau(contour, b.retraitsDeNiveau, 0, mpc) : contour;
+const contoursDesNiveaux = memoByRefDeps<EmpriseAuSol, Point[][]>();
+
+/** Le contour de `emprise` à son `niveau` (0 au rez comme en cave), `retraitsDeNiveau` compris, en cases de `mpc` mètres. */
+export function contourAuNiveau(emprise: EmpriseAuSol, niveau: number, mpc: number): Point[] {
+  const { contour, batisseur: b } = emprise;
+  if (b?.type !== 'maisonMarchande' || !b.retraitsDeNiveau?.length) return contour;
+  return contoursDesNiveaux(emprise, [mpc], () => Array.from({ length: b.floors }, (_, n) => contourDuNiveau(contour, b.retraitsDeNiveau, n, mpc)))[Math.max(niveau, 0)] ?? contour;
 }
 type Point = Emprise['contour'][number];
 
@@ -88,7 +92,7 @@ export function partsDesCases(scene: PlanDesEmprises): PartsDesCases {
 function rasterDeLOeil(emprises: readonly EmpriseAuSol[], mpc: number): PartsDesCases {
   const parCote = Math.round(mpc / PAS_M), pas = mpc / parCote;
   if (!emprises.length) return { x0: 0, y0: 0, largeur: 0, hauteur: 0, parCote, pasM: pas, taille: new Int32Array(0), part: new Int32Array(0) };
-  const anneaux = emprises.map((e) => contourAuRez(e, mpc).map((p) => ({ x: p.x * mpc, y: p.y * mpc })));
+  const anneaux = emprises.map((e) => contourAuNiveau(e, 0, mpc).map((p) => ({ x: p.x * mpc, y: p.y * mpc })));
   const sommets = anneaux.flat();
   const caseDe = (m: number) => Math.floor(m / mpc + 0.5);
   const x0 = caseDe(Math.min(...sommets.map((p) => p.x)) - RAYON_DE_L_OEIL_M);

@@ -1,0 +1,13 @@
+{
+  "model": "decor--pieux-d-amarrage.glb",
+  "model_sha256": "5000f5bd7a18cfac72dc5d7d29c534db773962bc5714426c4acf2fa6dab5f439",
+  "importe_le": "2026-12-25",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

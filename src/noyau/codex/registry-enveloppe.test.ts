@@ -441,6 +441,8 @@ const ORPHELINS: string[] = [
   // carnet relit ; une table nichée, même angle mort que celles de `sea-navigation.json`.
   "land-cargo.json#0",
   "river-navigation.json#1",
+  // La surcharge du bateau de rivière, exposée par la fiche unique de la navigation fluviale. MSRC 07 l.182
+  "river-navigation.json#2",
   "sea-cargo.json#0",
   // Les zones de mer, identifiées pour que le trajet désigne la sienne : même angle mort.
   "sea-navigation.json#0",
