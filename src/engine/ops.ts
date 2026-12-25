@@ -1236,8 +1236,8 @@ export interface OpsCtx {
    *  étant son rayon en mètres ou son nombre d'indices. Sans crochet (moteur pur), l'op ne dit rien. #6255 */
   onRevelation?: (cible: Combatant, op: Extract<GameOp, { op: 'reveler' }>, quantite: number, ctx: OpsCtx) => EntreeDuJournal[];
   /** Branché par la couche state (`noyau/feuDuDecor.crochetDuFeu`) : allume ou éteint les feux du décor de `casesDeZone`, sinon de
-   *  `centreDeZone` ou de la case de `cible`. Sans crochet (moteur pur), l'op reste inerte. VDM 10 l.262-270 */
-  onFeuDuDecor?: (op: Extract<GameOp, { op: 'feuDuDecor' }>, cible: Combatant, ctx: OpsCtx) => void;
+   *  `centreDeZone` ou de la case de `cible`, et rend ce qui s'écrit au journal. Sans crochet (moteur pur), l'op reste inerte. VDM 10 l.262-270 */
+  onFeuDuDecor?: (op: Extract<GameOp, { op: 'feuDuDecor' }>, cible: Combatant, ctx: OpsCtx) => EntreeDuJournal[];
   /** Branché par la couche state (`noyau/combatFlow.crochetDuCavalier`) : joue le Flow d'`auCavalier` sur le cavalier de `cible`, ou
    *  jette `cible` de sa monture. Sans crochet (moteur pur), l'op reste inerte. VDM 11 l.263 */
   onCavalier?: (op: Extract<GameOp, { op: 'auCavalier' | 'desarconner' }>, cible: Combatant, ctx: OpsCtx) => EntreeDuJournal[];
@@ -3462,7 +3462,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'feuDuDecor':
-        ctx.onFeuDuDecor?.(o, target, ctx);
+        lines.push(...(ctx.onFeuDuDecor?.(o, target, ctx) ?? []));
         break;
       case 'auCavalier':
         lines.push(...(ctx.onCavalier?.(o, target, ctx) ?? []));
@@ -3642,6 +3642,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'gainMultiplie':
       case 'reserveFermee':
       case 'reserveDeChance':
+      case 'relanceImposee':
       case 'restriction':
       case 'tourImpose':
       case 'detourneDeLAuteur':

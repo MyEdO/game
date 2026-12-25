@@ -19,7 +19,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { issueDeTest } from '../engine/issueDeTest';
 import { battleRng } from './battleRng';
 import { catalogueDu } from '../engine/catalogueDu';
-import { refusePorte, surfaceOf } from './rollSeam';
+import { refusePorte, surfaceDuJet } from './rollSeam';
 import { jouerLIssueDuTest } from './triggeredEffects';
 
 /** L'issue des Tests que le jeu de `get` résout sans fenêtre (`jouerLIssueDuTest`). */
@@ -30,7 +30,7 @@ export const issueSansFenetre = (get: Get): IssueSansFenetre => (porteur, teste,
  * PORTE DE REPLI SANS-PILOTE (#918 phase 2a), jumelle d'`openRoll` : quand AUCUN siège humain ne tient l'acteur, il n'y a
  * rien à surfacer, le Test se roule ; `denouer` joue sa conséquence, puis son issue se joue. Rend les entrées, dans cet ordre.
  *
- * Prédicat : `surfaceOf` — LA définition de surface, la MÊME que `surfaceDeLEtape` (surface M), donc
+ * Prédicat : `surfaceDuJet` — LA définition de surface, la MÊME que `surfaceDeLEtape` (surface M), donc
  * SEAT-AGNOSTIQUE (le héros d'un AUTRE siège a un pilote : son jet n'a rien à faire ici) et
  * CADENCE-AWARE (en Rapide/Auto les jets se lancent sans influence, ce repli est alors la voie
  * normale d'un héros).
@@ -44,7 +44,7 @@ export function rollSansPilote(
   get: Get, actor: Combatant, teste: CeQueTeste, value: number, difficulty: Difficulty, rng: RNG, denouer: (jet: TestResult) => EntreeDuJournal[],
   modifier = 0, policy?: TestPolicy,
 ): EntreeDuJournal[] {
-  if (surfaceOf(get, actor.id)) refusePorte(`jet silencieux d'un acteur piloté (« ${actor.label} ») — router par openRoll/flow.`);
+  if (surfaceDuJet(get, actor.id)) refusePorte(`jet silencieux d'un acteur piloté (« ${actor.label} ») — router par openRoll/flow.`);
   const jet = rollTest({ porteur: actor.id, teste }, value, difficulty, rng, modifier, policy, catalogueDu(get()));
   const entrees = denouer(jet);
   return [...entrees, ...issueSansFenetre(get)(actor, teste, jet)];

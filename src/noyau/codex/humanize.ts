@@ -1460,6 +1460,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
     case 'severiteSubie': return t('codex.op.severiteSubie', { mod: avecSigne(o.amount) });
     case 'psychDevient': return t('codex.op.psyDevient', { de: refLabel('psychologies', o.de, undefined, cat), vers: refLabel('psychologies', o.vers, undefined, cat) });
     case 'gainMultiplie': return t('codex.op.gainMultiplie', { etat: refLabel('etats', o.etat, undefined, cat), facteur: o.facteur });
+    case 'relanceImposee': return t('codex.op.relanceImposee');
     case 'reserveDeChance': return t('codex.op.reserveDeChance');
     case 'reserveFermee': return t('codex.op.reserveFermee', { reserve: libelleDeValeur(reserveVarieeSchema, o.reserve) });
     case 'restriction': return t('codex.op.restriction', { actes: actesInterdits(o.gating, cat).join(', ') });

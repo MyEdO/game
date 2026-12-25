@@ -308,6 +308,8 @@ describe('se cacher', () => {
     for (const id of invisibles) poserSur(id, INVISIBLE);
     runPreemptShots(banc.getState, banc.setState);
     expect(s().pendingDefense?.defenderId ?? s().battle!.log.find((l) => l.actorId === e1 && l.targetId)?.targetId).toBe(vise);
+    // Premier de l'ordre, il ouvre aussitôt le Round : son Action, due au tir, y est déjà prise.
+    expect([s().battle!.order[s().battle!.turn], s().battle!.acted]).toEqual([e1, !!vise]);
   });
 
   it('la Condition `hiddenFromFoes` tient l’invisible pour caché, jusqu’à ce qu’un ennemi le perce', () => {

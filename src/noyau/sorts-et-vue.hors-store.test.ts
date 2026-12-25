@@ -173,6 +173,14 @@ describe('op `feuDuDecor`', () => {
     lancer(rallume, POSE);
     expect(eclairage(rallume, 10)).toBe('plein');
   });
+  it('dit au journal les feux qui ont changé, et rien quand aucun ne change', () => {
+    const banc = ouvrir([FEU, decor('petit', 'brasero', 9), LANTERNE]);
+    const dits = () => banc.getState().battle!.log.flatMap(({ entree: e }) => (e.sorte === 'narration' && e.nombre !== undefined ? [[e.texte, e.nombre]] : []));
+    lancer(banc, POSE);
+    expect(dits()).toEqual([['Feux éteints', 2]]);
+    lancer(banc, POSE);
+    expect(dits()).toEqual([['Feux éteints', 2]]);
+  });
   it('la lanterne close reste allumée, comme le feu hors des cases ou plus fort que `max`', () => {
     const restent = (entities: SceneEntity[], cat?: ReturnType<typeof gestes>) => { const banc = ouvrir(entities, cat); lancer(banc, POSE); return sceneLightSources(banc.getState()).map((s) => s.srcId); };
     expect(restent([FEU, LANTERNE, decor('loin', 'feu-camp', 15)])).toEqual(['lampadaire', 'loin']);
@@ -194,6 +202,12 @@ describe('op `regardDepuis`', () => {
     expect(castTargetBlock(banc.getState, lu(banc, 'h'), FLECHE, lu(banc, 'e'))?.reason).not.toBe('los');
     lu(banc, 'oeil').dead = true;
     expect(vues(banc)).toEqual([true, false]);
+  });
+  it('sous un `tantQue`, prête ses yeux tant que la Condition est tenue', () => {
+    const banc = ouvrir();
+    poser(banc, 'h', { op: 'tantQue', si: { kind: 'compare', subject: { who: 'target', condition: 'sonne' }, op: '>=', value: 1 }, passive: [{ op: 'regardDepuis', corps: 'lanceur' }] } as unknown as GameOp, 'oeil');
+    const sonner = (value: number) => { Object.assign(lu(banc, 'h'), { conditions: value ? [{ id: 'sonne', value }] : [] }); banc.setState({ battle: { ...banc.getState().battle! } }); return vues(banc); };
+    expect([sonner(0), sonner(1), sonner(0)]).toEqual([[true, false], [true, true], [true, false]]);
   });
   it('`exclusif` ferme ses propres yeux, tant que le corps prêté est là', () => {
     const banc = ouvrir({ summon: { byId: 'h', spellId: SORT } });

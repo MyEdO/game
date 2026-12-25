@@ -161,6 +161,7 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
   { nom: 'gainMultiplie', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'gainMultiplie', etat: { id: 'extenue' }, facteur: 2 }], attendus: () => unique({ op: 'gainMultiplie', etat: { id: 'extenue' }, facteur: 2 }, { rounds: 3 }) },
   { nom: 'psychDevient', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'psychDevient', de: { id: 'prejuge' }, vers: { id: 'haine' } }], attendus: () => unique({ op: 'psychDevient', de: { id: 'prejuge' }, vers: { id: 'haine' } }, { rounds: 3 }) },
   { nom: 'reserveDeChance', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'reserveDeChance', partage: 'commune' }], attendus: () => unique({ op: 'reserveDeChance', partage: 'commune' }, { rounds: 3 }) },
+  { nom: 'relanceImposee', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'relanceImposee' }], attendus: () => unique({ op: 'relanceImposee' }, { rounds: 3 }) },
   { nom: 'reserveFermee', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'reserveFermee', reserve: 'fortune' }], attendus: () => unique({ op: 'reserveFermee', reserve: 'fortune' }, { rounds: 3 }) },
   { nom: 'restriction', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'restriction', gating: { action: 'none' } }], attendus: () => unique({ op: 'restriction', gating: { action: 'none' } }, { rounds: 3 }) },
   { nom: 'tourImpose', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'tourImpose', geste: 'errer' }], attendus: () => unique({ op: 'tourImpose', geste: 'errer' }, { rounds: 3 }) },

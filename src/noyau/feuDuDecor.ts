@@ -4,8 +4,9 @@
  */
 import type { OpsCtx } from '../engine/ops';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { t } from '../i18n';
 import type { Get, Set } from './flowTypes';
-import { poserLesFeux } from './monde/scene';
+import { leFeuBrule, poserLesFeux } from './monde/scene';
 import { casesContiennent } from './monde/zones';
 import { caseDuRegard } from './visionState';
 
@@ -15,14 +16,15 @@ export function crochetDuFeu(get: Get, set: Set): Required<Pick<OpsCtx, 'onFeuDu
     onFeuDuDecor: (op, cible, ctx) => {
       const { scene, catalogue } = get();
       const point = ctx.centreDeZone ?? caseDuRegard(get(), cible);
-      if (!scene || !point) return;
-      const cases = ctx.casesDeZone ?? [point];
+      if (!scene || !point) return [];
+      const cases = ctx.casesDeZone ?? [point], allume = op.geste === 'allumer';
       const feux = scene.entities.filter((e) => {
         const light = e.kind === 'prop' ? entreeDe('props', e.decor?.id, catalogue)?.light : undefined;
-        return !!light?.feu && (op.max === undefined || (e.light?.radiusM ?? light.radiusM) <= op.max) && casesContiennent(cases, { ...e.pos, z: e.z }, scene, catalogue);
+        return !!light?.feu && leFeuBrule(scene, e.id) !== allume && (op.max === undefined || (e.light?.radiusM ?? light.radiusM) <= op.max) && casesContiennent(cases, { ...e.pos, z: e.z }, scene, catalogue);
       });
-      const apres = poserLesFeux(scene, feux.map((e) => e.id), op.geste === 'allumer');
-      if (apres !== scene) set({ scene: apres });
+      if (!feux.length) return [];
+      set({ scene: poserLesFeux(scene, feux.map((e) => e.id), allume) });
+      return [{ sorte: 'narration', texte: t(allume ? 'op.feuxAllumes' : 'op.feuxEteints'), nombre: feux.length }];
     },
   };
 }

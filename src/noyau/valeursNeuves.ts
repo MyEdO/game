@@ -366,6 +366,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'severiteSubie': return { op: 'severiteSubie', amount: 10 };
     case 'psychDevient': return { op: 'psychDevient', de: { id: '' }, vers: { id: '' } };
     case 'gainMultiplie': return { op: 'gainMultiplie', etat: { id: '' }, facteur: 2 };
+    case 'relanceImposee': return { op: 'relanceImposee' };
     case 'reserveDeChance': return { op: 'reserveDeChance', partage: 'commune' };
     case 'reserveFermee': return { op: 'reserveFermee', reserve: 'fortune' };
     case 'restriction': return { op: 'restriction', gating: { action: 'none' } };

@@ -19,13 +19,13 @@ import { caseDansGrille, regardSurLaGrille, type Occ } from './opacite';
 import { oeilDeLaCase } from './iso';
 import { buildOpaque, hauteursVisees, losClear } from './lineOfSight';
 import { coteDuPied, espaceDeLaScene, type PiedPose } from './espaceDeLaScene';
-import { casesContiennent, type PartDeZone, voilesDe } from './zones';
+import { casesContiennent, contourDeLaPart, type PartDeZone, voilesDe } from './zones';
 import { sceneIsDark } from './sceneRules';
 import { ancreDuDecor } from './footprint';
 import { piedDuDecor } from './poseDuDecor';
 import { Pt } from './path';
 import { chebyshev, distanceEntre } from '../../engine/grid';
-import { eventail, type Sommet } from '../../geometry/contour';
+import { eventail, resteSansConvexes, type Sommet } from '../../geometry/contour';
 import { isHeld } from '../../engine/weaponLoad';
 import { passifsDeLaFiche } from '../../engine/qualities/dispatch';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -372,10 +372,19 @@ function vueAuPoint(scene: Scene, viewers: readonly Viewer[], light: LightField,
  *  qui l'arrête. */
 const PAS_DU_REGARD = Math.PI / 60, CAPS_D_UNE_PART = 5, FINESSE_DU_REGARD = 0.05;
 
+/** L'éventail `part` autour de son premier sommet, percé des `trous` convexes : lui-même quand aucun ne l'entame. */
+function perceDe(part: Sommet[], trous: readonly (readonly Sommet[])[]): Sommet[][] {
+  const [centre, ...bord] = part;
+  const triangles = trous.length ? bord.slice(1).map((q, i) => [centre, bord[i], q]) : [];
+  const restes = triangles.map((t) => resteSansConvexes(t.map(({ x, y }) => [x, y]), trous));
+  if (restes.every((r, i) => r.length === 1 && r[0].length === 3 && r[0].every(([x, y], k) => x === triangles[i][k].x && y === triangles[i][k].y))) return [part];
+  return restes.flat().map((r) => r.map(([x, y]) => ({ x, y })));
+}
+
 /** Le sol que voient les `viewers` d'une scène au déplacement libre (`vueAuPoint`), à l'étage `z` et sous lui là où il n'a
- *  pas de sol, part après part. */
+ *  pas de sol, part après part, percé des parts `tenebres` que chacun n'y voit pas (`sousLesTenebres`). VDM 08 l.365-374 */
 export function* solEnVue(
-  scene: Scene, viewers: readonly Viewer[], { ambient, sources }: { ambient: number; sources: readonly LightSource[] }, smoke: readonly PartDeZone[], z: number, cat: Catalogue,
+  scene: Scene, viewers: readonly Viewer[], { ambient, sources, tenebres }: { ambient: number; sources: readonly LightSource[]; tenebres: readonly PartDeZone[] }, smoke: readonly PartDeZone[], z: number, cat: Catalogue,
 ): Generator<PartVue, void> {
   const espace = espaceDeLaScene(scene, cat), pleine = ambient >= regle('eclairage-seuil-pleine-lumiere', cat), assez = ambient >= regle('eclairage-seuil-de-vue', cat);
   const auSol = (p: Sommet): Required<Pt> => ({ ...p, z: espace.coteDe({ ...p, z }) === null ? 0 : z });
@@ -385,12 +394,13 @@ export function* solEnVue(
       yield eventail(centre, caps, portee, (p) => voit(auSol(p)), FINESSE_DU_REGARD);
     }
   }
+  const noires = tenebres.filter((t) => (t.z ?? 0) === auSol(t).z).map(contourDeLaPart);
   const eclaires = new Map<number, Sommet[][]>();
   for (const v of viewers) {
     const { x, y } = v.pos, extension = v.extensionTiles ?? 0;
     const rayon = pleine || v.seesInDark ? Math.max(v.radiusTiles, v.darkTiles) : Math.max(assez ? v.radiusTiles : 0, ambient > 0 ? v.darkTiles : 0);
     const voit = (p: Required<Pt>) => losClear(scene, { x, y, z: v.z }, p, v.percerFumee ? [] : smoke, cat);
-    for (const contour of tour({ x, y }, () => rayon, voit)) yield { contour };
+    for (const part of tour({ x, y }, () => rayon, voit)) for (const contour of perceDe(part, v.seesInDark ? [] : noires)) yield { contour };
     const auLoin = sources.filter((s) => Math.hypot(s.pos.x - x, s.pos.y - y) + s.radiusTiles + extension > rayon);
     if (!auLoin.length) continue;
     if (!eclaires.has(extension)) {
@@ -405,7 +415,7 @@ export function* solEnVue(
       eclaires.set(extension, flaques);
     }
     const jusquAuBout = Math.max(...auLoin.map((s) => Math.hypot(s.pos.x - x, s.pos.y - y) + s.radiusTiles + extension));
-    for (const contour of tour({ x, y }, () => jusquAuBout, voit)) yield { contour, eclaire: eclaires.get(extension)! };
+    for (const part of tour({ x, y }, () => jusquAuBout, voit)) for (const contour of perceDe(part, noires)) yield { contour, eclaire: eclaires.get(extension)! };
   }
 }
 

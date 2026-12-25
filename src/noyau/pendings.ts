@@ -1280,6 +1280,8 @@ export interface PendingDefense {
   /** Nouvelle Localisation du jet d'attaque piloté (`openSurfacedDefense`). LDB 18 l.53 ; AA 07 l.32 */
   critLocation?: NouvelleLocalisation;
   def: TestResult | null; // null = pas encore défendu ; écrasé par Chance
+  /** Le lanceur qui a payé la relance de `atk` (`PendingBase.relanceImposee`). LDB 48 l.197 */
+  relanceImposee?: string;
   /** Le défenseur renonce à s'opposer : aucun jet, il compte sans défense (`coupSansOpposition`). CRB 036 l.187 */
   renonce?: true;
   result: AttackResult | null; // calculé par finishMelee après « Défendre »
@@ -1324,6 +1326,8 @@ export interface PendingDisengage {
    *  slot porte son propre cycle d'influence et son `interactive` (le contrôleur de SON acteur).
    *  `jetValider('fuite')` applique le tout (attaque canonique + Brisé + libération/Course). */
   fuir?: { participants: FleeSlot[] };
+  /** Le lanceur qui a payé la relance de `atk` (`PendingBase.relanceImposee`). LDB 48 l.197 */
+  relanceImposee?: string;
   /** Relance par Chance de l'Esquive déjà effectuée (1 max/Test, LDB 12 l.40). */
   rerolled?: boolean;
 }

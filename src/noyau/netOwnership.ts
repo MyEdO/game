@@ -22,6 +22,7 @@ import {
 } from './modalArbiter';
 import { inBattleId, porteurParId } from './monde/combatants';
 import { porteurDeLObjet } from './monde/carrier';
+import { payeurDeLEtape, payeurDuFlux, payeurHumain } from './relanceImposee';
 import { nomDuSiege, seatOwns, jetSurfaced, siegeDeLaCompagnie, siegeDuHeros, tenuParUnHumain, worldSeat } from './sieges';
 import type { RaisonDuRefus } from '../engine/journal';
 import { testDeSortie } from './sortieDeLEtat';
@@ -608,17 +609,28 @@ const rangeeDuGeste = (verbe: RollVerb, args: unknown[]): string | undefined => 
  *    fenêtre (`estVerbeDeFenetre` : l'annulation et la clôture, qui agissent pour TOUS), et les flux dont la rangée n'a
  *    pas d'acteur propre (Round, étape, dé) retombent sur le repli universel (le owner de LEUR modale).
  */
+const etapeCourante = (s: Jeu): CascadeStep | undefined => s.pendingCascade?.participants[s.pendingCascade.cursor];
 const routeDuVerbeDeJet = (verbe: RollVerb): Route => ({
   rule: (s, seat, args) => {
     const flux = args[0];
     if (!fluxAccepte(flux, verbe)) return false;
     const w: FlowVerbs = FLOW_VERBS[flux];
+    if (verbe === 'imposerLaRelance') {
+      const payeur = payeurDuFlux(s, flux, rangeeDuGeste(verbe, args));
+      return !!payeur && seatInfluences(s, seat, payeur.id);
+    }
+    const etape = etapeCourante(s);
+    const payeur = etape && payeurDeLEtape(s, etape);
+    if (payeur && !depenseDuPorteur(verbe) && (w.kind === 'mono' ? etape.jet === flux : !w.pidIsActor || rangeeDuGeste(verbe, args) === etape.actorId)) {
+      return seatInfluences(s, seat, etape.actorId && tenuParUnHumain(s, etape.actorId) ? etape.actorId : payeur);
+    }
     if (w.kind === 'mono') return routeJet(w.jetOwner, depenseDuPorteur(verbe)).rule(s, seat, args);
     if (flux === 'cascade' && (verbe === 'resister' || verbe === 'inverser' || verbe === 'jouerSansMalus' || verbe === 'jouerLeModificateur')) return acteurDEtape(s, seat, rangeeDuGeste(verbe, args));
     if (!w.pidIsActor || estVerbeDeFenetre(verbe)) return null;
     const rangee = rangeeDuGeste(verbe, args);
     if (rangee === undefined && rangeeFacultative(flux, verbe)) return true;
-    return seatOwns(s, seat, rangee);
+    const tiers = verbe === 'lancer' && !tenuParUnHumain(s, rangee) ? payeurHumain(s, rangee) : null;
+    return tiers ? seatInfluences(s, seat, tiers.id) : seatOwns(s, seat, rangee);
   },
   sujets: null,
 });

@@ -2582,6 +2582,9 @@ const DECLARATIONS_D_OPS = {
   /** `reserveDeChance` — passif : les porteurs du même Sort puisent leur Chance dans une réserve commune, partagée entre les
    *  vivants à sa fin (`noyau/reserveCommune.ts`). LDB 48 l.157 ; CRB 071 l.253 */
   reserveDeChance: nommerChamps(z.strictObject({ op: z.literal('reserveDeChance'), partage: z.literal('commune') }), { op: { label: 'opération' }, partage: { label: 'réserve commune' } }),
+  /** `relanceImposee` — passif : le lanceur du Sort paie d'un Point de Chance la relance d'un Test du porteur, une fois par jet
+   *  (`noyau/relanceImposee.ts`). LDB 48 l.197 */
+  relanceImposee: nommerChamps(z.strictObject({ op: z.literal('relanceImposee') }), { op: { label: 'opération' } }),
   /** `restriction` — passif : ce que l'effet ôte à son porteur (`conditionGating`, `engine/conditions.ts`). LDB 48 l.35 ;
    *  LDB 51 l.49 ; VDM 04 l.495 ; LRCC 23 l.279 */
   restriction: nommerChamps(z.strictObject({ op: z.literal('restriction'), gating: gatingDeStatutSchema }), { op: { label: 'opération' }, gating: { label: 'ce qui est interdit' } }),
@@ -5206,6 +5209,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   gainMultiplie: 'Pions d’un État multipliés à chaque gain',
   reserveFermee: 'Réserve qui ne se regagne pas',
   reserveDeChance: 'Réserve de Chance commune',
+  relanceImposee: 'Tests relancés au prix de la Chance du lanceur',
   restriction: 'Actes interdits',
   allegeance: 'Passé au camp du lanceur',
   tourImpose: 'Geste imposé au tour',

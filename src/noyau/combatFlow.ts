@@ -1200,6 +1200,7 @@ import { sonParvient } from '../engine/voix';
 import { alliesAEncourager, alliesAPorteeDeVoix, teamCommandMod, valeurDuChefDeGuerre } from './monde/commandTeam';
 import { collectHeroRoundEndUpkeep, tirerLesVents } from './combat/roundHooks';
 import { aiDriven, controlsCombatant, defenseSurfaced, detientLAutoriteDuJeu, withActingSeat } from './netOwnership';
+import { payeurHumain } from './relanceImposee';
 import { jetSurfaced, siegeDe, tenuParUnHumain } from './sieges';
 import { issueDeLaRecuperation } from './combat/recover';
 // effets de bord de tour (onTurnStart/onTurnEnd, dont la sortie de Frénésie en données) + gate d'action (Mandragore)
@@ -1343,6 +1344,7 @@ import {
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import {
   rollStep,
+  surfaceDuJet,
   surfaceOf,
   surfaceRow,
   monoStep,
@@ -1773,11 +1775,11 @@ export function applySurprise(get: Get, set: SetFn, surprisedSide: 'groupe' | 'e
   // SURFACE (#1262), pas affordance locale : le guetteur d'un AUTRE siège entre dans la bande — c'est SON
   // joueur qui roulera sa rangée. Les deux boucles lisent le MÊME prédicat : décaler l'une perdrait le
   // Test (ni rangée ni inline) ou le doublerait.
-  const bande = aSurprendre.filter((c) => surfaceOf(get, c.id));
+  const bande = aSurprendre.filter((c) => surfaceDuJet(get, c.id));
   const step = bande.length ? frozenOpposedBatchStep(bande, avecLeContexteDEtat({ test, reussite: branches.onSuccess, echec: branches.onFail }, cat).test, branches, EMPTY_FLOW, sneak, aT, whenHolds, cat, get().scene?.environment, faitsDuLieu(get)) : undefined;
   if (step) pushCombatStep(set, step);
   for (const c of aSurprendre) {
-    if (surfaceOf(get, c.id)) continue; // sa rangée est dans la bande
+    if (surfaceDuJet(get, c.id)) continue; // sa rangée est dans la bande
     runCombatFlow({ get, set, target: c, caster: sneak, label: 'Surprise', opposedFreeze: aT }, testFlow<Effect>(test, branches.onSuccess, branches.onFail));
   }
   // Inline (embusqué ennemi / héros auto) : les lignes partent dans la file différée → on les folde dans le
@@ -5360,6 +5362,7 @@ function tirerDeLaVolee(get: Get, set: SetFn, attacker: Combatant, cible: Combat
   if (maybeOpenDefense(get, set, attacker, cible, q.weapon, suite)) return true;
   const r = resolveAttack(get, attacker, cible, q.weapon);
   if (!r) return jouerLApresCoup(get, set, suivants);
+  if (ouvrirLaRelanceDuCoup(get, set, attacker, cible, r, suite)) return true;
   return applyAttackResult(get, set, attacker, r.victim ?? cible, r.weapon, r.res, { suite }) === MAIN_RENDUE;
 }
 
@@ -5818,6 +5821,7 @@ function jouerLeTirRapide(get: Get, set: SetFn, tireur: Combatant, cible: Combat
   if (maybeOpenDefense(get, set, tireur, cible, weapon, suite)) return true;
   const r = resolveAttack(get, tireur, cible, weapon);
   if (!r) return runPreemptShots(get, set, faits);
+  if (ouvrirLaRelanceDuCoup(get, set, tireur, cible, r, suite)) return true;
   return applyAttackResult(get, set, tireur, r.victim ?? cible, r.weapon, r.res, { suite }) === MAIN_RENDUE;
 }
 
@@ -6357,6 +6361,26 @@ function jetFige(detail: RollBreakdown, cat: Catalogue): { atk: TestResult; atkC
   return { atk: hydrateAttackTR(detail, cat), atkCompo: frozenDifficulty(detail) };
 }
 
+/** Le coup `r` de `attacker` sur `target`, jeté sans Défense réactive, montré dans la fenêtre de Défense, son issue posée, quand un
+ *  siège humain peut en faire relancer l'attaque (`payeurHumain`). Un tir dévié n'en ouvre pas, ni un résultat choisi
+ *  (`cible-sans-defense`). Rend `true` quand la fenêtre s'ouvre. LDB 48 l.197 ; LDB 14 l.116 */
+function ouvrirLaRelanceDuCoup(get: Get, set: SetFn, attacker: Combatant, target: Combatant, r: NonNullable<ReturnType<typeof resolveAttack>>, suite: SuiteDeCoup): boolean {
+  const { catalogue: cat } = get();
+  const { res, weapon } = r;
+  const { attackerDetail: ad, defenderDetail: dd } = res;
+  if (!ad || r.victim || !payeurHumain(get(), attacker.id) || (cannotDefend(target, cat) && !!entreeDe('regles', 'cible-sans-defense', cat)?.resultatChoisi)) return false;
+  set({
+    pendingDefense: {
+      attackerId: attacker.id, defenderId: target.id, weapon, location: null, ...jetFige(ad, cat), env: attackEnv(get, attacker, target, weapon).env, defenseEnv: r.defenseEnv,
+      ...(res.dmgProxy ? { dmgProxy: res.dmgProxy } : {}), ...(res.critLocation ? { critLocation: res.critLocation } : {}),
+      ...(weapon.type === 'distance' ? { distanceTiles: distanceDeLAttaque(get(), attacker, target, weapon, cat) } : {}),
+      mode: dd?.mode ?? 'parade', ...(res.parryWeapon?.uid ? { parryWeaponUid: res.parryWeapon.uid } : {}),
+      def: dd ? hydrateAttackTR(dd, cat) : null, result: res, suite: { mode: 'machine', coup: suite },
+    },
+  });
+  return openDefenseCascade(get, set, target);
+}
+
 /** Ouvre la fenêtre de défense réactive quand rien ne la ferme (`verdictDeDefenseReactive` — le pilote de
  *  l'attaquant n'entre PAS dans la condition). Fige le jet d'attaque et suspend le tour de l'attaquant. Retourne true si la fenêtre s'est
  *  ouverte. Chemin d'attaque INSTANTANÉE (IA, attaques gratuites) ; le chemin d'attaque PILOTÉE (modale
@@ -6702,6 +6726,7 @@ export function doAttack(get: Get, set: SetFn, attacker: Combatant, target: Comb
     if (controlsCombatant(get(), attacker)) refuserGeste(get, set, refusDuJetNul(get, attacker, target, arme));
     return undefined;
   }
+  if (ouvrirLaRelanceDuCoup(get, set, attacker, target, r, suite)) return MAIN_RENDUE;
   // r.victim = allié touché par un tir dévié (LDB 14 l.116) ; l'enchaînement non déclaré est le balayage
   // de la machine (`autoCleave`), joué par l'après-coup.
   return applyAttackResult(get, set, attacker, r.victim ?? target, r.weapon, r.res, { suite });
@@ -6878,6 +6903,7 @@ function runCleaveChain(get: Get, set: SetFn, attacker: Combatant, chain: Chaine
     if (maybeOpenDefense(get, set, attacker, next, arme, suite)) return true; // chaîne suspendue : la reprise part de `jetValider('defense')`
     const r = resolveAttack(get, attacker, next, arme, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, coupGratuit(suite));
     if (!r) continue;
+    if (ouvrirLaRelanceDuCoup(get, set, attacker, next, r, suite)) return true;
     // Le maillon suivant est la SUITE de ce coup : son après-coup la joue (`resumeCleaveChain`).
     return applyAttackResult(get, set, attacker, r.victim ?? next, r.weapon, r.res, { suite }) === MAIN_RENDUE;
   }
@@ -7265,6 +7291,7 @@ function applyTalentFreeAttack(get: Get, set: SetFn, actor: Combatant, op: Extra
   if (!sansOpposition && maybeOpenDefense(get, set, actor, target, arme, suite, op.enCharge)) return MAIN_RENDUE;
   const r = resolveAttack(get, actor, target, arme, undefined, op.enCharge, undefined, undefined, undefined, undefined, undefined, sansOpposition, coupGratuit(suite));
   if (!r) return undefined;
+  if (ouvrirLaRelanceDuCoup(get, set, actor, target, r, suite)) return MAIN_RENDUE;
   return applyAttackResult(get, set, actor, r.victim ?? target, r.weapon, r.res, { suite });
 }
 
@@ -13204,7 +13231,7 @@ export function approachFearTrigger(get: Get, set: SetFn, mover: Combatant, from
   const bandes = new Map<string, typeof dues>();
   for (const d of dues) {
     // SURFACE (#1262), pas affordance locale : le craintif d'un AUTRE siège a SA rangée dans la bande.
-    if (!surfaceOf(get, d.c.id)) continue; // sa résolution reste inline (ci-dessous)
+    if (!surfaceDuJet(get, d.c.id)) continue; // sa résolution reste inline (ci-dessous)
     const cle = `${d.sourceIds.join('+')}-${d.indice ?? ''}`;
     bandes.set(cle, [...(bandes.get(cle) ?? []), d]);
   }
@@ -13219,7 +13246,7 @@ export function approachFearTrigger(get: Get, set: SetFn, mover: Combatant, from
     ));
   }
   for (const d of dues) {
-    if (surfaceOf(get, d.c.id)) continue; // sa rangée est dans la bande
+    if (surfaceDuJet(get, d.c.id)) continue; // sa rangée est dans la bande
     const ft = testFor(d);
     runCombatFlow({ get, set, target: d.c, caster: d.c, label: ft.label, opsCtx }, testFlow<Effect>(ft, branches.onSuccess, branches.onFail));
   }
@@ -14098,7 +14125,7 @@ export function openRoundEndCascade(get: Get, set: SetFn): void {
   for (const c of get().battle!.combatants) {
     // Le porteur de tout siège entre par sa surface (#1262), même prédicat que les hooks `roundBoundary` et
     // `deferInteractiveTest` ; le porteur hors d'action est sauté (`isOutOfAction`). LDB 16 l.68-78
-    if (!surfaceOf(get, c.id) || isOutOfAction(c, get().catalogue)) continue;
+    if (!surfaceDuJet(get, c.id) || isOutOfAction(c, get().catalogue)) continue;
     steps.push(...collectHeroRoundEndUpkeep(get, c));
   }
   // Psychologie du Round qui se CLÔT (le franchissement a déjà incrémenté `round`). LDB 21 l.19, l.25, l.39

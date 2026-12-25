@@ -8,7 +8,7 @@ import { nomDe } from '../../engine/nom';
 import { type Applique, entreeDeFait } from '../../engine/faits';
 import { campOf } from '../../engine/relations';
 import { catalogueDu } from '../../engine/catalogueDu';
-import { candidatsDuTest, idDansLaSequence, surfaceOf, choiceStep, pushChoice, pushMono, monoStep, openSequence } from '../rollSeam';
+import { candidatsDuTest, idDansLaSequence, surfaceDuJet, surfaceOf, choiceStep, pushChoice, pushMono, monoStep, openSequence } from '../rollSeam';
 import type { CombatHookCtx } from '../combatHooks';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { designeGaranti } from '../ligneDeJet';
@@ -134,7 +134,7 @@ export function testDePerteDeSang(get: Get, c: Combatant, regime: 'aa' | 'crb'):
   const catalogue = catalogueDu(get());
   if (c.wounds.current > 0 || !c.conditions.some((inst) => inst.id === COND.hemorragique && inst.value > 0)
     || isOutOfAction(c, catalogue) || tempsSuspendu(c) || regimeDesBlessures(catalogue).regime !== regime) return undefined;
-  if (surfaceOf(get, c.id)) {
+  if (surfaceDuJet(get, c.id)) {
     const enjeu = regime === 'aa' ? 'combat-aa-hemorragie' : 'combat-crb-hemorragie';
     return monoStep({
       id: get().battle ? `${regime}Bleed-${c.id}` : idDansLaSequence(get, `crbBleed-${c.id}`, 'upkeep'),
@@ -240,7 +240,7 @@ export function resolveActGates(get: Get, set: SetFn, c: Combatant): ActGateOutc
   for (const [rang, { label, src, tests, echec }] of [...gates.values()].entries()) {
     const voies = tests.map(({ difficulty, ...test }) => ({ test, difficulty: () => difficulty }));
     const jet = { groupe: { membres: [c], impose: c, sansSoutien: true as const }, difficulty: tests[0].difficulty, ligne: { combat: { kind: 'test' as const } } };
-    if (surfaceOf(get, c.id)) {
+    if (surfaceDuJet(get, c.id)) {
       // ENJEU (#1117) : le gabarit dit la mécanique du gate ; le RENVOI descend à l'ENTITÉ qui l'exige
       // (`ActiveEffect.source`, estampillée génériquement par `applyOps`) — la Racine de mandragore
       // ouvre SA fiche d'objet, jamais une fiche de règle générique. La catégorie vient de la table
@@ -315,7 +315,7 @@ export function ouvrirLesReperages(get: Get, set: SetFn, c: Combatant): void {
     if (isOutOfAction(cible, catalogueDu(get()))) continue;
     const step = etapeDeReperage(get, c, cible);
     if (!step) continue;
-    if (surfaceOf(get, c.id)) pushStep(set, () => step, 'combat');
+    if (surfaceDuJet(get, c.id)) pushStep(set, () => step, 'combat');
     else openSequence(get, set, { title: t('turn.reperage'), icon: step.icon, purpose: 'combat', steps: [step] });
   }
 }

@@ -6,7 +6,7 @@
  * l'import. Le golden `roundBoundary.golden.hors-store.test.ts` fige l'ordre + les tirages RNG byte-pour-byte.
  */
 import { campOf, type Camp } from '../../engine/relations';
-import { surfaceOf, monoStep, choiceStep, pousseSi, type RollRequest } from '../rollSeam';
+import { surfaceDuJet, surfaceOf, monoStep, choiceStep, pousseSi, type RollRequest } from '../rollSeam';
 import { purposeDeLaCascadeEnCours, pushStep } from '../cascade';
 import { type BuiltCascadeStep } from '../stepBrand';
 import { battleRng } from '../battleRng';
@@ -495,7 +495,7 @@ export const TABLES = {
           c.effortRounds = (c.effortRounds ?? 0) + 1;
           if (c.effortRounds < fatigueThreshold(c, catalogue)) continue;
           // Porteur SURFACÉ au seuil : différé à la cascade influençable (MIROIR du collecteur).
-          if (surfaceOf(get, c.id)) continue;
+          if (surfaceDuJet(get, c.id)) continue;
           const cible = testValue(c, { ...RESISTANCE, contexte: 'etat' }, undefined, catalogue);
           for (const e of rollSansPilote(get, c, RESISTANCE, cible, 'intermediaire', battleRng(), (jet) => [
             { sorte: 'jet', camp: campDuJet(nomDe(c), { teste: RESISTANCE, difficulte: 'intermediaire' }, jet), reussi: jet.success },

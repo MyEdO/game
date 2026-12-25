@@ -91,7 +91,7 @@ import { echeancesFranchies, estPeriodeDHorloge } from '../engine/clock';
 import { modeleDe } from '../engine/modeleDeProgression';
 import { viseLeTest } from '../engine/talentsPossedes';
 import { lieuDuGroupe } from './worldMap';
-import { pushDie, surfaceOf } from './rollSeam';
+import { pushDie, surfaceDuJet, surfaceOf } from './rollSeam';
 import { ouiOuNon } from './noeudDeChoix';
 import { battleRng } from './battleRng';
 import { jaugesDuPorteur, tientLaJauge } from '../engine/jauges';
@@ -894,7 +894,7 @@ export function exercerSurLaCible(
     // pilotage / cadence auto → résolu INLINE (lignes RENDUES → sinkées dans le journal comme les dégâts).
     // Prédicat MIROIR de celui du collecteur : le décaler d'un côté PERD le Test (ni différé ni collecté)
     // ou le DOUBLE (inline + étape).
-    if (deferInteractiveTest) return surfaceOf(get, t.id) ? designee : [...designee, ...resoudreSansRouteur(t, actor, eff.flow, flowCtx, get, set)];
+    if (deferInteractiveTest) return surfaceDuJet(get, t.id) ? designee : [...designee, ...resoudreSansRouteur(t, actor, eff.flow, flowCtx, get, set)];
     // Le gain et l'entretien des États confient leur suite à la cascade pendant le Test.
     // Les effets opt-in passent par le même Flow de choix.
     if (set) {

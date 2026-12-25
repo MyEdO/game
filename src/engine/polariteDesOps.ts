@@ -97,7 +97,7 @@ export function opIsHostileControl(op: GameOp, cat: Catalogue = catalogueDuProce
     case 'senseLoss': case 'loseTurn': case 'breakBlade': case 'desarconner': case 'quitterLaRencontre': case 'armourPierce': case 'suppressTalents': case 'frappeEnDernier':
     case 'regainDeFortune': case 'fortuneCorruptrice': case 'oublierLeSort':
     case 'incantationImparfaite': case 'empriseDeLOccupant': case 'sortDeLOccupant':
-    case 'psychDevient': case 'gainMultiplie': case 'reserveFermee': case 'restriction': case 'tourImpose': case 'detourneDeLAuteur': case 'allegeance': case 'revele': case 'deuxJets':
+    case 'psychDevient': case 'gainMultiplie': case 'reserveFermee': case 'restriction': case 'tourImpose': case 'detourneDeLAuteur': case 'allegeance': case 'revele': case 'deuxJets': case 'relanceImposee':
       return true;
     case 'tantQue': return op.passive.some((o) => opIsHostileControl(o, cat));
     case 'poserDesQualites': return op.auChoix === 'defaut' || !!op.qualites?.every((q) => entreeDe('qualities', q.id, cat)?.polarite === 'defaut');

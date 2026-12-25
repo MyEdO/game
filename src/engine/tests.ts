@@ -290,6 +290,36 @@ export type ModulateurDesJets = (jet: JetDeTest, roll: number, cible: Cible, ori
 
 let modulateur: ModulateurDesJets | undefined;
 
+/** Le dé de la relance qu'un tiers impose au Test réussi `jet`, `undefined` sans relance. Le noyau le pose
+ *  (`brancherLeJeu`). Absent ⇒ aucune. LDB 48 l.197 */
+export type RelanceDUnTiers = (jet: JetDeTest) => number | undefined;
+
+let relanceDUnTiers: RelanceDUnTiers | undefined;
+let relancesDeTiers = 0;
+
+/** Pose la relance d'un tiers et REND la précédente, au patron de `poserLObservateurDesJets`. */
+export function poserLaRelanceDUnTiers(fn: RelanceDUnTiers | undefined): RelanceDUnTiers | undefined {
+  const precedente = relanceDUnTiers;
+  relanceDUnTiers = fn;
+  return precedente;
+}
+
+/** Joue `fn` et dit si un tiers y a imposé une relance. LDB 12 l.40 */
+export function suivreLaRelanceDUnTiers<T>(fn: () => T): { valeur: T; relance: boolean } {
+  const avant = relancesDeTiers;
+  const valeur = fn();
+  return { valeur, relance: relancesDeTiers > avant };
+}
+
+/** Le jet neuf `rendu` de `jet`, ou ce qu'en fait la relance qu'un tiers lui impose, `rejouer` le jugeant au dé neuf, contre la même cible ; un
+ *  Test relancé ne se relance pas. LDB 12 l.40 ; LDB 48 l.197 */
+function sousLaRelanceDUnTiers(jet: JetDeTest, rendu: TestResult, rejouer: (de: number, meme: Cible) => TestResult): TestResult {
+  const de = enRelance || !rendu.success ? undefined : relanceDUnTiers?.(jet);
+  if (de === undefined) return rendu;
+  relancesDeTiers += 1;
+  return relancer(() => rejouer(de, cibleDe({ ...rendu, drDAvantage: undefined })));
+}
+
 /** Pose le modulateur et REND le précédent, au patron de `poserLObservateurDesJets`. */
 export function poserLeModulateurDesJets(fn: ModulateurDesJets | undefined): ModulateurDesJets | undefined {
   const precedent = modulateur;
@@ -329,6 +359,13 @@ function sousLesPartsDuPorteur(jet: JetDeTest, cible: Cible): { cible: Cible; ra
  *  cible avant l'évaluation, avec les parts du porteur (`LectureDuPorteur`), que l'observateur reçoit ; le dé naturel et le solde pris y restent (`deNaturel`,
  *  `soldeDAvantage`). Un dé déjà posé se relit par `evaluateTest`, qui n'observe rien. CRB 024 l.50-54 */
 export function jeterLeDe(
+  jet: JetDeTest, roll: number, cible: Cible, base: number | undefined = undefined, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
+): TestResult {
+  return sousLaRelanceDUnTiers(jet, jugerLeDe(jet, roll, cible, base, policy, cat), (de, meme) => jugerLeDe(jet, de, meme, base, policy, cat));
+}
+
+/** Le dé `roll` de `jeterLeDe`, avant la relance qu'un tiers impose. */
+function jugerLeDe(
   jet: JetDeTest, roll: number, cibleDuJet: Cible, base: number | undefined = undefined, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
 ): TestResult {
   const cible = sourcesDuPorteur.filter((p) => p.porteur === jet.porteur).reduce((c, { source }) => {
@@ -740,7 +777,9 @@ export function bestForcedRoll(target: number, policy: TestPolicy | undefined = 
 export function jeterLeCombine(
   jet1: JetDeTest, jet2: JetDeTest, roll: number, target1: Cible, target2: Cible, policy: TestPolicy | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
 ): TestResult {
-  return combinerLesTests(jeterLeDe(jet1, roll, target1, undefined, policy, cat), jeterLeDe(jet2, roll, target2, undefined, policy, cat));
+  const lire = (de: number): TestResult => combinerLesTests(jugerLeDe(jet1, de, target1, undefined, policy, cat), jugerLeDe(jet2, de, target2, undefined, policy, cat));
+  const rendu = lire(roll);
+  return rendu.secondeLecture?.success ? sousLaRelanceDUnTiers(jet1, rendu, lire) : rendu;
 }
 
 /** L'issue `a` d'un Test combiné, qui porte sa seconde lecture `b` du même dé. LDB 12 l.206 */
