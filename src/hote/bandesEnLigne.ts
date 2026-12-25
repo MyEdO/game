@@ -17,6 +17,7 @@ import { garanti } from '../lib/garanti';
 import type { PartieAuGroupe } from './partie';
 import type { PartieDeCampagne } from './partieDeCampagne';
 import { sauvegardable } from './sauvegardes';
+import { NOM_DE_VERBE } from './verbes.generated';
 
 type Monde = PartieAuGroupe['partie'];
 
@@ -26,7 +27,7 @@ export interface BandeDuMonde { compagnie: string; participant: number }
 /** Donne au siège `siege` la bande de la faction `faction` ; celle du siège 0 est déjà à l'hôte. */
 export function donnerLaBande(monde: Monde, faction: string, siege: number): BandeDuMonde {
   const compagnie = garanti(monde.etat().compagnies.find((c) => c.faction === faction && !c.candidats), faction, 'bande de la faction').id;
-  if (siege !== 0) monde.envoyer({ type: 'affecterLaCompagnieAuSiege', args: [compagnie, siege] });
+  if (siege !== 0) monde.envoyer({ type: NOM_DE_VERBE.affecterLaCompagnieAuSiege, args: [compagnie, siege] });
   return { compagnie, participant: compagnieParId(monde.etat(), compagnie)?.participant ?? 0 };
 }
 

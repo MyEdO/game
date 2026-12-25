@@ -54,7 +54,7 @@ l'encombrement. Le hamac : la toile va d'une barre à l'autre, plus longue que s
 Matières : celles des recettes, sauf la tente, qui prend `corde` pour ses haubans, que sa recette ne nomme pas : un
 hauban n'est ni de toile ni de bois. Le carrosse garde `bois-chene` pour ses roues, ses essieux et son timon,
 `bois-mort` pour sa caisse et ses débris. Le catalogue n'a ni foin (`paille` pour le tas, que la recette lui donne),
-ni toile goudronnée (`toile-ecrue` pour la bâche), ni fer rouillé. Aucun emplacement de palette ne nomme la corde
+ni toile goudronnée (`drap-terne` pour la bâche de la cargaison), ni fer rouillé. Aucun emplacement de palette ne nomme la corde
 ni l'ombre : elles prennent `accent` ; la paille prend `vegetal`, la toile `vet1`."""
 
 # Emplacement de palette et matière (domaine `prop` de `src/data/materials.json`) de chaque matériau (`habillage.py`).
@@ -72,7 +72,7 @@ MATERIAUX = {
     "etal-marche": {**BOIS, "toile": ("vet1", "toile-rouge")},
     "tente": {**BOIS, **ECRUE, **OMBRE, **CORDE},
     "tas-foin": {"paille": ("vegetal", "paille")},
-    "cargaison-bachee": {**BOIS, **ECRUE, **CORDE},
+    "cargaison-bachee": {**BOIS, "toile": ("vet1", "drap-terne"), **CORDE},
     "hamac": {**BOIS, **ECRUE, **CORDE},
     "barricade-de-fortune": {**BOIS, **VIEUX, **ECRUE, **CORDE},
     "etal-effondre": {**BOIS, **VIEUX, **OMBRE, "toile": ("vet1", "toile-rouge"), "ecrue": ("vet2", "toile-ecrue"),

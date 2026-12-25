@@ -24,7 +24,6 @@ import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from './betesDeFixture.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { statutTenu } from '../engine/social';
 import { enPieces, gainDeStatut, toBrass } from '../engine/money';
-import { makeRNG } from '../engine/dice';
 import { richesseDeLEngagement } from './creation/engagement';
 import { CAREER_CHAR_ADVANCES } from './creation/procedure';
 
@@ -257,17 +256,11 @@ describe('le tour d’une compagnie de l’IA', () => {
     expect(vivants()).toEqual([[SECONDE, 'soldat'], [BETE_DE_FIXTURE, undefined]]);
   });
 
-  it('une fiche du parcours entre avec la richesse du Statut de sa carrière actuelle, tirée ; une fiche sans parcours, sans richesse (LDB 05 l.574, MyEdO/game#6083)', () => {
+  it('une fiche du parcours entre avec la richesse du Statut de sa carrière actuelle ; une fiche sans parcours, sans richesse (LDB 05 l.574, MyEdO/game#6083)', () => {
     const catalogue = catalogueAvec(LIVRE_DE_LA_BETE);
-    const parcours = { carrieres: { chasseur: 1, soldat: 2 } };
     const { tier, standing } = statutTenu({ career: 'soldat', careerLevel: 2 }, catalogue);
     const { de, unite } = gainDeStatut(tier, standing);
-    for (const graine of [1, 2, 3]) {
-      expect(toBrass(richesseDeLEngagement({ fiche: { ref: BETE_DE_FIXTURE } }, makeRNG(graine), catalogue)), 'sans parcours').toBe(0);
-      const richesse = richesseDeLEngagement({ fiche: { ref: BETE_DE_FIXTURE, parcours } }, makeRNG(graine), catalogue);
-      expect(richesse, 'en pièces du Statut de la carrière actuelle').toEqual(enPieces(unite, richesse[unite]));
-      expect(richesse[unite]).toBeGreaterThanOrEqual(de.n);
-      expect(richesse[unite]).toBeLessThanOrEqual(de.n * de.sides);
-    }
+    expect(richesseDeLEngagement({ fiche: { ref: BETE_DE_FIXTURE } }, catalogue)).toEqual(enPieces('brass', 0));
+    expect(richesseDeLEngagement({ fiche: { ref: BETE_DE_FIXTURE, parcours: { carrieres: { chasseur: 1, soldat: 2 } } } }, catalogue)).toEqual({ monnaie: unite, count: { roll: de } });
   });
 });

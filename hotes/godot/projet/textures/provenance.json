@@ -1775,12 +1775,6 @@
     "traitement": "Pillow (atelier/pack-materials.py) : RGB, thumbnail 1024x1024 LANCZOS, WebP qualité 86 method 5",
     "sha256": "375f1e5125ef5673cf380093fe877708311d1158e5661df67fa022643ce164ab"
   },
-  "facades.png": {
-    "source": "image générée par Codex pour l'utilisateur (verbatim du 2026-12-17 : « Tu sais c'est codex qui a fait ces images ») ; octets du prototype d'Ubersreik, dist/assets/facades.png",
-    "licence": "image générée pour l'utilisateur, reprise à sa demande (#7142) (LICENSE-images-generees.txt)",
-    "traitement": "aucun : octets du prototype",
-    "sha256": "a267c11eaba852a0c11379fda247770dc8d6d736e59058c8068b266cb5f70e66"
-  },
   "sky.png": {
     "source": "image générée par Codex pour l'utilisateur (verbatim du 2026-12-17 : « Tu sais c'est codex qui a fait ces images ») ; octets du prototype d'Ubersreik, dist/assets/sky.png",
     "licence": "image générée pour l'utilisateur, reprise à sa demande (#7142) (LICENSE-images-generees.txt)",

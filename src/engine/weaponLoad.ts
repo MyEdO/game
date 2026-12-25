@@ -12,7 +12,16 @@ export interface WeaponLoadState {
   loadedAmmoUid?: string;
   loaded?: boolean;
   reloadProgress?: number;
+  degagement?: number;
   chambered?: number;
+}
+
+const CHAMPS_DE_CHARGE = ['ammoUid', 'loadedAmmoUid', 'loaded', 'reloadProgress', 'chambered'] as const satisfies readonly (keyof WeaponLoadState)[];
+
+/** L'état de charge que l'instance `arme` porte elle-même, ses seuls champs posés : celui d'une arme sans autre registre
+ *  (`loadRegister`). #7589 */
+export function chargeDeLInstance(arme: WeaponLoadState): WeaponLoadState {
+  return Object.fromEntries(CHAMPS_DE_CHARGE.flatMap((cle) => (arme[cle] === undefined ? [] : [[cle, arme[cle]]])));
 }
 
 /** L'OBJET SOURCE de l'arme tenue : l'objet PORTÉ d'une arme dérivée (`derivedFromItem`), la pièce du poste

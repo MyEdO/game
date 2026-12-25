@@ -14,6 +14,7 @@ import { groupeVitrineDeScenario } from '../scenes/test-scenarios/_heros';
 import { bourseOf } from '../engine/bourse';
 import { testValue } from '../engine/skills';
 import { bonus, effectiveChar } from '../engine/characteristics';
+import { sourceDeLaGraine } from './rollSeam';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -51,7 +52,7 @@ describe('l’infirmerie d’un PNJ (`medicalAid`, LDB 75)', () => {
     expect(m.patientId).toBe(party[1].id); // défaut = un patient soignable
     const ph = banc.getState().pendingHeal!; // le brouillon de l'acte, au PNJ ; rien n'est débité avant le lancer
     // La valeur JOUÉE vient de la FICHE référencée par l'entité ; l'effet n'en porte aucune.
-    const fiche = sceneNpc(INFIRMERIE, 'medecin', presetPnjById)!;
+    const fiche = sceneNpc(INFIRMERIE, 'medecin', presetPnjById, sourceDeLaGraine)!;
     expect(ph.skillValue).toBe(testValue(fiche, { skill: { id: 'guerison' } }));
     expect(m.npc!.intBonus).toBe(bonus(effectiveChar(fiche, 'intelligence')));
     expect(bourseOf(banc.getState().party.find((h) => h.id === ph.targetId)!).silver).toBe(10);
@@ -74,7 +75,7 @@ describe('l’infirmerie d’un PNJ (`medicalAid`, LDB 75)', () => {
     applyEffects(banc.getState, banc.setState, [{ type: 'medicalAid', acts: [{ act: 'blessures' }], entityId: { id: 'chirurgien-fantome' } }]);
     expect(banc.getState().medic).toBeNull();
     // La validation d'ATELIER voit ce que voit le runtime : elle résout la FICHE (même `sceneNpc`).
-    const ctx = { sceneIds: new Set<string>(), entityIds: new Set(INFIRMERIE.entities.map((e) => e.id)), npcSheet: (id: string) => sceneNpc(INFIRMERIE, id, presetPnjById), within: () => true, walkable: () => true };
+    const ctx = { sceneIds: new Set<string>(), entityIds: new Set(INFIRMERIE.entities.map((e) => e.id)), npcSheet: (id: string) => sceneNpc(INFIRMERIE, id, presetPnjById, sourceDeLaGraine), within: () => true, walkable: () => true };
     expect(EFFECT_HANDLERS.medicalAid.refs!({ type: 'medicalAid', acts: [{ act: 'blessures' }], entityId: { id: 'medecin' } }, ctx)).toEqual([]);
     // Entité EXISTANTE mais sans Guérison : l'atelier la nomme, elle aussi — la porte n'est pas aveugle.
     const sansSoin = EFFECT_HANDLERS.medicalAid.refs!({ type: 'medicalAid', acts: [{ act: 'blessures' }], entityId: { id: 'fidele' } }, ctx);

@@ -181,6 +181,8 @@ export const profilDArmeDeCatalogueSchema = nommerChamps(z.strictObject({
   range: weaponRangeSpecSchema.nullable().optional(),
   damage: weaponDamageSpecSchema.nullable().optional(),
   qualities: listeSansCle(z.array(qualiteDObjetRefSchema)),
+  /** DPG 25 l.56, l.63 */
+  removedQualities: refs('quality', { min: 1 }).optional(),
 }), {
   hands: { label: 'Mains requises', hint: '1 ou 2 mains pour manier l’objet' },
   rendu: { label: 'Rendu du coup', hint: 'Rendu visuel et sonore de l’arme à la place de celui de son Groupe' },
@@ -200,6 +202,7 @@ export const profilDArmeDeCatalogueSchema = nommerChamps(z.strictObject({
   range: { label: 'Portée', hint: 'Mètres fixes, ou Bonus de Force × multiplicateur (armes de jet)' },
   damage: { label: 'Dégâts' },
   qualities: { label: 'Qualités' },
+  removedQualities: { label: 'Qualités de famille retirées', hint: 'Qualités du Groupe que l’objet n’a pas ; d’une munition, celles que perd l’arme qui la tire' },
 });
 
 type QualitesDuProfil = {
@@ -213,6 +216,8 @@ type EntreeDePossessionAAffiner = QualitesDuProfil & {
   subType: { id: string } | null;
   shape?: { id: string };
   gatedByRule?: { id: string };
+  atoutsPayants?: readonly string[];
+  qualitesHorsArme?: readonly unknown[];
   avantagesDuModele?: { usure?: { table: { id: string } } };
   specsSource?: string;
   remplace?: readonly string[];
@@ -228,7 +233,7 @@ type EntreeDePossessionAAffiner = QualitesDuProfil & {
 };
 
 function affinerLesQualites(
-  { id, categorie }: EntreeDePossessionAAffiner,
+  { id, categorie, atoutsPayants, qualitesHorsArme }: EntreeDePossessionAAffiner,
   { qualities, qualitesAuChoix }: QualitesDuProfil,
   ctx: z.RefinementCtx,
   chemin: (string | number)[] = [],
@@ -238,6 +243,12 @@ function affinerLesQualites(
       if ('majoration' in q) ctx.addIssue({ code: 'custom', path: [...chemin, 'qualities', i, 'majoration'], message: `${id} : seule une munition majore une qualité de l'arme (« +${q.majoration} »)` });
     });
   }
+  if (categorie !== 'ammunition' && (atoutsPayants || qualitesHorsArme)) {
+    ctx.addIssue({ code: 'custom', path: [...chemin, atoutsPayants ? 'atoutsPayants' : 'qualitesHorsArme'], message: `${id} : seule une munition porte des Atouts payants ou des Qualités hors de ses armes` });
+  }
+  atoutsPayants?.forEach((payant, i) => {
+    if (!qualities.some((q) => q.id === payant)) ctx.addIssue({ code: 'custom', path: [...chemin, 'atoutsPayants', i], message: `${id} : l’Atout payant « ${payant} » doit figurer parmi les Qualités de ce profil` });
+  });
   if (qualitesAuChoix === undefined) return;
   const cheminDuChoix = [...chemin, 'qualitesAuChoix'];
   const charge: readonly string[] = chargeParDiscriminant[categorie];
@@ -265,6 +276,10 @@ const doc = document(
     onHitEffects: effetsAToucheDeCampagne.optional(),
     /** AA 08 l.67-77 */
     qualitesAuChoix: z.array(idDe('quality')).min(2).optional(),
+    /** ADE I 08 l.80 */
+    atoutsPayants: z.array(idDe('quality')).min(1).optional(),
+    /** ADE I 08 l.99 */
+    qualitesHorsArme: listeSansCle(z.array(qualiteDObjetRefSchema).min(1)).optional(),
     packSize: z.number().optional(),
     /** CATÉGORIE de catalogue — vocabulaire FERMÉ de `trappingCategorieSchema`, obligatoire sur toute
      *  entrée. ≠ `Weapon.type` du moteur (`src/engine/types.ts`, `'melee' | 'distance'`, persisté) et
@@ -324,6 +339,8 @@ const doc = document(
     preparations: listeCle(preparationDObjetSchema, 'id').optional(),
     /** LDB 67 l.13 ; MSR 08 l.70 */
     reutilisable: z.literal(true).optional(),
+    /** DPG 26 l.31 */
+    payeDuMouvement: z.literal(true).optional(),
     /** ADE II 04 l.465-468 */
     recharge: rechargeSchema.optional(),
     /** ADE II 04 l.442 */
@@ -377,6 +394,8 @@ const doc = document(
   {
     ...metaDesChamps(profilDArmeDeCatalogueSchema, { exigees: true }),
     qualitesAuChoix: { label: 'Atouts au choix', hint: 'Qualités du profil qui s’excluent. La première s’applique en l’absence de choix.' },
+    atoutsPayants: { label: 'Atouts payants', hint: 'Qualités de la munition que le tireur choisit avant son Test et paie d’une munition de plus par cible touchée' },
+    qualitesHorsArme: { label: 'Qualités hors de ses armes', hint: 'Ce que la munition donne à une arme de sa famille qui ne la nomme pas ; présent, une telle arme la charge, sur choix seulement' },
     rangement: { label: 'Rangement', hint: 'Emplacement du corps où l’objet porté se range hors des mains' },
     packSize: { label: 'Taille du lot', hint: 'Nombre d’unités vendues ensemble (munitions groupées)' },
     categorie: {
@@ -447,6 +466,7 @@ const doc = document(
     dose: { label: 'Dose', hint: 'Période au cours de laquelle un même buveur ne prend qu’une dose de l’objet, ou compte des doses de sa journée' },
     preparation: { label: 'Préparation par défaut', hint: 'La forme sous laquelle l’objet s’emploie d’ordinaire' },
     preparations: { label: 'Autres préparations', hint: 'Les autres formes sous lesquelles l’objet s’emploie, chacune avec ses effets, sa durée et sa Dose' },
+    payeDuMouvement: { label: 'Payé du Mouvement', hint: 'L’usage prend tout le Mouvement du Tour : en combat seulement, avant d’avoir bougé' },
     reutilisable: { label: 'Réutilisable', hint: 'L’usage ne consomme pas l’objet : il reste à son porteur (outil, nécessaire)' },
     enMainPrincipale: { label: 'Tenu en main principale', hint: 'L’objet n’agit que tenu en main principale' },
     recharge: { label: 'Recharge', hint: 'Usages de l’objet par période, comptés sur chaque exemplaire : l’usage ne le consomme pas' },

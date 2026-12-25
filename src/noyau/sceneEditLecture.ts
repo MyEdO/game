@@ -142,7 +142,7 @@ import { entreesDeStades, entreesNarratives, type CleDeReferenceNarrative } from
 import { humanizeRefus } from './codex/refus';
 import { REFERENCES_NARRATIVES } from '../data/schemas/defs-scenes/registres-narratifs';
 import { SOUS_REFERENCES, type CleDeSousReference } from '../data/schemas/defs-scenes/refs-narratives';
-import { marcheNeuf, offreNeuve, peripetieNeuve, portNeuf } from './worldMapEdit';
+import { marcheNeuf, offreNeuve, peripetieNeuve, portNeuf, siegeNeuf } from './worldMapEdit';
 import {
   emptyWorldMap,
   dansLaRegion,
@@ -188,6 +188,7 @@ import { validateDocument, type Faute } from '../data/schemas/validate';
 import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInstanciables';
 import { estUnNavireAPonts, rectangleDesPonts, refusDePoseDesPonts } from '../data/schemas/catalogue/poseDesPonts';
 import { apportDuNiveau, litLaBenediction } from '../engine/croissances';
+import { sourceDeLaGraine } from './rollSeam';
 
 /** Outil actif (rail de la Palette). `ref` permet la pose DIRECTE d'un décor ou d'une fiche précise.
  *  L'outil d'ENTITÉ est SCINDÉ par `kind` (#877, #1882) : un décor NOMME son type au catalogue, un
@@ -529,7 +530,7 @@ export function fautesDeLEntite(ent: unknown, cat: Catalogue): readonly Faute[] 
 export const ficheEditee = (ent: SceneEntity, narratif: NarratifBlock, cat: Catalogue): Combatant | undefined =>
   fautesDeLEntite(ent, cat).length
     ? undefined
-    : ficheDuPersonnage(ent, presetDuNarratif(narratif), objetInstanciableDuNarratif(narratif, cat), cat);
+    : ficheDuPersonnage(ent, presetDuNarratif(narratif), sourceDeLaGraine, objetInstanciableDuNarratif(narratif, cat), cat);
 
 /** Le cap de l'entité `ent` : le sien, sinon le cap d'identité (`CAP_IDENTITE_PROP`). */
 const capDeLEntite = (ent: SceneEntity): Dir8 => ent.facing ?? CAP_IDENTITE_PROP;
@@ -893,10 +894,10 @@ function choixDesGabarits(ent: SceneEntity, chemin: readonly Segment[], cat: Cat
  *  schéma (`customStatblockSchema`) qu'elle viole. */
 function choixDuProfil(ent: SceneEntity, presetDe: ResolveurDePreset, cat: Catalogue): readonly ChoixDuContexte[] {
   const creature = entreeDe('creatures', ent.creature?.id, cat);
-  const copie = creature && statblockDeLaCreature(creature, ent.id, cat);
+  const copie = creature && statblockDeLaCreature(creature, ent.id, sourceDeLaGraine, cat);
   const lue = copie && parserSousCatalogue(customStatblockSchema, copie, cat);
   return [
-    { valeur: emptyStatblock(nomDEntite(ent, presetDe, cat), cat), libelle: t('ecran.editeur.profil.neuf'), refus: null },
+    { valeur: emptyStatblock(nomDEntite(ent, presetDe, sourceDeLaGraine, cat), cat), libelle: t('ecran.editeur.profil.neuf'), refus: null },
     ...(creature && lue ? [{ valeur: copie, libelle: t('ecran.editeur.profil.copie', { fiche: creature.label }), refus: lue.success ? null : lue.error.issues[0].message }] : []),
   ];
 }
@@ -1022,7 +1023,7 @@ function choixDesPostes(ent: SceneEntity, reste: readonly Segment[], { scene, pr
   const courant = poste.crewIds?.[element];
   return scene.entities
     .filter((e) => e.kind === 'personnage' && !e.vehicule && (e.id === courant || !servants.includes(e.id)))
-    .map((e) => ({ valeur: e.id, libelle: nomDEntite(e, presetDuNarratif(narratif), catalogue) ?? t('ecran.editeur.entite.personnage'), refus: null }));
+    .map((e) => ({ valeur: e.id, libelle: nomDEntite(e, presetDuNarratif(narratif), sourceDeLaGraine, catalogue) ?? t('ecran.editeur.entite.personnage'), refus: null }));
 }
 
 /** Les stations que le personnage `ent` peut tenir : celles qu'ouvre la coque de `cadre` dont il est membre d'équipage
@@ -1209,6 +1210,9 @@ const portsDuCatalogue = (cat: Catalogue): readonly ChoixDuContexte[] =>
 /** Les offres d'un établissement (`PlaceService.offres`). */
 const OFFRES = ['offres'] as const;
 
+/** Les sièges du gouvernement d'un lieu (`Gouvernement.sieges`). */
+const SIEGES = ['sieges'] as const;
+
 /** Les choix que le contexte de l'établissement `sv` pose au chemin `chemin` de sa donnée : à ses offres absentes, puis au
  *  rang qui suit sa dernière offre, l'offre neuve que ses offres laissent libre (`offreNeuve`), par son identifiant. #5476 */
 function choixDesOffres(sv: PlaceService | undefined, chemin: readonly Segment[]): readonly ChoixDuContexte[] | undefined {
@@ -1221,7 +1225,8 @@ function choixDesOffres(sv: PlaceService | undefined, chemin: readonly Segment[]
 /** Les choix que le contexte du lieu `lieu` pose au chemin `chemin` de sa donnée : au niveau d'un établissement, chaque
  *  niveau que sa sorte déclare (`niveauxDeLaSorte`) ; à son point d'entrée, ceux de sa scène (`entreesDeLaScene`) ; à
  *  son port ou à son marché absent, son profil neuf (`PROFILS_NEUFS_DU_LIEU`), et, au port, chaque port du catalogue
- *  (`portsDuCatalogue`). #3606 ; MyEdO/game#5479 */
+ *  (`portsDuCatalogue`) ; au rang qui suit le dernier siège de son gouvernement, le siège neuf (`siegeNeuf`). #3606 ;
+ *  MyEdO/game#5479 */
 function choixDuLieu(lieu: MapPlace, chemin: readonly Segment[], cadre: CadreDuPorteur): readonly ChoixDuContexte[] | undefined {
   const [cle, ...reste] = chemin;
   const service = cle === 'services' && typeof reste[0] === 'number' ? lieu.services?.[reste[0]] : undefined;
@@ -1229,6 +1234,8 @@ function choixDuLieu(lieu: MapPlace, chemin: readonly Segment[], cadre: CadreDuP
     return niveauxDeLaSorte(service, cadre.catalogue).map((_, k) => ({ valeur: k + 1, libelle: t('codex.fiche.niveauN', { n: k + 1 }), refus: null }));
   }
   if (cle === 'services' && typeof reste[0] === 'number') return choixDesOffres(service, reste.slice(1));
+  const sieges = lieu.gouvernement?.sieges ?? [];
+  if (cle === 'gouvernement' && auRangNeuf(reste, SIEGES, sieges.length)) return poseNeuf(siegeNeuf(sieges));
   if (reste.length) return undefined;
   if (cle === 'entry') return entreesDeLaScene(lieu.scene.id, cadre);
   if ((cle !== 'port' && cle !== 'market') || lieu[cle] !== undefined) return undefined;
@@ -1533,7 +1540,7 @@ export const FORMULAIRES: { readonly [S in SorteDePorteur]: FormulaireDuPorteur<
   },
   carte: { acces: { document: 'carte' }, schema: worldMapSchema, portee: 'worldMap', champs: (carte) => [['label'], ['params'], ['depart'], ...(carte.decor ? champsDuTerrainNu('decor') : [])] },
   projet: { acces: { document: 'projet' }, schema: projetSchema, champs: () => [['activeAxes']] },
-  ...formulairesDesRegistres,
+  ...formulairesDesRegistres as { readonly [R in RegistreCreable]: FormulaireDuPorteur<DonneeDuPorteur[R]> },
   ecart: { acces: { document: 'narratif', collection: 'ecartes' }, sel: 'ecart', schema: ecartSchema, portee: 'narratif', logique: true, champs: () => [['motif']] },
   narratif: { acces: { document: 'narratif' }, schema: narratifSchema, portee: 'narratif', champs: () => [['ouverture']] },
 };

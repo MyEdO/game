@@ -27,6 +27,7 @@ import { sortsDeLaVoie, sortsDuPlan, porterAuNiveau, refLabel, voiesDuTestDeFlux
 import { carriereSousLEdition, entreeDe, pasDuPlan, planDe, type Catalogue } from '../../../../src/noyau';
 import { composerLeJeu } from '../../../../src/hote/catalogue';
 import { poserLaBourse, poserLesTrophees } from './bourse.testkit';
+import { sourceDeLaGraine } from '../noyau';
 
 const profilDe = (id: string) => PROFILS.find((p) => p.id === id)!;
 /** Chaque voie du roster avec sa carrière : la voie du profil, ou une par dieu tiré. */
@@ -91,7 +92,7 @@ describe('la Salle d’armes et les sorts de la voie', () => {
     const e = nouvellePartie(3);
     poserLaBourse(e, 1e5); poserLesTrophees(e, 10); ameliorer(e, 'salle');
     const h = recrue(e, profilDe('pyromancien'));
-    Object.assign(h.c, porterAuNiveau(h.c, 2, e.etat.forgerUnId)); h.c.xp = 5000;
+    Object.assign(h.c, porterAuNiveau(h.c, 2, e.etat.forgerUnId, sourceDeLaGraine)); h.c.xp = 5000;
     expect(acheter(e, h.c.id, { genre: 'talent', ref: { id: 'magie-des-arcanes', spec: 'feu' } })).toBeNull();
     const voie = voieDe(h.c.career, h.c, e.etat.catalogue)!.sorts;
     const niveau2 = voie.filter((s) => s.niveau <= 2).map((s) => s.id);
@@ -111,7 +112,7 @@ describe('la Salle d’armes et les sorts de la voie', () => {
     expect(voieDe(h.c.career, h.c, e.etat.catalogue)!.sorts.map((s) => s.id)).toContain('larmes-de-shallya');
     expect(sortsProposes(e, h)).toEqual([]);
     expect(acheter(e, h.c.id, { genre: 'sort', id: 'larmes-de-shallya' })).toBe('La salle d’armes n’enseigne pas ce sort à ce héros.');
-    Object.assign(h.c, porterAuNiveau(h.c, 2, e.etat.forgerUnId)); h.c.xp = 5000;
+    Object.assign(h.c, porterAuNiveau(h.c, 2, e.etat.forgerUnId, sourceDeLaGraine)); h.c.xp = 5000;
     expect(acheter(e, h.c.id, { genre: 'talent', ref: { id: 'invocation', spec: 'shallya' } })).toBeNull();
     const proposes = sortsProposes(e, e.heros(h.c.id)!);
     expect(proposes).toEqual(voieDe(h.c.career, e.heros(h.c.id)!.c, e.etat.catalogue)!.sorts.map((s) => s.id));

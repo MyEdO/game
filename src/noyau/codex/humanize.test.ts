@@ -330,6 +330,8 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
       .toBe('projette une aura à 8 mètres à la ronde sur chacun, lui compris, une seule fois quel que soit le nombre de sources : gagne +10 aux Tests');
     expect(dit({ op: 'aura', rangeMeters: 1, passive: [{ op: 'testMod', amount: 10 }] }))
       .toBe('projette une aura à 1 mètre à la ronde sur les autres : gagne +10 aux Tests');
+    expect(dit({ op: 'aura', rangeMeters: 2, affects: 'allies', horsDesEtats: true, passive: [{ op: 'testMod', amount: 10 }] }))
+      .toBe('projette une aura à 2 mètres à la ronde sur les alliés : gagne +10 aux Tests ; aucun effet tant que son porteur subit un État');
     expect(dit({ op: 'aura', rangeMeters: 8, groupes: ['mort-vivant'], passive: [{ op: 'testMod', amount: 10 }] }))
       .toBe('projette une aura à 8 mètres à la ronde sur les autres (Groupes : mort-vivant) : gagne +10 aux Tests');
     expect(dit({ op: 'effetDurable', effet: 'accuse-de-sorcellerie' })).toBe('est sous l’effet durable « Accusé de sorcellerie », jusqu’à ce qu’il soit levé');

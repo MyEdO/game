@@ -9,7 +9,7 @@ import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catal
 import { createHero } from '../engine/character';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { COND, poserLEtat } from '../engine/conditions';
-import { desDuTest } from '../engine/dice.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 import { contractDisease } from '../engine/disease';
 import { cleDeDe } from '../engine/faitsDOp';
 import { constaterDeces } from '../engine/fortune';
@@ -56,7 +56,7 @@ const AU_LIEU = { kind: 'au-lieu', ref: { lieu: lieuDeTest('ubersreik') } } as c
 const familier = (ownerId: string, plus: Partial<Bete> = {}): Bete => {
   const f = collectionDuCatalogue('creatures', cat()).find((c) => c.especeDeNaissance && c.specialisationDeDressage)!;
   const bete: Bete = { uid: 'pos-a', nature: 'bete', ownerId, location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id: f.id }, learnedTraits: [lien()], ...plus };
-  return naitreEnPersonnage(bete, choixParDefaut(entreeDe('species', f.especeDeNaissance!.id, cat())!, cat()), desDuTest, cat());
+  return naitreEnPersonnage(bete, choixParDefaut(entreeDe('species', f.especeDeNaissance!.id, cat())!, cat()), sourceDeLaGraine, cat());
 };
 const poser = (maitre: Combatant, bete: Bete, { enCombat = false } = {}) => {
   banc.setState({ party: [maitre, heros('Autre', 2)] });
@@ -181,7 +181,7 @@ describe('la mort du familier éprouve son maître (ADE3 70 l.49)', () => {
       banc = ouvrirLeBanc();
       reglerLaPartie('voyage-allures', true);
       seedBattleRng(graine);
-      const maitre = heros('Maître', 1);
+      const maitre = { ...heros('Maître', 1), wounds: blessuresDeBase(90) }; // une chute de selle n'ouvre aucune Critique
       banc.setState({ party: [maitre] });
       const scene = (id: string) => ({ ...emptyScene('scene-test', 10, 10), id, label: id });
       const [pa, pb] = [lieuDeTest('pa'), lieuDeTest('pb')];
@@ -221,7 +221,7 @@ describe('la cause de la mort (ADE3 70 l.49)', () => {
     if (!parLaBete) maitre.diseases = [maladie];
     poser(maitre, sansDestin(familier(maitre.id), parLaBete ? { diseases: [maladie] } : {}));
     const mort = () => (parLaBete ? possession()!.corps : porteur(maitre.id));
-    for (let nuit = 0; nuit < 12 && !mort()?.dead; nuit++) lesDesA(9, 96, () => sleepParty(banc.getState, banc.setState, 1, { fedDaily: 'offert' }));
+    for (let nuit = 0; nuit < 12 && !mort()?.dead; nuit++) lesDesA(9, 96, () => { sleepParty(banc.getState, banc.setState, 1, { fedDaily: 'offert' }); draineEtapes(banc.getState, 40, undefined, PREMIER); });
     expect(mort()).toMatchObject({ dead: true, deces: { genre: 'maladie', maladieId: 'infection-du-sang' } });
     constaterLesMisesHorsDeCombat(banc.getState, banc.setState);
     const eprouve = parLaBete ? maitre.id : 'pos-a';
@@ -269,7 +269,7 @@ describe('la cause de la mort (ADE3 70 l.49)', () => {
   });
 
   it('au naufrage qui noie aussi le maître, ni l’un ni l’autre n’est éprouvé', () => {
-    const maitre = heros('Maître', 1);
+    const maitre = { ...heros('Maître', 1), fate: 0 };
     poser(maitre, familier(maitre.id));
     naufrager(maitre, 100);
     expect(porteur(maitre.id)).toMatchObject({ dead: true, deces: { genre: 'noyade' } });

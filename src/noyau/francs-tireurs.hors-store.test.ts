@@ -288,7 +288,7 @@ describe('le commandement', () => {
     for (const h of [id, 'homme']) s().affecterAuPatron(h, EMPLOYEUR);
     placeDuHeros(s(), id)!.heros.skills = [{ id: 'commandement', characteristic: 'sociabilite', advances: 90 }];
     auSiege(o, 'fenetreFermer', ['ecranDuLieu']);
-    const mort = Array.from({ length: 6 }, () => ({ op: 'kill' }) as const);
+    const mort = [{ op: 'gainResource', resource: 'fate', amount: -10 }, { op: 'kill' }] as const;
     o.partie.jouerLeFlowDeScene({ flow: { kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: EMPLOYEUR, ops: mort } } as never });
     expect(placeDuHeros(s(), EMPLOYEUR)!.heros.dead).toBe(true);
     expect([id, 'homme'].map((h) => placeDuHeros(s(), h)!.heros.patron)).toEqual(['homme', undefined]);

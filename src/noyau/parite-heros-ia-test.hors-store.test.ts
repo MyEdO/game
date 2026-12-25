@@ -11,6 +11,7 @@ import { actionALaClotureDeLaFrenesie, deDeCombat, franchirLeRound, jouerLeTourD
 import { heroFaceAUnEnnemi, reluDans } from './combatDeTest.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { avanceEtapeCascade } from './cascade.testkit';
+import { seedBattleRng } from './battleRng';
 import { testScene } from '../scenes/test-fixture';
 import { isFrenzied } from '../engine/psychology';
 import { tavernGameValue } from './tavernFlow';
@@ -35,6 +36,7 @@ const g = () => banc.getState();
 
 /** Héros et ennemi au contact, mêmes caractéristiques et mêmes talents, Sonné ×3 l'un et l'autre. */
 function jumeauxSonnes(): { H: Combatant; E: Combatant } {
+  seedBattleRng(1); // le dé constant du geste précédent départagerait sans fin les Initiatives
   const { H, E } = heroFaceAUnEnnemi(banc, testScene());
   const caracs = { ...H.characteristics, 'force-mentale': 60, dexterite: 60 };
   for (const c of [H, E]) {

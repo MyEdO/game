@@ -15,7 +15,7 @@ import { prose } from './pages';
 import { calque } from './paysage';
 import { poste } from './scene';
 import { de, ligne, rubrique } from './textes';
-import { eauDe, etatDuNavire } from './trajet';
+import { etatDuNavire, voieDe } from './trajet';
 
 /** Le gabarit du bord. */
 export const BORD = {
@@ -38,7 +38,7 @@ type DuType<T extends Element['type']> = Extract<Element, { type: T }>;
 const elementsDe = <T extends Element['type']>(es: readonly Element[], type: T) => es.filter((e): e is DuType<T> => e.type === type);
 
 /** Le trajet des zones `z` descend-il un fleuve ? */
-const surLeFleuve = (z: Zones): boolean => eauDe(z['fenetre.corps'] ?? []) === 'fleuve-voie';
+const surLeFleuve = (z: Zones): boolean => voieDe(z['fenetre.corps'] ?? []) === 'fleuve';
 const HEROS = 'bord/heros/';
 const boutonsDe = (h: Entite, base: string): Bouton[] => elementsDe(h.elements, 'bouton').filter((b) => b.id.startsWith(base));
 const tenuPar = (h: Entite, base: string) => boutonsDe(h, base).find((b) => b.presse);

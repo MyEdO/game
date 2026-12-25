@@ -10,6 +10,7 @@ import { mutationById, mutationTableRows, natureDeMutationDe } from '../data/sch
 import { createHero } from '../engine/character';
 import { corruptionThreshold, recoitLaCorruption, tablesDeCiblesDe } from '../engine/corruption';
 import { desDuTest } from '../engine/dice.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { faitsDe } from '../engine/faits';
 import { attacherLaMutation } from '../engine/items';
@@ -53,7 +54,7 @@ const fiche = () => collectionDuCatalogue('creatures', cat()).find((c) => c.espe
 const familier = (uid: string, ownerId: string, plus: Partial<Bete> = {}): Bete => {
   const f = fiche();
   const bete: Bete = { uid, nature: 'bete', ownerId, location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id: f.id }, learnedTraits: [lien()], ...plus };
-  return naitreEnPersonnage(bete, choixParDefaut(entreeDe('species', f.especeDeNaissance!.id, cat())!, cat()), desDuTest, cat());
+  return naitreEnPersonnage(bete, choixParDefaut(entreeDe('species', f.especeDeNaissance!.id, cat())!, cat()), sourceDeLaGraine, cat());
 };
 const poser = (...possessions: Bete[]) => banc.setState({ party: [maitre, heros('Autre', 2)], possessions });
 const porteur = (id: string) => porteurParId(g(), id)!;

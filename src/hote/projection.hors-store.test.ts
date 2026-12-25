@@ -250,29 +250,28 @@ describe('projection du verdict propre et de l’opposition', () => {
     h.skills.push({ id: 'pari', characteristic: 'intelligence', advances: 70 - testValue(h, { skill: { id: 'pari' } }) });
     const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc({ 'jeux-de-taverne': true }), desFixes: true, etat: { party: [h] } });
     const get = banc.getState;
-    const jet = () => projeter(get(), 0, 0, bornes).jets.find((j) => j.flux === 'cascade');
+    const jet = () => projeter(get(), 0, 0, bornes).jets.find((j) => j.flux === 'cascadeEnBande');
     imposerLesD100(99);
     get().jouerALaTaverne(h.id, { gameId: 'dominos', opponent: { kind: 'profil', id: 'elfe-haut-et-sylvain' } });
-    const etape = get().pendingCascade!.participants[0];
-    expect(etape.meta?.opposed?.aT.roll).toBe(99);
+    const mienne = () => get().pendingCascade!.participants[0].participants!.find((r) => r.id === h.id)!;
+    expect(get().pendingCascade!.participants[0].participants!.map((r) => r.result?.roll)).toEqual([undefined, 99]);
     const avant = jet()!;
     expect(avant).toMatchObject({ sorte: 'oppose', oppose: null });
     expect(avant.lignes).toMatchObject([
-      { etat: 'masque', cible: null, jet: null },
       { etat: 'aJouer', qui: h.id, jet: null },
+      { etat: 'revele', jet: { d100: 99, verdict: 'echec' } },
     ]);
 
-    get().jetLancer('cascade', etape.id);
-    expect(etape.target).toBeLessThan(95);
-    get().jetImposerLeResultat('cascade', 95, etape.id);
+    get().jetLancer('cascadeEnBande', h.id);
+    expect(mienne().target).toBeLessThan(95);
+    get().jetImposerLeResultat('cascadeEnBande', 95, h.id);
     const joue = jet()!;
     expect(joue.lignes.map((l) => l.id)).toEqual(avant.lignes.map((l) => l.id));
     expect(joue.lignes).toMatchObject([
-      { etat: 'revele', jet: { d100: 99, verdict: 'echec' } },
       { etat: 'revele', qui: h.id, jet: { d100: 95, verdict: 'echec' } },
+      { etat: 'revele', jet: { d100: 99, verdict: 'echec' } },
     ]);
-    expect(joue.oppose).toMatchObject({ gagnante: 1, drNet: expect.any(Number) });
-    expect(get().pendingCascade!.participants[0].result?.success).toBe(true);
+    expect(joue.oppose).toMatchObject({ gagnante: 0, drNet: expect.any(Number) });
     get().jetValider('cascade');
     expect(jet()).toBeUndefined();
   });

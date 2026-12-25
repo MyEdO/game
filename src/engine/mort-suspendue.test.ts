@@ -1,17 +1,13 @@
 /**
  * #5927 manque 3 — la mort suspendue (op `deathWard`, drapeau `mortSuspendue`) : les trois sources des morts sans
- * nouveaux Dégâts la lisent (`inDeathCondition`, `bleedDeathRoll`, `fateSaveOrDie`). ISS 14 l.31
+ * nouveaux Dégâts la lisent (`inDeathCondition`, `lireLeDeDAgonie`, `fateSaveOrDie`). ISS 14 l.31
  */
 import { describe, it, expect } from 'vitest';
 import { idsDeTest } from './idsDeTest.testkit';
 import { applyOps } from './ops';
-import { bleedDeathRoll, COND, inDeathCondition, poserLEtat } from './conditions';
+import { COND, deDAgonie, inDeathCondition, lireLeDeDAgonie, poserLEtat } from './conditions';
 import { fateSaveOrDie } from './fortune';
-import { campDuJet } from './journal';
-import { nomDe } from './nom';
-import { t } from '../i18n';
 import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
-import { deFixe } from './dice.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Applique } from './faits';
 import type { Combatant } from './types';
@@ -39,24 +35,29 @@ describe('mort suspendue — les sources des morts sans nouveaux Dégâts', () =
   });
 
   it('saignement : un d100 de 5 contre 10 tue sans le sort ; sous le sort, aucun mort', () => {
-    expect(bleedDeathRoll(mourant(), deFixe(5), cat).died).toBe(true);
+    const tomber = (c: Combatant) => lireLeDeDAgonie(c, 5, deDAgonie(c, cat)!.seuil, cat);
+    expect(tomber(mourant()).mort).toBe(true);
     const c = sousLeSort(mourant());
-    expect(bleedDeathRoll(c, deFixe(5), cat)).toEqual({ died: false, log: [
-      { sorte: 'jet', camp: campDuJet(nomDe(c), { libelle: t('cond.deDAgonie') }, { roll: 5, target: 10 }), reussi: true, contexte: { id: 'hemorragie', suspendue: true } },
-    ] });
+    expect(tomber(c)).toMatchObject({ mort: false, applique: [{ sorte: 'fait', fait: { genre: 'mortSuspendue', cible: c.id, cause: 'hemorragie' } }] });
     expect(c.dead).toBeFalsy();
   });
 
-  it('`fateSaveOrDie` (kill, maladie, entretien) : suspendue, le Destin intact et le seul fait dit ; sans le sort, le Destin part', () => {
+  it('`fateSaveOrDie` (kill, maladie, entretien) : suspendue, le Destin intact et le seul fait dit ; sans le sort, un PNJ dépense d’office, un héros attend son choix (LDB 17 l.29)', () => {
     const sauf = sousLeSort(mourant());
     const a: Applique = [];
     expect(fateSaveOrDie(sauf, { genre: 'effet' }, null, false, a)).toBe(true);
     expect([sauf.dead ?? false, sauf.fate]).toEqual([false, 1]);
     expect(a.map((e) => (e.sorte === 'fait' ? e.fait.genre : e.sorte))).toEqual(['mortSuspendue']);
 
-    const temoin = mourant();
-    expect(fateSaveOrDie(temoin, { genre: 'effet' }, null, false, [])).toBe(true);
-    expect(temoin.fate).toBe(0);
+    const pnj: Combatant = { ...mourant(), kind: 'ennemi' };
+    expect([fateSaveOrDie(pnj, { genre: 'effet' }, null, false, []), pnj.fate, pnj.mortEnSuspens]).toEqual([true, 0, undefined]);
+
+    const temoin: Combatant = { ...mourant(), kind: 'heros' };
+    const attente: Applique = [];
+    expect(fateSaveOrDie(temoin, { genre: 'effet' }, 'tueur', false, attente)).toBe(true);
+    expect(fateSaveOrDie(temoin, { genre: 'noyade' }, null, false, attente)).toBe(true);
+    expect([temoin.fate, temoin.dead ?? false, temoin.mortEnSuspens, attente]).toEqual([1, false, { cause: { genre: 'effet' }, auteur: 'tueur' }, []]);
+    temoin.fate = 0;
     const fin: Applique = [];
     expect(fateSaveOrDie(temoin, { genre: 'effet' }, null, false, fin)).toBe(false);
     expect([temoin.dead, fin.map((e) => (e.sorte === 'fait' ? e.fait.genre : e.sorte))]).toEqual([true, ['mort']]);

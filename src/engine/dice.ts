@@ -1,4 +1,5 @@
 import { avecSigne } from '../lib/avecSigne';
+import type { PlayerText } from '../i18n/playerText';
 
 /**
  * Générateur aléatoire injectable (seedable) — indispensable pour des tests
@@ -99,6 +100,24 @@ export const tirer = (v: QuantiteTiree, lancer: LancerUnDe): number => (typeof v
 
 /** Un élément de `liste` tiré sur `rng`, `undefined` d'une liste vide. */
 export const tirerUn = <T>(liste: readonly T[], rng: RNG): T | undefined => (liste.length ? liste[rng.int(0, liste.length - 1)] : undefined);
+
+/** Un flux de dés d'une `SourceDeDes` : chaque appel est UN jet, un `DiceSpec` entier et ce qu'il décide (`quoi`), qui
+ *  rend le total NATUREL de ses dés. */
+export interface FluxDeDes {
+  (de: DiceSpec, quoi: PlayerText): number;
+  /** Un élément de `liste`, au 1dN de son effectif ; `undefined` d'une liste vide. */
+  parmi<T>(liste: readonly T[], quoi: PlayerText): T | undefined;
+}
+
+declare const SOURCE_DE_DES: unique symbol;
+
+/** La source des dés d'une fiche de PNJ : pour une clé de flux, son `FluxDeDes`. Seule la porte la frappe
+ *  (`sourceDeLaGraine`, `sourceAuxFaces`, `sourceSansDe`, `noyau/rollSeam.ts`) ; le lint `murs/marques` refuse le cast qui
+ *  nomme la marque. #7589 */
+export type SourceDeDes = ((flux: string) => FluxDeDes) & { readonly [SOURCE_DE_DES]: true };
+
+/** Les faces tombées des jets d'une source, chacune le total naturel de son jet, par sa clé (`cleDeDe`). #7589 */
+export type FacesDeNaissance = Readonly<Record<string, number>>;
 
 /** Modificateur de dés SIGNÉ (`effetSigneSchema`) : `n` vaut 0 quand seul `plus` compte. */
 export interface EffetSigne { sign: 1 | -1; dice: DiceSpec }

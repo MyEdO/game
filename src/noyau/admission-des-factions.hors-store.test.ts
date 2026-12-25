@@ -21,14 +21,14 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
-import type { HerosEngage } from './creation/engagement';
+import type { HerosEngage, RemplacantEngage } from './creation/engagement';
 import type { IdDeCompagnie } from './designations';
 
 const BOURG = lieuDeTest('bourg');
 const cat = bibliothequeAvecLeChapitre();
 const brouillonNain = brouillonAuxJets(withSpecies(newDraft(4242, cat), 'nains'), 'presentation', cat);
-const nain = (id: string): HerosEngage => ({ brouillon: { ...brouillonNain, label: id }, id });
-const humain = (id: string): HerosEngage => engage(id, undefined, cat);
+const nain = (id: string): RemplacantEngage => ({ brouillon: { ...brouillonNain, label: id }, id });
+const humain = (id: string): RemplacantEngage => engage(id, undefined, cat);
 const ESPECE = { motif: 'especeRefusee', faction: { id: CHAPITRE }, espece: { id: 'humains-reiklander' } };
 const COMPLET = { motif: 'effectifComplet', faction: { id: CHAPITRE }, max: 3 };
 

@@ -2,7 +2,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { joueurDeCampagne } from '../../../hotes/pions/joueurDeCampagne';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
-import { partieJoueurA, verifierLaPartieJoueur, verifierLeVoyage } from '../../../hotes/pions/joueurDeCampagne.testkit';
+import { partieJoueurA, recruterUnPretire, verifierLaPartieJoueur, verifierLeVoyage } from '../../../hotes/pions/joueurDeCampagne.testkit';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import { flowFromEffects } from '../../../src/noyau/index';
 import type { GameOp } from '../../../src/engine/ops';
@@ -35,7 +35,7 @@ describe('La fenêtre d’une compagnie de l’IA à la partie joueur', () => {
     const depart = campagne.ouvrir(1).partie.etat().worldMap!.places.find((l) => l.label === 'Roche Noire')!;
     ouverte!.partie.fermer();
     joueurDeCampagne(campagne, contenu, null, () => {}, () => 1, []).depuisLaCarte(section, depart.id, depart.label, () => {});
-    clic('[data-jeu*="recruterLeHeros"]:enabled');
+    recruterUnPretire(section);
     clic('[data-geste=commencer]:enabled');
     const etat = () => ouverte.partie.etat();
     const cat = etat().catalogue;
@@ -55,7 +55,7 @@ describe('La promenade de la partie joueur', () => {
   it('à l’écran du lieu, le groupe parti peut parcourir la ville à pied (#7142)', () => {
     const { page, clic } = partieJoueurA(demarrer, 'Roche Noire');
     expect(page.querySelector('[data-parcourir]'), 'fermée tant que le groupe se compose').toBeNull();
-    clic('[data-jeu*="recruterLeHeros"]:enabled');
+    recruterUnPretire(page);
     clic('[data-geste=commencer]:enabled');
     expect(page.querySelector('.lieu-ouvert [data-parcourir]')).not.toBeNull();
     page.remove();
@@ -66,7 +66,7 @@ describe('Le groupe tombé hors combat, à la partie joueur', () => {
   poserLEcranDeJsdom();
   const cle = 'wfrp4.save.ubersreik-joueur.auto';
 
-  /** Le groupe d'une recrue à Roche Noire, sauvé, puis frappé des `ops`, son premier tour joué. */
+  /** Le groupe d'une recrue à Roche Noire, sauvé, puis frappé des `ops`, le Point de Destin d'un mort en suspens dépensé, son premier tour joué. */
   function tourDuGroupeFrappe(ops: GameOp[]) {
     let ouverte: PartieAuGroupe;
     const campagne = { ...partie, ouvrir: (...entrees: Parameters<typeof partie.ouvrir>) => (ouverte = partie.ouvrir(...entrees)) };
@@ -78,7 +78,7 @@ describe('Le groupe tombé hors combat, à la partie joueur', () => {
     ouverte!.partie.fermer();
     const retour = vi.fn();
     joueurDeCampagne(campagne, contenu, stockage, () => {}, () => 1, []).depuisLaCarte(section, depart.id, depart.label, retour);
-    $('[data-jeu*="recruterLeHeros"]:enabled')!.click();
+    recruterUnPretire(section);
     $('[data-geste=commencer]:enabled')!.click();
     const avant = stockage.getItem(cle);
     expect(avant, 'témoin : le groupe sauvé').toBeTruthy();
@@ -87,7 +87,12 @@ describe('Le groupe tombé hors combat, à la partie joueur', () => {
     ouverte!.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops }]) });
     ouverte!.partie.envoyer({ type: 'ouvrirLeLieu', args: [] });
     $('[data-tour]:enabled')!.click();
-    for (let i = 0; i < 10 && ouverte!.partie.etat().pendingCascade; i++) $('.vue [data-jeu*="jetValider"]:enabled')!.click();
+    const survivre = $('.vue [data-id*="survivre"]:enabled');
+    if (survivre) {
+      survivre.click();
+      $('[data-tour]:enabled')!.click();
+    }
+    for (let i = 0; i < 20 && ouverte!.partie.etat().pendingCascade; i++) ($('.vue [data-jeu*="jetValider"]:enabled') ?? $('.vue [data-jeu*="jetLancer"]:enabled'))!.click();
     return { section, $, stockage, retour, avant, etat: () => ouverte!.partie.etat() };
   }
 

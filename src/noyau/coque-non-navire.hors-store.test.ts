@@ -23,13 +23,14 @@ import { bassinDeLaCaraque } from './planDeNavire.testkit';
 import { coquesEnVue } from './visionDuGroupe';
 import { buildScene } from './mapSpec';
 import { garanti } from '../lib/garanti';
+import { sourceDeLaGraine } from './rollSeam';
 import { findVehicleById } from '../data';
 import { tableDeLaCoque } from '../engine/shipBuild';
 import { vehicleCombatant } from '../engine/vehicle';
 
 /** Une coque qui n'est PAS un navire (`profilNavalDe` : pas de facette `ship`) — EDOC 07 l.334, MDG 13 l.656. */
-const diligence = (id = 'dil', pos = { x: 7, y: 5 }): Combatant => spawnEnemy({ vehicule: 'diligence' }, id, pos);
-const cogue = (id = 'nav', pos = { x: 5, y: 5 }): Combatant => spawnEnemy({ vehicule: 'cogue' }, id, pos);
+const diligence = (id = 'dil', pos = { x: 7, y: 5 }): Combatant => spawnEnemy({ vehicule: 'diligence' }, id, pos, sourceDeLaGraine);
+const cogue = (id = 'nav', pos = { x: 5, y: 5 }): Combatant => spawnEnemy({ vehicule: 'cogue' }, id, pos, sourceDeLaGraine);
 
 let banc: Banc;
 
@@ -55,6 +56,16 @@ describe('coque routière (EDOC 07 l.334) : ni Critique, ni collision, ni IA de 
     expect(dil.criticalWounds).toBe(avant.criticalWounds);
     expect(dil.conditions).toEqual(avant.conditions);
     expect(log).toEqual([{ sorte: 'sansObjet', nom: nomDe(dil), raison: { motif: 'critiqueEcartee', cause: 'sansTable' } }]);
+  });
+
+  it.each(['foreuse-naine', 'draisine-miniere'] as const)('un Critique met hors d’usage : %s (DPG 28 l.49, l.61)', (vehicule) => {
+    const engin = spawnEnemy({ vehicule }, 'engin', { x: 7, y: 5 }, sourceDeLaGraine);
+    poser([engin]);
+    const log: EntreeDuJournal[] = [];
+    expect(applyCriticalToTarget(engin, 'corps', 0, log, banc.setState, { get: banc.getState })).toBe('subie');
+    expect(engin.conditions.map((e) => e.id)).toEqual(['vehicule-hors-d-usage']);
+    expect(engin.criticalWounds ?? 0).toBe(0);
+    expect(log).toHaveLength(1);
   });
 
   it("un navire qui avance sur une diligence ne résout aucune collision : aucune des deux coques n'encaisse", () => {

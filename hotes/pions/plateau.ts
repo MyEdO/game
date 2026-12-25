@@ -1291,7 +1291,7 @@ export function villeVueDeHaut(terrain: TerrainEnVue): SolDuCombat {
       racine.className = 'ville-du-combat';
       champ.before(racine);
       const { ouvrirLaVilleDuCombat } = await import('./immersion');
-      const montee = await ouvrirLaVilleDuCombat(racine, terrain.libre!, avancer);
+      const montee = await ouvrirLaVilleDuCombat(racine, terrain.libre!, { x: coupe?.[0] ?? 0, y: coupe?.[1] ?? 0 }, avancer);
       if (!racine) return montee.demonter();
       immersion = montee;
       montee.accorderLesPortes({ flags: sol.terrain.drapeaux! });

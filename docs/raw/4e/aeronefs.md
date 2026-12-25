@@ -1,0 +1,276 @@
+# Atlas RAW — Aéronefs (L'Empire en Ruine, Dwarf Player's Guide)
+
+> Règles **RAW** du vol, du cœur **4e**, consolidées depuis *L'Empire en Ruine* (EER) et le *Dwarf Player's Guide*
+> (DPG), à usage d'agent. Chaque règle cite `LIVRE NN l.X-Y`. Abréviations : [`sources.md`](../sources.md).
+> Index : [`00-index.md`](00-index.md).
+>
+> EER décrit un seul appareil, le *Loup du Ciel*, dirigeable moyen ; DPG donne les profils de tous et renvoie à EER pour
+> le détail du vol (DPG 28 l.27). Chaque champ **Implémente** référence le [rapport calculé](../implemente.generated.md)
+> (`npm run raw:implemente`).
+
+## Sommaire
+
+- [Profils des aéronefs](#profils-des-aéronefs)
+- [Piloter un aéronef](#piloter-un-aéronef)
+- [Surcharge d'un aéronef](#surcharge-dun-aéronef)
+- [Le vent en vol](#le-vent-en-vol)
+- [Vent très fort de côté ou de face](#vent-très-fort-de-côté-ou-de-face)
+- [Propulsions et charbon](#propulsions-et-charbon)
+- [Altitude](#altitude)
+- [Localisations d'un dirigeable](#localisations-dun-dirigeable)
+- [Critiques d'un dirigeable](#critiques-dun-dirigeable)
+- [Incendie à bord d'un dirigeable](#incendie-à-bord-dun-dirigeable)
+- [S'écraser](#sécraser)
+- [Réparer un aéronef](#réparer-un-aéronef)
+- [Gyrocoptères : pointe de vitesse et variantes](#gyrocoptères--pointe-de-vitesse-et-variantes)
+- [Bombes aériennes](#bombes-aériennes)
+
+---
+
+## Profils des aéronefs
+
+**Source :** DPG 29 l.29-36 · EER 014 l.33-35
+
+| Appareil | Prix | Équipage | Enc. | Contenance | Disponibilité | Force motrice | M | E | B | Longueur (yards) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Gyrocoptère | 250 CO | 1 | 40 | 10 | Exotique | Vapeur | 20 | 40 | 10 | 5 |
+| Gyrobombardier | 350 CO | 1 | 60 | 20 | Exotique | Vapeur | 15 | 45 | 10 | 8 |
+| Ballon de guerre | 800 CO | 2 | 100 | 60 | Exotique | Vapeur, vent | 4 | 45 | 15 | 15 |
+| Dirigeable (petit) | 1000 CO | 2 | 120 | 60 | Exotique | Vapeur, vent | 6 | 35 | 15 | 15 |
+| Dirigeable (moyen) | 2000 CO | 3 | 180 | 120 | Exotique | Vapeur, vent | 6 | 40 | 20 | 30 |
+| Dirigeable (grand) | 5000 CO | 10 | 250 | 180 | Exotique | Vapeur, vent | 6 | 50 | 30 | 45 |
+
+EER imprime le dirigeable moyen au même profil, avec deux Mouvements, 2 ou 6 (EER 014 l.35). Le Mouvement se lit en
+yards par Tour au combat et en miles par heure en voyage (DPG 28 l.19).
+
+**Implémente :** [État calculé](../implemente.generated.md#4eaeronefsprofils-des-aeronefs)
+
+---
+
+## Piloter un aéronef
+
+**Source :** EER 014 l.7 · DPG 21 l.27-33 · DPG 29 l.21
+
+La Compétence est **Voile (Aéronef)** (DPG 21 l.27-33) :
+
+> « you cannot operate a skycraft unless you have Advances in the Sail (Skycraft) Specialisation » — DPG 21 l.33
+
+Elle n'ouvre pas non plus les autres Spécialisations de Voile :
+
+> « if a Character's only Sail Specialisation is in Skycraft, they do not treat other Sail Specialisations as a Basic Skill » — DPG 21 l.33
+
+EER, qui ne connaît pas cette Spécialisation, laisse un marin piloter le ballon et retire **3 DR** à qui n'a pas **Savoir
+(Ingénierie)** :
+
+> « Si ce n'est pas le cas, tous les Tests de **Voile** effectués pour contrôler le dirigeable subissent une pénalité de –3 DR. » — EER 014 l.7
+
+Décoller et atterrir demandent toujours un Test **Accessible (+20)** ; raté, il retarde l'appareil ou l'abîme, sans chiffre
+imprimé :
+
+> « Take-off and landing always require an **Average (+20)** Test, with failed Tests delaying departure, or inflicting damage on the vehicle, its occupants, or the landing zone. » — DPG 21 l.31
+
+**Implémente :** [État calculé](../implemente.generated.md#4eaeronefspiloter-un-aeronef)
+
+---
+
+## Surcharge d'un aéronef
+
+**Source :** EER 014 l.37 · DPG 28 l.19
+
+> « Le Test de **Voile** subit une pénalité de -1 DR pour chaque tranche de 10% d'excédent de capacité. » — EER 014 l.37
+
+DPG dit de même pour tout véhicule de son chapitre (DPG 28 l.19). Ni l'un ni l'autre n'imprime de plafond ni de perte de
+Mouvement.
+
+**Implémente :** [État calculé](../implemente.generated.md#4eaeronefssurcharge-d-un-aeronef)
+
+---
+
+## Le vent en vol
+
+**Source :** EER 014 l.13-28
+
+Le vent se tire au début du voyage, force et direction, puis se revoit à l'aube, à midi, au crépuscule et à minuit :
+
+> « Un résultat de 1 indique que la force du vent a changé d'une catégorie, avec 50 % de chances de se renforcer et 50 % de chances de faiblir. » — EER 014 l.13
+
+Un vent Calme ne peut devenir que Léger, un vent Très fort que Fort. Un Test de **Perception Intermédiaire (+0)** remarque les
+signes d'un changement (EER 014 l.13).
+
+| Force (d10) | Vent arrière (1-3) | Vent latéral (4-7) | Vent de face (8-10) |
+|---|---|---|---|
+| 1-2 Calme | – | – | – |
+| 3-4 Léger | +5 % | – | −5 % |
+| 5-6 Modéré | +10 % | +5 % (note 2) | −10 % |
+| 7-8 Fort | +20 % | +10 % (note 2) | −20 % |
+| 9-10 Très fort | +25 % | note 3 | note 3 |
+
+Un vent latéral a une chance sur deux de venir de chaque bord (EER 014 l.27). Note 2, le louvoyage, sans Difficulté imprimée :
+
+> « L'augmentation de déplacement indiquée ne peut être obtenue qu'en louvoyant, ce qui nécessite un Test de **Voile** réussi. » — EER 014 l.28
+
+**Voir aussi.** Le même tableau sur le fleuve : MSRC 07 l.21-41, [`deplacement.md`](deplacement.md).
+
+**Implémente :** [État calculé](../implemente.generated.md#4eaeronefsle-vent-en-vol)
+
+---
+
+## Vent très fort de côté ou de face
+
+**Source :** EER 014 l.29, l.43
+
+Trois conduites : se poser, tenir l'air, ou tourner la poupe au vent.
+
+> « Il faut réussir un Test de **Voile** pour faire atterrir le ballon et démonter ses composants les plus fragiles avant qu'il soit endommagé par les vents violents. » — EER 014 l.29
+
+> « Si le ballon ne peut pas atterrir, il faut réussir un Test de **Voile Complexe (–10)** pour le diriger de façon à ce qu'il ne subisse pas de dommages. » — EER 014 l.29
+
+Raté, le ballon subit un Coup Critique à une Localisation tirée, et perd **2d10 × 30 centimètres** d'altitude. Poupe au vent, il
+fonce dans la direction du vent jusqu'à ce que celui-ci faiblisse (EER 014 l.29). Continuer dans ce vent brûle 1 Enc de charbon
+par Round (EER 014 l.43).
+
+**Implémente :** [État calculé](../implemente.generated.md#4eaeronefsvent-tres-fort-de-cote-ou-de-face)
+
+---
+
+## Propulsions et charbon
+
+**Source :** EER 014 l.11, l.41-43 · DPG 29 l.52, l.66
+
+- **Ailettes et ailerons** : M 2, même face au vent, sans charbon (EER 014 l.41).
+- **Turbines à vapeur** : M 6 (EER 014 l.43).
+
+> « L'aéronef contient 90 Enc de charbon quand les Personnages embarquent à bord. Le moteur à vapeur consomme 10 Enc de charbon par tranche de 6 heures d'utilisation. » — EER 014 l.43
+
+Une esquive, ou un vent Très fort de côté ou de face, le porte à 1 Enc par Round (EER 014 l.43). Le gyrocoptère part avec
+huit heures de charbon, quatre s'il use souvent de son canon à vapeur (DPG 29 l.52) ; le ballon de guerre, avec une semaine
+(DPG 29 l.66).
+
+**Implémente :** [État calculé](../implemente.generated.md#4eaeronefspropulsions-et-charbon)
+
+---
+
+## Altitude
+
+**Source :** EER 014 l.11, l.45 · DPG 29 l.27
+
+> « Sauf s'il est décidé de voler plus haut, partez du principe que le ballon vole à 30 mètres d'altitude. » — EER 014 l.11
+
+Le *Loup du Ciel* monte jusqu'à 600 mètres :
+
+> « Pour chaque heure passée au-dessus de 150 mètres, le moteur consomme 2 Enc de charbon par tranche de 150 mètres supplémentaire. » — EER 014 l.45
+
+**Implémente :** [État calculé](../implemente.generated.md#4eaeronefsaltitude)
+
+---
+
+## Localisations d'un dirigeable
+
+**Source :** EER 014 l.49-58
+
+L'Endurance modifie les Dégâts subis, les Blessures disent ce qu'il encaisse. La Localisation se lit au dé d'attaque inversé, ou à
+1d100, selon le côté d'où vient l'attaque (EER 014 l.49).
+
+| d100 | Avant | Côté | Arrière |
+|---|---|---|---|
+| 01-50 | Coque | Ballon | Moteur |
+| 51-60 | Pont | Pont | Pont |
+| 61-70 | Moteur | Moteur | Coque |
+| 71-00 | Ballon | Coque | Ballon |
+
+**Implémente :** [État calculé](../implemente.generated.md#4eaeronefslocalisations-d-un-dirigeable)
+
+---
+
+## Critiques d'un dirigeable
+
+**Source :** EER 014 l.62-66, l.83-93, l.99, l.103 · DPG 29 l.21
+
+> « Si l'attaquant obtient un double, l'aéronef subit un Coup Critique correspondant à la Localisation touchée. De plus, tous les coups qui touchent une fois que le score de Blessures du ballon est tombé à zéro infligent des Blessures Critiques. » — EER 014 l.62
+
+- **Coque** : la cargaison se déverse, 1 Enc par Round et par Coup Critique subi (EER 014 l.66).
+- **Pont** : Test d'**Athlétisme Intermédiaire (+0)** pour qui s'y tient, sous peine d'une attaque à Dégâts +6 (EER 014 l.83). Une
+  *Explosion* s'esquive : +1 à +2 **Accessible (+20)**, +3 à +4 **Intermédiaire (+0)**, +5 ou plus **Complexe (−10)**
+  (EER 014 l.85-93).
+- **Moteur** : vitesse −25 %, et −1 DR à tous les Tests de Voile (EER 014 l.99).
+- **Ballon** : altitude maximum −150 mètres ; au quatrième Coup Critique, il redescend jusqu'au sol (EER 014 l.103).
+
+DPG ajoute à tout Critique contre un appareil en vol une perte soudaine d'altitude (DPG 29 l.21).
+
+**Implémente :** [État calculé](../implemente.generated.md#4eaeronefscritiques-d-un-dirigeable)
+
+---
+
+## Incendie à bord d'un dirigeable
+
+**Source :** EER 014 l.68-79, l.95, l.99, l.105
+
+Des projectiles enflammés dans la cale mettent le feu au charbon. L'intensité, en États *En flammes*, égale les Dégâts de
+l'attaque ; à chaque Round, l'appareil subit autant de Dégâts et perd autant d'Enc de charbon, puis on lance 1d10 (EER 014 l.68) :
+
+| d10 | Effet |
+|---|---|
+| 1 | Faiblissante : intensité −1d10 |
+| 2-4 | Stable |
+| 5-8 | Intense : intensité +1d10 |
+| 9-10 | Se répand : le feu prend aussi sur le pont, à 1d10 États |
+
+Sur le pont et dans le ballon, le jet perd 1 (EER 014 l.95, l.105) ; le moteur ne prend pas feu (EER 014 l.99). À bord, deux
+bidons d'eau, Test de **Métier (Ingénieur) Accessible (+20)**, −2d10, un usage ; deux bâches, Test d'**Athlétisme Complexe
+(−10)**, −1d10, trois usages (EER 014 l.79). Éteindre le ballon demande un Test d'**Athlétisme Intermédiaire (+0)** pour y grimper
+(EER 014 l.105). Un feu du pont qui se répand ajoute un État *En flammes* à la coque (EER 014 l.95).
+
+**Implémente :** [État calculé](../implemente.generated.md#4eaeronefsincendie-a-bord-d-un-dirigeable)
+
+---
+
+## S'écraser
+
+**Source :** EER 014 l.109-111
+
+> « Si une perte brutale d'altitude fait entrer le dirigeable en contact avec des cimes d'arbres ou des rochers pointus, le vaisseau s'écrase. » — EER 014 l.109
+
+Chacun à bord fait un Test de **Dextérité Intermédiaire (+0)** sous peine de tomber de 20 mètres, ou dépense un Point de Destin pour finir
+dans les branches, à 2d10 mètres du sol (EER 014 l.109). Qui se trouve sous l'épave subit d10+2 Blessures (EER 014 l.111).
+
+**Implémente :** [État calculé](../implemente.generated.md#4eaeronefss-ecraser)
+
+---
+
+## Réparer un aéronef
+
+**Source :** EER 014 l.115 · DPG 28 l.25
+
+> « Les effets d'un Coup Critique peuvent être atténués si quelqu'un qui dispose des bons outils passe 15 minutes à réparer et réussit un Test de **Métier (Ingénieur) Difficile (–20)**. Le vaisseau contient assez de matériaux pour trois réparations maximum. » — EER 014 l.115
+
+DPG, pour tout véhicule de son chapitre : une réparation de fortune, jusqu'à la fin de l'aventure :
+
+> « This is a **Difficult (−10) Trade (Engineering)** Test (or other relevant Trade Specialisation) to restore 1d10+SL Wounds to the vehicle, or undo the effects of a Critical. » — DPG 28 l.25
+
+**Implémente :** [État calculé](../implemente.generated.md#4eaeronefsreparer-un-aeronef)
+
+---
+
+## Gyrocoptères : pointe de vitesse et variantes
+
+**Source :** DPG 29 l.52-60
+
+> « all Gyrocopters can achieve incredible bursts of speed in combat, moving up to 5 times their Move with a **Challenging (+0) Sail (Skycraft)** Test » — DPG 29 l.58
+
+Décoller ou atterrir en combat coûte un Mouvement (DPG 29 l.58). Variantes imprimées : sans arme, M 25 (DPG 29 l.54) ; gyrobombardier
+sans bombes, Contenance 60 (DPG 29 l.56) ; « rapide », +25 % de Mouvement, Endurance 5 (DPG 29 l.58) ; « Pack Mule », 300 Enc, 250
+armé, −25 % de Mouvement (DPG 29 l.60).
+
+**Implémente :** [État calculé](../implemente.generated.md#4eaeronefsgyrocopteres-pointe-de-vitesse-et-variantes)
+
+---
+
+## Bombes aériennes
+
+**Source :** DPG 29 l.68-70
+
+> « As a dropped weapon, the bomb's range is irrelevant. Aerial bombs are smaller, however, and so do less damage. » — DPG 29 l.70
+
+Gyrocoptères et ballons de guerre en portent (DPG 29 l.70).
+
+**Implémente :** [État calculé](../implemente.generated.md#4eaeronefsbombes-aeriennes)

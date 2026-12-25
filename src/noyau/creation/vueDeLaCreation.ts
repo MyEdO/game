@@ -6,6 +6,7 @@
  * AGENTIVITÉ (`brouillon.ts`) : un tirage n'est qu'un geste tant que le joueur ne l'a pas fait ; son résultat ne se dit
  * qu'après.
  */
+import type { JetDeSource } from '../rollSeam';
 import {
   apercuDuHeros,
   caracteristiquesTirees,
@@ -240,6 +241,7 @@ const GESTES_DU_BROUILLON = {
   talentDeCarriere: (d: CreatorDraft, _cat: Catalogue, talent: RefDesignee) => withCareerTalent(d, talent),
   sortMineur: (d: CreatorDraft, cat: Catalogue, id: string) => withPettySpellToggled(d, id, cat),
   tirerLaBourse: (d: CreatorDraft, _cat: Catalogue, _niveau?: number) => d,
+  tirerLePlan: (d: CreatorDraft, _cat: Catalogue, porteur: string, _jets: readonly JetDeSource[]) => ({ ...d, desDuPlan: { porteur, faces: {} } }),
   dotation: (d: CreatorDraft, cat: Catalogue, adresse: AdresseDeCreation, v: number | string) => withTrappingChoice(d, adresse, v, cat),
   entrepriseDeDepart: (d: CreatorDraft, _cat: Catalogue, e: EntrepriseDeDepart | null) => withEntrepriseDeDepart(d, e),
   sexe: (d: CreatorDraft, cat: Catalogue, sexe: Sexe) => withSexe(d, sexe, cat),
@@ -1072,6 +1074,10 @@ function rubriqueDeDotation(e: EmplacementDeDotation, choisis: ChoixDeDotation, 
 /** Le bagage du héros que crée le brouillon `d` : les possessions de sa fiche (`apercuDuHeros`, `ficheDuCombattant`). */
 const bagageDuBrouillon = (d: CreatorDraft, cat: Catalogue): PossessionDeLaFiche[] =>
   ficheDuCombattant(apercuDuHeros(d, cat), () => undefined, cat)?.possessions ?? [];
+
+/** Le geste qui tire les dés `jets` du plan de carrière de l'engagement, aux flux du porteur `porteur` (`jetsDuPlan`), qu'aucune
+ *  rubrique n'offre. #7589 */
+export const tirerLePlan = (porteur: string, jets: readonly JetDeSource[]): GesteDuBrouillon => geste('tirerLePlan', porteur, jets);
 
 /** Le nom de la source `source` des dotations du brouillon `d` (`dotationsParSource`) : sa classe, son Niveau 1, son Niveau 2. */
 const nomDeLaSource = (d: CreatorDraft, source: ReturnType<typeof dotationsParSource>[number]['source'], cat: Catalogue): PlayerText | null =>

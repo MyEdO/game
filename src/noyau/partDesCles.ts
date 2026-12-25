@@ -59,13 +59,13 @@ export const PART_DES_CLES = {
   bank: 'bande', favors: 'bande', pendingOrders: 'bande', tradeRumours: 'bande',
   etatDeContagion: 'bande',
   lastUpkeepDay: 'bande', derniereAubeDeLaReserve: 'bande', lastNightDay: 'bande',
-  merchantStocks: 'bande', etalsDuJour: 'bande', recherchesDuMilieu: 'bande', sitesVisites: 'bande', sceneInstances: 'bande', fichesDesPnj: 'bande', objetsAuSol: 'bande', worldMap: 'bande',
+  merchantStocks: 'bande', etalsDuJour: 'bande', recherchesDuMilieu: 'bande', sitesVisites: 'bande', sceneInstances: 'bande', scenesNees: 'bande', fichesDesPnj: 'bande', objetsAuSol: 'bande', worldMap: 'bande',
 
   gameTime: 'monde', prochainId: 'monde', suiteDesBrouillons: 'monde', lignesAuJournal: 'monde', faitsDuTour: 'monde', combatsOuverts: 'monde',
   campaignDoc: 'monde', campaignSceneId: 'monde', contenuDuProjet: 'monde', chapitreDepuis: 'monde', clotureConsommee: 'monde',
   compagnieDuGroupe: 'monde', contratsOffertsAuGroupe: 'monde', exclusifsTenus: 'monde', personnagesTenus: 'monde', travelDayHours: 'monde', lieuOuvert: 'monde',
   etats: 'monde', identitesFigees: 'monde', tenants: 'monde', postesDesLieux: 'monde', attitudes: 'monde', entreprises: 'monde', fretDesLieux: 'monde',
-  ravitaillementEchange: 'monde', mecenes: 'monde', ruinesAnnoncees: 'monde', blocus: 'monde', guetRenforce: 'monde', jungle: 'monde',
+  ravitaillementEchange: 'monde', mecenes: 'monde', ruinesAnnoncees: 'monde', blocus: 'monde', guetRenforce: 'monde', jungle: 'monde', villes: 'monde',
   vessel: 'monde', remisesDeDocument: 'monde',
   modificateursDuMarcheDIntermede: 'monde', alterationsDuMarche: 'monde',
 

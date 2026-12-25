@@ -6,6 +6,7 @@ import type { Banc } from './banc.testkit';
 import { initialNet, type NetState } from './etat';
 import { castSpell } from './combatFlow';
 import { imposerLesD100 } from './battleRng.testkit';
+import { draineEtapes } from './cascade.testkit';
 
 export const netDuTest = (mode: 'hote' | 'invite', mySeat: number, invite: string): NetState => ({
   ...initialNet(), mode, mySeat, roomCode: 'ABC234', seatNames: { 0: 'Hôte', 1: 'Antoine' }, presence: {},
@@ -28,6 +29,7 @@ export function armerLeCarreau(banc: Banc, scene: Scene, creerSorcier: () => Com
   set({ party: sorciers, net });
   get().lancerLaScene(scene);
   get().lancerLeCombat('enc-mutants');
+  draineEtapes(get);
   get().fenetreValider('debutDuRound');
   const b = get().battle!;
   const [ennemi, ...autres] = b.combatants.filter((c) => c.kind === 'ennemi');

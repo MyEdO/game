@@ -4,6 +4,7 @@ import {
   compagnieParId,
   creationDuSiege,
   effectifDeLaCompagnie,
+  apercuDeLEngagement,
   engagementDeLaRecrue,
   entreeDe,
   estFrancTireur,
@@ -11,10 +12,8 @@ import {
   flowFromEffects,
   fxDuLieu,
   hashSeed,
-  herosDeLEngagement,
   intentionDAffectationAuPatron,
   lieuDuGroupe,
-  makeRNG,
   membresDeLaCompagnieDuGroupe,
   meteoDuLieu,
   MINUTES_PER_DAY,
@@ -99,8 +98,8 @@ function chefsPrets(o: PartieDeLHote, recrues: OffreDuRepaire): ChefPret[] {
   const premier = (r: (typeof liste)[number], i: number) => liste.findIndex((x) => metier(x) === metier(r)) === i;
   return [...liste.filter(premier), ...liste.filter((r, i) => !premier(r, i))].slice(0, CHEFS_PRETS).flatMap((r) => {
     const graine = hashSeed(`chef/${s.suiteDesBrouillons.graine}/${liste.indexOf(r)}`);
-    const engagement = engagementDeLaRecrue(o.partie, s.catalogue, r, graine, compagnieParId(s, s.compagnieDuGroupe)?.faction);
-    return engagement ? [{ engagement, heros: { ...herosDeLEngagement(engagement, fabriqueLocale(`chef-${liste.indexOf(r)}`), makeRNG(graine), s.catalogue), id: `chef-pret/${liste.indexOf(r)}` } }] : [];
+    const engagement = o.partie.leverUneRecrue(() => engagementDeLaRecrue(o.partie, s, r, graine, compagnieParId(s, s.compagnieDuGroupe)?.faction));
+    return engagement ? [{ engagement, heros: { ...apercuDeLEngagement(engagement, s, fabriqueLocale(`chef-${liste.indexOf(r)}`)), id: `chef-pret/${liste.indexOf(r)}` } }] : [];
   });
 }
 

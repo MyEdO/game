@@ -14,7 +14,7 @@ import { FLOW_VERBS, type FlowKey } from './flowVerbs';
 import type { HostJet } from './slotsDeJet';
 import type { CascadeStep, PendingAttack, PendingCascade } from './pendings';
 import { fenetreDuJeu } from './combatAuto';
-import { rollCrewRole } from './shipManeuver';
+import { rollCrewRole } from '../engine/crewMorale';
 import { makeRNG } from '../engine/dice';
 import { CRIT_TABLE_IDS } from './combatFlow';
 import { tableStepDef } from './cascade';
@@ -38,6 +38,7 @@ const ENTREES: EntreesDeLaPartie = { graine: 7, catalogue: CATALOGUE, cadence: '
 function leDuel() {
   const ouverture = creerPartie(etatInitialDuJeu(), ENTREES);
   ouverture.lancer({ party: [heroDuDuel()], scene: testScene(), projet: null, combatDirect: 'enc-mutants' });
+  for (const type of ['jetLancer', 'fenetreFermer'] as const) ouverture.envoyer({ type, args: ['cascade'] }); // les dés de naissance des Mutants, à leur graine
   ouverture.envoyer({ type: 'fenetreValider', args: ['debutDuRound'] });
   const garde = ouverture.etat();
   ouverture.fermer();

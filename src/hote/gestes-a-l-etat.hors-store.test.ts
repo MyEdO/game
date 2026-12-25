@@ -38,6 +38,7 @@ import { catalogueDeLaPartie } from './contenu';
 import { contenu as contenuDuCommun } from '../scenes/fixtures/contenuDuCommun';
 import { composerLeJeu } from './catalogue';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { naitreDOffice } from '../noyau/cascade.testkit';
 
 const CATALOGUE = catalogueDeLaPartie([]);
 
@@ -97,6 +98,7 @@ describe('une fenêtre de combat ne désigne que les combattants que son verbe a
   function leDuel() {
     const ouverture = creerPartie(etatInitialDuJeu(), ENTREES);
     ouverture.lancer({ party: [heroDuDuel()], scene: testScene(), projet: null, combatDirect: 'enc-mutants' });
+    naitreDOffice(() => ouverture.etat());
     ouverture.envoyer({ type: 'fenetreValider', args: ['debutDuRound'] });
     const garde = ouverture.etat();
     ouverture.fermer();
@@ -266,6 +268,7 @@ describe('un verbe de jet que son flux ferme ne se dessine pas, et dit pourquoi 
   it('attaque du duel : avant le jet, ni clôture ni dé fixé ; après, ni jet ni Localisation', { timeout: 120_000 }, () => {
     const ouverture = creerPartie(etatInitialDuJeu(), ENTREES);
     ouverture.lancer({ party: [heroDuDuel()], scene: testScene(), projet: null, combatDirect: 'enc-mutants' });
+    naitreDOffice(() => ouverture.etat());
     ouverture.envoyer({ type: 'fenetreValider', args: ['debutDuRound'] });
     const garde = ouverture.etat();
     ouverture.fermer();

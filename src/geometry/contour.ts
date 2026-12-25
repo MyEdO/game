@@ -183,11 +183,11 @@ export function contourSeCroise(contour: readonly Sommet[]): boolean {
   return false;
 }
 
-/** Intersection des droites des façades décalées depuis le contour de référence.
- * Les rangs de côtés et les unités du plan sont conservés dans les deux sens de parcours. */
+/** Intersection des droites des façades décalées depuis le contour de référence ; `biaisM` s'ajoute au retrait du début d'un
+ * côté à sa fin. Les rangs de côtés et les unités du plan sont conservés dans les deux sens de parcours. */
 export function contourDuNiveau(
   contour: readonly Sommet[],
-  retraits: readonly { niveau: number; cote: number; retraitM: number }[] | undefined,
+  retraits: readonly { niveau: number; cote: number; retraitM: number; biaisM?: number }[] | undefined,
   niveau: number,
   metresParUnite: number,
 ): { x: number; y: number }[] {
@@ -196,31 +196,36 @@ export function contourDuNiveau(
   const n = contour.length, aire = aireOrientee(contour);
   if (contourSeCroise(contour)) throw new Error('Le contour de référence se croise.');
   if (n < 3 || !Number.isFinite(aire) || aire === 0) throw new Error('Le contour de référence doit délimiter une surface.');
-  const distances = new Map<number, number>();
+  const distances = new Map<number, { retraitM: number; biaisM: number }>();
   for (const retrait of retraits ?? []) {
     if (retrait.niveau !== niveau) continue;
-    const { cote, retraitM } = retrait;
+    const { cote, retraitM, biaisM = 0 } = retrait;
     if (!Number.isInteger(cote) || cote < 0 || cote >= n) throw new Error(`Côté ${cote} hors du contour.`);
     if (distances.has(cote)) throw new Error(`Deux retraits sur le côté ${cote} au niveau ${niveau}.`);
     if (!Number.isFinite(retraitM) || retraitM === 0) throw new Error(`Le retrait du côté ${cote} doit être fini et non nul.`);
-    distances.set(cote, retraitM);
+    distances.set(cote, { retraitM, biaisM });
   }
   const orientation = Math.sign(aire);
   const pans = contour.map((a, i) => {
     const b = contour[(i + 1) % n], dx = b.x - a.x, dy = b.y - a.y;
     const longueur = Math.hypot(dx, dy);
     if (longueur <= EPS) throw new Error(`Le côté ${i} du contour de référence est de longueur nulle.`);
-    return { x: -orientation * dy / longueur, y: orientation * dx / longueur, d: (distances.get(i) ?? 0) / metresParUnite };
+    const { retraitM, biaisM } = distances.get(i) ?? { retraitM: 0, biaisM: 0 }, d = retraitM / metresParUnite;
+    const x = -orientation * dy / longueur, y = orientation * dx / longueur;
+    if (!biaisM) return { x, y, debut: d, fin: d };
+    // La normale du côté biaisé, et l'écart de chacun de ses bouts le long d'elle.
+    const biais = biaisM / metresParUnite, l = Math.hypot(longueur, biais), c = longueur / l, s = biais / l;
+    return { x: x * c - dx / longueur * s, y: y * c - dy / longueur * s, debut: d * c, fin: (d + biais) * c };
   });
   const points = contour.map(({ x, y }, i) => {
     const avant = (i + n - 1) % n, a = pans[avant], b = pans[i];
     const det = a.x * b.y - a.y * b.x;
     if (Math.abs(det) <= EPS) {
       if (a.x * b.x + a.y * b.y < 0) throw new Error(`Le contour fait demi-tour au sommet ${i}.`);
-      if (a.d !== b.d) throw new Error(`Les côtés alignés ${avant} et ${i} doivent avoir le même retrait.`);
-      return { x: x + b.x * b.d, y: y + b.y * b.d };
+      if (a.fin !== b.debut) throw new Error(`Les côtés alignés ${avant} et ${i} doivent avoir le même retrait.`);
+      return { x: x + b.x * b.debut, y: y + b.y * b.debut };
     }
-    return { x: x + (a.d * b.y - b.d * a.y) / det, y: y + (b.d * a.x - a.d * b.x) / det };
+    return { x: x + (a.fin * b.y - b.debut * a.y) / det, y: y + (b.debut * a.x - a.fin * b.x) / det };
   });
   for (const [i, a] of points.entries()) {
     const b = points[(i + 1) % n], normale = pans[i];

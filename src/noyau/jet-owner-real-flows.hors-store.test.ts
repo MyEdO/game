@@ -58,7 +58,7 @@ const verbs = (flux: string, list: RollVerb[]) => list.map((v) => `${NOM_DU_VERB
 /** Le verbe et les arguments du geste `verbe@flux` (`VerbesDeJet`), sur l'étape `etape` d'une cascade. */
 const geste = (cle: string, etape?: string): [string, unknown[]] => {
   const [verbe, flux] = cle.split('@');
-  return [verbe, [...(verbe === 'jetImposerLeResultat' ? [flux, 42] : [flux]), ...(etape ? [etape] : [])]];
+  return [verbe, [...(verbe === 'jetImposerLeResultat' ? [flux, 42] : verbe === 'jetDeciderLIssue' ? [flux, 'reussite'] : [flux]), ...(etape ? [etape] : [])]];
 };
 /** Verdict des 3 sièges pour un geste : [hôte, joueur, MJ]. */
 const seats = (cle: string, etape?: string) => [0, 1, 2].map((seat) => intentAllowedFor(g(), seat, ...geste(cle, etape)));
@@ -66,7 +66,7 @@ const seats = (cle: string, etape?: string) => [0, 1, 2].map((seat) => intentAll
 const etapeDeCourse = () => g().pendingCascade?.participants.find((e) => e.kind === 'course');
 
 const INFLUENCE: RollVerb[] = ['lancer', 'relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat'];
-const CORRUPTION_VERBS = verbs('corruption', [...INFLUENCE, 'resister']);
+const CORRUPTION_VERBS = verbs('corruption', [...INFLUENCE, 'deciderLIssue']);
 const HEAL_VERBS = verbs('soins', INFLUENCE);
 const RUN_VERBS = verbs('cascade', ['lancer', 'relancer', 'ajouterUnDR', 'forcerLaReussite', 'imposerLeResultat', 'pactiser']);
 const DISENGAGE_VERBS = verbs('desengagement', ['relancer', 'ajouterUnDR', 'pactiser', 'forcerLaReussite', 'imposerLeResultat']);

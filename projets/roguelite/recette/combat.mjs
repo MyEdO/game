@@ -16,6 +16,7 @@ import {
   membres,
   page,
   passer,
+  presserSilEst,
   recharger,
   surLaPartieFixe,
   contenu,
@@ -26,7 +27,7 @@ const b = await lancer();
 const echecs = [];
 /** Les héros que l'ouverture du combat laisse hors de vue : hors de l'écran, ou sous l'ordre du tour ou la fenêtre. */
 const herosCaches = (p) => p.evaluate(() => {
-  const devant = [...document.querySelectorAll('#combat :is(#ordre, .main #jet, .main .fenetre-nue)')].map((e) => e.getBoundingClientRect()).filter((r) => r.width);
+  const devant = [...document.querySelectorAll('#combat :is(#ordre, .main #jet, .main .fenetre-nue > .cadre)')].map((e) => e.getBoundingClientRect()).filter((r) => r.width);
   return [...document.querySelectorAll('#combat .pion.camp-heros .corps')].filter((e) => {
     const r = e.getBoundingClientRect(), [x, y] = [(r.left + r.right) / 2, (r.top + r.bottom) / 2];
     return x < 0 || y < 0 || x > innerWidth || y > innerHeight || devant.some((d) => x > d.left && x < d.right && y > d.top && y < d.bottom);
@@ -84,10 +85,10 @@ if (await p.isVisible('#combat')) {
     .map((el) => `${el.id || el.className} ${el.scrollWidth}/${el.clientWidth}`), l);
   const fenetre = await m.waitForSelector('#combat .main [data-zone^="fenetre."]', { timeout: 30_000 }).then(() => larges(), () => null);
   constater(!await herosCaches(m), `${l} × ${h} : le combat s'ouvre sur le groupe entier, que rien ne couvre`);
-  // Chaque fenêtre pressée jusqu'au tour d'un héros, ses gestes à l'écran sans défiler.
+  // Chaque fenêtre de jet jusqu'au premier coup reçu, ses gestes à l'écran sans défiler.
   const horsDeVue = [];
   let fenetres = 0;
-  for (let n = 0; n < 150 && !(await m.$('#combat .main > .scene-fixe #barre')); n++) {
+  const unPas = async () => {
     const gestes = await m.evaluate(() => {
       const [jet, suites] = ['#combat .main #jet', '#combat .main #suites'].map((s) => document.querySelector(s)?.getBoundingClientRect());
       return jet && suites && { titre: document.querySelector('#combat .main #jet > .ruban').textContent, tient: jet.left >= 0 && jet.right <= innerWidth && suites.top >= 0 && suites.bottom <= innerHeight };
@@ -96,8 +97,10 @@ if (await p.isVisible('#combat')) {
     if (gestes && !gestes.tient) horsDeVue.push(gestes.titre);
     const presse = (await fenetreDuCombat(m)) ?? (await m.$('#combat .main [data-zone^="fenetre."] [data-jeu]:not([disabled])'));
     if (presse) await presse.click();
+    else await presserSilEst(m, '#combat .main #fin [data-jeu]');
     await m.waitForTimeout(400);
-  }
+  };
+  for (let n = 0; n < 150 && !(await m.$('#combat .main > .scene-fixe #barre')); n++) await unPas();
   const tour = (await m.$('#combat .main > .scene-fixe #barre')) ? await larges() : null;
   const zoom = await m.evaluate(() => {
     const r = document.querySelector('#combat .ronds-du-zoom').getBoundingClientRect();
@@ -107,9 +110,10 @@ if (await p.isVisible('#combat')) {
   });
   await m.screenshot({ path: `${CAPTURES}/combat-${l}x${h}.png` });
   constater(fenetre?.length === 0, `${l} × ${h} : la fenêtre du combat posée, rien ne déborde en largeur${fenetre?.length ? ` → ${fenetre.join(', ')}` : ''}`);
-  constater(fenetres > 0 && !horsDeVue.length, `${l} × ${h} : les gestes de chaque fenêtre à l'écran sans défiler (${fenetres} fenêtre(s)${horsDeVue.length ? ` ; hors de vue : ${horsDeVue.join(', ')}` : ''})`);
   constater(zoom, `${l} × ${h} : les ronds du zoom en vue, hors du chrome et du tour`);
   constater(tour?.length === 0, `${l} × ${h} : le tour d'un héros posé, rien ne déborde en largeur${tour?.length ? ` → ${tour.join(', ')}` : ''}`);
+  for (let n = 0; n < 150 && !fenetres; n++) await unPas();
+  constater(fenetres > 0 && !horsDeVue.length, `${l} × ${h} : les gestes de chaque fenêtre à l'écran sans défiler (${fenetres} fenêtre(s)${horsDeVue.length ? ` ; hors de vue : ${horsDeVue.join(', ')}` : ''})`);
   // Le combat mené à son issue : le geste qui en sort est à l'écran, avec ou sans le butin d'une victoire (MyEdO/game#7160).
   await automatiser(m);
   let sortie = null;

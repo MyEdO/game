@@ -32,6 +32,7 @@ import { faitsDe } from '../engine/faits';
 import { applyOps } from '../engine/ops';
 import { campOf } from '../engine/relations';
 import { nomDe } from '../engine/nom';
+import { sourceDeLaGraine } from './rollSeam';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -139,23 +140,19 @@ describe('#621 — montures-possession spawnées en combat monté (LDB 14)', () 
     expect(banc.getState().battle!.over).toBe('defaite');
   });
 
-  it('une bête à statbloc CUSTOM garde son tirage figé et ses traits appris (LDB 77 l.108, LDB 23 l.130)', () => {
+  it('une bête à statbloc CUSTOM garde son profil saisi et ses traits appris (LDB 23 l.130)', () => {
     const hero = makeHero();
-    const charsRolled = {
-      'capacite-de-combat': 31, 'capacite-de-tir': 4, force: 42, endurance: 37, initiative: 23,
-      agilite: 33, dexterite: 6, intelligence: 12, 'force-mentale': 9, sociabilite: 7,
-    };
     const destrier: Possession = {
       uid: 'pos-destrier-custom', ownerId: hero.id, nature: 'bete',
       ref: { custom: { type: 'statblock', label: 'Destrier', char: { 'capacite-de-combat': 25, force: 40, endurance: 35, M: 8 }, traits: [{ id: 'belliqueux' }] } },
-      charsRolled, learnedTraits: ['dresse-monture'],
+      learnedTraits: ['dresse-monture'],
       location: { kind: 'avec-son-proprietaire' }, items: [],
     };
     startFixtureCombat(hero, [destrier]);
 
     const mount = banc.getState().battle!.combatants.find((c) => c.id === 'pos-destrier-custom');
     expect(mount, 'Belliqueux mais Dressé (Monture) appris : montée en combat').toBeTruthy();
-    expect(mount!.characteristics).toEqual(charsRolled);
+    expect(mount!.characteristics).toMatchObject({ 'capacite-de-combat': 25, force: 40, endurance: 35 });
     expect(mount!.traits?.map((t) => t.id)).toContain('dresse-monture');
   });
 
@@ -268,7 +265,7 @@ describe('#4804 — la bête-compagnon entre en rencontre comme membre du groupe
     banc.abandonner();
     const battle = banc.getState().battle!;
     const cheval = inBattleId(battle, 'pos-cheval-pied')!;
-    const invoque = spawnEnemy({ ref: 'mutant' }, 'invocation-alliee', undefined);
+    const invoque = spawnEnemy({ ref: 'mutant' }, 'invocation-alliee', undefined, sourceDeLaGraine);
     invoque.kind = 'heros';
     invoque.summon = { byId: hero.id };
     invoque.pos = freeTilesNear(banc.getState().scene!, battle, cheval.pos!, 1, invoque, catalogueDuProcessus())[0];

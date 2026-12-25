@@ -59,7 +59,7 @@ import {
   vehiculeAuPas,
   vehiculeHorsDUsage,
 } from './problemeDeVehicule';
-import { bandStep, choiceStep, dieStep, displayStep, idDansLaSequence, monoStep, stepPrecision, tableStep } from './rollSeam';
+import { bandStep, choiceStep, dieStep, displayStep, idDansLaSequence, monoStep, sourceSansDe, stepPrecision, tableStep } from './rollSeam';
 import {
   SEQUENCE_HARD_MAX_ROUNDS,
   type MancheClose,
@@ -260,7 +260,7 @@ function atteler(s: JeuLu, camps: CampsDePoursuite): Pick<CourseEnPoints, 'fuyar
   const cocher = maxBy(bord.filter((h) => peutTenter(h, CONDUITE_D_ATTELAGE, cat)), (h) => testValue(h, CONDUITE_D_ATTELAGE, undefined, cat))?.item;
   const bete = trait && garanti(mountProfileById(trait.montureId, cat)?.creatureIds[0], trait.montureId, 'bête de trait');
   if (!cocher || !bete) return { fuyards: camps.fuyards, poursuivants: camps.poursuivants, ...(camps.fiches ? { fiches: camps.fiches } : {}), figurants: [] };
-  const betes = spawnEnemy({ ref: bete }, 'attelage', undefined, undefined, cat);
+  const betes = spawnEnemy({ ref: bete }, 'attelage', undefined, sourceSansDe, undefined, cat);
   return {
     fuyards: camps.fuyards, poursuivants: camps.poursuivants, [role]: camps[role].filter((c) => c.id === cocher.id), fiches: [...(camps.fiches ?? []), betes], figurants: [betes.id],
     attelage: { cocher: cocher.id, betes: betes.id, passagers: bord.filter((h) => h !== cocher).map((h) => h.id) },
@@ -707,7 +707,7 @@ function etapeDEpreuve(get: Get, set: Set, step: CascadeStep, id: string, o: Obs
   const { test: { difficulty, ...sujet }, passant } = o.epreuve;
   let qui = coureur(get, id).h;
   if (passant) {
-    qui = spawnEnemy({ ref: passant.id }, `passant-${step.id}`, undefined, undefined, cat);
+    qui = spawnEnemy({ ref: passant.id }, `passant-${step.id}`, undefined, sourceSansDe, undefined, cat);
     changer(get, set, (p) => ({ fiches: [...(p.fiches ?? []), qui], figurants: [...p.figurants, qui.id] }));
   }
   return monoStep({ ...carte(get, 'courseEpreuve', id, { rangee: o.id }), id: `${step.id}-epreuve`, label: dataLabel(o.label), ...testDe(qui), test: sujet, difficulty, stake: enjeu(cat) }, cat);
@@ -792,7 +792,7 @@ export const TABLES = {
       const s = get();
       const cat = catalogueDu(s);
       souffler(get, set, id);
-      const applique = issueDeLaRecuperation(get, prisDe(get, step), { ...step, result: r });
+      const applique = issueDeLaRecuperation(get, set, prisDe(get, step), { ...step, result: r });
       set(touchActors(get()));
       const enlise = laCourse(get).enlises[id];
       if (!enlise) return { applique };

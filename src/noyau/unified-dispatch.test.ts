@@ -17,6 +17,7 @@ import { draineEtapes } from './cascade.testkit';
 import { reluDans } from './combatDeTest.testkit';
 import { etatDeTourNeuf } from './combatFlow';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 
 /**
  * DISPATCHER UNIQUE des effets déclenchés (principe : « peu importe le KIND — Trait, Talent, Atout, État,
@@ -198,8 +199,8 @@ describe('Un Trait vidé au 5e par sa variante : sans effet au 5e, le sien en 4e
     const cat = catalogueAvec(ajouts, { regles: {}, coeur });
     const trait = [{ id: VIDE }];
     const c = porte === 'profil'
-      ? creatureToCombatant({ ...FICHE, traits: trait } as never, 'e1', undefined, undefined, cat)
-      : creatureToCombatant(FICHE, 'e1', undefined, { optionals: trait } as never, cat);
+      ? creatureToCombatant({ ...FICHE, traits: trait } as never, 'e1', sourceDeLaGraine, undefined, undefined, cat)
+      : creatureToCombatant(FICHE, 'e1', sourceDeLaGraine, undefined, { optionals: trait } as never, cat);
     fireTriggers((() => ({ catalogue: cat, battle: { combatants: [c] } })) as never, c, 'onStartled', {});
     return { porte: (c.traits ?? []).some((t) => t.id === VIDE), sonne: stacks(c, 'sonne'), force: effectiveChar(c, 'force', cat) };
   };

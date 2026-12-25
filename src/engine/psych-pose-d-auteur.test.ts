@@ -48,10 +48,11 @@ describe('préconditions de forme', () => {
 describe('schéma de la pose d’auteur (LDB 21 l.56, l.17-19)', () => {
   const parse = (op: unknown) => parserSousCatalogue(gameOpSchema, op, catalogueDuProcessus());
 
-  it('refuse une entrée qui en devient une autre (`becomes`), jamais posée telle quelle', () => {
-    const refus = parse(opPsy.pose(devenant!.id));
-    expect(refus.success).toBe(false);
-    expect(JSON.stringify(refus.error?.issues)).toMatch(/becomes/);
+  it('une Terreur nomme son Indice, et ne se pose jamais subie telle quelle', () => {
+    expect(devenant!.resolution, 'prémisse : elle se joue par son Test').toBe('terreur');
+    expect(parse(opPsy.pose(devenant!.id, { indice: 1 })).success).toBe(true);
+    expect(parse(opPsy.pose(devenant!.id)).error?.issues.map((i) => i.path)).toEqual([['indice']]);
+    expect(parse(opPsy.pose(devenant!.id, { indice: 1, active: true })).error?.issues.map((i) => i.path)).toEqual([['active']]);
     expect(parse(opPsy.pose(devenue!.id, { indice: 1 })).success).toBe(true);
   });
 

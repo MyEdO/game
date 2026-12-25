@@ -29,7 +29,6 @@ import type { Scene } from './monde/scene';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { BuiltCascadeStep } from './stepBrand';
 import { worldStep } from './rollSeam';
-import { horsDeSaScene } from './cascade';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { applyEffects, applyEffectsLoot, jouerFlowEntier } from './combatEffects';
 import { t } from '../i18n';
@@ -91,17 +90,16 @@ export const TABLES = {
       // L'issue se lit à la rangée de seuil, ou à sa trace hors fenêtre (`unwitnessedTraceLines`). #7082
       if (!step.result.success) return {};
       const lignes: EntreeDuJournal[] = [];
-      // Une transition au premier niveau s'annonce avant de jouer ; une branche jouée sur-le-champ qui quitte la scène
-      // se constate après, ses effets déjà joués. #4115
-      const annoncee = perilInterrupts(peril.effects, get().scene?.id);
-      if (!annoncee) jouerFlowEntier(applyEffectsLoot(get, set, peril.effects, peril.label)); // trouvaille d'auteur → fenêtre d'attribution
-      if (annoncee || horsDeSaScene(get(), step)) {
+      // Une transition au premier niveau s'annonce avant de jouer ; un effet qui quitte la scène en jouant arrête le jour
+      // au goulot des étapes (`sceneDeLEtape`). #4115
+      if (perilInterrupts(peril.effects, get().scene?.id)) {
         set({ travelPlan: { ...get().travelPlan!, interrupted: true } });
-        if (annoncee) lignes.push(...(tablesPosees().interruptionsDePeril[String(step.meta?.interruptId ?? '')]?.(get, set, peril.effects) ?? []));
+        lignes.push(...(tablesPosees().interruptionsDePeril[String(step.meta?.interruptId ?? '')]?.(get, set, peril.effects) ?? []));
         // Les périls RESTANTS n'ont plus lieu d'être : le trajet s'arrête ici. La troncature — et non
         // l'ouverture du combat — est ce qui garantit que leurs dés ne se tirent pas (parité du `break`).
         return { applique: lignes, stopSequence: true };
       }
+      jouerFlowEntier(applyEffectsLoot(get, set, peril.effects, peril.label)); // trouvaille d'auteur → fenêtre d'attribution
       return { applique: lignes };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,

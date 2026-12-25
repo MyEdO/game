@@ -50,6 +50,7 @@ import {
   compagniesDuParticipant,
   effectifDeLaCompagnie,
   lieuJoueAilleurs,
+  herosPlaces,
   membreParId,
   participantDeLaCompagnie,
   sansSurvivant,
@@ -127,10 +128,19 @@ const lever = (flag: string) => ({ kind: 'effet', effet: { type: 'setFlag', flag
 const poser = (flag: string, heroId?: string) => effet(lever(flag).effet as Effect, heroId);
 /** Les drapeaux de la bande `id`. */
 const drapeaux = (o: PartieAuGroupe, id: string) => compagnieParId(o.partie.etat(), id)!.flags ?? {};
+/** Tranche chaque fenêtre de Destin par la survie, et joue les séquences qu'elle rouvre. LDB 17 l.31 */
+function survivreAuDestin(o: PartieAuGroupe): void {
+  while (o.partie.etat().pendingFateSave) {
+    expect(geste(o, 'fenetreChoisir', 'destin', 'issue', 'survivre')).toBeNull();
+    draineCascade(() => o.partie.etat());
+  }
+}
+
 /** Résout le tour, joue les séquences qu'il ouvre jusqu'à la dernière, et relit le monde comme à la fin de chaque geste. */
 function resoudre(o: PartieAuGroupe): void {
   expect(geste(o, 'resoudreLeTour')).toBeNull();
   draineCascade(() => o.partie.etat());
+  survivreAuDestin(o);
   const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
   relireLesConditionsDEtat(get, set);
 }
@@ -224,7 +234,7 @@ function veilleur() {
   /** Passe à la minute `gameTime` par l'entretien, relève chaque nuit due, remise ou ouverte à l'écran, et joue ses fenêtres. */
   const jusquA = (gameTime: number) => {
     get().avancerLHorloge(gameTime - get().gameTime);
-    runDailyUpkeep(get, set, { onDeferTest: (x) => { if (x.kind === 'cauchemar') nuits.push(x.heroId); }, onContagion: () => {} });
+    runDailyUpkeep(get, set, { onDeferTest: (x) => { if (x.kind === 'cauchemar') nuits.push(x.heroId); }, onContagion: () => {}, onCamp: () => {} });
     const { pendingCascade, suspendedCascades } = get();
     for (const etape of [pendingCascade, ...suspendedCascades].flatMap((c) => c?.participants ?? [])) {
       if (etape.kind === 'cauchemar') nuits.push(...(etape.participants ?? []).map((r) => r.id));
@@ -244,7 +254,7 @@ function troublerLesNuits(): void {
 /** Tue les héros `ids`, où qu'ils se tiennent, leur Destin dépensé d'abord, par le Flow que chacun porte. */
 const tuer = (o: PartieAuGroupe, ...ids: string[]) => {
   const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
-  for (const heroId of ids) while (membreParId(get(), heroId) && !membreParId(get(), heroId)!.dead) runFlow(get, set, { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'kill' }] } as Effect }, 'Mort', { heroId });
+  for (const heroId of ids) runFlow(get, set, { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'gainResource', resource: 'fate', amount: -10 }, { op: 'kill' }] } as Effect }, 'Mort', { heroId });
   draineCascade(() => o.partie.etat());
   relireLesConditionsDEtat(get, set);
 };
@@ -545,11 +555,13 @@ describe('le Test d’un réserviste d’un autre siège (MyEdO/game#6356)', () 
 
   it('« Tout résoudre » la mène au bilan, qu’elle lit chez elle et clôt ; le tour reprend sans que Marc y touche', () => {
     const { joueur, bande, etat } = auTestDAnna();
+    // Une fenêtre toute à elle : sans le camp de la bande de Marc, dont la même aube ouvre le Test.
+    garanti(jeuBranche(), 'jeu', 'partie branchée').set(({ pendingCascade: c }: Jeu) => ({ pendingCascade: { ...c!, participants: c!.participants.filter((e) => siegeDe(etat(), e.actorId) === 1) } }));
     const coups = [joueur.auSiege(1, 'jetLancer', ['cascade'], null)];
     const { cursor, participants } = etat().pendingCascade!;
     expect([cursor, joueur.siegeDeLaFenetre()], 'au bilan').toEqual([participants.length, 1]);
     const chez = relire(fenetreDeLaBande(etat(), bande)).partie.etat().pendingCascade!;
-    expect([chez.cursor, chez.participants.map((e) => e.actorId)]).toEqual([2, ['anna', 'garde']]);
+    expect([chez.cursor, chez.participants.map((e) => e.actorId)]).toEqual([3, ['anna', 'garde', 'anna']]);
     coups.push(joueur.auSiege(1, 'fenetreFermer', ['cascade'], null));
     expect([coups.flatMap((c) => c.resultats.map((r) => r.issue)), etat().pendingCascade?.participants[0].id === participants[0].id]).toEqual([['appliquee', 'appliquee'], false]);
   });
@@ -560,8 +572,8 @@ describe('le Test d’un réserviste d’un autre siège (MyEdO/game#6356)', () 
     const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
     set((s: Jeu) => ecrireActeur(s, ['anna', 'garde', 'carl'], (h) => ({ ...h, nightmares: true })));
     get().avancerLHorloge(MINUTES_PER_DAY);
-    runDailyUpkeep(get, set, { onDeferTest: () => {}, onContagion: () => {} });
-    const rangees = (c: Jeu['pendingCascade']) => c!.participants.flatMap((e) => e.participants?.map((r) => r.id) ?? [e.actorId]).sort();
+    runDailyUpkeep(get, set, { onDeferTest: () => {}, onContagion: () => {}, onCamp: () => {} });
+    const rangees = (c: Jeu['pendingCascade']) => [...new Set(c!.participants.flatMap((e) => e.participants?.map((r) => r.id) ?? [e.actorId]))].sort();
     expect([rangees(get().pendingCascade), rangees(fenetreDeLaBande(get(), bande).data.pendingCascade), rangees(fenetreDeLaBande(get(), carl).data.pendingCascade)])
       .toEqual([['anna', 'carl', 'garde'], ['anna', 'garde'], ['carl']]);
   });
@@ -673,7 +685,9 @@ describe('les minuteries d’une session', () => {
     const dUnTrait = jouer(false);
     const tous = { avant: true, apres: true, fin: true, ensuite: true };
     expect(dUnTrait).toMatchObject({ drapeaux: [tous, tous], minuteries: [0, undefined], numero: 2 });
-    expect(new Set(dUnTrait.etapes.map((e) => String(e))), 'chaque Test du tour, aux deux bandes').toEqual(new Set([
+    const [camps, tests] = [true, false].map((camp) => dUnTrait.etapes.map((e) => String(e)).filter((e) => e.startsWith('campement') === camp));
+    expect(camps, 'le camp de chaque bande').toEqual(expect.arrayContaining(['campement,anna', 'campement,meneur']));
+    expect(new Set(tests), 'chaque Test du tour, aux deux bandes').toEqual(new Set([
       'jetDeTestDeScene,', ...['anna', 'garde', 'meneur'].flatMap((id) => [`cauchemar,${id}`, `dessoulage,${id}`]),
     ]));
     expect(jouer(true)).toEqual(dUnTrait);
@@ -931,6 +945,7 @@ describe('la save d’une session', () => {
         const d = ouvrirLaRencontre(o, JEU_A_RESERVE);
         rendreLaRencontreJouee(o, d, jouerLeCombat(d, [d.lancement]).issue);
         draineCascade(() => o.partie.etat());
+        survivreAuDestin(o);
         batailles++;
       }
     };
@@ -1087,7 +1102,7 @@ describe('la partie d’une bande chez son joueur', () => {
     const vus = () => {
       const jeu = garanti(jeuBranche(), 'jeu', 'partie branchée');
       jeu.get().avancerLHorloge(joursParSemaine() * MINUTES_PER_DAY);
-      return runDailyUpkeep(jeu.get, jeu.set, { onDeferTest: () => {}, onContagion: () => {} })
+      return runDailyUpkeep(jeu.get, jeu.set, { onDeferTest: () => {}, onContagion: () => {}, onCamp: () => {} })
         .flatMap(({ entree }) => (entree.sorte === 'fait' && entree.fait.genre === 'gages' ? [entree.fait.cible] : []));
     };
     const { chez } = chezElle(o, bande);
@@ -1295,6 +1310,12 @@ describe('la semaine d’une bande se vit en ligne comme en solo', () => {
   /** Donne au héros `id` `n` rations et `brass` sous. */
   const pourvoir = (id: string, n: number, brass = 0) =>
     effet({ type: 'ops', on: 'heros', ops: [{ op: 'money', montant: { brass } }, ...Array.from({ length: n }, () => ({ op: 'giveTrapping', objet: { id: 'ration' } }))] } as unknown as Effect, id);
+  /** Chacun assez endurant pour que la faim ne tue personne en deux semaines. LDB 18 l.342 */
+  const endurcir = (o: PartieAuGroupe) => {
+    o.partie.etat();
+    const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
+    set(ecrireActeur(get(), herosPlaces(get()).map((h) => h.id), (h) => ({ ...h, characteristics: { ...h.characteristics, endurance: 90 } })));
+  };
   const FRACTURE = { uid: 't', label: 'Fracture', location: 'brasG', recoveryDays: 30, ops: [] };
   /** Ce que porte la bande d'Anna, posé au monde avant son départ. */
   const BANDES: [string, (o: PartieAuGroupe, bande: string) => void][] = [
@@ -1327,6 +1348,7 @@ describe('la semaine d’une bande se vit en ligne comme en solo', () => {
    *  est rendue. */
   const partir = (preparer: (o: PartieAuGroupe, bande: string) => void, nuits: number) => {
     const { o, bande } = session(E, [], () => {}, SEMAINE);
+    endurcir(o);
     preparer(o, bande);
     jouerLesGestesAttendus(o, [], {}, () => null);
     const { partie, refus } = o.partie.envoyerLaBande(bande);
@@ -1369,8 +1391,11 @@ describe('la semaine d’une bande se vit en ligne comme en solo', () => {
       o.partie.etat();
       garanti(jeuBranche(), 'jeu', 'partie branchée').set({ possessions: [{ uid: 'pos-1', ownerId: id, nature: 'bete', ref: { id: 'cheval' }, location: { kind: 'avec-son-proprietaire' }, items: [] } as never] });
     }],
-    ['une maladie au Test quotidien, puis sa fin de Durée', 'maladie-persistance', (o, id) => changer(o, id, {
-      diseases: [{ id: 'infection-mineure', phase: 'active', symptoms: [{ symptomId: 'blesse' }], minutesLeft: 20 * MINUTES_PER_DAY, durationMinutes: 20 * MINUTES_PER_DAY }],
+    ['une maladie au Test quotidien, une autre à sa fin de Durée', 'maladie-persistance', (o, id) => changer(o, id, {
+      diseases: [
+        { id: 'infection-mineure', phase: 'active', symptoms: [{ symptomId: 'blesse' }], minutesLeft: 20 * MINUTES_PER_DAY, durationMinutes: 20 * MINUTES_PER_DAY },
+        { id: 'blessure-purulente', phase: 'active', symptoms: [{ symptomId: 'persistant' }], minutesLeft: 4 * MINUTES_PER_DAY, durationMinutes: 4 * MINUTES_PER_DAY, persistDifficulty: 'intermediaire' },
+      ],
     })],
     ['un poison', null, (o, id) => changer(o, id, { conditions: [{ id: 'empoisonne', value: 2, roundsLeft: 30 }] })],
     ['les gages d’un membre', null, (o, id, autre) => {
@@ -1395,7 +1420,7 @@ describe('la semaine d’une bande se vit en ligne comme en solo', () => {
     .map(([ou, ouvrir, nourrie]) => [quoi, ou, etape, poserLIncident, ouvrir, nourrie] as [string, string, string | null, (typeof INCIDENTS)[number][2], typeof seul, boolean])),
   )('entretien de deux semaines, %s, %s : aucune étape due ne se perd', (_quoi, _ou, etape, poserLIncident, ouvrir, nourrie) => {
     const { o, affame, nourri } = ouvrir();
-    o.partie.etat();
+    endurcir(o);
     if (nourrie) pourvoir(nourri, 20);
     poserLIncident(o, affame, nourri);
     passer(o, 9);

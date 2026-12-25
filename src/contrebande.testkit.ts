@@ -6,6 +6,7 @@ import { withBourseMoney } from './engine/bourse';
 import { resetDesFixes, setDesFixes } from './engine/fixedDie';
 import { idsDeTest } from './engine/idsDeTest.testkit';
 import { imposerLesD100 } from './noyau/battleRng.testkit';
+import { naitreDOffice } from './noyau/cascade.testkit';
 import { acheterAuMarche, etapeCourante } from './noyau/cargaison.testkit';
 import { tousLesHerosDeScenario } from './scenes/test-scenarios/_heros';
 import { jouerLeJeu } from './hote/jouerLeJeu';
@@ -87,10 +88,11 @@ function contrebandiers(campagne: PartieDeCampagne, depart: string) {
     }
     throw new Error(`le groupe n’arrive pas à ${lieu}`);
   };
-  /** Le contrôle tiré à une fouille, la cargaison cachée au d100 `d100`. */
+  /** Le contrôle tiré à une fouille, ses gardes nés, la cargaison cachée au d100 `d100`. */
   const etreFouille = (d100: number) => {
     geste('jetImposerLeResultat', 'cascadeTirage', 6, etapeCourante(etat).id);
     geste('jetValider', 'cascade');
+    naitreDOffice(etat);
     expect(etapeCourante(etat)).toMatchObject({ kind: 'testOppose', actorId: contrebandier.id });
     jeter(d100);
   };

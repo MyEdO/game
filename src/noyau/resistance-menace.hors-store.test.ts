@@ -13,7 +13,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
- * Talent « Résistance (Menace) » CÂBLÉ sur les flux de jet (LDB 10 l.1016-1020) — verbe `resister` de la
+ * Talent « Résistance (Menace) » CÂBLÉ sur les flux de jet (LDB 10 l.1016-1020) — verbe `deciderLIssue` de la
  * fabrique rollFlow (MÊME mécanisme d'auto-succès que la Résilience, autre ressource : 1× par spec et
  * par séance) : le Test tagué `menace` réussit d'office avec DR = Bonus d'Endurance. Le tag `menace` ET
  * la spec du talent sont des ids stables : exposition à la Corruption ('corruption'),
@@ -42,13 +42,13 @@ function setBattle(combatants: Combatant[]) {
 }
 
 describe('Résistance (Corruption) — exposition (modale pendingCorruption, LDB 19 l.23-75)', () => {
-  it('l’Effet corruptionExposure tague la modale `menace: corruption` ; `jetResister@corruption` = auto-succès à DR = BE + spec consommée', () => {
+  it('l’Effet corruptionExposure tague la modale `menace: corruption` ; `jetDeciderLIssue@corruption` = auto-succès à DR = BE + spec consommée', () => {
     const a = hero();
     banc.setState({ party: [a] });
     applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', level: 'moderee', nature: 'physique', heroId: a.id }]);
     const pc = banc.getState().pendingCorruption!;
     expect(pc.menace).toBe('corruption');
-    banc.getState().jetResister('corruption');
+    banc.getState().jetDeciderLIssue('corruption', 'reussite');
     const done = banc.getState().pendingCorruption!;
     expect(done.success).toBe(true);
     expect(done.sl).toBe(bonus(43)); // « utilisez votre Bonus d'Endurance comme DR » → 4
@@ -62,18 +62,18 @@ describe('Résistance (Corruption) — exposition (modale pendingCorruption, LDB
     const a = hero();
     banc.setState({ party: [a] });
     applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', level: 'mineure', nature: 'physique', heroId: a.id }]);
-    banc.getState().jetResister('corruption');
+    banc.getState().jetDeciderLIssue('corruption', 'reussite');
     banc.getState().jetValider('corruption');
     // 2e exposition, même séance : la spec est consommée → le verbe ne fait RIEN (pas de jet posé).
     applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', level: 'mineure', nature: 'physique', heroId: a.id }]);
-    banc.getState().jetResister('corruption');
+    banc.getState().jetDeciderLIssue('corruption', 'reussite');
     expect(banc.getState().pendingCorruption!.roll).toBeUndefined();
     banc.getState().jetLancer('corruption'); // le jet normal reste possible
     banc.getState().jetValider('corruption');
     // Début de séance (couture UNIQUE restoreFortune) → compteur remis, le talent est de nouveau offert.
     banc.getState().restaurerLaFortune();
     applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', level: 'mineure', nature: 'physique', heroId: a.id }]);
-    banc.getState().jetResister('corruption');
+    banc.getState().jetDeciderLIssue('corruption', 'reussite');
     expect(banc.getState().pendingCorruption!.success).toBe(true);
   });
 
@@ -84,7 +84,7 @@ describe('Résistance (Corruption) — exposition (modale pendingCorruption, LDB
     applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', level: 'mineure', nature: 'physique', heroId: a.id }]);
     banc.getState().jetLancer('corruption');
     expect(banc.getState().pendingCorruption!.success).toBe(false);
-    banc.getState().jetResister('corruption'); // rattrapage post-échec
+    banc.getState().jetDeciderLIssue('corruption', 'reussite'); // rattrapage post-échec
     expect(banc.getState().pendingCorruption!.success).toBe(true);
     expect(banc.getState().party[0].usagesDeSeance).toEqual({ 'resistance|corruption': 1 });
   });
@@ -100,7 +100,7 @@ describe('Résistance (Corruption) — exposition (modale pendingCorruption, LDB
     banc.getState().jetLancer('corruption');
     const jet = banc.getState().pendingCorruption!;
     expect({ roll: jet.roll, target: jet.target, success: jet.success, sl: jet.sl }).toEqual({ roll: 40, target: 43, success: true, sl: 0 });
-    banc.getState().jetResister('corruption');
+    banc.getState().jetDeciderLIssue('corruption', 'reussite');
     expect(banc.getState().pendingCorruption!.sl).toBe(bonus(43)); // DR = Bonus d'Endurance = 4
     expect(banc.getState().party[0].usagesDeSeance).toEqual({ 'resistance|corruption': 1 });
     banc.getState().jetValider('corruption');
@@ -116,7 +116,7 @@ describe('Résistance (Corruption) — exposition (modale pendingCorruption, LDB
     applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', level: 'majeure', nature: 'physique', heroId: a.id }]);
     banc.getState().jetLancer('corruption');
     expect(banc.getState().pendingCorruption!.sl).toBe(bonus(43));
-    banc.getState().jetResister('corruption');
+    banc.getState().jetDeciderLIssue('corruption', 'reussite');
     expect(banc.getState().pendingCorruption!.roll).toBe(2); // le jet naturel tient
     expect(banc.getState().party[0].usagesDeSeance).toBeUndefined();
   });
@@ -125,7 +125,7 @@ describe('Résistance (Corruption) — exposition (modale pendingCorruption, LDB
     const a = hero({ talents: [{ talentId: 'resistance', spec: 'poison', times: 1 }] });
     banc.setState({ party: [a] });
     applyEffects(banc.getState, banc.setState, [{ type: 'corruptionExposure', level: 'mineure', nature: 'physique', heroId: a.id }]);
-    banc.getState().jetResister('corruption');
+    banc.getState().jetDeciderLIssue('corruption', 'reussite');
     expect(banc.getState().pendingCorruption!.roll).toBeUndefined();
     expect(banc.getState().party[0].usagesDeSeance).toBeUndefined();
   });
@@ -140,7 +140,7 @@ describe('Résistance (Mutation) — Test de SEUIL de Corruption (LDB 19 l.70)',
     const pc = banc.getState().pendingCorruption!;
     expect(pc.kind).toBe('seuil');
     expect(pc.menace).toBe('mutation');
-    banc.getState().jetResister('corruption');
+    banc.getState().jetDeciderLIssue('corruption', 'reussite');
     expect(banc.getState().pendingCorruption!.success).toBe(true);
     banc.getState().jetValider('corruption');
     expect((a.mutations ?? []).length).toBe(0); // contenu « pour cette fois »
@@ -149,7 +149,7 @@ describe('Résistance (Mutation) — Test de SEUIL de Corruption (LDB 19 l.70)',
 });
 
 describe('Résistance (Maladie) — Contraction de fin de combat (LDB 20 l.25/51)', () => {
-  it('étape `maladieDeFinDeCombat` taguée `menace: maladie` ; jetResister@cascade → réussite à DR = BE → PAS de contraction', () => {
+  it('étape `maladieDeFinDeCombat` taguée `menace: maladie` ; jetDeciderLIssue@cascade → réussite à DR = BE → PAS de contraction', () => {
     const a = hero({ diseaseExposure: [{ disease: 'blessure-purulente' }] });
     setBattle([a]);
     banc.setState({ party: [hero()] });
@@ -160,7 +160,7 @@ describe('Résistance (Maladie) — Contraction de fin de combat (LDB 20 l.25/51
     const bande = p.participants.find((s) => s.kind === 'maladieDeFinDeCombat')!;
     const row = bande.participants!.find((r) => r.id === a.id)!;
     expect(row.menace).toBe('maladie');
-    banc.getState().jetResister('cascadeEnBande', row.id);
+    banc.getState().jetDeciderLIssue('cascadeEnBande', 'reussite', row.id);
     const rolled = banc.getState().pendingCascade!.participants
       .find((s) => s.id === bande.id)!.participants!.find((r) => r.id === a.id)!;
     expect(rolled.result).toEqual({ roll: 1, target: row.target, sl: bonus(43), success: true, forcee: true });
@@ -171,7 +171,7 @@ describe('Résistance (Maladie) — Contraction de fin de combat (LDB 20 l.25/51
 });
 
 describe('Résistance (Magie) — opposition à un Sort (« résister aux sorts »)', () => {
-  it('pendingCastOpposition tagué `menace: magie` ; jetResister@opposition → la cible RÉSISTE (DR = BE)', () => {
+  it('pendingCastOpposition tagué `menace: magie` ; jetDeciderLIssue@opposition → la cible RÉSISTE (DR = BE)', () => {
     const a = hero();
     const foe = hero({ id: 'e', label: 'E', kind: 'ennemi', talents: [] });
     banc.setState({ party: [a] });
@@ -183,7 +183,7 @@ describe('Résistance (Magie) — opposition à un Sort (« résister aux sorts 
       } as never,
       pendingCastOpposition: { participants: [{ id: a.id, interactive: true, result: null }], test: { characteristic: 'force-mentale' }, menace: 'magie' } as never,
     });
-    banc.getState().jetResister('opposition', a.id);
+    banc.getState().jetDeciderLIssue('opposition', 'reussite', a.id);
     const part = banc.getState().pendingCastOpposition!.participants[0];
     expect(part.result!.resisted).toBe(true);
     expect(part.result!.oppose.sl).toBe(bonus(43));

@@ -33,6 +33,7 @@ import type { Combatant } from './types';
 import { bourseOf, bourseInstanceOf, setBourseBrass } from './bourse';
 import { toBrass } from './money';
 import { itemFromTrappingById, unitesDeLObjet, wornArmourPoints } from './items';
+import { sourceDeLaGraine } from '../noyau/rollSeam';
 
 const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 const findCreatureById = (id: string) => entreeDe('creatures', id, cat);
@@ -42,7 +43,7 @@ const findTrappingById = (id: string) => entreeDe('trappings', id, cat);
 
 const porte = (p: ParcoursDeCarriere, id = 'pnj', sous = cat): Combatant => {
   const c = combattantDeTest({ id });
-  porterAuParcours(c, p, sous);
+  porterAuParcours(c, p, sourceDeLaGraine, sous);
   return c;
 };
 const avances = (c: Combatant, id: string, spec?: string) => c.skills.find((s) => s.id === id && s.spec === spec)?.advances;
@@ -104,7 +105,7 @@ describe('ce qu’un Talent ajoute aux carrières est de carrière dès le Nivea
   it('un Talent tenu avant le parcours ajoute dès le Niveau 1 ; une Compétence « au choix » ajoutée reçoit une spécialisation', () => {
     const tenu = (talentId: string) => {
       const c = combattantDeTest({ id: 'pnj', talents: [{ talentId, times: 1 }] });
-      porterAuParcours(c, { carrieres: { medecin: 2 } }, cat);
+      porterAuParcours(c, { carrieres: { medecin: 2 } }, sourceDeLaGraine, cat);
       return c;
     };
     expect(avances(tenu('voyageur-aguerri'), 'savoir', 'region')).toBe(10);
@@ -138,13 +139,13 @@ describe('Compétences « Au choix » : désignées par l’auteur, sinon tirée
 describe('designationsDeCarriere — une Compétence d’une entrée sans choix ne prend aucun emplacement « (Au choix) » (LDB 07 l.124)', () => {
   const levels = levelsForCareer('conseiller', cat);
   it('Conseiller Niveau 3 : Savoir (Politique), imprimé au Niveau 1, laisse le joker Savoir à Savoir (Théologie)', () => {
-    expect(designationsDeCarriere('conseiller', 3, [{ id: 'savoir', spec: 'politique' }, { id: 'savoir', spec: 'theologie' }], cat))
+    expect(designationsDeCarriere(levelsForCareer('conseiller', cat), 3, [{ id: 'savoir', spec: 'politique' }, { id: 'savoir', spec: 'theologie' }], cat))
       .toEqual({ designations: { '3:skill:3:savoir*': 'savoir|theologie' }, refusees: [] });
   });
   it('Conseiller Niveau 3 : six Compétences imprimées ne complètent pas le Niveau, huit le complètent', () => {
     const complet = (cles: string[]) => {
       const refs = cles.map((k) => { const [id, spec] = k.split('|'); return spec ? { id, spec } : { id }; });
-      const { designations } = designationsDeCarriere('conseiller', 3, refs, cat);
+      const { designations } = designationsDeCarriere(levelsForCareer('conseiller', cat), 3, refs, cat);
       const hero = combattantDeTest({ charAdvances: tableTotale(availableChars(levels, 3), () => 15), talents: [{ talentId: 'ergoteur', times: 1 }] });
       for (const r of refs) augmenterLaCompetence(hero.skills, r, 15, cat);
       return isCareerLevelComplete(hero, 3, { skillSlots: skillSlots(levels, 3, cat), talentSlots: talentSlots(levels, 3, cat), careerChars: availableChars(levels, 3), designations }, cat);
@@ -241,7 +242,7 @@ describe('refusDuParcours et parcoursRetouche', () => {
 describe('argentDuPnj — l’argent du PNJ qui n’en porte pas, dans sa Bourse (EDO 11 l.42-46)', () => {
   const tire = (id: string) => {
     const c = porte({ carrieres: { medecin: 3 } }, id);
-    argentDuPnj(c, cat);
+    argentDuPnj(c, sourceDeLaGraine, cat);
     return bourseInstanceOf(c);
   };
   it('le Doktor (Argent 5) porte 5d10 pistoles d’argent, sans Test (EDO 11 l.46), à la graine de son id', () => {
@@ -252,7 +253,7 @@ describe('argentDuPnj — l’argent du PNJ qui n’en porte pas, dans sa Bourse
   it('le PNJ qui porte déjà de l’argent ne tire rien', () => {
     const c = porte({ carrieres: { medecin: 3 } }, 'langstrasse');
     setBourseBrass(c, 7, () => 'langstrasse-bourse', cat);
-    argentDuPnj(c, cat);
+    argentDuPnj(c, sourceDeLaGraine, cat);
     expect([toBrass(bourseOf(c)), c.items!.filter((i) => i.trappingId === 'bourse').length]).toEqual([7, 1]);
   });
 });
@@ -262,7 +263,7 @@ describe('porterAuParcours — l’argent et les mentions imprimés aux Niveaux 
     for (const id of ['a', 'b', 'c']) {
       const c = porte({ carrieres: { marchand: 2 } }, id);
       const avant = toBrass(bourseOf(c));
-      argentDuPnj(c, cat);
+      argentDuPnj(c, sourceDeLaGraine, cat);
       const pistoles = (avant - 20 * 240) / 12;
       expect([Number.isInteger(pistoles) && pistoles >= 3 && pistoles <= 30, toBrass(bourseOf(c))], String(pistoles)).toEqual([true, avant]);
     }
@@ -278,7 +279,7 @@ describe('porterAuParcours — les dotations s\'ajoutent à ce que le porteur ti
     const dague = itemFromTrappingById('dague', idsDeTest, undefined, undefined, cat)!;
     c.items = [dague];
     c.loadouts = [{ id: 'lo-0', main: dague.uid }];
-    porterAuParcours(c, { carrieres: { repurgateur: 2 } }, cat);
+    porterAuParcours(c, { carrieres: { repurgateur: 2 } }, sourceDeLaGraine, cat);
     const uids = new Set(c.items!.map((i) => i.uid));
     expect(uids.has(dague.uid)).toBe(true);
     expect(c.items!.length).toBeGreaterThan(1);

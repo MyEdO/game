@@ -146,7 +146,7 @@ export function resolveQualities(w: QualityCarrier | undefined, cat: Catalogue =
   const lues = new Set<string>();
   const retenir = (q: QualityInstance): void => {
     const fiche = entreeDe('qualities', q.id, cat);
-    const data: QualityData | undefined = fiche?.passive && q.arg !== undefined ? { ...fiche, passive: passifsDeLInstance(fiche.passive, { arg: q.arg, valeur: q.value }) } : fiche;
+    const data: QualityData | undefined = fiche?.passive && (q.arg !== undefined || q.value !== undefined) ? { ...fiche, passive: passifsDeLInstance(fiche.passive, { arg: q.arg, valeur: q.value }) } : fiche;
     if (removedIds?.has(q.id) || (data?.polarite != null && removedTypes?.has(data.polarite))) return;
     const cle = refKey(q.id, q.arg);
     if (lues.has(cle) && !data?.capabilities?.repetable) return; // LDB 60 l.26 ; ADE II 04 l.216
@@ -416,10 +416,10 @@ export function qualiteACapacite(
   return qualite && { qualite, indice: qualite.indice ?? 1 };
 }
 
-/** Ce que les Qualités de l'arme `w` ajoutent au jet du Tableau des Critiques de la Blessure critique qu'elle inflige à
- *  `lieu` (`severiteDesCritiques`). ADE II 04 l.147 */
-export const severiteDesCritiquesDe = (w: QualityCarrier | undefined, lieu: HitLocation, cat: Catalogue): number =>
-  resolveQualities(w, cat).reduce((n, { caps }) => n + (caps?.severiteDesCritiques?.localisations.includes(critTableKeyFor(lieu)) ? caps.severiteDesCritiques.valeur : 0), 0);
+/** Ce que l'arme `w`, ses Qualités et ses altérations, ajoute au jet du Tableau des Critiques de la Blessure critique
+ *  qu'elle inflige à `lieu` (`severiteDesCritiques`). ADE II 04 l.147 ; HEPG 30 l.45 */
+export const severiteDesCritiquesDe = (w: (QualityCarrier & Pick<Weapon, 'severiteDesCritiques'>) | undefined, lieu: HitLocation, cat: Catalogue): number =>
+  resolveQualities(w, cat).reduce((n, { caps }) => n + (caps?.severiteDesCritiques?.localisations.includes(critTableKeyFor(lieu)) ? caps.severiteDesCritiques.valeur : 0), w?.severiteDesCritiques ?? 0);
 
 /** Indice de Protectrice de `w` contre `attaque`, majorations comprises (`protectriceMajoree`), 0 si la qualité `cap` est
  *  absente. LDB 62 l.296 ; CRB 087 l.32-40 ; ADE II 04 l.393-394 */
@@ -532,14 +532,17 @@ export function bonusDOpposition(
   return Math.max(0, bouclier ? 1 : 0, ...pareurs.flatMap((w) => resolveQualities(w, cat).map((r) => r.caps?.bonusDOpposition ?? 0)));
 }
 
-/** Protectrice ≥ 2 : `w` permet d'OPPOSER les projectiles tirés en Ligne de Vue (LDB 62 l.296). */
+/** `w` oppose le Corps à corps à TOUT tir, armes sans opposition comprises (op `parerLesTirs`). HEPG 30 l.51 */
+export const pareToutTir = (w: QualityCarrier | undefined, cat: Catalogue): boolean => weaponPassiveOps(w, cat).some((op) => op.op === 'parerLesTirs');
+
+/** `w` permet d'OPPOSER les projectiles tirés en Ligne de Vue : Protectrice ≥ 2, ou `pareToutTir`. LDB 62 l.296 ; HEPG 30 l.51 */
 export function pareLesTirs(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return indiceDeProtectrice(w, 'parryAP', 'distance', cat) >= 2;
+  return pareToutTir(w, cat) || indiceDeProtectrice(w, 'parryAP', 'distance', cat) >= 2;
 }
 
 /** L'arme de `weapons` qui pare les tirs (`pareLesTirs`), ou undefined. */
 export function rangedOpposeWeapon(weapons: Weapon[] | undefined, cat: Catalogue = catalogueDuProcessus()): Weapon | undefined {
-  return (weapons ?? []).find((w) => pareLesTirs(w, cat));
+  return (weapons ?? []).find((w) => pareToutTir(w, cat)) ?? (weapons ?? []).find((w) => pareLesTirs(w, cat));
 }
 
 /** Perturbante (LDB 62 l.272-274) : l'arme peut repousser au lieu de blesser. */

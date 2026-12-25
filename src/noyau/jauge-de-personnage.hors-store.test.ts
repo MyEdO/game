@@ -69,7 +69,7 @@ const aLaDate = (day: number): number => {
 const minuitApres = (a: number): number => (dayIndex(a) + 1) * MINUTES_PER_DAY;
 const passer = (jours: number): void => {
   banc.setState({ gameTime: banc.getState().gameTime + jours * MINUTES_PER_DAY });
-  runDailyUpkeep(banc.getState, banc.setState, { onDeferTest: () => {}, onContagion: () => {} });
+  runDailyUpkeep(banc.getState, banc.setState, { onDeferTest: () => {}, onContagion: () => {}, onCamp: () => {} });
 };
 beforeEach(() => {
   banc = ouvrirLeBanc();

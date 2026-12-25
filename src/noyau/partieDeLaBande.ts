@@ -423,6 +423,7 @@ function lieuRendu(s: Monde, chez: EtatDeJeu, lieu: IdDeLieu): PatchDeFlux {
     recherchesDuMilieu: rendre(s.recherchesDuMilieu, chez.recherchesDuMilieu, (id) => id === lieu),
     sitesVisites: rendre(s.sitesVisites, chez.sitesVisites, (id) => id === lieu),
     sceneInstances: rendre(s.sceneInstances, instances, (id) => scenes.has(id)),
+    scenesNees: [...s.scenesNees.filter((id) => !scenes.has(id)), ...chez.scenesNees.filter((id) => scenes.has(id))],
     objetsAuSol: rendre(s.objetsAuSol, chez.objetsAuSol, (id) => entites.has(id)),
     fichesDesPnj: [...s.fichesDesPnj.filter((f) => !scenes.has(f.sceneId)), ...chez.fichesDesPnj.filter((f) => scenes.has(f.sceneId))]
       .sort((a, b) => (rangs.get(a.sceneId) ?? rangs.size) - (rangs.get(b.sceneId) ?? rangs.size)),

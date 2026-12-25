@@ -2,6 +2,8 @@
  *  à une seule compagnie lui fournit. MyEdO/game#5236, #5742 */
 import { zonesDeLArrivee } from '../../src/hote/arrivee';
 import { zonesDuCommerce, type TenueAuCommerce } from '../../src/hote/commerce';
+import { zonesDuLieuTenu } from '../../src/hote/lieuTenu';
+import { zonesDeLaVille } from '../../src/hote/villeGouvernee';
 import { refaireLesZones, zonesDeLEcran, type ZonesDeLEcran } from '../../src/hote/ecran';
 import type { Element, Jeu, PanneauDeLHote } from '../../src/hote/elements';
 import type { PartieDeLHote } from '../../src/hote/jouerLeJeu';
@@ -32,7 +34,8 @@ export interface GestionDeCompagnie {
 
 /** L'interlude garde seulement les liens vers les fiches. Ses panneaux, dont l'échoppe, couvrent le lieu. `commerce` : les
  *  zones de la halle, du port et du jet qui s'y joue, sur ce que la page en tient ; `null` ailleurs. `duJet` : la fenêtre
- *  d'un jet, aux places du kit (`fenetreDuCombat`) ; `null` sans dé. */
+ *  d'un jet, aux places du kit (`fenetreDuCombat`) ; `null` sans dé. `tenir` : les zones du lieu dont le groupe voit les hommes, sur ce
+ *  que la page en tient ; `null` où il n'en compte pas. */
 export function vueDeGestion(o: Partie, panneau: PanneauDeLHote, refusDuJeu: GestionDeCompagnie['refusDuJeu'], montrerGroupe = false) {
   const etat = o.partie.etat();
   const fenetre = etat.interlude && panneau ? null : fenetreADessiner(etat);
@@ -54,6 +57,16 @@ export function vueDeGestion(o: Partie, panneau: PanneauDeLHote, refusDuJeu: Ges
     commerce: (tenue: TenueAuCommerce) => {
       const duCommerce = panneau ? null : zonesDuCommerce(etat, projection, fenetre, zones, tenue);
       return duCommerce && fermer(duCommerce);
+    },
+    pagesDuLieu: {
+      tenir: (tenue: TenueAuCommerce) => {
+        const tenu = panneau ? null : zonesDuLieuTenu(etat, tenue);
+        return tenu && fermer(tenu);
+      },
+      gouverner: (tenue: TenueAuCommerce) => {
+        const ville = panneau ? null : zonesDeLaVille(etat, tenue);
+        return ville && fermer(ville);
+      },
     },
   };
 }

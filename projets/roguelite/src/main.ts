@@ -3,7 +3,6 @@ import * as J from './jeu';
 import {
   coeurDeLaPartie,
   humanizeRefus,
-  suivreLePlan,
   voiesTentables,
   type SujetDuJet,
   poserLesPreferences,
@@ -168,7 +167,7 @@ export function demarrer(): void {
         return agir(() => {
           const h = etat.roster.find((x) => x.c.id === id);
           if (!h) return 'Héros introuvable.';
-          const r = suivreLePlan(J.canalDAchat(etat, id), id, J.selectionDuRoguelite(etat, h));
+          const r = J.suivreLePlanDuHeros(etat, id);
           const pris = r.achats.map((x) => (x.genre === 'carac' || x.genre === 'competence' ? `${x.label} +${x.points}` : x.label));
           return [pris.length ? `Pris : ${pris.join(', ')} (${r.cout} PX).` : '', r.refusDObjet ?? '', typeof r.refus === 'string' ? r.refus : humanizeRefus(r.refus, etat.etat.catalogue) ?? ''].filter(Boolean).join(' ');
         });

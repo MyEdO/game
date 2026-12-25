@@ -9,10 +9,20 @@ import { entreesDuJeu, ouvrirAuGroupe } from '../../src/hote/partie';
 import { partieDeCampagne } from '../../src/hote/partieDeCampagne';
 import { t } from '../../src/i18n';
 import {
-  effectifDeLaCompagnie, humanizeRefus, intentionDEngagement, intentionDeCreationDeCompagnie,
-  type AdversaireDuCombat, type Coeur, type CreatorDraft,
+  effectifDeLaCompagnie,
+  humanizeRefus,
+  intentionDEngagement,
+  intentionDeCreationDeCompagnie,
+  type AdversaireDuCombat,
+  type Coeur,
+  type CreatorDraft,
 } from '../../src/noyau';
-import { malepierre, OUVERTURE, PROFILS, REGLAGE_DU_TOUR } from './contenu';
+import {
+  malepierre,
+  OUVERTURE,
+  PROFILS,
+  REGLAGE_DU_TOUR,
+} from './contenu';
 import { COMPOSITION, type LIVRE } from './livre';
 
 /** Ce que le projet déclare à l'ouverture de sa partie : les héros qu'engage son groupe, l'effectif de la plus grande bande

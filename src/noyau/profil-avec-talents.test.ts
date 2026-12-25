@@ -2,27 +2,26 @@
  * Un Talent à +5 change la Caractéristique du profil, partout où on la lit (MyEdO/game#1701) : un héros et une créature de
  * même profil, Talents compris, se lisent de même. LDB 10 l.36, l.1004 ; LDB 11 l.138, l.144, l.190 ; CRB 021 l.584
  */
-import { afterEach, describe, expect, it } from 'vitest';
-import { departageEn4e, departageEn5e, rollInitiative } from './combatSetup';
+import { describe, expect, it } from 'vitest';
+import { combatOrder, comparerLInitiative, initiativeDue } from './combatSetup';
 import { combatantSections } from './codex/registry';
 import { ficheDuCombattant } from './ficheDuPorteur';
 import { creatureToCombatant } from './monde/spawn';
 import { valeurDuCombattant } from './valeurDuCombattant';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import type { Catalogue, Composition } from '../data/schemas/catalogue/catalogue';
 import { prixDuTalent } from '../engine/advancement';
 import { arcaneDomainCap } from '../engine/careerSlots';
 import { caracDeProfil, caracInitiale, effectiveChar } from '../engine/characteristics';
 import { combattantDeTest, profilDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
-import { makeRNG } from '../engine/dice';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { maxEncumbrance } from '../engine/items';
 import { applyOps, type GameOp } from '../engine/ops';
 import { perdreLaBase } from '../engine/perteDeBase';
 import { polymorphOps } from '../engine/polymorph';
-import { resetRule, setRule } from '../engine/policy';
 import { CHAR_KEYS, type CharKey, type Combatant } from '../engine/types';
 import { tableTotale } from '../lib/tableTotale';
+import { sourceDeLaGraine } from './rollSeam';
 
 const COEURS = ['4e', '5e'] as const;
 const plusCinq = (k: CharKey): string => `plus-cinq-${k}`;
@@ -34,10 +33,10 @@ const TALENTS = [...PORTEES.map(plusCinq), 'pied-de-test'];
 type Ajouts = Parameters<typeof catalogueAvec>[0];
 const talent = (coeur: (typeof COEURS)[number], id: string, passive: object[]) => ({ id, type: 'talents', label: id, source: sourceDuCoeur(coeur), max: 1, test: null, passive });
 /** Le catalogue des Talents de la suite, plus les entrées `ajouts`. */
-const catalogue = (coeur: (typeof COEURS)[number], ajouts: Ajouts = {}): Catalogue => catalogueAvec({
+const catalogue = (coeur: (typeof COEURS)[number], ajouts: Ajouts = {}, regles: Composition['regles'] = {}): Catalogue => catalogueAvec({
   'talents.json': [...CHAR_KEYS.map((k) => talent(coeur, plusCinq(k), [{ op: 'charMod', characteristic: k, mod: 5 }])), talent(coeur, 'pied-de-test', [{ op: 'moveMod', mod: 1 }])] as never,
   ...ajouts,
-}, { regles: {}, coeur });
+}, { regles, coeur });
 /** L'elfe et la créature de métamorphose, réduits à ce que leur lecteur en lit : leur catalogue ne passe pas au Codex. */
 const modeles = (coeur: (typeof COEURS)[number]): Ajouts => ({
   'species.json': [{ id: ELFE, type: 'species', label: ELFE, source: sourceDuCoeur(coeur), arcaneDomainsBonusOf: 'force-mentale' }] as never,
@@ -51,9 +50,7 @@ const heros = (over: SurchargeDeCombattant = {}): Combatant => combattantDeTest(
 const creature = (cat: Catalogue): Combatant => creatureToCombatant({
   id: 'profil-de-test', type: 'creatures', label: 'Profil de test', source: { book: 'livre-de-base', page: 1 }, char: { M: 5, B: 12, ...profilDeTest() },
   traits: [], optionals: [], skills: [], talents: TALENTS.map((id) => ({ id })), trappings: [], spells: [],
-} as never, 'porteur', undefined, undefined, cat);
-
-afterEach(() => resetRule('combat-methode-initiative'));
+} as never, 'porteur', sourceDeLaGraine, undefined, undefined, cat);
 
 describe.each(COEURS)('un Talent à +5 compte au profil, au cœur %s', (coeur) => {
   const cat = catalogue(coeur);
@@ -63,20 +60,21 @@ describe.each(COEURS)('un Talent à +5 compte au profil, au cœur %s', (coeur) =
     .flatMap((r) => (r.t === 'kv' && r.kref && typeof r.kref === 'object' ? [[r.kref.id, r.v]] : [])));
 
   describe.each([['un héros', () => heros()], ['une créature', () => creature(cat)]] as const)('%s', (_nom, porteur) => {
-    it('l’Initiative d’ouverture, sous chaque méthode (LDB 13 l.29, l.40)', () => {
-      const de = makeRNG(3).int(1, 10);
-      const par = (methode: 'fixed-i' | 'roll-i' | 'roll-bi') => { setRule('combat-methode-initiative', methode); return rollInitiative(porteur(), makeRNG(3), cat); };
-      expect([par('fixed-i'), par('roll-i'), par('roll-bi')]).toEqual([30, 30 + de, de + 3 + 3]);
+    it('l’Initiative d’ouverture, sous chaque méthode (LDB 13 l.29, l.40 ; CRB 033 l.29)', () => {
+      const par = (methode: 'fixed-i' | 'roll-i' | 'roll-bi') => initiativeDue(porteur(), [], catalogue(coeur, {}, { 'combat-methode-initiative': methode }));
+      expect([par('fixed-i'), par('roll-i'), par('roll-bi')]).toEqual(coeur === '5e'
+        ? [{ par: 'de', mod: 3 }, { par: 'de', mod: 3 }, { par: 'de', mod: 3 }]
+        : [{ par: 'valeur', valeur: 30 }, { par: 'de', mod: 30 }, { par: 'de', mod: 3 + 3 }]);
     });
 
-    it('le départage à l’Agilité, puis celui du cœur 5e à l’Initiative (LDB 13 l.31 ; CRB 033 l.29)', () => {
+    it('le départage, à l’Agilité au cœur 4e, à l’Initiative au cœur 5e (LDB 13 l.31 ; CRB 033 l.29)', () => {
       const c = { ...porteur(), initiative: 30 };
-      expect(departageEn4e(makeRNG(1))([autre({ initiative: 30, characteristics: { agilite: 28 } }), c], cat).map((x) => x.id)).toEqual(['porteur', 'autre']);
-      expect(departageEn5e([autre({ initiative: 30, characteristics: { initiative: 28 } }), c], cat).map((x) => x.id)).toEqual(['porteur', 'autre']);
+      const moindre = coeur === '5e' ? { initiative: 28 } : { agilite: 28 };
+      expect(combatOrder([autre({ initiative: 30, characteristics: moindre }), c], false, cat)).toEqual(['porteur', 'autre']);
     });
 
     it('l’ordre sans Initiative posée se lit au profil', () => {
-      expect(departageEn4e(makeRNG(1))([autre({ characteristics: { initiative: 28 } }), porteur()], cat).map((x) => x.id)).toEqual(['porteur', 'autre']);
+      expect(comparerLInitiative(autre({ characteristics: { initiative: 28 } }), porteur(), [], cat)).toBeGreaterThan(0);
     });
 
     it('l’Encombrement maximal', () => {

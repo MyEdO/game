@@ -3,10 +3,11 @@
  *  fin. Une campagne neuve par bande, dont chaque cas monte l'état sur la sauvegarde. */
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import {
-  candidatsOfferts, compagnieParId, effectifDeLaCompagnie, engagementDeLaRecrue, entreeDe, exporterLaSauvegarde, fabriqueLocale, fenetreDuJeu, flowFromEffects, herosDeLEngagement, humanizeRefus, lieuEnVue, lireSave, makeRNG,
-  MINUTES_PER_DAY, newDraft, porteeDuCombattant, priestCult, withSpecies, type Catalogue, type Combatant, type Id, type SaveGame,
+  apercuDeLEngagement, candidatsOfferts, compagnieParId, effectifDeLaCompagnie, engagementDeLaRecrue, entreeDe, exporterLaSauvegarde, fabriqueLocale, fenetreDuJeu, flowFromEffects, humanizeRefus, lieuEnVue, lireSave,
+  MINUTES_PER_DAY, newDraft, porteeDuCombattant, priestCult, withSpecies, type Catalogue, type Combatant, type Id, type RecrueDuProfil, type SaveGame,
 } from '../../../src/noyau';
 import type { GameOp } from '../../../src/engine/ops';
+import type { Livre } from '../../../src/data/schemas/catalogue/composition';
 import { collectionDuCatalogue } from '../../../src/data/schemas/catalogue/catalogue';
 import { refusDeLaBande } from '../../../src/engine/factions';
 import { francTireur } from '../../../src/engine/gages';
@@ -27,6 +28,10 @@ import { brouillonLeve, JEU, leverLaBande } from '../partie';
 import { ouvrirLaCampagne, ouvrirLaSession, sauver } from './bandes.testkit';
 
 const BANDES: readonly Bande[] = ['bande-de-mordheim', 'mercenaires-de-marienburg', 'soeurs-de-sigmar', 'repurgateurs', 'culte-des-possedes', 'clan-eshin', 'morts-vivants', 'peaux-vertes'];
+/** Le héros que `partie` bâtirait de la recrue `r` de la faction `id`, sous la graine `graine`. */
+const leve = (partie: ReturnType<typeof ouvrirLaCampagne>['partie'], r: RecrueDuProfil<Livre>, graine: number, id: Id<'faction'>): Combatant =>
+  apercuDeLEngagement(engagementDeLaRecrue(partie, partie.etat(), r, graine, id)!, partie.etat(), fabriqueLocale('recrue'));
+
 /** Ce que la bande de chaque rangée pense de celle de chaque colonne, dans l'ordre de `BANDES` : `H` hostile, `n` neutre. */
 const MATRICE = [
   '-HnnHHHH',
@@ -65,7 +70,7 @@ describe('les relations et les troupes des huit bandes', () => {
     const { partie } = ouvrirLaCampagne(1, [id]);
     const { catalogue } = partie.etat();
     const cultes = PROFILS[`recrues-${id}`]!.recrues.flatMap((r) => Array.from({ length: 6 }, (_, graine) =>
-      priestCult(herosDeLEngagement(engagementDeLaRecrue(partie, catalogue, r, graine, id as Id<'faction'>)!, fabriqueLocale('recrue'), makeRNG(graine), catalogue), catalogue)));
+      priestCult(leve(partie, r, graine, id as Id<'faction'>), catalogue)));
     expect(new Set(cultes.filter((c) => c !== undefined))).toEqual(new Set(['sigmar']));
   });
 
@@ -80,7 +85,7 @@ describe('les relations et les troupes des huit bandes', () => {
     const { partie } = ouvrirLaCampagne(1, ['repurgateurs']);
     const s = partie.etat(), { catalogue } = s;
     const leves = (id: Bande) => PROFILS[`recrues-${id}`]!.recrues.flatMap((r) => ('fiche' in r ? [] : [0, 1].map((graine) =>
-      herosDeLEngagement(engagementDeLaRecrue(partie, catalogue, r, graine, id as Id<'faction'>)!, fabriqueLocale('recrue'), makeRNG(graine), catalogue))));
+      leve(partie, r, graine, id as Id<'faction'>))));
     const soeurs = leves('soeurs-de-sigmar');
     for (const h of soeurs) expect(allure(h, catalogue)).toEqual({ ...SOEUR, coiffe: [expect.any(String)] });
     expect(new Set(soeurs.flatMap((h) => allure(h, catalogue).coiffe))).toEqual(new Set(['bandeau', 'capuche', 'coiffe-a-cornes']));

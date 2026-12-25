@@ -18,7 +18,7 @@ import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { opPoseeDe } from '../engine/journal.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
-import { avanceEtapeCascade, poseSurDeNonTombe, tomberLesDes } from './cascade.testkit';
+import { avanceEtapeCascade, poseSurDeNonTombe, tomberLesDes, draineEtapes } from './cascade.testkit';
 import { cibleTiree } from '../data/schemas/catalogue/obsessions';
 import { ciblesAuxDes } from '../engine/mutationsDeTest.testkit';
 
@@ -68,7 +68,7 @@ const passerLesJours = (party: Combatant[], from: number, to: number) => {
   atDays(party, from, from);
   get().avancerLHorloge((to - from) * MINUTES_PER_DAY);
   tomberLesDes(get);
-  runDailyUpkeep(banc.getState, banc.setState, { onDeferTest: () => {}, onContagion: () => {} });
+  runDailyUpkeep(banc.getState, banc.setState, { onDeferTest: () => {}, onContagion: () => {}, onCamp: () => {} });
   return get().journal.filter((e) => opPoseeDe(e)?.op === 'grantTrait');
 };
 
@@ -117,7 +117,7 @@ describe('effet quotidien (`onHorloge`) — une émission PAR JOUR franchi (ratt
     atDays([h], 3, 3);
     get().avancerLHorloge(60);
 
-    expect(runDailyUpkeep(get, set, { onDeferTest: () => {}, onContagion: () => {} })).toEqual([]);
+    expect(runDailyUpkeep(get, set, { onDeferTest: () => {}, onContagion: () => {}, onCamp: () => {} })).toEqual([]);
     expect(get().journal.some((e) => opPoseeDe(e)?.op === 'grantTrait')).toBe(false);
   });
 });
@@ -164,7 +164,7 @@ describe('onWake — le RÉVEIL n’est pas le franchissement de jour', () => {
   it('24 h franchies SANS nuit jouée → aucun État Exténué du réveil (Désespoir, VDM 09 l.280)', () => {
     atDays([desespere(), hero('Témoin', 2)], 0, 1, 0); // lastNightDay = 0 : la nuit du jour 1 n'a pas été jouée
 
-    runDailyUpkeep(get, set, { onDeferTest: () => {}, onContagion: () => {} });
+    runDailyUpkeep(get, set, { onDeferTest: () => {}, onContagion: () => {}, onCamp: () => {} });
 
     expect(ecart()).toBe(0);
   });
@@ -172,7 +172,7 @@ describe('onWake — le RÉVEIL n’est pas le franchissement de jour', () => {
   it('nuit JOUÉE le jour franchi (`lastNightDay`) → l’État Exténué du réveil est posé', () => {
     atDays([desespere(), hero('Témoin', 2)], 0, 1, 1); // restFlow a posé lastNightDay = 1 avant l'entretien
 
-    runDailyUpkeep(get, set, { onDeferTest: () => {}, onContagion: () => {} });
+    runDailyUpkeep(get, set, { onDeferTest: () => {}, onContagion: () => {}, onCamp: () => {} });
 
     expect(ecart()).toBe(1);
   });
@@ -206,7 +206,7 @@ describe('BORNE du Trait accordé — la semaine du Désespoir (VDM 09 l.280) vi
     for (let d = 1; d <= 30; d++) {
       const avant = ecart();
       set({ lastUpkeepDay: d - 1, lastNightDay: d, gameTime: d * 24 * 60 + 8 * 60 });
-      runDailyUpkeep(get, set, { onDeferTest: () => {}, onContagion: () => {} });
+      runDailyUpkeep(get, set, { onDeferTest: () => {}, onContagion: () => {}, onCamp: () => {} });
       if (ecart() > avant) matins++;
     }
 
@@ -220,13 +220,12 @@ describe('n nuits DORMÍES = n réveils (`sleepParty`)', () => {
     const victime = desespere();
     set({ party: [victime, hero('Témoin', 2)], gameTime: 12 * 60, lastUpkeepDay: 0, lastNightDay: -1, battle: null, pendingCascade: null });
 
-    const entries = sleepParty(get, set, 3);
+    sleepParty(get, set, 3);
+    draineEtapes(get);
 
     // La récupération de la nuit retire l'État (LDB 16) : ce qui se compte est l'ÉMISSION, ligne à ligne.
-    const extenue = (x: EntreeDuJournal) => x.sorte === 'fait' && x.fait.genre === 'etat' && x.fait.id === 'extenue';
-    const matins = entries.filter((e) => e.actorId === victime.id && (e.issue ?? []).some(extenue));
-    expect(matins, 'trois nuits dormies n’ont pas produit trois réveils.').toHaveLength(3);
-    expect(entries.filter((e) => e.actorId === get().party[1].id && (e.issue ?? []).some(extenue))).toHaveLength(0);
+    const extenue = (x: EntreeDuJournal) => (x.sorte === 'fait' && x.fait.genre === 'etat' && x.fait.id === 'extenue' && (x.fait.valeur ?? 0) > 0 ? [x.fait.cible] : []);
+    expect(get().journal.flatMap(extenue), 'trois nuits dormies n’ont pas produit trois réveils, de la seule victime.').toEqual([victime.id, victime.id, victime.id]);
   });
 });
 

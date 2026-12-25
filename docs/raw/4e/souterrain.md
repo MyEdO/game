@@ -18,6 +18,7 @@
 - [Porter la seule lumière](#porter-la-seule-lumière)
 - [Intégrité et risque d'instabilité](#intégrité-et-risque-dinstabilité)
 - [Éboulement, effondrement, dégagement](#éboulement-effondrement-dégagement)
+- [Activité : creuser un tunnel](#activité--creuser-un-tunnel)
 
 ---
 
@@ -213,3 +214,39 @@ Portées (l.61-70) : lueur naturelle 0 yard (compte pour *Vision nocturne*), cha
 **Implémente :** [État calculé](../implemente.generated.md#4esouterraineboulement-effondrement-degagement)
 
 **Voir aussi :** [Destin](destin.md)
+
+---
+
+## Activité : creuser un tunnel
+
+**Sources RAW :** `LSS 42 l.13-44`
+
+L'Activité d'interlude *Advance Underground* ouvre une galerie courte : miner un rempart, sortir d'un siège, atteindre un filon, couper la route d'une armée. Un grand ouvrage réclame des clans entiers de mineurs et n'en relève pas (l.15).
+
+- Test étendu de **Résistance Accessible (+20)**, un Test par Personnage et par Activité (l.17).
+- À plusieurs sur le même tunnel, un seul peut passer un Test de **Savoir (Géologie) Accessible (+20)** à la place ; les autres gardent la Résistance (l.17).
+- Chaque mineur PNJ d'expérience ajoute +1 DR au Test étendu, au début de l'aventure suivante. Cette règle remplace le Soutien, sans limite de nombre (l.44).
+
+Les DR à réunir s'additionnent (l.19-40) :
+
+| Trait du tunnel | Valeur | DR |
+|---|---|---|
+| Espace | *Rathole* (boyau) | 5 |
+| Espace | *Underpass* (passage bas) | 10 |
+| Espace | *Grand Cavern* (grande caverne), aux seules machines à vapeur d'ingénieur | 20 ou plus |
+| Visibilité | *Pitch Black* · *Distant Light* · *Illuminated* | +0 · +5 · +10 |
+| Intégrité | *Flimsy* · *Weathered* · *Rock Solid* | +0 · +5 · +10 |
+| Creusement court, peu profond ou peu étendu | une fosse au lieu d'un tunnel | moitié des DR |
+| Creusement très étendu | jusqu'à la tente d'un officier ennemi | +5 ou plus |
+| Creusement dans le plus grand secret | | +5 |
+
+L'Activité change aussi l'Intégrité d'un tunnel existant. La baisser ne coûte aucun DR de plus, mais l'espace sapé, le secret et les autres facteurs comptent toujours (l.42).
+
+> **Verbatim** (`LSS 42 l.17`) : « If multiple Characters are working on the same tunnel, one of them can make an **Average (+20) Lore (Geology)** Test instead, but all other Characters must use the *Endurance* Skill. »
+> **Verbatim** (`LSS 42 l.42`) : « No additional SL is required to decrease the Integrity Rating of a particular stretch of the tunnel, though the area of space that is being undermined, the need for secrecy, and other factors must still be considered. »
+
+**Lectures :** « 20+ » vaut 20 et « +5 or more » vaut 5 (maison). La moitié d'un creusement court se prend sur l'espace, la visibilité et l'intégrité, avant le DR du secret. Étayer un tunnel coûte l'écart entre ses deux Intégrités. Un héros tient un seul tunnel par ville, et la grande caverne s'ouvre à qui a le Métier (Ingénieur). La moitié s'arrondit au supérieur. Le premier équipier à passer le Test de Savoir (Géologie) le garde tant qu'il est du groupe. Les mineurs qui aident sont ceux des mines du groupe dans la même ville, un seul tunnel chacun. Un héros ne renforce ou ne sape que son propre tunnel.
+
+**Implémente :** [État calculé](../implemente.generated.md#4esouterrainactivite-creuser-un-tunnel)
+
+**Voir aussi :** [Intégrité et risque d'instabilité](#intégrité-et-risque-dinstabilité)

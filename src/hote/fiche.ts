@@ -48,6 +48,8 @@ import {
   offresDeCompetence,
   offresDeSort,
   offresDeTalent,
+  penaliteDeMainSecondaire,
+  montantAffiche,
   placeDuHeros,
   porteurDeLaFiche,
   renvoyable,
@@ -407,15 +409,16 @@ function voletDuNiveau(etat: Jeu & Partial<CatalogueDeLaPartie>, achats: AchatsD
  *  (`achats`), ce que son niveau demande encore (`passageDuNiveau`), le geste qui passe au suivant, celui qui rééduque
  *  la main secondaire (`mainSecondaire`), ceux qui le défont d'un Talent (`aQuitter`), puis les niveaux de sa carrière (`parcoursDe`) et les autres carrières de
  *  chaque Classe en listes, au coût de leur premier niveau, chacun ouvert au volet avant d'y passer (`voletDuNiveau`).
- *  LDB 07 l.118-144 ; CRB 048 l.45, l.72 ; CRB 021 l.171 ; CRB 038 l.280 */
+ *  LDB 07 l.118-144 ; LDB 18 l.263 ; CRB 048 l.45, l.72 ; CRB 021 l.171 ; CRB 038 l.280 */
 function voletDeLaCarriere(r: Renvoyable, achats: AchatsDuHeros | null, cat: Catalogue): Entite {
   if (!achats) return voletDuTerme('carriere', r, ICONE_DE_REGLE, cat);
   const { heros, vue, suivant, classes, conditions } = achats;
+  const malus = vue.mainSecondaire && penaliteDeMainSecondaire(heros, cat);
   return voletDuTerme('carriere', r, ICONE_DE_REGLE, cat, {
     faits: [[t('ecran.progression.niveau'), vue.levelLabel], [t('ecran.progression.statut'), vue.status]],
     gestes: [
       ...(suivant ? [achatAuVolet('niveau', t('ecran.progression.passer', { niveau: suivant.label }), { ...suivant, cout: suivant.cost }, cat)] : []),
-      ...(vue.mainSecondaire ? [achatAuVolet('main-secondaire', t('ecran.progression.mainSecondaire', { rang: vue.mainSecondaire.rang }), vue.mainSecondaire, cat)] : []),
+      ...(vue.mainSecondaire && malus ? [achatAuVolet('main-secondaire', t('ecran.progression.mainSecondaire', { rang: vue.mainSecondaire.rang, malus: montantAffiche(malus) }), vue.mainSecondaire, cat)] : []),
       ...vue.aQuitter.map((q) => achatAuVolet(`quitter/${q.cle}`, t('ecran.progression.seDefaire', { talent: q.label }), q, cat)),
     ],
     parts: [
@@ -682,7 +685,7 @@ function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuP
       }),
       ...aApprendre((achats?.sorts ?? []).map((o) => {
         const id = `sort/offert/${o.id}`;
-        const r = renvoyable('spells', o.id, o.label, cat);
+        const r = renvoyable('spells', o.sort, o.label, cat);
         return { ...ouvrir(terme(puce(id, o.label, null), r, cat), () => voletDuTerme(id, r, ICONE_DE_SORT, cat, { gestes: apprendre(o) })), page: entite(id, o.label, [achatSurLaLigne(libelleDApprendre(o), o, cat)]) };
       })),
     ],

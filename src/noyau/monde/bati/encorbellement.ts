@@ -1,6 +1,6 @@
 /** Ce qui porte les étages d'une façade, au repère d'un côté, la rue en +z : bouts de solives ou consoles courbes. MyEdO/game#7652 */
 import { patine, type AtelierDeBati, type PointDeBati } from './atelier';
-import type { MaisonMarchande } from './maison';
+import type { MaisonMarchande } from './comble';
 
 const BOIS = 0x5a4130;
 const { PI, cos, max, round, sin } = Math;

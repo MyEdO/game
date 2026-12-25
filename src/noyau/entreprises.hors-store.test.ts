@@ -43,6 +43,7 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { withBourseMoney, bourseOf } from '../engine/bourse';
 import { fromBrass, toBrass } from '../engine/money';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { nourri } from '../engine/privation.testkit';
 import { coutDUnJour } from '../engine/trainDeVie';
 import { avecLaCompagnie, avecLaPosition } from './compagnies';
 import { clore, pratiquer, tirerSansEffet } from './interlude.testkit';
@@ -58,13 +59,13 @@ import { activiteDuVerbe, devisDeCloture, offreDe } from './verdictsDInterlude';
 import { entrepriseDe, entrepriseDuHeros, interetDu, sourceDeGain, sourcesDeLEntreprise, TABLE_DES_IMPAYES } from './entreprises';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { payerLeTravail } from './travailDesCompagnies';
-import { ravitaillementDuLieu, sourcesAtteintes } from '../engine/croissances';
+import { apportsActifs, ravitaillementDuLieu, sourcesAtteintes } from '../engine/croissances';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { semaineCourante } from '../engine/gages';
 import { snapshotSave, exporterLaSauvegarde, lireSave, chargerLaSave } from './persistance/save';
 import { brouillonComplet, engage } from './creation/engagement.testkit';
 import { draftWealth, richesseDeDepart, validateStep, withEntrepriseDeDepart } from './creation/brouillon';
-import type { HerosEngage } from './creation/engagement';
+import type { RemplacantEngage } from './creation/engagement';
 import { resetSceneRegistry } from './monde/registreDesScenes';
 import { emptyScene } from './monde/scene';
 import type { EntrepriseDeDepart } from '../engine/types';
@@ -119,10 +120,10 @@ const activite = (id: string, flow: object) => ({ type: 'activities', id, label:
  *  d'ADE3 09 que le banc prouve. */
 const RANGEES_D_ENTREPRISE: readonly (readonly [string, object[], object?])[] = [
   ['sans-effet-de-fixture', []],
-  ['faillite-de-fixture', [], { kind: 'si', condition: { kind: 'gereUneEntreprise', expansee: true }, alors: auHeros({ op: 'niveauPerdu', suspenduSousDette: true }), sinon: auHeros({ op: 'niveauPerdu' }) }],
+  ['faillite-de-fixture', [], { kind: 'si', condition: { kind: 'gereUneEntreprise', developpee: true }, alors: auHeros({ op: 'niveauPerdu', suspenduSousDette: true }), sinon: auHeros({ op: 'niveauPerdu' }) }],
   ['recession-de-fixture', [{ op: 'revenusInterdits', parLEntreprise: true, investisseurs: true, pourLaProchaineAventure: 'jusquALaFin' }]],
   ['inflation-de-fixture', [{ op: 'interetMultiplie', facteur: 2 }]],
-  ['scission-de-fixture', [], { kind: 'si', condition: { kind: 'gereUneEntreprise', expansee: true }, alors: { kind: 'choix', invite: 'Céder ?', oui: auHeros({ op: 'niveauPerdu' }, { op: 'detteReduite', pct: 100 }) } }],
+  ['scission-de-fixture', [], { kind: 'si', condition: { kind: 'gereUneEntreprise', developpee: true }, alors: { kind: 'choix', invite: 'Céder ?', oui: auHeros({ op: 'niveauPerdu' }, { op: 'detteReduite', pct: 100 }) } }],
   ['fusion-de-fixture', [{ op: 'activiteOfferte', activites: [DEVELOPPER], malgreLaDette: true }]],
   ['client-de-fixture', [{ op: 'statutDeSource', standing: 1, sourceVisee: 'auChoix', jusqua: 'cloture' }]],
   ['autonome-de-fixture', [{ op: 'activiteOfferte', activites: ['revenus', 'revenus-5e'], parLEntreprise: true }]],
@@ -242,9 +243,9 @@ const ICI = lieuDeTest('ville-des-entreprises');
 const MENEUR = 'meneur';
 const ASSOCIE = 'associe';
 
-/** Le héros `id`, `brass` sous de cuivre en bourse, porteur de `items`, sa fiche complétée de `fiche`. */
+/** Le héros `id`, nourri, `brass` sous de cuivre en bourse, porteur de `items`, sa fiche complétée de `fiche`. */
 const heros = (id: string, brass: number, items: Combatant['items'] = [], fiche: Partial<Combatant> = {}): Combatant =>
-  withBourseMoney(combattantDeTest({ id, label: id === MENEUR ? 'Meneur' : 'Associé', kind: 'heros', items, ...fiche }), { gold: 0, silver: 0, brass }, idsDeTest, CAT);
+  nourri(withBourseMoney(combattantDeTest({ id, label: id === MENEUR ? 'Meneur' : 'Associé', kind: 'heros', items, ...fiche }), { gold: 0, silver: 0, brass }, idsDeTest, CAT));
 
 /** Les entrées que chaque banc écrit à son journal, dès son ouverture (`capterLesEntrees`). */
 const JOURNAUX = new WeakMap<Banc, EntreeDuJournal[]>();
@@ -587,7 +588,7 @@ describe('l’Entreprise de départ posée sur la carte (ADE3 06 l.20, l.24 ; My
   const APPORT = 3;
   /** Le brouillon complet engagé sous l'id `id`, fondateur d'une Bande à l'apport `APPORT`, le reste prêté par le créancier
    *  de fixture. */
-  const fondateur = (id: string): HerosEngage => ({ brouillon: withEntrepriseDeDepart(brouillonComplet(), { sorte: sorte(BANDE), apport: APPORT, creancier: PRETEUR }), id });
+  const fondateur = (id: string): RemplacantEngage => ({ brouillon: withEntrepriseDeDepart(brouillonComplet(), { sorte: sorte(BANDE), apport: APPORT, creancier: PRETEUR }), id });
   let banc: Banc;
   const g = () => banc.getState();
   /** Le projet ouvert sur la ville, le groupe à son lieu. */
@@ -670,7 +671,7 @@ describe('les Sources de revenu d’une Entreprise (ADE3 06 l.40, l.46 ; ADE3 09
 
   it('la Source relevée au choix se relève au Statut du niveau qui la relève, une fois ce niveau atteint', () => {
     const niveaux = entreeDe('lieuxServices', SOURCEE, CAT)?.niveaux;
-    const alternee = (niveauAtteint: number) => sourcesAtteintes(niveaux, niveauAtteint, { 2: S_ALTERNE }).find((x) => x.id === S_ALTERNE)?.statut;
+    const alternee = (niveauAtteint: number) => sourcesAtteintes(apportsActifs(niveaux, niveauAtteint, { kind: { id: SOURCEE } }, CAT), { 2: S_ALTERNE }).find((x) => x.id === S_ALTERNE)?.statut;
     expect([alternee(1), alternee(2)]).toEqual([statut('or', 3), statut('or', 4)]);
   });
 
@@ -735,7 +736,7 @@ describe('les Sources de revenu d’une Entreprise (ADE3 06 l.40, l.46 ; ADE3 09
     if (typeof lue === 'string') throw new Error(`save refusée : ${JSON.stringify(lue)}`);
     const rechargees = chargerLaSave(lue, cat).etat.entreprises;
     expect([Object.values(rechargees).map((e) => [e.relevesChoisis, e.dernieresPrises]), rechargees]).toEqual([
-      [[{ 2: S_ALTERNE }, undefined], [undefined, [S_ALTERNE]]], banc.getState().entreprises,
+      [[{ 2: S_ALTERNE }, undefined], [undefined, [{ heroId: ASSOCIE, source: S_ALTERNE }]]], banc.getState().entreprises,
     ]);
   });
 });
@@ -799,7 +800,7 @@ describe('les Événements d’Entreprise (ADE3 09)', () => {
     fonderSourcee(banc);
     clore(banc);
     evenement(banc, 'recession-de-fixture');
-    const auTravail = () => sourceDeGain(banc.getState(), meneur(banc))?.id;
+    const auTravail = () => sourceDeGain(banc.getState(), meneur(banc), [])?.id;
     banc.actions.fenetreChoisir('interlude', 'activite', revenus(banc), MENEUR);
     const pendant = [valeursDeLaSource(banc).map(([v, refus]) => [v, refus !== null]), auTravail()];
     const carriere = gagner(banc).st.didRevenus;
@@ -906,7 +907,7 @@ describe('les Événements d’Entreprise (ADE3 09)', () => {
     const carriere = refusDuChoix(banc.getState(), 'interlude', 'pratiquer', true, MENEUR) !== null;
     const salaires = banc.getState().interlude!.perHero[MENEUR].revenueBrass ?? 0;
     const { st } = gagner(banc, S_OR);
-    expect([carriere, st.didRevenus, (st.revenueBrass ?? 0) - salaires, st.left, offreDe(banc.getState(), MENEUR, revenus(banc), S_OR)]).toEqual([true, true, 480, 0, -1]);
+    expect([carriere, st.didRevenus, (st.revenueBrass ?? 0) - salaires, st.left, offreDe(banc.getState(), MENEUR, revenus(banc), { sourceId: S_OR })]).toEqual([true, true, 480, 0, -1]);
   });
 
   it('73-75 : une Source au choix +1 jusqu’à la clôture ; 89-91 : +1 durable, gardé aux interludes suivants (l.107, l.127)', () => {

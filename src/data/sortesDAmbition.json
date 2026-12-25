@@ -490,5 +490,946 @@
         "retenueAuDeces": 50
       }
     }
+  },
+  {
+    "id": "obsession",
+    "type": "sortesDAmbition",
+    "label": "Obsession",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "17",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "obsessions",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "226ffb5f2c5ae61a"
+        },
+        {
+          "kind": "blocs",
+          "sec": "resolving-obsessions",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "4008443fb2333ae0"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 48,
+      "note": "HEPG 17 l.3-9, l.46-48"
+    },
+    "maison": "Le livre demande l’accord du meneur pour changer une Ambition à long terme en Obsession (HEPG 17 l.9) : ici, tout elfe qui tient son yenlui prend ainsi, s’il le veut, celle qui lui est offerte. Elle rapporte ce que rapporte l’Ambition à long terme. Le joueur dit lui-même quand le but d’une Obsession tirée de la table du livre est atteint ; toute Obsession accomplie garde sa place jusqu’à la fin de la séance, donc une seule s’accomplit par séance. Valeur maison révisable.",
+    "portee": "heros",
+    "coeurs": {
+      "4e": {
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "any",
+              "of": [
+                {
+                  "kind": "species",
+                  "id": "hauts-elfes"
+                },
+                {
+                  "kind": "species",
+                  "id": "elfes-sylvains"
+                }
+              ]
+            },
+            {
+              "kind": "regle",
+              "regle": {
+                "id": "yenlui"
+              },
+              "valeur": true
+            }
+          ]
+        },
+        "aLaPlaceDe": {
+          "id": "ambition-longue"
+        },
+        "deLaSorte": {
+          "id": "ambition-longue"
+        },
+        "tenace": true,
+        "tantQuElleCourt": {
+          "trait": {
+            "id": "obsession"
+          }
+        },
+        "auSolde": [
+          {
+            "op": "px",
+            "amount": {
+              "bareme": "ambition/longue"
+            }
+          }
+        ],
+        "retraite": true,
+        "suivanteALaSeance": true
+      },
+      "5e": {
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "any",
+              "of": [
+                {
+                  "kind": "species",
+                  "id": "hauts-elfes"
+                },
+                {
+                  "kind": "species",
+                  "id": "elfes-sylvains"
+                }
+              ]
+            },
+            {
+              "kind": "regle",
+              "regle": {
+                "id": "yenlui"
+              },
+              "valeur": true
+            }
+          ]
+        },
+        "aLaPlaceDe": {
+          "id": "ambition-longue"
+        },
+        "deLaSorte": {
+          "id": "ambition-longue"
+        },
+        "tenace": true,
+        "tantQuElleCourt": {
+          "trait": {
+            "id": "obsession"
+          }
+        },
+        "auProgres": [
+          {
+            "op": "px",
+            "amount": {
+              "bareme": "ambition/progres"
+            }
+          }
+        ],
+        "auSolde": [
+          {
+            "op": "px",
+            "amount": {
+              "bareme": "ambition/accomplie"
+            }
+          }
+        ],
+        "suivanteALaSeance": true
+      }
+    },
+    "exemples": [
+      {
+        "id": "obsession-oeuvre-qui-reste",
+        "titre": "Laisser une œuvre derrière soi",
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "17",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "example-obsessions",
+              "secOcc": 1,
+              "row": "1",
+              "col": "Obsession",
+              "sum": "7d49bdbbe8bbc7f6"
+            }
+          ]
+        },
+        "etapes": [
+          {
+            "id": "obsession-oeuvre-qui-reste-but",
+            "desc": "Achever le grand œuvre qu’on admirera encore dans des siècles.",
+            "adapteDe": {
+              "book": "guide-des-hauts-elfes",
+              "page": 48
+            },
+            "declaree": true
+          }
+        ]
+      },
+      {
+        "id": "obsession-druchii-vaincus",
+        "titre": "Voir les Elfes noirs vaincus",
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "17",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "example-obsessions",
+              "secOcc": 1,
+              "row": "2",
+              "col": "Obsession",
+              "sum": "722d0e23bb09c04e"
+            }
+          ]
+        },
+        "etapes": [
+          {
+            "id": "obsession-druchii-vaincus-but",
+            "desc": "Voir les Elfes noirs vaincus pour de bon.",
+            "adapteDe": {
+              "book": "guide-des-hauts-elfes",
+              "page": 48
+            },
+            "declaree": true
+          }
+        ]
+      },
+      {
+        "id": "obsession-royaume-souverain",
+        "titre": "Porter un royaume au premier rang",
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "17",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "example-obsessions",
+              "secOcc": 1,
+              "row": "3",
+              "col": "Obsession",
+              "sum": "5409a75c95dbc9b5"
+            }
+          ]
+        },
+        "etapes": [
+          {
+            "id": "obsession-royaume-souverain-but",
+            "desc": "Voir le royaume choisi au premier rang d’Ulthuan.",
+            "adapteDe": {
+              "book": "guide-des-hauts-elfes",
+              "page": 48
+            },
+            "declaree": true
+          }
+        ]
+      },
+      {
+        "id": "obsession-comptoirs-retablis",
+        "titre": "Rétablir les Hauts Elfes au-delà des mers",
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "17",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "example-obsessions",
+              "secOcc": 1,
+              "row": "4",
+              "col": "Obsession",
+              "sum": "a2a85d9d41027c1e"
+            }
+          ]
+        },
+        "etapes": [
+          {
+            "id": "obsession-comptoirs-retablis-but",
+            "desc": "Voir les possessions des Hauts Elfes rétablies de par le monde.",
+            "adapteDe": {
+              "book": "guide-des-hauts-elfes",
+              "page": 48
+            },
+            "declaree": true
+          }
+        ]
+      },
+      {
+        "id": "obsession-ulthuan-sans-allies",
+        "titre": "Garder Ulthuan des alliances",
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "17",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "example-obsessions",
+              "secOcc": 1,
+              "row": "5",
+              "col": "Obsession",
+              "sum": "78e8197609a7361d"
+            }
+          ]
+        },
+        "etapes": [
+          {
+            "id": "obsession-ulthuan-sans-allies-but",
+            "desc": "Voir Ulthuan renoncer aux alliances avec les Humains et les Nains.",
+            "adapteDe": {
+              "book": "guide-des-hauts-elfes",
+              "page": 48
+            },
+            "declaree": true
+          }
+        ]
+      },
+      {
+        "id": "obsession-horizons-inconnus",
+        "titre": "Voir ce qu’aucun elfe n’a vu",
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "17",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "example-obsessions",
+              "secOcc": 1,
+              "row": "6",
+              "col": "Obsession",
+              "sum": "6a4df86670ce99d7"
+            }
+          ]
+        },
+        "etapes": [
+          {
+            "id": "obsession-horizons-inconnus-but",
+            "desc": "Contempler, au loin, un lieu qu’aucun elfe n’a jamais vu.",
+            "adapteDe": {
+              "book": "guide-des-hauts-elfes",
+              "page": 48
+            },
+            "declaree": true
+          }
+        ]
+      },
+      {
+        "id": "obsession-ame-soeur",
+        "titre": "Trouver qui vous comprenne",
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "17",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "example-obsessions",
+              "secOcc": 1,
+              "row": "7",
+              "col": "Obsession",
+              "sum": "33563fa2c64c6607"
+            }
+          ]
+        },
+        "etapes": [
+          {
+            "id": "obsession-ame-soeur-but",
+            "desc": "Nouer une amitié solide ou un amour vrai et durable.",
+            "adapteDe": {
+              "book": "guide-des-hauts-elfes",
+              "page": 48
+            },
+            "declaree": true
+          }
+        ]
+      },
+      {
+        "id": "obsession-doctrine-a-transmettre",
+        "titre": "Transmettre une doctrine",
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "17",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "example-obsessions",
+              "secOcc": 1,
+              "row": "8",
+              "col": "Obsession",
+              "sum": "e1d48840d32013bd"
+            }
+          ]
+        },
+        "etapes": [
+          {
+            "id": "obsession-doctrine-a-transmettre-but",
+            "desc": "Voir d’autres vivre selon la doctrine enseignée.",
+            "adapteDe": {
+              "book": "guide-des-hauts-elfes",
+              "page": 48
+            },
+            "declaree": true
+          }
+        ]
+      },
+      {
+        "id": "obsession-les-siens-a-l-abri",
+        "titre": "Mettre les siens à l’abri",
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "17",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "example-obsessions",
+              "secOcc": 1,
+              "row": "9",
+              "col": "Obsession",
+              "sum": "35b80828a30058a7"
+            }
+          ]
+        },
+        "etapes": [
+          {
+            "id": "obsession-les-siens-a-l-abri-but",
+            "desc": "Réunir assez de richesse et de pouvoir pour mettre les siens à l’abri.",
+            "adapteDe": {
+              "book": "guide-des-hauts-elfes",
+              "page": 48
+            },
+            "declaree": true
+          }
+        ]
+      },
+      {
+        "id": "obsession-paix-interieure",
+        "titre": "Trouver la paix intérieure",
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "17",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "example-obsessions",
+              "secOcc": 1,
+              "row": "10",
+              "col": "Obsession",
+              "sum": "b5e673ad4445b9a8"
+            }
+          ]
+        },
+        "etapes": [
+          {
+            "id": "obsession-paix-interieure-but",
+            "desc": "Maîtriser ses émotions et trouver la paix.",
+            "adapteDe": {
+              "book": "guide-des-hauts-elfes",
+              "page": 48
+            },
+            "declaree": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "reve",
+    "type": "sortesDAmbition",
+    "label": "Rêve",
+    "descRef": {
+      "book": "guide-des-hauts-elfes",
+      "ch": "18",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dreams",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "ba9e30bf360760fe"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 49,
+      "note": "HEPG 18 l.3-13"
+    },
+    "maison": "Le livre laisse le meneur dire quand le héros rêve et quand son rêve se réalise (HEPG 18 l.7-9) : ici, le rêve s’offre au carnet, le joueur le prend ou non, et dit lui-même quand ce qu’il a vu arrive. Ses Tests réussis gagnent alors +1 DR pendant un jour, la durée la plus longue que le livre admette. Valeur maison révisable.",
+    "portee": "heros",
+    "coeurs": {
+      "4e": {
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "species",
+              "id": "hauts-elfes"
+            },
+            {
+              "kind": "regle",
+              "regle": {
+                "id": "yenlui"
+              },
+              "valeur": true
+            }
+          ]
+        },
+        "aLaPlaceDe": {
+          "id": "ambition-courte"
+        },
+        "auSolde": [
+          {
+            "op": "charDRBonus",
+            "characteristic": "capacite-de-combat",
+            "bonus": 1,
+            "durationDays": 1,
+            "surReussite": true
+          },
+          {
+            "op": "charDRBonus",
+            "characteristic": "capacite-de-tir",
+            "bonus": 1,
+            "durationDays": 1,
+            "surReussite": true
+          },
+          {
+            "op": "charDRBonus",
+            "characteristic": "force",
+            "bonus": 1,
+            "durationDays": 1,
+            "surReussite": true
+          },
+          {
+            "op": "charDRBonus",
+            "characteristic": "endurance",
+            "bonus": 1,
+            "durationDays": 1,
+            "surReussite": true
+          },
+          {
+            "op": "charDRBonus",
+            "characteristic": "initiative",
+            "bonus": 1,
+            "durationDays": 1,
+            "surReussite": true
+          },
+          {
+            "op": "charDRBonus",
+            "characteristic": "agilite",
+            "bonus": 1,
+            "durationDays": 1,
+            "surReussite": true
+          },
+          {
+            "op": "charDRBonus",
+            "characteristic": "dexterite",
+            "bonus": 1,
+            "durationDays": 1,
+            "surReussite": true
+          },
+          {
+            "op": "charDRBonus",
+            "characteristic": "intelligence",
+            "bonus": 1,
+            "durationDays": 1,
+            "surReussite": true
+          },
+          {
+            "op": "charDRBonus",
+            "characteristic": "force-mentale",
+            "bonus": 1,
+            "durationDays": 1,
+            "surReussite": true
+          },
+          {
+            "op": "charDRBonus",
+            "characteristic": "sociabilite",
+            "bonus": 1,
+            "durationDays": 1,
+            "surReussite": true
+          }
+        ],
+        "suivanteALaSeance": true
+      },
+      "5e": {
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "species",
+              "id": "hauts-elfes"
+            },
+            {
+              "kind": "regle",
+              "regle": {
+                "id": "yenlui"
+              },
+              "valeur": true
+            }
+          ]
+        },
+        "aLaPlaceDe": {
+          "id": "ambition-longue"
+        },
+        "auSolde": [
+          {
+            "op": "charDRBonus",
+            "characteristic": "capacite-de-combat",
+            "bonus": 1,
+            "durationDays": 1,
+            "surReussite": true
+          },
+          {
+            "op": "charDRBonus",
+            "characteristic": "capacite-de-tir",
+            "bonus": 1,
+            "durationDays": 1,
+            "surReussite": true
+          },
+          {
+            "op": "charDRBonus",
+            "characteristic": "force",
+            "bonus": 1,
+            "durationDays": 1,
+            "surReussite": true
+          },
+          {
+            "op": "charDRBonus",
+            "characteristic": "endurance",
+            "bonus": 1,
+            "durationDays": 1,
+            "surReussite": true
+          },
+          {
+            "op": "charDRBonus",
+            "characteristic": "initiative",
+            "bonus": 1,
+            "durationDays": 1,
+            "surReussite": true
+          },
+          {
+            "op": "charDRBonus",
+            "characteristic": "agilite",
+            "bonus": 1,
+            "durationDays": 1,
+            "surReussite": true
+          },
+          {
+            "op": "charDRBonus",
+            "characteristic": "dexterite",
+            "bonus": 1,
+            "durationDays": 1,
+            "surReussite": true
+          },
+          {
+            "op": "charDRBonus",
+            "characteristic": "intelligence",
+            "bonus": 1,
+            "durationDays": 1,
+            "surReussite": true
+          },
+          {
+            "op": "charDRBonus",
+            "characteristic": "force-mentale",
+            "bonus": 1,
+            "durationDays": 1,
+            "surReussite": true
+          },
+          {
+            "op": "charDRBonus",
+            "characteristic": "sociabilite",
+            "bonus": 1,
+            "durationDays": 1,
+            "surReussite": true
+          }
+        ],
+        "suivanteALaSeance": true
+      }
+    },
+    "exemples": [
+      {
+        "id": "reve-dragon-s-envole",
+        "titre": "Le Dragon prend son envol",
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "example-dreams",
+              "secOcc": 1,
+              "row": "1",
+              "col": "Dream",
+              "sum": "a9faf39753e22110"
+            }
+          ]
+        },
+        "etapes": [
+          {
+            "id": "reve-dragon-s-envole-realise",
+            "desc": "Le rêve se réalise.",
+            "adapteDe": {
+              "book": "guide-des-hauts-elfes",
+              "page": 49
+            },
+            "declaree": true
+          }
+        ]
+      },
+      {
+        "id": "reve-duel-des-dieux",
+        "titre": "Deux géants de fer noir s’affrontent",
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "example-dreams",
+              "secOcc": 1,
+              "row": "2",
+              "col": "Dream",
+              "sum": "f746c52d9795bed8"
+            }
+          ]
+        },
+        "etapes": [
+          {
+            "id": "reve-duel-des-dieux-realise",
+            "desc": "Le rêve se réalise.",
+            "adapteDe": {
+              "book": "guide-des-hauts-elfes",
+              "page": 49
+            },
+            "declaree": true
+          }
+        ]
+      },
+      {
+        "id": "reve-maitre-sculpteur",
+        "titre": "Le ciseau du maître sculpteur",
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "example-dreams",
+              "secOcc": 1,
+              "row": "3",
+              "col": "Dream",
+              "sum": "90d2ce891f11ed00"
+            }
+          ]
+        },
+        "etapes": [
+          {
+            "id": "reve-maitre-sculpteur-realise",
+            "desc": "Le rêve se réalise.",
+            "adapteDe": {
+              "book": "guide-des-hauts-elfes",
+              "page": 49
+            },
+            "declaree": true
+          }
+        ]
+      },
+      {
+        "id": "reve-citadelle-au-feu-vert",
+        "titre": "La citadelle au feu vert",
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "example-dreams",
+              "secOcc": 1,
+              "row": "4",
+              "col": "Dream",
+              "sum": "44f3b7c8b1da91e1"
+            }
+          ]
+        },
+        "etapes": [
+          {
+            "id": "reve-citadelle-au-feu-vert-realise",
+            "desc": "Le rêve se réalise.",
+            "adapteDe": {
+              "book": "guide-des-hauts-elfes",
+              "page": 49
+            },
+            "declaree": true
+          }
+        ]
+      },
+      {
+        "id": "reve-cyclone-des-vents",
+        "titre": "Le cyclone des vents colorés",
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "example-dreams",
+              "secOcc": 1,
+              "row": "5",
+              "col": "Dream",
+              "sum": "27c464f0579274d9"
+            }
+          ]
+        },
+        "etapes": [
+          {
+            "id": "reve-cyclone-des-vents-realise",
+            "desc": "Le rêve se réalise.",
+            "adapteDe": {
+              "book": "guide-des-hauts-elfes",
+              "page": 49
+            },
+            "declaree": true
+          }
+        ]
+      },
+      {
+        "id": "reve-mains-serrees",
+        "titre": "Un elfe et un roi nain se serrent la main",
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "example-dreams",
+              "secOcc": 1,
+              "row": "6",
+              "col": "Dream",
+              "sum": "86a55d5134c1fc7c"
+            }
+          ]
+        },
+        "etapes": [
+          {
+            "id": "reve-mains-serrees-realise",
+            "desc": "Le rêve se réalise.",
+            "adapteDe": {
+              "book": "guide-des-hauts-elfes",
+              "page": 49
+            },
+            "declaree": true
+          }
+        ]
+      },
+      {
+        "id": "reve-tresors-disperses",
+        "titre": "Les trésors dispersés du dieu sanglant",
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "example-dreams",
+              "secOcc": 1,
+              "row": "7",
+              "col": "Dream",
+              "sum": "d80c6d14d5824f51"
+            }
+          ]
+        },
+        "etapes": [
+          {
+            "id": "reve-tresors-disperses-realise",
+            "desc": "Le rêve se réalise.",
+            "adapteDe": {
+              "book": "guide-des-hauts-elfes",
+              "page": 49
+            },
+            "declaree": true
+          }
+        ]
+      },
+      {
+        "id": "reve-forteresse-sur-la-mer",
+        "titre": "La forteresse sur la mer sombre",
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "example-dreams",
+              "secOcc": 1,
+              "row": "8",
+              "col": "Dream",
+              "sum": "ab781f5eaa0c1301"
+            }
+          ]
+        },
+        "etapes": [
+          {
+            "id": "reve-forteresse-sur-la-mer-realise",
+            "desc": "Le rêve se réalise.",
+            "adapteDe": {
+              "book": "guide-des-hauts-elfes",
+              "page": 49
+            },
+            "declaree": true
+          }
+        ]
+      },
+      {
+        "id": "reve-oiseaux-de-flamme",
+        "titre": "Les oiseaux aux ailes de flamme",
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "example-dreams",
+              "secOcc": 1,
+              "row": "9",
+              "col": "Dream",
+              "sum": "d7e55319e38c80c0"
+            }
+          ]
+        },
+        "etapes": [
+          {
+            "id": "reve-oiseaux-de-flamme-realise",
+            "desc": "Le rêve se réalise.",
+            "adapteDe": {
+              "book": "guide-des-hauts-elfes",
+              "page": 49
+            },
+            "declaree": true
+          }
+        ]
+      },
+      {
+        "id": "reve-dragon-se-rendort",
+        "titre": "Le Dragon se rendort",
+        "descRef": {
+          "book": "guide-des-hauts-elfes",
+          "ch": "18",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "example-dreams",
+              "secOcc": 1,
+              "row": "10",
+              "col": "Dream",
+              "sum": "8384a2821f0f9463"
+            }
+          ]
+        },
+        "etapes": [
+          {
+            "id": "reve-dragon-se-rendort-realise",
+            "desc": "Le rêve se réalise.",
+            "adapteDe": {
+              "book": "guide-des-hauts-elfes",
+              "page": 49
+            },
+            "declaree": true
+          }
+        ]
+      }
+    ]
   }
 ]

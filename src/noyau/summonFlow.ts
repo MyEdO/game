@@ -34,6 +34,7 @@ import { mirrorPools } from '../engine/advantagePool';
 import { nomDe } from '../engine/nom';
 import { entreeDeSansObjet, type EntreeDuJournal } from '../engine/journal';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { sourceSansDe } from './rollSeam';
 import { bienDuHeros } from './bourseFlow';
 import { aguerrirLesRecrues } from './marques';
 import { sourdsALAppel } from './personnel';
@@ -122,10 +123,10 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
   const base = battle.combatants.length;
   const invoquer = (i: number): Combatant => {
     const id = `summon-${caster.id}-${battle.round}-${base + i}-${i}`;
-    const c = spawnEnemy(porteur, id, undefined, undefined, cat);
+    const c = spawnEnemy(porteur, id, undefined, sourceSansDe, undefined, cat);
     c.kind = kind;
     if (summon.size) c.size = summon.size;
-    for (const t of traitsDeLIndividu(summon.addTraits ?? [], { id, indice: indiceSurLeProfil(c, cat) }, { dejaPortes: c.traits })) grantTrait(c, t, undefined, cat);
+    for (const t of traitsDeLIndividu(summon.addTraits ?? [], { id, indice: indiceSurLeProfil(c, cat) }, sourceSansDe, { dejaPortes: c.traits }, cat)) grantTrait(c, t, undefined, cat);
     return c;
   };
   const premier = invoquer(0);

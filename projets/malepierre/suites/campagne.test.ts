@@ -61,7 +61,8 @@ function monde(gardees: Readonly<Record<string, string>>, tenants: Readonly<Reco
     .map((c) => (c.id === d.compagnieDuGroupe || c.candidats ? c : { ...c, position: { lieu: gardees[c.faction!] } } as Compagnie));
   d.tenants = Object.fromEntries(d.worldMap!.places.map((p) => [p.id, tenu(tenants[p.id] ?? null)]));
   if (!avecSesFins) d.campaignDoc.narratif.clotures = [];
-  Object.assign(d, { gameTime: debut, lastUpkeepDay: Math.floor(debut / MINUTES_PER_DAY), tourDeCampagne: { ...d.tourDeCampagne!, debut, graine } });
+  const jour = Math.floor(debut / MINUTES_PER_DAY);
+  Object.assign(d, { gameTime: debut, lastUpkeepDay: jour, derniereAubeDeLaReserve: jour, lastNightDay: jour, tourDeCampagne: { ...d.tourDeCampagne!, debut, graine } });
   return rouvrir(save);
 }
 /** L'instant où se lève le drapeau de Mittherbst, le dernier effet daté de l'ouverture. */
@@ -190,8 +191,8 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
   }, 120_000);
 
   it('une bataille rendue au monde paie chaque vivant des deux bandes : la survie, l’antagoniste à qui a mis le chef adverse hors de combat, l’objectif au vainqueur (MyEdO/game#5204)', () => {
-    // La première graine, mesurée de 1 à 6, où une bande met le chef de l'autre hors de combat, des morts de chaque côté.
-    const o = monde({ [BANDE]: 'pont', 'clan-eshin': 'pont' }, {}, { graine: 2 });
+    // La première graine, mesurée de 1 à 12, où une bande met le chef de l'autre hors de combat, des morts de chaque côté.
+    const o = monde({ [BANDE]: 'pont', 'clan-eshin': 'pont' }, {}, { graine: 4 });
     auSiege(o, 'resoudreLeTour');
     const [rencontre] = o.partie.etat().tourDeCampagne!.rencontres;
     if (!('camps' in rencontre)) throw new Error('prémisse : une rencontre de bandes');

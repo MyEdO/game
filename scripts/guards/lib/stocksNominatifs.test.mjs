@@ -201,6 +201,7 @@ test('fixture de catalogue : le livre passé en argument 0 d’une fabrique de c
   for (const [source, chemin] of [
     ["import { catalogueAvec } from './catalogueAvec.testkit';\nconst CAT = catalogueAvec({ 'groups.json': [{ id: 'g' }] });", 'src/data/portes.test.ts'],
     ["import { catalogueDeTest } from './catalogueDeTest.testkit';\nconst CAT = catalogueDeTest({ 'groups.json': [{ id: 'g' }] });", 'src/data/schemas/catalogue/x.test.ts'],
+    ["import { catalogueAvec } from './catalogueAvec.testkit';\nconst CAT = catalogueAvec({ 'groups.json': [{ id: 'g' }] } as never);", 'src/data/portes.test.ts'],
   ]) assert.equal(compter(source, chemin), 0, source);
 });
 test('fixture de catalogue : le livre déclaré à part, une fausse fabrique et la production restent comptés', () => {

@@ -15,6 +15,7 @@ import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { CHAR_KEYS, type Combatant, type Weapon } from '../../engine/types';
 import { tableTotale } from '../../lib/tableTotale';
 import type { SizeCategory } from '../../engine/size';
+import { sourceDeLaGraine } from '../rollSeam';
 
 const ARAIGNEE = 'araignee-du-banc';
 const CREATURE = {
@@ -55,7 +56,7 @@ describe('L’IA espère le nombre du coup', () => {
 });
 
 describe('La créature agrandie d’un Trait Taille facultatif', () => {
-  const nee = (cat: typeof CRB, optionals?: { id: string; arg: string }[]) => creatureToCombatant(entreeDe('creatures', ARAIGNEE, cat)!, 'e1', undefined, optionals && { optionals } as never, cat);
+  const nee = (cat: typeof CRB, optionals?: { id: string; arg: string }[]) => creatureToCombatant(entreeDe('creatures', ARAIGNEE, cat)!, 'e1', sourceDeLaGraine, undefined, optionals && { optionals } as never, cat);
   const indice = (c: Combatant) => armeDeMainPrincipale(c)!.damage;
   const donne = (flat: number) => ({ plusBF: false, flat, bfInclus: true });
 

@@ -6,7 +6,7 @@
  */
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { avanceEtapeCascade, type ChoisitCle, type PoseDe } from './cascade.testkit';
+import { avanceEtapeCascade, type ChoisitCle, type PoseDe, naitreDOffice } from './cascade.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { sortDeTest } from './sortDeTest.testkit';
 import { poserLaPrierePnj, SOEUR, sansPriere } from './pnjPriant.testkit';
@@ -131,7 +131,7 @@ describe('au repos, une fin d’effet d’horloge à Test rend la main avant la 
     expect(etapeCourante(banc)).toMatchObject({ kind: 'testDeclenche', actorId: 'h' });
     expect(effetsDe(banc, 'h'), 'le Round 5 n’a pas encore décompté le témoin').toEqual([['Témoin', 56, false]]);
     banc.setState({ gameTime: t0 + MINUTES_PER_DAY });
-    const bilan = runDailyUpkeep(banc.getState, banc.setState, { onDeferTest: () => {}, onContagion: () => {} }).map(({ entree }) => entree);
+    const bilan = runDailyUpkeep(banc.getState, banc.setState, { onDeferTest: () => {}, onContagion: () => {}, onCamp: () => {} }).map(({ entree }) => entree);
     expect(bilan).toContainEqual(FIN(banc.getState().party[0], 'Veille'));
   });
 });
@@ -145,6 +145,7 @@ describe('le PNJ gardé tranche en ligne sur sa copie hébergée, réécrite sou
     const banc = ouvrirLeBanc({ graine: 1, desFixes: true });
     banc.setState({ party: [heros('h', 50, [])], battle: null, pendingCascade: null, net: initialNet() });
     banc.getState().lancerLaScene(scene());
+    naitreDOffice(banc.getState);
     const t0 = banc.getState().gameTime;
     const fiche = ficheDuPnjDeScene(banc.getState(), SOEUR.id, null)!;
     fiche.characteristics['force-mentale'] = fm;
@@ -162,6 +163,7 @@ describe('en combat : l’offre tombe dans la fin de Round où l’horloge écho
     const banc = ouvrirLeBanc({ graine: 1, desFixes: true });
     banc.setState({ party: [heros('h', 50, [])] });
     banc.getState().lancerLaScene(testScene());
+    naitreDOffice(banc.getState);
     banc.getState().lancerLeCombat('enc-mutants');
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();

@@ -8,7 +8,6 @@ import { rouvrirLaSauvegarde, type PartieAuGroupe } from '../hote/partie';
 import { auSiege } from '../hote/geste.testkit';
 import { choisirSansJoueur, jouerLesGestesAttendus } from '../hote/rencontre';
 import { GUILDE, LIGUE } from '../engine/factionsDeTest.testkit';
-import { MINUTES_PER_DAY } from '../engine/clock';
 import { nombreDHommes } from '../engine/effectifs';
 import { fromBrass, statusBudgetBrass, toBrass } from '../engine/money';
 import { withBourseMoney } from '../engine/bourse';
@@ -21,8 +20,8 @@ import { heros } from './herosDeRencontre.testkit';
 import { chefDuPoste, refusDAffecter } from './garde';
 import { refusDePrendreLePoste } from './chefsDePoste';
 import { lignesDeLaSolde, refusDeFixerLaSolde, soldeDuJour } from './soldeDesTroupes';
-import { RESUMEES, SOLDAT, auLieu, faits, gardes, garnison, noms, partie, sousLesFactionsDeTest, tour } from '../bancDeLaGarde.testkit';
-import { A, D, E, REGLAGE, jeu, jouerLesOps, ordonnerAuSiege, poserSous } from './tourDeCampagne.testkit';
+import { RESUMEES, SOLDAT, auLieu, deJours, faits, gardes, garnison, groupeDe, noms, partie, sousLesFactionsDeTest, tour } from '../bancDeLaGarde.testkit';
+import { A, D, E, jouerLesOps, ordonnerAuSiege, poserSous } from './tourDeCampagne.testkit';
 
 sousLesFactionsDeTest();
 
@@ -30,12 +29,10 @@ const OFFICIER = 'officier' as typeof SOLDAT;
 const KURT = { garnison: { id: OFFICIER, nom: 'Kurt' } };
 /** Un jour d'un soldat de niveau 2 (Argent 3). LDB 08 ; LDB 19 */
 const ENTIER = statusBudgetBrass('argent', 3);
-const deJours = (n: number) => jeu({ ...REGLAGE, duree: n * MINUTES_PER_DAY, rencontres: 'resumees' });
 const COUT = { 'cout-de-la-guerre': true } as const;
 
 const chefEn = (o: PartieAuGroupe, lieu: string) => chefDuPoste(o.partie.etat(), lieu as never, 'garnison');
 const morts = (o: PartieAuGroupe, lieu: string) => nombreDHommes(o.partie.etat().postesDesLieux[lieu as never]?.manquants, 'garnison');
-const groupeDe = (o: PartieAuGroupe) => o.partie.etat().compagnieDuGroupe;
 /** Fait servir la compagnie `id` à la faction `faction`, au lieu `lieu`. */
 const servir = (o: PartieAuGroupe, id: string, faction: string, lieu: string) =>
   jouerLesOps(o, { op: 'changerDeFaction', compagnie: { id }, faction: { id: faction } } as never, { op: 'deplacerCompagnie', compagnie: { id }, vers: { lieu: { id: lieu } } } as never);
@@ -235,7 +232,7 @@ describe('le duel contre le chef adverse (ADE II 08 l.225)', () => {
         });
         if (!general) continue;
         vu = true;
-        expect(chefEn(o, A)).toEqual({ id: OFFICIER, vacantDepuis: expect.any(Number) });
+        expect(chefEn(o, A)).toEqual({ id: OFFICIER, vacantDepuis: expect.any(Number), mort: true });
         expect(faits(o, 'poste-vacant')).toMatchObject([{ lieu: { id: A }, chef: 'Kurt' }]);
       } finally {
         o.partie.fermer();

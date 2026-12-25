@@ -4,7 +4,7 @@
  *  (`editionDeLaRencontre`). MyEdO/game#7507, MyEdO/game#6553 */
 import { jsonCanonique } from '../../src/lib/jsonCanonique.mjs';
 import { numerote } from '../../src/lib/numerote';
-import { editer, EFFECTIF_MAX, findTierEntry, makeRNG, tirerUneBande, type Bande } from '../../src/noyau';
+import { editer, EFFECTIF_MAX, findTierEntry, sourceDeLaGraine, tirerUneBande, type Bande } from '../../src/noyau';
 import {
   auNomFixe,
   editionDeLaRencontre,
@@ -42,7 +42,7 @@ export function membresDe({ scene, combat }: RencontreGardee): Enrole[] {
 }
 
 /** Le nom `nom` sans le numéro que `numerote` lui donne. */
-const sansNumero = (nom: string): string => nom.replace(/ \d+$/, '');
+export const sansNumero = (nom: string): string => nom.replace(/ \d+$/, '');
 
 /** Ce que deux exemplaires d'un PNJ ont d'égal : l'entité hors son id, sa case, son étage et son numéro. */
 function pnjDe({ id: _i, pos: _p, z: _z, label, ...entite }: SceneEntity) {
@@ -198,7 +198,7 @@ export interface Tirage extends Resultat { visee: ReturnType<typeof viseeDuTirag
 export function tirer(r: RencontreGardee, { lieu, danger, graine }: { lieu: string; danger: Danger; graine: number }, precedent: MemoireDuTirage = []): Tirage {
   const visee = viseeDuTirage(r, danger, graine);
   const candidats = candidatsDuMilieu(lieu);
-  const bande = tirerUneBande(makeRNG(graine), candidats, { valeur: visee.valeur, effectifMax: EFFECTIF_MAX });
+  const bande = tirerUneBande(sourceDeLaGraine(`bande:${graine}`), candidats, { valeur: visee.valeur, effectifMax: EFFECTIF_MAX });
   const valeur = bande.reduce((s, b) => s + b.effectif * candidats.find((c) => c.profil === b.profil)!.valeur, 0);
   if (!bande.length) return { rencontre: r, refus: [`Aucun profil de ce lieu ne vaut ${Math.floor(visee.valeur)} ou moins.`], visee, bande, valeur, memoire: precedent };
   const { rencontre, refus, ids } = poserAuCamp(sansLesExemplaires(r, intactsDuTirage(r, precedent).map((m) => m.entite.id)), 'ennemi', bande.map((b) => ({ entite: personnageDuProfil(b.profil), fois: b.effectif })));

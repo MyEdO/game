@@ -13,6 +13,7 @@ import { contenu as contenuDeTest } from '../../../src/scenes/fixtures/contenuDu
 import { clicDuCombattant } from '../../../src/hote/projection';
 import { suiteDe, table } from './pont.testkit';
 import { drFixe } from '../../../src/engine/tests.testkit';
+import { draineEtapes } from '../../../src/noyau/cascade.testkit';
 
 const cleDeLaCase = ({ x, y, z }: NonNullable<Combatant['pos']>) => `${x},${y},${z ?? 0}`;
 
@@ -20,6 +21,7 @@ it('le choix Colérique garde le nom déjà vu et le pont tait la case actuelle,
   const { avant, horsFenetre, pendant, pendantCibleVisible, idCache, caseCachee, caseVue, idVisible, positionVisible, nomVu } = surUnBancHorsTest((banc) => {
     const scenario = testScenarios.find((s) => s.id === 'siege-enceinte')!;
     lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(scenario, idsDeTest, banc.getState().catalogue));
+    draineEtapes(banc.getState);
     const jeu = banc.getState;
     jeu().fenetreValider('debutDuRound');
     banc.abandonner();

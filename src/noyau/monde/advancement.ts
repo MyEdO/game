@@ -27,7 +27,7 @@ import {
   talentMaxReached,
 } from '../../engine/careerSlots';
 import { modeleDe } from '../../engine/modeleDeProgression';
-import { spellCost } from '../../engine/grimoire';
+import { domainesPratiques, learnableSpells } from '../../engine/grimoire';
 import { caracDeProfil } from '../../engine/characteristics';
 import { skillCharacteristicById } from '../../engine/character';
 import {
@@ -45,6 +45,7 @@ import { memeSpecialisation, type RefDesignee } from '../../data/schemas/grammai
 import {
   entrainementDeLaMain, talentsAQuitter, refusDAcquerirLeTalent, refusDePx, contexteDeChangement, memeClasse, niveauFerme, refusDAugmentation,
   regleDeProgression,
+  cleDuSortAApprendre,
 } from '../depenseDePx';
 import { refusDepensePx } from '../verrousDeFiche';
 import { maitreDuPorteur } from './combatants';
@@ -425,15 +426,16 @@ export function autresCarrieres(s: EtatDAvancement, hero: Combatant, vue: Advanc
   });
 }
 
-/** Les sorts que les Talents du porteur lui ouvrent, et que son maître connaît s'il les tient de lui, y compris les
- *  gratuits. Le geste décide du refus. VDM 13 l.284 */
+/** Les sorts que les Talents du porteur lui ouvrent, chacun sous chaque Domaine où il peut le retenir (`learnableSpells`), et que
+ *  son maître connaît s'il les tient de lui, y compris les gratuits ; `id`, sa clé d'achat (`cleDuSortAApprendre`). Le geste
+ *  décide du refus. VDM 13 l.284 */
 export function offresDeSort(s: Jeu & EtatDAvancement, hero: Combatant) {
   const cat = catalogueDu(s);
-  const maitre = maitreDuPorteur(s, hero.id);
-  return collectionDuCatalogue('spells', cat).flatMap((sp) => {
-    const cout = spellCost(hero, sp, cat, maitre);
-    if (cout === null) return [];
-    const achat = gesteDAchatDuSort(s, hero.id, sp.id);
-    return achat ? [{ id: sp.id, label: sp.label, cout, ...achat }] : [];
+  const plusieurs = domainesPratiques(hero, cat).length > 1;
+  return learnableSpells(hero, cat, maitreDuPorteur(s, hero.id)).flatMap((x) => {
+    const cle = cleDuSortAApprendre(x);
+    const achat = gesteDAchatDuSort(s, hero.id, cle);
+    const label = refLabel('spells', { id: x.spell.id, ...(plusieurs && x.domaine ? { spec: x.domaine } : {}) }, undefined, cat);
+    return achat ? [{ id: cle, sort: x.spell.id, label, cout: x.cost, ...achat }] : [];
   });
 }

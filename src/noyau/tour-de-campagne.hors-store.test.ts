@@ -1563,15 +1563,16 @@ describe('une compagnie sans le sou s’arrête et travaille (MyEdO/game#5906, L
     }
   });
 
-  it.each([['payes', 0], [undefined, 1]] as const)('hors de toute agglomération, sous des vivres « %s » au réglage du tour, ses membres sans provisions finissent le jour à %s jour de faim, le couvert payé de leur bourse au coût de leur Statut tenu (LDB 57 l.36)', (vivres, faim) => {
-    const jeuDuTour = sansCible(jeu({ ...REGLAGE, duree: MINUTES_PER_DAY, vivres }));
+  it.each([['payes', 0, false], [undefined, 1, true]] as const)('hors de toute agglomération, sous un gîte et un couvert « %s » au réglage du tour, ses membres sans provisions finissent le jour à %s jour de faim, payés de leur bourse au coût de leur Statut tenu, et campent : %s (LDB 57 l.36 ; LDB 09 l.554)', (giteEtCouvert, faim, campent) => {
+    const jeuDuTour = sansCible(jeu({ ...REGLAGE, duree: MINUTES_PER_DAY, giteEtCouvert }));
     const o = lancerSur(carteAAuberge(Y, true), jeuDuTour);
     const { m } = guildeDe(o);
     const r = rouvertAvec(o, aSous(100), jeuDuTour);
     try {
       auSiege(r, 'resoudreLeTour');
       const { heros: h } = garanti(reserveDuHeros(r.partie.etat(), m), m, 'membre').membre;
-      expect({ faim: h.hunger?.days ?? 0, ...logementDe(r, m) }).toEqual({ faim, lieu: null, bourse: vivres ? 100 - coutDUnJour(h) : 100 });
+      expect({ faim: h.hunger?.days ?? 0, ...logementDe(r, m) }).toEqual({ faim, lieu: null, bourse: giteEtCouvert ? 100 - coutDUnJour(h) : 100 });
+      expect(r.partie.etat().journal.some((e) => JSON.stringify(e).includes('survie-en-exterieur')), 'un Test de camp').toBe(campent);
     } finally {
       r.partie.fermer();
     }

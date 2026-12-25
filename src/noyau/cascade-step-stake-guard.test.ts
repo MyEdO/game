@@ -419,7 +419,7 @@ describe('une étape de cascade qui LANCE dit son ENJEU (#1117)', () => {
     // Difficulté portée par une EXPRESSION (Escalade, `climbMove`).
     `flow: testFlow({ skill: 'Escalade', difficulty: c.difficulty ?? DIFFICULTE_PAR_DEFAUT, label: 'Escalade' }, EMPTY_FLOW, chute),`,
     // Descripteur multi-lignes avec opposition (Surprise d'embuscade, `combatFlow`).
-    `const flow = testFlow(\n  { skill: 'perception', difficulty: 'intermediaire', label: 'Surprise',\n    opposed: { attacker: 'agilite', attackerSkill: 'discretion' } },\n  EMPTY_FLOW,\n  onLose,\n);`,
+    `const flow = testFlow(\n  { skill: 'perception', difficulty: 'intermediaire', label: 'Surprise',\n    opposed: { attacker: 'agilite', attackerSkill: { id: 'discretion' } } },\n  EMPTY_FLOW,\n  onLose,\n);`,
   ];
 
   it('REJEU : sur l’ancien périmètre (`testFlow`), la mesure par la FORME rend les MÊMES lignes', () => {
@@ -594,7 +594,7 @@ describe('« un signe, un sens » — les enjeux et leurs conséquences parlent 
 
   it('aucune ligne de conséquence des flux de voyage n’en exprime non plus', () => {
     const fautifs: string[] = [];
-    for (const f of ['riverVoyageFlow.ts', 'seaVoyageFlow.ts']) {
+    for (const f of ['riverVoyageFlow.ts', 'airVoyageFlow.ts', 'seaVoyageFlow.ts']) {
       const src = stripLiterals(readFileSync(join(SRC, 'noyau', f), 'utf8'));
       // On lit le fichier ENTIER hors commentaires : une ligne de journal est du texte de gabarit.
       if (FACTEUR.test(src)) fautifs.push(f);

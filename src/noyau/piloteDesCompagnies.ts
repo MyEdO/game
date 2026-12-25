@@ -17,12 +17,14 @@ import type { Id } from '../data/schemas/grammaire/ref';
 import type { CatalogueDeLaPartie, MachinerieDuNoyau } from './machinerieDuNoyau';
 import { refusDeLaRecrue, type ProfilDeCompagnie, type RecrueDeCarriere, type RecrueDuProfil } from './profilsDeCompagnie';
 import type { Livre } from '../data/schemas/catalogue/composition';
-import { niveauDeLEngagement, type HerosEngage } from './creation/engagement';
+import { auxDesDuPlan, herosDeLEngagement, niveauDeLEngagement, type HerosEngage } from './creation/engagement';
 import { tirerLaBourse } from './creation/vueDeLaCreation';
 import type { Combatant } from '../engine/types';
 import { catalogueDu } from '../engine/catalogueDu';
 import { hashSeed } from '../engine/dice';
 import { francTireur } from '../engine/gages';
+import { idDuGenre, type FabriqueDId } from '../engine/fabriqueDId';
+import { GENRE_DU_HEROS } from '../lib/idDeHerosDuRoster';
 import {
   avecLaCompagnie,
   compagnieParId,
@@ -115,16 +117,16 @@ function sortsDuPlan(d: CreatorDraft, r: RecrueDeCarriere<Livre>, cat: Catalogue
   return vises.filter(({ id }) => ouverts.includes(id)).reduce<CreatorDraft>((b, { id }) => withPettySpellToggled(b, id, cat), { ...d, pettySpells: [] });
 }
 
-/** L'engagement de la recrue `r` par la faction `faction` (absente : sans faction) sous la graine `graine`, dans la partie dont `lever` lève les brouillons : la fiche d'une recrue de la donnée ; pour une recrue de la
+/** L'engagement de la recrue `r` par la faction `faction` (absente : sans faction) sous la graine `graine`, dans la partie dont la machinerie lève les brouillons : la fiche d'une recrue de la donnée ; pour une recrue de la
  *  création, un brouillon de création de cette graine, d'un PNJ important ou non selon elle (`CreatorDraft.pnj`,
  *  LDB 17 l.9), à sa carrière, à l'espèce et à l'apparence qu'elle fixe, levé dans la partie
  *  (`MachinerieDuNoyau.leverLeBrouillon`) jusqu'à l'étape des Compétences, son espèce sinon tirée par la porte parmi
  *  celles que la faction admet et qui offrent sa carrière, puis son Talent de carrière celui que vise son plan (`talentDuPlan`), ses sorts de
  *  Magie mineure ceux qu'il vise sous son quota (`sortsDuPlan`), levé jusqu'à sa présentation, sous le plan et le budget
- *  de la recrue, les dés de sa bourse tirés au Statut du niveau que ce budget atteint (`tirerLaBourse`) ; aucun si aucune
+ *  de la recrue, les dés de ce plan tirés aux flux de l'id que la partie forgera à la recrue (`auxDesDuPlan`), puis ceux de sa bourse au Statut du niveau que ce budget atteint (`tirerLaBourse`) ; aucun si aucune
  *  espèce n'offre plus sa carrière, que l'ouverture a admise (`refusDuProfil`) sous des règles maison changées depuis (`Partie.recomposer`). CRB 006 l.5-17 ;
  *  MyEdO/game#5958 ; #6118 */
-export function engagementDeLaRecrue({ leverLeBrouillon, leverLeTirage }: Pick<MachinerieDuNoyau, 'leverLeBrouillon' | 'leverLeTirage'>, cat: Catalogue, r: RecrueDuProfil<Livre>, graine: number, faction: Id<'faction'> | undefined): HerosEngage | undefined {
+export function engagementDeLaRecrue({ leverLeBrouillon, leverLeTirage }: Pick<MachinerieDuNoyau, 'leverLeBrouillon' | 'leverLeTirage'>, { catalogue: cat, prochainId }: Pick<Jeu & CatalogueDeLaPartie, 'catalogue' | 'prochainId'>, r: RecrueDuProfil<Livre>, graine: number, faction: Id<'faction'> | undefined): HerosEngage | undefined {
   if ('fiche' in r) return { fiche: r.fiche };
   const { apparence, ...neuf } = withFaction(newDraft(graine, cat), faction, cat);
   const vierge: CreatorDraft = { ...neuf, pnj: r.important ? { important: true } : {}, apparence: { ...apparence, ...r.apparence } };
@@ -134,10 +136,15 @@ export function engagementDeLaRecrue({ leverLeBrouillon, leverLeTirage }: Pick<M
   const vise = withCareerTalent(doue, talentDuPlan(doue, r, cat) ?? doue.careerTalent);
   const brouillon = leverLeBrouillon(sortsDuPlan(vise, r, cat), 'presentation');
   if ('refus' in brouillon) return undefined;
-  const engagement = { brouillon, budget: r.budget, ...(r.plan !== undefined ? { plan: r.plan } : {}) };
+  const engagement = auxDesDuPlan({ brouillon, budget: r.budget, ...(r.plan !== undefined ? { plan: r.plan } : {}) }, idDuGenre(GENRE_DU_HEROS, prochainId), leverLeTirage, cat);
   const niveau = niveauDeLEngagement(engagement, cat);
-  return ilManqueUnDe(brouillon, niveau, cat) ? { ...engagement, brouillon: leverLeTirage(brouillon, tirerLaBourse(niveau)) } : engagement;
+  return ilManqueUnDe(engagement.brouillon, niveau, cat) ? { ...engagement, brouillon: leverLeTirage(engagement.brouillon, tirerLaBourse(niveau)) } : engagement;
 }
+
+/** Le héros que bâtirait l'engagement `h` s'il entrait aussitôt dans la partie `s`, aux ids de `idNeuf` : sa fiche aux dés de
+ *  l'id que la partie forgera. MyEdO/game#5215 */
+export const apercuDeLEngagement = (h: HerosEngage, { catalogue, prochainId }: Pick<Jeu & CatalogueDeLaPartie, 'catalogue' | 'prochainId'>, idNeuf: FabriqueDId): Combatant =>
+  herosDeLEngagement('fiche' in h ? { ...h, id: idDuGenre(GENRE_DU_HEROS, prochainId), faces: {} } : h, idNeuf, catalogue);
 
 /** La recrue `r` est-elle un franc-tireur (`francTireur`) ? MyEdO/game#5215 */
 export const estFrancTireur = (r: RecrueDuProfil<Livre>, cat: Catalogue): boolean => 'fiche' in r && francTireur({ creatureId: r.fiche.ref }, cat) !== undefined;
@@ -152,7 +159,7 @@ function engagerLaRecrue(lire: Get, jouer: JouerPourLIA, compagnie: IdDeCompagni
   const s = lire();
   const candidats = compagnieParId(s, compagnie)?.candidats;
   const employeur = candidats ? s.compagnieDuGroupe : compagnie;
-  const engagement = engagementDeLaRecrue(s, s.catalogue, r, hashSeed(`recrue/${graine}/${compagnie}/${marque}/${p.recrues.indexOf(r)}`), compagnieParId(s, employeur)?.faction);
+  const engagement = s.leverUneRecrue(() => engagementDeLaRecrue(s, lire(), r, hashSeed(`recrue/${graine}/${compagnie}/${marque}/${p.recrues.indexOf(r)}`), compagnieParId(s, employeur)?.faction), compagnie);
   return engagement !== undefined && jouer(WORLD_STEP_OWNER, (actions) => actions.recruterLeHeros(engagement, compagnie, !candidats && estFrancTireur(r, s.catalogue) ? { aGages: true } : {})) === null;
 }
 
