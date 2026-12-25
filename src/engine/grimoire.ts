@@ -203,6 +203,10 @@ export function talentOuvre(t: Pick<CasterTalent, 'kind' | 'spec' | 'seulDomaine
 export const sortDeLEdition = (spell: SpellData, cat: Catalogue): boolean =>
   entreeDeLEdition(spell, collectionDuCatalogue('spells', cat), coeurDeLaPartie(cat), cat);
 
+/** Les Sorts de n'importe quel Domaine que l'édition offre, Rituels et sort de l'effet `source` exceptés. EDOC 13 l.416 */
+export const sortsDeToutDomaine = (source: string | undefined, cat: Catalogue): SpellData[] =>
+  collectionDuCatalogue('spells', cat).filter((s) => (s.family === 'arcane' || s.family === 'chaos') && s.cn !== null && !s.isRitual && s.id !== source && sortDeLEdition(s, cat));
+
 /**
  * Le porteur des Groupes `groupes` peut-il apprendre `spell`, de l'édition de la partie (`entreeDeLEdition`) : l'un des
  * siens quand le Sort nomme les Groupes qui l'apprennent (`onlyGroups`, Lustria 53 l.136), et au regard des listes PROPRES d'un Groupe (`groups.json` `pettySpells`) : un sort qu'un Groupe liste n'est ouvert qu'à ses membres (LRCC 23 l.37) ; le membre d'un Groupe à

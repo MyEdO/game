@@ -99,6 +99,7 @@ import {
   secondaireAvecSangle,
   hasQuality,
   estMagique,
+  estUnObjetMagique,
   isUnbreakable,
   qualityIndice,
   resolveQualities,
@@ -2317,6 +2318,17 @@ function subirLeDommage(c: Combatant, piece: ItemInstance, endommager: () => Fai
   protecteur.destroyed = true;
   protecteur.equipped = false;
   return faitDObjet(c, objetTenu(protecteur), 'brisee');
+}
+
+/** Les pièces d'armure de `c` à `loc` que `sorte` désigne, métalliques ou sans magie. TOS 28 l.57 */
+export const piecesADetruire = (c: Combatant, loc: HitLocation, sorte: 'metal' | 'nonMagic', cat: Catalogue): ItemInstance[] =>
+  piecesPorteesA(c, loc, cat).filter((i) => (sorte === 'nonMagic' ? !estUnObjetMagique(i, cat) : matiereDuGroupe(i.subType, cat) === 'metal'));
+
+/** Détruit ces pièces, un fait chacune. TOS 28 l.57 */
+export function detruireLesPieces(c: Combatant, loc: HitLocation, sorte: 'metal' | 'nonMagic', cat: Catalogue): FaitDObjet[] {
+  const faits = piecesADetruire(c, loc, sorte, cat).map((piece) => subirLeDommage(c, piece, () => { briserLaPiece(piece, cat); return faitDObjet(c, { armure: loc }, 'brisee'); }, cat));
+  if (faits.length) recomputeLoadout(c, cat);
+  return faits;
 }
 
 /** Rend le fait de la pièce Bâclée brisée à `loc`. LDB 60 l.50 ; LDB 63 l.21. */

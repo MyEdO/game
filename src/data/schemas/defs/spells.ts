@@ -11,6 +11,7 @@ import { document } from '../grammaire/document';
 import {
   enumNomme,
   castingNumberModSchema,
+  coeurSchema,
 } from '../grammaire/valeurs';
 import {
   armourBypassSchema,
@@ -169,13 +170,15 @@ const champs = {
   /** LDB 47 l.17 */
   surincantation: surincantationSchema.optional(),
   editionExclusive: z.literal(true).optional(),
+  /** #7492 */
+  coeur: coeurSchema.optional(),
   /** LDB 48 l.588 ; CRB 071 l.507 */
   protection: z.literal(true).optional(),
 };
 
 /** Champs qu'une variante de `spells.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`findSpellById`, `entreeDe`) ; un champ n'entre dans la liste qu'une fois exercé par une donnée réelle. #729 */
-export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'cn', 'range', 'target', 'duration', 'missile', 'damage', 'damagePerSL', 'bypass', 'ignoreBE', 'voisins', 'localisationAuChoix', 'cibleObjet', 'impactDiffere', 'breathAttack', 'effects', 'contactALaMain'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'cn', 'range', 'target', 'duration', 'missile', 'damage', 'damagePerSL', 'bypass', 'ignoreBE', 'voisins', 'localisationAuChoix', 'cibleObjet', 'impactDiffere', 'breathAttack', 'effects', 'surincantation', 'contactALaMain'] as const;
 
 /** La Durée porte-t-elle le « + » de fin ? LDB 47 l.311 */
 const ajoutDeDuree = (d: object | null | undefined): boolean => !!d && 'plus' in d && d.plus === true;
@@ -226,6 +229,7 @@ const doc = document(
     surincantation: { label: 'Options de Surincantation', hint: 'Bénéfices à prix fixe en DR que la description du sort offre, par groupe de même condition et de même prix' },
     protection: { label: 'Sort de protection', hint: 'Sort qui garde des coups, des tirs ou de la magie : ce que lisent les attributs de Domaine' },
     editionExclusive: { label: 'Propre à son édition', hint: 'Seule l’édition du livre source offre ce Sort.' },
+    coeur: { label: 'Cœur de règles', hint: 'Le cœur de partie sous lequel le Sort est offert, quand son livre ne le dit pas ; vide = celui de son livre' },
   },
   {
     codex: { keys: ['spells'] },

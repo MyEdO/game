@@ -16644,6 +16644,88 @@
             "what": "talent",
             "ref": {
               "id": "pacte-d-ame",
+              "spec": "demon-de-slaanesh"
+            }
+          },
+          "marge": 3,
+          "siDegats": true,
+          "options": [
+            {
+              "id": "objet-du-desir",
+              "label": "Objet du désir",
+              "dr": 0,
+              "attribut": [
+                {
+                  "trigger": "onCastResolved",
+                  "on": "soi",
+                  "flow": {
+                    "kind": "pourChaque",
+                    "qui": {
+                      "auChoix": {
+                        "nombre": 3,
+                        "portee": {
+                          "bonusOf": "force-mentale"
+                        }
+                      }
+                    },
+                    "faire": {
+                      "kind": "test",
+                      "test": {
+                        "skill": {
+                          "id": "calme"
+                        },
+                        "difficulty": "difficile",
+                        "menace": "magie"
+                      },
+                      "reussite": {
+                        "kind": "sequence",
+                        "etapes": []
+                      },
+                      "echec": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "testDAgir",
+                              "skill": {
+                                "id": "calme"
+                              },
+                              "difficulty": "difficile",
+                              "contre": "auteur",
+                              "echec": [
+                                {
+                                  "op": "condition",
+                                  "id": {
+                                    "id": "surpris"
+                                  }
+                                }
+                              ],
+                              "durationRounds": {
+                                "dice": {
+                                  "n": 2,
+                                  "sides": 10
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "condition": {
+            "kind": "has",
+            "who": "caster",
+            "what": "talent",
+            "ref": {
+              "id": "pacte-d-ame",
               "spec": "demon-de-tzeentch"
             }
           },

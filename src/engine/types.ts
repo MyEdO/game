@@ -787,6 +787,18 @@ export interface EffectSource {
   preparation?: PreparationId;
 }
 
+/** Le Test que l'op `testDAgir` exige, son échec, et l'auteur contre qui (`contre`), que `reciproque` y soumet aussi. */
+export interface TestDAgir {
+  teste: import('./skills').TestDesigne;
+  difficulte: Difficulty;
+  contre?: string;
+  reciproque?: true;
+  echec?: import('./ops').GameOp[];
+}
+
+/** L'échec d'un `TestDAgir`, et l'entité qui l'exige. */
+export interface EchecDuTestDAgir { ops: import('./ops').GameOp[]; source?: EffectSource }
+
 /**
  * Effet magique actif et temporisé (Bénédiction, Sort de bonus…).
  * LDB 46 l.119, LDB 40 l.19, LDB 14 l.95.
@@ -1119,10 +1131,9 @@ export interface ActiveEffect {
    *  sa sévérité EFFECTIVE redescend tant que l'effet dure (`severiteEffective`), l'instance de
    *  symptôme n'est jamais mutée. Miroir de `suppressedSource`, nommé par instance de MALADIE. */
   attenuatedSymptom?: { disease: string; symptomId: string };
-  /** GATE d'action par Round (op `testDAgir` — Racine de mandragore, LDB 71 l.35) : au début du tour du
-   *  porteur en combat, un Test de `characteristic` décide s'il garde Action ET Mouvement (réussite) ou UN seul
-   *  au choix (échec). Résolu cadence-aware par `resolveActGates` (noyau/combatFlow). */
-  testDAgir?: { characteristic: CharKey };
+  /** Le Test qui ouvre au porteur son tour (`resolveActGates`), ou avec `contre` son acte hostile (`testAvantLHostilite`), op
+   *  `testDAgir`. LDB 71 l.35 ; TOS 28 l.13, l.89, l.190 */
+  testDAgir?: TestDAgir;
   /** Le porteur doit effectuer des Tests de Prière pour son Action (op `prayerForAction`, lu par
    *  `prayerForActionBy`). LDB 40 l.74 */
   prayerForAction?: true;

@@ -493,6 +493,7 @@ import {
   formulaExpectation,
   opSansObjet,
   difficulteDeLaGardeParFM,
+  testAvantLHostilite,
   durationFromCtx,
   incomingAttackLines,
   type SortDeLIllusion,
@@ -560,6 +561,7 @@ import {
   type EchecSansJet,
   type JetDeTest,
   type JetPose,
+  DIFFICULTY_LADDER,
 } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { effectiveChar, bonus, bonusDe, bonusDeForce, forceDuPorteur } from '../engine/characteristics';
@@ -1682,19 +1684,37 @@ export function crowdEligible(scene: Scene | null, battle: BattleState, attacker
   );
 }
 
-/** L'étape `protection` : le Test de Force Mentale de `attaquant` avant de frapper `cible`, que sa garde impose
- *  (`difficulteDeLaGardeParFM`), `undefined` sans garde ; `meta`, ce que son applier rejoue. LDB 41 l.142 ; ADE II 04 l.240 */
-export function etapeDeProtection(get: Get, attaquant: Combatant, cible: Combatant, meta: { intentionId?: string; coupRetenu?: CoupRetenu }): BuiltCascadeStep | undefined {
+/** L'étape `protection` : le Test de `attaquant` avant de frapper `cible`, ou de lui lancer un Sort hostile (`sortRetenu`) ; la
+ *  garde de la cible (`difficulteDeLaGardeParFM`), qui ne tient que l'attaque, ou un effet entre eux (`testAvantLHostilite`), le
+ *  plus dur. `undefined` sans l'un ni l'autre ; `meta`, ce que son applier rejoue. LDB 41 l.142 ; ADE II 04 l.240 ; TOS 28 l.13, l.190 */
+export function etapeDeProtection(get: Get, attaquant: Combatant, cible: Combatant, meta: Pick<CascadeStepMeta, 'coupRetenu' | 'sortRetenu'> & { intentionId?: string }): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
-  const garde = difficulteDeLaGardeParFM(attaquant, cible, cat);
-  if (!garde) return undefined;
+  const fm = meta.sortRetenu ? undefined : difficulteDeLaGardeParFM(attaquant, cible, cat);
+  const entre = testAvantLHostilite(attaquant, cible);
+  const parFM = fm && (!entre || DIFFICULTY_LADDER.indexOf(fm) >= DIFFICULTY_LADDER.indexOf(entre.difficulte));
+  if (!parFM && !entre) return undefined;
+  const { teste, difficulte } = parFM ? { teste: { characteristic: 'force-mentale' } as const, difficulte: fm } : entre!;
+  const source = parFM ? undefined : entre!.effet.source;
   return monoStep({
     id: idDansLaSequence(get, 'protection'), kind: 'protection', label: tr('fenetre.protection'), actor: attaquant,
-    ligne: { test: { characteristic: 'force-mentale' } }, difficulty: garde,
-    stake: stakeRef('flux', 'protection-test', undefined, cat),
-    meta: { source: entiteDAction('attaque'), adversaire: cible.id, ...meta },
+    ligne: { test: teste }, difficulty: difficulte,
+    stake: source ? combatStakeRef('agir-malgre-effet', { entryId: source.id, entryCategory: CATEGORY_BY_SOURCE_KIND[source.kind] }, cat) : stakeRef('flux', 'protection-test', undefined, cat),
+    meta: { source: meta.sortRetenu ? { kind: 'sort', id: meta.sortRetenu.spellId } : entiteDAction('attaque'), adversaire: cible.id, ...(parFM || !entre!.echec ? {} : { echec: { ops: entre!.echec, ...(source ? { source } : {}) } }), ...meta },
     ...(meta.coupRetenu ? {} : { annulable: {} }),
   }, cat);
+}
+
+/** L'échec du Test d'un acte hostile applique à son auteur les ops qu'il porte (`testDAgir.echec`), celui contre qui il se tournait
+ *  en contexte. TOS 28 l.13 */
+function manquerLActeHostile(get: Get, set: SetFn, step: CascadeStep): Applique {
+  const { ops, source } = step.meta?.echec ?? {};
+  const { catalogue, forgerUnId, gameTime } = get();
+  if (!ops?.length) return [];
+  const auteur = garanti(porteurParId(get(), step.actorId ?? ''), step.id, 'auteur de l’acte hostile');
+  const contre = porteurParId(get(), String(step.meta?.adversaire));
+  const lignes = applyOps(auteur, ops, { idNeuf: forgerUnId, auteurId: contre?.id ?? null, ...(contre ? { caster: contre } : {}), ...(source ? { source } : {}), now: gameTime, catalogue, label: tr('fenetre.protection') });
+  set(touchActors(get()));
+  return lignes;
 }
 
 /** Surprise au début du combat (LDB 13 l.52-81) : le camp pris en EMBUSCADE (`surprisedSide`) subit UN
@@ -5936,6 +5956,7 @@ function ouvrirLeTour(get: Get, set: SetFn, turn: number): boolean {
     const courant = get().battle;
     if (!courant || courant.over) return false;
     courant.log = prolonger(get(), courant.log, gate.lines.map((line) => ev('detail', line, actif.id)));
+    if (gate.loseAction) { acted = true; reserveTenue = 'actionPerdue'; }
     if (gate.loseMovement && movementUsed === 0) ({ movementUsed } = mouvementDonne(get().scene, courant, actif, get().catalogue));
   }
   publierLaTransition(set, { kind: 'tour', turn, movementUsed, acted, reserveTenue, engageAuDebutDuTour });
@@ -6831,7 +6852,7 @@ export function ouvrirLaSerieSubie(get: Get, set: SetFn, cible: CibleDeLaSerie, 
  *  déjà. Un coup refusé ou renoncé est achevé et décompté par `poursuivreLaSerie`.
  *  LDB 41 l.142 ; AA 07 l.117 ; MDG 15 l.145, l.149 */
 function attaqueDeLaSerie(get: Get, set: SetFn, assaillant: Combatant, cible: Combatant, franchis: readonly ('protection' | 'main')[] = []): SignalDeSuite {
-  if (!franchis.includes('protection') && difficulteDeLaGardeParFM(assaillant, cible, get().catalogue)) {
+  if (!franchis.includes('protection') && (difficulteDeLaGardeParFM(assaillant, cible, get().catalogue) || testAvantLHostilite(assaillant, cible))) {
     const coup: CoupRetenu = { mode: 'serie', franchis: ['protection'] };
     jouerAvantLeCoup(get, set, coup, () => etapeDeProtection(get, assaillant, cible, { coupRetenu: coup }));
     return MAIN_RENDUE;
@@ -8034,7 +8055,7 @@ function finishMiscast(get: Get, set: SetFn, caster: Combatant, ctx: PendingMisc
     ...(ctx.divinite ? { divinite: ctx.divinite } : {}),
     ...(ctx.sort ? { sortDuContrecoup: ctx.sort } : {}),
     ...crochetsDeCorruption(get, set), ...crochetsDeBlessure(get, set), ...campAdvantageHooks(get), ...crochetDuSol(get, set),
-    ...crochetsDInvocation(get, set), ...crochetDePoussee(get, set),
+    ...crochetsDInvocation(get, set), ...crochetDePoussee(get, set), ...crochetDeZone(get),
   });
   /** Par éprouvé, ce qui se joue une fois la rangée révélée : ses ops qui attendent un dé de la porte, puis son Test. */
   const suites = new Map<string, { cible: Combatant; ctx: OpsCtx; etapes: Flow[] }>();
@@ -8425,6 +8446,7 @@ export function castSpell(
   spellId: string,
   supportUid?: string,
   rituel?: RituelEnCours,
+  gardeFranchie = false,
 ) {
   const spell = resolveSpell(spellId, get().catalogue);
   if (!spell) {
@@ -8436,6 +8458,8 @@ export function castSpell(
     castRefused(get, set, caster, refus);
     return;
   }
+  const garde = gardeFranchie || !get().battle || !spellIsOffensive(spell, get().catalogue) ? undefined : etapeDeProtection(get, caster, target, { sortRetenu: { spellId, ...(supportUid ? { supportUid } : {}) } });
+  if (garde) return void ouvrirLEtape(get, set, garde, tr('fenetre.protection'));
   const domaineDuMoteur = domaineDeLIA(get(), caster, target, spell);
   set({
     pendingCast: {
@@ -9364,7 +9388,7 @@ export function effectiveSpellOf(
   const lu = lanceur ? auDomaineDuLancement(lanceur, pc.domaine ? { ...imprime, domainId: { id: pc.domaine } as SpellData['domainId'] } : imprime, cat) : imprime;
   const { support } = pc;
   const cles = pc.optionsDeSurincantation;
-  const joue: SortJoue = { ...choixDuLanceur(lu, pc, lanceur && cles?.length ? optionsPrises(optionsDuLancement(lanceur, lu, cat, pc.formeChoisie), cles).map((o) => (o.epreuve && pc.epreuvesDesOptions?.[o.cle] ? { ...o, sort: { ...o.sort, ...o.epreuve.sort }, dAbord: o.epreuve.effects } : o)) : []), ...(pc.desDuSort ? { desDuSort: pc.desDuSort } : {}) };
+  const joue: SortJoue = { ...choixDuLanceur(lu, pc, lanceur && cles?.length ? optionsPrises(optionsDuLancement(lanceur, lu, cat, pc.formeChoisie), cles).map((o) => sousSonEpreuve(o, pc.epreuvesDesOptions?.[o.cle])) : []), ...(pc.desDuSort ? { desDuSort: pc.desDuSort } : {}) };
   if (lanceur) lierLesDesDuSort(joue, lanceur, cat);
   if (support && !('grimoire' in support)) return { ...joue, lecture: support };
   const spell = support?.inscription ? sortInscrit(lu, support.uid) : joue;
@@ -9374,6 +9398,10 @@ export function effectiveSpellOf(
   const reduit = spell.ritual?.reduced;
   return { ...spell, cn: auGrimoire(spell.cn), ...(spell.ritual && reduit ? { ritual: { ...spell.ritual, reduced: { ...reduit, cn: auGrimoire(reduit.cn) } } } : {}) };
 }
+
+/** L'option `o` une fois son Test tranché : les valeurs et les effets de sa réussite, ou ceux de son échec. HEPG 42 l.247 ; TOS 28 l.97 */
+const sousSonEpreuve = (o: OptionDuLancement, reussie: boolean | undefined): OptionDuLancement & { dAbord?: SpellData['effects'] } => (!o.epreuve || reussie === undefined ? o
+  : reussie ? { ...o, sort: { ...o.sort, ...o.epreuve.sort }, dAbord: o.epreuve.effects } : { ...o, dAbord: o.epreuve.echec });
 
 /** Contre-lanceurs ÉLIGIBLES à la Dissipation contre un Sort de `caster` visant `target` : LDB 46 l.156. Portée :
  *  FM mètres convertis en cases au plancher à l'échelle de la scène (`echelleDe`) (`distanceDeCombat`) ; Ligne de Vue scène + fumée.
@@ -11136,6 +11164,17 @@ function poserLesEtatsDeLaTeleportation(get: Get, set: SetFn, t: Teleportation, 
   const flow: Flow = { kind: 'effet', effet: { type: 'ops', on: 'target', ops: etats.map((id) => ({ op: 'condition', id: { id } })) } };
   for (const target of cibles) runCombatFlow({ get, set, target, caster, label: t.label, opsCtx: { caster, source: t.source } }, flow);
 }
+/** Qui se tient au rayon `auxDeuxBouts` de `centre`, un bout de la téléportation `t`, passe son Test. TOS 28 l.206 */
+function eprouverAuxBouts(get: Get, set: SetFn, t: Teleportation, centre: Pt): void {
+  const { battle, scene, catalogue: cat } = get();
+  const { auxDeuxBouts } = t.op;
+  const caster = porteurParId(get(), t.id);
+  if (!battle || !scene || !auxDeuxBouts || !caster) return;
+  const rayon = porteeEnCases(valeurSansTirage(auxDeuxBouts.rayon, caster, cat), echelleDe(scene));
+  const flow: Flow = { kind: 'test', test: auxDeuxBouts.test, reussite: EMPTY_FLOW, echec: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: auxDeuxBouts.echec } } };
+  for (const target of combatantsWithinRadius(scene, centre, rayon, battle.combatants, (c) => c.id !== t.id && !c.dead && !isInanimate(c)))
+    runCombatFlow({ get, set, target, caster, label: t.label, opsCtx: { caster, source: t.source } }, flow);
+}
 type OpEtats = NonNullable<OpDeTeleportation['surLesEngages']>['etats'];
 
 /** La tête de la file `teleportes` quitte sa case pour `pt`, l'une de ses cases en surbrillance : elle y arrive, ou elle
@@ -11146,6 +11185,7 @@ export function poserLeTeleporte(get: Get, set: SetFn, pt: Pt): void {
   const c = tete && inBattleId(battle, tete.id);
   if (!battle || !scene || !c?.pos || !battle.reachable.has(tileKey(pt.x, pt.y, pt.z))) return;
   const { cases: _, ...t } = tete;
+  const depart = { ...c.pos };
   const engages = t.op.surLesEngages?.depart ? hostilesDe(battle, c, cat, (o) => isEngagedWith(c, o, cat)) : [];
   journaliser(get, set, emporterHorsDuBord(battle.combatants, c, { idNeuf: get().forgerUnId, catalogue: cat }), 'etat', { actorId: c.id });
   if (t.op.auRoundSuivant) {
@@ -11155,6 +11195,7 @@ export function poserLeTeleporte(get: Get, set: SetFn, pt: Pt): void {
   const apres = garanti(get().battle, undefined, 'combat du téléporté');
   set({ battle: { ...apres, ...teleportationEnTete(scene, { ...apres, teleportes: reste }, cat), preview: null } });
   if (t.op.surLesEngages) poserLesEtatsDeLaTeleportation(get, set, t, engages, t.op.surLesEngages.etats);
+  eprouverAuxBouts(get, set, t, depart);
   bus.emit(EVT.SCENE_DIRTY);
 }
 
@@ -11182,6 +11223,7 @@ function faireArriver(get: Get, set: SetFn, t: Teleportation, pt: Pt): void {
     }, cat);
   }
   if (surLesEngages?.arrivee) poserLesEtatsDeLaTeleportation(get, set, t, hostilesAuContactDe(scene, battle, c, la, cat), surLesEngages.etats);
+  eprouverAuxBouts(get, set, t, la);
 }
 
 /** L'occupant `id` sous qui la téléportation `t` surgit est rejeté en `land`, ou à la case libre la plus proche. CRB 071 l.319 */
@@ -12804,7 +12846,7 @@ function jouerLaSuite(get: Get, set: SetFn, acteurId: string, cle: string, n: nu
         // Appliquer, Contre-sort en étapes entre deux) SUSPEND le tour de l'IA ; non tenue, elle se joue d'office (#3892). La reprise
         // est portée par le dénouement de la séquence → resumeEnemyTurn. castSpell peut refuser (contrecoup bloquant,
         // hors de portée…) → pas de modale → l'acteur passe.
-        if (get().pendingCast) return;
+        if (get().pendingCast || combatAdvanceBlocked(get())) return;
         if (rienNaBouge(get, acteur, avant)) advanceTurn(get, set);
         else armerLaSuite(get, set, acteur, { kind: 'poursuivre' }, beatHold(get, 'enemyAdvance'));
         return;
@@ -14982,18 +15024,20 @@ export const TABLES = {
     // consommé. LDB 41 l.142
     protection: (get, set, step) => {
       if (!estJete(step.result)) return {};
+      const applique = step.result.success ? [] : manquerLActeHostile(get, set, step);
       if (step.meta?.coupRetenu) {
         const assaillant = garanti(porteurParId(get(), step.actorId ?? ''), step.id, 'assaillant de la Protection');
         rendreLeCoup(get, set, assaillant, step.meta.coupRetenu, step.result.success);
-        return {};
+        return { applique };
       }
       const battle = garanti(get().battle, step.id, 'combat de la Protection');
       const attaquant = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'attaquant de la Protection');
       const cible = garanti(inBattleId(battle, String(step.meta?.adversaire)), step.id, 'cible de la Protection');
       const intentionId = step.meta?.intentionId;
+      const sort = step.meta?.sortRetenu;
       const opts = { confirm: true, skipMountChoice: true, wardCleared: true, ...(typeof intentionId === 'string' ? { intentionId } : {}) };
-      if (step.result.success) reprendreLeClic(get, attaquant.id, () => get().cliquerLeCombattant(cible.id, opts));
-      return { applique: [] };
+      if (step.result.success) reprendreLeClic(get, attaquant.id, () => (sort ? castSpell(get, set, attaquant, cible, sort.spellId, sort.supportUid, undefined, true) : get().cliquerLeCombattant(cible.id, opts)));
+      return { applique };
     },
     // La manœuvre au Test jeté de l'attaquant, l'Avantage `meta.avantage` dépensé. LDB 85 l.290, l.318 ; CRB 115 l.374
     manoeuvre: (get, set, step) => {

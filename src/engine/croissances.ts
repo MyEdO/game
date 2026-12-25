@@ -246,7 +246,7 @@ export const sourcesDuCatalogue = (cat: Catalogue): SourceDeRevenu[] =>
 /** L'op `o` laisse-t-elle son sort à la Bénédiction d'un établissement (`PlaceService.benediction`) : un `sortOuvert` sans
  *  `spell`, un jeton `deLaBenediction`. Lustria 86 l.82 ; Lustria 88 l.27 */
 export const laisseLaBenediction = (o: GameOp): boolean =>
-  (o.op === 'sortOuvert' && o.spell === undefined && !o.duMiracle) || (o.op === 'grantReverseToken' && o.deLaBenediction === true);
+  (o.op === 'sortOuvert' && o.spell === undefined && !o.duMiracle && !o.auChoix) || (o.op === 'grantReverseToken' && o.deLaBenediction === true);
 
 /** La sorte `sorte` lit-elle la Bénédiction de l'établissement : un séjour de l'un de ses niveaux laisse son sort à la
  *  Bénédiction (`laisseLaBenediction`). SEULE lecture, du validateur de l'établissement et de la composition qui le bâtit.

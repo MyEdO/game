@@ -2257,6 +2257,75 @@
       }
     },
     {
+      "id": "vent-dominant",
+      "label": "Vent dominant",
+      "kind": "site",
+      "source": {
+        "book": "temple-of-spite",
+        "page": 63,
+        "note": "TOS 27 l.44"
+      },
+      "testMods": [],
+      "seulsSesVents": true,
+      "descRef": {
+        "book": "temple-of-spite",
+        "ch": "27",
+        "parts": [
+          {
+            "kind": "cellule",
+            "sec": "dark-magic-complications",
+            "secOcc": 2,
+            "row": "62–74",
+            "col": "Result",
+            "sum": "421b536245946e2b"
+          }
+        ]
+      }
+    },
+    {
+      "id": "eclat-de-malepierre",
+      "label": "Éclat de malepierre",
+      "kind": "site",
+      "source": {
+        "book": "temple-of-spite",
+        "page": 63,
+        "note": "TOS 27 l.46"
+      },
+      "testMods": [
+        {
+          "tests": [
+            "incantation",
+            "focalisation"
+          ],
+          "dr": 2,
+          "scope": {
+            "domains": [
+              "dhar"
+            ]
+          },
+          "source": {
+            "book": "temple-of-spite",
+            "page": 63,
+            "note": "TOS 27 l.46"
+          }
+        }
+      ],
+      "descRef": {
+        "book": "temple-of-spite",
+        "ch": "27",
+        "parts": [
+          {
+            "kind": "cellule",
+            "sec": "dark-magic-complications",
+            "secOcc": 2,
+            "row": "88–00",
+            "col": "Result",
+            "sum": "a9f5c72ae1bc6703"
+          }
+        ]
+      }
+    },
+    {
       "id": "influence-de-tzeentch",
       "label": "Influence maléfique de Tzeentch",
       "kind": "site",

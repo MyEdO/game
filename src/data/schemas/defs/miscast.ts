@@ -16,6 +16,7 @@ import {
   executeesDe,
   opDeContrecoupSchema,
   opsAuPecheSchema,
+  refuserLaZoneSansTerme,
   portesSansDuree,
   testFixeSchema,
   porteurDeTestFixe,
@@ -117,9 +118,10 @@ const doc = document(
       entree.superRefine((valeur, ctx) => {
         const table = valeur as FormeDeTable & { variants?: FormeDeTable[] };
         [table, ...(table.variants ?? [])].forEach((forme, f) => forme.entries?.forEach((r, i) => {
+          const chemin = [...(f ? ['variants', f - 1] : []), 'entries', i];
+          for (const cle of ['ops', 'targetOps'] as const) refuserLaZoneSansTerme(r[cle] ?? [], [...chemin, cle], ctx);
           if (r.duree) return;
-          for (const message of portesSansDuree([r.ops, r.targetOps]))
-            ctx.addIssue({ code: 'custom', path: [...(f ? ['variants', f - 1] : []), 'entries', i], message });
+          for (const message of portesSansDuree([r.ops, r.targetOps])) ctx.addIssue({ code: 'custom', path: chemin, message });
         }));
       }),
     ),

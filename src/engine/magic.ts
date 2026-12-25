@@ -1802,10 +1802,14 @@ export interface FocusResult extends Partial<CibleMesuree> {
 
 /** DR qu'un jet de Focalisation ajoute à la Focalisation de `caster`, depuis son verdict et son DR modificateurs propres
  *  compris (`withCastTestDRMods`) : source de `focusDROf`. Malepierre : lecture seule de la réserve, l'écriture vit au site de résolution (`consumeMalepierre`). LDB 46 l.130, LDB 46 l.173,
- *  MDG 02 l.186 */
+ *  MDG 02 l.186 ; TOS 28 l.65 */
 export function drDuJetDeFocalisation(caster: Combatant, spell: SpellLike, jet: { success: boolean; sl: number }, atSea: boolean, cat: Catalogue = catalogueDuProcessus()): { dr: number; malepierreConsumed: number } {
   let dr = jet.success ? jet.sl : 0;
-  if (dr > 0 && domainSeaFocalisationDoubled(auDomaineDuLancement(caster, spell, cat), atSea, cat)) dr *= 2;
+  const doubleParEffet = () => {
+    const canaux = canauxEmployes(caster, spell, 'focalisation', cat);
+    return passiveMods(caster, cat).some(({ op }) => op.op === 'drDeFocalisationDouble' && op.domaines.some((d) => canaux.includes(d)));
+  };
+  if (dr > 0 && (domainSeaFocalisationDoubled(auDomaineDuLancement(caster, spell, cat), atSea, cat) || doubleParEffet())) dr *= 2;
   const malepierreConsumed = dr > 0 ? malepierreDR(dr, malepierreReserveOf(caster, cat)) : 0;
   return { dr: dr + malepierreConsumed, malepierreConsumed };
 }

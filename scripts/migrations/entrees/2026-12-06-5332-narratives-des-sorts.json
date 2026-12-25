@@ -4706,19 +4706,43 @@
               "on": "caster",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Avantage de Tzeentch : Pendant que l'Avantage de Tzeentch est en vigueur, vous pouvez lancer votre nouveau Sort comme si vous l'aviez mémorisé, sans pouvoir le transcrire dans un grimoire, un parchemin ou autre."
+                  "op": "sortOuvert",
+                  "auChoix": true,
+                  "canal": {
+                    "id": "dhar"
+                  }
                 },
                 {
-                  "op": "narrative",
-                  "text": "Avantage de Tzeentch : Si vous faites une erreur en canalisant ou en lançant ce nouveau Sort, le Sort Avantage de Tzeentch quitte votre esprit avec dégoût, et s'efface également de votre grimoire avait permis lui-même d'y être transcrit."
+                  "op": "effetsDeclenches",
+                  "effects": [
+                    {
+                      "trigger": "onMiscast",
+                      "on": "soi",
+                      "flow": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "leverLEffetDurable",
+                              "sort": {
+                                "id": "avantage-de-tzeentch"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
                 }
               ]
             }
           }
         ]
       },
-      "desc": "Vos paroles, imprégnées de la prescience labyrinthique du Changeur de Voies, remodèlent votre esprit, vous donnant accès à de nouvelles connaissances arcaniques. Choisissez un Sort dans n'importe quel Domaine (pour assurer un jeu rapide, le MJ peut imposer une limite de temps de neuf secondes). Pendant que l'Avantage de Tzeentch est en vigueur, vous pouvez lancer votre nouveau Sort comme si vous l'aviez mémorisé, sans pouvoir le transcrire dans un grimoire, un parchemin ou autre. Si vous focalisez pour lancer le nouveau Sort, vous pouvez utiliser soit Focalisation (*Dhar*), soit la Compétence de Focalisation appropriée au Domaine que le Sort requiert normalement, si vous la possédez.\n\nSi vous faites une erreur en canalisant ou en lançant ce nouveau Sort, le Sort Avantage de Tzeentch quitte votre esprit avec dégoût, et s'efface également de votre grimoire avait permis lui-même d'y être transcrit."
+      "desc": "Vos paroles, imprégnées de la prescience labyrinthique du Changeur de Voies, remodèlent votre esprit, vous donnant accès à de nouvelles connaissances arcaniques. Choisissez un Sort dans n'importe quel Domaine (pour assurer un jeu rapide, le MJ peut imposer une limite de temps de neuf secondes). Pendant que l'Avantage de Tzeentch est en vigueur, vous pouvez lancer votre nouveau Sort comme si vous l'aviez mémorisé, sans pouvoir le transcrire dans un grimoire, un parchemin ou autre. Si vous focalisez pour lancer le nouveau Sort, vous pouvez utiliser soit Focalisation (*Dhar*), soit la Compétence de Focalisation appropriée au Domaine que le Sort requiert normalement, si vous la possédez.\n\nSi vous faites une erreur en canalisant ou en lançant ce nouveau Sort, le Sort Avantage de Tzeentch quitte votre esprit avec dégoût, et s'efface également de votre grimoire avait permis lui-même d'y être transcrit.",
+      "maison": "Toute Incantation Imparfaite du lanceur chasse le Sort reçu, quel que soit celui qui la cause ; l’effacement du grimoire n’est pas joué. Lecture révisable."
     }
   },
   {

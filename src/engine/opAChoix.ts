@@ -12,16 +12,18 @@ type Enchantement = Extract<GameOp, { op: 'augmentWeapon' }>;
 type PoseDeQualites = Extract<GameOp, { op: 'poserDesQualites' }>;
 type Suspension = Extract<GameOp, { op: 'suspendreLObjet' }>;
 type PerteDObjet = Extract<GameOp, { op: 'objetPerdu' }>;
+type SortOuvert = Extract<GameOp, { op: 'sortOuvert' }>;
 type EffetsDeclenches = Extract<GameOp, { op: 'effetsDeclenches' }>;
-/** Les ops qui laissent un choix : à leur cible, le Domaine ou le dieu d'un Trait octroyé, la Qualité qu'un objet gagne ; à
+/** Les ops qui laissent un choix : à leur cible, le Domaine ou le dieu d'un Trait octroyé, la Qualité qu'un objet gagne, le Sort ouvert ; à
  *  leur auteur (`choixDeLAuteur`), l'objet ou le Sort suspendu, l'objet perdu, le cap des
  *  poussées `auChoix` d'effets déclenchés. EDOC 13 l.245 ; ADE II 04 l.109, l.113, l.249 ;
- *  HEPG 42 l.35, l.79, l.137 */
+ *  HEPG 42 l.35, l.79, l.137 ; EDOC 13 l.416 */
 export type OpAChoix =
   | (OctroiDeTrait & { choix: true })
   | (Enchantement & { auChoix: NonNullable<Enchantement['auChoix']> })
   | (PoseDeQualites & { auChoix: NonNullable<PoseDeQualites['auChoix']> })
   | (Suspension & { auChoix: true })
+  | (SortOuvert & { auChoix: true })
   | (PerteDObjet & { tirage: 'auChoix' })
   | EffetsDeclenches;
 
@@ -39,7 +41,7 @@ export const cleDeSource = (category: 'trappings' | 'spells', id: string): strin
 const pousseeAuChoix = (o: GameOp): boolean => o.op === 'push' && o.direction === 'auChoix';
 
 /** `o` attend-elle encore son choix ? */
-export const estOpAChoix = (o: GameOp): o is OpAChoix => (o.op === 'grantTrait' && !!o.choix) || ((o.op === 'augmentWeapon' || o.op === 'poserDesQualites' || o.op === 'suspendreLObjet') && !!o.auChoix)
+export const estOpAChoix = (o: GameOp): o is OpAChoix => (o.op === 'grantTrait' && !!o.choix) || ((o.op === 'augmentWeapon' || o.op === 'poserDesQualites' || o.op === 'suspendreLObjet' || o.op === 'sortOuvert') && !!o.auChoix)
   || (o.op === 'objetPerdu' && o.tirage === 'auChoix' && !o.objet)
   || (o.op === 'effetsDeclenches' && o.effects.some((e) => flowPorteUneOp(e.flow, pousseeAuChoix)));
 
@@ -47,6 +49,10 @@ export const estOpAChoix = (o: GameOp): o is OpAChoix => (o.op === 'grantTrait' 
 export function resoudreLeChoixDOp(o: OpAChoix, cle: string, cat: Catalogue = catalogueDuProcessus()): GameOp {
   if (o.op === 'effetsDeclenches') return { ...o, effects: o.effects.map((e) => ({ ...e, flow: reecrireLesOps(e.flow, (x) => (x.op === 'push' && x.direction === 'auChoix' ? { ...x, direction: cle as Dir8 } : x)) })) };
   if (o.op === 'objetPerdu') return { ...o, objet: { id: cle as Id<'trapping'> } };
+  if (o.op === 'sortOuvert') {
+    const { auChoix: _auChoix, ...ouvert } = o;
+    return { ...ouvert, spell: { id: cle as Id<'spell'> } };
+  }
   if (o.op === 'suspendreLObjet') {
     const [category, id] = cle.split('/');
     return category === 'spells' ? { op: o.op, sort: { id: id as Id<'spell'> } } : { op: o.op, origine: { id: id as Id<'trapping'> } };

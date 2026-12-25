@@ -5865,6 +5865,154 @@
         "min": 62,
         "max": 74,
         "label": "Vent dominant",
+        "ops": [
+          {
+            "op": "rollTable",
+            "die": {
+              "n": 1,
+              "sides": 8
+            },
+            "entries": [
+              {
+                "min": 1,
+                "max": 1,
+                "ops": [
+                  {
+                    "op": "phenomene",
+                    "pose": {
+                      "id": "vent-dominant",
+                      "winds": [
+                        "bete"
+                      ]
+                    },
+                    "auLieu": true
+                  }
+                ]
+              },
+              {
+                "min": 2,
+                "max": 2,
+                "ops": [
+                  {
+                    "op": "phenomene",
+                    "pose": {
+                      "id": "vent-dominant",
+                      "winds": [
+                        "cieux"
+                      ]
+                    },
+                    "auLieu": true
+                  }
+                ]
+              },
+              {
+                "min": 3,
+                "max": 3,
+                "ops": [
+                  {
+                    "op": "phenomene",
+                    "pose": {
+                      "id": "vent-dominant",
+                      "winds": [
+                        "feu"
+                      ]
+                    },
+                    "auLieu": true
+                  }
+                ]
+              },
+              {
+                "min": 4,
+                "max": 4,
+                "ops": [
+                  {
+                    "op": "phenomene",
+                    "pose": {
+                      "id": "vent-dominant",
+                      "winds": [
+                        "lumiere"
+                      ]
+                    },
+                    "auLieu": true
+                  }
+                ]
+              },
+              {
+                "min": 5,
+                "max": 5,
+                "ops": [
+                  {
+                    "op": "phenomene",
+                    "pose": {
+                      "id": "vent-dominant",
+                      "winds": [
+                        "metal"
+                      ]
+                    },
+                    "auLieu": true
+                  }
+                ]
+              },
+              {
+                "min": 6,
+                "max": 6,
+                "ops": [
+                  {
+                    "op": "phenomene",
+                    "pose": {
+                      "id": "vent-dominant",
+                      "winds": [
+                        "mort"
+                      ]
+                    },
+                    "auLieu": true
+                  }
+                ]
+              },
+              {
+                "min": 7,
+                "max": 7,
+                "ops": [
+                  {
+                    "op": "phenomene",
+                    "pose": {
+                      "id": "vent-dominant",
+                      "winds": [
+                        "ombres"
+                      ]
+                    },
+                    "auLieu": true
+                  }
+                ]
+              },
+              {
+                "min": 8,
+                "max": 8,
+                "ops": [
+                  {
+                    "op": "phenomene",
+                    "pose": {
+                      "id": "vent-dominant",
+                      "winds": [
+                        "vie"
+                      ]
+                    },
+                    "auLieu": true
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "duree": {
+          "durationRounds": {
+            "dice": {
+              "n": 1,
+              "sides": 10
+            }
+          }
+        },
+        "maison": "Le livre ne dit pas quel Vent reste (TOS 27 l.44) : un des huit, au 1d8. Lecture révisable.",
         "descRef": {
           "book": "temple-of-spite",
           "ch": "27",
@@ -5933,6 +6081,30 @@
         "min": 88,
         "max": 100,
         "label": "Éclat de malepierre",
+        "ops": [
+          {
+            "op": "zone",
+            "shape": "disc",
+            "radiusMeters": {
+              "bonusOf": "force-mentale"
+            },
+            "durationRounds": 600,
+            "perRound": [
+              {
+                "op": "corruptionExposure",
+                "level": "majeure"
+              },
+              {
+                "op": "phenomene",
+                "pose": {
+                  "id": "eclat-de-malepierre"
+                },
+                "durationRounds": 1
+              }
+            ]
+          }
+        ],
+        "maison": "Le livre ne dit pas de fin (TOS 27 l.46) : 600 Rounds, une heure, au-delà de tout combat. L’éclat se fiche où se tient le lanceur. Lecture révisable.",
         "descRef": {
           "book": "temple-of-spite",
           "ch": "27",

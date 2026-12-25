@@ -315,6 +315,9 @@ export type VarianteDeCible = z.infer<typeof varianteDeCibleSchema>;
 export const porteeDAssautSchema = enumNomme({ melee: 'au corps à corps', distance: 'à distance', all: 'au corps à corps et à distance' });
 export type PorteeDAssaut = z.infer<typeof porteeDAssautSchema>;
 
+/** LDB 48. */
+export const missileBypassSchema = enumNomme({ metal: 'PA métalliques', nonMagic: 'PA non magiques' });
+
 /** Restriction d'Action, de Mouvement, de défense, d'attaque et de couvert de Structure qu'un Statut impose à son porteur
  *  (`gating` de `etats.json` et de `psychology.json`), lue par `conditionGating` (`engine/conditions.ts`). LDB 16 ; LDB 21 ;
  *  CRB 042 l.61 ; AA 10 l.23. `cannotDefend` : `true` ferme toute défense, une liste celles qui se testent par ces

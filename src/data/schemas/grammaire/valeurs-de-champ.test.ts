@@ -164,6 +164,8 @@ const NOMMES = [
   'incantation|option|auteur',
   // `flowTestAJeteurSchema.jeteur` (#7491) : qui jette le Test d'un Sort ou d'une manœuvre. CRB 071 l.408
   'auteur',
+  // `testDAgir.contre` : contre l’auteur de l’effet, ou l’un contre l’autre. TOS 28 l.13, l.190
+  'auteur|lunLAutre',
   // `drLuSchema` (#5363, #6288) : le DR que lit une échelle « par +N DR » ou un palier. LRCC 23 l.235 ; LDB 47 l.17 ; CRB 070 l.77
   'incantation|option',
   // Les réglages d'incantation de `regles.json` (#7377). LDB 46 ; VDM 02 ; CRB 070
@@ -338,6 +340,8 @@ const NOMMES = [
   'voute|brute|os',
   // `faceDuMotif` (#6457) : la face d'une case qu'habille une tuile de motif (`terrains.json`).
   'dessus|flanc|flanc-haut',
+  // `zone.gate` : les seuls occupants que la zone garde. LDB 48 l.387/393 ; TOS 28 l.89
+  'profane|adversaire',
   // `terrains.json › difficulte` (#6163) : la rangée de terrain de « neige, eau, terrain difficile » (LDB 14 l.82 ; CRB 036 l.167).
   'profond|boue',
   // `maneuvers.json › entraine` (#7040) : la proie que la touche entraîne, Engagée ou non (LDB 85 l.213 ; CRB 115 l.328).

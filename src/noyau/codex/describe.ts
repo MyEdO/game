@@ -198,6 +198,7 @@ export const effetDeLOption = ({ remplace, sort, effects, epargne, attribut, epr
     test: [testSkillLabel(epreuve.test, cat), libelleDeDifficulte(epreuve.test.difficulty ?? DIFFICULTE_PAR_DEFAUT, coeurDeLaPartie(cat))].join(' '),
     effet: effetDeLOption(epreuve, etats, cat),
   }),
+  epreuve?.echec && t('codex.surincantation.epreuve.echec', { effet: humanizeFlow(epreuve.echec, etats, cat) }),
 ].filter(Boolean).join(' ; ');
 
 /** Le prix d'un groupe d'options, subi par le lanceur. LDB 47 l.17 */

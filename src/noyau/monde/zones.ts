@@ -26,6 +26,7 @@ import { slBonus, valeurSansTirage, type DrsDuCtx } from '../../engine/formule';
 import type { FlowTest } from '../../engine/flowCore';
 import { isDescriptiveZone, type Scene, type ZoneArea, type SceneEffectZone } from './scene';
 import { isOutOfAction } from '../../engine/conditions';
+import { effectivelyHostile } from '../../engine/relations';
 import { isProfane } from '../../engine/corruption';
 import { groupMatch, groupesDe } from '../../engine/groups';
 import { immuniseAuSort } from '../../engine/traits/dispatch';
@@ -63,9 +64,9 @@ export interface BattleZone {
   /** BARRIÈRE : les cases sont infranchissables pour les créatures gatées (cf. `SceneEffectZone.barrier`) —
    *  injectées dans `occupied()`, donc respectées par TOUT déplacement (joueur, IA, poussée, téléport). */
   barrier?: { blockGroups?: string[] };
-  /** GATE de la zone (barrière + `perRound`) restreint aux créatures PROFANES (Protection de Phâ,
-   *  LDB 48 l.387/393). */
-  gate?: 'profane';
+  /** GATE de la zone : les seuls profanes (barrière et `perRound`, LDB 48 l.387/393), ou les seuls adversaires de son
+   *  lanceur (`perRound`, TOS 28 l.89). */
+  gate?: Extract<GameOp, { op: 'zone' }>['gate'];
   /** Aucun gain de Corruption pour les occupants tant que la zone est active (Protection de Phâ). */
   noCorruption?: boolean;
   /** Référent des formules de l'effet (« votre BFM » = le lanceur) — résolu à l'application. */
@@ -126,9 +127,10 @@ export interface SortErrant extends SortEnAttente {
   roundDeTrajectoire?: number;
 }
 
-/** Le combattant `mover` est-il GATÉ par la zone `z` (ciblé par sa barrière / son `perRound`) ? `gate:
- *  'profane'` → seulement les profanes (LDB 48). Sans gate → tout le monde. */
-const zoneTargets = (z: BattleZone, mover: Combatant, cat: Catalogue): boolean => z.gate !== 'profane' || isProfane(mover, cat);
+/** Le combattant `mover` est-il GATÉ par la zone `z` de `caster` (ciblé par sa barrière / son `perRound`, `gate`) ? Sans
+ *  gate → tout le monde. LDB 48 l.387/393 ; TOS 28 l.89 */
+const zoneTargets = (z: BattleZone, mover: Combatant, cat: Catalogue, caster?: Combatant): boolean =>
+  z.gate === 'adversaire' ? !!caster && effectivelyHostile(mover, caster) : z.gate !== 'profane' || isProfane(mover, cat);
 
 /** Pourquoi la zone est sans effet sur `c` : posée par un Sort auquel il est immunisé (`immuniseAuSort`) ; `null` sinon.
  *  SEUL prédicat de la traversée, du Test de traversée et du Round. VDM 13 l.24, l.61 ; ZI 08 l.28 ; RM 06 l.119-121 */
@@ -400,7 +402,7 @@ export function prisesDuRound(z: BattleZone, combatants: Combatant[], scene: Sce
   if (!ops?.length) return [];
   const caster = z.casterId ? combatants.find((c) => c.id === z.casterId) : undefined;
   const occupants = combatants.filter((c) =>
-    c.pos && !c.dead && !isOutOfAction(c, cat) && zoneCovers(z, c.pos, scene, cat) && zoneTargets(z, c, cat) && !zoneSansEffetSur(z, c, cat));
+    c.pos && !c.dead && !isOutOfAction(c, cat) && zoneCovers(z, c.pos, scene, cat) && zoneTargets(z, c, cat, caster) && !zoneSansEffetSur(z, c, cat));
   const zoneTalentMod = zoneTalentSpellDRMod(occupants, cat);
   return occupants.map((cible) => ({
     zone: z, cible, caster, ops, ...(z.drDIncantation === undefined ? {} : { drDIncantation: spellSLFor(z.drDIncantation, cible, zoneTalentMod, cat) }),

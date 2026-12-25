@@ -842,4 +842,33 @@ Liste : `CRB 074 l.65-91`.
 | Daemon of Tzeentch | « Reality Warp. Roll on the Minor Miscast Table, inflicting results on any one Character within WPB yards other than the caster. » | `TOS 28 l.14` |
 | Unaligned Daemon | « Infernal Influence. Caster gains the Daemonic 8+ Trait until the next Round. » | `TOS 28 l.15` |
 
+**Sorts du Lore of Dark Magic** (`TOS 28 l.17-222`) :
+
+| Sort | Réf | Page | CN | Portée | Cible | Durée |
+|---|---|---|---|---|---|---|
+| Arnzipal’s Black Horror | `TOS 28 l.17-23` | 64 | 13 | Willpower yards (or Random Vortex) | AoE (Willpower Bonus yards) | Willpower Bonus Rounds |
+| Arnzipal’s Dimensional Door | `TOS 28 l.25-33` | 64 | 10 | Willpower yards | AoE (WPB yards) | WPB Rounds |
+| Bladewind | `TOS 28 l.35-41` | 65 | 9 | FelB x 2 yards | AoE (Fellowship Bonus yards) | Instant |
+| Chillwind | `TOS 28 l.43-49` | 65 | 10 | Fellowship yards | AoE (Fellowship Bonus yards) | Willpower Bonus Rounds |
+| Dark Hand of Destruction | `TOS 28 l.51-57` | 65 | 5 | Touch | 1 (Max) | Instant |
+| Darkstar Cloak | `TOS 28 l.59-65` | 65 | 8 | You | You | WPB Rounds |
+| Death Spasm | `TOS 28 l.67-73` | 65 | 6 | Willpower yards | 1 | Instant |
+| Disturbing Voices | `TOS 28 l.75-81` | 65 | 7 | WPB yards | 1 | 1d10 hours |
+| Dominion | `TOS 28 l.83-89` | 65 | 10 | Fel yards | AoE (WPB Yards) | FelB Rounds |
+| Doombolt | `TOS 28 l.91-97` | 65 | 7 | Willpower yards | 1 | Instant |
+| Grasping Darkness | `TOS 28 l.99-107` | 66 | 9 | Intelligence yards | 1 | Special |
+| Memory Leech | `TOS 28 l.109-117` | 66 | 10 | Touch | 1 | Permanent |
+| Paralysing Nightmares | `TOS 28 l.119-125` | 66 | 6 | Touch | 1 | 1d10 nights |
+| Poisoned Whispers | `TOS 28 l.127-140` | 66 | 8 | Willpower yards | 1 | Special |
+| Power of Darkness | `TOS 28 l.142-148` | 66 | 8 | Willpower Bonus yards | AoE (Willpower Bonus yards) | Willpower Bonus Rounds |
+| Shroud of Despair | `TOS 28 l.150-156` | 66 | 8 | Willpower yards | AoE (Willpower Bonus yards) | Willpower Bonus Rounds |
+| Skies Made Subservient | `TOS 28 l.158-164` | 67 | 10 | Special | Special | Willpower Bonus hours |
+| Soul Stealer | `TOS 28 l.166-172` | 67 | 10 | Willpower yards | 1 | Instant |
+| Stricken Voices | `TOS 28 l.174-180` | 67 | 9 | Willpower yards | 1 | Willpower Bonus Rounds |
+| Stolen Aspect | `TOS 28 l.182-190` | 67 | 7 | Willpower yards | 1 (Maximum) | WPB Rounds |
+| Unravelling Will | `TOS 28 l.192-198` | 67 | 7 | Touch | 1 | 1d10 minutes |
+| Witch Flight | `TOS 28 l.200-206` | 67 | 9 | Willpower yards | You | Instant |
+| Withering Presence | `TOS 28 l.208-214` | 67 | 8 | Touch | 1 | 1d10 hours |
+| Word of Pain | `TOS 28 l.216-222` | 67 | 7 | Willpower yards | AoE (Willpower Bonus yards) | Willpower Bonus Rounds |
+
 **Implémente :** [État calculé](../implemente.generated.md#5emagiedark-magic-corruption-complications-et-pactes)

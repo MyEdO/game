@@ -21,7 +21,7 @@ import { phenomenonKindSchema, phenomenonTestSchema, saturationTierSchema } from
 import { drivingMishapOutcomeSchema } from './driving-mishap';
 import { drunkennessOutcomeSchema } from '../grammaire/valeurs';
 import { progressionModeSchema } from './naval-progression';
-import { missileBypassSchema } from './domains';
+import { missileBypassSchema } from '../grammaire/valeurs';
 import { waterAppliesToSchema, waterTableSchema } from './water-exposure';
 import { rigSchema } from './vehicles';
 import { posteSideSchema } from '../defs-scenes/scene';

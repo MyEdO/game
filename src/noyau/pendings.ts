@@ -13,6 +13,7 @@ import type {
   Weapon,
   FireArc,
   Combatant,
+  EchecDuTestDAgir,
   EffectSource,
   ContexteDeTest,
   Main,
@@ -2042,6 +2043,8 @@ export interface MouvementDeZone { zoneId: string; direction?: Dir8 }
 export interface CascadeStepMeta {
   /** Un type par ligne, triés au nom. #5041 */
   [key: string]:
+    | { spellId: string; supportUid?: string }
+    | EchecDuTestDAgir
     | import('./embuscade').ActeDEmbuscade
     | readonly { naturel: number; effectif: number }[]
     | import('./chasse').ActeDeTraque
@@ -2196,6 +2199,10 @@ export interface CascadeStepMeta {
   souffleDeSort?: SouffleDeSort;
   /** Le coup que le Test de l'étape retient, et la main gatée qu'il teste. LDB 41 l.142 ; AA 07 l.117 */
   coupRetenu?: CoupRetenu;
+  /** Le Sort que le Test de l'étape `protection` retient, repris réussi. TOS 28 l.13, l.190 */
+  sortRetenu?: { spellId: string; supportUid?: string };
+  /** Ce que l'échec de l'étape `protection` ou `testDAgir` applique à qui se teste, et l'entité qui l'exige. TOS 28 l.13, l.89 */
+  echec?: EchecDuTestDAgir;
   /** L'option de Surincantation que tranche le Test de l'étape `epreuveDOption` (`CleDOption`). HEPG 42 l.247 */
   optionDuSort?: string;
   /** L'incantation que retient l'étape (`noyau/contactDuSort.ts`), et la cible qu'elle tranche. LDB 46 l.105 ; CRB 071 l.65, l.444 */

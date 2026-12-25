@@ -490,29 +490,35 @@ function composerLesAdresses(s: SessionDuCompendium, noeud: unknown, composees: 
 }
 
 /** Les écritures de chaque objet présent de l'atelier `s`, d'entrée de nœud `noeud`, que « Retirer », ou « Aucune » du
- *  choix de sa variante, retire ou vide, et que « Ajouter », ou ce choix, pose de nouveau, hors des éléments de liste,
+ *  choix de sa variante, retire ou vide, et que « Ajouter », ou ce choix, pose de nouveau, et de chaque liste d'un seul
+ *  élément, hors des champs `credites`, que « Retirer » de cet élément retire et que son « Ajouter » pose de nouveau,
  *  une fois par champ (`champDuChemin`) parmi les `reposes` de la catégorie : retiré, puis posé par son « Ajouter »,
  *  bouton ou première valeur de son choix, ou la première valeur du choix de sa variante (`ecrire`). Un retrait
  *  que l'atelier `s` refuse se rejoue dans l'atelier `rempli`, celui que l'inspecteur laisse (`jouerLInspecteur`), où
  *  le champ qui le permet est posé (la `maison` d'une `source`, `refuserSansProvenance`). */
-function reposerLesObjets(s: SessionDuCompendium, rempli: SessionDuCompendium, noeud: unknown, reposes: Set<string>, out: EcritureJouee[]): void {
+function reposerLesObjets(s: SessionDuCompendium, rempli: SessionDuCompendium, noeud: unknown, reposes: Set<string>, credites: ReadonlySet<string>, out: EcritureJouee[]): void {
   const zones = BANC.zones(s);
-  /** Le champ (`champDuChemin`) d'un objet présent que le geste `g` retire, hors des `reposes` ; `undefined` sans lui. */
-  const champARetirer = (g: GesteDuCompendium | undefined): string | undefined => {
-    if (g?.geste !== 'valeur' || typeof g.chemin[g.chemin.length - 1] !== 'string' || !estObjet(auChemin(s.atelier!.entree, g.chemin))) return undefined;
-    const champ = champDuChemin(noeud, s.atelier!.entree, g.chemin);
-    return champ === undefined || reposes.has(champ) ? undefined : champ;
+  /** L'objet présent, ou la liste d'un seul élément, que le geste `g` retire : son chemin et son champ (`champDuChemin`),
+   *  hors des `reposes` ; `undefined` sans lui. */
+  const aRetirer = (g: Extract<GesteDuCompendium, { geste: 'valeur' }>): { champ: string; chemin: Segment[] } | undefined => {
+    const enListe = typeof g.chemin[g.chemin.length - 1] !== 'string';
+    const chemin = enListe ? g.chemin.slice(0, -1) : g.chemin;
+    const valeur = auChemin(s.atelier!.entree, chemin);
+    if (enListe ? !Array.isArray(valeur) || valeur.length !== 1 : !estObjet(valeur)) return undefined;
+    const champ = champDuChemin(noeud, s.atelier!.entree, chemin);
+    return champ === undefined || reposes.has(champ) || (enListe && credites.has(champ)) ? undefined : { champ, chemin };
   };
   for (const e of zones['compendium.atelier']) {
     const aucune = e.id.endsWith('/aucune');
     if (e.type !== 'bouton' || (!aucune && !e.id.endsWith('/retirer'))) continue;
     // Le geste qu'emballe le bouton se lit avant que les zones le valident (`gesteDuJeu`), au prix de chacun de leurs boutons.
     const emballe = BANC.deballe(e.jeu) as GesteDuCompendium | undefined;
-    if (emballe !== undefined && champARetirer(emballe) === undefined) continue;
+    if (emballe !== undefined && (emballe.geste !== 'valeur' || !aRetirer(emballe))) continue;
     const retrait = gesteDuJeu(zones, s, e.jeu);
-    const champ = champARetirer(retrait);
-    if (champ === undefined || retrait?.geste !== 'valeur') continue;
-    reposes.add(champ);
+    if (retrait?.geste !== 'valeur') continue;
+    const retiree = aRetirer(retrait);
+    if (!retiree) continue;
+    reposes.add(retiree.champ);
     /** L'atelier `x` où le bouton de ce retrait est joué, `undefined` s'il ne l'offre pas ou le refuse. */
     const retirer = (x: SessionDuCompendium): SessionDuCompendium | undefined => {
       const z = BANC.zones(x);
@@ -523,11 +529,15 @@ function reposerLesObjets(s: SessionDuCompendium, rempli: SessionDuCompendium, n
     };
     const retire = retirer(s) ?? retirer(rempli);
     if (!retire) continue;
-    const reposeur = aucune ? e.id.slice(0, -'/aucune'.length) : `valeur/${retrait.chemin.join('/')}/ajouter`;
+    const reposeur = aucune ? e.id.slice(0, -'/aucune'.length) : `valeur/${retiree.chemin.join('/')}/ajouter`;
     const ajout = BANC.zones(retire)['compendium.atelier'].find((x) => x.id === reposeur);
     const jeu = ajout?.type === 'bouton' ? ajout.jeu : ajout?.type === 'choix' || ajout?.type === 'liste' ? ajout.valeurs[0]?.jeu : undefined;
     const pose = jeu && gesteDuJeu(BANC.zones(retire), retire, jeu);
-    if (pose?.geste === 'valeur') ecrire(retire, pose, ajout!.type === 'bouton' ? 'bouton' : 'saisieChoix', out);
+    if (pose?.geste !== 'valeur') continue;
+    const saisie = ajout!.type === 'bouton' ? 'bouton' : 'saisieChoix';
+    if (retiree.chemin === retrait.chemin) { ecrire(retire, pose, saisie, out); continue; }
+    const [avant, apres] = [retire.atelier!.entree, jouer(retire, pose).atelier!.entree];
+    out.push({ avant, apres, chemin: retiree.chemin, valeur: auChemin(apres, retiree.chemin), saisie, mouvement: { geste: 'inserer', chemin: pose.chemin } });
   }
 }
 
@@ -575,12 +585,14 @@ function mesurerLaCategorie(categorie: string): MesureDeLaCategorie {
   const jouerLAtelier = (s: SessionDuCompendium, noeud: unknown): void => {
     const debut = out.length;
     const rempli = jouerLInspecteur(s, out);
-    reposerLesObjets(s, rempli, noeud, reposes, out);
+    consigner(noeud, out.slice(debut));
+    const inspecte = out.length;
+    reposerLesObjets(s, rempli, noeud, reposes, credites, out);
     composerLesAdresses(s, noeud, composees, out);
     for (const x of [s, rempli]) identifierLesElements(x, noeud, identifiees, out);
     const renommee = identifiee ? null : identite(s);
     if (renommee) { out.push(renommee); identifiee = true; }
-    consigner(noeud, out.slice(debut));
+    consigner(noeud, out.slice(inspecte));
   };
   if (ds === undefined) jouerLAtelier(atelier(categorie), cas[0]);
   else {

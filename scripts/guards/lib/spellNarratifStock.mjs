@@ -31,7 +31,6 @@ export const SPELL_NARRATIF_STOCK = [
   { fichier: 'src/data/spells.json', ref: 'art-de-la-malediction', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'aspect-sublime', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'aura-de-consentement', occurrence: 1 },
-  { fichier: 'src/data/spells.json', ref: 'avantage-de-tzeentch', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'benediction-de-conscience', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'benediction-de-l-albatros', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'bibliothecaire-instantane-de-meissner', occurrence: 1 },

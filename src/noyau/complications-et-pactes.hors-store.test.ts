@@ -4,15 +4,17 @@
  * le Rituel et le Talent sont des fixtures. TOS 27 l.13, l.19, l.33 ; TOS 28 l.5-15 ; CCF 14 l.29 ; #7492
  */
 import { beforeEach, describe, expect, it } from 'vitest';
-import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import { DOMAINE_A, SORT_A, catalogueDesVents } from '../engine/ventsDeTest.testkit';
+import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { garanti } from '../lib/garanti';
 import { drFixe } from '../engine/tests.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
-import { applyCounterspellOutcome } from './combatFlow';
+import { avanceEtapeCascade, draineCascade, draineEtapes } from './cascade.testkit';
+import { applyCounterspellOutcome, refusDuLancer } from './combatFlow';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { refusDesOptionsDeSurincantation } from './fenetreDIncantation';
 import { emptyScene } from './monde/scene';
@@ -35,13 +37,14 @@ const PACTE = 'pacte-de-fixture';
 const lie = (spec: string) => ({ kind: 'has', who: 'caster', what: 'talent', ref: { id: PACTE, spec } });
 const auPacte = (spec: string, ...options: object[]) => ({ condition: lie(spec), marge: 3, siDegats: true, options });
 const TALENT = {
-  id: PACTE, type: 'talents', label: 'Pacte', max: 4, test: null, specs: [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }], source: { book: 'livre-de-base', page: 1 },
+  id: PACTE, type: 'talents', label: 'Pacte', max: 4, test: null, specs: [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }, { id: 'c', label: 'C' }], source: { book: 'livre-de-base', page: 1 },
   surincantation: { domaine: { id: DOMAINE.id }, groupes: [
     { options: [{ id: 'garde', label: 'Garde', dr: 1, epargne: 1 }, { id: 'rempart', label: 'Rempart', dr: 1, epargne: 3 }] },
     auPacte('a',
       { id: 'coup', label: 'Coup', dr: 0, attribut: [{ trigger: 'onHit', on: 'victime', flow: ops('target', { op: 'wounds', amount: { indiceOf: true }, ignoreTB: true, ignoreAP: true, localisation: 'corps' }) }] },
       { id: 'siphon', label: 'Siphon', dr: 0, epargne: 'tout' }),
     auPacte('b', { id: 'forme', label: 'Forme', dr: 0, attribut: [auSoi('onCastResolved', ops('target', { op: 'grantTrait', trait: { id: 'demoniaque', value: 8 }, durationRounds: 1 }))] }),
+    auPacte('c', { id: 'torsion', label: 'Torsion', dr: 0, attribut: [auSoi('onCastResolved', { kind: 'pourChaque', qui: { auChoix: { nombre: 1, portee: 10 } }, faire: ops('target', { op: 'incantationImparfaite', gravite: 'mineure' }) })] }),
   ] },
 };
 /** Une rangée qui éprouve les vivants à 10 m du centre, l'échec dur à la place du simple. TOS 27 l.40 */
@@ -54,31 +57,47 @@ const RANGEE = {
 };
 /** Une Majeure qui coûte 2 Points de Corruption. */
 const MAJEURE = { id: 'majeure-de-fixture', min: 1, max: 100, label: 'Majeure', source: { book: 'livre-de-base', page: 1 }, ops: [{ op: 'corruption', amount: 2 }] };
+/** L'attribut d'un Domaine à la touche. CCF 14 l.29 */
+const HERITAGE = { effects: [{ trigger: 'onHit', on: 'victime', flow: { kind: 'si', condition: { kind: 'all', of: [{ kind: 'woundsDealt', op: '>', value: 0 }, { kind: 'slThreshold', op: '>=', value: 3 }] },
+  alors: ops('target', { op: 'wounds', amount: { times: { of: { times: { of: { sl: true }, factor: 2 } }, factor: { minimum: 1, of: { sum: [{ indiceOf: true }, { times: { of: { surLaCible: { bonusOf: 'endurance' } }, factor: -1 } }] } } } }, ignoreTB: true, ignoreAP: true, localisation: 'corps' }) } }] };
+/** L'attribut d'un Domaine qui ne frappe que les adversaires. LDB 48 l.838 */
+const SORCELLERIE = { effects: [{ trigger: 'onHit', on: 'victime', flow: { kind: 'si', condition: { kind: 'relation', who: 'target', is: 'adversaire' }, alors: ops('target', { op: 'condition', id: { id: 'hemorragique' } }) } }] };
+/** Une rangée qui fait haïr le lanceur à qui manque son Test. TOS 27 l.40 */
+const HAINEUSE = { ...RANGEE, test: { test: RANGEE.test.test, onFail: [{ op: 'grantPsychTrait', psychType: { id: 'haine' }, envers: 'porteur' }] } };
+/** Un phénomène qui chasse les Vents que sa pose ne nomme pas. TOS 27 l.44 */
+const DOMINANT = { id: 'vent-de-fixture', label: 'Vent dominant', kind: 'site', testMods: [], source: { book: 'livre-de-base', page: 1 }, seulsSesVents: true };
+const VENTEUSE = { id: RANGEE.id, min: 1, max: 100, label: 'Rangée', source: RANGEE.source, ops: [{ op: 'phenomene', pose: { id: DOMINANT.id, winds: ['feu'] }, auLieu: true }], duree: { durationRounds: 5 } };
+/** L'éclat fiché où se tient le lanceur. TOS 27 l.46 */
+const ECLAT = { id: RANGEE.id, min: 1, max: 100, label: 'Rangée', source: RANGEE.source, ops: [{ op: 'zone', shape: 'disc', radiusMeters: 8, durationRounds: 600, perRound: [{ op: 'corruptionExposure', level: 'majeure' }] }] };
 /** Un Talent qui se déclenche à l'incantation résolue. LDB 46 */
 const TEMOIN = { id: 'temoin-de-fixture', type: 'talents', label: 'Témoin', max: 1, test: null, specs: [], source: { book: 'livre-de-base', page: 1 }, effects: [auSoi('onCastResolved', ops('target', { op: 'condition', id: { id: 'aveugle' } }))] };
 const cle = (id: string) => `talents:${PACTE}:${id}`;
 
 let banc: Banc;
+let fond: Catalogue;
 const g = () => banc.getState();
 
-function catalogue(fond: Catalogue): Catalogue {
+/** Le livre de fixture, son Domaine complété de `domaine` et sa Complication `rangee`. */
+function catalogue({ domaine = {}, rangee = RANGEE }: { domaine?: object; rangee?: object } = {}): Catalogue {
   const livre = livreDe(catalogueDesVents(fond, { 'magie-vdm-incantation': false }, TRAIT as never, VOILE as never, MORSURE as never));
+  const document = BIBLIOTHEQUE['arcane-phenomena.json'] as { phenomena: readonly unknown[] };
   return catalogueDeTest({
     ...livre,
-    'domains.json': livre['domains.json']!.map((d) => (d.id === DOMAINE.id ? DOMAINE : d)) as never,
+    'domains.json': livre['domains.json']!.map((d) => (d.id === DOMAINE.id ? { ...DOMAINE, ...domaine } : d)) as never,
     'talents.json': [...livre['talents.json']!, TALENT, TEMOIN] as never,
-    'miscast.json': livre['miscast.json']!.map((t) => (t.gravite === 'complication' ? { ...t, entries: [RANGEE] } : t.gravite === 'majeure' ? { ...t, entries: [MAJEURE] } : t)) as never,
+    'arcane-phenomena.json': { ...document, phenomena: [...document.phenomena, DOMINANT] } as never,
+    'miscast.json': livre['miscast.json']!.map((t) => (t.gravite === 'complication' ? { ...t, entries: [rangee] } : t.gravite === 'majeure' ? { ...t, entries: [MAJEURE] } : t)) as never,
   });
 }
 
 /** Un lanceur (Langue 85) lié par les pactes `pactes`, une cible à 6 m, en combat. */
-function combat(pactes: string[] = [], groupesDeLaCible: string[] = []): void {
+function combat(pactes: string[] = [], groupesDeLaCible: string[] = [], characteristics: SurchargeDeCombattant['characteristics'] = {}): void {
   const lanceur = combattantDeTest({
     id: 'w', label: 'W', kind: 'heros', pos: { x: 2, y: 4 }, wounds: blessuresDeBase(12), characteristics: { intelligence: 50, 'force-mentale': 40 },
     skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 35 }, { id: 'focalisation', spec: DOMAINE.id, characteristic: 'force-mentale', advances: 20 }],
     talents: pactes.map((spec) => ({ talentId: PACTE, spec, times: 1 })), spells: [TRAIT.id, VOILE.id, MORSURE.id],
   });
-  const cible = combattantDeTest({ id: 'cible', label: 'Cible', kind: 'ennemi', pos: { x: 5, y: 4 }, wounds: blessuresDeBase(60), groups: groupesDeLaCible });
+  const cible = combattantDeTest({ id: 'cible', label: 'Cible', kind: 'ennemi', pos: { x: 5, y: 4 }, wounds: blessuresDeBase(60), groups: groupesDeLaCible, characteristics });
   const combatants = [lanceur, cible];
   const order = combatants.map((c) => c.id);
   banc.setState({
@@ -105,7 +124,8 @@ const tables = () => (g().pendingCascade?.participants ?? []).flatMap((p) => (p.
 
 beforeEach(() => {
   banc = ouvrirLeBanc({ cadence: 'manuel', desFixes: true });
-  banc.recomposer(catalogue(g().catalogue));
+  fond = g().catalogue;
+  banc.recomposer(catalogue());
 });
 
 describe('les déclencheurs de la Complication (TOS 27 l.19)', () => {
@@ -152,6 +172,48 @@ describe('la rangée d’une Complication (TOS 27 l.39-46)', () => {
   };
   it('l’échec dur vient à la place du simple, sur les seuls Groupes visés', () => {
     expect([subir(65), subir(95), subir(95, ['mort-vivant'])]).toEqual([['aveugle'], ['assourdi'], []]);
+  });
+});
+
+describe('l’attribut d’un Domaine à la touche (CCF 14 l.29 ; LDB 48 l.838)', () => {
+  /** Ce que la cible perd au Sort `sort` jeté à `de`, et ses pions Hémorragique, sous l'attribut `domaine`. */
+  const toucher = (domaine: object, de: number, sort = TRAIT.id, endurance = 30) => {
+    banc.recomposer(catalogue({ domaine }));
+    combat([], [], { endurance });
+    jeter(de, sort);
+    g().jetValider('incantation');
+    draineCascade(g);
+    return [perdues('cible'), acteur('cible').conditions.find((c) => c.id === 'hemorragique')?.value ?? 0];
+  };
+  const surplus = (de: number, sort?: string, endurance?: number) => toucher(HERITAGE, de, sort, endurance)[0]! - toucher({ effects: [] }, de, sort, endurance)[0]!;
+  it('à 3 DR au-delà du NI, deux coups par DR au Corps, du NI moins l’Endurance, un au moins', () => {
+    expect([surplus(45), surplus(15), surplus(15, TRAIT.id, 10), surplus(15, MORSURE.id)]).toEqual([0, 8, 16, 0]);
+  });
+  it('un adversaire touché saigne', () => {
+    expect([toucher(SORCELLERIE, 45)[1], toucher({ effects: [] }, 45)[1]]).toEqual([1, 0]);
+  });
+});
+
+describe('les rangées d’une Complication jouées au lancer (TOS 27 l.40-46)', () => {
+  /** La Complication `rangee` jouée, tout Test raté. */
+  const subirLa = (rangee: object) => {
+    banc.recomposer(catalogue({ rangee }));
+    combat([], ['vivant']);
+    jeter(5);
+    g().jetValider('incantation');
+    draineCascade(g, 40, (e) => (e.target != null || e.participants ? 95 : undefined));
+  };
+  it('qui manque son Test hait le lanceur', () => {
+    subirLa(HAINEUSE);
+    expect((acteur('cible').psychTraits ?? []).map((p) => [p.type, p.cible])).toEqual([['haine', '@w']]);
+  });
+  it('le Vent dominant chasse ceux qu’il ne nomme pas', () => {
+    subirLa(VENTEUSE);
+    expect(refusDuLancer(g(), acteur('w'), acteur('cible'), garanti(entreeDe('spells', TRAIT.id, g().catalogue), TRAIT.id, 'Sort'))).toMatchObject({ motif: 'ventAbsent' });
+  });
+  it('l’éclat laisse au sol une zone qui expose chaque Round', () => {
+    subirLa(ECLAT);
+    expect(g().battle!.zones).toMatchObject([{ perRound: [{ op: 'corruptionExposure', level: 'majeure' }] }]);
   });
 });
 
@@ -210,6 +272,17 @@ describe('l’option gratuite d’un pacte (TOS 28 l.5-15)', () => {
       return [perdues('cible') > 0, (acteur('w').activeEffects ?? []).some((e) => e.grantedTrait?.id === 'demoniaque')];
     };
     expect([forme(TRAIT.id), forme(MORSURE.id)]).toEqual([[true, true], [false, false]]);
+  });
+});
+
+describe('la Torsion d’un pacte (TOS 28 l.14)', () => {
+  it('inflige une Mineure à l’adversaire que le lanceur désigne', () => {
+    combat(['c']);
+    jeter(15);
+    prendre('torsion');
+    g().jetValider('incantation');
+    const vues = draineEtapes(g, 40, undefined, (e) => (e.options?.some((o) => o.key === 'cible') ? 'cible' : undefined));
+    expect(vues.flatMap((e) => (e.incantationImparfaite ? [[e.incantationImparfaite.severity, e.incantationImparfaite.casterId]] : []))).toEqual([['mineure', 'cible']]);
   });
 });
 

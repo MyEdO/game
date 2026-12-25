@@ -206,6 +206,8 @@ import {
   contexteDeNaissanceDObjet,
   damageArmour,
   damageLeatherArmour,
+  detruireLesPieces,
+  piecesADetruire,
   cuirAUser,
   endommagerLEquipementPorte,
   estLieAUnDomaine, sertLeDomaine,
@@ -267,7 +269,7 @@ import { formeDeLaMetamorphose, polymorphOps } from './polymorph';
 import { jusquALaFinDuProchainTourDe, jusquALaFinDuTourDe, jusquAuDebutDuProchainTourDe, type Duration } from './duration';
 import { fermerLeRachat } from './rachat';
 import { effetsAgissants, memeSource, suspendSource } from './suspension';
-import { eligibleTalent, oublierLeSort } from './grimoire';
+import { eligibleTalent, oublierLeSort, sortsDeToutDomaine } from './grimoire';
 import { tirerLeSort } from './lecture'; // cycle runtime (lecture→items→ops) : appelé à l'application, jamais à l'init du module
 import { crediterLaReserve, deitySkills, priestCult } from './magic'; // cycle runtime (magic→ops) : appelé à l'application, jamais à l'init du module
 import { completerLElan, elanApresGain, elanApresPerte, elanDe, faitDElan, gagnerLElan, perdreLElan, type Elan } from './elan';
@@ -279,6 +281,7 @@ import { dosageDe, effectiveSize, possessionASaTaille, type SizeCategory } from 
 import type { FlowTestNode } from './flowCore';
 import {
   type ActiveEffect,
+  type TestDAgir,
   effectRef,
   EffectSource,
   CharKey,
@@ -292,6 +295,7 @@ import {
   WeaponEnchant,
   Weapon,
   type BodyShape,
+  DIFFICULTE_PAR_DEFAUT,
 } from './types';
 import {
   entreeDeDonnee,
@@ -1369,6 +1373,14 @@ export function difficulteDeLaGardeParFM(attaquant: Combatant, cible: Combatant,
     .sort((a, b) => DIFFICULTY_LADDER.indexOf(b) - DIFFICULTY_LADDER.indexOf(a))[0];
 }
 
+/** Le Test que `acteur` réussit avant un acte hostile contre `cible` (`testDAgir.contre`), le plus dur ; `undefined` sans lui.
+ *  TOS 28 l.13, l.190 */
+export function testAvantLHostilite(acteur: Combatant, cible: Combatant): ({ effet: ActiveEffect } & TestDAgir) | undefined {
+  const gardes = (porteur: Combatant, autre: Combatant, reciproque: boolean) => effetsAgissants(porteur).flatMap((effet) =>
+    (effet.testDAgir?.contre === autre.id && (!reciproque || effet.testDAgir.reciproque) ? [{ effet, ...effet.testDAgir }] : []));
+  return [...gardes(acteur, cible, false), ...gardes(cible, acteur, true)].sort((a, b) => DIFFICULTY_LADDER.indexOf(b.difficulte) - DIFFICULTY_LADDER.indexOf(a.difficulte))[0];
+}
+
 /** La charge d'une instance de Trait telle qu'un fait la porte : sans sa provenance, ses conférés ni son état d'instance. */
 function chargeDuTrait({ src: _provenance, confere: _conferes, uid: _uid, etatDArme: _etat, usure: _usure, ...charge }: TraitInstance) {
   return charge;
@@ -1555,7 +1567,7 @@ const dansLaForme = (c: Combatant, tag: string): boolean => !!effetActif(c, tag)
 
 /** Le contexte où se juge une op de retrait : DR et source de l'application ; `avantLeJet` juge l'op avant le
  *  Test qui l'échelonne, un compte qui croît avec le DR restant alors possible. */
-export type ContexteDeRetrait = Pick<OpsCtx, 'issue' | 'drDIncantation' | 'jetDeLAuteur' | 'drDOption' | 'source' | 'affliction' | 'sourceSpellId' | 'divinite' | 'sortDuContrecoup' | 'catalogue'> & { avantLeJet?: boolean };
+export type ContexteDeRetrait = Pick<OpsCtx, 'issue' | 'drDIncantation' | 'jetDeLAuteur' | 'drDOption' | 'source' | 'affliction' | 'sourceSpellId' | 'divinite' | 'sortDuContrecoup' | 'catalogue' | 'location'> & { avantLeJet?: boolean };
 
 /** Les afflictions de `c` auxquelles `o` met fin : l'instance du contexte (`instance`, par son identité de
  *  ciblage), celles du type qu'une action de la source a causées (`sourceId` et `cause`), ou celles du type ; une
@@ -1849,7 +1861,7 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
       const arme = armeAEnchanter(c, o, ctx.source, cat);
       return arme && (!o.auChoix || choixDeLaQualite(arme, o, cat).length) ? null : { op: 'augmentWeapon' };
     }
-    case 'damageArmour': return (o.material ? cuirAUser(c, cat) : paUnParUn(c, cat).length) ? null : { op: 'damageArmour' };
+    case 'damageArmour': return (o.material ? cuirAUser(c, cat) : o.bypass ? piecesADetruire(c, ctx.location ?? 'corps', o.bypass, cat).length : paUnParUn(c, cat).length) ? null : { op: 'damageArmour' };
     case 'suspendreLObjet': return !o.auChoix || sourcesASuspendre(c, cat).length ? null : { op: 'suspendreLObjet' };
     case 'taillerLObjet': return !o.armures || armuresARajuster(c, o).length ? null : { op: 'taillerLObjet' };
     case 'suppressPsych':
@@ -1967,6 +1979,14 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
   const subiDeMagie = (): boolean => !!ctx.magique || vientDeMagie(target, ctx, cat) || suiteDUnMalMagique(target, ctx.source, cat);
   /** Une maladie ou un symptôme sans prise sur la cible (`etatsDeSourceMagique`). VDM 13 l.518 */
   const malSansPrise = (): boolean => traitCapability(target.traits, 'etatsDeSourceMagique', cat) && !subiDeMagie();
+  /** Pose sur `c` le modificateur `n` de la réserve `attr` ; une baisse du maximum de Blessures n'emporte que les Points courants
+   *  qui le dépassent. CRB 007 l.121 ; CRB 071 l.87 */
+  const varierLAttribut = (c: Combatant, attr: Extract<GameOp, { op: 'attrMod' }>['attr'], n: number, duration: Duration): Applique => {
+    const pertes: Applique = [];
+    if (attr === 'wounds' && n < 0) c.wounds = { ...c.wounds, current: Math.min(c.wounds.max, c.wounds.current - n) };
+    applyActiveEffect(c, { label: nomDeSource(ctx), bonus: 0, duration, attrMods: { [attr]: n } }, pertes, cat);
+    return pertes;
+  };
   // Ce qu'une application imbriquée ou un socle d'États a dit : ses lignes ET ses faits.
   const absorber = (a: Applique) => sortie.push(...a);
   // `magique` : Sort ou Prière. LDB 16 l.107 ; LDB 18 l.15
@@ -2892,6 +2912,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'damageArmour': {
+        if (o.bypass) { for (const fait of detruireLesPieces(target, ctx.location ?? 'corps', o.bypass, cat)) endommager(target, fait); break; }
         if (o.auHasard === undefined) { endommager(target, damageLeatherArmour(target, cat)!); break; } // `opSansObjet` : un cuir à user
         const lire = lecteurDe(iOp, desDeclaresDe(o, target, ctx));
         const du = Math.min(paUnParUn(target, cat).length, formuleDuCtx(o.auHasard, sujets, ctx));
@@ -2984,10 +3005,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const n = formuleDuCtx(o.mod, sujets, ctx);
         if (!n) break;
         const duree: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromCtx(ctx);
-        const pertes: Applique = [];
-        // Une baisse du maximum n'emporte que les Points courants qui le dépassent. CRB 007 l.121 ; CRB 071 l.87
-        if (o.attr === 'wounds' && n < 0) target.wounds = { ...target.wounds, current: Math.min(target.wounds.max, target.wounds.current - n) };
-        applyActiveEffect(target, { label: nomDeSource(ctx), bonus: 0, duration: duree, attrMods: { [o.attr]: n } }, pertes, cat);
+        const pertes = varierLAttribut(target, o.attr, n, duree);
         appliquer({ ...o, mod: n }, duree);
         absorber(pertes);
         break;
@@ -3050,16 +3068,17 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'testDAgir': {
-        const duree = durationFromCtx(ctx);
-        // Gate d'action par Round (Racine de mandragore) : le drapeau est lu au début du tour du porteur
-        // en combat (`resolveActGates`, couche state) — cadence-aware, jamais un jet silencieux de héros.
+        const duree = durationFromOp(o, ctx, sujets);
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({
           label: nomDeSource(ctx), bonus: 0,
           duration: duree,
-          testDAgir: { characteristic: o.characteristic },
+          testDAgir: {
+            teste: o.skill ? { skill: o.skill } : { characteristic: garanti(o.characteristic, o.op, 'caractéristique') }, difficulte: o.difficulty ?? DIFFICULTE_PAR_DEFAUT,
+            ...(o.contre ? { contre: garanti(ctx.caster, o.op, 'auteur de la garde').id, ...(o.contre === 'lunLAutre' ? { reciproque: true as const } : {}) } : {}), ...(o.echec ? { echec: o.echec } : {}),
+          },
         });
-        appliquer(o, duree);
+        appliquer(sansDuree(o), duree);
         break;
       }
       case 'noBreath': {
@@ -3184,6 +3203,17 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'charDamage': {
         // Perte PERMANENTE de Caractéristique (Vers de carie, MSRC 16 l.94-103), jamais sous 0 au profil (`caracDeProfil`).
         absorber(perdreDeLaCaracteristique(target, { ...o, amount: Math.max(0, formuleDuCtx(o.amount, sujets, ctx)) }, sourceDuLot(ctx), cat));
+        break;
+      }
+      case 'partagerLesTraitsPsy': {
+        const duree = durationFromCtx(ctx);
+        const portes = [target, ref].map((c) => ({ c, traits: effectivePsychTraits(c, cat) }));
+        for (const [{ c, traits }, { traits: donnes }] of [portes, [portes[1], portes[0]]] as const) for (const { type, cible } of donnes) {
+          const sorte = identiteDeCiblage(type, cible);
+          if (traits.some((p) => identiteDeCiblage(p.type, p.cible) === sorte)) continue;
+          c.activeEffects = [...(c.activeEffects ?? []), { label: nomDeSource(ctx), bonus: 0, duration: duree, grantedPsychTrait: grantPsychTrait(c, type, cible, source) }];
+        }
+        appliquer(o, duree);
         break;
       }
       case 'copierCaracteristique': {
@@ -3530,7 +3560,14 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           : Math.floor((dealt * o.num) / o.den);
         // SOURCE UNIQUE `applyHealWounds` — même plafond de munition logée (LDB 62 l.250) que le reste ;
         // le fait ne sort que si le drain rend RÉELLEMENT des PB (post-plafond).
-        if (healed > 0) soigner(who, healed, ctx.sourceSpellId != null, true);
+        const avant = who.wounds.current;
+        if (healed > 0 && o.maximum) for (const [c, mod] of [[target, -healed], [who, healed]] as const) {
+          const pertes = varierLAttribut(c, 'wounds', mod, { scale: 'permanent' });
+          emettre(c, { genre: 'effet', ...sur(c), op: { op: 'attrMod', attr: 'wounds', mod }, valeur: 1 });
+          absorber(pertes);
+        }
+        const rendues = healed - Math.max(0, who.wounds.current - avant);
+        if (rendues > 0) soigner(who, rendues, ctx.sourceSpellId != null, true);
         break;
       }
       case 'sansDefense':
@@ -3542,6 +3579,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'reserveFermee':
       case 'detourneDuLanceur':
       case 'competenceALaPlace':
+      case 'drDeFocalisationDouble':
       case 'incomingTestMod':
       case 'incomingAttackMod': {
         const duree = durationFromCtx(ctx);
@@ -3743,8 +3781,13 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         appliquer(o, duree);
         break;
       }
-      // Lustria 86 l.82
+      // Lustria 86 l.82 ; EDOC 13 l.416
       case 'sortOuvert': {
+        if (estOpAChoix(o)) {
+          const options = sortsDeToutDomaine(ctx.sourceSpellId, cat).map((s) => ({ key: s.id, label: libelleDeRef('spells', { id: s.id }, undefined, cat) }));
+          if (options.length && !ctx.onChoixDOp?.(target, o, options, ctx)) lines.push(...applyOps(target, [resoudreLeChoixDOp(o, options[0].key, cat)], ctx));
+          break;
+        }
         const spell = garanti(o.spell, 'sortOuvert', 'sort ouvert résolu avant la pose (`jouerLesSejours`)').id;
         const duree: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromCtx(ctx);
         target.activeEffects = target.activeEffects ?? [];

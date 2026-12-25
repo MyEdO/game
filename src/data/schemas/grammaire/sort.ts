@@ -169,6 +169,7 @@ const valeursDOptionSchema = nommerChamps(z.strictObject({
 
 /** Une option à prix fixe, prise une fois ; à 0 DR, une forme du Sort qui en remplace l'effet, ou l'effet qu'ouvre la marge de son groupe.
  *  `epreuve` : les valeurs du Sort et les effets que le lanceur n'a qu'en réussissant ce Test, jeté une fois pour tout le lancer.
+ *  `echec` : les effets qu'il joue en le manquant. TOS 28 l.97
  *  `epargne` : les Points de Corruption que le contrecoup du lancer n'inflige pas au lanceur, ou `tout` ce contrecoup, tirages compris ;
  *  `attribut` : des effets que le Sort joue avec les attributs de son Domaine (`effetsDesAttributs`).
  *  HEPG 42 l.69, l.95, l.153, l.163, l.247 ; TOS 27 l.33 ; TOS 28 l.5-15 */
@@ -178,9 +179,9 @@ const optionDeSurincantationSchema = nommerChamps(z.strictObject({
   dr: z.number().int().min(0),
   remplace: z.literal(true).optional(),
   sort: valeursDOptionSchema.optional(),
-  epreuve: nommerChamps(z.strictObject({ test: flowTestSchema, sort: valeursDOptionSchema.optional(), effects: effetsDeSortSchema.optional() })
+  epreuve: nommerChamps(z.strictObject({ test: flowTestSchema, sort: valeursDOptionSchema.optional(), effects: effetsDeSortSchema.optional(), echec: effetsDeSortSchema.optional() })
     .refine((v) => v.sort || v.effects, 'le Test d’une option ouvre des valeurs (« sort »), des effets (« effects »), ou les deux.'), {
-    test: { label: 'Test du lanceur' }, sort: { label: 'Valeurs du sort changées, à la réussite' }, effects: { label: 'Effets, à la réussite' },
+    test: { label: 'Test du lanceur' }, sort: { label: 'Valeurs du sort changées, à la réussite' }, effects: { label: 'Effets, à la réussite' }, echec: { label: 'Effets, à l’échec' },
   }).optional(),
   effects: effetsDeSortSchema.optional(),
   epargne: z.union([nommerNoeud(z.number().int().min(1), { label: 'Points de Corruption' }), nommerNoeud(z.literal('tout'), { label: 'tout' })]).optional(),

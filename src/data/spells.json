@@ -19140,12 +19140,35 @@
             "on": "caster",
             "ops": [
               {
-                "op": "narrative",
-                "text": "Avantage de Tzeentch : Pendant que l'Avantage de Tzeentch est en vigueur, vous pouvez lancer votre nouveau Sort comme si vous l'aviez mémorisé, sans pouvoir le transcrire dans un grimoire, un parchemin ou autre."
+                "op": "sortOuvert",
+                "auChoix": true,
+                "canal": {
+                  "id": "dhar"
+                }
               },
               {
-                "op": "narrative",
-                "text": "Avantage de Tzeentch : Si vous faites une erreur en canalisant ou en lançant ce nouveau Sort, le Sort Avantage de Tzeentch quitte votre esprit avec dégoût, et s'efface également de votre grimoire avait permis lui-même d'y être transcrit."
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onMiscast",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "leverLEffetDurable",
+                            "sort": {
+                              "id": "avantage-de-tzeentch"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
               }
             ]
           }
@@ -19156,7 +19179,8 @@
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 81
     },
-    "family": "chaos"
+    "family": "chaos",
+    "maison": "Toute Incantation Imparfaite du lanceur chasse le Sort reçu, quel que soit celui qui la cause ; l’effacement du grimoire n’est pas joué. Lecture révisable."
   },
   {
     "id": "eclair-du-changement",
@@ -64723,5 +64747,2466 @@
       "page": 81,
       "note": "HEPG 37 l.13"
     }
+  },
+  {
+    "id": "horreur-noire-d-arnzipal",
+    "type": "spells",
+    "label": "Horreur noire d’Arnzipal",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Dhar",
+    "domainId": {
+      "id": "dhar"
+    },
+    "cn": 13,
+    "range": {
+      "kind": "special",
+      "text": "Vortex aléatoire"
+    },
+    "target": {
+      "kind": "area",
+      "span": "diameter",
+      "meters": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "test",
+          "test": {
+            "characteristic": "force",
+            "difficulty": "complexe",
+            "menace": "magie"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "wounds",
+                      "amount": 3,
+                      "ignoreTB": true,
+                      "ignoreAP": true
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "maladresse"
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "kill"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "zone",
+                "shape": "disc",
+                "mouvement": {
+                  "table": {
+                    "id": "vdm-mouvements-du-vortex"
+                  },
+                  "trajectoire": {
+                    "characteristic": "force-mentale",
+                    "difficulty": "accessible"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "28",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "arnzipal-s-black-horror",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "c35aec054c553b0c"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 64,
+      "note": "TOS 28 l.23"
+    },
+    "maison": "Le livre renvoie aux règles du vortex aléatoire des Vents de la Magie, que le jeu a : le nuage part et se déplace comme elles le disent, sans la distance de rechange. Lecture révisable.",
+    "variants": [
+      {
+        "when": {
+          "coeur": "4e"
+        },
+        "descRef": {
+          "book": "corsairs-of-captain-flariel",
+          "ch": "14",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "cn-13",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "8cc038f4ed4a81bb"
+            }
+          ]
+        },
+        "source": {
+          "book": "corsairs-of-captain-flariel",
+          "page": 8,
+          "note": "CCF 14 l.15"
+        }
+      }
+    ]
+  },
+  {
+    "id": "vent-de-lames",
+    "type": "spells",
+    "label": "Vent de lames",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Dhar",
+    "domainId": {
+      "id": "dhar"
+    },
+    "coeur": "5e",
+    "cn": 9,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "times": {
+          "of": {
+            "bonusOf": "sociabilite"
+          },
+          "factor": 2
+        }
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "area",
+      "span": "diameter",
+      "meters": {
+        "bonusOf": "sociabilite"
+      }
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "effects": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "corps-a-corps"
+        },
+        "difficulty": "complexe",
+        "menace": "magie"
+      },
+      "reussite": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "wounds",
+              "amount": {
+                "sum": [
+                  4,
+                  {
+                    "bonusOf": "force-mentale"
+                  }
+                ]
+              },
+              "perSL": {
+                "every": 1,
+                "amount": 1,
+                "de": "incantation"
+              },
+              "ignoreTB": false,
+              "ignoreAP": false,
+              "localisationAuHasard": true
+            }
+          ]
+        }
+      },
+      "echec": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "wounds",
+              "amount": {
+                "sum": [
+                  4,
+                  {
+                    "bonusOf": "force-mentale"
+                  }
+                ]
+              },
+              "perSL": {
+                "every": 1,
+                "amount": 1,
+                "de": "incantation"
+              },
+              "ignoreTB": false,
+              "ignoreAP": true,
+              "localisationAuHasard": true
+            }
+          ]
+        }
+      }
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "28",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bladewind",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "7a3d3ae802eea48f"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 65,
+      "note": "TOS 28 l.41"
+    },
+    "maison": "Le Test précède la touche, puisque ses PA en dépendent : chaque cible subit les Dégâts d’un projectile magique, DR d’Incantation compris, à une Localisation tirée. Lecture révisable."
+  },
+  {
+    "id": "vent-glacial",
+    "type": "spells",
+    "label": "Vent glacial",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Dhar",
+    "domainId": {
+      "id": "dhar"
+    },
+    "coeur": "5e",
+    "cn": 10,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "sociabilite"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "area",
+      "span": "diameter",
+      "meters": {
+        "bonusOf": "sociabilite"
+      }
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "missile": true,
+    "damage": 8,
+    "bypass": "all",
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "zone",
+            "shape": "disc",
+            "perRound": [
+              {
+                "op": "effetsDeclenches",
+                "durationRounds": 1,
+                "effects": [
+                  {
+                    "trigger": "onTurnStart",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "test",
+                      "test": {
+                        "skill": {
+                          "id": "resistance"
+                        },
+                        "difficulty": "intermediaire",
+                        "menace": "magie"
+                      },
+                      "reussite": {
+                        "kind": "sequence",
+                        "etapes": []
+                      },
+                      "echec": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "extenue"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "op": "testMod",
+                "amount": -3,
+                "unite": "dr",
+                "characteristic": "capacite-de-tir",
+                "durationRounds": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "28",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "chillwind",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "2c4c1cbae559ae0d"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 65,
+      "note": "TOS 28 l.49"
+    },
+    "maison": "Le vent se relève au début de chaque Round : qui se tient alors dans la zone fait son Test à son Tour et tire à −3 DR ce Round. Lecture révisable."
+  },
+  {
+    "id": "main-noire-de-destruction",
+    "type": "spells",
+    "label": "Main noire de destruction",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Dhar",
+    "domainId": {
+      "id": "dhar"
+    },
+    "coeur": "5e",
+    "cn": 5,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "missile": true,
+    "damage": 12,
+    "bypass": "nonMagic",
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "damageArmour",
+            "bypass": "nonMagic",
+            "detruit": true
+          }
+        ]
+      }
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "28",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dark-hand-of-destruction",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "b7f56dc52bee00f2"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 65,
+      "note": "TOS 28 l.57"
+    }
+  },
+  {
+    "id": "cape-de-l-etoile-noire",
+    "type": "spells",
+    "label": "Cape de l’étoile noire",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Dhar",
+    "domainId": {
+      "id": "dhar"
+    },
+    "coeur": "5e",
+    "cn": 8,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "self"
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "drDeFocalisationDouble",
+            "domaines": [
+              "dhar"
+            ]
+          },
+          {
+            "op": "effetsDeclenches",
+            "effects": [
+              {
+                "trigger": "onHitTaken",
+                "on": "victime",
+                "attackType": "melee",
+                "flow": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "armeAdverse",
+                    "is": "corps"
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "corruptionExposure",
+                          "level": "mineure"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "28",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "darkstar-cloak",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "731e5430051af8d5"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 65,
+      "note": "TOS 28 l.65"
+    },
+    "maison": "Toucher la cape, c’est porter au corps à corps une touche à mains nues ou d’une arme naturelle. Lecture révisable."
+  },
+  {
+    "id": "voix-troublantes",
+    "type": "spells",
+    "label": "Voix troublantes",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Dhar",
+    "domainId": {
+      "id": "dhar"
+    },
+    "coeur": "5e",
+    "cn": 7,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "clock",
+      "value": 1,
+      "de": {
+        "n": 1,
+        "sides": 10
+      },
+      "unit": "hours"
+    },
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "rollMutation",
+            "table": {
+              "id": "mentale"
+            }
+          },
+          {
+            "op": "rollMutation",
+            "table": {
+              "id": "mentale"
+            }
+          },
+          {
+            "op": "rollMutation",
+            "table": {
+              "id": "mentale"
+            }
+          }
+        ]
+      }
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "28",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "disturbing-voices",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "72946446b51ac727"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 65,
+      "note": "TOS 28 l.81"
+    }
+  },
+  {
+    "id": "domination",
+    "type": "spells",
+    "label": "Domination",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Dhar",
+    "domainId": {
+      "id": "dhar"
+    },
+    "coeur": "5e",
+    "cn": 10,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "sociabilite"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "area",
+      "span": "diameter",
+      "meters": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "sociabilite"
+      }
+    },
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "zone",
+            "shape": "disc",
+            "perRound": [
+              {
+                "op": "testDAgir",
+                "skill": {
+                  "id": "calme"
+                },
+                "difficulty": "tresDifficile",
+                "echec": [
+                  {
+                    "op": "loseTurn"
+                  }
+                ],
+                "durationRounds": 1
+              }
+            ],
+            "gate": "adversaire"
+          }
+        ]
+      }
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "28",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "dominion",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "fbebe0e4c93a5125"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 65,
+      "note": "TOS 28 l.89"
+    },
+    "maison": "Le lanceur laisse agir son camp et tient ses adversaires. La zone se relève au début du Round. Qui manque le Test ne se déplace pas et n’a ni attaque ni Incantation de tout son Tour. Lecture révisable."
+  },
+  {
+    "id": "trait-du-destin",
+    "type": "spells",
+    "label": "Trait du destin",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Dhar",
+    "domainId": {
+      "id": "dhar"
+    },
+    "cn": 7,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "missile": true,
+    "damage": 8,
+    "effects": {
+      "kind": "sequence",
+      "etapes": []
+    },
+    "surincantation": [
+      {
+        "options": [
+          {
+            "id": "parole-de-plus",
+            "label": "+4 Dégâts sur un Test",
+            "dr": 0,
+            "remplace": true,
+            "epreuve": {
+              "test": {
+                "skill": {
+                  "id": "savoir",
+                  "spec": "magie"
+                },
+                "difficulty": "intermediaire"
+              },
+              "sort": {
+                "damage": 12
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "caster",
+                  "ops": [
+                    {
+                      "op": "incantationImparfaite",
+                      "gravite": "majeure"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "28",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "doombolt",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "bf01e9a0f998ba9f"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 65,
+      "note": "TOS 28 l.97"
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "4e"
+        },
+        "descRef": {
+          "book": "corsairs-of-captain-flariel",
+          "ch": "14",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "cn-7",
+              "secOcc": 1,
+              "b0": 3,
+              "b1": 4,
+              "sum": "5ff143e25c0ff707"
+            }
+          ]
+        },
+        "source": {
+          "book": "corsairs-of-captain-flariel",
+          "page": 8,
+          "note": "CCF 14 l.29"
+        },
+        "surincantation": [
+          {
+            "options": [
+              {
+                "id": "parole-de-plus",
+                "label": "+4 Dégâts sur un Test",
+                "dr": 0,
+                "remplace": true,
+                "epreuve": {
+                  "test": {
+                    "skill": {
+                      "id": "langue",
+                      "spec": "magick"
+                    },
+                    "difficulty": "difficile"
+                  },
+                  "sort": {
+                    "damage": 12
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "caster",
+                      "ops": [
+                        {
+                          "op": "incantationImparfaite",
+                          "gravite": "majeure"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "emprise-des-tenebres",
+    "type": "spells",
+    "label": "Emprise des ténèbres",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Dhar",
+    "domainId": {
+      "id": "dhar"
+    },
+    "coeur": "5e",
+    "cn": 9,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "intelligence"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "special",
+      "text": "Spécial"
+    },
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "empetre"
+            },
+            "value": {
+              "minimum": 0,
+              "of": {
+                "sum": [
+                  {
+                    "bonusOf": "intelligence"
+                  },
+                  {
+                    "times": {
+                      "of": {
+                        "surLaCible": {
+                          "bonusOf": "force"
+                        }
+                      },
+                      "factor": -1
+                    }
+                  }
+                ]
+              }
+            },
+            "escapeStrength": {
+              "charOf": "force-mentale"
+            }
+          },
+          {
+            "op": "effetsDeclenches",
+            "sansEcheance": true,
+            "effects": [
+              {
+                "trigger": "onTurnStart",
+                "on": "soi",
+                "flow": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "compare",
+                    "subject": {
+                      "who": "target",
+                      "condition": "empetre"
+                    },
+                    "op": ">",
+                    "value": 0
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "push",
+                          "meters": {
+                            "times": {
+                              "of": {
+                                "mouvement": true
+                              },
+                              "factor": 2
+                            }
+                          },
+                          "direction": "auChoix"
+                        },
+                        {
+                          "op": "testMod",
+                          "amount": -2,
+                          "unite": "dr",
+                          "characteristic": "capacite-de-combat",
+                          "durationRounds": 1
+                        },
+                        {
+                          "op": "testMod",
+                          "amount": -2,
+                          "unite": "dr",
+                          "characteristic": "capacite-de-tir",
+                          "durationRounds": 1
+                        },
+                        {
+                          "op": "testMod",
+                          "amount": -2,
+                          "unite": "dr",
+                          "characteristic": "force",
+                          "durationRounds": 1
+                        },
+                        {
+                          "op": "testMod",
+                          "amount": -2,
+                          "unite": "dr",
+                          "characteristic": "endurance",
+                          "durationRounds": 1
+                        },
+                        {
+                          "op": "testMod",
+                          "amount": -2,
+                          "unite": "dr",
+                          "characteristic": "agilite",
+                          "durationRounds": 1
+                        },
+                        {
+                          "op": "testMod",
+                          "amount": -2,
+                          "unite": "dr",
+                          "characteristic": "dexterite",
+                          "durationRounds": 1
+                        }
+                      ]
+                    }
+                  },
+                  "sinon": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "leverLEffetDurable",
+                          "sort": {
+                            "id": "emprise-des-tenebres"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "28",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "grasping-darkness",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "ab84aee4a6c1eaf7"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 66,
+      "note": "TOS 28 l.105"
+    },
+    "maison": "Le lanceur choisit en lançant le Sort la direction où sa victime Empêtrée marche au début de chacun de ses Tours, de deux mètres par point de Mouvement. Les Tests physiques sont ceux de Capacité de Combat, Capacité de Tir, Force, Endurance, Agilité et Dextérité. Lecture révisable."
+  },
+  {
+    "id": "cauchemars-paralysants",
+    "type": "spells",
+    "label": "Cauchemars paralysants",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Dhar",
+    "domainId": {
+      "id": "dhar"
+    },
+    "coeur": "5e",
+    "cn": 6,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "clock",
+      "value": 1,
+      "de": {
+        "n": 1,
+        "sides": 10
+      },
+      "unit": "days"
+    },
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "effetsDeclenches",
+            "effects": [
+              {
+                "trigger": "onWake",
+                "on": "soi",
+                "flow": {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "calme"
+                    },
+                    "difficulty": "complexe",
+                    "menace": "magie"
+                  },
+                  "reussite": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "leverLEffetDurable",
+                          "sort": {
+                            "id": "cauchemars-paralysants"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "extenue"
+                          }
+                        },
+                        {
+                          "op": "charMod",
+                          "characteristic": "force-mentale",
+                          "mod": -15,
+                          "durationHours": 24
+                        },
+                        {
+                          "op": "charMod",
+                          "characteristic": "sociabilite",
+                          "mod": -15,
+                          "durationHours": 24
+                        },
+                        {
+                          "op": "corruptionExposure",
+                          "level": "mineure"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "28",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "paralysing-nightmares",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "7645e89e9901d0b3"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 66,
+      "note": "TOS 28 l.125"
+    },
+    "maison": "Le Test d’avant le sommeil se jette au réveil et vaut pour la nuit écoulée : réussi, elle ne laisse rien et le Sort finit. Les −15 durent jusqu’au matin suivant. Lecture révisable."
+  },
+  {
+    "id": "puissance-des-tenebres",
+    "type": "spells",
+    "label": "Puissance des ténèbres",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Dhar",
+    "domainId": {
+      "id": "dhar"
+    },
+    "coeur": "5e",
+    "cn": 8,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "area",
+      "span": "diameter",
+      "meters": {
+        "bonusOf": "force-mentale"
+      },
+      "affects": {
+        "kind": "any",
+        "of": [
+          {
+            "kind": "relation",
+            "who": "target",
+            "is": "soi"
+          },
+          {
+            "kind": "relation",
+            "who": "target",
+            "is": "allie"
+          }
+        ]
+      }
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "charMod",
+                "characteristic": "force",
+                "mod": 10
+              },
+              {
+                "op": "charMod",
+                "characteristic": "initiative",
+                "mod": 10
+              },
+              {
+                "op": "atExpiry",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "corruptionExposure",
+                        "level": "mineure"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "skillDRBonus",
+                "skill": {
+                  "id": "focalisation",
+                  "spec": "dhar"
+                },
+                "bonus": 2
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "28",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "power-of-darkness",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "e711dd57409d5a74"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 66,
+      "note": "TOS 28 l.148"
+    },
+    "maison": "La zone est centrée sur le lanceur, que ses alliés entourent à portée du Sort. Lecture révisable."
+  },
+  {
+    "id": "voile-de-desespoir",
+    "type": "spells",
+    "label": "Voile de désespoir",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Dhar",
+    "domainId": {
+      "id": "dhar"
+    },
+    "cn": 8,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "area",
+      "span": "diameter",
+      "meters": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "extenue"
+                },
+                "value": 0,
+                "valuePerSL": {
+                  "every": 1,
+                  "amount": 1,
+                  "de": "incantation"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "calme"
+            },
+            "difficulty": "intermediaire",
+            "menace": "magie"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "brise"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "28",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "shroud-of-despair",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "a9518d8cb6702977"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 66,
+      "note": "TOS 28 l.156"
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "4e"
+        },
+        "descRef": {
+          "book": "corsairs-of-captain-flariel",
+          "ch": "14",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "cn-8",
+              "secOcc": 1,
+              "b0": 3,
+              "b1": 3,
+              "sum": "ade5b4d550a4d088"
+            }
+          ]
+        },
+        "source": {
+          "book": "corsairs-of-captain-flariel",
+          "page": 8,
+          "note": "CCF 14 l.41"
+        }
+      }
+    ]
+  },
+  {
+    "id": "voleur-d-ame",
+    "type": "spells",
+    "label": "Voleur d’âme",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Dhar",
+    "domainId": {
+      "id": "dhar"
+    },
+    "coeur": "5e",
+    "cn": 10,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "missile": true,
+    "damage": 0,
+    "bypass": "all",
+    "ignoreBE": true,
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "lifeSteal",
+            "num": 1,
+            "den": 2,
+            "maximum": true
+          }
+        ]
+      }
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "28",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "soul-stealer",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "d8a8e46f7ce087fe"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 67,
+      "note": "TOS 28 l.172"
+    }
+  },
+  {
+    "id": "voix-etranglees",
+    "type": "spells",
+    "label": "Voix étranglées",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Dhar",
+    "domainId": {
+      "id": "dhar"
+    },
+    "coeur": "5e",
+    "cn": 9,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "surincantation": [
+      {
+        "options": [
+          {
+            "id": "voix-des-allies",
+            "label": "Étouffer aussi des adversaires proches",
+            "dr": 0,
+            "remplace": true,
+            "effects": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "suffocate"
+                  },
+                  {
+                    "op": "effetsDeclenches",
+                    "effects": [
+                      {
+                        "trigger": "onTurnStart",
+                        "on": "soi",
+                        "flow": {
+                          "kind": "test",
+                          "test": {
+                            "skill": {
+                              "id": "resistance"
+                            },
+                            "difficulty": "complexe",
+                            "menace": "magie"
+                          },
+                          "reussite": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "leverLEffetDurable",
+                                  "sort": {
+                                    "id": "voix-etranglees"
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "echec": {
+                            "kind": "sequence",
+                            "etapes": []
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "attribut": [
+              {
+                "trigger": "onCastResolved",
+                "on": "soi",
+                "flow": {
+                  "kind": "pourChaque",
+                  "qui": {
+                    "auChoix": {
+                      "nombre": {
+                        "bonusOf": "force-mentale"
+                      },
+                      "portee": {
+                        "charOf": "force-mentale"
+                      }
+                    }
+                  },
+                  "faire": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "suffocate"
+                        },
+                        {
+                          "op": "effetsDeclenches",
+                          "effects": [
+                            {
+                              "trigger": "onTurnStart",
+                              "on": "soi",
+                              "flow": {
+                                "kind": "test",
+                                "test": {
+                                  "skill": {
+                                    "id": "resistance"
+                                  },
+                                  "difficulty": "complexe",
+                                  "menace": "magie"
+                                },
+                                "reussite": {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "leverLEffetDurable",
+                                        "sort": {
+                                          "id": "voix-etranglees"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "echec": {
+                                  "kind": "sequence",
+                                  "etapes": []
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "missile": true,
+    "damage": 0,
+    "bypass": "all",
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "suffocate"
+          },
+          {
+            "op": "effetsDeclenches",
+            "effects": [
+              {
+                "trigger": "onTurnStart",
+                "on": "soi",
+                "flow": {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "resistance"
+                    },
+                    "difficulty": "complexe",
+                    "menace": "magie"
+                  },
+                  "reussite": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "leverLEffetDurable",
+                          "sort": {
+                            "id": "voix-etranglees"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "echec": {
+                    "kind": "sequence",
+                    "etapes": []
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "28",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "stricken-voices",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "349ec55ddc6372e2"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 67,
+      "note": "TOS 28 l.180"
+    },
+    "maison": "Les autres victimes se désignent parmi les adversaires à portée du Sort. Lecture révisable."
+  },
+  {
+    "id": "aspect-vole",
+    "type": "spells",
+    "label": "Aspect volé",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Dhar",
+    "domainId": {
+      "id": "dhar"
+    },
+    "coeur": "5e",
+    "cn": 7,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "effects": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "calme"
+        },
+        "difficulty": "tresDifficile",
+        "menace": "magie"
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": []
+      },
+      "echec": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "partagerLesTraitsPsy"
+            },
+            {
+              "op": "testDAgir",
+              "skill": {
+                "id": "calme"
+              },
+              "difficulty": "complexe",
+              "contre": "lunLAutre"
+            }
+          ]
+        }
+      }
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "28",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "stolen-aspect",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "c493def08f8decff"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 67,
+      "note": "TOS 28 l.188"
+    }
+  },
+  {
+    "id": "volonte-effilochee",
+    "type": "spells",
+    "label": "Volonté effilochée",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Dhar",
+    "domainId": {
+      "id": "dhar"
+    },
+    "coeur": "5e",
+    "cn": 7,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "clock",
+      "value": 1,
+      "de": {
+        "n": 1,
+        "sides": 10
+      },
+      "unit": "minutes"
+    },
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "testMod",
+            "amount": -4,
+            "unite": "dr",
+            "characteristic": "force-mentale"
+          }
+        ]
+      }
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "28",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "unravelling-will",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "a179c4d5224c4564"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 67,
+      "note": "TOS 28 l.198"
+    }
+  },
+  {
+    "id": "vol-de-la-sorciere",
+    "type": "spells",
+    "label": "Vol de la sorcière",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Dhar",
+    "domainId": {
+      "id": "dhar"
+    },
+    "coeur": "5e",
+    "cn": 9,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "self"
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "teleport",
+            "meters": {
+              "charOf": "force-mentale"
+            },
+            "auxDeuxBouts": {
+              "rayon": {
+                "bonusOf": "force-mentale"
+              },
+              "test": {
+                "skill": {
+                  "id": "athletisme"
+                },
+                "difficulty": "intermediaire",
+                "menace": "magie",
+                "gate": {
+                  "kind": "compare",
+                  "subject": {
+                    "who": "target",
+                    "field": "size"
+                  },
+                  "op": "<=",
+                  "value": 3
+                }
+              },
+              "echec": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "a-terre"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "28",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "witch-flight",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "3880b0a54747560a"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 67,
+      "note": "TOS 28 l.206"
+    }
+  },
+  {
+    "id": "presence-fletrissante",
+    "type": "spells",
+    "label": "Présence flétrissante",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Dhar",
+    "domainId": {
+      "id": "dhar"
+    },
+    "coeur": "5e",
+    "cn": 8,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "clock",
+      "value": 1,
+      "de": {
+        "n": 1,
+        "sides": 10
+      },
+      "unit": "hours"
+    },
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "testMod",
+            "amount": -5,
+            "unite": "dr",
+            "characteristic": "sociabilite"
+          },
+          {
+            "op": "effetsDeclenches",
+            "effects": [
+              {
+                "trigger": "onHorloge",
+                "on": "soi",
+                "tousLes": {
+                  "minutes": 60
+                },
+                "flow": {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "calme"
+                    },
+                    "difficulty": "difficile",
+                    "menace": "magie"
+                  },
+                  "reussite": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "leverLEffetDurable",
+                          "sort": {
+                            "id": "presence-fletrissante"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "echec": {
+                    "kind": "sequence",
+                    "etapes": []
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "28",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "withering-presence",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "4b0b08cc6b2ba8f5"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 67,
+      "note": "TOS 28 l.214"
+    }
+  },
+  {
+    "id": "mot-de-douleur",
+    "type": "spells",
+    "label": "Mot de douleur",
+    "family": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Dhar",
+    "domainId": {
+      "id": "dhar"
+    },
+    "cn": 7,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "area",
+      "span": "diameter",
+      "meters": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "testMod",
+                "amount": 0,
+                "unite": "dr",
+                "perSL": {
+                  "every": 1,
+                  "amount": -1,
+                  "de": "incantation"
+                },
+                "effet": "test-compromis",
+                "durationRounds": 1
+              }
+            ]
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "characteristic": "endurance"
+            },
+            "op": ">",
+            "value": {
+              "who": "target",
+              "characteristic": "force-mentale"
+            }
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "resistance"
+              },
+              "difficulty": "complexe",
+              "menace": "magie"
+            },
+            "reussite": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "leverLEffetDurable",
+                    "effet": "test-compromis"
+                  }
+                ]
+              }
+            },
+            "echec": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "leverLEffetDurable",
+                        "effet": "test-compromis"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "slThreshold",
+                    "op": ">=",
+                    "value": 0
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "testMod",
+                          "amount": -1,
+                          "unite": "dr"
+                        }
+                      ]
+                    }
+                  },
+                  "sinon": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "testMod",
+                          "amount": 0,
+                          "unite": "dr",
+                          "perSL": {
+                            "every": 1,
+                            "amount": -1,
+                            "onFailure": true
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "calme"
+              },
+              "difficulty": "complexe",
+              "menace": "magie"
+            },
+            "reussite": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "leverLEffetDurable",
+                    "effet": "test-compromis"
+                  }
+                ]
+              }
+            },
+            "echec": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "leverLEffetDurable",
+                        "effet": "test-compromis"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "slThreshold",
+                    "op": ">=",
+                    "value": 0
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "testMod",
+                          "amount": -1,
+                          "unite": "dr"
+                        }
+                      ]
+                    }
+                  },
+                  "sinon": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "testMod",
+                          "amount": 0,
+                          "unite": "dr",
+                          "perSL": {
+                            "every": 1,
+                            "amount": -1,
+                            "onFailure": true
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "descRef": {
+      "book": "temple-of-spite",
+      "ch": "28",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "word-of-pain",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "7a550baf03b1573e"
+        }
+      ]
+    },
+    "source": {
+      "book": "temple-of-spite",
+      "page": 67,
+      "note": "TOS 28 l.222"
+    },
+    "maison": "La cible prend la Résistance si son Endurance passe sa Force Mentale, sinon le Calme. Lecture révisable.",
+    "variants": [
+      {
+        "when": {
+          "coeur": "4e"
+        },
+        "descRef": {
+          "book": "corsairs-of-captain-flariel",
+          "ch": "14",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "range-willpower-yards",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "3e965f2a7b1d86bf"
+            }
+          ]
+        },
+        "source": {
+          "book": "corsairs-of-captain-flariel",
+          "page": 8,
+          "note": "CCF 14 l.53"
+        },
+        "effects": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "testMod",
+                    "amount": 0,
+                    "unite": "dr",
+                    "perSL": {
+                      "every": 1,
+                      "amount": -1,
+                      "de": "incantation"
+                    },
+                    "effet": "test-compromis",
+                    "durationRounds": 1
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "calme"
+                },
+                "difficulty": "complexe",
+                "menace": "magie"
+              },
+              "reussite": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "leverLEffetDurable",
+                      "effet": "test-compromis"
+                    }
+                  ]
+                }
+              },
+              "echec": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "leverLEffetDurable",
+                          "effet": "test-compromis"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "slThreshold",
+                      "op": ">=",
+                      "value": 0
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "testMod",
+                            "amount": -1,
+                            "unite": "dr",
+                            "characteristic": "capacite-de-combat"
+                          },
+                          {
+                            "op": "testMod",
+                            "amount": -1,
+                            "unite": "dr",
+                            "characteristic": "capacite-de-tir"
+                          }
+                        ]
+                      }
+                    },
+                    "sinon": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "testMod",
+                            "amount": 0,
+                            "unite": "dr",
+                            "perSL": {
+                              "every": 1,
+                              "amount": -1,
+                              "onFailure": true
+                            },
+                            "characteristic": "capacite-de-combat"
+                          },
+                          {
+                            "op": "testMod",
+                            "amount": 0,
+                            "unite": "dr",
+                            "perSL": {
+                              "every": 1,
+                              "amount": -1,
+                              "onFailure": true
+                            },
+                            "characteristic": "capacite-de-tir"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
   }
 ]
