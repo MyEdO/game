@@ -1,6 +1,6 @@
 /** LDB 61 l.31-48 ; CRB 085 l.32-51 */
-import { Combatant } from './types';
-import { maxEncumbrance, totalEncumbrance } from './items';
+import type { Combatant, ItemInstance } from './types';
+import { encombrementPorte, itemsEncumbrance, maxEncumbrance } from './items';
 import { conditionGating, regleDeLaPose } from './conditions';
 import { piedsIndisponibles } from './jambes';
 import { echelleDeMouvement, passiveMods, passiveMoveMod, prosthesisMoveRestore } from './trauma';
@@ -31,10 +31,12 @@ export function palierAtteint(c: Combatant, cat: Catalogue = catalogueDuProcessu
 
 const PALIERS = [0, 1, 2, 3] as const satisfies readonly EncumbrancePenalties['tier'][];
 
-/** Le palier que donne la seule charge de `c`. LDB 61 l.35-40 ; CRB 085 l.38-43 */
+/** Le palier que donne la seule charge de `c` ; une Possession de départ (`possessionDeDepart`) qui l'immobiliserait à elle
+ *  seule est à sa mesure et n'y compte pas. LDB 61 l.35-40 ; CRB 085 l.38-43 ; MyEdO/game#7836 */
 function palierDeLaCharge(c: Combatant, cat: Catalogue): EncumbrancePenalties['tier'] {
   const cap = maxEncumbrance(c, cat);
-  const enc = totalEncumbrance(c, cat);
+  const aSaMesure = (i: ItemInstance): boolean => i.possessionDeDepart === c.id && encombrementPorte(i, c, cat) > cap * 3;
+  const enc = itemsEncumbrance((c.items ?? []).filter((i) => !aSaMesure(i)), cat, c);
   // Capacité non finie (combattant sans F/E — données incomplètes) : aucun palier (et surtout pas
   // « immobile », ce que donneraient les comparaisons `enc <= NaN` toutes fausses).
   if (!Number.isFinite(cap) || enc <= cap) return 0;
