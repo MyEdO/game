@@ -78,7 +78,7 @@ describe('la nuit du groupe au monde sous le tour de campagne (MyEdO/game#7163 ;
       poserLEtat(m1(o), 'extenue', 2, o.partie.etat().catalogue);
       m1(o).items = [{ ...itemFromTrappingById('ration', idsDeTest)!, uid: 'r1' }];
       o.partie.etat().ouvrirLeLieu();
-      resoudreLeTour(o);
+      lesDesA(5, 1, () => resoudreLeTour(o));
       expect(stacks(m1(o), 'extenue')).toBe(reste);
     } finally {
       o.partie.fermer();

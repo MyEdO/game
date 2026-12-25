@@ -23,8 +23,7 @@ import { contenu, partie } from '../skeggi';
 import { actorStatus } from '../../../src/engine/social';
 import { t } from '../../../src/i18n';
 
-/** La graine de la partie, où chaque héros aux gages arrive vivant au site de son employeur, et celle des brouillons de
- *  ses héros. */
+/** La graine de la partie, et celle des brouillons de ses héros. */
 const GRAINE = 4;
 const GRAINE_DES_HEROS = 7;
 /** Le paquet de la partie. */
@@ -33,15 +32,17 @@ const PAQUET = paquetDuJeu(contenu.campagnes[0]);
 /** L'affaire d'une carrière : les rencontres de la garnison, l'escorte de l'expédition jusqu'à son site, la carte de
  *  la route (`cartographier-la-route`), la fouille du site, le camp de chaque Étape (`soigner-au-camp-en-jungle`), le travail du groupe. */
 type Affaire = 'rencontres' | 'escorte' | 'carte' | 'fouille' | 'camp' | 'travail';
-/** Un cas : la carrière (`carriereSousLEdition`), la faction qui l'embauche, ou `null` quand il mène le groupe, et son
- *  affaire. */
-interface Cas { carriere: string; employeur: string | null; affaire: Affaire }
+/** Un cas : la carrière (`carriereSousLEdition`), la faction qui l'embauche, ou `null` quand il mène le groupe, son
+ *  affaire, et la première graine où il arrive vivant au site de son employeur, s'il suit une expédition. */
+interface Cas { carriere: string; employeur: string | null; affaire: Affaire; graine?: number }
+/** Un cas qui suit l'expédition de son employeur. */
+type CasEnExpedition = Cas & { employeur: string; graine: number }
 const CAS = {
   soldat: { carriere: 'soldat', employeur: 'dodvakt', affaire: 'rencontres' },
-  garde: { carriere: 'garde', employeur: 'defricheurs-du-cap', affaire: 'escorte' },
-  eclaireur: { carriere: 'eclaireur', employeur: 'defricheurs-du-cap', affaire: 'carte' },
-  pilleur: { carriere: 'pilleur-de-tombes', employeur: 'defricheurs-du-cap', affaire: 'fouille' },
-  medecin: { carriere: 'medecin', employeur: 'defricheurs-du-cap', affaire: 'camp' },
+  garde: { carriere: 'garde', employeur: 'defricheurs-du-cap', affaire: 'escorte', graine: 5 },
+  eclaireur: { carriere: 'eclaireur', employeur: 'defricheurs-du-cap', affaire: 'carte', graine: 7 },
+  pilleur: { carriere: 'pilleur-de-tombes', employeur: 'defricheurs-du-cap', affaire: 'fouille', graine: 5 },
+  medecin: { carriere: 'medecin', employeur: 'defricheurs-du-cap', affaire: 'camp', graine: 7 },
   defricheur: { carriere: 'defricheur', employeur: null, affaire: 'travail' },
 } as const satisfies Record<string, Cas>;
 /** Le poste de marche de chaque affaire qui en tient un. */
@@ -155,7 +156,7 @@ const tenable = (x: Partie, temps: Weather, role: string): boolean => {
 /** Une partie où le héros du cas `cas` est aux gages d'une compagnie que sa faction pose au départ à la Playa
  *  (MyEdO/game#7007), posté au rôle de marche de son affaire, puis suit l'expédition de son employeur jusqu'à la visite de son
  *  site ; `etapes` : l'état à la fin de chaque Étape de l'employeur (`Partie.abonner`). */
-function suivreLExpedition(graine: number, cas: Cas & { employeur: string }) {
+function suivreLExpedition(graine: number, cas: CasEnExpedition) {
   const x = ouvrir(graine);
   const h = leverLeHeros(x, cas.carriere);
   jouer(x, 'mettreEnReserve', h);
@@ -179,11 +180,11 @@ function suivreLExpedition(graine: number, cas: Cas & { employeur: string }) {
   return { x, h, cie, etapes: suivies };
 }
 
-/** La première expédition (`suivreLExpedition`), de `GRAINE` en montant, qui arrive à son site sans que la jungle
+/** La première expédition (`suivreLExpedition`), de la graine du cas en montant, qui arrive à son site sans que la jungle
  *  l'anéantisse, le héros à son poste jusque-là. MyEdO/game#7188 */
-function aLExpedition(cas: Cas & { employeur: string }) {
+function aLExpedition(cas: CasEnExpedition) {
   let cause: unknown;
-  for (let graine = GRAINE; graine < GRAINE + GRAINES; graine++) {
+  for (let graine = cas.graine; graine < cas.graine + GRAINES; graine++) {
     try { return suivreLExpedition(graine, cas); } catch (e) { cause = e; }
   }
   throw new Error(`Aucune des ${GRAINES} graines ne mène l’expédition à son site.`, { cause });
