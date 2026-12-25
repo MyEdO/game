@@ -91,8 +91,9 @@ export const corpsSolideEn = (sc: Scene, p: Pt, cat: Catalogue = catalogueDuProc
  *
  *  `null` = aucune marche : interaction sur place (on est déjà à côté), badaud déjà adjacent, ou aucune
  *  case adjacente atteignable. Pour un déplacement simple on renvoie la case telle quelle — le filtrage
- *  « marchable » reste à `pathTo` (aperçu) / `exploreMovePlan` (clic). */
-export function exploreMoveDest(sc: Scene, partyPos: Pt, tile: Pt, cat: Catalogue = catalogueDuProcessus()): Pt | null {
+ *  « marchable » reste à `pathTo` (aperçu) / `exploreMovePlan` (clic). `connue` : l'entité est connue du groupe
+ *  (`entiteConnue`) ; l'abord ne lit que celles-là. #7067 */
+export function exploreMoveDest(sc: Scene, partyPos: Pt, tile: Pt, connue: (e: SceneEntity) => boolean, cat: Catalogue = catalogueDuProcessus()): Pt | null {
   // Plusieurs entités tiennent dans une case : celle qui arrête la marche (utilisable, personnage ou décor qui occupe).
   // On ne marche jamais SUR un personnage ni sur un décor qui OCCUPE sa case : on s'approche d'une case
   // adjacente (sinon le groupe entrerait dans le corps du PNJ, et la case d'un décor bloquant est
@@ -103,7 +104,7 @@ export function exploreMoveDest(sc: Scene, partyPos: Pt, tile: Pt, cat: Catalogu
   // L'ABORD se décide sur l'OFFRE qui EXISTE, drapeaux non comptabilisés : on s'approche d'un coffre
   // qu'on a déjà vidé comme on s'en approchait avant — c'est le geste, arrivé, qui dit qu'il est vide.
   const { entites, occupe } = entitesSous(sc, tile, cat);
-  const ent = entites.find((e) => estUtilisable(sc, e, undefined, cat) || e.kind === 'personnage' || (e.kind === 'prop' && occupe));
+  const ent = entites.find((e) => connue(e) && (estUtilisable(sc, e, undefined, cat) || e.kind === 'personnage' || (e.kind === 'prop' && occupe)));
   if (ent) {
     if (aPorteeDe(sc, partyPos, ent, cat)) return null; // déjà à portée → interaction/échange/badaud sur place
     return adjacentWalkable(sc, { ...ent.pos, z: ent.z }, partyPos, cat);
@@ -204,10 +205,12 @@ export function exploreSeatPlan(
   return null;
 }
 
+/** La marche du groupe vers `tile` par ses `chemins` ; `connue` comme à `exploreMoveDest`. */
 export function exploreMovePlan(
   scene: Scene,
   tile: Pt,
   chemins: CheminsDepuis,
+  connue: (e: SceneEntity) => boolean,
   cat: Catalogue = catalogueDuProcessus(),
 ): ExploreMovePlan | null {
   const partyPos = chemins.depart;
@@ -219,12 +222,12 @@ export function exploreMovePlan(
   // porte une fouille se rejoint encore par une case adjacente.
   // ...et seulement si l'auteur a ACTIVÉ l'instance (`placesJouables`, #1687) : la destination du
   // clic est une lecture d'INTERACTION, comme le halo et le curseur.
-  const meuble = entitesSous(scene, tile, cat).entites.find((e) => e.kind === 'prop' && placesJouables(scene, e.id, cat).length);
+  const meuble = entitesSous(scene, tile, cat).entites.find((e) => e.kind === 'prop' && connue(e) && placesJouables(scene, e.id, cat).length);
   if (meuble) {
     const place = exploreSeatPlan(scene, meuble.id, chemins, cat);
     if (place && place.path.length >= 2) return { dest: place.approach, path: place.path };
   }
-  const dest = exploreMoveDest(scene, partyPos, tile, cat);
+  const dest = exploreMoveDest(scene, partyPos, tile, connue, cat);
   if (!dest) return null;
   const path = chemins.vers(dest);
   if (!path || path.length < 2) return null;

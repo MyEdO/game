@@ -11,6 +11,9 @@ import { footprintTiles } from './footprint';
 /** Les chemins du groupe depuis `depart`, sans case bloquée. */
 const depuis = (sc: Scene, depart: Pt) => cheminsDepuis(sc, depart, { blocked: new Set() });
 
+/** Le groupe connaît toute entité. */
+const toutConnu = () => true;
+
 const emptyFlow: FlowDeScene = { kind: 'sequence', etapes: [] };
 
 function sceneWith(entities: SceneEntity[]): Scene {
@@ -21,7 +24,7 @@ function sceneWith(entities: SceneEntity[]): Scene {
 
 describe('exploreMoveDest — case d’arrivée partagée survol/clic (exploration)', () => {
   it('case libre : renvoie la case elle-même', () => {
-    expect(exploreMoveDest(sceneWith([]), { x: 1, y: 1 }, { x: 5, y: 5 })).toEqual({ x: 5, y: 5 });
+    expect(exploreMoveDest(sceneWith([]), { x: 1, y: 1 }, { x: 5, y: 5 }, toutConnu)).toEqual({ x: 5, y: 5 });
   });
 
   it('objet interactif (case bloquée) : vise une case adjacente marchable, pas la case de l’objet', () => {
@@ -31,7 +34,7 @@ describe('exploreMoveDest — case d’arrivée partagée survol/clic (explorati
     const prop: SceneEntity = { id: 'coffre', kind: 'prop', pos: { x: 5, y: 5 }, usable: { actions: [{ id: 'fouiller', flow: emptyFlow, unique: true }] } };
     const sc = sceneWith([prop]);
     expect(isWalkable(sc, 5, 5)).toBe(false); // précondition : la case de l’objet est bloquée
-    const dest = exploreMoveDest(sc, { x: 1, y: 1 }, { x: 5, y: 5 });
+    const dest = exploreMoveDest(sc, { x: 1, y: 1 }, { x: 5, y: 5 }, toutConnu);
     expect(dest).not.toBeNull();
     expect(dest).not.toEqual({ x: 5, y: 5 });
     expect(chebyshev(dest!, { x: 5, y: 5 })).toBe(1);
@@ -49,48 +52,54 @@ describe('exploreMoveDest — case d’arrivée partagée survol/clic (explorati
     const foin: SceneEntity = { id: 'foin', kind: 'prop', pos: { x: 5, y: 5 }, decor: { id: 'tas-foin' } };
     const sc = sceneWith([foin]);
     expect(isWalkable(sc, 5, 5), 'précondition : sa case reste marchable').toBe(true);
-    expect(exploreMoveDest(sc, { x: 1, y: 1 }, { x: 5, y: 5 })).toEqual({ x: 5, y: 5 });
-    expect(exploreMoveDest(sc, { x: 5, y: 6 }, { x: 5, y: 5 }), 'à portée non plus : on y va').toEqual({ x: 5, y: 5 });
+    expect(exploreMoveDest(sc, { x: 1, y: 1 }, { x: 5, y: 5 }, toutConnu)).toEqual({ x: 5, y: 5 });
+    expect(exploreMoveDest(sc, { x: 5, y: 6 }, { x: 5, y: 5 }, toutConnu), 'à portée non plus : on y va').toEqual({ x: 5, y: 5 });
   });
 
   it('personnage à l’étage : on s’approche à son étage', () => {
     const sc = sceneWith([{ id: 'garde', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 5, y: 5 }, z: 1 }]);
     sc.layers.push({ ...sc.layers[0], z: 1, height: sc.layers[0].tiles.map(() => 3) });
-    expect(exploreMoveDest(sc, { x: 1, y: 1, z: 1 }, { x: 5, y: 5, z: 1 })?.z).toBe(1);
+    expect(exploreMoveDest(sc, { x: 1, y: 1, z: 1 }, { x: 5, y: 5, z: 1 }, toutConnu)?.z).toBe(1);
   });
 
   it('décor SOLIDE sans autre affordance : sa case est occupée, on s’en approche', () => {
     const tonneau: SceneEntity = { id: 'tonneau-1', kind: 'prop', pos: { x: 5, y: 5 }, decor: { id: 'tonneau' } };
     const sc = sceneWith([tonneau]);
     expect(isWalkable(sc, 5, 5), 'précondition : la case est bloquée').toBe(false);
-    const dest = exploreMoveDest(sc, { x: 1, y: 1 }, { x: 5, y: 5 });
+    const dest = exploreMoveDest(sc, { x: 1, y: 1 }, { x: 5, y: 5 }, toutConnu);
     expect(dest).not.toEqual({ x: 5, y: 5 });
     expect(chebyshev(dest!, { x: 5, y: 5 })).toBe(1);
   });
 
   it('objet interactif, groupe déjà adjacent : aucune marche (fouille sur place)', () => {
     const prop: SceneEntity = { id: 'coffre', kind: 'prop', pos: { x: 5, y: 5 }, usable: { actions: [{ id: 'fouiller', flow: emptyFlow, unique: true }] } };
-    expect(exploreMoveDest(sceneWith([prop]), { x: 5, y: 6 }, { x: 5, y: 5 })).toBeNull();
+    expect(exploreMoveDest(sceneWith([prop]), { x: 5, y: 6 }, { x: 5, y: 5 }, toutConnu)).toBeNull();
   });
 
   it('PNJ à dialogue (case marchable) : on s’arrête à une case adjacente, pas sur le PNJ', () => {
     const npc: SceneEntity = { id: 'garde', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 5, y: 5 }, dialogueId: { id: 'd1' } };
     const sc = sceneWith([npc]);
     expect(isWalkable(sc, 5, 5)).toBe(true); // un personnage ne bloque pas sa case…
-    const dest = exploreMoveDest(sc, { x: 1, y: 1 }, { x: 5, y: 5 });
+    const dest = exploreMoveDest(sc, { x: 1, y: 1 }, { x: 5, y: 5 }, toutConnu);
     expect(dest).not.toEqual({ x: 5, y: 5 }); // …mais on ne marche pas dessus (cohérent avec le clic)
     expect(chebyshev(dest!, { x: 5, y: 5 })).toBe(1);
   });
 
   it('figurant (sans dialogue) à distance : on s’approche d’une case adjacente', () => {
     const fig: SceneEntity = { id: 'badaud', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 5, y: 5 } };
-    const dest = exploreMoveDest(sceneWith([fig]), { x: 1, y: 1 }, { x: 5, y: 5 });
+    const dest = exploreMoveDest(sceneWith([fig]), { x: 1, y: 1 }, { x: 5, y: 5 }, toutConnu);
     expect(chebyshev(dest!, { x: 5, y: 5 })).toBe(1);
   });
 
   it('figurant déjà adjacent : aucune marche', () => {
     const fig: SceneEntity = { id: 'badaud', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 5, y: 5 } };
-    expect(exploreMoveDest(sceneWith([fig]), { x: 4, y: 5 }, { x: 5, y: 5 })).toBeNull();
+    expect(exploreMoveDest(sceneWith([fig]), { x: 4, y: 5 }, { x: 5, y: 5 }, toutConnu)).toBeNull();
+  });
+
+  it('une entité que le groupe ne connaît pas n’arrête pas la marche (#7067)', () => {
+    const fig: SceneEntity = { id: 'badaud', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 5, y: 5 } };
+    const sc = sceneWith([fig]);
+    for (const depart of [{ x: 1, y: 1 }, { x: 4, y: 5 }]) expect(exploreMoveDest(sc, depart, fig.pos, () => false)).toEqual(fig.pos);
   });
 
   it('case d’une couche haute (tablier z1) sans entité : renvoie la case telle quelle, avec son z', () => {
@@ -98,8 +107,8 @@ describe('exploreMoveDest — case d’arrivée partagée survol/clic (explorati
     // (`pathTo`/`exploreMovePlan`). exploreMoveDest se contente de renvoyer la case cliquée (z compris).
     const sc = emptyScene('scene-test', 10, 10);
     sc.layers.push({ z: 1, tiles: new Array(100).fill('plancher'), height: new Array(100).fill(4) });
-    expect(exploreMoveDest(sc, { x: 1, y: 1 }, { x: 3, y: 2, z: 1 })).toEqual({ x: 3, y: 2, z: 1 });
-    expect(exploreMoveDest(sc, { x: 1, y: 1 }, { x: 5, y: 5 })).toEqual({ x: 5, y: 5 }); // sol : sans z
+    expect(exploreMoveDest(sc, { x: 1, y: 1 }, { x: 3, y: 2, z: 1 }, toutConnu)).toEqual({ x: 3, y: 2, z: 1 });
+    expect(exploreMoveDest(sc, { x: 1, y: 1 }, { x: 5, y: 5 }, toutConnu)).toEqual({ x: 5, y: 5 }); // sol : sans z
   });
 });
 
@@ -174,7 +183,7 @@ describe('exploreSeatPlan — marcher vers l’ABORD d’une place libre', () =>
 
     expect(exploreSeatPlan(sc, 'table-1', depuis(sc, { x: 5, y: 5 })), 'précondition : plus une seule place').toBeNull();
     for (const depart of [{ x: 5, y: 5 }, { x: 12, y: 12 }]) { // au loin, et adjacent HORS abord
-      const plan = exploreMovePlan(sc, { x: 10, y: 10 }, depuis(sc, depart));
+      const plan = exploreMovePlan(sc, { x: 10, y: 10 }, depuis(sc, depart), toutConnu);
       expect(plan, `depuis (${depart.x},${depart.y}) : la fouille reste joignable`).not.toBeNull();
       expect(plan!.dest, 'jamais la case du meuble').not.toEqual({ x: 10, y: 10 });
       expect(chebyshev(plan!.dest, { x: 10, y: 10 }), 'une case ADJACENTE, d’où l’on fouille').toBe(1);
@@ -188,12 +197,12 @@ describe('exploreSeatPlan — marcher vers l’ABORD d’une place libre', () =>
     const prises = Object.fromEntries(seatSlotsOf(scèneTable(), 'table-1')
       .map((s) => [s.slotId, { kind: 'entite' as const, entityId: { id: `pnj-${s.slotId}` } }]));
     const sc = scèneTable({ 'table-1': prises });
-    const plan = exploreMovePlan(sc, { x: 10, y: 10 }, depuis(sc, { x: 5, y: 5 }));
+    const plan = exploreMovePlan(sc, { x: 10, y: 10 }, depuis(sc, { x: 5, y: 5 }), toutConnu);
     expect(plan, 'le clic mène quelque part').not.toBeNull();
     expect(plan!.dest, 'jamais la case du meuble').not.toEqual({ x: 10, y: 10 });
     expect(chebyshev(plan!.dest, { x: 10, y: 10 }), 'une case ADJACENTE').toBe(1);
     // Déjà à portée : plus rien à marcher — c'est à l'appelant de le DIRE (`useStagePointer`).
-    expect(exploreMovePlan(sc, { x: 10, y: 10 }, depuis(sc, { x: 10, y: 11 }))).toBeNull();
+    expect(exploreMovePlan(sc, { x: 10, y: 10 }, depuis(sc, { x: 10, y: 11 }), toutConnu)).toBeNull();
   });
 
   /** L'assise est un opt-in d'AUTEUR (#1687) : sur un meuble NON activé, la destination du clic est
@@ -204,21 +213,21 @@ describe('exploreSeatPlan — marcher vers l’ABORD d’une place libre', () =>
     sc.entities = [table({ usable: undefined })];
     expect(seatSlotsOf(sc, 'table-1'), 'précondition : le TYPE porte bien ses places').toHaveLength(4);
 
-    const plan = exploreMovePlan(sc, { x: 10, y: 10 }, depuis(sc, { x: 8, y: 8 }));
+    const plan = exploreMovePlan(sc, { x: 10, y: 10 }, depuis(sc, { x: 8, y: 8 }), toutConnu);
     expect(plan, 'le clic mène quelque part').not.toBeNull();
-    expect(plan!.dest).toEqual(exploreMoveDest(sc, { x: 8, y: 8 }, { x: 10, y: 10 }));
+    expect(plan!.dest).toEqual(exploreMoveDest(sc, { x: 8, y: 8 }, { x: 10, y: 10 }, toutConnu));
 
     // …et c'est bien l'ACTIVATION qui décide : le même meuble activé route vers l'abord d'une place.
     const active = scèneTable();
     const seat = exploreSeatPlan(active, 'table-1', depuis(active, { x: 8, y: 8 }))!;
-    expect(exploreMovePlan(active, { x: 10, y: 10 }, depuis(active, { x: 8, y: 8 }))!.dest).toEqual(seat.approach);
+    expect(exploreMovePlan(active, { x: 10, y: 10 }, depuis(active, { x: 8, y: 8 }), toutConnu)!.dest).toEqual(seat.approach);
     expect(plan!.dest, 'les deux destinations diffèrent — sans quoi la sonde ne mesure rien').not.toEqual(seat.approach);
   });
 
   it('exploreMovePlan route le clic d’un meuble à places vers CE plan (survol et clic, une seule source)', () => {
     const scene = scèneTable({ 'table-1': { 'place-1': { kind: 'entite', entityId: { id: 'pnj-1' } } } });
     const seat = exploreSeatPlan(scene, 'table-1', depuis(scene, { x: 8, y: 8 }))!;
-    const plan = exploreMovePlan(scene, { x: 10, y: 10 }, depuis(scene, { x: 8, y: 8 }));
+    const plan = exploreMovePlan(scene, { x: 10, y: 10 }, depuis(scene, { x: 8, y: 8 }), toutConnu);
     expect(plan).toMatchObject({ dest: seat.approach });
     expect(plan!.path).toEqual(seat.path);
     // …et jamais la case du meuble, ni un simple « à côté ».
@@ -231,7 +240,7 @@ describe('exploreMovePlan — destination et chemin uniques', () => {
     const prop: SceneEntity = { id: 'coffre', kind: 'prop', pos: { x: 5, y: 5 }, usable: { actions: [{ id: 'fouiller', flow: emptyFlow, unique: true }] } };
     const scene = sceneWith([prop]);
     const partyPos = { x: 1, y: 1 };
-    const plan = exploreMovePlan(scene, { x: 5, y: 5 }, depuis(scene, partyPos));
+    const plan = exploreMovePlan(scene, { x: 5, y: 5 }, depuis(scene, partyPos), toutConnu);
 
     expect(plan).not.toBeNull();
     expect(plan!.dest).not.toEqual({ x: 5, y: 5 });
@@ -255,7 +264,7 @@ describe('exploreMovePlan — destination et chemin uniques', () => {
         area: { kind: 'rect', x: 2, y: 1, w: 1, h: 1 },
       },
     ];
-    const plan = exploreMovePlan(scene, { x: 2, y: 1 }, depuis(scene, { x: 1, y: 1 }));
+    const plan = exploreMovePlan(scene, { x: 2, y: 1 }, depuis(scene, { x: 1, y: 1 }), toutConnu);
 
     expect(plan).toEqual({
       dest: { x: 2, y: 1 },
@@ -274,7 +283,7 @@ describe('exploreMovePlan — destination et chemin uniques', () => {
     }];
     scene.walls = [{ x: 0, y: 1, side: 'E', door: true, closed: false }];
 
-    expect(exploreMovePlan(scene, { x: 1, y: 1 }, depuis(scene, { x: 0, y: 1 }))).toEqual({
+    expect(exploreMovePlan(scene, { x: 1, y: 1 }, depuis(scene, { x: 0, y: 1 }), toutConnu)).toEqual({
       dest: { x: 1, y: 1 },
       path: [{ x: 0, y: 1 }, { x: 1, y: 1 }],
       portalId: '0:0,1:E:exterior:room-a',
@@ -344,7 +353,7 @@ describe('aPorteeDe — la portée d’un geste d’exploration, étage COMPRIS'
 
   it('`exploreMoveDest` s’en sert : un décor de l’étage se REJOINT au lieu d’être servi sur place', () => {
     const sc = sceneWith([coffre({ x: 4, y: 3 })]);
-    expect(exploreMoveDest(sc, { x: 4, y: 4 }, { x: 4, y: 3 }), 'de plain-pied et adjacent : rien à marcher').toBeNull();
+    expect(exploreMoveDest(sc, { x: 4, y: 4 }, { x: 4, y: 3 }, toutConnu), 'de plain-pied et adjacent : rien à marcher').toBeNull();
   });
 });
 
