@@ -16,10 +16,9 @@ import { inBattleId, laBeteEnJeu } from './monde/combatants';
 import { touchActors } from './combatOrParty';
 import { entrerEnCarriere } from './partyFlow';
 import { seedBattleRng, battleRng } from './battleRng';
-import { d10 } from '../engine/dice';
+import { d10, d100 } from '../engine/dice';
 import { effectiveChar } from '../engine/characteristics';
 import { applyExposureFailure } from '../engine/exposure';
-import { calmeDAcquisition } from '../engine/psychology';
 import { entreeEnRencontre, carryOverState, isPersistentCondition, REPORT_DE_COMBATTANT } from '../engine/persistence';
 import { bourseInstanceOf, bourseOf } from '../engine/bourse';
 import type { Combatant } from '../engine/types';
@@ -113,10 +112,10 @@ describe('coutures du héros en combat (#2312)', () => {
 
     for (const graine of [1, 2, 3, 5, 8]) {
       id = combat(); seedBattleRng(graine); jouer({ type: 'ambitionLost', heroId: id });
+      draineEtapes(banc.getState);
       const nouvA = tirages();
-      id = combat(); seedBattleRng(graine);
-      expect(calmeDAcquisition(grp(id), 'accessible', battleRng(), cat)).not.toBeNull();
-      expect(nouvA).toEqual(tirages());
+      combat(); seedBattleRng(graine); d100(battleRng());
+      expect(nouvA, 'le seul d100 du Calme d’acquisition').toEqual(tirages());
     }
   });
 

@@ -20,6 +20,7 @@ import type { CascadeStep } from './pendings';
 import type { CascadeApplier } from './cascade';
 import { tableTotale } from '../lib/tableTotale';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { draineEtapes } from './cascade.testkit';
 
 type Bete = Possession & { nature: 'bete' };
 type Livre = LivreDeTest;
@@ -107,9 +108,9 @@ function etapesVues(kinds: readonly string[]): (CascadeStep & { rangAuJournal: n
 }
 
 /** Une nuit, le groupe nourri, les d10 à `d10` et les d100 à `d100`. */
-const nuit = (b: Banc, d10 = 5, d100 = ECHEC) => lesDesA(d10, d100, () => sleepParty(b.getState, b.setState as never, 1, { fedDaily: 'offert' }));
-/** Le rang au journal du dernier jalon de repos d'une nuit. */
-const finDeNuit = (b: Banc): number => b.getState().journal.map((e) => e.sorte === 'jalon' && e.jalon.flux === 'repos').lastIndexOf(true);
+const nuit = (b: Banc, d10 = 5, d100 = ECHEC) => lesDesA(d10, d100, () => { sleepParty(b.getState, b.setState as never, 1, { fedDaily: 'offert' }); draineEtapes(b.getState); });
+/** Le rang au journal de la dernière ligne que le sommeil écrit, celle d'un repos qui ne soigne rien. */
+const finDeNuit = (b: Banc): number => b.getState().journal.map((e) => e.sorte === 'sansObjet').lastIndexOf(true);
 
 describe('la bête négligée déjà Exténuée tire ses suites (AA 09 l.15)', () => {
   it('premier Échec, sans Exténué : aucune suite', () => {

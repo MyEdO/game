@@ -512,8 +512,10 @@ describe('Partie.recevoir — l’instantané de l’hôte entre par un appel (#
     const [avant, premier, second] = chezLHote(garde, (hote, diffuser) => {
       hote.lancer({ party: [heroDuDuel()], scene: testScene(), projet: null });
       diffuser();
+      hote.etat().ensemencerLeTirage(7);
       hote.lancer(lancement);
       diffuser();
+      hote.etat().ensemencerLeTirage(7);
       hote.lancer(lancement);
       diffuser();
       hote.envoyer({ type: 'fenetreValider', args: ['debutDuRound'] });

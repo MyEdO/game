@@ -39,7 +39,7 @@ function hero(id: string, agilite: number, over: Partial<Combatant> = {}): Comba
     id, name: id, label: id, kind: 'heros',
     characteristics: { ...CHARS, agilite },
     wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], movement: 4,
-    skills: [{ id: 'athletisme', characteristic: 'agilite', advances: 5 }], talents: [], items: [], psychState: [], engagedWith: [],
+    skills: [{ id: 'athletisme', characteristic: 'agilite', advances: 5 }], talents: [], items: [], weapons: [], psychState: [], engagedWith: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     ...over,
   }) as unknown as Combatant;

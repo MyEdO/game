@@ -75,7 +75,8 @@ appelé par `checkBattleOver`, avant le calcul de victoire, et à la fin de chaq
 hors de combat ou non (garde `zeroNotifie`, réarmée quand les Blessures remontent, #5578). `onSlain` part une fois par bascule de `isOutOfAction`
 (garde `slainNotified`, fuite, reddition et Destin compris) ; `onKill` part en même temps sur son auteur
 (`Combatant.misHorsDeCombatPar`) s'il est debout et adversaire (`effectivelyHostile`), qui note la victime
-(`Combatant.misHorsDeCombat`, lu par le terme de `Formula` `{ misHorsDeCombat }`) ; `onDeath` part une fois au passage
+(`Combatant.misHorsDeCombat`, lu par le terme de `Formula` `{ misHorsDeCombat }`), et porte le type d'attaque du coup
+d'arme de cet auteur (`Combatant.dernierCoup`, `marquerLeCoup`), qu'un effet filtre par `attackType` ; un sort n'en a pas ; `onDeath` part une fois au passage
 à `dead` (garde `mortNotifiee`), sans `onKill`. L'auteur s'écrit par la primitive de bascule
 (`basculerHorsDeCombat`, `src/engine/conditions.ts`), que composent `loseWounds`, `applyZeroWounds`,
 `constaterDeces`, `poserLEtat`, `sortirDeLaRencontre` et les ops `kill`/`banish`/`reduceToZero`

@@ -1631,6 +1631,7 @@ describe('Combat en mer à issue (#1652 lot 8 — MDG 15 l.136, l.138, l.146)', 
     enMer();
     const avant = scoreDHumeur(get().vessel?.jauges, get().catalogue);
     jouerFlowEntier(runFlow(get, set, consequence('triton')!, 'Triton !'));
+    draineEtapes(get);
     for (const c of ennemis()) c.dead = true;
     expect(checkBattleOver(get, set)).toBe(true);
     draineCascade(get);
@@ -1656,6 +1657,7 @@ describe('Combat en mer à issue (#1652 lot 8 — MDG 15 l.136, l.138, l.146)', 
   it('3 syrènes bleues : chacune est repoussée à la moitié de ses Blessures, la victoire vient quand aucune ne reste (l.166-168)', () => {
     enMer();
     jouerFlowEntier(runFlow(get, set, surLeNavire([{ op: 'combatEnMer', adversaire: { id: 'syrene-bleue', nombre: 3 }, repousseAPct: 50 }]), 'Monstre marin'));
+    draineEtapes(get);
     const [a, b, c] = ennemis();
     expect([a, b, c].map((x) => x.creatureId)).toEqual(['syrene-bleue', 'syrene-bleue', 'syrene-bleue']);
     aDemi(a);

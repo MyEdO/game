@@ -19,7 +19,7 @@ import { lancerLeScenario } from '../../../src/noyau/lancementDeScenario';
 import { lancementDuScenario } from '../../../src/scenes/test-scenarios/_shared';
 import { testScenarios } from '../../../src/scenes/test-scenarios';
 import { seedBattleRng } from '../../../src/noyau/battleRng';
-import { cascadeDeTest, tirerLesLocalisations } from '../../../src/noyau/cascade.testkit';
+import { cascadeDeTest, tirerLesLocalisations, draineEtapes } from '../../../src/noyau/cascade.testkit';
 import type { Weapon } from '../../../src/engine/types';
 import { applyEffects } from '../../../src/noyau/combatEffects';
 import { emptyScene } from '../../../src/noyau/monde/scene';
@@ -62,6 +62,7 @@ describe('projection.jets[].consequences : la prévision d’attaque', () => {
     const { sauvegarde, cible, forme } = surUnBancHorsTest((banc) => {
       const g = banc.getState;
       lancerLeScenario(g, banc.setState, lancementDuScenario(testScenarios.find((sc) => sc.id === 'siege-enceinte')!, idsDeTest, banc.getState().catalogue));
+      draineEtapes(g);
       g().fenetreValider('debutDuRound');
       banc.abandonner();
       const heros = g().battle!.combatants.find((c) => c.kind === 'heros')!;
@@ -92,6 +93,7 @@ describe('projection.fenetre.etape.consequences', () => {
     const { sauvegarde, heros, lieu } = surUnBancHorsTest((banc) => {
       const g = banc.getState;
       lancerLeScenario(g, banc.setState, lancementDuScenario(testScenarios.find((sc) => sc.id === 'siege-enceinte')!, idsDeTest, banc.getState().catalogue));
+      draineEtapes(g);
       g().fenetreValider('debutDuRound');
       banc.abandonner();
       const cible = g().battle!.combatants.find((c) => c.kind === 'heros')!;

@@ -79,7 +79,7 @@ interface DayPhaseDef {
 const DAY_PHASE_CATALOG: DayPhaseDef[] = [
   { key: 'activites', match: (k) => k.startsWith('etapePoste') || k.startsWith('etapeBilan') || k === 'choixDActiviteSupplementaire' || k === 'etapeFinDEtape' || k === 'etapeExposition' },
   { key: 'rencontre', match: (k) => k.startsWith('rencontreDeVoyage') },
-  { key: 'route', match: (k) => k.startsWith('rythmeForceATerre') || k.startsWith('rythmeEnSelle') },
+  { key: 'route', match: (k) => k.startsWith('rythmeForceATerre') || k.startsWith('rythmeEnSelle') || k === 'marche-forcee' },
 ];
 
 /** Clé de phase d'un `kind` d'étape de cascade — `undefined` si aucune phase du catalogue ne

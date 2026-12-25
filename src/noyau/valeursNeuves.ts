@@ -320,6 +320,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'martyr': return { op: 'martyr' };
     case 'giveTrapping': return { op: 'giveTrapping' };
     case 'perRound': return { op: 'perRound', ops: [] };
+    case 'oups': return { op: 'oups' };
     case 'incantationImparfaite': return { op: 'incantationImparfaite', gravite: 'mineure' };
     case 'summon': return { op: 'summon', creature: { id: '' }, count: 1, camp: 'lanceur' };
     case 'zone': return { op: 'zone', shape: 'disc', radiusMeters: { bonusOf: 'force-mentale' } };
@@ -372,6 +373,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'weaponRollMod': return { op: 'weaponRollMod', phase: 'attaque', drMod: -1 };
     case 'weaponDamageMod': return { op: 'weaponDamageMod', mode: 'maxUnits' };
     case 'armourPierce': return { op: 'armourPierce', amount: 1 };
+    case 'parerLesTirs': return { op: 'parerLesTirs' };
     case 'multiplieLesBlessures': return { op: 'multiplieLesBlessures', facteur: 2, envers: { id: '' } };
     case 'critOnRoll': return { op: 'critOnRoll', mod: 10, equals: 0 };
     case 'spendAdvantage': return { op: 'spendAdvantage', amount: 1 };

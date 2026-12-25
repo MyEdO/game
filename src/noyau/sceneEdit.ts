@@ -72,6 +72,7 @@ import {
   majRoute,
   etablissementRetire,
   offreRenommee,
+  siegeRenomme,
   refusDeRetirerLEtablissement,
   supprimerLieu,
   supprimerRoute,
@@ -1731,7 +1732,7 @@ const ecrituresDesRegistres = tableTotale(Object.keys(CORPS_NEUFS) as RegistreCr
  *  (`removeEncounter`), refusé tant qu'une embuscade de route la lance (`embuscadesDeLaRencontre`) ; d'un lieu, son
  *  écriture (`majLieu`), sa création (`lieuCree`) et son retrait, ses routes avec lui (`supprimerLieu`), et celui d'un de
  *  ses établissements (`etablissementRetire`), refusé tant qu'un point d'intérêt le vise (`refusDeRetirerLElement`), et le
- *  renommage de l'offre d'un de ses établissements, adressée par lui (`offreRenommee`) ; d'une route,
+ *  renommage de l'offre d'un de ses établissements, adressée par lui (`offreRenommee`), ou d'un siège de son gouvernement (`siegeRenomme`) ; d'une route,
  *  son écriture (`routeEcrite`), sa création depuis le lieu
  *  sélectionné vers l'un de ceux qu'il rejoint (`routeCreee`, `lieuxAJoindre`) et son retrait (`supprimerRoute`) ; d'une
  *  pose, d'une zone et d'un tracé du décor, la sienne (`ecritureDuDecor`) ; d'une région, la sienne
@@ -1765,7 +1766,7 @@ export const ECRITURES_DES_PORTEURS: { readonly [S in SorteDePorteur]: EcritureD
     }),
     renommerElement: (projet, _sceneId, id, de, vers, parent) => {
       const lieu = projet.worldMap?.places.find((p) => p.id === id);
-      const patch = lieu && parent !== undefined ? offreRenommee(lieu, parent, de, vers) : undefined;
+      const patch = lieu && (parent === undefined ? siegeRenomme(lieu, de, vers) : offreRenommee(lieu, parent, de, vers));
       return patch ? surLaCarte(projet, (carte) => majLieu(carte, id, patch)) : projet;
     },
     refusDeRetirer: refusDeRetirerLElement,

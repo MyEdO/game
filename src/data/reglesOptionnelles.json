@@ -605,15 +605,17 @@
     "coeur": "4e",
     "options": [
       "fixed-i",
+      "test-i",
       "roll-i",
       "roll-bi"
     ],
     "libelles": {
       "fixed-i": "Initiative",
+      "test-i": "DR d’un Test d’Initiative",
       "roll-i": "1d10 + I",
       "roll-bi": "1d10 + BI + BAg"
     },
-    "hint": "« Initiative » (défaut) : les combattants sont classés selon leur Initiative, sans dé, et gardent leur ordre d’un Round à l’autre. « 1d10 + I » ajoute un dé à l’Initiative. « 1d10 + BI + BAg » ajoute un dé au Bonus d’Initiative et au Bonus d’Agilité."
+    "hint": "« Initiative » (défaut) : les combattants sont classés selon leur Initiative, sans dé, et gardent leur ordre d’un Round à l’autre. « DR d’un Test d’Initiative » : chacun fait un Test d’Initiative, le plus haut DR agit en premier. « 1d10 + I » ajoute un dé à l’Initiative. « 1d10 + BI + BAg » ajoute un dé au Bonus d’Initiative et au Bonus d’Agilité."
   },
   {
     "id": "combat-relancer-initiative",
@@ -2310,9 +2312,9 @@
   {
     "id": "campement-difficulte",
     "type": "reglesOptionnelles",
-    "label": "Camp d’une compagnie : Difficulté du Test de Survie en extérieur",
+    "label": "Camp : Difficulté du Test de Survie en extérieur",
     "ref": "LDB 09 l.554",
-    "maison": "LDB 09 l.554 modifie le Test du camp « par la rudesse des conditions » (Intermédiaire (+0) sous la pluie, Difficile (-20) dans une tempête) et laisse au MJ la suite d’un Échec Stupéfiant. Sans météo au lieu d’une compagnie, Difficulté maison, défaut Accessible (+20), plus douce que la pluie ; l’Échec Stupéfiant n’a pas d’autre effet que l’échec.",
+    "maison": "LDB 09 l.554 modifie le Test du camp « par la rudesse des conditions » (Intermédiaire (+0) sous la pluie, Difficile (-20) dans une tempête) et laisse au MJ la suite d’un Échec Stupéfiant. Par temps clément, ou sans météo au lieu d’une compagnie, Difficulté maison, défaut Accessible (+20), plus douce que la pluie ; l’Échec Stupéfiant n’a pas d’autre effet que l’échec.",
     "group": "Voyage",
     "kind": "mode",
     "default": "accessible",
@@ -2325,7 +2327,7 @@
       "difficile",
       "tresDifficile"
     ],
-    "hint": "À chaque aube, une compagnie au monde autre que celle du groupe campe : chacun de ses membres sans logement qui peut tenter et qu’aucun DR n’a pourvu fait son Test de Survie en extérieur, du meilleur au moins bon, sans Soutien (LDB 09 l.554). Un succès procure une ration au testeur, plus une par DR (en 5e, par DR au-delà du premier, CRB 030 l.25) à un campeur non pourvu, d’abord ceux qui ne peuvent pas tenter, puis les plus faibles en Survie en extérieur ; le surplus se perd. Un échec impose au testeur un Test de Résistance Intermédiaire (+0), ou l’État Exténué. L’Échec Stupéfiant n’a pas d’autre effet que l’échec. Par défaut : Accessible (+20)."
+    "hint": "À chaque nuit de camp du groupe, et à chaque aube d’une compagnie au monde, chacun des campeurs qui peut tenter et qu’aucun DR n’a pourvu fait son Test de Survie en extérieur, du meilleur au moins bon, sans Soutien (LDB 09 l.554). Un succès procure un abri et une ration au testeur, plus une par DR (en 5e, par DR au-delà du premier, CRB 030 l.25) à un campeur non pourvu, d’abord ceux qui ne peuvent pas tenter, puis les plus faibles en Survie en extérieur ; le surplus se perd. Un échec impose au testeur un Test de Résistance Intermédiaire (+0), ou l’État Exténué. L’Échec Stupéfiant n’a pas d’autre effet que l’échec. Par défaut : Accessible (+20)."
   },
   {
     "id": "fourrage-outils",
@@ -2471,7 +2473,7 @@
     "group": "Voyage",
     "kind": "flag",
     "default": true,
-    "hint": "LDB 74 l.62 ne prête à la Tente AUCUN effet sur l’Exposition (seul le Sac de couchage a un bonus chiffré, +20 au Test de Froid, LDB 74 l.60) : cette annulation est une convenance maison. Désactiver : une Tente ne compte plus comme abri automatique (retombe sur l’abri de fortune, Survie en extérieur)."
+    "hint": "LDB 74 l.62 ne prête à la Tente AUCUN effet sur l’Exposition (seul le Sac de couchage a un bonus chiffré, +20 au Test de Froid, LDB 74 l.60) : cette annulation est une convenance maison. Désactiver : une Tente n’abrite plus personne, et seul le Test de Survie en extérieur du camp abrite de l’Exposition (LDB 09 l.554)."
   },
   {
     "id": "exposition-dissipation-heures",

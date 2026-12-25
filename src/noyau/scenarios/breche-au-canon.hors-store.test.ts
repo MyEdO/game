@@ -11,6 +11,7 @@ import { cretesDesFacades } from '../monde/volume/creneaux';
 import { creerPartie, etatInitialDuJeu, activeCombatant, type Jeton, type Partie, type ResultatDeLAppel } from '../index';
 import type { WallSeg } from '../monde/scene';
 import { composerLeJeu } from '../../hote/catalogue';
+import { draineEtapes } from '../cascade.testkit';
 
 const CAT = catalogueDuBanc();
 
@@ -39,6 +40,11 @@ function jouerPassif(graine: number, fini: (p: Partie) => boolean): Partie {
     const s = partie.etat();
     if (!s.battle || s.battle.over || fini(partie)) return partie;
     if (file.length) suivre(partie.reprendre(file.shift()!));
+    else if (s.pendingCascade) {
+      const { participants, cursor } = s.pendingCascade;
+      const aJeter = participants[cursor].participants?.find((r) => !r.result);
+      suivre(partie.envoyer(aJeter ? { type: 'jetLancer', args: ['cascadeEnBande', aJeter.id] } : { type: 'jetValider', args: ['cascade'] }));
+    }
     else if (s.pendingRoundStart) suivre(partie.envoyer({ type: 'fenetreValider', args: ['debutDuRound'] }));
     else if (activeCombatant(s.battle)?.kind === 'heros' && !activeCombatant(s.battle)?.aiControlled) suivre(partie.envoyer({ type: 'terminerLeTour', args: [] }));
     else throw new Error(`partie bloquée au Round ${s.battle.round} : tour de ${activeCombatant(s.battle)?.id}`);
@@ -65,6 +71,7 @@ describe('Brèche au canon (breche-au-canon)', () => {
     banc.setState({ party: scenario.construire(idsDeTest, banc.getState().catalogue).party });
     banc.getState().lancerLaScene(scenarioConstruit.scene);
     banc.getState().lancerLeCombat(scenario.autoCombat!);
+    draineEtapes(banc.getState);
     const b = banc.getState().battle!;
     for (const affut of affuts) {
       const poste = affut.postes![0];
