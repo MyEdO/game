@@ -9525,6 +9525,9 @@
       "table": {
         "id": "evasion"
       },
+      "captif": {
+        "id": "evasion-d-un-captif"
+      },
       "tentativesMax": 5,
       "difficultes": {
         "mineur": "intermediaire",

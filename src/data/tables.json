@@ -24850,6 +24850,38 @@
     ]
   },
   {
+    "id": "evasion-d-un-captif",
+    "type": "tables",
+    "kind": "parValeur",
+    "label": "L’évasion d’un captif",
+    "maison": "Un prisonnier de guerre ne répond d’aucun délit : évadé, il n’est ni hors la loi ni recherché, et ses complices ne risquent que l’échec.",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 98,
+      "note": "DSLF 095 l.15-17"
+    },
+    "entries": [
+      {
+        "id": "captif-evade",
+        "min": 1,
+        "max": 1,
+        "label": "Évadé",
+        "ops": [
+          {
+            "op": "liberer"
+          }
+        ]
+      },
+      {
+        "id": "complice-de-captif",
+        "min": 2,
+        "max": 4,
+        "label": "Complice",
+        "ops": []
+      }
+    ]
+  },
+  {
     "id": "accueil-selon-le-statut",
     "type": "tables",
     "kind": "parValeur",

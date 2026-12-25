@@ -2322,14 +2322,14 @@ function influenceExpliquee<E extends Element>(e: E, verbes: ReadonlyMap<string,
   return { ...e, apercu: { nom: depense.label, ...(gratuite ? {} : { lignes: [{ nom: t('ecran.jet.cout'), valeur: t(`ecran.jet.cout.${reserve}`) }] }), ...(depense.desc ? { texte: depense.desc } : {}) } };
 }
 
-/** Où le détenu `d` est gardé, et ce qui l'en sort : le montant à payer, ou son terme au jour impérial, qui le libère
+/** Où le détenu `d` est gardé, et ce qui l'en sort : le montant à payer, la rançon d'un captif de guerre, ou son terme au jour impérial, qui le libère
  *  (`libreAuTerme`) ou décide de son sort. MyEdO/game#7658 */
 function ligneDeLaGeole(etat: Jeu & { readonly catalogue?: Catalogue }, d: Jeu['detenus'][number]): Element {
-  const { lieu, terme, amende } = d;
+  const { lieu, terme, amende, captif } = d;
   const place = etat.worldMap?.places.find((p) => p.id === lieu.lieu);
   const ou = [place?.services?.find((sv) => sv.id === lieu.etablissement)?.label, place?.label].filter(Boolean).join(', ');
-  return ligne('geole', amende !== undefined ? t('ecran.geole.amende', { ou, montant: formatMoney(fromBrass(amende)) })
-    : terme !== undefined ? t(libreAuTerme(etat, d) ? 'ecran.geole.terme' : 'ecran.geole.sort', { ou, jour: formatJourImperial(terme, catalogueDu(etat)) }) : t('ecran.geole', { ou }), 'alerte');
+  return ligne('geole', amende !== undefined ? t(captif ? 'ecran.geole.rancon' : 'ecran.geole.amende', { ou, montant: formatMoney(fromBrass(amende)) })
+    : terme !== undefined ? t(libreAuTerme(etat, d) ? 'ecran.geole.terme' : 'ecran.geole.sort', { ou, jour: formatJourImperial(terme, catalogueDu(etat)) }) : t(captif ? 'ecran.geole.guerre' : 'ecran.geole', { ou }), 'alerte');
 }
 
 /** Chaque héros du groupe, ou le temps qu'une compagnie l'emploie, chacun de ceux qu'elle emploie (`employeurDuGroupe`),

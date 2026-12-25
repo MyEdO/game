@@ -231,6 +231,7 @@ const NOMMES = [
   'opposeDeForce|arrachement',
   // `target.span` d'un sort à Zone d'Effet (#5363) : la dimension que nomme sa Cible (LDB 47 l.15, LRCC 23 l.191, l.381).
   'radius|diameter|ligne-largeur|ligne-longueur',
+  'rancon|enrolement',
   // `retestAt` (psychology, #1463) : le moment du re-test d'une affliction ciblée active.
   'roundStart|roundEnd',
   'route|fleuve|mer|air',

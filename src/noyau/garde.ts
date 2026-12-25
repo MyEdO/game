@@ -6,7 +6,7 @@
  */
 import type { Combatant } from '../engine/types';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import type { ChefDePoste, Compagnie, Jeu, MembreDeLaReserve } from './etat';
+import type { ChefDePoste, Compagnie, Jeu, LotDePrisonniers, MembreDeLaReserve } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { IdDeCompagnie } from './designations';
 import type { IdDeLieu } from '../lib/idDeLieu';
@@ -42,8 +42,10 @@ import {
   avecLaReserve,
   compagnieDeLaPlace,
   compagnieParId,
+  aDesCaptifs,
   effectifDeLaCompagnie,
   hommesDebout,
+  membresDebout,
   navireAmarreAilleurs,
   placeDuHeros,
   tenantDeLaCompagnie,
@@ -134,6 +136,14 @@ export const nommerLeChef = (get: Get, set: Set, lieu: IdDeLieu, poste: PosteDuL
 export const ecrireLesManquants = (get: Get, set: Set, lieu: IdDeLieu, f: (morts: EffectifDuLieu) => EffectifDuLieu): void =>
   ecrireAuLieu(get, set, 'postesDesLieux', lieu, (e) => ({ ...e, manquants: f(e?.manquants ?? {}) }));
 
+/** Écrit les prisonniers en nombre gardés au lieu `lieu` : SEUL écrivain de `EtatDesPostes.prisonniers`. */
+export const ecrireLesPrisonniers = (get: Get, set: Set, lieu: IdDeLieu, f: (lots: readonly LotDePrisonniers[]) => readonly LotDePrisonniers[]): void =>
+  ecrireAuLieu(get, set, 'postesDesLieux', lieu, (e) => {
+    const { prisonniers = [], ...reste } = e ?? {};
+    const apres = f(prisonniers);
+    return apres.length ? { ...reste, prisonniers: apres } : reste;
+  });
+
 /** Écrit l'équipe du travail `travail` du lieu `lieu` : SEUL écrivain de `ChantierDuLieu.equipe` ; vide, elle s'efface. */
 export const ecrireLEquipe = (get: Get, set: Set, lieu: IdDeLieu, travail: string, f: (e: EffectifDuLieu) => EffectifDuLieu): void =>
   ecrireAuLieu(get, set, 'postesDesLieux', lieu, (e) => {
@@ -182,7 +192,7 @@ export function mettreSurPied(get: Get, set: Set, lieu: IdDeLieu, camps: readonl
 
 /** Engage en fiche, au siège du monde, un combattant du profil `ref` dans la compagnie `id`, membre écrit par `marquer` ;
  *  rend faux si le recrutement le refuse. */
-function engagerEnFiche(get: Get, set: Set, id: IdDeCompagnie, ref: HommeDuLieu['id'], marquer: (m: MembreDeLaReserve) => MembreDeLaReserve): boolean {
+export function engagerEnFiche(get: Get, set: Set, id: IdDeCompagnie, ref: HommeDuLieu['id'], marquer: (m: MembreDeLaReserve) => MembreDeLaReserve): boolean {
   const nombreDeMembres = (): number => compagnieParId(get(), id)?.reserve.length ?? 0;
   const avant = nombreDeMembres();
   const refus = jouerPourLIA(get, WORLD_STEP_OWNER, (actions) => actions.recruterLeHeros({ fiche: { ref } }, id));
@@ -254,29 +264,55 @@ export function rejoindreUnLieu(get: Get, set: Set, faction: Id<'faction'> | und
   return lieu;
 }
 
+/** Ce que devient une garnison dont le lieu est tombé : ses hommes repliés, leur refuge, absent : dispersés, et ceux qui sont pris. */
+export interface GarnisonChassee { readonly hommes: number; readonly refuge: IdDeLieu | undefined; readonly pris: readonly LotDePrisonniers[] }
+
 /** La garde `id` d'un lieu quitte la partie, sa rencontre finie : le lieu gardé, tous ses hommes y rentrent ; le lieu passé à
  *  une autre faction, la milice et le Guet y restent, au service de qui le tient, et la garnison rejoint un lieu de sa faction
- *  (`rejoindreUnLieu`), son chef avec elle, redevenu un homme. Le poste d'un chef mort est vacant (`viderLePoste`), ses morts sont à remplacer
- *  (`compterLesMorts`). Rend la garnison chassée et son refuge, s'il y en a. */
-export function rendreLaGarde(get: Get, set: Set, id: IdDeCompagnie): { hommes: number; refuge: IdDeLieu | undefined } | undefined {
+ *  (`rejoindreUnLieu`), son chef avec elle, redevenu un homme. `captifs` : les vainqueurs font des prisonniers ; la garnison d'un lieu clos (`MapPlace.assaut`), ou sans refuge, se rend
+ *  avec son chef, et d'un lieu ouvert, ceux qui sont à terre (`LotDePrisonniers`). Le poste d'un chef mort est vacant (`viderLePoste`), ses morts sont à remplacer
+ *  (`compterLesMorts`). Rend la garnison chassée, s'il y en a une. ADE II 08 l.124 ; MyEdO/game#7707 */
+export function rendreLaGarde(get: Get, set: Set, id: IdDeCompagnie, captifs: boolean): GarnisonChassee | undefined {
   const garde = garanti(compagnieParId(get(), id), id, 'garde du lieu');
   const { lieu } = garanti(garde.position, id, 'lieu de la garde');
+  const faction = garanti(garde.faction, id, 'faction de la garde');
   const rentres = hommesDuLieu(garde);
-  const chefs = garde.reserve.flatMap((m) => (m.chef ? [{ poste: m.chef, mort: m.heros.dead === true }] : []));
+  const debout = new Set(membresDebout(get(), id).map((h) => h.id));
+  const chefs = garde.reserve.flatMap((m) => (m.chef ? [{ poste: m.chef, heros: m.heros }] : []));
   const membres = new Set<string>(garde.reserve.map((m) => m.heros.id));
   set((s: Jeu) => ({ compagnies: s.compagnies.filter((c) => c.id !== id), possessions: s.possessions.filter((p) => !membres.has(p.ownerId)) }));
-  for (const { poste, mort } of chefs) if (mort) viderLePoste(get, set, lieu, poste, mort);
+  for (const { poste, heros } of chefs) if (heros.dead) viderLePoste(get, set, lieu, poste, true);
   compterLesMorts(get, set, garde, mortsEnFiches(garde));
-  const conserve = factionDuTenant(get(), lieu) === garde.faction;
-  const capitaine = !conserve && chefs.some((c) => c.poste === 'garnison' && !c.mort) ? chefDuPoste(get(), lieu, 'garnison') : undefined;
-  const hommes = capitaine ? avecLesHommes(rentres, { poste: 'garnison', id: capitaine.id }, 1) : rentres;
-  const garnison = nombreDHommes(hommes, 'garnison');
-  if (conserve || garnison === 0) {
-    ecrireLEffectif(get, set, lieu, (e) => reunis(e, hommes));
+  const conserve = factionDuTenant(get(), lieu) === faction;
+  const capitaine = conserve ? undefined : chefs.find((c) => c.poste === 'garnison' && !c.heros.dead)?.heros;
+  if (conserve || (!capitaine && nombreDHommes(rentres, 'garnison') === 0)) {
+    ecrireLEffectif(get, set, lieu, (e) => reunis(e, rentres));
     return undefined;
   }
-  ecrireLEffectif(get, set, lieu, (e) => reunis(e, auxPostes(hommes, ['guet', 'milice'])));
-  return { hommes: garnison, refuge: rejoindreUnLieu(get, set, garde.faction, lieu, { garnison: hommes.garnison }) };
+  ecrireLEffectif(get, set, lieu, (e) => reunis(e, auxPostes(rentres, ['guet', 'milice'])));
+  const garnison = auxPostes(rentres, ['garnison']);
+  const seRend = placeById(get().worldMap!, lieu)?.assaut !== undefined || refugeDe(get(), faction, lieu) === undefined;
+  const aTerre = garde.reserve.reduce<EffectifDuLieu>((e, { heros, homme }) => (homme?.poste === 'garnison' && !heros.dead && !debout.has(heros.id) ? avecLesHommes(e, homme, 1) : e), {});
+  const pris = !captifs ? {} : seRend ? garnison : aTerre;
+  const lot = (hommes: EffectifDuLieu, chef?: LotDePrisonniers['chef']): LotDePrisonniers => ({ id: get().forgerUnId('prisonniers'), faction: { id: faction }, depuis: get().gameTime, hommes, ...(chef ? { chef } : {}) });
+  const seul: EffectifDuLieu = capitaine ? avecLesHommes({}, { poste: 'garnison', id: garanti(chefDuPoste(get(), lieu, 'garnison'), lieu, 'chef de la garnison').id }, 1) : {};
+  const chefPris = capitaine !== undefined && captifs && (seRend || !debout.has(capitaine.id));
+  const lots = [...(chefPris ? [lot(seul, { lieu, poste: 'garnison', nom: capitaine.label })] : []), ...(nombreDHommes(pris) > 0 ? [lot(pris)] : [])];
+  if (lots.length) ecrireLesPrisonniers(get, set, lieu, (l) => [...l, ...lots]);
+  const replies = reunis(manquantsEntre(garnison, pris), chefPris ? {} : seul);
+  const hommes = nombreDHommes(replies);
+  return { hommes, refuge: hommes > 0 ? rejoindreUnLieu(get, set, faction, lieu, replies) : undefined, pris: lots };
+}
+
+/** Le chef `chef`, de la faction `faction`, revient à son poste : si les siens tiennent encore le lieu et qu'un héros ne l'a pas pris, il le reprend, et l'homme qui lui
+ *  a succédé rentre dans le rang ; faux : sa place n'est plus à lui. MyEdO/game#7707 */
+export function reprendreSonPoste(get: Get, set: Set, faction: Id<'faction'>, { lieu, poste, nom }: NonNullable<LotDePrisonniers['chef']>): boolean {
+  const s = get();
+  const chef = chefDuPoste(s, lieu, poste);
+  if (!chef || chef.heros || factionDuTenant(s, lieu) !== faction) return false;
+  nommerLeChef(get, set, lieu, poste, { id: chef.id, nom });
+  if (chef.vacantDepuis === undefined) ecrireLEffectif(get, set, lieu, (e) => avecLesHommes(e, { poste, id: (e[poste]?.[0] ?? chef).id }, 1));
+  return true;
 }
 
 /** Les hommes de la compagnie `c`, qui se dissout, rentrent à un lieu de sa faction (`rejoindreUnLieu`), de sa position ou
@@ -445,9 +481,9 @@ export const commandeLeLieu = (s: EtatDesGardes, lieu: IdDeLieu, c: Compagnie): 
   tenantEnPersonne(s, lieu, c) || POSTES_DU_LIEU.some((p) => commandeLePoste(s, lieu, p, c));
 
 /** La compagnie `c` peut-elle rejoindre les hommes du lieu où elle se tient et s'y dissoudre : un lieu où sa faction compte
- *  les siens (`postesDeLaFaction`), qu'elle ne tient pas en propre ; ni le groupe, ni une compagnie cachée. PUR. */
+ *  les siens (`postesDeLaFaction`), qu'elle ne tient pas en propre ; ni le groupe, ni une compagnie cachée, ni celle qui attend un des siens aux mains de l'ennemi. PUR. */
 export const peutRejoindreSonLieu = (s: EtatDesGardes, c: Compagnie): boolean =>
-  c.id !== s.compagnieDuGroupe && !c.cachee && c.position !== null
+  c.id !== s.compagnieDuGroupe && !c.cachee && c.position !== null && !aDesCaptifs(s, c.id)
   && postesDeLaFaction(s, c.faction, c.position.lieu).length > 0 && !tenantEnPersonne(s, c.position.lieu, c);
 
 /** Le poste où entre la compagnie `c` au lieu où elle se tient manque-t-il d'hommes : il en a moins qu'elle. PUR. */

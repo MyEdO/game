@@ -638,14 +638,28 @@ export type ChefDePoste = Readonly<NonNullable<ChefsDuLieu['garnison']>> & { rea
  *  son effectif tant qu'ils y sont. EERC 103 l.11-41 */
 export interface ChantierDuLieu { readonly journees: number; readonly equipe?: EffectifDuLieu }
 
+/** Des prisonniers de guerre gardés en nombre à un lieu (`noyau/prisonniers.ts`) : leur faction, la minute de leur prise, leurs hommes au
+ *  poste qu'ils tenaient ; `chef` : l'homme seul du lot commandait ce poste (`ChefDePoste`) ; `rancon` : le prix de tous, en sous de cuivre ;
+ *  `essai` : la minute où l'on a tenté de les enrôler. MyEdO/game#7707 */
+export interface LotDePrisonniers {
+  readonly id: string;
+  readonly faction: { readonly id: Id<'faction'> };
+  readonly depuis: number;
+  readonly hommes: EffectifDuLieu;
+  readonly chef?: { readonly lieu: IdDeLieu; readonly poste: PosteDuLieu; readonly nom: string };
+  readonly rancon?: number;
+  readonly essai?: number;
+}
+
 /** Les postes d'un lieu tels que la partie les a changés : leurs chefs (absent à un poste : celui de la carte), les hommes morts
- *  au service du lieu, encore à remplacer (`remplacerLesMorts`), ses travaux de défense par id (`mass-battle.json`), et les jauges
- *  que tiennent ses habitants mécontents (`noyau/humeurDesLieux.ts`). MyEdO/game#7672 */
+ *  au service du lieu, encore à remplacer (`remplacerLesMorts`), ses travaux de défense par id (`mass-battle.json`), les jauges
+ *  que tiennent ses habitants mécontents (`noyau/humeurDesLieux.ts`), et ses prisonniers en nombre. MyEdO/game#7672 */
 export interface EtatDesPostes {
   readonly chefs?: Readonly<Partial<Record<PosteDuLieu, ChefDePoste>>>;
   readonly manquants?: EffectifDuLieu;
   readonly travaux?: Readonly<Record<string, ChantierDuLieu>>;
   readonly jauges?: import('../engine/jauges').JaugesPortees;
+  readonly prisonniers?: readonly LotDePrisonniers[];
 }
 
 /** Une délibération ouverte à une ville : la minute où elle se tranche, et l'issue que chaque voix dit soutenir, par id de siège ou de héros,
@@ -748,7 +762,9 @@ export interface Compagnie {
 
 /** Un héros détenu, ni engagé au groupe ni en réserve : la compagnie d'où il vient, le lieu et la geôle qui le gardent, la
  *  gravité du délit qui l'y a mené, la minute de son entrée, et ce qui l'en sort : son `terme` (minute de jeu) ou le paiement de son `amende` (sous de cuivre) ; sans l'un ni
- *  l'autre, rien ; `ensuite` : les peines qu'il purge après elle. Posé et retiré par `noyau/justiceFlow.ts`. DSLF 085 l.11 ; DSLF 090 ; MyEdO/game#7420 */
+ *  l'autre, rien ; `ensuite` : les peines qu'il purge après elle ; `homme` : sa place dans l'effectif d'un lieu (`MembreDeLaReserve.homme`). `captif` : c'est un
+ *  prisonnier de guerre, que tient la compagnie `gardien`, absente : le lieu ; son `amende` est sa rançon ; `essai` : la minute où il a tenté l'évasion, ou où
+ *  on a tenté de l'enrôler. Posé et retiré par `noyau/justiceFlow.ts`. DSLF 085 l.11 ; DSLF 090 ; MyEdO/game#7420 ; MyEdO/game#7707 */
 export interface Detenu {
   readonly heros: Combatant;
   readonly compagnie: IdDeCompagnie;
@@ -759,6 +775,9 @@ export interface Detenu {
   readonly terme?: number;
   readonly amende?: number;
   readonly ensuite?: readonly Peine[];
+  readonly homme?: HommeDuLieu;
+  readonly captif?: { readonly gardien?: IdDeCompagnie };
+  readonly essai?: number;
 }
 
 /** Une peine de détention : sa geôle, et ses `jours`, au bout desquels se jouent les ops `puis`, ou son `amende` (sous de

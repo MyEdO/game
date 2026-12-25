@@ -4,6 +4,7 @@ import { zonesDeLArrivee } from '../../src/hote/arrivee';
 import { recitDeLaFenetre } from '../../src/hote/recit';
 import { zonesDuCommerce, type TenueAuCommerce } from '../../src/hote/commerce';
 import { zonesDuLieuTenu } from '../../src/hote/lieuTenu';
+import { zonesDesPrisonniers } from '../../src/hote/prisonniers';
 import { zonesDeLaVille } from '../../src/hote/villeGouvernee';
 import { refaireLesZones, zonesDeLEcran, type ZonesDeLEcran } from '../../src/hote/ecran';
 import { bouton, choix, type Element, type Jeu, type Ligne, type PanneauDeLHote } from '../../src/hote/elements';
@@ -106,6 +107,10 @@ export function vueDeGestion(o: Partie, panneau: PanneauDeLHote, refusDuJeu: Ges
       gouverner: (tenue: TenueAuCommerce) => {
         const ville = panneau ? null : zonesDeLaVille(etat, tenue);
         return ville && fermer(ville);
+      },
+      garder: (tenue: TenueAuCommerce) => {
+        const captifs = panneau ? null : zonesDesPrisonniers(etat, tenue);
+        return captifs && fermer(captifs);
       },
     },
   };
