@@ -1216,8 +1216,10 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     prixFeint: [[{ op: 'prixFeint' }, t('op.sansObjetVise', { name: 'Cobaye' })]],
     horsDuMonde: [[{ op: 'horsDuMonde' }, t('op.sansObjetVise', { name: 'Cobaye' })]],
     grantTalent: [[{ op: 'grantTalent', talent: { id: 'affable' } }, t('op.talentAccorde.maximum', { name: 'Cobaye', talent: refLabel('talents', { id: 'affable' }) })]],
+    effetDurable: [[{ op: 'effetDurable', objet: 'epee' }, t('op.sansObjetAEnduire', { name: 'Cobaye', objet: refLabel('trappings', { id: 'epee' }) })]],
+    echecDExposition: [[{ op: 'echecDExposition', volet: 'froid' }, t('op.sansEchecDExposition', { name: 'Cobaye', volet: t('step.froid') })]],
     damageArmour: [
-      [{ op: 'damageArmour' }, t('op.sansCuirAPourrir', { name: 'Cobaye' })],
+      [{ op: 'damageArmour' }, t('op.sansArmureAUser', { name: 'Cobaye' })],
       [{ op: 'damageArmour', loc: 'tete' }, 'Cobaye n’a plus de Point d’Armure à perdre (Tête).'],
       [{ op: 'damageArmour', loc: null }, t('op.paSansLocalisation', { name: 'Cobaye' })],
     ],
@@ -1315,6 +1317,7 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     sansRumeurNeuve: [[{ motif: 'sansRumeurNeuve' }, 'Cobaye n’apprend aucune rumeur neuve sur un marché connu.']],
     marinSansFiche: [[{ motif: 'marinSansFiche' }, 'Cobaye tombe sur un marin de l’équipage, qui n’a pas de fiche : sans effet.']],
     chuteSansDegat: [[{ motif: 'chuteSansDegat' }, t('fall.jumpSafe', { name: 'Cobaye' })]],
+    guerisonReservee: [[{ motif: 'guerisonReservee' }, 'Cobaye ne se soigne pas ainsi : sa nature le lui interdit.']],
     soinMagiqueSeul: [[{ motif: 'soinMagiqueSeul' }, 'Seule la magie peut soigner Cobaye.']],
     evenementDePortEcarte: [
       [{ motif: 'evenementDePortEcarte', cause: 'relacheRefusee' }, t('sv.relacheRefusee', { label: 'Cobaye' })],

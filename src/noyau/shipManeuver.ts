@@ -22,7 +22,7 @@ import {
 import { rollLine, type RollLineParts } from './ligneDeJet';
 import { refusPersonneNePeutTenter } from '../engine/skills';
 import { resolveShipManeuver, type ShipManeuverOutcome } from '../engine/shipNavigation';
-import { navalMoveMod, navalMoveMult, navalSkillTestDR, navalTestTypeDR, navalNavTestDR, hullNavalTraits } from '../engine/navalTraits';
+import { contenanceDuNavire, navalMoveMod, navalMoveMult, navalSkillTestDR, navalTestTypeDR, navalNavTestDR, hullNavalTraits } from '../engine/navalTraits';
 import { cargoOverload } from '../engine/seaVoyage';
 import { METRES_PAR_POINT_DE_MOUVEMENT } from '../engine/seaNavigation';
 import { drDuCritiqueAuTestDEquipage, drDuCritiqueDeNavire, exposedCrew, propulsionAvarieeDuNavire } from '../engine/shipCritical';
@@ -171,19 +171,19 @@ export interface ManeuverParams {
   competence: RefDesignee;
 }
 export function shipManeuverParams(ship: Combatant, voie: string | undefined, cat: Catalogue = catalogueDuProcessus(), retenue?: string, vent?: WindEffectCell): ManeuverParams {
-  const vd = profilNavalDe(ship, cat);
+  const contenance = contenanceDuNavire(ship.creatureId, ship.upgrades, cat);
   const { m: baseM, competence, avarie, propulsion } = garanti(
     propulsionAvarieeDuNavire(ship.creatureId, ship.upgrades, voie, ship.critEntriesSuffered, retenue, cat),
     ship.creatureId, 'propulsion du navire',
   );
   // Répartition des pièces (MDG 12 l.432-433) : un bord surchargé pénalise −1/−2 M, Man ET DR de Navigation
   // (trois colonnes RAW DISTINCTES → cumulées). Sans Contenance connue → aucune pénalité.
-  const place = vd?.capacity
-    ? placementPenalty((ship.postes ?? []).flatMap((p) => (p.side ? [{ side: p.side, weight: p.item.enc }] : [])), vd.capacity)
+  const place = contenance
+    ? placementPenalty((ship.postes ?? []).flatMap((p) => (p.side ? [{ side: p.side, weight: p.item.enc }] : [])), contenance)
     : { m: 0, man: 0, navDR: 0 };
   // SURCHARGE de la cale (MDG 12 l.70-75, DISTINCT du déséquilibre de bord) : −1/−2/−3 M ET DR Manœuvre par
   // palier d'Encombrement supplémentaire (`ship.cargoEnc` recopié de `CampaignVessel.cargo`). Cumulée aux autres.
-  const overload = vd?.capacity ? cargoOverload(ship.cargoEnc ?? 0, vd.capacity, procedureDeLaVoie(voie, cat), cat) : null;
+  const overload = contenance ? cargoOverload(ship.cargoEnc ?? 0, contenance, procedureDeLaVoie(voie, cat), cat) : null;
   // « Lissage » → op `moveMod` (M +1, l.293) ; « Peu maniable » → op `skillDRBonus` (Voile/Ramer, −1/niveau,
   // l.173, DISTINCT du Man) — lus en GameOp (`naval-traits.json`, langue unique) sur Traits+Améliorations.
   // #221 : op `skillDRBonus` ciblée par `testType` (ex. « manoeuvre ») — agnostique de skillId, cumulée.
@@ -202,7 +202,7 @@ export function shipManeuverParams(ship: Combatant, voie: string | undefined, ca
     baseM: baseApresAvarie,
     propulsionBloquee: avarie.bloque || auVent === null,
     facteurDeVitesse,
-    manoeuvre: (vd?.manoeuvre ?? 0) + place.man + (overload?.drDeManoeuvre ?? 0) + drDuCritiqueAuTestDEquipage(ship.critEntriesSuffered, 'manoeuvre', cat), // MDG 13 l.754
+    manoeuvre: (profilNavalDe(ship, cat)?.manoeuvre ?? 0) + place.man + (overload?.drDeManoeuvre ?? 0) + drDuCritiqueAuTestDEquipage(ship.critEntriesSuffered, 'manoeuvre', cat), // MDG 13 l.754
     // « Bouteur » (MSRC 12 l.66) → +20 au Test de Navigation pour diriger ; « Gréement de course » (l.137)
     // → −10. Converti en DR d'équipage (`navalNavTestDR`, ÷10) — injecté ICI UNE fois (deriveManeuver/FromCrew),
     // jamais dans openCrewTestPending, pour ne pas double-compter.

@@ -5,6 +5,8 @@
  */
 import { objetsAuMonde } from '../engine/capabilities';
 import {
+  compagnieParId,
+  membresDebout,
   placeDuHeros,
   positionDuGroupe,
   estDetenu,
@@ -791,9 +793,13 @@ export function tarifDeLEvasion(s: Pick<Jeu, 'detenus'>, heroId: string, def: Ac
 }
 
 /** Ceux qui peuvent jeter ou soutenir l'évasion `def` du détenu `heroId`, chacun une Activité à y donner : lui, et ceux du
- *  groupe engagé debout au lieu de sa geôle. DSLF 095 l.5 */
+ *  groupe engagé debout au lieu de sa geôle ; hors d'un interlude, lui, s'il tient debout, et les membres debout de sa compagnie à ce lieu. DSLF 095 l.5 */
 export function evadeursPossibles(s: EtatDInterlude, heroId: string, def: ActivityDef): Combatant[] {
   const detenu = detentionDe(s, heroId);
+  if (detenu && !s.interlude) {
+    const auLieu = compagnieParId(s, detenu.compagnie)?.position?.lieu === detenu.lieu.lieu;
+    return [...(isOutOfAction(detenu.heros, catalogueDu(s)) ? [] : [detenu.heros]), ...(auLieu ? membresDebout(s, detenu.compagnie) : [])];
+  }
   const surPlace = detenu && positionDuGroupe(s)?.lieu === detenu.lieu.lieu ? s.party.filter((h) => !h.dead && s.interlude?.perHero[h.id]) : [];
   return [...(detenu ? [detenu.heros] : []), ...surPlace].filter((h) => refusDActivite(s, h.id, def.id, coutDeLActivite(s, h.id, def)) === null);
 }
@@ -1226,7 +1232,10 @@ export function refusDArtisanat(
 /** Refus des `composants` de l'ouvrage `ouvrage` que `h` ne porte pas (`prisesDesComposants`). ZI 13 l.761 */
 const refusDesComposants = (h: Combatant, ouvrage: string, composants: readonly ComposantEssentiel[], cat: Catalogue): RaisonDuRefus | null => {
   const lu = prisesDesComposants(h, composants, cat);
-  return 'manque' in lu ? { motif: 'composantManquant', qui: nomDe(h), objet: { id: ouvrage }, creatures: lu.manque.creatures, unites: lu.manque.unites } : null;
+  if (!('manque' in lu)) return null;
+  const { manque } = lu;
+  return manque.objet ? { motif: 'matiereManquante', qui: nomDe(h), objet: { id: ouvrage }, matiere: manque.objet }
+    : { motif: 'composantManquant', qui: nomDe(h), objet: { id: ouvrage }, creatures: manque.creatures, unites: manque.unites };
 };
 
 /** Les ingrédients exotiques que `h` peut verser à une séance de son artefact (`cransDeLIngredient`). ADE II 04 l.98 */
@@ -1295,7 +1304,8 @@ export function prixDeLaCommande(h: Combatant, cle: IdDArticle, cat: Catalogue =
   const inv = inventionsPlanifiees(h, cat).find((x) => x.resultat === cle);
   if (inv) return inv.commande;
   const objet = entreeDe('trappings', parseRefKey(cle).id, cat);
-  return toBrass(priceToMoney(articleACommander(cle, cat)?.price ?? null)) * (objet ? facteurDePrixALaNaissance(objet, h.size, cat) : 1);
+  const article = articleACommander(cle, cat);
+  return toBrass((article && prixDeLaFiche(article, 1, cat)) ?? fromBrass(0)) * (objet ? facteurDePrixALaNaissance(objet, h.size, cat) : 1);
 }
 
 /** Les articles que `h` peut commander, à leur prix (`prixDeLaCommande`) : les inventions qu'il a planifiées d'abord, puis le
@@ -1387,7 +1397,7 @@ export function refusDeCommande(s: EtatDInterlude, heroId: string, articleId: Id
     const article = articleACommander(articleId, cat);
     if (!article) return { motif: 'equipementInconnu', objet: { id: articleId } };
     const block = orderBlockOf(article);
-    if (block === 'sans-prix') return { motif: 'orderRefused', raison: outOfTradeReason(article.label) };
+    if (block === 'sans-prix' || block === 'hors-commerce') return { motif: 'orderRefused', raison: outOfTradeReason(article.label) };
     if (block === 'stock-ordinaire' && isTradable(article.availability)) return { motif: 'orderInShops', objet: dataLabel(article.label), disponibilite: article.availability };
     const manque = refusDesComposants(h, articleId, composantsACommander(article), cat);
     if (manque) return manque;
@@ -1470,7 +1480,7 @@ export function ciblesDActivite(s: EtatDInterlude, h: Combatant, def: ActivityDe
       : [],
     artefacts: def.resolver === 'identify' || def.resolver === 'identifyByResearch' ? objetsAuMonde(placeDuHeros(s, possessionEnJeu(s, h.id)?.ownerId ?? h.id)?.heros).filter((i) => i.identified === false) : [],
     armures: def.resolver === 'reparationDArmure'
-      ? items.flatMap((item) => [{ cle: cleDuTravail(item.uid, false), item }, { cle: cleDuTravail(item.uid, true), item, pour: h }].filter((x) => reparationParUnHeros(item, cat, x.pour) !== undefined))
+      ? items.filter((i) => i.kind === 'armor').flatMap((item) => [{ cle: cleDuTravail(item.uid, false), item }, { cle: cleDuTravail(item.uid, true), item, pour: h }].filter((x) => reparationParUnHeros(item, cat, x.pour) !== undefined))
       : [],
     sorts: def.resolver === 'memorizeDiscount' ? learnableSpells(h, cat).filter((x) => x.cost > 0)
       : def.resolver === 'ritualFocus' ? collectionDuCatalogue('spells', cat).filter((spell) => spell.isRitual && (h.spells?.includes(spell.id) || (rituelJouable(spell) && canCastFromGrimoire(h, spell, cat)))).map((spell) => ({ spell }))
@@ -1673,7 +1683,7 @@ export const objetsAuNoir = (aComposer: ReturnType<typeof objetAComposer>, cat: 
 export function objetCompose(h: Combatant, ouvrage: string, atouts: readonly IdDeQualiteDArtisanat[], cat: Catalogue): ObjetCompose | undefined {
   const t = findTrappingEnVente(ouvrage, cat);
   const facteur = t && facteurDePrixALaNaissance(t, h.size, cat);
-  const prix = t && craftSpecOf(t, facteur) && prixDeLaFiche({ price: t.price, qualities: [...(t.qualities ?? []), ...atouts.map((id) => ({ id }))] }, facteur, cat);
+  const prix = t && craftSpecOf(t, facteur, cat) && prixDeLaFiche({ price: t.price, qualities: [...(t.qualities ?? []), ...atouts.map((id) => ({ id }))] }, facteur, cat);
   return prix ? { id: ouvrage, atouts: atouts.flatMap((id) => qualitesDArtisanat(cat).atouts.filter((a) => a === id)), prix: Math.round(toBrass(prix) / PA_PER_CO) } : undefined;
 }
 
@@ -2207,11 +2217,14 @@ function refusDeCibleDuResolveur(s: EtatDInterlude, h: Combatant, def: ActivityD
   }
 }
 
+/** Le contexte du Test d'un travail sur une armure : la réparer, jamais l'ajuster. CRB 021 l.688 */
+const contexteDuTravail = (travail: CiblesDActivite['armures'][number]): { contexte?: ContexteDeTest } => (travail.pour ? {} : { contexte: 'reparation' });
+
 /** Pourquoi `h` ne peut pas faire le travail `travail` sur une armure (`ciblesDActivite`) : son Métier, qu'il ne peut pas tenter, puis ses outils et son atelier. LDB 63 l.66 */
 function refusDuTravail(s: EtatDInterlude, h: Combatant, travail: CiblesDActivite['armures'][number] | undefined): RaisonDuRefus | null {
   const reparation = travail && reparationParUnHeros(travail.item, catalogueDu(s), travail.pour);
   if (!reparation) return null;
-  return peutTenter(h, { skill: reparation.metier }, catalogueDu(s)) ? refusDAcces(reparation, conditionCtxDe(s)) : refusNePeutTenter(h, { skill: reparation.metier });
+  return peutTenter(h, { skill: reparation.metier, ...contexteDuTravail(travail) }, catalogueDu(s)) ? refusDAcces(reparation, conditionCtxDe(s)) : refusNePeutTenter(h, { skill: reparation.metier });
 }
 
 function refusDeDressage(s: EtatDInterlude, h: Combatant, def: ActivityDef, opts: CiblesChoisies, choisie: boolean): RaisonDuRefus | null {
@@ -2743,7 +2756,7 @@ function voiesDuTest(
     case 'reparationDArmure': {
       const travail = ciblesDActivite(s, h, def).armures.find((x) => x.cle === cibles.itemUid);
       const reparation = travail && reparationParUnHeros(travail.item, cat, travail.pour);
-      return reparation ? { voies: [{ test: { skill: reparation.metier } }] } : undefined;
+      return reparation ? { voies: [{ test: { skill: reparation.metier } }], ...contexteDuTravail(travail) } : undefined;
     }
     case 'knowledgeResearch': {
       const savoirs = h.skills.filter((k) => k.id === 'savoir' && (k.advances ?? 0) > 0);

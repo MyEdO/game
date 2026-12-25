@@ -48,7 +48,7 @@ export function combatConditionCtx(c: Combatant | undefined, ctx: ContexteDOps, 
   return {
     flags: {}, gameTime: ctx.now ?? 0, party: c ? [c] : [], issue: ctx.issue, incantationCritique: ctx.incantationCritique, drDIncantation: ctx.drDIncantation, drDOption: ctx.drDOption,
     location: ctx.location, woundsDealt: ctx.woundsDealt, engagedAdvantageGap: ctx.engagedAdvantageGap, engagedAdvantageLead: ctx.engagedAdvantageLead,
-    attackKind: ctx.attackKind, matiereAdverse: ctx.matiereAdverse, contactDuCorps: ctx.contactDuCorps, groupeAdverse: ctx.groupeAdverse, startleCause: ctx.startleCause,
+    attackKind: ctx.attackKind, typesDesDegats: ctx.typesDesDegats, matiereAdverse: ctx.matiereAdverse, contactDuCorps: ctx.contactDuCorps, groupeAdverse: ctx.groupeAdverse, startleCause: ctx.startleCause,
     aBougeOuAgi: ctx.aBougeOuAgi, elanEnJeu: ctx.elanEnJeu,
     source: ctx.source, causeDeLEvenement: ctx.causeDeLEvenement,
     alliesAuContact: ctx.alliesAuContact,

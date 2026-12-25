@@ -55,8 +55,8 @@ import { sourdsALAppel } from './personnel';
  *  le discriminant `op` est superflu pour cette fonction dédiée → l'op complète s'assigne quand même. */
 type Summon = Omit<Extract<GameOp, { op: 'summon' }>, 'op'>;
 /** Ce qu'`applySummon` invoque : l'op `summon` (réf. du bestiaire), ou la fiche d'un défunt qui se
- *  reconstitue (`ScheduledRespawn`, #1882). */
-export type Invocation = Summon | (Omit<Summon, 'creature'> & { porteur: PorteurDeFiche });
+ *  reconstitue (`ScheduledRespawn`, #1882), le premier à la place et sous l'id de ce défunt s'il est encore en bataille. */
+export type Invocation = Summon | (Omit<Summon, 'creature'> & { porteur: PorteurDeFiche; blessures?: number });
 
 /** Cases d'ancrage LIBRES autour de `center`, en anneaux croissants (≤8), sur l'ÉTAGE de `center` (z-aware, #802) : chaque
  *  case de l'empreinte de `pose` (`footprintN`, LDB 15 l.12) y tient debout (`tientDebout` : marchable, joignable à pied
@@ -119,6 +119,14 @@ export interface SummonOpts extends DrsDuCtx {
   cible?: Combatant;
 }
 
+/** Le `kind` de ce que `caster` invoque au camp `camp`, le sien sans lui. */
+export function kindDeLInvoque(caster: Pick<Combatant, 'kind' | 'activeEffects'>, camp: Invocation['camp']): Combatant['kind'] {
+  const sien = campOf(caster);
+  const adverse = camp === 'adverse';
+  if (camp === 'neutre' || (sien === 'neutre' && !adverse)) return 'pnj';
+  return (sien === 'groupe') === adverse ? 'ennemi' : 'heros';
+}
+
 /**
  * Invoque la/les créature(s) de `summon` dans la zone visée, au contact de la cible qu'elles empoignent, ou près du lanceur : mute la bataille (combattants et ordre) et rend l'entrée en
  * rencontre de chacune, sous le sort qui l'invoque ; les gens d'un poste de l'établissement du héros viennent moins nombreux
@@ -140,21 +148,24 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
   if (!scene || !centre || (!battle && 'porteur' in summon)) {
     return [entreeDeSansObjet(nomDe(caster), { motif: 'invocationHorsRencontre' })];
   }
-  const camp = campOf(caster);
-  const adverse = summon.camp === 'adverse';
-  const kind: Combatant['kind'] = summon.camp === 'neutre' || (camp === 'neutre' && !adverse) ? 'pnj' : (camp === 'groupe') === adverse ? 'ennemi' : 'heros';
+  const kind = kindDeLInvoque(caster, summon.camp);
   const base = battle?.combatants.length;
+  // SWC 06 l.89
+  const defunt = battle && 'porteur' in summon ? inBattleId(battle, caster.id) : undefined;
   const proie = battle && summon.empoigne && opts.cible?.pos && opts.cible.id !== caster.id && peutEtreEmpoigne(opts.cible) ? opts.cible : undefined;
   const caracteristiquesFixees = Object.fromEntries(Object.entries(summon.caracteristiques ?? {}).map(([k, f]) => [k, valeurSansTirage(f, caster, cat)]));
   const invoquer = (i: number): Combatant => {
-    const id = battle ? `summon-${caster.id}-${battle.round}-${base! + i}-${i}` : forgerUnId('invocation');
+    const revient = i === 0 ? defunt : undefined;
+    const id = revient?.id ?? (battle ? `summon-${caster.id}-${battle.round}-${base! + i}-${i}` : forgerUnId('invocation'));
     const c = spawnEnemy(porteur, id, undefined, sourceSansDe, { caracteristiquesFixees }, cat);
+    if (revient) c.label = revient.label;
     c.kind = kind;
     if (summon.conduite === 'soi') c.aiControlled = true;
     if (summon.size) c.size = summon.size;
     if (summon.mouvement) c.movement = effectiveMovement(caster, cat);
     const poses = (summon.addTraits ?? []).flatMap(({ indicePerSL, ...trait }) => posesOctroyees({ trait, indicePerSL }, c, [], opts, cat));
     for (const t of traitsDeLIndividu(poses, { id, indice: indiceSurLeProfil(c, cat) }, sourceSansDe, { dejaPortes: c.traits }, cat)) grantTrait(c, t, undefined, cat);
+    if ('blessures' in summon && summon.blessures !== undefined) c.wounds.current = Math.min(c.wounds.max, summon.blessures);
     return c;
   };
   const premier = invoquer(0);
@@ -164,9 +175,16 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
   const fin = opts.jusqua ?? (!battle && opts.rounds != null ? gameTime + opts.rounds * TIME_COST.combatRound : undefined);
   const venues: EntreeDuJournal[] = [];
   const source = sourceDuLot({ ...(opts.spellId ? { source: { kind: 'sort', id: opts.spellId } } : {}), ...(opts.label ? { label: opts.label } : {}) });
+  const entrer = (c: Combatant): EntreeDuJournal[] =>
+    [entreeEnPresence(c, 'porteur' in summon ? 'reconstitution' : 'invocation', source), ...(summon.etats ?? []).flatMap((etat) => poserLEtat(c, etat, 1, cat, { auteur: caster.id, source }))];
   tiles.forEach((pos, i) => {
     const c = i === 0 ? premier : invoquer(i);
     c.pos = pos;
+    if (battle && defunt && i === 0) {
+      battle.combatants[battle.combatants.indexOf(defunt)] = c;
+      venues.push(...entrer(c));
+      return;
+    }
     const cercle = summon.cercle && {
       centre: pos, rayonM: valeurSansTirage(summon.cercle.diametre, caster, cat) / 2, sursis: Math.max(1, valeurSansTirage(summon.cercle.sursis, c, cat)),
     };
@@ -184,7 +202,7 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
     if (battle) inscrireEnBataille(battle, c, caster.id);
     else poserEnScene(get, set, c);
     if (proie) engage(c, proie);
-    venues.push(entreeEnPresence(c, 'porteur' in summon ? 'reconstitution' : 'invocation', source), ...(summon.etats ?? []).flatMap((etat) => poserLEtat(c, etat, 1, cat, { auteur: caster.id, source })));
+    venues.push(...entrer(c));
     if (proie) venues.push(...applyOps(proie, reglesDEmpoignade(cat).init, { idNeuf: forgerUnId, caster: c, auteurId: c.id, source: GRAPPLE_SOURCE, catalogue: cat })); // LDB 14 l.159
   });
   if (battle) set({ battle: { ...battle } });

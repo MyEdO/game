@@ -19,13 +19,15 @@ import { isFrenzied } from '../engine/psychology';
 import { campOf } from '../engine/relations';
 import type { PorteeDAssaut } from '../data/schemas/grammaire/valeurs';
 import { sourcesEnVue } from './monde/porteurs';
-import { distanceDeCombat } from './monde/lineOfSight';
+import { distanceDeCombat, type VoileDeVue } from './monde/lineOfSight';
 import { effetsAgissants } from '../engine/suspension';
 import { hasCapability } from '../engine/capabilities';
 import { hasNoRun } from '../engine/traits/dispatch';
 import { adversairesEngages, bouclierDuBinome } from './combat/surnombre';
 import { isVehicle } from '../engine/coque';
-import { prayerForActionBy } from '../engine/magic';
+import { castInfoIsPrayer, prayerForActionBy, type SpellLike } from '../engine/magic';
+import { niDIncantationLibre } from '../engine/combatFeatures/dispatch';
+import { spendableAdvantage } from './combat/advantagePool';
 import {
   isControlledMount,
   mountMovement,
@@ -82,11 +84,11 @@ export function refusDAttaquer(c: Combatant, portee: PorteeDAssaut, cat: Catalog
 /** La cible que son tour impose à `c` (`attaqueImposee`) : la plus proche en Ligne de Vue, à distance égale la plus blessée,
  *  parmi ses adversaires, ou toutes les créatures hors de son couple ; `null` sans contrainte, ou sans personne en vue. Un
  *  État qui impose la fuite (`doitFuir`) passe avant l'effet ; celle dont il est détourné (`detourneDe`) ne l'est jamais. LDB 09 l.219 ; LDB 21 l.33 ; LDB 16 l.52 ; AA 06 l.531 ; VDM 08 l.346 */
-export function cibleImposee({ scene, battle }: { scene: Scene | null; battle: BattleState | null }, c: Combatant, cat: Catalogue): Combatant | null {
+export function cibleImposee({ scene, battle }: { scene: Scene | null; battle: BattleState | null }, voile: () => VoileDeVue, c: Combatant, cat: Catalogue): Combatant | null {
   const imposee = attaqueImposee(c, cat);
   if (!battle || !scene || !imposee || !c.pos || (!isFrenzied(c) && doitFuir(battle, c, cat))) return null;
   const couple = corpsDuCouple(battle, c);
-  const enVue = [...sourcesEnVue(battle, scene, c, (e) => !isOutOfAction(e, cat) && !detourneDe(c, e, battle.combatants, cat)
+  const enVue = [...sourcesEnVue(battle, scene, voile(), c, (e) => !isOutOfAction(e, cat) && !detourneDe(c, e, battle.combatants, cat)
     && (imposee.parmi === 'tous' ? !isInanimate(e) && !couple.includes(e) : campOf(e) !== campOf(c)), cat)];
   return enVue.sort((a, b) => distanceDeCombat(scene, c, a, cat) - distanceDeCombat(scene, c, b, cat) || a.wounds.current - b.wounds.current)[0] ?? null;
 }
@@ -143,6 +145,25 @@ export function refusActionIndisponible(battle: Pick<BattleState, 'acted'>, c: C
 export function refusPriereImposee(c: Combatant): RaisonDuRefus | null {
   const source = prayerForActionBy(c);
   return source ? { motif: 'priereImposee', qui: nomDe(c), source: dataLabel(source) } : null;
+}
+
+/** Un Test de magie est clos ce Tour : l'actif a incanté en Action gratuite ; `spell`, une Prière, reste ouvert.
+ *  CRB 021 l.728 */
+export function refusDeMagieDuTour(battle: Pick<BattleState, 'magieDuTour'>, spell?: SpellLike): RaisonDuRefus | null {
+  return battle.magieDuTour === 'libre' && !(spell && castInfoIsPrayer(spell)) ? { motif: 'magieDuTourClose' } : null;
+}
+
+/** `spell` est-il de ceux que `c` incante en Action gratuite : ni Prière ni Rituel, d'un NI au plus celui de sa capacité ?
+ *  CRB 021 l.728 */
+export const sIncanteEnActionGratuite = (c: Combatant, spell: SpellLike & { isRitual?: boolean }, cat: Catalogue): boolean =>
+  !castInfoIsPrayer(spell) && !spell.isRitual && (spell.cn ?? 0) <= niDIncantationLibre(c, cat) && niDIncantationLibre(c, cat) > 0;
+
+/** Verdict UNIQUE de l'incantation de `spell` par `c` en Action gratuite : l'offre, le geste et l'IA. CRB 021 l.728 */
+export function refusDIncantationLibre(battle: BattleState, c: Combatant, spell: SpellLike & { isRitual?: boolean }, cat: Catalogue): RaisonDuRefus | null {
+  if (!sIncanteEnActionGratuite(c, spell, cat)) return { motif: 'sortHorsDeLActionGratuite', ni: niDIncantationLibre(c, cat) };
+  if (battle.magieDuTour) return { motif: 'magieDuTourClose' };
+  if (isFrenzied(c)) return { motif: 'frenzyOnly' };
+  return refusHorsDAction(c, cat) ?? (spendableAdvantage(battle, c) > 0 ? null : { motif: 'noMomentum' });
 }
 
 /** Une coque n'a pas de corps de fantassin (`engine/vehicle.ts`). */

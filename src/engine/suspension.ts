@@ -39,7 +39,7 @@ export function sourceSuspended(c: { readonly activeEffects?: readonly EffetSusp
 /** L'effet qui suspend `src` chez `c` (`sourceSuspended`) : son échéance dit quand elle revient. */
 export function suspensionDe<E extends EffetSuspendable>(c: { readonly activeEffects?: readonly E[] }, src: CodexTarget | undefined, conditionId?: string): E | undefined {
   if (!src) return undefined;
-  return (c.activeEffects ?? []).find((e) => e.suppressedSource?.category === src.category && (e.suppressedSource.id === undefined || e.suppressedSource.id === src.id)
+  return c.activeEffects?.find((e) => e.suppressedSource?.category === src.category && (e.suppressedSource.id === undefined || e.suppressedSource.id === src.id)
     && (e.suppressedCondition == null || e.suppressedCondition === conditionId));
 }
 
@@ -124,6 +124,11 @@ export function quiSEcoule(c: Pick<Combatant, 'activeEffects'>): { effet: (e: Ac
  *  ou sans horloge à la pose. */
 export const suiviDeLaSuspension = (c: Pick<Combatant, 'activeEffects'>): number | undefined =>
   effetsAgissants(c).flatMap((e) => (suspendLeTemps(e) && e.suspenduJusqua !== undefined ? [e.suspenduJusqua] : [])).reduce<number | undefined>((a, b) => Math.max(a ?? b, b), undefined);
+
+/** Lève la suspension que `suspendSource` a posée sous l'identité `effectId`. */
+export function leverLaSuspension(c: Combatant, effectId: string): void {
+  c.activeEffects = c.activeEffects?.filter((e) => e.effectId !== effectId);
+}
 
 /** Les ops passives que posent sur `c` les effets qu'il porte (`ActiveEffect.passive`) et d'autres porteurs
  *  (`passifsProjetes`). Salzenmund 65 l.90 ; ADE3 17 l.19 */

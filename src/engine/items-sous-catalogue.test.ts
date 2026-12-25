@@ -154,6 +154,7 @@ describe('profil du cœur et profil effectif sous le même catalogue', () => {
 
       function verifierProjection() {
         const projection = objetAuProfilEffectif(portee, cat);
+        if (projection.damage) expect(projection.damage, 'une copie, jamais l’objet du catalogue').not.toBe(entreeDe('trappings', portee.trappingId!, cat)?.damage);
         expect(projection).not.toBe(portee);
         expect(projection.uid).toBe(portee.uid);
         expect(projection.damage).toEqual(variante.damage);

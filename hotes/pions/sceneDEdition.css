@@ -3,7 +3,6 @@
   position: absolute; inset: 0; overflow: auto; scrollbar-width: none; overscroll-behavior: contain;
   display: grid; grid-template-columns: 100% max-content 100%; grid-template-rows: 100% max-content 100%;
 }
-.champ-de-la-scene.glisse { cursor: grabbing; }
 .champ-de-la-scene > .cadre-de-la-scene { grid-area: 2 / 2; position: relative; }
 :is(.surface-de-l-ecran, .carte-d-edition) > .ronds-du-zoom {
   position: absolute;
@@ -12,8 +11,7 @@
 }
 @media (min-width: 900px) { .edition:not(.edition-complete) .surface-de-l-ecran > .ronds-du-zoom { inset: auto 12px 12px auto; transform: none; } }
 /* le placement d'une rencontre : le plateau et ses figurines comme au combat, chacune à prendre, le nom de la choisie */
-.edition:not(.edition-complete) .champ-de-la-scene { cursor: grab; touch-action: none; background: radial-gradient(ellipse at 50% 40%, #302820, #0b0b12 78%); }
-.edition:not(.edition-complete) .champ-de-la-scene.glisse { cursor: grabbing; }
+.edition:not(.edition-complete) .champ-de-la-scene { --repos: grab; touch-action: none; background: radial-gradient(ellipse at 50% 40%, #302820, #0b0b12 78%); }
 .edition:not(.edition-complete) .cadre-de-la-scene {
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent), linear-gradient(180deg, transparent, #000 9%, #000 90%, transparent); -webkit-mask-composite: source-in;
   mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent), linear-gradient(180deg, transparent, #000 9%, #000 90%, transparent); mask-composite: intersect;
@@ -24,9 +22,8 @@
 }
 .champ-de-la-scene.plan-de-scene {
   background: #22291c;
-  cursor: crosshair;
+  --repos: crosshair;
 }
-.plan-de-scene.glisse { cursor: grabbing; }
 .surface-de-l-ecran > .plan-de-scene ~ .ronds-du-zoom {
   inset: auto 8px 8px auto;
   transform: none;

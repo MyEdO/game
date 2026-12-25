@@ -12,7 +12,7 @@ import { estMagique, qualitySum, qualityArmourBypasses, weaponPassiveOps } from 
 import { groupMatch, groupesDe } from './groups';
 import type { GameOp } from './ops';
 import { blessuresInfligeesPar, incomingDamageNullified, reductionDesDegats } from './mitigation';
-import { degatsAttenues, typesDeLArme } from './typesDeDegats';
+import { degatsAttenues, paContreLesTypes, typesDeLArme } from './typesDeDegats';
 import { isStructure, structureImmune, siegeMultiplier, structureEnduranceMult } from './structures';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -50,7 +50,8 @@ export function woundsFromHit(
   const passifs = weaponPassiveOps(weapon, cat);
   const dommages = passifs.filter((op): op is Extract<GameOp, { op: 'weaponDamageMod' }> => op.op === 'weaponDamageMod');
   if (dommages.some((op) => op.sansMinimumDeBlessure)) minWounds = 0;
-  if (location && weapon) totalDamage = degatsAttenues(target, location, typesDeLArme(weapon, cat), totalDamage, cat);
+  const types = location && weapon ? typesDeLArme(weapon, cat) : [];
+  if (location) totalDamage = degatsAttenues(target, location, types, totalDamage, cat);
   totalDamage -= reductionDesDegats(target, cat);
   // `AA 10 l.98` — le BE d'une Structure se compte une fois de plus par catégorie de Taille au-dessus de
   // l'attaquant (Atout Siège exempté) ; hors Structure le multiplicateur vaut 1.
@@ -66,6 +67,7 @@ export function woundsFromHit(
     for (const b of [weapon.bypass, ...qualityArmourBypasses(weapon, cat)]) ap = Math.max(0, ap - bypassedAP(target, location, b, ap, cat, weapon.type, paMagiquesDuCoup));
   }
   if (weapon) ap = Math.max(0, ap - qualitySum(weapon, 'armourReduction', cat));
+  if (location) ap = paContreLesTypes(target, location, { bruts: rawAP, restants: ap }, types, cat); // HEPG 09 l.82-85
   const effAP = dommages.some((op) => op.armureDoublee) ? ap * 2 : ap; // LDB 62 l.327 ; CRB 086 l.304
   const facteur = passifs.reduce((n, op) => (op.op === 'multiplieLesBlessures' && groupMatch(op.envers.id, groupesDe(target, cat), cat) ? n * op.facteur : n), 1); // ADE II 04 l.245
   return blessuresInfligeesPar(attaquant, target, facteur * Math.max(minWounds, totalDamage - (tb + effAP)), cat);

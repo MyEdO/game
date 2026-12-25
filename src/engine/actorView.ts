@@ -13,8 +13,8 @@ import { elanDe } from './elan';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { tableTotale } from '../lib/tableTotale';
-import { type Combatant, CHAR_KEYS, type EffectSource } from './types';
-import { effectiveChar } from './characteristics';
+import type { Combatant, EffectSource } from './types';
+import { caracteristiquesEffectives } from './characteristics';
 import { etatDeLaJauge, jaugesTenues } from './jauges';
 import { SIZE_ORDER, cranDeTaille, effectiveSize } from './size';
 import { campOf, estUnHeros } from './relations';
@@ -37,14 +37,7 @@ import { effectiveWeaponDamage } from './weaponDamage';
 import { armeAPoudre } from './oups';
 import { weaponIdentity } from './items';
 import { effetsAgissants } from './suspension';
-
-/** Pose le champ `cle` de la vue en PARESSEUX : `calcul` ne tourne qu'au premier accès, puis se mémoïse.
- *  La vue se rebâtit à CHAQUE évaluation de Condition, et ces champs ne sont lus que par une famille.
- *  `enumerable` : la vue reste copiable à plat (`{...vue}`) sans perdre le champ. */
-function paresseux<K extends keyof ActorView>(vue: ActorView, cle: K, calcul: () => ActorView[K]): void {
-  let memo: { v: ActorView[K] } | undefined;
-  Object.defineProperty(vue, cle, { get: () => (memo ??= { v: calcul() }).v, enumerable: true, configurable: true });
-}
+import { champParesseux } from '../lib/paresseux';
 
 /** Les États de `c` dont des pions sont dus à des sorts lancés, chacun avec ces sorts. EDOC 13 l.443 */
 export const sortsDesEtatsDe = (c: Pick<Combatant, 'conditions'>): [string, EffectSource[]][] =>
@@ -71,30 +64,30 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
     ...(chaosDomain ? { chaosDomain } : {}),
     // États psy ACTIFS : ni un trait ciblé RÉSISTÉ (`active:false`), ni une Peur surmontée. LDB 21 l.25
     psych: afflictionsDe(c, cat).filter((p) => (p.type === PSY.peur ? sousPeur(p) : p.active !== false)).map((p) => p.type),
-    chars: tableTotale(CHAR_KEYS, (k) => effectiveChar(c, k, cat)),
+    chars: caracteristiquesEffectives(c, cat),
     navire: estNavire(c, cat),
     personnageJoueur: estUnHeros(c),
     horsDeSonTerrain: c.offTerrain === true,
     ...(c.dosesDuJour ? { dosesDuJour: c.dosesDuJour } : {}),
   };
-  paresseux(vue, 'objetsAgissants', () => effetsAgissants(c).flatMap((e) => (e.source?.kind === 'objet' ? [e.source.id] : [])));
+  champParesseux(vue, 'objetsAgissants', () => effetsAgissants(c).flatMap((e) => (e.source?.kind === 'objet' ? [e.source.id] : [])));
   // `aPassifVisible` rebalaie tout le collecteur `passiveMods` (séquelles, maladies, faim/soif, ivresse…).
-  paresseux(vue, 'visiblePassive', () => aPassifVisible(c, cat));
-  paresseux(vue, 'immunitePsychologique', () => isPsychImmune(c, undefined, cat)); // CRB 115 l.136
-  paresseux(vue, 'profane', () => isProfane(c, cat)); // LDB 48 l.393
+  champParesseux(vue, 'visiblePassive', () => aPassifVisible(c, cat));
+  champParesseux(vue, 'immunitePsychologique', () => isPsychImmune(c, undefined, cat)); // CRB 115 l.136
+  champParesseux(vue, 'profane', () => isProfane(c, cat)); // LDB 48 l.393
   // La meilleure spécialisation POSSÉDÉE de chaque Compétence, 0 sans aucune. LDB 09 l.17, l.25, l.30
-  paresseux(vue, 'competences', () => tableTotale(collectionDuCatalogue('skills', cat).map((s) => s.id), (id) => {
+  champParesseux(vue, 'competences', () => tableTotale(collectionDuCatalogue('skills', cat).map((s) => s.id), (id) => {
     const instances = competencesTenues(c).filter((s) => s.id === id);
     const designees = instances.length > 0 ? instances.map((s) => ({ id, spec: s.spec })) : [{ id }];
-    return Math.max(0, ...designees.filter((r) => possesses(c, r, cat)).map((r) => skillBaseValue(c, { skill: r }, cat)));
+    return Math.max(0, ...designees.filter((r) => possesses(c, r, cat)).map((r) => skillBaseValue(c, { skill: r }, cat, (k) => vue.chars[k])));
   }));
-  paresseux(vue, 'armureDuCorps', () => sourcesDArmureA(c, 'corps', cat).filter((a) => a.portee).reduce((n, a) => n + a.pa, 0));
-  paresseux(vue, 'armureDeMetal', () => LOCALISATIONS_DE_COUP.flatMap((loc) => sourcesDArmureA(c, loc, cat)).filter((a) => a.portee && a.matiere === 'metal').reduce((n, a) => n + a.pa, 0));
-  paresseux(vue, 'enCourse', () => (c.aCouru ? 1 : 0));
-  paresseux(vue, 'meilleureArme', () => Math.max(0, ...c.weapons.map((w) => effectiveWeaponDamage(w, { bf: 0, passif: 0 }, cat))));
-  paresseux(vue, 'armesAPoudre', () => c.weapons.filter((w) => armeAPoudre(w, cat)).length);
-  paresseux(vue, 'jauges', () => Object.fromEntries(jaugesTenues(c, cat).map((j) => [j.id, etatDeLaJauge(c.jauges, j).score])));
-  paresseux(vue, 'joursSansManger', () => c.hunger?.days ?? 0);
+  champParesseux(vue, 'armureDuCorps', () => sourcesDArmureA(c, 'corps', cat).filter((a) => a.portee).reduce((n, a) => n + a.pa, 0));
+  champParesseux(vue, 'armureDeMetal', () => LOCALISATIONS_DE_COUP.flatMap((loc) => sourcesDArmureA(c, loc, cat)).filter((a) => a.portee && a.matiere === 'metal').reduce((n, a) => n + a.pa, 0));
+  champParesseux(vue, 'enCourse', () => (c.aCouru ? 1 : 0));
+  champParesseux(vue, 'meilleureArme', () => Math.max(0, ...c.weapons.map((w) => effectiveWeaponDamage(w, { bf: 0, passif: 0 }, cat))));
+  champParesseux(vue, 'armesAPoudre', () => c.weapons.filter((w) => armeAPoudre(w, cat)).length);
+  champParesseux(vue, 'jauges', () => Object.fromEntries(jaugesTenues(c, cat).map((j) => [j.id, etatDeLaJauge(c.jauges, j).score])));
+  champParesseux(vue, 'joursSansManger', () => c.hunger?.days ?? 0);
   vue.blessuresCritiques = c.criticalWounds ?? 0;
   vue.corruption = c.corruption ?? 0;
   vue.peche = c.sinPoints ?? 0;
@@ -106,7 +99,7 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
   if (c.fate !== undefined) vue.destin = c.fate;
   if (c.career) {
     vue.statut = (devant) => actorStatus(c, cat, devant);
-    paresseux(vue, 'echelonDeStatut', () => ECHELONS_DE_STATUT.indexOf(actorStatus(c, cat).tier));
+    champParesseux(vue, 'echelonDeStatut', () => ECHELONS_DE_STATUT.indexOf(actorStatus(c, cat).tier));
   }
   return vue;
 }

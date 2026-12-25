@@ -23,6 +23,8 @@
  *   avant les Dégâts → 30 absorption d'un objet porté → 35 premier coup amorti → 40 Martyr → 50 mode de touche (Perturbante, Porte-Bouclier, Beat Blade, Disarm)
  *   → 60 Blessures rendues.
  */
+import { entreeDe } from '../../data/schemas/catalogue/catalogue';
+import { engagesDe } from '../../engine/engagement';
 import type { EntreeDuJournal } from '../../engine/journal';
 import type { Jeu } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
@@ -66,6 +68,7 @@ import { bonus, effectiveChar } from '../../engine/characteristics';
 import { porteurDeCritique } from '../../engine/critical';
 import { isUnarmed, paIgnoresParLaTouche } from '../../engine/items';
 import { woundsFromHit } from '../../engine/woundsCalc';
+import { typesDeLArme } from '../../engine/typesDeDegats';
 import { porteeEnCases } from '../../engine/grid';
 import { reculPerturbant } from '../combatPlacement';
 import { distanceDeCombat } from '../monde/lineOfSight';
@@ -135,6 +138,13 @@ export function domeWardTraits(
   return aurasCouvrant(combatants, attacker, target, scene, (e) => e.domeWard).map((a) => a.ward);
 }
 
+/** `target` perd-elle les sauvegardes de ses propres Traits : l'un d'eux nomme (`wardSaveLostToEngaged`) un Trait que porte
+ *  un combattant Engagé avec elle. TOS 17 l.35 */
+function sauvegardesPerduesAuContact(combatants: Combatant[], target: Combatant, cat: Catalogue): boolean {
+  const redoutes = new Set<string>((target.traits ?? []).flatMap((t) => entreeDe('traits', t.id, cat)?.capabilities?.wardSaveLostToEngaged ?? []));
+  return redoutes.size > 0 && engagesDe(target, combatants, cat).some((c) => c.traits?.some((t) => redoutes.has(t.id)));
+}
+
 /** LES SAUVEGARDES offertes à la cible CONTRE CE COUP : celles de ses propres Traits
  *  (Démoniaque `LDB 85 l.98`, Protection `LDB 85 l.278`), celles qu'une zone lui octroie
  *  (Dôme `LDB 47 l.410` — branche `attaque === 'melee'` ci-dessous), lues par UN SEUL collecteur d'Indices
@@ -160,7 +170,7 @@ export function seuilsDeSauvegarde(
   // restent deux sauvegardes.
   const meilleur = new Map<string, { thr: number; trait: TraitList[number]; dome: boolean }>();
   for (const { t, dome } of [
-    ...(target.traits ?? []).map((t) => ({ t, dome: false })),
+    ...(sauvegardesPerduesAuContact(combatants, target, cat) ? [] : target.traits ?? []).map((t) => ({ t, dome: false })),
     ...octroyes.map((t) => ({ t, dome: true })),
   ]) {
     const thr = wardSaves([t], cat, coupMagique)[0];
@@ -593,7 +603,7 @@ export const TABLES = {
           encaisse: { porteur: priest, pb: taken },
           ecrire: ({ get, set }) => {
             const consequences: Applique = [];
-            crochetsDeBlessure(get, set).onPerteHorsCoup(priest, { blessures: taken, lieu, auteur: attacker.id, mitigation: null }, consequences);
+            crochetsDeBlessure(get, set).onPerteHorsCoup(priest, { blessures: taken, lieu, auteur: attacker.id, mitigation: null, ...(weapon ? { types: typesDeLArme(weapon, cat) } : {}) }, consequences);
             return consequences;
           },
         };

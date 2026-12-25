@@ -58,7 +58,7 @@ export function transitionDuJeu(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJe
 }
 
 /** Les entrées de la vision du groupe (`VisionInput`, `visionState.ts`). */
-const ENTREES_DE_LA_VISION = ['scene', 'battle', 'party', 'meneurChoisi', 'partyPos', 'gameTime', 'lightLevel'] as const satisfies readonly (keyof EtatDeJeu)[];
+const ENTREES_DE_LA_VISION = ['scene', 'battle', 'party', 'meneurChoisi', 'partyPos', 'gameTime', 'lightLevel', 'travelPlan', 'tourDeCampagne', 'compagnieDuGroupe'] as const satisfies readonly (keyof EtatDeJeu)[];
 
 /** Les champs qui gardent la fiche d'un PNJ hors d'une rencontre. */
 const CHAMPS_DES_PNJ = ['fichesDesPnj', 'pnjsHeberges'] as const satisfies readonly ChampAuxCombattants[];
@@ -125,7 +125,7 @@ function passifsProjetesSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<Catalogue
     ];
     return projetes.length ? projetes : undefined;
   };
-  const memes = (c: Combatant, voulus: Combatant['passifsProjetes']): boolean => JSON.stringify(voulus) === JSON.stringify(c.passifsProjetes);
+  const memes = (c: Combatant, voulus: Combatant['passifsProjetes']): boolean => (!voulus && !c.passifsProjetes) || JSON.stringify(voulus) === JSON.stringify(c.passifsProjetes);
   const sansPret = (c: Combatant): boolean => !c.traits?.some((t) => t.donneur !== undefined);
   let change = false;
   const etats: EtatDeJeu['pendingLogQueue'] = [];
@@ -151,7 +151,7 @@ function passifsProjetesSuivis(prev: EtatDeJeu, s: EtatDeJeu & Partial<Catalogue
       const bete = !enFile.has(p.uid) && !p.destroyed && p.location.kind === 'avec-son-proprietaire' && p.nature === 'bete' && tablesPosees().projeterLaBeteHorsRencontre(p, cat);
       return bete ? [{ bete, liee: estLieeAuMaitre(p, cat) }] : [];
     });
-    const auras = aurasDuCombat(null, [c, ...betes.flatMap(({ bete, liee }) => (liee ? [bete] : []))].map((x) => ({ ...x, pos: undefined })), siennes, cat);
+    const auras = aurasDuCombat(null, betes.length ? [c, ...betes.flatMap(({ bete, liee }) => (liee ? [bete] : []))].map((x) => ({ ...x, pos: undefined })) : [c], siennes, cat);
     // La projection d'une bête est une par version de sa possession (`laBeteHorsRencontre`) : ses passifs s'y posent en place.
     for (const { bete } of betes) {
       bete.passifsProjetes = voulusPour(bete, auras);

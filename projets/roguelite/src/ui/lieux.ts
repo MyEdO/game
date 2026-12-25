@@ -107,7 +107,7 @@ export const PICTO_DE_SALLE: Record<J.TypeDeSalle, IconId> = {
  *  se choisit au socle (`choix`, un second clic y renonce). */
 function sacsDuGroupe(e: J.PartieDuRoguelite, groupe: J.Heros[], choix: ChoixDeSalle | null) {
   const plusBlesse = groupe.filter((x) => !x.c.dead).sort((a, b) => a.c.wounds.current / a.c.wounds.max - b.c.wounds.current / b.c.wounds.max)[0];
-  const f = ficheDuSort('benediction-de-guerison');
+  const f = ficheDuSort('benediction-de-guerison', e.etat.catalogue);
   return groupe.map((h) => {
     const actions: ActionDuSac[] = [];
     if ((h.c.spells ?? []).includes('benediction-de-guerison')) actions.push({
@@ -241,7 +241,7 @@ export function ecranDeLExpedition(e: J.PartieDuRoguelite, fiche: Piece | '', se
   const aChoisir = !recit && J.salleAChoisir(e);
   const carte = aChoisir ? salleAChoixEnCarton(e, choix) : recit;
   const socle: Socle = recit || !choix ? { heros: groupe, geste: 'heros', choisi: () => false } : socleDuChoix(e, groupe, choix);
-  const annonce = salle.ennemis.length ? `Devant : ${salle.ennemis.map(nomDeCreature).join(', ')}.`
+  const annonce = salle.ennemis.length ? `Devant : ${salle.ennemis.map((id) => nomDeCreature(id, e.etat.catalogue)).join(', ')}.`
     : salle.type === 'camp' ? J.CAMP.annonce : J.EPREUVES[salle.type as J.SalleAJet].annonce;
   const appel = salle.type === 'boss' ? 'Affronter le maître' : salle.ennemis.length ? 'Engager le combat' : salle.type === 'camp' ? 'Camper' : 'Approcher';
 

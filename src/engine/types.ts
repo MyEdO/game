@@ -15,13 +15,14 @@ import type { CritTestNode } from '../data/criticals';
 import type { ReachId, ProprietesIntrinsequesDObjet, ProprietesIntrinsequesDArme } from './items';
 import type { CodexTarget, ModProvenance, RangeeDe } from './ruleRefs';
 import type { WallSide as WallSideCanon } from '../data/schemas/grammaire/arete';
-import type { ArmourBypass, SujetDuJet } from '../data/schemas/grammaire/mecanique';
+import type { ArmourBypass, ParadeDeCorruption, SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
 import type {
   CibleEtendue,
   EssaiDArmure,
   ModeDeTouche,
+  EffetDurableId,
   NatureDeMention,
   PreparationId,
 } from '../data/schemas/grammaire/valeurs';
@@ -273,14 +274,15 @@ export type { ArmourBypass };
 /** Spécification STRUCTURÉE des Dégâts d'arme (LDB 62). La présence du token `BF` (Bonus de Force) est
  *  PORTEUSE de sens — exprimée explicitement par `plusBF`, jamais par accident de chaîne. `flat` DÉJÀ
  *  résolu (négatif autorisé : Indice −2). `bare` : « +BF » NU (Tentacule/Piétinement) ≠ « +BF+0 ». `bfInclus` : `flat` est un Indice qui
- *  inclut déjà le BF du porteur (`TraitData.bfInclus`), sa part passive s'y ajoute (`effectiveWeaponDamage`).
+ *  inclut déjà le BF du porteur (`TraitData.bfInclus`), sa part passive s'y ajoute (`effectiveWeaponDamage`). `talentsInclus` :
+ *  ce que `flat` compte déjà des Dégâts en plus des Talents (`TraitInstance.talentsInclus`), lu par `talentDamageBonus`.
  *  `literal` = escape hatch pour les Dégâts non chiffrables (« Spécial »). Affichage dérivé par
  *  `damageString` ; remplace la chaîne « +BF+4 » re-parsée par regex au runtime. */
 export type WeaponDamageSpec =
   | { literal: string }
   /** Dégâts « – » imprimés : une touche sans prise (`SansPrise` 'sans-degats'). LDB 62 l.76 ; AA 10 l.192 ; #4202. */
   | { aucun: true }
-  | { plusBF: boolean; flat: number; bare?: true; bfInclus?: true };
+  | { plusBF: boolean; flat: number; bare?: true; bfInclus?: true; talentsInclus?: number };
 
 /** Portée d'arme à distance (LDB 62) : `number` = mètres FIXES (arc/arbalète/arme à feu) ; `{ bf }` =
  *  Bonus de Force × `bf` mètres (armes de JET — javelot/couteau de lancer/bombe…). Résolue À L'USAGE
@@ -428,6 +430,8 @@ export interface Weapon extends ProprietesIntrinsequesDArme {
   sizeless?: boolean;
   /** Guide de Frenchy, chap. 26, lignes 827, 832 ; Guide de Frenchy, chap. 51, lignes 350, 354 */
   sansSpecialisation?: true;
+  /** La valeur imprimée du Test d'attaque de cette arme (`TraitInstance.profilDArme.valeur`). TOS 15 l.57, l.157-159 */
+  valeurDeTest?: number;
   /** Uid de l'objet PORTÉ dont l'arme est DÉRIVÉE (`TrappingData.derivedWeapon`, prothèse-arme : Crochet),
    *  posé par `recomputeLoadout` : une arme dérivée n'est pas une arme tenue que l'on lâche. */
   derivedFromItem?: string;
@@ -482,6 +486,8 @@ export interface Weapon extends ProprietesIntrinsequesDArme {
   degagement?: number;
   /** À répétition (Indice) (LDB 62 l.229/231) : munitions restantes dans le chargeur de CETTE arme. */
   chambered?: number;
+  /** L'Atout au choix du chargeur entamé (`WeaponLoadState`). */
+  atoutEntame?: string;
 }
 
 /** Enchantement d'ARME (op `augmentWeapon` — B. de Droiture, Marteau ardent, Épée de justice ;
@@ -549,10 +555,13 @@ export interface ConditionInstance {
   /** Rangs des seuls pions natifs qui ont leur propre suite. CRB 038 l.111+114+117+132 */
   pionsLies?: (ConditionLocks & {
     rang: number; jusquA?: number; roundsLeft?: number; main?: Main; critiqueId?: string; deverrouillerSeulement?: true;
+    /** L'occurrence de la Blessure critique qui l'a posé (`OpsCtx.regenerable`) ; sans suite propre. */
+    regenerable?: string;
     /** Uid de l'arme qui tient ce pion : elle ne frappe pas tant qu'il dure (`refusDeLArmeSansCible`). LDB 62 l.258 ; CRB 086 l.238 ; CRB 042 l.79 */
     armeQuiEntrave?: string;
-    /** L'objet, la règle, le sort ou la Prière, avec son `lancer`, qui a posé ce pion, que son antidote ou `leverLEffetDurable` retire ; sans
-     *  suite propre. CRB 040 l.5-7 ; EDOC 13 l.443 ; LSS 38 l.15 ; LDB 46 l.160 */
+    /** L'objet, le sort ou la Prière, avec son `lancer`, qui a posé ce pion, que son antidote ou `leverLEffetDurable` retire, ou la règle, dont la suspension tait ses
+     *  pénalités aux Tests (`passiveMods`) ; sans suite propre. CRB 040 l.5-7 ; EDOC 13 l.443 ;
+     *  Lustria 83 l.72 ; LSS 38 l.15 ; LDB 46 l.160 */
     source?: EffectSource;
     /** Ce qui a posé ce pion est magique : ses Dégâts blessent l'Éthéré (`pionsQuiBlessent`) ; sans suite propre. LDB 85 l.134 */
     magique?: true;
@@ -723,12 +732,14 @@ export type IssueImposee = Pick<Extract<import('./ops').GameOp, { op: 'issueDuTe
  *  (`<catégorie>/<id>`) : une cause ne compte qu'une source. CRB 024 l.50-54, l.144 ; `unites` CRB 021 l.680 ; `sansMalus`,
  *  et `modificateur`, un bonus joué au choix de son porteur (`modificateurAuChoix`), avec ce qui se retire de la cible qui la reçoit
  *  (`leve`, négatif ou nul : un malus levé, un bonus ajouté), CRB 021 l.652 ; PDTC 27 l.363 ; `issue`, ce que devient
- *  l'issue du dé (`evaluateTest`), LDB 43 l.162 */
+ *  l'issue du dé (`evaluateTest`), LDB 43 l.162 ; `apport`, les DR qu'elle
+ *  ajoute à la cible, HEPG 48 l.29 */
 export interface LigneDeSource extends Omit<ModLine, 'value'> {
-  sens: SensDuJeton | 'unites' | 'sansMalus' | 'modificateur' | 'issue';
+  sens: SensDuJeton | 'unites' | 'sansMalus' | 'modificateur' | 'issue' | 'apport';
   cause: string;
   issue?: IssueImposee;
   leve?: { valeur: number; dr: number };
+  apport?: number;
 }
 
 /** Un modificateur de Test, de valeur, de DR ou de source selon la rangée qui l'émet. */
@@ -746,8 +757,8 @@ export function montantDe(l: LigneDeModificateur): number {
 }
 
 /** Le montant d'une ligne tel qu'il s'affiche : signé, suivi de « DR » dans la colonne du DR, le sens d'une source. */
-export function montantAffiche(l: Pick<LigneDeDR, 'dr'> | Pick<ModLine, 'value'> | Pick<LigneDeSource, 'sens'>): string {
-  if ('sens' in l) return t(`ecran.jet.${l.sens}`);
+export function montantAffiche(l: Pick<LigneDeDR, 'dr'> | Pick<ModLine, 'value'> | Pick<LigneDeSource, 'sens' | 'apport'>): string {
+  if ('sens' in l) return l.sens === 'apport' ? t('difficulty.montantDR', { mod: avecSigne(l.apport ?? 0) }) : t(`ecran.jet.${l.sens}`);
   if ('dr' in l) return t('difficulty.montantDR', { mod: avecSigne(l.dr) });
   if ('value' in l) return avecSigne(l.value);
   const jamais: never = l;
@@ -802,6 +813,8 @@ export interface EffectSource {
   preparation?: PreparationId;
   /** Le lancer du sort qu'elle est : l'id de son lanceur et le DR de son Test d'Incantation. EDOC 13 l.443 ; VDM 10 l.518 */
   lancer?: { parId: string; dr: number };
+  /** L'uid de l'exemplaire porteur de l'effet déclenché (`sourceDeFiche`, `noyau/triggeredEffects.ts`). */
+  exemplaire?: string;
 }
 
 /** `a` et `b` sont-ils le même sort, lancé par le même lanceur ? EDOC 13 l.443 */
@@ -816,6 +829,8 @@ export interface ActiveEffect {
   /** Le côté est résolu lors de la pose. CRB 038 l.130+135+160 */
   membreInutilisable?: { main: Main; partie: 'main' | 'bras' };
   critiqueId?: string;
+  /** L'occurrence de la Blessure critique qui l'a posé (`OpsCtx.regenerable`). */
+  regenerable?: string;
   label: string;
   /** Entité SOURCE de cet effet (sort, talent, trait, objet, maladie…) — ancrage de règle GÉNÉRAL,
    *  au-delà du seul cas des sorts (`sourceSpellId`). Absent = source non propagée par le déclencheur :
@@ -862,6 +877,8 @@ export interface ActiveEffect {
    *  `easeSteps` — VDM 05 Bouclier en acier doré : « réduit de 2 crans une Influence corruptrice »).
    *  Sommés par `corruptionEaseSteps`, consommés à la POSE de toute exposition. */
   corruptionEase?: number;
+  /** La parade des gains de Corruption (op `corruptionExposure.parade`), lue par `paradeDeLaCorruption`. HEPG 48 l.33 */
+  corruptionParade?: ParadeDeCorruption;
   /** Ops RÉCURRENTES re-jouées à CHAQUE fin de Round tant que l'effet dure (op `perRound` — sorts
    *  multi-Rounds : 1 État X par Round, 1 Ration par Round de « Récolte de Rhya », etc.). `endOfRound`
    *  les ré-applique via `applyOps`, sans le lanceur, avec l'`origineDuCoup` et le `drDIncantation` de l'effet. La durée (donc le nombre de répétitions) suit `duration`, qui
@@ -997,6 +1014,8 @@ export interface ActiveEffect {
   competencesDeRelance?: string[];
   /** La relance gratuite (`freeReroll`) ne vaut qu'après un échec. LDB 41 l.64 ; CRB 066 l.101 */
   relanceSurEchecSeulement?: true;
+  /** La relance gratuite (`freeReroll`) ne vaut qu'au Test qui résiste à l'un de ces Traits Psychologiques (ids). HEPG 09 l.158 */
+  psychologiesDeRelance?: string[];
   /** La relance gratuite (`freeReroll`) garde le pire de deux dés, sans que rien ne le montre. LDB 23 l.118 ; CRB 048 l.90 */
   relanceTrompeuse?: true;
   /** Ce qui borne la relance gratuite (`freeReroll`) aux attaques, la rouvre au lieu de l'éteindre et la fait payer ;
@@ -1050,8 +1069,9 @@ export interface ActiveEffect {
    *  soin la voit (`releaseConditionLocks`). CRB 042 l.137 */
   etatMisDeCote?: ConditionInstance;
   /** Le groupe du porteur se nourrit et s'abreuve sans entamer ses vivres (op `vivresAssures`), lu par l'entretien
-   *  quotidien (`noyau/upkeep.ts`). Lustria 88 l.68 */
-  vivresAssures?: true;
+   *  quotidien (`noyau/upkeep.ts`) ; `etapes` : celles qu'ils couvrent encore en expédition (`entamerLesVivresAssures`).
+   *  Lustria 88 l.68 */
+  vivresAssures?: { etapes?: number };
   /** Le groupe du porteur s'abreuve (op `vivresAssures`, `eauSeule`), lu par l'entretien quotidien (`noyau/upkeep.ts`).
    *  LSS 36 l.15 */
   eauAssuree?: true;
@@ -1084,8 +1104,8 @@ export interface ActiveEffect {
    *  `dailyFoodUpkeep` saute la consommation de ration et l'aggravation tant que l'effet dure. */
   noHunger?: boolean;
   /** « Vous êtes mon meilleur ami ! » (Ivresse 3-4, LDB 09 l.480) : ignore Préjugés et Animosités
-   *  existants tant que l'effet dure. */
-  ignoreAnimosity?: boolean;
+   *  existants tant que l'effet dure ; une liste nomme d'autres psychologies. HEPG 09 l.154-160 */
+  ignoreAnimosity?: true | string[];
   /** L'effet d'ivresse (`effectId` `ivresse`, op `intoxicate`) : les Tests d'alcool ratés (`echecs`, LDB 09 l.475) et la
    *  rangée du Tableau d'Ivresse tirée (`rangee`), dont les ops vivent sous la même échéance ; les échecs qu'une boisson à
    *  particularité compte en plus ou en moins à une Caractéristique (`ecarts`), et les Qualités de ces boissons bues
@@ -1202,6 +1222,8 @@ export interface ActiveEffect {
   /** Points de Destin ACCORDÉS temporairement par un Sort (op `gainResource` — Troisième Signe d'Amul) :
    *  retirés à l'expiration s'ils n'ont pas été dépensés (cf. `grantedFortune`). */
   grantedFate?: number;
+  /** Points de Détermination accordés de même. HEPG 49 l.45 */
+  grantedDetermination?: number;
   /** Lumière émise par un SORT pendant sa durée (op `light` — Lumière, LDB 241) : `radiusM` = le rayon
    *  en MÈTRES, recopié de l'op, lu par `combatantLights` (vision) au MÊME point que la lumière d'un
    *  objet porté — c'est là qu'il devient des cases (`rayonEnCases`). `tone` (#1245, L4) : id
@@ -1221,6 +1243,8 @@ export interface Trauma {
   membreInutilisable?: 'jambe';
   /** Perte permanente déjà réglée sur la base avant les Avances. CRB 038 l.210 */
   perteDejaSubie?: number;
+  /** Les points que `perteDejaSubie` a pris à chaque Caractéristique, rendus au membre qui repousse. CRB 115 l.202 */
+  pertesDeBase?: Partial<Record<CharKey, number>>;
   /** Régime de la blessure à la pose, y compris si le livre change pendant la convalescence. CRB 038 l.218-246 */
   crb?: true;
   atteinte?: import('zod').z.input<typeof import('../data/schemas/grammaire/traumatisme').atteinteSchema>;
@@ -1236,6 +1260,15 @@ export interface Trauma {
    *  (Dents perdues → 'dents-perdues', Cécité → 'cecite', Surdité → 'surdite') — ≠ libellé d'affichage.
    *  Posé par `consolidateAmputations` pour la déduplication langue-indépendante. */
   traumaId?: string;
+  /** Le feu l'a causée : elle ne se régénère pas. LDB 85 l.298 ; CRB 115 l.202 */
+  deFeu?: true;
+  /** L'occurrence de la Blessure critique d'où elle vient, que le feu n'a pas causée (`OpsCtx.regenerable`). */
+  regenerable?: string;
+  /** Les pertes que réunit une séquelle cumulative, ou celle que le cumul de la fiche `cumulDe` a posée, chacune à l'occurrence
+   *  qui la rend (`regenerable`). LDB 18 l.251 ; CRB 038 l.144, l.272 */
+  parts?: { unites: number; regenerable?: string }[];
+  /** La fiche cumulative dont le seuil a posé cette séquelle. LDB 18 l.251 */
+  cumulDe?: string;
   location: HitLocation;
   /** Effets PASSIFS de la séquelle — vocabulaire PARTAGÉ `GameOp`. Lus EN DIRECT par les helpers de
    *  trauma (`traumaCharPenalties`/`skillModParts`/`echelleDeMouvement`/
@@ -1385,6 +1418,8 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   degagement?: number;
   /** À répétition (Indice) (LDB 62 l.229/231) : munitions restantes dans le chargeur de CETTE arme. */
   chambered?: number;
+  /** L'Atout au choix du chargeur entamé (`WeaponLoadState`). */
+  atoutEntame?: string;
   /** `id` du trapping de catalogue dont l'objet dérive (`TrappingData.id`) — réf STABLE posée par
    *  `itemFromTrappingById`. ABSENT = objet CUSTOM (hors-base : `customTrapping`).
    *  Source de re-dérivation (arme dérivée de prothèse, prix de revente, réparation) — ≠ name-match. */
@@ -1446,6 +1481,10 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   /** Les heures de jeu d'où court la recharge de chaque pouvoir usé de CET exemplaire (`decharger`, `engine/recharge.ts`).
    *  ADE II 04 l.465-468, l.481 */
   usagesDePouvoir?: Record<string, number[]>;
+  /** Les doses prises sur l'unité entamée de CET exemplaire (`TrappingData.doses`). HEPG 09 l.152 */
+  dosesPrises?: number;
+  /** Les effets durables que porte CET exemplaire (`effetDurable.objet`). TOS 20 l.9 */
+  effetsDurables?: EffetDurableId[];
   /** Le grief que porte CET objet pris à un site (`GriefDeLObjet`) : posé à la fouille (`resoudreLaFouille`), effacé par le
    *  transfert qui le rend à sa puissance lésée (`patchDuTransfert`). Lustria 85 l.23-51 ; MyEdO/game#6501 */
   grief?: GriefDeLObjet;
@@ -1800,12 +1839,16 @@ export interface Combatant {
   patron?: string;
   /** Le contrat d'un membre engagé à gages : la dernière semaine payée (`semainesCompletes`), la marque de la semaine
    *  en cours devenue dangereuse, dont la paie double, et, pour un héros qui l'a pris en quittant la réserve de la
-   *  compagnie du groupe sans être à gages, cette compagnie, d'où il est détaché (`transfert`, `src/noyau/partyFlow.ts`).
+   *  compagnie du groupe sans être à gages, cette compagnie, d'où il est détaché (`transfert`, `src/noyau/partyFlow.ts`) ; les gages
+   *  de la semaine que lui a promis l'affiche qui l'a amené, en sous de cuivre (`gagesConvenus`).
    *  LDB 75 l.5, l.7 ; CRB 101 l.13 ; MyEdO/game#7018 */
-  gages?: { payeeJusqua: number; dangereuse?: true; detacheDe?: string };
+  gages?: { payeeJusqua: number; dangereuse?: true; detacheDe?: string; promis?: number };
   /** La rangée de la Conscience professionnelle d'un employé (`conscienceDe`), tirée une fois à son premier emploi, qu'il garde
    *  chez tout employeur. AA 09 l.450-471 */
   conscience?: string;
+  /** Ses tirages de personnage, chacun avec le compagnon qu'il lie ; d'un PNJ tiré, celui dont il est né. GMB 36 l.154-209 ;
+   *  GMI 01 l.38-64 */
+  tirages?: import('../data/schemas/grammaire/generateur').TirageDePersonnage[];
   species?: string;
   career?: string;
   /** La faction dont un PNJ est membre (`factions.json`), posée au spawn depuis son entité de scène
@@ -1946,8 +1989,9 @@ export interface Combatant {
    *  `ecart`, marqué (`MaximumDesBlessures`), écrit par ses seules fabriques ; `current` = PB restants ;
    *  `ecart` = écart du livre posé à la naissance (B imprimé − formule, 0 pour un porteur au maximum dérivé),
    *  requis ; `perduesSousZero` = Points perdus au-delà de 0 par une baisse du maximum, posé seulement quand
-   *  non nul et le courant à 0 (LDB 48 l.27). */
-  wounds: { current: number; readonly max: MaximumDesBlessures; ecart: number; perduesSousZero?: number };
+   *  non nul et le courant à 0 (LDB 48 l.27) ; `deFeu` = Points que le feu a pris, posé quand non nul, qui se lit borné
+   *  (`blessuresDeFeu`). LDB 85 l.298 ; CRB 115 l.202 */
+  wounds: { current: number; readonly max: MaximumDesBlessures; ecart: number; perduesSousZero?: number; deFeu?: number };
   /** L'élan : `src/engine/elan.ts`, sa seule porte. */
   readonly advantage: Elan;
   /** Les États : `src/engine/conditions.ts`, leurs seules portes. */
@@ -2136,13 +2180,10 @@ export interface Combatant {
   finsDeSymptome?: { source: EffectSource; symptome: string }[];
   /** Pénalité RÉSIDUELLE (magnitude ≥ 0) aux Tests de Résistance-aux-maladies APRÈS la fin d'une maladie
    *  à `infectionPassive` (Vers du Reik : « Cette pénalité est réduite de 1 point par jour après la mort
-   *  du ver », MSRC 16 l.138) — décroît de 1 par jour (`tickDisease`) jusqu'à 0. Lue par `activeDiseaseTestMod`. */
+   *  du ver », MSRC 16 l.138) — décroît de 1 par jour (`dailyDiseaseUpkeep`) jusqu'à 0. Lue par `activeDiseaseTestMod`. */
   residualDiseaseTestMod?: number;
-  /** Maladies auxquelles ce combattant a été EXPOSÉ pendant le combat (blessé par une source porteuse :
-   *  Infecté → 'blessure-purulente', Maladie (Type) → l'`arg` (ex. 'fievre-du-rongeur' des rats),
-   *  munition Infecté ; touché par Contagieux (Type) — EDO App.2 l.228-230 : Test 2 niveaux plus
-   *  difficile + incubation « Instantanée ») → Tests de Contraction post-combat (LDB 85 l.187/225 /
-   *  LDB 20 l.25/51). SOURCE UNIQUE (op `exposeDisease`). */
+  /** Les expositions à une maladie reçues pendant le combat, posées par la seule op `exposeDisease` et jouées à sa fin.
+   *  LDB 85 l.187, l.225 ; LDB 20 l.25, l.51 ; EDO App.2 l.228-230 */
   diseaseExposure?: DiseaseExposure[];
   // Maladresse (LDB 14 — Tableau des Oups !) : effets reportés au prochain Round.
   /** Modificateur de l'Action au prochain Round, lu sur la bande des Oups ! (`OupsEntry.mod`). Consommé au prochain Test d'attaque. */
@@ -2190,6 +2231,9 @@ export interface Combatant {
   /** Par objet (clé de Dose, `cleDeDose`) à Dose datée, la marque de la période où sa dernière dose fut prise : jour de jeu,
    *  ou compte des Blessures Critiques subies (`prendreLaDose`). LDB 72 l.22, l.28 */
   marquesDeDose?: Record<string, number>;
+  /** Par objet (clé de Dose, `cleDeDose`) dont les effets deviennent permanents (`TrappingData.permanentAuNiemeUsage`), le
+   *  nombre de ses usages. TOS 21 l.23 */
+  usagesComptes?: Record<string, number>;
   /** Par objet (id du catalogue) à Dose `comptee`, le nombre de doses prises dans la journée (`prendreLaDose`), vidé à
    *  l'entretien du jour. MSRC 04 l.148, l.171, l.241 */
   dosesDuJour?: Record<string, number>;
@@ -2432,19 +2476,21 @@ export type Amateur = 'amateurDArt' | 'amateurDeTheatre';
  *  `tempeteEnMer` CRB 021 l.562 ; `dechiffrage`, `detailsPrecis` LDB 67 l.7, CRB 091 l.21 ; `equipage` MDG 09 l.54 ; `apaiserLEquipage`, `endormissement` MDG 09 l.240-252 ;
  *  `incantation` LDB 46 l.22-24, HEPG 16 l.42 ; amateurs ACE 12 l.60-62 ;
  *  `dissipation` ADE II 04 l.479 ; `poison` ADE II 04 l.483 ; `contraction` ADE II 04 l.494 ; `document` ADE II 04 l.498 ;
- *  `contact` LDB 10 l.741, CRB 021 l.250 ; `etat` DPG 19 l.103 ; `froid` RM 48 l.121 ; `intrigue` HEPG 52 l.11-13 ;
+ *  `contact` LDB 10 l.741, CRB 021 l.250 ; `etat` DPG 19 l.103 ; `froid`, `chaleur` (`ExposureKind`) SWC 06 l.81, l.107, RM 48 l.121 ; `intrigue` HEPG 52 l.11-13 ;
  *  `oppose` CRB 021 l.644 ; `mendicite` LDB 08 l.63, CRB 021 l.460 ; `influence` VDM 04 l.426 ;
  *  `localiser` VDM 11 l.489 ; `entrave` VDM 11 l.475 ; `frenesie` VDM 15 l.343 ; `secondeVue` VDM 04 l.531, VDM 11 l.434 ;
- *  `magieLocalisee` VDM 03 l.765 ; `pisteDeBlesse` MDG 11 l.177 ; `veracite` LDB 43 l.315. */
+ *  `magieLocalisee` VDM 03 l.765 ; `pisteDeBlesse` MDG 11 l.177 ; `veracite` LDB 43 l.315 ; `mensonge` LDB 10 l.790, CRB 021 l.113 ;
+ *  `foule` LDB 10 l.520, CRB 021 l.490 ; `rencontreDExpedition` Lustria 88 l.60. */
 export type ContexteDeTest = 'psych' | 'tenirSaPlace' | 'etatBrise' | 'perilDesEaux' | 'bandages' | 'course' | 'saut' | 'chute' | 'premierJourEnMer' | 'tempeteEnMer'
-  | 'dechiffrage' | 'detailsPrecis' | 'equipage' | 'apaiserLEquipage' | 'endormissement' | 'incantation' | 'dissipation' | 'poison' | 'contraction' | 'document' | 'contact' | 'etat' | 'froid' | 'intrigue' | 'oppose' | 'mendicite'
-  | 'influence' | 'localiser' | 'entrave' | 'frenesie' | 'secondeVue' | 'tourbillonADeuxArmes' | 'magieLocalisee' | 'pisteDeBlesse' | 'veracite' | Amateur;
+  | 'dechiffrage' | 'detailsPrecis' | 'equipage' | 'apaiserLEquipage' | 'endormissement' | 'incantation' | 'dissipation' | 'poison' | 'contraction' | 'document' | 'contact' | 'etat' | 'froid' | 'chaleur' | 'intrigue' | 'oppose' | 'mendicite'
+  | 'influence' | 'localiser' | 'entrave' | 'frenesie' | 'secondeVue' | 'tourbillonADeuxArmes' | 'magieLocalisee' | 'pisteDeBlesse' | 'veracite'
+  | 'reparation' | 'rencontreDExpedition' | 'mensonge' | 'foule' | 'potDeVin' | Amateur;
 
 /** Le Test que lisent l'inversion et l'Avantage d'un jet : Compétence (`skill` absent = Test de Caractéristique
  *  `characteristic`, ou jeton « tout Test »), Caractéristique et contexte. `horsAventure` : Test joué entre deux
  *  aventures, où aucun jeton « pour votre prochaine aventure » ne vaut (LDB 23 l.209/218). `sort` : le sort dont c'est
- *  le Test de lancement. */
-export interface ReverseQuery extends SujetDuJet { contexte?: ContexteDeTest; psych?: string; horsAventure?: true; activite?: string; sort?: string; domaine?: string;
+ *  le Test de lancement. `allies` : ceux dont un jeton `cessible` sert aussi ce Test (Lustria 88 l.60). */
+export interface ReverseQuery extends SujetDuJet { contexte?: ContexteDeTest; psych?: string; suiteDeRencontre?: true; horsAventure?: true; activite?: string; sort?: string; domaine?: string; allies?: () => readonly Combatant[];
   /** L'Avantage que le geste de ce Test dépense, déjà perdu à son dé. CRB 115 l.58 */
   elanEngage?: number }
 
@@ -2457,7 +2503,8 @@ export type SensDuJeton = 'avantage' | 'desavantage';
  *  jets applique d'office (CRB 024 l.50-54). `entreDeuxAventures` : il ne vaut qu'entre deux aventures (CRB 046 l.41).
  *  `sort` : il ne vaut qu'au Test de lancement de ce sort (Lustria 88 l.27). `competenceDeGain` : il ne vaut qu'aux Tests
  *  de la Compétence de gain du porteur (LSS 41 l.129). `competences` : qu'aux Tests de ces Compétences. `domaines` : qu'aux lancements de ces Domaines. `dr`, `de` : les DR et les
- *  points de d100 qu'il ajoute d'office au Test, puis il est `entame` : il sert aux seules relances de ce Test. VDM 05 l.435, l.486 ; VDM 07 */
+ *  points de d100 qu'il ajoute d'office au Test, puis il est `entame` : il sert aux seules relances de ce Test. VDM 05 l.435, l.486 ; VDM 07.
+ *  `cessible` : il sert aussi le Test d'un allié (Lustria 88 l.60). */
 export interface JetonDInversion extends SujetDuJet {
   /** CRB 038 l.181+185 */
   movementOnly?: true;
@@ -2473,6 +2520,7 @@ export interface JetonDInversion extends SujetDuJet {
   dr?: number;
   de?: number;
   entame?: true;
+  cessible?: true;
 }
 
 /** FORME DÉCLARÉE d'un texte d'ENJEU (#1117) : `verbatim` = contigu au Source, bloc par bloc ;
@@ -2495,7 +2543,8 @@ export type TestIds = { contexte?: ContexteDeTest } & (
 
 /** Spec d'un Test de Résistance d'entretien DIFFÉRÉ (cascade de nuit influençable) : le moteur le
  *  COLLECTE au lieu de le rouler (`noyau/upkeep` calcule la cible et en fait une étape de cascade,
- *  résolue par l'applicateur de `kind`). Garde l'invariante « si y'a un jet, y'a une étape ». */
+ *  résolue par l'applicateur de `kind`), à la minute d'horloge `minute` où il est dû, sinon au jour que traite l'appelant.
+ *  Garde l'invariante « si y'a un jet, y'a une étape ». */
 export type UpkeepDeferTest = (spec: {
   label: string;
   meta?: Record<string, unknown>; // p.ex. { diseaseName, opsEchec: GameOp[] } — porté tel quel par l'étape de cascade
@@ -2529,7 +2578,9 @@ export type UpkeepDeferTest = (spec: {
   | SansTest & { kind: 'echeance-de-jauge'; de: { spec: DiceSpec }; tirage?: never }
   /** Aucun Test encore : l'épreuve que la maladie `epreuve` tire. Lustria 79 l.111-126 */
   | SansTest & { kind: 'epreuve-de-maladie'; tirage: { epreuve: string }; de?: never }
-)) => void;
+  /** Aucun Test : le d100 de la maladie `meta.diseaseName`, contractée à `pourcent` ou dessous. SYL 16 l.72 */
+  | SansTest & { kind: 'risque-de-maladie'; pourcent: number; tirage?: never; de?: never }
+), minute?: number) => void;
 
 /** Ce qu'un dé d'entretien n'est pas : un Test. */
 interface SansTest { difficulty?: never; test?: never; base?: never; mods?: never; modsDR?: never; sources?: never }

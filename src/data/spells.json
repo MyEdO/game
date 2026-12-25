@@ -879,7 +879,20 @@
       "kind": "rounds",
       "value": 6
     },
-    "desc": "Votre cible gagne +10 en Capacité de Tir.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "41",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "benediction-de-la-chasse",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "c9b6e2dab54b2b91"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -1009,7 +1022,20 @@
       "kind": "rounds",
       "value": 6
     },
-    "desc": "Votre cible gagne +10 en Force.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "41",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "benediction-de-puissance",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "8e20aa8580a8b6fa"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -1081,7 +1107,20 @@
       "kind": "rounds",
       "value": 6
     },
-    "desc": "Votre cible gagne +10 en Intelligence.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "41",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "benediction-de-sagesse",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "5951074517725c94"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -1460,7 +1499,20 @@
       "kind": "rounds",
       "value": 6
     },
-    "desc": "Votre cible gagne +10 en Initiative.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "41",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "benediction-de-vivacite",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "c4dce2805fa28609"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -3891,7 +3943,20 @@
       },
       "unit": "minutes"
     },
-    "desc": "Vous pouvez entendre ce que vos cibles disent comme si vous vous teniez juste à côté d'elles.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "47",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tendre-l-oreille",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "ce3c8fcedb9ea66f"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -5112,7 +5177,20 @@
       "kind": "special",
       "text": "Spécial"
     },
-    "desc": "En utilisant la magie, vous piégez votre cible, l'enveloppant dans tout ce qui convient à votre Domaine : des vignes grimpantes, des ombres, ses propres vêtements… Votre cible gagne un État Empêtré d'une Force égale à votre Intelligence. Pour chaque +2 DR, vous pouvez donner +1 État Empêtré à la cible. Le Sort dure jusqu'à ce que tout État Empêtré soient retirés.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "47",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "enchevetrement",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "b59e988eecdc6dcd"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -6410,7 +6488,6 @@
       },
       "unit": "minutes"
     },
-    "desc": "Vous imprégnez vos os et votre chair de Ghur, transformant votre corps en celui d'une créature. Quand vous incantez, choisissez une nouvelle forme parmi les Bêtes du Reikland présentées dans le Bestiaire (voir page 314). Gagnez tous les Traits standards de la créature sauf Bestial. De plus, remplacez vos F, E, Ag et Dex par celles de la créature, puis recalculez vos Points de Blessure. Pour chaque +2 DR, vous pouvez intégrer 1 des Traits facultatifs de la créature.\n\nSous Forme bestiale, vous ressemblez à la version normale de la créature, avec des reflets bruns et ambre. Vous ne pouvez pas parler, ce qui signifie que vous ne pouvez pas lancer de Sorts ou tenter de les dissiper.\n\nLorsque le Sort s'achève et que vous reprenez votre vraie forme, les Points de Blessure éventuellement perdus le demeurent, avec un minimum de 0.",
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -6627,7 +6704,21 @@
           ]
         }
       }
-    ]
+    ],
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "forme-bestiale",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 5,
+          "sum": "08132646489801ab"
+        }
+      ]
+    }
   },
   {
     "id": "incarnation-de-wyssan",
@@ -8166,7 +8257,20 @@
       "kind": "special",
       "text": "Spécial"
     },
-    "desc": "Vous focalisez tout l'Azyr que vous pouvez rassembler et levez les mains vers le ciel, en appelant une comète pour anéantir vos ennemis. Choisissez un point cible à portée. À la fin du prochain Round, effectuez un Test de Perception Accessible (+20). Pour chaque +DR que vous obtenez, vous pouvez déplacer le point cible d'un nombre de mètres égal à votre Bonus d'Initiative.\n\nPour chaque -DR, le MJ déplacera le point cible dans une direction aléatoire d'un nombre de mètres égal au Bonus d'Initiative. La Comète de Cassandora agit ensuite comme un Projectile magique avec Dégâts +12 qui frappe toutes les cibles dans la Zone d'Effet, qui gagnent également +1 État En flammes et +1 État À Terre.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "comete-de-cassandora",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "c00837c3ae38711e"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -9619,7 +9723,6 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "Vous projetez un grand souffle explosif d'Aqshy sur un ennemi. Ce dernier explose en un brasier furieux, d'une chaleur aussi intense que celle d'une forge. Il s'agit d'un Projectile magique avec Dégâts +10 qui ignore les PA et inflige +2 État En flammes et l'État À Terre. Quiconque situé dans la Zone d'Effet autour de cette cible subit +5 Dégâts qui ignorent les PA, et doit réussir un Test d'Esquive ou gagner également un État En flammes. Le Sort cesse de se comporter comme un Projectile magique alors que le feu continue de brûler dans la Zone d'Effet pour la durée du Sort. Quiconque se trouve dans la Zone d'Effet au début d'un Round subit 1d10+6 Dégâts, qui ignorent les PA et gagne +1 État En flammes.",
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -9670,7 +9773,10 @@
                           }
                         },
                         "ignoreTB": false,
-                        "ignoreAP": true
+                        "ignoreAP": true,
+                        "typeDeDegats": {
+                          "id": "feu"
+                        }
                       },
                       {
                         "op": "condition",
@@ -9829,7 +9935,10 @@
                               ]
                             },
                             "ignoreTB": false,
-                            "ignoreAP": true
+                            "ignoreAP": true,
+                            "typeDeDegats": {
+                              "id": "feu"
+                            }
                           },
                           {
                             "op": "condition",
@@ -9853,7 +9962,21 @@
           "bypass": "all"
         }
       }
-    ]
+    ],
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "grands-feux-d-u-zhul",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "346b2881cdb182d2"
+        }
+      ]
+    }
   },
   {
     "id": "l-egide-d-aqshy",
@@ -9874,7 +9997,20 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "Vous vous enroulez dans une cape ardente d'Aqshy, qui concentre les flammes sous forme d'Égide. Vous êtes complètement immunisé aux Dégâts de feu non magiques, y compris les attaques de souffle des monstres et ignorez tout État En flammes que vous subissez. Vous recevez le Trait de créature Protection (9+) (voir page 341) contre les attaques de feu magiques, y compris les Sorts du Domaine du Feu.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "l-egide-d-aqshy",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "4ce87527cf9adb60"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -9886,7 +10022,7 @@
             "ops": [
               {
                 "op": "narrative",
-                "text": "L'Égide d'Aqshy : Vous êtes complètement immunisé aux Dégâts de feu non magiques, y compris les attaques de souffle des monstres et ignorez tout État En flammes que vous subissez. Vous recevez le Trait de créature Protection (9+) (voir page 341) contre les attaques de feu magiques, y compris les Sorts du Domaine du Feu."
+                "text": "L'Égide d'Aqshy : Vous êtes complètement immunisé aux Dégâts de feu non magiques, y compris les attaques de souffle des monstres et ignorez tous les États Enflammé que vous subissez. Vous recevez le Trait de créature Protection (9+) (voir page 341) contre les attaques de feu magiques, y compris les Sorts du Domaine du Feu."
               }
             ]
           }
@@ -9951,7 +10087,20 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "Vous enveloppez une épée de flammes magiques. L'arme possède Dégâts +6 et l'Atout Percutante (voir page 298), et quiconque est frappé par la lame gagne +1 État En flammes. Si les porteurs ne possèdent pas le Talent Magie des Arcanes (Feu), et obtiennent une maladresse lors d'une attaque avec l'Épée ardente, ils gagnent +1 État En flammes.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "l-epee-ardente-de-rhuin",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "512ac6ac354d24f3"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -10219,7 +10368,6 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "Vous focalisez une traînée ardente d'Aqshy pour créer un mur de flammes. Le Mur de feu est large d'un nombre de mètres égal à votre Bonus de Force Mentale, et épais de 1 mètre. Pour chaque +2 DR, vous pouvez allonger la longueur du Mur de feu d'un nombre de mètres égal à votre Bonus de Force Mentale. Quiconque traverse le mur de feu gagne 1 État En flammes et subit une frappe avec un nombre de Dégâts égal à votre Bonus de Force Mentale, traitée comme un Projectile magique.",
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -10266,7 +10414,10 @@
                           "de": "incantation"
                         },
                         "ignoreTB": false,
-                        "ignoreAP": false
+                        "ignoreAP": false,
+                        "typeDeDegats": {
+                          "id": "feu"
+                        }
                       },
                       {
                         "op": "condition",
@@ -10355,7 +10506,10 @@
                               ]
                             },
                             "ignoreTB": false,
-                            "ignoreAP": false
+                            "ignoreAP": false,
+                            "typeDeDegats": {
+                              "id": "feu"
+                            }
                           },
                           {
                             "op": "condition",
@@ -10428,7 +10582,10 @@
                               ]
                             },
                             "ignoreTB": false,
-                            "ignoreAP": false
+                            "ignoreAP": false,
+                        "typeDeDegats": {
+                          "id": "feu"
+                        }
                           },
                           {
                             "op": "condition",
@@ -10446,7 +10603,21 @@
           ]
         }
       }
-    ]
+    ],
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mur-de-feu",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "0f556ba1ba85f81c"
+        }
+      ]
+    }
   },
   {
     "id": "purification",
@@ -10475,7 +10646,20 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "Vous concentrez d'intenses flammes pour consumer le vice et la corruption dans une zone. Tout ce qui est inflammable s'embrase, et toutes les créatures dans la zone gagnent +DR État En flammes. Si l'endroit renferme une Influence corruptrice, telle que Dhar, une malepierre ou un objet empreint de Chaos, il va également se consumer et noircir en brûlant. Ce Sort peut être maintenu au delà de la durée du Sort en effectuant un Test de Focalisation Intermédiaire (+0) par rounds consécutifs. Le temps précis nécessaire pour éliminer l'Influence corruptrice sera déterminé par votre MJ. Pour vous donner une idée approximative, une petite quantité (plus petite qu'un gland) de malepierre, ou un objet souillé de Chaos mineur nécessite 10-Bonus de Force Mentale rounds (minimum 1 Round). Une plus grande quantité de malepierre – de la taille d'un poing – ou un objet empreint de Chaos plus puissant peut nécessiter le double de temps. Un puissant Artefact du Chaos peut demander des heures, voire plus… Voir page 182 pour plus de détails sur les Influences corruptrices.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "purification",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "323dbf7897736e9b"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -13210,7 +13394,6 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "En faisant appel au vent Doré, vous modifiez la densité des biens de votre cible, augmentant ou diminuant leur poids. Pour la durée du Sort, choisissez l'un des effets suivants pour quiconque se trouve dans la Zone d'Effet :\n\n• Considéré comme Surchargé de deux paliers supplémentaires\n\n• N'est pas considéré comme Surchargé\n\nVoir page 293 pour plus de détails sur l'Encombrement.",
     "effects": {
       "kind": "choix",
       "invite": "Quel effet sur la zone ?",
@@ -13265,7 +13448,21 @@
     "domainId": {
       "id": "metal"
     },
-    "family": "arcane"
+    "family": "arcane",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "plume-de-plomb",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 5,
+          "sum": "753123c110e9f1dc"
+        }
+      ]
+    }
   },
   {
     "id": "transmutation-de-chamon",
@@ -13294,7 +13491,20 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "Vous arrachez Chamon des métaux portés par vos ennemis, et de la terre elle-même, transformant brièvement la chair de vos ennemis en métal. Il s'agit d'un Projectile magique affectant tout ce qui se trouve dans la Zone d'Effet, avec une valeur de Dégâts égale à votre Bonus de Force Mentale ; le Sort ignore le Bonus d'Endurance et inflige +1 État Aveuglé, +1 État Assourdi et +1 État Sonné, qui persistent tous pour la durée du Sort. Toutes les cibles affectées gagnent +1 PA issu de l'or qui entoure leur corps, mais souffrent également de Suffocation (voir page 181). Si les cibles meurent pendant que le Sort est actif, elles sont enfermées de façon permanente dans une carapace de métaux communs, un macabre rappel des risques de la sorcellerie.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "transmutation-de-chamon",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "ed00c751d6da8804"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -14212,7 +14422,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "De fines volutes de brume violette vous connectent brièvement à votre cible, qui dépérit sous vos yeux. C'est considéré comme un Projectile magique avec Dégâts +6 qui ignore les PA et inflige +1 État Exténué. De plus, vous retirez tout État Exténué dont vous souffrez actuellement, et vous pouvez vous guérir un nombre de Points de Blessure égal à la moitié des Blessures subies par la cible, arrondi à l'entier supérieur.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "vol-de-vie",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "cab5b2be3643033f"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -14994,7 +15217,20 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "Vous invoquez une masse tourbillonnante de brume traversée d'ombres troublantes qui perturbent les sens. Tous ceux pris à l'intérieur de la brume qui ne possèdent pas le Talent Magie des Arcanes (Ombre) sont affectés par le Miasme, gagnant +1 État Aveuglé, +1 État Assourdi et +1 État Exténué, qui persistent pour la durée du Sort. Toute personne atteinte tentant de se déplacer doit réussir un Test de Perception Intermédiaire (+0), ou gagner un État À Terre. Si le Sort est dissipé alors qu'il est encore actif, toute personne affectée par le Sort doit réussir un Test d'Initiative Facile (+40), ou gagner un État Sonné.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "miasme-mystifiant",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "3096204817246469"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -15785,7 +16021,20 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "Vous faites en sorte que la peau de la cible devienne dure et rugueuse comme l'écorce d'un arbre. Tant qu'elle est affectée par le Sort, la cible gagne +2 à son Bonus d'Endurance, mais subit une pénalité de -10 en Agilité et Dextérité.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "48",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ecorce",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "1e63fb48c7920413"
+        }
+      ]
+    },
     "domainId": {
       "id": "vie"
     },
@@ -17596,7 +17845,20 @@
     "duration": {
       "kind": "instant"
     },
-    "desc": "Vous fixez votre regard sur une unique cible, qui doit également vous regarder. Effectuez un Test opposé d'Intimidation/Calme, en ajoutant à votre résultat le DR obtenu à votre Test d'Incantation. Votre adversaire subit 1 État Exténué par DR+2 d'écart avec vous. Si vous l'emportez de plus de DR+6, votre adversaire subit un État Brisé.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "49",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mauvais-il",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "42df2c072a2d9ba4"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -18958,7 +19220,28 @@
       },
       "plus": true
     },
-    "desc": "Vous canalisez le pouvoir de transformation du Chaos dans votre propre chair, sacrifiant temporairement votre forme mortelle sur l'autel de la volonté de votre dieu. Votre corps est déformé, prenant les aspects d'un démon loyal à votre dieu protecteur. Lancez 1d10 sur le Tableau de la page 78, et appliquez le Trait pertinent pour toute la durée du Sort. Pour chaque +2 DR, vous pouvez à la fois prolonger la durée et refaire un jet sur le Tableau. Si vous obtenez le Trait Démoniaque et que vous êtes réduit à 0 Blessure, votre âme est aspirée dans les Royaumes du Chaos, comme décrit dans les règles des Traits de créature.\n\n| 1d10 | Nurgle | Slaanesh | Tzeentch | Indivisible |\n| --- | --- | --- | --- | --- |\n| 1 | Grand | Démoniaque (6) | Souffle +9 (Feu) | Démoniaque (8) |\n| 2 | Souffle +7 (Corrosion et Poison) | Perturbant (Allure étrange) | Démoniaque (9) | Démoniaque (8) |\n| 3 | Démoniaque (7) | Peur (3) | Éthéré | Élite |\n| 4 | Maladie (Pourriture de Nurgle) | Frénésie | Peur (3) | Rapide |\n| 5 | Perturbant (Puanteur) | Immunité Psychologique | Vol (9) | Peur (3) |\n| 6 | Peur (3) | Mutation (jet sous le Tableau) | Magique | Vol (8) |\n| 7 | Infesté | Insensible à la douleur | Résistance à la Magie (2) | Rage |\n| 8 | Mutation (jet sous le Tableau) | Regard pétrifiant | Mutation (jet sous le Tableau) | Cornes +10 |\n| 9 | Régénération | Langue préhensile +6 (6 mètres) | Mutation (jet sous le Tableau) | Magique |\n| 10 | Vomissement | Venin | Lanceur de Sorts (au choix) | Attaque caudale (+10) |",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tableau-des-effets-de-l-allure-demoniaque",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "373e94d88879f3ff"
+        },
+        {
+          "kind": "blocs",
+          "sec": "allure-demoniaque",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "9f6205230b3bfc60"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -26288,6 +26571,9 @@
                   "perSL": {
                     "every": 1,
                     "amount": 1
+                  },
+                  "typeDeDegats": {
+                    "id": "feu"
                   }
                 },
                 {
@@ -26375,6 +26661,9 @@
                     "n": 1,
                     "sides": 10
                   }
+                },
+                "typeDeDegats": {
+                  "id": "feu"
                 }
               },
               {
@@ -26431,7 +26720,10 @@
                       "chaos"
                     ],
                     "ignoreTB": true,
-                    "ignoreAP": true
+                    "ignoreAP": true,
+                    "typeDeDegats": {
+                      "id": "feu"
+                    }
                   }
                 ]
               }
@@ -26490,7 +26782,10 @@
                       }
                     },
                     "ignoreTB": true,
-                    "ignoreAP": true
+                    "ignoreAP": true,
+                    "typeDeDegats": {
+                      "id": "feu"
+                    }
                   },
                   {
                     "op": "condition",
@@ -26531,7 +26826,10 @@
                         "peau-verte",
                         "mort-vivant",
                         "chaos"
-                      ]
+                      ],
+                      "typeDeDegats": {
+                        "id": "feu"
+                      }
                     }
                   ]
                 }
@@ -26637,7 +26935,20 @@
         "bonusOf": "sociabilite"
       }
     },
-    "desc": "Vous psalmodiez des bénédictions sur la puissance de Sigmar. Si vous portez un marteau, il est considéré comme Magique, inflige +(Bonus de Sociabilité) Dégâts et toute cible frappée reçoit l'État En flammes et l'État À Terre.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "43",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "marteau-ardent-de-sigmar",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "46faadbafcb6624f"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -29923,7 +30234,22 @@
       },
       "unit": "days"
     },
-    "desc": "Vous proclamez que Stromfels est le véritable Seigneur des mers et que les superstitions de ceux qui respectent Manann ne sont que des illusions. Une fois que le Miracle fait effet, lancez le dé dans le tableau qui suit et appliquez le résultat au score d'Humeur de Manann pour le navire à bord duquel vous vous trouvez actuellement (voir page 130). Ajoutez 1 au résultat du jet par Point de Péché que vous possédez.\n\n| Résultat du d10 | Effet |\n|---|---|\n| 1 à 4 | Stromfels triomphe ! Tant que le Miracle fait effet, considérez que l'Humeur de Manann est de 0. |\n| 5 à 8 | Stromfels s'élève ! Lancez 5d10. Le résultat peut être ajouté à l'Humeur de Manann si elle est actuellement négative, ou en être soustrait si elle est positive. |\n| 9 | Pas d'effet. L'Humeur de Manann est calculée normalement. |\n| 10 ou plus | Manann est provoqué ! Lancez 5d10. Soustrayez le résultat de l'Humeur de Manann. |",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "faire-fi-de-l-humeur-de-manann",
+          "secOcc": 1,
+          "b0": 2,
+          "finSec": "faire-fi-de-l-humeur-de-manann",
+          "finSecOcc": 2,
+          "b1": 0,
+          "sum": "bca7ea1476765d81"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -37798,7 +38124,20 @@
         "bonusOf": "force-mentale"
       }
     },
-    "desc": "Si la cible échoue un Test de **Force Mentale Intermédiaire (+0)**, elle devient désorientée. Lancez 1d10 pour déterminer son comportement pendant la Durée du Sort :\n\n| Lancer | Effet |\n| --- | --- |\n| 1–2 | Confuse : La cible doit réussir un Test de Force Mentale Intermédiaire (+0) pour effectuer des actions. |\n| 3–4 | Erre : La cible peut agir normalement, mais elle se déplace dans une direction aléatoire. |\n| 5–6 | Attaque : La cible charge la créature la plus proche et l'attaque. |\n| 7–8 | Ne fait rien : La cible ne peut que rester immobile et utiliser son Esquive. |\n| 9–10 | Se roule en boule : La cible reçoit l'Effet À Terre et est Sans défense (WFJDR, page 162). |",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "desorientation",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "f9614f3f5575af6a"
+        }
+      ]
+    },
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -40894,7 +41233,10 @@
                   "amount": 1
                 },
                 "ignoreTB": false,
-                "ignoreAP": false
+                "ignoreAP": false,
+                "typeDeDegats": {
+                  "id": "feu"
+                }
               }
             ]
           }
@@ -40994,7 +41336,10 @@
                               "de": "incantation"
                             },
                             "ignoreTB": false,
-                            "ignoreAP": false
+                            "ignoreAP": false,
+                            "typeDeDegats": {
+                              "id": "feu"
+                            }
                           }
                         ]
                       }
@@ -41110,7 +41455,10 @@
                 "op": "wounds",
                 "amount": 6,
                 "ignoreTB": false,
-                "ignoreAP": true
+                "ignoreAP": true,
+                "typeDeDegats": {
+                  "id": "feu"
+                }
               }
             ]
           }
@@ -42222,7 +42570,10 @@
                                     "de": "incantation"
                                   },
                                   "ignoreTB": false,
-                                  "ignoreAP": true
+                                  "ignoreAP": true,
+                                  "typeDeDegats": {
+                                    "id": "feu"
+                                  }
                                 }
                               ]
                             }
@@ -42286,7 +42637,10 @@
                     },
                     "ignoreTB": false,
                     "ignoreAP": false,
-                    "localisationAuHasard": true
+                    "localisationAuHasard": true,
+                    "typeDeDegats": {
+                      "id": "feu"
+                    }
                   }
                 ]
               }
@@ -42314,7 +42668,10 @@
                     },
                     "ignoreTB": false,
                     "ignoreAP": false,
-                    "localisationAuHasard": true
+                    "localisationAuHasard": true,
+                    "typeDeDegats": {
+                      "id": "feu"
+                    }
                   }
                 ]
               }
@@ -53288,7 +53645,10 @@
                         "op": "wounds",
                         "amount": 8,
                         "ignoreTB": false,
-                        "ignoreAP": false
+                        "ignoreAP": false,
+                        "typeDeDegats": {
+                          "id": "feu"
+                        }
                       }
                     ]
                   }
@@ -65576,5 +65936,86 @@
       "page": 82,
       "note": "HEPG 37 l.75"
     }
+  },
+  {
+    "id": "carreau-de-la-mort-ardente",
+    "type": "spells",
+    "label": "Carreau de la Mort ardente",
+    "ecole": "Magie des Arcanes",
+    "subType": null,
+    "cn": 4,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unit": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "descRef": {
+      "book": "salzenmund",
+      "ch": "56",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "rod-of-flaming-death-https-warhammerfantasy-fandom-com-wiki-rodofflamingdeath",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "87f3773cc95f5e21"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "si",
+      "condition": {
+        "kind": "woundsDealt",
+        "op": ">",
+        "value": 0
+      },
+      "alors": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "calme"
+          },
+          "difficulty": "accessible"
+        },
+        "reussite": {
+          "kind": "sequence",
+          "etapes": []
+        },
+        "echec": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "brise"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "source": {
+      "book": "salzenmund",
+      "page": 111,
+      "note": "Salzenmund 56 l.71"
+    },
+    "family": "arcane",
+    "missile": true,
+    "damage": 4,
+    "maison": "Le livre lance « Carreau » (LDB 47) : ce Sort en garde le NI, la portée et les Dégâts, et y ajoute l’effroi du sceptre. Il ne s’apprend pas."
   }
 ]

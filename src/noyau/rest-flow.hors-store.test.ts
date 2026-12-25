@@ -1,4 +1,4 @@
-import { auxDes, maladieAuxDes } from '../engine/maladie.testkit';
+import { enJours, auxDes, maladieAuxDes, tickDisease } from '../engine/maladie.testkit';
 /**
  * Modale de REPOS (noyau/restFlow) : offre par lieu/zone, choix PAR HÉROS (couchage + pitance,
  * orthogonaux), coût RAW (LDB 66), Exposition d'un campement (LDB 18 l.327-334). UNE NUIT comme
@@ -26,7 +26,7 @@ import { restSchema } from '../data/schemas/defs-scenes/effets';
 import { bibliothequeDe, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { categorieDeLEntreeDeLEnjeu, texteDeLEnjeu } from '../data/schemas/catalogue/enjeux';
-import { contractDisease, tickDisease, diseaseDefs } from '../engine/disease';
+import { contractDisease, diseaseDefs } from '../engine/disease';
 import { spellOps } from '../engine/flowCore';
 import { battleRng as battleRngFor } from './battleRng';
 import { seedBattleRng } from './battleRng';
@@ -544,7 +544,7 @@ describe('CHEMIN RÉEL — la règle d’une étape de maladie est celle du SYMP
     const dz = maladieAuxDes('blessure-purulente', battleRngFor(), undefined, catalogue)!;
     h.diseases = [...(h.diseases ?? []), dz];
     // Comme le helper de recette `__wfrp.disease(..., { phase:'active' })` : on AVANCE le vrai cycle.
-    if (dz.phase === 'incubation') tickDisease(h, dz.minutesLeft, auxDes(battleRngFor(), catalogue), () => {}, undefined, undefined, catalogue);
+    if (dz.phase === 'incubation') tickDisease(h, dz.minutesLeft, auxDes(battleRngFor(), catalogue), () => {}, undefined, catalogue);
     banc.setState((s) => ({ party: [...s.party] }));
     return h;
   }
@@ -577,7 +577,7 @@ describe('CHEMIN RÉEL — la règle d’une étape de maladie est celle du SYMP
 });
 
 describe('Contagion de proximité (LDB 20 l.206 ; MDG 14 l.208)', () => {
-  const verole = () => contractDisease('verole-urticante', { incubation: 0, duration: 5 }, banc.getState().catalogue)!;
+  const verole = () => contractDisease('verole-urticante', { incubation: 'instant', duration: enJours(5) }, banc.getState().catalogue)!;
 
   const aube = () => {
     const { gameTime, catalogue } = banc.getState();

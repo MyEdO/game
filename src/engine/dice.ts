@@ -77,6 +77,8 @@ export function plageNaturelle(spec: DiceSpec): { min: number; max: number } {
 
 /** Le résultat d'un `DiceSpec` pour un total NATUREL de ses dés : `naturel × fois + plus`. PUR. */
 export const totalDuDe = (dc: DiceSpec, naturel: number): number => naturel * (dc.fois ?? 1) + (dc.plus ?? 0);
+/** Le total moyen d'un `DiceSpec`. PUR. */
+export const moyenneDuDe = (dc: DiceSpec): number => totalDuDe(dc, dc.n * (dc.sides + 1) / 2);
 /** Un dé qui tombe, à la porte de l'appelant : son total. */
 export type LancerUnDe = (de: DiceSpec) => number;
 /** Un dé à cent faces. */

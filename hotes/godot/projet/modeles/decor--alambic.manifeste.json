@@ -1,0 +1,51 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "alambic"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "brique",
+      "palette": "corps",
+      "matiere": "prop--brique"
+    },
+    {
+      "nom": "cuivre",
+      "palette": "metal2",
+      "matiere": "prop--cuivre"
+    },
+    {
+      "nom": "vert",
+      "palette": "vet1",
+      "matiere": "prop--verre-bouteille-vert"
+    },
+    {
+      "nom": "ambre",
+      "palette": "vet2",
+      "matiere": "prop--verre-bouteille-ambre"
+    },
+    {
+      "nom": "gres",
+      "palette": "accent",
+      "matiere": "prop--terre-cuite"
+    },
+    {
+      "nom": "braise",
+      "palette": "corne",
+      "matiere": "prop--braises"
+    }
+  ],
+  "glb": {
+    "sha256": "ae408adb62f50c944556705ec8955c405732e2c64b321e742c5aa0186820698d",
+    "octets": 89100
+  }
+}

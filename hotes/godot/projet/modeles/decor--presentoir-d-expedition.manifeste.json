@@ -1,0 +1,51 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "presentoir-d-expedition"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "corde",
+      "palette": "cuir",
+      "matiere": "prop--corde"
+    },
+    {
+      "nom": "fer",
+      "palette": "metal",
+      "matiere": "prop--fer-noirci"
+    },
+    {
+      "nom": "laiton",
+      "palette": "metal2",
+      "matiere": "prop--laiton-dore"
+    },
+    {
+      "nom": "toile",
+      "palette": "vet1",
+      "matiere": "prop--toile-ecrue"
+    },
+    {
+      "nom": "cuir",
+      "palette": "corps",
+      "matiere": "prop--cuir-tanne"
+    },
+    {
+      "nom": "laine",
+      "palette": "vet2",
+      "matiere": "prop--laine"
+    }
+  ],
+  "glb": {
+    "sha256": "3741774a3642f5404853135a8f66430b22e9486a46cc3c75597d3e9eb5beeccb",
+    "octets": 146624
+  }
+}

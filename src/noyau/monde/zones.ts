@@ -71,7 +71,7 @@ export interface BattleZone {
   qui?: Condition;
   /** Aucun gain de Corruption pour les occupants tant que la zone est active (Protection de Phâ). */
   noCorruption?: boolean;
-  /** La lumière qu'elle jette de `centre`, son rayon résolu à la pose, ou ses cases noires (`entreesDeLaLumiere`). LDB 47 l.150-162 ;
+  /** La lumière qu'elle jette de `centre`, son rayon résolu à la pose, ou ses cases noires (`entreesDeLaVue`). LDB 47 l.150-162 ;
    *  VDM 08 l.365-374 */
   lumiere?: { centre: Pt; radiusM: number; tone?: string } | 'tenebres';
   /** Ce que la zone projette sur ceux qu'elle couvre (`aurasDuCombat`). VDM 02 l.349-351 */
@@ -526,10 +526,13 @@ export function decayZones(zones: BattleZone[] | undefined, now: number): { zone
 
 /** Ce que la zone `z` dit d'elle à ses effets sur `vise`, l'un des `presents` : son libellé, son entité, et le DR du
  *  lancer qui l'a posée tel que `vise` le subit, et sa Localisation. LDB 46 l.101 ; LDB 85 l.302 ; LDB 10 l.1026 ; LDB 48 l.286 */
-export const ctxDuPoseur = (z: BattleZone, vise: Combatant, presents: Combatant[], cat: Catalogue): Pick<OpsCtx, 'label' | 'source' | 'drDIncantation' | 'location'> => ({
-  label: z.label, ...(z.source ? { source: z.source } : {}), ...(z.location ? { location: z.location } : {}),
-  ...(z.drDIncantation === undefined ? {} : { drDIncantation: spellSLFor(z.drDIncantation, vise, zoneTalentSpellDRMod(presents, cat), cat) }),
-});
+export const ctxDuPoseur = (z: BattleZone, vise: Combatant, presents: Combatant[], cat: Catalogue): Pick<OpsCtx, 'label' | 'source' | 'drDIncantation' | 'location'> => {
+  const subi = { domainId: z.domainId, family: z.source?.kind === 'sort' ? entreeDe('spells', z.source.id, cat)?.family : undefined };
+  return {
+    label: z.label, ...(z.source ? { source: z.source } : {}), ...(z.location ? { location: z.location } : {}),
+    ...(z.drDIncantation === undefined ? {} : { drDIncantation: spellSLFor(z.drDIncantation, vise, zoneTalentSpellDRMod(presents, cat, subi), cat, subi) }),
+  };
+};
 
 /** Ce qu'une zone fait à `cible` : le Flow à jouer dans le contexte de son poseur (`jouerLaPriseDeZone`,
  *  `noyau/combat/triggeredTest.ts`), ou la raison qui l'en laisse indemne. */

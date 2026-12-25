@@ -3,6 +3,8 @@
  * - `AFFAIRE`, quatre étapes : un lieu ; un endroit, à la table de ce lieu ; un écart, à son dé modifié par le lieu ; un
  *   témoin que rien ne lit ;
  * - `PNJ`, à sortie « PNJ » : l'espèce, sa carrière, son Niveau, son sexe ;
+ * - `PNJ_A_CARACTERE`, le même et deux étapes que son profil ne lit pas : le témoin, vu, et l'endroit, tu ;
+ * - `CARACTERE` et `LIEN`, à sortie « héros » sous la règle `tables-de-personnage` : un témoin ; un lieu partagé avec un compagnon ;
  * - deux espèces, chacune à sa colonne : la première tire une carrière du cœur 4e à jumelle 5e, la seconde une carrière
  *   du cœur 4e sans jumelle ; une troisième, `SANS_PROFIL`, sans profil standard ;
  * - `TAVERNE`, à sortie « établissement » d'hébergement : une situation, le rang qu'elle décide, un nom, une cuisine, un
@@ -123,6 +125,20 @@ export const PNJ = {
     genre: 'pnj' as const, espece: { id: 'espece' }, carriere: { id: 'carriere' },
     niveau: { etape: { id: 'lieu' }, parRangee: { ville: 1, foret: 4 } }, sexe: { etape: { id: 'lieu' }, parRangee: { ville: 'M' as const, foret: 'F' as const } },
   },
+} satisfies Generateur;
+
+export const PNJ_A_CARACTERE = {
+  ...PNJ, id: idDeFixtureSousCatalogue('generateur', 'pnj-a-caractere-de-fixture', undefined, VIDE), label: 'PNJ à caractère de fixture',
+  etapes: [...PNJ.etapes, temoin, endroit], sortie: { ...PNJ.sortie, vues: ['temoin'] },
+} satisfies Generateur;
+const SOUS_REGLE = { genre: 'heros' as const, regle: { id: 'tables-de-personnage' as const } };
+export const CARACTERE = {
+  ...enveloppe, id: idDeFixtureSousCatalogue('generateur', 'caractere-de-fixture', undefined, VIDE), label: 'Caractère de fixture',
+  etapes: [temoin], sortie: SOUS_REGLE,
+} satisfies Generateur;
+export const LIEN = {
+  ...enveloppe, id: idDeFixtureSousCatalogue('generateur', 'lien-de-fixture', undefined, VIDE), label: 'Lien de fixture',
+  etapes: [lieu], sortie: { ...SOUS_REGLE, avec: true as const },
 } satisfies Generateur;
 
 const selon = (etape: string, tables: Readonly<Record<string, string>>) =>

@@ -33,6 +33,7 @@ import { hitLocationByShape } from '../engine/localisationDuCoup';
 import { entreeDeGeste, entreeDeJalon, type EntreeDuJournal, type RaisonDuRefus, type RecapTone } from '../engine/journal';
 import { fireWakeTriggers } from './clockHooks';
 import { betesHorsRencontre, porteurParId, possessionEnJeu } from './monde/combatants';
+import { placeDuPorteur } from './compagnies';
 import { touchActors } from './combatOrParty';
 import { reposDeLaScene } from './monde/scene';
 import { peutTenter, testValue } from '../engine/skills';
@@ -52,8 +53,8 @@ import {
   expositionDue,
   protegerDeLaMaladie,
   compterLaPerteLocalisee,
-  differerLeTestDeFin,
   difficulteDeContraction,
+  dansLaMaladie,
   localiserLaMaladie,
   tempsALEntretien,
   infectionsActives,
@@ -70,6 +71,7 @@ import {
   fixerLEcheanceDExposition,
   heaviestPossession,
   mettreALAbri,
+  partyHasTent,
   perilDExposition,
   dropHeaviestPossession,
   type ExposureKind,
@@ -77,32 +79,39 @@ import {
 import { applyForcedMarch } from '../engine/travel';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { startCascade, runCascadeImmediate, confierLaBorne } from './cascade';
-import { nightBands, bandeDeNuit, type NightRowApplier, nextExposureWave, exposureWaveBand } from './nightBands';
+import { nightBands, bandeDeNuit, ISSUES_DUES, type NightRowApplier, nextExposureWave, exposureWaveBand } from './nightBands';
 import { EXPOSURE_BAND_KINDS } from './bandesDExposition';
 import { idDansLaSequence, monoStep, choiceStep, displayStep, pousseSi, tableStep, testeurDOffice } from './rollSeam';
 import { jouerLaRangee } from './rangeesDeTable';
 import { enjeuDuTirage } from './verdictsDInterlude';
 import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
-import { porteursABord, porteursDeMaladies, porteursDesBetes, type PorteurABord } from './shipCrew';
+import { porteursABord, porteursDeMaladies, porteursDesBetes } from './shipCrew';
 import { slBonus } from '../engine/formule';
 import { appliquerContagion, appliquerLeRisqueDeContagion, etapesDeContagion, type ContagionSpec } from './contagion';
 import { etapeDuRecalcul } from './jaugesALaPorte';
-import { etapeDeLEpreuve, etapeDuTemps } from './maladiesALaPorte';
+import { etapeDeLEpreuve, etapeDuRisque, etapeDuTemps } from './maladiesALaPorte';
+import { membresALaSceneDuGroupe, serviceDuLieu } from './lieuDeLaReserve';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
-import { calculerLesTestsDExposition, incubationPendantLeVoyage } from './expositionAMaladie';
+import { calculerLesTestsDExposition, exposer, groupeAuMemeLieu, incubationPendantLeVoyage, type GroupeExpose } from './expositionAMaladie';
 import { WORLD_STEP_OWNER } from './pendings';
 import { type BuiltCascadeStep } from './stepBrand';
 import type { CascadeStep, CascadeStepMeta, Cloture, PendingCascade } from './pendings';
 import { isRation } from '../engine/items';
 import {
+  aCourtDeVivres,
   feedFromMeal,
   appliquerLeTestDePrivation,
   donnerLesRations,
   jourSansSoins,
   type Besoin,
   nourrirParLeFourrage,
+  vivresAssuresParmi,
 } from '../engine/provisions';
-import { forageYield, severiteDExposition } from '../engine/travelStages';
+import {
+  forageYield,
+  type Weather,
+  severiteDExposition,
+} from '../engine/travelStages';
 import { toBrass, fromBrass, priceToMoney, toMoney, type Money } from '../engine/money';
 import { bourseCouvre, condCtx, payFromGroup } from './bourseFlow';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -122,7 +131,7 @@ import { appliquerLEchecDePrivation, appliquerLeDeDePrivation } from './echecDeP
 import { appliquerLEchecDExposition, appliquerLeDeDExposition } from './echecDExposition';
 import { continueTravelAfterNight } from './travelFlow';
 import { expositionDeLaNuit } from './combatFlow';
-import { meteoDuLieu } from './meteoDuLieu';
+import { meteoDuLieu, tempsSubiPar } from './meteoDuLieu';
 import { localisationTiree, tableDeLocalisation, tablesDeLocalisation } from './tablesDeLocalisation';
 import { bus, EVT } from './bus';
 import type { Jeu } from './etat';
@@ -321,8 +330,7 @@ function reprendreLeRepos(get: Get, set: Set, reprise: RepriseDuRepos): void {
     if (phase.genre === 'horloge') {
       const { pas } = phase;
       const minutes = pas.fin - pas.debut;
-      const dormeurs = [...porteursABord(get, set).filter(({ id }) => id !== WORLD_STEP_OWNER), ...porteursDesBetes(get, set)];
-      const contagion = calculerLesTestsDExposition(get, set, minutes, [dormeurs]);
+      const contagion = calculerLesTestsDExposition(get, set, minutes, [groupeAuMemeLieu(get, set)]);
       const avant = comptePorteursDeSuite(get());
       get().avancerLHorloge(minutes);
       phase = { genre: 'entretien', contagion, pas };
@@ -391,15 +399,22 @@ function etapesDesDormeurs(get: Get, journee: Parameters<typeof nuitDuDormeur>[2
   return { etapes, journal };
 }
 
-/** Une bête couche avec son propriétaire (`avec-son-proprietaire`). LDB 20 l.206 ; LDB 66 l.28 ; MDG 14 l.208 ; #6306 */
-function groupesDeLaNuit(get: Get, set: Set, p: PendingRest): PorteurABord[][] {
-  const parCouchage = new Map<RestLodging, PorteurABord[]>();
+/** Une bête couche avec son propriétaire (`avec-son-proprietaire`), un membre de la réserve logé à la scène du groupe à son
+ *  couchage, hors d'une chambre. LDB 20 l.206 ; LDB 66 l.28 ; MDG 14 l.208 ; #6306 */
+function groupesDeLaNuit(get: Get, set: Set, p: PendingRest): GroupeExpose[] {
+  const parCouchage = new Map<RestLodging, GroupeExpose>();
   for (const porteur of [...porteursABord(get, set), ...porteursDesBetes(get, set)]) {
     const couchage = porteur.id === WORLD_STEP_OWNER ? 'bord' : p.perHero[possessionEnJeu(get(), porteur.id)?.ownerId ?? porteur.id]?.lodging;
     if (!couchage) continue;
-    const groupe = parCouchage.get(couchage) ?? [];
-    groupe.push(porteur);
-    parCouchage.set(couchage, groupe);
+    parCouchage.set(couchage, [...(parCouchage.get(couchage) ?? []), porteur]);
+  }
+  // MyEdO/game#5315
+  const s = get();
+  for (const { heros, lieu } of membresALaSceneDuGroupe(s)) {
+    const dormeur = placeDuPorteur(s, heros.id)?.heros ?? heros;
+    if (dormeur.dead) continue;
+    const { couchage } = serviceDuLieu(dormeur, lieu.noeud, s);
+    if (couchage && !lireLaChambre(couchage)) parCouchage.set(couchage, [...(parCouchage.get(couchage) ?? []), ...exposer(s, [heros])]);
   }
   return [...parCouchage.values()];
 }
@@ -477,23 +492,26 @@ function suitesPuisVague(get: Get, band: CascadeStep | undefined, suites: readon
 }
 
 /** Fin de Durée : résolution ET réconciliation des États portés par un passif (LDB 20 l.188) en UN geste —
- *  `applyDiseaseEnd` (engine/rest) est le foyer unique, ici comme dans toute autre voie. Une Durée encore écoulée
- *  doit son Test, inséré à l'issue du précédent (MDG 14 l.220). */
+ *  `applyDiseaseEnd` (engine/rest) est le foyer unique, ici comme dans toute autre voie. Les Tests que doit la maladie qui
+ *  reste, sa Durée encore écoulée ou les minuits qu'elle attendait, s'insèrent à l'issue du précédent (MDG 14 l.220). */
 const appliquerLaFinDeDuree = bandeDeNuit((get, set, band, row, hero, ctx) => {
   const cat = get().catalogue;
   const diseaseName = String(row.meta?.diseaseName ?? '');
   const suivant: DeferredUpkeepTest[] = [];
   const defer = differe(get, set, hero, Number(band.meta?.day), (test) => { suivant.push(test); }, cat);
-  const applique = applyDiseaseEnd(hero, diseaseName, row.result!.success, row.result!.sl, tempsALEntretien(defer, cat), cat, crochetsDeBlessure(get, set).onPerteHorsCoup);
-  const dz = hero.diseases?.find((d) => d.id === diseaseName && d.endTestPending);
-  if (dz) differerLeTestDeFin(hero, dz, defer, cat);
+  const issue = issueDeTest(row.result!, { requis: 0 }, cat);
+  const ouvrir = tempsALEntretien(defer, cat);
+  const incubation = incubationPendantLeVoyage(get);
+  const applique = applyDiseaseEnd(hero, diseaseName, issue,
+    (ops) => opsDeLaSource(get, set, hero, ops, { kind: 'maladie', id: diseaseName }, { issue, onTempsDeMaladie: ouvrir }),
+    ouvrir, defer, incubation && ((id) => incubation(hero.id, id)), cat, crochetsDeBlessure(get, set).onPerteHorsCoup);
   return { applique, insert: deferredUpkeepSteps(get(), suivant, ctx.steps.length, cat) };
 });
 
 /** Les ops `ops` de `source` (une maladie, ou l'origine d'un symptôme octroyé), jouées à son porteur `hero` : elle est l'entité
  *  SOURCE de ce qu'elles infligent. */
 function opsDeLaSource(get: Get, set: Set, hero: Combatant, ops: readonly GameOp[], source: EffectSource | undefined,
-  ctx: Pick<OpsCtx, 'location' | 'issue'>): EntreeDuJournal[] {
+  ctx: Pick<OpsCtx, 'location' | 'issue' | 'onTempsDeMaladie'>): EntreeDuJournal[] {
   const { forgerUnId, catalogue } = get();
   return jouerDesOps(get, set, hero, ops, { idNeuf: forgerUnId, auteurId: null, ...(source ? { source } : {}), catalogue, ...ctx });
 }
@@ -511,16 +529,17 @@ const UPKEEP_STEP_ICON: Record<string, IconId> = {
 /** Un Échec pose un État Exténué au porteur de la rangée. LDB 09 l.554 */
 const extenueSurEchec = bandeDeNuit((get, _set, _band, row, hero) => (row.result!.success ? {} : { applique: poserLEtat(hero, COND.extenue, 1, get().catalogue) }));
 
-/** Le Test de marche forcée du marcheur `h` (`testDeRegle`), étape de nuit. LDB 51 l.195 */
-export function etapeDeMarcheForcee(h: Combatant, cat: Catalogue): BuiltCascadeStep | undefined {
+/** Le Test de marche forcée du marcheur `h` (`testDeRegle`) sous le temps `temps` qu'il subit (`tempsSubiPar`), étape de
+ *  nuit. LDB 51 l.195 ; EDOC 08 l.82 */
+export function etapeDeMarcheForcee(h: Combatant, temps: Weather | undefined, cat: Catalogue): BuiltCascadeStep | undefined {
   const test = testDeRegle('temps-de-voyage', 'marche-forcee', cat);
   return monoStep({ id: `march-${h.id}`, kind: 'marche-forcee', actor: h, label: dataLabel(test.label), icon: 'voyage/a-pied',
-    difficulty: test.difficulty, stake: stakeRef('nuit', 'marche-forcee', undefined, cat), ligne: { test: { skill: test.skill, contexte: 'etat' } } }, cat);
+    difficulty: test.difficulty, stake: stakeRef('nuit', 'marche-forcee', undefined, cat), ligne: { test: { skill: test.skill, contexte: 'etat' }, temps } }, cat);
 }
 
 /** Les Tests de marche forcée des marcheurs `ids` encore en vie du groupe. LDB 51 l.195 */
 export const etapesDeLaMarche = (get: Get, ids: readonly string[]): BuiltCascadeStep[] =>
-  get().party.flatMap((h) => (ids.includes(h.id) && !h.dead ? etapeDeMarcheForcee(h, get().catalogue) ?? [] : []));
+  get().party.flatMap((h) => (ids.includes(h.id) && !h.dead ? etapeDeMarcheForcee(h, tempsSubiPar(get(), h.id), get().catalogue) ?? [] : []));
 
 /** CRB 038 l.31, CRB 039 l.173-175. Les avances sans repos peuvent franchir plusieurs
  *  minuits. Recalculer le jet du lendemain après l'issue validée du jour, y compris
@@ -585,10 +604,13 @@ function ordreDuPourvoi(campeurs: readonly Combatant[], cat: Catalogue): Combata
   return campeurs.map((h, i) => ({ h, i, k: cle(h) })).sort((a, b) => a.k - b.k || a.i - b.i).map(({ h }) => h);
 }
 
-/** Le camp des `campeurs` d'une compagnie, à l'aube du jour `day` : l'étape de son premier testeur (`etapeDuCamp`), à
- *  mettre en bande (`nightBands`). LDB 09 l.554 ; LDB 12 l.189 ; MyEdO/game#6112 */
+/** Le camp des `campeurs` d'une compagnie, à l'aube du jour `day` : l'étape de son premier testeur (`etapeDuCamp`) parmi ceux
+ *  que le Test aurait à pourvoir, à mettre en bande (`nightBands`) ; sous une tente (`partyHasTent`), qui a ses vivres
+ *  (`aCourtDeVivres`) est déjà pourvu, valeur maison. LDB 09 l.554 ; LDB 12 l.189 ; MyEdO/game#6112 ; MyEdO/game#7616 */
 export function etapesDuCamp(campeurs: Combatant[], camp: Pick<ChaineDuCamp, 'day' | 'difficulte' | 'expose'>, cat: Catalogue): BuiltCascadeStep[] {
-  const st = etapeDuCamp(campeurs, { ...camp, campeurs: campeurs.map((h) => h.id), pourvus: [], testes: [] }, cat);
+  const demunis = partyHasTent(campeurs) ? aCourtDeVivres(campeurs, vivresAssuresParmi(campeurs) ? 0 : 1, cat) : campeurs;
+  const pourvus = campeurs.filter((h) => !demunis.includes(h)).map((h) => h.id);
+  const st = etapeDuCamp(demunis, { ...camp, campeurs: campeurs.map((h) => h.id), pourvus, testes: [] }, cat);
   return st ? [st] : [];
 }
 
@@ -651,7 +673,7 @@ export function deferredUpkeepSteps(
       continue;
     }
     const h = porteurParId(s, t.heroId);
-    if (!h || h.dead || attendSonDestin(s, h)) continue;
+    if (!h || h.dead || (attendSonDestin(s, h) && !ISSUES_DUES.has(t.kind))) continue;
     if (t.kind === 'temps-de-maladie') {
       pousseSi(steps, etapeDuTemps(id, h.id, t, { day: t.day }));
       continue;
@@ -664,6 +686,10 @@ export function deferredUpkeepSteps(
       pousseSi(steps, etapeDeLEpreuve(id, h.id, t.tirage.epreuve, dataLabel(t.label), { day: t.day }, cat));
       continue;
     }
+    if (t.kind === 'risque-de-maladie') {
+      steps.push(etapeDuRisque(id, h.id, t, cat));
+      continue;
+    }
     // MSRC 16 l.140 ; LDB 20 l.176
     if (t.tirage) {
       pousseSi(steps, tableStep({ id, kind: t.kind, label: dataLabel(t.label), icon: UPKEEP_STEP_ICON[t.kind],
@@ -674,7 +700,7 @@ export function deferredUpkeepSteps(
       // La compétence se DÉRIVE des ids quand le producteur les porte (Dessoûlage = Résistance à
       // l'alcool, LDB 09 l.485) ; sans ids, le repli reste la Résistance de l'entretien (LDB 18 l.338).
       icon: UPKEEP_STEP_ICON[t.kind] ?? 'navigation/des', rollLabel: testSkillLabel(t.test ?? {}, cat) ?? SKILL_RESISTANCE(cat),
-      difficulty: t.difficulty,
+      difficulty: t.difficulty, ...(t.contexte ? { contexte: t.contexte } : {}),
       // L'ENTRÉE JOUÉE (le symptôme dû ce jour) entre dans la clé : le renvoi descend à SA fiche.
       stake: stakeRef('nuit', t.kind, { entryId: symptomOf(t.meta as CascadeStepMeta | undefined) }, cat),
       // Ligne montée par le wrapper d'entretien (`upkeep.ts`, `rollStep`) AU MOMENT du Test dû : la
@@ -792,7 +818,7 @@ function construireLesEtapesDeLaNuitReglee(
 }
 
 /** LDB 66 l.12-16 */
-function serviceBrass(id: string, cat: Catalogue): number {
+export function serviceBrass(id: string, cat: Catalogue): number {
   const service = entreeDe('trappings', id, cat);
   if (!service) throw new Error(`restCost : tarif de service introuvable au catalogue "${id}" (trappings.json).`);
   return toBrass(priceToMoney(service.price));
@@ -1391,8 +1417,9 @@ export const TABLES = {
       const before = hero.wounds.current;
       const sortie: Applique = [];
       const { catalogue } = get();
+      const journee = garanti(row.meta?.journee, row.id, 'journée de la récupération');
       const jour = {
-        journeesDeRepos: journeesDeRepos(hero, garanti(row.meta?.journee, row.id, 'journée de la récupération'), catalogue),
+        journeesDeRepos: journeesDeRepos(hero, journee, catalogue),
         ...(momentDeLaRecuperation(catalogue) === 'finDuJour' ? { blessuresARecuperer: solderLaRecuperation(hero, Number(row.meta?.day ?? band.meta?.day)) } : {}),
       };
       applyRecoveryDay(hero, { sl: row.result!.sl, success: row.result!.success }, sortie, catalogue, jour);
@@ -1496,10 +1523,8 @@ export const TABLES = {
     'plaie-ouverte': bandeDeNuit(denouerLaPlaie),
     'infection-plaie': bandeDeNuit(denouerLaPlaie),
     'maladie-test-quotidien': bandeDeNuit((get, set, _band, row, hero) => {
-      // Échec d'un Test de cycle quotidien → applique ses ops d'échec (`meta.opsEchec`), via applyOps. Couvre
-      // les DEUX porteurs de ce canal : le Test d'un SYMPTÔME (`onTick` — Blessé → contractDisease
-      // 'blessure-purulente', Toxine, Vers) ET le Test porté par la MALADIE (`DiseaseDef.dailyTest` —
-      // pneumonie, EDOC 08 l.104-108). Donnée-driven : aucun id n'est nommé ici.
+      // Le Test d'un symptôme (`onTick`) ou de la maladie (`DiseaseDef.dailyTest`), ses ops d'échec en `meta.opsEchec`.
+      // LDB 20 l.145 ; EDOC 08 l.104-108
       if (row.result!.success) return {};
       const opsEchec = row.meta?.opsEchec ?? [];
       // L'issue du Test (DR négatif de l'échec) → alimente `rollTable{drAjoute}` (Vers de carie : « ajoutez le
@@ -1560,8 +1585,9 @@ export const TABLES = {
       if (jet.success) return {};
       const issue = issueDeTest(jet, { requis: 0 }, catalogue);
       const lieu = hitLocationByShape(reverseRoll(jet.roll), hero.bodyShape, catalogue);
-      const ops = flattenFlow(noeud.echec, { ...condCtx(get), location: lieu, issue }, catalogue).flatMap((e) => (e.type === 'ops' ? e.ops : []));
       const source = garanti(row.meta?.source, symptome, 'origine de la fin du symptôme');
+      const echec = flattenFlow(noeud.echec, { ...condCtx(get), location: lieu, issue }, catalogue).flatMap((e) => (e.type === 'ops' ? e.ops : []));
+      const ops = source.kind === 'maladie' ? dansLaMaladie(echec, source.id) : echec;
       return { applique: [
         entreeDeFait(hero, { genre: 'localisation', cible: hero.id, camp: campOf(hero), valeur: lieu }, { entite: source }),
         ...opsDeLaSource(get, set, hero, ops, source, { location: lieu, issue }),

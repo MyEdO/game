@@ -39,7 +39,7 @@ export const GATES_D_ACTION = [
   'mouvement-intact', 'mouvement-restant-fantassin', 'deplacement-annulable', 'charge-possible', 'mouvement-restant', 'desengagement',
   'course-possible', 'depense-offerte', 'determination-en-reserve', 'attaque-libre-frenesie', 'pietinement-gratuit', 'set-commutable', 'etat-porte', 'sans-l-etat',
   'remede-atteignable', 'etat-recuperable-par-test', 'geste-offert-ouvert', 'sous-l-ivresse', 'avantage-sous-plafond', 'tir-immobile-armable', 'tir-dans-le-tas-armable',
-  'battement-cible-eligible', 'distraire-cible-eligible', 'sort-focalisable', 'mains-pour-le-grimoire', 'consommable-prenable', 'coop', 'equipage-suffisant', 'navire-action',
+  'battement-cible-eligible', 'distraire-cible-eligible', 'sort-focalisable', 'magie-du-tour-ouverte', 'incantation-libre-ouverte', 'mains-pour-le-grimoire', 'consommable-prenable', 'coop', 'equipage-suffisant', 'navire-action',
   'arme-a-recharger', 'arme-qui-entrave', 'chanteur-disponible', 'pieces-au-navire', 'fantassin', 'pas-deja-en-joue', 'cible-a-viser', 'set-de-melee', 'tireur',
   'arme-de-repousse', 'engage', 'battement-connu', 'distraire-connu', 'frenesie-possible', 'equipe-a-aider', 'monte', 'monture-dans-l-etat', 'monture-a-diriger', 'poste-servi',
   'a-la-barre', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', 'mouvement-non-entame',
@@ -52,7 +52,7 @@ export type GateDAction = (typeof GATES_D_ACTION)[number];
 /** Les SÉLECTEURS de candidats qu'une action nomme (`candidates`), implémentés par `ACTION_CANDIDATES`. */
 export const SELECTEURS_D_ACTION = [
   'montures-adjacentes', 'stations-a-prendre', 'pieces-servables', 'piece-poussable', 'cibles-soin', 'cibles-aspersion', 'sorts-dissipables',
-  'sorts-a-dissiper', 'competences-avantage', 'attaques-de-trait', 'attaques-de-zone', 'sorts-du-heros', 'parchemins', 'etats-retirables', 'gestes-offerts', 'gestes-offerts-de-mouvement', 'gestes-offerts-gratuits',
+  'sorts-a-dissiper', 'competences-avantage', 'attaques-de-trait', 'attaques-de-zone', 'sorts-du-heros', 'sorts-en-action-gratuite', 'parchemins', 'etats-retirables', 'gestes-offerts', 'gestes-offerts-de-mouvement', 'gestes-offerts-gratuits',
   'consommables', 'objets-portes', 'armes-a-distance', 'armes-a-recharge', 'armes-qui-entravent', 'munitions-compatibles', 'manoeuvres-sur-soi',
   'manoeuvres-sur-soi-gratuites', 'sets-d-armes', 'objets-au-sol', 'allies-a-portee-de-voix', 'allies-sans-bouclier-adjacents', 'cibles-de-la-monture',
 ] as const;
@@ -66,7 +66,7 @@ export const RUNS_D_ACTION = [
   'quitterLeCombat', 'gagnerLAvantage', 'seRemettre', 'jouerLeGesteOffert', 'seRelever', 'seMettreATerre', 'faireUnBattement', 'tenterDeDistraire', 'tenterDeDesarmer', 'entrerEnFrenesie',
   'manoeuvrerSurSoi', 'monterEnSelle', 'mettrePiedATerre', 'calmerLaMonture', 'dirigerLaMonture', 'prendreLaStation', 'servirLePoste', 'quitterLePoste', 'pousserLEngin', 'aiderLEquipe',
   'transmettreLeMomentum', 'encourager', 'tenterDIntimider', 'transmettreLeMomentumAuRang', 'transmettreLaProtection', 'manoeuvrerLeNavire', 'chanterLaChanson', 'annulerLeDeplacement', 'terminerLeTour',
-  'utiliserLObjet', 'poserLObjet', 'ramasserLObjet', 'incanterLeSort', 'focaliserLeSort', 'dissiperLeSort', 'prendreLaPanoplie', 'basculerLaVisiere',
+  'utiliserLObjet', 'poserLObjet', 'ramasserLObjet', 'incanterLeSort', 'incanterEnActionGratuite', 'focaliserLeSort', 'dissiperLeSort', 'prendreLaPanoplie', 'basculerLaVisiere',
   'immuniserALaPsychologie', 'ignorerLesCritiques', 'ignorerLIvresse', 'retirerUnEtat', 'lancerLeRound', 'leverLaMain', 'fermerLeBalayage',
   'renoncerALaSecondeFrappe', 'renoncerALaCarte', 'renoncerALaZone', 'desarmerLaBatterie', 'validerLaDesignation', 'resterSurPlace', 'quitterLaFocalisation',
 ] as const;

@@ -214,6 +214,8 @@ export interface SceneEntity {
     charAdvances?: Partial<Record<import('../../engine/types').CharKey, number>>;
     /** Gabarits de créature appliqués au profil au spawn, et leurs choix (`refusDesGabarits`). CRB 113 ; MyEdO/game#6005 */
     gabarits?: import('../../data/schemas/grammaire/gabaritDeCreature').GabaritApplique[];
+    /** Ses emplacements rapides au début du combat, recopiés sur son combattant (`Combatant.barre`). MyEdO/game#7796 */
+    barre?: import('../../engine/types').DispositionConsole;
     /** Invisible en EXPLORATION (embuscade) : n'apparaît qu'au combat. `false`/absent = PNJ visible
      *  qui devient hostile au déclenchement. */
     hiddenUntilCombat?: boolean;
@@ -468,10 +470,10 @@ export const CHAMPS_DU_PLAN = [
   'dimensions', 'metresPerTile', 'reliefDefaults', 'layers', 'walls', 'entities', 'flags', 'effectZones', 'zoneJouable',
 ] as const satisfies readonly (keyof Scene)[];
 
-/** Les champs de la scène que lit son volume (`volumeDuMonde`, `src/noyau/monde/volume/volume.ts`) : ceux du plan, et
- *  l'architecture, les emprises, leurs bâtiments et la toiture d'où se posent le bâti et ses ornements (`ornementsDuBati`). Le type de sa vue
+/** Les champs de la scène que lit son volume (`volumeDuMonde`, `src/noyau/monde/volume/volume.ts`) : ceux du plan, son
+ *  déplacement, et l'architecture, les emprises, leurs bâtiments et la toiture d'où se posent le bâti et ses ornements (`ornementsDuBati`). Le type de sa vue
  *  (`SceneDuVolume`), sa projection et les dépendances de son mémo en sont tirés. */
-export const CHAMPS_DU_VOLUME = [...CHAMPS_DU_PLAN, 'architecture', 'batiments', 'emprises', 'roofDefaults'] as const;
+export const CHAMPS_DU_VOLUME = [...CHAMPS_DU_PLAN, 'architecture', 'batiments', 'deplacement', 'emprises', 'roofDefaults'] as const;
 
 /** Les champs de la scène que lisent ses nappes de toit (`resolveNappes`, `buildRoofs`), corps et emprises, et ses couronnes
  *  (`couronnesDuMonde`, `src/noyau/monde/volume/volume.ts`) : le type de leur vue (`SceneDesToits`,

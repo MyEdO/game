@@ -36,6 +36,7 @@ import { suspendSource } from '../engine/suspension';
 import { passiveMods } from '../engine/trauma';
 import { applyOps } from '../engine/ops';
 import { gameOpSchema, mecaniqueDe, CHAMPS_EXCLUS_DE_CARRIED } from '../data/schemas/grammaire/mecanique';
+import { versDisque } from '../data/schemas/grammaire/prose';
 import { entree as spellEntreeSchema } from '../data/schemas/defs/spells';
 import type { Combatant, ActiveEffect } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -343,7 +344,7 @@ describe('op `condition { carried }` — refus NOMINATIFS (#1695)', () => {
   });
 
   it('un Sort à Durée INSTANTANÉE portant un `carried` est refusé au parse du document', () => {
-    const { variants: _deCoeur, ...base } = findSpellById(CHAMON)!;
+    const { variants: _deCoeur, ...base } = versDisque(findSpellById(CHAMON)!);
     const ok = parserSousCatalogue(spellEntreeSchema, JSON.parse(JSON.stringify(base)), catalogueDuProcessus());
     expect(ok.success, 'le Sort RÉEL, à Durée en Rounds, doit passer').toBe(true);
     const instantane = { ...JSON.parse(JSON.stringify(base)), duration: { kind: 'instant' } };

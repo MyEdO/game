@@ -123,7 +123,7 @@ interface SansFourchette {
 
 /** Trait posé dont la fourchette est tirée et l'Indice évalué : ce que `resoudreTrait` résout. Une `TraitPose`
  *  n'y passe que par `traitsDuPorteur`, ou quand sa forme littérale n'a ni fourchette ni formule. */
-export type PoseTiree = Omit<TraitPose, 'plage' | 'value' | 'confere'> & SansFourchette & { value?: number; confere?: readonly PoseTiree[] };
+export type PoseTiree = Omit<TraitPose, 'plage' | 'value' | 'confere'> & Pick<TraitInstance, 'talentsInclus'> & SansFourchette & { value?: number; confere?: readonly PoseTiree[] };
 
 /**
  * Trait RÉSOLU, l'instance que le jeu lit (`Combatant.traits`) : rendu d'un Trait posé (`TraitPose`,
@@ -177,6 +177,9 @@ export interface TraitInstance extends SansFourchette {
   confere?: TraitInstance[];
   /** ZI 13 l.224, l.240, l.242 ; Guide de Frenchy, chap. 26, ligne 882 */
   profilDArme?: TraitPose['profilDArme'];
+  /** Les Dégâts en plus des Talents que l'Indice imprimé compte déjà, posés à la naissance (`posesAuxTalentsInclus`,
+   *  `noyau/monde/spawn.ts`). LDB 85 l.35 ; MyEdO/game#7793 */
+  talentsInclus?: number;
 }
 
 /**
@@ -199,7 +202,7 @@ export interface PorteurDeTraits {
 
 /** Les poses résolues pour `porteur` : fourchette rendue par `fourchette` sur la graine `graine:id#rang`, Indice formulé
  *  évalué, Traits conférés résolus à leur tour sous la graine de l'attaque qui les confère. */
-function poserPour(poses: readonly TraitPose[], porteur: PorteurDeTraits, fourchette: Fourchette, graine: string, dejaPortes: TraitsDesignes): PoseTiree[] {
+function poserPour(poses: readonly (TraitPose & Pick<TraitInstance, 'talentsInclus'>)[], porteur: PorteurDeTraits, fourchette: Fourchette, graine: string, dejaPortes: TraitsDesignes): PoseTiree[] {
   const rangs = new Map<string, number>();
   for (const t of dejaPortes) rangs.set(t.id, (rangs.get(t.id) ?? 0) + 1);
   return poses.map(({ plage, value, confere, ...pose }) => {

@@ -26,7 +26,7 @@ export interface GesteDeJustice { heros: string; detenu?: true; op: Extract<Game
 /** La table par laquelle un hors-la-loi se fait reconnaître. DSLF 097 l.17 */
 const TABLE_DU_HORS_LA_LOI = 'hors-la-loi-reconnu';
 /** La table du recherché qu'un chasseur remet à la justice. DSLF 085 l.5-11 */
-const TABLE_DU_CAPTIF = 'sanction-du-guet';
+export const TABLE_DU_CAPTIF = 'sanction-du-guet';
 /** La table de qui tue un recherché dû vivant. DSLF 102 l.21 */
 const TABLE_DU_MEURTRIER = 'meurtre-d-un-recherche';
 /** Le nombre de tours où un délit garde le Guet en éveil au lieu où il fut commis, valeur maison du tour. */
@@ -95,6 +95,9 @@ function gestesDesChasses(s: Jeu): GesteDeJustice[] {
     return heros === undefined ? [] : [{ heros, op: { op: 'rangeeDeTable', table: { id: fait.issue === 'pris' ? TABLE_DU_CAPTIF : TABLE_DU_MEURTRIER }, valeur: 1 } }];
   });
 }
+
+/** Les héros que la justice juge à ce tour : ceux que ses chasses lui amènent, et les vaincus qu'elle arrête. PUR. */
+export const attendusParLaJustice = (s: Jeu & CatalogueDeLaPartie): ReadonlySet<string> => new Set([...gestesDesChasses(s), ...gestesDArrestation(s)].map((g) => g.heros));
 
 /** Les gestes de la justice du tour, dans l'ordre : ceux de ses chasses (`gestesDesChasses`), les arrestations des autres, les hors-la-loi au lieu qui les a mis hors la loi, le
  *  délit de chaque compagnie de l'IA que son but `sevir` tient à sa cible, sans y être vaincue ni cachée, par l'auteur de ce tour (`auteurDuDelit`). DSLF 084 ;

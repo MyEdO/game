@@ -2330,5 +2330,20 @@
       "page": 310,
       "note": "LDB 76 l.15-29"
     }
+  },
+  {
+    "id": "elfe-noir",
+    "type": "planDeBestiaire",
+    "label": "Elfe noir",
+    "race": {
+      "id": "elfe-noir"
+    },
+    "echelle": 1,
+    "localisations": "humanoide",
+    "source": {
+      "book": "temple-of-spite",
+      "page": 120,
+      "note": "TOS 41 l.7-13"
+    }
   }
 ]

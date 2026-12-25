@@ -2,7 +2,7 @@ import type { Combatant, Difficulty } from '../engine/types';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { TestDesigne } from '../engine/skills';
 import type { EntreeDuJournal } from '../engine/journal';
-import type { RNG } from '../engine/dice';
+import { rollDice, type DiceSpec, type RNG } from '../engine/dice';
 import { getTestPolicy } from '../engine/testPolicy';
 import {
   contexteDuJet,
@@ -73,3 +73,5 @@ export const jetSansPorteur = (get: Get, teste: CeQueTeste, value: number, diffi
 export function tirerEnSecret(jet: JetDeTest, cible: Cible, requis: number, cat: Catalogue): Verdict {
   return issueDeTest(jeterLeTest(jet, cible, battleRng(), undefined, undefined, cat), { requis }, cat).reussi;
 }
+/** Le tirage d'un dé du monde que nul ne regarde tomber : le compte d'une jauge à la clôture du tour. */
+export const deSansFenetre = (de: DiceSpec, rng: RNG): number => rollDice(de, rng);

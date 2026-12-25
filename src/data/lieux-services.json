@@ -514,7 +514,9 @@
     "id": "caserne",
     "type": "lieux-services",
     "label": "Caserne",
-    "icon": "objet/bouclier"
+    "icon": "objet/bouclier",
+    "nourritLesSiens": true,
+    "maison": "MyEdO/game#7616 : le livre ne dit pas qui nourrit une garnison. Son seigneur : ses soldats y ont le gîte et le couvert sans payer."
   },
   {
     "id": "poste-du-guet",
@@ -571,7 +573,17 @@
     "id": "camp-armee",
     "type": "lieux-services",
     "label": "Camp de l’armée",
-    "icon": "repos/campement"
+    "icon": "repos/campement",
+    "nourritLesSiens": true,
+    "maison": "MyEdO/game#7616 : le livre ne dit pas qui nourrit une garnison. Son seigneur : ses soldats y ont le gîte et le couvert sans payer."
+  },
+  {
+    "id": "campement",
+    "type": "lieux-services",
+    "label": "Campement",
+    "icon": "repos/campement",
+    "nourritLesSiens": true,
+    "maison": "MyEdO/game#7616 : le gîte d’une tribu, d’une harde ou d’une bande hors des lieux habités, qui loge et nourrit les siens de ce qu’elle chasse et pille alentour."
   },
   {
     "id": "tableau-d-annonces",
@@ -7563,7 +7575,7 @@
       "page": 101,
       "note": "DSLF 099 l.43-51 ; DSLF 100 l.5-9"
     },
-    "maison": "Une bande ne coûte rien à former ni à étendre : le livre n’en chiffre pas le prix. Son niveau 1 est la bande, son niveau 2 le fief de deux bandes. Un membre reçoit ou verse ce que vaut un gang, une pièce de son Échelon par niveau et par mois. Un interlude sans chef lui coûte un niveau, et la dissout au premier (« if a band is left without leadership they may find a new chief », DSLF 099 l.45 ; MyEdO/game#7467). Une bande compte quatre hommes, pour en envoyer deux sur les routes et en garder deux, le moins qui fasse une bande ; un fief en compte huit (DSLF 099 l.43 ; DSLF 100 l.5 ; MyEdO/game#7728).",
+    "maison": "Une bande ne coûte rien à former ni à étendre : le livre n’en chiffre pas le prix. Son niveau 1 est la bande, son niveau 2 le fief de deux bandes. Un membre reçoit ou verse ce que vaut un gang, une pièce de son Échelon par niveau et par mois. Un interlude sans chef lui coûte un niveau, et la dissout au premier (« if a band is left without leadership they may find a new chief », DSLF 099 l.45 ; MyEdO/game#7467). La bande loge et nourrit les siens (MyEdO/game#7616). Une bande compte quatre hommes, pour en envoyer deux sur les routes et en garder deux, le moins qui fasse une bande ; un fief en compte huit (DSLF 099 l.43 ; DSLF 100 l.5 ; MyEdO/game#7728).",
     "niveaux": [
       {
         "cout": {
@@ -7648,7 +7660,8 @@
         "label": "Repaire"
       }
     ],
-    "quotaParNiveau": 1
+    "quotaParNiveau": 1,
+    "nourritLesSiens": true
   },
   {
     "id": "guilde-de-chasseurs-de-primes",
@@ -9834,6 +9847,269 @@
       "page": 125,
       "note": "Salzenmund 65 l.25-27"
     }
+  },
+  {
+    "id": "culte-de-khaine",
+    "type": "lieux-services",
+    "label": "Culte de Khaine",
+    "icon": "foi/chapelle",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 114,
+      "note": "HEPG 49 l.45"
+    },
+    "maison": "Le livre ne dit ni où se tient le rituel ni ce que vaut un second avant la fin du premier : un lieu de culte que place l’auteur de la carte, et un effet qui remplace le précédent sans s’y ajouter. « La faction ou l’espèce adverse » est le Groupe que portent le plus d’adversaires debout.",
+    "offres": [
+      {
+        "id": "priere-rituelle-a-khaine",
+        "label": "Prendre part au rituel de Khaine",
+        "flow": {
+          "kind": "choix",
+          "invite": "Prendre part au rituel de Khaine",
+          "chacunParmi": [
+            "elfe"
+          ],
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "priere"
+                      },
+                      "difficulty": "accessible"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "heros",
+                        "ops": [
+                          {
+                            "op": "effetsDeclenches",
+                            "effet": "ferveur-rituelle",
+                            "effects": [
+                              {
+                                "trigger": "onCombatStart",
+                                "on": "soi",
+                                "flow": {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "gainResource",
+                                        "resource": "determination",
+                                        "amount": 1,
+                                        "finDeRencontre": true
+                                      },
+                                      {
+                                        "op": "gainAdvantage",
+                                        "amount": 1
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ],
+                        "pendantJours": 1
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  },
+                  {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "calme"
+                      },
+                      "difficulty": "intermediaire"
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "heros",
+                        "ops": [
+                          {
+                            "op": "grantTrait",
+                            "trait": {
+                              "id": "frenesie"
+                            }
+                          },
+                          {
+                            "op": "effetsDeclenches",
+                            "effet": "fureur-rituelle",
+                            "effects": [
+                              {
+                                "trigger": "onEtatPsychologique",
+                                "on": "soi",
+                                "flow": {
+                                  "kind": "test",
+                                  "test": {
+                                    "stake": {
+                                      "key": {
+                                        "dataset": "flux",
+                                        "kind": "fureur-rituelle"
+                                      }
+                                    },
+                                    "skill": {
+                                      "id": "calme"
+                                    },
+                                    "difficulty": "accessible"
+                                  },
+                                  "reussite": {
+                                    "kind": "sequence",
+                                    "etapes": []
+                                  },
+                                  "echec": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "grantPsychTrait",
+                                          "psychType": {
+                                            "id": "haine"
+                                          },
+                                          "groupeAdverse": true
+                                        }
+                                      ]
+                                    }
+                                  }
+                                },
+                                "psych": "frenesie"
+                              }
+                            ]
+                          }
+                        ],
+                        "pendantJours": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non"
+            }
+          ]
+        },
+        "when": {
+          "kind": "any",
+          "of": [
+            {
+              "kind": "race",
+              "id": "haut-elfe"
+            },
+            {
+              "kind": "race",
+              "id": "elfe-sylvain"
+            },
+            {
+              "kind": "race",
+              "id": "elfe-noir"
+            }
+          ]
+        },
+        "refus": {
+          "texte": "Seuls des Elfes prennent part à ce rituel."
+        }
+      }
+    ]
+  },
+  {
+    "id": "culte-d-atharti",
+    "type": "lieux-services",
+    "label": "Culte d’Atharti",
+    "icon": "foi/chapelle",
+    "source": {
+      "book": "guide-des-hauts-elfes",
+      "page": 112,
+      "note": "HEPG 48 l.33"
+    },
+    "maison": "Le livre ne dit pas où se tient la prière rituelle : un lieu de culte que place l’auteur de la carte. Un gain écarté l’est avant le Test de seuil ; un échec ne se pare pas une seconde fois.",
+    "offres": [
+      {
+        "id": "priere-rituelle-a-atharti",
+        "label": "Prendre part au rituel d’Atharti",
+        "flow": {
+          "kind": "choix",
+          "invite": "Prendre part au rituel d’Atharti",
+          "chacunParmi": [
+            "elfe"
+          ],
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "corruptionExposure",
+                      "parade": {
+                        "align": "slaanesh",
+                        "skill": {
+                          "id": "priere"
+                        },
+                        "difficulty": "intermediaire",
+                        "aggravee": true
+                      }
+                    }
+                  ],
+                  "pendantJours": 1
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non"
+            }
+          ]
+        },
+        "when": {
+          "kind": "any",
+          "of": [
+            {
+              "kind": "race",
+              "id": "haut-elfe"
+            },
+            {
+              "kind": "race",
+              "id": "elfe-sylvain"
+            },
+            {
+              "kind": "race",
+              "id": "elfe-noir"
+            }
+          ]
+        },
+        "refus": {
+          "texte": "Seuls des Elfes prennent part à ce rituel."
+        }
+      }
+    ]
   },
   {
     "id": "tunnel",

@@ -88,6 +88,7 @@ import { hoteOrphelin, hoteEnAttente, PENDING_BY_JET, slotHote } from './slotsDe
 import { modaleActive } from './modalArbiter';
 import { recapDe, type RecapLine } from './recapLine';
 import { inBattleId, porteurParId } from './monde/combatants';
+import { voileDuLieu } from './meteoDuLieu';
 import { drDuChefDeGuerreEnVue } from './monde/commandTeam';
 import { touchActors } from './combatOrParty';
 import { pnjDeSceneHorsRencontre } from './monde/sceneNpc';
@@ -117,6 +118,7 @@ import {
   type JetPose,
   type TestResult,
   contexteDuJet,
+  reverseRoll,
   drCompte,
   forcedTR,
   deciderLeTest,
@@ -442,7 +444,8 @@ export function lireEnTable(decl: CascadeTableDecl, de: CascadeDeResult, ctx?: T
 export function lireLaTable(def: TableStepDef, decl: CascadeTableDecl, de: CascadeDeResult, ctx: TableStepCtx | undefined): CascadeTableResult {
   const lo = def.rows[0].min;
   const hi = def.rows[def.rows.length - 1].max;
-  const die = decl.clamp === undefined ? de.total : Math.max(decl.clamp === 'plage' ? Math.min(de.total, hi) : de.total, lo);
+  const total = decl.inverse ? reverseRoll(de.roll) + (decl.mod ?? 0) : de.total;
+  const die = decl.clamp === undefined ? total : Math.max(decl.clamp === 'plage' ? Math.min(total, hi) : total, lo);
   if (die < lo || die > hi) {
     throw new Error(
       `rollTableStep : dé effectif ${die} hors de la plage [${lo}, ${hi}] de la table « ${decl.tableId} » (dé naturel ${de.roll}, mod ${decl.mod ?? 0}).`,
@@ -1072,11 +1075,12 @@ export function tirerLeDeDEtape(s: Jeu, get: Get, cur: CascadeStep): CascadeStep
 export function deDEtape(cur: CascadeStep, cat: Catalogue = catalogueDuProcessus()): { roll: number | null; tirage: NonNullable<ForcedPick['tirage']> } | null {
   const desDe = ({ n, sides }: DiceSpec) => ({ n, sides });
   if (cur.de) {
-    const { spec, chacunSous, result } = cur.de;
-    return { roll: result?.roll ?? null, tirage: { des: desDe(spec), plage: plageDuDeNu(cur.de), ...(chacunSous === undefined ? {} : { chacunSous }) } };
+    const { spec, chacunSous, auMJ, result } = cur.de;
+    return { roll: result?.roll ?? null, tirage: { des: desDe(spec), plage: plageDuDeNu(cur.de), ...(chacunSous === undefined ? {} : { chacunSous }), ...(auMJ ? { auMJ } : {}) } };
   }
   if (!cur.table) return null;
-  return { roll: cur.table.result?.roll ?? null, tirage: { des: desDe(tableSpec(cur.table, cat)), plage: tableStepNaturalRange(cur.table, cat) } };
+  const { auMJ, result } = cur.table;
+  return { roll: result?.roll ?? null, tirage: { des: desDe(tableSpec(cur.table, cat)), plage: tableStepNaturalRange(cur.table, cat), ...(auMJ ? { auMJ } : {}) } };
 }
 
 /** Étape à dé NU RÉSOLUE : la déclaration qui a tiré + son résultat. Jumeau PUR de `tableStepPosee`
@@ -1095,7 +1099,7 @@ export function tableStepNaturalRange(decl: CascadeTableDecl, cat: Catalogue = c
 /**
  * MODE TABLE (#942 L3) — dé NATUREL à poser pour atteindre la ligne `row` : le lookup se fait sur le
  * dé EFFECTIF (`naturel + mod`, cf. `rollTableStep`), donc le naturel est `min − mod`, ramené dans les
- * faces du dé. `null` = ligne HORS D'ATTEINTE (aucune face n'y atterrit avec ce `mod`) — l'affordance
+ * faces du dé et inversé sous `inverse`. `null` = ligne HORS D'ATTEINTE (aucune face n'y atterrit avec ce `mod`) — l'affordance
  * est alors désactivée, jamais un dé qui glisse en silence sur la ligne voisine. PUR.
  */
 export function naturalRollForTableRow(decl: CascadeTableDecl, row: TableStepRow, cat: Catalogue = catalogueDuProcessus()): number | null {
@@ -1104,7 +1108,8 @@ export function naturalRollForTableRow(decl: CascadeTableDecl, row: TableStepRow
   const { min, max } = naturelsDuTotal(decl, row.min - mod, row.max - mod);
   const lo = Math.max(plage.min, min);
   const hi = Math.min(plage.max, max);
-  return lo <= hi ? lo : null;
+  if (lo > hi) return null;
+  return decl.inverse ? reverseRoll(lo) : lo;
 }
 
 /** Les dés qui, divisés (`deDivise`), tombent de `min` à `max`. ADE II 04 l.293 */
@@ -1551,7 +1556,8 @@ const issuesDecideesDeLEtape = (step: CascadeStep): Cloture[] =>
 interface PiloteDuCommit {
   seq: number;
   purpose?: PendingCascade['purpose'];
-  /** Pilote INTERACTIF : repart des participants COURANTS (post-applier) pour préserver ses appends. */
+  /** Le slot porte le tableau du pilote (`avanceUnPas`, `resolveRemainingCascade`) : le goulot repart des participants
+   *  COURANTS (post-applier) pour préserver ses appends. */
   liveMerge?: boolean;
   /** Le jet a été posé PAR le pilote : aucune fenêtre ne l'a montré, le goulot lui donne sa ligne. */
   unwitnessed?: boolean;
@@ -1567,7 +1573,7 @@ interface PiloteDuCommit {
 export function marquerLeChefDeGuerre(get: Get, set: Set, jeteurId: string, test: SujetDuJet): void {
   const { battle, scene, catalogue } = get();
   const jeteur = battle ? inBattleId(battle, jeteurId) : undefined;
-  if (!battle || !jeteur || !drDuChefDeGuerreEnVue(battle, scene, jeteur, test, catalogue)) return;
+  if (!battle || !jeteur || !drDuChefDeGuerreEnVue(battle, scene, voileDuLieu(get()), jeteur, test, catalogue)) return;
   jeteur.chefDeGuerreRound = battle.round;
   set(touchActors(get()));
 }
@@ -1609,10 +1615,10 @@ function commitStep(get: Get, set: Set, steps: CascadeStep[], i: number, pilote:
   // de validation n'y est pas toujours (pilote immédiat, étape insérée sous « Tout résoudre » qui ne
   // réécrit le slot qu'à la fin). Devinés, ils redonnaient une LONGUEUR — qui recule à chaque
   // troncature — et une ancre `undefined` qui renvoyait la poussée au store, où le `set` final l'écrase.
-  // Le `max` garde le compteur MONOTONE si le slot a avancé de son côté (poussée hors fenêtre).
+  // Le `max` garde le compteur MONOTONE si le slot a avancé de son côté (poussée hors fenêtre), et au-dessus des rangs
+  // de la séquence de même `purpose` que le tableau d'un pilote immédiat laisse au slot.
   const enSlot = get().pendingCascade;
-  const dansLeSlot = !!enSlot && enSlot.participants.some((x) => x.id === step.id);
-  const seqBase = Math.max(pilote.seq, dansLeSlot ? enSlot.seq : 0);
+  const seqBase = Math.max(pilote.seq, enSlot && enSlot.purpose === pilote.purpose ? enSlot.seq : 0);
   fenetreInsertion = { apres: step.id, inseres: [], retires: [], seqBase, purpose: pilote.purpose, dernier: null, bornes: null, englobante: fenetreAvant };
   let out: ReturnType<CascadeApplier>;
   let lines: RecapLine[];
@@ -1653,11 +1659,10 @@ function commitStep(get: Get, set: Set, steps: CascadeStep[], i: number, pilote:
   // PRÉSERVE (sinon le journal vide l'effacerait à la validation).
   const shown = lines.length ? lines : (step.outcome ?? []);
   const faits = faitsDe(out?.applique ?? []);
-  // Pilote INTERACTIF (`liveMerge`) : l'applier d'une conséquence de combat FOLDÉE (déviation) re-déclenche
+  // Tableau AU SLOT (`liveMerge`) : l'applier d'une conséquence de combat FOLDÉE (déviation) re-déclenche
   // le reste de l'attaque, qui APPEND des étapes au pending (via pushReveal). On repart alors des
-  // participants COURANTS (post-applier) pour préserver ces appends — le pending est EN PHASE ici
-  // (advanceCascade). Les pilotes BATCH ne l'activent PAS (leur tableau local porte des jets/choix pas
-  // encore posés dans le pending). SUSPENDUE (slot occupé par un autre contexte) → `get().pendingCascade`
+  // participants COURANTS (post-applier) pour préserver ces appends — le pending est EN PHASE ici. Le pilote
+  // IMMÉDIAT ne l'active pas : son tableau est local, hors du slot. SUSPENDUE (slot occupé par un autre contexte) → `get().pendingCascade`
   // vaut `null`, `vive` aussi : ni fusion, ni crash. Le compteur de `vive` compte
   // ces appends : il passe au tableau rendu.
   const enVol = liveMerge ? get().pendingCascade : null;
@@ -2489,7 +2494,11 @@ export function resolveRemainingCascade(get: Get, set: Set): PendingCascade | nu
       set({ pendingCascade: { ...fondu, participants: steps, seq, cursor: i } });
       return null;
     }
-    const r = commitStep(get, set, steps, i, { seq, purpose: p.purpose, rowSurface: p.piloteImmediat?.rowSurface });
+    // Le slot EN PHASE avec ce pilote, curseur sur l'étape validée : une suite ou une étape que l'applier confie à la
+    // séquence se lit au même curseur que sous la fenêtre (`avanceUnPas`).
+    const enCours: PendingCascade = { ...fondu, participants: steps, seq, cursor: i };
+    set({ pendingCascade: enCours });
+    const r = commitStep(get, set, steps, i, { seq, purpose: p.purpose, liveMerge: true, rowSurface: p.piloteImmediat?.rowSurface });
     steps = r.steps;
     seq = r.seq;
     if (r.bornes) fondu = { ...fondu, ...fusionnerLesBornes(fondu, r.bornes) };
@@ -2497,8 +2506,8 @@ export function resolveRemainingCascade(get: Get, set: Set): PendingCascade | nu
     // appartient plus — jamais de ressuscite/écrase du slot actif.
     if (r.suspended) {
       const selonSonPilote = duPilote && r.parked;
-      if (i + 1 >= steps.length && !selonSonPilote) { reconcileSuspended(get, set, p, null); return { ...fondu, participants: steps, seq }; }
-      reconcileSuspended(get, set, p, { ...fondu, participants: steps, seq, cursor: Math.min(i + 1, steps.length) });
+      if (i + 1 >= steps.length && !selonSonPilote) { reconcileSuspended(get, set, enCours, null); return { ...fondu, participants: steps, seq }; }
+      reconcileSuspended(get, set, enCours, { ...fondu, participants: steps, seq, cursor: Math.min(i + 1, steps.length) });
       if (selonSonPilote) reprendreLaPile(get, set);
       return null;
     }
@@ -2795,7 +2804,7 @@ export function jouerPourLIA(get: Get, acteurId: string, geste: (actions: Action
   withActingSeat(siegeDe(get(), acteurId), () => {
     geste(get());
     jouerLesFenetresDuPiloteIA(get);
-  }, { get, refuser: (raison) => { refus ??= raison; }, pilote: 'ia' });
+  }, { get, refuser: (raison) => { refus ??= raison; }, pilote: acteurId });
   return refus;
 }
 

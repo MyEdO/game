@@ -1,10 +1,11 @@
 /**
  * Le CATALOGUE d'une suite (#5069) : composé des seuls documents et règles qu'elle déclare. Un document absent se lit
- * comme une collection vide (`entreeDe`).
+ * comme une collection vide (`entreeDe`), sauf le barème des Tailles, que tout porteur lit (`TAILLES_DU_BANC`).
  */
 import type { EntreeVivante } from '../datasets';
 import { idDe, type Id, type PorteeLocale, type TypeEntite } from '../grammaire/ref';
 import type { DescRef, SourceRef } from '../grammaire/valeurs';
+import { TAILLES_DU_BANC } from '../../../engine/tailles.testkit';
 import { jugerSousCatalogue } from './references';
 import { bibliothequeDe, composer, type Catalogue, type Composition } from './catalogue';
 
@@ -18,7 +19,7 @@ export type LivreDeTest = { readonly [F in Exclude<keyof Catalogue, 'composition
 
 export function catalogueDeTest(livre: LivreDeTest): Catalogue {
   const { regles = {}, coeur, ...documents } = livre;
-  return composer(documents, { regles, ...(coeur ? { coeur } : {}) });
+  return composer({ 'sizes.json': TAILLES_DU_BANC, ...documents }, { regles, ...(coeur ? { coeur } : {}) });
 }
 
 /** Le livre d'où `cat` a été composé : ses documents bruts (`bibliothequeDe`), ses règles et son cœur, à étendre en un
@@ -169,6 +170,8 @@ export const REGLES_DE_MAGIE: NonNullable<LivreDeTest['regles.json']> = [
     variants: [{ when: SOUS_VDM, source: DE_VDM, reserve: 'parVentAuNi' }, { when: { coeur: '5e' }, source: DU_CRB, reserve: 'parVentAuDr', perteDeFocalisation: { de: { n: 1, sides: 10 }, modParDR: 10 } }] },
   { id: 'dissipation', type: 'regles', label: 'Dissipation', desc: 'Dissipation de fixture.', source: { book: 'livre-de-base', page: 237 }, drDeSonPropreSort: 0,
     variants: [{ when: SOUS_VDM, source: DE_VDM, drDeSonPropreSort: 1 }, { when: { coeur: '5e' }, source: DU_CRB, drDeSonPropreSort: 1 }] },
+  { id: 'niveaux-de-talent', type: 'regles', label: 'Niveaux d’un Talent', desc: 'Niveaux de fixture.', source: { book: 'livre-de-base', page: 132 }, drParNiveau: 1,
+    variants: [{ when: { coeur: '5e' }, source: DU_CRB, drParNiveau: null }] },
 ];
 
 /** Portée qu'aucun objet n'ouvre (`ouvrirPortees`) : sa feuille admet un id absent du registre sans le juger. */

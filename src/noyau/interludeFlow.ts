@@ -5,6 +5,7 @@
  * CRB 044 l.21-25
  */
 import { metierDeLaPersonne, porteurDeLExecutant } from './creation/engagement';
+import { drDesMatieres } from '../engine/qualities/craftEconomy';
 import {
   estDetenu,
   herosDeLInterlude,
@@ -1006,7 +1007,7 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
     const source = { entite: { kind: 'activite', id: activiteDeLEdition(hero, 'commande', cat).id } } as const;
     const unit = catalogEntryOf(o.articleId, cat)?.unit;
     if (unit) { unitesLivrees.push({ hero, unit, source }); continue; }
-    const ne = objetDeLArticle(o.articleId, get().forgerUnId, contexteDeNaissanceDObjet(hero, cat), cat);
+    const ne = objetDeLArticle(o.articleId, get().forgerUnId, contexteDeNaissanceDObjet(hero, cat), undefined, cat);
     if (ne) {
       const it = ecrireLeGrimoire(ne, jetsDeLIdentite(ne.uid), cat);
       recevoirLObjet(hero, it, cat);
@@ -1773,7 +1774,7 @@ function openCatalogActivity(get: Get, set: Set, heroId: string, def: ActivityDe
   const mod = preJet.mods.reduce((n, m) => n + m.value, 0);
   const ligneDeMod = mod ? { mod, modLabel: preJet.mods.map((m) => m.label).join(' + ') } : {};
   const dr = modificateursDeLActivite(get(), heroId, def.id).reduce((n, m) => n + (m.dr ?? 0), 0)
-    + (chantier?.ouvrage.objet?.drDuPlan ?? 0);
+    + (chantier?.ouvrage.objet ? (chantier.ouvrage.objet.drDuPlan ?? 0) + drDesMatieres(chantier.ouvrage.objet.atouts, cat) : 0);
   set({
     pendingActivity: {
       heroId, kind: 'catalog', activityId, label: def.label,

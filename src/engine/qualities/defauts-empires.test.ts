@@ -8,7 +8,7 @@ import { dangerousNine, reloadDRTarget, vsDefenseDRAdjust } from './dispatch';
 const cat = catalogueDuProcessus();
 const arme = (qualities: string[], reload?: number): Weapon =>
   ({ id: 'arme', label: 'Arme', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: qualities.map((id) => ({ id })), ...(reload ? { reload } : {}) }) as unknown as Weapon;
-const empirer = (w: Weapon) => applyEnchants(w, [{ id: 'e', removeType: 'atout', empirerLesDefauts: true }]);
+const empirer = (w: Weapon) => applyEnchants(w, [{ removeType: 'atout', empirerLesDefauts: true }]);
 
 describe('Défauts empirés', () => {
   it('Dangereuse : la Maladresse vient aussi sur un 8', () => {

@@ -92,7 +92,7 @@ const enPrison = (geole: 'poste' | 'prison' = 'prison'): GameOp => ({ op: 'empri
 
 /** Le groupe g1, g2 et g3 au lieu `ici`, chacun à cent sous ; `avant` se joue, puis l'interlude s'ouvre, ses Événements tirés sans effet. */
 function monter(m: Montage = {}, avant: (banc: Banc) => void = () => {}): Banc {
-  const banc = ouvrirLeBanc({ catalogue: CATALOGUE, graine: 3, desFixes: true, etat: { party: ['g1', 'g2', 'g3'].map(heros), tientUneReserve: false, worldMap: carteAGeoles(m) } });
+  const banc = ouvrirLeBanc({ catalogue: CATALOGUE, graine: 3, desFixes: true, etat: { party: ['g1', 'g2', 'g3'].map(heros), worldMap: carteAGeoles(m) } });
   banc.setState((s) => avecLaPosition(s, { lieu: m.ici ?? C }));
   avant(banc);
   banc.setState({ screen: 'interlude' });
@@ -271,7 +271,7 @@ describe('les délits du joueur', () => {
 describe('la justice du tour sur la compagnie du joueur', () => {
   /** Le groupe en C au premier tour, la garde au même lieu. */
   const auTour = () => {
-    const banc = ouvrirLeBanc({ catalogue: CATALOGUE, cadence: 'auto', etat: { party: ['g1', 'g2'].map(heros), tientUneReserve: true, tailleDuGroupe: 4, worldMap: carteAGeoles({}), profilsDeCompagnie: { garde: CONQUERANTS }, reglageDuTour: REGLAGE } });
+    const banc = ouvrirLeBanc({ catalogue: CATALOGUE, cadence: 'auto', etat: { party: ['g1', 'g2'].map(heros), tailleDuGroupe: 4, worldMap: carteAGeoles({}), profilsDeCompagnie: { garde: CONQUERANTS }, reglageDuTour: REGLAGE } });
     banc.setState((s) => ({ ...avecLaPosition(s, { lieu: C }), tourDeCampagne: premierTour(s.gameTime, 7420) }));
     banc.getState().creerLaCompagnie('garde', 'garde');
     const { id: garde } = banc.getState().compagnies[banc.getState().compagnies.length - 1];

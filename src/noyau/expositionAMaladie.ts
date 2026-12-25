@@ -1,10 +1,25 @@
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { difficulteDeContraction, expositionDue, diseaseHasCapability, incubationDue, maladieDeclaree, type Disease } from '../engine/disease';
+import {
+  cadenceDeContagion,
+  difficulteDeContraction,
+  expositionDue,
+  diseaseHasCapability,
+  incubationDue,
+  maladieDeclaree,
+  sansEcheance,
+  type Disease,
+} from '../engine/disease';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { garanti } from '../lib/garanti';
 import type { ContagionSpec } from './contagion';
 import type { Get, Set } from './flowTypes';
-import type { PorteurABord } from './shipCrew';
+import { membresALaSceneDuGroupe, membresAuMemeLieu } from './lieuDeLaReserve';
+import { actorIn, betesALEntretien } from './monde/combatants';
+import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
+import { WORLD_STEP_OWNER } from './pendings';
+import { porteursABord, porteursDesBetes, type PorteurABord } from './shipCrew';
+import type { Combatant } from '../engine/types';
+import type { Jeu } from './etat';
 
 interface Intervalle {
   debut: number;
@@ -15,123 +30,108 @@ interface FenetreDExposition {
   porteurId: string;
   maladieId: string;
   fin: number;
-  prochaineHeure: number;
+  prochainTest: number;
 }
 
-interface PhaseObservee {
-  porteurId: string;
-  maladieId: string;
-  origine: number;
-  phase: Disease['phase'];
-  minutesLeft: number;
-  durationMinutes: number;
-  infectedMinutes: number;
-}
+export interface EtatDeContagion { fenetres: FenetreDExposition[] }
 
-export interface EtatDeContagion {
-  fenetres: FenetreDExposition[];
-  sources: PhaseObservee[];
-}
-
-type GroupeExpose = readonly Pick<PorteurABord, 'id' | 'porteur'>[];
+/** Des porteurs qui partagent un lieu. */
+export type GroupeExpose = readonly Pick<PorteurABord, 'id' | 'porteur'>[];
 type InclureIncubation = (porteurId: string, maladieId: string) => boolean;
+
+/** Les vivants de `membres` à exposer, chacun sur sa copie en jeu. */
+export const exposer = (s: Jeu, membres: readonly Combatant[]): GroupeExpose =>
+  membres.map((h) => actorIn(s, h.id) ?? h).filter((h) => !h.dead).map((h) => ({ id: h.id, porteur: h }));
+
+/** Ceux qui passent ensemble le pas d'horloge du groupe engagé : ses héros, ses bêtes, l'équipage quand le navire de campagne
+ *  les porte, et la réserve logée à sa scène. LDB 20 l.205-206 ; MDG 14 l.208 ; MyEdO/game#5315 */
+export function groupeAuMemeLieu(get: Get, set: Set): GroupeExpose {
+  const { travelPlan, vessel } = get();
+  const aBord = travelPlan?.sea != null || estLeNavireDeCampagne(travelPlan?.vehicle, vessel);
+  return [
+    ...porteursABord(get, set).filter(({ id }) => aBord || id !== WORLD_STEP_OWNER), ...porteursDesBetes(get, set),
+    ...exposer(get(), membresALaSceneDuGroupe(get()).map(({ heros }) => heros)),
+  ];
+}
 
 export const cleDeMaladieDeVoyage = (porteurId: string, maladieId: string): string => `${porteurId}|${maladieId}`;
 
-/** EDOC 09 l.21 */
+/** L'incubation d'une maladie contractée sur la route par un voyageur du groupe ne s'achève pas avant l'arrivée ; celle de
+ *  tout autre porteur suit l'horloge. EDOC 09 l.21 */
 export function incubationPendantLeVoyage(get: Get): InclureIncubation | undefined {
-  const { travelPlan: plan, catalogue } = get();
+  const { travelPlan: plan, party, catalogue } = get();
   if (!plan?.diseasesAtStart || plan.river || plan.sea || plan.air || !regle('voyage-etapes', catalogue)) return undefined;
   const auDepart = new Set(plan.diseasesAtStart);
-  return (porteurId, maladieId) => auDepart.has(cleDeMaladieDeVoyage(porteurId, maladieId));
+  const voyageurs = new Set([...party, ...betesALEntretien(get())].map((c) => c.id));
+  return (porteurId, maladieId) => !voyageurs.has(porteurId) || auDepart.has(cleDeMaladieDeVoyage(porteurId, maladieId));
 }
 
-/** Le début de la phase de `maladie`, gardé d'une observation à l'autre tant que son décompte est le même, Durée allongée
- *  ou non. LDB 20 l.12-13 */
-function origineDeLaPhase(precedente: PhaseObservee | undefined, maladie: Disease, maintenant: number): number {
-  if (!precedente) return maintenant;
-  const minutesEcoulees = (maladie.infectedMinutes ?? 0) - precedente.infectedMinutes;
-  // LDB 20 l.200 ; EDOC 08 l.92
-  const allonge = maladie.durationMinutes - precedente.durationMinutes;
-  const minutesDecomptees = precedente.minutesLeft - maladie.minutesLeft + (maladieDeclaree(maladie) ? allonge : 0);
-  const memeDecompte = precedente.phase === maladie.phase && allonge >= 0 && minutesEcoulees >= 0 && minutesDecomptees === minutesEcoulees;
-  if (memeDecompte) {
-    const derniereOriginePossible = Math.max(maintenant, precedente.origine);
-    return Math.min(derniereOriginePossible, precedente.origine + minutesEcoulees);
-  }
-  if (precedente.phase === 'incubation' && maladieDeclaree(maladie) && minutesEcoulees >= precedente.minutesLeft) {
-    const eclosion = precedente.origine + precedente.minutesLeft;
-    const dureeDecomptee = Math.max(0, maladie.durationMinutes - maladie.minutesLeft);
-    return eclosion + dureeDecomptee;
-  }
-  return maintenant;
-}
+/** La maladie `id` passe-t-elle par contact : elle se transmet dès l'infection, incubation comprise, et une vie commune
+ *  reprise avant son prochain Test n'en ouvre pas un autre ; celle d'un symptôme contagieux attend d'être déclarée et en ouvre
+ *  un. LDB 20 l.12, l.206 ; MSR 08 l.72 ; EDO 11 l.113 */
+const passeParContact = (id: string, cat: Catalogue): boolean => !!entreeDe('maladies', id, cat)?.contagionParContact;
 
-function releverLesSources(
-  groupes: readonly GroupeExpose[],
-  precedentes: readonly PhaseObservee[],
-  debut: number,
-  inclureIncubation: InclureIncubation | undefined,
-  cat: Catalogue,
-) {
-  const presentes = new Map(groupes.flatMap((groupe) => groupe.map(({ id, porteur }) => [id, porteur] as const)));
-  const observations = new Map(precedentes.map((source) => [cleDeMaladieDeVoyage(source.porteurId, source.maladieId), source]));
-  const peutExposer = (phase: Disease['phase'], porteurId: string, maladieId: string) =>
-    phase === 'active' || inclureIncubation?.(porteurId, maladieId) !== false;
-  const sources = new Map([...observations].filter(([, { phase, porteurId, maladieId }]) =>
-    !presentes.has(porteurId) && peutExposer(phase, porteurId, maladieId)));
-  for (const [porteurId, porteur] of presentes) {
-    for (const maladie of porteur.diseases ?? []) {
-      const { id: maladieId, phase, minutesLeft, durationMinutes, infectedMinutes = 0 } = maladie;
-      if (!diseaseHasCapability(maladie, 'contagious', cat) || !peutExposer(phase, porteurId, maladieId) || incubationDue(maladie)) continue;
-      const cle = cleDeMaladieDeVoyage(porteurId, maladieId);
-      const origine = origineDeLaPhase(observations.get(cle), maladie, debut);
-      sources.set(cle, { porteurId, maladieId, origine, phase, minutesLeft, durationMinutes, infectedMinutes });
-    }
-  }
-  return sources;
-}
-
-/** LDB 20 l.12-13, l.206 */
-function periodeContagieuse(maladie: Disease, origine: number, debut: number, fin: number, cat: Catalogue): Intervalle {
+/** La période de `debut` à `fin` où `maladie` est contagieuse, lue de la minute jusqu'où elle a vécu. LDB 20 l.12-13, l.206 ;
+ *  MSR 08 l.72 */
+function periodeContagieuse(maladie: Disease, debut: number, fin: number, cat: Catalogue): Intervalle {
+  const vecue = maladie.vecueJusqua ?? debut;
   const declaree = maladieDeclaree(maladie);
-  const debutContagieux = declaree ? origine : origine + maladie.minutesLeft;
+  const debutContagieux = declaree ? vecue : vecue + maladie.minutesLeft;
+  const desLInfection = passeParContact(maladie.id, cat);
   const duree = declaree ? maladie.minutesLeft : maladie.durationMinutes;
   const attendLeCycle = maladie.tempsDus || maladie.endTestPending || maladie.persistDifficulty
-    || diseaseHasCapability(maladie, 'persistentActive', cat) || entreeDe('maladies', maladie.id, cat)?.dureeAuFrais;
-  return { debut: Math.max(debut, debutContagieux), fin: attendLeCycle ? fin : Math.min(fin, debutContagieux + duree) };
+    || sansEcheance(maladie) || (maladie.fin !== 'echeance' && (diseaseHasCapability(maladie, 'persistentActive', cat) || entreeDe('maladies', maladie.id, cat)?.dureeAuFrais));
+  return { debut: desLInfection ? debut : Math.max(debut, debutContagieux), fin: attendLeCycle ? fin : Math.min(fin, debutContagieux + duree) };
 }
 
-function intervallesParPorteur(
+interface ContactExpose {
+  porteurId: string;
+  maladieId: string;
+  /** Les minutes de contact qui valent un Test (`cadenceDeContagion`). */
+  cadence: number;
+  /** Son prochain Test survit à une séparation (`contagionParContact`). MSR 08 l.72 */
+  survit: boolean;
+  intervalles: Intervalle[];
+  precedente?: FenetreDExposition;
+}
+
+function contactsDuPas(
   groupes: readonly GroupeExpose[],
-  sources: ReadonlyMap<string, PhaseObservee>,
   debut: number,
   fin: number,
+  inclureIncubation: InclureIncubation | undefined,
+  precedentes: readonly FenetreDExposition[],
   cat: Catalogue,
-) {
-  const porteurs = new Map<string, Map<string, Intervalle[]>>();
+): ContactExpose[] {
+  const contacts = new Map<string, ContactExpose>();
   for (const groupe of groupes) {
     for (const source of groupe) {
       for (const maladie of source.porteur.diseases ?? []) {
-        const phase = sources.get(cleDeMaladieDeVoyage(source.id, maladie.id));
-        if (!phase) continue;
-        const intervalle = periodeContagieuse(maladie, phase.origine, debut, fin, cat);
+        const cadence = cadenceDeContagion(maladie, cat);
+        if (cadence === undefined) continue;
+        const survit = passeParContact(maladie.id, cat);
+        // LDB 20 l.12, l.206 ; EDOC 09 l.21
+        const seDeclare = maladieDeclaree(maladie) || (inclureIncubation?.(source.id, maladie.id) !== false && !incubationDue(maladie));
+        if (!survit && !seDeclare) continue;
+        // MDG 14 l.208
+        const exposes = survit ? groupe.filter(({ id }) => id !== WORLD_STEP_OWNER) : groupe;
+        if (!exposes.includes(source)) continue;
+        const intervalle = periodeContagieuse(maladie, debut, fin, cat);
         if (intervalle.debut >= intervalle.fin) continue;
-        for (const cible of groupe) {
+        for (const cible of exposes) {
           if (cible.id === source.id || !expositionDue(cible.porteur, maladie.id, dayIndex(debut), cat)) continue;
-          const maladies = porteurs.get(cible.id) ?? new Map<string, Intervalle[]>();
-          const intervalles = maladies.get(maladie.id) ?? [];
-          intervalles.push(intervalle);
-          maladies.set(maladie.id, intervalles);
-          porteurs.set(cible.id, maladies);
+          const cle = cleDeMaladieDeVoyage(cible.id, maladie.id);
+          const contact = contacts.get(cle) ?? {
+            porteurId: cible.id, maladieId: maladie.id, cadence, survit, intervalles: [],
+            precedente: precedentes.find((e) => e.porteurId === cible.id && e.maladieId === maladie.id),
+          };
+          contacts.set(cle, { ...contact, cadence: Math.min(contact.cadence, cadence), intervalles: [...contact.intervalles, intervalle] });
         }
       }
     }
   }
-  return porteurs;
+  return [...contacts.values()].map((contact) => ({ ...contact, intervalles: joindreLesIntervalles(contact.intervalles) }));
 }
-
-const MINUTES_PAR_HEURE = 60;
 
 function joindreLesIntervalles(intervalles: Intervalle[]): Intervalle[] {
   const joints: Intervalle[] = [];
@@ -143,43 +143,42 @@ function joindreLesIntervalles(intervalles: Intervalle[]): Intervalle[] {
   return joints;
 }
 
-interface ContactExpose {
-  porteurId: string;
-  maladieId: string;
-  intervalles: Intervalle[];
-  precedente?: FenetreDExposition;
-}
+type SuiviDuContact = Pick<FenetreDExposition, 'fin' | 'prochainTest'>;
+const PREMIER_CONTACT: SuiviDuContact = { fin: -Infinity, prochainTest: -Infinity };
+
+/** La minute du prochain Test d'un contact qui commence, ou se poursuit, à `debut`. LDB 20 l.206 ; MSR 08 l.72 */
+const prochainTestA = ({ survit }: ContactExpose, debut: number, { fin, prochainTest }: SuiviDuContact): number =>
+  (survit || debut <= fin ? Math.max(prochainTest, debut) : debut);
 
 /** LDB 20 l.206 */
 function borneAvantLeProchainTest(contacts: readonly ContactExpose[], debut: number, fin: number): number {
-  for (const { intervalles, precedente } of contacts) {
-    for (const intervalle of intervalles) {
-      const prochaineHeure = intervalle.debut === debut ? (precedente?.prochaineHeure ?? debut) : intervalle.debut;
-      if (prochaineHeure >= intervalle.fin) continue;
-      const borne = prochaineHeure === debut ? debut + MINUTES_PAR_HEURE : prochaineHeure;
-      fin = Math.min(fin, borne);
+  for (const contact of contacts) {
+    for (const intervalle of contact.intervalles) {
+      const prochainTest = prochainTestA(contact, intervalle.debut, contact.precedente ?? PREMIER_CONTACT);
+      if (prochainTest >= intervalle.fin) continue;
+      fin = Math.min(fin, prochainTest === debut ? debut + contact.cadence : prochainTest);
     }
   }
   return fin;
 }
 
 /** LDB 20 l.206 */
-function compterLesHeures({ intervalles, precedente }: ContactExpose, finDuPas: number) {
-  let fin = precedente?.fin ?? -Infinity;
-  let prochaineHeure = precedente?.prochaineHeure ?? -Infinity;
+function compterLesTests(contact: ContactExpose, intervalles: readonly Intervalle[], suivi: SuiviDuContact, finDuPas: number): SuiviDuContact & { nombre: number } {
+  let { fin, prochainTest } = suivi;
   let nombre = 0;
   for (const intervalle of intervalles) {
     if (intervalle.debut >= finDuPas) break;
-    if (intervalle.debut > fin) prochaineHeure = intervalle.debut;
+    prochainTest = prochainTestA(contact, intervalle.debut, { fin, prochainTest });
     fin = Math.min(intervalle.fin, finDuPas);
-    const nouvelles = Math.max(0, Math.ceil((fin - prochaineHeure) / MINUTES_PAR_HEURE));
-    nombre += nouvelles;
-    prochaineHeure += nouvelles * MINUTES_PAR_HEURE;
+    const nouveaux = Math.max(0, Math.ceil((fin - prochainTest) / contact.cadence));
+    nombre += nouveaux;
+    prochainTest += nouveaux * contact.cadence;
   }
-  return { nombre, fin, prochaineHeure };
+  return { nombre, fin, prochainTest };
 }
 
-/** À appeler au début du segment, avec les groupes qui y partagent le même espace. LDB 20 l.206 ; MDG 14 l.208 */
+/** À appeler au début du segment, avec les groupes de l'appelant qui y partagent le même espace ; ceux de la réserve
+ *  (`membresAuMemeLieu`) s'y ajoutent, sans borner le pas. LDB 20 l.206 ; MDG 14 l.208 ; MyEdO/game#5315 */
 function preparerLePasDExposition(
   get: Get,
   set: Set,
@@ -189,47 +188,33 @@ function preparerLePasDExposition(
   aLHeure: boolean,
 ): { minutes: number; tests: ContagionSpec[] } {
   if (minutes <= 0) return { minutes: 0, tests: [] };
-  const { gameTime: debut, etatDeContagion: precedent, catalogue } = get();
+  const etat = get();
+  const { gameTime: debut, etatDeContagion: precedent, catalogue } = etat;
   const finMax = debut + minutes;
-  const active = regle('maladie-mode', catalogue) !== 'off';
-  const ensemble = active ? groupes : [];
-  const phases = releverLesSources(ensemble, active ? precedent.sources : [], debut, inclureIncubation, catalogue);
-  const contacts: ContactExpose[] = [];
-  for (const [porteurId, maladies] of intervallesParPorteur(ensemble, phases, debut, finMax, catalogue)) {
-    for (const [maladieId, intervalles] of maladies) contacts.push({
-      porteurId, maladieId, intervalles: joindreLesIntervalles(intervalles),
-      precedente: precedent.fenetres.find((e) => e.porteurId === porteurId && e.maladieId === maladieId && e.fin === debut),
-    });
-  }
-  const fin = aLHeure ? borneAvantLeProchainTest(contacts, debut, finMax) : finMax;
+  const places = new Set(groupes.flatMap((groupe) => groupe.map(({ id }) => id)));
+  const deLaReserve = membresAuMemeLieu(etat).map((membres) => exposer(etat, membres.filter((h) => !places.has(h.id))));
+  const ensemble = regle('maladie-mode', catalogue) !== 'off' ? [...groupes, ...deLaReserve] : [];
+  const contacts = contactsDuPas(ensemble, debut, finMax, inclureIncubation, precedent.fenetres, catalogue);
+  const fin = aLHeure ? borneAvantLeProchainTest(contacts.filter(({ porteurId }) => places.has(porteurId)), debut, finMax) : finMax;
+  const poursuivis = new Set(contacts.map(({ porteurId, maladieId }) => cleDeMaladieDeVoyage(porteurId, maladieId)));
+  const fenetres = precedent.fenetres.filter(({ porteurId, maladieId, prochainTest }) =>
+    prochainTest > fin && passeParContact(maladieId, catalogue) && !poursuivis.has(cleDeMaladieDeVoyage(porteurId, maladieId)));
   const porteurs = new Map(ensemble.flatMap((groupe) => groupe.map(({ id, porteur }) => [id, porteur] as const)));
-  const fenetres: FenetreDExposition[] = [];
   const tests: ContagionSpec[] = [];
   for (const contact of contacts) {
-    const { porteurId, maladieId } = contact;
-    // Les heures se comptent par jour : une protection ne couvre que le sien. CRB 039 l.29, l.201 ; LDB 09 l.265
-    let bilan = { nombre: 0, fin: contact.precedente?.fin ?? -Infinity, prochaineHeure: contact.precedente?.prochaineHeure ?? -Infinity };
+    const { porteurId, maladieId, survit } = contact;
+    // Les Tests se comptent par jour : une protection ne couvre que le sien. CRB 039 l.29, l.201 ; LDB 09 l.265
+    let suivi = contact.precedente ?? PREMIER_CONTACT;
     for (let jour = dayIndex(debut); jour * MINUTES_PER_DAY < fin; jour++) {
       const minuit = jour * MINUTES_PER_DAY;
-      bilan = compterLesHeures({
-        ...contact,
-        intervalles: contact.intervalles.filter((i) => i.fin > minuit).map((i) => ({ debut: Math.max(i.debut, minuit), fin: i.fin })),
-        precedente: { porteurId, maladieId, fin: bilan.fin, prochaineHeure: bilan.prochaineHeure },
-      }, Math.min(fin, minuit + MINUTES_PER_DAY));
-      if (bilan.nombre > 0) tests.push({
-        porteurId,
-        diseaseName: maladieId,
-        difficulty: difficulteDeContraction(maladieId, garanti(porteurs.get(porteurId), porteurId, 'porteur exposé'), catalogue),
-        nombre: bilan.nombre,
-        jour,
-      });
+      const intervalles = contact.intervalles.filter((i) => i.fin > minuit).map((i) => ({ debut: Math.max(i.debut, minuit), fin: i.fin }));
+      const { nombre, ...suite } = compterLesTests(contact, intervalles, suivi, Math.min(fin, minuit + MINUTES_PER_DAY));
+      suivi = suite;
+      if (nombre > 0) tests.push({ porteurId, diseaseName: maladieId, difficulty: difficulteDeContraction(maladieId, garanti(porteurs.get(porteurId), porteurId, 'porteur exposé'), catalogue), nombre, jour });
     }
-    if (bilan.fin === fin) fenetres.push({ porteurId, maladieId, fin, prochaineHeure: bilan.prochaineHeure });
+    if (suivi.fin === fin || (survit && suivi.prochainTest > fin)) fenetres.push({ porteurId, maladieId, fin: suivi.fin, prochainTest: suivi.prochainTest });
   }
-  const sources = [...phases.values()];
-  if (precedent.fenetres.length || fenetres.length || precedent.sources.length || sources.length) {
-    set({ etatDeContagion: { fenetres, sources } });
-  }
+  if (precedent.fenetres.length || fenetres.length) set({ etatDeContagion: { fenetres } });
   return { minutes: fin - debut, tests };
 }
 
@@ -240,7 +225,7 @@ export function calculerLesTestsDExposition(
   return preparerLePasDExposition(get, set, minutes, groupes, inclureIncubation, false).tests;
 }
 
-/** Les Tests du pas sont dus à son début. La prochaine heure ouvre le pas suivant. LDB 20 l.206 */
+/** Les Tests du pas sont dus à son début. Le prochain Test ouvre le pas suivant. LDB 20 l.206 */
 export function calculerLePasDExposition(
   get: Get, set: Set, minutes: number, groupes: readonly GroupeExpose[],
 ): { minutes: number; tests: ContagionSpec[] } {

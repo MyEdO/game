@@ -204,7 +204,7 @@ describe('Résistance en fin de journée', () => {
 
   it('le PNJ hébergé et le réserviste nourri conservent chacun leur solde, le réserviste affamé ne récupère pas', () => {
     const catalogue = composer(livre, { coeur: '5e', regles: { 'voyage-privation-de-sommeil': false } });
-    const { getState: get, setState: set } = ouvrirLeBanc({ catalogue, cadence: 'manuel', desFixes: true, etat: { tientUneReserve: true } });
+    const { getState: get, setState: set } = ouvrirLeBanc({ catalogue, cadence: 'manuel', desFixes: true });
     const h = blesse();
     h.wounds.current = h.wounds.max;
     feedFromMeal(h);
@@ -259,8 +259,9 @@ describe('Résistance en fin de journée', () => {
     expect(get().party[0].conditions).toContainEqual(expect.objectContaining({ id: 'extenue', value: 1 }));
   });
 
-  it('une bête hors de la file de combat ne perd pas le soin au report', () => {
+  it('une bête hors de la file de combat, soignée par son maître engagé (AA 09 l.15), ne perd pas le soin au report', () => {
     const { get, set } = banc(minuit - 1, composer(livre, { coeur: '5e', regles: { 'voyage-privation-de-sommeil': false } }));
+    get().party[0].skills = [{ id: 'soin-aux-animaux', characteristic: 'intelligence', advances: 10 }];
     const combattant = structuredClone(get().party[0]);
     set({ possessions: [{ uid: 'pos-bete', nature: 'bete', ownerId: combattant.id, label: 'Marguerite', location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id: 'mule' }, blessures: 1 }],
       battle: { combatants: [combattant], order: ['h'], turn: 0, round: 1, log: [], over: null } as never });

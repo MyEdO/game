@@ -359,7 +359,7 @@ describe('Bête indomptée', () => {
   it('Paniquée : elle attaque la créature qu’elle heurte', () => {
     const versElle = rangee(4).map((op) => (op.op === 'push' ? { ...op, direction: 'versLePlusProche' as const } : op));
     const combat = auCombat({ id: 'c', x: 10 }, { id: 'v', x: 12, kind: 'heros' });
-    mainsNuesSiDesarme(combat.qui('c').weapons, false, CAT);
+    mainsNuesSiDesarme(combat.qui('c'), combat.qui('c').weapons, false, CAT);
     expect(defenseEnCours(jouer(combat, versElle).banc.getState())).toBe(true);
   });
   it('l’animal, son cavalier en selle, s’enfuit jusqu’à dissipation', () => {

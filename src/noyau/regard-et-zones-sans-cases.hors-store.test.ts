@@ -22,7 +22,14 @@ import { applyZoneCrossings } from './combatPlacement';
 import type { BattleState } from './etat';
 import { moveEnv } from './monde/combatGeometry';
 import { bornesDeLaScene, espaceDeLaScene, pointDeChute } from './monde/espaceDeLaScene';
-import { corpsInterposes, couvertDuCoup, lineOfSightCover, pointVise, smokeZone } from './monde/lineOfSight';
+import {
+  corpsInterposes,
+  couvertDuCoup,
+  lineOfSightCover,
+  pointVise,
+  SANS_VOILE,
+  smokeZone,
+} from './monde/lineOfSight';
 import { baieDeLaPorte, cat, en, M, maison, villeDe } from '../scenes/fixtures/villeDEssai.testkit';
 import { basculerLaPorteBatie, emptyScene, type Scene, type SceneEntity } from './monde/scene';
 import { positionPosee } from './monde/spawn';
@@ -34,7 +41,7 @@ import { computeStateVisible, exploreAvec, type VisionInput } from './visionStat
 const libre = (s: Scene): Scene => ({ ...s, deplacement: 'libre', encounters: testScene().encounters });
 const bati = (...args: Parameters<typeof villeDe>) => libre(villeDe(...args));
 type Lieu = { x: number; y: number; z?: number };
-const vue = (scene: Scene, de: Lieu, vers: Lieu, corps: Lieu[] = []) => lineOfSightCover(scene, de, vers, corps, [], cat);
+const vue = (scene: Scene, de: Lieu, vers: Lieu, corps: Lieu[] = []) => lineOfSightCover(scene, de, vers, corps, SANS_VOILE, cat);
 const vues = (scene: Scene, de: Lieu, ...vers: Lieu[]) => vers.map((v) => { const { blocked, cover } = vue(scene, de, v); return blocked ? 'cachée' : cover; });
 const decor = (id: string, p: Lieu): SceneEntity => ({ id: `d-${id}`, kind: 'prop', pos: { x: p.x, y: p.y }, decor: { id } }) as SceneEntity;
 const pose = (scene: Scene, p: Lieu, over: Partial<Combatant> = {}): Combatant => combattantDeTest({ ...over, pos: positionPosee(scene, p, cat) } as Partial<Combatant>);
@@ -103,7 +110,7 @@ describe('le regard', () => {
 
   it('un corps interposé couvre sans arrêter, ni celui qui se tient là', () => {
     const scene = bati([]), de = en(5, 5), vers = en(15, 5);
-    const corps = (x: number, y: number) => corpsInterposes(scene, [pose(scene, en(x, y))], cat);
+    const corps = (x: number, y: number) => corpsInterposes([pose(scene, en(x, y))]);
     expect([corps(14, 5), corps(14, 6), corps(15, 5), corps(5, 5)].map((c) => vue(scene, de, vers, c))).toEqual([
       { blocked: false, cover: 'imparfaite' }, { blocked: false, cover: 'none' }, { blocked: false, cover: 'none' }, { blocked: false, cover: 'none' },
     ]);
@@ -112,7 +119,7 @@ describe('le regard', () => {
   it('vise le corps à sa Taille, et juge de même le coup', () => {
     const scene = bati([maison('m', M_10_20)]), geant = pose(scene, en(12, 8.8), { size: 'monstrueuse' });
     const voit = () => true;
-    expect(pointVise(scene, en(5, 5), geant, voit, cat)).toMatchObject({ rayonM: 2.2 });
+    expect(pointVise(scene, { ...en(5, 5), size: 'moyenne' }, geant, voit, cat)).toMatchObject({ size: 'monstrueuse' });
     const homme = pose(scene, en(9.4, 9.4)), derriere = pose(scene, en(10.7, 9.6));
     expect(couvertDuCoup(scene, { pos: homme.pos! }, { pos: derriere.pos! }, () => 'imparfaite', cat)).toBe('none');
     expect(couvertDuCoup(scene, { pos: pose(scene, en(9.6, 11)).pos! }, { pos: pose(scene, en(10.5, 9.6)).pos! }, () => 'imparfaite', cat)).toBe('totale');
@@ -120,7 +127,7 @@ describe('le regard', () => {
 
   it('s’arrête à la fumée, traversée, dedans ou devant', () => {
     const scene = bati([]), nuage = smokeZone(en(10, 5), en(20, 5), 1.5, true, echelleDe(scene));
-    const los = (de: Lieu, vers: Lieu) => lineOfSightCover(scene, de, vers, [], nuage, cat).blocked;
+    const los = (de: Lieu, vers: Lieu) => lineOfSightCover(scene, de, vers, [], { fumee: nuage }, cat).blocked;
     expect([los(en(20, 0), en(20, 10)), los(en(20, 5), en(20, 10)), los(en(20, 10), en(20, 5)), los(en(15, 0), en(15, 10)), los(en(25, 0), en(25, 10)), los(en(8, 0), en(8, 10))])
       .toEqual([true, true, true, true, false, false]);
   });

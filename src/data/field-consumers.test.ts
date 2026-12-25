@@ -480,7 +480,7 @@ const RECOUVRES: readonly (readonly [string, string, string])[] = [
  * hors du type de l'entrée le dit par sa raison (`RAISONS_DES_ZEROS`) ; il reste au rapport.
  */
 const ZEROS: Readonly<Record<string, readonly string[]>> = {
-  ActivityDef: ['coeur', 'rounds', 'stakeForm', 'when'],
+  ActivityDef: ['coeur', 'rounds', 'stakeForm'],
   BookData: ['dir', 'language', 'niveauDeSection', 'pdf', 'teneur', 'titresCites'],
   CareerData: ['coeur'],
   CreatureData: ['provenanceDeLAjustement', 'provenanceDesMilieux'],
@@ -504,7 +504,7 @@ const ZEROS: Readonly<Record<string, readonly string[]>> = {
   TalentData: ['codexOnly', 'editionExclusive', 'grantSpecGroups', 'specsOpen'],
   TerrainDef: ['bordDuMonde', 'coqueDeNavire'],
   TraitData: ['difficulte', 'grantSpecGroups', 'provenanceDeLaValeur', 'specsOpen'],
-  TrappingData: ['container', 'service'],
+  TrappingData: ['container'],
   WeaponGroupData: ['lancee', 'manieLesDefensives', 'opposeSansMainSecondaire', 'poudre', 'siege', 'uneMainMonte'],
 };
 
@@ -513,7 +513,6 @@ const ZEROS: Readonly<Record<string, readonly string[]>> = {
  *  rapport (`CLES_ENVELOPPE`). */
 const RAISONS_DES_ZEROS: Readonly<Record<string, string>> = {
   'ActivityDef.coeur': 'lu sous la vue structurelle `{ source, coeur }` par `coeurDeLEntree` (`src/data/schemas/catalogue/catalogue.ts`), qui sert `offertASonEdition` (ADE3 24 l.26-30)',
-  'ActivityDef.when': 'lu sous la vue structurelle `Pick<Offre, \'when\' | \'refus\'>` par `refusDAcces` (`src/engine/flowCore.ts`)',
   'BookData.dir': 'lu sous la vue `EntreeDeLivre` par `estLivreExtrait` (`src/data/schemas/source/livre-extrait.ts`) et `scripts/raw/_lib.mjs`',
   'BookData.language': 'lu par `scripts/docs/build-ajouter-donnee.mjs`, sur le registre JSON',
   'BookData.niveauDeSection': 'lu sous la vue `EntreeDeLivre` par `scripts/raw/_lib.mjs#niveauxDeSectionDe`',
@@ -534,7 +533,6 @@ const RAISONS_DES_ZEROS: Readonly<Record<string, string>> = {
   'SourceRef.note': 'lu sur le JSON par les gardes de folio (`citedEntries`, `scripts/guards/lib/folioLineAlign.mjs` ; `scripts/guards/lib/folioIntegrity.mjs`)',
   'TerrainDef.bordDuMonde': 'lu par clé dynamique : rôle de terrain (`ROLES_DES_TERRAINS`, `porteurDuRole` et `electifsDuCatalogue`, `src/noyau/monde/terrain/index.ts`)',
   'TerrainDef.coqueDeNavire': 'lu par clé dynamique : rôle de terrain (`ROLES_DES_TERRAINS`, `porteurDuRole` et `electifsDuCatalogue`, `src/noyau/monde/terrain/index.ts`)',
-  'TrappingData.service':'lu par clé dynamique : marqueur de la sous-liste `INSTANCIABLE_PAR_ID` (`grammaire/sousListes.ts`)',
   'WeaponGroupData.lancee': 'lu par clé dynamique : marqueur `lancee` (`porteLeMarqueur`, `groupeLance`, `src/engine/weaponGroup.ts`)',
   'WeaponGroupData.manieLesDefensives': 'lu par clé dynamique : marqueur `manieLesDefensives` (`porteLeMarqueur`, `maniementRetenu`, `src/engine/weaponGroup.ts`)',
   'WeaponGroupData.opposeSansMainSecondaire': 'lu par clé dynamique : marqueur `opposeSansMainSecondaire` (`porteLeMarqueur`, `opposeSansMainSecondaire`, `src/engine/weaponGroup.ts`)',

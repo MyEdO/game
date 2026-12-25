@@ -59,7 +59,7 @@ describe('casterTalents — extraction des specs', () => {
       { talentId: 'beni', times: 1 },
       { talentId: TALENT_MINEUR, times: 1 },
     ] });
-    expect(casterTalents(c, CAT)).toEqual([
+    expect(casterTalents(c, CAT).map(({ kind, spec, talentId, niveau }) => ({ kind, spec, talentId, niveau }))).toEqual([
       { kind: 'invocation', spec: 'sigmar', talentId: 'invocation', niveau: 1 },
       { kind: 'arcane', spec: 'feu', talentId: 'magie-des-arcanes', niveau: 1 },
       { kind: 'beni', spec: undefined, talentId: 'beni', niveau: 1 },

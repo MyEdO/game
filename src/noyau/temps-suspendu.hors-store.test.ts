@@ -7,6 +7,7 @@ import { contractDisease } from '../engine/disease';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { endOfRound, peutPrendrePourCible, poserLEtat, purgerLesEtats, stacks, suivreLaSuspension, tickDurations } from '../engine/conditions';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { enJours } from '../engine/maladie.testkit';
 import { applyOps, type GameOp } from '../engine/ops';
 import { applyRecoveryDay, needsRecoveryRoll } from '../engine/rest';
 import { suffocationAuRound } from '../engine/suffocation';
@@ -127,13 +128,12 @@ describe('l’horloge', () => {
       banc.setState({ battle: null, mode: 'exploration' } as never);
       const h = s().party[0];
       h.activeEffects = [];
-      h.diseases = [contractDisease('infection-mineure', { incubation: 9, duration: 9 }, s().catalogue)!];
-      const depart = structuredClone(h.diseases);
+      h.diseases = [contractDisease('infection-mineure', { incubation: 'instant', duration: enJours(9) }, s().catalogue)!];
       if (suspendu) suspendre(h, { defaultUntilTime: s().gameTime + 60 * 24 * 40 });
       s().avancerLeTemps(60 * 24 * 2);
-      return JSON.stringify(s().party[0].diseases) === JSON.stringify(depart);
+      return s().party[0].diseases![0].minutesLeft;
     };
-    expect([apres(true), apres(false)]).toEqual([true, false]);
+    expect([apres(true), apres(false)]).toEqual([9 * 1440, 7 * 1440]);
   });
 });
 

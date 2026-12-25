@@ -16,26 +16,26 @@ import { effectRef, type ActiveEffect, type Combatant, type LigneDeDR, type Lign
 export type JetDUneFiche = Omit<JetDeTest, 'teste' | 'porteur'> & { readonly teste: TestDesigne };
 
 /** Ce que la partie seule dit du porteur : les sources que sa monture lui donne, les Conditions de ses Talents, les
- *  milieux où il fait le Test, les DR qu'elle n'ajoute qu'à sa réussite, où il en est entre deux aventures, et si le dé de
- *  ce Test a déjà pris ses effets d'un seul Test (`entame`, `apportsAuProchainTest`). */
+ *  milieux où il fait le Test, les DR qu'elle n'ajoute qu'à sa réussite, ce que ses jetons d'inversion lisent d'elle, et si
+ *  le dé de ce Test a déjà pris ses effets d'un seul Test (`entame`, `apportsAuProchainTest`). */
 export interface PartieDuPorteur {
   readonly monture?: readonly LigneDeSource[];
   readonly whenHolds?: JugeDesConditions;
   readonly milieux?: () => readonly string[];
   readonly aLaReussite?: readonly LigneDeDR[];
-  readonly interlude?: Pick<ReverseQuery, 'horsAventure' | 'activite'>;
+  readonly requete?: Pick<ReverseQuery, 'horsAventure' | 'activite' | 'allies' | 'suiteDeRencontre'>;
   readonly entame?: boolean;
 }
 
 /** Le Test que lisent les jetons du porteur du jet `jet`. */
-const testDesJetons = ({ teste, contexte, psych, domaine, elanEngage }: Pick<JetDUneFiche, 'teste' | 'contexte' | 'psych' | 'domaine' | 'elanEngage'>, interlude: PartieDuPorteur['interlude']): ReverseQuery =>
-  ({ ...teste, ...(contexte ? { contexte } : {}), ...(psych ? { psych } : {}), ...(domaine ? { domaine } : {}), ...interlude, ...(elanEngage ? { elanEngage } : {}) });
+const testDesJetons = ({ teste, contexte, psych, domaine, elanEngage }: Pick<JetDUneFiche, 'teste' | 'contexte' | 'psych' | 'domaine' | 'elanEngage'>, requete: PartieDuPorteur['requete']): ReverseQuery =>
+  ({ ...teste, ...(contexte ? { contexte } : {}), ...(psych ? { psych } : {}), ...(domaine ? { domaine } : {}), ...requete, ...(elanEngage ? { elanEngage } : {}) });
 
 /** Le jet de `c` tel que sa fiche le lit : la Caractéristique testée, et ce que ses séquelles y font (`sequellesDuTest`). */
 function lectureDuJet(c: Combatant, { teste }: Pick<JetDUneFiche, 'teste'>, combat: boolean, cat: Catalogue) {
   const carac = effectiveSkillCharKey(c, teste, undefined, cat);
   const atteintes = c.traumas?.some((t) => t.crb) || effetsAgissants(c).some((e) => e.testModHand && e.testModDR);
-  return { carac, sequelles: atteintes ? sequellesDuTest(c, entreeDe('skills', teste.skill?.id, cat), carac, combat) : undefined };
+  return { carac, sequelles: atteintes ? sequellesDuTest(c, entreeDe('skills', teste.skill?.id, cat), carac, combat, cat) : undefined };
 }
 
 /** Les DR qu'un porteur ajoute à son jet, chacun nommé : à toute issue, et à la seule réussite. LDB 10 l.19 */
@@ -49,20 +49,20 @@ export interface PartsDeDR { readonly toute: LigneDeDR[]; readonly reussite: Lig
  *  MDG 09 l.236 ; CRB 024 l.58-63 ; CRB 042 l.13 ; CRB 087 l.85 ; VDM 05 l.435, l.486 */
 export function drDuPorteur(
   c: Combatant, jet: Pick<JetDUneFiche, 'teste' | 'contexte' | 'psych' | 'domaine' | 'menace' | 'composeSonDR' | 'elanEngage'>, combat: boolean,
-  { whenHolds = () => false, milieux = () => [], aLaReussite = [], interlude, entame = false }: Omit<PartieDuPorteur, 'monture'>, cat: Catalogue,
+  { whenHolds = () => false, milieux = () => [], aLaReussite = [], requete, entame = false }: Omit<PartieDuPorteur, 'monture'>, cat: Catalogue,
   { carac, sequelles } = lectureDuJet(c, jet, combat, cat),
 ): PartsDeDR {
   const { teste, contexte, psych, domaine, menace } = jet;
   const ctx = { skill: teste.skill?.id, characteristic: carac, contexte, psych, domaine, menace };
   const nus = [
     ...drDesTestsBruts(c, teste), ...drDeForceOpposee(c, { ...teste, contexte }, cat), ...(sequelles?.drs ?? []), ...(sequelles ? activeDRDuBras(c, sequelles.prise) : []),
-    ...apportsAuProchainTest(c, testDesJetons(jet, interlude), entame, cat).flatMap((e) => (e.reverseToken?.dr ? [{ label: e.label, dr: e.reverseToken.dr, famille: 'jet' as const, ref: effectRef(e) }] : [])),
+    ...apportsAuProchainTest(c, testDesJetons(jet, requete), entame, cat).flatMap((e) => (e.reverseToken?.dr ? [{ label: e.label, dr: e.reverseToken.dr, famille: 'jet' as const, ref: effectRef(e) }] : [])),
     ...(combat ? [] : [...drDesEtats(c, ctx, cat), ...drPassifs(c, ctx, cat, milieux)]),
   ];
   const dansLaCible = drDesEffetsDansLaCible(cat);
   if (jet.composeSonDR && !dansLaCible) return { toute: nus, reussite: [] };
   const bonus = (surReussite: boolean): LigneDeDR[] => [
-    ...(teste.skill ? skillDRBonusLines(c, teste.skill, { domaine, contexte, psych, milieux: milieux(), surReussite }, cat) : []), ...charDRBonusOf(c, carac, cat, surReussite),
+    ...(teste.skill ? skillDRBonusLines(c, teste.skill, { domaine, contexte, psych, milieux, surReussite }, cat) : []), ...charDRBonusOf(c, carac, cat, surReussite),
   ];
   const toute = [...nus, ...bonus(false), ...offTerrainTestDRLines(c, cat)];
   const reussite = [...niveauxAuDR(c, { ...teste, contexte, menace }, whenHolds, cat), ...bonus(true), ...aLaReussite];
@@ -81,11 +81,11 @@ export interface ApportsDuPorteur { readonly cible: Cible; readonly q: ReverseQu
  *  CRB 024 l.50-63, l.140 ; CRB 032 l.55 ; CRB 042 l.13 ; CRB 087 l.85 ; CRB 021 l.5, l.652 ; LDB 40 l.57 ; VDM 07 */
 export function apportsDeLaFiche(c: Combatant, jet: JetDUneFiche, cible: Cible, cat: Catalogue, partie: PartieDuPorteur = {}): ApportsDuPorteur {
   const { teste, contexte, psych, menace } = jet;
-  const { monture = [], whenHolds = () => false, interlude, entame = false } = partie;
+  const { monture = [], whenHolds = () => false, requete, entame = false } = partie;
   const lecture = lectureDuJet(c, jet, cible.combat, cat);
   const { sequelles } = lecture;
   const sources = [...monture, ...(sequelles?.sources ?? []), ...sourcesDAvantage(c, { ...teste, contexte, psych, menace }, whenHolds, cat), ...issuesDuTest(c, jet, cat)];
-  const q = testDesJetons(jet, interlude);
+  const q = testDesJetons(jet, requete);
   const prochains = apportsAuProchainTest(c, q, entame, cat);
   const { toute, reussite } = drDuPorteur(c, jet, cible.combat, partie, cat, lecture);
   const plafond = plafondDeDR(c, teste.skill, cat);

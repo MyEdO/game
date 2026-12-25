@@ -20,7 +20,7 @@ import {
   croiseeOuverte,
   type WallSeg,
 } from './scene';
-import { type Echelle, estContinue, sceneMetresPerTile } from '../../geometry/grid';
+import { echelleDe, type Echelle, estContinue, sceneMetresPerTile } from '../../geometry/grid';
 import { aretesA } from './wallIndex';
 import { terrainHorsGrille, terrainOpaque } from './terrain';
 import { caseDansGrille, grilleDesMasses, grilleDesPlanchers, regardSurLaGrille, type Occ } from './opacite';
@@ -29,14 +29,31 @@ import { memoByRefDeps } from './sceneMemo';
 import { aCouvert, LARGEURS_VISEES } from './regard';
 import { oeilDeLaCase } from './iso';
 import { decorsEnCase } from './decorIndex';
-import { ancreDeLaScene, ecartDesCorps, footprintChebyshev, footprintN, footprintTiles, pairesEnRegard, rayonDuCorps, type Corps } from './footprint';
+import {
+  ancreDeLaScene,
+  distanceAuSol,
+  footprintN,
+  footprintTiles,
+  pairesEnRegard,
+  type Corps,
+  rayonDuCorps,
+  ecartDesCorps,
+  footprintChebyshev,
+} from './footprint';
 import { coteDuPied, espaceDeLaScene, type PiedPose } from './espaceDeLaScene';
 import { ancreDePart, voilesDe, type PartDeZone } from './zones';
 import { pointDeCase, type Pt } from './path';
 import { RAYON_DE_L_OEIL_M, verticalTiles } from './relief';
 import type { Combatant, CoverClass } from '../../engine/types';
+import { perceLaFumee } from '../../engine/perception';
+import { effectiveSize, type SizeCategory } from '../../engine/size';
 import { couvertDepuisDifficulte, couvertLePlusProtecteur, cranDeCouvertEnMoins } from '../../engine/cover';
-import { chebyshev, pasDuTrajet, porteeEnCases } from '../../engine/grid';
+import {
+  casesDansLaPortee,
+  chebyshev,
+  porteeEnCases,
+  pasDuTrajet,
+} from '../../engine/grid';
 import { isStructure, structureAimCell } from '../../engine/structures';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -215,7 +232,7 @@ function couvertDesAretes(scene: Scene, de: Corps, vers: Corps, valeur: (seg: Wa
  *  toute croisée ouverte par laquelle passe le coup, du côté de l'attaquant compris (arbitrage #4291 du 2026-11-15). Au
  *  déplacement libre, celui du regard d'un corps à l'autre. */
 export function couvertDuCoup(scene: Scene, attaquant: Corps, cible: Corps, croisee: (mur: CoverClass) => CoverClass, cat: Catalogue = catalogueDuProcessus()): CoverClass {
-  if (scene.deplacement === 'libre') return lineOfSightCover(scene, attaquant.pos, corpsVise(scene, cible, cat), [], [], cat).cover;
+  if (scene.deplacement === 'libre') return lineOfSightCover(scene, attaquant.pos, pointDeVueDe(cible, cible.pos), [], SANS_VOILE, cat).cover;
   return worst(
     couvertDArete(scene, attaquant, cible, croisee, cat),
     couvertDesAretes(scene, cible, attaquant, (seg, mur) => (croiseeOuverte(seg) ? croisee(mur) : 'none'), cat),
@@ -230,20 +247,44 @@ export function couvertDuTir(scene: Scene, trajet: CoverClass, tireur: Corps, ci
   return worst(trajet, couvertDArete(scene, tireur, cible, cranDeCouvertEnMoins, cat));
 }
 
-/** Un corps vu ou visé : où il se tient, et son rayon (m) au déplacement libre. */
-export type CorpsVise = PiedPose & { rayonM?: number };
+/** Ce qui voile la vue d'un lieu : ses fumées, et la portée (m) au-delà de laquelle le temps ne laisse rien voir
+ *  (`MeteoDuLieu.visibiliteM`), sans portée quand il ne la réduit pas. */
+export interface VoileDeVue { fumee: readonly PartDeZone[]; porteeM?: number }
+export const SANS_VOILE: VoileDeVue = Object.freeze({ fumee: [] });
 
-/** Le corps posé `c`, son rayon joint. */
-const corpsVise = (scene: Scene, c: Pick<Combatant, 'size' | 'footprint'> & { pos: PiedPose }, cat: Catalogue): CorpsVise =>
-  ({ ...c.pos, rayonM: rayonDuCorps(c, sceneMetresPerTile(scene), cat) });
+/** `voile` aux yeux de `observateur` : sans fumées pour qui voit à travers elles (op `percer`). VDM 04 l.434 */
+export const voilePour = (voile: VoileDeVue, observateur: Combatant, cat: Catalogue): VoileDeVue =>
+  (voile.fumee.length && perceLaFumee(observateur, cat) ? { ...voile, fumee: [] } : voile);
+
+/** Un bout de Ligne de Vue : un point du plan, ou le corps qui s'y tient, sa Taille et son empreinte jointes. */
+export type PointVu = PiedPose & Pick<Combatant, 'size' | 'footprint'>;
+
+/** Le point de vue du corps `c` posé en `pos`. */
+export type PointDeVue = PointVu & { size: SizeCategory };
+
+/** Le point de vue de `c` posé en `pos`, sous sa Taille et son empreinte. */
+export const pointDeVueDe = <P extends PiedPose>(c: Pick<Combatant, 'size' | 'footprint'>, pos: P): P & PointDeVue =>
+  ({ ...pos, size: effectiveSize(c.size), footprint: c.footprint });
+
+/** La distance au sol, dans l'unité du plan, des corps que tiennent deux points (`distanceAuSol`). LDB 15 l.12 */
+export const distanceDeVue = (scene: Scene | null, a: PointVu, b: PointVu, cat: Catalogue): number =>
+  distanceAuSol(scene, { ...a, pos: a }, { ...b, pos: b }, cat);
+
+/** Le rayon (m) du corps que tient `p` au déplacement libre ; aucun d'un point sans corps. */
+const rayonDuPoint = (scene: Scene, p: PointVu, cat: Catalogue): number | undefined =>
+  (p.size === undefined && p.footprint === undefined ? undefined : rayonDuCorps(p, sceneMetresPerTile(scene), cat));
+
+/** La portée du voile à l'`echelle` du plan, infinie sans : la case au contact se voit toujours. EDOC 08 l.76, l.82 ;
+ *  Lustria 83 l.48, l.56 */
+export const porteeDuVoile = ({ porteeM }: VoileDeVue, echelle: Echelle): number => (porteeM === undefined ? Infinity : casesDansLaPortee(porteeM, echelle));
 
 /** Les corps de `combattants` qui couvrent qui se tient derrière eux (`lineOfSightCover`). LDB 14 l.75 */
-export const corpsInterposes = (scene: Scene, combattants: readonly Combatant[], cat: Catalogue): CorpsVise[] =>
-  combattants.flatMap((c) => c.pos ? [corpsVise(scene, { ...c, pos: c.pos }, cat)] : []);
+export const corpsInterposes = (combattants: readonly Combatant[]): PointVu[] =>
+  combattants.flatMap((c) => c.pos ? [pointDeVueDe(c, c.pos)] : []);
 
 /**
  * Couvert + Ligne de Vue du tireur `from` vers la cible `to`. `occupants` = cases occupées par
- * d'autres combattants (couvert imparfait, extrapolation `14` l.75). `smoke` = cases enfumées
+ * d'autres combattants (couvert imparfait, extrapolation `14` l.75). `voile` = portée de la vue et cases enfumées
  * (Souffle (Fumée)) qui BLOQUENT entièrement la vue (RAW « bloquant les Lignes de vue ») —
  * y compris si le tireur ou la cible est DANS la fumée. `blocked:true` = pas de tir (la Ligne de Vue
  * est requise pour tirer, `13` l.114). Le couvert des arêtes qui abritent la cible se mesure entre CORPS
@@ -257,23 +298,24 @@ export const corpsInterposes = (scene: Scene, combattants: readonly Combatant[],
  */
 export function lineOfSightCover(
   scene: Scene,
-  from: PiedPose,
-  to: CorpsVise,
-  occupants: readonly CorpsVise[],
-  smoke: readonly PartDeZone[] = [],
+  from: PointVu,
+  to: PointVu,
+  occupants: readonly PointVu[],
+  voile: VoileDeVue = SANS_VOILE,
   cat: Catalogue = catalogueDuProcessus(),
 ): { blocked: boolean; cover: CoverClass } {
+  if (voile.porteeM !== undefined && distanceDeVue(scene, from, to, cat) > porteeDuVoile(voile, echelleDe(scene))) return { blocked: true, cover: 'totale' };
   if (scene.deplacement === 'libre') {
-    return espaceDeLaScene(scene, cat).regard({ ...from, h: coteDuPied(scene, from, cat) + oeilDeLaCase(scene, from, cat) }, { ...to, cotes: hauteursVisees(scene, to, cat) }, {
-      corps: occupants.map((p) => ({ p, rayonM: p.rayonM ?? RAYON_DE_L_OEIL_M })), voiles: voilesDe(scene, smoke, cat),
+    return espaceDeLaScene(scene, cat).regard({ ...from, h: coteDuPied(scene, from, cat) + oeilDeLaCase(scene, from, cat) }, { ...to, rayonM: rayonDuPoint(scene, to, cat), cotes: hauteursVisees(scene, to, cat) }, {
+      corps: occupants.map((p) => ({ p, rayonM: rayonDuPoint(scene, p, cat) ?? RAYON_DE_L_OEIL_M })), voiles: voilesDe(scene, voile.fumee, cat),
     });
   }
   // Fumée : bloque la vue sur tout le segment, extrémités INCLUSES (être DANS la fumée aveugle aussi).
   // Z-AWARE (#805). Les tiles de zone portent leur étage depuis `smokeZone` (`s.z`) ; une tile
   // héritée sans `z` (appelant tiers) retombe sur le SOL (`0`) — une fumée au sol n'aveugle QUE le sol.
-  if (smoke.length) {
+  if (voile.fumee.length) {
     const shotZ = from.z ?? 0;
-    const smoky = (p: Pt) => smoke.some((s) => s.x === p.x && s.y === p.y && (s.z ?? 0) === shotZ);
+    const smoky = (p: Pt) => voile.fumee.some((s) => s.x === p.x && s.y === p.y && (s.z ?? 0) === shotZ);
     if (smoky(from) || smoky(to) || tilesBetween(from, to).some(smoky)) return { blocked: true, cover: 'totale' };
   }
   // Angle mort VERTICAL (dead ground) : le parapet masque la vue trop plongeante sur ce qui est COLLÉ
@@ -304,12 +346,12 @@ export function lineOfSightCover(
   return { blocked: false, cover };
 }
 
-/** Ligne de Vue DÉGAGÉE de `from` vers `to` (fumées comprises) ? Wrapper bas-niveau UNIQUE du
+/** Ligne de Vue DÉGAGÉE de `from` vers `to` (voile compris) ? Wrapper bas-niveau UNIQUE du
  *  `!lineOfSightCover(...).blocked` — la directionnalité EST le couple `from→to` (le couvert d'adjacence
  *  rend `blocked` non symétrique). Toutes les itérations de LdV (visibilité, `tileSeenByFoe`)
  *  s'y branchent au lieu de recopier le `!...blocked`. */
-export const losClear = (scene: Scene, from: PiedPose, to: CorpsVise, smoke: readonly PartDeZone[] = [], cat: Catalogue = catalogueDuProcessus()): boolean =>
-  !lineOfSightCover(scene, from, to, [], smoke, cat).blocked;
+export const losClear = (scene: Scene, from: PointVu, to: PointVu, voile: VoileDeVue = SANS_VOILE, cat: Catalogue = catalogueDuProcessus()): boolean =>
+  !lineOfSightCover(scene, from, to, [], voile, cat).blocked;
 
 /** Une cible posée (`pos`), telle que `pointVise` la lit. */
 export type CibleVisee = Pick<Combatant, 'pos' | 'bodyShape' | 'structureEdge' | 'surSesPonts' | 'size' | 'footprint'>;
@@ -329,9 +371,9 @@ function plancherLePlusHaut(scene: Scene, x: number, y: number, cat: Catalogue):
  *  chaque site qui vise une cible. Une cible dont la `pos` n'est qu'une ancre de la scène (`ancreDeLaScene`) se vise par la
  *  géométrie de la scène : la face exposée d'une structure (`structureAimCell`) ; pour un navire sur ses ponts, la case du
  *  pont le plus haut de son empreinte (`footprintTiles`) la plus proche de `depuis` que `voit` dégage, sinon la plus
- *  proche. Toute autre cible : sa `pos`, et son rayon au déplacement libre. #4106 */
-export function pointVise(scene: Scene, depuis: Pt, cible: CibleVisee, voit: LosMemo['clear'], cat: Catalogue = catalogueDuProcessus()): NonNullable<Combatant['pos']> & CorpsVise {
-  if (!ancreDeLaScene(cible)) return scene.deplacement === 'libre' ? corpsVise(scene, { ...cible, pos: cible.pos! }, cat) : cible.pos!;
+ *  proche. Toute autre cible : sa `pos` et son corps (`pointDeVueDe`). #4106 */
+export function pointVise(scene: Scene, depuis: PointDeVue, cible: CibleVisee, voit: LosMemo['clear'], cat: Catalogue = catalogueDuProcessus()): NonNullable<Combatant['pos']> & PointVu {
+  if (!ancreDeLaScene(cible)) return pointDeVueDe(cible, cible.pos!);
   if (isStructure(cible)) return structureAimCell(depuis, cible);
   const pont = footprintTiles(cible.pos!, footprintN(cible, cat))
     .flatMap((c) => plancherLePlusHaut(scene, c.x, c.y, cat) ?? [])
@@ -348,21 +390,21 @@ export function distanceDeCombat(scene: Scene | null, a: Combatant, b: Combatant
   if (!a.pos || !b.pos) return Infinity;
   if (scene?.deplacement === 'libre') return ecartDesCorps(scene, { ...a, pos: a.pos }, { ...b, pos: b.pos }, cat);
   const horizontal = footprintChebyshev(a.pos, footprintN(a, cat), b.pos, footprintN(b, cat));
-  const hauteurVisee = (depuis: Pt, cible: Combatant) =>
-    (scene ? pointVise(scene, depuis, cible, (de, vers) => losClear(scene, de, vers, [], cat), cat) : cible.pos!).h ?? 0;
-  const vertical = verticalTiles(hauteurVisee(b.pos, a), hauteurVisee(a.pos, b), sceneMetresPerTile(scene));
+  const hauteurVisee = (de: Combatant, cible: Combatant) =>
+    (scene ? pointVise(scene, pointDeVueDe(de, de.pos!), cible, (depuis, vers) => losClear(scene, depuis, vers, undefined, cat), cat) : cible.pos!).h ?? 0;
+  const vertical = verticalTiles(hauteurVisee(b, a), hauteurVisee(a, b), sceneMetresPerTile(scene));
   return Math.max(horizontal, vertical);
 }
 
 /** La Ligne de Vue de `depuis` vers `cible` est-elle dégagée au point qu'il en vise (`pointVise`) ? */
-export const cibleDegagee = (scene: Scene, depuis: Pt, cible: CibleVisee, voit: LosMemo['clear'], cat: Catalogue = catalogueDuProcessus()): boolean =>
+export const cibleDegagee = (scene: Scene, depuis: PointDeVue, cible: CibleVisee, voit: LosMemo['clear'], cat: Catalogue = catalogueDuProcessus()): boolean =>
   voit(depuis, pointVise(scene, depuis, cible, voit, cat));
 
 /** La case `pos` est-elle DANS la Ligne de Vue d'au moins un `foe` (direction adversaire→case) ?
  *  Primitive géométrique du Brisé (LDB 16 l.52, « hors de vue de l'ennemi » = aucun adversaire ne te voit).
  *  `foes` = la liste d'adversaires PERTINENTS (l'appelant filtre camp/vivacité) ; on ignore les sans-position. */
-export function tileSeenByFoe(scene: Scene, foes: Combatant[], pos: PiedPose, smoke: readonly PartDeZone[] = [], cat: Catalogue = catalogueDuProcessus()): boolean {
-  return foes.some((e) => e.pos && losClear(scene, e.pos, pos, smoke, cat));
+export function tileSeenByFoe(scene: Scene, foes: Combatant[], pos: PointDeVue, voile: VoileDeVue = SANS_VOILE, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return foes.some((e) => e.pos && losClear(scene, pointDeVueDe(e, e.pos), pos, voilePour(voile, e, cat), cat));
 }
 
 /**
@@ -372,25 +414,25 @@ export function tileSeenByFoe(scene: Scene, foes: Combatant[], pos: PiedPose, sm
  * REJOUE l'énumération entière à deux budgets de mouvement supérieurs (Charge puis Course). Le mémo
  * rend la case déjà évaluée sans re-tracer le rayon.
  *
- * La scène, les fumées et le catalogue sont capturés à la création. Les occupants sont toujours absents.
+ * La scène, le voile et le catalogue sont capturés à la création. Les occupants sont toujours absents.
  * Le mémo ne vaut que pour ces entrées : c'est ce qui
  * borne sa validité, pas une convention d'appel. Sa DURÉE de vie est la décision : les positions, les
  * `scene.flags` (porte ouverte, structure abattue) et le relief n'y bougent pas. Il ne vit JAMAIS au
  * niveau du module : aucune fuite entre deux tours, aucune dépendance à l'ordre des tests.
  */
 export interface LosMemo {
-  /** `lineOfSightCover(scène, from, to, [], fumées)` mémoïsé. */
-  cover(from: PiedPose, to: CorpsVise): { blocked: boolean; cover: CoverClass };
-  /** `losClear(scène, from, to, fumées)` mémoïsé (même entrée de mémo que `cover`). */
-  clear(from: PiedPose, to: CorpsVise): boolean;
+  /** `lineOfSightCover(scène, from, to, [], voile)` mémoïsé. */
+  cover(from: PointVu, to: PointVu): { blocked: boolean; cover: CoverClass };
+  /** `losClear(scène, from, to, voile)` mémoïsé (même entrée de mémo que `cover`). */
+  clear(from: PointVu, to: PointVu): boolean;
 }
 
-export function makeLosMemo(scene: Scene, smoke: readonly PartDeZone[] = [], cat: Catalogue = catalogueDuProcessus()): LosMemo {
+export function makeLosMemo(scene: Scene, voile: VoileDeVue = SANS_VOILE, cat: Catalogue = catalogueDuProcessus()): LosMemo {
   const cache = new Map<string, { blocked: boolean; cover: CoverClass }>();
-  const cover = (from: PiedPose, to: CorpsVise): { blocked: boolean; cover: CoverClass } => {
-    const k = `${from.x},${from.y},${from.z ?? 0}|${to.x},${to.y},${to.z ?? 0},${to.rayonM ?? ''}`;
+  const cover = (from: PointVu, to: PointVu): { blocked: boolean; cover: CoverClass } => {
+    const k = `${from.x},${from.y},${from.z ?? 0},${from.size ?? ''},${from.footprint ?? ''}|${to.x},${to.y},${to.z ?? 0},${to.size ?? ''},${to.footprint ?? ''}`;
     let v = cache.get(k);
-    if (v === undefined) { v = lineOfSightCover(scene, from, to, [], smoke, cat); cache.set(k, v); }
+    if (v === undefined) { v = lineOfSightCover(scene, from, to, [], voile, cat); cache.set(k, v); }
     return v;
   };
   return { cover, clear: (from, to) => !cover(from, to).blocked };

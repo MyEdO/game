@@ -33878,5 +33878,2002 @@
         }
       ]
     }
+  },
+  {
+    "id": "autel-de-sigmar",
+    "type": "props",
+    "label": "Autel de Sigmar",
+    "light": {
+      "radiusM": 10,
+      "tone": "chandelle"
+    },
+    "maison": "rayon maison : l’autel PORTE des cierges — calé sur l’étalon de la bougie (LDB 74 l.43 : 10 m)",
+    "source": {
+      "book": "livre-de-base",
+      "page": 308,
+      "note": "LDB 74 l.43 « Bougie »"
+    },
+    "searchable": true,
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.09
+          },
+          "size": {
+            "xM": 3.4,
+            "yM": 2.3,
+            "hM": 0.18
+          },
+          "material": "pierre-atre"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.26
+          },
+          "size": {
+            "xM": 2.9,
+            "yM": 1.8,
+            "hM": 0.16
+          },
+          "material": "pierre-atre"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.2,
+            "hM": 0.77
+          },
+          "size": {
+            "xM": 2.1,
+            "yM": 0.86,
+            "hM": 0.86
+          },
+          "material": "pierre-atre"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.2,
+            "hM": 1.26
+          },
+          "size": {
+            "xM": 2.3,
+            "yM": 1,
+            "hM": 0.12
+          },
+          "material": "albatre"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": -0.58,
+            "hM": 0.79
+          },
+          "size": {
+            "xM": 0.9,
+            "yM": 0.5,
+            "hM": 0.9
+          },
+          "material": "pierre-atre"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0,
+            "yM": -0.58,
+            "hM": 2.09
+          },
+          "axis": "h",
+          "radiusM": 0.11,
+          "longueurM": 1.7,
+          "sides": 16,
+          "material": "laiton-dore"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": -0.58,
+            "hM": 3.18
+          },
+          "size": {
+            "xM": 1.3,
+            "yM": 0.44,
+            "hM": 0.52
+          },
+          "material": "or-fin"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0,
+            "yM": 0.2,
+            "hM": 1.45
+          },
+          "axis": "h",
+          "radiusM": 0.1,
+          "longueurM": 0.26,
+          "sides": 16,
+          "material": "or-fin"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": -0.98,
+            "yM": 0.05,
+            "hM": 1.5
+          },
+          "axis": "h",
+          "radiusM": 0.06,
+          "longueurM": 0.36,
+          "sides": 8,
+          "material": "cire"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": -0.98,
+            "yM": 0.05,
+            "hM": 1.71
+          },
+          "axis": "h",
+          "radiusM": 0.03,
+          "longueurM": 0.06,
+          "sides": 8,
+          "material": "braises",
+          "emet": true
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": -0.8,
+            "yM": 0.36,
+            "hM": 1.43
+          },
+          "axis": "h",
+          "radiusM": 0.06,
+          "longueurM": 0.22,
+          "sides": 8,
+          "material": "cire"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": -0.8,
+            "yM": 0.36,
+            "hM": 1.57
+          },
+          "axis": "h",
+          "radiusM": 0.03,
+          "longueurM": 0.06,
+          "sides": 8,
+          "material": "braises"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0.8,
+            "yM": 0.36,
+            "hM": 1.45
+          },
+          "axis": "h",
+          "radiusM": 0.06,
+          "longueurM": 0.26,
+          "sides": 8,
+          "material": "cire"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0.8,
+            "yM": 0.36,
+            "hM": 1.61
+          },
+          "axis": "h",
+          "radiusM": 0.03,
+          "longueurM": 0.06,
+          "sides": 8,
+          "material": "braises"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0.98,
+            "yM": 0.05,
+            "hM": 1.48
+          },
+          "axis": "h",
+          "radiusM": 0.06,
+          "longueurM": 0.32,
+          "sides": 8,
+          "material": "cire"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0.98,
+            "yM": 0.05,
+            "hM": 1.67
+          },
+          "axis": "h",
+          "radiusM": 0.03,
+          "longueurM": 0.06,
+          "sides": 8,
+          "material": "braises"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pilier-de-nef",
+    "type": "props",
+    "label": "Pilier de nef",
+    "solid": true,
+    "cover": "totale",
+    "opaque": true,
+    "source": {
+      "book": "livre-de-base",
+      "page": 161,
+      "note": "LDB 14 l.86 « Cible en couverture totale (derrière un mur de pierre, par exemple). »"
+    },
+    "maison": "couvert maison : un bloc de pierre taillée s’apparente au mur de pierre de l’étalon de couvert TOTAL (LDB 14 l.86), et il coupe la vue",
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.15
+          },
+          "size": {
+            "xM": 1.3,
+            "yM": 1.3,
+            "hM": 0.3
+          },
+          "material": "pierre-atre"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.45
+          },
+          "axis": "h",
+          "radiusM": 0.6,
+          "longueurM": 0.3,
+          "sides": 16,
+          "material": "pierre-atre"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 5.8
+          },
+          "axis": "h",
+          "radiusM": 0.46,
+          "longueurM": 10.4,
+          "sides": 16,
+          "material": "albatre"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 11.25
+          },
+          "axis": "h",
+          "radiusM": 0.66,
+          "longueurM": 0.5,
+          "sides": 16,
+          "material": "pierre-atre"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 11.75
+          },
+          "size": {
+            "xM": 1.4,
+            "yM": 1.4,
+            "hM": 0.5
+          },
+          "material": "pierre-atre"
+        }
+      ]
+    }
+  },
+  {
+    "id": "banc-d-eglise",
+    "type": "props",
+    "label": "Banc d’église",
+    "searchable": true,
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.03,
+            "hM": 0.45
+          },
+          "size": {
+            "xM": 2.5,
+            "yM": 0.4,
+            "hM": 0.05
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": -0.19,
+            "hM": 0.74
+          },
+          "size": {
+            "xM": 2.5,
+            "yM": 0.04,
+            "hM": 0.4
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -1.28,
+            "yM": 0,
+            "hM": 0.49
+          },
+          "size": {
+            "xM": 0.06,
+            "yM": 0.5,
+            "hM": 0.98
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 1.28,
+            "yM": 0,
+            "hM": 0.49
+          },
+          "size": {
+            "xM": 0.06,
+            "yM": 0.5,
+            "hM": 0.98
+          },
+          "material": "bois-chene"
+        }
+      ]
+    }
+  },
+  {
+    "id": "alambic",
+    "type": "props",
+    "label": "Alambic de cuivre",
+    "searchable": true,
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.81
+          },
+          "size": {
+            "xM": 1.7,
+            "yM": 0.8,
+            "hM": 0.06
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.39
+          },
+          "size": {
+            "xM": 1.6,
+            "yM": 0.7,
+            "hM": 0.78
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": -0.38,
+            "yM": 0,
+            "hM": 0.98
+          },
+          "axis": "h",
+          "radiusM": 0.24,
+          "longueurM": 0.28,
+          "sides": 16,
+          "material": "brique"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": -0.38,
+            "yM": 0,
+            "hM": 1.29
+          },
+          "axis": "h",
+          "radiusM": 0.21,
+          "longueurM": 0.34,
+          "sides": 16,
+          "material": "cuivre"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": -0.38,
+            "yM": 0,
+            "hM": 1.56
+          },
+          "axis": "h",
+          "radiusM": 0.17,
+          "longueurM": 0.24,
+          "sides": 16,
+          "material": "cuivre"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0.3,
+            "yM": 0,
+            "hM": 1.01
+          },
+          "axis": "h",
+          "radiusM": 0.13,
+          "longueurM": 0.34,
+          "sides": 16,
+          "material": "verre-bouteille-vert"
+        }
+      ]
+    }
+  },
+  {
+    "id": "etagere-a-fioles",
+    "type": "props",
+    "label": "Étagère à fioles",
+    "searchable": true,
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.87,
+            "yM": 0,
+            "hM": 1.02
+          },
+          "size": {
+            "xM": 0.06,
+            "yM": 0.36,
+            "hM": 2.04
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.87,
+            "yM": 0,
+            "hM": 1.02
+          },
+          "size": {
+            "xM": 0.06,
+            "yM": 0.36,
+            "hM": 2.04
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": -0.16499999999999998,
+            "hM": 1.02
+          },
+          "size": {
+            "xM": 1.6800000000000002,
+            "yM": 0.03,
+            "hM": 2.04
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.01,
+            "hM": 0.12
+          },
+          "size": {
+            "xM": 1.6800000000000002,
+            "yM": 0.32,
+            "hM": 0.035
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.01,
+            "hM": 0.6
+          },
+          "size": {
+            "xM": 1.6800000000000002,
+            "yM": 0.32,
+            "hM": 0.035
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.01,
+            "hM": 1.08
+          },
+          "size": {
+            "xM": 1.6800000000000002,
+            "yM": 0.32,
+            "hM": 0.035
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.01,
+            "hM": 1.54
+          },
+          "size": {
+            "xM": 1.6800000000000002,
+            "yM": 0.32,
+            "hM": 0.035
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.01,
+            "hM": 2
+          },
+          "size": {
+            "xM": 1.6800000000000002,
+            "yM": 0.32,
+            "hM": 0.035
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.01,
+            "hM": 2.07
+          },
+          "size": {
+            "xM": 1.8800000000000001,
+            "yM": 0.42,
+            "hM": 0.06
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.02,
+            "hM": 0.88
+          },
+          "size": {
+            "xM": 1.6,
+            "yM": 0.2,
+            "hM": 0.3
+          },
+          "material": "verre-bouteille-vert"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.02,
+            "hM": 1.3
+          },
+          "size": {
+            "xM": 1.6,
+            "yM": 0.2,
+            "hM": 0.24
+          },
+          "material": "verre-bouteille-ambre"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.32
+          },
+          "size": {
+            "xM": 1.6,
+            "yM": 0.24,
+            "hM": 0.34
+          },
+          "material": "terre-cuite"
+        }
+      ]
+    }
+  },
+  {
+    "id": "etagere-a-tissus",
+    "type": "props",
+    "label": "Étagère à tissus",
+    "searchable": true,
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.9199999999999999,
+            "yM": 0,
+            "hM": 0.99
+          },
+          "size": {
+            "xM": 0.06,
+            "yM": 0.56,
+            "hM": 1.98
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.9199999999999999,
+            "yM": 0,
+            "hM": 0.99
+          },
+          "size": {
+            "xM": 0.06,
+            "yM": 0.56,
+            "hM": 1.98
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": -0.265,
+            "hM": 0.99
+          },
+          "size": {
+            "xM": 1.7799999999999998,
+            "yM": 0.03,
+            "hM": 1.98
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.01,
+            "hM": 0.12
+          },
+          "size": {
+            "xM": 1.7799999999999998,
+            "yM": 0.52,
+            "hM": 0.035
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.01,
+            "hM": 0.74
+          },
+          "size": {
+            "xM": 1.7799999999999998,
+            "yM": 0.52,
+            "hM": 0.035
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.01,
+            "hM": 1.36
+          },
+          "size": {
+            "xM": 1.7799999999999998,
+            "yM": 0.52,
+            "hM": 0.035
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.01,
+            "hM": 1.96
+          },
+          "size": {
+            "xM": 1.7799999999999998,
+            "yM": 0.52,
+            "hM": 0.035
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.01,
+            "hM": 2.01
+          },
+          "size": {
+            "xM": 1.98,
+            "yM": 0.6200000000000001,
+            "hM": 0.06
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.04
+          },
+          "size": {
+            "xM": 0.05,
+            "yM": 0.5,
+            "hM": 1.84
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.45,
+            "yM": 0,
+            "hM": 0.36
+          },
+          "size": {
+            "xM": 0.8,
+            "yM": 0.46,
+            "hM": 0.4
+          },
+          "material": "toile-rouge"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.45,
+            "yM": 0,
+            "hM": 0.98
+          },
+          "size": {
+            "xM": 0.8,
+            "yM": 0.46,
+            "hM": 0.4
+          },
+          "material": "toile-bleu-vert"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.45,
+            "yM": 0,
+            "hM": 1.58
+          },
+          "size": {
+            "xM": 0.8,
+            "yM": 0.46,
+            "hM": 0.36
+          },
+          "material": "toile-orange"
+        }
+      ]
+    }
+  },
+  {
+    "id": "mur-de-masques",
+    "type": "props",
+    "label": "Mur de masques",
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": -0.24,
+            "hM": 1.18
+          },
+          "size": {
+            "xM": 1.6,
+            "yM": 0.04,
+            "hM": 1.44
+          },
+          "material": "velours"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": -0.22,
+            "hM": 1.95
+          },
+          "size": {
+            "xM": 1.76,
+            "yM": 0.1,
+            "hM": 0.1
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": -0.22,
+            "hM": 0.41
+          },
+          "size": {
+            "xM": 1.76,
+            "yM": 0.1,
+            "hM": 0.1
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.83,
+            "yM": -0.22,
+            "hM": 1.18
+          },
+          "size": {
+            "xM": 0.1,
+            "yM": 0.1,
+            "hM": 1.44
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.83,
+            "yM": -0.22,
+            "hM": 1.18
+          },
+          "size": {
+            "xM": 0.1,
+            "yM": 0.1,
+            "hM": 1.44
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.52,
+            "yM": -0.14,
+            "hM": 1.6
+          },
+          "size": {
+            "xM": 0.26,
+            "yM": 0.16,
+            "hM": 0.34
+          },
+          "material": "albatre"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": -0.14,
+            "hM": 1.66
+          },
+          "size": {
+            "xM": 0.26,
+            "yM": 0.16,
+            "hM": 0.34
+          },
+          "material": "or-fin"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.52,
+            "yM": -0.14,
+            "hM": 1.6
+          },
+          "size": {
+            "xM": 0.26,
+            "yM": 0.16,
+            "hM": 0.34
+          },
+          "material": "encre-noire"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.56,
+            "yM": -0.14,
+            "hM": 1.12
+          },
+          "size": {
+            "xM": 0.26,
+            "yM": 0.16,
+            "hM": 0.34
+          },
+          "material": "toile-rouge"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.18,
+            "yM": -0.14,
+            "hM": 1.14
+          },
+          "size": {
+            "xM": 0.26,
+            "yM": 0.16,
+            "hM": 0.34
+          },
+          "material": "albatre"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.2,
+            "yM": -0.14,
+            "hM": 1.14
+          },
+          "size": {
+            "xM": 0.26,
+            "yM": 0.16,
+            "hM": 0.34
+          },
+          "material": "toile-bleu-vert"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.57,
+            "yM": -0.14,
+            "hM": 1.12
+          },
+          "size": {
+            "xM": 0.26,
+            "yM": 0.16,
+            "hM": 0.34
+          },
+          "material": "albatre"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.36,
+            "yM": -0.14,
+            "hM": 0.68
+          },
+          "size": {
+            "xM": 0.26,
+            "yM": 0.16,
+            "hM": 0.34
+          },
+          "material": "toile-bleu-vert"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.36,
+            "yM": -0.14,
+            "hM": 0.68
+          },
+          "size": {
+            "xM": 0.26,
+            "yM": 0.16,
+            "hM": 0.34
+          },
+          "material": "toile-rouge"
+        }
+      ]
+    }
+  },
+  {
+    "id": "poteau-de-halle",
+    "type": "props",
+    "label": "Poteau de halle",
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.12
+          },
+          "size": {
+            "xM": 0.5,
+            "yM": 0.5,
+            "hM": 0.24
+          },
+          "material": "pierre-atre"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 1.97
+          },
+          "size": {
+            "xM": 0.26,
+            "yM": 0.26,
+            "hM": 3.5
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 3.82
+          },
+          "size": {
+            "xM": 1.5,
+            "yM": 0.24,
+            "hM": 0.24
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 3.58
+          },
+          "size": {
+            "xM": 0.18,
+            "yM": 1.5,
+            "hM": 0.24
+          },
+          "material": "bois-chene"
+        }
+      ]
+    }
+  },
+  {
+    "id": "presentoir-d-expedition",
+    "type": "props",
+    "label": "Présentoir d’expédition",
+    "searchable": true,
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.93,
+            "yM": -0.08,
+            "hM": 0.83
+          },
+          "size": {
+            "xM": 0.08,
+            "yM": 0.3,
+            "hM": 1.66
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.93,
+            "yM": -0.08,
+            "hM": 0.83
+          },
+          "size": {
+            "xM": 0.08,
+            "yM": 0.3,
+            "hM": 1.66
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": -0.16,
+            "hM": 1.55
+          },
+          "size": {
+            "xM": 1.86,
+            "yM": 0.06,
+            "hM": 0.1
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": -0.16,
+            "hM": 0.92
+          },
+          "size": {
+            "xM": 1.86,
+            "yM": 0.06,
+            "hM": 0.08
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.02,
+            "hM": 0.54
+          },
+          "size": {
+            "xM": 1.86,
+            "yM": 0.46,
+            "hM": 0.05
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.02,
+            "hM": 0.12
+          },
+          "size": {
+            "xM": 1.86,
+            "yM": 0.46,
+            "hM": 0.05
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.5,
+            "yM": -0.08,
+            "hM": 1.24
+          },
+          "size": {
+            "xM": 0.7,
+            "yM": 0.1,
+            "hM": 0.8
+          },
+          "material": "fer-noirci"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.36,
+            "yM": -0.08,
+            "hM": 1.3
+          },
+          "size": {
+            "xM": 1,
+            "yM": 0.12,
+            "hM": 0.5
+          },
+          "material": "corde"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.02,
+            "hM": 0.72
+          },
+          "size": {
+            "xM": 1.7,
+            "yM": 0.34,
+            "hM": 0.3
+          },
+          "material": "toile-ecrue"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.02,
+            "hM": 0.27
+          },
+          "size": {
+            "xM": 1.78,
+            "yM": 0.28,
+            "hM": 0.26
+          },
+          "material": "toile-ecrue"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pile-de-sacs",
+    "type": "props",
+    "label": "Pile de sacs",
+    "searchable": true,
+    "solid": true,
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": -0.42,
+            "yM": -0.3,
+            "hM": 0.21
+          },
+          "axis": "x",
+          "radiusM": 0.21,
+          "longueurM": 0.92,
+          "sides": 16,
+          "material": "toile-de-jute"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": -0.42,
+            "yM": 0.14,
+            "hM": 0.21
+          },
+          "axis": "x",
+          "radiusM": 0.21,
+          "longueurM": 0.92,
+          "sides": 16,
+          "material": "toile-de-jute"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0.44,
+            "yM": -0.3,
+            "hM": 0.21
+          },
+          "axis": "x",
+          "radiusM": 0.21,
+          "longueurM": 0.92,
+          "sides": 16,
+          "material": "toile-de-jute"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0.44,
+            "yM": 0.14,
+            "hM": 0.21
+          },
+          "axis": "x",
+          "radiusM": 0.21,
+          "longueurM": 0.92,
+          "sides": 16,
+          "material": "toile-de-jute"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": -0.6,
+            "yM": -0.08,
+            "hM": 0.55
+          },
+          "axis": "y",
+          "radiusM": 0.21,
+          "longueurM": 0.84,
+          "sides": 16,
+          "material": "toile-de-jute"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": -0.17,
+            "yM": -0.08,
+            "hM": 0.55
+          },
+          "axis": "y",
+          "radiusM": 0.21,
+          "longueurM": 0.84,
+          "sides": 16,
+          "material": "toile-de-jute"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0.26,
+            "yM": -0.08,
+            "hM": 0.55
+          },
+          "axis": "y",
+          "radiusM": 0.21,
+          "longueurM": 0.84,
+          "sides": 16,
+          "material": "toile-de-jute"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0.66,
+            "yM": -0.08,
+            "hM": 0.55
+          },
+          "axis": "y",
+          "radiusM": 0.21,
+          "longueurM": 0.84,
+          "sides": 16,
+          "material": "toile-de-jute"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": -0.2,
+            "yM": -0.28,
+            "hM": 0.89
+          },
+          "axis": "x",
+          "radiusM": 0.21,
+          "longueurM": 0.92,
+          "sides": 16,
+          "material": "toile-de-jute"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": -0.1,
+            "yM": 0.12,
+            "hM": 0.89
+          },
+          "axis": "x",
+          "radiusM": 0.21,
+          "longueurM": 0.92,
+          "sides": 16,
+          "material": "toile-de-jute"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": 0,
+            "yM": -0.1,
+            "hM": 1.23
+          },
+          "axis": "x",
+          "radiusM": 0.21,
+          "longueurM": 0.88,
+          "sides": 16,
+          "material": "toile-de-jute"
+        }
+      ]
+    },
+    "cover": "moyenne",
+    "source": {
+      "book": "livre-de-base",
+      "page": 161,
+      "note": "LDB 14 l.81 « Cible protégée par une couverture moyenne (une barrière en bois, par exemple). »"
+    },
+    "maison": "couvert maison : un tas de sacs haut comme un étal protège comme la barrière en bois de l’étalon MOYEN (LDB 14 l.81)"
+  },
+  {
+    "id": "comptoir-de-marchand",
+    "type": "props",
+    "label": "Comptoir de marchand",
+    "searchable": true,
+    "solid": true,
+    "cover": "moyenne",
+    "maison": "couvert maison : un comptoir de bois à hauteur de poitrine EST du bois plein comme la barrière de l’étalon MOYEN (LDB 14 l.81)",
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": -0.02,
+            "hM": 0.05
+          },
+          "size": {
+            "xM": 1.74,
+            "yM": 0.5,
+            "hM": 0.1
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": -0.02,
+            "hM": 0.52
+          },
+          "size": {
+            "xM": 1.7,
+            "yM": 0.52,
+            "hM": 0.84
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.56,
+            "yM": 0.25,
+            "hM": 0.52
+          },
+          "size": {
+            "xM": 0.48,
+            "yM": 0.03,
+            "hM": 0.66
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0.25,
+            "hM": 0.52
+          },
+          "size": {
+            "xM": 0.48,
+            "yM": 0.03,
+            "hM": 0.66
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.56,
+            "yM": 0.25,
+            "hM": 0.52
+          },
+          "size": {
+            "xM": 0.48,
+            "yM": 0.03,
+            "hM": 0.66
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.965
+          },
+          "size": {
+            "xM": 1.84,
+            "yM": 0.64,
+            "hM": 0.05
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.52,
+            "yM": 0.02,
+            "hM": 1.01
+          },
+          "size": {
+            "xM": 0.5,
+            "yM": 0.36,
+            "hM": 0.04
+          },
+          "material": "papier"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.68,
+            "yM": -0.1,
+            "hM": 1.07
+          },
+          "size": {
+            "xM": 0.34,
+            "yM": 0.22,
+            "hM": 0.16
+          },
+          "material": "bois-chene"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.12,
+            "yM": -0.08,
+            "hM": 1.15
+          },
+          "size": {
+            "xM": 0.56,
+            "yM": 0.16,
+            "hM": 0.32
+          },
+          "material": "laiton-dore"
+        },
+        {
+          "kind": "cylinder",
+          "center": {
+            "xM": -0.2,
+            "yM": 0.1,
+            "hM": 1.03
+          },
+          "axis": "h",
+          "radiusM": 0.035,
+          "longueurM": 0.08,
+          "sides": 8,
+          "material": "encre-noire"
+        }
+      ]
+    }
+  },
+  {
+    "id": "tapis",
+    "type": "props",
+    "label": "Tapis",
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": 0,
+            "hM": 0.008
+          },
+          "size": {
+            "xM": 2.6,
+            "yM": 1.7,
+            "hM": 0.016
+          },
+          "material": "toile-rouge"
+        }
+      ]
+    }
+  },
+  {
+    "id": "portrait-au-mur",
+    "type": "props",
+    "label": "Portrait au mur",
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": -0.225,
+            "hM": 1.72
+          },
+          "size": {
+            "xM": 0.6,
+            "yM": 0.03,
+            "hM": 0.8
+          },
+          "material": "toile-peinte"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": -0.215,
+            "hM": 2.16
+          },
+          "size": {
+            "xM": 0.76,
+            "yM": 0.07,
+            "hM": 0.09
+          },
+          "material": "or-fin"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0,
+            "yM": -0.215,
+            "hM": 1.28
+          },
+          "size": {
+            "xM": 0.76,
+            "yM": 0.07,
+            "hM": 0.09
+          },
+          "material": "or-fin"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.335,
+            "yM": -0.215,
+            "hM": 1.72
+          },
+          "size": {
+            "xM": 0.09,
+            "yM": 0.07,
+            "hM": 0.8
+          },
+          "material": "or-fin"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.335,
+            "yM": -0.215,
+            "hM": 1.72
+          },
+          "size": {
+            "xM": 0.09,
+            "yM": 0.07,
+            "hM": 0.8
+          },
+          "material": "or-fin"
+        }
+      ]
+    }
+  },
+  {
+    "id": "chien",
+    "type": "props",
+    "label": "Chien",
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.02,
+            "yM": 0,
+            "hM": 0.38
+          },
+          "size": {
+            "xM": 0.54,
+            "yM": 0.2,
+            "hM": 0.24
+          },
+          "material": "fourrure"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.34,
+            "yM": 0,
+            "hM": 0.62
+          },
+          "size": {
+            "xM": 0.28,
+            "yM": 0.16,
+            "hM": 0.16
+          },
+          "material": "fourrure"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.36,
+            "yM": 0,
+            "hM": 0.58
+          },
+          "size": {
+            "xM": 0.14,
+            "yM": 0.05,
+            "hM": 0.28
+          },
+          "material": "fourrure"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.18,
+            "yM": -0.07,
+            "hM": 0.14
+          },
+          "size": {
+            "xM": 0.06,
+            "yM": 0.05,
+            "hM": 0.28
+          },
+          "material": "fourrure"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.18,
+            "yM": 0.07,
+            "hM": 0.14
+          },
+          "size": {
+            "xM": 0.06,
+            "yM": 0.05,
+            "hM": 0.28
+          },
+          "material": "fourrure"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.2,
+            "yM": -0.07,
+            "hM": 0.14
+          },
+          "size": {
+            "xM": 0.06,
+            "yM": 0.05,
+            "hM": 0.28
+          },
+          "material": "fourrure"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.2,
+            "yM": 0.07,
+            "hM": 0.14
+          },
+          "size": {
+            "xM": 0.06,
+            "yM": 0.05,
+            "hM": 0.28
+          },
+          "material": "fourrure"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.455,
+            "yM": 0,
+            "hM": 0.55
+          },
+          "size": {
+            "xM": 0.05,
+            "yM": 0.05,
+            "hM": 0.05
+          },
+          "material": "ombre"
+        }
+      ]
+    }
+  },
+  {
+    "id": "chat",
+    "type": "props",
+    "label": "Chat",
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.01,
+            "yM": 0,
+            "hM": 0.22
+          },
+          "size": {
+            "xM": 0.3,
+            "yM": 0.11,
+            "hM": 0.13
+          },
+          "material": "crin"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.19,
+            "yM": 0,
+            "hM": 0.31
+          },
+          "size": {
+            "xM": 0.12,
+            "yM": 0.1,
+            "hM": 0.14
+          },
+          "material": "crin"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.24,
+            "yM": 0,
+            "hM": 0.28
+          },
+          "size": {
+            "xM": 0.12,
+            "yM": 0.03,
+            "hM": 0.2
+          },
+          "material": "crin"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.13,
+            "yM": -0.035,
+            "hM": 0.08
+          },
+          "size": {
+            "xM": 0.03,
+            "yM": 0.03,
+            "hM": 0.16
+          },
+          "material": "crin"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.13,
+            "yM": 0.035,
+            "hM": 0.08
+          },
+          "size": {
+            "xM": 0.03,
+            "yM": 0.03,
+            "hM": 0.16
+          },
+          "material": "crin"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.1,
+            "yM": -0.035,
+            "hM": 0.08
+          },
+          "size": {
+            "xM": 0.03,
+            "yM": 0.03,
+            "hM": 0.16
+          },
+          "material": "crin"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.1,
+            "yM": 0.035,
+            "hM": 0.08
+          },
+          "size": {
+            "xM": 0.03,
+            "yM": 0.03,
+            "hM": 0.16
+          },
+          "material": "crin"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.25,
+            "yM": 0,
+            "hM": 0.275
+          },
+          "size": {
+            "xM": 0.015,
+            "yM": 0.02,
+            "hM": 0.015
+          },
+          "material": "ombre"
+        }
+      ]
+    }
+  },
+  {
+    "id": "rat",
+    "type": "props",
+    "label": "Rat",
+    "volume": {
+      "capIdentite": "S",
+      "primitives": [
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.05,
+            "yM": 0,
+            "hM": 0.06
+          },
+          "size": {
+            "xM": 0.24,
+            "yM": 0.08,
+            "hM": 0.1
+          },
+          "material": "crin"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.21,
+            "yM": 0,
+            "hM": 0.045
+          },
+          "size": {
+            "xM": 0.09,
+            "yM": 0.05,
+            "hM": 0.05
+          },
+          "material": "crin"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": 0.15,
+            "yM": 0,
+            "hM": 0.012
+          },
+          "size": {
+            "xM": 0.22,
+            "yM": 0.012,
+            "hM": 0.012
+          },
+          "material": "peau-morte"
+        },
+        {
+          "kind": "box",
+          "center": {
+            "xM": -0.255,
+            "yM": 0,
+            "hM": 0.038
+          },
+          "size": {
+            "xM": 0.01,
+            "yM": 0.01,
+            "hM": 0.01
+          },
+          "material": "ombre"
+        }
+      ]
+    }
   }
 ]

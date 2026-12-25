@@ -61,7 +61,7 @@ function lignesDeLEffet(e: J.PartieDuRoguelite, h: J.Heros, a: J.Avancement): st
   const ecart = (x: { avant: number; apres: number }) => avecSigne(x.apres - x.avant);
   return [
     ...effet.tests.filter((t) => bouge(t) || bouge(t.chances)).map((t) => `${t.label}${bouge(t) ? ` de ${t.avant} à ${t.apres}` : ''}${bouge(t.chances) ? ` : ${ecart(t.chances)} % de chances${t.attaque ? ' de toucher' : ''}` : ''}`),
-    ...effet.bonus.filter((b) => CARACS_A_BONUS.has(b.id) && bouge(b)).map((b) => `Bonus de ${libelleDeCarac(b.id).label} de ${b.avant} à ${b.apres}`),
+    ...effet.bonus.filter((b) => CARACS_A_BONUS.has(b.id) && bouge(b)).map((b) => `Bonus de ${libelleDeCarac(b.id, e.etat.catalogue).label} de ${b.avant} à ${b.apres}`),
     ...(bouge(effet.blessures) ? [`Blessures de ${effet.blessures.avant} à ${effet.blessures.apres}`] : []),
   ];
 }
@@ -69,7 +69,7 @@ function lignesDeLEffet(e: J.PartieDuRoguelite, h: J.Heros, a: J.Avancement): st
 /** Le geste d'un pas (« +gain · prix ») : ce qu'il achète (`J.pasDe`), et en aperçu ce qu'il change en combat
  *  (`lignesDeLEffet`). */
 function pasAAcheter(e: J.PartieDuRoguelite, h: J.Heros, cible: J.CibleDuPas, nom: string): Piece | undefined {
-  const pas = J.pasDe(h, cible);
+  const pas = J.pasDe(e, h, cible);
   const lignes = lignesDeLEffet(e, h, cible);
   if (!pas || !lignes) return undefined;
   return achatEnPX(achat, h.c.id, {
@@ -102,12 +102,12 @@ function niveauSuivant(e: J.PartieDuRoguelite, h: J.Heros, o: Offres) {
  *  ils ne paient pas sa première étape, celle du premier objet sans étape. MyEdO/game#5601 */
 function planConseille(e: J.PartieDuRoguelite, h: J.Heros) {
   const objets = J.objetsDuPlanAuHameau(e, h);
-  const etapes = planDuNiveau(h.c, sourceDeLaGraine, J.selectionDuRoguelite(e, h));
+  const etapes = planDuNiveau(h.c, sourceDeLaGraine, J.selectionDuRoguelite(e, h), e.etat.catalogue);
   if (!objets.length && !etapes.length) return;
   const total = etapes.reduce((s, x) => s + x.cout, 0);
   const argent = fromBrass(objets.reduce((s, o) => s + toBrass(o.prix), 0));
   const xp = h.c.xp ?? 0;
-  const ligne = (x: EtapeDuPlan) => `${x.genre === 'carac' ? libelleDeCarac(x.id).abr : x.label}${x.genre === 'carac' || x.genre === 'competence' ? ` +${x.points}` : ''} · ${x.cout} PX`;
+  const ligne = (x: EtapeDuPlan) => `${x.genre === 'carac' ? libelleDeCarac(x.id, e.etat.catalogue).abr : x.label}${x.genre === 'carac' || x.genre === 'competence' ? ` +${x.points}` : ''} · ${x.cout} PX`;
   const refusDesEtapes = etapes[0] && xp < etapes[0].cout ? t('refus.pxDeLaPremiereEtape', { px: etapes[0].cout }) : '';
   const refus = !objets[0] || objets[0].refus ? (etapes[0] ? refusDesEtapes : objets[0].refus) : '';
   const nature = [
@@ -126,7 +126,7 @@ function caracteristiques(e: J.PartieDuRoguelite, h: J.Heros, o: Offres, toutes:
   const parCarac = new Map(o.caracs.map((k) => [k.id, k]));
   return (toutes ? CARACS_DU_PROFIL : o.caracs.map((k) => k.id)).map((k) => {
     const of = parCarac.get(k);
-    const { abr, label } = libelleDeCarac(k);
+    const { abr, label } = libelleDeCarac(k, e.etat.catalogue);
     const livre = (augs?: string) => apercuDuRenvoyable(renvoyable('characteristics', k, label, e.etat.catalogue), e.etat.catalogue, [`Valeur ${carac(h.c, k)}`, augs].filter(Boolean).join('\n'));
     if (!of) return { abr, valeur: carac(h.c, k), apercu: livre() };
     const marque = augmentations(of.points, o.exigence, 'caracteristiques', achats ? pasAAcheter(e, h, { genre: 'carac', id: k }, label) : undefined);
@@ -139,7 +139,7 @@ function caracteristiques(e: J.PartieDuRoguelite, h: J.Heros, o: Offres, toutes:
  *  Augmentations, la valeur de son Test et, à la progression (`achats`), le geste de son pas. */
 const competences = (e: J.PartieDuRoguelite, h: J.Heros, o: Offres, achats: boolean): CompetenceDAventure[] => J.competencesMontrees(e, h).map((k) => ({
   nom: k.label,
-  carac: { abr: libelleDeCarac(k.caracteristique).abr, apercu: apercuDuRenvoyable(renvoyable('characteristics', k.caracteristique, libelleDeCarac(k.caracteristique).label, e.etat.catalogue), e.etat.catalogue) },
+  carac: { abr: libelleDeCarac(k.caracteristique, e.etat.catalogue).abr, apercu: apercuDuRenvoyable(renvoyable('characteristics', k.caracteristique, libelleDeCarac(k.caracteristique, e.etat.catalogue).label, e.etat.catalogue), e.etat.catalogue) },
   apercu: apercuDuRenvoyable(renvoyable('skills', k.ref.id, k.label, e.etat.catalogue), e.etat.catalogue, `Test ${k.valeur} · +${k.points}`), pourLeNiveau: k.pourLeNiveau, valeur: k.valeur,
   augmentations: augmentations(k.points, o.exigence, 'competences', achats ? pasAAcheter(e, h, { genre: 'competence', ref: k.ref }, k.label) : undefined),
 }));
@@ -161,7 +161,7 @@ const talentsDuNiveau = (e: J.PartieDuRoguelite, h: J.Heros, o: Offres) => o.tal
 }));
 
 function sort(id: string, cat: Catalogue, acheter?: Piece) {
-  const f = ficheDuSort(id);
+  const f = ficheDuSort(id, cat);
   return { acquis: !acheter, precision: acheter ? '' : f.nature, achat: acheter, nom: f.label, apercu: apercuDuRenvoyable(renvoyable('spells', id, f.label, cat), cat) };
 }
 
@@ -174,7 +174,7 @@ function sortsAApprendre(e: J.PartieDuRoguelite, h: J.Heros) {
   const appris = h.c.talents.some((t) => t.talentId === voie.talent);
   if (!appris) return { titre, liste: `Au niveau 2, le Talent ${voie.nom} ouvre ces sorts.` };
   const liste = J.sortsProposes(e, h).map((id) => {
-    const prix = prixDuSort(h.c, id)!;
+    const prix = prixDuSort(h.c, id, e.etat.catalogue)!;
     return sort(id, e.etat.catalogue, achatEnPX(achat, h.c.id, { verbe: 'Apprendre', prix, avoir: h.c.xp ?? 0, geste: { action: 'sort', cle: id } }));
   });
   return { titre, liste: liste.length ? liste : voie.sorts.every((s) => (h.c.spells ?? []).includes(s.id)) ? 'Tout est appris.' : 'Rien d’autre à ce niveau de carrière.' };
@@ -216,7 +216,7 @@ function entreDeuxSalles(e: J.PartieDuRoguelite, h: J.Heros) {
     icone: icone(iconeDeProvision(q.id)), nom: q.label, refus: q.refus, apercu: apercuDuRenvoyable(renvoyable('trappings', q.id, q.label, e.etat.catalogue), e.etat.catalogue), nombre: q.nombre, cle: q.uid,
   }));
   const priere = (h.c.spells ?? []).includes('benediction-de-guerison') ? (() => {
-    const f = ficheDuSort('benediction-de-guerison');
+    const f = ficheDuSort('benediction-de-guerison', e.etat.catalogue);
     const blesses = J.herosDuGroupe(e).filter((x) => x.c.wounds.current < x.c.wounds.max);
     const refus = !J.peutPrier(e, h) ? 'Déjà priée pendant cette expédition.' : blesses.length ? '' : 'Personne n’est blessé.';
     return {

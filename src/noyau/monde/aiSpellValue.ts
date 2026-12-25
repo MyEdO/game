@@ -131,6 +131,7 @@ import { deSaReserve } from '../../data/schemas/grammaire/mecanique';
 import { prixSurLElan } from '../../engine/creatureAttacks';
 import { adversairesEngages } from '../combat/surnombre';
 import { adversairesADesigner } from './combatGeometry';
+import { SANS_VOILE } from './lineOfSight';
 import type { Scene } from './scene';
 import { vehiculeDeBord } from './shipPostes';
 import {
@@ -564,6 +565,8 @@ export function opChiffree(op: GameOp, caster: Combatant, subject: Combatant, ct
       return subject.dead ? Math.max(1, finite(formulaExpectation(op.blessures, caster, cat, subject), 1)) : 0;
     case 'castPenalty': case 'interruptFocus': case 'suffocate': case 'damageArmour': case 'damageWornGear':
       return 2.5;
+    case 'echecDExposition':
+      return op.retire ? 0 : 2.5;
     case 'corruption':
       return recoitLaCorruption(subject, cat) && formulaExpectation(op.amount, caster, cat, subject) !== 0 ? MENACE_DE_LA_CORRUPTION : 0;
     // BÉNÉFICE allié NON-combat.
@@ -653,7 +656,7 @@ interface OpAttendue { op: GameOp; sujet: Combatant; cible: Combatant; defavorab
 
 /** Les Blessures espérées des frappes que `op` accorde sous une manœuvre d'`auteur` contre `cible` : celles de `sujet`, ou de
  *  chacun du bord de l'auteur, à la meilleure arme de mêlée tenue ou à celle du catalogue ; sur le jet de l'auteur, la
- *  touche est acquise. Une riposte (`sujet` autre que l'auteur, hors `frappeurs`) compte en moins. SWC 05 ; HEP 30 ; TOS 29 */
+ *  touche est acquise. Une riposte (`sujet` autre que l'auteur, hors `frappeurs`) compte en moins. SWC 05 ; HEPG 30 ; TOS 29 */
 function valeurDesFrappes(op: Extract<GameOp, { op: 'grantFreeAttack' }>, auteur: Combatant, { sujet, cible }: Pick<OpAttendue, 'sujet' | 'cible'>, combatants: readonly Combatant[], cat: Catalogue): number {
   const bord = op.frappeurs && vehiculeDeBord(combatants, auteur, cat);
   const frappeurs = op.frappeurs ? combatants.filter((c) => bord && !isOutOfAction(c, cat) && vehiculeDeBord(combatants, c, cat)?.id === bord.id) : [sujet];
@@ -674,12 +677,12 @@ function valeurDesFrappes(op: Extract<GameOp, { op: 'grantFreeAttack' }>, auteur
 type PlateauDeLIA = Pick<OpEvalCtx, 'combatants' | 'scene'>;
 
 /** Les adversaires que le nœud `pourChaque` `n` d'`auteur` atteint : les Engagés, ou les meilleurs que son choix désigne
- *  (`parValeurAttendue`), au DR médian. HEP 30 ; HEPG 30 */
+ *  (`parValeurAttendue`), au DR médian. HEPG 30 */
 function visesParLeNoeud(n: Extract<Flow, { kind: 'pourChaque' }>, auteur: Combatant, { combatants = [], scene = null }: PlateauDeLIA, cat: Catalogue): Combatant[] {
   if (typeof n.qui !== 'object') return adversairesEngages({ active: auteur, battle: { combatants } }, cat).filter((c) => !isOutOfAction(c, cat));
   const { nombre, portee, ...qui } = n.qui.auChoix;
   const quantite = (f: Formula): number => Math.max(0, Math.round(valeurAuxDes(f, auteur, (de) => totalDuDe(de, de.n * (de.sides + 1) / 2), cat, undefined, undefined, undefined, undefined, drsMedians(cat))));
-  const designables = adversairesADesigner({ scene, combatants, fumees: [] }, auteur, { ...qui, portee: portee === undefined ? undefined : quantite(portee) }, cat);
+  const designables = adversairesADesigner({ scene, combatants, voile: SANS_VOILE }, auteur, { ...qui, portee: portee === undefined ? undefined : quantite(portee) }, cat);
   return parValeurAttendue(n.faire, auteur, designables, { catalogue: cat, combatants, scene }).slice(0, quantite(nombre));
 }
 
@@ -701,7 +704,7 @@ type ManoeuvrePesee = Pick<ManeuverDef, 'defense' | 'stat' | 'coutEnAvantage' | 
 export function issuesDeLaManoeuvre(def: Pick<ManoeuvrePesee, 'effects'>, auteur: Combatant, cible: Combatant, elan: number, cat: Catalogue, plateau: PlateauDeLIA = {}): { poids: number; ops: OpAttendue[] }[] {
   return (def.effects ?? []).reduce<{ poids: number; ops: OpAttendue[] }[]>((debuts, e) => {
     const vise = e.on === 'soi' ? auteur : cible;
-    // La cible de chaque nœud d'un sous-Flow joué contre un adversaire Engagé. HEP 30
+    // La cible de chaque nœud d'un sous-Flow joué contre un adversaire Engagé. HEPG 30
     const sousFlow = new Map<object, Combatant>();
     const contre = (adversaire: Combatant, faire: Flow): Flow => {
       const flow = structuredClone(faire);
@@ -722,12 +725,12 @@ export function issuesDeLaManoeuvre(def: Pick<ManoeuvrePesee, 'effects'>, auteur
 }
 
 /** La valeur attendue de la manœuvre `def` d'`auteur` sur les `cibles` qu'elle atteint, l'unité d'`opValue` : la somme de
- *  leurs issues à leur chance, moins l'Avantage qu'elle coûte. Une op nuisible au camp de l'auteur compte en moins dans une branche qui le dessert, et
+ *  leurs issues à leur chance, moins le tort fait aux siens (`tortAuxSiens`) et l'Avantage qu'elle coûte. Une op nuisible au camp de l'auteur compte en moins dans une branche qui le dessert, et
  *  pour rien ailleurs (#6035) ; une frappe accordée, son espérance (`valeurDesFrappes`). `elan` : son Avantage dépensable ; `indice` : celui de la manœuvre. #7491 */
 export function valeurDeLaManoeuvre(def: ManoeuvrePesee, auteur: Combatant, cibles: readonly Combatant[], ctx: OpEvalCtx & { elan: number; indice?: number }): number {
   const cat = catalogueDu(ctx);
   const prix = prixSurLElan(def, ctx.elan);
-  return attenduDeLaManoeuvre(def, auteur, cibles, ctx.elan - prix, ctx, valeurDUneOp(auteur, ctx)) - valeurDeLElan(auteur, prix, ctx, cat);
+  return attenduDeLaManoeuvre(def, auteur, cibles, ctx.elan - prix, ctx, valeurDUneOp(auteur, ctx)) - tortAuxSiens(def, auteur, cibles, ctx) - valeurDeLElan(auteur, prix, ctx, cat);
 }
 
 /** La mesure d'une op qu'une issue d'`auteur` joue (`OpAttendue`), l'unité d'`opValue`. */
@@ -750,7 +753,7 @@ function attenduDeLaManoeuvre(def: ManoeuvrePesee, auteur: Combatant, cibles: re
 
 /** Le tort attendu (`harmOfOps`) que la manœuvre `def` d'`auteur` fait à ceux des siens qu'elle atteint parmi `cibles`, hors
  *  de lui-même. CRB 115 l.374 */
-export function tortAuxSiens(def: ManeuverDef, auteur: Combatant, cibles: readonly Combatant[], ctx: OpEvalCtx & { elan: number; indice?: number }): number {
+function tortAuxSiens(def: ManoeuvrePesee, auteur: Combatant, cibles: readonly Combatant[], ctx: OpEvalCtx & { elan: number; indice?: number }): number {
   const cat = catalogueDu(ctx);
   const siens = cibles.filter((c) => c.id !== auteur.id && !effectivelyHostile(auteur, c));
   return attenduDeLaManoeuvre(def, auteur, siens, ctx.elan - prixSurLElan(def, ctx.elan), ctx, ({ op, sujet }) => (sujet.id === auteur.id ? 0 : harmOfOps(auteur, sujet, [op], cat, ctx.indice)));

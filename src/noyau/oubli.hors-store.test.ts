@@ -35,7 +35,7 @@ import { contrepartieDeLEtal } from './merchantFlow';
 import { placeServiceMerchantId, type WorldMap } from './worldMap';
 import { CONQUERANTS, REGLAGE, jeu, jouerLesOps, poserSous } from './tourDeCampagne.testkit';
 import { COMPTOIR, RANGEES, carteAuSite } from './sites.testkit';
-import { detacher, jeuDeLExpedition, lancer, leFait, poserLeBancDeLExpedition, resoudreLeTour } from '../bancDeLExpedition.testkit';
+import { detacher, enManque, jeuDeLExpedition, lancer, leFait, poserLeBancDeLExpedition, resoudreLeTour } from '../bancDeLExpedition.testkit';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
 import type { ReglageDuTour } from './tourDeCampagne';
 
@@ -69,8 +69,8 @@ const { ordres: _ordres, ...SEDENTAIRES } = CONQUERANTS;
 const GARDIENS: ProfilDeCompagnie = { ...CONQUERANTS, ordres: { buts: { defendre: 1 }, portee: 10 } };
 /** Le tour d'un jour, au délai d'oubli `oubli` s'il est donné. */
 const reglage = (oubli?: DureeEnJours): ReglageDuTour => ({ ...REGLAGE, duree: MINUTES_PER_DAY, ...(oubli === undefined ? {} : { oubli }) });
-/** Le jeu du tour d'un jour au délai d'oubli `oubli`, qui tient une réserve, ses sédentaires et ses gardiens. */
-const jeuDeLOubli = (oubli?: DureeEnJours): JeuOuvert => ({ ...jeu(reglage(oubli)), tientUneReserve: true, profilsDeCompagnie: { sedentaires: SEDENTAIRES, gardiens: GARDIENS } } as JeuOuvert);
+/** Le jeu du tour d'un jour au délai d'oubli `oubli`, ses sédentaires, ses employeurs à qui manque un homme et ses gardiens. */
+const jeuDeLOubli = (oubli?: DureeEnJours): JeuOuvert => ({ ...jeu(reglage(oubli)), profilsDeCompagnie: { sedentaires: SEDENTAIRES, employeurs: enManque(SEDENTAIRES), gardiens: GARDIENS } } as JeuOuvert);
 
 /** Le jeu de l'expédition au tour de `REGLAGE`, au délai d'oubli `oubli`, ses explorateurs et ses sédentaires. */
 const jeuDuSite = (oubli: DureeEnJours): JeuOuvert => {
@@ -146,7 +146,7 @@ describe('l’oubli d’une compagnie de l’IA qui ne tient plus rien (MyEdO/ga
       garnison: poser(o, 'Garnison', ['g1'], FORT, GUILDE),
       ouvriers: poser(o, 'Ouvriers', ['o1'], BOURG),
       ambitieux: poser(o, 'Ambitieux', ['a1'], LANDE),
-      commanditaires: poser(o, 'Commanditaires', ['c1'], MARCHE, GUILDE),
+      commanditaires: poserSous(o, 'Commanditaires', ['c1'], MARCHE, GUILDE, 'employeurs'),
       errants: poser(o, 'Errants', ['e1'], LANDE),
     };
     const r = rouverteChangee(o, (data) => ({
@@ -178,7 +178,7 @@ describe('l’oubli d’une compagnie de l’IA qui ne tient plus rien (MyEdO/ga
 
   it('la date se pose et se retire : la compagnie qui tient de nouveau repart de zéro ; la save refuse une date à venir', () => {
     const o = lancerLOubli(carte(), 2);
-    const c = poser(o, 'Commanditaires', ['c1'], MARCHE, GUILDE);
+    const c = poserSous(o, 'Commanditaires', ['c1'], MARCHE, GUILDE, 'employeurs');
     try {
       const debut = o.partie.etat().tourDeCampagne!.debut;
       resoudreLeTour(o);

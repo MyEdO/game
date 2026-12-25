@@ -28,6 +28,7 @@ import {
   type OptionsDeCreationDeCompagnie,
   type OptionsDeRecrutement,
 } from '../partyFlow';
+import { refusDeLaCompagnie } from '../besoinsDeCompagnie';
 import { herosDeLaReserve, premiereCompagnieTenante, refusAutreLieu, refusDeLaTenue, sujetsDuTransfert } from '../compagnies';
 import { gagesHebdo } from '../../engine/gages';
 import { nomDe } from '../../engine/nom';
@@ -38,6 +39,7 @@ import { possessionsAuxDes } from '../../data/schemas/grammaire/ficheDeHeros';
 import type { Somme, TrappingRef } from '../../data/schemas/grammaire/reference';
 import { carriereActuelle, refusDuParcours } from '../../engine/pnjDeCarriere';
 import type { PorteurDeFiche } from '../../engine/statblock';
+import { refusDesGabarits } from '../../engine/gabaritsDeCreature';
 import { porteurDuProfil } from '../../engine/trappingChoices';
 import { spawnEnemy } from '../monde/spawn';
 import type { DotationResolue } from '../../engine/items';
@@ -95,7 +97,7 @@ interface EngagementDuBrouillon {
 /** Une fiche de créature de la donnée, portée à un parcours de carrière s'il en a un : les champs de la branche `ref` de
  *  `PorteurDeFiche`, et le nom et le sexe de la personne qu'elle est ; sans sexe, ceux de la créature ; sans nom, tiré aux dés de sa
  *  naissance (`ficheDeLEngage`). MyEdO/game#5958 ; MyEdO/game#7489 */
-export interface FicheDeCreature extends Pick<Extract<PorteurDeFiche, { ref: string }>, 'ref' | 'parcours'> { nom?: string; sexe?: Sexe }
+export interface FicheDeCreature extends Pick<Extract<PorteurDeFiche, { ref: string }>, 'ref' | 'parcours' | 'gabarits'> { nom?: string; sexe?: Sexe }
 
 /** La personne qu'une offre propose d'engager : son profil, sa carrière et le Niveau qu'elle y a atteint. */
 export type PersonneAEngager = z.output<typeof executantSchema>;
@@ -163,11 +165,14 @@ export type RemplacantEngage = Exclude<HerosEngage, { fiche: unknown }>;
 /** Un engagement prêt à bâtir : la fiche de créature à son id et aux faces de ses dés tombés (`naissances.ts`). #7589 */
 export type HerosABatir = RemplacantEngage | { fiche: FicheDeCreature; id: string; faces: FacesDeNaissance };
 
-/** Ce qui refuse la fiche `f` sous `cat` : une créature inconnue, ou son parcours refusé au porteur du profil de la
- *  créature (`refusDuParcours`) ; `null` si elle est admise. MyEdO/game#5958 */
+/** Ce qui refuse la fiche `f` sous `cat` : une créature inconnue, ses gabarits refusés à cette créature (`refusDesGabarits`),
+ *  ou son parcours refusé au porteur du profil de la créature (`refusDuParcours`) ; `null` si elle est admise.
+ *  MyEdO/game#5958 ; CRB 113 ; MyEdO/game#7495 */
 export function refusDeLaFiche(f: FicheDeCreature, cat: Catalogue): RaisonDuRefus | null {
   const creature = entreeDe('creatures', f.ref, cat);
   if (!creature) return { motif: 'ficheInconnue', id: f.ref };
+  const fautes = refusDesGabarits(f.gabarits ?? [], f.ref, cat);
+  if (fautes.length) return { motif: 'gabaritsRefuses', id: f.ref, fautes };
   return (f.parcours && refusDuParcours(f.parcours, porteurDuProfil(creature, cat), cat)) ?? null;
 }
 
@@ -437,10 +442,14 @@ export function candidatsOfferts(s: EtatDesOffres): CandidatOffert[] {
 
 /** Les places que chaque autre compagnie au même lieu que celle du groupe de `s` (`compagniesAuLieuDuGroupe`) offre à
  *  chaque membre de la réserve du groupe, dans l'ordre des compagnies puis de cette réserve : le membre tel que la
- *  compagnie l'engage à gages. MyEdO/game#7018 */
-export function placesOffertes(s: EtatDesOffres): CandidatOffert[] {
-  const reserve = s.compagnies.filter((c) => c.id === s.compagnieDuGroupe).flatMap(herosDeLaReserve);
-  return compagniesAuLieuDuGroupe(s).flatMap((c) => reserve.map((h) => candidatOffert(s, h, c.id)));
+ *  compagnie l'engage à gages, ou qu'elle le refuse (`refusDeLaCompagnie`) ; avec `ensemble`, aux seuls membres de ces ids,
+ *  qui partent ensemble. MyEdO/game#7018 ; MyEdO/game#7781 */
+export function placesOffertes(s: EtatDesOffres & Parameters<typeof refusDeLaCompagnie>[0], ensemble?: readonly string[]): CandidatOffert[] {
+  const reserve = s.compagnies.filter((c) => c.id === s.compagnieDuGroupe).flatMap(herosDeLaReserve).filter((h) => !ensemble || ensemble.includes(h.id));
+  return compagniesAuLieuDuGroupe(s).flatMap((c) => reserve.map((h) => {
+    const offert = candidatOffert(s, h, c.id);
+    return { ...offert, refus: offert.refus ?? refusDeLaCompagnie(s, c.id, ensemble ? reserve : [h]) };
+  }));
 }
 
 /** Ce qu'une entrée de l'engagement (`EntreeDeLEngagement`) dit de son refus : le héros qu'elle édite, ou la compagnie

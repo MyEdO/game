@@ -81,6 +81,7 @@ export function opIsBeneficial(op: GameOp, cat: Catalogue): boolean {
     case 'gainResource': return montantSigne(op, cat) > 0;
     case 'corruption': return montantSigne(op, cat) < 0;
     case 'ap': return montantSigne({ amount: op.amount }, cat) > 0;
+    case 'echecDExposition': return op.retire === true;
     case 'castPenalty': return (op.mod ?? 0) > 0 && !op.blocked && !op.maxZeroDR;
     default: return false;
   }
@@ -104,6 +105,7 @@ export function opIsHostileControl(op: GameOp, cat: Catalogue = catalogueDuProce
       return true;
     case 'gainMultiplie': return !op.soin;
     case 'tantQue': return op.passive.some((o) => opIsHostileControl(o, cat));
+    case 'echecDExposition': return !op.retire;
     case 'poserDesQualites': return op.auChoix === 'defaut' || !!op.qualites?.every((q) => entreeDe('qualities', q.id, cat)?.polarite === 'defaut');
     case 'severiteSubie': return op.amount > 0;
     case 'issueDuTest': return !issueFavorable(op);

@@ -75,7 +75,7 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
   ['Condition startleCause.is', startleCauseSchema, { noise: 'Bruits forts', magic: 'Magie' }],
   ['TriggeredEffect.on (cible simple)', effectOnSchema, {
     soi: 'soi-même', victime: 'l’autre partie de l’événement', engages: 'les adversaires engagés',
-    empoigne: 'la victime empoignée (absorbée)', maitre: 'le propriétaire de la bête, où qu’il soit', temoins: 'les adversaires qui le voient',
+    empoigne: 'la victime empoignée (absorbée)', maitre: 'le propriétaire de la bête, où qu’il soit', cavalier: 'celui qui le monte', temoins: 'les adversaires qui le voient',
     invocation: 'les créatures que le même sort a invoquées',
   }],
   ['TriggeredEffect.trigger', effectTriggerSchema, {
@@ -83,7 +83,7 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
     onSlain: 'À sa mise hors de combat', onDeath: 'À sa mort', onZeroWounds: 'À 0 Blessure', onMutation: 'En gagnant une Mutation de Corruption', onMortDuMaitre: 'À la mort de son propriétaire', onRoundStart: 'Au début du Round',
     onStartled: 'Surpris (magie / bruit)', onKill: 'En tuant un adversaire',
     onCorpseFound: 'En tombant sur un cadavre récent', onCharged: 'Quand Chargé', onDeplacement: 'En se déplaçant', onHitTaken: 'Quand touché', onAttacked: 'Quand attaqué',
-    onGainCondition: 'En gagnant un État', onCombatStart: 'Au début du combat', onDegaine: 'En dégainant',
+    onGainCondition: 'En gagnant un État', onEtatPsychologique: 'En entrant dans un état psychologique', onCombatStart: 'Au début du combat', onDegaine: 'En dégainant',
     onCombatEnd: 'À la fin du combat', onRoundEnd: 'À la fin du Round', onTurnStart: 'Au début de son tour',
     onTurnEnd: 'À la fin de son tour', onHorloge: 'À intervalle régulier', onWake: 'Au réveil', onReveilDuDormeur: 'Réveillé de force',
     onAttackResolved: 'Après une attaque résolue', onCastResolved: 'Après une incantation résolue',
@@ -109,7 +109,7 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
     minuscule: 'Minuscule', 'tres-petite': 'Très petite', petite: 'Petite', moyenne: 'Moyenne',
     grande: 'Grande', enorme: 'Énorme', monstrueuse: 'Monstrueuse',
   }],
-  ['FlowTest.sense (op senseLoss)', senseSchema, { vue: 'la vue', ouie: "l'ouïe", odorat: "l'odorat" }],
+  ['FlowTest.sense (op senseLoss)', senseSchema, { vue: 'la vue', ouie: "l'ouïe", odorat: "l'odorat", gout: 'le goût', toucher: 'le toucher' }],
 ];
 
 describe('enums de GRAMMAIRE nommés (#1694 B2) — le libellé de chaque VALEUR vit sur son nœud', () => {

@@ -19,9 +19,11 @@ import { accueilDuGroupe } from './accueil';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { EtatDeJeu } from './etat';
 import { faitsDuLieu, type EtatDuLieu } from './faitsDuLieu';
+import { voileDuLieu } from './meteoDuLieu';
 import { drDuChefDeGuerreEnVue } from './monde/commandTeam';
 import { milieuxDuTest } from './milieuxDeLaCarte';
 import { porteurParId } from './monde/combatants';
+import { requeteDuTesteur } from './voyageursDuTrajet';
 import { ficheDuPnjDeScene } from './monde/sceneNpc';
 import { sourcesDeMonture } from './mount';
 import { savoirsDuLieu } from './worldMap';
@@ -76,15 +78,15 @@ const cadreDuJet = (s: EtatDeJeu, jet: Pick<JetDeTest, 'cadre'>, c: Combatant): 
 /** Ce que la partie `s` dit du porteur `c` du jet neuf `jet` ; entre deux aventures tant qu'un intermède est ouvert ;
  *  l'aide du Chef de guerre en vue ne vaut qu'à sa réussite. `entame` : le dé de ce Test a déjà pris les effets d'un seul Test.
  *  LDB 10 l.1085 */
-export function partieDuPorteur(s: PartieLue, c: Combatant, jet: Pick<JetDUneFiche, 'teste' | 'cadre'>, entame = false): PartieDuPorteur {
+export function partieDuPorteur(s: PartieLue, c: Combatant, jet: Pick<JetDUneFiche, 'teste' | 'cadre' | 'contexte'>, entame = false): PartieDuPorteur {
   const cat = catalogueDu(s);
   const activite = activiteJetee(s, c.id);
   const cadre = cadreDuJet(s, jet, c);
-  const chef = s.battle && drDuChefDeGuerreEnVue(s.battle, s.scene, c, jet.teste, cat);
+  const chef = s.battle && drDuChefDeGuerreEnVue(s.battle, s.scene, voileDuLieu(s), c, jet.teste, cat);
   return {
     monture: sourcesDeMonture(s.battle?.combatants, c, cat), whenHolds: conditionsTenues(s, cadre),
     milieux: () => milieuxDuTest(s, c.id, jet.teste, cadre.activite), ...(chef ? { aLaReussite: [chef] } : {}),
-    interlude: { ...(s.interlude ? { horsAventure: true as const } : {}), ...(activite ? { activite } : {}) }, entame,
+    requete: { ...(s.interlude ? { horsAventure: true as const } : {}), ...(activite ? { activite } : {}), ...requeteDuTesteur(s, c.id, jet.contexte) }, entame,
   };
 }
 

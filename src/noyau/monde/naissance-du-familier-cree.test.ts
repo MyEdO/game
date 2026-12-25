@@ -122,7 +122,7 @@ describe.each(Object.entries(LIVRE))('%s : naissance en Personnage', (id, livre)
 });
 
 it('l’animal garde ses quotas : deux à +5, deux à +3, deux Talents (ADE3 68 l.41)', () => {
-  const animales = collectionDuCatalogue('species', cat).filter((e) => e.horsDeLaCreation && !Object.keys(LIVRE).includes(e.refChar));
+  const animales = collectionDuCatalogue('species', cat).filter((e) => e.source.book === 'archives-de-l-empire-3' && e.naissance);
   expect(animales.length).toBeGreaterThan(0);
   for (const e of animales) expect(e.naissance, e.id).toEqual({ plus5: 2, plus3: 2, talents: 2 });
 });

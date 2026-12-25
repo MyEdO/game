@@ -6,8 +6,9 @@ import { t } from '../i18n';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import type { Flow } from '../data/schemas/defs-scenes/effets';
+import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
 import type { CoutChiffre } from '../data/schemas/grammaire/mecanique';
+import type { Flow as CoreFlow } from '../engine/flowCore';
 import { formatMoney, toBrass } from '../engine/money';
 import { deployerLesOptions } from '../engine/optionsDuChoix';
 import type { Combatant } from '../engine/types';
@@ -30,7 +31,7 @@ export type OptionPortee = Pick<OptionDuNoeud, 'id' | 'flow'> & { cout?: CoutChi
 export interface OptionOuverte { option: OptionDuNoeud; prix?: PrixResolu }
 
 /** Les réponses « Oui », qui joue `flow`, et « Non » d'un choix dont l'invite porte la question. */
-export const ouiOuNon = (flow: Flow | undefined, sinon?: Flow): OptionDuNoeud[] => [
+export const ouiOuNon = <E = Effect>(flow: CoreFlow<E> | undefined, sinon?: CoreFlow<E>): Extract<CoreFlow<E>, { kind: 'choix' }>['options'][number][] => [
   { id: 'oui', label: t('valeur.oui'), ...(flow ? { flow } : {}) },
   { id: 'non', label: t('valeur.non'), ...(sinon ? { flow: sinon } : {}) },
 ];

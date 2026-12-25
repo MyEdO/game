@@ -9,6 +9,7 @@ import { tableTotale } from '../../../lib/tableTotale';
  */
 import { z } from 'zod';
 import { avantagesDuModeleSchema } from '../grammaire/casque';
+import { lassitudeDuVivreSchema } from '../grammaire/maladie';
 import { entreeDe } from '../catalogue/catalogue';
 import { document } from '../grammaire/document';
 import { listeCle, restreindreSousPortee } from '../grammaire/collection-cle';
@@ -82,7 +83,7 @@ import { DECLARABLE_PAR_UN_PORTEUR, INSTANCIABLE_PAR_ID, RACINE_D_APPARENCE } fr
 
 export const file = 'trappings.json';
 export const famille = 'entite';
-export const VARIANT_RESOLVED_FIELDS = ['source', 'alsoIn', 'descRef', 'qualities', 'availability', 'damage', 'price', 'reach', 'manieAussi', 'qualitesAuChoix', 'dose', 'consumableDuration', 'consumable', 'preparation', 'preparations', 'enc', 'range', 'ammoRangeMod', 'hands', 'subType', 'categorie', 'pa', 'penalitesDePort', 'reglesIgnorees', 'onHitEffects', 'remplace', 'maison', 'passive', 'effects', 'prosthesisTraining'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['source', 'alsoIn', 'descRef', 'qualities', 'availability', 'damage', 'price', 'reach', 'manieAussi', 'qualitesAuChoix', 'dose', 'consumableDuration', 'consumable', 'preparation', 'preparations', 'enc', 'range', 'ammoRangeMod', 'hands', 'subType', 'categorie', 'pa', 'penalitesDePort', 'reglesIgnorees', 'onHitEffects', 'remplace', 'maison', 'passive', 'prosthesisTraining', 'capabilities', 'effects'] as const;
 
 export const apparenceDObjetSchema = nommerChamps(z.strictObject({
   shape: ref('apparence', undefined, RACINE_D_APPARENCE).optional(),
@@ -180,6 +181,8 @@ export const profilDArmeDeCatalogueSchema = nommerChamps(z.strictObject({
   range: weaponRangeSpecSchema.nullable().optional(),
   damage: weaponDamageSpecSchema.nullable().optional(),
   qualities: listeSansCle(z.array(qualiteDObjetRefSchema)),
+  /** AA 08 l.67-77 ; Lustria 38 l.13 */
+  qualitesAuChoix: z.array(idDe('quality')).min(1).optional(),
   /** DPG 25 l.56, l.63 */
   removedQualities: refs('quality', { min: 1 }).optional(),
 }), {
@@ -201,12 +204,14 @@ export const profilDArmeDeCatalogueSchema = nommerChamps(z.strictObject({
   range: { label: 'Portée', hint: 'Mètres fixes, ou Bonus de Force × multiplicateur (armes de jet)' },
   damage: { label: 'Dégâts' },
   qualities: { label: 'Qualités' },
+  qualitesAuChoix: { label: 'Atouts au choix', hint: 'Qualités du profil qui s’excluent. La première s’applique en l’absence de choix.' },
   removedQualities: { label: 'Qualités de famille retirées', hint: 'Qualités du Groupe que l’objet n’a pas ; d’une munition, celles que perd l’arme qui la tire' },
 });
 
 type QualitesDuProfil = {
   qualities: readonly QualiteDObjetRef[];
   qualitesAuChoix?: readonly string[];
+  degatsSansAtout?: number;
 };
 
 type EntreeDePossessionAAffiner = QualitesDuProfil & {
@@ -231,6 +236,23 @@ type EntreeDePossessionAAffiner = QualitesDuProfil & {
   variants?: readonly (Partial<QualitesDuProfil> & Partial<Pick<EntreeDePossessionAAffiner, 'categorie' | 'subType' | 'remplace' | 'consumable' | 'consumableDuration' | 'preparation' | 'preparations'>>)[];
 };
 
+/** Les Atouts au choix du profil `id` figurent parmi ses Qualités, chacun une fois. AA 08 l.67-77 */
+export function affinerLesAtoutsAuChoix(id: string, { qualities, qualitesAuChoix, degatsSansAtout }: QualitesDuProfil, ctx: z.RefinementCtx, chemin: (string | number)[] = []): void {
+  const imprimees = new Set<string>(qualities.map((q) => q.id));
+  const vues = new Set<string>();
+  if (degatsSansAtout === undefined ? qualitesAuChoix?.length === 1 : !qualitesAuChoix)
+    ctx.addIssue({ code: 'custom', path: [...chemin, 'qualitesAuChoix'], message: `${id} : un choix veut deux Atouts, ou un Atout et les Dégâts du coup sans lui` });
+  for (const [i, choix] of (qualitesAuChoix ?? []).entries()) {
+    if (!imprimees.has(choix)) {
+      ctx.addIssue({ code: 'custom', path: [...chemin, 'qualitesAuChoix', i], message: `${id} : l’Atout au choix « ${choix} » doit figurer parmi les Qualités de ce profil` });
+    }
+    if (vues.has(choix)) {
+      ctx.addIssue({ code: 'custom', path: [...chemin, 'qualitesAuChoix', i], message: `${id} : l’Atout au choix « ${choix} » est répété` });
+    }
+    vues.add(choix);
+  }
+}
+
 function affinerLesQualites(
   { id, categorie, atoutsPayants, qualitesHorsArme }: EntreeDePossessionAAffiner,
   { qualities, qualitesAuChoix }: QualitesDuProfil,
@@ -249,22 +271,11 @@ function affinerLesQualites(
     if (!qualities.some((q) => q.id === payant)) ctx.addIssue({ code: 'custom', path: [...chemin, 'atoutsPayants', i], message: `${id} : l’Atout payant « ${payant} » doit figurer parmi les Qualités de ce profil` });
   });
   if (qualitesAuChoix === undefined) return;
-  const cheminDuChoix = [...chemin, 'qualitesAuChoix'];
   const charge: readonly string[] = chargeParDiscriminant[categorie];
   if (chemin.length && !charge.includes('qualitesAuChoix')) {
-    ctx.addIssue({ code: 'custom', path: cheminDuChoix, message: `${id} : seuls les profils d'arme portent des Atouts au choix` });
+    ctx.addIssue({ code: 'custom', path: [...chemin, 'qualitesAuChoix'], message: `${id} : seuls les profils d'arme portent des Atouts au choix` });
   }
-  const imprimees = new Set<string>(qualities.map((q) => q.id));
-  const vues = new Set<string>();
-  for (const [i, choix] of qualitesAuChoix.entries()) {
-    if (!imprimees.has(choix)) {
-      ctx.addIssue({ code: 'custom', path: [...cheminDuChoix, i], message: `${id} : l’Atout au choix « ${choix} » doit figurer parmi les Qualités de ce profil` });
-    }
-    if (vues.has(choix)) {
-      ctx.addIssue({ code: 'custom', path: [...cheminDuChoix, i], message: `${id} : l’Atout au choix « ${choix} » est répété` });
-    }
-    vues.add(choix);
-  }
+  affinerLesAtoutsAuChoix(id, { qualities, qualitesAuChoix }, ctx, chemin);
 }
 
 const doc = document(
@@ -273,8 +284,6 @@ const doc = document(
   {
     ...profilDArmeDeCatalogueSchema.shape,
     onHitEffects: effetsAToucheDeCampagne.optional(),
-    /** AA 08 l.67-77 */
-    qualitesAuChoix: z.array(idDe('quality')).min(2).optional(),
     /** ADE I 08 l.80 */
     atoutsPayants: z.array(idDe('quality')).min(1).optional(),
     /** ADE I 08 l.99 */
@@ -338,6 +347,10 @@ const doc = document(
     preparations: listeCle(preparationDObjetSchema, 'id').optional(),
     /** LDB 67 l.13 ; MSR 08 l.70 */
     reutilisable: z.literal(true).optional(),
+    /** HEPG 09 l.152 */
+    doses: z.number().int().min(2).optional(),
+    /** TOS 21 l.23 */
+    permanentAuNiemeUsage: z.number().int().min(1).optional(),
     /** DPG 26 l.31 */
     payeDuMouvement: z.literal(true).optional(),
     /** ADE II 04 l.465-468 */
@@ -360,6 +373,8 @@ const doc = document(
     service: z.boolean().optional(),
     /** CRB 046 l.57, l.89 ; LDB 22 l.56, l.64 */
     aliment: z.literal(true).optional(),
+    /** SYL 16 l.72 */
+    lassitude: lassitudeDuVivreSchema.optional(),
     /** LDB 68 l.25, l.48 */
     licenceDeGuilde: z.literal(true).optional(),
     /** ADE II 04 l.34-36 */
@@ -370,6 +385,8 @@ const doc = document(
     avantagesDuModele: avantagesDuModeleSchema.optional(),
     /** LDB 63 l.97 ; #4208 */
     remplace: refs('weaponGroup', { sousListe: 'armour' }).optional(),
+    /** HEPG 09 l.17-21 */
+    horsCommerce: z.literal(true).optional(),
     /** Lustria 85 l.7, l.15-21 */
     valeurDeRevente: z.literal(true).optional(),
     /** Lustria 85 l.23-51 */
@@ -392,7 +409,6 @@ const doc = document(
   },
   {
     ...metaDesChamps(profilDArmeDeCatalogueSchema, { exigees: true }),
-    qualitesAuChoix: { label: 'Atouts au choix', hint: 'Qualités du profil qui s’excluent. La première s’applique en l’absence de choix.' },
     atoutsPayants: { label: 'Atouts payants', hint: 'Qualités de la munition que le tireur choisit avant son Test et paie d’une munition de plus par cible touchée' },
     qualitesHorsArme: { label: 'Qualités hors de ses armes', hint: 'Ce que la munition donne à une arme de sa famille qui ne la nomme pas ; présent, une telle arme la charge, sur choix seulement' },
     rangement: { label: 'Rangement', hint: 'Emplacement du corps où l’objet porté se range hors des mains' },
@@ -467,6 +483,8 @@ const doc = document(
     preparations: { label: 'Autres préparations', hint: 'Les autres formes sous lesquelles l’objet s’emploie, chacune avec ses effets, sa durée et sa Dose' },
     payeDuMouvement: { label: 'Payé du Mouvement', hint: 'L’usage prend tout le Mouvement du Tour : en combat seulement, avant d’avoir bougé' },
     reutilisable: { label: 'Réutilisable', hint: 'L’usage ne consomme pas l’objet : il reste à son porteur (outil, nécessaire)' },
+    doses: { label: 'Doses', hint: 'Les usages que contient une unité : elle s’épuise à la dernière' },
+    permanentAuNiemeUsage: { label: 'Permanent au n-ième usage', hint: 'À partir de cet usage par le même personnage, les effets de l’usage par défaut ne passent plus' },
     enMainPrincipale: { label: 'Tenu en main principale', hint: 'L’objet n’agit que tenu en main principale' },
     recharge: { label: 'Recharge', hint: 'Usages de l’objet par période, comptés sur chaque exemplaire : l’usage ne le consomme pas' },
     roundsDeTraitement: { label: 'Durée du traitement (Rounds)', hint: 'Le Test de soin se joue au dernier de ces Rounds, chacun coûtant l’Action du soigneur ; absent : un Round' },
@@ -491,12 +509,14 @@ const doc = document(
       hint: 'Marque un tarif de service (chambre, écurie…), pas un objet possédable',
     },
     aliment: { label: 'Aliment vendu au marché' },
+    lassitude: { label: 'Lassitude', hint: 'Mangé seul trop de jours de suite, ce vivre peut rendre malade' },
     licenceDeGuilde: {
       label: 'Licence de Guilde identifiée',
       hint: 'Licence dont la Guilde émettrice est identifiée',
     },
     artefact: { label: 'Genre d’artefact magique', inverseCodex: true, hint: 'Présent : l’objet est magique de naissance, de ce genre' },
     gatedByRule: { label: 'Règle optionnelle requise', hint: 'Présente : l’objet n’est en vente que si cette règle optionnelle est active' },
+    horsCommerce: { label: 'Jamais en vente', hint: 'Ni en stock, ni sur commande : seul le stock garanti d’un marchand le tient. Son artisanat suit sa Disponibilité' },
     valeurDeRevente: { label: 'Valeur de revente', hint: 'Le prix est le montant que paie le premier acheteur avant Marchandage' },
     consequences: { label: 'Conséquences du pillage', hint: 'Les règles que déclenche la prise de l’objet sur un site fouillé' },
     milieux: { label: 'Emplacement', inverseCodex: true, hint: 'Les milieux où pousse l’herbe, où se récoltent les ingrédients de la potion, ou où vit le gibier' },

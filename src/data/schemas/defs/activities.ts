@@ -1,3 +1,4 @@
+import { partDuConvoiSchema } from '../grammaire/convoi';
 import { nommerChamps, nommerNoeud } from '../grammaire/meta';
 /**
  * Schéma de `activities.json` — catalogue UNIQUE des Activités (LDB 23, EDOC 8, MDG 15,
@@ -81,6 +82,7 @@ const activityContextSchema = enumNomme({
   bataille: 'Bataille — préparation',
   'bataille-round': 'Bataille — Scène de Round',
   auberge: 'Auberge (hub de ville)',
+  convoi: 'Convoi',
 });
 
 const preparationDeBatailleSchema = enumNomme({ planned: 'Planification réussie', scouted: 'Repérage réussi' });
@@ -162,7 +164,9 @@ const outcomeBandSchema = nommerChamps(z.strictObject({
   battle: z.array(battleOutcomeSchema).optional(),
   when: battleCondSchema.optional(),
   chains: refs('sceneDeBataille').optional(),
-}).refine((b) => b.palier === undefined || (b.minSL === undefined && b.maxSL === undefined), { path: ['palier'], message: 'Une bande d’issue se borne par son palier ou par ses DR minimum et maximum, jamais les deux.' }), { on: { label: "issue du Test" }, minSL: { label: "DR minimum" }, maxSL: { label: "DR maximum" }, palier: { label: "palier du jet" }, jet: { label: "résultat du d100" }, ops: { label: "opérations" }, consequence: { label: "conséquence" }, resolver: { label: "résolveur" }, payoutPct: { label: "pourcentage de paiement" }, note: { label: "note" }, battle: { label: "bataille" }, when: { label: "condition" }, chains: { label: "enchaînements" } });
+  /** L'issue de portée Étape que la bande donne, à la place de celle de l'Activité. Lustria 83 l.80 */
+  stageOutcome: stageOutcomeSchema.optional(),
+}).refine((b) => b.palier === undefined || (b.minSL === undefined && b.maxSL === undefined), { path: ['palier'], message: 'Une bande d’issue se borne par son palier ou par ses DR minimum et maximum, jamais les deux.' }), { on: { label: "issue du Test" }, minSL: { label: "DR minimum" }, maxSL: { label: "DR maximum" }, palier: { label: "palier du jet" }, jet: { label: "résultat du d100" }, ops: { label: "opérations" }, consequence: { label: "conséquence" }, resolver: { label: "résolveur" }, payoutPct: { label: "pourcentage de paiement" }, note: { label: "note" }, battle: { label: "bataille" }, when: { label: "condition" }, chains: { label: "enchaînements" }, stageOutcome: { label: "issue par étape" } });
 
 const doc = document(
   'activities',
@@ -224,6 +228,8 @@ const doc = document(
     commandeDeConstruction: z.number().int().min(1).optional(),
     stageOutcome: stageOutcomeSchema.optional(),
     unavailableIfExtenue: z.boolean().optional(),
+    /** Ce qu'une personne de ce poste couvre d'une cargaison (`besoinsDeLaCargaison`, `noyau/convoi.ts`). LDB 75 l.17-23 */
+    convoi: partDuConvoiSchema.optional(),
     // ── Bataille de masse (ADE II 8) ──
     assisted: z.boolean().optional(),
     requires: z.array(preparationDeBatailleSchema).optional(),
@@ -332,6 +338,7 @@ const doc = document(
     commandeDeConstruction: { label: 'Commission de la Construction', hint: 'Multiple du prix cumulé des composants, payé à la Commission' },
     stageOutcome: { label: 'Issue par Étape', hint: 'Effet de portée Étape, pour les Activités de voyage' },
     unavailableIfExtenue: { label: 'Indisponible si Exténué' },
+    convoi: { label: 'Part du convoi', hint: 'Ce qu’une personne de ce poste couvre de la cargaison' },
     assisted: { label: 'Test à soutien', hint: 'Les assistants capables ajoutent un bonus au meneur du Test' },
     requires: { label: 'Préparations requises', hint: 'Préparations à satisfaire avant de proposer l’Activité' },
     grantsFlag: {
@@ -400,9 +407,12 @@ const doc = document(
     variantes: ['tests', 'stake', 'flow', 'descRef', 'source'],
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
-        const a = v as { id: string; resolver?: string; fourrage?: string; contexts: string[]; sceneKind?: string; tests?: TestFixe[]; variants?: { tests?: TestFixe[]; stake?: unknown }[]; difficulty?: string; freeSkill?: unknown[]; failExtenue?: boolean; stake?: string | readonly unknown[]; stakeForm?: string; outcomes?: { ops?: GameOp[] }[] };
+        const a = v as { id: string; convoi?: unknown; resolver?: string; fourrage?: string; contexts: string[]; sceneKind?: string; tests?: TestFixe[]; variants?: { tests?: TestFixe[]; stake?: unknown }[]; difficulty?: string; freeSkill?: unknown[]; failExtenue?: boolean; stake?: string | readonly unknown[]; stakeForm?: string; outcomes?: { ops?: GameOp[] }[] };
         if (a.contexts.includes('bataille-round') !== (a.sceneKind !== undefined)) {
           ctx.addIssue({ code: 'custom', path: ['sceneKind'], message: `${a.id} : une nature de scène est requise pour le contexte bataille-round et lui est réservée.` });
+        }
+        if (a.contexts.includes('convoi') !== (a.convoi !== undefined)) {
+          ctx.addIssue({ code: 'custom', path: ['convoi'], message: `${a.id} : la part du convoi est requise pour le contexte convoi et lui est réservée.` });
         }
         if ((a.resolver === 'forage') !== (a.fourrage !== undefined)) {
           ctx.addIssue({ code: 'custom', path: ['fourrage'], message: `${a.id} : la méthode de fourrage est requise par le résolveur « forage » et lui est réservée.` });

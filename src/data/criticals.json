@@ -14566,8 +14566,7 @@
             "op": "contractDisease",
             "disease": {
               "id": "blessure-purulente"
-            },
-            "incubation": "raw"
+            }
           }
         ],
         "descRef": {

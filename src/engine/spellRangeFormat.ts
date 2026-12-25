@@ -14,13 +14,18 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { ouListe } from '../data/schemas/catalogue/libelles';
 import { garanti } from '../lib/garanti';
 
-/** Mesure → prose : `6` → « 6 », `{charOf}` → « (Force Mentale) », `{bonusOf}` → « (Bonus de Force Mentale) ». */
-function fmtMeasure(f: Formula): string {
+/** Une mesure en mots, sans ses parenthèses ; une moitié se lit « ÷ 2 ». */
+function motsDeLaMesure(f: Formula): string {
   if (typeof f === 'number') return String(f);
   if ('bonusOf' in f) return t('spellFmt.bonusOf', { char: CHAR_LABELS[f.bonusOf] });
-  if ('charOf' in f) return t('spellFmt.charOf', { char: CHAR_LABELS[f.charOf] });
-  return '?'; // dés/rolled/indiceOf n'apparaissent pas en portée/cible
+  if ('charOf' in f) return CHAR_LABELS[f.charOf];
+  if ('sl' in f) return t('spellFmt.dr');
+  if ('sum' in f) return f.sum.map(motsDeLaMesure).join(' + ');
+  if ('times' in f) return f.times.factor === 0.5 ? `${motsDeLaMesure(f.times.of)} ÷ 2` : `${motsDeLaMesure(f.times.of)} × ${motsDeLaMesure(f.times.factor)}`;
+  return '?'; // dés/rolled/indiceOf n'apparaissent pas en portée/cible/durée
 }
+/** Mesure → prose : `6` → « 6 », `{charOf}` → « (Force Mentale) », `{bonusOf}` → « (Bonus de Force Mentale) ». */
+const fmtMeasure = (f: Formula): string => (typeof f === 'number' ? String(f) : t('spellFmt.mesure', { mesure: motsDeLaMesure(f) }));
 
 /** « mètre(s) » / « kilomètre(s) » selon le pluriel (littéral 1 = singulier). */
 function unitWord(f: Formula, unit: 'm' | 'km'): string {

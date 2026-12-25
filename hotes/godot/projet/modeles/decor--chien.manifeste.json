@@ -1,0 +1,26 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "chien"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "poil",
+      "palette": "corps",
+      "matiere": "prop--fourrure"
+    },
+    {
+      "nom": "truffe",
+      "palette": "accent",
+      "matiere": "prop--ombre"
+    }
+  ],
+  "glb": {
+    "sha256": "75f3144d1867acad14279fcc7bf39247d5a3630c10a100903ea0dc66b370ffc6",
+    "octets": 23272
+  }
+}

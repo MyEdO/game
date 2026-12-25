@@ -1,7 +1,7 @@
 /**
  * « Marché & équipement » : tout le cycle objets en une échoppe. Réunit le Marchand (Acheter/Vendre/
- * Marchander/Évaluer/Réparer), les Trois marchands (armurier en direct + herboriste ouverte DEPUIS un
- * dialogue + maquignon en direct, trois archétypes) et l'Équipement (écran d'EMPLACEMENTS : couches d'armure, sets d'armes, cape).
+ * Marchander/Évaluer/Réparer), les Quatre marchands (armurier en direct + herboriste ouverte DEPUIS un
+ * dialogue + maquignon et marchand elfe en direct, quatre archétypes) et l'Équipement (écran d'EMPLACEMENTS : couches d'armure, sets d'armes, cape).
  * Le groupe = un Négociant (épée magique non identifiée + maille endommagée + dague à vendre) et un
  * Maître d'armes (sac garni à équiper).
  */
@@ -105,7 +105,7 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
   terrain: 'herbe',
   heroStart: [2, 4],
   startMessage:
-    { texte: 'Trois échoppes : un armurier (parlez-lui directement), une herboriste (engagez la conversation puis demandez ' +
+    { texte: 'Quatre échoppes : un armurier (parlez-lui directement), un marchand elfe (de même : ithilmar et denrées d’Ulthuan), une herboriste (engagez la conversation puis demandez ' +
     'à voir ses marchandises) et un maquignon (parlez-lui directement, il vend montures et véhicules). Faites ' +
     'évaluer l’épée mystérieuse du Négociant, marchandez, réparez sa maille, vendez sa dague. Ouvrez la fiche du ' +
     `Maître d’armes (onglet ${t('sheet.tab.possessions')}) pour l’écran d’emplacements (couches d’armure, cape, bascule Set I/Set II).` },
@@ -116,6 +116,8 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
     { id: 'herboriste', kind: 'personnage', creature: { id: 'humain' }, label: 'Herboriste', pos: { x: 12, y: 6 }, appearance: { species: 'humains-reiklander' }, dialogueId: { id: 'dlg-herbo' }, merchant: { archetype: { id: 'herboriste' }, settlement: 'village', buyMarkup: 1.25 } },
     // Maquignon : interaction directe — vend montures/véhicules (stock DÉRIVÉ de merchants.json + unitKinds).
     { id: 'maquignon', kind: 'personnage', creature: { id: 'humain' }, label: 'Maquignon', pos: { x: 13, y: 2 }, appearance: { species: 'humains-reiklander' }, merchant: { archetype: { id: 'maquignon' }, settlement: 'ville' } },
+    // Marchand elfe : le marché d'Ulthuan, armures d'ithilmar comprises. HEPG 09
+    { id: 'marchand-elfe', kind: 'personnage', creature: { id: 'elfe-haut-et-sylvain' }, label: 'Marchand elfe', pos: { x: 8, y: 7 }, appearance: { species: 'hauts-elfes' }, merchant: { archetype: { id: 'marche-elfique' }, settlement: 'ville' } },
     // Aubergiste : DIALOGUE d'abord, puis un choix ouvre les jeux de taverne via l'Effet openTavernGames.
     { id: 'aubergiste', kind: 'personnage', creature: { id: 'humain' }, label: 'Aubergiste', pos: { x: 3, y: 7 }, appearance: { species: 'humains-reiklander' }, dialogueId: { id: 'dlg-taverne' } },
   ],
@@ -163,8 +165,8 @@ export const scenario: TestScenario = {
   title: 'Marché & équipement',
   tests:
     'Acheter/Vendre + Marchander (Test opposé −10/−20/−30 %) + Évaluer (révèle la qualité cachée) + Réparer (10 %/PA) ; ' +
-    'trois archétypes (armurier direct + herboriste via dialogue, Effet openMerchant + maquignon direct, montures/' +
-    'véhicules) ; écran d’EMPLACEMENTS (couches ' +
+    'quatre archétypes (armurier direct + herboriste via dialogue, Effet openMerchant + maquignon direct, montures/' +
+    'véhicules + marchand elfe, armures d’ithilmar) ; écran d’EMPLACEMENTS (couches ' +
     // LDB 63
     'd’armure souple/Flexible/rigide avec échange auto, cape cosmétique, 2 sets d’armes) ; Troc (onglet du ' +
     'panneau marchand : ratio de Disponibilité, échange objet↔objet sans argent) ; Aubergiste → jeux de taverne ' +

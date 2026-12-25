@@ -18,7 +18,7 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { IdDeModeDeCiblage } from '../data/schemas/defs/actions';
 import type { Get, Set } from './flowTypes';
 import type { ActionDeClasse } from './classesDesActions';
-import type { Combatant, ModLine } from '../engine/types';
+import type { Combatant, ModLine, ShipPoste } from '../engine/types';
 import { memeSource } from '../engine/suspension';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import type { DifficultyShown } from '../engine/combat';
@@ -112,7 +112,7 @@ import {
   difficultyOf,
   activeCombatant,
   castTargetBlock,
-  effectiveSpellOf,
+  castTargetSightBlocked,
   declarerLaCharge,
   frappePiloteeEnAttente,
   poserLeTeleporte,
@@ -120,7 +120,10 @@ import {
   type AttackPlan,
   jouerLaManoeuvreSansTest,
   sortsDissipables,
+  piecesQuiTirent,
+  effectiveSpellOf,
 } from './combatFlow';
+import { voileDuLieu } from './meteoDuLieu';
 import {
   selectedAttackOption,
   freeAttackTargetOk,
@@ -288,26 +291,42 @@ function effetParRelation(flow: EntreeDuDataset<'spells'>['effects']): boolean {
 // Affordances (réticule au survol)
 // ───────────────────────────────────────────────────────────────────────────
 
+/** Les pièces de `ship` qui tirent au bord `side` (`piecesQuiTirent`) et dont la vue atteint `target` : celle de leur chef
+ *  posté en état d'agir, sinon celle de la coque. PUR. LDB 13 l.114 ; EDOC 08 l.76, l.82 */
+export function piecesQuiVoient(get: Get, ship: Combatant, side: ShipPoste['side'], target: Combatant): ShipPoste[] {
+  const { battle } = get();
+  const cat = catalogueDu(get());
+  return piecesQuiTirent(get, ship, side).filter((p) => {
+    const chef = p.crewIds?.length ? inBattleId(battle, p.crewIds[0]) : undefined;
+    const tireur = chef?.pos && !chef.outOfRencontre && !isOutOfAction(chef, cat) ? chef : ship;
+    return !castTargetSightBlocked(get, tireur, target);
+  });
+}
+
 /**
  * BORDÉE — ce qui EMPÊCHE la volée sur cette cible, ou `null`. MESURE UNIQUE : le survol en tire son
  * `invalid` (rien ne s'affiche) et le commit (`ouvrirLaBordee`) en tire son refus DIT — sans elle, le
  * clic tirait hors de portée (aucun gate au commit) et l'arc ne se disait qu'au journal.
  */
-export function batteryBlock(get: Get, ship: Combatant, target: Combatant): { reason: 'arc' | 'range'; refus: RaisonDuRefus } | null {
+export function batteryBlock(get: Get, ship: Combatant, target: Combatant): { reason: 'arc' | 'range' | 'los' | 'tirEmpecheParLeTemps'; refus: RaisonDuRefus } | null {
   const s = get();
   const cat = catalogueDu(s);
   const side = targetArc(capEnCombat(s, ship.id) ?? 'N', ship.pos!, target.pos!);
-  const postes = bearingPostes(ship, side); // sur ce bord ET chargées (pas en cours de recharge, ch.12)
-  if (!postes.length) return { reason: 'arc', refus: { motif: 'bordeeNoArc', navire: nomDe(ship), cote: side } };
+  const chargees = bearingPostes(ship, side); // sur ce bord ET chargées (pas en cours de recharge, ch.12)
+  if (!chargees.length) return { reason: 'arc', refus: { motif: 'bordeeNoArc', navire: nomDe(ship), cote: side } };
+  const postes = piecesQuiTirent(get, ship, side);
+  if (!postes.length) return { reason: 'tirEmpecheParLeTemps', refus: { motif: 'tirEmpecheParLeTemps', arme: dataLabel(chargees[0]!.item.label) } };
   // PORTÉE : les BANDES du socle (`rangeBandId`, rangées de `portee-d-une-arme`, LDB 62 l.198-206).
   // En deçà, le tir passe AVEC son modificateur de bande ; au-delà seulement, refus. Jamais
   // un seuil écrit ici : la pièce la plus longue du bord donne la Portée moyenne, le socle fait le reste.
   const mpt = sceneMetresPerTile(s.scene);
   const gbf = () => bonusDeForce(ship, cat); // paresseux : la portée navale est fixe (number) → BF jamais évalué
-  const maxRange = Math.max(...postes.map((p) => effectiveRange(p.item.range, gbf) ?? 0)); // mètres — la plus longue pièce du bord
-  if (maxRange && rangeBandId(distanceDeCombat(s.scene, ship, target, cat), maxRange, mpt, cat) == null)
+  const voient = piecesQuiVoient(get, ship, side, target);
+  const maxRange = Math.max(...(voient.length ? voient : postes).map((p) => effectiveRange(p.item.range, gbf) ?? 0)); // mètres — la plus longue pièce du bord
+  const distance = distanceDeCombat(s.scene, ship, target, cat);
+  if (maxRange && rangeBandId(distance, maxRange, mpt, cat) == null)
     return { reason: 'range', refus: { motif: 'bordeeHorsPortee', navire: nomDe(ship) } };
-  return null;
+  return voient.length ? null : { reason: 'los', refus: { motif: 'ligneDeVueMasquee' } };
 }
 
 /** Mode BORDÉE (navire) : le bord qui porte est dérivé de la cible (`targetArc`) ; réticule si une pièce
@@ -443,14 +462,14 @@ export function refusDAttaque(get: Get, active: Combatant, target: Combatant, op
   if (horsDAgir) return { reason: 'hors-d-etat', raison: horsDAgir };
   const detourne = option.targeting === 'grapple' ? null : refusDuDetourne(get, active, target);
   if (detourne) return { reason: detourne.motif, raison: detourne };
-  const ft = cibleImposee(s, active, cat);
+  const ft = cibleImposee(s, () => voileDuLieu(s), active, cat);
   if (ft && ft.id !== target.id) return { reason: 'cible-imposee', raison: refusHorsDeLaCibleImposee(active, ft, 'frenzyMustAttack', cat) };
   const auContactInterdit = option.targeting === 'aucontact' ? refusDAttaquer(active, 'all', cat) : null;
   if (auContactInterdit) return { reason: 'attaqueInterdite', raison: auContactInterdit };
   if (option.freeManeuverId && !freeAttackTargetOk(s.scene, battle, active, option.freeManeuverId, target, cat)) {
     return { reason: 'cible-gratuite', raison: { motif: 'cibleGratuiteInterdite', qui: nomDe(target), attaque: dataLabel(option.label) } };
   }
-  const horsDAtteinte = option.targeting === 'zone' && option.def && refusDeCibleDeManoeuvre(s.scene, battle, active, option.def, target, cat);
+  const horsDAtteinte = option.targeting === 'zone' && option.def && refusDeCibleDeManoeuvre(s.scene, battle, voileDuLieu(s), active, option.def, target, cat);
   if (horsDAtteinte) {
     return { reason: horsDAtteinte, raison: horsDAtteinte === 'interdite' ? { motif: 'cibleNonVivante', qui: nomDe(target), attaque: dataLabel(option.label) } : { motif: horsDAtteinte === 'range' ? 'cibleHorsDePortee' : 'ligneDeVueMasquee' } };
   }
@@ -801,9 +820,9 @@ function castClickCommit(get: Get, set: Set, active: Combatant, id: string): voi
   const horsAtteinte = spell ? castTargetBlock(get, active, spell, target) : null;
   if (horsAtteinte) return void refuserGeste(get, set, horsAtteinte.refus);
   // Sort de ZONE : un token n'est pas une cible (la zone se pose après le jet) → modale.
-  if (castZoneSpell(get, set, active, battle.selectedSpellId, battle.selectedSupportUid)) return;
+  if (castZoneSpell(get, set, active, battle.selectedSpellId, battle.selectedSupportUid, battle.sortLibre)) return;
   // L'incantation peut viser un allié, un ennemi ou soi-même.
-  castSpell(get, set, active, target, battle.selectedSpellId, battle.selectedSupportUid);
+  castSpell(get, set, active, target, battle.selectedSpellId, battle.selectedSupportUid, undefined, battle.sortLibre);
 }
 
 // ───────────────────────────────────────────────────────────────────────────
@@ -822,8 +841,8 @@ function pushCommitTile(get: Get, set: Set, active: Combatant, pt: Pt): void {
  *  Sort non-zone : clic-sol sans effet en mode cast. */
 function castCommitTile(get: Get, set: Set, active: Combatant, _pt: Pt): void {
   const battle = get().battle;
-  if (battle && battle.action === 'incantation' && battle.selectedSpellId && !battle.acted && !get().pendingCast) {
-    castZoneSpell(get, set, active, battle.selectedSpellId, battle.selectedSupportUid);
+  if (battle && battle.action === 'incantation' && battle.selectedSpellId && (battle.sortLibre || !battle.acted) && !get().pendingCast) {
+    castZoneSpell(get, set, active, battle.selectedSpellId, battle.selectedSupportUid, battle.sortLibre);
   }
 }
 

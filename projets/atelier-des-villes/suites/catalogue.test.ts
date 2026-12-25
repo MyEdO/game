@@ -2,7 +2,10 @@
 /** Le catalogue en images de l'Atelier des villes : les choix du bâtiment, ceux de l'ajout ouvert en tête, et la valeur posée d'un clic. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { monterAtelierEmprises, type Etat } from '../../../hotes/pions/atelierEmprises';
+import { elementsDuTrace } from '../../../hotes/pions/formulaireDuTrace';
 import { catalogueDuProcessus } from '../../../src/data/catalogueDuProcessus';
+import { encombrementDHabillage, estHabillageDeMur, seRecouvrent } from '../../../src/data/schemas/grammaire/encombrementDesAjouts';
+import type { Emprise } from '../../../src/noyau/monde/scene';
 import { formulaire, trace } from '../atelier';
 
 const catalogue = catalogueDuProcessus(), repere = { origineDuReleve: { x: 0, z: 0 }, metresPerTile: 2 };
@@ -73,4 +76,25 @@ describe('le catalogue en images de l’Atelier des villes', () => {
     refusee.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(document.querySelector('.ae-catalogue')).toBeNull();
   });
+});
+
+it('un habillage neuf se pose au-dessus du sol, à une place libre du mur, et la règle l’admet', () => {
+  const large = [{ x: 10, y: 10 }, { x: 40, y: 10 }, { x: 40, y: 25 }, { x: 10, y: 25 }], AJOUTER = 'valeur/ajouts/ajouter/';
+  let e: Emprise = trace.creerEmprise('logis', large, repere, formulaire.empriseNeuve(catalogue));
+  const neufs = () => elementsDuTrace(e.id, formulaire.formulaireDEmprise(e, catalogue, 2), () => ['valeur/ajouts/ajouter']).flatMap((el) =>
+    el.type === 'choix' || el.type === 'liste' ? el.valeurs : el.type === 'bouton' ? [el] : []).filter((b) => b.id.startsWith(AJOUTER));
+  const poses = neufs().map(({ libelle }) => {
+    const { jeu, refus } = neufs().find((b) => b.libelle === libelle)!;
+    if (!('args' in jeu)) throw new Error(`${libelle} : aucun geste d’édition`);
+    const [, chemin, neuf] = jeu.args as [string, (string | number)[], NonNullable<Emprise['ajouts']>[number]];
+    expect([libelle, refus ?? '']).toEqual([libelle, '']);
+    const { batisseur, ajouts = [] } = e;
+    if (batisseur?.type !== 'maisonMarchande' || !estHabillageDeMur(neuf)) return undefined;
+    expect([libelle, encombrementDHabillage(neuf, batisseur).bas >= 0, ajouts.filter((b) => estHabillageDeMur(b) && seRecouvrent(neuf, b, batisseur))]).toEqual([libelle, true, []]);
+    const ecrite = formulaire.ecritureDEmprise(e, chemin, neuf, catalogue, 2);
+    if (!ecrite.ok) throw new Error(`${libelle} : ${JSON.stringify(ecrite)}`);
+    e = ecrite.valeur;
+    return neuf.type;
+  });
+  expect(poses.filter(Boolean).length).toBeGreaterThan(10);
 });

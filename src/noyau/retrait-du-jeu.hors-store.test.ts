@@ -267,6 +267,7 @@ describe('hors de la rencontre (VDM 06 l.405 ; VDM 09 l.390)', () => {
     const texte = sauverLeBanc(banc);
     banc = ouvrirLeBanc({ catalogue: CAT, cadence: 'manuel', desFixes: true });
     chargerSurLeBanc(banc, texte);
+    banc.setState({ tailleDuGroupe: 4 });
     expect(retenus()).toEqual([['ami', true, debut + 180]]);
     g().avancerLeTemps(180);
     expect([g().party.map((h) => h.id), retenus()]).toEqual([['mage', 'ami'], []]);

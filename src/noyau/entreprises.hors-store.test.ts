@@ -319,7 +319,8 @@ const valeursDeLaSource = (banc: Banc, id = MENEUR) => (reglageDuChoixDeFenetre(
 /** Le meneur, en réserve, travaille une semaine dans une compagnie à l'IA ; rend le jet de son Test de gain. */
 function travailler(banc: Banc) {
   const g = banc.getState;
-  banc.setState({ tientUneReserve: true, profilsDeCompagnie: { travailleurs: { effectif: 1, recrues: [], periode: 60, recompense: { bareme: 'seance/bonne' } } } });
+  const career = garanti(porteurParId(g(), MENEUR)?.career, MENEUR, 'carrière du meneur');
+  banc.setState({ profilsDeCompagnie: { travailleurs: { effectif: 1, recrues: [], accueille: [career], periode: 60, recompense: { bareme: 'seance/bonne' } } } });
   g().creerLaCompagnie('Travailleurs', 'travailleurs');
   const ia = g().compagnies[g().compagnies.length - 1].id;
   g().mettreEnReserve(MENEUR);

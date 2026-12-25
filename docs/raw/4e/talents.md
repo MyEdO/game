@@ -6,6 +6,35 @@
 
 ---
 
+## Gagner un Talent
+
+**Source :** LDB 10 l.7-19
+
+### Règle
+
+#### Talents › En gagner
+
+- **À la création**, tu en reçois plusieurs. (LDB 10 l.9)
+- **Ensuite**, tu en achètes avec tes points d'Expérience, dans ceux de ta Carrière. (LDB 10 l.9)
+
+#### Talents › Plusieurs fois le même
+
+**Jusqu'à son « Maxi »** : en général 1, ou un de tes Bonus de Caractéristique. (LDB 10 l.18)
+
+**« Tests »** : quand tu réussis un des Tests indiqués, tu gagnes +1 DR par fois où tu as pris ce Talent. (LDB 10 l.11, LDB 10 l.19)
+
+### Preuves
+
+> « Pendant la création de votre Personnage, vous aurez automatiquement reçu un ensemble de Talents (voir **Chapitre 2 : Personnage**). Par la suite, vous pouvez utiliser les Points d'Expérience (PX) pour en acquérir de nouveaux, ou prendre plusieurs fois ceux que vous possédez déjà, si cela est autorisé, dans le Schéma de progression de votre Carrière (voir page 48). » — LDB 10 l.9
+
+> « Si vous pouvez prendre plusieurs fois un même Talent, une règle spéciale en expliquant la raison peut être indiquée dans sa description. Vous pouvez, en outre, y trouver une Compétence associée indiquée, sous « Tests » (voir Schéma des Talents). Si c'est le cas, chaque fois que vous possédez ce Talent, vous gagnez +1 DR à chaque usage réussi d'une Compétence liée à ce Talent. » — LDB 10 l.11
+
+> « **Maxi :** cela indique le nombre maximum d'acquisitions de ce Talent, en général 1 ou un Bonus de Caractéristique associée. » — LDB 10 l.18
+
+> « **Tests :** si le Talent est lié à un ou plusieurs Tests que votre Personnage peut effectuer, les Tests concernés sont listés ici. Les Talents liés à un Test possèdent une règle supplémentaire : pour chaque acquisition de ce Talent, vous gagnez +1 DR pour toute utilisation réussie de la Compétence liée au Talent. » — LDB 10 l.19
+
+---
+
 ## SECTION A --- LDB Talents (Livre de Base)
 
 > Source : `Source/Warhammer v4 - Livre de base version corrigee/10 - Talents.md` + `11 - Sens de l'orientation.md`
@@ -85,7 +114,7 @@ Que ce soit votre regard perçant, votre corps musclé, ou peut- être l'éclat 
 **Maxi :** Bonus de Sociabilité  
 **Tests :** Charme pour Baratiner  
 
-Appelé « parler à tort et à travers » dans le Nordland, ou simplement « raconter des âneries » au Ostland, Baratiner consiste à parler rapidement de façon incessante, ou parler longuement de façon volubile, en parlant de choses sans importance ou n'ayant aucun sens, pour embrouiller et déconcerter verbalement une cible. Vous utilisez votre Compétence Charme pour Baratiner. Tentez un Test opposé Charme/Intelligence. Un succès donne à votre adversaire un État Sonné. De plus, pour chaque niveau que vous possédez dans ce Talent, votre adversaire gagne un État Sonné supplémentaire. Les cibles Sonnées grâce à Baratiner ne peuvent rien faire d'autre que vous regarder, médusées et essayant de suivre ou de comprendre ce que vous racontez. Une fois que le dernier État Sonné touche à sa fin, la cible peut enfin placer un mot, et peut ne pas être très contente de vous. Après tout, vous avez parlé de choses sans importance ou n'ayant aucun sens pendant assez longtemps. Si vous arrêtez de parler, votre adversaire perd imm��diatement tout État Sonné causés par votre Talent Baratiner. En général, vous ne pouvez tenter de Baratiner un Personnage qu'une seule fois par scène, ou plus longtemps (le MJ détermine ce point), car la cible ne tarde pas à prendre conscience de vos simagrées.
+Appelé « parler à tort et à travers » dans le Nordland, ou simplement « raconter des âneries » au Ostland, Baratiner consiste à parler rapidement de façon incessante, ou parler longuement de façon volubile, en parlant de choses sans importance ou n'ayant aucun sens, pour embrouiller et déconcerter verbalement une cible. Vous utilisez votre Compétence Charme pour Baratiner. Tentez un Test opposé Charme/Intelligence. Un succès donne à votre adversaire un État Sonné. De plus, pour chaque niveau que vous possédez dans ce Talent, votre adversaire gagne un État Sonné supplémentaire. Les cibles Sonnées grâce à Baratiner ne peuvent rien faire d'autre que vous regarder, médusées et essayant de suivre ou de comprendre ce que vous racontez. Une fois que le dernier État Sonné touche à sa fin, la cible peut enfin placer un mot, et peut ne pas être très contente de vous. Après tout, vous avez parlé de choses sans importance ou n'ayant aucun sens pendant assez longtemps. Si vous arrêtez de parler, votre adversaire perd immédiatement tout État Sonné causés par votre Talent Baratiner. En général, vous ne pouvez tenter de Baratiner un Personnage qu'une seule fois par scène, ou plus longtemps (le MJ détermine ce point), car la cible ne tarde pas à prendre conscience de vos simagrées.
 
 ### Battement
 **Source :** LDB 10 p.133  
@@ -257,6 +286,8 @@ Vous avez été formé à combattre côte à côte avec d'autres soldats. Si un 
 **Maxi :** Bonus de Force  
 
 Vous savez comment frapper fort ! Vous infligez votre niveau de Coup puissant en Dégâts supplémentaires avec des armes de Corps à corps.
+
+Sur une attaque imprimée d'un profil, ce bonus compte une fois (lecture retenue, révisable, #7793) : [combat.md](combat.md), « Indice de Dégâts d'une arme naturelle (Trait Arme) ».
 
 ### Criminel
 **Source :** LDB 10 p.135  
@@ -1087,7 +1118,7 @@ Vous gagnez un bonus permanent de +5 à votre Caractéristique Endurance de dép
 **Maxi :** Bonus d'Intelligence  
 **Tests :** Pari et Escamotage quand vous jouez à un jeu de cartes  
 
-Vous êtes doué pour jouer et gagner aux cartes, bien que vos méthodes puissent impliquer un peu de triche. Quand vous utilisez Pari ou Escamotage avec succès en jouant aux cartes, vous pouvez choisir, soit d'utiliser le DR obtenu, soit le chiffre des unités de votre dé. Donc, un succès de 28 peut être utilisé comme un DR de +8. Si vous jouez avec un jeu de cartes réel pour représenter ce qui se passe en jeu, vous pouvez recevoir un nombre suppl��mentaire de cartes par distribution égal à votre niveau de Tricheur, puis en défausser pour revenir à la taille de main appropriée avant chaque tour de jeu.
+Vous êtes doué pour jouer et gagner aux cartes, bien que vos méthodes puissent impliquer un peu de triche. Quand vous utilisez Pari ou Escamotage avec succès en jouant aux cartes, vous pouvez choisir, soit d'utiliser le DR obtenu, soit le chiffre des unités de votre dé. Donc, un succès de 28 peut être utilisé comme un DR de +8. Si vous jouez avec un jeu de cartes réel pour représenter ce qui se passe en jeu, vous pouvez recevoir un nombre supplémentaire de cartes par distribution égal à votre niveau de Tricheur, puis en défausser pour revenir à la taille de main appropriée avant chaque tour de jeu.
 
 ### Tueur
 **Source :** LDB 11 p.147  

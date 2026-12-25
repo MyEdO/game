@@ -33,11 +33,12 @@ const PAR_DR = { perSL: { every: 1, amount: 1, de: 'incantation' } };
 const BFM = { bonusOf: 'force-mentale' };
 const DEUX_BFM = { sum: [BFM, BFM] };
 const degats = (amount, plus = {}) => ({ op: 'wounds', amount, ...plus, ignoreTB: false, ignoreAP: false });
+const DU_FEU = { typeDeDegats: { id: 'feu' } };
 const EMPETRE = { kind: 'parCeSort', etat: { id: 'empetre' } };
 const palier = (dr) => ({ cond: { kind: 'slThreshold', op: '>=', value: dr, de: 'incantation' }, crans: -dr });
 const mur = (degatsDuMur) => suite(ops('caster', {
   op: 'zone', shape: 'wall', lengthMeters: BFM, lengthPerSL: { every: 2, formule: BFM, de: 'option' },
-  onCross: ops('target', degatsDuMur, etat('en-flammes')),
+  onCross: ops('target', { ...degatsDuMur, ...DU_FEU }, etat('en-flammes')),
 }));
 
 /** La forme d'après de chaque Sort, lue de son entrée. */
@@ -46,7 +47,7 @@ const APRES = {
     maison: 'Moment des Dégâts et du Test : la fin de chaque Round, dès celui du lancer, comme les zones voisines (LDB 48 l.100 ; VDM 10 l.481 ; VDM 15 l.353). Valeur maison révisable (#7548).',
     effects: suite(
       ops('caster', { op: 'zone', shape: 'disc', perRound: suite(
-        ops('target', degats(8, PAR_DR)),
+        ops('target', { ...degats(8, PAR_DR), ...DU_FEU }),
         test({ skill: { id: 'athletisme' }, difficulty: 'intermediaire' }, ops('target', etat('a-terre'))),
       ) }),
       ops('caster',
@@ -58,7 +59,7 @@ const APRES = {
     effects: suite(test({ skill: { id: 'resistance' }, difficulty: 'complexe' }, suite(ops('target',
       etat('aveugle', { value: 2 }),
       { op: 'effetsDeclenches', jusquALaFinDuTourDuPorteur: true, effects: [
-        { trigger: 'onTurnStart', on: 'soi', flow: ops('target', { ...degats(10, PAR_DR), ignoreAP: true }) },
+        { trigger: 'onTurnStart', on: 'soi', flow: ops('target', { ...degats(10, PAR_DR), ignoreAP: true, ...DU_FEU }) },
       ] },
     )))),
   }),

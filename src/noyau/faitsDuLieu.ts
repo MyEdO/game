@@ -15,10 +15,10 @@ import { echelleDe } from '../geometry/grid';
 import { conditionCtxDe, type EtatDesConditions } from './bourseFlow';
 import { placeDuHeros, porteurDuFlow } from './compagnies';
 import type { EtatDeJeu } from './etat';
-import { circonstancesDuGroupe } from './meteoDuLieu';
+import { circonstancesDuGroupe, voileDuLieu } from './meteoDuLieu';
 import { milieuxAuSite } from './milieuxDeLaCarte';
-import { isFlankOrRear, smokeOf } from './monde/combatGeometry';
-import { cibleDegagee, makeLosMemo, tileSeenByFoe } from './monde/lineOfSight';
+import { isFlankOrRear } from './monde/combatGeometry';
+import { cibleDegagee, makeLosMemo, pointDeVueDe, tileSeenByFoe, voilePour } from './monde/lineOfSight';
 import { estUnEspaceClos, type Pt } from './monde/path';
 import { sourcesEnVue } from './monde/porteurs';
 import { terrainSousLeCorps } from './monde/spawn';
@@ -72,12 +72,12 @@ export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionC
         const s = get();
         const cat = catalogueDu(s);
         return !!s.battle && !!s.scene && !!c.pos
-          && !sourcesEnVue(s.battle, s.scene, c, (f) => campOf(f) !== campOf(c) && !isOutOfAction(f, cat), cat).next().done;
+          && !sourcesEnVue(s.battle, s.scene, voileDuLieu(s), c, (f) => campOf(f) !== campOf(c) && !isOutOfAction(f, cat), cat).next().done;
       },
       get hiddenFromFoes() {
         const s = get();
         const foes = adversaires(s, c);
-        return !!s.scene && foes.length > 0 && !foes.some((f) => apercoit(f, c, catalogueDu(s)) && tileSeenByFoe(s.scene!, [f], c.pos!, smokeOf(s.battle!, f, catalogueDu(s)), catalogueDu(s)));
+        return !!s.scene && foes.length > 0 && !tileSeenByFoe(s.scene, foes.filter((f) => apercoit(f, c, catalogueDu(s))), pointDeVueDe(c, c.pos!), voileDuLieu(s), catalogueDu(s));
       },
       get engaged() {
         const s = get();
@@ -94,9 +94,9 @@ export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionC
         const de = caseDuCorps(s, c), but = lanceur ? caseDuCorps(s, lanceur) : visee?.point;
         if (!s.scene || !de || !but || (lanceur && !apercoit(c, lanceur, cat))) return false;
         if (de.x === but.x && de.y === but.y) return true;
-        const { clear } = makeLosMemo(s.scene, s.battle ? smokeOf(s.battle, c, cat) : [], cat);
+        const { clear } = makeLosMemo(s.scene, voilePour(voileDuLieu(s), c, cat), cat);
         const cap = capEnCombat(s, c.id);
-        return (lanceur ? cibleDegagee(s.scene, de, { ...lanceur, pos: but }, clear, cat) : clear(de, but))
+        return (lanceur ? cibleDegagee(s.scene, pointDeVueDe(c, de), { ...lanceur, pos: but }, clear, cat) : clear(de, but))
           && !(cap && isFlankOrRear(cap, directionVers(de, but, echelleDe(s.scene))));
       },
     }),

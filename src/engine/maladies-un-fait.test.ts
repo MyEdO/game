@@ -1,4 +1,4 @@
-import { auxDes, avecSesTemps } from './maladie.testkit';
+import { enJours, auxDes, avecSesTemps, tickDisease } from './maladie.testkit';
 /**
  * Une conséquence de maladie, un fait (#4574 lot D) : chaque producteur de contraction rend exactement le fait `maladie`
  * de son porteur, jamais une ligne ; un immunisé ne contracte rien ; la Durée allongée ou raccourcie se dit par
@@ -8,7 +8,7 @@ import { describe, it, expect } from 'vitest';
 import { idsDeTest } from './idsDeTest.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { applyOps } from './ops';
-import { applyContraction, applyDiseasePersist, contractDisease, contractDiseaseOnce, tickDisease, type Disease } from './disease';
+import { applyContraction, contractDisease, contractDiseaseOnce, type Disease } from './disease';
 import { resolveWoundsHeal } from './healing';
 import { MINUTES_PER_DAY } from './clock';
 import { combattantDeTest } from './combattantDeTest.testkit';
@@ -42,14 +42,13 @@ const catalogue = catalogueDeTest({
     maladie(febrile, { symptoms: [{ symptomId: toux, severity: 'moderee' }] }),
     maladie(fievre, { reExposition: { prolonge: unDixJours }, apresGuerison: 'immunite' }),
     maladie('infection-mineure', { apresGuerison: 'immunite' }),
-    maladie('persistante-du-banc'),
   ],
   'reglesOptionnelles.json': REGLES_DES_FLUX,
 });
 const contexte = { idNeuf: idsDeTest, onTempsDeMaladie: auxDes(desDuTest, catalogue), auteurId: null, catalogue };
 const heros = (over: Partial<Combatant> = {}): Combatant => combattantDeTest({ id: 'h', label: 'Hans', kind: 'heros', ...over });
 const portee = (id: string, jours: number, over: Partial<Disease> = {}): Disease =>
-  ({ ...contractDisease(id, { incubation: 0, duration: jours }, catalogue)!, phase: 'active', minutesLeft: jours * MINUTES_PER_DAY, ...over });
+  ({ ...contractDisease(id, { incubation: 'instant', duration: enJours(jours) }, catalogue)!, phase: 'active', minutesLeft: jours * MINUTES_PER_DAY, ...over });
 /** Le seul fait de `a`, quand `a` ne porte que lui. */
 const seulFait = (a: Applique) => {
   expect(a.map((e) => e.sorte), 'une entrée, un fait, aucune ligne').toEqual(['fait']);
@@ -60,7 +59,7 @@ const seulFait = (a: Applique) => {
 const PRODUCTEURS: [string, (c: Combatant) => Applique][] = [
   ['op `contractDisease`', (c) => applyOps(c, [{ op: 'contractDisease', disease: { id: fievre } }], contexte)],
   ['Test de Contraction raté', (c) => applyContraction(c, 'fievre-du-banc', false, auxDes(desDuTest, catalogue), 0, undefined, catalogue)],
-  ['Exposition à l’incubation tirée', (c) => contractDiseaseOnce(c, 'fievre-du-banc', auxDes(desDuTest, catalogue), { incubation: 'raw' }, catalogue)],
+  ['contraction directe', (c) => contractDiseaseOnce(c, 'fievre-du-banc', auxDes(desDuTest, catalogue), undefined, catalogue)],
 ];
 
 describe('contraction : un producteur, un fait `maladie` (LDB 20 l.10-14)', () => {
@@ -110,12 +109,6 @@ describe('Durée de maladie : allongée ou raccourcie de ses jours réels (`dure
     expect(seulFait(a)).toEqual({ genre: 'dureeDeMaladie', cible: 'h', camp: 'groupe', id: 'fievre-du-banc', valeur: -1 });
     expect(c.diseases![0].minutesLeft).toBe(MINUTES_PER_DAY);
   });
-
-  it('Persistant, échec minime : la Durée repart du dé tiré (LDB 20 l.200)', () => {
-    const c = heros({ diseases: [portee('persistante-du-banc', 0, { endTestPending: true })] });
-    expect(seulFait(avecSesTemps(desEnSuite([4]), catalogue, (ouvrir) => applyDiseasePersist(c, 'persistante-du-banc', false, -1, ouvrir, catalogue))))
-      .toEqual({ genre: 'dureeDeMaladie', cible: 'h', camp: 'groupe', id: 'persistante-du-banc', valeur: 4 });
-  });
 });
 
 describe('symptôme gagné, aggravé ou atténué : le fait `effet` de son op, à la source de la maladie (EDOC 08 l.104-108 ; LDB 20 l.159)', () => {
@@ -152,7 +145,7 @@ describe('symptôme poussé sans jet par la journée de la maladie : le même fa
   const { otherwise: _echelon, ...aggravation } = toussePlus;
   const effetDe = (op: unknown) => ({ genre: 'effet', cible: 'h', camp: 'groupe', op, valeur: 1 });
   const febrileDe = (severity: 'moderee' | 'grave') => portee(febrile, 5, { symptoms: [{ symptomId: toux, severity }, { symptomId: pousse }] });
-  const uneJournee = (c: Combatant) => tickDisease(c, MINUTES_PER_DAY, auxDes(desDuTest, catalogue), () => {}, 0, undefined, catalogue).filter((e) => e.sorte === 'fait' && e.fait.genre === 'effet');
+  const uneJournee = (c: Combatant) => tickDisease(c, MINUTES_PER_DAY, auxDes(desDuTest, catalogue), () => {}, undefined, catalogue).filter((e) => e.sorte === 'fait' && e.fait.genre === 'effet');
 
   it('l’aggravation, à la source de la maladie', () => {
     const c = heros({ diseases: [febrileDe('moderee')] });

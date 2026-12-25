@@ -168,7 +168,7 @@
     "id": "mondstille",
     "type": "calendarIntercalary",
     "label": "Mondstille",
-    "afterMonth": 8,
+    "afterMonth": 10,
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 149,

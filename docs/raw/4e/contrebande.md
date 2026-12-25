@@ -33,6 +33,18 @@
 
 **Source :** Salzenmund 69 l.3-31, Salzenmund 71 l.9
 
+### Règle
+
+#### Faire de la contrebande › Qui te contrôle
+
+- **Sur la route ou le fleuve** : le patrouilleur, qui regarde ta cargaison. (Salzenmund 69 l.31)
+- **À la livraison** : le Guet, qu'une arrivée tardive intrigue. (Salzenmund 69 l.31)
+- **Aux portes de la ville** : le commis des taxes, qui lit tes papiers et tes timbres. (Salzenmund 69 l.31)
+
+**Ils connaissent presque tous les tours** : fausses étiquettes, doubles fonds, faux papiers, timbres volés. Certains ont fait ce métier. (Salzenmund 69 l.31)
+
+### Preuves
+
 Le contrebandier est un criminel, sans la protection de la loi (Salzenmund 69 l.11) :
 
 > « To smuggle is to commit a crime, and to be a Smuggler is to be a criminal. They place themselves outside the law, risking its punishments and forsaking its protections » — Salzenmund 69 l.11
@@ -73,6 +85,23 @@ Le livre ne donne ni la probabilité d'un contrôle, ni le Test qui cache une ca
 
 **Source :** Salzenmund 69 l.33-42
 
+### Règle
+
+#### Faire de la contrebande › Acheter le silence d'un garde
+
+**Test de Subornation**, jamais plus facile qu'Intermédiaire (+0) : (Salzenmund 69 l.33)
+
+| Cargaison | Test |
+|---|---|
+| Taxée et courante : laine, cuir, bière, papier | Intermédiaire (+0) |
+| De luxe : vin fin, soie, parfum | Complexe (−10) |
+| Interdite : armes, armures, drogues | Difficile (−20) |
+| Trahison ou hérésie : malepierre, livres interdits | Très Difficile (−30) |
+
+(Salzenmund 69 l.37-42)
+
+### Preuves
+
 Dans l'embarras, la Subornation sauve (Salzenmund 69 l.33). La table en donne la Difficulté selon la marchandise :
 
 > « The table below can help guide your judgement for Bribery tests, based on the item smuggled and keeping in mind relevant Skills and Talents. Barring special circumstances, it is never easier than a **Challenging (+0)** difficulty to convince the authorities to just keep quiet and look the other way. » — Salzenmund 69 l.33
@@ -96,6 +125,13 @@ Dans l'embarras, la Subornation sauve (Salzenmund 69 l.33). La table en donne la
 - Le délit est modéré, grave dès l'interdite, odieux dès la subversive : cette dernière se range avec la substance interdite du receleur (DSLF 091 l.25) et la nécromancie (DSLF 091 l.75).
 - Le prix du garde se dit dès la Subornation réussie, quand DSLF ne le donne qu'à +1 DR (DSLF 096 l.25-26) : Salzenmund fait de cette Compétence la sortie d'embarras (Salzenmund 69 l.33).
 
+| Difficulty | Modifier | Types of Item | Salzenmund 69 l.37 |
+|---|---|---|---|
+| Challenging | 0 | Taxed common items such as wool or cloth, leather goods, beer, paper | Salzenmund 69 l.39 |
+| Difficult | –10 | Luxury items such as fine wines or liquors, high quality cloth or silks, perfumes, fancy feathers | Salzenmund 69 l.40 |
+| Hard | –20 | Banned normal items such as weapons, armour, or intoxicants | Salzenmund 69 l.41 |
+| Very Hard | –30 | Treasonous or heretical items, such as anti-Sigmarite tracts, necromantic ingredients, warpstone, or forbidden tomes | Salzenmund 69 l.42 |
+
 **Implémente :** [État calculé](../implemente.generated.md#4econtrebandenatures-de-marchandise-et-subornation-type-of-cargo)
 
 ---
@@ -103,6 +139,19 @@ Dans l'embarras, la Subornation sauve (Salzenmund 69 l.33). La table en donne la
 ## Pris avec la cargaison : plaider, amende et saisie
 
 **Source :** Salzenmund 69 l.44-48
+
+### Règle
+
+#### Faire de la contrebande › Pris avec la cargaison
+
+**Une marchandise courante, une taxe impayée** : Test de Charme ou de Savoir (Loi), avec un modificateur du MJ. (Salzenmund 69 l.46)
+
+- **Réussi** : une amende sur-le-champ, qui paie les papiers qui manquaient. (Salzenmund 69 l.46)
+- **Raté** : une amende, et la marchandise est saisie. Sur une Maladresse, on t'arrête aussi. (Salzenmund 69 l.46)
+- **Déjà pris une fois** : saisie, sans doute la prison, peut-être la marque au fer ou la corde. (Salzenmund 69 l.46)
+- **Des armes pour une révolte, un pamphlet contre Sigmar** : le MJ décide, et c'est grave. (Salzenmund 69 l.48)
+
+### Preuves
 
 **Bien ordinaire et fraude fiscale** (Salzenmund 69 l.46) : un Test de Charme ou de Savoir (Loi), réussi, change la faute en amende qui achète les papiers.
 
@@ -137,6 +186,8 @@ Dans l'embarras, la Subornation sauve (Salzenmund 69 l.33). La table en donne la
 
 **Non joué.** La sévérité de la guilde des orfèvres du Nordland contre qui passe de l'argent, et les disparus de Laurelorn (Salzenmund 69 l.46) : du décor de province, sans valeur.
 
+> « If caught, the smuggler faces the long arm of the law. » — Salzenmund 69 l.44
+
 **Implémente :** [État calculé](../implemente.generated.md#4econtrebandepris-avec-la-cargaison-plaider-amende-et-saisie)
 
 ---
@@ -144,6 +195,25 @@ Dans l'embarras, la Subornation sauve (Salzenmund 69 l.33). La table en donne la
 ## Trouver une cargaison (Obtaining a Cargo, Anything to Sell?)
 
 **Source :** Salzenmund 71 l.11-43
+
+### Règle
+
+#### Faire de la contrebande › Trouver une cargaison
+
+**Demande autour de toi**, avec des Tests de Ragot, ou reçois l'offre d'un fournisseur. Lance 1d100 : quelqu'un a quelque chose à vendre si tu fais au plus (Taille + Richesse) × 10, ou × 10 + 20 dans un lieu de « Commerce ». (Salzenmund 71 l.13, Salzenmund 71 l.43)
+
+| Lieu | Habitants | Taille |
+|---|---|---|
+| Village | jusqu'à 200 | 1 |
+| Petite ville | jusqu'à 1 500 | 2 |
+| Ville | jusqu'à 10 000 | 3 |
+| Grande ville | plus de 10 000 | 4 |
+
+(Salzenmund 71 l.25-30)
+
+**Richesse** : Misérable 0, Pauvre 1, Moyen 2, Animé 3, Prospère 4, Florissant 5. (Salzenmund 71 l.34-41)
+
+### Preuves
 
 Trois voies (Salzenmund 71 l.13) :
 
@@ -187,6 +257,24 @@ Ce sont les indices de MSRC sous d'autres noms, aux mêmes seuils de population 
 
 **Non joué.** Le fournisseur connu et le vendeur qui vient de lui-même (Salzenmund 71 l.13) : le livre les renvoie à la campagne en cours. Une rumeur d'offre en tient lieu, voir [Rumeurs](#rumeurs-de-contrebande-rumours).
 
+> « To determine if there is anything available to smuggle in the first place, consult the **Gazetteer of Nordland** on page 112 and note the Community Size and Wealth entries. » — Salzenmund 71 l.17
+
+| Settlement Type | Population Size | Rating | Salzenmund 71 l.25 |
+|---|---|---|---|
+| Village | 1–200 | 1 | Salzenmund 71 l.27 |
+| Small Town | 201–1,500 | 2 | Salzenmund 71 l.28 |
+| Town | 1,501–10,000 | 3 | Salzenmund 71 l.29 |
+| City | More than 10,000 | 4 | Salzenmund 71 l.30 |
+
+| Wealth | Rating | Salzenmund 71 l.34 |
+|---|---|---|
+| Squalid | 0 | Salzenmund 71 l.36 |
+| Poor | 1 | Salzenmund 71 l.37 |
+| Average | 2 | Salzenmund 71 l.38 |
+| Bustling | 3 | Salzenmund 71 l.39 |
+| Prosperous | 4 | Salzenmund 71 l.40 |
+| Wealthy | 5 | Salzenmund 71 l.41 |
+
 **Implémente :** [État calculé](../implemente.generated.md#4econtrebandetrouver-une-cargaison-obtaining-a-cargo-anything-to-sell)
 
 ---
@@ -194,6 +282,25 @@ Ce sont les indices de MSRC sous d'autres noms, aux mêmes seuils de population 
 ## Marchandise illicite et prix d'achat (Illicit Cargo, Smuggled Goods Generator)
 
 **Source :** Salzenmund 71 l.45-51, Salzenmund 71 l.71-81
+
+### Règle
+
+#### Faire de la contrebande › Ce qu'on te propose
+
+| 1d100 | Marchandise | Tu paies |
+|---|---|---|
+| 01–60 | **Taxée, ordinaire.** Étoffe, laine, vivres secs, minerai | 50 % |
+| 61–85 | **Taxée, de luxe.** Bonne eau-de-vie, bon vin, beau tissu, soie, œuvres d'art | 60 % |
+| 86–95 | **Interdite, ordinaire.** N'importe quel objet interdit | 70 % |
+| 96–99 | **Interdite, spéciale.** Poudre, armes, objet unique volé, écrits hérétiques, objet magique | 80 % |
+| 00 | **Trahison !** Nécromancie, démons, Chaos, ou ce qui menace un Électeur | 90 % |
+
+(Salzenmund 71 l.73-79)
+
+- **Le prix de base** est celui de la liste. Le MJ fixe celui des marchandises spéciales et de trahison. (Salzenmund 71 l.81)
+- **Marchander** : Test opposé de Marchandage Intermédiaire (+0). Réussi, 10 % de moins encore. Raté, le vendeur ne bouge plus. Pas pour la trahison, qui se joue. (Salzenmund 71 l.81)
+
+### Preuves
 
 **Produit local interdit ailleurs** (Salzenmund 71 l.47) :
 
@@ -236,6 +343,14 @@ Ce sont les indices de MSRC sous d'autres noms, aux mêmes seuils de population 
 
 - Provoquer soi-même une querelle commerciale pour en profiter (Salzenmund 71 l.47) : le livre n'en donne ni Test ni durée ; l'interdit d'un lieu est une donnée de sa carte.
 
+| d100 Roll | Type Available | Cost Modifier | Notes | Salzenmund 71 l.73 |
+|---|---|---|---|---|
+| 01–60 | Taxed, Ordinary | 50% | Everyday trade items such as cloth, wool, dried foods, metal ores | Salzenmund 71 l.75 |
+| 61–85 | Taxed, Luxury | 60% | Luxury goods such as fine brandy, good wine, quality cloth, silks, and fine artworks | Salzenmund 71 l.76 |
+| 86–95 | Banned, Ordinary | 70% | Any ordinary or luxury item that is banned | Salzenmund 71 l.77 |
+| 96–99 | Banned, Special | 80% | Suppressed dangerous items, such as gunpowder or weapons, stolen unique luxury items, heretical tracts, or magic items | Salzenmund 71 l.78 |
+| 00 | Treason! | 90% | Anything to do with necromancy, daemonology, or Chaos, or anything that might jeopardise the safety or rule of an Elector | Salzenmund 71 l.79 |
+
 **Implémente :** [État calculé](../implemente.generated.md#4econtrebandemarchandise-illicite-et-prix-d-achat-illicit-cargo-smuggled-goods-generator)
 
 ---
@@ -243,6 +358,25 @@ Ce sont les indices de MSRC sous d'autres noms, aux mêmes seuils de population 
 ## Vendre la cargaison (Making a Profit)
 
 **Source :** Salzenmund 71 l.53-59, MSRC 13 l.143-146
+
+### Règle
+
+#### Faire de la contrebande › Vendre
+
+**Le plus sûr** : avoir l'acheteur et le prix avant d'acheter. Un Test opposé de Marchandage Intermédiaire (+0) peut l'améliorer. (Salzenmund 71 l.55)
+
+**Sinon, cherche un acheteur** là où tu passes, avec le même jet que pour trouver une cargaison. Annonce ton prix, puis fais un Test opposé de Marchandage Intermédiaire (+0) : (Salzenmund 71 l.57, Salzenmund 71 l.59)
+
+| Test | Il paie, par rapport à ton achat | Avec *Négociateur* |
+|---|---|---|
+| Réussi | 10 % de plus | 20 % de plus |
+| Raté | 20 % de moins | 10 % de moins |
+
+(Salzenmund 71 l.59)
+
+**Avant, tu peux faire du charme.** Test de Charme Intermédiaire (+0) : +1 DR réussi, −1 DR raté. (Salzenmund 71 l.59)
+
+### Preuves
 
 **Acheteur connu d'avance** (Salzenmund 71 l.55) : c'est l'usage du métier.
 
@@ -289,6 +423,29 @@ Ce sont les indices de MSRC sous d'autres noms, aux mêmes seuils de population 
 
 **Source :** Salzenmund 71 l.61-69, Salzenmund 71 l.83-96, LDB 23 l.187-193, LDB 08 l.110-120
 
+### Règle
+
+#### Faire de la contrebande › Entre deux aventures
+
+**Sans jouer chaque cargaison**, fais l'Activité *Revenus*. Un contrebandier tire alors aussi un événement de contrebande, en plus de ses autres événements. (Salzenmund 71 l.63, Salzenmund 71 l.69)
+
+| 1d10 | Événement |
+|---|---|
+| 1 | **Dénoncé !** Test de Discrétion Difficile (−20), ou tu ne gagnes rien |
+| 2 | **Vendeur aux abois.** Moitié de gains en plus. Pourquoi est-il si pressé ? |
+| 3 | **Au voleur !** Test de Perception Difficile (−20), ou on te vole tout et tu ne gagnes rien |
+| 4 | **Marché saturé.** Moitié de gains en moins |
+| 5 | **Trouvaille.** 1d10 CO de plus, cachées dans la marchandise |
+| 6 | **Nouveaux associés.** Gains doublés. Test de Charme Complexe (−10), ou un chef de bande en prend 60 % |
+| 7 | **Il me le faut !** Test de Marchandage Accessible (+20) : gains doublés, ou triplés avec *Négociateur* |
+| 8 | **Entourloupe.** Test d'Évaluation Difficile (−20), ou c'était du faux ou du gâté, et tu ne gagnes rien |
+| 9 | **Jour de marché.** Lance tes gains deux fois et garde le meilleur |
+| 10 | **Corruption.** Tu ne gagnes rien. Paie 1d10 pistoles, ou plus de *Revenus* avant d'avoir changé de ville |
+
+(Salzenmund 71 l.85-96)
+
+### Preuves
+
 **La voie courte** (Salzenmund 71 l.63) : l'Activité [Revenus](activites.md#revenus) et la règle Gagner de l'argent, telles quelles.
 
 > « If you'd rather just get on with the game, use the *Income* Endeavour (WFRP, page 198) and the Earning rules (WFRP, page 52) to represent an average income. » — Salzenmund 71 l.63
@@ -321,6 +478,19 @@ Ce sont les indices de MSRC sous d'autres noms, aux mêmes seuils de population 
 - L'interdit tient au héros et à sa ville, jusqu'à ce qu'il prenne ses Revenus dans une autre.
 - Les questions que pose la table (Salzenmund 71 l.88, l.91) restent de l'ambiance (Salzenmund 71 l.69) : aucune suite n'est jouée.
 
+| d10 Roll | Event | Salzenmund 71 l.85 |
+|---|---|---|
+| 1 | **Ratted Out!** Someone — a competitor, enemy, or even an upstanding citizen — has snitched on you to the law. The heat is on. Make a **Hard (–20) Stealth** Test. If you fail, you earn nothing from the *Income* Endeavour. | Salzenmund 71 l.87 |
+| 2 | **Desperate Seller.** Someone is willing to let contraband go for a steal, meaning more profit for you. When determining income you may make 50% extra. But what is the item and why is the seller so anxious? | Salzenmund 71 l.88 |
+| 3 | **Help! The Watch!** While stopping to eat or sleep, someone finds your goods and steals them. To whom does a crook turn? Unless you pass a **Hard (–20) Perception** Test you earn nothing from this Endeavour. | Salzenmund 71 l.89 |
+| 4 | **Flooded Market.** You arrive in town only to find someone has beaten you to market. Nobody wants what you’re selling. When determining income you may make 50% less. | Salzenmund 71 l.90 |
+| 5 | **Lucky Find.** You thought it was ordinary contraband but hidden inside you find something someone would pay a lot for. But where did it come from, and what if you’re caught? Earn d10 GC on top of your normal income. | Salzenmund 71 l.91 |
+| 6 | **New Partners.** Your business is successful. Too successful. People have noticed. Earn double the normal amount, but unless you pass a **Difficult (–10) Charm** Test the local crime boss wants a 60% cut as your ‘employer’. | Salzenmund 71 l.92 |
+| 7 | **It Must Be Mine!** The buyer wants what you have and is willing to pay. If you pass an **Average (+20) Haggle** Test you double the amount earned. Triple it if you have the *Dealmaker* Talent. | Salzenmund 71 l.93 |
+| 8 | **Switcheroo.** This isn't what you paid for. You've been sold worthless fakes or spoiled goods. Unless you pass a **Hard (–20) Evaluate** Test you earn nothing from this Endeavour. | Salzenmund 71 l.94 |
+| 9 | **Market Day.** You have several buyers and can take the best offer. Roll Earnings twice and take the highest. | Salzenmund 71 l.95 |
+| 10 | **Corruption.** Not only does the Watch take your bribe, but your goods, too. You earn nothing from this Endeavour. Furthermore, unless you pay d10 shillings in bribes, you will be unable to take the *Income* Endeavour again unless you move to another town or city. | Salzenmund 71 l.96 |
+
 **Implémente :** [État calculé](../implemente.generated.md#4econtrebanderevenus-et-evenements-de-contrebande-the-short-way-smuggling-events-table)
 
 ---
@@ -328,6 +498,29 @@ Ce sont les indices de MSRC sous d'autres noms, aux mêmes seuils de population 
 ## Rumeurs de contrebande (Rumours)
 
 **Source :** Salzenmund 71 l.98-113, MSRC 13 l.180
+
+### Règle
+
+#### Faire de la contrebande › Une rumeur
+
+**Dans un marché ou une taverne**, un Test de Ragot Complexe (−10) réussi donne un tirage. Le MJ ne dit pas ce que la rumeur cache. (Salzenmund 71 l.100)
+
+| 1d10 | On raconte | C'est |
+|---|---|---|
+| 1 | Une taxe de plus sur les garde-manger des tavernes | Vivres importés, bon vin, eau-de-vie |
+| 2 | On s'arrache les objets finis à Middenheim | Objets de luxe |
+| 3 | Des mineurs font grève dans les Collines d'argent | Ils veulent des armes et offrent de l'argent |
+| 4 | Une reine des contrebandiers a le butin d'un naufrage sur les bras | Objets de luxe |
+| 5 | On enrage de ne plus pouvoir couper le bois de Laurelorn | Armes |
+| 6 | Un mineur a trouvé un filon étrange. Ses cheveux ont blanchi | Objets très anciens |
+| 7 | Des marchandises bloquées par les taxes, des acheteurs qui s'impatientent | Objets courants ou de luxe |
+| 8 | Un Sorcier de Jade paie pour qu'on lui rapporte quelque chose de Laurelorn | Ingrédients de sort interdits |
+| 9 | Les étudiants de Middenheim font la fête plus que d'habitude | Alcools importés, drogues, liqueur de rêves |
+| 10 | Encore une taxe sur les œufs de cane de Marienburg | Mets rares |
+
+(Salzenmund 71 l.102-113)
+
+### Preuves
 
 **Le Test** (Salzenmund 71 l.100) :
 
@@ -361,6 +554,19 @@ Le livre n'attache aucun prix à une rumeur juste. MSRC, dont le Test est le mê
 - Les drogues de la neuvième rumeur (*weirdroot, Moonflower, Dreamwine*, Salzenmund 71 l.112) : elles ne sont pas des cargaisons, la demande ne porte que sur le vin et l'eau-de-vie.
 - Le rabais de la quatrième (*Sellin’ at a markdown*, Salzenmund 71 l.107) : non chiffré ; l'offre part à la part de prix de son statut.
 
+| d10 | Rumour | Contraband | Salzenmund 71 l.102 |
+|---|---|---|---|
+| 1 | They upped the pantry tax on Salzenmund taverns! How am I supposed to make ends meet? | Imported foods, fine wine and brandy | Salzenmund 71 l.104 |
+| 2 | Big demand for finished goods in Middenheim. The Silversmiths’ Guild can’t keep up with it. | Luxury items | Salzenmund 71 l.105 |
+| 3 | Heard there’s a strike in the Silver Hills. No, not that kind! Miners refusin’ to work! | Wanted: Weapons, armour. Offering: Silver. | Salzenmund 71 l.106 |
+| 4 | Up in Hargendorf the Smuggler Queen got stuck with a load that wreckers took off a van Haagen ship. Sellin’ at a markdown. | Luxury items | Salzenmund 71 l.107 |
+| 5 | Folks along the Demst are ticked off that they can’t take more wood from Laurelorn. Tempers are getting hot. | Weapons | Salzenmund 71 l.108 |
+| 6 | Some miner near Oldenlitz hit a crazy strike. Everyone’s talkin’ about it, but no one knows what it is. They say his hair turned white, though. | Ancient artefacts | Salzenmund 71 l.109 |
+| 7 | Goods are held up in Beeckerhoven ‘cause of export taxes, and the Altdorf buyers are getting antsy. | Ordinary or luxury items | Salzenmund 71 l.110 |
+| 8 | I hear there’s a guy near Salkalten, a Jade Wizard, who’ll pay for something to be brought from Laurelorn. But I don’t need my neck stretched. | Forbidden sorcerous ingredients | Salzenmund 71 l.111 |
+| 9 | Friend in Middenheim says students are partying more than usual. | Imported liquors, weirdroot, Moonflower, Dreamwine | Salzenmund 71 l.112 |
+| 10 | Don’t that beat all? Another tax on Marienburg canal duck eggs! Are they trying to strangle the trade? | Rare foodstuffs | Salzenmund 71 l.113 |
+
 **Implémente :** [État calculé](../implemente.generated.md#4econtrebanderumeurs-de-contrebande-rumours)
 
 ---
@@ -368,6 +574,18 @@ Le livre n'attache aucun prix à une rumeur juste. MSRC, dont le Test est le mê
 ## Réseaux et routes du Nordland (By Land and Water)
 
 **Source :** Salzenmund 69 l.50-70
+
+### Règle
+
+#### Faire de la contrebande › Au Nordland, qui passe quoi
+
+- **De main en main** : une cargaison change plusieurs fois de contrebandiers avant d'arriver. (Salzenmund 69 l.52)
+- **Salzenmund** est le carrefour. Dag Olhauser y mène le trafic, et refuse ce qui touche au Chaos ou à l'impie. (Salzenmund 69 l.58)
+- **L'argent du Nordland** est taxé en sortant ; celui des autres provinces, comme le Reikland, en arrivant. (Salzenmund 69 l.62)
+- **La côte**, vers Neues Emskrank et Hargendorf, est à la Reine des contrebandiers. (Salzenmund 69 l.64)
+- **Middenheim**, au sud, est aux Petits Rois. Les Poissons d'Altdorf cherchent à les contourner. (Salzenmund 69 l.66, Salzenmund 69 l.68, Salzenmund 69 l.70)
+
+### Preuves
 
 Passage de cadre, sans Test ni valeur. Un bien passe d'ordinaire de main en main (Salzenmund 69 l.52) :
 
@@ -381,3 +599,5 @@ Passage de cadre, sans Test ni valeur. Un bien passe d'ordinaire de main en main
 Ces organisations ont leurs règles ailleurs : [Gunna von Sperren](crime-organise.md#gunna-von-sperren--smuggler-queen-of-nordland), [Petits Rois](crime-organise.md#quotas-des-petits-rois-de-middenheim), [gangs d'ADE3](entreprises.md#gang-criminel--guerres-de-territoire). La graphie varie dans la source : *van Sperren* (Salzenmund 69 l.64), *von Sperren* chez DSLF (DSLF 063 l.3).
 
 **Implémente :** [État calculé](../implemente.generated.md#4econtrebandereseaux-et-routes-du-nordland-by-land-and-water)
+
+---
