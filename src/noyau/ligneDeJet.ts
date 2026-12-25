@@ -20,7 +20,10 @@ import type { ModLine } from '../engine/combat';
 import { combatBaseValue, combatValueModParts, conditionModLines, combatCharKey, combineMods, composeDifficulty } from '../engine/combat';
 import { volatileCharLines } from '../engine/characteristics';
 import { precipitationTestMods } from '../engine/seaWeather';
+import { weatherTestMods } from '../engine/weatherTestMod';
+import type { Weather } from '../engine/travelStages';
 import {
+  effectiveSkillCharKey,
   rawCombatTestBase,
   testValue,
   testValueSplit,
@@ -143,6 +146,9 @@ interface RollLineBase {
    *  le monteur en tire la ligne « Météo : … », keyée par la Compétence du Test (`test.skill`/`test.spec`),
    *  SEUL lecteur des Précipitations hors du moteur de combat. Absent ou `undefined` : rien sur le pont. */
   pont?: string;
+  /** Le temps que subit le lieu du Test (`meteoDuLieu`) : le monteur en tire la ligne « Météo : … » d'un Test physique
+   *  (`weatherTestMods`). EDOC 08 l.82 ; Lustria 83 l.56 */
+  temps?: Weather;
   /** LIGNE NON TENTABLE (`peutTenter` faux, LDB 09 l.30 ; #2588 Q1) : le refus NOMMÉ du porteur. Le
    *  monteur (`rollStep`) rend alors la ligne RÉSOLUE — `ECHEC_SANS_JET`, aucun dé — avec ce refus. */
   refus?: RefusNonTentable;
@@ -361,11 +367,14 @@ export function rollLine(spec: RollLineSpec, cat: Catalogue = catalogueDuProcess
     if (import.meta.env?.DEV) throw new Error(msg);
   }
   // Canal COMBAT : la valeur dérive du moteur, qui lit déjà `Combatant.envPrecipitation` (`engine/combat.ts`).
+  if (spec.combat && spec.temps) throw new Error('rollLine : `temps` sur un canal de combat — le moteur de combat lit `Combatant.envWeather`, la ligne serait comptée deux fois.');
   if (spec.combat && spec.pont) throw new Error('rollLine : `pont` sur un canal de combat — le moteur de combat lit `Combatant.envPrecipitation`, la ligne serait comptée deux fois.');
   const crans = spec.actor
     ? cransPassifs(spec.actor, { skill: t.skill?.id, characteristic: t.characteristic, sense: t.sense, contexte: t.contexte, psych: t.psych }, spec.difficulty, cat)
     : [];
-  const surLaCible = [...(spec.surLaCible ?? []), ...precipitationTestMods(spec.pont, t.skill, cat), ...crans.filter((l): l is ModLine => !estLigneDeDR(l))];
+  const surLaCible = [...(spec.surLaCible ?? []), ...precipitationTestMods(spec.pont, t.skill, cat),
+    ...weatherTestMods(spec.temps, spec.actor && (t.skill || t.characteristic) ? effectiveSkillCharKey(spec.actor, t, undefined, cat) : null, cat),
+    ...crans.filter((l): l is ModLine => !estLigneDeDR(l))];
   const brut = surLaCible.reduce((s, m) => s + m.value, 0);
   // Mode plafonné (`LDB 14 l.91-96`) : la combinaison est celle du moteur, et la Difficulté AFFICHÉE
   // est celle que les circonstances composent — MÊME primitive que le post-jet (`bd`, `engine/combat.ts`).

@@ -52,7 +52,7 @@ function monter({ lots = [TAXE], cale, brass = 1000, casier, controle = CONTROLE
   const lieu = (id: typeof A, x: number, plus: object = {}) => ({ id, label: id, pos: { x, y: 0 }, scene: { id: `scene-${id}` }, ...plus });
   const route = (id: string, a: typeof A, b: typeof A) => ({ id, a: { id: a }, b: { id: b }, km: 2, modes: ['pied'], perilDie: 0 });
   const banc = ouvrirLeBanc({ graine: 3, desFixes: true, ...entrees, etat: {
-    party: [heros('g1'), { ...heros('g2'), ...(casier ? { casier } : {}) }], tientUneReserve: false,
+    party: [heros('g1'), { ...heros('g2'), ...(casier ? { casier } : {}) }],
     worldMap: { id: 'w', label: 'W', routes: [route('a-b', A, B), route('b-c', B, C)], places: [
       lieu(A, 0), lieu(B, 10, { taille: 2, richesse: 2, market: { produits: [] }, presenceDuGuet: presence, ...(controle ? { controle: { id: controle } } : {}) }), lieu(C, 20),
     ] } as never, // ids littéraux de la fixture

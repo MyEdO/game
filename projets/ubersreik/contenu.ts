@@ -21,9 +21,9 @@ type FicheDeRecrue = Extract<Recrue, { fiche: unknown }>['fiche'];
 const creatures = (n: number, ref: FicheDeRecrue['ref'], carrieres?: NonNullable<FicheDeRecrue['parcours']>['carrieres']): Recrue[] =>
   Array.from({ length: n }, () => ({ fiche: carrieres ? { ref, parcours: { carrieres } } : { ref } }));
 
-/** `n` recrues de la carrière `carriere`, engagées sans budget. */
-const recrues = (n: number, carriere: Extract<Recrue, { carriere: unknown }>['carriere']): Recrue[] =>
-  Array.from({ length: n }, () => ({ carriere, budget: { px: 0, argent: { gold: 0, silver: 0, brass: 0 } } }));
+/** `n` recrues de la carrière `carriere`, engagées avec `or` couronnes, sans le sou par défaut. */
+const recrues = (n: number, carriere: Extract<Recrue, { carriere: unknown }>['carriere'], or = 0): Recrue[] =>
+  Array.from({ length: n }, () => ({ carriere, budget: { px: 0, argent: { gold: or, silver: 0, brass: 0 } } }));
 
 /** Les ordres d'un profil. */
 type Ordres = NonNullable<ProfilsDeCompagnie[string]['ordres']>;
@@ -79,16 +79,20 @@ const PROFILS_DE_LA_VILLE: ProfilsDeCompagnie = {
  *  brigands, les gobelins de la Mort Rampante, la harde ; la troupe qu'un seigneur ou l'armée met en campagne, six, huit ou douze
  *  soldats à sa tête et trente, cent ou deux cents en nombre (`troupe`), pris à une garnison qui en compte deux cents au plus, trois à quatre
  *  cents, ou mille (`MapPlace.effectif` ; BI, « La province d'Ubersreik », table des garnisons) ; les veneurs du graf Steirlich, qui chassent les bandits sur ses terres (BI, « Les Duchés de Grauwerk et
- *  de Karstadt ») ; un bélier au régiment et à la forte troupe ; les morts sans repos du Pilier solitaire (BI, « Le Comté du Val de la
- *  Veuve »), qui ne se replient jamais. Valeur d'adaptation MyEdO/game#7553, MyEdO/game#7632, MyEdO/game#7672, MyEdO/game#7495 */
+ *  de Karstadt ») ; un bélier au régiment et à la forte troupe ; le convoi de la Guilde des Marchands (BI, « La Guilde des
+ *  Marchands »), un marchand à quarante couronnes, un muletier et deux gardes, sur un chariot léger ; chacun prend en plus
+ *  un homme de son métier qui se présente, le convoi un garde et un soldat (MyEdO/game#7781) ; les morts sans repos du
+ *  Pilier solitaire (BI, « Le Comté du Val de la Veuve »), qui ne se replient jamais. Valeur d'adaptation MyEdO/game#7553,
+ *  MyEdO/game#7632, MyEdO/game#7625, MyEdO/game#7672, MyEdO/game#7495 */
 const PROFILS_DU_DUCHE: ProfilsDeCompagnie = {
-  'patrouille-routiere': profil(GARDIEN, recrues(4, 'patrouilleur-routier'), PORTEE.route),
-  troupe: { ...profil(GARDIEN, recrues(6, 'soldat'), PORTEE.fief), troupe: 30 },
-  'forte-troupe': { ...armee(8), troupe: 100, engins: ['belier-ade2'] },
-  regiment: { ...armee(12), troupe: 200, engins: ['belier-ade2'] },
-  veneurs: profil(CHASSEUR, [...recrues(3, 'garde-chasse'), ...recrues(2, 'soldat')], PORTEE.route),
-  brigands: profil(BRIGAND, [...recrues(2, 'hors-la-loi'), ...creatures(3, 'brigand')], PORTEE.route),
+  'patrouille-routiere': { ...profil(GARDIEN, recrues(4, 'patrouilleur-routier'), PORTEE.route), accueille: ['patrouilleur-routier'] },
+  troupe: { ...profil(GARDIEN, recrues(6, 'soldat'), PORTEE.fief), troupe: 30, accueille: ['soldat'] },
+  'forte-troupe': { ...armee(8), troupe: 100, engins: ['belier-ade2'], accueille: ['soldat'] },
+  regiment: { ...armee(12), troupe: 200, engins: ['belier-ade2'], accueille: ['soldat'] },
+  veneurs: { ...profil(CHASSEUR, [...recrues(3, 'garde-chasse'), ...recrues(2, 'soldat')], PORTEE.route), accueille: ['garde-chasse'] },
+  brigands: { ...profil(BRIGAND, [...recrues(2, 'hors-la-loi'), ...creatures(3, 'brigand')], PORTEE.route), accueille: ['hors-la-loi'] },
   gobelins: profil(CHASSEUR, creatures(6, 'gobelin-des-forets'), PORTEE.route),
+  'convoi-de-la-guilde': { ...profil({ commercer: 1 }, [...recrues(1, 'marchand', 40), ...recrues(1, 'muletier'), ...recrues(2, 'soldat')], PORTEE.route), vehicules: ['chariot-leger'], accueille: ['garde', 'soldat'] },
   harde: profil(GARDIEN, [...creatures(1, 'chamane-brey'), ...creatures(2, 'gor'), ...creatures(3, 'ungor')], PORTEE.fief),
   'morts-sans-repos': profil(CHASSEUR, [...creatures(4, 'zombie'), ...creatures(2, 'squelette')], PORTEE.fief, { seuilDeRepli: undefined }),
 };
@@ -129,6 +133,7 @@ const LEVEES_DU_DUCHE: NonNullable<ReglageDuTour['levees']> = {
   'maison-bruner': { profil: 'forte-troupe', label: 'Levée des von Bruner', rythme: { semaines: 2 }, plafond: 2 },
   'maison-schluessel': { profil: 'troupe', label: 'Levée des von Schluessel', rythme: { semaines: 2 }, plafond: 1 },
   'maison-schadelfaust': { profil: 'troupe', label: 'Levée des Schadelfaust', rythme: { semaines: 2 }, plafond: 1 },
+  'guilde-des-marchands-d-ubersreik': { profil: 'convoi-de-la-guilde', label: 'Convoi de la Guilde des Marchands', rythme: { semaines: 2 }, plafond: 2 },
   bandits: { profil: 'brigands', label: 'Levée des brigands', rythme: { semaines: 1 }, plafond: 3 },
   'gobelins-des-forets': { profil: 'gobelins', label: 'Levée de la Mort Rampante', rythme: { semaines: 1 }, plafond: 3 },
   'hommes-betes': { profil: 'harde', label: 'Levée de la harde', rythme: { semaines: 1 }, plafond: 1 },
@@ -162,7 +167,6 @@ export const contenu: ContenuDUnJeu = {
   formatDuContenu: null,
   successionDuPatron: null,
   offreLesPretires: true,
-  tientUneReserve: false,
   richesseDeDepartDeCompagnie: null,
   profilsDeCompagnie: PROFILS, reglageDuTour: REGLAGE_DU_TOUR,
   composition: { regles: { 'cout-de-la-guerre': true } },

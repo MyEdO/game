@@ -21,14 +21,10 @@ const sort: Sort = {
   id: SORT, type: 'spells', label: 'Sort à effet au choix de test', family: 'arcane', ecole: 'Magie des Arcanes', subType: null,
   cn: 6, range: { kind: 'self' }, target: { kind: 'area', span: 'diameter', meters: { times: { of: { bonusOf: 'force-mentale' }, factor: 2 } } }, duration: { kind: 'rounds', value: 3 },
   desc: 'Sort de test.', source: SOURCE,
-  effects: {
-    kind: 'choix', invite: INVITE,
-    oui: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'sonne' }, value: 1 }] } },
-    non: {
+  effects: { kind: 'choix', invite: INVITE, options: [{ id: 'oui', label: 'Oui', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'sonne' }, value: 1 }] } } }, { id: 'non', label: 'Non', flow: {
       kind: 'effet',
       effet: { type: 'ops', on: 'caster', ops: [{ op: 'summon', creature: { id: idDeFixture('creature', INVOQUE) }, count: 0, countPerSL: { every: 1, amount: 1 }, camp: 'adverse' }] },
-    },
-  },
+    } }] },
 };
 
 const invoque: Creature = {
@@ -59,11 +55,11 @@ function ouvrirLeCombat() {
 
 const reglage = (banc: Banc) => fenetreADessiner(banc.getState())?.gestes.find((geste) => geste.cle === REGLAGE);
 
-/** Lance le Sort à 7 DR (13 sous 85), l'effet `oui` retenu ou non. */
-function lancer(banc: Banc, lanceurId: string, oui?: boolean): void {
+/** Lance le Sort à 7 DR (13 sous 85), l'effet `option` retenu. */
+function lancer(banc: Banc, lanceurId: string, option?: string): void {
   const { getState: jeu } = banc;
   jeu().incanterLeSort(lanceurId, SORT);
-  if (oui !== undefined) jeu().jetRegler('incantation', 'effetAuChoix', oui);
+  if (option !== undefined) jeu().jetRegler('incantation', 'effetAuChoix', option);
   jeu().jetLancer('incantation');
   jeu().jetImposerLeResultat('incantation', 13);
   expect(jeu().pendingCast?.result).toMatchObject({ cast: true, sl: 7 });
@@ -84,14 +80,14 @@ describe('Sort à effet au choix (VDM 09 l.311)', () => {
     banc.getState().incanterLeSort(lanceur.id, SORT);
     expect(reglage(banc)).toMatchObject({ ouvert: true, rendu: 'choix' });
     expect(reglage(banc)?.arguments.find((arg) => arg.nom === 'valeur')).toMatchObject({
-      valeur: true,
-      valeurs: [{ valeur: true, libelle: 'Oui', refus: null }, { valeur: false, libelle: 'Non', refus: null }],
+      valeur: 'oui',
+      valeurs: [{ valeur: 'oui', libelle: 'Oui', refus: null }, { valeur: 'non', libelle: 'Non', refus: null }],
     });
   });
 
   it('joue l’effet retenu une seule fois pour tout le lancer : l’invocation à 7 DR, sans effet sur les cibles', () => {
     const { banc, lanceur } = ouvrirLeCombat();
-    lancer(banc, lanceur.id, false);
+    lancer(banc, lanceur.id, 'non');
     expect(invoques(banc)).toHaveLength(7);
     expect(invoques(banc).every((c) => c.kind === 'ennemi')).toBe(true);
     expect(sonnes(banc)).toEqual([]);

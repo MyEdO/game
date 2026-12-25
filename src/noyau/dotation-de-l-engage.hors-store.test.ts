@@ -76,7 +76,7 @@ describe('la dotation d’un engagé se tire à la porte (#7589)', () => {
     const profil: ProfilDeCompagnie<Livre> = { effectif: 2, periode: 60, recompense: { bareme: 'seance/bonne' }, recrues: [{ fiche: { ref: BETE_DE_FIXTURE } }] };
     // Sans la Conscience professionnelle, dont l'escroc quitte sa compagnie. AA 09 l.450-471
     const catalogue = () => catalogueAvec(LIVRE_DE_LA_BETE, { regles: { [CONSCIENCE_PROFESSIONNELLE]: false } });
-    const banc = ouvrirLeBanc({ catalogue: catalogue(), etat: { tientUneReserve: true, profilsDeCompagnie: { bande: profil } } });
+    const banc = ouvrirLeBanc({ catalogue: catalogue(), etat: { profilsDeCompagnie: { bande: profil } } });
     banc.getState().creerLaCompagnie('Bande', 'bande');
     const { id } = banc.getState().compagnies.find((c) => c.label === 'Bande')!;
     poserLesPretires([ANNA, BERT]);
@@ -190,7 +190,7 @@ describe('les dés de la fiche d’une créature engagée (#7589)', () => {
 
   it('levée par une compagnie de l’IA : aucune fenêtre, dés fixés allumés, et ses dés au journal', () => {
     const profil: ProfilDeCompagnie<Livre> = { effectif: 2, periode: 60, recompense: { bareme: 'seance/bonne' }, recrues: [{ fiche: { ref: 'mutant' } }] };
-    const banc = ouvrirLeBanc({ desFixes: true, etat: { tientUneReserve: true, profilsDeCompagnie: { bande: profil } } });
+    const banc = ouvrirLeBanc({ desFixes: true, etat: { profilsDeCompagnie: { bande: profil } } });
     banc.getState().creerLaCompagnie('Bande', 'bande');
     const { id } = banc.getState().compagnies.find((c) => c.label === 'Bande')!;
     banc.getState().recruterLeHeros(MUTANT, id);

@@ -206,6 +206,7 @@ export const TYPES = {
   voieDeDeplacement: { espace: 'voies-de-deplacement.json', catalogue: 'voies de déplacement' },
   // EDOC 08 l.25 ; MyEdO/game#6498
   profilDeVoyage: { espace: 'profils-de-voyage.json', catalogue: 'profils de voyage' },
+  reseauRoutier: { espace: 'reseau-routier.json', catalogue: 'réseau routier' },
   // HEPG 51
   methodeDIntrigue: { espace: 'methodes-d-intrigue.json', catalogue: 'méthodes d’intrigue' },
   // MyEdO/game#7489

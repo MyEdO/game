@@ -11,6 +11,7 @@ import {
   evalCondition,
   flowFromEffects,
 } from '../engine/flowCore';
+import { ouiOuNon } from './noeudDeChoix';
 import { estOpDePx } from '../engine/faitsDOp';
 import { catalogueDu } from '../engine/catalogueDu';
 import { finDEffet, removeActiveEffects } from '../engine/conditions';
@@ -79,8 +80,7 @@ function proposerLesOptions(get: Get, set: Set, heroId: string): void {
   const offres = optionsContreUnDestin(hero, catalogueDu(get())).reduceRight<Flow>((sinon, { rangee }) => ({
     kind: 'choix',
     invite: t('eff.garderLeDestin', { option: dataLabel(rangee.label) }),
-    oui: sinon,
-    non: { kind: 'effet', effet: { type: 'ops', on: 'heros', heroId, ops: [{ op: 'gainResource', resource: 'fate', amount: -1 }, ...(rangee.ops ?? [])] } },
+    options: ouiOuNon(sinon, { kind: 'effet', effet: { type: 'ops', on: 'heros', heroId, ops: [{ op: 'gainResource', resource: 'fate', amount: -1 }, ...(rangee.ops ?? [])] } }),
   }), EMPTY_FLOW);
   jouerFlowEntier(runFlow(get, set, offres, t('eff.recompenseDeDestin'), { heroId }));
 }
@@ -194,7 +194,7 @@ export function proposerLesReprises(get: Get, set: Set): void {
     if (!ambitions.length) continue;
     const heritage = flowFromEffects(ambitions.map((a) => ({ type: 'poserAmbition' as const, ambitionId: a.id })));
     jouerFlowEntier(runFlow(get, set, {
-      kind: 'choix', oui: heritage,
+      kind: 'choix', options: ouiOuNon(heritage),
       invite: dataLabel(t('reprise.invite', { nom: nomDe(heros), sortant: droit.nom, titres: ambitions.map((a) => t('retraite.accomplie', { titre: a.titre })).join(', ') })),
     }, t('reprise.titre'), { heroId: heros.id }));
   }

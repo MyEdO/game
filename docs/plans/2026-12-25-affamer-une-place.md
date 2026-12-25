@@ -1,6 +1,8 @@
 # Affamer une place
 
-Ticket : #7708. S'appuie sur #7712 (diplomatie), lui-même sur #7711, #7709 et #7707. Jugé une ronde (AMENDER) ; les amendements sont dans le texte.
+Ticket: #7708
+
+S'appuie sur #7712 (diplomatie), lui-même sur #7711, #7709 et #7707. Jugé une ronde (AMENDER) ; les amendements sont dans le texte.
 
 ## Sources
 

@@ -36,7 +36,7 @@ class FilDeTest {
   }
   /** Sert la plus ancienne demande : son rendu, cloné, part à la page. */
   servirUne(): void {
-    this.ecouteur!({ data: structuredClone(this.servir(this.demandes.shift()!)) });
+    this.ecouteur!({ data: structuredClone({ rendu: this.servir(this.demandes.shift()!), retenu: { erreurs: [], console: [], parties: [] } }) });
   }
 }
 vi.stubGlobal('Worker', FilDeTest);
@@ -57,7 +57,7 @@ describe('la page du projet ubersreik, sa partie jouée dans un fil de fond (MyE
     page.dataset.theme = 'campagne';
     document.body.replaceChildren(page);
     expect(FilDeTest.lance, 'aucun fil au simple import de la page').toBeNull();
-    demarrer();
+    demarrer(undefined, undefined, () => 1);
     expect(FilDeTest.lance, 'aucun fil à l’écran titre').toBeNull();
     $('[data-id="observer"]')!.click();
     const premier = FilDeTest.lance!;
@@ -69,7 +69,7 @@ describe('la page du projet ubersreik, sa partie jouée dans un fil de fond (MyE
     const fil = FilDeTest.lance!;
     expect(fil).not.toBe(premier);
     expect([new URL(fil.adresse).pathname.endsWith('/projets/ubersreik/page.ts'), fil.options.type], 'le fil, module de la page').toEqual([true, 'module']);
-    expect(fil.demandes, 'ouvrir la partie sous le titre de la page').toEqual([{ ouvrir: 'Ubersreik' }]);
+    expect(fil.demandes, 'ouvrir la partie sous le titre de la page').toEqual([{ ouvrir: 'Ubersreik', de: 1 }]);
     expect($('.cartouche'), 'rien à montrer avant le rendu').toBeNull();
     fil.servirUne();
     expect([tour(), appel().disabled]).toEqual(['Tour 1', false]);

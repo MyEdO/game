@@ -10,9 +10,9 @@ import type { EffectifDuLieu } from '../data/schemas/grammaire/effectif';
 import { catalogueDu } from '../engine/catalogueDu';
 import { apresLesPertes, auxPostes, communs, manquantsEntre, nombreDHommes, reunis } from '../engine/effectifs';
 import { minutesParSemaine } from '../engine/clock';
+import { ennemies, relationsDe } from '../engine/factions';
 import { ecrireAuLieu, estEnferme } from './etatsDesLieux';
 import { ecrireLEffectif, factionDuTenant, hommesDuLieuEntier } from './garde';
-import { ennemis } from './hostilites';
 import { constaterAuLieu } from './humeurDesLieux';
 import { paysDuLieu } from './paysDuLieu';
 import { designeLeLieu, lieuxParDistance, placeById } from './worldMap';
@@ -66,10 +66,10 @@ const portesFermees = (s: EnJeu, lieu: IdDeLieu): boolean => {
 /** Les tenants des lieux `a` et `b` sont-ils ennemis. PUR. */
 const tenantsEnnemis = (s: EnJeu, a: IdDeLieu, b: IdDeLieu): boolean => {
   const [deA, deB] = [factionDuTenant(s, a), factionDuTenant(s, b)];
-  return deA !== undefined && deB !== undefined && ennemis(s, { faction: deA }, { faction: deB });
+  return deA !== undefined && deB !== undefined && ennemies(relationsDe(s), { faction: deA }, { faction: deB });
 };
 
-/** Le lieu `hote` accueille-t-il ceux du lieu `origine` : sa milice est comptée, la guerre a épargné son pays, nul siège ne l'enferme, ses portes sont ouvertes
+/** Le lieu `hote` accueille-t-il ceux du lieu `origine` : sa milice est comptée, tous ses habitants y vivent (`paysDuLieu`), nul siège ne l'enferme, ses portes sont ouvertes
  *  (`portesFermees`), et son tenant n'est pas ennemi du leur. PUR. Valeur maison. EER 068 l.11 */
 const accueille = (s: EnJeu, hote: IdDeLieu, origine: IdDeLieu): boolean =>
   hote !== origine && placeById(s.worldMap!, hote)?.effectif?.milice !== undefined && paysDuLieu(s, hote).habitants === 100

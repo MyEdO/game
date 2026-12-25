@@ -35,7 +35,7 @@ import { t } from '../i18n';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ModLine } from './combat';
-import { effetsAgissants } from './suspension';
+import { effetsAgissants, leverLaSuspension, suspendSource } from './suspension';
 
 export type ExposureSeverity = 'clement' | 'difficile' | 'extreme';
 
@@ -157,6 +157,20 @@ export function exposureCoatMods(c: Combatant, kind: ExposureKind, cat: Catalogu
   return pen ? [{ label: t('exp.noCoatMod'), value: -pen, famille: 'jet', ref: refDeRegle('exposition') }] : [];
 }
 
+/** L'identité de la suspension qu'un abri d'Étape pose sur l'Exposition (`abriterDeLExposition`). */
+const ABRI_DE_LETAPE = 'abri-d-etape';
+
+/** L'abri de l'Étape suspend, dès la minute `minute`, les pénalités d'Exposition de `c` (`suspendSource`), au plus le temps
+ *  que durent celles qu'il porte ; ses États restent. Lustria 83 l.72 ; LDB 18 l.330 */
+export function abriterDeLExposition(c: Combatant, minute: number, cat: Catalogue): void {
+  suspendSource(c, refDeRegle('exposition'), { scale: 'clock', until: minute + regle('exposition-dissipation-heures', cat) * 60 + 1 }, t('exp.abri'), ABRI_DE_LETAPE);
+}
+
+/** `c` quitte l'abri de l'Étape (`abriterDeLExposition`). Lustria 83 l.72 */
+export function quitterLAbriDeLEtape(c: Combatant): void {
+  leverLaSuspension(c, ABRI_DE_LETAPE);
+}
+
 /** L'objet de `c` qui compte le plus dans son Encombrement (`encombrementPorte`, strictement positif), `undefined` si rien
  *  n'y compte. LDB 18 l.332 ; LDB 61 l.29 */
 export function heaviestPossession(c: Combatant, cat: Catalogue = catalogueDuProcessus()): ItemInstance | undefined {
@@ -196,7 +210,7 @@ export function applyExposureFailure(
       // CRB 037 l.57-59
       applyActiveEffect(c, { label, effectId, source, bonus: 0, duration: { scale: 'permanent' }, expiresOnRespite: true }, pertes, cat);
     } else for (const k of (failures === 1 ? PREMIER_ECHEC : SECOND_FAIL)[kind]) {
-      applyActiveEffect(c, { label, effectId, characteristic: k, bonus: -10, duration: { scale: 'permanent' }, expiresOnRespite: true }, pertes, cat);
+      applyActiveEffect(c, { label, effectId, source, characteristic: k, bonus: -10, duration: { scale: 'permanent' }, expiresOnRespite: true }, pertes, cat);
     }
     const extenue = kind === 'chaleur' ? poserLEtat(c, 'extenue', 1, cat, { source: { entite: source, libelle: label } }) : []; // LDB 18 l.330
     const penalite = entreeDeFait(c, {

@@ -4,14 +4,33 @@
  */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
-import { diceSpecSchema, enumNomme, formuleAuDRSchema, formuleSansTirageSchema, maisonSchema } from './valeurs';
-import { conditionSchema, executeesDe, flowSchema, mecaniqueDe, refuserLesLecturesDuDR, type Condition } from './mecanique';
+import { enumNomme, formuleSansTirageSchema, maisonSchema, spellDurationSchema } from './valeurs';
+import {
+  conditionSchema,
+  executeesDe,
+  mecaniqueDe,
+  REGIMES_DES_EFFETS_DECLENCHES,
+  refuserLesLecturesDuDR,
+  type Condition,
+  flowSchema,
+} from './mecanique';
 import { listeCle } from './collection-cle';
 import { listeSansCle } from './liste-sans-cle';
 import { ref, refs } from './ref';
 import { CIBLE_D_APPARTENANCE } from './sousListes';
 import { structureDuDomaine } from './interne/domaine';
-import { isEffectOp, isFlowNode, opsRetenues, walkConditionLeaves, walkFlow, type Flow } from '../../../engine/flowCore';
+import { choixDuLancement } from '../../../engine/spellRange';
+import {
+  attendUnArgument,
+  carriedFlows,
+  conditionAttendUnArgument,
+  isEffectOp,
+  isFlowNode,
+  opsRetenues,
+  walkConditionLeaves,
+  walkFlow,
+  type Flow,
+} from '../../../engine/flowCore';
 
 /** Portée d'un Sort (`SpellRange` en dérive, `engine/spellRange.ts`). */
 export const spellRangeSchema = z.discriminatedUnion('kind', [
@@ -44,6 +63,8 @@ export const spellTargetSchema = z.discriminatedUnion('kind', [
     affects: conditionSchema.optional(),
     /** Cibles que désigne le lanceur : un camp, ou tous avec ou sans lui. VDM 09 l.346-354 ; RM 48 l.19 */
     choixDeCibles: enumNomme({ camp: 'le camp visé', lanceur: 'le lanceur s’épargne ou non' }).optional(),
+    /** Joué sur chaque structure, mur ou porte que la Zone d'Effet franchit. LRCC 23 l.195-197 */
+    structures: mecaniqueDe(REGIMES_DES_EFFETS_DECLENCHES).flow.optional(),
     maison: maisonSchema.optional(),
   }).superRefine((t, ctx) => {
     refuserLesLecturesDuDR(ctx, 'affects', t.affects, true);
@@ -63,6 +84,7 @@ export const spellTargetSchema = z.discriminatedUnion('kind', [
     excludesCaster: { label: 'Lanceur exclu' },
     affects: { label: 'Cibles affectées' },
     choixDeCibles: { label: 'Choix des cibles' },
+    structures: { label: 'Effets sur les structures franchies' },
     maison: { label: 'Arbitrage maison' },
   }, { label: 'Zone' }),
   nommerChamps(z.strictObject({
@@ -76,32 +98,25 @@ export const spellTargetSchema = z.discriminatedUnion('kind', [
   }, { label: 'Bête du lanceur' }),
 ]);
 
-/** Marqueur « + » de fin de Durée. LDB 47 l.311 ; LRCC 23 l.107 */
-const plusDeDuree = { schema: z.literal(true).optional(), libelle: { label: 'Ajout' } };
-/** Durée d'un Sort (`SpellDuration` en dérive, `engine/spellDuration.ts`). `de` : `value` par point du dé, tombé une fois
- *  par lancer. VDM 05 l.302 */
-export const spellDurationSchema = z.discriminatedUnion('kind', [
-  nommerChamps(z.strictObject({ kind: z.literal('instant') }), { kind: { label: 'Type' } }, { label: 'Instantané' }),
-  nommerChamps(z.strictObject({ kind: z.literal('rounds'), value: formuleAuDRSchema, plus: plusDeDuree.schema }), { kind: { label: 'Type' }, value: { label: 'Valeur' }, plus: plusDeDuree.libelle }, { label: 'Rounds' }),
-  nommerChamps(z.strictObject({ kind: z.literal('clock'), value: formuleAuDRSchema, de: diceSpecSchema.optional(), unit: z.enum(['minutes', 'hours', 'days']), plus: plusDeDuree.schema }), { kind: { label: 'Type' }, value: { label: 'Valeur' }, de: { label: 'Dé de la durée' }, unit: { label: 'Unité' }, plus: plusDeDuree.libelle }, { label: 'Durée chiffrée' }),
-  nommerChamps(z.strictObject({ kind: z.literal('untilDawn') }), { kind: { label: 'Type' } }, { label: "Jusqu'au lever du soleil" }),
-  nommerChamps(z.strictObject({
-    kind: z.literal('special'), text: z.string(),
-    /** Le Sort est posé sur un objet, dont la magie n'est pas un maléfice de qui le porte. RM 48 l.45 */
-    surUnObjet: z.literal(true).optional(),
-  }), { kind: { label: 'Type' }, text: { label: 'Texte' }, surUnObjet: { label: 'Posé sur un objet' } }, { label: 'Spéciale' }),
-]);
+/** Le chemin `chemin` d'un nœud des effets `flow`, compté depuis l'option du choix fait au lancement qui le porte. VDM 07 l.465 */
+function sousLeChoixDuLancement(flow: Flow<unknown>, chemin: readonly (string | number)[]): readonly (string | number)[] {
+  const rang = chemin.indexOf('options');
+  const noeud = choixDuLancement(flow)?.noeud;
+  const porteur = rang === 0 ? flow : rang === 2 && flow.kind === 'sequence' ? flow.etapes[Number(chemin[1])] : undefined;
+  return porteur && porteur === noeud ? chemin.slice(rang + 3) : chemin;
+}
 
 /** La zone d'un sort est posée par `placeSpellZone`, et son rebond déclaré par `applyCast` (`noyau/combatFlow.ts`), qui
  *  les lisent aux feuilles `on: caster` : une zone et un rebond par sort, chacun dans une feuille `on: caster` de premier
- *  niveau, joués quelle que soit l'issue d'un Test ; la zone sans `durationRounds`, qu'elle tient du sort. #5676 #5698 */
+ *  niveau, ou d'une option du choix fait au lancement (`choixDuLancement`), joués quelle que soit l'issue d'un Test ; la zone sans `durationRounds`, qu'elle tient du sort. #5676 #5698 */
 function refuserLesOpsDuLancerHorsDuLanceur(flow: Flow<unknown>, ctx: z.RefinementCtx): void {
   const vues = { zone: 0, chain: 0 };
   const nom = { zone: 'la zone', chain: 'le rebond' } as const;
   walkFlow(flow, (noeud, chemin) => {
     if (noeud.kind !== 'effet' || !isEffectOp(noeud.effet)) return;
     const feuille = noeud.effet;
-    const premierNiveau = chemin.length === 0 || (chemin.length === 2 && chemin[0] === 'etapes');
+    const sous = sousLeChoixDuLancement(flow, chemin);
+    const premierNiveau = sous.length === 0 || (sous.length === 2 && sous[0] === 'etapes');
     feuille.ops.forEach((o, i) => {
       if (o.op !== 'zone' && o.op !== 'chain') return;
       const path = [...chemin, 'effet', 'ops', i];
@@ -109,6 +124,39 @@ function refuserLesOpsDuLancerHorsDuLanceur(flow: Flow<unknown>, ctx: z.Refineme
       if (o.op === 'zone' && o.durationRounds !== undefined) ctx.addIssue({ code: 'custom', path: [...path, 'durationRounds'], message: 'la zone d’un sort dure ce que dure le sort : sans « durationRounds ».' });
       if (feuille.on !== 'caster' || !premierNiveau) ctx.addIssue({ code: 'custom', path, message: `${nom[o.op]} d’un sort se pose depuis une feuille « on: caster » de premier niveau.` });
     });
+  });
+}
+
+/** Un gabarit d'option (`avecLArgument`), d'op ou de Condition, ne se remplit que sous une option à source (`parmi`). */
+function refuserLeGabaritHorsDUneSource(flow: Flow<unknown>, ctx: z.RefinementCtx, chemin: readonly (string | number)[] = []): void {
+  const message = 'une valeur au choix se remplit sous une option « parmi ».';
+  walkFlow(flow, (noeud, ici) => {
+    if (conditionAttendUnArgument(noeud)) ctx.addIssue({ code: 'custom', path: [...chemin, ...ici], message });
+    if (noeud.kind === 'choix') {
+      noeud.options.forEach((o, i) => { if (o.flow && !o.parmi) refuserLeGabaritHorsDUneSource(o.flow, ctx, [...chemin, ...ici, 'options', i, 'flow']); });
+      return 'ignorer';
+    }
+    if (noeud.kind !== 'effet' || !isEffectOp(noeud.effet)) return;
+    noeud.effet.ops.forEach((o, i) => {
+      if (attendUnArgument(o)) ctx.addIssue({ code: 'custom', path: [...chemin, ...ici, 'effet', 'ops', i], message });
+    });
+  });
+}
+
+/** Une répartition se joue une fois par lancer, après ses cibles (`applyCast`, `noyau/combatFlow.ts`) : jamais sous un Test,
+ *  un choix joué par cible, une autre répartition ou le Flow que porte une op. Le choix fait au lancement (`choixDuLancement`) se joue une fois au lancer.
+ *  VDM 06 l.427 */
+function refuserLaRepartitionHorsDuLancer(flow: Flow<unknown>, ctx: z.RefinementCtx, chemin: readonly (string | number)[] = []): void {
+  walkFlow(flow, (noeud, ici) => {
+    if (noeud.kind === 'effet') {
+      for (const porte of carriedFlows(noeud.effet)) refuserLaRepartitionHorsDuLancer(porte.flow, ctx, [...chemin, ...ici, 'effet', ...porte.chemin]);
+      return;
+    }
+    if (noeud.kind !== 'repartition') return;
+    const sous = sousLeChoixDuLancement(flow, ici);
+    if (noeud.nombre === undefined && !noeud.parDR) ctx.addIssue({ code: 'custom', path: [...chemin, ...ici, 'nombre'], message: 'une répartition porte son nombre de désignations, par DR ou de base.' });
+    if (chemin.length || sous.some((cle) => ['reussite', 'echec', 'options', 'effets'].includes(String(cle))))
+      ctx.addIssue({ code: 'custom', path: [...chemin, ...ici], message: 'une répartition se joue une fois par lancer : l’écrire hors de tout Test, choix par cible, autre répartition ou effet différé.' });
   });
 }
 
@@ -120,6 +168,8 @@ export const effetsDeSortSchema = mecaniqueDe({
   'grantPsychTrait.resistanceSiAmis': 'admis',
   'grantPsychTrait.durationHours': 'admis',
   'grantPsychTrait.durationWeeks': 'admis',
+  'grantTalent.talent': 'specOuChoixFacultatifs',
+  'grantTrait.choix': 'admis',
   opsDifferees: 'admis',
   zones: 'admis',
   opsDuWalkerDeCombat: 'admis',
@@ -128,8 +178,14 @@ export const effetsDeSortSchema = mecaniqueDe({
   rebonds: 'admis',
   jeteurDuTest: 'admis',
   dureeDeLaSource: 'admis',
+  repartitions: 'admis',
 }).flow
-  .superRefine((v, ctx) => { if (isFlowNode(v)) refuserLesOpsDuLancerHorsDuLanceur(v, ctx); });
+  .superRefine((v, ctx) => {
+    if (!isFlowNode(v)) return;
+    refuserLesOpsDuLancerHorsDuLanceur(v, ctx);
+    refuserLeGabaritHorsDUneSource(v, ctx);
+    refuserLaRepartitionHorsDuLancer(v, ctx);
+  });
 
 // ── Options de Surincantation. LDB 47 l.17 ──────────────────────────────────────────────────────────────────────────
 
@@ -150,24 +206,48 @@ const valeursDOptionSchema = nommerChamps(z.strictObject({
   damage: { label: 'Dégâts (projectile magique)' },
 });
 
-/** Une option à prix fixe, prise une fois. */
+/** Ce que chaque prise d'une option ajoute aux valeurs du Sort. */
+const ajoutsDOptionSchema = nommerChamps(z.strictObject({
+  zone: formuleSansTirageSchema.optional(),
+  cibles: formuleSansTirageSchema.optional(),
+  duree: formuleSansTirageSchema.optional(),
+}).superRefine((v, ctx) => {
+  if (!Object.keys(v).length) ctx.addIssue({ code: 'custom', message: 'écrire la Zone d’Effet, les Cibles ou la Durée que l’option ajoute, ou retirer « ajoute ».' });
+}), {
+  zone: { label: 'Mètres de Zone d’Effet' },
+  cibles: { label: 'Cibles' },
+  duree: { label: 'Durée', hint: 'Dans l’unité de la Durée du sort' },
+});
+
+/** Une option à prix fixe, prise une fois, ou plusieurs (`chaque`). */
 const optionDeSurincantationSchema = nommerChamps(z.strictObject({
   id: z.string().min(1),
   label: z.string().min(1),
   dr: z.number().int().min(1),
+  chaque: z.literal(true).optional(),
+  max: formuleSansTirageSchema.optional(),
   remplace: z.literal(true).optional(),
   sort: valeursDOptionSchema.optional(),
+  ajoute: ajoutsDOptionSchema.optional(),
   effects: effetsDeSortSchema.optional(),
 }).superRefine((v, ctx) => {
-  if (!v.sort && !v.effects) ctx.addIssue({ code: 'custom', message: 'une option change le sort (« sort »), lui ajoute des effets (« effects »), ou les deux.' });
+  if (!v.sort && !v.ajoute && !v.effects) ctx.addIssue({ code: 'custom', message: 'une option change le sort (« sort »), en augmente une valeur (« ajoute ») ou lui ajoute des effets (« effects »).' });
+  if (v.max !== undefined && !v.chaque) ctx.addIssue({ code: 'custom', path: ['max'], message: '« max » borne les prises d’une option « chaque » : écrire « chaque », ou retirer « max ».' });
+  if (v.chaque && !v.ajoute && !v.effects) ctx.addIssue({ code: 'custom', path: ['chaque'], message: '« sort » remplace une valeur et ne gagne rien à la deuxième prise : écrire « ajoute » ou « effects », ou retirer « chaque ».' });
   if (!opsRetenues(v.effects, (n) => n.op === 'push' && n.direction === 'auChoix').next().done)
     ctx.addIssue({ code: 'custom', path: ['effects'], message: 'une option ne demande aucun cap au lanceur : écrire la direction de la poussée à la place de « auChoix ».' });
 }), {
   id: { label: 'Identifiant' },
   label: { label: 'Libellé' },
   dr: { label: 'Coût en DR' },
+  chaque: {
+    label: 'Pour chaque +N DR',
+    hint: 'L’option se prend plusieurs fois : une alternative entre options, ou un effet qui ne se met pas à l’échelle. Une seule quantité qui grandit s’écrit « de: option » dans les effets du sort ; « avec +N DR », un palier « slThreshold » à « de: option »',
+  },
+  max: { label: 'Prises au plus', hint: 'Lu sur le lanceur' },
   remplace: { label: 'Remplace les effets du sort' },
   sort: { label: 'Valeurs du sort changées' },
+  ajoute: { label: 'Valeurs du sort augmentées', hint: 'Ajoutées par chaque prise, après les valeurs changées' },
   effects: { label: 'Effets' },
 });
 
@@ -190,7 +270,7 @@ const groupeDeSurincantationSchema = nommerChamps(z.strictObject({
   if (v.condition) walkConditionLeaves(v.condition, (f) => {
     if (!seLitSurLeLanceur(f)) ctx.addIssue({ code: 'custom', path: ['condition'], message: `la condition d’une option se juge sur le lanceur : « ${f.kind} » doit le nommer (« who: caster »), jamais la cible ni la scène.` });
   });
-  if (!opsRetenues([v.prix, v.options], (n) => n.de === 'option').next().done)
+  if (!opsRetenues([v.prix, v.options], (n) => n.de === 'option', (n) => n.de === 'objetsDeLaCible').next().done)
     ctx.addIssue({ code: 'custom', message: 'une option a un prix fixe : « de: option » appartient à l’échelle, dans les effets du sort.' });
 }), {
   condition: { label: 'Condition', hint: 'Lue sur le lanceur' },
@@ -211,12 +291,12 @@ export const surincantationSchema = listeSansCle(z.array(groupeDeSurincantationS
 
 /** Refuse, sous `chemin`, plus d'une zone ou plus d'un rebond joués par les effets `deBase` et les `options` prises
  *  ensemble. */
-export function refuserLesPosesEnTrop(ctx: z.RefinementCtx, chemin: (string | number)[], deBase: unknown, options: readonly { remplace?: true; effects?: unknown }[]): void {
+export function refuserLesPosesEnTrop(ctx: z.RefinementCtx, chemin: (string | number)[], deBase: unknown, options: readonly { chaque?: true; remplace?: true; effects?: unknown }[]): void {
   for (const [op, nom] of [['zone', 'une zone'], ['chain', 'un rebond']] as const) {
     const porte = (effets: unknown): boolean => !opsRetenues(effets, (n) => n.op === op).next().done;
     const porteuses = options.filter((o) => porte(o.effects));
-    if (porteuses.length > 1 || (porte(deBase) && porteuses.some((o) => !o.remplace)))
-      ctx.addIssue({ code: 'custom', path: chemin, message: `le sort et ses options jouent au plus ${nom} : une seule option en pose, avec « remplace » si le sort en pose déjà.` });
+    if (porteuses.length > 1 || porteuses.some((o) => o.chaque) || (porte(deBase) && porteuses.some((o) => !o.remplace)))
+      ctx.addIssue({ code: 'custom', path: chemin, message: `le sort et ses options jouent au plus ${nom} : une seule option en pose, une fois, avec « remplace » si le sort en pose déjà.` });
   }
 }
 
@@ -226,7 +306,7 @@ export const surincantationDuDomaineSchema = structureDuDomaine(nommerChamps(z.s
   groupes: surincantationSchema,
 }).superRefine((v, ctx) => {
   if (v.groupes.some((g) => g.echelle)) ctx.addIssue({ code: 'custom', path: ['groupes'], message: '« echelle » gouverne l’échelle d’un sort : elle s’écrit au sort, jamais au Talent.' });
-  if (v.groupes.some((g) => g.options?.some((o) => o.sort))) ctx.addIssue({ code: 'custom', path: ['groupes'], message: '« sort » change les valeurs d’un sort : l’écrire au sort, jamais au Talent, qui ignore le sort lancé.' });
+  if (v.groupes.some((g) => g.options?.some((o) => o.sort || o.ajoute))) ctx.addIssue({ code: 'custom', path: ['groupes'], message: '« sort » et « ajoute » changent les valeurs d’un sort : les écrire au sort, jamais au Talent, qui ignore le sort lancé.' });
   // Le Talent ignore ce que pose le sort lancé : une zone ou un rebond y exige toujours « remplace ».
   refuserLesPosesEnTrop(ctx, ['groupes'], [{ op: 'zone' }, { op: 'chain' }], v.groupes.flatMap((g) => g.options ?? []));
 }), {

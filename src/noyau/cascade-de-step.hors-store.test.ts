@@ -41,9 +41,10 @@ describe('Étape à DÉ NU — le tirage dont le total est la conséquence (#150
   beforeEach(() => {
     tombes.length = 0;
     banc.setState({ battle: null, pendingCascade: null, suspendedCascades: [], journal: [] });
-    avecLesTables({ appliers: { deSpy: spyApplier(tombes, (step) => ({ roll: step.de!.result!.roll, total: step.de!.result!.total })) } });
+    avecLesTables({ appliers: { deSpy: spyApplier(tombes, (step) => ({ roll: step.de!.result!.roll, total: step.de!.result!.total })), ouvreUnDe: (_get, set) => { pushDie(set, echeance, 'test'); } } });
   });
 
+  const echeance = { id: 'echeance', kind: cleDeFixture('deSpy'), label: fixtureText('Échéance'), spec: { n: 1, sides: 10 }, worldOwner: true } as const;
   const chute = (id: string, over: Partial<Parameters<typeof dieStep>[0]> = {}) =>
     dieStep({
       id, kind: cleDeFixture('deSpy'), label: fixtureText('Hauteur de chute'), icon: 'navigation/des',
@@ -149,6 +150,13 @@ describe('Étape à DÉ NU — le tirage dont le total est la conséquence (#150
     const p = banc.getState().pendingCascade!;
     expect(p.participants.map((s) => s.id), 'UNE séquence, deux étapes — l’index d’append rend l’id unique').toEqual(['premier', 'suite-1']);
     expect(banc.getState().suspendedCascades, 'aucune cascade suspendue : rien n’a ouvert de 2ᵉ fenêtre').toEqual([]);
+  });
+
+  it('un dé ouvert sous le pilote immédiat prend un rang au-dessus de la séquence de même `purpose` que tient le slot (MyEdO/game#7024)', () => {
+    startCascade(banc.getState, banc.setState, { title: 'Route', purpose: 'test', steps: [chute('a')] });
+    pushDie(banc.setState, echeance, 'test');
+    const [, ouvert] = runCascadeImmediate(banc.getState, banc.setState, [{ ...chute('b'), kind: cleDeFixture('ouvreUnDe') }])!;
+    expect([banc.getState().pendingCascade!.participants.map((s) => s.id), ouvert.id]).toEqual([['a', 'echeance-1'], 'echeance-2']);
   });
 
   it('le PORTEUR par défaut d’un dé de monde est le sentinel `WORLD_STEP_OWNER` (aucun personnage nommé)', () => {

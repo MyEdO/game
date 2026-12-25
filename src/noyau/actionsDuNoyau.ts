@@ -46,7 +46,7 @@ import type {
   IdDOffreDeCargaison,
   IdDeDepot,
   IdDeSort,
-  IdDeSortAApprendre,
+  IdDeDomaine,
   IdDePanoplie,
   IdDeGarniture,
   IdDeCondition,
@@ -87,10 +87,11 @@ import type {
   IdDeSiege,
   IdDeVoix,
   IdDIssue,
+  IdDeSortAApprendre,
 } from './designations';
 import type { FenetreAValider, FenetreQuiSeFerme } from './modalArbiter';
 import type { RefDesignee, TexteLibre } from '../data/schemas/grammaire/ref';
-import type { IdDeRegion } from '../lib/idDeLieu';
+import type { IdDeLieu, IdDeRegion } from '../lib/idDeLieu';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 
 /** Ce qu'un verbe reçoit sans le désigner, parce que le geste le crée : le brouillon d'un héros et l'id que son roster
@@ -392,8 +393,9 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Le membre `membreId` suit son plan conseillé, PX et objets de l'étal de son lieu, jusqu'au premier refus
    *  (`delegationDuPlan.ts`). MyEdO/game#5601 */
   suivreLePlanDuHeros: (membreId: IdDeMembre) => void;
-  /** Lie un composant d'incantation à lier à un Sort d'Arcane/Domaine connu. LDB 46 l.113 */
-  designerLeComposant: (uid: IdDObjet, spellId: IdDeSort) => void;
+  /** Lie un composant d'incantation à lier à un Sort d'Arcane/Domaine connu, ou un objet de sorcier à un Domaine pratiqué.
+   *  LDB 46 l.113 ; VDM 12 l.23, l.48 ; CRB 099 l.9 */
+  designerLObjet: (uid: IdDObjet, designe: IdDeSort | IdDeDomaine) => void;
   /** Écrit la Motivation ou la Destinée d'un héros hors combat (LDB 05) — persisté en save + roster. */
   ecrireLHistorique: (membreId: IdDeMembre, patch: { motivation?: IdDeMotivation; destinee?: TexteLibre }) => void;
   /** Tire la prédiction d'un héros à la table de son Talent. LDB 10 l.315 ; CRB 021 l.203 */
@@ -560,6 +562,8 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   // (Psychologie de combat (LDB 21 l.9, l.25) : passes de Round openRoundStartPsych / openRoundEndCascade,
   //  résolues par les verbes de jet de la cascade, applier 'psychologieDeCombat'.)
   ouvrirLaCarte: () => void;
+  /** Ouvre la fenêtre du départ par la route `route` en `modeDeVoyage`, jusqu'au lieu `vers` au-delà d'elle s'il est donné (`Jeu.preparation`). MyEdO/game#5602 */
+  ouvrirLesPreparatifs: (route: IdDeRoute, modeDeVoyage: IdDeModeDeVoyage, vers?: IdDeLieu) => void;
   /** Montre la carte au cadre `cadre` (`Jeu.cadreDeLaCarte`) : le plan de la ville à plan (`Region.plan`) d'id `cadre`,
    *  `null` : la carte du monde ; tout autre id ne change rien. MyEdO/game#4277 */
   changerDeCadre: (cadre: IdDeRegion | null) => void;
@@ -630,7 +634,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   avitaillerLeNavire: (quantites: import('../engine/provisions').QuantitesDeVivres, tonneaux: number, carburants?: import('../engine/provisions').QuantitesDeCarburant) => void;
   /** Ouvre l'écran Marché si le groupe est à un Lieu de commerce terrestre de la carte (`MapPlace.market`) ; ses
    *  achats, ventes et bradages sont ses choix (`fenetreChoisir('marcheDeTerre', …)`, comme au port, `cargaison.ts`). */
-  ouvrirLeMarche: () => void;
+  ouvrirLeMarche: (compagnie?: IdDeCompagnie) => void;
   /** Cherche une cargaison de contrebande à la halle ouverte (Test de Ragot, Salzenmund 71 l.13), une fois par lieu et par
    *  jour ; le refus est dit (`refusDeChercherLaContrebande`, `landMarketFlow.ts`). */
   chercherLaContrebande: () => void;

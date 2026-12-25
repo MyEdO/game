@@ -6,7 +6,9 @@ import type { SpellData } from '../data';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { buildActorView } from './actorView';
-import { evalCondition, spellEffectOps } from './flowCore';
+import { evalCondition } from './flowCore';
+import { opsDeFormeDuSort } from './formesAuChoix';
+import { valeurSansTirage } from './formule';
 import { domaineDuLancement } from './grimoire';
 import { politiqueDIncantation } from './politiqueDIncantation';
 import { traitsFacultatifsDeLaForme } from './polymorph';
@@ -30,9 +32,9 @@ export interface GroupeDuLancement extends Omit<GroupeDeSurincantation, 'options
   options: OptionDuLancement[];
 }
 
-/** Les Traits facultatifs qu'une métamorphose de `sort` met à prix sous la forme `forme`, en options. LDB 48 l.23 ; CRB 071 l.27 */
-const traitsEnOptions = (sort: Pick<SpellData, 'effects'>, forme: string | undefined, cat: Catalogue): GroupeDeSurincantation[] => {
-  const options = spellEffectOps(sort.effects).flatMap((op) => (op.op === 'polymorph' ? traitsFacultatifsDeLaForme(op, forme, cat) : [])).map(({ dr, trait }) => ({
+/** Les Traits facultatifs qu'une métamorphose de `sort` met à prix pour `lanceur` sous la forme `forme`, en options. LDB 48 l.23 ; VDM 11 l.466 ; CRB 071 l.27 */
+const traitsEnOptions = (lanceur: Combatant, sort: Pick<SpellData, 'effects'>, forme: string | undefined, cat: Catalogue): GroupeDeSurincantation[] => {
+  const options = opsDeFormeDuSort(sort, lanceur, cat).flatMap((op) => (op.op === 'polymorph' ? traitsFacultatifsDeLaForme(op, forme, cat) : [])).map(({ dr, trait }) => ({
     id: [trait.id, trait.arg].filter(Boolean).join('-'),
     label: traitLisible(trait, undefined, cat),
     dr,
@@ -50,7 +52,7 @@ export function optionsDuLancement(
   const domaine = domaineDuLancement(lanceur, sort, cat);
   const talents = [...new Set(effectiveTalents(lanceur, cat).filter((t) => (t.times ?? 1) >= 1).map((t) => t.talentId))];
   const porteurs = [
-    { porteur: `spells:${sort.id}` as const, source: { kind: 'sort', id: sort.id } as const, groupes: [...sort.surincantation ?? [], ...traitsEnOptions(sort, forme, cat)] },
+    { porteur: `spells:${sort.id}` as const, source: { kind: 'sort', id: sort.id } as const, groupes: [...sort.surincantation ?? [], ...traitsEnOptions(lanceur, sort, forme, cat)] },
     ...talents.map((id) => {
       const offre = entreeDe('talents', id, cat)?.surincantation;
       return { porteur: `talents:${id}` as const, source: { kind: 'talent', id } as const, groupes: offre && offre.domaine.id === domaine ? offre.groupes : [] };
@@ -65,9 +67,16 @@ export function optionsDuLancement(
   })));
 }
 
-/** Les options de `groupes` que `cles` retient, dans l'ordre de l'offre. */
+/** Combien de fois `cles` prend l'option de clé `cle`. LDB 47 l.17 */
+export const nombreDePrises = (cles: readonly string[], cle: string): number => cles.filter((c) => c === cle).length;
+
+/** Les prises que `o` admet au plus : une, ou, sous « chaque », son `max` lu sur `lanceur`. LDB 47 l.17 ; LDB 43 l.20 */
+export const prisesAuPlus = (o: Pick<OptionDuLancement, 'chaque' | 'max'>, lanceur: Combatant, cat: Catalogue): number =>
+  (!o.chaque ? 1 : o.max === undefined ? Infinity : valeurSansTirage(o.max, lanceur, cat));
+
+/** Les options de `groupes` que `cles` retient, dans l'ordre de l'offre, chacune une fois par prise. */
 export const optionsPrises = (groupes: readonly GroupeDuLancement[], cles: readonly string[] = []): OptionDuLancement[] =>
-  groupes.flatMap((g) => g.options).filter((o) => cles.includes(o.cle));
+  groupes.flatMap((g) => g.options).flatMap((o) => cles.filter((c) => c === o.cle).map(() => o));
 
 /** Les groupes dont le prix est dû : une de leurs options est prise, ou des DR vont à l'échelle qu'ils gouvernent. */
 export const groupesPris = (groupes: readonly GroupeDuLancement[], cles: readonly string[] = [], drDOption = 0): GroupeDuLancement[] =>

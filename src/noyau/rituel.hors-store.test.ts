@@ -52,7 +52,7 @@ function ouvrir(o: { vdm?: boolean; interlude?: boolean; domaines?: string[]; so
   ];
   h.talents = [...h.talents, ...(o.domaines ?? ['feu']).map((spec) => ({ talentId: 'magie-des-arcanes', spec, times: 1 }))];
   h.spells = o.sorts ?? [RITUEL];
-  h.items = [...h.items ?? [], ...(o.objets ?? ['baton-de-combat']).map((x) => garanti(itemFromTrappingById(x, idsDeTest), x, 'objet'))];
+  h.items = [...h.items ?? [], ...(o.objets ?? ['baton-de-combat']).map((x) => ({ ...garanti(itemFromTrappingById(x, idsDeTest), x, 'objet'), ...(x === 'grimoire' ? { sortsEcrits: [RITUEL] } : {}) }))];
   const banc = ouvrirLeBanc({ graine: 13, desFixes: true, etat: { party: [h] } });
   reglerLaPartie(REGLE, o.vdm === true);
   banc.actions.lancerLaScene(testScene());
@@ -76,7 +76,7 @@ const jouer = (b: Banc, choix?: string, de = REUSSI) => avanceEtapeCascade(b.get
 const surLeTour = (b: Banc) => expect(etape(b)?.kind).toBe('tourDuRituel');
 
 /** Paie le sacrifice en Chance : la boucle s'ouvre. */
-const payer = (b: Banc, choix = 'oui') => { expect(etape(b)?.kind).toBe('choixDeclenche'); jouer(b, choix); };
+const payer = (b: Banc, choix = 'chance') => { expect(etape(b)?.kind).toBe('choixDeclenche'); jouer(b, choix); };
 /** Focalise un Round au d100 `de`, jusqu'au tour suivant. */
 const focaliser = (b: Banc, de = REUSSI) => { surLeTour(b); jouer(b, 'focaliser'); expect(etape(b)?.kind).toBe('focalisation'); jouer(b, undefined, de); };
 const focaliserN = (b: Banc, rounds: number) => { for (let i = 0; i < rounds; i++) focaliser(b); };
@@ -155,6 +155,34 @@ describe.each([false, true])('Imprégner un bâton en Activité, sous `magie-vdm
   });
 });
 
+describe('la période module le Rituel accompli comme Activité (DSLF 060 l.35)', () => {
+  /** Les cibles des deux Tests du Rituel, puis celles que l'Incantation annonce et jette, sous « Comptes en désordre » ou non. */
+  const cibles = (interlude: boolean, periode: boolean) => {
+    const { banc, id } = ouvrir({ interlude });
+    if (periode) {
+      const table = garanti(banc.getState().catalogue['tables.json'].find((x) => x.id === 'evenements-criminels'), 'evenements-criminels', 'table') as unknown as { entries: { id: string; ops: { op: string }[] }[] };
+      const op = table.entries.find((r) => r.id === 'crime-comptes-en-desordre')!.ops.find((o) => o.op === 'modificateurDActivite');
+      banc.setState((s) => ({ interlude: { ...s.interlude!, perHero: { ...s.interlude!.perHero, [id]: { ...s.interlude!.perHero[id]!, modificateurs: [{ ...op, source: 'crime-comptes-en-desordre' }] } } } } as never));
+    }
+    banc.setState((s) => ({ party: s.party.map((c) => ({ ...c, characteristics: { ...c.characteristics, intelligence: 40, 'force-mentale': 40 } })) }));
+    if (interlude) pratiquer(banc.getState, id, ACTIVITE, { spellId: RITUEL });
+    else banc.getState().incanterLeSort(id, RITUEL);
+    payer(banc);
+    jouer(banc, 'focaliser');
+    const focalisation = etape(banc)!.target;
+    jouer(banc, undefined, REUSSI);
+    jouer(banc, 'incanter');
+    const annoncee = fenetreDIncantation(banc.getState())!.ligne?.target;
+    banc.actions.jetLancer('incantation');
+    return { focalisation, annoncee, jetee: banc.getState().pendingCast!.result!.target };
+  };
+  it('+10 à la Focalisation et à l’Incantation, dans la cible annoncée comme dans la cible jetée', () => {
+    const sans = cibles(true, false);
+    expect(sans.annoncee).toBe(sans.jetee);
+    expect(cibles(true, true)).toEqual({ focalisation: sans.focalisation! + 10, annoncee: sans.annoncee! + 10, jetee: sans.jetee + 10 });
+  });
+});
+
 describe('Le tour du Rituel lit l’état d’après ce qui le précède (VDM 02 l.129-141, l.391)', () => {
   const commencer = (o: Parameters<typeof ouvrir>[0] = {}) => {
     const ouvert = ouvrir(o);
@@ -168,7 +196,9 @@ describe('Le tour du Rituel lit l’état d’après ce qui le précède (VDM 02
     expect(focaliserEnPerdantLesMots(banc, 98, majeure)).toEqual(['tableDIncantationImparfaite', 'tableDIncantationImparfaite', 'incantationImparfaite', 'operationsDe']);
     expect(offre(banc, 'incanter').refus).toMatchObject({ motif: 'incantationBloquee' });
     expect(banc.getState().pendingCascade!.participants.filter((e) => e.kind === 'tourDuRituel')).toHaveLength(2);
-    const restants = heros(banc).castPenalties![0]!.roundsLeft!;
+    const { duration } = heros(banc).activeEffects!.find((e) => e.sansVoix)!;
+    const restants = duration.scale === 'rounds' ? duration.left : 0;
+    expect(restants).toBeGreaterThan(0);
     const minute = banc.getState().gameTime;
     for (let n = 1; n <= restants; n++) {
       expect(offre(banc, 'incanter').refus).toBeDefined();

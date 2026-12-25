@@ -28,7 +28,7 @@ function partieDuSorcier() {
   const campagne: PartieDeCampagne = { ...partie, ouvrir: (...entrees) => (o = partie.ouvrir(...entrees)) };
   const section = document.createElement('section');
   document.body.append(section);
-  joueurDeCampagne(campagne, contenu, null, () => {}).depuisLaCarte(section, QUARTIER, 'La Marktplatz', () => {});
+  joueurDeCampagne(campagne, contenu, null, () => {}, () => 1).depuisLaCarte(section, QUARTIER, 'La Marktplatz', () => {});
   const $ = (sel: string) => section.querySelector<HTMLElement>(sel);
   const clic = (sel: string) => {
     expect($(sel), sel).toBeTruthy();

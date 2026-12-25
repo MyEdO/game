@@ -137,9 +137,9 @@ export function quorumAtteint(s: Pick<Jeu, 'party' | 'net'>, readyBySeat: Record
 interface RetourDuSiege {
   get: Get;
   refuser: (raison: RaisonDuRefus) => void;
-  /** Le PILOTE IA (#5042) : l'IA joue le geste d'un combattant qu'elle conduit (`aiDriven`), par le verbe du joueur.
+  /** Le PILOTE IA (#5042) : l'IA joue le geste de ce combattant qu'elle conduit (`aiDriven`), ou du monde (`WORLD_STEP_OWNER`), par le verbe du joueur.
    *  Posé par le tour de l'IA au siège qui le tient (`siegeDe`), jamais par le transport (`appliquerLIntentionDUnSiege`). */
-  pilote?: 'ia';
+  pilote?: string;
 }
 
 let actionDuSiege: { siege: number; retour?: RetourDuSiege } | null = null;
@@ -159,10 +159,14 @@ export function withActingSeat<T>(seat: number, fn: () => T, retour?: RetourDuSi
   }
 }
 
-/** Le PILOTE IA (`RetourDuSiege.pilote`) joue-t-il MAINTENANT le geste du siège agissant (`withActingSeat`) ? #5042 */
-export function piloteIAAgit(): boolean {
-  return actionDuSiege?.retour?.pilote === 'ia';
+/** Le PILOTE IA (`RetourDuSiege.pilote`) joue-t-il MAINTENANT le geste du siège agissant (`withActingSeat`), et celui de `acteurId` s'il est donné ? #5042 */
+export function piloteIAAgit(acteurId?: string): boolean {
+  const pilote = actionDuSiege?.retour?.pilote;
+  return pilote !== undefined && (acteurId === undefined || pilote === acteurId);
 }
+
+/** Le porteur `porteurId` est-il le monde, dont le pilote IA joue MAINTENANT le geste (`piloteIAAgit`) ? MyEdO/game#7625 */
+export const piloteTientLeMonde = (porteurId: string | undefined): boolean => porteurId === WORLD_STEP_OWNER && piloteIAAgit(WORLD_STEP_OWNER);
 
 /** Un tirage du monde se montre-t-il à la table, ou tombe-t-il en silence ? Un siège MJ est présent et le pilote IA ne joue
  *  pas le geste (`piloteIAAgit`). #273 ; MyEdO/game#5214 ; MyEdO/game#7472 */
@@ -686,6 +690,7 @@ const ROUTE_DU_CHOIX: Route = {
 /** Les sujets de chaque verbe de la classe `monde`. MyEdO/game#5214 */
 const SUJETS_DU_MONDE: Record<ActionDeClasse<'monde'>, Route['sujets']> = {
   ouvrirLaCarte: null,
+  ouvrirLesPreparatifs: null,
   changerDeCadre: null,
   ouvrirLeLieu: null,
   prendreLOffre: (_s, args) => [idArg(args[2])],
@@ -841,7 +846,7 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
       'suivreLePlanDuHeros',
     ] as const).map((a) => [a, PAR_ARG0] as const),
     ...([
-      'equiperLObjet', 'rangerLObjet', 'verserLaDose', 'ecrireLeParchemin', 'nourrirLObjet', 'libererLOccupant', 'poserLApparence', 'designerLeComposant', 'entrainerLaProthese', 'transmettreLObjet',
+      'equiperLObjet', 'rangerLObjet', 'verserLaDose', 'ecrireLeParchemin', 'nourrirLObjet', 'libererLOccupant', 'poserLApparence', 'designerLObjet', 'entrainerLaProthese', 'transmettreLObjet',
       'reparerParLeMetier', 'reparerLeMecanisme', 'forcerLeMecanisme',
     ] as const).map((a) => [a, PAR_PORTEUR_DE_L_OBJET] as const),
     // L'évaluation d'un objet porté : son porteur ; d'une ligne de butin en fenêtre de partage (à tous), tout siège, le

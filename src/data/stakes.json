@@ -731,6 +731,40 @@
     }
   },
   {
+    "id": "fleuve-ecluse",
+    "type": "stakes",
+    "label": "Manœuvre d’écluse",
+    "cascade": "voyage",
+    "template": "Échec : la coque heurte l’écluse, et la porte abîmée se répare aux frais du groupe.",
+    "form": "descripteur",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 25,
+      "note": "MSRC 06 l.69-85"
+    },
+    "rule": {
+      "id": "navigation-ecluse",
+      "type": "regle"
+    }
+  },
+  {
+    "id": "fleuve-ecluse-travaux",
+    "type": "stakes",
+    "label": "Travaux de la porte de l’écluse",
+    "cascade": "voyage",
+    "template": "Réussite : la porte regagne {blessures} Blessures. Réussite ou échec : {heures} heures de travail, et le charpentier continue jusqu’à la porte remise en état.",
+    "form": "descripteur",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 25,
+      "note": "MSRC 06 l.73"
+    },
+    "rule": {
+      "id": "navigation-ecluse",
+      "type": "regle"
+    }
+  },
+  {
     "id": "fleuve-calfatage",
     "type": "stakes",
     "label": "Calfatage d’urgence",
@@ -1917,6 +1951,23 @@
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 32,
       "note": "EDOC 8 l.50-59 (tableau Météo par saison)"
+    }
+  },
+  {
+    "id": "etape-monture-nerveuse",
+    "type": "stakes",
+    "label": "Tonnerre — retenir sa bête",
+    "cascade": "voyage",
+    "template": "Réussi : la bête au Trait Nerveux tient bon. Échec : elle s’enfuit ; un volontaire la retrouve contre un État Exténué, sinon elle est perdue.",
+    "form": "descripteur",
+    "rule": {
+      "id": "meteo-etape",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lustria",
+      "page": 203,
+      "note": "Lustria 83 l.56"
     }
   },
   {
@@ -3886,6 +3937,20 @@
       "book": "livre-de-base",
       "page": 307,
       "note": "LDB 71 l.35"
+    }
+  },
+  {
+    "id": "vdm-mouvement-du-vortex",
+    "type": "stakes",
+    "label": "Mouvement du vortex",
+    "cascade": "combat",
+    "template": "Test réussi : le vortex part dans la direction choisie. Sinon, un d10 au Tableau de mouvements donne sa direction ; il touche tout sur son chemin.",
+    "form": "descripteur",
+    "entryFromSource": true,
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 20,
+      "note": "VDM 02 l.78-97"
     }
   },
   {

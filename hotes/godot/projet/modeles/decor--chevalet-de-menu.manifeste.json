@@ -1,0 +1,46 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "chevalet-de-menu"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "nuit",
+      "palette": "corne",
+      "matiere": "prop--encre-noire"
+    },
+    {
+      "nom": "ecru",
+      "palette": "vet2",
+      "matiere": "prop--toile-ecrue"
+    },
+    {
+      "nom": "croute",
+      "palette": "cuir",
+      "matiere": "prop--croute"
+    },
+    {
+      "nom": "vert",
+      "palette": "vegetal",
+      "matiere": "prop--feuillage"
+    },
+    {
+      "nom": "rouge",
+      "palette": "accent",
+      "matiere": "prop--chapeau-rouge"
+    }
+  ],
+  "glb": {
+    "sha256": "d0bc45b26dc2a595954d2b9d467234d1a43f3d433e6ef5d44821c3f6c674721c",
+    "octets": 70100
+  }
+}

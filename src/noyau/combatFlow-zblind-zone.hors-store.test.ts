@@ -106,8 +106,8 @@ describe('Placement de zone — z-blindness (#798)', () => {
     expect(zone).toBeTruthy();
     expect(zone.tiles.length).toBeGreaterThan(0);
     expect(zone.tiles.some((t) => t.x === 5 && t.y === 10 && (t.z ?? 0) === 1)).toBe(true);
-    expect(zoneCovers(zone, { x: 5, y: 10, z: 0 })).toBe(false); // même case, étage 0 : PAS couverte
-    expect(zoneCovers(zone, { x: 5, y: 10, z: 1 })).toBe(true); // étage de la cible : couverte
+    expect(zoneCovers(zone, { pos: { x: 5, y: 10, z: 0 } })).toBe(false); // même case, étage 0 : PAS couverte
+    expect(zoneCovers(zone, { pos: { x: 5, y: 10, z: 1 } })).toBe(true); // étage de la cible : couverte
   });
 
   // #1176 : la géométrie de pose (discTiles/wallTiles) n'est pas bornée — une zone posée au COIN

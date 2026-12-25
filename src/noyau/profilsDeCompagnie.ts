@@ -3,6 +3,7 @@
  * budget et plan, période et récompense, que le jeu déclare par id (`EtatDeJeu.profilsDeCompagnie`) et qu'une compagnie
  * désigne par son pilotage (`Compagnie.pilotage`) ; et le verdict qui le juge à l'ouverture de la partie.
  */
+import type { ActivityDef } from '../engine/activities';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { IdDuJeu, Livre, LivreVide } from '../data/schemas/catalogue/composition';
 import { versionDesDatasets } from '../data/versionDataset';
@@ -15,6 +16,7 @@ import type { IdDeProfil } from './designations';
 import type { WorldMap } from './worldMap';
 import type { ButDeCampagne, RaisonDuRefus } from '../engine/journal';
 import { allureRefusee } from './tourDeCampagne';
+import type { SorteDePreparatif } from './preparatifs';
 
 /** Une recrue de la création : sa carrière, son espèce (absente : celle que la création choisit), le plan qu'elle suit, le
  *  budget qui la porte (`BudgetDEngagement`) et si ce PNJ est important (absent : non), chaque id sous la base et le livre `L` du jeu (`IdDuJeu`). `out` : la
@@ -37,6 +39,10 @@ export interface RecrueDeFiche<out L extends Livre = LivreVide> {
 /** Une recrue visée : de la création (`RecrueDeCarriere`) ou de la donnée (`RecrueDeFiche`). MyEdO/game#5958 */
 export type RecrueDuProfil<L extends Livre = LivreVide> = RecrueDeCarriere<L> | RecrueDeFiche<L>;
 
+/** Un poste de la route qu'une compagnie pourvoit avant de marcher : son Activité, et la valeur au-dessous de laquelle nul
+ *  ne le tient à son gré (`valeur`, absente : quiconque peut le tenter). MyEdO/game#5602 */
+export interface PosteDuProfil { poste: ActivityDef['id']; valeur?: number }
+
 /** Un profil de compagnie : la taille visée (`effectif`), les recrues dans l'ordre, la durée d'une période en minutes de
  *  jeu et la récompense d'une période, un terme du barème de l'édition. LDB 51 l.232-249 ; CRB 076 l.127-138 */
 export interface ProfilDeCompagnie<out L extends Livre = LivreVide> {
@@ -47,17 +53,28 @@ export interface ProfilDeCompagnie<out L extends Livre = LivreVide> {
   /** Les engins de siège avec lesquels la compagnie est posée ou levée (`poserUneCompagnie`, `noyau/tourDeCampagne.ts`) ;
    *  absent : aucun. MyEdO/game#7632 */
   engins?: readonly IdDuJeu<'engin', L>[];
+  /** Les véhicules avec lesquels elle l'est aussi, où charger ses cargaisons ; absent : aucun. MyEdO/game#7625 */
+  vehicules?: readonly IdDuJeu<'vehicle', L>[];
   /** Les soldats que la compagnie mobilise en nombre à sa pose, de la garnison de son lieu (`mobiliserLaTroupe`,
    *  `noyau/garde.ts`), à côté de ses recrues ; absent : aucun. MyEdO/game#7672 */
   troupe?: number;
+  /** Les métiers qu'elle prend en plus de son effectif quand il s'en présente, un homme de chacun, sans les chercher
+   *  (`metiersAccueillis`, `noyau/besoinsDeCompagnie.ts`) ; absent : aucun. MyEdO/game#7781 */
+  accueille?: readonly IdDuJeu<'career', L>[];
   /** Absent : la compagnie tient à chaque tour de campagne. Les ordres que l'IA lui donne (`ordreDeLIA`,
    *  `noyau/tourDeCampagne.ts`) : le poids de chacun de ses buts hors `replier`, sa portée en km, l'allure de ses marches,
    *  en heures de route par jour (absente : la base de la carte), et la fraction de son effectif sous laquelle ses vivants
-   *  la font se replier (`seuilDeRepli`, absente : jamais), et le solde, en sous de cuivre, sous lequel elle laisse un
-   *  contrat (`contratMin`, absent : elle les prend tous), et le rapport de forces sous lequel elle ne chasse ni ne conquiert
-   *  un lieu (`rapportMin`, absent : jamais elle ne renonce) ; `conquetesDeGuerre` : elle ne conquiert que les lieux d'une faction en guerre avec la sienne (MyEdO/game#7708). MyEdO/game#5695, MyEdO/game#5803, MyEdO/game#5956,
-   *  MyEdO/game#5959, MyEdO/game#7467, MyEdO/game#7566 */
-  ordres?: { buts: Partial<Record<Exclude<ButDeCampagne, 'replier'>, number>>; portee: number; heuresParJour?: number; seuilDeRepli?: number; contratMin?: number; rapportMin?: number; conquetesDeGuerre?: true };
+   *  la font se replier (`seuilDeRepli`, absente : jamais), ce qu'elle se procure avant de marcher, le plus pressant
+   *  d'abord (`preparation`, absente : rien), les postes de sa route
+   *  pour lesquels elle engage qui les tient (`postes`, absents : aucun), ce qu'elle garde en bourse au départ en plus de ses frais de route, en sous
+   *  de cuivre (`reserve`, absente : rien), le solde, en sous de cuivre, sous lequel elle laisse un contrat (`contratMin`,
+   *  absent : elle les prend tous), et le rapport de forces sous lequel elle ne chasse ni ne conquiert un lieu
+   *  (`rapportMin`, absent : jamais elle ne renonce) ; `conquetesDeGuerre` : elle ne conquiert que les lieux d'une faction en guerre avec la sienne (MyEdO/game#7708). MyEdO/game#5695, MyEdO/game#5803, MyEdO/game#5956, MyEdO/game#5959,
+   *  MyEdO/game#5602, MyEdO/game#7467, MyEdO/game#7566 */
+  ordres?: {
+    buts: Partial<Record<Exclude<ButDeCampagne, 'replier'>, number>>; portee: number; heuresParJour?: number; seuilDeRepli?: number;
+    preparation?: readonly SorteDePreparatif[]; postes?: readonly PosteDuProfil[]; reserve?: number; contratMin?: number; rapportMin?: number; conquetesDeGuerre?: true;
+  };
 }
 
 /** Les profils de compagnie que le jeu déclare, par id, sous la base et son livre `L`. */
@@ -89,12 +106,14 @@ function refusDeLaRecrue(r: RecrueDuProfil<Livre>, cat: Catalogue): RaisonDuRefu
  *  catalogue composé ne le sont pas. MyEdO/game#5982 */
 const refusDesRecrues = memoParIdentiteEtDeps<ProfilDeCompagnie<Livre>, RaisonDuRefus | null>();
 
-/** Ce qui refuse les ordres `o` d'un profil : une portée non finie ou non positive, un seuil de repli hors de [0, 1], un
- *  contrat minimal non fini ou non positif, un rapport de forces minimal hors de [0, 1], un poids du but `replier`, un poids de but négatif ou non fini ; `null` s'ils sont admis. MyEdO/game#5956, MyEdO/game#5959 */
+/** Ce qui refuse les ordres `o` d'un profil : une portée non finie ou non positive, un seuil de repli hors de [0, 1], une
+ *  réserve négative ou non entière, un contrat minimal non fini ou non positif, un rapport de forces minimal hors de
+ *  [0, 1], un poids du but `replier`, un poids de but négatif ou non fini ; `null` s'ils sont admis. MyEdO/game#5956, MyEdO/game#5959 */
 function refusDesOrdres(o: NonNullable<ProfilDeCompagnie<Livre>['ordres']>): RaisonDuRefus | null {
   if (!Number.isFinite(o.portee) || o.portee <= 0) return { motif: 'ordresPortee', portee: o.portee };
   const seuil = o.seuilDeRepli;
   if (seuil !== undefined && !(seuil >= 0 && seuil <= 1)) return { motif: 'ordresSeuilDeRepli', seuil };
+  if (o.reserve !== undefined && !(Number.isInteger(o.reserve) && o.reserve >= 0)) return { motif: 'ordresReserve', reserve: o.reserve };
   if (o.rapportMin !== undefined && !(o.rapportMin >= 0 && o.rapportMin <= 1)) return { motif: 'ordresRapportMin', rapport: o.rapportMin };
   if (o.contratMin !== undefined && !(Number.isFinite(o.contratMin) && o.contratMin > 0)) return { motif: 'ordresContratMin', montant: o.contratMin };
   if ('replier' in o.buts) return { motif: 'ordresPesentReplier' };
@@ -104,16 +123,20 @@ function refusDesOrdres(o: NonNullable<ProfilDeCompagnie<Livre>['ordres']>): Rai
 
 /** Ce qui refuse le profil `p` sous `cat` sur la carte `carte` : une recrue refusée (`refusDeLaRecrue`), un effectif non
  *  entier, nul ou au-delà de ses recrues, chacune une place, une troupe non entière ou nulle, une période non entière ou non positive, un terme de récompense
- *  refusé (`refusDuTermeDeBareme`), un engin inconnu, des ordres refusés (`refusDesOrdres`), ou, la carte connue, une allure qu'elle refuse
+ *  refusé (`refusDuTermeDeBareme`), un engin, un véhicule ou un métier accueilli inconnus, des ordres refusés (`refusDesOrdres`), ou, la carte connue, une allure qu'elle refuse
  *  (`allureRefusee`) ; `null` s'il est admis. */
 export function refusDuProfil(p: ProfilDeCompagnie<Livre>, cat: Catalogue, carte: WorldMap | null): RaisonDuRefus | null {
   const allure = p.ordres?.heuresParJour;
   const enginInconnu = p.engins?.find((id) => !entreeDe('siegeEngines', id, cat));
+  const metierInconnu = p.accueille?.find((id) => !entreeDe('careers', id, cat));
+  const vehiculeInconnu = p.vehicules?.find((id) => !entreeDe('vehicles', id, cat));
   return refusDesRecrues(p, [cat, versionDesDatasets()], () => p.recrues.map((r) => refusDeLaRecrue(r, cat)).find((refus) => refus !== null) ?? null)
     ?? (Number.isInteger(p.effectif) && p.effectif >= 1 && p.effectif <= p.recrues.length ? null : { motif: 'profilEffectif', recrues: p.recrues.length, effectif: p.effectif })
     ?? (p.troupe === undefined || (Number.isInteger(p.troupe) && p.troupe >= 1) ? null : { motif: 'profilTroupe', troupe: p.troupe })
     ?? (Number.isInteger(p.periode) && p.periode > 0 ? null : { motif: 'profilPeriode', periode: p.periode })
     ?? (enginInconnu === undefined ? null : { motif: 'enginInconnu' as const, id: enginInconnu })
+    ?? (vehiculeInconnu === undefined ? null : { motif: 'vehiculeInconnu' as const, id: vehiculeInconnu })
+    ?? (metierInconnu === undefined ? null : { motif: 'carriereInconnue' as const, id: metierInconnu })
     ?? refusDuTermeDeBareme(p.recompense)
     ?? (p.ordres ? refusDesOrdres(p.ordres) : null)
     ?? (allure !== undefined && carte !== null && allureRefusee(allure, carte) ? { motif: 'ordresAllure', heures: allure } : null);

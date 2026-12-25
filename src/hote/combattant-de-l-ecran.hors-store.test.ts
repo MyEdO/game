@@ -19,7 +19,7 @@ import { idDuPretire } from '../lib/idDeHerosDuRoster';
 /** Une partie dont la Bande, compagnie du groupe d'une place, tient `b1` au groupe et `r` en réserve, et dont la
  *  compagnie Candidats a `m` en réserve, au même lieu. */
 function partie() {
-  const banc = ouvrirLeBanc({ etat: { tailleDuGroupe: 1, gameTime: 0, lastUpkeepDay: 0, tientUneReserve: true } });
+  const banc = ouvrirLeBanc({ etat: { tailleDuGroupe: 1, gameTime: 0, lastUpkeepDay: 0 } });
   const { bande, candidats } = deuxCompagnies(banc.getState);
   banc.getState().recruterLeHeros(engage('b1'));
   banc.getState().recruterLeHeros(engage('r'), bande);

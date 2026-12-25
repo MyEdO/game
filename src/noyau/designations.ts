@@ -71,7 +71,14 @@ import {
   inBattleId,
   maitreDuPorteur,
 } from './monde/combatants';
-import { capsDePousseeEnAttente, choixDeCiblesEnAttente, domainesEnAttente, formesEnAttente, optionsDeSurincantationEnAttente } from './reglagesDIncantation';
+import {
+  capsDePousseeEnAttente,
+  choixDeCiblesEnAttente,
+  optionsDuSortEnAttente,
+  optionsDeSurincantationEnAttente,
+  formesEnAttente,
+  domainesEnAttente,
+} from './reglagesDIncantation';
 import { availableAttacks } from './combatManeuvers';
 import { idsDuCoupleMonte } from './targetingModes';
 import { reponsesDuNoeud } from './dialogue';
@@ -79,6 +86,8 @@ import { plaiesDeLOperation } from './acteDeSoin';
 import { seaActivitiesCatalog } from './seaActivities';
 import { catalogEntryOf } from '../engine/articles';
 import { objetsPrevus } from './objetPrevu';
+import { affichesLues } from './compagnieRejointe';
+import { candidatsDuDepart, idsAAcheter, preparatifsAAcheter } from './preparerLeDepart';
 import { libelleDeLaRepartition, lignesDAchat } from './merchantFlow';
 import { bulkCarriers } from './carriers';
 import { offresDeCargaison } from './cargaison';
@@ -154,6 +163,8 @@ export type IdDeChanson = string;
 export type IdDeFormeConjuree = string;
 /** Un choix de cibles déclaré par le sort en attente. */
 export type IdDeChoixDeCibles = string;
+/** Une option de l'effet racine `choix` du sort en attente (`optionsDuSortEnAttente`). VDM 09 l.311 */
+export type IdDOptionDuSort = string;
 /** Un Domaine offert au sort en attente (`domainesEnAttente`). HEPG 35 l.29 */
 export type IdDeDomaineDuLancement = string;
 /** Un cap offert aux poussées au choix du sort en attente (`capsDePousseeEnAttente`). VDM 06 l.427 */
@@ -209,6 +220,8 @@ export type IdDOffreDeCargaison = string;
 export type IdDeDepot = string;
 /** Un sort du catalogue (`spells.json`). */
 export type IdDeSort = string;
+/** Un Domaine de Magie du catalogue (`domains.json`). */
+export type IdDeDomaine = string;
 /** Un sort à apprendre : son id, ou sa clé sous le Domaine où un héros le retiendrait (`cleDuSortAApprendre`). HEPG 35 l.27 */
 export type IdDeSortAApprendre = string;
 /** Une préparation d'un objet que le jeu connaît (`preparationSchema`). MSRC 04 l.77-93 */
@@ -223,6 +236,13 @@ export type IdDAffliction = string;
 export type IdDActeDeSoin = HealMode;
 /** Une Faveur due au groupe (`favors`), par son `id`. */
 export type IdDeFaveur = string;
+/** Un préparatif du départ que le groupe prépare (`Jeu.preparation`) dont une unité au moins s'achète à son lieu, par son id
+ *  (`idDuPreparatif`), ou tous (`TOUT`). MyEdO/game#5602 */
+export type IdDePreparatif = string;
+/** Quelqu'un prêt à partir au lieu du groupe pour le poste qu'il cherche (`candidatsAuPoste`). MyEdO/game#5602 */
+export type IdDeCandidat = string;
+/** Une affiche de recrutement que lit le groupe (`affichesLues`), par sa compagnie et son poste. MyEdO/game#5602 */
+export type IdDAffiche = string;
 /** Une Activité du catalogue (`activities.json`) : d'interlude, de préparation ou Scène de bataille. */
 export type IdDActivite = string;
 /** Une rangée de la table des sites (`sites.json`), par son id. Lustria 84 l.21-32 */
@@ -384,7 +404,7 @@ const indexe = <T>(xs: readonly T[], cle: (x: T) => string, nommer: (x: T) => st
 const echoppesDesCompagnies = (s: Jeu): ReturnType<typeof echoppesDuLieu> => s.compagnies.flatMap((c) => echoppesDuLieu(s, c.id));
 /** Le nommage des éléments de `xs` par leur `label`. */
 const parLabel = (xs: readonly { id: string; label?: string }[]): Nommer => indexe(xs, (x) => x.id, (x) => x.label ?? null);
-const designationDeCollection = (cle: 'pregens' | 'spells' | 'etats' | 'activities' | 'talents' | 'traits' | 'careers' | 'careerLevels' | 'plansDeCarriere' | 'skills' |
+const designationDeCollection = (cle: 'pregens' | 'spells' | 'domains' | 'etats' | 'activities' | 'talents' | 'traits' | 'careers' | 'careerLevels' | 'plansDeCarriere' | 'skills' |
   'tavernGames' | 'stations' | 'navalTraits' | 'maneuvers' | 'massBattleHazards' | 'citesTemples' | 'lieuxServices' | 'contacts' | 'vehicles' | 'gods' | 'motivations' | 'generateurs' | 'groups' | 'affairesDeVille' | 'accords' | 'factions'): Pick<Designation, 'lire' | 'nom'> => ({
   lire: (s) => ids(collectionDuCatalogue(cle, catalogueDu(s))),
   nom: (s) => parLabel(collectionDuCatalogue(cle, catalogueDu(s))),
@@ -559,6 +579,11 @@ export const DESIGNATIONS = {
     lire: (s) => ids(choixDeCiblesEnAttente(s)),
     nom: (s) => parLabel(choixDeCiblesEnAttente(s)),
   },
+  IdDOptionDuSort: {
+    mot: 'id d’option du sort',
+    lire: (s) => ids(optionsDuSortEnAttente(s)),
+    nom: (s) => parLabel(optionsDuSortEnAttente(s)),
+  },
   IdDeDomaineDuLancement: {
     mot: 'id de Domaine du lancement',
     lire: (s) => ids(domainesEnAttente(s)),
@@ -633,6 +658,7 @@ export const DESIGNATIONS = {
     ),
   },
   IdDeSort: { mot: 'id de sort', ...designationDeCollection('spells') },
+  IdDeDomaine: { mot: 'id de Domaine', ...designationDeCollection('domains') },
   IdDeSortAApprendre: {
     mot: 'clé de sort à apprendre',
     lire: (s) => sansDoublon([...ids(collectionDuCatalogue('spells', catalogueDu(s))), ...porteursDAvancement(s).flatMap((h) => learnableSpells(h, catalogueDu(s), maitreDuPorteur(s, h.id)).map(cleDuSortAApprendre))]),
@@ -657,6 +683,18 @@ export const DESIGNATIONS = {
     },
   },
   IdDeFaveur: { mot: 'id de Faveur', lire: (s) => ids(s.favors), nom: (_s) => sansNom },
+  IdDePreparatif: {
+    mot: 'id de préparatif', lire: (s) => idsAAcheter({ ...s, catalogue: catalogueDu(s) }),
+    nom: (s) => indexe(preparatifsAAcheter({ ...s, catalogue: catalogueDu(s) }), (p) => p.id, (p) => p.objets[0] ?? null),
+  },
+  IdDAffiche: {
+    mot: 'id d’affiche', lire: (s) => ids(affichesLues(s)),
+    nom: (s) => indexe(affichesLues(s), (a) => a.id, (a) => a.compagnie),
+  },
+  IdDeCandidat: {
+    mot: 'id de candidat', lire: (s) => ids(candidatsDuDepart({ ...s, catalogue: catalogueDu(s) })),
+    nom: (s) => indexe(candidatsDuDepart({ ...s, catalogue: catalogueDu(s) }), (c) => c.id, (c) => c.heros.label),
+  },
   IdDActivite: { mot: 'id d’Activité', ...designationDeCollection('activities') },
   IdDeRangeeDeSite: { mot: 'id de rangée de site', ...designationDeCollection('citesTemples') },
   IdDeFouille: {

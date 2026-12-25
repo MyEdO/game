@@ -57,7 +57,7 @@ describe('parseProject — forme vivante', () => {
       { kind: 'effet', effet: { type: 'setObjective', id: 'objectif', titre: 'Objectif', ...MATERIALISE } },
       { kind: 'effet', effet: { type: 'grantFavor', level: 'mineure', owedTo: 'Créancier', ...MATERIALISE } },
       { kind: 'test', test: { skill: { id: 'escalade' }, difficulty: 'intermediaire', stake: { authored: 'Enjeu.', adapteDe: ADAPTE } }, reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] } },
-      { kind: 'choix', invite: 'Entrer ?', adapteDe: ADAPTE, oui: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'narrative', text: 'Narration.', adapteDe: ADAPTE }] } } },
+      { kind: 'choix', invite: 'Entrer ?', adapteDe: ADAPTE, options: [{ id: 'oui', label: 'Oui', flow: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'narrative', text: 'Narration.', adapteDe: ADAPTE }] } } }, { id: 'non', label: 'Non' }] },
     ] };
     const recu = { ...projet(sc), narratif: { ...emptyNarratif(), ouverture: { titre: 'Titre', pitch: 'Pitch.', sousTitre: { texte: 'Ouverture.', adapteDe: ADAPTE } }, clotures: [{ id: 'la-fin', titre: 'Fin', sousTitre: { texte: 'Clôture.', adapteDe: ADAPTE }, when: { kind: 'flag', expr: 'fin' } }] }, worldMap: { ...emptyWorldMap('carte-test'), places: [{ id: 'a', label: 'A', scene: { id: 's1' }, pos: { x: 10, y: 10 } }, { id: 'b', label: 'B', scene: { id: 's1' }, pos: { x: 20, y: 10 } }], routes: [{ id: 'route', a: { id: 'a' }, b: { id: 'b' }, km: 1, modes: ['pied'], when: { kind: 'flag', expr: 'pont' }, refus: { texte: 'Pont fermé.', adapteDe: ADAPTE } }] } };
     const lu = parseProject(recu);
