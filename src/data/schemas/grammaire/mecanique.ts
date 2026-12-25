@@ -86,6 +86,7 @@ import {
   flowHasFreeAttack,
   flowHasImpureOp,
   flowHasOpADe,
+  flowHasTest,
   flowJeteParLAuteur,
   isEffectOp,
   isFlowNode,
@@ -374,7 +375,13 @@ export const cibleObjetSchema = structureDuDomaine(nommerChamps(z.strictObject({
 }), { raison: 'le filtre des objets que vise un Sort ou que détruit `objetPerdu` : aucun autre champ ne le compose', ticket: 6255 });
 
 /** Ce que retient le bord d'une zone de scène : qui veut entrer, et sous `deuxSens` qui veut sortir. LDB 48 l.387-393 */
-export const barriereDeSceneSchema = structureDuDomaine(nommerChamps(z.strictObject({ deuxSens: z.literal(true).optional() }), { deuxSens: { label: "retient aussi qui veut sortir" } }),
+export const barriereDeSceneSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  deuxSens: z.literal(true).optional(),
+  test: z.lazy(() => testDeSceneSansVoiesSchema).optional(),
+  reussite: z.lazy(() => executeesDe()).optional(),
+}).refine((b) => b.reussite === undefined || b.test !== undefined, { path: ['reussite'], message: '« reussite » est la branche du Test de la barrière : écrire « test ».' }), {
+  deuxSens: { label: "retient aussi qui veut sortir" }, test: { label: "Test pour la franchir", hint: "Vide : infranchissable" }, reussite: { label: "si le Test réussit" },
+}),
   { raison: 'la barrière d’une zone de scène : la scène seule la compose', ticket: 6255 });
 
 /** Le cap d'une `push` quand l'op ne le fixe pas. LDB 47 l.479 ; VDM 11 l.273-274 */
@@ -1625,7 +1632,10 @@ const DECLARATIONS_D_OPS = {
     attackKind: attackKindSchema.optional(),
     subType: ref('weaponGroup').optional(),
   }), { op: { label: "opération"  }, label: { label: "libellé" , texte: { regime: "designation"} }, damage: { label: "dégâts" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, plusBF: { label: "ajouter le Bonus de Force" }, bare: { label: "à mains nues" }, qualities: { label: "qualités" , texte: { regime: "technique"} }, attackKind: { label: "type d’attaque" }, subType: { label: "sous-type" , texte: { regime: "technique"} } }),
-  light: nommerChamps(z.strictObject({ op: z.literal('light'), radiusM: formuleSansTirageSchema, dirigee: z.literal(true).optional(), tone: ref('lightTone').optional() }), { op: { label: "opération"  }, radiusM: { label: "rayon (m)", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, dirigee: { label: "lumière dirigée", hint: "Elle n’éblouit pas son porteur" }, tone: { label: "ton" , texte: { regime: "technique"} } }),
+  /** `feu` : ISS 12 l.10-28 ; `perceLesTenebres` : VDM 07 l.341-354 */
+  light: nommerChamps(z.strictObject({ op: z.literal('light'), radiusM: formuleSansTirageSchema, dirigee: z.literal(true).optional(), feu: z.literal(true).optional(), perceLesTenebres: z.literal(true).optional(), tone: ref('lightTone').optional() }), { op: { label: "opération"  }, feu: { label: "flamme nue", hint: "Le vent et les sorts l’éteignent" }, perceLesTenebres: { label: "perce les ténèbres", hint: "Aucune zone de ténèbres n’obscurcit son rayon" }, radiusM: { label: "rayon (m)", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, dirigee: { label: "lumière dirigée", hint: "Elle n’éblouit pas son porteur" }, tone: { label: "ton" , texte: { regime: "technique"} } }),
+  /** `altitude` — passif : le porteur se tient à `m` mètres au-dessus du sol (`placeCombatant`). VDM 06 l.391 ; VDM 04 l.316 */
+  altitude: nommerChamps(z.strictObject({ op: z.literal('altitude'), m: formulaSchema }), { op: { label: "opération" }, m: { label: "hauteur (m)", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
   /** `visionNocturne` — passif : sous une lumière non nulle, le porteur voit clairement à `porteeM` mètres et étend de
    *  `extensionM` mètres le rayon de toute source de lumière, répété par Niveau ; `facteur` multiplie ce que ses autres
    *  sources lui en donnent. `LDB 11 l.176` ; `CRB 021 l.432` ; MSRC 17 l.149 */
@@ -1963,12 +1973,13 @@ const DECLARATIONS_D_OPS = {
    *  l'op ou celle du contexte. VDM 08 l.476-484 ; ISS 11 l.29-31 */
   horsDuMonde: nommerChamps(z.strictObject({ op: z.literal('horsDuMonde'), ...CHAMPS_DE_DUREE_D_OBJET }), { op: { label: "opération" }, ...META_DE_DUREE_D_OBJET }),
   /** Allume ou éteint les feux du décor (`props.light.feu`) des cases du sort, sinon de son point ou de la case de la cible
-   *  (`noyau/feuDuDecor.ts`) ; `max` : ceux dont la lumière porte à ce rayon au plus. VDM 10 l.262-270 ; ISS 12 l.10-28 */
+   *  (`noyau/feuDuDecor.ts`) ; `max` : ceux dont la lumière porte à ce rayon au plus ; `portes` : les flammes nues tenues aussi. VDM 10 l.262-270 ; ISS 12 l.10-28 */
   feuDuDecor: nommerChamps(z.strictObject({
     op: z.literal('feuDuDecor'),
     geste: enumNomme({ allumer: 'allumer', eteindre: 'éteindre' }),
     max: z.number().min(1).optional(),
-  }), { op: { label: "opération" }, geste: { label: "geste" }, max: { label: "rayon de lumière au plus (m)", hint: "Vide : tous les feux" } }),
+    portes: z.literal(true).optional(),
+  }).refine((o) => !o.portes || o.geste === 'eteindre', { path: ['portes'], message: '« portes » éteint les feux que l’on porte : écrire « geste: eteindre ».' }), { op: { label: "opération" }, geste: { label: "geste" }, max: { label: "rayon de lumière au plus (m)", hint: "Vide : tous les feux" }, portes: { label: "et ceux que l’on porte" } }),
   /** Dit au siège du lanceur un fait vrai de l'état, sans le changer (`revelation.ts`) : la Corruption, la Motivation, la Destinée ou
    *  l'intention de la cible, les êtres d'un rayon, l'objet en jeu, un indice, ou la direction du Nord ou de la cible. VDM 05 l.340 ;
    *  VDM 04 l.527 ; LDB 50 l.23 ; LDB 43 l.291 ; LDB 47 l.241-247 ; RM 48 l.315 */
@@ -3153,8 +3164,8 @@ const DECLARATIONS_D_OPS = {
     flankRear: z.boolean().optional(),
     rangee: enumNomme({ couvert: 'couvert de la cible' }).optional(),
     saufAttaquant: refDEtatSchema.optional(),
-    /** CRB 041 l.25 */
-    vs: enumNomme({ source: 'la source de l’affliction' }).optional(),
+    /** CRB 041 l.25 ; LRCC 23 l.279 */
+    vs: enumNomme({ source: 'la source de l’affliction', adverseDuDehors: 'un adversaire que la même zone ne couvre pas' }).optional(),
     /** VDM 07 l.439 */
     usage: usageDeModificateurSchema.optional(),
     ...champsDuMilieu,
@@ -3490,7 +3501,9 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
    *  Dégâts du sort (`noyau/combat/vortex.ts`), pour la Durée `duree`, à défaut celle du sort. VDM 02 l.70-97 ; VDM 05 l.387
    *  `expulse` : elle projette hors d'elle, à sa pose, ceux qu'elle couvre. VDM 10 l.520 ; `duLanceur` : joué une fois par Round au
    *  nom de son lanceur, autour d'elle ; `quiLaVoit` : joué chaque Round sur qui la voit. EDOC 13 l.321-325 ;
-   *  `passive` : projeté sur ceux qu'elle couvre (`aurasDuCombat`). VDM 02 l.349-351 ; `lumiere` : elle éclaire, ou noircit ses
+   *  `passive` : projeté sur ceux qu'elle couvre (`aurasDuCombat`). VDM 02 l.349-351 ; `passiveDesPris` : sur ceux d'entre eux
+   *  qui ont raté le Test de `onCross` (`BattleZone.pris`). LDB 49 l.31 ; `franchitAuDelaDe` : VDM 06 l.329-340 ;
+   *  `vueMaxM` : à travers elle, la vue s'arrête à cette distance (`lineOfSight`). LDB 47 l.150-162 ; `lumiere` : elle éclaire, ou noircit ses
    *  cases (`entreesDeLaLumiere`). LDB 47 l.150-162 ; VDM 08 l.365-374 */
   zone: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('zone'),
@@ -3501,6 +3514,7 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
     blocksLoS: z.boolean().optional(),
     onCross: liens.flow().optional(),
     franchit: franchissementDeZoneSchema.optional(),
+    franchitAuDelaDe: enumNomme({ moitieDuMouvement: 'la moitié de son Mouvement' }).optional(),
     perRound: liens.flow().optional(),
     duLanceur: liens.flowDuWalker().optional(),
     quiLaVoit: liens.flow().optional(),
@@ -3521,6 +3535,8 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
       variante('Lumière', marquerProduit(nommerChamps(z.strictObject({ radiusMeters: formuleSansTirageSchema, tone: ref('lightTone').optional() }), { radiusMeters: { label: "rayon (m)", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, tone: { label: "ton", texte: { regime: "technique" } } }), 'declarationsDOpsRecursives', 'zone.lumiere')),
     ]).optional(),
     passive: liens.passifs().optional(),
+    passiveDesPris: liens.passifs().optional(),
+    vueMaxM: formuleSansTirageSchema.optional(),
     durationRounds: formulaSchema.optional(),
     rendu: ref('rendu').optional(),
     vortex: marquerProduit(nommerChamps(z.strictObject({
@@ -3549,7 +3565,9 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
     if (v.vortex && v.shape !== 'disc') ctx.addIssue({ code: 'custom', path: ['shape'], message: 'un vortex est un disque qui se déplace : écrire « shape: disc ».' });
   }).superRefine((v, ctx) => refuserLesLecturesDuDR(ctx, 'onCross', v.onCross, false, true))
     .refine((v) => v.franchit === undefined || v.onCross !== undefined, { path: ['franchit'], message: '« franchit » dit le sens de « onCross » : l’écrire.' })
-    .refine((v) => v.shape !== 'wall' || v.lengthMeters !== undefined, { path: ['lengthMeters'], message: '« wall » exige sa longueur' }), { op: { label: "opération"  }, shape: { label: "forme"  }, durationRounds: { label: "durée en Rounds" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, rendu: { label: "rendu" }, radiusMeters: { label: "rayon en mètres" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, lengthMeters: { label: "longueur en mètres" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, lengthPerSL: { label: "longueur par DR" }, blocksLoS: { label: "bloquer la vue" }, onCross: { label: "à la traversée" }, franchit: { label: "seulement", hint: "Vide : à tout passage dans la zone" }, perRound: { label: "par Round" }, duLanceur: { label: "par Round, au nom du lanceur" }, quiLaVoit: { label: "par Round, sur qui la voit" }, expulse: { label: "projeter hors de la zone" }, barriere: { label: "barrière" }, qui: { label: "ne concerne que", hint: "Vide : tout le monde" }, noCorruption: { label: "sans Corruption" }, lumiere: { label: "lumière", hint: "Une source à son centre, ou des ténèbres qu’aucune lumière ne perce" }, passive: { label: "tant qu’on y est" }, vortex: { label: "vortex", hint: "La zone se déplace et le sort touche ce qu’elle balaie" } }), 'declarationsDOpsRecursives', 'zone'),
+    .refine((v) => v.franchitAuDelaDe === undefined || v.onCross !== undefined, { path: ['franchitAuDelaDe'], message: '« franchitAuDelaDe » dit de quel pas « onCross » prend : l’écrire.' })
+    .refine((v) => v.passiveDesPris === undefined || (v.onCross != null && flowHasTest(v.onCross as Flow)), { path: ['passiveDesPris'], message: '« passiveDesPris » pèse sur qui rate le Test de « onCross » : l’écrire.' })
+    .refine((v) => v.shape !== 'wall' || v.lengthMeters !== undefined, { path: ['lengthMeters'], message: '« wall » exige sa longueur' }), { op: { label: "opération"  }, shape: { label: "forme"  }, durationRounds: { label: "durée en Rounds" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, rendu: { label: "rendu" }, radiusMeters: { label: "rayon en mètres" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, lengthMeters: { label: "longueur en mètres" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, lengthPerSL: { label: "longueur par DR" }, blocksLoS: { label: "bloquer la vue" }, onCross: { label: "à la traversée" }, franchit: { label: "seulement", hint: "Vide : à tout passage dans la zone" }, franchitAuDelaDe: { label: "si l’on y passe de plus de", hint: "Vide : quelle que soit l’allure" }, perRound: { label: "par Round" }, duLanceur: { label: "par Round, au nom du lanceur" }, quiLaVoit: { label: "par Round, sur qui la voit" }, expulse: { label: "projeter hors de la zone" }, barriere: { label: "barrière" }, qui: { label: "ne concerne que", hint: "Vide : tout le monde" }, noCorruption: { label: "sans Corruption" }, lumiere: { label: "lumière", hint: "Une source à son centre, ou des ténèbres qu’aucune lumière ne perce" }, passive: { label: "tant qu’on y est" }, passiveDesPris: { label: "tant qu’on y est, Test d’entrée raté" }, vueMaxM: { label: "vue au plus (m)", hint: "À travers elle, on ne voit pas plus loin", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, vortex: { label: "vortex", hint: "La zone se déplace et le sort touche ce qu’elle balaie" } }), 'declarationsDOpsRecursives', 'zone'),
   /** Un effet durable nommé `effet` (id stable) posé sur le porteur, que la Condition `effetDurable` lit : sans échéance
    *  jusqu'à ce que `leverLEffetDurable` le lève, sinon pour `durationRounds` Rounds ou jusqu'à la fin du prochain Turn de
    *  l'auteur des ops (`jusquALaFinDuProchainTour`) ; le même effet de même échéance est remplacé. `finDeRencontre` : il
@@ -5412,6 +5430,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   disponibilite: 'Modif. des Tests de Disponibilité',
   statutAuxTests: 'Échelons de Statut en plus à des Tests sociaux',
   issueDeSeance: 'Issue d’un Test au choix, une fois par séance',
+  altitude: 'Hauteur au-dessus du sol',
   visionNocturne: 'Vision nocturne : voir clairement, étendre les lumières',
   etatTenace: 'État que le repos ne retire pas',
   marcheSousEtat: 'Marche sous un État pris de plein gré',
@@ -5791,9 +5810,10 @@ const QUANTITES_FIGEES = {
   charMod: { mod: z.number() },
   grantTalent: { enPlus: z.number().int().min(1) },
   light: { radiusM: z.number().min(1) },
+  altitude: { m: z.number().min(0) },
 } as const;
 type OpAQuantiteFigee = keyof typeof QUANTITES_FIGEES;
-const OPS_A_QUANTITE_FIGEE = ['testMod', 'charMod', 'grantTalent', 'light'] as const satisfies readonly OpAQuantiteFigee[];
+const OPS_A_QUANTITE_FIGEE = ['testMod', 'charMod', 'grantTalent', 'light', 'altitude'] as const satisfies readonly OpAQuantiteFigee[];
 
 /** Le payload construit `noeud` de l'op `op` tel que le porte une liste passive : un CLONE (`payloadAuPeche`) dont les
  *  quantités sont des nombres (`QUANTITES_FIGEES`). */

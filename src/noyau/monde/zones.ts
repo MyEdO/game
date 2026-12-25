@@ -27,7 +27,7 @@ import type { Combatant, EffectSource, HitLocation } from '../../engine/types';
 import { ctxDeLaDuree, type FormuleSansTirage, type GameOp, type OpPassive, type OpsCtx, type RaisonSansObjet } from '../../engine/ops';
 import type { FormuleParDR } from '../../data/schemas/grammaire/mecanique';
 import { quantiteParDR, valeurSansTirage, type DrsDuCtx } from '../../engine/formule';
-import { EMPTY_FLOW, evalCondition, flowHasTest, type Condition, type Flow } from '../../engine/flowCore';
+import { EMPTY_FLOW, evalCondition, flowHasTest, type Condition, type Flow, type FlowTest } from '../../engine/flowCore';
 import { tickRound, type Duration } from '../../engine/duration';
 import { isDescriptiveZone, type Scene, type ZoneArea, type SceneEffectZone } from './scene';
 import { isOutOfAction } from '../../engine/conditions';
@@ -37,15 +37,16 @@ import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue
 import type { EntreeDuJournal } from '../../engine/journal';
 import { sourceDuLot } from '../../engine/faits';
 import { tempsSuspendu } from '../../engine/suspension';
+import { TIME_COST } from '../../engine/timeCost';
 
 /** Une part de zone : une case, ou la forme exacte qu'une échelle continue donne à la zone, ancrée au centre de son disque
- *  ou au départ de sa ligne, qui va `vers` un point. */
-export type PartDeZone = PiedPose & { forme?: Exclude<FormeDeZdE, { kind: 'mur' }>; vers?: Pt };
+ *  ou au départ de sa ligne, qui va `vers` un point ; `vueMaxM`, d'une brume : la vue la perce jusqu'à cette distance (m). */
+export type PartDeZone = PiedPose & { forme?: Exclude<FormeDeZdE, { kind: 'mur' }>; vers?: Pt; vueMaxM?: number };
 
 export interface BattleZone {
   /** id STABLE de la zone authoree (`SceneEffectZone.id`), propage par `sceneZonesToBattle` — identite
    *  de la zone la ou `label` est de l'AFFICHAGE (#598). Absent = zone creee au RUNTIME (op `zone`
-   *  d'un sort), sauf un vortex et un impact differe, que leurs etapes designent : les consommateurs retombent sur la position dans `battle.zones`, jamais sur le libelle. */
+   *  d'un sort), sauf un vortex, un impact differe, une barriere a Test et une zone qui inscrit qui elle prend, que leurs etapes designent : les consommateurs retombent sur la position dans `battle.zones`, jamais sur le libelle. */
   id?: string;
   label: string;
   tiles: PartDeZone[];
@@ -58,6 +59,8 @@ export interface BattleZone {
    *  joué sur chaque occupant à chaque fin de Round (cf. `op:'zone'`). LDB 48 l.286, l.749 ; VDM 10 l.278 */
   onCross?: Flow;
   franchit?: OpDeZone['franchit'];
+  /** L'allure au-delà de laquelle `onCross` prend (`franchieAuDela`). VDM 06 l.329-340 */
+  franchitAuDelaDe?: OpDeZone['franchitAuDelaDe'];
   perRound?: Flow;
   /** Flow joué une fois par Round au nom du lanceur, autour de la zone ; Flow joué par Round sur chaque combattant qui la voit.
    *  EDOC 13 l.321-325 */
@@ -76,6 +79,11 @@ export interface BattleZone {
   lumiere?: { centre: Pt; radiusM: number; tone?: string } | 'tenebres';
   /** Ce que la zone projette sur ceux qu'elle couvre (`aurasDuCombat`). VDM 02 l.349-351 */
   passive?: OpPassive[];
+  /** Les ids de ceux qui ont raté son Test d'entrée et ne l'ont pas quittée, et ce qu'elle projette sur eux seuls. LDB 49 l.31 */
+  pris?: string[];
+  passiveDesPris?: OpPassive[];
+  /** La plus grande distance (m) où la vue porte à travers elle. Lustria 35 l.127-135 */
+  vueMaxM?: number;
   /** Référent des formules de l'effet (« votre BFM » = le lanceur) — résolu à l'application. */
   casterId?: string;
   /** DR obtenu au Test d'Incantation qui a posé la zone, que `perRound` et `onCross` lisent réduit pour chaque visé (`spellSLFor`) ;
@@ -281,9 +289,13 @@ export const voilesDe = (scene: Scene, parts: readonly PartDeZone[], cat: Catalo
   return { cordes: cordesDeLaPart(t), bas, haut: bas + METRES_PER_LEVEL };
 });
 
-/** Cases bloquant la Ligne de Vue (toutes zones opaques confondues). */
+/** Cases bloquant la Ligne de Vue (toutes zones opaques confondues), celles d'une brume à sa distance (`vueMaxM`). */
 export const losBlockingTiles = (zones: BattleZone[] | undefined): PartDeZone[] =>
-  (zones ?? []).filter((z) => z.blocksLoS).flatMap((z) => z.tiles);
+  (zones ?? []).flatMap((z) => (z.blocksLoS ? z.tiles : z.vueMaxM === undefined ? [] : z.tiles.map((t) => ({ ...t, vueMaxM: z.vueMaxM }))));
+
+/** Celles des `parts` qui arrêtent un regard long de `metres`. Lustria 35 l.127-135 */
+export const partsOpaquesA = (parts: readonly PartDeZone[], metres: number): readonly PartDeZone[] =>
+  parts.some((p) => p.vueMaxM !== undefined) ? parts.filter((p) => p.vueMaxM === undefined || metres > p.vueMaxM) : parts;
 
 /** Disque de Chebyshev de `radiusTiles` cases (`porteeEnCases` d'un rayon en mètres). `z` propagé
  *  sur chaque case (défaut absent/0, byte-identique sans lui) — un disque posé à l'étage `z` ne
@@ -381,6 +393,46 @@ export function sceneZoneTiles(zone: SceneEffectZone): Pt[] {
   return zone.tiles ?? zoneAreaTiles(zone.area, zone.z);
 }
 
+/** Les zones en jeu : celles du combat, sinon celles que la scène garde posées. SEUL lecteur des zones. #6255 */
+export const zonesEnJeu = (s: { battle?: { zones?: BattleZone[] } | null; scene?: Pick<Scene, 'zonesPosees'> | null }): BattleZone[] =>
+  s.battle?.zones ?? s.scene?.zonesPosees ?? [];
+
+/** `scene` aux zones posées `zones` ; elle-même quand rien ne change. */
+export function avecLesZonesPosees(scene: Scene, zones: BattleZone[]): Scene {
+  if (!zones.length && !scene.zonesPosees) return scene;
+  const { zonesPosees: _, ...nue } = scene;
+  return zones.length ? { ...nue, zonesPosees: zones } : nue;
+}
+
+/** La durée `d` d'une zone hors combat, à l'heure `now` : ses Rounds en minutes ; `null` : elle finit avec le combat. LDB 47 l.15 */
+const dureeHorsCombat = (d: Duration, now: number): Duration | null =>
+  d.scale === 'rounds' ? { scale: 'clock', until: now + d.left * TIME_COST.combatRound } : d.scale === 'tours' ? null : d;
+
+/** La zone `z` telle que la scène la garde posée à l'heure `now`, aucune pour un vortex, un impact ou une arrivée en attente, ni à une
+ *  durée échue. */
+export function zoneHorsCombat(z: BattleZone, now: number): BattleZone[] {
+  const duration = z.vortex || z.impact || z.arrivee ? null : dureeHorsCombat(z.duration, now);
+  return !duration || zoneEpuisee({ duration }, now) ? [] : [{ ...z, duration }];
+}
+
+/** `scene` qui garde les zones du combat `zones` à sa fin, hors de celles que son document pose (`sceneZonesToBattle`). */
+export function sceneApresLeCombat(scene: Scene, zones: BattleZone[] | undefined, now: number): Scene {
+  const authorees = new Set((scene.effectZones ?? []).map((z) => z.id));
+  return avecLesZonesPosees(scene, (zones ?? []).filter((z) => z.id === undefined || !authorees.has(z.id)).flatMap((z) => zoneHorsCombat(z, now)));
+}
+
+/** Les zones où ceux de `presents` qui y sont pris (`BattleZone.pris`) sont tous encore ; `zones` même quand aucun n'en est sorti. LDB 49 l.31 */
+export function sansLesSortis(zones: BattleZone[], presents: readonly Combatant[], scene: Scene | null, cat: Catalogue): BattleZone[] {
+  let change = false;
+  const suivies = zones.map((z) => {
+    const pris = z.pris?.filter((id) => presents.some((c) => c.id === id && zoneCovers(z, c, scene, cat)));
+    if (!pris || pris.length === z.pris!.length) return z;
+    change = true;
+    return { ...z, pris };
+  });
+  return change ? suivies : zones;
+}
+
 /** Le Flow des ops `ops` d'une zone de scène, sur qui elle prend. */
 const surLOccupant = (ops: GameOp[]): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops } });
 
@@ -388,6 +440,13 @@ const surLOccupant = (ops: GameOp[]): Flow => ({ kind: 'effet', effet: { type: '
 const traverseeDeScene = ({ onCross, crossTest }: SceneEffectZone): Flow | undefined => {
   const effet = onCross && surLOccupant(onCross);
   return crossTest ? { kind: 'test', test: crossTest, reussite: EMPTY_FLOW, echec: effet ?? EMPTY_FLOW } : effet;
+};
+
+/** La barrière d'une zone de scène, ses ops de réussite en Flow. VDM 04 l.373-380 */
+const barriereDeLaScene = ({ barriere }: SceneEffectZone): BattleZone['barriere'] => {
+  if (!barriere) return undefined;
+  const { reussite, ...bord } = barriere;
+  return { ...bord, ...(reussite ? { reussite: surLOccupant(reussite) } : {}) };
 };
 
 /** Convertit les zones d'effet AUTHORÉES d'une scène en `BattleZone` PERMANENTES (semées dans
@@ -404,8 +463,9 @@ export function sceneZonesToBattle(zones: SceneEffectZone[] | undefined, dims?: 
     duration: { scale: 'permanent' as const },
     blocksLoS: z.blocksLoS,
     onCross: traverseeDeScene(z),
+    franchit: z.franchit,
     perRound: z.perRound && surLOccupant(z.perRound),
-    barriere: z.barriere,
+    barriere: barriereDeLaScene(z),
     qui: z.qui,
     rendu: z.rendu,
   }));
@@ -419,6 +479,26 @@ export function coteDeLaBarriere(z: BattleZone, mover: Combatant | undefined, co
   if (zoneSansEffetSur(z, mover, cat) || !barriereConcerne(z, mover, poseurDeLaZone(z, combatants), cat)) return null;
   if (!mover.pos || !enDecaDuBord(z, mover, mover.pos, scene, cat)) return 'dehors';
   return z.barriere.deuxSens ? 'dedans' : null;
+}
+
+/** Poser `mover` en `to` lui fait-il passer une barrière des `zones` qui l'arrête (`coteDeLaBarriere`) ? */
+export const barrierePassee = (zones: readonly BattleZone[], mover: Combatant, to: Pt, combatants: readonly Combatant[], scene: Scene | null, cat: Catalogue): boolean =>
+  zones.some((z) => {
+    const cote = coteDeLaBarriere(z, mover, combatants, scene, cat);
+    return !!cote && (cote === 'dehors') === enDecaDuBord(z, mover, to, scene, cat);
+  });
+
+/** Les `zones` dont le Test retiendrait `mover` au bord, fermées comme s'il l'avait raté, et ces Tests avec leur poseur. VDM 04 l.373-380 */
+export function barrieresATest(zones: readonly BattleZone[], mover: Combatant, combatants: readonly Combatant[], cat: Catalogue): { fermees: BattleZone[]; tests: { test: FlowTest; caster?: Combatant }[] } {
+  const tests: { test: FlowTest; caster?: Combatant }[] = [];
+  const fermees = zones.map((z) => {
+    const caster = poseurDeLaZone(z, combatants);
+    if (!z.barriere?.test || zoneSansEffetSur(z, mover, cat) || !barriereConcerne(z, mover, caster, cat)) return z;
+    const { test, ...bord } = z.barriere;
+    tests.push({ test, ...(caster ? { caster } : {}) });
+    return { ...z, barriere: bord };
+  });
+  return { fermees, tests };
 }
 
 /** Le corps `c` posé en `pos` a-t-il passé le bord de `z` : une case de son empreinte y est, ou, à une échelle continue, son centre ? */
@@ -550,7 +630,8 @@ export function priseDeLaTraversee(
   if (!zoneTargets(z, mover, caster, cat)) return null;
   if (z.franchit ? bordFranchi(z, corps, [depart, ...path], z.franchit, scene, cat) === undefined : !zoneTraversee(z, corps, path, scene, cat)) return null;
   const sansEffet = zoneSansEffetSur(z, mover, cat);
-  return { zone: z, cible: mover, ...(caster ? { caster } : {}), ctx: ctxDuPoseur(z, mover, [mover], cat), flow: z.onCross, ...(sansEffet ? { sansEffet } : {}) };
+  const franchissement = z.passiveDesPris && z.id ? { franchissement: { entrant: mover.id, zone: z.id } } : {};
+  return { zone: z, cible: mover, ...(caster ? { caster } : {}), ctx: { ...ctxDuPoseur(z, mover, [mover], cat), ...franchissement }, flow: z.onCross, ...(sansEffet ? { sansEffet } : {}) };
 }
 
 /** La traversée de `z` ouvre-t-elle un Test ? Elle se joue alors après celles qui n'en ouvrent pas. LDB 48 l.749 */

@@ -1205,8 +1205,9 @@ export interface ActiveEffect {
   /** Lumière émise par un SORT pendant sa durée (op `light` — Lumière, LDB 241) : `radiusM` = le rayon
    *  en MÈTRES, recopié de l'op, lu par `combatantLights` (vision) au MÊME point que la lumière d'un
    *  objet porté — c'est là qu'il devient des cases (`rayonEnCases`). `tone` (#1245, L4) : id
-   *  d'un `lightTones`, APPARENCE seule, recopié de l'op et résolu au bord du rendu ; absent = `flamme`. */
-  light?: { radiusM: number; tone?: string };
+   *  d'un `lightTones`, APPARENCE seule, recopié de l'op et résolu au bord du rendu ; absent = `flamme`. `feu` : ISS 12 l.10-28 ;
+   *  `perceLesTenebres` : VDM 07 l.341-354. */
+  light?: { radiusM: number; tone?: string; feu?: true; perceLesTenebres?: true };
 }
 
 /** Un disque de `rayon` cases autour d'un point de la scène. */

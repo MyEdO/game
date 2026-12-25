@@ -740,7 +740,7 @@ export function sourceDuLot(ctx: { source?: EffectSource; label: string }): Sour
 export function sourceDuLot(ctx: { source?: EffectSource; label?: string }): SourceDuFait | undefined;
 export function sourceDuLot(ctx: { source?: EffectSource; label?: string }): SourceDuFait | undefined {
   const libelle = ctx.label !== undefined ? { libelle: dataLabel(ctx.label) } : undefined;
-  return ctx.source ? { entite: ctx.source, ...libelle } : libelle;
+  return ctx.source ? { entite: structuredClone(ctx.source), ...libelle } : libelle; // #2097
 }
 
 /** L'entrée du fait `f` sur `cible`, nommée comme le groupe la connaît (`nomDe`) ; `source`, ce qui applique son lot. */

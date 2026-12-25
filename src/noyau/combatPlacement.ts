@@ -16,13 +16,13 @@ import {
   pointDeCase,
 } from './monde/path';
 import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
-import { casesDansLaPorteeSansPlancher, chebyshev } from '../engine/grid';
+import { casesDansLaPorteeSansPlancher, chebyshev, distanceEntre } from '../engine/grid';
 import {
   footprintTiles,
   footprintN,
   rayonDuCorps,
 } from './monde/footprint';
-import { actorIn, corpsDuCouple, corpsEntraines, estSuspendu, inBattleId } from './monde/combatants';
+import { acteursEnJeu, actorIn, corpsDuCouple, corpsEntraines, estSuspendu, inBattleId } from './monde/combatants';
 import { emitCombatEvent } from './combatEvents';
 import type { EntreeDuJournal } from '../engine/journal';
 import { sizeGap } from '../engine/size';
@@ -31,10 +31,15 @@ import { finDEffet, isOutOfAction, removeActiveEffects } from '../engine/conditi
 import { chuteDe, type OpsCtx } from '../engine/ops';
 import type { Applique } from '../engine/faits';
 import {
+  avecLesZonesPosees,
   barriereFranchie,
   poseurDeLaZone,
   priseDeLaTraversee,
+  entreeDeZone,
   traverseeATest,
+  zoneEpuisee,
+  zonesEnJeu,
+  type BattleZone,
 } from './monde/zones';
 import { journaliser } from './combatLog';
 import { bus, EVT } from './bus';
@@ -45,7 +50,7 @@ import { jouerLaPriseDeZone } from './combat/triggeredTest';
 import { toucherQuiEntre } from './combat/vortex';
 import { normaliserLesAppuis } from './monde/poseDuDecor';
 import { placerLeCouple } from './monde/spawn';
-import { combatGeomOf, corpsQuiRecule } from './mount';
+import { casesParcourues, combatGeomOf, corpsQuiRecule, mountMovement } from './mount';
 import { vehiculeDeBord } from './monde/shipPostes';
 import { registreAvecLesFiches } from './monde/sceneNpc';
 import { garanti } from '../lib/garanti';
@@ -258,6 +263,18 @@ export function emettreLeDeplacement(get: Get, set: SetFn, mobile: Combatant): b
   return joues > 0;
 }
 
+/** Ceux que mène `mover` : son couple au combat, sinon les héros du groupe. */
+const enMarche = (s: Jeu, mover: Combatant): Combatant[] =>
+  s.battle ? corpsDuCouple(s.battle, mover) : s.party.filter((h) => !h.dead);
+
+/** `mover`, au bout de `trajet`, a-t-il dépensé à son tour plus de la moitié de son Mouvement ? Hors combat, le groupe marche sans
+ *  presser le pas. VDM 06 l.329-340 */
+function passePlusDeLaMoitie({ battle, scene, catalogue }: Jeu & { catalogue: Catalogue }, mover: Combatant, trajet: readonly Pt[]): boolean {
+  if (!battle || !corpsDuCouple(battle, mover).some((c) => c.id === battle.order[battle.turn])) return false;
+  const echelle = echelleDe(scene), parcouru = trajet.slice(1).reduce((n, p, i) => n + distanceEntre(echelle, trajet[i], p), 0);
+  return casesParcourues(battle) + parcouru > mountMovement(battle, mover, echelle, catalogue) / 2;
+}
+
 /** Traversée de zones persistantes au terme d'un déplacement : chacune prend une fois chaque corps du couple de `mover`, à
  *  l'empreinte de sa monture (`priseDeLaTraversee`, `combatGeomOf`), celles qu'un Test garde après les vortex où il entre
  *  (`toucherQuiEntre`) ; la Téléportation, qui est une apparition, n'en traverse aucune. Le lanceur se résout par `actorIn`
@@ -266,11 +283,11 @@ export function emettreLeDeplacement(get: Get, set: SetFn, mobile: Combatant): b
  *  (`poursuivreLeFranchissement`). Rend si l'une d'elles l'attend ou l'a jugé. LDB 47 ; LDB 48 l.749 ; VDM 04 l.373-380 ; #211 */
 export function applyZoneCrossings(get: Get, set: SetFn, mover: Combatant, path: Pt[], depart: Pt = path[0], eprouvees: readonly string[] = []): boolean {
   const { battle, scene, catalogue: cat } = get();
-  if (!battle) return false;
-  const couple = corpsDuCouple(battle, mover), trajet = [depart, ...path];
-  const [garde] = couple.flatMap((c) => (battle.zones ?? []).flatMap((z) => {
+  const couple = enMarche(get(), mover), trajet = [depart, ...path];
+  const corpsDe = (c: Combatant): Pick<Combatant, 'pos' | 'size' | 'footprint'> => (battle ? combatGeomOf(battle, c) : { ...c, pos: get().partyPos });
+  const [garde] = couple.flatMap((c) => zonesEnJeu(get()).flatMap((z) => {
     const cle = `${z.id}:${c.id}`;
-    const f = eprouvees.includes(cle) ? null : barriereFranchie(z, c, trajet, poseurDeLaZone(z, battle.combatants), scene, cat, combatGeomOf(battle, c));
+    const f = eprouvees.includes(cle) ? null : barriereFranchie(z, c, trajet, poseurDeLaZone(z, acteursEnJeu(get())), scene, cat, corpsDe(c));
     return f ? [{ ...f, cle }] : [];
   })).sort((a, b) => a.arret - b.arret);
   if (garde) {
@@ -279,30 +296,58 @@ export function applyZoneCrossings(get: Get, set: SetFn, mover: Combatant, path:
     journaliser(get, set, [], 'information', { extra: jouerLaPriseDeZone(get, set, { ...prise, ctx: { ...prise.ctx, franchissement } }) });
     return true;
   }
-  for (const c of couple) quitterLesAires(get, set, c);
+  if (battle) for (const c of couple) quitterLesAires(get, set, c);
+  const presse = passePlusDeLaMoitie(get(), mover, trajet);
   const traverser = (gardees: boolean): void => {
-    for (const c of couple) for (const z of get().battle?.zones ?? []) {
-      if (traverseeATest(z) !== gardees) continue;
-      const prise = priseDeLaTraversee(z, c, path, (id) => actorIn(get(), id), get().scene, get().catalogue, combatGeomOf(battle, c), depart);
+    for (const c of couple) for (const z of zonesEnJeu(get())) {
+      if (traverseeATest(z) !== gardees || (z.franchitAuDelaDe && !presse)) continue;
+      const prise = priseDeLaTraversee(z, c, path, (id) => actorIn(get(), id), get().scene, get().catalogue, corpsDe(c), depart);
       if (!prise) continue;
       journaliser(get, set, [], 'information', { extra: jouerLaPriseDeZone(get, set, prise) });
       bus.emit(EVT.SCENE_DIRTY);
     }
   };
   traverser(false);
-  toucherQuiEntre(get, set, mover, path);
+  if (battle) toucherQuiEntre(get, set, mover, path);
   traverser(true);
   return eprouvees.length > 0;
 }
 
+/** Écrit les zones en jeu (`zonesEnJeu`) : celles du combat, sinon celles que garde la scène. */
+export function ecrireLesZones(get: Get, set: SetFn, zones: BattleZone[]): void {
+  const { battle, scene } = get();
+  if (battle) set({ battle: { ...battle, zones } });
+  else if (scene) set({ scene: avecLesZonesPosees(scene, zones) });
+}
+
+/** Dissipe les zones que la scène garde posées à leur échéance. LDB 47 l.15 */
+export function purgerLesZonesPosees(get: Get, set: SetFn): void {
+  const { battle, scene, gameTime } = get();
+  const posees = battle ? [] : scene?.zonesPosees ?? [];
+  const finies = posees.filter((z) => zoneEpuisee(z, gameTime));
+  if (!finies.length) return;
+  ecrireLesZones(get, set, posees.filter((z) => !finies.includes(z)));
+  get().ecrireAuJournal(finies.map((z) => entreeDeZone(z, 'dissipee')));
+  bus.emit(EVT.SCENE_DIRTY);
+}
+
 /** Le Test d'une barrière de zone est jugé : `franchi`, le déplacement se poursuit ; sinon le couple revient au dernier point avant
- *  son bord. Les zones du trajet qu'il a fait le prennent alors (`applyZoneCrossings`). VDM 04 l.373-380 ; LDB 42 l.116 */
-export function poursuivreLeFranchissement(get: Get, set: SetFn, { mobile, trajet, arret, eprouvees }: NonNullable<OpsCtx['franchissement']>, franchi: boolean): void {
+ *  son bord ; ou celui de l'entrée d'une zone, dont l'échec y inscrit l'entrant (`BattleZone.pris`). Les zones du trajet qu'il a fait le prennent alors (`applyZoneCrossings`). VDM 04 l.373-380 ; LDB 42 l.116 */
+export function poursuivreLeFranchissement(get: Get, set: SetFn, franchissement: NonNullable<OpsCtx['franchissement']>, franchi: boolean): void {
   const { battle, scene, catalogue: cat } = get();
-  const mover = inBattleId(battle, mobile);
-  if (!battle || !mover) return;
+  if ('zone' in franchissement) {
+    const { zone, entrant } = franchissement;
+    ecrireLesZones(get, set, zonesEnJeu(get()).map((z) => (z.id !== zone ? z : { ...z, pris: [...(z.pris ?? []).filter((id) => id !== entrant), ...(franchi ? [] : [entrant])] })));
+    return;
+  }
+  const { mobile, trajet, arret, eprouvees } = franchissement;
+  const mover = actorIn(get(), mobile);
+  if (!mover) return;
   const [depart, ...chemin] = franchi ? trajet : trajet.slice(0, arret + 1);
-  if (!franchi && placerLeCouple(battle, scene, mover, trajet[arret], cat)) {
+  if (!battle) {
+    if (!franchi) set({ partyPos: trajet[arret] });
+    bus.emit(EVT.SCENE_DIRTY);
+  } else if (!franchi && placerLeCouple(battle, scene, mover, trajet[arret], cat)) {
     for (const { id } of corpsEntraines(battle, mover)) bus.emit(EVT.ANIM_MOVE, { id, path: [trajet[trajet.length - 1], trajet[arret]] });
     bus.emit(EVT.SCENE_DIRTY);
   }

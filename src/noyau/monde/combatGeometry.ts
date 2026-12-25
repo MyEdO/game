@@ -33,7 +33,7 @@ import { requiredTerrains } from '../../engine/ops';
 import { isOutOfAction } from '../../engine/conditions';
 import { perceLaFumee } from '../../engine/perception';
 import type { Designe } from '../../engine/journal';
-import { casesBarrees, contourDeLaPart, coteDeLaBarriere, enDecaDuBord, losBlockingTiles, type PartDeZone } from './zones';
+import { casesBarrees, contourDeLaPart, barrierePassee, coteDeLaBarriere, losBlockingTiles, zonesEnJeu, type PartDeZone } from './zones';
 import { terrainsFermesA } from './passages';
 import { chebyshev, distanceEntre, porteeEnCases, type GridPt } from '../../engine/grid';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -63,13 +63,13 @@ type ZonesPosees = Pick<BattleState, 'combatants' | 'zones'>;
 
 /** Les tuiles que les barrières ferment à `mover` (`casesBarrees`), en clés z-aware. */
 const tuilesBarrees = (scene: Scene | null, battle: ZonesPosees, mover: Combatant | undefined, cat: Catalogue): string[] =>
-  casesBarrees(battle.zones, mover, battle.combatants, scene, cat).flatMap((t) => (t.forme ? [] : [tileKey(t.x, t.y, t.z ?? 0)]));
+  casesBarrees(zonesEnJeu({ battle }), mover, battle.combatants, scene, cat).flatMap((t) => (t.forme ? [] : [tileKey(t.x, t.y, t.z ?? 0)]));
 
 /** Les corps qui tiennent, au déplacement libre, le bord des barrières de `battle` contre `mover` : le disque entier, ou son pourtour à qui y est
  *  retenu et celui d'une ligne. LDB 48 l.387-393, l.558 */
 function corpsDesBarrieres(scene: Scene, battle: ZonesPosees, mover: Combatant, cat: Catalogue): CorpsEnPlace[] {
   const mpt = sceneMetresPerTile(scene), rayonM = rayonDuCorps(mover, mpt, cat);
-  return (battle.zones ?? []).flatMap((z) => {
+  return zonesEnJeu({ battle }).flatMap((z) => {
     const cote = coteDeLaBarriere(z, mover, battle.combatants, scene, cat);
     return !cote ? [] : z.tiles.flatMap((t): CorpsEnPlace[] => {
       if (!t.forme) return [];
@@ -213,10 +213,7 @@ export function moveEnv(scene: Scene | null, battle: BattleState, mover: Combata
  *  corps y tient-il parmi les autres, sans avoir passé une barrière (`coteDeLaBarriere`) ? */
 export function arriveeOccupee(scene: Scene, battle: BattleState, mover: Combatant, to: Pt, cat: Catalogue): boolean {
   const env = moveEnv(scene, battle, mover, cat);
-  const passe = scene.deplacement === 'libre' && (battle.zones ?? []).some((z) => {
-    const cote = coteDeLaBarriere(z, mover, battle.combatants, scene, cat);
-    return !!cote && (cote === 'dehors') === enDecaDuBord(z, mover, to, scene, cat);
-  });
+  const passe = scene.deplacement === 'libre' && barrierePassee(zonesEnJeu({ battle }), mover, to, battle.combatants, scene, cat);
   if (passe) return true;
   if (scene.deplacement === 'libre') return !espaceDeLaScene(scene, cat).pour(rayonDuCorps(mover, sceneMetresPerTile(scene), cat)).tient(to, [...env.corps ?? [], ...env.corpsTraverses ?? []]);
   const k = tileKey(to.x, to.y, to.z ?? 0);
@@ -489,7 +486,7 @@ export function adversairesADesigner({ scene, combatants, fumees }: { scene: Sce
 /** Ce qui bloque la Ligne de Vue (zones opaques : Fumée du Souffle…) — L11 : lu de `battle.zones` ; rien pour un
  *  `observateur` qui voit à travers la fumée (op `percer`). VDM 04 l.434 */
 export function smokeOf(battle: Pick<BattleState, 'zones'>, observateur?: Combatant, cat: Catalogue = catalogueDuProcessus()): PartDeZone[] {
-  const cases = losBlockingTiles(battle.zones);
+  const cases = losBlockingTiles(zonesEnJeu({ battle }));
   return cases.length && observateur && perceLaFumee(observateur, cat) ? [] : cases;
 }
 

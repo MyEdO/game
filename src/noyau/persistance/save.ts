@@ -18,6 +18,7 @@ import { biensDeLaRumeur, rangeeDeRumeur, SENS_DE_RUMEUR, TABLES_DE_RUMEURS } fr
 import { CATEGORY_BY_SOURCE_KIND, type Combatant } from '../../engine/types';
 import { etatInitialDuJeu, initialNet, type EtatDeJeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
+import { avecLesZonesPosees } from '../monde/zones';
 import { pruneSeatAssignments } from '../monde/seating';
 import { rencontreEngagee } from '../monde/combatants';
 import { narratifDuPaquet } from '../monde/registreDesScenes';
@@ -858,7 +859,7 @@ function detenusRefuses(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean
  *  (`Compagnie.pilotage.libreDepuis`) hors de sa forme ou à venir (MyEdO/game#7022), ou une entité qu'une instance de scène réinjecte (`SceneMutation.entitesChangees`) par la porte des entités (`sceneEntitySchema`) ? */
 function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   const paquet = data.campaignDoc;
-  const scenes = [...(data.scene ? [data.scene] : []), ...(paquet?.scenes ?? [])];
+  const scenes = [...(data.scene ? [avecLesZonesPosees(data.scene, [])] : []), ...(paquet?.scenes ?? [])];
   const lieux = data.worldMap?.places ?? [];
   if (lieux.some((p) => p.site?.repli && !lieux.some((l) => l.id === p.site?.repli?.id))) return true;
   const services = lieux.flatMap((p) => p.services ?? []);

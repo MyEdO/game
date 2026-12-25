@@ -599,7 +599,7 @@ const chanceEnMelee = (auteur: Combatant, cible: Combatant, cat: Catalogue): num
 
 /** La chance que le Test `ft` de `jeteur`, sous l'auteur du Flow, soit réussi : au DR exigé (`probabiliteDeReussite`), ou, opposé
  *  à l'auteur, approchée (`chanceDeLOppose`). */
-function chanceDuTest(ft: FlowTest, jeteur: Combatant, auteur: Combatant, difficulty: Difficulty, cat: Catalogue): number {
+export function chanceDuTest(ft: FlowTest, jeteur: Combatant, auteur: Combatant, difficulty: Difficulty, cat: Catalogue): number {
   if (ft.opposed) {
     const { attacker, attackerSkill, attackerSL } = ft.opposed;
     const accorde = attackerSL === undefined ? 0 : 10 * valeurAuDR(attackerSL, auteur, drsMedians(cat), cat);

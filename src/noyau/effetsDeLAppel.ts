@@ -37,7 +37,7 @@ import { meteoSurLesBandes, type FxDuLieu, type MeteoDuRegard } from './monde/me
 import { weatherCondition, type Weather } from '../engine/travelStages';
 import { visibilityDef } from '../engine/seaWeather';
 import { FLAME_LIFT_M } from './monde/vision';
-import { discTiles, semisDeLaPart, type BattleZone } from './monde/zones';
+import { discTiles, semisDeLaPart, zonesEnJeu, type BattleZone } from './monde/zones';
 import { campOf } from '../engine/relations';
 import { caseDeZoneEnVue, caseEnVue, corpsEnVue, porteurEnVue } from './visionDuGroupe';
 import type { Evenement } from './partie';
@@ -381,7 +381,7 @@ function renduDeLaZone(z: Pick<ChargeDeZone, 'sort' | 'domaine' | 'rendu'>, aute
 }
 
 /**
- * Une zone qui dure (`vue.zonesQuiDurent`, `zonesQuiDurentEnVue`, `battle.zones`, #3834) se voit tant qu'elle dure : celle d'un sort au rendu
+ * Une zone qui dure (`vue.zonesQuiDurent`, `zonesQuiDurentEnVue`, `zonesEnJeu`, #3834) se voit tant qu'elle dure : celle d'un sort au rendu
  * de son Domaine, la fumée d'un Souffle au rendu de son Type, une zone de scène à son `rendu` ; sans rendu, elle ne se
  * voit pas.
  * @contrat Effets
@@ -416,12 +416,12 @@ function caseCentrale(cases: readonly CaseDEffet[]): CaseDEffet {
   return cases.reduce((m, c) => (Math.hypot(c.x - mx, c.y - my) < Math.hypot(m.x - mx, m.y - my) ? c : m));
 }
 
-/** Les zones qui durent de `etat` (`battle.zones`) telles que le groupe les voit (`caseDeZoneEnVue`) : `vue.zonesQuiDurent`. */
+/** Les zones qui durent de `etat` (`zonesEnJeu`) telles que le groupe les voit (`caseDeZoneEnVue`) : `vue.zonesQuiDurent`. */
 export function zonesQuiDurentEnVue(etat: Jeu & Partial<CatalogueDeLaPartie>): ZoneQuiDure[] {
-  return zonesQuiDurent(etat.battle?.zones ?? [], caseDeZoneEnVue(etat), catalogueDu(etat));
+  return zonesQuiDurent(zonesEnJeu(etat), caseDeZoneEnVue(etat), catalogueDu(etat));
 }
 
-/** Celles des zones persistantes `zones` (`battle.zones`) qui se voient, chacune à son rendu, réduite à ses cases que
+/** Celles des zones persistantes `zones` (`zonesEnJeu`) qui se voient, chacune à son rendu, réduite à ses cases que
  *  `montree` montre : la nappe de son rendu (son visuel de zone, à défaut celui de son impact) et son son de zone qui
  *  dure. Sa clé se lit sur la zone entière. */
 function zonesQuiDurent(zones: readonly BattleZone[], montree: (c: CaseDEffet) => boolean, cat: Catalogue): ZoneQuiDure[] {

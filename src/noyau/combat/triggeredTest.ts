@@ -1508,6 +1508,7 @@ export function routeTriggeredTest(
       ...(opsCtx?.auteurId !== undefined ? { auteurId: opsCtx.auteurId } : {}),
       ...(opsCtx?.drDIncantation !== undefined ? { drDIncantation: opsCtx.drDIncantation } : {}),
       ...(opsCtx?.drDOption !== undefined ? { drDOption: opsCtx.drDOption } : {}),
+      ...(opsCtx?.franchissement ? { franchissement: opsCtx.franchissement } : {}),
       ...(opsCtx?.critiqueId ? { critiqueId: opsCtx.critiqueId, origineDuCoup: opsCtx.origineDuCoup, location: opsCtx.location } : {}),
     };
     openSkillTest(get, set, ft, cc, flow.reussite, flow.echec, { actorId: target.id, issueTue: opsCtx?.issueTue, subi });
@@ -1530,7 +1531,7 @@ export function routeTriggeredTest(
  * parité avec le combat (`applyTriggeredTestBranch` : `exec?.caster ?? c`).
  */
 export function reprendreTestSubi(get: Get, set: SetFn, pt: PendingTest, issue: IssueDeTest): SignalDeSuite {
-  const { casterId, ...gele } = pt.subi ?? {};
+  const { casterId, franchissement, ...gele } = pt.subi ?? {};
   const label = nomDeSource(gele);
   const sujet = porteurParId(get(), pt.actorId);
   if (!sujet || sujet.dead) {
@@ -1543,6 +1544,7 @@ export function reprendreTestSubi(get: Get, set: SetFn, pt: PendingTest, issue: 
   runCombatFlow({
     get, set, target: sujet, caster, label, opsCtx: { ...gele, issue },
   }, branche ?? EMPTY_FLOW);
+  if (franchissement) poursuivreLeFranchissement(get, set, franchissement, issue.reussi);
   // Les lignes de la branche partent dans la file différée (SOURCE UNIQUE des hooks profonds) ; leur
   // destination est choisie par le ROUTAGE UNIQUE `journaliser` (`combatLog.ts`, #1881), jamais par une
   // écriture nue de `battle.log` ici.

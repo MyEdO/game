@@ -48,6 +48,7 @@ import { resolveQualities, type ResolvedQuality } from '../engine/qualities/disp
 import { porteeEnCases, rayonDuDisque } from '../engine/grid';
 import type { Scene } from './monde/scene';
 import { cibleDegagee, makeLosMemo } from './monde/lineOfSight';
+import { zonesEnJeu } from './monde/zones';
 import { isOutOfAction } from '../engine/conditions';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import type { EntreeDuJournal } from '../engine/journal';
@@ -200,7 +201,7 @@ export function resolveWeaponArea(
       // Les Indice plus proches VISIBLES du tireur ; sur une cible, l'arme porte déjà sa bande (`armeALaBandeDuTir`). AA 08 l.93-95 ; MDG 12 l.471-472
       const dmg = band === 'extreme' && !target ? hit.damage - indice : hit.damage;
       const depuis = hit.attacker.pos;
-      const voit = scene && depuis ? makeLosMemo(scene, battle ? smokeOf(battle, hit.attacker, cat) : [], cat).clear : undefined;
+      const voit = scene && depuis ? makeLosMemo(scene, smokeOf({ zones: zonesEnJeu({ battle, scene }) }, hit.attacker, cat), cat).clear : undefined;
       const visibles = targetsFor(tz)(hit, cat).filter((c) => !voit || !scene || !depuis || cibleDegagee(scene, depuis, c, voit, cat));
       for (const sec of visibles.slice(0, indice))
         lines.push(...hitSecondary(get, set, hit, sec, dmg, tz.id));

@@ -166,6 +166,7 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
   { nom: 'fuiteSansRiposte', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'fuiteSansRiposte' }], attendus: () => unique({ op: 'fuiteSansRiposte' }, { rounds: 3 }) },
   { nom: 'disponibiliteAuTroc', ctx: { defaultUntilTime: 60 }, ops: [{ op: 'disponibiliteAuTroc', crans: 1 }], attendus: () => unique({ op: 'disponibiliteAuTroc', crans: 1 }, { minutes: 60 }) },
   { nom: 'reportDesBlessures', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'reportDesBlessures' }], attendus: () => unique({ op: 'reportDesBlessures' }, { rounds: 3 }) },
+  { nom: 'altitude', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'altitude', m: { bonusOf: 'force-mentale' } }], attendus: () => unique({ op: 'altitude', m: 4 }, { rounds: 3 }) },
   { nom: 'visionNocturne', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'visionNocturne', facteur: 2 }], attendus: () => unique({ op: 'visionNocturne', facteur: 2 }, { rounds: 3 }) },
   { nom: 'grantCareerTalent', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'grantCareerTalent', talent: { id: 'destinee' } }], attendus: () => unique({ op: 'grantCareerTalent', talent: { id: 'destinee' } }, { rounds: 3 }) },
   { nom: 'relanceImposee', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'relanceImposee' }], attendus: () => unique({ op: 'relanceImposee' }, { rounds: 3 }) },

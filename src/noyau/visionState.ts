@@ -29,7 +29,6 @@ import { memoByRef, memoByRefDeps } from './monde/sceneMemo';
 import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import { versionDesDatasets } from '../data/versionDataset';
 import { corpsDuCouple, meneurDuMonde } from './monde/combatants';
-import { smokeOf } from './monde/combatGeometry';
 import { isOutOfAction } from '../engine/conditions';
 import { campOf } from '../engine/relations';
 import { perceLaFumee } from '../engine/perception';
@@ -37,7 +36,7 @@ import { opsDuPorteur } from '../engine/trauma';
 import { isStructure } from '../engine/structures';
 import { combatGeomOfList } from './mount';
 import { pointsDuCorps } from './monde/footprint';
-import type { PartDeZone } from './monde/zones';
+import { losBlockingTiles, zonesEnJeu, type PartDeZone } from './monde/zones';
 import type { Combatant } from '../engine/types';
 import type { BattleState, EtatDeJeu } from './etat';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -63,13 +62,13 @@ export interface VisionInput {
 export function sceneLightSources(s: Pick<VisionInput, 'scene' | 'battle' | 'party' | 'meneurChoisi' | 'partyPos' | 'catalogue'>, cat: Catalogue = s.catalogue ?? catalogueDuProcessus()): LightSource[] {
   const mpt = sceneMetresPerTile(s.scene!);
   const sources = [...mapLights(s.scene!, cat)];
+  for (const { lumiere, vortex } of zonesEnJeu(s)) {
+    if (!lumiere || lumiere === 'tenebres') continue;
+    const pos = vortex?.centre ?? lumiere.centre;
+    sources.push({ pos, z: pos.z, radiusTiles: rayonEnCases(lumiere.radiusM, mpt), ...(vortex ? { carried: true } : {}), ...(lumiere.tone ? { tone: lumiere.tone } : {}) });
+  }
   if (s.battle) {
     for (const c of s.battle.combatants) sources.push(...combatantLights(c, mpt));
-    for (const { lumiere, vortex } of s.battle.zones ?? []) {
-      if (!lumiere || lumiere === 'tenebres') continue;
-      const pos = vortex?.centre ?? lumiere.centre;
-      sources.push({ pos, z: pos.z, radiusTiles: rayonEnCases(lumiere.radiusM, mpt), ...(vortex ? { carried: true } : {}), ...(lumiere.tone ? { tone: lumiere.tone } : {}) });
-    }
     return sources;
   }
   // Combattant SYNTHÉTIQUE du groupe : items + armes tenues + effets actifs agrégés → `combatantLights`
@@ -101,7 +100,7 @@ function champDeLumiere(scene: Scene, entrees: EntreesDeLaLumiere, cat: Catalogu
   const champs = champsDeLaScene(scene, [JSON.stringify([ambient, sources, smoke, tenebres]), cat], () => new Map());
   const connu = champs.get(extensionTiles);
   if (connu) return connu;
-  const champ = sousLesTenebres(scene, computeLightField(scene, ambient, sources, smoke, undefined, cat, extensionTiles), tenebres, cat);
+  const champ = sousLesTenebres(scene, computeLightField(scene, ambient, sources, smoke, undefined, cat, extensionTiles), tenebres, sources, cat);
   champs.set(extensionTiles, champ);
   return champ;
 }
@@ -113,14 +112,14 @@ export function sceneLightField(s: VisionInput, cat: Catalogue = s.catalogue ?? 
   return { light: champDeLumiere(s.scene!, entrees, cat, extensionTiles), smoke: entrees.smoke };
 }
 
-/** Les entrées du champ de lumière de `s` : plancher ambiant, `sceneLightSources`, cases de fumée et cases noires des zones du
- *  combat (L11 ; VDM 08 l.365-374). */
+/** Les entrées du champ de lumière de `s` : plancher ambiant, `sceneLightSources`, cases de fumée et cases noires des zones
+ *  en jeu (L11 ; VDM 08 l.365-374). */
 export function entreesDeLaLumiere(s: VisionInput, cat: Catalogue): EntreesDeLaLumiere {
   return {
     ambient: ambientScalar(s.scene!, s.gameTime, s.lightLevel, cat),
     sources: sceneLightSources(s, cat),
-    smoke: s.battle?.zones ? smokeOf(s.battle) : [],
-    tenebres: (s.battle?.zones ?? []).flatMap((z) => (z.lumiere === 'tenebres' ? z.tiles : [])),
+    smoke: losBlockingTiles(zonesEnJeu(s)),
+    tenebres: zonesEnJeu(s).flatMap((z) => (z.lumiere === 'tenebres' ? z.tiles : [])),
   };
 }
 

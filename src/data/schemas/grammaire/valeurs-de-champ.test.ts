@@ -443,8 +443,8 @@ const NOMMES = [
   // `amateurSchema` : la contrepartie d'un Test de Sociabilité qu'une fiche déclare (ACE 12 l.60-62).
   'amateurDArt|amateurDeTheatre',
   'source-d-eau|blessures-et-etats',
+  'source|adverseDuDehors',
   // `incomingAttackMod.vs` : l'attaquant admis, la source de l'affliction (CRB 041 l.25).
-  'source',
   'weeks|days|hours|minutes',
   // `issueDuTestSchema` : l'issue d'un Test : Commerce d'opportunité (MDG 15 l.274-286), op `issueDeSeance` (HEPG 17 l.21).
   'reussite|echec',
@@ -534,6 +534,7 @@ const NOMMES = [
   // `spellDurationSchema.clock.unit` : l'unité d'une durée au calendrier. EDO 12 l.60-203
   'minutes|hours|days|weeks|months|years',
   'moderee|grave',
+  'moitieDuMouvement',
   'nuit|voyage|flux|combat',
   'noise|magic',
   'soi|allie|adversaire|groupe|neutre|hostile',

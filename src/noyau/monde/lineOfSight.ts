@@ -20,7 +20,7 @@ import {
   croiseeOuverte,
   type WallSeg,
 } from './scene';
-import { type Echelle, estContinue, sceneMetresPerTile } from '../../geometry/grid';
+import { type Echelle, echelleDe, estContinue, sceneMetresPerTile } from '../../geometry/grid';
 import { aretesA } from './wallIndex';
 import { terrainHorsGrille, terrainOpaque } from './terrain';
 import { caseDansGrille, grilleDesMasses, grilleDesPlanchers, regardSurLaGrille, type Occ } from './opacite';
@@ -31,12 +31,12 @@ import { oeilDeLaCase } from './iso';
 import { decorsEnCase } from './decorIndex';
 import { ancreDeLaScene, ecartDesCorps, footprintChebyshev, footprintN, footprintTiles, pairesEnRegard, rayonDuCorps, type Corps } from './footprint';
 import { coteDuPied, espaceDeLaScene, type PiedPose } from './espaceDeLaScene';
-import { ancreDePart, voilesDe, type PartDeZone } from './zones';
+import { ancreDePart, partsOpaquesA, voilesDe, type PartDeZone } from './zones';
 import { pointDeCase, type Pt } from './path';
 import { RAYON_DE_L_OEIL_M, verticalTiles } from './relief';
 import type { Combatant, CoverClass } from '../../engine/types';
 import { couvertDepuisDifficulte, couvertLePlusProtecteur, cranDeCouvertEnMoins } from '../../engine/cover';
-import { chebyshev, pasDuTrajet, porteeEnCases } from '../../engine/grid';
+import { chebyshev, distanceEntre, pasDuTrajet, porteeEnCases } from '../../engine/grid';
 import { isStructure, structureAimCell } from '../../engine/structures';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -243,7 +243,7 @@ export const corpsInterposes = (scene: Scene, combattants: readonly Combatant[],
 
 /**
  * Couvert + Ligne de Vue du tireur `from` vers la cible `to`. `occupants` = cases occupées par
- * d'autres combattants (couvert imparfait, extrapolation `14` l.75). `smoke` = cases enfumées
+ * d'autres combattants (couvert imparfait, extrapolation `14` l.75). `fumees` = cases enfumées
  * (Souffle (Fumée)) qui BLOQUENT entièrement la vue (RAW « bloquant les Lignes de vue ») —
  * y compris si le tireur ou la cible est DANS la fumée. `blocked:true` = pas de tir (la Ligne de Vue
  * est requise pour tirer, `13` l.114). Le couvert des arêtes qui abritent la cible se mesure entre CORPS
@@ -260,9 +260,10 @@ export function lineOfSightCover(
   from: PiedPose,
   to: CorpsVise,
   occupants: readonly CorpsVise[],
-  smoke: readonly PartDeZone[] = [],
+  fumees: readonly PartDeZone[] = [],
   cat: Catalogue = catalogueDuProcessus(),
 ): { blocked: boolean; cover: CoverClass } {
+  const smoke = partsOpaquesA(fumees, distanceEntre(echelleDe(scene), from, to) * sceneMetresPerTile(scene));
   if (scene.deplacement === 'libre') {
     return espaceDeLaScene(scene, cat).regard({ ...from, h: coteDuPied(scene, from, cat) + oeilDeLaCase(scene, from, cat) }, { ...to, cotes: hauteursVisees(scene, to, cat) }, {
       corps: occupants.map((p) => ({ p, rayonM: p.rayonM ?? RAYON_DE_L_OEIL_M })), voiles: voilesDe(scene, smoke, cat),

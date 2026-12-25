@@ -19,6 +19,7 @@ import { circonstancesDuGroupe } from './meteoDuLieu';
 import { milieuxAuSite } from './milieuxDeLaCarte';
 import { isFlankOrRear, smokeOf } from './monde/combatGeometry';
 import { cibleDegagee, makeLosMemo, tileSeenByFoe } from './monde/lineOfSight';
+import { zonesEnJeu } from './monde/zones';
 import { estUnEspaceClos, type Pt } from './monde/path';
 import { sourcesEnVue } from './monde/porteurs';
 import { terrainSousLeCorps } from './monde/spawn';
@@ -94,7 +95,7 @@ export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionC
         const de = caseDuCorps(s, c), but = lanceur ? caseDuCorps(s, lanceur) : visee?.point;
         if (!s.scene || !de || !but || (lanceur && !apercoit(c, lanceur, cat))) return false;
         if (de.x === but.x && de.y === but.y) return true;
-        const { clear } = makeLosMemo(s.scene, s.battle ? smokeOf(s.battle, c, cat) : [], cat);
+        const { clear } = makeLosMemo(s.scene, smokeOf({ zones: zonesEnJeu(s) }, c, cat), cat);
         const cap = capEnCombat(s, c.id);
         return (lanceur ? cibleDegagee(s.scene, de, { ...lanceur, pos: but }, clear, cat) : clear(de, but))
           && !(cap && isFlankOrRear(cap, directionVers(de, but, echelleDe(s.scene))));

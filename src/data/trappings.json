@@ -19667,7 +19667,8 @@
         "radiusM": 10,
         "tone": {
           "id": "chandelle"
-        }
+        },
+        "feu": true
       }
     ],
     "descRef": {
@@ -19709,7 +19710,8 @@
             "radiusM": 2,
             "tone": {
               "id": "chandelle"
-            }
+            },
+            "feu": true
           }
         ]
       }
@@ -20114,7 +20116,8 @@
         "radiusM": 10,
         "tone": {
           "id": "lanterne"
-        }
+        },
+        "feu": true
       }
     ],
     "variants": [
@@ -20281,7 +20284,8 @@
         "radiusM": 10,
         "tone": {
           "id": "flamme"
-        }
+        },
+        "feu": true
       }
     ],
     "derivedWeapon": {
@@ -44619,7 +44623,8 @@
         "radiusM": 15,
         "tone": {
           "id": "chandelle"
-        }
+        },
+        "feu": true
       }
     ]
   },
@@ -44655,7 +44660,8 @@
         "radiusM": 40,
         "tone": {
           "id": "flamme"
-        }
+        },
+        "feu": true
       }
     ]
   },
