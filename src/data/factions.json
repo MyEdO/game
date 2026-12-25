@@ -234,7 +234,8 @@
         },
         "attitude": "hostile"
       }
-    ]
+    ],
+    "sac": true
   },
   {
     "id": "mutants-hors-la-loi",
@@ -264,7 +265,8 @@
         },
         "attitude": "hostile"
       }
-    ]
+    ],
+    "sac": true
   },
   {
     "id": "bandits",
@@ -288,7 +290,8 @@
       "id": "delits-de-bandits"
     },
     "captifs": "enrolement",
-    "traite": "accords"
+    "traite": "accords",
+    "sac": true
   },
   {
     "id": "pirates-des-rivieres",
@@ -311,7 +314,8 @@
       "id": "delits-de-bandits"
     },
     "captifs": "enrolement",
-    "traite": "accords"
+    "traite": "accords",
+    "sac": true
   },
   {
     "id": "gobelins-des-forets",
@@ -342,7 +346,8 @@
         },
         "attitude": "hostile"
       }
-    ]
+    ],
+    "sac": true
   },
   {
     "id": "guet-d-ubersreik",

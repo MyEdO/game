@@ -1851,6 +1851,38 @@
           "page": 99,
           "note": "EERC 108 l.39"
         }
+      },
+      {
+        "id": "refugies-en-ville",
+        "label": "Des réfugiés engorgent le lieu",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 97,
+          "note": "EERC 107 l.21"
+        }
+      },
+      {
+        "id": "refugies-renvoyes",
+        "label": "Les réfugiés sont renvoyés",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 97,
+          "note": "EERC 107 l.25"
+        }
       }
     ],
     "circonstances": [
@@ -1906,6 +1938,12 @@
         "fait": "pille",
         "facteur": {
           "id": "lieu-pille"
+        }
+      },
+      {
+        "fait": "refugies",
+        "facteur": {
+          "id": "refugies-en-ville"
         }
       }
     ],
@@ -3180,6 +3218,233 @@
       "book": "deft-steps-light-fingers",
       "page": 102,
       "note": "DSLF 100 l.9-11"
+    }
+  },
+  {
+    "id": "prosperite",
+    "type": "jauges",
+    "label": "Prospérité du pays",
+    "porteur": "pays",
+    "base": 100,
+    "gatedByRule": {
+      "id": "pays-qui-souffre"
+    },
+    "cadence": {
+      "semaines": 1
+    },
+    "facteurs": [
+      {
+        "id": "pays-pille",
+        "label": "Le lieu est mis à sac",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 4,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine",
+          "page": 117,
+          "note": "EER 068 l.51"
+        }
+      },
+      {
+        "id": "pays-en-guerre",
+        "label": "On s’y est battu",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 1,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 97,
+          "note": "EERC 107 l.13"
+        }
+      },
+      {
+        "id": "pays-assiege",
+        "label": "Un siège ferme ses routes",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 2,
+            "sides": 10
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 88,
+          "note": "EERC 100 l.73"
+        }
+      },
+      {
+        "id": "routes-peu-sures",
+        "label": "On détrousse les voyageurs sur ses routes",
+        "effect": {
+          "sign": -1,
+          "dice": {
+            "n": 1,
+            "sides": 5
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 97,
+          "note": "EERC 107 l.13"
+        }
+      },
+      {
+        "id": "une-semaine-de-paix",
+        "label": "Une semaine de paix",
+        "effect": {
+          "sign": 1,
+          "dice": {
+            "n": 0,
+            "sides": 10,
+            "plus": 3
+          }
+        },
+        "source": {
+          "book": "mort-sur-le-reik-compagnon",
+          "page": 71,
+          "note": "MSRC 13 l.52-60"
+        }
+      },
+      {
+        "id": "une-garde-au-complet",
+        "label": "Une garde au complet",
+        "effect": {
+          "sign": 1,
+          "dice": {
+            "n": 0,
+            "sides": 10,
+            "plus": 2
+          }
+        },
+        "source": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 97,
+          "note": "EERC 107 l.13"
+        }
+      }
+    ],
+    "circonstances": [
+      {
+        "fait": "pille",
+        "facteur": {
+          "id": "pays-pille"
+        }
+      },
+      {
+        "fait": "bataille",
+        "facteur": {
+          "id": "pays-en-guerre"
+        }
+      },
+      {
+        "fait": "assiege",
+        "facteur": {
+          "id": "pays-assiege"
+        }
+      },
+      {
+        "fait": "detrousse",
+        "facteur": {
+          "id": "routes-peu-sures"
+        }
+      },
+      {
+        "fait": "enPaix",
+        "facteur": {
+          "id": "une-semaine-de-paix"
+        }
+      },
+      {
+        "fait": "garde",
+        "facteur": {
+          "id": "une-garde-au-complet"
+        }
+      }
+    ],
+    "paliers": [
+      {
+        "min": 76,
+        "max": 100,
+        "id": "prospere",
+        "label": "Prospère",
+        "desc": "Les champs sont tenus, les marchés aussi.",
+        "pays": {
+          "richesse": 0,
+          "habitants": 100,
+          "prix": 0
+        },
+        "adapteDe": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 97,
+          "note": "EERC 107 l.13"
+        }
+      },
+      {
+        "min": 51,
+        "max": 75,
+        "id": "eprouve",
+        "label": "Éprouvé",
+        "desc": "Les étals se vident, les prix montent, et quelques familles sont parties.",
+        "pays": {
+          "richesse": 1,
+          "habitants": 85,
+          "prix": 10
+        },
+        "adapteDe": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 97,
+          "note": "EERC 107 l.13"
+        }
+      },
+      {
+        "min": 26,
+        "max": 50,
+        "id": "appauvri",
+        "label": "Appauvri",
+        "desc": "Des maisons restent fermées. Les prix ont beaucoup monté, et il manque des bras.",
+        "pays": {
+          "richesse": 2,
+          "habitants": 60,
+          "prix": 25
+        },
+        "adapteDe": {
+          "book": "empire-en-ruine-compagnon",
+          "page": 88,
+          "note": "EERC 100 l.73"
+        }
+      },
+      {
+        "min": 0,
+        "max": 25,
+        "id": "ruine",
+        "label": "Ruiné",
+        "desc": "Il ne reste guère debout que des murs noircis. La plupart des habitants ont fui.",
+        "pays": {
+          "richesse": 3,
+          "habitants": 30,
+          "prix": 50
+        },
+        "adapteDe": {
+          "book": "empire-en-ruine",
+          "page": 117,
+          "note": "EER 068 l.51"
+        }
+      }
+    ],
+    "maison": "Les livres disent que la guerre rase des villages, jette leurs habitants sur les routes et fait monter les prix (EER 068 l.5-51 ; EERC 100 l.73 ; EERC 107 l.13), sans chiffrer ce qu’un lieu y perd ni le temps qu’il met à se relever. Le score, sa semaine et ses dés suivent la Popularité ; chaque malheur compte une fois par semaine au plus. Une semaine de paix rend trois points, cinq si nul homme ne manque à la garde du lieu : un pillage se répare en un à trois mois, un pays ruiné en cinq à huit. Un palier de perdu vaut un indice de Richesse (MSRC 13 l.52-60), qui ne descend pas sous 1. Valeurs maison révisables.",
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 97,
+      "note": "EERC 107 l.13"
     }
   }
 ]

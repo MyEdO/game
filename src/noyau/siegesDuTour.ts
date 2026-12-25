@@ -55,7 +55,7 @@ import {
   resistanceDeLaPlace,
   type PlaceAssiegee,
 } from './placeAssiegee';
-import { passerALaFaction } from './priseDuLieu';
+import { passerALaFaction, prendreDeForce } from './priseDuLieu';
 import { chasserLaGarnison } from './prisonniers';
 import { refuserGeste } from './refusVisible';
 import { monoStep, openSequence, sourceDeLaGraine } from './rollSeam';
@@ -139,7 +139,7 @@ function livrerLaPlace(get: Get, set: Set, p: PlaceAssiegee, condition?: Conditi
     constaterAuLieu(get, set, lieu, 'pille');
   }
   mettreSurPied(get, set, lieu, [garde.id]);
-  passerALaFaction(get, set, { lieu }, faction, camp.map((c) => c.id));
+  (condition ? passerALaFaction : prendreDeForce)(get, set, { lieu }, faction, camp.map((c) => c.id));
   chasserLaGarnison(get, set, garde.id, lieu, condition === 'prisonniers' || condition === 'pillage');
   const partent = defenseurs.map((c) => c.id);
   set((x: Jeu) => ({ compagnies: x.compagnies.map((c) => (partent.includes(c.id) ? { ...c, vaincue: true as const } : c)) }));
@@ -217,6 +217,7 @@ function tenirLeSiege(get: Get, set: Set, lieu: IdDeLieu, debut: number): Combat
     return undefined;
   }
   ecrireLesVivres(get, set, lieu, { ...apres, enfermee: true });
+  constaterAuLieu(get, set, lieu, 'assiege');
   if (!avant?.enfermee) dire(get, lieu, { suite: 'enfermee', par: designeLaCompagnie(get(), meneurDuCamp(get(), vainqueur).id) });
   if (apres.faim && !avant?.faim) {
     dire(get, lieu, { suite: 'affamee' });

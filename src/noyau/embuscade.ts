@@ -6,6 +6,7 @@
 import type { Get, Set as SetFn } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { IdDeCompagnie, IdDeRoute } from './designations';
+import { constaterAuLieu } from './humeurDesLieux';
 import type { Jeu } from './etat';
 import type { CascadeStep } from './pendings';
 import type { BuiltCascadeStep } from './stepBrand';
@@ -140,10 +141,12 @@ function butinDe(s: Jeu & CatalogueDeLaPartie, proie: IdDeCompagnie, objets: num
     .map(({ h, i }) => ({ de: h.id, lot: lotDeLObjet(h.items ?? [], i.uid) }));
 }
 
-/** La compagnie `bande` détrousse la compagnie `proie` : sa bourse et `objets` objets (`butinDe`) passent à qui mène la
+/** La compagnie `bande` détrousse la compagnie `proie` sur la route `route`, dont les deux lieux s'en ressentent (constat `detrousse`) : sa bourse et `objets` objets (`butinDe`) passent à qui mène la
  *  menace, qui en répond selon leur valeur (`TABLE_DU_DETROUSSEMENT`). DSLF 099 l.13-19 ; DSLF 091 l.59-61 ; MyEdO/game#7467 */
-export function detrousser(get: Get, set: SetFn, bande: IdDeCompagnie, proie: IdDeCompagnie, objets: number): void {
+export function detrousser(get: Get, set: SetFn, bande: IdDeCompagnie, proie: IdDeCompagnie, route: IdDeRoute, objets: number): void {
   const s = get();
+  const { a, b } = garanti(s.worldMap!.routes.find((r) => r.id === route), route, 'route du détroussement');
+  for (const { id } of [a, b]) constaterAuLieu(get, set, id, 'detrousse');
   const cat = catalogueDu(s);
   const membres = membresDebout(s, bande);
   const meneur = membreAuTest(membres, { skill: testDeRegle('detroussement', 'menacer', cat).skill }, 'meilleur', cat);
@@ -180,7 +183,7 @@ export function jugerLEmbuscade(get: Get, set: SetFn, step: CascadeStep, ctx: Pa
   if (acte.acte === 'sommation') {
     if (step.chosen !== 'ceder') return { insert: etapesDeLaMenace(get(), acte) };
     journaliser(get, acte, 'detroussement');
-    return void detrousser(get, set, acte.bande, acte.proie, 0);
+    return void detrousser(get, set, acte.bande, acte.proie, acte.route, 0);
   }
   const paire = ctx.steps[ctx.index - 1];
   const premier = paire?.meta?.embuscade;
@@ -196,7 +199,7 @@ export function jugerLEmbuscade(get: Get, set: SetFn, step: CascadeStep, ctx: Pa
   if (acte.acte === 'barrage') return gagne ? { insert: etapesDeLArret(s, acte) } : void journaliser(get, acte, 'evitee');
   if (gagne && !estTenueParUnSiege(s, acte.proie)) {
     journaliser(get, acte, 'detroussement');
-    return void detrousser(get, set, acte.bande, acte.proie, Math.max(0, netSL - 1));
+    return void detrousser(get, set, acte.bande, acte.proie, acte.route, Math.max(0, netSL - 1));
   }
   journaliser(get, acte, 'combat');
   if (gagne) effrayer(get, set, acte.proie, garanti(membresDebout(s, acte.bande).find((h) => h.id === paire.actorId), paire.id, 'meneur de la menace'), netSL);

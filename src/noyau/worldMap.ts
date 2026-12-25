@@ -450,8 +450,12 @@ export function commerceDuLieu(place: MapPlace, ctx: ConditionCtx): boolean {
 export const tailleDuLieu = (place: MapPlace, ctx: ConditionCtx): number | undefined => valeurEnJeu(place, ctx, 'taille', tailleEcrite(place));
 
 /** La Richesse EN JEU du lieu `place` sous `ctx`, MSRC 13 l.52-60 : sa Richesse écrite (`richesseEcrite`) relevée par les
- *  paliers atteints de sa croissance. SEUL lecteur de la Richesse jouée d'un lieu. */
-export const richesseDuLieu = (place: MapPlace, ctx: ConditionCtx): number | undefined => valeurEnJeu(place, ctx, 'richesse', richesseEcrite(place));
+ *  paliers atteints de sa croissance, moins ce que la guerre lui a pris (`MondeEnLecture.pays`), sans descendre sous un. SEUL lecteur de la Richesse jouée d'un lieu. */
+export function richesseDuLieu(place: MapPlace, ctx: ConditionCtx): number | undefined {
+  const enPaix = valeurEnJeu(place, ctx, 'richesse', richesseEcrite(place));
+  const perdue = ctx.monde?.pays(place.id).richesse ?? 0;
+  return enPaix === undefined || perdue === 0 ? enPaix : Math.max(Math.min(enPaix, 1), enPaix - perdue);
+}
 
 /** La colonne de Disponibilité d'un marchand, LDB 59 l.25-34 : la `surcharge` de son entité, sinon la colonne de la Taille
  *  `taille` du lieu où il se tient (`colonneDeLaTaille`) ; `undefined` hors de tout lieu de taille connue, la faute
