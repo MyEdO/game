@@ -336,6 +336,8 @@ export type SuiteDUnSiege = { suite: 'liberee' | 'affamee' } | { suite: 'enferme
   | { suite: 'rendue' | 'refus'; condition: ConditionDeReddition; par: Designe } | { suite: 'maladie'; par: Designe; hommes: number };
 /** Ce qu'il advient d'un accord, ou de sa proposition. MyEdO/game#7712 */
 export type SuiteDUnAccord = { suite: 'propose' | 'refuse' | 'conclu' | 'verse' | 'manque' | 'sansService' | 'echu' | 'denonce' | 'trahi' } | { suite: 'fief'; lieu: Designe };
+/** Ce qu'il advient d'une compagnie franche. MyEdO/game#7860 */
+export type SuiteDUneFranche = { suite: 'engagee'; employeur: Designe } | { suite: 'libre' } | { suite: 'capitaine' | 'tete' | 'chasse'; capitaine: string };
 
 /** Où commande un chef : un poste d'un lieu, ou sa compagnie. MyEdO/game#7711 */
 type OuCommande = { lieu: Designe; poste: PosteDuLieu } | { compagnie: Designe };
@@ -433,6 +435,9 @@ export type FaitDuTour = { numero: number } & (
   /** Le chef `chef` part avec `hommes` des siens : à la faction `faction`, à qui il `livre` son lieu, ou au lieu `refuge` ; sans elle ni lui, il déserte, ou entre au service de
    *  qui le paie (`noyau/chefs.ts`). MyEdO/game#7711 */
   | ({ genre: 'defection'; chef: string; hommes: number; livre: boolean; faction?: Designe; refuge?: Designe; pour?: Designe } & OuCommande)
+  /** La compagnie franche `compagnie` est `engagee` par `employeur`, `libre`, se donne un `capitaine`, le groupe en prend la `tete`, ou son `capitaine` défié le `chasse`
+   *  (`noyau/compagniesFranches.ts`). AA 04 l.57 ; MyEdO/game#7860 */
+  | ({ genre: 'franche'; compagnie: Designe } & SuiteDUneFranche)
   /** Le gouvernement du lieu `lieu` a tranché l'affaire `affaire` : son issue, et ce qui l'a tranchée, `sinon` sans décision
    *  (`tenirLesConseils`). MyEdO/game#7769 */
   | { genre: 'affaire-tranchee'; lieu: Designe; affaire: Designe; issue: Designe; par: MotifDuVote }
@@ -888,6 +893,9 @@ export type RaisonDuRefus =
   | { motif: 'captifHorsDePortee' | 'ranconDemandee' | 'sansRancon' | 'captifSansDelit' | 'captifFidele' | 'essaiRecent' | 'echangeInegal' | 'captifDUnJoueur' | 'captifDesAutres' | 'lieuSansGuet' | 'siensSansArgent' }
   /** Ce qui ferme un geste envers un chef (`noyau/chefs.ts`). MyEdO/game#7711 */
   | { motif: 'sansInterlocuteur' | 'dejaParle' | 'dejaOffert' | 'estimeTropBasse' | 'campHostile' | 'sansHommesADonner' | 'sonPropreCamp' | 'chefLoyal' | 'chefRival' | 'sansCamp' | 'posteSuperieurTenu' }
+  /** Ce qui ferme un geste envers une compagnie franche (`noyau/compagniesFranches.ts`). MyEdO/game#7860 */
+  | { motif: 'dejaLouee' | 'contratEnCours' | 'licenceRefusee' | 'pasDesSiens' | 'capitaineEnPlace' }
+  | { motif: 'serviceTropCourt'; n: number }
   /** Ce qui ferme un accord entre factions (`noyau/accords.ts`). MyEdO/game#7712 */
   | { motif: 'neTraitePas' | 'horsLaLoi' | 'dejaLies' | 'sertUnAutre' | 'tropFaible' | 'nulAMarier' | 'dejaEnPaix' | 'refusRecent' | 'dejaPropose' | 'sansProposition' | 'dejaBienVu' | 'sansAccord' | 'rienADevoir'
       | 'dejaVerse' | 'neSeDemandePas' | 'sansEnnemi' | 'tientDejaUnLieu' | 'sansFiefARemettre' | 'mariageIndissoluble' | 'accordATerme' | 'accordTropNeuf' | 'duEnRetard' | 'cadeauRecent' | 'sansRefus' | 'serviceDejaDu' | 'dejaDesSiens' }

@@ -492,7 +492,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'dans'
   | 'danseur'
   | 'de'
-  | 'debaucher'
+  | 'debaucher' | 'defier' | 'succeder' | 'capitaine'
   | 'deblocage'
   | 'debout'
   | 'debris'

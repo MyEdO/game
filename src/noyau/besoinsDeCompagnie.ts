@@ -77,7 +77,7 @@ export const vivantsDe = (s: Pick<Jeu, 'party' | 'compagnies' | 'compagnieDuGrou
 export function leveUneRecrue(s: EtatDesBesoins, compagnie: IdDeCompagnie): boolean {
   if (videeParLaMort(s, compagnie)) return false;
   const c = garanti(compagnieParId(s, compagnie), compagnie, 'compagnie qui lève');
-  if (c.faction === undefined) return true;
+  if (c.faction === undefined || c.franche) return true;
   if (!c.position) return !s.tourDeCampagne?.trajets[compagnie];
   return estUnLieuDeSaFaction(s, c, c.position.lieu) && hommesAMobiliser(s, c) > 0;
 }

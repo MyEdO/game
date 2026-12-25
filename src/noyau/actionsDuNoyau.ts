@@ -544,6 +544,8 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   proposerUnAccord: (compagnie: IdDeCompagnie, faction: IdDeFaction, accord: IdDAccord, doit: boolean) => void;
   traiterAvecUneFaction: (compagnie: IdDeCompagnie, faction: IdDeFaction, geste: import('./accords').GesteEnversUneFaction) => void;
   traiterAvecLeChef: (compagnie: IdDeCompagnie, chef: IdDeChef, geste: import('./chefs').GesteEnversUnChef) => void;
+  /** La compagnie `compagnie` engage la compagnie franche `franche`, ou, le groupe à son service, en prend la tête (noyau/compagniesFranches). Refus DIT (`refusEnversUneFranche`). AA 04 l.57 ; MyEdO/game#7860 */
+  traiterAvecUneFranche: (compagnie: IdDeCompagnie, franche: IdDeCompagnie, geste: import('./compagniesFranches').GesteEnversUneFranche) => void;
   /** La compagnie `compagnie`, qui mène le siège de la place où elle campe, la somme de se rendre à `condition`. Refus DIT (`refusDeSommer`). EERC 102 l.45 ; MyEdO/game#7708 */
   sommerLaPlace: (compagnie: IdDeCompagnie, condition: import('../engine/siegeDUnePlace').ConditionDeReddition) => void;
   /** Elle rend à `condition` la place assiégée où elle est et dont elle commande la garnison. Refus DIT (`refusDeRendre`). EER 071 l.33 ; MyEdO/game#7708 */

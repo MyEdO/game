@@ -146,10 +146,10 @@ export const hommesDebout = (s: EtatDesCompagnies & { readonly catalogue?: Catal
 export const enLice = (s: Jeu, c: Compagnie): boolean => !c.vaincue && !c.cachee && hommesDebout(s, c.id) > 0;
 
 /** La faction `faction` compte-t-elle déjà toutes les compagnies que sa levée du réglage admet
- *  (`LeveeDeFaction.plafond`). MyEdO/game#5959 */
+ *  (`LeveeDeFaction.plafond`), hors des compagnies franches qu'elle paie. MyEdO/game#5959 */
 export function leveeAuPlafond(s: Jeu, faction: Id<'faction'>): boolean {
   const levee = s.reglageDuTour?.levees?.[faction];
-  return levee !== undefined && s.compagnies.filter((c) => c.faction === faction).length >= levee.plafond;
+  return levee !== undefined && s.compagnies.filter((c) => c.faction === faction && !c.franche).length >= levee.plafond;
 }
 
 /** Les membres à refaire de la compagnie `id` : son effectif vivant (`effectifDeLaCompagnie`) hors de combat

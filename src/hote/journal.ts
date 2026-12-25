@@ -716,6 +716,11 @@ function texteDuTour(f: FaitDuTour): string {
     case 'deserteurs': return t(f.neuve ? 'tour.journal.deserteursEnBande' : 'tour.journal.deserteurs', { lieu: f.lieu.nom, compagnie: f.compagnie.nom, n: f.hommes });
     case 'humeur-du-lieu': return t('tour.journal.humeurDuLieu', { lieu: f.lieu.nom, palier: f.palier.nom });
     case 'accord': return t(`tour.journal.accord.${f.suite}`, { accord: f.accord.nom, par: f.par.nom, envers: f.envers.nom, ...(f.suite === 'fief' ? { lieu: f.lieu.nom } : {}) });
+    case 'franche': {
+      const compagnie = f.compagnie.nom;
+      if (f.suite === 'libre') return t('tour.journal.franche.libre', { compagnie });
+      return f.suite === 'engagee' ? t('tour.journal.franche.engagee', { compagnie, employeur: f.employeur.nom }) : t(`tour.journal.franche.${f.suite}`, { compagnie, capitaine: f.capitaine });
+    }
     case 'entente': return t('tour.journal.entente', { faction: f.faction.nom, envers: f.envers.nom, palier: f.palier.nom });
     case 'loyaute-d-un-chef': return t('tour.journal.loyauteDUnChef', { qui: chefDit(f), palier: f.palier.nom });
     case 'defection': {

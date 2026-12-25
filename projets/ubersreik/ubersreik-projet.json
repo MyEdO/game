@@ -84470,6 +84470,33 @@
       "id": "maison-jungfreud"
      }
     },
+    "compagnies": [
+     {
+      "label": "Les Maraudeurs de Trott",
+      "profil": "maraudeurs",
+      "faction": {
+       "id": "maison-jungfreud"
+      },
+      "franche": 52,
+      "hommes": [
+       {
+        "id": "soldat-mercenaire-aguerri",
+        "nombre": 80
+       }
+      ]
+     },
+     {
+      "label": "La Compagnie Nuvala",
+      "profil": "compagnie-nuvala",
+      "franche": 0,
+      "hommes": [
+       {
+        "id": "soldat-mercenaire-aguerri",
+        "nombre": 40
+       }
+      ]
+     }
+    ],
     "region": {
      "id": "duche-de-roche-noire"
     },

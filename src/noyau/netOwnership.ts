@@ -789,6 +789,7 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     ['racheterLeSien', PAR_LA_COMPAGNIE_ARG0],
     ['tenterLEvasion', PAR_LA_COMPAGNIE_ARG0],
     ['traiterAvecLeChef', PAR_LA_COMPAGNIE_ARG0],
+    ['traiterAvecUneFranche', PAR_LA_COMPAGNIE_ARG0],
     ['proposerUnAccord', PAR_LA_COMPAGNIE_ARG0],
     ['traiterAvecUneFaction', PAR_LA_COMPAGNIE_ARG0],
     ['sommerLaPlace', PAR_LA_COMPAGNIE_ARG0],

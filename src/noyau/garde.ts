@@ -336,18 +336,18 @@ export function reprendreSonPoste(get: Get, set: Set, faction: Id<'faction'>, { 
 }
 
 /** Les hommes de la compagnie `c`, qui se dissout, rentrent à un lieu de sa faction (`rejoindreUnLieu`), de sa position ou
- *  du bout `vers` de sa route ; vaincue, à un autre que celui de sa défaite. */
+ *  du bout `vers` de sa route ; vaincue, à un autre que celui de sa défaite ; franche, ils se dispersent. */
 export function rentrerAuLieu(get: Get, set: Set, c: Compagnie, vers: IdDeLieu | undefined): void {
   compterLesMorts(get, set, c, mortsEnFiches(c));
   const hommes = hommesDuLieu(c);
   const depuis = c.position?.lieu ?? vers;
-  if (depuis !== undefined && nombreDHommes(hommes) > 0) rejoindreUnLieu(get, set, c.faction, depuis, hommes, c.vaincue ? depuis : undefined);
+  if (depuis !== undefined && nombreDHommes(hommes) > 0) rejoindreUnLieu(get, set, c.franche ? undefined : c.faction, depuis, hommes, c.vaincue ? depuis : undefined);
 }
 
 /** Les hommes où la compagnie `c` prend les siens : ceux de sa faction au lieu où elle se tient (`postesDeLaFaction`), hors
- *  d'un poste qui attend un chef, où nul ne donne l'ordre de partir, dont le chef la tient pour rivale (`estRival`), ou qui refuse de servir (`postesRefuses`) ; `undefined` : ce lieu ne les compte pas. PUR. */
-function effectifAMobiliser(s: EtatDesGardes, c: Pick<Compagnie, 'faction' | 'position'> & { readonly id?: IdDeCompagnie }): EffectifDuLieu | undefined {
-  if (!c.position || !s.worldMap) return undefined;
+ *  d'un poste qui attend un chef, où nul ne donne l'ordre de partir, dont le chef la tient pour rivale (`estRival`), ou qui refuse de servir (`postesRefuses`) ; `undefined` : ce lieu ne les compte pas, ou une compagnie franche, dont les hommes sont à elle. PUR. */
+function effectifAMobiliser(s: EtatDesGardes, c: Pick<Compagnie, 'faction' | 'position' | 'franche'> & { readonly id?: IdDeCompagnie }): EffectifDuLieu | undefined {
+  if (!c.position || !s.worldMap || c.franche) return undefined;
   const postes = postesDeLaFaction(s, c.faction, c.position.lieu);
   const { lieu } = c.position;
   const refusent = postesRefuses(s, lieu);
@@ -361,7 +361,7 @@ const chefRival = (s: EtatDesGardes, lieu: IdDeLieu, poste: PosteDuLieu, id: IdD
 
 /** Le nombre d'hommes que le lieu où se tient la compagnie `c` peut encore lui donner ; `Infinity` : ce lieu ne compte
  *  pas les siens. PUR. */
-export function hommesAMobiliser(s: EtatDesGardes, c: Pick<Compagnie, 'faction' | 'position'> & { readonly id?: IdDeCompagnie }): number {
+export function hommesAMobiliser(s: EtatDesGardes, c: Pick<Compagnie, 'faction' | 'position' | 'franche'> & { readonly id?: IdDeCompagnie }): number {
   const e = effectifAMobiliser(s, c);
   return e ? nombreDHommes(e) : Infinity;
 }
@@ -508,9 +508,9 @@ export const commandeLeLieu = (s: EtatDesGardes, lieu: IdDeLieu, c: Compagnie): 
 
 /** La compagnie `c` peut-elle rejoindre les hommes du lieu où elle se tient et s'y dissoudre : un lieu où sa faction compte
  *  les siens (`postesDeLaFaction`), qu'elle ne tient pas en propre ; ni le groupe, ni celle qui emploie l'un de ses héros,
- *  ni une compagnie cachée, ni celle qui attend un des siens aux mains de l'ennemi. PUR. */
+ *  ni une compagnie franche ou cachée, ni celle qui attend un des siens aux mains de l'ennemi. PUR. */
 export const peutRejoindreSonLieu = (s: EtatDesGardes, c: Compagnie): boolean =>
-  c.id !== s.compagnieDuGroupe && !herosDuGroupeEmployes(s, c.id).length && !c.cachee && c.position !== null && !aDesCaptifs(s, c.id)
+  c.id !== s.compagnieDuGroupe && !c.franche && !herosDuGroupeEmployes(s, c.id).length && !c.cachee && c.position !== null && !aDesCaptifs(s, c.id)
   && postesDeLaFaction(s, c.faction, c.position.lieu).length > 0 && !tenantEnPersonne(s, c.position.lieu, c);
 
 /** Le poste où entre la compagnie `c` au lieu où elle se tient manque-t-il d'hommes : il en a moins qu'elle. PUR. */

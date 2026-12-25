@@ -35,7 +35,6 @@ import { joursParSemaine, minutesParSemaine } from '../engine/clock';
 import { apresLesPertes, auxPostes, manquantsEntre, nombreDHommes, reunis } from '../engine/effectifs';
 import { gravite } from '../engine/entente';
 import { cranEntre, relationsDe, tenantDe, type Partie } from '../engine/factions';
-import { gagesHebdo } from '../engine/gages';
 import { enPieces, fromBrass, toBrass, type Money } from '../engine/money';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { actorStatus } from '../engine/social';
@@ -50,7 +49,7 @@ import { mandatsOuverts } from './mandats';
 import { changerDeSeigneur } from './priseDuLieu';
 import { refuserGeste } from './refusVisible';
 import { monoStep, openSequence } from './rollSeam';
-import { soldeDuJour } from './soldeDesTroupes';
+import { semaineDesEpees, soldeDuJour } from './soldeDesTroupes';
 import { avecLeTenant, jouerLOpDeLaTenue } from './tenueFlow';
 import { designeLeLieu, placeById } from './worldMap';
 
@@ -89,7 +88,7 @@ const nommer = (s: EnJeu, p: PartieDAccord) => ('faction' in p
 
 /** Les compagnies de la partie `p` : la sienne, ou celles que l'ordinateur mène pour la faction. PUR. */
 const compagniesDe = (s: EnJeu, p: PartieDAccord): Compagnie[] =>
-  s.compagnies.filter((c) => ('compagnie' in p ? c.id === p.compagnie.id : c.faction === p.faction.id && !estDUnJoueur(c) && !c.garde));
+  s.compagnies.filter((c) => ('compagnie' in p ? c.id === p.compagnie.id : c.faction === p.faction.id && !estDUnJoueur(c) && !c.garde && c.sert === undefined));
 
 /** Les hommes en nombre de la partie `p` : ceux de ses compagnies, et des postes des lieux qu'elle tient. PUR. */
 export const hommesEnNombre = (s: EnJeu, p: PartieDAccord): EffectifDuLieu => {
@@ -109,11 +108,6 @@ export const forceDe = (s: EnJeu, p: PartieDAccord): number =>
 /** Une semaine de la solde des hommes de chaque partie de `parties`, la moindre, une couronne au moins. PUR. Valeur maison. ADE II 08 l.56 */
 const semaineDeSolde = (s: EnJeu, parties: readonly PartieDAccord[], semaines = 1): Money =>
   fromBrass(semaines * Math.max(toBrass(enPieces('gold', 1)), Math.min(...parties.map((p) => toBrass(soldeDuJour({ effectif: hommesEnNombre(s, p) }, s.catalogue)) * joursParSemaine(s.catalogue)))));
-
-/** Une semaine des épées de la compagnie `id` : la solde de ses hommes en nombre, et les gages de chaque membre debout. PUR. ADE II 08 l.56 ; LDB 75 l.5 */
-const semaineDesEpees = (s: EnJeu, id: IdDeCompagnie): Money =>
-  fromBrass(joursParSemaine(s.catalogue) * toBrass(soldeDuJour(compagnieParId(s, id) ?? {}, s.catalogue))
-    + membresDebout(s, id).reduce((somme, h) => somme + toBrass(gagesHebdo(actorStatus(h, s.catalogue), s.catalogue)), 0));
 
 /** Les semaines d'une échéance de l'accord `x` à l'autre : chacune, pour qui l'on loue. PUR. Valeur maison. */
 export const semainesDuDu = (s: EnJeu, x: Pick<AccordConclu, 'nature'>): number => (natureDe(s, x).loue ? 1 : SEMAINES_DU_DU);
@@ -266,7 +260,7 @@ export const dotDe = (s: EnJeu, x: Proposition): Money | undefined => {
 const memeProposition = (a: Proposition, b: Proposition): boolean => a.nature.id === b.nature.id && a.de === b.de && a.entre.every((p, i) => memePartie(p, b.entre[i]));
 
 /** La proposition `x` est acceptée, emportée par la Faveur `faveur` s'il y en a une : qui l'a faite paie la dot, qui reçoit un lieu entre au service de qui le lui remet, et l'accord court. */
-function conclure(get: Get, set: Ecrire, x: Proposition, faveur?: string): void {
+export function conclure(get: Get, set: Ecrire, x: Proposition, faveur?: string): void {
   const s = get();
   const { redevable, fief } = natureDe(s, x);
   const [debiteur, creancier] = x.entre;

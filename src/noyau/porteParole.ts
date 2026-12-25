@@ -46,13 +46,17 @@ import {
   type Proposition,
 } from './accords';
 import type { IdDeLieu } from '../lib/idDeLieu';
+import { prixDuChef, refusDeTraiter } from './chefs';
 import { compagnieParId, estDUnJoueur, membresDebout } from './compagnies';
+import { chancesDuCommandement, chancesDuDefi, designePourSuccesseur, refusEnversUneFranche, type GesteEnversUneFranche } from './compagniesFranches';
+import { estLibre, licencePour, prixDeLEngagement, REGLE_DES_FRANCHES, SEMAINES_DU_CONTRAT } from './franches';
 import { factionDuTenant, gardeDuLieu } from './garde';
 import { spawnEnemy } from './monde/spawn';
 import { nomDuLieu } from './worldMap';
 import { commandantDeLaGarnison, hommesDeLaPlace, hommesDuCamp, placeAssiegee, REGLE_DU_SIEGE } from './placeAssiegee';
 import { sourceDeLaGraine } from './rollSeam';
 import { assiegeantDuLieu, capitaine, chancesDeSommer, refusDeRendre, refusDeSommer, yConsent } from './siegesDuTour';
+import { semaineDesEpees } from './soldeDesTroupes';
 import { ASSAILLIR, refusDOrdonner } from './tourDeCampagne';
 import { leChef } from './viesDesChefs';
 
@@ -71,6 +75,7 @@ export interface PorteParole { id: string; nom: string; role: string; heros: Com
 const SANS_OBJET: ReadonlySet<RaisonDuRefus['motif']> = new Set([
   'regleEteinte', 'compagnieHorsDeLaPartie', 'aucunTour', 'neTraitePas', 'dejaLies', 'dejaDesSiens', 'dejaEnPaix', 'sertUnAutre', 'nulAMarier', 'sansProposition', 'dejaBienVu', 'sansAccord', 'rienADevoir',
   'dejaVerse', 'sansTroupe', 'tientDejaUnLieu', 'neSeDemandePas', 'sansEnnemi', 'sansRefus', 'accordATerme', 'tropFaible', 'mariageIndissoluble', 'nAssiegePas', 'garnisonCommandee', 'neFaitPasDePrisonniers', 'lieuNonCommande', 'placeLibre', 'ordreNonOffert',
+  'dejaLouee', 'contratEnCours', 'pasDesSiens', 'capitaineEnPlace', 'sonPropreCamp', 'chefLoyal',
 ] satisfies RaisonDuRefus['motif'][]);
 
 const siPropose = (g: GesteDuService): GesteDuService[] => (g.refus && SANS_OBJET.has(g.refus.motif) ? [] : [g]);
@@ -180,19 +185,50 @@ function forcesDuSiege(s: EnJeu, lieu: IdDeLieu): { siens: number; autres: numbe
   return { siens: hommesDuCamp(s, p.camps.find((camp) => camp.some((c) => c.id === s.compagnieDuGroupe)) ?? []), autres: hommesDeLaPlace(s, p) };
 }
 
-/** Celles des compagnies du lieu où se tient le groupe qui parlent pour leur faction : la première de chacune que mène l'ordinateur. */
+/** Celles des compagnies du lieu où se tient le groupe qui parlent pour leur faction : la première de chacune que mène l'ordinateur, hors des compagnies franches. */
 function chefsDeFaction(s: EnJeu, lieu: IdDeLieu): Compagnie[] {
-  const siennes = s.compagnies.filter((c) => c.position?.lieu === lieu && !estDUnJoueur(c) && c.faction !== undefined && leChef(s, { compagnie: c.id }));
+  const siennes = s.compagnies.filter((c) => c.position?.lieu === lieu && !estDUnJoueur(c) && !c.franche && c.faction !== undefined && leChef(s, { compagnie: c.id }));
   return siennes.filter((c, i) => siennes.findIndex((d) => d.faction === c.faction) === i);
 }
 
-/** Ce que le groupe traite avec le chef de la compagnie `c` du lieu où il se tient : pour sa faction, et du siège qu'elle y mène. */
+/** Louer la compagnie franche `c`, la garder, l'enlever à qui la paie, ou, à son service, en prendre la tête. AA 04 l.32, l.57 ; AU2 55 l.83 */
+function gestesEnversUneFranche(s: EnJeu, c: Compagnie): GesteDuService[] {
+  const groupe = s.compagnieDuGroupe;
+  const solde = formatMoney(semaineDesEpees(s, c.id));
+  const hommes = nombreDHommes(c.effectif) + membresDebout(s, c.id).length - 1;
+  const dire = (cle: 'engager' | 'prolonger' | 'debaucher' | 'defier' | 'succeder') => t('porteParole.dire', { parole: t(`porteParole.franche.${cle}`) });
+  const envers = (geste: GesteEnversUneFranche): Pick<GesteDuService, 'id' | 'geste' | 'refus'> =>
+    ({ id: geste, geste: { verbe: 'traiterAvecUneFranche', args: [groupe, c.id, geste] }, refus: refusEnversUneFranche(s, groupe, c.id, geste) });
+  const suivent = t('porteParole.franche.vousSuivent', { hommes, n: SEMAINES_DU_CONTRAT });
+  const libre = estLibre(c);
+  const licence = libre && licencePour(s, c, { compagnie: groupe }) === 'payante';
+  const engager: GesteDuService = {
+    ...envers('engager'), libelle: dire(libre ? 'engager' : 'prolonger'), prix: prixDeLEngagement(s, groupe, c),
+    note: [libre ? suivent : t('porteParole.franche.restent', { n: SEMAINES_DU_CONTRAT }), t(licence ? 'porteParole.franche.avanceEtLicence' : 'porteParole.franche.avance', { solde })].join(' '),
+  };
+  const debaucher: GesteDuService[] = leChef(s, { compagnie: c.id }) ? [{
+    id: 'debaucher', libelle: dire('debaucher'), geste: { verbe: 'traiterAvecLeChef', args: [groupe, c.id, 'debaucher'] }, refus: refusDeTraiter(s, groupe, c.id, 'debaucher'),
+    prix: prixDuChef(s, { compagnie: c.id }), note: [suivent, t('porteParole.franche.ensuite', { solde })].join(' '),
+  }] : [];
+  const succeder = envers('succeder');
+  const defier = envers('defier');
+  const designe = designePourSuccesseur(s, c, groupe);
+  return [
+    ...[engager, ...debaucher].flatMap(siPropose),
+    ...siPropose({ ...succeder, libelle: dire('succeder'), ...(designe ? { note: t('porteParole.franche.designe') }
+      : { note: t('porteParole.franche.enjeuDeLaSuite'), ...(succeder.refus ? {} : { test: { ...testDeRegle(REGLE_DES_FRANCHES.id, 'commander', s.catalogue), chances: chancesDuCommandement(s, c.id) } }) }) }),
+    ...siPropose({ ...defier, libelle: dire('defier'), note: t('porteParole.franche.enjeuDuDefi'), ...(defier.refus ? {} : { test: { ...testDeRegle(REGLE_DES_FRANCHES.id, 'defier', s.catalogue), chances: chancesDuDefi(s, c.id) } }) }),
+  ];
+}
+
+/** Ce que le groupe traite avec le chef de la compagnie `c` du lieu où il se tient : pour sa faction, du siège qu'elle y mène, et de sa compagnie quand elle se loue. */
 export function gestesEnversLeChef(s: EnJeu, c: Compagnie): GesteDuService[] {
   const lieu = compagnieParId(s, s.compagnieDuGroupe)?.position?.lieu;
   if (lieu === undefined || c.position?.lieu !== lieu) return [];
   return [
     ...(assiegeantDuLieu(s, lieu) === c.id ? redditions(s) : []),
     ...(chefsDeFaction(s, lieu).includes(c) ? gestesEnversLaFaction(s, c.faction!) : []),
+    ...(c.franche ? gestesEnversUneFranche(s, c) : []),
   ];
 }
 

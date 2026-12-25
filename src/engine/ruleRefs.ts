@@ -234,6 +234,7 @@ export const TESTS_DE_REGLE = {
   'chasse-a-l-homme': ['sommer', 'sommer-sous-termes-favorables', 'refuser-de-se-rendre', 'poursuivre', 'fuir'],
   'prisonniers-de-guerre': ['enroler', 'refuser'],
   'loyaute-des-chefs': ['suivre', 'parler'],
+  'compagnies-franches': ['commander', 'defier'],
   diplomatie: ['negocier'],
   'embuscade-de-hors-la-loi': ['reperer', 'guetter', 'barrer', 'eviter-en-selle', 'eviter-en-voiture'],
   detroussement: ['menacer', 'tenir-bon'],
