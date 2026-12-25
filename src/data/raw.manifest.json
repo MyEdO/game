@@ -290,13 +290,6 @@
     "bloque": "Non joués : Repair a Boat (Lustria 83 l.96), qui attend le voyage fluvial (#6516), et les Activités d’entre deux aventures que le MJ peut admettre en route (l.100)."
   },
   {
-    "id": "4e/lustrie#expedition-dans-la-jungle-rencontres",
-    "type": "raw.manifest",
-    "label": "Expédition dans la jungle : Rencontres",
-    "ticket": "#7441",
-    "bloque": "Non joués : l’allié PNJ qui disparaît (Lustria 83 l.116) et, pour Thought Fog, le Test au premier regard sur le continent (Lustria 79 l.111), le Test au retour d’une absence et la semaine comptée en Lustrie seule (l.126)."
-  },
-  {
     "id": "4e/lustrie#expedition-dans-la-jungle-voyage-fluvial-et-bateaux",
     "type": "raw.manifest",
     "label": "Expédition dans la jungle : voyage fluvial et bateaux",

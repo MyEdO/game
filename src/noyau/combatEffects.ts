@@ -500,6 +500,7 @@ import {
   refusEnRoute,
   type CampsDeLaRencontre,
   type PlaceDuHeros,
+  alliesDuHeros,
 } from './compagnies';
 import {
   entreeDeConsequencePerdue,
@@ -2433,18 +2434,19 @@ const detailDeBranche = (f: Flow | undefined, cat: Catalogue): { detail?: string
 };
 
 /** Ce qui empêche `decideur` de payer la branche `f`, `null` s'il le peut : un bien de prix (`objetPerdu`, hors ce qu'un peuple réclame et l'objet désigné) qu'il n'a pas
- *  (`objetsAPrix`), plus de points d'une réserve (`gainResource` négatif) qu'il n'en a (`valeurDeLaReserve`), ou tout son
+ *  (`objetsAPrix`), un allié (`alliePerdu`) quand il n'en a pas parmi les `allies`, plus de points d'une réserve (`gainResource` négatif) qu'il n'en a (`valeurDeLaReserve`), ou tout son
  *  maximum de Blessures (`attrMod` négatif au total). `fois` : payée autant de fois. Un choix se paie dès que ses
  *  options, mélangées, se paient `fois` fois. Lustria 83 l.116-117 ; VDM 02 l.507, l.513, l.612 */
-export function refusDeLaBranche(f: Flow | undefined, decideur: Combatant, cat: Catalogue, fois = 1): RaisonDuRefus | null {
-  if (f?.kind === 'sequence') return f.etapes.map((s) => refusDeLaBranche(s, decideur, cat, fois)).find((r) => r !== null) ?? null;
+export function refusDeLaBranche(f: Flow | undefined, decideur: Combatant, allies: readonly Combatant[], cat: Catalogue, fois = 1): RaisonDuRefus | null {
+  if (f?.kind === 'sequence') return f.etapes.map((s) => refusDeLaBranche(s, decideur, allies, cat, fois)).find((r) => r !== null) ?? null;
   if (f?.kind === 'choix') {
     let dus = fois;
-    for (const o of f.options) for (let n = dus; n > 0; n--) if (!refusDeLaBranche(o.flow, decideur, cat, n)) { dus -= n; break; }
-    return dus > 0 ? refusDeLaBranche(f.options[0].flow, decideur, cat, fois) : null;
+    for (const o of f.options) for (let n = dus; n > 0; n--) if (!refusDeLaBranche(o.flow, decideur, allies, cat, n)) { dus -= n; break; }
+    return dus > 0 ? refusDeLaBranche(f.options[0].flow, decideur, allies, cat, fois) : null;
   }
   if (f?.kind !== 'effet' || f.effet.type !== 'ops') return null;
   if (f.effet.ops.some((o) => o.op === 'objetPerdu' && o.tirage !== 'reclames' && o.tirage !== 'designe') && !objetsAPrix(decideur, cat).length) return { motif: 'sansBienDePrix' };
+  if (f.effet.ops.some((o) => o.op === 'alliePerdu') && allies.length < fois) return { motif: 'sansAllie' };
   for (const o of f.effet.ops) {
     const stock = o.op === 'gainResource' && !o.perSL ? valeurDeLaReserve(decideur, o.resource) : Infinity;
     if (o.op === 'gainResource' && stock < -o.amount * fois) return { motif: 'reserveInsuffisante', qui: nomDe(decideur), reserve: o.resource, n: -o.amount * fois, stock };
@@ -2456,10 +2458,10 @@ export function refusDeLaBranche(f: Flow | undefined, decideur: Combatant, cat: 
 
 /** L'offre d'`ouvertes` à `decideur` (`offreDesOptions`), chaque option qu'il ne peut payer refusée (`refusDeLaBranche`), et
  *  la première qui se paie proposée d'avance, la dernière à défaut. */
-export function offreAuDecideur(ouvertes: readonly OptionOuverte[], decideur: Combatant, cat: Catalogue): ReturnType<typeof offreDesOptions> & Pick<BuiltCascadeStep, 'defaultChoice'> & { options: NonNullable<BuiltCascadeStep['options']> } {
+export function offreAuDecideur(ouvertes: readonly OptionOuverte[], decideur: Combatant, allies: readonly Combatant[], cat: Catalogue): ReturnType<typeof offreDesOptions> & Pick<BuiltCascadeStep, 'defaultChoice'> & { options: NonNullable<BuiltCascadeStep['options']> } {
   const { options: libellees, optionsDuChoix } = offreDesOptions(ouvertes, cat);
   const options = libellees.map((o, i): NonNullable<BuiltCascadeStep['options']>[number] => {
-    const refus = refusDeLaBranche(optionsDuChoix[i].flow, decideur, cat);
+    const refus = refusDeLaBranche(optionsDuChoix[i].flow, decideur, allies, cat);
     return refus ? { ...o, refus } : o;
   });
   return { options, optionsDuChoix, defaultChoice: (options.find((o) => !o.refus) ?? options[options.length - 1]).key };
@@ -2468,7 +2470,7 @@ export function offreAuDecideur(ouvertes: readonly OptionOuverte[], decideur: Co
 /** Ce que joue une étape de choix de Flow : l'effet de l'option prise (`optionPrise`), `undefined` sans clé connue. Un choix
  *  dû (`choixDu`) dont cette option ne se paie plus (`refusDeLaBranche`, jugé sur `decideur` au moment de jouer) se repose
  *  tant qu'une autre se paie. VDM 02 l.612 */
-export function brancheDeLEtape(step: Pick<BuiltCascadeStep, 'id' | 'chosen' | 'label' | 'icon' | 'options' | 'meta'>, decideur: Combatant | undefined, cat: Catalogue): Flow | undefined {
+export function brancheDeLEtape(step: Pick<BuiltCascadeStep, 'id' | 'chosen' | 'label' | 'icon' | 'options' | 'meta'>, decideur: Combatant | undefined, allies: readonly Combatant[], cat: Catalogue): Flow | undefined {
   const prise = optionPrise(step);
   if (!prise) return undefined;
   const offertes = step.meta!.optionsDuChoix!;
@@ -2476,7 +2478,7 @@ export function brancheDeLEtape(step: Pick<BuiltCascadeStep, 'id' | 'chosen' | '
     kind: 'choix', invite: garanti(step.label, step.id, 'libellé de l’étape de choix'), ...(step.icon ? { icon: step.icon } : {}),
     options: offertes.map(({ id, flow }) => ({ id, label: garanti(step.options?.find((o) => o.key === id), id, 'option offerte').label, ...(flow ? { flow } : {}) })),
   };
-  const seRepose = decideur && choixDu(offertes) && refusDeLaBranche(prise.flow, decideur, cat) && !refusDeLaBranche(noeud, decideur, cat);
+  const seRepose = decideur && choixDu(offertes) && refusDeLaBranche(prise.flow, decideur, allies, cat) && !refusDeLaBranche(noeud, decideur, allies, cat);
   return seRepose ? noeud : prise.flow ?? EMPTY_FLOW;
 }
 
@@ -2520,7 +2522,7 @@ export function ouvrirLeChoixDuFlow(get: Get, set: SetFn, choix: Extract<Flow, {
   const derniere = optionDOffice(node.options);
   const ouvertes = optionsOuvertes(get(), node, decideur.id, (o) => o === derniere || (o.cout === undefined && (!o.quand || evalCondition(o.quand, cc, catalogue))));
   if (ouvertes.length < 2) return false;
-  const { options, optionsDuChoix, defaultChoice } = offreAuDecideur(ouvertes, decideur, catalogue);
+  const { options, optionsDuChoix, defaultChoice } = offreAuDecideur(ouvertes, decideur, alliesDuHeros(get(), decideur.id), catalogue);
   openChoice(get, set, {
     title: label, purpose: 'test', icon: node.icon ?? 'interface/reflexion',
     id: idDansLaSequence(get, 'choixDeFlux', 'test'), kind: 'choixDeFlux', actorId: decideur.id, label: dataLabel(node.invite),
@@ -4870,7 +4872,7 @@ export const TABLES = {
      *  du Flow qui l'a ouverte. La continuation est la suite confiée à l'étape (`apresSuite`). */
     choixDeFlux: (get, set, step, decideur) => {
       const prise = optionPrise(step);
-      const choisie = brancheDeLEtape(step, decideur, get().catalogue);
+      const choisie = brancheDeLEtape(step, decideur, decideur ? alliesDuHeros(get(), decideur.id) : [], get().catalogue);
       if (!prise || !choisie) return;
       const porteur = step.meta?.flowPorteur;
       const prix = prixDeLEtape(get(), prise, porteur?.heroId ?? step.actorId);

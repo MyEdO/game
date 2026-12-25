@@ -32,6 +32,7 @@ import { cloturer, comptePorteursDeSuite, drainPendingLog, MAIN_RENDUE, refusDeL
 import { castSpell, effectiveSpellOf, etapeDeFocalisation, refusDuLancer } from './combatFlow';
 import { runCombatFlow } from './combat/triggeredTest';
 import { journaliser } from './combatLog';
+import { alliesDuHeros } from './compagnies';
 import type { Jeu } from './etat';
 import { animauxDuHeros } from './dressageDInterlude';
 import type { Get, Set } from './flowTypes';
@@ -139,7 +140,7 @@ export function refusDuRituel(s: EtatDuRituel, lanceur: Combatant, sort: SpellDa
   if (sort.ritual?.familier && !domainesDuRituel(lanceur, sort, cat).length) return { motif: 'rituelSansFamilier', ...nomme, qui: nomDe(lanceur) };
   return refusDuLancer({ ...s, catalogue: cat }, lanceur, visee.cible, sort)
     ?? refusDuPrix(s, composantsDuRituel(s, lanceur, sort))
-    ?? refusDeLaBranche(sort.ritual?.sacrifice, lanceur, cat, tarifSupplementaire(s, lanceur, sort)?.sacrifices);
+    ?? refusDeLaBranche(sort.ritual?.sacrifice, lanceur, alliesDuHeros(s, lanceur.id), cat, tarifSupplementaire(s, lanceur, sort)?.sacrifices);
 }
 
 type Domaine = NonNullable<RituelEnCours['domaine']>;

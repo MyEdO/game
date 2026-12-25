@@ -1516,7 +1516,7 @@
     "type": "stakes",
     "label": "Prédateurs à l’affût — les tenir à distance",
     "cascade": "voyage",
-    "template": "Réussi : la bête renonce. Échec : le Personnage est touché à un endroit tiré au hasard, ou perd son bien le plus précieux, au choix.",
+    "template": "Réussi : la bête renonce. Échec : le Personnage est touché à un endroit tiré au hasard, perd son bien le plus précieux ou un allié, au choix.",
     "form": "descripteur",
     "rule": {
       "id": "rencontres-de-voyage",

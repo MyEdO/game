@@ -199,7 +199,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       compagnieDuGroupe, dossiersDeDestinee, prochainId, lignesAuJournal, combatsOuverts, suiteDesBrouillons, creation,
     } = s;
     const groupe = premierJeuDuGroupe(s, s.party);
-    const compagnies = avecLaCompagnie(avecLaPosition(s, null).compagnies, s.compagnieDuGroupe, ({ travail: _travail, ...c }) => c);
+    const compagnies = avecLaCompagnie(avecLaPosition(s, null).compagnies, s.compagnieDuGroupe, ({ travail: _travail, ...c }) => c).map(({ maladiesDeLaRegion: _region, ...c }) => c);
     const journal = scene.startMessage ? [entreeDeNarration(dataLabel(scene.startMessage.texte))] : [];
     const capEntrant = start?.facing ?? spawnFacing(pos, rectJouable(scene));
     const debut = campaignStart(s.catalogue);

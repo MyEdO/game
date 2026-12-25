@@ -32,6 +32,7 @@ import {
   estOpDeTirageCommun,
   estOpDeLaJustice,
   estOpDePiste,
+  estOpDeLAlliePerdu,
   estOpDeLevee,
   estOpDeRangeeDeTable,
   resolveFormula,
@@ -137,7 +138,7 @@ import { statusMeets } from '../engine/social';
 import { sinistrerLesCoques } from './possessionsFlow';
 import { findTableEntry } from '../engine/tables';
 import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
-import { crediterLesPx, entrerEnCarriere } from './partyFlow';
+import { crediterLesPx, entrerEnCarriere, perdreUnAllie } from './partyFlow';
 import { leveeAuPlafond, membreParId, referentAuGroupe } from './compagnies';
 import { jouerLeDeplacement, refusDuDeplacement } from './lieuFlow';
 import { t } from '../i18n';
@@ -401,6 +402,7 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, re
     for (const id of ctx.heros()) avancerLaPiste(get, set, id);
     return [];
   }
+  if (estOpDeLAlliePerdu(o)) return ctx.heros().flatMap((id) => perdreUnAllie(get, set, id));
   if (estOpDeLevee(o)) {
     if (leveeAuPlafond(get(), o.faction.id)) return [entreeDeRefus({ motif: 'leveeAuPlafond', faction: { id: o.faction.id } })];
     const lieu = lieuDuHeros(get(), garanti(ctx.heros()[0], o.op, 'héros de la levée'))?.lieu;

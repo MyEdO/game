@@ -12038,11 +12038,11 @@
           },
           "echec": {
             "kind": "choix",
-            "invite": "Le prédateur bondit. Encaisser son attaque plutôt que de lui laisser ton bien le plus précieux ?",
+            "invite": "Le prédateur bondit. Que lui laisses-tu ?",
             "options": [
               {
-                "id": "oui",
-                "label": "Oui",
+                "id": "encaisser",
+                "label": "Rien : encaisser son attaque",
                 "flow": {
                   "kind": "effet",
                   "effet": {
@@ -12062,8 +12062,8 @@
                 }
               },
               {
-                "id": "non",
-                "label": "Non",
+                "id": "laisser-son-bien",
+                "label": "Ton bien le plus précieux",
                 "flow": {
                   "kind": "effet",
                   "effet": {
@@ -12077,11 +12077,27 @@
                     ]
                   }
                 }
+              },
+              {
+                "id": "perdre-un-allie",
+                "label": "Un allié",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "alliePerdu"
+                      }
+                    ]
+                  }
+                }
               }
             ]
           }
         },
-        "maison": "Lustria 83 l.116 laisse aussi un allié PNJ disparaître : ce choix n’est pas offert. Le bien perdu est le plus précieux du Personnage"
+        "maison": "Le bien perdu est le plus précieux du Personnage. Son allié est l’un de ceux qui se tiennent auprès de lui : son Homme de main, ou un membre à gages de sa compagnie. Il disparaît avec sa bourse et ses biens ; de plusieurs, le joueur désigne lequel"
       },
       {
         "min": 26,
