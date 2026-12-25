@@ -10,7 +10,7 @@ import { entrainementOptions, learnableTalents, learnOptionOf } from '../engine/
 import { coutDeLAugmentation } from '../engine/advancement';
 import { designateSlot, interditALEspece, parseRefKey, refKey, skillSlots, talentSlotsUpTo } from '../engine/careerSlots';
 import { createHero } from '../engine/character';
-import { desDuTest } from '../engine/dice.testkit';
+import { sourceDeLaGraine } from './rollSeam';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { choixProposes, naitreEnPersonnage } from '../engine/naissanceDuFamilier';
 import type { Possession } from '../engine/possession';
@@ -24,6 +24,7 @@ import { cliquerSurLeCombattant } from './combatOrParty';
 import { refusDAcquerirLeTalent } from './depenseDePx';
 import { buildAdvancementView, offresDeSort } from './monde/advancement';
 import { inBattleId, porteurParId } from './monde/combatants';
+import { naitreDOffice } from './cascade.testkit';
 
 type Bete = Possession & { nature: 'bete' };
 
@@ -43,7 +44,7 @@ function banc(fiche: string, { careerLevel = 1, duMaitre = 1, enseignes = [] as 
   const nu = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'Maître', seed: 1 }, cat);
   const maitre: Combatant = { ...nu, careerLevel: duMaitre, spells: enseignes };
   const nue: Bete = { uid: UID, nature: 'bete', ownerId: maitre.id, location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id: fiche } };
-  const nee = naitreEnPersonnage(nue, choixProposes(nue, cat, FEU), desDuTest, cat, FEU);
+  const nee = naitreEnPersonnage(nue, choixProposes(nue, cat, FEU), sourceDeLaGraine, cat, FEU);
   b.setState({ party: [maitre], possessions: [{ ...nee, corps: { ...nee.corps, xp, careerLevel, talents: [...nee.corps!.talents!, ...acquis], spells: connus } }], battle: null, journal: [] });
   const g = b.getState;
   const bete = () => porteurParId(g(), UID)!;
@@ -259,6 +260,7 @@ it('le familier de sorts lance en combat, à son tour, le sort qu’il a acheté
   g().acheterLeSort(UID, 'flechette');
   const { possessions } = g();
   g().lancerLaScene(testScene());
+  naitreDOffice(g);
   b.setState({ possessions });
   g().lancerLeCombat('enc-mutants');
   g().fenetreValider('debutDuRound');

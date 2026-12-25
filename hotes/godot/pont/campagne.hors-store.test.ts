@@ -98,7 +98,9 @@ describe('jouer une campagne par le pont', () => {
     ouvert = pont;
     let s = suiteDe(appel('ouvrir', { graine: 7 }));
     s = suiteDe(appel('jouer', recruter(s.vue, PRETIRE_DE_TEST.id).jeu));
-    s = suiteDe(appel('jouer', recruter(s.vue, SECOND_PRETIRE.id).jeu));
+    expect([s.vue.projection.fenetre?.cle, lancer(s.vue, campagneDeTest.id).refus], 'les dés de sa dotation tiennent la main (#7589)').toEqual(['cascade', t('refus.mainTenue')]);
+    s = fenetresVidees(appel, s);
+    s = fenetresVidees(appel, suiteDe(appel('jouer', recruter(s.vue, SECOND_PRETIRE.id).jeu)));
     expect(s.vue.zones['groupe.heros'].map((e) => e.id)).toEqual([`heros/${idDuPretire(PRETIRE_DE_TEST.id)}`, `heros/${idDuPretire(SECOND_PRETIRE.id)}`]);
     expect(places(s.vue), 'chaque recrue tient une place').toEqual([2, contenu.tailleDuGroupe]);
     const doublon = recruter(s.vue, PRETIRE_DE_TEST.id);
@@ -120,8 +122,8 @@ describe('jouer une campagne par le pont', () => {
     const { pont, appel } = table();
     ouvert = pont;
     let s = suiteDe(appel('ouvrir', { graine: 7 }));
-    s = suiteDe(appel('jouer', recruter(s.vue, PRETIRE_DE_TEST.id).jeu));
-    s = suiteDe(appel('jouer', recruter(s.vue, SECOND_PRETIRE.id).jeu));
+    s = fenetresVidees(appel, suiteDe(appel('jouer', recruter(s.vue, PRETIRE_DE_TEST.id).jeu)));
+    s = fenetresVidees(appel, suiteDe(appel('jouer', recruter(s.vue, SECOND_PRETIRE.id).jeu)));
     const groupe = boursesDuGroupe(appel, s.vue);
     s = drainer(appel, appel('lancer', lancer(s.vue, campagneDeTest.id).jeu)).suite;
     expect(s.vue.projection.fenetre?.cle, 'la campagne s’ouvre sur sa fenêtre d’ouverture').toBe('ouverture');
@@ -157,7 +159,7 @@ describe('jouer une campagne par le pont', () => {
     expect(jetonsDuDome(), 'la même partie rejouée, ses jetons numérotés après ceux de la partie quittée').toEqual(premiers.map((id) => id + suivant));
     expect(erreurDe(appel('reprendre', { jeton: premiers[0] })), 'un jeton de la partie quittée ne se reprend pas').toEqual({ categorie: 'validation', message: `jeton inconnu : ${premiers[0]}` });
     appel('quitter');
-    suiteDe(appel('jouer', recruter(suiteDe(appel('ouvrir', { graine: 7 })).vue, 'wanda-weltschmertz').jeu));
+    fenetresVidees(appel, suiteDe(appel('jouer', recruter(suiteDe(appel('ouvrir', { graine: 7 })).vue, 'wanda-weltschmertz').jeu)));
     expect(drainer(appel, appel('lancer', { lancer: campagneDeTest.id })).suite.vue.plateau, 'la campagne lancée après un scénario quitté').not.toBeNull();
   });
 

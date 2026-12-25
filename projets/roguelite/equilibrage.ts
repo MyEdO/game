@@ -15,7 +15,7 @@
 import { tableTotale } from '../../src/lib/tableTotale';
 import * as J from './src/jeu';
 import { couronnes } from './src/jeu/bourse.testkit';
-import { carriereSousLEdition, JEU_DU_ROGUELITE, sauvegarderLaPartieDuRoguelite, suivreLePlan } from './src/noyau';
+import { carriereSousLEdition, JEU_DU_ROGUELITE, sauvegarderLaPartieDuRoguelite } from './src/noyau';
 import { composerLeJeu } from '../../src/hote/catalogue';
 import { apprendreLaVoie, attendu } from './balayage';
 
@@ -86,7 +86,7 @@ function equilibrer(graine0: number, expeditions: number, parties: number, rentr
       voir(e);
       payer('equipement', () => {
         for (const { c: { id } } of e.roster) {
-          suivreLePlan(J.canalDAchat(e, id), id, J.selectionDuRoguelite(e, e.heros(id)!));
+          J.suivreLePlanDuHeros(e, id);
           if (!J.provisionsPortees(e, e.heros(id)!).length && J.provisionsEnVente(e).some((a) => a.id === 'potion-de-guerison')) J.acheterUneProvision(e, id, 'potion-de-guerison');
         }
       });

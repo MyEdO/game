@@ -9,6 +9,7 @@ import { emplacementsRapides, garnituresDe } from './emplacementsRapides';
 import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
 import { spawnEnemy } from './monde/spawn';
+import { sourceDeLaGraine } from './rollSeam';
 
 const DEFENSIVE = cleEntree({ actionId: 'defensive', cle: 'defensive' });
 const FLECHETTE = cleEntree({ actionId: 'incantation', cle: 'sort-flechette' });
@@ -21,7 +22,7 @@ const rangs = () => porteur().barre?.rangs ?? {};
 beforeEach(() => {
   banc = ouvrirLeBanc();
   const h = combattantDeTest({ id: 'h', label: 'h', kind: 'heros', pos: { x: 1, y: 1 }, spells: ['flechette'] });
-  const e = spawnEnemy({ ref: 'humain' }, 'e', { x: 6, y: 6 });
+  const e = spawnEnemy({ ref: 'humain' }, 'e', { x: 6, y: 6 }, sourceDeLaGraine);
   const order = [h.id, e.id];
   const battle: BattleState = {
     combatants: [h, e], order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null,

@@ -35,7 +35,11 @@ import type { EntreesDuBanc } from './banc.testkit';
 import type { CascadeStep } from './pendings';
 import type { IdDeCompagnie } from './designations';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
-import { draineCascade, jouerLInitiative } from './cascade.testkit';
+import {
+  draineCascade,
+  naitreDOffice,
+  jouerLInitiative,
+} from './cascade.testkit';
 import { faitsDesGagesPayes } from './bourseFlow';
 import { laisserLesSedentaires } from './gages';
 import { engagerLEffectifDeDepart } from './piloteDesCompagnies';
@@ -396,6 +400,7 @@ function rencontre(dangereuse: boolean, avant: (banc: Banc) => void = () => {}) 
   const scene = testScene();
   if (dangereuse) scene.encounters[0]!.dangereuse = true;
   banc.getState().lancerLaScene(scene);
+  naitreDOffice(banc.getState);
   avecMercenaire(banc, ['b1']);
   avant(banc);
   banc.getState().lancerLeCombat('enc-mutants');
@@ -641,6 +646,7 @@ describe('le travail bâclé en rencontre (AA 09 l.467-470)', () => {
   const enRencontre = (d100: number, employeur = true) => {
     const { banc } = partie({ catalogue: catalogueDuBanc(), cadence: 'manuel', desFixes: true });
     banc.getState().lancerLaScene(testScene());
+    naitreDOffice(banc.getState);
     lesDesA(1, d100, () => avecMercenaire(banc, ['b1']));
     if (!employeur) banc.setState((s) => ({ party: s.party.filter((h) => h.id !== 'b1') }));
     banc.getState().lancerLeCombat('enc-mutants');
@@ -661,6 +667,7 @@ describe('le travail bâclé en rencontre (AA 09 l.467-470)', () => {
   it('deux tire-au-flanc : un ordre à chacun', () => {
     const { banc } = partie({ catalogue: catalogueDuBanc(), cadence: 'manuel', desFixes: true });
     banc.getState().lancerLaScene(testScene());
+    naitreDOffice(banc.getState);
     lesDesA(1, 73, () => { avecMercenaire(banc, ['b1']); banc.getState().recruterLeHeros(engage('n'), undefined, { aGages: true }); });
     banc.getState().lancerLeCombat('enc-mutants');
     jouerLInitiative(banc.getState);

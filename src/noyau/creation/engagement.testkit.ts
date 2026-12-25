@@ -4,7 +4,7 @@
  */
 import { newDraft, type CreatorDraft } from './brouillon';
 import { brouillonAuxJets } from './remplir.testkit';
-import type { HerosEngage } from './engagement';
+import type { RemplacantEngage } from './engagement';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /** Le brouillon complet tiré sous chaque catalogue (`undefined` : celui du processus). */
@@ -19,4 +19,4 @@ export function brouillonComplet(label = 'Aventurier', cat?: Catalogue): Creator
 }
 
 /** L'engagement du brouillon complet tiré sous `cat` (`brouillonComplet`), nommé `label`, sous l'id `id`. */
-export const engage = (id: string, label = `Héros ${id}`, cat?: Catalogue): HerosEngage => ({ brouillon: brouillonComplet(label, cat), id });
+export const engage = (id: string, label = `Héros ${id}`, cat?: Catalogue): RemplacantEngage => ({ brouillon: brouillonComplet(label, cat), id });

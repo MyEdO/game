@@ -92,6 +92,9 @@ import { TABLES as testsDeScene } from './testsDeScene';
 import { TABLES as medicFlow } from './medicFlow';
 import { TABLES as consumableFlow } from './consumableFlow';
 import { TABLES as sites } from './sites';
+import { TABLES as naissances } from './naissances';
+import { TABLES as delegationDuPlan } from './delegationDuPlan';
+import { TABLES as entreeEnScene } from './entreeEnScene';
 import { TABLES as chargeDeChoc } from './combat/chargeDeChoc';
 import { TABLES as contactDuSort } from './contactDuSort';
 import { TABLES as engendrer } from './engendrer';
@@ -144,6 +147,7 @@ function assembler() {
     corruptionFlow.appliers,
     creationEnCours.appliers,
     critiqueDeNavire.appliers,
+    delegationDuPlan.appliers,
     deroute.appliers,
     encounterPsychFlow.appliers,
     engendrer.appliers,
@@ -164,6 +168,7 @@ function assembler() {
     massBattleFlow.appliers,
     medicFlow.appliers,
     merchantFlow.appliers,
+    naissances.appliers,
     paieDesAmbitions.appliers,
     partyFlow.appliers,
     amenagements.appliers,
@@ -207,12 +212,17 @@ function assembler() {
     consumableFlow.clotures,
     controleDeCargaison.clotures,
     conversation.clotures,
+    delegationDuPlan.clotures,
+    entreeEnScene.clotures,
     horloge.clotures,
     interactionsDExploration.clotures,
     interludeFlow.clotures,
+    intrigueFlow.clotures,
     issueDeCombat.clotures,
     landMarketFlow.clotures,
+    lienDeLaBete.clotures,
     medicFlow.clotures,
+    partyFlow.clotures,
     poursuiteComplexe.clotures,
     poursuiteDuCombat.clotures,
     pursuitFlow.clotures,

@@ -6,6 +6,18 @@ import type { pageDeCampagne } from './pageDeCampagne';
 
 type Demarrer = ReturnType<typeof pageDeCampagne>;
 
+/** Recrute le premier pré-tiré offert à la page `page`, et joue à leur fenêtre les dés de sa dotation, jusqu'au groupe à
+ *  composer. #7589 */
+export function recruterUnPretire(page: HTMLElement): void {
+  const presser = (sel: string) => page.querySelector<HTMLElement>(sel)?.click();
+  presser('[data-jeu*="recruterLeHeros"]:enabled');
+  expect(page.querySelector('[data-geste=commencer]'), 'la fenêtre des dés, devant le groupe à composer').toBeNull();
+  for (let i = 0; i < 80 && !page.querySelector('[data-geste=commencer]'); i++) {
+    presser(['jetValider', 'jetLancer', 'fenetreValider'].map((v) => `.vue [data-jeu*="${v}"]:enabled`).find((sel) => page.querySelector(sel)) ?? 'rien');
+  }
+  expect(page.querySelector('[data-geste=commencer]'), 'les dés tombés, le groupe à composer').not.toBeNull();
+}
+
 /** La page de la campagne ouverte sur `stockage`, sa partie joueur demandée au lieu `lieu` ; `clic` presse un élément qui
  *  doit être là, sans refus à l'écran. */
 export function partieJoueurA(demarrer: Demarrer, lieu: string, stockage = stockageEnMemoire()) {
@@ -32,7 +44,7 @@ export function verifierLeVoyage(demarrer: Demarrer, lieu: string, voisin: strin
     poserLEcranDeJsdom();
     it('« Tour suivant » montre la carte du tour et son appel fermé avant de calculer, aucun geste ne part avant l’image, puis le tour se joue une fois jusqu’au lieu voisin (MyEdO/game#7392)', async () => {
       const { page, $, clic } = partieJoueurA(demarrer, lieu);
-      clic('[data-jeu*="recruterLeHeros"]:enabled');
+      recruterUnPretire(page);
       clic('[data-geste=commencer]:enabled');
       const images: FrameRequestCallback[] = [];
       let aCoups = 0;
@@ -91,7 +103,7 @@ export function verifierLaPartieJoueur(demarrer: Demarrer, projet: string, lieu:
       expect($('.monde')?.hidden).toBe(true);
       expect($('.joueur-de-campagne')?.textContent).toContain('partie distincte');
       expect($('[data-geste=commencer]:disabled')).toBeTruthy();
-      clic('[data-jeu*="recruterLeHeros"]:enabled');
+      recruterUnPretire(page);
       clic('[data-geste=commencer]:enabled');
       expect(stockage.getItem(cle)).toBeTruthy();
       clic('[data-interlude]');
@@ -116,7 +128,7 @@ export function verifierLaPartieJoueur(demarrer: Demarrer, projet: string, lieu:
       const avant = stockage.getItem(cle);
       clic('[data-jouer-ici]');
       clic('[data-nouvelle]');
-      clic('[data-jeu*="recruterLeHeros"]:enabled');
+      recruterUnPretire(page);
       clic('[data-a="fermer-panneau"]');
       expect($('.salle-des-recrues'), 'un groupe entamé : quitter attend une réponse').toBeNull();
       clic('[data-geste=continuer]');
@@ -141,7 +153,7 @@ export function verifierLaPartieJoueur(demarrer: Demarrer, projet: string, lieu:
       expect($('[data-id=continuer]'), 'rien à reprendre').toBeNull();
       clic('[data-id=jouer]');
       expect($('.affiche-de-campagne .titre')?.textContent).toBe(depart);
-      clic('[data-jeu*="recruterLeHeros"]:enabled');
+      recruterUnPretire(page);
       clic('[data-geste=commencer]:enabled');
       const auLieu = () => $('.joueur-de-campagne .lieu-ouvert .de-titre')?.textContent ?? '';
       expect(auLieu(), 'au lieu de départ').toContain(depart);
@@ -171,7 +183,7 @@ export function verifierLaPartieJoueur(demarrer: Demarrer, projet: string, lieu:
       clic('[data-a="fermer-panneau"]');
       clic('[data-jouer-ici]');
       expect(tenues(), 'une partie joueur neuve, sous le cœur du jeu').toEqual([['4e', true], ['5e', false]]);
-      clic('.joueur-de-campagne [data-jeu*="recruterLeHeros"]:enabled');
+      recruterUnPretire(page);
       const raison = t('ecran.groupe.coeur.refus.groupe');
       expect(regles().map((b) => [b.disabled, b.dataset.bulle, b.dataset.jeu]), 'un membre recruté, chaque valeur fermée sans geste, la raison dite')
         .toEqual([[true, raison, undefined], [true, raison, undefined]]);

@@ -1,6 +1,6 @@
 /**
  * LE PLAN CONSEILLÉ EN VUE (MyEdO/game#5214 D2, #5601) — ce qu'un hôte montre du plan conseillé d'un héros : les étapes de
- * son niveau (`planDuNiveau`) sous la sélection du lieu (`selectionDuLieu`), chacune à son coût en PX ; l'équipement de son
+ * son niveau (`planDuNiveau`), aux dés de la graine, sous la sélection du lieu (`selectionDuLieu`), chacune à son coût en PX ; l'équipement de son
  * plan qui lui manque (`equipementManquant`), chaque objet avec ce qui le refuse au lieu où se tient sa compagnie
  * (`lignesDuLieu`) ; et le geste qui le lui fait suivre (`suivreLePlanDuHeros`). Lecteur PUR, lu par héros comme les
  * gestes d'un objet (`gestesDeLObjet`).
@@ -14,6 +14,7 @@ import { membreParId } from './compagnies';
 import { refusDeSuivreLePlan } from './delegationDuPlan';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
+import { sourceDeLaGraine } from './rollSeam';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 
@@ -52,7 +53,7 @@ export function planEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, heroId: string)
   const objets = equipementManquant(c, cat).map(({ ref }): ObjetEnVue => ({
     ref, nom: garanti(entreeDe('trappings', ref.id, cat), ref.id, 'objet du plan').label, refus: refusAuLieu(lignes, ref.id),
   }));
-  const etapes = planDuNiveau(c, selectionDuLieu(etat, heroId), cat).map(({ geste: _geste, ...e }): EtapeEnVue => e);
+  const etapes = planDuNiveau(c, sourceDeLaGraine, selectionDuLieu(etat, heroId), cat).map(({ geste: _geste, ...e }): EtapeEnVue => e);
   if (!objets.length && !etapes.length) return null;
   const premier = objets[0]?.refus;
   const refusDesObjets: RaisonDuRefus | null = !premier ? null : premier.genre === 'etal' ? premier.refus : { motif: 'echoppesSansObjet' };

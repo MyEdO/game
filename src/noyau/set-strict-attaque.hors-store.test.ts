@@ -15,6 +15,7 @@ import { itemFromTrappingById, recomputeLoadout, loadWeapon } from '../engine/it
 import { firedAttackBlock, attackWeaponOf, runEnemyAI, aiTurnLog, clearAiTurnLog } from './combatFlow';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { cliquerSurLeCombattant } from './combatOrParty';
+import { sourceDeLaGraine } from './rollSeam';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -46,7 +47,7 @@ function shooter(rangedId: string) {
 
 /** Combat à DEUX cases de distance : héros actif, un bandit adjacent. `engaged` pose le lien symétrique. */
 function battleWith(h: Combatant, engaged: boolean) {
-  const e = spawnEnemy({ ref: 'humain' }, 'e1', { x: 4, y: 3 });
+  const e = spawnEnemy({ ref: 'humain' }, 'e1', { x: 4, y: 3 }, sourceDeLaGraine);
   if (engaged) { h.engagedWith = [e.id]; e.engagedWith = [h.id]; }
   const battle = {
     combatants: [h, e], order: [h.id, e.id], baseOrder: [h.id, e.id],
@@ -141,7 +142,7 @@ describe('invariant « jamais sans arme » + statbloc', () => {
   });
 
   it('statbloc de créature : ses armes ne viennent PAS d’objets → aucun chemin runtime ne les re-dérive', () => {
-    const e = spawnEnemy({ ref: 'humain' }, 'e-nu', { x: 1, y: 1 });
+    const e = spawnEnemy({ ref: 'humain' }, 'e-nu', { x: 1, y: 1 }, sourceDeLaGraine);
     expect(e.weapons.length).toBeGreaterThan(0);
     expect(e.items ?? []).toHaveLength(0); // les appels de recompute sont gardés par `items?.length`
     expect(e.loadouts ?? []).toHaveLength(0);
@@ -153,7 +154,7 @@ describe('IA : tir pur Engagé (LDB 14 l.41)', () => {
     const h = tousLesHerosDeScenario(idsDeTest)[0];
     h.pos = { x: 3, y: 3 };
     // Un profil sans Trait Arme : celui d'un humain resterait à côté de l'arbalète (LDB 85, #3684).
-    const e = spawnEnemy({ statblock: { type: 'statblock', label: 'Arbalétrier', char: { 'capacite-de-tir': 40, B: 12 } } }, 'e-tir', { x: 4, y: 3 });
+    const e = spawnEnemy({ statblock: { type: 'statblock', label: 'Arbalétrier', char: { 'capacite-de-tir': 40, B: 12 } } }, 'e-tir', { x: 4, y: 3 }, sourceDeLaGraine);
     e.items = [take('arbalete'), take('carreau', { equipped: false })];
     e.loadouts = [{ id: 'lo-tir', main: 'arbalete' }];
     e.activeLoadoutId = 'lo-tir';

@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { createHero } from '../engine/character';
-import { desDuTest } from '../engine/dice.testkit';
+import { sourceDeLaGraine } from '../noyau/rollSeam';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { choixParDefaut, naitreEnPersonnage } from '../engine/naissanceDuFamilier';
 import type { Possession } from '../engine/possession';
@@ -38,7 +38,7 @@ function partie({ nee = true, xp = 1000, pxDuMaitre = 300, careerLevel = 1 } = {
   const fiche = collectionDuCatalogue('creatures', cat).find((c) => c.especeDeNaissance && c.specialisationDeDressage)!;
   const nue: Bete = { uid: UID, nature: 'bete', ownerId: maitre.id, location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id: fiche.id } };
   const enPersonnage = () => {
-    const p = naitreEnPersonnage(nue, choixParDefaut(entreeDe('species', fiche.especeDeNaissance!.id, cat)!, cat), desDuTest, cat);
+    const p = naitreEnPersonnage(nue, choixParDefaut(entreeDe('species', fiche.especeDeNaissance!.id, cat)!, cat), sourceDeLaGraine, cat);
     return { ...p, corps: { ...p.corps, xp, careerLevel } };
   };
   const p = creerPartie({ ...etatInitialDuJeu(), screen: 'campaign', party: [maitre, autre], partyPos: { x: 1, y: 1 }, scene: { ...emptyScene('salle', 4, 4), id: 'salle' }, possessions: [nee ? enPersonnage() : nue] },

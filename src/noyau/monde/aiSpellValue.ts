@@ -124,6 +124,7 @@ import {
 } from '../../engine/conditions';
 import { effectivelyHostile } from '../../engine/relations';
 import { RefIrresoluble, spawnEnemy } from './spawn';
+import { sourceSansDe } from '../rollSeam';
 
 type SpellData = EntreeDuDataset<'spells'>;
 type ManeuverDef = EntreeDuDataset<'maneuvers'>;
@@ -450,7 +451,7 @@ function summonValue(op: Extract<GameOp, { op: 'summon' }>, caster: Combatant, c
   const deMoyen = (d: DiceSpec): number => totalDuDe(d, d.n * (d.sides + 1) / 2);
   const count = Math.max(1, Math.round(finite(valeurAuxDes(op.count, caster, deMoyen, cat, undefined, undefined, undefined, undefined, drs), 1)) + slBonus(drs, op.countPerSL));
   try {
-    const c = spawnEnemy({ ref: op.creature.id }, '__ai-eval__', { x: 0, y: 0 }, undefined, cat);
+    const c = spawnEnemy({ ref: op.creature.id }, '__ai-eval__', { x: 0, y: 0 }, sourceSansDe, undefined, cat);
     return count * ((c.wounds?.max ?? 6) + 0.5 * bestAttackEV(c, ctx.refEnemy, cat));
   } catch (e) {
     if (e instanceof RefIrresoluble) return count * 6;

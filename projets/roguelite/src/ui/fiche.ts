@@ -14,6 +14,7 @@ import {
   nomDeCarriere,
   PAS,
   planDuNiveau,
+  sourceDeLaGraine,
   prixDuSort,
   protection,
   renvoyable,
@@ -101,7 +102,7 @@ function niveauSuivant(e: J.PartieDuRoguelite, h: J.Heros, o: Offres) {
  *  ils ne paient pas sa première étape, celle du premier objet sans étape. MyEdO/game#5601 */
 function planConseille(e: J.PartieDuRoguelite, h: J.Heros) {
   const objets = J.objetsDuPlanAuHameau(e, h);
-  const etapes = planDuNiveau(h.c, J.selectionDuRoguelite(e, h));
+  const etapes = planDuNiveau(h.c, sourceDeLaGraine, J.selectionDuRoguelite(e, h));
   if (!objets.length && !etapes.length) return;
   const total = etapes.reduce((s, x) => s + x.cout, 0);
   const argent = fromBrass(objets.reduce((s, o) => s + toBrass(o.prix), 0));

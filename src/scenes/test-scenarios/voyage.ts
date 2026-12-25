@@ -6,7 +6,7 @@
  */
 import type { FabriqueDId } from '../../engine/fabriqueDId';
 import { effetDArgentDuGroupe, flowFromEffects } from '../../noyau/monde/flow';
-import { createHero } from '../../engine/character';
+import { heroDeFiche, type FicheDeHeros } from '../../engine/heroDeFiche';
 import { contractDisease } from '../../engine/disease';
 import { contexteDeNaissanceDObjet, itemFromTrappingById } from '../../engine/items';
 import { Combatant } from '../../engine/types';
@@ -17,24 +17,84 @@ import { renforcerCompetence, type TestScenario } from './_shared';
 import type { Scene } from '../../noyau/monde/scene';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
+const FICHES = {
+  bjorn: {
+    speciesId: 'humains-reiklander',
+    parcours: { carrieres: { chasseur: 1 } },
+    id: 'bjorn',
+    label: 'Bjorn (test)',
+    initiales: { 'capacite-de-combat': 30, 'capacite-de-tir': 38, force: 33, endurance: 33, initiative: 33, agilite: 37, dexterite: 36, intelligence: 45, 'force-mentale': 40, sociabilite: 35 },
+    charAdvances: { force: 2, endurance: 2, dexterite: 1 },
+    skills: [{ id: 'emprise-sur-les-animaux', advances: 5 }, { id: 'escalade', advances: 5 }, { id: 'perception', advances: 5 }, { id: 'piegeage', advances: 5 }, { id: 'projectiles', spec: 'fronde', advances: 5 }, { id: 'resistance', advances: 5 }, { id: 'savoir', spec: 'betes-sauvages', advances: 5 }, { id: 'survie-en-exterieur', advances: 5 }, { id: 'corps-a-corps', spec: 'base', advances: 5 }, { id: 'marchandage', advances: 5 }, { id: 'commandement', advances: 5 }, { id: 'soin-aux-animaux', advances: 3 }, { id: 'savoir', spec: 'reikland', advances: 3 }, { id: 'charme', advances: 3 }],
+    talents: [{ id: 'perspicace', times: 1 }, { id: 'destinee', times: 1 }, { id: 'bonnes-jambes', times: 1 }, { id: 'tres-resistant', times: 1 }, { id: 'dur-a-cuire', times: 1 }, { id: 'bon-marcheur', spec: 'marecages', times: 1 }],
+    trappings: [{ id: 'cape', qte: 1 }, { id: 'vetements', qte: 1 }, { id: 'dague', qte: 1 }, { id: 'bourse', qte: 1 }, { id: 'besace', qte: 1 }, { id: 'ration', qte: 1 }, { id: 'piege-a-animaux', spec: 'assortiment de différents', qte: 1 }, { id: 'arme-simple', qte: 1 }, { id: 'bottes', qte: 1 }, { id: 'cape', spec: 'épaisse', qte: 1 }, { id: 'fronde', qte: 1 }, { id: 'projectile-de-pierre', qte: 10 }],
+    spells: [],
+    fate: 4,
+    resilience: 2,
+  },
+  mira: {
+    speciesId: 'humains-reiklander',
+    parcours: { carrieres: { eclaireur: 1 } },
+    id: 'mira',
+    label: 'Mira (test)',
+    initiales: { 'capacite-de-combat': 44, 'capacite-de-tir': 31, force: 34, endurance: 32, initiative: 27, agilite: 32, dexterite: 32, intelligence: 30, 'force-mentale': 27, sociabilite: 33 },
+    charAdvances: { endurance: 2, initiative: 2, agilite: 1 },
+    skills: [{ id: 'corps-a-corps', spec: 'base', advances: 8 }, { id: 'emprise-sur-les-animaux', advances: 5 }, { id: 'escalade', advances: 5 }, { id: 'perception', advances: 5 }, { id: 'ragot', advances: 5 }, { id: 'resistance', advances: 5 }, { id: 'savoir', spec: 'region', advances: 5 }, { id: 'survie-en-exterieur', advances: 5 }, { id: 'commandement', advances: 5 }, { id: 'langue', spec: 'wastelander', advances: 5 }, { id: 'projectiles', spec: 'arc', advances: 5 }, { id: 'savoir', spec: 'reikland', advances: 3 }, { id: 'langue', spec: 'bretonnien', advances: 3 }],
+    talents: [{ id: 'affable', times: 1 }, { id: 'destinee', times: 1 }, { id: 'fuite', times: 1 }, { id: 'guerrier-ne', times: 1 }, { id: 'affinite-avec-les-animaux', times: 1 }, { id: 'bon-marcheur', spec: 'regions-boisees', times: 1 }],
+    trappings: [{ id: 'cape', qte: 1 }, { id: 'vetements', qte: 1 }, { id: 'dague', qte: 1 }, { id: 'bourse', qte: 1 }, { id: 'besace', qte: 1 }, { id: 'ration', qte: 1 }, { id: 'arme-simple', qte: 1 }, { id: 'veste-de-cuir', qte: 1 }, { id: 'bottes', spec: 'robustes', qte: 1 }, { id: 'cape', qte: 1 }, { id: 'corde', qte: 1 }],
+    spells: [],
+    fate: 4,
+    resilience: 2,
+  },
+  aldric: {
+    speciesId: 'humains-reiklander',
+    parcours: { carrieres: { erudit: 1 } },
+    id: 'aldric',
+    label: 'Aldric (test)',
+    initiales: { 'capacite-de-combat': 38, 'capacite-de-tir': 30, force: 33, endurance: 28, initiative: 28, agilite: 26, dexterite: 39, intelligence: 42, 'force-mentale': 30, sociabilite: 31 },
+    charAdvances: { endurance: 2, intelligence: 2, 'force-mentale': 1 },
+    skills: [{ id: 'divertissement', spec: 'narration', advances: 5 }, { id: 'langue', spec: 'classique', advances: 5 }, { id: 'marchandage', advances: 5 }, { id: 'pari', advances: 5 }, { id: 'ragot', advances: 8 }, { id: 'recherche', advances: 5 }, { id: 'resistance-a-l-alcool', advances: 5 }, { id: 'savoir', spec: 'rats', advances: 5 }, { id: 'soin-aux-animaux', advances: 5 }, { id: 'evaluation', advances: 5 }, { id: 'corps-a-corps', spec: 'base', advances: 5 }, { id: 'langue', spec: 'wastelander', advances: 3 }, { id: 'langue', spec: 'bretonnien', advances: 3 }],
+    talents: [{ id: 'affable', times: 1 }, { id: 'destinee', times: 1 }, { id: 'tres-fort', times: 1 }, { id: 'perspicace', times: 1 }, { id: 'sixieme-sens', times: 1 }, { id: 'lire-ecrire', times: 1 }],
+    trappings: [{ id: 'vetements', qte: 1 }, { id: 'dague', qte: 1 }, { id: 'bourse', qte: 1 }, { id: 'besace', qte: 1 }, { id: 'necessaire-d-ecriture', qte: 1 }, { id: 'parchemin', qte: 1 }, { id: 'alcool', qte: 1 }, { id: 'livre', qte: 1 }, { id: 'lettre-de-recommandation', qte: 1 }, { id: 'necessaire-d-ecriture', qte: 1 }],
+    spells: [],
+    fate: 4,
+    resilience: 2,
+  },
+  greta: {
+    speciesId: 'humains-reiklander',
+    parcours: { carrieres: { soldat: 1 } },
+    id: 'greta',
+    label: 'Greta Hartmann',
+    initiales: { 'capacite-de-combat': 39, 'capacite-de-tir': 28, force: 31, endurance: 39, initiative: 32, agilite: 25, dexterite: 35, intelligence: 38, 'force-mentale': 35, sociabilite: 37 },
+    charAdvances: { 'capacite-de-combat': 2, endurance: 2, 'force-mentale': 1 },
+    skills: [{ id: 'athletisme', advances: 5 }, { id: 'calme', advances: 8 }, { id: 'corps-a-corps', spec: 'base', advances: 10 }, { id: 'escalade', advances: 5 }, { id: 'esquive', advances: 5 }, { id: 'langue', spec: 'bataille', advances: 5 }, { id: 'musicien', spec: 'tambour', advances: 5 }, { id: 'resistance', advances: 5 }, { id: 'savoir', spec: 'reikland', advances: 5 }, { id: 'projectiles', spec: 'arc', advances: 5 }, { id: 'charme', advances: 3 }, { id: 'marchandage', advances: 3 }],
+    talents: [{ id: 'affable', times: 1 }, { id: 'destinee', times: 1 }, { id: 'affinite-avec-les-animaux', times: 1 }, { id: 'imitation', times: 1 }, { id: 'imperturbable', times: 1 }, { id: 'guerrier-ne', times: 1 }],
+    trappings: [{ id: 'vetements', qte: 1 }, { id: 'arme-simple', qte: 1 }, { id: 'dague', qte: 1 }, { id: 'bourse', qte: 1 }, { id: 'dague', qte: 1 }, { id: 'plastron-de-cuir', qte: 1 }, { id: 'uniforme', qte: 1 }],
+    spells: [],
+    fate: 4,
+    resilience: 2,
+    motivation: 'proteger-les-faibles',
+  },
+} satisfies Record<string, FicheDeHeros>;
+
 /** Quatre héros, chacun à son POSTE de voyage (Étapes EDOC) ; Greta cumule le « mauvais état » qui fait
  *  parler le bilan de nuit (blessée, sans rations, Vérole contagieuse, cauchemars). */
 function groupe(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   // Chasseur — Plein air (Survie) : sa réussite dispense le groupe d'Exposition. Porte les rations du groupe.
-  const bjorn = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'chasseur', label: 'Bjorn (test)', seed: 2401, id: 'bjorn' });
+  const bjorn = heroDeFiche(FICHES.bjorn, idNeuf);
   bjorn.travelRole = { activityId: 'plein-air' };
   renforcerCompetence(bjorn, 'survie-en-exterieur', 60, undefined, cat);
   bjorn.items = [...(bjorn.items ?? []), itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(bjorn))!, itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(bjorn))!, itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(bjorn))!];
   bjorn.appearance = { species: especeDApparence('humains-reiklander'), sex: 'M' };
 
   // Éclaireuse — Rester aux aguets (Perception) : le groupe ne peut être surpris cette Étape.
-  const mira = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'eclaireur', label: 'Mira (test)', seed: 2402, id: 'mira' });
+  const mira = heroDeFiche(FICHES.mira, idNeuf);
   mira.travelRole = { activityId: 'rester-aux-aguets' };
   renforcerCompetence(mira, 'perception', 50, undefined, cat);
   mira.appearance = { species: especeDApparence('humains-reiklander'), sex: 'F' };
 
   // Érudit — Établir des cartes (Métier Cartographe) : Test étendu cumulé ; PX pour l'Apprentissage (interlude).
-  const aldric = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'erudit', label: 'Aldric (test)', seed: 2403, id: 'aldric' });
+  const aldric = heroDeFiche(FICHES.aldric, idNeuf);
   aldric.travelRole = { activityId: 'etablir-cartes' };
   renforcerCompetence(aldric, 'metier', 70, 'cartographe', cat);
   aldric.xp = 300;
@@ -42,7 +102,7 @@ function groupe(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
 
   // Soldate — Approvisionnement (Survie FAIBLE → Rencontres dangereuses) ET « mauvais état » : blessée,
   // SANS rations (faim RAW), Vérole Urticante contagieuse (LDB 20), cauchemars (Test de Calme/nuit).
-  const greta = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Greta Hartmann', motivation: 'proteger-les-faibles', seed: 1502, id: 'greta' });
+  const greta = heroDeFiche(FICHES.greta, idNeuf);
   greta.travelRole = { activityId: 'approvisionnement' };
   renforcerCompetence(greta, 'survie-en-exterieur', 0, undefined, cat);
   greta.wounds.current = Math.max(1, greta.wounds.max - 6);

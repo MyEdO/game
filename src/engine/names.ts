@@ -5,7 +5,8 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Sexe } from '../data/schemas/grammaire/valeurs';
-import type { RNG } from './dice';
+import type { SourceDeDes } from './dice';
+import { t } from '../i18n';
 
 /** La banque de noms de la race `race` au sexe `sex` : ses réservoirs dans l'ordre de leurs tirages, et le nom que
  *  composent les rangs tombés, un par réservoir, à compter de 1 ; `null` si la race n'a pas de document. LDB 05 l.621-633 ;
@@ -34,9 +35,12 @@ export function banqueDeNoms(race: string, sex: Sexe, cat: Catalogue = catalogue
   return banque(' ', prenoms, pool.lastNames);
 }
 
-/** Nom aléatoire tiré à la banque de la race `race` (`banqueDeNoms`), pour le sexe `sex` ; `null` si la race n'a pas de
- *  document. */
-export function generateName(race: string, sex: Sexe, rng: RNG, cat: Catalogue = catalogueDuProcessus()): string | null {
+/** Nom aléatoire de l'individu `id`, tiré à la banque de la race `race` (`banqueDeNoms`) pour le sexe `sex`, sur le flux
+ *  `nom:<id>` de `des`, un dé par réservoir ; `null` si la race n'a pas de document. */
+export function generateName(race: string, sex: Sexe, id: string, des: SourceDeDes, cat: Catalogue = catalogueDuProcessus()): string | null {
   const banque = banqueDeNoms(race, sex, cat);
-  return banque && banque.nomAuxRangs(banque.reservoirs.map((r) => rng.int(0, r.length - 1) + 1));
+  if (!banque) return null;
+  const flux = des(`nom:${id}`);
+  const { reservoirs } = banque;
+  return banque.nomAuxRangs(reservoirs.map((r, i) => flux({ n: 1, sides: r.length }, t('crea.etape.nom', { rang: i + 1, n: reservoirs.length }))));
 }
