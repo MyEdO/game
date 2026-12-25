@@ -3631,7 +3631,7 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
     lengthMeters: formuleSansTirageSchema.optional(),
     lengthPerSL: formuleParDRSchema.optional(),
     blocksLoS: z.boolean().optional(),
-    onCross: liens.flow().optional(),
+    onCross: liens.flowDuWalker().optional(),
     franchit: franchissementDeZoneSchema.optional(),
     franchitAuDelaDe: enumNomme({ moitieDuMouvement: 'la moitié de son Mouvement' }).optional(),
     perRound: liens.flow().optional(),
@@ -6689,7 +6689,7 @@ const DIFFEREES = mecaniqueDe({ ...REGIMES_DES_HEROS_VISES, [DUREE_DE_LA_SOURCE]
 /** La famille de la feuille de scène `ops` et des Flows que `runFlow` joue (`REGIMES_DE_SCENE`). #5663 */
 const DE_SCENE = mecaniqueDe(REGIMES_DE_SCENE);
 /** Le Flow d'une op que joue le walker de combat. */
-const DU_WALKER = mecaniqueDe({ opsDuWalkerDeCombat: 'admis' });
+const DU_WALKER = mecaniqueDe({ opsDuWalkerDeCombat: 'admis', [CIBLES_DU_SORT]: 'admis' });
 export const OP_DEFS: Readonly<Record<string, z.ZodType<unknown>>> = FERMEE.opDefs;
 /** L'op qu'admet la famille fermée, à la sortie comme au parse : hors des classes à chemin restreint (`OPS_A_CHEMIN_RESTREINT`). */
 export const gameOpSchema: z.ZodType<Exclude<GameOpAuteur, { op: OpsRefusees<Record<never, never>> }>> = FERMEE.gameOp;

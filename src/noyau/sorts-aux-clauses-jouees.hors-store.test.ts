@@ -17,7 +17,7 @@ import { runFlow } from './combatEffects';
 import { testFlow } from './monde/flow';
 import { chancesDuJet } from './soldeDuJet';
 import { jouerLeTourDeLIA, lancerLeRoundDu } from './ouvertureDuTour.testkit';
-import { COND, combatTestPenalty, drDesEffets, poserLEtat, stacks, testStatePenaltyParts } from '../engine/conditions';
+import { COND, combatTestPenalty, conditionGating, drDesEffets, poserLEtat, stacks, testStatePenaltyParts } from '../engine/conditions';
 import { MANQUE_DE_TEST } from '../engine/journal.testkit';
 import { armeDeTest } from '../engine/objetsDeTest.testkit';
 import { effectiveMovement, encumbrancePenalties } from '../engine/encumbrance';
@@ -356,9 +356,7 @@ describe('Les clauses sous un choix', () => {
   it('Charme changeant, l’air mort : ni pas, ni Action, ni parole, les sens intacts (VDM 08 l.286)', () => {
     const combat = lancer(auCombat({ id: 'c', x: 3, kind: 'heros' }), 'charme-changeant', 'c', 'mort');
     const c = combat.qui('c');
-    expect([effectiveMovement(c, CAT), !!sansVoix(c, CAT), !!c.loseNextAction, !!c.loseNextMovement, etats(c)]).toEqual([0, true, true, true, []]);
-    combat.banc.getState().terminerLeTour();
-    expect(combat.qui('c').activeEffects?.flatMap((e) => e.effects ?? []).map((e) => e.trigger)).toEqual(['onRoundStart']);
+    expect([effectiveMovement(c, CAT), !!sansVoix(c, CAT), !!conditionGating(c, CAT).noAction, etats(c)]).toEqual([0, true, true, []]);
   });
 
   /** Chut ! sur `c`, un allié contigu et un tiers à l'écart. */

@@ -11439,8 +11439,35 @@
                   "on": "target",
                   "ops": [
                     {
+                      "op": "polymorph",
+                      "creatures": [
+                        "chene"
+                      ],
+                      "remplace": [
+                        "capacite-de-combat",
+                        "capacite-de-tir",
+                        "force",
+                        "endurance",
+                        "agilite",
+                        "dexterite"
+                      ],
+                      "mouvement": true,
+                      "entiere": true
+                    },
+                    {
+                      "op": "sansVoix"
+                    },
+                    {
+                      "op": "restriction",
+                      "gating": {
+                        "action": "none",
+                        "movement": "none",
+                        "cannotDefend": true
+                      }
+                    },
+                    {
                       "op": "narrative",
-                      "text": "Transformation en arbre : Vous transformez une cible consentante ou vous-même en chêne. La cible peut voir et entendre normalement ainsi qu'être blessée par des haches, du feu ou toute autre attaque qui endommagerait un arbre."
+                      "text": "Transformation en arbre : être blessée par des haches, du feu ou toute autre attaque qui endommagerait un arbre."
                     }
                   ]
                 }
@@ -11453,8 +11480,35 @@
                 "on": "target",
                 "ops": [
                   {
+                    "op": "polymorph",
+                    "creatures": [
+                      "chene"
+                    ],
+                    "remplace": [
+                      "capacite-de-combat",
+                      "capacite-de-tir",
+                      "force",
+                      "endurance",
+                      "agilite",
+                      "dexterite"
+                    ],
+                    "mouvement": true,
+                    "entiere": true
+                  },
+                  {
+                    "op": "sansVoix"
+                  },
+                  {
+                    "op": "restriction",
+                    "gating": {
+                      "action": "none",
+                      "movement": "none",
+                      "cannotDefend": true
+                    }
+                  },
+                  {
                     "op": "narrative",
-                    "text": "Transformation en arbre : Vous transformez une cible consentante ou vous-même en chêne. La cible peut voir et entendre normalement ainsi qu'être blessée par des haches, du feu ou toute autre attaque qui endommagerait un arbre."
+                    "text": "Transformation en arbre : être blessée par des haches, du feu ou toute autre attaque qui endommagerait un arbre."
                   }
                 ]
               }
@@ -11462,7 +11516,7 @@
           }
         ]
       },
-      "maison": "Cible réticente (récalcitrante) = cible adversaire du lanceur (Condition `relation`) : le lanceur et ses alliés consentent. Valeur maison révisable, design #6035."
+      "maison": "Cible réticente (récalcitrante) = cible adversaire du lanceur (Condition `relation`) : le lanceur et ses alliés consentent. Valeur maison révisable, design #6035. Le chêne : sans Mouvement, sans Action ni parole, de la Force, de l'Endurance et des Blessures de l'Homme-arbre (BNO). Valeur maison révisable."
     }
   },
   {
@@ -11484,20 +11538,32 @@
                     "id": "en-flammes"
                   },
                   "all": true
+                }
+              ]
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "zone",
+                  "shape": "disc",
+                  "passive": [
+                    {
+                      "op": "grantTrait",
+                      "trait": {
+                        "id": "immunite",
+                        "arg": "feu"
+                      }
+                    }
+                  ]
                 },
                 {
-                  "op": "grantTrait",
-                  "trait": {
-                    "id": "immunite",
-                    "arg": "feu"
-                  },
-                  "durationMinutes": {
-                    "bonusOf": "force-mentale"
-                  }
-                },
-                {
-                  "op": "narrative",
-                  "text": "Transmutation fantasmagorique de Colchis : Les Personnages perdent cette immunité au feu s'ils quittent ce périmètre."
+                  "op": "feuDuDecor",
+                  "geste": "eteindre"
                 }
               ]
             }
@@ -11520,12 +11586,19 @@
               "on": "caster",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Trouver des lignes de force telluriques : vous obtenez une carte mentale détaillée de toutes les lignes de force et cercles de pierres qui se trouvent à portée"
+                  "op": "testMod",
+                  "amount": 2,
+                  "unite": "dr",
+                  "skills": [
+                    {
+                      "id": "orientation"
+                    }
+                  ],
+                  "contexte": "magieLocalisee"
                 },
                 {
                   "op": "narrative",
-                  "text": "Trouver des lignes de force telluriques : Ce savoir accorde +2 DR aux Tests d'Orientation effectués pour localiser des lignes de force naturelles ou artificielles."
+                  "text": "Trouver des lignes de force telluriques : vous obtenez une carte mentale détaillée de toutes les lignes de force et cercles de pierres qui se trouvent à portée."
                 }
               ]
             }
@@ -11623,26 +11696,52 @@
     "avant": "80e811e85215e1e9",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Arche de saphir : Tout objet ou créature qui passe dessous disparaît dans les limbes d'une autre dimension."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Arche de saphir : Si vous êtes tué avant la prochaine incantation de ce Sort, les occupants sont renvoyés à leur emplacement initial dans une pluie d'éclats de cristal et reçoivent 1 État *Sonné* et 1 État *À Terre*."
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "caster",
+          "ops": [
+            {
+              "op": "zone",
+              "shape": "wall",
+              "lengthMeters": 4,
+              "onCross": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "retirerDuJeu",
+                      "jusqua": "prochaineIncantation",
+                      "siLanceurMort": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "sonne"
+                              }
+                            },
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "a-terre"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
                 }
-              ]
+              }
             }
-          }
-        ]
+          ]
+        }
       }
     }
   },
@@ -11651,37 +11750,51 @@
     "avant": "f38380fb62867d31",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
+        "kind": "choix",
+        "invite": "Que lire dans le destin de la cible ?",
+        "options": [
           {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Destin éclairci : Vous recueillez des informations sur les intentions ou l'avenir d'une cible."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Destin éclairci : Vous pouvez poser au MJ une question fermée sur ses intentions au cours de la prochaine heure",
-                  "nombre": 1,
-                  "perSL": {
-                    "every": 2,
-                    "formule": 1,
-                    "de": "option"
+            "id": "intentions",
+            "label": "Ses intentions",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "reveler",
+                    "quoi": "personne",
+                    "champs": [
+                      "intention"
+                    ]
                   }
-                },
-                {
-                  "op": "narrative",
-                  "text": "Destin éclairci : il ne peut y répondre que par oui ou non."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Destin éclairci : Si vous touchez la cible, vous pouvez à la place choisir de connaître sa Destinée (**WFJDR**, page 136) ainsi que tous les présages ou malédictions qui la visent, dont les symboles et symboles inversés d'Augure actifs (voir page 45)."
-                }
-              ]
+                ]
+              }
+            }
+          },
+          {
+            "id": "destinee",
+            "label": "Sa Destinée",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "reveler",
+                    "quoi": "personne",
+                    "champs": [
+                      "destinee"
+                    ]
+                  },
+                  {
+                    "op": "narrative",
+                    "text": "Destin éclairci : tous les présages ou malédictions qui la visent, dont les symboles et symboles inversés d'Augure actifs"
+                  }
+                ]
+              }
             }
           }
         ]
@@ -11693,22 +11806,36 @@
     "avant": "bfa7706905c3cf20",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Ennemi prévisible : Vous ne pouvez pas être *Surpris*."
-                }
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "caster",
+          "ops": [
+            {
+              "op": "conditionWard",
+              "etats": [
+                "surpris"
               ]
+            },
+            {
+              "op": "reveler",
+              "quoi": "presences",
+              "parmi": {
+                "kind": "relation",
+                "who": "target",
+                "is": "adversaire"
+              },
+              "radiusMeters": {
+                "times": {
+                  "of": {
+                    "bonusOf": "initiative"
+                  },
+                  "factor": 8
+                }
+              }
             }
-          }
-        ]
+          ]
+        }
       }
     }
   },
@@ -11717,26 +11844,142 @@
     "avant": "1adf87de675a1422",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "caster",
+          "ops": [
+            {
+              "op": "effetsDeclenches",
+              "effects": [
                 {
-                  "op": "narrative",
-                  "text": "Lames d'Azur : Un adversaire au corps à corps subit 3 frappes faisant 8 Dégâts à des Localisations déterminées aléatoirement à chaque Round lors de son tour. Ces frappes ne peuvent pas être esquivées ou parées."
+                  "trigger": "onRoundStart",
+                  "on": "engages",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "wounds",
+                          "amount": 8,
+                          "ignoreTB": false,
+                          "ignoreAP": false,
+                          "localisationAuHasard": true
+                        }
+                      ]
+                    }
+                  }
                 },
                 {
-                  "op": "narrative",
-                  "text": "Lames d'Azur : S'il manie une arme d'allonge Très longue ou Considérable, il peut passer à travers les lames ; avec une arme Longue son attaque est simultanée avec celle des lames ; et avec une arme plus courte, il doit d'abord encaisser les Dégâts avant d'attaquer."
+                  "trigger": "onRoundStart",
+                  "on": "engages",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "wounds",
+                          "amount": 8,
+                          "ignoreTB": false,
+                          "ignoreAP": false,
+                          "localisationAuHasard": true
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "trigger": "onRoundStart",
+                  "on": "engages",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "wounds",
+                          "amount": 8,
+                          "ignoreTB": false,
+                          "ignoreAP": false,
+                          "localisationAuHasard": true
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "trigger": "onCharged",
+                  "on": "victime",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "wounds",
+                          "amount": 8,
+                          "ignoreTB": false,
+                          "ignoreAP": false,
+                          "localisationAuHasard": true
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "trigger": "onCharged",
+                  "on": "victime",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "wounds",
+                          "amount": 8,
+                          "ignoreTB": false,
+                          "ignoreAP": false,
+                          "localisationAuHasard": true
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "trigger": "onCharged",
+                  "on": "victime",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "wounds",
+                          "amount": 8,
+                          "ignoreTB": false,
+                          "ignoreAP": false,
+                          "localisationAuHasard": true
+                        }
+                      ]
+                    }
+                  }
                 }
               ]
+            },
+            {
+              "op": "narrative",
+              "text": "Lames d'Azur : S'il manie une arme d'allonge Très longue ou Considérable, il peut passer à travers les lames ; avec une arme Longue son attaque est simultanée avec celle des lames"
             }
-          }
-        ]
+          ]
+        }
       }
     }
   },
@@ -11748,6 +11991,47 @@
         "kind": "sequence",
         "etapes": [
           {
+            "kind": "si",
+            "condition": {
+              "kind": "all",
+              "of": [
+                {
+                  "kind": "pleinAir"
+                },
+                {
+                  "kind": "not",
+                  "of": {
+                    "kind": "astreVisible",
+                    "astre": {
+                      "id": "soleil"
+                    }
+                  }
+                }
+              ]
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "testMod",
+                    "amount": 2,
+                    "unite": "dr",
+                    "skills": [
+                      {
+                        "id": "orientation"
+                      }
+                    ],
+                    "usage": "prochain",
+                    "durationDays": 1
+                  }
+                ]
+              }
+            }
+          },
+          {
             "kind": "effet",
             "effet": {
               "type": "ops",
@@ -11755,15 +12039,7 @@
               "ops": [
                 {
                   "op": "narrative",
-                  "text": "Lentille céleste : En regardant à travers celui-ci, vous pouvez voir distinctement des objets et des créatures jusqu'à 3 milles."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Lentille céleste : Il accorde également un bonus de +2 DR aux Tests de Perception impliquant une longue distance."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Lentille céleste : L'utiliser pour observer les étoiles accorde un bonus de +2 DR à votre prochain Test d'Orientation."
+                  "text": "Lentille céleste : vous pouvez voir distinctement des objets et des créatures jusqu'à 3 milles. Il accorde également un bonus de +2 DR aux Tests de Perception impliquant une longue distance. La lentille annule des pénalités liées aux nuages et à la brume, mais pas à l'obscurité."
                 }
               ]
             }
@@ -11777,22 +12053,46 @@
     "avant": "2d1f9e66f6a72884",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "caster",
+          "ops": [
+            {
+              "op": "light",
+              "radiusM": {
+                "times": {
+                  "of": {
+                    "charOf": "force-mentale"
+                  },
+                  "factor": 0.5
+                }
+              },
+              "perceLesTenebres": true
+            },
+            {
+              "op": "aura",
+              "rangeMeters": {
+                "times": {
+                  "of": {
+                    "charOf": "force-mentale"
+                  },
+                  "factor": 0.5
+                }
+              },
+              "affects": "chacun",
+              "passive": [
                 {
-                  "op": "narrative",
-                  "text": "Lueur stellaire : Vous attirez la lumière des étoiles pour éclairer une zone autour de vous d'une lueur douce. La lumière révèle les cibles invisibles qui se trouvent dans la Zone d'Effet et l'obscurité (naturelle et magique) disparaît. Le Sort dévoile également les créatures et les portes dissimulées."
+                  "op": "revele"
                 }
               ]
+            },
+            {
+              "op": "narrative",
+              "text": "Lueur stellaire : les portes dissimulées."
             }
-          }
-        ]
+          ]
+        }
       }
     }
   },
@@ -11888,9 +12188,10 @@
                     "skill": {
                       "id": "resistance"
                     },
+                    "contexte": "froid",
+                    "menace": "magie",
                     "difficulty": "difficile",
-                    "label": "Mistral de la stratosphère",
-                    "menace": "magie"
+                    "label": "Mistral de la stratosphère"
                   },
                   "reussite": {
                     "kind": "sequence",
@@ -11903,22 +12204,8 @@
                       "on": "target",
                       "ops": [
                         {
-                          "op": "charMod",
-                          "characteristic": "capacite-de-tir",
-                          "mod": -10,
-                          "durationHours": 1
-                        },
-                        {
-                          "op": "charMod",
-                          "characteristic": "agilite",
-                          "mod": -10,
-                          "durationHours": 1
-                        },
-                        {
-                          "op": "charMod",
-                          "characteristic": "dexterite",
-                          "mod": -10,
-                          "durationHours": 1
+                          "op": "echecDExposition",
+                          "volet": "froid"
                         }
                       ]
                     }
@@ -11934,8 +12221,61 @@
               "on": "caster",
               "ops": [
                 {
+                  "op": "zone",
+                  "shape": "disc",
+                  "perRound": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "contexte": "froid",
+                      "menace": "magie",
+                      "difficulty": "intermediaire",
+                      "label": "Mistral de la stratosphère"
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "echecDExposition",
+                            "volet": "froid"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "op": "gesteOffert",
+                  "sansEcheance": true,
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "caster",
+                      "ops": [
+                        {
+                          "op": "deplacerLaZone"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
                   "op": "narrative",
-                  "text": "Mistral de la stratosphère : Lors des Rounds suivants, vous pouvez soit diriger le mistral dans une autre direction ou bien continuer à glacer les mêmes cibles. Elles doivent effectuer un Test contre l'Exposition au Froid à chaque Round, mais ne prennent des Dégâts que lors du premier."
+                  "text": "Mistral de la stratosphère : L'eau sous forme liquide dans la Zone d'Effet se glace à raison de 3 centimètres d'épaisseur par Round."
+                },
+                {
+                  "op": "narrative",
+                  "text": "Mistral de la stratosphère : Les cibles récupèrent 10 Points de Caractéristique perdus par heure."
                 }
               ]
             }
@@ -12013,19 +12353,6 @@
                 }
               }
             }
-          },
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Nettoyage impeccable : Vous nettoyez un objet en verre jusqu'à le rendre immaculé."
-                }
-              ]
-            }
           }
         ]
       }
@@ -12036,39 +12363,54 @@
     "avant": "922c1a63e36e95f0",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "freeReroll",
-                  "competences": [
-                    "langue",
-                    "focalisation"
-                  ],
-                  "surEchecSeulement": true
-                }
-              ]
-            }
-          },
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Prédiction prodigieuse : Ils effectuent deux lancers à tous leurs Tests d'Incantation, de Focalisation et de Dissipation et choisissent le moins bon résultat."
-                }
-              ]
-            }
+        "kind": "si",
+        "condition": {
+          "kind": "relation",
+          "who": "target",
+          "is": "adversaire"
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "deuxJets",
+                "contexte": "incantation"
+              },
+              {
+                "op": "deuxJets",
+                "contexte": "dissipation"
+              },
+              {
+                "op": "deuxJets",
+                "skills": [
+                  {
+                    "id": "focalisation"
+                  }
+                ]
+              }
+            ]
           }
-        ]
+        },
+        "sinon": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "freeReroll",
+                "competences": [
+                  "langue",
+                  "focalisation"
+                ],
+                "surEchecSeulement": true
+              }
+            ]
+          }
+        }
       },
       "range": {
         "kind": "self"
@@ -12079,7 +12421,8 @@
         "meters": {
           "charOf": "force-mentale"
         },
-        "excludesCaster": true
+        "excludesCaster": true,
+        "choixDeCibles": "camp"
       }
     }
   },
@@ -12098,16 +12441,29 @@
                 "id": "moment",
                 "label": "Connaître le moment le plus opportun pour une action future",
                 "flow": {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "caster",
-                    "ops": [
-                      {
-                        "op": "narrative",
-                        "text": "Prémonition : Connaître le moment le plus opportun pour une action future."
-                      }
-                    ]
+                  "kind": "test",
+                  "test": {
+                    "characteristic": "intelligence",
+                    "difficulty": "intermediaire",
+                    "label": "Prémonition"
+                  },
+                  "reussite": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "caster",
+                      "ops": [
+                        {
+                          "op": "reveler",
+                          "quoi": "meteo",
+                          "nombre": 1
+                        }
+                      ]
+                    }
+                  },
+                  "echec": {
+                    "kind": "sequence",
+                    "etapes": []
                   }
                 }
               },
@@ -12179,6 +12535,25 @@
                     ]
                   }
                 }
+              },
+              {
+                "id": "attaque",
+                "label": "La prochaine attaque qu'une créature portera contre vous",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "incomingAttackMod",
+                        "mode": "all",
+                        "amount": -10,
+                        "usage": "prochain"
+                      }
+                    ]
+                  }
+                }
               }
             ]
           }
@@ -12191,26 +12566,137 @@
     "avant": "6ada473416b41813",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "caster",
+          "ops": [
+            {
+              "op": "summon",
+              "creature": {
+                "id": "esprit-astral"
+              },
+              "count": 1,
+              "camp": "lanceur",
+              "conduite": "lanceur",
+              "mouvement": true,
+              "caracteristiques": {
+                "initiative": {
+                  "charOf": "initiative"
+                },
+                "agilite": {
+                  "charOf": "agilite"
+                },
+                "intelligence": {
+                  "charOf": "intelligence"
+                },
+                "force-mentale": {
+                  "charOf": "force-mentale"
+                }
+              }
+            },
+            {
+              "op": "restriction",
+              "gating": {
+                "action": "none",
+                "movement": "none",
+                "cannotDefend": true
+              }
+            },
+            {
+              "op": "sansDefense"
+            },
+            {
+              "op": "regardDepuis",
+              "corps": "invocation",
+              "exclusif": true
+            },
+            {
+              "op": "effetsDeclenches",
+              "effects": [
                 {
-                  "op": "narrative",
-                  "text": "Projection astrale : Vous séparez votre esprit de votre corps, qui reste dans un état de sommeil profond. Votre esprit est invisible et peut se déplacer normalement."
+                  "trigger": "onCastResolved",
+                  "on": "invocation",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "inapercu",
+                          "forme": "invisible"
+                        },
+                        {
+                          "op": "grantTrait",
+                          "trait": {
+                            "id": "sans-parole"
+                          }
+                        },
+                        {
+                          "op": "gesteOffert",
+                          "sansEcheance": true,
+                          "flow": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "leverLEffetDurable",
+                                  "sort": {
+                                    "id": "projection-astrale"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
                 },
                 {
-                  "op": "narrative",
-                  "text": "Projection astrale : Si vous ne revenez pas dans votre corps avant que le Sort ne se termine, vous vous réveillez en sursaut et devez effectuer un Test contre l'Exposition Modérée à la Corruption (**WFJDR**, page 182)."
+                  "trigger": "onRoundEnd",
+                  "on": "invocation",
+                  "flow": {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "not",
+                      "of": {
+                        "kind": "has",
+                        "who": "target",
+                        "what": "trait",
+                        "ref": {
+                          "id": "sans-parole"
+                        }
+                      }
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "caster",
+                        "ops": [
+                          {
+                            "op": "leverLEffetDurable",
+                            "sort": {
+                              "id": "projection-astrale"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
                 }
               ]
+            },
+            {
+              "op": "narrative",
+              "text": "Projection astrale : Si vous ne revenez pas dans votre corps avant que le Sort ne se termine, vous vous réveillez en sursaut et devez effectuer un Test contre l'Exposition Modérée à la Corruption (**WFJDR**, page 182)."
             }
-          }
-        ]
+          ]
+        }
       }
     }
   },
@@ -12306,27 +12792,130 @@
     "avant": "949323d3d56e9c25",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
+        "kind": "choix",
+        "invite": "Quelle tempête déchaîner ?",
+        "options": [
           {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
+            "id": "croix",
+            "label": "(Bonus d’Initiative) × 2 éclairs",
+            "flow": {
+              "kind": "sequence",
+              "etapes": [
                 {
-                  "op": "condition",
-                  "id": {
-                    "id": "sonne"
+                  "kind": "repartition",
+                  "nombre": {
+                    "times": {
+                      "of": {
+                        "bonusOf": "initiative"
+                      },
+                      "factor": 2
+                    }
+                  },
+                  "distinctes": true,
+                  "parmi": {
+                    "kind": "not",
+                    "of": {
+                      "kind": "relation",
+                      "who": "target",
+                      "is": "soi"
+                    }
+                  },
+                  "effets": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "wounds",
+                          "amount": 6,
+                          "ignoreTB": false,
+                          "ignoreAP": false,
+                          "projectile": true
+                        }
+                      ]
+                    }
                   }
                 },
                 {
-                  "op": "narrative",
-                  "text": "Tempête de Shemtek : Quiconque assiste au Sort et ne possède pas le Talent *Magie des Arcanes (Cieux)* doit réussir un Test contre la Peur (1) (**WFJDR**, page 190)."
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "sonne"
+                        }
+                      },
+                      {
+                        "op": "grantTrait",
+                        "trait": {
+                          "id": "peur",
+                          "value": 1
+                        },
+                        "durationRounds": 1
+                      },
+                      {
+                        "op": "narrative",
+                        "text": "Tempête de Shemtek : Quiconque assiste au Sort et ne possède pas le Talent *Magie des Arcanes (Cieux)* doit réussir un Test contre la Peur (1) (**WFJDR**, page 190)."
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "prudente",
+            "label": "(Bonus d’Initiative) éclairs",
+            "flow": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "repartition",
+                  "nombre": {
+                    "bonusOf": "initiative"
+                  },
+                  "distinctes": true,
+                  "parmi": {
+                    "kind": "not",
+                    "of": {
+                      "kind": "relation",
+                      "who": "target",
+                      "is": "soi"
+                    }
+                  },
+                  "effets": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "wounds",
+                          "amount": 6,
+                          "ignoreTB": false,
+                          "ignoreAP": false,
+                          "projectile": true
+                        }
+                      ]
+                    }
+                  }
                 },
                 {
-                  "op": "narrative",
-                  "text": "Tempête de Shemtek : Une variante de ce Sort moins risquée – mais aussi moins destructrice – invoque un nombre d'éclairs égal à votre Bonus d'Initiative dans une zone cible située à votre (Bonus de Force Mentale) × 2 mètres. Vous n'êtes alors pas *Sonné* et le Sort n'entraîne pas la Peur."
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "narrative",
+                        "text": "Tempête de Shemtek : dans une zone cible située à votre (Bonus de Force Mentale) × 2 mètres."
+                      }
+                    ]
+                  }
                 }
               ]
             }
@@ -12390,22 +12979,39 @@
     "avant": "e69c5ce661cc3472",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "caster",
+          "ops": [
+            {
+              "op": "zone",
+              "shape": "disc",
+              "passive": [
                 {
-                  "op": "narrative",
-                  "text": "Bosquet d'Ombre : Vous créez une zone dans laquelle toutes les ombres sont visibles, même celles projetées par des créatures invisibles ou des manifestations aethyriques. Les adversaires invisibles peuvent être détectés comme à l'accoutumée. Les attaques contre des opposants découverts ont une pénalité de −10."
+                  "op": "tantQue",
+                  "si": {
+                    "kind": "eclairage",
+                    "who": "target",
+                    "est": [
+                      "plein",
+                      "penombre"
+                    ]
+                  },
+                  "passive": [
+                    {
+                      "op": "revele"
+                    }
+                  ]
                 }
               ]
+            },
+            {
+              "op": "narrative",
+              "text": "Bosquet d'Ombre : Les attaques contre des opposants découverts ont une pénalité de −10."
             }
-          }
-        ]
+          ]
+        }
       }
     }
   },
@@ -12616,8 +13222,11 @@
                     "bonus": -2
                   },
                   {
-                    "op": "narrative",
-                    "text": "Corne d'Andar : Ils doivent également réussir immédiatement un Test de **Peur (1)**."
+                    "op": "beginPsych",
+                    "type": {
+                      "id": "peur"
+                    },
+                    "indice": 1
                   }
                 ]
               }
@@ -12800,8 +13409,8 @@
                         "max": 4,
                         "ops": [
                           {
-                            "op": "narrative",
-                            "text": "Désorientation : Erre : La cible peut agir normalement, mais elle se déplace dans une direction aléatoire."
+                            "op": "tourImpose",
+                            "geste": "errer"
                           }
                         ]
                       },
@@ -12810,8 +13419,9 @@
                         "max": 6,
                         "ops": [
                           {
-                            "op": "narrative",
-                            "text": "Désorientation : Attaque : La cible charge la créature la plus proche et l'attaque."
+                            "op": "tourImpose",
+                            "geste": "attaquer",
+                            "parmi": "tous"
                           }
                         ]
                       },
@@ -12820,11 +13430,16 @@
                         "max": 8,
                         "ops": [
                           {
-                            "op": "loseTurn"
-                          },
-                          {
-                            "op": "narrative",
-                            "text": "Désorientation : Ne fait rien : La cible ne peut que rester immobile et utiliser son Esquive."
+                            "op": "restriction",
+                            "gating": {
+                              "action": "none",
+                              "movement": "none",
+                              "cannotDefend": [
+                                {
+                                  "id": "corps-a-corps"
+                                }
+                              ]
+                            }
                           }
                         ]
                       },
@@ -12839,8 +13454,14 @@
                             }
                           },
                           {
-                            "op": "narrative",
-                            "text": "Désorientation : Se roule en boule : La cible reçoit l'Effet À Terre et est Sans défense (WFJDR, page 162)."
+                            "op": "sansDefense"
+                          },
+                          {
+                            "op": "restriction",
+                            "gating": {
+                              "action": "none",
+                              "movement": "none"
+                            }
                           }
                         ]
                       }
@@ -12884,12 +13505,26 @@
               "on": "caster",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Horreurs noires : Vous invoquez une ombre fantomatique pour hanter une zone dans l'obscurité."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Horreurs noires : Une fois que le Sort est lancé, la zone affectée devient magique et reste dans l'obscurité même si elle est éclairée."
+                  "op": "zone",
+                  "shape": "disc",
+                  "lumiere": "tenebres",
+                  "franchit": "entree",
+                  "onCross": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "beginPsych",
+                          "type": {
+                            "id": "peur"
+                          },
+                          "indice": 1
+                        }
+                      ]
+                    }
+                  }
                 }
               ]
             }
@@ -12903,26 +13538,103 @@
     "avant": "8bcb5b39352423c8",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Illusion grandiose : Ce Sort fonctionne comme celui d'*Illusion* du Domaine des Ombres (voir ci-dessus) sauf qu'il ne se limite pas à un état statique, mais inclut tous les effets sensoriels : le toucher, l'ouïe, l'odorat, le goût et la vue. Le lanceur doit décrire précisément l'illusion lorsqu'il la lance."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Illusion grandiose : Pour ceux qui y croient, l'illusion apparaît comme réelle. Ainsi l'*Illusion grandiose* d'un pont peut être véritablement franchie par ceux qu'elle dupe."
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "caster",
+          "ops": [
+            {
+              "op": "zone",
+              "shape": "disc",
+              "blocksLoS": true,
+              "qui": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "relation",
+                    "who": "target",
+                    "is": "adversaire"
+                  },
+                  {
+                    "kind": "not",
+                    "of": {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "seconde-vue"
+                      }
+                    }
+                  }
+                ]
+              },
+              "barriere": {}
+            },
+            {
+              "op": "zone",
+              "shape": "disc",
+              "qui": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "relation",
+                    "who": "target",
+                    "is": "adversaire"
+                  },
+                  {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "talent",
+                    "ref": {
+                      "id": "seconde-vue"
+                    }
+                  }
+                ]
+              },
+              "barriere": {
+                "test": {
+                  "skill": {
+                    "id": "intuition"
+                  },
+                  "difficulty": "complexe"
                 }
-              ]
+              }
+            },
+            {
+              "op": "gesteOffert",
+              "sansEcheance": true,
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "focalisation"
+                  },
+                  "difficulty": "difficile"
+                },
+                "reussite": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "caster",
+                    "ops": [
+                      {
+                        "op": "deplacerLaZone"
+                      }
+                    ]
+                  }
+                },
+                "echec": {
+                  "kind": "sequence",
+                  "etapes": []
+                }
+              }
+            },
+            {
+              "op": "narrative",
+              "text": "Illusion grandiose : Pour ceux qui y croient, l'illusion apparaît comme réelle. Ainsi l'*Illusion grandiose* d'un pont peut être véritablement franchie par ceux qu'elle dupe."
             }
-          }
-        ]
+          ]
+        }
       }
     }
   },
@@ -12931,26 +13643,19 @@
     "avant": "366d153a1c055e78",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Illusion rétroactive de Ribauld : Choisissez un élément de l'environnement et téléportez-le jusqu'à (Force Mentale) mètres de sa position initiale. Il doit faire au maximum la taille d'une maison et ne peut pas être de la terre ferme (comme une colline). Il est possible de déplacer des bâtiments, arbres, rochers, ruisseaux et mares… Les personnages qui se trouvent à cet endroit se téléportent avec lui."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Illusion rétroactive de Ribauld : Pour être candidat à ce Sort, l'élément de l'environnement ne doit pas être un point de repère connu et sa nouvelle localisation doit être rationnelle (un arbre ou une maison ne peuvent pas soudainement se retrouver sur l'eau par exemple)."
-                }
-              ]
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "teleport",
+              "meters": {
+                "charOf": "force-mentale"
+              }
             }
-          }
-        ]
+          ]
+        }
       }
     }
   },
@@ -12959,26 +13664,105 @@
     "avant": "ea76f4b7589e84ec",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "caster",
+          "ops": [
+            {
+              "op": "summon",
+              "creature": {
+                "id": "ombre-errante"
+              },
+              "count": 1,
+              "camp": "lanceur",
+              "conduite": "lanceur",
+              "mouvement": true
+            },
+            {
+              "op": "regardDepuis",
+              "corps": "invocation"
+            },
+            {
+              "op": "effetsDeclenches",
+              "effects": [
                 {
-                  "op": "narrative",
-                  "text": "Ombre errante : Votre ombre se détache de votre corps et se déplace de manière autonome selon vos instructions et votre vitesse de Mouvement. Vous devez effectuer une Action pour guider son déplacement, autrement elle reste immobile."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Ombre errante : De là où elle est, vous pouvez voir, entendre et sentir, mais vous ne pouvez pas lancer de sorts. L'ombre est détruite si elle n'est plus exposée à la lumière du soleil ou qu'elle s'éloigne à plus de 44 mètres d'une source de lumière. Elle ne peut pas attaquer, mais provoque la Peur (1)."
+                  "trigger": "onCastResolved",
+                  "on": "invocation",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "restriction",
+                          "gating": {
+                            "interdit": [
+                              "melee",
+                              "distance"
+                            ]
+                          }
+                        },
+                        {
+                          "op": "effetsDeclenches",
+                          "sansEcheance": true,
+                          "effects": [
+                            {
+                              "trigger": "onRoundEnd",
+                              "on": "soi",
+                              "flow": {
+                                "kind": "si",
+                                "condition": {
+                                  "kind": "all",
+                                  "of": [
+                                    {
+                                      "kind": "not",
+                                      "of": {
+                                        "kind": "astreVisible",
+                                        "astre": {
+                                          "id": "soleil"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "kind": "eclairage",
+                                      "who": "target",
+                                      "est": [
+                                        "noir"
+                                      ]
+                                    }
+                                  ]
+                                },
+                                "alors": {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "banish",
+                                        "narration": "unravel"
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
                 }
               ]
+            },
+            {
+              "op": "narrative",
+              "text": "Ombre errante : Vous devez effectuer une Action pour guider son déplacement, autrement elle reste immobile."
             }
-          }
-        ]
+          ]
+        }
       }
     }
   },
@@ -12987,36 +13771,16 @@
     "avant": "b897491616dcfdf7",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Poches profondes : Vous déposez un objet dans une poche dimensionnelle, ce qui le rend très léger et invisible. Un récipient est considéré comme un objet même s'il est rempli."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Poches profondes : L'objet doit avoir un Encombrement de 0 ou 1, auquel vous pouvez ajouter 1 Point d'Encombrement pour chaque +2 DR lors de votre Test d'Incantation",
-                  "nombre": 1,
-                  "perSL": {
-                    "every": 2,
-                    "formule": 1,
-                    "de": "option"
-                  }
-                },
-                {
-                  "op": "narrative",
-                  "text": "Poches profondes : Il est impossible de le trouver avec un Test de Perception et il peut être récupéré avec une Action. Si l'objet n'est pas retiré avant la fin du Sort, il est perdu."
-                }
-              ]
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "horsDuMonde"
             }
-          }
-        ]
+          ]
+        }
       }
     }
   },
@@ -13096,32 +13860,97 @@
     "avant": "b59935be717e52b0",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "target",
+          "ops": [
+            {
+              "op": "grantTrait",
+              "trait": {
+                "id": "ethere"
+              }
+            },
+            {
+              "op": "inapercu",
+              "forme": "invisible"
+            },
+            {
+              "op": "effetsDeclenches",
+              "sansEcheance": true,
+              "effects": [
                 {
-                  "op": "grantTrait",
-                  "trait": {
-                    "id": "ethere"
+                  "trigger": "onDeplacement",
+                  "on": "soi",
+                  "flow": {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "not",
+                      "of": {
+                        "kind": "eclairage",
+                        "who": "target",
+                        "est": [
+                          "penombre"
+                        ]
+                      }
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "leverLEffetDurable",
+                            "sort": {
+                              "id": "substance-de-l-ombre"
+                            }
+                          }
+                        ]
+                      }
+                    }
                   }
                 },
                 {
-                  "op": "narrative",
-                  "text": "Substance de l'Ombre : Vous rendez une cible invisible et partiellement intangible. Elle doit se trouver totalement dans l'ombre grâce à un objet occultant une source visible de lumière, et non dans l'obscurité totale."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Substance de l'Ombre : Le Sort se termine si une partie de la cible sort de l'ombre."
+                  "trigger": "onRoundEnd",
+                  "on": "soi",
+                  "flow": {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "not",
+                      "of": {
+                        "kind": "eclairage",
+                        "who": "target",
+                        "est": [
+                          "penombre"
+                        ]
+                      }
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "leverLEffetDurable",
+                            "sort": {
+                              "id": "substance-de-l-ombre"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
                 }
               ]
+            },
+            {
+              "op": "narrative",
+              "text": "Substance de l'Ombre : Ce Sort peut être lancé sur des objets inanimés."
             }
-          }
-        ]
+          ]
+        }
       }
     }
   },
@@ -13136,7 +13965,7 @@
             "kind": "si",
             "condition": {
               "kind": "relation",
-              "who": "target",
+              "who": "victime",
               "is": "neutre"
             },
             "alors": {
@@ -13146,31 +13975,91 @@
                 "on": "caster",
                 "ops": [
                   {
-                    "op": "narrative",
-                    "text": "Traître de Tarn : Lorsque ce Sort est lancé sur une cible neutre, vous gagnez +2 DR à tous les Tests basés sur la Sociabilité et qui impliquent la cible neutre."
+                    "op": "testMod",
+                    "amount": 2,
+                    "unite": "dr",
+                    "characteristic": "sociabilite",
+                    "quand": {
+                      "kind": "interlocuteur",
+                      "cibleDuSort": true
+                    }
                   }
                 ]
               }
-            },
-            "sinon": {
-              "kind": "si",
-              "condition": {
-                "kind": "relation",
-                "who": "target",
-                "is": "adversaire"
-              },
-              "alors": {
-                "kind": "effet",
-                "effet": {
-                  "type": "ops",
-                  "on": "target",
-                  "ops": [
-                    {
-                      "op": "narrative",
-                      "text": "Traître de Tarn : elle vous considère comme un allié et ses anciens alliés deviennent des ennemis. À chaque fois que l'on demande à une cible d'attaquer un ancien allié, elle peut tenter un Test de **Calme Intermédiaire (+0)** pour rompre l'enchantement. Les cibles ne respecteront pas les consignes si elles sont très dangereuses."
-                    }
-                  ]
+            }
+          },
+          {
+            "kind": "si",
+            "condition": {
+              "kind": "all",
+              "of": [
+                {
+                  "kind": "relation",
+                  "who": "target",
+                  "is": "adversaire"
+                },
+                {
+                  "kind": "not",
+                  "of": {
+                    "kind": "relation",
+                    "who": "target",
+                    "is": "neutre"
+                  }
                 }
+              ]
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "allegeance",
+                    "conduite": "lanceur"
+                  },
+                  {
+                    "op": "effetsDeclenches",
+                    "effects": [
+                      {
+                        "trigger": "onAttackResolved",
+                        "on": "soi",
+                        "flow": {
+                          "kind": "test",
+                          "test": {
+                            "skill": {
+                              "id": "calme"
+                            },
+                            "difficulty": "intermediaire"
+                          },
+                          "reussite": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "leverLEffetDurable",
+                                  "sort": {
+                                    "id": "traitre-de-tarn"
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "echec": {
+                            "kind": "sequence",
+                            "etapes": []
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "op": "narrative",
+                    "text": "Traître de Tarn : Les cibles ne respecteront pas les consignes si elles sont très dangereuses."
+                  }
+                ]
               }
             }
           }
@@ -13237,12 +14126,10 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "narrative",
-                  "text": "Âme emprisonnée : Vous emprisonnez l'âme de la cible dans une bouteille, une fiole ou une bourse. Son corps reste indéfiniment dans un état léthargique, jusqu'à ce que le réceptacle contenant son âme soit ouvert à côté de celui-ci par un sorcier d'Améthyste ou un prêtre de Morr. Les corps comateux doivent être nourris et hydratés, sans quoi ils finiront par mourir."
-                },
-                {
-                  "op": "narrative",
-                  "text": "Âme emprisonnée : Lorsqu'elle se réveille, la cible doit effectuer un Test pour une Exposition Modérée à la Corruption (**WFJDR**, page 182). Si le réceptacle contenant l'âme n'est pas correctement ouvert, ou l'est en étant éloigné du corps, la cible meurt et son âme se transforme en fantôme (**WFJDR**, page 328)."
+                  "op": "condition",
+                  "id": {
+                    "id": "inconscient"
+                  }
                 }
               ]
             }
@@ -13254,8 +14141,35 @@
               "on": "caster",
               "ops": [
                 {
+                  "op": "gesteOffert",
+                  "sansEcheance": true,
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "ciblesDuSort",
+                      "ops": [
+                        {
+                          "op": "leverLEffetDurable",
+                          "sort": {
+                            "id": "ame-emprisonnee"
+                          }
+                        },
+                        {
+                          "op": "corruptionExposure",
+                          "level": "moderee"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
                   "op": "narrative",
-                  "text": "Âme emprisonnée : Vous pouvez communiquer télépathiquement avec l'âme emprisonnée."
+                  "text": "Âme emprisonnée : Les corps comateux doivent être nourris et hydratés, sans quoi ils finiront par mourir. Vous pouvez communiquer télépathiquement avec l'âme emprisonnée."
+                },
+                {
+                  "op": "narrative",
+                  "text": "Âme emprisonnée : Si le réceptacle contenant l'âme n'est pas correctement ouvert, ou l'est en étant éloigné du corps, la cible meurt et son âme se transforme en fantôme (**WFJDR**, page 328)."
                 },
                 {
                   "op": "narrative",
@@ -13333,54 +14247,27 @@
                     "etapes": []
                   },
                   "echec": {
-                    "kind": "sequence",
-                    "etapes": [
-                      {
-                        "kind": "effet",
-                        "effet": {
-                          "type": "ops",
-                          "on": "target",
-                          "ops": [
-                            {
-                              "op": "condition",
-                              "id": {
-                                "id": "extenue"
-                              }
-                            }
-                          ]
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "extenue"
+                          }
+                        },
+                        {
+                          "op": "grantTrait",
+                          "trait": {
+                            "id": "desespoir"
+                          },
+                          "durationHours": 168
                         }
-                      },
-                      {
-                        "kind": "effet",
-                        "effet": {
-                          "type": "ops",
-                          "on": "target",
-                          "ops": [
-                            {
-                              "op": "grantTrait",
-                              "trait": {
-                                "id": "desespoir"
-                              },
-                              "durationHours": 168
-                            }
-                          ]
-                        }
-                      }
-                    ]
+                      ]
+                    }
                   }
-                }
-              ]
-            }
-          },
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Aperçu de la mort : Les ennemis qui se trouvent à une distance en mètres égale à votre Bonus d'Initiative de cette cible principale doivent réussir un Test de **Calme Accessible (+20)** ou recevoir un État *Sonné*."
                 }
               ]
             }
@@ -13604,8 +14491,8 @@
                     "on": "target",
                     "ops": [
                       {
-                        "op": "narrative",
-                        "text": "Contraindre les esprits : Ordonnez à toutes les cibles qui échouent à un Test opposé de **Force Mentale** de vous obéir. Vous pouvez ordonner aux esprits de fuir ou de combattre, mais seul le Sort *Libération de la mort* peut les délivrer."
+                        "op": "allegeance",
+                        "conduite": "lanceur"
                       }
                     ]
                   }
@@ -13617,34 +14504,25 @@
             "id": "invoquer",
             "label": "Arracher des fantômes au voile de la mort",
             "flow": {
-              "kind": "sequence",
-              "etapes": [
-                {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "caster",
-                    "ops": [
-                      {
-                        "op": "summon",
-                        "creature": {
-                          "id": "fantome"
-                        },
-                        "count": 0,
-                        "countPerSL": {
-                          "every": 1,
-                          "amount": 1
-                        },
-                        "camp": "adverse"
-                      },
-                      {
-                        "op": "narrative",
-                        "text": "Contraindre les esprits : Ceux-ci sont arrachés au voile de la mort, mais ne sont pas sous vos ordres sauf si vous lancez à nouveau ce Sort."
-                      }
-                    ]
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "summon",
+                    "creature": {
+                      "id": "fantome"
+                    },
+                    "count": 0,
+                    "countPerSL": {
+                      "every": 1,
+                      "amount": 1
+                    },
+                    "camp": "adverse"
                   }
-                }
-              ]
+                ]
+              }
             }
           }
         ]
@@ -13848,8 +14726,25 @@
                 "on": "target",
                 "ops": [
                   {
-                    "op": "narrative",
-                    "text": "Embrasser son destin : Pendant la Durée du Sort, les cibles alliées sont immunisées contre la *Peur*, et la *Terreur* est à la place considérée comme de la *Peur*. De plus, tous les effets Psychologiques provoqués par du chagrin sont retirés de façon permanente."
+                    "op": "immunitePsy",
+                    "psych": [
+                      "peur"
+                    ]
+                  },
+                  {
+                    "op": "psychDevient",
+                    "de": {
+                      "id": "terreur"
+                    },
+                    "vers": {
+                      "id": "peur"
+                    }
+                  },
+                  {
+                    "op": "leverLEffetDurable",
+                    "sort": {
+                      "id": "apercu-de-la-mort"
+                    }
                   }
                 ]
               }
@@ -13864,22 +14759,18 @@
     "avant": "b556d858aa1faea7",
     "apres": {
       "effects": {
-        "kind": "sequence",
-        "etapes": [
-          {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "caster",
-              "ops": [
-                {
-                  "op": "narrative",
-                  "text": "Étreinte d'Iyrtu : Vous réussissez automatiquement les attaques pour Empoigner (si vous échouez, considérez le résultat comme égal à +0 DR)."
-                }
-              ]
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "caster",
+          "ops": [
+            {
+              "op": "issueDuTest",
+              "attaque": "empoignade",
+              "plancher": 0
             }
-          }
-        ]
+          ]
+        }
       }
     }
   },
@@ -14209,11 +15100,7 @@
                 "ops": [
                   {
                     "op": "narrative",
-                    "text": "Membre flétri : La première personne à la piller est frappée par la « malédiction du pilleur de tombe ». Déterminez au hasard le membre sur lequel l'engourdissement aura lieu."
-                  },
-                  {
-                    "op": "narrative",
-                    "text": "Membre flétri : La malédiction dure pendant (Bonus de Force Mentale) jours",
+                    "text": "Membre flétri : La première personne à la piller est frappée par la « malédiction du pilleur de tombe ». Déterminez au hasard le membre sur lequel l'engourdissement aura lieu. La malédiction dure pendant (Bonus de Force Mentale) jours.",
                     "nombre": {
                       "bonusOf": "force-mentale"
                     }

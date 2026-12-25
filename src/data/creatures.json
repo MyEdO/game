@@ -125042,5 +125042,180 @@
       "maison": "Mains surgies d’un Sort : jamais rencontrées au hasard."
     },
     "sansRecolte": "Mains de magie, sans chair ni organe."
+  },
+  {
+    "id": "chene",
+    "type": "creatures",
+    "label": "Chêne",
+    "title": null,
+    "folder": "Créatures magiques (Les Vents de Magie)",
+    "char": {
+      "M": 0,
+      "capacite-de-combat": null,
+      "capacite-de-tir": null,
+      "force": 60,
+      "endurance": 70,
+      "initiative": null,
+      "agilite": null,
+      "dexterite": null,
+      "intelligence": null,
+      "force-mentale": null,
+      "sociabilite": null,
+      "B": 70
+    },
+    "traits": [
+      {
+        "id": "inflammable"
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "transformation-en-arbre",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "bd0f6ad76a0fff30"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 89
+    },
+    "appearance": {
+      "species": "homme-arbre"
+    },
+    "grantGroups": [
+      "vegetal"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Forme d’un Sort : jamais rencontrée au hasard."
+    },
+    "sansRecolte": "Forme prise par une cible, rendue à la fin du Sort."
+  },
+  {
+    "id": "esprit-astral",
+    "type": "creatures",
+    "label": "Esprit astral",
+    "title": null,
+    "folder": "Créatures magiques (Les Vents de Magie)",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": null,
+      "capacite-de-tir": null,
+      "force": null,
+      "endurance": null,
+      "initiative": 30,
+      "agilite": 30,
+      "dexterite": null,
+      "intelligence": 30,
+      "force-mentale": 30,
+      "sociabilite": null,
+      "B": 1
+    },
+    "traits": [
+      {
+        "id": "ethere"
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "07",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "projection-astrale",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "0d9b996c425454cd"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 101
+    },
+    "appearance": {
+      "species": "fabrique-par-magie"
+    },
+    "provenanceDesMilieux": {
+      "maison": "Esprit d’un lanceur : jamais rencontré au hasard."
+    },
+    "sansRecolte": "Esprit sans chair ni organe."
+  },
+  {
+    "id": "ombre-errante",
+    "type": "creatures",
+    "label": "Ombre errante",
+    "title": null,
+    "folder": "Créatures magiques (Les Vents de Magie)",
+    "char": {
+      "M": 4,
+      "capacite-de-combat": null,
+      "capacite-de-tir": null,
+      "force": null,
+      "endurance": 30,
+      "initiative": 30,
+      "agilite": 30,
+      "dexterite": null,
+      "intelligence": null,
+      "force-mentale": null,
+      "sociabilite": null,
+      "B": 1
+    },
+    "traits": [
+      {
+        "id": "ethere"
+      },
+      {
+        "id": "peur",
+        "value": 1
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "08",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ombre-errante",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 3,
+          "sum": "4d73b021d79cda26"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 112
+    },
+    "appearance": {
+      "species": "fabrique-par-magie"
+    },
+    "provenanceDesMilieux": {
+      "maison": "Ombre d’un lanceur : jamais rencontrée au hasard."
+    },
+    "sansRecolte": "Ombre sans chair ni organe."
   }
 ]

@@ -444,9 +444,9 @@ export function bestAttackEV(c: Combatant, foe: Combatant | null, cat: Catalogue
 /** Clone PROFOND de `c` avec `ops` appliquées (charMod/augment/octroi/pose…) — déterministe, chaque dé demandé lu à sa
  *  face `naturel`, la moyenne par défaut. Sert au BÉNÉFICE MARGINAL d'un buff (delta réel de l'EV d'attaque) et à la frappe espérée
  *  après une manœuvre sur soi gratuite ; `source` : l'entité qui joue `ops`, connue de la manœuvre ; `drs` : les DR que
- *  lisent ses échelles. */
+ *  lisent ses échelles, et la cible du Sort. */
 export function cloneSousLesOps(
-  c: Combatant, ops: readonly GameOp[], source: EffectSource | undefined = undefined, cat: Catalogue = catalogueDuProcessus(), drs: DrsDesOps & { formeChoisie?: string } = {},
+  c: Combatant, ops: readonly GameOp[], source: EffectSource | undefined = undefined, cat: Catalogue = catalogueDuProcessus(), drs: DrsDesOps & { formeChoisie?: string; victime?: Combatant } = {},
   naturel: (de: DiceSpec) => number = (de) => Math.round(de.n * (de.sides + 1) / 2),
 ): Combatant {
   const clone = structuredClone(c);
@@ -476,7 +476,7 @@ function affaiblissement(caster: Combatant, subject: Combatant, op: GameOp, ctx:
 }
 
 const sousLOp = (subject: Combatant, op: GameOp, ctx: OpEvalCtx, cat: Catalogue): Combatant =>
-  cloneSousLesOps(subject, [op], undefined, cat, { ...drsAttendus(ctx), formeChoisie: ctx.formeChoisie });
+  cloneSousLesOps(subject, [op], undefined, cat, { ...drsAttendus(ctx), formeChoisie: ctx.formeChoisie, victime: ctx.refEnemy ?? subject });
 
 /** Le DR que ses effets actifs ajoutent à la meilleure défense de `c`. CRB 021 l.9 */
 const drDeDefense = (c: Combatant, cat: Catalogue): number =>
