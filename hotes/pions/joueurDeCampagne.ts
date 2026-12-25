@@ -2,6 +2,7 @@
 import { domainesDeLaPartie, presenceAuPoste } from '../../src/hote/domaines';
 import { motifsDesPlans, type Bouton, type Entite, type Jeu, type Ligne, type PanneauDeLHote } from '../../src/hote/elements';
 import { dessinDeLIcone } from '../../src/hote/icones';
+import { fenetreADessiner } from '../../src/hote/gestes';
 import { quandDuMonde } from '../../src/hote/projection';
 import type { ServiceDeVisite } from '../immersion/immersion';
 import type { Visite } from './immersion';
@@ -208,7 +209,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     /** Rouvre l'écran du lieu où se tient le groupe quand rien ne tient la main. */
     const seTenirAuLieu = () => {
       const s = etat();
-      if (!commencee || s.partyWiped || panneau || s.interlude || s.travelPlan || !groupeALaTable(table()).ici || vueDeGestion(table(), panneau, () => null).disposition) return;
+      if (!commencee || s.partyWiped || panneau || s.interlude || s.travelPlan || !groupeALaTable(table()).ici || fenetreADessiner(s)?.disposition) return;
       poserLeCoup(jouerLeJeu(table(), { type: NOM_DE_VERBE.ouvrirLeLieu, args: [] }, panneau));
     };
     const poserLeCoup = (c: CoupJoue) => {
