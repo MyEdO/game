@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { drDesEffets, drPassifs, stacks, testStatePenaltyParts, COND } from '../engine/conditions';
 import { vapeursPercees } from '../engine/perception';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { passiveMods } from '../engine/trauma';
+import { altitudeDe, passiveMods } from '../engine/trauma';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { idDeLaStructure, structureCombatant } from '../engine/structures';
 import { applyOps } from '../engine/ops';
@@ -26,7 +26,6 @@ import { cliquerSurLeCombattant } from './combatOrParty';
 import { castCommitZone, leverLeSort, menerLeCouple } from './combatFlow';
 import { actionDePlusOfferte } from './endTurnGuard';
 import { heightAt, structureIsDown, type WallSeg } from './monde/scene';
-import { altitudeDe } from './monde/spawn';
 import { barrierePassee, casesCouvrent, zonesEnJeu } from './monde/zones';
 import { auCombat, CAT, incanter, MORT_VIVANT, sort } from './optionsDeSurincantation.testkit';
 

@@ -30,7 +30,7 @@ import { adversairesEngages } from '../combat/surnombre';
 import { cibleDegagee, losClear, pointDeVueDe, type VoileDeVue } from './lineOfSight';
 import { sizeGap } from '../../engine/size';
 import { requiredTerrains } from '../../engine/ops';
-import { passiveMods } from '../../engine/trauma';
+import { opsDuPorteur, passiveMods } from '../../engine/trauma';
 import { isOutOfAction } from '../../engine/conditions';
 import type { Designe } from '../../engine/journal';
 import {
@@ -38,9 +38,13 @@ import {
   contourDeLaPart,
   coteDeLaBarriere,
   barrierePassee,
+  poseurDeLaZone,
   zonesEnJeu,
+  zoneTargets,
+  type BattleZone,
 } from './zones';
 import { terrainsFermesA } from './passages';
+import { memoByRef } from './sceneMemo';
 import { chebyshev, distanceEntre, porteeEnCases, type GridPt } from '../../engine/grid';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -63,6 +67,40 @@ export function occupied(scene: Scene | null, battle: Pick<BattleState, 'combata
   // Clé z-aware : le `z` PROPRE à chaque tuile de barrière.
   for (const k of tuilesBarrees(scene, battle, typeof mover === 'string' ? inBattleId(battle, mover) : mover, cat)) s.add(k);
   return s;
+}
+
+/** La largeur (m) de chaque étendue d'un seul terrain, par case (`tileKey`) : le plus petit côté de ce qu'elle couvre, sans mesure du côté
+ *  que coupe le bord de la carte. LDB 42 l.33 */
+const largeursDesEtendues = memoByRef((scene: Scene): ReadonlyMap<string, number> => {
+  const { w, h } = scene.dimensions, larges = new Map<string, number>();
+  for (const { z, tiles } of scene.layers) for (let depart = 0; depart < tiles.length; depart++) {
+    if (larges.has(tileKey(depart % w, Math.floor(depart / w), z))) continue;
+    const cases = [depart], vues = new Set(cases);
+    for (const i of cases) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const x = i % w + dx, y = Math.floor(i / w) + dy, n = y * w + x;
+      if (x < 0 || y < 0 || x >= w || y >= h || vues.has(n) || tiles[n] !== tiles[depart]) continue;
+      vues.add(n); cases.push(n);
+    }
+    const cote = (rangs: number[], bord: number): number => { const a = rangs.reduce((m, n) => Math.min(m, n)), b = rangs.reduce((m, n) => Math.max(m, n)); return a === 0 || b === bord - 1 ? Infinity : b - a + 1; };
+    const large = Math.min(cote(cases.map((i) => i % w), w), cote(cases.map((i) => Math.floor(i / w)), h)) * sceneMetresPerTile(scene);
+    for (const i of cases) larges.set(tileKey(i % w, Math.floor(i / w), z), large);
+  }
+  return larges;
+});
+
+/** La largeur (m) de l'étendue de terrain où se trouve `p` (`largeursDesEtendues`) ; sans bornes au déplacement libre. */
+export const largeurDeLEtendue = (scene: Scene, { x, y, z = 0 }: { x: number; y: number; z?: number }): number =>
+  scene.deplacement === 'libre' ? Infinity : largeursDesEtendues(scene).get(tileKey(x, y, z)) ?? 0;
+
+/** Les cases que rien n'ouvre à tous et que `c` foule : celles d'une étendue assez large du terrain qu'une op `offTerrainMod` lui ouvre, et
+ *  celles d'un sol de zone que ceux qu'elle concerne sont seuls à fouler. LDB 42 l.33 ; VDM 08 l.392 */
+export function casesOuvertesA(c: Combatant, scene: Scene, zones: readonly BattleZone[], combatants: readonly Combatant[], cat: Catalogue): string[] {
+  const bornes = opsDuPorteur(c, 'offTerrainMod', cat).flatMap((o) => (o.etendueMinM === undefined ? [] : [{ terrain: o.terrain.id, min: o.etendueMinM }]));
+  const eaux = scene.deplacement === 'libre' ? [] : bornes.flatMap(({ terrain, min }) => scene.layers.flatMap((l) => l.tiles.flatMap((t, i) => {
+    const k = tileKey(i % scene.dimensions.w, Math.floor(i / scene.dimensions.w), l.z);
+    return t === terrain && largeursDesEtendues(scene).get(k)! >= min ? [k] : [];
+  })));
+  return [...eaux, ...zones.filter((z) => z.sol && z.qui && zoneTargets(z, c, poseurDeLaZone(z, combatants), cat)).flatMap((z) => z.tiles.map((t) => tileKey(t.x, t.y, t.z ?? 0)))];
 }
 
 type ZonesPosees = Pick<BattleState, 'combatants' | 'zones'>;
@@ -195,7 +233,7 @@ export function campAuContact(scene: Scene | null, battle: BattleState, active: 
 export function moveEnv(scene: Scene | null, battle: BattleState, mover: Combatant, cat: Catalogue): MoveEnv {
   // `swim` : terrains d'élection du mover (op `offTerrainMod` — `eau` pour Aquatique/Amphibie/Créature
   // marine) qu'il traverse bien que `walkable:false`. Omis si aucun (le sol byte-identique à l'ancien env).
-  const swim = requiredTerrains(mover, cat);
+  const swim = [...requiredTerrains(mover, cat, () => 0), ...(scene ? casesOuvertesA(mover, scene, zonesEnJeu({ battle }), battle.combatants, cat) : [])];
   const terrainsFermes = terrainsFermesA(mover, cat);
   // `traverse` : Grimpant (LDB 85 l.160-162), obstacles solides à la Marche (DPG 34 l.255, `enCourant`) — omis si aucune capacité.
   const solides = footprintN(mover) === 1 && passiveMods(mover, cat).some(({ op }) => op.op === 'traverserLesObstacles');

@@ -502,6 +502,11 @@ const formuleParDRSchema = nommerChamps(z.strictObject({ every: z.number().min(1
   every: { label: 'intervalle' }, formule: { label: 'quantité', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, de: { label: 'DR lu' },
 });
 export type FormuleParDR = z.output<typeof formuleParDRSchema>;
+/** Une dimension en mètres, ce que chaque tranche de DR y ajoute et son plus : la forme de `fall.hauteur`, sans dé. VDM 04 l.329, l.359 */
+const dimensionAuDRSchema = nommerChamps(z.strictObject({ metres: formuleAuDRSchema, perSL: formuleParDRSchema.optional(), max: formuleSansTirageSchema.optional() }), {
+  metres: { label: 'mètres', hint: 'Négatifs : vers le bas', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, perSL: { label: 'mètres par DR' }, max: { label: 'au plus', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
+});
+export type DimensionAuDR = z.output<typeof dimensionAuDRSchema>;
 
 const metaDAura = { rangeChar: { label: 'Caractéristique de portée' }, rangeMeters: { label: 'Portée fixe (m)', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, affects: { label: 'Cibles affectées' }, cibleVivante: { label: 'Cibles vivantes', hint: 'N’affecte que des créatures vivantes : ni Mort-vivant, ni objet inanimé' }, groupes: { label: 'Groupes affectés', hint: 'Absents : tous', texte: { regime: 'technique' } }, porteurCompris: { label: 'Porteur compris' }, sourceUnique: { label: 'Une seule source' }, horsDesEtats: { label: 'Suspendue par tout État du porteur' }, passive: { label: 'Passifs', texte: { regime: 'technique', usage: 'opérations mécaniques résolues par la grammaire' } } } as const;
 const ciblesDAura = { ennemis: 'les ennemis', allies: 'les alliés', tous: 'tous les autres', maitre: 'le maître lié', engages: 'les adversaires Engagés avec lui' };
@@ -1229,7 +1234,8 @@ export type ParadeDeCorruption = z.output<typeof paradeDeCorruptionSchema>;
  * porteur lisent ses régimes (`mecaniqueDe`).
  */
 const DECLARATIONS_D_OPS = {
-  arrowWard: nommerChamps(z.strictObject({ op: z.literal('arrowWard') }), { op: { label: "opération" } }),
+  /** `saufGroupes` : elle arrête tout tir, hors de ceux des armes de ces Groupes ; sans eux, les seuls projectiles organiques. DSLF 079 l.61 */
+  arrowWard: nommerChamps(z.strictObject({ op: z.literal('arrowWard'), saufGroupes: refs('weaponGroup', { min: 1 }).optional() }), { op: { label: "opération" }, saufGroupes: { label: 'tout tir, sauf ceux des Groupes', hint: 'Vide : les seuls projectiles organiques', texte: { regime: 'technique' } } }),
   /** `trait` : la garde ne vaut que contre un attaquant qui le porte. LDB 41 l.142 ; ADE II 04 l.240 */
   attackWardFM: nommerChamps(z.strictObject({ op: z.literal('attackWardFM'), difficulty: difficultySchema, trait: ref('trait').optional() }), { op: { label: "opération" }, difficulty: { label: 'difficulté' }, trait: { label: 'Trait de l’attaquant' } }),
   /** Jamais plus de `n` Activités entre deux aventures, les Activités dues en sus. HEPG 20 l.24 */
@@ -2885,7 +2891,9 @@ const DECLARATIONS_D_OPS = {
     mSet: z.number().optional(),
     testDR: z.number().optional(),
     suffocates: z.boolean().optional(),
-  }), { op: { label: "opération"  }, terrain: { label: "terrain" , texte: { regime: "technique"} }, mSet: { label: "Mouvement imposé" }, testDR: { label: "DR de Test" }, suffocates: { label: "asphyxie" } }),
+    /** Il ne s'ouvre que sur une étendue de cette largeur au moins (m). LDB 42 l.33 */
+    etendueMinM: z.number().positive().optional(),
+  }), { op: { label: "opération"  }, terrain: { label: "terrain" , texte: { regime: "technique"} }, etendueMinM: { label: 'large d’au moins (m)' }, mSet: { label: "Mouvement imposé" }, testDR: { label: "DR de Test" }, suffocates: { label: "asphyxie" } }),
   /** `desertionALaRelache` — passif : à la relâche accordée, chaque membre d'équipage tire 1d100 et ne revient pas à
    *  `seuil` ou moins. MDG 14 l.196, l.202 */
   desertionALaRelache: nommerChamps(z.strictObject({
@@ -3827,6 +3835,22 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
     radiusMeters: formuleSansTirageSchema.optional(),
     lengthMeters: formuleSansTirageSchema.optional(),
     lengthPerSL: formuleParDRSchema.optional(),
+    /** Un mur de zone : sa hauteur, sa largeur et son sens. VDM 04 l.359 ; LDB 47 l.471 */
+    hauteurM: dimensionAuDRSchema.optional(),
+    largeurM: formuleSansTirageSchema.optional(),
+    dansLAxe: z.literal(true).optional(),
+    /** Ce que vaut la zone sous les coups et le feu : abattue, elle se dissipe. VDM 04 l.363 ; VDM 06 l.335 */
+    structure: ref('structure').optional(),
+    /** Sans échéance quand la Condition tient, le groupe étant le camp du lanceur. VDM 04 l.361 */
+    permanentSi: z.lazy(() => conditionSchema).optional(),
+    /** `durationHours` : elle dure ce temps, et non celui du sort. ISS 12 l.27 */
+    durationHours: formuleSansTirageSchema.optional(),
+    /** Qui est à couvert total de son milieu n'en subit rien au Round. VDM 10 l.280 */
+    abri: enumNomme({ couvertureTotale: 'la couverture totale' }).optional(),
+    /** Les zones de vapeur qu'elle touche se dissipent. ISS 12 l.27 */
+    chasse: enumNomme({ vapeurs: 'les vapeurs' }).optional(),
+    /** Combien de zones le lancer pose, une à une. LDB 47 l.160 */
+    nombre: formuleSansTirageSchema.optional(),
     blocksLoS: z.boolean().optional(),
     vapeur: z.literal(true).optional(),
     onCross: liens.flowDuWalker().optional(),
@@ -3853,9 +3877,9 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
     ]).optional(),
     passive: liens.passifs().optional(),
     /** Ce qu'elle fait du sol de ses cases : son terrain, son élévation en mètres. VDM 04 l.262, l.329 */
-    sol: marquerProduit(nommerChamps(z.strictObject({ terrain: ref('terrain').optional(), hauteurM: formuleAuDRSchema.optional(), permanent: z.literal(true).optional() })
+    sol: marquerProduit(nommerChamps(z.strictObject({ terrain: ref('terrain').optional(), hauteurM: dimensionAuDRSchema.optional(), permanent: z.literal(true).optional() })
       .refine((s) => s.terrain !== undefined || s.hauteurM !== undefined, { message: '« sol » change le terrain ou la hauteur : écrire « terrain » ou « hauteurM ».' }), {
-      terrain: { label: 'terrain' }, hauteurM: { label: 'élévation en mètres', hint: 'Négative : une fosse', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, permanent: { label: 'reste après la zone' },
+      terrain: { label: 'terrain' }, hauteurM: { label: 'élévation', hint: 'Négative : une fosse' }, permanent: { label: 'reste après la zone' },
     }), 'declarationsDOpsRecursives', 'zone.sol').optional(),
     passiveDesPris: liens.passifs().optional(),
     vueMaxM: formuleSansTirageSchema.optional(),
@@ -3889,7 +3913,9 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS>(liens: LiensChampsDOps<O,
     .refine((v) => v.franchit === undefined || v.onCross !== undefined, { path: ['franchit'], message: '« franchit » dit le sens de « onCross » : l’écrire.' })
     .refine((v) => v.franchitAuDelaDe === undefined || v.onCross !== undefined, { path: ['franchitAuDelaDe'], message: '« franchitAuDelaDe » dit de quel pas « onCross » prend : l’écrire.' })
     .refine((v) => v.passiveDesPris === undefined || (v.onCross != null && flowHasTest(v.onCross as Flow)), { path: ['passiveDesPris'], message: '« passiveDesPris » pèse sur qui rate le Test de « onCross » : l’écrire.' })
-    .refine((v) => v.shape !== 'wall' || v.lengthMeters !== undefined, { path: ['lengthMeters'], message: '« wall » exige sa longueur' }), { op: { label: "opération"  }, shape: { label: "forme"  }, durationRounds: { label: "durée en Rounds" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, rendu: { label: "rendu" }, radiusMeters: { label: "rayon en mètres" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, lengthMeters: { label: "longueur en mètres" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, lengthPerSL: { label: "longueur par DR" }, blocksLoS: { label: "bloquer la vue" }, vapeur: { label: "vapeur", hint: "Un regard peut la percer" }, onCross: { label: "à la traversée" }, franchit: { label: "seulement", hint: "Vide : à tout passage dans la zone" }, franchitAuDelaDe: { label: "si l’on y passe de plus de", hint: "Vide : quelle que soit l’allure" }, perRound: { label: "par Round" }, duLanceur: { label: "par Round, au nom du lanceur" }, quiLaVoit: { label: "par Round, sur qui la voit" }, expulse: { label: "projeter hors de la zone" }, barriere: { label: "barrière" }, qui: { label: "ne concerne que", hint: "Vide : tout le monde" }, noCorruption: { label: "sans Corruption" }, lumiere: { label: "lumière", hint: "Une source à son centre, ou des ténèbres qu’aucune lumière ne perce" }, passive: { label: "tant qu’on y est" }, sol: { label: "change le sol" }, passiveDesPris: { label: "tant qu’on y est, Test d’entrée raté" }, vueMaxM: { label: "vue au plus (m)", hint: "À travers elle, on ne voit pas plus loin", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, vortex: { label: "vortex", hint: "La zone se déplace et le sort touche ce qu’elle balaie" } }), 'declarationsDOpsRecursives', 'zone'),
+    .refine((v) => v.shape !== 'wall' || v.lengthMeters !== undefined, { path: ['lengthMeters'], message: '« wall » exige sa longueur' })
+    .refine((v) => v.shape === 'wall' || (v.hauteurM === undefined && v.largeurM === undefined && !v.dansLAxe), { path: ['shape'], message: '« hauteurM », « largeurM » et « dansLAxe » mesurent un mur : écrire « shape: wall ».' })
+    .refine((v) => !v.qui || v.sol?.hauteurM === undefined, { path: ['sol', 'hauteurM'], message: 'un sol réservé à ceux que la zone concerne n’a pas d’élévation : retirer « hauteurM » ou « qui ».' }), { op: { label: "opération"  }, shape: { label: "forme"  }, durationRounds: { label: "durée en Rounds" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, rendu: { label: "rendu" }, radiusMeters: { label: "rayon en mètres" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, lengthMeters: { label: "longueur en mètres" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, lengthPerSL: { label: "longueur par DR" }, hauteurM: { label: "hauteur du mur" }, largeurM: { label: "largeur du mur en mètres", hint: "Vide : un mètre", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, dansLAxe: { label: "dans l’axe du lanceur", hint: "Vide : en travers" }, structure: { label: "vaut la structure" }, permanentSi: { label: "sans échéance si" }, durationHours: { label: "durée en heures", hint: "Vide : celle du sort", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, abri: { label: "on s’en protège par" }, chasse: { label: "dissipe" }, nombre: { label: "nombre de zones", hint: "Vide : une", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, blocksLoS: { label: "bloquer la vue" }, vapeur: { label: "vapeur", hint: "Un regard peut la percer" }, onCross: { label: "à la traversée" }, franchit: { label: "seulement", hint: "Vide : à tout passage dans la zone" }, franchitAuDelaDe: { label: "si l’on y passe de plus de", hint: "Vide : quelle que soit l’allure" }, perRound: { label: "par Round" }, duLanceur: { label: "par Round, au nom du lanceur" }, quiLaVoit: { label: "par Round, sur qui la voit" }, expulse: { label: "projeter hors de la zone" }, barriere: { label: "barrière" }, qui: { label: "ne concerne que", hint: "Vide : tout le monde" }, noCorruption: { label: "sans Corruption" }, lumiere: { label: "lumière", hint: "Une source à son centre, ou des ténèbres qu’aucune lumière ne perce" }, passive: { label: "tant qu’on y est" }, sol: { label: "change le sol" }, passiveDesPris: { label: "tant qu’on y est, Test d’entrée raté" }, vueMaxM: { label: "vue au plus (m)", hint: "À travers elle, on ne voit pas plus loin", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, vortex: { label: "vortex", hint: "La zone se déplace et le sort touche ce qu’elle balaie" } }), 'declarationsDOpsRecursives', 'zone'),
   /** Un effet durable nommé `effet` (id stable) posé sur le porteur, que la Condition `effetDurable` lit : sans échéance
    *  jusqu'à ce que `leverLEffetDurable` le lève, sinon pour `durationRounds` Rounds ou jusqu'à la fin du prochain Turn de
    *  l'auteur des ops (`jusquALaFinDuProchainTour`) ; le même effet de même échéance est remplacé. `finDeRencontre` : il

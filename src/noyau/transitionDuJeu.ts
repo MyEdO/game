@@ -15,7 +15,7 @@ import { faitsDuLieu } from './faitsDuLieu';
 import { combatConditionCtx } from './combat/flowEval';
 import { evalCondition } from '../engine/flowCore';
 import { syncDerivedConditions } from '../engine/conditions';
-import { passiveMods } from '../engine/trauma';
+import { altitudeDe, passiveMods } from '../engine/trauma';
 import { synchroniserLesTraitsConferes } from '../engine/traitsConferes';
 import { circonstancesDuGroupe } from './meteoDuLieu';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -32,7 +32,7 @@ import {
   objetsPoses,
 } from './monde/auras';
 import { avecLesZonesPosees, sansLesSortis, sceneApresLeCombat, zonesEnJeu } from './monde/zones';
-import { altitudeDe, positionPosee } from './monde/spawn';
+import { positionPosee } from './monde/spawn';
 import { porteParLaScene } from './monde/footprint';
 import { isStructure } from '../engine/structures';
 import { passifsDesPassages } from './monde/passages';
@@ -99,7 +99,7 @@ function zonesDuCombatRendues(prev: EtatDeJeu, scene: EtatDeJeu['scene'], s: Eta
   const enJeu = scene ?? s.scene;
   if (s.battle?.zones && enJeu?.zonesPosees) return avecLesZonesPosees(enJeu, []);
   if (!prev.battle?.zones || s.battle || !enJeu || enJeu.id !== prev.scene?.id) return scene;
-  const rendue = sceneApresLeCombat(enJeu, prev.battle.zones, s.gameTime);
+  const rendue = sceneApresLeCombat(enJeu, prev.battle, s.gameTime);
   return rendue === enJeu ? scene : rendue;
 }
 

@@ -697,10 +697,10 @@ export function solPraticable(scene: SceneDuVolume, x: number, y: number, z = 0,
   // Impassabilité de la MASSE = le TERRAIN (bloc plein `mur` = walkable:false) ; le sol du TUNNEL (`pierre`)
   // reste marchable, la herse INTACTE barrant la bouche via `wallBetween`. Aucune règle « rempart » ici.
   // `swim` : terrains d'ÉLECTION du mover (op passive `offTerrainMod` — `eau` pour Aquatique/Amphibie/
-  // Créature marine) qu'il TRAVERSE bien que globalement `walkable:false` (RAW « se déplace à sa pleine
+  // Créature marine) ou cases (`tileKey`) qu'il TRAVERSE bien que globalement `walkable:false` (RAW « se déplace à sa pleine
   // vitesse dans l'eau ») ; absent (exploration/décor) → walkabilité de terrain nue, byte-identique.
   const t = tileAt(scene, x, y, z, cat);
-  return terrainWalkable(t, cat) || (swim !== undefined && swim.has(t));
+  return terrainWalkable(t, cat) || (swim !== undefined && (swim.has(t) || swim.has(z ? `${x},${y},${z}` : `${x},${y}`)));
 }
 
 /** La case (x,y,z), dans la zone jouable, est-elle pleine de matière immobile : un terrain `solide` ou le corps d'une entité

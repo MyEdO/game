@@ -60,6 +60,7 @@ export interface OvercastSpell {
   target?: SpellTarget | null;
   duration?: SpellDuration | null;
   effects?: SpellData['effects'];
+  surincantation?: SpellData['surincantation'];
   damagePerSL?: PerSL;
 }
 
@@ -99,7 +100,7 @@ export function overcastAxesFor(spell: OvercastSpell & AuxValeursInitiales, miss
   const source = overcastSourceOf(spell);
   // Un mur dont le sort dit le prix de la longueur l'allonge par son option. LDB 48 l.286
   const mur = murDuSort(spell);
-  const murAllonge = !!mur && !mur.lengthPerSL;
+  const murAllonge = !!mur && !mur.lengthPerSL && !spell.surincantation?.some((g) => g.options?.some((o) => o.ajoute?.longueurM !== undefined));
   const ouvre = ({ range, target, duration }: Pick<OvercastSpell, 'range' | 'target' | 'duration'>): Record<Exclude<OvercastAxis, 'damage' | 'option'>, boolean> => ({
     range: range?.kind === 'distance' || (range?.kind === 'touch' && source === 'blessing'),
     zone: target?.kind === 'area' || murAllonge,

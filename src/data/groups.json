@@ -1662,5 +1662,16 @@
       "page": 111,
       "note": "Salzenmund 56 l.61"
     }
+  },
+  {
+    "id": "chevaux",
+    "type": "groups",
+    "label": "Chevaux",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 63,
+      "note": "VDM 04 l.339"
+    },
+    "maison": "Porté par les créatures que leur nom ou leur dossier dit cheval ; ni l’âne, ni la mule, ni le pégase. Lecture révisable."
   }
 ]

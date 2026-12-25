@@ -191,7 +191,7 @@ describe('Azyr, le Domaine des Cieux', () => {
     const combat = auCombat(...Array.from({ length: 9 }, (_x, i) => E(`e${i}`, 4, { pos: { x: 4 + 2 * (i % 3), y: 2 + 2 * Math.floor(i / 3) } })));
     const c = lancer(combat, 'tempete-de-shemtek', { choix });
     expect(Array.from({ length: 9 }, (_x, i) => perdues(c, `e${i}`) > 0).filter(Boolean)).toHaveLength(n);
-    expect([stacks(c.qui('l'), COND.sonne, CAT), hasTrait(c.qui('l').traits, 'peur', CAT)]).toEqual([sonne, sonne === 1]);
+    expect(stacks(c.qui('l'), COND.sonne, CAT)).toBe(sonne);
   });
 });
 

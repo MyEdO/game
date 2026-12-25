@@ -22,7 +22,6 @@ export const SPELL_NARRATIF_STOCK = [
   { fichier: 'src/data/spells.json', ref: 'benediction-de-conscience', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'bruits', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'caresse-maudite', occurrence: 1 },
-  { fichier: 'src/data/spells.json', ref: 'chevaucher-l-obscurite', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'comprehension-parfaite', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'configuration-du-terrain', occurrence: 1 },
   { fichier: 'src/data/spells.json', ref: 'connais-ton-ennemi', occurrence: 1 },

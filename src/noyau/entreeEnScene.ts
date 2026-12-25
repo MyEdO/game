@@ -143,7 +143,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
     // meneur à sa chaise au revisit — et l'assise des PNJ authorés, elle, s'y capture normalement.
     const poserLesInvocations = emmenerLesInvocations(get, set);
     const quittee = get().scene;
-    const leaving = partyFlow.releaseHeroSeats(quittee && get().battle ? sceneApresLeCombat(quittee, get().battle?.zones, get().gameTime) : quittee);
+    const leaving = partyFlow.releaseHeroSeats(quittee && get().battle ? sceneApresLeCombat(quittee, get().battle, get().gameTime) : quittee);
     const sceneInstances = { ...get().sceneInstances };
     if (leaving) {
       const leavingAuthored = sceneAuteurDuRegistre(leaving.id);

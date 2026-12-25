@@ -68,6 +68,8 @@ export const spellTargetSchema = z.discriminatedUnion('kind', [
     excludesCaster: z.boolean().optional(),
     /** VDM 06 l.268-270 */
     morts: z.literal(true).optional(),
+    /** Elle touche aussi les Inconscients. VDM 06 l.304 */
+    inconscients: z.literal(true).optional(),
     affects: conditionSchema.optional(),
     /** Cibles que désigne le lanceur : un camp, ou tous avec ou sans lui. VDM 09 l.346-354 ; RM 48 l.19 */
     choixDeCibles: enumNomme({ camp: 'le camp visé', lanceur: 'le lanceur s’épargne ou non' }).optional(),
@@ -91,6 +93,7 @@ export const spellTargetSchema = z.discriminatedUnion('kind', [
     anchor: { label: 'Ancre sur la cible' },
     excludesCaster: { label: 'Lanceur exclu' },
     morts: { label: 'Vise aussi un cadavre' },
+    inconscients: { label: 'Touche aussi les Inconscients' },
     affects: { label: 'Cibles affectées' },
     choixDeCibles: { label: 'Choix des cibles' },
     structures: { label: 'Effets sur les structures franchies' },
@@ -243,12 +246,19 @@ const ajoutsDOptionSchema = nommerChamps(z.strictObject({
   zone: formuleSansTirageSchema.optional(),
   cibles: formuleSansTirageSchema.optional(),
   duree: formuleSansTirageSchema.optional(),
+  /** Les mètres du mur que le sort pose. VDM 04 l.359 ; LDB 47 l.471 */
+  longueurM: formuleSansTirageSchema.optional(),
+  largeurM: formuleSansTirageSchema.optional(),
+  hauteurM: formuleSansTirageSchema.optional(),
 }).superRefine((v, ctx) => {
-  if (!Object.keys(v).length) ctx.addIssue({ code: 'custom', message: 'écrire la Zone d’Effet, les Cibles ou la Durée que l’option ajoute, ou retirer « ajoute ».' });
+  if (!Object.keys(v).length) ctx.addIssue({ code: 'custom', message: 'écrire la Zone d’Effet, les Cibles, la Durée ou la dimension du mur que l’option ajoute, ou retirer « ajoute ».' });
 }), {
   zone: { label: 'Mètres de Zone d’Effet' },
   cibles: { label: 'Cibles' },
   duree: { label: 'Durée', hint: 'Dans l’unité de la Durée du sort' },
+  longueurM: { label: 'Longueur du mur (m)' },
+  largeurM: { label: 'Largeur du mur (m)' },
+  hauteurM: { label: 'Hauteur du mur (m)' },
 });
 
 /** Une option à prix fixe, prise une fois, ou plusieurs (`chaque`). */

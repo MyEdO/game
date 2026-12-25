@@ -12760,7 +12760,7 @@
     "rendu": null
   },
   {
-    "id": "guide-ses-lames",
+    "id": "guide-son-invocation",
     "type": "traits",
     "descRef": {
       "book": "vents-de-la-magie",
@@ -12776,13 +12776,13 @@
         }
       ]
     },
-    "label": "Guide ses lames",
+    "label": "Guide son invocation",
     "source": {
       "book": "vents-de-la-magie",
       "page": 135,
       "note": "VDM 10 l.400"
     },
-    "maison": "Trait maison du lanceur qui a dépensé son Action à diriger ses épées ce Round (VDM 10 l.400). MyEdO/game#6255",
+    "maison": "Trait maison du lanceur qui a dépensé son Action à diriger ce qu’il a invoqué ce Round (VDM 08 l.447 ; VDM 10 l.400). MyEdO/game#6255",
     "horsDeLaCreation": true
   },
   {
