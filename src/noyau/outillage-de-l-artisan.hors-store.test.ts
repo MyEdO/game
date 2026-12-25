@@ -2,13 +2,14 @@
  * L'outillage de l'artisan (MyEdO/game#738) : un ouvrage demande au héros les outils de son Métier et un atelier, siens, de
  * l'Entreprise où il a investi, d'un établissement de la ville, ou de la Taille de celle-ci ; l'atelier d'une Entreprise
  * ajoute son modificateur aux Tests de la Compétence choisie et offre les matériaux d'un ouvrage ordinaire. LDB 23 l.76 ;
- * LDB 69 l.5-30 ; CRB 048 l.98-104 ; ADE II 04 l.98 ; ADE3 11 l.19
+ * LDB 69 l.5-30 ; CRB 048 l.98-104 ; ADE II 04 l.98 ; ADE3 11 l.19. Une gravure à l'atelier d'autrui doit une Faveur Mineure.
+ * DPG 33 l.7
  *
  * Outils, ateliers, sortes et Activité de fondation DÉCLARÉS par la suite.
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { draineCascade } from './cascade.testkit';
+import { draineCascade, draineEtapes } from './cascade.testkit';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -19,6 +20,7 @@ import { fromBrass, priceToMoney, toBrass } from '../engine/money';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items';
 import { setDesFixes } from '../engine/fixedDie';
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { Combatant, SkillInstance } from '../engine/types';
 import { refKey } from '../engine/careerSlots';
 import { faitsDe, type FaitApplique } from '../engine/faits';
@@ -28,6 +30,7 @@ import { avecLEntreprise, entrepriseDe, entrepriseDuHeros, entrepriseSuspendue, 
 import { COUTS_DE_L_INTERLUDE, refusDuChoix, reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { outiller, pratiquer, tirerSansEffet, type Composee, ouvrageDe, ouvrageDObjet, approcherLesOuvrages } from './interlude.testkit';
 import { activiteDuVerbe, inventionsPlanifiees, preJetDActivite, rolesDeLArtefact, testDeGain } from './verdictsDInterlude';
+import { jouerLOpDIntermede } from './opsDIntermede';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
 import { poserLEntrepriseDeDepart } from './tenueFlow';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
@@ -172,6 +175,60 @@ describe('les outils du Métier (LDB 23 l.76 ; LDB 69 l.5-30)', () => {
     expect(refusDe(banc)).toBeNull();
     banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, items: (h.items ?? []).filter((i) => i.trappingId !== OUTILS) })) }));
     expect(refusDe(banc)).toEqual(sansOutils());
+  });
+});
+
+describe('la gravure à l’atelier d’autrui doit une Faveur Mineure (DPG 33 l.7)', () => {
+  const [GRAVER, DECOUPE] = ['graver-une-rune', 'rune-de-decoupe'] as const;
+  /** Un graveur outillé qui connaît Découpe, une épée au sac et les objets `items`. */
+  const graveur = (...items: string[]) => heros(A, [FORGERON, su('forgeage-de-runes', undefined, 20)], [objet(OUTILS), objet('epee'), ...items.map(objet)], { species: 'nains', talents: [{ talentId: 'magie-des-runes', spec: DECOUPE, times: 1 }] });
+  const dues = (banc: Banc) => (banc.getState().favors ?? []).map((f) => [f.heroId, f.sens, f.level]);
+  const prix = (banc: Banc) => [...COUTS_DE_L_INTERLUDE.pratiquer!(banc.getState(), A)];
+  const graver = (banc: Banc) => pratiquer(banc.getState, A, GRAVER, { itemUid: lui(banc).items!.find((i) => i.trappingId === 'epee')!.uid, qualites: [DECOUPE] });
+  const seances = (banc: Banc, ...sls: number[]) => sls.forEach((sl) => {
+    pratiquer(banc.getState, A, GRAVER);
+    banc.actions.jetLancer('activite');
+    banc.setState((s) => ({ pendingActivity: { ...s.pendingActivity!, roll: 12, success: verdictFixe(true), sl: drFixe(sl) } }));
+    banc.actions.jetValider('activite');
+    draineEtapes(banc.getState, 5, undefined, (e) => (e.kind === 'choixDeFlux' ? 'oui' : undefined));
+  });
+
+  it('une seule par gravure, dite avant l’engagement, deux séances comprises ; une seconde gravure en doit une autre', () => {
+    const banc = monter([graveur()], { taille: BOURG });
+    banc.actions.fenetreChoisir('interlude', 'activite', GRAVER, A);
+    expect([prix(banc), dues(banc)]).toEqual([[['true', { faveur: 'mineure' }]], []]);
+    graver(banc);
+    expect([prix(banc), dues(banc)]).toEqual([[], [[A, 'due', 'mineure']]]);
+    seances(banc, 6, 4);
+    expect([lui(banc).ouvrages ?? [], lui(banc).items!.find((i) => i.trappingId === 'epee')!.qualities.map((q) => q.id), dues(banc)]).toEqual([[], expect.arrayContaining([DECOUPE]), [[A, 'due', 'mineure']]]);
+    graver(banc);
+    expect(dues(banc)).toHaveLength(2);
+  });
+
+  it('rien à son atelier, à celui de son Entreprise, à la forge d’un maître qui l’accueille, ni hors de tout lieu', () => {
+    const cas: Record<string, Banc> = {
+      sien: monter([graveur(ATELIER)], { taille: BOURG }),
+      entreprise: monter([graveur()], { taille: BOURG }),
+      maitre: monter([graveur()], { taille: BOURG }),
+      route: monter([graveur()], { taille: BOURG }),
+    };
+    fonder(cas.entreprise);
+    jouerLOpDIntermede(cas.maitre.getState, cas.maitre.setState, { op: 'modificateurDActivite', activites: [GRAVER], atelierOffert: true, groupe: true }, [A]);
+    cas.route.setState({ worldMap: null });
+    for (const [nom, banc] of Object.entries(cas)) {
+      banc.actions.fenetreChoisir('interlude', 'activite', GRAVER, A);
+      expect(prix(banc), nom).toEqual([]);
+      graver(banc);
+      expect([(lui(banc).ouvrages ?? []).length, dues(banc)], nom).toEqual([1, []]);
+    }
+  });
+
+  it('l’Artisanat ordinaire à la même forge ne doit rien', () => {
+    const banc = monter([graveur()], { taille: BOURG });
+    banc.actions.fenetreChoisir('interlude', 'activite', ARTISANAT, A);
+    expect(prix(banc)).toEqual([]);
+    engager(banc);
+    expect([(lui(banc).ouvrages ?? []).length, dues(banc)]).toEqual([1, []]);
   });
 });
 

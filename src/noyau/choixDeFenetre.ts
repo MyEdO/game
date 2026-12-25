@@ -64,6 +64,7 @@ import {
 } from '../engine/money';
 import { identitesDuTalent, type SensDuStatut } from '../engine/social';
 import { bourseOf } from '../engine/bourse';
+import type { FavorLevel } from '../engine/favor';
 import { refKey } from '../engine/careerSlots';
 import { competencesDeLAtelier, entrepriseDe, entrepriseDuHeros, sourcesARelever, sourcesDeLEntreprise } from './entreprises';
 import { interludeCatalog } from './interludeFlow';
@@ -121,6 +122,7 @@ import {
   etablitUneIdentite,
   identitesAEmprunter,
   coutDeLIdentite,
+  metierDeLOuvrage,
 } from './verdictsDInterlude';
 import {
   activitesDuNavireEnResolution, plafondDeMiseDOpportunite, plafondDePlanque, seaActivitiesCatalog, seaActivityBlocked, seaActivityRefus,
@@ -367,8 +369,8 @@ const cibleDuCatalogue = <T>(axe: 'objet' | 'traitPsychologique' | 'discipline',
 const rituelCompose = (def: ActivityDef, c: CompositionDActivite, cat: Catalogue): SpellData | undefined =>
   (def.resolver === 'ritualFocus' && c.cibles.spellId !== undefined ? entreeDe('spells', c.cibles.spellId, cat) : undefined);
 
-/** Ce que coûte une valeur : des PX, ou un prix. */
-export type CoutDeLaValeur = { px: number } | { prix: Money };
+/** Ce que coûte une valeur : des PX, un prix, ou une Faveur due. */
+export type CoutDeLaValeur = { px: number } | { prix: Money } | { faveur: FavorLevel };
 /** Une cible de l'Activité composée dont une valeur peut coûter : ce que coûte chacune. */
 interface CibleACout<T> extends CibleDeLaComposition<T> { cout: (x: T, cat: Catalogue) => CoutDeLaValeur | null }
 const aCout = <T>(c: CibleACout<T>): CibleACout<T> => c;
@@ -1020,9 +1022,17 @@ const gagesDesActivites = (s: Jeu & Partial<CatalogueDeLaPartie>, pid: IdDeHeros
   }));
 };
 
+/** La Faveur qu'engager la gravure composée par le héros `pid` doit à qui prête son atelier (`metierDeLOuvrage`). DPG 33 l.7 */
+const faveurDeLaGravure = (s: Jeu & Partial<CatalogueDeLaPartie>, pid: IdDeHeros): ReadonlyMap<string, CoutDeLaValeur> => {
+  const cat = catalogueDu(s);
+  const lu = composee(s, pid, aGraver, cat);
+  const metier = lu && metierDeLOuvrage({ ...s, catalogue: cat }, lu.h, lu.def, undefined);
+  return new Map(metier && 'faveur' in metier && metier.faveur ? [['true', { faveur: metier.faveur }]] : []);
+};
+
 /** Ce que coûte chaque valeur des choix de l'interlude qui coûtent, par sa valeur, au héros `pid` (`OUVERTS_DU_CHOIX`). */
 export const COUTS_DE_L_INTERLUDE: Partial<Record<AxeDe<'interlude'>, (s: Jeu, pid: IdDeHeros) => ReadonlyMap<string, CoutDeLaValeur>>> = {
-  activite: gagesDesActivites, talent: coutsDe(TALENT), entrainement: coutsDe(ENTRAINEMENT), ouvrage: (s, pid) => new Map([...coutsDe(OUVRAGE)(s, pid), ...coutsDe(COMMANDE)(s, pid), ...coutsDe(OBJET_COMPOSE)(s, pid), ...coutsDe(OBJET_AU_NOIR)(s, pid)]), contact: coutsDe(CONTACT), identite: coutsDe(IDENTITE), sort: coutsDe(SORT),
+  activite: gagesDesActivites, talent: coutsDe(TALENT), entrainement: coutsDe(ENTRAINEMENT), ouvrage: (s, pid) => new Map([...coutsDe(OUVRAGE)(s, pid), ...coutsDe(COMMANDE)(s, pid), ...coutsDe(OBJET_COMPOSE)(s, pid), ...coutsDe(OBJET_AU_NOIR)(s, pid)]), contact: coutsDe(CONTACT), identite: coutsDe(IDENTITE), sort: coutsDe(SORT), pratiquer: faveurDeLaGravure,
 };
 
 /** Le réglage du choix `axe` de la fenêtre `fenetre` dans l'état `s`, sur le héros `pid` d'un choix de rangée

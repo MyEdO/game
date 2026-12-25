@@ -190,7 +190,7 @@ import {
   sommeDesModificateursDR,
   type LigneDeDR,
 } from '../engine/types';
-import { favorRequiredActivities } from '../engine/favor';
+import { favorRequiredActivities, type FavorLevel } from '../engine/favor';
 import {
   canCastFromGrimoire,
   learnableSpells,
@@ -1098,27 +1098,29 @@ function meilleureVoie<V extends TestDesigne & { mods?: readonly ModLine[] }>(s:
   return maxBy(lues, ({ test, mods }) => mods.reduce((n, m) => n + m.value, testValue(h, test, undefined, catalogueDu(s))))?.item;
 }
 
-/** Le héros `h` accède-t-il à un atelier du Métier `metier` : le sien, où qu'il soit, ou, dans la ville où il se tient,
- *  celui d'un établissement bâti en fonction (`ateliers` de sa sorte), ou d'un lieu de la Taille que fixe la règle
- *  `atelier-a-la-taille` ; hors de tout lieu, l'atelier ne se juge pas. LDB 23 l.76 ; CRB 048 l.100 */
-function atelierAccessible(s: EtatDInterlude, h: Combatant, metier: RefDesignee): boolean {
+/** L'atelier du Métier `metier` où le héros `h` fait l'Activité `activiteId` : `libre`, le sien, où qu'il soit, ou celui du maître
+ *  qui l'accueille (`atelierOffert`) ; `dAutrui`, dans la ville où il se tient, celui d'un établissement bâti en fonction (`ateliers` de sa sorte), ou d'un lieu de la Taille que fixe la règle
+ *  `atelier-a-la-taille` ; `null`, aucun ; hors de tout lieu, l'atelier ne se juge pas et reste `libre`.
+ *  LDB 23 l.76 ; CRB 048 l.100 ; DPG 33 l.7 */
+function atelierAccessible(s: EtatDInterlude, h: Combatant, activiteId: string, metier: RefDesignee): 'libre' | 'dAutrui' | null {
   const cat = catalogueDu(s);
   const ici = lieuDuHeros(s, h.id);
   const ctx = conditionCtxDe(s);
   const { monde } = ctx;
-  if (!ici || !monde || (h.items ?? []).some((i) => sertLeMetier({ id: i.trappingId, spec: i.spec }, 'atelier', metier, cat))) return true;
+  if (!ici || !monde || (h.items ?? []).some((i) => sertLeMetier({ id: i.trappingId, spec: i.spec }, 'atelier', metier, cat))) return 'libre';
+  if (modificateursDeLActivite(s, h.id, activiteId).some((m) => m.atelierOffert)) return 'libre';
   const rang = (taille: unknown) => settlementSchema.options.findIndex((x) => x === taille);
   const seuil = rang(regle('atelier-a-la-taille', cat));
   const sortes = collectionDuCatalogue('lieuxServices', cat).filter((x) => x.ateliers?.some((id) => sertLeMetier({ id }, 'atelier', metier, cat))).map((x) => x.id);
   return (s.worldMap?.places ?? []).filter((p) => memeVille(monde, p.id, ici.id)).some((p) => {
     const taille = tailleDuLieu(p, ctx);
     return (taille !== undefined && rang(colonneDeLaTaille(taille, cat)) >= seuil) || etablissementsBatis(p, sortes, cat).some((x) => enFonction(p, x, monde));
-  });
+  }) ? 'dAutrui' : null;
 }
 
 /** Le Métier d'un ouvrage : la Compétence de son Test, ce que la forme préparée, l'atelier de l'Entreprise de l'artisan et un objet de son sac ou de la scène y ajoutent (`mods`), et
- *  s'il en fournit les matériaux. LDB 23 l.76 ; ADE3 11 l.19 ; DPG 26 l.43 */
-export interface MetierDeLOuvrage { metier: RefDesignee; mods: ModLine[]; materiauxOfferts: boolean }
+ *  s'il en fournit les matériaux ; `faveur`, celle qu'engager l'ouvrage doit à qui prête son atelier. LDB 23 l.76 ; ADE3 11 l.19 ; DPG 26 l.43 ; DPG 33 l.7 */
+export interface MetierDeLOuvrage { metier: RefDesignee; mods: ModLine[]; materiauxOfferts: boolean; faveur?: FavorLevel }
 
 /** Ce que lit de son Activité le Métier d'un ouvrage. */
 type DefDeLOuvrage = Pick<ActivityDef, 'id' | 'tests' | 'ouvrage'>;
@@ -1144,7 +1146,7 @@ export function metierDeLOuvrage(
   const t = entreeDe('trappings', ouvrage, cat);
   const sus = metiersAppris(h, def).map(({ id, spec }) => ({ skill: spec === undefined ? { id } : { id, spec } }));
   const connus = concoction ? sus.filter(({ skill }) => talentViseLOuvrage(concoction, skill, t, cat)) : sus;
-  const outilsDe = ouvrageDeRuneDe(def)?.outilsDe;
+  const { outilsDe, faveur } = ouvrageDeRuneDe(def) ?? {};
   const outille = (skill: RefDesignee) => outilsDe ?? skill;
   const admis = metiersDeLOuvrage(t, cat);
   const appris = admis ? connus.flatMap(({ skill }) => {
@@ -1152,8 +1154,9 @@ export function metierDeLOuvrage(
     return voie ? [{ skill, mods: voie.mod ? [modDeLaPreparation(voie.mod, cat)] : [] }] : [];
   }) : connus;
   const outilles = appris.filter(({ skill }) => deLEntreprise(outille(skill)) || (h.items ?? []).some((i) => sertLeMetier({ id: i.trappingId, spec: i.spec }, 'outils', outille(skill), cat)));
-  const retenu = meilleureVoie(s, h, outilles.filter(({ skill }) => concoction !== undefined || deLEntreprise(outille(skill)) || atelierAccessible(s, h, outille(skill))));
-  if (retenu) return { metier: retenu.test.skill, mods: [...retenu.mods, ...modDeLObjetDOuvrage(s, h, retenu.test.skill, cat)], materiauxOfferts: siens.some((x) => x.materiauxOfferts && refCouvre(x.competence, outille(retenu.test.skill))) };
+  const atelierDe = (skill: RefDesignee) => (concoction !== undefined || deLEntreprise(outille(skill)) ? 'libre' : atelierAccessible(s, h, def.id, outille(skill)));
+  const retenu = meilleureVoie(s, h, outilles.filter(({ skill }) => atelierDe(skill) !== null));
+  if (retenu) return { ...(faveur && atelierDe(retenu.test.skill) === 'dAutrui' ? { faveur } : {}), metier: retenu.test.skill, mods: [...retenu.mods, ...modDeLObjetDOuvrage(s, h, retenu.test.skill, cat)], materiauxOfferts: siens.some((x) => x.materiauxOfferts && refCouvre(x.competence, outille(retenu.test.skill))) };
   const sansAtelier = meilleureVoie(s, h, outilles);
   if (sansAtelier) return { refus: { motif: 'sansAtelier', qui: nomDe(h), metier: outille(sansAtelier.test.skill) } };
   const sansOutils = meilleureVoie(s, h, appris);

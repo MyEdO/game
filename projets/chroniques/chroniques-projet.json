@@ -91862,6 +91862,14 @@
              "magie-des-runes-maitresses"
             ],
             "groupe": true
+           },
+           {
+            "op": "modificateurDActivite",
+            "activites": [
+             "graver-une-rune"
+            ],
+            "atelierOffert": true,
+            "groupe": true
            }
           ]
          }
@@ -91989,6 +91997,14 @@
              "magie-des-runes",
              "magie-des-runes-maitresses"
             ],
+            "groupe": true
+           },
+           {
+            "op": "modificateurDActivite",
+            "activites": [
+             "graver-une-rune"
+            ],
+            "atelierOffert": true,
             "groupe": true
            }
           ]

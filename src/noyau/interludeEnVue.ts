@@ -125,7 +125,7 @@ function compositionDuHeros(s: Jeu, h: Combatant): Pick<HerosDInterlude, 'compos
   const [pratique] = choix(s, h, 'pratiquer').valeurs;
   return {
     composition: AXES_DE_COMPOSITION.map((axe) => choix(s, h, axe)).filter((c) => c.quantite || c.texte || c.valeurs.length > 0),
-    pratiquer: pratique ? { libelle: pratique.libelle, cout: null, geste: pratique.geste, refus: pratique.refus } : null,
+    pratiquer: pratique ? { libelle: pratique.libelle, cout: pratique.cout, geste: pratique.geste, refus: pratique.refus } : null,
   };
 }
 

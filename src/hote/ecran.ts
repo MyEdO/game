@@ -1094,7 +1094,7 @@ function gestesDActiviteDeLInterlude(etat: Jeu & { readonly catalogue?: Catalogu
         ...(c.axe === 'activite' ? aSonLieu(String(v.geste.args[2])) : {}),
       })),
     })),
-    ...(h.pratiquer ? [boutonDuNoyau('pratiquer', h.pratiquer, cat)] : []),
+    ...(h.pratiquer ? [boutonDuNoyau('pratiquer', { ...h.pratiquer, libelle: avecCout(h.pratiquer.libelle, h.pratiquer.cout) }, cat)] : []),
     ...h.activites.map((a): Bouton | Choix => {
       const fiche = { apercu: apercu('activities', a.activite, a.libelle) };
       return a.cible

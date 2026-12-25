@@ -1414,7 +1414,7 @@ function commencerLOuvrageFixe(get: Get, set: Set, h: Combatant, def: ActivityDe
 
 /** Engage la gravure que compose `c`, que le choix `pratiquer` a jugée (`refusDeGraver`) : l'ouvrage vise l'exemplaire choisi,
  *  un objet du sac seul de son lot (`isolerDuLot`), ou un engin du héros, aux DR de la rune (`coteDeLaRune`) ; l'engagement ne
- *  consomme aucune Activité. DPG 33 l.7-9 */
+ *  consomme aucune Activité, et doit la Faveur de l'atelier d'autrui (`metierDeLOuvrage`). DPG 33 l.7-9 */
 function graver(get: Get, set: Set, heroId: string, def: ActivityDef, o: OuvrageDeRune, c: CompositionDActivite, source: SourceDuFait): void {
   const { catalogue: cat, forgerUnId } = get();
   const h = structuredClone(garanti(porteurParId(get(), heroId), heroId, 'héros qui grave'));
@@ -1433,6 +1433,7 @@ function graver(get: Get, set: Set, heroId: string, def: ActivityDef, o: Ouvrage
   set(ecrireActeur(get(), heroId, () => h));
   viserLOuvrageEngage(set, heroId, c, uid);
   get().ecrireAuJournal(ouvrageInstalle(h, { ...objet, rune }, dr, lu.metier, source));
+  if (lu.faveur) jouerLOpDIntermede(get, set, { op: 'faveurAcquise', level: lu.faveur, sens: 'due' }, [heroId], { label: def.label });
 }
 
 /** Le Talent `parTalent` du héros prend son usage de la séance et lui offre l'Activité `def`. CRB 021 l.149 */

@@ -1539,6 +1539,7 @@ export function humanizeOp(o: GameOp | OpAppliquee, cat: Catalogue = catalogueDu
         ...(o.pctDuCout !== undefined ? [t('codex.op.modificateurDActivite.cout', { pct: avecSigne(o.pctDuCout) })] : []),
         ...(o.sansExpert ? [t('codex.op.modificateurDActivite.sansExpert')] : []),
         ...(o.sansMalusDeClasse ? [t('codex.op.modificateurDActivite.sansMalusDeClasse')] : []),
+        ...(o.atelierOffert ? [t('codex.op.modificateurDActivite.atelierOffert')] : []),
       ].join(', '),
       classes: classesVisees(o.classes, cat),
     }) + porteeDIntermede(o);

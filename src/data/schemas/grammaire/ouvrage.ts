@@ -12,7 +12,7 @@ import { structureDuDomaine } from './interne/domaine';
 import { sujetDuJetSchema, variante } from './mecanique';
 import { nommerChamps } from './meta';
 import { ref, refOuSpec } from './ref';
-import { availabilitySchema, difficultySchema, echelonDeStatutSchema, enumNomme, moneyPartialSchema } from './valeurs';
+import { availabilitySchema, difficultySchema, echelonDeStatutSchema, enumNomme, favorLevelSchema, moneyPartialSchema } from './valeurs';
 
 const admission = (raison: string) => ({ raison, ticket: 7490 });
 
@@ -131,10 +131,13 @@ const ouvrageDeRuneSchema = structureDuDomaine(nommerChamps(z.strictObject({
   difficultes: z.record(enumNomme({ ordinaire: 'Ordinaire', majeure: 'Maîtresse' }), difficultySchema),
   /** DPG 33 l.19 */
   outilsDe: refOuSpec('skill'),
+  /** DPG 33 l.7 */
+  faveur: favorLevelSchema.optional(),
 }), {
   cote: { label: 'Cote', hint: 'Une rune que l’artisan a apprise, sur un objet possédé : les DR de sa fiche' },
   difficultes: { label: 'Difficultés', hint: 'D’une rune ordinaire, ou maîtresse' },
   outilsDe: { label: 'Métier des outils', hint: 'Le Métier dont il faut les outils et l’atelier' },
+  faveur: { label: 'Faveur due', hint: 'Une par ouvrage engagé dans l’atelier d’autrui' },
 }), { raison: 'la gravure d’une rune : seule l’Activité qui la mène la déclare', ticket: 7464 });
 
 /** L'ouvrage que mène une Activité : ce qui en fixe les DR (`cote`). */

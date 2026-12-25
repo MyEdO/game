@@ -17814,7 +17814,8 @@
       "outilsDe": {
         "id": "metier",
         "spec": "forgeron"
-      }
+      },
+      "faveur": "mineure"
     },
     "outcomes": [
       {

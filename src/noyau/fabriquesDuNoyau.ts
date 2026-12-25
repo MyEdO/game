@@ -286,6 +286,7 @@ type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFenetre | A
   | 'assuree'
   | 'assures'
   | 'astrologie'
+  | 'atelier'
   | 'atout'
   | 'attaquant'
   | 'attaque'

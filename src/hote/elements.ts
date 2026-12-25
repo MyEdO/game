@@ -6,6 +6,8 @@
  */
 import type { IssuesDuJet } from '../data/schemas/catalogue/enjeux';
 import type { IdDeMotif } from '../data/schemas/motifs';
+import { libelleDeValeur } from '../data/schemas/grammaire/meta';
+import { favorLevelSchema } from '../data/schemas/grammaire/valeurs';
 import {
   humanizeRefus, type RaisonDuRefus,
   CADRE_DES_MOTIFS,
@@ -584,9 +586,9 @@ export const puce = (id: string, libelle: string, valeur: string | null, detail:
 /** La bourse `libelle` qui contient `montant`, épelé au survol (`spellMoney`). LDB 57 l.25-33 */
 export const puceDeBourse = (montant: Money, libelle = t('ecran.bourse')): Puce => ({ ...puce('bourse', libelle, formatMoney(montant)), apercu: { nom: libelle, faits: spellMoney(montant) } });
 
-/** Un nom dit avec ce qu'il coûte (`null` : rien), en PX ou en prix. */
+/** Un nom dit avec ce qu'il coûte (`null` : rien), en PX, en prix ou en Faveur due. */
 export const avecCout = (nom: string, cout: CoutDeLaValeur | null): string =>
-  (cout === null ? nom : t('ecran.aCout', { nom, prix: 'px' in cout ? t('ecran.px', { px: cout.px }) : formatMoney(cout.prix) }));
+  (cout === null ? nom : t('ecran.aCout', { nom, prix: 'px' in cout ? t('ecran.px', { px: cout.px }) : 'faveur' in cout ? t('ecran.faveurDue', { faveur: libelleDeValeur(favorLevelSchema, cout.faveur) }) : formatMoney(cout.prix) }));
 
 /** Une jauge de `courant` sur `max`, dite `texte` (« courant / max » à défaut). */
 export const jauge = (id: string, libelle: string, [courant, max]: readonly [number, number], texte = t('ecran.jauge', { courant, max })): Jauge =>

@@ -68,6 +68,7 @@ import { VERBES } from '../../src/hote/verbes.generated';
 import { parametresDuGeste } from '../../src/hote/gestes';
 import { libelleDuStupefiant, texteAuJournal } from '../../src/hote/journal';
 import { detailDeLAccueil, libelleDuMode } from '../../src/hote/ecran';
+import { avecCout } from '../../src/hote/elements';
 import {
   apercuDe,
   combattantsTries,
@@ -174,7 +175,7 @@ export function projeter(etat: EtatPourLaProjection, pas: number, journal: numbe
     const choixNommes = interlude.heros.flatMap(({ id, composition, pratiquer }) => {
       const composes = composition.filter((c) => c.axe !== 'activite');
       const vues = [...composes.flatMap((c) => c.valeurs.map((v) => ({ ...v, libelle: `${c.libelle}, ${v.libelle}${v.choisie ? ' (choisi)' : ''}` }))), ...(composes.length && pratiquer ? [pratiquer] : [])];
-      return vues.map((v) => ({ key: `${id} · ${v.geste.args[1]} ${v.geste.args[2]}`, label: `${v.libelle}${v.refus ? ` · fermé : ${humanizeRefus(v.refus, catalogueDu(etat))}` : ''}` }));
+      return vues.map((v) => ({ key: `${id} · ${v.geste.args[1]} ${v.geste.args[2]}`, label: `${avecCout(v.libelle, v.cout)}${v.refus ? ` · fermé : ${humanizeRefus(v.refus, catalogueDu(etat))}` : ''}` }));
     });
     return { ...projection, fenetre: { ...fenetre, choixNommes } };
   }

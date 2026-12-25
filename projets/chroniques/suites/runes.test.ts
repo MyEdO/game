@@ -1,5 +1,5 @@
 /** Les runes naines aux karaks de Chroniques (MyEdO/game#7464) : un maître qui enseigne sans salaire, l'Enclume du Destin à la
- *  scène du lieu, et le chef de la garnison seul armé de runes. DPG 26 l.41-43 ; DPG 32 l.77 ; DPG 33 l.37 ; LSS 23 l.17-29 */
+ *  scène du lieu, la forge qui n'y doit rien, et le chef de la garnison seul armé de runes. DPG 26 l.41-43 ; DPG 32 l.77 ; DPG 33 l.7, l.37 ; LSS 23 l.17-29 */
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
 import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
@@ -19,6 +19,8 @@ import { etablissementDeTest, lieuDeTest } from '../../../src/engine/lieuDeTest.
 import { fromBrass, toBrass } from '../../../src/engine/money';
 import { drFixe, verdictFixe } from '../../../src/engine/tests.testkit';
 import type { Combatant } from '../../../src/engine/types';
+import { projeter } from '../../../hotes/texte/vue';
+import { boutonsDuVerbe } from '../../../src/hote/ecran.testkit';
 import { chroniques, contenu } from '../contenu';
 
 const KARAKS = [['karak-azgaraz'], ['karak-ziflin']] as const;
@@ -67,21 +69,40 @@ function enclume(banc: Banc): number[] {
   return banc.getState().pendingActivity!.ligne!.mods.filter((m) => m.ref?.id === 'enclume-du-destin').map((m) => m.value);
 }
 
+/** Les Faveurs dues du graveur, leur niveau et leur créancier. */
+const dues = (banc: Banc) => (banc.getState().favors ?? []).filter((f) => f.heroId === lui(banc).id && f.sens === 'due').map((f) => [f.level, f.owedTo]);
+/** Le graveur a composé sa gravure : ce que lui dit de s'engager l'hôte Godot, puis l'hôte texte. */
+function annonce(banc: Banc): (string | undefined)[] {
+  const { id, items } = lui(banc);
+  const choisir = (axe: 'activite' | 'objet' | 'ajouterLaQualite', valeur: string) => banc.actions.fenetreChoisir('interlude', axe, valeur, id);
+  choisir('activite', 'graver-une-rune');
+  choisir('objet', items!.find((i) => i.trappingId === 'epee')!.uid);
+  choisir('ajouterLaQualite', DECOUPE);
+  const s = banc.getState();
+  const godot = boutonsDuVerbe(s, 'fenetreChoisir').find(({ jeu }) => 'args' in jeu && jeu.args[1] === 'pratiquer' && jeu.args[3] === id);
+  return [godot?.libelle, projeter(s, 0, 0).fenetre?.choixNommes?.find((c) => c.key === `${id} · pratiquer true`)?.label];
+}
+
 describe('les runes aux karaks de Chroniques (MyEdO/game#7464)', () => {
-  it.each(KARAKS)('à %s, le maître instruit sans salaire le nain d’un meneur humain, qui grave ensuite à l’Enclume, à +20', (lieu) => {
+  it.each(KARAKS)('à %s, le maître instruit sans salaire le nain d’un meneur humain, qui grave ensuite à l’Enclume, à +20, sans rien devoir', (lieu) => {
     const banc = auxAchats(lieu, [graveur()]);
     expect(offert(banc)).toBe(1);
     banc.actions.prendreLOffre(FORGE, MAITRE);
     draineCascade(banc.getState);
     expect(apprendre(banc)).toBe(0);
+    expect(annonce(banc)).toEqual(['Entreprendre', 'Entreprendre']);
     expect(enclume(banc)).toEqual([20]);
+    expect(dues(banc)).toEqual([]);
   }, 60_000);
 
-  it('à Altdorf, ni maître ni Enclume : le tuteur se paie et la gravure se fait sans bonus', () => {
+  it('à Altdorf, ni maître ni Enclume : le tuteur se paie et la gravure se fait sans bonus, contre une Faveur Mineure annoncée', () => {
     const banc = auxAchats('altdorf', [graveur()]);
     expect(offert(banc)).toBe(0);
     expect(apprendre(banc)).toBeGreaterThan(0);
+    expect(annonce(banc)).toEqual(['Entreprendre · Faveur Mineure due', 'Entreprendre · Faveur Mineure due']);
+    expect(dues(banc), 'rien avant l’engagement').toEqual([]);
     expect(enclume(banc)).toEqual([]);
+    expect(dues(banc)).toEqual([['mineure', 'Notable d’Altdorf']]);
   }, 60_000);
 
   it.each([['un humain qui saurait graver', 'humains-reiklander', true], ['un nain qui ne grave pas', 'nains', false]] as const)('le maître n’instruit pas %s', (_, espece, grave) => {

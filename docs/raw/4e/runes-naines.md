@@ -531,9 +531,9 @@ Les runes de Ghal-Maraz et leur régénération sont aussi dans [`equipement.md`
 
 ## Lectures maison
 
-**Source :** DPG 21 l.145, DPG 26 l.43, DPG 34 l.39, DPG 34 l.45-47, DPG 34 l.53, DPG 34 l.85, DPG 34 l.91, DPG 34 l.109, DPG 34 l.167, DPG 34 l.183, DPG 34 l.189, DPG 34 l.195, DPG 34 l.207, DPG 34 l.219, DPG 34 l.231, DPG 34 l.243, DPG 34 l.255, DPG 34 l.265, DPG 34 l.271, DPG 34 l.295, DPG 34 l.301, DPG 34 l.307, DPG 34 l.313, DPG 34 l.325, DPG 34 l.361, DPG 34 l.407, DPG 34 l.419, DPG 34 l.425, DPG 34 l.431, DPG 33 l.17, DPG 33 l.33, DPG 33 l.51, DPG 33 l.60, EER 084 l.450, EER 084 l.453, LDB 10 l.765, LDB 10 l.1026, LDB 60 l.30, LDB 46 l.156, LSS 25 l.37, MDG 06 l.263, MSRC 13 l.95
+**Source :** DPG 10 l.15, DPG 21 l.145, DPG 26 l.43, DPG 32 l.17, DPG 34 l.39, DPG 34 l.45-47, DPG 34 l.53, DPG 34 l.85, DPG 34 l.91, DPG 34 l.109, DPG 34 l.167, DPG 34 l.183, DPG 34 l.189, DPG 34 l.195, DPG 34 l.207, DPG 34 l.219, DPG 34 l.231, DPG 34 l.243, DPG 34 l.255, DPG 34 l.265, DPG 34 l.271, DPG 34 l.295, DPG 34 l.301, DPG 34 l.307, DPG 34 l.313, DPG 34 l.325, DPG 34 l.361, DPG 34 l.407, DPG 34 l.419, DPG 34 l.425, DPG 34 l.431, DPG 33 l.17, DPG 33 l.33, DPG 33 l.51, DPG 33 l.60, EER 084 l.450, EER 084 l.453, LDB 10 l.765, LDB 10 l.1026, LDB 60 l.30, LDB 46 l.156, LSS 25 l.37, MDG 06 l.263, MSRC 13 l.95
 
-Quarante-six points que les livres ne règlent pas, décidés pour le jeu les 2026-12-23 et 2026-12-24 (#7464), chacun révisable.
+Quarante-sept points que les livres ne règlent pas, décidés pour le jeu les 2026-12-23 et 2026-12-24 (#7464), chacun révisable.
 
 **1. Dissiper par Résistance à la Magie** (*maison*). Le Talent ouvre la voie « Force Mentale » du Contre-sort commun : même portée, même usage, avec un Test de Force Mentale à la place de Langue (Magick). La baisse de DR du Talent reste.
 
@@ -642,5 +642,7 @@ Le livre de base du cœur 5e a le même silence : son Talent ne donne qu'une bai
 **45. La rune d'une dotation** (*maison*). Le livre laisse ouverte la rune d'un objet doté. Le joueur la choisit parmi les runes ordinaires de la forme, ou les maîtresses quand la dotation dit *Master*. Les trois pièces d'une armure portent la même (DPG 34 l.119). Une rune qui demande une cible ne s'y propose pas : *Grudge Rune*, *Rune of Enemy Detection*, *Master Rune of the Slayer*.
 
 **46. L'apprenti du métier** (*maison*). « Runesmiths do not share the knowledge of their craft even between other Dwarfs, with the only exception being their apprentices of the craft » (DPG 32 l.17), sans dire qui est apprenti. L'est qui porte ou a porté une Carrière dont un Niveau, quel qu'il soit, ouvre l'entrée. Un tuteur n'enseigne *Runesmithing*, *Rune Magic* et *Master Rune Magic* qu'à lui, runes hors de sa forme ou de son Niveau comprises.
+
+**47. Le clan du maître des runes** (*maison*). « No Imperial Dwarf can elect to undertake careers involving Runic Magic unless they are a member of a Runesmith clan with the innate ability » (DPG 10 l.15), sans dire comment un personnage en est. Choisir la Carrière, c'est être né d'un clan de maîtres des runes. Le secret du métier (DPG 32 l.17) refuse déjà les runes à tout autre nain.
 
 **Implémente :** [État calculé](../implemente.generated.md#4erunes-naineslectures-maison)
