@@ -863743,7 +863743,7 @@
      "biaisDeg": -20
     },
     {
-     "id": "eperon-d-etain-hetre-2",
+     "id": "eperon-d-etain-grand-chene-3",
      "pos": {
       "x": -19.069,
       "y": 105.349
@@ -863751,7 +863751,7 @@
      "facing": "E",
      "kind": "prop",
      "decor": {
-      "id": "hetre"
+      "id": "grand-chene"
      },
      "biaisDeg": 15.28
     },
@@ -863769,7 +863769,7 @@
      "biaisDeg": -22.63
     },
     {
-     "id": "eperon-d-etain-hetre-3",
+     "id": "eperon-d-etain-grand-chene-4",
      "pos": {
       "x": -16.405,
       "y": 109.057
@@ -863777,12 +863777,12 @@
      "facing": "N",
      "kind": "prop",
      "decor": {
-      "id": "hetre"
+      "id": "grand-chene"
      },
      "biaisDeg": 4.35
     },
     {
-     "id": "eperon-d-etain-hetre-4",
+     "id": "eperon-d-etain-orme-3",
      "pos": {
       "x": -14.767,
       "y": 110.501
@@ -863790,12 +863790,12 @@
      "facing": "E",
      "kind": "prop",
      "decor": {
-      "id": "hetre"
+      "id": "orme"
      },
      "biaisDeg": 12.08
     },
     {
-     "id": "eperon-d-etain-orme-3",
+     "id": "eperon-d-etain-grand-chene-5",
      "pos": {
       "x": -13.47,
       "y": 112.698
@@ -863803,12 +863803,12 @@
      "facing": "N",
      "kind": "prop",
      "decor": {
-      "id": "orme"
+      "id": "grand-chene"
      },
      "biaisDeg": 19.75
     },
     {
-     "id": "eperon-d-etain-hetre-5",
+     "id": "eperon-d-etain-orme-4",
      "pos": {
       "x": -12.437,
       "y": 114.078
@@ -863816,12 +863816,12 @@
      "facing": "E",
      "kind": "prop",
      "decor": {
-      "id": "hetre"
+      "id": "orme"
      },
      "biaisDeg": 1.69
     },
     {
-     "id": "eperon-d-etain-hetre-6",
+     "id": "eperon-d-etain-grand-chene-6",
      "pos": {
       "x": -11.174,
       "y": 115.391
@@ -863829,12 +863829,12 @@
      "facing": "O",
      "kind": "prop",
      "decor": {
-      "id": "hetre"
+      "id": "grand-chene"
      },
      "biaisDeg": -41.61
     },
     {
-     "id": "eperon-d-etain-orme-4",
+     "id": "eperon-d-etain-orme-5",
      "pos": {
       "x": -9.471,
       "y": 117.021
@@ -863847,7 +863847,7 @@
      "biaisDeg": -30.05
     },
     {
-     "id": "eperon-d-etain-hetre-7",
+     "id": "eperon-d-etain-grand-chene-7",
      "pos": {
       "x": -8.977,
       "y": 118.826
@@ -863855,12 +863855,12 @@
      "facing": "O",
      "kind": "prop",
      "decor": {
-      "id": "hetre"
+      "id": "grand-chene"
      },
      "biaisDeg": -9.4
     },
     {
-     "id": "eperon-d-etain-hetre-8",
+     "id": "eperon-d-etain-orme-6",
      "pos": {
       "x": -6.734,
       "y": 120.519
@@ -863868,12 +863868,12 @@
      "facing": "O",
      "kind": "prop",
      "decor": {
-      "id": "hetre"
+      "id": "orme"
      },
      "biaisDeg": -35.91
     },
     {
-     "id": "eperon-d-etain-orme-5",
+     "id": "eperon-d-etain-grand-chene-8",
      "pos": {
       "x": -5.244,
       "y": 122.708
@@ -863881,12 +863881,12 @@
      "facing": "N",
      "kind": "prop",
      "decor": {
-      "id": "orme"
+      "id": "grand-chene"
      },
      "biaisDeg": 17.29
     },
     {
-     "id": "eperon-d-etain-hetre-9",
+     "id": "eperon-d-etain-orme-7",
      "pos": {
       "x": -4.055,
       "y": 124.046
@@ -863894,12 +863894,12 @@
      "facing": "N",
      "kind": "prop",
      "decor": {
-      "id": "hetre"
+      "id": "orme"
      },
      "biaisDeg": 36.59
     },
     {
-     "id": "eperon-d-etain-hetre-10",
+     "id": "eperon-d-etain-grand-chene-9",
      "pos": {
       "x": -2.405,
       "y": 126.504
@@ -863907,12 +863907,12 @@
      "facing": "E",
      "kind": "prop",
      "decor": {
-      "id": "hetre"
+      "id": "grand-chene"
      },
      "biaisDeg": -8.17
     },
     {
-     "id": "eperon-d-etain-orme-6",
+     "id": "eperon-d-etain-orme-8",
      "pos": {
       "x": -1.729,
       "y": 128.454
@@ -864224,7 +864224,7 @@
      "biaisDeg": 38.26
     },
     {
-     "id": "eperon-d-etain-orme-7",
+     "id": "eperon-d-etain-orme-9",
      "pos": {
       "x": -46.5,
       "y": 94.5
@@ -864237,7 +864237,7 @@
      "biaisDeg": -38.41
     },
     {
-     "id": "eperon-d-etain-hetre-11",
+     "id": "eperon-d-etain-hetre-2",
      "pos": {
       "x": -47,
       "y": 99.5
@@ -864250,7 +864250,7 @@
      "biaisDeg": -20.37
     },
     {
-     "id": "eperon-d-etain-orme-8",
+     "id": "eperon-d-etain-orme-10",
      "pos": {
       "x": -44.5,
       "y": 126.5
@@ -864263,7 +864263,7 @@
      "biaisDeg": -2.9
     },
     {
-     "id": "eperon-d-etain-orme-9",
+     "id": "eperon-d-etain-orme-11",
      "pos": {
       "x": -43.5,
       "y": 130
@@ -864276,7 +864276,7 @@
      "biaisDeg": 31.5
     },
     {
-     "id": "eperon-d-etain-hetre-12",
+     "id": "eperon-d-etain-hetre-3",
      "pos": {
       "x": -44.5,
       "y": 133.5
@@ -864289,7 +864289,7 @@
      "biaisDeg": -8.49
     },
     {
-     "id": "eperon-d-etain-orme-10",
+     "id": "eperon-d-etain-orme-12",
      "pos": {
       "x": -44,
       "y": 137
@@ -864303,6 +864303,59 @@
     }
    ],
    "sols": [
+    {
+     "id": "eperon-d-etain-pre",
+     "terrain": {
+      "id": "herbe"
+     },
+     "usure": 0.2,
+     "contour": [
+      {
+       "x": -33,
+       "y": 99.5
+      },
+      {
+       "x": -25,
+       "y": 99.5
+      },
+      {
+       "x": -5,
+       "y": 117.5
+      },
+      {
+       "x": 0,
+       "y": 129.5
+      },
+      {
+       "x": -3,
+       "y": 138.5
+      },
+      {
+       "x": -19,
+       "y": 140
+      },
+      {
+       "x": -32.5,
+       "y": 139
+      },
+      {
+       "x": -41,
+       "y": 144.5
+      },
+      {
+       "x": -47,
+       "y": 134.5
+      },
+      {
+       "x": -47,
+       "y": 108.5
+      },
+      {
+       "x": -41,
+       "y": 105.5
+      }
+     ]
+    },
     {
      "id": "eperon-d-etain-route-du-sud",
      "terrain": {
@@ -868197,6 +868250,59 @@
    ],
    "sols": [
     {
+     "id": "marche-aux-bestiaux-pre",
+     "terrain": {
+      "id": "herbe"
+     },
+     "usure": 0.2,
+     "contour": [
+      {
+       "x": 34,
+       "y": -337.5
+      },
+      {
+       "x": 55,
+       "y": -341.5
+      },
+      {
+       "x": 80,
+       "y": -340.5
+      },
+      {
+       "x": 106,
+       "y": -342.5
+      },
+      {
+       "x": 122,
+       "y": -333.5
+      },
+      {
+       "x": 123,
+       "y": -306.5
+      },
+      {
+       "x": 118,
+       "y": -298.5
+      },
+      {
+       "x": 95,
+       "y": -298.5
+      },
+      {
+       "x": 55,
+       "y": -298
+      },
+      {
+       "x": 40,
+       "y": -300.5
+      },
+      {
+       "x": 34,
+       "y": -315.5
+      }
+     ]
+    },
+    {
      "id": "marche-aux-bestiaux-place",
      "terrain": {
       "id": "route"
@@ -868439,6 +868545,31 @@
       {
        "x": 66.1,
        "y": -306
+      }
+     ]
+    },
+    {
+     "id": "marche-aux-bestiaux-enclos-aux-cochons",
+     "terrain": {
+      "id": "boue"
+     },
+     "usure": 0.8,
+     "contour": [
+      {
+       "x": 74.1,
+       "y": -318.6
+      },
+      {
+       "x": 78.2,
+       "y": -319
+      },
+      {
+       "x": 78.9,
+       "y": -310.5
+      },
+      {
+       "x": 74.7,
+       "y": -310
       }
      ]
     },
@@ -872243,7 +872374,7 @@
      "biaisDeg": -6.81
     },
     {
-     "id": "champ-de-morr-orme-4",
+     "id": "champ-de-morr-grand-chene-1",
      "pos": {
       "x": -476,
       "y": -271.2
@@ -872251,12 +872382,12 @@
      "facing": "N",
      "kind": "prop",
      "decor": {
-      "id": "orme"
+      "id": "grand-chene"
      },
      "biaisDeg": 0.69
     },
     {
-     "id": "champ-de-morr-orme-5",
+     "id": "champ-de-morr-grand-chene-2",
      "pos": {
       "x": -475.7,
       "y": -267.7
@@ -872264,12 +872395,12 @@
      "facing": "O",
      "kind": "prop",
      "decor": {
-      "id": "orme"
+      "id": "grand-chene"
      },
      "biaisDeg": -18.86
     },
     {
-     "id": "champ-de-morr-orme-6",
+     "id": "champ-de-morr-orme-4",
      "pos": {
       "x": -471.8,
       "y": -270.2
@@ -872282,7 +872413,7 @@
      "biaisDeg": 4.19
     },
     {
-     "id": "champ-de-morr-orme-7",
+     "id": "champ-de-morr-grand-chene-3",
      "pos": {
       "x": -478,
       "y": -265
@@ -872290,12 +872421,12 @@
      "facing": "E",
      "kind": "prop",
      "decor": {
-      "id": "orme"
+      "id": "grand-chene"
      },
      "biaisDeg": 27.01
     },
     {
-     "id": "champ-de-morr-grand-chene-1",
+     "id": "champ-de-morr-grand-chene-4",
      "pos": {
       "x": -481,
       "y": -267
@@ -872308,46 +872439,46 @@
      "biaisDeg": 30
     },
     {
-     "id": "champ-de-morr-orme-8",
+     "id": "champ-de-morr-grand-chene-5",
      "pos": {
       "x": -489,
       "y": -300
      },
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "orme"
-     },
-     "biaisDeg": -8.93
-    },
-    {
-     "id": "champ-de-morr-grand-chene-2",
-     "pos": {
-      "x": -470,
-      "y": -286.5
-     },
-     "facing": "E",
+     "facing": "S",
      "kind": "prop",
      "decor": {
       "id": "grand-chene"
      },
-     "biaisDeg": -39.45
+     "biaisDeg": -28.49
     },
     {
-     "id": "champ-de-morr-hetre-1",
+     "id": "champ-de-morr-grand-chene-6",
+     "pos": {
+      "x": -470,
+      "y": -286.5
+     },
+     "facing": "N",
+     "kind": "prop",
+     "decor": {
+      "id": "grand-chene"
+     },
+     "biaisDeg": 7.35
+    },
+    {
+     "id": "champ-de-morr-grand-chene-7",
      "pos": {
       "x": -490,
       "y": -278
      },
-     "facing": "O",
+     "facing": "N",
      "kind": "prop",
      "decor": {
-      "id": "hetre"
+      "id": "grand-chene"
      },
-     "biaisDeg": -23.77
+     "biaisDeg": -32.03
     },
     {
-     "id": "champ-de-morr-pin-1",
+     "id": "champ-de-morr-grand-chene-8",
      "pos": {
       "x": -486.5,
       "y": -276.5
@@ -872355,27 +872486,66 @@
      "facing": "S",
      "kind": "prop",
      "decor": {
-      "id": "pin"
+      "id": "grand-chene"
      },
-     "biaisDeg": -39.51
+     "biaisDeg": 9.81
     },
     {
-     "id": "champ-de-morr-hetre-2",
+     "id": "champ-de-morr-grand-chene-9",
      "pos": {
       "x": -480,
       "y": -284
      },
+     "facing": "E",
+     "kind": "prop",
+     "decor": {
+      "id": "grand-chene"
+     },
+     "biaisDeg": 41.44
+    },
+    {
+     "id": "champ-de-morr-grand-chene-10",
+     "pos": {
+      "x": -460,
+      "y": -293.5
+     },
      "facing": "O",
      "kind": "prop",
      "decor": {
-      "id": "hetre"
+      "id": "grand-chene"
      },
-     "biaisDeg": 6.69
+     "biaisDeg": -23.77
     },
     {
-     "id": "champ-de-morr-grand-chene-3",
+     "id": "champ-de-morr-grand-chene-11",
      "pos": {
-      "x": -460,
+      "x": -451.5,
+      "y": -295
+     },
+     "facing": "S",
+     "kind": "prop",
+     "decor": {
+      "id": "grand-chene"
+     },
+     "biaisDeg": -38.29
+    },
+    {
+     "id": "champ-de-morr-grand-chene-12",
+     "pos": {
+      "x": -439,
+      "y": -288
+     },
+     "facing": "S",
+     "kind": "prop",
+     "decor": {
+      "id": "grand-chene"
+     },
+     "biaisDeg": -39.51
+    },
+    {
+     "id": "champ-de-morr-grand-chene-13",
+     "pos": {
+      "x": -476.5,
       "y": -293.5
      },
      "facing": "E",
@@ -872383,13 +872553,65 @@
      "decor": {
       "id": "grand-chene"
      },
-     "biaisDeg": 26.42
+     "biaisDeg": -14.69
     },
     {
-     "id": "champ-de-morr-grand-chene-4",
+     "id": "champ-de-morr-grand-chene-14",
      "pos": {
-      "x": -451.5,
-      "y": -295
+      "x": -439,
+      "y": -258.5
+     },
+     "facing": "O",
+     "kind": "prop",
+     "decor": {
+      "id": "grand-chene"
+     },
+     "biaisDeg": -2.48
+    },
+    {
+     "id": "champ-de-morr-grand-chene-15",
+     "pos": {
+      "x": -439.5,
+      "y": -251.5
+     },
+     "facing": "O",
+     "kind": "prop",
+     "decor": {
+      "id": "grand-chene"
+     },
+     "biaisDeg": 22.74
+    },
+    {
+     "id": "champ-de-morr-grand-chene-16",
+     "pos": {
+      "x": -446,
+      "y": -254
+     },
+     "facing": "S",
+     "kind": "prop",
+     "decor": {
+      "id": "grand-chene"
+     },
+     "biaisDeg": 15.19
+    },
+    {
+     "id": "champ-de-morr-grand-chene-17",
+     "pos": {
+      "x": -452.7,
+      "y": -249
+     },
+     "facing": "S",
+     "kind": "prop",
+     "decor": {
+      "id": "grand-chene"
+     },
+     "biaisDeg": 3.27
+    },
+    {
+     "id": "champ-de-morr-grand-chene-18",
+     "pos": {
+      "x": -473,
+      "y": -250
      },
      "facing": "O",
      "kind": "prop",
@@ -872399,62 +872621,101 @@
      "biaisDeg": -30.77
     },
     {
-     "id": "champ-de-morr-orme-9",
+     "id": "champ-de-morr-grand-chene-19",
      "pos": {
-      "x": -439,
-      "y": -288
-     },
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "orme"
-     },
-     "biaisDeg": 41.74
-    },
-    {
-     "id": "champ-de-morr-pin-2",
-     "pos": {
-      "x": -476.5,
-      "y": -293.5
-     },
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "pin"
-     },
-     "biaisDeg": 26.51
-    },
-    {
-     "id": "champ-de-morr-hetre-3",
-     "pos": {
-      "x": -439,
-      "y": -258.5
-     },
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "hetre"
-     },
-     "biaisDeg": 13.22
-    },
-    {
-     "id": "champ-de-morr-orme-10",
-     "pos": {
-      "x": -439.5,
-      "y": -251.5
+      "x": -461,
+      "y": -248.5
      },
      "facing": "N",
      "kind": "prop",
      "decor": {
-      "id": "orme"
+      "id": "grand-chene"
      },
-     "biaisDeg": 33.17
+     "biaisDeg": 15.05
     },
     {
-     "id": "champ-de-morr-grand-chene-5",
+     "id": "champ-de-morr-grand-chene-20",
      "pos": {
-      "x": -446,
-      "y": -254
+      "x": -479,
+      "y": -252
+     },
+     "facing": "E",
+     "kind": "prop",
+     "decor": {
+      "id": "grand-chene"
+     },
+     "biaisDeg": 31.88
+    },
+    {
+     "id": "champ-de-morr-grand-chene-21",
+     "pos": {
+      "x": -485,
+      "y": -254.5
+     },
+     "facing": "E",
+     "kind": "prop",
+     "decor": {
+      "id": "grand-chene"
+     },
+     "biaisDeg": 26.51
+    },
+    {
+     "id": "champ-de-morr-grand-chene-22",
+     "pos": {
+      "x": -492,
+      "y": -262.5
+     },
+     "facing": "O",
+     "kind": "prop",
+     "decor": {
+      "id": "grand-chene"
+     },
+     "biaisDeg": -2.46
+    },
+    {
+     "id": "champ-de-morr-grand-chene-23",
+     "pos": {
+      "x": -488,
+      "y": -260.5
+     },
+     "facing": "E",
+     "kind": "prop",
+     "decor": {
+      "id": "grand-chene"
+     },
+     "biaisDeg": 24.28
+    },
+    {
+     "id": "champ-de-morr-grand-chene-24",
+     "pos": {
+      "x": -494,
+      "y": -268.5
+     },
+     "facing": "N",
+     "kind": "prop",
+     "decor": {
+      "id": "grand-chene"
+     },
+     "biaisDeg": 16.43
+    },
+    {
+     "id": "champ-de-morr-grand-chene-25",
+     "pos": {
+      "x": -431,
+      "y": -293
+     },
+     "facing": "N",
+     "kind": "prop",
+     "decor": {
+      "id": "grand-chene"
+     },
+     "biaisDeg": 22.39
+    },
+    {
+     "id": "champ-de-morr-grand-chene-26",
+     "pos": {
+      "x": -430,
+      "y": -287
      },
      "facing": "O",
      "kind": "prop",
@@ -872464,137 +872725,7 @@
      "biaisDeg": -39.1
     },
     {
-     "id": "champ-de-morr-hetre-4",
-     "pos": {
-      "x": -452.7,
-      "y": -249
-     },
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "hetre"
-     },
-     "biaisDeg": -26.29
-    },
-    {
-     "id": "champ-de-morr-orme-11",
-     "pos": {
-      "x": -473,
-      "y": -250
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "orme"
-     },
-     "biaisDeg": 29.15
-    },
-    {
-     "id": "champ-de-morr-hetre-5",
-     "pos": {
-      "x": -461,
-      "y": -248.5
-     },
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "hetre"
-     },
-     "biaisDeg": 13.58
-    },
-    {
-     "id": "champ-de-morr-hetre-6",
-     "pos": {
-      "x": -479,
-      "y": -252
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "hetre"
-     },
-     "biaisDeg": 16.04
-    },
-    {
-     "id": "champ-de-morr-hetre-7",
-     "pos": {
-      "x": -485,
-      "y": -254.5
-     },
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "hetre"
-     },
-     "biaisDeg": -6.3
-    },
-    {
-     "id": "champ-de-morr-hetre-8",
-     "pos": {
-      "x": -492,
-      "y": -262.5
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "hetre"
-     },
-     "biaisDeg": 0.16
-    },
-    {
-     "id": "champ-de-morr-hetre-9",
-     "pos": {
-      "x": -488,
-      "y": -260.5
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "hetre"
-     },
-     "biaisDeg": -37.83
-    },
-    {
-     "id": "champ-de-morr-pin-3",
-     "pos": {
-      "x": -494,
-      "y": -268.5
-     },
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "pin"
-     },
-     "biaisDeg": -43.13
-    },
-    {
-     "id": "champ-de-morr-orme-12",
-     "pos": {
-      "x": -431,
-      "y": -293
-     },
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "orme"
-     },
-     "biaisDeg": 34.89
-    },
-    {
-     "id": "champ-de-morr-grand-chene-6",
-     "pos": {
-      "x": -430,
-      "y": -287
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "grand-chene"
-     },
-     "biaisDeg": -1.57
-    },
-    {
-     "id": "champ-de-morr-hetre-10",
+     "id": "champ-de-morr-grand-chene-27",
      "pos": {
       "x": -434,
       "y": -281.5
@@ -872602,12 +872733,12 @@
      "facing": "E",
      "kind": "prop",
      "decor": {
-      "id": "hetre"
+      "id": "grand-chene"
      },
-     "biaisDeg": 1.94
+     "biaisDeg": -4.11
     },
     {
-     "id": "champ-de-morr-hetre-11",
+     "id": "champ-de-morr-grand-chene-28",
      "pos": {
       "x": -427,
       "y": -276.5
@@ -872615,25 +872746,25 @@
      "facing": "O",
      "kind": "prop",
      "decor": {
-      "id": "hetre"
+      "id": "grand-chene"
      },
-     "biaisDeg": -30.54
+     "biaisDeg": 33.41
     },
     {
-     "id": "champ-de-morr-orme-13",
+     "id": "champ-de-morr-grand-chene-29",
      "pos": {
       "x": -426,
       "y": -267.5
      },
-     "facing": "O",
+     "facing": "S",
      "kind": "prop",
      "decor": {
-      "id": "orme"
+      "id": "grand-chene"
      },
-     "biaisDeg": -8.1
+     "biaisDeg": -1.36
     },
     {
-     "id": "champ-de-morr-hetre-12",
+     "id": "champ-de-morr-grand-chene-30",
      "pos": {
       "x": -495,
       "y": -286.5
@@ -872641,25 +872772,25 @@
      "facing": "N",
      "kind": "prop",
      "decor": {
-      "id": "hetre"
+      "id": "grand-chene"
      },
-     "biaisDeg": 37.37
+     "biaisDeg": 29.15
     },
     {
-     "id": "champ-de-morr-grand-chene-7",
+     "id": "champ-de-morr-grand-chene-31",
      "pos": {
       "x": -487,
       "y": -291
      },
-     "facing": "E",
+     "facing": "O",
      "kind": "prop",
      "decor": {
       "id": "grand-chene"
      },
-     "biaisDeg": 23.37
+     "biaisDeg": 5.53
     },
     {
-     "id": "champ-de-morr-grand-chene-8",
+     "id": "champ-de-morr-grand-chene-32",
      "pos": {
       "x": -466,
       "y": -297.5
@@ -872669,10 +872800,62 @@
      "decor": {
       "id": "grand-chene"
      },
-     "biaisDeg": -39.21
+     "biaisDeg": 6.96
     },
     {
-     "id": "champ-de-morr-orme-14",
+     "id": "champ-de-morr-grand-chene-33",
+     "pos": {
+      "x": -425.653,
+      "y": -270.805
+     },
+     "facing": "E",
+     "kind": "prop",
+     "decor": {
+      "id": "grand-chene"
+     },
+     "biaisDeg": 1.94
+    },
+    {
+     "id": "champ-de-morr-grand-chene-34",
+     "pos": {
+      "x": -436.007,
+      "y": -289.575
+     },
+     "facing": "N",
+     "kind": "prop",
+     "decor": {
+      "id": "grand-chene"
+     },
+     "biaisDeg": 37.37
+    },
+    {
+     "id": "champ-de-morr-grand-chene-35",
+     "pos": {
+      "x": -495.432,
+      "y": -293.378
+     },
+     "facing": "N",
+     "kind": "prop",
+     "decor": {
+      "id": "grand-chene"
+     },
+     "biaisDeg": 4.81
+    },
+    {
+     "id": "champ-de-morr-grand-chene-36",
+     "pos": {
+      "x": -437.622,
+      "y": -293.031
+     },
+     "facing": "E",
+     "kind": "prop",
+     "decor": {
+      "id": "grand-chene"
+     },
+     "biaisDeg": 1.19
+    },
+    {
+     "id": "champ-de-morr-grand-chene-37",
      "pos": {
       "x": -481.188,
       "y": -296.849
@@ -872680,12 +872863,12 @@
      "facing": "O",
      "kind": "prop",
      "decor": {
-      "id": "orme"
+      "id": "grand-chene"
      },
      "biaisDeg": 40.6
     },
     {
-     "id": "champ-de-morr-pin-4",
+     "id": "champ-de-morr-grand-chene-38",
      "pos": {
       "x": -428.88,
       "y": -280.491
@@ -872693,90 +872876,116 @@
      "facing": "S",
      "kind": "prop",
      "decor": {
-      "id": "pin"
+      "id": "grand-chene"
      },
      "biaisDeg": 6.73
     },
     {
-     "id": "champ-de-morr-orme-15",
+     "id": "champ-de-morr-orme-5",
      "pos": {
       "x": -500.235,
       "y": -295.05
      },
-     "facing": "N",
+     "facing": "O",
      "kind": "prop",
      "decor": {
       "id": "orme"
      },
-     "biaisDeg": 43.98
+     "biaisDeg": 20.45
     },
     {
-     "id": "champ-de-morr-orme-16",
+     "id": "champ-de-morr-orme-6",
      "pos": {
-      "x": -484.156,
-      "y": -270.313
+      "x": -468.415,
+      "y": -301.014
+     },
+     "facing": "O",
+     "kind": "prop",
+     "decor": {
+      "id": "orme"
+     },
+     "biaisDeg": 0.41
+    },
+    {
+     "id": "champ-de-morr-grand-chene-39",
+     "pos": {
+      "x": -447.323,
+      "y": -238.142
      },
      "facing": "S",
      "kind": "prop",
      "decor": {
-      "id": "orme"
+      "id": "grand-chene"
      },
-     "biaisDeg": 19.99
+     "biaisDeg": 6.62
     },
     {
-     "id": "champ-de-morr-orme-17",
+     "id": "champ-de-morr-grand-chene-40",
      "pos": {
-      "x": -504.963,
-      "y": -237.773
+      "x": -504.957,
+      "y": -280.848
+     },
+     "facing": "N",
+     "kind": "prop",
+     "decor": {
+      "id": "grand-chene"
+     },
+     "biaisDeg": -4.57
+    },
+    {
+     "id": "champ-de-morr-orme-7",
+     "pos": {
+      "x": -476.483,
+      "y": -280.342
      },
      "facing": "N",
      "kind": "prop",
      "decor": {
       "id": "orme"
      },
-     "biaisDeg": -37.48
+     "biaisDeg": 19.17
     },
     {
-     "id": "champ-de-morr-pin-5",
+     "id": "champ-de-morr-grand-chene-41",
      "pos": {
-      "x": -425.72,
-      "y": -291.04
+      "x": -486.536,
+      "y": -285.487
      },
      "facing": "N",
      "kind": "prop",
      "decor": {
-      "id": "pin"
+      "id": "grand-chene"
      },
-     "biaisDeg": 24.71
+     "biaisDeg": -34.06
     },
     {
-     "id": "champ-de-morr-orme-18",
+     "id": "champ-de-morr-orme-8",
      "pos": {
-      "x": -454.268,
-      "y": -289.928
+      "x": -453.671,
+      "y": -239.133
      },
      "facing": "E",
      "kind": "prop",
      "decor": {
       "id": "orme"
      },
-     "biaisDeg": -12.75
+     "biaisDeg": 44.05
     },
     {
-     "id": "champ-de-morr-hetre-13",
+     "id": "champ-de-morr-grand-chene-42",
      "pos": {
-      "x": -446.114,
-      "y": -296.04
+      "x": -438.277,
+      "y": -304.487
      },
      "facing": "E",
      "kind": "prop",
      "decor": {
-      "id": "hetre"
+      "id": "grand-chene"
      },
      "biaisDeg": 18.72
     },
     {
-     "id": "champ-de-morr-hetre-14",
+     "id": "champ-de-morr-grand-chene-43",
      "pos": {
       "x": -503.175,
       "y": -285.614
@@ -872784,12 +872993,12 @@
      "facing": "N",
      "kind": "prop",
      "decor": {
-      "id": "hetre"
+      "id": "grand-chene"
      },
      "biaisDeg": 5.52
     },
     {
-     "id": "champ-de-morr-hetre-15",
+     "id": "champ-de-morr-grand-chene-44",
      "pos": {
       "x": -450.278,
       "y": -299.033
@@ -872797,38 +873006,38 @@
      "facing": "E",
      "kind": "prop",
      "decor": {
-      "id": "hetre"
+      "id": "grand-chene"
      },
      "biaisDeg": -40.72
     },
     {
-     "id": "champ-de-morr-orme-19",
+     "id": "champ-de-morr-orme-9",
      "pos": {
       "x": -490.716,
       "y": -294.886
      },
-     "facing": "O",
+     "facing": "S",
      "kind": "prop",
      "decor": {
       "id": "orme"
      },
-     "biaisDeg": -11.71
+     "biaisDeg": -40.51
     },
     {
-     "id": "champ-de-morr-orme-20",
+     "id": "champ-de-morr-grand-chene-45",
      "pos": {
-      "x": -449.155,
-      "y": -246.379
+      "x": -483.653,
+      "y": -284.252
      },
-     "facing": "N",
+     "facing": "S",
      "kind": "prop",
      "decor": {
-      "id": "orme"
+      "id": "grand-chene"
      },
-     "biaisDeg": -23.73
+     "biaisDeg": -20.77
     },
     {
-     "id": "champ-de-morr-orme-21",
+     "id": "champ-de-morr-grand-chene-46",
      "pos": {
       "x": -495.088,
       "y": -253.702
@@ -872836,12 +873045,12 @@
      "facing": "O",
      "kind": "prop",
      "decor": {
-      "id": "orme"
+      "id": "grand-chene"
      },
      "biaisDeg": 35.07
     },
     {
-     "id": "champ-de-morr-pin-6",
+     "id": "champ-de-morr-orme-10",
      "pos": {
       "x": -473.892,
       "y": -240.263
@@ -872849,64 +873058,90 @@
      "facing": "E",
      "kind": "prop",
      "decor": {
-      "id": "pin"
+      "id": "orme"
      },
      "biaisDeg": 0.7
     },
     {
-     "id": "champ-de-morr-orme-22",
+     "id": "champ-de-morr-orme-11",
      "pos": {
-      "x": -451.796,
-      "y": -303.422
+      "x": -450.753,
+      "y": -243.938
      },
-     "facing": "O",
+     "facing": "E",
      "kind": "prop",
      "decor": {
       "id": "orme"
      },
-     "biaisDeg": -34.42
+     "biaisDeg": 1.7
     },
     {
-     "id": "champ-de-morr-orme-23",
+     "id": "champ-de-morr-grand-chene-47",
      "pos": {
-      "x": -423.941,
-      "y": -281.633
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "orme"
-     },
-     "biaisDeg": -18.45
-    },
-    {
-     "id": "champ-de-morr-hetre-16",
-     "pos": {
-      "x": -454.802,
-      "y": -243.453
-     },
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "hetre"
-     },
-     "biaisDeg": 10.22
-    },
-    {
-     "id": "champ-de-morr-hetre-17",
-     "pos": {
-      "x": -444.318,
-      "y": -305.135
+      "x": -494.848,
+      "y": -297.675
      },
      "facing": "S",
      "kind": "prop",
      "decor": {
-      "id": "hetre"
+      "id": "grand-chene"
      },
-     "biaisDeg": -30.72
+     "biaisDeg": -6.03
     },
     {
-     "id": "champ-de-morr-pin-7",
+     "id": "champ-de-morr-grand-chene-48",
+     "pos": {
+      "x": -477.396,
+      "y": -239.258
+     },
+     "facing": "O",
+     "kind": "prop",
+     "decor": {
+      "id": "grand-chene"
+     },
+     "biaisDeg": 32.75
+    },
+    {
+     "id": "champ-de-morr-grand-chene-49",
+     "pos": {
+      "x": -496.958,
+      "y": -250.835
+     },
+     "facing": "S",
+     "kind": "prop",
+     "decor": {
+      "id": "grand-chene"
+     },
+     "biaisDeg": -40.9
+    },
+    {
+     "id": "champ-de-morr-grand-chene-50",
+     "pos": {
+      "x": -424.173,
+      "y": -286.012
+     },
+     "facing": "S",
+     "kind": "prop",
+     "decor": {
+      "id": "grand-chene"
+     },
+     "biaisDeg": 32.41
+    },
+    {
+     "id": "champ-de-morr-grand-chene-51",
+     "pos": {
+      "x": -484.958,
+      "y": -294.383
+     },
+     "facing": "E",
+     "kind": "prop",
+     "decor": {
+      "id": "grand-chene"
+     },
+     "biaisDeg": -44.95
+    },
+    {
+     "id": "champ-de-morr-orme-12",
      "pos": {
       "x": -437.137,
       "y": -296.547
@@ -872914,12 +873149,12 @@
      "facing": "O",
      "kind": "prop",
      "decor": {
-      "id": "pin"
+      "id": "orme"
      },
      "biaisDeg": -23.48
     },
     {
-     "id": "champ-de-morr-pin-8",
+     "id": "champ-de-morr-grand-chene-52",
      "pos": {
       "x": -493.913,
       "y": -257.915
@@ -872927,12 +873162,12 @@
      "facing": "O",
      "kind": "prop",
      "decor": {
-      "id": "pin"
+      "id": "grand-chene"
      },
      "biaisDeg": 18.01
     },
     {
-     "id": "champ-de-morr-orme-24",
+     "id": "champ-de-morr-grand-chene-53",
      "pos": {
       "x": -498.739,
       "y": -291.586
@@ -872940,12 +873175,12 @@
      "facing": "N",
      "kind": "prop",
      "decor": {
-      "id": "orme"
+      "id": "grand-chene"
      },
      "biaisDeg": -4.48
     },
     {
-     "id": "champ-de-morr-pin-9",
+     "id": "champ-de-morr-orme-13",
      "pos": {
       "x": -442.25,
       "y": -240.046
@@ -872953,77 +873188,64 @@
      "facing": "E",
      "kind": "prop",
      "decor": {
-      "id": "pin"
+      "id": "orme"
      },
      "biaisDeg": -22.11
     },
     {
-     "id": "champ-de-morr-pin-10",
+     "id": "champ-de-morr-grand-chene-54",
      "pos": {
-      "x": -485.621,
-      "y": -284.367
+      "x": -462.431,
+      "y": -290.377
+     },
+     "facing": "E",
+     "kind": "prop",
+     "decor": {
+      "id": "grand-chene"
+     },
+     "biaisDeg": -3.54
+    },
+    {
+     "id": "champ-de-morr-grand-chene-55",
+     "pos": {
+      "x": -442.497,
+      "y": -303.294
+     },
+     "facing": "S",
+     "kind": "prop",
+     "decor": {
+      "id": "grand-chene"
+     },
+     "biaisDeg": -13.64
+    },
+    {
+     "id": "champ-de-morr-grand-chene-56",
+     "pos": {
+      "x": -466.781,
+      "y": -284.291
+     },
+     "facing": "S",
+     "kind": "prop",
+     "decor": {
+      "id": "grand-chene"
+     },
+     "biaisDeg": 16.49
+    },
+    {
+     "id": "champ-de-morr-orme-14",
+     "pos": {
+      "x": -496.87,
+      "y": -270.47
      },
      "facing": "O",
      "kind": "prop",
      "decor": {
-      "id": "pin"
-     },
-     "biaisDeg": -37.52
-    },
-    {
-     "id": "champ-de-morr-pin-11",
-     "pos": {
-      "x": -491.083,
-      "y": -243.342
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "pin"
-     },
-     "biaisDeg": -42.87
-    },
-    {
-     "id": "champ-de-morr-hetre-18",
-     "pos": {
-      "x": -452.008,
-      "y": -240.536
-     },
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "hetre"
-     },
-     "biaisDeg": 38.93
-    },
-    {
-     "id": "champ-de-morr-pin-12",
-     "pos": {
-      "x": -467.861,
-      "y": -239.121
-     },
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "pin"
-     },
-     "biaisDeg": -11.48
-    },
-    {
-     "id": "champ-de-morr-pin-13",
-     "pos": {
-      "x": -498.893,
-      "y": -280.109
-     },
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "pin"
+      "id": "orme"
      },
      "biaisDeg": 43.89
     },
     {
-     "id": "champ-de-morr-orme-25",
+     "id": "champ-de-morr-grand-chene-57",
      "pos": {
       "x": -491.678,
       "y": -253.945
@@ -873031,155 +873253,90 @@
      "facing": "N",
      "kind": "prop",
      "decor": {
-      "id": "orme"
+      "id": "grand-chene"
      },
      "biaisDeg": -34.31
     },
     {
-     "id": "champ-de-morr-hetre-19",
+     "id": "champ-de-morr-grand-chene-58",
      "pos": {
-      "x": -504.318,
-      "y": -281.731
+      "x": -430.969,
+      "y": -273.396
      },
      "facing": "S",
      "kind": "prop",
      "decor": {
-      "id": "hetre"
+      "id": "grand-chene"
      },
-     "biaisDeg": 44.37
+     "biaisDeg": 21.17
     },
     {
-     "id": "champ-de-morr-orme-26",
+     "id": "champ-de-morr-grand-chene-59",
      "pos": {
-      "x": -500.119,
-      "y": -237.818
+      "x": -475.475,
+      "y": -299.349
+     },
+     "facing": "E",
+     "kind": "prop",
+     "decor": {
+      "id": "grand-chene"
+     },
+     "biaisDeg": -44.99
+    },
+    {
+     "id": "champ-de-morr-grand-chene-60",
+     "pos": {
+      "x": -498.979,
+      "y": -301.378
+     },
+     "facing": "E",
+     "kind": "prop",
+     "decor": {
+      "id": "grand-chene"
+     },
+     "biaisDeg": -2.04
+    },
+    {
+     "id": "champ-de-morr-orme-15",
+     "pos": {
+      "x": -431.611,
+      "y": -303.794
      },
      "facing": "N",
      "kind": "prop",
      "decor": {
       "id": "orme"
      },
-     "biaisDeg": -19.11
+     "biaisDeg": 32.79
     },
     {
-     "id": "champ-de-morr-hetre-20",
+     "id": "champ-de-morr-grand-chene-61",
      "pos": {
-      "x": -485.756,
-      "y": -280.599
+      "x": -454.85,
+      "y": -301.389
      },
-     "facing": "N",
+     "facing": "S",
      "kind": "prop",
      "decor": {
-      "id": "hetre"
+      "id": "grand-chene"
      },
-     "biaisDeg": 15.62
+     "biaisDeg": -3.27
     },
     {
-     "id": "champ-de-morr-hetre-21",
+     "id": "champ-de-morr-grand-chene-62",
      "pos": {
-      "x": -445.758,
-      "y": -300.422
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "hetre"
-     },
-     "biaisDeg": -12.69
-    },
-    {
-     "id": "champ-de-morr-pin-14",
-     "pos": {
-      "x": -467.849,
-      "y": -245.958
-     },
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "pin"
-     },
-     "biaisDeg": 26.33
-    },
-    {
-     "id": "champ-de-morr-hetre-22",
-     "pos": {
-      "x": -502.977,
-      "y": -268.797
+      "x": -454.655,
+      "y": -289.803
      },
      "facing": "O",
      "kind": "prop",
      "decor": {
-      "id": "hetre"
+      "id": "grand-chene"
      },
-     "biaisDeg": -29.25
+     "biaisDeg": 35.2
     },
     {
-     "id": "champ-de-morr-hetre-23",
-     "pos": {
-      "x": -473.59,
-      "y": -236.136
-     },
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "hetre"
-     },
-     "biaisDeg": 2.28
-    },
-    {
-     "id": "champ-de-morr-orme-27",
-     "pos": {
-      "x": -498.723,
-      "y": -266.717
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "orme"
-     },
-     "biaisDeg": 38.36
-    },
-    {
-     "id": "champ-de-morr-pin-15",
-     "pos": {
-      "x": -458.743,
-      "y": -245.257
-     },
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "pin"
-     },
-     "biaisDeg": -28.26
-    },
-    {
-     "id": "champ-de-morr-orme-28",
-     "pos": {
-      "x": -434.247,
-      "y": -293.579
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "orme"
-     },
-     "biaisDeg": 27.25
-    },
-    {
-     "id": "champ-de-morr-orme-29",
-     "pos": {
-      "x": -445.407,
-      "y": -291.026
-     },
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "orme"
-     },
-     "biaisDeg": -16.16
-    },
-    {
-     "id": "champ-de-morr-pin-16",
+     "id": "champ-de-morr-orme-16",
      "pos": {
       "x": -488.128,
       "y": -270.286
@@ -873187,12 +873344,12 @@
      "facing": "S",
      "kind": "prop",
      "decor": {
-      "id": "pin"
+      "id": "orme"
      },
      "biaisDeg": -23.3
     },
     {
-     "id": "champ-de-morr-orme-30",
+     "id": "champ-de-morr-grand-chene-63",
      "pos": {
       "x": -479.532,
       "y": -290.749
@@ -873200,12 +873357,12 @@
      "facing": "E",
      "kind": "prop",
      "decor": {
-      "id": "orme"
+      "id": "grand-chene"
      },
      "biaisDeg": -11.4
     },
     {
-     "id": "champ-de-morr-hetre-24",
+     "id": "champ-de-morr-grand-chene-64",
      "pos": {
       "x": -483.828,
       "y": -244.807
@@ -873213,90 +873370,64 @@
      "facing": "O",
      "kind": "prop",
      "decor": {
-      "id": "hetre"
+      "id": "grand-chene"
      },
      "biaisDeg": -22.46
     },
     {
-     "id": "champ-de-morr-orme-31",
-     "pos": {
-      "x": -430.151,
-      "y": -303.669
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "orme"
-     },
-     "biaisDeg": 4.05
-    },
-    {
-     "id": "champ-de-morr-pin-17",
-     "pos": {
-      "x": -477.436,
-      "y": -281.866
-     },
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "pin"
-     },
-     "biaisDeg": -15.66
-    },
-    {
-     "id": "champ-de-morr-hetre-25",
-     "pos": {
-      "x": -461.835,
-      "y": -289.067
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "hetre"
-     },
-     "biaisDeg": 32.73
-    },
-    {
-     "id": "champ-de-morr-hetre-26",
+     "id": "champ-de-morr-orme-17",
      "pos": {
       "x": -504.874,
       "y": -263.032
      },
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "hetre"
-     },
-     "biaisDeg": -24.01
-    },
-    {
-     "id": "champ-de-morr-pin-18",
-     "pos": {
-      "x": -475.652,
-      "y": -303.942
-     },
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "pin"
-     },
-     "biaisDeg": 22.7
-    },
-    {
-     "id": "champ-de-morr-orme-32",
-     "pos": {
-      "x": -483.317,
-      "y": -299.236
-     },
      "facing": "N",
      "kind": "prop",
      "decor": {
       "id": "orme"
      },
-     "biaisDeg": 23.49
+     "biaisDeg": -30.58
     },
     {
-     "id": "champ-de-morr-hetre-27",
+     "id": "champ-de-morr-grand-chene-65",
+     "pos": {
+      "x": -482.926,
+      "y": -240.446
+     },
+     "facing": "N",
+     "kind": "prop",
+     "decor": {
+      "id": "grand-chene"
+     },
+     "biaisDeg": -20.07
+    },
+    {
+     "id": "champ-de-morr-grand-chene-66",
+     "pos": {
+      "x": -503.153,
+      "y": -251.453
+     },
+     "facing": "S",
+     "kind": "prop",
+     "decor": {
+      "id": "grand-chene"
+     },
+     "biaisDeg": 10.08
+    },
+    {
+     "id": "champ-de-morr-orme-18",
+     "pos": {
+      "x": -466.804,
+      "y": -238.798
+     },
+     "facing": "E",
+     "kind": "prop",
+     "decor": {
+      "id": "orme"
+     },
+     "biaisDeg": -42.3
+    },
+    {
+     "id": "champ-de-morr-orme-19",
      "pos": {
       "x": -502.753,
       "y": -291.81
@@ -873304,181 +873435,212 @@
      "facing": "S",
      "kind": "prop",
      "decor": {
-      "id": "hetre"
-     },
-     "biaisDeg": 20.33
-    },
-    {
-     "id": "champ-de-morr-orme-33",
-     "pos": {
-      "x": -471.988,
-      "y": -282.79
-     },
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
       "id": "orme"
      },
-     "biaisDeg": -30.76
+     "biaisDeg": 20.06
     },
     {
-     "id": "champ-de-morr-orme-34",
+     "id": "champ-de-morr-grand-chene-67",
      "pos": {
-      "x": -495.762,
-      "y": -245.528
+      "x": -459.871,
+      "y": -253.083
      },
      "facing": "E",
      "kind": "prop",
      "decor": {
-      "id": "orme"
+      "id": "grand-chene"
      },
-     "biaisDeg": 6.51
+     "biaisDeg": 29.73
     },
     {
-     "id": "champ-de-morr-hetre-28",
+     "id": "champ-de-morr-grand-chene-68",
      "pos": {
-      "x": -496.656,
-      "y": -300.011
+      "x": -464.327,
+      "y": -236.448
      },
      "facing": "E",
      "kind": "prop",
      "decor": {
-      "id": "hetre"
+      "id": "grand-chene"
      },
-     "biaisDeg": 23.46
+     "biaisDeg": 24.15
     },
     {
-     "id": "champ-de-morr-orme-35",
+     "id": "champ-de-morr-grand-chene-69",
      "pos": {
-      "x": -441.732,
-      "y": -299.158
+      "x": -457.31,
+      "y": -304.747
      },
      "facing": "N",
      "kind": "prop",
      "decor": {
-      "id": "orme"
+      "id": "grand-chene"
      },
-     "biaisDeg": -37.97
+     "biaisDeg": -27.23
     },
     {
-     "id": "champ-de-morr-orme-36",
+     "id": "champ-de-morr-grand-chene-70",
      "pos": {
-      "x": -488.118,
-      "y": -247.47
+      "x": -496.964,
+      "y": -277.926
+     },
+     "facing": "E",
+     "kind": "prop",
+     "decor": {
+      "id": "grand-chene"
+     },
+     "biaisDeg": 4.42
+    },
+    {
+     "id": "champ-de-morr-grand-chene-71",
+     "pos": {
+      "x": -497.48,
+      "y": -255.763
+     },
+     "facing": "E",
+     "kind": "prop",
+     "decor": {
+      "id": "grand-chene"
+     },
+     "biaisDeg": -6.02
+    },
+    {
+     "id": "champ-de-morr-grand-chene-72",
+     "pos": {
+      "x": -463.686,
+      "y": -246.7
      },
      "facing": "O",
      "kind": "prop",
      "decor": {
-      "id": "orme"
+      "id": "grand-chene"
      },
-     "biaisDeg": -7.39
+     "biaisDeg": 30.35
     },
     {
-     "id": "champ-de-morr-pin-19",
+     "id": "champ-de-morr-orme-20",
      "pos": {
-      "x": -427.495,
-      "y": -294.134
-     },
-     "facing": "N",
-     "kind": "prop",
-     "decor": {
-      "id": "pin"
-     },
-     "biaisDeg": -25.67
-    },
-    {
-     "id": "champ-de-morr-pin-20",
-     "pos": {
-      "x": -504.932,
-      "y": -253.216
+      "x": -460.102,
+      "y": -302.221
      },
      "facing": "S",
      "kind": "prop",
      "decor": {
-      "id": "pin"
+      "id": "orme"
      },
-     "biaisDeg": -18.56
+     "biaisDeg": 27.69
     },
     {
-     "id": "champ-de-morr-pin-21",
+     "id": "champ-de-morr-grand-chene-73",
      "pos": {
-      "x": -456.14,
-      "y": -298.838
-     },
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "pin"
-     },
-     "biaisDeg": 12.4
-    },
-    {
-     "id": "champ-de-morr-hetre-29",
-     "pos": {
-      "x": -470.837,
-      "y": -295.614
-     },
-     "facing": "E",
-     "kind": "prop",
-     "decor": {
-      "id": "hetre"
-     },
-     "biaisDeg": -28.61
-    },
-    {
-     "id": "champ-de-morr-pin-22",
-     "pos": {
-      "x": -477.485,
-      "y": -287.851
-     },
-     "facing": "S",
-     "kind": "prop",
-     "decor": {
-      "id": "pin"
-     },
-     "biaisDeg": 34.63
-    },
-    {
-     "id": "champ-de-morr-hetre-30",
-     "pos": {
-      "x": -482.308,
-      "y": -279.319
-     },
-     "facing": "O",
-     "kind": "prop",
-     "decor": {
-      "id": "hetre"
-     },
-     "biaisDeg": 4.27
-    },
-    {
-     "id": "champ-de-morr-orme-37",
-     "pos": {
-      "x": -489.172,
-      "y": -286.978
+      "x": -499.392,
+      "y": -240.134
      },
      "facing": "N",
      "kind": "prop",
      "decor": {
-      "id": "orme"
+      "id": "grand-chene"
      },
-     "biaisDeg": 12.9
+     "biaisDeg": 16.33
     },
     {
-     "id": "champ-de-morr-pin-23",
+     "id": "champ-de-morr-orme-21",
      "pos": {
-      "x": -449.85,
-      "y": -289.594
+      "x": -479.71,
+      "y": -245.164
      },
-     "facing": "E",
+     "facing": "S",
      "kind": "prop",
      "decor": {
-      "id": "pin"
+      "id": "orme"
      },
-     "biaisDeg": 43.36
+     "biaisDeg": -37.74
+    },
+    {
+     "id": "champ-de-morr-orme-22",
+     "pos": {
+      "x": -497.758,
+      "y": -274.052
+     },
+     "facing": "S",
+     "kind": "prop",
+     "decor": {
+      "id": "orme"
+     },
+     "biaisDeg": -3.49
+    },
+    {
+     "id": "champ-de-morr-orme-23",
+     "pos": {
+      "x": -483.043,
+      "y": -251.123
+     },
+     "facing": "S",
+     "kind": "prop",
+     "decor": {
+      "id": "orme"
+     },
+     "biaisDeg": -20.51
     }
    ],
    "sols": [
+    {
+     "id": "champ-de-morr-pre",
+     "terrain": {
+      "id": "herbe"
+     },
+     "usure": 0.2,
+     "contour": [
+      {
+       "x": -495,
+       "y": -266.5
+      },
+      {
+       "x": -493,
+       "y": -277.5
+      },
+      {
+       "x": -476,
+       "y": -291.5
+      },
+      {
+       "x": -463,
+       "y": -298.5
+      },
+      {
+       "x": -450,
+       "y": -296.5
+      },
+      {
+       "x": -426,
+       "y": -284.5
+      },
+      {
+       "x": -425,
+       "y": -270.5
+      },
+      {
+       "x": -426,
+       "y": -256.5
+      },
+      {
+       "x": -441,
+       "y": -247.5
+      },
+      {
+       "x": -465,
+       "y": -244.5
+      },
+      {
+       "x": -484,
+       "y": -249.5
+      },
+      {
+       "x": -493,
+       "y": -257.5
+      }
+     ]
+    },
     {
      "id": "champ-de-morr-chemin-de-la-grille",
      "terrain": {
