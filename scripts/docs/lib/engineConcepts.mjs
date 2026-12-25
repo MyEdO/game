@@ -49,6 +49,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/metierDesHommes.ts', "Métier des hommes en nombre : la recrue d'un profil, le niveau de carrière d'après"],
   ['src/engine/gouvernement.ts', "Gouvernement d'une ville : sièges, voix, penchants, ce qui l'emporte, recettes de l'impôt"],
   ['src/engine/persuasion.ts', "Persuasion : intégrité et prix d'un pot-de-vin, auditoire que gagne un discours"],
+  ['src/engine/influence.ts', "Influence en combat : sensible au Charme, état d'une influence d'un Round à l'autre"],
   ['src/engine/croissances.ts', "Croissance d'un lieu : valeur écrite, établissements bâtis, croissance qui vaut pour lui"],
   ['src/engine/jauges.ts', "Jauges nommées : état sur le porteur, compte d'un facteur, recalcul périodique, paliers et leurs passifs"],
   ['src/engine/faitsDeJauge.ts', "Jouer l'op `jauge` : variation ou facteur, palier atteint et lignes de journal"],

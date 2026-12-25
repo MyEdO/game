@@ -2578,8 +2578,6 @@ Certaines conjonctions célestes provoquent des **Tempêtes de Magie** qui perme
 | 9 | Sorcellerie |
 | 10 | Magie noire et Magie du Chaos |
 
-> ⚠ La ré-extraction Marker fusionne les entrées **8-9** (l.105-107 : cellule « Domaine des Ombres<br>Sorcellerie » sur la ligne 8, ligne 9 vide). Réparti ici selon la table WFRP4 (Ombres = 8, Sorcellerie = 9) ; à re-vérifier au `Source/` si le mot compte.
-
 **Règles environnementales :** une Tempête **augmente instantanément la Saturation d'1 niveau**. À chaque Sort lancé durant la Tempête, le MJ lance **2d10** et ajoute des effets de **[Surincantation](#surincantation)** (à sa discrétion, pas nécessairement à l'avantage du lanceur) — ces effets s'ajoutent **après** que le lanceur a choisi les siens.
 
 > **Verbatim** (l.111) : « Une Tempête de Magie augmente instantanément la Saturation environnementale de la région d'un niveau »

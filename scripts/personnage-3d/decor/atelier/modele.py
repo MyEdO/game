@@ -1,11 +1,12 @@
-"""L'atelier (#4335) : un GLB par décor de `DECORS`, bâti dans l'enveloppe convexe des primitives de sa recette
-(`gabarit.py`), dont il lit les cotes (`geometrie.pave` et `geometrie.rond`) et où `Gabarit.rentrer` ramène le sommet
-qui en sortirait. Chaque pièce est une coque close : un rondin, son écorce sur son bois (`rondin`) ; une lame plate, son
-contour d'une face à l'autre (`lame`) ; un massif de pierres taillées en assises harpées, une pierre taillée, un semis
-de charbons, une pièce équarrie, une planche, une pièce profilée, une pièce tournée, une pièce ronde courbée, une
-cheville, un clou et un cercle, ceux de `geometrie` ; une poutre et une révolution, celles de `maille` (`poutre`,
-`tour`). Chaque matériau du décor est un nœud à son nom, les braises celui qui luit (`gabarit.NOEUD_EMISSIF`). L'aléa
-est semé des codes de caractères de l'id du décor : deux constructions rendent les mêmes octets."""
+"""L'atelier (#4335) : un GLB par entrée de `DECORS`, publié sous chaque décor de `DECORS_DU_GLB`, bâti dans l'enveloppe
+convexe des primitives de sa recette (`gabarit.py`), dont il lit les cotes (`geometrie.pave` et `geometrie.rond`) et où
+`Gabarit.rentrer` ramène le sommet qui en sortirait. Chaque pièce est une coque close : un rondin, son écorce sur son
+bois (`rondin`) ; une lame plate, son contour d'une face à l'autre (`lame`) ; un massif de pierres taillées en assises
+harpées, une pierre taillée, un semis de charbons, une pièce équarrie, une planche, une pièce profilée, une pièce
+tournée, une pièce ronde courbée, une cheville, un clou et un cercle, ceux de `geometrie` ; une poutre et une
+révolution, celles de `maille` (`poutre`, `tour`). Chaque matériau du décor est un nœud à son nom, les braises celui qui
+luit (`gabarit.NOEUD_EMISSIF`). L'aléa est semé des codes de caractères de l'id du décor : deux constructions rendent
+les mêmes octets."""
 import math
 
 from mathutils import Vector
@@ -535,4 +536,6 @@ def construire(D, id_):
 
 
 def elements(D):
-    return geometrie.elements(D, DECORS, construire)
+    for element in geometrie.elements(D, DECORS, construire):
+        props = D["DECORS_DU_GLB"].get(element["glb"], (element["glb"],))
+        yield {**element, "cles": [("decor", {"prop": prop}) for prop in props]}

@@ -17,7 +17,6 @@ export const compagnie = (dits: Dits): Entite => entite('voyage/compagnie', 'La 
   return { ...puce(id, texte, null), ...(icone ? { icone } : {}) };
 }));
 
-const paysage = (id: string, ...couches: Paysage['paysage']): Paysage => ({ type: 'paysage', id, paysage: couches });
 /** Le temps d'une journée : son jour, sa date et son jour de route, l'icône et le mot de sa météo, l'arche de son moment. */
 export interface Temps { jour: string; date: string; meteo: string; moment: string; arche: Paysage['paysage'][number] }
 /** Un trajet : son titre, ses deux bouts, la part faite, les nuits passées en route, ce qui reste et son unité. */
@@ -29,10 +28,14 @@ const frise = (t: Trajet): Plan => ({
   type: 'plan', id: 'voyage/frise', cadre: null, emprise: { x: 0, y: 0, largeur: 1, hauteur: 1 }, noms: null, ecran: null, niveaux: [1], pions: [], symbole: 0.042, decor: { fragments: [], poses: [] }, esquisse: null, surligne: null, traits: [],
   points: [point('depart', t.de, 0), ...(t.nuits ?? []).map((x, k) => point(`nuit/${k}`, '', x)), point('ici', '', t.part), point('arrivee', t.vers, 1)],
 });
-const RELIEFS = { route: 'relief-collines-ombre', fleuve: 'relief-fleuve', traversee: 'relief-mer', mer: 'relief-mer' } as const;
+/** Le relief et la voie de chaque décor. */
+const PAYSAGES = {
+  route: { paysage: ['relief-collines-ombre'], voie: 'route' }, fleuve: { paysage: ['relief-fleuve'], voie: 'fleuve' },
+  traversee: { paysage: ['relief-mer'], voie: 'mer' }, mer: { paysage: ['relief-mer'], voie: 'mer' },
+} satisfies Record<string, Pick<Paysage, 'paysage' | 'voie'>>;
 /** La journée `temps` sur le trajet `t` : son paysage, son temps, sa carte et sa frise. */
-export const journee = (decor: keyof typeof RELIEFS, temps: Temps, t: Trajet): Element[] => [
-  paysage('scene/paysage', RELIEFS[decor]), paysage('scene/ciel', temps.arche), ligne('scene/jour', temps.jour), ligne('scene/date', temps.date),
+export const journee = (decor: keyof typeof PAYSAGES, temps: Temps, t: Trajet): Element[] => [
+  { type: 'paysage', id: 'scene/paysage', ...PAYSAGES[decor] }, { type: 'paysage', id: 'scene/ciel', paysage: [temps.arche] }, ligne('scene/jour', temps.jour), ligne('scene/date', temps.date),
   { type: 'icone', id: 'scene/meteo', icone: temps.meteo }, ligne('scene/moment', temps.moment),
   ligne('voyage/titre', t.titre), ...(t.reste ? [puce('voyage/reste', t.reste[1], t.reste[0])] : []), frise(t),
 ];

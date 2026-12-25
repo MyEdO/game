@@ -1284,9 +1284,9 @@ export interface PendingDefense {
   mode: DefenseMode; // réaction choisie (défaut = bestDefenseMode) ; 'social' = substitution sociale (mêlée)
   /** Arme de parade choisie (uid d'ItemInstance) ; absent = main principale (weapons[0]). */
   parryWeaponUid?: string;
-  /** Substitution sociale (`mode:'social'`, LDB 09 l.207/287) : id de la Compétence substituée à Corps
-   *  à corps (Intimidation/Dressage), figé au choix de l'option. Sa valeur de Test est re-dérivée à
-   *  l'affichage/résolution (`skillBaseValue`) — le gate `fear` n'est vérifié qu'à l'OFFRE de l'option. */
+  /** Substitution sociale (`mode:'social'`, LDB 09 l.105/207/287) : id de la Compétence substituée à Corps
+   *  à corps, figé au choix de l'option. Sa valeur de Test est re-dérivée à l'affichage/résolution
+   *  (`skillBaseValue`) ; ce qui l'ouvre (`combatSubstitute`) se juge au choix. */
   substituteSkillId?: string;
   /** Modes de réaction AUTORISÉS — limite le segmented control de la modale : contre un tir (LDB 14 l.40/44, 62 l.307 :
    *  Esquive seule à Bout Portant, Parade seule avec bouclier Protectrice 2+), ou en mêlée pour un défenseur battu
