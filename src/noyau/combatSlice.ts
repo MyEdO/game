@@ -418,7 +418,7 @@ import {
   betesHorsRencontre,
 } from './monde/combatants';
 import { poserDansBarre } from './dispositionConsole';
-import { garnituresDe } from './emplacementsRapides';
+import { aSaBarre, garnituresDe } from './emplacementsRapides';
 import { effectifDeLaCompagnie, membreParId, type CampsDeLaRencontre } from './compagnies';
 import { quitterLeTravail } from './travailDesCompagnies';
 import { etapesQuiAttendent, refusDeDepenserLaDetermination } from './determinationDuJet';
@@ -2053,11 +2053,11 @@ export function createCombatSlice(get: Get, set: Set) {
       const s = get();
       const hero = actorIn(s, heroId);
       if (!hero) return;
-      const refus = refusDuTourDe(s, heroId, { motif: 'horsDuTour', qui: nomDe(hero) });
+      const refus = s.battle && refusDuTourDe(s, heroId, { motif: 'horsDuTour', qui: nomDe(hero) });
       if (refus) return void refuserGesteDuSiege(get, set, refus);
       const entree = garniture === null ? null : garnituresDe(s, hero).find((g) => g.id === garniture)?.entree;
       if (entree === undefined) return void refuserGesteDuSiege(get, set, { motif: 'offreAbsente', action: null });
-      set(ecrireActeur(s, heroId, (c) => poserDansBarre(c, rang, entree)));
+      set(ecrireActeur(s, heroId, (c) => poserDansBarre(aSaBarre(s, c), rang, entree)));
     },
 
     /** Ouvre ou ferme la visière du casque `uid` : en combat, au prix de l'Action de l'actif. ADE3 25 l.34 */
