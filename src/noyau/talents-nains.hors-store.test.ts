@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { findTrappingById } from '../data';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { attackModifiers } from '../engine/combat';
 import { couvertSelonLesCapacites, prixDuTourbillon, severiteEnPlus } from '../engine/combatFeatures/dispatch';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { hasCondition, projeterLesEtats, stacks } from '../engine/conditions';
@@ -117,18 +118,26 @@ function duel(talents: string[], armeId = 'hache-naine'): { banc: Banc; H: Comba
 const vif = (banc: Banc, id: string): Combatant => banc.getState().battle!.combatants.find((c) => c.id === id)!;
 
 describe('Garde du roi (DPG 21 l.117)', () => {
-  const malus = (gardes: number, over: Partial<Combatant> = {}) => {
+  const autourDe = (gardes: number, niveau: number, over: Partial<Combatant> = {}) => {
     const scene = { ...testScene(), metresPerTile: 1 };
     const allie = porteur(null, 1, { id: 'seigneur', kind: 'heros', pos: { x: 10, y: 10 } });
-    const garde = (i: number) => porteur('garde-du-roi', 2, { id: `garde-${i}`, kind: 'heros', pos: { x: 11 + i, y: 10 }, ...over });
+    const garde = (i: number) => porteur('garde-du-roi', niveau, { id: `garde-${i}`, kind: 'heros', pos: { x: 11 + i, y: 10 }, ...over });
     const roster = [allie, ...Array.from({ length: gardes }, (_, i) => garde(i))];
-    const auras = aurasDuCombat(scene, roster, [], [], cat);
+    return { allie, auras: aurasDuCombat(scene, roster, [], [], [], cat) };
+  };
+  const malus = (gardes: number, over: Partial<Combatant> = {}) => {
+    const { auras } = autourDe(gardes, 2, over);
     return ['seigneur', 'garde-0'].map((id) => (auras.get(id) ?? []).map((m) => ('amount' in m.op ? m.op.amount : null)));
   };
   it('protège l’allié à 2 m, pas lui-même, et se tait dès qu’un État le frappe', () => {
     expect(malus(1)).toEqual([[-20], []]);
     expect(malus(1, { pos: { x: 14, y: 10 } })).toEqual([[], []]);
     expect(malus(1, { conditions: [{ id: 'sonne', value: 1 }] })).toEqual([[], []]);
+  });
+  it.each([[0, []], [1, [-10]], [2, [-10]]])('%i garde(s) à portée : le jet de qui frappe l’allié prend %j', (gardes, attendu) => {
+    const { allie, auras } = autourDe(gardes, 1);
+    const lignes = attackModifiers(porteur(null, 1, { id: 'e', kind: 'ennemi' }), { ...allie, passifsProjetes: auras.get(allie.id) }, arme('epee'), { kind: 'melee' }, cat).mods;
+    expect(lignes.map((l) => ('value' in l ? l.value : l))).toEqual(attendu);
   });
 });
 

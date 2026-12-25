@@ -10,6 +10,7 @@
 import { accueilDuGroupe } from './accueil';
 import type { Jeu } from './etat';
 import { estLeMJ } from './sieges';
+import { defautRevele } from '../engine/defautDeRune';
 import { gestesDeLaDestinee, type GestesDeLaDestinee } from './partyFlow';
 import { gestesDesTirages, rangeesDeCaractere } from './tiragesDePersonnage';
 import { rangeesNommees } from '../data/schemas/catalogue/effectTables';
@@ -25,6 +26,7 @@ import { porteurParId } from './monde/combatants';
 import { nomDIndividu, pnjDeSceneHorsRencontre } from './monde/sceneNpc';
 import { nomDe } from '../engine/nom';
 import type { OpPassive } from '../engine/ops';
+import { humanizeSommeil } from './codex/humanize';
 import {
   entiteConnue,
   nomEnVue,
@@ -46,6 +48,7 @@ import {
   type HitLocation,
   type ItemInstance,
   type Weapon,
+  type IssueDeDefaut,
 } from '../engine/types';
 import { caracInitiale, charModLines, effectiveArmourAt, effectiveChar, forceDuPorteur } from '../engine/characteristics';
 import { chargeSurLeMouvement, effectiveMovement, mouvementSansCharge } from '../engine/encumbrance';
@@ -60,7 +63,7 @@ import { groupeDeLArme } from '../data/schemas/catalogue/objets';
 import { isHeld, isWeaponActive, objetSourceDeLArme } from '../engine/weaponLoad';
 import { attackTestOf } from '../engine/combat';
 import { profilDArme, type ProfilDArme } from '../engine/weaponStats';
-import { qualitesDeLArmeEtDeSonObjet, raisonDuSommeil, resolveQualities } from '../engine/qualities/dispatch';
+import { qualitesDeLArmeEtDeSonObjet, raisonDuSommeil, resolveQualities, uneMagieDort } from '../engine/qualities/dispatch';
 import { refKey } from '../engine/careerSlots';
 import { traitLisible } from '../engine/traits/dispatch';
 import type { Money } from '../engine/money';
@@ -132,8 +135,12 @@ export interface PossessionDeLaFiche extends Renvoyable {
   nombre: number;
   argent: Money | null;
   contenant: { uid: string; nom: string } | null;
-  /** Sa magie dort (`magieEndormie`), et la Particularité connue qui l'endort (`particularite`) ; `null` : éveillée. ADE II 04 l.159-172 */
-  dort: { particularite: string | null } | null;
+  /** Sa magie dort (`uneMagieDort`), et ce que le groupe sait de sa `cause` : une Particularité, une rune plus ancienne ; `null` :
+   *  éveillée. ADE II 04 l.159-172 ; DPG 33 l.37, l.43 */
+  dort: { cause: string | null } | null;
+  /** Ses runes naines, une entrée par exemplaire, et la minute où chacune fut gravée (`null` : plus ancienne que la partie) ;
+   *  l'issue de son défaut révélé, `null` d'un défaut caché ou d'une rune qui n'en a pas ; aucune d'un objet non identifié. DPG 33 l.9, l.37, l.51-60 */
+  runes: (Renvoyable & { le: number | null; defaut: IssueDeDefaut | null })[];
 }
 
 /** La possession `p` est équipée : tenue par le set actif ou portée. */
@@ -295,10 +302,14 @@ export function enTeteDuPorteur(s: Jeu & Partial<CatalogueDeLaPartie>, id: strin
   return aUneFiche(c) ? enTeteDuCombattant(c, nomEnVue(s, id) ?? nomObserve(c), catalogueDu(s)) : null;
 }
 
-/** Le nom de la Particularité connue qui endort l'objet `it`, `null` sans elle. */
+/** Les runes de l'objet `it` (`PossessionDeLaFiche.runes`). */
+const runesDeLObjet = (it: ItemInstance, cat: Catalogue): PossessionDeLaFiche['runes'] =>
+  (it.identified === false ? [] : it.qualities.filter((q) => entreeDe('qualities', q.id, cat)?.rune).map((q) => ({ ...instance('qualities', q.id, qualityRefLabel(q, cat), cat), le: q.rune?.le ?? null, defaut: defautRevele(q) ?? null })));
+
+/** Ce qui endort l'objet `it`, si le groupe le connaît (`raisonDuSommeil`). */
 const nomDuSommeil = (it: ItemInstance, cat: Catalogue): string | null => {
   const raison = raisonDuSommeil(it);
-  return raison && refLabel('qualities', raison, undefined, cat);
+  return raison && ('id' in raison ? refLabel('qualities', raison, undefined, cat) : humanizeSommeil(raison));
 };
 
 /** Les Qualités de l'arme `w` de `c`, celles qui dorment en son objet dites endormies. ADE II 04 l.159-172 */
@@ -358,7 +369,8 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
       uid: it.uid, ...renvoyable('trappings', it.trappingId, itemLabel(it, cat), cat), accord: entreeDe('trappings', it.trappingId, cat)?.accord ?? 'masculin',
       icone: iconeDeLObjet(it, cat), etat, nombre: unitesDeLObjet(it),
       argent: it.money ?? null, contenant: sac ? { uid: sac.uid, nom: itemLabel(sac, cat) } : null,
-      dort: it.magieEndormie === undefined ? null : { particularite: nomDuSommeil(it, cat) },
+      dort: uneMagieDort(it) ? { cause: nomDuSommeil(it, cat) } : null,
+      runes: runesDeLObjet(it, cat),
     };
     possessions.push(possession);
     if (cle !== null) empilables.set(cle, possession);

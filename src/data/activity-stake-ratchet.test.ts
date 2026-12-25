@@ -6,7 +6,7 @@
  * Le prédicat de jet est celui du moteur (`activityRolls`), pas un grep : une Activité LANCE si elle
  * déclare des `tests`/`freeSkill`, ou si son résolveur dérive la compétence du héros
  * (Revenus, Artisanat, Apprentissage, Réputation). Symétrie EXIGÉE dans les deux sens :
- *  - une Activité qui LANCE et qui est JOUABLE porte son enjeu (stock restant nominatif, décroissant) ;
+ *  - une Activité qui LANCE porte son enjeu (stock restant nominatif, décroissant) ;
  *  - une Activité SANS Test n'en porte AUCUN (pas de zone d'enjeu muette au pied du volet).
  */
 import { describe, it, expect } from 'vitest';
@@ -25,15 +25,14 @@ const ISSUES_DE_REGLE = new Map(regles.flatMap((r) => (r.creationDArtefact ? [[r
 
 describe('cliquet — une Activité à JET dit son ENJEU (#1117 L3)', () => {
   const aJet = ACTIVITIES.filter((a) => activityRolls(a));
-  const jouables = aJet.filter((a) => !a.blocked);
 
   it('le prédicat de jet classe le catalogue réel : Mendier lance et se joue, Récupérer ne lance pas', () => {
-    expect(jouables.map((a) => a.id)).toContain('mendier'); // LDB 09 l.97
+    expect(aJet.map((a) => a.id)).toContain('mendier'); // LDB 09 l.97
     expect(aJet.map((a) => a.id)).not.toContain('recuperer'); // EDOC 8 l.176
   });
 
-  it('toute Activité JOUABLE qui lance porte son enjeu (stock restant EXACTEMENT celui énuméré)', () => {
-    const sans: string[] = jouables.filter((a) => !a.stake).map((a) => a.id).sort();
+  it('toute Activité qui lance porte son enjeu (stock restant EXACTEMENT celui énuméré)', () => {
+    const sans: string[] = aJet.filter((a) => !a.stake).map((a) => a.id).sort();
     const neufs = sans.filter((id) => !(id in SANS_ENJEU));
     expect(neufs, 'Activité à jet SANS enjeu — le joueur doit savoir ce que son Test met en jeu (`stake`, activities.json)').toEqual([]);
     const perimes = Object.keys(SANS_ENJEU).filter((id) => !sans.includes(id));

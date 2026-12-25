@@ -15,7 +15,7 @@ import { currentTargetingMode, teleporteDe, type HoverTargeting, type TilePrevie
 import { controlsCombatant } from './netOwnership';
 import { inBattleId } from './monde/combatants';
 import { canPreemptRanged } from '../engine/combatFeatures/dispatch';
-import { abordsDuCorps, arretSurLeChemin, tileFromKey, tileKey, type Pt } from './monde/path';
+import { abordsDuCorps, arretSurLeChemin, marcheLibre, tileFromKey, tileKey, type Pt } from './monde/path';
 import { mouvementDeVol } from '../engine/encumbrance';
 import { distanceEntre, porteeEnCases } from '../engine/grid';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -185,7 +185,7 @@ export function solDuTour(get: Get<JeuAvecCatalogue>, monTour: boolean): SolDuTo
   if (!monTour || !battle || scene?.deplacement !== 'libre' || !actif?.pos) return null;
   const cat = catalogueDu(get()), echelle = echelleDe(scene), mpt = sceneMetresPerTile(scene), espace = espaceDeLaScene(scene, cat);
   const mobile = battle.action === 'teleportation' ? teleporteDe(get()) ?? actif : actif, corps = mountOf(battle, mobile) ?? mobile;
-  const depart = mobile.pos!, env = moveEnv(scene, battle, corps, cat), rayonM = env.rayonM!, marche = espace.pour(rayonM);
+  const depart = mobile.pos!, env = moveEnv(scene, battle, corps, cat), rayonM = env.rayonM!, marche = marcheLibre(scene, env, cat);
   const enLigneDroite = battle.action === 'teleportation' || mouvementDeVol(corps, cat) !== null;
   const portees = porteesDuTour(get, monTour), enDeca = porteeEnCases(EN_DECA_M, echelle);
   const budgetDe = (portee: ReadonlyMap<string, number>) => (portee.size > 1 ? Math.max(...portee.values()) + enDeca : 0);

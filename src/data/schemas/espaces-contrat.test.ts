@@ -36,9 +36,11 @@ import {
   cleDesLibelles,
   cleDesSpecs,
   estPrefixeDeSuite,
+  filtresSimples,
   lireCleDEspace,
   pasDeLaSuite,
   porteLeChampMarqueur,
+  retenuParFiltre,
   suiteAvecPas,
   vocabulaireDuFichier,
   type PasDeSuite,
@@ -122,15 +124,31 @@ describe('INDEX DES IDS — chaque cible a son espace', () => {
     expect(fautes).toEqual([]);
   });
 
-  it('la GRAPHIE est univoque : une clé se relit à l’identique, aucun pas `[clé]` ni filtre ne porte `[`, `]`, `#`, `?` ou `=`', () => {
+  it('la GRAPHIE est univoque : une clé se relit à l’identique, aucun pas `[clé]` ni filtre ne porte `[`, `]`, `#`, `?`, `=` ou `&`', () => {
     const fautes = CLES.flatMap((cle) => {
       const lue = lireCleDEspace(cle);
       const pas = pasDeLaSuite(lue.niche ?? '').flatMap((p) => ('cle' in p ? [p.cle] : []));
-      const filtre = lue.filtre ? (lue.filtre.horsMarqueurs ?? [lue.filtre.champ, lue.filtre.vaut ?? '']) : [];
+      const filtre = lue.filtre ? filtresSimples(lue.filtre).flatMap((f) => f.horsMarqueurs ?? [f.champ, f.vaut ?? '']) : [];
       const ennemis = [...pas, ...filtre, ...(lue.libelles ?? [])].filter((p) => HORS_DE_LA_GRAPHIE.test(p) || /[[\],]/.test(p));
       return cleDeLaLecture(lue) !== cle || ennemis.length ? [cle] : [];
     });
     expect(fautes).toEqual([]);
+  });
+
+  it('une CONJONCTION (`?a&b`) rend les éléments que retient chacun de ses filtres, un marqueur niché lu à son chemin', () => {
+    const cles = CLES.filter((c) => lireCleDEspace(c).filtre?.tous);
+    expect(cles.length, 'aucune conjonction à l’index : la preuve serait vacante').toBeGreaterThan(0);
+    for (const cle of cles) {
+      const lue = lireCleDEspace(cle);
+      const retenus = filtresSimples(lue.filtre!).map((f) => new Set(f.horsMarqueurs
+        ? IDS_PAR_ESPACE[baseDe(lue)].filter((id) => !f.horsMarqueurs.some((champ) => IDS_PAR_ESPACE[cleFiltree(baseDe(lue), { champ })].includes(id)))
+        : IDS_PAR_ESPACE[cleFiltree(baseDe(lue), f)]));
+      expect(IDS_PAR_ESPACE[cle], cle).toEqual(IDS_PAR_ESPACE[baseDe(lue)].filter((id) => retenus.every((r) => r.has(id))));
+    }
+    const { filtre } = lireCleDEspace('x.json?a.b&!a.c&d=e');
+    expect(filtre).toEqual({ tous: [{ champ: 'a.b' }, { horsMarqueurs: ['a.c'] }, { champ: 'd', vaut: 'e' }] });
+    const entrees = [{ a: { b: 1 }, d: 'e' }, { a: { b: 1, c: true }, d: 'e' }, { a: { b: 1 }, d: 'f' }, { a: {}, d: 'e' }, { d: 'e' }];
+    expect(entrees.map((e) => retenuParFiltre(filtre!, e))).toEqual([true, false, false, false, false]);
   });
 
   it('une SOUS-LISTE MARQUÉE (`?!champ,…`) rend l’espace privé des éléments de chacun de ses marqueurs, dans l’ordre de la donnée', () => {

@@ -37,7 +37,7 @@ describe('sourcesEnVue — les combattants en Ligne de Vue du porteur', () => {
     const loin = combattantDeTest({ id: 'l', pos: { x: 3, y: 0 } });
     const sous = (zone: object) => ({ combatants: [porteur, loin], zones: [{ label: 'Z', tiles: [{ x: 1, y: 0 }, { x: 2, y: 0 }], rounds: 2, ...zone }] }) as unknown as BattleState;
     const lieu = (zone: object) => ({ scene: plaine, battle: sous(zone), travelPlan: null, gameTime: 0 });
-    expect([...sourcesEnVue(sous({ blocksLoS: true }), plaine, voileDuLieu(lieu({ blocksLoS: true })), porteur)]).toEqual([]);
-    expect([...sourcesEnVue(sous({}), plaine, voileDuLieu(lieu({})), porteur)].map((c) => c.id)).toEqual(['l']);
+    expect([...sourcesEnVue(sous({ blocksLoS: true }), plaine, voileDuLieu(lieu({ blocksLoS: true }), porteur), porteur)]).toEqual([]);
+    expect([...sourcesEnVue(sous({}), plaine, voileDuLieu(lieu({}), porteur), porteur)].map((c) => c.id)).toEqual(['l']);
   });
 });

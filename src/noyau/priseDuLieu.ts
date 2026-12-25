@@ -12,14 +12,16 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { effectifDeLaCompagnie } from './compagnies';
 import { factionDuTenant, viderLePoste } from './garde';
 import { noterLEntente, partiesDe } from './ententes';
+import { constaterAuLieu } from './humeurDesLieux';
 import { poserLOffrande } from './partyFlow';
 import { jouerLOpDeLaTenue } from './tenueFlow';
 import { changerDeMaitre } from './viesDesChefs';
 import { designeLeLieu } from './worldMap';
 
-/** Le lieu `lieu` a un nouveau tenant : le chef de sa garnison la quitte, ceux qui restent servent un nouveau maître (`changerDeMaitre`). MSRC 17 l.303 */
+/** Le lieu `lieu` a un nouveau tenant : le chef de sa garnison la quitte, ou y est mort au combat de sa garde sur pied, ceux qui restent servent un nouveau maître (`changerDeMaitre`). MSRC 17 l.303 */
 export function changerDeSeigneur(get: Get, set: Set, lieu: IdDeLieu): void {
-  viderLePoste(get, set, lieu, 'garnison');
+  const garde = get().compagnies.find((c) => c.garde && c.position?.lieu === lieu);
+  viderLePoste(get, set, lieu, 'garnison', garde?.reserve.some((m) => m.chef === 'garnison' && m.heros.dead) === true);
   for (const poste of ['guet', 'milice'] as const) changerDeMaitre(get, set, { lieu, poste });
 }
 
@@ -33,4 +35,11 @@ export function passerALaFaction(get: Get, set: Set, ref: RefDeLieu, faction: Id
   get().ecrireAuJournal({ sorte: 'tour', fait: { genre: 'prise', numero: get().tourDeCampagne!.numero, lieu: designeLeLieu(get().worldMap, ref.lieu), tenant: { id: faction, nom } } });
   if (!ref.etablissement) changerDeSeigneur(get, set, ref.lieu);
   poserLOffrande(get, set, preneuses.flatMap((id) => effectifDeLaCompagnie(get(), id)));
+}
+
+/** Le lieu `ref` est pris de force par les compagnies `preneuses` de la faction `faction` (`passerALaFaction`), qui le met à sac si c'est dans ses mœurs (`factions.sac`,
+ *  constat `pille`). EER 068 l.51 ; MyEdO/game#7713 */
+export function prendreDeForce(get: Get, set: Set, ref: RefDeLieu, faction: Id<'faction'>, preneuses: readonly IdDeCompagnie[]): void {
+  if (!ref.etablissement && entreeDe('factions', faction, catalogueDu(get()))?.sac) constaterAuLieu(get, set, ref.lieu, 'pille');
+  passerALaFaction(get, set, ref, faction, preneuses);
 }

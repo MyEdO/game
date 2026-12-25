@@ -30,7 +30,7 @@ describe('la purge d’horloge dit la fin de chaque contrecoup et de chaque effe
 
 describe('la mise à l’abri dit la fin du péril d’Exposition, une fois (CRB 037 l.57-59)', () => {
   const REGLE: EffectSource = { kind: 'regle', id: 'regle-de-la-fixture-6926' };
-  const P6 = (): ActiveEffect => ({ perilDExposition: true, label: 'Péril (fixture)', source: REGLE, bonus: 0, duration: { scale: 'clock', until: 100 } });
+  const P6 = (): ActiveEffect => ({ perilDExposition: 'froid', label: 'Péril (fixture)', source: REGLE, bonus: 0, duration: { scale: 'clock', until: 100 } });
 
   it('C6 (a) : mettreALAbri rend la fin du péril', () => {
     const banc = ouvrirLeBanc();

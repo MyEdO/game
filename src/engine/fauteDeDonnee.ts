@@ -16,7 +16,7 @@ export type FauteDeDonnee =
   | { motif: 'ficheEspeceInconnue'; espece: string }
   | { motif: 'ficheVarianteNonOfferte'; variante: string }
   | { motif: 'ficheOptionNonOfferte'; option: string }
-  | { motif: 'ficheTalentAuDelaDuMaxi' | 'ficheTalentIncompatible'; ref: string }
+  | { motif: 'ficheTalentAuDelaDuMaxi' | 'ficheTalentInterditALEspece' | 'ficheTalentIncompatible'; ref: string }
   | { motif: 'baremePosteFixe'; poste: PosteDeRecompense; px: number }
   | { motif: 'baremeHorsFourchette'; poste: PosteDeRecompense; min: number; max: number };
 

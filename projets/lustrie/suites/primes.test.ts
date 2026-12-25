@@ -6,7 +6,7 @@ import { bourseDeLaCompagnie, idDeLieuSchema, PA_PER_CO, placeDuHeros, toBrass }
 import { contratsOuverts } from '../../../src/noyau/lieuFlow';
 import { mandatsOuverts } from '../../../src/noyau/mandats';
 import { garanti } from '../../../src/lib/garanti';
-import { drainerCeQuiArrete } from '../../../src/noyau/cascade.testkit';
+import { drainerCeQuiArrete } from '../../../src/tourAuSiege.testkit';
 import { poserLesDes } from '../../../src/engine/desDesTests.testkit';
 import { partie } from '../skeggi';
 import { avecLaCompagnieSauvee, deLaFaction, rechargerAvec, type Ouverte } from './skeggi.testkit';
@@ -18,7 +18,7 @@ const auJoueurEn = (x: Ouverte, id: string, lieu: typeof TOUR): Ouverte =>
   rechargerAvec(x, (data) => avecLaCompagnieSauvee(data, id, ({ pilotage: _ia, ...c }) => ({ ...c, position: { lieu } })));
 
 /** Un tour de `x`, la séquence qui l'arrête drainée (`drainerCeQuiArrete`). MyEdO/game#7221 */
-const jouerUnTour = (x: Ouverte): void => drainerCeQuiArrete(x.partie.etat, () => partie.jouerLeTour(x));
+const jouerUnTour = (x: Ouverte): void => drainerCeQuiArrete(x, () => partie.jouerLeTour(x));
 
 describe('la prime du déserteur, au tableau de la tour d’Eriksson (MyEdO/game#7467)', () => {
   it('levé au Cast Away, affiché à la tour ; pris par le joueur, il est remis à la Bande, qui paie cinq couronnes', () => {

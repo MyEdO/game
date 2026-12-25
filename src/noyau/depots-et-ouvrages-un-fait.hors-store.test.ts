@@ -173,7 +173,7 @@ describe('C17 — les Revenus d’une semaine : leur argent, différé à la cl�
   it('Revenus sous +10 % d’une rangée d’intermède : la rangée désignée sous la règle, puis l’argent majoré, différé', () => {
     const gain = (avecLaRangee: boolean) => {
       const { banc, h } = interlude();
-      if (avecLaRangee) jouerLOpDIntermede(banc.getState, banc.setState, { op: 'revenusDIntermede', pct: 10 }, [h.id], FASTE);
+      if (avecLaRangee) jouerLOpDIntermede(banc.getState, banc.setState, { op: 'revenusDIntermede', pct: 10 }, [h.id], { source: FASTE });
       const avant = banc.getState().interlude!.perHero[h.id].revenueBrass;
       pratiquer(banc.getState, h.id, REVENUS);
       banc.actions.jetLancer('activite');
