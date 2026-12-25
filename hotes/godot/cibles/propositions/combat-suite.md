@@ -186,12 +186,12 @@ exemple.
 - Le Test de Corruption tombé (LDB 19 l.47-53) : à gauche le héros et son jet de Résistance ; au centre ce que
   l'échec lui vaut, « +2 Points », et son total sur le seuil ; à droite la table de l'exposition modérée, la ligne
   tombée en cire ; `apresLeDe` du socle sur un échec (« Relancer », « Chance : +1 DR », « Pacte », « Résilience »
-  ouvertes), puis la plaque « Résistance » du flux, fermée ici : la raison se lit au survol (« Aucune Résistance
-  disponible contre cette menace. », `refus.jetFerme.sansResistance`).
-- Verbes : `jetResister('corruption')` (Talent Résistance, LDB 10 l.1016-1020 : le premier Test contre la menace
+  ouvertes), puis la plaque « Réussir d’office » du flux, fermée ici : la raison se lit au survol (« Rien ne
+  permet de décider l’issue de ce Test. », `refus.jetFerme.sansIssueOfferte`).
+- Verbes : `jetDeciderLIssue('corruption', 'reussite')` (Talent Résistance, LDB 10 l.1016-1020 : le premier Test contre la menace
   réussit d'office, une fois par séance), `jetRelancer`, `jetAjouterUnDR`, `jetPactiser`, `jetForcerLaReussite`,
   `jetValider` sur `'corruption'` (`src/noyau/flowVerbs.ts:84`).
-- À valider : la ligne tombée marquée dans la table ; « Résistance » en sixième plaque, à droite de « Résilience » ;
+- À valider : la ligne tombée marquée dans la table ; « Réussir d’office » en sixième plaque, à droite de « Résilience » ;
   la plaque ouverte est `test-de-corruption-resistance`.
 - À valider : la grande ligne dit « Échec », la conséquence `corruption` +2 dessous (aucune à la Résilience, qui dit
   « Réussite »), le DR du héros en petit (`combat.md`, « Bandeau du jet ») ; `corruption` n'a pas de pictogramme : son
@@ -199,8 +199,8 @@ exemple.
 
 ## test-de-corruption-resistance
 - Le même Test tombé pour un héros doté du Talent Résistance (Corruption) : le Talent nommé à côté du nom, la plaque
-  « Résistance » ouverte en sixième geste (LDB 10 l.1016-1020, `src/noyau/rollFlowFactory.ts:516-520`).
-- Verbes : `jetResister('corruption')` ; les autres gestes sont ceux de `test-de-corruption-tombe`.
+  « Réussir d’office » ouverte en sixième geste (LDB 10 l.1016-1020, `src/noyau/rollFlowFactory.ts:516-520`).
+- Verbes : `jetDeciderLIssue('corruption', 'reussite')` ; les autres gestes sont ceux de `test-de-corruption-tombe`.
 - À valider : le Talent écrit en étiquette à droite du nom ; Berta dotée du Talent pour l'exemple.
 
 ## test-de-corruption-resilience
@@ -361,13 +361,13 @@ exemple.
 - À valider : « Continuer » clôt toute l'étape, pas la seule rangée ; cinq plaques au pied d'un billet élargi.
 
 ## course-poursuite-en-mer-sommation
-- La sommation du navire hostile (MDG 15 l.171-173, `src/noyau/seaVoyageFlow.ts:2216-2228`) : la Cogue pirate bord
+- La sommation du navire hostile (MDG 15 l.148, `src/noyau/seaVoyageFlow.ts:2216-2228`) : la Cogue pirate bord
   à bord, le panneau « La sommation » (équipage, cargaison en cale, part pillée), et dans le bandeau celui qui décide
   pour le bord puis trois cartes : « Prendre la fuite », « Combattre », « Se soumettre », chacune avec ce qu'elle
   engage ; la plaque porte le nom de la carte choisie.
 - Verbes : `jetRegler('cascade', 'choix', clé, pid)` au clic sur une carte, `jetValider('cascade')` sur la plaque.
 - À valider : la part pillée, « 100 % · valeur maison » : `pirate-pillage-pct` (`src/data/reglesOptionnelles.json:1434`)
-  est une règle optionnelle, MDG 15 l.171-173 ne chiffrant pas l'extorsion ; Bjorn décide pour le bord, le noyau
+  est une règle optionnelle, MDG 15 l.148 ne chiffrant pas l'extorsion ; Bjorn décide pour le bord, le noyau
   prenant le meilleur à la barre (`seaDecider`) ; les décisions tiennent dans le bandeau du jet et ses cartes, le
   contenant d'événement du voyage vivant dans une page et non au socle.
 
@@ -376,7 +376,7 @@ exemple.
   bandeau « Un prisonnier à sacrifier à Stromfels » offre deux cartes, « Livrer un membre d'équipage » (Moral −2d10)
   et « Refuser » (les forbans passent à l'abordage).
 - Verbes : `jetRegler('cascade', 'choix', clé, pid)`, `jetValider('cascade')`.
-- À valider : le tribut est une mise en jeu du noyau, non chiffrée par le livre (MDG 15 l.171-173) ; « Livrer » en
+- À valider : le tribut est une mise en jeu du noyau, non chiffrée par le livre (MDG 15 l.148) ; « Livrer » en
   carte d'armée et non en cire, bien qu'elle coûte un marin.
 
 ## poursuite-terrestre

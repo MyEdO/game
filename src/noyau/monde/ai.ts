@@ -22,7 +22,6 @@
  * ÉVITEMENT du DANGER (`dangerAt` : danger-map des héros, l'ennemi fuit les cases exposées) et COHÉSION
  * légère (ne pas s'isoler de l'escouade). Aucun nouveau MODIFICATEUR de combat n'est inventé.
  */
-import { traitsPortes } from '../../engine/talentsPossedes';
 import { campOf } from '../../engine/relations';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -137,8 +136,9 @@ export interface CastableSpell {
   /** `single` (mono-cible) / `self` (sur soi) / `{area}` (ZdE, sa forme en cases, `formeDeLaZdE`). */
   shape: 'single' | 'self' | { area: FormeDeZdE };
   /** Probabilité (0..1) DÉTERMINISTE que l'incantation sur cette cible aboutisse (réussite ET DR≥NI) — `castLandProbability` ;
-   *  `null` : aucune cible désignée (ZdE à poser). LDB 43 l.139-145 */
-  landProb: (cible: Combatant | null) => number;
+   *  `null` : aucune cible désignée (ZdE à poser), ses `occupants` seuls y opposent leur Résistance à la Magie.
+   *  LDB 43 l.139-145 ; CRB 115 l.174 */
+  landProb: (cible: Combatant | null, occupants?: readonly Combatant[]) => number;
   /** Focalisation (LDB 46 l.128-132) : `ready` = sort focalisé et prêt (NI 0) ; un plan = sort d'arcane que le
    *  lanceur sait focaliser, lancé au NI 0 après `rounds` Rounds espérés ; `none` = aucune Focalisation. */
   focusState: 'none' | 'ready' | PlanDeFocalisation;
@@ -1256,13 +1256,13 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
 
   // === FORME DE COMBAT (op `transform`) — capacité SUR SOI octroyée par un trait (Métamorphose lycanthrope,
   // Middenheim p.116). La forme alternative est un buff PERSISTANT : utilité = `valeurDeLaManoeuvre` (le
-  // `transform` mesure le gain de combat réel du clone transformé). Seules les manœuvres que la barre du joueur
+  // `transform` mesure le gain de combat réel du clone transformé), à l'unité d'`attackUtility`. Seules les manœuvres que la barre du joueur
   // offre ouvertes et qui prennent l'Action concourent (`manoeuvresSurSoiOffertes`) ; l'argmax décide vs frapper. Une
   // gratuite ne remplace aucune Action : la boucle de dépense de `deciderLeTour` la joue.
-  for (const def of selfManeuversOf(traitsPortes(enemy, input.catalogue), input.catalogue)) {
+  for (const def of selfManeuversOf(enemy, input.catalogue)) {
     if (def.activation !== 'action' || !input.manoeuvresSurSoiOffertes.includes(def.id)) continue;
-    const v = valeurDeLaManoeuvre(def, enemy, [enemy], { elan: elanDe(enemy), refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue, combatants: input.combatants });
-    if (v > 0) candidates.push({ action: { kind: 'manoeuvreSurSoi', maneuverId: def.id }, kind: 'manoeuvreSurSoi', utility: v, targetId: enemy.id, coord: pos });
+    const v = valeurDeLaManoeuvre(def, enemy, [enemy], { elan: elanDe(enemy), refEnemy, horizon: HORIZON_DE_BENEFICE, catalogue: input.catalogue, combatants: input.combatants, scene: input.scene });
+    if (v > 0) candidates.push({ action: { kind: 'manoeuvreSurSoi', maneuverId: def.id }, kind: 'manoeuvreSurSoi', utility: Weff.damageDealt * v + (refEnemy ? Weff.threat * threatOf(refEnemy) : 0), targetId: enemy.id, coord: pos });
   }
 
   // === SORTS (énumération UNIFIÉE, op-driven) — un évaluateur unique, aucun planner par-catégorie ====
@@ -1315,7 +1315,9 @@ export function decisionNotee(input: EnemyTurnInput): { action: EnemyAction; uti
           if (sp.range != null && distanceEntre(echelleDe(scene), pos, center) > sp.range) continue;
           if (!losAt(center)) continue;
           const couverts = couvertureDeLaZdE(scene, forme, pos, cand, cat);
-          const net = valeurNetteDeZone(enemy, sp.data, couverts(shootableHeroes), couverts(allies), sansCible) - prix(sansCible.landProb);
+          const adverses = couverts(shootableHeroes), siens = couverts(allies);
+          const surEux = { ...sansCible, landProb: sp.landProb(null, [...adverses, ...siens]) };
+          const net = valeurNetteDeZone(enemy, sp.data, adverses, siens, surEux) - prix(surEux.landProb);
           if (!best || net > best.net) best = { center, net };
         }
         if (best && best.net > 0) candidates.push({ action: { kind: 'incantationDeZone', ...sort, center: best.center }, kind: 'incantationDeZone', utility: best.net, targetId: '', coord: best.center });

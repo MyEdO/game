@@ -3,6 +3,7 @@
  * Contre-sort, la Dissipation étendue, le NI et les chances que lit l'IA. EER 040 l.15 ; EER 084 l.7-423 ; VDM 14 l.353 ;
  * LDB 46 l.22-24, l.130-132, l.156-162 ; LDB 17 l.23-24, l.68
  */
+import { canauxDuDomaine } from '../engine/items';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SpellData } from '../data';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
@@ -57,8 +58,8 @@ function catalogueDuLieu(coeur: '4e' | '5e' = '4e'): Catalogue {
     ...BIBLIOTHEQUE,
     'arcane-phenomena.json': { ...document, phenomena: [
       ...document.phenomena,
-      lieu('puits-de-test', { niMods: [{ delta: HAUSSE, source, desc: '' }] }),
-      lieu('source-vive-de-test', { niMods: [{ delta: -1, source, desc: '' }] }),
+      lieu('puits-de-test', { niMods: [{ delta: HAUSSE, source }] }),
+      lieu('source-vive-de-test', { niMods: [{ delta: -1, source }] }),
     ] },
   }, { regles: {}, coeur });
 }
@@ -71,7 +72,7 @@ const mage = (id: string, kind: Combatant['kind'] = 'heros', domaine = 'bete'): 
   id, label: id, kind, characteristics: { intelligence: 60, 'force-mentale': 60, sociabilite: 60 }, resilience: 3, fortune: 5,
   skills: [
     { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 },
-    { id: 'focalisation', spec: domaine, characteristic: 'force-mentale', advances: 10 },
+    { id: 'focalisation', spec: canauxDuDomaine(domaine)[0], characteristic: 'force-mentale', advances: 10 },
     { id: 'priere', characteristic: 'sociabilite', advances: 10 },
   ],
   talents: [{ talentId: 'magie-des-arcanes', spec: domaine, times: 1 }, { talentId: 'beni', spec: 'sigmar', times: 1 }],

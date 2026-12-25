@@ -22,7 +22,9 @@ import { catalogueDuBanc, mettreLeMJ, ouvrirLeBanc, SANS_DEROUTE, type Banc } fr
 import { draineCascade } from './cascade.testkit';
 import { runCombatHooks } from './combatHooks';
 import { wardedAgainst } from './combat/hitModifiers';
-import { areaTargets, resolveWeaponArea } from './combatArea';
+import { areaTargets } from './combatArea';
+import { armeALaBandeDuTir } from '../engine/combat';
+import { reglesIgnorees } from '../engine/combatFeatures/dispatch';
 import { donnerUnTourNeuf, heroDuDuel, MELEE } from './combatDeTest.testkit';
 import { applyEffects } from './combatEffects';
 import {
@@ -163,18 +165,13 @@ describe('la portée d’une cible en vol', () => {
   });
 
   it('le Tir de zone lit la bande montée : Longue devient Extrême, l’Indice s’ôte des Dégâts (AA 08 l.93)', () => {
-    const perte = (altitude?: number): number => {
+    const ajout = (altitude?: number) => {
       const hero = lancer(altitude);
-      hero.pos = { x: 20, y: 5 };
-      const avant = lu('q').wounds.current;
       const weapon = { ...ARC, qualities: [{ id: 'tir-de-zone', value: 2 }] } as Weapon;
-      const seul = () => () => [lu('q')];
-      resolveWeaponArea(banc.getState, banc.setState, { attacker: hero, primaryTarget: lu('p'), weapon, damage: 9, jet: { roll: 31, critical: false }, location: 'corps', distanceTiles: 15 }, seul);
-      return avant - lu('q').wounds.current;
+      const tir = { distanceTiles: 15, rangeMeters: 20, metresPerTile: 2, ignorees: reglesIgnorees(hero, weapon, cat()), tireur: hero, cible: lu('p') };
+      return armeALaBandeDuTir(weapon, tir, cat()).degatsDeBande;
     };
-    const auSol = perte();
-    expect(auSol).toBeGreaterThan(2);
-    expect(perte(90)).toBe(auSol - 2);
+    expect([ajout(), ajout(90)]).toEqual([undefined, -2]);
   });
 
   it('la bordée prend le même cran', () => {
@@ -627,7 +624,7 @@ describe('la fumée a l’altitude de sa pose (LDB 85 l.437 ; maison #7421)', ()
 
   it('l’aperçu d’une zone vise comme sa pose : un sort le corps en vol qui tient la case, une pièce le sol dessous', () => {
     const hero = enfumer();
-    const valide = (source: 'incantation' | 'siege', a: Combatant) => placedZoneValidAt(banc.getState, { source, casterId: hero.id, rangeTiles: null }, { x: a.pos!.x, y: a.pos!.y });
+    const valide = (source: 'incantation' | 'siege', a: Combatant) => placedZoneValidAt(banc.getState, { source, casterId: hero.id, rangeTiles: null, aVue: true }, { x: a.pos!.x, y: a.pos!.y });
     expect([valide('incantation', lu('p')), valide('siege', lu('p')), valide('incantation', lu('s'))]).toEqual([true, false, false]);
   });
 

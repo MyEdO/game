@@ -135,8 +135,9 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
     const scene = trace && { ...etat.scene!, emprises: trace.emprises, batiments: trace.batiments };
     const projection = scene ? { ...etat, scene } : etat;
     const actionner = portesDuVisiteur(partie, scene);
+    const depart = ville?.adresses.find((a) => a.id === visite.adresse)?.arrivee ?? vue.case;
     const reglages: Reglages = {
-      courbe, controle, apercu, finesse: finesseDeLImmersion,
+      courbe, controle, apercu, finesse: finesseDeLImmersion, depart,
       actionnerLaPorte(porte, pied) {
         const joue = actionner(porte, pied);
         if ('refus' in joue) return joue.refus;
@@ -162,11 +163,11 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
 
 /** Monte dans `racine` la ville d'un combat au déplacement libre (`TerrainEnVue.libre`), que `plonger` fait voir de haut, sur le
  *  relevé de la ville servie sous l'id de sa scène. MyEdO/game#7456 */
-export async function ouvrirLaVilleDuCombat(racine: HTMLElement, etat: NonNullable<TerrainEnVue['libre']>, avancer: (part: number) => void): Promise<ImmersionMontee> {
+export async function ouvrirLaVilleDuCombat(racine: HTMLElement, etat: NonNullable<TerrainEnVue['libre']>, depart: Reglages['depart'], avancer: (part: number) => void): Promise<ImmersionMontee> {
   const [ressources, villes, { monterLImmersion }] = await Promise.all([servis(), lire<VillesServies>('vues/villes.json'), import('../immersion/immersion')]);
   const ville = villes[etat.scene!.id];
   if (ville?.releve) ressources.releve = dossierDuReleve(ville.base);
-  return monterLImmersion(racine, etat, ressources, { courbe: 'aucune', controle: false, finesse: finesseDeLImmersion }, undefined, avancer);
+  return monterLImmersion(racine, etat, ressources, { courbe: 'aucune', controle: false, finesse: finesseDeLImmersion, depart }, undefined, avancer);
 }
 
 export async function ouvrirLaVisite(racine: HTMLElement, visite: Visite, signal: AbortSignal, avancer: (part: number) => void): Promise<void> {

@@ -29,6 +29,7 @@ import { TABLES as rencontresDeVoyage } from './rencontresDeVoyage';
 import { TABLES as restFlow } from './restFlow';
 import { TABLES as rituelFlow } from './rituelFlow';
 import { TABLES as seaVoyageFlow } from './seaVoyageFlow';
+import { TABLES as combatArea } from './combatArea';
 import { TABLES as combatManeuvers } from './combatManeuvers';
 import { TABLES as encounterPsychFlow } from './encounterPsychFlow';
 import { TABLES as tavernFlow } from './tavernFlow';
@@ -45,6 +46,8 @@ import { TABLES as shipwreck } from './shipwreck';
 import { TABLES as roundHooks } from './combat/roundHooks';
 import { TABLES as initiativeDeCombat } from './combat/initiativeDeCombat';
 import { TABLES as turnHooks } from './combat/turnHooks';
+import { TABLES as agonie } from './combat/agonie';
+import { TABLES as cibleAcquise } from './cibleAcquise';
 import { TABLES as hitModifiers } from './combat/hitModifiers';
 import { TABLES as combatFlow } from './combatFlow';
 import { TABLES as reparationFlow } from './reparationFlow';
@@ -63,6 +66,8 @@ import { TABLES as landMarketFlow } from './landMarketFlow';
 import { TABLES as innFlow } from './innFlow';
 import { TABLES as trainDeVie } from './trainDeVie';
 import { TABLES as conscience } from './conscience';
+import { TABLES as amenagements } from './amenagements';
+import { TABLES as surmenage } from './surmenage';
 import { TABLES as personnel } from './personnel';
 import { TABLES as gages } from './gages';
 import { TABLES as travailDesCompagnies } from './travailDesCompagnies';
@@ -71,7 +76,6 @@ import { TABLES as objetsEnCombat } from './combat/objetsEnCombat';
 import { jouerLOccupant } from './combat/occupant';
 import { TABLES as deroute } from './deroute';
 import { TABLES as ecrasement } from './ecrasement';
-import { TABLES as combatArea } from './combatArea';
 import { TABLES as incendieDeCoque } from './incendieDeCoque';
 import { TABLES as reparationEnRoute } from './reparationEnRoute';
 import { TABLES as integrite } from './integrite';
@@ -80,6 +84,7 @@ import { TABLES as navireOps } from './navireOps';
 import { TABLES as sequenceCore } from './sequenceCore';
 import { TABLES as conversation } from './conversation';
 import { TABLES as horloge } from './horloge';
+import { TABLES as siegerEnVille } from './siegerEnVille';
 import { TABLES as tourDeCampagne } from './tourDeCampagne';
 import { TABLES as interactionsDExploration } from './interactionsDExploration';
 import { TABLES as lienDeLaBete } from './lienDeLaBete';
@@ -128,13 +133,17 @@ function uniques<T extends CombatHook | HitModifier>(table: string, liste: reado
 
 function assembler() {
   const appliers = disjointes('appliers',
+    agonie.appliers,
     airVoyageFlow.appliers,
     authorPerils.appliers,
     chargeDeChoc.appliers,
+    cibleAcquise.appliers,
+    combatArea.appliers,
     combatEffects.appliers,
     combatFlow.appliers,
     combatManeuvers.appliers,
     conscience.appliers,
+    surmenage.appliers,
     contactDuSort.appliers,
     corruptionFlow.appliers,
     creationEnCours.appliers,
@@ -149,7 +158,6 @@ function assembler() {
     instructionDeDestinee.appliers,
     integrite.appliers,
     ecrasement.appliers,
-    combatArea.appliers,
     incendieDeCoque.appliers,
     reparationEnRoute.appliers,
     interludeFlow.appliers,
@@ -165,6 +173,7 @@ function assembler() {
     merchantFlow.appliers,
     paieDesAmbitions.appliers,
     partyFlow.appliers,
+    amenagements.appliers,
     personnel.appliers,
     portFlow.appliers,
     poursuiteComplexe.appliers,
@@ -184,6 +193,7 @@ function assembler() {
     shipwreck.appliers,
     sites.appliers,
     tavernFlow.appliers,
+    siegerEnVille.appliers,
     tourDeCampagne.appliers,
     trainDeVie.appliers,
     gainDesRevenus.appliers,

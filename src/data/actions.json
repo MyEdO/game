@@ -1722,6 +1722,20 @@
     "rendu": null
   },
   {
+    "id": "validation-designation",
+    "type": "actions",
+    "label": "Valider",
+    "icon": "action/viser",
+    "surface": "interlude",
+    "gate": "toujours",
+    "run": "validerLaDesignation",
+    "mode": "designation",
+    "exitSafe": false,
+    "role": "valide",
+    "coutAction": "aucun",
+    "rendu": null
+  },
+  {
     "id": "sur-place",
     "type": "actions",
     "label": "Rester sur place",

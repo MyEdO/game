@@ -25,7 +25,7 @@ const ENTRIES = Object.entries(FLOW_VERBS) as [string, Entry][];
 const MULTI = ENTRIES.filter(([, w]) => w.kind === 'multi');
 
 /** Les arguments du geste de jet `v` sur `flux`, la rangée `pid` posée (`VerbesDeJet`). */
-const argsDuGeste = (flux: string, v: RollVerb, pid: string): unknown[] => (v === 'imposerLeResultat' ? [flux, 42, pid] : [flux, pid]);
+const argsDuGeste = (flux: string, v: RollVerb, pid: string): unknown[] => [flux, ...(v === 'imposerLeResultat' ? [42] : v === 'deciderLIssue' ? ['reussite'] : []), pid];
 
 const H_OWNER = 'h2'; // héros du siège 1
 const H_HOST = 'h1'; // héros du siège 0 (hôte)
@@ -104,7 +104,7 @@ describe('flux MULTI — possession par participant (dérivée de FLOW_VERBS)', 
     const s = base(FIXTURES.enfoncerLaPorte);
     for (const seat of [0, 1, 2]) {
       expect(intentAllowedFor(s, seat, 'jetLancer', ['zz-inconnu', H_OWNER]), `siège ${seat}, flux inconnu`).toBe(false);
-      expect(intentAllowedFor(s, seat, 'jetResister', ['enfoncerLaPorte', H_OWNER]), `siège ${seat}, Résistance sur la porte à enfoncer`).toBe(false);
+      expect(intentAllowedFor(s, seat, 'jetDeciderLIssue', ['enfoncerLaPorte', 'reussite', H_OWNER]), `siège ${seat}, Résistance sur la porte à enfoncer`).toBe(false);
     }
   });
 

@@ -189,6 +189,9 @@ export const facesDuD100 = (resultat: string | null): string[] => {
 /** Ce que le jet `j` éprouve, en clair : le poste que tient le héros, puis son Test, dits une fois s'ils portent le même nom. */
 export const eprouve = (j: Pick<Jet, 'poste' | 'libelle'>): string[] => [...new Set([j.poste?.nom, j.libelle])].filter((t): t is string => !!t);
 
+/** Le nom de qui jette le jet `j`, un personnage ou ce qui n'en est pas un (`Jet.porteur`) ; vide quand rien ne le dit. */
+export const quiJette = (j: Pick<Jet, 'qui' | 'porteur'>): string => j.qui ?? j.porteur ?? '';
+
 /** Le seuil du jet `j` : survolé, il montre ce qui pèse sur le jet, une influence par ligne. */
 export const seuilDuJet = (j: Pick<Jet, 'cible' | 'modificateurs'>): string => (j.modificateurs.length
   ? `<span tabindex="0" data-bulle="${esc(j.modificateurs.map((m) => [m.libelle, m.valeur].filter(Boolean).join(' ')).join('\n'))}">${esc(j.cible ?? '')}</span>`
@@ -205,7 +208,7 @@ export function campDuJet(j: Jet, d: DessinsDeLHote): string {
     : deNumerique && j.cible !== null
     ? facesDuD100(de).map((f) => d10(f)).join('') + sceau(esc(de), 'moyen', { etat: sens === 'echec' ? '' : sens })
     : deNumerique ? d10(de) : esc(de ?? '');
-  const qui = j.qui ? nom({ texte: esc(j.qui), taille: 'petit' }) : '';
+  const qui = quiJette(j) ? nom({ texte: esc(quiJette(j)), taille: 'petit' }) : '';
   return `<div class="camp-du-jet" data-element="jet" data-id="${esc(j.id)}" data-ton="${esc(j.ton)}"${j.detail ? ` data-bulle="${esc(j.detail)}"` : ''}>
     ${j.combattant ? d.portrait(j.combattant) : ''}
     <div class="lecture-du-jet"${apercuDe(j.apercu)}>${qui}${rubrique({ texte: esc(j.libelle) })}

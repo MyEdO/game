@@ -20,7 +20,7 @@ function ouvrirLeCombatDeMagie() {
   const { appel, pont } = table();
   ouvert = pont;
   const jouer = (r: Reponse): Suite => drainer(appel, r).suite;
-  fenetresVidees(appel, jouer(appel('demarrer', { scenario: 'magie', graine: 7 })));
+  fenetresVidees(appel, jouer(appel('demarrer', { scenario: 'magie', graine: 15 })));
   const suite = fenetresVidees(appel, jouer(appel('jouer', { type: CLIC_DU_CHAMP, args: [{ x: 16, y: 11 }] })));
   return { appel, jouer, suite };
 }
@@ -60,7 +60,7 @@ describe('l’incantation par le pont', () => {
     expect(suite.vue.zones['fenetre.reglages'], 'avant le jet, aucun pas de Surincantation').toEqual([]);
 
     suite = jouer(appel('jouer', enFocus(suite.vue)!.jeu));
-    expect(corps().jet, 'le jet tombe, DR +8 : Succès Stupéfiant (LDB 12 l.104-114)').toMatchObject({ resultat: '15', dr: 'DR +8', verdict: 'Succès Stupéfiant' });
+    expect(corps().jet, 'le jet tombe, DR +8 : Succès Stupéfiant (LDB 12 l.104-114)').toMatchObject({ resultat: '16', dr: 'DR +8', verdict: 'Succès Stupéfiant' });
     expect(corps().ni).toMatchObject({ texte: 'Sort · Niveau d’incantation 0' });
     expect(corps().surincantation, 'le DR +8 ouvre quatre pas de Surincantation (LDB 47 l.15)').toMatchObject({ valeur: '4 pas sur 4' });
     const contre = enFocus(suite.vue)!;

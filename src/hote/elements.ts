@@ -163,6 +163,8 @@ export interface Jet {
   ton: Ton;
   /** le nom de qui jette ; `null` quand ce qui le montre le dit déjà. */
   qui: string | null;
+  /** le nom de ce qui jette sans être quelqu'un : un navire, une armée, l'équipage (`LigneDeJet.porteur`). Le kit le rend, Godot non (`ChampDuKit`). */
+  porteur?: ChampDuKit<string>;
   /** l'id de qui jette, dont l'hôte montre le portrait (`Portrait`) ; `null` : nul ne jette, ou il est hors de vue. */
   combattant: string | null;
   /** le Test, la table ou le dé. */

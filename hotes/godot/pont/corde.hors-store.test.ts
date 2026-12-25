@@ -17,6 +17,7 @@ import { testScenarios } from '../../../src/scenes/test-scenarios/index';
 import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';
 import { isVehicle } from '../../../src/engine/coque';
 import type { Jeu } from '../../../src/noyau/index';
+import { draineEtapes } from '../../../src/noyau/cascade.testkit';
 
 const COMMITES = await modelesCommites();
 
@@ -42,6 +43,7 @@ describe('la ligne de grappin dans la vue', () => {
   it('la corde se vise à sa case au tour du héros à son contact', () => {
     const banc = ouvrirLeBanc();
     lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(testScenarios.find((s) => s.id === 'embuscade-fluviale')!, idsDeTest, banc.getState().catalogue));
+    draineEtapes(banc.getState);
     const etat = () => banc.getState() as unknown as Jeu;
     banc.getState().fenetreValider('debutDuRound');
     const battle = etat().battle!;

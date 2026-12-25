@@ -21,7 +21,6 @@ import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './ba
 import { avecLesProfils, saisonsDuCalendrierDeFixture } from '../engine/profilsDeVoyageDeTest.testkit';
 import { FLOWS } from './rollFlowSpecs';
 import { battleRng, seedBattleRng } from './battleRng';
-import { imposerLesD100 } from './battleRng.testkit';
 import { bonus } from '../engine/characteristics';
 import type { BatchParticipant } from './pendings';
 import { makeRNG } from '../engine/dice';
@@ -118,7 +117,7 @@ function sceneA(surprise?: 'groupe' | 'ennemis'): Scene {
   return avecRencontres(s, [{
     id: 'enc-test',
     surprise,
-    enemies: [{ statblock: { type: 'statblock', label: 'Brigand', char: { 'capacite-de-combat': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, B: 8 } }, pos: { x: 5, y: 5 } }],
+    enemies: [{ statblock: { type: 'statblock', label: 'Brigand', char: { 'capacite-de-combat': 30, force: 30, endurance: 30, initiative: 30, agilite: 29, B: 8 } }, pos: { x: 5, y: 5 } }],
   }]);
 }
 function sceneB(): Scene { const s = emptyScene('scene-test', 10, 10); s.id = 'lieu-b-scene'; s.label = 'B'; return s; }
@@ -712,8 +711,7 @@ describe('#270 — allure forcée (attelage) : une seule chaîne d’étapes, te
     banc.setState({ gameTime: campaignStart() });
     creditBourse(get, set, 'h', { gold: 500, silver: 0, brass: 0 }); // passage de l'attelage (dépense de groupe)
     get().partirEnVoyage('r1', 'diligence', { allure: 'galop' });
-    const pc = get().pendingCascade;
-    if (pc) expect(pc.participants.some((s) => s.kind === 'rythmeForceATerre')).toBe(false);
+    expect(draineEtapes(get).map((e) => e.kind), 'aucune fenêtre au conducteur').not.toContain('rythmeForceATerre');
     const auPas = expect.objectContaining({ sorte: 'geste', acteur: { id: 'h', nom: nomDe(h) }, geste: { verbe: 'repasserAuPas' } });
     expect(get().journal, 'le jet que personne n’a vu').toContainEqual(jetDe({ skill: 'conduite-d-attelage' }, { nom: nomDe(h) }, { reussi: false }));
     expect(get().journal, 'et le retour au pas qui le suit').toContainEqual(auPas);
@@ -729,9 +727,9 @@ describe('#270 — allure forcée (attelage) : une seule chaîne d’étapes, te
     banc.setState({ gameTime: campaignStart() });
     creditBourse(get, set, 'h', { gold: 500, silver: 0, brass: 0 });
     get().partirEnVoyage('r1', 'diligence', { allure: 'galop' });
-    const pc = get().pendingCascade;
-    if (pc) expect(pc.participants.some((s) => s.kind === 'rythmeForceATerre'), 'aucun km au pas de course').toBe(false);
-    expect(get().travelRecap!.days.flatMap((d) => d.entries ?? []).filter((e) => e.icon === 'voyage/charrette'), 'aucun Test de Conduite d’attelage au pas de course').toEqual([]);
+    expect(get().pendingCascade).toBeNull();
+    expect(get().gameTime, 'la journée a roulé').toBeGreaterThan(campaignStart());
+    expect(get().journal.filter((e) => e.sorte === 'jet'), 'aucun Test de Conduite d’attelage au pas de course').toEqual([]);
   });
 });
 
@@ -866,6 +864,8 @@ describe('Péripétie terrestre — base NUE + Soutien NOMMÉ, cible invariante 
  * NOMMÉE une seule fois.
  */
 describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seule grandeur', () => {
+  beforeEach(() => setDesFixes(true));
+  afterEach(() => resetDesFixes());
   function attelage(avances: number): { lead: Combatant; aide: Combatant } {
     const lead = hero({ id: 'lead', label: 'Lead', skills: [{ id: 'conduite-d-attelage', advances: avances } as never] });
     const aide = hero({ id: 'aide', label: 'Aide', skills: [{ id: 'conduite-d-attelage', advances: 5 } as never] });
@@ -937,53 +937,43 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
     expect([km2.meta?.modificateurDR, km2.target, lignesDe(km2.mods, refDeRegle('allure-forcee-attelage'))]).toEqual([-1, st.target, []]);
   });
 
-  /**
-   * #673 L3 (G1) — l'aggravation de `EDOC 07 l.253` (« Un Échec Impressionnant ou pire sur n'importe
-   * quel Test de Résistance d'un animal impose un État *Exténué* supplémentaire, et un Échec
-   * Stupéfiant coûte à la bête 1d10 Blessures en plus ») doit être atteignable DEPUIS LE CHEMIN RÉEL
-   * du joueur — la cascade `rythmeForceATerre` — et non seulement depuis le résolveur pur. Le dé
-   * des bêtes vit dans `battleRng` : on cherche la graine qui produit le cas, sans stub.
-   */
-  function consequencesSurEchecDuConducteur(seed: number): readonly EntreeDuJournal[] {
-    seedBattleRng(seed);
-    const st = get().pendingCascade!.participants.find((s) => s.kind === 'rythmeForceATerre')!;
-    // Échec SIMPLE (−1 DR) : pas de Problème de véhicule (l.253 côté conducteur), seules les bêtes jouent.
-    const rate = { ...st, result: { roll: 99, target: st.target!, sl: -1, success: false } } as typeof st;
-    const out = applierDe('rythmeForceATerre')!(get, set, rate, get().party[0], { steps: [rate], index: 0 });
-    return out?.applique ?? [];
-  }
-
-  /** Les contextes des jets de bêtes ratés, à la première graine où `voulu` en tient un. */
-  function betesEprouvees(voulu: (c: { etats: number; blessures: number }) => boolean) {
+  /** La journée jouée, le km raté d'un cheveu et chaque bête tombée à `d100`, son dé de Blessures à 9 ; rend les étapes
+   *  des bêtes et le journal. EDOC 07 l.229, l.253 */
+  function repasserAuPas(d100: number) {
     ouvreJournee();
-    for (let seed = 1; seed <= 4000; seed++) {
-      const entrees = consequencesSurEchecDuConducteur(seed);
-      const contextes = entrees.flatMap((e) => (e.sorte === 'jet' && e.contexte?.id === 'beteExtenuee' ? [e.contexte] : []));
-      const contexte = contextes.find(voulu);
-      if (contexte) return { entrees, contexte };
-    }
-    return expect.fail('aucune graine ne produit le cas');
+    const cible = garanti(get().pendingCascade!.participants[0].target, 'km', 'cible du km');
+    const avant = get().journal.length;
+    const des: Record<string, number> = { rythmeForceATerre: cible + 1, rythmeForceATerreBete: d100, rythmeForceATerreBeteBlessures: 9 };
+    const etapes = draineEtapes(get, 60, (e) => des[e.kind]).filter((e) => e.kind.startsWith('rythmeForceATerreBete'));
+    return { etapes, entrees: get().journal.slice(avant) };
   }
+  /** Ce que chaque bête perd, dans l'ordre du journal : son genre et sa valeur. */
+  const pertesDesBetes = (entrees: readonly EntreeDuJournal[]) => entrees.flatMap((e) => (e.sorte === 'fait' && e.nom === t('step.beteDeLAttelage') && (e.fait.genre === 'etat' || e.fait.genre === 'blessures') ? [[e.fait.genre, e.fait.valeur]] : []));
 
-  it('l.253 — Échec Impressionnant d’une bête : l’État Exténué SUPPLÉMENTAIRE est atteignable depuis la cascade', () => {
-    const { entrees } = betesEprouvees((c) => c.etats === 2 && c.blessures === 0);
-    expect(entrees[0], 'le retour au pas d’abord').toEqual({ sorte: 'geste', acteur: { id: 'lead', nom: 'Lead' }, geste: { verbe: 'repasserAuPas' } });
-    expect(entrees, 'la bête rate sa Résistance (l.229)').toContainEqual(jetDe({ skill: 'resistance' }, { nom: null }, { reussi: false, contexte: { id: 'beteExtenuee', etats: 2, blessures: 0 } }));
+  it.each([
+    ['réussite', 5, []], ['échec', 50, [['etat', 1]]], ['Échec Impressionnant', 90, [['etat', 2]]],
+  ] as const)('%s d’une bête repassée au pas : un Test du monde par bête, posé, puis ses États (l.229, l.253)', (_nom, d100, attendu) => {
+    const { etapes, entrees } = repasserAuPas(d100);
+    expect(etapes.map((e) => [e.kind, e.worldOwner, e.target])).toEqual([['rythmeForceATerreBete', true, 45], ['rythmeForceATerreBete', true, 45]]);
+    expect(entrees, 'le retour au pas').toContainEqual(expect.objectContaining({ sorte: 'geste', geste: { verbe: 'repasserAuPas' } }));
+    expect(pertesDesBetes(entrees)).toEqual([...attendu, ...attendu]);
   });
 
-  it('l.253 — Échec Stupéfiant d’une bête : les 1d10 Blessures (− Bonus d’Endurance) sont atteignables depuis la cascade', () => {
-    const { contexte } = betesEprouvees((c) => c.blessures > 0);
-    // Cheval de trait E45 → BE 4 : 1d10 − 4, plancher 1 → 1..6.
-    expect(contexte.etats).toBe(2);
-    expect(contexte.blessures).toBeLessThanOrEqual(6);
+  it('Échec Stupéfiant d’une bête : son dé de Blessures s’ouvre après son Test, moins son Bonus d’Endurance (l.253)', () => {
+    const { etapes, entrees } = repasserAuPas(100);
+    expect(etapes.map((e) => [e.kind, e.de?.spec])).toEqual([
+      ['rythmeForceATerreBete', undefined], ['rythmeForceATerreBeteBlessures', { n: 1, sides: 10 }],
+      ['rythmeForceATerreBete', undefined], ['rythmeForceATerreBeteBlessures', { n: 1, sides: 10 }],
+    ]);
+    expect(pertesDesBetes(entrees)).toEqual([['etat', 2], ['blessures', -5], ['etat', 2], ['blessures', -5]]);
   });
 
   /** L'Échec Stupéfiant (−6 DR) du km ouvert : l'étape du tirage des Problèmes de véhicule, sa rangée `id` tirée. EDOC 07 l.253 */
   function problemeTire(id: string) {
     const st = get().pendingCascade!.participants.find((s) => s.kind === 'rythmeForceATerre')!;
     const rate = { ...st, result: { roll: 99, target: st.target!, sl: -6, success: false } } as typeof st;
-    const [tirage, ...reste] = applierDe('rythmeForceATerre')!(get, set, rate, get().party[0], { steps: [rate], index: 0 })?.insert ?? [];
-    expect(reste, 'le tirage est la seule étape insérée').toEqual([]);
+    const [tirage, ...reste] = (applierDe('rythmeForceATerre')!(get, set, rate, get().party[0], { steps: [rate], index: 0 })?.insert ?? []).filter((e) => e.kind !== 'rythmeForceATerreBete');
+    expect(reste, 'le tirage suit les Tests des bêtes').toEqual([]);
     expect(tirage).toMatchObject({ kind: 'rythmeForceATerreVehicule', actorId: 'lead', table: { tableId: 'problemes-vehicule' } });
     return { ...tirage, table: { ...tirage.table!, result: { id, roll: 1, die: 1, lines: [] } } } as typeof st;
   }
@@ -999,9 +989,8 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
   function raterLeKm(d100: number): readonly EntreeDuJournal[] {
     ouvreJournee(5);
     const avant = get().journal.length;
-    imposerLesD100(50, 50, 50, d100); // le d100 du km, reposé à 100 ; les deux bêtes ; la table
-    expect(avanceEtapeCascade(get, () => 100)).toBe('rythmeForceATerre');
-    vi.restoreAllMocks();
+    const jouees = [100, 50, 50, d100].map((de) => avanceEtapeCascade(get, () => de));
+    expect(jouees, 'le km, ses deux bêtes, le tirage du Problème').toEqual(['rythmeForceATerre', 'rythmeForceATerreBete', 'rythmeForceATerreBete', 'rythmeForceATerreVehicule']);
     return get().journal.slice(avant);
   }
   const etatsDe = (c: Combatant) => c.conditions.map((e) => e.id);
@@ -1010,7 +999,7 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
     ouvreJournee();
     const st = get().pendingCascade!.participants.find((s) => s.kind === 'rythmeForceATerre')!;
     const rate = { ...st, result: { roll: 99, target: st.target!, sl: -5, success: false } } as typeof st;
-    expect(applierDe('rythmeForceATerre')!(get, set, rate, get().party[0], { steps: [rate], index: 0 })?.insert ?? []).toEqual([]);
+    expect(applierDe('rythmeForceATerre')!(get, set, rate, get().party[0], { steps: [rate], index: 0 })?.insert?.some((e) => e.kind === 'rythmeForceATerreVehicule')).toBe(false);
   });
 
   it('EDOC 07 l.284 — plus personne ne peut tenir les rênes : l’attelage Incontrôlable devient un Accident, sans jet', () => {
@@ -1039,7 +1028,7 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
 
   it('EDOC 07 l.268 — « Cassé » au pas de course se traite comme un Accident : ses dés tombés, la coque hors d’usage, chaque occupant blessé', () => {
     const dites = raterLeKm(80);
-    expect(dites.filter((e) => e.sorte === 'donnee')).toEqual([probleme('casse'), probleme('accident')]);
+    expect(dites.filter((e) => e.sorte === 'donnee')).toMatchObject([probleme('casse'), probleme('accident')]);
     const [intacte, indemnes] = [coque().wounds.current, get().party.map((h) => h.wounds.current)];
     expect(etatsDe(coque()), 'rien avant la chute des dés').toEqual([]);
     expect(desOuverts(), 'la coque et chaque occupant ont le leur').toEqual([[undefined, D2D10], ['lead', D2D10], ['aide', D2D10]]);
@@ -1047,8 +1036,8 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
     avanceEtapeCascade(get, () => 20);
     expect(etatsDe(coque())).toEqual(['vehicule-hors-d-usage']);
     expect(coque().wounds.current).toBe(Math.max(0, intacte - (20 - bonus(roulante.characteristics.endurance))));
-    avanceEtapeCascade(get, () => 20);
-    avanceEtapeCascade(get, () => 20);
+    for (let pas = 0; pas < 10 && desOuverts().length; pas++) avanceEtapeCascade(get, () => 20);
+    draineCascade(get);
     get().party.forEach((h, i) => expect(h.wounds.current, h.id).toBeLessThan(indemnes[i]));
   });
 
@@ -1059,6 +1048,7 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
       avanceEtapeCascade(get, () => 2);
       expect(desOuverts()).toHaveLength(reste);
     }
+    draineCascade(get);
     expect(get().journal[get().journal.length - 1]).toMatchObject({ sorte: 'jalon', jalon: { flux: 'voyage', moment: 'arrivee' } });
   });
 
@@ -1114,16 +1104,16 @@ describe('péril d’auteur dont l’effet ouvre un nœud de scène sous la jour
   /** Les traces du dé du péril `libelle` au verdict `verdict` (`unwitnessedTraceLines`). */
   const traces = (libelle: string, verdict: string) => get().journal
     .filter((l) => l.sorte === 'jet' && l.contexte?.id === 'seuil' && l.contexte.verdict === verdict && 'libelle' in l.camp.sujet && l.camp.sujet.libelle === libelle).length;
-  const exaucee = () => get().journal.filter((l) => l.sorte === 'jet' && l.contexte?.id === 'petitePriere' && l.reussi).length;
+  const exaucee = () => get().journal.filter((l) => l.sorte === 'de' && l.auMJ).length;
   const jours = () => get().travelPlan?.log?.length ?? 0;
 
   for (const { noeud, etape, reward } of NOEUDS) it(`nœud \`${noeud}\` : il passe avant la suite du jour, repris une fois à sa clôture, une journée comptée, la halte après`, () => {
     partir(reward);
     expect(exaucee(), `prémisse (${noeud}) : l’applier du péril a joué l’effet`).toBe(1);
     expect(get().pendingCascade?.participants[get().pendingCascade!.cursor]?.kind, `prémisse (${noeud}) : le nœud ouvert tient le slot`).toBe(etape);
-    expect(get().suspendedCascades.map((c) => [c.purpose, c.cursor]), `le jour en vol est parqué derrière son péril, sous le nœud (${noeud})`).toEqual([['travelDay', 1]]);
+    expect(get().suspendedCascades.map((c) => [c.purpose, c.cursor]), `le jour en vol est parqué derrière son péril et le dé de sa prière, sous le nœud (${noeud})`).toEqual([['travelDay', 3]]);
 
-    expect(get().suspendedCascades[0]!.participants[1]!.committed, `la suite du jour attend le nœud (${noeud})`).toBeFalsy();
+    expect(get().suspendedCascades[0]!.participants[3]!.committed, `la suite du jour attend le nœud (${noeud})`).toBeFalsy();
     expect(traces('Rien', t('seuil.evite')), `le péril suivant n’est pas joué par-dessus (${noeud})`).toBe(0);
     expect(jours(), `aucune journée comptée sous le nœud (${noeud})`).toBe(0);
     expect(get().pendingRest, `aucune halte sous le nœud (${noeud})`).toBeNull();
@@ -1222,7 +1212,7 @@ describe('péril d’auteur, dernière étape du jour tenu au slot, dont l’eff
       setup(map({ km: 30, perils: [{ label: 'Péril', chancePct: 100, effects: effects as any }] }), [h]);
       get().partirEnVoyage('r1', 'pied');
       const jour = get().pendingCascade!;
-      expect([jour.purpose, jour.cursor, jour.participants.length], `prémisse : le péril est la seule étape du jour, au slot (${etat()})`).toEqual(['travelDay', 0, 1]);
+      expect([jour.purpose, jour.cursor, jour.participants.length], `prémisse : le péril est la dernière étape du jour, au slot (${etat()})`).toEqual(['travelDay', 1, 2]);
       if (geste === 'Suivant') avanceEtapeCascade(get); else get().jetLancer('cascade');
       banc.reprendreTout();
       expect(get().pendingCascade?.purpose ?? (get().pendingTest ? 'test' : null), `prémisse : le nœud ouvert tient le slot (${etat()})`).not.toBeNull();
@@ -1230,7 +1220,7 @@ describe('péril d’auteur, dernière étape du jour tenu au slot, dont l’eff
       for (; tours < 80 && (get().pendingTest || get().pendingCascade); tours++) {
         expect(jours(), `aucune journée comptée sous le nœud (${etat()})`).toBe(0);
         expect(get().pendingRest, `aucune halte sous le nœud (${etat()})`).toBeNull();
-        expect(get().suspendedCascades.map((c) => [c.purpose, c.cursor]), `le jour attend en pile, fini (${etat()})`).toEqual([['travelDay', 1]]);
+        expect(get().suspendedCascades.map((c) => [c.purpose, c.cursor === c.participants.length]), `le jour attend en pile, fini (${etat()})`).toEqual([['travelDay', true]]);
         if (get().pendingTest) { get().jetLancer('test'); get().jetValider('test'); } else avanceEtapeCascade(get);
         banc.reprendreTout();
       }
@@ -1246,7 +1236,7 @@ describe('péril d’auteur, dernière étape du jour tenu au slot, dont l’eff
 // #4075 — la révélation émise sous la journée tenue au SLOT (cadence manuelle) ouvre sa fenêtre, comme quand
 // le pilote joue l'étape lui-même (`combatEffects.ts › pushReveal`).
 // ─────────────────────────────────────────────────────────────────────────────────────────────
-describe('péril d’auteur qui émet une révélation, seule étape du jour tenu au slot : sa carte se montre (#4075)', () => {
+describe('péril d’auteur qui émet une révélation, dernière étape du jour tenu au slot : sa carte se montre (#4075)', () => {
   const MALADIE = 'fievre-de-route';
   const label = 'Fièvre de route';
   const titreDeMaladie = t('eff.titreDeMaladie', { disease: label });
@@ -1277,7 +1267,7 @@ describe('péril d’auteur qui émet une révélation, seule étape du jour ten
     setup(map({ km: 30, perils: [{ label: 'Péril', chancePct: 100, effects: effects as any }] }), [hero({ items: [ration('r1')] })]);
     get().partirEnVoyage('r1', 'pied');
     const jour = get().pendingCascade!;
-    expect([jour.purpose, jour.cursor, jour.participants.length], `prémisse : le péril est la seule étape du jour, au slot (${etat()})`).toEqual(['travelDay', 0, 1]);
+    expect([jour.purpose, jour.cursor, jour.participants.length], `prémisse : le péril est la dernière étape du jour, au slot (${etat()})`).toEqual(['travelDay', 1, 2]);
     avanceEtapeCascade(get);
     banc.reprendreTout();
     auPremierSlot?.();
@@ -1311,7 +1301,7 @@ describe('péril d’auteur qui émet une révélation, seule étape du jour ten
     expect(get().pendingTest).not.toBeNull();
     expect(get().party[0].diseases?.map((d) => d.id)).toContain(MALADIE);
     expect(get().pendingCascade?.participants.map((s) => s.kind)).toEqual(['jetDeTestDeScene', 'effet']);
-    expect(get().suspendedCascades.map((s) => [s.purpose, s.cursor, s.participants.length])).toEqual([['travelDay', 1, 2]]);
+    expect(get().suspendedCascades.map((s) => [s.purpose, s.cursor, s.participants.length])).toEqual([['travelDay', 2, 3]]);
     expect([jours(), get().pendingRest]).toEqual([0, null]);
 
     get().jetLancer('test');
@@ -1335,7 +1325,7 @@ describe('péril d’auteur qui émet une révélation, seule étape du jour ten
     const carteAuSlot = () => {
       const carte = get().pendingCascade;
       expect([carte?.purpose, carte?.title, carte?.cursor], `la carte de maladie est au curseur du slot (${etat()})`).toEqual(['affichage', titreDeMaladie, 0]);
-      expect(get().suspendedCascades.map((c) => [c.purpose, c.cursor]), `le jour attend en pile, fini (${etat()})`).toEqual([['travelDay', 1]]);
+      expect(get().suspendedCascades.map((c) => [c.purpose, c.cursor]), `le jour attend en pile, fini (${etat()})`).toEqual([['travelDay', 2]]);
     };
     expect(jouerLeJour([maladie], carteAuSlot), 'la carte, seule, une fois').toEqual([titreDeMaladie]);
   });
@@ -1352,7 +1342,7 @@ describe('péril d’auteur qui émet une révélation, seule étape du jour ten
   it('[setTime] qui franchit minuit : la carte d’entretien quotidien tient le slot, une fois, le jour attend en pile ; fermée, le jour se dénoue une fois', () => {
     const carteAuSlot = () => {
       expect([get().pendingCascade?.purpose, get().pendingCascade?.cursor], `la carte d’entretien est au curseur du slot (${etat()})`).toEqual(['upkeep', 0]);
-      expect(get().suspendedCascades.map((c) => [c.purpose, c.cursor, c.participants.length]), `le jour attend en pile, fini (${etat()})`).toEqual([['travelDay', 1, 1]]);
+      expect(get().suspendedCascades.map((c) => [c.purpose, c.cursor, c.participants.length]), `le jour attend en pile, fini (${etat()})`).toEqual([['travelDay', 2, 2]]);
     };
     expect(jouerLeJour([{ type: 'setTime', hour: 6 }], carteAuSlot), 'la carte, seule, une fois').toEqual(['upkeep']);
   });

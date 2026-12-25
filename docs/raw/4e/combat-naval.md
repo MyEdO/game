@@ -427,7 +427,7 @@ son propre feu, par un Test d'**Athlétisme Intermédiaire (+0)** : un État, et
 
 ## Critiques de gréement et propulsion
 
-**Sources RAW.** `MDG 13 l.710-718` · `l.664-692` · `MDG 14 l.9-19`, `l.116-124` · `MDG 15 l.57-78`, `l.152-153`, `l.304-306` · `LDB 12 l.170-176`.
+**Sources RAW.** `MDG 13 l.710-718` · `l.664-692` · `MDG 14 l.9-19`, `l.116-124` · `MDG 15 l.57-78`, `l.143`, `l.304-306` · `LDB 12 l.170-176`.
 
 | d10 | Critique | Mouvement à la voile | Tests de Voile |
 |---|---|---|---|
@@ -444,7 +444,7 @@ Le Test est commun à tous les mâts brisés du navire. Une seule voile improvis
 de sa vitesse normale. Les autres avaries bloquantes continuent de s’appliquer et les mâts se
 réparent complètement à terre. [Arbitrage utilisateur du 28 novembre 2026](https://github.com/MyEdO/game/issues/4111#issuecomment-7244859573)
 
-Pendant « Bateau endommagé », le navire subit un Coup Critique de localisation aléatoire (`MDG 15 l.152-153`). Appliquer les effets de la rangée (`MDG 13 l.664`). La procédure de voyage rapide dispense des dégâts d’Éclats et des coups à l’Équipage parce que les pertes de son tableau les couvrent déjà (`MDG 15 l.49-51`).
+Pendant « Bateau endommagé », le navire subit un Coup Critique de localisation aléatoire (`MDG 15 l.143`). Appliquer les effets de la rangée (`MDG 13 l.664`). La procédure de voyage rapide dispense des dégâts d’Éclats et des coups à l’Équipage parce que les pertes de son tableau les couvrent déjà (`MDG 15 l.49-51`).
 
 **État du code.** Les rangées portent les effets de Mouvement et de DR. Le navire garde la clé de
 la rangée jusqu’à sa réparation. Les anciennes notes de sauvegarde restent affichées et réparables.

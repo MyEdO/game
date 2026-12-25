@@ -52,9 +52,11 @@ describe('objets `{ id, spec }` du registre', () => {
     expect(parserSousCatalogue(facilitationSchema, { hasSkill: { id: 'zorglub' } }, catalogueDuProcessus()).success).toBe(false);
     expect(parserSousCatalogue(facilitationSchema, { hasSkill: { id: 'athletisme', spec: 'zorglub' } }, catalogueDuProcessus()).success).toBe(false);
     expect(parserSousCatalogue(facilitationSchema, { hasSkill: { id: 'athletisme' }, steps: 1 }, catalogueDuProcessus()).success).toBe(true);
-    const opposeA = (attackerSkill: string) => parserSousCatalogue(flowTestSchema, { characteristic: 'force', difficulty: 'intermediaire', opposed: { attacker: 'force', attackerSkill } }, catalogueDuProcessus()).success;
-    expect(opposeA('zorglub')).toBe(false);
-    expect(opposeA('athletisme')).toBe(true);
+    const opposeA = (attackerSkill: { id: string; spec?: string }) => parserSousCatalogue(flowTestSchema, { characteristic: 'force', difficulty: 'intermediaire', opposed: { attacker: 'force', attackerSkill } }, catalogueDuProcessus()).success;
+    expect(opposeA({ id: 'zorglub' })).toBe(false);
+    expect(opposeA({ id: 'athletisme' })).toBe(true);
+    expect(opposeA({ id: 'representation', spec: 'danser' })).toBe(true);
+    expect(opposeA({ id: 'athletisme', spec: 'zorglub' })).toBe(false);
     const competence = (c: object) => parserSousCatalogue(conditionSchema, { kind: 'skill', ...c }, catalogueDuProcessus()).success;
     expect(competence({ id: 'crochetage', advances: 5, who: 'any' })).toBe(true);
     expect(competence({ id: 'zorglub' })).toBe(false);

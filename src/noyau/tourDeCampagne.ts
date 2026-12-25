@@ -103,6 +103,7 @@ import {
   refusDuTrajet,
   vitesseAPied,
   seuilDEtape,
+  seuilPasse,
   travelArrivalCare,
   type DevisDeTrajet,
 } from './travelFlow';
@@ -187,6 +188,7 @@ import {
 } from './garde';
 import { pourvoirLesPostes, remplacerLesMorts } from './chefsDePoste';
 import { compterLHumeur, suivreLHumeur } from './humeurDesLieux';
+import { tenirLesConseils } from './affairesDeVille';
 import { lignesDeLaSolde, retenirLaTroupe, solderLesTroupes } from './soldeDesTroupes';
 import { avancerLesTravaux, ordonnerLesTravaux, puissanceDesTravaux } from './travauxDuLieu';
 import { ajouterLaPossession } from './possessionsFlow';
@@ -194,7 +196,7 @@ import { battleOutcome, clampMight, mightReduction, puissancesDeDepart, type Iss
 import { buildActorView } from '../engine/actorView';
 import type { ActorView } from '../engine/flowCore';
 import { corruptionGain } from '../engine/corruption';
-import { fateSaveOrDie } from '../engine/fortune';
+import { fateSaveOrDie, survivreParLeDestin } from '../engine/fortune';
 import { derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { Applique } from '../engine/faits';
@@ -367,8 +369,8 @@ export function refusDuReglageDuTour(r: ReglageDuTour, s: Pick<Jeu, 'worldMap' |
 }
 
 /** Ce qui refuse les compagnies de départ de la carte `carte` (`MapPlace.compagnies`) sous les profils `profils` que le jeu
- *  déclare et les Ambitions `ambitions` du narratif : une compagnie d'un profil qu'il ne déclare pas ; une Ambition
- *  (`CompagnieDeDepart.ambitionId`) que le narratif ne déclare pas, personnelle, ou donnée sous un profil sans ordres ;
+ *  déclare et les Ambitions `ambitions` de la partie : une compagnie d'un profil qu'il ne déclare pas ; une Ambition
+ *  (`CompagnieDeDepart.ambitionId`) qu'elle n'a pas, personnelle, ou donnée sous un profil sans ordres ;
  *  `null` si elles sont admises. MyEdO/game#7020 */
 export function refusDesCompagniesDeDepart(carte: Pick<WorldMap, 'places'>, profils: ProfilsDeCompagnie<Livre>, ambitions: readonly Pick<Ambition, 'id' | 'sorte'>[], cat: Catalogue): RaisonDuRefus | null {
   for (const lieu of carte.places) {
@@ -377,7 +379,7 @@ export function refusDesCompagniesDeDepart(carte: Pick<WorldMap, 'places'>, prof
       if (ambition === undefined) continue;
       const entree = ambitions.find((a) => a.id === ambition);
       if (!entree) return { motif: 'ambitionInconnue', lieu: dataLabel(lieu.label), compagnie: dataLabel(compagnie), ambition };
-      if (sorteDe(entree, cat).portee === 'heros') return { motif: 'ambitionPersonnelle', lieu: dataLabel(lieu.label), compagnie: dataLabel(compagnie), ambition };
+      if (sorteDe(entree, { ambitionsPrises: [], catalogue: cat }).portee === 'heros') return { motif: 'ambitionPersonnelle', lieu: dataLabel(lieu.label), compagnie: dataLabel(compagnie), ambition };
       if (!profils[profil]!.ordres) return { motif: 'ambitionSansOrdres', lieu: dataLabel(lieu.label), compagnie: dataLabel(compagnie), ambition, profil };
     }
   }
@@ -1093,7 +1095,7 @@ const partFaite = (tr: MarcheDuTour, t: number): number =>
  *  ce seuil (`minuteDeMarche`) ; `null` s'il ne le passe pas avant son arrivée. PUR. */
 function minuteDuSeuil(tr: MarcheDuTour, seuil: number, total: number): number | null {
   let m = tr.depart + minuteDeMarche((seuil / total) * tr.heures, tr.H);
-  while (m < tr.arrivee && !(seuil < partFaite(tr, m) * total)) m++;
+  while (m < tr.arrivee && !seuilPasse(seuil, partFaite(tr, m) * total)) m++;
   return m < tr.arrivee ? m : null;
 }
 
@@ -2353,13 +2355,19 @@ const hommesParCamp = (s: Jeu, r: Extract<RencontreDuTour, { camps: unknown }>):
 /** Les pertes de chaque camp de la rencontre `rencontre`, dont la Puissance passe de `depart` à `finale` : la part perdue lui tue autant
  *  de ses hommes debout, arrondie au plus proche, et au plus un par homme debout de l'autre camp : ses hommes en nombre
  *  (`perdreDesHommes`, fait `pertes`) et ses membres au prorata, ceux-ci du dernier au premier par le Destin
- *  (`fateSaveOrDie`, l'op `kill`), sauf ceux que tient un joueur (`tenuParUnHumain`). Rend ce que le Destin a appliqué, écrit
+ *  (`fateSaveOrDie`, l'op `kill`), le Point de Destin dépensé d'office (`survivreParLeDestin`),
+ *  sauf ceux que tient un joueur (`tenuParUnHumain`). Rend ce que le Destin a appliqué, écrit
  *  au journal. Le chef `abattu` à la bataille tombe d'abord, compté parmi les morts de son camp. Valeur maison. MyEdO/game#7672 */
 function subirLesPertes(get: Get, set: Set, rencontre: Extract<RencontreDuTour, { camps: unknown }>, puissances: readonly { depart: number; finale: number }[], abattu?: Combatant): Applique {
   const a: Applique = [];
   const cat = catalogueDu(get());
   const debout = hommesParCamp(get(), rencontre);
-  const chefMort = abattu !== undefined && !fateSaveOrDie(abattu, { genre: 'effet', source: REGLE_DE_L_ESCARMOUCHE }, null, false, a, cat);
+  const tombe = (h: Combatant): boolean => {
+    const vit = fateSaveOrDie(h, { genre: 'effet', source: REGLE_DE_L_ESCARMOUCHE }, null, false, a, cat);
+    if (h.mortEnSuspens) survivreParLeDestin(h, null, false, a, cat);
+    return !vit;
+  };
+  const chefMort = abattu !== undefined && tombe(abattu);
   rencontre.camps.forEach((camp, i) => {
     const membres = camp.flatMap((id) => membresDebout(get(), id));
     const { depart, finale } = puissances[i];
@@ -2369,7 +2377,9 @@ function subirLesPertes(get: Get, set: Set, rencontre: Extract<RencontreDuTour, 
     for (const { compagnie, hommes: perdus } of perdreDesHommes(get, set, camp, autres - enFiches)) {
       journaliser(get, { genre: 'pertes', numero: get().tourDeCampagne!.numero, compagnie: designeLaCompagnie(get(), compagnie), hommes: perdus });
     }
-    for (const h of membres.slice(membres.length - enFiches).reverse()) if (!tenuParUnHumain(get(), h.id)) fateSaveOrDie(h, { genre: 'effet', source: REGLE_DE_L_ESCARMOUCHE }, null, false, a, cat);
+    for (const h of membres.slice(membres.length - enFiches).reverse()) {
+      if (!tenuParUnHumain(get(), h.id)) tombe(h);
+    }
   });
   set(touchActors(get()));
   if (a.length) get().ecrireAuJournal(a);
@@ -2441,11 +2451,14 @@ function ouvrirLeRound(get: Get, set: Set, rencontre: Extract<RencontreDuTour, {
   const s = get();
   const cat = catalogueDu(s);
   const stake = derivedStake(REGLE_DE_L_ESCARMOUCHE, cat);
-  const steps = ([0, 1] as const).map((camp) => garanti(monoStep({
+  const steps = ([0, 1] as const).map((camp) => {
+    const compagnies = dataLabel(listeEt(rencontre.camps[camp].map((id) => designeLaCompagnie(s, id).nom)));
+    return garanti(monoStep({
     id: `escarmouche-${rencontre.fait}-${round}-${camp}`, kind: 'escarmoucheDeRencontre',
-    label: dataLabel(listeEt(rencontre.camps[camp].map((id) => designeLaCompagnie(s, id).nom))), rollLabel: libelleDuTeste({ puissance: true }, cat),
-    difficulty: 'intermediaire', stake, monde: true, ligne: { valeur: puissances[camp], surLaCible: lignesDeLaSolde(s, rencontre.camps[camp]) }, teste: { puissance: true }, meta: { roundDeBataille: round },
-  }, cat), camp, 'Test de Puissance de l’escarmouche'));
+    label: compagnies, rollLabel: libelleDuTeste({ puissance: true }, cat),
+    difficulty: 'intermediaire', stake, monde: compagnies, ligne: { valeur: puissances[camp], surLaCible: lignesDeLaSolde(s, rencontre.camps[camp]) }, teste: { puissance: true }, meta: { roundDeBataille: round },
+  }, cat), camp, 'Test de Puissance de l’escarmouche');
+  });
   openSequence(get, set, { title: t('mbf.testSpectaculaire'), purpose: 'test', steps });
 }
 
@@ -2619,10 +2632,15 @@ export const TABLES = {
     solderLesTroupes: (get, set, fin) => (sequenceEnAttente(get()) ? confierLaSuite(set, [fin]) : solderLesTroupes(get, set, get().tourDeCampagne!.debut)),
     /** L'humeur des habitants des lieux au terme d'un tour (`noyau/humeurDesLieux.ts`) — verbe de CLÔTURE (#1508). MyEdO/game#7672 */
     compterLHumeur: (get, set) => compterLHumeur(get, set),
-    /** Ce que l'humeur comptée fait au tour, puis les travaux que les factions ordonnent — verbe de CLÔTURE (#1508). MyEdO/game#7672 */
+    /** Ce que l'humeur comptée fait au tour, les affaires des villes (`noyau/affairesDeVille.ts`), puis les travaux que les factions ordonnent — verbe de CLÔTURE (#1508). MyEdO/game#7672 */
     suivreLHumeur: (get, set) => {
       suivreLHumeur(get, set);
-      ordonnerLesTravaux(get, set, (garde, lieu) => forcesHostiles(get(), garde).compagnies.has(lieu));
+      const menacee = (garde: Compagnie, lieu: IdDeLieu) => forcesHostiles(get(), garde).compagnies.has(lieu);
+      tenirLesConseils(get, set, get().tourDeCampagne!.debut, (lieu) => {
+        const garde = gardeDuLieu(get(), lieu);
+        return garde !== undefined && menacee(garde, lieu);
+      });
+      ordonnerLesTravaux(get, set, menacee);
     },
     /** Des compagnies à lever, l'une après l'autre — verbe de CLÔTURE (#1508). MyEdO/game#7467 */
     leverDesCompagnies: (get, set, levee) => leverDesCompagnies(get, set, levee),

@@ -34,6 +34,7 @@ export const FICHE_DE_TEST: { [R in Regle]: Record<Cle<R>, [string, Difficulty]>
   'temps-de-voyage': { 'marche-forcee': ['athletisme', 'difficile'] },
   'bras-de-fer-en-ville': { initier: ['commandement', 'difficile'], 'tenir-tete': ['charme', 'complexe'] },
   'cout-de-la-guerre': { retenir: ['charme', 'difficile'] },
+  'peser-sur-un-conseil': { charme: ['commandement', 'difficile'], intimidation: ['ragot', 'complexe'] },
   'chasse-a-l-homme': {
     sommer: ['charme', 'difficile'], 'sommer-sous-termes-favorables': ['commandement', 'complexe'], 'refuser-de-se-rendre': ['resistance', 'complexe'],
     poursuivre: ['escalade', 'complexe'], fuir: ['esquive', 'difficile'],
@@ -44,6 +45,7 @@ export const FICHE_DE_TEST: { [R in Regle]: Record<Cle<R>, [string, Difficulty]>
   },
   detroussement: { menacer: ['commandement', 'difficile'], 'tenir-bon': ['resistance', 'complexe'] },
   poursuite: { 'a-pied': ['chevaucher', 'difficile'], 'en-selle': ['athletisme', 'complexe'], 'a-l-attelage': ['escalade', 'complexe'] },
+  'guerison-des-blessures': { 'aide-medicale': ['soin-aux-animaux', 'complexe'] },
   'traitement-des-maladies': { 'protection-du-soignant': ['soin-aux-animaux', 'difficile'] },
   'creation-d-artefact': { enchanter: ['recherche', 'difficile'], 'achever-la-magie': ['evaluation', 'complexe'], 'achever-l-ouvrage': ['perception', 'difficile'] },
   'sort-de-contact': { toucher: ['escamotage', 'complexe'] },

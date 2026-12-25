@@ -40,10 +40,16 @@ type Lot = MarcheEnVue['cargaison'][number]['lots'][number];
 type Porteur = MarcheEnVue['porteurs'][number];
 
 /** Ce que la page du commerce tient hors de la partie : le service ouvert, la chose montrée, la voie prise, ce qui se prépare à
- *  quai, le choix retenu avant de se jouer. */
-export interface TenueAuCommerce extends Omit<CompositionAQuai, 'embauche'> { service?: string; choisi?: string; voie?: string; recrues?: number; retenue?: string }
+ *  quai ou au lieu tenu (`./lieuTenu`), le choix retenu avant de se jouer, ce que les autres services du conseil reprennent (`sujet`). */
+export interface TenueAuCommerce extends Omit<CompositionAQuai, 'embauche'> { service?: string; choisi?: string; voie?: string; recrues?: number; hommes?: number; retenue?: string; sujet?: { choisi?: string | undefined; voie?: string | undefined } }
 
-/** Le verbe d'un réglage que la page tient (`TenueAuCommerce`) : `recrues`, `tonneaux`, ou les rations du vivre, l'Enc du carburant nommé. */
+/** La tenue `tenue` à l'ouverture du service `service` : l'affaire que l'on quitte et sa décision restent le `sujet` des autres (`./villeGouvernee`). */
+export const auService = ({ service: avant, choisi, voie, sujet }: TenueAuCommerce, service: string): TenueAuCommerce => {
+  const reste = avant === undefined || avant === 'affaires' ? { choisi, voie } : sujet;
+  return { service, ...(service === 'affaires' ? reste : {}), ...(reste ? { sujet: reste } : {}) };
+};
+
+/** Le verbe d'un réglage que la page tient (`TenueAuCommerce`) : `recrues`, `hommes`, `tonneaux`, ou les rations du vivre, l'Enc du carburant nommé. */
 export const PREPARER = 'preparerAQuai';
 
 /** La tenue `tenue` après le réglage `jeu` ; `null` : il se joue dans la partie. */
@@ -55,10 +61,13 @@ export function preparerAQuai(tenue: TenueAuCommerce, jeu: JeuDeLElement): Tenue
 }
 
 const enc = (n: number) => t('ecran.marche.enc', { enc: n });
-const page = (nom: string, titre: string, sous: string, elements: Element[], note?: string): Entite =>
+/** La page d'un service : son ruban `titre`, son nom, sous lui `sous`, ses `elements`, la `note` de ses gestes. */
+export const page = (nom: string, titre: string, sous: string, elements: Element[], note?: string): Entite =>
   entite('page', nom, [ligne('titre', titre), ligne('sous', sous), ...(note ? [ligne('note', note)] : []), ...elements]);
-const avecIcone = <E extends Entite | Bouton | Puce>(e: E, icone: IconId | undefined): E => (icone ? { ...e, icone } : e);
-const curseur = (id: string, libelle: string, [valeur, min, max]: [number, number, number], jeu: { type: string; args: unknown[] }, plus: Partial<Curseur> = {}): Curseur =>
+/** `e` au dessin `icone`, s'il en a un. */
+export const avecIcone = <E extends Entite | Bouton | Puce>(e: E, icone: IconId | undefined): E => (icone ? { ...e, icone } : e);
+/** Un nombre à régler, de `min` à `max` ; `jeu`, le geste qui le retient. */
+export const curseur = (id: string, libelle: string, [valeur, min, max]: [number, number, number], jeu: { type: string; args: unknown[] }, plus: Partial<Curseur> = {}): Curseur =>
   ({ type: 'curseur', id, ton: 'neutre', libelle, valeur, min, max, pas: 1, verbe: jeu.type, arguments: jeu.args, refus: null, ...plus });
 
 /** La charge d'un porteur, sa place libre en texte ; `ajout`, ce que l'achat y mettrait. */

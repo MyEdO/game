@@ -6,7 +6,7 @@ Sources au dépôt : trois écrans de `sources/maquettes/`, chacun la liste de s
 `sources/maquettes/maquette.ts`, dessinés par `sources/rendu.html` (`node scripts/maquettes/rendre.mjs <écran> <sortie.png>
 --format 16:9 [--etat <état>]`) : `halle` (`halle-achat`, `halle-vente`, et `la-main`, la halle vue d'un invité, au compte rendu de `outils.md`), `marchandage` (`marchandage-avant-le-de`,
 `marchandage`) et `port` (`port`, `port-negoce`, `port-achat`, `port-chantier`, `port-recrutement`,
-`port-recrutement-surcharge`, `port-avitaillement`). Le kit les dessine sur les zones de l'hôte (`src/hote/commerce.ts`,
+`port-recrutement-surcharge`, `port-avitaillement`), et `tenir-un-lieu` et `gouverner-une-ville` (sections du même nom). Le kit les dessine sur les zones de l'hôte (`src/hote/commerce.ts`,
 `src/hote/arrivee.ts`) : gabarits `commerce` (`hotes/kit/commerce.ts`) et `escale` (`hotes/kit/escale.ts`, le port vu comme
 un lieu et les trois arrivées de `voyage.md`), l'achat et la vente composés par `sources/maquettes/negoce.ts` ; le Marchandage
 est la fenêtre du jet du kit (`hotes/kit/tour.ts`) à la place du groupe. Les décors de la halle et du quai et la carte du
@@ -148,7 +148,7 @@ bandeau de jet opposé est celui du combat.
   voie choisie armée, les parts (2 CO chacun), « Réparer la coque ».
 - Verbes : `reparerLeNavire()`, `reparerParLeGroupe()`, `carenerLeNavire()`, `installerLAmelioration(traitId, units?)`.
 - RAW : réparation 1 CO par Blessure, 1d10 heures MDG 13 l.643 ; par le groupe, Charpentier −10 MDG 13 l.641,
-  pièces détachées MDG 15 l.306 ; Salissures MDG 13 l.144-159 ; Améliorations MDG 12 l.195-364 ; pose MDG 15 l.255.
+  pièces détachées MDG 15 l.306 ; Salissures MDG 13 l.144-159 ; Améliorations MDG 12 l.195-364 ; pose MDG 15 l.254.
   Code : `src/noyau/seaVoyageFlow.ts` (`devisDeChantier`, `reparerAuPort`, `reparerParLeGroupe`,
   `portCareenVessel`, `installerLAmelioration`).
 - À valider : une voie à la fois, pas de devis cumulé ; la durée de pose (1d10 jours) et le Métier 50 du constructeur
@@ -178,6 +178,26 @@ bandeau de jet opposé est celui du combat.
 - À valider : les jours de vivres que l'achat donne à l'équipage ne sont pas montrés (aucun lecteur ne les sert) ;
   l'Encombrement des vivres dans la cale non montré.
 - À valider (#4585) : la cale du port dit ses vivres et son eau douce sur une ligne.
+
+## tenir-un-lieu (2026-12-24, #7672)
+- Le lieu dont le groupe voit les hommes, au gabarit `commerce` : `sources/maquettes/tenir-un-lieu.ts`, cinq états validés
+  le 2026-12-24 (`../validees.json`). `lieu-hommes` : les hommes par poste, ceux que l'on mobilise ou que l'on laisse, leur
+  solde ; `lieu-travaux` : les travaux de défense et leur équipe ; `lieu-chefs` : un chef par poste, qui prend ou quitte sa
+  place ; `lieu-habitants` : ce que la semaine fait à la Popularité, l'indemnité ; `lieu-vu-du-dehors` : le lieu qu'un autre commande.
+- Le décor `champ` est celui de la bataille de masse (`decorDeLaBataille`, `hotes/kit/bataille.ts`).
+- Zones : `src/hote/lieuTenu.ts`, sur `src/noyau/lieuTenuEnVue.ts`. Verbes : `affecterDesHommes`, `prendreLePoste`,
+  `quitterLeCommandement`, `indemniserLesHabitants`.
+- RAW : travaux EERC 103 l.11-41 ; corvée EERC 104 l.25 ; habitants EERC 108 l.5-39.
+
+## gouverner-une-ville (2026-12-24, #7769)
+- La ville dont le groupe voit le conseil, au gabarit `commerce` : `sources/maquettes/gouverner-une-ville.ts`, quatre états
+  validés le 2026-12-24 (`../validees.json`). `conseil-qui-vote` : l'affaire à trancher, ses issues et leurs voix ;
+  `seigneur-sous-influence` : les voix du conseil et comment peser sur l'une d'elles ; `charge-a-prendre` : les sièges, celui
+  qu'un héros brigue ; `ville-que-l-on-gouverne` : l'humeur, la caisse, et les règles qu'un élu propose de changer.
+- Le décor `salle` est celui des soins entre héros, la salle qui recule derrière eux.
+- Zones : `src/hote/villeGouvernee.ts`, sur `src/noyau/villeEnVue.ts`. Verbes : `src/noyau/siegerEnVille.ts`.
+- « Écarter la rivale » attend l'intrigue (#7489).
+- RAW : EERC 100 l.63 ; MCLB 02 l.2304 ; MSR 04 l.303-307 ; EDOC 05 l.238-240 ; EDO 10 l.23-39.
 
 ## Non dessiné
 - L'achat à l'échoppe (acte individuel, payé par l'acheteur, #3004) n'a pas d'image dans cette famille.

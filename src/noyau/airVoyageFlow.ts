@@ -755,7 +755,7 @@ export function continueAirDayAfterCascade(get: Get, set: Set, done?: PendingCas
     },
   };
   patchVol(get, set, { jour: undefined, pendingFinish: recap, jusqua: jour.heure });
-  const sante = avancerLeTrajet(get, set, minutesDuJour(jour, gameTime, estArrive(plan) || estEcrase(get()), catalogue), 'air');
+  const sante = avancerLeTrajet(get, minutesDuJour(jour, gameTime, estArrive(plan) || estEcrase(get()), catalogue), 'air');
   if (sante.length) return void jouerLaJournee(get, set, sante, { title: t('air.titreDeLaJournee'), purpose: 'airHealth' }, traverseeCommandee(get()));
   continueAirDayAfterHealth(get, set);
 }

@@ -3,7 +3,7 @@
  * Fonctions PURES de l'état lu (engine + path/footprint/zones/scene) ;
  * les gestes qui écrivent la bataille vivent dans `combatPlacement.ts`.
  */
-import { campOf } from '../../engine/relations';
+import { campOf, effectivelyHostile } from '../../engine/relations';
 import type { BattleState } from '../etat';
 import type { Combatant, EffectSource } from '../../engine/types';
 import { DIR8_DELTA, secteurDe, type Dir8 } from '../../geometry/dir8';
@@ -13,18 +13,21 @@ import { Pt, MoveEnv, tileKey, tileFromKey, pointDeCase, climbTraverseFor, walkC
 import {
   auContact,
   debordDuCorps,
+  distanceDeContact,
   EN_DECA_M,
   footprintTiles,
   footprintN,
-  footprintsOverlap,
   occupiesTile,
   porteParLaScene,
   rayonDeLEntite,
   rayonDuCorps,
+  footprintsOverlap,
 } from './footprint';
-import { espaceDeLaScene, memeNiveau, type CorpsEnPlace } from './espaceDeLaScene';
+import { espaceDeLaScene, memeNiveau, type CorpsEnPlace, type PiedPose } from './espaceDeLaScene';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import { inBattleId } from './combatants';
+import { adversairesEngages } from '../combat/surnombre';
+import { losClear, pointVise, type CorpsVise } from './lineOfSight';
 import { sizeGap } from '../../engine/size';
 import { requiredTerrains } from '../../engine/ops';
 import { isOutOfAction } from '../../engine/conditions';
@@ -450,6 +453,18 @@ export function combatantsWithinRadius(
 /** Les combattants de `pool` que la pose couvre, encore au combat, à son altitude. LDB 47 l.28 ; LDB 85 l.437 */
 export function occupants(scene: Scene | null, pool: readonly Combatant[], { centre, cases }: Required<PoseDeZone>, cat: Catalogue): Combatant[] {
   return combatantsWithinRadius(scene, centre, centre.altitude, 0, pool, (c) => !isOutOfAction(c, cat) && casesCouvrent(cases, c.pos!, scene, cat), () => 0);
+}
+
+/** Les adversaires en action d'`auteur` que son choix peut désigner : Engagés avec lui, à `portee` mètres, en Ligne de Vue à
+ *  travers `fumees`. HEPG 30 ; TOS 29 ; SWC 04 l.147 */
+export function adversairesADesigner({ scene, combatants, fumees }: { scene: Scene | null; combatants: readonly Combatant[]; fumees: readonly PartDeZone[] }, auteur: Combatant, { engages, portee, enVue }: { engages?: true; portee?: number; enVue?: true }, cat: Catalogue): Combatant[] {
+  const depuis = auteur.pos && { ...auteur.pos, altitude: auteur.altitude };
+  const voit = (de: PiedPose, vers: CorpsVise): boolean => !scene || losClear(scene, de, vers, fumees, cat);
+  const auContactDe = engages && adversairesEngages({ active: auteur, battle: { combatants } }, cat);
+  return !depuis ? [] : combatants.filter((c) => c.pos && !isOutOfAction(c, cat) && effectivelyHostile(auteur, c)
+    && (!auContactDe || auContactDe.includes(c))
+    && (portee === undefined || distanceDeContact(scene, auteur, c, cat) * sceneMetresPerTile(scene) <= portee)
+    && (!enVue || !scene || voit(depuis, pointVise(scene, depuis, c, voit, cat))));
 }
 
 /** Ce qui bloque la Ligne de Vue (zones opaques : Fumée du Souffle…) — L11 : lu de `battle.zones`. */

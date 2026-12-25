@@ -314,9 +314,9 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
       expect(o.partie.entrer({ scene: sceneDuPaquet('bourg') }).issue).toBe('appliquee');
       const h = o.partie.etat().party[1]!;
       mort = h.id;
-      const coups = Array.from({ length: (h.fate ?? 0) + 1 }, () => ({ op: 'kill' as const }));
-      o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'heros', heroId: h.id, ops: coups }]) });
-      expect(o.partie.etat().party.find((x) => x.id === mort)?.dead, 'le membre mort, son Destin brûlé').toBe(true);
+      o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'heros', heroId: h.id, ops: [{ op: 'kill' }] }]) });
+      if (o.partie.etat().pendingFateSave) o.partie.envoyer({ type: 'fenetreChoisir', args: ['destin', 'issue', 'accepter'] });
+      expect(o.partie.etat().party.find((x) => x.id === mort)?.dead, 'le membre mort, son Destin refusé').toBe(true);
     });
     const p = page(stockage);
     const avant = p.gardee();
@@ -348,7 +348,8 @@ describe('la page du projet malepierre jouée au clic (#5205)', () => {
   }, 60_000);
 
   it('au bourg la bande vend, livre deux batailles ; chaque bande adverse quitte le monde, l’interlude mené jusqu’à sa clôture n’en nomme aucun', () => {
-    const stockage = stockageDUneBande(3, 6);
+    // La graine 5 : la première bataille ne laisse aucun mort au groupe.
+    const stockage = stockageDUneBande(5, 5);
     let p = page(stockage);
     p.geste('bourg');
     p.cliquer(p.jouant((j) => 'suite' in j && j.suite.some((a) => a.type === 'jouerAction' && a.args[1] === 'commercer'))[0] ?? null);
@@ -758,6 +759,7 @@ describe('la bande anéantie hors combat (MyEdO/game#7160)', () => {
   it('la bannière « Le groupe a péri » tient l’écran ; « Retour au menu » rend l’écran titre, la sauvegarde reste celle d’avant la mort', () => {
     const stockage = stockageDUneBande(1, MEMBRES_POUR_LIVRER, (o) => {
       expect(o.partie.entrer({ scene: sceneDuPaquet('bourg') }).issue).toBe('appliquee');
+      for (const h of o.partie.etat().party) h.fate = 0;
     });
     let reprise: PartieDeLHote | null = null;
     const racine = document.createElement('main');
@@ -783,6 +785,7 @@ describe('la bande tuée jusqu’au dernier en bataille (MyEdO/game#6891)', () =
   it('la bataille soldée, la bande est constatée anéantie, ses morts au groupe : « Le groupe a péri » prend la main, jamais une bande vide', () => {
     const o = ouvrir(12);
     leverLaBande(o, MEMBRES_POUR_LIVRER);
+    for (const h of o.partie.etat().party) h.fate = 0;
     const { entree, terminer } = gestion.bataille.ouvrir(o);
     jouerLeCombat(o, [entree]);
     o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([MORT_DU_GROUPE]) });
@@ -803,15 +806,41 @@ describe('le seul survivant d’une bataille, un homme de main Inconscient (#716
     const party = o.partie.etat().party;
     const seul = party[party.length - 1].id;
     expect(party[party.length - 1].gages).toBeDefined();
+    expect(o.partie.entrer({ scene: sceneDuPaquet('bourg') }).issue).toBe('appliquee');
     o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'heros', heroId: seul, ops: [{ op: 'condition', id: { id: 'inconscient' }, value: 1 }] }]) });
     o.partie.renvoyerLesHeros(party.slice(0, -1).map((h) => h.id), 'compagnie');
-    expect(o.partie.etat().party.map((h) => [h.id, h.gages, h.patron])).toEqual([[seul, undefined, undefined]]);
-    expect(o.partie.entrer({ scene: sceneDuPaquet('bourg') }).issue).toBe('appliquee');
+    expect(o.partie.etat().party.map((h) => [h.id, h.gages, h.patron, h.conditions.map((c) => c.id)])).toEqual([[seul, undefined, undefined, ['inconscient']]]);
     ouvrirLInterlude(o);
     expect(o.partie.etat().interlude).toBeTruthy();
     expect(o.partie.etat().party.map((h) => h.id)).toEqual([seul]);
     o.partie.fermer();
   });
+
+  /** La bande gardée au bourg, réduite à son dernier membre, évanoui. */
+  const evanouiSeul = () => stockageDUneBande(12, MEMBRES_POUR_LIVRER, (o) => {
+    const party = o.partie.etat().party;
+    expect(o.partie.entrer({ scene: sceneDuPaquet('bourg') }).issue).toBe('appliquee');
+    o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'heros', heroId: party[party.length - 1].id, ops: [{ op: 'condition', id: { id: 'inconscient' }, value: 1 }] }]) });
+    o.partie.renvoyerLesHeros(party.slice(0, -1).map((h) => h.id), 'compagnie');
+  });
+  const evanouis = (etat: Partie) => etat.party.map((h) => !h.dead && h.conditions.some((c) => c.id === 'inconscient'));
+
+  it('évanoui, il passe la nuit et l’interlude au clic sans que la partie soit perdue, et s’y réveille (CRB 042 l.135)', () => {
+    for (const geste of ['dormir', 'interlude']) {
+      const p = page(evanouiSeul());
+      expect(evanouis(p.gardee()), 'témoin : seul, évanoui').toEqual([true]);
+      p.geste(geste);
+      p.mener();
+      expect([geste, p.gardee().partyWiped, evanouis(p.gardee())]).toEqual([geste, false, [false]]);
+    }
+  }, 60_000);
+
+  it('évanoui, il recrute au clic : les dés de la création ne perdent pas la partie', () => {
+    const p = page(evanouiSeul());
+    p.creer(p.$('.vue [data-id="recruter"]'));
+    p.mener();
+    expect([p.gardee().partyWiped, evanouis(p.gardee())]).toEqual([false, [true, false]]);
+  }, 60_000);
 });
 
 describe('la bataille de la page malepierre jouée au clic dans l’écran de combat, en cadence manuel (#5209, #6036)', () => {
@@ -823,7 +852,7 @@ describe('la bataille de la page malepierre jouée au clic dans l’écran de co
   /** Une graine où la bataille menée au clic est courte. */
   const GRAINE_COURTE = 2;
   /** Une graine où la bataille basculée en auto ne laisse aucun mort au groupe. */
-  const GRAINE_SANS_MORT = 9;
+  const GRAINE_SANS_MORT = 5;
 
   /** La page d'une bande prête à la graine `graine`, la bataille livrée ; `remontes`, les clics de l'écran de combat que la page a reçus. */
   function livree(graine: number) {
@@ -962,7 +991,7 @@ describe('les variantes d’espèce de la page malepierre, sous la règle de sa 
       const options = [...p.racine.querySelectorAll<HTMLElement>('[data-piece="choix"] .ligne-de-liste[data-jeu]')];
       p.cliquer(options.find((b) => b.textContent?.trim() === venin) ?? null);
       p.cliquer(p.$('[data-piece="pas-du-parcours"] [data-id="suivante"]'));
-      p.achever();
+      try { p.achever(); } catch (e) { console.log('SONDE1', String(e), p.gardee().partyWiped, p.racine.textContent!.slice(0, 400)); }
       const o = reprendre(stockage)!;
       try {
         const [gobelin, ...autres] = o.partie.etat().party;

@@ -14,7 +14,7 @@
  *  - `attrMod{attr:'resolve',mod:1}` (Obstiné) : « Ajoutez votre niveau au maximum de votre réserve » ;
  *  - `moveMod{mod:1}` (Véloce) : « Vous gagnez +1 à votre Attribut de Mouvement » ;
  *  - Âme pure (seuil de Corruption +niveau) : via `combat.corruptionThreshold` (combatFeatures/talents,
- *    `talentCorruptionThreshold`).
+ *    `talentFormule`).
  *
  * `grantCareerSkill` (op) : « Ajoutez la Compétence X à n'importe quelle Carrière que vous entamez.
  * Si la Compétence est déjà incluse dans votre Carrière, vous pouvez à la place acheter la Compétence
@@ -39,7 +39,8 @@ import { wildcardSpecs, inCareerStatus, type CareerSlot, type InCareerStatus } f
 import type { RefASpecialisation, RefDesignee } from '../data/schemas/grammaire/ref';
 import { opsDuPorteur, passiveMods, sommeAttrMods } from './trauma';
 import { memeSpecialisation } from '../data/schemas/grammaire/ref';
-import { effetsAgissants } from './suspension';
+import { effetsAgissants, passifsPosesSur } from './suspension';
+import { retenirLeSort } from './grimoire';
 
 export {
   effectiveTalents,
@@ -70,8 +71,10 @@ export function talentCharBonusById(talentId: string, cat: Catalogue = catalogue
 export function applyTalentAcquisition(hero: Combatant, talentId: string, spec: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): void {
   // LDB 10 l.105-109 ; LDB 41 l.5
   if (entreeDe('talents', talentId, cat)?.specsSource === 'cultBlessings' && spec) {
-    const six = (entreeDe('gods', spec, cat)?.blessings ?? []).filter((b) => !(hero.spells ?? []).includes(b));
-    if (six.length) hero.spells = [...(hero.spells ?? []), ...six];
+    for (const id of entreeDe('gods', spec, cat)?.blessings ?? []) {
+      const benediction = entreeDe('spells', id, cat);
+      if (benediction) retenirLeSort(hero, benediction, undefined, cat);
+    }
   }
 }
 
@@ -188,36 +191,37 @@ export function reporterLaHausseDesMaxima(hero: Combatant, avant: Partial<Record
   }
 }
 
+/** Une Compétence ajoutée aux listes de carrière, et les PX qu'elle ôte à l'Augmentation que la Carrière donnait déjà. */
+interface AjoutDeCompetence { ref: RefASpecialisation; remise: number }
 
-/**
- * Compétences que le Talent `t` ajoute aux listes de carrière (« Ajoutez X à n'importe quelle Carrière que vous
- * entamez », LDB 10 l.70, l.745, l.891). La spec choisie à l'acquisition du talent (« Maître artisan (Forgeron) »)
- * se reporte sur la compétence ajoutée (« Métier (Forgeron) ») ; sans spec à reporter, l'emplacement `choix` de l'op
- * reste ouvert (joker de groupe).
- */
-export function competencesAjouteesPar(t: Pick<TalentInstance, 'talentId' | 'spec'>, cat: Catalogue = catalogueDuProcessus()): RefASpecialisation[] {
-  const out: RefASpecialisation[] = [];
-  for (const op of entreeDe('talents', t.talentId, cat)?.passive ?? []) {
-    if (op.op !== 'grantCareerSkill') continue;
-    // Emplacement `choix` de l'op DÉSIGNÉ par la spec concrète du talent (Maître artisan (Forgeron)).
-    if (t.spec && op.skill.choix != null) out.push({ id: op.skill.id, spec: t.spec });
-    else if (op.skill.choix != null) out.push({ id: op.skill.id, choix: op.skill.choix });
-    else out.push({ id: op.skill.id, spec: op.skill.spec });
-  }
-  return out;
+/** Les Compétences qu'ajoute l'op `op` : l'emplacement `choix` désigné par la spécialisation `spec` du Talent qui la porte,
+ *  ouvert sans elle, ou, `duLieu`, chaque Savoir des régions `ici` où se tient le porteur. LDB 10 l.70, l.745, l.891 ;
+ *  CRB 021 l.566 */
+function ajoutsDeLOp(op: Extract<OpPassive, { op: 'grantCareerSkill' }>, spec: string | undefined, ici: readonly string[]): AjoutDeCompetence[] {
+  const { skill: { id, choix, ...reste }, remise = 0 } = op;
+  if (op.duLieu) return ici.map((savoir) => ({ ref: { id, spec: savoir }, remise }));
+  if (choix == null) return [{ ref: { id, spec: reste.spec }, remise }];
+  return [{ ref: spec ? { id, spec } : { id, choix }, remise }];
 }
 
-/** Compétences ajoutées aux listes de carrière par les talents possédés (`competencesAjouteesPar`) et les effets portés
- *  (`ActiveEffect.passive`). Salzenmund 65 l.90 */
-export function careerSkillAdditions(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): RefASpecialisation[] {
-  return [
-    ...hero.talents.flatMap((t) => competencesAjouteesPar(t, cat)),
-    ...passifsDesEffets(hero).flatMap((op): RefASpecialisation[] => (op.op === 'grantCareerSkill' ? [op.skill] : [])),
-  ];
-}
+/** Les ajouts de Compétences du Talent `t`, les Savoirs du lieu parmi `ici`. LDB 10 l.70, l.745, l.891 ; CRB 021 l.566 */
+const ajoutsDuTalent = (t: Pick<TalentInstance, 'talentId' | 'spec'>, cat: Catalogue, ici: readonly string[]): AjoutDeCompetence[] =>
+  (entreeDe('talents', t.talentId, cat)?.passive ?? []).flatMap((op) => (op.op === 'grantCareerSkill' ? ajoutsDeLOp(op, t.spec, ici) : []));
 
-/** Les ops passives des effets que porte `hero`. */
-const passifsDesEffets = (hero: Combatant) => (hero.activeEffects ?? []).flatMap((e) => e.passive ?? []);
+/** Compétences que le Talent `t` ajoute aux listes de carrière, où que se tienne son porteur. LDB 10 l.70, l.745, l.891 */
+export const competencesAjouteesPar = (t: Pick<TalentInstance, 'talentId' | 'spec'>, cat: Catalogue = catalogueDuProcessus()): RefASpecialisation[] =>
+  ajoutsDuTalent(t, cat, []).map(({ ref }) => ref);
+
+/** Les ajouts de Compétences aux listes de carrière de `hero`, par ses Talents (`ajoutsDuTalent`) et par les effets qu'il
+ *  porte (`ActiveEffect.passive`), les Savoirs du lieu parmi `ici`. Salzenmund 65 l.90 */
+const ajoutsDeCompetence = (hero: Combatant, cat: Catalogue, ici: readonly string[]): AjoutDeCompetence[] => [
+  ...hero.talents.flatMap((t) => ajoutsDuTalent(t, cat, ici)),
+  ...passifsPosesSur(hero).flatMap((op) => (op.op === 'grantCareerSkill' ? ajoutsDeLOp(op, undefined, ici) : [])),
+];
+
+/** Compétences ajoutées aux listes de carrière de `hero` (`ajoutsDeCompetence`), les Savoirs du lieu parmi `ici`. */
+export const careerSkillAdditions = (hero: Combatant, cat: Catalogue = catalogueDuProcessus(), ici: readonly string[] = []): RefASpecialisation[] =>
+  ajoutsDeCompetence(hero, cat, ici).map(({ ref }) => ref);
 
 /** Talents que le Talent `talentId` ajoute aux listes de carrière (« Le Talent X est ajouté à la liste des Talents
  *  de n'importe laquelle de vos Carrière », LDB 10 l.467 — Flagellant → Frénésie). */
@@ -230,10 +234,10 @@ export function talentsAjoutesPar(talentId: string, cat: Catalogue = catalogueDu
 /**
  * Talents ajoutés aux listes de carrière par les talents possédés (`talentsAjoutesPar`) OU par un Trait porté
  * (« peut acheter les Talents suivants comme s'ils étaient des Augmentations de Carrière au coût en PX normal »,
- * MDG 07 l.252 — Marque de Khorne) OU par un effet porté (Salzenmund 65 l.90) : l'op `grantCareerTalent` (data-driven, par id).
+ * MDG 07 l.252 — Marque de Khorne) OU par ce que posent sur lui ses effets et d'autres porteurs (`passifsPosesSur` ; Salzenmund 65 l.90 ; ADE3 14 l.21) : l'op `grantCareerTalent` (data-driven, par id).
  */
 export function careerTalentAdditions(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): RefASpecialisation[] {
-  return [...passifsAppris(hero, cat), ...passifsDesEffets(hero)].flatMap((op) => (op.op === 'grantCareerTalent' ? [op.talent] : []));
+  return [...passifsAppris(hero, cat), ...passifsPosesSur(hero)].flatMap((op) => (op.op === 'grantCareerTalent' ? [op.talent] : []));
 }
 
 /** Les ops passives des Talents que `hero` a acquis et des Traits qu'il porte. */
@@ -280,12 +284,13 @@ function ajoutCouvre(ajouts: readonly RefDesignee[], id: string, spec: string | 
 }
 
 /** LDB 10 l.70, l.745, l.891 */
-export function competencesAjouteesALaCarriere(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): RefDesignee[] {
-  return deplierAjouts(careerSkillAdditions(hero, cat), 'skill', cat);
+export function competencesAjouteesALaCarriere(hero: Combatant, cat: Catalogue = catalogueDuProcessus(), ici: readonly string[] = []): RefDesignee[] {
+  return deplierAjouts(careerSkillAdditions(hero, cat, ici), 'skill', cat);
 }
 
 /** Statut « en carrière » d'une Compétence (LDB 07 l.76 ; LDB 10 l.745) : un emplacement cumulé la couvre
- *  (`inCareerStatus`), sinon un ajout de carrière déplié (`deplierAjouts`) → `'ajout'`. `remise` : LDB 10 l.745. */
+ *  (`inCareerStatus`), sinon un ajout de carrière déplié (`deplierAjouts`), Savoirs du lieu `ici` compris → `'ajout'`.
+ *  `remise` : la plus haute des ajouts qui la couvrent, quand la Carrière la donnait déjà. LDB 10 l.745 ; CRB 021 l.566 */
 export function competenceEnCarriere(
   hero: Combatant,
   slots: CareerSlot[],
@@ -293,10 +298,11 @@ export function competenceEnCarriere(
   skillId: string,
   spec: string | undefined,
   cat: Catalogue = catalogueDuProcessus(),
+  ici: readonly string[] = [],
 ): { statut: InCareerStatus | 'ajout'; remise: number } {
   const statut = inCareerStatus(slots, designations, skillId, spec, undefined, cat);
-  const ajoutee = ajoutCouvre(competencesAjouteesALaCarriere(hero, cat), skillId, spec);
-  return { statut: statut ?? (ajoutee ? 'ajout' : null), remise: ajoutee && statut != null ? 5 : 0 };
+  const ajouts = ajoutsDeCompetence(hero, cat, ici).filter(({ ref }) => ajoutCouvre(deplierAjouts([ref], 'skill', cat), skillId, spec));
+  return { statut: statut ?? (ajouts.length ? 'ajout' : null), remise: statut == null ? 0 : Math.max(0, ...ajouts.map((a) => a.remise)) };
 }
 
 /** Talents AJOUTÉS à la carrière, dépliés (`deplierAjouts`). Source UNIQUE des rangées d'avancement et de

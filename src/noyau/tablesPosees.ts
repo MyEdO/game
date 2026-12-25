@@ -37,6 +37,8 @@ import type * as roundHooks from './combat/roundHooks';
 import type * as initiativeDeCombat from './combat/initiativeDeCombat';
 import type * as triggeredTest from './combat/triggeredTest';
 import type * as turnHooks from './combat/turnHooks';
+import type * as agonie from './combat/agonie';
+import type * as cibleAcquise from './cibleAcquise';
 import type * as combatEffects from './combatEffects';
 import type * as combatFlow from './combatFlow';
 import type * as critiqueDeNavire from './critiqueDeNavire';
@@ -45,6 +47,7 @@ import type * as jaugesALaPorte from './jaugesALaPorte';
 import type * as maladiesALaPorte from './maladiesALaPorte';
 import type * as medicFlow from './medicFlow';
 import type * as combatManeuvers from './combatManeuvers';
+import type * as combatArea from './combatArea';
 import type * as testsDeScene from './testsDeScene';
 import type * as corruptionFlow from './corruptionFlow';
 import type * as rollSeam from './rollSeam';
@@ -74,10 +77,13 @@ import type * as seaActivities from './seaActivities';
 import type * as seaVoyageFlow from './seaVoyageFlow';
 import type * as shipManeuver from './shipManeuver';
 import type * as shipwreck from './shipwreck';
+import type * as siegerEnVille from './siegerEnVille';
 import type * as tourDeCampagne from './tourDeCampagne';
 import type * as tavernFlow from './tavernFlow';
 import type * as trainDeVie from './trainDeVie';
 import type * as conscience from './conscience';
+import type * as amenagements from './amenagements';
+import type * as surmenage from './surmenage';
 import type * as personnel from './personnel';
 import type * as gages from './gages';
 import type * as gainDesRevenus from './gainDesRevenus';
@@ -85,7 +91,6 @@ import type * as rumeursDeCommerce from './rumeursDeCommerce';
 import type * as travailDesCompagnies from './travailDesCompagnies';
 import type * as deroute from './deroute';
 import type * as ecrasement from './ecrasement';
-import type * as combatArea from './combatArea';
 import type * as incendieDeCoque from './incendieDeCoque';
 import type * as reparationEnRoute from './reparationEnRoute';
 import type * as integrite from './integrite';
@@ -128,6 +133,8 @@ export type GenreDEtape =
   | (typeof initiativeDeCombat.GENRES_D_ETAPE)[number]
   | (typeof triggeredTest.GENRES_D_ETAPE)[number]
   | (typeof turnHooks.GENRES_D_ETAPE)[number]
+  | (typeof agonie.GENRES_D_ETAPE)[number]
+  | (typeof cibleAcquise.GENRES_D_ETAPE)[number]
   | (typeof combatEffects.GENRES_D_ETAPE)[number]
   | (typeof combatFlow.GENRES_D_ETAPE)[number]
   | (typeof critiqueDeNavire.GENRES_D_ETAPE)[number]
@@ -136,6 +143,7 @@ export type GenreDEtape =
   | (typeof maladiesALaPorte.GENRES_D_ETAPE)[number]
   | (typeof medicFlow.GENRES_D_ETAPE)[number]
   | (typeof combatManeuvers.GENRES_D_ETAPE)[number]
+  | (typeof combatArea.GENRES_D_ETAPE)[number]
   | (typeof corruptionFlow.GENRES_D_ETAPE)[number]
   | (typeof rollSeam.GENRES_D_ETAPE)[number]
   | (typeof encounterPsychFlow.GENRES_D_ETAPE)[number]
@@ -143,6 +151,7 @@ export type GenreDEtape =
   | (typeof interludeFlow.GENRES_D_ETAPE)[number]
   | (typeof instructionDeDestinee.GENRES_D_ETAPE)[number]
   | (typeof paieDesAmbitions.GENRES_D_ETAPE)[number]
+  | (typeof amenagements.GENRES_D_ETAPE)[number]
   | (typeof personnel.GENRES_D_ETAPE)[number]
   | (typeof landMarketFlow.GENRES_D_ETAPE)[number]
   | (typeof lienDeLaBete.GENRES_D_ETAPE)[number]
@@ -163,10 +172,12 @@ export type GenreDEtape =
   | (typeof seaVoyageFlow.GENRES_D_ETAPE)[number]
   | (typeof shipManeuver.GENRES_D_ETAPE)[number]
   | (typeof shipwreck.GENRES_D_ETAPE)[number]
+  | (typeof siegerEnVille.GENRES_D_ETAPE)[number]
   | (typeof tourDeCampagne.GENRES_D_ETAPE)[number]
   | (typeof tavernFlow.GENRES_D_ETAPE)[number]
   | (typeof trainDeVie.GENRES_D_ETAPE)[number]
   | (typeof conscience.GENRES_D_ETAPE)[number]
+  | (typeof surmenage.GENRES_D_ETAPE)[number]
   | (typeof gages.GENRES_D_ETAPE)[number]
   | (typeof gainDesRevenus.GENRES_D_ETAPE)[number]
   | (typeof rumeursDeCommerce.GENRES_D_ETAPE)[number]
@@ -174,7 +185,6 @@ export type GenreDEtape =
   | (typeof deroute.GENRES_D_ETAPE)[number]
   | (typeof integrite.GENRES_D_ETAPE)[number]
   | (typeof ecrasement.GENRES_D_ETAPE)[number]
-  | (typeof combatArea.GENRES_D_ETAPE)[number]
   | (typeof incendieDeCoque.GENRES_D_ETAPE)[number]
   | (typeof reparationEnRoute.GENRES_D_ETAPE)[number]
   | (typeof travelFlow.GENRES_D_ETAPE)[number]

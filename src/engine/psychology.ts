@@ -9,8 +9,7 @@ import { Combatant, DIFFICULTE_PAR_DEFAUT, type Difficulty, type EffectSource, t
 import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
 import { idsDeLaSousListe } from '../data/schemas/catalogue/ids';
 import { CIBLE_D_APPARTENANCE } from '../data/schemas/grammaire/sousListes';
-import { RNG } from './dice';
-import { rollTest, extendedTestStep, jetPose, type JetPose } from './tests';
+import { extendedTestStep } from './tests';
 import { getTestPolicy } from './testPolicy';
 import { bonus, effectiveChar } from './characteristics';
 import { testValue, type TestDesigne } from './skills';
@@ -48,7 +47,10 @@ import { parsePsychTraits, psychologieOfferte, PSY } from './psych/registry';
 import { applyActiveEffect, type GameOp } from './ops';
 import type { Flow } from './flowCore';
 import { entreeDeFait, type Applique, type FaitDeReserve } from './faits';
-import { effetsAgissants } from './suspension';
+import {
+  effetsAgissants,
+  traitSuspendu,
+} from './suspension';
 
 export { PSY } from './psych/registry';
 
@@ -230,22 +232,27 @@ export function fearSourceFor(self: Combatant, s: SourcePsy, selfSizeForSize: Si
     // AA 13 l.25
     const size = !isInanimate(foe) && agressifEnvers(foe, self) ? peurTerreurFromSize(foe.size, selfSizeForSize ?? self.size, cat) : null;
     if (size) cands.push(size);
-    if (foe.causesTerreur) cands.push({ kind: PSY.terreur, indice: foe.causesTerreur });
-    const peur = Math.max(foe.causesPeur ?? 0, talentFearIndice(foe, cat), ...passiveMods(foe, cat).map(({ op }) => (op.op === 'peurInspiree' && estUneDesCreatures(self.creatureId, op.creatures, cat) ? op.indice : 0))); // ZI 13 l.933
+    const inspire = foe.traits?.some((t) => traitSuspendu(foe, t.id)) ? parsePsychTraits(foe.traits.filter((t) => !traitSuspendu(foe, t.id)), cat) : foe;
+    if (inspire.causesTerreur) cands.push({ kind: PSY.terreur, indice: inspire.causesTerreur });
+    const peur = Math.max(inspire.causesPeur ?? 0, talentFearIndice(foe, cat), ...passiveMods(foe, cat).map(({ op }) => (op.op === 'peurInspiree' && estUneDesCreatures(self.creatureId, op.creatures, cat) ? op.indice : 0))); // ZI 13 l.933
     if (peur) cands.push({ kind: PSY.peur, indice: peur });
   }
   // Trait psy ciblé `targetCauses` de l'observateur. LDB 21 l.87
   cands.push(...targetCausedSourcesFor(self, s, cat));
   if (!cands.length) return null;
   const terr = cands.filter((c) => c.kind === PSY.terreur);
-  let best: { kind: string; indice: number } | null = (terr.length ? terr : cands).reduce((a, b) => (b.indice > a.indice ? b : a));
-  // Un canal immunisé cède à ce qu'il devient, au même Indice (Terreur → Peur), sinon à rien. LDB 21 l.41, l.75 ;
-  // CRB 041 l.43, l.45 ; A56 de #6165
-  while (best && psychImmuneToFrom(self, s, best.kind as Id<'psychology'>, cat)) {
-    const devient: string | undefined = psychResolution(best.kind, cat).becomes;
-    best = devient ? { kind: devient, indice: best.indice } : null;
+  return canalSubi(self, s, (terr.length ? terr : cands).reduce((a, b) => (b.indice > a.indice ? b : a)), cat);
+}
+
+/** Ce que `self` subit du canal `inspire` par la source `s` : un canal immunisé cède à ce qu'il devient, au même Indice
+ *  (Terreur → Peur), sinon à rien. LDB 21 l.41, l.75 ; CRB 041 l.43, l.45 ; A56 de #6165 */
+export function canalSubi(self: Combatant, s: SourcePsy, inspire: { kind: string; indice: number }, cat: Catalogue = catalogueDuProcessus()): { kind: string; indice: number } | null {
+  let subi: { kind: string; indice: number } | null = inspire;
+  while (subi && psychImmuneToFrom(self, s, subi.kind as Id<'psychology'>, cat)) {
+    const devient: string | undefined = psychResolution(subi.kind, cat).becomes;
+    subi = devient ? { kind: devient, indice: subi.indice } : null;
   }
-  return best;
+  return subi;
 }
 
 /** Mode de RÉSOLUTION d'un état psy + ses conséquences d'échec, lus en DONNÉES (`psychology.json`) — SOURCE
@@ -856,13 +863,6 @@ export function ciblesDePhobieDuNoir(c: Combatant, terreurs: readonly TerreurSub
 
 /** La règle optionnelle de l'acquisition psychologique est-elle active ? ADE II 09 */
 export const acquisitionPsychoActive = (cat: Catalogue = catalogueDuProcessus()): boolean => regle('psycho-acquisition-optionnelle', cat) === true;
-
-/** Le Test de Calme seedé, à la difficulté `difficulte`, d'une acquisition de Trait psy ; `null` règle éteinte.
- *  PUR. ADE II 09 l.15, l.21 */
-export function calmeDAcquisition(c: Combatant, difficulte: Difficulty, rng: RNG, cat: Catalogue = catalogueDuProcessus()): JetPose | null {
-  if (!acquisitionPsychoActive(cat)) return null;
-  return jetPose(rollTest({ porteur: c.id, teste: CALME }, calmeValue(c, cat), difficulte, rng, undefined, undefined, cat));
-}
 
 /** Les Traits psy qu'une acquisition pose. ADE II 09 l.9, l.15 ; LDB 21 l.93 */
 export type TypeAcquis = typeof PSY.animosite | typeof PSY.haine | typeof PSY.phobie;

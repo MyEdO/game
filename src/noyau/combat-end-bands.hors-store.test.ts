@@ -31,6 +31,7 @@ import { jetsEnVue } from './jetsEnVue';
 
 import { nomDe } from '../engine/nom';
 import { jetDe } from '../engine/journal.testkit';
+import { draineEtapes } from './cascade.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -49,6 +50,7 @@ function setupCoop(opts: { heros?: number; invites?: number[] } = {}): { H: Comb
   banc.setState({ party });
   g().lancerLaScene(testScene());
   g().lancerLeCombat('enc-mutants');
+  draineEtapes(g);
   g().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = g().battle!;
@@ -60,7 +62,7 @@ function setupCoop(opts: { heros?: number; invites?: number[] } = {}): { H: Comb
   E.forEach((e, i) => (e.pos = { x: 11 + i, y: 10 }));
   const ownership: Record<string, number> = {};
   for (const i of opts.invites ?? []) ownership[H[i].id] = 1;
-  banc.setState({ battle: { ...b }, pendingCascade: null, suspendedCascades: [], pendingLogQueue: [] } as never);
+  banc.setState({ battle: { ...b, log: [] }, journal: [], pendingCascade: null, suspendedCascades: [], pendingLogQueue: [] } as never);
   banc.setState({ net: { ...NET0, mode: 'hote', mySeat: 0, slots: [0, 1, 0, 0], ownership } } as never);
   return { H, E };
 }

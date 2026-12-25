@@ -18,7 +18,9 @@ import type { FlowKey } from './flowVerbs';
 import type { HostJet } from './slotsDeJet';
 import type {
   BatchParticipant, CascadeRoll, IssueOpposee, CascadeStep, PendingCastOpposition, PendingDefense,
+  ShipManeuverParticipant,
 } from './pendings';
+import { ligneDuRole } from './shipManeuver';
 import { fleeBackstab, fleeTouche } from './pendings';
 import {
   attackTestOf,
@@ -541,8 +543,8 @@ export interface DetailDeDesignation {
  * Le détail d'une conséquence de genre `acquis`. LDB 07 l.91-148 ; LDB 46 l.14-20 ; CRB 038 l.280 ; LDB 73 l.19, l.23
  */
 export interface DetailDAcquis {
-  /** Ce que la progression acquiert : une Augmentation de Caractéristique ou de Compétence, un Talent, un Sort, la main
-   *  secondaire, un Niveau de carrière ou un palier d'entraînement d'une prothèse. */
+  /** Ce que la progression acquiert : une Augmentation de Caractéristique ou de Compétence, un Talent (`talentQuitte` : un Talent
+   *  dont elle se défait), un Sort, la main secondaire, un Niveau de carrière ou un palier d'entraînement d'une prothèse. */
   acquis: FaitDAcquis['acquis'];
   /** Acquise hors de la carrière de la cible. */
   horsCarriere?: true;
@@ -617,13 +619,15 @@ export type DetailDeConsequence =
   | DetailDeLogement
   /** Genre `ouvrage`. CRB 048 l.163-169 ; LDB 23 l.76 */
   | {
-    /** L'objet que l'ouvrage produit. */
-    ouvrage: { id: string };
-    /** `plan` : le plan de l'invention, achevé (`valeur` 1) ou manqué (−1) ; `engage` : l'ouvrage installé. */
+    /** L'objet que l'ouvrage produit ; absent, l'Activité du travail qu'il mène. */
+    ouvrage?: { id: string };
+    activite?: { id: string };
+    /** `plan` : le plan de l'invention, achevé (`valeur` 1) ou manqué (−1) ; `engage` : l'Artisanat installé ; `commence` : le
+     *  travail commencé ; `abandonne` : l'un ou l'autre abandonné ; `perdu` : l'Artisanat perdu inachevé. */
     etape: Extract<FaitApplique, { genre: 'ouvrage' }>['etape'];
     /** Le bonus de DR à la Construction, quand le plan est achevé. */
     bonus?: number;
-    /** Les DR à atteindre au Test étendu de l'ouvrage installé. */
+    /** Les DR à atteindre au Test étendu de l'ouvrage installé ou commencé. */
     dr?: number;
     /** La Compétence Métier de l'ouvrage installé. */
     metier?: RefDesignee;
@@ -715,6 +719,8 @@ export type LigneDeJet = DonneesDeLigne & {
   id: string;
   /** Au bilan d'une cascade, ce que son étape résolvait, quand son Test ne le dit pas. */
   objet?: string;
+  /** Le nom de ce qui jette quand rien en jeu ne le porte (`CascadeStep.porteurDuMonde`) : `qui` est alors nul ou sans nom. */
+  porteur?: string;
   etat: EtatDeLigneDeJet;
   reference: ReferenceDeJet | null;
   porteurHorsDeVue?: true;
@@ -724,7 +730,7 @@ export type LigneDeJet = DonneesDeLigne & {
 };
 /** Une ligne telle que son lecteur la pose, avant ce que le groupe en voit : une ligne masquée garde son Test jeté
  *  (`jete`), que le groupe ne voit pas encore. */
-type LigneLue = DonneesDeLigne & { id?: string; objet?: string; masque?: boolean; reference?: ReferenceDeJet | null; faits?: FaitApplique[]; jete?: TestJete;
+type LigneLue = DonneesDeLigne & { id?: string; objet?: string; porteur?: string; masque?: boolean; reference?: ReferenceDeJet | null; faits?: FaitApplique[]; jete?: TestJete;
   /** La valeur bornée et les modificateurs de DR dont `cible` est le seuil, avant le jet. */
   annonce?: { target: number; drComptes: number } };
 
@@ -978,6 +984,13 @@ function cibleDuLecteur(s: Jeu, id: string, lire: (c: Combatant) => CibleAnnonce
   return c ? lire(c) : null;
 }
 
+/** La rangée d'un rôle tenu au Test d'équipage, sa ligne annoncée avant le dé. MDG 14 l.13 */
+function rangeeDEquipage(s: Jeu, p: ShipManeuverParticipant, cat: Catalogue): LigneLue {
+  const marin = porteurParId(s, p.id);
+  const annonce = marin && ligneDuRole(marin, p, cat);
+  return ligne(p.id, libelleDeRole(p, cat), jete(p.result), annonce, { mods: annonce?.mods, modsDR: annonce?.modsDR }, cat);
+}
+
 /** Le Test opposé d'un coup tranché : la ligne 0 (l'attaquant) gagne quand le coup touche ; `null` sans jet de
  *  défense. Lu par `lireCoup` et par la fenêtre d'attaque (`fenetreDAttaque`). */
 export function oppositionDuCoup(res: AttackResult): OppositionEnVue | null {
@@ -1161,10 +1174,10 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>, cat: Cat
       { reference: referenceDuSujet(pa.teste), mods: pa.ligne.mods, modsDR: surLeDR(s, pa.heroId, { ...pa, modsDR: pa.ligne.modsDR }, pa.roll != null ? pa : null, cat) }, cat)]);
   },
   chansonDeMarin: (s, cat) => s.pendingShanty && vue('chansonDeMarin', [ligneFixe(s.pendingShanty.singerId, 'chant', s.pendingShanty.result, undefined, undefined, cat)]),
-  manoeuvreDuNavire: (s, cat) => s.pendingShipManeuver && vue('manoeuvreDuNavire', rangees(s.pendingShipManeuver.participants, (p) => ligne(p.id, libelleDeRole(p, cat), jete(p.result), undefined, undefined, cat))),
+  manoeuvreDuNavire: (s, cat) => s.pendingShipManeuver && vue('manoeuvreDuNavire', rangees(s.pendingShipManeuver.participants, (p) => rangeeDEquipage(s, p, cat))),
   tirDeBatterie: (s, cat) => {
     const p = s.pendingShipBattery;
-    return p && vue('tirDeBatterie', rangees(p.participants, (r) => ligne(r.id, libelleDeRole(r, cat), jete(r.result), undefined, undefined, cat)), null, p.modsDR);
+    return p && vue('tirDeBatterie', rangees(p.participants, (r) => rangeeDEquipage(s, r, cat)), null, p.modsDR);
   },
 };
 
@@ -1237,7 +1250,7 @@ function ligneDeBande(s: Jeu, step: CascadeStep, part: BatchParticipant, cat: Ca
   const activite = visible && typeof part.meta?.activityId === 'string' ? posteDeLActivite(part.meta.activityId, cat, typeof part.meta.gibier === 'string' ? part.meta.gibier : undefined) : undefined;
   const role = visible && part.roleId ? libelleDeRole({ roleId: part.roleId, essential: part.essential }, cat) : '';
   const poste = activite ?? (role ? { nom: role } : undefined);
-  return [{ ...(poste ? { poste } : {}),
+  return [{ ...(poste ? { poste } : {}), ...(part.porteurDuMonde ? { porteur: part.porteurDuMonde } : {}),
     ...ligne(part.id, libelle ?? '', r, part, { reference: referenceDuSujet(part.teste), mods: part.mods, modsDR: surLeDR(s, part.id, part, r, cat), sources: cibleMesuree(part).sources, support: part.support, forcee: part.forcee }, cat), ...faitsPublies(s, step, faits) },
     ...(part.second ? [ligne(part.id, part.second.label, secondReadOf(part.second, r) ?? null, part.second, { reference: referenceDuSujet(part.second.teste), forcee: part.forcee }, cat)] : [])];
 }
@@ -1258,11 +1271,7 @@ function opposeDEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, 
   const naturel = r && jetDeReponse && jetPropre(r, true, jetDeReponse.forcee, cat);
   const test = naturel && hydrateTR({ ...naturel, base });
   const opposition = revele && test && !jetDeReponse.forcee ? oppositionEnVue(resoudreOppositionDeCascade(test, fige, base)) : null;
-  const taverne = mancheOpposeeDeTaverneEnVue(s, step, cat);
-  const issue = taverne?.issue;
-  const gagnante = issue?.gagnant === 'joueur' ? 1 : issue?.gagnant === 'adversaire' ? 0 : null;
-  const duel = vue(flux, [adversaire, reponse, ...seconde], revele && issue ? { gagnante, drNet: issue.drNet } : opposition, undefined,
-    estEtendue(step) ? 'etendu' : 'oppose');
+  const duel = vue(flux, [adversaire, reponse, ...seconde], opposition, undefined, estEtendue(step) ? 'etendu' : 'oppose');
   if (s.pendingCascade?.participants[s.pendingCascade.cursor] === step && !step.participants) {
     const marchandage = marchandageEnVue(s, step, revele && !!r, cat);
     if (marchandage) duel.marchandage = marchandage;
@@ -1292,7 +1301,7 @@ function lireEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, cou
   if (step.target != null) {
     const r = jete(step.result);
     const poste = step.actorId && porteurEnVue(s, step.actorId) ? posteDeLEtape(step.stake, cat) : undefined;
-    const reponse = [{ ...(poste ? { poste } : {}), ...ligne(step.actorId, step.rollLabel, jetPropre(r, !!step.meta?.opposed, step.forcee, cat), step, { reference: referenceDuSujet(step.teste), ...(step.evaluation === 'seuil' ? { seuil: step.verdict } : {}), mods: step.mods, modsDR: surLeDR(s, step.actorId, step, r, cat), sources: cibleMesuree(step).sources, support: step.support, forcee: step.forcee, critique: !!r && tablesPosees().critiques[step.kind]?.(s, step, cat) }, cat), ...faitsPublies(s, step, faitsDeLEtape(s, step)) },
+    const reponse = [{ ...(poste ? { poste } : {}), ...(step.porteurDuMonde ? { porteur: step.porteurDuMonde } : {}), ...ligne(step.actorId, step.rollLabel, jetPropre(r, !!step.meta?.opposed, step.forcee, cat), step, { reference: referenceDuSujet(step.teste), ...(step.evaluation === 'seuil' ? { seuil: step.verdict } : {}), mods: step.mods, modsDR: surLeDR(s, step.actorId, step, r, cat), sources: cibleMesuree(step).sources, support: step.support, forcee: step.forcee, critique: !!r && tablesPosees().critiques[step.kind]?.(s, step, cat) }, cat), ...faitsPublies(s, step, faitsDeLEtape(s, step)) },
       ...(step.second ? [ligne(step.actorId, step.second.label, secondReadOf(step.second, r) ?? null, step.second, { reference: referenceDuSujet(step.second.teste), forcee: step.forcee }, cat)] : [])];
     return [courante || step.meta?.opposed ? opposeDEtape(s, step, reponse, r, step.base, cat) : vue('cascade', reponse, null, undefined, estEtendue(step) ? 'etendu' : undefined)];
   }

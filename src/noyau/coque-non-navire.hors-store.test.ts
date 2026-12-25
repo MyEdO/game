@@ -62,6 +62,16 @@ describe('coque routière (EDOC 07 l.334) : ni Critique, ni collision, ni IA de 
     expect(log).toEqual([{ sorte: 'sansObjet', nom: nomDe(dil), raison: { motif: 'critiqueEcartee', cause: 'sansTable' } }]);
   });
 
+  it.each(['foreuse-naine', 'draisine-miniere'] as const)('un Critique met hors d’usage : %s (DPG 28 l.49, l.61)', (vehicule) => {
+    const engin = spawnEnemy({ vehicule }, 'engin', { x: 7, y: 5 });
+    poser([engin]);
+    const log: EntreeDuJournal[] = [];
+    expect(applyCriticalToTarget(engin, 'corps', 0, log, banc.setState, { get: banc.getState })).toBe('subie');
+    expect(engin.conditions.map((e) => e.id)).toEqual(['vehicule-hors-d-usage']);
+    expect(engin.criticalWounds ?? 0).toBe(0);
+    expect(log).toHaveLength(1);
+  });
+
   it("un navire qui avance sur une diligence ne résout aucune collision : aucune des deux coques n'encaisse", () => {
     const nav = cogue();
     const dil = diligence();

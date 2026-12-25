@@ -169,8 +169,9 @@ const estSourceDeSpecs = (v: unknown): v is SpecsSource => typeof v === 'string'
 
 /** Libellé de spécialisation sous le catalogue passé : la définition `refId` de la catégorie `category` la résout par
  *  le registre qu'elle déclare (`specsSource`), sinon par ses `specs` inline ; sinon la spécialisation est la précision
- *  imprimée, rendue telle quelle. */
+ *  imprimée, rendue telle quelle. Celle d'un sort est le Domaine où il est retenu (HEPG 35 l.27). */
 export function specLabel(category: string, refId: string, specId: string, cat: Catalogue): PlayerText {
+  if (category === 'spells') return dataLabel(entreeDe('domains', specId, cat)?.label, specId);
   const def = entreeDeLaCategorie(category, refId, cat);
   if (estSourceDeSpecs(def?.specsSource)) return dataLabel(libelleDeSpecSource(def.specsSource, specId, cat));
   const inline = category === 'skills' || category === 'talents' ? entreeDe(category, refId, cat)?.specs : undefined;
@@ -254,7 +255,7 @@ type VoieDeclaree = { readonly skill?: RefASpecialisation; readonly characterist
 /** Ce que déclare un Test : sa voie, son Test d'équipage, et ses voies au choix (`ou`). */
 export type TestDeclare = VoieDeclaree & { readonly crewTestType?: string; readonly ou?: readonly VoieDeclaree[] };
 /** Le libellé d'un Test : sa voie, puis ses voies au choix, liées par « ou ». LDB 14 l.155 ; LDB 46 l.24 ;
- *  MDG 15 l.144-145 ; EDOC 08 l.27 */
+ *  MDG 15 l.139 ; EDOC 08 l.27 */
 export function testSkillLabel(test: { readonly skill: RefASpecialisation } | { readonly characteristic: CharKey }, cat: Catalogue): PlayerText;
 export function testSkillLabel(test: TestDeclare, cat: Catalogue): PlayerText | undefined;
 export function testSkillLabel(test: TestDeclare, cat: Catalogue): PlayerText | undefined {

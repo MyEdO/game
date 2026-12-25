@@ -334,8 +334,8 @@ describe('la Blessure critique d’une perte hors coup (CRB 038 l.9 ; CRB 042 l.
   it('au 5e, la perte d’Empoisonné à 0 Blessure ouvre une Blessure critique ; celle qui mène à 0 n’en ouvre pas', () => {
     expect([critiquesApresUnRound('5e', 'empoisonne', 0), critiquesApresUnRound('5e', 'empoisonne', 1)]).toEqual([1, 0]);
   });
-  it('témoin 4e : la perte d’Empoisonné à 0 Blessure n’ouvre aucune Blessure critique (LDB 16 l.72)', () => {
-    expect(critiquesApresUnRound('4e', 'empoisonne', 0)).toBe(0);
+  it('en 4e aussi, la perte d’Empoisonné à 0 Blessure ouvre une Blessure critique ; celle qui mène à 0 n’en ouvre pas (LDB 16 l.72 ; LDB 18 l.17)', () => {
+    expect([critiquesApresUnRound('4e', 'empoisonne', 0), critiquesApresUnRound('4e', 'empoisonne', 1)]).toEqual([1, 0]);
   });
   it('jusquAZero : au 5e, dix pions d’Hémorragie à 2 Blessures n’en retirent que 2, sans Blessure critique (CRB 042 l.53)', () => {
     expect(apresUnRound('5e', [['hemorragique', 10]], 2).slice(0, 3)).toEqual([0, 0, false]);

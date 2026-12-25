@@ -52,14 +52,14 @@ describe('tirages d’Imparfaite d’un Test d’Incantation ou de Focalisation 
 
 describe('Attributs de Domaine data-driven (LDB 48/49)', () => {
   it('Vie/Ghyran : +10 en environnement rural ou sauvage (LDB 48 l.690)', () => {
-    expect(domainEnvironmentBonus({ domainId: { id: 'vie-temoin' } }, 'rural', CATALOGUE)).toBe(10);
-    expect(domainEnvironmentBonus({ domainId: { id: 'vie-temoin' } }, 'sauvage', CATALOGUE)).toBe(10);
-    expect(domainEnvironmentBonus({ domainId: { id: 'vie-temoin' } }, 'urbain', CATALOGUE)).toBe(0);
-    expect(domainEnvironmentBonus({ domainId: { id: 'vie-temoin' } }, undefined, CATALOGUE)).toBe(0);
+    expect(domainEnvironmentBonus({ domainId: { id: 'vie-temoin' } }, 'rural', 'incantation', CATALOGUE)).toBe(10);
+    expect(domainEnvironmentBonus({ domainId: { id: 'vie-temoin' } }, 'sauvage', 'incantation', CATALOGUE)).toBe(10);
+    expect(domainEnvironmentBonus({ domainId: { id: 'vie-temoin' } }, 'urbain', 'incantation', CATALOGUE)).toBe(0);
+    expect(domainEnvironmentBonus({ domainId: { id: 'vie-temoin' } }, undefined, 'incantation', CATALOGUE)).toBe(0);
   });
   it('un Domaine sans attribut d’environnement → 0', () => {
-    expect(domainEnvironmentBonus({ domainId: { id: 'feu' } }, 'rural', CATALOGUE)).toBe(0);
-    expect(domainEnvironmentBonus({}, 'rural', CATALOGUE)).toBe(0);
+    expect(domainEnvironmentBonus({ domainId: { id: 'feu' } }, 'rural', 'incantation', CATALOGUE)).toBe(0);
+    expect(domainEnvironmentBonus({}, 'rural', 'incantation', CATALOGUE)).toBe(0);
   });
   it('Sorcellerie : marqueur DONNÉE reconnu (LDB 49)', () => {
     expect(isSorceryDomain({ domainId: { id: 'sorcellerie-temoin' } }, CATALOGUE)).toBe(true);

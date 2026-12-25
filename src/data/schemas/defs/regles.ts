@@ -14,7 +14,7 @@ import { nommerChamps } from '../grammaire/meta';
 import { document } from '../grammaire/document';
 import { opinionsExtremesSchema } from '../grammaire/opinionsExtremes';
 import { degatsDeChuteSchema } from '../grammaire/chute';
-import { composantSchema, perteDeFocalisationSchema } from '../grammaire/incantation';
+import { composantSchema, perteDeFocalisationSchema, sansMalepierreSchema } from '../grammaire/incantation';
 import { desarconnementSchema } from '../grammaire/desarconnement';
 import { elanEnSelleSchema, renversementSchema, tirEnSelleSchema } from '../grammaire/enSelle';
 import { integriteSchema } from '../grammaire/integrite';
@@ -39,6 +39,7 @@ import { REGLE_DU_STATUT } from '../../../engine/ruleRefs';
 import { ref, refs } from '../grammaire/ref';
 import { listeCle } from '../grammaire/collection-cle';
 import { creationDArtefactSchema } from '../grammaire/creationDArtefact';
+import { baremeDArtisanatSchema } from '../grammaire/ouvrage';
 import { preparationsSchema } from '../grammaire/fabrication';
 import { recuperationDeMunitionSchema } from '../grammaire/objetMagique';
 import {
@@ -139,7 +140,7 @@ const testDeRegleSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
 export const VARIANT_RESOLVED_FIELDS = ['descRef', 'source', 'rangees', 'tests', 'chargeAvecLaTailleDeLaMonture', 'montureNonDresseeSansTour', 'cibleEngageeExigee', 'rechargeParTestEtendu', 'resultatChoisi', 'peurInfligee',
   'momentDeLaRecuperation', 'soinDesAnimauxParSoinAuxAnimaux', 'maladresseDuSoin', 'plaiesOuvertes', 'augmentationExigee',
   'penaliteDEchec', 'chuteSansCritique', 'reductionDeChute', 'degatsDeChute', 'sautAuMouvement', 'calmeDeLaMonture', 'plancherDuSoin', 'protegesDuSoin', 'soinAuRepos', 'opinionsExtremes', 'fourrage', 'obstaclesDePoursuite', 'courseComplexe', 'epreuvesDePoursuite', 'gains', 'allure', 'avantLeTir', 'perdueATout', 'cibleRetenue', 'defenseRenoncable',
-  'puissanceTotale', 'forceIneluctableExigeLeNi', 'magieMineureSimple', 'composant', 'malepierreEpuisable', 'drApresContreSort',
+  'puissanceTotale', 'forceIneluctableExigeLeNi', 'magieMineureSimple', 'composant', 'malepierreEpuisable', 'sansMalepierre', 'drApresContreSort',
   'niDuGrimoire', 'grimoireSurincante', 'influenceCorruptrice', 'contactDeLAllie', 'contactPar', 'table', 'plafond', 'reserve', 'perteDeFocalisation', 'etatInterrompt', 'drDeSonPropreSort'] as const;
 
 const doc = document(
@@ -200,6 +201,8 @@ const doc = document(
     soinAuRepos: z.literal(true).optional(),
     /** ADE II 04 l.94, l.98, l.371 ; ZI 13 l.878 */
     creationDArtefact: creationDArtefactSchema.optional(),
+    /** LDB 23 l.76-95 ; CRB 048 l.100-127 */
+    artisanat: baremeDArtisanatSchema.optional(),
     preparations: preparationsSchema.optional(),
     /** ADE II 04 l.278 */
     recuperationDeMunition: recuperationDeMunitionSchema.optional(),
@@ -215,6 +218,8 @@ const doc = document(
     composant: composantSchema.optional(),
     /** LDB 46 l.173 ; VDM 02 l.165 ; CRB 070 l.135 */
     malepierreEpuisable: z.boolean().optional(),
+    /** CRB 070 l.139 */
+    sansMalepierre: sansMalepierreSchema.optional(),
     /** LDB 46 l.156 ; VDM 02 l.178 ; CRB 070 l.149 */
     drApresContreSort: enumNomme({ net: 'Le DR net du Test opposé', incantation: 'Le DR du Test d’Incantation' }).optional(),
     /** LDB 47 l.21 ; VDM 12 l.646-647 ; CRB 070 l.121-123 */
@@ -303,6 +308,7 @@ const doc = document(
     protegesDuSoin: { label: 'Protégés du soin', hint: 'Le soignant à la réussite du Test de Guérison, et les autres personnages que ses DR protègent ce jour' },
     soinAuRepos: { label: 'Soin au repos', hint: 'Vrai : le jour veillé ne réduit la Durée que si le patient s’est reposé ce jour' },
     creationDArtefact: { label: 'Création d’un artefact', hint: 'Les DR du Test étendu, le Talent exigé, les capacités magiques au plus d’un objet et les issues du produit fini' },
+    artisanat: { label: 'Barème d’Artisanat', hint: 'Les DR par gamme de prix, les Difficultés par Disponibilité, les DR par Atout et la part du prix que coûtent les matériaux' },
     preparations: { label: 'Métiers des préparations', hint: 'Par forme de préparation, les Métiers qui la fabriquent et le modificateur de leur Test' },
     recuperationDeMunition: { label: 'Récupération d’une munition magique', hint: 'La chance de retrouver intacte celle qui a manqué sa cible, selon le sol' },
     obstaclesDePoursuite: { label: 'Obstacles d’une poursuite', hint: 'La table où chaque personnage tire son Obstacle, après un seul Test opposé des deux camps ; absente : la poursuite court par manches de Distance' },
@@ -314,6 +320,7 @@ const doc = document(
     magieMineureSimple: { label: 'Magie Mineure simple', hint: 'Vrai : un Sort de Magie Mineure n’a ni Incantation Critique ni Surincantation' },
     composant: { label: 'Composant', hint: 'Ce que coûte le composant d’un Sort' },
     malepierreEpuisable: { label: 'Malepierre épuisable', hint: 'Vrai : la malepierre se consume au DR qu’elle fournit ; faux : elle est inépuisable' },
+    sansMalepierre: { label: 'Sans malepierre', hint: 'Le DR que perd un membre du Groupe qui incante ou focalise sans malepierre ; absent : rien' },
     drApresContreSort: { label: 'DR après un Contre-sort perdu', hint: 'Le DR que garde le Sort que le Contre-sort n’a pas dissipé' },
     niDuGrimoire: { label: 'NI au grimoire', hint: 'Les modificateurs du NI d’un Sort lu au grimoire' },
     grimoireSurincante: { label: 'Surincantation au grimoire', hint: 'Vrai : un Sort lu au grimoire se surincante' },

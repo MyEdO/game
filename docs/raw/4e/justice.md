@@ -30,6 +30,7 @@
 - [Évasion et prisons notoires (Gaol Break)](#évasion-et-prisons-notoires-gaol-break)
 - [Pot-de-vin (Bribery)](#pot-de-vin-bribery)
 - [Hors-la-loi (Outlaws)](#hors-la-loi-outlaws)
+- [Gouverner une ville : conseils, seigneurs, impôts](#gouverner-une-ville--conseils-seigneurs-impôts)
 
 ---
 
@@ -689,3 +690,42 @@ Test opposé : [Tests opposés](tests.md#tests-opposés). Le texte ne dit pas qu
 Autres sources du statut dans cette fiche : peine sérieuse (DSLF 090 l.27), évasion (DSLF 095 l.17), libération du poste (DSLF 085 l.19). La vie de bande, le fief et les chasseurs de primes (DSLF 098 à 105) ne sont pas couverts ici.
 
 **Implémente :** [État calculé](../implemente.generated.md#4ejusticehors-la-loi-outlaws)
+
+---
+
+## Gouverner une ville : conseils, seigneurs, impôts
+
+Aucun livre ne donne une règle générale : chaque ville décrite tranche à sa manière.
+
+| Ville | Qui décide | Comment |
+|---|---|---|
+| Diesdorf | le Baronnet ; sans lui, le conseil | présent, il décide et le conseil l'avise ; absent, la majorité de ceux qui sont dans la chambre [EERC 100 l.63] |
+| Middenheim | le Graf seul édicte les lois | onze personnes ou groupes pèsent 17 votes d'influence ; 9 l'emportent [PDT 05 l.122-140] |
+| Kemperbad | un Conseil des treize, élu par les guildes et les familles les plus puissantes | l'Empereur peut nommer un conseiller ou lui mettre son véto, ce qu'il n'a jamais fait [MSR 04 l.303] ; les conseils des villes libres réunissent les plus anciens des guildes et des cultes [EDOC 05 l.110] |
+| Bögenhafen | un conseil de 15 sièges, une fois par mois | 8 aux marchands, 5 à d'autres guildes, 1 à un artisan, 1 au culte de Sigmar ; le Premier magistrat siège sans voter [EDO 10 l.27-34] |
+
+**Peser sur une voix** (Diesdorf) : un Test de Charme ou d'Intimidation Accessible (+20), de plus en plus dur à chaque reprise ; qui y a trop recours se rend le conseiller hostile. Le capitaine Hayek ne vote qu'en cas de blocage [EERC 100 l.63].
+
+**Le vote** est secret, sur un papier mis en corbeille [EERC 102 l.17].
+
+**L'humeur de la rue** suit les décisions : [préparer une ville à un siège](combat.md#eerc--préparer-une-ville-à-un-siège). Un couvre-feu de nuit réduit les tensions s'il occupe cinquante soldats ; sans eux, il a l'effet inverse [EERC 108 l.39].
+
+**Les alliances de Bögenhafen** : les conducteurs suivent les guildes d'artisans, les médecins, les tisserands et les tailleurs soutiennent les marchands, les débardeurs votent toujours contre les conducteurs [EDO 10 l.53].
+
+**L'impôt** : dans la plupart des domaines, une taxe annuelle d'au moins 10 pistoles par personne d'au moins dix ans qui a reçu sa prédiction ; les conseils municipaux paient de leurs taxes les armées, les patrouilleurs, les murs, les bâtiments et les services [EDOC 05 l.238-240].
+
+**Les rues** : à Middenheim, la Komission pour les Travaux Publics entretient les rues, les parcs, les monuments et les égouts, et emploie plusieurs travailleurs [MCLB 02 l.2304] ; un balayeur est de Statut Bronze 3 [NADJ 05 l.441].
+
+> « Mais quand il ne l'est pas, ceux qui sont présents dans la chambre peuvent voter et une majorité est requise pour qu'une décision soit adoptée. » — `EERC 100 l.63`
+
+> « Cinquante soldats doivent être affectés à superviser le couvre-feu, quel qu'il soit. » — `EERC 108 l.39`
+
+**Sources RAW** :
+- `EERC 100 l.63` — le conseil de Diesdorf, le vote, le Test sur une voix.
+- `PDT 05 l.122-140` — les votes d'influence sur le Graf de Middenheim.
+- `MSR 04 l.303-307` — le Conseil des treize et les impôts de Kemperbad.
+- `EDO 10 l.23-53` — le conseil de Bögenhafen et les alliances de ses guildes.
+- `EDOC 05 l.106-114, l.238-240` — seigneurs et villes libres, impôts.
+- `MCLB 02 l.2304` — les travaux publics de Middenheim ; `NADJ 05 l.441` — le Statut des balayeurs.
+
+**Implémente :** [État calculé](../implemente.generated.md#4ejusticegouverner-une-ville-conseils-seigneurs-impots)

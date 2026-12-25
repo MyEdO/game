@@ -375,7 +375,7 @@ resetIds();
 scenes.push(scene({
   id: 'ls-abordage-cogue',
   label: 'La Dent de Manann — voile noire sous le vent (J4)',
-  // MDG 15 l.171-173
+  // MDG 15 l.148
   desc:
     "La cogue pirate intercepte le Grimm en haute mer. Sommation complète : fouille " +
     "de cale et pillage, PUIS un prisonnier à sacrifier à Stromfels. Frère Aldo nomme l'ennemi à voix haute.",
@@ -684,8 +684,8 @@ const worldMap = {
   // MDG 15 l.452, l.461 ; EDOC 08 l.27 ; ADE I 01 l.87
   regions: [
     { id: 'nordland', label: 'Nordland', savoir: 'nordland', provenanceDuSavoir: { source: { book: 'ennemi-dans-l-ombre-compagnon', page: 31 } },
-      milieux: ['foret', 'regions-cotieres', 'marais-tempere'], provenanceDesMilieux: { source: { book: 'archives-de-l-empire-1', page: 8 } } },
-    { id: 'kislev', label: 'Kislev', milieux: ['regions-cotieres'], provenanceDesMilieux: { maison: 'le littoral d’Erengrad, port de la mer des Griffes, valeur d’adaptation' } },
+      milieux: ['foret', 'regions-cotieres', 'marais-tempere'], provenanceDesMilieux: { source: { book: 'archives-de-l-empire-1', page: 8 } }, etendue: 'grande-province', provenanceDeLEtendue: { maison: 'le Nordland, grande province de l’Empire' } },
+    { id: 'kislev', label: 'Kislev', milieux: ['regions-cotieres'], provenanceDesMilieux: { maison: 'le littoral d’Erengrad, port de la mer des Griffes, valeur d’adaptation' }, etendue: 'grande-province', provenanceDeLEtendue: { maison: 'tout un pays, valeur d’adaptation' } },
   ],
   places: [
     {

@@ -32,6 +32,8 @@ export interface Terrain {
   droit(a: Pied, b: Pied): boolean;
   /** Va-t-il de `a` à `b` pas à pas, marches comprises ? */
   monter(a: Pied, b: Pied): boolean;
+  /** Un même tablier en pente porte-t-il là-bas et ici ? */
+  enPente(a: Pied, b: Pied): boolean;
 }
 
 /** Le côté (m) d'une cellule du graphe. */
@@ -44,7 +46,7 @@ const JOUR_M = 0.01;
 const PORTEE_DES_MARCHES_M = 8;
 /** L'écart (sinus) sous lequel une arête longe le côté d'un coin. */
 const TANGENCE = 0.02;
-/** L'écart de cote (m) d'une arête droite. */
+/** L'écart de cote (m) d'une arête droite, hors d'un tablier en pente. */
 const DENIVELE_M = 0.45;
 /** Les nœuds autour d'un corps, et leur recul en part des deux rayons : la corde entre deux voisins reste hors du disque. */
 const AUTOUR_D_UN_CORPS = 8, RECUL_AUTOUR_D_UN_CORPS = 0.8 / 0.72;
@@ -190,7 +192,7 @@ export function grapheDesChemins(terrain: Terrain, ebauches: EbauchesParCellule)
   /** La direction de `a` à `b`, à `d` mètres, borde-t-elle un plus court chemin qui part de `a`, sans juger ce qui les sépare ? */
   function candidate(a: Noeud, b: Noeud, d: number): boolean {
     if (a.marche || b.marche) return !!(a.passager || b.passager) && d <= PORTEE_DES_MARCHES_M && Math.abs(a.h - b.h) <= d + DENIVELE_M;
-    if (Math.abs(a.h - b.h) > DENIVELE_M) return false;
+    if (Math.abs(a.h - b.h) > DENIVELE_M && !terrain.enPente(a, b)) return false;
     if (d < 1e-6) return !!(a.passager || b.passager);
     return tangente(a.cotes, { x: (b.x - a.x) / d, y: (b.y - a.y) / d });
   }

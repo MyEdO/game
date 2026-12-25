@@ -342,18 +342,18 @@ Depuis cette nuit, Jaego n'est plus le même. Ceux qui le connaissaient avant di
 Le capitaine Roth n'a passé que très peu de temps à récupérer avant d'ordonner au *Quart de nuit* de hisser de nouveau les voiles. Il allait trouver ce vampire. Il allait trouver l'endroit où se cachait la créature. Et il allait le réduire en cendres. À présent, il recherche toutes les informations possibles concernant ce monstre, accumulant des bribes de contes comme un avare avec son or. Les trois reliques que son père a protégé jusque dans la mort sont constamment sur son bureau et Jaego a passé d'innombrables heures à tenter de comprendre leur signification. Le cimetière du Galion était devenu l'obsession de son père, une histoire répétée encore et encore par un homme qui perdait l'esprit avec l'âge. Du moins c'est ce que pensait Jaego à l'époque. Mais si ces artefacts sont un moyen de trouver le *Cimetière du Galion*, jusqu'ici, il n'est pas parvenu à résoudre leur énigme.
 
 Sa quête l'a récemment emmené sur la Mer des Griffes et le long de la côte de l'Empire. Il n'avance pas sur la question de l'emplacement du cimetière même, mais le capitaine n'a rien d'un idiot. Tuer un vampire, surtout quand il est aussi puissant que Noctilus, va nécessiter bien plus de force que ce que son équipage et lui sont capables de déployer. Roth se fait rembourser toutes les faveurs qu'il a jamais gagnées pour obtenir audience auprès de barons, de sorciers et même de comtes électeurs. Il a entendu dire que le temple de Sigmar pourrait détenir les moyens d'accomplir sa vengeance, et il compte plaider sa cause devant le Grand Théogoniste d'Altdorf. Mais ce ne sera pas facile. Altdorf est située au cœur de l'Empire, et pour descendre le Reik, Jaego va devoir traverser Marienburg, où les marchands ont toutes les raisons de haïr le nom de Roth.
-
-### LE QUART DE NUIT **Nom du navire Équipage Voile M (É) Avirons M (É) Man Taille E B Contenance Traits et Améliorations**
+### LE QUART DE NUIT
+| Nom du navire | Équipage | Voile M (É) | Avirons M (É) | Man | Taille | E | B | Contenance | Traits et Améliorations |
+|---|---|---|---|---|---|---|---|---|---|
+| Quart de nuit | 50 | 10 (25) | 6 (40) | – | 55 | 65 | 200 | 1 000 | Bélier, Renforcé, Solide |
 
 Le *Quart de nuit* est équipé d'un Grand canon placé à la proue et tourné vers l'avant, et de huit Canons Moyens sur le pont, quatre tournés à bâbord et quatre à tribord.
 
-Quart de nuit 50 10 (25) 6 (40) – 55 65 200 1 000 Bélier, Renforcé, Solide
-
 <span id="page-154-0" data-folio="151"></span>
-| JAEGO ROTH - CAPITAINE CORSAIRE (OR 2) |                                                   |    |    |    |    |    |    |    |    |    |    |
-|----------------------------------------|---------------------------------------------------|----|----|----|----|----|----|----|----|----|----|
-| M                                      | CC CT<br>F<br>E<br>I<br>Ag Dex Int<br>FM Soc<br>B |    |    |    |    |    |    |    |    |    |    |
-| 4                                      | 83                                                | 43 | 45 | 51 | 78 | 67 | 65 | 76 | 74 | 87 | 21 |
+#### JAEGO ROTH - CAPITAINE CORSAIRE (OR 2)
+| M | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc | B |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 4 | 83 | 43 | 45 | 51 | 78 | 67 | 65 | 76 | 74 | 87 | 21 |
 
 **Compétences :** Athlétisme 75, Calme 86, Commandement 102, Corps à corps (Base 87, Escrime 90), Escalade 52, Esquive 73, Guérison 84, Intimidation 63, Intuition 85, Langue (Khazalid 78, Tiléen 93), Marchandage 95, Natation 58, Orientation 98, Perception 92, Projectiles (Poudre noire) 58, Ragot 94, Ramer 67, Résistance 78, Résistance à l'alcool 60, Savoir (Guerre 97, Navigation 103, Politique 78), Survie en extérieur 83, Voile 92
 

@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { avecLaQualite } from '../../data/schemas/catalogue/objets';
 import type { QualityInstance } from '../types';
 import { craftEncDelta } from './dispatch';
 import { atoutsMinimaux, craftPriceFactor, shiftAvailability, craftAtoutCount, craftDefautCount, genreDArtefactDe } from './craftEconomy';
@@ -41,6 +42,19 @@ describe('genreDArtefactDe — le genre d’artefact d’un objet du catalogue (
 });
 
 const objet = (...qualities: QualityInstance[]) => ({ qualities });
+
+describe('avecLaQualite — une Qualité de plus sur un objet (LDB 60 l.30-32)', () => {
+  it('monte l’Indice de celle qui se répète, au même argument et sans échéance', () => {
+    expect(avecLaQualite([{ id: 'raffine' }, { id: 'solide', value: 2 }], { id: 'solide' }, cat)).toEqual([{ id: 'raffine' }, { id: 'solide', value: 3 }]);
+  });
+  it.each<[string, QualityInstance, QualityInstance]>([
+    ['sans Indice', { id: 'raffine' }, { id: 'raffine' }],
+    ['d’un autre argument', { id: 'solide', arg: 'a', value: 1 }, { id: 'solide', arg: 'b', value: 1 }],
+    ['à échéance', { id: 'solide', value: 1 }, { id: 'solide', value: 1, jusquA: 60 }],
+  ])('%s, elle s’ajoute', (_cas, portee, neuve) => {
+    expect(avecLaQualite([portee], neuve, cat)).toEqual([portee, neuve]);
+  });
+});
 
 describe('craftEconomy — comptage & prix (LDB 60 l.11/42)', () => {
   it('compte les Atouts/Défauts d’OBJET seulement (ignore les qualités d’arme)', () => {

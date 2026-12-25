@@ -204,7 +204,7 @@
       "fichier": "Source/WH - V4 - La Mer de Griffe/10 - Le culte de Manann.md",
       "ref": "ancre(s) seule(s)",
       "occurrence": 1,
-      "nombre": 8,
+      "nombre": 7,
       "lot": "#1739 H-0",
       "date": "2026-09-14"
     },
@@ -249,7 +249,7 @@
       "fichier": "Source/WH - V4 - La Mer de Griffe/15 - Longs voyages.md",
       "ref": "ancre(s) seule(s)",
       "occurrence": 1,
-      "nombre": 12,
+      "nombre": 11,
       "lot": "#1739 H-0",
       "date": "2026-09-14"
     },
@@ -267,7 +267,7 @@
       "fichier": "Source/WH - V4 - Le zoo imperial/01 - TROIS EXPEDITIONS.md",
       "ref": "ancre(s) seule(s)",
       "occurrence": 1,
-      "nombre": 15,
+      "nombre": 14,
       "lot": "#1739 H-0",
       "date": "2026-09-14"
     },
@@ -285,7 +285,7 @@
       "fichier": "Source/WH - V4 - Le zoo imperial/03 - Dragon.md",
       "ref": "ancre(s) seule(s)",
       "occurrence": 1,
-      "nombre": 4,
+      "nombre": 3,
       "lot": "#1739 H-0",
       "date": "2026-09-14"
     },
@@ -1212,34 +1212,7 @@
       "fichier": "Source/WH - V4 - Le zoo imperial/01 - TROIS EXPEDITIONS.md",
       "ref": "<sup>",
       "occurrence": 1,
-      "nombre": 13,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "html-residuel",
-      "fichier": "Source/WH - V4 - Le zoo imperial/05 - Amibe.md",
-      "ref": "<sup>",
-      "occurrence": 1,
-      "nombre": 2,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "html-residuel",
-      "fichier": "Source/WH - V4 - Le zoo imperial/07 - Chimere.md",
-      "ref": "<sup>",
-      "occurrence": 1,
-      "nombre": 3,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "html-residuel",
-      "fichier": "Source/WH - V4 - Le zoo imperial/13 - Sirene.md",
-      "ref": "<sup>",
-      "occurrence": 1,
-      "nombre": 2,
+      "nombre": 12,
       "lot": "#1739 H-0",
       "date": "2026-09-14"
     },
@@ -1258,15 +1231,6 @@
       "ref": "<sup>",
       "occurrence": 1,
       "nombre": 1,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "html-residuel",
-      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/12 - CHAPITRE 8 - Les mutants dans l'Empire.md",
-      "ref": "<sup>",
-      "occurrence": 1,
-      "nombre": 3,
       "lot": "#1739 H-0",
       "date": "2026-09-14"
     },

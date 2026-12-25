@@ -453,7 +453,7 @@ describe('éteindre hors du Round de bataille : le même geste, avant que la coq
     lierLaCoqueDeCampagne(vehicle, vessel);
     banc.setState({ party: heros, vessel, travelPlan: { vehicle, log: [] } as never });
     mettreLeMJ(banc);
-    subirLesCritiques(banc, { coqueId: vehicle.id, file: [{ id: 'cargaison' }] }, { critique: 9, rangee: 3 });
+    subirLesCritiques(banc, { coqueId: vehicle.id, file: [{ id: 'cargaison' }], equipageEpargne: true }, { critique: 9, rangee: 3 });
     return vehicle;
   }
 

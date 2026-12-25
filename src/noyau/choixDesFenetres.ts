@@ -27,9 +27,12 @@ import type {
   IdDePlaieDeLOperation,
   IdDeQualiteDArtisanat,
   IdDeReponseDeDialogue,
+  IdDeChantier,
   IdDEntrainement,
+  IdDOptionDOuvrage,
   IdDeTalentAApprendre,
   IdDeSort,
+  IdDeSortAApprendre,
   IdDeTireurRapide,
   IdDeTraitPsyPorte,
   IdDeTravail,
@@ -57,6 +60,7 @@ import type {
   IdDePossessionDuCatalogue,
   IdDeSorteDeContact,
   IdDeGroupe,
+  IdDeTalent,
 } from './designations';
 import type { SensDuStatut } from '../engine/social';
 import type { RefusDeLaDette } from './entreprises';
@@ -197,10 +201,17 @@ export interface ChoixDesFenetres {
     ajouterLaQualite: IdDeQualiteDArtisanat;
     /** LDB 23 l.95 */
     retirerLaQualite: IdDeQualiteDArtisanat;
+    /** LDB 23 l.102 ; CRB 048 l.127 : l'ouvrage à poursuivre, ou un nouveau. */
+    chantier: IdDeChantier;
+    /** LDB 23 l.102 : l'ouvrage que le héros abandonne. */
+    abandonner: IdDeChantier;
+    /** LSS 42 l.17-41, l.55-73 : une option de l'ouvrage à commencer. */
+    ajouterLOption: IdDOptionDOuvrage;
+    retirerLOption: IdDOptionDOuvrage;
     /** L'arme à maîtriser ou l'artefact à étudier. */
     objet: IdDObjet | IdDeTravail;
     /** Le sort à mémoriser. */
-    sort: IdDeSort;
+    sort: IdDeSortAApprendre;
     /** ADE II 04 l.468 : le Groupe que vise l'artefact à créer. */
     groupe: IdDeGroupe;
     /** Le Trait psychologique à éliminer. */
@@ -217,6 +228,8 @@ export interface ChoixDesFenetres {
     sens: SensDuStatut;
     /** DSLF 040 l.29 : le Niveau de Carrière de l'identité d'emprunt. */
     identite: IdDeNiveauDeCarriere | null;
+    /** CRB 021 l.149, l.236, l.576 : le Talent auquel l'Activité recourt (`null` : aucun). */
+    parTalent: IdDeTalent | null;
     /** #6733 : la divinité de la structure que bâtit l'Activité. */
     dieu: IdDeDieu;
     /** Lustria 86 l.82 : la Bénédiction de la structure que bâtit l'Activité. */
@@ -363,7 +376,8 @@ export const CHOIX_DES_FENETRES = {
   // Chaque héros compose son Activité et la pratique, à son siège.
   interlude: {
     activite: duHeros, talent: duHeros, entrainement: duHeros, ouvrage: duHeros, ajouterLaQualite: duHeros, retirerLaQualite: duHeros,
-    objet: duHeros, sort: duHeros, groupe: duHeros, traitPsychologique: duHeros, animal: duHeros, discipline: duHeros, batiment: duHeros, contact: duHeros, vise: duHeros, sens: duHeros, identite: duHeros, dieu: duHeros, benediction: duHeros, etablissement: duHeros, possession: duHeros, montant: duHeros,
+    chantier: duHeros, abandonner: duHeros, ajouterLOption: duHeros, retirerLOption: duHeros,
+    objet: duHeros, sort: duHeros, groupe: duHeros, traitPsychologique: duHeros, animal: duHeros, discipline: duHeros, batiment: duHeros, contact: duHeros, vise: duHeros, sens: duHeros, identite: duHeros, parTalent: duHeros, dieu: duHeros, benediction: duHeros, etablissement: duHeros, possession: duHeros, montant: duHeros,
     associe: duHeros, ingredient: duHeros, apport: duHeros, creancier: duHeros, competence: duHeros, refus: duHeros, source: duHeros, pratiquer: figeDuHeros,
   },
   batailleDeMasse: { scene: figeParLeMonde, engager: figeParLeMonde, rallier: figeParLeMonde, ajouterAuPoste: duHerosParLeMonde, retirerDuPoste: duHerosParLeMonde, alea: figeParLeMonde },

@@ -49,7 +49,7 @@ import {
   type Dessin,
   type Point,
 } from '../kit/effets';
-import { ecarterLesNoms, poserLesMarques } from '../kit/etats';
+import { ecarterLesNoms, poserLesMarques, voilerLesNomsCoupes } from '../kit/etats';
 import { glose } from '../kit/textes';
 import { OUVRIR_LE_MENU, rondDuMenu } from '../kit/ouverture';
 import {
@@ -306,7 +306,7 @@ const DEFAUTS_DE_L_ECRAN: Required<Pick<CombatDuProjet, 'gloser' | 'stockage'>> 
 /** La source vivante ouverte : la partie, le relevé de son combat, le témoin de sa rencontre et la rencontre close qu'il a
  *  rendue (`null` avant), le panneau tenu et le refus du dernier geste ; les clés des valeurs que la fenêtre retient avant de
  *  les jouer (`clesARetenir`) et celle que le joueur a retenue ; ce que la barre de l'actif `actif` tient ouvert (`barre`) :
- *  l'onglet pressé, et la liste d'une offre par candidat, jusqu'au geste suivant. */
+ *  l'onglet pressé, et la liste d'une offre par candidat ou l'emplacement rapide qu'on garnit, jusqu'au geste suivant. */
 interface Vivant extends SourceVivante {
   releve: ReturnType<typeof releveDuCombat>;
   clore: ReturnType<typeof temoinDeLaRencontre>;
@@ -315,7 +315,7 @@ interface Vivant extends SourceVivante {
   refus: string | null;
   aRetenir: ReadonlySet<string>;
   retenue: string | null;
-  barre: { actif: string | null; onglet: string | null; liste: string | null };
+  barre: { actif: string | null; onglet: string | null; liste: string | null; garnie: string | null };
 }
 
 /** Ce que l'écran de combat a posé du pas `pas` : ses longueurs de lignes du journal, de coups et d'effets (`poserDeLaFile`). */
@@ -550,6 +550,12 @@ function brancherLesClics(ecran: HTMLElement) {
   ecran.addEventListener('click', (ev) => {
     if (enCours?.scene === ecran) cliquer(ev);
   });
+  ecran.addEventListener('contextmenu', (ev) => {
+    const rapide = (ev.target as Element).closest<HTMLElement>('.main [data-menu]')?.dataset.menu;
+    if (!rapide || enCours?.scene !== ecran || enCours.pause !== null) return;
+    ev.preventDefault();
+    garnir(rapide);
+  });
   brancherLesElements(ecran, (jeu) => {
     if (enCours?.scene !== ecran) return;
     if ('reglages' in jeu) return tenirLaPause(jeu.reglages ? { rangs: [0] } : null);
@@ -625,7 +631,7 @@ export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet) {
     return planifier();
   }
   const releve = releveDuCombat(source.partie);
-  const v: Vivant = { ...source, releve, clore: temoinDeLaRencontre(source.partie.partie.etat()), close: null, panneau: null, refus: null, retenue: null, aRetenir: new Set(), barre: { actif: null, onglet: null, liste: null } };
+  const v: Vivant = { ...source, releve, clore: temoinDeLaRencontre(source.partie.partie.etat()), close: null, panneau: null, refus: null, retenue: null, aRetenir: new Set(), barre: { actif: null, onglet: null, liste: null, garnie: null } };
   enCours = { ...etat, i: -1, pas: releve.pas, fige: null, vivant: v };
   poserLeRondDuMenu();
   for (const r of source.recus.length ? source.recus : [v.partie.partie.relever()]) jouerDansLaPartie(() => jouerLeResultat(v.partie, r, v.panneau, v.releve.relever));
@@ -644,6 +650,7 @@ function jouerDansLaPartie(coup: () => CoupJoue | null) {
   v.refus = null;
   v.retenue = null;
   v.barre.liste = null;
+  v.barre.garnie = null;
   try {
     const c = coup();
     if (c) v.panneau = c.panneau;
@@ -850,8 +857,8 @@ function rattraper() {
   if (!v.close) {
     $('.attente-du-tour').replaceChildren();
     const actif = r.pas[r.i]?.actif ?? null;
-    if (v.barre.actif !== actif) v.barre = { actif, onglet: null, liste: null };
-    const { jeteurs, aRetenir } = poserLaMain($('.plateau'), $('.chrome-du-combat'), $('.main'), v.partie, v.panneau, v.refus, v.dessins, v.retenue, v.barre.liste ?? v.barre.onglet ?? undefined);
+    if (v.barre.actif !== actif) v.barre = { actif, onglet: null, liste: null, garnie: null };
+    const { jeteurs, aRetenir } = poserLaMain($('.plateau'), $('.chrome-du-combat'), $('.main'), v.partie, v.panneau, v.refus, v.dessins, v.retenue, v.barre.liste ?? v.barre.onglet ?? undefined, v.barre.garnie);
     v.aRetenir = aRetenir;
     offrirLesPortes(v.partie.partie.etat());
     if (plateau!.libre) porterLeTour(solDuTourEnVue(v.partie.partie.etat()));
@@ -1249,7 +1256,8 @@ function bouclerLesMarques(p: Pas, pions: readonly PionDuPlateau[]) {
 }
 
 /** Pose sur chaque pion `pions` du pas `p` ses marques durables, chacune nommée (`texteDeLaMarque`), à leur finesse
- *  (`finesseDesMarques`), les noms d'un pion écartés de ceux des autres (`ecarterLesNoms`) à la place où il va. */
+ *  (`finesseDesMarques`), les noms d'un pion écartés de ceux des autres (`ecarterLesNoms`) à la place où il va, voilés quand le champ les coupe
+ *  (`voilerLesNomsCoupes`). */
 function poserLesMarquesDuPas(p: Pas, pions: readonly PionDuPlateau[]) {
   for (const q of pions) poserLesMarques(figureDe(q.id)!, p.marques[q.id].map((m) => ({ texte: texteDeLaMarque(m), couleur: m.couleur, visuel: m.visuel })), { ...piedEtTete(q), echelle: q.forme?.echelle ?? 1, graine: grainePar(q.id), finesse: finesseDesMarques() });
   ecarterLesNoms(pions.map((q) => {
@@ -1257,6 +1265,7 @@ function poserLesMarquesDuPas(p: Pas, pions: readonly PionDuPlateau[]) {
     const echelle = Number(hote.style.getPropertyValue('--s'));
     return { hote, echelle, tete: piedEtTete(q).tete, origine: [Number(hote.dataset.px) - PIED_DU_PION[0] * echelle, Number(hote.dataset.py) - PIED_DU_PION[1] * echelle] };
   }));
+  voilerLesNomsCoupes($('.champ-de-bataille'));
 }
 
 /** Pose un pas de l'écran de combat ouvert (`poserLePas`), les marques durables de chaque pion (`poserLesMarquesDuPas`) et
@@ -1408,7 +1417,7 @@ function retirerLEcran() {
 
 /** Les clics des commandes de l'écran de combat ouvert : le rond qui ouvre le menu de la partie, « Reprendre » qui le
  *  referme, ce qu'un clic change aux options tenues (`clicAuxOptions`), le zoom, l'onglet et la liste de la barre de l'actif
- *  (`barre`), le journal ouvert en entier ou refermé (`poserLeChrome`). */
+ *  (`barre`), l'emplacement rapide qu'on garnit (`garnir`), le journal ouvert en entier ou refermé (`poserLeChrome`). */
 function cliquer(ev: MouseEvent) {
   const r = enCours!;
   const cible = ev.target as Element;
@@ -1428,11 +1437,26 @@ function cliquer(ev: MouseEvent) {
     const { k, id } = presse.dataset;
     if (k) barre.onglet = `onglet/${k}`;
     barre.liste = k || barre.liste === id ? null : id!;
-    return rattraper();
+    barre.garnie = null;
+    return montrerLaListe();
   }
+  const rang = cible.closest<HTMLElement>('.main [data-a="garnir"]')?.dataset.id;
+  if (rang) return garnir(r.vivant!.barre.garnie === rang ? null : rang);
   if (!cible.closest('.chrome-du-combat [data-element="entite"][data-id="journal"]')) return;
   r.journalOuvert = !r.journalOuvert;
   poserLeChrome();
+}
+
+/** Ouvre l'emplacement rapide `rapide` de l'actif sur ce qu'on y range, à la place de la liste ouverte, ou le referme (`null`). */
+function garnir(rapide: string | null) {
+  Object.assign(enCours!.vivant!.barre, { liste: null, garnie: rapide });
+  montrerLaListe();
+}
+
+/** Pose la main, la liste ou la garniture qu'elle ouvre amenée en vue, là où la main défile (au téléphone). */
+function montrerLaListe() {
+  rattraper();
+  $('.main').querySelector('#liste')?.scrollIntoView?.({ block: 'nearest' });
 }
 
 /** Un écran de combat est-il ouvert : un combat en cours sur un écran encore au document ? */

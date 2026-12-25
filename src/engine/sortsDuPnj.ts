@@ -7,7 +7,15 @@
  */
 import type { ActiveEffect, Combatant } from './types';
 import { profilDuPorteur, type PorteurDeFiche } from './statblock';
-import { arcaneDomainsOf, casterTalents, ouvertAuxGroupes, talentOuvre, type CasterTalent } from './grimoire';
+import {
+  arcaneDomainsOf,
+  casterTalents,
+  talentOuvre,
+  type CasterTalent,
+  sortAccessible,
+  sortDeLEdition,
+  canaliseSesVents,
+} from './grimoire';
 import { groupesDe } from './groups';
 import { pettySpellQuotaFor } from './creation';
 import { hashSeed, makeRNG } from './dice';
@@ -79,7 +87,7 @@ function ouvertureDuDomaine(tr: TraitInstance, cat: Catalogue): ListeDeSorts['ad
 }
 
 function domainesDuSort(sp: SpellData, cat: Catalogue): readonly string[] {
-  if (sp.family === 'arcane') return arcaneDomainsOf(sp, cat) ?? [];
+  if (sp.family === 'arcane') return sp.vents ? [] : arcaneDomainsOf(sp, cat) ?? [];
   if (sp.family !== 'chaos') return [];
   return collectionDuCatalogue('gods', cat).flatMap((dieu) => dieu.chaosSpells?.includes(sp.id) ? [dieu.id] : []);
 }
@@ -108,7 +116,7 @@ export function sortsConnus(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   });
   if (!domaines.length) return connus;
   const offerts = collectionDuCatalogue('spells', cat)
-    .filter((sp) => !sp.ritual && domaines.some((admet) => admet(sp)))
+    .filter((sp) => !sp.ritual && sortDeLEdition(sp, cat) && domaines.some((admet) => admet(sp)))
     .map((sp) => sp.id);
   return [...new Set([...connus, ...offerts])];
 }
@@ -116,7 +124,11 @@ export function sortsConnus(c: Combatant, cat: Catalogue = catalogueDuProcessus(
 /** Les sorts que les effets `sortOuvert` de `c` lui ouvrent, avec leur modificateur s'il les connaît et la divinité sous
  *  laquelle il les prie. Lustria 86 l.82 ; #6733 */
 export function sortsOuverts(c: Combatant): NonNullable<ActiveEffect['sortOuvert']>[] {
-  return effetsAgissants(c).flatMap((e) => (e.sortOuvert ? [e.sortOuvert] : []));
+  return [
+    ...effetsAgissants(c).flatMap((e) => (e.sortOuvert ? [e.sortOuvert] : [])),
+    ...(c.passifsProjetes ?? []).flatMap(({ op }) => (op.op === 'sortOuvert' && op.spell
+      ? [{ spell: op.spell.id, ...(op.mod !== undefined ? { mod: op.mod } : {}), ...(op.dieu ? { dieu: op.dieu.id } : {}) }] : [])),
+  ];
 }
 
 /** Les sorts que `c` lance : ceux qu'il connaît (`sortsConnus`) et ceux qu'un effet lui ouvre (`sortsOuverts`). */
@@ -126,7 +138,7 @@ export function sortsDisponibles(c: Combatant, cat: Catalogue = catalogueDuProce
 
 /** Les listes de sorts que les Talents de lanceur (`casterTalents`) et les Traits Lanceur de Sorts (`spellcaster`) ou
  *  d'une famille d'incantation (`castingKind`, l'`arg` en spécialisation) ouvrent à `c`, sous les listes propres de
- *  ses Groupes (`ouvertAuxGroupes`). Un quota exclut les Rituels. */
+ *  ses Groupes (`sortAccessible`). Un quota exclut les Rituels. */
 export function listesDeSorts(c: Combatant, cat: Catalogue = catalogueDuProcessus(), quotas?: QuotasDeSorts): ListeDeSorts[] {
   const parTalent = casterTalents(c, cat).map((ct): ListeDeSorts => {
     const quota = quotaDuTalent(c, ct, cat, quotas);
@@ -151,7 +163,7 @@ export function listesDeSorts(c: Combatant, cat: Catalogue = catalogueDuProcessu
     return admet ? [{ libelle, cle: `${tr.id}:${tr.arg ?? ''}`, admet }] : [];
   });
   const groupes = groupesDe(c, cat);
-  return [...parTalent, ...parTrait].map((l) => ({ ...l, admet: (sp) => ouvertAuxGroupes(groupes, sp, cat) && l.admet(sp) }));
+  return [...parTalent, ...parTrait].map((l) => ({ ...l, admet: (sp) => sortAccessible(groupes, sp, cat) && canaliseSesVents(c, sp, cat) && l.admet(sp) }));
 }
 
 /** Les choix `choisis` répartis sur les listes `listes` : chacun sur une liste sans quota qui l'admet, sinon sur la

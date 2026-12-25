@@ -24,24 +24,27 @@ export interface GainATirer { gain: RevenusAPrendre['gain']; credit: 'cloture' |
 const GAIN_DES_REVENUS = 'gainDesRevenus';
 
 /** Prend les Revenus `r` de `h` : un gain certain se crédite, un gain à dé s'ouvre à la porte par `pousser`, deux dés jetés et
- *  le plus haut gardé quand la période le dit. Rend ce qui s'écrit tout de suite. Salzenmund 71 l.95 */
+ *  le plus haut gardé quand la période le dit ; puis de même, sans doubler leur dé, ses gains illégaux. Rend ce qui s'écrit
+ *  tout de suite. Salzenmund 71 l.95 ; LDB 10 l.291-298 */
 export function prendreLeGain(
-  get: Get, set: Set, h: Combatant, { gain, deuxFois }: Pick<RevenusAPrendre, 'gain' | 'deuxFois'>, credit: GainATirer['credit'], pousser: (etape: BuiltCascadeStep) => void,
+  get: Get, set: Set, h: Combatant, { gain, deuxFois, illegaux }: Pick<RevenusAPrendre, 'gain' | 'deuxFois' | 'illegaux'>, credit: GainATirer['credit'], pousser: (etape: BuiltCascadeStep) => void,
 ): Applique {
-  const spec = deDuGain(gain);
-  if (!spec) return crediterLeGain(get, set, h, { gain, credit });
-  const etape = etapeDuGain(get, h, spec, { gain, credit });
-  pousser(garanti(deuxFois ? gardeDeDeuxJets(get, etape, h.id, { impose: plusHaut }) : dieStep(etape), h.id, 'dé des Revenus'));
-  return [];
+  return [gain, ...illegaux].flatMap((g, rang) => {
+    const spec = deDuGain(g);
+    if (!spec) return crediterLeGain(get, set, h, { gain: g, credit });
+    const etape = etapeDuGain(get, h, spec, { gain: g, credit }, rang);
+    pousser(garanti(deuxFois && !rang ? gardeDeDeuxJets(get, etape, h.id, { impose: plusHaut }) : dieStep(etape), h.id, 'dé des Revenus'));
+    return [];
+  });
 }
 
-const etapeDuGain = (get: Get, h: Combatant, spec: DiceSpec, revenusATirer: GainATirer): DieStepSpec => ({
-  id: `${idDansLaSequence(get, GAIN_DES_REVENUS)}-${h.id}`, kind: GAIN_DES_REVENUS, label: t('if.deDesRevenus', { name: nomDe(h) }), icon: 'ressource/bourse',
+const etapeDuGain = (get: Get, h: Combatant, spec: DiceSpec, revenusATirer: GainATirer, rang: number): DieStepSpec => ({
+  id: `${idDansLaSequence(get, GAIN_DES_REVENUS)}-${rang}-${h.id}`, kind: GAIN_DES_REVENUS, label: t(rang ? 'if.deDesGainsIllegaux' : 'if.deDesRevenus', { name: nomDe(h) }), icon: 'ressource/bourse',
   spec, actorId: h.id, meta: { revenusATirer },
 });
 
 function crediterLeGain(get: Get, set: Set, h: Combatant, { gain, credit }: GainATirer, total?: number): Applique {
-  const brass = gainAuTotal(gain, total);
+  const brass = gainAuTotal(h, gain, get().catalogue, total);
   const fait = faitDArgent(h, brass);
   if (credit === 'cloture') {
     const interlude = garanti(get().interlude, h.id, 'interlude des Revenus');

@@ -7,7 +7,7 @@
  *  - `ignoreStatePenalties` : « ne subit aucune pénalité causée par les États »
  *    (Endurance de l'anachorète, LDB 42) ;
  *  - `mortSuspendue` : op `deathWard`, lu par les sources des morts sans nouveaux Dégâts (`inDeathCondition`,
- *    `bleedDeathRoll`, `fateSaveOrDie`). ISS 14 l.31
+ *    `lireLeDeDAgonie`, `fateSaveOrDie`). ISS 14 l.31
  * La durée de vie (rounds/horloge) est celle de l'ActiveEffect porteur (entretien existant).
  */
 import type { ActiveEffect, Combatant } from './types';

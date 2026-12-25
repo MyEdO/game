@@ -1,6 +1,7 @@
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { difficulteDeContraction, expositionDue, diseaseHasCapability, incubationDue, maladieDeclaree, type Disease } from '../engine/disease';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
+import { garanti } from '../lib/garanti';
 import type { ContagionSpec } from './contagion';
 import type { Get, Set } from './flowTypes';
 import type { PorteurABord } from './shipCrew';
@@ -201,6 +202,7 @@ function preparerLePasDExposition(
     });
   }
   const fin = aLHeure ? borneAvantLeProchainTest(contacts, debut, finMax) : finMax;
+  const porteurs = new Map(ensemble.flatMap((groupe) => groupe.map(({ id, porteur }) => [id, porteur] as const)));
   const fenetres: FenetreDExposition[] = [];
   const tests: ContagionSpec[] = [];
   for (const contact of contacts) {
@@ -217,7 +219,7 @@ function preparerLePasDExposition(
       if (bilan.nombre > 0) tests.push({
         porteurId,
         diseaseName: maladieId,
-        difficulty: difficulteDeContraction(maladieId, catalogue),
+        difficulty: difficulteDeContraction(maladieId, garanti(porteurs.get(porteurId), porteurId, 'porteur exposé'), catalogue),
         nombre: bilan.nombre,
         jour,
       });

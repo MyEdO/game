@@ -1,5 +1,5 @@
 import { maladieAuxDes } from '../engine/maladie.testkit';
-import { projeterLesEtats } from '../engine/conditions';
+import { projeterLesEtats, perteSansCritique } from '../engine/conditions';
 import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -16,10 +16,9 @@ import { inBattleId, laBeteEnJeu } from './monde/combatants';
 import { touchActors } from './combatOrParty';
 import { entrerEnCarriere } from './partyFlow';
 import { seedBattleRng, battleRng } from './battleRng';
-import { d10 } from '../engine/dice';
+import { d10, d100 } from '../engine/dice';
 import { effectiveChar } from '../engine/characteristics';
 import { applyExposureFailure } from '../engine/exposure';
-import { calmeDAcquisition } from '../engine/psychology';
 import { entreeEnRencontre, carryOverState, isPersistentCondition, REPORT_DE_COMBATTANT } from '../engine/persistence';
 import { bourseInstanceOf, bourseOf } from '../engine/bourse';
 import type { Combatant } from '../engine/types';
@@ -113,10 +112,10 @@ describe('coutures du héros en combat (#2312)', () => {
 
     for (const graine of [1, 2, 3, 5, 8]) {
       id = combat(); seedBattleRng(graine); jouer({ type: 'ambitionLost', heroId: id });
+      draineEtapes(banc.getState);
       const nouvA = tirages();
-      id = combat(); seedBattleRng(graine);
-      expect(calmeDAcquisition(grp(id), 'accessible', battleRng(), cat)).not.toBeNull();
-      expect(nouvA).toEqual(tirages());
+      combat(); seedBattleRng(graine); d100(battleRng());
+      expect(nouvA, 'le seul d100 du Calme d’acquisition').toEqual(tirages());
     }
   });
 
@@ -166,7 +165,7 @@ describe('coutures du héros en combat (#2312)', () => {
   it('un effet d’horloge posé hors combat (Exposition au froid) entre dans le combat', () => {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
     const base = effectiveChar(h, 'capacite-de-tir');
-    applyExposureFailure(h, 1, d10(battleRng()), 'froid', banc.getState().gameTime, banc.getState().catalogue);
+    applyExposureFailure(h, 1, d10(battleRng()), 'froid', banc.getState().gameTime, banc.getState().catalogue, perteSansCritique(banc.getState().catalogue));
     expect(effectiveChar(h, 'capacite-de-tir')).toBeLessThan(base);
     banc.setState({ battle: null, party: [h], pendingCascade: null, pendingRoundStart: null, journal: [] });
     banc.getState().lancerLaScene(testScene());
@@ -349,7 +348,7 @@ describe('dépenses de PX refusées en combat (LDB 05 l.907)', () => {
     'src/data/schemas/defs/spells.ts | xp: z.number(),': 'type',
     'src/noyau/monde/advancement.ts | xp: number;': 'type',
     'src/noyau/pendings.ts | xp: Readonly<Record<string, number>>;': 'type',
-    'src/engine/persistence.ts | xp: PERSISTE, xpGagnes: PERSISTE, charAdvances: PERSISTE, careerLevel: PERSISTE, careerSlotChoices: PERSISTE,': 'type',
+    'src/engine/persistence.ts | xp: PERSISTE, xpGagnes: PERSISTE, charAdvances: PERSISTE, careerLevel: PERSISTE, careerSlotChoices: PERSISTE, choixDeDotation: PERSISTE,': 'type',
     'src/noyau/combatFlow.ts | xp: Object.fromEntries(herosPlaces(get()).flatMap((h) => {': 'lecture',
     'src/engine/character.ts | xp: opts.xpBonus ?? 0,': 'creation',
     'src/engine/character.ts | xp: number;': 'type',

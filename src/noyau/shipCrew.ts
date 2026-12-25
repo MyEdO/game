@@ -70,7 +70,7 @@ import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { espacesDEquipageOccupes, postesRecrutables, type CarrierStateSlice } from './carriers';
 import { exposedCrew, propulsionAvarieeDuNavire, type PropulsionEnVigueur } from '../engine/shipCritical';
 import { windAspect, windEffect, type WindEffectCell } from '../engine/seaWeather';
-import { knownShanties } from '../engine/combatFeatures/dispatch';
+import { brasDeLEquipage, knownShanties } from '../engine/combatFeatures/dispatch';
 import { peutTenter, testValue } from '../engine/skills';
 import { maxBy } from '../engine/pick';
 import { MINUTES_PER_DAY } from '../engine/clock';
@@ -378,7 +378,7 @@ export function porteursABord(get: Get, set: SetFn): PorteurABord[] {
   const { crew, troupe } = shipboardSouls(s);
   if (!s.vessel || !(crew + troupe)) return pjs;
   const equipage: PorteurDeMaladies = { id: WORLD_STEP_OWNER, label: t('crew.lEquipage'), kind: 'heros', ...structuredClone(s.vessel.porteurDeLEquipage ?? {}) };
-  const rangee: BandPorteur = { monde: true, ligne: { test: RESISTANCE, valeur: regle('mer-resistance-de-l-equipage', s.catalogue) } };
+  const rangee: BandPorteur = { monde: t('crew.lEquipage'), ligne: { test: RESISTANCE, valeur: regle('mer-resistance-de-l-equipage', s.catalogue) } };
   return [...pjs, {
     id: WORLD_STEP_OWNER,
     porteur: equipage,
@@ -414,10 +414,12 @@ function effectifDuNavire(get: Get, ship: Combatant, combatants: Combatant[]): {
   const { vessel, party, catalogue } = etat;
   const campagne = vessel && estLeNavireDeCampagne(ship, vessel) ? vessel : undefined;
   const minimum = propulsionEnJeu(get, ship).crew;
-  if (campagne) return { minimum, presents: equipageApte(party.map((h) => actorIn(etat, h.id) ?? h)).length + shipboardSouls(etat).crew + shipboardSouls(etat).troupe };
+  const voie = voieEnVigueur(ship, etat.travelPlan, catalogue);
+  if (campagne) return { minimum, presents: brasDeLEquipage(equipageApte(party.map((h) => actorIn(etat, h.id) ?? h)), voie, catalogue) + shipboardSouls(etat).crew + shipboardSouls(etat).troupe };
   const nominal = profilNavalDe(ship, catalogue)?.crew ?? 0;
   const named = (ship.crewIds ?? []).map((id) => combatants.find((c) => c.id === id)).filter((c): c is Combatant => !!c);
-  return { minimum, presents: Math.max(0, nominal - (named.length - exposedCrew(named).length)) };
+  const valides = exposedCrew(named);
+  return { minimum, presents: Math.max(0, nominal - (named.length - valides.length)) + brasDeLEquipage(valides, voie, catalogue) - valides.length };
 }
 
 /** Manque de bras du navire `ship` (`effectifDuNavire`), petit équipage ou grand navire par sa Taille (#2853 lecture 1).
@@ -593,7 +595,7 @@ export function resolveShipUnits(combatants: Combatant[], cat: Catalogue = catal
  * marins en RÉSERVE (`reserveDAbordage`) en fait monter une vague neuve, placée près d'elle (`freeTilesNear`), sur ses
  * ponts quand la scène les pose (`provenanceDesNavires`), inscrite à l'initiative après elle et rattachée à son
  * équipage. Passe AVANT `resolveShipUnits`, qui sinon déclarerait la coque prise. Mute EN PLACE, renvoie le journal.
- * Appelé par `checkBattleOver`. MDG 15 l.150, l.171
+ * Appelé par `checkBattleOver`. MDG 15 l.142, l.148
  */
 export function monterLesVagues(battle: BattleState, scene: Scene, cat: Catalogue = catalogueDuProcessus()): EntreeDuJournal[] {
   const lines: EntreeDuJournal[] = [];
@@ -902,7 +904,7 @@ const inscritsDuBord = (s: { vessel: Pick<CampaignVessel, RegistreDuBord> | null
 export const nombreDInscrits = (vessel: Pick<CampaignVessel, RegistreDuBord>): number => inscritsDuBord({ vessel }).reduce((n, h) => n + h.count, 0);
 
 /** Le dé qui désigne `k` marins perdus parmi les inscrits (`postesPerdus`) ; `undefined` quand il n'y a rien à départager.
- *  MDG 15 l.202, l.245 */
+ *  MDG 15 l.161, l.245 */
 export function deDesPostesPerdus(s: Pick<Jeu, 'vessel'>, k: number): DiceSpec | undefined {
   const postes = inscritsDuBord(s).filter((h) => h.count > 0);
   const n = postes.reduce((total, h) => total + h.count, 0);
@@ -910,7 +912,7 @@ export function deDesPostesPerdus(s: Pick<Jeu, 'vessel'>, k: number): DiceSpec |
 }
 
 /** Les postes des `k` marins perdus que désigne la `face` du dé (`deDesPostesPerdus`) : pris à intervalle égal dans l'ordre des
- *  registres depuis elle, chaque inscrit à la même chance ; tous quand `k` les vaut. MDG 15 l.202, l.245 */
+ *  registres depuis elle, chaque inscrit à la même chance ; tous quand `k` les vaut. MDG 15 l.161, l.245 */
 export function postesPerdus(s: Pick<Jeu, 'vessel'>, k: number, face = 1): PosteDInscrit[] {
   const n = s.vessel ? nombreDInscrits(s.vessel) : 0;
   const perdus = Math.min(k, n);
@@ -957,7 +959,7 @@ export function inscrireLesRecrues(
 /** L'équipage perd `delta` inscrits (gagne, négatif) : une perte se borne aux inscrits, aux postes de
  *  `selection` ; un gain aux `postesRecrutables`, inscrit au poste `selection`. La seule couture d'une variation
  *  d'effectif, qui la dit en UN fait `equipage` de `raison` sur la coque du navire de campagne (`navireVise`), sous la
- *  `source` qui le fait varier. MDG 12 l.21 ; MDG 14 l.192-202, l.293-302 ; MDG 15 l.202-218, l.245, l.258 */
+ *  `source` qui le fait varier. MDG 12 l.21 ; MDG 14 l.192-202, l.293-302 ; MDG 15 l.161-165, l.245, l.257 */
 export function applyVesselCrewLoss(
   get: Get,
   set: SetFn,
@@ -990,7 +992,7 @@ export function applyVesselCrewLoss(
 
 /** Les recueillis sans solde dont `echu` juge le terme (`jusqua`, absent jusqu'au prochain port) atteint rejoignent `crew`
  *  pour une paie normale, les autres restent : rend le fait `engage` sur la coque du navire de campagne.
- *  MDG 15 l.204, l.213-218 */
+ *  MDG 15 l.161, l.165 */
 export function engagerLesRecueillis(get: Get, set: SetFn, echu: (jusqua: number | undefined) => boolean): EntreeDuJournal[] {
   const { vessel, catalogue } = get();
   const recueillis = vessel?.recueillisSansSolde ?? [];

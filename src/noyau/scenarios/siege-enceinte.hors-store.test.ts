@@ -31,6 +31,7 @@ import type { Weapon } from '../../engine/types';
 import { encounterDefSchema } from '../../data/schemas/defs-scenes/scene';
 import { findSiegeEngineById } from '../../data';
 import { texteRedige } from '../../hote/journal.testkit';
+import { draineEtapes } from '../cascade.testkit';
 
 const CAT = catalogueDuBanc();
 
@@ -181,6 +182,7 @@ describe('Siège — défendre la muraille (siege-enceinte)', () => {
 
   it('annonce au lancement que les assaillants doivent abattre la herse pour forcer le passage', () => {
     lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(scenario, idsDeTest, banc.getState().catalogue));
+    draineEtapes(banc.getState);
     expect(banc.getState().journal.map((e) => texteRedige(e))).toContainEqual(expect.stringContaining(
       "les assaillants ne peuvent forcer le passage — le tunnel de la porte — qu'une fois la herse abattue.",
     ));
@@ -247,6 +249,7 @@ describe('Siège — défendre la muraille (siege-enceinte)', () => {
     banc.setState({ party: scenario.construire(idsDeTest, banc.getState().catalogue).party });
     banc.getState().lancerLaScene(scenarioConstruit.scene);
     banc.getState().lancerLeCombat('assaut');
+    draineEtapes(banc.getState);
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
@@ -268,6 +271,7 @@ describe('Siège — défendre la muraille (siege-enceinte)', () => {
     banc.setState({ party: scenario.construire(idsDeTest, banc.getState().catalogue).party });
     banc.getState().lancerLaScene(scenarioConstruit.scene);
     banc.getState().lancerLeCombat('assaut');
+    draineEtapes(banc.getState);
     expect(banc.getState().battle!.siege).toBe('ennemis');
   });
 
@@ -293,6 +297,7 @@ describe('Siège — défendre la muraille (siege-enceinte)', () => {
     banc.setState({ party: scenario.construire(idsDeTest, banc.getState().catalogue).party });
     banc.getState().lancerLaScene(scenarioConstruit.scene);
     banc.getState().lancerLeCombat('assaut');
+    draineEtapes(banc.getState);
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
@@ -347,6 +352,7 @@ describe('Siège — défendre la muraille (siege-enceinte)', () => {
     banc.setState({ party: scenario.construire(idsDeTest, banc.getState().catalogue).party });
     banc.getState().lancerLaScene(scenarioConstruit.scene);
     banc.getState().lancerLeCombat('assaut');
+    draineEtapes(banc.getState);
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
@@ -376,6 +382,7 @@ describe('Siège — défendre la muraille (siege-enceinte)', () => {
     banc.setState({ party: scenario.construire(idsDeTest, banc.getState().catalogue).party });
     banc.getState().lancerLaScene(scenarioConstruit.scene);
     banc.getState().lancerLeCombat('assaut');
+    draineEtapes(banc.getState);
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const servant = banc.getState().battle!.combatants.find((c) => c.id === 'crew-canon')!;
@@ -389,6 +396,7 @@ describe('Siège — défendre la muraille (siege-enceinte)', () => {
     banc.setState({ party: scenario.construire(idsDeTest, banc.getState().catalogue).party });
     banc.getState().lancerLaScene(scenarioConstruit.scene);
     banc.getState().lancerLeCombat('assaut');
+    draineEtapes(banc.getState);
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     // Seul le drapeau change : même scène, même roster, même canonnier servant la même pièce.
@@ -407,6 +415,7 @@ describe('Siège — défendre la muraille (siege-enceinte)', () => {
     banc.setState({ party: scenario.construire(idsDeTest, banc.getState().catalogue).party });
     banc.getState().lancerLaScene(scenarioConstruit.scene);
     banc.getState().lancerLeCombat('assaut');
+    draineEtapes(banc.getState);
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const porte = banc.getState().battle!.combatants.find(isStructure)!;
@@ -426,6 +435,7 @@ describe('Siège — défendre la muraille (siege-enceinte)', () => {
     banc.setState({ party: scenario.construire(idsDeTest, banc.getState().catalogue).party });
     banc.getState().lancerLaScene(scenarioConstruit.scene);
     banc.getState().lancerLeCombat('assaut');
+    draineEtapes(banc.getState);
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
@@ -459,6 +469,7 @@ describe('Siège — défendre la muraille (siege-enceinte)', () => {
     banc.setState({ party: scenario.construire(idsDeTest, banc.getState().catalogue).party });
     banc.getState().lancerLaScene(scenarioConstruit.scene);
     banc.getState().lancerLeCombat('assaut');
+    draineEtapes(banc.getState);
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;

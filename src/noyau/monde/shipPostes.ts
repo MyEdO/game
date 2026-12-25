@@ -12,7 +12,7 @@ import { hasWeaponGroupSkill } from '../../engine/combat';
 import { hullNavalTraits } from '../../engine/navalTraits';
 import { exposedCrew, stationOuverte } from '../../engine/shipCritical';
 import { canTakeAction, isOutOfAction } from '../../engine/conditions';
-import { aRecharger } from '../../engine/weaponLoad';
+import { aRecharger, loadRegister } from '../../engine/weaponLoad';
 import { actionsDeRecharge } from '../../engine/combatFeatures/dispatch';
 import { indiceDeRecharge } from '../../engine/crewedWeapon';
 import { coupsRestants, crewedTeamIndice, indiceDeRepetition, type QualityCarrier } from '../../engine/qualities/dispatch';
@@ -470,11 +470,14 @@ export function armeDeLaRecharge(
 }
 
 /** Le seuil vers lequel `porteur` recharge `vers` (`armeDeLaRecharge`) sous la règle `rechargement` : l'indice du Test
- *  étendu (`indiceDeRecharge`) sous `rechargeParTestEtendu`, sinon ses Actions de recharge (`actionsDeRecharge`). Lu par
- *  `ouvrirLaRecharge` et la jauge de l'actif. LDB 62 l.335 ; CRB 086 l.296 */
+ *  étendu (`indiceDeRecharge`) sous `rechargeParTestEtendu`, sinon ses Actions de recharge (`actionsDeRecharge`) ; les
+ *  Actions de son dégagement après un Incident de Tir. Lu par `ouvrirLaRecharge` et la jauge de l'actif.
+ *  LDB 62 l.335 ; CRB 086 l.296 ; DPG 27 l.16 */
 export function seuilDeRecharge(
   porteur: Combatant, { chargee, present }: { chargee: Weapon; present: number | undefined }, cat: Catalogue,
 ): { seuil: number; parTest: boolean } {
+  const { degagement } = loadRegister(porteur, chargee);
+  if (degagement !== undefined) return { seuil: degagement, parTest: false };
   return entreeDe('regles', 'rechargement', cat)?.rechargeParTestEtendu
     ? { seuil: indiceDeRecharge(chargee, present, cat), parTest: true }
     : { seuil: actionsDeRecharge(porteur, chargee, present, cat), parTest: false };
