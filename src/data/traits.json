@@ -12623,5 +12623,192 @@
     "capabilities": {
       "pasDeGainDElan": true
     }
+  },
+  {
+    "id": "indestructible",
+    "type": "traits",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "epees-sanguines",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "497eb2ebc8d24c0e"
+        }
+      ]
+    },
+    "label": "Indestructible",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 135,
+      "note": "VDM 10 l.400"
+    },
+    "maison": "Trait maison de ce que rien ne blesse, pas même la magie (VDM 10 l.400 ; VDM 11 l.446, l.509). MyEdO/game#6255",
+    "horsDeLaCreation": true,
+    "passive": [
+      {
+        "op": "mitigateIncoming",
+        "mode": "nullify"
+      }
+    ]
+  },
+  {
+    "id": "ombre-insaisissable",
+    "type": "traits",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "parent-sauvage-de-zandox",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "6008963c3b78dff5"
+        }
+      ]
+    },
+    "label": "Ombre insaisissable",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 124,
+      "note": "VDM 09 l.434"
+    },
+    "maison": "Trait maison des chiens d’ombre : nul ne les attaque, et un Test de Perception les entrevoit (VDM 09 l.434). MyEdO/game#6255",
+    "horsDeLaCreation": true,
+    "capabilities": {
+      "inattaquable": true
+    },
+    "passive": [
+      {
+        "op": "inapercu",
+        "forme": "invisible",
+        "reperage": {
+          "skill": {
+            "id": "perception"
+          },
+          "difficulty": "difficile"
+        }
+      }
+    ]
+  },
+  {
+    "id": "flammes-vives",
+    "type": "traits",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "cognat-de-l-atre",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 4,
+          "sum": "8c1683e7eb88c1bc"
+        }
+      ]
+    },
+    "label": "Flammes vives",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 134,
+      "note": "VDM 10 l.314"
+    },
+    "maison": "Trait maison de l’élémentaire de l’âtre : ses Dégâts mettent le feu (VDM 10 l.314). MyEdO/game#6255",
+    "horsDeLaCreation": true,
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "woundsDealt",
+            "op": ">",
+            "value": 0
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "en-flammes"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "rendu": null
+  },
+  {
+    "id": "guide-ses-lames",
+    "type": "traits",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "epees-sanguines",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "497eb2ebc8d24c0e"
+        }
+      ]
+    },
+    "label": "Guide ses lames",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 135,
+      "note": "VDM 10 l.400"
+    },
+    "maison": "Trait maison du lanceur qui a dépensé son Action à diriger ses épées ce Round (VDM 10 l.400). MyEdO/game#6255",
+    "horsDeLaCreation": true
+  },
+  {
+    "id": "etreinte-gluante",
+    "type": "traits",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ver-fretillant",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 6,
+          "sum": "0dbd5466f168ee73"
+        }
+      ]
+    },
+    "label": "Étreinte gluante",
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 149,
+      "note": "VDM 11 l.504-509"
+    },
+    "maison": "Trait maison du ver d’ambre : sa prise Empêtre ou dissout le cuir, sans Dégâts (VDM 11 l.504-509). MyEdO/game#6255",
+    "horsDeLaCreation": true,
+    "capabilities": {
+      "issuesDEmpoignade": [
+        "empetrer",
+        "dissoudre"
+      ]
+    }
   }
 ]

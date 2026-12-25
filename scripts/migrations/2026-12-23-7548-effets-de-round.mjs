@@ -44,14 +44,13 @@ const mur = (degatsDuMur) => suite(ops('caster', {
 /** La forme d'après de chaque Sort, lue de son entrée. */
 const APRES = {
   'blizzard-ardent-d-ygethmor': () => ({
-    maison: 'Moment des Dégâts et du Test : la fin de chaque Round, dès celui du lancer, comme les zones voisines (LDB 48 l.100 ; VDM 10 l.481 ; VDM 15 l.353). Valeur maison révisable (#7548).',
+    maison: 'Moment des Dégâts et du Test : la fin de chaque Round, dès celui du lancer, comme les zones voisines (LDB 48 l.100 ; VDM 10 l.481 ; VDM 15 l.353). Valeur maison révisable (#7548). Un seul jet de 25 % par Round vaut pour tous les feux du décor de la zone. Valeur maison révisable (#6255).',
     effects: suite(
       ops('caster', { op: 'zone', shape: 'disc', perRound: suite(
         ops('target', { ...degats(8, PAR_DR), ...DU_FEU }),
         test({ skill: { id: 'athletisme' }, difficulty: 'intermediaire' }, ops('target', etat('a-terre'))),
-      ) }),
+      ), duLanceur: ops('caster', { op: 'rollTable', die: { n: 1, sides: 100 }, entries: [{ min: 1, max: 25, ops: [{ op: 'feuDuDecor', geste: 'allumer' }] }, { min: 26, max: 100, ops: [] }] }) }),
       ops('caster',
-        { op: 'narrative', text: "Blizzard ardent d'Ygethmor : Les objets inflammables et les éléments du terrain dans la zone ont 25 % de chance de prendre feu à chaque tour." },
         { op: 'narrative', text: "Blizzard ardent d'Ygethmor : Seule une couverture totale permet de se protéger des effets du blizzard ardent." }),
     ),
   }),

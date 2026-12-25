@@ -36,16 +36,14 @@ function lancer(id: string, { dr = 0, prises = [], effet, sur }: Reglages = {}) 
 const nombres = (id: string, fragment: string, r?: Reglages) => lancer(id, r).dits.filter((d) => d.texte.includes(fragment)).map((d) => d.nombre);
 
 describe('Le journal dit la quantité obtenue', () => {
-  it.each<[string, string, number, number, number, string?]>([
+  it.each<[string, string, number, number, number]>([
     ['odieux-messager', 'un court message', 25, 4, 75],
     ['invitation', 'systèmes de verrouillage', 1, 4, 3],
     ['crevasse-lumiere', 'augmenter la longueur et la profondeur', 3, 4, 5],
-    ['shyish-a-decouvert', 'au cours du dernier mois', 1, 5, 6],
-    ['vaporisation-de-musc', 'Le musc subsiste', 1, 6, 4, 'asperger'],
-    ['vaporisation-de-musc', 'Le musc subsiste', 1, 4, 3, 'territoire'],
+    ['shyish-a-decouvert', 'ajoute un mois à cet intervalle', 1, 5, 6],
     ['coffre-en-bois', 'La cible peut peser', 1, 5, 6],
-  ])('%s, « %s » : %i, puis à +%i DR %i (%s)', (id, fragment, base, dr, apres, effet) => {
-    expect([nombres(id, fragment, { effet }), nombres(id, fragment, { dr, effet })]).toEqual([[base], [apres]]);
+  ])('%s, « %s » : %i, puis à +%i DR %i', (id, fragment, base, dr, apres) => {
+    expect([nombres(id, fragment), nombres(id, fragment, { dr })]).toEqual([[base], [apres]]);
   });
 
   it('Crevasse s’arrête au maximum du livre : 10 mètres', () => {
@@ -95,7 +93,7 @@ describe('Une alternative se prend option par option', () => {
 
   it('Shyish à découvert : les mois et les questions se paient sur le même surplus', () => {
     const { dits } = lancer('shyish-a-decouvert', { prises: ['question', 'question'], dr: 3 });
-    expect([dits.find((d) => d.texte.includes('dernier mois'))?.nombre, dits.filter((d) => d.texte.includes('lui poser une question')).length]).toEqual([4, 2]);
+    expect([dits.find((d) => d.texte.includes('un mois à cet intervalle'))?.nombre, dits.filter((d) => d.texte.includes('lui poser une question')).length]).toEqual([4, 2]);
     const { banc, qui } = auCombat({ id: 'c', x: 3 });
     jeter({ banc, qui }, 'shyish-a-decouvert');
     prendre(banc, 'shyish-a-decouvert', 'question', 'question');

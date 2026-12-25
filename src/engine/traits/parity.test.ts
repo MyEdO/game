@@ -55,6 +55,11 @@ const COUVERT_AILLEURS = new Map<string, string>([
   ['vampirique', 'drain de PB sur Morsure — `effects` AUTHORÉ du trait (Condition Flow `attackKind: morsure` + op `lifeSteal`, fireTriggers onHit)'],
   ['attaquant-immobile', 'confère Immunité Psychologique (`confereTrait`, `idsDesTraitsGagnes`) ; immobilité, allonge et embuscade restent en desc (Lustria 166)'],
   ['etreinte-etouffante', '`capabilities.issuesDEmpoignade` lu par la prise tenue (VDM 04 l.483)'],
+  ['etreinte-gluante', '`capabilities.issuesDEmpoignade` lu par la prise tenue (VDM 11 l.504-512)'],
+  ['indestructible', '`mitigateIncoming` sans exception lu par `incomingDamageNullified` (VDM 10 l.400)'],
+  ['ombre-insaisissable', '`capabilities.inattaquable` et passif `inapercu` lus par le ciblage et `apercoit` (VDM 09 l.434)'],
+  ['flammes-vives', 'En flammes sur PB infligés — `effects` AUTHORÉ du trait (fireTriggers onHit, VDM 10 l.314)'],
+  ['guide-ses-lames', 'marqueur du lanceur lu par la Condition `has` des Épées sanguines (VDM 10 l.400)'],
   ['prive-d-avantage', '`capabilities.pasDeGainDElan` lu par `peutGagnerLElan` (LDB 48 l.530)'],
   ['se-cabrer','Piétinement payé par l’Action de Mouvement — `capabilities.freeTrample` lu par `freeAttackCost` (LDB 85 l.314)'],
   // Bestiaire fluvial (MSRC 15) — mécanique AUTHORÉE en `effects` (fireTriggers), comme Constricteur/Venin.

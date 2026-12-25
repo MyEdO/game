@@ -125496,5 +125496,247 @@
       "maison": "Ombre d’un lanceur : jamais rencontrée au hasard."
     },
     "sansRecolte": "Ombre sans chair ni organe."
+  },
+  {
+    "id": "chien-d-ombre",
+    "type": "creatures",
+    "title": null,
+    "folder": "Créatures magiques (Les Vents de Magie)",
+    "label": "Chien d’ombre",
+    "char": {
+      "capacite-de-tir": null,
+      "dexterite": null,
+      "intelligence": 15,
+      "force-mentale": 10,
+      "sociabilite": null,
+      "M": 4,
+      "capacite-de-combat": 50,
+      "force": 20,
+      "endurance": 20,
+      "initiative": 35,
+      "agilite": 30,
+      "B": 5
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 8,
+        "natural": true
+      },
+      {
+        "id": "bestial"
+      },
+      {
+        "id": "foulee"
+      },
+      {
+        "id": "taille",
+        "arg": "petite"
+      },
+      {
+        "id": "ombre-insaisissable"
+      },
+      {
+        "id": "prive-d-avantage"
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 124,
+      "note": "VDM 09 l.434"
+    },
+    "maison": "Capacité de Combat et Morsure du livre ; le reste du profil est celui du chien (`chien`). Valeurs maison révisables (#6255).",
+    "appearance": {
+      "species": "chien"
+    },
+    "grantGroups": [
+      "bete"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Chien né d’un Sort : jamais rencontré au hasard."
+    },
+    "sansRecolte": "Une ombre, sans chair ni os (VDM 09 l.434)."
+  },
+  {
+    "id": "elementaire-de-l-atre",
+    "type": "creatures",
+    "title": null,
+    "folder": "Créatures magiques (Les Vents de Magie)",
+    "label": "Élémentaire de l’âtre",
+    "char": {
+      "capacite-de-tir": null,
+      "dexterite": null,
+      "intelligence": null,
+      "force-mentale": null,
+      "sociabilite": null,
+      "M": 3,
+      "capacite-de-combat": 30,
+      "force": 15,
+      "endurance": 15,
+      "initiative": 15,
+      "agilite": 15,
+      "B": 3
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 6,
+        "natural": true
+      },
+      {
+        "id": "peur",
+        "value": 1
+      },
+      {
+        "id": "taille",
+        "arg": "petite"
+      },
+      {
+        "id": "flammes-vives"
+      },
+      {
+        "id": "indestructible"
+      },
+      {
+        "id": "prive-d-avantage"
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 134,
+      "note": "VDM 10 l.314"
+    },
+    "maison": "Mouvement, Dégâts et Peur du livre ; le reste du profil est celui du Petit élémentaire (`elementaire-petite`). Valeurs maison révisables (#6255).",
+    "appearance": {
+      "species": "elementaire"
+    },
+    "provenanceDesMilieux": {
+      "maison": "Élémentaire né d’un Sort : jamais rencontré au hasard."
+    },
+    "sansRecolte": "Des flammes : elles ne laissent rien (VDM 10 l.314)."
+  },
+  {
+    "id": "epee-sanguine",
+    "type": "creatures",
+    "title": null,
+    "folder": "Créatures magiques (Les Vents de Magie)",
+    "label": "Épée sanguine",
+    "char": {
+      "capacite-de-tir": null,
+      "dexterite": null,
+      "intelligence": null,
+      "force-mentale": null,
+      "sociabilite": null,
+      "M": 4,
+      "capacite-de-combat": 60,
+      "force": 30,
+      "endurance": 30,
+      "initiative": 30,
+      "agilite": 30,
+      "B": 1
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 8,
+        "natural": true
+      },
+      {
+        "id": "vol",
+        "value": 20
+      },
+      {
+        "id": "taille",
+        "arg": "petite"
+      },
+      {
+        "id": "indestructible"
+      },
+      {
+        "id": "prive-d-avantage"
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 135,
+      "note": "VDM 10 l.400"
+    },
+    "maison": "Vol, Capacité de Combat et Dégâts du livre ; Mouvement 4, Force, Endurance, Initiative et Agilité 30, Blessures 1 posés. Valeurs maison révisables (#6255).",
+    "appearance": {
+      "species": "fabrique-par-magie"
+    },
+    "provenanceDesMilieux": {
+      "maison": "Objet né d’un Sort : jamais rencontré au hasard."
+    },
+    "sansRecolte": "De la magie : elle ne laisse aucun reste (VDM 10 l.400)."
+  },
+  {
+    "id": "ver-d-ambre",
+    "type": "creatures",
+    "label": "Ver d’ambre",
+    "title": null,
+    "folder": "Créatures magiques (Les Vents de Magie)",
+    "char": {
+      "capacite-de-tir": null,
+      "dexterite": null,
+      "intelligence": null,
+      "force-mentale": null,
+      "sociabilite": null,
+      "M": 3,
+      "capacite-de-combat": 30,
+      "force": 50,
+      "endurance": 30,
+      "initiative": 10,
+      "agilite": 30,
+      "B": 20
+    },
+    "traits": [
+      {
+        "id": "taille",
+        "arg": "moyenne"
+      },
+      {
+        "id": "etreinte-gluante"
+      },
+      {
+        "id": "indestructible"
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 149,
+      "note": "VDM 11 l.504-509"
+    },
+    "maison": "Force du livre ; Mouvement, Initiative et Agilité du Ver des marais (`ver-des-marais`), le reste posé. Valeurs maison révisables (#6255).",
+    "appearance": {
+      "species": "vers"
+    },
+    "grantGroups": [
+      "bete"
+    ],
+    "provenanceDesMilieux": {
+      "maison": "Ver né d’un Sort : jamais rencontré au hasard."
+    },
+    "sansRecolte": "De la magie : le ver ne laisse aucun reste (VDM 11 l.509)."
   }
 ]
