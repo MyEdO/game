@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { posix } from 'node:path'
 import { analyserTexte } from '../guards/lib/dialecte.mjs'
 import { evaluateurDuDepot, lectureDeModule } from '../guards/lib/racinesBalayees.mjs'
-import { admissionNode, grouperParEnvironnement, memoireDisponibleOctets } from './partition.mjs'
+import { admissionNode, grouperParEnvironnement, lourdsDAbord, memoireDisponibleOctets } from './partition.mjs'
 
 const nombres = { disponible: 100, contrainte: 200, libre: 300, totale: 400 }
 
@@ -90,4 +90,10 @@ test('grouperParEnvironnement (#3412) : groupes dans l’ordre de première appa
   assert.deepEqual(grouperParEnvironnement([], environnement), [])
   const seul = [['z', 'node'], ['a', 'node'], ['m', 'node']]
   assert.deepEqual(grouperParEnvironnement(seul, environnement), seul)
+})
+
+test('lourdsDAbord (#5041) : la tête du plus long au plus court, puis les autres dans leur ordre', () => {
+  const tete = { b: 30_000, d: 90_000 }
+  assert.deepEqual(lourdsDAbord(['c', 'b', 'a', 'd'], (e) => e, tete), ['d', 'b', 'c', 'a'])
+  assert.deepEqual(lourdsDAbord(['c', 'a'], (e) => e, tete), ['c', 'a'])
 })
