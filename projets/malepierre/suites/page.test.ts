@@ -34,6 +34,8 @@ import { brouillonComplet } from '../../../src/noyau/creation/engagement.testkit
 import { humanizeRefus } from '../../../src/noyau';
 import { fenetreDuJeu } from '../../../src/noyau/index';
 import { jouerLeCombat } from '../../../src/hote/combat';
+import { DES_FIXES_DEFAULT, setDesFixes } from '../../../src/engine/fixedDie';
+import { reglerUnePreference } from '../../../src/hote/preferences';
 
 const DATE = '2026-01-01T00:00:00.000Z';
 
@@ -990,16 +992,28 @@ describe('les variantes d’espèce de la page malepierre, sous la règle de sa 
     expect(options, 'CRB 107 l.99').toEqual([painless]);
   }, 60_000);
 
-  it('la page « Variante » d’un gobelin dessine la fenêtre du dé de la variante, qui se mène jusqu’à la variante tranchée', () => {
+  it('la page « Variante » d’un gobelin lance le dé de la variante d’un clic, sans fenêtre, jusqu’à la variante tranchée', () => {
     const p = page(stockageEnMemoire());
     aLaVariante(p, 'gobelins');
     p.cliquer(p.$('[data-piece="choix"] [data-element="bouton"][data-id="tirage"]'));
-    expect(p.$('.vue [data-zone="fenetre.gestes"]'), 'la fenêtre du dé dessinée').toBeTruthy();
-    const ouverte = p.gardee().pendingCascade!;
-    expect(ouverte.participants.map((x) => x.kind), 'le dé de la variante tient la main').toContain('facultatifsALaCreation');
-    p.mener();
+    expect(p.$('.vue [data-zone="fenetre.gestes"]'), 'aucune fenêtre du dé').toBeNull();
     const menee = p.gardee();
-    expect([menee.pendingCascade, menee.creation!.brouillon.variante !== undefined], 'la fenêtre menée, la variante tranchée par le dé').toEqual([null, true]);
+    expect([menee.pendingCascade, menee.creation!.brouillon.variante !== undefined], 'la variante tranchée par le dé').toEqual([null, true]);
+  }, 60_000);
+
+  it('le dé de la variante que le joueur fixe s’écrit à la place de sa valeur, sans fenêtre, et rien d’autre ne se presse. MyEdO/game#7883', () => {
+    const p = page(stockageEnMemoire());
+    aLaVariante(p, 'gobelins');
+    reglerUnePreference(null, 'combat-cadence', 'manuel');
+    setDesFixes(true);
+    try {
+      p.cliquer(p.$('[data-piece="choix"] [data-element="bouton"][data-id="tirage"]'));
+      expect(p.gardee().pendingCascade, 'le dé attend').not.toBeNull();
+      expect([p.$('.vue [data-piece="fenetre"]'), !!p.$('.vue #choix form.de-en-main input')], 'le dé en main, sans fenêtre').toEqual([null, true]);
+      expect(p.$('.vue #pas')!.hasAttribute('inert')).toBe(true);
+    } finally {
+      setDesFixes(DES_FIXES_DEFAULT);
+    }
   }, 60_000);
 
   it('un gobelin choisi Venimeux à sa création, seul contre un adversaire, l’empoisonne en bataille du coup qui le blesse, et sa fiche montre le Venin', () => {

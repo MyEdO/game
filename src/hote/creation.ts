@@ -66,6 +66,7 @@ import {
   type Jet,
   type Ligne,
   type Puce,
+  type RangeePosable,
   type ZoneDuKit,
 } from './elements';
 
@@ -194,6 +195,14 @@ function pageDeLaBourse(j: Extract<Rubrique<'jet'>['jet'], { tirage: 'bourse' }>
     puce('statut', t('codex.fiche.statut'), libelleDuStatut(j.statut)),
     ligne('formule', t('crea.vue.formuleDeLaBourse', { formule: formuleDeRevenus(j.statut.tier) })),
   ]);
+}
+
+/** Le jeu de l'option `o` quand la table que tire l'étape courante la porte à la même plage du même dé : sa rangée se
+ *  pose (`RangeePosable`). */
+function auDePose(o: Rubrique<'choix'>['options'][number], rangees: readonly RangeePosable[]): Pick<Bouton, 'jeu' | 'refus'> | null {
+  const p = o.genre === 'nom' ? o.plage : undefined;
+  const r = p && rangees.find((x) => x.min === p.min && x.max === p.max && memeJsonCanonique(x.de, p.de));
+  return r ? { jeu: r.jeu, refus: null } : null;
 }
 
 /** La plage `v` au dé `de` de sa table, telle que le tableau imprimé l'écrit (`fourchette`). */
@@ -632,7 +641,7 @@ function herosEnCreation(d: Parameters<typeof acquisDuBrouillon>[0], page: PageD
 /** Une rubrique de la page en élément : un geste en bouton, un jet tombé, un choix en rangée ou en liste (chaque option
  *  un bouton, la choisie pressée, l'aperçu de l'entrée qu'elle nomme ; l'aperçu de la Compétence qu'il règle), une valeur en puce, sous le catalogue `cat` ; la
  *  page d'une colonne du profil porte les faits du profil `faits`. */
-function element(r: RubriqueDeCreation, faits: () => Puce[], cat: Catalogue): Element {
+function element(r: RubriqueDeCreation, faits: () => Puce[], cat: Catalogue, rangees: readonly RangeePosable[]): Element {
   switch (r.genre) {
     case 'nomDuHeros': {
       const { verbe, fenetre, axe } = GESTES_DE_LA_CREATION.renommer;
@@ -657,7 +666,7 @@ function element(r: RubriqueDeCreation, faits: () => Puce[], cat: Catalogue): El
       const apercu = r.sujet?.genre === 'competence' ? apercuDuRenvoyable(renvoyable('skills', r.sujet.id, r.sujet.nom, cat), cat) : undefined;
       return {
         type: r.options.length > RANGEE_AU_PLUS ? 'liste' : 'choix', id: r.id, ton: 'neutre', libelle, focus: false, refus: null,
-        valeurs: r.options.map((o, i) => ({ ...bouton(`${r.id}/${i}`, '', o.geste, humanizeRefus(o.refus, cat), o.choisie), ...libelleDOption(o, cat) })),
+        valeurs: r.options.map((o, i) => ({ ...bouton(`${r.id}/${i}`, '', o.geste, humanizeRefus(o.refus, cat), o.choisie), ...libelleDOption(o, cat), ...auDePose(o, rangees) })),
         ...(page ? { page } : {}),
         ...(apercu ? { apercu } : {}),
       } satisfies Choix;
@@ -700,9 +709,9 @@ export interface ZonesDeLaCreation {
  *  (`refusDOuvrirLaCreation`), ou qui l'abandonne, pressé ; puis sa page, la première quand `c.page` n'est pas l'une des
  *  pages du brouillon (aucune choisie, ou la création arrivée d'un hôte après son ouverture), son titre et son rang, ses
  *  rubriques, ses gestes : la précédente, la suivante, refusée par `refusDeLaPage`, et à la dernière l'engagement par
- *  l'entrée de la création, refusé par `refusDEngagement`, en focus. Sans page ou sans création du siège, ses zones sont
- *  vides. */
-export function zonesDeLaCreation(etat: Parameters<typeof refusDEngagement>[0] & Parameters<typeof creationDuSiege>[0], c: CreationOuverte | null): ZonesDeLaCreation {
+ *  l'entrée de la création, refusé par `refusDEngagement`, en focus ; `rangees`, celles que le dé en main laisse poser,
+ *  chacune jouée à son option (`auDePose`). Sans page ou sans création du siège, ses zones sont vides. */
+export function zonesDeLaCreation(etat: Parameters<typeof refusDEngagement>[0] & Parameters<typeof creationDuSiege>[0], c: CreationOuverte | null, rangees: readonly RangeePosable[] = []): ZonesDeLaCreation {
   const enCours = creationDuSiege(etat);
   const montree = enCours && c;
   const refusDOuvrir = enCours ? null : refusDOuvrirLaCreation(etat, {});
@@ -724,7 +733,7 @@ export function zonesDeLaCreation(etat: Parameters<typeof refusDEngagement>[0] &
   return {
     'groupe.gestes': [{ ...creer, page: herosEnCreation(brouillon, page, creer.libelle, cat) }],
     'creation.titre': [{ ...ligne('page', t('ecran.creation.page', { page: t(`crea.page.${page}`), rang: rang + 1, total: pages.length })), etapes }],
-    'creation.corps': rubriquesDeLaPage(brouillon, page, undefined, cat).map((r) => element(r, faits, cat)),
+    'creation.corps': rubriquesDeLaPage(brouillon, page, undefined, cat).map((r) => element(r, faits, cat, rangees)),
     'creation.gestes': [
       ...(precedente ? [bouton('precedente', t('ecran.creation.precedent'), { geste: 'page', args: [precedente] })] : []),
       suivante

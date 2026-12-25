@@ -169,6 +169,9 @@ export interface CreatorDraft
   procedure: CleDeProgression;
   /** Le brouillon crée un PNJ, important ou non (`Combatant.important`) ; absent, un Personnage Joueur. LDB 17 l.9 */
   pnj?: { important?: true };
+  /** Les Espèces et les Carrières qu'admet l'origine choisie avant le personnage (`admisParLOrigine`), par id ; une liste
+   *  absente les admet toutes. MyEdO/game#7883 */
+  admis?: { especes?: string[]; carrieres?: string[] };
   // 1) Espèce
   /** `id` STABLE de l'espèce (`SpeciesData.id`) — ≠ libellé. */
   speciesId: string;
@@ -330,9 +333,14 @@ export function draftFromHero(hero: Combatant, seed: number, cat: Catalogue = ca
   };
 }
 
-/** Les espèces que la procédure du brouillon offre, ouvertes par leur règle (`ouvertParSaRegle`) et de la création
- *  (`horsDeLaCreation`), dans l'ordre de leur donnée. LDB 04 l.91 ; CRB 006 l.5 */
-export function especesOffertes(d: Pick<CreatorDraft, 'procedure'>, cat: Catalogue = catalogueDuProcessus()): SpeciesData[] {
+/** Les espèces que la procédure du brouillon offre, ouvertes par leur règle (`ouvertParSaRegle`), de la création
+ *  (`horsDeLaCreation`) et admises par l'origine choisie (`admis`), dans l'ordre de leur donnée. LDB 04 l.91 ; CRB 006 l.5 */
+export function especesOffertes(d: Pick<CreatorDraft, 'procedure' | 'admis'>, cat: Catalogue = catalogueDuProcessus()): SpeciesData[] {
+  const { especes } = d.admis ?? {};
+  const offertes = especesDeLaProcedure(d, cat);
+  return especes ? offertes.filter((e) => especes.includes(e.id)) : offertes;
+}
+function especesDeLaProcedure(d: Pick<CreatorDraft, 'procedure'>, cat: Catalogue): SpeciesData[] {
   switch (MODELES_DE_PROGRESSION[d.procedure].especes.type) {
     case 'ldb': return collectionDuCatalogue('species', cat).filter((e) => !e.horsDeLaCreation && ouvertParSaRegle(e, cat));
     case 'crb': return collectionDuCatalogue('especesCrb', cat).flatMap((e) => especeDuModele(d.procedure, e.id, cat) ?? []).filter((e) => !e.horsDeLaCreation && ouvertParSaRegle(e, cat));
@@ -498,12 +506,20 @@ export const coastalSwapAvailable = (d: CreatorDraft, cat: Catalogue = catalogue
   return col !== undefined && portionDeLaColonne(col, cat) !== undefined;
 };
 
-/** Les carrières offertes au choix du brouillon (`careersForSpecies`) : celles ouvertes à son espèce, toutes celles
- *  qu'ouvre leur règle sans le filtre de race, hors celles qui en prolongent une autre (#7492) ; aucune sans espèce. Le jet de carrière lit la table (`avecLeJetDeCarriere`). */
-export function carrieresOffertes(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): CareerData[] {
+/** Les carrières de l'espèce du brouillon (`careersForSpecies`) : celles qui lui sont ouvertes, toutes celles qu'ouvre leur
+ *  règle sans le filtre de race, hors celles qui en prolongent une autre (#7492) ; aucune sans espèce. */
+export function carrieresDeLEspece(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): CareerData[] {
   const sp = draftSpecies(d, cat);
   if (!sp) return [];
   return careersForSpecies(sp, d.ignoreRestrictions, cat).filter((c) => !c.prolonge);
+}
+
+/** Les carrières offertes au choix du brouillon : celles de son espèce (`carrieresDeLEspece`) qu'admet l'origine choisie
+ *  (`admis`). Le jet de carrière lit la table (`avecLeJetDeCarriere`). */
+export function carrieresOffertes(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): CareerData[] {
+  const { carrieres } = d.admis ?? {};
+  const siennes = carrieresDeLEspece(d, cat);
+  return carrieres ? siennes.filter((c) => carrieres.includes(c.id)) : siennes;
 }
 
 /** Bascule Riverains ↔ Côtiers (MDG 09 l.9 : « avant de lancer les dés ») — VERROUILLÉE dès qu'un
@@ -1711,7 +1727,7 @@ export function withCompteur(d: CreatorDraft, c: Compteur, v: number, cat: Catal
 function refusDesCarrieresVecues(d: CreatorDraft, cat: Catalogue): RaisonDuRefus | null {
   const { pas } = procedureDe(d).competencesDeCarriere;
   const vecues = rangeesVecuesDuBrouillon(d, cat);
-  const offertes = new Set<string>(vecues.length ? carrieresOffertes(d, cat).map((c) => c.id) : []);
+  const offertes = new Set<string>(vecues.length ? carrieresDeLEspece(d, cat).map((c) => c.id) : []);
   for (const v of vecues) {
     if (!v.carriere.careerId) return { motif: 'optionAChoisir', option: dataLabel(v.rangee.label) };
     if (!offertes.has(v.carriere.careerId)) return { motif: 'carriereHorsEspece' };

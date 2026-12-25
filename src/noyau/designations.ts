@@ -195,6 +195,8 @@ export type IdDIndice = string;
 /** Une Ambition du narratif de la campagne, par son `id`. */
 export type IdDAmbition = string;
 export type IdDEtapeDAmbition = string;
+/** Une origine du narratif de la campagne, par son `id`. */
+export type IdDOrigine = string;
 export type IdDeSorteDAmbition = string;
 /** Un pré-tiré de la donnée (`pregens.json`), par son `id`. */
 export type IdDePretire = string;
@@ -919,6 +921,7 @@ export const DESIGNATIONS = {
     nom: (s) => indexe(lesOptionsDEtape(s), (o) => o.key, (o) => o.label),
   },
   IdDIndice: { mot: 'id d’indice', lire: (s) => Object.keys(s.clues), nom: (s) => indexe(s.campaignNarratif?.indices ?? [], (i) => i.id, (i) => i.titre) },
+  IdDOrigine: { mot: 'id d’origine', lire: (s) => (s.campaignNarratif?.origines ?? []).map((o) => o.id), nom: (s) => indexe(s.campaignNarratif?.origines ?? [], (o) => o.id, (o) => o.titre) },
   IdDAmbition: { mot: 'id d’Ambition', lire: (s) => lesAmbitions(s).map((a) => a.id), nom: (s) => indexe(lesAmbitions(s), (a) => a.id, (a) => a.titre) },
   IdDEtapeDAmbition: {
     mot: 'id d’étape d’Ambition',

@@ -4,7 +4,7 @@
 import type { ContenuDUnJeu } from '../../src/hote/contenu';
 import { partieDeCampagne } from '../../src/hote/partieDeCampagne';
 import { campagneDuPaquet, PA_PER_CO, type BuiltinCampaign, type ProfilsDeCompagnie, type ReglageDuTour } from '../../src/noyau';
-import { debut } from './debutDeSkeggi';
+import { prets } from './herosPrets';
 import { PEUPLES_DE_SKEGGI } from './peuplesDeSkeggi';
 import skeggiProjet from './skeggi-projet.json';
 
@@ -203,4 +203,4 @@ export const contenu: ContenuDUnJeu<typeof LIVRE_DE_SKEGGI> = {
 };
 
 /** La partie de Skeggi et Pahuax. */
-export const partie = partieDeCampagne(paquet, contenu, debut);
+export const partie = partieDeCampagne(paquet, contenu, prets);

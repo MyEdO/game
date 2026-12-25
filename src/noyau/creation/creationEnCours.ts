@@ -69,6 +69,7 @@ import { decidingSeat } from '../netOwnership';
 import type { IdDeCompagnie } from '../designations';
 import { nomDuSiege, siegeDe } from '../sieges';
 import { recruterLeHeros, remplacerLeHeros } from '../partyFlow';
+import { admisParLOrigine } from '../origines';
 import { refuserGeste } from '../refusVisible';
 import { dieStep, openSequence, tableStep, type JetDeSource } from '../rollSeam';
 import type { TableStepDef } from '../cascade';
@@ -151,8 +152,8 @@ function poserLaCreation(get: Get, set: Set, pose: { creation: CreationEnCours; 
 }
 
 /** L'ouverture de la création en cours sur le brouillon `depart`, sinon sur le prochain de la partie, au porteur du
- *  prochain rang (`tirerUnBrouillon`), à engager par `entree`, au siège qui décide (`decidingSeat`) ; refusée et dite par
- *  `refusDOuvrirLaCreation`. */
+ *  prochain rang (`tirerUnBrouillon`), à engager par `entree`, à ce qu'admet son origine (`admisParLOrigine`), au siège qui
+ *  décide (`decidingSeat`) ; refusée et dite par `refusDOuvrirLaCreation`. */
 export function creerActionsDeLaCreation(get: Get, set: Set) {
   return {
     ouvrirLaCreation: (entree, depart) => {
@@ -161,7 +162,10 @@ export function creerActionsDeLaCreation(get: Get, set: Set) {
         refuserGeste(get, set, refus);
         return;
       }
-      poserLaCreation(get, set, { creation: { ...get().tirerUnBrouillon(), ...(depart && { brouillon: structuredClone(depart) }), entree }, siege: decidingSeat(get()) });
+      const { brouillon, porteur } = get().tirerUnBrouillon();
+      const admis = 'origine' in entree && entree.origine !== undefined ? admisParLOrigine(get(), entree.origine) : undefined;
+      const pose = { ...(depart ? structuredClone(depart) : brouillon), ...(admis && { admis }) };
+      poserLaCreation(get, set, { creation: { brouillon: pose, porteur, entree }, siege: decidingSeat(get()) });
     },
   } satisfies Pick<ActionsDuNoyau, 'ouvrirLaCreation'>;
 }

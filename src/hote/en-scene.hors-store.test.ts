@@ -212,3 +212,9 @@ it('les origines de la campagne, chacune à ce qui la ferme et à la première v
   jouer(banc, drapeau('initie'));
   expect(vues()).toEqual([['ouverte', false, 'Pour vous.'], ['reservee', false, null]]);
 });
+
+it('une origine devant un candidat : elle le juge seul, sans personne au groupe', () => {
+  const banc = auPort([]);
+  jouer(banc, drapeau('initie'));
+  expect(originesDuGroupe(partie(banc), { species: 'nain', career: 'soldat' }).map((o) => o.refus)).toEqual([null, null]);
+});

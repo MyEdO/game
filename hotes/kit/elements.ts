@@ -11,7 +11,7 @@ import { apercuDe, esc, jauge, picto, plaque, type DessinDIcone, type portrait a
 import { auxSeparateurs, mention, separateur, type GenreDeChose } from './listes';
 import { d10, sceau, suivreLaPrise, type Reserve } from './marques';
 import { defile, tournerLaPage, type LecteurDeTable } from './pages';
-import { champ, ecrireLeCode, segments } from './saisies';
+import { champ, ecrireLeCode, listeAChoisir, segments } from './saisies';
 import { etiquette, glose, ligne, nom, rubrique } from './textes';
 import { sensDuJet } from './jet';
 
@@ -152,6 +152,13 @@ const choix = (c: Choix, d: DessinsDeLHote) => {
   const valeurs = c.valeurs.map((v) => bouton(v, d, 'petite')).join('');
   return `<div ${designe(c.type, c.id, c.ton)}>${rubrique({ texte: `${c.icone ? picto(d.icone(c.icone), 15) : ''}${esc(c.libelle)}` })}${c.type === 'liste' ? defile(valeurs) : valeurs}${c.refus ? glose({ texte: esc(c.refus), variante: 'avertissement' }) : ''}</div>`;
 };
+
+/** Le choix `c` en liste à choisir (`listeAChoisir`), sous son `libelle`, chaque valeur son jeu, au détail sous son nom, la
+ *  pressée cochée ; `attente`, ce que dit la liste sans pressée. */
+export const choixDeroule = (c: Choix, d: DessinsDeLHote, o: { libelle?: string; attente?: string } = {}) => listeAChoisir(
+  { entrees: c.valeurs.map((v) => ({ cle: v.id, nom: v.libelle, ...(v.detail ? { precision: v.detail } : {}), attrs: gesteDuBouton(v) })) },
+  c.valeurs.find((v) => v.presse)?.id ?? '', '', { coche: d.icone('interface/fait'), ...o },
+);
 
 /** La place d'une saisie, qui dit son type, son argument et s'il est optionnel, autour de son `corps` ; une saisie à
  *  choix requise, ce qui ferme son formulaire tant qu'elle attend sa valeur (`data-attente`, dans `valeurs`). */

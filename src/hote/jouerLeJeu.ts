@@ -11,6 +11,7 @@ import {
   cleDuGesteDeCreation,
   creationDuSiege,
   draftFromHero,
+  fenetreDuJeu,
   GESTES_DE_LA_CREATION,
   horlogeVirtuelle,
   idDeRosterDuHeros,
@@ -31,6 +32,8 @@ import { graineDEntropie, idDEntropie } from './entropie';
 import { jouerLAppel } from './geste';
 import { fenetreADessiner } from './gestes';
 import { ErreurDeGeste, valider, type PartieAuGroupe } from './partie';
+import type { EtatPourLaProjection } from './projection';
+import { choisirSansJoueur, jouerLesGestesAttendus } from './rencontre';
 import { jouerUnReglage } from './reglages';
 import { reglesDuStockage } from './reglesMaison';
 import { chargerLeRoster, engagerLeHeros, type RosterDuJeu } from './roster';
@@ -70,7 +73,7 @@ const appelDeLaCreation = (g: GesteDuJeu, ...valeur: string[]): Appel => ({ type
  *  n'en a pas, au brouillon exact de cette entrée, sinon à celui que son héros rend (`draftFromHero`). L'appel est
  *  remis à `hote.apresLAppel` ; son refus (`refusDOuvrirLaCreation`) sinon, sans rien envoyer. La page se lit au
  *  brouillon quand il arrive (`CreationOuverte`) : chez un invité, l'ouverture part à l'hôte. */
-function creationMontree(o: PartieDeLHote, hote: HoteDuPanneau, heroId?: string): { creation: CreationOuverte } | { refus: string } {
+function creationMontree(o: PartieDeLHote, hote: HoteDuPanneau, heroId?: string, origine?: string): { creation: CreationOuverte } | { refus: string } {
   const etat = o.partie.etat();
   if (heroId === undefined && creationDuSiege(etat)) return { creation: { page: null } };
   const refus = refusDOuvrirLaCreation(etat, { heroId });
@@ -79,7 +82,8 @@ function creationMontree(o: PartieDeLHote, hote: HoteDuPanneau, heroId?: string)
   const roster = heros ? chargerLeRoster(hote.roster, etat.catalogue) : [];
   const idDeLEntree = (heros && idDeRosterDuHeros(roster, heros)) ?? idDEntropie(GENRE_DU_HEROS);
   const depart = heros && (roster.find((e) => e.hero.id === idDeLEntree)?.draft ?? draftFromHero(heros, graineDEntropie(), etat.catalogue));
-  hote.apresLAppel(jouerLAppel(o.partie, { type: NOM_DE_VERBE.ouvrirLaCreation, args: depart ? [{ idDeLEntree, heroId }, depart] : [{ idDeLEntree }] }));
+  const ne = origine === undefined ? {} : { origine };
+  hote.apresLAppel(jouerLAppel(o.partie, { type: NOM_DE_VERBE.ouvrirLaCreation, args: depart ? [{ idDeLEntree, heroId, ...ne }, depart] : [{ idDeLEntree, ...ne }] }));
   return { creation: { page: null } };
 }
 
@@ -141,7 +145,7 @@ export function panneauApres(o: PartieDeLHote, jeu: Jeu, panneau: PanneauDeLHote
       return sansLePanneau(panneau, 'creation');
     }
     if (g.geste === 'ouvrir') {
-      const montree = creationMontree(o, hote, g.args[0]);
+      const montree = creationMontree(o, hote, ...g.args);
       if ('refus' in montree) throw new ErreurDeGeste('regle', montree.refus);
       return montree;
     }
@@ -192,9 +196,12 @@ export function journalRelu(o: PartieDeLHote): Ligne[] {
  *  qu'il laisse, comme l'`ecouter` de `jouerLaRencontre` (`EcouteDeLaRencontre`, `src/hote/rencontre.ts`). */
 function recueil(o: PartieDeLHote, ecouter?: (r: ResultatDeLAppel) => void) {
   const resultats: ResultatDeLAppel[] = [];
-  const recevoir = (r: ResultatDeLAppel): ReturnType<PartieDeLHote['jetons']['programmes']> => {
+  const noter = (r: ResultatDeLAppel): void => {
     resultats.push(r);
     ecouter?.(r);
+  };
+  const recevoir = (r: ResultatDeLAppel): ReturnType<PartieDeLHote['jetons']['programmes']> => {
+    noter(r);
     return o.jetons.programmes(r);
   };
   function* vider(r: ResultatDeLAppel): Generator<void, void> {
@@ -205,19 +212,31 @@ function recueil(o: PartieDeLHote, ecouter?: (r: ResultatDeLAppel) => void) {
     const suivant = panneauDesEvenements(o, panneau, resultats.flatMap((r) => r.evenements), hote);
     return { panneau: suivant, journal: lignesSuivantes(o, resultats.flatMap((r) => r.journal)), resultats };
   };
-  return { hote, vider, clore };
+  return { hote, noter, vider, clore };
 }
 
 /** Le premier refus de `resultats`, rédigé sous le catalogue de la partie de `o` ; `null` sans refus. #6853 */
 export const refusDesResultats = (o: PartieDeLHote, resultats: readonly ResultatDeLAppel[]): string | null =>
   humanizeRefus(resultats.find((r) => r.refus)?.refus ?? null, o.partie.etat().catalogue);
 
-/** Joue sur `o` le jeu `jeu` d'un élément, sous le panneau `panneau`, en hôte sans stockage (`recueil`) : rend le
- *  panneau suivant (`panneauApres`) et les lignes du journal que ses appels écrivent ; `ecouter` reçoit chaque résultat
+/** La fenêtre qui tient la main sur la création en cours du siège n'attend-elle que son dé : une étape à dé ou à table,
+ *  que le joueur ne peut fixer ou qu'il a fixée, ou le bilan de ses jets ? PUR. MyEdO/game#7883 */
+function deNuDeLaCreation(s: EtatPourLaProjection): boolean {
+  const f = creationDuSiege(s) && fenetreDuJeu(s);
+  if (!f || f.cle !== 'cascade') return false;
+  const jet = f.etape && (f.etape.de ?? f.etape.table);
+  if (f.etape && !jet) return false;
+  return !jet || !!jet.result || !fenetreADessiner(s)!.gestes.some((g) => g.verbe === NOM_DE_VERBE.jetImposerLeResultat && g.ouvert);
+}
+
+/** Joue sur `o` le jeu `jeu` d'un élément, sous le panneau `panneau`, en hôte sans stockage (`recueil`), puis les dés nus
+ *  qu'il lance sur la création (`deNuDeLaCreation`) : rend le panneau suivant (`panneauApres`) et les lignes du journal que ses appels écrivent ; `ecouter` reçoit chaque résultat
  *  dès qu'il tombe. */
 export function jouerLeJeu(o: PartieDeLHote, jeu: Jeu, panneau: PanneauDeLHote, ecouter?: (r: ResultatDeLAppel) => void): CoupJoue {
-  const { hote, clore } = recueil(o, ecouter);
-  return clore(panneauApres(o, jeu, panneau, hote));
+  const { hote, noter, clore } = recueil(o, ecouter);
+  const suivant = panneauApres(o, jeu, panneau, hote);
+  jouerLesGestesAttendus(o, [], { ecouter: noter, choisir: choisirSansJoueur }, (s) => (deNuDeLaCreation(s) ? null : true));
+  return clore(suivant);
 }
 
 /** Remet à l'hôte sans stockage (`recueil`) le résultat `r` d'un appel que l'hôte a joué sur `o` hors d'un élément,

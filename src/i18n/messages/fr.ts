@@ -1838,6 +1838,7 @@ export const fr = {
   // Le corps de la fenêtre qui tient la main (`src/hote/ecran.ts`) : qui agit contre qui, chaque partie de ses jets.
   'ecran.attaque.cible': 'Cible : {cible}',
   'ecran.jet.base': 'base {base}',
+  'ecran.jet.choisirLaRangee': 'Choisir la rangée',
   'ecran.jet.cout': 'Coûte',
   'ecran.jet.cout.chance': '1 Point de Chance',
   'ecran.jet.cout.corruption': '1 Point de Corruption',
@@ -4934,6 +4935,7 @@ export const fr = {
   'tavern.miseUnitaire': 'Mise en sous',
   'tavern.effectif': 'Joueurs à la table',
   'tavern.jouerAvec': 'Jouer avec {who}',
+  'tavern.jouerContre': '{who} joue contre {adversaire}',
   'tavern.finDePartie': '{jeu} — {who} contre {adversaire}, {issue} : {texte}',
   'tavern.danseur': 'Danseur ({camp})',
   'tavern.danseurVise': 'Danseur que vise {lanceur} ({camp})',

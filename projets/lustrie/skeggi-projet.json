@@ -4450,7 +4450,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-guerriers",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Karl",
                    "desc": "Karl, l’armurier du quartier des Explorateurs, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -4474,7 +4474,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-roublards",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Hallvard",
                    "desc": "Hallvard, le sterk, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -4498,7 +4498,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-lettres",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Anselm Vogelsang",
                    "desc": "Anselm Vogelsang, au quartier des Étrangers, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -4522,7 +4522,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-riverains",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Willsen",
                    "desc": "Willsen, au Cast Away, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -4546,7 +4546,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-cotiers",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Ragnhild",
                    "desc": "Ragnhild, au Corpse Reef, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -4571,7 +4571,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-ruraux",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Elsabeth Vogt",
                    "desc": "Elsabeth Vogt, au pied de la tour, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -4595,7 +4595,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-citadins",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Aldegonde Brask",
                    "desc": "Aldegonde Brask, à la Playa, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -4619,7 +4619,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-courtisans",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Silemon",
                    "desc": "Silemon, au bas de King’s Hill, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -4879,7 +4879,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-guerriers",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Karl",
                    "desc": "Karl, l’armurier du quartier des Explorateurs, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -4903,7 +4903,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-roublards",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Hallvard",
                    "desc": "Hallvard, le sterk, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -4927,7 +4927,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-lettres",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Anselm Vogelsang",
                    "desc": "Anselm Vogelsang, au quartier des Étrangers, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -4951,7 +4951,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-riverains",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Willsen",
                    "desc": "Willsen, au Cast Away, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -4975,7 +4975,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-cotiers",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Ragnhild",
                    "desc": "Ragnhild, au Corpse Reef, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -5000,7 +5000,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-ruraux",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Elsabeth Vogt",
                    "desc": "Elsabeth Vogt, au pied de la tour, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -5024,7 +5024,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-citadins",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Aldegonde Brask",
                    "desc": "Aldegonde Brask, à la Playa, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -5048,7 +5048,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-courtisans",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Silemon",
                    "desc": "Silemon, au bas de King’s Hill, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -6866,7 +6866,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-guerriers",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Karl",
                    "desc": "Karl, l’armurier du quartier des Explorateurs, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -6890,7 +6890,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-roublards",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Hallvard",
                    "desc": "Hallvard, le sterk, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -6914,7 +6914,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-lettres",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Anselm Vogelsang",
                    "desc": "Anselm Vogelsang, au quartier des Étrangers, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -6938,7 +6938,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-riverains",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Willsen",
                    "desc": "Willsen, au Cast Away, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -6962,7 +6962,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-cotiers",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Ragnhild",
                    "desc": "Ragnhild, au Corpse Reef, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -6987,7 +6987,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-ruraux",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Elsabeth Vogt",
                    "desc": "Elsabeth Vogt, au pied de la tour, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -7011,7 +7011,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-citadins",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Aldegonde Brask",
                    "desc": "Aldegonde Brask, à la Playa, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -7035,7 +7035,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-courtisans",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Silemon",
                    "desc": "Silemon, au bas de King’s Hill, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -10916,6 +10916,10 @@
      },
      "dialogueId": {
       "id": "concha"
+     },
+     "tavernGame": {
+      "id": "al-zahr",
+      "stakeBrass": 12
      }
     },
     {
@@ -11215,7 +11219,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-guerriers",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Karl",
                    "desc": "Karl, l’armurier du quartier des Explorateurs, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -11239,7 +11243,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-roublards",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Hallvard",
                    "desc": "Hallvard, le sterk, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -11263,7 +11267,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-lettres",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Anselm Vogelsang",
                    "desc": "Anselm Vogelsang, au quartier des Étrangers, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -11287,7 +11291,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-riverains",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Willsen",
                    "desc": "Willsen, au Cast Away, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -11311,7 +11315,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-cotiers",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Ragnhild",
                    "desc": "Ragnhild, au Corpse Reef, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -11336,7 +11340,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-ruraux",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Elsabeth Vogt",
                    "desc": "Elsabeth Vogt, au pied de la tour, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -11360,7 +11364,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-citadins",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Aldegonde Brask",
                    "desc": "Aldegonde Brask, à la Playa, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -11384,7 +11388,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-courtisans",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Silemon",
                    "desc": "Silemon, au bas de King’s Hill, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -11658,7 +11662,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-guerriers",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Karl",
                    "desc": "Karl, l’armurier du quartier des Explorateurs, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -11682,7 +11686,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-roublards",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Hallvard",
                    "desc": "Hallvard, le sterk, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -11706,7 +11710,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-lettres",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Anselm Vogelsang",
                    "desc": "Anselm Vogelsang, au quartier des Étrangers, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -11730,7 +11734,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-riverains",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Willsen",
                    "desc": "Willsen, au Cast Away, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -11754,7 +11758,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-cotiers",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Ragnhild",
                    "desc": "Ragnhild, au Corpse Reef, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -11779,7 +11783,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-ruraux",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Elsabeth Vogt",
                    "desc": "Elsabeth Vogt, au pied de la tour, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -11803,7 +11807,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-citadins",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Aldegonde Brask",
                    "desc": "Aldegonde Brask, à la Playa, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -11827,7 +11831,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-courtisans",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Silemon",
                    "desc": "Silemon, au bas de King’s Hill, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -12077,7 +12081,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-guerriers",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Karl",
                    "desc": "Karl, l’armurier du quartier des Explorateurs, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -12101,7 +12105,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-roublards",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Hallvard",
                    "desc": "Hallvard, le sterk, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -12125,7 +12129,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-lettres",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Anselm Vogelsang",
                    "desc": "Anselm Vogelsang, au quartier des Étrangers, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -12149,7 +12153,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-riverains",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Willsen",
                    "desc": "Willsen, au Cast Away, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -12173,7 +12177,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-cotiers",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Ragnhild",
                    "desc": "Ragnhild, au Corpse Reef, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -12198,7 +12202,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-ruraux",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Elsabeth Vogt",
                    "desc": "Elsabeth Vogt, au pied de la tour, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -12222,7 +12226,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-citadins",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Aldegonde Brask",
                    "desc": "Aldegonde Brask, à la Playa, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -12246,7 +12250,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-courtisans",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Silemon",
                    "desc": "Silemon, au bas de King’s Hill, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -17835,7 +17839,7 @@
                 "effet": {
                  "type": "setObjective",
                  "id": "le-metier-guerriers",
-                 "titre": "On parle de votre travail",
+                 "titre": "Votre métier : voir Karl",
                  "desc": "Karl, l’armurier du quartier des Explorateurs, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                  "vers": {
                   "lieu": {
@@ -17859,7 +17863,7 @@
                 "effet": {
                  "type": "setObjective",
                  "id": "le-metier-roublards",
-                 "titre": "On parle de votre travail",
+                 "titre": "Votre métier : voir Hallvard",
                  "desc": "Hallvard, le sterk, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                  "vers": {
                   "lieu": {
@@ -17883,7 +17887,7 @@
                 "effet": {
                  "type": "setObjective",
                  "id": "le-metier-lettres",
-                 "titre": "On parle de votre travail",
+                 "titre": "Votre métier : voir Anselm Vogelsang",
                  "desc": "Anselm Vogelsang, au quartier des Étrangers, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                  "vers": {
                   "lieu": {
@@ -17907,7 +17911,7 @@
                 "effet": {
                  "type": "setObjective",
                  "id": "le-metier-riverains",
-                 "titre": "On parle de votre travail",
+                 "titre": "Votre métier : voir Willsen",
                  "desc": "Willsen, au Cast Away, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                  "vers": {
                   "lieu": {
@@ -17931,7 +17935,7 @@
                 "effet": {
                  "type": "setObjective",
                  "id": "le-metier-cotiers",
-                 "titre": "On parle de votre travail",
+                 "titre": "Votre métier : voir Ragnhild",
                  "desc": "Ragnhild, au Corpse Reef, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                  "vers": {
                   "lieu": {
@@ -17956,7 +17960,7 @@
                 "effet": {
                  "type": "setObjective",
                  "id": "le-metier-ruraux",
-                 "titre": "On parle de votre travail",
+                 "titre": "Votre métier : voir Elsabeth Vogt",
                  "desc": "Elsabeth Vogt, au pied de la tour, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                  "vers": {
                   "lieu": {
@@ -17980,7 +17984,7 @@
                 "effet": {
                  "type": "setObjective",
                  "id": "le-metier-citadins",
-                 "titre": "On parle de votre travail",
+                 "titre": "Votre métier : voir Aldegonde Brask",
                  "desc": "Aldegonde Brask, à la Playa, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                  "vers": {
                   "lieu": {
@@ -18004,7 +18008,7 @@
                 "effet": {
                  "type": "setObjective",
                  "id": "le-metier-courtisans",
-                 "titre": "On parle de votre travail",
+                 "titre": "Votre métier : voir Silemon",
                  "desc": "Silemon, au bas de King’s Hill, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                  "vers": {
                   "lieu": {
@@ -18684,7 +18688,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-guerriers",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Karl",
                    "desc": "Karl, l’armurier du quartier des Explorateurs, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -18708,7 +18712,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-roublards",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Hallvard",
                    "desc": "Hallvard, le sterk, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -18732,7 +18736,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-lettres",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Anselm Vogelsang",
                    "desc": "Anselm Vogelsang, au quartier des Étrangers, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -18756,7 +18760,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-riverains",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Willsen",
                    "desc": "Willsen, au Cast Away, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -18780,7 +18784,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-cotiers",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Ragnhild",
                    "desc": "Ragnhild, au Corpse Reef, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -18805,7 +18809,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-ruraux",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Elsabeth Vogt",
                    "desc": "Elsabeth Vogt, au pied de la tour, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -18829,7 +18833,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-citadins",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Aldegonde Brask",
                    "desc": "Aldegonde Brask, à la Playa, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -18853,7 +18857,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-courtisans",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Silemon",
                    "desc": "Silemon, au bas de King’s Hill, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -19110,7 +19114,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-guerriers",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Karl",
                    "desc": "Karl, l’armurier du quartier des Explorateurs, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -19134,7 +19138,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-roublards",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Hallvard",
                    "desc": "Hallvard, le sterk, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -19158,7 +19162,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-lettres",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Anselm Vogelsang",
                    "desc": "Anselm Vogelsang, au quartier des Étrangers, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -19182,7 +19186,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-riverains",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Willsen",
                    "desc": "Willsen, au Cast Away, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -19206,7 +19210,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-cotiers",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Ragnhild",
                    "desc": "Ragnhild, au Corpse Reef, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -19231,7 +19235,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-ruraux",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Elsabeth Vogt",
                    "desc": "Elsabeth Vogt, au pied de la tour, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -19255,7 +19259,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-citadins",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Aldegonde Brask",
                    "desc": "Aldegonde Brask, à la Playa, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -19279,7 +19283,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-courtisans",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Silemon",
                    "desc": "Silemon, au bas de King’s Hill, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -36097,7 +36101,7 @@
       "x": 7,
       "y": 7
      },
-     "label": "Un marin du Regret",
+     "label": "Marin du Regret",
      "facing": "E",
      "creature": {
       "id": "humain"
@@ -36120,7 +36124,7 @@
       "x": 7,
       "y": 8
      },
-     "label": "Une matelote du Regret",
+     "label": "Matelote du Regret",
      "facing": "E",
      "creature": {
       "id": "humain"
@@ -53262,7 +53266,7 @@
       "x": 16,
       "y": 15
      },
-     "label": "Un homme en capuche",
+     "label": "Homme en capuche",
      "facing": "O",
      "creature": {
       "id": "humain"
@@ -53285,7 +53289,7 @@
       "x": 14,
       "y": 15
      },
-     "label": "Une femme en capuche",
+     "label": "Femme en capuche",
      "facing": "E",
      "creature": {
       "id": "humain"
@@ -54114,7 +54118,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-guerriers",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Karl",
                    "desc": "Karl, l’armurier du quartier des Explorateurs, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -54138,7 +54142,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-roublards",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Hallvard",
                    "desc": "Hallvard, le sterk, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -54162,7 +54166,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-lettres",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Anselm Vogelsang",
                    "desc": "Anselm Vogelsang, au quartier des Étrangers, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -54186,7 +54190,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-riverains",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Willsen",
                    "desc": "Willsen, au Cast Away, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -54210,7 +54214,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-cotiers",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Ragnhild",
                    "desc": "Ragnhild, au Corpse Reef, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -54235,7 +54239,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-ruraux",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Elsabeth Vogt",
                    "desc": "Elsabeth Vogt, au pied de la tour, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -54259,7 +54263,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-citadins",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Aldegonde Brask",
                    "desc": "Aldegonde Brask, à la Playa, veut vous voir. Elle peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -54283,7 +54287,7 @@
                   "effet": {
                    "type": "setObjective",
                    "id": "le-metier-courtisans",
-                   "titre": "On parle de votre travail",
+                   "titre": "Votre métier : voir Silemon",
                    "desc": "Silemon, au bas de King’s Hill, veut vous voir. Il peut vous faire monter en grade dans votre métier.",
                    "vers": {
                     "lieu": {
@@ -66900,6 +66904,10 @@
      },
      "dialogueId": {
       "id": "solveig"
+     },
+     "tavernGame": {
+      "id": "al-zahr",
+      "stakeBrass": 12
      }
     },
     {

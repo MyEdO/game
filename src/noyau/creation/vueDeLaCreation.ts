@@ -12,6 +12,7 @@ import {
   caracteristiquesTirees,
   careerCharKeys,
   careerSkillEntries,
+  carrieresDeLEspece,
   carrieresOffertes,
   careerTalentOptions,
   gainDeCarriere,
@@ -503,7 +504,7 @@ const gains = (g: Gain): RubriqueDeCreation[] => PARTS_DU_GAIN.flatMap((part) =>
 /** Les races des espèces que le brouillon `d` offre (`especesOffertes`), groupées par `refChar`, dans l'ordre de la
  *  donnée, celles d'un livre de cœur (`coeur`) d'abord ; chacune ses espèces, sa première la canonique, et le libellé du
  *  groupe de son document de race (LDB 04 l.91). */
-function famillesDEspeces(d: Pick<CreatorDraft, 'procedure'>, cat: Catalogue): { race: SpeciesData['refChar']; famille: string; especes: SpeciesData[] }[] {
+function famillesDEspeces(d: Pick<CreatorDraft, 'procedure' | 'admis'>, cat: Catalogue): { race: SpeciesData['refChar']; famille: string; especes: SpeciesData[] }[] {
   const familles: { race: SpeciesData['refChar']; famille: string; especes: SpeciesData[] }[] = [];
   for (const s of especesOffertes(d, cat)) {
     const f = familles.find((x) => x.race === s.refChar);
@@ -585,18 +586,18 @@ const avancementRenvoyable = (categorie: 'skills' | 'talents', a: AdvancementRef
   renvoyable(categorie, 'id' in a ? a.id : undefined, advancementLabel(categorie, a, cat), cat);
 
 /** 1) La race (LDB 04 l.87-101) : le tirage, puis la famille à sa plage du Tableau des Races aléatoires et sa lignée,
- *  chacune le gain du tirage gardé qu'elle vaut (CRB 006 l.7), l'espèce choisie en vue (`especeEnVue`). */
+ *  chacune le gain du tirage gardé qu'elle vaut (CRB 006 l.7), l'espèce choisie en vue (`especeEnVue`) ; aucun tirage quand
+ *  l'origine choisie restreint les Espèces (`admis`), ni page 2 quand elle restreint les Carrières. */
 function pageDeLEspece(d: CreatorDraft, contexte: ContexteDeCreation, cat: Catalogue): RubriqueDeCreation[] {
   const sp = draftSpecies(d, cat);
   const offertes = especesOffertes(d, cat);
   const familles = famillesDEspeces(d, cat);
   const famille = sp && familles.find((f) => f.race === sp.refChar);
   const lignees = contexte.choixComplets ? offertes : famille?.especes ?? [];
-  const table = randomSpeciesTable(offertes, cat);
-  const de = table.die;
+  const table = d.admis?.especes ? null : randomSpeciesTable(offertes, cat);
   const plage = (f: (typeof familles)[number]): { plage?: PlageAuDe } => {
-    const rangee = table.entries.find((e) => e.ids.includes(f.especes[0].id));
-    return rangee ? { plage: { de, min: rangee.min, max: rangee.max } } : {};
+    const rangee = table?.entries.find((e) => e.ids.includes(f.especes[0].id));
+    return table && rangee ? { plage: { de: table.die, min: rangee.min, max: rangee.max } } : {};
   };
   /** Le gain du tirage que vaut l'espèce du geste `g` (`gainDEspece`), quand elle est de la rangée tirée. */
   const gainDuChoix = (g: GesteDuBrouillon): { gain?: Gain } => {
@@ -604,9 +605,9 @@ function pageDeLEspece(d: CreatorDraft, contexte: ContexteDeCreation, cat: Catal
     return PARTS_DU_GAIN.some((part) => gain[part]) ? { gain } : {};
   };
   return [
-    d.speciesRoll
-      ? jet('tirage', { tirage: 'espece', de, jet: d.speciesRoll.roll, especes: d.speciesRoll.ids.map((id) => ({ id, nom: dataLabel(offertes.find((s) => s.id === id)!.label) })) })
-      : gesteDe('tirage', geste('tirerLEspece'), { genre: 'tirage', de, gain: procedureDe(d).especeAcceptee }),
+    ...(!table ? [] : [d.speciesRoll
+      ? jet('tirage', { tirage: 'espece', de: table.die, jet: d.speciesRoll.roll, especes: d.speciesRoll.ids.map((id) => ({ id, nom: dataLabel(offertes.find((s) => s.id === id)!.label) })) })
+      : gesteDe('tirage', geste('tirerLEspece'), { genre: 'tirage', de: table.die, gain: procedureDe(d).especeAcceptee })]),
     choix('famille', null, dansLOrdreDuJet(familles.map((f) => {
       const id = sp && f === famille ? sp.id : f.especes[0].id;
       const g = geste('espece', id);
@@ -647,7 +648,7 @@ function pageDeLaCarriere(d: CreatorDraft, contexte: ContexteDeCreation, cat: Ca
   const sp = draftSpecies(d, cat);
   const tirees = sp ? [...new Set(d.careerRolls.flatMap((r) => offreDuJet(sp, r, cat)))] : [];
   const quotaDeDotations = gainDeCarriere(d, cat).dotations ?? 0;
-  const table = sp ? tableDeCarrieres(sp.refCareer, d.coastalSwap, cat) : null;
+  const table = sp && !d.admis?.carrieres ? tableDeCarrieres(sp.refCareer, d.coastalSwap, cat) : null;
   const de: DiceSpec | null = table?.die ?? null;
   /** La rangée de la table dont le jet offre chaque carrière (`offreDuJet`), la sienne d'abord. */
   const rangees = new Map<string, { min: number; max: number }>();
@@ -703,7 +704,7 @@ function compteur(d: CreatorDraft, c: Compteur, id: string, sujet: SujetDuChoix 
 function pageDesOptions(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   const sp = draftSpecies(d, cat)!;
   const { pas } = procedureDe(d).competencesDeCarriere;
-  const offertes = rangeesVecuesDuBrouillon(d, cat).length ? carrieresOffertes(d, cat) : [];
+  const offertes = rangeesVecuesDuBrouillon(d, cat).length ? carrieresDeLEspece(d, cat) : [];
   return [
     ...optionsDuBrouillon(d, cat).flatMap(({ option, seuil }) => {
       const etat = d.options?.[option.id];

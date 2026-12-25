@@ -16,7 +16,9 @@ import {
   ACTIONS,
   CHAR_LABELS,
   fragmentDeRecuperation,
+  facesDuDe,
   formatDice,
+  fourchette,
   CADRE,
   carnetEnVue,
   type IntrigueEnVue,
@@ -264,6 +266,7 @@ import {
   entite,
   formulaireDuNoyau,
   type Jeu as JeuDeLHote,
+  type RangeePosable,
   type LieuDuGeste,
   type Ligne,
   type PanneauDeLHote,
@@ -274,6 +277,7 @@ import {
   type PointDuPlan,
   type Puce,
   puceDeBourse,
+  rangeesPosables,
   type Saisie,
   type Ton,
   type Touche,
@@ -1284,9 +1288,10 @@ function tablesDeJeu(etat: Jeu & { readonly catalogue?: Catalogue }): Element[] 
       const id = `taverne/${table.id}/${h.id}`;
       const champ = (nom: string) => ({ id: id + '/' + nom, nom, optionnel: false, ton: 'neutre' as const });
       const premier = h.options.find((o) => !o.refus);
+      const [seul, autre] = h.options;
       const champs: Saisie[] = [
         { ...champ('gameId'), type: 'fixe', valeur: table.id },
-        { ...champ('opponent'), type: 'saisieChoix', libelle: t('tavern.visAvis'), attente: attenteDuChoix(t('tavern.visAvis')), valeurs: h.options.map((o) => ({
+        seul && !autre ? { ...champ('opponent'), type: 'fixe', valeur: seul.valeur } : { ...champ('opponent'), type: 'saisieChoix', libelle: t('tavern.visAvis'), attente: attenteDuChoix(t('tavern.visAvis')), valeurs: h.options.map((o) => ({
           libelle: o.nom, valeur: o.valeur, presse: o === premier, refus: humanizeRefus(o.refus, cat),
         })) },
       ];
@@ -1294,10 +1299,10 @@ function tablesDeJeu(etat: Jeu & { readonly catalogue?: Catalogue }): Element[] 
         valeurs: table.allies.map((a, i) => ({ libelle: a.nom, valeur: a.id, presse: !i, refus: null })) });
       champs.push({ ...champ('stakeBrass'), type: 'saisieNombre', libelle: t('tavern.miseUnitaire'), valeur: h.mise, min: table.miseMin, max: Math.max(table.miseMin, h.bourse), pas: 1 });
       if (table.effectifReglable) champs.push({ ...champ('tablePlayers'), type: 'saisieNombre', libelle: t('tavern.effectif'), valeur: 2, min: 2, max: 12, pas: 1 });
-      return auSiege(etat, { type: 'formulaire', verbe: NOM_DE_VERBE.jouerALaTaverne, id, libelle: t('tavern.jouerAvec', { who: h.nom }),
+      return auSiege(etat, { type: 'formulaire', verbe: NOM_DE_VERBE.jouerALaTaverne, id, libelle: seul && !autre ? t('tavern.jouerContre', { who: h.nom, adversaire: seul.nom }) : t('tavern.jouerAvec', { who: h.nom }),
         refus: premier ? null : humanizeRefus(h.options[0]?.refus ?? { motif: 'personneDansLaSalle' }, cat), focus: false, champs: [
           { type: 'fixe', id: id + '/heroId', nom: 'heroId', optionnel: false, valeur: h.id },
-          { ...champ('partie'), type: 'saisieObjet', libelle: `${h.nom} · ${table.test} ${h.score} · ${h.argent}`, champs },
+          { ...champ('partie'), type: 'saisieObjet', libelle: `${table.test} ${h.score} · ${h.argent}`, champs },
         ] });
     }),
   }));
@@ -2669,6 +2674,14 @@ function testeursEnVue<E extends Element>(etat: Jeu, e: E): E {
   }) };
 }
 
+/** Les rangées `rangees` que le dé en main laisse poser, chacune à sa plage ; rien sans elles. */
+const choixDeLaRangee = (rangees: readonly RangeePosable[]): Choix[] => (rangees.length ? [{
+  type: 'liste', id: 'rangees', ton: 'neutre', libelle: t('ecran.jet.choisirLaRangee'), focus: false, refus: null,
+  valeurs: rangees.map((r) => ({
+    type: 'bouton', id: `rangees/${r.id}`, libelle: r.libelle, jeu: r.jeu, presse: false, focus: false, detail: fourchette(r.min, r.max, facesDuDe(r.de)), touche: null, refus: null,
+  })),
+}] : []);
+
 /** Les zones de l'écran (`zonesDeLEcran`) avant le refus du siège local. */
 function zonesSansLeSiege(etat: Jeu & { readonly catalogue?: Catalogue }, p: Projection, fenetre: FenetreADessiner | null, panneau: PanneauDeLHote, roster: RosterMontre | null, campagnes: ContenuDUnJeu['campagnes']): ZonesDeLEcran {
   const cat = catalogueDu(etat);
@@ -2693,6 +2706,7 @@ function zonesSansLeSiege(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pro
   const testeurs = new Set([proprietaire, ...(bandeCourante(etat)?.participants ?? []).filter((r) => r.interactive !== false).map((r) => r.id)]);
   const etape = fenetre ? [fenetre.etape === fenetre.titre ? null : fenetre.etape, fenetre.proprietaire.genre === 'porteur' && !ditParSonJet ? fenetre.proprietaire.nom : null].filter((x): x is string => x !== null) : [];
   const enReglage = gestes.filter((g) => reglages.has(g.id) && !portes.has(g.id));
+  const rangees = rangeesPosables(etat, gestesDeLaFenetre);
   return {
     'fenetre.titre': fenetre ? [ligne('titre', fenetre.titre)] : [],
     'fenetre.etape': etape.length ? [ligne('etape', etape.join(t('ecran.separateur')))] : [],
@@ -2702,7 +2716,7 @@ function zonesSansLeSiege(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pro
     }),
     'fenetre.reglages': enReglage.map((g) => testeursEnVue(etat, g)),
     ...infirmerie(etat, enReglage),
-    'fenetre.gestes': gestes.filter((g) => !reglages.has(g.id) && !portes.has(g.id)),
+    'fenetre.gestes': [...gestes.filter((g) => !reglages.has(g.id) && !portes.has(g.id)), ...choixDeLaRangee(rangees)],
     ...zonesDuTour(etat, c, fiche),
     'combat.actif': c?.actif && !c.fin && !fenetreDuJeu(etat)?.etape?.jet ? [actifDuCombat(etat, c.actif, rapides.length > 0)] : [],
     'combat.avis': c ? avisDuCombat(c, fenetre !== null, cat) : [],
@@ -2717,7 +2731,7 @@ function zonesSansLeSiege(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pro
     ...zonesDuChapitre(etat, fenetreDuJeu(etat)?.cle),
     'groupe.heros': c ? [] : herosDuGroupe(etat, roster, fiche, gestesSurLesCartes, jetsSurLesCartes, !!p.carte),
     ...zonesDeLaFiche(etat, fiche),
-    ...zonesDeLaCreation(etat, panneau && 'creation' in panneau ? panneau.creation : null),
+    ...zonesDeLaCreation(etat, panneau && 'creation' in panneau ? panneau.creation : null, rangees),
     ...(panneau && 'compendium' in panneau ? {
       ...zonesDeConsultation(panneau.compendium.session),
       'compendium.gestes': fermetureDuCompendium('fermer'),

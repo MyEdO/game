@@ -435,14 +435,17 @@ function auDos(g: Gabarit): string {
     ? p('M-13.6,-60L-7,-40L-3,-41.6L-9.6,-61.6Z', '#5a3d2a') + trait('M-12.6,-61l-1.6,-5M-10.6,-61.6l-.6,-5.6', '#e9dcc0', 1.1) : ''));
 }
 
-/** Les armes rangées à la ceinture, chacune accrochée à la hanche du corps de `g` (`accroche`), à son abscisse. */
+/** Les armes rangées à la ceinture, chacune accrochée à la hanche du corps de `g` (`accroche`), à son abscisse : sa poignée
+ *  (`POIGNEES`) à la hanche, le reste pendu vers le bas et l'extérieur. */
 function aLaCeinture(g: Gabarit): string {
   const aLaHanche = (x: number, s: string) => accroche(g, { x, y: ETALON.hanche }, s);
   return g.rangees.filter(({ point }) => A_LA_CEINTURE.has(point)).map(({ arme: dessin, forme, point }, rang) => {
     if (dessin === 'fronde') return aLaHanche(-19.5, `<g transform="translate(-19.5,1.6)">${FRONDE}</g>`);
     if (dessin === 'pistolet') return aLaHanche(-9.6, PISTOLET);
-    const x = (point === 'ceinture_g' || point === 'cuisse_g' ? -1 : 1) * (8 + rang * 4);
-    return aLaHanche(x, `<g transform="translate(${x},-16) scale(.4,-.4)">${arme({ ...g, arme: dessin, forme })}</g>`);
+    const cote = point === 'ceinture_g' || point === 'cuisse_g' ? -1 : 1;
+    const x = cote * (8 + rang * 2);
+    const [px, py] = POIGNEES[dessin];
+    return aLaHanche(x, `<g transform="translate(${x},${ETALON.hanche}) scale(${cote * 0.6},-.6) translate(${-px},${-py})">${arme({ ...g, arme: dessin, forme })}</g>`);
   }).join('');
 }
 

@@ -3,7 +3,7 @@
  * ou n'emploie pas. Les dessins des éléments (`dessinsDeLaPage`) : l'icône du catalogue, le portrait d'un combattant au
  * buste de son pion, les symboles des plans et le cadre de leur décor ; le glossaire des abréviations du livre, en bulle
  * au survol (`gloserLeLivre`) ; son stockage, le stockage local du navigateur (`STOCKAGE_DE_LA_PAGE`) ; et l'installation
- * de la page (`installerLaPage`) : ses préférences, les textures du kit, ses survols, son signalement
+ * de la page (`installerLaPage`) : ses préférences, les textures du kit, ses survols, ses listes à choisir, son signalement
  * (`installerLeSignalement`), puis, à chaque vue rendue, son glossaire et sa scène posée à l'écran.
  */
 import { apparenceDuCombattant, combattantDeLEcran, dessinDuPaysage } from '../../src/hote/projection';
@@ -19,7 +19,7 @@ import type { DessinsDeLHote } from '../kit/elements';
 import { defilerAuBesoin, defilerAuPied, montrerLesCochees, plierLesLignes } from '../kit/listes';
 import { portrait, poserLesTextures } from '../kit/kit';
 import { gloserAvec, installerLesSurvols } from '../kit/survols';
-import type { ReglageDePage } from '../kit/saisies';
+import { installerLesListesAChoisir, type ReglageDePage } from '../kit/saisies';
 import { poserLeTheme, themePose, THEMES_DU_KIT, type ThemeDuKit } from '../kit/themes';
 import { texteDuLivre } from './bulles';
 import { pionDeCarriere } from '../../src/hote/galerieDesPions';
@@ -108,6 +108,7 @@ export function installerLaPage(theme: ThemeDuKit = 'bois'): (racine: ParentNode
   poserLesTextures();
   document.body.insertAdjacentHTML('beforeend', DEGRADES_DES_FIGURINES);
   installerLesSurvols(texteDuLivre);
+  installerLesListesAChoisir();
   installerLeSignalement(dessinsSansPartie());
   return (racine, hauteur) => {
     if (hauteur !== undefined) ajusterLaScene(hauteur);

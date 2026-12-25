@@ -184,6 +184,8 @@ interface Campagne {
   depart: string;
   /** Le thème du kit de ses fenêtres, tant que le joueur n'en choisit pas un ; `bois` sans lui. */
   theme?: ThemeDuKit;
+  /** Ce que l'écran titre dit sous le nom du jeu ; « La campagne » sans lui. */
+  campagne?: string;
   /** Les couches du paysage de l'écran titre ; `PAYSAGE_DU_SOIR` sans elles. */
   decor?: TitreDuJeu['decor'];
   visites?: ReadonlyMap<string, Visite>;
@@ -207,7 +209,7 @@ export function pageDeCampagne(config: Campagne) {
  *  rechargement. La partie se joue hors du fil de l'image, dans un fil de
  *  fond lancé depuis le module `adresse` (`pageDeCampagne`), l'appel du coin fermé pendant le tour ; sans
  *  `Worker`, sur-le-champ. MyEdO/game#6757 */
-function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, joueur, depart, theme: matiere, decor = [...PAYSAGE_DU_SOIR], visites, survol }: Campagne, stockage: Stockage | null, tirerUneGraine: () => number): void {
+function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, joueur, depart, theme: matiere, campagne = 'La campagne', decor = [...PAYSAGE_DU_SOIR], visites, survol }: Campagne, stockage: Stockage | null, tirerUneGraine: () => number): void {
   page.classList.add('page-de-campagne');
   const { monde: racine, combat, seuil } = poserLesCouches(page, { monde: { classes: 'monde', cachee: true }, combat: { classes: 'combat', cachee: true }, seuil: { classes: 'accueil-de-campagne' } });
   const poser = installerLaPage(matiere);
@@ -300,7 +302,7 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
   const { afficher, brancher } = monterLaGestion(seuil, dessins, poser);
   const titrer = () => {
     page.dataset.theme = 'gestion';
-    const vue = vueDeLAccueil(duGroupe.garde, duGroupe.jeu, { sur: 'Warhammer Fantasy', nom: titre, campagne: 'La campagne', decor }, ['jouer', 'observer']);
+    const vue = vueDeLAccueil(duGroupe.garde, duGroupe.jeu, { sur: 'Warhammer Fantasy', nom: titre, campagne, decor }, ['jouer', 'observer']);
     afficher({ ...vue, zones: { ...vue.zones, 'partie.gestes': [] }, refus: null });
   };
   /** Ce que l'écran titre demande avant d'ouvrir : `texte`, ses `gestes`, et « Annuler ». */

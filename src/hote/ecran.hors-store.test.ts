@@ -755,6 +755,19 @@ describe('la nuit à régler à l’écran (`Projection.repos`, #4574)', () => {
     expect(partie('al-zahr').map((c) => c.nom)).toEqual(['gameId', 'opponent', 'stakeBrass', 'tablePlayers']);
   });
 
+  it('la table d’un PNJ qui a proposé la partie se joue contre lui, sans adversaire à choisir', () => {
+    const [hero] = tousLesHerosDeScenario(idsDeTest);
+    const joueuse = { id: 'joueuse', kind: 'personnage' as const, pos: { x: 2, y: 2 }, label: 'La joueuse', tavernGame: { id: 'dominos' }, statblock: { type: 'statblock' as const, label: 'La joueuse', char: { ...hero.characteristics } } };
+    const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc({ 'jeux-de-taverne': true }), etat: { party: [hero], scene: { ...emptyScene('salle'), entities: [joueuse] } } });
+    banc.actions.ouvrirLesJeux(joueuse.id);
+    const s = banc.getState();
+    const z = zonesDeLEcran(s, projeter(s, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(s), null, null, []);
+    const table = z['fenetre.corps'].find((e) => e.id === 'taverne/jeu/dominos');
+    expect(table?.type === 'entite' && table.elements[0]).toMatchObject({ type: 'formulaire', libelle: `${hero.label} joue contre La joueuse`, champs: [{}, { champs: [
+      { nom: 'gameId' }, { nom: 'opponent', type: 'fixe', valeur: { kind: 'pnj', id: joueuse.id } }, { nom: 'stakeBrass' },
+    ] }] });
+  });
+
   it('le blizzard au campement : le temps de chien en alerte, puis ce qui attend la dormeuse, dans l’ordre', () => {
     expect(nuit({ weather: 'blizzard', hemorragique: true, rien: true })).toEqual({
       corps: [['scene/moment', 'Campement — Le relais', 'neutre'], ['repos/temps', 'Temps de chien', 'alerte']],

@@ -15,7 +15,7 @@ import { friseDesEtapes, gestesDePas, registreDesEtapes } from './etapes';
 import type { PlaceDuGabarit } from './gabarits';
 import { cadre, coins, esc } from './kit';
 import { filet } from './listes';
-import { DETAILS, PIECES, dansLesPages } from './pieces';
+import { DETAILS, PIECES, dansLesPages, deEnMain } from './pieces';
 
 /** Une place du choix d'une étape : les éléments qu'elle prend au corps du parcours (`PlaceDuGabarit` ; sans `ids`, ceux
  *  qu'aucune autre place ne prend), la pièce qui les rend (`PIECES`) ; `rubrique`, `note` : les mots qu'elle porte ;
@@ -49,6 +49,9 @@ export interface Parcours<E extends string = string> {
   etapes: Readonly<Record<E, DispositionDeLEtape>>;
 }
 
+/** L'id de l'élément qui tire ce que retient une étape (`Parcours`). */
+const TIRAGE = 'tirage';
+
 /** L'élément de type `type` et d'id `id` parmi `els`. */
 const parId = <T extends Element['type']>(els: readonly Element[] | undefined, type: T, id: string) =>
   els?.find((e): e is Extract<Element, { type: T }> => e.type === type && e.id === id);
@@ -69,8 +72,10 @@ const rubanDu = (ruban: DispositionDeLEtape['detail']['ruban'], pressee: Element
  *  détail a sa pièce du pressé, `presse`) ; le registre de son porteur (la page du bouton qui l'ouvre), les gestes de
  *  pas au coin, `o.avis`, la bulle du refus que l'hôte dit (`bulle`), sur celui qui avance, le groupe en bande, sauf quand la zone `horsGroupe` est présente, et, au coin
  *  bas-droit de l'écran, ce que l'hôte y pose (`o.coin`, `coins`) ; `o.garde`, le parcours fermé se garde ; la fenêtre qui tient la main
- *  (`fenetreDeLaScene`, à la disposition `o.disposition`) devant le parcours, inerte sous elle. Vide sans étape ouverte. */
-export function parcoursParEtapes(z: Partial<ZonesDeLEcran>, p: Parcours, d: DessinsDeLHote, o: { pressee?: string; avis?: string; disposition?: string; coin?: string; garde?: boolean } = {}): string {
+ *  (`fenetreDeLaScene`, à la disposition `o.disposition`) devant le parcours, inerte sous elle ; le dé en main
+ *  (`deEnMain`), lui, à la place de l'élément qui l'a appelé (`o.tire`, à défaut le tirage de l'étape), les rangées qu'il
+ *  laisse poser jouables à la leur, le reste inerte. Vide sans étape ouverte. */
+export function parcoursParEtapes(z: Partial<ZonesDeLEcran>, p: Parcours, d: DessinsDeLHote, o: { pressee?: string; tire?: string; avis?: string; disposition?: string; coin?: string; garde?: boolean } = {}): string {
   const lues: Partial<Record<string, readonly Element[]>> = z;
   const zone = (nom: keyof Parcours['zones']) => lues[p.zones[nom]] ?? [];
   const etapes = zone('etapes').find((l): l is Ligne & { etapes: Bouton[] } => l.type === 'ligne' && !!l.etapes)?.etapes;
@@ -88,24 +93,34 @@ export function parcoursParEtapes(z: Partial<ZonesDeLEcran>, p: Parcours, d: Des
   const duDetail = [...elementsDeLaPlace({ zone: p.zones.corps, ids: detail.ids }, lues), ...ouvertsAvec];
   const places = Object.entries(disposition.choix);
   const restes = places.some(([, x]) => !x.ids) ? [] : zone('corps').filter((e) => !placees.includes(e) && !duDetail.includes(e) && !p.gains.includes(e.id));
+  const pris = Object.fromEntries(places.map(([nom, x]) => [nom, x.ids ? elementsDe(x) : zone('corps').filter((e) => !placees.includes(e) && !ouvertsAvec.includes(e))]));
   const contenus = Object.fromEntries(places.map(([nom, x], k) => {
-    const els = x.ids ? elementsDe(x) : zone('corps').filter((e) => !placees.includes(e) && !ouvertsAvec.includes(e));
+    const els = pris[nom];
     const piece = els.length ? `${x.filet ? filet({ fondu: true, losange: true }) : ''}${PIECES[x.piece](els, { ...x, ouvre: els.some((e) => ouverts.includes(e)) }, d, pressee?.id, ouvrir?.page)}` : '';
     return [nom, k === places.length - 1 && restes.length ? `${piece}<div class="restes">${dessinerLesElements(restes, d)}</div>` : piece];
   }));
   const [prefixe, suite] = selon(detail.avec, pressee?.id) ?? [];
   const avec = suite === undefined ? undefined : zone('corps').find((e) => e.id === `${suite}${prefixe!.endsWith('/') ? pressee!.id.slice(prefixe!.length) : ''}`);
-  const fenetre = (z['fenetre.gestes'] ?? []).length ? fenetreDeLaScene({
+  const gestes = z['fenetre.gestes'] ?? [];
+  const jeuxDe = (els: readonly Element[]) => els.flatMap((e) => (e.type === 'choix' || e.type === 'liste' ? e.valeurs.map((v) => JSON.stringify(v.jeu)) : []));
+  const poses = new Set(jeuxDe(gestes));
+  const posables = (nom: string) => jeuxDe(pris[nom]).filter((j) => poses.has(j));
+  const enMain = gestes.length ? deEnMain(z['fenetre.corps'] ?? [], gestes, d, new Set(places.flatMap(([nom]) => posables(nom))).size < poses.size) : '';
+  const auDe = enMain && (places.find(([nom]) => pris[nom].some((e) => e.id === o.tire)) ?? places.find(([, x]) => x.ids?.includes(TIRAGE)) ?? places[0])[0];
+  if (auDe) contenus[auDe] = enMain;
+  const inertes = auDe ? places.map(([nom]) => nom).filter((nom) => nom !== auDe && !posables(nom).length) : [];
+  const sousLeDe = auDe ? ' inert' : '';
+  const fenetre = gestes.length && !auDe ? fenetreDeLaScene({
     'fenetre.titre': z['fenetre.titre'] ?? [], 'fenetre.etape': z['fenetre.etape'] ?? [], 'fenetre.corps': z['fenetre.corps'] ?? [],
-    'fenetre.reglages': z['fenetre.reglages'] ?? [], 'fenetre.gestes': z['fenetre.gestes'] ?? [],
+    'fenetre.reglages': z['fenetre.reglages'] ?? [], 'fenetre.gestes': gestes,
   }, d, o.disposition ?? '') : '';
   const cadres = [
     '<div id="mur" class="bois"></div>',
-    `<div class="place-cadre" ${place(CADRES.etapes)}>${cadre(friseDesEtapes(etapes, ouvrir, d, o.garde), { fond: 'bois', attrs: 'id="etapes" data-piece="etapes"' })}</div>`,
-    cadreA(CADRES.choix, auxPlaces('choix', contenus, 'parcoursParEtapes'), { classe: `panneau-de-pieces ${disposition.classe ?? ''}`, attrs: 'id="choix" data-piece="choix"' }),
-    cadreA(CADRES.detail, `<div class="page-c">${DETAILS[explicite && detail.presse ? detail.presse : detail.piece](ouverts, pressee, d, detail.titre, ouvrir?.page, avec)}</div>`, { ruban: esc(rubanDu(detail.ruban, pressee ?? ouverts[0], ouvrir?.page)), classe: `panneau-de-pieces ${disposition.classe ?? ''}`, attrs: 'id="detail" data-piece="detail"' }),
-    cadreA(CADRES['registre-des-etapes'], registreDesEtapes(ouvrir?.page, etapes), { fond: 'bois', classe: 'panneau-de-pieces', attrs: 'id="registre-des-etapes" data-piece="registre-des-etapes"' }),
-    cadreA(CADRES['pas-du-parcours'], gestesDePas(zone('pas').filter((b): b is Bouton => b.type === 'bouton'), d, o.avis), { fond: 'bois', attrs: 'id="pas" data-piece="pas-du-parcours"' }),
+    `<div class="place-cadre" ${place(CADRES.etapes)}>${cadre(friseDesEtapes(etapes, ouvrir, d, o.garde), { fond: 'bois', attrs: `id="etapes" data-piece="etapes"${sousLeDe}` })}</div>`,
+    cadreA(CADRES.choix, auxPlaces('choix', contenus, 'parcoursParEtapes', undefined, inertes), { classe: `panneau-de-pieces ${disposition.classe ?? ''}`, attrs: 'id="choix" data-piece="choix"' }),
+    cadreA(CADRES.detail, `<div class="page-c">${DETAILS[explicite && detail.presse ? detail.presse : detail.piece](ouverts, pressee, d, detail.titre, ouvrir?.page, avec)}</div>`, { ruban: esc(rubanDu(detail.ruban, pressee ?? ouverts[0], ouvrir?.page)), classe: `panneau-de-pieces ${disposition.classe ?? ''}`, attrs: `id="detail" data-piece="detail"${sousLeDe}` }),
+    cadreA(CADRES['registre-des-etapes'], registreDesEtapes(ouvrir?.page, etapes), { fond: 'bois', classe: 'panneau-de-pieces', attrs: `id="registre-des-etapes" data-piece="registre-des-etapes"${sousLeDe}` }),
+    cadreA(CADRES['pas-du-parcours'], gestesDePas(zone('pas').filter((b): b is Bouton => b.type === 'bouton'), d, o.avis), { fond: 'bois', attrs: `id="pas" data-piece="pas-du-parcours"${sousLeDe}` }),
     p.horsGroupe && lues[p.horsGroupe] ? '' : cadreA(CADRES['groupe-en-bande'], bandeDuGroupe(zone('groupe').filter((e): e is Entite => e.type === 'entite'), d, p.groupe), { fond: 'bois', attrs: 'id="groupe-en-bande" data-piece="groupe-en-bande"' }),
     o.coin ? coins(o.coin, 'data-piece="coins"') : '',
   ].join('');

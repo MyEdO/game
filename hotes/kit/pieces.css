@@ -74,6 +74,16 @@ div#mur::after{content:"";position:absolute;inset:0;background:
 .tirage-c>.l{flex:1}
 .tirage-c .plaque{flex:none;width:250px}
 .panneau-de-pieces .tirage{display:flex;gap:18px;align-items:center}
+/* le dé en main (`deEnMain`), à la place de sa valeur : son chiffre s'écrit sur sa face */
+.de-en-main{flex:none;display:flex;align-items:center;gap:12px;min-height:70px}
+.de-en-main>.l{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
+.gestes-du-de{display:flex;gap:8px}
+.de-a-ecrire{position:relative;flex:none;display:grid;width:54px;height:60px}
+.de-a-ecrire .champ{position:absolute;inset:0}
+.de-a-ecrire .champ>.rubrique{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.panneau-de-pieces .de-a-ecrire .champ>input{position:absolute;inset:15px 8px 17px;width:38px;height:28px;padding:0;text-indent:0;text-align:center;font-size:19px;font-weight:700;color:#2a1a08;caret-color:#2a1a08;background:#fff8;box-shadow:none;border-radius:4px;appearance:textfield;-moz-appearance:textfield}
+.de-a-ecrire .champ>input:focus{background:#fff;box-shadow:0 0 0 2px var(--laiton)}
+.de-a-ecrire .champ>input::-webkit-inner-spin-button{appearance:none;margin:0}
 .panneau-de-pieces .tirage>.des-tires{flex:0 1 auto;flex-wrap:wrap;min-width:0}
 .panneau-de-pieces .tirage .col{flex:1;display:flex;flex-direction:column;gap:5px;min-width:50%}
 .panneau-de-pieces .tirage .col>.rub{white-space:normal}

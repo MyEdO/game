@@ -14,7 +14,7 @@ import { actorStatus, statutTenu, type PorteurDeStatut } from '../../engine/soci
 import type { Jeu } from '../etat';
 import type { Intention } from '../partie';
 import type { RosterEntry } from '../persistance/roster';
-import type { IdDeCompagnie, IdDeHeros, IdDeHerosPlace, IdDePlanDeCarriere, IdDePretire } from '../designations';
+import type { IdDeCompagnie, IdDeHeros, IdDeHerosPlace, IdDOrigine, IdDePlanDeCarriere, IdDePretire } from '../designations';
 import type { HorsDesignation } from '../actionsDuNoyau';
 import { decidingSeat, refusDeDecisionDeGroupe } from '../netOwnership';
 import {
@@ -500,11 +500,12 @@ export function engagement(d: CreatorDraft, idDuRoster: FabriqueDuRoster, heroId
 /** L'intention qui fait entrer un brouillon engagé au groupe. */
 export type IntentionDEngagement = Extract<Intention, { type: 'recruterLeHeros' | 'remplacerLeHeros' }>;
 
-/** Où entre le brouillon engagé : son entrée de roster sous l'id `idDeLEntree`, en édition en place du héros `heroId` ;
+/** Où entre le brouillon engagé : son entrée de roster sous l'id `idDeLEntree`, en édition en place du héros `heroId`, né de
+ *  l'origine `origine` s'il l'a choisie d'abord (`admisParLOrigine`) ;
  *  ou, sans roster, la compagnie `compagnie` qui le lève, aux options `options` ; ou nulle part, hors du groupe
  *  (`horsGroupe`) : l'hôte garde le brouillon. */
 export type EntreeDeLEngagement =
-  | { idDeLEntree: HorsDesignation<IdDeHerosDuRoster>; heroId?: IdDeHeros }
+  | { idDeLEntree: HorsDesignation<IdDeHerosDuRoster>; heroId?: IdDeHeros; origine?: IdDOrigine }
   | { compagnie: IdDeCompagnie; options: OptionsDeRecrutement }
   | { horsGroupe: true };
 

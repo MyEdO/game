@@ -46,6 +46,11 @@ describe('figurines depuis l’apparence de l’hôte', () => {
     expect(figurine(humain([]), 'heros')).not.toContain(trace);
   });
 
+  it.each([['ceinture_g', -8, -0.6], ['ceinture_d', 8, 0.6]] as const)('une épée rangée au point %s pend de la hanche, sa poignée à la ceinture', (point, x, sx) => {
+    const rangee: Element = { cle: { champ: 'apparence', id: 'epee' }, label: 'Épée', point };
+    expect(figurine(humain([rangee]), 'heros')).toContain(`<g transform="translate(${x},-36) scale(${sx},-.6) translate(-13.5,35)">`);
+  });
+
   it('dessine chaque corps du plan de bestiaire de sa propre ligne de garde-robe, sans en nommer aucun (#6433)', () => {
     const corps = collectionDuCatalogue('planDeBestiaire', catalogueDuProcessus()).flatMap((e) => (e.corps ? [e.corps.id] : []));
     expect(corps.length, 'le plan porte des corps').toBeGreaterThan(0);

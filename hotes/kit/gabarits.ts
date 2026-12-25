@@ -21,6 +21,7 @@ import { inspecteurDEdition } from './inspecteurDEdition';
 import { CADRES, cadreA, cartoucheAuTitre, ecran, fenetreDuBas, issueAuxPlaces, place, PLACES_SUR_LA_SURFACE, rondDeFin } from './ecran';
 import {
   bouton,
+  choixDeroule,
   dessinerLesElements,
   elementsDeLaPlace,
   gesteDuBouton,
@@ -80,7 +81,7 @@ import { parcoursParEtapes } from './parcours';
 import { FICHE, ficheDuHeros } from './fiche';
 import { COMPENDIUM, compendiumDuKit, type TenueDuCompendium } from './compendium';
 import { HAMEAU, VOYAGE, hameauDuKit, voyageDuKit, type DessinsDuVoyage, type VuesDuVoyage } from './voyage';
-import { listeAChoisir, type ReglageDePage } from './saisies';
+import type { ReglageDePage } from './saisies';
 import { glose, releve, rubrique } from './textes';
 
 /** Les zones que les gabarits nomment, de chaque projection de l'hôte. */
@@ -267,13 +268,9 @@ const entiteALaPlace = (e: Entite): string => {
   return `<div class="ligne-b${lignes.length > 1 ? ' plusieurs' : ''}"><span${releve(`perte ${esc(e.nom)}`)}>${esc(e.nom)}</span><i>${lignes.join('<br>')}</i></div>`;
 };
 
-/** Un choix à une place : son libellé, puis ses valeurs à choisir (`listeAChoisir`), chacune son jeu, au détail sous son
- *  nom, la pressée cochée (le dessin `interface/fait`). */
+/** Un choix à une place : son libellé, puis ses valeurs à choisir (`choixDeroule`). */
 const choixALaPlace = (c: Choix, d: DessinsDeLHote): string =>
-  `<div class="ligne-b"><span${releve(`butin ${esc(c.libelle)}`)}>${esc(c.libelle)}</span>${listeAChoisir(
-    { entrees: c.valeurs.map((v) => ({ cle: v.id, nom: v.libelle, ...(v.detail ? { precision: v.detail } : {}), attrs: gesteDuBouton(v) })) },
-    c.valeurs.find((v) => v.presse)?.id ?? '', '', { coche: d.icone('interface/fait'), attente: 'À qui ?' },
-  )}</div>`;
+  `<div class="ligne-b"><span${releve(`butin ${esc(c.libelle)}`)}>${esc(c.libelle)}</span>${choixDeroule(c, d, { attente: 'À qui ?' })}</div>`;
 
 /** Les éléments `els` d'une place, chacun selon son type : une entité en ligne (`entiteALaPlace`), une ligne en ligne de
  *  liste et le bouton qui la suit au bout d'elle, un choix en ligne à choisir (`choixALaPlace`), les autres éléments du
@@ -339,7 +336,7 @@ export type EcranMonte = string & { readonly [monte]: true };
 
 /** Ce que la page tient d'un écran, hors de ses zones ; `dessus`, ce qu'elle pose au-dessus de lui (le rond du menu, le
  *  refus du dernier geste). */
-type Options = { page?: ReglageDePage; depart?: DepartDeLaCompagnie; salle?: true; geste?: GesteDePage; raccourcis?: readonly GesteDePage[]; aide?: GesteDePage; fermer?: true; plan?: PlanDEdition; selection?: ChoixDuLieu; avis?: string; pressee?: string; rang?: number; survol?: string; garniture?: Entite; disposition?: string; coin?: string; decor?: string; enSaisie?: true; auJet?: boolean; duJet?: Partial<ZonesDeLEcran> | null; regard?: RegardSurLaScene } & TenueDuCompendium & TenueDuCommerce & TenueDeLaNuit & TenueDuBord & TenueDeLaBataille & TenueDeLaCarte & TenueDeLaCompagnie & { carte?: CarteDeLEscale; postes?: boolean; surLaCarte?: boolean; repit?: RepitEnVue; sortie?: GesteEnRond; dessus?: string; etape?: TenueDeLEtape; campement?: TenueDuCampement } & TenueDeLEchoppe & PagesDuLieu;
+type Options = { page?: ReglageDePage; depart?: DepartDeLaCompagnie; salle?: true; geste?: GesteDePage; raccourcis?: readonly GesteDePage[]; aide?: GesteDePage; fermer?: true; plan?: PlanDEdition; selection?: ChoixDuLieu; avis?: string; pressee?: string; tire?: string; rang?: number; survol?: string; garniture?: Entite; disposition?: string; coin?: string; decor?: string; enSaisie?: true; auJet?: boolean; duJet?: Partial<ZonesDeLEcran> | null; regard?: RegardSurLaScene } & TenueDuCompendium & TenueDuCommerce & TenueDeLaNuit & TenueDuBord & TenueDeLaBataille & TenueDeLaCarte & TenueDeLaCompagnie & { carte?: CarteDeLEscale; postes?: boolean; surLaCarte?: boolean; repit?: RepitEnVue; sortie?: GesteEnRond; dessus?: string; etape?: TenueDeLEtape; campement?: TenueDuCampement } & TenueDeLEchoppe & PagesDuLieu;
 
 type Montage<N extends keyof Gabarits> = N extends keyof VuesDuVoyage
   ? [nom: N, vue: VuesDuVoyage[N], d: DessinsDuVoyage]
