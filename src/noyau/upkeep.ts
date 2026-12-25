@@ -79,6 +79,8 @@ import {
   rationsDeCale,
   rationsDeLaCale,
   rationsDuSac,
+  rationCount,
+  rationsPour,
   testDeFaimHorsDesJours,
   vivresAssuresParmi,
   eauAssureeParmi,
@@ -574,18 +576,16 @@ export function nourrisDuJour(s: Jeu & CatalogueDeLaPartie, compagnie: IdDeCompa
   return nourrisAuSite(s.worldMap, sites, membres, { marcheForcee: heures > baseHoursPerDay(s.worldMap) + 1e-9, bouches }, s.catalogue);
 }
 
-/** Le sac du voyageur `h`, puis celui de qui mange à sa table (`siens`), ou le fourrage qui l'a ravitaillé dans une Étape
+/** Le sac du voyageur `h`, puis ce que chacun de sa table (`table`) a de trop, sa part du jour (`due`) gardée, ou le fourrage qui l'a ravitaillé dans une Étape
  *  qui résume ses journées. LDB 66 l.20 ; Lustria 83 l.76 ; MyEdO/game#7827 */
-const vivresDuVoyageur = (get: Get, h: Combatant, siens: readonly Combatant[], cat: Catalogue): GardeManger => {
+const vivresDuVoyageur = (get: Get, h: Combatant, table: readonly { autre: Combatant; due: number }[], cat: Catalogue): GardeManger => {
   const fourrage = etapeResumeePour(get(), h.id)?.ravitailles[h.id];
   if (fourrage) return fourrageDeLEtape(h, fourrage, cat);
-  const sacs = [h, ...siens.filter((c) => c !== h)].map((c) => rationsDuSac(c, cat));
   return (besoin, a) => {
-    for (const sac of sacs) {
-      const repas = sac(besoin, a);
-      if (repas !== null) return repas;
-    }
-    return null;
+    const repas = rationsDuSac(h, cat)(besoin, a);
+    if (repas !== null) return repas;
+    const garni = table.find(({ autre, due }) => rationCount(autre) - due >= besoin);
+    return garni ? rationsDuSac(garni.autre, cat)(besoin, a) : null;
   };
 };
 
@@ -1047,9 +1047,11 @@ export function runDailyUpkeep(
         attabler(h, !assure(h));
       }
       for (const heros of membresNonLoges(reserveDuJour, idsAuMonde)) if (!absent(heros)) attabler(vivant(heros), !assure(heros));
-      const tableDe = (h: Combatant) => [...tables.values()].find(({ membres }) => membres.includes(h))?.membres ?? [];
       // LDB 10 l.864, l.915 ; CRB 021 l.270, l.324
       const nourris = new Map([...tables].flatMap(([compagnie, { membres, bouches }]) => [...nourrisDuJour(etat, compagnie, membres, d - 1, bouches)]));
+      const servis = new Set<Combatant>();
+      const tableDe = (h: Combatant) => ([...tables.values()].find(({ membres }) => membres.includes(h))?.membres ?? []).filter((c) => c !== h)
+        .map((autre) => ({ autre, due: servis.has(autre) || nourris.has(autre.id) || assure(autre) ? 0 : rationsPour(autre, 1, cat) }));
       for (const porteur of new Set(nourris.values())) {
         const siens = [...tables.values()].flatMap(({ bouches }) => bouches).filter((h) => h !== porteur && nourris.get(h.id) === porteur).map(nomDe);
         lines.push({ entree: { sorte: 'repasDuTalent', porteur: nomDe(porteur), nourri: nourris.has(porteur.id), siens }, actorId: porteur.id, repas: true });
@@ -1068,6 +1070,7 @@ export function runDailyUpkeep(
         finirSonEtapeDeRepos(h, d - 1);
         recuperer(h, d, defer, opts.reposDepuis);
         lines.push(...lignesDuJour);
+        servis.add(h);
       }
       for (const { entree, heros, lieu: borne, services } of reserveDuJour) {
         const h = vivant(heros);
@@ -1088,6 +1091,7 @@ export function runDailyUpkeep(
         finirSonEtapeDeRepos(h, d - 1);
         recuperer(h, d, defer, undefined);
         lines.push(...lignesDuJour);
+        servis.add(h);
       }
       // Un réserviste sans lieu à ce minuit n'y mange ni n'y est soigné : ses maladies le vivent.
       for (const { membre } of servicesDeLaReserve) {

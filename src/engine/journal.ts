@@ -1057,7 +1057,7 @@ export type EntreeDuJournal = HabitCommun & (
 export type EcheanceDuFait = 'cloture' | 'prochainInterlude' | { jours: number } | { rounds: number };
 
 /** Ce que coûte une rumeur qui ne se donne pas. LRC 036 l.75 ; DSLF 066 l.13 */
-export type ContreUneRumeur = 'argent' | 'faveur';
+export type ContreUneRumeur = 'paiement' | 'faveur';
 
 /** Ce dont parle une rumeur qui voyage : un site à fouiller, ou l'objet `objet` que la compagnie `detenteur` détiendrait au
  *  lieu `lieu`. MyEdO/game#7128 */

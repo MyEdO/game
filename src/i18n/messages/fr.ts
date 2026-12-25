@@ -6494,7 +6494,7 @@ export const fr = {
   'tour.journal.rapport': '{lieu} rapporte à {compagnie}.',
   'tour.journal.rumeur': '{compagnie} entend dire : {sujet}.',
   'tour.journal.rumeurPassee': '{compagnie} apprend de {de} : {sujet}.',
-  'tour.journal.rumeurAchetee.argent': '{compagnie} achète une rumeur à {de} : {sujet}.',
+  'tour.journal.rumeurAchetee.paiement': '{compagnie} achète une rumeur à {de} : {sujet}.',
   'tour.journal.rumeurAchetee.faveur': '{compagnie} paie d’une Faveur une rumeur de {de} : {sujet}.',
   'tour.journal.brasDeFer': 'À {lieu}, {camp} toise{nt} {adverse} (DR {dr} contre DR {drAdverse}) : {perdant} cède{ntDuPerdant} la place.',
   'tour.journal.brasDeFerNul': 'À {lieu}, {camp} toise{nt} {adverse} (DR {dr} contre DR {drAdverse}) : aucun ne cède.',

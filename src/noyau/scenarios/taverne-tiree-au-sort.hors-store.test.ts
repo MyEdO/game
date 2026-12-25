@@ -159,7 +159,7 @@ describe('les offres de la taverne', () => {
     expect(tirees.map((e) => e.meta?.opsDeCle)).toEqual(expect.arrayContaining(['premiers-clients', 'seconds-clients']));
   });
 
-  it('la nuit passe au prix du lit et du repas ; qui a soupé n’a pas faim, qui s’en passe jeûne un jour', () => {
+  it('la nuit passe au prix du lit et du repas ; qui a soupé n’a pas faim, qui s’en passe mange la ration que l’autre a de trop', () => {
     const avant = { heure: s().gameTime, bourse: bourse(banc, SOLDAT) + bourse(banc, CHASSEUR) };
     prendre('dormir');
     const nuit = garanti(s().pendingRest, 'nuit', 'repos');
@@ -170,8 +170,8 @@ describe('les offres de la taverne', () => {
     jouer(() => s().fenetreValider('repos'));
     expect([s().pendingRest, s().gameTime > avant.heure]).toEqual([null, true]);
     expect(avant.bourse - bourse(banc, SOLDAT) - bourse(banc, CHASSEUR)).toBe(du);
-    expect([heros(CHASSEUR).hunger?.days ?? 0, heros(SOLDAT).hunger?.days ?? 0]).toEqual([0, 1]);
-    expect(objets(CHASSEUR, 'ration'), 'la ration du sac reste').toHaveLength(1);
+    expect([heros(CHASSEUR).hunger?.days ?? 0, heros(SOLDAT).hunger?.days ?? 0]).toEqual([0, 0]);
+    expect(objets(CHASSEUR, 'ration'), 'sa ration de trop, mangée').toEqual([]);
   });
 });
 
