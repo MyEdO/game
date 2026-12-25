@@ -43,6 +43,8 @@ import {
   ACTIVITIES,
   profilsDeVoyage,
   rangeesNommees,
+  findEffectTableById,
+  spells,
   lieuxServices,
 } from '../data';
 import { avecLEtablissement } from './lieuFlow';
@@ -57,6 +59,7 @@ import { miscastRowSource } from '../engine/miscast';
 import { lireCritiqueDeNavire } from '../engine/shipCritical';
 import { makeRNG } from '../engine/dice';
 import { applyOps } from '../engine/ops';
+import type { GameOp } from '../engine/types';
 import { recomputeLoadout } from '../engine/items';
 import type { FaitsDuLieu, TriggeredEffect } from '../engine/flowCore';
 import { CATEGORY_BY_SOURCE_KIND, type Combatant, type HitLocation, type ItemInstance } from '../engine/types';
@@ -90,8 +93,13 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
   // RANGÉE, que l'enjeu authoré nomme (`entryId`) ; `runFlow` le passe tel quel à la porte du Test.
   'sea-events.json': () => [...evenementsMaritimes.boardEvents.entries, ...evenementsMaritimes.portEvents.entries].flatMap((e) => noeudsTestDe(e.consequence).map((n) => ({ entryId: e.id, stake: n.test.stake }))),
   // `consequence` d'une rangée tirée de `tables.json` (événement d'intermède) : même raison — le foyer est la RANGÉE à
-  // `id`, que son producteur nomme (`consequenceDeLaRangee`, la suite que `jouerLaRangee` passe à `runFlow`).
-  'tables.json': () => rangeesNommees().flatMap(({ rangee }) => noeudsTestDe(consequenceDeLaRangee(rangee)).map((n) => ({ entryId: rangee.id, stake: n.test.stake }))),
+  // `id`, que son producteur nomme (`consequenceDeLaRangee`, la suite que `jouerLaRangee` passe à `runFlow`). Celui qu'arme
+  // la rangée d'une table tirée par un Sort s'enjeue au Sort, source de l'effet armé (PDTC 27 l.171).
+  'tables.json': () => [
+    ...rangeesNommees().flatMap(({ rangee }) => noeudsTestDe(consequenceDeLaRangee(rangee)).map((n) => ({ entryId: rangee.id, stake: n.test.stake }))),
+    ...spells.flatMap((sort) => tablesTireesPar(sort.effects).flatMap((id) => findEffectTableById(id)?.entries ?? []).flatMap((r) => testsDesOps((r.ops ?? []) as GameOp[]))
+      .map((n) => ({ entryId: sort.id, stake: withDerivedStake(n.test, { kind: 'sort', id: sort.id }).stake }))),
+  ],
   // `orientation` d'un profil de voyage (EDOC 08 l.27) : même raison — le foyer est le PROFIL, que l'enjeu authoré nomme ;
   // `etapeOrientation` (`travelPostes.ts`) le passe tel quel à `runFlow`.
   'profils-de-voyage.json': () => profilsDeVoyage.flatMap((p) => noeudsTestDe(p.orientation).map((n) => ({ entryId: p.id, stake: n.test.stake }))),
@@ -149,8 +157,19 @@ interface TableauDIvresseLu {
 
 /** Les nœuds `test` des effets déclenchés que les ops d'un Flow arment. */
 function testsArmesPar(f: Flow): Extract<Flow, { kind: 'test' }>[] {
-  if (f.kind !== 'effet' || f.effet.type !== 'ops') return [];
-  return f.effet.ops.flatMap((o) => ('effects' in o && Array.isArray(o.effects) ? (o.effects as { flow: Flow }[]).flatMap((e) => noeudsTestDe(e.flow)) : []));
+  return f.kind === 'effet' && f.effet.type === 'ops' ? testsDesOps(f.effet.ops as GameOp[]) : [];
+}
+
+/** Les nœuds `test` des effets déclenchés que `ops` arment. */
+const testsDesOps = (ops: readonly GameOp[]): Extract<Flow, { kind: 'test' }>[] =>
+  ops.flatMap((o) => ('effects' in o && Array.isArray(o.effects) ? (o.effects as { flow: Flow }[]).flatMap((e) => noeudsTestDe(e.flow)) : []));
+
+/** Les ids des tables que tire une op `rollTable` sous `o`. */
+function tablesTireesPar(o: unknown): string[] {
+  if (Array.isArray(o)) return o.flatMap(tablesTireesPar);
+  if (!o || typeof o !== 'object') return [];
+  const { op, table } = o as { op?: string; table?: { id: string } };
+  return [...(op === 'rollTable' && table ? [table.id] : []), ...Object.values(o).flatMap(tablesTireesPar)];
 }
 
 /** Les nœuds `test` d'un Flow, dans l'ordre. */

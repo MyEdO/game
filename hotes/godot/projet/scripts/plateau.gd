@@ -77,7 +77,9 @@ func montrer(vue: Dictionary) -> void:
 	var exploration: Variant = vue.projection.exploration
 	var actif: Variant = null if combat == null or combat.actif == null else combat.actif.id
 	var dessines := _dessines(vue.projection)
-	_nommer_les_entites(([] if exploration == null else exploration.entites.liste) + projection.get("presences", []).map(_presence_au_plateau))
+	var nommees: Array = [] if exploration == null else exploration.entites.liste.duplicate()
+	nommees.append_array(vue.projection.get("presences", []).map(_presence_au_plateau))
+	_nommer_les_entites(nommees)
 	if vue.plateau != null:
 		_monde.regarder(vue.plateau.regard)
 		_monde.poser_les_stations(vue.corps.coques)
