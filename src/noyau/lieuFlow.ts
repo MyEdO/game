@@ -30,7 +30,7 @@ import type { RaisonDuRefus } from '../engine/journal';
 import { controlerALEntree } from './controleDeCargaison';
 import { quitterLeTravail } from './travailDesCompagnies';
 import { jouerLaCompagnie, refusDEntretienDu } from './partyFlow';
-import { quitterLaCompagnie, rejoindreLaCompagnie } from './compagnieRejointe';
+import { declinerLaProposition, quitterLaCompagnie, rejoindreLaCompagnie, repondreALAffiche, seDirePret } from './compagnieRejointe';
 import {
   lieuDuGroupe,
   refusDuNoeud,
@@ -50,6 +50,7 @@ import { tenantDe } from '../engine/factions';
 import { refuserGeste } from './refusVisible';
 import { refusDeDecisionDeGroupe } from './netOwnership';
 import { fenetreDuJeu } from './combatAuto';
+import { surfaceTientLaMain } from './modalArbiter';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import { garanti } from '../lib/garanti';
 import { poserEnjeu, reecrireFlow, refusDAcces, walkFlow } from '../engine/flowCore';
@@ -220,15 +221,13 @@ export function entreesDuLieu(s: EtatDesServices): EntreeDuLieu[] {
 /** Refus d'un choix de l'écran du lieu tant qu'une autre fenêtre tient la main : la raison, ou `null`. */
 const refusHorsDeLEcran = (s: Jeu): RaisonDuRefus | null => (fenetreDuJeu(s)?.cle === 'ecranDuLieu' ? null : { motif: 'ecranDuLieuFerme' });
 
-/** Raison du refus de JOUER la compagnie `compagnie` : hors de l'écran du lieu (`refusHorsDeLEcran`), jeu sans réserve
- *  (le groupe engagé y passe), compagnie tenue par l'IA (`refusDeLaTenue`) ou par un autre siège que celui du monde
+/** Raison du refus de JOUER la compagnie `compagnie` : hors de l'écran du lieu (`refusHorsDeLEcran`), compagnie tenue par l'IA (`refusDeLaTenue`) ou par un autre siège que celui du monde
  *  (`siegeDeLaCompagnie`), entretien dû (`refusDEntretienDu`), compagnie à aucun lieu de la carte ; `null` si elle se
  *  joue. MyEdO/game#5474 ; MyEdO/game#5214 ; MyEdO/game#5221 */
 export function refusDeJouerLaCompagnie(s: Jeu, compagnie: IdDeCompagnie): RaisonDuRefus | null {
   const c = compagnieParId(s, compagnie);
   const siege = siegeDeLaCompagnie(s, compagnie);
   return refusHorsDeLEcran(s)
-    ?? (s.tientUneReserve ? null : { motif: 'sansReserve' })
     ?? refusDeLaTenue(compagnieTenante(s, compagnie))
     ?? (siege === worldSeat(s) ? null : { motif: 'compagnieDUnSiege', compagnie: dataLabel(c?.label, compagnie), siege: nomDuSiege(s.net, siege) })
     ?? refusDEntretienDu(s)
@@ -420,14 +419,13 @@ const estUnAchatDInterlude = (s: Jeu, etablissement: string, offreId: string): b
     || offresDInterlude(s).some((e) => e.etablissement.id === etablissement && e.offre.id === offreId));
 
 /** Pourquoi le verbe `prendreLOffre` ne prend pas l'offre `offreId` de l'établissement `etablissement` pour la compagnie
- *  `compagnie`, dans l'ordre : une autre fenêtre que l'écran du lieu tient la main, hors achat d'interlude
+ *  `compagnie`, dans l'ordre : une autre surface que l'écran du lieu tient la main (`surfaceTientLaMain`), hors achat d'interlude
  *  (`estUnAchatDInterlude`), le combat, la décision de groupe d'un achat d'interlude (`refusDeDecisionDeGroupe`), puis le
  *  refus de l'offre (`refusDeLOffreDuService`) ; `null` : elle se prend. Verdict UNIQUE du verbe et de son geste
  *  (`lieuEnVue`). PUR. */
 export function refusDePrendreLOffre(s: Jeu, etablissement: string, offreId: string, compagnie?: IdDeCompagnie): RaisonDuRefus | null {
-  const fenetre = fenetreDuJeu(s);
   const achatDInterlude = estUnAchatDInterlude(s, etablissement, offreId);
-  if (fenetre && fenetre.cle !== 'ecranDuLieu' && !achatDInterlude) return { motif: 'mainTenue' };
+  if (!achatDInterlude && surfaceTientLaMain(s, 'ecranDuLieu')) return { motif: 'mainTenue' };
   if (s.battle || s.mode !== 'exploration') return { motif: 'actionDExploration' };
   return (achatDInterlude ? refusDeDecisionDeGroupe(s) : null) ?? refusDeLOffreDuService(s, etablissement, offreId, compagnie);
 }
@@ -620,7 +618,7 @@ export const TABLES = {
 } satisfies FragmentDeTables;
 
 /** Entre au point d'intérêt du lieu : l'écran se ferme sur la scène où il mène ; ou joue une autre compagnie
- *  (`jouerLaCompagnie`), l'écran ouvert sur son lieu ; ou part avec une compagnie du lieu, et la quitte
+ *  (`jouerLaCompagnie`), l'écran ouvert sur son lieu ; ou part avec une compagnie du lieu, de lui-même ou en réponse à son affiche, qu'il peut décliner, se dit prêt à partir, et la quitte
  *  (`compagnieRejointe.ts`). */
 export function choixDuLieu(get: Get, set: Set) {
   return {
@@ -632,6 +630,9 @@ export function choixDuLieu(get: Get, set: Set) {
       },
       jouer: (compagnie) => jouerLaCompagnie(get, set, compagnie),
       rejoindre: (compagnie) => rejoindreLaCompagnie(get, set, compagnie),
+      engager: (affiche) => repondreALAffiche(get, set, affiche),
+      refuser: (affiche) => declinerLaProposition(get, set, affiche),
+      offrir: (pret) => seDirePret(set, pret),
       quitter: (compagnie) => quitterLaCompagnie(get, set, compagnie),
     },
   } satisfies Partial<CorpsDesChoix>;

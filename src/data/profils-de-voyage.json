@@ -137,7 +137,7 @@
     "source": {
       "book": "lustria",
       "page": 202,
-      "note": "Lustria 83 l.9-17"
+      "note": "Lustria 83 l.9-17, l.66"
     },
     "modificateurs": [
       {
@@ -225,11 +225,13 @@
       }
     },
     "saisons": [
-      "printemps",
-      "ete",
-      "automne",
-      "hiver"
+      "lustrie-seche",
+      "lustrie-inondee"
     ],
+    "saisonsPropices": [
+      "lustrie-seche"
+    ],
+    "journeesResumees": true,
     "tablesDEtape": [
       "rencontres-de-jungle",
       "rencontres-de-riviere-lustrie"
@@ -245,16 +247,23 @@
     },
     "etapesMax": 4,
     "activites": [
-      "plein-air",
-      "chasser-et-pecher",
-      "pieger",
-      "approvisionnement",
-      "recueillir-informations",
-      "rester-aux-aguets",
-      "etablir-cartes",
-      "pratiquer-competence",
-      "recuperer",
-      "monter-camp"
+      "trouver-un-abri",
+      "fourrager-en-jungle",
+      "chasser-en-jungle",
+      "pieger-en-jungle",
+      "monter-la-garde",
+      "cartographier-la-route",
+      "camper-en-jungle",
+      "soigner-au-camp-en-jungle",
+      "s-exercer-en-jungle"
+    ],
+    "passive": [
+      {
+        "op": "etatTenace",
+        "etat": {
+          "id": "extenue"
+        }
+      }
     ]
   },
   {

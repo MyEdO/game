@@ -26,7 +26,8 @@ import { auSiege } from '../hote/geste.testkit';
 import { bibliothequeDeLHote, remplacerLaBibliotheque } from '../hote/catalogue';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { BELLIGERANTE, factionDeTest, FACTIONS_DES_CRANS, GUILDE, JALOUSE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
-import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { buildScene } from './mapSpec';
 import { lancementDuProjet } from './lancementDeScenario';
@@ -65,7 +66,7 @@ import type { Combatant, SkillInstance } from '../engine/types';
 import { skillCharacteristicById } from '../engine/character';
 import type { EntreeDuJournal, FaitDuTour, RaisonDuRefus } from '../engine/journal';
 import { faitsDe } from '../engine/faits';
-import type { CompagnieDeDepart, WorldMap } from './worldMap';
+import { profilDeVoyageDeLaRoute, saisonDeLaRoute, type CompagnieDeDepart, type WorldMap } from './worldMap';
 import type { Ambition } from '../data/schemas/defs-scenes/narratif';
 import type { Scene } from './monde/scene';
 import {
@@ -472,7 +473,7 @@ describe('le tour de campagne à zéro siège (MyEdO/game#5753, #5695)', () => {
   it('l’ouverture sur une carte qui déclare un départ y pose le groupe, et une recrue y reçoit les places de son lieu ; le lancement qui suit ne double aucune compagnie ; la sauvegarde rouverte ne re-pose rien (MyEdO/game#7148)', () => {
     const scenes = [...LIEUX, 'route'].map((l) => sceneDu(l));
     const worldMap = { ...carteDeDepart('recruteurs'), depart: { id: B } };
-    const o = ouvrirAuGroupe(ENTREES, { ...JEU, tientUneReserve: true }, () => {}, 0, {
+    const o = ouvrirAuGroupe(ENTREES, { ...JEU }, () => {}, 0, {
       campaignDoc: { scenes, startSceneId: scenes[0].id, narratif: emptyNarratif(), projet: { id: 'tour' } }, worldMap, screen: 'campaign',
     });
     let rouverte: ReturnType<typeof rouvrirLaSauvegarde> | null = null;
@@ -1581,11 +1582,13 @@ describe('une compagnie sans le sou s’arrête et travaille (MyEdO/game#5906, L
   });
 
   it('au travail, le membre à gages ne prend que ses gages, que lui paie le membre riche, jamais des Revenus (LDB 75 l.5 ; LDB 08 l.105-112 ; MyEdO/game#7129)', () => {
-    const o = lancerSur(carteDuTravail(false), sansCible(JEU_D_UN_JOUR));
+    const { ordres: _ordres, ...aDeux } = RECRUTEURS;
+    const jeuADeux: JeuOuvert = { ...JEU_D_UN_JOUR, profilsDeCompagnie: { ...JEU_D_UN_JOUR.profilsDeCompagnie, conquerants: aDeux } };
+    const o = lancerSur(carteDuTravail(false), jeuADeux);
     const c = poserSous(o, 'Guilde', ['ga', 'gb'], X, GUILDE, 'conquerants');
     const S = semaineCourante(o.partie.etat());
     const J = joursParSemaine(o.partie.etat().catalogue);
-    const r = rouvertAvec(o, (h) => (h.id === 'ga' ? aSous(100_000)(h) : { ...aSous(0)(h), gages: { payeeJusqua: S } }), sansCible(JEU_D_UN_JOUR));
+    const r = rouvertAvec(o, (h) => (h.id === 'ga' ? aSous(100_000)(h) : { ...aSous(0)(h), gages: { payeeJusqua: S } }), jeuADeux);
     try {
       const avant = r.partie.etat().journal.length;
       for (let i = 0; i < 2 * J; i++) {
@@ -2066,7 +2069,7 @@ describe('le repli, le recrutement au lieu de la faction et la dissolution (MyEd
   });
 
   it('sur un lieu qui ne la nourrit pas, elle marche vers le plus proche lieu à l’abri qui la nourrit, et passe le lieu plus proche que tient un hostile, en ville comme hors de la ville (MyEdO/game#6112 ; MyEdO/game#7191)', () => {
-    for (const [vivres, cas] of [[carteDesVivres(), 'hors de la ville'], [enVilleSur(carteDesVivres()), 'en ville']] as const) {
+    for (const [vivres, cas] of [[carteDesVivres(), 'hors de la ville'], [enVilleSur(carteDesVivres(), [H, N, N2]), 'en ville']] as const) {
       const { r, ligue } = ligueAuxVivres(S, (h) => affame(aTerre(h)), 0, vivres);
       try {
         expect(choixDeLIA(r, ligue), `${cas}, H, à 4 km, tenu par la guilde : N, à 8 km`).toEqual({ ordre: versParRoute('s-n', N), motif: vise('replier', N) });
@@ -3079,6 +3082,24 @@ describe('un objectif en cours d’une compagnie de l’IA fixe son but (MyEdO/g
       expect(ordreDeLIA(s, ligue), 'sans objectif, son profil : explorer le site le plus proche').toEqual({ ordre: marche(3, D), motif: vise('explorer', C) });
       const objectif = { id: 'reprendre', titre: 'L’idole', text: 'Reprendre l’idole.', porteur: { compagnie: ligue as never }, quand: GRIEF_DETENU };
       expect(ordreDeLIA({ ...s, objectives: [...s.objectives, objectif] }, ligue), 'A, que lèse la prise, plutôt que C').toEqual({ ordre: marche(3, D), motif: vise('explorer', A) });
+    } finally {
+      o.partie.fermer();
+    }
+  });
+
+  it('explorer attend la saison propice du profil de voyage de sa route. Lustria 83 l.21', () => {
+    const o = lancerAuNarratif(carteDeLAmbition(undefined, 'marchands', { [A]: JALOUSE }, [A, C]), [], jeuAuxProfils({ marchands: MARCHANDS }));
+    try {
+      const ligue = laLigue(o);
+      const s = o.partie.etat();
+      const profil = profilDeVoyageDeLaRoute(s.worldMap, 'route-3', s.catalogue);
+      const profils = bibliothequeDe(s.catalogue)['profils-de-voyage.json'] as (typeof profil)[];
+      const estCourante = (id: string) => id === saisonDeLaRoute(s, 'route-3', s.catalogue).id;
+      const but = (saisonsPropices: typeof profil.saisons) => ordreDeLIA({
+        ...s, catalogue: catalogueDeTest({ ...livreDe(s.catalogue), 'profils-de-voyage.json': profils.map((p) => (p.id === profil.id ? { ...p, saisonsPropices } : p)) }),
+      }, ligue).motif?.but;
+      expect(but(profil.saisons.filter(estCourante)), 'en saison').toBe('explorer');
+      expect(but(profil.saisons.filter((id) => !estCourante(id))), 'hors saison').not.toBe('explorer');
     } finally {
       o.partie.fermer();
     }

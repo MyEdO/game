@@ -22,6 +22,7 @@ import { fireTriggers } from './triggeredEffects';
 import type { Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings';
 import type { EntreeDuJournal } from '../engine/journal';
+import { voileDuLieu } from './meteoDuLieu';
 
 const CAT = catalogueDuBanc();
 
@@ -264,7 +265,7 @@ describe('Étiquette de scène : le lieu porte le Groupe, source en vue partout 
     jouer();
     expect(psy(h, 'haine').map((p) => [p.active, p.lastTestRound])).toEqual([[true, 1]]);
     const haine = psy(h, 'haine')[0];
-    expect(cibleEnVue(lu(h), haine, sourcesPsyEnVue(g().battle!, g().scene!, lu(h), (s) => !s.dead, objetDuNarratif(g().campaignNarratif)))).toEqual({ present: true, hostile: false });
+    expect(cibleEnVue(lu(h), haine, sourcesPsyEnVue(g().battle!, g().scene!, voileDuLieu(g()), lu(h), (s) => !s.dead, objetDuNarratif(g().campaignNarratif)))).toEqual({ present: true, hostile: false });
     fireTriggers(g, lu(h), 'onRoundEnd', { set: banc.setState });
     expect(psy(h, 'haine').map((p) => p.active), 'la Cible reste en vue : la Haine continue').toEqual([true]);
     fin(1);

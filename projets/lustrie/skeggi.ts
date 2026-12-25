@@ -23,7 +23,7 @@ const LIVRE_DE_SKEGGI = {
     id: 'servir-le-sterk', type: 'activities', label: 'Servir le sterk', icon: 'repos/chope', contexts: ['interlude'],
     source: { book: 'lustria', page: 41 }, maison: 'Le livre montre les thralls des jakkers sans dire qu’ils gagnent quoi que ce soit : deux couronnes d’or pour une semaine réussie, et une de plus par DR, sur les dix de la liberté.',
     enGeole: { seulement: true }, when: { kind: 'etablissements', sortes: ['maison-de-maitre'], min: 1 }, refus: { texte: 'Seul un thrall sert un maître.' }, temps: { activites: 1 },
-    flow: { kind: 'choix', invite: 'Se battre pour amuser le sterk plutôt que d’endurer ses corvées ?', oui: auService({ id: 'corps-a-corps', spec: 'bagarre' }), non: auService({ id: 'resistance' }) },
+    flow: { kind: 'choix', invite: 'Se battre pour amuser le sterk plutôt que d’endurer ses corvées ?', options: [{ id: 'combats', label: 'Se battre', flow: auService({ id: 'corps-a-corps', spec: 'bagarre' }) }, { id: 'corvees', label: 'Endurer les corvées', flow: auService({ id: 'resistance' }) }] },
     stake: [{ genre: 'reussite', titre: 'Réussite', effet: 'deux couronnes d’or, et une par DR, à mettre de côté pour racheter sa liberté.' }, { genre: 'echec', titre: 'Échec', effet: 'une semaine de coups, et rien à mettre de côté.' }], stakeForm: 'descripteur',
   }],
 };
@@ -44,23 +44,28 @@ const recrues = (n: number, carriere: Extract<Recrue, { carriere: unknown }>['ca
 const creatures = (n: number, ref: Extract<Recrue, { fiche: unknown }>['fiche']['ref']): Recrue[] =>
   Array.from({ length: n }, () => ({ fiche: { ref } }));
 
+type OrdresDuProfil = NonNullable<Profils[string]['ordres']>;
+
 /** Un profil des compagnies, aux buts `buts`, de toutes ses recrues `liste` : une recrue par jour, à une portée de 30 km,
- *  huit heures de marche par jour, un repli sous la moitié de son effectif, et deux hommes pour trois en face au moins pour
- *  attaquer. Valeur d'adaptation MyEdO/game#7011, MyEdO/game#7672 */
-const profil = (buts: NonNullable<Profils[string]['ordres']>['buts'], liste: readonly Recrue[]): Profils[string] => ({
+ *  huit heures de marche par jour, un repli sous la moitié de son effectif, deux hommes pour trois en face au moins pour
+ *  attaquer, et `preparation`, ce qu'il se procure avant de marcher, ses vivres et ses Bandages par défaut, une couronne
+ *  d'or toujours gardée en bourse. Valeur d'adaptation MyEdO/game#7011, MyEdO/game#7672, MyEdO/game#5602 */
+const profil = (buts: OrdresDuProfil['buts'], liste: readonly Recrue[], preparation: OrdresDuProfil['preparation'] = ['vivres', 'pansement'], postes: OrdresDuProfil['postes'] = []): Profils[string] => ({
   effectif: liste.length, recrues: liste,
-  periode: 24 * 60, recompense: { bareme: 'seance/bonne' }, ordres: { buts, portee: 30, heuresParJour: 8, seuilDeRepli: 1 / 2, rapportMin: 2 / 3 },
+  periode: 24 * 60, recompense: { bareme: 'seance/bonne' }, ordres: { buts, portee: 30, heuresParJour: 8, seuilDeRepli: 1 / 2, rapportMin: 2 / 3, preparation, postes, reserve: 240 },
 });
 
 /** Les compagnies que lève la cité-temple pour reprendre ce qu'on lui a pris : la bande de six Saurus et six Skinks
  *  (Lustria 85 l.27), l'équipe d'élite de six Caméléons (Lustria 85 l.39), la cohorte de douze Saurus (Lustria 85 l.45)
  *  et l'armée de douze Saurus et douze Skinks (Lustria 85 l.51), les deux dernières à leur taille d'adaptation ; toutes
- *  chassent, l'armée assiège d'abord. Valeur d'adaptation MyEdO/game#6501 */
+ *  chassent, l'armée assiège d'abord. La patrouille de six Skinks de leur camp surveille la jungle alentour
+ *  (Lustria 65 l.19) : elle chasse qui s'y montre et garde le camp. Valeur d'adaptation MyEdO/game#6501, MyEdO/game#7770 */
 const PROFILS_DES_LEZARDS: Profils = {
   'bande-de-la-cite': profil({ chasser: 1 }, [...creatures(6, 'saurus'), ...creatures(6, 'skinks')]),
   'chasseurs-d-elite': profil({ chasser: 1 }, creatures(6, 'cameleons')),
   'cohorte-de-la-cite': profil({ chasser: 1 }, creatures(12, 'saurus')),
   'armee-de-la-cite': profil({ conquerir: 1, chasser: 0.5 }, [...creatures(12, 'saurus'), ...creatures(12, 'skinks')]),
+  'patrouille-de-skinks': profil({ chasser: 1, defendre: 0.4 }, creatures(6, 'skinks')),
 };
 
 /** Les profils, un par puissance : la garnison de la Dodvakt, quatre marins (Lustria 17 l.61) ; la bande du sterk, six
@@ -72,16 +77,19 @@ const PROFILS_DES_LEZARDS: Profils = {
  *  garnison défend et chasse, la bande conquiert, chasse et défend ses places (Lustria 18 l.13), les deux maisonnées
  *  défendent, celle du sterk à la tour d'Eriksson où se paie la chasse au butin, les Défricheurs explorent d'abord les
  *  sites, vendent leurs prises (Lustria 85 l.7), servent, puis chassent et conquièrent (Lustria 82 l.390) ;
- *  un déserteur, Soldat, se terre au Cast Away (Lustria 22 l.17).
+ *  un déserteur, un jakker sorti des rangs, se terre au Cast Away (Lustria 22 l.17). La garnison prend un soldat qui s'y
+ *  présente, les Défricheurs un garde, un éclaireur, un pilleur de tombes et un médecin (MyEdO/game#7781).
  *  Valeur d'adaptation MyEdO/game#7011, MyEdO/game#7014, MyEdO/game#7016, MyEdO/game#7129, MyEdO/game#7210,
  *  MyEdO/game#7460, MyEdO/game#7467 */
 const PROFILS: Profils = {
-  'garnison-de-la-dodvakt': profil({ defendre: 1, chasser: 0.8 }, recrues(4, 'marin')),
+  'garnison-de-la-dodvakt': { ...profil({ defendre: 1, chasser: 0.8 }, recrues(4, 'marin')), accueille: ['soldat'] },
   'bande-du-sterk': profil({ conquerir: 1, chasser: 0.6, defendre: 0.5 }, recrues(6, 'ranconneur')),
   'maisonnee-du-negociant': profil({ defendre: 1 }, [...recrues(1, 'marchand', 40), ...recrues(2, 'garde'), ...recrues(1, 'eclaireur')]),
   'maisonnee-du-sterk': profil({ defendre: 1 }, recrues(4, 'ranconneur')),
-  'compagnie-de-defricheurs': profil({ explorer: 1, commercer: 0.8, servir: 0.6, chasser: 0.6, conquerir: 0.2 }, [...recrues(3, 'defricheur'), ...recrues(1, 'medecin')]),
-  'deserteur': profil({ defendre: 1 }, recrues(1, 'soldat')),
+  'compagnie-de-defricheurs': { ...profil({ explorer: 1, commercer: 0.8, servir: 0.6, chasser: 0.6, conquerir: 0.2 }, [...recrues(3, 'defricheur'), ...recrues(1, 'medecin')], ['vivres', 'abri', 'pansement', 'carte', 'orientation'],
+    [{ poste: 'soigner-au-camp-en-jungle' }, { poste: 'trouver-un-abri', valeur: 45 }, { poste: 'eviter-les-guetteurs', valeur: 45 }, { poste: 'fouiller-la-cite', valeur: 45 }]),
+    accueille: ['garde', 'eclaireur', 'pilleur-de-tombes', 'medecin'] },
+  'deserteur': profil({ defendre: 1 }, recrues(1, 'ranconneur')),
   ...PROFILS_DES_LEZARDS,
 };
 
@@ -90,16 +98,20 @@ const PROFILS: Profils = {
  *  qu'elle tient, au plafond de deux compagnies pour chacune, atteint dès le départ (une de chaque
  *  au Cast Away, les autres à la Playa) ; la maisonnée du négociant relevée à son lieu, au plafond d'une compagnie, la
  *  bande du sterk au plafond de deux, la bande
- *  et la maisonnée du sterk posées au départ (Lustria 04 l.7 ; Lustria 18 l.19) ; un déserteur par semaine au Cast Away, au plafond d'un, que la bande
- *  du sterk recherche vivant pour 5 couronnes d'or au tableau de la tour (Lustria 22 l.17 ; DSLF 104 l.83).
- *  Valeur d'adaptation MyEdO/game#7011, MyEdO/game#7129, MyEdO/game#7007, MyEdO/game#7210, MyEdO/game#7467 */
+ *  et la maisonnée du sterk posées au départ (Lustria 04 l.7 ; Lustria 18 l.19) ; un déserteur par semaine au Cast Away, au plafond d'un, sorti des rangs du sterk, que la bande
+ *  du sterk recherche vivant pour 5 couronnes d'or au tableau de la tour (Lustria 22 l.17 ; DSLF 104 l.83) ; une
+ *  patrouille du camp des Skinks par mois de quatre semaines, au plafond d'une compagnie d'Hexoatl (Lustria 17 l.31 ;
+ *  Lustria 65 l.19).
+ *  Valeur d'adaptation MyEdO/game#7011, MyEdO/game#7129, MyEdO/game#7007, MyEdO/game#7210, MyEdO/game#7467,
+ *  MyEdO/game#7770 */
 const LEVEES: NonNullable<ReglageDuTour['levees']> = {
   'defricheurs-du-cap': { profil: 'compagnie-de-defricheurs', label: 'Défricheurs du Cap', rythme: { semaines: 1 }, plafond: 2 },
   'defricheurs-de-la-baie': { profil: 'compagnie-de-defricheurs', label: 'Défricheurs de la Baie', rythme: { semaines: 1 }, plafond: 2 },
   'maisonnee-du-negociant': { profil: 'maisonnee-du-negociant', label: 'Maisonnée du négociant', rythme: { semaines: 1 }, plafond: 1 },
   'bande-du-sterk': { profil: 'bande-du-sterk', label: 'Bande du sterk', rythme: { semaines: 1 }, plafond: 2 },
+  'reseau-skink-d-hexoatl': { profil: 'patrouille-de-skinks', label: 'Patrouille de Skinks', rythme: { semaines: 4 }, plafond: 1 },
   'deserteurs': {
-    profil: 'deserteur', label: 'Déserteur', rythme: { semaines: 1 }, plafond: 1,
+    profil: 'deserteur', label: 'Déserteur', rythme: { semaines: 1 }, plafond: 1, transfugeDe: 'bande-du-sterk',
     puis: [{ op: 'mandat', vivant: { brass: 1200 }, poseur: { id: 'bande-du-sterk' } }],
   },
 };
@@ -171,17 +183,16 @@ const JUSTICE_DE_SKEGGI = {
 /** Un héros, aucun contenu de projet, aucune succession de patron, une réserve, où le héros se détache auprès d'une
  *  compagnie (valeur d'adaptation MyEdO/game#7015), une richesse de départ de 20 couronnes
  *  d'or par compagnie (Lustria 18 l.19 ; valeur d'adaptation MyEdO/game#7016), les profils de ses compagnies et le réglage du tour ; sa composition sous le cœur 5e, le livre de Skeggi (`LIVRE_DE_SKEGGI`) et sa justice (`JUSTICE_DE_SKEGGI`), avec le voyage par
- *  Étapes de la jungle (`voyage-etapes`, Lustria 83 l.11), chaque Étape d'une durée de marche (`voyage-etapes-duree`,
- *  MyEdO/game#7014) ; sa seule campagne, ni scénario de test ni fiche de dossier. */
+ *  Étapes de la jungle (`voyage-etapes`, Lustria 83 l.11), un trajet durant sa distance à sa vitesse (EDOC 08 l.9 ;
+ *  valeur d'adaptation MyEdO/game#7616) ; sa seule campagne, ni scénario de test ni fiche de dossier. */
 export const contenu: ContenuDUnJeu<typeof LIVRE_DE_SKEGGI> = {
   id: 'lustrie-skeggi',
   formatDuContenu: null,
   successionDuPatron: null,
   offreLesPretires: true,
-  tientUneReserve: true,
   richesseDeDepartDeCompagnie: { gold: 20, silver: 0, brass: 0 },
   profilsDeCompagnie: PROFILS, reglageDuTour: REGLAGE_DU_TOUR,
-  composition: { regles: { 'voyage-etapes': true, 'voyage-etapes-duree': true }, coeur: '5e', livre: LIVRE_DE_SKEGGI, modifications: { effectTables: JUSTICE_DE_SKEGGI, activities: { 'payer-l-amende': { label: 'Racheter sa liberté' } } } },
+  composition: { regles: { 'voyage-etapes': true }, coeur: '5e', livre: LIVRE_DE_SKEGGI, modifications: { effectTables: JUSTICE_DE_SKEGGI, activities: { 'payer-l-amende': { label: 'Racheter sa liberté' } } } },
   tailleDuGroupe: 1,
   campagnes: [paquet],
   scenarios: [],

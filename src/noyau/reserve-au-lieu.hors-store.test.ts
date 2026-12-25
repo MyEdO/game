@@ -34,7 +34,7 @@ import { hasCondition } from '../engine/conditions';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
-import { installerLeReserviste, refusDesSejoursDus, serviceDuLieu } from './lieuDeLaReserve';
+import { installerLeReserviste, noteDuJour, refusDesSejoursDus, serviceDuLieu } from './lieuDeLaReserve';
 import { niveauDe } from './developpement';
 import { refusDOuvrirLeFlow, runFlow } from './combatEffects';
 import { surfaceTientLaMain } from './modalArbiter';
@@ -62,6 +62,7 @@ const GUERISON = [{ id: 'guerison', advances: 10, characteristic: 'intelligence'
 /** Les sortes d'établissement de la suite : un hébergement, et une échoppe qui ne loge personne. */
 const HEBERGEMENT = 'hebergement-de-test';
 const ECHOPPE = 'echoppe-de-test';
+const CASERNE = 'caserne-de-test';
 /** Un hébergement dont le niveau 1 sert une grande chambre. */
 const HEBERGEMENT_A_NIVEAUX = 'hebergement-a-niveaux-de-test';
 /** Une maladie de fixture sans incubation dont le Test quotidien de Résistance, à la Difficulté `difficulty`, est sans
@@ -86,6 +87,7 @@ const CATALOGUE = catalogueAvec({
       niveaux: [{ cout: { montant: { brass: 0 }, payeur: 'groupe' }, apporte: { rest: { quality: 'grande' } }, source: SOURCE }],
     },
     { id: ECHOPPE, type: 'lieux-services', label: 'Échoppe de test' },
+    { id: CASERNE, type: 'lieux-services', label: 'Caserne de test', nourritLesSiens: true },
   ],
   'maladies.json': [maladieATestQuotidien('maladie-difficile-de-test', 'difficile'), maladieATestQuotidien('maladie-tres-difficile-de-test', 'tresDifficile')],
 });
@@ -161,7 +163,7 @@ const sceneDuRelais = () => sceneDeTest('scene-du-relais', [SOEUR]);
 /** Un banc d'un jeu qui tient une réserve, sur la carte `carte`, dont le groupe engagé est `party`, la compagnie du
  *  groupe tenant en réserve `reserve`, à la minute 0. */
 function bancALaReserve(party: Combatant[], reserve: Combatant[], carte = carteDeTest()): Banc {
-  const banc = ouvrirLeBanc({ catalogue: CATALOGUE, etat: { tientUneReserve: true } });
+  const banc = ouvrirLeBanc({ catalogue: CATALOGUE });
   const [c] = banc.getState().compagnies;
   banc.setState({
     party, gameTime: 0, lastUpkeepDay: 0, derniereAubeDeLaReserve: -1, pendingCascade: null, worldMap: carte,
@@ -189,7 +191,7 @@ const dureeDe = (h: Combatant) => h.diseases![0].minutesLeft;
 const extenue = (h: Combatant) => (h.conditions ?? []).find((c) => c.id === 'extenue')?.value ?? 0;
 /** Le refus du dernier geste, dit à l’écran (`refuserGeste`). */
 const dernier = (banc: Banc) => banc.getState().refus?.raison;
-const qualiteServie = (s: Pick<Jeu, 'compagnies' | 'worldMap' | 'entreprises'>, id: string) => {
+const qualiteServie = (s: Jeu, id: string) => {
   const m = reserveDuHeros(s, id)!.membre;
   return serviceDuLieu(m.heros, m.lieu!.noeud, { ...s, catalogue: CATALOGUE }).nuit.quality;
 };
@@ -669,7 +671,7 @@ const PILOTE: ProfilDeCompagnie = { effectif: 1, recrues: [], periode: 10_000_00
 /** Le banc de `bancALaReserve` sous le catalogue `catalogue`, la compagnie du groupe posée au lieu de la suite
  *  (`avecLaPosition`), qui tient en réserve `reserve`. */
 function bancAuLieu(party: Combatant[], reserve: Combatant[], catalogue: Catalogue = CATALOGUE): Banc {
-  const banc = ouvrirLeBanc({ catalogue, etat: { tientUneReserve: true, profilsDeCompagnie: { pilote: PILOTE } } });
+  const banc = ouvrirLeBanc({ catalogue, etat: { profilsDeCompagnie: { pilote: PILOTE } } });
   const [c] = banc.getState().compagnies;
   banc.setState({
     party, gameTime: 0, lastUpkeepDay: 0, derniereAubeDeLaReserve: -1, pendingCascade: null, worldMap: carteDeTest(),
@@ -892,6 +894,15 @@ describe('le camp d’une compagnie au monde (plan 2026-12-03-tour-de-campagne �
     expect(rationsRecues(banc.getState().journal)).toEqual([['c50', 1], ['c45', 1], ['c40', 1]]);
   });
 
+  it('sous une tente, qui a ses vivres ne fait pas le Test du camp ; sans tente ou sans vivres, si (MyEdO/game#7616)', () => {
+    const vivres = (id: string) => [ration(`${id}-1`), ration(`${id}-2`)];
+    const tente = { ...itemFromTrappingById('tente', idsDeTest)!, uid: 'tente' };
+    const testeurs = (a: Combatant['items'], b: Combatant['items']) => testeursDuCamp(campe([campeurA('a', 40, { items: a }), campeurA('b', 30, { items: b })], [30]));
+    expect(testeurs([...vivres('a'), tente], vivres('b')), 'la tente de l’un, les vivres de chacun').toEqual([]);
+    expect(testeurs([...vivres('a'), tente], []), 'à qui manquent les vivres').toEqual([['camp', 'b']]);
+    expect(testeurs(vivres('a'), vivres('b')), 'sans tente').toEqual([['camp', 'a']]);
+  });
+
   it('le surplus de DR se perd', () => {
     const banc = campe([campeurA('a', 40), campeurA('b', 30)], [30]);
     expect(testeursDuCamp(banc), 'un seul Test, à DR 3').toEqual([['camp', 'a']]);
@@ -1007,8 +1018,21 @@ const AUBERGE = etablissement('auberge', { couchages: [couchage('chambre', 20), 
 describe('la note d’un établissement payant (LDB 66 l.12-16, MyEdO/game#5906)', () => {
   it('le membre loge à son couchage sous toit le moins cher et prend le repas offert', () => {
     const carte = carteDeTest([AUBERGE, etablissement('chambre-bon-marche', { couchages: [couchage('chambre', 2), couchage('commune', 8)] })]);
-    expect(serviceDuLieu(hero('m'), a('auberge'), { worldMap: carte, entreprises: {}, catalogue: CATALOGUE })).toMatchObject({ couchage: 'commune', pitance: 'repas' });
-    expect(serviceDuLieu(hero('m'), a('chambre-bon-marche'), { worldMap: carte, entreprises: {}, catalogue: CATALOGUE }).couchage).toBe('chambre-1');
+    const etat = { ...bancALaReserve([], [hero('m')], carte).getState(), catalogue: CATALOGUE };
+    expect(serviceDuLieu(hero('m'), a('auberge'), etat)).toMatchObject({ couchage: 'commune', pitance: 'repas' });
+    expect(serviceDuLieu(hero('m'), a('chambre-bon-marche'), etat).couchage).toBe('chambre-1');
+  });
+
+  it('une caserne loge et nourrit sans rien prendre les hommes de qui la tient, et eux seuls (MyEdO/game#7616)', () => {
+    const banc = bancALaReserve([], [hero('m')], carteDeTest([AUBERGE, etablissement('caserne', undefined, undefined, CASERNE)]));
+    const [c] = banc.getState().compagnies;
+    const service = (tenant: IdDeCompagnie) => {
+      banc.setState({ tenants: { [cleDuNoeud(a('caserne'))]: { compagnie: { id: tenant } } } });
+      const { nuit, couchage, pitance } = serviceDuLieu(hero('m'), a('caserne'), banc.getState());
+      return { offerte: !!nuit.offerte, couchage, pitance, note: noteDuJour(hero('m'), a('caserne'), banc.getState()) };
+    };
+    expect(service(c.id)).toEqual({ offerte: true, couchage: 'maison', pitance: 'maison', note: 0 });
+    expect(service('une-autre-compagnie' as IdDeCompagnie)).toMatchObject({ offerte: false, couchage: null, pitance: null });
   });
 
   it('le membre de la réserve du groupe paie sa pitance et sa nuit de sa seule bourse : aucun débit sur le groupe engagé', () => {

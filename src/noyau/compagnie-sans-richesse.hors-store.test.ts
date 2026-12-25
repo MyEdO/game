@@ -19,7 +19,7 @@ const RICHESSE: Money = { gold: 3, silver: 7, brass: 5 };
 /** Une partie qui déclare `RICHESSE`, où l'intention de créer la compagnie « Candidats » aux options `o` est envoyée,
  *  puis `c` y est recruté. Rend sa bourse en sous, les héros crédités de la richesse et la compagnie créée. */
 function leveeAvec(o?: Parameters<typeof intentionDeCreationDeCompagnie>[1]) {
-  const banc = ouvrirLeBanc({ etat: { tailleDuGroupe: 4, tientUneReserve: true, richesseDeDepartDeCompagnie: RICHESSE } });
+  const banc = ouvrirLeBanc({ etat: { tailleDuGroupe: 4, richesseDeDepartDeCompagnie: RICHESSE } });
   const p = creerPartie(banc.getState(), ENTREES_DU_BANC);
   try {
     expect(p.envoyer(intentionDeCreationDeCompagnie('Candidats', o))).toMatchObject({ issue: 'appliquee' });

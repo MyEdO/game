@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { ABORDS_M, dessinerAutour } from './autourDeLOeil';
 
-/** Une rue de `n` morceaux de 10 m tous les 100 m vers l'est ; `vue` dit le dessin montré de chacun, `faits` l'ordre des travaux. */
+/** Une rue de `n` morceaux de 10 m tous les 60 m vers l'est ; `vue` dit le dessin montré de chacun, `faits` l'ordre des travaux. */
 function rue(n: number, travaux = 1) {
   const vue: (string | undefined)[] = Array.from({ length: n }), faits: string[] = [], oublies: string[] = [];
   const dessin = (rang: number, genre: string) => {
@@ -9,7 +9,7 @@ function rue(n: number, travaux = 1) {
     return Promise.resolve({ montrer(oui: boolean) { if (oui) vue[rang] = genre; }, oublier() { oublies.push(genre + rang); } });
   };
   const autour = dessinerAutour({ x: 5, y: 5 }, {
-    boites: vue.map((_, i) => ({ x0: 100 * i, y0: 0, x1: 100 * i + 10, y1: 10 })), travaux, changer() {},
+    boites: vue.map((_, i) => ({ x0: 60 * i, y0: 0, x1: 60 * i + 10, y1: 10 })), travaux, changer() {},
     ebaucher: (i) => dessin(i, 'ébauche'), detailler: (i) => dessin(i, 'détail'),
   });
   return { autour, vue, faits, oublies, laisserFaire: () => new Promise((suite) => { setTimeout(suite); }) };
@@ -32,18 +32,17 @@ it('le détail suit l’œil : il paraît à son approche, et le quartier quitt�
   await laisserFaire();
   autour.suivre({ x: 5 + ABORDS_M.oubli, y: 5 });
   await laisserFaire();
-  expect(vue).toEqual(['détail', 'détail', 'détail', 'ébauche', 'ébauche', 'ébauche', 'ébauche'].map((v, i) => (i === 3 && 300 - 5 - ABORDS_M.oubli <= ABORDS_M.detail ? 'détail' : v)));
-  autour.suivre({ x: 605, y: 5 });
+  expect(vue).toEqual(['détail', 'détail', 'détail', 'détail', 'ébauche', 'ébauche', 'ébauche']);
+  autour.suivre({ x: 365, y: 5 });
   await laisserFaire();
   expect(vue).toEqual(['ébauche', 'ébauche', 'ébauche', 'ébauche', 'ébauche', 'détail', 'détail']);
-  expect(oublies.slice().sort()).toEqual(['détail0', 'détail1', 'détail2', 'détail3'].filter((d) => oublies.includes(d)));
-  expect(oublies).toContain('détail0');
+  expect([...oublies].sort()).toEqual(['détail0', 'détail1', 'détail2', 'détail3']);
 });
 
 it('un détail fini après le départ de l’œil ne se montre pas', async () => {
   const { autour, vue, faits, oublies, laisserFaire } = rue(5), ouverte = autour.ouvrir(() => {}).catch(() => {});
   while (!faits.includes('détail0')) await Promise.resolve();
-  autour.suivre({ x: 405, y: 5 });
+  autour.suivre({ x: 245, y: 5 });
   await Promise.all([ouverte, laisserFaire()]);
   expect(oublies).toContain('détail0');
   expect([vue[0], vue[4]]).toEqual(['ébauche', 'détail']);

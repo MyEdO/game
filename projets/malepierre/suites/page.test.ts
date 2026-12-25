@@ -22,6 +22,7 @@ import {
 import { livrerBataille } from '../bataille';
 import { NOM_DE_VERBE } from '../../../src/hote/verbes.generated';
 import { sceneDuPaquet } from '../contenu';
+import { SIGNALEMENT } from '../../../hotes/kit/signalement';
 import { pageDeGestion, vueDeGestion } from '../../../hotes/pions/partieDeGestion';
 import { demarrer, gestion } from '../page';
 import { entreeDeLAccueil, quitterLAccueil } from '../../../hotes/pions/accueil.testkit';
@@ -534,7 +535,7 @@ describe('la fondation de la bande malepierre au gabarit de la gestion (MyEdO/ga
     expect(livrer(p)?.disabled).toBe(false);
     expect(p.$('.pause [data-piece="entrees"]'), 'le menu de la partie reste fermé').toBeNull();
     p.cliquer(p.$('.vue .coin-de-partie [data-geste="menu"]'));
-    expect([...p.racine.querySelectorAll('.pause [data-piece="entrees"] button')].map((b) => b.textContent), 'le menu de la partie voile la page : reprendre, puis ce que la page sert').toEqual([t('ecran.partie.reprendre'), t('ecran.partie.sauvegardes'), t('ecran.partie.reglages'), t('ecran.partie.quitter')]);
+    expect([...p.racine.querySelectorAll('.pause [data-piece="entrees"] button')].map((b) => b.textContent), 'le menu de la partie voile la page : reprendre, puis ce que la page sert').toEqual([t('ecran.partie.reprendre'), t('ecran.partie.sauvegardes'), t('ecran.partie.reglages'), SIGNALEMENT.cadres[0].ruban, t('ecran.partie.quitter')]);
     p.cliquer(p.$('.pause [data-id="sauvegardes"]'));
     expect(p.$('.pause [data-piece="entrees"]'), 'un geste joué referme le menu').toBeNull();
     p.cliquer(p.$('.vue [data-id="sauvegarder/2"]'));

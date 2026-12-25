@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { MONDE } from './mondeDeTest.testkit';
-import { horsDesNoms, piedsDesPions, pointDeLaCompagnie, teinteDeLEcu, teintesDesFactions } from './projection';
+import { horsDesNoms, piedsDesPions, pointDeLaCompagnie, pointDeLEndroit, resteDuTrajet, teinteDeLEcu, teintesDesFactions } from './projection';
 
 const [LANCIERS, GARDE, COLONNE] = MONDE.compagnies;
 const proches = (valeurs: number[]) => valeurs.map((v) => expect.closeTo(v, 9));
@@ -42,8 +42,23 @@ describe('la teinte d’une faction à couleur (`Faction.couleur`, MyEdO/game#75
 });
 
 describe('le point d’une compagnie et de son pion', () => {
-  it('à son lieu, ou au point de sa marche, à la part faite de la route en ligne droite', () => {
+  it('à son lieu, ou au point de sa marche, à la part faite de sa route', () => {
     expect([pointDeLaCompagnie(MONDE, LANCIERS), pointDeLaCompagnie(MONDE, COLONNE)]).toEqual([{ x: 0.2, y: 0.3 }, { x: expect.closeTo(0.275, 9), y: expect.closeTo(0.35, 9) }]);
+  });
+
+  it('une route coudée : le pion, ce qui lui reste et le milieu de la route suivent son tracé, dans les deux sens (MyEdO/game#7308)', () => {
+    const coude = { x: 0.2, y: 0.5 };
+    const coudee = { ...MONDE, cadre: { w: 100, h: 100 }, routes: MONDE.routes.map((r) => (r.route === 'bourg-gue' ? { ...r, trace: [r.trace[0], coude, r.trace[1]] } : r)) };
+    const aLaPart = (part: number, retour = false) => {
+      if (!('marche' in COLONNE.ou)) throw new Error('la Colonne marche');
+      const { de, vers } = COLONNE.ou.marche;
+      return { ...COLONNE, ou: { marche: { ...COLONNE.ou.marche, part, ...(retour ? { de: vers, vers: de } : {}) } } };
+    };
+    const [x, y] = [expect.closeTo(0.2, 9), expect.closeTo(0.4, 9)];
+    expect([pointDeLaCompagnie(coudee, aLaPart(0.2)), resteDuTrajet(coudee, aLaPart(0.2))], 'à l’aller, avant le coude').toEqual([{ x, y }, [coude, { x: 0.5, y: 0.5 }]]);
+    expect([pointDeLaCompagnie(coudee, aLaPart(0.8, true)), resteDuTrajet(coudee, aLaPart(0.8, true))], 'au retour, le coude passé').toEqual([{ x, y }, [{ x: 0.2, y: 0.3 }]]);
+    expect(pointDeLEndroit(coudee, { entre: ['bourg', 'gue'], route: 'bourg-gue' }), 'au milieu du tracé').toEqual({ x: expect.closeTo(0.25, 9), y: expect.closeTo(0.5, 9) });
+    expect(resteDuTrajet(coudee, LANCIERS)).toEqual([]);
   });
 
   it('sans nom qui gêne, les pions d’un même lieu côte à côte, centrés sur lui, au-dessus de son point ; celui d’une marche à son point ; plus serrés au cran plus fort', () => {

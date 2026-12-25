@@ -62,6 +62,28 @@ describe('le lieu à tenir en zones', () => {
     });
   });
 
+  it('un chef en poste montre sa loyauté, son estime, ses souvenirs et ce que l’on fait de lui', () => {
+    const o = tenue(guet(1, garnison(10)), deJours(1), 1, CHEFS);
+    fermer(o, () => {
+      const s = o.partie.etat();
+      const vie = {
+        caractere: 'orgueil', jauges: { 'loyaute-d-un-chef': { score: 44 } }, gestes: { [groupeDe(o)]: { parole: s.gameTime } },
+        souvenirs: [{ jauge: 'loyaute-d-un-chef', facteur: 'battu-sans-secours', effet: -23 }, { jauge: 'loyaute-d-un-chef', facteur: 'victoire', effet: 6 }],
+      };
+      const chefs = service(zones(o, {}, { ...s, postesDesLieux: { [A]: { chefs: { garnison: { ...CHEFS.garnison, vie } } } } as never }), 'chefs');
+      expect(dits(chefs.elements)).toEqual(['Kurt : Garnison · sert par orgueil, Loyauté · entamée 44 / 100, Estime pour vous 50 / 100', 'Ces dernières semaines : Battu sans secours −23, Une victoire +6']);
+      expect(dits(chefs.page!.elements)).toContain('Garnison : Kurt,  Entamée');
+      const voies = chefs.page!.elements.flatMap((x) => (x.type === 'choix' ? x.valeurs : []));
+      expect(voies.map((b) => [b.libelle, b.exige, b.prix, b.presse, b.refus])).toEqual([
+        ['Parler', 'Vous lui avez déjà parlé cette semaine.', '', true, 'Vous lui avez déjà parlé cette semaine.'],
+        ['Faire un présent', 'Pas assez d’argent : il faut 1 CO 4/–.', '1 CO 4/–', false, 'Pas assez d’argent : il faut 1 CO 4/–.'],
+        ['Demander des hommes', 'Un chef ami en envoie', '', false, 'Il ne vous estime pas assez.'],
+        ['Promouvoir', 'À un poste vacant', '', false, 'Aucun poste au-dessus du sien n’est vacant.'],
+        ['Relever de son poste', 'C’est un affront', '5 hommes partiraient', false, null],
+      ]);
+    });
+  });
+
   it('au lieu d’un autre, ses hommes se lisent et leur mobilisation est refusée au nom des compagnons', () => {
     const o = partie({ [A]: garnison(6) }, { party: [heros('meneur', 40, [])] });
     fermer(o, () => {

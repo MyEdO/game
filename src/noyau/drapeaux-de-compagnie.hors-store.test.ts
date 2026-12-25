@@ -36,7 +36,7 @@ const CARTE: WorldMap = {
 /** Un banc à réserve, ses deux compagnies (`deuxCompagnies`), le héros `b1` engagé au groupe, `c1` recruté dans celle
  *  des candidats. */
 function bancADeuxCompagnies(): { banc: Banc; bande: IdDeCompagnie; candidats: IdDeCompagnie } {
-  const banc = ouvrirLeBanc({ etat: { tientUneReserve: true } });
+  const banc = ouvrirLeBanc();
   const compagnies = deuxCompagnies(banc.getState);
   banc.getState().recruterLeHeros(engage('b1'));
   banc.getState().recruterLeHeros(engage('c1'), compagnies.candidats);

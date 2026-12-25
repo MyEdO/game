@@ -17,7 +17,7 @@ import { nomDe } from '../engine/nom';
 import { actorStatus, statutTenu } from '../engine/social';
 import { garanti } from '../lib/garanti';
 import { creditBourse, payerLesGages } from './bourseFlow';
-import { compagnieParId, effectifDeLaCompagnie, hommesDebout, membresDebout } from './compagnies';
+import { compagnieParId, effectifDeLaCompagnie, estDUnJoueur, hommesDebout, membresDebout } from './compagnies';
 import { compteLesSiens, factionDuTenant, tenantEnPersonne } from './garde';
 import { ecrireLaVille, gouvernementEnPlace, villeDe } from './villes';
 import { placeById } from './worldMap';
@@ -56,7 +56,7 @@ export const captifsEnJeu = (s: Pick<Jeu, 'detenus' | 'postesDesLieux' | 'compag
 export const conduiteEnvers = (s: Partial<CatalogueDeLaPartie>, faction: Id<'faction'> | undefined) => entreeDe('factions', faction, catalogueDu(s))?.captifs;
 
 /** La compagnie `c` fait-elle des prisonniers, et se laisse-t-elle prendre : celle d'un joueur, ou d'une faction qui en a une conduite. PUR. */
-export const connaitLesPrisonniers = (s: Partial<CatalogueDeLaPartie>, c: Compagnie): boolean => (!c.pilotage && !c.garde) || conduiteEnvers(s, c.faction) !== undefined;
+export const connaitLesPrisonniers = (s: Partial<CatalogueDeLaPartie>, c: Compagnie): boolean => estDUnJoueur(c) || conduiteEnvers(s, c.faction) !== undefined;
 
 /** La compagnie `c` sert-elle au lieu `lieu` qui le tient : c'est son tenant, ou elle en a la faction. PUR. */
 const sertLeTenant = (s: EnJeu, lieu: IdDeLieu, c: Compagnie): boolean =>

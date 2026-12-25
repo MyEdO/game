@@ -80,6 +80,10 @@ export function findEffectTableById(id: string, cat: Catalogue): EffectTableLue 
   return tablesLues(cat)(t);
 }
 
+/** Ce qui déplace un vortex à son Tableau de mouvements `id` : sa distance et son Test de trajectoire. VDM 02 l.78-82 */
+export const deplacementDuVortex = ({ id }: { id: string }, cat: Catalogue): NonNullable<EffectTable['deplacement']> =>
+  garanti(findEffectTableById(id, cat).deplacement, id, 'déplacement du Tableau de mouvements');
+
 /** Le dé porté par la table d'effets du catalogue. */
 export function effectTableDie(id: string, cat: Catalogue): DeDeTable {
   return deDeTirageDe<typeof tablesDEffets>(collectionDuCatalogue('effectTables', cat), id);

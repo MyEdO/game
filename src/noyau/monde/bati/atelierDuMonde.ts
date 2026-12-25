@@ -11,6 +11,8 @@ import { porteAPoser } from './modelesDePorte';
 import { roofscape } from './toiture';
 import { emprisesDuBati, reglerLesAngles } from './angles';
 import { poserLesCroisees, vitreAuLoin } from './croisees';
+import { facesAuLoin } from './auLoin';
+import type { DessinDeMorceau } from './dessinsServis';
 import { portesDuBati, type PorteDuBati } from './portesDuBati';
 import { coteDuPalier, escaliersDuBati, HAUTEUR_RAMPE } from './escaliersDuBati';
 import { ouvrirLeBati } from './ouvertures';
@@ -113,7 +115,7 @@ export function ebaucheDuMorceau([scene, , enFace, voisines]: MorceauDeBati, por
   const emprises = emprisesDuBati(scene);
   const penchees = silhouettesDe({ ...scene, emprises: scene.emprises?.filter(({ batisseur: b }) => b?.type === 'maisonMarchande' && b.devers) }, []);
   const pieces = [...atelier.pieces, ...toiture.souches.flatMap((s) => s.dessiner().pieces), ...dehors.pieces]
-    .filter((p) => sienne(p.emprise) && porteeDe(p) === 'loin').map(penchees.piece).map((p) => ({ ...p, tranche: 0, faces: p.faces.flatMap((f) => (f.mat === 'baie' ? vitreAuLoin(f, p, emprises.get(p.emprise)) : f)) }));
+    .filter((p) => sienne(p.emprise) && porteeDe(p) === 'loin').map(penchees.piece).map((p) => ({ ...p, tranche: 0, faces: facesAuLoin(p, emprises.get(p.emprise)).flatMap((f) => (f.mat === 'baie' ? vitreAuLoin(f, p, emprises.get(p.emprise)) : f)) }));
   return dessiner(pieces, scene, portes, () => 'loin');
 }
 
@@ -130,10 +132,15 @@ export function atelierDuMorceau(morceau: MorceauDeBati, avancer?: (part: number
   avancer?.(1);
   return { lots, ...bati };
 }
-/** Le bâti d'un morceau sans son dessin : ce que la marche, le regard et les portes de toute une ville lisent d'avance. */
-export function releveDuMorceau(morceau: MorceauDeBati): BatiDUnMorceau {
-  const { pieces: _pieces, seuils: _seuils, portes, ...bati } = batirLeMorceau(morceau);
-  return { ...bati, portes: portes.map(({ vantail: _vantail, ...porte }) => porte), lots: [] };
+/** Un morceau préparé d'avance : `releve`, ce que la marche, le regard et les portes lisent de toute une ville, sans un lot ; et ses deux
+ *  dessins, de loin et de près. */
+export function preparerLeMorceau(morceau: MorceauDeBati): { releve: BatiDUnMorceau; ebauche: DessinDeMorceau; detail: DessinDeMorceau } {
+  const { pieces, seuils, portes, ...bati } = batirLeMorceau(morceau);
+  return {
+    releve: { ...bati, portes: portes.map(({ vantail: _vantail, ...porte }) => porte), lots: [] },
+    ebauche: { lots: ebaucheDuMorceau(morceau, seuils), vantaux: [] },
+    detail: { lots: dessiner(pieces, morceau[0], seuils, porteeDe), vantaux: portes.flatMap(({ id, vantail }) => (vantail ? [[id, vantail]] : [])) },
+  };
 }
 
 function batirLeMorceau([scene, decors, enFace, voisines]: MorceauDeBati, avancer?: (part: number) => void) {

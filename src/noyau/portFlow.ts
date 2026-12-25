@@ -256,7 +256,7 @@ export function ouvrirLePort(get: Get, set: Set): void {
   const refus = refusDuPort(get());
   if (refus) return void refuserGeste(get, set, refus);
   const { placeId, label } = garanti(currentPort(get), 'port', 'port du lieu');
-  ouvrirEtal(get, set, 'port', placeId, t('port.titre', { lieu: label }));
+  ouvrirEtal(get, set, { cible: 'port' }, placeId, t('port.titre', { lieu: label }));
 }
 
 /** Refus de `ouvrirLePort` : le lieu où se tient le groupe n'a pas de Port en fonction (`portDuLieu`), puis le navire

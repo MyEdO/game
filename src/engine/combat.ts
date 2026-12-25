@@ -44,6 +44,7 @@ import { bonus, bonusDeForce, bonusPassifDeForce, caracDeProfil, effectiveChar, 
 import { degatsDEnfoncement, woundsFromHit } from './woundsCalc';
 import { peutEtreEmpoigne } from './grapple';
 import { isInanimate, isObjet, isStructure, structureEnduranceMult, structureTaille, structureImmune, siegeMultiplier } from './structures';
+import { competencesTenues } from './competencesTenues';
 import { isVehicle } from './coque';
 import { skillBaseValue, sujetEmploye, type TestDesigne } from './skills';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -114,11 +115,11 @@ import { groupMatch, groupesDe } from './groups';
 import { sansEsquive } from './jambes';
 import { effectivelyHostile } from './relations';
 import {
-  skillModParts,
   amputationCombatPenalty,
   passiveTestModParts,
   passivePartLine,
   passiveMods,
+  skillModParts,
 } from './trauma';
 import type { GameOp } from './ops';
 import type { CreatureAttack } from './creatureAttacks';
@@ -296,7 +297,7 @@ export function weaponSkillId(kind: 'melee' | 'distance'): 'corps-a-corps' | 'pr
  *  Groupe `couvertSansSpecialisation`, ses Augmentations et la conséquence du maniement qui l'ouvre ; `null` si aucune Spé
  *  du `skillId` de `kind` ne la couvre. CRB 115 l.260 */
 function matchGroupSpec(c: Combatant, weapon: Weapon, kind: 'melee' | 'distance', ctx: ContexteDuTest): { advances: number; spec: string | undefined; maniement?: ManiementRetenu } | null {
-  const matching = c.skills.filter((s) => s.id === weaponSkillId(kind));
+  const matching = competencesTenues(c).filter((s) => s.id === weaponSkillId(kind));
   for (const w of acceptableSpecs(c, weapon, ctx)) {
     const sk = matching.find((s) => s.spec === w.spec) ?? (couvertSansSpecialisation(w.spec, ctx.cat) ? matching.find((s) => s.spec === undefined) : undefined);
     if (sk) return { advances: sk.advances, spec: sk.spec, maniement: w.maniement };
@@ -340,7 +341,7 @@ function combatSkillPick(c: Combatant, kind: 'melee' | 'distance', weapon: Weapo
   };
   // Arme inhabituelle non maîtrisée : carac brute (ACE 12 l.17-21).
   if (weapon && weaponUnmastered(c, weapon)) return groupeExige(weapon) ? sansAugmentation(weapon) : { charKey, advances: 0 };
-  const matching = c.skills.filter((s) => s.id === skillId);
+  const matching = competencesTenues(c).filter((s) => s.id === skillId);
   if (!weapon || !groupeExige(weapon)) {
     if (matching.length === 0) return { charKey, advances: 0 };
     const meilleure = Math.max(0, ...matching.map((s) => s.advances));
@@ -401,7 +402,7 @@ export function combatValueModParts(c: Combatant, kind: 'melee' | 'distance', we
   const autreArme = (l: ModLine) => l.ref?.category === 'trappings' && l.ref.id !== weapon?.trappingId && c.weapons.some((w) => w.trappingId === l.ref!.id);
   return [
     ...skillModParts(c, { id: weaponSkillId(kind), ...(weapon?.subType ? { spec: weapon.subType } : {}) }, undefined, cat).filter((l) => !autreArme(l)),
-    ...passiveTestModParts(c, charKey, cat).map((m) => passivePartLine(m, (m.op as Extract<GameOp, { op: 'testMod' }>).amount, cat)),
+    ...passiveTestModParts(c, charKey, {}, cat).map((m) => passivePartLine(m, (m.op as Extract<GameOp, { op: 'testMod' }>).amount, cat)),
     ...activeCharTestModParts(c, charKey, { weaponHand: weapon?.hand }, cat),
   ];
 }
@@ -493,11 +494,11 @@ export function substitutionJetee(defender: Combatant, skillId: string, cat: Cat
 /** Contexte d'une Parade : l'arme oppose une attaque. LDB 62 l.151 */
 const EN_OPPOSITION = { enOpposition: true } as const;
 
-/** Arme de parade du défenseur : la déclarée (`uid`) qu'il tient, sinon la main principale, sous la conséquence de son
- *  maniement (`combatSkillPick`). LDB 62 l.139 ; CRB 086 l.19 */
-export function defaultParryWeapon(c: Combatant, cat: Catalogue = catalogueDuProcessus(), uid: string | undefined = undefined): Weapon | undefined {
-  const w = (uid ? c.weapons.find((x) => x.uid === uid) : undefined) ?? c.weapons[0];
-  return w && armeSousLaConsequence(w, combatSkillPick(c, 'melee', w, { ...EN_OPPOSITION, cat }).consequence);
+/** Arme de parade du défenseur : la déclarée (`uid`) qu'il tient, sinon sa première arme de mêlée, sinon ses Mains nues,
+ *  sous la conséquence de son maniement (`combatSkillPick`). LDB 13 l.123 ; LDB 62 l.28, l.139 ; CRB 086 l.19, l.69 */
+export function defaultParryWeapon(c: Combatant, cat: Catalogue = catalogueDuProcessus(), uid: string | undefined = undefined): Weapon {
+  const w = (uid ? c.weapons.find((x) => x.uid === uid) : undefined) ?? c.weapons.find((x) => x.type === 'melee') ?? mainsNuesDe(c, cat);
+  return armeSousLaConsequence(w, combatSkillPick(c, 'melee', w, { ...EN_OPPOSITION, cat }).consequence);
 }
 
 /**
@@ -530,7 +531,7 @@ export function defenseValueModParts(c: Combatant, mode: DefenseMode, weapon: We
   if (mode === 'parade') return combatValueModParts(c, 'melee', weapon ?? defaultParryWeapon(c, cat), cat);
   return [
     ...skillModParts(c, { id: 'esquive' }, undefined, cat),
-    ...passiveTestModParts(c, 'agilite', cat).map((m) => passivePartLine(m, (m.op as Extract<GameOp, { op: 'testMod' }>).amount, cat)),
+    ...passiveTestModParts(c, 'agilite', {}, cat).map((m) => passivePartLine(m, (m.op as Extract<GameOp, { op: 'testMod' }>).amount, cat)),
     ...activeCharTestModParts(c, 'agilite', { movement: true }, cat),
   ].filter((l) => l.value !== 0);
 }
@@ -745,6 +746,8 @@ export interface AttackResult {
   jetDePiece?: JetDePiece;
   /** Détail du jet de défense en Test opposé (cible, d100, DR) — absent si non opposé. */
   defenderDetail?: RollBreakdown;
+  /** L'échange manqué contre la cible visée, sa défense comprise, d'un tir dévié sur un autre. LDB 14 l.116 ; CRB 036 l.203 */
+  echangeVise?: AttackResult;
   /** Frappe Mortelle (LDB 14 l.9 / 85 l.299) : touche de mêlée réussie d'un attaquant plus grand
    *  → balayage possible vers un autre adversaire à portée. Orchestré par le store/combatFlow. */
   cleave?: boolean;
@@ -1237,13 +1240,13 @@ export function defenseModifiers(
   if (mode === 'parade') {
     verser(out, parryPenalty(defender, weapon, cat));
     const parante = weapon ?? defaultParryWeapon(defender, cat);
-    if (parante) verser(out, ligneDArmeHorsDeSaTaille(defender, parante, cat));
+    verser(out, ligneDArmeHorsDeSaTaille(defender, parante, cat));
     // LDB 18 l.251 l.263
     const amp = weapon ? amputationCombatPenalty(defender, weapon, cat) : 0;
     if (amp) out.mods.push({ label: 'Amputation', value: amp, famille: 'jet', ref: RULE_REF.amputation });
     // AA 08 l.236
-    if (parante) out.modsDR.push(...drDePrise(defender, parante));
-    if (!parante?.resolveChar) out.modsDR.push(...activeCharTestDRParts(defender, 'capacite-de-combat', { weaponHand: parante?.hand, deuxMains: parante?.hands === 2 }, cat));
+    out.modsDR.push(...drDePrise(defender, parante));
+    if (!parante.resolveChar) out.modsDR.push(...activeCharTestDRParts(defender, 'capacite-de-combat', { weaponHand: parante.hand, deuxMains: parante.hands === 2 }, cat));
   }
   if (mode !== 'social' && defender.dualStrikeDefensePenalty) out.mods.push({ label: 'Maniement deux armes', value: defender.dualStrikeDefensePenalty, famille: 'jet', ref: RULE_REF['combat-deux-armes'] }); // LDB 10 l.773
   out.mods.push(...weatherTestMods(defender.envWeather, defenseTestChar(mode), cat)); // EDOC 8 l.82
@@ -1808,7 +1811,7 @@ export function belowMinRangeBand(distanceTiles: number, rangeMeters: number, mi
 }
 
 /** L'arme arrose-t-elle en jet (capacité `jet`) ? EW 19 l.66 */
-export const enJet = (weapon: Weapon, cat: Catalogue): boolean => resolveQualities(weapon, cat).some((r) => r.caps?.jet);
+export const enJet = (weapon: Pick<Weapon, 'qualities'>, cat: Catalogue): boolean => resolveQualities(weapon, cat).some((r) => r.caps?.jet);
 
 /** Les Dégâts de l'arme de `attaquant` au jet `roll` gagné de `dr`. LDB 13 l.153 ; LDB 62 l.244, l.266 */
 export function degatsAuDR(attaquant: Combatant, arme: Weapon, roll: number, dr: number, cat: Catalogue): number {

@@ -295,7 +295,7 @@ describe('la garde du Stockade, offerte par la Dodvakt', () => {
     try {
       partie.jouerLeTour(x);
       const s = x.partie.etat();
-      const [garde] = contrats(s);
+      const garde = contrats(s).find((c) => c.id === 'garde-du-stockade');
       expect(garde, 'au premier tour, elle sert au Stockade').toMatchObject({ id: 'garde-du-stockade', porteur: { compagnie: expect.any(String) }, poseur: garnison, montantAuSolde: 2 * PA_PER_CO });
       const { compagnie: preneur } = garde!.porteur as { compagnie: string };
       expect(garde!.tenue, 'tenue depuis la relecture de ce tour').toEqual({ minutes: 7 * MINUTES_PER_DAY, depuis: s.gameTime });

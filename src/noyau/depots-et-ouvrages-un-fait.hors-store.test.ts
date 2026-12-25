@@ -67,7 +67,7 @@ function interlude(compagnons: Combatant[] = []): { banc: Banc; h: Combatant } {
   const h0 = withBourseMoney(combattantDeTest({
     id: 'h1', label: 'Hardi', kind: 'heros', career: CARRIERE, careerLevel: 1, skills: [{ id: 'metier', spec: 'forgeron', characteristic: 'dexterite', advances: 10 }, { id: 'ragot', characteristic: 'sociabilite', advances: 0 }],
   }), { gold: 10, silver: 0, brass: 0 }, idsDeTest);
-  const banc = ouvrirLeBanc({ catalogue: CATALOGUE, graine: 7, desFixes: false, etat: { party: [outiller(h0), ...compagnons], tientUneReserve: true, screen: 'interlude' } });
+  const banc = ouvrirLeBanc({ catalogue: CATALOGUE, graine: 7, desFixes: false, etat: { party: [outiller(h0), ...compagnons], screen: 'interlude' } });
   banc.actions.ouvrirLInterlude(1);
   tirerSansEffet(banc.getState);
   const itl = banc.getState().interlude!;

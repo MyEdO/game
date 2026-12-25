@@ -111,7 +111,8 @@
     "traction": {
       "par": "porteurs",
       "min": 2,
-      "max": 2
+      "max": 2,
+      "part": 1
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
@@ -180,7 +181,8 @@
     "traction": {
       "par": "porteurs",
       "min": 2,
-      "max": 2
+      "max": 2,
+      "part": 1
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
@@ -249,7 +251,8 @@
     "traction": {
       "par": "porteurs",
       "min": 2,
-      "max": 4
+      "max": 4,
+      "part": 1
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
@@ -871,7 +874,8 @@
     "traction": {
       "par": "porteurs",
       "min": 1,
-      "max": 2
+      "max": 2,
+      "part": 0.1
     },
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",

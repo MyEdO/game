@@ -624,11 +624,7 @@
       "atteinte": "parole",
       "ops": [
         {
-          "op": "castPenalty",
-          "skill": {
-            "id": "langue"
-          },
-          "blocked": true
+          "op": "sansVoix"
         }
       ]
     },
@@ -642,11 +638,7 @@
         "mod": -100
       },
       {
-        "op": "castPenalty",
-        "skill": {
-          "id": "langue"
-        },
-        "blocked": true
+        "op": "sansVoix"
       }
     ],
     "descRef": {

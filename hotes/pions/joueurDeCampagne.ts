@@ -52,12 +52,12 @@ interface Promenade {
 }
 
 /** La partie du groupe d'un jeu de campagne : son jeu (`jeu`) et sa garde, que lit l'écran titre ; `lancer`, qui l'ouvre
- *  de cet écran, neuve ou de sa `reprise` ; `depuisLaCarte`, qui l'offre au lieu choisi sur la carte. MyEdO/game#7541 */
-export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSesSauvegardes, stockage: Stockage | null, poser: ReturnType<typeof installerLaPage>, promenade?: Promenade) {
+ *  de cet écran, neuve à la graine que `tirerUneGraine` rend, ou de sa `reprise` ; `depuisLaCarte`, qui l'offre au lieu choisi sur la carte. MyEdO/game#7541 */
+export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSesSauvegardes, stockage: Stockage | null, poser: ReturnType<typeof installerLaPage>, tirerUneGraine: () => number, promenade?: Promenade) {
   const projet = { ...jeu, id: jeu.id + '-joueur' };
   const garde = avecLaMemoire(stockage);
   const session = (section: HTMLElement, depart: string, retour: () => void, reprise: ReturnType<PartieDeCampagne['sauver']> | null, sortie: typeof SORTIES[keyof typeof SORTIES]) => {
-    let joueur = ouvrirLaPartieJoueur(campagne, depart, reprise);
+    let joueur = ouvrirLaPartieJoueur(campagne, depart, reprise ?? tirerUneGraine());
     let { o } = joueur;
     // La visite du site où le groupe est arrivé avec son employeur, jouée dans sa partie dérivée.
     let visite: Extract<AffaireOuverte, { visite: string }> | null = null;
@@ -127,6 +127,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     /** Pourquoi la visite ne se quitte pas : le site ouvert, ou dont la rangée ne se connaît qu'à l'entrée. */
     const refusDeRepartir = (): string | null => (visite ? refusDeRendreLaVisite(etat(), visite.visite) : null);
     const rendre = () => {
+      section.setAttribute('aria-busy', String(calculDu));
       const s = etat();
       const { lieu, disposition, monde, commerce, pagesDuLieu, duJet, zones: vue } = vueDeGestion(table(), panneau, () => null);
       const { ici, employeur } = groupeALaTable(table());
@@ -270,7 +271,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     const calculer = (agir: () => Iterator<void, void> | void) => {
       let travail: Iterator<void, void> | void;
       calculDu = true;
-      rendre();
+      if (section.getAttribute('aria-busy') !== 'true') rendre();
       const suivre = () => {
         const fin = typeof Worker === 'undefined' ? Infinity : performance.now() + A_COUP_MS[document.visibilityState];
         let suite: (() => void) | null = null;
@@ -332,7 +333,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
       if ('refus' in demande) throw new Error(demande.refus);
       balade?.controle.fermer();
       o.partie.fermer();
-      joueur = ouvrirLaPartieJoueur(campagne, depart, null, jeu.coeur);
+      joueur = ouvrirLaPartieJoueur(campagne, depart, tirerUneGraine(), jeu.coeur);
       ({ o } = joueur);
       panneau = null;
       journal.length = enVisite.length = 0;

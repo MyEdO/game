@@ -42,7 +42,7 @@ import {
   applyCast,
   armeDeLaParade,
   attackEnv,
-  castExtraTargets,
+  ciblesDeLIncantation,
   defenseEnv,
   departagerLElan,
   ecrireLaMaladresse,
@@ -194,8 +194,9 @@ export function jouerLeLancer(get: Get, set: Set, pc: PendingCast): void {
   const lance = garanti(pc.result, pc.casterId, 'jet d’incantation');
   const enIncantation = { ...get(), pendingCast: pc };
   const lanceur = garanti(actorIn(enIncantation, pc.casterId), pc.casterId, 'lanceur');
-  const cibles = [garanti(actorIn(enIncantation, pc.targetId), pc.targetId, 'cible du sort'), ...castExtraTargets(get, pc)];
   const spell = garanti(effectiveSpellOf(pc, lanceur, cat), pc.spellId, 'sort'); // LDB 47 l.21
+  const cibles = ciblesDeLIncantation(enIncantation, pc, spell);
+  garanti(cibles[0], pc.targetId, 'cible du sort');
   const exposees = battle && castAfterCrit(lance, pc.critChoice) && !isOutOfAction(lanceur, cat) ? cibles.filter((c) => !pc.opposedOutcome?.[c.id]?.resisted) : [];
   for (const cible of exposees) {
     if (pc.contacts?.[cible.id]) continue;
@@ -214,6 +215,7 @@ export function jouerLeLancer(get: Get, set: Set, pc: PendingCast): void {
     drDOption: pc.overcast?.option ?? 0,
     overcastDamageSteps: pc.overcast?.damage ?? 0,
     overcastZoneSteps: pc.overcast?.zone ?? 0,
+    overcastRangeSteps: pc.overcast?.range ?? 0,
     optionsDeSurincantation: pc.optionsDeSurincantation,
     chosenTableRolls: pc.chosenTableRolls,
     formeChoisie: pc.formeChoisie,

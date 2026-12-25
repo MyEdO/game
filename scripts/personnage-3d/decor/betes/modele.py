@@ -1,9 +1,10 @@
-"""Les bêtes de la rue (#7264) : un GLB par décor de `BETES`, chacune une `geometrie.bete` par matériau, dans une boîte
-posée au sol sous l'ancre."""
+"""Les bêtes de la rue, du marché et de l'arène (#7264) : un GLB par décor de `BETES`, chacune une `geometrie.bete` par
+matériau, dans une boîte posée au sol sous l'ancre."""
 import geometrie
 from geometrie import FRONT, HAUT, X, bete
 
-BETES = {"chien": "CHIEN", "chat": "CHAT", "rat": "RAT"}
+BETES = {"chien": "CHIEN", "chat": "CHAT", "rat": "RAT", "cheval": "CHEVAL", "boeuf": "BOEUF", "cochon": "COCHON",
+         "mouton": "MOUTON", "ours": "OURS"}
 
 
 def batir(D, G, pieces, a):

@@ -28,7 +28,8 @@ import { baseHoursPerDay, vivresDuTrajet } from './travelFlow';
 import { creditBourse } from './bourseFlow';
 import { nourrisDuJour, runDailyUpkeep, type DeferredUpkeepTest } from './upkeep';
 import { epreuvesDeFaimDeLEtape } from './travelPostes';
-import { avanceEtapeCascade } from './cascade.testkit';
+import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 import { heuresDuJour } from './voyageursDuTrajet';
 import type { Jeu } from './etat';
 import type { TrajetDuTour } from './tourDeCampagne';
@@ -175,15 +176,33 @@ describe('le repas du Talent (LDB 10 l.864, l.915)', () => {
     expect(journee([chasseur(), bouche('Bert', 1)], { changer: ([hans]) => { feedFromMeal(hans); } }).dit).toEqual([repas('Hans', false, 'Bert')]);
   });
 
-  it('au groupe dont les vivres sont assurés, le porteur nourrit un réserviste non logé de sa compagnie (Lustria 88 l.68)', () => {
+  it('des vivres assurés nourrissent toute la compagnie, réserviste non logé compris, sans repas du Talent (Lustria 88 l.68)', () => {
     const b = banc([pecheur({ rations: 0 }), bouche('Bert', 0)], { ou: { lieu: 'etang' }, changer: ([greta]) => {
-      greta.activeEffects = [{ label: 'Rationnement', bonus: 0, duration: { scale: 'adventure' }, vivresAssures: true }];
+      greta.activeEffects = [{ label: 'Rationnement', bonus: 0, duration: { scale: 'adventure' }, vivresAssures: {} }];
     } });
     b.setState((s) => ({ compagnies: avecLaReserve(s.compagnies, s.compagnieDuGroupe, () => [{ heros: voyageur(bouche('Rolf', 1), '4e'), lieu: null }]) }));
     const dit = runDailyUpkeep(b.getState, b.setState, { onDeferTest: () => {}, onContagion: () => {}, onCamp: () => {} }).map(({ entree }) => entree).filter((e) => e.sorte === 'repasDuTalent');
     const { party, compagnies } = b.getState();
     expect([...party, ...compagnies.flatMap((c) => c.reserve.map(({ heros }) => heros))].map((h) => [h.id, rationCount(h), h.hunger?.days ?? 0])).toEqual([['Greta', 0, 0], ['Bert', 0, 0], ['Rolf', 1, 0]]);
-    expect(dit).toEqual([repas('Greta', false, 'Rolf')]);
+    expect(dit).toEqual([]);
+  });
+
+  it('qui choisit « rien » au repos ne mange ni du Talent ni des vivres assurés, et ne prend aucune place (#4770)', () => {
+    const groupe = [pecheur(), bouche('Bert', 1), bouche('Carl', 2)];
+    const auMatin = (changer?: Journee['changer']) => {
+      const b = banc(groupe, { ou: { lieu: 'etang' }, changer });
+      b.setState({ gameTime: 20 * 60 });
+      b.getState().offrirLeRepos({ lieu: { nom: fixtureText('Étang') }, places: { camp: true } });
+      b.getState().fenetreChoisir('repos', 'pitance', 'rien', 'Bert');
+      b.getState().fenetreValider('repos');
+      draineEtapes(b.getState, 60, (e) => (e.kind.startsWith('campement') ? 100 : 1));
+      return b.getState().party.map((h) => [h.id, rationCount(h), h.hunger?.days ?? 0]);
+    };
+    const attendu = [['Greta', 2, 0], ['Bert', 1, 1], ['Carl', 2, 0]];
+    expect(auMatin()).toEqual(attendu);
+    expect(auMatin(([greta]) => {
+      greta.activeEffects = [{ label: 'Rationnement', bonus: 0, duration: { scale: 'adventure' }, vivresAssures: {} }];
+    })).toEqual(attendu);
   });
 
   it('qui a déjà mangé ne prend aucune place', () => {
@@ -194,7 +213,7 @@ describe('le repas du Talent (LDB 10 l.864, l.915)', () => {
 describe('les vivres du trajet (`vivresDuTrajet`)', () => {
   const vivres = (voyageurs: Voyageur[], trajet: string) => {
     const s = banc(voyageurs, { ou: { lieu: 'camp' } }).getState();
-    return vivresDuTrajet(s, 'groupe', garanti(CARTE.routes.find((r) => r.id === trajet), trajet, 'route'), 'pied', baseHoursPerDay(garanti(s.worldMap, 'carte', 'carte du banc')));
+    return vivresDuTrajet(s, 'groupe', { route: garanti(CARTE.routes.find((r) => r.id === trajet), trajet, 'route'), jours: 1 }, 'pied', baseHoursPerDay(garanti(s.worldMap, 'carte', 'carte du banc')));
   };
   it('compte les vivres de ceux que le Talent ne nourrit pas, quand toute la route est de son terrain', () => {
     const groupe = [chasseur(), bouche('Bert', 1), bouche('Carl', 3)];

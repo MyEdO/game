@@ -245,7 +245,7 @@ describe('les places autour d’un point', () => {
     const { banc, g } = duel(LOIN, { x: 47, y: 42 }), grand = corps('grand', RUE, { size: 'grande' });
     const [petit, voisin] = [corps('petit', { x: RUE.x - 0.3, y: RUE.y }, { size: 'petite' }), corps('voisin', { x: RUE.x + 0.7, y: RUE.y }, { size: 'petite' })];
     banc.setState({ battle: { ...g().battle!, combatants: [grand, petit, voisin] } });
-    displaceSmaller(g, grand);
+    displaceSmaller(g, banc.setState, grand);
     expect(ecart(petit.pos!, RUE) * M).toBeGreaterThanOrEqual(0.8 + 0.3);
     expect(voisin.pos).toMatchObject({ x: RUE.x + 0.7, y: RUE.y });
   });
@@ -261,7 +261,7 @@ describe('l’espace clos et la marche du groupe', () => {
   it('le groupe marche d’un clic de la rue à la chambre, porte ouverte, et s’arrête porte close', () => {
     const banc = ouvrirLeBanc({ catalogue: cat }), g = banc.getState, H = heroDuDuel();
     banc.setState({ scene: rue, mode: 'exploration', party: [H], partyPos: RUE, battle: null });
-    const chemin = exploreMovePlan(rue, CHAMBRE, cheminsDuGroupe(rue, RUE, [H], cat), cat)!.path;
+    const chemin = exploreMovePlan(rue, CHAMBRE, cheminsDuGroupe(rue, RUE, [H], cat), () => true, cat)!.path;
     expect(chemin.length).toBeGreaterThan(4);
     marcherLeChemin(g, chemin);
     expect(g().partyPos).toMatchObject(CHAMBRE);

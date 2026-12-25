@@ -22,10 +22,11 @@ import {
   footprintN,
   rayonDuCorps,
 } from './monde/footprint';
-import { actorIn } from './monde/combatants';
+import { actorIn, corpsDuCouple, estSuspendu, inBattleId } from './monde/combatants';
 import { sizeGap } from '../engine/size';
 import { catalogueDu } from '../engine/catalogueDu';
 import { finDEffet, isOutOfAction, removeActiveEffects } from '../engine/conditions';
+import { chuteDe } from '../engine/ops';
 import type { Applique } from '../engine/faits';
 import {
   priseDeLaTraversee,
@@ -34,10 +35,12 @@ import { journaliser } from './combatLog';
 import { bus, EVT } from './bus';
 import { pruneSeatAssignments } from './monde/seating';
 import { combatantsWithinRadius, moveEnv, occupied, premiereCaseEnAnneaux, corpsEnPlace, placesEnCercles, seChevauchent } from './monde/combatGeometry';
+import { trajetSubi } from './monde/lineOfSight';
 import { jouerLaPriseDeZone } from './combat/triggeredTest';
+import { toucherQuiEntre } from './combat/vortex';
 import { normaliserLesAppuis } from './monde/poseDuDecor';
 import { placerLeCouple } from './monde/spawn';
-import { corpsQuiRecule } from './mount';
+import { combatGeomOf, corpsQuiRecule } from './mount';
 import { vehiculeDeBord } from './monde/shipPostes';
 import { registreAvecLesFiches } from './monde/sceneNpc';
 import { garanti } from '../lib/garanti';
@@ -64,21 +67,26 @@ export const degageDeSonChemin = (mover: Combatant, c: Combatant, cat: Catalogue
 /**
  * Après qu'un combattant a bougé, « dégage de son chemin » les combattants de Taille STRICTEMENT
  * inférieure dont la case se retrouve SOUS son empreinte (LDB 85 l.373-374 : un plus grand « se
- * déplace où il veut ») : chacun est poussé vers la case libre la plus proche, hors de l'empreinte.
+ * déplace où il veut ») : chacun est poussé vers la case libre la plus proche, hors de l'empreinte,
+ * et traverse les zones de son trajet (`applyZoneCrossings`).
  * Mute les `pos` en place ; l'appelant émet SCENE_DIRTY / re-set la bataille. Renvoie true si déplacé.
  */
-export function displaceSmaller(get: Get, mover: Combatant): boolean {
+export function displaceSmaller(get: Get, set: SetFn, mover: Combatant): boolean {
   const battle = get().battle;
   const scene = get().scene;
   if (!battle || !scene || !mover.pos) return false;
   const cat = catalogueDu(get());
   let moved = false;
   for (const c of battle.combatants) {
-    if (c.id === mover.id || c.mountId || isOutOfAction(c) || !c.pos) continue; // un cavalier suit sa monture, LDB 14 l.179
+    if (c.id === mover.id || c.mountId || estSuspendu(c) || isOutOfAction(c) || !c.pos) continue; // un cavalier suit sa monture, LDB 14 l.179
     if (vehiculeDeBord(battle.combatants, c, cat)) continue;
     if (!degageDeSonChemin(mover, c, cat) || !seChevauchent(scene, mover, c, cat)) continue;
     const free = caseLibreAutourDe(scene, battle, c, c.pos, cat); // co-occupation tolérée sans case libre
-    if (free) { placerLeCouple(battle, scene, c, free); moved = true; }
+    if (!free) continue;
+    const depart = { ...c.pos };
+    placerLeCouple(battle, scene, c, free);
+    applyZoneCrossings(get, set, c, trajetSubi(scene, depart, free));
+    moved = true;
   }
   return moved;
 }
@@ -95,6 +103,29 @@ export function caseLibreAutourDe(scene: Scene, battle: BattleState, c: Combatan
   const p = premiereCaseEnAnneaux(centre, 1, 6, (x, y) => gradeBetween(pied, heightAt(scene, x, y, z)) !== 'cliff' && tient(x, y))
     ?? premiereCaseEnAnneaux(centre, 1, 6, tient);
   return p && pointDeCase(p.x, p.y, z);
+}
+
+/** Attire au-dessus de lui (`ActiveEffect.suspendu`) chaque combattant que l'un de `battle` retient depuis le Round précédent.
+ *  VDM 04 l.316 */
+export function attirerLesSuspendus(battle: BattleState, scene: Scene | null, cat: Catalogue): void {
+  for (const c of battle.combatants) {
+    c.activeEffects = c.activeEffects?.map((e) => {
+      const { suspendu } = e;
+      const porteur = suspendu && !suspendu.attire ? inBattleId(battle, suspendu.parId) : undefined;
+      if (!suspendu || !porteur?.pos || !c.pos) return e;
+      const depart = { ...c.pos };
+      placerLeCouple(battle, scene, c, porteur.pos, cat);
+      bus.emit(EVT.ANIM_MOVE, { id: c.id, path: [depart, { ...c.pos }], allure: 'repousse' });
+      return { ...e, suspendu: { ...suspendu, attire: true as const }, souleveDe: suspendu.metres, flowAtExpiry: chuteDe(suspendu.metres) };
+    });
+  }
+}
+
+/** Pose `c`, que `porteur` ne tient plus au-dessus de lui, à la case libre la plus proche de lui, ou de celle où il resurgira. VDM 04 l.316 */
+export function reposerLeSuspendu(battle: BattleState, scene: Scene, c: Combatant, porteur: Combatant, cat: Catalogue): void {
+  const centre = porteur.pos ?? battle.zones?.find(({ arrivee }) => arrivee && corpsDuCouple(battle, porteur).some((k) => k.id === arrivee.id))?.tiles[0];
+  if (!centre) return;
+  placerLeCouple(battle, scene, c, caseLibreAutourDe(scene, battle, c, centre, cat) ?? c.pos ?? centre, cat);
 }
 
 /** L'ancre (coin NO) la plus proche de `corps` d'où son empreinte entière tient (`footFits`, sous `moveEnv`) en couvrant
@@ -206,15 +237,25 @@ function quitterLesAires(get: Get, set: SetFn, mover: Combatant): void {
   if (leves.length) journaliser(get, set, [...leves.map((e) => finDEffet(mover, e)), ...portes], 'etat', { actorId: mover.id });
 }
 
-/** Traversée de zones persistantes au terme d'un déplacement : chacune prend `mover` une fois (`priseDeLaTraversee`), la
- *  Téléportation, qui est une apparition, n'en traverse aucune. Le lanceur se résout par `actorIn` (combat ou groupe) : mort
- *  ou inconscient, il reste le référent des formules. LDB 47 ; LDB 48 l.749 ; #211 */
+/** Traversée de zones persistantes au terme d'un déplacement : chacune prend une fois chaque corps du couple de `mover`, à
+ *  l'empreinte de sa monture (`priseDeLaTraversee`, `combatGeomOf`), celles qu'un Test garde après les vortex où il entre
+ *  (`toucherQuiEntre`) ; la Téléportation, qui est une apparition, n'en traverse aucune. Le lanceur se résout par `actorIn`
+ *  (combat ou groupe) : mort ou inconscient, il reste le référent des formules. LDB 47 ; LDB 48 l.749 ; #211 */
 export function applyZoneCrossings(get: Get, set: SetFn, mover: Combatant, path: Pt[]): void {
-  if (get().battle) quitterLesAires(get, set, mover);
-  for (const z of get().battle?.zones ?? []) {
-    const prise = priseDeLaTraversee(z, mover, path, (id) => actorIn(get(), id), get().scene, get().catalogue);
-    if (!prise) continue;
-    journaliser(get, set, [], 'information', { extra: jouerLaPriseDeZone(get, set, prise) });
-    bus.emit(EVT.SCENE_DIRTY);
-  }
+  const { battle } = get();
+  if (!battle) return;
+  const couple = corpsDuCouple(battle, mover);
+  for (const c of couple) quitterLesAires(get, set, c);
+  const traverser = (gardees: boolean): void => {
+    for (const c of couple) for (const z of get().battle?.zones ?? []) {
+      if (!!z.crossTest !== gardees) continue;
+      const prise = priseDeLaTraversee(z, c, path, (id) => actorIn(get(), id), get().scene, get().catalogue, combatGeomOf(battle, c));
+      if (!prise) continue;
+      journaliser(get, set, [], 'information', { extra: jouerLaPriseDeZone(get, set, prise) });
+      bus.emit(EVT.SCENE_DIRTY);
+    }
+  };
+  traverser(false);
+  toucherQuiEntre(get, set, mover, path);
+  traverser(true);
 }
