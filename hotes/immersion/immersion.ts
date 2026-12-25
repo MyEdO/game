@@ -634,6 +634,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
         (clic) => (etages?.auRez() ?? true) && (!!battants?.actionner(clic) || (!clic && !!navettes?.actionner())), etages, interieur, navettes?.aBord);
       oeil.suspendre(discussions > 0);
       battants?.indiquer();
+      navettes?.indiquer(!z);
       derniere = undefined;
       aDessiner = true;
       rendu.shadowMap.needsUpdate = true;

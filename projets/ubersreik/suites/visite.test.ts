@@ -206,9 +206,10 @@ function bordsDesArrivees(siennes: Adresses) {
 }
 
 describe('Ubersreik', () => {
-  it.each(visitees.map((siennes) => [siennes[0].id, siennes[siennes.length - 1].id, siennes] as const))('de %s à %s, chaque adresse pose le visiteur en un point libre d’où il avance', async (_premiere, _derniere, siennes) => {
+  /** La visite des abords de `siennes`, depuis l'accueil aux Marchands. */
+  const visiterLesAbords = (siennes: Adresses) => {
     const releve = (f: string) => [`ville/releve/${f}`, lire(`projets/ubersreik/releve/${f}`)] as const;
-    const v = await visiter({
+    return visiter({
       'ville/ville.json': bordsDesArrivees(siennes),
       'ville/adresses.json': JSON.stringify(siennes),
       'ville/panoramas.json': lire('projets/ubersreik/panoramas.json'),
@@ -219,6 +220,10 @@ describe('Ubersreik', () => {
       'modeles/listage.json': LISTAGE,
       'modeles/barque.glb?v=0': barque(),
     }, 'rue-du-48', 'face-48');
+  };
+
+  it.each(visitees.map((siennes) => [siennes[0].id, siennes[siennes.length - 1].id, siennes] as const))('de %s à %s, chaque adresse pose le visiteur en un point libre d’où il avance', async (_premiere, _derniere, siennes) => {
+    const v = await visiterLesAbords(siennes);
     expect(v.marcher(), 'l’accueil aux Marchands').toBe(true);
     vi.mocked(console.warn).mockClear();
     const figees = siennes.filter(({ id }) => {
@@ -227,6 +232,19 @@ describe('Ubersreik', () => {
     });
     expect(figees.map(({ id }) => id)).toEqual([]);
     expect(vi.mocked(console.warn).mock.calls.flat().filter((avis) => String(avis).startsWith('Arrivée sans point libre'))).toEqual([]);
+  }, 180_000);
+
+  it('au pied de la Tour de Magnus, l’ascenseur se prend dès l’arrivée et mène à son troisième étage (MyEdO/game#7264)', async () => {
+    const v = await visiterLesAbords(adresses.filter(({ id }) => id === 'tour-de-magnus'));
+    const bouton = () => [...document.querySelectorAll('button')].find((b) => !b.hidden && /ascenseur/.test(b.textContent!));
+    v.rejoindre('tour-de-magnus');
+    const rue = v.position.y;
+    expect(bouton()?.textContent).toBe('E · Monter par l’ascenseur');
+    bouton()!.click();
+    v.passer(300);
+    expect(v.position.y - rue).toBeCloseTo(15, 1);
+    expect(v.marcher()).toBe(true);
+    expect(bouton()?.textContent).toBe('E · Descendre par l’ascenseur');
   }, 180_000);
 
   it('l’arrivée déclarée d’un quartier prime sur ses adresses ; les autres quartiers gardent la leur', () => {
